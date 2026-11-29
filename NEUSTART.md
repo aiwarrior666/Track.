@@ -1,9 +1,9 @@
 # Neustart: Track. mit neuem Claude-Konto oder neuem PC
 
-Alles, was Claude zum Weitermachen braucht, steht hier im Repository auf GitHub (`tnyjmp8sz8-jpg/Meine-App`, Zweig `main`): `CLAUDE.md` (Wissen, Regeln, deine Vorlieben), `PROGRESS.md` (Stand, offene Fragen, nächste Schritte), `BEREICHE.md` und `IPHONE.md` (Einzelheiten). Claude hält diese Dateien nach jedem Chat selbst aktuell. Solange dein GitHub-Konto da ist, geht beim Umzug nichts verloren, und eine neue Sitzung weiß alles, was die alte wusste.
+Alles, was Claude zum Weitermachen braucht, steht hier im Repository auf GitHub (`aiwarrior666/Track.`, Zweig `main`): `CLAUDE.md` (Wissen, Regeln, deine Vorlieben), `PROGRESS.md` (Stand, offene Fragen, nächste Schritte), `BEREICHE.md` und `IPHONE.md` (Einzelheiten). Claude hält diese Dateien nach jedem Chat selbst aktuell. Solange dein GitHub-Konto da ist, geht beim Umzug nichts verloren, und eine neue Sitzung weiß alles, was die alte wusste.
 
 ## Was wo liegt
-- Die App und alles Wissen: GitHub. Die App läuft unter https://tnyjmp8sz8-jpg.github.io/Meine-App/
+- Die App und alles Wissen: GitHub. Die App läuft unter https://aiwarrior666.github.io/Track./
 - Deine Daten (Gym, Gewicht, Finanzen, Notizen, Arbeit): nur auf deinem iPhone in der App. Die iPhone-App legt bei jeder Änderung selbst eine Sicherung ab (Dateien › Auf meinem iPhone › Track., die neuesten 14), dazu „Sicherung speichern“ in den Einstellungen. Nichts davon liegt bei Claude oder auf GitHub.
 - Die iPhone-App zum Installieren: GitHub, Release „iphone-test“ (Datei `Track.ipa`), gebaut von GitHub. Installiert wird sie wie bisher mit AltStore und deiner Apple-ID.
 - Am Claude-Konto hängen nur zwei Dinge: die Verbindung zu GitHub und die Umgebung „Meine-App“. Geplante Aufgaben oder gespeicherte Schlüssel gibt es für Track. keine.

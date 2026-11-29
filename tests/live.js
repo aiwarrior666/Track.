@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const { pruefer, lauf } = require('./lib');
 
 lauf(async () => {
-  const url = process.argv[2] || 'https://tnyjmp8sz8-jpg.github.io/Meine-App/', P = pruefer('Veröffentlichte App');
+  const url = process.argv[2] || 'https://aiwarrior666.github.io/Track./', P = pruefer('Veröffentlichte App');
   const ROOT = path.resolve(__dirname, '..'), soll = (fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/takt-v\d+/) || [])[0];
   const px = process.env.HTTPS_PROXY ? new URL(process.env.HTTPS_PROXY) : null;
   const browser = await chromium.launch(px ? { proxy: { server: px.protocol + '//' + px.host, username: decodeURIComponent(px.username), password: decodeURIComponent(px.password) } } : {});

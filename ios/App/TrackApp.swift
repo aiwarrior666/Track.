@@ -67,7 +67,8 @@ enum Web {
     static let scheme = "trackapp"
     static let start = URL(string: "trackapp://lokal/index.html")!
     /// Hier liegt immer die neueste Web-App (GitHub Pages, Zweig main)
-    static let quelle = URL(string: "https://tnyjmp8sz8-jpg.github.io/Meine-App/index.html")!
+    /// Seit 1.8 (29.11.2026): Das Repository zog zu aiwarrior666/Track., die alte Adresse gibt 404. Der Speicher hängt nicht hieran, sondern an trackapp://lokal.
+    static let quelle = URL(string: "https://aiwarrior666.github.io/Track./index.html")!
     /// Versionsnummer der Seite, die zuletzt an das Fenster ausgeliefert wurde, also der gezeigten (siehe Lokal)
     static var gezeigt = 0
 
