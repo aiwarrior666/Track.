@@ -1,5 +1,5 @@
 // Prüfungen für Bilanz. (Playwright mit Chromium, Uhr fest auf So, 15.11.2026). Aufruf: node bilanz/test.js
-// Rechenwege stehen an den Prüfungen. Gehört nicht zur App; der Service Worker speichert die Datei nicht.
+// Rechenwege stehen an den Prüfungen. Gehört nicht zur App.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const URL_ = 'file://' + path.join(__dirname, 'index.html');
@@ -17,139 +17,125 @@ const gleich = (ist, soll, was) => pruef(JSON.stringify(ist) === JSON.stringify(
   const text = s => page.textContent(s);
   const tab = v => page.click(`[data-tab="${v}"]`);
   const chip = (f, v) => page.click(`#dlg [data-f="${f}"][data-v="${v}"]`);
+  const obj = name => page.click(`#dlg [data-b="obj"]:has-text("${name}")`);
   const speichern = () => page.click('#dlg [data-b="speichern"]');
+  const ev = f => page.evaluate(f);
 
-  // Leer: Willkommen
   pruef((await text('#v-start')).includes('Alles auf einen Blick'), 'leere Übersicht');
 
-  // Einnahme Praxis 8.000 monatlich ab September; Fokus sofort im Betrag
-  await page.click('#v-start [data-a="neu"][data-art="ein"]');
-  gleich(await page.evaluate(() => document.activeElement.id), 'f-b', 'Fokus im Betrag');
-  await page.fill('#f-b', '8.000'); await chip('rh', '1'); await page.fill('#f-ab', '2026-09'); await speichern();
-  // Mieten 1.200 monatlich ab Januar, mit Namen
-  await tab('fluss');
-  await page.click('#v-fluss [data-a="neu"][data-art="ein"]');
-  await page.fill('#f-b', '1200'); await chip('kat', 'Mieten'); await page.fill('#f-name', 'Wohnung Lindenstraße'); await chip('rh', '1'); await page.fill('#f-ab', '2026-01'); await speichern();
-  // Einkommensteuer 3.000 vierteljährlich ab März (März, Juni, Sept., Dez.)
-  await page.click('#v-fluss [data-a="neu"][data-art="aus"]');
-  await page.fill('#f-b', '3000'); await chip('kat', 'Steuern'); await page.fill('#f-name', 'Einkommensteuer'); await chip('rh', '3'); await page.fill('#f-ab', '2026-03'); await speichern();
-  // Ausgabe 45,50 Lebensmittel heute
-  await page.click('#v-fluss [data-a="neu"][data-art="aus"]');
-  await page.fill('#f-b', '45,50'); await speichern();
-  // Kredit: 200.000 am 1.11., Rate 1.000, 3 %
+  // Vermögen: Wohnung 300.000, Praxis 400.000, ETF 100.000 (heute 105.000), Girokonto 20.000; alle am 31.10.
+  await page.click('#v-start [data-a="wert"]');
+  gleich(await ev(() => document.activeElement.id), 'f-name', 'Fokus im Namen');
+  await page.fill('#f-name', 'Wohnung'); await page.fill('#f-v', '300.000'); await page.fill('#f-d', '2026-10-31'); await speichern();
+  await tab('verm');
+  for (const [n, typ, v] of [['Praxis Dr. X', 'Praxis', '400000'], ['ETF-Depot', 'Depot', '100000'], ['Girokonto', 'Konto', '20000']]) {
+    await page.click('#kopf'); await page.fill('#f-name', n); await chip('typ', typ); await page.fill('#f-v', v); await page.fill('#f-d', '2026-10-31'); await speichern();
+  }
+  await page.click('#v-verm [data-a="wert"]:has-text("ETF-Depot")'); await page.fill('#f-v', '105000'); await speichern();
+  // Kredite: Wohnung 200.000, Rate 1.000, 3 %; Praxis 100.000, Rate 2.000, 4,8 %; beide Stand 31.10.
   await tab('kred');
   await page.click('#v-kred [data-a="kredit"]');
-  await page.fill('#f-name', 'Baufinanzierung'); await page.fill('#f-v', '200.000'); await page.fill('#f-d', '2026-11-01'); await page.fill('#f-rate', '1.000'); await page.fill('#f-zins', '3'); await page.fill('#f-summe', '250.000'); await speichern();
-  // Vermögen: Girokonto 20.000 am 31.10., dann 25.000 heute; Wohnung 300.000
-  await tab('verm');
-  await page.click('#v-verm [data-a="wert"]');
-  await page.fill('#f-name', 'Girokonto'); await page.fill('#f-v', '20000'); await page.fill('#f-d', '2026-10-31'); await speichern();
-  await page.click('#v-verm [data-a="wert"]');
-  await page.fill('#f-v', '25000'); await speichern();
+  await page.fill('#f-name', 'Darlehen Wohnung'); await page.fill('#f-v', '200.000'); await page.fill('#f-d', '2026-10-31'); await page.fill('#f-rate', '1.000'); await page.fill('#f-zins', '3'); await page.fill('#f-summe', '250.000'); await obj('Wohnung'); await speichern();
   await page.click('#kopf');
-  await page.fill('#f-name', 'Wohnung'); await chip('typ', 'Immobilie'); await page.fill('#f-v', '300000'); await speichern();
-  // Kredit der Wohnung zuordnen
-  await tab('kred');
-  await page.click('#v-kred .card [data-a="kredit"]');
-  await page.click('#dlg [data-b="obj"]'); await speichern();
+  await page.fill('#f-name', 'Praxiskredit'); await page.fill('#f-v', '100000'); await page.fill('#f-d', '2026-10-31'); await page.fill('#f-rate', '2000'); await page.fill('#f-zins', '4,8'); await obj('Praxis'); await speichern();
+  // Einnahmen: Miete 1.200 und Praxis 9.000 monatlich ab Januar, einmalig 500 heute
+  await tab('fluss');
+  await page.click('#kopf');
+  gleich(await ev(() => document.activeElement.id), 'f-b', 'Fokus im Betrag');
+  await page.fill('#f-b', '1.200'); await page.fill('#f-ab', '2026-01'); await obj('Wohnung'); await speichern();
+  await page.click('#kopf');
+  await page.fill('#f-b', '9000'); await page.fill('#f-ab', '2026-01'); await obj('Praxis');
+  pruef(await page.$eval('#dlg [data-f="kat"][data-v="Praxis"]', b => b.getAttribute('aria-pressed') === 'true'), 'Quelle folgt dem Objekt');
+  await speichern();
+  await page.click('#kopf');
+  await page.fill('#f-b', '500'); await chip('kat', 'Sonstiges'); await chip('rh', '0'); await speichern();
 
-  const D = await page.evaluate(() => Bilanz.daten());
-  gleich(Object.values(D.werte).find(w => w.name === 'Girokonto').st.length, 2, 'zwei Stände Girokonto');
+  // November: Einnahmen 1.200 + 9.000 + 500 = 10.700
+  // Zinsen: 200.000 × 3 %/12 = 500; 100.000 × 4,8 %/12 = 400 → 900. Tilgung: 1.000 − 500 + 2.000 − 400 = 2.100. Cashflow 10.700 − 3.000 = 7.700
+  let f = await ev(() => Bilanz.fluss('2026-11'));
+  gleich([f.E, f.Z, f.T, f.rest], [1070000, 90000, 210000, 770000], 'Cashflow November');
+  const fl = await text('#v-fluss');
+  pruef(fl.includes('7.700€'), 'Cashflow groß');
+  // je Objekt: Wohnung 1.200 − 500 − 500 = +200; Praxis 9.000 − 400 − 1.600 = +7.000; ohne Zuordnung +500
+  pruef(fl.includes('Miete 1.200 € · Zinsen 500 € · Tilgung 500 €+200 €'), 'Wohnung je Objekt');
+  pruef(fl.includes('Einnahmen 9.000 € · Zinsen 400 € · Tilgung 1.600 €+7.000 €'), 'Praxis je Objekt');
+  pruef(fl.includes('Ohne Zuordnung') && fl.includes('Einnahmen 500 €+500 €'), 'ohne Zuordnung');
+  // Dezember: Restschuld 1.12. = 200.000 + 500 − 1.000 = 199.500 → Zinsen 498,75; Praxis 100.000 + 400 − 2.000 = 98.400 → 393,60
+  f = await ev(() => Bilanz.fluss('2026-12'));
+  gleich([f.Z, f.T], [49875 + 39360, (100000 - 49875) + (200000 - 39360)], 'Zinsen und Tilgung Dezember');
+  // Jahr: Raten ab Oktober (Monat des ersten Stands). Zinsen Okt. 900 + Nov. 900 + Dez. 892,35 = 2.692,35; Tilgung 2.100 + 2.100 + 2.107,65 = 6.307,65
+  gleich(await ev(() => { let z = 0, t = 0; for (let i = 1; i <= 12; i++) { const x = Bilanz.fluss('2026-' + String(i).padStart(2, '0')); z += x.Z; t += x.T; } return [z, t]; }), [269235, 630765], 'Zinsen und Tilgung im Jahr');
+  pruef(fl.includes('Zinsen2.692 €') && fl.includes('Tilgung') && fl.includes('6.308 €'), 'Jahressummen gezeigt');
+  // Kredit im September: noch keiner (erster Stand 31.10.)
+  gleich(await ev(() => Bilanz.fluss('2026-09').R), 0, 'keine Rate vor dem ersten Stand');
 
-  // November: Einnahmen 8.000 + 1.200 = 9.200; Ausgaben 45,50 + Rate 1.000 = 1.045,50 (keine Steuer im Nov.); übrig 8.154,50
-  let f = await page.evaluate(() => Bilanz.fluss('2026-11'));
-  gleich([f.E, f.A, f.rest], [920000, 104550, 815450], 'Cashflow November');
-  // Rate Nov.: Zinsen 200.000 × 3 % / 12 = 500, Tilgung 500
-  gleich([f.kred[0].zins, f.kred[0].tilg], [50000, 50000], 'Zinsen und Tilgung November');
-  // Dezember (geplant): Restschuld 1.12. = 200.000 + 500 − 1.000 = 199.500; Zinsen 498,75; Ausgaben 3.000 Steuer + 1.000 Rate
-  f = await page.evaluate(() => Bilanz.fluss('2026-12'));
-  gleich([f.A, f.rest, f.kred[0].zins], [400000, 520000, 49875], 'Cashflow Dezember');
-  // Oktober: keine Rate (Kredit erst ab Nov.), keine Steuer; nur Einnahmen 9.200
-  f = await page.evaluate(() => Bilanz.fluss('2026-10'));
-  gleich([f.E, f.A], [920000, 0], 'Cashflow Oktober');
-  // August: Praxis erst ab September → nur Mieten
-  gleich(await page.evaluate(() => Bilanz.fluss('2026-08').E), 120000, 'August nur Mieten');
-
-  // Schuldenfrei: n = ln 2 / ln(1,0025) = 277,6 → 278 Monate ab heute
-  const plan = await page.evaluate(() => Bilanz.kPlan(Object.values(Bilanz.daten().kredite)[0]));
-  gleich(plan.n, 278, 'Monate bis schuldenfrei');
-  gleich(plan.ende, '2050-01', 'schuldenfrei im Monat (Nov. 2026 + 278)');
-
-  // Übersicht: netto 25.000 + 300.000 − 200.000 = 125.000; Ende Okt. nur Girokonto 20.000 → +105.000
+  // Übersicht: Vermögen 300.000 + 400.000 + 105.000 + 20.000 = 825.000; Kredite 300.000; netto 525.000; Ende Okt. 820.000 − 300.000 = 520.000 → +5.000
   await tab('start');
   const st = await text('#v-start');
-  pruef(st.includes('125.000€'), 'Nettovermögen 125.000: ' + st.slice(0, 80));
-  pruef(!st.includes('seit Ende Oktober'), 'kein Vergleich, solange Ende Oktober nicht alles erfasst war');
-  pruef(st.includes('+8.155 €'), 'übrig im November gerundet');
-  // Rücklage: 25.000 / Schnitt der Ausgaben Nov. 1.045,50 und Sept. 3.000 (Okt. 0 zählt nicht) = 12,4 → 12 Monate
-  pruef(st.includes('12 Monate'), 'Rücklage 12 Monate');
-  // Sparquote: Sept. 9.200−3.000, Okt. 9.200, Nov. 8.154,50, Juni 1.200−3.000, Juli 1.200, Aug. 1.200 → Summe übrig / Summe Einnahmen
-  // übrig: 6.200 + 9.200 + 8.154,50 + (−1.800) + 1.200 + 1.200 = 24.154,50; Einnahmen: 9.200×3 + 1.200×3 = 31.200 → 77 %
-  pruef(st.includes('77 %'), 'Sparquote Schnitt 6 Monate');
-  pruef(st.includes('Jan 2050'), 'Schuldenfrei auf der Übersicht');
-  // Verlauf erst ab dem 15.11. vollständig (Wohnung erst heute eingetragen): kein Graph, kein Vergleich mit Oktober im Vermögen
-  gleich(await page.$$eval('#v-start .chart', x => x.length), 0, 'kein Verlauf mit Lücke');
+  pruef(st.includes('525.000€'), 'Nettovermögen');
+  pruef(st.includes('+5.000 € seit Ende Oktober'), 'Vergleich mit Oktober');
+  pruef(st.includes('Eigenkapital 64 % · +5.000 €'), 'Eigenkapitalquote 525/825 = 63,6 %');
+  pruef(st.includes('Kredite 200.000 € · Eigenkapital 100.000 €'), 'Immobilien mit Eigenkapital');
+  pruef(st.includes('Kredite 100.000 € · Eigenkapital 300.000 €'), 'Praxis mit Eigenkapital');
+  pruef(st.includes('Depots & ETF') && st.includes('13 % des Vermögens'), 'Depots: 105/825 = 12,7 %');
+  pruef(st.includes('+7.700 €'), 'Cashflow auf der Übersicht');
+  pruef(st.includes('Jan 2050'), 'Schuldenfrei: Wohnung ln 2 / ln(1,0025) = 277,6 → 278 Monate');
+  gleich((await ev(() => Bilanz.kPlan(Object.values(Bilanz.daten().kredite).find(k => k.rate === 100000)))).n, 278, 'Monate Wohnung');
+  pruef(!st.includes('Weitere Kredite'), 'alle Kredite zugeordnet');
 
-  // Vermögen: Eigenkapital der Wohnung 300.000 − 200.000
+  // Vermögen: Eigenkapital an der Position, Veränderung beim ETF
   await tab('verm');
-  pruef((await text('#v-verm')).includes('Eigenkapital 100.000 €'), 'Eigenkapital Wohnung');
-  pruef((await text('#v-verm')).includes('+5.000 €'), 'Veränderung Girokonto');
-  // Wohnung mit Stand Ende Oktober nachtragen
-  await page.click('#v-verm [data-a="wert"]:has-text("Wohnung")');
-  await page.fill('#f-v', '300000'); await page.fill('#f-d', '2026-10-31'); await speichern();
-  // Vermögen Ende Okt.: Girokonto 20.000 + Wohnung 300.000 = 320.000; heute 25.000 + 300.000 = 325.000 → +5.000 (zählt nur Vermögen, nicht den Kredit)
-  pruef((await text('#v-verm')).includes('+5.000 € seit Ende Oktober'), 'Vergleich im Vermögen');
-  // Übersicht braucht auch den Kredit (Stand erst 1.11.): dort noch kein Vergleich
-  await tab('start'); pruef(!(await text('#v-start')).includes('seit Ende Oktober'), 'Übersicht wartet auf den Kredit'); await tab('verm');
+  const vm = await text('#v-verm');
+  pruef(vm.includes('Eigenkapital 100.000 €') && vm.includes('+5.000 €'), 'Vermögen');
 
-  // Neuer Betrag ab Dezember: Praxis 9.000, November bleibt 8.000
+  // Mieterhöhung ab Dezember: 1.300; November bleibt 1.200
   await tab('fluss');
   await page.click('[data-a="mon"][data-d="1"]');
   pruef((await text('#v-fluss')).includes('geplant'), 'Dezember als geplant');
-  // Fixkosten eingeklappt: Dez. Steuer 3.000 + Rate 1.000 = 4.000, zwei Posten
-  pruef((await text('#v-fluss [data-fold="fix"]')).includes('4.000 € · 2'), 'Klappzeile Fixkosten');
-  await page.click('#v-fluss [data-a="posten"]:has-text("Praxis")');
+  await page.click('#v-fluss [data-a="posten"]:has-text("Mieten")');
   pruef((await text('#dlg')).includes('gilt ab Dezember 2026'), 'Hinweis neuer Betrag');
-  await page.fill('#f-b', '9000'); await speichern();
-  gleich(await page.evaluate(() => [Bilanz.fluss('2026-11').E, Bilanz.fluss('2026-12').E]), [920000, 1020000], 'Betrag je Zeitraum');
+  await page.fill('#f-b', '1300'); await speichern();
+  gleich(await ev(() => [Bilanz.fluss('2026-11').E, Bilanz.fluss('2026-12').E]), [1070000, 1030000], 'Betrag je Zeitraum (Dez. ohne die 500 vom Nov.)');
 
-  // Löschen mit Rückgängig
-  await page.click('[data-a="mon"][data-d="-1"]');
-  await page.click('[data-fold="buch"]');
-  await page.click('#v-fluss [data-a="buch"]');
+  // Praxis löschen: Zuordnungen fallen weg; Rückgängig stellt alles wieder her
+  await tab('verm');
+  await page.click('#v-verm [data-a="wert"]:has-text("Praxis")');
   await page.click('#dlg [data-b="loeschen"]');
-  gleich(await page.evaluate(() => Bilanz.fluss('2026-11').vari.length), 0, 'Buchung gelöscht');
+  gleich(await ev(() => Object.values(Bilanz.daten().kredite).filter(k => k.obj).length), 1, 'Zuordnung weg');
+  await tab('start');
+  pruef((await text('#v-start')).includes('Weitere Kredite'), 'Kredit ohne Objekt auf der Übersicht');
   await page.click('#toast-b');
-  gleich(await page.evaluate(() => Bilanz.fluss('2026-11').vari.length), 1, 'Rückgängig');
+  gleich(await ev(() => Object.values(Bilanz.daten().kredite).filter(k => k.obj).length), 2, 'Rückgängig');
 
   // Neuladen behält alles
   await page.reload();
-  gleich(await page.evaluate(() => Bilanz.fluss('2026-11').rest), 815450, 'nach Neuladen');
+  gleich(await ev(() => Bilanz.fluss('2026-11').rest), 770000, 'nach Neuladen');
 
   // Sicherung speichern und in leere App einlesen
   await page.click('[data-tab="start"]'); await page.click('#kopf');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#dlg [data-b="sichern"]')]);
   const datei = path.join(os.tmpdir(), 'bilanz-test.json'); await dl.saveAs(datei);
   const j = JSON.parse(fs.readFileSync(datei, 'utf8'));
-  gleich([j.app, Object.keys(j.daten.werte).length], ['bilanz', 2], 'Sicherung');
-  await page.evaluate(() => { localStorage.clear(); });
+  gleich([j.app, Object.keys(j.daten.werte).length, Object.keys(j.daten.kredite).length], ['bilanz', 4, 2], 'Sicherung');
+  await ev(() => localStorage.clear());
   await page.reload();
   pruef((await text('#v-start')).includes('Alles auf einen Blick'), 'leer nach Löschen');
   await page.setInputFiles('#datei', datei);
   await page.waitForTimeout(200);
-  gleich(await page.evaluate(() => Bilanz.fluss('2026-12').E), 1020000, 'nach Einlesen');
+  gleich(await ev(() => Bilanz.fluss('2026-12').E), 1030000, 'nach Einlesen');
+
+  // Ausgaben aus Version 1 (art 'aus') werden beim Laden verworfen
+  await ev(() => { const d = JSON.parse(localStorage.getItem('bilanz.v1')); d.buch.alt = { art: 'aus', kat: 'Lebensmittel', b: 4550, d: '2026-11-10' }; localStorage.setItem('bilanz.v1', JSON.stringify(d)); });
+  await page.reload();
+  gleich(await ev(() => Bilanz.fluss('2026-11').E), 1070000, 'alte Ausgabe zählt nicht');
 
   // 320 px: nichts seitlich wischbar, in allen Ansichten und Blättern
   await page.setViewportSize({ width: 320, height: 640 });
   for (const v of ['start', 'fluss', 'verm', 'kred']) {
     await tab(v);
-    gleich(await page.evaluate(() => document.querySelector('#scroll').scrollWidth <= document.querySelector('#scroll').clientWidth), true, '320 px ' + v);
-  }
-  for (const s of ['#v-kred .card [data-a="kredit"]', '[data-tab="verm"]', '[data-tab="fluss"]']) {
-    await page.click(s);
-    if (s.includes('verm')) await page.click('#v-verm [data-a="wert"]');
-    if (s.includes('fluss')) await page.click('#v-fluss [data-a="neu"][data-art="aus"]');
-    gleich(await page.evaluate(() => { const d = document.querySelector('#dlg'); return d.open && d.scrollWidth <= d.clientWidth; }), true, '320 px Blatt ' + s);
+    gleich(await ev(() => document.querySelector('#scroll').scrollWidth <= document.querySelector('#scroll').clientWidth), true, '320 px ' + v);
+    await page.click('#kopf');
+    gleich(await ev(() => { const d = document.querySelector('#dlg'); return d.open && d.scrollWidth <= d.clientWidth; }), true, '320 px Blatt ' + v);
     await page.click('#dlg [data-b="zu"]');
   }
   await browser.close();

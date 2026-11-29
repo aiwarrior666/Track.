@@ -6,13 +6,16 @@ Finanzübersicht für den Bruder des Nutzers: Zahnarzt mit eigener Praxis, Immob
 - Eine Datei `index.html` (HTML, CSS, JS ohne Build), dazu `sw.js` (Cache `bilanz-vN`, offline), `manifest.webmanifest`, `icon-*.png` (erzeugt mit `node bilanz/symbol.js`).
 - Eigener Speicher: `localStorage` unter `bilanz.v1` (nie `takt.*` anfassen; gleiche Adresse wie Track., anderer Schlüssel). Sicherung als JSON mit `app: 'bilanz'`.
 - Design wie Track. (CLAUDE.md, „Design-Regeln“): schwarz, neutrales Grau, Glas-Leiste, Blätter aus Glas, ein Hauptknopf, Licht in der Farbe des Bereichs.
-- Vier Bereiche: Übersicht (Nettovermögen mit Verlauf, Vermögen/Schulden, Übrig im Monat, Sparquote Schnitt 6 Monate, Rücklage in Monaten, schuldenfrei), Cashflow (Monat mit Einnahmen nach Quelle, Fixkosten und Raten eingeklappt, variable Ausgaben nach Kategorie, Buchungen, Jahr als Balken; künftige Monate „geplant“), Vermögen (Positionen je Art mit Ständen; Immobilie zeigt Eigenkapital, wenn ein Kredit zugeordnet ist), Kredite (Restschuld heute geschätzt aus letztem Stand, Zinsen/Tilgung im Monat, getilgt in %, schuldenfrei und Zinsen bis dahin).
+- Sein Wunsch (29.11., Sprachnachricht über den Nutzer): „große Gesamtübersicht Vermögen und Cashflow“; Vermögen aus Immobilien, Praxis, ETF/Depots, Konten, gegen die Kredite; Cashflow nur Einnahmen aus vermieteten Objekten und der Praxis gegen Zinsen und Tilgung. Keine Lebenshaltungskosten, keine kleinen Ausgaben (Handy, Lebensmittel): nicht wieder einbauen.
+- Vier Bereiche: Übersicht (Nettovermögen mit Eigenkapitalquote und Verlauf, Vermögen und Kredite, je Art mit Kredite und Eigenkapital, Cashflow des Monats, schuldenfrei), Cashflow (Monat: Einnahmen, Zinsen, Tilgung; je Objekt Miete − Zinsen − Tilgung; Einnahmen; Kreditraten; Jahr als Balken mit Summen; künftige Monate „geplant“), Vermögen (Positionen je Art mit Ständen; Eigenkapital an Immobilie und Praxis), Kredite (Restschuld heute, aus letztem Stand geschätzt; Zinsen und Tilgung im Monat; getilgt in %; schuldenfrei und Zinsen bis dahin).
+- Plus oben rechts legt in Cashflow, Vermögen und Kredite neu an; auf der Übersicht steht dort das Zahnrad (Sicherung).
 
 ## Datenmodell (`bilanz.v1`)
-- `posten`: wiederkehrend `{ art 'ein'|'aus', kat, name, rh (1, 3, 6, 12 Monate), ab, bis, hist [{ ab, b }] }`. Neuer Betrag gilt ab dem gezeigten Monat, frühere Monate bleiben (Gehaltserhöhung ändert nicht die Vergangenheit).
-- `buch`: einmalig `{ art, kat, name, b, d }`. Geld in Cent, Tage `JJJJ-MM-TT`.
-- `werte`: `{ name, typ (Konto, Depot, Immobilie, Praxis, Krypto, Sonstiges), st [{ d, v }] }`. Rücklage zählt nur `Konto`.
-- `kredite`: `{ name, rate, zins (% im Jahr), summe?, obj? (Kennung einer Immobilie), st [{ d, v }] }`. Restschuld an einem Tag: letzter Stand davor, je voller Monat Zinsen dazu und Rate ab (`kAm`). Rate zählt im Cashflow ab dem Monat des ersten Stands.
+- `posten`: wiederkehrende Einnahme `{ kat (Mieten, Praxis, Sonstiges, eigene), name, rh (1, 3, 12 Monate), ab, bis, obj, hist [{ ab, b }] }`. Neuer Betrag gilt ab dem gezeigten Monat, frühere Monate bleiben.
+- `buch`: einmalige Einnahme `{ kat, name, b, d, obj }`. Geld in Cent, Tage `JJJJ-MM-TT`.
+- `werte`: `{ name, typ (Immobilie, Praxis, Depot, Konto, Sonstiges), st [{ d, v }] }`.
+- `kredite`: `{ name, rate, zins (% im Jahr), summe?, obj?, st [{ d, v }] }`. Restschuld an einem Tag: letzter Stand davor, je voller Monat Zinsen dazu und Rate ab (`kAm`). Rate zählt im Cashflow ab dem Monat des ersten Stands.
+- `obj`: Kennung einer Immobilie oder der Praxis (`OBJ_TYPEN`); wird die Position gelöscht oder zu einer anderen Art, fällt die Zuordnung weg. Ausgaben aus Version 1 (`art: 'aus'`) verwirft `norm()`.
 - Verlauf und Vergleich „seit Ende Vormonat“ beginnen erst, wenn alle Positionen (des Bereichs) einen Stand haben (`ersterStand`), sonst gäbe es falsche Knicke.
 
 ## Testen und Veröffentlichen
@@ -21,4 +24,4 @@ Finanzübersicht für den Bruder des Nutzers: Zahnarzt mit eigener Praxis, Immob
 - Liegt mit auf `main` und damit unter der Pages-Adresse des Repositorys im Unterordner `/bilanz/`. Auf dem iPhone: Adresse in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
 
 ## Stand
-- Version 1 (29.11.2026). Offen: Rückmeldung des Bruders; Ideen nur auf Zuruf: Cashflow je Immobilie (Miete − Rate − Hausgeld), Erinnerung am Monatsende „Stände eintragen“, Steuerrücklage als Anteil der Praxis-Entnahme.
+- Version 2 (29.11.2026): nach seiner Sprachnachricht umgebaut (Version 1 hatte Haushaltsbuch mit Ausgaben). Offen: seine Rückmeldung am Gerät; Pages-Adresse antwortet „Site not found“ (Einstellung bei GitHub prüfen). Ideen nur auf Zuruf: laufende Kosten je Objekt (Hausgeld, Instandhaltung), Erinnerung am Monatsende „Stände eintragen“.

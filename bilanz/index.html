@@ -63,7 +63,6 @@ dialog:focus,dialog:focus-visible{outline:none}
 .mark .dot{color:var(--amb-c)}
 .rund{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);color:var(--at);display:grid;place-items:center;box-shadow:var(--rand)}
 .rund svg{width:20px;height:20px}
-.rund[hidden]{display:none}
 .rund:active,.li:active,.fig.go:active{opacity:.6}
 
 .view{display:flex;flex-direction:column;gap:18px}
@@ -91,7 +90,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 .li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;align-items:center;width:100%;min-height:44px;padding:10px 14px;border:0;background:none;text-align:left;color:inherit}
 .li+.li::before,.li+.fold::before,.fold+.li::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--line)}
 .li .n{font-size:13.5px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.li .s{grid-column:1;font-size:12px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .s{grid-column:1;font-size:12px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
 .li .v{grid-column:2;grid-row:1;justify-self:end;font-size:13.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .li .w{grid-column:2;grid-row:2;justify-self:end;font-size:12px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .li .bar{grid-column:1/-1;margin-top:6px}
@@ -177,7 +176,7 @@ dialog[open]{animation:sheet .32s cubic-bezier(.22,.8,.24,1) both}
 dialog.zu{animation:sheetZu .15s ease-in both}
 @keyframes sheet{from{transform:translateY(40px);opacity:0}}
 @keyframes sheetZu{to{transform:translateY(60px);opacity:0}}
-@media (prefers-reduced-motion:reduce){dialog[open],dialog.zu{animation:none}}
+@media (prefers-reduced-motion:reduce){dialog[open],dialog.zu{animation:none}.tabs-in::before{transition:none}}
 @media (min-width:560px){dialog{margin:auto}}
 .sh{display:flex;flex-direction:column;gap:14px;padding:8px 16px 0}
 .griff{width:36px;height:5px;border-radius:3px;background:var(--mid);opacity:.5;margin:0 auto 2px}
@@ -244,7 +243,7 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
 (() => {
 'use strict';
 /* ---------- Helfer ---------- */
-const VERSION = 1;
+const VERSION = 2;
 const KEY = 'bilanz.v1';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -289,45 +288,45 @@ const centFeld = c => c == null ? '' : zahl(c / 100, c % 100 ? 2 : 0);
 
 const ICON = {
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  plusK: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
-  minusK: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   links: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   rechts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   runter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   fluss: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4M3.5 7.5 7 4l3.5 3.5M17 4v16M13.5 16.5 17 20l3.5-3.5"/></svg>',
-  schild: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/></svg>',
   flagge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
-  prozent: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
   start: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13M10 20V8M16 20V11M22 20H2M20 4l-4 4-4-3-5 4"/></svg>',
   verm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
   kred: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></svg>'
 };
 
 /* ---------- Stammdaten ---------- */
-/* Zugeschnitten auf ihn: Zahnarzt mit eigener Praxis, Immobilien nebenbei, mehrere Konten und Depots */
-const KAT_EIN = ['Praxis', 'Mieten', 'Dividenden', 'Zinsen', 'Sonstiges'];
-const KAT_AUS = ['Wohnen', 'Lebensmittel', 'Mobilität', 'Versicherungen', 'Steuern', 'Immobilien', 'Freizeit', 'Abos', 'Sonstiges'];
-const TYPEN = ['Konto', 'Depot', 'Immobilie', 'Praxis', 'Krypto', 'Sonstiges'];
-const TYP_FARBE = { Konto: 'var(--at)', Depot: 'var(--c-verm)', Immobilie: 'var(--c-fluss)', Praxis: 'var(--c-kred)', Krypto: '#64D2FF', Sonstiges: 'var(--mid)' };
-const RH = { 0: 'Einmalig', 1: 'Monatlich', 3: 'Vierteljährlich', 6: 'Halbjährlich', 12: 'Jährlich' };
+/* Sein Wunsch (29.11.): große Übersicht über Vermögen und Kredite und den Cashflow aus Mieten und Praxis gegen Zinsen und Tilgung.
+   Keine Lebenshaltungskosten, keine kleinen Ausgaben. */
+const KAT_EIN = ['Mieten', 'Praxis', 'Sonstiges'];
+const TYPEN = ['Immobilie', 'Praxis', 'Depot', 'Konto', 'Sonstiges'];
+const TYP_NAME = { Immobilie: 'Immobilien', Praxis: 'Praxis', Depot: 'Depots & ETF', Konto: 'Konten', Sonstiges: 'Sonstiges' };
+const TYP_CHIP = { Immobilie: 'Immobilie', Praxis: 'Praxis', Depot: 'Depot / ETF', Konto: 'Konto', Sonstiges: 'Sonstiges' };
+const TYP_FARBE = { Immobilie: 'var(--c-fluss)', Praxis: 'var(--c-kred)', Depot: 'var(--c-verm)', Konto: 'var(--at)', Sonstiges: 'var(--mid)' };
+const OBJ_TYPEN = ['Immobilie', 'Praxis'];   // diesen Positionen lassen sich Einnahmen und Kredite zuordnen
+const RH = { 0: 'Einmalig', 1: 'Monatlich', 3: 'Vierteljährlich', 12: 'Jährlich' };
 const RH_K = { 1: 'monatlich', 3: 'vierteljährlich', 6: 'halbjährlich', 12: 'jährlich' };
 
 /* ---------- Speicher ---------- */
-/* posten: wiederkehrend { art 'ein'|'aus', kat, name, rh Monate, ab 'JJJJ-MM', bis?, hist [{ ab, b }] } (Betrag je Zeitraum: eine Gehaltserhöhung ändert nicht die Vergangenheit)
-   buch: einmalig { art, kat, name, b, d }
-   werte: { name, typ, st [{ d, v }] }   kredite: { name, rate, zins, summe?, obj? (Kennung einer Immobilie), st [{ d, v }] } */
+/* posten: wiederkehrende Einnahme { kat, name, rh Monate, ab 'JJJJ-MM', bis?, obj?, hist [{ ab, b }] } (Betrag je Zeitraum: eine Mieterhöhung ändert nicht die Vergangenheit)
+   buch: einmalige Einnahme { kat, name, b, d, obj? }
+   werte: { name, typ, st [{ d, v }] }   kredite: { name, rate, zins, summe?, obj?, st [{ d, v }] }   obj = Kennung einer Immobilie oder der Praxis */
 const leer = () => ({ posten: {}, buch: {}, werte: {}, kredite: {}, gesichert: null, seit: heute() });
 const istTag = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const istMon = m => typeof m === 'string' && /^\d{4}-\d{2}$/.test(m);
 const ganz = n => Number.isFinite(+n) ? Math.round(+n) : 0;
+const objId = o => o ? String(o) : null;
 const normSt = st => (Array.isArray(st) ? st : []).filter(x => x && istTag(x.d)).map(x => ({ d: x.d, v: ganz(x.v) })).sort((a, b) => a.d < b.d ? -1 : 1);
 const NORM = {
-  posten: p => { if (!istMon(p.ab)) return null; const hist = (Array.isArray(p.hist) ? p.hist : []).filter(h => h && istMon(h.ab)).map(h => ({ ab: h.ab, b: ganz(h.b) })).sort((a, b) => a.ab < b.ab ? -1 : 1); if (!hist.length) return null; return { art: p.art === 'ein' ? 'ein' : 'aus', kat: String(p.kat || 'Sonstiges'), name: String(p.name || ''), rh: [1, 3, 6, 12].includes(+p.rh) ? +p.rh : 1, ab: p.ab, bis: istMon(p.bis) ? p.bis : null, hist }; },
-  buch: b => istTag(b.d) ? { art: b.art === 'ein' ? 'ein' : 'aus', kat: String(b.kat || 'Sonstiges'), name: String(b.name || ''), b: ganz(b.b), d: b.d } : null,
+  posten: p => { if (!istMon(p.ab) || p.art === 'aus') return null; const hist = (Array.isArray(p.hist) ? p.hist : []).filter(h => h && istMon(h.ab)).map(h => ({ ab: h.ab, b: ganz(h.b) })).sort((a, b) => a.ab < b.ab ? -1 : 1); if (!hist.length) return null; return { kat: String(p.kat || 'Sonstiges'), name: String(p.name || ''), rh: [1, 3, 6, 12].includes(+p.rh) ? +p.rh : 1, ab: p.ab, bis: istMon(p.bis) ? p.bis : null, obj: objId(p.obj), hist }; },
+  buch: b => istTag(b.d) && b.art !== 'aus' ? { kat: String(b.kat || 'Sonstiges'), name: String(b.name || ''), b: ganz(b.b), d: b.d, obj: objId(b.obj) } : null,
   werte: w => ({ name: String(w.name || 'Position'), typ: TYPEN.includes(w.typ) ? w.typ : 'Sonstiges', st: normSt(w.st) }),
-  kredite: k => ({ name: String(k.name || 'Kredit'), rate: Math.max(0, ganz(k.rate)), zins: Math.max(0, +k.zins || 0), summe: k.summe ? Math.max(0, ganz(k.summe)) : null, obj: k.obj ? String(k.obj) : null, st: normSt(k.st) })
+  kredite: k => ({ name: String(k.name || 'Kredit'), rate: Math.max(0, ganz(k.rate)), zins: Math.max(0, +k.zins || 0), summe: k.summe ? Math.max(0, ganz(k.summe)) : null, obj: objId(k.obj), st: normSt(k.st) })
 };
 function norm(d) {
   const z = leer();
@@ -342,6 +341,7 @@ function laden() { try { return norm(JSON.parse(localStorage.getItem(KEY))); } c
 let D = laden();
 function speichern() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { zeigeToast('Speichern fehlgeschlagen', false); } render(); }
 const hatDaten = () => ['posten', 'buch', 'werte', 'kredite'].some(g => Object.keys(D[g]).length);
+const objekte = () => Object.entries(D.werte).filter(([, w]) => OBJ_TYPEN.includes(w.typ));
 
 /* ---------- Rechnen ---------- */
 function betragAb(p, m) { let b = 0; for (const h of p.hist) if (h.ab <= m) b = h.b; return b; }
@@ -385,32 +385,32 @@ function ersterStand(gruppen = ['werte', 'kredite']) {
   for (const g of gruppen) for (const x of Object.values(D[g])) if (x.st.length && (!m || x.st[0].d > m)) m = x.st[0].d;
   return m;
 }
+/* Cashflow eines Monats: Einnahmen gegen Kreditraten (Zinsen und Tilgung) */
 function fluss(m) {
-  const r = { m, ein: [], fix: [], kred: [], vari: [], buch: [], E: 0, A: 0 };
+  const r = { m, ein: [], kred: [], E: 0, Z: 0, T: 0 };
   for (const [id, p] of Object.entries(D.posten)) {
     const b = postenIn(p, m); if (!b) continue;
-    const it = { id, typ: 'p', art: p.art, kat: p.kat, name: p.name || p.kat, rh: p.rh, b };
-    if (p.art === 'ein') { r.ein.push(it); r.E += b; } else { r.fix.push(it); r.A += b; }
+    r.ein.push({ id, typ: 'p', kat: p.kat, name: p.name || p.kat, rh: p.rh, obj: p.obj, b }); r.E += b;
   }
   for (const [id, x] of Object.entries(D.buch)) {
     if (x.d.slice(0, 7) !== m) continue;
-    const it = { id, typ: 'b', art: x.art, kat: x.kat, name: x.name || x.kat, d: x.d, b: x.b };
-    r.buch.push(it);
-    if (x.art === 'ein') { r.ein.push(it); r.E += x.b; } else { r.vari.push(it); r.A += x.b; }
+    r.ein.push({ id, typ: 'b', kat: x.kat, name: x.name || x.kat, d: x.d, obj: x.obj, b: x.b }); r.E += x.b;
   }
-  for (const [id, k] of Object.entries(D.kredite)) { const q = kMonat(k, m); if (q) { r.kred.push({ id, name: k.name, ...q }); r.A += q.rate; } }
-  r.rest = r.E - r.A;
-  r.ein.sort((a, b) => b.b - a.b); r.fix.sort((a, b) => b.b - a.b); r.buch.sort((a, b) => a.d < b.d ? 1 : -1);
+  for (const [id, k] of Object.entries(D.kredite)) { const q = kMonat(k, m); if (q) { r.kred.push({ id, name: k.name, obj: k.obj, ...q }); r.Z += q.zins; r.T += q.tilg; } }
+  r.R = r.Z + r.T; r.rest = r.E - r.R;
+  r.ein.sort((a, b) => b.b - a.b); r.kred.sort((a, b) => b.rate - a.rate);
   return r;
 }
-const gruppe = (liste, f = x => x.kat) => { const g = {}; for (const x of liste) g[f(x)] = (g[f(x)] || 0) + x.b; return Object.entries(g).sort((a, b) => b[1] - a[1]); };
-/* Rücklage: Geld auf Konten geteilt durch die Ausgaben im Schnitt der letzten drei Monate */
-function ruecklage() {
-  const liq = summe(Object.values(D.werte).filter(w => w.typ === 'Konto').map(w => wAm(w, heute()) ?? 0));
-  const ms = [0, 1, 2].map(i => fluss(mPlus(monat(), -i)).A).filter(a => a > 0);
-  if (!liq || !ms.length) return null;
-  return liq / (summe(ms) / ms.length);
+/* je Objekt (Immobilie, Praxis): Einnahmen, Zinsen, Tilgung; Nicht Zugeordnetes unter '' */
+function jeObjekt(f) {
+  const g = new Map();
+  const zu = (obj, feld, b) => { const k = obj && D.werte[obj] ? obj : ''; if (!g.has(k)) g.set(k, { E: 0, Z: 0, T: 0 }); g.get(k)[feld] += b; };
+  f.ein.forEach(x => zu(x.obj, 'E', x.b));
+  f.kred.forEach(x => { zu(x.obj, 'Z', x.zins); zu(x.obj, 'T', x.tilg); });
+  return [...g].sort((a, b) => (a[0] === '') - (b[0] === '') || (b[1].E - a[1].E));
 }
+/* Kredite, die einer Position zugeordnet sind, und ihre Restschuld heute */
+const schuldVon = id => summe(Object.values(D.kredite).filter(k => k.obj === id).map(kHeute));
 
 /* ---------- Graphen ---------- */
 /* weiche Kurve ohne Überschwingen (monoton, Fritsch-Carlson) */
@@ -445,84 +445,95 @@ function linieSVG(werte, marken) {
 /* ---------- Ansichten ---------- */
 let ansicht = 'start', mSel = monat(), offen = {};
 const TITEL = { start: 'Übersicht', fluss: 'Cashflow', verm: 'Vermögen', kred: 'Kredite' };
-const fold = (key, titel, n, inhalt) => `<button class="fold" data-fold="${key}" aria-expanded="${!!offen[key]}">${titel}<span>${n}${ICON.runter}</span></button>${offen[key] ? inhalt : ''}`;   // n darf auch „Betrag · Anzahl“ sein
+const fold = (key, titel, n, inhalt) => `<button class="fold" data-fold="${key}" aria-expanded="${!!offen[key]}">${titel}<span>${n}${ICON.runter}</span></button>${offen[key] ? inhalt : ''}`;
 const li = (attr, n, s, v, w = '', extra = '') => `<button class="li" ${attr}><span class="n">${n}</span>${s ? `<span class="s">${s}</span>` : ''}<span class="v">${v}</span>${w ? `<span class="w">${w}</span>` : ''}${extra}</button>`;
 const leerSeite = (ic, titel, text, knoepfe) => `<div class="empty"><div class="e-ic">${ICON[ic]}</div><h2>${titel}</h2><p>${text}</p>${knoepfe}</div>`;
-const knoepfeFluss = () => `<div class="duo"><button class="primary" data-a="neu" data-art="aus">Ausgabe ${ICON.minusK}</button><button class="ghost" data-a="neu" data-art="ein">Einnahme ${ICON.plusK}</button></div>`;
+const vglZeile = (dif, vm, gutWennFaellt, vorn = '') => `<span class="sub">${vorn}<b class="${farbe(gutWennFaellt ? -dif : dif)}">${signed(dif)}</b> seit Ende ${mName(vm)}</span>`;
+/* Zinsen und Tilgung eines Monats als kurzer Nebentext */
+const zt = (e, z, t, eName = 'Einnahmen') => [e ? eName + ' ' + eur0(e) : '', z ? 'Zinsen ' + eur0(z) : '', t ? 'Tilgung ' + eur0(t) : ''].filter(Boolean).join(' · ');
 
 function renderStart() {
   const v = $('#v-start');
   if (!hatDaten()) {
-    v.innerHTML = leerSeite('start', 'Alles auf einen Blick', 'Trag deine Einnahmen, Konten und Depots, Immobilien und Kredite ein. Daraus rechnet Bilanz. dein Nettovermögen und deinen Cashflow.',
-      `<div class="stack"><button class="primary" data-a="neu" data-art="ein">Einnahme eintragen</button><button class="ghost" data-a="wert">Konto, Depot oder Immobilie</button><button class="ghost" data-a="kredit">Kredit</button></div>`);
+    v.innerHTML = leerSeite('start', 'Alles auf einen Blick', 'Trag deine Immobilien, die Praxis, Depots und Konten ein, dazu die Kredite und die Einnahmen aus Mieten und Praxis. Bilanz. rechnet Nettovermögen und Cashflow.',
+      `<div class="stack"><button class="primary" data-a="wert">Immobilie, Praxis, Depot, Konto</button><button class="ghost" data-a="kredit">Kredit</button><button class="ghost" data-a="neu">Einnahme</button></div>`);
     return;
   }
   const t = heute(), m = monat(), vm = mPlus(m, -1);
-  const netto = nettoAm(t), erst = ersterStand();
+  const verm = vermAm(t), schuld = schuldAm(t), netto = verm - schuld, erst = ersterStand();
   let h = '';
   if (backupFaellig()) h += `<div class="card hinweis"><span>${D.gesichert ? 'Letzte Sicherung vor ' + Math.round((new Date(t) - new Date(D.gesichert)) / 864e5) + ' Tagen' : 'Noch keine Sicherung gespeichert'}</span><button data-a="sichern">Jetzt sichern</button></div>`;
-  const vgl = erst && erst <= monatsEnde(vm) ? netto - nettoAm(monatsEnde(vm)) : null;
-  h += `<div class="hero"><span class="lbl">Nettovermögen</span><span class="big">${bigEur(netto)}</span>${vgl != null ? `<span class="sub"><b class="${farbe(vgl)}">${signed(vgl)}</b> seit Ende ${mName(vm)}</span>` : ''}</div>`;
-  /* Verlauf: Monatsende je Monat seit dem ersten Stand, höchstens zwei Jahre */
+  /* Eigenkapitalquote: Anteil des Vermögens, der nicht mit Krediten finanziert ist */
+  const quote = verm > 0 ? `Eigenkapital ${prozent(netto, verm)} %` : '';
+  h += `<div class="hero"><span class="lbl">Nettovermögen</span><span class="big ${netto < 0 ? 'neg' : ''}">${bigEur(netto)}</span>${erst && erst <= monatsEnde(vm) ? vglZeile(netto - nettoAm(monatsEnde(vm)), vm, false, quote ? quote + ' · ' : '') : quote ? `<span class="sub">${quote}</span>` : ''}</div>`;
+  /* Verlauf: Monatsende je Monat, seit alle Positionen einen Stand haben, höchstens zwei Jahre */
   if (erst && monat(erst) < m) {
     const von = Math.max(mIdx(monat(erst)), mIdx(m) - 23), ms = [];
     for (let i = von; i <= mIdx(m); i++) ms.push(mAus(i));
     const werte = ms.map(x => x === m ? netto : nettoAm(monatsEnde(x)));
     const kz = x => mName(x).slice(0, 3) + (x.slice(0, 4) !== m.slice(0, 4) ? ' ' + x.slice(2, 4) : '');
-    const marken = ms.length > 4 ? [[0, kz(ms[0])], [Math.floor((ms.length - 1) / 2), kz(ms[Math.floor((ms.length - 1) / 2)])], [ms.length - 1, 'Heute']] : ms.map((x, i) => [i, i === ms.length - 1 ? 'Heute' : kz(x)]);
+    const mitte = Math.floor((ms.length - 1) / 2);
+    const marken = ms.length > 4 ? [[0, kz(ms[0])], [mitte, kz(ms[mitte])], [ms.length - 1, 'Heute']] : ms.map((x, i) => [i, i === ms.length - 1 ? 'Heute' : kz(x)]);
     h += `<div class="card chart">${linieSVG(werte, marken)}</div>`;
   }
-  h += `<div class="figs"><button class="fig go" data-a="zu" data-v="verm"><b>${eur0(vermAm(t))}</b><span><i style="background:var(--c-verm)"></i>Vermögen</span></button><button class="fig go" data-a="zu" data-v="kred"><b>${eur0(schuldAm(t))}</b><span><i style="background:var(--c-kred)"></i>Schulden</span></button></div>`;
-  const f = fluss(m), rl = ruecklage(), plaene = Object.values(D.kredite).map(kPlan).filter(Boolean), offenK = Object.values(D.kredite).filter(k => kHeute(k) > 0);
-  const frei = plaene.length && offenK.length && plaene.length === Object.keys(D.kredite).length ? plaene.reduce((a, b) => (b.ende || '') > (a.ende || '') ? b : a) : null;
-  const sq = [0, 1, 2, 3, 4, 5].map(i => fluss(mPlus(m, -i))).filter(x => x.E > 0);
-  h += `<div class="card">`;
-  h += `<button class="li ov" data-a="zu" data-v="fluss" style="--c:var(--c-fluss)"><span class="ic">${ICON.fluss}</span><span class="n">Übrig im ${mName(m)}</span><span class="s">${eur0(f.E)} rein · ${eur0(f.A)} raus</span><span class="v ${farbe(f.rest)}">${signed(f.rest)}</span></button>`;
-  if (sq.length) h += `<div class="li ov ruhig" style="--c:var(--c-start)"><span class="ic">${ICON.prozent}</span><span class="n">Sparquote</span><span class="s">Schnitt der letzten ${sq.length === 1 ? 'Monats' : sq.length + ' Monate'}</span><span class="v">${prozent(summe(sq.map(x => x.rest)), summe(sq.map(x => x.E)))} %</span></div>`;
-  if (rl != null) h += `<div class="li ov ruhig" style="--c:var(--c-verm)"><span class="ic">${ICON.schild}</span><span class="n">Rücklage</span><span class="s">so lange reicht das Geld auf Konten</span><span class="v">${zahl(rl, rl < 10 ? 1 : 0)} Monate</span></div>`;
-  if (frei && frei.ende) h += `<button class="li ov" data-a="zu" data-v="kred" style="--c:var(--c-kred)"><span class="ic">${ICON.flagge}</span><span class="n">Schuldenfrei</span><span class="s">in ${dauer(frei.n)}, bei gleichen Raten</span><span class="v">${mName(frei.ende).slice(0, 3)} ${frei.ende.slice(0, 4)}</span></button>`;
-  h += `</div>`;
+  /* Gegenüberstellung: Vermögen nach Art gegen die Kredite */
+  h += `<div class="figs"><button class="fig go" data-a="zu" data-v="verm"><b>${eur0(verm)}</b><span><i style="background:var(--c-verm)"></i>Vermögen</span></button><button class="fig go" data-a="zu" data-v="kred"><b>${eur0(schuld)}</b><span><i style="background:var(--c-kred)"></i>Kredite</span></button></div>`;
+  const typen = TYPEN.map(ty => { const ws = Object.entries(D.werte).filter(([, w]) => w.typ === ty); return [ty, summe(ws.map(([, w]) => wAm(w, t) ?? 0)), summe(ws.map(([id]) => schuldVon(id))), ws.length]; }).filter(x => x[3]);
+  if (typen.length) {
+    const gr = Math.max(verm, schuld) || 1;
+    h += `<div class="card"><div class="pad"><div class="stapel">${typen.filter(x => x[1] > 0).map(x => `<i style="width:${x[1] * 100 / gr}%;background:${TYP_FARBE[x[0]]}"></i>`).join('')}</div>${schuld ? `<div class="stapel"><i style="width:${schuld * 100 / gr}%;background:var(--c-kred);opacity:.75"></i></div>` : ''}</div>`;
+    h += typen.map(([ty, wert, sch]) => `<button class="li ov" data-a="zu" data-v="verm" style="--c:${TYP_FARBE[ty]}"><span class="ic">${ICON.verm}</span><span class="n">${TYP_NAME[ty]}</span><span class="s">${sch ? 'Kredite ' + eur0(sch) + ' · Eigenkapital ' + eur0(wert - sch) : prozent(wert, verm) + ' % des Vermögens'}</span><span class="v">${eur0(wert)}</span></button>`).join('');
+    /* Kredite ohne Zuordnung stehen in einer eigenen Zeile, sonst ginge die Summe nicht auf */
+    const frei = summe(Object.values(D.kredite).filter(k => !k.obj || !D.werte[k.obj]).map(kHeute));
+    if (frei) h += `<button class="li ov" data-a="zu" data-v="kred" style="--c:var(--c-kred)"><span class="ic">${ICON.kred}</span><span class="n">Weitere Kredite</span><span class="s">keinem Objekt zugeordnet</span><span class="v">−${eur0(frei)}</span></button>`;
+    h += `</div>`;
+  }
+  /* Cashflow und Schuldenfrei */
+  const f = fluss(m), plaene = Object.values(D.kredite).map(kPlan);
+  const offenK = Object.values(D.kredite).filter(k => kHeute(k) > 0);
+  const frei = offenK.length && plaene.every(Boolean) ? plaene.reduce((a, b) => (b.ende || '') > (a.ende || '') ? b : a) : null;
+  if (f.E || f.R || frei) {
+    h += `<div class="card">`;
+    if (f.E || f.R) h += `<button class="li ov" data-a="zu" data-v="fluss" style="--c:var(--c-fluss)"><span class="ic">${ICON.fluss}</span><span class="n">Cashflow</span><span class="s">${mName(m)}: ${zt(f.E, f.Z, f.T)}</span><span class="v ${farbe(f.rest)}">${signed(f.rest)}</span></button>`;
+    if (frei && frei.ende) h += `<button class="li ov" data-a="zu" data-v="kred" style="--c:var(--c-kred)"><span class="ic">${ICON.flagge}</span><span class="n">Schuldenfrei</span><span class="s">in ${dauer(frei.n)}, bei gleichen Raten</span><span class="v">${mName(frei.ende).slice(0, 3)} ${frei.ende.slice(0, 4)}</span></button>`;
+    h += `</div>`;
+  }
   v.innerHTML = h;
 }
 
 function renderFluss() {
   const v = $('#v-fluss');
   if (!Object.keys(D.posten).length && !Object.keys(D.buch).length && !Object.keys(D.kredite).length) {
-    v.innerHTML = leerSeite('fluss', 'Was kommt rein, was geht raus?', 'Feste Einnahmen wie Mieten und feste Kosten wie Versicherungen trägst du einmal ein, sie zählen dann jeden Monat von selbst.', knoepfeFluss());
+    v.innerHTML = leerSeite('fluss', 'Cashflow aus Mieten und Praxis', 'Trag deine Einnahmen einmal ein, sie zählen dann jeden Monat von selbst. Die Raten deiner Kredite kommen von allein dazu, aufgeteilt in Zinsen und Tilgung.', `<button class="primary" data-a="neu">Einnahme eintragen</button>`);
     return;
   }
   const m = mSel, f = fluss(m), vf = fluss(mPlus(m, -1)), jetzt = monat(), plan = m > jetzt;
   let h = `<div class="mnav"><button data-a="mon" data-d="-1" aria-label="Monat davor">${ICON.links}</button><b>${mVoll(m)}${plan ? '<em>geplant</em>' : ''}</b><button data-a="mon" data-d="1" aria-label="Monat danach">${ICON.rechts}</button></div>`;
-  const vgl = f.rest - vf.rest, hatV = vf.E || vf.A;
-  h += `<div class="hero"><span class="lbl">${plan ? 'Übrig, wenn alles kommt wie geplant' : 'Übrig im ' + mName(m)}</span><span class="big ${f.rest < 0 ? 'neg' : ''}">${bigEur(f.rest)}</span><span class="sub">${f.E ? 'Sparquote ' + prozent(f.rest, f.E) + ' %' : 'Noch keine Einnahmen'}${hatV ? ` · <b class="${farbe(vgl)}">${signed(vgl)}</b> zum ${mName(mPlus(m, -1))}` : ''}</span></div>`;
-  h += knoepfeFluss();
-  /* Wohin das Geld geht: Fixkosten, Kredite, Variables und was übrig bleibt, als Anteil der größeren Summe */
-  const fix = summe(f.fix.map(x => x.b)), kr = summe(f.kred.map(x => x.rate)), va = summe(f.vari.map(x => x.b)), gr = Math.max(f.E, f.A) || 1;
-  const teile = [[fix, 'var(--mid)', 'Fixkosten'], [kr, 'var(--c-kred)', 'Kredite'], [va, 'var(--c-fluss)', 'Variabel'], [Math.max(0, f.rest), 'var(--c-verm)', 'Übrig']].filter(x => x[0] > 0);
-  if (teile.length) h += `<div class="card pad"><div class="stapel">${teile.map(x => `<i style="width:${x[0] * 100 / gr}%;background:${x[1]}"></i>`).join('')}</div><div class="legende">${teile.map(x => `<span><i style="background:${x[1]}"></i>${x[2]} ${prozent(x[0], gr)} %</span>`).join('')}</div></div>`;
-  /* Einnahmen nach Quelle */
-  h += `<div class="sec">Einnahmen<span>${eur0(f.E)}</span></div><div class="card">`;
-  const quellen = gruppe(f.ein);
-  if (quellen.length > 1) h += `<div class="pad"><div class="stapel">${quellen.map((q, i) => `<i style="width:${q[1] * 100 / f.E}%;background:var(--at);opacity:${Math.max(.25, 1 - i * .22)}"></i>`).join('')}</div><div class="legende">${quellen.map((q, i) => `<span><i style="background:var(--at);opacity:${Math.max(.25, 1 - i * .22)}"></i>${esc(q[0])} ${prozent(q[1], f.E)} %</span>`).join('')}</div></div>`;
-  h += f.ein.length ? f.ein.map(x => li(`data-a="${x.typ === 'p' ? 'posten' : 'buch'}" data-id="${esc(x.id)}"`, esc(x.name), (x.name !== x.kat ? esc(x.kat) + ' · ' : '') + (x.typ === 'p' ? RH_K[x.rh] : 'einmalig, ' + datKurz(x.d)), eur(x.b))).join('')
-    : `<button class="li" data-a="neu" data-art="ein"><span class="n" style="color:var(--at)">Einnahme eintragen</span><span class="v"></span></button>`;
-  h += `</div>`;
-  /* Feste Kosten und Kreditraten */
-  /* Feste Posten sind Stammdaten: eingeklappt mit Summe und Anzahl */
-  if (f.fix.length || f.kred.length) {
-    h += `<div class="card">` + fold('fix', 'Fixkosten und Raten', `${eur0(fix + kr)} · ${f.fix.length + f.kred.length}`, f.fix.map(x => li(`data-a="posten" data-id="${esc(x.id)}"`, esc(x.name), (x.name !== x.kat ? esc(x.kat) + ' · ' : '') + RH_K[x.rh], eur(x.b))).join('')
-      + f.kred.map(x => li(`data-a="kredit" data-id="${esc(x.id)}"`, esc(x.name), `Kreditrate · ${eur0(x.zins)} Zinsen, ${eur0(x.tilg)} Tilgung`, eur(x.rate))).join('')) + `</div>`;
-  }
-  /* Variable Ausgaben nach Kategorie */
-  if (f.vari.length) {
-    h += `<div class="sec">Variable Ausgaben<span>${eur0(va)}</span></div><div class="card">`;
-    h += gruppe(f.vari).map(([k, b]) => `<div class="li ruhig"><span class="n">${esc(k)}</span><span class="v">${eur(b)}</span><div class="bar"><i style="width:${b * 100 / va}%"></i></div></div>`).join('');
+  const vgl = f.rest - vf.rest, hatV = vf.E || vf.R;
+  h += `<div class="hero"><span class="lbl">Cashflow im ${mName(m)}</span><span class="big ${f.rest < 0 ? 'neg' : ''}">${bigEur(f.rest)}</span><span class="sub">nach Zinsen und Tilgung${hatV ? ` · <b class="${farbe(vgl)}">${signed(vgl)}</b> zum ${mName(mPlus(m, -1))}` : ''}</span></div>`;
+  h += `<div class="figs"><div class="fig"><b>${eur0(f.E)}</b><span><i style="background:var(--c-verm)"></i>Einnahmen</span></div><div class="fig"><b>${eur0(f.Z)}</b><span><i style="background:var(--danger)"></i>Zinsen</span></div><div class="fig"><b>${eur0(f.T)}</b><span><i style="background:var(--at)"></i>Tilgung</span></div></div>`;
+  /* je Objekt: Einnahmen − Zinsen − Tilgung; Tilgung baut Eigenkapital auf, ist aber Geld, das abgeht */
+  const obj = jeObjekt(f);
+  if (obj.some(([k]) => k)) {
+    h += `<div class="sec">Je Objekt</div><div class="card">`;
+    h += obj.map(([k, x]) => `<div class="li ruhig"><span class="n">${k ? esc(D.werte[k].name) : 'Ohne Zuordnung'}</span><span class="s">${zt(x.E, x.Z, x.T, k && D.werte[k].typ === 'Immobilie' ? 'Miete' : 'Einnahmen')}</span><span class="v ${farbe(x.E - x.Z - x.T)}">${signed(x.E - x.Z - x.T)}</span></div>`).join('');
     h += `</div>`;
   }
-  if (f.buch.length) h += `<div class="card">${fold('buch', 'Buchungen', f.buch.length, f.buch.map(x => li(`data-a="buch" data-id="${esc(x.id)}"`, esc(x.name), datKurz(x.d) + (x.name !== x.kat ? ' · ' + esc(x.kat) : ''), (x.art === 'ein' ? '+' : '−') + eur(x.b).replace('−', ''))).join(''))}</div>`;
-  /* Jahr: Übrig je Monat, künftige Monate blass (nur Geplantes) */
-  const j = m.slice(0, 4), ms = Array.from({ length: 12 }, (_, i) => j + '-' + pad(i + 1)), rs = ms.map(x => fluss(x).rest);
-  const mx = Math.max(1, ...rs.map(Math.abs)), hatNeg = rs.some(r => r < 0), W = 340, H = 120, top = 6, bas = hatNeg ? 70 : 100, hoch = hatNeg ? 64 : 94, unten = hatNeg ? 24 : 0;
+  /* Einnahmen */
+  h += `<div class="sec">Einnahmen<button class="plus" data-a="neu">+ Einnahme</button></div><div class="card">`;
+  h += f.ein.length ? f.ein.map(x => li(`data-a="${x.typ === 'p' ? 'posten' : 'buch'}" data-id="${esc(x.id)}"`, esc(x.name),
+    [x.name !== x.kat ? esc(x.kat) : '', x.typ === 'p' ? RH_K[x.rh] : 'einmalig, ' + datKurz(x.d)].filter(Boolean).join(' · '), eur(x.b))).join('')
+    : `<button class="li" data-a="neu"><span class="n" style="color:var(--at)">Einnahme eintragen</span><span class="v"></span></button>`;
+  h += `</div>`;
+  /* Kreditraten */
+  if (f.kred.length) {
+    h += `<div class="sec">Kreditraten<span>${eur0(f.R)}</span></div><div class="card">`;
+    h += f.kred.map(x => li(`data-a="kredit" data-id="${esc(x.id)}"`, esc(x.name), `Zinsen ${eur0(x.zins)} · Tilgung ${eur0(x.tilg)}`, eur(x.rate))).join('');
+    h += `</div>`;
+  }
+  /* Jahr: Cashflow je Monat, künftige Monate blass (geplant); darunter Summen fürs ganze Jahr */
+  const j = m.slice(0, 4), ms = Array.from({ length: 12 }, (_, i) => j + '-' + pad(i + 1)), fs = ms.map(fluss), rs = fs.map(x => x.rest);
+  const mx = Math.max(1, ...rs.map(Math.abs)), hatNeg = rs.some(r => r < 0), W = 340, H = 120, bas = hatNeg ? 70 : 100, hoch = hatNeg ? 64 : 94, unten = hatNeg ? 24 : 0;
   const bw = 16, gap = (W - 12 * bw) / 11;
   let svg = `<line class="b-null" x1="0" x2="${W}" y1="${bas}" y2="${bas}"/>`;
   ms.forEach((x, i) => {
@@ -531,30 +542,30 @@ function renderFluss() {
     if (hgt) svg += `<rect class="${cls}" x="${X.toFixed(1)}" y="${(r < 0 ? bas : bas - hgt).toFixed(1)}" width="${bw}" height="${hgt.toFixed(1)}" rx="${Math.min(bw / 2, hgt / 2).toFixed(1)}"/>`;
     svg += `<text x="${(X + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" style="${x === m ? 'fill:var(--ink);font-weight:600' : ''}">${MN[i][0]}</text><rect class="b-hit" data-a="monat" data-m="${x}" x="${(X - gap / 2).toFixed(1)}" y="0" width="${(bw + gap).toFixed(1)}" height="${H}"/>`;
   });
-  const bisher = summe(rs.filter((r, i) => ms[i] <= jetzt));
-  h += `<div class="sec">Jahr ${j}<span>${j < jetzt.slice(0, 4) ? signed(summe(rs)) : signed(bisher) + ' bisher'}</span></div><div class="card chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Übrig je Monat">${svg}</svg></div>`;
+  const S = k => summe(fs.map(x => x[k])), laeuft = j === jetzt.slice(0, 4);
+  h += `<div class="sec">Jahr ${j}<span>${laeuft ? 'mit geplanten Monaten' : ''}</span></div><div class="card"><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cashflow je Monat">${svg}</svg></div>`;
+  h += `<div class="li ruhig"><span class="n">Einnahmen</span><span class="v">${eur0(S('E'))}</span></div><div class="li ruhig"><span class="n">Zinsen</span><span class="v">${eur0(S('Z'))}</span></div><div class="li ruhig"><span class="n">Tilgung</span><span class="s">baut Eigenkapital auf</span><span class="v">${eur0(S('T'))}</span></div><div class="li ruhig"><span class="n">Cashflow</span><span class="v ${farbe(S('rest'))}">${signed(S('rest'))}</span></div></div>`;
   v.innerHTML = h;
 }
 
 function renderVerm() {
   const v = $('#v-verm'), ws = Object.entries(D.werte);
-  if (!ws.length) { v.innerHTML = leerSeite('verm', 'Konten, Depots, Immobilien', 'Leg jede Position einmal an und trag ab und zu den aktuellen Stand ein, am besten zum Monatsende. Daraus entsteht dein Verlauf.', `<button class="primary" data-a="wert">Position anlegen</button>`); return; }
+  if (!ws.length) { v.innerHTML = leerSeite('verm', 'Immobilien, Praxis, Depots, Konten', 'Leg jede Position einmal an und trag ab und zu den aktuellen Stand ein, am besten zum Monatsende. Daraus entsteht dein Verlauf.', `<button class="primary" data-a="wert">Position anlegen</button>`); return; }
   const t = heute(), vm = mPlus(monat(), -1), ges = vermAm(t), erst = ersterStand(['werte']);
-  const vgl = erst && erst <= monatsEnde(vm) ? ges - vermAm(monatsEnde(vm)) : null;
-  let h = `<div class="hero"><span class="lbl">Vermögen</span><span class="big">${bigEur(ges)}</span>${vgl != null ? `<span class="sub"><b class="${farbe(vgl)}">${signed(vgl)}</b> seit Ende ${mName(vm)}</span>` : ''}</div>`;
+  let h = `<div class="hero"><span class="lbl">Vermögen</span><span class="big">${bigEur(ges)}</span>${erst && erst <= monatsEnde(vm) ? vglZeile(ges - vermAm(monatsEnde(vm)), vm) : ''}</div>`;
   const typen = TYPEN.map(ty => [ty, summe(ws.filter(([, w]) => w.typ === ty).map(([, w]) => wAm(w, t) ?? 0))]).filter(x => x[1] > 0);
-  if (typen.length > 1 && ges > 0) h += `<div class="card pad"><div class="stapel">${typen.map(x => `<i style="width:${x[1] * 100 / ges}%;background:${TYP_FARBE[x[0]]}"></i>`).join('')}</div><div class="legende">${typen.map(x => `<span><i style="background:${TYP_FARBE[x[0]]}"></i>${x[0]} ${prozent(x[1], ges)} %</span>`).join('')}</div></div>`;
+  if (typen.length > 1 && ges > 0) h += `<div class="card pad"><div class="stapel">${typen.map(x => `<i style="width:${x[1] * 100 / ges}%;background:${TYP_FARBE[x[0]]}"></i>`).join('')}</div><div class="legende">${typen.map(x => `<span><i style="background:${TYP_FARBE[x[0]]}"></i>${TYP_NAME[x[0]]} ${prozent(x[1], ges)} %</span>`).join('')}</div></div>`;
   for (const ty of TYPEN) {
     const g = ws.filter(([, w]) => w.typ === ty);
     if (!g.length) continue;
     g.sort((a, b) => (wAm(b[1], t) ?? 0) - (wAm(a[1], t) ?? 0));
-    h += `<div class="sec">${ty === 'Konto' ? 'Konten' : ty === 'Depot' ? 'Depots' : ty === 'Immobilie' ? 'Immobilien' : ty}<span>${eur0(summe(g.map(([, w]) => wAm(w, t) ?? 0)))}</span></div><div class="card">`;
+    h += `<div class="sec">${TYP_NAME[ty]}<span>${eur0(summe(g.map(([, w]) => wAm(w, t) ?? 0)))}</span></div><div class="card">`;
     h += g.map(([id, w]) => {
       const st = w.st, l = st[st.length - 1], vor = st[st.length - 2], dif = l && vor ? l.v - vor.v : null;
-      /* Immobilie mit Kredit: Eigenkapital = Wert minus Restschuld */
-      const kr = Object.values(D.kredite).filter(k => k.obj === id), rs = summe(kr.map(kHeute));
-      const s = kr.length ? 'Eigenkapital ' + eur0((l ? l.v : 0) - rs) : l ? 'Stand ' + datKurz(l.d) : 'kein Stand';
-      return li(`data-a="wert" data-id="${esc(id)}"`, esc(w.name), s, l ? eur(l.v) : '–', dif ? `<span class="${farbe(dif)}">${signed(dif)}</span>` : '');
+      /* Immobilie oder Praxis mit Kredit: Eigenkapital = Wert minus Restschuld */
+      const hatK = Object.values(D.kredite).some(k => k.obj === id);
+      const s = hatK ? 'Eigenkapital ' + eur0((l ? l.v : 0) - schuldVon(id)) : l ? 'Stand ' + datKurz(l.d) : 'kein Stand';
+      return li(`data-a="wert" data-id="${esc(id)}"`, esc(w.name), s, l ? eur0(l.v) : '–', dif ? `<span class="${farbe(dif)}">${signed(dif)}</span>` : '');
     }).join('');
     h += `</div>`;
   }
@@ -563,20 +574,18 @@ function renderVerm() {
 
 function renderKred() {
   const v = $('#v-kred'), ks = Object.entries(D.kredite);
-  if (!ks.length) { v.innerHTML = leerSeite('kred', 'Kredite im Blick', 'Restschuld, Rate und Zinssatz reichen. Bilanz. rechnet, wann du schuldenfrei bist und was dich die Zinsen bis dahin kosten.', `<button class="primary" data-a="kredit">Kredit anlegen</button>`); return; }
-  const t = heute(), m = monat(), vm = mPlus(m, -1), ges = schuldAm(t), erst = ersterStand(['kredite']);
-  const vgl = erst && erst <= monatsEnde(vm) ? ges - schuldAm(monatsEnde(vm)) : null;
-  const raten = summe(ks.map(([, k]) => (kMonat(k, m) || { rate: 0 }).rate));
+  if (!ks.length) { v.innerHTML = leerSeite('kred', 'Kredite im Blick', 'Restschuld, Rate und Zinssatz reichen. Bilanz. rechnet Zinsen und Tilgung je Monat, wann du schuldenfrei bist und was dich die Zinsen bis dahin kosten.', `<button class="primary" data-a="kredit">Kredit anlegen</button>`); return; }
+  const t = heute(), m = monat(), vm = mPlus(m, -1), ges = schuldAm(t), erst = ersterStand(['kredite']), f = fluss(m);
   /* weniger Schulden ist gut: grün, wenn die Zahl fällt */
-  let h = `<div class="hero"><span class="lbl">Restschuld heute</span><span class="big">${bigEur(ges)}</span><span class="sub">${vgl != null ? `<b class="${farbe(-vgl)}">${signed(vgl)}</b> seit Ende ${mName(vm)} · ` : ''}Raten ${eur0(raten)} im Monat</span></div>`;
+  let h = `<div class="hero"><span class="lbl">Restschuld heute</span><span class="big">${bigEur(ges)}</span>${erst && erst <= monatsEnde(vm) ? vglZeile(ges - schuldAm(monatsEnde(vm)), vm, true) : ''}</div>`;
+  if (f.R) h += `<div class="figs"><div class="fig"><b>${eur0(f.R)}</b><span>Raten im Monat</span></div><div class="fig"><b>${eur0(f.Z)}</b><span><i style="background:var(--danger)"></i>Zinsen</span></div><div class="fig"><b>${eur0(f.T)}</b><span><i style="background:var(--at)"></i>Tilgung</span></div></div>`;
   ks.sort((a, b) => kHeute(b[1]) - kHeute(a[1]));
-  h += `<div class="sec">Kredite<button class="plus" data-a="kredit">+ Kredit</button></div>`;
   for (const [id, k] of ks) {
     const rest = kHeute(k), p = kPlan(k), q = kMonat(k, m), l = k.st[k.st.length - 1];
     const obj = k.obj && D.werte[k.obj] ? D.werte[k.obj].name : '';
-    const geschaetzt = l && l.d < t && monateZw(l.d, t) > 0;
-    h += `<div class="card">`;
     /* „geschätzt“: seit dem letzten Stand aus der Bank sind volle Monate vergangen, die Raten sind abgezogen */
+    const geschaetzt = l && monateZw(l.d, t) > 0;
+    h += `<div class="card">`;
     h += li(`data-a="kredit" data-id="${esc(id)}"`, esc(k.name), [obj ? esc(obj) : '', geschaetzt ? 'geschätzt' : l ? 'Stand ' + datKurz(l.d) : ''].filter(Boolean).join(' · '), eur0(rest),
       k.summe ? `<span style="color:var(--muted);font-weight:500">${prozent(Math.max(0, k.summe - rest), k.summe)} % getilgt</span>` : '', k.summe ? `<div class="bar"><i style="width:${Math.min(100, Math.max(0, (k.summe - rest) * 100 / k.summe))}%"></i></div>` : '');
     h += `<div class="li ruhig"><span class="n">Rate</span><span class="s">${k.zins ? zinsTxt(k.zins) + ' Zinsen im Jahr' : 'ohne Zinsen'}</span><span class="v">${eur(k.rate)}</span>${q ? `<span class="w" style="color:var(--muted);font-weight:500">${eur0(q.zins)} Zinsen · ${eur0(q.tilg)} Tilgung</span>` : ''}</div>`;
@@ -589,14 +598,14 @@ function renderKred() {
 }
 
 const RENDER = { start: renderStart, fluss: renderFluss, verm: renderVerm, kred: renderKred };
+const KOPF = { start: ['Einstellungen', ICON.gear], fluss: ['Einnahme eintragen', ICON.plus], verm: ['Position anlegen', ICON.plus], kred: ['Kredit anlegen', ICON.plus] };
 function render() {
   for (const k of Object.keys(RENDER)) $('#v-' + k).hidden = k !== ansicht;
   RENDER[ansicht]();
   $('#titel').innerHTML = TITEL[ansicht] + '<span class="dot">.</span>';
   const kopf = $('#kopf');
-  kopf.hidden = ansicht === 'fluss' || ansicht === 'kred';
-  kopf.innerHTML = ansicht === 'start' ? ICON.gear : ICON.plus;
-  kopf.setAttribute('aria-label', ansicht === 'start' ? 'Einstellungen' : 'Position anlegen');
+  kopf.innerHTML = KOPF[ansicht][1];
+  kopf.setAttribute('aria-label', KOPF[ansicht][0]);
 }
 function zeige(v, oben = true) {
   if (!RENDER[v]) v = 'start';
@@ -632,45 +641,44 @@ const kopfB = t => `<div class="sh-head"><h2>${t}</h2><button class="x" type="bu
 const chips = (feld, liste, wahl, nm = x => x) => `<div class="chips">${liste.map(x => `<button type="button" class="chip" data-b="wahl" data-f="${feld}" data-v="${esc(x)}" aria-pressed="${String(x) === String(wahl)}">${esc(nm(x))}</button>`).join('')}</div>`;
 const fehler = t => { const e = dlg.querySelector('.err'); if (e) e.textContent = t; };
 const wert = id => (dlg.querySelector('#' + id) || {}).value;
+/* „Gehört zu“: Immobilien und Praxis; ein zweiter Tipp hebt die Wahl auf */
+const objChips = wahl => { const o = objekte(); return o.length ? `<div class="fld"><span>Gehört zu (optional)</span><div class="chips">${o.map(([id, w]) => `<button type="button" class="chip" data-b="obj" data-v="${esc(id)}" aria-pressed="${wahl === id}">${esc(w.name)}</button>`).join('')}</div></div>` : ''; };
 
-/* Buchung: einmalig (buch) oder wiederkehrend (posten); Ausgabe oder Einnahme in einem Blatt */
-function blattBuchung(art, id, typ) {
+/* Einnahme: einmalig (buch) oder wiederkehrend (posten) */
+function blattBuchung(id, typ) {
   if (id && typ === 'p') {
     const p = D.posten[id];
     const gilt = mSel > p.ab ? mSel : p.ab;
-    B = { t: 'b', id, typ, art: p.art, kat: p.kat, name: p.name, b: centFeld(betragAb(p, gilt)), rh: p.rh, ab: p.ab, bis: p.bis || '', gilt, b0: betragAb(p, gilt) };
+    B = { t: 'b', id, typ, kat: p.kat, name: p.name, obj: p.obj, b: centFeld(betragAb(p, gilt)), rh: p.rh, ab: p.ab, bis: p.bis || '', gilt, b0: betragAb(p, gilt) };
   } else if (id) {
     const x = D.buch[id];
-    B = { t: 'b', id, typ, art: x.art, kat: x.kat, name: x.name, b: centFeld(x.b), rh: 0, d: x.d };
+    B = { t: 'b', id, typ, kat: x.kat, name: x.name, obj: x.obj, b: centFeld(x.b), rh: 0, d: x.d };
   } else {
     const d = mSel === monat() ? heute() : mSel + '-01';
-    B = { t: 'b', art, kat: art === 'ein' ? 'Praxis' : 'Lebensmittel', name: '', b: '', rh: 0, d, ab: monat(d), bis: '' };
+    B = { t: 'b', kat: 'Mieten', name: '', obj: null, b: '', rh: 1, d, ab: mSel, bis: '' };
   }
-  zeichneBuchung('#f-b');
+  zeichneBuchung(id ? null : '#f-b');
 }
 function leseBuchung() {
   if (!B || B.t !== 'b') return;
   for (const [f, id] of [['b', 'f-b'], ['name', 'f-name'], ['d', 'f-d'], ['ab', 'f-ab'], ['bis', 'f-bis'], ['eigen', 'f-eigen']]) { const v = wert(id); if (v !== undefined) B[f] = v; }
 }
 function zeichneBuchung(fokus) {
-  const kats = B.art === 'ein' ? KAT_EIN : KAT_AUS;
-  /* eigene Kategorien, die schon benutzt wurden, stehen mit zur Wahl */
-  const eigene = new Set([...Object.values(D.posten), ...Object.values(D.buch)].filter(x => x.art === B.art).map(x => x.kat).filter(k => !kats.includes(k)));
-  const liste = [...kats.slice(0, -1), ...eigene, kats[kats.length - 1]];
-  const istEigen = B.kat === '__eigen';
-  const neu = !B.id;
-  let h = kopfB(neu ? (B.art === 'ein' ? 'Einnahme' : 'Ausgabe') : (B.art === 'ein' ? 'Einnahme ändern' : 'Ausgabe ändern'));
-  if (neu) h += `<div class="seg2"><button type="button" data-b="art" data-v="aus" aria-pressed="${B.art === 'aus'}">Ausgabe</button><button type="button" data-b="art" data-v="ein" aria-pressed="${B.art === 'ein'}">Einnahme</button></div>`;
+  /* eigene Quellen, die schon benutzt wurden, stehen mit zur Wahl */
+  const eigene = new Set([...Object.values(D.posten), ...Object.values(D.buch)].map(x => x.kat).filter(k => !KAT_EIN.includes(k)));
+  const liste = [...KAT_EIN.slice(0, -1), ...eigene, 'Sonstiges', '__eigen'];
+  let h = kopfB(B.id ? 'Einnahme ändern' : 'Einnahme');
   h += `<label class="fld"><span>Betrag</span><input id="f-b" class="gross" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00 €" value="${esc(B.b)}"></label>`;
-  h += `<div class="fld"><span>${B.art === 'ein' ? 'Quelle' : 'Kategorie'}</span>${chips('kat', [...liste, '__eigen'], B.kat, x => x === '__eigen' ? 'Eigene …' : x)}</div>`;
-  if (istEigen) h += `<label class="fld"><span>Eigene ${B.art === 'ein' ? 'Quelle' : 'Kategorie'}</span><input id="f-eigen" type="text" autocomplete="off" value="${esc(B.eigen || '')}" placeholder="${B.art === 'ein' ? 'z. B. Vorträge' : 'z. B. Kinder'}"></label>`;
-  h += `<label class="fld"><span>Bezeichnung (optional)</span><input id="f-name" type="text" autocomplete="off" value="${esc(B.name)}" placeholder="${B.art === 'ein' ? 'z. B. Wohnung Lindenstraße' : 'z. B. Einkommensteuer'}"></label>`;
-  h += `<div class="fld"><span>Wiederholung</span>${chips('rh', [0, 1, 3, 6, 12], B.rh, x => RH[x])}</div>`;
+  h += `<div class="fld"><span>Quelle</span>${chips('kat', liste, B.kat, x => x === '__eigen' ? 'Eigene …' : x)}</div>`;
+  if (B.kat === '__eigen') h += `<label class="fld"><span>Eigene Quelle</span><input id="f-eigen" type="text" autocomplete="off" value="${esc(B.eigen || '')}" placeholder="z. B. Gutachten, Vorträge"></label>`;
+  h += objChips(B.obj);
+  h += `<label class="fld"><span>Bezeichnung (optional)</span><input id="f-name" type="text" autocomplete="off" value="${esc(B.name)}" placeholder="z. B. Miete 2. OG, Entnahme"></label>`;
+  h += `<div class="fld"><span>Wiederholung</span>${chips('rh', [0, 1, 3, 12], B.rh, x => RH[x])}</div>`;
   if (B.rh) {
     h += `<div class="duo"><label class="fld"><span>Ab</span><input id="f-ab" type="month" value="${esc(B.ab)}"></label><label class="fld"><span>Bis (optional)</span><input id="f-bis" type="month" value="${esc(B.bis)}"></label></div>`;
     if (B.typ === 'p' && B.gilt > B.ab) h += `<p class="note">Ein neuer Betrag gilt ab ${mVoll(B.gilt)}. Frühere Monate bleiben, wie sie waren.</p>`;
   } else h += `<label class="fld"><span>Datum</span><input id="f-d" type="date" value="${esc(B.d || heute())}"></label>`;
-  h += `<p class="err"></p><div class="fuss"><button class="primary" type="button" data-b="speichern">Speichern</button>${neu ? '' : `<button class="ghost danger" type="button" data-b="loeschen">Löschen</button>`}</div>`;
+  h += `<p class="err"></p><div class="fuss"><button class="primary" type="button" data-b="speichern">Speichern</button>${B.id ? `<button class="ghost danger" type="button" data-b="loeschen">Löschen</button>` : ''}</div>`;
   oeffne(h, fokus);
 }
 function speichereBuchung() {
@@ -678,51 +686,44 @@ function speichereBuchung() {
   const b = leseEur(B.b);
   if (!b || b <= 0) return fehler('Bitte einen Betrag eintragen.');
   let kat = B.kat;
-  if (kat === '__eigen') { kat = String(B.eigen || '').trim(); if (!kat) return fehler('Bitte einen Namen für die Kategorie eintragen.'); }
-  const name = String(B.name || '').trim();
-  const vorher = JSON.stringify(D);
+  if (kat === '__eigen') { kat = String(B.eigen || '').trim(); if (!kat) return fehler('Bitte einen Namen für die Quelle eintragen.'); }
+  const name = String(B.name || '').trim(), obj = B.obj && D.werte[B.obj] ? B.obj : null;
   if (B.rh) {
     const ab = istMon(B.ab) ? B.ab : monat(), bis = istMon(B.bis) ? B.bis : null;
     if (bis && bis < ab) return fehler('„Bis“ liegt vor „Ab“.');
+    let hist = [{ ab, b }];
     if (B.typ === 'p') {
-      const p = D.posten[B.id];
-      let hist = p.hist.slice();
-      if (b !== B.b0) {
-        /* neuer Betrag ab dem gezeigten Monat; liegt der vor dem Beginn, gilt er von Anfang an */
-        if (B.gilt > ab) hist = hist.filter(h => h.ab < B.gilt).concat({ ab: B.gilt, b });
-        else hist = [{ ab, b }];
-      }
+      hist = D.posten[B.id].hist.slice();
+      /* neuer Betrag ab dem gezeigten Monat; liegt der vor dem Beginn, gilt er von Anfang an */
+      if (b !== B.b0) hist = B.gilt > ab ? hist.filter(h => h.ab < B.gilt).concat({ ab: B.gilt, b }) : [{ ab, b }];
       /* Beginn verschoben: der Betrag, der dann gilt, beginnt dort */
       const vor = hist.filter(h => h.ab <= ab).pop() || hist[0];
       hist = [{ ab, b: vor.b }, ...hist.filter(h => h.ab > ab)];
-      D.posten[B.id] = { art: B.art, kat, name, rh: B.rh, ab, bis, hist };
-    } else {
-      if (B.typ === 'b') delete D.buch[B.id];
-      D.posten[uid()] = { art: B.art, kat, name, rh: B.rh, ab, bis, hist: [{ ab, b }] };
-    }
+    } else if (B.typ === 'b') delete D.buch[B.id];
+    D.posten[B.typ === 'p' ? B.id : uid()] = { kat, name, rh: B.rh, ab, bis, obj, hist };
   } else {
     const d = istTag(B.d) ? B.d : heute();
     if (B.typ === 'p') delete D.posten[B.id];
-    D.buch[B.typ === 'b' ? B.id : uid()] = { art: B.art, kat, name, b, d };
+    D.buch[B.typ === 'b' ? B.id : uid()] = { kat, name, b, d, obj };
     if (!B.id) mSel = monat(d);
   }
   schliesse(); speichern();
-  if (B && B.typ === 'p' && !B.rh) zeigeToast('Aus der Wiederholung wurde eine einmalige Buchung', vorher);
 }
 
 /* Position im Vermögen */
 function blattWert(id) {
   const w = id ? D.werte[id] : null, l = w && w.st[w.st.length - 1];
-  B = { t: 'w', id, name: w ? w.name : '', typ: w ? w.typ : 'Konto', v: l ? centFeld(l.v) : '', d: heute(), v0: l ? l.v : null };
+  B = { t: 'w', id, name: w ? w.name : '', typ: w ? w.typ : 'Immobilie', v: l ? centFeld(l.v) : '', d: heute(), v0: l ? l.v : null };
   zeichneWert(id ? null : '#f-name');
 }
 function leseWert() { for (const [f, id] of [['name', 'f-name'], ['v', 'f-v'], ['d', 'f-d']]) { const v = wert(id); if (v !== undefined) B[f] = v; } }
 function zeichneWert(fokus) {
   const w = B.id && D.werte[B.id];
   let h = kopfB(w ? esc(w.name) : 'Neue Position');
-  h += `<label class="fld"><span>Name</span><input id="f-name" type="text" autocomplete="off" value="${esc(B.name)}" placeholder="z. B. Girokonto, ETF-Depot, Wohnung …"></label>`;
-  h += `<div class="fld"><span>Art</span>${chips('typ', TYPEN, B.typ)}</div>`;
+  h += `<label class="fld"><span>Name</span><input id="f-name" type="text" autocomplete="off" value="${esc(B.name)}" placeholder="z. B. Wohnung Lindenstraße, ETF-Depot"></label>`;
+  h += `<div class="fld"><span>Art</span>${chips('typ', TYPEN, B.typ, x => TYP_CHIP[x])}</div>`;
   h += `<div class="duo"><label class="fld"><span>${w ? 'Neuer Stand' : 'Aktueller Wert'}</span><input id="f-v" class="gross" type="text" inputmode="decimal" autocomplete="off" placeholder="0 €" value="${esc(B.v)}"></label><label class="fld"><span>Am</span><input id="f-d" type="date" value="${esc(B.d)}"></label></div>`;
+  if (B.typ === 'Immobilie' || B.typ === 'Praxis') h += `<p class="note">Geschätzter Marktwert. Kredite ordnest du beim Kredit zu, dann steht hier das Eigenkapital.</p>`;
   if (w && w.st.length) {
     const st = w.st.slice().reverse();
     h += `<div class="fld"><span>Verlauf</span><div class="card verlauf">${st.map((x, i) => { const vor = st[i + 1]; const dif = vor ? x.v - vor.v : 0;
@@ -740,8 +741,11 @@ function speichereWert() {
   const w = B.id ? D.werte[B.id] : { name, typ: B.typ, st: [] };
   w.name = name; w.typ = B.typ;
   /* neuer Stand nur, wenn sich etwas geändert hat; derselbe Tag ersetzt */
-  if (v != null && (v !== B.v0 || d !== heute() || !w.st.length)) { w.st = w.st.filter(x => x.d !== d).concat({ d, v }).sort((a, b) => a.d < b.d ? -1 : 1); }
-  D.werte[B.id || uid()] = w;
+  if (v != null && (v !== B.v0 || d !== heute() || !w.st.length)) w.st = w.st.filter(x => x.d !== d).concat({ d, v }).sort((a, b) => a.d < b.d ? -1 : 1);
+  const id = B.id || uid();
+  D.werte[id] = w;
+  /* wird aus einer Immobilie ein Konto, verlieren Einnahmen und Kredite ihre Zuordnung */
+  if (!OBJ_TYPEN.includes(w.typ)) for (const g of ['posten', 'buch', 'kredite']) for (const x of Object.values(D[g])) if (x.obj === id) x.obj = null;
   schliesse(); speichern();
 }
 
@@ -754,14 +758,13 @@ function blattKredit(id) {
 function leseKredit() { for (const [f, id] of [['name', 'f-name'], ['v', 'f-v'], ['d', 'f-d'], ['rate', 'f-rate'], ['zins', 'f-zins'], ['summe', 'f-summe']]) { const v = wert(id); if (v !== undefined) B[f] = v; } }
 function zeichneKredit(fokus) {
   const k = B.id && D.kredite[B.id];
-  const imm = Object.entries(D.werte).filter(([, w]) => w.typ === 'Immobilie');
   let h = kopfB(k ? esc(k.name) : 'Neuer Kredit');
-  h += `<label class="fld"><span>Name</span><input id="f-name" type="text" autocomplete="off" value="${esc(B.name)}" placeholder="z. B. Baufinanzierung, Praxiskredit"></label>`;
+  h += `<label class="fld"><span>Name</span><input id="f-name" type="text" autocomplete="off" value="${esc(B.name)}" placeholder="z. B. Darlehen Lindenstraße, Praxiskredit"></label>`;
   h += `<div class="duo"><label class="fld"><span>Restschuld</span><input id="f-v" class="gross" type="text" inputmode="decimal" autocomplete="off" placeholder="0 €" value="${esc(B.v)}"></label><label class="fld"><span>Stand vom</span><input id="f-d" type="date" value="${esc(B.d)}"></label></div>`;
-  if (k) { const s = kHeute(k); if (k.st.length && monateZw(k.st[k.st.length - 1].d, heute()) > 0) h += `<p class="note">Heute geschätzt: ${eur(s)}. Trag den Stand aus dem Kontoauszug ein, wenn du ihn hast.</p>`; }
+  if (k && k.st.length && monateZw(k.st[k.st.length - 1].d, heute()) > 0) h += `<p class="note">Heute geschätzt: ${eur(kHeute(k))}. Trag den Stand aus dem Kontoauszug ein, wenn du ihn hast.</p>`;
   h += `<div class="duo"><label class="fld"><span>Rate im Monat</span><input id="f-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="0 €" value="${esc(B.rate)}"></label><label class="fld"><span>Zinssatz im Jahr</span><input id="f-zins" type="text" inputmode="decimal" autocomplete="off" placeholder="0 %" value="${esc(B.zins)}"></label></div>`;
   h += `<label class="fld"><span>Kreditbetrag am Anfang (optional)</span><input id="f-summe" type="text" inputmode="decimal" autocomplete="off" placeholder="für „getilgt in %“" value="${esc(B.summe)}"></label>`;
-  if (imm.length) h += `<div class="fld"><span>Gehört zu (optional)</span><div class="chips">${imm.map(([id, w]) => `<button type="button" class="chip" data-b="obj" data-v="${esc(id)}" aria-pressed="${B.obj === id}">${esc(w.name)}</button>`).join('')}</div></div>`;
+  h += objChips(B.obj);
   h += `<p class="err"></p><div class="fuss"><button class="primary" type="button" data-b="speichern">Speichern</button>${k ? `<button class="ghost danger" type="button" data-b="loeschen">Kredit löschen</button>` : ''}</div>`;
   oeffne(h, fokus);
 }
@@ -793,16 +796,22 @@ dlg.addEventListener('click', e => {
   const a = t.dataset.b;
   if (a === 'zu') return schliesse();
   if (B.t === 'b') {
-    if (a === 'art') { leseBuchung(); B.art = t.dataset.v; B.kat = B.art === 'ein' ? 'Praxis' : 'Lebensmittel'; return zeichneBuchung(); }
     if (a === 'wahl') { leseBuchung(); B[t.dataset.f] = t.dataset.f === 'rh' ? +t.dataset.v : t.dataset.v; return zeichneBuchung(B.kat === '__eigen' && t.dataset.f === 'kat' ? '#f-eigen' : null); }
+    if (a === 'obj') {
+      leseBuchung(); B.obj = B.obj === t.dataset.v ? null : t.dataset.v;
+      /* passende Quelle gleich mitwählen: Immobilie → Mieten, Praxis → Praxis */
+      const ty = B.obj && D.werte[B.obj].typ;
+      if (ty && KAT_EIN.includes(B.kat)) B.kat = ty === 'Praxis' ? 'Praxis' : 'Mieten';
+      return zeichneBuchung();
+    }
     if (a === 'speichern') return speichereBuchung();
-    if (a === 'loeschen') { const vorher = JSON.stringify(D); delete D[B.typ === 'p' ? 'posten' : 'buch'][B.id]; schliesse(); speichern(); return zeigeToast(B && B.typ === 'p' ? 'Wiederholung gelöscht' : 'Buchung gelöscht', vorher); }
+    if (a === 'loeschen') { const vorher = JSON.stringify(D); delete D[B.typ === 'p' ? 'posten' : 'buch'][B.id]; schliesse(); speichern(); return zeigeToast('Einnahme gelöscht', vorher); }
   }
   if (B.t === 'w') {
     if (a === 'wahl') { leseWert(); B.typ = t.dataset.v; return zeichneWert(); }
     if (a === 'stweg') { leseWert(); const w = D.werte[B.id]; if (w.st.length < 2) return fehler('Der letzte Stand bleibt. Lösch sonst die ganze Position.'); const vorher = JSON.stringify(D); w.st = w.st.filter(x => x.d !== t.dataset.d); speichern(); zeichneWert(); return zeigeToast('Stand gelöscht', vorher); }
     if (a === 'speichern') return speichereWert();
-    if (a === 'loeschen') { const vorher = JSON.stringify(D); delete D.werte[B.id]; for (const k of Object.values(D.kredite)) if (k.obj === B.id) k.obj = null; schliesse(); speichern(); return zeigeToast('Position gelöscht', vorher); }
+    if (a === 'loeschen') { const vorher = JSON.stringify(D); delete D.werte[B.id]; for (const g of ['posten', 'buch', 'kredite']) for (const x of Object.values(D[g])) if (x.obj === B.id) x.obj = null; schliesse(); speichern(); return zeigeToast('Position gelöscht', vorher); }
   }
   if (B.t === 'k') {
     if (a === 'obj') { leseKredit(); B.obj = B.obj === t.dataset.v ? null : t.dataset.v; return zeichneKredit(); }
@@ -870,16 +879,16 @@ document.addEventListener('click', e => {
   if (t.dataset.fold) { offen[t.dataset.fold] = !offen[t.dataset.fold]; return render(); }
   const a = t.dataset.a, id = t.dataset.id;
   if (a === 'zu') return zeige(t.dataset.v);
-  if (a === 'neu') return blattBuchung(t.dataset.art);
-  if (a === 'posten') return blattBuchung(null, id, 'p');
-  if (a === 'buch') return blattBuchung(null, id, 'b');
+  if (a === 'neu') return blattBuchung();
+  if (a === 'posten') return blattBuchung(id, 'p');
+  if (a === 'buch') return blattBuchung(id, 'b');
   if (a === 'wert') return blattWert(id);
   if (a === 'kredit') return blattKredit(id);
   if (a === 'sichern') return sichern();
   if (a === 'mon') { mSel = mPlus(mSel, +t.dataset.d); offen = {}; return render(); }
   if (a === 'monat') { mSel = t.dataset.m; offen = {}; return render(); }
 });
-$('#kopf').addEventListener('click', () => ansicht === 'start' ? blattEinst() : blattWert());
+$('#kopf').addEventListener('click', () => ({ start: blattEinst, fluss: () => blattBuchung(), verm: () => blattWert(), kred: () => blattKredit() })[ansicht]());
 window.addEventListener('hashchange', () => zeige(location.hash.slice(1)));
 /* Monatswechsel bei offener App: beim Zurückkommen neu zeichnen */
 let zuletzt = heute();
