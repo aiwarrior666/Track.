@@ -111,18 +111,66 @@ const gleich = (ist, soll, was) => pruef(JSON.stringify(ist) === JSON.stringify(
   await page.reload();
   gleich(await ev(() => Bilanz.fluss('2026-11').rest), 770000, 'nach Neuladen');
 
+  // Einstellungen: erste Seite mit Zeilen je Thema
+  await page.click('[data-tab="start"]');
+  // Erinnerung „nach jeder Änderung“ (Vorgabe): Hinweis auf der Übersicht, solange nicht gesichert
+  pruef((await text('#v-start')).includes('Noch keine Sicherung gespeichert'), 'Hinweis Sicherung');
+  const seite = async k => { await page.click('#kopf'); await page.click(`#dlg [data-b="seite"][data-v="${k}"]`); };
+  const zu = () => page.click('#dlg [data-b="zu"]');
+  await seite('fluss'); await page.click('#dlg [data-k="tilgAus"]'); await zu();
+  // ohne Tilgung: 10.700 − 900 Zinsen = 9.800
+  gleich(await ev(() => Bilanz.fluss('2026-11').rest), 980000, 'Cashflow ohne Tilgung');
+  await seite('fluss'); await page.click('#dlg [data-k="tilgAus"]'); await zu();
+  await seite('darst'); await page.click('#dlg [data-k="verbergen"]'); await zu();
+  pruef((await text('#v-start')).includes('•••') && !(await text('#v-start')).includes('525.000'), 'Beträge verborgen');
+  await seite('darst'); await page.click('#dlg [data-k="verbergen"]'); await page.click('#dlg [data-k="theme"][data-v="hell"]'); await page.click('#dlg [data-k="akz"][data-v="gruen"]');
+  gleich(await ev(() => [document.documentElement.dataset.theme, document.documentElement.dataset.akz]), ['hell', 'gruen'], 'Erscheinungsbild und Akzent');
+  await page.click('#dlg [data-k="theme"][data-v="system"]'); await zu();
+  await seite('ber'); await page.click('#dlg [data-b="bereich"][data-v="kred"]'); await zu();
+  gleich(await ev(() => [document.querySelector('[data-tab="kred"]').hidden, getComputedStyle(document.querySelector('#tabs')).getPropertyValue('--n').trim()]), [true, '3'], 'Bereich Kredite aus');
+  await page.goto(URL_ + '#kred'); gleich(await ev(() => location.hash), '#start', 'ausgeschalteter Bereich öffnet nicht');
+  await seite('ber'); await page.click('#dlg [data-b="bereich"][data-v="kred"]'); await zu();
+  // Restschuld nicht schätzen: im Januar 2027 bleibt der Stand der Bank (200.000) stehen; geschätzt: 2 volle Monate (31.10. → 15.1.) = 198.997,50
+  // 200.000 + 500 − 1.000 = 199.500; 199.500 + 498,75 − 1.000 = 198.998,75
+  const kW = () => ev(() => Bilanz.kAm(Object.values(Bilanz.daten().kredite).find(k => k.rate === 100000), '2027-01-15'));
+  gleich(await kW(), 19899875, 'Restschuld geschätzt');
+  await seite('kred'); await page.click('#dlg [data-k="schaetzen"]'); await page.click('#dlg [data-k="ksort"][data-v="name"]'); await zu();
+  gleich(await kW(), 20000000, 'Restschuld wie von der Bank');
+  await tab('kred');
+  gleich(await page.$$eval('#v-kred .card > .li:first-child .n', x => x.map(n => n.textContent)), ['Darlehen Wohnung', 'Praxiskredit'], 'nach Namen sortiert');
+  // Einstellungen bleiben nach Neuladen
+  await page.reload();
+  gleich(await ev(() => [Bilanz.daten().e.schaetzen, Bilanz.daten().e.ksort]), [0, 'name'], 'Einstellungen gespeichert');
+  // Kopien auf dem Gerät: Position löschen, alten Stand wiederherstellen
+  gleich(await ev(() => JSON.parse(localStorage.getItem('bilanz.versionen')).length >= 1), true, 'Kopien vorhanden');
+  await tab('verm');
+  // die Uhr steht im Test: die letzte Kopie künstlich älter als 10 Minuten machen, sonst landet das Löschen in derselben Kopie
+  await ev(() => { const v = JSON.parse(localStorage.getItem('bilanz.versionen')); v[0].t -= 7e5; localStorage.setItem('bilanz.versionen', JSON.stringify(v)); });
+  await page.click('#v-verm [data-a="wert"]:has-text("Girokonto")'); await page.click('#dlg [data-b="loeschen"]');
+  gleich(await ev(() => Object.keys(Bilanz.daten().werte).length), 3, 'Girokonto gelöscht');
+  await page.click('[data-tab="start"]'); await seite('sich');
+  await page.click('#dlg [data-fold="ver"]');
+  page.once('dialog', d => d.accept());
+  await page.click('#dlg [data-b="zurueck-zu"][data-i="1"]');
+  gleich(await ev(() => Object.keys(Bilanz.daten().werte).length), 4, 'Stand wiederhergestellt');
+  gleich(await ev(() => Bilanz.daten().e.ksort), 'name', 'Einstellungen bleiben beim Wiederherstellen');
+
   // Sicherung speichern und in leere App einlesen
-  await page.click('[data-tab="start"]'); await page.click('#kopf');
+  await page.click('[data-tab="start"]'); await seite('sich');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#dlg [data-b="sichern"]')]);
+  await zu();
+  pruef(!(await text('#v-start')).includes('nicht gesichert') && !(await text('#v-start')).includes('Noch keine Sicherung'), 'Hinweis weg nach Sicherung');
   const datei = path.join(os.tmpdir(), 'bilanz-test.json'); await dl.saveAs(datei);
   const j = JSON.parse(fs.readFileSync(datei, 'utf8'));
   gleich([j.app, Object.keys(j.daten.werte).length, Object.keys(j.daten.kredite).length], ['bilanz', 4, 2], 'Sicherung');
   await ev(() => localStorage.clear());
   await page.reload();
   pruef((await text('#v-start')).includes('Alles auf einen Blick'), 'leer nach Löschen');
+  gleich(await ev(() => Bilanz.daten().e.ksort), 'rest', 'Vorgaben auf neuem Gerät');
   await page.setInputFiles('#datei', datei);
   await page.waitForTimeout(200);
   gleich(await ev(() => Bilanz.fluss('2026-12').E), 1030000, 'nach Einlesen');
+  gleich(await ev(() => Bilanz.daten().e.ksort), 'name', 'Einstellungen kommen auf ein neues Gerät mit');
 
   // Ausgaben aus Version 1 (art 'aus') werden beim Laden verworfen
   await ev(() => { const d = JSON.parse(localStorage.getItem('bilanz.v1')); d.buch.alt = { art: 'aus', kat: 'Lebensmittel', b: 4550, d: '2026-11-10' }; localStorage.setItem('bilanz.v1', JSON.stringify(d)); });
@@ -136,6 +184,11 @@ const gleich = (ist, soll, was) => pruef(JSON.stringify(ist) === JSON.stringify(
     gleich(await ev(() => document.querySelector('#scroll').scrollWidth <= document.querySelector('#scroll').clientWidth), true, '320 px ' + v);
     await page.click('#kopf');
     gleich(await ev(() => { const d = document.querySelector('#dlg'); return d.open && d.scrollWidth <= d.clientWidth; }), true, '320 px Blatt ' + v);
+    await page.click('#dlg [data-b="zu"]');
+  }
+  for (const k of ['sich', 'darst', 'ber', 'start', 'fluss', 'kred']) {
+    await tab('start'); await page.click('#kopf'); await page.click(`#dlg [data-b="seite"][data-v="${k}"]`);
+    gleich(await ev(() => { const d = document.querySelector('#dlg'); return d.scrollWidth <= d.clientWidth; }), true, '320 px Einstellungen ' + k);
     await page.click('#dlg [data-b="zu"]');
   }
   await browser.close();
