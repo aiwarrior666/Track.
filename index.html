@@ -1519,7 +1519,7 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v156</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v157</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3942,9 +3942,9 @@ function liveSets(id, count, dr) {
   const base = !last ? [] : an ? vorgabe(last.sets, exVon(id), exBis(id), st, last.bw, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist)) : last.sets;
   for (let j = 0; j < count; j++) {
     let b = base[j] || base[base.length - 1];
-    /* Dropsatz ohne eigene Werte (der letzte Satz war bisher so schwer wie der davor, oder es gab ihn nicht): rund ein Viertel leichter als der Satz davor, auf den Schritt abgerundet */
+    /* Dropsatz: richtet sich nach dem Satz davor und nach dem Dropsatz vom letzten Mal (dropEmp), nie nach dem Bereich der Wiederholungen */
     const vor = base[j - 1] || base[base.length - 1];
-    if (an && dr && count > 1 && j === count - 1 && vor && vor[0] > 0 && (!last.sets[j] || !last.sets[j - 1] || last.sets[j][0] >= last.sets[j - 1][0])) b = dropVon(vor[0], vor[1], st);
+    if (an && dr && count > 1 && j === count - 1 && vor && vor[0] > 0) b = dropEmp(vor, last, st, exVon(id), exBis(id), exKurve(hist)) || b;
     const x = { w: b && b[0] ? kgn(b[0]) : '', r: b ? String(b[1]) : '', done: false };
     if (an && b) { x.ew = x.w; x.er = x.r; x.eg = b[2] || ''; }
     sets.push(x);
@@ -3952,8 +3952,32 @@ function liveSets(id, count, dr) {
   return sets;
 }
 /* Dropsatz (v113, sein Wunsch: „Option für Drop- und Supersätze … man stellt es vorher einmalig im Plan ein und dann passt es“): Der letzte Satz der Übung folgt ohne Pause mit weniger Gewicht.
-   Vorschlag: drei Viertel des Gewichts davor, abgerundet auf den Schritt (90 kg, Schritt 5 → 67,5 → 65 kg), mit denselben Wiederholungen. Hat der Dropsatz eigene Werte vom letzten Mal, steigt er wie jeder Satz für sich. */
+   Vorschlag: drei Viertel des Gewichts davor, abgerundet auf den Schritt (90 kg, Schritt 5 → 67,5 → 65 kg), mit denselben Wiederholungen. Gilt nur ohne Vorbild vom letzten Mal (sonst dropEmp). */
 const dropVon = (w, n, st) => [Math.max(0, Math.floor(w * 0.75 / st + 1e-9) * st), n, 'Dropsatz: ein Viertel leichter, ohne Pause'];
+/* Dropsatz mit Vorbild (v157, sein Wort 29.11.: „verstehe die Empfehlung beim Dropsatz nicht … die App weiß, wann einer ist, mache passende Progressions-Empfehlung für den Dropsatz“).
+   Bis v156 lief ein Dropsatz mit eigenen Werten durch vorgabe() wie jeder Satz: 65×6 lag unter 8–12 → „−5 kg, zurück in 8–12“, obwohl ein Dropsatz bis zum Versagen geht und nicht in den Bereich gehört.
+   Vorbild ist das letzte Mal, wenn dort der letzte Satz leichter war als der davor (ld = Dropsatz, lv = Satz davor); vor = der Satz davor heute [kg, Wdh].
+   - Gewicht: derselbe Anteil am Satz davor wie letztes Mal, auf den Schritt abgerundet (90 → 65 sind 72 %; heute 95: 68,6 → 65; 100: 72,2 → 70). Satz davor gleich schwer = gleiches Gewicht.
+   - Wiederholungen: Vom geschätzten Maximum des Satzes davor war im Dropsatz ein fester Teil übrig (65×6 = 78 von 90×8 = 114, also 68 %). Derselbe Teil vom Satz davor heute,
+     umgerechnet auf das Gewicht: 95×6 = 114 → 78 → bei 65 kg 6 Wdh. Ist der Satz davor wie letztes Mal (gleiches Gewicht, mindestens so viele Wdh): eine Wdh mehr als letztes Mal, das ist die Steigerung.
+   - Über dem oberen Ende (12) ein Schritt mehr Gewicht (wie beim normalen Satz, nur für sich), unter 5 (unteres Ende − 3) ein Schritt weniger.
+   Ohne Vorbild dropVon(). */
+function dropEmp(vor, last, st, von, bis, ku) {
+  if (!(vor && vor[0] > 0 && vor[1] >= 1)) return null;
+  const n = last ? last.sets.length : 0, lv = n > 1 && last.sets[n - 2], ld = n > 1 && last.sets[n - 1];
+  if (!(lv && ld && ld[0] > 0 && ld[0] < lv[0] && ld[1] >= 1)) return dropVon(vor[0], vor[1], st);
+  const W = vor[0], rd = x => Math.round(x * 100) / 100, rm = rm1(W, vor[1], ku) * rm1(ld[0], wdhEff(ld), ku) / rm1(lv[0], wdhEff(lv), ku), unten = Math.max(1, von - 3);
+  let w = W === lv[0] ? ld[0] : rd(Math.floor(W * ld[0] / lv[0] / st + 1e-9) * st), grund = '';
+  if (!(w > 0 && w < W)) return dropVon(W, vor[1], st);
+  let r = wdhBei(rm, w, ku);
+  if (W === lv[0] && vor[1] >= lv[1] && w === ld[0]) r = Math.max(r, ld[1] + 1);
+  for (let m = 0; m < 12 && r > bis && rd(w + st) < W; m++) { w = rd(w + st); r = wdhBei(rm, w, ku); grund = 'über ' + bis + ' Wdh'; }
+  for (let m = 0; m < 12 && r < unten && rd(w - st) > 0; m++) { w = rd(w - st); r = wdhBei(rm, w, ku); grund = 'sonst unter ' + unten + ' Wdh'; }
+  r = clamp(r, 1, bis);
+  const d = rd(w - ld[0]);
+  return [w, r, 'Dropsatz' + (d ? ', ' + (d > 0 ? '+' : '−') + schrittText(Math.abs(d)) + (grund ? ', ' + grund : ' mit dem Satz davor')
+    : r > ld[1] ? (r - ld[1] === 1 ? ', eine Wdh mehr' : ', ' + (r - ld[1]) + ' Wdh mehr') : r === ld[1] ? ' wie letztes Mal' : ', Satz davor war härter')];
+}
 /* Supersatz: Übungen, die im Plan mit „Supersatz mit der nächsten“ verbunden sind, bilden eine Gruppe [von, bis]. Nach jedem abgehakten Satz geht es zur nächsten Übung der Gruppe mit offenen Sätzen. */
 function lGruppe(i) {
   let von = i, bis = i; const l = Lw.items;
@@ -3977,8 +4001,9 @@ function lAnpassen(it, j) {
     if (k <= j || s.done) return;
     const drop = it.dr && k === it.sets.length - 1 && a[0] > 0 && (s.w === sj.w || s.w === '' || (s.w === s.ew && String(s.eg || '').indexOf('Dropsatz') === 0));
     if (!drop && !(s.w === sj.w || (s.w === '' && s.r === ''))) return;
-    if (drop) {   // Dropsatz ohne eigenes Gewicht vom letzten Mal: richtet sich nach dem, was gerade bewegt wurde
-      const q = dropVon(a[0], a[1], st), frei = s.r === (s.er != null ? s.er : '');
+    if (drop) {   // Dropsatz: richtet sich nach dem Satz direkt davor (abgehakt: was er geschafft hat, sonst was dort steht) und dem Dropsatz vom letzten Mal
+      const v = it.sets[k - 1], b = lNum(v), q = dropEmp(v.done ? [b[0], wdhEff([b[0], b[1], v.x || 0])] : b, last, st, von, bis, ku), frei = s.r === (s.er != null ? s.er : '');
+      if (!q) return;
       s.ew = q[0] ? kgn(q[0]) : ''; s.er = String(q[1]); s.eg = q[2]; if (frei) { s.w = s.ew; s.r = s.er; }
       return;
     }

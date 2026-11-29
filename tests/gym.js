@@ -804,9 +804,9 @@ lauf(async () => {
   P.ok('… mit Grund in der Zeile „Empfehlung“', (await text(ds, '#l-emp')) === 'Empfehlung 67,5 kg × 9 · Dropsatz: ein Viertel leichter, ohne Pause', await text(ds, '#l-emp'));
   await ds.click('.lt-r[data-s="0"]'); await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
   P.ok('normaler Satz: Die Frage nach der Reserve kommt', await frage18());
-  /* Satz 2 mit 80 statt 90 kg (das neue Gewicht gilt auch für Satz 3): Der Dropsatz richtet sich nach dem, was gerade bewegt wurde: 80 × 0,75 = 60 kg, mit den 10 von Satz 2; nach Satz 3 (80×9) mit 9. */
+  /* Satz 2 mit 80 statt 90 kg (das neue Gewicht gilt auch für Satz 3): Der Dropsatz richtet sich seit v157 nach dem Satz direkt davor: Satz 3 steht jetzt bei 80×9 → 80 × 0,75 = 60 kg mit 9 (bis v156 nach Satz 2: 60×10). */
   await zahlWahl(ds, '#l-w', '80'); await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
-  P.ok('anderes Gewicht im Satz davor: Der Dropsatz zieht mit (60×10)', (await reihen18()) === '90×11 80×10 80×9 60×10', await reihen18());
+  P.ok('anderes Gewicht im Satz davor: Der Dropsatz zieht mit (60×9)', (await reihen18()) === '90×11 80×10 80×9 60×9', await reihen18());
   await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
   P.ok('… und nach dem dritten Satz 60×9', (await reihen18()) === '90×11 80×10 80×9 60×9', await reihen18());
   await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
@@ -817,11 +817,36 @@ lauf(async () => {
   const folge = [];
   for (let k = 0; k < 4; k++) { await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60); folge.push((await offen18()) + ((await frage18()) ? '?' : '')); }
   P.ok('Supersatz: Bank 1 → Curls 1 → Bank 2 → Curls 2 → Rudern, ohne Frage dazwischen', folge.join(' ') === 'Curls Bank Curls Rudern', folge.join(' '));
-  P.ok('Dropsatz mit eigenen Werten steigt wie jeder Satz für sich (35×10)', (await reihen18()) === '50×11 50×10 35×10' && (await nummern18()) === '1 2 3°', (await reihen18()) + ' # ' + (await nummern18()));
+  /* Rudern letztes Mal 50×10, 50×9, Drop 35×9. Seit v157 (dropEmp): Satz davor heute 50×10, gleich schwer und mehr Wdh als letztes Mal → Drop bleibt 35 kg, eine Wdh mehr (35×10).
+     Gegenrechnung über das Maximum: 35×9 ist 70 % von 50×9; 50×10 = 66,67 × 0,7 = 46,67 → bei 35 kg (46,67/35 − 1) × 30 = 10. */
+  P.ok('Dropsatz mit eigenen Werten: gleiches Gewicht, eine Wdh mehr (35×10)', (await reihen18()) === '50×11 50×10 35×10' && (await nummern18()) === '1 2 3°', (await reihen18()) + ' # ' + (await nummern18()));
+  await ds.click('.lt-r[data-s="2"]');
+  P.ok('… Grund: „Dropsatz, eine Wdh mehr“', (await text(ds, '#l-emp')) === 'Empfehlung 35 kg × 10 · Dropsatz, eine Wdh mehr', await text(ds, '#l-emp'));
   await ds.click('#l-save'); await ds.waitForTimeout(250); await ds.click('#rs-ok');
   const log18 = (await gespeichert(ds)).K.log[heute];
   P.ok('gespeichert: Latzug mit vier Sätzen samt Dropsatz, Bank und Curls je zwei', JSON.stringify(log18.a) === '[[90,11],[80,10],[80,9],[60,9]]' && log18.b.length === 2 && log18.c.length === 2 && !log18.d, JSON.stringify(log18));
   await o18.browser.close();
+
+  // --- Dropsatz mit Vorbild (v157, sein Bild vom 29.11.: Latzug 95, 95, 95, Drop 60×9 „−5 kg, zurück in 8–12“, „verstehe die Empfehlung beim Dropsatz nicht“) ---
+  /* Letztes Mal 90×12, 90×10, 90×8, Drop 65×6, Schritt 5, Bereich 8–12. Hauptsätze wie bisher: 90×12 oben → 95 kg: 126/95 → 9; 120/95 → 7; 114/95 → 6.
+     Dropsatz: Anteil 65/90 = 72,2 % → 95 × 0,722 = 68,6 → abgerundet 65 kg. Übrig war 78 von 114 (Maximum 65×6 zu 90×8); heute 95×6 = 114 → 78 → bei 65 kg 6 Wdh → „wie letztes Mal“.
+     Bis v156: 65×6 unter 8–12 → 60×9 „−5 kg, zurück in 8–12“.
+     Satz 3 mit 95×9 statt 6 abgehakt: 95×9 = 123,5 × 78/114 = 84,5 → bei 65 kg (84,5/65 − 1) × 30 = 9 → 65×9, „3 Wdh mehr“.
+     Satz 3 mit 100×9: 100 × 0,722 = 72,2 → 70 kg; 130 × 78/114 = 88,95 → (88,95/70 − 1) × 30 = 8,1 → 70×8, „+5 kg mit dem Satz davor“. */
+  const KD = { ex: { a: { n: 'Latzug', st: 5 } }, log: { [tag(3)]: { a: [[90, 12], [90, 10], [90, 8], [65, 6]] } }, plans: { p: { n: 'Probe', items: [{ id: 'a', sets: 4, dr: 1 }], o: 1 } }, meta: {}, live: null };
+  const oD = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: KD } }), dp = oD.page;
+  await bereich(dp, 'training'); await dp.click('#v-training [data-k="start"]'); await dp.waitForTimeout(300);
+  const reihenD = () => dp.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
+  P.ok('sein Fall: Dropsatz folgt dem Anteil vom letzten Mal (65×6), nicht 8–12', (await reihenD()) === '95×9 95×7 95×6 65×6', await reihenD());
+  await dp.click('.lt-r[data-s="3"]');
+  P.ok('… Grund „Dropsatz wie letztes Mal“', (await text(dp, '#l-emp')) === 'Empfehlung 65 kg × 6 · Dropsatz wie letztes Mal', await text(dp, '#l-emp'));
+  await dp.click('.lt-r[data-s="0"]');
+  for (let k = 0; k < 2; k++) { await dp.click('.lt-r.act .chk'); await dp.waitForTimeout(60); }
+  await zahlWahl(dp, '#l-r', '9'); await dp.click('.lt-r.act .chk'); await dp.waitForTimeout(60);
+  P.ok('Satz davor besser (95×9): Drop 65×9', (await reihenD()).split(' ')[3] === '65×9', await reihenD());
+  const dD = (await gespeichert(dp)).K.live.items[0].sets[3];
+  P.ok('… Grund „Dropsatz, 3 Wdh mehr“ steht am Satz', dD.ew === '65' && dD.er === '9' && dD.eg === 'Dropsatz, 3 Wdh mehr', JSON.stringify(dD));
+  await oD.browser.close();
 
   // --- v115: Übung hinzufügen nach Gruppen, Training nachträglich ändern (mit Dauer), weiter trainieren nach dem Beenden ---
   /* Übungen: Latzug (Rücken), Bankdrücken (Brust), Curls (Arme), Beinpresse (Beine), Seitheben (keine Gruppe → Sonstige). Plan „Probe“: Latzug 3 Sätze, Bankdrücken 2.
