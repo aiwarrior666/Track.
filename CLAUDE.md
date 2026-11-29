@@ -1,5 +1,7 @@
 # Track. – Projektwissen (App-Stand v159)
 
+Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, dessen `CLAUDE.md` befolgen und `projects/track/project.md` lesen. Am Ende Stand und Log dort aktualisieren und pushen. Das Ausführliche bleibt in diesem Repo.
+
 ## Regeln für dieses Dokument (immer befolgen)
 Halte diese Datei und `PROGRESS.md` selbstständig aktuell, ohne dass der Nutzer darum bittet:
 - Zu Beginn jeder Sitzung und nach jedem Zusammenfassen des Verlaufs: beide Dateien lesen, bevor etwas geändert wird.
