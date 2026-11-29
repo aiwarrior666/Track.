@@ -1,4 +1,4 @@
-# Track. – Projektwissen (App-Stand v157)
+# Track. – Projektwissen (App-Stand v158)
 
 ## Regeln für dieses Dokument (immer befolgen)
 Halte diese Datei und `PROGRESS.md` selbstständig aktuell, ohne dass der Nutzer darum bittet:
@@ -150,7 +150,7 @@ Halte diese Datei und `PROGRESS.md` selbstständig aktuell, ohne dass der Nutzer
   - ein Plan mit drei Einheiten in seiner festen Reihenfolge, Runde je Woche mit Überspringen (`planRunde()`); Übungen nur aus dem Plan nach Rücken, Brust, Arme, Beine (Dips = Arme); Übungen und Einheiten im Blatt „Plan“, nicht in der Ansicht.
   - wenig Text in Listen: je Zeile ein Name und eine Zahl.
   - zählt „besser“, nicht Masse: „Sätze besser“ statt Volumen; Bewertungen nur über mehrere Einheiten („ein schlechter Tag ist kein Trend“).
-  - Empfehlung je Satz (8–12, der erste Satz führt, lernt seinen Abfall und seine Kurve), RIR 0–3 als Ebene mit Milchglas nach dem Satz.
+  - Empfehlung je Satz (8–12, der erste Satz führt, lernt seinen Abfall und seine Kurve), in der Zeile „Empfehlung“ nur Zahlen, nie ein Grund (v158); RIR 0–3 als Ebene mit Milchglas nach dem Satz.
   - Drop- und Supersätze im Plan einstellen, im Training nichts Zusätzliches; ein Training lässt sich nachträglich ändern und weiterführen. Der Dropsatz hat seine eigene Empfehlung (v157, `dropEmp()`): Anteil am Satz davor und Wdh aus seinem letzten Dropsatz, nie der Bereich 8–12.
   - Neustart der Statistik: Einheiten vor dem 23.11.2026 gelöscht, `K.ab` regelt den Beginn; alte nicht wieder einlesen oder vorschlagen.
 
@@ -173,7 +173,7 @@ Halte diese Datei und `PROGRESS.md` selbstständig aktuell, ohne dass der Nutzer
 - Bei Ansichten, die neu aussehen, ein Bild mit Beispieldaten mitschicken.
 
 ## Veröffentlichen
-- Bei jeder Änderung an `index.html`: Cache-Name in `sw.js` (`takt-v157` → `takt-v158`), `<span class="ver">v157</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in dieser Datei gemeinsam hochzählen. Die Stelle in der Fußzeile muss Zeichen für Zeichen so bleiben (keine weitere Klasse, kein Leerzeichen): Die iPhone-App erkennt daran eine neuere Fassung (`Web.version()`). Ohne neuen Cache-Namen sehen installierte Geräte die Änderung nicht. Reine Änderungen an den beiden Markdown-Dateien brauchen keine neue Version.
+- Bei jeder Änderung an `index.html`: Cache-Name in `sw.js` (`takt-v158` → `takt-v159`), `<span class="ver">v158</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in dieser Datei gemeinsam hochzählen. Die Stelle in der Fußzeile muss Zeichen für Zeichen so bleiben (keine weitere Klasse, kein Leerzeichen): Die iPhone-App erkennt daran eine neuere Fassung (`Web.version()`). Ohne neuen Cache-Namen sehen installierte Geräte die Änderung nicht. Reine Änderungen an den beiden Markdown-Dateien brauchen keine neue Version.
 - Entwickelt wird auf dem Arbeitszweig der Sitzung. Was nach `main` geht, landet auf dem Handy des Nutzers. Alles Neue wird ohne Nachfrage direkt nach `main` veröffentlicht, sobald es fertig und getestet ist (sein Wunsch, 22.11.2026: „immer alles neues direkt veröffentlichen“; er kann es jederzeit zurücknehmen). Auch reine Änderungen an den Projektdateien gehen nach `main`: Eine neue Sitzung beginnt dort. Ausnahme bleibt, was er „erstmal nur merken“ nennt.
 - Standardzweig bei GitHub ist `main` (seit 19.11.2026): Eine neue Sitzung beginnt dort. Trotzdem zu Beginn jeder Sitzung prüfen, dass der Arbeitsordner auf dem Stand von `main` ist (`git fetch origin main`, Überschrift dieser Datei vergleichen); wenn nicht, zuerst `main` holen und nichts auf dem alten Stand bauen. Warum: Einmal begann eine Sitzung auf einem alten Zweig und meldete v63 statt v73.
 - Nach dem Hochladen warten, bis Pages die neue Version ausliefert (das `sw.js` der Adresse zeigt den neuen Cache-Namen), dann dem Nutzer die Version nennen.

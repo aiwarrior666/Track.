@@ -539,27 +539,27 @@ lauf(async () => {
   const emp = async () => (await em.$('#l-emp')) ? text(em, '#l-emp') : '';
   P.ok('Bereich ohne Angabe: „Ziel 8–12 Wdh“', (await text(em, '#l-items [data-la="ziel"]')) === 'Ziel 8–12 Wdh', await text(em, '#l-items [data-la="ziel"]'));
   P.ok('Vorgabe Latzug: erster Satz oben → der Block steigt auf 92,5 kg (10, 8, 6); 65 kg lag zweimal unter 8 → 62,5×8', (await reihen14()) === '92,5×10 92,5×8 92,5×6 62,5×8', await reihen14());
-  P.ok('Zeile „Empfehlung“ nennt Satz 1 mit Grund', (await emp()) === 'Empfehlung 92,5 kg × 10 · +2,5 kg', await emp());
+  P.ok('Zeile „Empfehlung“ nennt Satz 1, nur Zahlen (v158)', (await emp()) === 'Empfehlung 92,5 kg × 10', await emp());
   /* Satz 1 wie empfohlen (10): Erwartung Satz 2 = 10 − (12 − 10) = 8, Satz 3 = 10 − (12 − 8) = 6: Die Empfehlungen bleiben. */
   await em.click('.lt-r.act .chk'); await em.waitForTimeout(60);
-  P.ok('Satz 1 wie empfohlen: Die Empfehlungen danach bleiben', (await reihen14()) === '92,5×10 92,5×8 92,5×6 62,5×8' && (await emp()) === 'Empfehlung 92,5 kg × 8 · +2,5 kg', (await reihen14()) + ' # ' + (await emp()));
+  P.ok('Satz 1 wie empfohlen: Die Empfehlungen danach bleiben', (await reihen14()) === '92,5×10 92,5×8 92,5×6 62,5×8' && (await emp()) === 'Empfehlung 92,5 kg × 8', (await reihen14()) + ' # ' + (await emp()));
   /* Satz 2 nur 7 statt 8 (dahinter): Erwartung Satz 3 = 7 − (10 − 8) = 5, höchstens die alte Empfehlung 6 → 92,5×5. Spätere Sätze dürfen unter 8 liegen; der Satz mit 62,5 kg gehört nicht dazu. */
   await zahlWahl(em, '#l-r', '7'); await em.click('.lt-r.act .chk'); await em.waitForTimeout(60);
-  P.ok('Satz 2 hinter der Empfehlung: Satz 3 wird auf 92,5×5 angepasst, der leichtere Satz bleibt', (await reihen14()) === '92,5×10 92,5×7 92,5×5 62,5×8' && (await emp()) === 'Empfehlung 92,5 kg × 5 · nach Satz 2 angepasst', (await reihen14()) + ' # ' + (await emp()));
+  P.ok('Satz 2 hinter der Empfehlung: Satz 3 wird auf 92,5×5 angepasst, der leichtere Satz bleibt', (await reihen14()) === '92,5×10 92,5×7 92,5×5 62,5×8' && (await emp()) === 'Empfehlung 92,5 kg × 5', (await reihen14()) + ' # ' + (await emp()));
   const lv14 = (await gespeichert(em)).K.live.items[0].sets[2];
   P.ok('die Empfehlung steht am Satz und ist gespeichert (ew, er, eg)', lv14.ew === '92,5' && lv14.er === '5' && lv14.eg === 'nach Satz 2 angepasst' && lv14.w === '92,5' && lv14.r === '5', JSON.stringify(lv14));
   /* Bank: Vorgabe 40×11 je Satz. Satz 1 nur 6 (unter dem Bereich): 1RM 40 × 1,2 = 48; Ermüdung letztes Mal 0 → 37,5 kg: (48 / 37,5 − 1) × 30 = 8,4 → 8 → 37,5×8 für beide Sätze danach. */
   await em.click('#l-tabs .lx-tab:has-text("Bank")');
   P.ok('Vorgabe Bank: je Satz eine Wiederholung mehr', (await reihen14()) === '40×11 40×11 40×11', await reihen14());
   await zahlWahl(em, '#l-r', '6'); await em.click('.lt-r.act .chk'); await em.waitForTimeout(60);
-  P.ok('unter dem Bereich geblieben: weniger Gewicht für die Sätze danach (37,5×8)', (await reihen14()) === '40×6 37,5×8 37,5×8' && (await emp()) === 'Empfehlung 37,5 kg × 8 · weniger Gewicht, zurück in 8–12', (await reihen14()) + ' # ' + (await emp()));
+  P.ok('unter dem Bereich geblieben: weniger Gewicht für die Sätze danach (37,5×8)', (await reihen14()) === '40×6 37,5×8 37,5×8' && (await emp()) === 'Empfehlung 37,5 kg × 8', (await reihen14()) + ' # ' + (await emp()));
   /* Satz 3 von Hand auf 5 gestellt, dann Satz 2 mit 14 (zwei über dem oberen Ende): 1RM 37,5 × (1 + 14/30) = 55 → 40 kg: (55 / 40 − 1) × 30 = 11,25 → 11.
      Der von Hand geänderte Satz bleibt stehen (37,5×5), die Zeile nennt trotzdem die Empfehlung 40 kg × 11. */
   await em.click('.lt-r[data-s="2"]'); await zahlWahl(em, '#l-r', '5');
   await em.click('.lt-r[data-s="1"]'); await zahlWahl(em, '#l-r', '14'); await em.click('.lt-r.act .chk'); await em.waitForTimeout(60);
-  P.ok('deutlich über dem Bereich: Empfehlung mit mehr Gewicht (40 kg × 11); der von Hand geänderte Satz bleibt, wie er ist', (await reihen14()) === '40×6 37,5×14 37,5×5' && (await emp()) === 'Empfehlung 40 kg × 11 · mehr Gewicht, du lagst über 12', (await reihen14()) + ' # ' + (await emp()));
+  P.ok('deutlich über dem Bereich: Empfehlung mit mehr Gewicht (40 kg × 11); der von Hand geänderte Satz bleibt, wie er ist', (await reihen14()) === '40×6 37,5×14 37,5×5' && (await emp()) === 'Empfehlung 40 kg × 11', (await reihen14()) + ' # ' + (await emp()));
   await em.click('#l-tabs .lx-tab:has-text("Curls")');
-  P.ok('Vorgabe Curls, erster Satz oben: ein Schritt mehr Gewicht, der führende Satz mindestens das untere Ende (22,5×8), der zweite 22,5×7', (await reihen14()) === '22,5×8 22,5×7' && (await emp()) === 'Empfehlung 22,5 kg × 8 · +2,5 kg', (await reihen14()) + ' # ' + (await emp()));
+  P.ok('Vorgabe Curls, erster Satz oben: ein Schritt mehr Gewicht, der führende Satz mindestens das untere Ende (22,5×8), der zweite 22,5×7', (await reihen14()) === '22,5×8 22,5×7' && (await emp()) === 'Empfehlung 22,5 kg × 8', (await reihen14()) + ' # ' + (await emp()));
   /* Schalter in den Einstellungen: aus → K.emp = 0; ein neu gestartetes Training zeigt die Werte vom letzten Mal, ohne Zeile „Empfehlung“ und ohne Bereich. Wieder an → der Merker ist weg. */
   await em.click('#l-del'); await em.click('#l-del'); await em.waitForTimeout(150);
   await einstSeite(em, 'gym');   // seit v149 liegen die Schalter des Trainings auf der Seite „Gym“
@@ -590,7 +590,7 @@ lauf(async () => {
   const emp15 = async () => (await rs.$('#l-emp')) ? text(rs, '#l-emp') : '';
   /* Seit v140 ist die Frage eine Ebene über dem ganzen Training (#l-resv, Milchglas): Kopfzeile mit dem Satz, Frage, fünf runde Knöpfe, „Überspringen“. Ein Tipp wählt und schließt. */
   const frage = () => rs.evaluate(() => { const b = document.querySelector('#l-resv'); return !b ? '' : b.querySelector('.l-resv-k').textContent + ' # ' + b.querySelector('h3').textContent + ' # ' + [...b.querySelectorAll('.rv-b')].map(c => c.textContent).join(' '); });
-  P.ok('Vorgabe mit Reserve vom letzten Mal: 40×11 (zwei mehr), 40×10, 40×9', (await reihen15()) === '40×11 40×10 40×9' && (await emp15()) === 'Empfehlung 40 kg × 11 · 2 Wdh mehr, du hattest Reserve', (await reihen15()) + ' # ' + (await emp15()));
+  P.ok('Vorgabe mit Reserve vom letzten Mal: 40×11 (zwei mehr), 40×10, 40×9', (await reihen15()) === '40×11 40×10 40×9' && (await emp15()) === 'Empfehlung 40 kg × 11', (await reihen15()) + ' # ' + (await emp15()));
   P.ok('vor dem ersten Satz gibt es keine Frage nach der Reserve', (await frage()) === '', await frage());
   /* Satz 1 wie empfohlen (11), ohne Angabe: Ermüdung letztes Mal 9 − 9 = 0 → Satz 2: 11; Satz 3: 11 − (9 − 8) = 10. */
   await rs.click('.lt-r.act .chk'); await rs.waitForTimeout(60);
@@ -600,7 +600,7 @@ lauf(async () => {
   /* RIR 3 (seit v141 das Höchste, sein „mache nie weniger“): Satz 1 zählt wie 11 + 2 = 13 → Satz 2: 13 − 0 = 13, höchstens 12; Satz 3: 13 − (9 − 8) = 12.
      Gerechnet wird vom Stand vor dem Abhaken, nicht auf der ersten Anpassung. */
   await rs.click('#l-resv [data-v="3"]'); await rs.waitForTimeout(60);
-  P.ok('RIR 3 gewählt: Die Ebene ist weg, die Sätze danach steigen auf 12', (await frage()) === '' && (await reihen15()) === '40×11 40×12 40×12' && (await emp15()) === 'Empfehlung 40 kg × 12 · mehr, du hattest Reserve' && (await gespeichert(rs)).K.live.items[0].sets[0].x === 3, (await reihen15()) + ' # ' + (await emp15()));
+  P.ok('RIR 3 gewählt: Die Ebene ist weg, die Sätze danach steigen auf 12', (await frage()) === '' && (await reihen15()) === '40×11 40×12 40×12' && (await emp15()) === 'Empfehlung 40 kg × 12' && (await gespeichert(rs)).K.live.items[0].sets[0].x === 3, (await reihen15()) + ' # ' + (await emp15()));
   /* Tipp neben die Knöpfe: schließt ohne Angabe, die Sätze bleiben */
   await rs.click('.lt-r.act .chk'); await rs.waitForTimeout(60);
   P.ok('Satz 2 abgehakt: Frage zu Satz 2 mit seinem Gewicht', (await frage()).startsWith('Satz 2 · 40 kg × 12 Wdh'), await frage());
@@ -613,7 +613,7 @@ lauf(async () => {
   await zahlWahl(rs, '#l-r', '7'); await rs.click('.lt-r.act .chk'); await rs.waitForTimeout(60);
   P.ok('unter dem Bereich ohne Angabe: weniger Gewicht (20×11)', (await reihen15()) === '22,5×7 20×11' && (await frage()).startsWith('Satz 1 · '), (await reihen15()) + ' # ' + (await frage()));
   await rs.click('#l-resv [data-v="2"]'); await rs.waitForTimeout(60);
-  P.ok('mit 2 in Reserve hätte es gereicht: Das Gewicht bleibt (22,5×8)', (await reihen15()) === '22,5×7 22,5×8' && (await emp15()) === 'Empfehlung 22,5 kg × 8 · mehr, du hattest Reserve', (await reihen15()) + ' # ' + (await emp15()));
+  P.ok('mit 2 in Reserve hätte es gereicht: Das Gewicht bleibt (22,5×8)', (await reihen15()) === '22,5×7 22,5×8' && (await emp15()) === 'Empfehlung 22,5 kg × 8', (await reihen15()) + ' # ' + (await emp15()));
   /* Haken zurücknehmen: Die Angabe ist weg; beim neuen Haken kommt die Frage wieder */
   await rs.click('.lt-r[data-s="0"]'); await rs.click('.lt-r.act .chk'); await rs.waitForTimeout(60);
   P.ok('Haken zurückgenommen: keine Frage, die Reserve ist vom Satz weg', (await frage()) === '' && (await gespeichert(rs)).K.live.items[1].sets[0].x == null, await frage());
@@ -699,17 +699,17 @@ lauf(async () => {
   const o17 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: K17 } }), sf = o17.page;
   await bereich(sf, 'training'); await blattZu(sf); await sf.click('#v-training [data-k=\"start\"]'); await sf.waitForTimeout(300);
   const reihen17 = () => sf.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
-  P.ok('12, 10, 8: erhöhen, alle Sätze auf 42,5 kg (9, 7, 5)', (await reihen17()) === '42,5×9 42,5×7 42,5×5' && (await text(sf, '#l-emp')) === 'Empfehlung 42,5 kg × 9 · +2,5 kg', (await reihen17()) + ' # ' + (await text(sf, '#l-emp')));
+  P.ok('12, 10, 8: erhöhen, alle Sätze auf 42,5 kg (9, 7, 5)', (await reihen17()) === '42,5×9 42,5×7 42,5×5' && (await text(sf, '#l-emp')) === 'Empfehlung 42,5 kg × 9', (await reihen17()) + ' # ' + (await text(sf, '#l-emp')));
   await sf.click('#l-tabs .lx-tab:has-text("Hinten")');
   P.ok('nur der hintere Satz oben: Der führende bekommt eine mehr, der hintere bleibt', (await reihen17()) === '30×12 30×12', await reihen17());
   await sf.click('.lt-r[data-s="1"]'); await sf.waitForTimeout(60);
-  P.ok('… mit Grund in der Zeile „Empfehlung“', (await text(sf, '#l-emp')) === 'Empfehlung 30 kg × 12 · wie letztes Mal', await text(sf, '#l-emp'));
+  P.ok('… Zeile „Empfehlung“ nur mit Zahlen', (await text(sf, '#l-emp')) === 'Empfehlung 30 kg × 12', await text(sf, '#l-emp'));
   await sf.click('#l-tabs .lx-tab:has-text("Lernen")');
   P.ok('gelernter Abfall 2: 11, 9, 7 → 12, 10, 8', (await reihen17()) === '40×12 40×10 40×8', await reihen17());
   await sf.click('#l-tabs .lx-tab:has-text("Halten")');
   P.ok('sein Fall: 11, 10, 8 → 12, 10, 8 (nach 12 kommen 10, nicht 11)', (await reihen17()) === '40×12 40×10 40×8', await reihen17());
   await sf.click('.lt-r[data-s="1"]'); await sf.waitForTimeout(60);
-  P.ok('… der zweite Satz heißt „wie letztes Mal“', (await text(sf, '#l-emp')) === 'Empfehlung 40 kg × 10 · wie letztes Mal', await text(sf, '#l-emp'));
+  P.ok('… der zweite Satz heißt „wie letztes Mal“', (await text(sf, '#l-emp')) === 'Empfehlung 40 kg × 10', await text(sf, '#l-emp'));
   /* Im Training: erster Satz nur 11 statt 12 → Erwartung Satz 2 = 11 − (11 − 10) = 10 (so war es letztes Mal zwischen diesen Sätzen), Satz 3 = 11 − 3 = 8: Es bleibt bei 10 und 8. */
   await sf.click('.lt-r[data-s="0"]'); await zahlWahl(sf, '#l-r', '11'); await sf.click('.lt-r.act .chk'); await sf.waitForTimeout(60);
   P.ok('im Training nur 11 im ersten Satz: Die Sätze danach bleiben bei 10 und 8', (await reihen17()) === '40×11 40×10 40×8', await reihen17());
@@ -801,7 +801,7 @@ lauf(async () => {
   const frage18 = async () => !!(await ds.$('#l-resv'));
   P.ok('Dropsatz ohne eigene Werte: ein Viertel leichter als der Satz davor (67,5×9), seine Nummer steht rot im Ring', (await reihen18()) === '90×11 90×10 90×9 67,5×9' && (await nummern18()) === '1 2 3 4°', (await reihen18()) + ' # ' + (await nummern18()));
   await ds.click('.lt-r[data-s="3"]');
-  P.ok('… mit Grund in der Zeile „Empfehlung“', (await text(ds, '#l-emp')) === 'Empfehlung 67,5 kg × 9 · Dropsatz: ein Viertel leichter, ohne Pause', await text(ds, '#l-emp'));
+  P.ok('… Zeile „Empfehlung“ nur mit Zahlen', (await text(ds, '#l-emp')) === 'Empfehlung 67,5 kg × 9', await text(ds, '#l-emp'));
   await ds.click('.lt-r[data-s="0"]'); await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
   P.ok('normaler Satz: Die Frage nach der Reserve kommt', await frage18());
   /* Satz 2 mit 80 statt 90 kg (das neue Gewicht gilt auch für Satz 3): Der Dropsatz richtet sich seit v157 nach dem Satz direkt davor: Satz 3 steht jetzt bei 80×9 → 80 × 0,75 = 60 kg mit 9 (bis v156 nach Satz 2: 60×10). */
@@ -821,7 +821,7 @@ lauf(async () => {
      Gegenrechnung über das Maximum: 35×9 ist 70 % von 50×9; 50×10 = 66,67 × 0,7 = 46,67 → bei 35 kg (46,67/35 − 1) × 30 = 10. */
   P.ok('Dropsatz mit eigenen Werten: gleiches Gewicht, eine Wdh mehr (35×10)', (await reihen18()) === '50×11 50×10 35×10' && (await nummern18()) === '1 2 3°', (await reihen18()) + ' # ' + (await nummern18()));
   await ds.click('.lt-r[data-s="2"]');
-  P.ok('… Grund: „Dropsatz, eine Wdh mehr“', (await text(ds, '#l-emp')) === 'Empfehlung 35 kg × 10 · Dropsatz, eine Wdh mehr', await text(ds, '#l-emp'));
+  P.ok('… Empfehlung 35 kg × 10', (await text(ds, '#l-emp')) === 'Empfehlung 35 kg × 10', await text(ds, '#l-emp'));
   await ds.click('#l-save'); await ds.waitForTimeout(250); await ds.click('#rs-ok');
   const log18 = (await gespeichert(ds)).K.log[heute];
   P.ok('gespeichert: Latzug mit vier Sätzen samt Dropsatz, Bank und Curls je zwei', JSON.stringify(log18.a) === '[[90,11],[80,10],[80,9],[60,9]]' && log18.b.length === 2 && log18.c.length === 2 && !log18.d, JSON.stringify(log18));
@@ -839,7 +839,7 @@ lauf(async () => {
   const reihenD = () => dp.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
   P.ok('sein Fall: Dropsatz folgt dem Anteil vom letzten Mal (65×6), nicht 8–12', (await reihenD()) === '95×9 95×7 95×6 65×6', await reihenD());
   await dp.click('.lt-r[data-s="3"]');
-  P.ok('… Grund „Dropsatz wie letztes Mal“', (await text(dp, '#l-emp')) === 'Empfehlung 65 kg × 6 · Dropsatz wie letztes Mal', await text(dp, '#l-emp'));
+  P.ok('… Empfehlung 65 kg × 6, ohne Text', (await text(dp, '#l-emp')) === 'Empfehlung 65 kg × 6', await text(dp, '#l-emp'));
   await dp.click('.lt-r[data-s="0"]');
   for (let k = 0; k < 2; k++) { await dp.click('.lt-r.act .chk'); await dp.waitForTimeout(60); }
   await zahlWahl(dp, '#l-r', '9'); await dp.click('.lt-r.act .chk'); await dp.waitForTimeout(60);
