@@ -1,4 +1,4 @@
-# Track. – Projektwissen (App-Stand v158)
+# Track. – Projektwissen (App-Stand v159)
 
 ## Regeln für dieses Dokument (immer befolgen)
 Halte diese Datei und `PROGRESS.md` selbstständig aktuell, ohne dass der Nutzer darum bittet:
@@ -117,7 +117,7 @@ Halte diese Datei und `PROGRESS.md` selbstständig aktuell, ohne dass der Nutzer
 - Rundungen: Karten 20 px, Kacheln 14 px, Blätter 32 px; Trennlinien nur in Listen als Haarlinie (0,5 px).
 - Tippflächen mindestens 40 px (Klappzeilen 42), kleinere per `::after` auf rund 44 px; Aktionen in der Überschrift (`.sec-a`) nur nach oben vergrößern.
 - Eingabefelder: fast Kapseln; beim Tippen eine feine graue Kante statt blauem Rahmen, blauer Rahmen nur bei `:focus-visible`.
-- Graphen: weiche Kurve ohne Überschwingen (`kurve()`), Fläche läuft nach unten aus, Schein `.g-glow`, nur der letzte Wert als Punkt; Ablesen mit einem Marker, der zum nächsten echten Wert gleitet. Balken als Kapseln, im laufenden Jahr nur der laufende Monat voll (`jetzt`).
+- Graphen: weiche Kurve ohne Überschwingen (`kurve()`), Fläche läuft nach unten aus, Schein `.g-glow`, nur der letzte Wert als Punkt; Ablesen mit einem Marker, der zum nächsten echten Wert gleitet. Balken (v159, `balken()`, er wählte nach Bild „A: blau“) oben gerundet, unten gerade, volle Fläche ohne Verlauf, im laufenden Jahr nur der laufende Monat voll (`jetzt`); Ablesen wählt den Balken (`svg.wahl`, `.sel`), ohne Linie und Punkt. Nicht wieder: Kapseln mit Verlauf (sein Wort: „sieht total alt aus“).
 - Punkt an einer Übung: grün steigt, gelb steht, rot fällt; erst ab vier Einheiten.
 - Bewegung kurz und ruhig (höchstens 0,5 s); alles fragt `ruhig()` bzw. „Bewegung reduzieren“ (so laufen die Tests). Kein Einblenden beim Wechsel des Bereichs, keine Effekte beim Speichern, keine farbigen Zeichen beim Abhaken. Falle: Eine Animation an einem Zustand, den eine Klasse abschaltet, startet neu, sobald die Klasse geht.
 - Druck und Haptik: Jede Tippfläche antwortet sofort (Zeilen dunkeln ab, Knöpfe geben nach); Vibration sparsam (Auswahl, Abhaken, Löschen, Training starten, Speichern, Fehler), nicht beim Öffnen eines Blatts.
@@ -144,7 +144,7 @@ Halte diese Datei und `PROGRESS.md` selbstständig aktuell, ohne dass der Nutzer
 - iPhone: Er will eine „fertige perfekte App“ (Widget, Mitteilungen, alles von selbst). Windows-PC, iPhone 12 Pro mit neuestem iOS, kein Mac. Entwickler-Konto von Apple „erstmal nicht“: nicht vorschlagen.
 - Kalender: Track. soll Apples Kalender ersetzen, der Speicher bleibt Apple. Bewusst nicht gebaut: Arbeit und Uni in den Kalender spiegeln, eigene Monatsansicht mit Balken, Termine durch Ziehen verschieben.
 - Finanzen: nur das Haushaltsbuch. Er zahlt mit Apple Pay (Trade Republic), die Ausgabe bucht sich per Automation, die Kategorie kommt vom Händler. Keine Bankanbindung. Ehrlich bleiben: Zinsen, Überweisungen und Erstattungen kommen so nicht an.
-- Laufen: nur draußen; die Effizienz zählt mehr als das Tempo.
+- Laufen: nur draußen; die Effizienz zählt mehr als das Tempo. Seit v159 zwei Arten mit eigener Seite (Umschalter „Zone 2 | Intervall/Schwelle“), verglichen wird nur innerhalb der Art; ein Lauf ohne Art (Uhr, Kurzbefehl) wird nach dem Lauf gefragt (seine Wahl, nicht aus dem Puls raten). Cardio hat keinen großen Knopf mehr (Plus oben), die Einrichtung der Apple Watch steht unter Einstellungen → Cardio.
 - Arbeit: neuer Eintrag mit Ende = jetzt, Beginn 2,5 Std davor, 25 €; Umsatz je Schicht mit Schnitt pro Stunde (laufender Monat und frühere); im Jahr die Abrechnung (Soll nach Rentenversicherung, Vorgabe 9,3 %, Erhalten, Bilanz). Zahlen in langen Blättern über „Zahl wählen“.
 - Gym (Vorbild Alpha Progression; „muss überall besser werden bei den Funktionen, die ich möchte“, welche, bestimmt er):
   - ein Plan mit drei Einheiten in seiner festen Reihenfolge, Runde je Woche mit Überspringen (`planRunde()`); Übungen nur aus dem Plan nach Rücken, Brust, Arme, Beine (Dips = Arme); Übungen und Einheiten im Blatt „Plan“, nicht in der Ansicht.
@@ -173,7 +173,7 @@ Halte diese Datei und `PROGRESS.md` selbstständig aktuell, ohne dass der Nutzer
 - Bei Ansichten, die neu aussehen, ein Bild mit Beispieldaten mitschicken.
 
 ## Veröffentlichen
-- Bei jeder Änderung an `index.html`: Cache-Name in `sw.js` (`takt-v158` → `takt-v159`), `<span class="ver">v158</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in dieser Datei gemeinsam hochzählen. Die Stelle in der Fußzeile muss Zeichen für Zeichen so bleiben (keine weitere Klasse, kein Leerzeichen): Die iPhone-App erkennt daran eine neuere Fassung (`Web.version()`). Ohne neuen Cache-Namen sehen installierte Geräte die Änderung nicht. Reine Änderungen an den beiden Markdown-Dateien brauchen keine neue Version.
+- Bei jeder Änderung an `index.html`: Cache-Name in `sw.js` (`takt-v159` → `takt-v160`), `<span class="ver">v159</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in dieser Datei gemeinsam hochzählen. Die Stelle in der Fußzeile muss Zeichen für Zeichen so bleiben (keine weitere Klasse, kein Leerzeichen): Die iPhone-App erkennt daran eine neuere Fassung (`Web.version()`). Ohne neuen Cache-Namen sehen installierte Geräte die Änderung nicht. Reine Änderungen an den beiden Markdown-Dateien brauchen keine neue Version.
 - Entwickelt wird auf dem Arbeitszweig der Sitzung. Was nach `main` geht, landet auf dem Handy des Nutzers. Alles Neue wird ohne Nachfrage direkt nach `main` veröffentlicht, sobald es fertig und getestet ist (sein Wunsch, 22.11.2026: „immer alles neues direkt veröffentlichen“; er kann es jederzeit zurücknehmen). Auch reine Änderungen an den Projektdateien gehen nach `main`: Eine neue Sitzung beginnt dort. Ausnahme bleibt, was er „erstmal nur merken“ nennt.
 - Standardzweig bei GitHub ist `main` (seit 19.11.2026): Eine neue Sitzung beginnt dort. Trotzdem zu Beginn jeder Sitzung prüfen, dass der Arbeitsordner auf dem Stand von `main` ist (`git fetch origin main`, Überschrift dieser Datei vergleichen); wenn nicht, zuerst `main` holen und nichts auf dem alten Stand bauen. Warum: Einmal begann eine Sitzung auf einem alten Zweig und meldete v63 statt v73.
 - Nach dem Hochladen warten, bis Pages die neue Version ausliefert (das `sw.js` der Adresse zeigt den neuen Cache-Namen), dann dem Nutzer die Version nennen.

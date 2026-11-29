@@ -68,9 +68,9 @@ lauf(async () => {
     P.ok('Licht hinter der Seite in der Farbe des Bereichs, die Kopfzeile zeichnet dasselbe und deckt; Karten einfarbig wie das Dock in iOS 26 (kein Verlauf über die Fläche), ohne Rand, eine feine Linie rundum und weiches Licht oben und unten (beide gleich stark), das die Seiten nicht erreicht; Bedienteile tragen die leise Stufe; die Version steht seit v106 in den Einstellungen, nicht mehr unter jeder Seite' + b,
       glas.v === 'training' && glas.licht && glas.gleich && glas.deckt === 'rgb(0, 0, 0)' && glas.maske && glas.flach === 'rgba(255, 255, 255, 0.067)' && glas.karte === 'none' && /^[0 ]+$/.test(glas.rand) && glas.kante && glas.licht2 === '0.07 0.043' && glas.zeile, JSON.stringify(glas));
     /* Edler statt flach (v102): Der Hauptknopf trägt einen Verlauf mit Licht von oben, von v104 bis v113 ohne Schein nach außen, seit v114 mit einem kleinen Schein rundum ohne Versatz (sein Wort: der alte Schein „sah cooler aus, war mir aber zu extrem und unsymmetrisch“); der grüne Haken bleibt ohne; Liniengraphen haben unter der Linie dieselbe Linie noch einmal breit und blass (Schein ohne CSS-Filter);
-       Balken laufen nach unten aus (Verlauf #g-bar). Geprüft im Cardio-Teil, der Knopf, Liniengraph und im Jahr Balken zeigt. */
+       Balken seit v159 mit voller Fläche ohne Verlauf (sein Wort: „sieht total alt aus“). Geprüft im Cardio-Teil, der Liniengraph und im Jahr Balken zeigt; der Knopf seit v159 am Blatt „Lauf“ (Cardio hat keinen großen Knopf mehr). */
     await page.click('#v-training .subtabs [data-v="cardio"]');
-    const edel = await page.evaluate(() => { const k = getComputedStyle(document.querySelector('#v-training .primary')), v = document.querySelector('#v-training');
+    const edel = await page.evaluate(() => { const k = getComputedStyle(document.querySelector('#t-save')), v = document.querySelector('#v-training');
       const teile = s => s === 'none' ? [] : s.split(/,(?![^(]*\))/), innen = s => s !== 'none' && teile(s).every(t => /inset/.test(t)), chk = document.createElement('div');
       /* Schein rundum (v114): Schatten nach außen haben keinen Versatz (0 px, 0 px) und höchstens 16 px Weichzeichnung */
       const rundum = s => { const a = teile(s).filter(t => !/inset/.test(t)); return a.length > 0 && a.every(t => { const m = /(-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px/.exec(t.replace(/(rgba?|color)\([^)]*\)/g, '')); return m && +m[1] === 0 && +m[2] === 0 && +m[3] <= 16; }); };
@@ -78,9 +78,9 @@ lauf(async () => {
       return { knopf: /linear-gradient/.test(k.backgroundImage) && rundum(k.boxShadow) && gruen, schein: v.querySelectorAll('.g-glow').length, linien: v.querySelectorAll('.g-trend').length,
         gleich: [...v.querySelectorAll('.g-glow')].every(g => g.nextElementSibling && g.nextElementSibling.classList.contains('g-trend') && g.getAttribute('d') === g.nextElementSibling.getAttribute('d')) }; });
     await page.click('#v-training [data-t="mode"][data-v="year"]');
-    edel.balken = await page.evaluate(() => { const r = document.querySelector('#v-training rect.g-pos'); return r ? getComputedStyle(r).fill : ''; });
+    edel.balken = await page.evaluate(() => { const r = document.querySelector('#v-training path.g-pos'); return r ? getComputedStyle(r).fill : ''; });
     await page.click('#v-training [data-t="mode"][data-v="month"]'); await page.click('#v-training .subtabs [data-v="kraft"]');
-    P.ok('Hauptknopf mit Verlauf und kleinem Schein rundum (ohne Versatz), grüner Haken ohne Schein; Linie mit Schein darunter, Balken mit Verlauf' + b, edel.knopf && edel.linien >= 1 && edel.schein === edel.linien && edel.gleich && (edel.balken === '' || /g-bar/.test(edel.balken))   /* am Jahresanfang gibt es noch keinen Balken */, JSON.stringify(edel));
+    P.ok('Hauptknopf mit Verlauf und kleinem Schein rundum (ohne Versatz), grüner Haken ohne Schein; Linie mit Schein darunter, Balken voll ohne Verlauf' + b, edel.knopf && edel.linien >= 1 && edel.schein === edel.linien && edel.gleich && (edel.balken === '' || /^rgb/.test(edel.balken))   /* am Jahresanfang gibt es noch keinen Balken */, JSON.stringify(edel));
     /* Wochenleiste (v103): „heute“ liegt in einer kleinen Linse aus Glas (Fläche und feine Kante), die anderen Tage nicht */
     const linse = await page.evaluate(() => [...document.querySelectorAll('#v-training .wk .wd')].map(w => { const c = getComputedStyle(w); return (w.classList.contains('now') ? 'H' : 'x') + (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.boxShadow !== 'none' ? '1' : '0'); }).join(' '));
     P.ok('Wochenleiste: nur „heute“ trägt die Linse' + b, (linse.match(/H1/g) || []).length === 1 && !/x1|H0/.test(linse), linse);
@@ -92,7 +92,7 @@ lauf(async () => {
     P.ok('Punkt im Titel und Linse folgen dem Bereich (Gewicht lila, Finanzen orange, Heute blau)' + b, folgt.every(Boolean), folgt.join(' '));
     /* Balken je Monat (v92): im laufenden Jahr trägt nur der laufende Monat die volle Farbe; ein Jahr zurück alle */
     await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 0; }); await page.click('#v-training [data-t="mode"][data-v="year"]');
-    const balken = () => page.evaluate(() => [...document.querySelectorAll('#v-training rect.g-pos')].map(e => e.classList.contains('jetzt') ? 'J' : '-').join(''));
+    const balken = () => page.evaluate(() => [...document.querySelectorAll('#v-training path.g-pos')].map(e => e.classList.contains('jetzt') ? 'J' : '-').join(''));
     const heuer = await balken(); await page.click('#v-training .mnav [data-m="prev"]'); const davor = await balken(); await page.click('#v-training .mnav [data-m="next"]'); await page.click('#v-training [data-t="mode"][data-v="month"]');
     P.ok('Balken: im laufenden Jahr höchstens einer hervorgehoben (der laufende Monat, wenn er einen Wert hat), im Jahr davor alle' + b, (heuer.match(/J/g) || []).length <= 1 && /^-*J?$/.test(heuer) && !/-/.test(davor), heuer + ' · ' + davor);
     const titel = []; for (const v of ['heute', 'routinen', 'gewicht', 'haushalt', 'training']) { await bereich(page, v); titel.push(await text(page, '.mark')); }

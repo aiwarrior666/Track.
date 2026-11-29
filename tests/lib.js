@@ -4,7 +4,7 @@ const path = require('path');
 
 const APP = 'file://' + path.resolve(__dirname, '..', 'index.html');
 /* Alle Testreihen in der Reihenfolge, in der alle.js (und am.js mit vorgetäuschtem Datum) sie laufen lässt */
-const REIHEN = ['ablauf', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'notizen', 'arbeit', 'finanzen', 'gym', 'bereiche', 'einstellungen', 'termine', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update'];
+const REIHEN = ['ablauf', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'notizen', 'arbeit', 'finanzen', 'gym', 'bereiche', 'einstellungen', 'termine', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio'];
 const pad = n => String(n).padStart(2, '0');
 /* Datum als YYYY-MM-DD, n Tage zurück */
 const tag = (n = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -32,6 +32,9 @@ async function oeffnen(o = {}) {
   const page = await ctx.newPage(), fehler = [];
   page.on('pageerror', e => fehler.push('Seitenfehler: ' + e.message));
   await page.goto(o.url || APP); await page.waitForTimeout(300);
+  /* Läufe haben seit v159 eine Art (Zone 2 oder Intervall/Schwelle); ohne Art stehen sie auf keiner Seite. Läufe in o.daten ohne Art gelten hier als Zone 2, außer mit o.ohneArt
+     (tests/cardio.js prüft die Frage nach der Art). Die Ebene der Frage ist wie die der Reserve unsichtbar, solange o.reserve fehlt. */
+  if (o.daten && o.daten.T && o.daten.T.runs && !o.ohneArt) { const r = o.daten.T.runs; for (const id in r) if (r[id] && !r[id].a) r[id].a = 'z2'; }
   if (o.daten) { await page.evaluate(d => localStorage.setItem('takt.v1', JSON.stringify(d)), o.daten); await page.reload(); await page.waitForTimeout(300); }
   return { browser, ctx, page, fehler };
 }

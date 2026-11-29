@@ -1,6 +1,6 @@
 // Läufe von der Apple Watch über zwei Kurzbefehle (iPhone-App ab 0.5): was der App-Inhalt aus den Werten macht. Die iPhone-App wird nachgestellt.
 // Die Uhr der Seite steht auf dem 15. des Monats, 12 Uhr: So hängt nichts vom Tag ab, an dem die Reihe läuft.
-const { monat, pad, oeffnen, text, bereich, gespeichert, pruefer, lauf } = require('./lib');
+const { monat, pad, oeffnen, text, bereich, gespeichert, pruefer, lauf, einstSeite } = require('./lib');
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 const M = monat(0), JM = M.slice(0, 4), am = t => M + '-' + pad(t), um = (t, h, m = 0, s = 0) => new Date(+JM, +M.slice(5) - 1, t, h, m, s).getTime();
@@ -12,7 +12,9 @@ const daten = () => ({ S: { routines: [], running: null }, LY: {}, W: {}, MF: {}
 
 lauf(async () => {
   const p = pruefer('Läufe von der Apple Watch');
-  const o = await oeffnen({ daten: daten(), skript: huelle, uhr: new Date(um(15, 12)) }), page = o.page;
+  /* reserve: zeigt die Ebenen der Fragen; Läufe von der Uhr kommen ohne Art an, artZ2 ordnet sie über die Frage (v159) Zone 2 zu, damit sie in der Liste stehen */
+  const o = await oeffnen({ daten: daten(), skript: huelle, uhr: new Date(um(15, 12)), reserve: true }), page = o.page;
+  const artZ2 = async () => { for (let i = 0; i < 9; i++) { const b = await page.$('#t-ov .l-resv:not(.weg) [data-v="z2"]'); if (!b) break; await b.click(); await page.waitForTimeout(40); } };
   const runs = async () => { const g = await gespeichert(page); return Object.keys(g.T.runs).filter(i => g.T.runs[i]).map(i => Object.assign({ id: i }, g.T.runs[i])); };
   const einer = async h => (await runs()).find(r => r.h === h);
   const auftrag = (id, l) => [{ id, art: 'lauf', t: um(15, 11, 59), lauf: l }];
@@ -37,7 +39,7 @@ lauf(async () => {
   p.ok('ohne Puls nachgeliefert: Strecke 5750 m (zwei Werte), Puls bleibt 152', r && r.m === 5750 && r.hr === 152, JSON.stringify(r));
 
   /* 4. Von Hand geändert (Anzeige des Laufbands: 6,00 km): Danach bessert nichts mehr nach. */
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');
+  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await artZ2();
   await page.click('#v-training [data-fold="laeufe"]');
   await page.click('#v-training [data-t="edit"][data-id="' + r.id + '"]');
   await page.fill('#t-km', '6,00'); await page.click('#t-save'); await page.waitForTimeout(150);
@@ -71,7 +73,7 @@ lauf(async () => {
   p.ok('ohne Strecke: kein Lauf', !(await einer(id5)) && (await runs()).length === 5);
 
   /* 9. Gelöscht kommt nicht wieder, auch nicht über Nachliefern */
-  await page.click('#v-training [data-t="edit"][data-id="' + (await einer(id3)).id + '"]');
+  await artZ2(); await page.click('#v-training [data-t="edit"][data-id="' + (await einer(id3)).id + '"]');
   await page.click('#t-del'); await page.waitForTimeout(150);
   await ruf(page, 'eingang', auftrag('u9', { id: id3, t: v3, s: 1560, km: [4.4], pu: [149] }));
   p.ok('gelöschter Lauf kommt nicht wieder', !(await einer(id3)) && (await runs()).length === 4);
@@ -108,7 +110,11 @@ lauf(async () => {
   const nicht = await text(page, '#v-training [data-fold="uhr"]');
   p.ok('Strecke kam, aber kein Lauf: „nicht eingetragen“ statt „Strecke fehlt“', nicht.includes('nicht eingetragen') && !nicht.includes('Strecke fehlt'), nicht);
   await ruf(page, 'info', { app: '0.5', health: 'fehlt', uhr: { n: 0, offen: 0, letzte: [] } });
-  p.enthaelt('noch nichts erkannt: Zeile sagt es, darunter der Hinweis auf die zwei Kurzbefehle', await text(page, '#v-training'), ['noch kein Lauf erkannt', 'Lauf merken']);
+  /* Noch nichts erkannt ist Einrichtung: seit v159 nicht mehr in Cardio („räume Cardio auf“), sondern unter Einstellungen → Cardio */
+  p.ok('noch nichts erkannt: keine Zeile in Cardio', await page.locator('#v-training [data-fold="uhr"]').count() === 0);
+  await einstSeite(page, 'cardio');
+  p.enthaelt('… sondern unter Einstellungen → Cardio, mit dem Hinweis auf die zwei Kurzbefehle', await text(page, '#esheet'), ['Apple Watch', 'noch kein Lauf erkannt', 'Lauf merken']);
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(page, 'training');
 
   /* 12. 320 px: nichts ragt hinaus */
   await page.setViewportSize({ width: 320, height: 700 }); await page.waitForTimeout(150);
