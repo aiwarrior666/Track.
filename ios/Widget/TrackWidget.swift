@@ -194,28 +194,24 @@ struct TrainingAktivitaet: Widget {
 
 /// Knöpfe im Kontrollzentrum, auf dem Sperrbildschirm und (wo es ihn gibt) für die Aktionstaste (ab 2.0, iOS 18):
 /// Notiz, Ausgabe und Termin öffnen die Schnelleingabe wie die Knöpfe im Widget.
-struct SchnellKnopf: ControlWidget {
-    let art: String, titel: String, bild: String
-
-    var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "de.trackapp.track.schnell." + art) {
-            ControlWidgetButton(action: SchnellOeffnen(art)) { Label(titel, systemImage: bild) }
-        }
-        .displayName(LocalizedStringResource(stringLiteral: titel))
-        .description(LocalizedStringResource(stringLiteral: titel + " in Track. eintragen"))
+func schnellKnopf(_ art: String, _ titel: String, _ bild: String) -> some ControlWidgetConfiguration {
+    StaticControlConfiguration(kind: "de.trackapp.track.schnell." + art) {
+        ControlWidgetButton(action: SchnellOeffnen(art)) { Label(titel, systemImage: bild) }
     }
+    .displayName(LocalizedStringResource(stringLiteral: titel))
+    .description(LocalizedStringResource(stringLiteral: titel + " in Track. eintragen"))
 }
 
 struct NotizKnopf: ControlWidget {
-    var body: some ControlWidgetConfiguration { SchnellKnopf(art: "notiz", titel: "Notiz", bild: "square.and.pencil").body }
+    var body: some ControlWidgetConfiguration { schnellKnopf("notiz", "Notiz", "square.and.pencil") }
 }
 
 struct AusgabeKnopf: ControlWidget {
-    var body: some ControlWidgetConfiguration { SchnellKnopf(art: "ausgabe", titel: "Ausgabe", bild: "eurosign.circle").body }
+    var body: some ControlWidgetConfiguration { schnellKnopf("ausgabe", "Ausgabe", "eurosign.circle") }
 }
 
 struct TerminKnopf: ControlWidget {
-    var body: some ControlWidgetConfiguration { SchnellKnopf(art: "termin", titel: "Termin", bild: "calendar.badge.plus").body }
+    var body: some ControlWidgetConfiguration { schnellKnopf("termin", "Termin", "calendar.badge.plus") }
 }
 
 @main
