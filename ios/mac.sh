@@ -113,27 +113,57 @@ sag "iPhone: ${NAME//_/ } · Team: $TEAM"
 rm -rf web && mkdir -p web
 cp ../index.html ../manifest.webmanifest ../icon-180.png ../icon-192.png ../icon-512.png web/
 "$XCODEGEN" generate --quiet
+GRUPPE="${TRACK_GRUPPE:-group.de.trackapp.track.$TEAM}"
+# Gruppe und Team auch ins Projekt schreiben: So stimmt es, falls das Projekt einmal in Xcode selbst geöffnet wird (siehe unten)
+perl -pi -e "s/TRACK_GRUPPE = group\.de\.trackapp\.track;/TRACK_GRUPPE = $GRUPPE;\n\t\t\t\tDEVELOPMENT_TEAM = $TEAM;/" Track.xcodeproj/project.pbxproj
+PROFILE=~/Library/Developer/Xcode/UserData/"Provisioning Profiles"
+# Profile von Track. (Apple stellt sie aus): wegräumen, damit Xcode frisch anfordert; anzeigen, was darin steht
+profileWeg() { for f in "$PROFILE"/*.mobileprovision; do [ -f "$f" ] || continue; security cms -D -i "$f" 2>/dev/null | grep -q "de.trackapp.track" && rm -f "$f"; done; return 0; }
+profileZeigen() {
+  for f in "$PROFILE"/*.mobileprovision; do [ -f "$f" ] || continue
+    security cms -D -i "$f" 2>/dev/null | /usr/bin/python3 -c "
+import plistlib, sys
+p = plistlib.loads(sys.stdin.buffer.read()); e = p.get('Entitlements', {})
+if 'de.trackapp.track' in p.get('Name', ''):
+    print('   Profil:', p.get('Name'), '| Gruppen:', e.get('com.apple.security.application-groups', 'keine'), '| Health:', 'ja' if 'com.apple.developer.healthkit' in e else 'nein', '| Hintergrund:', 'ja' if 'com.apple.developer.healthkit.background-delivery' in e else 'nein')
+" 2>/dev/null
+  done; return 0
+}
 bauen() {
   xcodebuild -project Track.xcodeproj -scheme Track -configuration Release -destination "id=$UDID" -derivedDataPath build/mac \
     -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
-    TRACK_GRUPPE="${TRACK_GRUPPE:-group.de.trackapp.track.$TEAM}" build > "$ORDNER/bau.log" 2>&1
+    TRACK_GRUPPE="$GRUPPE" build > "$ORDNER/bau.log" 2>&1
 }
 sag "Bauen und mit deiner Apple-ID signieren (1 bis 3 Minuten)"
-if ! bauen; then
+VERSUCH=0 FRISCH="" OHNE=""
+until bauen; do
+  VERSUCH=$((VERSUCH + 1))
   # Kann das Team Health im Hintergrund nicht (kostenlose Apple-ID), dann ohne: Läufe kommen dann beim Öffnen der App statt sofort nach dem Lauf
-  if grep -qi "background.delivery\|background-delivery" "$ORDNER/bau.log"; then
+  if [ -z "$OHNE" ] && grep -qi "background.delivery\|background-delivery" "$ORDNER/bau.log"; then
+    OHNE=1
     sag "Dein Team kann Health im Hintergrund nicht: baue ohne (Läufe kommen dann beim Öffnen der App)"
     cp Info/Track.entitlements "$ORDNER/Track.entitlements.bak"
     trap 'cp "$ORDNER/Track.entitlements.bak" "$HIER/Info/Track.entitlements"' EXIT
     /usr/bin/python3 -c "import plistlib; p='Info/Track.entitlements'; d=plistlib.load(open(p,'rb')); d.pop('com.apple.developer.healthkit.background-delivery', None); plistlib.dump(d, open(p,'wb'))"
-    bauen || { grep -E "error:" "$ORDNER/bau.log" | head -20; stopp "Bauen ging nicht (Protokoll: $ORDNER/bau.log)."; }
-  else
-    grep -E "error:" "$ORDNER/bau.log" | head -20
-    grep -qi "cannot be registered\|not available" "$ORDNER/bau.log" && echo "Die Kennung de.trackapp.track ist bei Apple vergeben: Schick Claude diese Meldung."
-    grep -qi "maximum number\|three apps\|3 apps" "$ORDNER/bau.log" && echo "Mit kostenloser Apple-ID gehen höchstens 3 Apps zugleich: lösche eine selbst signierte App vom iPhone."
-    stopp "Bauen ging nicht (Protokoll: $ORDNER/bau.log)."
+    continue
   fi
-fi
+  # Ein altes Profil ohne die App-Gruppe (erster Versuch, 30.11.): wegräumen, Xcode fordert dann ein neues mit der Gruppe an
+  if [ -z "$FRISCH" ] && grep -qi "application-groups\|provisioning profile" "$ORDNER/bau.log"; then
+    FRISCH=1
+    sag "Altes Profil passt nicht: fordere ein neues an"
+    profileWeg
+    continue
+  fi
+  grep -E "error:" "$ORDNER/bau.log" | sort -u | head -20
+  echo "-- Was in den Profilen von Apple steht:"; profileZeigen
+  grep -qi "cannot be registered\|is not available" "$ORDNER/bau.log" && echo "Eine Kennung ist bei Apple vergeben: Schick Claude diese Meldung."
+  grep -qi "maximum number\|three apps\|3 apps" "$ORDNER/bau.log" && echo "Mit kostenloser Apple-ID gehen höchstens 3 Apps zugleich: lösche eine selbst signierte App vom iPhone."
+  if grep -qi "application-groups" "$ORDNER/bau.log"; then
+    echo "Einmal von Hand in Xcode: open $HIER/Track.xcodeproj → links „Track“ → Ziel „Track“ → „Signing & Capabilities“ → bei „App Groups“ den Haken bei $GRUPPE setzen"
+    echo "(fehlt er: „+“ und genau diesen Namen eingeben). Dasselbe beim Ziel „TrackWidget“. Dann dieses Skript noch einmal."
+  fi
+  stopp "Bauen ging nicht (Protokoll: $ORDNER/bau.log). Schick Claude die Zeilen oben."
+done
 
 # ---------- installieren ----------
 APP=build/mac/Build/Products/Release-iphoneos/Track.app
