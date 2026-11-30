@@ -1532,7 +1532,7 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v159</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v160</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -1777,6 +1777,9 @@ function normE(o) {
     if (o.cMet === 'pace') out.cMet = 'pace';
     if (o.cMetI === 'eff') out.cMetI = 'eff';
     if (o.cArt === 'is') out.cArt = 'is';   // Seite in Cardio (v159, fehlt = Zone 2)
+    /* v160, iPhone-App ab 2.0: la 0 = Training nicht auf dem Sperrbildschirm, hgw 0 = Gewicht nicht mit Apple Health abgleichen */
+    if (o.la === 0) out.la = 0;
+    if (o.hgw === 0) out.hgw = 0;
     if (Array.isArray(o.wid)) { const l = o.wid.filter((k, i) => WID.some(q => q[0] === k) && o.wid.indexOf(k) === i).slice(0, 4); if (l.length) out.wid = l; }   // Zeilen im Widget (v155)   // Messwert im Graphen „Letzte Läufe“ (v154, fehlt = Effizienz)
   }
   return out;
@@ -5335,7 +5338,10 @@ const AREA = {
 /* teil: Zeile für einen Teil des Planers (work, uni); der Tipp öffnet den Planer gleich dort */
 const ovCard = (to, label, v, s, cls, teil) => '<button type="button" class="ov" data-h="go" data-v="' + to + '"' + (teil ? ' data-teil="' + teil + '"' : '') + '><span class="ic ' + (teil || to) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[teil || to] + '</svg></span><span class="k">' + label + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span><span class="s">' + s + '</span>' + CHEV(1).replace('<svg ', '<svg class="chev" ') + '</button>';
 
-const quickOpen = v => { if (v === 'notiz') openN(null); else if (v === 'gewicht') openW('entry'); else if (v === 'ausgabe') openM('tx', null, null, todayKey()); else if (v === 'termin') openTe(null, 0, todayKey()); else if (v === 'kalender') openCal('all', todayKey()); else if (v === 'notizen') { rSub = 'note'; show('routinen', true); renderPlaner(); } };   // „notizen“: Tipp auf eine Notiz im Widget (ab 1.5)   // „kalender“: Tipp auf die Termine im großen Widget
+const quickOpen = v => { if (v === 'notiz') openN(null); else if (v === 'gewicht') openW('entry'); else if (v === 'ausgabe') openM('tx', null, null, todayKey()); else if (v === 'termin') openTe(null, 0, todayKey()); else if (v === 'kalender') openCal('all', todayKey()); else if (v === 'notizen') { rSub = 'note'; show('routinen', true); renderPlaner(); }
+  /* Ab 2.0: Tipp auf das Training auf dem Sperrbildschirm, Tipp auf die Mitteilung nach einem Lauf */
+  else if (v === 'training' && K.live) { tSub = 'kraft'; show('training', true); openL(); }
+  else if (v === 'cardio' && istAn('cardio')) { tSub = 'cardio'; show('training', true); } };   // „notizen“: Tipp auf eine Notiz im Widget (ab 1.5)   // „kalender“: Tipp auf die Termine im großen Widget
 /* bkMsg: Satz in der Zeile „Sicherung“ nach einem Tipp (gespeichert, eingelesen, abgebrochen). bkHand: Es ist der Satz „Sicherung gespeichert: …“ (siehe gesichert). */
 let bkMsg = '', bkHand = false;
 function lastBackupText() {
@@ -5521,6 +5527,8 @@ function eSeiteHTML(k) {
       '<p class="note">Stehen unter der großen Zahl im Monat und im Jahr.</p></div>' +
       secHTML('Training' + INFO('emp')) + '<ul class="entries">' + wertRow('saetze', 'Sätze je neuer Übung', String(stdSaetze())) + wertRow('wdh', 'Wiederholungen je Satz', Math.floor(stdWdh() / 100) + '–' + stdWdh() % 100) + '<li>' + schalter('emp', 'Empfehlung je Satz', empAn()) + '</li>' +
       '<li id="es-res"' + (empAn() ? '' : ' hidden') + '>' + schalter('res', 'Nach der Reserve fragen', K.res !== 0) + '</li></ul>' +
+      /* Live-Aktivität (v160, iPhone-App ab 2.0): Übung, Satz, Empfehlung und Pause auf dem Sperrbildschirm */
+      (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf dem Sperrbildschirm', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm.</p>' : '') +
       '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs (8–12, je Übung im Training änderbar), dann mehr Gewicht, sobald der erste Satz oben ankommt (den Schritt legst du im Training je Übung fest). Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
   if (k === 'kal') return '<ul class="entries"><li>' + schalter('kal', 'Termine zeigen', kalAn()) + '</li>' +
@@ -5542,7 +5550,8 @@ function eSeiteHTML(k) {
       '<p class="note" id="info-kal"' + (kalAn() && kal.recht === 'an' && kalAlle().length > 1 ? ' hidden' : '') + '>Track. zeigt die Termine aus dem Kalender deines iPhones auf Heute und in der Übersicht (ein Tipp auf einen Tag der Wochenleiste) und trägt neue dort ein. Gespeichert werden sie nur im Kalender von Apple: iCloud, Einladungen und Erinnerungen laufen weiter wie bisher, auch wenn Track. einmal nicht läuft. Ein Kalender, den du hier ausschaltest, verschwindet aus Track.: seine Termine stehen nicht mehr auf Heute, im Kalender und in der Suche, und beim Eintragen steht er nicht zur Wahl. In Apples Kalender bleibt alles, wie es ist.</p>';
   if (k === 'gewicht') return secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
       [[7, '7 Tage'], [14, '14 Tage']].map(q => '<button type="button" class="chip" data-h="schnitt" data-v="' + q[0] + '" aria-pressed="' + (schnittTage() === q[0]) + '">' + q[1] + '</button>').join('') +
-      '</div><p class="note">Die große Zahl, die Linie im Graphen und die Prognose rechnen mit dem Mittel der letzten 7 oder 14 Tage. Über 14 Tage wirkt ein einzelner Ausreißer weniger.</p></div>';
+      '</div><p class="note">Die große Zahl, die Linie im Graphen und die Prognose rechnen mit dem Mittel der letzten 7 oder 14 Tage. Über 14 Tage wirkt ein einzelner Ausreißer weniger.</p></div>' +
+      (hInfo.health === 'an' ? '<ul class="entries"><li>' + schalter('hgw', 'Mit Apple Health abgleichen', E.hgw !== 0) + '</li></ul><p class="note">Deine Einträge gehen nach Health; was eine Waage oder eine andere App dort einträgt, kommt hierher, wenn du an dem Tag noch nichts eingetragen hast.</p>' : '');
   if (k === 'cardio') return '<ul class="entries">' + wertRow('cZiel', 'Ziel je Monat', E.cZiel ? kmZ(E.cZiel) : 'Aus') + '</ul>' +
       '<p class="note">Unter den Kilometern des Monats steht eine Linie bis zum Ziel und was noch fehlt.</p>' + uhrEinstHTML();
   if (k === 'widget') {
@@ -5622,6 +5631,9 @@ function einstAct(t) {
   else if (a === 'start') { setE({ start: v }); document.querySelectorAll('#es-body [data-h="start"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'akz') { setE({ akz: v === 'blau' ? null : v }); akzSetzen(); document.querySelectorAll('#es-body [data-h="akz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hapt') setE({ hapt: an ? null : 0 });
+  else if (a === 'la') setE({ la: an ? null : 0 });
+  else if (a === 'hgw') setE({ hgw: an ? null : 0 });
+  else if (a === 'hVerb') return hPost({ art: 'health' });
   else if (a === 'licht') { setE({ licht: an ? null : 0 }); akzSetzen(); }
   else if (a === 'diskret') { setE({ diskret: an ? 1 : null }); render(); }
   else if (a === 'kw') setE({ kw: an ? 1 : null });
@@ -6088,7 +6100,7 @@ document.addEventListener('click', e => { if (e.isTrusted && e.target.tagName ==
    Hin: Nach jedem Speichern geht ein kleiner Stand an die Hülle, für das Widget und die Mitteilung zur Sicherung; dazu die Sicherung selbst, wenn die Hülle sie ablegt.
    Zurück: Die Hülle ruft window.TrackHuelle auf (Läufe aus Health, Auskunft über die App, Kurzbefehl, Eingang, Sicherung). */
 const HUELLE = (() => { try { return window.webkit.messageHandlers.track || null; } catch (e) { return null; } })();
-let hInfo = {}, hTimer = 0, hFaelligAlt = null;
+let hInfo = {}, hTimer = 0, hFaelligAlt = null, hGwAlt = '';
 function hPost(o) { try { HUELLE.postMessage(o); } catch (e) {} }
 /* Haptik (iPhone-App ab 0.8, ältere überlesen die Nachricht): Die App sagt, was passiert ist, das iPhone gibt den passenden Impuls.
    „wahl“ = Bereich, Umschalter, Klappzeile, Monat, Punkt im Graphen, Wert im Blatt „Zahl wählen“ · „leicht“ = abhaken · „mittel“ = gelöscht, Training gestartet · „erfolg“ = gespeichert, Rekord im laufenden Training · „fehler“ = Eingabe passt nicht.
@@ -6106,7 +6118,7 @@ document.addEventListener('submit', e => {
   const d = e.target.closest('dialog'); if (!d) return;
   if (!d.open || d.classList.contains('zu')) haptik('erfolg'); else if (e.target.querySelector('.err:not([hidden])')) haptik('fehler');
 });
-function hSoon() { if (!HUELLE) return; clearTimeout(hTimer); hTimer = setTimeout(() => hPost(hStand()), 300); }
+function hSoon() { if (!HUELLE) return; clearTimeout(hTimer); hTimer = setTimeout(() => { hPost(hStand()); hTr(); }, 300); }
 /* Stand für heute und die nächsten sieben Tage: So stimmt das Widget auch nach Mitternacht, ohne dass die App geöffnet wurde.
    Routinen (rn, rd) und Aufgaben (an, auf) gibt es nicht mehr; die Felder bleiben leer stehen, weil die iPhone-App bis Fassung 0.6 sie beim Lesen erwartet. */
 /* Text für das Widget auf n Zeichen kürzen, nach ganzen Zeichen: slice() könnte ein Emoji in der Mitte teilen, und mit einem halben Zeichen lässt sich der Stand nicht als Datei schreiben.
@@ -6154,7 +6166,7 @@ function hStand() {
   for (const y in MY) { const tx = (MY[y] || {}).tx || {}; for (const id in tx) { const t = tx[id]; if (t && t.k === 'out' && t.c) zahl[t.c] = (zahl[t.c] || 0) + 1; } }
   const kats = allCats().map((k, i) => ({ id: k[0], n: hCut(MF.cats && MF.cats[k[0]] ? MF.cats[k[0]].n : k[1], 40), i })).sort((a, b) => (a.id === 'sonst') - (b.id === 'sonst') || (zahl[b.id] || 0) - (zahl[a.id] || 0) || a.i - b.i).map(k => ({ id: k.id, n: k.n }));
   const haendler = [...hk.keys()].sort((a, b) => (hk.get(b).d > hk.get(a).d) - (hk.get(b).d < hk.get(a).d) || (hk.get(b).t || 0) - (hk.get(a).t || 0)).slice(0, 300);
-  return { art: 'stand', sicherung: (hFaelligAlt = hFaellig()), tage, notizen: nz.slice(0, 4).map(n => n.x), nz, konten: [], konto: '', kats, haendler, muster: katMuster(), zahlen: hZahlen(), ...hKal() };
+  return { art: 'stand', sicherung: (hFaelligAlt = hFaellig()), tage, notizen: nz.slice(0, 4).map(n => n.x), nz, nn: notesFolge().length, konten: [], konto: '', kats, haendler, muster: katMuster(), zahlen: hZahlen(), ...hKal(), ...hGw() };
 }
 /* Läufe aus Health oder aus dem Kurzbefehl: [{ id, t (Beginn in ms), s, dazu entweder m und hr (Health) oder km und pu (Kurzbefehl) }]. Jede Kennung wird nur einmal übernommen.
    km und pu sind Listen von Zahlen, so wie „Health-Messungen suchen“ sie liefert: die Strecke in der Einheit der Aktion (bei uns km), ein Wert je Tag oder viele Einzelwerte, zusammen die Strecke.
@@ -6198,8 +6210,56 @@ function gymUhr(g) {
   if (!g || typeof g !== 'object' || !isFinite(g.t) || !(g.s >= 60 && g.s <= 43200)) return;
   const d = keyOf(new Date(g.t)), id = String(g.id || '').slice(0, 40), alt = (K.uhr || {})[d], hr = uhrPuls(Array.isArray(g.pu) ? g.pu : []);
   if (alt && alt.h !== id && alt.s > g.s) return;
+  if (alt && alt.h === id && alt.s === Math.round(g.s) && (!hr || alt.hr === Math.round(hr))) return;   // schon so gespeichert (Health schickt bei jedem Öffnen die letzten 30 Tage)
   const p = { uhr: {} }; p.uhr[d] = Object.assign({ s: Math.round(g.s), h: id }, hr ? { hr: Math.round(hr) } : alt && alt.h === id && alt.hr ? { hr: alt.hr } : {});
   kdoc.patch(p);
+}
+/* Art eines Laufs aus der Mitteilung nach dem Lauf (iPhone-App ab 2.0: Knöpfe „Zone 2“ und „Intervall/Schwelle“, Auftrag laufArt mit der Kennung aus Health).
+   Gilt für den Lauf, der diese Kennung trägt und noch keine Art hat: In der App selbst gewählt geht vor. */
+function laufArtVon(h, a) {
+  const id = String(h || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (!id || !LART.some(q => q[0] === a)) return;
+  const r = tRuns().find(x => x.h === id && !x.a); if (!r) return;
+  const p = { runs: {} }; p.runs[r.id] = { a }; tdoc.patch(p);
+}
+/* Gewichte aus Apple Health (iPhone-App ab 2.0): [{ id, d, kg }] aus anderen Apps (eine Waage), je Tag das letzte. Übernommen wird nur, was an einem Tag ohne eigenen Eintrag liegt,
+   und jede Kennung nur einmal (takt.hgw): Löscht er so einen Eintrag, kommt er nicht wieder. Abgeschaltet in Einstellungen → Gewicht (E.hgw). */
+function healthGewichte(list) {
+  if (E.hgw === 0 || !Array.isArray(list)) return 0;
+  let seen = []; try { seen = JSON.parse(localStorage.getItem('takt.hgw') || '[]'); } catch (e) {}
+  if (!Array.isArray(seen)) seen = [];
+  const p = { entries: {} }, tk = todayKey(); let n = 0;
+  list.forEach(x => {
+    const id = String((x && x.id) || '').slice(0, 40), kgW = Math.round(Number(x && x.kg) * 100) / 100;
+    if (!id || seen.includes(id) || !isKey(x.d) || x.d > tk || !(kgW >= 20 && kgW <= 400)) return;
+    seen.push(id);
+    if (typeof W.entries[x.d] === 'number' || p.entries[x.d]) return;
+    p.entries[x.d] = kgW; n++;
+  });
+  try { localStorage.setItem('takt.hgw', JSON.stringify(seen.slice(-300))); } catch (e) {}
+  if (n) { patchW(p); renderWeight(); renderHome(); }
+  return n;
+}
+/* Gewichte für Apple Health (im Stand als gw: Tag → kg, die letzten 90 Tage). Die iPhone-App schreibt, was sich geändert hat, und löscht dort, was hier gelöscht wurde. */
+function hGw() {
+  if (hInfo.health !== 'an' || E.hgw === 0) return {};
+  const ab = keyOf(addDays(parseKey(todayKey()), -89)), gw = {};
+  wList().forEach(x => { if (x.k >= ab) gw[x.k] = x.w; });
+  return { gw };
+}
+/* Laufendes Training auf dem Sperrbildschirm (iPhone-App ab 2.0, Live-Aktivität): nach jedem Speichern, nur wenn sich etwas geändert hat.
+   Die Übung ist die erste mit einem offenen Satz; die Pause zählt ab dem letzten abgehakten Satz (L.last), die Gesamtzeit ab L.start. Aus in Einstellungen → Gym (E.la). */
+let hTrAlt = '';
+function hTr() {
+  if (!HUELLE) return;
+  const L = K.live; let o = { art: 'training', an: false };
+  if (L && E.la !== 0 && istAn('kraft')) {
+    const i = L.items.findIndex(it => undone(it) >= 0), it = L.items[i], ex = it && K.ex[it.id], j = it ? undone(it) : -1, s = it && it.sets[j];
+    o = { art: 'training', an: true, titel: hCut(planName(L.plan) || 'Freies Training', 40), ue: it ? hCut(ex ? ex.n : 'Übung', 40) : 'Alles erledigt',
+      satz: it ? 'Satz ' + (j + 1) + ' von ' + it.sets.length : '', emp: s && !s.done && s.er != null && empAn() ? (s.ew ? s.ew + ' kg × ' + s.er : s.er + ' Wdh') : '',
+      nr: it ? 'Übung ' + (i + 1) + ' von ' + L.items.length : L.items.length + (L.items.length === 1 ? ' Übung' : ' Übungen'), start: L.start, last: L.last || 0 };
+  }
+  const t = JSON.stringify(o); if (t === hTrAlt) return; hTrAlt = t; hPost(o);
 }
 /* Auskunft der iPhone-App zu den Trainings auf der Uhr (info, Feld gym): wie uhrNorm, nur ohne Strecke */
 function gymNorm(u) {
@@ -6238,7 +6298,12 @@ function uhrFoldHTML() {
 }
 const UHR_HINWEIS = '<p class="note">Zwei Kurzbefehle tragen deine Läufe von selbst ein: „Lauf merken“ beim Training auf der Uhr, „Läufe übernehmen“ beim Öffnen der App.</p>';
 /* Einstellungen → Cardio: Solange die Uhr noch keinen Lauf erkannt hat, steht dort die Einrichtung (v159; vorher als Klappzeile am Ende von Cardio) */
-const uhrEinstHTML = () => { const u = hInfo.uhr; return u && !u.n && !u.offen ? secHTML('Apple Watch', 'noch kein Lauf erkannt') + UHR_HINWEIS : ''; };
+/* Mit Apple Health (iPhone-App ab 2.0, installiert über Xcode oder das Entwickler-Konto) kommen Läufe und Gym-Einheiten von selbst: Dann steht dort nur das, keine Kurzbefehle */
+const uhrEinstHTML = () => {
+  if (hInfo.health === 'an') return secHTML('Apple Health', 'verbunden') + '<p class="note">Läufe und Gym-Einheiten von der Apple Watch kommen von selbst, mit Strecke, Dauer und Puls. Nach einem Lauf fragt eine Mitteilung, welcher es war. Kurzbefehle brauchst du dafür nicht.</p>';
+  if (hInfo.health === 'kann') return secHTML('Apple Health') + '<ul class="entries">' + actRow('data-h="hVerb"', 'Mit Apple Health verbinden') + '</ul>';
+  const u = hInfo.uhr; return u && !u.n && !u.offen ? secHTML('Apple Watch', 'noch kein Lauf erkannt') + UHR_HINWEIS : '';
+};
 /* Was außerhalb der App eingetragen wurde (Widget, Kurzbefehle), sammelt die Hülle und übergibt es beim Öffnen: [{ id, art, t (Zeitpunkt in ms), … }].
    art: 'notiz' (x Text), 'notizWeg' (nid Kennung der Notiz), 'ausgabe' (a Cent, n Notiz, kat Kategorie als Wort; aus der Schnelleingabe dazu k 'in' für eine Einnahme
    und acc für das Konto), 'kat' (zu Kennung des Auftrags 'ausgabe', kid Kennung der Kategorie), 'lauf' (lauf wie in healthRuns).
@@ -6308,6 +6373,7 @@ function hEingang(list) {
       if (typeof c.kal === 'string' && c.kal && c.kal.length <= 200) setE({ kalW: c.kal });
     } else if (c.art === 'lauf') healthRuns([c.lauf]);
     else if (c.art === 'gym') gymUhr(c.gym);
+    else if (c.art === 'laufArt') laufArtVon(c.h, c.a);
   });
   /* Abgehaktes zuletzt und mit „Rückgängig“: Ein Fehltipp im Widget soll nichts kosten */
   let before = null; try { before = localStorage.getItem(LS); } catch (e) {}
@@ -6404,8 +6470,9 @@ if (HUELLE) window.TrackHuelle = {
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
     if ((kr === 'an' || kr === 'fehlt' || kr === 'nein') && kr !== kal.recht) { kal.recht = kr; if (kr !== 'an') kal.liste = []; kalMerk(); kalNeu(); }
-    sGemeldet(); hPaint(); renderTraining();
+    sGemeldet(); hPaint(); renderTraining(); hTr();
     if (JSON.stringify(hInfo.sicherung) !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
+    if (hInfo.health === 'an' && hGwAlt !== 'an') { hGwAlt = 'an'; hSoon(); }   // Health ist jetzt verbunden: die Gewichte gleich mitschicken
     const s = hInfo.sicherung, tk = todayKey();
     if (s && sTag !== tk) { sTag = tk; if (s.t < new Date().setHours(0, 0, 0, 0)) sOffen = true; sJetzt(); }
   },
@@ -6439,9 +6506,16 @@ if (HUELLE) window.TrackHuelle = {
     (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl); toastZeig(); meldT = setTimeout(toastOff, 6000);
   },
   laeufe(list) { return healthRuns(list); },
+  /* Aus Apple Health (iPhone-App ab 2.0): Gym-Einheiten von der Uhr (wie gymUhr) und Gewichte aus anderen Apps */
+  gyms(list) { (Array.isArray(list) ? list : []).forEach(gymUhr); },
+  gewichte(list) { return healthGewichte(list); },
   eingang(list) { return hEingang(list); },
   /* Das laufende Training im Vollbild weicht einer Schnelleingabe (es läuft weiter); jedes andere offene Blatt bleibt, wie es ist */
-  neu(was) { if (ldlg.open && document.querySelectorAll('dialog[open]').length === 1) ldlg.close(); if (!document.querySelector('dialog[open]')) { show('heute'); quickOpen(String(was)); } }
+  neu(was) {
+    /* Tipp auf das Training auf dem Sperrbildschirm (ab 2.0): Ist es schon offen, bleibt alles, wie es ist */
+    if (was === 'training' && ldlg.open) return;
+    if (ldlg.open && document.querySelectorAll('dialog[open]').length === 1) ldlg.close(); if (!document.querySelector('dialog[open]')) { show('heute'); quickOpen(String(was)); }
+  }
 };
 /* Wird die Seite neu geladen (die iPhone-App zeigt so eine neue Fassung), geht Offenes vorher hinaus: Der Merker „offen“ überlebt das Neuladen nicht. */
 if (HUELLE) window.addEventListener('pagehide', sJetzt);

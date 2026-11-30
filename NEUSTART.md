@@ -25,5 +25,16 @@ Alte Chats musst du nicht mitnehmen. Hattest du im alten Konto unter den Einstel
 ## Wenn das GitHub-Konto weg wäre
 Dann wären Repository, App-Adresse und die Datei zum Installieren weg, deine Daten nicht (iPhone und Sicherungen). Vorsorge: ab und zu auf GitHub „Code › Download ZIP“ und die Datei in iCloud oder „Dateien“ ablegen.
 
+## Track. über den Mac (ab iPhone-App 2.0, für Apple Health ohne Kurzbefehle)
+Einmal einrichten, rund 20 Minuten:
+1. Im alten Track.: Zahnrad → „Sicherung speichern“ (in iCloud Drive).
+2. Am Mac: Xcode aus dem App Store laden und einmal öffnen. Xcode → Einstellungen → Accounts → „+“ → deine Apple-ID.
+3. iPhone per Kabel an den Mac, entsperren, „Vertrauen“. Am iPhone: Einstellungen → Datenschutz & Sicherheit → Entwicklermodus an (iPhone startet neu).
+4. Am Mac im Terminal: `bash ~/GitHub/Track./ios/mac.sh` (das Repo muss in GitHub Desktop unter `~/GitHub/Track.` liegen). Fragt der Mac nach dem Schlüsselbund-Passwort: Passwort eingeben, „Immer erlauben“.
+5. Am iPhone: Einstellungen → Allgemein → VPN & Geräteverwaltung → deine Apple-ID → Vertrauen. Das neue Track. öffnen, Health erlauben, Zahnrad → „Sicherung einlesen“.
+6. Widgets und die Apple-Pay-Automation neu auf das neue Track. stellen, dann das alte Track. löschen und in Kurzbefehle die Automationen „Erneuern beim Anstecken“, „Lauf merken“ und „Läufe übernehmen“ löschen.
+7. Von selbst erneuern: `bash ~/GitHub/Track./ios/mac.sh selbst`. Für ohne Kabel: Xcode → Window → Devices and Simulators → iPhone → „Connect via network“. Der Mac muss alle paar Tage im selben WLAN aufgeklappt sein.
+Mit Entwickler-Konto später: dasselbe Skript, die App hält dann ein Jahr.
+
 ## Nie
 Schlüssel, Passwörter oder Zugangsdaten in den Chat schreiben. Das Repository ist öffentlich: Persönliche Daten (Kontostände, Kalendernamen, Trainingswerte) kommen nicht hinein.
