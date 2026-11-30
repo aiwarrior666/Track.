@@ -6,6 +6,8 @@
 	<string>Track. zeigt deine Termine auf Heute und im Kalender und trägt neue Termine für dich ein.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Track. zeigt deine Termine auf Heute und im Kalender und trägt neue Termine für dich ein.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

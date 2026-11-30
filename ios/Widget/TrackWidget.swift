@@ -1,3 +1,5 @@
+import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -29,7 +31,11 @@ struct NotizenWidgetAnsicht: View {
     var body: some View {
         let f = Farben(dunkel: schema == .dark)
         Group {
-            if let stand = eintrag.stand {
+            if groesse == .accessoryRectangular || groesse == .accessoryCircular {
+                // Sperrbildschirm (ab 2.0)
+                NotizenSperr(notizen: eintrag.stand?.nz ?? [], zahl: eintrag.stand?.nn ?? eintrag.stand?.nz?.count ?? 0, rund: groesse == .accessoryCircular)
+                    .widgetURL(URL(string: "trackpunkt://neu/notizen"))
+            } else if let stand = eintrag.stand {
                 // Zeilen je Größe: klein und mittel 3, groß 9
                 NotizenAnsicht(notizen: stand.nz ?? [], zeilen: groesse == .systemLarge ? 9 : 3, knoepfe: groesse != .systemSmall, f: f)
                     // Ab 1.5: Ein Tipp neben Kreis und Knöpfe öffnet den Planer bei den Notizen (auf Heute stehen seit v132 keine mehr)
@@ -47,7 +53,7 @@ struct NotizenWidget: Widget {
         StaticConfiguration(kind: "notizen", provider: Quelle()) { NotizenWidgetAnsicht(eintrag: $0) }
             .configurationDisplayName("Notizen")
             .description("Deine neuesten Notizen. Der Kreis hakt ab, ohne die App zu öffnen.")
-            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular])
     }
 }
 
@@ -61,8 +67,10 @@ struct UeberblickWidgetAnsicht: View {
         // „heute dran“ oder „heute erledigt“ gilt nur am Tag des Stands: Ist er von gestern, fehlt die Zeile Gym, bis die App wieder offen war
         let heute = eintrag.stand?.tage.first?.d == Ablage.tag(eintrag.date)
         let zahlen = (eintrag.stand?.zahlen ?? []).filter { heute || $0.b != "training" }
-        UeberblickAnsicht(zahlen: zahlen, klein: groesse == .systemSmall, f: f)
-            .containerBackground(for: .widget) { f.widget }
+        Group {
+            if groesse == .accessoryRectangular { UeberblickSperr(zahlen: zahlen) } else { UeberblickAnsicht(zahlen: zahlen, klein: groesse == .systemSmall, f: f) }
+        }
+        .containerBackground(for: .widget) { f.widget }
     }
 }
 
@@ -71,8 +79,8 @@ struct UeberblickWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "ueberblick", provider: Quelle()) { UeberblickWidgetAnsicht(eintrag: $0) }
             .configurationDisplayName("Überblick")
-            .description("Gym, Gewicht, Laufen und Vermögen auf einen Blick.")
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .description("Gym, Gewicht, Laufen und mehr auf einen Blick.")
+            .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }
 }
 
@@ -125,11 +133,101 @@ struct TagWidget: Widget {
     }
 }
 
+/// Nächster Termin auf dem Sperrbildschirm (ab 2.0): rechteckig mit Titel und Uhrzeit, als Zeile über der Uhr kurz. Dieselbe Quelle wie das große Widget.
+struct TerminSperrAnsicht: View {
+    @Environment(\.widgetFamily) private var groesse
+    let eintrag: TagEintrag
+
+    var body: some View {
+        TerminSperr(termine: eintrag.termine, jetzt: eintrag.date, zeile: groesse == .accessoryInline)
+            .widgetURL(URL(string: "trackpunkt://neu/kalender"))
+            .containerBackground(for: .widget) { Color.clear }
+    }
+}
+
+struct TerminSperrWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "termine", provider: TagQuelle()) { TerminSperrAnsicht(eintrag: $0) }
+            .configurationDisplayName("Nächster Termin")
+            .description("Dein nächster Termin aus dem Kalender.")
+            .supportedFamilies([.accessoryRectangular, .accessoryInline])
+    }
+}
+
+/// Laufendes Training (ab 2.0): Sperrbildschirm und, auf iPhones mit Dynamic Island, oben in der Insel. Ein Tipp öffnet das Training.
+struct TrainingAktivitaet: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: TrainingAttribute.self) { context in
+            TrainingAnsicht(z: context.state, f: Farben(dunkel: true))
+                .activityBackgroundTint(Color.black.opacity(0.78))
+                .activitySystemActionForegroundColor(Color.white)
+                .widgetURL(URL(string: "trackpunkt://neu/training"))
+        } dynamicIsland: { context in
+            let z = context.state, f = Farben(dunkel: true)
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(z.ue).font(.system(size: 16, weight: .semibold)).lineLimit(1)
+                        Text(TrainingAnsicht.zeile(z)).font(.system(size: 13)).foregroundColor(f.blass).lineLimit(1)
+                    }
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    if let p = z.pause {
+                        Text(timerInterval: p...Date.distantFuture, countsDown: false).font(.system(size: 22, weight: .semibold)).monospacedDigit()
+                            .multilineTextAlignment(.trailing).frame(width: 76, alignment: .trailing)
+                    }
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    Text(z.titel + " · " + z.nr).font(.system(size: 12)).foregroundColor(f.blass).lineLimit(1)
+                }
+            } compactLeading: {
+                Image(systemName: "dumbbell.fill").foregroundColor(f.gruen)
+            } compactTrailing: {
+                Text(timerInterval: (z.pause ?? z.start)...Date.distantFuture, countsDown: false).monospacedDigit().frame(width: 44)
+            } minimal: {
+                Image(systemName: "dumbbell.fill").foregroundColor(f.gruen)
+            }
+            .widgetURL(URL(string: "trackpunkt://neu/training"))
+        }
+    }
+}
+
+/// Knöpfe im Kontrollzentrum, auf dem Sperrbildschirm und (wo es ihn gibt) für die Aktionstaste (ab 2.0, iOS 18):
+/// Notiz, Ausgabe und Termin öffnen die Schnelleingabe wie die Knöpfe im Widget.
+struct SchnellKnopf: ControlWidget {
+    let art: String, titel: String, bild: String
+
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "de.trackapp.track.schnell." + art) {
+            ControlWidgetButton(action: SchnellOeffnen(art)) { Label(titel, systemImage: bild) }
+        }
+        .displayName(LocalizedStringResource(stringLiteral: titel))
+        .description(LocalizedStringResource(stringLiteral: titel + " in Track. eintragen"))
+    }
+}
+
+struct NotizKnopf: ControlWidget {
+    var body: some ControlWidgetConfiguration { SchnellKnopf(art: "notiz", titel: "Notiz", bild: "square.and.pencil").body }
+}
+
+struct AusgabeKnopf: ControlWidget {
+    var body: some ControlWidgetConfiguration { SchnellKnopf(art: "ausgabe", titel: "Ausgabe", bild: "eurosign.circle").body }
+}
+
+struct TerminKnopf: ControlWidget {
+    var body: some ControlWidgetConfiguration { SchnellKnopf(art: "termin", titel: "Termin", bild: "calendar.badge.plus").body }
+}
+
 @main
 struct TrackWidgets: WidgetBundle {
     var body: some Widget {
         NotizenWidget()
         UeberblickWidget()
         TagWidget()
+        TerminSperrWidget()
+        TrainingAktivitaet()
+        NotizKnopf()
+        AusgabeKnopf()
+        TerminKnopf()
     }
 }

@@ -10,6 +10,8 @@ import WidgetKit
 struct TrackApp: App {
     @StateObject private var lage = Lage.shared
     @Environment(\.scenePhase) private var phase
+    /// Start der App und Mitteilungen (ab 2.0): Health-Beobachter, Knöpfe „Zone 2“ und „Intervall/Schwelle“ nach einem Lauf
+    @UIApplicationDelegateAdaptor(AppDelegat.self) private var delegat
 
     var body: some Scene {
         WindowGroup {
@@ -17,6 +19,8 @@ struct TrackApp: App {
                 WidgetVorschau()
             } else if CommandLine.arguments.contains("-tagbild") {
                 TagVorschau()
+            } else if CommandLine.arguments.contains("-sperrbild") {
+                SperrVorschau()
             } else {
                 ZStack {
                     WebView()
@@ -36,9 +40,23 @@ struct TrackApp: App {
                     }
                 }
                 // Sobald die App im Hintergrund ist, ist die Schnelleingabe vorbei: Beim nächsten Öffnen steht wieder die App da
-                .onChange(of: phase) { _, neu in if neu == .background { lage.schnell = nil } }
+                .onChange(of: phase) { _, neu in
+                    if neu == .background { lage.schnell = nil }
+                    if neu == .active { oeffnen() }
+                }
+                // Knopf im Kontrollzentrum (ab 2.0): Die Aktion läuft in der App und merkt sich, was geöffnet werden soll
+                .onReceive(NotificationCenter.default.publisher(for: Ablage.oeffnenDa)) { _ in oeffnen() }
             }
         }
+    }
+}
+
+extension TrackApp {
+    /// Schnelleingabe aus dem Kontrollzentrum: notiz, ausgabe, termin
+    private func oeffnen() {
+        guard let was = Ablage.oeffnenHolen(), let art = Schnell(rawValue: was) else { return }
+        Schnell.freiraeumen()
+        lage.schnell = art
     }
 }
 
@@ -188,12 +206,14 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         guard let inhalt = nachricht.body as? [String: Any], let art = inhalt["art"] as? String else { return }
         if art == "bereit" {
             bereit = true
-            auskunft(); eingangHolen(); laeufeHolen(); adresse(); termineSenden()
+            auskunft(); eingangHolen(); healthHolen(); adresse(); termineSenden()
             Sicherung.shared.nachholen()
+            // Health (ab 2.0): nach der neuen Installation fragt iOS einmal von selbst, danach kommt alles ohne Zutun
+            if !still { Gesundheit.shared.vonSelbst { self.auskunft(); self.healthHolen() } }
         } else if art == "stand" {
             stand(inhalt)
         } else if art == "health" {
-            Gesundheit.shared.verbinden { self.auskunft(); self.laeufeHolen() }
+            Gesundheit.shared.verbinden { self.auskunft(); self.healthHolen() }
         } else if art == "sicherung" {
             Sicherung.shared.annehmen(inhalt)
         } else if art == "ordner" {
@@ -211,6 +231,10 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             Termine.shared.speichern(inhalt) { fehler in self.terminFertig(fehler) }
         } else if art == "terminWeg" {
             Termine.shared.loeschen(inhalt) { fehler in self.terminFertig(fehler) }
+        } else if art == "training" {
+            // Laufendes Training auf dem Sperrbildschirm (ab 2.0)
+            // Im Selbsttest nicht: Dort startet die Probe eine Aktivität, und die leere Web-App würde sie gleich wieder beenden
+            if !CommandLine.arguments.contains("-pruefen") { TrainingLive.melden(inhalt) }
         } else if art == "einstellungen" {
             // Seite von Track. in den Einstellungen des iPhones: Dort lässt sich ein abgelehnter Zugriff auf den Kalender erlauben
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -221,6 +245,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     /// An „sicherung“ erkennt die Web-App, dass sie ihre Sicherung schicken darf (ab 0.5).
     private func auskunft() {
         var info: [String: Any] = ["app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "", "health": Gesundheit.shared.zustand,
+                                   "live": true, "altstore": Profil.ueberAltStore, "hintergrund": Gesundheit.shared.hintergrund,
                                    "sicherung": Sicherung.shared.auskunft, "uhr": Laufbuch.auskunft, "gym": Gymbuch.auskunft,
                                    "kalender": Termine.shared.zustand]
         if let ablauf = Profil.ablauf { info["ablauf"] = ablauf.timeIntervalSince1970 * 1000 }
@@ -278,14 +303,19 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         termineSenden()
     }
 
-    private func laeufeHolen() {
-        Gesundheit.shared.laeufe { liste in if !liste.isEmpty { self.rufe("laeufe", liste) } }
+    /// Aus Health (ab 2.0): Läufe und Gym-Einheiten der letzten 30 Tage, Gewichte aus anderen Apps der letzten 90 Tage. Die Web-App nimmt jede Kennung nur einmal.
+    private func healthHolen() {
+        Gesundheit.shared.trainingsHolen { laeufe, gym in
+            if !laeufe.isEmpty { self.rufe("laeufe", laeufe) }
+            if !gym.isEmpty { self.rufe("gyms", gym) }
+        }
+        Gesundheit.shared.gewichte { liste in if !liste.isEmpty { self.rufe("gewichte", liste) } }
     }
 
     @objc func zurueck() {
         guard bereit else { return }
         zeigen()
-        auskunft(); eingangHolen(); laeufeHolen(); termineSenden()
+        auskunft(); eingangHolen(); healthHolen(); termineSenden()
         Sicherung.shared.nachholen()
     }
 
@@ -357,6 +387,12 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             widget["kal"] = inhalt["kal"] as? String ?? ""
             if let z = (inhalt["erZ"] as? NSNumber)?.doubleValue { widget["erZ"] = z }
             if let g = (inhalt["erG"] as? NSNumber)?.doubleValue { widget["erG"] = g }
+        }
+        // Gewichte aus Track. nach Health (ab 2.0, v160): Tag → kg, nur wenn die Web-App sie schickt (Health verbunden, Abgleich nicht abgeschaltet)
+        if let gw = inhalt["gw"] as? [String: Any] {
+            var liste: [String: Double] = [:]
+            for (tag, wert) in gw { if Ablage.datum(tag) != nil, let kg = (wert as? NSNumber)?.doubleValue, kg >= 20, kg <= 400 { liste[tag] = kg } }
+            Gesundheit.shared.gewichteSchreiben(liste)
         }
         // Ausgeschaltete Kalender (ab 1.7, v148): nur Kennungen als Text
         if let nein = inhalt["kalNein"] as? [Any] { widget["kalNein"] = nein.compactMap { $0 as? String } }
@@ -432,6 +468,9 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             alles["sicherungen"] = Sicherung.dateien(in: Sicherung.ordner).count
             alles["sicherungOk"] = Sicherung.neuesteLesbar()
             alles["health"] = Gesundheit.shared.zustand
+            // Live-Aktivität (ab 2.0): Die Probe beim Laden startet eine; zwei Sekunden später läuft genau eine (danach endet sie wieder)
+            alles["live"] = TrainingLive.anzahl
+            TrainingLive.ende()
             // Läufe von der Uhr (Uhr.swift): erst die reine Rechnung, dann der ganze Weg bis in den Speicher der Web-App (siehe Laufbuch.probe):
             // nach dem dritten Start genau ein Lauf mit 850 m, 300 s und Puls 145
             alles["uhrRechnung"] = Laufbuch.pruefung()
@@ -469,6 +508,8 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     /// ob Teilen (für die Sicherung) verfügbar ist und wie die Seite im Fenster liegt.
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard CommandLine.arguments.contains("-pruefen") else { return }
+        TrainingLive.melden(["an": true, "titel": "Torso A", "ue": "Bankdrücken", "satz": "Satz 2 von 3", "emp": "85 kg × 8", "nr": "Übung 1 von 6",
+                             "start": Date().addingTimeInterval(-1500).timeIntervalSince1970 * 1000, "last": Date().addingTimeInterval(-75).timeIntervalSince1970 * 1000])
         let js = """
         (function () {
           try {

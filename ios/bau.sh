@@ -4,7 +4,7 @@
 # Die IPA entsteht erst, wenn alle Prüfungen bestanden sind.
 set -eo pipefail
 cd "$(dirname "$0")"
-rm -rf web build Payload Track.ipa.neu Track.ipa simulator.png widget.png widget-tag.png schnell-*.png pruefung-*.json
+rm -rf web build Payload Track.ipa.neu Track.ipa simulator.png widget.png widget-tag.png sperr.png schnell-*.png pruefung-*.json
 
 echo "== Web-App in die Hülle legen, Projekt erzeugen =="
 mkdir -p web
@@ -37,10 +37,14 @@ plutil -p Payload/Track.app/Info.plist | grep -E "CFBundleURLSchemes|trackpunkt|
 test "$(plutil -p Payload/Track.app/Info.plist | grep -c -E "UIFileSharingEnabled|LSSupportsOpeningDocumentsInPlace")" = 2
 # Kalender (1.3): Ohne diesen Text beendet iOS die App, sobald sie nach dem Zugriff fragt
 plutil -p Payload/Track.app/Info.plist | grep -q NSCalendarsFullAccessUsageDescription
+# 2.0: Live-Aktivität des Trainings und Health mit Gewicht (ohne die Texte beendet iOS die App beim Fragen)
+plutil -p Payload/Track.app/Info.plist | grep -q '"NSSupportsLiveActivities" => 1'
+plutil -p Payload/Track.app/Info.plist | grep -q NSHealthUpdateUsageDescription
+codesign -d --entitlements - Payload/Track.app 2>&1 | grep -q background-delivery
 plutil -p Payload/Track.app/PlugIns/TrackWidget.appex/Info.plist | grep -E "NSExtensionPointIdentifier|CFBundleIdentifier|CFBundleShortVersionString"
 # Aktionen für Kurzbefehle (Notiz, Ausgabe, je drei für Läufe und Krafttraining von der Uhr) müssen in der App beschrieben sein, sonst erscheinen sie dort nicht
 ls Payload/Track.app/Metadata.appintents
-for AKTION in NotizHinzufuegen AusgabeEintragen LaufMerken LaufZeitraum LaufEintragen GymMerken GymZeitraum GymEintragen; do
+for AKTION in NotizHinzufuegen AusgabeEintragen LaufMerken LaufZeitraum LaufEintragen GymMerken GymZeitraum GymEintragen TerminEintragen SchnellOeffnen; do
   grep -q "$AKTION" Payload/Track.app/Metadata.appintents/extract.actionsdata || { echo "Aktion fehlt: $AKTION"; exit 1; }
 done
 zip -qr Track.ipa.neu Payload
@@ -77,6 +81,10 @@ xcrun simctl io "$GERAET" screenshot widget.png
 xcrun simctl terminate "$GERAET" de.trackapp.track; sleep 2
 xcrun simctl launch "$GERAET" de.trackapp.track -tagbild; sleep 6
 xcrun simctl io "$GERAET" screenshot widget-tag.png
+# Sperrbildschirm (2.0): Live-Aktivität des Trainings und die kleinen Widgets
+xcrun simctl terminate "$GERAET" de.trackapp.track; sleep 2
+xcrun simctl launch "$GERAET" de.trackapp.track -sperrbild; sleep 6
+xcrun simctl io "$GERAET" screenshot sperr.png
 xcrun simctl terminate "$GERAET" de.trackapp.track; sleep 2
 xcrun simctl launch "$GERAET" de.trackapp.track -ohneFragen; sleep 6
 xcrun simctl io "$GERAET" screenshot simulator.png
@@ -127,6 +135,8 @@ grep -q '"kal":"b2"' "$DATEN/Documents/schnellprobe.json"
 grep -q '"starts":3' pruefung-3.json
 grep -q '"bruecke":true' pruefung-3.json
 grep -q '"widgetTage":8' pruefung-3.json
+# Live-Aktivität (2.0): Die Probe beim Laden startet das Training auf dem Sperrbildschirm, zwei Sekunden später läuft genau eine
+grep -q '"live":1' pruefung-3.json
 # Eingang (Widget, Kurzbefehle): drei Notizen vorgemerkt, eine abgehakt → 2 Notizen in der Web-App, nichts bleibt vorgemerkt
 grep -q '"notizenZahl":2' pruefung-3.json
 grep -q '"eingangRest":0' pruefung-3.json

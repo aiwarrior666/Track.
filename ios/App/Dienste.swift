@@ -1,5 +1,4 @@
 import Foundation
-import HealthKit
 import SwiftUI
 import UserNotifications
 
@@ -13,6 +12,8 @@ enum Profil {
     }()
 
     static var ablauf: Date? { inhalt?["ExpirationDate"] as? Date }
+    /// Mit AltStore installiert (es schreibt seine Schlüssel in die Info.plist), sonst mit Xcode vom Mac (ios/mac.sh) oder über das Entwickler-Konto
+    static var ueberAltStore: Bool { Bundle.main.object(forInfoDictionaryKey: "ALTDeviceID") != nil || Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") != nil }
     static func darf(_ recht: String) -> Bool { (inhalt?["Entitlements"] as? [String: Any])?[recht] != nil }
 }
 
@@ -43,9 +44,19 @@ enum Mitteilungen {
             }
         }
         if let ablauf = ablauf, let wann = kalender.date(byAdding: .hour, value: -24, to: ablauf), wann > jetzt {
-            liste.append(Termin(id: "ablauf", wann: wann, titel: "Track. läuft morgen ab", text: "Hänge das iPhone im WLAN ans Ladegerät oder tippe in AltStore auf „Refresh All“."))
+            liste.append(Termin(id: "ablauf", wann: wann, titel: "Track. läuft morgen ab", text: Profil.ueberAltStore
+                ? "Hänge das iPhone im WLAN ans Ladegerät oder tippe in AltStore auf „Refresh All“."
+                : "Klapp den Mac auf, im selben WLAN wie das iPhone: Er erneuert Track. von selbst. Oder im Terminal: bash ~/GitHub/Track./ios/mac.sh"))
         }
         return liste
+    }
+
+    /// Nach einem Lauf aus Health (ab 2.0): Mitteilung mit den Knöpfen für die Art des Laufs, wie die Frage in der App (LART in der Web-App)
+    static let laufArt = "lauf"
+    static func kategorien() {
+        let z2 = UNNotificationAction(identifier: "z2", title: "Zone 2", options: [])
+        let iv = UNNotificationAction(identifier: "is", title: "Intervall/Schwelle", options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: laufArt, actions: [z2, iv], intentIdentifiers: [], options: [])])
     }
 
     /// Kennungen, die beim Neuplanen gestrichen werden: die des Plans und eine noch geplante „Pause vorbei“ aus 1.0 oder 1.1
@@ -68,48 +79,6 @@ enum Mitteilungen {
     }
 }
 
-/// Läufe aus Health. Geht nur, wenn die Installation die Freigabe für Health trägt (steht im Profil); sonst bleibt alles hier ohne Wirkung.
-final class Gesundheit {
-    static let shared = Gesundheit()
-    private let lager = HKHealthStore()
-    private let merker = "health.verbunden"
-
-    /// „fehlt“: in dieser Installation nicht freigegeben · „kann“: freigegeben, noch nicht verbunden · „an“: verbunden
-    var zustand: String {
-        guard HKHealthStore.isHealthDataAvailable(), Profil.darf("com.apple.developer.healthkit") else { return "fehlt" }
-        return UserDefaults.standard.bool(forKey: merker) ? "an" : "kann"
-    }
-
-    /// Zeigt die Abfrage von Apple („Track. möchte auf Health zugreifen“)
-    func verbinden(_ fertig: @escaping () -> Void) {
-        guard zustand != "fehlt", let puls = HKObjectType.quantityType(forIdentifier: .heartRate), let strecke = HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning) else { return fertig() }
-        lager.requestAuthorization(toShare: nil, read: [HKObjectType.workoutType(), puls, strecke]) { ok, _ in
-            if ok { UserDefaults.standard.set(true, forKey: self.merker) }
-            DispatchQueue.main.async(execute: fertig)
-        }
-    }
-
-    /// Lauf-Trainings der letzten 30 Tage, so aufbereitet, wie die Web-App sie erwartet. Doppeltes sortiert die Web-App aus.
-    func laeufe(_ fertig: @escaping ([[String: Any]]) -> Void) {
-        guard zustand == "an", let seit = Calendar.current.date(byAdding: .day, value: -30, to: Date()),
-              let pulsArt = HKObjectType.quantityType(forIdentifier: .heartRate), let streckeArt = HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning) else { return fertig([]) }
-        let filter = NSCompoundPredicate(andPredicateWithSubpredicates: [HKQuery.predicateForWorkouts(with: .running), HKQuery.predicateForSamples(withStart: seit, end: nil, options: [])])
-        let abfrage = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: filter, limit: 200, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in
-            let liste: [[String: Any]] = (proben ?? []).compactMap { probe in
-                guard let training = probe as? HKWorkout else { return nil }
-                let meter = training.statistics(for: streckeArt)?.sumQuantity()?.doubleValue(for: .meter()) ?? 0
-                guard meter.isFinite, meter >= 50, training.duration.isFinite else { return nil }
-                var lauf: [String: Any] = ["id": training.uuid.uuidString, "t": training.startDate.timeIntervalSince1970 * 1000, "m": meter, "s": training.duration,
-                                           "k": (training.metadata?[HKMetadataKeyIndoorWorkout] as? Bool) == true ? "in" : "out"]
-                if let puls = training.statistics(for: pulsArt)?.averageQuantity()?.doubleValue(for: HKUnit.count().unitDivided(by: .minute())), puls.isFinite { lauf["hr"] = puls }
-                return lauf
-            }
-            DispatchQueue.main.async { fertig(liste) }
-        }
-        lager.execute(abfrage)
-    }
-}
-
 /// Nur für das Bild aus dem Simulator (Start mit „-widgetbild“): zeigt den Inhalt des Widgets in den Größen des iPhones, dunkel und hell
 /// Bild des großen Widgets „Notizen & Kalender“ (ab 1.4) mit Beispielen, dunkel und hell (Start mit „-tagbild“). Die Uhr steht für die Termine auf 10 Uhr.
 struct TagVorschau: View {
@@ -127,6 +96,33 @@ struct TagVorschau: View {
 
     private func kachel<Inhalt: View>(_ inhalt: Inhalt, _ f: Farben) -> some View {
         inhalt.padding(16).frame(width: 338, height: 354).background(f.widget).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
+/// Bild des Sperrbildschirms (ab 2.0, Start mit „-sperrbild“): das laufende Training als Live-Aktivität und die kleinen Widgets, wie iOS sie ungefähr zeichnet
+struct SperrVorschau: View {
+    var body: some View {
+        let dunkel = Farben(dunkel: true), stand = Stand.beispiel, jetzt = Date()
+        let z = TrainingAttribute.ContentState(titel: "Torso A", ue: "Bankdrücken", satz: "Satz 2 von 3", emp: "85 kg × 8", nr: "Übung 1 von 6",
+                                               start: jetzt.addingTimeInterval(-1512), pause: jetzt.addingTimeInterval(-83))
+        let termine = [WidgetTermin(t: "Zahnarzt", s: jetzt.addingTimeInterval(5400).timeIntervalSince1970, e: jetzt.addingTimeInterval(9000).timeIntervalSince1970, g: false, f: "#FF453A")]
+        ZStack {
+            LinearGradient(colors: [Color(0x27324A), Color(0x0B0D14)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            VStack(spacing: 14) {
+                TerminSperr(termine: termine, jetzt: jetzt, zeile: true).font(.system(size: 15, weight: .medium)).foregroundColor(.white.opacity(0.8))
+                Text(jetzt, style: .time).font(.system(size: 86, weight: .semibold)).foregroundColor(.white.opacity(0.9))
+                HStack(spacing: 10) {
+                    NotizenSperr(notizen: stand.nz ?? [], zahl: 10, rund: true).frame(width: 64, height: 64)
+                    TerminSperr(termine: termine, jetzt: jetzt, zeile: false).frame(width: 150, height: 64)
+                    UeberblickSperr(zahlen: stand.zahlen ?? []).frame(width: 120, height: 64)
+                }
+                .foregroundColor(.white).environment(\.colorScheme, .dark)
+                Spacer().frame(height: 120)
+                TrainingAnsicht(z: z, f: dunkel).background(Color.black.opacity(0.78)).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)).padding(.horizontal, 12)
+                Spacer()
+            }
+            .padding(.top, 60)
+        }
     }
 }
 

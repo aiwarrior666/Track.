@@ -31,6 +31,7 @@ struct Stand: Codable {
     var tage: [Tag]
     var notizen: [String]   // nur Text, für die Fassung 0.2
     var nz: [Notiz]?        // die ersten zehn Notizen mit Kennung (seit v133 die älteste zuerst)
+    var nn: Int?            // Zahl aller Notizen (ab 2.0, v160): für den Kreis auf dem Sperrbildschirm
     // Für die Schnelleingabe (ab v65 der Web-App; fehlt in einer älteren stand.json, deshalb wahlfrei)
     var konten: [Konto]?    // alle Konten, nach Name sortiert
     var konto: String?      // Kennung des Kontos, das die Web-App vorbelegen würde; leer = keines
@@ -64,6 +65,21 @@ enum Ablage {
     static var ordner: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: gruppe) }
     static var datei: URL? { ordner?.appendingPathComponent("stand.json") }
     private static var eingangDatei: URL? { ordner?.appendingPathComponent("eingang.json") }
+
+    // Kontrollzentrum (ab 2.0): Was die Aktion SchnellOeffnen öffnen soll, bis die App vorn ist und es abholt
+    static let oeffnenDa = Notification.Name("track.oeffnen")
+    private static var einstellungen: UserDefaults? { UserDefaults(suiteName: gruppe) }
+    static func oeffnenMerken(_ was: String) {
+        einstellungen?.set(was, forKey: "oeffnen")
+        einstellungen?.set(Date().timeIntervalSince1970, forKey: "oeffnenZeit")
+    }
+    /// Holt den Wunsch ab (nur einmal und nur, wenn er höchstens eine Minute alt ist: Sonst ginge die Schnelleingabe beim nächsten normalen Öffnen auf)
+    static func oeffnenHolen() -> String? {
+        guard let d = einstellungen, let was = d.string(forKey: "oeffnen") else { return nil }
+        let alt = Date().timeIntervalSince1970 - d.double(forKey: "oeffnenZeit")
+        d.removeObject(forKey: "oeffnen")
+        return alt < 60 ? was : nil
+    }
 
     static func lesen() -> Stand? {
         guard let ort = datei, let daten = try? Data(contentsOf: ort) else { return nil }
