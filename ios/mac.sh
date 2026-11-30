@@ -4,6 +4,7 @@
 #   bash ~/GitHub/Track./ios/mac.sh           installieren oder erneuern (Daten bleiben)
 #   bash ~/GitHub/Track./ios/mac.sh selbst    der Mac erneuert ab jetzt von selbst (alle 6 Stunden nachsehen, erneuert ab 4 Tagen Alter, wenn das iPhone erreichbar ist)
 #   bash ~/GitHub/Track./ios/mac.sh aus       das wieder abschalten
+#   bash ~/GitHub/Track./ios/mac.sh xcode     nur das Projekt erzeugen und in Xcode öffnen (bauen dort mit ▶)
 # Mit kostenloser Apple-ID läuft Track. nach 7 Tagen ab, mit dem Entwickler-Konto nach einem Jahr; erneuern = dieses Skript noch einmal.
 # Einmal vorher: Xcode aus dem App Store, dort Einstellungen → Accounts → + → deine Apple-ID; iPhone per Kabel anstecken und „Vertrauen“ (Schritte in IPHONE.md, „Mac“).
 set -eo pipefail
@@ -88,6 +89,22 @@ fi
 [ -n "$TEAM" ] || stopp "Keine Apple-ID in Xcode. Öffne Xcode → Einstellungen → Accounts → + → Apple-ID, melde dich an und starte das Skript noch einmal."
 echo "$TEAM" > "$ORDNER/team"
 
+# ---------- nur das Projekt für Xcode erzeugen und öffnen (bauen dann dort mit ▶) ----------
+erzeugen() {
+  rm -rf web && mkdir -p web
+  cp ../index.html ../manifest.webmanifest ../icon-180.png ../icon-192.png ../icon-512.png web/
+  "$XCODEGEN" generate --quiet
+  GRUPPE="${TRACK_GRUPPE:-group.de.trackapp.track.$TEAM}"
+  # Gruppe und Team ins Projekt schreiben: So stimmt es auch beim Bauen in Xcode selbst
+  perl -pi -e "s/TRACK_GRUPPE = group\.de\.trackapp\.track;/TRACK_GRUPPE = $GRUPPE;\n\t\t\t\tDEVELOPMENT_TEAM = $TEAM;/" Track.xcodeproj/project.pbxproj
+}
+if [ "$WAS" = "xcode" ]; then
+  erzeugen
+  open Track.xcodeproj
+  sag "Xcode ist offen. Oben in der Mitte dein iPhone wählen, dann ▶ (oder Cmd + R)."
+  exit 0
+fi
+
 # ---------- iPhone suchen (per Kabel oder im WLAN gekoppelt) ----------
 xcrun devicectl list devices --json-output "$ORDNER/geraete.json" > /dev/null 2>&1 || true
 read -r GERAET UDID NAME < <(/usr/bin/python3 - "$ORDNER/geraete.json" <<'PY'
@@ -110,12 +127,7 @@ sag "iPhone: ${NAME//_/ } · Team: $TEAM"
 
 # ---------- bauen ----------
 # Die App-Gruppe heißt hier group.de.trackapp.track.TEAM: Den Namen ohne Team gibt Apple nur einem Konto (erster Versuch am 30.11.: „doesn't match … application-groups“)
-rm -rf web && mkdir -p web
-cp ../index.html ../manifest.webmanifest ../icon-180.png ../icon-192.png ../icon-512.png web/
-"$XCODEGEN" generate --quiet
-GRUPPE="${TRACK_GRUPPE:-group.de.trackapp.track.$TEAM}"
-# Gruppe und Team auch ins Projekt schreiben: So stimmt es, falls das Projekt einmal in Xcode selbst geöffnet wird (siehe unten)
-perl -pi -e "s/TRACK_GRUPPE = group\.de\.trackapp\.track;/TRACK_GRUPPE = $GRUPPE;\n\t\t\t\tDEVELOPMENT_TEAM = $TEAM;/" Track.xcodeproj/project.pbxproj
+erzeugen
 PROFILE=~/Library/Developer/Xcode/UserData/"Provisioning Profiles"
 # Profile von Track. (Apple stellt sie aus): wegräumen, damit Xcode frisch anfordert; anzeigen, was darin steht
 profileWeg() { for f in "$PROFILE"/*.mobileprovision; do [ -f "$f" ] || continue; security cms -D -i "$f" 2>/dev/null | grep -q "de.trackapp.track" && rm -f "$f"; done; return 0; }
