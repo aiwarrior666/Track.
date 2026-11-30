@@ -107,13 +107,19 @@ fi
 
 # ---------- iPhone suchen (per Kabel oder im WLAN gekoppelt) ----------
 xcrun devicectl list devices --json-output "$ORDNER/geraete.json" > /dev/null 2>&1 || true
-read -r GERAET UDID NAME < <(/usr/bin/python3 - "$ORDNER/geraete.json" <<'PY'
+read -r GERAET UDID NAME < <(/usr/bin/python3 - "$ORDNER/geraete.json" "$(cat "$ORDNER/geraet" 2>/dev/null)" <<'PY'
 import json, sys
 try:
     d = json.load(open(sys.argv[1]))['result']['devices']
 except Exception:
     d = []
-d = [x for x in d if x.get('hardwareProperties', {}).get('platform') == 'iOS' and x.get('hardwareProperties', {}).get('deviceType') == 'iPhone']
+# Nur iPhones, die gerade erreichbar sind (per Kabel oder im WLAN). Gemerkt ist das iPhone der letzten Installation: Dann nur dieses
+# (auf seinem Mac ist auch ein fremdes iPhone gekoppelt, 30.11.).
+d = [x for x in d if x.get('hardwareProperties', {}).get('platform') == 'iOS' and x.get('hardwareProperties', {}).get('deviceType') == 'iPhone'
+     and x.get('connectionProperties', {}).get('tunnelState') != 'unavailable']
+merk = sys.argv[2].strip() if len(sys.argv) > 2 else ''
+if merk:
+    d = [x for x in d if x.get('hardwareProperties', {}).get('udid') == merk]
 d.sort(key=lambda x: 0 if x.get('connectionProperties', {}).get('tunnelState') == 'connected' else 1)
 x = d[0] if d else None
 print(x['identifier'], x['hardwareProperties'].get('udid', '-'), x.get('deviceProperties', {}).get('name', 'iPhone').replace(' ', '_')) if x else print('- - -')
@@ -121,7 +127,7 @@ PY
 )
 if [ "$GERAET" = "-" ]; then
   [ "$WAS" = "still" ] && { echo "Kein iPhone erreichbar: später noch einmal."; exit 0; }
-  stopp "Kein iPhone gefunden. Steck es per Kabel an, entsperre es und tippe „Vertrauen“. Für später ohne Kabel: Xcode → Window → Devices and Simulators → dein iPhone → „Connect via network“."
+  stopp "Kein iPhone erreichbar. Steck es per Kabel an, entsperre es und tippe „Vertrauen“. Für später ohne Kabel: Xcode → Window → Devices and Simulators → dein iPhone → „Connect via network“."
 fi
 sag "iPhone: ${NAME//_/ } · Team: $TEAM"
 
@@ -183,6 +189,7 @@ APP=build/mac/Build/Products/Release-iphoneos/Track.app
 sag "Auf das iPhone (bitte entsperrt lassen)"
 xcrun devicectl device install app --device "$GERAET" "$APP" > "$ORDNER/install.log" 2>&1 || { tail -15 "$ORDNER/install.log"; stopp "Installieren ging nicht. Ist das iPhone entsperrt und der Entwicklermodus an (Einstellungen → Datenschutz & Sicherheit)?"; }
 date +%s > "$ORDNER/zuletzt"
+[ "$UDID" != "-" ] && echo "$UDID" > "$ORDNER/geraet"   # dieses iPhone ab jetzt merken (anderes: rm ~/.track/geraet)
 BIS=$(security cms -D -i "$APP/embedded.mobileprovision" 2>/dev/null | /usr/bin/python3 -c "import plistlib,sys; print(plistlib.loads(sys.stdin.buffer.read())['ExpirationDate'].strftime('%d.%m.%Y %H:%M'))" 2>/dev/null || echo "?")
 GESUND=$(codesign -d --entitlements - "$APP" 2>/dev/null | grep -c "healthkit" || true)
 sag "Fertig. Track. ist auf dem iPhone, gültig bis $BIS. Health: $([ "$GESUND" -gt 0 ] && echo ja || echo nein)."
