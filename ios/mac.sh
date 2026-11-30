@@ -109,12 +109,14 @@ fi
 sag "iPhone: ${NAME//_/ } · Team: $TEAM"
 
 # ---------- bauen ----------
+# Die App-Gruppe heißt hier group.de.trackapp.track.TEAM: Den Namen ohne Team gibt Apple nur einem Konto (erster Versuch am 30.11.: „doesn't match … application-groups“)
 rm -rf web && mkdir -p web
 cp ../index.html ../manifest.webmanifest ../icon-180.png ../icon-192.png ../icon-512.png web/
 "$XCODEGEN" generate --quiet
 bauen() {
   xcodebuild -project Track.xcodeproj -scheme Track -configuration Release -destination "id=$UDID" -derivedDataPath build/mac \
-    -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic build > "$ORDNER/bau.log" 2>&1
+    -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+    TRACK_GRUPPE="${TRACK_GRUPPE:-group.de.trackapp.track.$TEAM}" build > "$ORDNER/bau.log" 2>&1
 }
 sag "Bauen und mit deiner Apple-ID signieren (1 bis 3 Minuten)"
 if ! bauen; then

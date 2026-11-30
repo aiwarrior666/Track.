@@ -15,6 +15,9 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     GENERATE_INFOPLIST_FILE: YES
     INFOPLIST_KEY_CFBundleDisplayName: "Track."
+    # Name der App-Gruppe (gemeinsamer Ordner von App und Widget). Bei Apple für alle Konten nur einmal vergeben: ios/mac.sh hängt deshalb die Team-Kennung an
+    # (group.de.trackapp.track.TEAM, wie AltStore), der Bau bei GitHub nimmt diesen Namen, und AltStore benennt ihn beim Installieren selbst um.
+    TRACK_GRUPPE: group.de.trackapp.track
 targets:
   Track:
     type: application

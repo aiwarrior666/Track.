@@ -28,8 +28,12 @@ tail -3 ios.log
 mkdir Payload && cp -R build/ios/Build/Products/Release-iphoneos/Track.app Payload/
 # Freigaben (App-Gruppe, Health) ohne Zertifikat in die App schreiben: AltStore liest sie beim Installieren und richtet die App-Gruppe dafür ein.
 # Erst das Widget, dann die App.
-codesign --force --sign - --entitlements Info/Widget.entitlements Payload/Track.app/PlugIns/TrackWidget.appex
-codesign --force --sign - --entitlements Info/Track.entitlements Payload/Track.app
+# Ab 2.0 steht der Name der App-Gruppe als $(TRACK_GRUPPE) in den Freigaben (für ios/mac.sh): codesign setzt keine Variablen ein, deshalb hier der feste Name
+mkdir -p build/frei
+sed 's/$(TRACK_GRUPPE)/group.de.trackapp.track/' Info/Widget.entitlements > build/frei/Widget.entitlements
+sed 's/$(TRACK_GRUPPE)/group.de.trackapp.track/' Info/Track.entitlements > build/frei/Track.entitlements
+codesign --force --sign - --entitlements build/frei/Widget.entitlements Payload/Track.app/PlugIns/TrackWidget.appex
+codesign --force --sign - --entitlements build/frei/Track.entitlements Payload/Track.app
 codesign -d --entitlements - Payload/Track.app 2>&1 | grep -E "application-groups|healthkit|group\."
 codesign -d --entitlements - Payload/Track.app/PlugIns/TrackWidget.appex 2>&1 | grep -E "application-groups|group\."
 plutil -p Payload/Track.app/Info.plist | grep -E "CFBundleURLSchemes|trackpunkt|NSHealthShare|CFBundleShortVersionString|CFBundleIdentifier|UILaunchScreen|UIFileSharingEnabled|LSSupportsOpeningDocumentsInPlace"
@@ -40,6 +44,10 @@ plutil -p Payload/Track.app/Info.plist | grep -q NSCalendarsFullAccessUsageDescr
 # 2.0: Live-Aktivität des Trainings und Health mit Gewicht (ohne die Texte beendet iOS die App beim Fragen)
 plutil -p Payload/Track.app/Info.plist | grep -q '"NSSupportsLiveActivities" => 1'
 plutil -p Payload/Track.app/Info.plist | grep -q NSHealthUpdateUsageDescription
+# Name der App-Gruppe ist eingesetzt (keine Variable mehr), in den Freigaben und in der Info.plist
+codesign -d --entitlements - Payload/Track.app 2>&1 | grep -q "group.de.trackapp.track"
+if codesign -d --entitlements - Payload/Track.app 2>&1 | grep -q "TRACK_GRUPPE"; then echo "App-Gruppe ohne Namen"; exit 1; fi
+plutil -p Payload/Track.app/Info.plist | grep -q '"TrackGruppe" => "group.de.trackapp.track"' 
 codesign -d --entitlements - Payload/Track.app 2>&1 | grep -q background-delivery
 plutil -p Payload/Track.app/PlugIns/TrackWidget.appex/Info.plist | grep -E "NSExtensionPointIdentifier|CFBundleIdentifier|CFBundleShortVersionString"
 # Aktionen für Kurzbefehle (Notiz, Ausgabe, je drei für Läufe und Krafttraining von der Uhr) müssen in der App beschrieben sein, sonst erscheinen sie dort nicht

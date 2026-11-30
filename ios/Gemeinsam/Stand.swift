@@ -61,7 +61,12 @@ struct Stand: Codable {
 /// Gemeinsamer Ordner von App und Widget (App-Gruppe)
 enum Ablage {
     /// AltStore hängt beim Signieren die Team-Kennung an den Namen der Gruppe und schreibt den echten Namen als ALTAppGroups in die Info.plist
-    static var gruppe: String { (Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String])?.first ?? "group.de.trackapp.track" }
+    /// Ab 2.0 steht der Name auch als TrackGruppe in der Info.plist: Bei der Installation über Xcode (ios/mac.sh) trägt er die Team-Kennung
+    static var gruppe: String {
+        if let alt = (Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String])?.first { return alt }
+        if let eigen = Bundle.main.object(forInfoDictionaryKey: "TrackGruppe") as? String, eigen.hasPrefix("group."), !eigen.contains("$") { return eigen }
+        return "group.de.trackapp.track"
+    }
     static var ordner: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: gruppe) }
     static var datei: URL? { ordner?.appendingPathComponent("stand.json") }
     private static var eingangDatei: URL? { ordner?.appendingPathComponent("eingang.json") }
