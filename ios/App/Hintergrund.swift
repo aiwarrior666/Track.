@@ -37,11 +37,13 @@ final class AppDelegat: NSObject, UIApplicationDelegate, UNUserNotificationCente
 
 /// Live-Aktivität des laufenden Trainings (siehe TrainingAttribute). Es gibt höchstens eine; endet das Training in der App, verschwindet sie sofort.
 enum TrainingLive {
+    private static func zahl(_ x: Any?) -> Double? { (x as? NSNumber).map { $0.doubleValue }.flatMap { $0.isFinite ? $0 : nil } }
+
     static func melden(_ inhalt: [String: Any]) {
-        guard (inhalt["an"] as? Bool) == true, let start = Termine.zahl(inhalt["start"]) else { return ende() }
+        guard (inhalt["an"] as? Bool) == true, let start = zahl(inhalt["start"]) else { return ende() }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let text = { (k: String) -> String in String(((inhalt[k] as? String) ?? "").prefix(60)) }
-        let pause = Termine.zahl(inhalt["last"]).flatMap { $0 > 0 ? Date(timeIntervalSince1970: $0 / 1000) : nil }
+        let pause = zahl(inhalt["last"]).flatMap { $0 > 0 ? Date(timeIntervalSince1970: $0 / 1000) : nil }
         let zustand = TrainingAttribute.ContentState(titel: text("titel"), ue: text("ue"), satz: text("satz"), emp: text("emp"), nr: text("nr"),
                                                      start: Date(timeIntervalSince1970: start / 1000), pause: pause)
         // Nach acht Stunden beendet iOS eine Live-Aktivität ohnehin; so lange trainiert niemand
