@@ -158,5 +158,22 @@ lauf(async () => {
   await wischen(ctx, page, og.x, og.y, og.x, og.zy, 400);
   const oNach = await page.$$eval('#v-training .rows.one .name', l => l.map(x => x.textContent).join(' | '));
   P.ok('Einheit mit dem Finger am Griff nach oben gezogen: Reihenfolge getauscht, das Blatt „Plan“ bleibt offen', oVor.split(' | ').length === 2 && oNach === oVor.split(' | ').reverse().join(' | ') && await offen('#osheet') && (await page.$$eval('#o-items .prow b', l => l.map(x => x.firstChild.textContent).join(' | '))) === oNach, oVor + ' → ' + oNach);
+  /* Scharfstellen (v162): Der Inhalt eines Blatts kommt unscharf und wird scharf (im Script beim Öffnen, von blur(10px), 0,34 s nach 0,03 s), beim Schließen wird er unscharf.
+     Geprüft wird, was läuft, und der Zustand danach: kein Filter, volle Deckkraft. Mit „Bewegung reduzieren“ läuft am Inhalt nichts. */
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await bereich(page, 'gewicht'); await page.waitForTimeout(700);
+  const lauf = () => page.evaluate(() => { const f = document.querySelector('dialog[open]:not(.zu) > *') || document.querySelector('dialog[open] > *'); return f ? f.getAnimations().map(a => a.animationName || a.effect.getKeyframes()[0].filter).join(',') : 'kein Blatt'; });
+  await page.click('#add'); const kommt = await lauf();
+  await page.waitForTimeout(600);
+  const steht = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('dialog[open] > *')); return s.filter + ' ' + s.opacity; });
+  P.ok('Blatt öffnet: Inhalt wird scharf, danach ohne Filter und voll deckend', kommt === 'blur(10px)' && steht === 'none 1', kommt + ' · ' + steht);
+  await page.click('dialog[open] .x'); const geht = await page.evaluate(() => { const f = document.querySelector('dialog.zu > *'); return f ? f.getAnimations().map(a => a.animationName).join(',') : 'kein Blatt'; });
+  await page.waitForTimeout(400);
+  P.ok('Blatt schließt: Inhalt wird unscharf, das Blatt ist danach zu', geht === 'unscharf' && !(await page.$('dialog[open]')), geht);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.click('#add'); const still = await lauf();
+  P.ok('„Bewegung reduzieren“: am Inhalt des Blatts läuft nichts', still === '', still);
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await P.ende(browser, fehler);
 });
