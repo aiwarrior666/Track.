@@ -34,7 +34,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, d
 - Blätter nur über `openDlg()` öffnen und `closeDlg()` schließen; das oberste offene Blatt ist `dialog[open]:not(.zu)`. Fokus ins erste Feld sofort mit `fokus(feld)`, nie nach `setTimeout` (sonst öffnet das iPhone keine Tastatur). Eingabefelder 16 px Schrift. Zahlen in langen Blättern über `openZ()`.
 - Klappzeilen nur über `foldHTML()` mit neuem, eindeutigem Schlüssel; „Hinzufügen“ über `secAct` oder `actRow`. Neue Wahl in den Einstellungen: auf die passende Unterseite, Zustand in `E` (`normE`).
 - Farben nur über CSS-Variablen (hell `:root`, dunkel im Block `prefers-color-scheme:dark`; `::backdrop` mit festen Werten). Neue Flächen nehmen `var(--rand)` oder `var(--rand-s)` und `--surface`/`--fill`, keine eigenen Schatten. Größen in den bestehenden CSS-Blöcken ändern. Eine Klasse mit eigenem `display` braucht `.klasse[hidden]{display:none}`.
-- Prozent aus Cent rechnen. Zahlen deutsch über `eur()`, `eur0()`, `eurS()`, `kg()`, `kgn()`, `signed()`.
+- Prozent aus Cent rechnen. Zahlen deutsch über `eur()`, `eur0()`, `kg()`, `kgn()`, `signed()`.
 - Wortwahl in der Oberfläche: „Gym“, „Finanzen“, „Planer“, „Einheit“ (ein Plan im Code, `K.plans[id]`, heißt „Einheit“ des Plans). Ihm gegenüber: „App“ für den Inhalt, „neue Installation“ für eine neue IPA.
 - Hell, dunkel und 320 px Breite müssen funktionieren; Bewegung fragt `ruhig()`.
 
