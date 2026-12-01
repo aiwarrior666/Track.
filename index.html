@@ -1230,6 +1230,27 @@ button.cat::after{content:"";position:absolute;inset:-8px 0}
 .empty .e-ic{animation:schweb 4.5s ease-in-out infinite}
 .g-pos{transform-box:fill-box;transform-origin:50% 100%}
 .g-neg{transform-box:fill-box;transform-origin:50% 0}
+/* Finanzen (v165): Karte des Monats mit Lauf, Kacheln ohne eigene Fläche und Sparquote; gepunktete Linie = Vormonat */
+.g-vor{fill:none;stroke:var(--mid);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:.1 5}
+.g-cap{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 0;color:var(--muted);font-size:12px}
+.g-cap span{display:inline-flex;align-items:center;gap:6px}
+.g-cap i{width:16px;border-top:2px dotted var(--mid)}
+.mlauf{gap:10px}
+.figs.flach{gap:0}
+.figs.flach .fig{background:none;border:0;box-shadow:none;border-radius:0;padding:2px 0 2px 12px}
+.figs.flach .fig:first-child{padding-left:0}
+.figs.flach .fig+.fig{border-left:.5px solid var(--line)}
+/* Klappzeilen einer Seite als eine Karte (v165, sein Wort am Gerät: „überleg dir was für Einheiten und Einträge etc., will saubere Seite haben, und Fixkosten, fixe Einnahmen“):
+   statt mehrerer loser Kapseln untereinander eine Fläche, die Zeilen durch Haarlinien getrennt wie eine Liste in iOS. Aufgeklapptes steht in derselben Fläche. */
+.folds{gap:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
+.folds>.entries{background:none;border:0;box-shadow:none;border-radius:0}
+.folds>.entries+.entries,.folds>.nach+.entries,.folds>.entries+.nach{border-top:.5px solid var(--line)}
+.folds>.nach{gap:0;padding:0}
+.folds>.nach>.entries,.folds>.nach>.mons>.entries{background:none;border:0;box-shadow:none;border-radius:0}
+.folds>.nach>.mons{gap:0}
+.folds>.nach>*+*,.folds>.nach>.mons>*+*{border-top:.5px solid var(--line)}
+.folds>.nach>:not(.entries):not(.mons){margin:10px 12px}
+.folds:empty{display:none}
 /* Scharfstellen (v162, sein Wort: „dieses schnelle Reinkommen bzw. Rauskommen mit Schärfe/Unschärfe wie bei dem Popup vom RIR … überall einbauen, wo Sinn macht“): Was kommt, wird in einem Zug
    scharf und setzt sich, was geht, wird unscharf. Das Gehen der Blätter hier, ihr Kommen im Script (openDlg); Monat, Hinweis und RIR in ihren Keyframes; aufgeklappte Zeilen und Erklärtexte (scharf()) im Script, weil sie beim Neuzeichnen nicht noch einmal kommen dürfen.
    Der Filter liegt am Inhalt des Blatts, nie am Blatt selbst: Dort wächst schon das Milchglas. Kommen füllt nur rückwärts (backwards), sonst bliebe blur(0) als eigene Ebene stehen. */
@@ -1639,7 +1660,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v164</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v165</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2409,7 +2430,7 @@ function catsHTML(cats, budgets, ym) {
     return budgets ? '<button type="button" class="cat' + (over ? ' over' : '') + '" data-m="budget" data-c="' + esc(r[0]) + '" aria-label="Budget für ' + catName(r[0]) + ' ändern">' + inner + '</button>' : '<div class="cat">' + inner + '</div>';
   }).join('') + '</div></div>';
 }
-const sumTiles = s => '<div class="figs on-bg">' + fig(eur0(s.inc), '€', '<i class="dot" style="background:var(--good)"></i>Einnahmen') +
+const sumTiles = (s, flach) => '<div class="figs ' + (flach ? 'flach' : 'on-bg') + '">' + fig(eur0(s.inc), '€', '<i class="dot" style="background:var(--good)"></i>Einnahmen') +
   fig(eur0(s.fix), '€', '<i class="dot" style="background:var(--mid)"></i>Fixkosten') +
   fig(eur0(s.flex), '€', '<i class="dot" style="background:var(--accent)"></i>Flexibel') + '</div>';
 function barHTML(s) {
@@ -2417,11 +2438,41 @@ function barHTML(s) {
   return '<div class="mbar" role="img" aria-label="Anteil der Fixkosten und der flexiblen Kosten an den Einnahmen"><i class="fx" style="width:' + (s.fix / den * 100).toFixed(1) + '%"></i><i class="fl" style="width:' + (s.flex / den * 100).toFixed(1) + '%"></i></div>';
 }
 /* Sparquote: Anteil der Einnahmen, der übrig bleibt, mit Plus oder Minus zum Zeitraum davor (p). Im laufenden Monat ohne Vergleich, weil er noch nicht fertig ist. */
-function rateHTML(s, p, label) {
+function rateRow(s, p, label) {
   if (!(s.inc > 0)) return '';
   const q = Math.round(s.bal / s.inc * 100); let d = '', cls = '';
   if (p && p.inc > 0) { const df = q - Math.round(p.bal / p.inc * 100); d = df === 0 ? 'gleich' : (df > 0 ? '+' : '−') + Math.abs(df) + ' Prozentpunkte'; cls = df > 0 ? 'up' : df < 0 ? 'down' : ''; }
-  return '<div class="card last" style="padding-top:2px">' + kvRow(label, (q < 0 ? '−' : '') + Math.abs(q) + ' %', '', d, cls) + '</div>';
+  return kvRow(label, (q < 0 ? '−' : '') + Math.abs(q) + ' %', '', d, cls);
+}
+const rateHTML = (s, p, label) => { const r = rateRow(s, p, label); return r && '<div class="card last" style="padding-top:2px">' + r + '</div>'; };
+/* Übrig im Lauf des Monats (v165, sein Wort: „geileren Graph bei Ausgaben/Einnahmen, der was Sinnvolles widerspiegelt“). lauf(): Wert je Tag, Tag 0 = Monatsanfang mit den festen Einnahmen
+   minus Fixkosten dieses Monats; jeder Tag nimmt seine Ausgaben weg und legt einmalige Einnahmen dazu. Der letzte Wert ist die große Zahl darüber (mSum().bal).
+   laufSVG(): die Linie des Monats bis heute bzw. bis zum Monatsende, gepunktet dahinter derselbe Lauf im Vormonat: Liegt die Linie darüber, ist mehr übrig als am selben Tag im Vormonat.
+   Ohne Buchung im Monat wäre es ein waagerechter Strich: dann kein Graph. */
+function lauf(ym, bis) {
+  let v = 0; fixedIn(ym).forEach(x => { if (x.due) v += x.f.kind === 'in' ? x.f.amount : -x.f.amount; });
+  const tag = {}; txIn(ym).forEach(x => { const d = +x.t.d.slice(8); tag[d] = (tag[d] || 0) + (x.t.k === 'in' ? x.t.a : -x.t.a); });
+  const w = [v]; for (let d = 1; d <= bis; d++) { v += tag[d] || 0; w.push(v); }
+  return w;
+}
+function laufSVG(ym, curYM) {
+  if (!txIn(ym).length) return '';
+  const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(ym) - 1), n = tage(ym), name = MONTHS[+ym.slice(5) - 1];
+  const a = lauf(ym, ym === curYM ? +todayKey().slice(8) : n), b = txIn(vm).length ? lauf(vm, tage(vm)) : null;
+  const VW = 360, VH = 150, L = 8, R = 46, T0 = 12, B = 24, max = Math.max(n, b ? b.length - 1 : 0), f = x => x.toFixed(1);
+  let lo = Math.min(0, ...a, ...(b || [])), hi = Math.max(0, ...a, ...(b || []));
+  if (hi - lo < 10000) hi = lo + 10000;
+  const step = [2500, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000].find(x => x >= (hi - lo) / 3) || 10000000;
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const X = d => L + d / max * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B), geld = v => (v < 0 ? '−' : '') + eur0(v);
+  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Übrig im Lauf des Monats"' + scrubAttr(a.map((v, d) => [X(d), Y(v), (d ? d + '. ' + name : 'Anfang ' + name) + ' · ' + geld(v) + ' €'])) + '>';
+  for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="' + (VW - R + 8) + '" y="' + f(Y(v) + 4) + '">' + geld(v) + '</text>';
+  if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
+  const line = kurve(a.map((v, d) => [X(d), Y(v)])), ex = f(X(a.length - 1)), ey = f(Y(a[a.length - 1])), base = VH - B;
+  s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
+  s += '<circle class="g-halo" cx="' + ex + '" cy="' + ey + '" r="9"/><circle class="g-end" cx="' + ex + '" cy="' + ey + '" r="4.5"/>';
+  s += '<text x="' + L + '" y="' + (VH - 6) + '">1.</text><text text-anchor="middle" x="' + f(X(15)) + '" y="' + (VH - 6) + '">15.</text><text text-anchor="end" x="' + f(X(max)) + '" y="' + (VH - 6) + '">' + max + '.</text>';
+  return s + '</svg><p class="g-cap">Übrig im Lauf des Monats' + (b ? '<span><i></i>' + MONTHS[+vm.slice(5) - 1] + '</span>' : '') + '</p>';
 }
 const heroM = (label, bal, sub) => '<section class="hero w-hero"><p class="date">' + label + '</p><h1' + (minus(bal) ? ' class="neg"' : '') + '><span class="num">' + minus(bal) + eur0(bal) + '</span><span class="unit">€</span></h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</section>';
 
@@ -2446,7 +2497,8 @@ function monthHTML(curYM) {
   let h = navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
   h += heroM((s.bal < 0 ? 'Minus im ' : 'Übrig im ') + name, s.bal, sub);
   h += DUO;
-  h += barHTML(s) + sumTiles(s) + rateHTML(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote');
+  /* Eine Karte für den Monat (v165): der Lauf als Graph, darunter Einnahmen, Fixkosten und Flexibles nebeneinander und die Sparquote. Bis v164 ein Balken, drei Kacheln und eine eigene Zeile. */
+  h += '<div class="card mlauf">' + laufSVG(mYM, curYM) + sumTiles(s, true) + rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote') + '</div>';
 
   /* Kernblock: wohin das Geld im Monat geht, mit Budgets. Alles Weitere ist je eine eingeklappte Zeile mit Anzahl. */
   const tx = txIn(mYM).filter(x => x.t.k !== 'in'), bud = MF.budgets || {}, hasCats = s.flex > 0 || live(bud);

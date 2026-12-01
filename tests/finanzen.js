@@ -102,6 +102,22 @@ lauf(async () => {
 
   P.ok('gespeicherte Daten sind lesbar', !!(await gespeichert(page)).MF);
 
+  /* --- Übrig im Lauf des Monats (v165). Feste Einnahme 2.000, Fixkosten 800 → am Monatsanfang 1.200. Im laufenden Monat: am 3. Ausgabe 100 → 1.100, am 10. Einnahme 50 → 1.150,
+     am 12. Ausgabe 25 → 1.125; heute ist der 15.: 16 Punkte (Tag 0 bis 15), der letzte = die große Zahl 1.125. Im Vormonat eine Ausgabe: gepunktete Linie und sein Name stehen da.
+     Zwei Monate zurück gibt es keine Buchung: kein Graph, die Karte mit den Summen bleibt. --- */
+  await page.evaluate(([m, v, vv]) => {
+    const MY = {}, tx = (id, d, a, k) => { const y = d.slice(0, 4); (MY[y] = MY[y] || { tx: {} }).tx[id] = { d, a, k, c: 'essen', n: '', t: 1 }; };
+    tx('a', m + '-03', 10000, 'out'); tx('b', m + '-10', 5000, 'in'); tx('c', m + '-12', 2500, 'out'); tx('d', v + '-05', 30000, 'out');
+    const MF = { fixed: { g: { name: 'Gehalt', amount: 200000, kind: 'in', every: 1, from: vv }, mi: { name: 'Miete', amount: 80000, kind: 'fix', every: 1, from: vv } } };
+    localStorage.setItem('takt.v1', JSON.stringify({ S: { routines: [] }, LY: {}, MF, MY }));
+  }, [M, monat(1), monat(2)]);
+  await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
+  const lf = await page.evaluate(() => { const s = document.querySelector('#v-haushalt .mlauf svg'), p = JSON.parse(s.dataset.pts).map(x => x[2].split(' · ')[1]); return { n: p.length, w: [p[0], p[3], p[10], p[15]], vor: !!s.querySelector('.g-vor'), zahl: document.querySelector('#v-haushalt .hero .num').textContent, cap: document.querySelector('#v-haushalt .g-cap').textContent }; });
+  P.ok('Lauf des Monats: Anfang 1.200, nach dem 3. 1.100, nach dem 10. 1.150, heute 1.125 = große Zahl; Vormonat als zweite Linie', lf.n === 16 && lf.w.join() === '1.200 €,1.100 €,1.150 €,1.125 €' && lf.zahl === '1.125' && lf.vor && lf.cap.includes(NAMEN[+monat(1).slice(5) - 1]), JSON.stringify(lf));
+  await page.click('#v-haushalt .mnav [data-m="prev"]'); await page.click('#v-haushalt .mnav [data-m="prev"]');
+  P.ok('Monat ohne Buchung: kein Graph, die Summen stehen da', !(await page.$('#v-haushalt .mlauf svg')) && (await text(page, '#v-haushalt .mlauf')).includes('Fixkosten'), await text(page, '#v-haushalt .mlauf'));
+  await page.click('#v-haushalt .mnav [data-m="next"]'); await page.click('#v-haushalt .mnav [data-m="next"]');
+
   // --- Monatswechsel, während die App offen ist (die iPhone-App bleibt tagelang im Speicher): Der gewählte Monat geht mit ---
   // Uhr auf den 1. des nächsten Monats; die App zeichnet neu, wenn sie wieder nach vorn kommt (visibilitychange).
   const M1 = monat(-1), M2 = monat(-2), wach = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
