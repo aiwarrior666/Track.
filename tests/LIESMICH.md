@@ -2,7 +2,7 @@
 
 Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleichen Anzeige und gespeicherte Daten mit von Hand nachgerechneten Werten. Sie gehören nicht zur App; der Service Worker speichert sie nicht.
 
-- `node tests/alle.js`: alle Tests nacheinander. Vor jeder Veröffentlichung laufen lassen.
+- `node tests/alle.js`: alle Tests (drei Reihen gleichzeitig, die Gesten danach allein). Vor jeder Veröffentlichung laufen lassen.
 - `ablauf.js`: Sicherung einlesen, in jedem Bereich etwas eintragen, Neuladen.
 - `aufbau.js`: Wochenleiste in jedem Bereich mit Kalender, Monat/Jahr über den Pfeilen, Erklärungen hinter „i“ (390 und 320 px).
 - `klappen.js`: Klappzeilen (zu, auf, zu; Zahl rechts = Zahl der Zeilen; bleibt im Bereich offen, klappt beim Wechsel des Bereichs zu), verlegte Aktionen (Plus in der Überschrift, letzte Zeile der Liste) mit Tippfläche, Kurzfassung auf Heute, Zeile „Sicherung“, Erklärungen hinter „i“ (bleiben beim Aufklappen stehen, die Zeile springt nicht; das „i“ bei „Letzter Lauf“ rutscht nie allein in eine Zeile), 320 px mit allem aufgeklappt, Gewicht mit wenigen Einträgen im jüngsten Monat (die letzten drei sind nach einem Tipp zu sehen) und die Liste entsteht nur aufgeklappt, Vermögen ohne Sparziel (Zeile mit Plus), Abstand eines Textes unter einer Überschrift.
@@ -19,7 +19,7 @@ Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleic
 - `monat.js`: Monatsabschluss auf Heute (Vergleich mit dem Vormonat, Hinweis am Monatsanfang) und der Kurzbefehl `?neu=…`, mit gestellter Uhr.
 - `huelle.js`: Verbindung zur iPhone-App, die dafür nachgestellt wird: Stand für Widget und Mitteilung, Läufe aus Health, Eingang aus Widget und Kurzbefehlen, Tastatur, Auskunft. Seit v65: Konten für die Schnelleingabe (Stand in vier Fällen; Auftrag als Ausgabe oder Einnahme mit Konto, Kontostand und Vermögen nachgerechnet) und die Sicherung von selbst: wann sie hinausgeht und wann nie (höchstens eine je fünf Minuten, erste Auskunft jedes Tages, vor dem Neuladen der Seite), was `gesichert()` meldet (für Erinnerung und Mitteilung zählt nur die Kopie im gewählten Ordner; Fehler in Rot; nur bei nicht geschriebener Datei bleibt die Sicherung offen), Klappzeile mit Ordner wählen und abwählen, kein halbes Zeichen in der Datei, Name der Datei nach dem Tag am Ort (Berlin kurz nach Mitternacht), 320 und 390 px. Diese Teile laufen mit gestellter Uhr (der 15. des Monats); Wartezeiten vergehen dort über `page.clock.runFor()`.
 - `haptik.js`: welche Handlung der iPhone-App welchen Impuls schickt (und ohne iPhone-App nichts), Blatt fährt beim Schließen weg, Zeilen antworten auf Druck.
-- `speicher.js`: 25-mal Neuladen, Sicherung speichern und einlesen.
+- `speicher.js`: 25-mal Neuladen, Sicherung speichern und einlesen; seit v166: ältere Sicherung über neuere Daten und die Meldung dazu, Datei mit unlesbarem Datum, Speichern scheitert (Hinweis), unlesbarer Stand (`takt.v1.kaputt`).
 - `update.js`: offline starten, Selbst-Aktualisierung, gleiche Versionsnummer in `sw.js` und Fußzeile.
 - `node tests/bilder.js <ordner> [2]`: Bildschirmfotos aller Bereiche, der wichtigsten Blätter und einiger aufgeklappter Listen (dunkel, hell, 390 und 320 px) zum Ansehen.
 - `node tests/live.js`: prüft die veröffentlichte App nach dem Hochladen.
