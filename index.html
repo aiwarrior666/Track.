@@ -1878,7 +1878,7 @@ function normE(o) {
     if (typeof o.kalW === 'string' && o.kalW && o.kalW.length <= 200) out.kalW = o.kalW;   // zuletzt gewählter Kalender für neue Termine (v131)
     /* Kalender, die beim Eintragen nicht zur Wahl stehen (v147, sein Wunsch 28.11.: nur seine drei); Kennungen aus Apples Kalender */
     if (Array.isArray(o.kalNein)) { const l = o.kalNein.filter(x => typeof x === 'string' && x && x.length <= 200).slice(0, 60); if (l.length) out.kalNein = l; }
-    if (o.kalVor === 1) out.kalVor = 1;   // die einmalige Vorwahl seiner Kalender ist geschehen (v148)
+    if (o.kalVor === 1) out.kalVor = 1;   // Merker der einmaligen Vorwahl seiner Kalender (v148 bis v165, in v166 ausgebaut): bleibt in den Daten, gelesen wird er nicht mehr
     /* v149, Einstellungen wie iOS: Akzentfarbe, Haptik aus, Kennzahlen im Gym, Reihenfolge der Leiste, Länge der Schicht, Ziel der Uni, neue Notizen oben.
        Die gültigen Werte stehen hier ausgeschrieben: normE läuft beim Laden, bevor die Listen der Einstellungen (AKZ, KZ) stehen. */
     if (['indigo', 'tuerkis', 'pink', 'graphit'].indexOf(o.akz) >= 0) out.akz = o.akz;
@@ -5134,18 +5134,6 @@ function kalAlle() {
   kal.liste.forEach(x => { if (x.ki && !da[x.ki]) { da[x.ki] = 1; l.push(Object.assign({ id: x.ki, n: x.k || 'Kalender' }, x.f ? { f: x.f } : {})); } });
   return l;
 }
-/* Einmalige Vorwahl für ihn (v148): Er nannte die drei Kalender, die bleiben sollen. Ihre Namen stehen nicht im Code (das Repository ist öffentlich), nur Prüfsummen
-   (FNV-1a über „track:“ und den Namen klein ohne Leer- und Satzzeichen). Passen mindestens zwei seiner Kalender, sind alle übrigen aus; danach entscheidet nur noch er
-   (E.kalVor). Bei jedem anderen passt nichts, und es bleibt alles an. */
-const KAL_VOR = ['yrdfe6', 'xsz1ua', '1dphrv8'];
-const kalPruef = n => { let h = 0x811c9dc5; for (const c of 'track:' + String(n).toLowerCase().replace(/[^a-z0-9äöüß]/g, '')) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
-function kalVorwahl() {
-  if (E.kalVor || kal.recht !== 'an' || !(kal.kals || []).length) return false;
-  const alle = kalAlle(), bleibt = alle.filter(k => KAL_VOR.indexOf(kalPruef(k.n)) >= 0);
-  if (bleibt.length < 2) return false;
-  setE({ kalVor: 1, kalNein: alle.filter(k => bleibt.indexOf(k) < 0).map(k => k.id) }); kalMap = null;
-  return true;
-}
 const kalVon = x => keyOf(new Date(x.s));
 const kalBis = x => keyOf(new Date(x.e > x.s ? x.e - 1 : x.e));   // endet ein Termin um Mitternacht, gehört der neue Tag nicht mehr dazu (auch ganztägige: Je nach Kalender enden sie um 23:59:59 oder um 0:00 des Folgetags)
 /* Termine je Tag (ein Termin über mehrere Tage steht an jedem davon, höchstens 62), ganztägige zuerst */
@@ -6736,7 +6724,6 @@ if (HUELLE) window.TrackHuelle = {
     const neu = kalNorm(o), alt = kal; if (!neu.recht) return;
     let gleich = neu.recht === kal.recht && JSON.stringify(neu.liste) === JSON.stringify(kal.liste);
     kal = neu; kalMerk();
-    if (kalVorwahl()) gleich = false;
     if (!gleich && edlg.open && (eSeite === 'kal' || !eSeite)) paintE();   // Kalender zur Wahl und Zahl auf der ersten Seite
     if (!gleich) kalNeu();
     if (JSON.stringify(neu.kals) !== JSON.stringify(alt.kals)) hSoon();   // die Kalender zur Wahl gehen an die Schnelleingabe der iPhone-App

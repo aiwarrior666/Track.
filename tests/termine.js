@@ -376,8 +376,8 @@ lauf(async () => {
     await ruf(page, 'info', { app: '1.6', kalender: 'an' }); await ruf(page, 'termine', { recht: 'an', liste: L3, kals: KALS }); await page.waitForTimeout(400);
     const stand = () => page.evaluate(() => { const s = window.__post.filter(m => m.art === 'stand').pop(); return s ? [(s.kals || []).map(k => k.n + (k.f ? '' : '?')).join(','), s.kal, s.erZ, 'erG' in s ? s.erG : '-'].join(' | ') : 'kein Stand'; });
     p.ok('Stand: alle vier Kalender, vorbelegt Privat (der von iOS), Erinnerung 60 min, ganztägig keine', (await stand()) === 'Arbeit,Geburtstage,Privat,Uni | k3 | 60 | -', await stand());
-    /* Die einmalige Vorwahl (v148) greift nur bei seinen Kalendernamen (Prüfsummen im Code): Hier bleibt alles an, und sie ist nicht als geschehen gemerkt */
-    p.ok('Keine Vorwahl bei anderen Namen', await page.evaluate(() => { const e = (JSON.parse(localStorage.getItem('takt.v1') || '{}') || {}).E || {}; return !e.kalVor && !e.kalNein; }));
+    /* Die einmalige Vorwahl seiner Kalender (v148) ist seit v166 ausgebaut: Von selbst schaltet die App keinen Kalender aus */
+    p.ok('Keine Vorwahl: von selbst ist kein Kalender aus', await page.evaluate(() => { const e = (JSON.parse(localStorage.getItem('takt.v1') || '{}') || {}).E || {}; return !e.kalVor && !e.kalNein; }));
     await einstSeite(page, 'kal');
     const sch = () => page.evaluate(() => [...document.querySelectorAll('#es-body [data-h="kalNein"]')].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '+' : '-') + (b.disabled ? '!' : '')).join(' '));
     p.ok('Einstellungen: je Kalender ein Schalter, alle an', (await sch()) === 'Arbeit+ Geburtstage+ Privat+ Uni+', await sch());
