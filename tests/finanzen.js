@@ -102,6 +102,17 @@ lauf(async () => {
 
   P.ok('gespeicherte Daten sind lesbar', !!(await gespeichert(page)).MF);
 
+  /* --- Rest mitnehmen (carryIn): Budget Lebensmittel 100 €, mitgenommen seit drei Monaten. Vor drei Monaten 250 € ausgegeben: Ein Minus wird nicht mitgenommen → 0.
+     Vor zwei Monaten 60 € → 100 + 0 − 60 = 40 € Rest. Im Vormonat 130 € → 100 + 40 − 130 = 10 € Rest. Dieser Monat: 100 + 10 = 110 €, davon 20 € ausgegeben. Im Vormonat standen 100 + 40 = 140 € da. --- */
+  await page.evaluate(ms => {
+    const MY = {}; ms.forEach((m, i) => { const y = m.slice(0, 4); (MY[y] = MY[y] || { tx: {} }).tx['r' + i] = { d: m + '-10', a: [2000, 13000, 6000, 25000][i], k: 'out', c: 'essen', n: '', t: 1 }; });
+    localStorage.setItem('takt.v1', JSON.stringify({ S: { routines: [] }, LY: {}, MF: { fixed: {}, budgets: { essen: 10000 }, roll: { essen: { from: ms[3], base: 0 } } }, MY }));
+  }, [M, monat(1), monat(2), monat(3)]);
+  await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
+  P.ok('Rest mitnehmen: 100 € Budget + 10 € aus Vormonaten = 110 €', (await text(page, '#v-haushalt .cat')) === 'Lebensmittel 20,00 € von 110 € 100 € Budget + 10 € aus Vormonaten', await text(page, '#v-haushalt .cat'));
+  await page.click('#v-haushalt .mnav [data-m="prev"]');
+  P.ok('… im Vormonat 140 € (40 € Rest; das Minus von vor drei Monaten zählt nicht mit)', (await text(page, '#v-haushalt .cat')) === 'Lebensmittel 130,00 € von 140 € 100 € Budget + 40 € aus Vormonaten', await text(page, '#v-haushalt .cat'));
+
   /* --- Übrig im Lauf des Monats (v165). Feste Einnahme 2.000, Fixkosten 800 → am Monatsanfang 1.200. Im laufenden Monat: am 3. Ausgabe 100 → 1.100, am 10. Einnahme 50 → 1.150,
      am 12. Ausgabe 25 → 1.125; heute ist der 15.: 16 Punkte (Tag 0 bis 15), der letzte = die große Zahl 1.125. Im Vormonat eine Ausgabe: gepunktete Linie und sein Name stehen da.
      Zwei Monate zurück gibt es keine Buchung: kein Graph, die Karte mit den Summen bleibt. --- */
