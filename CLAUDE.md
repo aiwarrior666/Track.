@@ -36,7 +36,6 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, d
 - Farben nur über CSS-Variablen (hell `:root`, dunkel im Block `prefers-color-scheme:dark`; `::backdrop` mit festen Werten). Neue Flächen nehmen `var(--rand)` oder `var(--rand-s)` und `--surface`/`--fill`, keine eigenen Schatten. Größen in den bestehenden CSS-Blöcken ändern. Eine Klasse mit eigenem `display` braucht `.klasse[hidden]{display:none}`.
 - Prozent aus Cent rechnen. Zahlen deutsch über `eur()`, `eur0()`, `eurS()`, `kg()`, `kgn()`, `signed()`.
 - Wortwahl in der Oberfläche: „Gym“, „Finanzen“, „Planer“, „Einheit“ (ein Plan im Code, `K.plans[id]`, heißt „Einheit“ des Plans). Ihm gegenüber: „App“ für den Inhalt, „neue Installation“ für eine neue IPA.
-- Kommentare auf Deutsch, nur für Absicht oder Falle. Kein toter Code.
 - Hell, dunkel und 320 px Breite müssen funktionieren; Bewegung fragt `ruhig()`.
 
 ## iPhone-App: harte Grenzen
@@ -46,17 +45,13 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, d
 - Erst prüfen, dann zusagen. Bei allem, was am iPhone passiert, die Unsicherheit dazusagen und ein Bildschirmfoto erbitten; nach Änderungen an Blättern oder Layout sagen, was er am iPhone prüfen soll.
 
 ## Zusammenarbeit im Projekt
-- Sparsam: während der Arbeit nur die betroffene Testreihe, alle Reihen einmal vor dem Veröffentlichen, Ausgabe auf Fehler und Summen kürzen. Bilder nur, wenn etwas neu aussieht, dann mit Beispieldaten.
+- Sparsam: Testausgabe auf Fehler und Summen kürzen. Bilder nur, wenn etwas neu aussieht, dann mit Beispieldaten.
 - „Erstmal nur merken“: den Wunsch nur in `PROGRESS.md` unter „Gesammelte Wünsche“ eintragen und hochladen, nichts bauen, bis er es sagt.
 - Bei einem neuen Teil vorher fragen, wo er liegen soll. Listen, die er selbst geordnet hat, ordnet die App nie um.
-- Zu jeder Änderung ein eigener, konkreter Verbesserungsvorschlag in einem Satz: nur vorschlagen; offene stehen in `PROGRESS.md`.
-- Antwort nach einer Änderung, je Punkt höchstens zwei Zeilen: was neu ist, was bewusst anders gelöst wurde, wie getestet, was nicht getestet werden konnte, welche Version live ist, der Vorschlag.
 
 ## Testen
+- Was neu zu prüfen ist, entscheidet der Skill `ponytail`. Fallen und Werkzeuge der Testreihen: `BEREICHE.md`, „Testen“.
 - Vor jeder Veröffentlichung muss `node tests/alle.js` „Alle Tests stimmen“ melden (drei Reihen gleichzeitig, rund 3 Minuten; einzelne Reihe: `node tests/<reihe>.js`). Schlägt nur der zeitempfindliche Gesten-Test fehl: einzeln wiederholen.
-- Zu jeder neuen Funktion und jedem behobenen Fehler eine Prüfung in `tests/`, mit der Rechnung als Kommentar; Rechenwerte von Hand nachrechnen. Einen gemeldeten Fehler zuerst mit seinem Fall nachstellen (kleine Daten, auch solche aus älteren Versionen).
-- Keine Reihe darf vom Tag abhängen: `node tests/am.js JJJJ-MM-TT [reihe …]` für einen 1., 2., 15., 28. und 31.
-- Kanten, Schatten und Flächen zusätzlich mit WebKit ausmessen (`tests/webkit.py`).
 
 ## Veröffentlichen
 - Zu Beginn prüfen, dass der Arbeitsordner auf dem Stand von `main` ist (`git fetch origin main`); sonst zuerst `main` holen.
