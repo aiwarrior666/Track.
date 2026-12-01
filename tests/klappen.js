@@ -437,6 +437,7 @@ lauf(async () => {
   P.ok('Heute: Übersicht zeigt nur Bereiche mit Inhalt (hier Gewicht)', ov === 'gewicht' && !(await text(gwi.page, '#v-heute')).includes('Tippe, um'), ov + ' · ' + await text(gwi.page, '#v-heute .ovs'));
   fehler.push(...gwi.fehler); await gwi.browser.close();
   const le = await oeffnen(); await bereich(le.page, 'heute');
+  P.ok('Heute, leere App: der Empfang wie in den anderen Bereichen (v167)', (await text(le.page, '#v-heute .empty h2')) === 'Dein Tag auf einen Blick');
   P.ok('Heute, leere App: keine Übersicht und keine leere Fläche dafür', !(await le.page.$('#v-heute .ovs')) && !(await le.page.$('#v-heute .ov')) && !(await text(le.page, '#v-heute')).includes('Tippe, um'), await text(le.page, '#v-heute'));
   fehler.push(...le.fehler); await le.browser.close();
 
@@ -455,6 +456,8 @@ lauf(async () => {
   P.ok('Heute, Wochenleiste: keine Punkte für Gym, Wiegen und Laufen (seit v135 nur Termine aus Apples Kalender)', punkte === '||||||', punkte);
   const ov8 = await q8.$$eval('#v-heute .ov', l => l.map(b => b.innerText.replace(/\s+/g, ' ').trim()));
   P.ok('Heute, Übersicht: Gewicht, Training, Arbeit (174,00 €, 12 Std an 2 Tagen im November), Uni (9,5 Punkte, 3 von 18 Terminen)', ov8.length === 4 && ov8[2] === 'Arbeit 174,00 € 12 Std an 2 Tagen im November' && ov8[3] === 'Uni 9,5 Punkte 3 von 18 Terminen', JSON.stringify(ov8));
+  const g8 = await q8.evaluate(() => [...document.querySelectorAll('#v-heute .ov')].map(b => (b.querySelector('.ov-g .g-trend') ? 'linie' : '') + (b.querySelector('.ov-w') ? b.querySelectorAll('.ov-w i').length + 'tage' + b.querySelectorAll('.ov-w i.heute').length : '')).join(' '));
+  P.ok('Heute, Kacheln (v167): Gewicht mit Linie, Training, Arbeit und Uni mit den sieben Tagen der Woche, heute markiert', g8 === 'linie 7tage1 7tage1 7tage1', g8);
   await q8.click('#v-heute .ov[data-teil="uni"]'); const neu8 = await q8.evaluate(() => document.querySelector('#v-routinen').classList.contains('neu')); await w8();
   P.ok('Tipp auf „Uni“ öffnet den Planer im Teil Uni; oben steht „Planer.“', (await q8.isVisible('#v-routinen')) && (await text(q8, '#r-subs [aria-pressed="true"]')) === 'Uni' && (await text(q8, '.mark')) === 'Planer.' && (await text(q8, '#n-main .hero')).includes('3 von 18 Terminen'));
   P.ok('nach dem Wechsel trägt die neue Ansicht die Klasse zum Einblenden (neu, 0,7 s lang: ihre Teile steigen nacheinander auf)', neu8);

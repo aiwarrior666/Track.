@@ -371,8 +371,8 @@ body.solo .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .view>.sec+.note{margin-top:0}
 /* Balken je Monat (v159, balken()): oben gerundet, volle Fläche; im laufenden Jahr trägt nur der laufende Monat die volle Farbe (Klasse jetzt), in früheren Jahren alle.
    Beim Ablesen (svg.wahl) ist nur der gewählte Balken voll, ohne Linie und Punkt des Markers. */
-.g-pos{fill:var(--at);opacity:.4;transition:opacity .14s}
-.g-neg{fill:var(--danger);opacity:.4;transition:opacity .14s}
+.g-pos{fill:var(--at);opacity:.6;transition:opacity .14s}   /* frühere Monate im laufenden Jahr: bis v166 .4, zu blass gegen den Grund */
+.g-neg{fill:var(--danger);opacity:.6;transition:opacity .14s}
 .g-pos.jetzt,.g-neg.jetzt{opacity:1}
 svg.wahl .g-pos,svg.wahl .g-neg{opacity:.28}
 svg.wahl .g-pos.sel,svg.wahl .g-neg.sel{opacity:1}
@@ -410,21 +410,40 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .chip.more svg{width:14px;height:14px}
 
 /* Übersicht, Budgets, Kraft */
-.ovs{background:var(--surface);border-radius:20px;overflow:hidden}
-.ov{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto 12px;column-gap:10px;row-gap:1px;align-items:center;width:100%;text-align:left;padding:8px 12px;border:0;background:none}
-.ov+.ov::before{content:"";position:absolute;top:0;left:52px;right:0;height:1px;background:var(--line)}
-.ov:active{background:var(--fill)}
-.ov .ic{grid-area:1/1/3/2;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 17%,transparent);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 30%,transparent)}
-.ov .ic svg{width:17px;height:17px}
-.ov .ic.gewicht{--c:var(--c-weight)}
-.ov .ic.work,.ov .ic.uni{--c:var(--accent)}
-.ov .ic.haushalt{--c:var(--c-money)}
-.ov .ic.training{--c:var(--good)}
-.ov .k{grid-area:1/2;font-size:14px;font-weight:500}
-.ov .v{grid-area:1/3;justify-self:end;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Übersicht auf Heute (v167): je Bereich eine Kachel. Oben Symbol und Name, groß der Wert, rechts daneben die kleine Grafik in der Farbe des Bereichs (--c, --c2), darunter die Unterzeile.
+   Bis v166 eine Liste mit drei Zeilen in einer Fläche. Ein Hauch der Bereichsfarbe liegt oben links in der Kachel. */
+.ovs{display:grid;gap:10px}
+.ov{--c:var(--accent);--c2:var(--accent2);position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"k k" "v g" "s s";column-gap:14px;align-items:end;width:100%;text-align:left;padding:12px 14px 13px;border:0;border-radius:var(--r-karte);background:radial-gradient(130% 100% at 0 0,color-mix(in srgb,var(--c) 10%,transparent),transparent 62%),var(--surface);box-shadow:var(--rand);transition:transform .25s var(--feder)}
+.ov:active{transform:scale(.98)}
+.ov-gewicht{--c:var(--c-weight);--c2:var(--c2-weight)}
+.ov-haushalt{--c:var(--c-money);--c2:var(--c2-money)}
+.ov-training{--c:var(--good);--c2:var(--c2-good)}
+.ov-k{grid-area:k;display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.ov .ic{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center}
+.ov .ic svg{width:15px;height:15px}
+.ov .k{flex:1;font-size:13px;font-weight:600;color:var(--muted)}
+.ov .chev{flex:none;width:12px;height:12px;color:var(--mid)}
+.ov .v{grid-area:v;font-family:var(--display);font-weight:700;font-size:25px;line-height:1.05;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ov .v.neg{color:var(--danger)}
-.ov .s{grid-area:2/2/3/4;font-size:12px;color:var(--muted)}
-.ov .chev{grid-area:1/4/3/5;width:12px;height:12px;color:var(--mid)}
+.ov .s{grid-area:s;margin-top:5px;font-size:12px;color:var(--muted)}
+.ov-g{grid-area:g;justify-self:end;width:100%;max-width:132px;height:auto;overflow:visible}
+.ov-g .g-trend{stroke:var(--c);stroke-width:2.2}
+.ov-g .g-glow{stroke:var(--c);stroke-width:7;opacity:.18}
+.ov-g .g-end{fill:var(--c);stroke-width:1.6}
+.ov-g .g-vor{stroke-width:1.3;stroke-dasharray:.1 3.6}
+.ov-g .of0{stop-color:var(--c);stop-opacity:.26}
+.ov-g .of1{stop-color:var(--c);stop-opacity:0}
+/* Woche als sieben Säulen: gefüllt = an dem Tag etwas eingetragen, heute höher, kommende Tage blass */
+.ov-w{grid-area:g;justify-self:end;display:flex;align-items:flex-end;gap:5px;height:28px}
+.ov-w i{width:8px;height:20px;border-radius:4px;background:var(--fill)}
+.ov-w i.heute{height:28px}
+.ov-w i.spaet{opacity:.45}
+.ov-w i.an{background:linear-gradient(to top,var(--c),var(--c2));box-shadow:0 0 10px -3px color-mix(in srgb,var(--c) 75%,transparent)}
+/* Hinweise auf Heute (Sicherung, Rückblick) in einer Fläche */
+.reminds{display:grid;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
+.reminds .remind{min-height:44px;padding:8px 16px;border-radius:0;background:none;box-shadow:none}
+.reminds .remind+.remind{border-top:.5px solid var(--line)}
+.reminds .remind:active{background:var(--fill)}
 .rv-a{position:relative;border:0;background:none;padding:0;font:inherit;color:var(--at)}   /* Satz der Rentenversicherung im Jahr: antippbar, ohne eigene Zeile */
 .rv-a::after{content:"";position:absolute;inset:-14px -10px}
 .rv-a:active{opacity:.5}
@@ -1035,7 +1054,7 @@ dialog[open].zu::backdrop{animation:glasAus .15s cubic-bezier(.4,0,.6,1) forward
 .row,.card,.entries,.fig,.seg2,.kx,.prow,.tog,.x,.ghost,.chip,.lx-tab{border:0}
 /* Glas (v102): Statt eines Rands trägt jede Fläche eine feine helle Kante und Licht von oben, wie die Leiste unten; die Flächen selbst sind durchscheinend (Variablen oben).
    Neue Flächen hier aufnehmen. Eingabefelder tragen die Kante in ihrer eigenen Regel, damit der Rahmen beim Tippen sie ablöst. */
-.row,.card,.entries,.ovs,.rows.one,.fig,.remind,.kx,.prow{box-shadow:var(--rand)}
+.row,.card,.entries,.rows.one,.fig,.remind,.kx,.prow{box-shadow:var(--rand)}
 .seg2,.tog,.x,.ghost,.chip,.lx-tab,.lx-m,.lx-akt button,.n-text,.stepper button,.zk,.z-list button,.lt-r.act .n,.lt-r .pv{box-shadow:var(--rand-s)}
 .rows.one .row,.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],#l-del{box-shadow:none}
 input[type="text"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border:0}
@@ -1048,7 +1067,7 @@ input[type="text"],input[type="number"],input[type="date"],input[type="month"],i
 .mnav svg{width:17px;height:17px}
 .kx,.prow{background:var(--surface)}
 /* Flächen mit Inhalt sind einfarbig wie das Dock (v118; der Verlauf des Widgets aus v116 ist weg) */
-.row,.card,.entries,.ovs,.rows.one,.fig,.kx,.prow,.remind{background:var(--surface)}
+.row,.card,.entries,.rows.one,.fig,.kx,.prow,.remind{background:var(--surface)}
 .kx input[type="text"]{background:var(--fill)}
 .kset button,.x.sm,.pst button{border:0;background:var(--fill)}
 .seg2 button[aria-pressed="true"]::before{box-shadow:var(--rand-s),0 1px 3px rgba(0,0,0,.22)}   /* bis v127 nur ein heller Strich oben; seit v128 dieselbe Kante wie alle Bedienteile, oben und unten gleich */
@@ -1137,7 +1156,7 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .hero h1 .unit{font-size:clamp(15px,4.2vw,17px);font-weight:600}
 .sub{font-size:12.5px}
 .sec{font-size:16px}
-.row,.card,.entries,.empty,.ovs,.kx,.prow,.tog,.rows.one{border-radius:var(--r-karte)}
+.row,.card,.entries,.empty,.kx,.prow,.tog,.rows.one{border-radius:var(--r-karte)}
 .fig{border-radius:var(--r-teil)}
 /* Hauptaktion: Verlauf in der Akzentfarbe, Licht von oben, kleiner Schein rundum ohne Versatz */
 .primary{min-height:44px;font-size:15px;background:linear-gradient(120deg,var(--accent-deep),var(--accent2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.14),0 0 16px 0 color-mix(in srgb,var(--accent2) 40%,transparent)}
@@ -1654,7 +1673,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v166</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v167</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2469,7 +2488,8 @@ function laufSVG(ym, curYM) {
   for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="' + (VW - R + 8) + '" y="' + f(Y(v) + 4) + '">' + geld(v) + '</text>';
   if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
   const line = kurve(a.map((v, d) => [X(d), Y(v)])), ex = f(X(a.length - 1)), ey = f(Y(a[a.length - 1])), base = VH - B;
-  s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
+  /* Die Fläche erst ab vier Tagen: Am Monatsanfang wäre sie nur ein schmaler, heller Streifen am linken Rand (v167) */
+  s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/>' : '') + '<path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
   s += '<circle class="g-halo" cx="' + ex + '" cy="' + ey + '" r="9"/><circle class="g-end" cx="' + ex + '" cy="' + ey + '" r="4.5"/>';
   s += '<text x="' + L + '" y="' + (VH - 6) + '">1.</text><text text-anchor="middle" x="' + f(X(15)) + '" y="' + (VH - 6) + '">15.</text><text text-anchor="end" x="' + f(X(max)) + '" y="' + (VH - 6) + '">' + max + '.</text>';
   return s + '</svg><p class="g-cap">Übrig im Lauf des Monats' + (b ? '<span><i></i>' + MONTHS[+vm.slice(5) - 1] + '</span>' : '') + '</p>';
@@ -5480,6 +5500,7 @@ function recapDue() {
 }
 /* Symbole der Bereiche, dieselben wie in der Leiste unten */
 const AREA = {
+  heute: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/><path d="M12 19.4v-4"/>',
   gewicht: '<path d="M3.5 16.5l5-5 3.5 3.5 8-8"/><path d="M15 7h5v5"/>',
   haushalt: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 10h17M7 14.5h3.5"/>',
   training: '<path d="M3 12.5h4l2.5-6.5 4.5 12 2.5-5.5H21"/>',
@@ -5488,7 +5509,26 @@ const AREA = {
   notizen: '<path d="M6.5 3.5h8l4 4V19a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8.5 11.5h7M8.5 15h7M8.5 8h3"/>'
 };
 /* teil: Zeile für einen Teil des Planers (work, uni); der Tipp öffnet den Planer gleich dort */
-const ovCard = (to, label, v, s, cls, teil) => '<button type="button" class="ov" data-h="go" data-v="' + to + '"' + (teil ? ' data-teil="' + teil + '"' : '') + '><span class="ic ' + (teil || to) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[teil || to] + '</svg></span><span class="k">' + label + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span><span class="s">' + s + '</span>' + CHEV(1).replace('<svg ', '<svg class="chev" ') + '</button>';
+/* Seit v167 je Bereich eine eigene Kachel: oben Symbol und Name, darunter groß der Wert, rechts daneben eine kleine Grafik (g), darunter die Unterzeile. */
+const ovCard = (to, label, v, s, cls, teil, g) => '<button type="button" class="ov ov-' + (teil || to) + '" data-h="go" data-v="' + to + '"' + (teil ? ' data-teil="' + teil + '"' : '') + '><span class="ov-k"><span class="ic ' + (teil || to) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[teil || to] + '</svg></span><span class="k">' + label + '</span>' + CHEV(1).replace('<svg ', '<svg class="chev" ') + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span>' + (g || '') + '<span class="s">' + s + '</span></button>';
+/* Kleine Grafik der Kachel (v167): a = Punkte [x, Wert] als Linie in der Farbe des Bereichs, b = gepunkteter Vergleich (Finanzen: Vormonat), x0 bis x1 = Breite der Achse.
+   Die Klassen der großen Graphen (g-trend usw.) lassen die Linie beim Wechsel nach Heute sich zeichnen (auftritt()). Unter vier Punkten keine Fläche: Sie wäre nur ein schmaler Streifen. */
+function ovLinie(id, a, x0, x1, b) {
+  if (a.length < 2 && !b) return '';
+  const VW = 120, VH = 36, P = 4, all = a.concat(b || []), lo = Math.min(...all.map(q => q[1])), hi = Math.max(...all.map(q => q[1])), f = n => n.toFixed(1);
+  const X = x => P + (x - x0) / (x1 - x0 || 1) * (VW - 2 * P), Y = v => hi === lo ? VH / 2 : P + (hi - v) / (hi - lo) * (VH - 2 * P), pt = l => l.map(q => [X(q[0]), Y(q[1])]);
+  const line = kurve(pt(a)), e = pt(a)[a.length - 1];
+  return '<svg class="ov-g" viewBox="0 0 ' + VW + ' ' + VH + '" aria-hidden="true"><defs><linearGradient id="ovf-' + id + '" x1="0" y1="0" x2="0" y2="1"><stop class="of0" offset="0"/><stop class="of1" offset="1"/></linearGradient></defs>' +
+    (b ? '<path class="g-vor" d="' + kurve(pt(b)) + '"/>' : '') + (a.length > 3 ? '<path class="g-area" style="fill:url(#ovf-' + id + ')" d="' + line + ' L' + f(e[0]) + ' ' + VH + ' L' + f(X(a[0][0])) + ' ' + VH + ' Z"/>' : '') +
+    (a.length > 1 ? '<path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>' : '') + '<circle class="g-end" cx="' + f(e[0]) + '" cy="' + f(e[1]) + '" r="3.2"/></svg>';
+}
+/* Die sieben Tage dieser Woche (v167) als Säulen: gefüllt, wenn an dem Tag etwas war (tage: Menge von Tagen), umrandet heute, blass, was noch kommt. Am Monatsanfang zeigt sie so noch die letzten Tage. */
+function ovWoche(tage) {
+  const tk = todayKey(), t = parseKey(tk), mo = addDays(t, -((t.getDay() + 6) % 7));
+  let h = '<span class="ov-w" aria-hidden="true">';
+  for (let i = 0; i < 7; i++) { const k = keyOf(addDays(mo, i)); h += '<i class="' + (tage.has(k) ? 'an' : k > tk ? 'spaet' : '') + (k === tk ? ' heute' : '') + '"></i>'; }
+  return h + '</span>';
+}
 
 const quickOpen = v => { if (v === 'notiz') openN(null); else if (v === 'gewicht') openW('entry'); else if (v === 'ausgabe') openM('tx', null, null, todayKey()); else if (v === 'termin') openTe(null, 0, todayKey()); else if (v === 'kalender') openCal('all', todayKey()); else if (v === 'notizen') { rSub = 'note'; show('routinen', true); renderPlaner(); }
   /* Ab 2.0: Tipp auf das Training auf dem Sperrbildschirm, Tipp auf die Mitteilung nach einem Lauf */
@@ -5562,7 +5602,15 @@ function homeWerte() {
   if (!istAn('cardio')) { if (kdAll.length) { tv = kn + (kn === 1 ? ' Einheit' : ' Einheiten'); ts = 'im ' + mName; } }
   else if (!istAn('kraft')) { if (runsAll.length) { tv = kg(g.m / 1000) + ' km'; ts = g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' im ' + mName; } }
   else if (runsAll.length || kdAll.length) { tv = kg(g.m / 1000) + ' km'; ts = g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' · ' + kn + '× Gym im ' + mName; }
-  return { wv, ws, mv, ms, mc, tv, ts };
+  /* Grafiken der Kacheln (v167): Gewicht der Schnitt der letzten 28 Tage, Finanzen der Lauf des Monats (wie im Graphen dort, mit dem Vormonat gepunktet), Training die Woche */
+  const t0 = dayNum(tk), wg = wl.length ? ovLinie('gewicht', wl.filter(e => t0 - e.t <= 27).map(e => [e.t, e.m]), Math.max(wl[0].t, t0 - 27), t0) : '';
+  let mg = '';
+  if (hasMoney()) {
+    const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(curYM) - 1), a = lauf(curYM, +tk.slice(8)), b = txIn(vm).length ? lauf(vm, tage(vm)) : null;
+    if (txIn(curYM).length || b) mg = ovLinie('haushalt', a.map((v, d) => [d, v]), 0, Math.max(tage(curYM), b ? b.length - 1 : 0), b && b.map((v, d) => [d, v]));
+  }
+  const tg = tv ? ovWoche(new Set((istAn('kraft') ? kdAll : []).concat(istAn('cardio') ? runsAll.map(x => x.d) : []))) : '';
+  return { wv, ws, mv, ms, mc, tv, ts, wg, mg, tg };
 }
 function renderHome() {
   const el = $('#v-heute');
@@ -5575,22 +5623,27 @@ function renderHome() {
   const bkDue = backupDue();
   /* Keine Notizen auf Heute (v132, sein Wort 26.11.: „Notizen kann weg von Heute, Widget + in Planer-Sektion reicht, wenn ich auf Notizen im Widget tippe, komme ich ja eh dahin“):
      Sie stehen im Planer und im Widget; ein Tipp auf eine Notiz im Widget öffnet den Planer bei den Notizen (iPhone-App ab 1.5, quickOpen('notizen')). */
-  h += homeTermineHTML();
-  if (bkDue) h += '<button type="button" class="remind" id="bk-due" data-h="' + (sOhne() ? 'ordner' : 'export') + '"><span>' + bkDue + '</span><b>' + (sOhne() ? 'Ordner wählen' : 'Jetzt sichern') + '</b></button>';
+  const te = homeTermineHTML(); h += te;
+  /* Hinweise (Sicherung, Rückblick) seit v167 in einer gemeinsamen Fläche, durch eine Haarlinie getrennt */
+  let rem = '';
+  if (bkDue) rem += '<button type="button" class="remind" id="bk-due" data-h="' + (sOhne() ? 'ordner' : 'export') + '"><span>' + bkDue + '</span><b>' + (sOhne() ? 'Ordner wählen' : 'Jetzt sichern') + '</b></button>';
   const rcYM = recapDue();
-  if (rcYM) h += '<button type="button" class="remind" data-h="recap" data-v="' + rcYM + '"><span>' + MONTHS[+rcYM.slice(5) - 1] + ' ist abgeschlossen</span><b>Rückblick</b></button>';
-  const { wv, ws, mv, ms, mc, tv, ts } = homeWerte();
-  h += liveCardHTML();   // nur ein laufendes Training; „Heute dran“ (v106) wollte er auf Heute nicht sehen (v109)
+  if (rcYM) rem += '<button type="button" class="remind" data-h="recap" data-v="' + rcYM + '"><span>' + MONTHS[+rcYM.slice(5) - 1] + ' ist abgeschlossen</span><b>Rückblick</b></button>';
+  if (rem) h += '<div class="reminds">' + rem + '</div>';
+  const { wv, ws, mv, ms, mc, tv, ts, wg, mg, tg } = homeWerte();
+  const live = liveCardHTML(); h += live;   // nur ein laufendes Training; „Heute dran“ (v106) wollte er auf Heute nicht sehen (v109)
   /* Übersicht: nur Bereiche, in denen etwas eingetragen ist. Ein leerer Bereich stünde sonst jeden Tag als Zeile ohne Inhalt da („Tippe, um zu starten“); er bleibt über die Leiste unten erreichbar. */
   /* Arbeit: Verdienst im laufenden Monat. Uni: Punkte gesamt und wie viele der Termine geschafft sind. */
   const wk = workList(), wc = wk.filter(x => x.d.slice(0, 7) === curYM), un = uniList(), pkt = un.reduce((n, x) => n + x.p, 0), wTage = new Set(wc.map(x => x.d)).size;
   const av = wk.length ? eur(workSum(wc)) : '', as = wc.length ? stdT(wc.reduce((n, x) => n + workMin(x), 0)) + ' an ' + wTage + (wTage === 1 ? ' Tag' : ' Tagen') + ' im ' + mName : 'Im ' + mName + ' noch nichts eingetragen';
   const zeig = k => !E.aus[k] && anV(k === 'arbeit' || k === 'uni' ? 'routinen' : k);   // in den Einstellungen abgewählte Zeilen fehlen, ebenso die abgeschalteter Bereiche
   /* seit v150 in seiner Reihenfolge (Einstellungen → Heute) */
-  const ovZeile = { gewicht: () => wv && zeig('gewicht') ? ovCard('gewicht', 'Gewicht', wv, ws) : '', haushalt: () => mv && zeig('haushalt') ? ovCard('haushalt', 'Finanzen', mv, ms, mc) : '', training: () => tv && zeig('training') ? ovCard('training', tName(), tv, ts) : '',
-    arbeit: () => av && zeig('arbeit') ? ovCard('routinen', 'Arbeit', av, as, '', 'work') : '', uni: () => un.length && zeig('uni') ? ovCard('routinen', 'Uni', pktT(pkt) + (pkt === 100 ? ' Punkt' : ' Punkte'), uniSollT(un.length), '', 'uni') : '' };
+  const ovZeile = { gewicht: () => wv && zeig('gewicht') ? ovCard('gewicht', 'Gewicht', wv, ws, '', '', wg) : '', haushalt: () => mv && zeig('haushalt') ? ovCard('haushalt', 'Finanzen', mv, ms, mc, '', mg) : '', training: () => tv && zeig('training') ? ovCard('training', tName(), tv, ts, '', '', tg) : '',
+    arbeit: () => av && zeig('arbeit') ? ovCard('routinen', 'Arbeit', av, as, '', 'work', ovWoche(new Set(wk.map(x => x.d)))) : '', uni: () => un.length && zeig('uni') ? ovCard('routinen', 'Uni', pktT(pkt) + (pkt === 100 ? ' Punkt' : ' Punkte'), uniSollT(un.length), '', 'uni', ovWoche(new Set(un.map(x => x.d)))) : '' };
   const ovs = ovFolge().map(q => ovZeile[q[0]]()).join('');
   if (ovs) h += '<div class="ovs">' + ovs + '</div>';
+  /* Leere App (v167): statt einer leeren Seite derselbe Empfang wie in den anderen Bereichen */
+  else if (!live && !te && !rem) h += emptyHTML('heute', 'Dein Tag auf einen Blick', 'Sobald du unten in einem Bereich etwas einträgst, siehst du hier jeden Tag, wie es läuft.', '');
   el.innerHTML = h;
 }
 /* Einstellungen (v106, sein Wunsch: „diesen Button Sicherung ausblenden, nur einblenden, wenn lange keine Sicherung … oder ein Zahnrad bei Heute mit all diesen Sachen“).
