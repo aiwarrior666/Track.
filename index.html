@@ -5562,7 +5562,7 @@ const ES_SYM = {
 };
 const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gewicht', '#BF5AF2'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'] };
 /* Akzentfarbe (v149): wie die Hervorhebung in iOS; sie färbt Knöpfe, Verweise, Ringe und Umschalter. Die Farben je hell und dunkel stehen im CSS an :root[data-akz]. */
-const AKZ = [['blau', 'Blau', '#0A84FF'], ['indigo', 'Indigo', '#5E5CE6'], ['tuerkis', 'Türkis', '#40C8E0'], ['pink', 'Pink', '#FF375F'], ['graphit', 'Graphit', '#8E8E93']];
+const AKZ = [['blau', 'Blau', '#3B82F6'], ['indigo', 'Indigo', '#6366F1'], ['tuerkis', 'Türkis', '#06B6D4'], ['pink', 'Pink', '#EC4899'], ['graphit', 'Graphit', '#8E8E93']];
 const akz = () => AKZ.some(a => a[0] === E.akz) ? E.akz : 'blau';
 const akzSetzen = () => { if (akz() === 'blau') delete document.documentElement.dataset.akz; else document.documentElement.dataset.akz = akz(); document.body.classList.toggle('ohne-licht', E.licht === 0); };
 /* Kennzahlen im Gym (v149): bis zu drei Kacheln unter der großen Zahl, frei wählbar */
