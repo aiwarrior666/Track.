@@ -340,14 +340,24 @@ async function vonSelbst(p) {
     'Sparziel': d => { d.MF = { goals: { g1: { n: 'Urlaub', amount: 100000, acc: null } } }; },
     'Buchung': d => { d.MY[JM] = { tx: { a: { d: am(4), a: 1200, k: 'out', c: 'essen', n: '' } } }; },
     'Lauf': d => { d.T = { runs: { a: { d: am(5), m: 5000, s: 1500, hr: null, k: 'out' } } }; },
-    'Übung': d => { d.K = { ex: { e1: { n: 'Bankdrücken' } } }; },
-    'Plan': d => { d.K = { plans: { p1: { n: 'Oberkörper', items: [] } } }; },
+    'Einheit im Gym': d => { d.K = { ex: { e1: { n: 'Bankdrücken' } }, log: {} }; d.K.log[am(1)] = { e1: [[80, 8]] }; },
     'Aufgabe': d => { d.N = { tasks: { t1: { t: 'Abgeben', f: '', d: null, done: null, c: um(1, 9) } } }; },
     'Notiz': d => { d.N = { notes: { n1: { x: 'Merken', f: '', c: um(1, 9), m: um(1, 9) } } }; }
   };
   const nicht = [];
   for (const name in gruppen) { const d = leer(); gruppen[name](d); await lade(page, d); await ruf(page, 'info', { app: '0.5', sicherung: S0 }); if ((await sich(page)).length !== 1) nicht.push(name); }
   p.ok('jede Gruppe für sich zählt als Daten (' + Object.keys(gruppen).length + ' Fälle)', !nicht.length, 'keine Sicherung bei: ' + nicht.join(', '));
+  /* Übungen und Pläne allein sind keine Daten (v166): Am echten Gerät legt der Start die fest eingebauten Pläne von selbst an (startGym). Nach einem verlorenen Speicher
+     überschrieb die sonst leere App damit die gute Datei des Tages. Erst mit einer Einheit (oben) zählt das Gym. */
+  { const d = leer(); d.K = { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }] } } }; await lade(page, d);
+    await ruf(page, 'info', { app: '0.5', sicherung: S0 }); await ruf(page, 'sichern'); await page.clock.runFor(W + 5000);
+    p.ok('nur Übungen und Pläne: es geht keine Sicherung hinaus', (await sich(page)).length === 0, String((await sich(page)).length)); }
+  /* Derselbe Fall wie am Gerät: leerer Speicher in einem Browser, der sich nicht als ferngesteuert zu erkennen gibt. Der Start liest die eingebauten Pläne ein, gesichert wird trotzdem nichts. */
+  { const h = await oeffnen({ historie: true, skript: huelle });
+    await ruf(h.page, 'info', { app: '0.5', sicherung: S0 }); await ruf(h.page, 'sichern'); await h.page.waitForTimeout(400);
+    const k = (await gespeichert(h.page)).K || {}, n = (await sich(h.page)).length;
+    p.ok('echter erster Start (eingebaute Pläne angelegt): es geht keine Sicherung hinaus', Object.keys(k.plans || {}).length > 0 && n === 0, Object.keys(k.plans || {}).length + ' Pläne · ' + n + ' Sicherungen');
+    fehler.push(...h.fehler); await h.browser.close(); }
 
   /* --- Erinnerung und Mitteilung zählen nur, was außerhalb der App liegt. Die iPhone-App sichert täglich in ihren eigenen Ordner (t von heute), kein Ordner ist gewählt.
          Letzte Sicherung von Hand am 9. um 12 Uhr: heute, am 15., sind das 6 Tage → noch keine Erinnerung; die Mitteilung ist für den 16. geplant (9. + 7).

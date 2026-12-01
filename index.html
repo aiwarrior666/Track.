@@ -6631,10 +6631,11 @@ const sSelbst = () => { const s = hInfo.sicherung; return !!(s && s.ordner && !s
 const sOhne = () => !!(hInfo.sicherung && !hInfo.sicherung.ordner);
 /* Tag der Mitteilung „Sicherung fällig“ der iPhone-App. Leer, solange die Kopie in den gewählten Ordner von selbst läuft: Dann gibt es nichts zu tun, auch wenn die App lange nicht geöffnet wird. */
 const hFaellig = () => sSelbst() ? '' : backupDay().due;
-/* Ist in irgendeiner Gruppe etwas eingetragen? Eine leere App sichert nie: Nach einem verlorenen Speicher würde sie sonst die gute Datei des Tages mit nichts überschreiben. */
+/* Ist in irgendeiner Gruppe etwas eingetragen? Eine leere App sichert nie: Nach einem verlorenen Speicher würde sie sonst die gute Datei des Tages mit nichts überschreiben.
+   Übungen und Pläne allein zählen nicht (v166): startGym legt sie bei jedem ersten Start von selbst an; im Gym zählen erst Einheiten (K.log). */
 const hatDaten = () => S.routines.length > 0 || Object.keys(LY).some(y => live(LY[y] || {})) || wList().length > 0 || W.goal != null
   || ['fixed', 'budgets', 'cats', 'acc', 'goals'].some(k => live(MF[k] || {})) || Object.keys(MY).some(y => live(MY[y].tx)) || live(T.runs)
-  || live(K.ex) || live(K.plans) || live(N.tasks) || live(N.notes) || live(N.work.e) || live(N.uni.e);
+  || Object.keys(K.log).some(d => live(K.log[d] || {})) || live(N.tasks) || live(N.notes) || live(N.work.e) || live(N.uni.e);
 function sMerk() { if (!HUELLE) return; sOffen = true; if (hInfo.sicherung && !sTimer) sTimer = setTimeout(sJetzt, S_WARTEN); }
 function sJetzt() {
   clearTimeout(sTimer); sTimer = 0;
