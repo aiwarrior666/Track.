@@ -13,14 +13,14 @@ lauf(async () => {
 
   // --- Wechsel des Bereichs (v105, sein „ganz kurzer Mikro-Reset, als würde es neu laden“): nichts blendet ein, weder beim Tipp noch 0,7 s später, wenn die Klasse neu geht.
   //     Gemessen wird Bild für Bild eine Sekunde lang: Der Bereich und sein erstes Teil bleiben die ganze Zeit voll sichtbar. Bis v104 fiel der Bereich nach 0,7 s auf rund 0,4.
-  //     Entwurf „Aurora“ (Design-Lauf 1.12.2026): Beim Wechsel steigen die Teile einmal auf (auftritt(), das erste Teil ist nach 0,44 s da). Gemessen wird deshalb ab 0,5 s:
-  //     Ein zweites Einblenden, auch 0,7 s nach dem Tipp, darf es weiter nicht geben; der Bereich selbst (die Ansicht) bleibt von Anfang an voll sichtbar.
+  //     Seit v163 blendet der Bereich beim Wechsel einmal kurz über (0,2 s, wie in iOS; v161 und v162: Teile stiegen auf). Gemessen wird deshalb ab 0,3 s:
+  //     Ein zweites Einblenden, auch 0,7 s nach dem Tipp, darf es weiter nicht geben. Seine Teile blenden nie für sich ein (erstes Teil von Anfang an voll deckend).
   const ruhig = (sel, ab = 0) => page.evaluate(([q, ab]) => new Promise(fertig => { const v = document.querySelector(q), t0 = performance.now(); let min = 1;
-    const lies = () => { const t = performance.now() - t0; min = Math.min(min, +getComputedStyle(v).opacity, t < ab ? 1 : +getComputedStyle(v.firstElementChild).opacity); if (t < ab + 1000) requestAnimationFrame(lies); else fertig(min); };
+    const lies = () => { const t = performance.now() - t0; min = Math.min(min, t < ab ? 1 : +getComputedStyle(v).opacity, +getComputedStyle(v.firstElementChild).opacity); if (t < ab + 1000) requestAnimationFrame(lies); else fertig(min); };
     lies(); }), [sel, ab]);
-  await page.click('.tab[data-view="gewicht"]'); const minG = await ruhig('#v-gewicht', 500);
-  await page.click('.tab[data-view="routinen"]'); const minP = await ruhig('#v-routinen', 500);
-  P.ok('Bereich wechseln: der Bereich selbst blendet nie ein, seine Teile steigen einmal auf und danach blendet nichts ein zweites Mal ein, auch nicht 0,7 s später', minG === 1 && minP === 1, minG + ' · ' + minP);
+  await page.click('.tab[data-view="gewicht"]'); const minG = await ruhig('#v-gewicht', 300);
+  await page.click('.tab[data-view="routinen"]'); const minP = await ruhig('#v-routinen', 300);
+  P.ok('Bereich wechseln: der Bereich blendet einmal kurz über, seine Teile nie für sich, und danach blendet nichts ein zweites Mal ein, auch nicht 0,7 s später', minG === 1 && minP === 1, minG + ' · ' + minP);
 
   // --- Linse in der Leiste ziehen (Entwurf „Aurora“): vom gewählten Bereich seitlich über die Leiste ziehen, beim Loslassen öffnet der Bereich unter dem Finger.
   //     Die Leiste ist 390 − 2 × 14 = 362 px breit, fünf Bereiche zu je (362 − 8) ÷ 5 = 70,8 px: Planer liegt um x = 124, Gewicht um 195, Finanzen um 266. y = 800 liegt in der Leiste.

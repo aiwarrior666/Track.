@@ -58,7 +58,7 @@
   --accent-soft:#DBE7FF;
   --accent-line:#2563EB;
   --accent-deep:#1D4ED8;
-  --accent2:#4F46E5; --glut:#EA580C;   /* --glut: das zweite, warme Licht hinter Heute und Planer */
+  --accent2:#4F46E5;
   --on-accent:#FFFFFF;
   --mid:#5E6881;
   --sel:#DDE2EE;
@@ -83,7 +83,7 @@
 :root[data-akz="indigo"]{--accent:#4F46E5;--at:#4338CA;--accent-soft:#E3E3FB;--accent-line:#4F46E5;--accent-deep:#4338CA;--accent2:#7C3AED}
 :root[data-akz="tuerkis"]{--accent:#0E7490;--at:#0E7490;--accent-soft:#D5F1F6;--accent-line:#0891B2;--accent-deep:#155E75;--accent2:#2563EB}
 :root[data-akz="pink"]{--accent:#DB2777;--at:#BE185D;--accent-soft:#FCE0EC;--accent-line:#DB2777;--accent-deep:#BE185D;--accent2:#9333EA}
-:root[data-akz="graphit"]{--accent:#52525B;--at:#3F3F46;--accent-soft:#E7E7EA;--accent-line:#52525B;--accent-deep:#3F3F46;--accent2:#27272A;--glut:#71717A}
+:root[data-akz="graphit"]{--accent:#52525B;--at:#3F3F46;--accent-soft:#E7E7EA;--accent-line:#52525B;--accent-deep:#3F3F46;--accent2:#27272A;}
 @media (prefers-color-scheme:dark){
   :root{
     --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet:rgba(17,21,37,.84); --sheet-fest:#111525; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
@@ -94,14 +94,14 @@
     --rand-a:inset 0 0 0 .68px rgba(190,200,255,.1),inset 0 1px 0 rgba(255,255,255,.1);
     --rand-s:inset 0 0 0 .68px rgba(190,200,255,.085),inset 0 1px 0 rgba(255,255,255,.05);
     --schild:#262C45; --amb-k:42%;
-    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#4F46E5; --glut:#F97316; --on-accent:#FFFFFF; --mid:#7E89A3; --danger:#FF5A50; --good:#34D399; --rot:#FF453A; --mk:64%; --kt:100%; --kg:#000000; --kgp:33%;--warn:#FBBF24;
+    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#4F46E5; --on-accent:#FFFFFF; --mid:#7E89A3; --danger:#FF5A50; --good:#34D399; --rot:#FF453A; --mk:64%; --kt:100%; --kg:#000000; --kgp:33%;--warn:#FBBF24;
     --c-weight:#C084FC; --c2-weight:#F472B6; --c-money:#FB923C; --c2-money:#FBBF24; --c2-good:#22D3EE;
     color-scheme:dark;
   }
   :root[data-akz="indigo"]{--accent:#6366F1;--at:#A5B4FC;--accent-soft:#1E1B4B;--accent-line:#6366F1;--accent-deep:#4F46E5;--accent2:#7C3AED}
   :root[data-akz="tuerkis"]{--accent:#06B6D4;--at:#67E8F9;--accent-soft:#083344;--accent-line:#06B6D4;--accent-deep:#0E7490;--accent2:#2563EB}
   :root[data-akz="pink"]{--accent:#EC4899;--at:#F9A8D4;--accent-soft:#4A1030;--accent-line:#EC4899;--accent-deep:#DB2777;--accent2:#9333EA}
-  :root[data-akz="graphit"]{--accent:#8E8E93;--at:#B4B4BB;--accent-soft:#2C2C2E;--accent-line:#8E8E93;--accent-deep:#5A5A62;--accent2:#3F3F46;--glut:#8E8E93}
+  :root[data-akz="graphit"]{--accent:#8E8E93;--at:#B4B4BB;--accent-soft:#2C2C2E;--accent-line:#8E8E93;--accent-deep:#5A5A62;--accent2:#3F3F46;}
   /* Blätter liegen eine Ebene über der Seite: dunkles Glas, die Flächen darin durchscheinend mit etwas kräftigerer Kante */
   dialog{--surface:rgba(150,165,255,.085);--fill:rgba(150,165,255,.15);--sel:rgba(150,165,255,.22);--cut:#1B2036;--schild:#333A58}
 }
@@ -115,8 +115,9 @@ html,body{height:100%}
 @property --amb-c{syntax:'<color>';inherits:true;initial-value:#3B82F6}
 @property --amb-c2{syntax:'<color>';inherits:true;initial-value:#F97316}
 body.ohne-licht{--amb-k:0%}   /* Licht hinter der Seite aus (v150, Einstellungen → Darstellung) */
-/* Aurora: links oben das Licht in der Kennfarbe des Bereichs, rechts oben ein zweites in seiner zweiten Farbe (--amb-c2). Beide gehen beim Wechsel des Bereichs weich ineinander über. */
-body{--amb-c:var(--accent);--amb-c2:var(--glut);--amb:radial-gradient(130vw 540px at 8% -190px,color-mix(in srgb,var(--amb-c) var(--amb-k),transparent),transparent 70%),radial-gradient(120vw 460px at 112% -150px,color-mix(in srgb,var(--amb-c2) calc(var(--amb-k) * .85),transparent),transparent 68%);transition:--amb-c .7s ease,--amb-c2 .7s ease}
+/* Aurora: oben ein breites Licht in der Kennfarbe des Bereichs, rechts ein kleineres in einem Nachbarton derselben Farbfamilie (--amb-c2; Blau mit Indigo, Lila mit Pink, Orange mit Gelb, Grün mit Türkis).
+   Bis v162 stand rechts bei Heute und Planer ein warmes Orange gegen das Blau; sein Wort am Gerät: „diese Teilung von Blau und Gelb, zu viel Mischfarbe“. Beide gehen beim Wechsel des Bereichs weich ineinander über. */
+body{--amb-c:var(--accent);--amb-c2:var(--accent2);--amb:radial-gradient(150vw 540px at 28% -200px,color-mix(in srgb,var(--amb-c) var(--amb-k),transparent),transparent 70%),radial-gradient(95vw 380px at 108% -170px,color-mix(in srgb,var(--amb-c2) calc(var(--amb-k) * .7),transparent),transparent 68%);transition:--amb-c .7s ease,--amb-c2 .7s ease}
 body[data-v="gewicht"]{--amb-c:var(--c-weight);--amb-c2:var(--c2-weight)}
 body[data-v="haushalt"]{--amb-c:var(--c-money);--amb-c2:var(--c2-money)}
 body[data-v="training"]{--amb-c:var(--good);--amb-c2:var(--c2-good)}
@@ -1138,7 +1139,8 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .hero{gap:2px}
 .hero h1{column-gap:6px}
 .date{font-size:13px}
-.hero h1 .num,.w-hero h1 .num{font-size:clamp(40px,11.8vw,46px);letter-spacing:-.04em;background-image:linear-gradient(172deg,currentColor 34%,color-mix(in srgb,currentColor var(--num-k),var(--amb-c2)))}
+/* Der Verlauf füllt nur den Kasten der Zahl; mit engem Zeichenabstand ragen die Ziffern darüber hinaus (rechts und unten am Komma) und wären dort abgeschnitten: Kasten rechts und unten größer, Platz gleich (links nicht, sonst steht er über den Seitenrand). */
+.hero h1 .num,.w-hero h1 .num{font-size:clamp(40px,11.8vw,46px);letter-spacing:-.04em;padding:0 .1em .14em 0;margin:0 -.1em -.14em 0;background-image:linear-gradient(172deg,currentColor 34%,color-mix(in srgb,currentColor var(--num-k),var(--amb-c2)))}
 .hero h1 .unit{font-size:clamp(15px,4.2vw,17px);font-weight:600}
 .sub{font-size:12.5px}
 .sec{font-size:16px}
@@ -1236,7 +1238,7 @@ body.puls2:not(.ohne-licht){animation:ambPuls2 1.1s var(--aus)}
 .g-pos{transform-box:fill-box;transform-origin:50% 100%}
 .g-neg{transform-box:fill-box;transform-origin:50% 0}
 /* Scharfstellen (v162, sein Wort: „dieses schnelle Reinkommen bzw. Rauskommen mit Schärfe/Unschärfe wie bei dem Popup vom RIR … überall einbauen, wo Sinn macht“): Was kommt, wird in einem Zug
-   scharf und setzt sich, was geht, wird unscharf. Das Gehen der Blätter hier, ihr Kommen im Script (openDlg); Monat, Hinweis und RIR in ihren Keyframes; Bereich (auftritt()), aufgeklappte Zeilen und Erklärtexte (scharf()) im Script, weil sie beim Neuzeichnen nicht noch einmal kommen dürfen.
+   scharf und setzt sich, was geht, wird unscharf. Das Gehen der Blätter hier, ihr Kommen im Script (openDlg); Monat, Hinweis und RIR in ihren Keyframes; aufgeklappte Zeilen und Erklärtexte (scharf()) im Script, weil sie beim Neuzeichnen nicht noch einmal kommen dürfen.
    Der Filter liegt am Inhalt des Blatts, nie am Blatt selbst: Dort wächst schon das Milchglas. Kommen füllt nur rückwärts (backwards), sonst bliebe blur(0) als eigene Ebene stehen. */
 @keyframes unscharf{to{opacity:0;filter:blur(8px);transform:scale(.985)}}
 dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
@@ -1645,7 +1647,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v162</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v163</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5992,18 +5994,17 @@ document.addEventListener('click', e => {
 function foldsShut() { for (const k in fo) delete fo[k]; }
 /* Frisch geöffnet: Für 0,7 s wachsen die Balken der Ansicht auf ihren Wert (CSS: .view.neu). Danach ist die Klasse weg, damit späteres Neuzeichnen nichts noch einmal wachsen lässt. */
 let neuT = 0;
-function frisch(el, dir, teil) { clearTimeout(neuT); document.querySelectorAll('.view.neu').forEach(v => v.classList.remove('neu')); void el.offsetWidth; el.classList.add('neu'); neuT = setTimeout(() => el.classList.remove('neu'), 700); auftritt(el, dir || 0, teil); }
-/* Auftritt eines Bereichs (Entwurf „Aurora“): Die ersten Teile steigen kurz nacheinander auf (dir: von rechts oder links, je nach Richtung in der Leiste), die große Zahl zählt hoch, Linien zeichnen sich,
-   Balken wachsen, das Licht hinter der Seite leuchtet kurz auf. Alles läuft über die Web Animations API an den Elementen, die gerade da sind: Zeichnet die Ansicht währenddessen neu,
-   stehen die neuen Teile sofort fertig da (kein zweites Einblenden, vgl. v105). teil: nur was unter den Umschaltern des Bereichs steht (Wechsel Gym/Cardio, Notizen/Arbeit/Uni). */
+function frisch(el, teil) { clearTimeout(neuT); document.querySelectorAll('.view.neu').forEach(v => v.classList.remove('neu')); void el.offsetWidth; el.classList.add('neu'); neuT = setTimeout(() => el.classList.remove('neu'), 700); auftritt(el, teil); }
+/* Wechsel des Bereichs (v163, sein Wort am Gerät: „das Scharfstellen nicht beim Wechseln von der Ansicht unten, da wie bei iOS machen, einfach“): Der Inhalt blendet einmal kurz über (0,2 s),
+   nichts steigt auf, nichts wird scharf. Die große Zahl zählt hoch, Linien zeichnen sich, Balken wachsen, das Licht hinter der Seite leuchtet kurz auf. Alles über die Web Animations API
+   an den Elementen, die gerade da sind: Zeichnet die Ansicht währenddessen neu, stehen die neuen Teile sofort fertig da (kein zweites Einblenden, vgl. v105).
+   teil: Wechsel unter den Umschaltern (Gym/Cardio, Notizen/Arbeit/Uni), dort ohne Überblenden und ohne Licht. Nur die Deckkraft, kein transform: Die Wochenleiste klebt oben. */
 /* Ein Teil, das gerade erscheint (aufgeklappte Zeile, Erklärtext), wird scharf; siehe „Scharfstellen“ im Style-Block */
 const scharf = el => { if (el && el.animate && !ruhig()) el.animate([{ opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' }); };
-function auftritt(el, dir, teil) {
+function auftritt(el, teil) {
   if (ruhig() || !el.animate) return;
   const aus = 'cubic-bezier(.16,1,.3,1)';
-  let ks = [...el.children].filter(c => !c.hidden);
-  if (teil) ks = ks.slice(ks.findIndex(c => c.matches('.subtabs') || c.querySelector('.subtabs')) + 1);
-  ks.slice(0, 9).forEach((c, i) => c.animate([{ opacity: 0, filter: 'blur(8px)', transform: 'translate3d(' + dir * 22 + 'px,16px,0) scale(.98)' }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }], { duration: 440, delay: i * 36, easing: aus, fill: 'backwards' }));
+  if (!teil) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
   el.querySelectorAll('.g-trend').forEach(p => { const L = p.getTotalLength(); if (L) p.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 950, delay: 140, easing: aus, fill: 'backwards' }); });
   el.querySelectorAll('.g-area, .g-glow, .g-end').forEach(p => p.animate([{ opacity: 0 }, {}], { duration: 520, delay: 520, easing: 'ease-out', fill: 'backwards' }));
   el.querySelectorAll('.g-pos, .g-neg').forEach((p, i) => p.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: 120 + i * 24, easing: aus, fill: 'backwards' }));
@@ -6059,7 +6060,7 @@ function show(v, user) {
   document.querySelectorAll('.tab').forEach(b => { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   paintTop(); paintArt();   // die Frage nach der Art eines Laufs gehört nur zu Cardio
   /* Gezeichnet wird nur der neue Bereich (v105): Die übrigen sind verborgen und werden gezeichnet, wenn sie dran sind. Mit seinen Trainingsdaten braucht ein Wechsel so im Schnitt rund die Hälfte der Zeit (Training selbst bleibt am aufwendigsten). */
-  if (user && view !== was) { foldsShut(); ({ heute: renderHome, routinen: renderPlaner, gewicht: renderWeight, haushalt: renderMoney, training: renderTraining })[view](); ensureLiveTick(); frisch($('#v-' + view), Math.sign(tabFolge().indexOf(view) - tabFolge().indexOf(was))); }
+  if (user && view !== was) { foldsShut(); ({ heute: renderHome, routinen: renderPlaner, gewicht: renderWeight, haushalt: renderMoney, training: renderTraining })[view](); ensureLiveTick(); frisch($('#v-' + view)); }
   if (user) {
     $('#scroll').scrollTop = 0;
     try { if (location.hash.slice(1) !== view) location.hash = view; } catch (e) {}
@@ -6187,7 +6188,7 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('click', e => {
   const sub = e.target.closest && e.target.closest('.subtabs button'), v = sub && sub.closest('.view');
-  if (v) frisch(v, 0, true);
+  if (v) frisch(v, true);
   const a = segVon; segVon = null; if (!a) return;
   const seg = a.seg.isConnected ? a.seg : a.box.querySelectorAll('.seg2')[a.nr], neu = seg && seg.querySelector('[aria-pressed="true"]'), dx = neu ? a.x - neu.getBoundingClientRect().left : 0;
   if (!dx) return;
