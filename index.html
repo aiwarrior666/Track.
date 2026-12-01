@@ -5993,19 +5993,34 @@ function auftritt(el, dir, teil) {
   el.querySelectorAll('.g-area, .g-glow, .g-end').forEach(p => p.animate([{ opacity: 0 }, {}], { duration: 520, delay: 520, easing: 'ease-out', fill: 'backwards' }));
   el.querySelectorAll('.g-pos, .g-neg').forEach((p, i) => p.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: 120 + i * 24, easing: aus, fill: 'backwards' }));
   if (!teil) { const k = document.body.classList, a = k.contains('puls'); k.toggle('puls', !a); k.toggle('puls2', a); }   // zwei gleiche Animationen im Wechsel: startet neu, ohne dass die Seite dafür sofort neu vermessen werden muss
-  el.querySelectorAll('.hero h1 .num').forEach(zaehl);
+  el.querySelectorAll('.hero h1 .num').forEach(n => zaehl(n));
 }
-/* Große Zahl zählt in 0,6 s von 70 % auf ihren Wert. Der Text wird in derselben Schreibweise gesetzt (Punkt je Tausend, Komma, so viele Nachkommastellen wie vorher); am Ende steht wieder genau der Text von vorher. */
-function zaehl(n) {
-  const ziel = n.textContent, m = /^(\D*)(\d[\d.]*)(?:,(\d+))?(\D*)$/.exec(ziel);
-  if (!m) return;
-  const dez = m[3] ? m[3].length : 0, wert = +(m[2].replace(/\./g, '') + (dez ? '.' + m[3] : '')), t0 = performance.now();
-  if (!wert) return;
-  const schritt = t => { const k = Math.min(1, (t - t0) / 600), w = wert * (0.7 + 0.3 * (1 - Math.pow(1 - k, 4)));
-    n.textContent = k < 1 ? m[1] + w.toLocaleString('de-DE', { minimumFractionDigits: dez, maximumFractionDigits: dez }) + m[4] : ziel;
+/* Große Zahl zählt auf ihren Wert: beim Auftritt eines Bereichs in 0,6 s von 70 % aus, sonst vom Wert, der vorher dastand (von). Gesetzt wird in derselben Schreibweise
+   (Punkt je Tausend, Komma, so viele Nachkommastellen wie das Ziel, Minuszeichen des Ziels); am Ende steht wieder genau der gezeichnete Text. */
+const zahlVon = t => { const m = /^(\D*)(\d[\d.]*)(?:,(\d+))?(\D*)$/.exec(t); return m ? { m, dez: m[3] ? m[3].length : 0, w: +(m[2].replace(/\./g, '') + (m[3] ? '.' + m[3] : '')) * (/[−-]/.test(m[1]) ? -1 : 1) } : null; };
+function zaehl(n, von, ms = 600) {
+  const ziel = n.textContent, z = zahlVon(ziel);
+  if (!z) return;
+  if (von == null) von = z.w * 0.7;
+  if (von === z.w) return;
+  const t0 = performance.now(), minus = (/[−-]/.exec(z.m[1]) || ['−'])[0], vor = z.m[1].replace(/[−-]/, '');
+  const text = w => vor + (w < 0 ? minus : '') + Math.abs(w).toLocaleString('de-DE', { minimumFractionDigits: z.dez, maximumFractionDigits: z.dez }) + z.m[4];
+  n.zielText = ziel; n.textContent = text(von);   // sofort, noch vor dem nächsten Bild: Sonst blitzt der Endwert ein Bild lang auf. zielText: Der Beobachter unten merkt sich den Wert, nicht den Zwischenstand.
+  const schritt = t => { const k = Math.max(0, Math.min(1, (t - t0) / ms));   // das erste Bild kann einen Zeitstempel vor t0 tragen: nie unter 0
+    n.textContent = k < 1 ? text(von + (z.w - von) * (1 - Math.pow(1 - k, 4))) : ziel;
     if (k < 1 && n.isConnected) requestAnimationFrame(schritt); };
   requestAnimationFrame(schritt);
 }
+/* Große Zahl rollt: Ändert sie sich, weil etwas eingetragen wurde oder ein anderer Monat gezeigt wird (Pfeil oder Wisch; bis v160 nur dort), zählt sie in 0,45 s vom alten auf den neuen Wert,
+   statt zu springen: So sieht man, was der Eintrag bewirkt.
+   Je Bereich merkt sich ein Beobachter den letzten Wert. Er sieht nur, dass der Bereich neu gezeichnet wurde (seine Kinder), nicht das Zählen selbst, das tiefer im Baum schreibt.
+   Beim Auftritt (Klasse neu) zählt schon auftritt(); verborgene Bereiche merken sich nur den Wert. */
+const zahlAlt = {};
+VIEWS.forEach(v => { const el = $('#v-' + v); new MutationObserver(() => {
+  const n = el.querySelector('.hero h1 .num'), z = n && zahlVon(n.zielText || n.textContent), alt = zahlAlt[v];
+  zahlAlt[v] = z ? z.w : null;
+  if (z && alt != null && alt !== z.w && !el.hidden && !el.classList.contains('neu') && !ruhig()) zaehl(n, alt, 450);
+}).observe(el, { childList: true }); });
 /* Leiste unten nach den eingeschalteten Bereichen (v125): abgeschaltete fehlen, --n ist ihre Zahl (Breite der Kapsel und der Linse).
    Mit einem einzigen Bereich gibt es keine Leiste (body.solo): Eine Leiste mit einem Knopf führt nirgends hin. */
 function leiste() {
@@ -6146,25 +6161,6 @@ document.addEventListener('pointermove', e => { if (scrubOn && scrubOn.isConnect
 
 /* ---------- Feinschliff ---------- */
 /* Linie unter der Kopfzeile erst, wenn Inhalt darunter durchläuft */
-/* Beim Blättern (Pfeil oder Wisch) zählt die große Zahl kurz vom alten zum neuen Wert. Nicht bei „Bewegung reduzieren“. */
-const numOf = el => { const m = el && /^(−?)([\d.]+)(?:,(\d+))?$/.exec(el.textContent.trim()); return m ? { v: (m[1] ? -1 : 1) * Number(m[2].replace(/\./g, '') + '.' + (m[3] || '0')), dec: (m[3] || '').length } : null; };
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('.mnav [data-m]'), box = b && b.closest('.view');
-  if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const from = numOf(box.querySelector('.hero .num'));
-  setTimeout(() => {
-    const el = box.querySelector('.hero .num'), to = numOf(el), end = el && el.textContent, t0 = performance.now();
-    if (!from || !to || from.v === to.v) return;
-    const step = now => {
-      if (!el.isConnected) return;
-      const k = Math.min(1, (now - t0) / 320), v = from.v + (to.v - from.v) * (1 - Math.pow(1 - k, 3));
-      el.textContent = k < 1 ? (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('de-DE', { minimumFractionDigits: to.dec, maximumFractionDigits: to.dec }) : end;
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, 0);
-}, true);
-
 /* Umschalter (.seg2): Die Markierung gleitet von der alten zur neuen Seite. Vor dem Tipp wird gemerkt, wo sie steht; nach dem Tipp (die Ansicht ist dann meist neu gezeichnet)
    startet die neue Markierung von dort. Der zweite Lauscher hängt am Dokument und kommt deshalb nach denen der Bereiche, aber noch vor dem nächsten Bild.
    Dazu: Wechselt oben der Teil eines Bereichs (Cardio/Gym, Notizen/Arbeit/Uni), wachsen die Balken wie beim Öffnen des Bereichs. */

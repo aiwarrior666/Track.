@@ -33,15 +33,25 @@ lauf(async () => {
   P.ok('nach oben aus der Leiste gezogen (mehr als 60 px über ihr): Es wechselt nichts, die Linse geht zurück', (await sicht()) === 'haushalt' && await page.evaluate(() => document.querySelector('.tabs-in').style.getPropertyValue('--i') === '3'));
   await page.click('.tab[data-view="routinen"]');
 
-  // --- Große Zahl zählt beim Wechsel des Bereichs hoch (Entwurf „Aurora“, zaehl()): Bild für Bild mitgelesen. Sie beginnt bei 70 % ihres Werts, wird nie größer als der Wert
-  //     und am Ende steht wieder genau der Text, den die Ansicht gezeichnet hat (gelesen im selben Augenblick wie der Tipp, bevor das erste Bild kommt).
-  const zaehlt = await page.evaluate(() => new Promise(fertig => {
-    document.querySelector('.tab[data-view="haushalt"]').click();
-    const n = document.querySelector('#v-haushalt .hero h1 .num'), ziel = n.textContent, wert = t => +t.replace(/\./g, '').replace(',', '.'), texte = [], t0 = performance.now();
-    const lies = () => { if (texte[texte.length - 1] !== n.textContent) texte.push(n.textContent); if (performance.now() - t0 < 900) requestAnimationFrame(lies); else fertig({ ziel, texte, wert: texte.map(wert) }); };
-    requestAnimationFrame(lies); }));
-  P.ok('große Zahl zählt hoch: beginnt unter ihrem Wert (ab 70 %), steigt nur, endet genau beim gezeichneten Text', zaehlt.texte.length > 3 && zaehlt.wert[0] >= 0.69 * zaehlt.wert[zaehlt.wert.length - 1] && zaehlt.wert[0] < zaehlt.wert[zaehlt.wert.length - 1]
-    && zaehlt.wert.every((w, i) => i === 0 || w >= zaehlt.wert[i - 1]) && zaehlt.texte[zaehlt.texte.length - 1] === zaehlt.ziel && /^[\d.]+$/.test(zaehlt.ziel), JSON.stringify([zaehlt.ziel, zaehlt.texte.slice(0, 3), zaehlt.texte.length]));
+  // --- Große Zahl zählt beim Wechsel des Bereichs hoch (Entwurf „Aurora“, zaehl()): Bild für Bild mitgelesen. Sie beginnt bei 70 % ihres Werts, steigt nur und endet genau bei dem Wert,
+  //     den Heute für denselben Monat zeigt („1.157 € übrig“ in der Übersicht: eine zweite Stelle, die nicht zählt).
+  await page.click('.tab[data-view="heute"]'); await page.waitForTimeout(800);
+  const uebrig = (await text(page, '#v-heute .ov:has(.ic.haushalt) .v')).replace(/[^\d.,−-]/g, '');
+  const lesen = tipp => page.evaluate(q => new Promise(fertig => {
+    const wert = t => +t.replace(/\./g, '').replace(',', '.').replace('−', '-'), alt = wert(document.querySelector('#v-haushalt .hero h1 .num').textContent);
+    document.querySelector(q).click();
+    const n = document.querySelector('#v-haushalt .hero h1 .num'), texte = [], t0 = performance.now();   // gelesen wird ab dem ersten Bild nach dem Tipp
+    const lies = () => { if (texte[texte.length - 1] !== n.textContent) texte.push(n.textContent); if (performance.now() - t0 < 900) requestAnimationFrame(lies); else fertig({ alt, texte, w: texte.map(wert), ende: texte[texte.length - 1] }); };
+    requestAnimationFrame(lies); }), tipp);
+  const zaehlt = await lesen('.tab[data-view="haushalt"]'), zEnde = zaehlt.w[zaehlt.w.length - 1];
+  P.ok('große Zahl zählt hoch: beginnt bei 70 % ihres Werts, steigt nur, endet genau beim Wert aus der Übersicht auf Heute', zaehlt.texte.length > 3 && Math.abs(zaehlt.w[0] - 0.7 * zEnde) <= 1 && zaehlt.w.every((w, i) => i === 0 || w >= zaehlt.w[i - 1]) && zaehlt.ende === uebrig && /^[\d.]+$/.test(uebrig),
+    JSON.stringify([uebrig, zaehlt.texte.slice(0, 3), zaehlt.texte.length]));
+  // --- Große Zahl rollt vom alten auf den neuen Wert, wenn sich die Ansicht ändert (hier: Tipp auf „Monat davor“ im Budget, dann zurück). Sie beginnt beim alten Wert (kein Aufblitzen des neuen),
+  //     bewegt sich Bild für Bild nur in eine Richtung und endet beim neuen; zurückgeblättert endet sie wieder genau beim Wert aus der Übersicht auf Heute.
+  const hin = await lesen('#v-haushalt .mnav [data-m="prev"]'), hEnde = hin.w[hin.w.length - 1], ri = Math.sign(hEnde - hin.alt);
+  P.ok('große Zahl rollt beim Monatswechsel: beginnt beim alten Wert, läuft nur in eine Richtung zum neuen', hin.alt === zEnde && hEnde !== hin.alt && hin.w.length > 3 && hin.w[0] === hin.alt && hin.w.every((w, i) => i === 0 || (w - hin.w[i - 1]) * ri >= 0), JSON.stringify([hin.alt, hin.w.slice(0, 4), hEnde, hin.w.length]));
+  const her = await lesen('#v-haushalt .mnav [data-m="next"]');
+  P.ok('zurückgeblättert: beginnt beim Wert des Vormonats und endet genau beim Wert aus der Übersicht', her.w[0] === hEnde && her.ende === uebrig, JSON.stringify([her.w[0], her.ende]));
   await page.click('.tab[data-view="routinen"]');
 
   // --- Zwischen Monaten wischen (Budget) ---
