@@ -74,8 +74,8 @@
   --display:"Outfit",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
   --round:var(--display);
-  /* Bewegung: ein Satz Kurven und Dauern für alles (kommt an = aus, geht = ein, Feder für Dinge, die dem Finger folgen) */
-  --aus:cubic-bezier(.16,1,.3,1); --feder:cubic-bezier(.3,1.35,.45,1); --ein:cubic-bezier(.4,0,.7,.2);
+  /* Bewegung: zwei Kurven für alles (--aus: kommt an und rollt aus; --feder: federt leicht nach) */
+  --aus:cubic-bezier(.16,1,.3,1); --feder:cubic-bezier(.3,1.35,.45,1);
   --r-karte:24px; --r-teil:16px;
   color-scheme:light;
 }
@@ -757,7 +757,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 /* Reserve nach einem Satz: eine Frage, fünf gleich breite Kapseln */
 .l-resv{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(238,241,248,.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);animation:glasAn .34s cubic-bezier(.22,.8,.24,1) both}
 .l-resv.weg{animation:glasAus .26s cubic-bezier(.4,0,.6,1) forwards;pointer-events:none}
-@media (prefers-color-scheme:dark){.l-resv{background:rgba(0,0,0,.5)}}
+@media (prefers-color-scheme:dark){.l-resv{background:rgba(4,6,12,.55)}}
 .l-resv-in{width:100%;max-width:300px;text-align:center;animation:rvInhalt .36s .04s cubic-bezier(.2,.9,.25,1) both}
 .l-resv.weg .l-resv-in{animation:rvInhaltAus .18s cubic-bezier(.4,0,1,1) forwards}
 .l-resv-k{margin:0 0 14px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
@@ -1177,6 +1177,10 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 /* Symbole der Einstellungen: dieselbe Rundung und dasselbe Licht von oben wie die Symbole auf Heute */
 .es-nav .ei{border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 14px 12px -10px rgba(255,255,255,.3)}
 .sch .sw::after{transition:transform .3s var(--feder)}
+/* Trend einer Übung nicht nur über die Farbe: steigt = Dreieck nach oben, fällt = Dreieck nach unten, steht = Punkt */
+.td.up,.td.down{width:10px;height:9px;border-radius:0}
+.td.up{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.td.down{clip-path:polygon(0 0,100% 0,50% 100%)}
 /* Symbol der leeren Seite: gefüllt in den Farben des Bereichs, wie die Symbole auf Heute */
 .empty .e-ic{background:linear-gradient(135deg,color-mix(in srgb,var(--amb-c) 78%,#fff),var(--amb-c) 55%,color-mix(in srgb,var(--amb-c) 80%,#000));color:var(--ic-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 44px -6px color-mix(in srgb,var(--amb-c) 70%,transparent)}
 .primary:active{filter:brightness(1.12)}
