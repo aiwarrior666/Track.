@@ -6746,7 +6746,7 @@ setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
 
 loadLocal();
 /* Seine Pläne und ihre Übungen stehen in der App selbst (Block start-gym, geschrieben von tests/historie.js) und werden einmal je Stand eingelesen:
-   Er wollte nichts von Hand einlesen müssen (24.11.). Von v89 bis v111 standen dort auch seine Einheiten seit 2022; seit v112 nicht mehr (siehe neuStart).
+   Er wollte nichts von Hand einlesen müssen (24.11.). Von v89 bis v111 standen dort auch seine Einheiten seit 2022; seit v112 nicht mehr.
    Gleiche Übungen und Pläne werden ergänzt, nicht verdoppelt. Der Merker takt.start trägt den eingelesenen Stand: Löscht oder ändert er danach etwas, kommt es nicht zurück.
    Der Stand im Block bleibt „2026-11-20“, damit sein iPhone nichts noch einmal einliest. */
 (function startGym() {
@@ -6773,27 +6773,8 @@ loadLocal();
   }
   if (gab) try { localStorage.setItem('takt.sortiert', '1'); } catch (e) {}
 })();
-/* Neu beginnen (v112, sein Auftrag vom 25.11.: „alle früheren Einheiten doch löschen. alles ab Montag diese Woche neu beginnen, damit ich cleanen Fortschritt sehe,
-   sonst buggt es wegen Gewichtsänderungen und Ausführung anders“): einmal je Gerät (Merker takt.neu) gehen alle Einheiten vor Montag, 23.11.2026, samt Dauer, Übersprungenem und Werten der Uhr,
-   dazu die Übungen, die danach in keinem Plan, keiner Einheit und keinem laufenden Training mehr vorkommen. Pläne, ihre Übungen (mit Bereich, Schritt, Gruppe) und alles ab dem 23.11. bleiben.
-   Was geht, liegt als Kopie in takt.gymAlt auf dem Gerät (nicht in der Sicherung): der einzige Weg zurück, falls er es bereut. Gelingt die Kopie nicht, wird nichts gelöscht.
-   Nicht im ferngesteuerten Browser, wie startGym: Die Testdaten liegen oft vor diesem Tag. */
-(function neuStart() {
-  const AB = '2026-11-23';
-  if (navigator.webdriver) return;
-  try {
-    if (localStorage.getItem('takt.neu') === AB) return;
-    const neu = clone(K), weg = {};
-    ['log', 'meta', 'aus', 'uhr'].forEach(g => { for (const d in (neu[g] || {})) if (d < AB) { if (neu[g][d]) (weg[g] = weg[g] || {})[d] = neu[g][d]; delete neu[g][d]; } });
-    const bleibt = new Set();
-    for (const id in (neu.plans || {})) if (neu.plans[id]) neu.plans[id].items.forEach(it => bleibt.add(it.id));
-    for (const d in neu.log) for (const id in (neu.log[d] || {})) if (neu.log[d][id]) bleibt.add(id);
-    if (neu.live) neu.live.items.forEach(it => bleibt.add(it.id));
-    for (const id in neu.ex) if (!bleibt.has(id)) { if (neu.ex[id]) (weg.ex = weg.ex || {})[id] = neu.ex[id]; delete neu.ex[id]; }
-    if (Object.keys(weg).length) { localStorage.setItem('takt.gymAlt', JSON.stringify(weg)); K = normK(neu); saveLocal(); }
-    localStorage.setItem('takt.neu', AB);
-  } catch (e) {}
-})();
+/* Neu beginnen (v112 bis v165, sein Auftrag vom 25.11.): Einmal je Gerät gingen alle Gym-Einheiten vor dem 23.11.2026 (Merker takt.neu, Kopie in takt.gymAlt auf dem Gerät).
+   Seit v166 ausgebaut: Auf seinem Gerät ist es gelaufen, und ein Lösch-Schritt soll nicht dauerhaft im Start stehen. Merker und Kopie bleiben liegen. */
 if (tBand) saveLocal();   // Läufe vom Laufband wurden beim Laden verworfen: gleich speichern, damit sie auch im Speicher gelöscht sind
 cleanCats();
 leiste();
