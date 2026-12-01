@@ -10,8 +10,8 @@ extension Color {
 /// Farben wie in der Web-App (dunkel und hell), seit 2.1 die des Designs „Aurora“ (v161): Nachtblau, bläuliches Glas, Schiefergrau.
 struct Farben {
     let seite, grund, schrift, blass, blau, gruen, orange, lila, rot, spur: Color
-    /// Stärke der Lichter hinter der Seite (--amb-k)
-    let licht: Double
+    /// Licht hinter der Seite: Farbe und Stärke wie --licht und --amb-k der App
+    let schein: Color
     init(dunkel: Bool) {
         seite = Color(dunkel ? 0x04060C : 0xEEF1F8)
         grund = Color(dunkel ? 0x111525 : 0xFFFFFF)
@@ -23,15 +23,15 @@ struct Farben {
         lila = Color(dunkel ? 0xC084FC : 0x9333EA)
         rot = Color(dunkel ? 0xFF5A50 : 0xC8001A)
         spur = dunkel ? Color(0x96A5FF).opacity(0.15) : Color(0xE6EAF3)
-        licht = dunkel ? 0.42 : 0.15
+        schein = Color(dunkel ? 0xA9B8FF : 0xFFFFFF).opacity(dunkel ? 0.15 : 0.7)
     }
 }
 
 /// Titel und Zahlen in Outfit wie in der App (Dateien in ios/Schrift, in beiden Zielen als UIAppFonts). Fehlt die Schrift, nimmt iOS die Systemschrift.
 func outfit(_ groesse: CGFloat, fett: Bool = true) -> Font { .custom(fett ? "Outfit-SemiBold" : "Outfit-Regular", fixedSize: groesse) }
 
-/// Grund der Widgets (ab 2.1, sein Wort vom 1.12.: „Widgets an App anpassen“): wie die Seite der App, mit zwei Lichtern von oben in einer Farbfamilie, Blau und rechts Indigo (2.1 hatte rechts Orange; sein Wort am Gerät: „Teilung von Blau und Gelb, zu viel Mischfarbe“).
-/// Bis 2.0 schwarz wie Apples eigene Widgets (sein Wunsch vom 25.11., überholt).
+/// Grund der Widgets (ab 2.1, sein Wort vom 1.12.: „Widgets an App anpassen“): wie die Seite der App. Seit 2.3 mit einem ruhigen neutralen Licht von oben wie die App v164
+/// (2.1 Blau mit Orange, 2.2 Blau mit Indigo; sein Wort: „überleg dir was Besseres als diese Farben einblenden“). Bis 2.0 schwarz wie Apples eigene Widgets.
 struct WidgetGrund: View {
     let f: Farben
 
@@ -40,8 +40,7 @@ struct WidgetGrund: View {
             let b = g.size.width, h = max(g.size.height, 1)
             ZStack {
                 f.seite
-                RadialGradient(colors: [f.blau.opacity(f.licht), .clear], center: UnitPoint(x: 0.28, y: -0.3 * b / h), startRadius: 0, endRadius: 1.0 * b)
-                RadialGradient(colors: [Color(0x4F46E5).opacity(f.licht * 0.7), .clear], center: UnitPoint(x: 1.08, y: -0.24 * b / h), startRadius: 0, endRadius: 0.62 * b)
+                RadialGradient(colors: [f.schein, .clear], center: UnitPoint(x: 0.5, y: -0.36 * b / h), startRadius: 0, endRadius: 1.1 * b)
             }
         }
     }
