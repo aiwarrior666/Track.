@@ -25,7 +25,7 @@ struct TrackApp: App {
                 ZStack {
                     WebView()
                         .ignoresSafeArea()
-                        .background(Color("Startfarbe"))   // wie das Startbild: dunkel schwarz, hell wie die Seite (bis 0.9 ein bläuliches Dunkel)
+                        .background(Color("Startfarbe"))   // wie das Startbild und der Grund der Seite (seit v161 Nachtblau)
                     if let art = lage.schnell { Schnelleingabe(art: art) }
                 }
                 // Eigene Adresse der App: trackpunkt://schnell/notiz (oder ausgabe) zeigt nur die Schnelleingabe, z. B. aus dem Widget;
@@ -34,6 +34,12 @@ struct TrackApp: App {
                     if adresse.host == "schnell", let art = Schnell(rawValue: adresse.lastPathComponent) {
                         Schnell.freiraeumen()
                         lage.schnell = art
+                    } else if adresse.host == "kalender" {
+                        // Datum im großen Widget (ab 2.1): weiter zu Apples Kalender am heutigen Tag. Beim Kaltstart kann der erste Versuch zu früh kommen, deshalb ein zweiter.
+                        guard let ziel = URL(string: "calshow:\(Date().timeIntervalSinceReferenceDate)") else { return }
+                        UIApplication.shared.open(ziel) { ok in
+                            if !ok { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { UIApplication.shared.open(ziel) } }
+                        }
                     } else {
                         Halter.wartend = adresse
                         NotificationCenter.default.post(name: Halter.eingang, object: nil)

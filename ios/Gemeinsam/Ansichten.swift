@@ -9,9 +9,9 @@ extension Color {
 
 /// Farben wie in der Web-App (dunkel und hell). Dunkel seit 1.0 schwarz mit neutralem Grau, wie die Web-App seit v87.
 struct Farben {
-    let seite, grund, widget, schrift, blass, blau, gruen, orange, lila, spur: Color
+    let seite, grund, widget, schrift, blass, blau, gruen, orange, lila, rot, spur: Color
     init(dunkel: Bool) {
-        seite = Color(dunkel ? 0x000000 : 0xF2F2F7)
+        seite = Color(dunkel ? 0x04060C : 0xEEF1F8)
         grund = Color(dunkel ? 0x1C1C1E : 0xFFFFFF)
         // Grund des Widgets (1.1, sein Wunsch nach seinem Bildschirmfoto vom 25.11.: „wie das darunter von Apple“, das Kalender-Widget): schwarz wie Apples eigene Widgets,
         // iOS legt sein Glas mit der hellen Kante oben selbst darüber. Bis 1.0 war es #1C1C1E und wirkte darunter deutlich grauer als die Widgets von Apple.
@@ -22,6 +22,7 @@ struct Farben {
         gruen = Color(dunkel ? 0x30D158 : 0x248A3D)
         orange = Color(dunkel ? 0xFF9F0A : 0xF08C00)
         lila = Color(dunkel ? 0xBF5AF2 : 0xAF52DE)
+        rot = Color(dunkel ? 0xFF453A : 0xFF3B30)
         spur = Color(dunkel ? 0x2C2C2E : 0xE9E9EE)
     }
 }
@@ -166,16 +167,18 @@ func farbeAus(_ text: String?, _ sonst: Color) -> Color {
 /// darunter die Termine von heute bis übermorgen wie in Apples Kalender-Widget „Liste“: je Tag eine kleine Überschrift, je Termin ein Strich in der Farbe
 /// seines Kalenders, Titel und Uhrzeit. Ein Termin von heute verschwindet, sobald er vorbei ist. Was nicht mehr passt, zählt „+ n weitere“.
 /// Knöpfe: „+ Notiz“ und „+ Ausgabe“ über den Notizen (Schnelleingabe), „+ Termin“ über den Terminen (Blatt in der App); ein Tipp auf die Termine öffnet die Übersicht in der App.
+/// Ab 2.1 (sein Wunsch vom 1.12. mit Bild von Apples Widget „Als Nächstes“): über den Terminen das Datum wie bei Apple (Wochentag rot, Tag groß), ein Tipp darauf öffnet Apples Kalender.
+/// Die Termine von heute stehen deshalb ohne Überschrift direkt darunter, die anderen Tage in Großbuchstaben.
 struct TagAnsicht: View {
     let notizen: [Stand.Notiz]
     let termine: [WidgetTermin]?
     let jetzt: Date
     let f: Farben
 
-    private enum Zeile: Hashable { case tag(String, Bool), termin(WidgetTermin, String), mehr(Int), leer(String) }
+    private enum Zeile: Hashable { case tag(String), termin(WidgetTermin, String), mehr(Int), leer(String) }
 
-    /// Höhen in Punkten. Platz für die Termine: groß auf dem iPhone 12 Pro 354 Punkte hoch, abzüglich Rand (2 × 16), Notizen (26 + 4 × 27), Linie (17) und Kopf (26).
-    private let platz: CGFloat = 145, hTag: CGFloat = 19, hTermin: CGFloat = 22, hMehr: CGFloat = 17
+    /// Höhen in Punkten. Platz für die Termine: groß auf dem iPhone 12 Pro 354 Punkte hoch, abzüglich Rand (2 × 16), Notizen (26 + 4 × 27), Linie (17) und Kopf mit Datum (45).
+    private let platz: CGFloat = 126, hTag: CGFloat = 19, hTermin: CGFloat = 22, hMehr: CGFloat = 17
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -201,7 +204,18 @@ struct TagAnsicht: View {
             }
             .frame(height: 134, alignment: .topLeading)
             Rectangle().fill(f.spur).frame(height: 0.5).padding(.vertical, 8)
-            kopf("Kalender", [("Termin", "trackpunkt://schnell/termin", f.blau)])
+            HStack(alignment: .top, spacing: 6) {
+                // Ein Widget kann nur die eigene App öffnen: Die App reicht trackpunkt://kalender an Apples Kalender weiter
+                Link(destination: URL(string: "trackpunkt://kalender")!) {
+                    VStack(alignment: .leading, spacing: -2) {
+                        Text(TagAnsicht.wochentag.string(from: jetzt).uppercased()).font(.system(size: 11, weight: .semibold)).foregroundColor(f.rot)
+                        Text(String(Calendar.current.component(.day, from: jetzt))).font(.system(size: 28)).foregroundColor(f.schrift)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                widgetKnopf("Termin", "trackpunkt://schnell/termin", f.blau, f)
+            }
+            .frame(height: 45, alignment: .top)
             Link(destination: URL(string: "trackpunkt://neu/kalender")!) {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(zeilen().enumerated()), id: \.offset) { zeile($0.element) }
@@ -223,8 +237,8 @@ struct TagAnsicht: View {
 
     @ViewBuilder private func zeile(_ z: Zeile) -> some View {
         switch z {
-        case .tag(let name, let heute):
-            Text(name).font(.system(size: 11.5, weight: .semibold)).foregroundColor(heute ? f.blau : f.blass)
+        case .tag(let name):
+            Text(name.uppercased()).font(.system(size: 11, weight: .semibold)).foregroundColor(f.blass)
                 .frame(height: hTag, alignment: .bottomLeading).padding(.bottom, 2)
         case .termin(let t, let zeit):
             HStack(spacing: 7) {
@@ -255,7 +269,7 @@ struct TagAnsicht: View {
             let heute = alle.filter { $0.s < b && $0.e > a && (i > 0 || $0.g || $0.e > n) }
                 .sorted { ($0.g ? 0 : 1, $0.s) < ($1.g ? 0 : 1, $1.s) }
             guard !heute.isEmpty else { continue }
-            var block: [Zeile] = [.tag(namen[i], i == 0)]
+            var block: [Zeile] = i == 0 ? [] : [.tag(namen[i])]
             for t in heute {
                 let zeit: String
                 if t.g || (t.s <= a && t.e >= b) { zeit = "ganztägig" }
