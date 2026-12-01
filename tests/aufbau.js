@@ -120,7 +120,7 @@ lauf(async () => {
     fehler.forEach(f => P.ok(f + b, false));
     // Leere Seiten: Symbol in der Kennfarbe des Bereichs (Planer blau wie der Plus-Knopf, die anderen jeweils eigen)
     const leer = await oeffnen({ breite });
-    const farbe = async v => { await bereich(leer.page, v); await leer.page.waitForTimeout(150); return leer.page.evaluate(q => getComputedStyle(document.querySelector(q + ' .empty .e-ic')).color, '#v-' + v); };
+    const farbe = async v => { await bereich(leer.page, v); await leer.page.waitForTimeout(150); return leer.page.evaluate(q => (/rgb\([^)]*\)/.exec(getComputedStyle(document.querySelector(q + ' .empty .e-ic')).backgroundImage) || [''])[0], '#v-' + v); };   // Entwurf „Aurora“: Das Symbol ist gefüllt, die Kennfarbe ist die erste Farbe seines Verlaufs (bis v160 die Farbe des Zeichens)
     const lf = { planer: await farbe('routinen'), gewicht: await farbe('gewicht'), finanzen: await farbe('haushalt'), training: await farbe('training'), plus: await leer.page.evaluate(() => getComputedStyle(document.querySelector('#add')).color) };
     P.ok('leere Seiten tragen die Farbe ihres Bereichs' + b, lf.planer === lf.plus && new Set([lf.planer, lf.gewicht, lf.finanzen, lf.training]).size === 4, JSON.stringify(lf));
     await leer.browser.close();
