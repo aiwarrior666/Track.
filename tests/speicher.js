@@ -35,5 +35,21 @@ lauf(async () => {
   await einstellungen(B.page);
   P.enthaelt('das Einlesen wird in den Einstellungen bestätigt', await text(B.page, '#bk-msg'), ['Sicherung eingelesen']);
   await B.browser.close();
-  await P.ende(browser, fehler.concat(B.fehler));
+
+  /* Speichern scheitert (v166; nachgestellt: der Speicher nimmt takt.v1 nicht mehr an, wie bei vollem Speicher): Der Eintrag steht da, ein Hinweis sagt, dass er nicht gespeichert ist */
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await page.evaluate(() => { const alt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'takt.v1') throw new DOMException('voll', 'QuotaExceededError'); return alt.call(this, k, v); }; });
+  await bereich(page, 'gewicht'); await page.click('#add'); await page.fill('#w-val', '81,5'); await page.click('#w-save'); await page.waitForTimeout(250);
+  P.ok('Speichern scheitert: der Eintrag steht da, im Speicher fehlt er', (await text(page, '#v-gewicht')).includes('81,5') && !JSON.stringify((await gespeichert(page)).W).includes('81.5'));
+  P.ok('Speichern scheitert: ein Hinweis sagt es', (await page.isVisible('#toast')) && (await text(page, '#toast span')) === 'Speichern ging nicht. Bitte jetzt eine Sicherung speichern.', await text(page, '#toast'));
+
+  /* Unlesbarer Stand (v166): Die App startet leer; der rohe Text liegt danach unter takt.v1.kaputt und bleibt dort, auch wenn die erste Eingabe takt.v1 neu schreibt */
+  const C = await oeffnen(), kaputt = stand.slice(0, stand.length - 20);
+  await C.page.evaluate(t => localStorage.setItem('takt.v1', t), kaputt); await C.page.reload(); await C.page.waitForTimeout(300);
+  P.ok('unlesbarer Stand: liegt nach dem Start unter takt.v1.kaputt', (await C.page.evaluate(() => localStorage.getItem('takt.v1.kaputt'))) === kaputt);
+  await bereich(C.page, 'gewicht'); await C.page.click('#add'); await C.page.fill('#w-val', '82'); await C.page.click('#w-save'); await C.page.waitForTimeout(250);
+  P.ok('… und bleibt dort nach der ersten Eingabe', (await C.page.evaluate(() => localStorage.getItem('takt.v1.kaputt'))) === kaputt && (await gespeichert(C.page)).W.entries && Object.values((await gespeichert(C.page)).W.entries).includes(82));
+  P.ok('ein lesbarer Stand legt nichts unter takt.v1.kaputt ab (26-mal geladen)', (await page.evaluate(() => localStorage.getItem('takt.v1.kaputt'))) === null);
+  await C.browser.close();
+  await P.ende(browser, fehler.concat(B.fehler, C.fehler));
 });

@@ -1920,13 +1920,19 @@ const tName = () => !istAn('cardio') ? 'Gym' : !istAn('kraft') ? 'Cardio' : 'Tra
 
 const LS = 'takt.v1';
 function loadLocal() {
+  let roh = null;
   try {
-    const o = JSON.parse(localStorage.getItem(LS) || 'null');
+    roh = localStorage.getItem(LS);
+    const o = JSON.parse(roh || 'null');
     if (o && o.S && Array.isArray(o.S.routines)) { S = normApp(o.S); LY = (o.LY && typeof o.LY === 'object') ? o.LY : {}; W = normW(o.W); T = normT(o.T); K = normK(o.K); N = normN(o.N); E = normE(o.E); MF = normMF(o.MF); MY = {}; if (o.MY && typeof o.MY === 'object') for (const y in o.MY) if (/^\d{4}$/.test(y)) MY[y] = normMY(o.MY[y]); return true; }
   } catch (e) {}
+  /* Unlesbarer Stand (v166): Die App startet leer, und die erste Eingabe überschriebe ihn. Vorher bleibt der rohe Text unter takt.v1.kaputt liegen, der einzige Weg zurück. */
+  try { if (roh) localStorage.setItem(LS + '.kaputt', roh); } catch (e) {}
   return false;
 }
-function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) {} toastOff(); hSoon(); sMerk(); }
+/* Scheitert das Speichern (Speicher voll), sagt es ein Hinweis (v166): Sonst stünde der Eintrag da und wäre nach dem nächsten Start weg. Die Sicherung von selbst geht trotzdem hinaus.
+   Der Hinweis kommt erst nach dem Tipp: Schließt der gerade ein Blatt, läge er sonst im Blatt und ginge mit ihm weg. */
+function saveLocal() { let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; } toastOff(); hSoon(); sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
 
 /* Routinen (v1 bis v74) zeigt die App seit v75 nicht mehr (Wunsch des Nutzers). S und LY werden nur noch geladen, gespeichert und gesichert,
    damit nichts verloren geht; ein Timer, der beim Umstieg lief, endet dabei. */
@@ -6153,6 +6159,11 @@ function toastOff() {
   toastEl.classList.add('weg'); toastWegT = setTimeout(weg, 180);
 }
 function toastZeig() { clearTimeout(toastWegT); toastEl.classList.remove('weg'); toastEl.hidden = false; }
+/* Hinweis ohne „Rückgängig“, einige Sekunden lang; in einem offenen Blatt liegt er im Blatt (siehe unten) */
+function melde(t) {
+  toastOff(); toastEl.firstElementChild.textContent = t; toastEl.classList.add('nur');
+  (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl); toastZeig(); meldT = setTimeout(toastOff, 6000);
+}
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[id$="-del"], [data-vdel], [data-undo]'); if (!b) return;
   let before = null; try { before = localStorage.getItem(LS); } catch (x) {}
@@ -6731,10 +6742,7 @@ if (HUELLE) window.TrackHuelle = {
     if (t && neu.recht !== 'fehlt' && !document.querySelector('dialog[open]')) openTe(null, 0, t);
   },
   /* Der Kalender hat einen Termin nicht angenommen: Grund im Wortlaut, einige Sekunden lang */
-  terminFehler(t) {
-    toastOff(); toastEl.firstElementChild.textContent = 'Termin nicht gespeichert: ' + String(t).slice(0, 140); toastEl.classList.add('nur');
-    (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl); toastZeig(); meldT = setTimeout(toastOff, 6000);
-  },
+  terminFehler(t) { melde('Termin nicht gespeichert: ' + String(t).slice(0, 140)); },
   laeufe(list) { return healthRuns(list); },
   /* Aus Apple Health (iPhone-App ab 2.0): Gym-Einheiten von der Uhr (wie gymUhr) und Gewichte aus anderen Apps */
   gyms(list) { (Array.isArray(list) ? list : []).forEach(gymUhr); },
