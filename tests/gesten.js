@@ -13,12 +13,14 @@ lauf(async () => {
 
   // --- Wechsel des Bereichs (v105, sein „ganz kurzer Mikro-Reset, als würde es neu laden“): nichts blendet ein, weder beim Tipp noch 0,7 s später, wenn die Klasse neu geht.
   //     Gemessen wird Bild für Bild eine Sekunde lang: Der Bereich und sein erstes Teil bleiben die ganze Zeit voll sichtbar. Bis v104 fiel der Bereich nach 0,7 s auf rund 0,4.
-  const ruhig = sel => page.evaluate(q => new Promise(fertig => { const v = document.querySelector(q), t0 = performance.now(); let min = 1;
-    const lies = () => { min = Math.min(min, +getComputedStyle(v).opacity, +getComputedStyle(v.firstElementChild).opacity); if (performance.now() - t0 < 1000) requestAnimationFrame(lies); else fertig(min); };
-    lies(); }), sel);
-  await page.click('.tab[data-view="gewicht"]'); const minG = await ruhig('#v-gewicht');
-  await page.click('.tab[data-view="routinen"]'); const minP = await ruhig('#v-routinen');
-  P.ok('Bereich wechseln: nichts blendet ein, auch nicht 0,7 s später', minG === 1 && minP === 1, minG + ' · ' + minP);
+  //     Entwurf „Aurora“ (Design-Lauf 1.12.2026): Beim Wechsel steigen die Teile einmal auf (auftritt(), das erste Teil ist nach 0,44 s da). Gemessen wird deshalb ab 0,5 s:
+  //     Ein zweites Einblenden, auch 0,7 s nach dem Tipp, darf es weiter nicht geben; der Bereich selbst (die Ansicht) bleibt von Anfang an voll sichtbar.
+  const ruhig = (sel, ab = 0) => page.evaluate(([q, ab]) => new Promise(fertig => { const v = document.querySelector(q), t0 = performance.now(); let min = 1;
+    const lies = () => { const t = performance.now() - t0; min = Math.min(min, +getComputedStyle(v).opacity, t < ab ? 1 : +getComputedStyle(v.firstElementChild).opacity); if (t < ab + 1000) requestAnimationFrame(lies); else fertig(min); };
+    lies(); }), [sel, ab]);
+  await page.click('.tab[data-view="gewicht"]'); const minG = await ruhig('#v-gewicht', 500);
+  await page.click('.tab[data-view="routinen"]'); const minP = await ruhig('#v-routinen', 500);
+  P.ok('Bereich wechseln: der Bereich selbst blendet nie ein, seine Teile steigen einmal auf und danach blendet nichts ein zweites Mal ein, auch nicht 0,7 s später', minG === 1 && minP === 1, minG + ' · ' + minP);
 
   // --- Zwischen Monaten wischen (Budget) ---
   await bereich(page, 'haushalt');
@@ -27,7 +29,7 @@ lauf(async () => {
   P.ok('nach links im laufenden Monat: bleibt (kein Monat in der Zukunft)', (await titel()) === name(monat(0)));
   await wischen(ctx, page, 80, 500, 300, 505);
   P.ok('nach rechts: Vormonat', (await titel()) === name(monat(1)));
-  // Nach dem Schieben des Monats (0,24 s) geht die Klasse go-p wieder: Danach darf nichts ein zweites Mal einblenden (bis v104 tat es das, wie nach dem Wechsel des Bereichs)
+  // Nach dem Schieben des Monats (0,28 s) geht die Klasse go-p wieder: Danach darf nichts ein zweites Mal einblenden (bis v104 tat es das, wie nach dem Wechsel des Bereichs)
   const minM = await ruhig('#v-haushalt');
   P.ok('nach dem Wischen blendet der Bereich nicht ein zweites Mal ein', minM === 1, String(minM));
   await wischen(ctx, page, 300, 500, 80, 505);

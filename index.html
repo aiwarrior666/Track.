@@ -907,7 +907,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lt-r .pv{height:40px;min-width:0;padding:0 4px;border:0;font-size:16px;font-weight:700;color:var(--ink);background:var(--fill);border-radius:12px}
 .lt-r .rm{font-size:13px;font-weight:500;color:var(--mid)}
 .lt-r .rm.rek{font-weight:700;color:var(--good)}
-.lt-r .chk{width:46px;height:40px;border-radius:12px;border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--good) 82%,#fff),var(--good) 60%);color:#04241A;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.14)}
+.lt-r .chk{width:46px;height:40px;border-radius:12px;border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--good) 82%,#fff),var(--good) 60%);color:var(--ic-ink);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.14)}
 .lt-r .chk svg{width:16px;height:16px}
 .lt-r.act.done .chk{background:transparent;box-shadow:inset 0 0 0 1.5px var(--good);color:var(--good)}
 .lt-r .st{display:grid;place-items:center;color:var(--good)}
@@ -1010,20 +1010,20 @@ button:active{transition-duration:.04s}
 @keyframes glasAus{to{background-color:transparent;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
 @keyframes glasInhalt{from{opacity:0}}
 @keyframes glasInhaltAus{to{opacity:0}}
-@keyframes sheet{from{opacity:0;transform:translateY(34px) scale(.985);-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
+@keyframes sheet{from{opacity:0;transform:translateY(64px) scale(.96);-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
 @keyframes sheetZu{to{opacity:0;transform:translateY(24px);-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
 @keyframes toastAn{from{transform:translateY(8px) scale(.96);background-color:transparent;box-shadow:none;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
 @keyframes toastAus{to{transform:translateY(4px) scale(.98);background-color:transparent;box-shadow:none;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
 @keyframes rvInhalt{from{opacity:0;transform:scale(1.06)}}
 @keyframes rvInhaltAus{to{opacity:0;transform:scale(.97)}}
-dialog[open]{animation:sheet .3s cubic-bezier(.16,1,.3,1)}
+dialog[open]{animation:sheet .46s cubic-bezier(.2,1.16,.32,1)}
 dialog[open]::backdrop{animation:glasAn .34s cubic-bezier(.22,.8,.24,1) both}
 dialog[open].zu{animation:sheetZu .15s ease-in forwards;pointer-events:none}
 dialog[open].zu::backdrop{animation:glasAus .15s cubic-bezier(.4,0,.6,1) forwards}
-@keyframes goN{from{opacity:.3;transform:translateX(26px)}to{opacity:1;transform:none}}
-@keyframes goP{from{opacity:.3;transform:translateX(-26px)}to{opacity:1;transform:none}}
-.view.go-n:not([hidden]){animation:goN .24s cubic-bezier(.16,1,.3,1)}
-.view.go-p:not([hidden]){animation:goP .24s cubic-bezier(.16,1,.3,1)}
+@keyframes goN{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+@keyframes goP{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
+.view.go-n:not([hidden]){animation:goN .28s cubic-bezier(.16,1,.3,1)}
+.view.go-p:not([hidden]){animation:goP .28s cubic-bezier(.16,1,.3,1)}
 /* Bewegung im Kleinen (v83): Umschalter gleitet, Balken wachsen einmal beim Öffnen eines Bereichs (Klasse neu, für 0,7 s), eine abgehakte Notiz füllt kurz ihren Kreis, wird blass und gibt dann ihren Platz frei (seit v84 ohne Blau und ohne Haken, wie in „Erinnerungen“).
    Klappzeilen fahren über die Höhe ihrer Liste auf und zu (im Script: hoehe()). */
 @keyframes gleit{from{transform:translateX(var(--von,0))}}
@@ -1168,7 +1168,20 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 @media (prefers-color-scheme:dark){:root{--ic-ink:#0B1220}}
 
+/* ---------- Entwurf „Aurora“: Bewegung ---------- */
+/* Der Auftritt eines Bereichs steht im Script (auftritt()). Blätter federn herein (Keyframes sheet weiter oben). Hier: das Zeichen des gewählten Bereichs springt kurz auf, das Licht hinter der Seite leuchtet beim Wechsel auf. */
+@property --amb-k{syntax:'<percentage>';inherits:true;initial-value:0%}
+:root{--amb-hoch:30%}
+@keyframes ambPuls{from{--amb-k:var(--amb-hoch)}}
+body.puls:not(.ohne-licht){animation:ambPuls 1.1s var(--aus)}
+@keyframes tabAuf{from{transform:scale(.72)}}
+.tab[aria-current="page"] svg{animation:tabAuf .42s var(--feder)}
+.g-pos{transform-box:fill-box;transform-origin:50% 100%}
+.g-neg{transform-box:fill-box;transform-origin:50% 0}
+@media (prefers-color-scheme:dark){:root{--amb-hoch:52%}}
+
 @media (prefers-reduced-motion:reduce){
+  body.puls,.tab[aria-current="page"] svg{animation:none}
   .view.neu .track i,.view.neu .soll i,.view.neu .goal .fill{animation:none}
   dialog[open],dialog[open]::backdrop,.view.go-n:not([hidden]),.view.go-p:not([hidden]){animation:none}
   button,.fold svg,body,.tabs-in::before,.mark,#p-items .prow,#o-items .prow,#es-reihe .prow,#es-ovr .prow,#es-wor .prow,.sch .sw,.sch .sw::after{transition:none}
@@ -5910,7 +5923,33 @@ document.addEventListener('click', e => {
 function foldsShut() { for (const k in fo) delete fo[k]; }
 /* Frisch geöffnet: Für 0,7 s wachsen die Balken der Ansicht auf ihren Wert (CSS: .view.neu). Danach ist die Klasse weg, damit späteres Neuzeichnen nichts noch einmal wachsen lässt. */
 let neuT = 0;
-function frisch(el) { clearTimeout(neuT); document.querySelectorAll('.view.neu').forEach(v => v.classList.remove('neu')); void el.offsetWidth; el.classList.add('neu'); neuT = setTimeout(() => el.classList.remove('neu'), 700); }
+function frisch(el, dir, teil) { clearTimeout(neuT); document.querySelectorAll('.view.neu').forEach(v => v.classList.remove('neu')); void el.offsetWidth; el.classList.add('neu'); neuT = setTimeout(() => el.classList.remove('neu'), 700); auftritt(el, dir || 0, teil); }
+/* Auftritt eines Bereichs (Entwurf „Aurora“): Die ersten Teile steigen kurz nacheinander auf (dir: von rechts oder links, je nach Richtung in der Leiste), die große Zahl zählt hoch, Linien zeichnen sich,
+   Balken wachsen, das Licht hinter der Seite leuchtet kurz auf. Alles läuft über die Web Animations API an den Elementen, die gerade da sind: Zeichnet die Ansicht währenddessen neu,
+   stehen die neuen Teile sofort fertig da (kein zweites Einblenden, vgl. v105). teil: nur was unter den Umschaltern des Bereichs steht (Wechsel Gym/Cardio, Notizen/Arbeit/Uni). */
+function auftritt(el, dir, teil) {
+  if (ruhig() || !el.animate) return;
+  const aus = 'cubic-bezier(.16,1,.3,1)';
+  let ks = [...el.children].filter(c => !c.hidden);
+  if (teil) ks = ks.slice(ks.findIndex(c => c.matches('.subtabs') || c.querySelector('.subtabs')) + 1);
+  ks.slice(0, 9).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translate3d(' + dir * 22 + 'px,16px,0) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 440, delay: i * 36, easing: aus, fill: 'backwards' }));
+  el.querySelectorAll('.g-trend').forEach(p => { const L = p.getTotalLength(); if (L) p.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 950, delay: 140, easing: aus, fill: 'backwards' }); });
+  el.querySelectorAll('.g-area, .g-glow, .g-end, .g-halo, .g-raw').forEach(p => p.animate([{ opacity: 0 }, {}], { duration: 520, delay: 520, easing: 'ease-out', fill: 'backwards' }));
+  el.querySelectorAll('.g-pos, .g-neg').forEach((p, i) => p.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: 120 + i * 24, easing: aus, fill: 'backwards' }));
+  if (!teil) { document.body.classList.remove('puls'); void document.body.offsetWidth; document.body.classList.add('puls'); }
+  el.querySelectorAll('.hero h1 .num').forEach(zaehl);
+}
+/* Große Zahl zählt in 0,6 s von 70 % auf ihren Wert. Der Text wird in derselben Schreibweise gesetzt (Punkt je Tausend, Komma, so viele Nachkommastellen wie vorher); am Ende steht wieder genau der Text von vorher. */
+function zaehl(n) {
+  const ziel = n.textContent, m = /^(\D*)(\d[\d.]*)(?:,(\d+))?(\D*)$/.exec(ziel);
+  if (!m) return;
+  const dez = m[3] ? m[3].length : 0, wert = +(m[2].replace(/\./g, '') + (dez ? '.' + m[3] : '')), t0 = performance.now();
+  if (!wert) return;
+  const schritt = t => { const k = Math.min(1, (t - t0) / 600), w = wert * (0.7 + 0.3 * (1 - Math.pow(1 - k, 4)));
+    n.textContent = k < 1 ? m[1] + w.toLocaleString('de-DE', { minimumFractionDigits: dez, maximumFractionDigits: dez }) + m[4] : ziel;
+    if (k < 1 && n.isConnected) requestAnimationFrame(schritt); };
+  requestAnimationFrame(schritt);
+}
 /* Leiste unten nach den eingeschalteten Bereichen (v125): abgeschaltete fehlen, --n ist ihre Zahl (Breite der Kapsel und der Linse).
    Mit einem einzigen Bereich gibt es keine Leiste (body.solo): Eine Leiste mit einem Knopf führt nirgends hin. */
 function leiste() {
@@ -5934,7 +5973,7 @@ function show(v, user) {
   document.querySelectorAll('.tab').forEach(b => { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   paintTop(); paintArt();   // die Frage nach der Art eines Laufs gehört nur zu Cardio
   /* Gezeichnet wird nur der neue Bereich (v105): Die übrigen sind verborgen und werden gezeichnet, wenn sie dran sind. Mit seinen Trainingsdaten braucht ein Wechsel so im Schnitt rund die Hälfte der Zeit (Training selbst bleibt am aufwendigsten). */
-  if (user && view !== was) { foldsShut(); ({ heute: renderHome, routinen: renderPlaner, gewicht: renderWeight, haushalt: renderMoney, training: renderTraining })[view](); ensureLiveTick(); frisch($('#v-' + view)); }
+  if (user && view !== was) { foldsShut(); ({ heute: renderHome, routinen: renderPlaner, gewicht: renderWeight, haushalt: renderMoney, training: renderTraining })[view](); ensureLiveTick(); frisch($('#v-' + view), Math.sign(tabFolge().indexOf(view) - tabFolge().indexOf(was))); }
   if (user) {
     $('#scroll').scrollTop = 0;
     try { if (location.hash.slice(1) !== view) location.hash = view; } catch (e) {}
@@ -6058,7 +6097,7 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('click', e => {
   const sub = e.target.closest && e.target.closest('.subtabs button'), v = sub && sub.closest('.view');
-  if (v) frisch(v);
+  if (v) frisch(v, 0, true);
   const a = segVon; segVon = null; if (!a) return;
   const seg = a.seg.isConnected ? a.seg : a.box.querySelectorAll('.seg2')[a.nr], neu = seg && seg.querySelector('[aria-pressed="true"]'), dx = neu ? a.x - neu.getBoundingClientRect().left : 0;
   if (!dx) return;
@@ -6121,12 +6160,26 @@ document.addEventListener('click', e => { if (e.isTrusted && e.target.tagName ==
     for (let n = el; n && n !== v; n = n.parentNode) if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return;
     s0 = { x: t.clientX, y: t.clientY, t: e.timeStamp, v };
   }, { passive: true });
+  /* Die Ansicht folgt dem Finger (Entwurf „Aurora“): Steht nach den ersten 10 px fest, dass der Zug waagerecht ist und es hier Monate gibt, gleitet sie ein Stück mit und wird blasser;
+     gibt es in der Richtung keinen Monat mehr, gibt sie nur wenig nach. Losgelassen federt sie zurück oder der neue Monat kommt herein. Ob gewechselt wird, entscheidet weiter allein touchend. */
+  const los = (v, weich) => { v.style.transition = weich ? 'transform .34s cubic-bezier(.3,1.35,.45,1),opacity .2s ease' : 'none'; v.style.transform = ''; v.style.opacity = ''; setTimeout(() => { v.style.transition = ''; }, weich ? 360 : 0); };
+  document.addEventListener('touchmove', e => {
+    const a = s0; if (!a || ruhig()) return;
+    const t = e.touches[0], dx = t.clientX - a.x, dy = t.clientY - a.y;
+    if (a.zug == null) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; a.zug = Math.abs(dx) > Math.abs(dy) * 1.5 && !!a.v.querySelector('.mnav [data-m]'); }
+    if (!a.zug) return;
+    const b = a.v.querySelector('.mnav [data-m="' + (dx > 0 ? 'prev' : 'next') + '"]'), k = b && !b.disabled ? 0.42 : 0.1;
+    a.v.style.transition = 'none'; a.v.style.transform = 'translateX(' + Math.round(dx * k) + 'px)'; a.v.style.opacity = 1 - Math.min(0.4, Math.abs(dx) / 420);
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { if (s0 && s0.zug) los(s0.v, true); s0 = null; });
   document.addEventListener('touchend', e => {
     const a = s0; s0 = null; if (!a) return;
     const t = e.changedTouches[0], dx = t.clientX - a.x;
-    if (Math.abs(dx) < 60 || Math.abs(t.clientY - a.y) > 36 || e.timeStamp - a.t > 700) return;
+    const zurueck = a.zug ? () => los(a.v, true) : () => {};
+    if (Math.abs(dx) < 60 || Math.abs(t.clientY - a.y) > 36 || e.timeStamp - a.t > 700) return zurueck();
     const b = a.v.querySelector('.mnav [data-m="' + (dx > 0 ? 'prev' : 'next') + '"]');
-    if (!b || b.disabled) return;
+    if (!b || b.disabled) return zurueck();
+    if (a.zug) los(a.v, false);
     b.click();
     a.v.classList.remove('go-p', 'go-n'); void a.v.offsetWidth; a.v.classList.add(dx > 0 ? 'go-p' : 'go-n');
   }, { passive: true });
