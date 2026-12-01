@@ -1147,11 +1147,11 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 /* Hauptaktion: Verlauf in der Akzentfarbe, Licht von oben, kleiner Schein rundum ohne Versatz */
 .primary{min-height:44px;font-size:15px;background:linear-gradient(120deg,var(--accent-deep),var(--accent2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.14),0 0 16px 0 color-mix(in srgb,var(--accent2) 40%,transparent)}
 .ghost{min-height:44px}
-/* Leiste unten: Die Linse trägt die Farben des Bereichs und einen kleinen Schein */
+/* Leiste unten: Die Linse trägt die Farbe des Bereichs und einen kleinen Schein */
 .tabs-in{box-shadow:var(--rand),0 14px 40px -10px rgba(0,0,0,.5)}
 .tabs-in::before{background:var(--glass-sel) linear-gradient(120deg,color-mix(in srgb,var(--amb-c) 38%,transparent),color-mix(in srgb,var(--amb-c) 16%,transparent));box-shadow:var(--rand-s),0 0 18px -5px color-mix(in srgb,var(--amb-c) 70%,transparent)}
 .tab{font-size:11px}
-/* Symbole der Bereiche (Übersicht auf Heute, Einstellungen): gefüllt im Verlauf des Bereichs */
+/* Symbole der Bereiche in der Übersicht auf Heute: gefüllt im Verlauf des Bereichs */
 :root{--ic-ink:#FFFFFF;--num-k:100%}
 .ov .ic{--c2:var(--c);border-radius:10px;color:var(--ic-ink);background:linear-gradient(135deg,var(--c),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px -5px color-mix(in srgb,var(--c) 70%,transparent)}
 .ov .ic.gewicht{--c2:var(--c2-weight)}
@@ -1172,7 +1172,7 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 @media (prefers-color-scheme:dark){:root{--ic-ink:#0B1220;--num-k:66%}}
 
 /* ---------- Entwurf „Aurora“: Bereiche ---------- */
-/* Was gewählt ist, leuchtet in den Farben des Bereichs: die Linse der Leiste, „heute“ in der Wochenleiste und der Strich unter dem gewählten Teil (Gym/Cardio, Notizen/Arbeit/Uni) */
+/* Was gewählt ist, leuchtet in der Farbe des Bereichs: die Linse der Leiste, „heute“ in der Wochenleiste und der Strich unter dem gewählten Teil (Gym/Cardio, Notizen/Arbeit/Uni) */
 .wd.now{background:var(--surface) linear-gradient(140deg,color-mix(in srgb,var(--amb-c) 30%,transparent),color-mix(in srgb,var(--amb-c) 12%,transparent));box-shadow:var(--rand-s),0 0 16px -6px color-mix(in srgb,var(--amb-c) 70%,transparent)}
 .subtabs button{padding-bottom:7px}
 .subtabs button::before{content:"";position:absolute;left:0;bottom:0;width:18px;height:3px;border-radius:2px;background:var(--amb-c);transform:scaleX(0);transform-origin:left;transition:transform .32s var(--feder)}
