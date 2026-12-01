@@ -22,6 +22,17 @@ lauf(async () => {
   await page.click('.tab[data-view="routinen"]'); const minP = await ruhig('#v-routinen', 500);
   P.ok('Bereich wechseln: der Bereich selbst blendet nie ein, seine Teile steigen einmal auf und danach blendet nichts ein zweites Mal ein, auch nicht 0,7 s später', minG === 1 && minP === 1, minG + ' · ' + minP);
 
+  // --- Linse in der Leiste ziehen (Entwurf „Aurora“): vom gewählten Bereich seitlich über die Leiste ziehen, beim Loslassen öffnet der Bereich unter dem Finger.
+  //     Die Leiste ist 390 − 2 × 14 = 362 px breit, fünf Bereiche zu je (362 − 8) ÷ 5 = 70,8 px: Planer liegt um x = 124, Gewicht um 195, Finanzen um 266. y = 800 liegt in der Leiste.
+  const sicht = () => page.evaluate(() => document.body.dataset.v);
+  await wischen(ctx, page, 124, 800, 266, 800);
+  P.ok('Linse von Planer nach Finanzen gezogen: Finanzen ist offen, die Linse liegt wieder genau unter dem Knopf', (await sicht()) === 'haushalt' && await page.evaluate(() => { const l = document.querySelector('.tabs-in'); return !l.classList.contains('zieht') && l.style.getPropertyValue('--i') === '3'; }), await sicht());
+  await wischen(ctx, page, 266, 800, 262, 800);
+  P.ok('4 px Zug bleibt ein Tipp: Es wechselt nichts', (await sicht()) === 'haushalt');
+  await wischen(ctx, page, 266, 800, 195, 660);
+  P.ok('nach oben aus der Leiste gezogen (mehr als 60 px über ihr): Es wechselt nichts, die Linse geht zurück', (await sicht()) === 'haushalt' && await page.evaluate(() => document.querySelector('.tabs-in').style.getPropertyValue('--i') === '3'));
+  await page.click('.tab[data-view="routinen"]');
+
   // --- Zwischen Monaten wischen (Budget) ---
   await bereich(page, 'haushalt');
   P.ok('Start: laufender Monat', (await titel()) === name(monat(0)));
