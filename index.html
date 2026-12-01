@@ -2504,7 +2504,7 @@ function monthHTML(curYM) {
   h += heroM((s.bal < 0 ? 'Minus im ' : 'Übrig im ') + name, s.bal, sub);
   h += DUO;
   /* Eine Karte für den Monat (v165): der Lauf als Graph, darunter Einnahmen, Fixkosten und Flexibles nebeneinander und die Sparquote. Bis v164 ein Balken, drei Kacheln und eine eigene Zeile. */
-  h += '<div class="card mlauf">' + laufSVG(mYM, curYM) + sumTiles(s, true) + rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote') + '</div>';
+  h += '<div class="card chart mlauf">' + laufSVG(mYM, curYM) + sumTiles(s, true) + rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote') + '</div>';
 
   /* Kernblock: wohin das Geld im Monat geht, mit Budgets. Alles Weitere ist je eine eingeklappte Zeile mit Anzahl. */
   const tx = txIn(mYM).filter(x => x.t.k !== 'in'), bud = MF.budgets || {}, hasCats = s.flex > 0 || live(bud);

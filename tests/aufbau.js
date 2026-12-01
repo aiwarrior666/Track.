@@ -94,7 +94,15 @@ lauf(async () => {
     const balken = () => page.evaluate(() => [...document.querySelectorAll('#v-training path.g-pos')].map(e => e.classList.contains('jetzt') ? 'J' : '-').join(''));
     const heuer = await balken(); await page.click('#v-training .mnav [data-m="prev"]'); const davor = await balken(); await page.click('#v-training .mnav [data-m="next"]'); await page.click('#v-training [data-t="mode"][data-v="month"]');
     P.ok('Balken: im laufenden Jahr höchstens einer hervorgehoben (der laufende Monat, wenn er einen Wert hat), im Jahr davor alle' + b, (heuer.match(/J/g) || []).length <= 1 && /^-*J?$/.test(heuer) && !/-/.test(davor), heuer + ' · ' + davor);
-    const titel = []; for (const v of ['heute', 'routinen', 'gewicht', 'haushalt', 'training']) { await bereich(page, v); titel.push(await text(page, '.mark')); }
+    /* Achsenzahlen aller Grafiken (v166): gedämpfte Farbe und 11 px, wie die Regel „.chart text“ sie setzt. Die Grafik „Übrig im Lauf des Monats“ lag bis v165 nicht in .chart:
+       Ihre Zahlen waren schwarz (im dunklen Modus unsichtbar) und 14 px groß. Eine Grafik außerhalb von .chart fällt hier auf. */
+    const titel = [], achsen = []; let achsenZahl = 0;
+    for (const v of ['heute', 'routinen', 'gewicht', 'haushalt', 'training']) { await bereich(page, v); titel.push(await text(page, '.mark'));
+      const a = await page.evaluate(v => { const m = document.createElement('i'); m.style.color = 'var(--muted)'; document.body.appendChild(m); const soll = getComputedStyle(m).color; m.remove();
+        const t = [...document.querySelectorAll('#v-' + v + ' svg text')].filter(x => !x.closest('.g-scrub'));
+        return { n: t.length, falsch: [...new Set(t.map(x => getComputedStyle(x)).filter(c => c.fill !== soll || c.fontSize !== '11px').map(c => v + ' ' + c.fill + ' ' + c.fontSize))] }; }, v);
+      achsenZahl += a.n; achsen.push(...a.falsch); }
+    P.ok('Achsenzahlen aller Grafiken (Gewicht, Finanzen, Training): gedämpfte Farbe, 11 px' + b, achsenZahl > 0 && !achsen.length, achsenZahl + ' Texte · ' + achsen.join(' | '));
     P.ok('Titel je Bereich: Track., Planer., Gewicht., Finanzen., Training.' + b, titel.join(' ') === 'Track. Planer. Gewicht. Finanzen. Training.', titel.join(' '));
     // Monat/Jahr steht klein in der Reihe der Umschalter, rechts von „Cardio / Gym“ und über der Wochenleiste; die Tippfläche ist mindestens 28 px hoch (wie die übrigen Umschalter)
     const mj = await page.evaluate(() => { const v = document.querySelector('#v-training'), s = v.querySelector('.seg2.mini'), t = v.querySelector('.subtabs'), w = v.querySelector('.wk'), b = s && s.querySelector('button'); if (!s || !t || !w) return null;
