@@ -44,7 +44,7 @@ lauf(async () => {
     const lies = () => { if (texte[texte.length - 1] !== n.textContent) texte.push(n.textContent); if (performance.now() - t0 < 900) requestAnimationFrame(lies); else fertig({ alt, texte, w: texte.map(wert), ende: texte[texte.length - 1] }); };
     requestAnimationFrame(lies); }), tipp);
   const zaehlt = await lesen('.tab[data-view="haushalt"]'), zEnde = zaehlt.w[zaehlt.w.length - 1];
-  P.ok('große Zahl zählt hoch: beginnt bei 70 % ihres Werts, steigt nur, endet genau beim Wert aus der Übersicht auf Heute', zaehlt.texte.length > 3 && Math.abs(zaehlt.w[0] - 0.7 * zEnde) <= 1 && zaehlt.w.every((w, i) => i === 0 || w >= zaehlt.w[i - 1]) && zaehlt.ende === uebrig && /^[\d.]+$/.test(uebrig),
+  P.ok('große Zahl zählt hoch: beginnt bei 70 % ihres Werts, steigt nur, endet genau beim Wert aus der Übersicht auf Heute', zaehlt.texte.length > 3 && zaehlt.w[0] >= 0.7 * zEnde - 1 && zaehlt.w[0] < 0.85 * zEnde &&   /* das erste gelesene Bild liegt kurz nach dem Start bei 70 % */ zaehlt.w.every((w, i) => i === 0 || w >= zaehlt.w[i - 1]) && zaehlt.ende === uebrig && /^[\d.]+$/.test(uebrig),
     JSON.stringify([uebrig, zaehlt.texte.slice(0, 3), zaehlt.texte.length]));
   // --- Große Zahl rollt vom alten auf den neuen Wert, wenn sich die Ansicht ändert (hier: Tipp auf „Monat davor“ im Budget, dann zurück). Sie beginnt beim alten Wert (kein Aufblitzen des neuen),
   //     bewegt sich Bild für Bild nur in eine Richtung und endet beim neuen; zurückgeblättert endet sie wieder genau beim Wert aus der Übersicht auf Heute.
