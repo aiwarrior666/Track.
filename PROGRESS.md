@@ -40,6 +40,7 @@
 - Zurzeit keiner.
 
 ## Offene Vorschläge (nichts davon gebaut; nur auf Zuruf)
+- Zum Entwurf „Aurora“: Gewählte Chips (Kategorie, Zeitraum) als getönte Linse wie in der Leiste statt weiß gefüllt, damit alles Gewählte gleich aussieht. Und ein Schalter „Bewegung“ unter Darstellung, falls ihm der Auftritt der Bereiche im Alltag zu viel ist (bisher schaltet ihn nur „Bewegung reduzieren“ in iOS ab).
 - Zu v133: Nach dem Eintragen einer Notiz im Planer ans Ende der Liste scrollen, damit die neue zu sehen ist (bei langer Liste liegt sie sonst unter dem Rand).
 - Zu v131: eine Aktion „Termin eintragen“ für Kurzbefehle und Siri (diktieren ohne die App); auf Heute eine Zeile „3 Zahlungen einsortieren“, wenn Zahlungen unter „Sonstiges“ landen (ein Tipp je Zahlung, die App merkt sich den Händler); eigener Schalter „Auf Heute zeigen“ für die Termine.
 - Zu v129: Kommt das Gehalt immer im Folgemonat, kann die App am Monatsanfang erinnern, den Betrag des Vormonats einzutragen (wie beim Monatsabschluss).
