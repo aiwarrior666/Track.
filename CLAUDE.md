@@ -1,4 +1,4 @@
-# Track. – Projektwissen (App-Stand v160 auf `main`; Zweig mit dem Entwurf „Aurora“: v161)
+# Track. – Projektwissen (App-Stand v161)
 
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, dessen `CLAUDE.md` befolgen und `projects/track/project.md` lesen. Am Ende Stand und Log dort aktualisieren und pushen. Das Ausführliche bleibt in diesem Repo.
 
