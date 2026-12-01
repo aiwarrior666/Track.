@@ -120,6 +120,8 @@ body{--amb-c:var(--accent);--amb-c2:var(--glut);--amb:radial-gradient(130vw 540p
 body[data-v="gewicht"]{--amb-c:var(--c-weight);--amb-c2:var(--c2-weight)}
 body[data-v="haushalt"]{--amb-c:var(--c-money);--amb-c2:var(--c2-money)}
 body[data-v="training"]{--amb-c:var(--good);--amb-c2:var(--c2-good)}
+/* Das Licht zeigt die Lage: Steht die große Zahl des offenen Bereichs im Minus (h1.neg), wird das zweite Licht rot. Die Zahl selbst ist dann ohnehin rot; das Licht macht es auf einen Blick spürbar. */
+body:has(.view:not([hidden]) .hero h1.neg){--amb-c2:var(--danger)}
 body{margin:0;background:var(--amb),var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior-y:none}
 button,.row,.hero,.top,.tabs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;cursor:pointer}
