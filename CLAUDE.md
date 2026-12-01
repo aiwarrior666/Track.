@@ -50,7 +50,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, d
 - Bei einem neuen Teil vorher fragen, wo er liegen soll. Listen, die er selbst geordnet hat, ordnet die App nie um.
 
 ## Testen
-- Was neu zu prüfen ist, entscheidet der Skill `ponytail`. Fallen und Werkzeuge der Testreihen: `BEREICHE.md`, „Testen“.
+- Was neu zu prüfen ist, entscheidet das Plugin `ponytail`. Fallen und Werkzeuge der Testreihen: `BEREICHE.md`, „Testen“.
 - Vor jeder Veröffentlichung muss `node tests/alle.js` „Alle Tests stimmen“ melden (drei Reihen gleichzeitig, rund 3 Minuten; einzelne Reihe: `node tests/<reihe>.js`). Schlägt nur der zeitempfindliche Gesten-Test fehl: einzeln wiederholen.
 
 ## Veröffentlichen
