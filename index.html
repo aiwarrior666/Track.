@@ -4776,7 +4776,7 @@ function normN(o) {
   return out;
 }
 const ndoc = patchDoc(() => N, v => { N = normN(v); });
-/* Fächer der Zahnmedizin, in denen der Nutzer Punkte sammelt */
+/* Fächer, in denen der Nutzer Punkte sammelt */
 const FACH = [['kons', 'Kons'], ['paro', 'Paro'], ['proth', 'Prothetik']];
 const noteList = () => Object.keys(N.notes).filter(id => N.notes[id]).map(id => Object.assign({ id }, N.notes[id]));
 let rSub = 'note', nQuery = '', arbMode = 'zeit', arbJahr = 0;   // gewählter Teil des Planers, Suchtext der Notizen, Ansicht (zeit, jahr) und Jahr im Teil Arbeit
@@ -4954,7 +4954,7 @@ function bRead() {
 }
 function bCalc() { const x = bRead(), c = $('#b-calc'); c.hidden = typeof x === 'string'; if (!c.hidden) c.textContent = stdT(workMin(x)) + ' · ' + eur(workPay(x)) + (x.u ? ' · Umsatz ' + eur0(uStd([x])) + ' € pro Std' : ''); }
 /* Neuer Eintrag (v134, sein Wort 26.11.: „wenn ich tracke, ist Beginn die Zeit gerade, aber will Endzeit die Zeit gerade (trage ja am Ende ein) und die Beginnzeit einfach 2,5 h vor der jetzigen Endzeit“):
-   Ende = jetzt, Beginn = zweieinhalb Stunden davor, keine Pause, Lohn 25 €. Ein Tipp auf „Speichern“ genügt. Vor 2:30 Uhr begann die Schicht am Vortag: Dann steht der Vortag da
+   Ende = jetzt, Beginn = zweieinhalb Stunden davor, keine Pause, Lohn nach Vorgabe (LOHN). Ein Tipp auf „Speichern“ genügt. Vor 2:30 Uhr begann die Schicht am Vortag: Dann steht der Vortag da
    (der Tag eines Eintrags ist der seines Beginns, über Mitternacht rechnet workMin). Von v128 bis v133 war es umgekehrt: Beginn jetzt, Ende 2,5 Stunden später.
    Trägt er bei einem neuen Eintrag einen anderen Lohn ein, gilt der ab dann (work.rate); das Ändern eines alten Eintrags mit altem Lohn merkt sich nichts.
    Bis v127 standen Zeiten, Pause und Lohn wie beim jüngsten Eintrag da. */

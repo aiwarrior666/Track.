@@ -421,13 +421,13 @@ lauf(async () => {
   P.ok('Cardio, zwei Läufe ohne Puls: Karte bleibt mit dem Hinweis und den Knöpfen (Pace hat einen Graphen)', ohne.karte && !ohne.graph && ohne.knoepfe === 2 && ohne.satz, JSON.stringify(ohne));
 
   // --- Gewicht und Heute ohne Doppeltes und ohne leere Zeilen (v78, seine Bildschirmfotos vom 23.11.) ---
-  // Wie bei ihm: erster Eintrag 90,0 kg, der letzte knapp darunter (89,99 kg), Ziel 93 ab 90. Der Schnitt liegt damit um weniger als 0,05 kg unter dem Anfang:
+  // Erster Eintrag 80,0 kg, der letzte knapp darunter (79,99 kg), Ziel 83 ab 80. Der Schnitt liegt damit um weniger als 0,05 kg unter dem Anfang:
   // gerundet „0,0“. Davor konnte dort „−0,0 kg“ stehen; ein Vorzeichen vor einer Null gibt es nicht mehr.
-  const gwi = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W: { goal: 93, goalFrom: 90, entries: { [tag(66)]: 90, [tag(3)]: 89.99 } } } });
+  const gwi = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W: { goal: 83, goalFrom: 80, entries: { [tag(66)]: 80, [tag(3)]: 79.99 } } } });
   await bereich(gwi.page, 'gewicht');
   const kacheln = await gwi.page.$$eval('#v-gewicht .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ').trim()));
   P.ok('Gewicht: Kachel „0,0 kg seit …“ ohne Vorzeichen', kacheln.length === 1 && /^0,0 ?kg seit /.test(kacheln[0]), JSON.stringify(kacheln));
-  P.ok('Gewicht: keine Kachel „bis zum Ziel“, das Ziel steht einmal in der Karte darunter', !kacheln.join().includes('Ziel') && (await text(gwi.page, '#v-gewicht .row.goal')).includes('Ziel 93,0 kg') && (await text(gwi.page, '#v-gewicht .row.goal')).includes('noch 3,0 kg'), await text(gwi.page, '#v-gewicht .row.goal'));
+  P.ok('Gewicht: keine Kachel „bis zum Ziel“, das Ziel steht einmal in der Karte darunter', !kacheln.join().includes('Ziel') && (await text(gwi.page, '#v-gewicht .row.goal')).includes('Ziel 83,0 kg') && (await text(gwi.page, '#v-gewicht .row.goal')).includes('noch 3,0 kg'), await text(gwi.page, '#v-gewicht .row.goal'));
   /* Zielkarte ruhiger (v106): kein Symbol mehr, die Prozentzahl klein in einer Zeile („… %“), der Tag kurz; der Fortschritt bleibt die Linie unten */
   const zk = await gwi.page.evaluate(() => { const r = document.querySelector('#v-gewicht .row.goal'), pz = r.querySelector('.pz'); return { symbol: !!r.querySelector('.glyph'), pz: pz ? pz.textContent : '', gross: pz ? parseFloat(getComputedStyle(pz).fontSize) : 0, linie: !!r.querySelector('.fill') }; });
   P.ok('Gewicht: Zielkarte ohne Symbol, Prozent klein in einer Zeile (hier noch 0 %, dann steht keine Zahl), Fortschritt als Linie', !zk.symbol && (zk.pz === '' || /^\d+ %$/.test(zk.pz) && zk.gross <= 16) && zk.linie, JSON.stringify(zk));

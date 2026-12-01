@@ -685,7 +685,7 @@ lauf(async () => {
   await ei.click('#l-del'); await ei.click('#l-del'); await ei.waitForTimeout(150);
   await o16.browser.close();
 
-  // --- v111, sein Fall aus dem Bild vom 25.11.: 40×12, 40×10, 40×8 (er geht nah an die Grenze, von Satz zu Satz werden es weniger) ---
+  // --- v111, Fall 40×12, 40×10, 40×8 (nah an der Grenze, von Satz zu Satz werden es weniger) ---
   /* Bereich 8–12, Schritt 2,5 kg (nur ein Gewicht in den Daten). Seit v114 so, wie er es macht („12 10 8 gemacht und dann erhöht“): Der erste Satz war oben → alle Sätze auf 42,5 kg,
      je Satz so viele Wiederholungen, dass sein Maximum bleibt: 56 → (56 / 42,5 − 1) × 30 = 9,5 → 9; 40 × (1 + 10/30) = 53,33 → 7,6 → 7; 40 × (1 + 8/30) = 50,67 → 5,8 → 5.
      Bis v110 hieß es „40 × 12 halten, bis alle Sätze 12 schaffen“, von v111 bis v113 „42,5×9, 40×11, 40×9“.
@@ -707,7 +707,7 @@ lauf(async () => {
   await sf.click('#l-tabs .lx-tab:has-text("Lernen")');
   P.ok('gelernter Abfall 2: 11, 9, 7 → 12, 10, 8', (await reihen17()) === '40×12 40×10 40×8', await reihen17());
   await sf.click('#l-tabs .lx-tab:has-text("Halten")');
-  P.ok('sein Fall: 11, 10, 8 → 12, 10, 8 (nach 12 kommen 10, nicht 11)', (await reihen17()) === '40×12 40×10 40×8', await reihen17());
+  P.ok('Fall 11, 10, 8 → 12, 10, 8 (nach 12 kommen 10, nicht 11)', (await reihen17()) === '40×12 40×10 40×8', await reihen17());
   await sf.click('.lt-r[data-s="1"]'); await sf.waitForTimeout(60);
   P.ok('… der zweite Satz heißt „wie letztes Mal“', (await text(sf, '#l-emp')) === 'Empfehlung 40 kg × 10', await text(sf, '#l-emp'));
   /* Im Training: erster Satz nur 11 statt 12 → Erwartung Satz 2 = 11 − (11 − 10) = 10 (so war es letztes Mal zwischen diesen Sätzen), Satz 3 = 11 − 3 = 8: Es bleibt bei 10 und 8. */
@@ -827,7 +827,7 @@ lauf(async () => {
   P.ok('gespeichert: Latzug mit vier Sätzen samt Dropsatz, Bank und Curls je zwei', JSON.stringify(log18.a) === '[[90,11],[80,10],[80,9],[60,9]]' && log18.b.length === 2 && log18.c.length === 2 && !log18.d, JSON.stringify(log18));
   await o18.browser.close();
 
-  // --- Dropsatz mit Vorbild (v157, sein Bild vom 29.11.: Latzug 95, 95, 95, Drop 60×9 „−5 kg, zurück in 8–12“, „verstehe die Empfehlung beim Dropsatz nicht“) ---
+  // --- Dropsatz mit Vorbild (v157, sein Bild vom 29.11.: Der Dropsatz bekam „−5 kg, zurück in 8–12“, „verstehe die Empfehlung beim Dropsatz nicht“) ---
   /* Letztes Mal 90×12, 90×10, 90×8, Drop 65×6, Schritt 5, Bereich 8–12. Hauptsätze wie bisher: 90×12 oben → 95 kg: 126/95 → 9; 120/95 → 7; 114/95 → 6.
      Dropsatz: Anteil 65/90 = 72,2 % → 95 × 0,722 = 68,6 → abgerundet 65 kg. Übrig war 78 von 114 (Maximum 65×6 zu 90×8); heute 95×6 = 114 → 78 → bei 65 kg 6 Wdh → „wie letztes Mal“.
      Bis v156: 65×6 unter 8–12 → 60×9 „−5 kg, zurück in 8–12“.
@@ -837,7 +837,7 @@ lauf(async () => {
   const oD = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: KD } }), dp = oD.page;
   await bereich(dp, 'training'); await dp.click('#v-training [data-k="start"]'); await dp.waitForTimeout(300);
   const reihenD = () => dp.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
-  P.ok('sein Fall: Dropsatz folgt dem Anteil vom letzten Mal (65×6), nicht 8–12', (await reihenD()) === '95×9 95×7 95×6 65×6', await reihenD());
+  P.ok('Dropsatz folgt dem Anteil vom letzten Mal (65×6), nicht 8–12', (await reihenD()) === '95×9 95×7 95×6 65×6', await reihenD());
   await dp.click('.lt-r[data-s="3"]');
   P.ok('… Empfehlung 65 kg × 6, ohne Text', (await text(dp, '#l-emp')) === 'Empfehlung 65 kg × 6', await text(dp, '#l-emp'));
   await dp.click('.lt-r[data-s="0"]');
