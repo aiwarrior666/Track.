@@ -44,7 +44,7 @@ struct NotizenWidgetAnsicht: View {
                 Leer(f: f)
             }
         }
-        .containerBackground(for: .widget) { f.widget }
+        .containerBackground(for: .widget) { WidgetGrund(f: f) }
     }
 }
 
@@ -70,7 +70,7 @@ struct UeberblickWidgetAnsicht: View {
         Group {
             if groesse == .accessoryRectangular { UeberblickSperr(zahlen: zahlen) } else { UeberblickAnsicht(zahlen: zahlen, klein: groesse == .systemSmall, f: f) }
         }
-        .containerBackground(for: .widget) { f.widget }
+        .containerBackground(for: .widget) { WidgetGrund(f: f) }
     }
 }
 
@@ -120,7 +120,7 @@ struct TagWidgetAnsicht: View {
     var body: some View {
         let f = Farben(dunkel: schema == .dark)
         TagAnsicht(notizen: eintrag.stand?.nz ?? [], termine: eintrag.termine, jetzt: eintrag.date, f: f)
-            .containerBackground(for: .widget) { f.widget }
+            .containerBackground(for: .widget) { WidgetGrund(f: f) }
     }
 }
 

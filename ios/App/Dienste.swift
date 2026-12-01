@@ -95,7 +95,7 @@ struct TagVorschau: View {
     }
 
     private func kachel<Inhalt: View>(_ inhalt: Inhalt, _ f: Farben) -> some View {
-        inhalt.padding(16).frame(width: 338, height: 354).background(f.widget).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        inhalt.padding(16).frame(width: 338, height: 354).background(WidgetGrund(f: f)).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
@@ -141,6 +141,6 @@ struct WidgetVorschau: View {
     }
 
     private func kachel<Inhalt: View>(_ inhalt: Inhalt, _ f: Farben, _ breite: CGFloat) -> some View {
-        inhalt.padding(16).frame(width: breite, height: 158).background(f.widget).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        inhalt.padding(16).frame(width: breite, height: 158).background(WidgetGrund(f: f)).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }

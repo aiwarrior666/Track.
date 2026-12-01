@@ -7,23 +7,43 @@ extension Color {
     init(_ hex: UInt32) { self.init(red: Double((hex >> 16) & 255) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255) }
 }
 
-/// Farben wie in der Web-App (dunkel und hell). Dunkel seit 1.0 schwarz mit neutralem Grau, wie die Web-App seit v87.
+/// Farben wie in der Web-App (dunkel und hell), seit 2.1 die des Designs „Aurora“ (v161): Nachtblau, bläuliches Glas, Schiefergrau.
 struct Farben {
-    let seite, grund, widget, schrift, blass, blau, gruen, orange, lila, rot, spur: Color
+    let seite, grund, schrift, blass, blau, gruen, orange, lila, rot, spur: Color
+    /// Stärke der Lichter hinter der Seite (--amb-k)
+    let licht: Double
     init(dunkel: Bool) {
         seite = Color(dunkel ? 0x04060C : 0xEEF1F8)
-        grund = Color(dunkel ? 0x1C1C1E : 0xFFFFFF)
-        // Grund des Widgets (1.1, sein Wunsch nach seinem Bildschirmfoto vom 25.11.: „wie das darunter von Apple“, das Kalender-Widget): schwarz wie Apples eigene Widgets,
-        // iOS legt sein Glas mit der hellen Kante oben selbst darüber. Bis 1.0 war es #1C1C1E und wirkte darunter deutlich grauer als die Widgets von Apple.
-        widget = Color(dunkel ? 0x000000 : 0xFFFFFF)
-        schrift = Color(dunkel ? 0xF5F5F7 : 0x111114)
-        blass = Color(dunkel ? 0x98989F : 0x6C6C72)
-        blau = Color(dunkel ? 0x0A84FF : 0x007AFF)
-        gruen = Color(dunkel ? 0x30D158 : 0x248A3D)
-        orange = Color(dunkel ? 0xFF9F0A : 0xF08C00)
-        lila = Color(dunkel ? 0xBF5AF2 : 0xAF52DE)
-        rot = Color(dunkel ? 0xFF453A : 0xFF3B30)
-        spur = Color(dunkel ? 0x2C2C2E : 0xE9E9EE)
+        grund = Color(dunkel ? 0x111525 : 0xFFFFFF)
+        schrift = Color(dunkel ? 0xF4F6FB : 0x0B1220)
+        blass = Color(dunkel ? 0x94A3B8 : 0x566079)
+        blau = Color(dunkel ? 0x3B82F6 : 0x2563EB)
+        gruen = Color(dunkel ? 0x34D399 : 0x047857)
+        orange = Color(dunkel ? 0xFB923C : 0xEA580C)
+        lila = Color(dunkel ? 0xC084FC : 0x9333EA)
+        rot = Color(dunkel ? 0xFF5A50 : 0xC8001A)
+        spur = dunkel ? Color(0x96A5FF).opacity(0.15) : Color(0xE6EAF3)
+        licht = dunkel ? 0.42 : 0.15
+    }
+}
+
+/// Titel und Zahlen in Outfit wie in der App (Dateien in ios/Schrift, in beiden Zielen als UIAppFonts). Fehlt die Schrift, nimmt iOS die Systemschrift.
+func outfit(_ groesse: CGFloat, fett: Bool = true) -> Font { .custom(fett ? "Outfit-SemiBold" : "Outfit-Regular", fixedSize: groesse) }
+
+/// Grund der Widgets (ab 2.1, sein Wort vom 1.12.: „Widgets an App anpassen“): wie die Seite der App, mit zwei Lichtern von oben, links Blau, rechts das warme Orange.
+/// Bis 2.0 schwarz wie Apples eigene Widgets (sein Wunsch vom 25.11., überholt).
+struct WidgetGrund: View {
+    let f: Farben
+
+    var body: some View {
+        GeometryReader { g in
+            let b = g.size.width, h = max(g.size.height, 1)
+            ZStack {
+                f.seite
+                RadialGradient(colors: [f.blau.opacity(f.licht), .clear], center: UnitPoint(x: 0.08, y: -0.27 * b / h), startRadius: 0, endRadius: 0.9 * b)
+                RadialGradient(colors: [f.orange.opacity(f.licht * 0.85), .clear], center: UnitPoint(x: 1.12, y: -0.2 * b / h), startRadius: 0, endRadius: 0.75 * b)
+            }
+        }
     }
 }
 
@@ -79,7 +99,7 @@ struct NotizenAnsicht: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 // Mit drei Knöpfen wird es eng (mittel 306 Punkte breit): Dann kürzt der Titel, nie ein Knopf
-                Text("Notizen").font(.system(size: 15, weight: .semibold)).foregroundColor(f.schrift).lineLimit(1).layoutPriority(-1)
+                Text("Notizen").font(outfit(15.5)).foregroundColor(f.schrift).lineLimit(1).layoutPriority(-1)
                 Spacer(minLength: 0)
                 if knoepfe {
                     widgetKnopf("Notiz", "trackpunkt://schnell/notiz", f.blau, f)
@@ -150,7 +170,7 @@ struct UeberblickAnsicht: View {
                 Circle().fill(farbe(z.b)).frame(width: 6, height: 6)
                 Text(z.t).font(.system(size: 11, weight: .medium)).foregroundColor(f.blass).lineLimit(1)
             }
-            Text(z.w).font(.system(size: 17, weight: .semibold, design: .rounded)).foregroundColor(f.schrift).lineLimit(1).minimumScaleFactor(0.7)
+            Text(z.w).font(outfit(18)).foregroundColor(f.schrift).lineLimit(1).minimumScaleFactor(0.7)
             Text(z.s).font(.system(size: 11)).foregroundColor(f.blass).lineLimit(1).minimumScaleFactor(0.8)
         }
     }
@@ -209,7 +229,7 @@ struct TagAnsicht: View {
                 Link(destination: URL(string: "trackpunkt://kalender")!) {
                     VStack(alignment: .leading, spacing: -2) {
                         Text(TagAnsicht.wochentag.string(from: jetzt).uppercased()).font(.system(size: 11, weight: .semibold)).foregroundColor(f.rot)
-                        Text(String(Calendar.current.component(.day, from: jetzt))).font(.system(size: 28)).foregroundColor(f.schrift)
+                        Text(String(Calendar.current.component(.day, from: jetzt))).font(outfit(29, fett: false)).foregroundColor(f.schrift)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -226,9 +246,9 @@ struct TagAnsicht: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func kopf(_ titel: String, _ knoepfe: [(String, String, Color)]) -> some View {
+    private func kopf(_ name: String, _ knoepfe: [(String, String, Color)]) -> some View {
         HStack(spacing: 6) {
-            Text(titel).font(.system(size: 15, weight: .semibold)).foregroundColor(f.schrift).lineLimit(1).layoutPriority(-1)
+            Text(name).font(outfit(15.5)).foregroundColor(f.schrift).lineLimit(1).layoutPriority(-1)
             Spacer(minLength: 0)
             ForEach(Array(knoepfe.enumerated()), id: \.offset) { widgetKnopf($0.element.0, $0.element.1, $0.element.2, f) }
         }
