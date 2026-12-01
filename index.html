@@ -58,7 +58,7 @@
   --accent-soft:#DBE7FF;
   --accent-line:#2563EB;
   --accent-deep:#1D4ED8;
-  --accent2:#7C3AED;
+  --accent2:#4F46E5; --glut:#EA580C;   /* --glut: das zweite, warme Licht hinter Heute und Planer */
   --on-accent:#FFFFFF;
   --mid:#5E6881;
   --sel:#DDE2EE;
@@ -80,10 +80,10 @@
   color-scheme:light;
 }
 /* Akzentfarbe (v149, Einstellungen → Darstellung), je hell und dunkel; ohne Wahl Blau wie oben. --accent2 ist das Ende des Verlaufs. */
-:root[data-akz="indigo"]{--accent:#4F46E5;--at:#4338CA;--accent-soft:#E3E3FB;--accent-line:#4F46E5;--accent-deep:#4338CA;--accent2:#9333EA}
+:root[data-akz="indigo"]{--accent:#4F46E5;--at:#4338CA;--accent-soft:#E3E3FB;--accent-line:#4F46E5;--accent-deep:#4338CA;--accent2:#7C3AED}
 :root[data-akz="tuerkis"]{--accent:#0E7490;--at:#0E7490;--accent-soft:#D5F1F6;--accent-line:#0891B2;--accent-deep:#155E75;--accent2:#2563EB}
 :root[data-akz="pink"]{--accent:#DB2777;--at:#BE185D;--accent-soft:#FCE0EC;--accent-line:#DB2777;--accent-deep:#BE185D;--accent2:#9333EA}
-:root[data-akz="graphit"]{--accent:#52525B;--at:#3F3F46;--accent-soft:#E7E7EA;--accent-line:#52525B;--accent-deep:#3F3F46;--accent2:#27272A}
+:root[data-akz="graphit"]{--accent:#52525B;--at:#3F3F46;--accent-soft:#E7E7EA;--accent-line:#52525B;--accent-deep:#3F3F46;--accent2:#27272A;--glut:#71717A}
 @media (prefers-color-scheme:dark){
   :root{
     --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet:rgba(17,21,37,.84); --sheet-fest:#111525; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
@@ -94,14 +94,14 @@
     --rand-a:inset 0 0 0 .68px rgba(190,200,255,.1),inset 0 1px 0 rgba(255,255,255,.1);
     --rand-s:inset 0 0 0 .68px rgba(190,200,255,.085),inset 0 1px 0 rgba(255,255,255,.05);
     --schild:#262C45; --amb-k:42%;
-    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#7C3AED; --on-accent:#FFFFFF; --mid:#7E89A3; --danger:#FF5A50; --good:#34D399; --rot:#FF453A; --mk:64%; --kt:100%; --kg:#000000; --kgp:33%;--warn:#FBBF24;
+    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#4F46E5; --glut:#F97316; --on-accent:#FFFFFF; --mid:#7E89A3; --danger:#FF5A50; --good:#34D399; --rot:#FF453A; --mk:64%; --kt:100%; --kg:#000000; --kgp:33%;--warn:#FBBF24;
     --c-weight:#C084FC; --c2-weight:#F472B6; --c-money:#FB923C; --c2-money:#FBBF24; --c2-good:#22D3EE;
     color-scheme:dark;
   }
-  :root[data-akz="indigo"]{--accent:#6366F1;--at:#A5B4FC;--accent-soft:#1E1B4B;--accent-line:#6366F1;--accent-deep:#4F46E5;--accent2:#9333EA}
+  :root[data-akz="indigo"]{--accent:#6366F1;--at:#A5B4FC;--accent-soft:#1E1B4B;--accent-line:#6366F1;--accent-deep:#4F46E5;--accent2:#7C3AED}
   :root[data-akz="tuerkis"]{--accent:#06B6D4;--at:#67E8F9;--accent-soft:#083344;--accent-line:#06B6D4;--accent-deep:#0E7490;--accent2:#2563EB}
   :root[data-akz="pink"]{--accent:#EC4899;--at:#F9A8D4;--accent-soft:#4A1030;--accent-line:#EC4899;--accent-deep:#DB2777;--accent2:#9333EA}
-  :root[data-akz="graphit"]{--accent:#8E8E93;--at:#B4B4BB;--accent-soft:#2C2C2E;--accent-line:#8E8E93;--accent-deep:#5A5A62;--accent2:#3F3F46}
+  :root[data-akz="graphit"]{--accent:#8E8E93;--at:#B4B4BB;--accent-soft:#2C2C2E;--accent-line:#8E8E93;--accent-deep:#5A5A62;--accent2:#3F3F46;--glut:#8E8E93}
   /* Blätter liegen eine Ebene über der Seite: dunkles Glas, die Flächen darin durchscheinend mit etwas kräftigerer Kante */
   dialog{--surface:rgba(150,165,255,.085);--fill:rgba(150,165,255,.15);--sel:rgba(150,165,255,.22);--cut:#1B2036;--schild:#333A58}
 }
@@ -113,10 +113,10 @@ html,body{height:100%}
    Die Größen stehen in vw und px, nicht in Prozent: So zeichnet die Kopfzeile (.top) dasselbe Bild an derselben Stelle und deckt, was unter ihr durchscrollt.
    --amb steht an body und nicht an :root, weil es dort mit der Farbe des Bereichs ausgerechnet wird; @property lässt die Farbe beim Wechsel des Bereichs weich übergehen. */
 @property --amb-c{syntax:'<color>';inherits:true;initial-value:#3B82F6}
-@property --amb-c2{syntax:'<color>';inherits:true;initial-value:#7C3AED}
+@property --amb-c2{syntax:'<color>';inherits:true;initial-value:#F97316}
 body.ohne-licht{--amb-k:0%}   /* Licht hinter der Seite aus (v150, Einstellungen → Darstellung) */
 /* Aurora: links oben das Licht in der Kennfarbe des Bereichs, rechts oben ein zweites in seiner zweiten Farbe (--amb-c2). Beide gehen beim Wechsel des Bereichs weich ineinander über. */
-body{--amb-c:var(--accent);--amb-c2:var(--accent2);--amb:radial-gradient(130vw 540px at 8% -190px,color-mix(in srgb,var(--amb-c) var(--amb-k),transparent),transparent 70%),radial-gradient(120vw 460px at 112% -150px,color-mix(in srgb,var(--amb-c2) calc(var(--amb-k) * .85),transparent),transparent 68%);transition:--amb-c .7s ease,--amb-c2 .7s ease}
+body{--amb-c:var(--accent);--amb-c2:var(--glut);--amb:radial-gradient(130vw 540px at 8% -190px,color-mix(in srgb,var(--amb-c) var(--amb-k),transparent),transparent 70%),radial-gradient(120vw 460px at 112% -150px,color-mix(in srgb,var(--amb-c2) calc(var(--amb-k) * .85),transparent),transparent 68%);transition:--amb-c .7s ease,--amb-c2 .7s ease}
 body[data-v="gewicht"]{--amb-c:var(--c-weight);--amb-c2:var(--c2-weight)}
 body[data-v="haushalt"]{--amb-c:var(--c-money);--amb-c2:var(--c2-money)}
 body[data-v="training"]{--amb-c:var(--good);--amb-c2:var(--c2-good)}
@@ -1146,7 +1146,7 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .ghost{min-height:44px}
 /* Leiste unten: Die Linse trägt die Farben des Bereichs und einen kleinen Schein */
 .tabs-in{box-shadow:var(--rand),0 14px 40px -10px rgba(0,0,0,.5)}
-.tabs-in::before{background:var(--glass-sel) linear-gradient(120deg,color-mix(in srgb,var(--amb-c) 34%,transparent),color-mix(in srgb,var(--amb-c2) 26%,transparent));box-shadow:var(--rand-s),0 0 18px -5px color-mix(in srgb,var(--amb-c) 70%,transparent)}
+.tabs-in::before{background:var(--glass-sel) linear-gradient(120deg,color-mix(in srgb,var(--amb-c) 38%,transparent),color-mix(in srgb,var(--amb-c) 16%,transparent));box-shadow:var(--rand-s),0 0 18px -5px color-mix(in srgb,var(--amb-c) 70%,transparent)}
 .tab{font-size:11px}
 /* Symbole der Bereiche (Übersicht auf Heute, Einstellungen): gefüllt im Verlauf des Bereichs */
 :root{--ic-ink:#FFFFFF;--num-k:100%}
@@ -1170,15 +1170,15 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 
 /* ---------- Entwurf „Aurora“: Bereiche ---------- */
 /* Was gewählt ist, leuchtet in den Farben des Bereichs: die Linse der Leiste, „heute“ in der Wochenleiste und der Strich unter dem gewählten Teil (Gym/Cardio, Notizen/Arbeit/Uni) */
-.wd.now{background:var(--surface) linear-gradient(140deg,color-mix(in srgb,var(--amb-c) 26%,transparent),color-mix(in srgb,var(--amb-c2) 18%,transparent));box-shadow:var(--rand-s),0 0 16px -6px color-mix(in srgb,var(--amb-c) 70%,transparent)}
+.wd.now{background:var(--surface) linear-gradient(140deg,color-mix(in srgb,var(--amb-c) 30%,transparent),color-mix(in srgb,var(--amb-c) 12%,transparent));box-shadow:var(--rand-s),0 0 16px -6px color-mix(in srgb,var(--amb-c) 70%,transparent)}
 .subtabs button{padding-bottom:7px}
-.subtabs button::before{content:"";position:absolute;left:0;bottom:0;width:18px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--amb-c),var(--amb-c2));transform:scaleX(0);transform-origin:left;transition:transform .32s var(--feder)}
+.subtabs button::before{content:"";position:absolute;left:0;bottom:0;width:18px;height:3px;border-radius:2px;background:var(--amb-c);transform:scaleX(0);transform-origin:left;transition:transform .32s var(--feder)}
 .subtabs button[aria-pressed="true"]::before{transform:none}
 /* Symbole der Einstellungen: dieselbe Rundung und dasselbe Licht von oben wie die Symbole auf Heute */
 .es-nav .ei{border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 14px 12px -10px rgba(255,255,255,.3)}
 .sch .sw::after{transition:transform .3s var(--feder)}
 /* Symbol der leeren Seite: gefüllt in den Farben des Bereichs, wie die Symbole auf Heute */
-.empty .e-ic{background:linear-gradient(135deg,var(--amb-c),var(--amb-c2));color:var(--ic-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 44px -6px color-mix(in srgb,var(--amb-c) 70%,transparent)}
+.empty .e-ic{background:linear-gradient(135deg,color-mix(in srgb,var(--amb-c) 78%,#fff),var(--amb-c) 55%,color-mix(in srgb,var(--amb-c) 80%,#000));color:var(--ic-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 44px -6px color-mix(in srgb,var(--amb-c) 70%,transparent)}
 .primary:active{filter:brightness(1.12)}
 /* ---------- Entwurf „Aurora“: Tippflächen ---------- */
 /* Alles Antippbare nimmt den Finger auf mindestens 44 × 44 px an (gemessen mit elementFromPoint). Wo das sichtbare Teil kleiner bleibt, reicht eine unsichtbare Fläche (::after) darüber hinaus.

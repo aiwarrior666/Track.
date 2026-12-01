@@ -19,12 +19,13 @@
 - Hover-Zustände, `cursor:pointer`, Breiten 768 bis 1440 px: Die Apps laufen am iPhone.
 - Knöpfe mit 8 px Rundung, weiße Modals, Schatten der Karten aus `MASTER.md`: passen nicht zu Glas auf dunklem Grund.
 - Blauer Rahmen am Eingabefeld: früher ausdrücklich abgewählt, die Einfügemarke zeigt den Ort.
+- Verlauf Blau nach Violett an Knöpfen (erster Stand des Entwurfs): zu verbreitet; jetzt Blau nach Indigo, die zweite Farbe steckt im Licht.
 - Tacho oder Ring für Ziele: Der Fortschritt bleibt eine Linie, mehr Grafik sagt nicht mehr.
 
 ## Werte
 - Grund dunkel `#04060C`, hell `#EEF1F8`. Fläche dunkel `rgba(150,165,255,.08)`, hell `#FFFFFF`.
 - Text `#F4F6FB` / `#0B1220`, Nebentext `#94A3B8` / `#566079`, schwach `#7E89A3` / `#5E6881` (alle ab 4,5:1).
-- Akzent `#3B82F6` (Schrift `#7AA7FF`) / `#2563EB` (Schrift `#1D4ED8`); Verlauf der Hauptaktion von `--accent-deep` nach `--accent2` (`#7C3AED`), weiße Schrift ab 4,5:1.
-- Je Bereich zwei Farben für Licht, Linse und Symbol: Blau → Violett, Lila → Pink, Orange → Gelb (hell: Rot), Grün → Türkis.
+- Akzent `#3B82F6` (Schrift `#7AA7FF`) / `#2563EB` (Schrift `#1D4ED8`); Verlauf der Hauptaktion von `--accent-deep` nach `--accent2` (`#4F46E5`, Blau nach Indigo), weiße Schrift ab 4,5:1.
+- Je Bereich zwei Lichter hinter der Seite: Blau mit warmem Orange (`--glut`, Heute, Planer, Übersicht), Lila mit Pink, Orange mit Gelb (hell: Rot), Grün mit Türkis. Linse, „heute“ und das Symbol der leeren Seite tragen nur die erste Farbe.
 - Rundungen: Karten 24 px, Kacheln 16 px, Knöpfe, Felder und Chips als Kapsel.
 - Bewegung: ankommen `cubic-bezier(.16,1,.3,1)`, Feder `cubic-bezier(.3,1.35,.45,1)`; Auftritt eines Bereichs 0,44 s je Teil mit 36 ms Abstand, Zahl 0,6 s, Linie 0,95 s, Blatt 0,46 s.
