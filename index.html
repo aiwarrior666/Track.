@@ -435,7 +435,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov-g .of1{stop-color:var(--c);stop-opacity:0}
 /* Woche als sieben Säulen: gefüllt = an dem Tag etwas eingetragen, heute höher, kommende Tage blass */
 .ov-w{grid-area:g;justify-self:end;display:flex;align-items:flex-end;gap:5px;height:28px}
-.ov-w i{width:8px;height:20px;border-radius:4px;background:var(--fill)}
+.ov-w i{width:8px;height:20px;border-radius:4px;background:var(--fill);transform-origin:50% 100%}
 .ov-w i.heute{height:28px}
 .ov-w i.spaet{opacity:.45}
 .ov-w i.an{background:linear-gradient(to top,var(--c),var(--c2));box-shadow:0 0 10px -3px color-mix(in srgb,var(--c) 75%,transparent)}
@@ -1673,7 +1673,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v167</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v168</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3465,6 +3465,9 @@ function kraftHTML(curYM) {
      Die Überschrift heißt deshalb „Plan“, gezählt werden Einheiten, und die Liste steht fest in seiner Reihenfolge (von v106 bis v125 rückte nach oben, was dran ist).
      Die Reihenfolge ändert er im Blatt „Plan“ (openO) durch Ziehen; „Anpassen“ in der Überschrift öffnet es. */
   const runde = planRunde(plans), fertig = Object.keys(runde.done).length;
+  /* Hauptknopf (v167): die Einheit, die als Nächstes dran ist, mit einem Tipp starten; derselbe Weg wie ein Tipp auf ihre Zeile. Nicht, solange ein Training läuft, und nur im laufenden Monat. */
+  const nx = !K.live && tYM === curYM && plans[runde.next];
+  if (nx) h += '<button type="button" class="primary k-los" data-k="start" data-id="' + esc(nx.id) + '">' + esc(nx.n) + ' starten</button>';
   /* „Anpassen“ auch ohne Plan, sobald es Übungen oder Einheiten gibt: Im Blatt stehen seit v152 auch ihre Listen */
   h += secHTML(esc(K.pn || 'Plan'), fertig ? fertig + ' von ' + plans.length + ' Einheiten' : '', plans.length || dates.length || kExs().length ? '<button type="button" class="sec-a" data-k="ordnen">Anpassen</button>' : secAct('data-k="plan"', '', 'Plan anlegen'));
   h += plans.length ? '<ul class="rows one">' + plans.map((pl, i) => {
@@ -6095,6 +6098,9 @@ function auftritt(el, teil) {
   el.querySelectorAll('.g-area, .g-glow, .g-end').forEach(p => p.animate([{ opacity: 0 }, {}], { duration: 520, delay: 520, easing: 'ease-out', fill: 'backwards' }));
   el.querySelectorAll('.g-pos, .g-neg').forEach((p, i) => p.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: 120 + i * 24, easing: aus, fill: 'backwards' }));
   el.querySelectorAll('.hero h1 .num').forEach(n => zaehl(n));
+  /* Kacheln auf Heute (v167): die Werte rollen wie die große Zahl, die Säulen der Woche wachsen nacheinander */
+  el.querySelectorAll('.ov .v').forEach(n => zaehl(n));
+  el.querySelectorAll('.ov-w i').forEach((p, i) => p.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: 160 + i * 28, easing: aus, fill: 'backwards' }));
 }
 /* Große Zahl zählt auf ihren Wert: beim Auftritt eines Bereichs in 0,6 s von 70 % aus, sonst vom Wert, der vorher dastand (von). Gesetzt wird in derselben Schreibweise
    (Punkt je Tausend, Komma, so viele Nachkommastellen wie das Ziel, Minuszeichen des Ziels); am Ende steht wieder genau der gezeichnete Text. */

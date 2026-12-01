@@ -827,7 +827,9 @@ lauf(async () => {
      Satz 3 mit 100×9: 100 × 0,722 = 72,2 → 70 kg; 130 × 78/114 = 88,95 → (88,95/70 − 1) × 30 = 8,1 → 70×8, „+5 kg mit dem Satz davor“. */
   const KD = { ex: { a: { n: 'Latzug', st: 5 } }, log: { [tag(3)]: { a: [[90, 12], [90, 10], [90, 8], [65, 6]] } }, plans: { p: { n: 'Probe', items: [{ id: 'a', sets: 4, dr: 1 }], o: 1 } }, meta: {}, live: null };
   const oD = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: KD } }), dp = oD.page;
-  await bereich(dp, 'training'); await dp.click('#v-training [data-k="start"]'); await dp.waitForTimeout(300);
+  await bereich(dp, 'training');
+  P.ok('Gym (v168): ein Hauptknopf „Probe starten“ für die Einheit, die dran ist', (await text(dp, '#v-training .k-los')) === 'Probe starten' && (await dp.$eval('#v-training .k-los', b => b.dataset.id)) === 'p');
+  await dp.click('#v-training .k-los'); await dp.waitForTimeout(300);
   const reihenD = () => dp.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
   P.ok('Dropsatz folgt dem Anteil vom letzten Mal (65×6), nicht 8–12', (await reihenD()) === '95×9 95×7 95×6 65×6', await reihenD());
   await dp.click('.lt-r[data-s="3"]');
