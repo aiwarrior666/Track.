@@ -30,7 +30,7 @@ struct Farben {
 /// Titel und Zahlen in Outfit wie in der App (Dateien in ios/Schrift, in beiden Zielen als UIAppFonts). Fehlt die Schrift, nimmt iOS die Systemschrift.
 func outfit(_ groesse: CGFloat, fett: Bool = true) -> Font { .custom(fett ? "Outfit-SemiBold" : "Outfit-Regular", fixedSize: groesse) }
 
-/// Grund der Widgets (ab 2.1, sein Wort vom 1.12.: „Widgets an App anpassen“): wie die Seite der App, mit zwei Lichtern von oben, links Blau, rechts das warme Orange.
+/// Grund der Widgets (ab 2.1, sein Wort vom 1.12.: „Widgets an App anpassen“): wie die Seite der App, mit zwei Lichtern von oben in einer Farbfamilie, Blau und rechts Indigo (2.1 hatte rechts Orange; sein Wort am Gerät: „Teilung von Blau und Gelb, zu viel Mischfarbe“).
 /// Bis 2.0 schwarz wie Apples eigene Widgets (sein Wunsch vom 25.11., überholt).
 struct WidgetGrund: View {
     let f: Farben
@@ -40,8 +40,8 @@ struct WidgetGrund: View {
             let b = g.size.width, h = max(g.size.height, 1)
             ZStack {
                 f.seite
-                RadialGradient(colors: [f.blau.opacity(f.licht), .clear], center: UnitPoint(x: 0.08, y: -0.27 * b / h), startRadius: 0, endRadius: 0.9 * b)
-                RadialGradient(colors: [f.orange.opacity(f.licht * 0.85), .clear], center: UnitPoint(x: 1.12, y: -0.2 * b / h), startRadius: 0, endRadius: 0.75 * b)
+                RadialGradient(colors: [f.blau.opacity(f.licht), .clear], center: UnitPoint(x: 0.28, y: -0.3 * b / h), startRadius: 0, endRadius: 1.0 * b)
+                RadialGradient(colors: [Color(0x4F46E5).opacity(f.licht * 0.7), .clear], center: UnitPoint(x: 1.08, y: -0.24 * b / h), startRadius: 0, endRadius: 0.62 * b)
             }
         }
     }
