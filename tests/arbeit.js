@@ -222,15 +222,17 @@ lauf(async () => {
   const ue = { u1: { d: '2026-11-03', a: 600, b: 840, p: 0, r: 2500, u: 60000 }, u2: { d: '2026-11-10', a: 600, b: 720, p: 0, r: 2500, u: 36000 }, u3: { d: '2026-11-11', a: 600, b: 660, p: 0, r: 2500 }, u4: { d: '2026-10-08', a: 600, b: 900, p: 0, r: 2500, u: 50000 } };
   const uo = await oeffnen({ uhr: new Date(2026, 10, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, N: { folders: {}, tasks: {}, notes: {}, work: { rate: 2500, e: ue }, uni: { e: {} } } } }), up = uo.page, uw = () => up.waitForTimeout(150);
   await bereich(up, 'routinen'); await up.click('#r-subs [data-r="sub"][data-v="work"]'); await uw();
-  P.ok('Umsatz: zwei Zeilen, November 160 € (Summe 960 €, +60 € zum Schnitt) und Schnitt der früheren Monate 100 € (500 € in 5 Std)', (await text(up, '#n-main .kv')) === 'Umsatz pro Stunde im November 160€ Umsatz 960 € · +60 € zum Schnitt | Schnitt der früheren Monate 100€ Umsatz 500 € in 5 Std', await text(up, '#n-main .kv'));
-  /* Geprüft wird die gezeichnete Farbe: Eine allgemeinere Regel (.kv span) überdeckte sie zuerst, die Klasse allein stimmte trotzdem */
-  P.ok('… nur der Vergleich grün, weil über dem Schnitt', await up.evaluate(() => { const d = document.querySelector('#n-main .kv .delta'), u = d.querySelector('.up'), m = document.createElement('i'); m.style.color = 'var(--good)'; document.body.appendChild(m); const gruen = getComputedStyle(m).color; m.remove();
-    return u.textContent === '+60 € zum Schnitt' && getComputedStyle(u).color === gruen && getComputedStyle(d).color !== gruen; }));
+  /* Seit v169 eine Tabelle: Spalten November und „Schnitt pro Monat“ (500 € in einem früheren Monat mit Umsatz), Zeilen Umsatz und Pro Stunde, darunter der Abstand */
+  const tab = () => up.evaluate(() => [...document.querySelectorAll('#n-main .u-tab > *')].map(x => x.textContent).join('|'));
+  P.ok('Umsatz: Tabelle November 960 € und 160 €, Schnitt pro Monat 500 € und 100 €, pro Stunde 60 € über dem Schnitt', (await tab()) === '|November|Schnitt pro Monat|Umsatz|960 €|500 €|Pro Stunde|160 €|100 €|Pro Stunde 60 € über dem Schnitt', await tab());
+  /* Geprüft wird die gezeichnete Farbe: Eine allgemeinere Regel überdeckte sie früher, die Klasse allein stimmte trotzdem */
+  P.ok('… nur der Vergleich grün, weil über dem Schnitt', await up.evaluate(() => { const d = document.querySelector('#n-main .u-tab .u-d'), u = d.querySelector('.up'), m = document.createElement('i'); m.style.color = 'var(--good)'; document.body.appendChild(m); const gruen = getComputedStyle(m).color; m.remove();
+    return !!u && getComputedStyle(u).color === gruen && getComputedStyle(document.querySelector('#n-main .u-tab b')).color !== gruen; }));
   P.ok('Zeile des laufenden Monats ohne Umsatz (steht schon oben)', !(await text(up, '#n-main [data-fold="arbeit-2026-11"]')).includes('Umsatz'));
   await up.click('#n-main [data-fold="arbeitAlt"]'); await uw();
   P.enthaelt('Zeile eines früheren Monats nennt den Umsatz pro Stunde (Oktober 100 €/Std)', await text(up, '#n-main [data-fold="arbeit-2026-10"]'), ['Umsatz 100 €/Std']);
   await up.click('#n-main [data-fold="arbeitAlt"]'); await uw();
-  P.enthaelt('Eintrag mit Umsatz zeigt ihn unter dem Verdienst', await text(up, '#n-main [data-n="work"][data-id="u1"]'), ['100,00 €', 'Umsatz 600 €']);
+  P.enthaelt('Eintrag mit Umsatz zeigt ihn unter dem Verdienst', await text(up, '#n-main [data-n="work"][data-id="u1"]'), ['100,00 €', 'Umsatz 600 €', '150 € pro Std']);
   await up.click('#n-main [data-n="newwork"]'); await uw();
   await zahlWahl(up, '#b-ums', '375');   // seit v138 über „Zahl wählen“
   P.ok('neuer Eintrag: Umsatz getippt, Vorschau mit 150 € pro Std', (await text(up, '#b-calc')) === '2,5 Std · 62,50 € · Umsatz 150 € pro Std', await text(up, '#b-calc'));
@@ -257,7 +259,8 @@ lauf(async () => {
   /* Laufender Monat ohne Umsatz, Oktober mit (500 € in 5 Std): nur die Zeile „Schnitt der früheren Monate 100 €“ */
   const vo = await oeffnen({ uhr: new Date(2026, 10, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, N: { folders: {}, tasks: {}, notes: {}, work: { rate: 2500, e: { a: ue.u3, b: ue.u4 } }, uni: { e: {} } } } });
   await bereich(vo.page, 'routinen'); await vo.page.click('#r-subs [data-r="sub"][data-v="work"]'); await vo.page.waitForTimeout(150);
-  P.ok('ohne Umsatz im November: nur der Schnitt der früheren Monate', (await text(vo.page, '#n-main .kv')) === 'Schnitt der früheren Monate 100€ Umsatz 500 € in 5 Std', await text(vo.page, '#n-main .kv'));
+  const tab2 = await vo.page.evaluate(() => [...document.querySelectorAll('#n-main .u-tab > *')].map(x => x.textContent).join('|'));
+  P.ok('ohne Umsatz im November: nur die Spalte „Schnitt pro Monat“, kein Abstand', tab2 === '|Schnitt pro Monat|Umsatz|500 €|Pro Stunde|100 €', tab2);
   await vo.browser.close();
 
   await P.ende(browser, fehler.concat(l.fehler, g.fehler, j.fehler, m.fehler, uo.fehler, vo.fehler));

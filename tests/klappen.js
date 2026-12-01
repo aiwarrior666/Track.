@@ -458,6 +458,11 @@ lauf(async () => {
   P.ok('Heute, Übersicht: Gewicht, Training, Arbeit (174,00 €, 12 Std an 2 Tagen im November), Uni (9,5 Punkte, 3 von 18 Terminen)', ov8.length === 4 && ov8[2] === 'Arbeit 174,00 € 12 Std an 2 Tagen im November' && ov8[3] === 'Uni 9,5 Punkte 3 von 18 Terminen', JSON.stringify(ov8));
   const g8 = await q8.evaluate(() => [...document.querySelectorAll('#v-heute .ov')].map(b => (b.querySelector('.ov-g .g-trend') ? 'linie' : '') + (b.querySelector('.ov-w') ? b.querySelectorAll('.ov-w i').length + 'tage' + b.querySelectorAll('.ov-w i.heute').length : '')).join(' '));
   P.ok('Heute, Kacheln (v167): Gewicht mit Linie, Training, Arbeit und Uni mit den sieben Tagen der Woche, heute markiert', g8 === 'linie 7tage1 7tage1 7tage1', g8);
+  /* Heute ohne Scrollen (v169): bei 844 px Höhe zwei Reihen je Bereich, bei 520 px rücken die Zeilen zusammen und enden über der Leiste */
+  const dicht = async hoehe => { const o = await oeffnen({ daten: hd, uhr: new Date(2026, 10, 15, 12), hoehe }); await bereich(o.page, 'heute'); await o.page.waitForTimeout(200);
+    const r = await o.page.evaluate(() => ({ d: document.querySelector('#v-heute').classList.contains('dicht'), passt: document.querySelector('#v-heute .ovs').getBoundingClientRect().bottom <= document.querySelector('.tabs').getBoundingClientRect().top })); await o.browser.close(); return r; };
+  const d1 = await dicht(844), d2 = await dicht(520);
+  P.ok('Heute (v169): genug Platz zwei Reihen je Bereich, wenig Platz eine Reihe, beide über der Leiste', !d1.d && d1.passt && d2.d && d2.passt, JSON.stringify([d1, d2]));
   await q8.click('#v-heute .ov[data-teil="uni"]'); const neu8 = await q8.evaluate(() => document.querySelector('#v-routinen').classList.contains('neu')); await w8();
   P.ok('Tipp auf „Uni“ öffnet den Planer im Teil Uni; oben steht „Planer.“', (await q8.isVisible('#v-routinen')) && (await text(q8, '#r-subs [aria-pressed="true"]')) === 'Uni' && (await text(q8, '.mark')) === 'Planer.' && (await text(q8, '#n-main .hero')).includes('3 von 18 Terminen'));
   P.ok('nach dem Wechsel trägt die neue Ansicht die Klasse zum Einblenden (neu, 0,7 s lang: ihre Teile steigen nacheinander auf)', neu8);

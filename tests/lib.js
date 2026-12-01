@@ -23,7 +23,7 @@ async function oeffnen(o = {}) {
      Tests beginnen deshalb leer. Mit o.historie gibt sich der Test-Browser nicht als ferngesteuert zu erkennen, dann liest die App sie ein (tests/gym.js prüft das).
      Nicht über ein Start-Skript mit Merker im Speicher lösen: Damit ging im Test-Browser bei jedem zweiten Neuladen der ganze Speicher verloren (v89 ausprobiert). */
   const browser = await chromium.launch(o.start || (o.historie ? { args: ['--disable-blink-features=AutomationControlled'] } : {}));
-  const ctx = await browser.newContext({ viewport: { width: o.breite || 390, height: 844 }, deviceScaleFactor: o.schaerfe || 1, colorScheme: o.hell ? 'light' : 'dark', acceptDownloads: true, hasTouch: !!o.finger, reducedMotion: o.bewegung ? 'no-preference' : 'reduce', timezoneId: o.zone });
+  const ctx = await browser.newContext({ viewport: { width: o.breite || 390, height: o.hoehe || 844 }, deviceScaleFactor: o.schaerfe || 1, colorScheme: o.hell ? 'light' : 'dark', acceptDownloads: true, hasTouch: !!o.finger, reducedMotion: o.bewegung ? 'no-preference' : 'reduce', timezoneId: o.zone });
   if (o.uhr) await ctx.clock.install({ time: o.uhr });
   /* Die Frage nach der Reserve liegt seit v140 als Ebene über dem ganzen Training und fängt jeden Tipp ab. Tests, die nur Sätze abhaken, sehen sie deshalb nicht (wie bis v139 die Reihe unter den Sätzen,
      die nichts verdeckte): Sie bleibt im Aufbau, nur unsichtbar. o.reserve zeigt sie (tests/gym.js, Reserve je Satz). */
