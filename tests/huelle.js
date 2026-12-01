@@ -482,7 +482,7 @@ async function vonSelbst(p) {
   /* --- 320 px, hell: aufgeklappt mit langem Ordnernamen, Fehler und offener Erklärung. Nichts ist seitlich wischbar, nichts ragt hinaus; der lange Name endet mit drei Punkten
          in einer Zeile (sein eigener Kasten #bk-ord ist breiter, wird aber von der Zeile abgeschnitten und zählt deshalb nicht).
          Der Wortlaut des Fehlers nennt einen Ordner mit 66 Zeichen ohne Leerzeichen und Bindestrich: Er bricht um, statt Heute breiter zu machen.
-         Die Tippfläche des „i“ ist 40 px breit und hoch (14 px Symbol, ringsum 13 px) und reicht nicht in die Zeilen darüber und darunter. Geprüft wird 19 px um die Mitte,
+         Die Tippfläche des „i“ ist 44 px breit und hoch (14 px Symbol, ringsum 15 px; bis v160 waren es 40 px) und reicht nicht in die Zeilen darüber und darunter. Geprüft wird 21 px um die Mitte,
          in beide Richtungen und in den Ecken. --- */
   const ohneLuecke = 'Sicherungen_von_Track_auf_meinem_iCloud_Drive_fuer_alle_Faelle_2026';
   for (const breite of [320, 390]) {
@@ -501,13 +501,13 @@ async function vonSelbst(p) {
       const raus = [ul, ...ul.querySelectorAll('*'), ...document.querySelectorAll('#bk-err, #info-bk')].filter(e => { const q = e.getBoundingClientRect(); return e.id !== 'bk-ord' && q.width && (q.left < -0.5 || q.right > window.innerWidth + 0.5); }).length;
       const name = document.querySelector('#bk-ord').parentElement;
       return { wischbar: sc.scrollWidth > sc.clientWidth || document.documentElement.scrollWidth > window.innerWidth, raus, hoehe: Math.round(ord.getBoundingClientRect().height), punkte: name.scrollWidth > name.clientWidth,
-        ecken: [[0, 0], [-19, 0], [19, 0], [0, -19], [0, 19], [-19, -19], [19, -19], [-19, 19], [19, 19]].every(d => bei(cx + d[0], cy + d[1]) === i), links: bei(cx - 22, cy) === ord, drueber: bei(cx, cy - 22) === lesen, drunter: bei(cx, cy + 22) === weg,
+        ecken: [[0, 0], [-21, 0], [21, 0], [0, -21], [0, 21], [-21, -21], [21, -21], [-21, 21], [21, 21]].every(d => bei(cx + d[0], cy + d[1]) === i), links: bei(cx - 24, cy) === ord, drueber: bei(cx, cy - 24) === lesen, drunter: bei(cx, cy + 24) === weg,
         texte: [document.querySelector('#bk-err'), document.querySelector('#info-bk')].every(e => !e.hidden && e.getBoundingClientRect().height > 10) };
     });
     p.ok(breite + ' px: nichts seitlich wischbar, nichts ragt hinaus (auch nicht der Ordnername ohne Leerzeichen im Fehler), Fehler und Erklärung sind zu sehen', !eng.fehlt && !eng.wischbar && eng.raus === 0 && eng.texte, JSON.stringify(eng));
     if (breite === 320) {
-      p.ok('320 px: langer Ordnername in einer Zeile mit drei Punkten (Zeile 40 px hoch)', !eng.fehlt && eng.hoehe === 40 && eng.punkte, JSON.stringify(eng));
-      p.ok('320 px: Tippfläche des „i“ ist 40 px groß; daneben beginnt die Zeile zum Ordner, darüber „Sicherung einlesen“, darunter „Ordner nicht mehr benutzen“', !eng.fehlt && eng.ecken && eng.links && eng.drueber && eng.drunter, JSON.stringify(eng));
+      p.ok('320 px: langer Ordnername in einer Zeile mit drei Punkten (Zeile 44 px hoch, Entwurf „Aurora“: Tippflächen ab 44 px)', !eng.fehlt && eng.hoehe === 44 && eng.punkte, JSON.stringify(eng));
+      p.ok('320 px: Tippfläche des „i“ ist 44 px groß (Entwurf „Aurora“); daneben beginnt die Zeile zum Ordner, darüber „Sicherung einlesen“, darunter „Ordner nicht mehr benutzen“', !eng.fehlt && eng.ecken && eng.links && eng.drueber && eng.drunter, JSON.stringify(eng));
     }
     fehler.push(...o.fehler); await o.browser.close();
   }

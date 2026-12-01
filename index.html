@@ -60,12 +60,12 @@
   --accent-deep:#1D4ED8;
   --accent2:#7C3AED;
   --on-accent:#FFFFFF;
-  --mid:#A3ABBD;
+  --mid:#5E6881;
   --sel:#DDE2EE;
   /* --cut und --schild sind deckende Farben für Stellen, an denen nichts durchscheinen darf (Ring um den Punkt im Graphen, Schild beim Ablesen).
      --amb-k ist die Stärke der Lichter hinter der Seite; --c2-… ist je Bereich die zweite Farbe des Lichts und der Verläufe. */
   --cut:#FFFFFF; --schild:#E2E6F0; --amb-k:15%;
-  --danger:#D70015;
+  --danger:#C8001A;
   --rot:#FF3B30; --mk:100%; --kt:70%; --kg:#FFFFFF; --kgp:20%;   /* Kalender wie iOS: heute rot; Zeichen im Monat (--mk) und Blöcke im Tag (--kgp Anteil der Kalenderfarbe auf --kg, Schrift --kt) */
   --good:#047857;--warn:#D9A300;
   --c-weight:#9333EA; --c2-weight:#EC4899;
@@ -93,8 +93,8 @@
     /* Kante: eine feine Linie rundum und ein heller Strich oben (Licht von oben). Zwei Stufen: --rand-a tragen Leiste, Blätter, Hinweis, runde Knöpfe und Karten; --rand-s (leise) tragen Bedienteile. */
     --rand-a:inset 0 0 0 .68px rgba(190,200,255,.1),inset 0 1px 0 rgba(255,255,255,.1);
     --rand-s:inset 0 0 0 .68px rgba(190,200,255,.085),inset 0 1px 0 rgba(255,255,255,.05);
-    --schild:#262C45; --amb-k:30%;
-    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#7C3AED; --on-accent:#FFFFFF; --mid:#5F6A83; --danger:#FF5A50; --good:#34D399; --rot:#FF453A; --mk:64%; --kt:100%; --kg:#000000; --kgp:33%;--warn:#FBBF24;
+    --schild:#262C45; --amb-k:36%;
+    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#7C3AED; --on-accent:#FFFFFF; --mid:#7E89A3; --danger:#FF5A50; --good:#34D399; --rot:#FF453A; --mk:64%; --kt:100%; --kg:#000000; --kgp:33%;--warn:#FBBF24;
     --c-weight:#C084FC; --c2-weight:#F472B6; --c-money:#FB923C; --c2-money:#FBBF24; --c2-good:#22D3EE;
     color-scheme:dark;
   }
@@ -579,7 +579,7 @@ body{font-size:14px}
 .tab{padding:6px 0 5px}
 .tab svg{width:20px;height:20px}
 /* Fußzeile (v102): eine ruhige Zeile „Gespeichert auf diesem Gerät · v…“, darunter nur in der iPhone-App deren Fassung */
-.foot{font-size:11px;color:var(--mid)}
+.foot{font-size:11px;color:var(--muted)}
 .ver::before{content:" · "}
 #h-line{display:block;margin-top:2px;font-size:10px}
 #h-line::before{content:none}
@@ -1135,7 +1135,7 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .mark .dot{text-shadow:0 0 16px color-mix(in srgb,var(--amb-c) 85%,transparent)}
 .hero{gap:2px}
 .date{font-size:13px}
-.hero h1 .num,.w-hero h1 .num{font-size:clamp(40px,11.8vw,46px);letter-spacing:-.04em;background-image:linear-gradient(172deg,currentColor 34%,color-mix(in srgb,currentColor 52%,var(--amb-c2)))}
+.hero h1 .num,.w-hero h1 .num{font-size:clamp(40px,11.8vw,46px);letter-spacing:-.04em;background-image:linear-gradient(172deg,currentColor 34%,color-mix(in srgb,currentColor var(--num-k),var(--amb-c2)))}
 .hero h1 .unit{font-size:clamp(15px,4.2vw,17px);font-weight:600}
 .sub{font-size:12.5px}
 .sec{font-size:16px}
@@ -1149,7 +1149,7 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .tabs-in::before{background:var(--glass-sel) linear-gradient(120deg,color-mix(in srgb,var(--amb-c) 34%,transparent),color-mix(in srgb,var(--amb-c2) 26%,transparent));box-shadow:var(--rand-s),0 0 18px -5px color-mix(in srgb,var(--amb-c) 70%,transparent)}
 .tab{font-size:11px}
 /* Symbole der Bereiche (Übersicht auf Heute, Einstellungen): gefüllt im Verlauf des Bereichs */
-:root{--ic-ink:#FFFFFF}
+:root{--ic-ink:#FFFFFF;--num-k:100%}
 .ov .ic{--c2:var(--c);border-radius:10px;color:var(--ic-ink);background:linear-gradient(135deg,var(--c),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px -5px color-mix(in srgb,var(--c) 70%,transparent)}
 .ov .ic.gewicht{--c2:var(--c2-weight)}
 .ov .ic.work,.ov .ic.uni{--c2:var(--accent2)}
@@ -1166,8 +1166,43 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .is-done .fill{background:var(--good)}
 .sh-head h2{font-size:20px}
 dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
-@media (prefers-color-scheme:dark){:root{--ic-ink:#0B1220}}
+@media (prefers-color-scheme:dark){:root{--ic-ink:#0B1220;--num-k:52%}}
 
+/* ---------- Entwurf „Aurora“: Bereiche ---------- */
+/* Was gewählt ist, leuchtet in den Farben des Bereichs: die Linse der Leiste, „heute“ in der Wochenleiste und der Strich unter dem gewählten Teil (Gym/Cardio, Notizen/Arbeit/Uni) */
+.wd.now{background:var(--surface) linear-gradient(140deg,color-mix(in srgb,var(--amb-c) 26%,transparent),color-mix(in srgb,var(--amb-c2) 18%,transparent));box-shadow:var(--rand-s),0 0 16px -6px color-mix(in srgb,var(--amb-c) 70%,transparent)}
+.subtabs button{padding-bottom:7px}
+.subtabs button::before{content:"";position:absolute;left:0;bottom:0;width:18px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--amb-c),var(--amb-c2));transform:scaleX(0);transform-origin:left;transition:transform .32s var(--feder)}
+.subtabs button[aria-pressed="true"]::before{transform:none}
+/* Symbole der Einstellungen: dieselbe Rundung und dasselbe Licht von oben wie die Symbole auf Heute */
+.es-nav .ei{border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 14px 12px -10px rgba(255,255,255,.3)}
+.sch .sw::after{transition:transform .3s var(--feder)}
+/* ---------- Entwurf „Aurora“: Tippflächen ---------- */
+/* Alles Antippbare nimmt den Finger auf mindestens 44 × 44 px an (gemessen mit elementFromPoint). Wo das sichtbare Teil kleiner bleibt, reicht eine unsichtbare Fläche (::after) darüber hinaus.
+   Ausnahme bei 320 px Breite: Sieben Tage nebeneinander (Wochenleiste, Kalender) sind dort je 41 px breit. */
+.entries button:not(.info):not(.tk):not(.rv-a){min-height:44px}
+.cs-top .linkbtn,.es-zur,.o-go{min-height:44px}
+.seg2.mini button::after{inset:-12px 0}
+.subtabs button::after{inset:-10px -10px -8px}
+.cats{gap:16px}
+button.cat{position:relative}
+button.cat::after{content:"";position:absolute;inset:-8px 0}
+.chips{gap:10px 8px}
+.chip{min-height:36px}
+.chip::after{inset:-4px -3px}
+.seg .chip{min-height:34px}
+.seg .chip::after{inset:-5px -3px}
+.chip.more{width:40px;height:40px}
+.chip.more::after{inset:-2px}
+.info::after{inset:-15px}
+.entries .irow .info{margin-right:15px}
+.lx-tab{min-height:44px;padding:6px 14px;font-size:13.5px}
+.lx-tab.addx{width:44px}
+.lx-z::after{inset:-11px -7px}
+.more{position:relative;width:40px;height:44px}
+.more:not(.chip)::after{content:"";position:absolute;inset:0 -2px}
+.sec-a::after{inset:-20px -12px -6px}
+.sec-a.solo::after{inset:-22px -15px -8px}
 /* ---------- Entwurf „Aurora“: Bewegung ---------- */
 /* Der Auftritt eines Bereichs steht im Script (auftritt()). Blätter federn herein (Keyframes sheet weiter oben). Hier: das Zeichen des gewählten Bereichs springt kurz auf, das Licht hinter der Seite leuchtet beim Wechsel auf. */
 @property --amb-k{syntax:'<percentage>';inherits:true;initial-value:0%}
@@ -1178,13 +1213,13 @@ body.puls:not(.ohne-licht){animation:ambPuls 1.1s var(--aus)}
 .tab[aria-current="page"] svg{animation:tabAuf .42s var(--feder)}
 .g-pos{transform-box:fill-box;transform-origin:50% 100%}
 .g-neg{transform-box:fill-box;transform-origin:50% 0}
-@media (prefers-color-scheme:dark){:root{--amb-hoch:52%}}
+@media (prefers-color-scheme:dark){:root{--amb-hoch:58%}}
 
 @media (prefers-reduced-motion:reduce){
   body.puls,.tab[aria-current="page"] svg{animation:none}
   .view.neu .track i,.view.neu .soll i,.view.neu .goal .fill{animation:none}
   dialog[open],dialog[open]::backdrop,.view.go-n:not([hidden]),.view.go-p:not([hidden]){animation:none}
-  button,.fold svg,body,.tabs-in::before,.mark,#p-items .prow,#o-items .prow,#es-reihe .prow,#es-ovr .prow,#es-wor .prow,.sch .sw,.sch .sw::after{transition:none}
+  button,.fold svg,body,.tabs-in::before,.mark,.subtabs button::before,#p-items .prow,#o-items .prow,#es-reihe .prow,#es-ovr .prow,#es-wor .prow,.sch .sw,.sch .sw::after{transition:none}
   .fill,.glyph,.g-scrub>*{transition:none}
   .l-resv,.l-resv-in,.toast,.toast>*{animation:none}
 }
