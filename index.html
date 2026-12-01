@@ -6246,8 +6246,12 @@ document.addEventListener('click', e => { if (e.isTrusted && e.target.tagName ==
     if (!b || b.disabled) return zurueck();
     if (a.zug) los(a.v, false);
     b.click();
-    a.v.classList.remove('go-p', 'go-n'); void a.v.offsetWidth; a.v.classList.add(dx > 0 ? 'go-p' : 'go-n');
   }, { passive: true });
+  /* Der neue Monat gleitet von seiner Seite herein, nach dem Wischen wie nach einem Tipp auf den Pfeil (im Einfangen, bevor der Bereich neu zeichnet und der Knopf nicht mehr in der Ansicht hängt) */
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.mnav [data-m="prev"], .mnav [data-m="next"]'), v = b && b.closest('.view');
+    if (v) { v.classList.remove('go-p', 'go-n'); void v.offsetWidth; v.classList.add(b.dataset.m === 'prev' ? 'go-p' : 'go-n'); }
+  }, true);
   document.querySelectorAll('.view').forEach(v => v.addEventListener('animationend', () => v.classList.remove('go-p', 'go-n')));
 })();
 
