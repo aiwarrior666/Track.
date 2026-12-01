@@ -5886,7 +5886,7 @@ async function exportData() {
   } catch (e) { setBk('Die Sicherung konnte nicht gespeichert werden.'); }
 }
 const stripNull = o => { if (Array.isArray(o) || !o || typeof o !== 'object') return o; const out = {}; for (const k in o) if (o[k] != null) out[k] = stripNull(o[k]); return out; };
-/* Einlesen ergänzt: vorhandene Einträge bleiben, gleiche Einträge werden überschrieben */
+/* Einlesen ergänzt: Einträge, die nicht in der Datei stehen, bleiben; gleiche Einträge werden überschrieben, und was hier gelöscht, in der Datei aber noch da ist, kommt zurück */
 /* Einlesen von Arbeitszeiten (v127): Ein Eintrag mit demselben Tag, Beginn und Ende wie ein vorhandener ist derselbe, auch unter anderer Kennung
    (er bekam seine Zeiten aus einer Notiz als Datei und hatte einzelne Tage schon von Hand eingetragen). Der vorhandene bleibt, nichts steht doppelt da. */
 function gleicheZeiten(nn) {
@@ -6010,7 +6010,9 @@ $('#bk-file').addEventListener('change', e => {
       return setBk(n + (n === 1 ? ' Einheit' : ' Einheiten') + ' aus Alpha Progression übernommen' + (p.length ? ', dazu ' + (p.length === 1 ? 'der Plan ' : 'die Pläne ') + p.join(', ') : '') + '. Du findest alles unter Training → Gym.');
     }
     if (/^"[^"\n]*";\d{4}-\d\d-\d\d\s/.test(t)) return setBk('Das ist die Datei mit den Plänen. Wähle die Datei mit „Workouts“ im Namen: Darin stehen deine Einheiten und dein aktueller Plan.');
-    try { const d = JSON.parse(t); importData(d); setBk('Sicherung eingelesen' + (d.exported ? ', Stand ' + DF_LONG.format(new Date(d.exported)) : '') + '. Vorhandene Einträge bleiben erhalten.'); }
+    /* Die Meldung sagt, was das Einlesen tut (v166): Bis v165 hieß es „Vorhandene Einträge bleiben erhalten“, obwohl die Datei gleiche Einträge ersetzt und dort noch Vorhandenes zurückbringt.
+       Ein unlesbares Datum in der Datei bleibt weg: DF_LONG.format() warf damit einen Fehler, und nach gelungenem Einlesen stand „keine Sicherung dieser App“ da. */
+    try { const d = JSON.parse(t); importData(d); const ex = d.exported ? new Date(d.exported) : NaN; setBk('Sicherung eingelesen' + (isNaN(ex) ? '' : ', Stand ' + DF_LONG.format(ex)) + '. Was in der Datei steht, gilt: Geändertes ist ersetzt, Gelöschtes wieder da. Alles andere bleibt.'); }
     catch (err) { setBk('Diese Datei ist keine Sicherung dieser App.'); }
   };
   rd.onerror = () => setBk('Die Datei konnte nicht gelesen werden.');

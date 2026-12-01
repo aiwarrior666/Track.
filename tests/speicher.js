@@ -34,6 +34,17 @@ lauf(async () => {
   P.ok('nach dem Einlesen erscheint keine Erinnerung an die Sicherung', !(await B.page.$('.remind')));
   await einstellungen(B.page);
   P.enthaelt('das Einlesen wird in den Einstellungen bestätigt', await text(B.page, '#bk-msg'), ['Sicherung eingelesen']);
+  /* Ältere Sicherung über neuere Daten (v166): Die Datei gewinnt bei gleichen Einträgen, und die Meldung sagt das. In B: Gewicht von 80 auf 81 geändert, dann die Datei (80) noch einmal eingelesen → wieder 80.
+     Ein unlesbares Datum in der Datei (exported) stört nicht: eingelesen wird trotzdem, die Meldung nennt dann keinen Stand. */
+  const tagW = Object.keys(a.W.entries)[0];
+  await B.page.evaluate(() => document.querySelector('#esheet').close()); await bereich(B.page, 'gewicht'); await B.page.click('#add'); await B.page.fill('#w-val', '81'); await B.page.click('#w-save'); await B.page.waitForTimeout(150);
+  const vor = (await gespeichert(B.page)).W.entries[tagW];
+  await B.page.setInputFiles('#bk-file', datei); await B.page.waitForTimeout(400); await einstellungen(B.page);
+  P.ok('ältere Sicherung über neuere Daten: der geänderte Eintrag (81) ist wieder der aus der Datei (80)', vor === 81 && (await gespeichert(B.page)).W.entries[tagW] === 80, vor + ' → ' + (await gespeichert(B.page)).W.entries[tagW]);
+  P.enthaelt('… und die Meldung sagt es', await text(B.page, '#bk-msg'), ['Sicherung eingelesen, Stand ', 'Was in der Datei steht, gilt: Geändertes ist ersetzt, Gelöschtes wieder da. Alles andere bleibt.']);
+  const schief = path.join(path.dirname(datei), 'schief.json'); fs.writeFileSync(schief, JSON.stringify({ app: 'takt', v: 1, exported: 'gestern', W: { entries: { '2025-03-01': 77 } } }));
+  await B.page.setInputFiles('#bk-file', schief); await B.page.waitForTimeout(400);
+  P.ok('Datei mit unlesbarem Datum: eingelesen, Meldung ohne Stand', (await gespeichert(B.page)).W.entries['2025-03-01'] === 77 && (await text(B.page, '#bk-msg')).startsWith('Sicherung eingelesen. Was in der Datei steht'), await text(B.page, '#bk-msg'));
   await B.browser.close();
 
   /* Speichern scheitert (v166; nachgestellt: der Speicher nimmt takt.v1 nicht mehr an, wie bei vollem Speicher): Der Eintrag steht da, ein Hinweis sagt, dass er nicht gespeichert ist */

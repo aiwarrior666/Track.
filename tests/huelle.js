@@ -282,7 +282,7 @@ async function vonSelbst(p) {
      die nächste Sicherung; der Satz bleibt trotzdem. Erst ein Fehler der iPhone-App geht vor. */
   const datei = JSON.stringify({ app: 'takt', v: 1, exported: new Date(um(10, 8)).toISOString(), routines: [], LY: {}, W: {}, MF: {}, MY: {}, T: {}, K: {}, N: { notes: { z9: { x: 'Aus der Datei', f: '', c: um(2, 9), m: um(2, 9) } } } });
   await page.setInputFiles('#bk-file', { name: 'track-sicherung.json', mimeType: 'application/json', buffer: Buffer.from(datei) }); await page.waitForTimeout(300);
-  const gelesen = 'Sicherung eingelesen, Stand 10. ' + MONATE[+M.slice(5) - 1] + ' ' + JM + '. Vorhandene Einträge bleiben erhalten.';
+  const gelesen = 'Sicherung eingelesen, Stand 10. ' + MONATE[+M.slice(5) - 1] + ' ' + JM + '. Was in der Datei steht, gilt: Geändertes ist ersetzt, Gelöschtes wieder da. Alles andere bleibt.';
   await ruf(page, 'gesichert', S(T3, T3, 'Track-Sicherung')); zl = await zeile(page);
   p.ok('der Satz nach „Sicherung einlesen“ bleibt stehen, wenn die iPhone-App danach eine Sicherung meldet', zl.sub === gelesen && Object.values((await gespeichert(page)).N.notes).some(n => n && n.x === 'Aus der Datei'), zl.sub);
   await ruf(page, 'gesichert', S(T3, T3, 'Track-Sicherung', 'Kein Platz.', true)); zl = await zeile(page);
