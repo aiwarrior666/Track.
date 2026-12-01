@@ -33,6 +33,17 @@ lauf(async () => {
   P.ok('nach oben aus der Leiste gezogen (mehr als 60 px über ihr): Es wechselt nichts, die Linse geht zurück', (await sicht()) === 'haushalt' && await page.evaluate(() => document.querySelector('.tabs-in').style.getPropertyValue('--i') === '3'));
   await page.click('.tab[data-view="routinen"]');
 
+  // --- Große Zahl zählt beim Wechsel des Bereichs hoch (Entwurf „Aurora“, zaehl()): Bild für Bild mitgelesen. Sie beginnt bei 70 % ihres Werts, wird nie größer als der Wert
+  //     und am Ende steht wieder genau der Text, den die Ansicht gezeichnet hat (gelesen im selben Augenblick wie der Tipp, bevor das erste Bild kommt).
+  const zaehlt = await page.evaluate(() => new Promise(fertig => {
+    document.querySelector('.tab[data-view="haushalt"]').click();
+    const n = document.querySelector('#v-haushalt .hero h1 .num'), ziel = n.textContent, wert = t => +t.replace(/\./g, '').replace(',', '.'), texte = [], t0 = performance.now();
+    const lies = () => { if (texte[texte.length - 1] !== n.textContent) texte.push(n.textContent); if (performance.now() - t0 < 900) requestAnimationFrame(lies); else fertig({ ziel, texte, wert: texte.map(wert) }); };
+    requestAnimationFrame(lies); }));
+  P.ok('große Zahl zählt hoch: beginnt unter ihrem Wert (ab 70 %), steigt nur, endet genau beim gezeichneten Text', zaehlt.texte.length > 3 && zaehlt.wert[0] >= 0.69 * zaehlt.wert[zaehlt.wert.length - 1] && zaehlt.wert[0] < zaehlt.wert[zaehlt.wert.length - 1]
+    && zaehlt.wert.every((w, i) => i === 0 || w >= zaehlt.wert[i - 1]) && zaehlt.texte[zaehlt.texte.length - 1] === zaehlt.ziel && /^[\d.]+$/.test(zaehlt.ziel), JSON.stringify([zaehlt.ziel, zaehlt.texte.slice(0, 3), zaehlt.texte.length]));
+  await page.click('.tab[data-view="routinen"]');
+
   // --- Zwischen Monaten wischen (Budget) ---
   await bereich(page, 'haushalt');
   P.ok('Start: laufender Monat', (await titel()) === name(monat(0)));
