@@ -29,3 +29,15 @@
 - Je Bereich zwei Lichter hinter der Seite: Blau mit warmem Orange (`--glut`, Heute, Planer, Übersicht), Lila mit Pink, Orange mit Gelb (hell: Rot), Grün mit Türkis. Linse, „heute“ und das Symbol der leeren Seite tragen nur die erste Farbe.
 - Rundungen: Karten 24 px, Kacheln 16 px, Knöpfe, Felder und Chips als Kapsel.
 - Bewegung: ankommen `cubic-bezier(.16,1,.3,1)`, Feder `cubic-bezier(.3,1.35,.45,1)`; Auftritt eines Bereichs 0,44 s je Teil mit 36 ms Abstand, Zahl 0,6 s, Linie 0,95 s, Blatt 0,46 s.
+
+## Regeln, falls der Entwurf übernommen wird
+Vorlage für die Abschnitte zum Design in `CLAUDE.md` und `BEREICHE.md` (dort erst nach Aarons Ja eintragen).
+- Nachtblau trägt, bläuliches Glas gliedert; Blau nur für Aktionen, Grün besser, Rot schlechter. Verläufe tragen nur drei Dinge: die Lichter hinter der Seite, die Hauptaktion, Linien und Balken der Daten.
+- Was gewählt ist, leuchtet in der Farbe des Bereichs (Linse der Leiste, „heute“, Strich unter dem gewählten Teil). Steht die große Zahl im Minus, wird das zweite Licht rot.
+- Titel, Abschnittstitel und Zahlen in Outfit, Text in der Systemschrift. Zwischen Zahl und Einheit etwas Luft (`word-spacing`).
+- Rundungen: Karten 24 px, Kacheln 16 px, Knöpfe, Felder und Chips als Kapsel.
+- Tippflächen mindestens 44 × 44 px, wo nötig über `::after`. Text mindestens 4,5:1, auch das schwache Grau (`--mid`).
+- Bewegung nur mit Bedeutung und nie bei „Bewegung reduzieren“: Auftritt eines Bereichs über `auftritt()` (Web Animations API, damit beim Neuzeichnen nichts ein zweites Mal einblendet), die große Zahl über `zaehl()` und den Beobachter je Bereich, Dauern und Kurven aus `--aus` und `--feder`.
+- Gesten öffnen nur einen zweiten Weg zu etwas, das es auch als Knopf gibt (Monat wechseln, Blatt schließen, Bereich wählen).
+- Die Blöcke „Entwurf Aurora“ am Ende des Style-Blocks beim Übernehmen mit den älteren Regeln zusammenführen.
+
