@@ -52,6 +52,18 @@ lauf(async () => {
   P.ok('große Zahl rollt beim Monatswechsel: beginnt beim alten Wert, läuft nur in eine Richtung zum neuen', hin.alt === zEnde && hEnde !== hin.alt && hin.w.length > 3 && hin.w[0] === hin.alt && hin.w.every((w, i) => i === 0 || (w - hin.w[i - 1]) * ri >= 0), JSON.stringify([hin.alt, hin.w.slice(0, 4), hEnde, hin.w.length]));
   const her = await lesen('#v-haushalt .mnav [data-m="next"]');
   P.ok('zurückgeblättert: beginnt beim Wert des Vormonats und endet genau beim Wert aus der Übersicht', her.w[0] === hEnde && her.ende === uebrig, JSON.stringify([her.w[0], her.ende]));
+  // --- … und nach einem Eintrag: eine Ausgabe von 12,00 € senkt „Übrig“ um genau 12 (1.157 − 12 = 1.145 mit den Beispieldaten; gerechnet wird mit dem Wert, der vorher dastand).
+  //     Die Zahl beginnt beim alten Wert, fällt nur und endet 12 darunter.
+  await page.waitForTimeout(300);
+  const vorEintrag = +uebrig.replace(/\./g, '');
+  await page.click('#v-haushalt [data-m="add"]'); await page.fill('#m-amt', '12'); 
+  const nachEintrag = await page.evaluate(() => new Promise(fertig => {
+    const wert = t => +t.replace(/\./g, '').replace(',', '.').replace('−', '-');
+    document.querySelector('#m-save').click();
+    const w = [], t0 = performance.now();
+    const lies = () => { const x = wert(document.querySelector('#v-haushalt .hero h1 .num').textContent); if (w[w.length - 1] !== x) w.push(x); if (performance.now() - t0 < 900) requestAnimationFrame(lies); else fertig(w); };
+    requestAnimationFrame(lies); }));
+  P.ok('nach einer Ausgabe von 12 € rollt „Übrig“ vom alten Wert auf genau 12 weniger', nachEintrag.length > 3 && nachEintrag[0] === vorEintrag && nachEintrag.every((w, i) => i === 0 || w <= nachEintrag[i - 1]) && nachEintrag[nachEintrag.length - 1] === vorEintrag - 12, JSON.stringify([vorEintrag, nachEintrag.slice(0, 3), nachEintrag[nachEintrag.length - 1]]));
   await page.click('.tab[data-view="routinen"]');
 
   // --- Zwischen Monaten wischen (Budget) ---
