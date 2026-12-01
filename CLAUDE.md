@@ -8,7 +8,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, d
 - `BEREICHE.md`, Abschnitt je Fall:
   - vor Arbeit an einem Bereich (Heute, Planer, Gewicht, Finanzen, Gym, Cardio, Termine, Einstellungen): „Bereiche“, „Entscheidungen je Bereich“, „Langfassungen aus CLAUDE.md“ und „Vorlieben mit Herleitung“ (dort auch, was ausgebaut ist und nicht wieder vorgeschlagen wird);
   - vor einer neuen Ansicht, Liste oder Klappzeile: „Bausteine und Klappzeilen“;
-  - vor jeder Änderung am Aussehen: „Design im Einzelnen“ (die Kurzform dort ist verbindlich);
+  - vor jeder Änderung am Aussehen: „Design im Einzelnen“ (was ihm gefällt, der Verlauf und der heutige Stand; kein Regelwerk: frei entwerfen in seine Richtung, fest bleibt nur die Technik);
   - vor jeder Änderung an gespeicherten Daten, Sicherung oder Einlesen: „Datenmodell“;
   - vor dem Schreiben eines Tests: „Testen“;
   - vor Arbeit an Blättern, Feldern oder Tastatur: „iPhone-Besonderheiten“;
