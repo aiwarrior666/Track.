@@ -101,6 +101,7 @@
     color-scheme:dark;
   }
   /* Nachtblau (Aurora, v161 bis v180), wählbar */
+  .ov-work,.ov-uni,.zsf .ov-work{--c:#60A5FA;--c2:#818CF8}   /* gleich hell wie Lila, Orange und Grün (v182) */
   :root[data-grund="nacht"]{
     --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet:rgba(17,21,37,.84); --sheet-fest:#111525; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
     --surface:rgba(150,165,255,.08); --fill:rgba(150,165,255,.15); --sel:rgba(150,165,255,.24); --cut:#111525;
@@ -481,7 +482,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .zsf{padding:4px 16px}
 .zsf .kv{padding:10px 0;row-gap:1px}
 .zsf .zl{display:flex;align-items:center;gap:11px;color:var(--ink);font-size:15px;font-weight:500}
-.zsf .ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--ic-ink);background:linear-gradient(135deg,var(--c),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px -5px color-mix(in srgb,var(--c) 70%,transparent)}
+.zsf .ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center}
 .zsf .ic svg{width:16px;height:16px}
 .zsf .kv b{font-size:20px}
 .zsf .kv b small{font-size:12.5px}
@@ -1220,11 +1221,10 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .tab{font-size:11px}
 /* Symbole der Bereiche in der Übersicht auf Heute: gefüllt im Verlauf des Bereichs */
 :root{--ic-ink:#FFFFFF;--num-k:100%}
-.ov .ic{--c2:var(--c);border-radius:10px;color:var(--ic-ink);background:linear-gradient(135deg,var(--c),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px -5px color-mix(in srgb,var(--c) 70%,transparent)}
-.ov .ic.gewicht{--c2:var(--c2-weight)}
-.ov .ic.work,.ov .ic.uni{--c2:var(--accent2)}
-.ov .ic.haushalt{--c2:var(--c2-money)}
-.ov .ic.training{--c2:var(--c2-good)}
+/* Symbole aus Glas (v182, seine Wahl nach Bildern: „B · Glas“; bis v181 eine Fläche im Verlauf der Bereichsfarbe, ihm „bisschen billig“): neutrale Glasfläche wie die Karten, nur das Zeichen trägt die Farbe des Bereichs.
+   Gleich auf Heute (.ov .ic), in Woche und Monat (.zsf .ic), in den Einstellungen (.es-nav .ei) und auf den leeren Seiten (.empty .e-ic). */
+.ov .ic,.zsf .ic,.es-nav .ei{border-radius:10px;color:var(--c);background:var(--fill);box-shadow:var(--rand-s)}
+.es-nav .ei{border-radius:9px}
 /* Daten: Linien und Balken laufen von der Akzentfarbe in ihre zweite Farbe */
 .gl0{stop-color:var(--at)}
 .gl1{stop-color:color-mix(in srgb,var(--accent2) 60%,var(--at))}
@@ -1245,7 +1245,6 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 .subtabs button::before{content:"";position:absolute;left:0;bottom:0;width:18px;height:3px;border-radius:2px;background:var(--amb-c);transform:scaleX(0);transform-origin:left;transition:transform .32s var(--feder)}
 .subtabs button[aria-pressed="true"]::before{transform:none}
 /* Symbole der Einstellungen: dieselbe Rundung und dasselbe Licht von oben wie die Symbole auf Heute */
-.es-nav .ei{border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 14px 12px -10px rgba(255,255,255,.3)}
 .sch .sw::after{transition:transform .3s var(--feder)}
 /* Schalter im Blatt Budget wie die Schalter der Einstellungen: weißer Knopf, aus = graue Bahn (das dunklere --mid machte den Knopf sonst dunkel) */
 .tog .sw{background:var(--sel);border-color:transparent}
@@ -1258,7 +1257,7 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 .td.up{clip-path:polygon(50% 0,100% 100%,0 100%)}
 .td.down{clip-path:polygon(0 0,100% 0,50% 100%)}
 /* Symbol der leeren Seite: gefüllt in den Farben des Bereichs, wie die Symbole auf Heute */
-.empty .e-ic{background:linear-gradient(135deg,color-mix(in srgb,var(--amb-c) 78%,#fff),var(--amb-c) 55%,color-mix(in srgb,var(--amb-c) 80%,#000));color:var(--ic-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 44px -6px color-mix(in srgb,var(--amb-c) 70%,transparent)}
+.empty .e-ic{background:var(--fill);color:var(--amb-c);box-shadow:var(--rand-a),0 0 44px -10px color-mix(in srgb,var(--amb-c) 45%,transparent)}
 .primary:active{filter:brightness(1.12)}
 /* ---------- Entwurf „Aurora“: Tippflächen ---------- */
 /* Alles Antippbare nimmt den Finger auf mindestens 44 × 44 px an (gemessen mit elementFromPoint). Wo das sichtbare Teil kleiner bleibt, reicht eine unsichtbare Fläche (::after) darüber hinaus.
@@ -1726,7 +1725,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v181</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v182</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5690,7 +5689,8 @@ function homeWerte() {
   let mg = '';
   if (hasMoney()) {
     const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(curYM) - 1), a = lauf(curYM, +tk.slice(8)), b = txIn(vm).length ? lauf(vm, tage(vm)) : null;
-    if (txIn(curYM).length || b) mg = ovLinie('haushalt', a.map((v, d) => [d, v]), 0, Math.max(tage(curYM), b ? b.length - 1 : 0), b && b.map((v, d) => [d, v]));
+    /* Ohne Vormonat (v182) läuft die Achse nur bis heute: Am Monatsanfang war der Lauf sonst ein senkrechter Strich ganz links (sein Bild vom 2.12.) */
+    if (txIn(curYM).length || b) mg = ovLinie('haushalt', a.map((v, d) => [d, v]), 0, b ? Math.max(tage(curYM), b.length - 1) : a.length - 1, b && b.map((v, d) => [d, v]));
   }
   const tg = tv ? ovWoche(new Set((istAn('kraft') ? kdAll : []).concat(istAn('cardio') ? runsAll.map(x => x.d) : []))) : '';
   return { wv, ws, mv, ms, mc, tv, ts, wg, mg, tg };
@@ -5754,15 +5754,15 @@ const edlg = $('#esheet');
    eSeite: '' (erste Seite) oder ein Schlüssel aus E_SEITEN. Wer eine Wahl ergänzt, legt sie auf die passende Seite und ihren Zustand in E (normE) oder in den Bereich selbst. */
 let eSeite = '';
 const ES_SYM = {
-  darst: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.2" stroke="#fff" stroke-width="1.8"/><path d="M10 3.8a6.2 6.2 0 0 1 0 12.4z" fill="#fff"/></svg>',
-  ber: '<svg viewBox="0 0 20 20" fill="#fff" aria-hidden="true"><rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="3.5" width="5.5" height="5.5" rx="1.6"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.6" opacity=".55"/></svg>',
-  heute: '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 9.2L10 4l6.2 5.2V16H3.8z"/><path d="M8.2 16v-4h3.6v4"/></svg>',
-  gym: '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6.5v7M14 6.5v7M3.6 8.3v3.4M16.4 8.3v3.4M6 10h8"/></svg>',
-  cardio: '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5h3.2l2-5 3.6 9.5 2-4.5H17"/></svg>',
-  gewicht: '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5l4-4 3 2.5 5.5-6"/><path d="M12.5 6h3.5v3.5"/></svg>',
-  kal: '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="4.6" width="13" height="11.8" rx="2.4"/><path d="M3.5 8.3h13M7 3.2v2.6M13 3.2v2.6" stroke-linecap="round"/></svg>',
-  widget: '<svg viewBox="0 0 20 20" fill="#fff" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="5.5" rx="1.6"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.6" opacity=".55"/></svg>',
-  planer: '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>'
+  darst: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.2" stroke="currentColor" stroke-width="1.8"/><path d="M10 3.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+  ber: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="3.5" width="5.5" height="5.5" rx="1.6"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.6" opacity=".55"/></svg>',
+  heute: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 9.2L10 4l6.2 5.2V16H3.8z"/><path d="M8.2 16v-4h3.6v4"/></svg>',
+  gym: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6.5v7M14 6.5v7M3.6 8.3v3.4M16.4 8.3v3.4M6 10h8"/></svg>',
+  cardio: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5h3.2l2-5 3.6 9.5 2-4.5H17"/></svg>',
+  gewicht: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5l4-4 3 2.5 5.5-6"/><path d="M12.5 6h3.5v3.5"/></svg>',
+  kal: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="4.6" width="13" height="11.8" rx="2.4"/><path d="M3.5 8.3h13M7 3.2v2.6M13 3.2v2.6" stroke-linecap="round"/></svg>',
+  widget: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="5.5" rx="1.6"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.6" opacity=".55"/></svg>',
+  planer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>'
 };
 const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gewicht', '#BF5AF2'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'] };
 /* Akzentfarbe (v149): wie die Hervorhebung in iOS; sie färbt Knöpfe, Verweise, Ringe und Umschalter. Die Farben je hell und dunkel stehen im CSS an :root[data-akz]. */
@@ -5796,7 +5796,7 @@ function eStartHTML() {
     actRow('data-h="export"', 'Sicherung speichern') + actRow('data-h="import"', 'Sicherung einlesen') +
     (au ? actRow('data-h="ordner"', '<span id="bk-ord">' + esc(bkOrd()) + '</span>', false, INFO('bk')) + (au.ordner ? actRow('data-h="ordnerweg"', 'Ordner nicht mehr benutzen') : '') : '') + '</ul>' +
     (au ? '<p class="note" id="bk-err"' + (au.fehler ? '' : ' hidden') + '>' + esc(au.fehler) + '</p><p class="note" id="info-bk" hidden>Die App legt bei jeder Änderung von selbst eine Sicherung ab: in „Dateien“ unter „Auf meinem iPhone › Track.“, je Tag eine Datei, die neuesten 14 bleiben. Wird die App gelöscht, sind auch diese Dateien weg. Mit einem Ordner in iCloud Drive liegt dort zusätzlich immer eine Kopie, und die Erinnerung an die Sicherung entfällt. Was sonst in dem Ordner liegt, bleibt unberührt. Zurückholen geht über „Sicherung einlesen“.</p>' : '') +
-    '<ul class="entries es-navs">' + seiten.map(k => '<li><button type="button" class="two es-nav" data-h="seite" data-v="' + k + '"><span class="ei" style="background:' + E_SEITEN[k][1] + '">' + ES_SYM[k] + '</span><span class="l"><span>' + E_SEITEN[k][0] + '</span></span><b class="dim">' + eWert(k) + CHEV(1) + '</b></button></li>').join('') + '</ul>';
+    '<ul class="entries es-navs">' + seiten.map(k => '<li><button type="button" class="two es-nav" data-h="seite" data-v="' + k + '"><span class="ei" style="--c:' + E_SEITEN[k][1] + '">' + ES_SYM[k] + '</span><span class="l"><span>' + E_SEITEN[k][0] + '</span></span><b class="dim">' + eWert(k) + CHEV(1) + '</b></button></li>').join('') + '</ul>';
 }
 const schalter = (was, text, an, v) => '<button type="button" class="two sch" role="switch" aria-checked="' + !!an + '" data-h="' + was + '"' + (v ? ' data-v="' + v + '"' : '') + '><span class="l"><span>' + text + '</span></span><span class="sw" aria-hidden="true"></span></button>';
 /* Eine Zeile mit Wert, die „Zahl wählen“ öffnet (wie die Dauer in „Einheit ändern“) */
