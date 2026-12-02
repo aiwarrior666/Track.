@@ -196,6 +196,11 @@ dialog:focus,dialog:focus-visible{outline:none}
 .is-run .fill{transition:width .3s linear}
 .is-run .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
 .is-run .glyph i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+/* Lebendig, solange es läuft (v186, sein „das wäre geil“ auf meinen Vorschlag): Die Karte des laufenden Trainings atmet ruhig mit einem Schein in Blau, der Punkt pulsiert. Nur hier, nichts sonst bewegt sich dauernd. */
+@keyframes lebt{50%{box-shadow:var(--rand),0 0 26px -6px color-mix(in srgb,var(--accent) 60%,transparent)}}
+@keyframes puls{50%{transform:scale(.55);opacity:.55}}
+.row.is-run{animation:lebt 3.2s ease-in-out infinite}
+.is-run .glyph i{animation:puls 1.6s ease-in-out infinite}
 
 
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:9vh 8px 0}
@@ -846,6 +851,10 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .l-rest{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:84px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--surface);color:var(--muted);font-family:var(--round);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:var(--rand-s)}
 .l-rest svg{width:16px;height:16px;flex:none}
 .l-rest.laeuft{color:var(--ink)}
+/* Die Pause läuft sichtbar (v186): Die Kapsel füllt sich in drei Minuten von links, ohne Signal am Ende (ein Signal wollte er seit v106 nicht).
+   shortcut: drei Minuten fest, weil es keine eingestellte Pausenzeit gibt; mit einer Wahl in Einstellungen → Gym die Zahl dort lesen. */
+.l-rest{position:relative;overflow:hidden;isolation:isolate}
+.l-rest::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--accent) 24%,transparent);transform:scaleX(var(--p,0));transform-origin:left;transition:transform 1s linear}
 .ls-t{margin:2px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Kopf einer Übung im laufenden Training: Name mit Punkt (Trend), darunter das Ziel und, wenn es einen gibt, der Rekord von heute */
 .lx-k{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
@@ -1325,7 +1334,8 @@ button.cat::after{content:"";position:absolute;inset:-8px 0}
 dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
 
 @media (prefers-reduced-motion:reduce){
-  .tab[aria-current="page"] svg,.empty .e-ic{animation:none}
+  .tab[aria-current="page"] svg,.empty .e-ic,.row.is-run,.is-run .glyph i{animation:none}
+  .l-rest::before{transition:none}
   .view.neu .track i,.view.neu .soll i,.view.neu .goal .fill{animation:none}
   dialog[open],dialog[open].zu>*,dialog[open]::backdrop,.view.go-n:not([hidden]),.view.go-p:not([hidden]){animation:none}
   button,.fold svg,body,.tabs-in::before,.mark,.subtabs button::before,#p-items .prow,#o-items .prow,#es-reihe .prow,#es-ovr .prow,#es-wor .prow,.sch .sw,.sch .sw::after{transition:none}
@@ -1727,7 +1737,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v185</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v186</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4461,7 +4471,7 @@ function startPlan(id) {
 function paintRest(src, now) {
   const k = $('#l-rest'); if (!k) return;
   const sek = src.last ? Math.max(0, Math.round((now - src.last) / 1000)) : null, t = sek == null ? 'Pause' : Math.floor(sek / 60) + ':' + pad(sek % 60);
-  $('#l-rest-t').textContent = t; k.classList.toggle('laeuft', sek != null);
+  $('#l-rest-t').textContent = t; k.classList.toggle('laeuft', sek != null); k.style.setProperty('--p', sek == null ? 0 : Math.min(1, sek / 180).toFixed(3));
   k.setAttribute('aria-label', sek == null ? 'Pause' : 'Pause seit ' + t + ' Minuten');
 }
 function liveTick() {
