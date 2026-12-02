@@ -1737,7 +1737,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v186</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v187</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3360,11 +3360,17 @@ function exDelta(hist, pre) {
 }
 /* Sätze, die besser waren als derselbe Satz beim letzten Mal dieser Übung: mehr Gewicht, oder bei gleichem Gewicht mehr Wiederholungen. n = besser, von = Sätze mit Vergleich.
    Sein Wunsch (24.11.) statt des bewegten Gewichts: „lieber Anzahl Sätze, in denen ich besser war“. */
+/* Satz für Satz mit der Einheit davor: n besser, w schwächer, von = verglichene Sätze (gleiche Nummer). Besser = mehr Gewicht, oder gleiches Gewicht und mehr Wiederholungen
+   (so zählt der Schritt zu mehr Gewicht als Fortschritt, auch wenn die Wiederholungen dabei fallen); schwächer umgekehrt. */
 function setsBesser(sets, prev) {
-  let n = 0, von = 0;
-  if (prev) sets.forEach((q, j) => { const l = prev[j]; if (l) { von++; if (q[0] > l[0] || (q[0] === l[0] && q[1] > l[1])) n++; } });
-  return { n, von };
+  let n = 0, w = 0, von = 0;
+  if (prev) sets.forEach((q, j) => { const l = prev[j]; if (l) { von++; if (q[0] > l[0] || (q[0] === l[0] && q[1] > l[1])) n++; else if (q[0] < l[0] || (q[0] === l[0] && q[1] < l[1])) w++; } });
+  return { n, w, von };
 }
+/* Text an einer Einheit im Verlauf der Übung (v187, sein Wort: „da steht gleich, obwohl besser: von Satz zu Satz prüfen, nicht nur stärkster Satz; jeder Satz besser ist Verbesserung“).
+   Bis v186 der stärkste Satz allein (+ oder − in Prozent): Ein besserer zweiter Satz zählte nicht. */
+const satzText = v => !v.von ? null : v.n && !v.w ? { t: v.n === 1 ? '1 Satz besser' : v.n + ' Sätze besser', c: 'up' } : v.w && !v.n ? { t: v.w === 1 ? '1 Satz schwächer' : v.w + ' Sätze schwächer', c: 'down' }
+  : v.n ? { t: v.n + ' besser · ' + v.w + ' schwächer', c: v.n > v.w ? 'up' : v.n < v.w ? 'down' : '' } : { t: 'gleich', c: '' };
 /* Gym gesamt in einem Monat oder Jahr: Einheiten, bessere Sätze (bes von cmp), Zeit und die Verbesserung = Schnitt der Verbesserungen aller Übungen (exDelta) */
 function kPeriod(pre) {
   const ds = kDates().filter(d => d.slice(0, pre.length) === pre), ps = [];
@@ -4203,7 +4209,7 @@ const setsTable = (sets, bw) => '<div class="lt"><div class="lt-h"><span>#</span
   sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span><span>' + (s[0] ? kgn(s[0]) : '–') + '</span><span>' + s[1] + '</span><span class="rm">' + rmText(rm1(s[0] + (bw || 0), s[1])) + '</span></div>').join('') + '</div>';
 const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : ''; return dRow(d) + (pn ? ' · ' + esc(pn) : ''); };
 /* Einheiten von neu nach alt, jede als Karte mit der Veränderung zur Einheit davor */
-const exRows = full => full.map((x, i) => ({ x, d: i ? scoreDelta(kScore(x.sets, x.bw), kScore(full[i - 1].sets, full[i - 1].bw)) : null, rec: !!recOf(x.sets, full.slice(0, i), x.bw) })).reverse();
+const exRows = full => full.map((x, i) => ({ x, d: i ? satzText(setsBesser(x.sets, full[i - 1].sets)) : null, rec: !!recOf(x.sets, full.slice(0, i), x.bw) })).reverse();
 const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + (o.d ? '<b class="' + o.d.c + '">' + (o.rec ? 'Rekord · ' : '') + o.d.t + '</b>' : '') + '</p>' + setsTable(o.x.sets, o.x.bw) + '</div>';
 /* Recap einer Übung für den gewählten Monat oder das Jahr (xMode, xYM, xYear): Verbesserung, bester Stand, Einheiten; im Monat die Einheiten, im Jahr die Monate */
 function exRecapHTML(full) {
