@@ -310,11 +310,10 @@ lauf(async () => {
   await e.browser.close();
 
   // --- Übungen mit dem eigenen Körper, Name der Einheit, fest eingebaute Trainings (v89) ---
-  /* Körpergewicht 90 kg (ein Eintrag vor 30 Tagen, gilt für alle Tage danach). Dips und Klimmzüge tragen bw: Gerechnet wird mit Körpergewicht plus Zusatzgewicht.
-     Dips: vor 10 Tagen +10 kg × 11 → 100 × (1 + 11/30) = 136,67. Heute +15 kg × 11 → 105 × 41/30 = 143,5 → +5,0 % und Rekord (ohne Körpergewicht wären es +50 %).
-     Klimmzüge: vor 10 Tagen +10 kg × 9 → 100 × 1,3 = 130. Heute ohne Gewicht × 12 → 90 × 1,4 = 126 → −3,1 % (ohne Körpergewicht gäbe es keinen Vergleich).
-     Vorgabe Dips (Bereich 6–10 über z: 10, heute 11 geschafft; Schritt 5 kg, weil +10 und +15 vorkamen): +20 kg mit (143,5 / 110 − 1) × 30 = 9,1 → 9 Wdh; 1RM 110 × 1,3 = 143.
-     Ohne Körpergewicht wären es (15 × 41/30 / 20 − 1) × 30 = 0,75 → 1 Wiederholung.
+  /* Körpergewicht 90 kg ist eingetragen, zählt aber seit v195 nicht (sein Wort: „nie mit KG rechnen“). Dips und Klimmzüge tragen bw (Übung mit Körpergewicht).
+     Dips: vor 10 Tagen +10 kg × 11, heute +15 kg × 11 → am Zusatzgewicht +50 % und Rekord.
+     Klimmzüge: vor 10 Tagen +10 kg × 9, heute ohne Gewicht × 12 → nicht vergleichbar (mit und ohne Gewicht).
+     Vorgabe Dips (Bereich 6–10 über z: 10, heute 11 geschafft; Schritt 5 kg, weil +10 und +15 vorkamen): +20 kg, Wdh am unteren Ende: 6.
      Die Einheit von heute hat keinen Plan, aber einen Namen („Pull A“): Er steht in der Liste wie sonst der Plan. */
   const K5 = { ex: { d: { n: 'Dips', bw: 1, z: 10 }, k: { n: 'Klimmzüge', bw: 1 } }, log: { [tag(10)]: { d: [[10, 11]], k: [[10, 9]] }, [heute]: { d: [[15, 11]], k: [[0, 12]] } },
     plans: { p: { n: 'Körper', items: [{ id: 'd', sets: 1 }], o: 1 } }, meta: { [heute]: { dur: 0, plan: null, n: 'Pull A' } }, live: null };
@@ -324,11 +323,12 @@ lauf(async () => {
   await uebAuf(t); await t.click('#osheet [data-fold="uebungenAlt"]');   // Klimmzüge stehen in keinem Plan: seit v99 hinter „Weitere Übungen“
   const blattVon = async name => { await t.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await t.waitForTimeout(150); const x = [await text(t, '#x-stats .fig'), await text(t, '#x-recap .lastx:first-child .note'), await text(t, '#x-recap .lastx:first-child .lt-r')].join(' # '); await t.click('#xs-close'); return x; };
   const dipsK = await blattVon('Dips'), klimm = await blattVon('Klimmzüge');
-  P.ok('Dips mit Körpergewicht: Zusatzgewicht 15 kg, 1RM 143,5, „Rekord · 1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('143,5kg 1RM geschätzt') && dipsK.includes('Pull A Rekord · +5,0 %1 Satz besser') && dipsK.endsWith('1 15 11 143,5'), dipsK);
-  P.ok('Klimmzüge: Einheit ohne Zusatzgewicht nach einer mit: „1 Satz schwächer“ (weniger Gewicht), 1RM 126', klimm.includes('1 Satz schwächer') && klimm.endsWith('1 – 12 126'), klimm);
+  /* Seit v195 nie mit dem Körpergewicht (sein Wort: „nie mit KG rechnen, wiege zu unregelmäßig“): nur das Zusatzgewicht, +10 → +15 kg bei 11 Wdh = +50 % */
+  P.ok('Dips ohne Körpergewicht: Zusatzgewicht 15 kg, 1RM 20,5, „Rekord · +50,0 %“, „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('20,5kg 1RM geschätzt') && dipsK.includes('Pull A Rekord · +50,0 %1 Satz besser') && dipsK.endsWith('1 15 11 20,5'), dipsK);
+  P.ok('Klimmzüge: Satz ohne Zusatzgewicht nach einem mit ist nicht vergleichbar: kein „besser“/„schwächer“, kein 1RM', klimm === '12Wdh Bestwert | 2 Einheiten # Heute · Pull A # 1 – 12', klimm);
   await blattZu(t); await t.click('#v-training [data-k=\"start\"]'); await t.waitForTimeout(300);
   const v5 = await t.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [...z.children].slice(1, 4).map(c => c.textContent).join('×')).join(' '));
-  P.ok('Vorgabe rechnet mit dem Körpergewicht: +20 kg × 9, 1RM 143', v5 === '20×9×143', v5);
+  P.ok('Vorgabe ohne Körpergewicht: oben angekommen +5 kg, Wdh am unteren Ende (6–10): 20 × 6', v5 === '20×6×24', v5);
   await t.click('#l-del'); await t.click('#l-del'); await b5.browser.close();
 
   /* Seine Pläne stehen fest in der App (Block start-gym) und kommen beim ersten Start von selbst. Seit v112 ohne die alten Einheiten (sein Neuanfang ab Montag, 23.11.2026):
@@ -336,7 +336,7 @@ lauf(async () => {
   const h6 = await oeffnen({ historie: true }), u = h6.page, K6 = (await gespeichert(u)).K, stand = await u.evaluate(() => document.querySelector('#start-gym').dataset.stand);
   const merker6 = await u.evaluate(() => [localStorage.getItem('takt.start'), localStorage.getItem('takt.neu'), localStorage.getItem('takt.gymAlt')].join('|'));
   P.ok('erster Start: 3 Pläne und ihre 15 Übungen sind da, keine Einheit; der Merker des Stands steht, vom ausgebauten „Neu beginnen“ (v112 bis v165) entsteht nichts', Object.keys(K6.log).length === 0 && Object.values(K6.ex).filter(Boolean).length === 15 && Object.values(K6.plans).filter(Boolean).length === 3 && merker6 === '2026-11-20||', Object.keys(K6.log).length + ' · ' + merker6);
-  P.ok('Dips und Klimmzüge rechnen mit Körpergewicht, Namen ohne Klammern', Object.values(K6.ex).filter(x => x.bw).map(x => x.n).sort().join() === 'Dips,Klimmzüge weit mit Obergriff' && !Object.values(K6.ex).some(x => /[()]/.test(x.n)));
+  P.ok('Dips und Klimmzüge sind Übungen mit Körpergewicht, Namen ohne Klammern', Object.values(K6.ex).filter(x => x.bw).map(x => x.n).sort().join() === 'Dips,Klimmzüge weit mit Obergriff' && !Object.values(K6.ex).some(x => /[()]/.test(x.n)));
   await bereich(u, 'training');
   /* Seine Reihenfolge steht in den Plänen (o); die Zahl im Ring nennt den Platz */
   const reihe6 = Object.values((await gespeichert(u)).K.plans).filter(Boolean).sort((a, b) => a.o - b.o).map(x => x.n).join(' | ');

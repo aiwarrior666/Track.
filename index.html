@@ -1738,7 +1738,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v194</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v195</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3207,19 +3207,9 @@ const kgn = n => n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
 const kExs = () => Object.keys(K.ex).filter(id => K.ex[id]).map(id => ({ id, n: K.ex[id].n })).sort((a, b) => a.n.localeCompare(b.n, 'de'));
 const kDay = d => { const day = K.log[d] || {}, out = []; for (const id in day) if (day[id] && K.ex[id]) out.push({ id, sets: day[id] }); return out; };
 const kDates = () => Object.keys(K.log).filter(d => kDay(d).length).sort();
-/* Übungen mit dem eigenen Körper (Dips, Klimmzüge; Merkmal bw an der Übung, v89): Bewegt wird das Körpergewicht plus Zusatzgewicht. Gerechnet wird deshalb mit dem Körpergewicht
-   aus dem Bereich Gewicht: der letzte Eintrag bis zu diesem Tag, davor der früheste. So sind Einheiten mit und ohne Zusatzgewicht vergleichbar, und +5 kg am Gürtel sind
-   ein paar Prozent statt der Hälfte. Ohne einen einzigen Gewichtseintrag bleibt es bei 0 (es zählt nur das Zusatzgewicht, ohne Gewicht die Wiederholungen). */
-let bwVon = null, bwListe = [];
-function kBw(d) {
-  if (bwVon !== W.entries) { bwVon = W.entries; bwListe = wList(); }
-  if (!bwListe.length) return 0;
-  let a = 0, b = bwListe.length - 1;
-  if (bwListe[0].k > d) return bwListe[0].w;
-  while (a < b) { const m = (a + b + 1) >> 1; if (bwListe[m].k <= d) a = m; else b = m - 1; }
-  return bwListe[a].w;
-}
-const exBw = (id, d) => K.ex[id] && K.ex[id].bw ? kBw(d) : 0;
+/* Übungen mit dem eigenen Körper (Dips, Klimmzüge; Merkmal bw an der Übung): Von v89 bis v194 wurde das Körpergewicht aus dem Bereich Gewicht dazugerechnet.
+   Seit v195 nie (sein Wort: „nie mit KG rechnen, wiege zu unregelmäßig“): Es zählen nur Zusatzgewicht und Wiederholungen, ohne Zusatzgewicht die Wiederholungen. */
+const exBw = () => 0;
 /* Statistik ab (v136, sein Wort 26.11.: „alle Einheiten aus November in die App übernehmen, aber nicht zum Tracking dazuzählen, also erst ab der Einheit 25.11. die Statistik starten
    mit Progression etc. wie neuer Start, aber für die App, wie viele Einheiten ich im November hatte“): K.ab ist der erste Tag, der für Fortschritt zählt. Einheiten davor stehen in Liste, Kalender
    und Zahl der Einheiten (kDates, kDay), aber kHist (letztes Mal, Empfehlung, Punkt, Rekord, Verbesserung, Sätze besser, Graph der Übung) beginnt erst bei K.ab. Ohne K.ab zählt alles. */
@@ -3227,7 +3217,7 @@ const exBw = (id, d) => K.ex[id] && K.ex[id].bw ? kBw(d) : 0;
    sonst der 4. Satz (v192, sein Wort: „jeder 4. Satz ist immer Drop gewesen“; seine Pläne hatten keinen Dropsatz eingetragen). */
 const kDrop = (d, id) => { const m = (K.meta || {})[d], pl = m && K.plans[m.plan], it = pl && pl.items.find(x => x.id === id); return !!(it && it.dr); };
 const kDi = (sets, dr) => dr && sets.length > 1 ? sets.length - 1 : sets.length >= 4 ? 3 : -1;
-const kHist = id => Object.keys(K.log).filter(d => K.log[d][id] && (!K.ab || d >= K.ab)).sort().map(d => ({ d, sets: K.log[d][id], bw: exBw(id, d), di: kDi(K.log[d][id], kDrop(d, id)) }));
+const kHist = id => Object.keys(K.log).filter(d => K.log[d][id] && (!K.ab || d >= K.ab)).sort().map(d => ({ d, sets: K.log[d][id], bw: exBw(id, d), kb: !!(K.ex[id] && K.ex[id].bw), di: kDi(K.log[d][id], kDrop(d, id)) }));
 /* Vergleichswert einer Übung: geschätztes Maximalgewicht (Gewicht x (1 + Wdh/30)), ohne Gewicht die meisten Wiederholungen. bw = Körpergewicht, das mitbewegt wird (sonst 0) */
 function kScore(sets, bw) {
   let e = 0, reps = 0;
@@ -3259,7 +3249,6 @@ const dotHTML = t => t ? '<i class="td ' + t.c + '" role="img" aria-label="' + T
 function recOf(sets, before, bw) {
   if (!sets.length) return null;
   const q = kScore(sets, bw); let b = null;
-  /* frühere Einheiten mit dem heutigen Körpergewicht (v194, seine Frage: „warum Rekord, obwohl alles gleich war?“): sonst wird ein schwererer Tag auf der Waage zum Rekord */
   before.forEach(x => { const o = kScore(x.sets, bw); if (o.w === q.w && (b == null || o.v > b)) b = o.v; });
   return b != null && q.v > b + 1e-9 ? q : null;
 }
@@ -3327,24 +3316,25 @@ function exKurve(hist) {
    Aufeinanderfolgende Sätze mit demselben Gewicht bilden einen Block; der erste Satz führt.
    1. Führender Satz am oberen Ende → der ganze Block bekommt einen Schritt mehr Gewicht. Wiederholungen je Satz so, dass sein geschätztes Maximum nicht sinkt; der führende mindestens das untere Ende.
       40×12, 40×10, 40×8 → 42,5 kg: 56 → 9,5 → 9; 53,33 → 7,6 → 7; 50,67 → 5,8 → 5. Die späteren Sätze dürfen unter dem Bereich liegen: Der Bereich gilt für den führenden Satz.
-      Dips +15 kg × 12 bei 90 kg: 105 × 1,4 = 147 → +17,5 kg: (147 / 107,5 − 1) × 30 = 11,02 → 11.
    2. Führender Satz zweimal in Folge mit demselben Gewicht unter dem Bereich → der Block bekommt einen Schritt weniger (ein schlechter Tag allein ändert nichts: seine Regel vom 24.11.).
    3. Sonst bleibt das Gewicht: Der führende Satz bekommt eine Wiederholung mehr. Die Sätze danach richten sich nach dem, was nach diesem Ziel zu erwarten ist (Ziel minus Abfall je Satz),
       mindestens wie letztes Mal, höchstens eine mehr: 11, 10, 8 → 12, 10, 8 (nach 12 kommen bei ihm 10, nicht 11); 11, 8, 6 → 12, 9, 7.
    Von v111 bis v113 stieg jeder Satz für sich (42,5×9, 40×11, 40×9), bis v110 wartete das Gewicht auf 12, 12, 12; beides entsprach nicht dem, wie er trainiert.
-   Ganz ohne Gewicht (und ohne Körpergewicht) immer eine Wiederholung mehr.
+   Ganz ohne Gewicht immer eine Wiederholung mehr; Übungen mit Körpergewicht (kb) bekommen dagegen auch ohne Zusatzgewicht oben angekommen einen Schritt Zusatzgewicht.
+   kb (seit v195, ohne Körpergewicht gerechnet: sein Wort „nie mit KG rechnen“): Wechselt das Zusatzgewicht, beginnt der führende Satz am unteren Ende, die Sätze danach mit dem Abstand von letztem Mal
+   (Dips +15 × 12, 10 in 8–12 → +17,5 × 8, 6). Über das Maximum aus dem Zusatzgewicht allein wäre es +17,5 × 5.
    Mit Reserve (wdhEff): 20 kg × 10 mit 3 in Reserve zählt wie 12 → oben angekommen, mehr Gewicht; 40 kg × 9 mit 3 in Reserve → Ziel 11 statt 10.
    „Unter dem Bereich“ heißt mit Reserve: Auch mit dem, was noch gegangen wäre, hätte es nicht für das untere Ende gereicht. */
-function vorgabe(sets, von, bis, step, bw, davor, abfall, kurve) {
-  bw = bw || 0; if (abfall == null) abfall = 2;
+function vorgabe(sets, von, bis, step, kb, davor, abfall, kurve) {
+  if (abfall == null) abfall = 2;
   const unter = q => q[1] + (q[2] || 0) < von, out = [];
   for (let i = 0, e; i < sets.length; i = e + 1) {
     e = i; while (e + 1 < sets.length && sets[e + 1][0] === sets[i][0]) e++;
     const f = sets[i], w = f[0], alt = davor && davor[i], block = sets.slice(i, e + 1), mehr = Math.round((w + step) * 100) / 100, weniger = Math.round((w - step) * 100) / 100;
-    const mit = (nw, grund) => block.forEach((q, k) => out.push([nw, clamp(wdhBei(rm1(w + bw, wdhEff(q), kurve), nw + bw, kurve), k ? 1 : von, bis), grund]));
-    if (!w && !bw) block.forEach(q => out.push([0, q[1] + 1, 'eine Wdh mehr']));
+    const mit = (nw, grund) => block.forEach((q, k) => out.push([nw, kb ? clamp(von - (f[1] - q[1]), 1, bis) : clamp(wdhBei(rm1(w, wdhEff(q), kurve), nw, kurve), k ? 1 : von, bis), grund]));
+    if (!w && !kb) block.forEach(q => out.push([0, q[1] + 1, 'eine Wdh mehr']));
     else if (wdhEff(f) >= bis) mit(mehr, '+' + schrittText(step));
-    else if (unter(f) && alt && alt[0] === w && unter(alt) && weniger + bw > 0 && weniger >= 0) mit(weniger, '−' + schrittText(step) + ', zurück in ' + von + '–' + bis);
+    else if (unter(f) && alt && alt[0] === w && unter(alt) && (weniger > 0 || kb && weniger >= 0)) mit(weniger, '−' + schrittText(step) + ', zurück in ' + von + '–' + bis);
     else {
       const z0 = Math.min(bis, Math.max(f[1] + 1, wdhEff(f)));
       block.forEach((q, k) => { const n = q[1], z = k ? Math.min(bis, Math.max(clamp(z0 - k * abfall, n, n + 1), wdhEff(q))) : z0;
@@ -3359,12 +3349,9 @@ function exLevel(hist, pre) {
   hist.forEach(x => { if (x.d.slice(0, pre.length) === pre) { const s = kScore(x.sets, x.bw); if (!b || (s.w === b.w ? s.v > b.v : s.w)) b = s; } });
   return b;
 }
-/* Verbesserung einer Übung in einem Zeitraum ('YYYY-MM' oder 'YYYY'): Stand am Ende gegenüber dem Stand davor.
-   Ende = bester Wert im letzten trainierten Monat des Zeitraums. Davor = bester Wert im letzten trainierten Monat vor dem Zeitraum;
-   gibt es keinen (erster Monat, erstes Jahr), die erste Einheit im Zeitraum. null ohne Vergleich. */
 /* Verbesserung Satz für Satz (v191, sein Wort: „mache Verbesserung für jeden Satz bis auf Dropsatz am 10RM aus (oder an dem besten Marker für Progression nach Wissenschaft), auch rückwirkend“):
    Die letzte Einheit im Zeitraum wird mit der letzten Einheit davor verglichen (sonst mit der ersten im Zeitraum), Satz für Satz mit gleicher Nummer, ohne Dropsatz (kDi).
-   Je Satz das geschätzte 10RM (Epley: Gewicht × (1 + Wdh/30) ÷ (1 + 10/30); mit Körpergewicht; ohne Gewicht die Wiederholungen), die Verbesserung ist der Schnitt der Veränderung je Satz.
+   Je Satz das geschätzte 10RM (Epley: Gewicht × (1 + Wdh/30) ÷ (1 + 10/30); ohne Körpergewicht; ohne Gewicht die Wiederholungen), die Verbesserung ist der Schnitt der Veränderung je Satz.
    Warum 10RM: Er trainiert in 8–12 Wiederholungen; nahe am tatsächlich gehobenen Bereich schätzt die Formel am genauesten. (Am Prozent ändert es gegenüber dem 1RM nichts, der Faktor kürzt sich.)
    Verlauf: bis v188 nur der stärkste Satz; v189 Kette über alle Einheiten; v190 zählte ein Satz mit mehr Gewicht mindestens um dessen Anteil (von ihm verworfen: „nein“).
    Rekord, Punkt an der Übung und „… geschätzt“ bleiben am stärksten Satz. */
@@ -3373,7 +3360,6 @@ function satzVerh(a, b) {
   let sum = 0, n = 0;
   a.sets.forEach((q, j) => {
     const l = b.sets[j];
-    // beide mit dem Körpergewicht der neueren Einheit (v194): nur Wiederholungen und Zusatzgewicht zählen, nicht die Waage
     if (!l || j === a.di || j === b.di || (q[0] + (a.bw || 0) > 0) !== (l[0] + (a.bw || 0) > 0)) return;
     const alt = satzWert(l, a.bw); if (alt > 0) { sum += satzWert(q, a.bw) / alt; n++; }
   });
@@ -3396,7 +3382,7 @@ function setsBesser(a, b) {
   let n = 0, w = 0, von = 0;
   if (b) a.sets.forEach((q, j) => {
     const l = b.sets[j];
-    if (!l || j === a.di || j === b.di) return;
+    if (!l || j === a.di || j === b.di || (q[0] + (a.bw || 0) > 0) !== (l[0] + (a.bw || 0) > 0)) return;
     const x = satzWert(q, a.bw), y = satzWert(l, a.bw); von++;
     if (x > y * 1.0005) n++; else if (x < y * 0.9995) w++;
   });
@@ -4220,7 +4206,7 @@ function exInfo(full) {
 function exFigsHTML(full) {
   if (!full.length) return '';
   const i = exInfo(full);
-  return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].bw ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(rmText(i.best), 'kg', rmL() + ' geschätzt') : fig(String(i.best), 'Wdh', 'Bestwert') + fig(i.dS ? i.dS.t : '–', '', 'seit Start')) +
+  return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].kb ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(rmText(i.best), 'kg', rmL() + ' geschätzt') : fig(String(i.best), 'Wdh', 'Bestwert') + fig(i.dS ? i.dS.t : '–', '', 'seit Start')) +
     fig(String(full.length), '', full.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
 }
 /* Trend der Übung als Zeile über den Kennzahlen: Punkt, Wort und Unterschied; wie er entsteht, steht hinter dem „i“ */
@@ -4328,7 +4314,7 @@ const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke
    damit die Zeile „Empfehlung“ sie auch dann zeigt, wenn er etwas anderes einträgt. Ohne Empfehlung stehen die Werte vom letzten Mal da. */
 function liveSets(id, count, dr) {
   const hist = kHist(id), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id);
-  const base = !last ? [] : an ? vorgabe(last.sets, exVon(id), exBis(id), st, last.bw, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist)) : last.sets;
+  const base = !last ? [] : an ? vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist)) : last.sets;
   for (let j = 0; j < count; j++) {
     let b = base[j] || base[base.length - 1];
     /* Dropsatz: richtet sich nach dem Satz davor und nach dem Dropsatz vom letzten Mal (dropEmp), nie nach dem Bereich der Wiederholungen */
