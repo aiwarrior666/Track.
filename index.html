@@ -1706,7 +1706,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v173</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v174</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3494,7 +3494,7 @@ function kraftHTML(curYM) {
   let h = weekStripHTML('gym') + liveCardHTML();
   if (tMode === 'year') return h + kYearHTML(curYM);
   const prevYM = ymOfIdx(ymIdx(tYM) - 1), s = kPeriod(tYM), name = MONTHS[+tYM.slice(5) - 1];
-  h += navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + (tYM === curYM ? ' bis zum ' + +todayKey().slice(8) + '.: ' + dates.filter(d => d.slice(0, 7) === prevYM && d.slice(8) <= todayKey().slice(8)).length + ' · ganzer Monat: ' : ': ') + dates.filter(d => d.slice(0, 7) === prevYM).length);
+  h += navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + ': ' + (tYM === curYM ? dates.filter(d => d.slice(0, 7) === prevYM && d.slice(8) <= todayKey().slice(8)).length + ' bis zum ' + +todayKey().slice(8) + '., ' + dates.filter(d => d.slice(0, 7) === prevYM).length + ' im ganzen Monat' : dates.filter(d => d.slice(0, 7) === prevYM).length));
   /* Im laufenden Monat (v172) zuerst der Vormonat bis zum selben Tag, wie im Monatsabschluss: Am Monatsanfang stand sonst „0“ gegen den ganzen Vormonat */
   if (s.n) h += kTiles(s, tYM) + kNote(s, tYM);
   /* Pläne in einer Karte, in ihrer Reihenfolge, jeder mit einem Ring: in der laufenden Runde erledigt grün mit Haken, übersprungen grau mit dem Zeichen dafür, als Nächstes dran blau mit seinem Platz,
