@@ -1057,5 +1057,15 @@ lauf(async () => {
   const kw = await gw.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent).join(' | '));
   P.ok('schwereres Körpergewicht allein: „gleich“, kein Rekord', kw === 'gleich', kw);
   await gw.browser.close();
-  await P.ende(null, fehler.concat(o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
+  /* Anpassung im Training bei Körpergewicht-Übungen (v195, Prüfung): Dips ohne Zusatzgewicht, Bereich 8–12, letztes Mal 10, 9. Satz 1 mit 14 (zwei über dem oberen Ende)
+     → Satz 2 bekommt einen Schritt Zusatzgewicht mit dem unteren Ende minus Ermüdung (8 − 1 = 7), nicht „5 kg × 1“ und nicht nur mehr Wiederholungen */
+  const KA = { ex: { d: { n: 'Dips', bw: 1, z: 12 } }, log: { '2026-11-20': { d: [[0, 10], [0, 9]] } }, plans: { p: { n: 'Push', items: [{ id: 'd', sets: 2 }], o: 1 } }, meta: { '2026-11-20': { plan: 'p' } }, live: null };
+  const ga = await oeffnen({ uhr: new Date(2026, 10, 25, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KA } }), pa = ga.page;
+  await bereich(pa, 'training'); await pa.click('#v-training .subtabs [data-v="kraft"]'); await pa.click('#v-training [data-k="start"]'); await pa.waitForTimeout(300);
+  if (await pa.$('#osheet[open] [data-k="planstart"]')) { await pa.click('#osheet[open] [data-k="planstart"]'); await pa.waitForTimeout(300); }
+  await zahlWahl(pa, '#l-r', '14'); await pa.click('.lt-r.act .chk'); await pa.waitForTimeout(80);
+  const da = await pa.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
+  P.ok('Dips ohne Zusatzgewicht, 14 Wdh: Satz 2 mit einem Schritt Zusatzgewicht und 7 Wdh', /^–?×14 \d+(,\d+)?×7$/.test(da) && !da.endsWith('×1'), da);
+  await ga.browser.close();
+  await P.ende(null, fehler.concat(o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });

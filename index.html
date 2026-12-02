@@ -1235,7 +1235,8 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 :root{--ic-ink:#FFFFFF;--num-k:100%}
 /* Symbole aus Glas (v182, seine Wahl nach Bildern: „B · Glas“; bis v181 eine Fläche im Verlauf der Bereichsfarbe, ihm „bisschen billig“): neutrale Glasfläche wie die Karten, nur das Zeichen trägt die Farbe des Bereichs.
    Gleich auf Heute (.ov .ic), in Woche und Monat (.zsf .ic), in den Einstellungen (.es-nav .ei) und auf den leeren Seiten (.empty .e-ic). */
-.ov .ic,.zsf .ic,.es-nav .ei{border-radius:10px;color:var(--c);background:var(--fill);box-shadow:var(--rand-s)}
+/* v195 getönt (seine Wahl B nach Bildern: „sieht bisschen grau dunkel aus“): ein Hauch der Bereichsfarbe statt grauem Glas */
+.ov .ic,.zsf .ic,.es-nav .ei{border-radius:10px;color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--fill));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 45%,transparent)}
 .es-nav .ei{border-radius:9px}
 /* Daten: Linien und Balken laufen von der Akzentfarbe in ihre zweite Farbe */
 .gl0{stop-color:var(--at)}
@@ -4366,12 +4367,13 @@ function lGruppe(i) {
      Satz 2 dann 8 minus Ermüdung). Spätere Sätze dürfen unter dem Bereich liegen, sie lösen das nicht aus.
    - Zwei oder mehr über dem oberen Ende: ein Schritt mehr Gewicht (40 kg × 14: 1RM 58,67 → 42,5 kg: 11,4 − 1 = 10 → 42,5 kg × 10).
    - Hinter der Empfehlung: die Erwartung, höchstens die bisherige Empfehlung. Sonst bleibt die Empfehlung oder steigt auf die Erwartung, höchstens das obere Ende.
+   Übungen mit Körpergewicht (kb, seit v195 ohne Körpergewicht gerechnet) wie in vorgabe(): auch ohne Zusatzgewicht ein Schritt mehr; wechselt das Gewicht, das untere Ende minus Ermüdung (weniger: ein Schritt).
    Einen Satz, an dem er die Wiederholungen selbst geändert hat, lässt die App stehen; die Zeile „Empfehlung“ zeigt trotzdem, was sie raten würde. */
 function lAnpassen(it, j) {
   const sj = it.sets[j], a = lNum(sj); if (!a[1]) return;
-  const von = exVon(it.id), bis = exBis(it.id), bw = exBw(it.id, Lw.date), hist = lHist(it.id), last = hist[hist.length - 1], st = exStep(hist, it.id), ab = exAbfall(hist), ku = exKurve(hist), fuehrt = !it.sets.slice(0, j).some(q => q.w === it.sets[j].w);
+  const von = exVon(it.id), bis = exBis(it.id), bw = exBw(it.id, Lw.date), kb = !!(K.ex[it.id] && K.ex[it.id].bw), hist = lHist(it.id), last = hist[hist.length - 1], st = exStep(hist, it.id), ab = exAbfall(hist), ku = exKurve(hist), fuehrt = !it.sets.slice(0, j).some(q => q.w === it.sets[j].w);
   /* ae = geschafft, dazu die Reserve ab der zweiten (wdhEff): 10 mit 3 in Reserve zählt wie 12 */
-  const res = sj.x || 0, ae = wdhEff([a[0], a[1], res]), plan = sj.er != null && sj.ew === sj.w ? +sj.er : 0, rm = rm1(a[0] + bw, ae, ku), ohne = !a[0] && !bw;
+  const res = sj.x || 0, ae = wdhEff([a[0], a[1], res]), plan = sj.er != null && sj.ew === sj.w ? +sj.er : 0, rm = rm1(a[0] + bw, ae, ku), ohne = !a[0] && !bw && !kb;
   it.sets.forEach((s, k) => {
     if (k <= j || s.done) return;
     const drop = it.dr && k === it.sets.length - 1 && a[0] > 0 && (s.w === sj.w || s.w === '' || (s.w === s.ew && String(s.eg || '').indexOf('Dropsatz') === 0));
@@ -4388,9 +4390,10 @@ function lAnpassen(it, j) {
     if (ohne) r = plan && ae < plan ? Math.max(1, Math.min(pk || erw, erw)) : Math.max(pk, erw, 1);
     else if (fuehrt && a[1] + res < von) {
       r = Math.max(1, erw);
-      for (let m = 1; m <= 12; m++) { const nw = Math.round((a[0] - m * st) * 100) / 100; if (nw < 0 || nw + bw <= 0) break; w = nw; r = wdhBei(rm, nw + bw, ku); if (r >= von) break; }
+      if (kb) { const nw = Math.round((a[0] - st) * 100) / 100; if (nw >= 0) { w = nw; r = von; } }
+      else for (let m = 1; m <= 12; m++) { const nw = Math.round((a[0] - m * st) * 100) / 100; if (nw < 0 || nw + bw <= 0) break; w = nw; r = wdhBei(rm, nw + bw, ku); if (r >= von) break; }
       r = w === a[0] ? r : clamp(r - d, 1, bis); g = w === a[0] ? g : 'weniger Gewicht, zurück in ' + von + '–' + bis;
-    } else if (ae >= bis + 2) { w = Math.round((a[0] + st) * 100) / 100; r = clamp(wdhBei(rm, w + bw, ku) - d, 1, bis); g = 'mehr Gewicht, ' + (a[1] >= bis + 2 ? 'du lagst über ' + bis : 'du hattest Reserve'); }
+    } else if (ae >= bis + 2) { w = Math.round((a[0] + st) * 100) / 100; r = clamp((kb ? von : wdhBei(rm, w + bw, ku)) - d, 1, bis); g = 'mehr Gewicht, ' + (a[1] >= bis + 2 ? 'du lagst über ' + bis : 'du hattest Reserve'); }
     else { r = plan && ae < plan ? Math.max(1, Math.min(pk || erw, erw)) : Math.min(bis, Math.max(pk, erw, 1)); if (res > 1 && r > pk) g = 'mehr, du hattest Reserve'; }
     const ws = w ? kgn(w) : '', rs = String(r);
     if (ws === s.ew && rs === s.er) return;                      // nichts Neues: Der Grund vom Anfang bleibt stehen
