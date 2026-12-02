@@ -1043,5 +1043,12 @@ lauf(async () => {
   const svr = await gr.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent).join(' | '));
   P.ok('Dropsatz zählt nicht: kein Minus, im Verlauf „gleich“', !vr.includes('−') && svr.startsWith('gleich'), vr + ' / ' + svr);
   await gr.browser.close();
-  await P.ende(null, fehler.concat(o22.fehler, gg.fehler, gr.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
+  /* Der 4. Satz ist immer der Dropsatz (v192, sein Wort), auch ohne „Dropsatz“ im Plan: gleiche Arbeitssätze, nur Satz 4 schwächer → kein Minus */
+  const KQ = { ex: { a: { n: 'Zug' } }, log: { '2026-11-20': { a: [[60, 10], [60, 10], [60, 9], [30, 12]] }, '2026-11-24': { a: [[60, 10], [60, 10], [60, 9], [20, 8]] } }, plans: {}, meta: {}, live: null };
+  const gq = await oeffnen({ uhr: new Date(2026, 10, 25, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KQ } });
+  await bereich(gq.page, 'training'); await gq.page.click('#v-training .subtabs [data-v="kraft"]'); await gq.page.waitForTimeout(150);
+  const vq = await text(gq.page, '#v-training .figs');
+  P.ok('4. Satz zählt ohne Plan als Dropsatz: kein Minus', !vq.includes('−'), vq);
+  await gq.browser.close();
+  await P.ende(null, fehler.concat(o22.fehler, gg.fehler, gr.fehler, gq.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });
