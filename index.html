@@ -463,6 +463,15 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .u-tab .u-l{font-size:14px;color:var(--muted)}
 .u-tab b{font-family:var(--display);font-size:17px;font-weight:700;text-align:right;white-space:nowrap;word-spacing:.12em}
 .u-tab .u-d{grid-column:1/-1;margin:4px 0 0;padding-top:9px;border-top:.5px solid var(--line);font-size:12.5px;color:var(--muted)}
+/* Woche und Monat auf Heute (v173): Zeilen mit Symbol des Bereichs, Werte groß */
+.zsf{padding:4px 16px}
+.zsf .kv{padding:10px 0;row-gap:1px}
+.zsf .zl{display:flex;align-items:center;gap:11px;color:var(--ink);font-size:15px;font-weight:500}
+.zsf .ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--ic-ink);background:linear-gradient(135deg,var(--c),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px -5px color-mix(in srgb,var(--c) 70%,transparent)}
+.zsf .ic svg{width:16px;height:16px}
+.zsf .kv b{font-size:20px}
+.zsf .kv b small{font-size:12.5px}
+.zsf .kv .delta{font-size:12.5px}
 /* Hinweise auf Heute (Sicherung, Rückblick) in einer Fläche */
 .reminds{display:grid;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
 .reminds .remind{min-height:44px;padding:8px 16px;border-radius:0;background:none;box-shadow:none}
@@ -1697,7 +1706,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v172</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v173</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5478,7 +5487,7 @@ function weekHTML() {
     const df = w.kraft - p.kraft;
     rows += kvRow('Gym', String(w.kraft), w.kraft === 1 ? 'Einheit' : 'Einheiten', p.gym ? (df === 0 ? 'gleich' : (df > 0 ? '+' : '−') + Math.abs(df)) : '', p.gym ? (df > 0 ? 'up' : df < 0 ? 'down' : '') : '');
   }
-  h += rows ? '<div class="card last" style="padding-top:2px">' + rows + '</div>' : '<p class="note">Für diese Woche gibt es noch keine Einträge.</p>';
+  h += rows ? zsf(rows) : '<p class="note">Für diese Woche gibt es noch keine Einträge.</p>';
   const ins = insightsHTML(c);
   return h + '<h2 class="sec">Zusammenhänge' + (ins.indexOf('info-ins') >= 0 ? INFO('ins') : '') + '</h2>' + ins;
 }
@@ -5521,12 +5530,16 @@ function monthRowsHTML(ym, c) {
   if (w.gym) rows += kvRow('Gym', String(w.kraft), w.kraft === 1 ? 'Einheit' : 'Einheiten', p.gym ? count(w.kraft - p.kraft) : '', p.gym ? dir(w.kraft - p.kraft) : '');
   return rows;
 }
+/* Woche und Monat auf Heute (v173): dieselbe Sprache wie die Karten von Heute: vor jeder Zeile das Symbol ihres Bereichs im Verlauf der Bereichsfarbe, die Werte größer.
+   Die Zeilen bleiben kvRow(); zsf() setzt nur das Symbol davor (Bereich nach der Beschriftung). */
+const ZSF = { Gewicht: 'gewicht', Sparquote: 'haushalt', 'Flexible Ausgaben': 'haushalt', Laufen: 'training', Gym: 'training' }, ZSF_SYM = { Gym: 'gym' };
+const zsf = rows => '<div class="card zsf">' + rows.replace(/<div class="kv"><span>([^<]+)<\/span>/g, (m, l) => ZSF[l] ? '<div class="kv ov-' + ZSF[l] + '"><span class="zl"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[ZSF_SYM[l] || ZSF[l]] + '</svg></i>' + l + '</span>' : m) + '</div>';
 function homeMonthHTML() {
   const c = weekCtx(), tk = todayKey(), cur = tk.slice(0, 7), name = ym => MONTHS[+ym.slice(5) - 1];
   if (!isYM(hMonth) || hMonth > cur) hMonth = cur;
   const isCur = hMonth === cur, rows = monthRowsHTML(hMonth, c);
   return navHTML(name(hMonth) + ' ' + hMonth.slice(0, 4), !isCur, 'Einen Monat') + '<p class="note">Vergleich mit ' + name(ymOfIdx(ymIdx(hMonth) - 1)) + (isCur ? ' bis zum ' + (+tk.slice(8)) + '.' : '') + '</p>' +
-    (rows ? '<div class="card last" style="padding-top:2px">' + rows + '</div>' : '<p class="note">Für diesen Monat gibt es noch keine Einträge.</p>');
+    (rows ? zsf(rows) : '<p class="note">Für diesen Monat gibt es noch keine Einträge.</p>');
 }
 /* Hinweis auf Heute in den ersten sieben Tagen des Monats: Der Vormonat ist abgeschlossen. Liefert dessen Monat, solange der Rückblick
    noch nicht geöffnet wurde (gemerkt in takt.recap) und es etwas zu zeigen gibt, sonst leer. */
@@ -5538,6 +5551,7 @@ function recapDue() {
 }
 /* Symbole der Bereiche, dieselben wie in der Leiste unten */
 const AREA = {
+  gym: '<path d="M7 7.5v9M17 7.5v9M4.3 9.8v4.4M19.7 9.8v4.4M7 12h10"/>',
   heute: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/><path d="M12 19.4v-4"/>',
   gewicht: '<path d="M3.5 16.5l5-5 3.5 3.5 8-8"/><path d="M15 7h5v5"/>',
   haushalt: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 10h17M7 14.5h3.5"/>',
