@@ -1078,6 +1078,12 @@ dialog[open].zu::backdrop{animation:glasAus .15s cubic-bezier(.4,0,.6,1) forward
 .seg2 button.gleit::before{animation:gleit .22s cubic-bezier(.3,.7,.3,1)}
 @keyframes wachs{from{transform:scaleX(0)}}
 .view.neu .track i,.view.neu .soll i,.view.neu .goal .fill{transform-origin:left;animation:wachs .5s cubic-bezier(.16,1,.3,1) .08s backwards}
+/* Wischen (v175): Links neben der Zeile, die nach rechts wandert, liegt eine grüne Fläche (::after) mit einem Haken (::before); beide kräftiger, sobald es einrastet */
+.nrow{position:relative}
+.nrow.wischt::after{content:"";position:absolute;top:0;bottom:0;right:100%;width:100vw;background:color-mix(in srgb,var(--good) 20%,transparent);transition:background .2s}
+.nrow.wischt::before{content:"";position:absolute;z-index:1;top:50%;left:-38px;width:22px;height:22px;margin-top:-11px;background:var(--good);opacity:.5;transform:scale(.8);transition:transform .22s var(--feder),opacity .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M3 11.6l5.4 5.4L19.5 5.9l-2.1-2.1-9 9-3.3-3.3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M3 11.6l5.4 5.4L19.5 5.9l-2.1-2.1-9 9-3.3-3.3z'/%3E%3C/svg%3E") center/contain no-repeat}
+.nrow.reif::after{background:color-mix(in srgb,var(--good) 38%,transparent)}
+.nrow.reif::before{opacity:1;transform:scale(1.15)}
 .nrow.weg{overflow:hidden;opacity:0;pointer-events:none;transition:height .22s ease .16s,opacity .18s ease .16s}
 .nrow.weg .two{opacity:.4;transition:opacity .14s ease}
 @keyframes punkt{from{transform:scale(0)}}
@@ -1706,7 +1712,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v174</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v175</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -6441,6 +6447,33 @@ document.addEventListener('click', e => { if (e.isTrusted && e.target.tagName ==
   document.querySelectorAll('.view').forEach(v => v.addEventListener('animationend', () => v.classList.remove('go-p', 'go-n')));
 })();
 
+/* Notiz nach rechts wischen = abhaken (v175, sein Wunsch nach „Wisch-Effekten“; wie in Things): Die Zeile folgt dem Finger, dahinter wird es grün mit einem Haken; ab einem Drittel der Breite
+   (oder mit Schwung) rastet es ein (kurzer Impuls), losgelassen wirkt es wie ein Tipp auf den Kreis, also mit „Rückgängig“. Sonst federt die Zeile zurück.
+   Nicht vom linken Rand (dort wischt iOS zurück); senkrecht bleibt Scrollen. Der Tipp auf den Kreis bleibt der erste Weg. */
+(function () {
+  let z = null;
+  const box = $('#n-main'), los = (li, weich) => { li.style.transition = weich && !ruhig() ? 'transform .34s cubic-bezier(.3,1.35,.45,1)' : 'none'; li.style.transform = ''; li.classList.remove('wischt', 'reif'); };
+  box.addEventListener('touchstart', e => {
+    const li = e.target.closest('.nrow'), t = e.touches[0];
+    z = li && e.touches.length === 1 && t.clientX > 24 ? { li, x: t.clientX, y: t.clientY, t: e.timeStamp, an: null, dx: 0 } : null;
+  }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (!z) return;
+    const t = e.touches[0], dx = t.clientX - z.x, dy = t.clientY - z.y;
+    if (z.an == null) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; z.an = dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.5; if (!z.an) { z = null; return; } z.li.classList.add('wischt'); }
+    if (e.cancelable) e.preventDefault();
+    z.dx = Math.max(0, dx); const w = z.li.offsetWidth, reif = z.dx > w / 3;
+    z.li.style.transition = 'none'; z.li.style.transform = 'translateX(' + Math.round(z.dx > w * .6 ? w * .6 + (z.dx - w * .6) * .3 : z.dx) + 'px)';
+    if (reif !== z.li.classList.contains('reif')) { z.li.classList.toggle('reif', reif); if (reif) haptik('wahl'); }
+  }, { passive: false });
+  const ende = e => {
+    const a = z; z = null; if (!a || !a.an) return;
+    const ok = e.type === 'touchend' && (a.dx > a.li.offsetWidth / 3 || (a.dx > 60 && a.dx / Math.max(1, e.timeStamp - a.t) > 0.7));
+    los(a.li, !ok);
+    if (ok) a.li.querySelector('.tk').click();
+  };
+  box.addEventListener('touchend', ende); box.addEventListener('touchcancel', ende);
+})();
 /* ---------- iPhone-Hülle ---------- */
 /* Die iPhone-App zeigt diese Seite in einem eigenen Fenster und stellt eine Verbindung bereit (HUELLE). Im Browser gibt es sie nicht: Dann bleibt alles hier ohne Wirkung.
    Hin: Nach jedem Speichern geht ein kleiner Stand an die Hülle, für das Widget und die Mitteilung zur Sicherung; dazu die Sicherung selbst, wenn die Hülle sie ablegt.

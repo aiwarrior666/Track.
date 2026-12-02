@@ -1,5 +1,5 @@
 // Notizen im Planer: schnelle Aufnahme (Abhaken löscht), Suche, Rückgängig, Sicherung. Ordner gibt es seit v77 nicht mehr (eine Liste); alte Ordner bleiben nur gespeichert. Aufgaben gibt es seit v74 nicht mehr: Geprüft wird, dass nichts mehr von ihnen zu sehen ist und Gespeichertes erhalten bleibt.
-const { oeffnen, text, bereich, gespeichert, pruefer, lauf } = require('./lib');
+const { oeffnen, text, bereich, gespeichert, pruefer, lauf, wischen } = require('./lib');
 const { beispiel, alsSicherung } = require('./daten');
 
 lauf(async () => {
@@ -124,6 +124,17 @@ lauf(async () => {
   await q.click('#v-heute [data-h="mode"][data-v="day"]'); await q.click('#v-heute .wk .wd.now'); await warte();
   P.ok('Kalender „Übersicht“: keine Routinen, keine Legende', !(await text(q, '#csheet')).includes('Routinen') && !(await q.$('#cs-leg')), await text(q, '#csheet'));
   await q.evaluate(() => document.querySelector('#csheet').close());
+  /* Wischen (v175): Eine Notiz kurz nach rechts gezogen federt zurück und bleibt; weit genug gezogen ist sie abgehakt, wie mit dem Kreis, und „Rückgängig“ holt sie zurück */
+  await bereich(b.page, 'routinen'); await b.page.click('#r-subs [data-v="note"]'); await b.page.waitForTimeout(200);
+  const zahlN = () => b.page.$$eval('#n-list .nrow', l => l.length), mitte = async () => { const r = await b.page.$eval('#n-list .nrow', li => { const q = li.getBoundingClientRect(); return [q.left + 40, q.top + q.height / 2]; }); return r; };
+  const n0 = await zahlN(), [wx, wy] = await mitte();
+  await wischen(b.ctx, b.page, wx, wy, wx + 60, wy + 4, 300);
+  const n1 = await zahlN(), zurueck = await b.page.$eval('#n-list .nrow', li => !li.style.transform && !li.classList.contains('wischt'));
+  await wischen(b.ctx, b.page, wx, wy, wx + 220, wy + 4, 200); await b.page.waitForTimeout(400);
+  const n2 = await zahlN(), toast = await text(b.page, '.toast');
+  P.ok('Notiz wischen (v175): kurz federt zurück, weit hakt ab mit „Rückgängig“', n1 === n0 && zurueck && n2 === n0 - 1 && toast.includes('Rückgängig'), [n0, n1, zurueck, n2, toast].join(' | '));
+  await b.page.click('.toast button'); await b.page.waitForTimeout(400);
+  P.ok('… „Rückgängig“ bringt die Notiz zurück', (await zahlN()) === n0);
   await b.browser.close();
 
   // --- Erinnerung an die Sicherung: Ohne Sicherung zählt der älteste Eintrag, auch wenn es nur Notizen gibt (Tag des Anlegens). Aufgaben zählen nicht mehr: Sie sind nicht zu sehen. ---
