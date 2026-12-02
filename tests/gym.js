@@ -1012,6 +1012,15 @@ lauf(async () => {
   await bereich(gs.page, 'training'); await gs.page.click('#v-training .subtabs [data-v="kraft"]'); await gs.page.click('#v-training h2.sec [data-k="ordnen"]'); await gs.page.click('#osheet [data-k="ex"]:has-text("Bank")'); await gs.page.waitForTimeout(200);
   const sv = await gs.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent + ':' + b.className).join(' | '));
   P.ok('Verlauf Satz für Satz: 25.11. gleich, 18.11. „1 besser · 1 schwächer“ (mehr Gewicht zählt als besser), 11.11. „1 Satz besser“', sv === 'gleich: | 1 besser · 1 schwächer: | 1 Satz besser:up', sv);
+  /* Kennwert 10RM (v188): 80 × 11 → 1RM 109,3 → 10RM × 0,75 = 82; Kopf der Tabelle „10RM“, Wahl gespeichert, zurück auf 1RM ohne Merker */
+  const kopfWert = () => gs.page.evaluate(() => { const t = [...document.querySelectorAll('#x-recap .lastx')].pop(); return t.querySelector('.lt-h').textContent + '|' + t.querySelector('.lt-r .rm').textContent; });
+  const vorher = await kopfWert();
+  await gs.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await bereich(gs.page, 'heute'); await einstSeite(gs.page, 'gym'); await gs.page.click('#es-body [data-h="rm"][data-v="10"]'); await gs.page.waitForTimeout(150);
+  const e10 = (await gespeichert(gs.page)).E.rm;
+  await gs.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(gs.page, 'training'); await gs.page.click('#v-training h2.sec [data-k="ordnen"]'); await gs.page.click('#osheet [data-k="ex"]:has-text("Bank")'); await gs.page.waitForTimeout(200);
+  const nachher = await kopfWert();
+  P.ok('Kennwert umstellbar: 1RM 109,3 → 10RM 82, gespeichert', vorher === '#kgWdh1RM|109,3' && nachher === '#kgWdh10RM|82' && e10 === 10, [vorher, nachher, e10].join(' / '));
   await gs.browser.close();
   await P.ende(null, fehler.concat(o22.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });

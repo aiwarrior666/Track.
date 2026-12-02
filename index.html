@@ -1737,7 +1737,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v187</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v188</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -1950,6 +1950,7 @@ function normE(o) {
     if (Object.keys(out.weg).length >= BER.length) out.weg = {};
     /* Termine (v130): kal 0 = in den Einstellungen abgeschaltet; erZ und erG = zuletzt gewählte Erinnerung für Termine mit Uhrzeit (ohne Angabe 60 Minuten) und ganztägige (ohne Angabe keine) */
     if (o.kal === 0) out.kal = 0;
+    if (o.rm === 10) out.rm = 10;   // Kennwert 10RM statt 1RM (v188)
     if (o.grund === 'nacht') out.grund = 'nacht';   // Grund im dunklen Modus (v181): ohne Angabe Graphit
     if (typeof o.finAb === 'string' && /^\d{4}-\d{2}$/.test(o.finAb)) out.finAb = o.finAb;
     if (typeof o.umsAb === 'string' && /^\d{4}-\d{2}$/.test(o.umsAb)) out.umsAb = o.umsAb;   // Umsatz bei der Arbeit zählt erst ab diesem Monat (v183)   // Finanzen zählen erst ab diesem Monat (v180, sein Wort: „lösch die Historie von November, fange Dezember an neu zu tracken“)
@@ -3257,7 +3258,10 @@ function recOf(sets, before, bw) {
   return b != null && q.v > b + 1e-9 ? q : null;
 }
 const rm1 = (w, n, k) => w > 0 && n >= 1 ? w * (1 + n / (k || 30)) : 0;   // Epley; k nur für die Empfehlung (exKurve), Anzeige und Rekorde rechnen immer mit 30
-const rmText = v => v ? kgn(Math.round(v * 10) / 10) : '';
+/* Kennwert der Anzeige (v188, sein Wunsch: „Möglichkeit umstellen in Einstellungen von 1RM vs 10RM“, Einstellungen → Gym): 1RM = geschätztes Maximum für eine Wiederholung,
+   10RM = geschätztes Gewicht für zehn (nach Epley 1RM ÷ (1 + 10/30) = 1RM × 0,75). Nur die Anzeige ändert sich; Vergleiche, Rekorde und Empfehlung rechnen weiter mit dem 1RM. */
+const rmZehn = () => E.rm === 10, rmF = v => rmZehn() ? v * 0.75 : v, rmL = () => rmZehn() ? '10RM' : '1RM';
+const rmText = v => v ? kgn(Math.round(rmF(v) * 10) / 10) : '';
 /* Schritt beim Gewicht einer Übung: der kleinste Abstand zwischen zwei Gewichten, die es bei ihr schon gab (Maschine mit 5-kg-Platten: 5), sonst 2,5 kg. Über 5 kg ist es kein Schritt, sondern ein leichterer Satz. */
 function exStep(hist, id) {
   const fest = id && K.ex[id] && K.ex[id].st; if (fest) return fest;   // von ihm festgelegt (v110), sonst aus den bisherigen Gewichten geraten
@@ -4185,7 +4189,7 @@ function exInfo(full) {
 function exFigsHTML(full) {
   if (!full.length) return '';
   const i = exInfo(full);
-  return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].bw ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(kgn(Math.round(i.best * 10) / 10), 'kg', '1RM geschätzt') : fig(String(i.best), 'Wdh', 'Bestwert') + fig(i.dS ? i.dS.t : '–', '', 'seit Start')) +
+  return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].bw ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(rmText(i.best), 'kg', rmL() + ' geschätzt') : fig(String(i.best), 'Wdh', 'Bestwert') + fig(i.dS ? i.dS.t : '–', '', 'seit Start')) +
     fig(String(full.length), '', full.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
 }
 /* Trend der Übung als Zeile über den Kennzahlen: Punkt, Wort und Unterschied; wie er entsteht, steht hinter dem „i“ */
@@ -4197,15 +4201,15 @@ function trendHTML(full) {
 }
 function exChartHTML(full, all) {
   if (!full.length) return '';
-  const i = exInfo(full), pts = (all ? i.same : i.same.slice(-12)).map(q => ({ d: q.d, v: q.s.v }));
+  const i = exInfo(full), pts = (all ? i.same : i.same.slice(-12)).map(q => ({ d: q.d, v: i.wt ? rmF(q.s.v) : q.s.v }));
   if (pts.length < 2) return '';
   return '<div class="card chart">' +
     (i.same.length > 12 ? '<div class="seg" role="group" aria-label="Zeitraum"><button type="button" class="chip" data-x="last" aria-pressed="' + !all + '">Letzte 12</button><button type="button" class="chip" data-x="all" aria-pressed="' + !!all + '">Alle ' + i.same.length + '</button></div>' : '') +
-    '<p class="note">' + (i.wt ? 'Geschätztes Maximum (1RM) in kg' + (i.dS ? ' · seit Start ' + i.dS.t : '') : 'Meiste Wiederholungen in einem Satz') + '</p>' +
+    '<p class="note">' + (i.wt ? (rmZehn() ? 'Geschätztes Gewicht für 10 Wdh (10RM) in kg' : 'Geschätztes Maximum (1RM) in kg') + (i.dS ? ' · seit Start ' + i.dS.t : '') : 'Meiste Wiederholungen in einem Satz') + '</p>' +
     seriesSVG(pts, i.wt ? v => kgn(Math.round(v * 10) / 10) : v => String(Math.round(v)), i.wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Verlauf der Übung', i.wt ? 'kg' : 'Wdh') + '</div>';
 }
 /* Tabelle der Sätze einer Einheit, wie in „Letztes Mal“ */
-const setsTable = (sets, bw) => '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (sets.some(s => s[0] + (bw || 0) > 0) ? '1RM' : '') + '</span></div>' +
+const setsTable = (sets, bw) => '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (sets.some(s => s[0] + (bw || 0) > 0) ? rmL() : '') + '</span></div>' +
   sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span><span>' + (s[0] ? kgn(s[0]) : '–') + '</span><span>' + s[1] + '</span><span class="rm">' + rmText(rm1(s[0] + (bw || 0), s[1])) + '</span></div>').join('') + '</div>';
 const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : ''; return dRow(d) + (pn ? ' · ' + esc(pn) : ''); };
 /* Einheiten von neu nach alt, jede als Karte mit der Veränderung zur Einheit davor */
@@ -4215,7 +4219,7 @@ const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel
 function exRecapHTML(full) {
   const curYM = todayKey().slice(0, 7), year = xMode === 'year', pre = year ? String(xYear) : xYM;
   const inP = full.filter(x => x.d.slice(0, pre.length) === pre), lv = exLevel(full, pre), d = exDelta(full, pre), cnt = n => n + (n === 1 ? ' Einheit' : ' Einheiten');
-  const val = s => s ? (s.w ? [kgn(Math.round(s.v * 10) / 10), 'kg', '1RM geschätzt'] : [String(s.v), 'Wdh', 'Bestwert']) : ['–', '', 'Bestwert'];
+  const val = s => s ? (s.w ? [rmText(s.v), 'kg', rmL() + ' geschätzt'] : [String(s.v), 'Wdh', 'Bestwert']) : ['–', '', 'Bestwert'];
   let h = segMY(year, 'data-xr="month"', 'data-xr="year"') + (year ? navHTML(pre, xYear < +curYM.slice(0, 4), 'Ein Jahr') : navHTML(MONTHS[+xYM.slice(5) - 1] + ' ' + xYM.slice(0, 4), xYM < curYM, 'Einen Monat'));
   if (!inP.length) return h + '<p class="note">Keine Einheit ' + (year ? 'in diesem Jahr.' : 'in diesem Monat.') + '</p>';
   const v = val(lv);
@@ -4224,7 +4228,7 @@ function exRecapHTML(full) {
   /* Jahr: die Monate mit Stand und Verbesserung, ein Tipp springt in den Monat */
   const yms = inP.map(x => x.d.slice(0, 7)).filter((m, i, a) => a.indexOf(m) === i).reverse();
   return h + '<ul class="entries">' + yms.map(ym => { const dm = exDelta(full, ym), s = exLevel(full, ym), n = inP.filter(x => x.d.slice(0, 7) === ym).length;
-    return '<li><button type="button" class="two" data-xr="goto" data-ym="' + ym + '" aria-label="' + MONTHS[+ym.slice(5) - 1] + ' öffnen"><span class="l"><span>' + MONTHS[+ym.slice(5) - 1] + '</span><small>' + cnt(n) + ' · ' + (s.w ? '1RM ' + kgn(Math.round(s.v * 10) / 10) + ' kg' : 'bis ' + s.v + ' Wdh') + '</small></span>' + (dm ? '<b class="' + dm.c + '">' + dm.t + '</b>' : '') + '</button></li>'; }).join('') + '</ul>';
+    return '<li><button type="button" class="two" data-xr="goto" data-ym="' + ym + '" aria-label="' + MONTHS[+ym.slice(5) - 1] + ' öffnen"><span class="l"><span>' + MONTHS[+ym.slice(5) - 1] + '</span><small>' + cnt(n) + ' · ' + (s.w ? rmL() + ' ' + rmText(s.v) + ' kg' : 'bis ' + s.v + ' Wdh') + '</small></span>' + (dm ? '<b class="' + dm.c + '">' + dm.t + '</b>' : '') + '</button></li>'; }).join('') + '</ul>';
 }
 function paintX() {
   const full = kHist(xId);
@@ -4541,11 +4545,11 @@ function paintL() {
       '<button type="button" class="lx-z" data-la="schritt" aria-label="Schritt beim Gewicht: ' + schrittText(exStep(hist, it.id)) + ', ändern">Schritt ' + schrittText(exStep(hist, it.id)) + PEN + '</button></div>' +
     (gr ? '<p class="lx-su">' + KETTE + 'Supersatz mit ' + esc(Lw.items.slice(gr[0], gr[1] + 1).filter(o => o !== it).map(o => K.ex[o.id] ? K.ex[o.id].n : 'Übung').join(' + ')) + '</p>' : '') +
     (it.sk ? '<p class="lx-skz">Übersprungen · <button type="button" data-la="skip">Doch machen</button></p>' : '') +
-    (rek ? '<p class="rek-l">Neuer Rekord · ' + (rek.q.w ? '1RM ' + rmText(rek.q.v) + ' kg' : rek.q.v + ' Wdh') + '</p>' : '') + '</div>' +
+    (rek ? '<p class="rek-l">Neuer Rekord · ' + (rek.q.w ? rmL() + ' ' + rmText(rek.q.v) + ' kg' : rek.q.v + ' Wdh') + '</p>' : '') + '</div>' +
     (lMenu ? '<div class="lx-akt"><button type="button" data-la="addset">+ Satz</button>' + (it.sets.length > 1 ? '<button type="button" data-la="rmset">− Satz</button>' : '') +
       (it.sk ? '' : '<button type="button" data-la="skip">Überspringen</button>') +
       '<button type="button" class="danger" data-la="rm">' + (lRm ? 'Wirklich entfernen?' : 'Übung entfernen') + '</button></div>' : '') +
-    '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (it.sets.some(s => lNum(s)[0] + bwL > 0) ? '1RM' : '') + '</span><span></span></div>' + it.sets.map((s, j) => j === act
+    '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (it.sets.some(s => lNum(s)[0] + bwL > 0) ? rmL() : '') + '</span><span></span></div>' + it.sets.map((s, j) => j === act
     ? '<div class="lt-r act' + (s.done ? ' done' : '') + '"><span class="n">' + nr(j) + '</span>' + pv(s, j, 'w', 'Gewicht') + pv(s, j, 'r', 'Wiederholungen') + rm(s, j) +
       '<button type="button" class="chk" data-la="done" data-s="' + j + '" aria-pressed="' + s.done + '" aria-label="Satz ' + (j + 1) + (s.done ? ' ist erledigt, zurücknehmen' : ' erledigt') + '">' + CHECK + '</button></div>'
     : '<button type="button" class="lt-r' + (s.done ? ' done' : '') + '" data-la="sel" data-s="' + j + '" aria-label="Satz ' + (j + 1) + (s.done ? ', erledigt' : '') + ', bearbeiten"><span class="n">' + nr(j) + '</span><span>' + val(s.w) + mehr(s, j)[0] + '</span><span>' + val(s.r) + mehr(s, j)[1] + '</span>' + rm(s, j) + '<span class="st">' + (s.done ? CHECK : '') + '</span></button>').join('') + '</div>';
@@ -5865,6 +5869,8 @@ function eSeiteHTML(k) {
       secHTML('Kennzahlen', 'bis zu drei') + '<div class="card es-start"><div class="chips" role="group" aria-label="Kennzahlen">' +
       KZ.map(q => { const an = w.indexOf(q[0]) >= 0; return '<button type="button" class="chip" data-h="kz" data-v="' + q[0] + '" aria-pressed="' + an + '"' + (!an && voll ? ' aria-disabled="true"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div>' +
       '<p class="note">Stehen unter der großen Zahl im Monat und im Jahr.</p></div>' +
+      secHTML('Kennwert') + '<div class="card es-start"><div class="chips" role="group" aria-label="Kennwert">' + [[1, '1RM'], [10, '10RM']].map(q => '<button type="button" class="chip" data-h="rm" data-v="' + q[0] + '" aria-pressed="' + ((rmZehn() ? 10 : 1) === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
+      '<p class="note">' + (rmZehn() ? 'Geschätztes Gewicht, mit dem du 10 Wiederholungen schaffst.' : 'Geschätztes Maximum für eine Wiederholung.') + ' Gilt für Tabellen, Graph und Rekord; verglichen wird gleich.</p></div>' +
       secHTML('Training' + INFO('emp')) + '<ul class="entries">' + wertRow('saetze', 'Sätze je neuer Übung', String(stdSaetze())) + wertRow('wdh', 'Wiederholungen je Satz', Math.floor(stdWdh() / 100) + '–' + stdWdh() % 100) + '<li>' + schalter('emp', 'Empfehlung je Satz', empAn()) + '</li>' +
       '<li id="es-res"' + (empAn() ? '' : ' hidden') + '>' + schalter('res', 'Nach der Reserve fragen', K.res !== 0) + '</li></ul>' +
       /* Live-Aktivität (v160, iPhone-App ab 2.0): Übung, Satz, Empfehlung und Pause auf dem Sperrbildschirm */
@@ -5969,6 +5975,7 @@ function einstAct(t) {
     setE({ kalNein: nein }); t.setAttribute('aria-checked', an); kalEinzig(); kalNeu(); return;
   }
   else if (a === 'start') { setE({ start: v }); document.querySelectorAll('#es-body [data-h="start"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
+  else if (a === 'rm') { setE({ rm: +v === 10 ? 10 : null }); paintE(); render(); return; }
   else if (a === 'grund') { setE({ grund: v === 'nacht' ? 'nacht' : null }); akzSetzen(); document.querySelectorAll('#es-body [data-h="grund"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'akz') { setE({ akz: v === 'blau' ? null : v }); akzSetzen(); document.querySelectorAll('#es-body [data-h="akz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hapt') setE({ hapt: an ? null : 0 });
