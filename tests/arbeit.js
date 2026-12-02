@@ -264,6 +264,10 @@ lauf(async () => {
   await bereich(vo.page, 'routinen'); await vo.page.click('#r-subs [data-r="sub"][data-v="work"]'); await vo.page.waitForTimeout(150);
   const tab2 = await vo.page.evaluate(() => [...document.querySelectorAll('#n-main .u-tab > *')].map(x => x.textContent).join('|'));
   P.ok('ohne Umsatz im November: nur die Spalte „Schnitt pro Monat“, kein Abstand', tab2 === '|Schnitt pro Monat|Umsatz|500 €|Pro Stunde|100 €', tab2);
+  /* Umsatz erst ab einem Monat (v183, E.umsAb): mit umsAb = November zählt der Oktober nicht mehr, also keine Spalte „Schnitt pro Monat“ und kein Umsatz pro Std im Jahr aus dem Oktober */
+  await vo.page.evaluate(() => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.E = Object.assign(d.E || {}, { umsAb: '2026-11' }); localStorage.setItem('takt.v1', JSON.stringify(d)); });
+  await vo.page.reload(); await vo.page.waitForTimeout(300); await bereich(vo.page, 'routinen'); await vo.page.click('#r-subs [data-r="sub"][data-v="work"]'); await vo.page.waitForTimeout(150);
+  P.ok('Umsatz ab November: der Oktober zählt nicht, keine Umsatz-Tabelle', !(await vo.page.$('#n-main .u-tab')));
   await vo.browser.close();
 
   await P.ende(browser, fehler.concat(l.fehler, g.fehler, j.fehler, m.fehler, uo.fehler, vo.fehler));

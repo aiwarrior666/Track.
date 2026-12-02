@@ -1725,7 +1725,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v182</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v183</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -1939,7 +1939,8 @@ function normE(o) {
     /* Termine (v130): kal 0 = in den Einstellungen abgeschaltet; erZ und erG = zuletzt gewählte Erinnerung für Termine mit Uhrzeit (ohne Angabe 60 Minuten) und ganztägige (ohne Angabe keine) */
     if (o.kal === 0) out.kal = 0;
     if (o.grund === 'nacht') out.grund = 'nacht';   // Grund im dunklen Modus (v181): ohne Angabe Graphit
-    if (typeof o.finAb === 'string' && /^\d{4}-\d{2}$/.test(o.finAb)) out.finAb = o.finAb;   // Finanzen zählen erst ab diesem Monat (v180, sein Wort: „lösch die Historie von November, fange Dezember an neu zu tracken“)
+    if (typeof o.finAb === 'string' && /^\d{4}-\d{2}$/.test(o.finAb)) out.finAb = o.finAb;
+    if (typeof o.umsAb === 'string' && /^\d{4}-\d{2}$/.test(o.umsAb)) out.umsAb = o.umsAb;   // Umsatz bei der Arbeit zählt erst ab diesem Monat (v183)   // Finanzen zählen erst ab diesem Monat (v180, sein Wort: „lösch die Historie von November, fange Dezember an neu zu tracken“)
     if (o.erZ === 'aus' || (typeof o.erZ === 'number' && isFinite(o.erZ) && o.erZ !== 60)) out.erZ = o.erZ;
     if (typeof o.erG === 'number' && isFinite(o.erG)) out.erG = o.erG;
     if (typeof o.kalW === 'string' && o.kalW && o.kalW.length <= 200) out.kalW = o.kalW;   // zuletzt gewählter Kalender für neue Termine (v131)
@@ -4907,7 +4908,8 @@ const pktT = p => (p / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 }
 const wMins = l => l.reduce((s, x) => s + workMin(x), 0);
 /* Umsatz (v136, sein Wort 26.11.: „Umsatz hinzufügen, daraus Stundenumsatz ausrechnen und immer schlau dazuschreiben, ohne dass es zu viel wird; will meinen Durchschnitt Umsatz pro Stunde mit tracken“):
    je Eintrag optional u (Cent). Umsatz pro Stunde einer Liste = Summe der Umsätze / Stunden genau der Einträge mit Umsatz (Schichten ohne Angabe zählen nicht mit), in Cent. */
-const mitU = l => l.filter(x => x.u > 0);
+/* Seit v183 nur Einträge ab E.umsAb (sein Wort am 2.12.: „lösche Umsatz von Arbeit von November, auch nur ab Dezember messen“) */
+const mitU = l => l.filter(x => x.u > 0 && !(E.umsAb && x.d.slice(0, 7) < E.umsAb));
 const uStd = l => { const m = mitU(l), min = wMins(m); return min ? Math.round(m.reduce((s, x) => s + x.u, 0) * 60 / min) : 0; };
 const uSum = l => mitU(l).reduce((s, x) => s + x.u, 0);
 const wTage = l => { const n = new Set(l.map(x => x.d)).size; return n + (n === 1 ? ' Tag' : ' Tage'); };
@@ -6934,12 +6936,23 @@ function finNeu() {
   for (const y in MY) { const tx = MY[y] && MY[y].tx, p = { tx: {} }; let n = 0; if (tx) for (const id in tx) if (tx[id] && tx[id].d < ab + '-01') { p.tx[id] = null; n++; } if (n) mdoc(y).patch(p); }
   setE({ finAb: ab });
 }
+/* Umsatz der Arbeit neu ab Dezember 2026 (v183, sein Wort am 2.12.: „lösche Umsatz von Arbeit von November, auch nur ab Dezember messen“): einmal beim Start
+   den Umsatz (u) aller Einträge vor dem 1.12.2026 löschen; Zeiten, Lohn und Verdienst bleiben. E.umsAb sorgt dafür, dass auch eine ältere Sicherung keinen Umsatz davor mitzählt.
+   Nicht im ferngesteuerten Browser (Tests), wie finNeu. Rückweg: die Sicherungen der iPhone-App vom 1.12. */
+function umsNeu() {
+  if (E.umsAb || navigator.webdriver) return;
+  const ab = '2026-12', p = { work: { e: {} } }; let n = 0;
+  for (const id in N.work.e) { const x = N.work.e[id]; if (x && x.u && x.d < ab + '-01') { p.work.e[id] = { u: null }; n++; } }
+  if (n) ndoc.patch(p);
+  setE({ umsAb: ab });
+}
 /* ---------- boot ---------- */
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); if (ldlg.open) wakeOn(); } });
 setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
 
 loadLocal();
 finNeu();
+umsNeu();
 /* Seine Pläne und ihre Übungen stehen in der App selbst (Block start-gym, geschrieben von tests/historie.js) und werden einmal je Stand eingelesen:
    Er wollte nichts von Hand einlesen müssen (24.11.). Von v89 bis v111 standen dort auch seine Einheiten seit 2022; seit v112 nicht mehr.
    Gleiche Übungen und Pläne werden ergänzt, nicht verdoppelt. Der Merker takt.start trägt den eingelesenen Stand: Löscht oder ändert er danach etwas, kommt es nicht zurück.
