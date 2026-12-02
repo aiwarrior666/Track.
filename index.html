@@ -1725,7 +1725,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v183</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v184</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5597,9 +5597,12 @@ const AREA = {
 const ovCard = (to, label, v, s, cls, teil, g) => '<button type="button" class="ov ov-' + (teil || to) + '" data-h="go" data-v="' + to + '"' + (teil ? ' data-teil="' + teil + '"' : '') + '><span class="ov-k"><span class="ic ' + (teil || to) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[teil || to] + '</svg></span><span class="k">' + label + '</span>' + CHEV(1).replace('<svg ', '<svg class="chev" ') + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v.replace(/^([−+-]?[\d.,]+) (.+)$/, '$1<small> $2</small>') + '</span><span class="ov-u"><span class="s">' + s + '</span>' + (g || '') + '</span></button>';
 /* Kleine Grafik der Kachel (v167): a = Punkte [x, Wert] als Linie in der Farbe des Bereichs, b = gepunkteter Vergleich (Finanzen: Vormonat), x0 bis x1 = Breite der Achse.
    Die Klassen der großen Graphen (g-trend usw.) lassen die Linie beim Wechsel nach Heute sich zeichnen (auftritt()). Unter vier Punkten keine Fläche: Sie wäre nur ein schmaler Streifen. */
-function ovLinie(id, a, x0, x1, b) {
+/* spanne (v184): kleinste Höhe der Achse in der Einheit der Werte; sonst wird eine Schwankung von Zehnteln auf die volle Höhe gestreckt und sieht aus wie ein großer Sprung (sein Bild vom 2.12.) */
+function ovLinie(id, a, x0, x1, b, spanne) {
   if (a.length < 2 && !b) return '';
-  const VW = 120, VH = 36, P = 4, all = a.concat(b || []), lo = Math.min(...all.map(q => q[1])), hi = Math.max(...all.map(q => q[1])), f = n => n.toFixed(1);
+  const VW = 120, VH = 36, P = 4, all = a.concat(b || []), f = n => n.toFixed(1);
+  let lo = Math.min(...all.map(q => q[1])), hi = Math.max(...all.map(q => q[1]));
+  if (spanne && hi - lo < spanne) { const m = (hi + lo) / 2; lo = m - spanne / 2; hi = m + spanne / 2; }
   const X = x => P + (x - x0) / (x1 - x0 || 1) * (VW - 2 * P), Y = v => hi === lo ? VH / 2 : P + (hi - v) / (hi - lo) * (VH - 2 * P), pt = l => l.map(q => [X(q[0]), Y(q[1])]);
   const line = kurve(pt(a)), e = pt(a)[a.length - 1];
   return '<svg class="ov-g" viewBox="0 0 ' + VW + ' ' + VH + '" aria-hidden="true"><defs><linearGradient id="ovf-' + id + '" x1="0" y1="0" x2="0" y2="1"><stop class="of0" offset="0"/><stop class="of1" offset="1"/></linearGradient></defs>' +
@@ -5687,12 +5690,12 @@ function homeWerte() {
   else if (!istAn('kraft')) { if (runsAll.length) { tv = kg(g.m / 1000) + ' km'; ts = g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' im ' + mName; } }
   else if (runsAll.length || kdAll.length) { tv = kg(g.m / 1000) + ' km'; ts = g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' · ' + kn + '× Gym im ' + mName; }
   /* Grafiken der Kacheln (v167): Gewicht der Schnitt der letzten 28 Tage, Finanzen der Lauf des Monats (wie im Graphen dort, mit dem Vormonat gepunktet), Training die Woche */
-  const t0 = dayNum(tk), wg = wl.length ? ovLinie('gewicht', wl.filter(e => t0 - e.t <= 27).map(e => [e.t, e.m]), Math.max(wl[0].t, t0 - 27), t0) : '';
+  const t0 = dayNum(tk), wg = wl.length ? ovLinie('gewicht', wl.filter(e => t0 - e.t <= 27).map(e => [e.t, e.m]), Math.max(wl[0].t, t0 - 27), t0, null, 2) : '';
   let mg = '';
   if (hasMoney()) {
     const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(curYM) - 1), a = lauf(curYM, +tk.slice(8)), b = txIn(vm).length ? lauf(vm, tage(vm)) : null;
     /* Ohne Vormonat (v182) läuft die Achse nur bis heute: Am Monatsanfang war der Lauf sonst ein senkrechter Strich ganz links (sein Bild vom 2.12.) */
-    if (txIn(curYM).length || b) mg = ovLinie('haushalt', a.map((v, d) => [d, v]), 0, b ? Math.max(tage(curYM), b.length - 1) : a.length - 1, b && b.map((v, d) => [d, v]));
+    if (txIn(curYM).length || b) mg = ovLinie('haushalt', a.map((v, d) => [d, v]), 0, b ? Math.max(tage(curYM), b.length - 1) : a.length - 1, b && b.map((v, d) => [d, v]), 20000);
   }
   const tg = tv ? ovWoche(new Set((istAn('kraft') ? kdAll : []).concat(istAn('cardio') ? runsAll.map(x => x.d) : []))) : '';
   return { wv, ws, mv, ms, mc, tv, ts, wg, mg, tg };
