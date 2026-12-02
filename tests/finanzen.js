@@ -125,6 +125,9 @@ lauf(async () => {
   await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
   const lf = await page.evaluate(() => { const s = document.querySelector('#v-haushalt .mlauf svg'), p = JSON.parse(s.dataset.pts).map(x => x[2].split(' · ')[1]); return { n: p.length, w: [p[0], p[3], p[10], p[15]], vor: !!s.querySelector('.g-vor'), zahl: document.querySelector('#v-haushalt .hero .num').textContent, cap: document.querySelector('#v-haushalt .g-cap').textContent }; });
   P.ok('Lauf des Monats: Anfang 1.200, nach dem 3. 1.100, nach dem 10. 1.150, heute 1.125 = große Zahl; Vormonat als zweite Linie', lf.n === 16 && lf.w.join() === '1.200 €,1.100 €,1.150 €,1.125 €' && lf.zahl === '1.125' && lf.vor && lf.cap.includes(NAMEN[+monat(1).slice(5) - 1]), JSON.stringify(lf));
+  /* Vergleich unter der großen Zahl (v172): Vormonat am 15. = 2.000 − 800 − 300 = 900 €, jetzt 1.125 € → 225 € mehr, grün */
+  const vgl = await page.evaluate(() => { const p = [...document.querySelectorAll('#v-haushalt .hero .sub')].pop(); return { t: p.textContent, up: !!p.querySelector('.up') }; });
+  P.ok('unter der großen Zahl: „225 € mehr als am 15. ‹Vormonat›“, der Betrag grün', vgl.t.endsWith('225 € mehr als am 15. ' + NAMEN[+monat(1).slice(5) - 1]) && vgl.up, JSON.stringify(vgl));
   await page.click('#v-haushalt .mnav [data-m="prev"]'); await page.click('#v-haushalt .mnav [data-m="prev"]');
   P.ok('Monat ohne Buchung: kein Graph, die Summen stehen da', !(await page.$('#v-haushalt .mlauf svg')) && (await text(page, '#v-haushalt .mlauf')).includes('Fixkosten'), await text(page, '#v-haushalt .mlauf'));
   await page.click('#v-haushalt .mnav [data-m="next"]'); await page.click('#v-haushalt .mnav [data-m="next"]');

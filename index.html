@@ -347,6 +347,7 @@ body.solo .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .seg2.mini{flex:none;margin-left:auto;grid-template-columns:auto auto;padding:3px;border-radius:999px}
 .seg2.mini button{position:relative;padding:4px 12px;font-size:12.5px;border-radius:999px}
 .seg2.mini button::after{content:"";position:absolute;inset:-9px 0}
+.seg2.mini.three{grid-template-columns:repeat(3,auto)}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:-6px}
 .mnav b{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.01em}
 .mnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center}
@@ -1696,7 +1697,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v171</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v172</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2536,6 +2537,11 @@ function monthHTML(curYM) {
   if (isCur) {
     const now = new Date(), left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
     sub = s.bal > 0 ? eur(Math.floor(s.bal / left)) + ' pro Tag bis Monatsende' : s.bal < 0 ? 'Deine Ausgaben liegen über deinen Einnahmen.' : '';
+    /* Vergleich mit dem Vormonat am selben Tag (v172, wie „Usually / This week“ in den besten Apps): Liegt der Monat besser oder schlechter als der letzte zur selben Zeit?
+       Gerechnet mit dem Lauf des Monats (lauf()), nur wenn der Vormonat Buchungen hat; der Unterschied allein in Farbe. */
+    const vm = ymOfIdx(ymIdx(mYM) - 1), tag = Math.min(+todayKey().slice(8), new Date(+vm.slice(0, 4), +vm.slice(5), 0).getDate());
+    if (txIn(vm).length) { const b = lauf(vm, tag), d = s.bal - b[b.length - 1], am = 'am ' + tag + '. ' + MONTHS[+vm.slice(5) - 1];
+      sub += (sub ? '<br>' : '') + (Math.abs(d) < 100 ? 'So viel wie ' + am : '<span class="' + (d > 0 ? 'up' : 'down') + '">' + eur0(d) + ' € ' + (d > 0 ? 'mehr' : 'weniger') + '</span> als ' + am); }
   }
   let h = navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
   h += heroM((s.bal < 0 ? 'Minus im ' : 'Übrig im ') + name, s.bal, sub);
@@ -3479,7 +3485,8 @@ function kraftHTML(curYM) {
   let h = weekStripHTML('gym') + liveCardHTML();
   if (tMode === 'year') return h + kYearHTML(curYM);
   const prevYM = ymOfIdx(ymIdx(tYM) - 1), s = kPeriod(tYM), name = MONTHS[+tYM.slice(5) - 1];
-  h += navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + ': ' + dates.filter(d => d.slice(0, 7) === prevYM).length);
+  h += navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + (tYM === curYM ? ' bis zum ' + +todayKey().slice(8) + '.: ' + dates.filter(d => d.slice(0, 7) === prevYM && d.slice(8) <= todayKey().slice(8)).length + ' · ganzer Monat: ' : ': ') + dates.filter(d => d.slice(0, 7) === prevYM).length);
+  /* Im laufenden Monat (v172) zuerst der Vormonat bis zum selben Tag, wie im Monatsabschluss: Am Monatsanfang stand sonst „0“ gegen den ganzen Vormonat */
   if (s.n) h += kTiles(s, tYM) + kNote(s, tYM);
   /* Pläne in einer Karte, in ihrer Reihenfolge, jeder mit einem Ring: in der laufenden Runde erledigt grün mit Haken, übersprungen grau mit dem Zeichen dafür, als Nächstes dran blau mit seinem Platz,
      die übrigen grau mit ihrem Platz. Nur der Plan, der dran ist, trägt rechts den Knopf zum Überspringen (v93): So bleibt die Reihenfolge der Runde eindeutig.
@@ -5645,7 +5652,8 @@ function homeWerte() {
 }
 function renderHome() {
   const el = $('#v-heute');
-  const seg = '<div class="seg2 three" role="group" aria-label="Zeitraum">' + [['day', 'Heute'], ['week', 'Woche'], ['month', 'Monat']].map(m => '<button type="button" data-h="mode" data-v="' + m[0] + '" aria-pressed="' + (hMode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
+  /* Klein rechts wie „Monat | Jahr“ in Finanzen und Gym (v172): so bleibt den Karten mehr Platz */
+  const seg = '<div class="seg2 mini three" role="group" aria-label="Zeitraum">' + [['day', 'Heute'], ['week', 'Woche'], ['month', 'Monat']].map(m => '<button type="button" data-h="mode" data-v="' + m[0] + '" aria-pressed="' + (hMode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
   if (hMode !== 'day') { el.innerHTML = seg + (hMode === 'week' ? weekHTML() : homeMonthHTML()); return; }
   const tk = todayKey(), curYM = tk.slice(0, 7), mName = MONTHS[+curYM.slice(5) - 1];
   let h = seg + weekStripHTML('all');
