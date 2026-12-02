@@ -244,9 +244,9 @@ lauf(async () => {
   P.ok('Blatt zu und wieder auf: der ältere Teil ist wieder zu', (await kl()) === offen, await kl());
   await blattZu(s);
   // Kopfzeile (v97, v102): deckend bis 18 px vor ihrem unteren Rand, erst dort läuft sie aus (seit v102 über eine Maske, weil sie das Licht der Seite mitzeichnet). Bis v96 schien beim Scrollen die Wochenleiste hinter dem Titel durch (sein Bild vom 24.11.).
-  P.ok('Kopfzeile deckt den Titel ganz, nur der untere Rand läuft aus', await s.evaluate(() => { const c = getComputedStyle(document.querySelector('.top')); return c.backgroundColor === 'rgb(4, 6, 12)' && /calc\(100% - 18px\)/.test(c.maskImage || c.webkitMaskImage || ''); }));
+  P.ok('Kopfzeile deckt den Titel ganz, nur der untere Rand läuft aus', await s.evaluate(() => { const c = getComputedStyle(document.querySelector('.top')); return c.backgroundColor === 'rgb(10, 10, 11)' && /calc\(100% - 18px\)/.test(c.maskImage || c.webkitMaskImage || ''); }));
   P.ok('Pläne ohne Play-Zeichen: Ringe ohne Füllung', await s.evaluate(() => [...document.querySelectorAll('#v-training .rows.one .glyph')].every(g => !g.querySelector('path[d^="M5"]') && getComputedStyle(g).backgroundColor === 'rgba(0, 0, 0, 0)')));
-  P.ok('nachtblauer Grund (Entwurf „Aurora“); Blätter aus Glas: halb durchsichtig mit Milchglas und rundum gerundet (v94)', await s.evaluate(() => { const c = getComputedStyle(document.querySelector('#xsheet')); return getComputedStyle(document.body).backgroundColor === 'rgb(4, 6, 12)' && /^rgba\(17, 21, 37, 0\.84\)$/.test(c.backgroundColor) && /blur/.test(c.backdropFilter || c.webkitBackdropFilter || '') && parseFloat(c.borderBottomLeftRadius) >= 24; }));
+  P.ok('Grund Graphit (seit v181, vorher Nachtblau); Blätter aus Glas: halb durchsichtig mit Milchglas und rundum gerundet (v94)', await s.evaluate(() => { const c = getComputedStyle(document.querySelector('#xsheet')); return getComputedStyle(document.body).backgroundColor === 'rgb(10, 10, 11)' && /^rgba\(26, 26, 28, 0\.86\)$/.test(c.backgroundColor) && /blur/.test(c.backdropFilter || c.webkitBackdropFilter || '') && parseFloat(c.borderBottomLeftRadius) >= 24; }));
   // Torso B heute trainiert: Der letzte Plan der Reihe war dran → die Runde ist voll. Weil in ihr diese Woche trainiert wurde, bleibt sie mit drei Haken bis Montag stehen (v93)
   await blattZu(s); await s.click('#v-training [data-k=\"start\"][aria-label^="Torso B"]'); await s.waitForTimeout(250); await s.click('#l-items .chk'); await s.click('#l-save'); await s.waitForTimeout(200); await s.click('#rs-ok');
   P.ok('Runde voll und diese Woche trainiert: drei Haken bis Montag, „3 von 3“', (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done:' && (await text(s, '#v-training h2.sec')).includes('3 von 3'), await plaene());
@@ -397,10 +397,10 @@ lauf(async () => {
   await bereich(f, 'training'); await blattZu(f); await f.click('#v-training [data-k=\"start\"]'); await f.waitForTimeout(250);
   const voll = () => f.evaluate(() => { const d = document.querySelector('#lsheet'), r = d.getBoundingClientRect(), c = getComputedStyle(d);
     return [d.open, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), c.backgroundColor, parseFloat(c.borderTopLeftRadius), /blur/.test(c.backdropFilter || '')].join(' ') + ' # ' + (b => b.backgroundColor + ' ' + /blur/.test(b.backdropFilter || ''))(getComputedStyle(d, '::backdrop')); });
-  P.ok('Training starten öffnet das Vollbild: ganzer Bildschirm ohne Rundung; das Glas (halb durchsichtiges Grau mit Milchglas) liegt auf der stehenden Ebene dahinter', (await voll()) === 'true 0 0 390 844 rgba(0, 0, 0, 0) 0 false # rgba(14, 18, 34, 0.66) true', await voll());
+  P.ok('Training starten öffnet das Vollbild: ganzer Bildschirm ohne Rundung; das Glas (halb durchsichtiges Grau mit Milchglas) liegt auf der stehenden Ebene dahinter', (await voll()) === 'true 0 0 390 844 rgba(0, 0, 0, 0) 0 false # rgba(22, 22, 24, 0.66) true', await voll());
   const unten = await f.evaluate(() => Math.round(document.querySelector('#l-del').getBoundingClientRect().bottom));
   P.ok('„Beenden“ und „Verwerfen“ stehen unten am Bildschirm', unten > 844 - 40 && unten <= 844 && await f.isVisible('#l-save'), String(unten));
-  P.ok('die Seite dahinter bleibt nachtblau; Flächen im Vollbild durchscheinend (bläuliches Weiß mit 15 % Deckkraft)', (await f.evaluate(() => getComputedStyle(document.body).backgroundColor + ' ' + getComputedStyle(document.querySelector('#l-w')).backgroundColor)) === 'rgb(4, 6, 12) rgba(150, 165, 255, 0.15)');
+  P.ok('die Seite dahinter bleibt Graphit; Flächen im Vollbild durchscheinend (Weiß mit 12 % Deckkraft im Blatt)', (await f.evaluate(() => getComputedStyle(document.body).backgroundColor + ' ' + getComputedStyle(document.querySelector('#l-w')).backgroundColor)) === 'rgb(10, 10, 11) rgba(255, 255, 255, 0.12)');
   const saetzeF = () => f.$$eval('#l-items .lx > .lt > .lt-r', l => l.length);
   P.ok('ohne Tipp auf „…“: keine Zeile mit „+ Satz“', !(await f.$('#l-items [data-la="addset"]')) && (await saetzeF()) === 3);
   await f.click('#l-items [data-la="menu"]');
@@ -418,7 +418,7 @@ lauf(async () => {
   await f.click('#ls-close'); await f.waitForTimeout(100);
   P.ok('Schließen: Das Training läuft weiter, die Karte steht im Bereich', !(await f.evaluate(() => document.querySelector('#lsheet').open)) && !!(await gespeichert(f)).K.live && !!(await f.$('#v-training [data-k="live"]')));
   await f.goto(f.url().split('#')[0]); await f.waitForTimeout(300);
-  P.ok('App neu geladen, während ein Training läuft: Sie öffnet von selbst im Vollbild auf dem Training', (await voll()) === 'true 0 0 390 844 rgba(0, 0, 0, 0) 0 false # rgba(14, 18, 34, 0.66) true' && await f.isVisible('#l-w'), await voll());
+  P.ok('App neu geladen, während ein Training läuft: Sie öffnet von selbst im Vollbild auf dem Training', (await voll()) === 'true 0 0 390 844 rgba(0, 0, 0, 0) 0 false # rgba(22, 22, 24, 0.66) true' && await f.isVisible('#l-w'), await voll());
   await f.goto(f.url().split('#')[0].split('?')[0] + '?neu=notiz'); await f.waitForTimeout(300);
   P.ok('mit Schnelleingabe in der Adresse bleibt das Vollbild zu, das Training läuft weiter', !(await f.evaluate(() => document.querySelector('#lsheet').open)) && !!(await gespeichert(f)).K.live);
   await o10.browser.close();

@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Track.">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#EEF1F8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#04060C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0A0A0B" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <!-- Startbilder fürs iPhone: einfarbig in der Hintergrundfarbe, erzeugt mit tests/startbilder.py -->
 <link rel="apple-touch-startup-image" href="start/dunkel-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
@@ -85,25 +85,36 @@
 :root[data-akz="pink"]{--accent:#DB2777;--at:#BE185D;--accent-soft:#FCE0EC;--accent-line:#DB2777;--accent-deep:#BE185D;--accent2:#9333EA}
 :root[data-akz="graphit"]{--accent:#52525B;--at:#3F3F46;--accent-soft:#E7E7EA;--accent-line:#52525B;--accent-deep:#3F3F46;--accent2:#27272A;}
 @media (prefers-color-scheme:dark){
+  /* Graphit (v181, seine Wahl am 2.12. nach Bildern: „ich mag Graphit sehr“, Knöpfe blau): fast schwarzer, neutraler Grund ohne Blaustich, Flächen aus neutralem Glas, ruhiges weißes Licht von oben.
+     Das Nachtblau von „Aurora“ (v161 bis v180) bleibt wählbar (Einstellungen → Darstellung, E.grund 'nacht', Block :root[data-grund="nacht"] darunter). */
   :root{
-    --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet:rgba(17,21,37,.84); --sheet-fest:#111525; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
-    /* Flächen sind durchscheinend (bläuliches Weiß mit wenig Deckkraft): über den Lichtern nehmen sie deren Farbe leicht an */
-    --surface:rgba(150,165,255,.08); --fill:rgba(150,165,255,.15); --sel:rgba(150,165,255,.24);
-    --cut:#111525;
+    --bg:#0A0A0B; --glass:rgba(30,30,32,.62); --glass-sel:rgba(255,255,255,.12); --tab-cut:#1B1B1D; --sheet:rgba(26,26,28,.86); --sheet-fest:#161617; --ink:#F5F5F7; --muted:#A1A1A6; --line:rgba(255,255,255,.09);
+    /* Flächen sind durchscheinend (Weiß mit wenig Deckkraft) */
+    --surface:rgba(255,255,255,.055); --fill:rgba(255,255,255,.1); --sel:rgba(255,255,255,.16);
+    --cut:#151516;
     /* Kante: eine feine Linie rundum und ein heller Strich oben (Licht von oben). Zwei Stufen: --rand-a tragen Leiste, Blätter, Hinweis, runde Knöpfe und Karten; --rand-s (leise) tragen Bedienteile. */
-    --rand-a:inset 0 0 0 .68px rgba(190,200,255,.1),inset 0 1px 0 rgba(255,255,255,.1);
-    --rand-s:inset 0 0 0 .68px rgba(190,200,255,.085),inset 0 1px 0 rgba(255,255,255,.05);
-    --schild:#262C45; --amb-k:15%; --licht:#A9B8FF;
-    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#4F46E5; --on-accent:#FFFFFF; --mid:#7E89A3; --danger:#FF5A50; --good:#34D399; --rot:#FF453A; --mk:64%; --kt:100%; --kg:#000000; --kgp:33%;--warn:#FBBF24;
+    --rand-a:inset 0 0 0 .68px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.08);
+    --rand-s:inset 0 0 0 .68px rgba(255,255,255,.075),inset 0 1px 0 rgba(255,255,255,.04);
+    --schild:#2A2A2D; --amb-k:9%; --licht:#E9E9EE;
+    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#4F46E5; --on-accent:#FFFFFF; --mid:#8A8A90; --danger:#FF5A50; --good:#34D399; --rot:#FF453A; --mk:64%; --kt:100%; --kg:#000000; --kgp:33%;--warn:#FBBF24;
     --c-weight:#C084FC; --c2-weight:#F472B6; --c-money:#FB923C; --c2-money:#FBBF24; --c2-good:#22D3EE;
     color-scheme:dark;
+  }
+  /* Nachtblau (Aurora, v161 bis v180), wählbar */
+  :root[data-grund="nacht"]{
+    --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet:rgba(17,21,37,.84); --sheet-fest:#111525; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
+    --surface:rgba(150,165,255,.08); --fill:rgba(150,165,255,.15); --sel:rgba(150,165,255,.24); --cut:#111525;
+    --rand-a:inset 0 0 0 .68px rgba(190,200,255,.1),inset 0 1px 0 rgba(255,255,255,.1);
+    --rand-s:inset 0 0 0 .68px rgba(190,200,255,.085),inset 0 1px 0 rgba(255,255,255,.05);
+    --schild:#262C45; --amb-k:15%; --licht:#A9B8FF; --mid:#7E89A3;
   }
   :root[data-akz="indigo"]{--accent:#6366F1;--at:#A5B4FC;--accent-soft:#1E1B4B;--accent-line:#6366F1;--accent-deep:#4F46E5;--accent2:#7C3AED}
   :root[data-akz="tuerkis"]{--accent:#06B6D4;--at:#67E8F9;--accent-soft:#083344;--accent-line:#06B6D4;--accent-deep:#0E7490;--accent2:#2563EB}
   :root[data-akz="pink"]{--accent:#EC4899;--at:#F9A8D4;--accent-soft:#4A1030;--accent-line:#EC4899;--accent-deep:#DB2777;--accent2:#9333EA}
   :root[data-akz="graphit"]{--accent:#8E8E93;--at:#B4B4BB;--accent-soft:#2C2C2E;--accent-line:#8E8E93;--accent-deep:#5A5A62;--accent2:#3F3F46;}
   /* Blätter liegen eine Ebene über der Seite: dunkles Glas, die Flächen darin durchscheinend mit etwas kräftigerer Kante */
-  dialog{--surface:rgba(150,165,255,.085);--fill:rgba(150,165,255,.15);--sel:rgba(150,165,255,.22);--cut:#1B2036;--schild:#333A58}
+  dialog{--surface:rgba(255,255,255,.07);--fill:rgba(255,255,255,.12);--sel:rgba(255,255,255,.18);--cut:#202022;--schild:#38383C}
+  :root[data-grund="nacht"] dialog{--surface:rgba(150,165,255,.085);--fill:rgba(150,165,255,.15);--sel:rgba(150,165,255,.22);--cut:#1B2036;--schild:#333A58}
 }
 
 *{box-sizing:border-box}
@@ -801,7 +812,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #lsheet{width:100%;max-width:480px;height:calc(100% - var(--kb,0px));max-height:none;margin:0 auto var(--kb,0px);border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 #lsheet::before{display:none}
 #lsheet::backdrop{background:rgba(238,241,248,.8);-webkit-backdrop-filter:blur(36px) saturate(1.7);backdrop-filter:blur(36px) saturate(1.7)}
-@media (prefers-color-scheme:dark){#lsheet::backdrop{background:rgba(14,18,34,.66)}#csheet.ios::backdrop{background:rgba(6,9,18,.86)}}
+@media (prefers-color-scheme:dark){#lsheet::backdrop{background:rgba(22,22,24,.66)}#csheet.ios::backdrop{background:rgba(8,8,9,.86)}:root[data-grund="nacht"] #lsheet::backdrop{background:rgba(14,18,34,.66)}:root[data-grund="nacht"] #csheet.ios::backdrop{background:rgba(6,9,18,.86)}}
 #lform{gap:14px;min-height:100%;padding:calc(8px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .l-grab{flex:none;align-self:center;width:36px;height:5px;border-radius:3px;background:var(--fill)}
 #lsheet .sh-head h2{font-size:15px}
@@ -810,7 +821,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 /* Reserve nach einem Satz: eine Frage, fünf gleich breite Kapseln */
 .l-resv{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(238,241,248,.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);animation:glasAn .34s cubic-bezier(.22,.8,.24,1) both}
 .l-resv.weg{animation:glasAus .26s cubic-bezier(.4,0,.6,1) forwards;pointer-events:none}
-@media (prefers-color-scheme:dark){.l-resv{background:rgba(4,6,12,.55)}}
+@media (prefers-color-scheme:dark){.l-resv{background:rgba(8,8,9,.55)}:root[data-grund="nacht"] .l-resv{background:rgba(4,6,12,.55)}}
 .l-resv-in{width:100%;max-width:300px;text-align:center;animation:rvInhalt .36s .04s cubic-bezier(.2,.9,.25,1) backwards}
 .l-resv.weg .l-resv-in{animation:rvInhaltAus .18s cubic-bezier(.4,0,1,1) forwards}
 .l-resv-k{margin:0 0 14px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
@@ -1715,7 +1726,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v180</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v181</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -1928,6 +1939,7 @@ function normE(o) {
     if (Object.keys(out.weg).length >= BER.length) out.weg = {};
     /* Termine (v130): kal 0 = in den Einstellungen abgeschaltet; erZ und erG = zuletzt gewählte Erinnerung für Termine mit Uhrzeit (ohne Angabe 60 Minuten) und ganztägige (ohne Angabe keine) */
     if (o.kal === 0) out.kal = 0;
+    if (o.grund === 'nacht') out.grund = 'nacht';   // Grund im dunklen Modus (v181): ohne Angabe Graphit
     if (typeof o.finAb === 'string' && /^\d{4}-\d{2}$/.test(o.finAb)) out.finAb = o.finAb;   // Finanzen zählen erst ab diesem Monat (v180, sein Wort: „lösch die Historie von November, fange Dezember an neu zu tracken“)
     if (o.erZ === 'aus' || (typeof o.erZ === 'number' && isFinite(o.erZ) && o.erZ !== 60)) out.erZ = o.erZ;
     if (typeof o.erG === 'number' && isFinite(o.erG)) out.erG = o.erG;
@@ -5756,7 +5768,7 @@ const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93
 /* Akzentfarbe (v149): wie die Hervorhebung in iOS; sie färbt Knöpfe, Verweise, Ringe und Umschalter. Die Farben je hell und dunkel stehen im CSS an :root[data-akz]. */
 const AKZ = [['blau', 'Blau', '#3B82F6'], ['indigo', 'Indigo', '#6366F1'], ['tuerkis', 'Türkis', '#06B6D4'], ['pink', 'Pink', '#EC4899'], ['graphit', 'Graphit', '#8E8E93']];
 const akz = () => AKZ.some(a => a[0] === E.akz) ? E.akz : 'blau';
-const akzSetzen = () => { if (akz() === 'blau') delete document.documentElement.dataset.akz; else document.documentElement.dataset.akz = akz(); document.body.classList.toggle('ohne-licht', E.licht === 0); };
+const akzSetzen = () => { const r = document.documentElement.dataset; if (akz() === 'blau') delete r.akz; else r.akz = akz(); if (E.grund === 'nacht') r.grund = 'nacht'; else delete r.grund; document.body.classList.toggle('ohne-licht', E.licht === 0); };
 /* Kennzahlen im Gym (v149): bis zu drei Kacheln unter der großen Zahl, frei wählbar */
 const KZ = [['p', 'Verbesserung'], ['bes', 'Sätze besser'], ['dur', 'Trainingszeit'], ['rek', 'Rekorde'], ['avg', 'Ø Dauer'], ['woche', 'Pro Woche'], ['saetze', 'Sätze']];
 const kzWahl = () => { const l = (E.kz || []).filter(k => KZ.some(q => q[0] === k)); return l.length ? l : ['p', 'bes', 'dur']; };
@@ -5790,7 +5802,9 @@ const schalter = (was, text, an, v) => '<button type="button" class="two sch" ro
 /* Eine Zeile mit Wert, die „Zahl wählen“ öffnet (wie die Dauer in „Einheit ändern“) */
 const wertRow = (h, text, wert) => '<li><button type="button" class="two es-wert" data-h="' + h + '"><span class="l"><span>' + text + '</span></span><b class="dim">' + wert + CHEV(1) + '</b></button></li>';
 function eSeiteHTML(k) {
-  if (k === 'darst') return secHTML('Akzentfarbe') + '<div class="card es-start"><div class="chips" role="group" aria-label="Akzentfarbe">' +
+  if (k === 'darst') return secHTML('Grund im dunklen Modus') + '<div class="card es-start"><div class="chips" role="group" aria-label="Grund">' +
+      [['graphit', 'Graphit', '#1C1C1E'], ['nacht', 'Nachtblau', '#0E1430']].map(g => '<button type="button" class="chip" data-h="grund" data-v="' + g[0] + '" aria-pressed="' + ((E.grund === 'nacht' ? 'nacht' : 'graphit') === g[0]) + '"><i class="kf" style="background:' + g[2] + '"></i>' + g[1] + '</button>').join('') + '</div></div>' +
+    secHTML('Akzentfarbe') + '<div class="card es-start"><div class="chips" role="group" aria-label="Akzentfarbe">' +
       AKZ.map(a => '<button type="button" class="chip" data-h="akz" data-v="' + a[0] + '" aria-pressed="' + (akz() === a[0]) + '"><i class="kf" style="background:' + a[2] + '"></i>' + a[1] + '</button>').join('') + '</div>' +
       '<p class="note">Färbt Knöpfe, Verweise, Ringe und die Auswahl, dazu das Licht auf Heute.</p></div>' +
     '<ul class="entries"><li>' + schalter('licht', 'Licht hinter der Seite', E.licht !== 0) + '</li></ul>' +
@@ -5920,6 +5934,7 @@ function einstAct(t) {
     setE({ kalNein: nein }); t.setAttribute('aria-checked', an); kalEinzig(); kalNeu(); return;
   }
   else if (a === 'start') { setE({ start: v }); document.querySelectorAll('#es-body [data-h="start"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
+  else if (a === 'grund') { setE({ grund: v === 'nacht' ? 'nacht' : null }); akzSetzen(); document.querySelectorAll('#es-body [data-h="grund"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'akz') { setE({ akz: v === 'blau' ? null : v }); akzSetzen(); document.querySelectorAll('#es-body [data-h="akz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hapt') setE({ hapt: an ? null : 0 });
   else if (a === 'la') setE({ la: an ? null : 0 });

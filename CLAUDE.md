@@ -1,4 +1,4 @@
-# Track. – Projektwissen (App-Stand v180)
+# Track. – Projektwissen (App-Stand v181)
 
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, dessen `CLAUDE.md` befolgen und `projects/track/project.md` lesen. Am Ende Stand und Log dort aktualisieren und pushen. Das Ausführliche bleibt in diesem Repo.
 
@@ -55,6 +55,6 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, d
 
 ## Veröffentlichen
 - Zu Beginn prüfen, dass der Arbeitsordner auf dem Stand von `main` ist (`git fetch origin main`); sonst zuerst `main` holen.
-- Bei jeder Änderung an `index.html` gemeinsam hochzählen: Cache-Name in `sw.js` (`takt-v180` → `takt-v181`), `<span class="ver">v180</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in der Überschrift dieser Datei. Die Stelle mit `ver` bleibt Zeichen für Zeichen so (keine weitere Klasse, kein Leerzeichen): Daran erkennt die iPhone-App eine neuere Fassung. Reine Änderungen an Markdown-Dateien brauchen keine neue Version.
+- Bei jeder Änderung an `index.html` gemeinsam hochzählen: Cache-Name in `sw.js` (`takt-v181` → `takt-v182`), `<span class="ver">v181</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in der Überschrift dieser Datei. Die Stelle mit `ver` bleibt Zeichen für Zeichen so (keine weitere Klasse, kein Leerzeichen): Daran erkennt die iPhone-App eine neuere Fassung. Reine Änderungen an Markdown-Dateien brauchen keine neue Version.
 - Was nach `main` geht, landet auf seinem Handy. Veröffentlichen nach `main` ist dauerhaft erlaubt: alles Neue ohne Nachfrage, sobald es fertig und getestet ist, auch reine Änderungen an den Projektdateien. Ausnahme: „erstmal nur merken“. Andere Freigaben gelten nur für die laufende Sitzung.
 - Nach dem Hochladen einmal rund 45 Sekunden warten, dann einmal prüfen: `node tests/live.js`, oder über GitHub, dass der Lauf „pages build and deployment“ für den Commit erfolgreich war. Erst dann die Version nennen.

@@ -34,6 +34,13 @@ lauf(async () => {
   P.ok('Akzentfarbe Indigo: gesetzt und gespeichert, --accent ist eine andere Farbe als Blau', indigo.startsWith('indigo ') && indigo.split(' ')[1] !== blau.split(' ')[1] && (await gespeichert(p)).E.akz === 'indigo', blau + ' → ' + indigo);
   await einstSeite(p, 'darst'); await p.click('#es-body [data-h="akz"][data-v="blau"]');
   P.ok('Blau: wieder wie am Anfang, kein Merker', (await farbe()) === blau && !(await gespeichert(p)).E.akz);
+  /* Grund im dunklen Modus (v181): Graphit ohne Merker, Nachtblau wählbar und gespeichert, zurück auf Graphit löscht den Merker */
+  const grund = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const g0 = await grund();
+  await einstSeite(p, 'darst'); await p.click('#es-body [data-h="grund"][data-v="nacht"]');
+  const g1 = await grund(), e1 = (await gespeichert(p)).E.grund;
+  await einstSeite(p, 'darst'); await p.click('#es-body [data-h="grund"][data-v="graphit"]');
+  P.ok('Grund: Graphit am Anfang, Nachtblau gewählt und gespeichert, zurück auf Graphit ohne Merker', g0 === 'rgb(10, 10, 11)' && g1 === 'rgb(4, 6, 12)' && e1 === 'nacht' && (await grund()) === g0 && !(await gespeichert(p)).E.grund, [g0, g1, e1].join(' | '));
 
   /* 3. Haptik aus: Ein Tipp auf einen Bereich schickt keinen Impuls mehr an die iPhone-App */
   const impulse = async () => { await p.evaluate(() => { window.__post.length = 0; }); await p.click('.tab[data-view="gewicht"]'); await p.waitForTimeout(80); await p.click('.tab[data-view="heute"]'); await p.waitForTimeout(80); return p.evaluate(() => window.__post.filter(m => m.art === 'haptik').length); };
