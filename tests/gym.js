@@ -999,5 +999,12 @@ lauf(async () => {
   await pn.click('#osheet [data-k="day"]'); await pn.waitForTimeout(150);
   P.ok('Tipp auf die Einheit öffnet „Einheit ändern“ über dem Blatt „Plan“', await pn.evaluate(() => document.querySelector('#ksheet').open && document.querySelector('#osheet').open));
   await o22.browser.close();
+  /* Vergleich unter der großen Zahl (v177): November bis heute (20.) eine Einheit, Oktober bis zum 20. zwei (die am 28. zählt nicht) → „1 Einheit weniger als bis zum 20. Oktober“, rot */
+  const KV = { ex: { a: { n: 'Latzug' } }, log: { '2026-10-03': { a: [[50, 10]] }, '2026-10-12': { a: [[50, 10]] }, '2026-10-28': { a: [[50, 10]] }, '2026-11-05': { a: [[55, 10]] } }, plans: {}, meta: {}, live: null };
+  const gv = await oeffnen({ uhr: new Date(2026, 10, 20, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KV } });
+  await bereich(gv.page, 'training'); await gv.page.click('#v-training .subtabs [data-v="kraft"]'); await gv.page.waitForTimeout(150);
+  const vglG = await gv.page.evaluate(() => [...document.querySelectorAll('#v-training .hero .sub')].map(p => p.textContent + (p.querySelector('.down') ? '|rot' : '')).join(' / '));
+  P.ok('Gym: „1 Einheit weniger als bis zum 20. Oktober“, rot, keine leere Zeile', vglG === '1 Einheit weniger als bis zum 20. Oktober|rot', vglG);
+  await gv.browser.close();
   await P.ende(null, fehler.concat(o22.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });

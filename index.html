@@ -1712,7 +1712,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v176</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v177</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3396,7 +3396,7 @@ const kNote = (s, pre) => s.p ? '<p class="note" id="info-k-imp" hidden>Verbesse
   ? 'dein Stand ' + (pre === todayKey().slice(0, 4) ? 'jetzt' : 'Ende ' + pre) + ' gegenüber Ende ' + (+pre - 1)
   : 'dein bester Wert im ' + MONTHS[+pre.slice(5) - 1] + ' gegenüber dem letzten Monat davor mit dieser Übung (meist ' + MONTHS[(+pre.slice(5) + 10) % 12] + ')') +
   '. Gemessen am geschätzten Maximum, im Schnitt über ' + s.np + (s.np === 1 ? ' Übung' : ' Übungen') + '; neue Übungen zählen ab ihrer ersten Einheit.</p>' : '';
-const kHero = (label, n, sub) => '<section class="hero w-hero"><p class="date">' + label + '</p><h1><span class="num">' + n + '</span><span class="unit">' + (n === 1 ? 'Einheit' : 'Einheiten') + '</span></h1><p class="sub">' + sub + '</p></section>';
+const kHero = (label, n, sub) => '<section class="hero w-hero"><p class="date">' + label + '</p><h1><span class="num">' + n + '</span><span class="unit">' + (n === 1 ? 'Einheit' : 'Einheiten') + '</span></h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</section>';
 function setsText(sets) {
   const ws = sets.map(s => s[0]).filter((v, i, a) => a.indexOf(v) === i);
   if (ws.length === 1) return (ws[0] ? kgn(ws[0]) + ' kg × ' : '') + sets.map(s => s[1]).join(', ') + (ws[0] ? '' : ' Wdh');
@@ -3504,8 +3504,10 @@ function kraftHTML(curYM) {
   let h = weekStripHTML('gym') + liveCardHTML();
   if (tMode === 'year') return h + kYearHTML(curYM);
   const prevYM = ymOfIdx(ymIdx(tYM) - 1), s = kPeriod(tYM), name = MONTHS[+tYM.slice(5) - 1];
-  h += navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + ': ' + (tYM === curYM ? dates.filter(d => d.slice(0, 7) === prevYM && d.slice(8) <= todayKey().slice(8)).length + ' bis zum ' + +todayKey().slice(8) + '., ' + dates.filter(d => d.slice(0, 7) === prevYM).length + ' im ganzen Monat' : dates.filter(d => d.slice(0, 7) === prevYM).length));
-  /* Im laufenden Monat (v172) zuerst der Vormonat bis zum selben Tag, wie im Monatsabschluss: Am Monatsanfang stand sonst „0“ gegen den ganzen Vormonat */
+  h += navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + (tYM === curYM && dates.some(d => d.slice(0, 7) === prevYM)
+    ? kHero('Gym im ' + name, s.n, '').replace('</section>', vglSub(s.n - dates.filter(d => d.slice(0, 7) === prevYM && +d.slice(8) <= vglTag(prevYM)).length, 1, v => v + (v === 1 ? ' Einheit' : ' Einheiten'), 'bis zum ' + vglTag(prevYM) + '. ' + MONTHS[+prevYM.slice(5) - 1]) + '</section>')
+    : kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + ': ' + dates.filter(d => d.slice(0, 7) === prevYM).length));
+  /* Im laufenden Monat (seit v177 wie Finanzen, Cardio und Arbeit über vglSub()) der Vormonat bis zum selben Tag: Am Monatsanfang stand sonst „0“ gegen den ganzen Vormonat */
   if (s.n) h += kTiles(s, tYM) + kNote(s, tYM);
   /* Pläne in einer Karte, in ihrer Reihenfolge, jeder mit einem Ring: in der laufenden Runde erledigt grün mit Haken, übersprungen grau mit dem Zeichen dafür, als Nächstes dran blau mit seinem Platz,
      die übrigen grau mit ihrem Platz. Nur der Plan, der dran ist, trägt rechts den Knopf zum Überspringen (v93): So bleibt die Reihenfolge der Runde eindeutig.
