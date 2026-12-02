@@ -3,7 +3,7 @@
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, dessen `CLAUDE.md` befolgen und `projects/track/project.md` lesen. Stand und Log dort festhalten, sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
 
 ## Dateien und Pflege
-- Diese Datei: nur was jede Sitzung braucht, unter 80 Zeilen und 15 KB. Alles Weitere steht in den Nachschlagewerken; dort suchen und nur den passenden Abschnitt lesen.
+- Diese Datei: nur was jede Sitzung braucht, unter 15 KB. Alles Weitere steht in den Nachschlagewerken; dort suchen und nur den passenden Abschnitt lesen.
 - `PROGRESS.md`: Stand, offene Probleme, am iPhone zu Prüfendes, gesammelte Wünsche, offene Vorschläge, nächste Schritte. Zu Beginn jeder Sitzung und nach jedem Zusammenfassen des Verlaufs lesen.
 - `BEREICHE.md`, Abschnitt je Fall:
   - vor Arbeit an einem Bereich (Heute, Planer, Gewicht, Finanzen, Gym, Cardio, Termine, Einstellungen): „Bereiche“, „Entscheidungen je Bereich“, „Langfassungen aus CLAUDE.md“ und „Vorlieben mit Herleitung“ (dort auch, was ausgebaut ist und nicht wieder vorgeschlagen wird);
