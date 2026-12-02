@@ -1738,7 +1738,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v193</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v194</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3259,7 +3259,8 @@ const dotHTML = t => t ? '<i class="td ' + t.c + '" role="img" aria-label="' + T
 function recOf(sets, before, bw) {
   if (!sets.length) return null;
   const q = kScore(sets, bw); let b = null;
-  before.forEach(x => { const o = kScore(x.sets, x.bw); if (o.w === q.w && (b == null || o.v > b)) b = o.v; });
+  /* frühere Einheiten mit dem heutigen Körpergewicht (v194, seine Frage: „warum Rekord, obwohl alles gleich war?“): sonst wird ein schwererer Tag auf der Waage zum Rekord */
+  before.forEach(x => { const o = kScore(x.sets, bw); if (o.w === q.w && (b == null || o.v > b)) b = o.v; });
   return b != null && q.v > b + 1e-9 ? q : null;
 }
 const rm1 = (w, n, k) => w > 0 && n >= 1 ? w * (1 + n / (k || 30)) : 0;   // Epley; k nur für die Empfehlung (exKurve), Anzeige und Rekorde rechnen immer mit 30
@@ -3372,8 +3373,9 @@ function satzVerh(a, b) {
   let sum = 0, n = 0;
   a.sets.forEach((q, j) => {
     const l = b.sets[j];
-    if (!l || j === a.di || j === b.di || (q[0] + (a.bw || 0) > 0) !== (l[0] + (b.bw || 0) > 0)) return;
-    const alt = satzWert(l, b.bw); if (alt > 0) { sum += satzWert(q, a.bw) / alt; n++; }
+    // beide mit dem Körpergewicht der neueren Einheit (v194): nur Wiederholungen und Zusatzgewicht zählen, nicht die Waage
+    if (!l || j === a.di || j === b.di || (q[0] + (a.bw || 0) > 0) !== (l[0] + (a.bw || 0) > 0)) return;
+    const alt = satzWert(l, a.bw); if (alt > 0) { sum += satzWert(q, a.bw) / alt; n++; }
   });
   return n ? sum / n : null;
 }
@@ -3395,7 +3397,7 @@ function setsBesser(a, b) {
   if (b) a.sets.forEach((q, j) => {
     const l = b.sets[j];
     if (!l || j === a.di || j === b.di) return;
-    const x = satzWert(q, a.bw), y = satzWert(l, b.bw); von++;
+    const x = satzWert(q, a.bw), y = satzWert(l, a.bw); von++;
     if (x > y * 1.0005) n++; else if (x < y * 0.9995) w++;
   });
   return { n, w, von };

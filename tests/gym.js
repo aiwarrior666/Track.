@@ -1050,5 +1050,12 @@ lauf(async () => {
   const vq = await text(gq.page, '#v-training .figs');
   P.ok('4. Satz zählt ohne Plan als Dropsatz: kein Minus', !vq.includes('−'), vq);
   await gq.browser.close();
-  await P.ende(null, fehler.concat(o22.fehler, gg.fehler, gr.fehler, gq.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
+  /* Körpergewicht schwankt (v194, seine Frage: „warum Rekord +2,6 %, obwohl alles gleich war?“): Klimmzüge ohne Zusatzgewicht, gleiche Wdh, nur die Waage höher → „gleich“, kein Rekord, kein Plus */
+  const KW = { ex: { a: { n: 'Klimmzug', bw: 1 } }, log: { '2026-11-18': { a: [[0, 12], [0, 10], [0, 8]] }, '2026-11-24': { a: [[0, 12], [0, 10], [0, 8]] } }, plans: {}, meta: {}, live: null };
+  const gw = await oeffnen({ uhr: new Date(2026, 10, 25, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KW, W: { entries: { '2026-11-18': 80, '2026-11-24': 82 } } } });
+  await bereich(gw.page, 'training'); await gw.page.click('#v-training .subtabs [data-v="kraft"]'); await gw.page.click('#v-training h2.sec [data-k="ordnen"]'); await gw.page.click('#osheet [data-k="ex"]:has-text("Klimmzug")'); await gw.page.waitForTimeout(200);
+  const kw = await gw.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent).join(' | '));
+  P.ok('schwereres Körpergewicht allein: „gleich“, kein Rekord', kw === 'gleich', kw);
+  await gw.browser.close();
+  await P.ende(null, fehler.concat(o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });
