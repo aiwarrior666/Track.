@@ -413,10 +413,10 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Übersicht, Budgets, Kraft */
 /* Übersicht auf Heute (v171, seine Worte am Gerät: „nicht scrollen müssen, alles auf eine Seite“, zur engen Liste „schlechter geworden, Mischung aus jetzt und vorher“, dann „größer, nach unten auffüllen“):
    je Bereich eine eigene Karte mit dem Hauch der Bereichsfarbe (--c, --c2). Die Karten teilen sich genau den Platz bis zur Leiste: heuteFuellen() misst ihn und setzt die Höhe je Karte (--oh)
-   und eine von drei Formen: .hoch (ab 112 px: oben Symbol und Name, unten groß der Wert mit Unterzeile, rechts die Grafik), ohne Klasse (zwei Reihen: Name und Wert, Unterzeile und Grafik),
+   und eine von drei Formen: .hoch (ab 124 px, bis v177 ab 112: oben Symbol und Name, unten groß der Wert mit Unterzeile, rechts die Grafik), ohne Klasse (zwei Reihen: Name und Wert, Unterzeile und Grafik),
    .dicht (unter 72 px: eine Reihe ohne Unterzeile). Verlauf: v167/v168 hohe Kacheln fester Höhe (mit Terminen musste er scrollen), v169 eine Fläche mit Zeilen, v170 flache Karten. */
 .ovs{display:grid;gap:8px}
-.ov{--c:var(--accent);--c2:var(--accent2);position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto 12px;grid-template-areas:"ic k v ch" "ic u u ch";column-gap:10px;row-gap:clamp(4px,calc((var(--oh,76px) - 72px)*.4),14px);align-items:center;align-content:center;width:100%;height:var(--oh,auto);text-align:left;padding:7px 12px;border:0;border-radius:20px;background:radial-gradient(130% 120% at 0 0,color-mix(in srgb,var(--c) 11%,transparent),transparent 60%),var(--surface);box-shadow:var(--rand);transition:transform .25s var(--feder)}
+.ov{--c:var(--accent);--c2:var(--accent2);position:relative;display:grid;grid-template-columns:30px minmax(0,auto) minmax(0,1fr) auto 12px;grid-template-areas:"ic k . v ch" "ic u u u ch";column-gap:10px;row-gap:clamp(4px,calc((var(--oh,76px) - 72px)*.4),14px);align-items:center;align-content:center;width:100%;height:var(--oh,auto);text-align:left;padding:7px 12px;border:0;border-radius:20px;background:radial-gradient(130% 120% at 0 0,color-mix(in srgb,var(--c) 11%,transparent),transparent 60%),var(--surface);box-shadow:var(--rand);transition:transform .25s var(--feder)}
 .ov:active{transform:scale(.98)}
 .ov-gewicht{--c:var(--c-weight);--c2:var(--c2-weight)}
 .ov-haushalt{--c:var(--c-money);--c2:var(--c2-money)}
@@ -428,6 +428,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov .chev{grid-area:ch;width:12px;height:12px;color:var(--mid)}
 .ov .v{grid-area:v;justify-self:end;font-family:var(--display);font-weight:700;font-size:min(clamp(20px,calc(var(--oh,76px)*.26),27px),6.6vw);line-height:1.1;letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ov .v.neg{color:var(--danger)}
+/* Zahl groß, Einheit und Wort klein (v178, wie bei den großen Zahlen der Bereiche): „−12.856 € im Minus“ passte sonst bei 320 px nicht neben den Namen */
+.ov .v small{font-family:var(--body);font-size:max(12px,.5em);font-weight:600;letter-spacing:0;color:var(--muted)}
 /* Unterzeile und Grafik teilen sich die zweite Reihe: der Text ganz, die Grafik nimmt den Rest */
 .ov-u{grid-area:u;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .ov .s{flex:0 1 auto;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -444,9 +446,10 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov-w i.heute{height:100%}
 .ov-w i.spaet{opacity:.45}
 .ov-w i.an{background:linear-gradient(to top,var(--c),var(--c2));box-shadow:0 0 8px -2px color-mix(in srgb,var(--c) 75%,transparent)}
-#v-heute.dicht .ov{grid-template-columns:30px minmax(0,1fr) auto auto 12px;grid-template-areas:"ic k u v ch"}
+#v-heute.dicht .ov{grid-template-columns:30px auto minmax(0,1fr) auto 12px;grid-template-areas:"ic k u v ch"}
+#v-heute.dicht .ov-u{justify-content:flex-end;overflow:hidden}
 #v-heute.dicht .ov .s{display:none}
-#v-heute.dicht .ov-g{flex:none;width:64px}
+#v-heute.dicht .ov-g{flex:0 1 64px;min-width:0}
 /* Hohe Karte: Kopf oben, unten groß der Wert und rechts daneben die Grafik (sie nimmt, was der Wert übrig lässt), darunter die Unterzeile über die ganze Breite */
 #v-heute.hoch .ov{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"k k" "v g" "s s";column-gap:14px;row-gap:5px;align-items:end;align-content:stretch;padding:12px 14px 13px}
 #v-heute.hoch .ov-k{grid-area:k;display:flex;align-items:center;gap:9px}
@@ -1712,7 +1715,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v177</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v178</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5576,7 +5579,7 @@ const AREA = {
 };
 /* teil: Zeile für einen Teil des Planers (work, uni); der Tipp öffnet den Planer gleich dort */
 /* Seit v167 je Bereich eine eigene Kachel: oben Symbol und Name, darunter groß der Wert, rechts daneben eine kleine Grafik (g), darunter die Unterzeile. */
-const ovCard = (to, label, v, s, cls, teil, g) => '<button type="button" class="ov ov-' + (teil || to) + '" data-h="go" data-v="' + to + '"' + (teil ? ' data-teil="' + teil + '"' : '') + '><span class="ov-k"><span class="ic ' + (teil || to) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[teil || to] + '</svg></span><span class="k">' + label + '</span>' + CHEV(1).replace('<svg ', '<svg class="chev" ') + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span><span class="ov-u"><span class="s">' + s + '</span>' + (g || '') + '</span></button>';
+const ovCard = (to, label, v, s, cls, teil, g) => '<button type="button" class="ov ov-' + (teil || to) + '" data-h="go" data-v="' + to + '"' + (teil ? ' data-teil="' + teil + '"' : '') + '><span class="ov-k"><span class="ic ' + (teil || to) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[teil || to] + '</svg></span><span class="k">' + label + '</span>' + CHEV(1).replace('<svg ', '<svg class="chev" ') + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v.replace(/^([−+-]?[\d.,]+) (.+)$/, '$1<small> $2</small>') + '</span><span class="ov-u"><span class="s">' + s + '</span>' + (g || '') + '</span></button>';
 /* Kleine Grafik der Kachel (v167): a = Punkte [x, Wert] als Linie in der Farbe des Bereichs, b = gepunkteter Vergleich (Finanzen: Vormonat), x0 bis x1 = Breite der Achse.
    Die Klassen der großen Graphen (g-trend usw.) lassen die Linie beim Wechsel nach Heute sich zeichnen (auftritt()). Unter vier Punkten keine Fläche: Sie wäre nur ein schmaler Streifen. */
 function ovLinie(id, a, x0, x1, b) {
@@ -5723,7 +5726,7 @@ function heuteFuellen() {
   /* Platz = Höhe der Seite ohne den Abstand unten, den jede Seite über der Leiste lässt (padding-bottom von .app): So bleibt genau nichts zu scrollen */
   const n = o.children.length, frei = sc.clientHeight - parseFloat(getComputedStyle(sc.querySelector('.app')).paddingBottom) - (o.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop);
   const h = Math.max(44, Math.min(170, Math.floor((frei - 8 * (n - 1)) / n)));
-  el.style.setProperty('--oh', h + 'px'); el.classList.toggle('dicht', h < 72); el.classList.toggle('hoch', h >= 112);
+  el.style.setProperty('--oh', h + 'px'); el.classList.toggle('dicht', h < 72); el.classList.toggle('hoch', h >= 124);
 }
 addEventListener('resize', heuteFuellen);
 /* Einstellungen (v106, sein Wunsch: „diesen Button Sicherung ausblenden, nur einblenden, wenn lange keine Sicherung … oder ein Zahnrad bei Heute mit all diesen Sachen“).
