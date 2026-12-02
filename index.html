@@ -1737,7 +1737,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v188</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v189</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3356,11 +3356,26 @@ function exLevel(hist, pre) {
 /* Verbesserung einer Übung in einem Zeitraum ('YYYY-MM' oder 'YYYY'): Stand am Ende gegenüber dem Stand davor.
    Ende = bester Wert im letzten trainierten Monat des Zeitraums. Davor = bester Wert im letzten trainierten Monat vor dem Zeitraum;
    gibt es keinen (erster Monat, erstes Jahr), die erste Einheit im Zeitraum. null ohne Vergleich. */
+/* Seit v189 Satz für Satz (sein Wort: „von Satz zu Satz prüfen … passe es in der Vergangenheit für alle Einheiten an“): Jede Einheit im Zeitraum wird mit der Einheit davor verglichen,
+   Satz für Satz (gleiche Nummer) über die Summe der geschätzten Maxima (mit Körpergewicht; ohne Gewicht die Wiederholungen); die Veränderungen werden über den Zeitraum
+   aufmultipliziert. So zählt jeder bessere Satz, nicht nur der stärkste. Die erste Einheit im Zeitraum vergleicht mit der letzten davor. Bis v188: bester Satz am Ende gegen bester Satz davor.
+   Rekord, Punkt an der Übung und „… geschätzt“ bleiben am stärksten Satz. */
+const satzWert = (q, bw) => q[0] + (bw || 0) > 0 ? rm1(q[0] + (bw || 0), q[1]) : q[1];
+function satzVerh(a, b) {
+  let x = 0, y = 0;
+  a.sets.forEach((q, j) => { const l = b.sets[j]; if (!l || (q[0] + (a.bw || 0) > 0) !== (l[0] + (b.bw || 0) > 0)) return; x += satzWert(q, a.bw); y += satzWert(l, b.bw); });
+  return y > 0 ? x / y : null;
+}
+function kette(hist, von, bis) {   // Indizes in hist: Veränderung von Einheit von−1 bis bis, null ohne Vergleich
+  let r = 1, n = 0;
+  for (let i = Math.max(1, von); i <= bis; i++) { const q = satzVerh(hist[i], hist[i - 1]); if (q != null) { r *= q; n++; } }
+  if (!n) return null;
+  const p = r - 1;
+  return Math.abs(p) < 0.0005 ? { t: 'gleich', c: '', p: 0 } : { t: (p > 0 ? '+' : '−') + kg(Math.abs(p * 100)) + ' %', c: p > 0 ? 'up' : 'down', p };
+}
 function exDelta(hist, pre) {
-  const inP = hist.filter(x => x.d.slice(0, pre.length) === pre); if (!inP.length) return null;
-  let before = null; hist.forEach(x => { if (x.d.slice(0, pre.length) < pre) before = x; });
-  const end = exLevel(hist, inP[inP.length - 1].d.slice(0, 7));
-  return before ? scoreDelta(end, exLevel(hist, before.d.slice(0, 7))) : inP.length > 1 ? scoreDelta(end, kScore(inP[0].sets, inP[0].bw)) : null;
+  let a = -1, z = -1; hist.forEach((x, i) => { if (x.d.slice(0, pre.length) === pre) { if (a < 0) a = i; z = i; } });
+  return a < 0 ? null : kette(hist, a, z);
 }
 /* Sätze, die besser waren als derselbe Satz beim letzten Mal dieser Übung: mehr Gewicht, oder bei gleichem Gewicht mehr Wiederholungen. n = besser, von = Sätze mit Vergleich.
    Sein Wunsch (24.11.) statt des bewegten Gewichts: „lieber Anzahl Sätze, in denen ich besser war“. */
@@ -4183,7 +4198,7 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD) {
 /* Verlauf einer Übung als Bausteine: Kennzahlen (auch im laufenden Training), Graph und Einheiten (im Blatt der Übung). full = Einheiten, alt nach neu */
 function exInfo(full) {
   const sc = full.map(x => ({ d: x.d, sets: x.sets, s: kScore(x.sets, x.bw) })), wt = sc[sc.length - 1].s.w, same = sc.filter(q => q.s.w === wt);
-  return { wt, same, best: Math.max.apply(null, same.map(q => q.s.v)), dS: same.length > 1 ? scoreDelta(same[same.length - 1].s, same[0].s) : null, reps: Math.max.apply(null, full.map(x => Math.max.apply(null, x.sets.map(s => s[1])))),
+  return { wt, same, best: Math.max.apply(null, same.map(q => q.s.v)), dS: full.length > 1 ? kette(full, 1, full.length - 1) : null, reps: Math.max.apply(null, full.map(x => Math.max.apply(null, x.sets.map(s => s[1])))),
     top: Math.max.apply(null, full.map(x => Math.max.apply(null, x.sets.map(s => s[0])))) };
 }
 function exFigsHTML(full) {
