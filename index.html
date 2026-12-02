@@ -472,6 +472,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 #v-heute.hoch .ov-g{grid-area:g;justify-self:end;width:100%;max-width:clamp(128px,calc(var(--oh)*1.05),160px);margin:0 0 3px}
 #v-heute.hoch .ov-w{grid-area:g;justify-self:end;gap:6px;height:clamp(30px,calc(var(--oh)*.27),44px);margin:0 0 3px}
 #v-heute.hoch .ov-w i{width:9px;border-radius:5px}
+/* Termine auf Heute (v185): mehrere Termine eines Kalenders an einem Tag in einer Zeile, ein langer Text endet mit drei Punkten */
+#v-heute .t-viele{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Umsatz bei der Arbeit (v169): Tabelle, links die Zeilen, je Spalte ein Zeitraum, Zahlen rechtsbündig */
 .u-tab{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),auto);column-gap:18px;row-gap:6px;align-items:baseline;padding:14px 16px}
 .u-tab .u-k{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
@@ -1725,7 +1727,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v184</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v185</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5260,8 +5262,16 @@ function homeTermineHTML() {
     return '<li><button type="button" class="two" data-h="termin" ' + kalAttr(x) + '><span class="l"><span>' + kalName(x) + '</span><small>' +
       (jetzt ? 'Jetzt · bis ' + hm(x.e) : (k === tk ? 'Heute' : k === morgen ? 'Morgen' : tagKurz(k)) + (x.g ? ' · ganztägig' : '')) + (x.o ? ' · ' + esc(x.o) : '') + '</small></span>' + (x.g || jetzt ? '' : '<b>' + hm(x.s) + '</b>') + '</button></li>';
   };
+  /* Höchstens drei Zeilen (v185, sein Wort am 2.12.: „Kalender-Vorschau immer nur drei Zeilen, vielleicht gleicher Kalender und gleicher Tag in eine Zeile … dafür die Kategorien prominenter“):
+     Termine mit Uhrzeit aus demselben Kalender am selben Tag stehen in einer Zeile (Titel nacheinander, darunter Tag und Uhrzeiten); ein Tipp darauf öffnet den Kalender an diesem Tag.
+     Ganztägige und laufende Termine bleiben einzeln. Bis v184 bis zu vier Einzelzeilen. */
+  const zeilen = [];
+  kommt.forEach(x => { const k = kalVon(x) < tk ? tk : kalVon(x), z = !x.g && x.s > now && zeilen.find(q => q.k === k && q.kal === x.k && q.l[0].s > now && !q.l[0].g);
+    if (z) z.l.push(x); else zeilen.push({ k, kal: x.k, l: [x] }); });
+  const gruppe = q => q.l.length === 1 ? zeile(q.l[0]) : '<li><button type="button" class="two" data-h="kaltag" data-v="' + q.k + '"><span class="l"><span class="t-viele">' + kalName(Object.assign({}, q.l[0], { t: q.l.map(x => x.t || 'Ohne Titel').join(' · ') })) + '</span><small>' +
+    (q.k === tk ? 'Heute' : q.k === morgen ? 'Morgen' : tagKurz(q.k)) + ' · ' + q.l.map(x => hm(x.s)).join(', ') + '</small></span><b>' + q.l.length + ' Termine</b></button></li>';
   /* Nur das Plus in der Überschrift (v138, sein Wort 27.11.: „dieses Alle 19 kann weg, sehe ja eh alles, wenn ich oben auf die Kalender-Leiste gehe“) */
-  return secHTML('Termine', '', secAct('data-h="q" data-v="termin"', '', 'Termin hinzufügen')) + '<ul class="entries">' + kommt.slice(0, 4).map(zeile).join('') + '</ul>';
+  return secHTML('Termine', '', secAct('data-h="q" data-v="termin"', '', 'Termin hinzufügen')) + '<ul class="entries">' + zeilen.slice(0, 3).map(gruppe).join('') + '</ul>';
 }
 /* Liest Tag und Zeit aus einem Satz wie „Zahnarzt morgen 15 Uhr“ (nur bei einem neuen Termin): So ist er in einem Feld eingetragen.
    Erkannt wird, was eindeutig ist; der Rest bleibt der Titel. Beispiele mit heute = Donnerstag, 26.11.2026:
@@ -5749,6 +5759,10 @@ function heuteFuellen() {
   el.style.setProperty('--oh', h + 'px'); el.classList.toggle('dicht', h < 56); el.classList.toggle('hoch', h >= 124);
 }
 addEventListener('resize', heuteFuellen);
+/* Beim Öffnen in der iPhone-App steht die Höhe der Seite und die Titelschrift erst kurz nach dem ersten Zeichnen fest; gemessen wurde vorher, die Karten sprangen dann sichtbar (sein Video vom 2.12.).
+   Ein ResizeObserver misst neu, bevor das Bild gezeichnet wird, sobald sich die Seite oder der Teil über den Karten in der Größe ändert; dazu einmal, wenn die Schrift geladen ist (v185). */
+if (window.ResizeObserver) new ResizeObserver(() => heuteFuellen()).observe($('#scroll'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(heuteFuellen);
 /* Einstellungen (v106, sein Wunsch: „diesen Button Sicherung ausblenden, nur einblenden, wenn lange keine Sicherung … oder ein Zahnrad bei Heute mit all diesen Sachen“).
    Auf Heute steht nur noch die Erinnerung, wenn die Sicherung fällig ist; alles Übrige liegt hinter dem Zahnrad: Stand der Sicherung, speichern, einlesen,
    in der iPhone-App der Ordner für die Sicherung von selbst (was dabei geschieht, hinter dem „i“, ein Fehler der iPhone-App im Wortlaut darunter), dazu die Version. */
@@ -5997,6 +6011,7 @@ $('#v-heute').addEventListener('click', e => {
   else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; show(v, true); }
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
+  else if (a === 'kaltag') openCal('all', t.dataset.v);   // Zeile mit mehreren Terminen (v185): den Tag im Kalender zeigen
   else bkAct(a);   // die Erinnerung oben: Jetzt sichern, Ordner wählen
 });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => { renderHome(); if (d !== cdlg && cdlg.open) paintCal(true); if (d !== odlg && odlg.open) { paintO(); paintOMehr(); } }));   // offenes Blatt „Plan“ zeigt die Listen neu (v152)
