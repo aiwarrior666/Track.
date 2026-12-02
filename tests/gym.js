@@ -200,7 +200,7 @@ lauf(async () => {
   await q.click('#l-items .chk'); await q.click('#l-save'); await q.waitForTimeout(200);
   // Rückblick: ein Satz gespeichert (45×10), besser als Satz 1 vom letzten Mal (40×10) und ein Rekord; unter einer Minute gibt es keine Kachel „Dauer“
   const rb = [await q.evaluate(() => document.querySelector('#rsheet').open && !document.querySelector('#lsheet').open), await text(q, '#rs-title'), await text(q, '#rs-body .fig'), await text(q, '#rs-body [data-rs]')];
-  P.ok('nach dem Speichern: Rückblick mit „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll 45 kg × 10 1 besser Rekord', JSON.stringify(rb));
+  P.ok('nach dem Speichern: Rückblick mit „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll 45 kg × 10 +12,5 % 1 besser · Rekord', JSON.stringify(rb));
   await q.click('#rs-body [data-rs]'); await q.waitForTimeout(150);
   P.ok('Tipp auf die Übung im Rückblick zeigt ihren Verlauf', (await text(q, '#xs-title')) === 'Voll' && !(await q.isVisible('#x-name')));
   await q.click('#xs-close'); await q.click('#rs-ok'); await q.waitForTimeout(100);
@@ -213,7 +213,7 @@ lauf(async () => {
   P.ok('seit v141 keine Zeile „Körpergewicht im …“ unter den Kennzahlen (sein Wort: „zu viel“)', !(await q.$('#v-training .kw')) && !(await text(q, '#v-training')).includes('Körpergewicht'));
   // Blatt der Übung: Die Einheit von heute ist der Rekord, 60 / 53,33 − 1 = +12,5 %
   await uebAuf(q); await q.click('#osheet [data-k="ex"]:has-text("Voll")'); await q.waitForTimeout(150);
-  P.enthaelt('Blatt der Übung: „Rekord · 1 Satz besser“ an der Einheit von heute (seit v187 Satz für Satz)', await text(q, '#x-recap .lastx .note'), ['Rekord · 1 Satz besser']);
+  P.enthaelt('Blatt der Übung: „Rekord · +12,5 %“, klein „1 Satz besser“ an der Einheit von heute (v193)', await text(q, '#x-recap .lastx .note'), ['Rekord · +12,5 %1 Satz besser']);
   await q.click('#xs-close'); await q.reload(); await q.waitForTimeout(300);
   P.ok('nach neuem Laden: Der Bereich 8–12 steht noch an der Übung', (await gespeichert(q)).K.ex.v.z === 12 && (await gespeichert(q)).K.ex.v.zu === 8);
   await g.browser.close();
@@ -324,7 +324,7 @@ lauf(async () => {
   await uebAuf(t); await t.click('#osheet [data-fold="uebungenAlt"]');   // Klimmzüge stehen in keinem Plan: seit v99 hinter „Weitere Übungen“
   const blattVon = async name => { await t.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await t.waitForTimeout(150); const x = [await text(t, '#x-stats .fig'), await text(t, '#x-recap .lastx:first-child .note'), await text(t, '#x-recap .lastx:first-child .lt-r')].join(' # '); await t.click('#xs-close'); return x; };
   const dipsK = await blattVon('Dips'), klimm = await blattVon('Klimmzüge');
-  P.ok('Dips mit Körpergewicht: Zusatzgewicht 15 kg, 1RM 143,5, „Rekord · 1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('143,5kg 1RM geschätzt') && dipsK.includes('Pull A Rekord · 1 Satz besser') && dipsK.endsWith('1 15 11 143,5'), dipsK);
+  P.ok('Dips mit Körpergewicht: Zusatzgewicht 15 kg, 1RM 143,5, „Rekord · 1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('143,5kg 1RM geschätzt') && dipsK.includes('Pull A Rekord · +5,0 %1 Satz besser') && dipsK.endsWith('1 15 11 143,5'), dipsK);
   P.ok('Klimmzüge: Einheit ohne Zusatzgewicht nach einer mit: „1 Satz schwächer“ (weniger Gewicht), 1RM 126', klimm.includes('1 Satz schwächer') && klimm.endsWith('1 – 12 126'), klimm);
   await blattZu(t); await t.click('#v-training [data-k=\"start\"]'); await t.waitForTimeout(300);
   const v5 = await t.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [...z.children].slice(1, 4).map(c => c.textContent).join('×')).join(' '));
@@ -1014,7 +1014,7 @@ lauf(async () => {
   await bereich(gs.page, 'training'); await gs.page.click('#v-training .subtabs [data-v="kraft"]'); await gs.page.click('#v-training h2.sec [data-k="ordnen"]'); await gs.page.click('#osheet [data-k="ex"]:has-text("Bank")'); await gs.page.waitForTimeout(200);
   const sv = await gs.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent + ':' + b.className).join(' | '));
   /* je Satz das 10RM (v191): 18.11. 82,5×8 (104,5) gegen 80×11 (109,3) schwächer, 80×8 gegen 80×9 schwächer, der Dropsatz zählt nicht */
-  P.ok('Verlauf Satz für Satz am 10RM: 25.11. gleich, 18.11. „2 Sätze schwächer“, 11.11. „1 Satz besser“', sv === 'gleich: | 2 Sätze schwächer:down | 1 Satz besser:up', sv);
+  P.ok('Verlauf am 10RM, Prozent vorne, Sätze klein dahinter: 25.11. gleich, 18.11. −2,3 % „2 Sätze schwächer“, 11.11. +0,9 % „1 Satz besser“', sv === 'gleich: | −2,3 %2 Sätze schwächer:down | +0,9 %1 Satz besser:up', sv);
   /* Kennwert 10RM (v188): 80 × 11 → 1RM 109,3 → 10RM × 0,75 = 82; Kopf der Tabelle „10RM“, Wahl gespeichert, zurück auf 1RM ohne Merker */
   const kopfWert = () => gs.page.evaluate(() => { const t = [...document.querySelectorAll('#x-recap .lastx')].pop(); return t.querySelector('.lt-h').textContent + '|' + t.querySelector('.lt-r .rm').textContent; });
   const vorher = await kopfWert();

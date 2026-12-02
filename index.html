@@ -1007,6 +1007,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lastx{gap:0;padding:10px 12px 8px}
 .lastx .note{margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .lastx .note b{flex:none;font-weight:600}
+.lastx .note b small{margin-left:6px;font-size:12px;font-weight:500;color:var(--muted)}
 .lastx .note svg{flex:none;width:12px;height:12px;color:var(--mid)}
 button.lastx{width:100%;border:0;font:inherit;color:inherit;text-align:left}
 button.lastx:active{background:var(--fill)}
@@ -1737,7 +1738,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v192</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v193</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4241,8 +4242,10 @@ const setsTable = (sets, bw) => '<div class="lt"><div class="lt-h"><span>#</span
   sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span><span>' + (s[0] ? kgn(s[0]) : '–') + '</span><span>' + s[1] + '</span><span class="rm">' + rmText(rm1(s[0] + (bw || 0), s[1])) + '</span></div>').join('') + '</div>';
 const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : ''; return dRow(d) + (pn ? ' · ' + esc(pn) : ''); };
 /* Einheiten von neu nach alt, jede als Karte mit der Veränderung zur Einheit davor */
-const exRows = full => full.map((x, i) => ({ x, d: i ? satzText(setsBesser(x, full[i - 1])) : null, rec: !!recOf(x.sets, full.slice(0, i), x.bw) })).reverse();
-const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + (o.d ? '<b class="' + o.d.c + '">' + (o.rec ? 'Rekord · ' : '') + o.d.t + '</b>' : '') + '</p>' + setsTable(o.x.sets, o.x.bw) + '</div>';
+/* v193 (sein Wort: „ich will genau wissen, wie viel Prozent, und die Sätze klein dahinter“): vorne die Verbesserung gegen die Einheit davor in Prozent (wie satzDelta), klein dahinter die Sätze */
+const exRows = full => full.map((x, i) => ({ x, d: i ? satzText(setsBesser(x, full[i - 1])) : null, p: i ? satzDelta(x, full[i - 1]) : null, rec: !!recOf(x.sets, full.slice(0, i), x.bw) })).reverse();
+const pSatz = (p, d, vor) => p && p.p ? '<b class="' + p.c + '">' + (vor || '') + p.t + (d ? '<small>' + d.t + '</small>' : '') + '</b>' : d ? '<b class="' + d.c + '">' + (vor || '') + d.t + '</b>' : vor ? '<b class="up">' + vor.slice(0, -3) + '</b>' : '';
+const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + pSatz(o.p, o.d, o.rec ? 'Rekord · ' : '') + '</p>' + setsTable(o.x.sets, o.x.bw) + '</div>';
 /* Recap einer Übung für den gewählten Monat oder das Jahr (xMode, xYM, xYear): Verbesserung, bester Stand, Einheiten; im Monat die Einheiten, im Jahr die Monate */
 function exRecapHTML(full) {
   const curYM = todayKey().slice(0, 7), year = xMode === 'year', pre = year ? String(xYear) : xYM;
@@ -4711,10 +4714,10 @@ function openR(d) {
   const day = kDay(d), m = (K.meta || {})[d]; if (!day.length) return;
   let bes = 0, von = 0, rec = 0;
   const rows = day.map(x => {
-    const h = kHist(x.id).filter(q => q.d < d), b = setsBesser({ sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id)) }, h[h.length - 1]), r = !!recOf(x.sets, h, exBw(x.id, d));
+    const h = kHist(x.id).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id)) }, b = setsBesser(cur, h[h.length - 1]), r = !!recOf(x.sets, h, exBw(x.id, d)), dp = satzDelta(cur, h[h.length - 1]);
     bes += b.n; von += b.von; if (r) rec++;
     return '<li><button type="button" class="two" data-rs="' + esc(x.id) + '" aria-label="Verlauf von ' + esc(K.ex[x.id].n) + ' öffnen"><span class="l"><span>' + esc(K.ex[x.id].n) + '</span><small>' + setsText(x.sets) + '</small></span>' +
-      (b.n || r ? '<span class="r">' + (b.n ? '<b class="up">' + b.n + ' besser</b>' : '') + (r ? '<small class="up">Rekord</small>' : '') + '</span>' : '') + '</button></li>';
+      (dp && dp.p || b.n || r ? '<span class="r">' + (dp && dp.p ? '<b class="' + dp.c + '">' + dp.t + '</b>' : '') + (b.n || r ? '<small class="up">' + [b.n ? b.n + ' besser' : '', r ? 'Rekord' : ''].filter(Boolean).join(' · ') + '</small>' : '') + '</span>' : '') + '</button></li>';
   }).join('');
   $('#rs-body').innerHTML = '<div class="sh-head"><div><h2 id="rs-title">' + esc((m && planName(m.plan)) || 'Training') + '</h2><p class="ls-t">' + dRow(d) + ' · gespeichert</p></div></div>' +
     '<div class="figs">' + fig(m && m.dur >= 60 ? String(Math.round(m.dur / 60)) : '–', 'min', 'Dauer') + fig(von ? String(bes) : '–', 'von ' + von, bes === 1 ? 'Satz besser' : 'Sätze besser') + fig(rec ? String(rec) : '–', '', rec === 1 ? 'Rekord' : 'Rekorde') + '</div>' +
