@@ -7,23 +7,23 @@ extension Color {
     init(_ hex: UInt32) { self.init(red: Double((hex >> 16) & 255) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255) }
 }
 
-/// Farben wie in der Web-App (dunkel und hell), seit 2.1 die des Designs „Aurora“ (v161): Nachtblau, bläuliches Glas, Schiefergrau.
+/// Farben wie in der Web-App (dunkel und hell). Seit 2.4 Graphit wie die App v181 (fast schwarz, neutrales Glas, weißes Licht); 2.1 bis 2.3 Nachtblau („Aurora“, v161).
 struct Farben {
     let seite, grund, schrift, blass, blau, gruen, orange, lila, rot, spur: Color
     /// Licht hinter der Seite: Farbe und Stärke wie --licht und --amb-k der App
     let schein: Color
     init(dunkel: Bool) {
-        seite = Color(dunkel ? 0x04060C : 0xEEF1F8)
-        grund = Color(dunkel ? 0x111525 : 0xFFFFFF)
-        schrift = Color(dunkel ? 0xF4F6FB : 0x0B1220)
-        blass = Color(dunkel ? 0x94A3B8 : 0x566079)
+        seite = Color(dunkel ? 0x0A0A0B : 0xEEF1F8)
+        grund = Color(dunkel ? 0x161617 : 0xFFFFFF)
+        schrift = Color(dunkel ? 0xF5F5F7 : 0x0B1220)
+        blass = Color(dunkel ? 0xA1A1A6 : 0x566079)
         blau = Color(dunkel ? 0x3B82F6 : 0x2563EB)
         gruen = Color(dunkel ? 0x34D399 : 0x047857)
         orange = Color(dunkel ? 0xFB923C : 0xEA580C)
         lila = Color(dunkel ? 0xC084FC : 0x9333EA)
         rot = Color(dunkel ? 0xFF5A50 : 0xC8001A)
-        spur = dunkel ? Color(0x96A5FF).opacity(0.15) : Color(0xE6EAF3)
-        schein = Color(dunkel ? 0xA9B8FF : 0xFFFFFF).opacity(dunkel ? 0.15 : 0.7)
+        spur = dunkel ? Color(0xFFFFFF).opacity(0.1) : Color(0xE6EAF3)
+        schein = Color(dunkel ? 0xE9E9EE : 0x9DB3FF).opacity(dunkel ? 0.09 : 0.38)
     }
 }
 
