@@ -9,5 +9,29 @@
         "repo": "DietrichGebert/ponytail"
       }
     }
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "for d in \"$CLAUDE_PROJECT_DIR\" \"$CLAUDE_PROJECT_DIR/../obsidian\" \"$CLAUDE_PROJECT_DIR/../Obsidian\" \"$HOME/GitHub/Obsidian\" /home/user/obsidian; do [ -f \"$d/references/live.sh\" ] && exec bash \"$d/references/live.sh\" pull; done; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "for d in \"$CLAUDE_PROJECT_DIR\" \"$CLAUDE_PROJECT_DIR/../obsidian\" \"$CLAUDE_PROJECT_DIR/../Obsidian\" \"$HOME/GitHub/Obsidian\" /home/user/obsidian; do [ -f \"$d/references/live.sh\" ] && exec bash \"$d/references/live.sh\" push; done; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }
