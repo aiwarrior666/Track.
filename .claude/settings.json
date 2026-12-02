@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "for d in \"$CLAUDE_PROJECT_DIR\" \"$CLAUDE_PROJECT_DIR/../obsidian\" \"$CLAUDE_PROJECT_DIR/../Obsidian\" \"$HOME/GitHub/Obsidian\" /home/user/obsidian /home/user/Obsidian; do [ -f \"$d/references/live.sh\" ] && git -C \"$d\" remote get-url origin 2>/dev/null | grep -qi aiwarrior666/obsidian && exec bash \"$d/references/live.sh\" pull; done; exit 0",
+            "command": "for d in \"$CLAUDE_PROJECT_DIR\" \"$CLAUDE_PROJECT_DIR/../obsidian\" \"$CLAUDE_PROJECT_DIR/../Obsidian\" \"$HOME/Obsidian/Claude\" /home/user/obsidian /home/user/Obsidian; do [ -f \"$d/references/live.sh\" ] && git -C \"$d\" remote get-url origin 2>/dev/null | grep -qi aiwarrior666/obsidian && exec bash \"$d/references/live.sh\" pull; done; exit 0",
             "timeout": 10
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "for d in \"$CLAUDE_PROJECT_DIR\" \"$CLAUDE_PROJECT_DIR/../obsidian\" \"$CLAUDE_PROJECT_DIR/../Obsidian\" \"$HOME/GitHub/Obsidian\" /home/user/obsidian /home/user/Obsidian; do [ -f \"$d/references/live.sh\" ] && git -C \"$d\" remote get-url origin 2>/dev/null | grep -qi aiwarrior666/obsidian && exec bash \"$d/references/live.sh\" push; done; exit 0",
+            "command": "for d in \"$CLAUDE_PROJECT_DIR\" \"$CLAUDE_PROJECT_DIR/../obsidian\" \"$CLAUDE_PROJECT_DIR/../Obsidian\" \"$HOME/Obsidian/Claude\" /home/user/obsidian /home/user/Obsidian; do [ -f \"$d/references/live.sh\" ] && git -C \"$d\" remote get-url origin 2>/dev/null | grep -qi aiwarrior666/obsidian && exec bash \"$d/references/live.sh\" push; done; exit 0",
             "timeout": 10
           }
         ]
