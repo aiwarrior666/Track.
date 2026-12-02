@@ -414,7 +414,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Übersicht auf Heute (v171, seine Worte am Gerät: „nicht scrollen müssen, alles auf eine Seite“, zur engen Liste „schlechter geworden, Mischung aus jetzt und vorher“, dann „größer, nach unten auffüllen“):
    je Bereich eine eigene Karte mit dem Hauch der Bereichsfarbe (--c, --c2). Die Karten teilen sich genau den Platz bis zur Leiste: heuteFuellen() misst ihn und setzt die Höhe je Karte (--oh)
    und eine von drei Formen: .hoch (ab 124 px, bis v177 ab 112: oben Symbol und Name, unten groß der Wert mit Unterzeile, rechts die Grafik), ohne Klasse (zwei Reihen: Name und Wert, Unterzeile und Grafik),
-   .dicht (unter 72 px: eine Reihe ohne Unterzeile). Verlauf: v167/v168 hohe Kacheln fester Höhe (mit Terminen musste er scrollen), v169 eine Fläche mit Zeilen, v170 flache Karten. */
+   .dicht (unter 56 px, bis v179 unter 72: eine Reihe ohne Unterzeile). Verlauf: v167/v168 hohe Kacheln fester Höhe (mit Terminen musste er scrollen), v169 eine Fläche mit Zeilen, v170 flache Karten. */
 .ovs{display:grid;gap:8px}
 .ov{--c:var(--accent);--c2:var(--accent2);position:relative;display:grid;grid-template-columns:30px minmax(0,auto) minmax(0,1fr) auto 12px;grid-template-areas:"ic k . v ch" "ic u u u ch";column-gap:10px;row-gap:clamp(4px,calc((var(--oh,76px) - 72px)*.4),14px);align-items:center;align-content:center;width:100%;height:var(--oh,auto);text-align:left;padding:7px 12px;border:0;border-radius:20px;background:radial-gradient(130% 120% at 0 0,color-mix(in srgb,var(--c) 11%,transparent),transparent 60%),var(--surface);box-shadow:var(--rand);transition:transform .25s var(--feder)}
 .ov:active{transform:scale(.98)}
@@ -433,7 +433,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Unterzeile und Grafik teilen sich die zweite Reihe: der Text ganz, die Grafik nimmt den Rest */
 .ov-u{grid-area:u;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .ov .s{flex:0 1 auto;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ov-g{flex:1 1 0;min-width:44px;max-width:124px;margin-left:auto;aspect-ratio:120/36;height:auto;overflow:visible}
+.ov-g{flex:1 1 0;min-width:44px;max-width:min(124px,calc((var(--oh,76px) - 36px) * 3.3));margin-left:auto;aspect-ratio:120/36;height:auto;overflow:visible}   /* in flachen Karten kleiner, damit sie nicht an die Unterkante stößt */
 .ov-g .g-trend{stroke:var(--c);stroke-width:2.6}
 .ov-g .g-glow{stroke:var(--c);stroke-width:8;opacity:.18}
 .ov-g .g-end{fill:var(--c);stroke-width:1.8}
@@ -441,7 +441,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov-g .of0{stop-color:var(--c);stop-opacity:.26}
 .ov-g .of1{stop-color:var(--c);stop-opacity:0}
 /* Woche als sieben Säulen: gefüllt = an dem Tag etwas eingetragen, heute höher, kommende Tage blass */
-.ov-w{flex:none;margin-left:auto;display:flex;align-items:flex-end;gap:4px;height:20px}
+.ov-w{flex:none;margin-left:auto;display:flex;align-items:flex-end;gap:4px;height:min(20px,calc(var(--oh,76px) - 40px))}
 .ov-w i{width:7px;height:70%;border-radius:4px;background:var(--fill);transform-origin:50% 100%}
 .ov-w i.heute{height:100%}
 .ov-w i.spaet{opacity:.45}
@@ -1715,7 +1715,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v179</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v180</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -1928,6 +1928,7 @@ function normE(o) {
     if (Object.keys(out.weg).length >= BER.length) out.weg = {};
     /* Termine (v130): kal 0 = in den Einstellungen abgeschaltet; erZ und erG = zuletzt gewählte Erinnerung für Termine mit Uhrzeit (ohne Angabe 60 Minuten) und ganztägige (ohne Angabe keine) */
     if (o.kal === 0) out.kal = 0;
+    if (typeof o.finAb === 'string' && /^\d{4}-\d{2}$/.test(o.finAb)) out.finAb = o.finAb;   // Finanzen zählen erst ab diesem Monat (v180, sein Wort: „lösch die Historie von November, fange Dezember an neu zu tracken“)
     if (o.erZ === 'aus' || (typeof o.erZ === 'number' && isFinite(o.erZ) && o.erZ !== 60)) out.erZ = o.erZ;
     if (typeof o.erG === 'number' && isFinite(o.erG)) out.erG = o.erG;
     if (typeof o.kalW === 'string' && o.kalW && o.kalW.length <= 200) out.kalW = o.kalW;   // zuletzt gewählter Kalender für neue Termine (v131)
@@ -2441,11 +2442,12 @@ function parseEur(v) {
   return isFinite(n) ? Math.round(n * 100) : NaN;
 }
 
-const fixedIn = ym => Object.keys(MF.fixed).map(id => ({ id, f: MF.fixed[id] })).filter(x => x.f && x.f.from <= ym && (!x.f.to || x.f.to >= ym))
+/* Vor E.finAb (v180) gibt es keine Finanzen: weder feste Posten noch Buchungen; die festen Posten selbst bleiben und zählen ab dann wie bisher */
+const fixedIn = ym => Object.keys(MF.fixed).map(id => ({ id, f: MF.fixed[id] })).filter(x => x.f && x.f.from <= ym && (!x.f.to || x.f.to >= ym) && !(E.finAb && ym < E.finAb))
   .map(x => ({ id: x.id, f: x.f, due: (ymIdx(ym) - ymIdx(x.f.from)) % x.f.every === 0 }));
 /* Buchungen eines Monats, neueste zuerst. Umbuchungen zwischen Konten (k 'tr', aus der Zeit mit Vermögen) sind weder Einnahme noch Ausgabe und zählen nicht */
 function txIn(ym) {
-  const y = MY[ym.slice(0, 4)], out = [];
+  const y = E.finAb && ym < E.finAb ? null : MY[ym.slice(0, 4)], out = [];
   if (y) for (const id in y.tx) { const t = y.tx[id]; if (t && t.d.slice(0, 7) === ym && t.k !== 'tr') out.push({ id, t }); }
   return out.sort((a, b) => a.t.d < b.t.d ? 1 : a.t.d > b.t.d ? -1 : a.id < b.id ? 1 : -1);
 }
@@ -5726,7 +5728,8 @@ function heuteFuellen() {
   /* Platz = Höhe der Seite ohne den Abstand unten, den jede Seite über der Leiste lässt (padding-bottom von .app): So bleibt genau nichts zu scrollen */
   const n = o.children.length, frei = sc.clientHeight - parseFloat(getComputedStyle(sc.querySelector('.app')).paddingBottom) - (o.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop);
   const h = Math.max(44, Math.min(170, Math.floor((frei - 8 * (n - 1)) / n)));
-  el.style.setProperty('--oh', h + 'px'); el.classList.toggle('dicht', h < 72); el.classList.toggle('hoch', h >= 124);
+  /* v180, sein Wort: die Form mit Unterzeile „finde es sogar besser“; zwei Reihen passen ab 56 px (bis v179 eine Reihe schon unter 72) */
+  el.style.setProperty('--oh', h + 'px'); el.classList.toggle('dicht', h < 56); el.classList.toggle('hoch', h >= 124);
 }
 addEventListener('resize', heuteFuellen);
 /* Einstellungen (v106, sein Wunsch: „diesen Button Sicherung ausblenden, nur einblenden, wenn lange keine Sicherung … oder ein Zahnrad bei Heute mit all diesen Sachen“).
@@ -6907,11 +6910,21 @@ if (HUELLE) window.TrackHuelle = {
 /* Wird die Seite neu geladen (die iPhone-App zeigt so eine neue Fassung), geht Offenes vorher hinaus: Der Merker „offen“ überlebt das Neuladen nicht. */
 if (HUELLE) window.addEventListener('pagehide', sJetzt);
 
+/* Finanzen neu ab Dezember 2026 (v180, sein Wort am 2.12.: „in Finanzen: lösch die Historie von November, fange Dezember an neu zu tracken“): einmal beim Start
+   alle Buchungen vor dem 1.12.2026 löschen und E.finAb setzen, damit auch feste Posten erst ab Dezember zählen. Der Merker verhindert ein zweites Mal; liest er eine ältere
+   Sicherung ohne Merker ein, geschieht es dort wieder (sein Wunsch gilt auch dann). Nicht im ferngesteuerten Browser (Tests), wie startGym. Rückweg: die Sicherungen der iPhone-App vom 1.12. */
+function finNeu() {
+  if (E.finAb || navigator.webdriver) return;
+  const ab = '2026-12';
+  for (const y in MY) { const tx = MY[y] && MY[y].tx, p = { tx: {} }; let n = 0; if (tx) for (const id in tx) if (tx[id] && tx[id].d < ab + '-01') { p.tx[id] = null; n++; } if (n) mdoc(y).patch(p); }
+  setE({ finAb: ab });
+}
 /* ---------- boot ---------- */
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); if (ldlg.open) wakeOn(); } });
 setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
 
 loadLocal();
+finNeu();
 /* Seine Pläne und ihre Übungen stehen in der App selbst (Block start-gym, geschrieben von tests/historie.js) und werden einmal je Stand eingelesen:
    Er wollte nichts von Hand einlesen müssen (24.11.). Von v89 bis v111 standen dort auch seine Einheiten seit 2022; seit v112 nicht mehr.
    Gleiche Übungen und Pläne werden ergänzt, nicht verdoppelt. Der Merker takt.start trägt den eingelesenen Stand: Löscht oder ändert er danach etwas, kommt es nicht zurück.

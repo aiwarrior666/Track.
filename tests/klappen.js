@@ -458,14 +458,14 @@ lauf(async () => {
   P.ok('Heute, Übersicht: Gewicht, Training, Arbeit (174,00 €, 12 Std an 2 Tagen im November), Uni (9,5 Punkte, 3 von 18 Terminen)', ov8.length === 4 && ov8[2] === 'Arbeit 174,00 € 12 Std an 2 Tagen im November' && ov8[3] === 'Uni 9,5 Punkte 3 von 18 Terminen', JSON.stringify(ov8));
   const g8 = await q8.evaluate(() => [...document.querySelectorAll('#v-heute .ov')].map(b => (b.querySelector('.ov-g .g-trend') ? 'linie' : '') + (b.querySelector('.ov-w') ? b.querySelectorAll('.ov-w i').length + 'tage' + b.querySelectorAll('.ov-w i.heute').length : '')).join(' '));
   P.ok('Heute, Kacheln (v167): Gewicht mit Linie, Training, Arbeit und Uni mit den sieben Tagen der Woche, heute markiert', g8 === 'linie 7tage1 7tage1 7tage1', g8);
-  /* Heute füllt den Bildschirm ohne Scrollen (v171): Die Karten teilen sich den Platz bis zum Ende der Seite. Mit den vier Karten hier: bei 900 px Höhe die hohe Form (ab 124 px je Karte, seit v178), bei 700 px zwei Reihen (87 px), bei 620 px eine Reihe (67 px);
+  /* Heute füllt den Bildschirm ohne Scrollen (v171): Die Karten teilen sich den Platz bis zum Ende der Seite. Mit den vier Karten hier: bei 900 px Höhe die hohe Form (ab 124 px je Karte, seit v178), bei 700 px zwei Reihen (87 px), bei 560 px eine Reihe (unter 56 px, seit v180; bis v179 schon unter 72);
      in jeder Höhe ist nichts zu scrollen, und die letzte Karte endet genau am Ende der Seite (höchstens 8 px Rest durch das Abrunden je Karte). */
   const fuell = async hoehe => { const o = await oeffnen({ daten: hd, uhr: new Date(2026, 10, 15, 12), hoehe }); await bereich(o.page, 'heute'); await o.page.waitForTimeout(200);
     const r = await o.page.evaluate(() => { const v = document.querySelector('#v-heute'), sc = document.querySelector('#scroll'), app = sc.querySelector('.app');
       return { form: v.classList.contains('hoch') ? 'hoch' : v.classList.contains('dicht') ? 'dicht' : 'zwei', scroll: sc.scrollHeight - sc.clientHeight,
         raus: [...v.querySelectorAll('.ov')].filter(k => [...k.querySelectorAll('.k,.v,.s')].some(t => t.getBoundingClientRect().right > k.getBoundingClientRect().right + .5)).length,
         rest: Math.round(app.getBoundingClientRect().bottom - parseFloat(getComputedStyle(app).paddingBottom) - v.querySelector('.ovs').getBoundingClientRect().bottom) }; }); await o.browser.close(); return r; };
-  const f1 = await fuell(900), f2 = await fuell(700), f3 = await fuell(620);
+  const f1 = await fuell(900), f2 = await fuell(700), f3 = await fuell(560);
   P.ok('Heute (v171): Karten füllen den Platz in drei Formen (hoch, zwei Reihen, eine Reihe), nichts zu scrollen, nichts ragt aus einer Karte', f1.form === 'hoch' && f2.form === 'zwei' && f3.form === 'dicht' && [f1, f2, f3].every(f => f.scroll === 0 && !f.raus && f.rest >= 0 && f.rest <= 8), JSON.stringify([f1, f2, f3]));
   await q8.click('#v-heute .ov[data-teil="uni"]'); const neu8 = await q8.evaluate(() => document.querySelector('#v-routinen').classList.contains('neu')); await w8();
   P.ok('Tipp auf „Uni“ öffnet den Planer im Teil Uni; oben steht „Planer.“', (await q8.isVisible('#v-routinen')) && (await text(q8, '#r-subs [aria-pressed="true"]')) === 'Uni' && (await text(q8, '.mark')) === 'Planer.' && (await text(q8, '#n-main .hero')).includes('3 von 18 Terminen'));
