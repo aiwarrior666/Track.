@@ -38,5 +38,11 @@ lauf(async () => {
   if (b) { await page.mouse.click(b.x + b.width * 0.69, b.y + b.height * 0.5); await page.waitForTimeout(80); }
   const ab = await page.evaluate(() => { const s = document.querySelector('#v-training svg.balken'), l = s.querySelector('.g-scrub line'); return { wahl: s.classList.contains('wahl'), sel: s.querySelectorAll('.g-pos.sel').length, linie: l ? getComputedStyle(l).display : '', schild: (s.querySelector('.g-scrub text') || {}).textContent }; });
   P.ok('Ablesen: ein Balken gewählt, keine Linie, Schild mit dem Wert (November: 6 + 7 + 5 = 18 km)', ab.wahl && ab.sel === 1 && ab.linie === 'none' && ab.schild === 'November · 18,0 km', JSON.stringify(ab));
+  /* Vergleich unter der großen Zahl (v176): November bis heute 6 km, Oktober bis zum 20. 4 km (der Lauf am 25. zählt nicht) → „2,0 km mehr als bis zum 20. Oktober“ */
+  const v = await oeffnen({ uhr: new Date('2026-11-20T12:00:00'), daten: { S: { routines: [], running: null }, LY: {}, T: { runs: { a: { d: '2026-10-03', m: 4000, s: 1500, hr: 140, a: 'z2' }, b: { d: '2026-10-25', m: 9000, s: 3300, hr: 140, a: 'z2' }, c: { d: '2026-11-05', m: 6000, s: 2300, hr: 140, a: 'z2' } } } } });
+  await bereich(v.page, 'training'); await v.page.click('#v-training .subtabs [data-v="cardio"]'); await v.page.waitForTimeout(150);
+  const vglC = await v.page.evaluate(() => { const p = [...document.querySelectorAll('#v-training .hero .sub')].pop(); return p.textContent + '|' + !!p.querySelector('.up'); });
+  P.ok('Cardio: „2,0 km mehr als bis zum 20. Oktober“, der Betrag grün', vglC === '2,0 km mehr als bis zum 20. Oktober|true', vglC);
+  await v.browser.close();
   await P.ende(o.browser, o.fehler);
 });

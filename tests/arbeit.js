@@ -225,6 +225,9 @@ lauf(async () => {
   /* Seit v169 eine Tabelle: Spalten November und „Schnitt pro Monat“ (500 € in einem früheren Monat mit Umsatz), Zeilen Umsatz und Pro Stunde, darunter der Abstand */
   const tab = () => up.evaluate(() => [...document.querySelectorAll('#n-main .u-tab > *')].map(x => x.textContent).join('|'));
   P.ok('Umsatz: Tabelle November 960 € und 160 €, Schnitt pro Monat 500 € und 100 €, pro Stunde 60 € über dem Schnitt', (await tab()) === '|November|Schnitt pro Monat|Umsatz|960 €|500 €|Pro Stunde|160 €|100 €|Pro Stunde 60 € über dem Schnitt', await tab());
+  /* Vergleich unter der großen Zahl (v176): November bis zum 15.: 100 + 50 + 25 (u3, 1 Std ohne Umsatz) = 175 €, Oktober bis zum 15.: 5 Std × 25 € = 125 € → 50,00 € mehr */
+  const vglA = await up.evaluate(() => { const p = [...document.querySelectorAll('#n-main .hero .sub')].pop(); return p.textContent + '|' + !!p.querySelector('.up'); });
+  P.ok('Arbeit: „50,00 € mehr als bis zum 15. Oktober“, der Betrag grün', vglA === '50,00 € mehr als bis zum 15. Oktober|true', vglA);
   /* Geprüft wird die gezeichnete Farbe: Eine allgemeinere Regel überdeckte sie früher, die Klasse allein stimmte trotzdem */
   P.ok('… nur der Vergleich grün, weil über dem Schnitt', await up.evaluate(() => { const d = document.querySelector('#n-main .u-tab .u-d'), u = d.querySelector('.up'), m = document.createElement('i'); m.style.color = 'var(--good)'; document.body.appendChild(m); const gruen = getComputedStyle(m).color; m.remove();
     return !!u && getComputedStyle(u).color === gruen && getComputedStyle(document.querySelector('#n-main .u-tab b')).color !== gruen; }));

@@ -1712,7 +1712,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v175</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v176</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2548,18 +2548,17 @@ const incomeRow = x => '<li><button type="button" class="two" data-m="tx" data-i
 
 function monthHTML(curYM) {
   const s = mSum(mYM), isCur = mYM === curYM, name = MONTHS[+mYM.slice(5) - 1];
-  let sub = '';
+  let sub = '', vgl = '';
   if (isCur) {
     const now = new Date(), left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
     sub = s.bal > 0 ? eur(Math.floor(s.bal / left)) + ' pro Tag bis Monatsende' : s.bal < 0 ? 'Deine Ausgaben liegen über deinen Einnahmen.' : '';
     /* Vergleich mit dem Vormonat am selben Tag (v172, wie „Usually / This week“ in den besten Apps): Liegt der Monat besser oder schlechter als der letzte zur selben Zeit?
        Gerechnet mit dem Lauf des Monats (lauf()), nur wenn der Vormonat Buchungen hat; der Unterschied allein in Farbe. */
-    const vm = ymOfIdx(ymIdx(mYM) - 1), tag = Math.min(+todayKey().slice(8), new Date(+vm.slice(0, 4), +vm.slice(5), 0).getDate());
-    if (txIn(vm).length) { const b = lauf(vm, tag), d = s.bal - b[b.length - 1], am = 'am ' + tag + '. ' + MONTHS[+vm.slice(5) - 1];
-      sub += (sub ? '<br>' : '') + (Math.abs(d) < 100 ? 'So viel wie ' + am : '<span class="' + (d > 0 ? 'up' : 'down') + '">' + eur0(d) + ' € ' + (d > 0 ? 'mehr' : 'weniger') + '</span> als ' + am); }
+    const vm = ymOfIdx(ymIdx(mYM) - 1), tag = vglTag(vm);
+    if (txIn(vm).length) { const b = lauf(vm, tag); vgl = vglSub(s.bal - b[b.length - 1], 100, v => eur0(v) + ' €', 'am ' + tag + '. ' + MONTHS[+vm.slice(5) - 1]); }
   }
   let h = navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
-  h += heroM((s.bal < 0 ? 'Minus im ' : 'Übrig im ') + name, s.bal, sub);
+  h += heroM((s.bal < 0 ? 'Minus im ' : 'Übrig im ') + name, s.bal, sub).replace('</section>', vgl + '</section>');
   h += DUO;
   /* Eine Karte für den Monat (v165): der Lauf als Graph, darunter Einnahmen, Fixkosten und Flexibles nebeneinander und die Sparquote. Bis v164 ein Balken, drei Kacheln und eine eigene Zeile. */
   h += '<div class="card chart mlauf">' + laufSVG(mYM, curYM) + sumTiles(s, true) + rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote') + '</div>';
@@ -2868,6 +2867,10 @@ function tAgg(list) {
 /* eff: Plus oder Minus der Effizienz zum Zeitraum davor als { t, c }, steht klein neben dem Wert der Kachel (v66; vorher ein loser Satz unter den Kacheln) */
 const tTiles = (g, eff) => '<div class="figs on-bg">' + fig(g.pace == null ? '–' : fmtPace(g.pace), g.pace == null ? '' : '/km', 'Ø Pace') +
   fig(g.hr == null ? '–' : String(Math.round(g.hr)), '', 'Ø Puls') + fig(g.eff == null ? '–' : kg(g.eff, 2), eff ? '<span class="' + eff.c + '">' + eff.t + '</span>' : '', 'Effizienz') + '</div>';
+/* Vergleich mit dem Vormonat bis zum selben Tag unter der großen Zahl (v172 Finanzen, seit v176 auch Cardio und Arbeit; wie „Usually / This week“ bei Opal, „12 % mehr Distanz“ bei Strava).
+   d = Unterschied (positiv = mehr), eps = darunter „So viel wie“, f = Schreibweise des Betrags, am = „am 2. November“ oder „bis zum 2. November“. Nur der Betrag trägt Farbe; gut = mehr. */
+const vglSub = (d, eps, f, am) => '<p class="sub">' + (Math.abs(d) < eps ? 'So viel wie ' + am : '<span class="' + (d > 0 ? 'up' : 'down') + '">' + f(Math.abs(d)) + ' ' + (d > 0 ? 'mehr' : 'weniger') + '</span> als ' + am) + '</p>';
+const vglTag = vm => Math.min(+todayKey().slice(8), new Date(+vm.slice(0, 4), +vm.slice(5), 0).getDate());
 const tHero = (label, g) => '<section class="hero w-hero"><p class="date">' + label + '</p><h1><span class="num">' + kg(g.m / 1000) + '</span><span class="unit">km</span></h1>' +
   '<p class="sub">' + (g.n ? g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' · ' + fmtHM(g.s) : 'Noch kein Lauf in diesem Zeitraum.') + '</p></section>';
 
@@ -2954,7 +2957,8 @@ const kmZ = v => (Math.round(v * 10) / 10).toLocaleString('de-DE') + ' km';
 function tMonthHTML(all, curYM) {
   const list = all.filter(r => r.d.slice(0, 7) === tYM), g = tAgg(list), name = MONTHS[+tYM.slice(5) - 1];
   const prevYM = ymOfIdx(ymIdx(tYM) - 1), gp = tAgg(all.filter(r => r.d.slice(0, 7) === prevYM));
-  let h = navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + tHero('Gelaufen im ' + name, g) + (E.cZiel && tYM <= curYM ? zielHTML(g.m / 1000, E.cZiel, kmZ, tYM === curYM) : '');
+  const tag = vglTag(prevYM), bis = all.filter(r => r.d.slice(0, 7) === prevYM && +r.d.slice(8) <= tag);
+  let h = navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + tHero('Gelaufen im ' + name, g).replace('</section>', tYM === curYM && gp.n ? vglSub((g.m - tAgg(bis).m) / 1000, 0.05, v => kg(v) + ' km', 'bis zum ' + tag + '. ' + MONTHS[+prevYM.slice(5) - 1]) + '</section>' : '</section>') + (E.cZiel && tYM <= curYM ? zielHTML(g.m / 1000, E.cZiel, kmZ, tYM === curYM) : '');
   /* Seit v159 kein großer Knopf „Lauf eintragen“ mehr (sein Wort: „räume Cardio auf“): Das Plus oben rechts tut dasselbe. */
   /* Reihenfolge wie in den anderen Bereichen: Zahl, Kennzahlen des Monats, Graph, darunter die Klappzeilen (letzter Lauf im Vergleich, Läufe des Monats).
      Die Effizienz im Schnitt trägt ihr Plus oder Minus zum Vormonat. */
@@ -4927,7 +4931,9 @@ function workHTML() {
   const seg = list.length ? '<div class="seg2" role="group" aria-label="Ansicht">' + [['zeit', 'Zeiten'], ['jahr', 'Jahr']].map(q => '<button type="button" data-n="wmode" data-v="' + q[0] + '" aria-pressed="' + (arbMode === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' : '';
   if (seg && arbMode === 'jahr') return seg + workJahrHTML(list);
   let h = seg + '<section class="hero w-hero"><p class="date">Verdienst im ' + MONTHS[+cur.slice(5) - 1] + '</p><h1><span class="num">' + eur(pay(c)).replace(' €', '') + '</span><span class="unit">€</span></h1><p class="sub">' +
-    (c.length ? stdT(mins(c)) + ' an ' + tage(c).replace('Tage', 'Tagen') : list.length ? 'In diesem Monat noch nichts eingetragen' : 'Noch keine Arbeitszeit eingetragen') + '</p></section>' +
+    (c.length ? stdT(mins(c)) + ' an ' + tage(c).replace('Tage', 'Tagen') : list.length ? 'In diesem Monat noch nichts eingetragen' : 'Noch keine Arbeitszeit eingetragen') + '</p>' +
+    /* Vergleich mit dem Vormonat bis zum selben Tag (v176), nur wenn dort gearbeitet wurde */
+    ((vm, tag) => by[vm] ? vglSub(pay(c) - pay(by[vm].filter(x => +x.d.slice(8) <= tag)), 1, v => eur(v), 'bis zum ' + tag + '. ' + MONTHS[+vm.slice(5) - 1]) : '')(ymOfIdx(ymIdx(cur) - 1), vglTag(ymOfIdx(ymIdx(cur) - 1))) + '</section>' +
     (E.wZiel ? zielHTML(pay(c), E.wZiel, v => eur0(v) + ' €', true) : '') +
     '<button type="button" class="primary" data-n="newwork">Arbeitszeit eintragen</button>';
   /* Umsatz pro Stunde (v137, sein Wort 26.11.: „immer den durchschnittlichen Stundenumsatz ausrechnen von den letzten Monaten gesamt und diesen Monat aktuell“): zwei Zeilen in einer Karte,
