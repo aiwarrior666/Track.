@@ -864,10 +864,17 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lx-akt button{position:relative;min-height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;color:var(--ink)}
 .lx-akt button::after{content:"";position:absolute;inset:-4px 0}
 .lx-akt .danger{margin-left:auto;color:var(--danger)}
-.lx-akt .lx-st{display:inline-flex;align-items:center;min-height:34px;border-radius:999px;background:var(--surface);box-shadow:var(--rand-s)}
-.lx-akt .lx-st button{min-width:38px;padding:0;background:none;box-shadow:none;font-size:17px;font-weight:500}
-.lx-akt .lx-st button:disabled{opacity:.3}
-.lx-akt .lx-st b{font-size:13px;font-weight:600;white-space:nowrap}
+.lx-z{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0;border:0;background:none;font-size:12.5px;font-weight:600;color:var(--muted)}
+.lx-z::after{content:"";position:absolute;inset:-11px -7px}
+.lx-zr{display:flex;flex-wrap:wrap;gap:2px 16px}
+.lx-z svg{width:12px;height:12px;color:var(--mid)}
+.lx-z:active{opacity:.55}
+/* Sätze dazu oder weg (v209, sein Wort: „unter der Übung einfach + oder − klein“): zwei kleine runde Knöpfe rechts unter der Tabelle, leise */
+.lx-sz{display:flex;justify-content:flex-end;gap:8px;margin:6px 0 0}
+.lx-sz button{position:relative;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--muted);font-size:17px;line-height:1}
+.lx-sz button::after{content:"";position:absolute;inset:-7px -4px}
+.lx-sz button:disabled{opacity:.35}
+.lx-sz button:active{transform:scale(.94)}
 .lx-su{margin:0;font-size:12.5px;font-weight:600;color:var(--muted)}
 .lx-plus{flex:none;align-self:center;display:grid;margin:0 -4px;color:var(--muted)}
 .lt-r .dz{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--danger);color:var(--danger);font-size:11.5px;font-weight:700;font-style:normal;line-height:1}
@@ -1810,7 +1817,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v208</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v209</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4682,7 +4689,7 @@ function paintL() {
   if (cur) tabs.scrollLeft = cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2;
   const it = Lw.items[lI];
   if (!it) { $('#l-items').innerHTML = ''; return; }
-  const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', hist = lHist(it.id), last = hist[hist.length - 1], an = empAn(), zv = exVon(it.id), zb = exBis(it.id);
+  const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', hist = lHist(it.id), last = hist[hist.length - 1], an = empAn();
   const gr = lGruppe(lI), nr = j => it.dr && it.sets.length > 1 && j === it.sets.length - 1 ? '<i class="dz" title="Dropsatz">' + (j + 1) + '</i>' : j + 1;
   const act = lJ != null && it.sets[lJ] ? lJ : undone(it), val = v => v === '' || v == null ? '–' : esc(v), rek = lRek(it);
   /* Ein abgehakter Satz zeigt in Grün, um wie viel er über demselben Satz vom letzten Mal liegt: mehr Gewicht („+2,5“ am Gewicht), bei gleichem Gewicht mehr Wiederholungen („+1“ an den Wiederholungen) */
@@ -4695,20 +4702,20 @@ function paintL() {
   let h = '<div class="lx"><div class="lx-k"><div class="lx-n"><h3>' + dotHTML(exTrend(hist)) + '<span>' + esc(name) + '</span></h3>' +
     '<button type="button" class="lx-m" data-la="menu" aria-expanded="' + lMenu + '" aria-label="Sätze und Übung ändern">' + DOTS + '</button></div>' +
     (gr ? '<p class="lx-su">' + KETTE + 'Supersatz mit ' + esc(Lw.items.slice(gr[0], gr[1] + 1).filter(o => o !== it).map(o => K.ex[o.id] ? K.ex[o.id].n : 'Übung').join(' + ')) + '</p>' : '') +
+    '<div class="lx-zr"><button type="button" class="lx-z" data-la="schritt" aria-label="Schritt beim Gewicht: ' + schrittText(exStep(hist, it.id)) + ', ändern">Schritt ' + schrittText(exStep(hist, it.id)) + PEN + '</button></div>' +
     (it.sk ? '<p class="lx-skz">Übersprungen · <button type="button" data-la="skip">Doch machen</button></p>' : '') +
     '</div>' +
-    /* Alles zum Ändern erst nach „…“ (v208, sein Wort: „nicht so viele Sachen auf dem Bildschirm“): Sätze als kleiner Zähler statt „+ Satz“ und „− Satz“, Ziel und Schritt, Überspringen, Austauschen.
-       Die Reihenfolge ändert langes Drücken und Ziehen am Reiter (lZiehen), ohne eigene Knöpfe. Tauschen nur, solange kein Satz abgehakt ist (v207). */
-    (lMenu ? '<div class="lx-akt"><span class="lx-st"><button type="button" data-la="rmset" aria-label="Satz weniger"' + (it.sets.length > 1 ? '' : ' disabled') + '>−</button><b>' + it.sets.length + (it.sets.length === 1 ? ' Satz' : ' Sätze') + '</b><button type="button" data-la="addset" aria-label="Satz mehr">+</button></span>' +
-      (an ? '<button type="button" data-la="ziel" aria-label="Ziel: ' + zv + ' bis ' + zb + ' Wiederholungen je Satz, ändern">Ziel ' + zv + '–' + zb + ' Wdh</button>' : '') +
-      '<button type="button" data-la="schritt" aria-label="Schritt beim Gewicht: ' + schrittText(exStep(hist, it.id)) + ', ändern">Schritt ' + schrittText(exStep(hist, it.id)) + '</button>' +
+    /* Menü „…“ (v209, sein Wort: „so wenig wie möglich da haben, Ziel kann weg“): nur Überspringen, Austauschen (solange kein Satz abgehakt ist), Entfernen.
+       Sätze dazu oder weg mit kleinem − und + unter der Tabelle, der Schritt steht wie bis v207 unter dem Namen; die Reihenfolge ändert langes Drücken und Ziehen am Reiter (v208). */
+    (lMenu ? '<div class="lx-akt">' +
       (it.sk ? '' : '<button type="button" data-la="skip">Überspringen</button>') +
       (it.sets.some(x => x.done) ? '' : '<button type="button" data-la="tausch" aria-pressed="' + lTausch + '">Austauschen</button>') +
       '<button type="button" class="danger" data-la="rm">' + (lRm ? 'Wirklich entfernen?' : 'Übung entfernen') + '</button></div>' : '') +
     '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (it.sets.some(s => lNum(s)[0] + bwL > 0) ? rmL() : '') + '</span><span></span></div>' + it.sets.map((s, j) => j === act
     ? '<div class="lt-r act' + (s.done ? ' done' : '') + '"><span class="n">' + nr(j) + '</span>' + pv(s, j, 'w', 'Gewicht') + pv(s, j, 'r', 'Wiederholungen') + rm(s, j) +
       '<button type="button" class="chk" data-la="done" data-s="' + j + '" aria-pressed="' + s.done + '" aria-label="Satz ' + (j + 1) + (s.done ? ' ist erledigt, zurücknehmen' : ' erledigt') + '">' + CHECK + '</button></div>'
-    : '<button type="button" class="lt-r' + (s.done ? ' done' : '') + '" data-la="sel" data-s="' + j + '" aria-label="Satz ' + (j + 1) + (s.done ? ', erledigt' : '') + ', bearbeiten"><span class="n">' + nr(j) + '</span><span>' + val(s.w) + mehr(s, j)[0] + '</span><span>' + val(s.r) + mehr(s, j)[1] + '</span>' + rm(s, j) + '<span class="st">' + (s.done ? CHECK : '') + '</span></button>').join('') + '</div>';
+    : '<button type="button" class="lt-r' + (s.done ? ' done' : '') + '" data-la="sel" data-s="' + j + '" aria-label="Satz ' + (j + 1) + (s.done ? ', erledigt' : '') + ', bearbeiten"><span class="n">' + nr(j) + '</span><span>' + val(s.w) + mehr(s, j)[0] + '</span><span>' + val(s.r) + mehr(s, j)[1] + '</span>' + rm(s, j) + '<span class="st">' + (s.done ? CHECK : '') + '</span></button>').join('') + '</div>' +
+    '<div class="lx-sz"><button type="button" data-la="rmset" aria-label="Satz weniger"' + (it.sets.length > 1 ? '' : ' disabled') + '>−</button><button type="button" data-la="addset" aria-label="Satz mehr">+</button></div>';
   /* Empfehlung für den Satz, der dran ist: Gewicht × Wiederholungen und in wenigen Worten, warum */
   const es = an && act >= 0 && it.sets[act] && !it.sets[act].done && it.sets[act].er != null ? it.sets[act] : null;
   /* Nur die Zahlen (v158, sein Wort 29.11.: „nur die Zahlen-Empfehlung ohne Text, immer“); der Grund (eg) bleibt am Satz gespeichert, lAnpassen erkennt daran den Dropsatz */
@@ -4761,12 +4768,6 @@ $('#lform').addEventListener('click', e => {
   $('#l-err').hidden = true;
   const wasRm = lRm; lRm = false;
   if (a === 'num' && it) { lJ = +t.dataset.s; return lZahl(it, lJ, t.dataset.f); }
-  if (a === 'ziel' && it) return openZ({ titel: 'Wiederholungen je Satz', wert: exVon(it.id) * 100 + exBis(it.id), nurListe: true, liste: BEREICHE, text: v => Math.floor(v / 100) + '–' + v % 100 + ' Wdh', dann: v => {
-    /* Neuer Bereich: Die offenen Sätze bekommen die Vorgabe, die dazu passt */
-    const p = { ex: {} }; p.ex[it.id] = { zu: Math.floor(v / 100), z: v % 100 }; kdoc.patch(p);
-    const neu = liveSets(it.id, it.sets.length, it.dr); it.sets.forEach((x, j) => { if (!x.done) Object.assign(x, neu[j]); });
-    paintL(); saveLive();
-  } });
   if (a === 'schritt' && it) return openZ({ titel: 'Schritt beim Gewicht', wert: exStep(kHist(it.id), it.id), einheit: 'kg', nurListe: true, liste: SCHRITTE, dann: v => {
     /* Fester Schritt für diese Übung (Gerät 5 kg, Hantel 2,5 kg …): Die offenen Sätze bekommen die Vorgabe, die dazu passt */
     const p = { ex: {} }; p.ex[it.id] = { st: v }; kdoc.patch(p);

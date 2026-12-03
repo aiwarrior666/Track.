@@ -173,29 +173,25 @@ lauf(async () => {
   await q.click('#l-tabs .lx-tab:has-text("Stufen")');
   P.ok('Vorgabe unter dem Ziel: je Satz eine Wiederholung mehr bei gleichem Gewicht', (await saetze()) === '55×6 50×8 50×7', await saetze());
   await q.click('#l-tabs .lx-tab:has-text("Voll")');
-  // Bereich 8–12 statt 6–10 (v107: Liste der Bereiche ohne Tasten, der jetzige ist markiert): 40×10 liegt jetzt unter dem oberen Ende → 40×11. Der Bereich steht an der Übung (K.ex.v.zu und z).
-  await q.click('#l-items [data-la="menu"]');   // seit v208 stehen Ziel und Schritt im Menü „…“
-  P.ok('der Bereich steht im Menü „…“: „Ziel 6–10 Wdh“', (await text(q, '#l-items [data-la="ziel"]')) === 'Ziel 6–10 Wdh', await text(q, '#l-items [data-la="ziel"]'));
-  await q.click('#l-items [data-la="ziel"]'); await q.waitForTimeout(80);
-  const bl = await q.evaluate(() => ({ liste: [...document.querySelectorAll('#z-list button')].map(b => b.textContent).join(' | '), wahl: (document.querySelector('#z-list [aria-pressed="true"]') || {}).textContent, tasten: !document.querySelector('#z-pad').hidden && document.querySelector('#z-pad').getBoundingClientRect().height > 0 }));
-  P.ok('Bereich wählen: sieben Bereiche, 6–10 markiert, keine Tasten', bl.liste === '3–6 Wdh | 5–8 Wdh | 6–10 Wdh | 8–12 Wdh | 10–15 Wdh | 12–20 Wdh | 15–20 Wdh' && bl.wahl === '6–10 Wdh' && !bl.tasten, JSON.stringify(bl));
-  await q.click('#z-list [data-zv="812"]'); await q.waitForTimeout(80);
-  const exV = (await gespeichert(q)).K.ex.v;
-  P.ok('neuer Bereich 8–12: offene Sätze bekommen die passende Vorgabe (40×11), der Bereich ist gespeichert', (await saetze()) === '40×11 40×11 40×11' && exV.z === 12 && exV.zu === 8 && (await text(q, '#l-items [data-la="ziel"]')) === 'Ziel 8–12 Wdh', await saetze() + ' ' + JSON.stringify(exV));
+  // v209 (sein Wort: „Ziel kann weg“): kein Bereich im Training, auch nicht im Menü „…“; der Schritt steht wieder unter dem Namen
+  P.ok('Schritt unter dem Namen, kein Ziel (v209)', (await text(q, '#l-items .lx-zr [data-la="schritt"]')) === 'Schritt 2,5 kg' && !(await q.$('#l-items [data-la="ziel"]')), await text(q, '#l-items .lx-zr'));
+  await q.click('#l-items [data-la="menu"]');
+  P.ok('auch im Menü „…“ kein Ziel', !(await q.$('#l-items [data-la="ziel"]')));
+  await q.click('#l-items [data-la="menu"]');
   // Zahl wählen: Liste mit den Werten in der Nähe, der jetzige ist markiert; ein Tipp übernimmt. Das neue Gewicht gilt auch für die offenen Sätze danach mit demselben Gewicht.
   await q.click('#l-w');
   const zs = await q.evaluate(() => ({ offen: document.querySelector('#zsheet').open, wahl: (document.querySelector('#z-list [aria-pressed="true"]') || {}).textContent, komma: !document.querySelector('#z-komma').disabled, aus: document.querySelector('#z-out').textContent }));
-  P.ok('Tipp aufs Gewicht öffnet „Zahl wählen“: 40 kg markiert, Komma erlaubt', zs.offen && zs.wahl === '40 kg' && zs.komma && zs.aus === '40', JSON.stringify(zs));
+  P.ok('Tipp aufs Gewicht öffnet „Zahl wählen“: 42,5 kg markiert, Komma erlaubt', zs.offen && zs.wahl === '42,5 kg' && zs.komma && zs.aus === '42,5', JSON.stringify(zs));
   await q.click('#z-list [data-zv="45"]'); await q.waitForTimeout(80);
-  P.ok('Tipp auf „45 kg“ übernimmt sofort, auch für die Sätze danach', (await saetze()) === '45×11 45×11 45×11' && !(await q.evaluate(() => document.querySelector('#zsheet').open)), await saetze());
+  P.ok('Tipp auf „45 kg“ übernimmt sofort, auch für die Sätze danach', (await saetze()) === '45×7 45×7 45×7' && !(await q.evaluate(() => document.querySelector('#zsheet').open)), await saetze());
   await q.click('#l-r');
   const ohneKomma = await q.evaluate(() => document.querySelector('#z-komma').disabled);
   await q.click('#z-x'); await q.click('#l-r'); await q.click('#z-ok');
-  P.ok('Wiederholungen ohne Komma; „Abbrechen“ und der Haken ohne Eingabe ändern nichts', ohneKomma && (await saetze()) === '45×11 45×11 45×11', await saetze());
+  P.ok('Wiederholungen ohne Komma; „Abbrechen“ und der Haken ohne Eingabe ändern nichts', ohneKomma && (await saetze()) === '45×7 45×7 45×7', await saetze());
   // Tasten: 1, 2, löschen, 0 → „10“
   await q.click('#l-r'); for (const t of ['1', '2', 'x', '0']) await q.click('#z-pad [data-z="' + t + '"]');
   const getippt = await text(q, '#z-out'); await q.click('#z-ok'); await q.waitForTimeout(80);
-  P.ok('eigene Tasten: 1, 2, löschen, 0 ergibt 10; nur dieser Satz ändert sich', getippt === '10' && (await saetze()) === '45×10 45×11 45×11', getippt + ' · ' + await saetze());
+  P.ok('eigene Tasten: 1, 2, löschen, 0 ergibt 10; nur dieser Satz ändert sich', getippt === '10' && (await saetze()) === '45×10 45×7 45×7', getippt + ' · ' + await saetze());
   // Rekord: 45 × (1 + 10/30) = 60 liegt über dem bisherigen Besten 40 × 4/3 = 53,33
   await q.click('#l-items .chk'); await q.waitForTimeout(80);
   const rek = async () => [(await q.$$('#l-items .rm.rek .pokal[aria-label="Rekord"]')).length, await text(q, '#l-items .rm.rek')].join('|');
@@ -226,7 +222,6 @@ lauf(async () => {
   P.enthaelt('Blatt der Übung: „+12,5 %“, klein „1 Satz besser“ an der Einheit von heute (v205)', await textP(q, '#x-recap .lastx:first-child .note'), ['+12,5 %1 Satz besser']);
   P.ok('Rekord-Satz im Blatt der Übung: 1RM golden mit Pokal (v205)', (await textP(q, '#x-recap .lastx:first-child .lt-r .rm.rek')) === '60🏆', await textP(q, '#x-recap .lastx:first-child .lt-r .rm.rek'));
   await q.click('#xs-close'); await q.reload(); await q.waitForTimeout(300);
-  P.ok('nach neuem Laden: Der Bereich 8–12 steht noch an der Übung', (await gespeichert(q)).K.ex.v.z === 12 && (await gespeichert(q)).K.ex.v.zu === 8);
   await g.browser.close();
 
   // --- Reihenfolge der Pläne und Runde, Einlesen nach Namen (v87), Übernahme aus Alpha Progression (v88) ---
@@ -414,14 +409,15 @@ lauf(async () => {
   P.ok('„Beenden“ und „Verwerfen“ stehen unten am Bildschirm', unten > 844 - 40 && unten <= 844 && await f.isVisible('#l-save'), String(unten));
   P.ok('die Seite dahinter bleibt Graphit; Flächen im Vollbild durchscheinend (Weiß mit 12 % Deckkraft im Blatt)', (await f.evaluate(() => getComputedStyle(document.body).backgroundColor + ' ' + getComputedStyle(document.querySelector('#l-w')).backgroundColor)) === 'rgb(10, 10, 11) rgba(255, 255, 255, 0.12)');
   const saetzeF = () => f.$$eval('#l-items .lx > .lt > .lt-r', l => l.length);
-  P.ok('ohne Tipp auf „…“: kein Zähler der Sätze, kein Ziel, kein Schritt (v208)', !(await f.$('#l-items [data-la="addset"]')) && !(await f.$('#l-items [data-la="ziel"], #l-items [data-la="schritt"]')) && (await saetzeF()) === 3);
-  await f.click('#l-items [data-la="menu"]');
-  P.enthaelt('Tipp auf „…“ zeigt den Zähler „− 3 Sätze +“ und „Übung entfernen“ (v208 statt „+ Satz“ und „− Satz“)', await text(f, '#l-items .lx-akt .lx-st'), ['− 3 Sätze +']);
-  P.enthaelt('… und „Übung entfernen“', await text(f, '#l-items .lx-akt [data-la="rm"]'), ['Übung entfernen']);
+  P.ok('ohne Tipp auf „…“: kleines − und + unter den Sätzen, Schritt unter dem Namen, kein Ziel, kein Menü (v209)', !!(await f.$('#l-items .lx-sz [data-la="addset"]')) && !!(await f.$('#l-items .lx-zr [data-la="schritt"]')) && !(await f.$('#l-items [data-la="ziel"], #l-items .lx-akt')) && (await saetzeF()) === 3);
   await f.click('#l-items [data-la="addset"]');
-  P.ok('„+“: vier Sätze, der Zähler sagt „4 Sätze“, die Aktionen bleiben offen', (await saetzeF()) === 4 && (await text(f, '#l-items .lx-st b')) === '4 Sätze');
-  await f.click('#l-items [data-la="rmset"]'); await f.click('#l-items [data-la="rm"]');
-  P.ok('„−“: wieder drei; „Übung entfernen“ fragt erst nach', (await saetzeF()) === 3 && (await text(f, '#l-items [data-la="rm"]')) === 'Wirklich entfernen?');
+  P.ok('„+“: vier Sätze', (await saetzeF()) === 4);
+  await f.click('#l-items [data-la="rmset"]');
+  P.ok('„−“: wieder drei', (await saetzeF()) === 3);
+  await f.click('#l-items [data-la="menu"]');
+  P.ok('Tipp auf „…“: nur Überspringen, Austauschen, Übung entfernen (v209)', (await text(f, '#l-items .lx-akt')) === 'Überspringen Austauschen Übung entfernen', await text(f, '#l-items .lx-akt'));
+  await f.click('#l-items [data-la="rm"]');
+  P.ok('„Übung entfernen“ fragt erst nach', (await saetzeF()) === 3 && (await text(f, '#l-items [data-la="rm"]')) === 'Wirklich entfernen?');
   await f.click('#l-items [data-la="menu"]');
   P.ok('zweiter Tipp auf „…“ schließt die Aktionen, die Übung bleibt', !(await f.$('#l-items .lx-akt')) && (await saetzeF()) === 3);
   const breit = await f.evaluate(() => { const d = document.querySelector('#lsheet'); return d.scrollWidth <= d.clientWidth; });
@@ -542,8 +538,6 @@ lauf(async () => {
   await bereich(em, 'training'); await blattZu(em); await em.click('#v-training [data-k=\"start\"]'); await em.waitForTimeout(300);
   const reihen14 = () => em.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
   const emp = async () => (await em.$('#l-emp')) ? text(em, '#l-emp') : '';
-  await em.click('#l-items [data-la="menu"]');
-  P.ok('Bereich ohne Angabe: „Ziel 8–12 Wdh“', (await text(em, '#l-items [data-la="ziel"]')) === 'Ziel 8–12 Wdh', await text(em, '#l-items [data-la="ziel"]'));
   P.ok('Vorgabe Latzug: erster Satz oben → der Block steigt auf 92,5 kg (10, 8, 6); 65 kg lag zweimal unter 8 → 62,5×8', (await reihen14()) === '92,5×10 92,5×8 92,5×6 62,5×8', await reihen14());
   P.ok('Zeile „Empfehlung“ nennt Satz 1, nur Zahlen (v158)', (await emp()) === 'Empfehlung 92,5 kg × 10', await emp());
   /* Satz 1 wie empfohlen (10): Erwartung Satz 2 = 10 − (12 − 10) = 8, Satz 3 = 10 − (12 − 8) = 6: Die Empfehlungen bleiben. */
@@ -670,7 +664,6 @@ lauf(async () => {
   await ei.click('#es-close'); await bereich(ei, 'training'); await blattZu(ei); await ei.click('#v-training [data-k=\"start\"]'); await ei.waitForTimeout(300);
   /* Seit v139 mit gelernter Kurve: 45×5, dann 40×12 → k = (40·12 − 45·5) / (45 − 40) = 51, zur 30 gezogen (60 + 51) / 3 = 37.
      40 × (1 + 12/37) = 52,97 → (52,97 / 45 − 1) × 37 = 6,6 → 6; der führende mindestens 8 (bis v138 mit 30: 45×8, 45×7, 45×7). */
-  await ei.click('#l-items [data-la="menu"]');
   P.ok('Schritt geraten aus den Gewichten (5 kg): erster Satz oben → 45×8, 45×6, 45×6', (await reihen16()) === '45×8 45×6 45×6' && (await text(ei, '#l-items [data-la="schritt"]')) === 'Schritt 5 kg', (await reihen16()) + ' ' + (await text(ei, '#l-items [data-la="schritt"]')));
   await ei.click('#l-items [data-la="schritt"]'); await ei.waitForTimeout(80);
   const sl = await ei.evaluate(() => ({ liste: [...document.querySelectorAll('#z-list button')].map(b => b.textContent).join(' | '), wahl: (document.querySelector('#z-list [aria-pressed="true"]') || {}).textContent }));
