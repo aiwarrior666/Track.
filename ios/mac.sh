@@ -2,7 +2,7 @@
 # Track. mit deiner Apple-ID über Xcode aufs iPhone bringen (ab 2.0). Nur so geht Apple Health: AltStore lässt die Freigabe beim Signieren weg.
 # Läuft auf deinem Mac im Terminal, das iPhone per Kabel oder im selben WLAN:
 #   bash ~/GitHub/Track./ios/mac.sh           installieren oder erneuern (Daten bleiben)
-#   bash ~/GitHub/Track./ios/mac.sh selbst    der Mac erneuert ab jetzt von selbst (alle 6 Stunden nachsehen, erneuert ab 4 Tagen Alter, wenn das iPhone erreichbar ist)
+#   bash ~/GitHub/Track./ios/mac.sh selbst    der Mac erneuert ab jetzt von selbst (jede Stunde nachsehen; installiert, wenn es eine neue iPhone-App gibt oder die Installation 4 Tage alt ist, und das iPhone erreichbar ist)
 #   bash ~/GitHub/Track./ios/mac.sh aus       das wieder abschalten
 #   bash ~/GitHub/Track./ios/mac.sh xcode     nur das Projekt erzeugen und in Xcode öffnen (bauen dort mit ▶)
 # Mit kostenloser Apple-ID läuft Track. nach 7 Tagen ab, mit dem Entwickler-Konto nach einem Jahr; erneuern = dieses Skript noch einmal.
@@ -28,7 +28,7 @@ if [ "$WAS" = "selbst" ]; then
 <dict>
   <key>Label</key><string>de.trackapp.erneuern</string>
   <key>ProgramArguments</key><array><string>/bin/bash</string><string>$HIER/mac.sh</string><string>still</string></array>
-  <key>StartInterval</key><integer>21600</integer>
+  <key>StartInterval</key><integer>3600</integer>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>$HOME/Library/Logs/track-erneuern.log</string>
   <key>StandardErrorPath</key><string>$HOME/Library/Logs/track-erneuern.log</string>
@@ -38,7 +38,7 @@ if [ "$WAS" = "selbst" ]; then
 PLIST
   launchctl bootout "gui/$(id -u)" "$AUFGABE" 2>/dev/null || true
   launchctl bootstrap "gui/$(id -u)" "$AUFGABE"
-  sag "Eingerichtet: Der Mac sieht alle 6 Stunden nach und erneuert Track., sobald die Installation 4 Tage alt ist und das iPhone erreichbar ist."
+  sag "Eingerichtet: Der Mac sieht jede Stunde nach und installiert Track., sobald es eine neue iPhone-App gibt oder die Installation 4 Tage alt ist, und das iPhone erreichbar ist (Kabel oder selbes WLAN)."
   sag "Protokoll: ~/Library/Logs/track-erneuern.log"
   exit 0
 fi
@@ -48,17 +48,19 @@ if [ "$WAS" = "aus" ]; then
   sag "Abgeschaltet: Der Mac erneuert Track. nicht mehr von selbst."
   exit 0
 fi
-# still: Aufruf von launchd. Nur, wenn die letzte Installation mindestens 4 Tage alt ist; ohne iPhone in Reichweite still beenden.
-if [ "$WAS" = "still" ]; then
-  echo "--- $(date '+%d.%m.%Y %H:%M')"
-  ZULETZT=$(cat "$ORDNER/zuletzt" 2>/dev/null || echo 0)
-  if [ $(( $(date +%s) - ZULETZT )) -lt 345600 ]; then echo "Letzte Installation ist jünger als 4 Tage: nichts zu tun."; exit 0; fi
-fi
+[ "$WAS" = "still" ] && echo "--- $(date '+%d.%m.%Y %H:%M')"
 
 # ---------- Werkzeuge ----------
 xcode-select -p 2>/dev/null | grep -q "Xcode" || stopp "Xcode fehlt. Lade es aus dem App Store, öffne es einmal und stimme zu. Danach: sudo xcode-select -s /Applications/Xcode.app"
 # Neuester Stand von GitHub (nur wenn nichts von Hand geändert ist)
 if git -C .. rev-parse --git-dir > /dev/null 2>&1; then git -C .. pull --ff-only -q 2>/dev/null || echo "Hinweis: konnte den neuesten Stand nicht holen, baue mit dem vorhandenen."; fi
+# Stand der iPhone-App: letzter Commit unter ios/ (ohne dieses Skript). still (Aufruf von launchd) installiert nur, wenn er neu ist oder die letzte Installation 4 Tage alt ist;
+# ohne iPhone in Reichweite endet es still. Bis 3.12.2026 nur nach Alter: Eine neue iPhone-App kam erst nach bis zu 4 Tagen an.
+STAND=$(git -C "$HIER" log -1 --format=%H -- . ':(exclude)mac.sh' 2>/dev/null || true)
+if [ "$WAS" = "still" ]; then
+  ZULETZT=$(cat "$ORDNER/zuletzt" 2>/dev/null || echo 0)
+  if [ $(( $(date +%s) - ZULETZT )) -lt 345600 ] && [ "$STAND" = "$(cat "$ORDNER/stand" 2>/dev/null)" ]; then echo "Keine neue iPhone-App, Installation jünger als 4 Tage: nichts zu tun."; exit 0; fi
+fi
 XCODEGEN=$(command -v xcodegen || true)
 if [ -z "$XCODEGEN" ] && [ -x "$ORDNER/xcodegen/bin/xcodegen" ]; then XCODEGEN="$ORDNER/xcodegen/bin/xcodegen"; fi
 if [ -z "$XCODEGEN" ]; then
@@ -189,6 +191,7 @@ APP=build/mac/Build/Products/Release-iphoneos/Track.app
 sag "Auf das iPhone (bitte entsperrt lassen)"
 xcrun devicectl device install app --device "$GERAET" "$APP" > "$ORDNER/install.log" 2>&1 || { tail -15 "$ORDNER/install.log"; stopp "Installieren ging nicht. Ist das iPhone entsperrt und der Entwicklermodus an (Einstellungen → Datenschutz & Sicherheit)?"; }
 date +%s > "$ORDNER/zuletzt"
+[ -n "$STAND" ] && echo "$STAND" > "$ORDNER/stand"
 [ "$UDID" != "-" ] && echo "$UDID" > "$ORDNER/geraet"   # dieses iPhone ab jetzt merken (anderes: rm ~/.track/geraet)
 BIS=$(security cms -D -i "$APP/embedded.mobileprovision" 2>/dev/null | /usr/bin/python3 -c "import plistlib,sys; print(plistlib.loads(sys.stdin.buffer.read())['ExpirationDate'].strftime('%d.%m.%Y %H:%M'))" 2>/dev/null || echo "?")
 GESUND=$(codesign -d --entitlements - "$APP" 2>/dev/null | grep -c "healthkit" || true)
