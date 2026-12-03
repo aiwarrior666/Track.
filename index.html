@@ -1172,6 +1172,9 @@ input[type="text"],input[type="number"],input[type="date"],input[type="month"],i
 .pull-m svg{flex:none;width:14px;height:14px;color:var(--at);visibility:hidden}
 .pull-m [aria-checked="true"] svg{visibility:visible}
 .card.chart{overflow:visible}
+/* v205, sein Wort: „Gewicht links und dafür wie in meinen Beispielbildern smooth nach rechts, kein harter Cut“: Zahlen der Achse links, der Graph läuft bis an den rechten Kartenrand */
+.card.chart{padding-right:0}
+.card.chart>:not(svg){margin-right:12px}
 .o-seg{margin-top:6px}
 .o-seg .dim{font-weight:500}
 /* Was unter einer offenen Klappzeile steht und keine Zeile ist (Monate der Einträge, Kategorien): ein eigener Kasten, damit er auf- und zufahren kann; Abstände wie im Behälter darüber */
@@ -1360,12 +1363,13 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
 }
 /* Rekord als goldener Pokal ohne Wort (v203, sein Wort: „Pokal, aber ohne die Schrift, ich weiß dann schon, was es heißt“); am 1RM hängt er rechts daneben, ohne die Zahl zu verschieben */
 .pokal{width:1em;height:1em;flex:none;vertical-align:-.14em;color:var(--gold);margin:0 .3em 0 0}
-.lt-r .rm.rek{font-weight:inherit;color:var(--gold);position:relative}
+.lt-r .rm.rek,.gold,.fig b .gold{font-weight:inherit;color:var(--gold)}
+.lt-r .rm.rek{position:relative}
 .lt-r .rm.rek .pokal{position:absolute;top:50%;transform:translateY(-50%);width:13px;height:13px;margin-left:4px}
 small .pokal{margin:0 0 0 .3em}
 /* Zahlen in Karten, Listen und Kacheln: Monospace, normale Stärke */
-.fig b,.streak b,.kv b,.ov .v,.lt-r,.lt-r .pv,.zk,.z-out,.cd b,.entries b,.u-tab b{font-family:var(--mono);font-weight:400;letter-spacing:-.01em;word-spacing:-.15em}
-.hero h1 .num,.w-hero h1 .num{background:none;-webkit-text-fill-color:currentColor}   /* große Zahl über den Karten bleibt in der Titelschrift (sein Wort v201) */
+.fig b,.streak b,.kv b,.ov .v,.lt-r,.lt-r .pv,.zk,.z-out,.cd b,.entries b,.u-tab b,.cat b,.lastx .note b{font-family:var(--mono);font-weight:400;letter-spacing:-.01em;word-spacing:-.15em}
+.hero h1 .num,.w-hero h1 .num{background:none;-webkit-text-fill-color:currentColor;font-family:var(--display)}   /* große Zahl über den Karten bleibt in der Titelschrift (sein Wort v201) */
 .cat .track{height:4px}
 .ov .v small{font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit}
 .chart text{font-family:var(--mono)}
@@ -1818,7 +1822,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v204</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v205</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2228,7 +2232,7 @@ function kurve(p) {
   return d;
 }
 function chartSVG(pts, t0) {
-  const VW = 360, VH = 200, L = 4, R = 44, T = 12, B = 26;
+  const VW = 360, VH = 200, L = 34, R = 3, T = 12, B = 26;   // R 3: die Messpunkte am rechten Ende bleiben in der Karte
   const tMax = Math.max(t0, pts[pts.length - 1].t);
   let tMin = pts[0].t;
   if (tMax - tMin < 6) tMin = tMax - 6;
@@ -2247,7 +2251,7 @@ function chartSVG(pts, t0) {
   for (let i = 0; i <= steps; i++) {
     const v = lo + i * step;
     s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
-      '<text x="' + (VW - R + 6) + '" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
+      '<text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   }
   if (showGoal) s += '<line class="g-goal" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(W.goal)) + '" y2="' + f(Y(W.goal)) + '"/>' +
     '<text x="' + (L + 2) + '" y="' + f(Y(W.goal) - 5) + '">Ziel</text>';
@@ -2260,7 +2264,7 @@ function chartSVG(pts, t0) {
   const lab = t => t === t0 ? 'heute' : DF_SHORT.format(dayDate(t));
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + lab(tMin) + '</text>';
   if (tMax - tMin >= 14) { const tm = Math.round((tMin + tMax) / 2); s += '<text text-anchor="middle" x="' + f(X(tm)) + '" y="' + (VH - 6) + '">' + lab(tm) + '</text>'; }
-  s += '<text text-anchor="end" x="' + (VW - R) + '" y="' + (VH - 6) + '">' + lab(tMax) + '</text>';
+  s += '<text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + lab(tMax) + '</text>';
   return s + '</svg>';
 }
 
@@ -2628,20 +2632,20 @@ function laufSVG(ym, curYM) {
   if (!txIn(ym).length) return '';
   const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(ym) - 1), n = tage(ym), name = MONTHS[+ym.slice(5) - 1];
   const a = lauf(ym, ym === curYM ? +todayKey().slice(8) : n), b = txIn(vm).length ? lauf(vm, tage(vm)) : null;
-  const VW = 360, VH = 150, L = 8, R = 46, T0 = 12, B = 24, max = Math.max(n, b ? b.length - 1 : 0), f = x => x.toFixed(1);
+  const VW = 360, VH = 150, L = 46, R = 0, T0 = 12, B = 24, max = Math.max(n, b ? b.length - 1 : 0), f = x => x.toFixed(1);
   let lo = Math.min(0, ...a, ...(b || [])), hi = Math.max(0, ...a, ...(b || []));
   if (hi - lo < 10000) hi = lo + 10000;
   const step = [2500, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000].find(x => x >= (hi - lo) / 3) || 10000000;
   lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const X = d => L + d / max * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B), geld = v => (v < 0 ? '−' : '') + eur0(v);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Übrig im Lauf des Monats"' + scrubAttr(a.map((v, d) => [X(d), Y(v), (d ? d + '. ' + name : 'Anfang ' + name) + ' · ' + geld(v) + ' €'])) + '>';
-  for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="' + (VW - R + 8) + '" y="' + f(Y(v) + 4) + '">' + geld(v) + '</text>';
+  for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + geld(v) + '</text>';
   if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
   const line = kurve(a.map((v, d) => [X(d), Y(v)])), ex = f(X(a.length - 1)), ey = f(Y(a[a.length - 1])), base = VH - B;
   /* Die Fläche erst ab vier Tagen: Am Monatsanfang wäre sie nur ein schmaler, heller Streifen am linken Rand (v167) */
   s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/>' : '') + '<path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
   s += '<circle class="g-halo" cx="' + ex + '" cy="' + ey + '" r="9"/><circle class="g-end" cx="' + ex + '" cy="' + ey + '" r="4.5"/>';
-  s += '<text x="' + L + '" y="' + (VH - 6) + '">1.</text><text text-anchor="middle" x="' + f(X(15)) + '" y="' + (VH - 6) + '">15.</text><text text-anchor="end" x="' + f(X(max)) + '" y="' + (VH - 6) + '">' + max + '.</text>';
+  s += '<text x="' + L + '" y="' + (VH - 6) + '">1.</text><text text-anchor="middle" x="' + f(X(15)) + '" y="' + (VH - 6) + '">15.</text><text text-anchor="end" x="' + f(Math.min(X(max), VW - 14)) + '" y="' + (VH - 6) + '">' + max + '.</text>';
   return s + '</svg><p class="g-cap">Übrig im Lauf des Monats' + (b ? '<span><i></i>' + MONTHS[+vm.slice(5) - 1] + '</span>' : '') + '</p>';
 }
 const heroM = (label, bal, sub) => '<section class="hero w-hero"><p class="date">' + label + '</p><h1' + (minus(bal) ? ' class="neg"' : '') + '><span class="num">' + minus(bal) + eur0(bal) + '</span><span class="unit">€</span></h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</section>';
@@ -2687,7 +2691,7 @@ function monthHTML(curYM) {
 }
 
 function yearSVG(ms, hl) {
-  const VW = 360, VH = 170, L = 4, R = 46, T = 10, B = 22;
+  const VW = 360, VH = 170, L = 46, R = 14, T = 10, B = 22;
   let lo = 0, hi = 0;
   ms.forEach(s => { if (s) { lo = Math.min(lo, s.bal); hi = Math.max(hi, s.bal); } });
   if (hi - lo < 10000) hi = lo + 10000;
@@ -2695,7 +2699,7 @@ function yearSVG(ms, hl) {
   lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const Y = v => T + (hi - v) / (hi - lo) * (VH - T - B), slot = (VW - L - R) / 12, bw = slot * 0.56, f = n => n.toFixed(1);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Bilanz pro Monat"' + scrubAttr(ms.map((m, i) => m ? [L + slot * (i + 0.5), Math.min(Y(m.bal), Y(0)), MONTHS[i] + ' · ' + (m.bal < 0 ? '−' : '+') + eur0(m.bal) + ' €'] : null).filter(Boolean), 'balken') + '>';
-  for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="' + (VW - R + 6) + '" y="' + f(Y(v) + 4) + '">' + (v < 0 ? '−' : '') + eur0(v) + '</text>';
+  for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + (v < 0 ? '−' : '') + eur0(v) + '</text>';
   ms.forEach((m, i) => {
     const cx = L + slot * (i + 0.5);
     if (m) { const y = Y(m.bal), y0 = Y(0), hgt = Math.max(1.5, Math.abs(y - y0)); s += balken((m.bal < 0 ? 'g-neg' : 'g-pos') + (hl < 0 || i === hl ? ' jetzt' : ''), cx - bw / 2, m.bal < 0 ? y0 : y0 - hgt, bw, hgt, m.bal < 0); }
@@ -2989,7 +2993,7 @@ function runSVG(runs, metric) {
   const pts = runs.filter(r => metric === 'pace' || r.eff != null).slice(-12);
   if (pts.length < 2) return '';
   const val = r => metric === 'pace' ? -r.pace : r.eff, steps = metric === 'pace' ? [5, 10, 15, 30, 60, 120, 300] : [0.02, 0.05, 0.1, 0.2, 0.5, 1];
-  const VW = 360, VH = 180, L = 8, R = 44, T0 = 12, B = 26;
+  const VW = 360, VH = 180, L = 44, R = 0, T0 = 12, B = 26;
   let lo = Infinity, hi = -Infinity;
   pts.forEach(r => { lo = Math.min(lo, val(r)); hi = Math.max(hi, val(r)); });
   if (hi - lo < steps[0]) { const mid = (hi + lo) / 2; lo = mid - steps[0] / 2; hi = mid + steps[0] / 2; }
@@ -3001,12 +3005,12 @@ function runSVG(runs, metric) {
   const n = Math.round((hi - lo) / step);
   for (let i = 0; i <= n; i++) {
     const v = lo + i * step;
-    s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="' + (VW - R + 8) + '" y="' + f(Y(v) + 4) + '">' + (metric === 'pace' ? fmtPace(-v) : kg(v, 2)) + '</text>';
+    s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + (metric === 'pace' ? fmtPace(-v) : kg(v, 2)) + '</text>';
   }
   const line = kurve(pts.map((r, i) => [X(i), Y(val(r))])), ex = f(X(pts.length - 1)), ey = f(Y(val(pts[pts.length - 1])));
   s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
   s += '<circle class="g-halo" cx="' + ex + '" cy="' + ey + '" r="9"/><circle class="g-end" cx="' + ex + '" cy="' + ey + '" r="4.5"/>';
-  s += '<text x="' + L + '" y="' + (VH - 6) + '">' + dRow(pts[0].d) + '</text><text text-anchor="end" x="' + (VW - R) + '" y="' + (VH - 6) + '">' + dRow(pts[pts.length - 1].d) + '</text>';
+  s += '<text x="' + L + '" y="' + (VH - 6) + '">' + dRow(pts[0].d) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + dRow(pts[pts.length - 1].d) + '</text>';
   return s + '</svg>';
 }
 /* Auswahlmenü wie in iOS (v152): ein Knopf mit dem Gewählten und einem Pfeil; ein Tipp klappt darunter eine Liste auf (deckend, weil sie mitscrollt: kein Milchglas),
@@ -3030,14 +3034,14 @@ function balken(cls, x, y, w, h, ab) {
   return '<path class="' + cls + '" data-bx="' + f(x + w / 2) + '" d="' + d + '"/>';
 }
 function kmBarsSVG(vals, label, hl, fmtV) {
-  const VW = 360, VH = 170, L = 4, R = 40, T0 = 10, B = 22;
+  const VW = 360, VH = 170, L = 40, R = 14, T0 = 10, B = 22;
   let hi = Math.max.apply(null, vals.concat([5]));
   const step = [2, 5, 10, 20, 25, 50, 100, 200, 500].find(x => x >= hi / 3) || 1000;
   hi = Math.ceil(hi / step - 1e-9) * step;
   const Y = v => T0 + (hi - v) / hi * (VH - T0 - B), slot = (VW - L - R) / 12, bw = slot * 0.56, f = n => n.toFixed(1);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + (label || 'Kilometer pro Monat') + '"' +
     scrubAttr(vals.map((v, i) => v > 0 ? [L + slot * (i + 0.5), Y(v), MONTHS[i] + ' · ' + (fmtV ? fmtV(v) : label ? v + (v === 1 ? ' Einheit' : ' Einheiten') : kg(v, 1) + ' km')] : null).filter(Boolean), 'balken') + '>';
-  for (let v = 0; v <= hi + 1e-9; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="' + (VW - R + 6) + '" y="' + f(Y(v) + 4) + '">' + v + '</text>';
+  for (let v = 0; v <= hi + 1e-9; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + v + '</text>';
   vals.forEach((v, i) => {
     const cx = L + slot * (i + 0.5);
     if (v > 0) { const hgt = Math.max(1.5, Y(0) - Y(v)); s += balken('g-pos' + (hl < 0 || i === hl ? ' jetzt' : ''), cx - bw / 2, Y(0) - hgt, bw, hgt); }
@@ -3468,12 +3472,11 @@ function exJahr(mo, y) {
 const monText = m => !m ? null : m.p != null ? pDelta(m.p) : m.pause ? { t: 'nach Pause', c: '' } : null;
 const nivText = m => kg(m.niv * 100) + ' %';
 const monWert = m => m.w ? 'Ø ' + rmL() + ' ' + kg(rmF(m.v)) + ' kg' : 'Ø ' + kg(m.v) + ' Wdh';
-/* Einheitswert gegen die Einheit davor in kg (im gewählten Kennwert), ohne Gewicht in Wdh: „+0,4 kg ↑“ */
+/* Einheitswert gegen die Einheit davor in Prozent (v205, sein Wort: „warum steht + kg? will da Prozent Verbesserung“; bis v204 „+0,4 kg ↑“). Ohne Gewicht die Wdh, ebenfalls in Prozent. */
 function einDelta(a, b) {
   if (!b) return { t: 'Erste Einheit', c: '' };
-  const x = kScore(a.sets, a.bw), y = kScore(b.sets, b.bw); if (x.w !== y.w) return null;
-  const d = x.w ? rmF(x.v - y.v) : x.v - y.v;
-  return Math.abs(d) < 0.05 ? { t: 'gleich', c: '' } : { t: (d > 0 ? '+' : '−') + (x.w ? kg(Math.abs(d)) + ' kg ' : Math.abs(d) + ' Wdh ') + (d > 0 ? '↑' : '↓'), c: d > 0 ? 'up' : 'down' };
+  const x = kScore(a.sets, a.bw), y = kScore(b.sets, b.bw);
+  return x.w === y.w && y.v > 0 ? pDelta(x.v / y.v - 1) : null;
 }
 /* Sätze, die besser waren als derselbe Satz beim letzten Mal dieser Übung: mehr Gewicht, oder bei gleichem Gewicht mehr Wiederholungen. n = besser, von = Sätze mit Vergleich.
    Sein Wunsch (24.11.) statt des bewegten Gewichts: „lieber Anzahl Sätze, in denen ich besser war“. */
@@ -4299,7 +4302,7 @@ $('#k-del').addEventListener('click', () => {
    slots (v202): feste Plätze auf der x-Achse mit ihren Namen (z. B. zwölf Monate); jeder Punkt trägt dann i = seinen Platz. Leere Plätze sind Lücken: Die Linie wird dort nicht verbunden. */
 function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
   const fd = fmtD || dRow;
-  const VW = 360, VH = 160, L = 8, R = 44, T0 = 12, B = 26;
+  const VW = 360, VH = 160, L = 44, R = 0, T0 = 12, B = 26;
   let lo = Infinity, hi = -Infinity;
   pts.forEach(q => { lo = Math.min(lo, q.v); hi = Math.max(hi, q.v); });
   if (hi - lo < steps[0]) { const mid = (hi + lo) / 2; lo = mid - steps[0] / 2; hi = mid + steps[0] / 2; }
@@ -4308,7 +4311,7 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
   const t0 = pts[0].x, tn = pts[pts.length - 1].x, X = i => L + (slots ? pts[i].i / (slots.length - 1) : t0 != null && tn > t0 ? (pts[i].x - t0) / (tn - t0) : i / (pts.length - 1)) * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B), f = n => n.toFixed(1), base = VH - B;
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + label + '"' + scrubAttr(pts.map((q, i) => [X(i), Y(q.v), fd(q.d) + ' · ' + fmtV(q.v) + ' ' + unit])) + '>';
   const n = Math.round((hi - lo) / step);
-  for (let i = 0; i <= n; i++) { const v = lo + i * step; s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="' + (VW - R + 8) + '" y="' + f(Y(v) + 4) + '">' + fmtV(v) + '</text>'; }
+  for (let i = 0; i <= n; i++) { const v = lo + i * step; s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + fmtV(v) + '</text>'; }
   const ex = f(X(pts.length - 1)), ey = f(Y(pts[pts.length - 1].v));
   if (slots) {   // je zusammenhängender Strecke eine Linie, einzelne Monate als Punkt; keine Fläche, sie würde die Lücken überbrücken
     const st = []; pts.forEach((q, i) => { const l = st[st.length - 1]; if (l && pts[l[l.length - 1]].i === q.i - 1) l.push(i); else st.push([i]); });
@@ -4320,7 +4323,7 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
     s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
   }
   s += '<circle class="g-halo" cx="' + ex + '" cy="' + ey + '" r="9"/><circle class="g-end" cx="' + ex + '" cy="' + ey + '" r="4.5"/>';
-  s += '<text x="' + L + '" y="' + (VH - 6) + '">' + (slots ? slots[0] : fd(pts[0].d)) + '</text><text text-anchor="end" x="' + (VW - R) + '" y="' + (VH - 6) + '">' + (slots ? slots[slots.length - 1] : fd(pts[pts.length - 1].d)) + '</text>';
+  s += '<text x="' + L + '" y="' + (VH - 6) + '">' + (slots ? slots[0] : fd(pts[0].d)) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + (slots ? slots[slots.length - 1] : fd(pts[pts.length - 1].d)) + '</text>';
   return s + '</svg>';
 }
 /* Verlauf einer Übung als Bausteine: Kennzahlen (auch im laufenden Training), Graph und Einheiten (im Blatt der Übung). full = Einheiten, alt nach neu */
@@ -4353,14 +4356,16 @@ function exChartHTML(full, all) {
 }
 /* Tabelle der Sätze einer Einheit, wie in „Letztes Mal“ */
 /* vor (v200): die Einheit davor, dann steht hinter jedem Satz besser, gleich oder schwächer in Prozent (satzP); di = Dropsatz dieser Einheit */
-const setsTable = (sets, bw, vor, di) => '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (sets.some(s => s[0] + (bw || 0) > 0) ? rmL() : '') + '</span></div>' +
-  sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span><span>' + (s[0] ? kgn(s[0]) : '–') + '</span><span>' + s[1] + '</span><span class="rm' + (vor ? satzK(satzP(s, j, di, vor)) : '') + '">' + rmText(rm1(s[0] + (bw || 0), s[1])) + '</span></div>').join('') + '</div>';
+/* rj (v205): Satz mit dem Rekord dieser Einheit, sein 1RM golden mit Pokal wie im laufenden Training (nur bei einem Rekord über alle Einheiten davor) */
+const rekJ = (sets, bw) => { const q = kScore(sets, bw); return sets.findIndex(s => q.w ? Math.abs(rm1(s[0] + (bw || 0), s[1]) - q.v) < 1e-9 : s[1] === q.v); };
+const setsTable = (sets, bw, vor, di, rj) => '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (sets.some(s => s[0] + (bw || 0) > 0) ? rmL() : '') + '</span></div>' +
+  sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span><span>' + (s[0] ? kgn(s[0]) : '–') + '</span><span>' + s[1] + '</span><span class="rm' + (j === rj ? ' rek' : vor ? satzK(satzP(s, j, di, vor)) : '') + '">' + rmText(rm1(s[0] + (bw || 0), s[1])) + (j === rj ? POKAL : '') + '</span></div>').join('') + '</div>';
 const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : ''; return dRow(d) + (pn ? ' · ' + esc(pn) : ''); };
 /* Einheiten von neu nach alt, jede als Karte mit der Veränderung zur Einheit davor */
 /* v193 vorne Prozent; seit v202 (seine Vorgabe 3.12.) der Einheitswert gegen die Einheit davor in kg („+0,4 kg ↑“, bei der ersten „Erste Einheit“), klein dahinter weiter die Sätze */
 const exRows = full => full.map((x, i) => ({ x, vor: i ? full[i - 1] : null, d: i ? satzText(setsBesser(x, full[i - 1])) : null, p: einDelta(x, full[i - 1]), rec: !!recOf(x.sets, full.slice(0, i), x.bw) })).reverse();
 const pSatz = (p, d, vor) => p && p.t !== 'gleich' ? '<b class="' + p.c + '">' + (vor || '') + p.t + (d ? '<small>' + d.t + '</small>' : '') + '</b>' : d ? '<b class="' + d.c + '">' + (vor || '') + d.t + '</b>' : vor ? '<b>' + vor + '</b>' : '';
-const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + pSatz(o.p, o.d, o.rec ? POKAL : '') + '</p>' + setsTable(o.x.sets, o.x.bw, o.vor, o.x.di) + '</div>';
+const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + pSatz(o.p, o.d) + '</p>' + setsTable(o.x.sets, o.x.bw, o.vor, o.x.di, o.rec ? rekJ(o.x.sets, o.x.bw) : -1) + '</div>';
 /* Recap einer Übung für den gewählten Monat oder das Jahr (xMode, xYM, xYear): Verbesserung, bester Stand, Einheiten; im Monat die Einheiten, im Jahr die Monate */
 function exRecapHTML(full) {
   const curYM = todayKey().slice(0, 7), year = xMode === 'year', pre = year ? String(xYear) : xYM;
@@ -4371,7 +4376,7 @@ function exRecapHTML(full) {
   const tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–';
   if (!year) {   // Monat (v202): Veränderung oder „nach Pause“, Niveau, Monatswert; darunter die Einheiten
     const m = exMonat(mo, xYM);
-    h += '<div class="figs">' + fig(tx(monText(m)), '', 'Verbesserung') + fig(m ? kg(m.niv * 100) : '–', '%', 'Niveau' + (m && m.rek ? POKAL : '')) + fig(m ? kg(m.w ? rmF(m.v) : m.v) : '–', m && m.w ? 'kg' : 'Wdh', 'Ø ' + (m && m.w ? rmL() : 'Wdh')) + '</div>';
+    h += '<div class="figs">' + fig(tx(monText(m)), '', 'Verbesserung') + fig(m ? (m.rek ? '<span class="gold">' + kg(m.niv * 100) + '</span>' : kg(m.niv * 100)) : '–', '%', 'Niveau' + (m && m.rek ? POKAL : '')) + fig(m ? kg(m.w ? rmF(m.v) : m.v) : '–', m && m.w ? 'kg' : 'Wdh', 'Ø ' + (m && m.w ? rmL() : 'Wdh')) + '</div>';
     return h + '<div class="xh">' + exRows(full).filter(o => o.x.d.slice(0, 7) === xYM).map(exCard).join('') + '</div>';
   }
   /* Jahr: bester Monat gegen den besten des Vorjahrs, Linie der Monatswerte (leere Monate sind Lücken), dann die Monate; ein Tipp springt in den Monat */
