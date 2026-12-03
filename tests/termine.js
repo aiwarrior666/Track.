@@ -291,6 +291,17 @@ lauf(async () => {
   await page.reload(); await page.waitForTimeout(300);
   h = await heute(page);
   p.ok('Nach dem Neustart steht die Liste sofort da', h.length === 3 && h[1].startsWith('Zahnarzt'), JSON.stringify(h));
+  /* v197: Gemerkt ist nur ein Ausschnitt (eine Woche zurück bis drei Monate voraus), die iPhone-App liefert zwei Jahre. Bis v196 galt das als Änderung, und Heute wurde bei jedem Öffnen ein zweites Mal gezeichnet.
+     Jetzt bleibt Heute stehen, wenn sich im Ausschnitt nichts geändert hat; der Termin außerhalb (Abgabe am 12.3.2027) steht trotzdem im Kalender. Ein neuer Termin im Ausschnitt zeichnet wie bisher. */
+  await page.evaluate(() => { document.querySelector('#v-heute .entries').dataset.alt = '1'; });
+  await an(page);
+  const steht = await page.evaluate(() => !!document.querySelector('#v-heute .entries[data-alt]'));
+  await page.evaluate(() => { const b = document.createElement('button'); b.dataset.h = 'kaltag'; b.dataset.v = '2027-03-12'; document.querySelector('#v-heute').appendChild(b); b.click(); });
+  await page.waitForTimeout(150);
+  const fern = await text(page, '#csheet'); await zu(page);
+  await an(page, LISTE.concat([{ id: 'n', s: um(0, 18), e: um(0, 19), t: 'Kino', w: 1, k: 'Neu', f: '#FF3B30' }]));
+  h = await heute(page);
+  p.ok('Neustart (v197): dieselben Termine von der iPhone-App zeichnen Heute nicht neu, der Kalender kennt auch den fernen Termin, ein neuer Termin erscheint', steht && fern.includes('Abgabe') && h.some(x => x.includes('Kino')), steht + ' / ' + fern.includes('Abgabe') + ' / ' + JSON.stringify(h));
   /* Die Auskunft sagt: Erlaubnis entzogen → nichts mehr zu sehen, nichts mehr gemerkt */
   await ruf(page, 'info', { app: '1.3', kalender: 'nein' });
   p.ok('Erlaubnis entzogen: Liste weg, auch aus dem Merker', !(await heute(page)).length && (await page.evaluate(() => JSON.parse(localStorage.getItem('takt.termine')).liste.length)) === 0);

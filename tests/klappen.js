@@ -476,6 +476,15 @@ lauf(async () => {
      Nachgestellt: Kopfzeile und Leiste wachsen nach dem Zeichnen um diese Ränder. Die Karten teilen sich den Platz von selbst neu auf. */
   const f4 = await fuell(844, true);
   P.ok('Heute (v196): kommen die Ränder des iPhones erst nach dem Zeichnen, passen sich die Karten von selbst an (nichts zu scrollen)', f4.scroll === 0 && f4.rest >= 0 && f4.rest <= 8, JSON.stringify(f4));
+  /* v197, sein Wort am 3.12. („besteht immer noch“): Mit echten Rändern (env(safe-area-inset-…), über den Test-Browser gestellt) und in der iPhone-App: Ein Start mit Rändern merkt sie;
+     beim nächsten Start liefert iOS sie erst nach dem Laden (erst 0, dann 47 und 34 px). Kartenhöhe, Kopfzeile und Lage der Karten ändern sich dabei nicht mehr. Bis v196: Karten schrumpften, Seite rutschte 47 px. */
+  { const o = await oeffnen({ daten: hdOffen, uhr: new Date(2026, 10, 15, 12), hoehe: 844, skript: () => { window.webkit = { messageHandlers: { track: { postMessage() {} } } }; } });
+    const cdp = await o.ctx.newCDPSession(o.page), rand = (top, bottom) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } });
+    const mass = () => o.page.evaluate(() => { const v = document.querySelector('#v-heute'); return [v.style.getPropertyValue('--oh'), Math.round(document.querySelector('.top').getBoundingClientRect().height), Math.round(v.querySelector('.ovs').getBoundingClientRect().top), localStorage.getItem('takt.rand')].join(' '); });
+    await rand(47, 34); await o.page.reload(); await o.page.waitForTimeout(300);
+    await rand(0, 0); await o.page.reload(); await o.page.waitForTimeout(300);
+    const vor = await mass(); await rand(47, 34); await o.page.waitForTimeout(200); const nach = await mass(); await o.browser.close();
+    P.ok('Heute (v197): kommen die echten Ränder des iPhones erst nach dem Laden, steht schon alles richtig (gemerkt vom letzten Start), nichts springt', vor === nach && vor.endsWith(' 47,34'), vor + ' → ' + nach); }
   P.ok('Heute (v196): bei 390 px ist keine Unterzeile einer Karte abgeschnitten („heute offen“ statt „heute noch nicht gewogen“)', !f4.kurz && f4.gew.endsWith('· heute offen'), f4.gew + ' / ' + f4.kurz);
   await q8.click('#v-heute .ov[data-teil="uni"]'); const neu8 = await q8.evaluate(() => document.querySelector('#v-routinen').classList.contains('neu')); await w8();
   P.ok('Tipp auf „Uni“ öffnet den Planer im Teil Uni; oben steht „Planer.“', (await q8.isVisible('#v-routinen')) && (await text(q8, '#r-subs [aria-pressed="true"]')) === 'Uni' && (await text(q8, '.mark')) === 'Planer.' && (await text(q8, '#n-main .hero')).includes('3 von 18 Terminen'));

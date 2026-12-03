@@ -46,7 +46,7 @@
      Überschriften und Zahlen in der Titelschrift, Aktionen in einem Verlauf von --accent-deep nach --accent2. Grün und Rot nur für besser bzw. schlechter. Layout: eine Spalte in Telefonbreite. */
   --bg:#EEF1F8;
   --glass:rgba(255,255,255,.66); --glass-sel:rgba(15,23,42,.07);
-  --rand-a:inset 0 0 0 .5px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(15,23,42,.04),0 10px 24px -14px rgba(15,23,42,.16); --rand-s:inset 0 0 0 .5px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.9); --rand:var(--rand-a); --tab-cut:#E4E8F2; --unten:max(8px,calc(env(safe-area-inset-bottom,0px) - 14px));
+  --rand-a:inset 0 0 0 .5px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(15,23,42,.04),0 10px 24px -14px rgba(15,23,42,.16); --rand-s:inset 0 0 0 .5px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.9); --rand:var(--rand-a); --tab-cut:#E4E8F2; --ro:max(env(safe-area-inset-top,0px),var(--ro-m,0px)); --ru:max(env(safe-area-inset-bottom,0px),var(--ru-m,0px)); --unten:max(8px,calc(var(--ru) - 14px));
   --sheet:rgba(240,243,250,.86); --sheet-fest:#E2E6F0;
   --surface:#FFFFFF;
   --fill:#E6EAF3;
@@ -141,11 +141,11 @@ button:disabled{cursor:default;opacity:.4}
 :focus-visible{outline:2px solid var(--at);outline-offset:2px}
 dialog:focus,dialog:focus-visible{outline:none}
 
-.app{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(82px + var(--unten));display:flex;flex-direction:column;gap:22px;min-height:100%}
+.app{max-width:480px;margin:0 auto;padding:calc(12px + var(--ro)) 16px calc(82px + var(--unten));display:flex;flex-direction:column;gap:22px;min-height:100%}
 
 /* Kopfzeile: deckend, ohne Weichzeichner. Ein durchscheinender Kopf mit backdrop-filter wurde auf dem iPhone beim Scrollen selbst unscharf.
    Sie zeichnet dasselbe Licht wie die Seite (--amb) und wird auf den letzten 18 px über eine Maske ausgeblendet. */
-.top{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;margin:calc(-12px - env(safe-area-inset-top,0px)) -16px 0;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--amb),var(--bg);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent);pointer-events:none}
+.top{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;margin:calc(-12px - var(--ro)) -16px 0;padding:calc(10px + var(--ro)) 16px 10px;background:var(--amb),var(--bg);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent);pointer-events:none}
 .top>*{pointer-events:auto}
 .mark{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em}
 /* Großer Titel (v106): Scrollt die Seite, wird er klein und gleitet in die Mitte der Kopfzeile, wie in iOS (titelKlein()). Die Kopfzeile behält ihre Höhe: Nichts darunter verschiebt sich. */
@@ -351,8 +351,8 @@ svg.scrub{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-t
 .tabs-in{grid-template-columns:repeat(var(--n,5),1fr);max-width:min(452px,calc(var(--n,5) * 96px + 10px))}   /* --n = Zahl der eingeschalteten Bereiche (leiste()); mit weniger Bereichen wird die Kapsel schmaler, statt die Knöpfe zu strecken */
 .tab[hidden]{display:none}
 body.solo .tabs{display:none}
-body.solo .app{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-body.solo .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+body.solo .app{padding-bottom:calc(24px + var(--ru))}
+body.solo .toast{bottom:calc(16px + var(--ru))}
 .chips[hidden]{display:none}
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .seg2.three{grid-template-columns:repeat(3,1fr)}
@@ -571,7 +571,7 @@ button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100
 /* Kompakt: kleine Schrift und enge Abstände, viel auf einen Blick. Tippflächen bleiben mindestens 40 px hoch, Eingabefelder mindestens 16 px Schrift (darunter zoomt iOS beim Antippen hinein). */
 body{font-size:14px}
 .app,.view{gap:12px}
-.top{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:20px;margin-bottom:-14px}
+.top{padding-top:calc(6px + var(--ro));padding-bottom:20px;margin-bottom:-14px}
 .add{width:30px;height:30px;position:relative}
 .add::after{content:"";position:absolute;inset:-7px}
 .add svg{width:14px;height:14px}
@@ -701,7 +701,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .cd.now b{color:var(--at);font-weight:700}
 .cd.sel b{background:var(--ink);color:var(--bg)}
 .cd:disabled{opacity:.28}
-.cs-day{flex:none;max-height:42%;overflow-y:auto;border-top:.5px solid var(--line);padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.cs-day{flex:none;max-height:42%;overflow-y:auto;border-top:.5px solid var(--line);padding:12px 16px calc(14px + var(--ru));display:flex;flex-direction:column;gap:8px}
 .cs-day h3{margin:0;font-size:15px;font-weight:700}
 .cs-day .note{margin:0}
 .cs-day .entries .l small{line-height:1.45;margin-top:2px}
@@ -715,7 +715,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .cs-akt button{position:relative;width:48px;height:44px;border:0;background:none;color:var(--ink);display:grid;place-items:center}
 .cs-akt svg{width:20px;height:20px}
 #cs-today{justify-self:end}
-#csheet.ios{width:100%;max-width:480px;height:100%;max-height:none;margin:0 auto;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding-top:env(safe-area-inset-top,0px)}
+#csheet.ios{width:100%;max-width:480px;height:100%;max-height:none;margin:0 auto;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding-top:var(--ro)}
 #csheet.ios::before{display:none}
 #csheet.ios::backdrop{background:rgba(238,241,248,.9);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6)}
 #csheet.ios .cs-top{grid-template-columns:auto 1fr auto;gap:8px;padding:8px 14px 2px}
@@ -738,12 +738,12 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .cs-q input{flex:1;min-width:0;border:0;background:none;padding:0;color:var(--ink);font-size:17px;-webkit-appearance:none;appearance:none;outline:none;box-shadow:none}
 .cs-q input::-webkit-search-cancel-button{display:none}
 #csheet.such .cs-top,#csheet.such .cs-wd,#csheet.such .cs-body,#csheet.such .cs-day,#csheet.such .cs-heute{display:none}
-.cs-such{flex:1;min-height:0;overflow-y:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.cs-such{flex:1;min-height:0;overflow-y:auto;padding:4px 16px calc(24px + var(--ru))}
 .cs-such h4{margin:16px 4px 6px;font-size:13px;font-weight:600;color:var(--muted)}
 .cs-such .note{margin:18px 4px}
-.cs-heute{position:absolute;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:var(--rand-a);color:var(--ink);font-size:16px;font-weight:500}
+.cs-heute{position:absolute;left:16px;bottom:calc(16px + var(--ru));z-index:3;height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:var(--rand-a);color:var(--ink);font-size:16px;font-weight:500}
 #csheet:not(.ios) .cs-heute{display:none}
-#csheet.ios .cs-body{padding:0 0 calc(100px + env(safe-area-inset-bottom,0px))}
+#csheet.ios .cs-body{padding:0 0 calc(100px + var(--ru))}
 #csheet.ios .cs-day{display:none}
 #csheet.ios .cm{padding-top:18px}
 #csheet.ios .cgrid{row-gap:0;grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -789,7 +789,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .tv-gp .kf svg{width:10px;height:10px}
 .tv-gp span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-.tl-in{position:relative;height:var(--tlh,888px);margin-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.tl-in{position:relative;height:var(--tlh,888px);margin-bottom:calc(84px + var(--ru))}
 .tl-h{position:absolute;left:62px;right:0;height:0;border-top:.5px solid var(--line)}
 .tl-h span{position:absolute;right:calc(100% + 9px);top:-7.5px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tl-h.weg span{visibility:hidden}
@@ -821,7 +821,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #lsheet::before{display:none}
 #lsheet::backdrop{background:rgba(238,241,248,.8);-webkit-backdrop-filter:blur(36px) saturate(1.7);backdrop-filter:blur(36px) saturate(1.7)}
 @media (prefers-color-scheme:dark){#lsheet::backdrop{background:rgba(22,22,24,.66)}#csheet.ios::backdrop{background:rgba(8,8,9,.86)}:root[data-grund="nacht"] #lsheet::backdrop{background:rgba(14,18,34,.66)}:root[data-grund="nacht"] #csheet.ios::backdrop{background:rgba(6,9,18,.86)}}
-#lform{gap:14px;min-height:100%;padding:calc(8px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#lform{gap:14px;min-height:100%;padding:calc(8px + var(--ro)) 16px calc(16px + var(--ru))}
 .l-grab{flex:none;align-self:center;width:36px;height:5px;border-radius:3px;background:var(--fill)}
 #lsheet .sh-head h2{font-size:15px}
 .l-fuss{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:4px}
@@ -1345,6 +1345,11 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
   .l-resv,.l-resv-in,.toast,.toast>*{animation:none}
 }
 </style>
+<script>
+/* Ränder für Notch und Home-Balken (v197): Die iPhone-App liefert sie erst, nachdem die Seite geladen ist; bis dahin lag alles 47 px zu hoch und die Karten auf Heute schrumpften sichtbar.
+   Deshalb gelten bis dahin die Ränder vom letzten Start (gemerkt in randMerk()), gesetzt vor dem ersten Bild. Nur in der iPhone-App: Sie steht immer hochkant. */
+try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getItem('takt.rand') || '').split(','), rs = document.documentElement.style; rs.setProperty('--ro-m', (parseFloat(rand[0]) || 0) + 'px'); rs.setProperty('--ru-m', (parseFloat(rand[1]) || 0) + 'px'); } } catch (e) {}
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
@@ -1739,7 +1744,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v196</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v197</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5254,10 +5259,8 @@ const kalKann = () => !!HUELLE && !!(hInfo.kalender || kal.recht);   // die iPho
 const kalAn = () => kalKann() && E.kal !== 0;                         // und er ist in den Einstellungen nicht abgeschaltet
 const kalDa = () => kalAn() && kal.recht === 'an';                    // und iOS erlaubt den Zugriff
 /* Gemerkt wird nur, was Heute beim Öffnen braucht: eine Woche zurück bis gut drei Monate voraus */
-function kalMerk() {
-  const von = Date.now() - 7 * 864e5, bis = Date.now() + 92 * 864e5;
-  try { localStorage.setItem(KAL_LS, JSON.stringify({ recht: kal.recht, kals: kal.kals, liste: kal.liste.filter(x => !x.neu && x.e >= von && x.s <= bis).slice(0, 600) })); } catch (e) {}
-}
+const kalKurz = l => { const von = Date.now() - 7 * 864e5, bis = Date.now() + 92 * 864e5; return l.filter(x => !x.neu && x.e >= von && x.s <= bis).slice(0, 600); };
+function kalMerk() { try { localStorage.setItem(KAL_LS, JSON.stringify({ recht: kal.recht, kals: kal.kals, liste: kalKurz(kal.liste) })); } catch (e) {} }
 /* Ein gerade gelöschter Termin steht noch im Kalender, solange „Rückgängig“ angeboten wird (kalWeg); gezeigt wird er schon nicht mehr */
 /* Ausgeschaltete Kalender (v148, sein Wort 28.11.: „entferne alle Kalender bis auf [seine drei]“): ihre Termine fehlen überall in Track. (Heute, Kalender, Suche,
    seit der iPhone-App 1.7 auch im großen Widget) und sie stehen beim Eintragen nicht zur Wahl. In Apples Kalender bleibt alles, wie es ist. */
@@ -5805,7 +5808,18 @@ addEventListener('resize', heuteFuellen);
    Ein ResizeObserver misst neu, bevor das Bild gezeichnet wird, sobald sich die Seite in der Größe ändert; dazu einmal, wenn die Schrift geladen ist (v185).
    v196, sein Video vom 3.12. („passiert immer noch“): Die Seite blieb gleich groß, aber die Ränder für Notch und Home-Balken (env(safe-area-inset-…)) kamen erst nach dem ersten Messen:
    47 px oben und 12 px unten, die Karten waren 59 px zu hoch, bis der Kalender rund 0,7 s später neu zeichnete. Die Ränder stecken in der Höhe von Kopfzeile und Leiste, deshalb misst er auch dort. */
-if (window.ResizeObserver) { const ro = new ResizeObserver(() => heuteFuellen()); ro.observe($('#scroll')); ro.observe($('.top'), { box: 'border-box' }); ro.observe($('.tabs'), { box: 'border-box' }); }
+/* v197, sein Wort am 3.12. („besteht immer noch“): Seit v196 passten die Karten zwar sofort, schrumpften aber weiter sichtbar, weil die Ränder selbst erst nach dem Laden kommen
+   (Selbsttest der iPhone-App: bei 2 von 3 Starts 0 px, wenn die Seite fertig ist). Jetzt gelten bis dahin die Ränder vom letzten Start (--ro-m, --ru-m, gesetzt im <head>):
+   randMass trägt die echten Ränder als Innenabstand; sobald iOS sie liefert, merkt randMerk() sie für den nächsten Start. Null heißt „noch nicht geliefert“ und wird nie gemerkt. */
+const randMass = document.createElement('i'); randMass.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)'; document.body.appendChild(randMass);
+function randMerk() {
+  if (!HUELLE) return;
+  const c = getComputedStyle(randMass), o = parseFloat(c.paddingTop) || 0, u = parseFloat(c.paddingBottom) || 0, r = document.documentElement.style;
+  if (!o && !u) return;
+  r.setProperty('--ro-m', o + 'px'); r.setProperty('--ru-m', u + 'px');
+  try { localStorage.setItem('takt.rand', o + ',' + u); } catch (e) {}
+}
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { randMerk(); heuteFuellen(); }); ro.observe($('#scroll')); [randMass, $('.top'), $('.tabs')].forEach(el => ro.observe(el, { box: 'border-box' })); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(heuteFuellen);
 /* Einstellungen (v106, sein Wunsch: „diesen Button Sicherung ausblenden, nur einblenden, wenn lange keine Sicherung … oder ein Zahnrad bei Heute mit all diesen Sachen“).
    Auf Heute steht nur noch die Erinnerung, wenn die Sicherung fällig ist; alles Übrige liegt hinter dem Zahnrad: Stand der Sicherung, speichern, einlesen,
@@ -6968,9 +6982,12 @@ if (HUELLE) window.TrackHuelle = {
   termine(o) {
     const neu = kalNorm(o), alt = kal; if (!neu.recht) return;
     let gleich = neu.recht === kal.recht && JSON.stringify(neu.liste) === JSON.stringify(kal.liste);
+    /* Beim Start ist nur der gemerkte Ausschnitt da, die iPhone-App liefert zwei Jahre: Die Listen waren nie gleich, Heute wurde bei jedem Öffnen ein zweites Mal gezeichnet.
+       Heute zeigt nur, was im Ausschnitt liegt (v197): Ist der gleich, genügt es, die Tage neu zu sortieren. */
+    const heuteGleich = neu.recht === kal.recht && JSON.stringify(kalKurz(neu.liste)) === JSON.stringify(kalKurz(kal.liste));
     kal = neu; kalMerk();
     if (!gleich && edlg.open && (eSeite === 'kal' || !eSeite)) paintE();   // Kalender zur Wahl und Zahl auf der ersten Seite
-    if (!gleich) kalNeu();
+    if (heuteGleich && !cdlg.open) kalMap = null; else if (!gleich) kalNeu();
     if (JSON.stringify(neu.kals) !== JSON.stringify(alt.kals)) hSoon();   // die Kalender zur Wahl gehen an die Schnelleingabe der iPhone-App
     const t = kalWill; kalWill = '';
     if (t && neu.recht !== 'fehlt' && !document.querySelector('dialog[open]')) openTe(null, 0, t);
@@ -6992,32 +7009,13 @@ if (HUELLE) window.TrackHuelle = {
 /* Wird die Seite neu geladen (die iPhone-App zeigt so eine neue Fassung), geht Offenes vorher hinaus: Der Merker „offen“ überlebt das Neuladen nicht. */
 if (HUELLE) window.addEventListener('pagehide', sJetzt);
 
-/* Finanzen neu ab Dezember 2026 (v180, sein Wort am 2.12.: „in Finanzen: lösch die Historie von November, fange Dezember an neu zu tracken“): einmal beim Start
-   alle Buchungen vor dem 1.12.2026 löschen und E.finAb setzen, damit auch feste Posten erst ab Dezember zählen. Der Merker verhindert ein zweites Mal; liest er eine ältere
-   Sicherung ohne Merker ein, geschieht es dort wieder (sein Wunsch gilt auch dann). Nicht im ferngesteuerten Browser (Tests), wie startGym. Rückweg: die Sicherungen der iPhone-App vom 1.12. */
-function finNeu() {
-  if (E.finAb || navigator.webdriver) return;
-  const ab = '2026-12';
-  for (const y in MY) { const tx = MY[y] && MY[y].tx, p = { tx: {} }; let n = 0; if (tx) for (const id in tx) if (tx[id] && tx[id].d < ab + '-01') { p.tx[id] = null; n++; } if (n) mdoc(y).patch(p); }
-  setE({ finAb: ab });
-}
-/* Umsatz der Arbeit neu ab Dezember 2026 (v183, sein Wort am 2.12.: „lösche Umsatz von Arbeit von November, auch nur ab Dezember messen“): einmal beim Start
-   den Umsatz (u) aller Einträge vor dem 1.12.2026 löschen; Zeiten, Lohn und Verdienst bleiben. E.umsAb sorgt dafür, dass auch eine ältere Sicherung keinen Umsatz davor mitzählt.
-   Nicht im ferngesteuerten Browser (Tests), wie finNeu. Rückweg: die Sicherungen der iPhone-App vom 1.12. */
-function umsNeu() {
-  if (E.umsAb || navigator.webdriver) return;
-  const ab = '2026-12', p = { work: { e: {} } }; let n = 0;
-  for (const id in N.work.e) { const x = N.work.e[id]; if (x && x.u && x.d < ab + '-01') { p.work.e[id] = { u: null }; n++; } }
-  if (n) ndoc.patch(p);
-  setE({ umsAb: ab });
-}
+/* Finanzen und Umsatz der Arbeit zählen erst ab Dezember 2026 (v180 und v183, sein Wort am 2.12.): E.finAb und E.umsAb. Die einmaligen Lösch-Schritte dazu (finNeu, umsNeu) liefen bis v196 bei jedem Start
+   und sind seit v197 ausgebaut: Auf seinem Gerät sind sie gelaufen, und ein Lösch-Schritt soll nicht dauerhaft im Start stehen (wie „Neu beginnen“, v166). Die Merker stehen in seinen Sicherungen. */
 /* ---------- boot ---------- */
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); if (ldlg.open) wakeOn(); } });
 setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
 
 loadLocal();
-finNeu();
-umsNeu();
 /* Seine Pläne und ihre Übungen stehen in der App selbst (Block start-gym, geschrieben von tests/historie.js) und werden einmal je Stand eingelesen:
    Er wollte nichts von Hand einlesen müssen (24.11.). Von v89 bis v111 standen dort auch seine Einheiten seit 2022; seit v112 nicht mehr.
    Gleiche Übungen und Pläne werden ergänzt, nicht verdoppelt. Der Merker takt.start trägt den eingelesenen Stand: Löscht oder ändert er danach etwas, kommt es nicht zurück.
