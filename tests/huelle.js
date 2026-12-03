@@ -704,6 +704,14 @@ lauf(async () => {
   await page.evaluate(() => window.TrackHuelle.info({ app: '0.2', health: 'fehlt' }));
   p.ok('Health nicht freigegeben: kein Knopf', await page.locator('[data-t="health"]').count() === 0 && (await text(page, '#h-line')) === 'iPhone-App 0.2');
 
+  /* v198 (sein Wort: „Anzeige in der App 48 h vor der Erneuerung“): Hinweis auf Heute ab 48 Stunden vor dem Ablauf, mit Uhrzeit; der Tipp sagt, wie es am Mac geht */
+  const vorAb = async h => { await page.evaluate(t => window.TrackHuelle.info({ app: '2.5', ablauf: t }), Date.now() + h * 3600e3); await page.waitForTimeout(50); return text(page, '#v-heute [data-h="erneuern"]'); };
+  await bereich(page, 'heute');
+  const ab72 = await vorAb(72), ab30 = await vorAb(30), ab1 = await vorAb(1);
+  await page.click('#v-heute [data-h="erneuern"]'); await page.waitForTimeout(80);
+  const abTipp = await text(page, '.toast'), abWeg = await vorAb(-1);
+  p.ok('Ablauf (v198): kein Hinweis 72 h vorher, ab 48 h „Läuft morgen/heute um … ab“, Tipp nennt mac.sh, nach neuer Installation weg', !ab72 && /^Läuft (morgen|übermorgen) um \d\d:\d\d ab Erneuern$/.test(ab30) && /^Läuft (heute|morgen) um/.test(ab1) && abTipp.includes('mac.sh') && !abWeg, [ab72, ab30, ab1, abTipp, abWeg].join(' | '));
+
   o.fehler.push(...await schnelleingabe(p), ...await vonSelbst(p));
   await p.ende(o.browser, o.fehler);
 });

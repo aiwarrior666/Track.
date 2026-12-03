@@ -1744,7 +1744,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v197</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v198</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5723,6 +5723,14 @@ function backupDue() {
   return n < BK_DAYS ? '' : sOhne() ? 'Sicherung liegt nur in der App' : b.saved ? 'Letzte Sicherung vor ' + n + ' Tagen' : 'Noch keine Sicherung gespeichert';
 }
 
+/* Ablauf der Installation (v198, sein Wort am 3.12.: „ich erneuer, wenn die App es mir anzeigt; Anzeige 48 h vorher“): ab 48 Stunden vor dem Ende ein Hinweis auf Heute.
+   Das Ende meldet die iPhone-App in info() (ablauf, aus ihrem Profil; mit kostenloser Apple-ID 7 Tage nach der Installation). Erneuert wird am Mac mit ios/mac.sh. */
+function ablaufDue() {
+  const t = Number(hInfo.ablauf), rest = t - Date.now();
+  if (!HUELLE || !(rest > 0) || rest > 48 * 3600e3) return '';
+  const d = dayNum(keyOf(new Date(t))) - dayNum(todayKey());
+  return 'Läuft ' + (d < 1 ? 'heute' : d === 1 ? 'morgen' : 'übermorgen') + ' um ' + hm(t) + ' ab';
+}
 /* Kurzform je Bereich für die Übersicht auf Heute: Wert (v) und Unterzeile (s), mc = Farbe des Werts bei Finanzen */
 function homeWerte() {
   const tk = todayKey(), curYM = tk.slice(0, 7), mName = MONTHS[+curYM.slice(5) - 1];
@@ -5771,6 +5779,8 @@ function renderHome() {
   /* Hinweise (Sicherung, Rückblick) seit v167 in einer gemeinsamen Fläche, durch eine Haarlinie getrennt */
   let rem = '';
   if (bkDue) rem += '<button type="button" class="remind" id="bk-due" data-h="' + (sOhne() ? 'ordner' : 'export') + '"><span>' + bkDue + '</span><b>' + (sOhne() ? 'Ordner wählen' : 'Jetzt sichern') + '</b></button>';
+  const ab = ablaufDue();
+  if (ab) rem += '<button type="button" class="remind" data-h="erneuern"><span>' + ab + '</span><b>Erneuern</b></button>';
   const rcYM = recapDue();
   if (rcYM) rem += '<button type="button" class="remind" data-h="recap" data-v="' + rcYM + '"><span>' + MONTHS[+rcYM.slice(5) - 1] + ' ist abgeschlossen</span><b>Rückblick</b></button>';
   if (rem) h += '<div class="reminds">' + rem + '</div>';
@@ -6072,7 +6082,8 @@ $('#v-heute').addEventListener('click', e => {
   else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; show(v, true); }
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
-  else if (a === 'kaltag') openCal('all', t.dataset.v);   // Zeile mit mehreren Terminen (v185): den Tag im Kalender zeigen
+  else if (a === 'kaltag') openCal('all', t.dataset.v);
+  else if (a === 'erneuern') melde('Am Mac im Terminal: bash ~/GitHub/Track./ios/mac.sh (iPhone im selben WLAN, entsperrt)');   // Zeile mit mehreren Terminen (v185): den Tag im Kalender zeigen
   else bkAct(a);   // die Erinnerung oben: Jetzt sichern, Ordner wählen
 });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => { renderHome(); if (d !== cdlg && cdlg.open) paintCal(true); if (d !== odlg && odlg.open) { paintO(); paintOMehr(); } }));   // offenes Blatt „Plan“ zeigt die Listen neu (v152)
@@ -6955,13 +6966,13 @@ if (HUELLE) window.TrackHuelle = {
      an dem die App benutzt wird, eine Datei, auch wenn sie über Mitternacht offen blieb. Nur einmal je Tag: Käme info() einmal als Antwort auf eine Sicherung,
      liefe es sonst bei einem Fehler endlos hin und her. */
   info(o) {
-    const vor = JSON.stringify(hInfo.sicherung || null);
+    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue();
     hInfo = Object.assign({}, o && typeof o === 'object' ? o : null); hInfo.sicherung = sNorm(hInfo.sicherung); hInfo.uhr = uhrNorm(hInfo.uhr); hInfo.gym = gymNorm(hInfo.gym);
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
     if ((kr === 'an' || kr === 'fehlt' || kr === 'nein') && kr !== kal.recht) { kal.recht = kr; if (kr !== 'an') kal.liste = []; kalMerk(); kalNeu(); }
     sGemeldet(); hPaint(); renderTraining(); hTr();
-    if (JSON.stringify(hInfo.sicherung) !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
+    if (JSON.stringify(hInfo.sicherung) + ablaufDue() !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
     if (hInfo.health === 'an' && hGwAlt !== 'an') { hGwAlt = 'an'; hSoon(); }   // Health ist jetzt verbunden: die Gewichte gleich mitschicken
     const s = hInfo.sicherung, tk = todayKey();
     if (s && sTag !== tk) { sTag = tk; if (s.t < new Date().setHours(0, 0, 0, 0)) sOffen = true; sJetzt(); }
