@@ -7,6 +7,8 @@ const uebAuf = async pg => { await planBlatt(pg); await pg.click('#osheet [data-
 const ehAuf = async pg => { await planBlatt(pg); await pg.click('#osheet [data-o="einheiten"]'); await pg.waitForTimeout(40); };
 /* Einheit aus der Liste im Blatt „Plan“ öffnen und das Blatt „Plan“ darunter schließen: So ist „Einheit ändern“ wie vor v152 das einzige offene Blatt */
 const einheitAuf = async (pg, d) => { await ehAuf(pg); await pg.click('#osheet [data-k="day"][data-d="' + d + '"]'); await pg.waitForTimeout(250); await pg.evaluate(() => document.querySelector('#osheet').close()); };
+/* Text wie text(), der Pokal (Rekord, seit v203 ohne Wort) steht als „🏆“ darin; der eingefügte Text wird danach geleert */
+const textP = (pg, sel) => pg.evaluate(q => [...document.querySelectorAll(q)].map(e => { const t = [...e.querySelectorAll('.pokal')].map(p => { const n = document.createTextNode('🏆'); p.before(n); return n; }); const x = e.innerText.replace(/\s+/g, ' ').trim(); t.forEach(n => { n.textContent = ''; }); return x; }).join(' | '), sel);
 const blattZu = pg => pg.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
 
 lauf(async () => {
@@ -41,7 +43,7 @@ lauf(async () => {
   // Pläne: Bei nur einem Plan ist die Runde nach einer Einheit voll. Heute trainiert (also diese Woche): Der Haken bleibt bis Montag stehen (v93), „1 von 1“.
   P.ok('ein einziger Plan, heute trainiert: Haken bis Montag', (await page.$$('#v-training .rows.one .row.is-done')).length === 1 && (await text(page, '#v-training h2.sec')).includes('1 von 1'), await text(page, '#v-training h2.sec'));
   await uebAuf(page);
-  P.enthaelt('Übungsliste: Monatswert, Niveau, Verbesserung, Rekordmonat (v202)', await text(page, '#osheet [data-k="ex"]'), ['Rudern', 'Ø 1RM 58,7 kg · Niveau 115,5 %', '+15,5 %', '🏆 Rekordmonat']);
+  P.enthaelt('Übungsliste: Monatswert, Niveau, Verbesserung, Rekordmonat (v202)', await textP(page, '#osheet [data-k="ex"]'), ['Rudern', 'Ø 1RM 58,7 kg · Niveau 115,5 %', '+15,5 %', '🏆']);
   await ehAuf(page);
   P.ok('Einheiten klappen auf: eine in diesem Monat', (await page.$$('#osheet [data-k="day"]')).length === 1);
   // Zeile einer Einheit (v100, sein „viel zu viel Text, einfach nur Name des Plans dahin“): Tag, darunter nur der Plan, rechts die Dauer; die Übungen stehen nicht mehr da
@@ -84,7 +86,7 @@ lauf(async () => {
   P.ok('Einheiten des Monats als Karten', (await page.$$('#x-recap .lastx')).length === 5);
   P.ok('aus der Liste geöffnet: Umbenennen und Löschen sichtbar', await page.isVisible('#x-name') && await page.isVisible('#x-del'));
   await page.click('#x-recap .mnav button:last-child');
-  P.ok('Recap blättert zum laufenden Monat: +15,5 %, Rekordmonat, 58,7 kg', (await text(page, '#x-recap .figs .fig')) === '+15,5 % Verbesserung | 115,5% 🏆 Rekordmonat | 58,7kg Ø 1RM', await text(page, '#x-recap .figs .fig'));
+  P.ok('Recap blättert zum laufenden Monat: +15,5 %, Rekordmonat, 58,7 kg', (await textP(page, '#x-recap .figs .fig')) === '+15,5 % Verbesserung | 115,5% Niveau🏆 | 58,7kg Ø 1RM', await textP(page, '#x-recap .figs .fig'));
   await page.click('#x-recap [data-xr="year"]');
   P.ok('Recap im Jahr zeigt Monate', (await page.$$('#x-recap [data-xr="goto"]')).length >= 1);
   await page.click('#xs-close'); await blattZu(page);   // das Blatt „Plan“ liegt noch darunter
@@ -195,30 +197,31 @@ lauf(async () => {
   P.ok('eigene Tasten: 1, 2, löschen, 0 ergibt 10; nur dieser Satz ändert sich', getippt === '10' && (await saetze()) === '45×10 45×11 45×11', getippt + ' · ' + await saetze());
   // Rekord: 45 × (1 + 10/30) = 60 liegt über dem bisherigen Besten 40 × 4/3 = 53,33
   await q.click('#l-items .chk'); await q.waitForTimeout(80);
-  const rek = async () => [await text(q, '#l-items .rek-l'), await text(q, '#l-items .rm.rek')].join('|');
-  P.ok('Satz über dem Bestwert: „Neuer Rekord · 1RM 60 kg“, der Wert des Satzes ist grün, darunter seit v200 „+12,5 %“', (await rek()) === 'Neuer Rekord · 1RM 60 kg|60 +12,5 %', await rek());
+  const rek = async () => [(await q.$$('#l-items .rm.rek .pokal[aria-label="Rekord"]')).length, await text(q, '#l-items .rm.rek')].join('|');
+  P.ok('Satz über dem Bestwert: 1RM 60 in Gold mit Pokal, ohne Wort (v203)', (await rek()) === '1|60' && !(await q.$('#l-items .rek-l')), await rek());
   await q.click('#l-items .lt-r[data-s="0"]'); await q.click('#l-items .chk'); await q.waitForTimeout(80);
-  P.ok('Satz zurückgenommen: kein Rekord mehr', (await rek()) === '|', await rek());
+  P.ok('Satz zurückgenommen: kein Rekord mehr', (await rek()) === '0|', await rek());
   await q.click('#l-items .chk'); await q.waitForTimeout(100);
-  // v200: Nach dem Abhaken steht unter dem 1RM, um wie viel der Satz besser ist als derselbe Satz beim letzten Mal: 45×10 gegen 40×10 = +12,5 %
-  P.ok('abgehakter Satz zeigt „+12,5 %“ gegen das letzte Mal (v200)', (await q.$$eval('#l-items .lt-r .sp', l => l.map(e => e.textContent + ':' + e.className).join())) === '+12,5 %:sp up');
+  // v202: kein Prozent mehr unter dem 1RM; abgehakt 45×10 gegen 40×10 ist besser, als Rekord grün, die offenen Sätze bleiben ohne Farbe
+  const rmK = await q.$$eval('#l-items .lt-r .rm', l => l.map(e => e.className).join());
+  P.ok('abgehakter Satz: 1RM grün, kein Prozent, offene Sätze ohne Farbe (v202)', rmK === 'rm rek,rm,rm,rm,rm,rm' && !(await q.$('#l-items .sp')), rmK);
   await q.click('#l-save'); await q.waitForTimeout(200);
   // Rückblick: ein Satz gespeichert (45×10), besser als Satz 1 vom letzten Mal (40×10) und ein Rekord; unter einer Minute gibt es keine Kachel „Dauer“
   const rb = [await q.evaluate(() => document.querySelector('#rsheet').open && !document.querySelector('#lsheet').open), await text(q, '#rs-title'), await text(q, '#rs-body .fig'), await text(q, '#rs-body [data-rs]')];
-  P.ok('nach dem Speichern: Rückblick mit „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll 45 kg × 10 · 1RM 60 kg +6,7 kg ↑ 1 besser · 🏆 Rekord', JSON.stringify(rb));
+  P.ok('nach dem Speichern: Rückblick mit „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll 45 kg × 10 · 1RM 60 kg +6,7 kg ↑ 1 besser' && (await q.$$('#rs-body [data-rs] .pokal[aria-label="Rekord"]')).length === 1, JSON.stringify(rb));
   await q.click('#rs-body [data-rs]'); await q.waitForTimeout(150);
   P.ok('Tipp auf die Übung im Rückblick zeigt ihren Verlauf', (await text(q, '#xs-title')) === 'Voll' && !(await q.isVisible('#x-name')));
   await q.click('#xs-close'); await q.click('#rs-ok'); await q.waitForTimeout(100);
   P.ok('„Fertig“ schließt den Rückblick', !(await q.evaluate(() => document.querySelector('#rsheet').open)));
   P.ok('Gym steht vor Cardio und ist gewählt', (await q.$$eval('#v-training .subtabs button', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'Gym*,Cardio');
   await ehAuf(q);
-  P.enthaelt('Einheit von heute nennt den Rekord', await text(q, '#osheet [data-k="day"][data-d="' + heute + '"]'), ['Probe', '1 Rekord']);
+  P.ok('Einheit von heute zeigt den Pokal (v203, ohne Wort)', (await text(q, '#osheet [data-k="day"][data-d="' + heute + '"]')).includes('Probe') && (await q.$$('#osheet [data-k="day"][data-d="' + heute + '"] .pokal[aria-label="Rekord"]')).length === 1, await text(q, '#osheet [data-k="day"][data-d="' + heute + '"]'));
   await blattZu(q);
   P.ok('Plan „Probe“ war heute dran: Haken, „1 von 2“, „Zweiter“ ist als Nächstes dran', (await q.$$('#v-training .rows.one .row.is-done')).length === 1 && (await text(q, '#v-training h2.sec')).includes('1 von 2') && (await text(q, '#v-training .rows.one .row.is-idle .name')) === 'Zweiter', await text(q, '#v-training h2.sec'));
   P.ok('seit v141 keine Zeile „Körpergewicht im …“ unter den Kennzahlen (sein Wort: „zu viel“)', !(await q.$('#v-training .kw')) && !(await text(q, '#v-training')).includes('Körpergewicht'));
   // Blatt der Übung: Die Einheit von heute ist der Rekord, Einheitswert 60 − 53,33 = +6,7 kg (v202; bis v201 +12,5 %)
   await uebAuf(q); await q.click('#osheet [data-k="ex"]:has-text("Voll")'); await q.waitForTimeout(150);
-  P.enthaelt('Blatt der Übung: „🏆 Rekord · +6,7 kg ↑“, klein „1 Satz besser“ an der Einheit von heute (v202)', await text(q, '#x-recap .lastx .note'), ['🏆 Rekord · +6,7 kg ↑1 Satz besser']);
+  P.enthaelt('Blatt der Übung: Pokal, „+6,7 kg ↑“, klein „1 Satz besser“ an der Einheit von heute (v204)', await textP(q, '#x-recap .lastx:first-child .note'), ['🏆+6,7 kg ↑1 Satz besser']);
   await q.click('#xs-close'); await q.reload(); await q.waitForTimeout(300);
   P.ok('nach neuem Laden: Der Bereich 8–12 steht noch an der Übung', (await gespeichert(q)).K.ex.v.z === 12 && (await gespeichert(q)).K.ex.v.zu === 8);
   await g.browser.close();
@@ -324,12 +327,12 @@ lauf(async () => {
     plans: { p: { n: 'Körper', items: [{ id: 'd', sets: 1 }], o: 1 } }, meta: { [heute]: { dur: 0, plan: null, n: 'Pull A' } }, live: null };
   const b5 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: K5, W: { entries: { [tag(30)]: 90 } } } }), t = b5.page;
   await bereich(t, 'training'); await ehAuf(t);   // seit v148 in einer Leiste mit „Übungen“: immer nur eines offen
-  P.enthaelt('Einheit ohne Plan zeigt ihren Namen', await text(t, '#osheet [data-k="day"][data-d="' + heute + '"]'), ['Pull A', '1 Rekord']);
+  P.ok('Einheit ohne Plan zeigt ihren Namen und den Pokal', (await text(t, '#osheet [data-k="day"][data-d="' + heute + '"]')).includes('Pull A') && (await t.$$('#osheet [data-k="day"][data-d="' + heute + '"] .pokal[aria-label="Rekord"]')).length === 1, await text(t, '#osheet [data-k="day"][data-d="' + heute + '"]'));
   await uebAuf(t); await t.click('#osheet [data-fold="uebungenAlt"]');   // Klimmzüge stehen in keinem Plan: seit v99 hinter „Weitere Übungen“
   const blattVon = async name => { await t.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await t.waitForTimeout(150); const x = [await text(t, '#x-stats .fig'), await text(t, '#x-recap .lastx:first-child .note'), await text(t, '#x-recap .lastx:first-child .lt-r')].join(' # '); await t.click('#xs-close'); return x; };
   const dipsK = await blattVon('Dips'), klimm = await blattVon('Klimmzüge');
   /* Seit v195 nie mit dem Körpergewicht (sein Wort: „nie mit KG rechnen, wiege zu unregelmäßig“): nur das Zusatzgewicht, +10 → +15 kg bei 11 Wdh = +50 % */
-  P.ok('Dips ohne Körpergewicht: Zusatzgewicht 15 kg, 1RM 20,5, „🏆 Rekord · +6,8 kg ↑“ (20,5 − 13,67), „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('20,5kg 1RM geschätzt') && dipsK.includes('Pull A 🏆 Rekord · +6,8 kg ↑1 Satz besser') && dipsK.endsWith('1 15 11 20,5 +50,0 %'), dipsK);
+  P.ok('Dips ohne Körpergewicht: Zusatzgewicht 15 kg, 1RM 20,5, „+6,8 kg ↑“ (20,5 − 13,67), „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('20,5kg 1RM geschätzt') && dipsK.includes('Pull A +6,8 kg ↑1 Satz besser') && dipsK.endsWith('1 15 11 20,5'), dipsK);
   P.ok('Klimmzüge: Satz ohne Zusatzgewicht nach einem mit ist nicht vergleichbar: kein „besser“/„schwächer“, kein 1RM', klimm === '12Wdh Bestwert | 2 Einheiten # Heute · Pull A # 1 – 12', klimm);
   await blattZu(t); await t.click('#v-training [data-k=\"start\"]'); await t.waitForTimeout(300);
   const v5 = await t.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [...z.children].slice(1, 4).map(c => c.textContent).join('×')).join(' '));
@@ -1022,8 +1025,9 @@ lauf(async () => {
   P.ok('Verlauf: 25.11. gleich, 18.11. „−4,8 kg ↓“ „2 Sätze schwächer“, 11.11. „1 Satz besser“, 4.11. „Erste Einheit“', sv === 'gleich: | −4,8 kg ↓2 Sätze schwächer:down | 1 Satz besser:up | Erste Einheit:', sv);
   /* v200, hinter jedem Satz gegen denselben Satz der Einheit davor: 18.11. Satz 1 82,5×8 (104,5) gegen 80×11 (109,33) = −4,4 %, Satz 2 80×8 gegen 80×9 = 1,2667 ÷ 1,3 = −2,6 %,
      Satz 3 gleich, der Dropsatz ohne Angabe; 11.11. Satz 2 80×9 gegen 80×8 = 1,3 ÷ 1,2667 = +2,6 %; Schnitt (−4,42 − 2,56 + 0) ÷ 3 = −2,3 % wie oben. Die erste Einheit (4.11.) hat keinen Vergleich. */
-  const spK = await gs.page.$$eval('#x-recap .lastx', l => l.map(c => [...c.querySelectorAll('.lt-r .sp')].map(e => e.textContent).join(',')).join(' | '));
-  P.ok('hinter jedem Satz besser, gleich oder schwächer in Prozent (v200)', spK === 'gleich,gleich,gleich | −4,4 %,−2,6 %,gleich | gleich,+2,6 %,gleich | ', spK);
+  // seit v202 ohne Prozent: das 1RM grün (up), rot (down) oder ohne Farbe (gleich, Dropsatz, kein Vergleich)
+  const spK = await gs.page.$$eval('#x-recap .lastx', l => l.map(c => [...c.querySelectorAll('.lt-r .rm')].map(e => e.className.replace('rm', '').trim() || '-').join(',')).join(' | '));
+  P.ok('1RM je Satz grün, rot oder ohne Farbe gegen die Einheit davor (v202)', spK === '-,-,-,- | down,down,-,- | -,up,-,- | -,-,-,-', spK);
   /* Kennwert 10RM (v188): 80 × 11 → 1RM 109,3 → 10RM × 0,75 = 82; Kopf der Tabelle „10RM“, Wahl gespeichert, zurück auf 1RM ohne Merker */
   const kopfWert = () => gs.page.evaluate(() => { const t = [...document.querySelectorAll('#x-recap .lastx')].pop(); return t.querySelector('.lt-h').textContent + '|' + t.querySelector('.lt-r .rm').textContent; });
   const vorher = await kopfWert();
@@ -1084,20 +1088,20 @@ lauf(async () => {
   const KT = { ex: { A: { n: 'Übung A' }, B: { n: 'Übung B' }, C: { n: 'Übung C' } }, log: { '2024-04-05': { A: [[75, 10]], B: [[70, 10]] }, '2025-06-05': { C: [[75, 10]] }, '2025-08-05': { A: [[75, 10]], B: [[75, 10]] }, '2025-09-05': { A: [[76.5, 10]], B: [[78, 10]], C: [[75, 10]] } }, plans: {}, meta: {}, live: null };
   const fp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KE } }), fe = fp.page;
   await bereich(fe, 'training'); await fe.click('#v-training .subtabs [data-v="kraft"]'); await fe.click('#v-training h2.sec [data-k="ordnen"]'); await fe.click('#osheet [data-k="ex"]:has-text("Bank")'); await fe.waitForTimeout(200);
-  const vKarte = await fe.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent).join(' | '));
-  P.ok('80 × 8 → 82,5 × 7: „🏆 Rekord · +0,4 kg ↑“, davor „Erste Einheit“', vKarte === '🏆 Rekord · +0,4 kg ↑1 Satz besser | Erste Einheit', vKarte);
+  const vKarte = await fe.$$eval('#x-recap .lastx .note b', l => l.map(b => (b.querySelector('.pokal') ? '🏆' : '') + b.textContent).join(' | '));
+  P.ok('80 × 8 → 82,5 × 7: Pokal, „+0,4 kg ↑“, davor „Erste Einheit“', vKarte === '🏆+0,4 kg ↑1 Satz besser | Erste Einheit', vKarte);
   const vRm = await fe.$$eval('#x-recap .lastx .lt-r .rm', l => l.map(e => e.firstChild.textContent).join(' | '));
   P.ok('e1RM je Satz: 101,8 und 101,3 (gerundet erst in der Anzeige)', vRm === '101,8 | 101,3', vRm);
   await fp.browser.close();
   const mp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KM } }), me = mp.page;
   await bereich(me, 'training'); await me.click('#v-training .subtabs [data-v="kraft"]'); await me.click('#v-training h2.sec [data-k="ordnen"]'); await me.click('#osheet [data-k="ex"]:has-text("Presse")'); await me.waitForTimeout(200);
   await me.click('#x-recap [data-xr="year"]'); await me.waitForTimeout(100);
-  const vMon = await me.$$eval('#x-recap .entries [data-xr="goto"]', l => l.map(b => b.querySelector('.l small').textContent.split(' · ').slice(2).join() + ':' + ((b.querySelector('.r') || {}).textContent || '')).join(' | '));
-  P.ok('Aug +2,0 % Rekordmonat · Jul +17,6 % ohne Badge · Jun „nach Pause“ 85 % · Jan 100 %', vMon === 'Niveau 102,0 %:+2,0 %🏆 Rekordmonat | Niveau 100,0 %:+17,6 % | Niveau 85,0 %:nach Pause | Niveau 100,0 %:', vMon);
-  const vGraph = await me.evaluate(() => { const g = document.querySelector('#x-recap .chart svg'); return g ? [g.querySelectorAll('.g-trend').length, (g.querySelector('.g-trend').getAttribute('d').match(/M/g) || []).length, g.querySelectorAll('circle.g-end[r="3"]').length].join() : 'kein Graph'; });
+  const vMon = await me.$$eval('#x-recap .entries [data-xr="goto"]', l => l.map(b => b.querySelector('.l small').textContent.split(' · ').slice(2).join() + ':' + ((b.querySelector('.r') || {}).textContent || '') + (b.querySelector('.pokal') ? '🏆' : '')).join(' | '));
+  P.ok('Aug +2,0 % Rekordmonat · Jul +17,6 % ohne Badge · Jun „nach Pause“ 85 % · Jan 100 %', vMon === 'Niveau 102,0 %:+2,0 %🏆 | Niveau 100,0 %:+17,6 % | Niveau 85,0 %:nach Pause | Niveau 100,0 %:', vMon);
+  const vGraph = await me.evaluate(() => { const g = document.querySelector('#x-recap .chart svg'); return g ? [g.querySelectorAll('.g-trend').length, (g.querySelector('.g-trend').getAttribute('d').match(/M/g) || []).length, g.querySelectorAll('circle.g-pkt').length].join() : 'kein Graph'; });
   P.ok('Jahresgraph: Juni bis August eine Linie, Januar ein Punkt, nicht verbunden', vGraph === '1,1,1', vGraph);
   await me.click('#x-recap [data-xr="month"]'); await me.waitForTimeout(80);   // zurück in den Monat der letzten Einheit (August)
-  P.ok('Monat der Übung (August): +2,0 %, Niveau 102 % als Rekordmonat, Monatswert 102 kg', (await text(me, '#x-recap .figs .fig')) === '+2,0 % Verbesserung | 102,0% 🏆 Rekordmonat | 102,0kg Ø 1RM', await text(me, '#x-recap .figs .fig'));
+  P.ok('Monat der Übung (August): +2,0 %, Niveau 102 % als Rekordmonat, Monatswert 102 kg', (await textP(me, '#x-recap .figs .fig')) === '+2,0 % Verbesserung | 102,0% Niveau🏆 | 102,0kg Ø 1RM', await text(me, '#x-recap .figs .fig'));
   await mp.browser.close();
   const tp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KT } }), te = tp.page;
   await bereich(te, 'training'); await te.click('#v-training .subtabs [data-v="kraft"]'); await te.waitForTimeout(150);
