@@ -9,6 +9,7 @@ function daten() {
   const d = beispiel(), y = tag(0).slice(0, 4);
   d.T.runs.heute = { d: tag(0), m: 5000, s: 1500, hr: 150, k: 'out' };
   d.K.log[tag(0)] = { e1: [[70, 8], [70, 7]] }; d.K.meta[tag(0)] = { dur: 1800, plan: 'p1' };
+  d.K.log[(y - 1) + '-06-15'] = { e1: [[60, 8]] };   // seit v202 braucht die Verbesserung im Jahr (und ihr „i“) einen Monat im Vorjahr
   d.MY[y].tx.um = { d: tag(0), a: 5000, k: 'tr', acc: 'giro', to: 'spar', c: '', n: '', t: Date.now() };
   return d;
 }

@@ -55,13 +55,15 @@ lauf(async () => {
      am 23. Rudern (65) und Bankdrücken (82,5 > 80) → 3. Ø Dauer: (50 + 60 + 70) / 3 = 60 min. Sätze: 2 + 3 + 4 = 9. */
   await einstSeite(p, 'gym');
   const kz = () => p.evaluate(() => [...document.querySelectorAll('#es-body [data-h="kz"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '') + (b.getAttribute('aria-disabled') === 'true' ? '!' : '')).join(' '));
-  P.ok('Kennzahlen: drei gewählt (Verbesserung, Sätze besser, Trainingszeit), die übrigen gesperrt', (await kz()) === 'Verbesserung* Sätze besser* Trainingszeit* Rekorde! Ø Dauer! Pro Woche! Sätze!', await kz());
-  await p.click('#es-body [data-h="kz"][data-v="dur"]'); await p.click('#es-body [data-h="kz"][data-v="rek"]');
-  P.ok('Trainingszeit ab, Rekorde dazu', (await kz()) === 'Verbesserung* Sätze besser* Trainingszeit! Rekorde* Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["p","bes","rek"]', await kz());
+  // seit v202 ohne Wahl Verbesserung, Niveau, Sätze besser (die beiden Gesamtwerte oben)
+  P.ok('Kennzahlen: drei gewählt (Verbesserung, Niveau, Sätze besser), die übrigen gesperrt', (await kz()) === 'Verbesserung* Niveau* Sätze besser* Trainingszeit! Rekorde! Ø Dauer! Pro Woche! Sätze!', await kz());
+  await p.click('#es-body [data-h="kz"][data-v="niv"]'); await p.click('#es-body [data-h="kz"][data-v="rek"]');
+  P.ok('Niveau ab, Rekorde dazu', (await kz()) === 'Verbesserung* Niveau! Sätze besser* Trainingszeit! Rekorde* Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["p","bes","rek"]', await kz());
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await bereich(p, 'training');
   const kacheln = () => p.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => [...f.children].map(c => c.textContent.trim()).filter(Boolean).join(' ')).join(' | '));
-  P.ok('Gym im November: Kacheln Verbesserung, Sätze besser, 3 Rekorde', /Verbesserung .*\| .*Sätze besser \| 3 Rekorde$/.test(await kacheln()), await kacheln());
+  // November ist der erste Monat beider Übungen: seit v202 ohne Vormonat keine Verbesserung, die Kachel fällt weg
+  P.ok('Gym im November: Kacheln Sätze besser, 3 Rekorde (Verbesserung ohne Vormonat leer)', (await kacheln()) === '5 Sätze besser | 3 Rekorde', await kacheln());
   await einstSeite(p, 'gym');
   for (const k of ['p', 'bes', 'rek']) await p.click('#es-body [data-h="kz"][data-v="' + k + '"]');   // die letzte bleibt: mindestens eine
   await p.click('#es-body [data-h="kz"][data-v="avg"]'); await p.click('#es-body [data-h="kz"][data-v="saetze"]');
