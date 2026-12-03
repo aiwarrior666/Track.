@@ -460,13 +460,23 @@ lauf(async () => {
   P.ok('Heute, Kacheln (v167): Gewicht mit Linie, Training, Arbeit und Uni mit den sieben Tagen der Woche, heute markiert', g8 === 'linie 7tage1 7tage1 7tage1', g8);
   /* Heute füllt den Bildschirm ohne Scrollen (v171): Die Karten teilen sich den Platz bis zum Ende der Seite. Mit den vier Karten hier: bei 900 px Höhe die hohe Form (ab 124 px je Karte, seit v178), bei 700 px zwei Reihen (87 px), bei 560 px eine Reihe (unter 56 px, seit v180; bis v179 schon unter 72);
      in jeder Höhe ist nichts zu scrollen, und die letzte Karte endet genau am Ende der Seite (höchstens 8 px Rest durch das Abrunden je Karte). */
-  const fuell = async hoehe => { const o = await oeffnen({ daten: hd, uhr: new Date(2026, 10, 15, 12), hoehe }); await bereich(o.page, 'heute'); await o.page.waitForTimeout(200);
+  /* wie hd, aber heute (15.11.) noch nicht gewogen: Die Unterzeile der Gewichts-Karte trägt dann den Hinweis dazu */
+  const hdOffen = JSON.parse(JSON.stringify(hd)); hdOffen.W.entries = { '2026-10-31': 80.4, '2026-11-07': 80.2, '2026-11-14': 80 };
+  const fuell = async (hoehe, rand) => { const o = await oeffnen({ daten: rand ? hdOffen : hd, uhr: new Date(2026, 10, 15, 12), hoehe }); await bereich(o.page, 'heute'); await o.page.waitForTimeout(200);
+    if (rand) { await o.page.evaluate(() => { const t = document.querySelector('.top'); t.style.paddingTop = parseFloat(getComputedStyle(t).paddingTop) + 47 + 'px'; document.documentElement.style.setProperty('--unten', '20px'); }); await o.page.waitForTimeout(100); }
     const r = await o.page.evaluate(() => { const v = document.querySelector('#v-heute'), sc = document.querySelector('#scroll'), app = sc.querySelector('.app');
       return { form: v.classList.contains('hoch') ? 'hoch' : v.classList.contains('dicht') ? 'dicht' : 'zwei', scroll: sc.scrollHeight - sc.clientHeight,
         raus: [...v.querySelectorAll('.ov')].filter(k => [...k.querySelectorAll('.k,.v,.s')].some(t => t.getBoundingClientRect().right > k.getBoundingClientRect().right + .5)).length,
+        gew: (v.querySelector('.ov-gewicht .s') || {}).textContent || '',
+        kurz: [...v.querySelectorAll('.ov .s')].filter(t => t.scrollWidth > t.clientWidth).map(t => t.textContent).join(),
         rest: Math.round(app.getBoundingClientRect().bottom - parseFloat(getComputedStyle(app).paddingBottom) - v.querySelector('.ovs').getBoundingClientRect().bottom) }; }); await o.browser.close(); return r; };
   const f1 = await fuell(900), f2 = await fuell(700), f3 = await fuell(560);
   P.ok('Heute (v171): Karten füllen den Platz in drei Formen (hoch, zwei Reihen, eine Reihe), nichts zu scrollen, nichts ragt aus einer Karte', f1.form === 'hoch' && f2.form === 'zwei' && f3.form === 'dicht' && [f1, f2, f3].every(f => f.scroll === 0 && !f.raus && f.rest >= 0 && f.rest <= 8), JSON.stringify([f1, f2, f3]));
+  /* v196, sein Video vom 3.12.: In der iPhone-App stehen die Ränder für Notch und Home-Balken erst nach dem ersten Messen fest (47 px oben, 12 px unten); die Karten waren dann 59 px zu hoch, bis etwas neu zeichnete.
+     Nachgestellt: Kopfzeile und Leiste wachsen nach dem Zeichnen um diese Ränder. Die Karten teilen sich den Platz von selbst neu auf. */
+  const f4 = await fuell(844, true);
+  P.ok('Heute (v196): kommen die Ränder des iPhones erst nach dem Zeichnen, passen sich die Karten von selbst an (nichts zu scrollen)', f4.scroll === 0 && f4.rest >= 0 && f4.rest <= 8, JSON.stringify(f4));
+  P.ok('Heute (v196): bei 390 px ist keine Unterzeile einer Karte abgeschnitten („heute offen“ statt „heute noch nicht gewogen“)', !f4.kurz && f4.gew.endsWith('· heute offen'), f4.gew + ' / ' + f4.kurz);
   await q8.click('#v-heute .ov[data-teil="uni"]'); const neu8 = await q8.evaluate(() => document.querySelector('#v-routinen').classList.contains('neu')); await w8();
   P.ok('Tipp auf „Uni“ öffnet den Planer im Teil Uni; oben steht „Planer.“', (await q8.isVisible('#v-routinen')) && (await text(q8, '#r-subs [aria-pressed="true"]')) === 'Uni' && (await text(q8, '.mark')) === 'Planer.' && (await text(q8, '#n-main .hero')).includes('3 von 18 Terminen'));
   P.ok('nach dem Wechsel trägt die neue Ansicht die Klasse zum Einblenden (neu, 0,7 s lang: ihre Teile steigen nacheinander auf)', neu8);

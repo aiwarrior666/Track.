@@ -1739,7 +1739,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v195</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v196</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5727,7 +5727,7 @@ function homeWerte() {
   if (wl.length) {
     const rate = weeklyRate(wl, dayNum(tk));
     wv = kg(wl[wl.length - 1].m) + ' kg';
-    ws = (rate != null ? signed(rate) + ' kg pro Woche' : schnittT()) + (typeof W.entries[tk] === 'number' ? '' : ' · heute noch nicht gewogen');
+    ws = (rate != null ? signed(rate) + ' kg pro Woche' : schnittT()) + (typeof W.entries[tk] === 'number' ? '' : ' · heute offen');   // v196: „heute noch nicht gewogen“ wurde neben der Grafik bei 390 px abgeschnitten (sein Video vom 3.12.)
   }
   let mv = '', ms = '', mc = '';
   if (hasMoney()) {
@@ -5802,8 +5802,10 @@ function heuteFuellen() {
 }
 addEventListener('resize', heuteFuellen);
 /* Beim Öffnen in der iPhone-App steht die Höhe der Seite und die Titelschrift erst kurz nach dem ersten Zeichnen fest; gemessen wurde vorher, die Karten sprangen dann sichtbar (sein Video vom 2.12.).
-   Ein ResizeObserver misst neu, bevor das Bild gezeichnet wird, sobald sich die Seite oder der Teil über den Karten in der Größe ändert; dazu einmal, wenn die Schrift geladen ist (v185). */
-if (window.ResizeObserver) new ResizeObserver(() => heuteFuellen()).observe($('#scroll'));
+   Ein ResizeObserver misst neu, bevor das Bild gezeichnet wird, sobald sich die Seite in der Größe ändert; dazu einmal, wenn die Schrift geladen ist (v185).
+   v196, sein Video vom 3.12. („passiert immer noch“): Die Seite blieb gleich groß, aber die Ränder für Notch und Home-Balken (env(safe-area-inset-…)) kamen erst nach dem ersten Messen:
+   47 px oben und 12 px unten, die Karten waren 59 px zu hoch, bis der Kalender rund 0,7 s später neu zeichnete. Die Ränder stecken in der Höhe von Kopfzeile und Leiste, deshalb misst er auch dort. */
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => heuteFuellen()); ro.observe($('#scroll')); ro.observe($('.top'), { box: 'border-box' }); ro.observe($('.tabs'), { box: 'border-box' }); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(heuteFuellen);
 /* Einstellungen (v106, sein Wunsch: „diesen Button Sicherung ausblenden, nur einblenden, wenn lange keine Sicherung … oder ein Zahnrad bei Heute mit all diesen Sachen“).
    Auf Heute steht nur noch die Erinnerung, wenn die Sicherung fällig ist; alles Übrige liegt hinter dem Zahnrad: Stand der Sicherung, speichern, einlesen,
