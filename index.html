@@ -854,7 +854,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 /* Die Pause läuft sichtbar (v186): Die Kapsel füllt sich in drei Minuten von links, ohne Signal am Ende (ein Signal wollte er seit v106 nicht).
    shortcut: drei Minuten fest, weil es keine eingestellte Pausenzeit gibt; mit einer Wahl in Einstellungen → Gym die Zahl dort lesen. */
 .l-rest{position:relative;overflow:hidden;isolation:isolate}
-.l-rest::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--accent) 24%,transparent);transform:scaleX(var(--p,0));transform-origin:left;transition:transform 1s linear}
+.l-rest::before{display:none;content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--accent) 24%,transparent);transform:scaleX(var(--p,0));transform-origin:left;transition:transform 1s linear}
 .ls-t{margin:2px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Kopf einer Übung im laufenden Training: Name mit Punkt (Trend), darunter das Ziel und, wenn es einen gibt, der Rekord von heute */
 .lx-k{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
@@ -982,10 +982,8 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lt-r .pv{height:40px;min-width:0;padding:0 4px;border:0;font-size:16px;font-weight:700;color:var(--ink);background:var(--fill);border-radius:12px}
 .lt-r .rm{font-size:13px;font-weight:500;color:var(--mid)}
 .lt-r .rm.rek{font-weight:700;color:var(--good)}
-.lt-r .rm{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-.lt-r .sp{font-family:var(--body);font-size:11px;font-weight:600;color:var(--mid);white-space:nowrap}
-.lt-r .sp.up{color:var(--good)}
-.lt-r .sp.down{color:var(--danger)}
+.lt-r .rm.up{color:var(--good)}
+.lt-r .rm.down{color:var(--danger)}
 .lt-r .chk{width:46px;height:40px;border-radius:12px;border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--good) 82%,#fff),var(--good) 60%);color:var(--ic-ink);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.14)}
 .lt-r .chk svg{width:16px;height:16px}
 .lt-r.act.done .chk{background:transparent;box-shadow:inset 0 0 0 1.5px var(--good);color:var(--good)}
@@ -1404,10 +1402,10 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
 .gl1{stop-color:var(--amb-c)}
 .gf0{stop-color:var(--amb-c);stop-opacity:.18}
 .gf1{stop-color:var(--amb-c)}
-.g-trend{stroke-width:1.6;filter:url(#g-schein)}
-.g-glow{display:none}
-.g-end,.g-scrub circle{fill:var(--amb-c);filter:url(#g-schein)}
-.g-halo{fill:var(--amb-c)}
+/* Linie wie in seinem Vorbild (v202, „eins zu eins“): überall genau 1,5 pt, egal wie breit der Graph gezeichnet wird; ohne Punkt am Ende */
+.g-trend{stroke-width:1.5;vector-effect:non-scaling-stroke;filter:url(#g-schein)}
+.g-glow,.g-end,.g-halo{display:none}
+.g-scrub circle{fill:var(--amb-c);filter:url(#g-schein)}
 .g-pos{fill:var(--amb-c)}
 .g-grid{stroke-dasharray:2 4}
 /* Fortschritt als feine Linie mit Leuchten */
@@ -1423,7 +1421,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 </script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".75"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".6"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
 <div class="scroll" id="scroll">
 <div class="app">
   <header class="top">
@@ -1796,7 +1794,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <div class="l-fuss">
       <p class="err" id="l-err" role="alert" hidden></p>
       <div class="l-akt">
-        <span class="l-rest" id="l-rest" role="timer" aria-label="Pause"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="5.2"/><path d="M8 6.4V9l1.7 1.2M6.6 1.6h2.8"/></svg><span id="l-rest-t">Pause</span></span>
+        <span class="l-rest" id="l-rest" role="timer" aria-label="Pause"><span id="l-rest-t">Pause</span></span>
         <button class="primary" type="submit" id="l-save" aria-label="Training beenden und speichern">Training beenden</button>
       </div>
       <button type="button" class="ghost danger" id="l-del">Training verwerfen</button>
@@ -1815,7 +1813,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v201</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v202</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3474,7 +3472,8 @@ function satzP(q, j, di, l) {
   if (!v || !q[1] || j === di || j === l.di || (q[0] > 0) !== (v[0] > 0)) return null;
   const alt = satzWert(v, 0); return alt > 0 ? satzWert(q, 0) / alt - 1 : null;
 }
-const satzPT = p => p == null ? '' : Math.abs(p) < 0.0005 ? '<small class="sp">gleich</small>' : '<small class="sp ' + (p > 0 ? 'up' : 'down') + '">' + (p > 0 ? '+' : '−') + kg(Math.abs(p * 100)) + ' %</small>';
+/* v202, sein Wort: „die Prozent streichen, sieht unsauber aus, 1RM rot oder grün“: nur die Farbe des 1RM zeigt besser oder schwächer, gleich bleibt grau */
+const satzK = p => p == null || Math.abs(p) < 0.0005 ? '' : p > 0 ? ' up' : ' down';
 const satzText = v => !v.von ? null : v.n && !v.w ? { t: v.n === 1 ? '1 Satz besser' : v.n + ' Sätze besser', c: 'up' } : v.w && !v.n ? { t: v.w === 1 ? '1 Satz schwächer' : v.w + ' Sätze schwächer', c: 'down' }
   : v.n ? { t: v.n + ' besser · ' + v.w + ' schwächer', c: v.n > v.w ? 'up' : v.n < v.w ? 'down' : '' } : { t: 'gleich', c: '' };
 /* Gym gesamt in einem Monat oder Jahr: Einheiten, bessere Sätze (bes von cmp), Zeit und die Verbesserung = Schnitt der Verbesserungen aller Übungen (exDelta) */
@@ -4313,7 +4312,7 @@ function exChartHTML(full, all) {
 /* Tabelle der Sätze einer Einheit, wie in „Letztes Mal“ */
 /* vor (v200): die Einheit davor, dann steht hinter jedem Satz besser, gleich oder schwächer in Prozent (satzP); di = Dropsatz dieser Einheit */
 const setsTable = (sets, bw, vor, di) => '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (sets.some(s => s[0] + (bw || 0) > 0) ? rmL() : '') + '</span></div>' +
-  sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span><span>' + (s[0] ? kgn(s[0]) : '–') + '</span><span>' + s[1] + '</span><span class="rm">' + rmText(rm1(s[0] + (bw || 0), s[1])) + (vor ? satzPT(satzP(s, j, di, vor)) : '') + '</span></div>').join('') + '</div>';
+  sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span><span>' + (s[0] ? kgn(s[0]) : '–') + '</span><span>' + s[1] + '</span><span class="rm' + (vor ? satzK(satzP(s, j, di, vor)) : '') + '">' + rmText(rm1(s[0] + (bw || 0), s[1])) + '</span></div>').join('') + '</div>';
 const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : ''; return dRow(d) + (pn ? ' · ' + esc(pn) : ''); };
 /* Einheiten von neu nach alt, jede als Karte mit der Veränderung zur Einheit davor */
 /* v193 (sein Wort: „ich will genau wissen, wie viel Prozent, und die Sätze klein dahinter“): vorne die Verbesserung gegen die Einheit davor in Prozent (wie satzDelta), klein dahinter die Sätze */
@@ -4645,7 +4644,7 @@ function paintL() {
     return !s.done || !l || !q[1] ? ['', ''] : q[0] > l[0] ? [m((Math.round((q[0] - l[0]) * 100) / 100).toLocaleString('de-DE')), ''] : q[0] === l[0] && q[1] > l[1] ? ['', m(q[1] - l[1])] : ['', '']; };
   /* Spalte 1RM: das geschätzte Maximum des Satzes; grün am Satz, der heute der Rekord ist */
   /* darunter nach dem Abhaken: besser, gleich oder schwächer als derselbe Satz beim letzten Mal, in Prozent (v200) */
-  const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : '') + '">' + rmText(rm1(q[0] + bwL, q[1])) + (s.done ? satzPT(satzP(q, j, diL, last)) : '') + '</span>'; };
+  const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done ? satzK(satzP(q, j, diL, last)) : '') + '">' + rmText(rm1(q[0] + bwL, q[1])) + '</span>'; };
   const pv = (s, j, f, was) => '<button type="button" class="pv" id="l-' + f + '" data-la="num" data-f="' + f + '" data-s="' + j + '" aria-label="' + esc(name) + ', Satz ' + (j + 1) + ', ' + was + ' ändern">' + val(s[f]) + '</button>';
   let h = '<div class="lx"><div class="lx-k"><div class="lx-n"><h3>' + dotHTML(exTrend(hist)) + '<span>' + esc(name) + '</span></h3>' +
     '<button type="button" class="lx-m" data-la="menu" aria-expanded="' + lMenu + '" aria-label="Sätze und Übung ändern">' + DOTS + '</button></div>' +
