@@ -1,6 +1,7 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
+- **v201 (3.12.2026, sein Wort: „in diesen Blocks die Zahlen geil, aber bei sowas wie Verdienst oben die Zahl und andere Zahlen außerhalb sollten mehr aussehen wie die Schriftart“):** Große Zahl über den Karten (`.hero .num`) wieder in der Titelschrift Outfit, ohne Verlauf; Mono bleibt in Karten, Listen, Kacheln, neu auch Umsatz und Pro Stunde bei Arbeit (`.u-tab b`). Heute in der kleinen Kartenform: kein Leuchten um die ganze Grafik mehr (zog am iPhone einen dunklen Kasten), nur die Linie leuchtet, ohne Fläche. Bilanz Version 24 gleich.
 - **v200 (3.12.2026, sein Wort: „nach jedem Satz direkt sehen, ob besser am 1RM oder 10RM, in Prozent zum letzten Mal; im Monat hinter jedem Satz besser, gleich oder schlechter und wie viel Prozent“):** `satzP()`/`satzPT()`: im laufenden Training nach dem Abhaken unter dem 1RM, im Blatt der Übung (Monat) in jeder Satzzeile; Regeln wie die Verbesserung (gleiche Satznummer, ohne Dropsatz, nicht mit gegen ohne Zusatzgewicht). Bilanz. Version 23 hat das Design „Fein“ bekommen.
 - **v199 (3.12.2026, sein Wort: „dieses grazile, feine, scharfe Design mit Akzenten auf alles anwenden“, nach Bildern eines Dashboards):** Design „Fein“: Zahlen in Track Mono (Plex Mono ohne Punkt in der Null), Flächen fast schwarz mit 1-px-Kante, Heute-Karten mit Punkt, großer Zahl samt Einheit und leuchtender Linie am Boden, alle Graphen als feine Linie in der Bereichsfarbe mit weichem Leuchten. Einzelheiten in BEREICHE.md, „Design im Einzelnen“. Geprüft: alle Reihen; Bilder dunkel und hell, 390 und 320 px, Chromium und WebKit. 
 - **v198 (3.12.2026, sein Wort: „einfach abschalten, ich erneuer, wenn die App es mir anzeigt; Anzeige 48 h vorher“):** Ab 48 Stunden vor dem Ablauf der Installation steht auf Heute in den Hinweisen „Läuft morgen um 10:57 ab“ mit „Erneuern“; der Tipp nennt den Befehl am Mac (`ablaufDue()`, Ablauf aus `info()`). Das stündliche Erneuern am Mac schaltet er selbst ab (`mac.sh aus`). Geprüft: alle Reihen, Hülle 166; bei 320 und 390 px, hell und dunkel eine Zeile.
@@ -130,6 +131,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
 - v197: App ganz schließen und zweimal neu öffnen (das erste Mal merkt die Ränder): Steht Heute ab dem zweiten Öffnen sofort richtig, ohne dass die Seite rutscht oder die Karten schrumpfen? Wenn nicht: Bildschirmaufnahme und sagen, welche Version im Zahnrad ganz unten steht. Liest sich „· heute offen“ in der Gewichts-Karte gut (v196)?
+- v201: Große Zahl oben (z. B. Verdienst, Übrig) wieder in der Titelschrift? Heute auf kleinem Platz: dunkler Kasten hinter den Linien weg?
 - v200: Steht nach dem Abhaken eines Satzes das Prozent unter dem 1RM, im Monat hinter jedem Satz? Bei Klimmzügen mit erstmals +2,5 kg gibt es keinen Vergleich (mit gegen ohne Zusatzgewicht).
 - v199 „Fein“: Gefällt ihm das am iPhone? Schrift und Leuchten scharf? Heute auf kleinem Platz (flache Karten) ansehen.
 - v198: Steht 48 Stunden vor dem Ablauf auf Heute „Läuft … ab · Erneuern“? Hat er `mac.sh aus` ausgeführt (sein Wunsch: nur noch von Hand erneuern)?

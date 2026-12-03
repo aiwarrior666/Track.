@@ -1361,10 +1361,9 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
   :root{--surface:rgba(255,255,255,.035);--rand-a:inset 0 0 0 1px rgba(255,255,255,.075);--rand-s:inset 0 0 0 1px rgba(255,255,255,.07)}
   :root[data-grund="nacht"]{--surface:rgba(150,165,255,.06);--rand-a:inset 0 0 0 1px rgba(190,200,255,.09);--rand-s:inset 0 0 0 1px rgba(190,200,255,.08)}
 }
-/* Zahlen: Monospace, normale Stärke, ohne Verlauf; die Einheit in derselben Schrift */
-.hero h1 .num,.fig b,.streak b,.kv b,.ov .v,.lt-r,.lt-r .pv,.zk,.z-out,.cd b,.entries b{font-family:var(--mono);font-weight:400;letter-spacing:-.01em;word-spacing:-.15em}
-.hero h1 .num,.w-hero h1 .num{background:none;-webkit-text-fill-color:currentColor;letter-spacing:-.02em}
-.hero h1 .unit{font-family:var(--body);font-weight:500;color:var(--muted)}   /* Wörter wie „Einheit“ wirken in Monospace klobig */
+/* Zahlen in Karten, Listen und Kacheln: Monospace, normale Stärke */
+.fig b,.streak b,.kv b,.ov .v,.lt-r,.lt-r .pv,.zk,.z-out,.cd b,.entries b,.u-tab b{font-family:var(--mono);font-weight:400;letter-spacing:-.01em;word-spacing:-.15em}
+.hero h1 .num,.w-hero h1 .num{background:none;-webkit-text-fill-color:currentColor}   /* große Zahl über den Karten bleibt in der Titelschrift (sein Wort v201) */
 .cat .track{height:4px}
 .ov .v small{font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit}
 .chart text{font-family:var(--mono)}
@@ -1383,6 +1382,10 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
 /* Linie der Karte: am Boden über die ganze Breite (WebKit zieht ein SVG nicht über left/right in die Breite, deshalb width) */
 .ov-g{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--c) 70%,transparent)) drop-shadow(0 0 9px color-mix(in srgb,var(--c) 55%,transparent))}
 .ov-g path{vector-effect:non-scaling-stroke}
+/* Kleine Kartenform: Das Leuchten der ganzen Grafik zog am iPhone einen dunklen Kasten um Linie und Fläche (v201), deshalb leuchtet dort nur die Linie, ohne Fläche */
+#v-heute:not(.hoch) .ov-g{filter:none}
+#v-heute:not(.hoch) .ov-g .g-area{display:none}
+#v-heute:not(.hoch) .ov-g .g-trend{filter:url(#g-schein)}
 .ov-g .g-trend{stroke-width:1.5}
 .ov-g .g-glow,.ov-g .g-end{display:none}
 .ov-g .of0{stop-opacity:.16}
@@ -1812,7 +1815,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v200</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v201</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
