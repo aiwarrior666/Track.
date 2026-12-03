@@ -112,6 +112,10 @@ lauf(async () => {
   P.ok('Rest mitnehmen: 100 € Budget + 10 € aus Vormonaten = 110 €', (await text(page, '#v-haushalt .cat')) === 'Lebensmittel 20,00 € von 110 € 100 € Budget + 10 € aus Vormonaten', await text(page, '#v-haushalt .cat'));
   await page.click('#v-haushalt .mnav [data-m="prev"]');
   P.ok('… im Vormonat 140 € (40 € Rest; das Minus von vor drei Monaten zählt nicht mit)', (await text(page, '#v-haushalt .cat')) === 'Lebensmittel 130,00 € von 140 € 100 € Budget + 40 € aus Vormonaten', await text(page, '#v-haushalt .cat'));
+  /* Audit 3.12.: Finanzen ab dem Vormonat (E.finAb) → was davor lag, zählt nicht für den Rest: Vormonat 100 € (kein Übertrag), dieser Monat 100 + (100 − 130 → 0) = 100 € */
+  await page.evaluate(m => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.E = { finAb: m }; localStorage.setItem('takt.v1', JSON.stringify(d)); }, monat(1));
+  await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
+  P.ok('Rest mitnehmen ab dem Finanz-Start: nichts aus der Zeit davor, 100 € ohne Übertrag', (await text(page, '#v-haushalt .cat')) === 'Lebensmittel 20,00 € von 100 €', await text(page, '#v-haushalt .cat'));
 
   /* --- Übrig im Lauf des Monats (v165). Feste Einnahme 2.000, Fixkosten 800 → am Monatsanfang 1.200. Im laufenden Monat: am 3. Ausgabe 100 → 1.100, am 10. Einnahme 50 → 1.150,
      am 12. Ausgabe 25 → 1.125; heute ist der 15.: 16 Punkte (Tag 0 bis 15), der letzte = die große Zahl 1.125. Im Vormonat eine Ausgabe: gepunktete Linie und sein Name stehen da.

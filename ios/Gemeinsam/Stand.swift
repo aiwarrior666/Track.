@@ -133,9 +133,16 @@ enum Ablage {
         return ((try? JSONSerialization.jsonObject(with: daten)) as? [[String: Any]]) ?? []
     }
 
-    private static func eingangSchreiben(_ liste: [[String: Any]]) {
-        guard let ort = eingangDatei, JSONSerialization.isValidJSONObject(liste), let daten = try? JSONSerialization.data(withJSONObject: liste) else { return }
-        try? daten.write(to: ort, options: .atomic)
+    /// Lesen, ändern, schreiben in einem Zug: Widget, Kurzbefehle und App laufen als eigene Prozesse und merken gleichzeitig vor.
+    /// Ohne Abstimmung (NSFileCoordinator) konnte ein Auftrag verloren gehen, wenn zwei zugleich lasen und schrieben (Audit 3.12.).
+    private static func eingangAendern(_ aendern: ([[String: Any]]) -> [[String: Any]]?) {
+        guard let ort = eingangDatei else { return }
+        var fehler: NSError?
+        NSFileCoordinator().coordinate(writingItemAt: ort, options: .forMerging, error: &fehler) { url in
+            let alt = (try? Data(contentsOf: url)).flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [[String: Any]] } ?? []
+            guard let liste = aendern(alt), JSONSerialization.isValidJSONObject(liste), let daten = try? JSONSerialization.data(withJSONObject: liste) else { return }
+            try? daten.write(to: url, options: .atomic)
+        }
     }
 
     /// Merkt etwas vor (art: notiz, notizWeg, ausgabe, kat, lauf) und liefert die Kennung des Auftrags
@@ -144,15 +151,16 @@ enum Ablage {
         let id = UUID().uuidString
         neu["id"] = id
         neu["t"] = Date().timeIntervalSince1970 * 1000
-        eingangSchreiben(eingang() + [neu])
+        eingangAendern { $0 + [neu] }
         return id
     }
 
     /// Streicht Aufträge, die die Web-App übernommen hat
     static func erledigt(_ ids: [String]) {
-        let liste = eingang()
-        let rest = liste.filter { !ids.contains($0["id"] as? String ?? "") }
-        if rest.count != liste.count { eingangSchreiben(rest) }
+        eingangAendern { liste in
+            let rest = liste.filter { !ids.contains($0["id"] as? String ?? "") }
+            return rest.count != liste.count ? rest : nil
+        }
     }
 
     private static func standAendern(_ aendern: (inout Stand) -> Void) {

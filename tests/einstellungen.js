@@ -59,6 +59,11 @@ lauf(async () => {
   P.ok('Kennzahlen: drei gewählt (Verbesserung, Niveau, Sätze besser), die übrigen gesperrt', (await kz()) === 'Verbesserung* Niveau* Sätze besser* Trainingszeit! Rekorde! Ø Dauer! Pro Woche! Sätze!', await kz());
   await p.click('#es-body [data-h="kz"][data-v="niv"]'); await p.click('#es-body [data-h="kz"][data-v="rek"]');
   P.ok('Niveau ab, Rekorde dazu', (await kz()) === 'Verbesserung* Niveau! Sätze besser* Trainingszeit! Rekorde* Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["p","bes","rek"]', await kz());
+  // Audit 3.12.: normE kannte „niv“ nicht, die Wahl ging beim Speichern verloren
+  await p.click('#es-body [data-h="kz"][data-v="rek"]'); await p.click('#es-body [data-h="kz"][data-v="niv"]');
+  await p.reload(); await p.waitForTimeout(400); await einstSeite(p, 'gym');
+  P.ok('Niveau wieder gewählt bleibt nach dem Neuladen gewählt', ((await gespeichert(p)).E.kz || []).includes('niv') && (await kz()).includes('Niveau*'), (await kz()) + ' ' + JSON.stringify((await gespeichert(p)).E.kz));
+  await p.click('#es-body [data-h="kz"][data-v="niv"]'); await p.click('#es-body [data-h="kz"][data-v="rek"]');   // zurück auf Verbesserung, Sätze besser, Rekorde für die Prüfungen danach
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await bereich(p, 'training');
   const kacheln = () => p.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => [...f.children].map(c => c.textContent.trim()).filter(Boolean).join(' ')).join(' | '));

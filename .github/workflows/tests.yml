@@ -1,0 +1,22 @@
+# Alle Tests bei GitHub (Audit 3.12.): Bisher liefen sie nur in der Sitzung; wer an ihnen vorbei nach main schob, merkte nichts.
+# Nur bei Änderungen an der App selbst, nicht an Markdown oder ios/ (dafür baut ios.yml).
+name: Tests
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['index.html', 'sw.js', 'manifest.webmanifest', 'tests/**', '.github/workflows/tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/alle.js

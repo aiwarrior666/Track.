@@ -76,11 +76,12 @@ lauf(async () => {
       const rundum = s => { const a = teile(s).filter(t => !/inset/.test(t)); return a.length > 0 && a.every(t => { const m = /(-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px/.exec(t.replace(/(rgba?|color)\([^)]*\)/g, '')); return m && +m[1] === 0 && +m[2] === 0 && +m[3] <= 16; }); };
       chk.className = 'lt-r'; chk.innerHTML = '<button class="chk"></button>'; document.body.appendChild(chk); const gruen = innen(getComputedStyle(chk.firstChild).boxShadow); chk.remove();
       return { knopf: /linear-gradient/.test(k.backgroundImage) && rundum(k.boxShadow) && gruen, schein: v.querySelectorAll('.g-glow').length, linien: v.querySelectorAll('.g-trend').length,
-        gleich: [...v.querySelectorAll('.g-glow')].every(g => g.nextElementSibling && g.nextElementSibling.classList.contains('g-trend') && g.getAttribute('d') === g.nextElementSibling.getAttribute('d')) }; });
+        /* seit v202 kommt der Schein aus dem Filter #g-schein an der Linie selbst, die breite zweite Linie ist seit v206 ganz weg */
+        gleich: [...v.querySelectorAll('.g-trend')].every(g => /g-schein/.test(getComputedStyle(g).filter)) }; });
     await page.click('#v-training [data-t="mode"][data-v="year"]');
     edel.balken = await page.evaluate(() => { const r = document.querySelector('#v-training path.g-pos'); return r ? getComputedStyle(r).fill : ''; });
     await page.click('#v-training [data-t="mode"][data-v="month"]'); await page.click('#v-training .subtabs [data-v="kraft"]');
-    P.ok('Hauptknopf mit Verlauf und kleinem Schein rundum (ohne Versatz), grüner Haken ohne Schein; Linie mit Schein darunter, Balken voll ohne Verlauf' + b, edel.knopf && edel.linien >= 1 && edel.schein === edel.linien && edel.gleich && (edel.balken === '' || /^rgb/.test(edel.balken))   /* am Jahresanfang gibt es noch keinen Balken */, JSON.stringify(edel));
+    P.ok('Hauptknopf mit Verlauf und kleinem Schein rundum (ohne Versatz), grüner Haken ohne Schein; Linie mit Schein darunter, Balken voll ohne Verlauf' + b, edel.knopf && edel.linien >= 1 && edel.schein === 0 && edel.gleich && (edel.balken === '' || /^rgb/.test(edel.balken))   /* am Jahresanfang gibt es noch keinen Balken */, JSON.stringify(edel));
     /* Wochenleiste (v103): „heute“ liegt in einer kleinen Linse aus Glas (Fläche und feine Kante), die anderen Tage nicht */
     const linse = await page.evaluate(() => [...document.querySelectorAll('#v-training .wk .wd')].map(w => { const c = getComputedStyle(w); return (w.classList.contains('now') ? 'H' : 'x') + (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.boxShadow !== 'none' ? '1' : '0'); }).join(' '));
     P.ok('Wochenleiste: nur „heute“ trägt die Linse' + b, (linse.match(/H1/g) || []).length === 1 && !/x1|H0/.test(linse), linse);

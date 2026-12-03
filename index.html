@@ -316,13 +316,11 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .g-area{fill:url(#g-fade)}
 .gf0{stop-color:var(--at);stop-opacity:.26}
 .gf1{stop-color:var(--at);stop-opacity:0}
-.g-trend{fill:none;stroke:var(--at);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+/* Linie wie in seinem Vorbild (v202, „eins zu eins“): überall genau 1,5 pt, egal wie breit der Graph gezeichnet wird, mit weichem Schein (#g-schein), ohne Punkt am Ende; v206 hier zusammengefasst statt in drei Schichten */
+.g-trend{fill:none;stroke:url(#g-linie) var(--at);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:url(#g-schein)}
 /* Schein um die Linie (v102): dieselbe Linie noch einmal, breit und blass. Kein CSS-Filter, weil Safari Filter an einzelnen Teilen eines SVG nicht verlässlich anwendet. */
-.g-glow{fill:none;stroke:var(--at);stroke-width:8;stroke-linejoin:round;stroke-linecap:round;opacity:.13}
 .g-raw{fill:var(--muted);opacity:.4}
-.g-halo{fill:var(--at);opacity:.16}
 .g-goal{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4;opacity:.55}
-.g-end{fill:var(--at);stroke:var(--cut);stroke-width:2}
 svg.scrub{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .g-scrub{pointer-events:none}
 .g-scrub line{stroke:var(--mid);stroke-width:1}
@@ -451,9 +449,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov-u{grid-area:u;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .ov .s{flex:0 1 auto;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov-g{flex:1 1 0;min-width:44px;max-width:min(124px,calc((var(--oh,76px) - 36px) * 3.3));margin-left:auto;aspect-ratio:120/36;height:auto;overflow:visible}   /* in flachen Karten kleiner, damit sie nicht an die Unterkante stößt */
-.ov-g .g-trend{stroke:var(--c);stroke-width:2.6}
-.ov-g .g-glow{stroke:var(--c);stroke-width:8;opacity:.18}
-.ov-g .g-end{fill:var(--c);stroke-width:1.8}
+.ov-g .g-trend{stroke:var(--c)}
 .ov-g .g-vor{stroke-width:1.6;stroke-dasharray:.1 4.5}
 .ov-g .of0{stop-color:var(--c);stop-opacity:.26}
 .ov-g .of1{stop-color:var(--c);stop-opacity:0}
@@ -849,12 +845,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .l-akt{display:flex;gap:8px}
 .l-akt .primary{flex:1;min-width:0}
 .l-rest{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:84px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--surface);color:var(--muted);font-family:var(--round);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:var(--rand-s)}
-.l-rest svg{width:16px;height:16px;flex:none}
 .l-rest.laeuft{color:var(--ink)}
-/* Die Pause läuft sichtbar (v186): Die Kapsel füllt sich in drei Minuten von links, ohne Signal am Ende (ein Signal wollte er seit v106 nicht).
-   shortcut: drei Minuten fest, weil es keine eingestellte Pausenzeit gibt; mit einer Wahl in Einstellungen → Gym die Zahl dort lesen. */
-.l-rest{position:relative;overflow:hidden;isolation:isolate}
-.l-rest::before{display:none;content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--accent) 24%,transparent);transform:scaleX(var(--p,0));transform-origin:left;transition:transform 1s linear}
 .ls-t{margin:2px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Kopf einer Übung im laufenden Training: Name mit Punkt (Trend), darunter das Ziel und, wenn es einen gibt, der Rekord von heute */
 .lx-k{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
@@ -1245,7 +1236,6 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 /* Daten: Linien und Balken laufen von der Akzentfarbe in ihre zweite Farbe */
 .gl0{stop-color:var(--at)}
 .gl1{stop-color:color-mix(in srgb,var(--accent2) 60%,var(--at))}
-.g-trend{stroke:url(#g-linie) var(--at);stroke-width:2.4}
 .gf0{stop-opacity:.3}
 .cat .track{height:6px}
 .cat .track i,.mbar .fl,.soll i,.fill{background:linear-gradient(90deg,var(--accent),var(--accent2))}
@@ -1341,7 +1331,6 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
 
 @media (prefers-reduced-motion:reduce){
   .tab[aria-current="page"] svg,.empty .e-ic,.row.is-run,.is-run .glyph i{animation:none}
-  .l-rest::before{transition:none}
   .view.neu .track i,.view.neu .soll i,.view.neu .goal .fill{animation:none}
   dialog[open],dialog[open].zu>*,dialog[open]::backdrop,.view.go-n:not([hidden]),.view.go-p:not([hidden]){animation:none}
   button,.fold svg,body,.tabs-in::before,.mark,.subtabs button::before,#p-items .prow,#o-items .prow,#es-reihe .prow,#es-ovr .prow,#es-wor .prow,.sch .sw,.sch .sw::after{transition:none}
@@ -1391,9 +1380,6 @@ small .pokal{margin:0 0 0 .3em}
 /* Kleine Kartenform: Das Leuchten der ganzen Grafik zog am iPhone einen dunklen Kasten um Linie und Fläche (v201), deshalb leuchtet dort nur die Linie, ohne Fläche */
 #v-heute:not(.hoch) .ov-g{filter:none}
 #v-heute:not(.hoch) .ov-g .g-area{display:none}
-#v-heute:not(.hoch) .ov-g .g-trend{filter:url(#g-schein)}
-.ov-g .g-trend{stroke-width:1.5}
-.ov-g .g-glow,.ov-g .g-end{display:none}
 .ov-g .of0{stop-opacity:.16}
 .ov-g .ol0{stop-color:var(--c2)}
 .ov-g .ol1{stop-color:var(--c)}
@@ -1410,12 +1396,9 @@ small .pokal{margin:0 0 0 .3em}
 .gl1{stop-color:var(--amb-c)}
 .gf0{stop-color:var(--amb-c);stop-opacity:.18}
 .gf1{stop-color:var(--amb-c)}
-/* Linie wie in seinem Vorbild (v202, „eins zu eins“): überall genau 1,5 pt, egal wie breit der Graph gezeichnet wird; ohne Punkt am Ende */
-.g-trend{stroke-width:1.5;vector-effect:non-scaling-stroke;filter:url(#g-schein)}
-.g-glow,.g-end,.g-halo{display:none}
 .g-scrub circle{fill:var(--amb-c);filter:url(#g-schein)}
 .g-pos{fill:var(--amb-c)}
-.g-pkt{fill:var(--amb-c)}   /* ein einzelner Monat zwischen Lücken (v204): .g-end ist seit v202 aus */
+.g-pkt{fill:var(--amb-c)}   /* ein einzelner Monat zwischen Lücken (v204): Die Linie hat seit v202 keinen Endpunkt */
 .g-grid{stroke-dasharray:2 4}
 /* Fortschritt als feine Linie mit Leuchten */
 .fill{height:2px;box-shadow:0 0 8px color-mix(in srgb,var(--accent) 55%,transparent)}
@@ -1822,7 +1805,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v205</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v206</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2049,7 +2032,7 @@ function normE(o) {
        Die gültigen Werte stehen hier ausgeschrieben: normE läuft beim Laden, bevor die Listen der Einstellungen (AKZ, KZ) stehen. */
     if (['indigo', 'tuerkis', 'pink', 'graphit'].indexOf(o.akz) >= 0) out.akz = o.akz;
     if (o.hapt === 0) out.hapt = 0;
-    if (Array.isArray(o.kz)) { const l = ['p', 'bes', 'dur', 'rek', 'avg', 'woche', 'saetze'].filter(k => o.kz.indexOf(k) >= 0).slice(0, 3); if (l.length) out.kz = l; }
+    if (Array.isArray(o.kz)) { const l = ['p', 'niv', 'bes', 'dur', 'rek', 'avg', 'woche', 'saetze'].filter(k => o.kz.indexOf(k) >= 0).slice(0, 3); if (l.length) out.kz = l; }
     if (Array.isArray(o.reihe)) { const l = o.reihe.filter((v, i) => VIEWS.indexOf(v) >= 0 && o.reihe.indexOf(v) === i); if (l.length) out.reihe = l; }
     if (Number.isInteger(o.schicht) && o.schicht >= 30 && o.schicht <= 720) out.schicht = o.schicht;
     if (Number.isInteger(o.uniSoll) && o.uniSoll >= 1 && o.uniSoll <= 99) out.uniSoll = o.uniSoll;
@@ -2259,8 +2242,7 @@ function chartSVG(pts, t0) {
   const last = pts[pts.length - 1];
   s += '<path class="g-area" d="' + line + ' L' + f(X(last.t)) + ' ' + base + ' L' + f(X(pts[0].t)) + ' ' + base + ' Z"/>';
   s += pts.map(e => '<circle class="g-raw" cx="' + f(X(e.t)) + '" cy="' + f(Y(e.w)) + '" r="1.8"/>').join('');
-  s += '<path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
-  s += '<circle class="g-halo" cx="' + f(X(last.t)) + '" cy="' + f(Y(last.m)) + '" r="9"/><circle class="g-end" cx="' + f(X(last.t)) + '" cy="' + f(Y(last.m)) + '" r="4.5"/>';
+  s += '<path class="g-trend" d="' + line + '"/>';
   const lab = t => t === t0 ? 'heute' : DF_SHORT.format(dayDate(t));
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + lab(tMin) + '</text>';
   if (tMax - tMin >= 14) { const tm = Math.round((tMin + tMax) / 2); s += '<text text-anchor="middle" x="' + f(X(tm)) + '" y="' + (VH - 6) + '">' + lab(tm) + '</text>'; }
@@ -2575,9 +2557,11 @@ function spentIn(ym, c) {
 }
 function carryIn(c, ym) {
   const b = (MF.budgets || {})[c], r = (MF.roll || {})[c];
-  if (!b || !r || ym < r.from) return 0;
-  let carry = r.base || 0;
-  for (let i = Math.max(ymIdx(r.from), ymIdx(ym) - 240); i < ymIdx(ym); i++) carry = Math.max(0, b + carry - spentIn(ymOfIdx(i), c));
+  /* Vor dem Finanz-Start (E.finAb, v180) zählt nichts, auch kein Übertrag (Audit 3.12.: der gelöschte November floss sonst in den Topf) */
+  const ab = E.finAb && E.finAb > (r ? r.from : '') ? E.finAb : r && r.from;
+  if (!b || !r || ym < ab) return 0;
+  let carry = ab === r.from ? r.base || 0 : 0;
+  for (let i = Math.max(ymIdx(ab), ymIdx(ym) - 240); i < ymIdx(ym); i++) carry = Math.max(0, b + carry - spentIn(ymOfIdx(i), c));
   return carry;
 }
 const ROLL = '<svg class="ri" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7a5 5 0 0 1 8.6-3.4L12 5M12 2v3H9M12 7a5 5 0 0 1-8.6 3.4L2 9M2 12V9h3"/></svg>';
@@ -2643,8 +2627,7 @@ function laufSVG(ym, curYM) {
   if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
   const line = kurve(a.map((v, d) => [X(d), Y(v)])), ex = f(X(a.length - 1)), ey = f(Y(a[a.length - 1])), base = VH - B;
   /* Die Fläche erst ab vier Tagen: Am Monatsanfang wäre sie nur ein schmaler, heller Streifen am linken Rand (v167) */
-  s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/>' : '') + '<path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
-  s += '<circle class="g-halo" cx="' + ex + '" cy="' + ey + '" r="9"/><circle class="g-end" cx="' + ex + '" cy="' + ey + '" r="4.5"/>';
+  s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/>' : '') + '<path class="g-trend" d="' + line + '"/>';
   s += '<text x="' + L + '" y="' + (VH - 6) + '">1.</text><text text-anchor="middle" x="' + f(X(15)) + '" y="' + (VH - 6) + '">15.</text><text text-anchor="end" x="' + f(Math.min(X(max), VW - 14)) + '" y="' + (VH - 6) + '">' + max + '.</text>';
   return s + '</svg><p class="g-cap">Übrig im Lauf des Monats' + (b ? '<span><i></i>' + MONTHS[+vm.slice(5) - 1] + '</span>' : '') + '</p>';
 }
@@ -3008,8 +2991,7 @@ function runSVG(runs, metric) {
     s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + (metric === 'pace' ? fmtPace(-v) : kg(v, 2)) + '</text>';
   }
   const line = kurve(pts.map((r, i) => [X(i), Y(val(r))])), ex = f(X(pts.length - 1)), ey = f(Y(val(pts[pts.length - 1])));
-  s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
-  s += '<circle class="g-halo" cx="' + ex + '" cy="' + ey + '" r="9"/><circle class="g-end" cx="' + ex + '" cy="' + ey + '" r="4.5"/>';
+  s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>';
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + dRow(pts[0].d) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + dRow(pts[pts.length - 1].d) + '</text>';
   return s + '</svg>';
 }
@@ -3494,7 +3476,7 @@ function setsBesser(a, b) {
 }
 /* Text an einer Einheit im Verlauf der Übung (v187, sein Wort: „da steht gleich, obwohl besser: von Satz zu Satz prüfen, nicht nur stärkster Satz; jeder Satz besser ist Verbesserung“).
    Bis v186 der stärkste Satz allein (+ oder − in Prozent): Ein besserer zweiter Satz zählte nicht. */
-/* Ein Satz gegen denselben Satz der Einheit davor (v200, sein Wunsch 3.12.: „nach jedem Satz direkt sehen, ob besser, in Prozent zum letzten Mal“, auch im Monat hinter jedem Satz):
+/* Ein Satz gegen denselben Satz der Einheit davor (v200, sein Wunsch 3.12.: „nach jedem Satz direkt sehen, ob besser, in Prozent zum letzten Mal“; seit v202 zeigt die Oberfläche davon nur die Farbe am 1RM, sein Wort: „sieht unsauber aus“):
    Regeln wie satzVerh: gleiche Nummer, kein Dropsatz (di heute, l.di davor), nicht mit gegen ohne Gewicht; das Prozent ist am 1RM und am 10RM dasselbe. null ohne Vergleich. */
 function satzP(q, j, di, l) {
   const v = l && l.sets[j];
@@ -4316,13 +4298,12 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
   if (slots) {   // je zusammenhängender Strecke eine Linie, einzelne Monate als Punkt; keine Fläche, sie würde die Lücken überbrücken
     const st = []; pts.forEach((q, i) => { const l = st[st.length - 1]; if (l && pts[l[l.length - 1]].i === q.i - 1) l.push(i); else st.push([i]); });
     const line = st.filter(l => l.length > 1).map(l => kurve(l.map(i => [X(i), Y(pts[i].v)]))).join(' ');
-    if (line) s += '<path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
+    if (line) s += '<path class="g-trend" d="' + line + '"/>';
     st.forEach(l => { if (l.length === 1) s += '<circle class="g-pkt" cx="' + f(X(l[0])) + '" cy="' + f(Y(pts[l[0]].v)) + '" r="3"/>'; });
   } else {
     const line = kurve(pts.map((q, i) => [X(i), Y(q.v)]));
-    s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-glow" d="' + line + '"/><path class="g-trend" d="' + line + '"/>';
+    s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>';
   }
-  s += '<circle class="g-halo" cx="' + ex + '" cy="' + ey + '" r="9"/><circle class="g-end" cx="' + ex + '" cy="' + ey + '" r="4.5"/>';
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + (slots ? slots[0] : fd(pts[0].d)) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + (slots ? slots[slots.length - 1] : fd(pts[pts.length - 1].d)) + '</text>';
   return s + '</svg>';
 }
@@ -4355,7 +4336,7 @@ function exChartHTML(full, all) {
     seriesSVG(pts, i.wt ? v => kgn(Math.round(v * 10) / 10) : v => String(Math.round(v)), i.wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Verlauf der Übung', i.wt ? 'kg' : 'Wdh') + '</div>';
 }
 /* Tabelle der Sätze einer Einheit, wie in „Letztes Mal“ */
-/* vor (v200): die Einheit davor, dann steht hinter jedem Satz besser, gleich oder schwächer in Prozent (satzP); di = Dropsatz dieser Einheit */
+/* vor (v200): die Einheit davor; das 1RM jedes Satzes ist grün oder rot gegen denselben Satz dort (satzP, seit v202 nur Farbe, keine Prozente); rj = Rekord-Satz golden mit Pokal (v205); di = Dropsatz dieser Einheit */
 /* rj (v205): Satz mit dem Rekord dieser Einheit, sein 1RM golden mit Pokal wie im laufenden Training (nur bei einem Rekord über alle Einheiten davor) */
 const rekJ = (sets, bw) => { const q = kScore(sets, bw); return sets.findIndex(s => q.w ? Math.abs(rm1(s[0] + (bw || 0), s[1]) - q.v) < 1e-9 : s[1] === q.v); };
 const setsTable = (sets, bw, vor, di, rj) => '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (sets.some(s => s[0] + (bw || 0) > 0) ? rmL() : '') + '</span></div>' +
@@ -4642,7 +4623,7 @@ function startPlan(id) {
 function paintRest(src, now) {
   const k = $('#l-rest'); if (!k) return;
   const sek = src.last ? Math.max(0, Math.round((now - src.last) / 1000)) : null, t = sek == null ? 'Pause' : Math.floor(sek / 60) + ':' + pad(sek % 60);
-  $('#l-rest-t').textContent = t; k.classList.toggle('laeuft', sek != null); k.style.setProperty('--p', sek == null ? 0 : Math.min(1, sek / 180).toFixed(3));
+  $('#l-rest-t').textContent = t; k.classList.toggle('laeuft', sek != null);
   k.setAttribute('aria-label', sek == null ? 'Pause' : 'Pause seit ' + t + ' Minuten');
 }
 function liveTick() {
@@ -4699,7 +4680,7 @@ function paintL() {
   const mehr = (s, j) => { const l = last && last.sets[j], q = lNum(s), m = t => '<small class="mehr">+' + t + '</small>';
     return !s.done || !l || !q[1] ? ['', ''] : q[0] > l[0] ? [m((Math.round((q[0] - l[0]) * 100) / 100).toLocaleString('de-DE')), ''] : q[0] === l[0] && q[1] > l[1] ? ['', m(q[1] - l[1])] : ['', '']; };
   /* Spalte 1RM: das geschätzte Maximum des Satzes; grün am Satz, der heute der Rekord ist */
-  /* darunter nach dem Abhaken: besser, gleich oder schwächer als derselbe Satz beim letzten Mal, in Prozent (v200) */
+  /* nach dem Abhaken: 1RM grün oder rot gegen denselben Satz beim letzten Mal (v200, seit v202 nur Farbe), Rekord golden mit Pokal (v203) */
   const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done ? satzK(satzP(q, j, diL, last)) : '') + '">' + rmText(rm1(q[0] + bwL, q[1])) + (rek && rek.j === j ? POKAL : '') + '</span>'; };
   const pv = (s, j, f, was) => '<button type="button" class="pv" id="l-' + f + '" data-la="num" data-f="' + f + '" data-s="' + j + '" aria-label="' + esc(name) + ', Satz ' + (j + 1) + ', ' + was + ' ändern">' + val(s[f]) + '</button>';
   let h = '<div class="lx"><div class="lx-k"><div class="lx-n"><h3>' + dotHTML(exTrend(hist)) + '<span>' + esc(name) + '</span></h3>' +
@@ -5799,7 +5780,7 @@ function ovLinie(id, a, x0, x1, b, spanne) {
   const line = kurve(pt(a)), e = pt(a)[a.length - 1];
   return '<svg class="ov-g" viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ovf-' + id + '" x1="0" y1="0" x2="0" y2="1"><stop class="of0" offset="0"/><stop class="of1" offset="1"/></linearGradient><linearGradient id="ovl-' + id + '"><stop class="ol0" offset="0"/><stop class="ol1" offset="1"/></linearGradient></defs>' +
     (b ? '<path class="g-vor" d="' + kurve(pt(b)) + '"/>' : '') + (a.length > 3 ? '<path class="g-area" style="fill:url(#ovf-' + id + ')" d="' + line + ' L' + f(e[0]) + ' ' + VH + ' L' + f(X(a[0][0])) + ' ' + VH + ' Z"/>' : '') +
-    (a.length > 1 ? '<path class="g-glow" d="' + line + '"/><path class="g-trend" style="stroke:url(#ovl-' + id + ')" d="' + line + '"/>' : '') + '<circle class="g-end" cx="' + f(e[0]) + '" cy="' + f(e[1]) + '" r="4"/></svg>';
+    (a.length > 1 ? '<path class="g-trend" style="stroke:url(#ovl-' + id + ')" d="' + line + '"/>' : '') + '</svg>';
 }
 /* Die sieben Tage dieser Woche (v167) als Säulen: gefüllt, wenn an dem Tag etwas war (tage: Menge von Tagen), umrandet heute, blass, was noch kommt. Am Monatsanfang zeigt sie so noch die letzten Tage. */
 function ovWoche(tage) {
@@ -6422,7 +6403,7 @@ function auftritt(el, teil) {
   const aus = 'cubic-bezier(.16,1,.3,1)';
   if (!teil) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
   el.querySelectorAll('.g-trend').forEach(p => { const L = p.getTotalLength(); if (L) p.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 950, delay: 140, easing: aus, fill: 'backwards' }); });
-  el.querySelectorAll('.g-area, .g-glow, .g-end').forEach(p => p.animate([{ opacity: 0 }, {}], { duration: 520, delay: 520, easing: 'ease-out', fill: 'backwards' }));
+  el.querySelectorAll('.g-area').forEach(p => p.animate([{ opacity: 0 }, {}], { duration: 520, delay: 520, easing: 'ease-out', fill: 'backwards' }));
   el.querySelectorAll('.g-pos, .g-neg').forEach((p, i) => p.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: 120 + i * 24, easing: aus, fill: 'backwards' }));
   el.querySelectorAll('.hero h1 .num').forEach(n => zaehl(n));
   /* Kacheln auf Heute (v167): die Werte rollen wie die große Zahl, die Säulen der Woche wachsen nacheinander */
