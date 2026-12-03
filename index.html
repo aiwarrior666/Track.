@@ -316,8 +316,10 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .g-area{fill:url(#g-fade)}
 .gf0{stop-color:var(--at);stop-opacity:.26}
 .gf1{stop-color:var(--at);stop-opacity:0}
-/* Linie wie in seinem Vorbild (v202, „eins zu eins“): überall genau 1,5 pt, egal wie breit der Graph gezeichnet wird, mit weichem Schein (#g-schein), ohne Punkt am Ende; v206 hier zusammengefasst statt in drei Schichten */
+/* Linie wie in seinem Vorbild (v202, „eins zu eins“): überall genau 1,5 pt, egal wie breit der Graph gezeichnet wird, mit weichem Schein (#g-schein; v207 etwas kräftiger und leicht nach oben); v206 hier zusammengefasst statt in drei Schichten.
+   Am Ende seit v207 wieder ein Punkt, aber klein (4 pt, bis v201 9 pt mit Hof) */
 .g-trend{fill:none;stroke:url(#g-linie) var(--at);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:url(#g-schein)}
+.g-end{fill:none;stroke:url(#g-linie) var(--at);stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}   /* ohne Filter: Bei einem Element ohne Fläche zeichnet ein Filter nichts */
 /* Schein um die Linie (v102): dieselbe Linie noch einmal, breit und blass. Kein CSS-Filter, weil Safari Filter an einzelnen Teilen eines SVG nicht verlässlich anwendet. */
 .g-raw{fill:var(--muted);opacity:.4}
 .g-goal{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4;opacity:.55}
@@ -446,15 +448,17 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Zahl groß, Einheit und Wort klein (v178, wie bei den großen Zahlen der Bereiche): „−12.856 € im Minus“ passte sonst bei 320 px nicht neben den Namen */
 .ov .v small{font-family:var(--body);font-size:max(12px,.5em);font-weight:600;letter-spacing:0;color:var(--muted)}
 /* Unterzeile und Grafik teilen sich die zweite Reihe: der Text ganz, die Grafik nimmt den Rest */
-.ov-u{grid-area:u;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.ov-u{grid-area:u;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;height:max(18px,calc(var(--gw) * .3))}
 .ov .s{flex:0 1 auto;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ov-g{flex:1 1 0;min-width:44px;max-width:min(124px,calc((var(--oh,76px) - 36px) * 3.3));margin-left:auto;aspect-ratio:120/36;height:auto;overflow:visible}   /* in flachen Karten kleiner, damit sie nicht an die Unterkante stößt */
-.ov-g .g-trend{stroke:var(--c)}
+/* Grafik jeder Karte gleich breit, die zweite Reihe gleich hoch (v207, sein Wort: „90,3 steht nicht gleich hoch wie 0,0 … soll alles gleich sein“): Vorher richtete sich die Reihe nach der Grafik, Balken sind niedriger als Linien, die Zahl rutschte tiefer */
+.ov{--gw:min(96px,25vw,calc((var(--oh,76px) - 36px) * 3.3))}
+.ov-g{flex:none;width:var(--gw);margin-left:auto;aspect-ratio:120/36;height:auto;overflow:visible}   /* in flachen Karten kleiner, damit sie nicht an die Unterkante stößt */
+.ov-g .g-trend,.ov-g .g-end{stroke:var(--c)}
 .ov-g .g-vor{stroke-width:1.6;stroke-dasharray:.1 4.5}
 .ov-g .of0{stop-color:var(--c);stop-opacity:.26}
 .ov-g .of1{stop-color:var(--c);stop-opacity:0}
 /* Woche als sieben Säulen: gefüllt = an dem Tag etwas eingetragen, heute höher, kommende Tage blass */
-.ov-w{flex:none;margin-left:auto;display:flex;align-items:flex-end;gap:4px;height:min(20px,calc(var(--oh,76px) - 40px))}
+.ov-w{flex:none;width:var(--gw);margin-left:auto;display:flex;align-items:flex-end;justify-content:space-between;height:min(20px,calc(var(--oh,76px) - 40px))}
 .ov-w i{width:7px;height:70%;border-radius:4px;background:var(--fill);transform-origin:50% 100%}
 .ov-w i.heute{height:100%}
 .ov-w i.spaet{opacity:.45}
@@ -860,6 +864,9 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lx-akt button{position:relative;min-height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;color:var(--ink)}
 .lx-akt button::after{content:"";position:absolute;inset:-4px 0}
 .lx-akt .danger{margin-left:auto;color:var(--danger)}
+.lx-akt .lx-pf{width:40px;padding:0;display:grid;place-items:center}
+.lx-pf svg{width:7px;height:12px}
+.lx-pf.vor svg{transform:scaleX(-1)}
 .lx-z{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0;border:0;background:none;font-size:12.5px;font-weight:600;color:var(--muted)}
 .lx-z::after{content:"";position:absolute;inset:-9px -7px}
 .lx-zr{display:flex;flex-wrap:wrap;gap:2px 16px}
@@ -1357,7 +1364,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
 .lt-r .rm.rek .pokal{position:absolute;top:50%;transform:translateY(-50%);width:13px;height:13px;margin-left:4px}
 small .pokal{margin:0 0 0 .3em}
 /* Zahlen in Karten, Listen und Kacheln: Monospace, normale Stärke */
-.fig b,.streak b,.kv b,.ov .v,.lt-r,.lt-r .pv,.zk,.z-out,.cd b,.entries b,.u-tab b,.cat b,.lastx .note b{font-family:var(--mono);font-weight:400;letter-spacing:-.01em;word-spacing:-.15em}
+.fig b,.streak b,.kv b,.ov .v,.lt-r,.lt-r .pv,.zk,.z-out,.cd b,.entries b,.u-tab b,.cat b,.lastx .note b,.pz{font-family:var(--mono);font-weight:400;letter-spacing:-.01em;word-spacing:-.15em}
 .hero h1 .num,.w-hero h1 .num{background:none;-webkit-text-fill-color:currentColor;font-family:var(--display)}   /* große Zahl über den Karten bleibt in der Titelschrift (sein Wort v201) */
 .cat .track{height:4px}
 .ov .v small{font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit}
@@ -1384,11 +1391,11 @@ small .pokal{margin:0 0 0 .3em}
 .ov-g .ol0{stop-color:var(--c2)}
 .ov-g .ol1{stop-color:var(--c)}
 .ov-g .g-vor{stroke-width:1.1;opacity:.6}
-#v-heute.hoch .ov-g{grid-area:auto;justify-self:stretch;position:absolute;left:3px;right:auto;bottom:7px;width:calc(100% - 3px);max-width:none;height:30%;margin:0;aspect-ratio:auto}
+#v-heute.hoch .ov-g{grid-area:auto;justify-self:stretch;position:absolute;left:3px;right:auto;bottom:7px;width:calc(100% - 7px);max-width:none;height:30%;margin:0;aspect-ratio:auto}
 /* Woche als sieben feine Striche */
 .ov-w i{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .ov-w i.an{background:linear-gradient(90deg,var(--c),var(--c2));box-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent)}
-#v-heute.hoch .ov-w{justify-self:stretch;grid-area:auto;position:absolute;left:18px;right:18px;bottom:16px;height:3px;margin:0;gap:5px;align-items:stretch}
+#v-heute.hoch .ov-w{width:auto;justify-self:stretch;grid-area:auto;position:absolute;left:18px;right:18px;bottom:16px;height:3px;margin:0;gap:5px;align-items:stretch}
 #v-heute.hoch .ov-w i,#v-heute.hoch .ov-w i.heute{flex:1;width:auto;height:auto;border-radius:2px}
 #v-heute.hoch .ov-w i.heute:not(.an){background:color-mix(in srgb,var(--ink) 28%,transparent)}
 /* Graphen: feine Linie im Verlauf der Bereichsfarbe, weiches Leuchten, Fläche leise */
@@ -1413,7 +1420,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 </script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".6"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".8"/></feComponentTransfer><feOffset in="s" dy="-1" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
 <div class="scroll" id="scroll">
 <div class="app">
   <header class="top">
@@ -1805,7 +1812,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v206</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v207</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2203,6 +2210,9 @@ function weeklyRate(list, t0) {
 
 /* Weiche Linie durch alle Punkte [x, y] (x steigend), als Pfad. Monotone kubische Interpolation (Fritsch und Carlson): Die Kurve geht durch jeden echten Wert und schwingt
    dazwischen nicht über, sie zeigt also kein Hoch oder Tief, das es nicht gab. Bei einem Wendepunkt ist die Steigung 0, sonst das harmonische Mittel der beiden Nachbarsteigungen. */
+/* Kleiner Punkt am Ende der Linie (v207, sein Wort: „mini Punkt am Ende der Linie, aber edel und klein“): ein Pfad ohne Länge mit runder Kappe.
+   Bleibt rund, auch wo der Graph mit preserveAspectRatio="none" gestreckt wird (Kacheln auf Heute); ein <circle> würde dort zum Oval. */
+const gEnd = d => { const m = /(-?[\d.]+) (-?[\d.]+)\s*$/.exec(d || ''); return m ? '<path class="g-end" d="M' + m[1] + ' ' + m[2] + 'h0"/>' : ''; };
 function kurve(p) {
   const n = p.length, f = v => v.toFixed(1);
   if (n < 3) return p.map((q, i) => (i ? 'L' : 'M') + f(q[0]) + ' ' + f(q[1])).join(' ');
@@ -2242,7 +2252,7 @@ function chartSVG(pts, t0) {
   const last = pts[pts.length - 1];
   s += '<path class="g-area" d="' + line + ' L' + f(X(last.t)) + ' ' + base + ' L' + f(X(pts[0].t)) + ' ' + base + ' Z"/>';
   s += pts.map(e => '<circle class="g-raw" cx="' + f(X(e.t)) + '" cy="' + f(Y(e.w)) + '" r="1.8"/>').join('');
-  s += '<path class="g-trend" d="' + line + '"/>';
+  s += '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   const lab = t => t === t0 ? 'heute' : DF_SHORT.format(dayDate(t));
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + lab(tMin) + '</text>';
   if (tMax - tMin >= 14) { const tm = Math.round((tMin + tMax) / 2); s += '<text text-anchor="middle" x="' + f(X(tm)) + '" y="' + (VH - 6) + '">' + lab(tm) + '</text>'; }
@@ -2616,7 +2626,7 @@ function laufSVG(ym, curYM) {
   if (!txIn(ym).length) return '';
   const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(ym) - 1), n = tage(ym), name = MONTHS[+ym.slice(5) - 1];
   const a = lauf(ym, ym === curYM ? +todayKey().slice(8) : n), b = txIn(vm).length ? lauf(vm, tage(vm)) : null;
-  const VW = 360, VH = 150, L = 46, R = 0, T0 = 12, B = 24, max = Math.max(n, b ? b.length - 1 : 0), f = x => x.toFixed(1);
+  const VW = 360, VH = 150, L = 46, R = 3, T0 = 12, B = 24, max = Math.max(n, b ? b.length - 1 : 0), f = x => x.toFixed(1);
   let lo = Math.min(0, ...a, ...(b || [])), hi = Math.max(0, ...a, ...(b || []));
   if (hi - lo < 10000) hi = lo + 10000;
   const step = [2500, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000].find(x => x >= (hi - lo) / 3) || 10000000;
@@ -2627,7 +2637,7 @@ function laufSVG(ym, curYM) {
   if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
   const line = kurve(a.map((v, d) => [X(d), Y(v)])), ex = f(X(a.length - 1)), ey = f(Y(a[a.length - 1])), base = VH - B;
   /* Die Fläche erst ab vier Tagen: Am Monatsanfang wäre sie nur ein schmaler, heller Streifen am linken Rand (v167) */
-  s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/>' : '') + '<path class="g-trend" d="' + line + '"/>';
+  s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/>' : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   s += '<text x="' + L + '" y="' + (VH - 6) + '">1.</text><text text-anchor="middle" x="' + f(X(15)) + '" y="' + (VH - 6) + '">15.</text><text text-anchor="end" x="' + f(Math.min(X(max), VW - 14)) + '" y="' + (VH - 6) + '">' + max + '.</text>';
   return s + '</svg><p class="g-cap">Übrig im Lauf des Monats' + (b ? '<span><i></i>' + MONTHS[+vm.slice(5) - 1] + '</span>' : '') + '</p>';
 }
@@ -2976,7 +2986,7 @@ function runSVG(runs, metric) {
   const pts = runs.filter(r => metric === 'pace' || r.eff != null).slice(-12);
   if (pts.length < 2) return '';
   const val = r => metric === 'pace' ? -r.pace : r.eff, steps = metric === 'pace' ? [5, 10, 15, 30, 60, 120, 300] : [0.02, 0.05, 0.1, 0.2, 0.5, 1];
-  const VW = 360, VH = 180, L = 44, R = 0, T0 = 12, B = 26;
+  const VW = 360, VH = 180, L = 44, R = 3, T0 = 12, B = 26;
   let lo = Infinity, hi = -Infinity;
   pts.forEach(r => { lo = Math.min(lo, val(r)); hi = Math.max(hi, val(r)); });
   if (hi - lo < steps[0]) { const mid = (hi + lo) / 2; lo = mid - steps[0] / 2; hi = mid + steps[0] / 2; }
@@ -2991,7 +3001,7 @@ function runSVG(runs, metric) {
     s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + (metric === 'pace' ? fmtPace(-v) : kg(v, 2)) + '</text>';
   }
   const line = kurve(pts.map((r, i) => [X(i), Y(val(r))])), ex = f(X(pts.length - 1)), ey = f(Y(val(pts[pts.length - 1])));
-  s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>';
+  s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line);
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + dRow(pts[0].d) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + dRow(pts[pts.length - 1].d) + '</text>';
   return s + '</svg>';
 }
@@ -4284,7 +4294,7 @@ $('#k-del').addEventListener('click', () => {
    slots (v202): feste Plätze auf der x-Achse mit ihren Namen (z. B. zwölf Monate); jeder Punkt trägt dann i = seinen Platz. Leere Plätze sind Lücken: Die Linie wird dort nicht verbunden. */
 function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
   const fd = fmtD || dRow;
-  const VW = 360, VH = 160, L = 44, R = 0, T0 = 12, B = 26;
+  const VW = 360, VH = 160, L = 44, R = 3, T0 = 12, B = 26;
   let lo = Infinity, hi = -Infinity;
   pts.forEach(q => { lo = Math.min(lo, q.v); hi = Math.max(hi, q.v); });
   if (hi - lo < steps[0]) { const mid = (hi + lo) / 2; lo = mid - steps[0] / 2; hi = mid + steps[0] / 2; }
@@ -4298,11 +4308,11 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
   if (slots) {   // je zusammenhängender Strecke eine Linie, einzelne Monate als Punkt; keine Fläche, sie würde die Lücken überbrücken
     const st = []; pts.forEach((q, i) => { const l = st[st.length - 1]; if (l && pts[l[l.length - 1]].i === q.i - 1) l.push(i); else st.push([i]); });
     const line = st.filter(l => l.length > 1).map(l => kurve(l.map(i => [X(i), Y(pts[i].v)]))).join(' ');
-    if (line) s += '<path class="g-trend" d="' + line + '"/>';
+    if (line) s += '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
     st.forEach(l => { if (l.length === 1) s += '<circle class="g-pkt" cx="' + f(X(l[0])) + '" cy="' + f(Y(pts[l[0]].v)) + '" r="3"/>'; });
   } else {
     const line = kurve(pts.map((q, i) => [X(i), Y(q.v)]));
-    s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>';
+    s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line);
   }
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + (slots ? slots[0] : fd(pts[0].d)) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + (slots ? slots[slots.length - 1] : fd(pts[pts.length - 1].d)) + '</text>';
   return s + '</svg>';
@@ -4640,7 +4650,7 @@ function ensureLiveTick() { if (K.live && !lvTick) lvTick = setInterval(liveTick
 async function wakeOn() { try { if (navigator.wakeLock && !wakeL) { wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); } } catch (e) { wakeL = null; } }
 function wakeOff() { try { if (wakeL) wakeL.release(); } catch (e) {} wakeL = null; }
 function saveLive() { if (Lw && K.live && JSON.stringify(Lw) !== JSON.stringify(K.live)) kdoc.patch({ live: clone(Lw) }); }
-let lI = 0, lJ = null, lAdd = false, lRm = false, lMenu = false;
+let lI = 0, lJ = null, lAdd = false, lRm = false, lMenu = false, lTausch = false;
 /* Kette: Zeichen für den Supersatz (v114, sein Wunsch: „Supersatz mit Art Verkettungs-Symbol“) */
 const KETTE = '<svg class="kette" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.2-2.2a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M9.2 6.8a3 3 0 0 0-4.2 0L2.8 9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>';
 const DOTS = '<svg viewBox="0 0 18 5" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="2.5" r="2"/><circle cx="9" cy="2.5" r="2"/><circle cx="15.5" cy="2.5" r="2"/></svg>';
@@ -4668,6 +4678,7 @@ function paintL() {
     return '<button type="button" class="lx-tab' + (fin ? ' fin' : '') + (it.sk ? ' sk' : '') + '" data-la="tab" data-i="' + i + '" aria-pressed="' + (i === lI) + '">' + (fin ? CHECK : '') + esc(name) + '</button>' + (it.su && i < Lw.items.length - 1 ? '<span class="lx-plus" aria-hidden="true">' + KETTE + '</span>' : '');
   }).join('') + '<button type="button" class="lx-tab addx" data-la="addx" aria-expanded="' + (lAdd || !Lw.items.length) + '" aria-label="Übung hinzufügen">+</button>';
   $('#l-add').hidden = !lAdd && Lw.items.length > 0;
+  $('#l-new').placeholder = lTausch ? 'Tauschen gegen …' : 'Name der Übung';
   paintLPick();
   const cur = tabs.querySelector('[aria-pressed="true"]');
   if (cur) tabs.scrollLeft = cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2;
@@ -4692,6 +4703,9 @@ function paintL() {
     '</div>' +
     (lMenu ? '<div class="lx-akt"><button type="button" data-la="addset">+ Satz</button>' + (it.sets.length > 1 ? '<button type="button" data-la="rmset">− Satz</button>' : '') +
       (it.sk ? '' : '<button type="button" data-la="skip">Überspringen</button>') +
+      /* Reihenfolge und Tausch im Training (v207, sein Wunsch: „Reihenfolge während Training ändern … Übung austauschen“); tauschen nur, solange kein Satz abgehakt ist */
+      (lI > 0 ? '<button type="button" class="lx-pf" data-la="mv" data-d="-1" aria-label="Nach vorne">' + ZURUECK + '</button>' : '') + (lI < Lw.items.length - 1 ? '<button type="button" class="lx-pf vor" data-la="mv" data-d="1" aria-label="Nach hinten">' + ZURUECK + '</button>' : '') +
+      (it.sets.some(x => x.done) ? '' : '<button type="button" data-la="tausch" aria-pressed="' + lTausch + '">Austauschen</button>') +
       '<button type="button" class="danger" data-la="rm">' + (lRm ? 'Wirklich entfernen?' : 'Übung entfernen') + '</button></div>' : '') +
     '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (it.sets.some(s => lNum(s)[0] + bwL > 0) ? rmL() : '') + '</span><span></span></div>' + it.sets.map((s, j) => j === act
     ? '<div class="lt-r act' + (s.done ? ' done' : '') + '"><span class="n">' + nr(j) + '</span>' + pv(s, j, 'w', 'Gewicht') + pv(s, j, 'r', 'Wiederholungen') + rm(s, j) +
@@ -4707,7 +4721,7 @@ function paintL() {
 }
 function openL() {
   if (!K.live) return;
-  Lw = clone(K.live); lArm = false; lJ = null; lAdd = false; lRm = false; lMenu = false; lR = lVor = null;
+  Lw = clone(K.live); lArm = false; lJ = null; lAdd = false; lRm = false; lMenu = false; lTausch = false; lR = lVor = null;
   const open = Lw.items.findIndex(it => undone(it) >= 0);
   lI = open >= 0 ? open : 0;
   $('#l-err').hidden = true; $('#l-new').value = ''; $('#l-del').textContent = Lw.re ? 'Änderungen verwerfen' : 'Training verwerfen'; pickG = '';
@@ -4761,9 +4775,16 @@ $('#lform').addEventListener('click', e => {
     if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr); it.sets.forEach((x, j) => { if (!x.done) Object.assign(x, neu[j]); }); }
     paintL(); saveLive();
   } });
+  if (lTausch && a !== 'pick' && a !== 'tausch' && a !== 'menu') lTausch = lAdd = false;
   if (a === 'tab') { lI = +t.dataset.i; lJ = null; lAdd = false; lMenu = false; lR = lVor = null; }
-  else if (a === 'menu') lMenu = !lMenu;
+  else if (a === 'menu') { lMenu = !lMenu; if (!lMenu && lTausch) lTausch = lAdd = false; }
   else if (a === 'addx') lAdd = !lAdd;
+  else if (a === 'mv' && it) {   // die Übung tauscht den Platz mit der Nachbarin; die Kette des Supersatzes (su) bleibt am Platz
+    const j = lI + +t.dataset.d, l = Lw.items; if (j < 0 || j >= l.length) return;
+    const su = [l[lI].su, l[j].su]; [l[lI], l[j]] = [l[j], l[lI]]; [l[lI].su, l[j].su] = su; [lI, j].forEach(k => { if (!l[k].su) delete l[k].su; });
+    const m = k => k === lI ? j : k === j ? lI : k; if (lR) lR.i = m(lR.i); if (lVor) lVor.i = m(lVor.i); lI = j; lJ = null;
+  }
+  else if (a === 'tausch' && it) { lTausch = !lTausch; lAdd = lTausch; }
   else if (a === 'sel') lJ = +t.dataset.s;
   else if (a === 'done' && it) {
     const s = it.sets[+t.dataset.s];
@@ -4784,6 +4805,7 @@ $('#lform').addEventListener('click', e => {
     }
   }
   else if (a === 'skip' && it) { lMenu = false; lJ = null; if (it.sk) delete it.sk; else { it.sk = 1; if (lR && lR.i === lI) lR = lVor = null; lWeiter(); } }
+  else if (a === 'pick' && lTausch && it) { lTauschen(t.dataset.id); }
   else if (a === 'pick') { Lw.items.push({ id: t.dataset.id, sets: liveSets(t.dataset.id, stdSaetze()) }); lI = Lw.items.length - 1; lJ = null; lAdd = false; lMenu = false; $('#l-new').value = ''; }
   else if (a === 'rm' && it) { if (wasRm) { Lw.items.splice(lI, 1); lJ = null; lMenu = false; lR = lVor = null; } else lRm = true; }
   else if (a === 'addset' && it) { const s = it.sets, l = s[s.length - 1]; s.push({ w: l.w, r: l.r, done: false }); }
@@ -4793,9 +4815,17 @@ $('#lform').addEventListener('click', e => {
   saveLive(); liveTick();
   if (a === 'addx' && lAdd) $('#l-new').focus();
 });
+/* Übung austauschen: gleiche Stelle, gleiche Zahl an Sätzen, Supersatz und Dropsatz bleiben; die Vorgabe kommt von der neuen Übung */
+function lTauschen(id) {
+  const it = Lw.items[lI], da = Lw.items.findIndex(o => o.id === id);
+  if (da >= 0) lI = da;   // steht schon im Training: dorthin, nichts doppelt
+  else Lw.items[lI] = Object.assign({}, it, { id, sets: liveSets(id, it.sets.length, it.dr) });
+  lTausch = lAdd = lMenu = false; lJ = null; $('#l-new').value = '';
+}
 function lAddNew() {
   const name = $('#l-new').value.trim(); if (!name || !Lw) return;
   const id = exIdFor(name);
+  if (lTausch && Lw.items[lI]) { lTauschen(id); paintL(); saveLive(); return; }
   let i = Lw.items.findIndex(it => it.id === id);
   if (i < 0) { Lw.items.push({ id, sets: liveSets(id, stdSaetze()) }); i = Lw.items.length - 1; }
   lI = i; lJ = null; lAdd = false; lMenu = false;
@@ -5103,7 +5133,7 @@ function workJahrHTML(list) {
   if (!ms.length) return h;
   /* Der Satz steht nur hier und ist hier zu ändern (v138, sein Wort 27.11.: „9,3 unten kann weg, steht da oben schon“; bis v137 eine eigene Zeile unter der Abrechnung) */
   h += '<div class="card last" style="padding-top:2px">' + kvRow('Soll aufs Konto', z(sS), '€', 'nach <button type="button" class="rv-a" data-n="rv" aria-label="Satz der Rentenversicherung ändern">' + rvT() + '</button> Rentenversicherung') +
-    (mitU(l).length ? kvRow('Umsatz pro Stunde', eur0(uStd(l)), '€', 'Umsatz ' + eur0(uSum(l)) + ' € im Jahr') : '') +
+    (mitU(l).length ? kvRow('Umsatz pro Stunde', eur0(uStd(l)), '€', eur0(uSum(l)) + ' € Umsatz im Jahr') : '') +
     (da.length ? kvRow('Erhalten', z(sG), '€', da.length + ' von ' + ms.length + (ms.length === 1 ? ' Monat' : ' Monaten')) +
       kvRow('Bilanz', (bil > 0 ? '+' : bil < 0 ? '−' : '') + z(bil), '€', bil === 0 ? 'passt genau' : bil < 0 ? 'zu wenig angekommen' : 'mehr als erwartet', bil < 0 ? 'down' : bil > 0 ? 'up' : '') : '') + '</div>';
   h += secHTML('Abrechnung' + INFO('rv')) + '<p class="note" id="info-rv" hidden>Vom Verdienst geht dein Anteil an der Rentenversicherung ab, der Rest sollte auf dem Konto ankommen. Üblich sind 9,3 %, im Minijob 3,6 %; bei wenig Verdienst kann es weniger sein. Steuern rechnet die App nicht. Weicht die Bilanz jeden Monat gleich ab, passe den Satz unten an deine Abrechnung an.</p>' +
@@ -5134,10 +5164,10 @@ function workHTML() {
       '<span class="u-l">Umsatz</span>' + sp.map(q => '<b>' + q[1] + '</b>').join('') + '<span class="u-l">Pro Stunde</span>' + sp.map(q => '<b>' + q[2] + '</b>').join('') +
       (um && ur ? '<p class="u-d">' + (Math.abs(dif) < 50 ? 'Pro Stunde wie im Schnitt' : '<span class="' + (dif > 0 ? 'up' : 'down') + '">Pro Stunde ' + eur0(dif) + ' € ' + (dif > 0 ? 'über' : 'unter') + ' dem Schnitt</span>') + '</p>' : '') + '</div>';
   }
-  const row = x => '<li><button type="button" class="two" data-n="work" data-id="' + esc(x.id) + '" aria-label="Arbeitszeit ändern"><span class="l"><span>' + dRow(x.d) + '</span><small>' + uhrT(x.a) + '–' + uhrT(x.b) + (x.p ? ' · ' + x.p + ' min Pause' : '') + ' · ' + stdT(workMin(x)) + '</small></span>' + (x.u ? '<span class="r"><b>' + eur(workPay(x)) + '</b><small>Umsatz ' + eur0(x.u) + ' €</small>' + (workMin(x) ? '<small>' + eur0(Math.round(x.u * 60 / workMin(x))) + ' € pro Std</small>' : '') + '</span>' : '<b>' + eur(workPay(x)) + '</b>') + '</button></li>';
+  const row = x => '<li><button type="button" class="two" data-n="work" data-id="' + esc(x.id) + '" aria-label="Arbeitszeit ändern"><span class="l"><span>' + dRow(x.d) + '</span><small>' + uhrT(x.a) + '–' + uhrT(x.b) + (x.p ? ' · ' + x.p + ' min Pause' : '') + ' · ' + stdT(workMin(x)) + '</small></span>' + (x.u ? '<span class="r"><b>' + eur(workPay(x)) + '</b><small>' + eur0(x.u) + ' € Umsatz</small>' + (workMin(x) ? '<small>' + eur0(Math.round(x.u * 60 / workMin(x))) + ' € pro Std</small>' : '') + '</span>' : '<b>' + eur(workPay(x)) + '</b>') + '</button></li>';
   /* Monate (v136, sein Wort: „immer aktuellen Monat zeigen wie jetzt und die anderen einklappen zum Ausklappen, damit immer nur 2 Zeilen da sind“): der laufende Monat offen,
      alle früheren in einer Zeile „Frühere Monate“, darin je Monat eine Klappzeile wie bisher. Mit Umsatz steht der Schnitt pro Stunde in der Zeile eines früheren Monats (im laufenden steht er schon oben). */
-  const mon = m => foldHTML('arbeit-' + m, MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4), tage(by[m]) + ' · ' + stdT(mins(by[m])) + (m !== cur && mitU(by[m]).length ? ' · Umsatz ' + eur0(uStd(by[m])) + ' €/Std' : ''), eur(pay(by[m])), by[m].map(row).join(''), '', m === cur);
+  const mon = m => foldHTML('arbeit-' + m, MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4), tage(by[m]) + ' · ' + stdT(mins(by[m])) + (m !== cur && mitU(by[m]).length ? ' · ' + eur0(uStd(by[m])) + ' € pro Std' : ''), eur(pay(by[m])), by[m].map(row).join(''), '', m === cur);
   const alt = Object.keys(by).sort().reverse().filter(m => m !== cur);
   if (by[cur] || alt.length) h += '<div class="folds">' + (by[cur] ? mon(cur) : '') +
     (alt.length ? foldHTML('arbeitAlt', 'Frühere Monate', alt.length + (alt.length === 1 ? ' Monat' : ' Monate'), eur(pay(rest)), '', '<div class="folds">' + alt.map(mon).join('') + '</div>') : '') + '</div>';
@@ -5211,7 +5241,7 @@ function bRead() {
   if (!okCents(r)) return 'Trag deinen Stundenlohn ein.';
   return Object.assign({ d, a, b, p, r }, bE.u > 0 ? { u: bE.u } : {});
 }
-function bCalc() { const x = bRead(), c = $('#b-calc'); c.hidden = typeof x === 'string'; if (!c.hidden) c.textContent = stdT(workMin(x)) + ' · ' + eur(workPay(x)) + (x.u ? ' · Umsatz ' + eur0(uStd([x])) + ' € pro Std' : ''); }
+function bCalc() { const x = bRead(), c = $('#b-calc'); c.hidden = typeof x === 'string'; if (!c.hidden) c.textContent = stdT(workMin(x)) + ' · ' + eur(workPay(x)) + (x.u ? ' · ' + eur0(uStd([x])) + ' € pro Std' : ''); }
 /* Neuer Eintrag (v134, sein Wort 26.11.: „wenn ich tracke, ist Beginn die Zeit gerade, aber will Endzeit die Zeit gerade (trage ja am Ende ein) und die Beginnzeit einfach 2,5 h vor der jetzigen Endzeit“):
    Ende = jetzt, Beginn = zweieinhalb Stunden davor, keine Pause, Lohn nach Vorgabe (LOHN). Ein Tipp auf „Speichern“ genügt. Vor 2:30 Uhr begann die Schicht am Vortag: Dann steht der Vortag da
    (der Tag eines Eintrags ist der seines Beginns, über Mitternacht rechnet workMin). Von v128 bis v133 war es umgekehrt: Beginn jetzt, Ende 2,5 Stunden später.
@@ -5780,7 +5810,7 @@ function ovLinie(id, a, x0, x1, b, spanne) {
   const line = kurve(pt(a)), e = pt(a)[a.length - 1];
   return '<svg class="ov-g" viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ovf-' + id + '" x1="0" y1="0" x2="0" y2="1"><stop class="of0" offset="0"/><stop class="of1" offset="1"/></linearGradient><linearGradient id="ovl-' + id + '"><stop class="ol0" offset="0"/><stop class="ol1" offset="1"/></linearGradient></defs>' +
     (b ? '<path class="g-vor" d="' + kurve(pt(b)) + '"/>' : '') + (a.length > 3 ? '<path class="g-area" style="fill:url(#ovf-' + id + ')" d="' + line + ' L' + f(e[0]) + ' ' + VH + ' L' + f(X(a[0][0])) + ' ' + VH + ' Z"/>' : '') +
-    (a.length > 1 ? '<path class="g-trend" style="stroke:url(#ovl-' + id + ')" d="' + line + '"/>' : '') + '</svg>';
+    (a.length > 1 ? '<path class="g-trend" style="stroke:url(#ovl-' + id + ')" d="' + line + '"/>' + gEnd(line) : '') + '</svg>';
 }
 /* Die sieben Tage dieser Woche (v167) als Säulen: gefüllt, wenn an dem Tag etwas war (tage: Menge von Tagen), umrandet heute, blass, was noch kommt. Am Monatsanfang zeigt sie so noch die letzten Tage. */
 function ovWoche(tage) {
@@ -6403,7 +6433,7 @@ function auftritt(el, teil) {
   const aus = 'cubic-bezier(.16,1,.3,1)';
   if (!teil) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
   el.querySelectorAll('.g-trend').forEach(p => { const L = p.getTotalLength(); if (L) p.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 950, delay: 140, easing: aus, fill: 'backwards' }); });
-  el.querySelectorAll('.g-area').forEach(p => p.animate([{ opacity: 0 }, {}], { duration: 520, delay: 520, easing: 'ease-out', fill: 'backwards' }));
+  el.querySelectorAll('.g-area, .g-end').forEach(p => p.animate([{ opacity: 0 }, {}], { duration: 520, delay: 520, easing: 'ease-out', fill: 'backwards' }));
   el.querySelectorAll('.g-pos, .g-neg').forEach((p, i) => p.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: 120 + i * 24, easing: aus, fill: 'backwards' }));
   el.querySelectorAll('.hero h1 .num').forEach(n => zaehl(n));
   /* Kacheln auf Heute (v167): die Werte rollen wie die große Zahl, die Säulen der Woche wachsen nacheinander */

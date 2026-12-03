@@ -233,17 +233,17 @@ lauf(async () => {
     return !!u && getComputedStyle(u).color === gruen && getComputedStyle(document.querySelector('#n-main .u-tab b')).color !== gruen; }));
   P.ok('Zeile des laufenden Monats ohne Umsatz (steht schon oben)', !(await text(up, '#n-main [data-fold="arbeit-2026-11"]')).includes('Umsatz'));
   await up.click('#n-main [data-fold="arbeitAlt"]'); await uw();
-  P.enthaelt('Zeile eines früheren Monats nennt den Umsatz pro Stunde (Oktober 100 €/Std)', await text(up, '#n-main [data-fold="arbeit-2026-10"]'), ['Umsatz 100 €/Std']);
+  P.enthaelt('Zeile eines früheren Monats nennt den Umsatz pro Stunde (Oktober 100 €/Std)', await text(up, '#n-main [data-fold="arbeit-2026-10"]'), ['100 € pro Std']);
   await up.click('#n-main [data-fold="arbeitAlt"]'); await uw();
-  P.enthaelt('Eintrag mit Umsatz zeigt ihn unter dem Verdienst', await text(up, '#n-main [data-n="work"][data-id="u1"]'), ['100,00 €', 'Umsatz 600 €', '150 € pro Std']);
+  P.enthaelt('Eintrag mit Umsatz zeigt ihn unter dem Verdienst', await text(up, '#n-main [data-n="work"][data-id="u1"]'), ['100,00 €', '600 € Umsatz', '150 € pro Std']);
   await up.click('#n-main [data-n="newwork"]'); await uw();
   await zahlWahl(up, '#b-ums', '375');   // seit v138 über „Zahl wählen“
-  P.ok('neuer Eintrag: Umsatz getippt, Vorschau mit 150 € pro Std', (await text(up, '#b-calc')) === '2,5 Std · 62,50 € · Umsatz 150 € pro Std', await text(up, '#b-calc'));
+  P.ok('neuer Eintrag: Umsatz getippt, Vorschau mit 150 € pro Std', (await text(up, '#b-calc')) === '2,5 Std · 62,50 € · 150 € pro Std', await text(up, '#b-calc'));
   await up.click('#b-save'); await uw();
   P.ok('gespeichert mit u = 37500 Cent', Object.values((await gespeichert(up)).N.work.e).some(x => x && x.d === '2026-11-15' && x.u === 37500));
   await up.click('#n-main [data-n="wmode"][data-v="jahr"]'); await uw();
   /* Jahr mit dem neuen Eintrag: (960 + 375 + 500) / (6 + 2,5 + 5) Std = 1.835 / 13,5 = 135,9 → 136 €/Std */
-  P.enthaelt('Jahr: Umsatz pro Stunde 136 €, 1.835 € im Jahr', await text(up, '#n-main .card'), ['Umsatz pro Stunde', '136', 'Umsatz 1.835 € im Jahr']);
+  P.enthaelt('Jahr: Umsatz pro Stunde 136 €, 1.835 € im Jahr', await text(up, '#n-main .card'), ['Umsatz pro Stunde', '136', '1.835 € Umsatz im Jahr']);
   await up.click('#n-main [data-n="wmode"][data-v="zeit"]'); await uw();
   await up.click('#n-main [data-n="work"][data-id="u2"]'); await uw();
   P.ok('Ändern: der Umsatz steht auf dem Knopf', (await text(up, '#b-ums')) === '360,00 €', await text(up, '#b-ums'));

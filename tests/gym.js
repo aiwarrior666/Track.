@@ -1117,5 +1117,25 @@ lauf(async () => {
   const vJahr = await text(te, '#v-training .figs .fig');
   P.ok('Jahr 2025: Verbesserung +6,7 % (A +2 %, B +11,4 %, C ohne Vorjahr)', vJahr.startsWith('+6,7 % Verbesserung'), vJahr);
   await tp.browser.close();
-  await P.ende(null, fehler.concat(fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
+  // --- v207: Übung im Training nach vorne, nach hinten, austauschen („…“), sein Wunsch 3.12. ---
+  const KMv = { ex: { a: { n: 'Aa' }, b: { n: 'Bb' }, c: { n: 'Cc' }, d: { n: 'Dd' } }, log: {}, plans: { p: { n: 'Probe', items: [{ id: 'a', sets: 2 }, { id: 'b', sets: 2 }, { id: 'c', sets: 2 }], o: 1 } }, meta: {}, live: null };
+  const oMv = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: KMv } }), mv = oMv.page;
+  await bereich(mv, 'training'); await blattZu(mv); await mv.click('#v-training [data-k="start"]'); await mv.waitForTimeout(300);
+  const reiterM = () => mv.$$eval('#l-tabs .lx-tab:not(.addx)', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
+  const ordM = async () => (await gespeichert(mv)).K.live.items.map(x => x.id).join('');
+  await mv.click('#l-tabs .lx-tab:has-text("Bb")'); await mv.click('#l-items [data-la="menu"]');
+  await mv.click('#l-items .lx-akt [data-la="mv"][data-d="-1"]'); await mv.waitForTimeout(60);
+  P.ok('„Nach vorne“: Bb steht vorn und bleibt gewählt, gespeichert', (await reiterM()) === 'Bb* Aa Cc' && (await ordM()) === 'bac' && !(await mv.$('#l-items .lx-akt [data-la="mv"][data-d="-1"]')), (await reiterM()) + ' ' + (await ordM()));
+  await mv.click('#l-items .lx-akt [data-la="mv"][data-d="1"]'); await mv.waitForTimeout(60);
+  P.ok('„Nach hinten“: zurück an Platz zwei', (await reiterM()) === 'Aa Bb* Cc' && (await ordM()) === 'abc', await reiterM());
+  await mv.click('#l-items .lx-akt [data-la="tausch"]');
+  P.ok('„Austauschen“ öffnet das Feld zum Tauschen', await mv.isVisible('#l-new') && (await mv.getAttribute('#l-new', 'placeholder')) === 'Tauschen gegen …');
+  await mv.fill('#l-new', 'Dd'); await mv.click('#l-new-add'); await mv.waitForTimeout(60);
+  const tausch = (await gespeichert(mv)).K.live.items[1];
+  P.ok('getauscht: Dd an Platz zwei mit zwei Sätzen, nichts angehängt', (await reiterM()) === 'Aa Dd* Cc' && tausch.id === 'd' && tausch.sets.length === 2 && (await ordM()) === 'adc', (await reiterM()) + ' ' + (await ordM()));
+  await zahlWahl(mv, '#l-r', '10'); await mv.click('.lt-r.act .chk'); await mv.waitForTimeout(60);
+  await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
+  P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-akt [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-akt [data-la="mv"]')));
+  await oMv.browser.close();
+  await P.ende(null, fehler.concat(oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });
