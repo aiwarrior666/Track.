@@ -864,17 +864,21 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lx-akt button{position:relative;min-height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;color:var(--ink)}
 .lx-akt button::after{content:"";position:absolute;inset:-4px 0}
 .lx-akt .danger{margin-left:auto;color:var(--danger)}
-.lx-z{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0;border:0;background:none;font-size:12.5px;font-weight:600;color:var(--muted)}
-.lx-z::after{content:"";position:absolute;inset:-11px -7px}
-.lx-zr{display:flex;flex-wrap:wrap;gap:2px 16px}
-.lx-z svg{width:12px;height:12px;color:var(--mid)}
-.lx-z:active{opacity:.55}
-/* Sätze dazu oder weg (v209, sein Wort: „unter der Übung einfach + oder − klein“): zwei kleine runde Knöpfe rechts unter der Tabelle, leise */
-.lx-sz{display:flex;justify-content:flex-end;gap:8px;margin:6px 0 0}
-.lx-sz button{position:relative;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--muted);font-size:17px;line-height:1}
-.lx-sz button::after{content:"";position:absolute;inset:-7px -4px}
-.lx-sz button:disabled{opacity:.35}
-.lx-sz button:active{transform:scale(.94)}
+/* Menü „…“ im laufenden Training (v209): wie das Auswahlmenü (.pull-m), rechts am Knopf */
+.lx-n{position:relative}
+.lx-pm{position:absolute;right:0;top:calc(100% + 6px);z-index:6;width:min(260px,calc(100vw - 40px));display:flex;flex-direction:column;padding:6px;border-radius:16px;background:var(--schild);box-shadow:var(--rand-a),0 14px 36px rgba(0,0,0,.4)}
+.lx-pm>button{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:44px;border:0;background:none;padding:0 12px;border-radius:10px;color:var(--ink);font:inherit;font-size:15px;text-align:left}
+.lx-pm>button:active{background:var(--fill)}
+.lx-pm>button span{color:var(--muted)}
+.lx-pm .danger{color:var(--danger)}
+.lx-pm i{height:1px;margin:4px 10px;background:var(--line)}
+.lx-pz{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 6px 0 12px;font-size:15px}
+.lx-pz span{flex:1}
+.lx-pz b{min-width:14px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.lx-pz button{position:relative;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink);font-size:17px;line-height:1}
+.lx-pz button::after{content:"";position:absolute;inset:-6px -4px}
+.lx-pz button:disabled{opacity:.35}
+.lx-pz button:active{transform:scale(.94)}
 .lx-su{margin:0;font-size:12.5px;font-weight:600;color:var(--muted)}
 .lx-plus{flex:none;align-self:center;display:grid;margin:0 -4px;color:var(--muted)}
 .lt-r .dz{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--danger);color:var(--danger);font-size:11.5px;font-weight:700;font-style:normal;line-height:1}
@@ -1817,7 +1821,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v209</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v210</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4700,22 +4704,22 @@ function paintL() {
   const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done ? satzK(satzP(q, j, diL, last)) : '') + '">' + rmText(rm1(q[0] + bwL, q[1])) + (rek && rek.j === j ? POKAL : '') + '</span>'; };
   const pv = (s, j, f, was) => '<button type="button" class="pv" id="l-' + f + '" data-la="num" data-f="' + f + '" data-s="' + j + '" aria-label="' + esc(name) + ', Satz ' + (j + 1) + ', ' + was + ' ändern">' + val(s[f]) + '</button>';
   let h = '<div class="lx"><div class="lx-k"><div class="lx-n"><h3>' + dotHTML(exTrend(hist)) + '<span>' + esc(name) + '</span></h3>' +
-    '<button type="button" class="lx-m" data-la="menu" aria-expanded="' + lMenu + '" aria-label="Sätze und Übung ändern">' + DOTS + '</button></div>' +
+    '<button type="button" class="lx-m" data-la="menu" aria-expanded="' + lMenu + '" aria-label="Sätze und Übung ändern">' + DOTS + '</button>' +
+    /* Menü „…“ (v209, seine Wahl „B“: „alles in die drei Punkte“): klappt wie in iOS unter dem Knopf auf, darin Sätze − 3 +, Schritt, Überspringen, Austauschen (solange kein Satz abgehakt ist), Entfernen.
+       Unter dem Namen und unter den Sätzen steht nichts mehr; die Reihenfolge ändert langes Drücken und Ziehen am Reiter (v208). Ein Tipp daneben schließt es. */
+    (lMenu ? '<div class="lx-pm" role="menu">' +
+      '<div class="lx-pz"><span>Sätze</span><button type="button" data-la="rmset" aria-label="Satz weniger"' + (it.sets.length > 1 ? '' : ' disabled') + '>−</button><b>' + it.sets.length + '</b><button type="button" data-la="addset" aria-label="Satz mehr">+</button></div>' +
+      '<button type="button" data-la="schritt">Schritt ' + schrittText(exStep(hist, it.id)) + '<span>ändern</span></button><i></i>' +
+      (it.sk ? '' : '<button type="button" data-la="skip">Überspringen</button>') +
+      (it.sets.some(x => x.done) ? '' : '<button type="button" data-la="tausch">Austauschen</button>') +
+      '<i></i><button type="button" class="danger" data-la="rm">' + (lRm ? 'Wirklich entfernen?' : 'Übung entfernen') + '</button></div>' : '') + '</div>' +
     (gr ? '<p class="lx-su">' + KETTE + 'Supersatz mit ' + esc(Lw.items.slice(gr[0], gr[1] + 1).filter(o => o !== it).map(o => K.ex[o.id] ? K.ex[o.id].n : 'Übung').join(' + ')) + '</p>' : '') +
-    '<div class="lx-zr"><button type="button" class="lx-z" data-la="schritt" aria-label="Schritt beim Gewicht: ' + schrittText(exStep(hist, it.id)) + ', ändern">Schritt ' + schrittText(exStep(hist, it.id)) + PEN + '</button></div>' +
     (it.sk ? '<p class="lx-skz">Übersprungen · <button type="button" data-la="skip">Doch machen</button></p>' : '') +
     '</div>' +
-    /* Menü „…“ (v209, sein Wort: „so wenig wie möglich da haben, Ziel kann weg“): nur Überspringen, Austauschen (solange kein Satz abgehakt ist), Entfernen.
-       Sätze dazu oder weg mit kleinem − und + unter der Tabelle, der Schritt steht wie bis v207 unter dem Namen; die Reihenfolge ändert langes Drücken und Ziehen am Reiter (v208). */
-    (lMenu ? '<div class="lx-akt">' +
-      (it.sk ? '' : '<button type="button" data-la="skip">Überspringen</button>') +
-      (it.sets.some(x => x.done) ? '' : '<button type="button" data-la="tausch" aria-pressed="' + lTausch + '">Austauschen</button>') +
-      '<button type="button" class="danger" data-la="rm">' + (lRm ? 'Wirklich entfernen?' : 'Übung entfernen') + '</button></div>' : '') +
     '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (it.sets.some(s => lNum(s)[0] + bwL > 0) ? rmL() : '') + '</span><span></span></div>' + it.sets.map((s, j) => j === act
     ? '<div class="lt-r act' + (s.done ? ' done' : '') + '"><span class="n">' + nr(j) + '</span>' + pv(s, j, 'w', 'Gewicht') + pv(s, j, 'r', 'Wiederholungen') + rm(s, j) +
       '<button type="button" class="chk" data-la="done" data-s="' + j + '" aria-pressed="' + s.done + '" aria-label="Satz ' + (j + 1) + (s.done ? ' ist erledigt, zurücknehmen' : ' erledigt') + '">' + CHECK + '</button></div>'
-    : '<button type="button" class="lt-r' + (s.done ? ' done' : '') + '" data-la="sel" data-s="' + j + '" aria-label="Satz ' + (j + 1) + (s.done ? ', erledigt' : '') + ', bearbeiten"><span class="n">' + nr(j) + '</span><span>' + val(s.w) + mehr(s, j)[0] + '</span><span>' + val(s.r) + mehr(s, j)[1] + '</span>' + rm(s, j) + '<span class="st">' + (s.done ? CHECK : '') + '</span></button>').join('') + '</div>' +
-    '<div class="lx-sz"><button type="button" data-la="rmset" aria-label="Satz weniger"' + (it.sets.length > 1 ? '' : ' disabled') + '>−</button><button type="button" data-la="addset" aria-label="Satz mehr">+</button></div>';
+    : '<button type="button" class="lt-r' + (s.done ? ' done' : '') + '" data-la="sel" data-s="' + j + '" aria-label="Satz ' + (j + 1) + (s.done ? ', erledigt' : '') + ', bearbeiten"><span class="n">' + nr(j) + '</span><span>' + val(s.w) + mehr(s, j)[0] + '</span><span>' + val(s.r) + mehr(s, j)[1] + '</span>' + rm(s, j) + '<span class="st">' + (s.done ? CHECK : '') + '</span></button>').join('') + '</div>';
   /* Empfehlung für den Satz, der dran ist: Gewicht × Wiederholungen und in wenigen Worten, warum */
   const es = an && act >= 0 && it.sets[act] && !it.sets[act].done && it.sets[act].er != null ? it.sets[act] : null;
   /* Nur die Zahlen (v158, sein Wort 29.11.: „nur die Zahlen-Empfehlung ohne Text, immer“); der Grund (eg) bleibt am Satz gespeichert, lAnpassen erkennt daran den Dropsatz */
@@ -4755,8 +4759,12 @@ const BEREICHE = [306, 508, 610, 812, 1015, 1220, 1520];
 const SCHRITTE = [0.5, 1, 1.25, 2, 2.5, 5, 10];
 const reihe = (von, bis, st) => { const a = []; for (let v = von; v <= bis + 1e-9; v += st) a.push(Math.round(v * 100) / 100); return a; };
 $('#lform').addEventListener('click', e => {
-  const t = e.target.closest('[data-la]'); if (!t || !Lw) return;
+  const t = e.target.closest('[data-la]');
+  /* offenes Menü „…“: ein Tipp daneben schließt es nur (auch auf leere Fläche); Schritt und Austauschen schließen es und tun ihres */
+  if (lMenu && Lw && !e.target.closest('.lx-pm, .lx-m')) { lMenu = lRm = false; paintL(); return; }
+  if (!t || !Lw) return;
   const a = t.dataset.la, it = Lw.items[lI];
+  if (a === 'schritt' || a === 'tausch') lMenu = false;
   if (a === 'hist') { if (it) openX(it.id, true); return; }
   if (a === 'resbleib') return;
   if (a === 'res' || a === 'resweg') {   // Ebene RIR: sofort wählen und darunter neu zeichnen, die Ebene blendet dabei weich aus (0,26 s) und geht dann
@@ -4768,12 +4776,12 @@ $('#lform').addEventListener('click', e => {
   $('#l-err').hidden = true;
   const wasRm = lRm; lRm = false;
   if (a === 'num' && it) { lJ = +t.dataset.s; return lZahl(it, lJ, t.dataset.f); }
-  if (a === 'schritt' && it) return openZ({ titel: 'Schritt beim Gewicht', wert: exStep(kHist(it.id), it.id), einheit: 'kg', nurListe: true, liste: SCHRITTE, dann: v => {
+  if (a === 'schritt' && it) { paintL(); return openZ({ titel: 'Schritt beim Gewicht', wert: exStep(kHist(it.id), it.id), einheit: 'kg', nurListe: true, liste: SCHRITTE, dann: v => {
     /* Fester Schritt für diese Übung (Gerät 5 kg, Hantel 2,5 kg …): Die offenen Sätze bekommen die Vorgabe, die dazu passt */
     const p = { ex: {} }; p.ex[it.id] = { st: v }; kdoc.patch(p);
     if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr); it.sets.forEach((x, j) => { if (!x.done) Object.assign(x, neu[j]); }); }
     paintL(); saveLive();
-  } });
+  } }); }
   if (lTausch && a !== 'pick' && a !== 'tausch' && a !== 'menu') lTausch = lAdd = false;
   if (a === 'tab') { lI = +t.dataset.i; lJ = null; lAdd = false; lMenu = false; lR = lVor = null; }
   else if (a === 'menu') { lMenu = !lMenu; if (!lMenu && lTausch) lTausch = lAdd = false; }

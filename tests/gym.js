@@ -173,11 +173,12 @@ lauf(async () => {
   await q.click('#l-tabs .lx-tab:has-text("Stufen")');
   P.ok('Vorgabe unter dem Ziel: je Satz eine Wiederholung mehr bei gleichem Gewicht', (await saetze()) === '55×6 50×8 50×7', await saetze());
   await q.click('#l-tabs .lx-tab:has-text("Voll")');
-  // v209 (sein Wort: „Ziel kann weg“): kein Bereich im Training, auch nicht im Menü „…“; der Schritt steht wieder unter dem Namen
-  P.ok('Schritt unter dem Namen, kein Ziel (v209)', (await text(q, '#l-items .lx-zr [data-la="schritt"]')) === 'Schritt 2,5 kg' && !(await q.$('#l-items [data-la="ziel"]')), await text(q, '#l-items .lx-zr'));
+  // v209 (seine Wahl „B“: „alles in die drei Punkte“, „Ziel kann weg“): unter dem Namen nichts, kein Bereich im Training; Schritt im Menü „…“
+  P.ok('unter dem Namen nichts, kein Ziel, kein Schritt ohne Menü (v209)', !(await q.$('#l-items [data-la="ziel"], #l-items [data-la="schritt"], #l-items .lx-pm')));
   await q.click('#l-items [data-la="menu"]');
-  P.ok('auch im Menü „…“ kein Ziel', !(await q.$('#l-items [data-la="ziel"]')));
-  await q.click('#l-items [data-la="menu"]');
+  P.ok('im Menü „…“ der Schritt, kein Ziel', (await text(q, '#l-items .lx-pm [data-la="schritt"]')) === 'Schritt 2,5 kg ändern' && !(await q.$('#l-items [data-la="ziel"]')), await text(q, '#l-items .lx-pm [data-la="schritt"]'));
+  await q.click('#l-items h3');
+  P.ok('Tipp daneben schließt das Menü', !(await q.$('#l-items .lx-pm')));
   // Zahl wählen: Liste mit den Werten in der Nähe, der jetzige ist markiert; ein Tipp übernimmt. Das neue Gewicht gilt auch für die offenen Sätze danach mit demselben Gewicht.
   await q.click('#l-w');
   const zs = await q.evaluate(() => ({ offen: document.querySelector('#zsheet').open, wahl: (document.querySelector('#z-list [aria-pressed="true"]') || {}).textContent, komma: !document.querySelector('#z-komma').disabled, aus: document.querySelector('#z-out').textContent }));
@@ -409,17 +410,19 @@ lauf(async () => {
   P.ok('„Beenden“ und „Verwerfen“ stehen unten am Bildschirm', unten > 844 - 40 && unten <= 844 && await f.isVisible('#l-save'), String(unten));
   P.ok('die Seite dahinter bleibt Graphit; Flächen im Vollbild durchscheinend (Weiß mit 12 % Deckkraft im Blatt)', (await f.evaluate(() => getComputedStyle(document.body).backgroundColor + ' ' + getComputedStyle(document.querySelector('#l-w')).backgroundColor)) === 'rgb(10, 10, 11) rgba(255, 255, 255, 0.12)');
   const saetzeF = () => f.$$eval('#l-items .lx > .lt > .lt-r', l => l.length);
-  P.ok('ohne Tipp auf „…“: kleines − und + unter den Sätzen, Schritt unter dem Namen, kein Ziel, kein Menü (v209)', !!(await f.$('#l-items .lx-sz [data-la="addset"]')) && !!(await f.$('#l-items .lx-zr [data-la="schritt"]')) && !(await f.$('#l-items [data-la="ziel"], #l-items .lx-akt')) && (await saetzeF()) === 3);
+  P.ok('ohne Tipp auf „…“: unter dem Namen und unter den Sätzen nichts (v209)', !(await f.$('#l-items [data-la="addset"], #l-items [data-la="schritt"], #l-items [data-la="ziel"], #l-items .lx-pm')) && (await saetzeF()) === 3);
+  await f.click('#l-items [data-la="menu"]');
+  P.ok('Tipp auf „…“: Sätze − 3 +, Schritt, Überspringen, Austauschen, Übung entfernen (v209)', (await f.$$eval('#l-items .lx-pm > *', l => l.map(e => e.tagName === 'I' ? '|' : e.textContent).join(' '))) === 'Sätze−3+ Schritt 2,5 kgändern | Überspringen Austauschen | Übung entfernen', await f.$$eval('#l-items .lx-pm > *', l => l.map(e => e.tagName === 'I' ? '|' : e.textContent).join(' ')));
   await f.click('#l-items [data-la="addset"]');
-  P.ok('„+“: vier Sätze', (await saetzeF()) === 4);
-  await f.click('#l-items [data-la="rmset"]');
-  P.ok('„−“: wieder drei', (await saetzeF()) === 3);
+  P.ok('„+“: vier Sätze, das Menü bleibt offen und zeigt 4', (await saetzeF()) === 4 && (await text(f, '#l-items .lx-pz b')) === '4');
+  await f.click('#l-items [data-la="rmset"]'); await f.click('#l-items [data-la="rm"]');
+  P.ok('„−“: wieder drei; „Übung entfernen“ fragt erst nach', (await saetzeF()) === 3 && (await text(f, '#l-items [data-la="rm"]')) === 'Wirklich entfernen?');
   await f.click('#l-items [data-la="menu"]');
-  P.ok('Tipp auf „…“: nur Überspringen, Austauschen, Übung entfernen (v209)', (await text(f, '#l-items .lx-akt')) === 'Überspringen Austauschen Übung entfernen', await text(f, '#l-items .lx-akt'));
-  await f.click('#l-items [data-la="rm"]');
-  P.ok('„Übung entfernen“ fragt erst nach', (await saetzeF()) === 3 && (await text(f, '#l-items [data-la="rm"]')) === 'Wirklich entfernen?');
-  await f.click('#l-items [data-la="menu"]');
-  P.ok('zweiter Tipp auf „…“ schließt die Aktionen, die Übung bleibt', !(await f.$('#l-items .lx-akt')) && (await saetzeF()) === 3);
+  P.ok('zweiter Tipp auf „…“ schließt das Menü, die Übung bleibt', !(await f.$('#l-items .lx-pm')) && (await saetzeF()) === 3);
+  await f.click('#l-items [data-la="menu"]'); await f.click('#l-items [data-la="rmset"]'); await f.click('#l-items [data-la="rmset"]');
+  P.ok('bei einem Satz ist „−“ aus', (await saetzeF()) === 1 && await f.isDisabled('#l-items [data-la="rmset"]'));
+  await f.click('#l-items [data-la="addset"]'); await f.click('#l-items [data-la="addset"]'); await f.click('#lform .lx-k');
+  P.ok('Tipp daneben schließt das Menü, drei Sätze', !(await f.$('#l-items .lx-pm')) && (await saetzeF()) === 3);
   const breit = await f.evaluate(() => { const d = document.querySelector('#lsheet'); return d.scrollWidth <= d.clientWidth; });
   await f.setViewportSize({ width: 320, height: 568 });
   P.ok('nichts ragt seitlich hinaus (390 und 320 px)', breit && await f.evaluate(() => { const d = document.querySelector('#lsheet'); return d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().width === 320; }));
@@ -664,12 +667,15 @@ lauf(async () => {
   await ei.click('#es-close'); await bereich(ei, 'training'); await blattZu(ei); await ei.click('#v-training [data-k=\"start\"]'); await ei.waitForTimeout(300);
   /* Seit v139 mit gelernter Kurve: 45×5, dann 40×12 → k = (40·12 − 45·5) / (45 − 40) = 51, zur 30 gezogen (60 + 51) / 3 = 37.
      40 × (1 + 12/37) = 52,97 → (52,97 / 45 − 1) × 37 = 6,6 → 6; der führende mindestens 8 (bis v138 mit 30: 45×8, 45×7, 45×7). */
-  P.ok('Schritt geraten aus den Gewichten (5 kg): erster Satz oben → 45×8, 45×6, 45×6', (await reihen16()) === '45×8 45×6 45×6' && (await text(ei, '#l-items [data-la="schritt"]')) === 'Schritt 5 kg', (await reihen16()) + ' ' + (await text(ei, '#l-items [data-la="schritt"]')));
+  await ei.click('#l-items [data-la="menu"]');
+  P.ok('Schritt geraten aus den Gewichten (5 kg): erster Satz oben → 45×8, 45×6, 45×6', (await reihen16()) === '45×8 45×6 45×6' && (await text(ei, '#l-items [data-la="schritt"]')) === 'Schritt 5 kg ändern', (await reihen16()) + ' ' + (await text(ei, '#l-items [data-la="schritt"]')));
   await ei.click('#l-items [data-la="schritt"]'); await ei.waitForTimeout(80);
   const sl = await ei.evaluate(() => ({ liste: [...document.querySelectorAll('#z-list button')].map(b => b.textContent).join(' | '), wahl: (document.querySelector('#z-list [aria-pressed="true"]') || {}).textContent }));
   P.ok('Schritt wählen: sieben Schritte, 5 kg markiert', sl.liste === '0,5 kg | 1 kg | 1,25 kg | 2 kg | 2,5 kg | 5 kg | 10 kg' && sl.wahl === '5 kg', JSON.stringify(sl));
   await ei.click('#z-list [data-zv="2.5"]'); await ei.waitForTimeout(80);
-  P.ok('fester Schritt 2,5 kg: gespeichert an der Übung (st), die offenen Sätze heißen 42,5×9', (await gespeichert(ei)).K.ex.r.st === 2.5 && (await reihen16()) === '42,5×9 42,5×9 42,5×9' && (await text(ei, '#l-items [data-la="schritt"]')) === 'Schritt 2,5 kg', await reihen16());
+  const zuNach = !(await ei.$('#l-items .lx-pm')); await ei.click('#l-items [data-la="menu"]');
+  P.ok('fester Schritt 2,5 kg: gespeichert an der Übung (st), die offenen Sätze heißen 42,5×9, das Menü war zu', zuNach && (await gespeichert(ei)).K.ex.r.st === 2.5 && (await reihen16()) === '42,5×9 42,5×9 42,5×9' && (await text(ei, '#l-items [data-la="schritt"]')) === 'Schritt 2,5 kg ändern', await reihen16());
+  await ei.click('#l-items [data-la="menu"]');
   await ei.click('#l-w'); await ei.waitForTimeout(80);
   const wl = await ei.evaluate(() => [...document.querySelectorAll('#z-list button')].slice(0, 3).map(b => b.textContent).join(' | '));
   P.ok('„Zahl wählen“ beim Gewicht zählt in diesem Schritt: 22,5, 25, 27,5 …', wl === '22,5 kg | 25 kg | 27,5 kg', wl);
@@ -756,13 +762,13 @@ lauf(async () => {
   const oSk = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: KSk } }), sk = oSk.page;
   await bereich(sk, 'training'); await blattZu(sk); await sk.click('#v-training [data-k=\"start\"]'); await sk.waitForTimeout(300);
   const reiter = () => sk.$$eval('#l-tabs .lx-tab:not(.addx)', l => l.map(b => b.textContent + (b.classList.contains('sk') ? '~' : '') + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
-  await sk.click('#l-items [data-la="menu"]'); await sk.click('#l-items .lx-akt [data-la="skip"]'); await sk.waitForTimeout(60);
+  await sk.click('#l-items [data-la="menu"]'); await sk.click('#l-items .lx-pm [data-la="skip"]'); await sk.waitForTimeout(60);
   P.ok('Überspringen: weiter zur nächsten Übung, die übersprungene ist durchgestrichen', (await reiter()) === 'Aa~ Bb* Cc' && (await gespeichert(sk)).K.live.items[0].sk === 1, await reiter());
   await sk.click('#l-tabs .lx-tab:has-text("Aa")');
   P.ok('… in der übersprungenen Übung steht „Übersprungen · Doch machen“', (await text(sk, '#l-items .lx-skz')) === 'Übersprungen · Doch machen');
   await sk.click('#l-items .lx-skz [data-la="skip"]'); await sk.waitForTimeout(60);
   P.ok('„Doch machen“: wieder offen, die Ansicht bleibt bei der Übung', (await reiter()) === 'Aa* Bb Cc' && !(await sk.$('#l-items .lx-skz')) && (await gespeichert(sk)).K.live.items[0].sk == null, await reiter());
-  await sk.click('#l-items [data-la="menu"]'); await sk.click('#l-items .lx-akt [data-la="skip"]'); await sk.waitForTimeout(60);
+  await sk.click('#l-items [data-la="menu"]'); await sk.click('#l-items .lx-pm [data-la="skip"]'); await sk.waitForTimeout(60);
   const satz = async () => { await zahlWahl(sk, '#l-r', '10'); await sk.click('.lt-r.act .chk'); await sk.waitForTimeout(60); };
   await satz(); await satz(); await sk.click('#l-tabs .lx-tab:has-text("Cc")'); await satz();
   const karte = await sk.evaluate(() => [...document.querySelectorAll('.is-run .meta')].map(m => m.textContent).join(' | '));
@@ -1133,15 +1139,15 @@ lauf(async () => {
   P.ok('ohne langes Drücken verschiebt Wischen nichts', (await ordM()) === 'bca', await ordM());
   await zieh('Aa', -200);
   await mv.click('#l-tabs .lx-tab:has-text("Bb")'); await mv.click('#l-items [data-la="menu"]');
-  P.ok('… zurück zu Aa Bb Cc, im Menü keine Pfeile', (await ordM()) === 'abc' && !(await mv.$('#l-items .lx-akt [data-la="mv"]')), await ordM());
-  await mv.click('#l-items .lx-akt [data-la="tausch"]');
+  P.ok('… zurück zu Aa Bb Cc, im Menü keine Pfeile', (await ordM()) === 'abc' && !(await mv.$('#l-items .lx-pm [data-la="mv"]')), await ordM());
+  await mv.click('#l-items .lx-pm [data-la="tausch"]');
   P.ok('„Austauschen“ öffnet das Feld zum Tauschen', await mv.isVisible('#l-new') && (await mv.getAttribute('#l-new', 'placeholder')) === 'Tauschen gegen …');
   await mv.fill('#l-new', 'Dd'); await mv.click('#l-new-add'); await mv.waitForTimeout(60);
   const tausch = (await gespeichert(mv)).K.live.items[1];
   P.ok('getauscht: Dd an Platz zwei mit zwei Sätzen, nichts angehängt', (await reiterM()) === 'Aa Dd* Cc' && tausch.id === 'd' && tausch.sets.length === 2 && (await ordM()) === 'adc', (await reiterM()) + ' ' + (await ordM()));
   await zahlWahl(mv, '#l-r', '10'); await mv.click('.lt-r.act .chk'); await mv.waitForTimeout(60);
   await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
-  P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-akt [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-akt [data-la="skip"]')));
+  P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="skip"]')));
   await oMv.browser.close();
   await P.ende(null, fehler.concat(oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });
