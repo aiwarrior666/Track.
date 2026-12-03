@@ -1081,7 +1081,7 @@ lauf(async () => {
   /* Monatswerte (e1RM = Gewicht × 4/3 bei 10 Wdh): Jan 100, Feb–Mai leer, Jun 85, Jul 100, Aug 102 */
   const KM = { ex: { m: { n: 'Presse' } }, log: { '2025-01-10': { m: [[75, 10]] }, '2025-06-10': { m: [[63.75, 10]] }, '2025-07-10': { m: [[75, 10]] }, '2025-08-10': { m: [[76.5, 10]] } }, plans: {}, meta: {}, live: null };
   /* Gesamt im September: A 100 → 102 (+2 %), B 100 → 104 (+4 %), C Juni → September (nach Pause) → Verbesserung +3,0 %; Niveau (102 + 104 + 100) ÷ 3 = 102,0 % */
-  const KT = { ex: { A: { n: 'Übung A' }, B: { n: 'Übung B' }, C: { n: 'Übung C' } }, log: { '2025-06-05': { C: [[75, 10]] }, '2025-08-05': { A: [[75, 10]], B: [[75, 10]] }, '2025-09-05': { A: [[76.5, 10]], B: [[78, 10]], C: [[75, 10]] } }, plans: {}, meta: {}, live: null };
+  const KT = { ex: { A: { n: 'Übung A' }, B: { n: 'Übung B' }, C: { n: 'Übung C' } }, log: { '2024-04-05': { A: [[75, 10]], B: [[70, 10]] }, '2025-06-05': { C: [[75, 10]] }, '2025-08-05': { A: [[75, 10]], B: [[75, 10]] }, '2025-09-05': { A: [[76.5, 10]], B: [[78, 10]], C: [[75, 10]] } }, plans: {}, meta: {}, live: null };
   const fp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KE } }), fe = fp.page;
   await bereich(fe, 'training'); await fe.click('#v-training .subtabs [data-v="kraft"]'); await fe.click('#v-training h2.sec [data-k="ordnen"]'); await fe.click('#osheet [data-k="ex"]:has-text("Bank")'); await fe.waitForTimeout(200);
   const vKarte = await fe.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent).join(' | '));
@@ -1106,6 +1106,10 @@ lauf(async () => {
   await te.click('#v-training h2.sec [data-k="ordnen"]'); await te.waitForTimeout(100);
   const vListe = await te.$$eval('#osheet [data-k="ex"] .r b', l => l.map(b => b.textContent).sort().join(' | '));
   P.ok('Übungsliste: +2,0 %, +4,0 %, „nach Pause“', vListe === '+2,0 % | +4,0 % | nach Pause', vListe);
+  /* Jahr: bester Monat 2025 gegen den besten 2024. A 102 / 100 = +2 %, B 104 / 93,33 = +11,4 %, C ohne 2024 zählt nicht → (2 + 11,43) ÷ 2 = +6,7 % */
+  await blattZu(te); await te.click('#v-training [data-t="mode"][data-v="year"]'); await te.waitForTimeout(150);
+  const vJahr = await text(te, '#v-training .figs .fig');
+  P.ok('Jahr 2025: Verbesserung +6,7 % (A +2 %, B +11,4 %, C ohne Vorjahr)', vJahr.startsWith('+6,7 % Verbesserung'), vJahr);
   await tp.browser.close();
   await P.ende(null, fehler.concat(fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });

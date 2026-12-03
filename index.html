@@ -3301,14 +3301,6 @@ function kScore(sets, bw) {
   sets.forEach(s => { e = Math.max(e, rm1(s[0] + (bw || 0), s[1])); reps = Math.max(reps, s[1]); });
   return e > 0 ? { v: e, w: true } : { v: reps, w: false };
 }
-/* Veränderung zwischen zwei Vergleichswerten (kScore): t = Text, c = Klasse, p = Anteil (0.05 = +5 %). null, wenn einer fehlt oder die Art wechselt (mit/ohne Gewicht) */
-function scoreDelta(a, b) {
-  if (!a || !b || a.w !== b.w || !b.v) return null;
-  const p = a.v / b.v - 1;
-  if (a.w) return Math.abs(p) < 0.0005 ? { t: 'gleich', c: '', p: 0 } : { t: (p > 0 ? '+' : '−') + kg(Math.abs(p * 100)) + ' %', c: p > 0 ? 'up' : 'down', p };
-  const d = a.v - b.v;
-  return d === 0 ? { t: 'gleich', c: '', p: 0 } : { t: (d > 0 ? '+' : '−') + Math.abs(d) + ' Wdh', c: d > 0 ? 'up' : 'down', p };
-}
 /* Punkt an einer Übung (sein Wunsch, 24.11.: grün steigt, gelb steht, rot fällt, „aber immer gleitend, nicht wenn einmal schlecht“).
    Verglichen wird der mittlere Wert (Median) der letzten drei Einheiten mit dem der bis zu drei davor: Ein einzelner Ausreißer nach unten oder oben ändert den mittleren Wert nicht,
    erst zwei von drei Einheiten kippen ihn. Ab 1 % Unterschied gilt es als steigen oder fallen. Unter vier Einheiten gibt es keinen Punkt. p = Anteil (0.03 = +3 %). */
@@ -3449,23 +3441,24 @@ function satzDelta(a, b) {   // Einheit a gegen Einheit b, null ohne Vergleich
 }
 /* Fortschritt je Übung nach Monaten (v202, seine Vorgabe vom 3.12.: „halte es simpel, keine RIR, kein Deload, keine Glättung“). Ersetzt die Verbesserung Satz für Satz aus v191 für Monat und Jahr.
    Einheitswert = bestes geschätztes 1RM der Einheit (kScore; ohne Gewicht die meisten Wdh). Körpergewicht zählt weiter nie (v195, sein Wort).
-   Monatswert = Schnitt der Einheitswerte im Kalendermonat, nur Einheiten derselben Art wie die letzte (mit oder ohne Gewicht; beides lässt sich nicht vergleichen).
+   Monatswert = Schnitt der Einheitswerte im Kalendermonat; hat ein Monat Einheiten mit Gewicht, zählen nur diese. Verglichen wird nur mit Monaten derselben Art
+   (mit oder ohne Gewicht), damit ein Wechsel zu Zusatzgewicht frühere Monate nicht nachträglich ändert.
    Veränderung = Monatswert gegen den letzten Monat mit dieser Übung, nur wenn er direkt davor liegt; liegt ein leerer Monat dazwischen, „nach Pause“ ohne Prozent.
    Niveau = Monatswert gegen den besten früheren Monat (erster Monat 100 %), darüber „Rekordmonat“. Intern ungerundet, gerundet erst in der Anzeige. */
 function exMonate(hist) {
-  if (!hist.length) return [];
-  const wt = kScore(hist[hist.length - 1].sets, hist[hist.length - 1].bw).w, m = {};
-  hist.forEach(x => { const s = kScore(x.sets, x.bw); if (s.w === wt) (m[x.d.slice(0, 7)] = m[x.d.slice(0, 7)] || []).push(s.v); });
-  return Object.keys(m).sort().map(ym => ({ ym, w: wt, v: m[ym].reduce((a, b) => a + b, 0) / m[ym].length }));
+  const m = {};
+  hist.forEach(x => { const s = kScore(x.sets, x.bw), o = m[x.d.slice(0, 7)] = m[x.d.slice(0, 7)] || { w: [], r: [] }; (s.w ? o.w : o.r).push(s.v); });
+  return Object.keys(m).sort().map(ym => { const a = m[ym].w.length ? m[ym].w : m[ym].r; return { ym, w: !!m[ym].w.length, v: a.reduce((x, y) => x + y, 0) / a.length }; });
 }
 function exMonat(mo, ym) {
   const i = mo.findIndex(q => q.ym === ym); if (i < 0) return null;
-  const v = mo[i].v, vor = mo[i - 1], nah = vor && ymIdx(vor.ym) === ymIdx(ym) - 1, niv = i ? v / Math.max.apply(null, mo.slice(0, i).map(q => q.v)) : 1;
-  return { v, w: mo[i].w, p: nah ? v / vor.v - 1 : null, pause: !!vor && !nah, niv, rek: niv >= 1.0005 };   // Rekordmonat erst ab sichtbaren 100,1 %, sonst stünde er an „100,0 %“
+  const v = mo[i].v, w = mo[i].w, fr = mo.slice(0, i).filter(q => q.w === w), vor = fr[fr.length - 1], nah = vor && ymIdx(vor.ym) === ymIdx(ym) - 1, niv = fr.length ? v / Math.max.apply(null, fr.map(q => q.v)) : 1;
+  return { v, w, p: nah ? v / vor.v - 1 : null, pause: !!vor && !nah, niv, rek: niv >= 1.0005 };   // Rekordmonat erst ab sichtbaren 100,1 %, sonst stünde er an „100,0 %“
 }
-/* Jahr: bester Monatswert des Jahres gegen den besten des Vorjahrs; fehlt eins, kein Wert */
+/* Jahr: bester Monatswert des Jahres gegen den besten des Vorjahrs (Art wie im letzten Monat des Jahres); fehlt eins, kein Wert */
 function exJahr(mo, y) {
-  const b = j => Math.max.apply(null, [0].concat(mo.filter(q => q.ym.slice(0, 4) === String(j)).map(q => q.v)));
+  const im = mo.filter(q => q.ym.slice(0, 4) === String(y)), w = im.length && im[im.length - 1].w;
+  const b = j => Math.max.apply(null, [0].concat(mo.filter(q => q.ym.slice(0, 4) === String(j) && q.w === w).map(q => q.v)));
   return b(y) && b(y - 1) ? b(y) / b(y - 1) - 1 : null;
 }
 /* Monat einer Übung als Text: Veränderung, „nach Pause“ oder nichts (erster Monat) */
@@ -3539,8 +3532,8 @@ function jahrStatHTML(attr, wahl, liste, wert, hl, y) {
   let g;
   if (st[2] === 'b') g = kmBarsSVG(w.map(v => v || 0), st[1], hl, st[3]);
   else {
-    const pts = w.map((v, i) => v == null ? null : { d: y + '-' + pad(i + 1), v }).filter(Boolean);
-    g = pts.length >= 2 ? seriesSVG(pts, st[3], st[4], st[1], st[5], ym => MONTHS[+ym.slice(5) - 1].slice(0, 3)) : '<p class="note">Für eine Kurve braucht es zwei Monate mit Werten.</p>';
+    const pts = w.map((v, i) => v == null ? null : { d: y + '-' + pad(i + 1), i, v }).filter(Boolean);   // Monate ohne Wert sind Lücken (v202)
+    g = pts.length >= 2 ? seriesSVG(pts, st[3], st[4], st[1], st[5], ym => MONTHS[+ym.slice(5) - 1].slice(0, 3), MONTHS.map(n => n.slice(0, 3))) : '<p class="note">Für eine Kurve braucht es zwei Monate mit Werten.</p>';
   }
   return '<div class="card chart"><div class="card-head">' + menuHTML('data-t="' + attr + '"', wahl, liste.map(q => [q[0], q[1]])) + '</div>' + g + '</div>';
 }
@@ -4298,7 +4291,8 @@ $('#k-del').addEventListener('click', () => {
   closeK(); renderTraining();
 });
 
-/* slots (v202): feste Plätze auf der x-Achse mit ihren Namen (z. B. zwölf Monate); jeder Punkt trägt dann i = seinen Platz. Leere Plätze sind Lücken: Die Linie wird dort nicht verbunden. */
+/* x (v202, wahlweise am Punkt): Abstand auf der x-Achse nach diesem Wert (z. B. Tage) statt in gleichen Schritten.
+   slots (v202): feste Plätze auf der x-Achse mit ihren Namen (z. B. zwölf Monate); jeder Punkt trägt dann i = seinen Platz. Leere Plätze sind Lücken: Die Linie wird dort nicht verbunden. */
 function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
   const fd = fmtD || dRow;
   const VW = 360, VH = 160, L = 8, R = 44, T0 = 12, B = 26;
@@ -4307,7 +4301,7 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
   if (hi - lo < steps[0]) { const mid = (hi + lo) / 2; lo = mid - steps[0] / 2; hi = mid + steps[0] / 2; }
   const step = steps.find(s => s >= (hi - lo) / 3) || steps[steps.length - 1];
   lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
-  const X = i => L + (slots ? pts[i].i / (slots.length - 1) : i / (pts.length - 1)) * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B), f = n => n.toFixed(1), base = VH - B;
+  const t0 = pts[0].x, tn = pts[pts.length - 1].x, X = i => L + (slots ? pts[i].i / (slots.length - 1) : t0 != null && tn > t0 ? (pts[i].x - t0) / (tn - t0) : i / (pts.length - 1)) * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B), f = n => n.toFixed(1), base = VH - B;
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + label + '"' + scrubAttr(pts.map((q, i) => [X(i), Y(q.v), fd(q.d) + ' · ' + fmtV(q.v) + ' ' + unit])) + '>';
   const n = Math.round((hi - lo) / step);
   for (let i = 0; i <= n; i++) { const v = lo + i * step; s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="' + (VW - R + 8) + '" y="' + f(Y(v) + 4) + '">' + fmtV(v) + '</text>'; }
@@ -4346,7 +4340,7 @@ function trendHTML(full) {
 }
 function exChartHTML(full, all) {
   if (!full.length) return '';
-  const i = exInfo(full), pts = (all ? i.same : i.same.slice(-12)).map(q => ({ d: q.d, v: i.wt ? rmF(q.s.v) : q.s.v }));
+  const i = exInfo(full), pts = (all ? i.same : i.same.slice(-12)).map(q => ({ d: q.d, x: Math.round(parseKey(q.d) / 864e5), v: i.wt ? rmF(q.s.v) : q.s.v }));   // x: nach Datum (v202), Pausen sieht man
   if (pts.length < 2) return '';
   return '<div class="card chart">' +
     (i.same.length > 12 ? '<div class="seg" role="group" aria-label="Zeitraum"><button type="button" class="chip" data-x="last" aria-pressed="' + !all + '">Letzte 12</button><button type="button" class="chip" data-x="all" aria-pressed="' + !!all + '">Alle ' + i.same.length + '</button></div>' : '') +
@@ -4377,7 +4371,7 @@ function exRecapHTML(full) {
     return h + '<div class="xh">' + exRows(full).filter(o => o.x.d.slice(0, 7) === xYM).map(exCard).join('') + '</div>';
   }
   /* Jahr: bester Monat gegen den besten des Vorjahrs, Linie der Monatswerte (leere Monate sind Lücken), dann die Monate; ein Tipp springt in den Monat */
-  const v = val(lv), pts = mo.filter(q => q.ym.slice(0, 4) === pre).map(q => ({ d: q.ym, i: +q.ym.slice(5) - 1, v: q.w ? rmF(q.v) : q.v })), wt = pts.length && mo[0].w;
+  const v = val(lv), im = mo.filter(q => q.ym.slice(0, 4) === pre), wt = im.length && im[im.length - 1].w, pts = im.filter(q => q.w === wt).map(q => ({ d: q.ym, i: +q.ym.slice(5) - 1, v: q.w ? rmF(q.v) : q.v }));
   h += '<div class="figs">' + fig(tx(pDelta(exJahr(mo, xYear))), '', 'Verbesserung') + fig(v[0], v[1], v[2]) + fig(String(inP.length), '', inP.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
   if (pts.length >= 2) h += '<div class="card chart"><p class="note">Monatswert: Schnitt der Einheiten' + (wt ? ', ' + rmL() + ' in kg' : ', Wdh') + '</p>' +
     seriesSVG(pts, wt ? q => kgn(Math.round(q * 10) / 10) : q => kg(q), wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Monatswerte der Übung', wt ? 'kg' : 'Wdh', ym => MONTHS[+ym.slice(5) - 1], MONTHS.map(n => n.slice(0, 3))) + '</div>';
