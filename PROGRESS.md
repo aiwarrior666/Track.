@@ -43,6 +43,7 @@
 - Zurzeit keiner.
 
 ## Offene Vorschläge (nichts davon gebaut; nur auf Zuruf)
+- Gym-Fortschritt (3.12., seine Frage „ist das so am sinnvollsten?“): Vorschlag Monatswert = bestes 1RM des Monats statt Schnitt der Einheiten. Warum: Heute kann ein Satz den Pokal (Allzeit-Hoch) holen, während Niveau unter 100 % steht; ein leichter Zusatztag drückt den Monat; der laufende Monat wackelt mit einer Einheit. Mit dem Besten passt Pokal = Niveau-Rekord, und das Jahr rechnet schon so. Offen: trainiert er Sätze über 12 Wdh (Epley schätzt dort ungenau)? Wartet auf sein Ja.
 - Seine Frage 2.12. nach Live-Sachen: Schein am Training und Pause mit v186 gebaut. Offen: Licht folgt der Neigung des iPhones (auf sein Wort); Widget mit Tageszielen siehe „Gesammelte Wünsche“.
 - Zu „Aurora“: Gewählte Chips (Kategorie, Zeitraum) als getönte Linse wie in der Leiste statt weiß gefüllt, damit alles Gewählte gleich aussieht. Und ein Schalter „Bewegung“ unter Darstellung, falls ihm der Auftritt der Bereiche im Alltag zu viel ist (bisher schaltet ihn nur „Bewegung reduzieren“ in iOS ab).
 - Zu v133: Nach dem Eintragen einer Notiz im Planer ans Ende der Liste scrollen, damit die neue zu sehen ist (bei langer Liste liegt sie sonst unter dem Rand).
