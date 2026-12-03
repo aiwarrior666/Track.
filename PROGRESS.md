@@ -45,6 +45,7 @@
 - Zurzeit keiner.
 
 ## Offene Vorschläge (nichts davon gebaut; nur auf Zuruf)
+- Als Bild geschickt 3.12. (v207), seine Wahl steht aus: (a) große Zahl über den Kästen: jetzt Outfit 700, A Outfit 500, B Outfit 300, C Outfit 400 mit Einheit in Mono, D Outfit 600 mit Einheit in Mono; (b) Arbeit-Einträge: A zwei Zeilen „706 € · 123 € /h“, B nur Verdienst, C Umsatz links unter der Zeit; (c) Gewicht-Ziel: A kurz „noch 2,7 kg“ und % rot bei falscher Richtung, B „Trend ↓“, C ohne %.
 - Seine Frage 2.12. nach Live-Sachen: Schein am Training und Pause mit v186 gebaut. Offen: Licht folgt der Neigung des iPhones (auf sein Wort); Widget mit Tageszielen siehe „Gesammelte Wünsche“.
 - Zu „Aurora“: Gewählte Chips (Kategorie, Zeitraum) als getönte Linse wie in der Leiste statt weiß gefüllt, damit alles Gewählte gleich aussieht. Und ein Schalter „Bewegung“ unter Darstellung, falls ihm der Auftritt der Bereiche im Alltag zu viel ist (bisher schaltet ihn nur „Bewegung reduzieren“ in iOS ab).
 - Zu v133: Nach dem Eintragen einer Notiz im Planer ans Ende der Liste scrollen, damit die neue zu sehen ist (bei langer Liste liegt sie sonst unter dem Rand).
