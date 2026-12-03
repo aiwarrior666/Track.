@@ -3,7 +3,7 @@
 name: Tests
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
     paths: ['index.html', 'sw.js', 'manifest.webmanifest', 'tests/**', '.github/workflows/tests.yml']
   workflow_dispatch:
 permissions:
@@ -12,11 +12,11 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Fertiges Abbild mit Browser (3.12.: „playwright install --with-deps“ brauchte 9 bis 15 Minuten); Nummer des Pakets und des Abbilds müssen gleich sein
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm install --no-save --no-package-lock playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
       - run: node tests/alle.js
+        env:
+          HOME: /root
