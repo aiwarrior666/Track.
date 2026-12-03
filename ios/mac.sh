@@ -129,7 +129,7 @@ PY
 )
 if [ "$GERAET" = "-" ]; then
   [ "$WAS" = "still" ] && { echo "Kein iPhone erreichbar: später noch einmal."; exit 0; }
-  stopp "Kein iPhone erreichbar. Steck es per Kabel an, entsperre es und tippe „Vertrauen“. Für später ohne Kabel: Xcode → Window → Devices and Simulators → dein iPhone → „Connect via network“."
+  stopp "Kein iPhone erreichbar. Steck es per Kabel an, entsperre es und tippe „Vertrauen“. Für später ohne Kabel: einmal per Kabel koppeln, dann reicht dasselbe WLAN (ältere Xcode: Window → Devices and Simulators → „Connect via network“)."
 fi
 sag "iPhone: ${NAME//_/ } · Team: $TEAM"
 
