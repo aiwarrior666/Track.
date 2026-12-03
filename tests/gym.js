@@ -194,10 +194,13 @@ lauf(async () => {
   // Rekord: 45 × (1 + 10/30) = 60 liegt über dem bisherigen Besten 40 × 4/3 = 53,33
   await q.click('#l-items .chk'); await q.waitForTimeout(80);
   const rek = async () => [await text(q, '#l-items .rek-l'), await text(q, '#l-items .rm.rek')].join('|');
-  P.ok('Satz über dem Bestwert: „Neuer Rekord · 1RM 60 kg“, der Wert des Satzes ist grün', (await rek()) === 'Neuer Rekord · 1RM 60 kg|60', await rek());
+  P.ok('Satz über dem Bestwert: „Neuer Rekord · 1RM 60 kg“, der Wert des Satzes ist grün, darunter seit v200 „+12,5 %“', (await rek()) === 'Neuer Rekord · 1RM 60 kg|60 +12,5 %', await rek());
   await q.click('#l-items .lt-r[data-s="0"]'); await q.click('#l-items .chk'); await q.waitForTimeout(80);
   P.ok('Satz zurückgenommen: kein Rekord mehr', (await rek()) === '|', await rek());
-  await q.click('#l-items .chk'); await q.click('#l-save'); await q.waitForTimeout(200);
+  await q.click('#l-items .chk'); await q.waitForTimeout(100);
+  // v200: Nach dem Abhaken steht unter dem 1RM, um wie viel der Satz besser ist als derselbe Satz beim letzten Mal: 45×10 gegen 40×10 = +12,5 %
+  P.ok('abgehakter Satz zeigt „+12,5 %“ gegen das letzte Mal (v200)', (await q.$$eval('#l-items .lt-r .sp', l => l.map(e => e.textContent + ':' + e.className).join())) === '+12,5 %:sp up');
+  await q.click('#l-save'); await q.waitForTimeout(200);
   // Rückblick: ein Satz gespeichert (45×10), besser als Satz 1 vom letzten Mal (40×10) und ein Rekord; unter einer Minute gibt es keine Kachel „Dauer“
   const rb = [await q.evaluate(() => document.querySelector('#rsheet').open && !document.querySelector('#lsheet').open), await text(q, '#rs-title'), await text(q, '#rs-body .fig'), await text(q, '#rs-body [data-rs]')];
   P.ok('nach dem Speichern: Rückblick mit „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll 45 kg × 10 +12,5 % 1 besser · Rekord', JSON.stringify(rb));
@@ -324,7 +327,7 @@ lauf(async () => {
   const blattVon = async name => { await t.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await t.waitForTimeout(150); const x = [await text(t, '#x-stats .fig'), await text(t, '#x-recap .lastx:first-child .note'), await text(t, '#x-recap .lastx:first-child .lt-r')].join(' # '); await t.click('#xs-close'); return x; };
   const dipsK = await blattVon('Dips'), klimm = await blattVon('Klimmzüge');
   /* Seit v195 nie mit dem Körpergewicht (sein Wort: „nie mit KG rechnen, wiege zu unregelmäßig“): nur das Zusatzgewicht, +10 → +15 kg bei 11 Wdh = +50 % */
-  P.ok('Dips ohne Körpergewicht: Zusatzgewicht 15 kg, 1RM 20,5, „Rekord · +50,0 %“, „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('20,5kg 1RM geschätzt') && dipsK.includes('Pull A Rekord · +50,0 %1 Satz besser') && dipsK.endsWith('1 15 11 20,5'), dipsK);
+  P.ok('Dips ohne Körpergewicht: Zusatzgewicht 15 kg, 1RM 20,5, „Rekord · +50,0 %“, „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('20,5kg 1RM geschätzt') && dipsK.includes('Pull A Rekord · +50,0 %1 Satz besser') && dipsK.endsWith('1 15 11 20,5 +50,0 %'), dipsK);
   P.ok('Klimmzüge: Satz ohne Zusatzgewicht nach einem mit ist nicht vergleichbar: kein „besser“/„schwächer“, kein 1RM', klimm === '12Wdh Bestwert | 2 Einheiten # Heute · Pull A # 1 – 12', klimm);
   await blattZu(t); await t.click('#v-training [data-k=\"start\"]'); await t.waitForTimeout(300);
   const v5 = await t.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [...z.children].slice(1, 4).map(c => c.textContent).join('×')).join(' '));
@@ -1015,6 +1018,10 @@ lauf(async () => {
   const sv = await gs.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent + ':' + b.className).join(' | '));
   /* je Satz das 10RM (v191): 18.11. 82,5×8 (104,5) gegen 80×11 (109,3) schwächer, 80×8 gegen 80×9 schwächer, der Dropsatz zählt nicht */
   P.ok('Verlauf am 10RM, Prozent vorne, Sätze klein dahinter: 25.11. gleich, 18.11. −2,3 % „2 Sätze schwächer“, 11.11. +0,9 % „1 Satz besser“', sv === 'gleich: | −2,3 %2 Sätze schwächer:down | +0,9 %1 Satz besser:up', sv);
+  /* v200, hinter jedem Satz gegen denselben Satz der Einheit davor: 18.11. Satz 1 82,5×8 (104,5) gegen 80×11 (109,33) = −4,4 %, Satz 2 80×8 gegen 80×9 = 1,2667 ÷ 1,3 = −2,6 %,
+     Satz 3 gleich, der Dropsatz ohne Angabe; 11.11. Satz 2 80×9 gegen 80×8 = 1,3 ÷ 1,2667 = +2,6 %; Schnitt (−4,42 − 2,56 + 0) ÷ 3 = −2,3 % wie oben. Die erste Einheit (4.11.) hat keinen Vergleich. */
+  const spK = await gs.page.$$eval('#x-recap .lastx', l => l.map(c => [...c.querySelectorAll('.lt-r .sp')].map(e => e.textContent).join(',')).join(' | '));
+  P.ok('hinter jedem Satz besser, gleich oder schwächer in Prozent (v200)', spK === 'gleich,gleich,gleich | −4,4 %,−2,6 %,gleich | gleich,+2,6 %,gleich | ', spK);
   /* Kennwert 10RM (v188): 80 × 11 → 1RM 109,3 → 10RM × 0,75 = 82; Kopf der Tabelle „10RM“, Wahl gespeichert, zurück auf 1RM ohne Merker */
   const kopfWert = () => gs.page.evaluate(() => { const t = [...document.querySelectorAll('#x-recap .lastx')].pop(); return t.querySelector('.lt-h').textContent + '|' + t.querySelector('.lt-r .rm').textContent; });
   const vorher = await kopfWert();
