@@ -1,6 +1,7 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
+- **v203 (3.12.2026, sein Wort: „Rekord anders kennzeichnen … mach D Pokal, aber ohne die Schrift“; „möglichst immer clean halten, merk dir das“):** Rekord als goldener Pokal ohne Wort: live am 1RM (gold), in der Einheit-Liste, im Blatt der Übung und im Rückblick. Zeile „Neuer Rekord · 1RM …“ entfernt. Regel „clean“ in CLAUDE.md und BEREICHE.md.
 - **v202 (3.12.2026, sein Wort: Linien „eins zu eins“ wie sein Vorbild; „die Prozent streichen unter der Übung, sieht unsauber aus, +2 reicht, 1RM rot oder grün“; Timer „nur cleane Zahl, ohne dass was vollläuft, ohne Uhr-Symbol“; in der Einheit-Ansicht Prozente weg):** Alle Graphen-Linien genau 1,5 pt (`vector-effect:non-scaling-stroke`), Leuchten weicher (Blur 5, Deckkraft .6), kein Punkt am Ende. Gym: Prozent je Satz entfernt, stattdessen 1RM grün (besser) oder rot (schwächer), gleich grau; gilt live und im Monat. Pause-Knopf ohne Symbol und ohne Füllung.
 - **v201 (3.12.2026, sein Wort: „in diesen Blocks die Zahlen geil, aber bei sowas wie Verdienst oben die Zahl und andere Zahlen außerhalb sollten mehr aussehen wie die Schriftart“):** Große Zahl über den Karten (`.hero .num`) wieder in der Titelschrift Outfit, ohne Verlauf; Mono bleibt in Karten, Listen, Kacheln, neu auch Umsatz und Pro Stunde bei Arbeit (`.u-tab b`). Heute in der kleinen Kartenform: kein Leuchten um die ganze Grafik mehr (zog am iPhone einen dunklen Kasten), nur die Linie leuchtet, ohne Fläche. Bilanz Version 24 gleich.
 - **v200 (3.12.2026, sein Wort: „nach jedem Satz direkt sehen, ob besser am 1RM oder 10RM, in Prozent zum letzten Mal; im Monat hinter jedem Satz besser, gleich oder schlechter und wie viel Prozent“):** `satzP()`/`satzPT()`: im laufenden Training nach dem Abhaken unter dem 1RM, im Blatt der Übung (Monat) in jeder Satzzeile; Regeln wie die Verbesserung (gleiche Satznummer, ohne Dropsatz, nicht mit gegen ohne Zusatzgewicht). Bilanz. Version 23 hat das Design „Fein“ bekommen.
@@ -132,6 +133,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
 - v197: App ganz schließen und zweimal neu öffnen (das erste Mal merkt die Ränder): Steht Heute ab dem zweiten Öffnen sofort richtig, ohne dass die Seite rutscht oder die Karten schrumpfen? Wenn nicht: Bildschirmaufnahme und sagen, welche Version im Zahnrad ganz unten steht. Liest sich „· heute offen“ in der Gewichts-Karte gut (v196)?
+- v203: Pokal am Rekord-Satz gold und gut erkennbar? Steht die Zahl daneben noch mittig?
 - v202: Linien in Gewicht, Finanzen, Gym wie im Vorbild (dünn, weiches Leuchten, ohne Punkt am Ende)? 1RM grün/rot nach dem Abhaken und im Monat? Pause nur als Zahl?
 - v201: Große Zahl oben (z. B. Verdienst, Übrig) wieder in der Titelschrift? Heute auf kleinem Platz: dunkler Kasten hinter den Linien weg?
 - v199 „Fein“: Gefällt ihm das am iPhone? Schrift und Leuchten scharf? Heute auf kleinem Platz (flache Karten) ansehen.
