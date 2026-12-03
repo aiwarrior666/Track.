@@ -172,6 +172,8 @@ struct WebView: UIViewRepresentable {
         NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Halter.eingangHolen), name: Halter.eingangDa, object: nil)
         NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Halter.uhrMelden), name: Halter.eingangDa, object: nil)
         NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Halter.verlassen), name: UIApplication.willResignActiveNotification, object: nil)
+        // Ab 2.5: Eine nachgeladene Web-App wird gezeigt, sobald die App im Hintergrund ist (siehe zeigen)
+        NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Halter.zeigen), name: UIApplication.didEnterBackgroundNotification, object: nil)
         // Sicherung von selbst: Das Ergebnis jedes Schreibversuchs geht an die Web-App zurück
         let halter = context.coordinator
         Sicherung.shared.melden = { [weak halter] in halter?.gesichert() }
@@ -328,7 +330,9 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     /// Zeigt eine nachgeladene Web-App, die neuer ist als die gezeigte, aber nie, solange ein Blatt offen ist:
     /// Dann bleibt sie vorgemerkt und kommt beim nächsten Zurückkommen in die App. Je nachgeladener Fassung wird höchstens einmal neu geladen.
     /// Vor dem Neuladen schickt die Web-App noch ihre Sicherung, falls etwas offen ist: Was sie sich dazu gemerkt hat, ginge mit der Seite verloren.
-    private func zeigen() {
+    /// Ab 2.5 nie mehr mitten im Benutzen (bis 2.4 rund eine Sekunde nach dem Öffnen: Die Seite flackerte, und ein behobener Fehler war beim ersten Öffnen noch zu sehen),
+    /// sondern sobald die App im Hintergrund ist; war da ein Blatt offen, beim Zurückkommen.
+    @objc func zeigen() {
         guard wartet > Web.gezeigt else { return }
         view?.evaluateJavaScript("document.querySelector('dialog[open]') ? 0 : (window.TrackHuelle && window.TrackHuelle.sichern && window.TrackHuelle.sichern(), 1)") { ergebnis, _ in
             if (ergebnis as? Int) == 1 {
@@ -427,8 +431,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         }
     }
 
-    /// Holt die neueste Web-App. Ist sie neuer als die gespeicherte, wird sie gespeichert und geladen,
-    /// aber nie, solange ein Blatt offen ist (dann beim nächsten Zurückkommen in die App, siehe zeigen): dieselbe Regel wie in der Web-App.
+    /// Holt die neueste Web-App. Ist sie neuer als die gespeicherte, wird sie gespeichert und vorgemerkt; gezeigt wird sie, sobald die App im Hintergrund ist (siehe zeigen).
     @objc func aktualisieren() {
         guard Date().timeIntervalSince(zuletzt) > 600 else { return }
         zuletzt = Date()
@@ -438,10 +441,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             let neu = Web.version(daten)
             guard neu > Web.version(Web.seite()) else { return }
             try? daten.write(to: Web.geladen, options: .atomic)
-            DispatchQueue.main.async {
-                self.wartet = neu
-                self.zeigen()
-            }
+            DispatchQueue.main.async { self.wartet = neu }
         }.resume()
     }
 
