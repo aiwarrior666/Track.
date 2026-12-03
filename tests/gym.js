@@ -174,7 +174,8 @@ lauf(async () => {
   P.ok('Vorgabe unter dem Ziel: je Satz eine Wiederholung mehr bei gleichem Gewicht', (await saetze()) === '55×6 50×8 50×7', await saetze());
   await q.click('#l-tabs .lx-tab:has-text("Voll")');
   // Bereich 8–12 statt 6–10 (v107: Liste der Bereiche ohne Tasten, der jetzige ist markiert): 40×10 liegt jetzt unter dem oberen Ende → 40×11. Der Bereich steht an der Übung (K.ex.v.zu und z).
-  P.ok('der Bereich steht unter dem Namen: „Ziel 6–10 Wdh“', (await text(q, '#l-items [data-la="ziel"]')) === 'Ziel 6–10 Wdh', await text(q, '#l-items [data-la="ziel"]'));
+  await q.click('#l-items [data-la="menu"]');   // seit v208 stehen Ziel und Schritt im Menü „…“
+  P.ok('der Bereich steht im Menü „…“: „Ziel 6–10 Wdh“', (await text(q, '#l-items [data-la="ziel"]')) === 'Ziel 6–10 Wdh', await text(q, '#l-items [data-la="ziel"]'));
   await q.click('#l-items [data-la="ziel"]'); await q.waitForTimeout(80);
   const bl = await q.evaluate(() => ({ liste: [...document.querySelectorAll('#z-list button')].map(b => b.textContent).join(' | '), wahl: (document.querySelector('#z-list [aria-pressed="true"]') || {}).textContent, tasten: !document.querySelector('#z-pad').hidden && document.querySelector('#z-pad').getBoundingClientRect().height > 0 }));
   P.ok('Bereich wählen: sieben Bereiche, 6–10 markiert, keine Tasten', bl.liste === '3–6 Wdh | 5–8 Wdh | 6–10 Wdh | 8–12 Wdh | 10–15 Wdh | 12–20 Wdh | 15–20 Wdh' && bl.wahl === '6–10 Wdh' && !bl.tasten, JSON.stringify(bl));
@@ -413,13 +414,14 @@ lauf(async () => {
   P.ok('„Beenden“ und „Verwerfen“ stehen unten am Bildschirm', unten > 844 - 40 && unten <= 844 && await f.isVisible('#l-save'), String(unten));
   P.ok('die Seite dahinter bleibt Graphit; Flächen im Vollbild durchscheinend (Weiß mit 12 % Deckkraft im Blatt)', (await f.evaluate(() => getComputedStyle(document.body).backgroundColor + ' ' + getComputedStyle(document.querySelector('#l-w')).backgroundColor)) === 'rgb(10, 10, 11) rgba(255, 255, 255, 0.12)');
   const saetzeF = () => f.$$eval('#l-items .lx > .lt > .lt-r', l => l.length);
-  P.ok('ohne Tipp auf „…“: keine Zeile mit „+ Satz“', !(await f.$('#l-items [data-la="addset"]')) && (await saetzeF()) === 3);
+  P.ok('ohne Tipp auf „…“: kein Zähler der Sätze, kein Ziel, kein Schritt (v208)', !(await f.$('#l-items [data-la="addset"]')) && !(await f.$('#l-items [data-la="ziel"], #l-items [data-la="schritt"]')) && (await saetzeF()) === 3);
   await f.click('#l-items [data-la="menu"]');
-  P.enthaelt('Tipp auf „…“ zeigt die drei Aktionen', await text(f, '#l-items .lx-akt button'), ['+ Satz', '− Satz', 'Übung entfernen']);
+  P.enthaelt('Tipp auf „…“ zeigt den Zähler „− 3 Sätze +“ und „Übung entfernen“ (v208 statt „+ Satz“ und „− Satz“)', await text(f, '#l-items .lx-akt .lx-st'), ['− 3 Sätze +']);
+  P.enthaelt('… und „Übung entfernen“', await text(f, '#l-items .lx-akt [data-la="rm"]'), ['Übung entfernen']);
   await f.click('#l-items [data-la="addset"]');
-  P.ok('„+ Satz“: vier Sätze, die Aktionen bleiben offen', (await saetzeF()) === 4 && !!(await f.$('#l-items [data-la="rmset"]')));
+  P.ok('„+“: vier Sätze, der Zähler sagt „4 Sätze“, die Aktionen bleiben offen', (await saetzeF()) === 4 && (await text(f, '#l-items .lx-st b')) === '4 Sätze');
   await f.click('#l-items [data-la="rmset"]'); await f.click('#l-items [data-la="rm"]');
-  P.ok('„− Satz“: wieder drei; „Übung entfernen“ fragt erst nach', (await saetzeF()) === 3 && (await text(f, '#l-items [data-la="rm"]')) === 'Wirklich entfernen?');
+  P.ok('„−“: wieder drei; „Übung entfernen“ fragt erst nach', (await saetzeF()) === 3 && (await text(f, '#l-items [data-la="rm"]')) === 'Wirklich entfernen?');
   await f.click('#l-items [data-la="menu"]');
   P.ok('zweiter Tipp auf „…“ schließt die Aktionen, die Übung bleibt', !(await f.$('#l-items .lx-akt')) && (await saetzeF()) === 3);
   const breit = await f.evaluate(() => { const d = document.querySelector('#lsheet'); return d.scrollWidth <= d.clientWidth; });
@@ -540,6 +542,7 @@ lauf(async () => {
   await bereich(em, 'training'); await blattZu(em); await em.click('#v-training [data-k=\"start\"]'); await em.waitForTimeout(300);
   const reihen14 = () => em.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
   const emp = async () => (await em.$('#l-emp')) ? text(em, '#l-emp') : '';
+  await em.click('#l-items [data-la="menu"]');
   P.ok('Bereich ohne Angabe: „Ziel 8–12 Wdh“', (await text(em, '#l-items [data-la="ziel"]')) === 'Ziel 8–12 Wdh', await text(em, '#l-items [data-la="ziel"]'));
   P.ok('Vorgabe Latzug: erster Satz oben → der Block steigt auf 92,5 kg (10, 8, 6); 65 kg lag zweimal unter 8 → 62,5×8', (await reihen14()) === '92,5×10 92,5×8 92,5×6 62,5×8', await reihen14());
   P.ok('Zeile „Empfehlung“ nennt Satz 1, nur Zahlen (v158)', (await emp()) === 'Empfehlung 92,5 kg × 10', await emp());
@@ -667,6 +670,7 @@ lauf(async () => {
   await ei.click('#es-close'); await bereich(ei, 'training'); await blattZu(ei); await ei.click('#v-training [data-k=\"start\"]'); await ei.waitForTimeout(300);
   /* Seit v139 mit gelernter Kurve: 45×5, dann 40×12 → k = (40·12 − 45·5) / (45 − 40) = 51, zur 30 gezogen (60 + 51) / 3 = 37.
      40 × (1 + 12/37) = 52,97 → (52,97 / 45 − 1) × 37 = 6,6 → 6; der führende mindestens 8 (bis v138 mit 30: 45×8, 45×7, 45×7). */
+  await ei.click('#l-items [data-la="menu"]');
   P.ok('Schritt geraten aus den Gewichten (5 kg): erster Satz oben → 45×8, 45×6, 45×6', (await reihen16()) === '45×8 45×6 45×6' && (await text(ei, '#l-items [data-la="schritt"]')) === 'Schritt 5 kg', (await reihen16()) + ' ' + (await text(ei, '#l-items [data-la="schritt"]')));
   await ei.click('#l-items [data-la="schritt"]'); await ei.waitForTimeout(80);
   const sl = await ei.evaluate(() => ({ liste: [...document.querySelectorAll('#z-list button')].map(b => b.textContent).join(' | '), wahl: (document.querySelector('#z-list [aria-pressed="true"]') || {}).textContent }));
@@ -1117,17 +1121,26 @@ lauf(async () => {
   const vJahr = await text(te, '#v-training .figs .fig');
   P.ok('Jahr 2025: Verbesserung +6,7 % (A +2 %, B +11,4 %, C ohne Vorjahr)', vJahr.startsWith('+6,7 % Verbesserung'), vJahr);
   await tp.browser.close();
-  // --- v207: Übung im Training nach vorne, nach hinten, austauschen („…“), sein Wunsch 3.12. ---
+  // --- v207/v208: Übung im Training verschieben (Ziehen am Reiter) und austauschen („…“), sein Wunsch 3.12. ---
   const KMv = { ex: { a: { n: 'Aa' }, b: { n: 'Bb' }, c: { n: 'Cc' }, d: { n: 'Dd' } }, log: {}, plans: { p: { n: 'Probe', items: [{ id: 'a', sets: 2 }, { id: 'b', sets: 2 }, { id: 'c', sets: 2 }], o: 1 } }, meta: {}, live: null };
   const oMv = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: KMv } }), mv = oMv.page;
   await bereich(mv, 'training'); await blattZu(mv); await mv.click('#v-training [data-k="start"]'); await mv.waitForTimeout(300);
   const reiterM = () => mv.$$eval('#l-tabs .lx-tab:not(.addx)', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
   const ordM = async () => (await gespeichert(mv)).K.live.items.map(x => x.id).join('');
+  /* v208: Reihenfolge durch langes Drücken und Ziehen am Reiter (statt Pfeilen); ein kurzer Tipp wählt weiter nur */
+  const zieh = async (wer, um) => { const b = await mv.$('#l-tabs .lx-tab:has-text("' + wer + '")'), r = await b.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    await mv.mouse.move(x, y); await mv.mouse.down(); await mv.waitForTimeout(450); for (let k = 1; k <= 6; k++) await mv.mouse.move(x + um * k / 6, y); await mv.mouse.up(); await mv.waitForTimeout(120); };
+  await mv.click('#l-tabs .lx-tab:has-text("Bb")');
+  await zieh('Bb', -90);
+  P.ok('Bb lange drücken und nach links ziehen: Bb steht vorn und bleibt gewählt, gespeichert', (await reiterM()) === 'Bb* Aa Cc' && (await ordM()) === 'bac', (await reiterM()) + ' ' + (await ordM()));
+  await zieh('Aa', 200);
+  P.ok('Aa nach rechts ans Ende: Bb Cc Aa, gewählt bleibt Bb', (await reiterM()) === 'Bb* Cc Aa' && (await ordM()) === 'bca', (await reiterM()) + ' ' + (await ordM()));
+  const bW = await (await mv.$('#l-tabs .lx-tab:has-text("Cc")')).boundingBox();
+  await mv.mouse.move(bW.x + 10, bW.y + 10); await mv.mouse.down(); await mv.mouse.move(bW.x - 80, bW.y + 10, { steps: 5 }); await mv.mouse.up(); await mv.waitForTimeout(100);
+  P.ok('ohne langes Drücken verschiebt Wischen nichts', (await ordM()) === 'bca', await ordM());
+  await zieh('Aa', -200);
   await mv.click('#l-tabs .lx-tab:has-text("Bb")'); await mv.click('#l-items [data-la="menu"]');
-  await mv.click('#l-items .lx-akt [data-la="mv"][data-d="-1"]'); await mv.waitForTimeout(60);
-  P.ok('„Nach vorne“: Bb steht vorn und bleibt gewählt, gespeichert', (await reiterM()) === 'Bb* Aa Cc' && (await ordM()) === 'bac' && !(await mv.$('#l-items .lx-akt [data-la="mv"][data-d="-1"]')), (await reiterM()) + ' ' + (await ordM()));
-  await mv.click('#l-items .lx-akt [data-la="mv"][data-d="1"]'); await mv.waitForTimeout(60);
-  P.ok('„Nach hinten“: zurück an Platz zwei', (await reiterM()) === 'Aa Bb* Cc' && (await ordM()) === 'abc', await reiterM());
+  P.ok('… zurück zu Aa Bb Cc, im Menü keine Pfeile', (await ordM()) === 'abc' && !(await mv.$('#l-items .lx-akt [data-la="mv"]')), await ordM());
   await mv.click('#l-items .lx-akt [data-la="tausch"]');
   P.ok('„Austauschen“ öffnet das Feld zum Tauschen', await mv.isVisible('#l-new') && (await mv.getAttribute('#l-new', 'placeholder')) === 'Tauschen gegen …');
   await mv.fill('#l-new', 'Dd'); await mv.click('#l-new-add'); await mv.waitForTimeout(60);
@@ -1135,7 +1148,7 @@ lauf(async () => {
   P.ok('getauscht: Dd an Platz zwei mit zwei Sätzen, nichts angehängt', (await reiterM()) === 'Aa Dd* Cc' && tausch.id === 'd' && tausch.sets.length === 2 && (await ordM()) === 'adc', (await reiterM()) + ' ' + (await ordM()));
   await zahlWahl(mv, '#l-r', '10'); await mv.click('.lt-r.act .chk'); await mv.waitForTimeout(60);
   await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
-  P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-akt [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-akt [data-la="mv"]')));
+  P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-akt [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-akt [data-la="skip"]')));
   await oMv.browser.close();
   await P.ende(null, fehler.concat(oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });
