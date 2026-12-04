@@ -331,7 +331,7 @@ lauf(async () => {
   const blattVon = async name => { await t.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await t.waitForTimeout(150); const x = [await text(t, '#x-stats .fig'), await text(t, '#x-recap .lastx:first-child .note'), await text(t, '#x-recap .lastx:first-child .lt-r')].join(' # '); await t.click('#xs-close'); return x; };
   const dipsK = await blattVon('Dips'), klimm = await blattVon('Klimmzüge');
   P.ok('Dips mit festen 90 kg: Zusatzgewicht 15 kg, 1RM 144,4, „+5,0 %“ (144,44 ÷ 137,56), „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('144,4kg 1RM geschätzt') && dipsK.includes('Pull A +5,0 %') && !dipsK.includes('Satz besser') && dipsK.endsWith('1 15 11 144,4'), dipsK);
-  P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−1,1 %“ (127,8 ÷ 129,29), „1 Satz schwächer“', klimm === '10kg Zusatzgewicht | 129,3kg 1RM geschätzt | 2 Einheiten # Heute · Pull A −1,1 %1 Satz schwächer # 1 – 12 127,8', klimm);
+  P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−1,1 %“ (127,8 ÷ 129,29) (seit v217 ohne „1 Satz schwächer“)', klimm === '10kg Zusatzgewicht | 129,3kg 1RM geschätzt | 2 Einheiten # Heute · Pull A −1,1 % # 1 – 12 127,8', klimm);
   await blattZu(t); await t.click('#v-training [data-k=\"start\"]'); await t.waitForTimeout(300);
   const v5 = await t.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [...z.children].slice(1, 4).map(c => c.textContent).join('×')).join(' '));
   P.ok('Vorgabe weiter ohne Körpergewicht: oben angekommen +5 kg, Wdh am unteren Ende (6–10): 20 × 6; die Spalte 1RM mit 90 kg (110 × 6 = 129,9)', v5 === '20×6×129,9', v5);
