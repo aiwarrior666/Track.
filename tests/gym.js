@@ -1108,8 +1108,10 @@ lauf(async () => {
   await te.click('#v-training h2.sec [data-k="ordnen"]'); await te.waitForTimeout(100);
   const vListe = await te.$$eval('#osheet [data-k="ex"] .r b', l => l.map(b => b.textContent).sort().join(' | '));
   P.ok('Übungsliste: +2,0 %, +4,0 %, „nach Pause“; D und E ohne Einheit im September ohne Prozent', vListe === '+2,0 % | +4,0 % | nach Pause', vListe);
-  await te.click('#osheet [data-fold="uebungenAlt"]'); await te.click('#osheet [data-k="ex"]:has-text("Übung E")'); await te.waitForTimeout(150); await te.click('#x-recap .mnav button:first-child'); await te.waitForTimeout(80);
-  P.ok('E im August: +2,0 % gegen den Juli, dessen einzige Einheit am 1. lag', (await textP(te, '#x-recap .figs .fig')).startsWith('+2,0 % Verbesserung'), await textP(te, '#x-recap .figs .fig'));
+  await te.click('#osheet [data-fold="uebungenAlt"]'); await te.click('#osheet [data-k="ex"]:has-text("Übung E")'); await te.waitForTimeout(150); await te.click('#x-recap .mnav button:first-child'); await te.waitForTimeout(80);   // das Blatt öffnet im August, dem Monat der letzten Einheit
+  P.ok('E im Juli (einzige Einheit am 1., Monat mit 31 Tagen): Monatswert 100 kg, Niveau 100 %', (await text(te, '#x-recap .figs .fig')) === '100,0% Niveau | 100,0kg Ø 1RM', await text(te, '#x-recap .figs .fig'));
+  await te.click('#x-recap .mnav button:last-child'); await te.waitForTimeout(80);
+  P.ok('E im August: +2,0 % gegen den Juli', (await textP(te, '#x-recap .figs .fig')).startsWith('+2,0 % Verbesserung'), await textP(te, '#x-recap .figs .fig'));
   await te.click('#xs-close');
   /* Jahr (v214, seit v216 ein Monat für alle): letzter fertiger Monat 2025 (August, der September läuft noch) gegen August 2024. A 100 / 100 = 0 %, B 100 / 93,33 = +7,1 %,
      C ohne August, D und E ohne August 2024 zählen nicht → +3,6 % */
