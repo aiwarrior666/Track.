@@ -1429,7 +1429,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 </script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".8"/></feComponentTransfer><feOffset in="s" dy="-1" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="280"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".8"/></feComponentTransfer><feOffset in="s" dy="-1" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
 <div class="scroll" id="scroll">
 <div class="app">
   <header class="top">
@@ -1821,7 +1821,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v210</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v211</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -7256,6 +7256,8 @@ const neu = new URLSearchParams(location.search).get('neu');
 if (neu) { try { history.replaceState(null, '', location.pathname); } catch (e) {} show('heute'); quickOpen(neu); }
 /* Läuft ein Training, öffnet die App gleich im Vollbild darauf (v96: Hat iOS die App im Gym neu geladen, steht er wieder da, wo er war) */
 else if (K.live) { show('training'); tSub = 'kraft'; renderTraining(); openL(); }
+/* Start der App (v211, sein Wunsch 4.12.: „Zahlen direkt hochzählen und Linien einblenden wie beim Wechsel“): derselbe Auftritt wie beim Tipp unten in der Leiste */
+else frisch($('#v-' + view));
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 if (HUELLE) { hPost({ art: 'bereit' }); hSoon(); }
 /* Neue Version: Beim Öffnen wird nach einem neuen Service Worker gesucht. Sobald er übernimmt, lädt die App einmal neu, aber nie, solange ein Blatt offen ist. */
