@@ -180,17 +180,17 @@ lauf(async () => {
   await jp.fill('#a-got', '317');
   P.ok('beim Tippen: „Bilanz: −0,45 €“ in Rot', (await text(jp, '#a-calc')) === 'Bilanz: −0,45 €' && await jp.evaluate(() => document.querySelector('#a-calc').classList.contains('down')), await text(jp, '#a-calc'));
   await jp.click('#a-save'); await w(); J = await jahr();
-  P.ok('gespeichert (31700 Cent): Zeile zeigt 317,00 € und −0,45 € in Rot; oben Erhalten 317,00 € (1 von 2 Monaten), Bilanz −0,45 € „zu wenig angekommen“',
-    (await gespeichert(jp)).N.work.got['2026-11'] === 31700 && J.zeilen === 'November Soll 317,45 € 317,00 € −0,45 € | Oktober Soll 147,77 € offen' && J.kv === 'Soll aufs Konto 465,22€ nach 9,3 % Rentenversicherung | Erhalten 317,00€ 1 von 2 Monaten | Bilanz −0,45€ zu wenig angekommen' &&
-    await jp.evaluate(() => document.querySelector('#n-main [data-n="abr"][data-id="2026-11"] .r small').classList.contains('down') && document.querySelector('#n-main .card .delta.down').textContent === 'zu wenig angekommen'), JSON.stringify(J));
+  P.ok('gespeichert (31700 Cent): Zeile zeigt 317,00 € und −0,45 € in Rot; oben Erhalten 317,00 € (1 von 2 Monaten), Bilanz −0,45 € als rote Zahl ohne Text (v217)',
+    (await gespeichert(jp)).N.work.got['2026-11'] === 31700 && J.zeilen === 'November Soll 317,45 € 317,00 € −0,45 € | Oktober Soll 147,77 € offen' && J.kv === 'Soll aufs Konto 465,22€ nach 9,3 % Rentenversicherung | Erhalten 317,00€ 1 von 2 Monaten | Bilanz −0,45€' &&
+    await jp.evaluate(() => document.querySelector('#n-main [data-n="abr"][data-id="2026-11"] .r small').classList.contains('down') && (z => z.textContent === '−0,45' && getComputedStyle(z).color === getComputedStyle(document.querySelector('#n-main [data-n="abr"][data-id="2026-11"] .r small')).color)([...document.querySelectorAll('#n-main .card .kv')].pop().querySelector('b span.down'))), JSON.stringify(J));
   // Oktober: angekommen 150,00 € → +2,23 €; zusammen 467,00 €, Bilanz −0,45 + 2,23 = +1,78 €
   await jp.click('#n-main [data-n="abr"][data-id="2026-10"]'); await w(); await jp.fill('#a-got', '150,00'); await jp.click('#a-save'); await w(); J = await jahr();
-  P.ok('Oktober 150,00 €: +2,23 € in Grün; Erhalten 467,00 € (2 von 2 Monaten), Bilanz +1,78 € „mehr als erwartet“', J.zeilen === 'November Soll 317,45 € 317,00 € −0,45 € | Oktober Soll 147,77 € 150,00 € +2,23 €' && J.kv.endsWith('Erhalten 467,00€ 2 von 2 Monaten | Bilanz +1,78€ mehr als erwartet'), JSON.stringify(J));
+  P.ok('Oktober 150,00 €: +2,23 € in Grün; Erhalten 467,00 € (2 von 2 Monaten), Bilanz +1,78 € grün', J.zeilen === 'November Soll 317,45 € 317,00 € −0,45 € | Oktober Soll 147,77 € 150,00 € +2,23 €' && J.kv.endsWith('Erhalten 467,00€ 2 von 2 Monaten | Bilanz +1,78€') && await jp.evaluate(() => !!document.querySelector('#n-main .card .kv b span.up')), JSON.stringify(J));
   /* Satz 3,6 %: Oktober 162,92 × 0,036 = 5,87 → Soll 157,05; November 12,60 → Soll 337,40; zusammen 494,45 €. Bilanz (150 − 157,05) + (317 − 337,40) = −27,45 € */
   await jp.click('#n-main [data-n="rv"]'); await w();
   P.ok('Rentenversicherung: „Zahl wählen“ mit 0, 3,6 und 9,3 %, 9,3 % markiert', (await text(jp, '#z-list button')) === '0 % | 3,6 % | 9,3 %' && (await text(jp, '#z-list [aria-pressed="true"]')) === '9,3 %', await text(jp, '#z-list button'));
   await jp.click('#z-list [data-zv="3.6"]'); await w(); J = await jahr();
-  P.ok('3,6 % gewählt und gespeichert (360): Soll 494,45 €, Bilanz −27,45 €', (await gespeichert(jp)).N.work.rv === 360 && J.rv === '3,6 %' && J.kv === 'Soll aufs Konto 494,45€ nach 3,6 % Rentenversicherung | Erhalten 467,00€ 2 von 2 Monaten | Bilanz −27,45€ zu wenig angekommen', JSON.stringify(J));
+  P.ok('3,6 % gewählt und gespeichert (360): Soll 494,45 €, Bilanz −27,45 €', (await gespeichert(jp)).N.work.rv === 360 && J.rv === '3,6 %' && J.kv === 'Soll aufs Konto 494,45€ nach 3,6 % Rentenversicherung | Erhalten 467,00€ 2 von 2 Monaten | Bilanz −27,45€', JSON.stringify(J));
   // Eintrag löschen: November ist wieder offen
   await jp.click('#n-main [data-n="abr"][data-id="2026-11"]'); await w();
   P.ok('Blatt mit Eintrag: Feld zeigt 317,00, Löschen ist da', (await jp.inputValue('#a-got')) === '317,00' && await jp.evaluate(() => !document.querySelector('#a-del').hidden));
@@ -224,17 +224,17 @@ lauf(async () => {
   await bereich(up, 'routinen'); await up.click('#r-subs [data-r="sub"][data-v="work"]'); await uw();
   /* Seit v169 eine Tabelle: Spalten November und „Schnitt pro Monat“ (500 € in einem früheren Monat mit Umsatz), Zeilen Umsatz und Pro Stunde, darunter der Abstand */
   const tab = () => up.evaluate(() => [...document.querySelectorAll('#n-main .u-tab > *')].map(x => x.textContent).join('|'));
-  /* seit v208 ohne „Pro Stunde“ (sein Wort: „Umsatz pro Stunde ist mir egal, nirgends anzeigen“) */
-  P.ok('Umsatz: Tabelle November 960 €, Schnitt pro Monat 500 €, nichts pro Stunde', (await tab()) === '|November|Schnitt pro Monat|Umsatz|960 €|500 €' && !(await text(up, '#n-main')).includes('pro Std'), await tab());
+  /* seit v217 (sein Wort 4.12.: „immer nur Umsatz pro Stunde“): oben nur der laufende Monat, (600 + 360) € / 6 Std = 160 € */
+  P.ok('Umsatz: oben November Ø 160 € pro Stunde, keine Summe', (await tab()) === '|November|Ø Umsatz pro Stunde|160 €' && !(await text(up, '#n-main')).includes('960'), await tab());
   /* Vergleich unter der großen Zahl (v176): November bis zum 15.: 100 + 50 + 25 (u3, 1 Std ohne Umsatz) = 175 €, Oktober bis zum 15.: 5 Std × 25 € = 125 € → 50,00 € mehr */
   const vglA = await up.evaluate(() => { const p = [...document.querySelectorAll('#n-main .hero .sub')].pop(); return p.textContent + '|' + !!p.querySelector('.up'); });
   P.ok('Arbeit: „50,00 € mehr als bis zum 15. Oktober“, der Betrag grün', vglA === '50,00 € mehr als bis zum 15. Oktober|true', vglA);
   /* Geprüft wird die gezeichnete Farbe: Eine allgemeinere Regel überdeckte sie früher, die Klasse allein stimmte trotzdem */
   P.ok('Zeile des laufenden Monats ohne Umsatz (steht schon oben)', !(await text(up, '#n-main [data-fold="arbeit-2026-11"]')).includes('Umsatz'));
   await up.click('#n-main [data-fold="arbeitAlt"]'); await uw();
-  P.enthaelt('Zeile eines früheren Monats nennt den Umsatz (Oktober 500 €)', await text(up, '#n-main [data-fold="arbeit-2026-10"]'), ['500 € Umsatz']);
+  P.enthaelt('Zeile eines früheren Monats nennt den Umsatz pro Stunde (Oktober 500 € / 5 Std = 100 €)', await text(up, '#n-main [data-fold="arbeit-2026-10"]'), ['100 € Ø Umsatz']);
   await up.click('#n-main [data-fold="arbeitAlt"]'); await uw();
-  P.ok('Eintrag mit Umsatz zeigt ihn unter dem Verdienst, ohne pro Stunde', (await text(up, '#n-main [data-n="work"][data-id="u1"]')).includes('100,00 € 600 € Umsatz') && !(await text(up, '#n-main [data-n="work"][data-id="u1"]')).includes('pro Std'), await text(up, '#n-main [data-n="work"][data-id="u1"]'));
+  P.ok('Eintrag mit Umsatz zeigt ihn pro Stunde unter dem Verdienst (600 € / 4 Std = 150 €)', (await text(up, '#n-main [data-n="work"][data-id="u1"]')).includes('100,00 € 150 € Ø Umsatz'), await text(up, '#n-main [data-n="work"][data-id="u1"]'));
   await up.click('#n-main [data-n="newwork"]'); await uw();
   await zahlWahl(up, '#b-ums', '375');   // seit v138 über „Zahl wählen“
   P.ok('neuer Eintrag: Umsatz getippt, Vorschau nur Zeit und Verdienst', (await text(up, '#b-calc')) === '2,5 Std · 62,50 €', await text(up, '#b-calc'));
@@ -242,7 +242,7 @@ lauf(async () => {
   P.ok('gespeichert mit u = 37500 Cent', Object.values((await gespeichert(up)).N.work.e).some(x => x && x.d === '2026-11-15' && x.u === 37500));
   await up.click('#n-main [data-n="wmode"][data-v="jahr"]'); await uw();
   /* Jahr mit dem neuen Eintrag: (960 + 375 + 500) / (6 + 2,5 + 5) Std = 1.835 / 13,5 = 135,9 → 136 €/Std */
-  P.enthaelt('Jahr: Umsatz im Jahr 1.835 €', await text(up, '#n-main .card'), ['Umsatz im Jahr', '1.835']);
+  P.enthaelt('Jahr: Ø Umsatz pro Stunde 136 € statt der Summe', await text(up, '#n-main .card'), ['Ø Umsatz pro Stunde 136€']);
   await up.click('#n-main [data-n="wmode"][data-v="zeit"]'); await uw();
   await up.click('#n-main [data-n="work"][data-id="u2"]'); await uw();
   P.ok('Ändern: der Umsatz steht auf dem Knopf', (await text(up, '#b-ums')) === '360,00 €', await text(up, '#b-ums'));
@@ -262,7 +262,7 @@ lauf(async () => {
   const vo = await oeffnen({ uhr: new Date(2026, 10, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, N: { folders: {}, tasks: {}, notes: {}, work: { rate: 2500, e: { a: ue.u3, b: ue.u4 } }, uni: { e: {} } } } });
   await bereich(vo.page, 'routinen'); await vo.page.click('#r-subs [data-r="sub"][data-v="work"]'); await vo.page.waitForTimeout(150);
   const tab2 = await vo.page.evaluate(() => [...document.querySelectorAll('#n-main .u-tab > *')].map(x => x.textContent).join('|'));
-  P.ok('ohne Umsatz im November: nur die Spalte „Schnitt pro Monat“', tab2 === '|Schnitt pro Monat|Umsatz|500 €', tab2);
+  P.ok('ohne Umsatz im November: oben keine Karte (der Oktober steht in seiner Zeile)', tab2 === '', tab2);
   /* Umsatz erst ab einem Monat (v183, E.umsAb): mit umsAb = November zählt der Oktober nicht mehr, also keine Spalte „Schnitt pro Monat“ und kein Umsatz pro Std im Jahr aus dem Oktober */
   await vo.page.evaluate(() => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.E = Object.assign(d.E || {}, { umsAb: '2026-11' }); localStorage.setItem('takt.v1', JSON.stringify(d)); });
   await vo.page.reload(); await vo.page.waitForTimeout(300); await bereich(vo.page, 'routinen'); await vo.page.click('#r-subs [data-r="sub"][data-v="work"]'); await vo.page.waitForTimeout(150);

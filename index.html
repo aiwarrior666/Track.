@@ -410,8 +410,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .kv b{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:right}
 .kv b small{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:3px}
 .delta{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--muted);text-align:right}
-.up,.kv .delta.up,.kv .delta .up{color:var(--good)}
-.down,.kv .delta.down,.kv .delta .down{color:var(--danger)}
+.up,.kv .delta.up,.kv .delta .up,.kv b .up{color:var(--good)}
+.down,.kv .delta.down,.kv .delta .down,.kv b .down{color:var(--danger)}
 .entries .r{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none}
 .entries .r small{font-size:13px;font-weight:600;color:var(--muted)}
 .entries .r small.up{color:var(--good)}
@@ -1806,7 +1806,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v216</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v217</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5136,6 +5136,8 @@ const wMins = l => l.reduce((s, x) => s + workMin(x), 0);
 /* Seit v183 nur Einträge ab E.umsAb (sein Wort am 2.12.: „lösche Umsatz von Arbeit von November, auch nur ab Dezember messen“) */
 const mitU = l => l.filter(x => x.u > 0 && !(E.umsAb && x.d.slice(0, 7) < E.umsAb));
 const uSum = l => mitU(l).reduce((s, x) => s + x.u, 0);
+/* Seit v217 (sein Wort 4.12.: „ich will immer nur Umsatz pro Stunde sehen“; v208 hatte ihn auf sein Wort überall entfernt): Umsatz pro Stunde in Cent, nur Einträge mit Umsatz zählen */
+const uStd = l => { const m = wMins(mitU(l)); return m ? Math.round(uSum(l) * 60 / m) : 0; }, uStdT = l => eur0(uStd(l)) + ' € Ø Umsatz';
 const wTage = l => { const n = new Set(l.map(x => x.d)).size; return n + (n === 1 ? ' Tag' : ' Tage'); };
 /* Jahr im Teil „Arbeit“ (v129): Verdienst des Jahres, darunter Soll aufs Konto, Erhalten und Bilanz (die zwei erst, wenn etwas eingetragen ist; die Bilanz zählt nur Monate mit Eintrag),
    dann je Monat eine Zeile (Soll, rechts was ankam und der Unterschied; ein Tipp öffnet das Blatt „Abrechnung“) und der Satz der Rentenversicherung (Tipp: Zahl wählen). */
@@ -5160,9 +5162,9 @@ function workJahrHTML(list) {
   if (!ms.length) return h;
   /* Der Satz steht nur hier und ist hier zu ändern (v138, sein Wort 27.11.: „9,3 unten kann weg, steht da oben schon“; bis v137 eine eigene Zeile unter der Abrechnung) */
   h += '<div class="card last" style="padding-top:2px">' + kvRow('Soll aufs Konto', z(sS), '€', 'nach <button type="button" class="rv-a" data-n="rv" aria-label="Satz der Rentenversicherung ändern">' + rvT() + '</button> Rentenversicherung') +
-    (mitU(l).length ? kvRow('Umsatz im Jahr', eur0(uSum(l)), '€') : '') +
+    (mitU(l).length ? kvRow('Ø Umsatz pro Stunde', eur0(uStd(l)), '€') : '') +
     (da.length ? kvRow('Erhalten', z(sG), '€', da.length + ' von ' + ms.length + (ms.length === 1 ? ' Monat' : ' Monaten')) +
-      kvRow('Bilanz', (bil > 0 ? '+' : bil < 0 ? '−' : '') + z(bil), '€', bil === 0 ? 'passt genau' : bil < 0 ? 'zu wenig angekommen' : 'mehr als erwartet', bil < 0 ? 'down' : bil > 0 ? 'up' : '') : '') + '</div>';
+      kvRow('Bilanz', '<span class="' + (bil < 0 ? 'down' : bil > 0 ? 'up' : '') + '">' + (bil > 0 ? '+' : bil < 0 ? '−' : '') + z(bil) + '</span>', '€') : '') + '</div>';
   h += secHTML('Abrechnung' + INFO('rv')) + '<p class="note" id="info-rv" hidden>Vom Verdienst geht dein Anteil an der Rentenversicherung ab, der Rest sollte auf dem Konto ankommen. Üblich sind 9,3 %, im Minijob 3,6 %; bei wenig Verdienst kann es weniger sein. Steuern rechnet die App nicht. Weicht die Bilanz jeden Monat gleich ab, passe den Satz unten an deine Abrechnung an.</p>' +
     abrHTML(ms, soll, got);
   return h;
@@ -5184,17 +5186,13 @@ function workHTML() {
      der laufende Monat (darunter Summe und Abstand zum Schnitt, nur der Abstand farbig) und der Schnitt aller früheren Monate. Jede Zeile nur, wenn es dafür einen Umsatz gibt. */
   /* Seit v169 (sein Wort am Gerät: „bei Arbeit will ich Schnitt pro Monat Umsatz sehen … alles ordentlich verpacken“) eine kleine Tabelle: der laufende Monat neben dem Schnitt der früheren Monate,
      je Umsatz und Umsatz pro Stunde; darunter nur der Abstand pro Stunde in Farbe. Schnitt pro Monat = Umsatz der früheren Monate / Zahl der früheren Monate mit Umsatz. */
-  /* Seit v208 ohne Umsatz pro Stunde (sein Wort: „Umsatz pro Stunde ist mir egal, nirgends anzeigen“): nur der Umsatz, laufender Monat neben dem Schnitt der früheren Monate */
-  const rest = list.filter(x => x.d.slice(0, 7) !== cur), sm = uSum(c), sr = uSum(rest), nU = new Set(mitU(rest).map(x => x.d.slice(0, 7))).size;
-  if (sm || sr) {
-    const sp = [sm ? [MONTHS[+cur.slice(5) - 1], eur0(sm) + ' €'] : null, sr ? ['Schnitt pro Monat', eur0(Math.round(sr / nU)) + ' €'] : null].filter(Boolean);
-    h += '<div class="card u-tab" style="--n:' + sp.length + '"><span></span>' + sp.map(q => '<span class="u-k">' + q[0] + '</span>').join('') +
-      '<span class="u-l">Umsatz</span>' + sp.map(q => '<b>' + q[1] + '</b>').join('') + '</div>';
-  }
-  const row = x => '<li><button type="button" class="two" data-n="work" data-id="' + esc(x.id) + '" aria-label="Arbeitszeit ändern"><span class="l"><span>' + dRow(x.d) + '</span><small>' + uhrT(x.a) + '–' + uhrT(x.b) + (x.p ? ' · ' + x.p + ' min Pause' : '') + ' · ' + stdT(workMin(x)) + '</small></span>' + (x.u ? '<span class="r"><b>' + eur(workPay(x)) + '</b><small>' + eur0(x.u) + ' € Umsatz</small>' + '</span>' : '<b>' + eur(workPay(x)) + '</b>') + '</button></li>';
+  /* Seit v217 (sein Wort 4.12.: „immer nur Umsatz pro Stunde“, „oben Schnitt pro Monat aktuell“): nur der laufende Monat, Umsatz pro Stunde; frühere Monate stehen in ihrer Zeile */
+  const rest = list.filter(x => x.d.slice(0, 7) !== cur);
+  if (uSum(c)) h += '<div class="card u-tab" style="--n:1"><span></span><span class="u-k">' + MONTHS[+cur.slice(5) - 1] + '</span><span class="u-l">Ø Umsatz pro Stunde</span><b>' + eur0(uStd(c)) + ' €</b></div>';
+  const row = x => '<li><button type="button" class="two" data-n="work" data-id="' + esc(x.id) + '" aria-label="Arbeitszeit ändern"><span class="l"><span>' + dRow(x.d) + '</span><small>' + uhrT(x.a) + '–' + uhrT(x.b) + (x.p ? ' · ' + x.p + ' min Pause' : '') + ' · ' + stdT(workMin(x)) + '</small></span>' + (mitU([x]).length ? '<span class="r"><b>' + eur(workPay(x)) + '</b><small>' + uStdT([x]) + '</small>' + '</span>' : '<b>' + eur(workPay(x)) + '</b>') + '</button></li>';
   /* Monate (v136, sein Wort: „immer aktuellen Monat zeigen wie jetzt und die anderen einklappen zum Ausklappen, damit immer nur 2 Zeilen da sind“): der laufende Monat offen,
      alle früheren in einer Zeile „Frühere Monate“, darin je Monat eine Klappzeile wie bisher. Mit Umsatz steht der Schnitt pro Stunde in der Zeile eines früheren Monats (im laufenden steht er schon oben). */
-  const mon = m => foldHTML('arbeit-' + m, MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4), tage(by[m]) + ' · ' + stdT(mins(by[m])) + (m !== cur && mitU(by[m]).length ? ' · ' + eur0(uSum(by[m])) + ' € Umsatz' : ''), eur(pay(by[m])), by[m].map(row).join(''), '', m === cur);
+  const mon = m => foldHTML('arbeit-' + m, MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4), tage(by[m]) + ' · ' + stdT(mins(by[m])) + (m !== cur && mitU(by[m]).length ? ' · ' + uStdT(by[m]) : ''), eur(pay(by[m])), by[m].map(row).join(''), '', m === cur);
   const alt = Object.keys(by).sort().reverse().filter(m => m !== cur);
   if (by[cur] || alt.length) h += '<div class="folds">' + (by[cur] ? mon(cur) : '') +
     (alt.length ? foldHTML('arbeitAlt', 'Frühere Monate', alt.length + (alt.length === 1 ? ' Monat' : ' Monate'), eur(pay(rest)), '', '<div class="folds">' + alt.map(mon).join('') + '</div>') : '') + '</div>';
