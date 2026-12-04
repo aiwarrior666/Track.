@@ -47,7 +47,22 @@ async function zahlWahl(page, sel, wert) { await page.click(sel); await page.key
 /* Einstellungen öffnen (v106): Sicherung und Version liegen hinter dem Zahnrad oben auf Heute. Ist das Blatt schon offen, bleibt es so. */
 async function einstellungen(page) { if (await page.evaluate(() => document.querySelector('#esheet').open)) return; await page.click('.tab[data-view="heute"]'); await page.click('#gear'); await page.waitForTimeout(80); }
 /* Einstellungen wie iOS (v149): Unterseite öffnen (darst, ber, heute, gym, kal, planer) oder mit '' zurück zur ersten Seite. Öffnet die Einstellungen, wenn nötig. */
+/* Seit v213 öffnet das Zahnrad eines Bereichs dessen Seite (gym, gstat, cardio, gewicht, fin, planer); auf Heute stehen nur die allgemeinen. */
+const E_BER = { gym: ['training', 'kraft'], gstat: ['training', 'kraft'], cardio: ['training', 'cardio'], gewicht: ['gewicht'], fin: ['haushalt'], planer: ['routinen'] };
 async function einstSeite(page, seite) {
+  if (E_BER[seite]) {
+    const [v, sub] = E_BER[seite], offen = await page.evaluate(() => document.querySelector('#esheet').open && document.querySelector('#es-body').dataset.seite);
+    if (offen === seite) return;
+    if (offen === 'gym' && seite === 'gstat') { await page.click('#es-body [data-h="seite"][data-v="gstat"]'); await page.waitForTimeout(40); return; }
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    await page.click('.tab[data-view="' + v + '"]');
+    if (sub && await page.$('#v-training .subtabs [data-v="' + sub + '"]')) await page.click('#v-training .subtabs [data-v="' + sub + '"]');
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    await page.click('#gear'); await page.waitForTimeout(80);
+    if (seite === 'gstat') { await page.click('#es-body [data-h="seite"][data-v="gstat"]'); await page.waitForTimeout(40); }
+    return;
+  }
+  if (E_BER[await page.evaluate(() => document.querySelector('#esheet').open && document.querySelector('#es-body').dataset.seite)]) await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await einstellungen(page);
   const jetzt = await page.evaluate(() => document.querySelector('#es-body').dataset.seite || '');
   if (jetzt === seite) return;

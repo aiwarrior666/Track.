@@ -63,18 +63,18 @@ lauf(async () => {
       return a && a.id + (a.closest('dialog[open]') ? '' : ' (nicht im Blatt)');
     }, knopf);
   };
-  P.ok('Plus im Planer (Notizen): Textfeld hat sofort den Fokus', (await sofort('#add', 'routinen')) === 'n-text');
+  P.ok('Plus im Planer (Notizen): Textfeld hat sofort den Fokus', (await sofort('#v-routinen [data-n="newnote"]', 'routinen')) === 'n-text');
   P.ok('Gewicht eintragen: Feld hat sofort den Fokus', (await sofort('#v-gewicht [data-w="add"]', 'gewicht')) === 'w-val');
   await page.keyboard.press('Escape'); await kurz(); await bereich(page, 'haushalt'); await kurz();
   await kurz();
   P.ok('Budget, Knopf „Ausgabe“: Betrag hat sofort den Fokus', (await sofort('#v-haushalt [data-m="add"]')) === 'm-amt');
   // Feld beim Tippen (v95): kein blauer Rahmen mehr, nur eine feine graue Kante; die Einfügemarke ist blau; das Feld ist stark gerundet
-  const feld = await page.evaluate(() => { const c = getComputedStyle(document.activeElement); return { umriss: c.outlineStyle, kante: c.boxShadow, rund: parseFloat(c.borderRadius), marke: c.caretColor, blau: getComputedStyle(document.querySelector('#add')).color }; });   // Blau wie das Plus oben (der Punkt im Titel trägt seit v102 die Farbe des Bereichs)
+  const feld = await page.evaluate(() => { const c = getComputedStyle(document.activeElement); return { umriss: c.outlineStyle, kante: c.boxShadow, rund: parseFloat(c.borderRadius), marke: c.caretColor, blau: getComputedStyle(document.querySelector('#gear')).color }; });   // Blau wie das Plus oben (der Punkt im Titel trägt seit v102 die Farbe des Bereichs)
   P.ok('Feld beim Tippen: kein blauer Rahmen, feine graue Kante, blaue Einfügemarke, stark gerundet', feld.umriss === 'none' && feld.kante !== 'none' && !feld.kante.includes(feld.blau.slice(4, -1)) && feld.rund >= 20 && feld.marke === feld.blau, JSON.stringify(feld));
   P.ok('Budget, Knopf „Einnahme“: Betrag hat sofort den Fokus', (await sofort('#v-haushalt [data-m="income"]')) === 'm-amt');
   await page.keyboard.press('Escape'); await kurz(); await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');   // seit v86 öffnet das Training mit Gym
   P.ok('Lauf eintragen: Strecke hat sofort den Fokus', (await sofort('#v-training [data-t="add"]', 'training')) === 't-km');
-  P.ok('Planer, Plus oben: Der Text der neuen Notiz hat sofort den Fokus', (await sofort('#add', 'routinen')) === 'n-text');
+  P.ok('Planer, Plus oben: Der Text der neuen Notiz hat sofort den Fokus', (await sofort('#v-routinen [data-n="newnote"]', 'routinen')) === 'n-text');
   await page.keyboard.press('Escape'); await kurz();
 
   await P.ende(browser, fehler);

@@ -49,7 +49,7 @@ lauf(async () => {
 
   // neue Version erscheint, während ein Blatt offen ist
   ordner = B; geladen = 0;
-  await page.click('.tab[data-view="gewicht"]'); await page.click('#add'); await page.fill('#w-val', '81,5');
+  await page.click('.tab[data-view="gewicht"]'); await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', '81,5');
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(2500);
   P.ok('neue Version ist geholt', (await caches()).join() === 'takt-v' + (+alt + 1), (await caches()).join());
   P.ok('bei offenem Blatt wird nicht neu geladen, die Eingabe bleibt', geladen === 0 && (await page.inputValue('#w-val')) === '81,5');

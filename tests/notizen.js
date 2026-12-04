@@ -20,7 +20,7 @@ lauf(async () => {
   const sichtbar = async (...ids) => { for (const id of ids) if (!(await page.isVisible(id))) return false; return true; };
   await bereich(page, 'routinen'); await sub('note');
   P.enthaelt('leerer Zustand', await liste(), ['Noch keine Notiz']);
-  await page.click('#add');
+  await page.click('#v-routinen [data-n="newnote"]');
   P.ok('Plus im Planer: nur das Textfeld, der Cursor steht sofort darin', (await page.evaluate(() => document.activeElement.id)) === 'n-text' && !(await page.$('#n-folder-fld')) && !(await page.isVisible('#n-del')) && !(await page.isVisible('#n-task')));
   await page.keyboard.type('Bib-Ausweis verlängern'); await page.keyboard.press('Enter'); await kurz();
   P.ok('Enter legt die Notiz an; das Blatt bleibt offen, leer und bereit für die nächste', (await page.evaluate(() => document.querySelector('#nsheet').open && document.activeElement.id === 'n-text' && document.querySelector('#n-text').value === '')) && (await notizen()).length === 1 && (await notizen())[0].x === 'Bib-Ausweis verlängern', JSON.stringify(await notizen()));
@@ -31,9 +31,9 @@ lauf(async () => {
   P.ok('Enter im leeren Feld schließt das Blatt', !(await page.evaluate(() => document.querySelector('#nsheet').open)) && (await notizen()).length === 2);
   await page.click('#n-main .nrow:has-text("Zweite gleich hinterher") .tk'); await kurz();
   P.ok('sie steht im Planer, mit Kreis zum Abhaken; auf Heute stehen keine Notizen (seit v132)', (await z('#n-main .nrow')) === 1 && !!(await page.$('#n-main .nrow:has-text("Bib-Ausweis verlängern") .tk')) && !(await page.$('#v-heute .nrow')));
-  await page.click('#add'); await page.click('#n-done'); await kurz();
+  await page.click('#v-routinen [data-n="newnote"]'); await page.click('#n-done'); await kurz();
   P.ok('leere Notiz wird nicht angelegt', (await notizen()).length === 1);
-  await page.click('#add'); await page.keyboard.type('Paket abholen'); await page.evaluate(() => document.querySelector('#nsheet').close()); await kurz();
+  await page.click('#v-routinen [data-n="newnote"]'); await page.keyboard.type('Paket abholen'); await page.evaluate(() => document.querySelector('#nsheet').close()); await kurz();
   P.ok('auch beim bloßen Schließen ist die Notiz gespeichert', (await notizen()).some(n => n.x === 'Paket abholen'));
 
   // Abhaken löscht, „Rückgängig“ holt zurück
@@ -58,7 +58,7 @@ lauf(async () => {
   P.enthaelt('Zeile nennt nur den Tag', await liste(), ['Paket bei der Post abholen Heute']);
   await page.click('#n-main [data-n="note"]:has-text("Bib-Ausweis")'); await page.fill('#n-text', '   '); await page.click('#n-done'); await kurz();
   P.ok('geleerte Notiz ist weg', (await notizen()).length === 1);
-  await page.click('#add'); await page.keyboard.type('<b>Fett</b>'); await page.keyboard.press('Enter'); await page.click('#n-done'); await kurz();
+  await page.click('#v-routinen [data-n="newnote"]'); await page.keyboard.type('<b>Fett</b>'); await page.keyboard.press('Enter'); await page.click('#n-done'); await kurz();
   P.ok('Plus im Bereich legt eine Notiz an; Sonderzeichen bleiben Text', (await liste()).includes('<b>Fett</b>') && !(await page.$('#n-main b:has-text("Fett")')));
 
   // Altbestand aus v49/v50: Titel wird erste Zeile, jede offene Zeile zum Abhaken eine eigene Notiz, erledigte Zeilen fallen weg

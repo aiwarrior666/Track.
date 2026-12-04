@@ -65,18 +65,18 @@ lauf(async () => {
   P.ok('Woche auf Heute: nur die Zeile Gym', woche === 'Gym', woche);
   await p.click('#v-heute [data-h="mode"][data-v="day"]');
   await bereich(p, 'training'); s = await stand();
-  P.ok('Gym ist der zweite Knopf: Linse auf Platz 1, kein Zahnrad (das steht auf Heute), Plus da', s.i === '1' && !s.gear && s.plus && s.v === 'training', JSON.stringify(s));
+  P.ok('Gym ist der zweite Knopf: Linse auf Platz 1, Zahnrad (seit v213 in jedem Bereich), kein Plus', s.i === '1' && s.gear && !s.plus && s.v === 'training', JSON.stringify(s));
 
   // --- Heute aus: nur noch Gym, keine Leiste, Zahnrad im Gym ---
   await einstellungen(p); await schalter('heute'); await p.waitForTimeout(60);
   e = await es(); s = await stand();
   P.ok('Heute aus: nur Gym bleibt, sein Schalter ist gesperrt; kein Abschnitt Start, kein „Auf Heute zeigen“', e.ber === 'Heute:aus Planer:aus Gewicht:aus Finanzen:aus Gym:an! Cardio:aus' && e.titel === 'Darstellung | Bereiche | Gym' && e.start === '' && e.ov === '', JSON.stringify(e));
-  P.ok('dahinter steht jetzt Gym: keine Leiste, Titel „Gym.“, Zahnrad und Plus nebeneinander', !s.leiste && s.v === 'training' && s.titel === 'Gym.' && s.gear && s.plus && await p.evaluate(() => document.body.classList.contains('solo') && !document.querySelector('#v-training').hidden && document.querySelector('#v-heute').hidden), JSON.stringify(s));
+  P.ok('dahinter steht jetzt Gym: keine Leiste, Titel „Gym.“, nur das Zahnrad', !s.leiste && s.v === 'training' && s.titel === 'Gym.' && s.gear && !s.plus && await p.evaluate(() => document.body.classList.contains('solo') && !document.querySelector('#v-training').hidden && document.querySelector('#v-heute').hidden), JSON.stringify(s));
   await p.click('#esheet [data-h="ber"][data-v="kraft"]', { force: true }).catch(() => {});
   P.ok('der letzte Bereich lässt sich nicht abschalten', (await gespeichert(p)).E.weg.kraft == null && (await es()).ber.includes('Gym:an!'));
   await zu();
-  const box = await p.evaluate(() => { const g = document.querySelector('#gear').getBoundingClientRect(), a = document.querySelector('#add').getBoundingClientRect(); return { abstand: Math.round(a.left - g.right), rechts: Math.round(innerWidth - a.right), gleichHoch: Math.abs(g.top - a.top) < 1 }; });
-  P.ok('Zahnrad steht 10 px links vom Plus, das Plus am rechten Rand (16 px)', box.abstand === 10 && box.rechts === 16 && box.gleichHoch, JSON.stringify(box));
+  const box = await p.evaluate(() => { const g = document.querySelector('#gear').getBoundingClientRect(); return { rechts: Math.round(innerWidth - g.right) }; });
+  P.ok('Zahnrad am rechten Rand (16 px)', box.rechts === 16, JSON.stringify(box));
   const g1 = await gespeichert(p);
   P.ok('die Daten der abgeschalteten Bereiche bleiben gespeichert', g1.W.entries[heute] === 80 && g1.T.runs.a.m === 5000 && g1.MY[jahr].tx.t1.a === 1200 && g1.N.notes.n1.x === 'Milch kaufen' && Object.keys(g1.E.weg).sort().join() === 'cardio,gewicht,haushalt,heute,routinen', JSON.stringify(g1.E));
 

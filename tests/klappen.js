@@ -237,7 +237,7 @@ lauf(async () => {
   const sich = async () => ({ oben: await text(page, '#v-heute .remind[data-h="export"]'), offen: await page.evaluate(() => document.querySelector('#esheet').open), msg: await text(page, '#bk-msg'),
     akt: await page.$$eval('#esheet .act', l => l.map(b => b.textContent.trim()).join(' | ')), aufHeute: await page.evaluate(() => !!document.querySelector('#v-heute [data-fold="sicherung"], #v-heute .act')) });
   let s = await sich();
-  P.ok('Sicherung fällig: die Erinnerung steht oben auf Heute, sonst nichts zur Sicherung; das Zahnrad steht oben rechts statt des Plus', s.oben === 'Noch keine Sicherung gespeichert Jetzt sichern' && !s.aufHeute && await page.evaluate(() => !document.querySelector('#gear').hidden && document.querySelector('#add').hidden), JSON.stringify(s));
+  P.ok('Sicherung fällig: die Erinnerung steht oben auf Heute, sonst nichts zur Sicherung; das Zahnrad steht oben rechts, ein Plus gibt es nicht mehr (v213)', s.oben === 'Noch keine Sicherung gespeichert Jetzt sichern' && !s.aufHeute && await page.evaluate(() => !document.querySelector('#gear').hidden && !document.querySelector('#add')), JSON.stringify(s));
   await page.click('#gear'); await kurz(); s = await sich();
   P.ok('Zahnrad: Einstellungen mit Stand, „Sicherung speichern“, „Sicherung einlesen“ und der Version', s.offen && s.msg === 'Noch keine Sicherung gespeichert.' && s.akt === 'Sicherung speichern | Sicherung einlesen' && /^v\d+$/.test(await text(page, '#esheet .ver:not(#h-line)')), JSON.stringify(s));
   const [wahl] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }).catch(() => null), page.click('#esheet .act[data-h="import"]')]);

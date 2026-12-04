@@ -95,7 +95,7 @@ lauf(async () => {
   P.ok('am Ende steht genau der richtige Wert', (await zahl()) === ziel);
   await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 300; }); await page.waitForTimeout(350);
   // Kopfzeile (v94): keine Linie mehr, sie läuft nach unten weich aus (Verlauf statt Fläche) und lässt Tipps auf den Inhalt darunter durch
-  P.ok('Kopfzeile läuft weich aus und fängt keine Tipps ab', await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.top')); return /gradient/.test(c.backgroundImage) && c.pointerEvents === 'none' && getComputedStyle(document.querySelector('#add')).pointerEvents === 'auto'; }));
+  P.ok('Kopfzeile läuft weich aus und fängt keine Tipps ab', await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.top')); return /gradient/.test(c.backgroundImage) && c.pointerEvents === 'none' && getComputedStyle(document.querySelector('#gear')).pointerEvents === 'auto'; }));
   await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 0; }); await page.waitForTimeout(350);
 
   // --- Blatt nach unten wegziehen ---
@@ -164,7 +164,7 @@ lauf(async () => {
   await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await bereich(page, 'gewicht'); await page.waitForTimeout(700);
   const lauf = () => page.evaluate(() => { const f = document.querySelector('dialog[open]:not(.zu) > *') || document.querySelector('dialog[open] > *'); return f ? f.getAnimations().map(a => a.animationName || a.effect.getKeyframes()[0].filter).join(',') : 'kein Blatt'; });
-  await page.click('#add'); const kommt = await lauf();
+  await page.click('#v-gewicht [data-w="add"]'); const kommt = await lauf();
   await page.waitForTimeout(600);
   const steht = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('dialog[open] > *')); return s.filter + ' ' + s.opacity; });
   P.ok('Blatt öffnet: Inhalt wird scharf, danach ohne Filter und voll deckend', kommt === 'blur(10px)' && steht === 'none 1', kommt + ' · ' + steht);
@@ -172,7 +172,7 @@ lauf(async () => {
   await page.waitForTimeout(400);
   P.ok('Blatt schließt: Inhalt wird unscharf, das Blatt ist danach zu', geht === 'unscharf' && !(await page.$('dialog[open]')), geht);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.click('#add'); const still = await lauf();
+  await page.click('#v-gewicht [data-w="add"]'); const still = await lauf();
   P.ok('„Bewegung reduzieren“: am Inhalt des Blatts läuft nichts', still === '', still);
   await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await page.emulateMedia({ reducedMotion: 'no-preference' });

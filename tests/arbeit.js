@@ -43,9 +43,9 @@ lauf(async () => {
   await page.click('#n-main [data-fold="arbeit-2026-10"]'); await kurz();
   P.ok('zu- und aufklappen: November zu, Oktober offen', (await offen()) === 'arbeit-2026-11=false,arbeitAlt=true,arbeit-2026-10=true', await offen());
   P.enthaelt('Oktober rechnet mit dem Lohn von damals (13,00 €)', await nm(), ['10:00–16:00 · 6 Std 78,00 €']);
-  // Das Plus oben rechts öffnet dasselbe Blatt
-  await page.click('#add'); await kurz();
-  P.ok('Plus oben: Blatt „Arbeitszeit eintragen“', await page.evaluate(() => document.querySelector('#bsheet').open && document.querySelector('#add').getAttribute('aria-label') === 'Arbeitszeit eintragen'));
+  // Seit v213 kein Plus oben (dort steht das Zahnrad mit den Einstellungen des Planers): „Arbeitszeit eintragen“ öffnet das Blatt
+  await page.click('#v-routinen [data-n="newwork"]'); await kurz();
+  P.ok('„Arbeitszeit eintragen“ öffnet das Blatt, oben steht kein Plus', await page.evaluate(() => document.querySelector('#bsheet').open && !document.querySelector('#add')));
   await page.keyboard.press('Escape'); await kurz();
   /* Neuer Eintrag (v134): heute, Ende = jetzt (die Uhr steht auf 12:00), Beginn 2,5 Stunden davor (09:30), keine Pause, der gemerkte Lohn (14,50 €).
      2,5 Std × 14,50 € = 36,25 €. Danach von Hand: 12.11. 09:00–13:00 ohne Pause mit 15,00 € = 4 Std → 60,00 € */

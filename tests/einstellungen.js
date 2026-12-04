@@ -18,7 +18,7 @@ lauf(async () => {
 
   /* 1. Erste Seite: Sicherung und je Thema eine Zeile mit Wert; Unterseite und zurück */
   await einstSeite(p, '');
-  P.ok('Erste Seite: Darstellung, Bereiche, Heute, Gym, Cardio, Gewicht, Planer, Widget (ohne Kalender: die iPhone-App kennt ihn nicht)', (await einstZeilen(p)) === 'Darstellung | Bereiche | Heute | Gym | Cardio | Gewicht | Planer | Widget', await einstZeilen(p));
+  P.ok('Erste Seite auf Heute (seit v213 nur Allgemeines): Darstellung, Bereiche, Heute, Widget (ohne Kalender: die iPhone-App kennt ihn nicht)', (await einstZeilen(p)) === 'Darstellung | Bereiche | Heute | Widget', await einstZeilen(p));
   P.ok('… mit Werten rechts: „Blau“ und „Alle an“', await p.evaluate(() => [...document.querySelectorAll('#es-body [data-h="seite"] b')].map(b => b.textContent).slice(0, 2).join(',')) === 'Blau,Alle an');
   P.ok('… und die Sicherung oben', !!(await p.$('#es-body .act[data-h="export"]')));
   await einstSeite(p, 'darst');
@@ -54,6 +54,12 @@ lauf(async () => {
   /* 4. Kennzahlen im Gym: Trainingszeit ab, Rekorde dazu. Rekorde im November: am 12. Rudern (62,5 > 60) und Bankdrücken (erste Einheit zählt nicht),
      am 23. Rudern (65) und Bankdrücken (82,5 > 80) → 3. Ø Dauer: (50 + 60 + 70) / 3 = 60 min. Sätze: 2 + 3 + 4 = 9. */
   await einstSeite(p, 'gym');
+  P.ok('Zahnrad im Gym (v213): Seite Gym ohne Zurück, großer Titel', (await text(p, '#es-title')) === 'Gym' && await p.evaluate(() => document.querySelector('#es-zur').hidden && !document.querySelector('#esheet').classList.contains('unter')));
+  await einstSeite(p, 'gstat');
+  P.ok('Statistik: „‹ Gym“ führt zurück zur Seite Gym', (await text(p, '#es-zur')) === 'Gym');
+  await p.click('#es-zur'); await p.waitForTimeout(40);
+  P.ok('zurück auf Gym', (await text(p, '#es-title')) === 'Gym');
+  await einstSeite(p, 'gstat');
   const kz = () => p.evaluate(() => [...document.querySelectorAll('#es-body [data-h="kz"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '') + (b.getAttribute('aria-disabled') === 'true' ? '!' : '')).join(' '));
   // seit v202 ohne Wahl Verbesserung, Niveau, Sätze besser (die beiden Gesamtwerte oben)
   P.ok('Kennzahlen: drei gewählt (Verbesserung, Niveau, Sätze besser), die übrigen gesperrt', (await kz()) === 'Verbesserung* Niveau* Sätze besser* Trainingszeit! Rekorde! Ø Dauer! Pro Woche! Sätze!', await kz());
@@ -61,7 +67,7 @@ lauf(async () => {
   P.ok('Niveau ab, Rekorde dazu', (await kz()) === 'Verbesserung* Niveau! Sätze besser* Trainingszeit! Rekorde* Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["p","bes","rek"]', await kz());
   // Audit 3.12.: normE kannte „niv“ nicht, die Wahl ging beim Speichern verloren
   await p.click('#es-body [data-h="kz"][data-v="rek"]'); await p.click('#es-body [data-h="kz"][data-v="niv"]');
-  await p.reload(); await p.waitForTimeout(400); await einstSeite(p, 'gym');
+  await p.reload(); await p.waitForTimeout(400); await einstSeite(p, 'gstat');
   P.ok('Niveau wieder gewählt bleibt nach dem Neuladen gewählt', ((await gespeichert(p)).E.kz || []).includes('niv') && (await kz()).includes('Niveau*'), (await kz()) + ' ' + JSON.stringify((await gespeichert(p)).E.kz));
   await p.click('#es-body [data-h="kz"][data-v="niv"]'); await p.click('#es-body [data-h="kz"][data-v="rek"]');   // zurück auf Verbesserung, Sätze besser, Rekorde für die Prüfungen danach
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
@@ -69,7 +75,7 @@ lauf(async () => {
   const kacheln = () => p.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => [...f.children].map(c => c.textContent.trim()).filter(Boolean).join(' ')).join(' | '));
   // November ist der erste Monat beider Übungen: seit v202 ohne Vormonat keine Verbesserung, die Kachel fällt weg
   P.ok('Gym im November: Kacheln Sätze besser, 3 Rekorde (Verbesserung ohne Vormonat leer)', (await kacheln()) === '5 Sätze besser | 3 Rekorde', await kacheln());
-  await einstSeite(p, 'gym');
+  await einstSeite(p, 'gstat');
   for (const k of ['p', 'bes', 'rek']) await p.click('#es-body [data-h="kz"][data-v="' + k + '"]');   // die letzte bleibt: mindestens eine
   await p.click('#es-body [data-h="kz"][data-v="avg"]'); await p.click('#es-body [data-h="kz"][data-v="saetze"]');
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
@@ -100,7 +106,7 @@ lauf(async () => {
   await bereich(p, 'routinen');
   const notizen = () => p.evaluate(() => [...document.querySelectorAll('#n-main [data-n="note"] .ntxt')].map(x => x.textContent.trim()).join(','));
   P.ok('Notizen: die neueste oben', (await notizen()) === 'Dritte,Zweite,Erste', await notizen());
-  await p.click('#r-subs [data-r="sub"][data-v="work"]'); await p.waitForTimeout(100); await p.click('#add'); await p.waitForTimeout(100);
+  await p.click('#r-subs [data-r="sub"][data-v="work"]'); await p.waitForTimeout(100); await p.click('#v-routinen [data-n="newwork"]'); await p.waitForTimeout(100);
   P.ok('Arbeitszeit eintragen: Beginn 15:00, Ende 18:00 (Schicht 3 Stunden)', (await p.inputValue('#b-von')) === '15:00' && (await p.inputValue('#b-bis')) === '18:00', (await p.inputValue('#b-von')) + '–' + (await p.inputValue('#b-bis')));
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await p.click('#r-subs [data-r="sub"][data-v="uni"]'); await p.waitForTimeout(100);

@@ -156,7 +156,6 @@ dialog:focus,dialog:focus-visible{outline:none}
 .add svg{width:20px;height:20px}
 .add[hidden]{display:none}
 #gear{margin-left:auto}
-#add{margin-left:10px}
 
 .hero{display:flex;flex-direction:column;gap:6px}
 .date{margin:0;color:var(--muted);font-size:15px;font-weight:500}
@@ -1434,10 +1433,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <div class="app">
   <header class="top">
     <span class="mark"><span id="mark">Track</span><span class="dot">.</span></span>
-    <button class="add" id="gear" type="button" aria-label="Einstellungen" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7.42 3.92 L8.59 3.35 L8.69 1.70 L11.31 1.70 L11.41 3.35 L12.47 3.88 L13.70 4.30 L14.94 3.20 L16.80 5.06 L15.70 6.30 L16.08 7.42 L16.65 8.59 L18.30 8.69 L18.30 11.31 L16.65 11.41 L16.12 12.47 L15.70 13.70 L16.80 14.94 L14.94 16.80 L13.70 15.70 L12.58 16.08 L11.41 16.65 L11.31 18.30 L8.69 18.30 L8.59 16.65 L7.53 16.12 L6.30 15.70 L5.06 16.80 L3.20 14.94 L4.30 13.70 L3.92 12.58 L3.35 11.41 L1.70 11.31 L1.70 8.69 L3.35 8.59 L3.88 7.53 L4.30 6.30 L3.20 5.06 L5.06 3.20 L6.30 4.30Z"/><circle cx="10" cy="10" r="2.6"/></svg></button>
-    <button class="add" id="add" type="button" aria-label="Notiz schreiben">
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
-    </button>
+    <button class="add" id="gear" type="button" aria-label="Einstellungen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7.42 3.92 L8.59 3.35 L8.69 1.70 L11.31 1.70 L11.41 3.35 L12.47 3.88 L13.70 4.30 L14.94 3.20 L16.80 5.06 L15.70 6.30 L16.08 7.42 L16.65 8.59 L18.30 8.69 L18.30 11.31 L16.65 11.41 L16.12 12.47 L15.70 13.70 L16.80 14.94 L14.94 16.80 L13.70 15.70 L12.58 16.08 L11.41 16.65 L11.31 18.30 L8.69 18.30 L8.59 16.65 L7.53 16.12 L6.30 15.70 L5.06 16.80 L3.20 14.94 L4.30 13.70 L3.92 12.58 L3.35 11.41 L1.70 11.31 L1.70 8.69 L3.35 8.59 L3.88 7.53 L4.30 6.30 L3.20 5.06 L5.06 3.20 L6.30 4.30Z"/><circle cx="10" cy="10" r="2.6"/></svg></button>
   </header>
 
   <div id="v-heute" class="view" hidden></div>
@@ -1821,7 +1817,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v212</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v213</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2152,7 +2148,6 @@ function renderPlaner() {
   $('#r-subs').innerHTML = subsRHTML();
   $('#n-main').innerHTML = rSub === 'work' ? workHTML() : rSub === 'uni' ? uniHTML() : notesHTML();
 }
-$('#add').addEventListener('click', () => { if (view === 'gewicht') openW('entry'); else if (view === 'haushalt') openM('tx'); else if (view === 'training') { if (tSub === 'kraft') { if (K.live) openL(); else openP(null); } else openT(); } else if (rSub === 'work') openB(null); else if (rSub === 'uni') openU(null); else openN(null); });
 
 /* ---------- Gewicht ---------- */
 function normW(o) {
@@ -3076,7 +3071,7 @@ function tMonthHTML(all, curYM) {
   const prevYM = ymOfIdx(ymIdx(tYM) - 1), gp = tAgg(all.filter(r => r.d.slice(0, 7) === prevYM));
   const tag = vglTag(prevYM), bis = all.filter(r => r.d.slice(0, 7) === prevYM && +r.d.slice(8) <= tag);
   let h = navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + tHero('Gelaufen im ' + name, g).replace('</section>', tYM === curYM && gp.n ? vglSub((g.m - tAgg(bis).m) / 1000, 0.05, v => kg(v) + ' km', 'bis zum ' + tag + '. ' + MONTHS[+prevYM.slice(5) - 1]) + '</section>' : '</section>') + (E.cZiel && tYM <= curYM ? zielHTML(g.m / 1000, E.cZiel, kmZ, tYM === curYM) : '');
-  /* Seit v159 kein großer Knopf „Lauf eintragen“ mehr (sein Wort: „räume Cardio auf“): Das Plus oben rechts tut dasselbe. */
+  /* Seit v159 kein großer Knopf „Lauf eintragen“ mehr (sein Wort: „räume Cardio auf“). Seit v213 ohne Plus oben: eine Zeile „Lauf eintragen“ zuerst in der Klappzeile „Läufe“, die deshalb immer dasteht. */
   /* Reihenfolge wie in den anderen Bereichen: Zahl, Kennzahlen des Monats, Graph, darunter die Klappzeilen (letzter Lauf im Vergleich, Läufe des Monats).
      Die Effizienz im Schnitt trägt ihr Plus oder Minus zum Vormonat. */
   const p = g.eff != null && gp.eff != null ? (g.eff / gp.eff - 1) * 100 : null;
@@ -3092,7 +3087,7 @@ function tMonthHTML(all, curYM) {
   /* Läufe des Monats: eingeklappt wie die Einheiten im Gym. Der Graph zeigt sie schon als Punkte, der letzte steht in der Zeile darüber im Vergleich. */
   const rev = list.slice().reverse();
   h += '<div class="folds">' + (tYM === curYM && last ? lastFoldHTML(last) : '');
-  if (rev.length) h += foldHTML('laeufe', 'Läufe', '', rev.length, rev.map(r => {
+  h += foldHTML('laeufe', 'Läufe', '', rev.length, actRow('data-t="add"', 'Lauf eintragen', true) + rev.map(r => {
     const de = dEff(r), dp = dPace(r);
     return '<li><button type="button" class="two" data-t="edit" data-id="' + esc(r.id) + '" aria-label="Lauf vom ' + dRow(r.d) + ' ändern"><span class="l"><span>' + kmf(r.m) + ' km · ' + fmt(r.s) + '</span><small>' + dRow(r.d) + (r.hr ? ' · Puls ' + r.hr : '') + '</small></span>' +
       '<span class="r"><b>' + fmtPace(r.pace) + ' /km</b>' + (r.eff != null ? '<small>Effizienz ' + kg(r.eff, 2) + (de ? ' · ' + (de.c ? '<span class="' + de.c + '">' + de.t + '</span>' : de.t) : '') + '</small>' : dp ? '<small class="' + dp.c + '">' + dp.t + '</small>' : '') + '</span></button></li>';
@@ -3127,8 +3122,10 @@ function renderTraining() {
   /* Umschalter der Art unter „Gym | Cardio“; Läufe ohne Art stehen auf keiner Seite, eine Zeile darüber holt die Frage zurück */
   const artSeg = '<div class="seg2 c-art" role="group" aria-label="Art der Läufe">' + LART.map(q => '<button type="button" data-t="art" data-v="' + q[0] + '" aria-pressed="' + (art === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
     (ohne ? '<button type="button" class="c-ohne" data-t="frage">' + ohne + (ohne === 1 ? ' Lauf ohne Art' : ' Läufe ohne Art') + ' · zuordnen</button>' : '');
-  const leer = !all.length ? '<p class="note c-leer">Noch kein Lauf als „' + LART.find(q => q[0] === art)[1] + '“.</p>' : '';
-  el.innerHTML = '<div class="card-head">' + subs + segT() + '</div>' + artSeg + weekStripHTML('cardio') + (leer || (tMode === 'year' ? tYearHTML(all, curYM) : tMonthHTML(all, curYM))) + uhrFoldHTML() + healthBtnHTML();
+  /* Ohne Plus (v213) braucht jede Ansicht ohne Klappzeile „Läufe“ (keine Läufe dieser Art, Jahr) die Zeile „Lauf eintragen“ selbst */
+  const neu = '<ul class="entries">' + actRow('data-t="add"', 'Lauf eintragen', true) + '</ul>';
+  const leer = !all.length ? '<p class="note c-leer">Noch kein Lauf als „' + LART.find(q => q[0] === art)[1] + '“.</p>' + neu : '';
+  el.innerHTML = '<div class="card-head">' + subs + segT() + '</div>' + artSeg + weekStripHTML('cardio') + (leer || (tMode === 'year' ? tYearHTML(all, curYM) + neu : tMonthHTML(all, curYM))) + uhrFoldHTML() + healthBtnHTML();
 }
 $('#v-training').addEventListener('click', e => {
   const nav = e.target.closest('.mnav [data-m]'), t = nav || e.target.closest('[data-t]'); if (!t) return;
@@ -5234,7 +5231,7 @@ function notesHTML() {
   /* Das Suchfeld erscheint erst, wenn die Liste länger wird */
   if (n <= 5) nQuery = '';
   return (n > 5 ? '<input type="text" id="n-q" class="n-q" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Notizen durchsuchen" aria-label="Notizen durchsuchen" value="' + esc(nQuery) + '">' : '') +
-    '<div id="n-list">' + noteListHTML() + '</div>';
+    '<ul class="entries">' + actRow('data-n="newnote"', 'Notiz schreiben', true) + '</ul><div id="n-list">' + noteListHTML() + '</div>';   // seit v213 ohne Plus oben: die erste Zeile schreibt eine Notiz
 }
 /* Tipp in einer Liste im Planer. Liefert true, wenn er hierher gehörte. */
 function nAct(e) {
@@ -6040,7 +6037,11 @@ const ES_SYM = {
   widget: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="5.5" rx="1.6"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.6" opacity=".55"/></svg>',
   planer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>'
 };
-const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gewicht', '#BF5AF2'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'] };
+const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gewicht', '#BF5AF2'], fin: ['Finanzen', '#FF9F0A'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'] };
+/* Seiten der Bereiche (v213): Sie öffnet das Zahnrad im Bereich selbst; auf Heute stehen nur noch die allgemeinen. Ist Heute aus, stehen alle in der Liste (sonst wäre Allgemeines nicht erreichbar). */
+const E_BER = ['gym', 'gstat', 'cardio', 'gewicht', 'fin', 'planer'];
+const eVon = v => v === 'training' ? (tSub === 'cardio' ? 'cardio' : 'gym') : ({ gewicht: 'gewicht', haushalt: 'fin', routinen: 'planer' })[v] || '';
+let eBereich = '';   // Seite, mit der das Zahnrad eines Bereichs die Einstellungen geöffnet hat
 /* Akzentfarbe (v149): wie die Hervorhebung in iOS; sie färbt Knöpfe, Verweise, Ringe und Umschalter. Die Farben je hell und dunkel stehen im CSS an :root[data-akz]. */
 const AKZ = [['blau', 'Blau', '#3B82F6'], ['indigo', 'Indigo', '#6366F1'], ['tuerkis', 'Türkis', '#06B6D4'], ['pink', 'Pink', '#EC4899'], ['graphit', 'Graphit', '#8E8E93']];
 const akz = () => AKZ.some(a => a[0] === E.akz) ? E.akz : 'blau';
@@ -6067,7 +6068,7 @@ function eWert(k) {
 }
 function eStartHTML() {
   const au = hInfo.sicherung;
-  const seiten = Object.keys(E_SEITEN).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : k === 'kal' ? kalKann() : k === 'planer' ? istAn('routinen') : true);
+  const seiten = Object.keys(E_SEITEN).filter(k => k !== 'gstat' && k !== 'fin' && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : k === 'kal' ? kalKann() : k === 'planer' ? istAn('routinen') : true);
   return secHTML('Sicherung') + '<ul class="entries"><li><div class="xrow"><span class="l"><span>Stand</span><small id="bk-msg"' + (bkBad() ? ' class="neg"' : '') + '>' + esc(bkSub('')) + '</small></span></div></li>' +
     actRow('data-h="export"', 'Sicherung speichern') + actRow('data-h="import"', 'Sicherung einlesen') +
     (au ? actRow('data-h="ordner"', '<span id="bk-ord">' + esc(bkOrd()) + '</span>', false, INFO('bk')) + (au.ordner ? actRow('data-h="ordnerweg"', 'Ordner nicht mehr benutzen') : '') : '') + '</ul>' +
@@ -6101,19 +6102,24 @@ function eSeiteHTML(k) {
       (ov.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-ovr">' + ov.map(q => '<div class="prow" data-v="' + q[0] + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(q) + '</b></div>').join('') + '</div>') : '<p class="note">Auf Heute gibt es nichts zu wählen.</p>';
   }
   if (k === 'gym') {
-    const w = kzWahl(), voll = w.length >= 3;
     return '<label class="fld" for="es-pn"><span>Name des Plans</span><input id="es-pn" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Plan" value="' + esc(K.pn || '') + '"></label>' +
-      secHTML('Kennzahlen', 'bis zu drei') + '<div class="card es-start"><div class="chips" role="group" aria-label="Kennzahlen">' +
-      KZ.map(q => { const an = w.indexOf(q[0]) >= 0; return '<button type="button" class="chip" data-h="kz" data-v="' + q[0] + '" aria-pressed="' + an + '"' + (!an && voll ? ' aria-disabled="true"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div>' +
-      '<p class="note">Stehen unter der großen Zahl im Monat und im Jahr.</p></div>' +
-      secHTML('Kennwert') + '<div class="card es-start"><div class="chips" role="group" aria-label="Kennwert">' + [[1, '1RM'], [10, '10RM']].map(q => '<button type="button" class="chip" data-h="rm" data-v="' + q[0] + '" aria-pressed="' + ((rmZehn() ? 10 : 1) === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
-      '<p class="note">' + (rmZehn() ? 'Geschätztes Gewicht, mit dem du 10 Wiederholungen schaffst.' : 'Geschätztes Maximum für eine Wiederholung.') + ' Gilt für Tabellen, Graph und Rekord; verglichen wird gleich.</p></div>' +
+      '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gstat"><span class="l"><span>Statistik</span></span><b class="dim">' + CHEV(1) + '</b></button></li></ul>' +
       secHTML('Training' + INFO('emp')) + '<ul class="entries">' + wertRow('saetze', 'Sätze je neuer Übung', String(stdSaetze())) + wertRow('wdh', 'Wiederholungen je Satz', Math.floor(stdWdh() / 100) + '–' + stdWdh() % 100) + '<li>' + schalter('emp', 'Empfehlung je Satz', empAn()) + '</li>' +
       '<li id="es-res"' + (empAn() ? '' : ' hidden') + '>' + schalter('res', 'Nach der Reserve fragen', K.res !== 0) + '</li></ul>' +
       /* Live-Aktivität (v160, iPhone-App ab 2.0): Übung, Satz, Empfehlung und Pause auf dem Sperrbildschirm */
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf dem Sperrbildschirm', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm.</p>' : '') +
       '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs (8–12, je Übung im Training änderbar), dann mehr Gewicht, sobald der erste Satz oben ankommt (den Schritt legst du im Training je Übung fest). Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
+  /* Statistik im Gym (v213, seine Wahl „Vorhandenes bündeln“): Kennzahlen, Kennwert und was die Jahresgrafik zeigt */
+  if (k === 'gstat') { const w = kzWahl(), voll = w.length >= 3;
+    return secHTML('Kennzahlen', 'bis zu drei') + '<div class="card es-start"><div class="chips" role="group" aria-label="Kennzahlen">' +
+      KZ.map(q => { const an = w.indexOf(q[0]) >= 0; return '<button type="button" class="chip" data-h="kz" data-v="' + q[0] + '" aria-pressed="' + an + '"' + (!an && voll ? ' aria-disabled="true"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="note">Stehen unter der großen Zahl im Monat und im Jahr.</p></div>' +
+      secHTML('Kennwert') + '<div class="card es-start"><div class="chips" role="group" aria-label="Kennwert">' + [[1, '1RM'], [10, '10RM']].map(q => '<button type="button" class="chip" data-h="rm" data-v="' + q[0] + '" aria-pressed="' + ((rmZehn() ? 10 : 1) === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
+      '<p class="note">' + (rmZehn() ? 'Geschätztes Gewicht, mit dem du 10 Wiederholungen schaffst.' : 'Geschätztes Maximum für eine Wiederholung.') + ' Gilt für Tabellen, Graph und Rekord; verglichen wird gleich.</p></div>' +
+      secHTML('Jahresgrafik') + '<div class="card es-start"><div class="chips" role="group" aria-label="Jahresgrafik">' + KSTAT.map(q => '<button type="button" class="chip" data-h="kstat" data-v="' + q[0] + '" aria-pressed="' + (kStat() === q[0]) + '">' + q[1] + '</button>').join('') + '</div><p class="note">Was die Grafik im Jahr je Monat zeigt.</p></div>';
+  }
+  if (k === 'fin') return '<ul class="entries"><li>' + schalter('diskret', 'Beträge verbergen', verdeckt()) + '</li></ul><p class="note">Statt der Euro-Beträge stehen Punkte da, auf Heute, in Finanzen, bei der Arbeit und im Widget.</p>';
   if (k === 'kal') return '<ul class="entries"><li>' + schalter('kal', 'Termine zeigen', kalAn()) + '</li>' +
       actRow('data-h="kalEinst"', 'In den iPhone-Einstellungen erlauben').replace('<li', '<li id="es-kaln"' + (kalAn() && kal.recht === 'nein' ? '' : ' hidden')) + '</ul>' +
       /* Kalender ein und aus (v147 nur fürs Eintragen, seit v148 überall): je Kalender ein Schalter mit seiner Farbe; der letzte beschreibbare, der an ist, ist gesperrt */
@@ -6151,7 +6157,7 @@ function eSeiteHTML(k) {
 function paintE() {
   if (eSeite && !E_SEITEN[eSeite]) eSeite = '';
   $('#es-title').textContent = eSeite ? E_SEITEN[eSeite][0] : 'Einstellungen';
-  $('#es-zur').hidden = !eSeite; edlg.classList.toggle('unter', !!eSeite);
+  $('#es-zur').hidden = !eSeite || eSeite === eBereich && istAn('heute'); edlg.classList.toggle('unter', !$('#es-zur').hidden); $('#es-zur').lastChild.textContent = eSeite === 'gstat' ? 'Gym' : 'Einstellungen';
   $('#es-body').innerHTML = eSeite ? eSeiteHTML(eSeite) : eStartHTML();
   $('#es-body').dataset.seite = eSeite;
   berEinzig(); kalEinzig();
@@ -6178,8 +6184,9 @@ function eGeh(k) {
 }
 /* Der letzte eingeschaltete Bereich lässt sich nicht abschalten: Sein Schalter ist gesperrt, bis ein zweiter an ist. */
 function berEinzig() { const b = [...document.querySelectorAll('#es-ber .sch')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
-function openE() { eSeite = ''; paintE(); openDlg(edlg); edlg.scrollTop = 0; }
-$('#es-zur').addEventListener('click', () => eGeh(''));
+function openE() { eBereich = istAn('heute') ? eVon(view) : ''; eSeite = eBereich; paintE(); openDlg(edlg); edlg.scrollTop = 0; }
+/* zurück: aus der Statistik zum Gym, sonst zur Liste (aus einem Bereich nur, wenn Heute aus ist; sonst gibt es dort kein Zurück) */
+$('#es-zur').addEventListener('click', () => eGeh(eSeite === 'gstat' ? 'gym' : ''));
 /* Name des Plans auch in den Einstellungen (Seite Gym), gilt sofort */
 edlg.addEventListener('input', e => { if (e.target.id !== 'es-pn') return; const v = e.target.value.trim(); if (v !== (K.pn || '')) { kdoc.patch({ pn: v || null }); renderTraining(); } });
 edlg.addEventListener('keydown', e => { if (e.target.id === 'es-pn' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
@@ -6213,6 +6220,7 @@ function einstAct(t) {
   }
   else if (a === 'start') { setE({ start: v }); document.querySelectorAll('#es-body [data-h="start"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'rm') { setE({ rm: +v === 10 ? 10 : null }); paintE(); render(); return; }
+  else if (a === 'kstat') { setE({ kStat: v === 'n' ? null : v }); paintE(); render(); return; }   // Jahresgrafik im Gym (v213, wie die Wahl an der Grafik)
   else if (a === 'grund') { setE({ grund: v === 'nacht' ? 'nacht' : null }); akzSetzen(); document.querySelectorAll('#es-body [data-h="grund"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'akz') { setE({ akz: v === 'blau' ? null : v }); akzSetzen(); document.querySelectorAll('#es-body [data-h="akz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hapt') setE({ hapt: an ? null : 0 });
@@ -6444,11 +6452,10 @@ const titelMitte = () => markEl.style.setProperty('--mx', (topEl.clientWidth / 2
 function titelKlein() { const k = $('#scroll').scrollTop > 24; if (k === topEl.classList.contains('klein')) return; if (k) titelMitte(); topEl.classList.toggle('klein', k); }
 $('#scroll').addEventListener('scroll', titelKlein, { passive: true });
 function paintTop() {
-  const add = $('#add');
   $('#mark').textContent = view === 'training' ? tName() : TITEL[view] || 'Track';
   if (topEl.classList.contains('klein')) titelMitte();
-  add.setAttribute('aria-label', view === 'gewicht' ? 'Gewicht eintragen' : view === 'haushalt' ? 'Ausgabe eintragen' : view === 'training' ? (tSub === 'kraft' ? (kPlans().length ? 'Einheit zum Plan hinzufügen' : 'Plan anlegen') : 'Lauf eintragen') : rSub === 'work' ? 'Arbeitszeit eintragen' : rSub === 'uni' ? 'Termin eintragen' : 'Notiz schreiben');
-  add.hidden = view === 'heute'; $('#gear').hidden = view !== (istAn('heute') ? 'heute' : erster());   // auf Heute steht statt des Plus das Zahnrad (v106); ist Heute aus, steht es im ersten Bereich links neben dem Plus
+  /* Zahnrad oben rechts in jedem Bereich (v213, sein Wunsch 4.12.: „Einstellungen der jeweiligen Sektion mit eigenem Zahnrad, das Plus brauche ich nicht“): öffnet dessen Seite der Einstellungen */
+  $('#gear').setAttribute('aria-label', view === 'heute' ? 'Einstellungen' : 'Einstellungen ' + VNAME(view));
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-info]'), p = b && document.getElementById('info-' + b.dataset.info); if (!p) return;

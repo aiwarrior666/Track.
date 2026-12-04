@@ -7,7 +7,7 @@ lauf(async () => {
   const P = pruefer('Ablauf'), { browser, page, fehler } = await oeffnen(), heute = tag();
   const txAlle = d => Object.values(d.MY || {}).flatMap(y => Object.values(y.tx)).filter(Boolean);
 
-  await bereich(page, 'routinen'); await page.click('#add'); await page.keyboard.type('Testnotiz'); await page.click('#n-done'); await page.waitForTimeout(150);
+  await bereich(page, 'routinen'); await page.click('#v-routinen [data-n="newnote"]'); await page.keyboard.type('Testnotiz'); await page.click('#n-done'); await page.waitForTimeout(150);
   P.ok('Notiz angelegt', Object.values((await gespeichert(page)).N.notes).some(n => n && n.x === 'Testnotiz'));
 
   const datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'track-')), 'sicherung.json');
@@ -17,7 +17,7 @@ lauf(async () => {
   P.ok('Sicherung eingelesen: Gewicht, Läufe, Gym, Konten; die drei Routinen der Sicherung bleiben gespeichert (gezeigt werden sie seit v75 nicht mehr)', d.S.routines.length === 3 && Object.keys(d.W.entries).length > 50 && Object.keys(d.T.runs).length === 8 && Object.keys(d.K.log).length === 22 && Object.keys(d.MF.acc).length === 3);
   const vorher = txAlle(d).length;
 
-  await bereich(page, 'gewicht'); await page.click('#add'); await page.fill('#w-val', '79,9'); await page.click('#w-save'); await page.waitForTimeout(150);
+  await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', '79,9'); await page.click('#w-save'); await page.waitForTimeout(150);
   P.ok('Gewicht 79,9 kg gespeichert', (await gespeichert(page)).W.entries[heute] === 79.9);
 
   await bereich(page, 'haushalt');
@@ -28,7 +28,7 @@ lauf(async () => {
   P.ok('Einnahme 50 € gespeichert', txAlle(d).some(t => t.a === 5000 && t.k === 'in' && t.d === heute));
   P.ok('genau zwei neue Buchungen', txAlle(d).length === vorher + 2, 'vorher ' + vorher + ', jetzt ' + txAlle(d).length);
 
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.click('#add');
+  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="add"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="add"]').click(); });
   await page.fill('#t-km', '5,2'); await page.fill('#t-min', '28'); await page.fill('#t-sec', '30'); await page.click('#t-save'); await page.waitForTimeout(150);
   P.ok('Lauf 5,2 km in 28:30 gespeichert', Object.values((await gespeichert(page)).T.runs).some(r => r && r.m === 5200 && r.s === 1710 && r.d === heute));
 
@@ -53,7 +53,7 @@ lauf(async () => {
   await bereich(b.page, 'training'); await b.page.click('#v-training .subtabs [data-v="cardio"]'); await b.page.waitForTimeout(150);
   const seite = await b.page.evaluate(() => document.querySelector('#v-training').innerText.replace(/\s+/g, ' '));
   P.ok('Cardio: ein Lauf, 5,0 km; kein Filter „Outdoor / Laufband / Alle“, kein Wort „Laufband“', seite.includes('1 Lauf') && seite.includes('5,0') && !(await b.page.$('#v-training [data-t="kind"]')) && !seite.includes('Laufband') && !seite.includes('Outdoor'), seite.slice(0, 300));
-  await b.page.click('#add');
+  await b.page.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="add"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="add"]').click(); });   // seit v213 ohne Plus oben: die Zeile „Lauf eintragen“ in der Klappzeile „Läufe“
   P.ok('Blatt „Lauf eintragen“: keine Wahl der Art, keine Steigung', !(await b.page.$('#t-kind')) && !(await b.page.$('#t-inc')) && await b.page.isVisible('#t-km'));
   await b.page.fill('#t-km', '6'); await b.page.fill('#t-min', '30'); await b.page.click('#t-save'); await b.page.waitForTimeout(150);
   const neuL = Object.values((await gespeichert(b.page)).T.runs).filter(Boolean);

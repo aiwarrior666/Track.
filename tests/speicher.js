@@ -9,7 +9,7 @@ lauf(async () => {
     MF: { fixed: {}, acc: { g: { n: 'Giro' }, d: { n: 'Depot' } }, bal: { [ym]: { g: 150000, d: 400000 } }, goals: { z: { n: 'Ziel', amount: 900000, acc: null } } } } });
   await bereich(page, 'haushalt');
   await page.click('#v-haushalt [data-m="add"]'); await page.fill('#m-amt', '12,34'); await page.click('#m-save'); await page.waitForTimeout(150);
-  await bereich(page, 'gewicht'); await page.click('#add'); await page.fill('#w-val', '80'); await page.click('#w-save'); await page.waitForTimeout(150);
+  await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', '80'); await page.click('#w-save'); await page.waitForTimeout(150);
 
   const stand = JSON.stringify(await gespeichert(page));
   let anders = 0;
@@ -37,7 +37,7 @@ lauf(async () => {
   /* Ältere Sicherung über neuere Daten (v166): Die Datei gewinnt bei gleichen Einträgen, und die Meldung sagt das. In B: Gewicht von 80 auf 81 geändert, dann die Datei (80) noch einmal eingelesen → wieder 80.
      Ein unlesbares Datum in der Datei (exported) stört nicht: eingelesen wird trotzdem, die Meldung nennt dann keinen Stand. */
   const tagW = Object.keys(a.W.entries)[0];
-  await B.page.evaluate(() => document.querySelector('#esheet').close()); await bereich(B.page, 'gewicht'); await B.page.click('#add'); await B.page.fill('#w-val', '81'); await B.page.click('#w-save'); await B.page.waitForTimeout(150);
+  await B.page.evaluate(() => document.querySelector('#esheet').close()); await bereich(B.page, 'gewicht'); await B.page.click('#v-gewicht [data-w="add"]'); await B.page.fill('#w-val', '81'); await B.page.click('#w-save'); await B.page.waitForTimeout(150);
   const vor = (await gespeichert(B.page)).W.entries[tagW];
   await B.page.setInputFiles('#bk-file', datei); await B.page.waitForTimeout(400); await einstellungen(B.page);
   P.ok('ältere Sicherung über neuere Daten: der geänderte Eintrag (81) ist wieder der aus der Datei (80)', vor === 81 && (await gespeichert(B.page)).W.entries[tagW] === 80, vor + ' → ' + (await gespeichert(B.page)).W.entries[tagW]);
@@ -50,7 +50,7 @@ lauf(async () => {
   /* Speichern scheitert (v166; nachgestellt: der Speicher nimmt takt.v1 nicht mehr an, wie bei vollem Speicher): Der Eintrag steht da, ein Hinweis sagt, dass er nicht gespeichert ist */
   await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await page.evaluate(() => { const alt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'takt.v1') throw new DOMException('voll', 'QuotaExceededError'); return alt.call(this, k, v); }; });
-  await bereich(page, 'gewicht'); await page.click('#add'); await page.fill('#w-val', '81,5'); await page.click('#w-save'); await page.waitForTimeout(250);
+  await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', '81,5'); await page.click('#w-save'); await page.waitForTimeout(250);
   P.ok('Speichern scheitert: der Eintrag steht da, im Speicher fehlt er', (await text(page, '#v-gewicht')).includes('81,5') && !JSON.stringify((await gespeichert(page)).W).includes('81.5'));
   P.ok('Speichern scheitert: ein Hinweis sagt es', (await page.isVisible('#toast')) && (await text(page, '#toast span')) === 'Speichern ging nicht. Bitte jetzt eine Sicherung speichern.', await text(page, '#toast'));
 
@@ -58,7 +58,7 @@ lauf(async () => {
   const C = await oeffnen(), kaputt = stand.slice(0, stand.length - 20);
   await C.page.evaluate(t => localStorage.setItem('takt.v1', t), kaputt); await C.page.reload(); await C.page.waitForTimeout(300);
   P.ok('unlesbarer Stand: liegt nach dem Start unter takt.v1.kaputt', (await C.page.evaluate(() => localStorage.getItem('takt.v1.kaputt'))) === kaputt);
-  await bereich(C.page, 'gewicht'); await C.page.click('#add'); await C.page.fill('#w-val', '82'); await C.page.click('#w-save'); await C.page.waitForTimeout(250);
+  await bereich(C.page, 'gewicht'); await C.page.click('#v-gewicht [data-w="add"]'); await C.page.fill('#w-val', '82'); await C.page.click('#w-save'); await C.page.waitForTimeout(250);
   P.ok('… und bleibt dort nach der ersten Eingabe', (await C.page.evaluate(() => localStorage.getItem('takt.v1.kaputt'))) === kaputt && (await gespeichert(C.page)).W.entries && Object.values((await gespeichert(C.page)).W.entries).includes(82));
   P.ok('ein lesbarer Stand legt nichts unter takt.v1.kaputt ab (26-mal geladen)', (await page.evaluate(() => localStorage.getItem('takt.v1.kaputt'))) === null);
   await C.browser.close();

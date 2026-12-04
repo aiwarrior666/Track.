@@ -26,8 +26,8 @@ lauf(async () => {
   await page.reload(); await page.waitForTimeout(300); await bereich(page, 'haushalt');
   const fin = await text(page, '#v-haushalt');
   P.ok('Finanzen ohne Umschalter und ohne Vermögen, Konten, Sparziel, Umbuchung', !(await page.$('#v-haushalt .subtabs')) && !['Vermögen', 'Girokonto', 'Urlaub', 'Umbuchung'].some(w => fin.includes(w)), fin.slice(0, 300));
-  await page.click('#add');
-  P.ok('Plus oben öffnet „Ausgabe eintragen“, ohne Feld für ein Konto', (await text(page, '#ms-title')) === 'Ausgabe eintragen' && !(await page.$('#m-acc, #m-to, #m-day, #vsheet')), await text(page, '#ms-title'));
+  await page.click('#v-haushalt [data-m="add"]');
+  P.ok('„Ausgabe“ öffnet „Ausgabe eintragen“, ohne Feld für ein Konto', (await text(page, '#ms-title')) === 'Ausgabe eintragen' && !(await page.$('#m-acc, #m-to, #m-day, #vsheet')), await text(page, '#ms-title'));
   await page.fill('#m-amt', '4,50'); await speichern('#m-save');
   const tx1 = Object.values((await gespeichert(page)).MY[M.slice(0, 4)].tx).filter(Boolean);
   P.ok('neue Ausgabe ohne Konto gespeichert', tx1.some(t => t.a === 450 && !t.acc), JSON.stringify(tx1));

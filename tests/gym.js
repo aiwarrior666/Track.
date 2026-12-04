@@ -648,8 +648,8 @@ lauf(async () => {
   await einstSeite(ei, 'heute'); es16.ov = await ei.evaluate(() => [...document.querySelectorAll('#es-body [data-h="ov"]')].map(b => b.textContent + ':' + b.getAttribute('aria-checked')).join(' | '));
   await einstSeite(ei, 'ber'); es16.start = await ei.evaluate(() => [...document.querySelectorAll('#es-body [data-h="start"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
   await einstSeite(ei, 'gym'); es16.res = await ei.evaluate(() => !document.querySelector('#es-res').hidden);
-  P.ok('Einstellungen: Seiten Darstellung, Bereiche, Heute, Gym, Cardio, Gewicht, Planer; alle fünf Zeilen an, Start ist Heute, „Nach der Reserve fragen“ ist da',
-    es16.titel === 'Darstellung | Bereiche | Heute | Gym | Cardio | Gewicht | Planer' && es16.ov === 'Gewicht:true | Finanzen:true | Training:true | Arbeit:true | Uni:true' && es16.start === 'Heute* Planer Gewicht Finanzen Training' && es16.res, JSON.stringify(es16));
+  P.ok('Einstellungen: Seiten Darstellung, Bereiche, Heute (Bereiche hinter ihrem Zahnrad); alle fünf Zeilen an, Start ist Heute, „Nach der Reserve fragen“ ist da',
+    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Gewicht:true | Finanzen:true | Training:true | Arbeit:true | Uni:true' && es16.start === 'Heute* Planer Gewicht Finanzen Training' && es16.res, JSON.stringify(es16));
   await einstSeite(ei, 'heute');
   await ei.click('#esheet [data-h="ov"][data-v="gewicht"]');
   P.ok('Gewicht abgewählt: Schalter aus, gespeichert (E.aus.gewicht), die Zeile fehlt auf Heute', (await sw('[data-h="ov"][data-v="gewicht"]')) === 'false' && (await gespeichert(ei)).E.aus.gewicht === 1 && await ei.evaluate(() => !(document.querySelector('#v-heute .ovs') || { textContent: '' }).textContent.includes('Gewicht')));
@@ -685,7 +685,7 @@ lauf(async () => {
   P.ok('Reserve an: Frage nach dem ersten Satz', !!(await ei.$('#l-resv')));
   await ei.click('#ls-close'); await ei.waitForTimeout(200); await einstSeite(ei, 'gym'); await ei.click('#esheet [data-h="res"]');
   P.ok('„Nach der Reserve fragen“ aus: gespeichert als K.res = 0', (await sw('[data-h="res"]')) === 'false' && (await gespeichert(ei)).K.res === 0);
-  await ei.click('#es-close'); await ei.click('#v-heute [data-k="live"]'); await ei.waitForTimeout(300);
+  await ei.click('#es-close'); await bereich(ei, 'heute'); await ei.click('#v-heute [data-k="live"]'); await ei.waitForTimeout(300);
   await ei.click('.lt-r.act .chk'); await ei.waitForTimeout(60);
   P.ok('Reserve aus: nach dem Abhaken keine Frage, die Zeile „Empfehlung“ bleibt', !(await ei.$('#l-resv')) && !!(await ei.$('#l-emp')));
   await ei.click('#l-del'); await ei.click('#l-del'); await ei.waitForTimeout(150);
@@ -1037,7 +1037,7 @@ lauf(async () => {
   const kopfWert = () => gs.page.evaluate(() => { const t = [...document.querySelectorAll('#x-recap .lastx')].pop(); return t.querySelector('.lt-h').textContent + '|' + t.querySelector('.lt-r .rm').textContent; });
   const vorher = await kopfWert();
   await gs.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-  await bereich(gs.page, 'heute'); await einstSeite(gs.page, 'gym'); await gs.page.click('#es-body [data-h="rm"][data-v="10"]'); await gs.page.waitForTimeout(150);
+  await bereich(gs.page, 'heute'); await einstSeite(gs.page, 'gstat'); await gs.page.click('#es-body [data-h="rm"][data-v="10"]'); await gs.page.waitForTimeout(150);
   const e10 = (await gespeichert(gs.page)).E.rm;
   await gs.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(gs.page, 'training'); await gs.page.click('#v-training h2.sec [data-k="ordnen"]'); await gs.page.click('#osheet [data-k="ex"]:has-text("Bank")'); await gs.page.waitForTimeout(200);
   const nachher = await kopfWert();

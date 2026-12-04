@@ -24,8 +24,8 @@ lauf(async () => {
   P.ok('Wahl „Intervall/Schwelle“: am Lauf gespeichert, die Seite wechselt dorthin, die Zeile ist weg', g.T.runs.o1.a === 'is' && g.E.cArt === 'is' && (await text(page, '#v-training .c-art [aria-pressed="true"]')) === 'Intervall/Schwelle' && !(await page.$('#v-training .c-ohne')) && (await frage()) === '', JSON.stringify([g.T.runs.o1, g.E.cArt]));
   P.enthaelt('Seite Intervall/Schwelle: i1 und o1 (10 km), Vergleich mit i1: 12 s pro km schneller', await text(page, '#v-training'), ['10,0', '2 Läufe', '12 s']);
   P.ok('Messwert im Graphen: bei Intervall/Schwelle steht Pace vorn', (await text(page, '#v-training [data-t="metric"][aria-pressed="true"]')) === 'Pace');
-  // Neuer Lauf über das Plus: Art vorgewählt wie die Seite
-  await page.click('#add'); await page.waitForTimeout(80);
+  // Neuer Lauf über die Zeile in „Läufe“ (seit v213 ohne Plus oben): Art vorgewählt wie die Seite
+  await page.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="add"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="add"]').click(); }); await page.waitForTimeout(80);
   P.ok('Blatt „Lauf eintragen“: Art vorgewählt wie die Seite', (await text(page, '#t-art [aria-pressed="true"]')) === 'Intervall/Schwelle');
   await page.click('#t-art [data-v="z2"]'); await page.fill('#t-km', '5'); await page.fill('#t-min', '30');
   await page.click('#t-save'); await page.waitForTimeout(150);
