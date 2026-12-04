@@ -1,6 +1,7 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
+- **v215 (4.12.2026, sein Wort: „auf alle Einheiten in Track anwenden“):** „Statistik ab“ (`K.ab`, v136) ist weg: Jede Einheit zählt für den Fortschritt, auch die vom November vor dem 25.11. Die Prüfung des ganzen Repos danach fand vier Punkte am neuen Fortschritt (Monat mit Training nur am 1. ohne Wert; Verbesserung ohne Einheit im Monat; Punkt am besten Satz statt Einheitswert; „Ø 1RM“ im Rückblick), sein Wort dazu steht aus. Geprüft: alle Reihen.
 - **v214 (4.12.2026, seine Vorgabe „Fortschritt pro Übung möglichst genau und rauscharm“, vom kleinsten Baustein nach oben, mit seinen Antworten auf meine Prüfung):** e1RM je Satz = (Epley + Brzycki) / 2 überall außer in der Empfehlung; Einheitswert = Schnitt aller Sätze ohne Dropsatz; Stand = Schnitt der Einheiten der letzten 30 Tage; Monatswert = Stand am Monatsende, Verbesserung gegen den Vormonat; Jahr = letzter fertiger Monat gegen denselben im Vorjahr (leer bis Dezember 2027); Dips und Klimmzüge mit Zusatzgewicht + 90 kg fest. Seine Testwerte (106,86 / 109,03 +2,0 % / 110,27) in `tests/gym.js`. Alte Zahlen verschieben sich leicht (neue Formel, 90 kg), ein Rekord kann auf einen anderen Satz wandern. Geprüft: alle Reihen, Gym 284 an fünf Kalendertagen, `/ponytail-review` ohne Befund.
 - **v213 (4.12.2026, sein Wort: „Einstellungen der jeweiligen Seite mit eigenem Zahnrad oben rechts, von Heute wegnehmen; bei Gym einen Teil Statistik; das Plus brauche ich nicht“; seine Wahl: Zahnrad statt Plus, Allgemeines bleibt auf Heute, Statistik = Vorhandenes bündeln):** Jeder Bereich hat oben rechts das Zahnrad statt des Plus; es öffnet direkt die Seite des Bereichs (Gym, Cardio, Gewicht, Finanzen, Planer). Auf Heute nur noch Darstellung, Bereiche, Heute, Widget und Sicherung. Gym → „Statistik ›“ mit Kennzahlen, Kennwert, Jahresgrafik („‹ Gym“ zurück). Finanzen-Seite: „Beträge verbergen“. Neu eintragen ohne Plus: Cardio „Lauf eintragen“ als erste Zeile in „Läufe“ (auch im Jahr und ohne Läufe der Art), Planer „Notiz schreiben“ über der Liste; Gewicht, Finanzen, Arbeit, Uni und Gym hatten schon eigene Knöpfe. Heute ausgeschaltet: Zahnrad zeigt die ganze Liste.
 - **v212 (4.12.2026, seine Wahl „B“, dazu: „Punkt ganz in der Linie, keine Farblinie der Farbbox ganz rechts“):** Gewicht: Die Achse endet am letzten Wiegen, die Linie läuft mit Punkt bis an den rechten Rand (rechts dessen Datum statt „heute“). Fläche unter der Linie reicht bis an die Kante der Karte (Gewicht, Cardio, Verläufe; Finanzen nur, wenn die Linie am Monatsende steht), kein heller Streifen mehr rechts.
@@ -97,7 +98,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 - v133: Notizen in der Reihenfolge des Anlegens, die älteste oben (Planer und Widget).
 - v134: Arbeitszeit eintragen mit Ende jetzt, Beginn 2,5 Stunden davor.
 - v135: Kalender auf Heute nur mit Terminen aus Apples Kalender.
-- v136: Gym „Statistik ab“ (November-Einheiten zählen, aber nicht für Fortschritt); Arbeit mit Umsatz pro Stunde und „Frühere Monate“.
+- v136: Gym „Statistik ab“ (seit v215 wieder weg); Arbeit mit Umsatz pro Stunde und „Frühere Monate“.
 - v137: Blatt schließt nicht mehr beim Tipp ins Feld; Umsatz mit Monat und Schnitt der früheren Monate; Jahr mit „Frühere Monate“.
 - v167–v174: Design-Runden (Heute mit Karten, die den Bildschirm füllen; Gym-Hauptknopf; Arbeit mit Umsatz-Tabelle; Finanz-Graph und Balken).
 - v156: Vermögen ausgebaut, Finanzen nur noch Haushaltsbuch.
@@ -141,6 +142,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 - Die Reihe „Speichern“ schlug am 24.11. einmal in einem vollen Lauf fehl („25-mal neu geladen“, 1 Abweichung) und danach nicht mehr. Kommt es wieder, die Abweichung ausgeben lassen: Seit v96 öffnet die App beim Laden mit laufendem Training das Vollbild.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
+- v215: Zählen die November-Einheiten jetzt im Verlauf der Übungen, bei Rekorden und im Monat November mit?
 - v214: Gym → Übung → Monat: Verbesserung und Ø 1RM plausibel? Dips und Klimmzüge zeigen jetzt 1RM mit 90 kg (z. B. +15 × 11 = 144 kg). Spalte 1RM im Training etwas anders als vorher (80 × 12: 113,6 statt 112).
 - v197: App ganz schließen und zweimal neu öffnen (das erste Mal merkt die Ränder): Steht Heute ab dem zweiten Öffnen sofort richtig, ohne dass die Seite rutscht oder die Karten schrumpfen? Wenn nicht: Bildschirmaufnahme und sagen, welche Version im Zahnrad ganz unten steht. Liest sich „· heute offen“ in der Gewichts-Karte gut (v196)?
 - v213: Zahnrad in jedem Bereich öffnet dessen Seite? Auf Heute nur Allgemeines? Gym → Statistik und „‹ Gym“ zurück? „Lauf eintragen“ in Läufe und „Notiz schreiben“ im Planer gut zu finden, oder fehlt dir das Plus?

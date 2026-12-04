@@ -975,27 +975,16 @@ lauf(async () => {
   P.ok('Plan bearbeiten: „Speichern“ ist im Blatt zu sehen; geändert und Kreuz → Hinweis, zweites Kreuz verwirft (Latzug behält 3 Sätze)', s4.drin && p22.offen && p22.hinweis.indexOf('Noch nicht gespeichert') === 0 && !(await nb.evaluate(() => document.querySelector('#psheet').open)) && (await gespeichert(nb)).K.plans.p.items[0].sets === 3, JSON.stringify([s4, p22]));
   await o19.browser.close();
 
-  /* Statistik ab (v136): K.ab = 25.11.2026. Bankdrücken am 18.11. (100 kg × 12, vor dem Start) und am 25.11. (80 kg × 8).
-     Gezählt werden beide Einheiten (Gym im November: 2), der Fortschritt beginnt am 25.11.: Im Blatt der Übung steht nur 80 kg, kein Rekord, keine 100 kg; die Liste der Einheiten zeigt beide Tage.
-     Ohne K.ab (Vergleich) zählt der 18.11. mit: Dann ist 100 kg im Blatt zu sehen. */
+  /* Statistik ab (v136) ist seit v215 weg (sein Wort: „auf alle Einheiten anwenden“): Ein ab aus einer alten Sicherung (hier 25.11.) zählt nicht mehr.
+     Bankdrücken am 18.11. 100 kg × 12 (e1RM 142,0) und am 25.11. 80 kg × 8 (100,3): beide zählen, im Blatt der Übung steht das Bestgewicht 100 kg. */
   const abD = { S: { routines: [], running: null }, LY: {}, W: {}, MF: {}, MY: {}, T: {}, N: { folders: {}, tasks: {}, notes: {} },
     K: { ab: '2026-11-25', ex: { b: { n: 'Bankdrücken' } }, log: { '2026-11-18': { b: [[100, 12]] }, '2026-11-25': { b: [[80, 8]] } }, plans: {}, meta: {}, live: null } };
   const o20 = await oeffnen({ uhr: new Date(2026, 10, 27, 12), daten: abD }), ab = o20.page;
   await bereich(ab, 'training'); await ab.click('#v-training .subtabs [data-v="kraft"]'); await ab.waitForTimeout(200);
-  const abHero = await text(ab, '#v-training .hero');
-  P.ok('Statistik ab 25.11.: beide Einheiten zählen im November (2)', /2\s*Einheiten/.test(abHero), abHero);
-  await uebAuf(ab); await ab.waitForTimeout(150);
   await uebAuf(ab); await ab.click('#osheet [data-k="ex"]:has-text("Bankdrücken")'); await ab.waitForTimeout(200);
   const abX = await text(ab, '#xsheet');
-  P.ok('Statistik ab 25.11.: im Blatt der Übung nur 80 kg, die 100 kg vom 18.11. zählen nicht', abX.includes('80kg Höchstgewicht') && abX.includes('100,3kg 1RM geschätzt') && !abX.includes('142'), abX.slice(0, 300));   // 80 × 8 = 100,32 (sein Testwert); 100 × 12 wären 142
-  P.ok('Statistik ab bleibt nach dem Speichern erhalten', (await gespeichert(ab)).K.ab === '2026-11-25');
+  P.ok('altes „Statistik ab“: auch der 18.11. zählt (100 kg Höchstgewicht, 1RM 142,0, 2 Einheiten)', abX.includes('100kg Höchstgewicht') && abX.includes('142kg 1RM geschätzt') && abX.includes('2 Einheiten'), abX.slice(0, 300));
   await o20.browser.close();
-  const o21 = await oeffnen({ uhr: new Date(2026, 10, 27, 12), daten: Object.assign({}, abD, { K: Object.assign({}, abD.K, { ab: undefined }) }) }), ab2 = o21.page;
-  await bereich(ab2, 'training'); await ab2.click('#v-training .subtabs [data-v="kraft"]'); await ab2.waitForTimeout(200);
-  await uebAuf(ab2); await ab2.waitForTimeout(150);
-  await uebAuf(ab2); await ab2.click('#osheet [data-k="ex"]:has-text("Bankdrücken")'); await ab2.waitForTimeout(200);
-  P.ok('ohne Statistik-Start zählt der 18.11. mit (100 kg im Blatt)', (await text(ab2, '#xsheet')).includes('100'));
-  await o21.browser.close();
   /* v148: Name des ganzen Plans (sein Wort: „Name des Gym-Plans änderbar“) und die Leiste „Übungen | Einheiten“ (immer nur ein Teil offen) */
   const o22 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { a: { n: 'Rudern' } }, log: { [tag(0)]: { a: [[60, 10]] } }, plans: { p: { n: 'Torso', items: [{ id: 'a', sets: 3 }], o: 1 } }, meta: {}, live: null } } }), pn = o22.page;
   await bereich(pn, 'training');
@@ -1160,5 +1149,5 @@ lauf(async () => {
   await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
   P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="skip"]')));
   await oMv.browser.close();
-  await P.ende(null, fehler.concat(oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o21.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
+  await P.ende(null, fehler.concat(oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });

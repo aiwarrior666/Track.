@@ -1817,7 +1817,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v214</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v215</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3275,7 +3275,6 @@ function normK(o) {
   out.uhr = {};
   if (o && o.uhr && typeof o.uhr === 'object') for (const d in o.uhr) { const u = o.uhr[d]; if (isKey(d) && u && typeof u === 'object' && u.s >= 60 && u.s <= 43200) out.uhr[d] = Object.assign({ s: Math.round(u.s) }, u.hr >= 30 && u.hr <= 250 ? { hr: Math.round(u.hr) } : {}, typeof u.h === 'string' && u.h ? { h: u.h.slice(0, 40) } : {}); }
   if (o && o.emp === 0) out.emp = 0;
-  if (o && isKey(o.ab)) out.ab = o.ab;   // Statistik ab (v136)
   if (o && typeof o.pn === 'string' && o.pn.trim()) out.pn = o.pn.trim().slice(0, 40);   // Name des ganzen Plans (v148, sein Wunsch: „Name des Gym-Plans änderbar“); fehlt = „Plan“
   if (o && o.res === 0) out.res = 0;
   const lv = o && o.live;
@@ -3294,14 +3293,12 @@ const kDates = () => Object.keys(K.log).filter(d => kDay(d).length).sort();
    Von v195 bis v213 nie (sein Wort: „nie mit KG rechnen, wiege zu unregelmäßig“). Seit v214 ein festes Körpergewicht (sein Wort 4.12.: „bei Dips und Klimmzügen 90 kg nehmen“):
    Nur aus dem Zusatzgewicht gerechnet zeigte gleiche Kraft +13 % (+15 × 12 → +17,5 × 11); fest, damit das Wiegen nichts verschiebt. Die Empfehlung (vorgabe, lAnpassen, exKurve) rechnet weiter ohne. */
 const exBw = id => K.ex[id] && K.ex[id].bw ? 90 : 0;
-/* Statistik ab (v136, sein Wort 26.11.: „alle Einheiten aus November in die App übernehmen, aber nicht zum Tracking dazuzählen, also erst ab der Einheit 25.11. die Statistik starten
-   mit Progression etc. wie neuer Start, aber für die App, wie viele Einheiten ich im November hatte“): K.ab ist der erste Tag, der für Fortschritt zählt. Einheiten davor stehen in Liste, Kalender
-   und Zahl der Einheiten (kDates, kDay), aber kHist (letztes Mal, Empfehlung, Punkt, Rekord, Verbesserung, Sätze besser, Graph der Übung) beginnt erst bei K.ab. Ohne K.ab zählt alles. */
+/* Statistik ab (v136 bis v214, K.ab) ist weg (sein Wort 4.12.: „auf alle Einheiten in Track anwenden“): Jede Einheit zählt für den Fortschritt. Ein ab aus alten Sicherungen fällt in normK weg. */
 /* di: Nummer des Dropsatzes in dieser Einheit (−1: keiner), für die Verbesserung, die ihn auslässt. Der letzte Satz, wenn die Übung im Plan der Einheit „Dropsatz“ hat (v191);
    sonst der 4. Satz (v192, sein Wort: „jeder 4. Satz ist immer Drop gewesen“; seine Pläne hatten keinen Dropsatz eingetragen). */
 const kDrop = (d, id) => { const m = (K.meta || {})[d], pl = m && K.plans[m.plan], it = pl && pl.items.find(x => x.id === id); return !!(it && it.dr); };
 const kDi = (sets, dr) => dr && sets.length > 1 ? sets.length - 1 : sets.length >= 4 ? 3 : -1;
-const kHist = id => Object.keys(K.log).filter(d => K.log[d][id] && (!K.ab || d >= K.ab)).sort().map(d => ({ d, sets: K.log[d][id], bw: exBw(id, d), kb: !!(K.ex[id] && K.ex[id].bw), di: kDi(K.log[d][id], kDrop(d, id)) }));
+const kHist = id => Object.keys(K.log).filter(d => K.log[d][id]).sort().map(d => ({ d, sets: K.log[d][id], bw: exBw(id, d), kb: !!(K.ex[id] && K.ex[id].bw), di: kDi(K.log[d][id], kDrop(d, id)) }));
 /* e1RM eines Satzes (v214, seine Vorgabe 4.12.): Mittel aus Epley und Brzycki, (G × (1 + W/30) + G × 36 / (37 − W)) / 2; 80 kg × 12 = 113,6. Anzeige, Rekord und Fortschritt
    rechnen damit, die Empfehlung bleibt bei rm1 (Epley mit gelerntem k). Er macht nie über 20 Wdh; darüber rechnet der Brzycki-Teil mit 20 weiter (bei 37 teilte er durch null). */
 const e1 = (w, n) => w > 0 && n >= 1 ? (w * (1 + n / 30) + w * 36 / (37 - Math.min(n, 20))) / 2 : 0;
