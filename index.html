@@ -4352,7 +4352,8 @@ const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) 
 /* v193 vorne Prozent; seit v202 (seine Vorgabe 3.12.) der Einheitswert gegen die Einheit davor in kg („+0,4 kg ↑“, bei der ersten „Erste Einheit“), klein dahinter weiter die Sätze */
 const exRows = full => full.map((x, i) => ({ x, vor: i ? full[i - 1] : null, d: i ? satzText(setsBesser(x, full[i - 1])) : null, p: einDelta(x, full[i - 1]), rec: !!recOf(x.sets, full.slice(0, i), x.bw) })).reverse();
 const pSatz = (p, d, vor) => p && p.t !== 'gleich' ? '<b class="' + p.c + '">' + (vor || '') + p.t + (d ? '<small>' + d.t + '</small>' : '') + '</b>' : d ? '<b class="' + d.c + '">' + (vor || '') + d.t + '</b>' : vor ? '<b>' + vor + '</b>' : '';
-const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + pSatz(o.p, o.d) + '</p>' + setsTable(o.x.sets, o.x.bw, o.vor, o.x.di, o.rec ? rekJ(o.x.sets, o.x.bw) : -1) + '</div>';
+/* v217 (sein Wort 4.12.: „2 besser usw. kann weg, sehe ja grüne oder rote Zahl“): an der Karte nur das Prozent, die Sätze zeigt die Farbe des 1RM */
+const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + pSatz(o.p, null) + '</p>' + setsTable(o.x.sets, o.x.bw, o.vor, o.x.di, o.rec ? rekJ(o.x.sets, o.x.bw) : -1) + '</div>';
 /* Recap einer Übung für den gewählten Monat oder das Jahr (xMode, xYM, xYear): Verbesserung, bester Stand, Einheiten; im Monat die Einheiten, im Jahr die Monate */
 function exRecapHTML(full) {
   const curYM = todayKey().slice(0, 7), year = xMode === 'year', pre = year ? String(xYear) : xYM;

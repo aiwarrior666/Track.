@@ -220,7 +220,7 @@ lauf(async () => {
   // Blatt der Übung: Die Einheit von heute ist der Rekord, Einheitswert 60 − 53,33 = +6,7 kg (v202; bis v201 +12,5 %)
   await uebAuf(q); await q.click('#osheet [data-k="ex"]:has-text("Voll")'); await q.waitForTimeout(150);
   /* v205, sein Wort: „warum steht + kg? will da Prozent“; der Pokal sitzt seitdem wie im laufenden Training am 1RM des Rekord-Satzes (golden), nicht mehr in der Kopfzeile */
-  P.enthaelt('Blatt der Übung: „+12,5 %“, klein „1 Satz besser“ an der Einheit von heute (v205)', await textP(q, '#x-recap .lastx:first-child .note'), ['+12,5 %1 Satz besser']);
+  P.enthaelt('Blatt der Übung: „+12,5 %“, klein „1 Satz besser“ an der Einheit von heute (v205)', await textP(q, '#x-recap .lastx:first-child .note'), ['+12,5 %']);
   P.ok('Rekord-Satz im Blatt der Übung: 1RM golden mit Pokal (v205)', (await textP(q, '#x-recap .lastx:first-child .lt-r .rm.rek')) === '60🏆', await textP(q, '#x-recap .lastx:first-child .lt-r .rm.rek'));
   await q.click('#xs-close'); await q.reload(); await q.waitForTimeout(300);
   await g.browser.close();
@@ -330,7 +330,7 @@ lauf(async () => {
   await uebAuf(t); await t.click('#osheet [data-fold="uebungenAlt"]');   // Klimmzüge stehen in keinem Plan: seit v99 hinter „Weitere Übungen“
   const blattVon = async name => { await t.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await t.waitForTimeout(150); const x = [await text(t, '#x-stats .fig'), await text(t, '#x-recap .lastx:first-child .note'), await text(t, '#x-recap .lastx:first-child .lt-r')].join(' # '); await t.click('#xs-close'); return x; };
   const dipsK = await blattVon('Dips'), klimm = await blattVon('Klimmzüge');
-  P.ok('Dips mit festen 90 kg: Zusatzgewicht 15 kg, 1RM 144,4, „+5,0 %“ (144,44 ÷ 137,56), „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('144,4kg 1RM geschätzt') && dipsK.includes('Pull A +5,0 %1 Satz besser') && dipsK.endsWith('1 15 11 144,4'), dipsK);
+  P.ok('Dips mit festen 90 kg: Zusatzgewicht 15 kg, 1RM 144,4, „+5,0 %“ (144,44 ÷ 137,56), „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('144,4kg 1RM geschätzt') && dipsK.includes('Pull A +5,0 %') && !dipsK.includes('Satz besser') && dipsK.endsWith('1 15 11 144,4'), dipsK);
   P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−1,1 %“ (127,8 ÷ 129,29), „1 Satz schwächer“', klimm === '10kg Zusatzgewicht | 129,3kg 1RM geschätzt | 2 Einheiten # Heute · Pull A −1,1 %1 Satz schwächer # 1 – 12 127,8', klimm);
   await blattZu(t); await t.click('#v-training [data-k=\"start\"]'); await t.waitForTimeout(300);
   const v5 = await t.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [...z.children].slice(1, 4).map(c => c.textContent).join('×')).join(' '));
@@ -1016,7 +1016,7 @@ lauf(async () => {
   const sv = await gs.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent + ':' + b.className).join(' | '));
   /* v214: vorne der Einheitswert (Schnitt der Sätze ohne Dropsatz) gegen die Einheit davor. 4.11. (110,05 + 100,32 + 97,33) ÷ 3 = 102,57; 11.11. mit 80×9 (103,43) = 103,60 → +1,0 %;
      18.11. (103,46 + 100,32 + 97,33) ÷ 3 = 100,37 → −3,1 %; 25.11. gleich; 4.11. „Erste Einheit“ */
-  P.ok('Verlauf: 25.11. gleich, 18.11. „−3,1 %“ „2 Sätze schwächer“, 11.11. „+1,0 %“ „1 Satz besser“, 4.11. „Erste Einheit“', sv === 'gleich: | −3,1 %2 Sätze schwächer:down | +1,0 %1 Satz besser:up | Erste Einheit:', sv);
+  P.ok('Verlauf: 25.11. gleich (ohne Text), 18.11. „−3,1 %“, 11.11. „+1,0 %“, 4.11. „Erste Einheit“; kein „Sätze besser“ mehr (v217)', sv === '−3,1 %:down | +1,0 %:up | Erste Einheit:', sv);
   /* v200, hinter jedem Satz gegen denselben Satz der Einheit davor: 18.11. Satz 1 82,5×8 (104,5) gegen 80×11 (109,33) = −4,4 %, Satz 2 80×8 gegen 80×9 = 1,2667 ÷ 1,3 = −2,6 %,
      Satz 3 gleich, der Dropsatz ohne Angabe; 11.11. Satz 2 80×9 gegen 80×8 = 1,3 ÷ 1,2667 = +2,6 %; Schnitt (−4,42 − 2,56 + 0) ÷ 3 = −2,3 % wie oben. Die erste Einheit (4.11.) hat keinen Vergleich. */
   // seit v202 ohne Prozent: das 1RM grün (up), rot (down) oder ohne Farbe (gleich, Dropsatz, kein Vergleich)
@@ -1048,7 +1048,7 @@ lauf(async () => {
   const vr = await text(gr.page, '#v-training .figs');
   await gr.page.click('#v-training h2.sec [data-k="ordnen"]'); await gr.page.click('#osheet [data-k="ex"]:has-text("Zug")'); await gr.page.waitForTimeout(200);
   const svr = await gr.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent).join(' | '));
-  P.ok('Dropsatz zählt nicht: kein Minus, im Verlauf „gleich“', !vr.includes('−') && svr.startsWith('gleich'), vr + ' / ' + svr);
+  P.ok('Dropsatz zählt nicht: kein Minus, im Verlauf „gleich“', !vr.includes('−') && svr === 'Erste Einheit', vr + ' / ' + svr);
   await gr.browser.close();
   /* Der 4. Satz ist immer der Dropsatz (v192, sein Wort), auch ohne „Dropsatz“ im Plan: gleiche Arbeitssätze, nur Satz 4 schwächer → kein Minus */
   const KQ = { ex: { a: { n: 'Zug' } }, log: { '2026-11-20': { a: [[60, 10], [60, 10], [60, 9], [30, 12]] }, '2026-11-24': { a: [[60, 10], [60, 10], [60, 9], [20, 8]] } }, plans: {}, meta: {}, live: null };
@@ -1062,7 +1062,7 @@ lauf(async () => {
   const gw = await oeffnen({ uhr: new Date(2026, 10, 25, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KW, W: { entries: { '2026-11-18': 80, '2026-11-24': 82 } } } });
   await bereich(gw.page, 'training'); await gw.page.click('#v-training .subtabs [data-v="kraft"]'); await gw.page.click('#v-training h2.sec [data-k="ordnen"]'); await gw.page.click('#osheet [data-k="ex"]:has-text("Klimmzug")'); await gw.page.waitForTimeout(200);
   const kw = await gw.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent).join(' | '));
-  P.ok('schwereres Körpergewicht allein: „gleich“, kein Rekord', kw === 'gleich | Erste Einheit', kw);
+  P.ok('schwereres Körpergewicht allein: „gleich“, kein Rekord', kw === 'Erste Einheit', kw);
   await gw.browser.close();
   /* Anpassung im Training bei Körpergewicht-Übungen (v195, Prüfung): Dips ohne Zusatzgewicht, Bereich 8–12, letztes Mal 10, 9. Satz 1 mit 14 (zwei über dem oberen Ende)
      → Satz 2 bekommt einen Schritt Zusatzgewicht mit dem unteren Ende minus Ermüdung (8 − 1 = 7), nicht „5 kg × 1“ und nicht nur mehr Wiederholungen */
@@ -1086,7 +1086,7 @@ lauf(async () => {
   const fp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KE } }), fe = fp.page;
   await bereich(fe, 'training'); await fe.click('#v-training .subtabs [data-v="kraft"]'); await fe.click('#v-training h2.sec [data-k="ordnen"]'); await fe.click('#osheet [data-k="ex"]:has-text("Bank")'); await fe.waitForTimeout(200);
   const vKarte = await fe.$$eval('#x-recap .lastx .note b', l => l.map(b => (b.querySelector('.pokal') ? '🏆' : '') + b.textContent).join(' | '));
-  P.ok('seine Testwerte: 12/10/8 → 12/11/9 „+2,0 %“ → 13/11/9 „+1,1 %“, davor „Erste Einheit“; Pokal am Satz mit 13', vKarte === '+1,1 %1 Satz besser | +2,0 %2 Sätze besser | Erste Einheit' && (await fe.$$('#x-recap .lastx:first-child .rm.rek .pokal')).length === 1, vKarte);
+  P.ok('seine Testwerte: 12/10/8 → 12/11/9 „+2,0 %“ → 13/11/9 „+1,1 %“, davor „Erste Einheit“; Pokal am Satz mit 13', vKarte === '+1,1 % | +2,0 % | Erste Einheit' && (await fe.$$('#x-recap .lastx:first-child .rm.rek .pokal')).length === 1, vKarte);
   const vRm = await fe.$$eval('#x-recap .lastx .lt-r .rm', l => l.map(e => e.firstChild.textContent).join(' | '));
   P.ok('e1RM je Satz: 80 kg × 13, 12, 11, 10, 9, 8 = 117,3; 113,6; 110,1; 106,7; 103,4; 100,3', vRm === '117,3 | 110,1 | 103,4 | 113,6 | 110,1 | 103,4 | 113,6 | 106,7 | 100,3', vRm);
   P.ok('Stand am 15.9.: Schnitt der drei Einheitswerte (106,86 + 109,03 + 110,27) ÷ 3 = 108,7', (await text(fe, '#x-recap .figs .fig')).endsWith('108,7kg Ø 1RM'), await text(fe, '#x-recap .figs .fig'));
