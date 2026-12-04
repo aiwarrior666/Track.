@@ -1821,7 +1821,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v211</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v212</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2235,7 +2235,7 @@ function kurve(p) {
 }
 function chartSVG(pts, t0) {
   const VW = 360, VH = 200, L = 34, R = 3, T = 12, B = 26;   // R 3: die Messpunkte am rechten Ende bleiben in der Karte
-  const tMax = Math.max(t0, pts[pts.length - 1].t);
+  const tMax = pts[pts.length - 1].t;   // v212, seine Wahl „B“: Die Achse endet am letzten Wiegen, die Linie läuft bis an den rechten Rand (rechts steht dann dessen Datum statt „heute“)
   let tMin = pts[0].t;
   if (tMax - tMin < 6) tMin = tMax - 6;
   let lo = Infinity, hi = -Infinity;
@@ -2259,7 +2259,8 @@ function chartSVG(pts, t0) {
     '<text x="' + (L + 2) + '" y="' + f(Y(W.goal) - 5) + '">Ziel</text>';
   const line = kurve(pts.map(e => [X(e.t), Y(e.m)]));
   const last = pts[pts.length - 1];
-  s += '<path class="g-area" d="' + line + ' L' + f(X(last.t)) + ' ' + base + ' L' + f(X(pts[0].t)) + ' ' + base + ' Z"/>';
+  /* Fläche bis an die Kante der Karte (v212, sein Wort: „keine Farblinie der Farbbox mehr ganz rechts“): sonst bleibt zwischen ihrem Ende unter dem Punkt und der Kante ein heller Streifen stehen */
+  s += '<path class="g-area" d="' + line + ' L' + VW + ' ' + f(Y(last.m)) + ' L' + VW + ' ' + base + ' L' + f(X(pts[0].t)) + ' ' + base + ' Z"/>';
   s += pts.map(e => '<circle class="g-raw" cx="' + f(X(e.t)) + '" cy="' + f(Y(e.w)) + '" r="1.8"/>').join('');
   s += '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   const lab = t => t === t0 ? 'heute' : DF_SHORT.format(dayDate(t));
@@ -2646,7 +2647,7 @@ function laufSVG(ym, curYM) {
   if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
   const line = kurve(a.map((v, d) => [X(d), Y(v)])), ex = f(X(a.length - 1)), ey = f(Y(a[a.length - 1])), base = VH - B;
   /* Die Fläche erst ab vier Tagen: Am Monatsanfang wäre sie nur ein schmaler, heller Streifen am linken Rand (v167) */
-  s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/>' : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
+  s += (a.length > 3 ? '<path class="g-area" d="' + line + (+ex >= VW - R - .05 ? ' L' + VW + ' ' + ey + ' L' + VW : ' L' + ex) + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/>' : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   s += '<text x="' + L + '" y="' + (VH - 6) + '">1.</text><text text-anchor="middle" x="' + f(X(15)) + '" y="' + (VH - 6) + '">15.</text><text text-anchor="end" x="' + f(Math.min(X(max), VW - 14)) + '" y="' + (VH - 6) + '">' + max + '.</text>';
   return s + '</svg><p class="g-cap">Übrig im Lauf des Monats' + (b ? '<span><i></i>' + MONTHS[+vm.slice(5) - 1] + '</span>' : '') + '</p>';
 }
@@ -3010,7 +3011,7 @@ function runSVG(runs, metric) {
     s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + (metric === 'pace' ? fmtPace(-v) : kg(v, 2)) + '</text>';
   }
   const line = kurve(pts.map((r, i) => [X(i), Y(val(r))])), ex = f(X(pts.length - 1)), ey = f(Y(val(pts[pts.length - 1])));
-  s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line);
+  s += '<path class="g-area" d="' + line + ' L' + VW + ' ' + ey + ' L' + VW + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line);   // Fläche bis an die Kante (v212)
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + dRow(pts[0].d) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + dRow(pts[pts.length - 1].d) + '</text>';
   return s + '</svg>';
 }
@@ -4321,7 +4322,7 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
     st.forEach(l => { if (l.length === 1) s += '<circle class="g-pkt" cx="' + f(X(l[0])) + '" cy="' + f(Y(pts[l[0]].v)) + '" r="3"/>'; });
   } else {
     const line = kurve(pts.map((q, i) => [X(i), Y(q.v)]));
-    s += '<path class="g-area" d="' + line + ' L' + ex + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line);
+    s += '<path class="g-area" d="' + line + ' L' + VW + ' ' + ey + ' L' + VW + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line);   // Fläche bis an die Kante (v212)
   }
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + (slots ? slots[0] : fd(pts[0].d)) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + (slots ? slots[slots.length - 1] : fd(pts[pts.length - 1].d)) + '</text>';
   return s + '</svg>';

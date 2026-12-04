@@ -1,6 +1,7 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
+- **v212 (4.12.2026, seine Wahl „B“, dazu: „Punkt ganz in der Linie, keine Farblinie der Farbbox ganz rechts“):** Gewicht: Die Achse endet am letzten Wiegen, die Linie läuft mit Punkt bis an den rechten Rand (rechts dessen Datum statt „heute“). Fläche unter der Linie reicht bis an die Kante der Karte (Gewicht, Cardio, Verläufe; Finanzen nur, wenn die Linie am Monatsende steht), kein heller Streifen mehr rechts.
 - **v211 (4.12.2026, sein Bild vom Heute-Graphen):** Farbbox um kurze Linien weg (Schein-Filter `#g-schein` jetzt `userSpaceOnUse` über die ganze Grafik; vorher schnitt die Filterfläche relativ zur Linie den Schein als Rechteck ab, in WebKit nachgestellt; gilt für alle Linien). Beim Start der App derselbe Auftritt wie beim Wechsel unten (Zahlen zählen hoch, Linien zeichnen sich; `frisch()` im Abschnitt boot, nicht bei laufendem Training oder Schnelleingabe).
 - **v210 (3.12.2026, seine Wahl „B“ nach meinem Fehler in v209; er war zu Recht sauer: „alles in die drei Punkte“):** Laufendes Training: Unter dem Namen und unter den Sätzen steht nichts mehr. „…“ klappt ein Menü wie in iOS auf: Sätze − 3 +, Schritt 2,5 kg ändern, Überspringen, Austauschen, Übung entfernen (rot). Tipp daneben schließt es. Kein Ziel im Training (Bereich nur in Einstellungen → Gym). Ziehen am Reiter wie v208. Lehre: bei unklarem Wunsch erst Bilder und fragen.
 - **v208 (3.12.2026, seine Wahl nach den Bildern):** Große Zahl über den Kästen „C“: Outfit 400, Einheit in Mono. Arbeit: Umsatz wie bisher, Umsatz pro Stunde nirgends mehr (Tabelle, Einträge, Monatszeile, Jahr, Vorschau; sein Wort: „ist mir egal“). Gewicht-Ziel „A“: nur „noch 2,7 kg“, die Prozentzahl rot, wenn der Trend in die falsche Richtung läuft. Laufendes Training: Ziel und Schritt stehen jetzt im Menü „…“, „+ Satz/− Satz“ ist dort ein Zähler „− 3 Sätze +“, die Pfeile aus v207 sind weg: Reihenfolge durch langes Drücken (0,35 s) und Ziehen am Reiter.
@@ -48,7 +49,6 @@
 - Zurzeit keiner.
 
 ## Offene Vorschläge (nichts davon gebaut; nur auf Zuruf)
-- Gewichtslinie bis an den rechten Rand (4.12., Bilder A–D geschickt): A wie jetzt, B Achse endet am letzten Wiegen (Linie mit Punkt an der Wand, rechts Datum statt „heute“), C gestrichelt bis heute weitergezogen, D wie B, aber ohne Punkt, die Linie läuft in die Kante. Antwort steht aus.
 - Seine Frage 2.12. nach Live-Sachen: Schein am Training und Pause mit v186 gebaut. Offen: Licht folgt der Neigung des iPhones (auf sein Wort); Widget mit Tageszielen siehe „Gesammelte Wünsche“.
 - Zu „Aurora“: Gewählte Chips (Kategorie, Zeitraum) als getönte Linse wie in der Leiste statt weiß gefüllt, damit alles Gewählte gleich aussieht. Und ein Schalter „Bewegung“ unter Darstellung, falls ihm der Auftritt der Bereiche im Alltag zu viel ist (bisher schaltet ihn nur „Bewegung reduzieren“ in iOS ab).
 - Zu v133: Nach dem Eintragen einer Notiz im Planer ans Ende der Liste scrollen, damit die neue zu sehen ist (bei langer Liste liegt sie sonst unter dem Rand).
@@ -143,6 +143,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
 - v197: App ganz schließen und zweimal neu öffnen (das erste Mal merkt die Ränder): Steht Heute ab dem zweiten Öffnen sofort richtig, ohne dass die Seite rutscht oder die Karten schrumpfen? Wenn nicht: Bildschirmaufnahme und sagen, welche Version im Zahnrad ganz unten steht. Liest sich „· heute offen“ in der Gewichts-Karte gut (v196)?
 - v204: Gym Monat und Jahr: Kacheln Verbesserung, Niveau, Sätze besser; Übungsliste im Blatt „Plan“ mit Ø 1RM und Niveau; Blatt der Übung im Jahr mit Linie der Monate (Lücken). Passen die Zahlen zu deinem Gefühl? Bei 390 px eine oder zwei Zeilen?
+- v212: Gewichtslinie bis an den Rand, rechts keine helle Kante mehr?
 - v211: Farbbox an kurzen Linien auf Heute weg? Beim Start Zahlen hochzählen statt kurz Null? (Die Null war in Chromium nicht nachzustellen: dort stehen die Werte ab dem ersten Bild; falls sie bleibt, Bildschirmaufnahme erbitten.)
 - v210: Menü „…“ im Training: geht es gut auf und zu, sind − und + darin gut zu treffen, verdeckt es nichts Wichtiges?
 - v208: Reiter im Training lange drücken und ziehen: klappt das am iPhone, ohne dass Text markiert wird oder die Leiste scrollt? Große Zahl in Outfit 400 gut? Ziel-% rot bei falscher Richtung?
