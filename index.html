@@ -1817,7 +1817,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v213</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v214</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3291,8 +3291,9 @@ const kExs = () => Object.keys(K.ex).filter(id => K.ex[id]).map(id => ({ id, n: 
 const kDay = d => { const day = K.log[d] || {}, out = []; for (const id in day) if (day[id] && K.ex[id]) out.push({ id, sets: day[id] }); return out; };
 const kDates = () => Object.keys(K.log).filter(d => kDay(d).length).sort();
 /* Übungen mit dem eigenen Körper (Dips, Klimmzüge; Merkmal bw an der Übung): Von v89 bis v194 wurde das Körpergewicht aus dem Bereich Gewicht dazugerechnet.
-   Seit v195 nie (sein Wort: „nie mit KG rechnen, wiege zu unregelmäßig“): Es zählen nur Zusatzgewicht und Wiederholungen, ohne Zusatzgewicht die Wiederholungen. */
-const exBw = () => 0;
+   Von v195 bis v213 nie (sein Wort: „nie mit KG rechnen, wiege zu unregelmäßig“). Seit v214 ein festes Körpergewicht (sein Wort 4.12.: „bei Dips und Klimmzügen 90 kg nehmen“):
+   Nur aus dem Zusatzgewicht gerechnet zeigte gleiche Kraft +13 % (+15 × 12 → +17,5 × 11); fest, damit das Wiegen nichts verschiebt. Die Empfehlung (vorgabe, lAnpassen, exKurve) rechnet weiter ohne. */
+const exBw = id => K.ex[id] && K.ex[id].bw ? 90 : 0;
 /* Statistik ab (v136, sein Wort 26.11.: „alle Einheiten aus November in die App übernehmen, aber nicht zum Tracking dazuzählen, also erst ab der Einheit 25.11. die Statistik starten
    mit Progression etc. wie neuer Start, aber für die App, wie viele Einheiten ich im November hatte“): K.ab ist der erste Tag, der für Fortschritt zählt. Einheiten davor stehen in Liste, Kalender
    und Zahl der Einheiten (kDates, kDay), aber kHist (letztes Mal, Empfehlung, Punkt, Rekord, Verbesserung, Sätze besser, Graph der Übung) beginnt erst bei K.ab. Ohne K.ab zählt alles. */
@@ -3301,10 +3302,13 @@ const exBw = () => 0;
 const kDrop = (d, id) => { const m = (K.meta || {})[d], pl = m && K.plans[m.plan], it = pl && pl.items.find(x => x.id === id); return !!(it && it.dr); };
 const kDi = (sets, dr) => dr && sets.length > 1 ? sets.length - 1 : sets.length >= 4 ? 3 : -1;
 const kHist = id => Object.keys(K.log).filter(d => K.log[d][id] && (!K.ab || d >= K.ab)).sort().map(d => ({ d, sets: K.log[d][id], bw: exBw(id, d), kb: !!(K.ex[id] && K.ex[id].bw), di: kDi(K.log[d][id], kDrop(d, id)) }));
-/* Vergleichswert einer Übung: geschätztes Maximalgewicht (Gewicht x (1 + Wdh/30)), ohne Gewicht die meisten Wiederholungen. bw = Körpergewicht, das mitbewegt wird (sonst 0) */
+/* e1RM eines Satzes (v214, seine Vorgabe 4.12.): Mittel aus Epley und Brzycki, (G × (1 + W/30) + G × 36 / (37 − W)) / 2; 80 kg × 12 = 113,6. Anzeige, Rekord und Fortschritt
+   rechnen damit, die Empfehlung bleibt bei rm1 (Epley mit gelerntem k). Er macht nie über 20 Wdh; darüber rechnet der Brzycki-Teil mit 20 weiter (bei 37 teilte er durch null). */
+const e1 = (w, n) => w > 0 && n >= 1 ? (w * (1 + n / 30) + w * 36 / (37 - Math.min(n, 20))) / 2 : 0;
+/* Bester Satz einer Übung (Rekord, Punkt, „geschätzt“): höchstes e1RM, ohne Gewicht die meisten Wiederholungen. bw = Körpergewicht, das mitbewegt wird (sonst 0) */
 function kScore(sets, bw) {
   let e = 0, reps = 0;
-  sets.forEach(s => { e = Math.max(e, rm1(s[0] + (bw || 0), s[1])); reps = Math.max(reps, s[1]); });
+  sets.forEach(s => { e = Math.max(e, e1(s[0] + (bw || 0), s[1])); reps = Math.max(reps, s[1]); });
   return e > 0 ? { v: e, w: true } : { v: reps, w: false };
 }
 /* Punkt an einer Übung (sein Wunsch, 24.11.: grün steigt, gelb steht, rot fällt, „aber immer gleitend, nicht wenn einmal schlecht“).
@@ -3327,9 +3331,9 @@ function recOf(sets, before, bw) {
   before.forEach(x => { const o = kScore(x.sets, bw); if (o.w === q.w && (b == null || o.v > b)) b = o.v; });
   return b != null && q.v > b + 1e-9 ? q : null;
 }
-const rm1 = (w, n, k) => w > 0 && n >= 1 ? w * (1 + n / (k || 30)) : 0;   // Epley; k nur für die Empfehlung (exKurve), Anzeige und Rekorde rechnen immer mit 30
+const rm1 = (w, n, k) => w > 0 && n >= 1 ? w * (1 + n / (k || 30)) : 0;   // Epley, seit v214 nur noch für die Empfehlung (k aus exKurve); Anzeige und Rekorde rechnen mit e1
 /* Kennwert der Anzeige (v188, sein Wunsch: „Möglichkeit umstellen in Einstellungen von 1RM vs 10RM“, Einstellungen → Gym): 1RM = geschätztes Maximum für eine Wiederholung,
-   10RM = geschätztes Gewicht für zehn (nach Epley 1RM ÷ (1 + 10/30) = 1RM × 0,75). Nur die Anzeige ändert sich; Vergleiche, Rekorde und Empfehlung rechnen weiter mit dem 1RM. */
+   10RM = geschätztes Gewicht für zehn (1RM × 0,75: bei zehn Wdh ergeben Epley und Brzycki beide 4/3). Nur die Anzeige ändert sich; Vergleiche, Rekorde und Empfehlung rechnen weiter mit dem 1RM. */
 const rmZehn = () => E.rm === 10, rmF = v => rmZehn() ? v * 0.75 : v, rmL = () => rmZehn() ? '10RM' : '1RM';
 const rmText = v => v ? kgn(Math.round(rmF(v) * 10) / 10) : '';
 /* Schritt beim Gewicht einer Übung: der kleinste Abstand zwischen zwei Gewichten, die es bei ihr schon gab (Maschine mit 5-kg-Platten: 5), sonst 2,5 kg. Über 5 kg ist es kein Schritt, sondern ein leichterer Satz. */
@@ -3377,7 +3381,7 @@ function exKurve(hist) {
   const ks = [], h = hist.slice(-12);
   for (let i = 1; i < h.length; i++) {
     const a = h[i - 1].sets[0], b = h[i].sets[0]; if (!a || !b) continue;
-    const wa = a[0] + (h[i - 1].bw || 0), wb = b[0] + (h[i].bw || 0), ra = wdhEff(a), rb = wdhEff(b);
+    const wa = a[0], wb = b[0], ra = wdhEff(a), rb = wdhEff(b);   // ohne Körpergewicht (wie seit v195)
     if (!(wa > 0 && wb > 0) || a[0] === b[0] || Math.abs(wa - wb) / Math.min(wa, wb) > 0.2 || ra < 3 || rb < 3 || ra > 25 || rb > 25) continue;
     const k = (wb * rb - wa * ra) / (wa - wb); if (k >= 8 && k <= 120) ks.push(k);
   }
@@ -3430,7 +3434,7 @@ function exLevel(hist, pre) {
    Warum 10RM: Er trainiert in 8–12 Wiederholungen; nahe am tatsächlich gehobenen Bereich schätzt die Formel am genauesten. (Am Prozent ändert es gegenüber dem 1RM nichts, der Faktor kürzt sich.)
    Verlauf: bis v188 nur der stärkste Satz; v189 Kette über alle Einheiten; v190 zählte ein Satz mit mehr Gewicht mindestens um dessen Anteil (von ihm verworfen: „nein“).
    Rekord, Punkt an der Übung und „… geschätzt“ bleiben am stärksten Satz. */
-const satzWert = (q, bw) => q[0] + (bw || 0) > 0 ? rm1(q[0] + (bw || 0), q[1]) / (1 + 10 / 30) : q[1];
+const satzWert = (q, bw) => q[0] + (bw || 0) > 0 ? e1(q[0] + (bw || 0), q[1]) : q[1];
 function satzVerh(a, b) {
   let sum = 0, n = 0;
   a.sets.forEach((q, j) => {
@@ -3445,27 +3449,40 @@ const pDelta = p => p == null ? null : Math.abs(p) < 0.0005 ? { t: 'gleich', c: 
 function satzDelta(a, b) {   // Einheit a gegen Einheit b, null ohne Vergleich
   const r = a && b ? satzVerh(a, b) : null; return r == null ? null : pDelta(r - 1);
 }
-/* Fortschritt je Übung nach Monaten (v202, seine Vorgabe vom 3.12.: „halte es simpel, keine RIR, kein Deload, keine Glättung“). Ersetzt die Verbesserung Satz für Satz aus v191 für Monat und Jahr.
-   Einheitswert = bestes geschätztes 1RM der Einheit (kScore; ohne Gewicht die meisten Wdh). Körpergewicht zählt weiter nie (v195, sein Wort).
-   Monatswert = Schnitt der Einheitswerte im Kalendermonat; hat ein Monat Einheiten mit Gewicht, zählen nur diese. Verglichen wird nur mit Monaten derselben Art
-   (mit oder ohne Gewicht), damit ein Wechsel zu Zusatzgewicht frühere Monate nicht nachträglich ändert.
-   Veränderung = Monatswert gegen den letzten Monat mit dieser Übung, nur wenn er direkt davor liegt; liegt ein leerer Monat dazwischen, „nach Pause“ ohne Prozent.
+/* Fortschritt je Übung (v214, seine Vorgabe 4.12., vom kleinsten Baustein nach oben; ersetzt v202, dort bester Satz und Schnitt im Kalendermonat):
+   Satz = e1RM (e1). Einheitswert = Schnitt der e1RM aller Sätze ohne Dropsatz (er hält die Zahl der Sätze gleich); ohne Gewicht der Schnitt der Wiederholungen.
+   Stand = Schnitt der Einheitswerte der letzten 30 Tage (nach Zeit, nicht nach Anzahl); ohne Einheit im Fenster kein Wert.
+   Monatswert = Stand am letzten Tag des Monats (sein Wort: „notierter Wert am 1.“), im laufenden Monat der Stand heute. Im Februar reicht das Fenster zwei Tage in den Januar,
+   in Monaten mit 31 Tagen fehlt der 1. Verglichen wird nur mit Monaten derselben Art (mit oder ohne Gewicht).
+   Veränderung = Monatswert gegen den des Monats direkt davor; fehlt er, „nach Pause“ ohne Prozent.
    Niveau = Monatswert gegen den besten früheren Monat (erster Monat 100 %), darüber „Rekordmonat“. Intern ungerundet, gerundet erst in der Anzeige. */
+const schnitt = a => a.reduce((x, y) => x + y, 0) / a.length;
+function einWert(x) {   // x = { sets, bw, di }; null ohne gültigen Satz
+  const s = x.sets.filter((q, j) => j !== x.di && q[1] >= 1), m = s.filter(q => q[0] + (x.bw || 0) > 0);
+  return s.length ? { v: schnitt(m.length ? m.map(q => e1(q[0] + (x.bw || 0), q[1])) : s.map(q => q[1])), w: !!m.length } : null;
+}
+function exStand(hist, t) {   // Stand am Tag t: t und die 29 Tage davor; hat das Fenster Einheiten mit Gewicht, zählen nur diese
+  const von = keyOf(addDays(parseKey(t), -29)), e = hist.filter(x => x.d >= von && x.d <= t).map(einWert).filter(Boolean), m = e.filter(q => q.w), a = m.length ? m : e;
+  return a.length ? { v: schnitt(a.map(q => q.v)), w: !!m.length } : null;
+}
 function exMonate(hist) {
-  const m = {};
-  hist.forEach(x => { const s = kScore(x.sets, x.bw), o = m[x.d.slice(0, 7)] = m[x.d.slice(0, 7)] || { w: [], r: [] }; (s.w ? o.w : o.r).push(s.v); });
-  return Object.keys(m).sort().map(ym => { const a = m[ym].w.length ? m[ym].w : m[ym].r; return { ym, w: !!m[ym].w.length, v: a.reduce((x, y) => x + y, 0) / a.length }; });
+  const out = [], tk = todayKey();
+  if (hist.length) for (let i = ymIdx(hist[0].d.slice(0, 7)); i <= ymIdx(tk.slice(0, 7)); i++) {
+    const ym = ymOfIdx(i), ende = keyOf(new Date(+ym.slice(0, 4), +ym.slice(5), 0)), st = exStand(hist, ende < tk ? ende : tk);
+    if (st) out.push({ ym, w: st.w, v: st.v });
+  }
+  return out;
 }
 function exMonat(mo, ym) {
   const i = mo.findIndex(q => q.ym === ym); if (i < 0) return null;
   const v = mo[i].v, w = mo[i].w, fr = mo.slice(0, i).filter(q => q.w === w), vor = fr[fr.length - 1], nah = vor && ymIdx(vor.ym) === ymIdx(ym) - 1, niv = fr.length ? v / Math.max.apply(null, fr.map(q => q.v)) : 1;
   return { v, w, p: nah ? v / vor.v - 1 : null, pause: !!vor && !nah, niv, rek: niv >= 1.0005 };   // Rekordmonat erst ab sichtbaren 100,1 %, sonst stünde er an „100,0 %“
 }
-/* Jahr: bester Monatswert des Jahres gegen den besten des Vorjahrs (Art wie im letzten Monat des Jahres); fehlt eins, kein Wert */
+/* Jahr (v214, sein Wort: „der gleiche Wert des Monats ein Jahr später“): der letzte fertige Monat des Jahres gegen denselben Monat im Vorjahr; fehlt einer, kein Wert.
+   Bis v213 bester Monat gegen besten Monat des Vorjahrs. */
 function exJahr(mo, y) {
-  const im = mo.filter(q => q.ym.slice(0, 4) === String(y)), w = im.length && im[im.length - 1].w;
-  const b = j => Math.max.apply(null, [0].concat(mo.filter(q => q.ym.slice(0, 4) === String(j) && q.w === w).map(q => q.v)));
-  return b(y) && b(y - 1) ? b(y) / b(y - 1) - 1 : null;
+  const cur = todayKey().slice(0, 7), im = mo.filter(q => q.ym.slice(0, 4) === String(y) && q.ym < cur), l = im[im.length - 1], v = l && mo.find(q => q.ym === (y - 1) + l.ym.slice(4) && q.w === l.w);
+  return v ? l.v / v.v - 1 : null;
 }
 /* Monat einer Übung als Text: Veränderung, „nach Pause“ oder nichts (erster Monat) */
 const monText = m => !m ? null : m.p != null ? pDelta(m.p) : m.pause ? { t: 'nach Pause', c: '' } : null;
@@ -3474,8 +3491,8 @@ const monWert = m => m.w ? 'Ø ' + rmL() + ' ' + kg(rmF(m.v)) + ' kg' : 'Ø ' + 
 /* Einheitswert gegen die Einheit davor in Prozent (v205, sein Wort: „warum steht + kg? will da Prozent Verbesserung“; bis v204 „+0,4 kg ↑“). Ohne Gewicht die Wdh, ebenfalls in Prozent. */
 function einDelta(a, b) {
   if (!b) return { t: 'Erste Einheit', c: '' };
-  const x = kScore(a.sets, a.bw), y = kScore(b.sets, b.bw);
-  return x.w === y.w && y.v > 0 ? pDelta(x.v / y.v - 1) : null;
+  const x = einWert(a), y = einWert(b);
+  return x && y && x.w === y.w && y.v > 0 ? pDelta(x.v / y.v - 1) : null;
 }
 /* Sätze, die besser waren als derselbe Satz beim letzten Mal dieser Übung: mehr Gewicht, oder bei gleichem Gewicht mehr Wiederholungen. n = besser, von = Sätze mit Vergleich.
    Sein Wunsch (24.11.) statt des bewegten Gewichts: „lieber Anzahl Sätze, in denen ich besser war“. */
@@ -3497,8 +3514,9 @@ function setsBesser(a, b) {
    Regeln wie satzVerh: gleiche Nummer, kein Dropsatz (di heute, l.di davor), nicht mit gegen ohne Gewicht; das Prozent ist am 1RM und am 10RM dasselbe. null ohne Vergleich. */
 function satzP(q, j, di, l) {
   const v = l && l.sets[j];
-  if (!v || !q[1] || j === di || j === l.di || (q[0] > 0) !== (v[0] > 0)) return null;
-  const alt = satzWert(v, 0); return alt > 0 ? satzWert(q, 0) / alt - 1 : null;
+  const bw = l && l.bw || 0;
+  if (!v || !q[1] || j === di || j === l.di || (q[0] + bw > 0) !== (v[0] + bw > 0)) return null;
+  const alt = satzWert(v, bw); return alt > 0 ? satzWert(q, bw) / alt - 1 : null;
 }
 /* v202, sein Wort: „die Prozent streichen, sieht unsauber aus, 1RM rot oder grün“: nur die Farbe des 1RM zeigt besser oder schwächer, gleich bleibt grau */
 const satzK = p => p == null || Math.abs(p) < 0.0005 ? '' : p > 0 ? ' up' : ' down';
@@ -3565,9 +3583,9 @@ function kTiles(s, pre) {
 /* Erklärung hinter dem „i“ an „Verbesserung“, in Klartext (v102, seine Frage vom 24.11.: „was bedeutet die Jahres- und Monatsverbesserung? zu letztem Jahr und Monat?“).
    pre = 'JJJJ' oder 'JJJJ-MM'. Gerechnet wird wie in kPeriod() (seit v202 nach Monatswerten, exMonate). */
 const kNote = (s, pre) => s.p ? '<p class="note" id="info-k-imp" hidden>Verbesserung: ' + (pre.length === 4
-  ? 'dein bester Monat ' + pre + ' gegenüber deinem besten Monat ' + (+pre - 1)
+  ? 'dein letzter fertiger Monat ' + pre + ' gegenüber demselben Monat ' + (+pre - 1)
   : 'dein Monatswert im ' + MONTHS[+pre.slice(5) - 1] + ' gegenüber dem ' + MONTHS[(+pre.slice(5) + 10) % 12] + '. Nach einem Monat Pause zählt die Übung nicht mit') +
-  '. Monatswert = Schnitt deiner Einheiten, jede mit ihrem besten Satz als geschätztes 1RM; im Schnitt über ' + s.np + (s.np === 1 ? ' Übung' : ' Übungen') + '.' +
+  '. Monatswert = Schnitt deiner Einheiten der letzten 30 Tage am Monatsende, jede Einheit als Schnitt ihrer Sätze (geschätztes 1RM, ohne Dropsatz); im Schnitt über ' + s.np + (s.np === 1 ? ' Übung' : ' Übungen') + '.' +
   (pre.length === 4 ? '' : ' Niveau: dein Monat gegenüber deinem besten Monat davor.') + '</p>' : '';
 const kHero = (label, n, sub) => '<section class="hero w-hero"><p class="date">' + label + '</p><h1><span class="num">' + n + '</span><span class="unit">' + (n === 1 ? 'Einheit' : 'Einheiten') + '</span></h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</section>';
 function setsText(sets) {
@@ -4355,9 +4373,9 @@ function exChartHTML(full, all) {
 /* Tabelle der Sätze einer Einheit, wie in „Letztes Mal“ */
 /* vor (v200): die Einheit davor; das 1RM jedes Satzes ist grün oder rot gegen denselben Satz dort (satzP, seit v202 nur Farbe, keine Prozente); rj = Rekord-Satz golden mit Pokal (v205); di = Dropsatz dieser Einheit */
 /* rj (v205): Satz mit dem Rekord dieser Einheit, sein 1RM golden mit Pokal wie im laufenden Training (nur bei einem Rekord über alle Einheiten davor) */
-const rekJ = (sets, bw) => { const q = kScore(sets, bw); return sets.findIndex(s => q.w ? Math.abs(rm1(s[0] + (bw || 0), s[1]) - q.v) < 1e-9 : s[1] === q.v); };
+const rekJ = (sets, bw) => { const q = kScore(sets, bw); return sets.findIndex(s => q.w ? Math.abs(e1(s[0] + (bw || 0), s[1]) - q.v) < 1e-9 : s[1] === q.v); };
 const setsTable = (sets, bw, vor, di, rj) => '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (sets.some(s => s[0] + (bw || 0) > 0) ? rmL() : '') + '</span></div>' +
-  sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span><span>' + (s[0] ? kgn(s[0]) : '–') + '</span><span>' + s[1] + '</span><span class="rm' + (j === rj ? ' rek' : vor ? satzK(satzP(s, j, di, vor)) : '') + '">' + rmText(rm1(s[0] + (bw || 0), s[1])) + (j === rj ? POKAL : '') + '</span></div>').join('') + '</div>';
+  sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span><span>' + (s[0] ? kgn(s[0]) : '–') + '</span><span>' + s[1] + '</span><span class="rm' + (j === rj ? ' rek' : vor ? satzK(satzP(s, j, di, vor)) : '') + '">' + rmText(e1(s[0] + (bw || 0), s[1])) + (j === rj ? POKAL : '') + '</span></div>').join('') + '</div>';
 const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : ''; return dRow(d) + (pn ? ' · ' + esc(pn) : ''); };
 /* Einheiten von neu nach alt, jede als Karte mit der Veränderung zur Einheit davor */
 /* v193 vorne Prozent; seit v202 (seine Vorgabe 3.12.) der Einheitswert gegen die Einheit davor in kg („+0,4 kg ↑“, bei der ersten „Erste Einheit“), klein dahinter weiter die Sätze */
@@ -4377,7 +4395,7 @@ function exRecapHTML(full) {
     h += '<div class="figs">' + fig(tx(monText(m)), '', 'Verbesserung') + fig(m ? (m.rek ? '<span class="gold">' + kg(m.niv * 100) + '</span>' : kg(m.niv * 100)) : '–', '%', 'Niveau' + (m && m.rek ? POKAL : '')) + fig(m ? kg(m.w ? rmF(m.v) : m.v) : '–', m && m.w ? 'kg' : 'Wdh', 'Ø ' + (m && m.w ? rmL() : 'Wdh')) + '</div>';
     return h + '<div class="xh">' + exRows(full).filter(o => o.x.d.slice(0, 7) === xYM).map(exCard).join('') + '</div>';
   }
-  /* Jahr: bester Monat gegen den besten des Vorjahrs, Linie der Monatswerte (leere Monate sind Lücken), dann die Monate; ein Tipp springt in den Monat */
+  /* Jahr: letzter fertiger Monat gegen denselben im Vorjahr (exJahr), Linie der Monatswerte (leere Monate sind Lücken), dann die Monate; ein Tipp springt in den Monat */
   const v = val(lv), im = mo.filter(q => q.ym.slice(0, 4) === pre), wt = im.length && im[im.length - 1].w, pts = im.filter(q => q.w === wt).map(q => ({ d: q.ym, i: +q.ym.slice(5) - 1, v: q.w ? rmF(q.v) : q.v }));
   h += '<div class="figs">' + fig(tx(pDelta(exJahr(mo, xYear))), '', 'Verbesserung') + fig(v[0], v[1], v[2]) + fig(String(inP.length), '', inP.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
   if (pts.length >= 2) h += '<div class="card chart"><p class="note">Monatswert: Schnitt der Einheiten' + (wt ? ', ' + rmL() + ' in kg' : ', Wdh') + '</p>' +
@@ -4508,7 +4526,7 @@ function lGruppe(i) {
    Einen Satz, an dem er die Wiederholungen selbst geändert hat, lässt die App stehen; die Zeile „Empfehlung“ zeigt trotzdem, was sie raten würde. */
 function lAnpassen(it, j) {
   const sj = it.sets[j], a = lNum(sj); if (!a[1]) return;
-  const von = exVon(it.id), bis = exBis(it.id), bw = exBw(it.id, Lw.date), kb = !!(K.ex[it.id] && K.ex[it.id].bw), hist = lHist(it.id), last = hist[hist.length - 1], st = exStep(hist, it.id), ab = exAbfall(hist), ku = exKurve(hist), fuehrt = !it.sets.slice(0, j).some(q => q.w === it.sets[j].w);
+  const von = exVon(it.id), bis = exBis(it.id), bw = 0 /* die Empfehlung rechnet ohne Körpergewicht (v195), auch seit exBw wieder eines liefert (v214) */, kb = !!(K.ex[it.id] && K.ex[it.id].bw), hist = lHist(it.id), last = hist[hist.length - 1], st = exStep(hist, it.id), ab = exAbfall(hist), ku = exKurve(hist), fuehrt = !it.sets.slice(0, j).some(q => q.w === it.sets[j].w);
   /* ae = geschafft, dazu die Reserve ab der zweiten (wdhEff): 10 mit 3 in Reserve zählt wie 12 */
   const res = sj.x || 0, ae = wdhEff([a[0], a[1], res]), plan = sj.er != null && sj.ew === sj.w ? +sj.er : 0, rm = rm1(a[0] + bw, ae, ku), ohne = !a[0] && !bw && !kb;
   it.sets.forEach((s, k) => {
@@ -4668,7 +4686,7 @@ const lNum = s => { const w = dec(s.w), n = Math.round(Number(String(s.r).replac
 /* Rekord im laufenden Training: Die abgehakten Sätze liegen über jeder früheren Einheit (vor heute). q = Vergleichswert, j = der Satz, der ihn bringt. */
 function lRek(it) {
   const bw = exBw(it.id, Lw.date), sets = it.sets.filter(s => s.done).map(lNum).filter(q => q[1]), q = recOf(sets, kHist(it.id).filter(x => x.d < Lw.date), bw);
-  return q ? { q, j: it.sets.findIndex(s => { const o = lNum(s); return s.done && Math.abs((q.w ? rm1(o[0] + bw, o[1]) : o[1]) - q.v) < 1e-9; }) } : null;
+  return q ? { q, j: it.sets.findIndex(s => { const o = lNum(s); return s.done && Math.abs((q.w ? e1(o[0] + bw, o[1]) : o[1]) - q.v) < 1e-9; }) } : null;
 }
 /* Übung überspringen (v140, sein Wunsch 27.11.: „füge Option hinzu, Übung während Training zu skippen“): it.sk = 1 im laufenden Training. Sie zählt dann als fertig (nichts mehr offen),
    die App geht zur nächsten offenen Übung, abgehakte Sätze bleiben und werden gespeichert, offene nicht. „Doch machen“ nimmt es zurück. */
@@ -4699,7 +4717,7 @@ function paintL() {
     return !s.done || !l || !q[1] ? ['', ''] : q[0] > l[0] ? [m((Math.round((q[0] - l[0]) * 100) / 100).toLocaleString('de-DE')), ''] : q[0] === l[0] && q[1] > l[1] ? ['', m(q[1] - l[1])] : ['', '']; };
   /* Spalte 1RM: das geschätzte Maximum des Satzes; grün am Satz, der heute der Rekord ist */
   /* nach dem Abhaken: 1RM grün oder rot gegen denselben Satz beim letzten Mal (v200, seit v202 nur Farbe), Rekord golden mit Pokal (v203) */
-  const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done ? satzK(satzP(q, j, diL, last)) : '') + '">' + rmText(rm1(q[0] + bwL, q[1])) + (rek && rek.j === j ? POKAL : '') + '</span>'; };
+  const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done ? satzK(satzP(q, j, diL, last)) : '') + '">' + rmText(e1(q[0] + bwL, q[1])) + (rek && rek.j === j ? POKAL : '') + '</span>'; };
   const pv = (s, j, f, was) => '<button type="button" class="pv" id="l-' + f + '" data-la="num" data-f="' + f + '" data-s="' + j + '" aria-label="' + esc(name) + ', Satz ' + (j + 1) + ', ' + was + ' ändern">' + val(s[f]) + '</button>';
   let h = '<div class="lx"><div class="lx-k"><div class="lx-n"><h3>' + dotHTML(exTrend(hist)) + '<span>' + esc(name) + '</span></h3>' +
     '<button type="button" class="lx-m" data-la="menu" aria-expanded="' + lMenu + '" aria-label="Sätze und Übung ändern">' + DOTS + '</button>' +
@@ -4896,10 +4914,10 @@ function openR(d) {
   const day = kDay(d), m = (K.meta || {})[d]; if (!day.length) return;
   let bes = 0, von = 0, rec = 0;
   const rows = day.map(x => {
-    const h = kHist(x.id).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id)) }, b = setsBesser(cur, h[h.length - 1]), r = !!recOf(x.sets, h, exBw(x.id, d)), dp = einDelta(cur, h[h.length - 1]), ew = kScore(x.sets, cur.bw);
+    const h = kHist(x.id).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id)) }, b = setsBesser(cur, h[h.length - 1]), r = !!recOf(x.sets, h, exBw(x.id, d)), dp = einDelta(cur, h[h.length - 1]), ew = einWert(cur) || { v: 0, w: false };
     bes += b.n; von += b.von; if (r) rec++;
     /* v202: links unter den Sätzen der Einheitswert, rechts der Vergleich mit dem letzten Mal in kg („Erste Einheit“ ohne Vergleich), darunter der Pokal (v203: Rekord als Zeichen ohne Wort) */
-    return '<li><button type="button" class="two" data-rs="' + esc(x.id) + '" aria-label="Verlauf von ' + esc(K.ex[x.id].n) + ' öffnen"><span class="l"><span>' + esc(K.ex[x.id].n) + '</span><small>' + setsText(x.sets) + ' · ' + (ew.w ? rmL() + ' ' + rmText(ew.v) + ' kg' : ew.v + ' Wdh') + '</small></span>' +
+    return '<li><button type="button" class="two" data-rs="' + esc(x.id) + '" aria-label="Verlauf von ' + esc(K.ex[x.id].n) + ' öffnen"><span class="l"><span>' + esc(K.ex[x.id].n) + '</span><small>' + setsText(x.sets) + ' · ' + (ew.w ? rmL() + ' ' + rmText(ew.v) + ' kg' : kg(ew.v) + ' Wdh') + '</small></span>' +
       (dp || b.n || r ? '<span class="r">' + (dp ? '<b class="' + dp.c + '">' + dp.t + '</b>' : '') + (b.n || r ? '<small class="up">' + (b.n ? b.n + ' besser' : '') + (r ? POKAL : '') + '</small>' : '') + '</span>' : '') + '</button></li>';
   }).join('');
   $('#rs-body').innerHTML = '<div class="sh-head"><div><h2 id="rs-title">' + esc((m && planName(m.plan)) || 'Training') + '</h2><p class="ls-t">' + dRow(d) + ' · gespeichert</p></div></div>' +
