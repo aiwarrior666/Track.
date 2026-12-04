@@ -53,6 +53,8 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, d
 ## Testen
 - Was neu zu prüfen ist, entscheidet das Plugin `ponytail`. Fallen und Werkzeuge der Testreihen: `BEREICHE.md`, „Testen“.
 - Vor jeder Veröffentlichung muss `node tests/alle.js` „Alle Tests stimmen“ melden (drei Reihen gleichzeitig, rund 3 Minuten; einzelne Reihe: `node tests/<reihe>.js`). Schlägt nur der zeitempfindliche Gesten-Test fehl: einzeln wiederholen.
+- Rechnungen mit Datum (Monat, Jahr, Fenster über Tage, laufender Zeitraum) zusätzlich an Grenztagen: `node tests/grenzen.js [reihe …]` (sieben Tage von Monatsende bis Schaltjahr, ohne Angabe `gym`).
+- Review (eigener, `/code-review`, Prüf-Agent): immer gegen die Prüfliste `REVIEW.md`. Nach neuer Rechnung oder neuem Datenmodell prüft zusätzlich ein frischer Agent: einer, bekommt nur Diff, `REVIEW.md` und diese Datei, nicht meine Begründung; rund 50 000–100 000 Tokens. Jeden Fund selbst nachprüfen. Vorher Zweck und Tokens nennen und sein Ja abwarten (sein Gedächtnis).
 
 ## Veröffentlichen
 - Zu Beginn prüfen, dass der Arbeitsordner auf dem Stand von `main` ist (`git fetch origin main`); sonst zuerst `main` holen.
