@@ -2360,7 +2360,7 @@ function renderWeight() {
   h += '<button type="button" class="' + (hasToday ? 'ghost center' : 'primary') + '" data-w="add">' + (hasToday ? 'Heutigen Eintrag ändern' : 'Heute eintragen') + '</button>';
   h += '<div class="figs on-bg">' +
     fig(rate == null ? '–' : signed(rate), 'kg', 'pro Woche') +
-    fig(signed(last.m - first.w), 'kg', 'seit ' + DF_SHORT.format(parseKey(first.k))) +
+    (all.length > 1 ? fig(signed(last.m - first.w), 'kg', 'seit ' + DF_SHORT.format(parseKey(first.k))) : '') +   // erst ab zwei Einträgen, sonst „0,0 kg seit heute“ (Audit 5.12.)
     '</div>';   // Ziel und Anzahl der Einträge stehen nicht noch einmal als Kachel da: Die Zielkarte und die Klappzeile „Einträge“ darunter sagen es schon
 
   const from = wRange === 'all' ? -Infinity : t0 - (Number(wRange) - 1);
@@ -2531,8 +2531,10 @@ const mdoc = y => mdocs[y] || (mdocs[y] = patchDoc(() => MY[y] || { tx: {} }, v 
 /* Beträge verbergen (v152, Einstellungen → Darstellung): Schaut jemand mit, stehen statt der Euro-Beträge Punkte da, überall, auch im Widget. Eingaben bleiben lesbar. */
 const verdeckt = () => E.diskret === 1;
 const eur0 = c => verdeckt() ? '•••' : Math.round(Math.abs(c) / 100).toLocaleString('de-DE');
+/* Betrag für ein Eingabefeld: nie verdeckt, sonst stünde „•••“ im Feld und Speichern schlüge fehl (Audit 5.12.) */
+const eurF = c => (Math.abs(c) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const eur = c => verdeckt() ? '••• €' : (Math.abs(c) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-const minus = c => Math.round(c / 100) < 0 ? '−' : '';
+const minus = c => c < 0 && Math.round(-c / 100) ? '−' : '';   // Zeichen nach dem, was eur0() zeigt: −0,50 € steht als „−1“, −0,49 € als „0“ (Audit 5.12.; Math.round(−0,5) ist −0)
 function parseEur(v) {
   let s = String(v).replace(/[^0-9.,]/g, '');
   if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
@@ -2628,7 +2630,7 @@ function laufSVG(ym, curYM) {
   if (hi - lo < 10000) hi = lo + 10000;
   const step = [2500, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000].find(x => x >= (hi - lo) / 3) || 10000000;
   lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
-  const X = d => L + d / max * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B), geld = v => (v < 0 ? '−' : '') + eur0(v);
+  const X = d => L + d / max * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B), geld = v => minus(v) + eur0(v);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Übrig im Lauf des Monats"' + scrubAttr(a.map((v, d) => [X(d), Y(v), (d ? d + '. ' + name : 'Anfang ' + name) + ' · ' + geld(v) + ' €'])) + '>';
   for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + geld(v) + '</text>';
   if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
@@ -2688,7 +2690,7 @@ function yearSVG(ms, hl) {
   const step = [2500, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000].find(x => x >= (hi - lo) / 3) || 10000000;
   lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const Y = v => T + (hi - v) / (hi - lo) * (VH - T - B), slot = (VW - L - R) / 12, bw = slot * 0.56, f = n => n.toFixed(1);
-  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Bilanz pro Monat"' + scrubAttr(ms.map((m, i) => m ? [L + slot * (i + 0.5), Math.min(Y(m.bal), Y(0)), MONTHS[i] + ' · ' + (m.bal < 0 ? '−' : '+') + eur0(m.bal) + ' €'] : null).filter(Boolean), 'balken') + '>';
+  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Bilanz pro Monat"' + scrubAttr(ms.map((m, i) => m ? [L + slot * (i + 0.5), Math.min(Y(m.bal), Y(0)), MONTHS[i] + ' · ' + (minus(m.bal) || '+') + eur0(m.bal) + ' €'] : null).filter(Boolean), 'balken') + '>';
   for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + (v < 0 ? '−' : '') + eur0(v) + '</text>';
   ms.forEach((m, i) => {
     const cx = L + slot * (i + 0.5);
@@ -2809,7 +2811,7 @@ function openM(mode, id, kind, date) {
   if (mode === 'budget') {
     const c = id && allCats().some(x => x[0] === id) ? id : CATS[0][0], cur = (MF.budgets || {})[c];
     mE = { mode: 'budget', id: null, kind: 'out', cat: c, every: 1 };
-    $('#m-amt').value = cur ? eur(cur).replace(' €', '') : '';
+    $('#m-amt').value = cur ? eurF(cur) : '';
     $('#m-roll').checked = !!(cur && (MF.roll || {})[c]);
     paintM();
     openDlg(mdlg);
@@ -2822,7 +2824,7 @@ function openM(mode, id, kind, date) {
     /* Eine Buchung mit Konto (aus der Zeit mit Vermögen) behält es beim Ändern */
     const k = hit ? hit.t.k : kind === 'in' ? 'in' : 'out';
     mE = { mode: 'tx', id: hit ? id : null, oldY: hit ? hit.y : null, kind: k, cat: hit && hit.t.c ? hit.t.c : 'essen', every: 1, more: false, t: hit ? hit.t.t || 0 : 0, acc: hit ? hit.t.acc || null : null };
-    $('#m-amt').value = hit ? eur(hit.t.a).replace(' €', '') : '';
+    $('#m-amt').value = hit ? eurF(hit.t.a) : '';
     $('#m-note').value = hit ? hit.t.n : '';
     $('#m-date').max = tk;
     $('#m-date').value = hit ? hit.t.d : isKey(date) ? date : mYM === curYM ? tk : keyOf(new Date(+mYM.slice(0, 4), +mYM.slice(5), 0, 12));
@@ -2832,7 +2834,7 @@ function openM(mode, id, kind, date) {
     mE = { mode: 'fixed', id: f ? id : null, kind: f ? f.kind : kind === 'in' ? 'in' : 'fix', cat: 'essen', every: f ? f.every : 1, to: f ? f.to : null, acc: f ? f.acc || null : null, day: f ? f.day || null : null };
     $('#m-name').value = f ? f.name : '';
     $('#m-name').placeholder = mE.kind === 'in' ? 'z. B. Gehalt' : 'z. B. Miete';
-    $('#m-amt').value = f ? eur(f.amount).replace(' €', '') : '';
+    $('#m-amt').value = f ? eurF(f.amount) : '';
     $('#m-from').value = f ? f.from : mYM;
     if (f) {
       $('#m-del').hidden = false; $('#m-del').textContent = 'Ganz löschen, auch aus früheren Monaten';
@@ -2852,7 +2854,7 @@ $('#m-cat').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   if (b.dataset.c === '__new') { mE.newCat = !mE.newCat; paintM(); if (mE.newCat) $('#m-catnew').focus(); return; }
   if (b.dataset.c === '__more') mE.more = !mE.more; else mE.cat = b.dataset.c;
-  if (mE.mode === 'budget' && b.dataset.c !== '__more') { const cur = (MF.budgets || {})[mE.cat]; $('#m-amt').value = cur ? eur(cur).replace(' €', '') : ''; $('#m-roll').checked = !!(cur && (MF.roll || {})[mE.cat]); }
+  if (mE.mode === 'budget' && b.dataset.c !== '__more') { const cur = (MF.budgets || {})[mE.cat]; $('#m-amt').value = cur ? eurF(cur) : ''; $('#m-roll').checked = !!(cur && (MF.roll || {})[mE.cat]); }
   paintM();
 });
 /* Eigene Kategorie anlegen und gleich auswählen */
@@ -3062,7 +3064,7 @@ function tMonthHTML(all, curYM) {
   const list = all.filter(r => r.d.slice(0, 7) === tYM), g = tAgg(list), name = MONTHS[+tYM.slice(5) - 1];
   const prevYM = ymOfIdx(ymIdx(tYM) - 1), gp = tAgg(all.filter(r => r.d.slice(0, 7) === prevYM));
   const tag = vglTag(prevYM), bis = all.filter(r => r.d.slice(0, 7) === prevYM && +r.d.slice(8) <= tag);
-  let h = navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + tHero('Gelaufen im ' + name, g).replace('</section>', tYM === curYM && gp.n ? vglSub((g.m - tAgg(bis).m) / 1000, 0.05, v => kg(v) + ' km', 'bis zum ' + tag + '. ' + MONTHS[+prevYM.slice(5) - 1]) + '</section>' : '</section>') + (E.cZiel && tYM <= curYM ? zielHTML(g.m / 1000, E.cZiel, kmZ, tYM === curYM) : '');
+  let h = navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + tHero('Gelaufen im ' + name, g).replace('</section>', tYM === curYM && gp.n ? vglSub((g.m - tAgg(bis).m) / 1000, 0.05, v => kg(v) + ' km', 'bis zum ' + tag + '. ' + MONTHS[+prevYM.slice(5) - 1]) + '</section>' : '</section>') + (E.cZiel && (tYM === curYM || tYM < curYM && g.n) ? zielHTML(g.m / 1000, E.cZiel, kmZ, tYM === curYM) : '');
   /* Seit v159 kein großer Knopf „Lauf eintragen“ mehr (sein Wort: „räume Cardio auf“). Seit v213 ohne Plus oben: eine Zeile „Lauf eintragen“ zuerst in der Klappzeile „Läufe“, die deshalb immer dasteht. */
   /* Reihenfolge wie in den anderen Bereichen: Zahl, Kennzahlen des Monats, Graph, darunter die Klappzeilen (letzter Lauf im Vergleich, Läufe des Monats).
      Die Effizienz im Schnitt trägt ihr Plus oder Minus zum Vormonat. */
@@ -3142,9 +3144,10 @@ const tdlg = $('#tsheet');
 let tEdit = null;
 const dec = v => { const s = String(v).trim().replace(',', '.').replace(/[^0-9.]/g, ''); return s === '' ? NaN : parseFloat(s); };
 function readT() {
-  const km = dec($('#t-km').value);
+  const km = dec($('#t-km').value), r = tEdit && T.runs[tEdit];
   const min = Math.max(0, Math.round(Number($('#t-min').value) || 0)), sec = Math.max(0, Math.round(Number($('#t-sec').value) || 0));
-  return { m: isFinite(km) ? Math.round(km * 1000) : 0, s: min * 60 + sec, sec, hr: Math.round(Number($('#t-hr').value) || 0) };
+  /* Unveränderte Strecke bleibt auf den Meter (Audit 5.12.): Das Feld zeigt zwei Stellen, aus 10.037 m würden sonst 10.040 m */
+  return { m: r && $('#t-km').value === kmf(r.m) ? r.m : isFinite(km) ? Math.round(km * 1000) : 0, s: min * 60 + sec, sec, hr: Math.round(Number($('#t-hr').value) || 0) };
 }
 function paintCalc() {
   const v = readT(), el = $('#t-calc');
@@ -3571,7 +3574,7 @@ function kTiles(s, pre) {
     if (k === 'woche') {
       const y = +pre.slice(0, 4), lang = pre.length === 4 ? (new Date(y, 1, 29).getDate() === 29 ? 366 : 365) : new Date(y, +pre.slice(5), 0).getDate();
       const tage = tk.slice(0, pre.length) === pre ? (pre.length === 4 ? Math.round((parseKey(tk) - new Date(y, 0, 1, 12)) / 864e5) + 1 : +tk.slice(8)) : lang;
-      return fig(ds.length ? (ds.length / Math.max(1, tage / 7)).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '–', '', 'pro Woche');
+      return fig(ds.length ? proWoche(ds.length, tage) : '–', '', 'pro Woche');
     }
     const n = ds.reduce((a, d) => a + kDay(d).reduce((b, x) => b + x.sets.length, 0), 0);
     return fig(String(n), '', 'Sätze');
@@ -3685,7 +3688,7 @@ function kYearHTML(curYM) {
   if (!s.n) return h;
   h += kTiles(s, y) + kNote(s, y) + kTempoNote(s);
   h += jahrStatHTML('kstat', kStat(), KSTAT, i => { const q = per[i], pre = y + '-' + pad(i + 1);
-    return { n: q.n, dur: q.dur / 3600, rek: q.n ? kRek(pre) : 0, bes: q.cmp ? q.bes : 0, p: q.pv == null ? null : q.pv * 100 }; }, tYear === +curYM.slice(0, 4) ? +curYM.slice(5) - 1 : -1, y);
+    return { n: q.n, dur: q.dur / 3600, rek: kStat() === 'rek' && q.n ? kRek(pre) : 0, bes: q.cmp ? q.bes : 0, p: q.pv == null ? null : q.pv * 100 }; }, tYear === +curYM.slice(0, 4) ? +curYM.slice(5) - 1 : -1, y);
   return h + '<div class="folds">' + foldHTML('gymMonate', 'Monate', '', per.filter(q => q.n).length, per.map((q, i) => q.n ? '<li><button type="button" class="two" data-t="goto" data-ym="' + y + '-' + pad(i + 1) + '" aria-label="' + MONTHS[i] + ' öffnen">' +
     '<span class="l"><span>' + MONTHS[i] + '</span><small>' + q.n + (q.n === 1 ? ' Einheit' : ' Einheiten') + (q.dur >= 60 ? ' · ' + fmtHM(q.dur) : '') + '</small></span>' + (q.p ? '<b class="' + q.p.c + '">' + q.p.t + '</b>' : '') + '</button></li>' : '').reverse().join('')) + '</div>';
 }
@@ -3778,9 +3781,11 @@ function calFirst(mode) {
   if (mode === 'money') for (const y in MY) for (const id in MY[y].tx) if (MY[y].tx[id]) take(MY[y].tx[id].d);
   return f;
 }
+/* Einheiten pro Woche, gleich in Kachel und Kalender (Audit 5.12.: dort 2 gegen 2,8): die erste Woche zählt ganz, sonst hieße eine Einheit am 1. „7 pro Woche“ */
+const proWoche = (n, tage) => (n / Math.max(1, tage / 7)).toLocaleString('de-DE', { maximumFractionDigits: 1 });
 function calSum(mode, ym, g, b, span, t) {
   const n = (c, one, many) => c + ' ' + (c === 1 ? one : many);
-  if (mode === 'gym') return n(g, 'Einheit', 'Einheiten') + (g ? ' · ' + kg(g / span * 7) + ' pro Woche' : '');
+  if (mode === 'gym') return n(g, 'Einheit', 'Einheiten') + (g ? ' · ' + proWoche(g, span) + ' pro Woche' : '');
   if (mode === 'cardio') { const rs = tRuns().filter(r => r.d.slice(0, 7) === ym), a = tAgg(rs); return n(a.n, 'Lauf', 'Läufe') + (a.n ? ' · ' + kg(a.m / 1000) + ' km' : ''); }
   if (mode === 'weight') return n(b, 'Eintrag', 'Einträge');
   if (mode === 'money') return eur0(mSum(ym).flex) + ' € flexible Ausgaben';
@@ -4903,8 +4908,11 @@ $('#lform').addEventListener('submit', e => {
   });
   if (Lw.re) { const old = K.log[Lw.date] || {}; for (const id in old) if (!(id in day)) day[id] = null; }   // weitertrainiert: Was nicht mehr dabei ist, geht aus der Einheit
   if (!n) { const x = $('#l-err'); x.textContent = 'Hake mindestens einen Satz ab. Wenn du nichts speichern willst, verwirf das Training.'; x.hidden = false; return; }
-  const q = { log: {}, meta: {}, live: null };
-  q.log[Lw.date] = day; q.meta[Lw.date] = { dur: Math.round((Date.now() - Lw.start) / 1000), plan: Lw.plan };
+  const q = { log: {}, meta: {}, live: null }, vor = !Lw.re && kDay(Lw.date).length ? (K.meta || {})[Lw.date] || {} : null;
+  /* Zweites Training am selben Tag (Audit 5.12.): Sätze hängen sich an die schon gespeicherten derselben Übung, die Dauer zählt zusammen (wie beim Import aus Alpha Progression).
+     Ein Tag kennt einen Plan: Der neue gilt, ohne Plan bleibt der alte. Bis dahin ersetzte das zweite Training Sätze, Dauer und Plan des ersten. */
+  if (vor) for (const id in day) { const alt = K.log[Lw.date][id]; if (alt) day[id] = alt.concat(day[id]); }
+  q.log[Lw.date] = day; q.meta[Lw.date] = { dur: Math.round((Date.now() - Lw.start) / 1000) + (vor ? vor.dur || 0 : 0), plan: Lw.plan || (vor ? vor.plan || null : null) };
   if (Lw.plan && K.aus[Lw.date] && K.aus[Lw.date][Lw.plan]) { q.aus = {}; q.aus[Lw.date] = {}; q.aus[Lw.date][Lw.plan] = null; }   // heute erst übersprungen, dann doch trainiert
   const tagL = Lw.date;
   Lw = null; kdoc.patch(q);
@@ -5333,7 +5341,7 @@ function openA(m) {
   aM = m; const b = workSum(workMon(m)), ab = rvAb(b), g = N.work.got[m], z = c => eur(c).replace(' €', '');
   $('#as-title').textContent = 'Abrechnung ' + MONTHS[+m.slice(5) - 1];
   $('#a-soll').innerHTML = kvRow('Verdienst', z(b), '€') + kvRow('Rentenversicherung', '−' + z(ab), '€', rvT()) + kvRow('Soll aufs Konto', z(b - ab), '€');
-  $('#a-got').value = g != null ? z(g) : ''; $('#a-got').placeholder = z(b - ab);
+  $('#a-got').value = g != null ? eurF(g) : ''; $('#a-got').placeholder = eurF(b - ab);
   $('#a-err').hidden = true; $('#a-del').hidden = g == null;
   aCalc(); openDlg(adlg); fokus($('#a-got'));
 }
@@ -6366,9 +6374,15 @@ function importData(d) {
   patchW(w);
   mfdoc.patch(stripNull(normMF(d.MF)));
   if (d.MY && typeof d.MY === 'object') for (const y in d.MY) if (/^\d{4}$/.test(y)) mdoc(y).patch(stripNull(normMY(d.MY[y])));
-  tdoc.patch(stripNull(normT(d.T)));
+  /* Läufe (Audit 5.12.): Nach einer neuen Installation holt die App die Läufe der letzten 30 Tage frisch aus Health, unter neuer Kennung. Kannte die Sicherung diesen Health-Lauf
+     (hk) und hat ihn nicht unter derselben Kennung, gilt ihre Fassung (mit Art, geändert oder gelöscht): Der frisch geholte geht weg, sonst stünde er doppelt da. */
+  const tt = stripNull(normT(d.T)), dr = (d.T && d.T.runs) || {};
+  tRuns().forEach(r => { if (r.h && tt.hk[r.h] && !(r.id in dr)) tt.runs[r.id] = null; });
+  tdoc.patch(tt);
   const kk = stripNull(normK(d.K)); delete kk.live;
   gleicheNamen(kk);
+  /* Was die Sicherung als gelöscht führt (null), bleibt gelöscht, auch wenn der erste Start es aus start-gym schon angelegt hat (Audit 5.12.); nach gleicheNamen, das nur Werte kennt */
+  ['ex', 'plans'].forEach(g => { const q = d.K && d.K[g]; if (q && typeof q === 'object') for (const id in q) if (q[id] === null && (K[g] || {})[id] && !(kk[g] || {})[id]) (kk[g] = kk[g] || {})[id] = null; });
   kdoc.patch(kk);
   const nn = stripNull(normN(d.N)); gleicheZeiten(nn);
   ndoc.patch(nn);
@@ -6388,13 +6402,13 @@ function importData(d) {
    Pläne: Der Plan des jüngsten Trainings ist der aktuelle; je „Tag n“ wird sein jüngstes Training zum Plan (Übungen und Zahl der Sätze), in der Reihenfolge der Tage.
    Zweimal derselbe Name bekommt A und B („Torso A“, „Torso B“). Tage mit „Sauna“ im Namen werden kein Plan (sein Wunsch: nur Torso A, Extremitäten, Torso B). */
 const istAlpha = t => /^"[^"\n]*";"\d{4}-\d\d-\d\d \d+:\d\d Uhr"/.test(t);
-function alphaK(text) {
+function alphaK(text, pf = '') {   // pf: Vorsilbe der Kennungen; beim Einlesen eindeutig, sonst träfen ap1… seine vorhandenen Übungen (Audit 5.12.)
   const OHNE = ['Sauna', 'Rest', 'Laufen', 'Sprinten', 'Fahrrad'], zeilen = text.split(/\r?\n/).map(l => l.trim());
   const felder = l => l.split('";"').map(x => x.replace(/^"|"$/g, '')), kopf = l => { const m = /^"\d+\. (.*)"$/.exec(l); return m ? m[1].split(' · ') : null; };
   const geraete = {}; zeilen.forEach(l => { const k = kopf(l); if (k) { const g = geraete[k[0]] = geraete[k[0]] || {}; g[k[1] || ''] = (g[k[1] || ''] || 0) + 1; } });   // Name → Gerät → Zahl der Trainings
   const nameVon = k => { const g = geraete[k[0]], alle = Object.keys(g), oft = alle.filter(x => g[x] >= 3); return alle.length > 1 && k[1] && !(oft.length === 1 && oft[0] === k[1]) ? k[0] + ' ' + k[1] : k[0]; };
   const ex = {}, ids = {}, ziele = {}, koerper = {}, alle = [];   // alle = Trainings, das jüngste zuerst (so steht es in der Datei)
-  const idVon = k => { const n = nameVon(k).slice(0, 60); if (!ids[n]) { ids[n] = 'ap' + (Object.keys(ids).length + 1); ex[ids[n]] = { n }; if (k[1] === 'Körpergewicht') koerper[ids[n]] = 0; } return ids[n]; };
+  const idVon = k => { const n = nameVon(k).slice(0, 60); if (!ids[n]) { ids[n] = 'ap' + pf + (Object.keys(ids).length + 1); ex[ids[n]] = { n }; if (k[1] === 'Körpergewicht') koerper[ids[n]] = 0; } return ids[n]; };
   const dauer = t => { let m = /^(\d+):(\d+) Std\.$/.exec(t); if (m) return (+m[1] * 60 + +m[2]) * 60; m = /^(\d+) Min\.$/.exec(t); if (m) return +m[1] * 60; m = /^(\d+) Std\.$/.exec(t); return m ? +m[1] * 3600 : 0; };
   let tr = null, ue = null, zaehlt = false;
   zeilen.forEach(l => {
@@ -6424,7 +6438,7 @@ function alphaK(text) {
   reihe.forEach(g => { oft[tage[g].n] = (oft[tage[g].n] || 0) + 1; });
   reihe.forEach((g, i) => {
     const t = tage[g], nr = lauf[t.n] = (lauf[t.n] || 0) + 1;
-    plans[tagPlan[g] = 'app' + (i + 1)] = { n: (oft[t.n] > 1 ? t.n + ' ' + 'ABCDEFGH'.charAt(nr - 1) : t.n).slice(0, 40), items: t.ue.filter(u => u.sets.length).map(u => ({ id: u.id, sets: Math.min(10, u.sets.length) })), o: i + 1 };
+    plans[tagPlan[g] = 'app' + pf + (i + 1)] = { n: (oft[t.n] > 1 ? t.n + ' ' + 'ABCDEFGH'.charAt(nr - 1) : t.n).slice(0, 40), items: t.ue.filter(u => u.sets.length).map(u => ({ id: u.id, sets: Math.min(10, u.sets.length) })), o: i + 1 };
   });
   /* Einheiten: je Tag eine */
   const log = {}, meta = {};
@@ -6447,7 +6461,7 @@ $('#bk-file').addEventListener('change', e => {
   rd.onload = () => {
     const t = String(rd.result).replace(/^\uFEFF/, '');
     if (istAlpha(t)) {
-      const k = alphaK(t), n = Object.keys(k.log).length, p = Object.keys(k.plans).map(id => k.plans[id].n);
+      const k = alphaK(t, Date.now().toString(36) + '-'), n = Object.keys(k.log).length, p = Object.keys(k.plans).map(id => k.plans[id].n);
       if (!n) return setBk('In dieser Datei aus Alpha Progression steht kein Training mit Gewicht und Wiederholungen.');
       importData({ app: 'takt', K: k });
       return setBk(n + (n === 1 ? ' Einheit' : ' Einheiten') + ' aus Alpha Progression übernommen' + (p.length ? ', dazu ' + (p.length === 1 ? 'der Plan ' : 'die Pläne ') + p.join(', ') : '') + '. Du findest alles unter Training → Gym.');
@@ -6952,14 +6966,18 @@ function healthGewichte(list) {
     p.entries[x.d] = kgW; n++;
   });
   try { localStorage.setItem('takt.hgw', JSON.stringify(seen.slice(-300))); } catch (e) {}
+  if (n) { const t = hgwTage(); Object.assign(t, p.entries); try { localStorage.setItem('takt.hgwTag', JSON.stringify(t)); } catch (e) {} }
   if (n) { patchW(p); renderWeight(); renderHome(); }
   return n;
 }
 /* Gewichte für Apple Health (im Stand als gw: Tag → kg, die letzten 90 Tage). Die iPhone-App schreibt, was sich geändert hat, und löscht dort, was hier gelöscht wurde. */
+/* Tage, deren Gewicht aus Health kam (Tag → kg, takt.hgwTag): Sie gehen nicht als eigener Eintrag zurück, sonst stünde die Waage dort doppelt (Audit 5.12.). Ändert er den Wert, ist es seiner. */
+const hgwTage = () => { try { const t = JSON.parse(localStorage.getItem('takt.hgwTag') || '{}'); return t && typeof t === 'object' && !Array.isArray(t) ? t : {}; } catch (e) { return {}; } };
 function hGw() {
-  if (hInfo.health !== 'an' || E.hgw === 0) return {};
-  const ab = keyOf(addDays(parseKey(todayKey()), -89)), gw = {};
-  wList().forEach(x => { if (x.k >= ab) gw[x.k] = x.w; });
+  /* Ohne Daten nichts schicken (Audit 5.12.): Eine leere Liste ließe die iPhone-App alle Gewichte von Track. in Health löschen, nach einem verlorenen Speicher die letzte Kopie */
+  if (hInfo.health !== 'an' || E.hgw === 0 || !hatDaten()) return {};
+  const ab = keyOf(addDays(parseKey(todayKey()), -89)), gw = {}, aus = hgwTage();
+  wList().forEach(x => { if (x.k >= ab && aus[x.k] !== x.w) gw[x.k] = x.w; });
   return { gw };
 }
 /* Laufendes Training auf dem Sperrbildschirm (iPhone-App ab 2.0, Live-Aktivität): nach jedem Speichern, nur wenn sich etwas geändert hat.

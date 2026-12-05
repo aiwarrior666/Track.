@@ -4,7 +4,7 @@ const path = require('path');
 
 const APP = 'file://' + path.resolve(__dirname, '..', 'index.html');
 /* Alle Testreihen in der Reihenfolge, in der alle.js (und am.js mit vorgetäuschtem Datum) sie laufen lässt */
-const REIHEN = ['ablauf', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'notizen', 'arbeit', 'finanzen', 'gym', 'bereiche', 'einstellungen', 'termine', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio', 'iphone2'];
+const REIHEN = ['ablauf', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'notizen', 'arbeit', 'finanzen', 'gym', 'bereiche', 'einstellungen', 'termine', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio', 'iphone2', 'audit'];
 const pad = n => String(n).padStart(2, '0');
 /* Datum als YYYY-MM-DD, n Tage zurück */
 const tag = (n = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };

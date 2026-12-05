@@ -110,7 +110,8 @@ lauf(async () => {
   P.ok('Training bleibt dahinter offen', await page.evaluate(() => document.querySelector('#lsheet').open));
   await zahlWahl(page, '#l-w', '45'); await page.click('.lt-r .chk'); await page.click('#l-save'); await page.waitForTimeout(200); await page.click('#rs-ok');
   const d = await gespeichert(page);
-  P.ok('Training gespeichert: ein Satz mit 45 kg', !d.K.live && d.K.log[heute].a.length === 1 && d.K.log[heute].a[0][0] === 45, JSON.stringify(d.K.log[heute]));
+  /* Seit dem Audit 5.12.: Ein zweites Training am selben Tag hängt seine Sätze an die gespeicherten an (vorher ersetzte es sie) */
+  P.ok('Zweites Training heute: Satz 45 kg hängt an die drei von vorhin an', !d.K.live && d.K.log[heute].a.length === 4 && d.K.log[heute].a[3][0] === 45 && d.K.log[heute].a[0][0] === 44 && d.K.meta[heute].dur >= 2400 && d.K.meta[heute].plan === 'p', JSON.stringify(d.K.log[heute]));
 
   // --- Verschieben auf besondere Tage (zum Schluss, weil sich dabei die Einheiten des Vormonats ändern; der Bereich zeigt noch den Vormonat) ---
   await nachOben(page);
