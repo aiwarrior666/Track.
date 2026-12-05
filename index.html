@@ -848,7 +848,8 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
    Sie zählt ab dem letzten abgehakten Satz hoch; vor dem ersten Satz steht „Pause“. Sie ist kein Knopf. */
 .l-akt{display:flex;gap:8px}
 .l-akt .primary{flex:1;min-width:0}
-.l-rest{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:84px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--surface);color:var(--muted);font-family:var(--round);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:var(--rand-s)}
+/* Pausen-Uhr ohne Kasten (v224, sein Wort 5.12.: „ohne Box einfach in dem Feld hochzählen, gleiche Schriftart wie die Zahlen in den Boxen“): Schrift wie .lx .pv */
+.l-rest{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:84px;min-height:44px;padding:0 6px;color:var(--muted);font-family:var(--mono);font-size:18px;font-weight:400;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .l-rest.laeuft{color:var(--ink)}
 .ls-t{margin:2px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Kopf einer Übung im laufenden Training: Name mit Punkt (Trend), darunter das Ziel und, wenn es einen gibt, der Rekord von heute */
@@ -1807,7 +1808,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v223</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v224</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
