@@ -5341,7 +5341,7 @@ function openA(m) {
   aM = m; const b = workSum(workMon(m)), ab = rvAb(b), g = N.work.got[m], z = c => eur(c).replace(' €', '');
   $('#as-title').textContent = 'Abrechnung ' + MONTHS[+m.slice(5) - 1];
   $('#a-soll').innerHTML = kvRow('Verdienst', z(b), '€') + kvRow('Rentenversicherung', '−' + z(ab), '€', rvT()) + kvRow('Soll aufs Konto', z(b - ab), '€');
-  $('#a-got').value = g != null ? eurF(g) : ''; $('#a-got').placeholder = eurF(b - ab);
+  $('#a-got').value = g != null ? eurF(g) : ''; $('#a-got').placeholder = verdeckt() ? '' : eurF(b - ab);
   $('#a-err').hidden = true; $('#a-del').hidden = g == null;
   aCalc(); openDlg(adlg); fokus($('#a-got'));
 }
@@ -6376,13 +6376,14 @@ function importData(d) {
   if (d.MY && typeof d.MY === 'object') for (const y in d.MY) if (/^\d{4}$/.test(y)) mdoc(y).patch(stripNull(normMY(d.MY[y])));
   /* Läufe (Audit 5.12.): Nach einer neuen Installation holt die App die Läufe der letzten 30 Tage frisch aus Health, unter neuer Kennung. Kannte die Sicherung diesen Health-Lauf
      (hk) und hat ihn nicht unter derselben Kennung, gilt ihre Fassung (mit Art, geändert oder gelöscht): Der frisch geholte geht weg, sonst stünde er doppelt da. */
-  const tt = stripNull(normT(d.T)), dr = (d.T && d.T.runs) || {};
+  const tt = stripNull(normT(d.T)), dr = d.T && d.T.runs && typeof d.T.runs === 'object' ? d.T.runs : {};
   tRuns().forEach(r => { if (r.h && tt.hk[r.h] && !(r.id in dr)) tt.runs[r.id] = null; });
   tdoc.patch(tt);
   const kk = stripNull(normK(d.K)); delete kk.live;
   gleicheNamen(kk);
   /* Was die Sicherung als gelöscht führt (null), bleibt gelöscht, auch wenn der erste Start es aus start-gym schon angelegt hat (Audit 5.12.); nach gleicheNamen, das nur Werte kennt */
-  ['ex', 'plans'].forEach(g => { const q = d.K && d.K[g]; if (q && typeof q === 'object') for (const id in q) if (q[id] === null && (K[g] || {})[id] && !(kk[g] || {})[id]) (kk[g] = kk[g] || {})[id] = null; });
+  /* … aber nur, was hier noch nie benutzt wurde: Übungen ohne Satz, Pläne ohne Einheit (Prüfung 5.12.: sonst verschwänden neue Sätze aus der Anzeige) */
+  ['ex', 'plans'].forEach(g => { const q = d.K && d.K[g]; if (q && typeof q === 'object') for (const id in q) if (q[id] === null && (K[g] || {})[id] && !(kk[g] || {})[id] && !(g === 'ex' ? kHist(id).length : planLast(id))) (kk[g] = kk[g] || {})[id] = null; });
   kdoc.patch(kk);
   const nn = stripNull(normN(d.N)); gleicheZeiten(nn);
   ndoc.patch(nn);
@@ -6957,16 +6958,19 @@ function healthGewichte(list) {
   if (E.hgw === 0 || !Array.isArray(list)) return 0;
   let seen = []; try { seen = JSON.parse(localStorage.getItem('takt.hgw') || '[]'); } catch (e) {}
   if (!Array.isArray(seen)) seen = [];
-  const p = { entries: {} }, tk = todayKey(); let n = 0;
+  const p = { entries: {} }, tk = todayKey(), tage = hgwTage(); let n = 0, neuT = false;
   list.forEach(x => {
     const id = String((x && x.id) || '').slice(0, 40), kgW = Math.round(Number(x && x.kg) * 100) / 100;
-    if (!id || seen.includes(id) || !isKey(x.d) || x.d > tk || !(kgW >= 20 && kgW <= 400)) return;
+    if (!id || !isKey(x.d) || x.d > tk || !(kgW >= 20 && kgW <= 400)) return;
+    /* Steht der Wert der Waage schon da (früher übernommen, oder aus einer Sicherung), ist der Tag ihrer: nicht als eigener Eintrag zurück nach Health (Prüfung 5.12.) */
+    if (W.entries[x.d] === kgW && tage[x.d] !== kgW) { tage[x.d] = kgW; neuT = true; }
+    if (seen.includes(id)) return;
     seen.push(id);
     if (typeof W.entries[x.d] === 'number' || p.entries[x.d]) return;
     p.entries[x.d] = kgW; n++;
   });
   try { localStorage.setItem('takt.hgw', JSON.stringify(seen.slice(-300))); } catch (e) {}
-  if (n) { const t = hgwTage(); Object.assign(t, p.entries); try { localStorage.setItem('takt.hgwTag', JSON.stringify(t)); } catch (e) {} }
+  if (n || neuT) { Object.assign(tage, p.entries); try { localStorage.setItem('takt.hgwTag', JSON.stringify(tage)); } catch (e) {} if (!n) hSoon(); }   // nur neue Tage der Waage: Stand trotzdem schicken, damit die iPhone-App ihr Doppel in Health löscht
   if (n) { patchW(p); renderWeight(); renderHome(); }
   return n;
 }

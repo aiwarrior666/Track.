@@ -1,6 +1,7 @@
 // Korrekturen aus dem Ponytail-Audit vom 5.12.2026: je Fund der Fall, an dem er auftrat
 const { oeffnen, tag, gespeichert, bereich, pruefer, lauf } = require('./lib');
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
+const bereit = p => p.waitForFunction(() => (window.__post || []).some(o => o.art === 'bereit'), null, { timeout: 10000 });   // erst wenn die App ihre Hülle kennt, sonst geht info() verloren
 const einlesen = (p, datei, name = 's.json', typ = 'application/json') => p.setInputFiles('#bk-file', { name, mimeType: typ, buffer: Buffer.from(typeof datei === 'string' ? datei : JSON.stringify(datei)) }).then(() => p.waitForTimeout(300));
 
 lauf(async () => {
@@ -19,16 +20,26 @@ lauf(async () => {
 
   /* 2. Leere App schickt Health keine Gewichtsliste (sonst löscht die iPhone-App dort alles von Track.); 18. Gewicht der Waage geht nicht als eigener Eintrag zurück */
   const l = await oeffnen({ skript: huelle }), lp = l.page;
-  await lp.evaluate(() => window.TrackHuelle.info({ health: 'an' })); await lp.waitForTimeout(400);
+  await bereit(lp); await lp.evaluate(() => window.TrackHuelle.info({ health: 'an' })); await lp.waitForTimeout(400);
   const stL = await lp.evaluate(() => window.__post.filter(o => o.art === 'stand').pop());
   P.ok('leere App: kein gw im Stand', !!stL && !('gw' in stL), JSON.stringify(stL && stL.gw));
   await l.browser.close();
   const w = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W: { entries: { [tag(3)]: 81 } } }, skript: huelle }), wp = w.page;
-  await wp.evaluate(() => window.TrackHuelle.info({ health: 'an' }));
-  await wp.evaluate(d => window.TrackHuelle.gewichte([{ id: 'WAAGE-1', d, kg: 80.2 }]), tag(1)); await wp.waitForTimeout(500);
+  await bereit(wp); await wp.evaluate(() => window.TrackHuelle.info({ health: 'an' }));
+  await wp.waitForFunction(() => window.__post.some(o => o.art === 'stand' && o.gw), null, { timeout: 10000 }); await wp.evaluate(d => { window.__post = []; window.TrackHuelle.gewichte([{ id: 'WAAGE-1', d, kg: 80.2 }]); }, tag(1));
+  await wp.waitForFunction(() => window.__post.some(o => o.art === 'stand' && o.gw), null, { timeout: 10000 });   // auf den Stand nach der Übernahme warten
   const stW = await wp.evaluate(() => window.__post.filter(o => o.art === 'stand').pop());
   P.ok('Waage übernommen, im Stand nur das eigene Gewicht', (await gespeichert(wp)).W.entries[tag(1)] === 80.2 && JSON.stringify(stW.gw) === JSON.stringify({ [tag(3)]: 81 }), JSON.stringify(stW.gw));
   await w.browser.close();
+  /* … auch ein früher übernommener oder aus der Sicherung stammender Wert der Waage (Kennung schon gesehen) geht nicht zurück (Prüfung 5.12.) */
+  const w2 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W: { entries: { [tag(3)]: 81, [tag(1)]: 80.2 } } }, skript: huelle }), w2p = w2.page;
+  await w2p.evaluate(() => localStorage.setItem('takt.hgw', '["WAAGE-1"]')); await w2p.reload(); await w2p.waitForTimeout(300);   // Kennung schon gesehen (nicht im Init-Skript: das kam dem Laden der Testdaten in die Quere)
+  await bereit(w2p); await w2p.evaluate(() => window.TrackHuelle.info({ health: 'an' }));
+  await w2p.waitForFunction(() => window.__post.some(o => o.art === 'stand' && o.gw), null, { timeout: 10000 }); await w2p.evaluate(d => { window.__post = []; window.TrackHuelle.gewichte([{ id: 'WAAGE-1', d, kg: 80.2 }]); }, tag(1));
+  await w2p.waitForFunction(() => window.__post.some(o => o.art === 'stand' && o.gw), null, { timeout: 10000 });   // auf den Stand nach der Übernahme warten
+  const stW2 = await w2p.evaluate(() => window.__post.filter(o => o.art === 'stand').pop());
+  P.ok('schon gesehener Wert der Waage: im Stand nur das eigene Gewicht', JSON.stringify(stW2.gw) === JSON.stringify({ [tag(3)]: 81 }), JSON.stringify(stW2.gw));
+  await w2.browser.close();
 
   /* 3. Wiederherstellen nach neuer Installation: der frisch aus Health geholte Lauf und derselbe aus der Sicherung (andere Kennung, gleiches h) stehen einmal da, mit Art */
   const r = await oeffnen({ skript: huelle }), rp = r.page, H = 'ABCD-1234', t = new Date(); t.setDate(t.getDate() - 2); t.setHours(8, 0, 0, 0);

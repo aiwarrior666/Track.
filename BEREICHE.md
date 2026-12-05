@@ -95,6 +95,8 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
   - Cardio, Gym-Einheiten und Budget zeigen nur den oben gewählten Monat; wachsende Listen ohne Monatswahl (Gewicht) werden nach Monaten gruppiert. Warum: Nichts darf mit der Zeit unübersichtlich werden.
 
 ## Datenmodell
+- Zwei Trainings an einem Tag (v220, Audit 5.12.): Sätze derselben Übung hängen sich an, die Dauer zählt zusammen, der Tag trägt den Plan des zweiten (ein Tag kennt einen Plan; die Runde hakt nur ihn ab). Bekannte Grenzen: über 20 Sätze je Übung und Tag kappt `normK`; der Dropsatz wird an der Stelle erkannt (`kDi`), nach dem Anhängen kann ein anderer Satz als Dropsatz gelten. Selten, bewusst so gelassen.
+- Gewichte der Waage aus Health (`takt.hgwTag`, Tag → kg, außerhalb von `takt.v1` wie `takt.hgw`): Tage, deren Wert von der Waage stammt, gehen nicht als Eintrag von Track. zurück nach Health.
 - Ein Eintrag `takt.v1` in `localStorage`: `{ S, LY, W, MF, MY, T, K, N }`.
   - `S` und `LY` (Routinen, seit v75 nur noch gespeichert und gesichert, nicht gezeigt): `S.routines` (je `id`, `name`, `minutes` 1 bis 600, `days` sieben Wahrheitswerte ab Montag, `created`), `S.running` ist immer `null`. `LY[Jahr][Datum][Routine] = { s, d }` (Sekunden, erledigt): Tagesprotokoll, läuft durch keine `norm…`-Funktion. `loadLocal()` verlangt `S.routines` als Liste: `S` darf im Speicher nicht fehlen.
   - `W` Gewicht: `entries` je Datum, `goal`, `goalFrom`.

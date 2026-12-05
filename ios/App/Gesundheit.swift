@@ -129,8 +129,8 @@ final class Gesundheit {
     private func neueTrainings(_ fertig: @escaping () -> Void) {
         guard let seit = Calendar.current.date(byAdding: .hour, value: -12, to: Date()) else { return fertig() }
         trainings(seit: seit) { ergebnis in
-            /* Gesperrt oder abgelehnt (Audit 5.12.): fertig() nicht melden, dann versucht Health es mit Abstand erneut. Vorher galt eine leere Liste als erledigt, die Frage nach dem Lauf kam nie. */
-            guard let liste = ergebnis else { return }
+            /* Gesperrt oder abgelehnt: trotzdem fertig() melden. Bleibt die Antwort dreimal aus, stellt Health die Meldungen im Hintergrund ganz ein (Prüfung 5.12.); der Lauf kommt beim Öffnen über die 30 Tage */
+            guard let liste = ergebnis else { return fertig() }
             self.reihe.async {
                 var schon = UserDefaults.standard.stringArray(forKey: self.gemeldet) ?? []
                 var neu = false
