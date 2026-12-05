@@ -2,7 +2,7 @@
 # Track. mit deiner Apple-ID über Xcode aufs iPhone bringen (ab 2.0). Nur so geht Apple Health: AltStore lässt die Freigabe beim Signieren weg.
 # Läuft auf deinem Mac im Terminal, das iPhone per Kabel oder im selben WLAN:
 #   bash ~/GitHub/Track./ios/mac.sh           installieren oder erneuern (Daten bleiben)
-#   bash ~/GitHub/Track./ios/mac.sh selbst    der Mac erneuert ab jetzt von selbst (jede Stunde nachsehen; installiert, wenn es eine neue iPhone-App gibt oder die Installation 4 Tage alt ist, und das iPhone erreichbar ist)
+#   bash ~/GitHub/Track./ios/mac.sh selbst    der Mac erneuert ab jetzt von selbst (jede Stunde nachsehen; installiert, wenn es eine neue iPhone-App gibt oder die Installation abgelaufen ist, und das iPhone erreichbar ist)
 #   bash ~/GitHub/Track./ios/mac.sh aus       das wieder abschalten
 #   bash ~/GitHub/Track./ios/mac.sh xcode     nur das Projekt erzeugen und in Xcode öffnen (bauen dort mit ▶)
 # Mit kostenloser Apple-ID läuft Track. nach 7 Tagen ab, mit dem Entwickler-Konto nach einem Jahr; erneuern = dieses Skript noch einmal.
@@ -38,7 +38,7 @@ if [ "$WAS" = "selbst" ]; then
 PLIST
   launchctl bootout "gui/$(id -u)" "$AUFGABE" 2>/dev/null || true
   launchctl bootstrap "gui/$(id -u)" "$AUFGABE"
-  sag "Eingerichtet: Der Mac sieht jede Stunde nach und installiert Track., sobald es eine neue iPhone-App gibt oder die Installation 4 Tage alt ist, und das iPhone erreichbar ist (Kabel oder selbes WLAN)."
+  sag "Eingerichtet: Der Mac sieht jede Stunde nach und installiert Track., sobald es eine neue iPhone-App gibt oder die Installation abgelaufen ist, und das iPhone erreichbar ist (Kabel oder selbes WLAN)."
   sag "Protokoll: ~/Library/Logs/track-erneuern.log"
   exit 0
 fi
@@ -54,12 +54,14 @@ fi
 xcode-select -p 2>/dev/null | grep -q "Xcode" || stopp "Xcode fehlt. Lade es aus dem App Store, öffne es einmal und stimme zu. Danach: sudo xcode-select -s /Applications/Xcode.app"
 # Neuester Stand von GitHub (nur wenn nichts von Hand geändert ist)
 if git -C .. rev-parse --git-dir > /dev/null 2>&1; then git -C .. pull --ff-only -q 2>/dev/null || echo "Hinweis: konnte den neuesten Stand nicht holen, baue mit dem vorhandenen."; fi
-# Stand der iPhone-App: letzter Commit unter ios/ (ohne dieses Skript). still (Aufruf von launchd) installiert nur, wenn er neu ist oder die letzte Installation 4 Tage alt ist;
-# ohne iPhone in Reichweite endet es still. Bis 3.12.2026 nur nach Alter: Eine neue iPhone-App kam erst nach bis zu 4 Tagen an.
+# Stand der iPhone-App: letzter Commit unter ios/ (ohne dieses Skript). still (Aufruf von launchd) installiert nur, wenn er neu ist oder die Installation abgelaufen ist
+# (~/.track/bis; fehlt die Datei, nach 4 Tagen). Früher erneuern bringt nichts: Apple gibt bis zum Ablauf dasselbe Profil aus (5.12.2026 bestätigt).
+# Ohne iPhone in Reichweite endet es still.
 STAND=$(git -C "$HIER" log -1 --format=%H -- . ':(exclude)mac.sh' 2>/dev/null || true)
 if [ "$WAS" = "still" ]; then
   ZULETZT=$(cat "$ORDNER/zuletzt" 2>/dev/null || echo 0)
-  if [ $(( $(date +%s) - ZULETZT )) -lt 345600 ] && [ "$STAND" = "$(cat "$ORDNER/stand" 2>/dev/null)" ]; then echo "Keine neue iPhone-App, Installation jünger als 4 Tage: nichts zu tun."; exit 0; fi
+  ENDE=$(cat "$ORDNER/bis" 2>/dev/null || echo $(( ZULETZT + 345600 )))
+  if [ "$(date +%s)" -lt "$ENDE" ] && [ "$STAND" = "$(cat "$ORDNER/stand" 2>/dev/null)" ]; then echo "Keine neue iPhone-App, Installation läuft bis $(date -r "$ENDE" '+%d.%m. %H:%M'): nichts zu tun."; exit 0; fi
 fi
 XCODEGEN=$(command -v xcodegen || true)
 if [ -z "$XCODEGEN" ] && [ -x "$ORDNER/xcodegen/bin/xcodegen" ]; then XCODEGEN="$ORDNER/xcodegen/bin/xcodegen"; fi
@@ -149,17 +151,6 @@ if 'de.trackapp.track' in p.get('Name', ''):
 " 2>/dev/null
   done; return 0
 }
-# Profile von Track., die nicht mehr frisch sind (unter 6 Tagen Rest), vor dem Bauen wegräumen (5.12.: Xcode nahm das Profil vom 30.11. wieder, die neue Installation lief trotzdem nach 7 Tagen ab)
-profileAlt() {
-  for f in "$PROFILE"/*.mobileprovision; do [ -f "$f" ] || continue
-    security cms -D -i "$f" 2>/dev/null | /usr/bin/python3 -c "
-import plistlib, sys, datetime
-p = plistlib.loads(sys.stdin.buffer.read())
-sys.exit(0 if 'de.trackapp.track' in p.get('Name', '') and p['ExpirationDate'] - datetime.datetime.utcnow() < datetime.timedelta(days=6) else 1)
-" 2>/dev/null && rm -f "$f"
-  done; return 0
-}
-profileAlt
 bauen() {
   xcodebuild -project Track.xcodeproj -scheme Track -configuration Release -destination "id=$UDID" -derivedDataPath build/mac \
     -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
@@ -204,7 +195,13 @@ xcrun devicectl device install app --device "$GERAET" "$APP" > "$ORDNER/install.
 date +%s > "$ORDNER/zuletzt"
 [ -n "$STAND" ] && echo "$STAND" > "$ORDNER/stand"
 [ "$UDID" != "-" ] && echo "$UDID" > "$ORDNER/geraet"   # dieses iPhone ab jetzt merken (anderes: rm ~/.track/geraet)
-BIS=$(security cms -D -i "$APP/embedded.mobileprovision" 2>/dev/null | /usr/bin/python3 -c "import plistlib,sys; print(plistlib.loads(sys.stdin.buffer.read())['ExpirationDate'].strftime('%d.%m.%Y %H:%M'))" 2>/dev/null || echo "?")
+# Ablauf aus dem Profil (Apple gibt UTC an): Sekunden nach ~/.track/bis für still, Anzeige in Ortszeit
+read -r BISS BIS < <(security cms -D -i "$APP/embedded.mobileprovision" 2>/dev/null | /usr/bin/python3 -c "
+import plistlib, sys, datetime
+d = plistlib.loads(sys.stdin.buffer.read())['ExpirationDate'].replace(tzinfo=datetime.timezone.utc)
+print(int(d.timestamp()), d.astimezone().strftime('%d.%m.%Y_%H:%M'))" 2>/dev/null || echo "- ?")
+if [ "$BISS" != "-" ]; then echo "$BISS" > "$ORDNER/bis"; else rm -f "$ORDNER/bis"; fi
+BIS=${BIS//_/ }
 GESUND=$(codesign -d --entitlements - "$APP" 2>/dev/null | grep -c "healthkit" || true)
 sag "Fertig. Track. ist auf dem iPhone, gültig bis $BIS. Health: $([ "$GESUND" -gt 0 ] && echo ja || echo nein)."
 [ "$WAS" = "still" ] || echo "Beim ersten Mal: am iPhone Einstellungen → Allgemein → VPN & Geräteverwaltung → deine Apple-ID → Vertrauen. Von selbst erneuern: bash $HIER/mac.sh selbst"
