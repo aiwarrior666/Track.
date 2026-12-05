@@ -149,6 +149,17 @@ if 'de.trackapp.track' in p.get('Name', ''):
 " 2>/dev/null
   done; return 0
 }
+# Profile von Track., die nicht mehr frisch sind (unter 6 Tagen Rest), vor dem Bauen wegräumen (5.12.: Xcode nahm das Profil vom 30.11. wieder, die neue Installation lief trotzdem nach 7 Tagen ab)
+profileAlt() {
+  for f in "$PROFILE"/*.mobileprovision; do [ -f "$f" ] || continue
+    security cms -D -i "$f" 2>/dev/null | /usr/bin/python3 -c "
+import plistlib, sys, datetime
+p = plistlib.loads(sys.stdin.buffer.read())
+sys.exit(0 if 'de.trackapp.track' in p.get('Name', '') and p['ExpirationDate'] - datetime.datetime.utcnow() < datetime.timedelta(days=6) else 1)
+" 2>/dev/null && rm -f "$f"
+  done; return 0
+}
+profileAlt
 bauen() {
   xcodebuild -project Track.xcodeproj -scheme Track -configuration Release -destination "id=$UDID" -derivedDataPath build/mac \
     -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
