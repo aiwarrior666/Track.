@@ -410,8 +410,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .kv b{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:right}
 .kv b small{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:3px}
 .delta{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--muted);text-align:right}
-.up,.kv .delta.up,.kv .delta .up,.kv b .up,.tempo b.up{color:var(--good)}
-.down,.kv .delta.down,.kv .delta .down,.kv b .down,.tempo b.down{color:var(--danger)}
+.up,.kv .delta.up,.kv .delta .up,.kv b .up{color:var(--good)}
+.down,.kv .delta.down,.kv .delta .down,.kv b .down{color:var(--danger)}
 .entries .r{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none}
 .entries .r small{font-size:13px;font-weight:600;color:var(--muted)}
 .entries .r small.up{color:var(--good)}
@@ -565,8 +565,6 @@ button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100
 #x-stats,#x-recap{display:flex;flex-direction:column;gap:10px}
 #x-stats:empty,#x-recap:empty{display:none}
 /* Tempo einer Übung (v218): eine Zeile über den Kennzahlen */
-.tempo{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
-.tempo b{font-family:var(--mono);font-weight:400;color:var(--ink)}
 .primary[hidden]{display:none}
 .xh{display:flex;flex-direction:column;gap:8px}
 
@@ -1809,7 +1807,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v222</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v223</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3487,7 +3485,10 @@ function exJahr(mo, y) {
 /* Monat einer Übung als Text: Veränderung, „nach Pause“ oder nichts (erster Monat) */
 const monText = m => !m ? null : m.p != null ? pDelta(m.p) : m.pause ? { t: 'nach Pause', c: '' } : null;
 const nivText = m => kg(m.niv * 100) + ' %';
-const monWert = m => m.w ? 'Ø ' + rmL() + ' ' + kg(rmF(m.v)) + ' kg' : 'Ø ' + kg(m.v) + ' Wdh';
+/* Höchstes 1RM eines einzelnen Satzes (v223, sein Wort 5.12.: „1RM-Durchschnitt mir egal, höchstens das höchste 1RM jeweils clean“) in den Einheiten, deren Tag mit pre beginnt; ohne Gewicht 0.
+   Ersetzt den Ø-Wert des Monats in der Liste und in den Monaten des Jahres; im Blatt oben über alle Einheiten. */
+const rmMax = (hist, pre = '') => { let b = 0; hist.forEach(x => { if (x.d.slice(0, pre.length) === pre) x.sets.forEach(s => { if (s[0] + (x.bw || 0) > 0) b = Math.max(b, e1(s[0] + (x.bw || 0), s[1])); }); }); return b; };
+const maxText = v => v ? rmL() + ' max ' + rmText(v) + ' kg · ' : '';
 /* Einheitswert gegen die Einheit davor in Prozent (v205, sein Wort: „warum steht + kg? will da Prozent Verbesserung“; bis v204 „+0,4 kg ↑“). Ohne Gewicht die Wdh, ebenfalls in Prozent. */
 function einDelta(a, b) {
   if (!b) return { t: 'Erste Einheit', c: '' };
@@ -3592,8 +3593,8 @@ const kNote = (s, pre) => s.p ? '<p class="note" id="info-k-imp" hidden>Verbesse
   : 'dein Monatswert im ' + MONTHS[+pre.slice(5) - 1] + ' gegenüber dem ' + MONTHS[(+pre.slice(5) + 10) % 12] + '. Nach einem Monat Pause zählt die Übung nicht mit') +
   '. Monatswert = Schnitt deiner Einheiten der letzten 30 Tage am Monatsende, jede Einheit als Schnitt ihrer Sätze (geschätztes 1RM, ohne Dropsatz); im Schnitt über ' + s.np + (s.np === 1 ? ' Übung' : ' Übungen') + '.' +
   (pre.length === 4 ? '' : ' Niveau: dein Monat gegenüber deinem besten Monat davor.') + '</p>' : '';
-const kTempoNote = s => s.tp ? '<p class="note" id="info-k-tempo" hidden>Tempo: wie schnell du zulegst, in Prozent pro Monat, im Schnitt über ' + s.nt + (s.nt === 1 ? ' Übung' : ' Übungen') +
-  '. Je Übung eine Linie durch ihre Einheiten der sechs Wochen bis zum Ende des Zeitraums, im laufenden bis heute. Grau: unter 1 %.</p>' : '';
+const kTempoNote = s => s.tp ? '<p class="note" id="info-k-tempo" hidden>Tempo: wie schnell du gerade zulegst, in Prozent pro Monat, im Schnitt über ' + s.nt + (s.nt === 1 ? ' Übung' : ' Übungen') +
+  '. Mit dabei ist jede Übung mit mindestens drei Einheiten über zwei Wochen in den sechs Wochen bis zum Ende des Zeitraums; die übrigen kommen dazu, sobald sie so oft dran waren. Grau: unter 1 %.</p>' : '';
 const kHero = (label, n, sub) => '<section class="hero w-hero"><p class="date">' + label + '</p><h1><span class="num">' + n + '</span><span class="unit">' + (n === 1 ? 'Einheit' : 'Einheiten') + '</span></h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</section>';
 function setsText(sets) {
   const ws = sets.map(s => s[0]).filter((v, i, a) => a.indexOf(v) === i);
@@ -3674,7 +3675,7 @@ function kExListe() {
       tp = drin ? tempoD(exTempo(o.hist, perEnde(pre))) : null;   // v219: Tempo klein unter der Verbesserung, statt „im Monat“
 
     return '<li><button type="button" class="two" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + '</span><small>' +
-      (m ? monWert(m) + ' · Niveau ' + nivText(m) : o.last ? dRow(o.last.d) + ' · ' + setsText(o.last.sets) : 'noch nicht trainiert') + '</small></span>' +
+      (m ? maxText(rmMax(o.hist, pre)) + 'Niveau ' + nivText(m) : o.last ? dRow(o.last.d) + ' · ' + setsText(o.last.sets) : 'noch nicht trainiert') + '</small></span>' +
       (d || tp || m && m.rek ? '<span class="r">' + (d ? '<b class="' + d.c + '">' + d.t + '</b>' : '') + '<small>' + (m && m.rek ? '<span class="up">' + POKAL + '</span>' : '') +
         (tp ? (m && m.rek ? ' ' : '') + 'Tempo <span class="' + tp.c + '">' + tp.t + '</span>' : m && m.rek ? '' : when) + '</small></span>' : '') + '</button></li>';
   };
@@ -4363,7 +4364,7 @@ function exInfo(full) {
 function exFigsHTML(full) {
   if (!full.length) return '';
   const i = exInfo(full);
-  return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].kb ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(rmText(i.best), 'kg', rmL() + ' geschätzt') : fig(String(i.best), 'Wdh', 'Bestwert') + fig(i.dS ? i.dS.t : '–', '', 'seit Start')) +
+  return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].kb ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(rmText(rmMax(full)), 'kg', rmL() + ' max') : fig(String(i.best), 'Wdh', 'Bestwert') + fig(i.dS ? i.dS.t : '–', '', 'seit Start')) +
     fig(String(full.length), '', full.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
 }
 function exChartHTML(full, all) {
@@ -4398,7 +4399,7 @@ function exRecapHTML(full) {
   const tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–';
   if (!year) {   // Monat (v202): Veränderung oder „nach Pause“, Niveau, Monatswert; darunter die Einheiten
     const m = exMonat(mo, xYM);
-    h += '<div class="figs">' + fig(tx(monText(m)), '', 'Verbesserung') + fig(m ? (m.rek ? '<span class="gold">' + kg(m.niv * 100) + '</span>' : kg(m.niv * 100)) : '–', '%', 'Niveau' + (m && m.rek ? POKAL : '')) + fig(m ? kg(m.w ? rmF(m.v) : m.v) : '–', m && m.w ? 'kg' : 'Wdh', 'Ø ' + (m && m.w ? rmL() : 'Wdh')) + '</div>';
+    h += exMonFigs(full, xYM);
     return h + '<div class="xh">' + exRows(full).filter(o => o.x.d.slice(0, 7) === xYM).map(exCard).join('') + '</div>';
   }
   /* Jahr: letzter fertiger Monat gegen denselben im Vorjahr (exJahr), Linie der Monatswerte (leere Monate sind Lücken), dann die Monate; ein Tipp springt in den Monat */
@@ -4408,18 +4409,19 @@ function exRecapHTML(full) {
     seriesSVG(pts, wt ? q => kgn(Math.round(q * 10) / 10) : q => kg(q), wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Monatswerte der Übung', wt ? 'kg' : 'Wdh', ym => MONTHS[+ym.slice(5) - 1], MONTHS.map(n => n.slice(0, 3))) + '</div>';
   const yms = inP.map(x => x.d.slice(0, 7)).filter((m, i, a) => a.indexOf(m) === i).reverse();
   return h + '<ul class="entries">' + yms.map(ym => { const m = exMonat(mo, ym), dm = monText(m), n = inP.filter(x => x.d.slice(0, 7) === ym).length;
-    return '<li><button type="button" class="two" data-xr="goto" data-ym="' + ym + '" aria-label="' + MONTHS[+ym.slice(5) - 1] + ' öffnen"><span class="l"><span>' + MONTHS[+ym.slice(5) - 1] + '</span><small>' + cnt(n) + (m ? ' · ' + monWert(m) + ' · Niveau ' + nivText(m) : '') + '</small></span>' +
+    return '<li><button type="button" class="two" data-xr="goto" data-ym="' + ym + '" aria-label="' + MONTHS[+ym.slice(5) - 1] + ' öffnen"><span class="l"><span>' + MONTHS[+ym.slice(5) - 1] + '</span><small>' + cnt(n) + (m ? ' · ' + maxText(rmMax(full, ym)) + 'Niveau ' + nivText(m) : '') + '</small></span>' +
       (dm || m && m.rek ? '<span class="r">' + (dm ? '<b class="' + dm.c + '">' + dm.t + '</b>' : '') + (m && m.rek ? '<small class="up">' + POKAL + '</small>' : '') + '</span>' : '') + '</button></li>'; }).join('') + '</ul>';
 }
-/* Zeile „Tempo“ im Blatt der Übung (v218); unter 1 % pro Monat grau (hält) */
-function tempoHTML(full) {
-  const p = tempoD(exTempo(full)); if (!p) return '';
-  return '<p class="tempo">Tempo <b class="' + p.c + '">' + p.t + '</b> pro Monat' + INFO('x-tempo') + '</p>' +
-    '<p class="note" id="info-x-tempo" hidden>Wie schnell du gerade zulegst: eine Linie durch deine Einheiten der letzten sechs Wochen (je Einheit der Schnitt der Sätze), umgerechnet auf einen Monat. Ein einzelner Tag verschiebt sie kaum. Grau: unter 1 %, die Übung hält.</p>';
+/* Kacheln einer Übung im Monat ym wie im Monat des Gyms (v223, sein Wort 5.12.: „im laufenden Training unten so wie in der Historie, Tempo direkt; gleiche Kacheln wie in der Monatsansicht“):
+   Verbesserung, Tempo, Niveau. Im Blatt der Übung (Monat) und im laufenden Training unter „Letztes Mal“; bis v222 stand Tempo als Zeile oben im Blatt, dort Ø 1RM. */
+function exMonFigs(full, ym) {
+  const m = exMonat(exMonate(full), ym), tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–';
+  return '<div class="figs">' + fig(tx(monText(m)), '', 'Verbesserung') + fig(tx(tempoD(exTempo(full, perEnde(ym)))), '', 'Tempo') +
+    fig(m ? (m.rek ? '<span class="gold">' + kg(m.niv * 100) + '</span>' : kg(m.niv * 100)) : '–', '%', 'Niveau' + (m && m.rek ? POKAL : '')) + '</div>';
 }
 function paintX() {
   const full = kHist(xId);
-  $('#x-stats').innerHTML = tempoHTML(full) + exFigsHTML(full) + exChartHTML(full, xAll);
+  $('#x-stats').innerHTML = exFigsHTML(full) + exChartHTML(full, xAll);
   $('#x-recap').innerHTML = full.length ? exRecapHTML(full) : '';
 }
 /* view = nur ansehen (Tipp auf „Letztes Mal“ im laufenden Training), sonst auch umbenennen und löschen */
@@ -4752,7 +4754,7 @@ function paintL() {
   const es = an && act >= 0 && it.sets[act] && !it.sets[act].done && it.sets[act].er != null ? it.sets[act] : null;
   /* Nur die Zahlen (v158, sein Wort 29.11.: „nur die Zahlen-Empfehlung ohne Text, immer“); der Grund (eg) bleibt am Satz gespeichert, lAnpassen erkennt daran den Dropsatz */
   if (es) h += '<p class="lx-e" id="l-emp"><b>Empfehlung</b> ' + (es.ew ? esc(es.ew) + ' kg × ' + esc(es.er) : esc(es.er) + ' Wdh') + '</p>';
-  if (last) h += '<button type="button" class="card lastx" data-la="hist" aria-label="Verlauf von ' + esc(name) + ' öffnen"><span class="note"><span>Letztes Mal · ' + unitLabel(last.d) + '</span>' + CHEV(1) + '</span>' + setsTable(last.sets, last.bw) + '</button>' + exFigsHTML(hist);
+  if (last) h += '<button type="button" class="card lastx" data-la="hist" aria-label="Verlauf von ' + esc(name) + ' öffnen"><span class="note"><span>Letztes Mal · ' + unitLabel(last.d) + '</span>' + CHEV(1) + '</span>' + setsTable(last.sets, last.bw) + '</button>' + exMonFigs(hist, todayKey().slice(0, 7));
   else h += '<p class="note">Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.</p>';
   $('#l-items').innerHTML = h + '</div>';
 }

@@ -51,7 +51,7 @@ lauf(async () => {
   // Pläne: Bei nur einem Plan ist die Runde nach einer Einheit voll. Heute trainiert (also diese Woche): Der Haken bleibt bis Montag stehen (v93), „1 von 1“.
   P.ok('ein einziger Plan, heute trainiert: Haken bis Montag', (await page.$$('#v-training .rows.one .row.is-done')).length === 1 && (await text(page, '#v-training h2.sec')).includes('1 von 1'), await text(page, '#v-training h2.sec'));
   await uebAuf(page);
-  P.enthaelt('Übungsliste: Monatswert, Niveau, Verbesserung, Rekordmonat', await textP(page, '#osheet [data-k="ex"]'), ['Rudern', 'Ø 1RM ' + de1(stW) + ' kg · Niveau ' + nivT + ' %', pT, '🏆']);
+  P.enthaelt('Übungsliste: Monatswert, Niveau, Verbesserung, Rekordmonat', await textP(page, '#osheet [data-k="ex"]'), ['Rudern', '1RM max 58,7 kg · Niveau ' + nivT + ' %', pT, '🏆']);   // v223: höchstes 1RM eines Satzes im Monat statt Ø
   await ehAuf(page);
   P.ok('Einheiten klappen auf: eine in diesem Monat', (await page.$$('#osheet [data-k="day"]')).length === 1);
   // Zeile einer Einheit (v100, sein „viel zu viel Text, einfach nur Name des Plans dahin“): Tag, darunter nur der Plan, rechts die Dauer; die Übungen stehen nicht mehr da
@@ -90,11 +90,12 @@ lauf(async () => {
   // Blatt der Übung aus der Liste: Recap startet beim gewählten Monat. Seit v148 liegen „Monate“ und „Übungen“ im Jahr in einer Leiste: Das Öffnen der Monate hat die Übungen geschlossen
   await uebAuf(page); await page.click('#osheet [data-k="ex"]'); await page.waitForTimeout(250);
   P.enthaelt('Blatt der Übung: Höchstgewicht 44, bestes Maximum 58,7, 6 Einheiten', await text(page, '#x-stats .fig'), ['44', '58,7', '6']);
-  P.ok('Recap der Übung im Vormonat: erster Monat, Niveau 100 %, Monatswert 50,7 kg', (await text(page, '#x-recap .figs .fig')) === '100,0% Niveau | 50,7kg Ø 1RM', await text(page, '#x-recap .figs .fig'));
+  P.ok('Recap der Übung im Vormonat: erster Monat (keine Verbesserung), Tempo, Niveau 100 % (v223 ohne Ø)', /^\+\d+,\d % Tempo \| 100,0% Niveau$/.test(await text(page, '#x-recap .figs .fig')), await text(page, '#x-recap .figs .fig'));
   P.ok('Einheiten des Monats als Karten', (await page.$$('#x-recap .lastx')).length === 5);
   P.ok('aus der Liste geöffnet: Umbenennen und Löschen sichtbar', await page.isVisible('#x-name') && await page.isVisible('#x-del'));
   await page.click('#x-recap .mnav button:last-child');
-  P.ok('Recap blättert zum laufenden Monat: ' + pT + ', Rekordmonat, Stand heute', (await textP(page, '#x-recap .figs .fig')) === pT + ' Verbesserung | ' + nivT + '% Niveau🏆 | ' + de1(stW) + 'kg Ø 1RM', await textP(page, '#x-recap .figs .fig'));
+  const recNow = await textP(page, '#x-recap .figs .fig');
+  P.ok('Recap blättert zum laufenden Monat: ' + pT + ', Tempo, Rekordmonat (Kacheln wie im Monat des Gyms)', recNow.startsWith(pT + ' Verbesserung | +') && recNow.endsWith(' % Tempo | ' + nivT + '% Niveau🏆'), recNow);
   await page.click('#x-recap [data-xr="year"]');
   P.ok('Recap im Jahr zeigt Monate', (await page.$$('#x-recap [data-xr="goto"]')).length >= 1);
   await page.click('#xs-close'); await blattZu(page);   // das Blatt „Plan“ liegt noch darunter
@@ -102,7 +103,8 @@ lauf(async () => {
   // Laufendes Training: „Letztes Mal“ zählt auch die Einheit von heute
   await page.click('#v-training .row .go'); await page.waitForTimeout(300);
   P.enthaelt('„Letztes Mal“ zeigt die Einheit von heute', await text(page, '#l-items .lastx .note'), ['Letztes Mal', 'Heute', 'Torso']);
-  P.ok('drei Kennzahlen unter „Letztes Mal“', (await page.$$('#l-items .fig')).length === 3);
+  const lFigs = await textP(page, '#l-items .figs .fig');
+  P.ok('unter „Letztes Mal“ dieselben Kacheln wie im Monat der Übung: Verbesserung, Tempo, Niveau (v223)', lFigs === recNow, lFigs);
   P.ok('Fokus liegt auf dem Blatt, nicht auf einem Knopf', await page.evaluate(() => document.activeElement.tagName === 'DIALOG'));
   await page.click('#l-items .lastx'); await page.waitForTimeout(250);
   P.ok('Tipp auf „Letztes Mal“ öffnet die Übung nur zum Ansehen', (await text(page, '#xs-title')) === 'Rudern' && !(await page.isVisible('#x-name')));
@@ -331,8 +333,8 @@ lauf(async () => {
   await uebAuf(t); await t.click('#osheet [data-fold="uebungenAlt"]');   // Klimmzüge stehen in keinem Plan: seit v99 hinter „Weitere Übungen“
   const blattVon = async name => { await t.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await t.waitForTimeout(150); const x = [await text(t, '#x-stats .fig'), await text(t, '#x-recap .lastx:first-child .note'), await text(t, '#x-recap .lastx:first-child .lt-r')].join(' # '); await t.click('#xs-close'); return x; };
   const dipsK = await blattVon('Dips'), klimm = await blattVon('Klimmzüge');
-  P.ok('Dips mit festen 90 kg: Zusatzgewicht 15 kg, 1RM 144,4, „+5,0 %“ (144,44 ÷ 137,56), „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('144,4kg 1RM geschätzt') && dipsK.includes('Pull A +5,0 %') && !dipsK.includes('Satz besser') && dipsK.endsWith('1 15 11 144,4'), dipsK);
-  P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−1,1 %“ (127,8 ÷ 129,29) (seit v217 ohne „1 Satz schwächer“)', klimm === '10kg Zusatzgewicht | 129,3kg 1RM geschätzt | 2 Einheiten # Heute · Pull A −1,1 % # 1 – 12 127,8', klimm);
+  P.ok('Dips mit festen 90 kg: Zusatzgewicht 15 kg, 1RM 144,4, „+5,0 %“ (144,44 ÷ 137,56), „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('144,4kg 1RM max') && dipsK.includes('Pull A +5,0 %') && !dipsK.includes('Satz besser') && dipsK.endsWith('1 15 11 144,4'), dipsK);
+  P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−1,1 %“ (127,8 ÷ 129,29) (seit v217 ohne „1 Satz schwächer“)', klimm === '10kg Zusatzgewicht | 129,3kg 1RM max | 2 Einheiten # Heute · Pull A −1,1 % # 1 – 12 127,8', klimm);
   await blattZu(t); await t.click('#v-training [data-k=\"start\"]'); await t.waitForTimeout(300);
   const v5 = await t.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [...z.children].slice(1, 4).map(c => c.textContent).join('×')).join(' '));
   P.ok('Vorgabe weiter ohne Körpergewicht: oben angekommen +5 kg, Wdh am unteren Ende (6–10): 20 × 6; die Spalte 1RM mit 90 kg (110 × 6 = 129,9)', v5 === '20×6×129,9', v5);
@@ -976,7 +978,7 @@ lauf(async () => {
   await bereich(ab, 'training'); await ab.click('#v-training .subtabs [data-v="kraft"]'); await ab.waitForTimeout(200);
   await uebAuf(ab); await ab.click('#osheet [data-k="ex"]:has-text("Bankdrücken")'); await ab.waitForTimeout(200);
   const abX = await text(ab, '#xsheet');
-  P.ok('altes „Statistik ab“: auch der 18.11. zählt (100 kg Höchstgewicht, 1RM 142,0, 2 Einheiten)', abX.includes('100kg Höchstgewicht') && abX.includes('142kg 1RM geschätzt') && abX.includes('2 Einheiten'), abX.slice(0, 300));
+  P.ok('altes „Statistik ab“: auch der 18.11. zählt (100 kg Höchstgewicht, 1RM 142,0, 2 Einheiten)', abX.includes('100kg Höchstgewicht') && abX.includes('142kg 1RM max') && abX.includes('2 Einheiten'), abX.slice(0, 300));
   await o20.browser.close();
   /* v148: Name des ganzen Plans (sein Wort: „Name des Gym-Plans änderbar“) und die Leiste „Übungen | Einheiten“ (immer nur ein Teil offen) */
   const o22 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { a: { n: 'Rudern' } }, log: { [tag(0)]: { a: [[60, 10]] } }, plans: { p: { n: 'Torso', items: [{ id: 'a', sets: 3 }], o: 1 } }, meta: {}, live: null } } }), pn = o22.page;
@@ -1090,8 +1092,8 @@ lauf(async () => {
   P.ok('seine Testwerte: 12/10/8 → 12/11/9 „+2,0 %“ → 13/11/9 „+1,1 %“, davor „Erste Einheit“; Pokal am Satz mit 13', vKarte === '+1,1 % | +2,0 % | Erste Einheit' && (await fe.$$('#x-recap .lastx:first-child .rm.rek .pokal')).length === 1, vKarte);
   const vRm = await fe.$$eval('#x-recap .lastx .lt-r .rm', l => l.map(e => e.firstChild.textContent).join(' | '));
   P.ok('e1RM je Satz: 80 kg × 13, 12, 11, 10, 9, 8 = 117,3; 113,6; 110,1; 106,7; 103,4; 100,3', vRm === '117,3 | 110,1 | 103,4 | 113,6 | 110,1 | 103,4 | 113,6 | 106,7 | 100,3', vRm);
-  P.ok('Tempo: drei Einheiten in zehn Tagen sind zu kurz, keine Zeile', !(await fe.$('#x-stats .tempo')));
-  P.ok('Stand am 15.9.: Schnitt der drei Einheitswerte (106,86 + 109,03 + 110,27) ÷ 3 = 108,7', (await text(fe, '#x-recap .figs .fig')).endsWith('108,7kg Ø 1RM'), await text(fe, '#x-recap .figs .fig'));
+  P.ok('Tempo: drei Einheiten in zehn Tagen sind zu kurz, keine Kachel', !(await text(fe, '#x-recap .figs')).includes('Tempo'));
+  P.ok('oben das höchste 1RM eines Satzes: 80 kg × 13 = 117,3 (v223, statt der besten Einheit 110,3)', (await text(fe, '#x-stats .fig')).includes('117,3kg 1RM max'), await text(fe, '#x-stats .fig'));
   await fp.browser.close();
   /* Tempo (v218): sechs Einheiten im Abstand einer Woche bis heute (15.9.), 75 bis 82,5 kg × 10 → e1RM = kg × 4/3, je Woche +2 kg: Steigung 2/7 pro Tag × 30 = 8,571,
      Schnitt 105 → +8,2 % pro Monat. Bank (KE) hat drei Einheiten in zehn Tagen: zu kurz, keine Zeile. */
@@ -1105,7 +1107,7 @@ lauf(async () => {
   await re.click('#v-training h2.sec [data-k="ordnen"]'); await re.waitForTimeout(200);
   P.ok('Liste: Rudern mit „Tempo +8,2 %“ statt „im September“', (await text(re, '#osheet [data-k="ex"] .r small')) === 'Tempo +8,2 %' && !!(await re.$('#osheet [data-k="ex"] .r small span.up')), await text(re, '#osheet [data-k="ex"] .r'));
   await re.click('#osheet [data-k="ex"]:has-text("Rudern")'); await re.waitForTimeout(200);
-  P.ok('Tempo: +8,2 % pro Monat, grün (auch berechnet, Prüfung 5.12.: .tempo b überdeckte .up)', (await text(re, '#x-stats .tempo')) === 'Tempo +8,2 % pro Monat' && await re.evaluate(() => getComputedStyle(document.querySelector('#x-stats .tempo b')).color === getComputedStyle(document.querySelector('#v-training .figs span.up')).color), await text(re, '#x-stats .tempo'));
+  P.ok('Blatt der Übung: Kachel Tempo +8,2 %, grün (v223 statt der Zeile oben)', (await textP(re, '#x-recap .figs .fig')).includes('+8,2 % Tempo') && await re.evaluate(() => { const t = [...document.querySelectorAll('#x-recap .figs .fig')].find(f => f.textContent.includes('Tempo')); return !!t && !!t.querySelector('span.up'); }), await textP(re, '#x-recap .figs .fig'));
   await rp.browser.close();
   const mp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KM } }), me = mp.page;
   await bereich(me, 'training'); await me.click('#v-training .subtabs [data-v="kraft"]'); await me.click('#v-training h2.sec [data-k="ordnen"]'); await me.click('#osheet [data-k="ex"]:has-text("Presse")'); await me.waitForTimeout(200);
@@ -1115,7 +1117,7 @@ lauf(async () => {
   const vGraph = await me.evaluate(() => { const g = document.querySelector('#x-recap .chart svg'); return g ? [g.querySelectorAll('.g-trend').length, (g.querySelector('.g-trend').getAttribute('d').match(/M/g) || []).length, g.querySelectorAll('circle.g-pkt').length].join() : 'kein Graph'; });
   P.ok('Jahresgraph: Juni bis August eine Linie, Januar ein Punkt, nicht verbunden', vGraph === '1,1,1', vGraph);
   await me.click('#x-recap [data-xr="month"]'); await me.waitForTimeout(80);   // zurück in den Monat der letzten Einheit (August)
-  P.ok('Monat der Übung (August): +2,0 %, Niveau 102 % als Rekordmonat, Monatswert 102 kg', (await textP(me, '#x-recap .figs .fig')) === '+2,0 % Verbesserung | 102,0% Niveau🏆 | 102,0kg Ø 1RM', await text(me, '#x-recap .figs .fig'));
+  P.ok('Monat der Übung (August): +2,0 %, Niveau 102 % als Rekordmonat, kein Tempo (in sechs Wochen nur eine Einheit)', (await textP(me, '#x-recap .figs .fig')) === '+2,0 % Verbesserung | 102,0% Niveau🏆', await text(me, '#x-recap .figs .fig'));
   await mp.browser.close();
   const tp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KT } }), te = tp.page;
   await bereich(te, 'training'); await te.click('#v-training .subtabs [data-v="kraft"]'); await te.waitForTimeout(150);
@@ -1125,7 +1127,7 @@ lauf(async () => {
   const vListe = await te.$$eval('#osheet [data-k="ex"] .r b', l => l.map(b => b.textContent).sort().join(' | '));
   P.ok('Übungsliste: +2,0 %, +4,0 %, „nach Pause“; D und E ohne Einheit im September ohne Prozent', vListe === '+2,0 % | +4,0 % | nach Pause', vListe);
   await te.click('#osheet [data-fold="uebungenAlt"]'); await te.click('#osheet [data-k="ex"]:has-text("Übung E")'); await te.waitForTimeout(150); await te.click('#x-recap .mnav button:first-child'); await te.waitForTimeout(80);   // das Blatt öffnet im August, dem Monat der letzten Einheit
-  P.ok('E im Juli (einzige Einheit am 1., Monat mit 31 Tagen): Monatswert 100 kg, Niveau 100 %', (await text(te, '#x-recap .figs .fig')) === '100,0% Niveau | 100,0kg Ø 1RM', await text(te, '#x-recap .figs .fig'));
+  P.ok('E im Juli (einzige Einheit am 1., Monat mit 31 Tagen): Niveau 100 %', (await text(te, '#x-recap .figs .fig')) === '100,0% Niveau', await text(te, '#x-recap .figs .fig'));
   await te.click('#x-recap .mnav button:last-child'); await te.waitForTimeout(80);
   P.ok('E im August: +2,0 % gegen den Juli', (await textP(te, '#x-recap .figs .fig')).startsWith('+2,0 % Verbesserung'), await textP(te, '#x-recap .figs .fig'));
   await te.click('#xs-close');
