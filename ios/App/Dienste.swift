@@ -30,7 +30,7 @@ enum Mitteilungen {
     /// Sicherung: am Tag der Fälligkeit um 18 Uhr, danach alle drei Tage wieder, höchstens fünf im Voraus. Wird gesichert, plant die App neu.
     /// Fällig heißt: Seit sieben Tagen liegt keine Sicherung außerhalb der App. Legt die App von selbst eine Kopie in einen gewählten Ordner,
     /// schickt die Web-App keinen Tag (leer), und es gibt keine Mitteilung. Was zu tun ist (Ordner wählen oder von Hand sichern), steht auf Heute.
-    /// Ablauf: einen Tag bevor die App abläuft. Erneuert sie sich vorher von selbst, verschiebt sich der Termin beim nächsten Öffnen.
+    /// Ablauf: einen Tag bevor die App abläuft. Mit kostenloser Apple-ID geht Erneuern erst nach dem Ablauf (5.12.); er erneuert von Hand, ohne Aufgabe am Mac.
     static func plan(sicherung: String, ablauf: Date?, jetzt: Date = Date()) -> [Termin] {
         var liste: [Termin] = []
         let kalender = Calendar.current
@@ -46,7 +46,7 @@ enum Mitteilungen {
         if let ablauf = ablauf, let wann = kalender.date(byAdding: .hour, value: -24, to: ablauf), wann > jetzt {
             liste.append(Termin(id: "ablauf", wann: wann, titel: "Track. läuft morgen ab", text: Profil.ueberAltStore
                 ? "Hänge das iPhone im WLAN ans Ladegerät oder tippe in AltStore auf „Refresh All“."
-                : "Klapp den Mac auf, im selben WLAN wie das iPhone: Er erneuert Track. von selbst. Oder im Terminal: bash ~/GitHub/Track./ios/mac.sh"))
+                : "Erneuern geht erst nach dem Ablauf: dann am Mac im Terminal bash ~/GitHub/Track./ios/mac.sh"))
         }
         return liste
     }
