@@ -1170,7 +1170,7 @@ lauf(async () => {
   await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
   P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="skip"]')));
   await oMv.browser.close();
-  /* v226: Pokal an der ersten Einheit, wenn ihr bester Satz ungeschlagen bleibt (gleich zählt nicht als geschlagen); sobald eine spätere Einheit darüber liegt, wandert er dorthin */
+  /* v226/v227: Pokal nur am besten Wert jemals, auch an der ersten Einheit, wenn ihr bester Satz ungeschlagen bleibt (gleich zählt nicht als geschlagen); sobald eine spätere Einheit darüber liegt, wandert er dorthin */
   const pk = async ld => { const o = await oeffnen({ uhr: new Date(2025, 8, 28, 12), daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { b: { n: 'Bank' } }, log: ld, meta: {}, live: null, plans: {} } } }), pg = o.page;
     await bereich(pg, 'training'); await pg.click('#v-training .subtabs [data-v="kraft"]'); await uebAuf(pg); await pg.click('#osheet [data-k="ex"]'); await pg.waitForTimeout(250);
     const r = await pg.evaluate(() => [...document.querySelectorAll('#x-recap .lastx')].map(c => c.querySelectorAll('.rm.rek .pokal').length).join(''));
@@ -1179,5 +1179,7 @@ lauf(async () => {
   P.ok('Bestwert der ersten Einheit nur eingestellt: Pokal an der ältesten Karte (v226)', pk1 === '001', pk1);
   const [pk2, pf2] = await pk({ '2025-09-01': { b: [[80, 11]] }, '2025-09-08': { b: [[80, 12]] } });
   P.ok('… später übertroffen: Pokal an der neueren Einheit, nicht an der ersten', pk2 === '10', pk2);
-  await P.ende(null, fehler.concat(pf1, pf2, oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
+  const [pk3, pf3] = await pk({ '2025-09-01': { b: [[80, 10]] }, '2025-09-08': { b: [[80, 11]] }, '2025-09-15': { b: [[80, 12]] }, '2025-09-22': { b: [[80, 9]] } });
+  P.ok('zwei Rekorde nacheinander: Pokal nur am besten 1RM jemals (15.9.), nicht am Rekord vom 8.9. (v227)', pk3 === '0100', pk3);
+  await P.ende(null, fehler.concat(pf1, pf2, pf3, oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });
