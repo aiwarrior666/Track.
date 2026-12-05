@@ -1104,7 +1104,7 @@ lauf(async () => {
   await re.click('#v-training h2.sec [data-k="ordnen"]'); await re.waitForTimeout(200);
   P.ok('Liste: Rudern mit „Tempo +8,2 %“ statt „im September“', (await text(re, '#osheet [data-k="ex"] .r small')) === 'Tempo +8,2 %' && !!(await re.$('#osheet [data-k="ex"] .r small span.up')), await text(re, '#osheet [data-k="ex"] .r'));
   await re.click('#osheet [data-k="ex"]:has-text("Rudern")'); await re.waitForTimeout(200);
-  P.ok('Tempo: +8,2 % pro Monat, grün', (await text(re, '#x-stats .tempo')) === 'Tempo +8,2 % pro Monat' && !!(await re.$('#x-stats .tempo b.up')), await text(re, '#x-stats .tempo'));
+  P.ok('Tempo: +8,2 % pro Monat, grün (auch berechnet, Prüfung 5.12.: .tempo b überdeckte .up)', (await text(re, '#x-stats .tempo')) === 'Tempo +8,2 % pro Monat' && await re.evaluate(() => getComputedStyle(document.querySelector('#x-stats .tempo b')).color === getComputedStyle(document.querySelector('#v-training .figs span.up')).color), await text(re, '#x-stats .tempo'));
   await rp.browser.close();
   const mp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KM } }), me = mp.page;
   await bereich(me, 'training'); await me.click('#v-training .subtabs [data-v="kraft"]'); await me.click('#v-training h2.sec [data-k="ordnen"]'); await me.click('#osheet [data-k="ex"]:has-text("Presse")'); await me.waitForTimeout(200);

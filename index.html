@@ -410,8 +410,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .kv b{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:right}
 .kv b small{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:3px}
 .delta{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--muted);text-align:right}
-.up,.kv .delta.up,.kv .delta .up,.kv b .up{color:var(--good)}
-.down,.kv .delta.down,.kv .delta .down,.kv b .down{color:var(--danger)}
+.up,.kv .delta.up,.kv .delta .up,.kv b .up,.tempo b.up{color:var(--good)}
+.down,.kv .delta.down,.kv .delta .down,.kv b .down,.tempo b.down{color:var(--danger)}
 .entries .r{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none}
 .entries .r small{font-size:13px;font-weight:600;color:var(--muted)}
 .entries .r small.up{color:var(--good)}
@@ -3447,14 +3447,14 @@ function exStand(hist, t, ab) {   // Stand am Tag t: t und die 29 Tage davor (fr
    geteilt durch den Schnitt im Fenster = Zuwachs in Prozent pro Monat. Ruhig wie der Stand, aber ohne dessen Verzögerung am Monatsanfang; zeigt Stillstand früh.
    Erst ab drei Einheiten über mindestens 14 Tage. Mit Gewicht zählen nur Einheiten mit Gewicht (wie exStand). Rechnet aus den gespeicherten Einheiten, gilt also rückwirkend. */
 function exTempo(hist, t = todayKey()) {
-  const von = keyOf(addDays(parseKey(t), -41)), e = hist.filter(x => x.d >= von && x.d <= t).map(x => ({ x: Math.round(parseKey(x.d) / 864e5), q: einWert(x) })).filter(o => o.q),
+  const von = keyOf(addDays(parseKey(t), -41)), e = hist.filter(x => x.d >= von && x.d <= t).map(x => ({ x: Date.UTC(+x.d.slice(0, 4), +x.d.slice(5, 7) - 1, +x.d.slice(8)) / 864e5, q: einWert(x) })).filter(o => o.q),
     m = e.filter(o => o.q.w), a = m.length ? m : e;
   if (a.length < 3 || a[a.length - 1].x - a[0].x < 14) return null;
   const mx = schnitt(a.map(o => o.x)), my = schnitt(a.map(o => o.q.v)), sxx = a.reduce((s, o) => s + (o.x - mx) * (o.x - mx), 0), sxy = a.reduce((s, o) => s + (o.x - mx) * (o.q.v - my), 0);
   return my > 0 && sxx > 0 ? sxy / sxx * 30 / my : null;
 }
-/* Tempo als Text und Farbe: unter 1 % pro Monat grau (hält) */
-const tempoD = p => p == null ? null : { t: (p < 0 ? '−' : '+') + kg(Math.abs(p * 100)) + ' %', c: p >= 0.01 ? 'up' : p <= -0.01 ? 'down' : '' };
+/* Tempo als Text und Farbe: unter 1 % pro Monat grau (hält); Farbe und Vorzeichen am gerundeten Wert, sonst stünde „−0,0 %“ oder ein graues „+1,0 %“ da */
+const tempoD = p => { if (p == null) return null; const r = Math.round(p * 1000); return { t: (r > 0 ? '+' : r < 0 ? '−' : '') + kg(Math.abs(r) / 10) + ' %', c: r >= 10 ? 'up' : r <= -10 ? 'down' : '' }; };
 /* letzter Tag des Zeitraums pre (JJJJ oder JJJJ-MM), höchstens heute: daran misst sich das Tempo in Liste und Kennzahl (v219) */
 const perEnde = pre => { const e = pre.length === 4 ? pre + '-12-31' : keyOf(new Date(+pre.slice(0, 4), +pre.slice(5), 0)), tk = todayKey(); return e < tk ? e : tk; };
 function exMonate(hist) {
