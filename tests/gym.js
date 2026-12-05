@@ -1027,7 +1027,7 @@ lauf(async () => {
      Satz 3 gleich, der Dropsatz ohne Angabe; 11.11. Satz 2 80×9 gegen 80×8 = 1,3 ÷ 1,2667 = +2,6 %; Schnitt (−4,42 − 2,56 + 0) ÷ 3 = −2,3 % wie oben. Die erste Einheit (4.11.) hat keinen Vergleich. */
   // seit v202 ohne Prozent: das 1RM grün (up), rot (down) oder ohne Farbe (gleich, Dropsatz, kein Vergleich)
   const spK = await gs.page.$$eval('#x-recap .lastx', l => l.map(c => [...c.querySelectorAll('.lt-r .rm')].map(e => e.className.replace('rm', '').trim() || '-').join(',')).join(' | '));
-  P.ok('1RM je Satz grün, rot oder ohne Farbe gegen die Einheit davor (v202)', spK === '-,-,-,- | down,down,-,- | -,up,-,- | -,-,-,-', spK);
+  P.ok('1RM je Satz grün, rot oder ohne Farbe gegen die Einheit davor (v202); die erste Einheit trägt den Pokal, ihr 80 × 11 wird später nur eingestellt (v226)', spK === '-,-,-,- | down,down,-,- | -,up,-,- | rek,-,-,-', spK);
   /* Kennwert 10RM (v188): 80 × 11 → 1RM 110,1 (v214) → 10RM × 0,75 = 82,5; Kopf der Tabelle „10RM“, Wahl gespeichert, zurück auf 1RM ohne Merker */
   const kopfWert = () => gs.page.evaluate(() => { const t = [...document.querySelectorAll('#x-recap .lastx')].pop(); return t.querySelector('.lt-h').textContent + '|' + t.querySelector('.lt-r .rm').textContent; });
   const vorher = await kopfWert();
@@ -1170,5 +1170,14 @@ lauf(async () => {
   await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
   P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="skip"]')));
   await oMv.browser.close();
-  await P.ende(null, fehler.concat(oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
+  /* v226: Pokal an der ersten Einheit, wenn ihr bester Satz ungeschlagen bleibt (gleich zählt nicht als geschlagen); sobald eine spätere Einheit darüber liegt, wandert er dorthin */
+  const pk = async ld => { const o = await oeffnen({ uhr: new Date(2025, 8, 28, 12), daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { b: { n: 'Bank' } }, log: ld, meta: {}, live: null, plans: {} } } }), pg = o.page;
+    await bereich(pg, 'training'); await pg.click('#v-training .subtabs [data-v="kraft"]'); await uebAuf(pg); await pg.click('#osheet [data-k="ex"]'); await pg.waitForTimeout(250);
+    const r = await pg.evaluate(() => [...document.querySelectorAll('#x-recap .lastx')].map(c => c.querySelectorAll('.rm.rek .pokal').length).join(''));
+    await o.browser.close(); return [r, o.fehler]; };
+  const [pk1, pf1] = await pk({ '2025-09-01': { b: [[80, 11], [80, 8]] }, '2025-09-08': { b: [[80, 11], [80, 9]] }, '2025-09-22': { b: [[90, 6], [90, 6]] } });
+  P.ok('Bestwert der ersten Einheit nur eingestellt: Pokal an der ältesten Karte (v226)', pk1 === '001', pk1);
+  const [pk2, pf2] = await pk({ '2025-09-01': { b: [[80, 11]] }, '2025-09-08': { b: [[80, 12]] } });
+  P.ok('… später übertroffen: Pokal an der neueren Einheit, nicht an der ersten', pk2 === '10', pk2);
+  await P.ende(null, fehler.concat(pf1, pf2, oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });

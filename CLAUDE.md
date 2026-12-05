@@ -1,4 +1,4 @@
-# Track. – Projektwissen (App-Stand v225)
+# Track. – Projektwissen (App-Stand v226)
 
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, dessen `CLAUDE.md` befolgen und `projects/track/project.md` lesen. Stand und Log dort festhalten, sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
 
@@ -58,7 +58,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn einbinden, d
 
 ## Veröffentlichen
 - Zu Beginn prüfen, dass der Arbeitsordner auf dem Stand von `main` ist (`git fetch origin main`); sonst zuerst `main` holen.
-- Bei jeder Änderung an `index.html` gemeinsam hochzählen: Cache-Name in `sw.js` (`takt-v225` → `takt-v226`), `<span class="ver">v225</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in der Überschrift dieser Datei. Die Stelle mit `ver` bleibt Zeichen für Zeichen so (keine weitere Klasse, kein Leerzeichen): Daran erkennt die iPhone-App eine neuere Fassung. Reine Änderungen an Markdown-Dateien brauchen keine neue Version.
+- Bei jeder Änderung an `index.html` gemeinsam hochzählen: Cache-Name in `sw.js` (`takt-v226` → `takt-v227`), `<span class="ver">v226</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in der Überschrift dieser Datei. Die Stelle mit `ver` bleibt Zeichen für Zeichen so (keine weitere Klasse, kein Leerzeichen): Daran erkennt die iPhone-App eine neuere Fassung. Reine Änderungen an Markdown-Dateien brauchen keine neue Version.
 - Direkt vor dem Hochzählen noch einmal `git fetch origin main` und die Nummer dort ansehen: Parallele Sitzungen haben schon dieselbe Nummer zweimal vergeben, dann holt sich das iPhone die zweite Fassung nie (Audit 3.12.).
 - Was nach `main` geht, landet auf seinem Handy. Veröffentlichen nach `main` ist dauerhaft erlaubt: alles Neue ohne Nachfrage, sobald es fertig und getestet ist, auch reine Änderungen an den Projektdateien. Ausnahme: „erstmal nur merken“. Andere Freigaben gelten nur für die laufende Sitzung.
 - Nach dem Hochladen einmal rund 45 Sekunden warten, dann einmal prüfen: `node tests/live.js`, oder über GitHub, dass der Lauf „pages build and deployment“ für den Commit erfolgreich war. Erst dann die Version nennen.

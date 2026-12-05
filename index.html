@@ -1809,7 +1809,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v225</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v226</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4387,7 +4387,10 @@ const setsTable = (sets, bw, vor, di, rj) => '<div class="lt"><div class="lt-h">
 const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : ''; return dRow(d) + (pn ? ' · ' + esc(pn) : ''); };
 /* Einheiten von neu nach alt, jede als Karte mit der Veränderung zur Einheit davor */
 /* v193 vorne Prozent; seit v202 (seine Vorgabe 3.12.) der Einheitswert gegen die Einheit davor in kg („+0,4 kg ↑“, bei der ersten „Erste Einheit“), klein dahinter weiter die Sätze */
-const exRows = full => full.map((x, i) => ({ x, vor: i ? full[i - 1] : null, d: i ? satzText(setsBesser(x, full[i - 1])) : null, p: einDelta(x, full[i - 1]), rec: !!recOf(x.sets, full.slice(0, i), x.bw) })).reverse();
+/* Pokal auch an der ersten Einheit (v226, sein Wort 5.12.: „wie kann kein Pokal da sein, irgendwo muss ja sein bester Wert sein“): Ihr bester Satz ist ungeschlagen, wenn keine spätere Einheit
+   derselben Art darüber liegt (gleich zählt nicht als geschlagen). Nur in den Karten der Übung; Rekorde in Liste und Kennzahl zählen weiter nur, was eine frühere Einheit schlägt. */
+const ersteBest = full => { if (full.length < 2) return false; const q = kScore(full[0].sets, full[0].bw); return full.slice(1).every(y => { const o = kScore(y.sets, y.bw); return o.w !== q.w || o.v <= q.v + 1e-9; }); };
+const exRows = full => full.map((x, i) => ({ x, vor: i ? full[i - 1] : null, d: i ? satzText(setsBesser(x, full[i - 1])) : null, p: einDelta(x, full[i - 1]), rec: !!recOf(x.sets, full.slice(0, i), x.bw) || !i && ersteBest(full) })).reverse();
 const pSatz = (p, d, vor) => p && p.t !== 'gleich' ? '<b class="' + p.c + '">' + (vor || '') + p.t + (d ? '<small>' + d.t + '</small>' : '') + '</b>' : d ? '<b class="' + d.c + '">' + (vor || '') + d.t + '</b>' : vor ? '<b>' + vor + '</b>' : '';
 /* v217 (sein Wort 4.12.: „2 besser usw. kann weg, sehe ja grüne oder rote Zahl“): an der Karte nur das Prozent, die Sätze zeigt die Farbe des 1RM */
 const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + pSatz(o.p, null) + '</p>' + setsTable(o.x.sets, o.x.bw, o.vor, o.x.di, o.rec ? rekJ(o.x.sets, o.x.bw) : -1) + '</div>';
@@ -4758,7 +4761,7 @@ function paintL() {
   if (es) h += '<p class="lx-e" id="l-emp"><b>Empfehlung</b> ' + (es.ew ? esc(es.ew) + ' kg × ' + esc(es.er) : esc(es.er) + ' Wdh') + '</p>';
   /* v225 (sein Wort 5.12.: „die roten und grünen Zahlen aus der Historie auch hier, damit ich direkt sehe, ob letztes Mal besser oder schlechter“): wie die Karte im Blatt der Übung (exCard),
      1RM je Satz grün/rot gegen die Einheit davor, Prozent oben, Rekord-Satz golden */
-  if (last) { const vorL = hist[hist.length - 2], recL = recOf(last.sets, hist.slice(0, -1), last.bw);
+  if (last) { const vorL = hist[hist.length - 2], recL = recOf(last.sets, hist.slice(0, -1), last.bw) || hist.length === 1 && ersteBest(hist);
     h += '<button type="button" class="card lastx" data-la="hist" aria-label="Verlauf von ' + esc(name) + ' öffnen"><span class="note"><span>Letztes Mal · ' + unitLabel(last.d) + '</span>' + pSatz(einDelta(last, vorL), null) + CHEV(1) + '</span>' +
       setsTable(last.sets, last.bw, vorL, last.di, recL ? rekJ(last.sets, last.bw) : -1) + '</button>' + exMonFigs(hist, todayKey().slice(0, 7)); }
   else h += '<p class="note">Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.</p>';
