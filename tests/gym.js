@@ -1097,7 +1097,13 @@ lauf(async () => {
   const KTp = { ex: { r: { n: 'Rudern' } }, log: {}, plans: {}, meta: {}, live: null };
   ['2025-08-11', '2025-08-18', '2025-08-25', '2025-09-01', '2025-09-08', '2025-09-15'].forEach((d, i) => { KTp.log[d] = { r: [[75 + 1.5 * i, 10]] }; });
   const rp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KTp } }), re = rp.page;
-  await bereich(re, 'training'); await re.click('#v-training .subtabs [data-v="kraft"]'); await re.click('#v-training h2.sec [data-k="ordnen"]'); await re.click('#osheet [data-k="ex"]:has-text("Rudern")'); await re.waitForTimeout(200);
+  await bereich(re, 'training'); await re.click('#v-training .subtabs [data-v="kraft"]'); await re.waitForTimeout(150);
+  /* v219: Kachel „Tempo“ (ohne eigene Wahl neben der Verbesserung) = Schnitt der Übungen, hier nur Rudern; in der Liste klein unter der Verbesserung */
+  const rk = await re.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => f.textContent.trim()));
+  P.ok('Kachel Tempo +8,2 % neben der Verbesserung, grün', rk[1] === '+8,2 %Tempo' && !!(await re.$('#v-training .figs .fig span.up')), rk.join(' | '));
+  await re.click('#v-training h2.sec [data-k="ordnen"]'); await re.waitForTimeout(200);
+  P.ok('Liste: Rudern mit „Tempo +8,2 %“ statt „im September“', (await text(re, '#osheet [data-k="ex"] .r small')) === 'Tempo +8,2 %' && !!(await re.$('#osheet [data-k="ex"] .r small span.up')), await text(re, '#osheet [data-k="ex"] .r'));
+  await re.click('#osheet [data-k="ex"]:has-text("Rudern")'); await re.waitForTimeout(200);
   P.ok('Tempo: +8,2 % pro Monat, grün', (await text(re, '#x-stats .tempo')) === 'Tempo +8,2 % pro Monat' && !!(await re.$('#x-stats .tempo b.up')), await text(re, '#x-stats .tempo'));
   await rp.browser.close();
   const mp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KM } }), me = mp.page;

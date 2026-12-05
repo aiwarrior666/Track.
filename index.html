@@ -1809,7 +1809,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v218</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v219</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2036,7 +2036,7 @@ function normE(o) {
        Die gültigen Werte stehen hier ausgeschrieben: normE läuft beim Laden, bevor die Listen der Einstellungen (AKZ, KZ) stehen. */
     if (['indigo', 'tuerkis', 'pink', 'graphit'].indexOf(o.akz) >= 0) out.akz = o.akz;
     if (o.hapt === 0) out.hapt = 0;
-    if (Array.isArray(o.kz)) { const l = ['p', 'niv', 'bes', 'dur', 'rek', 'avg', 'woche', 'saetze'].filter(k => o.kz.indexOf(k) >= 0).slice(0, 3); if (l.length) out.kz = l; }
+    if (Array.isArray(o.kz)) { const l = ['p', 'tempo', 'niv', 'bes', 'dur', 'rek', 'avg', 'woche', 'saetze'].filter(k => o.kz.indexOf(k) >= 0).slice(0, 3); if (l.length) out.kz = l; }
     if (Array.isArray(o.reihe)) { const l = o.reihe.filter((v, i) => VIEWS.indexOf(v) >= 0 && o.reihe.indexOf(v) === i); if (l.length) out.reihe = l; }
     if (Number.isInteger(o.schicht) && o.schicht >= 30 && o.schicht <= 720) out.schicht = o.schicht;
     if (Number.isInteger(o.uniSoll) && o.uniSoll >= 1 && o.uniSoll <= 99) out.uniSoll = o.uniSoll;
@@ -3446,13 +3446,17 @@ function exStand(hist, t, ab) {   // Stand am Tag t: t und die 29 Tage davor (fr
 /* Tempo (v218, sein Wort 5.12.: „ja einbauen“ auf meinen Vorschlag): Gerade durch die Einheitswerte der letzten sechs Wochen (kleinste Quadrate), Steigung pro Tag × 30
    geteilt durch den Schnitt im Fenster = Zuwachs in Prozent pro Monat. Ruhig wie der Stand, aber ohne dessen Verzögerung am Monatsanfang; zeigt Stillstand früh.
    Erst ab drei Einheiten über mindestens 14 Tage. Mit Gewicht zählen nur Einheiten mit Gewicht (wie exStand). Rechnet aus den gespeicherten Einheiten, gilt also rückwirkend. */
-function exTempo(hist) {
-  const t = todayKey(), von = keyOf(addDays(parseKey(t), -41)), e = hist.filter(x => x.d >= von && x.d <= t).map(x => ({ x: Math.round(parseKey(x.d) / 864e5), q: einWert(x) })).filter(o => o.q),
+function exTempo(hist, t = todayKey()) {
+  const von = keyOf(addDays(parseKey(t), -41)), e = hist.filter(x => x.d >= von && x.d <= t).map(x => ({ x: Math.round(parseKey(x.d) / 864e5), q: einWert(x) })).filter(o => o.q),
     m = e.filter(o => o.q.w), a = m.length ? m : e;
   if (a.length < 3 || a[a.length - 1].x - a[0].x < 14) return null;
   const mx = schnitt(a.map(o => o.x)), my = schnitt(a.map(o => o.q.v)), sxx = a.reduce((s, o) => s + (o.x - mx) * (o.x - mx), 0), sxy = a.reduce((s, o) => s + (o.x - mx) * (o.q.v - my), 0);
   return my > 0 && sxx > 0 ? sxy / sxx * 30 / my : null;
 }
+/* Tempo als Text und Farbe: unter 1 % pro Monat grau (hält) */
+const tempoD = p => p == null ? null : { t: (p < 0 ? '−' : '+') + kg(Math.abs(p * 100)) + ' %', c: p >= 0.01 ? 'up' : p <= -0.01 ? 'down' : '' };
+/* letzter Tag des Zeitraums pre (JJJJ oder JJJJ-MM), höchstens heute: daran misst sich das Tempo in Liste und Kennzahl (v219) */
+const perEnde = pre => { const e = pre.length === 4 ? pre + '-12-31' : keyOf(new Date(+pre.slice(0, 4), +pre.slice(5), 0)), tk = todayKey(); return e < tk ? e : tk; };
 function exMonate(hist) {
   const out = [], tk = todayKey();
   if (hist.length) for (let i = ymIdx(hist[0].d.slice(0, 7)); i <= ymIdx(tk.slice(0, 7)); i++) {
@@ -3513,20 +3517,21 @@ const satzText = v => !v.von ? null : v.n && !v.w ? { t: v.n === 1 ? '1 Satz bes
   : v.n ? { t: v.n + ' besser · ' + v.w + ' schwächer', c: v.n > v.w ? 'up' : v.n < v.w ? 'down' : '' } : { t: 'gleich', c: '' };
 /* Gym gesamt in einem Monat oder Jahr: Einheiten, bessere Sätze (bes von cmp), Zeit, Verbesserung und Niveau (v202, siehe exMonate) */
 function kPeriod(pre, mos) {   // mos: Ablage für kHist und exMonate je Übung, damit die Jahresansicht sie für 13 Zeiträume nur einmal rechnet
-  const ds = kDates().filter(d => d.slice(0, pre.length) === pre), ps = [], ns = [];
+  const ds = kDates().filter(d => d.slice(0, pre.length) === pre), ps = [], ns = [], ts = [], te = perEnde(pre);
   mos = mos || {};
   let bes = 0, cmp = 0, dur = 0;
   ds.forEach(d => { const m = (K.meta || {})[d]; if (m) dur += m.dur || 0; });
   if (ds.length) kExs().forEach(x => {
     const o = mos[x.id] = mos[x.id] || (h => ({ h, mo: exMonate(h) }))(kHist(x.id)), h = o.h, mo = o.mo;
     if (!h.some(e => e.d.slice(0, pre.length) === pre)) return;
+    const tp = exTempo(h, te); if (tp != null) ts.push(tp);
     if (pre.length === 4) { const j = exJahr(mo, +pre); if (j != null) ps.push(j); }
     else { const m = exMonat(mo, pre); if (m) { ns.push(m.niv); if (m.p != null) ps.push(m.p); } }
     h.forEach((e, i) => { if (i && e.d.slice(0, pre.length) === pre) { const b = setsBesser(e, h[i - 1]); bes += b.n; cmp += b.von; } });
   });
   /* Gesamt (v202): Schnitt der Prozente, nie kg über Übungen addieren. Veränderung nur aus Übungen mit gültigem Vormonat (nicht nach Pause), Niveau aus allen Übungen des Monats */
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, pp = avg(ps), nv = avg(ns);
-  return { n: ds.length, bes, cmp, dur, np: ps.length, pv: pp, p: pDelta(pp), niv: nv };
+  return { n: ds.length, bes, cmp, dur, np: ps.length, pv: pp, p: pDelta(pp), niv: nv, tp: tempoD(avg(ts)), nt: ts.length };
 }
 /* Kennzahlen unter der großen Zahl, Monat (pre JJJJ-MM) oder Jahr (JJJJ). Seit v149 frei wählbar (Einstellungen → Gym, höchstens drei; ohne Wahl wie bisher Verbesserung,
    Sätze besser, Trainingszeit). Rekorde: Übungen, die an ihrem Tag einen Rekord hatten (wie in der Liste der Einheiten). Ø Dauer: Mittel der Einheiten mit Dauer.
@@ -3556,6 +3561,8 @@ function kTiles(s, pre) {
   const ds = kDates().filter(d => d.slice(0, pre.length) === pre), tk = todayKey();
   const tile = k => {
     if (k === 'p') return fig(s.p ? '<span class="' + s.p.c + '">' + s.p.t + '</span>' : '–', '', 'Verbesserung' + (s.p ? INFO('k-imp') : ''));
+    /* v219 (sein Wort 5.12.: „als Zahl aller Übungen im Schnitt neben dem gleitenden Schnitt“): Schnitt des Tempos der Übungen im Zeitraum, gemessen an seinem letzten Tag */
+    if (k === 'tempo') return fig(s.tp ? '<span class="' + s.tp.c + '">' + s.tp.t + '</span>' : '–', '', 'Tempo' + (s.tp ? INFO('k-tempo') : ''));
     if (k === 'niv') return fig(s.niv != null ? kg(s.niv * 100) : '–', '%', 'Niveau');
     if (k === 'bes') return fig(s.cmp ? String(s.bes) : '–', '', s.bes === 1 ? 'Satz besser' : 'Sätze besser');
     if (k === 'dur') return fig(s.dur >= 60 ? fmtHM(s.dur) : '–', '', 'Trainingszeit');
@@ -3578,6 +3585,8 @@ const kNote = (s, pre) => s.p ? '<p class="note" id="info-k-imp" hidden>Verbesse
   : 'dein Monatswert im ' + MONTHS[+pre.slice(5) - 1] + ' gegenüber dem ' + MONTHS[(+pre.slice(5) + 10) % 12] + '. Nach einem Monat Pause zählt die Übung nicht mit') +
   '. Monatswert = Schnitt deiner Einheiten der letzten 30 Tage am Monatsende, jede Einheit als Schnitt ihrer Sätze (geschätztes 1RM, ohne Dropsatz); im Schnitt über ' + s.np + (s.np === 1 ? ' Übung' : ' Übungen') + '.' +
   (pre.length === 4 ? '' : ' Niveau: dein Monat gegenüber deinem besten Monat davor.') + '</p>' : '';
+const kTempoNote = s => s.tp ? '<p class="note" id="info-k-tempo" hidden>Tempo: wie schnell du zulegst, in Prozent pro Monat, im Schnitt über ' + s.nt + (s.nt === 1 ? ' Übung' : ' Übungen') +
+  '. Je Übung eine Linie durch ihre Einheiten der sechs Wochen bis zum Ende des Zeitraums, im laufenden bis heute. Grau: unter 1 %.</p>' : '';
 const kHero = (label, n, sub) => '<section class="hero w-hero"><p class="date">' + label + '</p><h1><span class="num">' + n + '</span><span class="unit">' + (n === 1 ? 'Einheit' : 'Einheiten') + '</span></h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</section>';
 function setsText(sets) {
   const ws = sets.map(s => s[0]).filter((v, i, a) => a.indexOf(v) === i);
@@ -3654,10 +3663,13 @@ function kExListe() {
   const plan = Object.keys(platz).length > 0, ab = rows[0].last ? keyOf(addDays(parseKey(rows[0].last.d), -28)) : '';
   const jung = plan ? rows.filter(o => o.x.id in platz).sort((a, b) => platz[a.x.id] - platz[b.x.id]) : ab ? rows.filter(o => o.last && o.last.d > ab) : rows, alt = rows.filter(o => jung.indexOf(o) < 0);
   const zeile = o => {
-    const mo = exMonate(o.hist), drin = o.hist.some(e => e.d.slice(0, pre.length) === pre), m = tMode === 'year' || !drin ? null : exMonat(mo, pre), d = m ? monText(m) : tMode === 'year' && drin ? pDelta(exJahr(mo, tYear)) : null;
+    const mo = exMonate(o.hist), drin = o.hist.some(e => e.d.slice(0, pre.length) === pre), m = tMode === 'year' || !drin ? null : exMonat(mo, pre), d = m ? monText(m) : tMode === 'year' && drin ? pDelta(exJahr(mo, tYear)) : null,
+      tp = drin ? tempoD(exTempo(o.hist, perEnde(pre))) : null;   // v219: Tempo klein unter der Verbesserung, statt „im Monat“
+
     return '<li><button type="button" class="two" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + '</span><small>' +
       (m ? monWert(m) + ' · Niveau ' + nivText(m) : o.last ? dRow(o.last.d) + ' · ' + setsText(o.last.sets) : 'noch nicht trainiert') + '</small></span>' +
-      (d || m && m.rek ? '<span class="r">' + (d ? '<b class="' + d.c + '">' + d.t + '</b>' : '') + '<small' + (m && m.rek ? ' class="up">' + POKAL : '>' + when) + '</small></span>' : '') + '</button></li>';
+      (d || tp || m && m.rek ? '<span class="r">' + (d ? '<b class="' + d.c + '">' + d.t + '</b>' : '') + '<small>' + (m && m.rek ? '<span class="up">' + POKAL + '</span>' : '') +
+        (tp ? (m && m.rek ? ' ' : '') + 'Tempo <span class="' + tp.c + '">' + tp.t + '</span>' : m && m.rek ? '' : when) + '</small></span>' : '') + '</button></li>';
   };
   const altAuf = !!fo.uebungenAlt;
   const nach = () => { const mit = jung.some(o => exGruppe(K.ex[o.x.id])); return GRUPPEN.concat([['', 'Sonstige']]).map(g => { const l = jung.filter(o => exGruppe(K.ex[o.x.id]) === g[0]); return l.length ? (mit ? '<li class="grp">' + g[1] + '</li>' : '') + l.map(zeile).join('') : ''; }).join(''); };
@@ -3671,7 +3683,7 @@ function kYearHTML(curYM) {
   for (let m = 1; m <= 12; m++) per.push(kPeriod(y + '-' + pad(m), mos));
   let h = navHTML(y, tYear < +curYM.slice(0, 4), 'Ein Jahr') + kHero('Gym ' + y, s.n, (n => n ? (tYear - 1) + ': ' + n : '')(kDates().filter(d => d.slice(0, 4) === String(tYear - 1)).length));
   if (!s.n) return h;
-  h += kTiles(s, y) + kNote(s, y);
+  h += kTiles(s, y) + kNote(s, y) + kTempoNote(s);
   h += jahrStatHTML('kstat', kStat(), KSTAT, i => { const q = per[i], pre = y + '-' + pad(i + 1);
     return { n: q.n, dur: q.dur / 3600, rek: q.n ? kRek(pre) : 0, bes: q.cmp ? q.bes : 0, p: q.pv == null ? null : q.pv * 100 }; }, tYear === +curYM.slice(0, 4) ? +curYM.slice(5) - 1 : -1, y);
   return h + '<div class="folds">' + foldHTML('gymMonate', 'Monate', '', per.filter(q => q.n).length, per.map((q, i) => q.n ? '<li><button type="button" class="two" data-t="goto" data-ym="' + y + '-' + pad(i + 1) + '" aria-label="' + MONTHS[i] + ' öffnen">' +
@@ -3691,7 +3703,7 @@ function kraftHTML(curYM) {
     ? kHero('Gym im ' + name, s.n, '').replace('</section>', vglSub(s.n - dates.filter(d => d.slice(0, 7) === prevYM && +d.slice(8) <= vglTag(prevYM)).length, 1, v => v + (v === 1 ? ' Einheit' : ' Einheiten'), 'bis zum ' + vglTag(prevYM) + '. ' + MONTHS[+prevYM.slice(5) - 1]) + '</section>')
     : kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + ': ' + dates.filter(d => d.slice(0, 7) === prevYM).length));
   /* Im laufenden Monat (seit v177 wie Finanzen, Cardio und Arbeit über vglSub()) der Vormonat bis zum selben Tag: Am Monatsanfang stand sonst „0“ gegen den ganzen Vormonat */
-  if (s.n) h += kTiles(s, tYM) + kNote(s, tYM);
+  if (s.n) h += kTiles(s, tYM) + kNote(s, tYM) + kTempoNote(s);
   /* Pläne in einer Karte, in ihrer Reihenfolge, jeder mit einem Ring: in der laufenden Runde erledigt grün mit Haken, übersprungen grau mit dem Zeichen dafür, als Nächstes dran blau mit seinem Platz,
      die übrigen grau mit ihrem Platz. Nur der Plan, der dran ist, trägt rechts den Knopf zum Überspringen (v93): So bleibt die Reihenfolge der Runde eindeutig.
      Jeder lässt sich antippen und starten. Bis v89 trug der nächste eine voll blaue Scheibe mit Play-Zeichen (ihm zu billig, 24.11.). */
@@ -4392,8 +4404,8 @@ function exRecapHTML(full) {
 }
 /* Zeile „Tempo“ im Blatt der Übung (v218); unter 1 % pro Monat grau (hält) */
 function tempoHTML(full) {
-  const p = exTempo(full); if (p == null) return '';
-  return '<p class="tempo">Tempo <b class="' + (p >= 0.01 ? 'up' : p <= -0.01 ? 'down' : '') + '">' + (p < 0 ? '−' : '+') + kg(Math.abs(p * 100)) + ' %</b> pro Monat' + INFO('x-tempo') + '</p>' +
+  const p = tempoD(exTempo(full)); if (!p) return '';
+  return '<p class="tempo">Tempo <b class="' + p.c + '">' + p.t + '</b> pro Monat' + INFO('x-tempo') + '</p>' +
     '<p class="note" id="info-x-tempo" hidden>Wie schnell du gerade zulegst: eine Linie durch deine Einheiten der letzten sechs Wochen (je Einheit der Schnitt der Sätze), umgerechnet auf einen Monat. Ein einzelner Tag verschiebt sie kaum. Grau: unter 1 %, die Übung hält.</p>';
 }
 function paintX() {
@@ -6054,8 +6066,8 @@ const AKZ = [['blau', 'Blau', '#3B82F6'], ['indigo', 'Indigo', '#6366F1'], ['tue
 const akz = () => AKZ.some(a => a[0] === E.akz) ? E.akz : 'blau';
 const akzSetzen = () => { const r = document.documentElement.dataset; if (akz() === 'blau') delete r.akz; else r.akz = akz(); if (E.grund === 'nacht') r.grund = 'nacht'; else delete r.grund; document.body.classList.toggle('ohne-licht', E.licht === 0); };
 /* Kennzahlen im Gym (v149): bis zu drei Kacheln unter der großen Zahl, frei wählbar */
-const KZ = [['p', 'Verbesserung'], ['niv', 'Niveau'], ['bes', 'Sätze besser'], ['dur', 'Trainingszeit'], ['rek', 'Rekorde'], ['avg', 'Ø Dauer'], ['woche', 'Pro Woche'], ['saetze', 'Sätze']];
-const kzWahl = () => { const l = (E.kz || []).filter(k => KZ.some(q => q[0] === k)); return l.length ? l : ['p', 'niv', 'bes']; };   // ohne Wahl seit v202 die beiden Gesamtwerte oben (Verbesserung, Niveau), dazu Sätze besser
+const KZ = [['p', 'Verbesserung'], ['tempo', 'Tempo'], ['niv', 'Niveau'], ['bes', 'Sätze besser'], ['dur', 'Trainingszeit'], ['rek', 'Rekorde'], ['avg', 'Ø Dauer'], ['woche', 'Pro Woche'], ['saetze', 'Sätze']];
+const kzWahl = () => { const l = (E.kz || []).filter(k => KZ.some(q => q[0] === k)); return l.length ? l : ['p', 'tempo', 'niv']; };   // v219: Tempo neben der Verbesserung statt „Sätze besser“ (sein Wort 5.12.); davor seit v202 die beiden Gesamtwerte oben (Verbesserung, Niveau), dazu Sätze besser
 /* Reihenfolge der Leiste (v149): E.reihe nennt die fünf Bereiche in seiner Folge; fehlt einer, steht er am Ende wie bisher */
 const tabFolge = () => (E.reihe || []).filter(v => VIEWS.indexOf(v) >= 0).concat(VIEWS.filter(v => (E.reihe || []).indexOf(v) < 0));
 const VNAME = v => ({ heute: 'Heute', routinen: 'Planer', gewicht: 'Gewicht', haushalt: 'Finanzen', training: tName() })[v];
