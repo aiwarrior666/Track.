@@ -68,7 +68,7 @@ final class Termine {
         reihe.async {
             let antwort = self.liste(Date())
             // Für das große Widget (ab 1.4): heute bis übermorgen in die App-Gruppe; hat sich etwas geändert, zeichnet es neu
-            if Tagesblick.merken(Tagesblick.ausKalender(self.lager, Date())) { WidgetCenter.shared.reloadTimelines(ofKind: "tag") }
+            if Tagesblick.merken(Tagesblick.ausKalender(self.lager, Date())) { WidgetCenter.shared.reloadTimelines(ofKind: "tag"); WidgetCenter.shared.reloadTimelines(ofKind: "termine") }   // auch „Nächster Termin“ auf dem Sperrbildschirm (Audit 5.12.)
             DispatchQueue.main.async { dann(antwort) }
         }
     }
@@ -125,7 +125,9 @@ final class Termine {
             let nah = lager.events(matching: lager.predicateForEvents(withStart: zeit.addingTimeInterval(-86400), end: zeit.addingTimeInterval(86400), calendars: nil))
                 .filter { $0.eventIdentifier == id }
             if let genau = nah.first(where: { abs(($0.startDate ?? .distantPast).timeIntervalSince(zeit)) < 1 }) { return genau }
-            if let einer = nah.first { return einer }
+            /* Ausweichen nur ohne Serie (Audit 5.12.): Bei einer Serie träfe es ein anderes Vorkommen, etwa das von gestern, wenn das gesuchte schon weg ist */
+            if let einer = nah.first, !einer.hasRecurrenceRules { return einer }
+            if let e = lager.event(withIdentifier: id), e.hasRecurrenceRules { return nil }
         }
         return lager.event(withIdentifier: id)
     }
@@ -174,7 +176,7 @@ final class Termine {
     /// Nach der Schnelleingabe (ab 1.6): Das große Widget zeigt den neuen Termin sofort, auch wenn die Web-App gerade nicht läuft
     func widgetNeu() {
         reihe.async {
-            if Tagesblick.merken(Tagesblick.ausKalender(self.lager, Date())) { WidgetCenter.shared.reloadTimelines(ofKind: "tag") }
+            if Tagesblick.merken(Tagesblick.ausKalender(self.lager, Date())) { WidgetCenter.shared.reloadTimelines(ofKind: "tag"); WidgetCenter.shared.reloadTimelines(ofKind: "termine") }   // auch „Nächster Termin“ auf dem Sperrbildschirm (Audit 5.12.)
         }
     }
 

@@ -437,7 +437,8 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         zuletzt = Date()
         let anfrage = URLRequest(url: Web.quelle, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         URLSession.shared.dataTask(with: anfrage) { daten, antwort, _ in
-            guard let daten = daten, (antwort as? HTTPURLResponse)?.statusCode == 200, daten.count > 50_000 else { return }
+            // Nur eine ganze Seite (Audit 5.12.): Die Nummer steht im ersten Viertel, ein abgebrochener Download hätte sie, aber kein Script
+            guard let daten = daten, (antwort as? HTTPURLResponse)?.statusCode == 200, daten.count > 50_000, String(decoding: daten.suffix(64), as: UTF8.self).contains("</html>") else { return }
             let neu = Web.version(daten)
             guard neu > Web.version(Web.seite()) else { return }
             try? daten.write(to: Web.geladen, options: .atomic)

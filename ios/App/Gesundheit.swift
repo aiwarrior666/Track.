@@ -88,12 +88,12 @@ final class Gesundheit {
 
     private static let krafttraining: [HKWorkoutActivityType] = [.traditionalStrengthTraining, .functionalStrengthTraining]
 
-    /// Trainings (Laufen und Krafttraining) ab einem Zeitpunkt, der älteste zuerst
-    private func trainings(seit: Date, _ fertig: @escaping ([HKWorkout]) -> Void) {
+    /// Trainings (Laufen und Krafttraining) ab einem Zeitpunkt, der älteste zuerst; nil, wenn Health die Abfrage ablehnt (z. B. bei gesperrtem iPhone)
+    private func trainings(seit: Date, _ fertig: @escaping ([HKWorkout]?) -> Void) {
         let arten = [HKQuery.predicateForWorkouts(with: .running)] + Gesundheit.krafttraining.map { HKQuery.predicateForWorkouts(with: $0) }
         let filter = NSCompoundPredicate(andPredicateWithSubpredicates: [NSCompoundPredicate(orPredicateWithSubpredicates: arten), HKQuery.predicateForSamples(withStart: seit, end: nil, options: [])])
-        let abfrage = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: filter, limit: 300, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in
-            fertig((proben ?? []).compactMap { $0 as? HKWorkout })
+        let abfrage = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: filter, limit: 300, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, fehler in
+            fertig(fehler != nil && proben == nil ? nil : (proben ?? []).compactMap { $0 as? HKWorkout })
         }
         lager.execute(abfrage)
     }
@@ -101,7 +101,8 @@ final class Gesundheit {
     /// Läufe und Gym-Einheiten der letzten 30 Tage, für die Web-App beim Start und beim Zurückkommen. Doppeltes sortiert sie aus (jede Kennung nur einmal).
     func trainingsHolen(_ fertig: @escaping (_ laeufe: [[String: Any]], _ gym: [[String: Any]]) -> Void) {
         guard zustand == "an", let seit = Calendar.current.date(byAdding: .day, value: -30, to: Date()) else { return fertig([], []) }
-        trainings(seit: seit) { liste in
+        trainings(seit: seit) { ergebnis in
+            let liste = ergebnis ?? []
             let laeufe = liste.filter { $0.workoutActivityType == .running }.compactMap(self.lauf)
             let gym = liste.filter { Gesundheit.krafttraining.contains($0.workoutActivityType) }.compactMap(self.einheit)
             DispatchQueue.main.async { fertig(laeufe, gym) }
@@ -127,13 +128,17 @@ final class Gesundheit {
     /// Jede Kennung nur einmal; die Mitteilung nur für einen Lauf, der vor höchstens zwei Stunden endete, und nicht, solange die App offen ist (dort fragt die Web-App selbst).
     private func neueTrainings(_ fertig: @escaping () -> Void) {
         guard let seit = Calendar.current.date(byAdding: .hour, value: -12, to: Date()) else { return fertig() }
-        trainings(seit: seit) { liste in
+        trainings(seit: seit) { ergebnis in
+            /* Gesperrt oder abgelehnt (Audit 5.12.): fertig() nicht melden, dann versucht Health es mit Abstand erneut. Vorher galt eine leere Liste als erledigt, die Frage nach dem Lauf kam nie. */
+            guard let liste = ergebnis else { return }
             self.reihe.async {
                 var schon = UserDefaults.standard.stringArray(forKey: self.gemeldet) ?? []
                 var neu = false
                 for training in liste where !schon.contains(training.uuid.uuidString) {
                     schon.append(training.uuid.uuidString)
-                    if training.workoutActivityType == .running, let l = self.lauf(training) {
+                    if training.workoutActivityType == .running {
+                        /* Ein Lauf ohne Strecke bleibt weg (Audit 5.12.): Bis 2.6 rutschte er in den Zweig für Gym und ersetzte dort die Werte der Uhr */
+                        guard let l = self.lauf(training) else { continue }
                         Ablage.vormerken(["art": "lauf", "lauf": l])
                         neu = true
                         if Date().timeIntervalSince(training.endDate) < 7200 { self.laufMitteilung(l) }
@@ -206,11 +211,11 @@ final class Gesundheit {
                                         metadata: [HKMetadataKeySyncIdentifier: "track-gewicht-" + tag, HKMetadataKeySyncVersion: version])
             }
             var stand = alt
-            let gruppe = DispatchGroup()
+            let gruppe = DispatchGroup(), sperre = NSLock()   // save und deleteObjects melden sich auf beliebigen Reihen: stand nur unter der Sperre ändern (Audit 5.12.)
             if !proben.isEmpty {
                 gruppe.enter()
                 self.lager.save(proben) { ok, _ in
-                    if ok { for (tag, kg) in neu { stand[tag] = kg } }
+                    if ok { sperre.lock(); for (tag, kg) in neu { stand[tag] = kg }; sperre.unlock() }
                     gruppe.leave()
                 }
             }
@@ -218,7 +223,7 @@ final class Gesundheit {
                 gruppe.enter()
                 let filter = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier, allowedValues: weg.map { "track-gewicht-" + $0 })
                 self.lager.deleteObjects(of: self.gewicht, predicate: filter) { ok, _, _ in
-                    if ok { for tag in weg { stand[tag] = nil } }
+                    if ok { sperre.lock(); for tag in weg { stand[tag] = nil }; sperre.unlock() }
                     gruppe.leave()
                 }
             }

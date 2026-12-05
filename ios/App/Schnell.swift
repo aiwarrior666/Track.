@@ -54,6 +54,7 @@ struct Schnelleingabe: View {
     @State private var recht = Termine.shared.zustand
     @State private var fehler = ""
     @State private var speichert = false
+    @State private var gesichert = false   // Notiz und Ausgabe nur einmal: Ein Doppeltipp buchte zweimal (Audit 5.12.)
 
     /// Betrag in Cent (deutsches Komma oder Punkt)
     private var cent: Double { ((Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0) * 100).rounded() }
@@ -293,6 +294,8 @@ struct Schnelleingabe: View {
     private func sichern() {
         guard gueltig else { return }
         if art == .termin { return terminSichern() }
+        guard !gesichert else { return }
+        gesichert = true
         if art == .notiz {
             Ablage.notizDazu(text.trimmingCharacters(in: .whitespacesAndNewlines))
         } else {

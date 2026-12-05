@@ -154,8 +154,10 @@ enum TerminLesen {
             return (tag, kal.date(bySettingHour: 23, minute: 59, second: 0, of: tag) ?? tag, true)
         }
         let b = e.b ?? (a + 60) % 1440
-        let beginn = kal.date(byAdding: .minute, value: a, to: tag) ?? tag
-        let ende = kal.date(byAdding: .minute, value: b + (b < a ? 1440 : 0), to: tag) ?? beginn
+        /* Uhrzeit auf der Wanduhr setzen, nicht Minuten ab Mitternacht zählen (Audit 5.12.): sonst an den Tagen der Zeitumstellung eine Stunde daneben (wie new Date(y, m, d, 0, a) in der Web-App) */
+        let endTag = b < a ? (kal.date(byAdding: .day, value: 1, to: tag) ?? tag) : tag
+        let beginn = kal.date(bySettingHour: a / 60, minute: a % 60, second: 0, of: tag) ?? tag
+        let ende = kal.date(bySettingHour: b / 60, minute: b % 60, second: 0, of: endTag) ?? beginn
         return (beginn, ende, false)
     }
 
