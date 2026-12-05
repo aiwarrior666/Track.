@@ -115,5 +115,14 @@ lauf(async () => {
   /* Kapsel: 2 × 96 + 10 = 202 px, mittig: (390 − 202) / 2 = 94. Knopf und Linse: (202 − 10 − 2) / 2 = 95 px. */
   P.ok('zwei Bereiche bei 390 px: Kapsel 202 px breit und mittig (94 px), Knopf und Linse 95 px', kap.b === 202 && kap.links === 94 && kap.rechts === 94 && kap.linse === 95 && kap.tab === 95, JSON.stringify(kap));
   await k.browser.close();
-  await P.ende(o.browser, o.fehler.concat(k.fehler));
+
+  // --- Nur Gym (v222, ?gym, in Bilanz. eingebettet): nur Gym ohne Leiste und ohne Cardio, keine Seite „Bereiche“, seine Pläne aus start-gym kommen nicht (historie: wie ein echtes Gerät) ---
+  const g = await oeffnen({ url: APP + '?gym', historie: true }), gp = g.page;   // ohne Testdaten: sonst überschrieben sie, was start-gym beim ersten Laden anlegt
+  const gz = await gp.evaluate(() => ({ solo: document.body.classList.contains('solo'), sicht: [...document.querySelectorAll('.view')].filter(v => !v.hidden).map(v => v.id).join(), subs: !!document.querySelector('#v-training .subtabs') }));
+  const plaene = Object.values(((await gespeichert(gp) || {}).K || {}).plans || {}).filter(Boolean).length;
+  await gp.click('#gear'); await gp.waitForTimeout(150);
+  const gs = await einstZeilen(gp);
+  P.ok('?gym: nur Gym, ohne Leiste und Cardio, ohne „Bereiche“, ohne seine Pläne', gz.solo && gz.sicht === 'v-training' && !gz.subs && plaene === 0 && !/Bereiche|Cardio/.test(gs) && /Gym/.test(gs), JSON.stringify([gz, plaene, gs]));
+  await g.browser.close();
+  await P.ende(o.browser, o.fehler.concat(k.fehler, g.fehler));
 });

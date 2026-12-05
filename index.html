@@ -1809,7 +1809,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v221</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v222</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2066,7 +2066,11 @@ function normE(o) {
   return out;
 }
 function setE(p) { E = normE(Object.assign({}, E, p)); saveLocal(); }
-const istAn = k => !E.weg[k];                                                  // Bereich (oder Gym, Cardio) ist eingeschaltet
+/* Nur Gym (v222, sein Wort 5.12.: „meinem Bruder in Bilanz als zweite Seite meinen Gym-Teil, ohne Laufen, ohne Plan, er erstellt selbst“): Bilanz. zeigt ../Track./?gym in einem Rahmen.
+   Dann ist nur Gym an (ohne Leiste, ohne Seite „Bereiche“), seine Pläne aus start-gym kommen nicht dazu.
+   shortcut: dieselben Schlüssel (takt.v1 …) wie Track. selbst; getrennt nur, weil die Web-App vom Home-Bildschirm ihren eigenen Speicher hat. Im selben Safari sähe ?gym die Daten von Track. */
+const GYM = new URLSearchParams(location.search).has('gym');
+const istAn = k => GYM ? k === 'kraft' : !E.weg[k];                            // Bereich (oder Gym, Cardio) ist eingeschaltet
 const anV = v => v === 'training' ? istAn('kraft') || istAn('cardio') : istAn(v);        // dasselbe für einen Bereich der Leiste
 const erster = () => tabFolge().find(anV);                                           // der erste eingeschaltete Bereich: Dort steht das Zahnrad, wenn Heute aus ist
 const tName = () => !istAn('cardio') ? 'Gym' : !istAn('kraft') ? 'Cardio' : 'Training';   // Name des Trainings in Leiste, Titel und Einstellungen
@@ -6096,7 +6100,7 @@ function eWert(k) {
 }
 function eStartHTML() {
   const au = hInfo.sicherung;
-  const seiten = Object.keys(E_SEITEN).filter(k => k !== 'gstat' && k !== 'fin' && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : k === 'kal' ? kalKann() : k === 'planer' ? istAn('routinen') : true);
+  const seiten = Object.keys(E_SEITEN).filter(k => k !== 'gstat' && k !== 'fin' && !(GYM && k === 'ber') && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : k === 'kal' ? kalKann() : k === 'planer' ? istAn('routinen') : true);
   return secHTML('Sicherung') + '<ul class="entries"><li><div class="xrow"><span class="l"><span>Stand</span><small id="bk-msg"' + (bkBad() ? ' class="neg"' : '') + '>' + esc(bkSub('')) + '</small></span></div></li>' +
     actRow('data-h="export"', 'Sicherung speichern') + actRow('data-h="import"', 'Sicherung einlesen') +
     (au ? actRow('data-h="ordner"', '<span id="bk-ord">' + esc(bkOrd()) + '</span>', false, INFO('bk')) + (au.ordner ? actRow('data-h="ordnerweg"', 'Ordner nicht mehr benutzen') : '') : '') + '</ul>' +
@@ -7271,7 +7275,7 @@ loadLocal();
    Der Stand im Block bleibt „2026-11-20“, damit sein iPhone nichts noch einmal einliest. */
 (function startGym() {
   const el = $('#start-gym'), stand = el && el.dataset.stand;
-  if (!stand || navigator.webdriver) return;   // nicht im ferngesteuerten Browser: Die Tests beginnen mit einer leeren App (tests/lib.js, o.historie)
+  if (!stand || navigator.webdriver || GYM) return;   // nicht im ferngesteuerten Browser: Die Tests beginnen mit einer leeren App (tests/lib.js, o.historie)
   try {
     if (localStorage.getItem('takt.start') === stand) return;
     const kk = stripNull(normK(JSON.parse(el.textContent))); delete kk.live;
