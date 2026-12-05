@@ -1089,8 +1089,17 @@ lauf(async () => {
   P.ok('seine Testwerte: 12/10/8 → 12/11/9 „+2,0 %“ → 13/11/9 „+1,1 %“, davor „Erste Einheit“; Pokal am Satz mit 13', vKarte === '+1,1 % | +2,0 % | Erste Einheit' && (await fe.$$('#x-recap .lastx:first-child .rm.rek .pokal')).length === 1, vKarte);
   const vRm = await fe.$$eval('#x-recap .lastx .lt-r .rm', l => l.map(e => e.firstChild.textContent).join(' | '));
   P.ok('e1RM je Satz: 80 kg × 13, 12, 11, 10, 9, 8 = 117,3; 113,6; 110,1; 106,7; 103,4; 100,3', vRm === '117,3 | 110,1 | 103,4 | 113,6 | 110,1 | 103,4 | 113,6 | 106,7 | 100,3', vRm);
+  P.ok('Tempo: drei Einheiten in zehn Tagen sind zu kurz, keine Zeile', !(await fe.$('#x-stats .tempo')));
   P.ok('Stand am 15.9.: Schnitt der drei Einheitswerte (106,86 + 109,03 + 110,27) ÷ 3 = 108,7', (await text(fe, '#x-recap .figs .fig')).endsWith('108,7kg Ø 1RM'), await text(fe, '#x-recap .figs .fig'));
   await fp.browser.close();
+  /* Tempo (v218): sechs Einheiten im Abstand einer Woche bis heute (15.9.), 75 bis 82,5 kg × 10 → e1RM = kg × 4/3, je Woche +2 kg: Steigung 2/7 pro Tag × 30 = 8,571,
+     Schnitt 105 → +8,2 % pro Monat. Bank (KE) hat drei Einheiten in zehn Tagen: zu kurz, keine Zeile. */
+  const KR = { ex: { r: { n: 'Rudern' } }, log: {}, plans: {}, meta: {}, live: null };
+  ['2025-08-11', '2025-08-18', '2025-08-25', '2025-09-01', '2025-09-08', '2025-09-15'].forEach((d, i) => { KR.log[d] = { r: [[75 + 1.5 * i, 10]] }; });
+  const rp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KR } }), re = rp.page;
+  await bereich(re, 'training'); await re.click('#v-training .subtabs [data-v="kraft"]'); await re.click('#v-training h2.sec [data-k="ordnen"]'); await re.click('#osheet [data-k="ex"]:has-text("Rudern")'); await re.waitForTimeout(200);
+  P.ok('Tempo: +8,2 % pro Monat, grün', (await text(re, '#x-stats .tempo')) === 'Tempo +8,2 % pro Monat' && !!(await re.$('#x-stats .tempo b.up')), await text(re, '#x-stats .tempo'));
+  await rp.browser.close();
   const mp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KM } }), me = mp.page;
   await bereich(me, 'training'); await me.click('#v-training .subtabs [data-v="kraft"]'); await me.click('#v-training h2.sec [data-k="ordnen"]'); await me.click('#osheet [data-k="ex"]:has-text("Presse")'); await me.waitForTimeout(200);
   await me.click('#x-recap [data-xr="year"]'); await me.waitForTimeout(100);

@@ -564,6 +564,9 @@ button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100
 .pst button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:18px;line-height:1;padding:0}
 #x-stats,#x-recap{display:flex;flex-direction:column;gap:10px}
 #x-stats:empty,#x-recap:empty{display:none}
+/* Tempo einer Übung (v218): eine Zeile über den Kennzahlen */
+.tempo{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.tempo b{font-family:var(--mono);font-weight:400;color:var(--ink)}
 .primary[hidden]{display:none}
 .xh{display:flex;flex-direction:column;gap:8px}
 
@@ -1806,7 +1809,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v217</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v218</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3440,6 +3443,16 @@ function exStand(hist, t, ab) {   // Stand am Tag t: t und die 29 Tage davor (fr
   const vor = keyOf(addDays(parseKey(t), -29)), von = ab && ab < vor ? ab : vor, e = hist.filter(x => x.d >= von && x.d <= t).map(einWert).filter(Boolean), m = e.filter(q => q.w), a = m.length ? m : e;
   return a.length ? { v: schnitt(a.map(q => q.v)), w: !!m.length } : null;
 }
+/* Tempo (v218, sein Wort 5.12.: „ja einbauen“ auf meinen Vorschlag): Gerade durch die Einheitswerte der letzten sechs Wochen (kleinste Quadrate), Steigung pro Tag × 30
+   geteilt durch den Schnitt im Fenster = Zuwachs in Prozent pro Monat. Ruhig wie der Stand, aber ohne dessen Verzögerung am Monatsanfang; zeigt Stillstand früh.
+   Erst ab drei Einheiten über mindestens 14 Tage. Mit Gewicht zählen nur Einheiten mit Gewicht (wie exStand). Rechnet aus den gespeicherten Einheiten, gilt also rückwirkend. */
+function exTempo(hist) {
+  const t = todayKey(), von = keyOf(addDays(parseKey(t), -41)), e = hist.filter(x => x.d >= von && x.d <= t).map(x => ({ x: Math.round(parseKey(x.d) / 864e5), q: einWert(x) })).filter(o => o.q),
+    m = e.filter(o => o.q.w), a = m.length ? m : e;
+  if (a.length < 3 || a[a.length - 1].x - a[0].x < 14) return null;
+  const mx = schnitt(a.map(o => o.x)), my = schnitt(a.map(o => o.q.v)), sxx = a.reduce((s, o) => s + (o.x - mx) * (o.x - mx), 0), sxy = a.reduce((s, o) => s + (o.x - mx) * (o.q.v - my), 0);
+  return my > 0 && sxx > 0 ? sxy / sxx * 30 / my : null;
+}
 function exMonate(hist) {
   const out = [], tk = todayKey();
   if (hist.length) for (let i = ymIdx(hist[0].d.slice(0, 7)); i <= ymIdx(tk.slice(0, 7)); i++) {
@@ -4377,9 +4390,15 @@ function exRecapHTML(full) {
     return '<li><button type="button" class="two" data-xr="goto" data-ym="' + ym + '" aria-label="' + MONTHS[+ym.slice(5) - 1] + ' öffnen"><span class="l"><span>' + MONTHS[+ym.slice(5) - 1] + '</span><small>' + cnt(n) + (m ? ' · ' + monWert(m) + ' · Niveau ' + nivText(m) : '') + '</small></span>' +
       (dm || m && m.rek ? '<span class="r">' + (dm ? '<b class="' + dm.c + '">' + dm.t + '</b>' : '') + (m && m.rek ? '<small class="up">' + POKAL + '</small>' : '') + '</span>' : '') + '</button></li>'; }).join('') + '</ul>';
 }
+/* Zeile „Tempo“ im Blatt der Übung (v218); unter 1 % pro Monat grau (hält) */
+function tempoHTML(full) {
+  const p = exTempo(full); if (p == null) return '';
+  return '<p class="tempo">Tempo <b class="' + (p >= 0.01 ? 'up' : p <= -0.01 ? 'down' : '') + '">' + (p < 0 ? '−' : '+') + kg(Math.abs(p * 100)) + ' %</b> pro Monat' + INFO('x-tempo') + '</p>' +
+    '<p class="note" id="info-x-tempo" hidden>Wie schnell du gerade zulegst: eine Linie durch deine Einheiten der letzten sechs Wochen (je Einheit der Schnitt der Sätze), umgerechnet auf einen Monat. Ein einzelner Tag verschiebt sie kaum. Grau: unter 1 %, die Übung hält.</p>';
+}
 function paintX() {
   const full = kHist(xId);
-  $('#x-stats').innerHTML = exFigsHTML(full) + exChartHTML(full, xAll);
+  $('#x-stats').innerHTML = tempoHTML(full) + exFigsHTML(full) + exChartHTML(full, xAll);
   $('#x-recap').innerHTML = full.length ? exRecapHTML(full) : '';
 }
 /* view = nur ansehen (Tipp auf „Letztes Mal“ im laufenden Training), sonst auch umbenennen und löschen */
