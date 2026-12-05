@@ -1094,9 +1094,9 @@ lauf(async () => {
   await fp.browser.close();
   /* Tempo (v218): sechs Einheiten im Abstand einer Woche bis heute (15.9.), 75 bis 82,5 kg × 10 → e1RM = kg × 4/3, je Woche +2 kg: Steigung 2/7 pro Tag × 30 = 8,571,
      Schnitt 105 → +8,2 % pro Monat. Bank (KE) hat drei Einheiten in zehn Tagen: zu kurz, keine Zeile. */
-  const KR = { ex: { r: { n: 'Rudern' } }, log: {}, plans: {}, meta: {}, live: null };
-  ['2025-08-11', '2025-08-18', '2025-08-25', '2025-09-01', '2025-09-08', '2025-09-15'].forEach((d, i) => { KR.log[d] = { r: [[75 + 1.5 * i, 10]] }; });
-  const rp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KR } }), re = rp.page;
+  const KTp = { ex: { r: { n: 'Rudern' } }, log: {}, plans: {}, meta: {}, live: null };
+  ['2025-08-11', '2025-08-18', '2025-08-25', '2025-09-01', '2025-09-08', '2025-09-15'].forEach((d, i) => { KTp.log[d] = { r: [[75 + 1.5 * i, 10]] }; });
+  const rp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KTp } }), re = rp.page;
   await bereich(re, 'training'); await re.click('#v-training .subtabs [data-v="kraft"]'); await re.click('#v-training h2.sec [data-k="ordnen"]'); await re.click('#osheet [data-k="ex"]:has-text("Rudern")'); await re.waitForTimeout(200);
   P.ok('Tempo: +8,2 % pro Monat, grün', (await text(re, '#x-stats .tempo')) === 'Tempo +8,2 % pro Monat' && !!(await re.$('#x-stats .tempo b.up')), await text(re, '#x-stats .tempo'));
   await rp.browser.close();
