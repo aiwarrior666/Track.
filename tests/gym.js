@@ -106,7 +106,10 @@ lauf(async () => {
   const lFigs = await textP(page, '#l-items .figs .fig');
   P.ok('unter „Letztes Mal“ dieselben Kacheln wie im Monat der Übung: Verbesserung, Tempo, Niveau (v223)', lFigs === recNow, lFigs);
   P.ok('Fokus liegt auf dem Blatt, nicht auf einem Knopf', await page.evaluate(() => document.activeElement.tagName === 'DIALOG'));
+  const lKarte = await page.evaluate(() => { const k = document.querySelector('#l-items .lastx'); return [k.querySelector('.note b') ? k.querySelector('.note b').textContent : '', k.querySelector('.lt').innerHTML]; });
   await page.click('#l-items .lastx'); await page.waitForTimeout(250);
+  const xKarte = await page.evaluate(() => { const k = document.querySelector('#x-recap .lastx'); return [k.querySelector('.note b') ? k.querySelector('.note b').textContent : '', k.querySelector('.lt').innerHTML]; });
+  P.ok('„Letztes Mal“ wie die Karte in der Historie: Prozent oben, 1RM grün/rot, Rekord golden (v225)', !!lKarte[0] && JSON.stringify(lKarte) === JSON.stringify(xKarte) && /rm (up|down|rek)/.test(lKarte[1]), JSON.stringify([lKarte[0], xKarte[0]]));
   P.ok('Tipp auf „Letztes Mal“ öffnet die Übung nur zum Ansehen', (await text(page, '#xs-title')) === 'Rudern' && !(await page.isVisible('#x-name')));
   await page.click('#xs-close');
   P.ok('Training bleibt dahinter offen', await page.evaluate(() => document.querySelector('#lsheet').open));

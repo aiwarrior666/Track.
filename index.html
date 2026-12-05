@@ -1006,6 +1006,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
    Keine Regel animation an .view:not([hidden]): Sie startet neu, sobald eine Klasse mit eigener Animation (neu, go-n, go-p) wieder geht. */
 .lastx{gap:0;padding:10px 12px 8px}
 .lastx .note{margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lastx .note>span:first-child{flex:1;min-width:0}   /* Prozent und Pfeil rechts beieinander (v225) */
 .lastx .note b{flex:none;font-weight:600}
 .lastx .note b small{margin-left:6px;font-size:12px;font-weight:500;color:var(--muted)}
 .lastx .note svg{flex:none;width:12px;height:12px;color:var(--mid)}
@@ -1808,7 +1809,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v224</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v225</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4755,7 +4756,11 @@ function paintL() {
   const es = an && act >= 0 && it.sets[act] && !it.sets[act].done && it.sets[act].er != null ? it.sets[act] : null;
   /* Nur die Zahlen (v158, sein Wort 29.11.: „nur die Zahlen-Empfehlung ohne Text, immer“); der Grund (eg) bleibt am Satz gespeichert, lAnpassen erkennt daran den Dropsatz */
   if (es) h += '<p class="lx-e" id="l-emp"><b>Empfehlung</b> ' + (es.ew ? esc(es.ew) + ' kg × ' + esc(es.er) : esc(es.er) + ' Wdh') + '</p>';
-  if (last) h += '<button type="button" class="card lastx" data-la="hist" aria-label="Verlauf von ' + esc(name) + ' öffnen"><span class="note"><span>Letztes Mal · ' + unitLabel(last.d) + '</span>' + CHEV(1) + '</span>' + setsTable(last.sets, last.bw) + '</button>' + exMonFigs(hist, todayKey().slice(0, 7));
+  /* v225 (sein Wort 5.12.: „die roten und grünen Zahlen aus der Historie auch hier, damit ich direkt sehe, ob letztes Mal besser oder schlechter“): wie die Karte im Blatt der Übung (exCard),
+     1RM je Satz grün/rot gegen die Einheit davor, Prozent oben, Rekord-Satz golden */
+  if (last) { const vorL = hist[hist.length - 2], recL = recOf(last.sets, hist.slice(0, -1), last.bw);
+    h += '<button type="button" class="card lastx" data-la="hist" aria-label="Verlauf von ' + esc(name) + ' öffnen"><span class="note"><span>Letztes Mal · ' + unitLabel(last.d) + '</span>' + pSatz(einDelta(last, vorL), null) + CHEV(1) + '</span>' +
+      setsTable(last.sets, last.bw, vorL, last.di, recL ? rekJ(last.sets, last.bw) : -1) + '</button>' + exMonFigs(hist, todayKey().slice(0, 7)); }
   else h += '<p class="note">Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.</p>';
   $('#l-items').innerHTML = h + '</div>';
 }
