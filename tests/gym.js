@@ -1093,7 +1093,7 @@ lauf(async () => {
   const vRm = await fe.$$eval('#x-recap .lastx .lt-r .rm', l => l.map(e => e.firstChild.textContent).join(' | '));
   P.ok('e1RM je Satz: 80 kg × 13, 12, 11, 10, 9, 8 = 117,3; 113,6; 110,1; 106,7; 103,4; 100,3', vRm === '117,3 | 110,1 | 103,4 | 113,6 | 110,1 | 103,4 | 113,6 | 106,7 | 100,3', vRm);
   P.ok('Tempo: drei Einheiten in zehn Tagen sind zu kurz, keine Kachel', !(await text(fe, '#x-recap .figs')).includes('Tempo'));
-  P.ok('oben das höchste 1RM eines Satzes: 80 kg × 13 = 117,3 (v223, statt der besten Einheit 110,3)', (await text(fe, '#x-stats .fig')).includes('117,3kg 1RM max'), await text(fe, '#x-stats .fig'));
+  P.ok('oben das höchste 1RM eines Satzes: 80 kg × 13 = 117,3 (v223 heißt die Kachel „1RM max“)', (await text(fe, '#x-stats .fig')).includes('117,3kg 1RM max'), await text(fe, '#x-stats .fig'));
   await fp.browser.close();
   /* Tempo (v218): sechs Einheiten im Abstand einer Woche bis heute (15.9.), 75 bis 82,5 kg × 10 → e1RM = kg × 4/3, je Woche +2 kg: Steigung 2/7 pro Tag × 30 = 8,571,
      Schnitt 105 → +8,2 % pro Monat. Bank (KE) hat drei Einheiten in zehn Tagen: zu kurz, keine Zeile. */
