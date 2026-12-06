@@ -69,6 +69,7 @@
 - Pokal am Niveau (Rekordmonat) bleibt (sein „nein“ 5.12. auf die Frage, ob er mit v227 auch weg soll).
 
 ## Offene Vorschläge (nichts davon gebaut; nur auf Zuruf)
+- App-Symbol feiner (6.12., sein Wort: „Logo so scharf definiert mit Linie wie in der App, aber ähnlich“): Bilder A Linie halb so dick mit Schein wie die Graphen, Punkt kleiner; B wie A mit leiser Fläche unter der Linie; C Haarlinie, Punkt mit feinem Ring; D wie A mit gestricheltem Raster. Alle mit Verlauf Indigo nach Hellblau, Grund und Form wie bisher. Seine Wahl steht aus; gebaut wird in `tests/symbol.js`, sichtbar erst mit neuer Installation.
 - Fläche unter Linien (4.12., sein Wort: „harte Kante links nicht, bei Finanzen rechts und links“): Bilder A seitlich weich, B keine Fläche, C kurzer Schimmer unter der Linie, D weit weich gezeigt. Er: „erstmal so lassen, bin noch nicht happy“. Nicht bauen, bis er etwas sagt.
 - Seine Frage 2.12. nach Live-Sachen: Schein am Training und Pause mit v186 gebaut. Offen: Licht folgt der Neigung des iPhones (auf sein Wort); Widget mit Tageszielen siehe „Gesammelte Wünsche“.
 - Zu „Aurora“: Gewählte Chips (Kategorie, Zeitraum) als getönte Linse wie in der Leiste statt weiß gefüllt, damit alles Gewählte gleich aussieht. Und ein Schalter „Bewegung“ unter Darstellung, falls ihm der Auftritt der Bereiche im Alltag zu viel ist (bisher schaltet ihn nur „Bewegung reduzieren“ in iOS ab).
