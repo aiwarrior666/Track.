@@ -69,6 +69,7 @@
 - Pokal am Niveau (Rekordmonat) bleibt (sein „nein“ 5.12. auf die Frage, ob er mit v227 auch weg soll).
 
 ## Offene Vorschläge (nichts davon gebaut; nur auf Zuruf)
+- Neues App-Symbol (6.12., sein Wort: „kreative Vorschläge für noch geileres Logo, super modern“; feinere Linie wollte er nicht, das jetzige gefällt ihm): Bilder Aurora (Nordlicht Türkis/Violett, Linie als Neonröhre mit weißem Kern), „T.“ (Monogramm in Outfit, blauer Punkt mit Schein), Glas (blau-indigo Verlauf, Milchglas-Scheibe mit Lichtkante, Linie weiß), Vier Farben (Kennfarben der Bereiche als weiches Netz, Linie weiß). Seine Wahl steht aus; bauen in `tests/symbol.js`, sichtbar erst mit neuer Installation.
 - Fläche unter Linien (4.12., sein Wort: „harte Kante links nicht, bei Finanzen rechts und links“): Bilder A seitlich weich, B keine Fläche, C kurzer Schimmer unter der Linie, D weit weich gezeigt. Er: „erstmal so lassen, bin noch nicht happy“. Nicht bauen, bis er etwas sagt.
 - Seine Frage 2.12. nach Live-Sachen: Schein am Training und Pause mit v186 gebaut. Offen: Licht folgt der Neigung des iPhones (auf sein Wort); Widget mit Tageszielen siehe „Gesammelte Wünsche“.
 - Zu „Aurora“: Gewählte Chips (Kategorie, Zeitraum) als getönte Linse wie in der Leiste statt weiß gefüllt, damit alles Gewählte gleich aussieht. Und ein Schalter „Bewegung“ unter Darstellung, falls ihm der Auftritt der Bereiche im Alltag zu viel ist (bisher schaltet ihn nur „Bewegung reduzieren“ in iOS ab).
