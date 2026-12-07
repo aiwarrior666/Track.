@@ -45,7 +45,7 @@ enum Mitteilungen {
         }
         if let ablauf = ablauf, let wann = kalender.date(byAdding: .hour, value: -24, to: ablauf), wann > jetzt {
             liste.append(Termin(id: "ablauf", wann: wann, titel: "Track. läuft morgen ab", text: Profil.ueberAltStore
-                ? "Hänge das iPhone im WLAN ans Ladegerät oder tippe in AltStore auf „Refresh All“."
+                ? "Öffne SideStore (LocalDevVPN an) und tippe auf „Refresh All“."
                 : "Erneuern geht erst nach dem Ablauf: dann am Mac im Terminal bash ~/GitHub/Track./ios/mac.sh"))
         }
         return liste

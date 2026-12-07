@@ -218,6 +218,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 
 ## Nächste Schritte
 - 7.12. (sein Wort: „brauche app neu“, Ablauf heute 14:32): ihm `bash ~/GitHub/Track./ios/mac.sh` nach dem Ablauf genannt; kein Mac an der Sitzung, nichts gebaut. Rückmeldung steht aus (lief die Installation durch, Daten da?).
+- 7.12. abends (sein Ziel: „kein Developer-Konto, App erneuert sich automatisch, bevor sie abläuft“): Lösung SideStore mit Health-Patch (v228, `IPHONE.md`, „SideStore mit Health“). Release „sidestore-health“ von GitHub gebaut; er muss die Schritte 1–7 dort einmal am Mac machen. Unbelegt: ob Apple Health dem freien Team gibt (Zahnrad → Cardio „verbunden“?), ob „Refresh All Apps“ per Automation ohne Öffnen durchläuft. Bildschirmfotos erbitten.
 - Nächste Sitzung (2.12. von ihm beendet): seine Rückmeldung zu v185 vom iPhone abwarten (Liste unter „Am iPhone noch zu prüfen“), iPhone-App 2.4 installiert? Danach nach seinen Bildern weiter; Bilanz. nachziehen, sobald er es sagt.
 - Für ihn (2.0): Weg A ohne Mac: 2.0 wie immer über AltStore installieren (alles außer Health). Weg B mit Mac (Health, keine Kurzbefehle mehr für Läufe und Gym): Schritte in `IPHONE.md` unter „Einrichtung am Mac“. Danach in Kurzbefehle die Automationen „Lauf merken“, „Läufe übernehmen“ (und „Erneuern beim Anstecken“, sobald die alte App gelöscht ist) löschen; Apple Pay bleibt.
 - Zu Beginn einer neuen Sitzung: `CLAUDE.md` und diese Datei lesen (das genügt), seinen Wunsch umsetzen, kurz antworten. `IPHONE.md` und `BEREICHE.md` nur bei Bedarf.

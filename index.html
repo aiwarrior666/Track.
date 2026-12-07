@@ -1809,7 +1809,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v227</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v228</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5954,8 +5954,8 @@ function backupDue() {
 }
 
 /* Ablauf der Installation (v198, sein Wort am 3.12.: „ich erneuer, wenn die App es mir anzeigt; Anzeige 48 h vorher“): ab 48 Stunden vor dem Ende ein Hinweis auf Heute.
-   Das Ende meldet die iPhone-App in info() (ablauf, aus ihrem Profil; mit kostenloser Apple-ID 7 Tage nach der Installation). Erneuert wird am Mac mit ios/mac.sh,
-   erst nach dem Ablauf: Vorher gibt Apple dasselbe Profil wieder aus (5.12. belegt), eine neue Installation verschiebt den Ablauf nicht. */
+   Das Ende meldet die iPhone-App in info() (ablauf, aus ihrem Profil; mit kostenloser Apple-ID 7 Tage nach der Installation). Erneuert wird über SideStore (hInfo.altstore, jederzeit) oder am Mac mit ios/mac.sh,
+   dort erst nach dem Ablauf: Vorher gibt Apple dasselbe Profil wieder aus (5.12. belegt), eine neue Installation verschiebt den Ablauf nicht. */
 function ablaufDue() {
   const t = Number(hInfo.ablauf), rest = t - Date.now();
   if (!HUELLE || !(rest > 0) || rest > 48 * 3600e3) return '';
@@ -6325,7 +6325,7 @@ $('#v-heute').addEventListener('click', e => {
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
   else if (a === 'kaltag') openCal('all', t.dataset.v);
-  else if (a === 'erneuern') melde('Erst nach dem Ablauf möglich: dann am Mac bash ~/GitHub/Track./ios/mac.sh');   // Zeile mit mehreren Terminen (v185): den Tag im Kalender zeigen
+  else if (a === 'erneuern') melde(hInfo.altstore ? 'In SideStore auf „Refresh All“ tippen (LocalDevVPN an)' : 'Erst nach dem Ablauf möglich: dann am Mac bash ~/GitHub/Track./ios/mac.sh');   // Zeile mit mehreren Terminen (v185): den Tag im Kalender zeigen
   else bkAct(a);   // die Erinnerung oben: Jetzt sichern, Ordner wählen
 });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => { renderHome(); if (d !== cdlg && cdlg.open) paintCal(true); if (d !== odlg && odlg.open) { paintO(); paintOMehr(); } }));   // offenes Blatt „Plan“ zeigt die Listen neu (v152)
