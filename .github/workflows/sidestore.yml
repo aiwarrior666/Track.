@@ -1,0 +1,47 @@
+# Baut SideStore mit Health-Patch (ios/sidestore-health.py) und legt es als Download „sidestore-health“ ab.
+# Zweck (7.12.2026): Track. ohne Entwickler-Konto und ohne Mac vor dem Ablauf erneuern, mit Health. Einmal installiert wird SideStore mit iloader vom Mac.
+name: SideStore mit Health bauen
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['ios/sidestore-health.py', '.github/workflows/sidestore.yml']
+permissions:
+  contents: write
+env:
+  SIDESTORE_REF: 0.7.0-alpha
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: track
+      - uses: actions/checkout@v4
+        with:
+          repository: SideStore/SideStore
+          ref: ${{ env.SIDESTORE_REF }}
+          submodules: recursive
+          path: ss
+      - run: brew install ldid xcbeautify
+      - uses: maxim-lobanov/setup-xcode@v1.6.0
+        with:
+          xcode-version: "26.4"
+      - name: Patch
+        working-directory: ss
+        run: |
+          python3 ../track/ios/sidestore-health.py
+          git -C Dependencies/SideSign diff --stat
+      - name: Bauen
+        working-directory: ss
+        run: python3 scripts/ci/workflow.py build
+      - name: Als Download bereitstellen
+        working-directory: ss
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete sidestore-health --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create sidestore-health SideStore.ipa --prerelease --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" \
+            --title "SideStore mit Health" \
+            --notes "SideStore ${SIDESTORE_REF} mit Patch, der Health bei kostenlosen Apple-IDs anfragt. Einmal mit iloader vom Mac installieren."
