@@ -5,6 +5,7 @@
 #   bash ~/GitHub/Track./ios/mac.sh selbst    der Mac erneuert ab jetzt von selbst (jede Stunde nachsehen; installiert, wenn es eine neue iPhone-App gibt oder die Installation abgelaufen ist, und das iPhone erreichbar ist)
 #   bash ~/GitHub/Track./ios/mac.sh aus       das wieder abschalten
 #   bash ~/GitHub/Track./ios/mac.sh xcode     nur das Projekt erzeugen und in Xcode öffnen (bauen dort mit ▶)
+#   bash ~/GitHub/Track./ios/mac.sh kollege   auf ein anderes iPhone (am Kabel, entsperrt, „Vertrauen“), mit deiner Apple-ID; dein gemerktes iPhone und die Erneuerung bleiben unberührt
 # Mit kostenloser Apple-ID läuft Track. nach 7 Tagen ab, mit dem Entwickler-Konto nach einem Jahr; erneuern = dieses Skript noch einmal.
 # Einmal vorher: Xcode aus dem App Store, dort Einstellungen → Accounts → + → deine Apple-ID; iPhone per Kabel anstecken und „Vertrauen“ (Schritte in IPHONE.md, „Mac“).
 set -eo pipefail
@@ -52,6 +53,9 @@ fi
 
 # ---------- Werkzeuge ----------
 xcode-select -p 2>/dev/null | grep -q "Xcode" || stopp "Xcode fehlt. Lade es aus dem App Store, öffne es einmal und stimme zu. Danach: sudo xcode-select -s /Applications/Xcode.app"
+# Was Xcode beim Einrichten der Signatur in die Freigaben schreibt (feste App-Gruppe statt $(TRACK_GRUPPE)), verwerfen: Committet bricht es den Bau bei GitHub (8.12.2026),
+# und dieses Skript setzt die Gruppe beim Bauen ohnehin selbst
+git -C "$HIER" checkout -- Info/Track.entitlements Info/Widget.entitlements 2>/dev/null || true
 # Neuester Stand von GitHub (nur wenn nichts von Hand geändert ist)
 if git -C .. rev-parse --git-dir > /dev/null 2>&1; then git -C .. pull --ff-only -q 2>/dev/null || echo "Hinweis: konnte den neuesten Stand nicht holen, baue mit dem vorhandenen."; fi
 # Stand der iPhone-App: letzter Commit unter ios/ (ohne dieses Skript). still (Aufruf von launchd) installiert nur, wenn er neu ist oder die Installation abgelaufen ist
@@ -111,7 +115,7 @@ fi
 
 # ---------- iPhone suchen (per Kabel oder im WLAN gekoppelt) ----------
 xcrun devicectl list devices --json-output "$ORDNER/geraete.json" > /dev/null 2>&1 || true
-read -r GERAET UDID NAME < <(/usr/bin/python3 - "$ORDNER/geraete.json" "$(cat "$ORDNER/geraet" 2>/dev/null)" <<'PY'
+read -r GERAET UDID NAME < <(/usr/bin/python3 - "$ORDNER/geraete.json" "$(cat "$ORDNER/geraet" 2>/dev/null)" "$WAS" <<'PY'
 import json, sys
 try:
     d = json.load(open(sys.argv[1]))['result']['devices']
@@ -122,7 +126,10 @@ except Exception:
 d = [x for x in d if x.get('hardwareProperties', {}).get('platform') == 'iOS' and x.get('hardwareProperties', {}).get('deviceType') == 'iPhone'
      and x.get('connectionProperties', {}).get('tunnelState') != 'unavailable']
 merk = sys.argv[2].strip() if len(sys.argv) > 2 else ''
-if merk:
+# kollege: jedes andere iPhone als das gemerkte, und nur per Kabel (connected), damit es nicht zufällig ein fremdes im WLAN trifft
+if len(sys.argv) > 3 and sys.argv[3] == 'kollege':
+    d = [x for x in d if x.get('hardwareProperties', {}).get('udid') != merk and x.get('connectionProperties', {}).get('tunnelState') == 'connected']
+elif merk:
     d = [x for x in d if x.get('hardwareProperties', {}).get('udid') == merk]
 d.sort(key=lambda x: 0 if x.get('connectionProperties', {}).get('tunnelState') == 'connected' else 1)
 x = d[0] if d else None
@@ -131,6 +138,7 @@ PY
 )
 if [ "$GERAET" = "-" ]; then
   [ "$WAS" = "still" ] && { echo "Kein iPhone erreichbar: später noch einmal."; exit 0; }
+  [ "$WAS" = "kollege" ] && stopp "Kein anderes iPhone am Kabel. Steck es an, entsperre es, tippe „Vertrauen“; am iPhone muss der Entwicklermodus an sein (Einstellungen → Datenschutz & Sicherheit)."
   stopp "Kein iPhone erreichbar. Steck es per Kabel an, entsperre es und tippe „Vertrauen“. Für später ohne Kabel: einmal per Kabel koppeln, dann reicht dasselbe WLAN (ältere Xcode: Window → Devices and Simulators → „Connect via network“)."
 fi
 sag "iPhone: ${NAME//_/ } · Team: $TEAM"
@@ -192,6 +200,15 @@ APP=build/mac/Build/Products/Release-iphoneos/Track.app
 [ -d "$APP" ] || stopp "Die App wurde nicht gebaut."
 sag "Auf das iPhone (bitte entsperrt lassen)"
 xcrun devicectl device install app --device "$GERAET" "$APP" > "$ORDNER/install.log" 2>&1 || { tail -15 "$ORDNER/install.log"; stopp "Installieren ging nicht. Ist das iPhone entsperrt und der Entwicklermodus an (Einstellungen → Datenschutz & Sicherheit)?"; }
+if [ "$WAS" = "kollege" ]; then
+  # Nichts merken: Stand, Ablauf und gemerktes iPhone gehören zu deinem iPhone
+  BIS=$(security cms -D -i "$APP/embedded.mobileprovision" 2>/dev/null | /usr/bin/python3 -c "
+import plistlib, sys, datetime
+print(plistlib.loads(sys.stdin.buffer.read())['ExpirationDate'].replace(tzinfo=datetime.timezone.utc).astimezone().strftime('%d.%m.%Y %H:%M'))" 2>/dev/null || echo "?")
+  sag "Fertig. Track. ist auf ${NAME//_/ }, gültig bis $BIS. Seine Daten bleiben (gleiche App, gleiche Apple-ID). Erneuern: nach dem Ablauf dieses Skript mit „kollege“ noch einmal."
+  echo "Beim ersten Mal auf seinem iPhone: Einstellungen → Allgemein → VPN & Geräteverwaltung → deine Apple-ID → Vertrauen."
+  exit 0
+fi
 date +%s > "$ORDNER/zuletzt"
 [ -n "$STAND" ] && echo "$STAND" > "$ORDNER/stand"
 [ "$UDID" != "-" ] && echo "$UDID" > "$ORDNER/geraet"   # dieses iPhone ab jetzt merken (anderes: rm ~/.track/geraet)
