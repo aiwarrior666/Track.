@@ -10,14 +10,15 @@ import UserNotifications
 /// - Läufe (Strecke, Dauer, Puls) beim Öffnen und, mit der Freigabe für den Hintergrund, gleich nach dem Lauf, dazu eine Mitteilung mit der Frage nach der Art
 ///   („Zone 2“ oder „Intervall/Schwelle“ direkt in der Mitteilung).
 /// - Gym-Einheiten von der Uhr (Krafttraining): Dauer und Puls im Blatt der Einheit dieses Tages.
+/// - Ab 2.8 zu jedem Lauf die Details (Strecke und Puls in Abschnitten von 10 s, Laufwerte der Uhr), dazu VO2max und Ruhepuls: Die Web-App fragt danach und rechnet selbst.
 /// - Gewicht aus anderen Apps (z. B. einer Waage); seine eigenen Einträge aus Track. gehen nach Health (abschaltbar in der App, dann schickt sie keine).
 final class Gesundheit {
     static let shared = Gesundheit()
     private let lager = HKHealthStore()
     private let merker = "health.verbunden"
-    /// Welche Arten zuletzt erfragt wurden (2 = ab 2.0 mit Gewicht). Kommen neue dazu, fragt iOS einmal nach genau diesen.
+    /// Welche Arten zuletzt erfragt wurden (2 = ab 2.0 mit Gewicht, 3 = ab 2.8 mit Laufwerten, VO2max und Ruhepuls). Kommen neue dazu, fragt iOS einmal nach genau diesen.
     private let gefragt = "health.gefragt"
-    private let artenStand = 2
+    private let artenStand = 3
     /// Kennungen der Trainings, die schon über den Hintergrund vorgemerkt wurden (die letzten 100)
     private let gemeldet = "health.gemeldet"
     /// Gewichte, die Track. selbst nach Health geschrieben hat: Tag → kg
@@ -37,7 +38,15 @@ final class Gesundheit {
     private let puls = HKQuantityType(.heartRate)
     private let strecke = HKQuantityType(.distanceWalkingRunning)
     private let gewicht = HKQuantityType(.bodyMass)
-    private var leseArten: Set<HKObjectType> { [HKObjectType.workoutType(), puls, strecke, gewicht] }
+    private let schritte = HKQuantityType(.stepCount)
+    private let schrittlaenge = HKQuantityType(.runningStrideLength)
+    private let bodenkontakt = HKQuantityType(.runningGroundContactTime)
+    private let hub = HKQuantityType(.runningVerticalOscillation)
+    private let leistung = HKQuantityType(.runningPower)
+    private let vo2max = HKQuantityType(.vo2Max)
+    private let ruhepuls = HKQuantityType(.restingHeartRate)
+    private let proMinute = HKUnit.count().unitDivided(by: .minute())
+    private var leseArten: Set<HKObjectType> { [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls] }
 
     /// Zeigt die Abfrage von Apple („Track. möchte auf Health zugreifen“). iOS zeigt sie nur für Arten, nach denen noch nie gefragt wurde.
     func verbinden(_ fertig: @escaping () -> Void) {
@@ -74,7 +83,7 @@ final class Gesundheit {
     }
 
     private func mittelPuls(_ training: HKWorkout) -> Double? {
-        guard let p = training.statistics(for: puls)?.averageQuantity()?.doubleValue(for: HKUnit.count().unitDivided(by: .minute())), p.isFinite, p >= 30, p <= 250 else { return nil }
+        guard let p = training.statistics(for: puls)?.averageQuantity()?.doubleValue(for: proMinute), p.isFinite, p >= 30, p <= 250 else { return nil }
         return p
     }
 
@@ -107,6 +116,94 @@ final class Gesundheit {
             let gym = liste.filter { Gesundheit.krafttraining.contains($0.workoutActivityType) }.compactMap(self.einheit)
             DispatchQueue.main.async { fertig(laeufe, gym) }
         }
+    }
+
+    // MARK: Details eines Laufs (ab 2.8)
+
+    /// Werte eines Trainings in Abschnitten von 10 s ab seinem Beginn (höchstens drei Stunden): Summe (Strecke) oder Mittel (Puls); 0, wo nichts gemessen wurde.
+    /// Gezählt wird nur, was zum Training gehört (von der Uhr aufgezeichnet), so kommt nichts doppelt vom iPhone dazu.
+    private func abschnitte(_ training: HKWorkout, _ art: HKQuantityType, _ einheit: HKUnit, summe: Bool, _ fertig: @escaping ([Double]) -> Void) {
+        let beginn = training.startDate, ende = training.endDate
+        let anzahl = min(1080, Int((ende.timeIntervalSince(beginn) / 10).rounded(.up)))
+        guard anzahl > 0 else { return fertig([]) }
+        let abfrage = HKStatisticsCollectionQuery(quantityType: art, quantitySamplePredicate: HKQuery.predicateForObjects(from: training),
+                                                  options: summe ? .cumulativeSum : .discreteAverage, anchorDate: beginn, intervalComponents: DateComponents(second: 10))
+        abfrage.initialResultsHandler = { _, ergebnis, _ in
+            var werte = [Double](repeating: 0, count: anzahl)
+            ergebnis?.enumerateStatistics(from: beginn, to: ende) { stat, _ in
+                let i = Int((stat.startDate.timeIntervalSince(beginn) / 10).rounded())
+                guard i >= 0, i < anzahl, let menge = summe ? stat.sumQuantity() : stat.averageQuantity() else { return }
+                let v = menge.doubleValue(for: einheit)
+                if v.isFinite, v > 0 { werte[i] = (v * 10).rounded() / 10 }
+            }
+            fertig(werte)
+        }
+        lager.execute(abfrage)
+    }
+
+    private func mittel(_ training: HKWorkout, _ art: HKQuantityType, _ einheit: HKUnit) -> Double? {
+        guard let v = training.statistics(for: art)?.averageQuantity()?.doubleValue(for: einheit), v.isFinite, v > 0 else { return nil }
+        return (v * 100).rounded() / 100
+    }
+
+    /// Details zu höchstens acht Läufen, nach denen die Web-App mit ihren Kennungen fragt (laufDetails): je Lauf
+    /// { id, z: 10, sp: Meter je Abschnitt, pu: Puls je Abschnitt, sl: Schrittlänge m, bk: Bodenkontakt ms, vo: vertikale Bewegung cm, pw: Leistung W, st: Schritte, hm: Höhenmeter }.
+    /// Was die Uhr nicht gemessen hat, fehlt. Gerechnet (Intervalle, Zonen, Drift) wird in der Web-App.
+    func laufDetails(_ kennungen: [String], _ fertig: @escaping ([[String: Any]]) -> Void) {
+        let ids = Set(kennungen.prefix(8).compactMap { UUID(uuidString: $0) })
+        guard zustand == "an", !ids.isEmpty else { return fertig([]) }
+        let abfrage = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: HKQuery.predicateForObjects(with: ids), limit: 8, sortDescriptors: nil) { _, proben, _ in
+            var aus: [String: [String: Any]] = [:]
+            let gruppe = DispatchGroup(), sperre = NSLock()
+            for training in (proben ?? []).compactMap({ $0 as? HKWorkout }) {
+                let id = training.uuid.uuidString
+                var d: [String: Any] = ["id": id, "z": 10]
+                if let v = self.mittel(training, self.schrittlaenge, .meter()) { d["sl"] = v }
+                if let v = self.mittel(training, self.bodenkontakt, .secondUnit(with: .milli)) { d["bk"] = v }
+                if let v = self.mittel(training, self.hub, .meterUnit(with: .centi)) { d["vo"] = v }
+                if let v = self.mittel(training, self.leistung, .watt()) { d["pw"] = v }
+                if let v = training.statistics(for: self.schritte)?.sumQuantity()?.doubleValue(for: .count()), v.isFinite, v > 0 { d["st"] = v.rounded() }
+                if let v = (training.metadata?[HKMetadataKeyElevationAscended] as? HKQuantity)?.doubleValue(for: .meter()), v.isFinite, v >= 0 { d["hm"] = v.rounded() }
+                aus[id] = d
+                gruppe.enter()
+                self.abschnitte(training, self.strecke, .meter(), summe: true) { werte in
+                    sperre.lock(); aus[id]?["sp"] = werte; sperre.unlock()
+                    gruppe.leave()
+                }
+                gruppe.enter()
+                self.abschnitte(training, self.puls, self.proMinute, summe: false) { werte in
+                    sperre.lock(); aus[id]?["pu"] = werte; sperre.unlock()
+                    gruppe.leave()
+                }
+            }
+            gruppe.notify(queue: .main) { fertig(Array(aus.values)) }
+        }
+        lager.execute(abfrage)
+    }
+
+    /// Für die Klappzeile „Form“ und die Zonen: VO2max der letzten 365 Tage (je Tag der letzte Wert) und der Ruhepuls im Mittel der letzten 7 Tage: { vo: [[Tag, Wert]], rp }
+    func form(_ fertig: @escaping ([String: Any]) -> Void) {
+        guard zustand == "an", let jahr = Calendar.current.date(byAdding: .day, value: -365, to: Date()), let woche = Calendar.current.date(byAdding: .day, value: -7, to: Date()) else { return fertig([:]) }
+        var aus: [String: Any] = [:]
+        let gruppe = DispatchGroup(), sperre = NSLock()
+        gruppe.enter()
+        lager.execute(HKSampleQuery(sampleType: vo2max, predicate: HKQuery.predicateForSamples(withStart: jahr, end: nil, options: []), limit: 2000,
+                                    sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in
+            var jeTag: [String: Double] = [:]
+            for probe in (proben ?? []).compactMap({ $0 as? HKQuantitySample }) {
+                let v = probe.quantity.doubleValue(for: HKUnit(from: "ml/kg*min"))
+                if v.isFinite, v >= 10, v <= 100 { jeTag[Ablage.tag(probe.startDate)] = (v * 10).rounded() / 10 }
+            }
+            let liste: [[Any]] = jeTag.keys.sorted().map { [$0, jeTag[$0] ?? 0] }
+            sperre.lock(); if !liste.isEmpty { aus["vo"] = liste }; sperre.unlock()
+            gruppe.leave()
+        })
+        gruppe.enter()
+        lager.execute(HKStatisticsQuery(quantityType: ruhepuls, quantitySamplePredicate: HKQuery.predicateForSamples(withStart: woche, end: nil, options: []), options: .discreteAverage) { _, stat, _ in
+            if let v = stat?.averageQuantity()?.doubleValue(for: self.proMinute), v.isFinite, v >= 25, v <= 120 { sperre.lock(); aus["rp"] = v.rounded(); sperre.unlock() }
+            gruppe.leave()
+        })
+        gruppe.notify(queue: .main) { fertig(aus) }
     }
 
     // MARK: Hintergrund

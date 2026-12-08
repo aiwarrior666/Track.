@@ -222,6 +222,9 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             stand(inhalt)
         } else if art == "health" {
             Gesundheit.shared.verbinden { self.auskunft(); self.healthHolen() }
+        } else if art == "laufDetails" {
+            // Details zu Läufen (ab 2.8): Die Web-App nennt die Kennungen, die Antwort kommt immer, auch leer (dann weiß sie, dass Health nichts dazu hat)
+            Gesundheit.shared.laufDetails(inhalt["ids"] as? [String] ?? []) { self.rufe("laufDetails", $0) }
         } else if art == "sicherung" {
             Sicherung.shared.annehmen(inhalt)
         } else if art == "ordner" {
@@ -318,6 +321,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             if !gym.isEmpty { self.rufe("gyms", gym) }
         }
         Gesundheit.shared.gewichte { liste in if !liste.isEmpty { self.rufe("gewichte", liste) } }
+        Gesundheit.shared.form { werte in if !werte.isEmpty { self.rufe("form", werte) } }
     }
 
     @objc func zurueck() {

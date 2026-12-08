@@ -30,7 +30,7 @@ async function oeffnen(o = {}) {
   if (!o.reserve) await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.l-resv{display:none!important}'; document.head.appendChild(st); }));
   if (o.skript) await ctx.addInitScript(o.skript);   // läuft vor jedem Laden der Seite, z. B. um die iPhone-Hülle nachzustellen
   const page = await ctx.newPage(), fehler = [];
-  page.on('pageerror', e => fehler.push('Seitenfehler: ' + e.message));
+  page.on('pageerror', e => fehler.push('Seitenfehler: ' + e.message + (process.env.STAPEL ? e.stack : '')));
   await page.goto(o.url || APP); await page.waitForTimeout(300);
   /* Läufe haben seit v159 eine Art (Zone 2 oder Intervall/Schwelle); ohne Art stehen sie auf keiner Seite. Läufe in o.daten ohne Art gelten hier als Zone 2, außer mit o.ohneArt
      (tests/cardio.js prüft die Frage nach der Art). Die Ebene der Frage ist wie die der Reserve unsichtbar, solange o.reserve fehlt. */

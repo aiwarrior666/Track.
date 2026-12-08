@@ -9,8 +9,8 @@ options:
   developmentLanguage: de
 settings:
   base:
-    MARKETING_VERSION: "2.7"
-    CURRENT_PROJECT_VERSION: "22"
+    MARKETING_VERSION: "2.8"
+    CURRENT_PROJECT_VERSION: "23"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     GENERATE_INFOPLIST_FILE: YES
@@ -39,7 +39,7 @@ targets:
         PRODUCT_NAME: Track
         INFOPLIST_FILE: Info/App.plist
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_NSHealthShareUsageDescription: "Track. trägt deine Läufe und Gym-Einheiten aus Health von selbst ein (Strecke, Dauer, Puls) und übernimmt dein Gewicht aus anderen Apps."
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "Track. trägt deine Läufe und Gym-Einheiten aus Health von selbst ein (Strecke, Dauer, Puls, Laufwerte der Uhr, VO2max, Ruhepuls) und übernimmt dein Gewicht aus anderen Apps."
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Track. schreibt dein Gewicht nach Health, damit es dort neben deinen anderen Werten steht."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_ENTITLEMENTS: Info/Track.entitlements

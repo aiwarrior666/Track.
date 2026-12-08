@@ -44,5 +44,100 @@ lauf(async () => {
   const vglC = await v.page.evaluate(() => { const p = [...document.querySelectorAll('#v-training .hero .sub')].pop(); return p.textContent + '|' + !!p.querySelector('.up'); });
   P.ok('Cardio: „2,0 km mehr als bis zum 20. Oktober“, der Betrag grün', vglC === '2,0 km mehr als bis zum 20. Oktober|true', vglC);
   await v.browser.close();
+  /* ---- v229: Details aus Health (iPhone-App ab 2.8). Die Hülle ist nachgestellt und liefert Strecke und Puls in Abschnitten von 10 s; gerechnet wird in der App. ----
+     Lauf B (17.11., Intervall/Schwelle): 10 min Einlaufen mit 9 km/h (25 m je Abschnitt), 6 × (3 min Belastung, 2 min Gehen mit 6 km/h), 10 min Auslaufen.
+       Belastungen 1 bis 5 mit 42 m je Abschnitt (15,12 km/h, 756 m), die sechste mit 39,9 m (14,36 km/h, 718 m): Ø (5 × 756 + 718) / 1080 s = 15,0 km/h, letzte zur ersten −5,0 %.
+     Lauf A (10.11.) genauso mit 40 m je Abschnitt: 14,4 km/h, B ist also 0,6 km/h schneller.
+     Lauf Z (18.11., Zone 2): 40 min mit 9 km/h, Puls erst 140, ab der Mitte 147. Ohne die ersten fünf Minuten sind die Hälften je 105 Abschnitte: Schläge 90 × 140 + 15 × 147 = 14805 gegen 105 × 147 = 15435,
+       Drift 15435 / 14805 − 1 = 4,3 %. Lauf Z0 (11.11.): Puls durchgehend 138, Drift 0.
+     Zonen mit Ruhepuls 50 und Maximalpuls 185 (gemessen höchstens 170, also die Untergrenze): Grenzen 131, 144,5, 158, 171,5. Z: 20 min in Zone 2 (140), 20 min in Zone 3 (147) = 50 %; Z0: 100 %. */
+  {
+    const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: q => window.__post.push(JSON.parse(JSON.stringify(q))) } } }; };
+    const U = n => 'AAAAAAAA-0000-4000-8000-00000000000' + n, wdh = (v, n) => new Array(n).fill(v);
+    const iv = (schnell, letzte) => [].concat(wdh(25, 60), ...[0, 1, 2, 3, 4, 5].map(k => wdh(k === 5 ? letzte : schnell, 18).concat(wdh(100 / 6, 12))), wdh(25, 60));
+    const ivPuls = [].concat(wdh(130, 60), ...[0, 1, 2, 3, 4, 5].map(() => wdh(170, 18).concat(wdh(150, 12))), wdh(135, 60));
+    const sum = a => Math.round(a.reduce((x, y) => x + y, 0));
+    const spA = iv(40, 40), spB = iv(42, 39.9);
+    const runs = { a: { d: '2026-11-10', m: sum(spA), s: 3000, hr: 150, a: 'is', h: U(1) }, b: { d: '2026-11-17', m: sum(spB), s: 3000, hr: 152, a: 'is', h: U(2) },
+      z: { d: '2026-11-18', m: 6000, s: 2400, hr: 143, a: 'z2', h: U(3) }, z0: { d: '2026-11-11', m: 6000, s: 2400, hr: 138, a: 'z2', h: U(4) }, hand: { d: '2026-11-03', m: 5000, s: 1800, hr: null, a: 'z2' } };
+    const h = await oeffnen({ uhr: new Date('2026-11-20T12:00:00'), skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, T: { runs }, E: { cArt: 'is' } } }), hp = h.page;
+    const posts = () => hp.evaluate(() => window.__post.filter(q => q.art === 'laufDetails'));
+    await hp.evaluate(() => window.TrackHuelle.info({ app: '2.8', health: 'an' })); await hp.waitForTimeout(60);
+    let ps = await posts();
+    P.ok('Health verbunden: Die App fragt einmal nach den Details der Läufe aus Health, die jüngsten zuerst; der Lauf von Hand ist nicht dabei', ps.length === 1 && ps[0].ids.join() === [U(3), U(2), U(4), U(1)].join(), JSON.stringify(ps));
+    const n = await hp.evaluate(l => window.TrackHuelle.laufDetails(l), [
+      { id: U(2), z: 10, sp: spB, pu: ivPuls }, { id: U(1), z: 10, sp: spA, pu: ivPuls },
+      { id: U(3), z: 10, sp: wdh(25, 240), pu: wdh(140, 120).concat(wdh(147, 120)), sl: 1.1, bk: 250, vo: 9.2, pw: 230, st: 6600, hm: 35 }, { id: U(4), z: 10, sp: wdh(25, 240), pu: wdh(138, 240) }, { id: 'FREMD', z: 10, sp: [1] }]);
+    await hp.evaluate(() => window.TrackHuelle.form({ vo: [['2026-10-01', 47.5], ['2026-11-15', 48.2]], rp: 50 })); await hp.waitForTimeout(80);
+    let g = await gespeichert(hp); const B = g.T.runs.b, Z = g.T.runs.z;
+    P.ok('Antwort: vier Läufe bekommen Details, die fremde Kennung nichts; danach fragt die App nicht noch einmal', n === 4 && (await posts()).length === 1 && Object.keys(g.T.runs).length === 5, n + ' ' + JSON.stringify(await posts()));
+    P.ok('Intervalle erkannt: sechs Belastungen zu 3 Minuten, die erste 756 m mit Puls bis 170 und 2 Minuten Pause, die letzte 718 m ohne Pause danach',
+      B.dv === 1 && B.iv.length === 6 && B.iv[0].join() === '756,180,170,120' && B.iv[5].join() === '718,180,170,0', JSON.stringify(B.iv));
+    P.ok('Verlauf: 300 Abschnitte werden 75 Punkte zu 40 s; Einlaufen 9,0 km/h, Belastung 15,1 km/h', B.ku.z === 40 && B.ku.v.length === 75 && B.ku.v[0] === 90 && B.ku.v[16] === 151, JSON.stringify(B.ku).slice(0, 160));
+    P.ok('Zone-2-Lauf: keine Belastungen (ein Tempo), Drift 4,3 %, Puls-Verteilung 140 und 147 je 20 Minuten, Laufwerte der Uhr gespeichert',
+      !Z.iv && Z.dr === 4.3 && Z.hz[0] === 140 && Z.hz[1] === 1200 && Z.hz[8] === 1200 && Z.hz.length === 9 && Z.sl === 1.1 && Z.bk === 250 && Z.vo === 9.2 && Z.pw === 230 && Z.st === 6600 && Z.hm === 35, JSON.stringify(Z));
+    P.ok('VO2max je Tag und Ruhepuls gespeichert', g.T.vo['2026-11-15'] === 48.2 && g.T.rp === 50, JSON.stringify([g.T.vo, g.T.rp]));
+    /* Seite Intervall/Schwelle */
+    await bereich(hp, 'training'); await hp.click('#v-training .subtabs [data-v="cardio"]'); await hp.waitForTimeout(100);
+    const tv = () => text(hp, '#v-training');
+    P.enthaelt('Intervall/Schwelle: Kachel „Belastung“ statt Effizienz (Ø beider Läufe 14,7 km/h), Graph zeigt von selbst die Intervalle', await tv(), ['14,7km/h Belastung', 'Letzte Läufe Intervalle']);
+    P.ok('… als Kurve der zwei Läufe', !!(await hp.$('#v-training svg[aria-label="Intervalle der letzten 2 Läufe"]')));
+    P.enthaelt('Klappzeile „Letzter Lauf“: rechts der Vergleich der Belastung', await text(hp, '#v-training [data-fold="letzterLauf"]'), ['50:00 +0,6 km/h']);
+    await hp.click('#v-training [data-fold="letzterLauf"]'); await hp.waitForTimeout(60);
+    P.enthaelt('… aufgeklappt: Tempo der Belastungen mit „6 × 3:00“, Balken je Belastung, Abfall zur letzten', (await text(hp, '#v-training .kvs')), ['6 × 3:00 15,0km/h +0,6 km/h', 'Letzte zur ersten −5,0%']);
+    P.ok('… sechs Balken; beim Ablesen steht die Belastung mit Dauer, Tempo und Puls', (await hp.$$eval('#v-training .kvs svg[aria-label="Tempo je Belastung"] path.g-pos', l => l.length)) === 6 &&
+      (await hp.$eval('#v-training .kvs svg[aria-label="Tempo je Belastung"]', e => JSON.parse(e.dataset.pts)[5][2])) === '6 · 3:00 · 14,4 km/h · Puls bis 170');
+    await hp.click('#v-training [data-fold="laeufe"]'); await hp.waitForTimeout(60);
+    P.enthaelt('Liste: Der Lauf zeigt das Tempo der Belastungen statt der Pace', await text(hp, '#v-training [data-id="b"]'), ['15,0 km/h', '6 × 3:00 · +0,6 km/h']);
+    P.enthaelt('Wochen: diese Woche 8,7 + 6,0 km; über vier Wochen 17 von 34,2 km locker (mit dem Lauf von Hand am 3.11.)', await text(hp, '#v-training [data-fold="cardioWochen"]'), ['Diese Woche 14,7 km', '50 % locker']);
+    await hp.click('#v-training [data-fold="cardioWochen"]'); await hp.waitForTimeout(60);
+    P.ok('… acht Wochen, beim Ablesen die Woche ab Montag mit dem harten Anteil', (await hp.$eval('#v-training svg[aria-label^="Kilometer je Woche"]', e => JSON.parse(e.dataset.pts).pop()[2])) === 'ab Mo., 16. Nov. · 14,7 km · 8,7 hart' &&
+      (await hp.$$eval('#v-training svg[aria-label^="Kilometer je Woche"] text[text-anchor="middle"]', l => l.map(t => t.textContent).join(' '))) === '28. 5. 12. 19. 26. 2. 9. 16.');
+    P.enthaelt('Form: VO2max der Uhr in der Zeile', await text(hp, '#v-training [data-fold="cardioForm"]'), ['Form', 'VO2max 48,2', '10 km']);
+    /* Blatt des Laufs: Details oben, Tastatur bleibt zu; nur die Art ändern lässt Kennung und Details stehen, eine andere Strecke nimmt sie weg */
+    await hp.click('#v-training [data-id="b"]'); await hp.waitForTimeout(100);
+    P.ok('Blatt: Verlauf (Tempo und Puls) und Belastungen stehen oben, kein Feld hat den Fokus', !!(await hp.$('#t-detail svg[aria-label="Tempo und Puls im Verlauf"] .g-puls')) && !!(await hp.$('#t-detail svg[aria-label="Tempo je Belastung"]')) &&
+      (await hp.evaluate(() => document.activeElement.id)) !== 't-km');
+    await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp);
+    P.ok('unverändert gespeichert: Kennung und Details bleiben', g.T.runs.b.h === U(2) && g.T.runs.b.dv === 1 && g.T.runs.b.iv.length === 6, JSON.stringify(g.T.runs.b).slice(0, 120));
+    /* Seite Zone 2 */
+    await hp.click('#v-training [data-t="art"][data-v="z2"]'); await hp.waitForTimeout(80);
+    P.enthaelt('Zone 2, „Letzter Lauf“ (offen): Anteil in Zone 2 und Pulsdrift je mit Vergleich zum Lauf davor', await text(hp, '#v-training .kvs'), ['In Zone 2 50% −50', 'Pulsdrift 4,3% +4,3', 'Z3 20:00 Z2 20:00 Z1 0:00']);
+    P.ok('… mehr Zone 2 wäre grün, mehr Drift ist rot', (await hp.$$eval('#v-training .kvs .delta.down', l => l.length)) >= 2);
+    const menue = await hp.$$eval('#v-training .pull-m [data-t="metric"]', l => l.map(b => b.textContent).join('|'));
+    P.ok('Auswahl im Graphen: nur Messwerte mit zwei Läufen (Schrittwerte hat nur einer)', menue === 'Effizienz|Pace|In Zone 2|Pulsdrift', menue);
+    await hp.click('#v-training .pull-k'); await hp.click('#v-training .pull-m [data-v="dr"]'); await hp.waitForTimeout(80);
+    P.ok('Pulsdrift gewählt: gemerkt, Kurve mit gedrehter Achse (weniger Drift steht oben)', (await gespeichert(hp)).E.cMet === 'dr' && (await hp.$eval('#v-training svg[aria-label="Pulsdrift der letzten 2 Läufe"]', e => { const q = JSON.parse(e.dataset.pts); return q[0][1] < q[1][1] && q[1][2]; })) === 'Mi., 18. Nov. · 4,3 %');
+    await hp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-id="z"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-id="z"]').click(); }); await hp.waitForTimeout(100);
+    P.enthaelt('Blatt des Zone-2-Laufs: Zonen und die Laufwerte der Uhr (6600 Schritte in 40 min = 165)', await text(hp, '#t-detail'), ['Z2 20:00', '4,3% Pulsdrift', '165 Schritte/min', '1,10m Schrittlänge', '250ms Bodenkontakt', '9,2cm Vertikal', '230W Leistung', '35 m Anstieg']);
+    await hp.fill('#t-km', '6,5'); await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp);
+    P.ok('Strecke von Hand geändert: Kennung und Details sind weg, der Lauf bleibt', g.T.runs.z.m === 6500 && !g.T.runs.z.h && !g.T.runs.z.dv && !g.T.runs.z.hz && !g.T.runs.z.sl, JSON.stringify(g.T.runs.z));
+    /* Einstellungen: Maximalpuls; mit 200 liegen die Grenzen bei 140 und 155, der Lauf Z0 (Puls 138) fällt aus Zone 2 */
+    await hp.click('#gear'); await hp.waitForTimeout(80);
+    P.enthaelt('Einstellungen → Cardio: Maximalpuls gemessen (mindestens 185), Zone 2 von 131 bis 145', await text(hp, '#es-body'), ['Maximalpuls 185 · gemessen', 'Ruhepuls (50)', 'Zone 2 liegt damit bei 131 bis 145']);
+    await hp.click('#es-body [data-h="cMax"]'); await hp.keyboard.type('200'); await hp.keyboard.press('Enter'); await hp.waitForTimeout(100);
+    P.enthaelt('Maximalpuls 200 gewählt: gespeichert, Zone 2 von 140 bis 155', await text(hp, '#es-body'), ['Maximalpuls 200', 'Zone 2 liegt damit bei 140 bis 155']);
+    P.ok('… E.cMax', (await gespeichert(hp)).E.cMax === 200);
+    /* Neu laden: Die Details überstehen normT(); nach einer zweiten Auskunft wird nur nach dem geänderten Lauf nicht mehr gefragt (er ist jetzt von Hand) */
+    const vor = JSON.stringify((await gespeichert(hp)).T); await hp.reload(); await hp.waitForTimeout(300);
+    await hp.evaluate(() => window.TrackHuelle.info({ app: '2.8', health: 'an' })); await hp.waitForTimeout(60);
+    P.ok('nach dem Neuladen dieselben Daten, keine neue Frage (alle Läufe aus Health haben Details)', JSON.stringify((await gespeichert(hp)).T) === vor && (await posts()).length === 0, JSON.stringify(await posts()));
+    P.ok('keine Seitenfehler mit Details', !h.fehler.length, h.fehler.join(' | '));
+    await h.browser.close();
+  }
+  /* Prognose (Probe aus der Tabelle von Jack Daniels: VDOT 50 sind 5 km in 19:57 und 10 km in 41:21) und Wochen über den Jahreswechsel:
+     Fr, 1.1.2027; die Woche beginnt am Mo, 28.12.2026. Lauf am 29.12. (5 km in 19:57) und am 1.1. (3 km) = 8,0 km diese Woche. 320 px breit. */
+  {
+    const w = await oeffnen({ uhr: new Date('2027-01-01T12:00:00'), breite: 320, daten: { S: { routines: [], running: null }, LY: {}, T: { runs: { a: { d: '2026-12-29', m: 5000, s: 1197, hr: 180, a: 'is' }, b: { d: '2027-01-01', m: 3000, s: 1200, hr: 130, a: 'z2' } } } } }), wp = w.page;
+    await bereich(wp, 'training'); await wp.click('#v-training .subtabs [data-v="cardio"]'); await wp.waitForTimeout(100);
+    P.enthaelt('Wochen über den Jahreswechsel: 5 + 3 km in der Woche ab 28.12., 3 von 8 km locker', await text(wp, '#v-training [data-fold="cardioWochen"]'), ['Diese Woche 8,0 km', '38 % locker']);
+    await wp.click('#v-training [data-fold="cardioForm"]'); await wp.waitForTimeout(60);
+    const pr = await text(wp, '#v-training .nach .figs');
+    P.ok('Prognose aus dem besten Lauf (5 km in 19:57): 5 km wieder 19:57, 10 km 41:2x, Halbmarathon 1:31:xx', /^19:57 5 km 41:2\d 10 km 1:31:\d\d 21,1 km/.test(pr), pr);
+    await wp.click('#v-training [data-fold="cardioWochen"]'); await wp.waitForTimeout(60);
+    P.ok('320 px: nichts ragt seitlich hinaus', await wp.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll('#v-training *')].every(e => e.getBoundingClientRect().right <= 320.5)));
+    P.ok('keine Seitenfehler', !w.fehler.length, w.fehler.join(' | '));
+    await w.browser.close();
+  }
   await P.ende(o.browser, o.fehler);
 });
