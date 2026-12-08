@@ -463,10 +463,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov-w i.heute{height:100%}
 .ov-w i.spaet{opacity:.45}
 .ov-w i.an{background:linear-gradient(to top,var(--c),var(--c2));box-shadow:0 0 8px -2px color-mix(in srgb,var(--c) 75%,transparent)}
-/* Monat als schmale Säulen (v233): je Tag eine, ohne Eintrag ein kurzer Strich, mit Eintrag so hoch wie --h */
-.ov-w.mon{gap:1px}
-.ov-w.mon i,.ov-w.mon i.heute{flex:1;width:auto;min-width:0;height:3px;border-radius:1.5px}
-.ov-w.mon i.an{height:var(--h,100%);box-shadow:none}
 #v-heute.dicht .ov{grid-template-columns:30px auto minmax(0,1fr) auto 12px;grid-template-areas:"ic k u v ch"}
 #v-heute.dicht .ov-u{justify-content:flex-end;overflow:hidden}
 #v-heute.dicht .ov .s{display:none}
@@ -1410,10 +1406,6 @@ small .pokal{margin:0 0 0 .3em}
 #v-heute.hoch .ov-w{width:auto;justify-self:stretch;grid-area:auto;position:absolute;left:18px;right:18px;bottom:16px;height:3px;margin:0;gap:5px;align-items:stretch}
 #v-heute.hoch .ov-w i,#v-heute.hoch .ov-w i.heute{flex:1;width:auto;height:auto;border-radius:2px}
 #v-heute.hoch .ov-w i.heute:not(.an){background:color-mix(in srgb,var(--ink) 28%,transparent)}
-/* Monat (v233): in der hohen Karte Säulen statt Strich, damit die Höhe (Stunden bei Arbeit) zu sehen ist */
-#v-heute.hoch .ov-w.mon{height:22px;gap:2px;align-items:flex-end}
-#v-heute.hoch .ov-w.mon i{height:3px;border-radius:1.5px}
-#v-heute.hoch .ov-w.mon i.an{height:var(--h,100%)}
 /* Graphen: feine Linie im Verlauf der Bereichsfarbe, weiches Leuchten, Fläche leise */
 .gl0{stop-color:var(--amb-c2)}
 .gl1{stop-color:var(--amb-c)}
@@ -1826,7 +1818,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v233</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v234</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -6136,14 +6128,13 @@ function ovWoche(tage) {
   return h + '</span>';
 }
 
-/* Der laufende Monat als schmale Säulen (v233, sein Wort 8.12.: „bessere Anzeige für Läufe und Arbeit“; die Woche passte nicht zu „… im Dezember“ daneben und las sich als Dezember-Tage).
-   werte: Tag → Zahl über 0; die Säule ist so hoch wie ihr Anteil am größten Wert, mindestens 35 %. Lauter gleiche Werte (Training: 1 je Tag mit Einheit) ergeben volle Säulen. */
-function ovMonat(werte) {
-  const tk = todayKey(), ym = tk.slice(0, 7), n = new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate(), max = Math.max(0, ...Object.values(werte));
-  let h = '<span class="ov-w mon" aria-hidden="true">';
-  for (let d = 1; d <= n; d++) { const k = ym + '-' + String(d).padStart(2, '0'), v = werte[k] || 0;
-    h += '<i class="' + (v > 0 ? 'an' : k > tk ? 'spaet' : '') + '"' + (v > 0 ? ' style="--h:' + Math.round(35 + 65 * v / max) + '%"' : '') + '></i>'; }
-  return h + '</span>';
+/* Laufen und Arbeit auf Heute (v234, sein Wort 8.12.: Säulen „sehen scheiße aus“, „denk dir was Besseres aus“): wie Finanzen eine Linie, hier die Summe des Monats bis heute
+   (Kilometer, Verdienst), gepunktet der ganze Vormonat zum Vergleich. werte(ym) liefert Tag (1–31) → Wert; ohne Vormonat läuft die Achse nur bis heute. */
+function ovSumme(id, werte, spanne) {
+  const tk = todayKey(), cur = tk.slice(0, 7), vm = ymOfIdx(ymIdx(cur) - 1), tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
+  const summe = (w, bis) => { const l = [0]; for (let d = 1; d <= bis; d++) l.push(l[d - 1] + (w[d] || 0)); return l; };
+  const wb = werte(vm), a = summe(werte(cur), +tk.slice(8)), b = Object.keys(wb).length ? summe(wb, tage(vm)) : null;
+  return ovLinie(id, a.map((v, d) => [d, v]), 0, b ? Math.max(tage(cur), b.length - 1) : a.length - 1, b && b.map((v, d) => [d, v]), spanne);
 }
 
 const quickOpen = v => { if (v === 'notiz') openN(null); else if (v === 'gewicht') openW('entry'); else if (v === 'ausgabe') openM('tx', null, null, todayKey()); else if (v === 'termin') openTe(null, 0, todayKey()); else if (v === 'kalender') openCal('all', todayKey()); else if (v === 'notizen') { rSub = 'note'; show('routinen', true); renderPlaner(); }
@@ -6221,13 +6212,11 @@ function homeWerte() {
     mv = minus(s.bal) + eur0(s.bal) + ' €'; mc = minus(s.bal) ? 'neg' : '';   /* seit v199 die Einheit groß wie die Zahl, das Wort in der Unterzeile */
     ms = (minus(s.bal) ? 'im Minus · ' : 'übrig · ') + (s.bal > 0 ? eur(Math.floor(s.bal / left)) + ' pro Tag' : eur0(s.flex) + ' € flexibel im ' + mName);
   }
-  const runsAll = tRuns(), kdAll = kDates(), g = tAgg(runsAll.filter(x => x.d.slice(0, 7) === curYM)), kn = kdAll.filter(d => d.slice(0, 7) === curYM).length;
+  /* Seit v234 nur Läufe (sein Wort 8.12.: „will Gym nicht tracken auf Heute, nur Läufe“): Karte „Laufen“, ohne Cardio keine Karte */
+  const runsAll = istAn('cardio') ? tRuns() : [], g = tAgg(runsAll.filter(x => x.d.slice(0, 7) === curYM));
   let tv = '', ts = '';
-  /* Ist nur Gym oder nur Cardio eingeschaltet, zeigt die Zeile nur diesen Teil */
-  if (!istAn('cardio')) { if (kdAll.length) { tv = kn + (kn === 1 ? ' Einheit' : ' Einheiten'); ts = 'im ' + mName; } }
-  else if (!istAn('kraft')) { if (runsAll.length) { tv = kg(g.m / 1000) + ' km'; ts = g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' im ' + mName; } }
-  else if (runsAll.length || kdAll.length) { tv = kg(g.m / 1000) + ' km'; ts = g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' · ' + kn + '× Gym im ' + mName; }
-  /* Grafiken der Kacheln (v167): Gewicht der Schnitt der letzten 28 Tage, Finanzen der Lauf des Monats (wie im Graphen dort, mit dem Vormonat gepunktet), Training die Woche */
+  if (runsAll.length) { tv = kg(g.m / 1000) + ' km'; ts = g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' im ' + mName; }
+  /* Grafiken der Kacheln (v167): Gewicht der Schnitt der letzten 28 Tage, Finanzen der Lauf des Monats (wie im Graphen dort, mit dem Vormonat gepunktet), Laufen seit v234 die Summe des Monats (ovSumme) */
   const t0 = dayNum(tk), wg = wl.length ? ovLinie('gewicht', wl.filter(e => t0 - e.t <= 27).map(e => [e.t, e.m]), Math.max(wl[0].t, t0 - 27), t0, null, 2) : '';
   let mg = '';
   if (hasMoney()) {
@@ -6235,7 +6224,7 @@ function homeWerte() {
     /* Ohne Vormonat (v182) läuft die Achse nur bis heute: Am Monatsanfang war der Lauf sonst ein senkrechter Strich ganz links (sein Bild vom 2.12.) */
     if (txIn(curYM).length || b) mg = ovLinie('haushalt', a.map((v, d) => [d, v]), 0, b ? Math.max(tage(curYM), b.length - 1) : a.length - 1, b && b.map((v, d) => [d, v]), 20000);
   }
-  const tg = tv ? ovMonat(Object.fromEntries((istAn('kraft') ? kdAll : []).concat(istAn('cardio') ? runsAll.map(x => x.d) : []).filter(d => d.slice(0, 7) === curYM).map(d => [d, 1]))) : '';
+  const tg = tv ? ovSumme('laufen', ym => runsAll.reduce((o, x) => { if (x.d.slice(0, 7) === ym) o[+x.d.slice(8)] = (o[+x.d.slice(8)] || 0) + x.m / 1000; return o; }, {}), 5) : '';
   return { wv, ws, mv, ms, mc, tv, ts, wg, mg, tg };
 }
 function renderHome() {
@@ -6267,8 +6256,8 @@ function renderHome() {
   const av = wk.length ? eur(workSum(wc)) : '', as = wc.length ? stdT(wc.reduce((n, x) => n + workMin(x), 0)) + ' an ' + wTage + (wTage === 1 ? ' Tag' : ' Tagen') + ' im ' + mName : 'Im ' + mName + ' noch nichts eingetragen';
   const zeig = k => !E.aus[k] && anV(k === 'arbeit' || k === 'uni' ? 'routinen' : k);   // in den Einstellungen abgewählte Zeilen fehlen, ebenso die abgeschalteter Bereiche
   /* seit v150 in seiner Reihenfolge (Einstellungen → Heute) */
-  const ovZeile = { gewicht: () => wv && zeig('gewicht') ? ovCard('gewicht', 'Gewicht', wv, ws, '', '', wg) : '', haushalt: () => mv && zeig('haushalt') ? ovCard('haushalt', 'Finanzen', mv, ms, mc, '', mg) : '', training: () => tv && zeig('training') ? ovCard('training', tName(), tv, ts, '', '', tg) : '',
-    arbeit: () => av && zeig('arbeit') ? ovCard('routinen', 'Arbeit', av, as, '', 'work', ovMonat(wc.reduce((o, x) => { o[x.d] = (o[x.d] || 0) + workMin(x); return o; }, {}))) : '', uni: () => un.length && zeig('uni') ? ovCard('routinen', 'Uni', pktT(pkt) + (pkt === 100 ? ' Punkt' : ' Punkte'), uniSollT(un.length), '', 'uni', ovWoche(new Set(un.map(x => x.d)))) : '' };
+  const ovZeile = { gewicht: () => wv && zeig('gewicht') ? ovCard('gewicht', 'Gewicht', wv, ws, '', '', wg) : '', haushalt: () => mv && zeig('haushalt') ? ovCard('haushalt', 'Finanzen', mv, ms, mc, '', mg) : '', training: () => tv && zeig('training') ? ovCard('training', 'Laufen', tv, ts, '', '', tg) : '',
+    arbeit: () => av && zeig('arbeit') ? ovCard('routinen', 'Arbeit', av, as, '', 'work', ovSumme('arbeit', ym => wk.reduce((o, x) => { if (x.d.slice(0, 7) === ym) o[+x.d.slice(8)] = (o[+x.d.slice(8)] || 0) + workPay(x); return o; }, {}), 5000)) : '', uni: () => un.length && zeig('uni') ? ovCard('routinen', 'Uni', pktT(pkt) + (pkt === 100 ? ' Punkt' : ' Punkte'), uniSollT(un.length), '', 'uni', ovWoche(new Set(un.map(x => x.d)))) : '' };
   const ovs = ovFolge().map(q => ovZeile[q[0]]()).join('');
   if (ovs) h += '<div class="ovs">' + ovs + '</div>';
   /* Leere App (v167): statt einer leeren Seite derselbe Empfang wie in den anderen Bereichen */
@@ -6386,7 +6375,7 @@ function eSeiteHTML(k) {
         vs.map(q => '<button type="button" class="chip" data-h="start" data-v="' + q[0] + '" aria-pressed="' + (st === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>');
   }
   if (k === 'heute') {
-    const ov = ovFolge().filter(q => anV(q[0] === 'arbeit' || q[0] === 'uni' ? 'routinen' : q[0])), name = q => q[0] === 'training' ? tName() : q[1];
+    const ov = ovFolge().filter(q => q[0] === 'training' ? istAn('cardio') : anV(q[0] === 'arbeit' || q[0] === 'uni' ? 'routinen' : q[0])), name = q => q[0] === 'training' ? 'Laufen' : q[1];
     return ov.length ? secHTML('Auf Heute zeigen') + '<ul class="entries">' + ov.map(q => '<li>' + schalter('ov', name(q), !E.aus[q[0]], q[0]) + '</li>').join('') + '</ul>' +
       (ov.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-ovr">' + ov.map(q => '<div class="prow" data-v="' + q[0] + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(q) + '</b></div>').join('') + '</div>') : '<p class="note">Auf Heute gibt es nichts zu wählen.</p>';
   }
@@ -6570,7 +6559,7 @@ $('#v-heute').addEventListener('click', e => {
   const a = t.dataset.h, v = t.dataset.v;
   if (a === 'mode') { hMode = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'recap') { try { localStorage.setItem('takt.recap', v); } catch (err) {} hMode = 'month'; hMonth = v; $('#scroll').scrollTop = 0; renderHome(); }
-  else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; show(v, true); }
+  else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = 'cardio'; show(v, true); }
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
   else if (a === 'kaltag') openCal('all', t.dataset.v);
@@ -6787,7 +6776,7 @@ function auftritt(el, teil) {
   el.querySelectorAll('.hero h1 .num').forEach(n => zaehl(n));
   /* Kacheln auf Heute (v167): die Werte rollen wie die große Zahl, die Säulen der Woche wachsen nacheinander */
   el.querySelectorAll('.ov .v').forEach(n => zaehl(n));
-  el.querySelectorAll('.ov-w').forEach(w => [...w.children].forEach((p, i) => p.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: 160 + i * 196 / w.children.length, easing: aus, fill: 'backwards' })));
+  el.querySelectorAll('.ov-w i').forEach((p, i) => p.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: 160 + i * 28, easing: aus, fill: 'backwards' }));
 }
 /* Große Zahl zählt auf ihren Wert: beim Auftritt eines Bereichs in 0,6 s von 70 % aus, sonst vom Wert, der vorher dastand (von). Gesetzt wird in derselben Schreibweise
    (Punkt je Tausend, Komma, so viele Nachkommastellen wie das Ziel, Minuszeichen des Ziels); am Ende steht wieder genau der gezeichnete Text. */

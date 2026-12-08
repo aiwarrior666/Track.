@@ -462,9 +462,10 @@ lauf(async () => {
   P.ok('Heute, Wochenleiste: keine Punkte für Gym, Wiegen und Laufen (seit v135 nur Termine aus Apples Kalender)', punkte === '||||||', punkte);
   const ov8 = await q8.$$eval('#v-heute .ov', l => l.map(b => b.innerText.replace(/\s+/g, ' ').trim()));
   P.ok('Heute, Übersicht: Gewicht, Training, Arbeit (174,00 €, 12 Std an 2 Tagen im November), Uni (9,5 Punkte, 3 von 18 Terminen)', ov8.length === 4 && ov8[2] === 'Arbeit 174,00 € 12 Std an 2 Tagen im November' && ov8[3] === 'Uni 9,5 Punkte 3 von 18 Terminen', JSON.stringify(ov8));
-  const g8 = await q8.evaluate(() => [...document.querySelectorAll('#v-heute .ov')].map(b => (b.querySelector('.ov-g .g-trend') ? 'linie' : '') + (b.querySelector('.ov-w') ? b.querySelectorAll('.ov-w i').length + 'tage' + b.querySelectorAll('.ov-w i.an').length + [...b.querySelectorAll('.ov-w i.an')].map(i => i.style.getPropertyValue('--h')).join(',') : '')).join(' '));
-  /* Seit v233 Training und Arbeit mit den 30 Tagen des Novembers (Training: Gym am 12., Lauf am 15., volle Säulen; Arbeit: 14. und 10. je 6 Std, gleich hoch), Uni weiter die Woche (12.11.) */
-  P.ok('Heute, Kacheln: Gewicht mit Linie, Training und Arbeit mit den Tagen des Monats, Uni mit der Woche', g8 === 'linie 30tage2100%,100% 30tage2100%,100% 7tage1', g8);
+  const g8 = await q8.evaluate(() => [...document.querySelectorAll('#v-heute .ov')].map(b => (b.querySelector('.ov-g .g-trend') ? 'linie' : '') + (b.querySelector('.ov-w') ? b.querySelectorAll('.ov-w i').length + 'tage' + b.querySelectorAll('.ov-w i.heute').length : '')).join(' '));
+  /* Seit v234 Laufen und Arbeit als Linie der Monatssumme (ohne Vormonat ohne gepunktete Linie), Uni weiter die Woche */
+  P.ok('Heute, Kacheln: Gewicht, Laufen und Arbeit mit Linie, Uni mit den sieben Tagen der Woche', g8 === 'linie linie linie 7tage1', g8);
+  P.ok('Heute, Laufen: nur Läufe, kein Gym', ov8[1] === 'Laufen 5,0 km 1 Lauf im November', ov8[1]);
   /* Heute füllt den Bildschirm ohne Scrollen (v171): Die Karten teilen sich den Platz bis zum Ende der Seite. Mit den vier Karten hier: bei 900 px Höhe die hohe Form (ab 124 px je Karte, seit v178), bei 700 px zwei Reihen (87 px), bei 560 px eine Reihe (unter 56 px, seit v180; bis v179 schon unter 72);
      in jeder Höhe ist nichts zu scrollen, und die letzte Karte endet genau am Ende der Seite (höchstens 8 px Rest durch das Abrunden je Karte). */
   /* wie hd, aber heute (15.11.) noch nicht gewogen: Die Unterzeile der Gewichts-Karte trägt dann den Hinweis dazu */

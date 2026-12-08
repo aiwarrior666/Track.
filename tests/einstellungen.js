@@ -124,10 +124,10 @@ lauf(async () => {
   P.ok('Licht wieder an', (await licht()) === an && !('licht' in (await gespeichert(p)).E));
   await einstSeite(p, 'heute');
   const ovr = () => p.evaluate(() => [...document.querySelectorAll('#es-ovr .prow')].map(x => x.textContent.trim()).join(' '));
-  P.ok('Heute: Reihenfolge der Übersicht wie gewohnt (nur Bereiche, die an sind)', (await ovr()) === 'Gewicht Finanzen Training Arbeit Uni', await ovr());
+  P.ok('Heute: Reihenfolge der Übersicht wie gewohnt (nur Bereiche, die an sind)', (await ovr()) === 'Gewicht Finanzen Laufen Arbeit Uni', await ovr());
   const z = await p.evaluate(() => { const r = [...document.querySelectorAll('#es-ovr .prow')].map(x => x.getBoundingClientRect()), q = document.querySelectorAll('#es-ovr .griff')[4].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });
   await p.mouse.move(z.x, z.y); await p.mouse.down(); await p.mouse.move(z.x, z.y - z.d * 4.3, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(80);
-  P.ok('Uni nach oben gezogen: gespeichert (E.ovReihe) und so in der Liste', (await ovr()) === 'Uni Gewicht Finanzen Training Arbeit' && (await gespeichert(p)).E.ovReihe[0] === 'uni', await ovr());
+  P.ok('Uni nach oben gezogen: gespeichert (E.ovReihe) und so in der Liste', (await ovr()) === 'Uni Gewicht Finanzen Laufen Arbeit' && (await gespeichert(p)).E.ovReihe[0] === 'uni', await ovr());
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   const zeilen = await p.evaluate(() => [...document.querySelectorAll('#v-heute .ovs .ov .k')].map(x => x.textContent).join(' '));
   P.ok('Auf Heute: Uni steht oben (Gewicht ohne Einträge fehlt)', zeilen.startsWith('Uni'), zeilen);
