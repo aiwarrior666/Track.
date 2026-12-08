@@ -480,10 +480,10 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Termine auf Heute (v185): mehrere Termine eines Kalenders an einem Tag in einer Zeile, ein langer Text endet mit drei Punkten */
 #v-heute .t-viele{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Umsatz bei der Arbeit (v169): Tabelle, links die Zeilen, je Spalte ein Zeitraum, Zahlen rechtsbündig */
-.u-tab{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),auto);column-gap:18px;row-gap:6px;align-items:baseline;padding:14px 16px}
-.u-tab .u-k{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
-.u-tab .u-l{font-size:14px;color:var(--muted)}
-.u-tab b{font-family:var(--display);font-size:17px;font-weight:700;text-align:right;white-space:nowrap;word-spacing:.12em}
+.card.u-tab{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px}
+.u-tab .u-l{font-size:15px;min-width:0}
+.u-tab .u-l small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.u-tab b{font-family:var(--display);font-size:22px;font-weight:700;text-align:right;white-space:nowrap;word-spacing:.12em}
 /* Woche und Monat auf Heute (v173): Zeilen mit Symbol des Bereichs, Werte groß */
 .zsf{padding:4px 16px}
 .zsf .kv{padding:10px 0;row-gap:1px}
@@ -1818,7 +1818,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v231</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v232</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5470,7 +5470,8 @@ function workHTML() {
      je Umsatz und Umsatz pro Stunde; darunter nur der Abstand pro Stunde in Farbe. Schnitt pro Monat = Umsatz der früheren Monate / Zahl der früheren Monate mit Umsatz. */
   /* Seit v217 (sein Wort 4.12.: „immer nur Umsatz pro Stunde“, „oben Schnitt pro Monat aktuell“): nur der laufende Monat, Umsatz pro Stunde; frühere Monate stehen in ihrer Zeile */
   const rest = list.filter(x => x.d.slice(0, 7) !== cur);
-  if (uSum(c)) h += '<div class="card u-tab" style="--n:1"><span></span><span class="u-k">' + MONTHS[+cur.slice(5) - 1] + '</span><span class="u-l">Ø Umsatz pro Stunde</span><b>' + eur0(uStd(c)) + ' €</b></div>';
+  /* Seit v232 (sein Wort 8.12.: „unförmig, der Balken so breit, links Dezember, darüber so viel leerer Balken“): eine Zeile, der Monat klein unter der Beschriftung, der Wert rechts mittig */
+  if (uSum(c)) h += '<div class="card u-tab"><span class="u-l">Ø Umsatz pro Stunde<small>im ' + MONTHS[+cur.slice(5) - 1] + '</small></span><b>' + eur0(uStd(c)) + ' €</b></div>';
   const row = x => '<li><button type="button" class="two" data-n="work" data-id="' + esc(x.id) + '" aria-label="Arbeitszeit ändern"><span class="l"><span>' + dRow(x.d) + '</span><small>' + uhrT(x.a) + '–' + uhrT(x.b) + (x.p ? ' · ' + x.p + ' min Pause' : '') + ' · ' + stdT(workMin(x)) + '</small></span>' + (mitU([x]).length ? '<span class="r"><b>' + eur(workPay(x)) + '</b><small>' + uStdT([x]) + '</small>' + '</span>' : '<b>' + eur(workPay(x)) + '</b>') + '</button></li>';
   /* Monate (v136, sein Wort: „immer aktuellen Monat zeigen wie jetzt und die anderen einklappen zum Ausklappen, damit immer nur 2 Zeilen da sind“): der laufende Monat offen,
      alle früheren in einer Zeile „Frühere Monate“, darin je Monat eine Klappzeile wie bisher. Mit Umsatz steht der Schnitt pro Stunde in der Zeile eines früheren Monats (im laufenden steht er schon oben). */

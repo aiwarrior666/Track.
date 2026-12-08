@@ -224,8 +224,8 @@ struct TagAnsicht: View {
             .frame(height: 134, alignment: .topLeading)
             Rectangle().fill(f.spur).frame(height: 0.5).padding(.vertical, 8)
             HStack(alignment: .top, spacing: 6) {
-                // Ein Widget kann nur die eigene App öffnen: Die App reicht trackpunkt://kalender an Apples Kalender weiter
-                Link(destination: URL(string: "trackpunkt://kalender")!) {
+                // Ab 3.0 öffnet das Datum den Kalender in Track. wie die Termine darunter (sein Wort 8.12.: „erst Track, dann Apple-Kalender macht keinen Sinn“; bis 2.9 Apples Kalender)
+                Link(destination: URL(string: "trackpunkt://neu/kalender")!) {
                     VStack(alignment: .leading, spacing: -2) {
                         Text(TagAnsicht.wochentag.string(from: jetzt).uppercased()).font(.system(size: 11, weight: .semibold)).foregroundColor(f.rot)
                         Text(String(Calendar.current.component(.day, from: jetzt))).font(outfit(29, fett: false)).foregroundColor(f.schrift)

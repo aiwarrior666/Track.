@@ -6,6 +6,8 @@ import WidgetKit
 /// Nach dem Bestätigen geht die App von selbst zurück auf den Home-Bildschirm. Näher kommt man an ein Popup nicht heran:
 /// Ein Widget darf selbst keine Tastatur zeigen.
 /// Bei „Ausgabe“ lässt sich oben auf Einnahme umstellen und darunter das Konto wählen (seit 0.5), damit die Buchung gleich im Vermögen mitrechnet.
+/// Ab 3.0 (sein Wunsch 8.12.: E-Roller, bar, PayPal „schnell tracken und die Kategorie gleich dazu“) unter dem Betrag die Kategorien als Pillen,
+/// die meistbenutzten zuerst (kats im Stand). Ohne Wahl sortiert die App wie bisher selbst ein (Händler, sonst „Sonstiges“).
 /// Bei „Termin“ (sein Wunsch 28.11.: „nur so Popup wie bei Ausgabe oder Notiz, schnell und smooth“; bis 1.5 öffnete der Knopf das Blatt in der App) steht alles in einem Satz
 /// („Zahnarzt morgen 15 Uhr“, gelesen wie in der App, TerminLesen.swift), darunter was eingetragen wird und die Kalender, die er in der App zum Eintragen anbietet.
 /// Der Termin geht sofort in den Kalender von Apple (nicht über die Web-App): So steht er auch im großen Widget gleich da.
@@ -41,6 +43,9 @@ struct Schnelleingabe: View {
     @State private var wofuer = ""
     @State private var einnahme = false
     @State private var konten: [Stand.Konto] = []
+    @State private var kats: [Stand.Konto] = []
+    /// Gewählte Kategorie (Kennung), leer = die App sortiert selbst ein
+    @State private var kat = ""
     /// Gewähltes Konto: nil = noch keines · "" = „Kein Konto“ · sonst die Kennung
     @State private var konto: String? = nil
     /// Ob der Nutzer selbst ein Konto angetippt hat: Danach ändert ein neuer Stand der App die Wahl nicht mehr
@@ -95,6 +100,10 @@ struct Schnelleingabe: View {
                                 .frame(width: 36, height: 36).background(gueltig ? f.blau : f.spur).clipShape(Circle())
                         }
                         .disabled(!gueltig)
+                    }
+                    if art == .ausgabe && !einnahme && !kats.isEmpty {
+                        Rectangle().fill(f.spur).frame(height: 1)
+                        katReihe(f)
                     }
                     if art == .ausgabe {
                         Rectangle().fill(f.spur).frame(height: 1)
@@ -268,6 +277,20 @@ struct Schnelleingabe: View {
         }
     }
 
+    /// Kategorien als Pillen in einer Reihe zum Schieben, wie die Konten. Ein zweiter Tipp auf die gewählte hebt die Wahl wieder auf.
+    private func katReihe(_ f: Farben) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(kats, id: \.id) { k in
+                    pille(Schnelleingabe.kurz(k.n), kat == k.id, f) { kat = kat == k.id ? "" : k.id }
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .scrollDismissesKeyboard(.never)
+        .padding(.horizontal, -16).padding(.vertical, -4)
+    }
+
     /// Lange Kontonamen kürzen, damit eine Pille nicht die ganze Reihe füllt
     private static func kurz(_ name: String) -> String { name.count > 22 ? String(name.prefix(21)) + "…" : name }
 
@@ -287,6 +310,10 @@ struct Schnelleingabe: View {
             liste = [Stand.Konto(id: "b1", n: "Girokonto"), Stand.Konto(id: "b2", n: "Sparkonto"), Stand.Konto(id: "b3", n: "Depot")]
             vor = CommandLine.arguments.contains("-schnelloffen") ? "" : "b1"
         }
+        kats = stand?.kats ?? []
+        if CommandLine.arguments.contains("-schnellkonten") {
+            kats = [Stand.Konto(id: "essen", n: "Lebensmittel"), Stand.Konto(id: "mobil", n: "Mobilität"), Stand.Konto(id: "ausgehen", n: "Essen gehen"), Stand.Konto(id: "sonst", n: "Sonstiges")]
+        }
         konten = liste
         konto = liste.contains(where: { $0.id == vor }) ? vor : nil
     }
@@ -299,7 +326,7 @@ struct Schnelleingabe: View {
         if art == .notiz {
             Ablage.notizDazu(text.trimmingCharacters(in: .whitespacesAndNewlines))
         } else {
-            var auftrag: [String: Any] = ["art": "ausgabe", "a": cent, "n": wofuer.trimmingCharacters(in: .whitespacesAndNewlines), "kat": "", "k": einnahme ? "in" : "out"]
+            var auftrag: [String: Any] = ["art": "ausgabe", "a": cent, "n": wofuer.trimmingCharacters(in: .whitespacesAndNewlines), "kat": einnahme ? "" : kat, "k": einnahme ? "in" : "out"]
             // acc nur, wenn es Konten gibt: die Kennung, leer heißt ausdrücklich „Kein Konto“. Ohne das Feld belegt die App wie bisher selbst vor.
             if !konten.isEmpty, let wahl = konto { auftrag["acc"] = wahl }
             Ablage.vormerken(auftrag)

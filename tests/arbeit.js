@@ -225,7 +225,7 @@ lauf(async () => {
   /* Seit v169 eine Tabelle: Spalten November und „Schnitt pro Monat“ (500 € in einem früheren Monat mit Umsatz), Zeilen Umsatz und Pro Stunde, darunter der Abstand */
   const tab = () => up.evaluate(() => [...document.querySelectorAll('#n-main .u-tab > *')].map(x => x.textContent).join('|'));
   /* seit v217 (sein Wort 4.12.: „immer nur Umsatz pro Stunde“): oben nur der laufende Monat, (600 + 360) € / 6 Std = 160 € */
-  P.ok('Umsatz: oben November Ø 160 € pro Stunde, keine Summe', (await tab()) === '|November|Ø Umsatz pro Stunde|160 €' && !(await text(up, '#n-main')).includes('960'), await tab());
+  P.ok('Umsatz: oben November Ø 160 € pro Stunde, keine Summe', (await tab()) === 'Ø Umsatz pro Stundeim November|160 €' && !(await text(up, '#n-main')).includes('960'), await tab());
   /* Vergleich unter der großen Zahl (v176): November bis zum 15.: 100 + 50 + 25 (u3, 1 Std ohne Umsatz) = 175 €, Oktober bis zum 15.: 5 Std × 25 € = 125 € → 50,00 € mehr */
   const vglA = await up.evaluate(() => { const p = [...document.querySelectorAll('#n-main .hero .sub')].pop(); return p.textContent + '|' + !!p.querySelector('.up'); });
   P.ok('Arbeit: „50,00 € mehr als bis zum 15. Oktober“, der Betrag grün', vglA === '50,00 € mehr als bis zum 15. Oktober|true', vglA);
