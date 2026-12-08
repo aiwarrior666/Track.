@@ -1,4 +1,4 @@
-// Korrekturen aus dem Ponytail-Audit vom 5.12.2026: je Fund der Fall, an dem er auftrat
+// Korrekturen aus dem Audit vom 5.12.2026: je Fund der Fall, an dem er auftrat
 const { oeffnen, tag, gespeichert, bereich, pruefer, lauf } = require('./lib');
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 const bereit = p => p.waitForFunction(() => (window.__post || []).some(o => o.art === 'bereit'), null, { timeout: 10000 });   // erst wenn die App ihre Hülle kennt, sonst geht info() verloren
