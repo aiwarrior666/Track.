@@ -1818,7 +1818,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v229</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v230</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2949,13 +2949,13 @@ function normT(o) {
     if (x.a === 'z2' || x.a === 'is') out.runs[id].a = x.a;   // Art (v159)
     /* h: Kennung eines Laufs aus Health oder aus dem Kurzbefehl, solange ihn niemand von Hand geändert hat. Nur ein solcher Lauf wird nachgebessert, wenn die Uhr Werte nachliefert. */
     if (typeof x.h === 'string' && /^[A-Za-z0-9-]{1,40}$/.test(x.h)) out.runs[id].h = x.h;
-    /* Details aus Health (v229), gerechnet in detailVon(): dv = geholt · iv = Belastungen [[Meter, Sekunden, Puls bis, Pause danach in s], …] · hz = Puls-Verteilung [tiefster Puls, Sekunden je Schlag …]
+    /* Details aus Health (v229), gerechnet in detailVon(): dv = geholt (2; 1 = von v229 geholt, womöglich bevor iOS die Laufwerte freigab: wird einmal neu geholt) · iv = Belastungen [[Meter, Sekunden, Puls bis, Pause danach in s], …] · hz = Puls-Verteilung [tiefster Puls, Sekunden je Schlag …]
        · dr = Pulsdrift in % · ku = Verlauf { z: Sekunden je Punkt, v: km/h × 10, p: Puls } (nur an den 30 jüngsten Läufen) · sl Schrittlänge m, bk Bodenkontakt ms, vo vertikale Bewegung cm, pw Leistung W, st Schritte, hm Anstieg m */
-    if (x.dv === 1) {
-      const q = out.runs[id]; q.dv = 1;
+    if (x.dv === 1 || x.dv === 2) {
+      const q = out.runs[id]; q.dv = x.dv;
       if (Array.isArray(x.iv) && x.iv.length && x.iv.length <= 40 && x.iv.every(b => Array.isArray(b) && b.length === 4 && num(b[0], 1, 100000) && num(b[1], 10, 36000) && num(b[2], 0, 250) && num(b[3], 0, 36000))) q.iv = x.iv.map(b => b.map(Math.round));
       if (zl(x.hz, 222, 0, 36000) && x.hz[0] >= 30) q.hz = x.hz.map(Math.round);
-      if (num(x.dr, -50, 100)) q.dr = Math.round(x.dr * 10) / 10;
+      if (num(x.dr, -50, 100)) q.dr = Math.round(x.dr * 10) / 10 || 0;   // || 0: aus −0,04 wird sonst −0, und da stünde „-0,0“
       if (x.ku && num(x.ku.z, 10, 1200) && zl(x.ku.v, 120, 0, 400) && zl(x.ku.p, 120, 0, 250) && x.ku.v.length === x.ku.p.length) q.ku = { z: Math.round(x.ku.z), v: x.ku.v.map(Math.round), p: x.ku.p.map(Math.round) };
       [['sl', 0.3, 3], ['bk', 100, 500], ['vo', 2, 20], ['pw', 30, 1000], ['st', 100, 200000], ['hm', 0, 9000]].forEach(k => { if (num(x[k[0]], k[1], k[2])) q[k[0]] = x[k[0]]; });
     }
@@ -3020,7 +3020,7 @@ const DETAIL0 = { dv: null, iv: null, hz: null, dr: null, ku: null, sl: null, bk
 function detailVon(x, r) {
   const z = x.z > 0 && x.z <= 60 ? x.z : 10, zl = a => Array.isArray(a) ? a.slice(0, 1080).map(v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0) : [];
   const sp = zl(x.sp), pu = zl(x.pu), ok = sp.length > 2 && sp.reduce((a, b) => a + b, 0) >= r.m * 0.8;
-  const d = Object.assign({}, DETAIL0, { dv: 1, iv: ok ? ivVon(sp, pu, z) : null, hz: hzVon(pu, z), dr: ok ? driftVon(sp, pu, z) : null, ku: ok ? kuVon(sp, pu, z) : null });
+  const d = Object.assign({}, DETAIL0, { dv: 2, iv: ok ? ivVon(sp, pu, z) : null, hz: hzVon(pu, z), dr: ok ? driftVon(sp, pu, z) : null, ku: ok ? kuVon(sp, pu, z) : null });
   ['sl', 'bk', 'vo', 'pw', 'st', 'hm'].forEach(k => { if (typeof x[k] === 'number') d[k] = x[k]; });
   return d;
 }
@@ -3030,8 +3030,10 @@ const ivTyp = iv => iv.map(b => b[1]).sort((x, y) => x - y)[iv.length >> 1];
 const ivText = iv => { const t = ivTyp(iv); return iv.every(b => Math.abs(b[1] - t) <= t * 0.25) ? iv.length + ' × ' + fmtPace(t) : iv.length + ' Belastungen'; };
 const dIv = r => { if (!r.prevIv) return null; const d = r.ivK - r.prevIv.ivK; return Math.abs(d) < 0.05 ? { t: 'gleich', c: '' } : { t: (d > 0 ? '+' : '−') + kg(Math.abs(d)) + ' km/h', c: d > 0 ? 'up' : 'down' }; };
 /* Zonen nach der Pulsreserve (Karvonen): Grenzen bei 60, 70, 80 und 90 % zwischen Ruhepuls (aus Health, sonst 60) und Maximalpuls; Zone 2 = 60 bis 70 %.
-   Maximalpuls: eingestellt (Einstellungen → Cardio), sonst der höchste gemessene, mindestens 185. */
-const pulsMax = () => E.cMax || Object.keys(T.runs).reduce((m, id) => { const r = T.runs[id]; return r && r.hz ? Math.max(m, r.hz[0] + r.hz.length - 2) : m; }, 185);
+   Maximalpuls: eingestellt (Einstellungen → Cardio), sonst der höchste gemessene (hzSpitze), mindestens 185. */
+/* Höchster Puls eines Laufs, der mindestens 30 s gehalten wurde: Ein einzelner Messfehler (215 für 10 s) soll nicht die Zonen aller Läufe verschieben */
+const hzSpitze = hz => { let s = 0; for (let i = hz.length - 1; i > 0; i--) { s += hz[i]; if (s >= 30) return hz[0] + i - 1; } return 0; };
+const pulsMax = () => E.cMax || Object.keys(T.runs).reduce((m, id) => { const r = T.runs[id]; return r && r.hz ? Math.max(m, hzSpitze(r.hz)) : m; }, 185);
 const zGrenzen = () => { const mx = pulsMax(), ru = T.rp || 60; return [0.6, 0.7, 0.8, 0.9].map(p => ru + (mx - ru) * p); };
 function zonen(hz) { const g = zGrenzen(), z = [0, 0, 0, 0, 0]; for (let i = 1; i < hz.length; i++) { const p = hz[0] + i - 1; z[g.filter(x => p >= x).length] += hz[i]; } return z; }
 const z2Anteil = r => { if (!r.hz) return null; const z = zonen(r.hz), s = z.reduce((a, b) => a + b, 0); return s ? z[1] / s * 100 : null; };
@@ -3041,7 +3043,7 @@ const z2Anteil = r => { if (!r.hz) return null; const z = zonen(r.hz), s = z.red
 const vdot = (m, s) => { const v = m / s * 60, t = s / 60; return (-4.6 + 0.182258 * v + 0.000104 * v * v) / (0.8 + 0.1894393 * Math.exp(-0.012778 * t) + 0.2989558 * Math.exp(-0.1932605 * t)); };
 function zeitFuer(m, vd) { let a = m / 8, b = m / 1.2; for (let i = 0; i < 40; i++) { const t = (a + b) / 2; if (vdot(m, t) > vd) a = t; else b = t; } return (a + b) / 2; }
 function bestForm(alle) {
-  const ab = keyOf(addDays(new Date(), -56)); let best = 0;
+  const ab = keyOf(addDays(new Date(), -55)); let best = 0;   // 56 Tage mit heute
   alle.forEach(r => { if (r.d < ab) return; if (r.s >= 600) best = Math.max(best, vdot(r.m, r.s)); (r.iv || []).forEach(b => { if (b[1] >= 180) best = Math.max(best, vdot(b[0], b[1])); }); });
   return best >= 20 ? best : 0;
 }
@@ -3099,12 +3101,13 @@ const tHero = (label, g) => '<section class="hero w-hero"><p class="date">' + la
 
 /* Messwerte im Graphen „Letzte Läufe“ (v229): [Kennung, Name, Wert des Laufs, Schreibweise, Einheit, Schritte der Achse, 1 = kleiner ist besser (Achse gedreht: oben ist immer besser), nur auf dieser Seite] */
 const n0 = v => String(Math.round(v));
+const fDr = v => (v <= -0.05 ? '−' : '') + kg(Math.abs(v));   // Pulsdrift kann negativ sein: echtes Minus, nie „-0,0“
 const CMET = [
   ['eff', 'Effizienz', r => r.eff, v => kg(v, 2), 'm pro Schlag', [0.02, 0.05, 0.1, 0.2, 0.5, 1]],
   ['pace', 'Pace', r => r.pace, fmtPace, '/km', [5, 10, 15, 30, 60, 120, 300], 1],
   ['iv', 'Intervalle', r => r.ivK, v => kg(v), 'km/h', [0.2, 0.5, 1, 2, 5], 0, 'is'],
   ['z2', 'In Zone 2', z2Anteil, n0, '%', [5, 10, 20, 50], 0, 'z2'],
-  ['dr', 'Pulsdrift', r => r.dr, v => kg(v), '%', [1, 2, 5, 10, 20], 1, 'z2'],
+  ['dr', 'Pulsdrift', r => r.dr, fDr, '%', [1, 2, 5, 10, 20], 1, 'z2'],
   ['sf', 'Schrittfrequenz', r => r.sf, n0, 'pro min', [2, 5, 10, 20]],
   ['sl', 'Schrittlänge', r => r.sl, v => kg(v, 2), 'm', [0.02, 0.05, 0.1, 0.2, 0.5]],
   ['bk', 'Bodenkontakt', r => r.bk, n0, 'ms', [5, 10, 20, 50, 100], 1],
@@ -3127,7 +3130,7 @@ function runSVG(runs, metric) {
   const n = Math.round((hi - lo) / step);
   for (let i = 0; i <= n; i++) {
     const v = lo + i * step;
-    s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + m[3](sg * v) + '</text>';
+    s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + m[3](sg * v || 0) + '</text>';   // || 0: bei gedrehter Achse wäre die Null sonst −0
   }
   const line = kurve(pts.map((r, i) => [X(i), Y(val(r))])), ey = f(Y(val(pts[pts.length - 1])));
   s += '<path class="g-area" d="' + line + ' L' + VW + ' ' + ey + ' L' + VW + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line);   // Fläche bis an die Kante (v212)
@@ -3223,7 +3226,7 @@ function zonenHTML(hz) {
    Die Pulsdrift steht nur bei lockeren Läufen: Bei Intervallen sagt sie nichts. */
 function detailHTML(r) {
   if (!r || !r.dv) return '';
-  const k = [r.dr != null && r.a !== 'is' ? fig(kg(r.dr), '%', 'Pulsdrift') : '', r.sf ? fig(n0(r.sf), '', 'Schritte/min') : '', r.sl ? fig(kg(r.sl, 2), 'm', 'Schrittlänge') : '', r.bk ? fig(n0(r.bk), 'ms', 'Bodenkontakt') : '',
+  const k = [r.dr != null && r.a !== 'is' ? fig(fDr(r.dr), '%', 'Pulsdrift') : '', r.sf ? fig(n0(r.sf), '', 'Schritte/min') : '', r.sl ? fig(kg(r.sl, 2), 'm', 'Schrittlänge') : '', r.bk ? fig(n0(r.bk), 'ms', 'Bodenkontakt') : '',
     r.vo ? fig(kg(r.vo), 'cm', 'Vertikal') : '', r.pw ? fig(n0(r.pw), 'W', 'Leistung') : ''].filter(Boolean);
   let h = (r.ku ? '<div class="card chart"><p class="note">Tempo in km/h' + (r.ku.p.some(x => x) ? ' · <span class="down">Puls</span>' : '') + (r.hm != null ? ' · ' + n0(r.hm) + ' m Anstieg' : '') + '</p>' + kurveSVG(r.ku) + '</div>' : '') +
     (r.a === 'is' && r.iv ? '<div class="card chart"><p class="note">' + ivText(r.iv) + ' · Ø ' + kg(ivKmh(r.iv)) + ' km/h</p>' + ivSVG(r.iv) + '</div>' : '') + (r.hz ? '<div class="card">' + zonenHTML(r.hz) + '</div>' : '');
@@ -3260,7 +3263,7 @@ function lastFoldHTML(r) {
   const rows = '<li class="kvs">' + (r.ivK ? kv(ivText(r.iv), kg(r.ivK), 'km/h', di && di.t, di && di.c) + '<div class="chart">' + ivSVG(r.iv) + '</div>' + (ab != null ? kv('Letzte zur ersten', signed(ab), '%', '', '') : '') : '') +
     kv('Pace', fmtPace(r.pace), '/km', dp && dp.t, dp && dp.c) + (r.eff != null ? kv('Effizienz', kg(r.eff, 2), 'm pro Herzschlag', de && de.t, de && de.c) : '') +
     (r.hr ? kv('Puls', r.hr, '', r.prev && r.prev.hr ? dHr(r.hr, r.prev.hr) : '', '') : '') +
-    (r.a === 'z2' && z2 != null ? kv('In Zone 2', n0(z2), '%', dz && dz[0], dz && dz[1]) + (r.dr != null ? kv('Pulsdrift', kg(r.dr), '%', dd && dd[0], dd && dd[1]) : '') + zonenHTML(r.hz) : '') +
+    (r.a === 'z2' && z2 != null ? kv('In Zone 2', n0(z2), '%', dz && dz[0], dz && dz[1]) + (r.dr != null ? kv('Pulsdrift', fDr(r.dr), '%', dd && dd[0], dd && dd[1]) : '') + zonenHTML(r.hz) : '') +
     '<p class="note">' + (r.prev ? 'Vergleich mit dem Lauf davor (' + dRow(r.prev.d) + ')' + (r.prevIv && r.prevIv !== r.prev ? ', Belastung mit dem ' + dRow(r.prevIv.d) : '') + '.' : 'Erster Lauf, noch kein Vergleich.') + '</p></li>';
   return foldHTML('letzterLauf', 'Letzter Lauf', dRow(r.d) + ' · ' + kmf(r.m) + ' km in ' + fmt(r.s), di && di.c ? '<span class="' + di.c + '">' + di.t + '</span>' : r.ivK ? kg(r.ivK) + ' km/h' :
     de && de.c ? 'Effizienz <span class="' + de.c + '">' + de.t + '</span>' : dp && dp.c ? '<span class="' + dp.c + '">' + dp.t.replace(' pro km', '') + '</span>' : '', rows);
@@ -7176,11 +7179,15 @@ function healthRuns(list) {
   return n;
 }
 /* Details zu Läufen aus Health (v229, iPhone-App ab 2.8; ältere überlesen die Nachricht, dann bleibt alles wie bisher): Die App nennt bis zu sechs Kennungen von Läufen ohne Details, die jüngsten zuerst;
-   die Antwort (laufDetails) rechnet detailVon() um, danach fragt sie nach den nächsten, bis alle Läufe durch sind, auch die alten. Je Sitzung wird nach jeder Kennung nur einmal gefragt. */
-const dGefragt = {};
-function detailsFragen() {
-  if (!HUELLE || hInfo.health !== 'an') return;
-  const ids = tRuns().filter(r => !r.dv && /^[0-9A-Fa-f]{8}-[0-9A-Fa-f-]{27}$/.test(r.h) && !dGefragt[r.h]).reverse().slice(0, 6).map(r => r.h);
+   die Antwort (laufDetails) rechnet detailVon() um, danach fragt sie nach den nächsten, bis alle Läufe durch sind, auch die alten.
+   Gefragt wird erst, wenn die Hülle details meldet (iOS hat nach den Laufwerten gefragt): Vorher kämen Strecke und Puls schon, die Laufwerte aber nie mehr (Prüfung 8.12.).
+   Zwischen zwei Auskünften wird nach jeder Kennung nur einmal gefragt (sonst liefe es bei einem Lauf ohne Antwort endlos hin und her); jede Auskunft (Start, Zurückkommen) fragt neu,
+   so kommt ein frischer Lauf nach, dessen Messreihen die Uhr erst später liefert. */
+let dGefragt = {};
+function detailsFragen(neu) {
+  if (!HUELLE || hInfo.health !== 'an' || !hInfo.details) return;
+  if (neu) dGefragt = {};
+  const ids = tRuns().filter(r => r.dv !== 2 && /^[0-9A-Fa-f]{8}-[0-9A-Fa-f-]{27}$/.test(r.h) && !dGefragt[r.h]).reverse().slice(0, 6).map(r => r.h);
   if (!ids.length) return;
   ids.forEach(h => { dGefragt[h] = 1; });
   hPost({ art: 'laufDetails', ids });
@@ -7190,7 +7197,7 @@ function laufDetails(list) {
   (Array.isArray(list) ? list : []).forEach(x => {
     const id = x && Object.keys(T.runs).find(k => T.runs[k] && T.runs[k].h === x.id); if (!id) return;
     const d = detailVon(x, T.runs[id]);
-    if (!d.hz && !d.ku && T.runs[id].d >= jung) return;   // noch nichts da: Die Uhr liefert oft nach, beim nächsten Öffnen wird wieder gefragt
+    if ((!d.hz || !d.ku) && T.runs[id].d >= jung) return;   // Puls oder Strecke fehlt noch: Die Uhr liefert oft nach, bei der nächsten Auskunft wird wieder gefragt
     p.runs[id] = d; n++;
   });
   if (n) {
@@ -7489,7 +7496,7 @@ if (HUELLE) window.TrackHuelle = {
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
     if ((kr === 'an' || kr === 'fehlt' || kr === 'nein') && kr !== kal.recht) { kal.recht = kr; if (kr !== 'an') kal.liste = []; kalMerk(); kalNeu(); }
-    sGemeldet(); hPaint(); renderTraining(); hTr(); detailsFragen();
+    sGemeldet(); hPaint(); renderTraining(); hTr(); detailsFragen(true);
     if (JSON.stringify(hInfo.sicherung) + ablaufDue() !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
     if (hInfo.health === 'an' && hGwAlt !== 'an') { hGwAlt = 'an'; hSoon(); }   // Health ist jetzt verbunden: die Gewichte gleich mitschicken
     const s = hInfo.sicherung, tk = todayKey();

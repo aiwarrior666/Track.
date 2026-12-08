@@ -32,6 +32,10 @@ final class Gesundheit {
         return UserDefaults.standard.bool(forKey: merker) ? "an" : "kann"
     }
 
+    /// Details der Läufe (ab 2.9 in info()): erst wenn iOS nach den Arten dieser Fassung gefragt hat. Vorher lieferte Health Strecke und Puls, aber keine Laufwerte,
+    /// und die Web-App hielte den Lauf für fertig (Prüfung 8.12.).
+    var details: Bool { zustand == "an" && UserDefaults.standard.integer(forKey: gefragt) >= artenStand }
+
     /// Darf iOS die App wecken, sobald die Uhr ein Training liefert? Nur mit dieser Freigabe im Profil.
     var hintergrund: Bool { zustand == "an" && Profil.darf("com.apple.developer.healthkit.background-delivery") }
 
@@ -122,15 +126,17 @@ final class Gesundheit {
 
     /// Werte eines Trainings in Abschnitten von 10 s ab seinem Beginn (höchstens drei Stunden): Summe (Strecke) oder Mittel (Puls); 0, wo nichts gemessen wurde.
     /// Gezählt wird nur, was zum Training gehört (von der Uhr aufgezeichnet), so kommt nichts doppelt vom iPhone dazu.
-    private func abschnitte(_ training: HKWorkout, _ art: HKQuantityType, _ einheit: HKUnit, summe: Bool, _ fertig: @escaping ([Double]) -> Void) {
+    /// nil, wenn Health die Abfrage ablehnt: Dann fehlt der Lauf in der Antwort, und die Web-App fragt später wieder.
+    private func abschnitte(_ training: HKWorkout, _ art: HKQuantityType, _ einheit: HKUnit, summe: Bool, _ fertig: @escaping ([Double]?) -> Void) {
         let beginn = training.startDate, ende = training.endDate
         let anzahl = min(1080, Int((ende.timeIntervalSince(beginn) / 10).rounded(.up)))
         guard anzahl > 0 else { return fertig([]) }
         let abfrage = HKStatisticsCollectionQuery(quantityType: art, quantitySamplePredicate: HKQuery.predicateForObjects(from: training),
                                                   options: summe ? .cumulativeSum : .discreteAverage, anchorDate: beginn, intervalComponents: DateComponents(second: 10))
         abfrage.initialResultsHandler = { _, ergebnis, _ in
+            guard let ergebnis = ergebnis else { return fertig(nil) }
             var werte = [Double](repeating: 0, count: anzahl)
-            ergebnis?.enumerateStatistics(from: beginn, to: ende) { stat, _ in
+            ergebnis.enumerateStatistics(from: beginn, to: ende) { stat, _ in
                 let i = Int((stat.startDate.timeIntervalSince(beginn) / 10).rounded())
                 guard i >= 0, i < anzahl, let menge = summe ? stat.sumQuantity() : stat.averageQuantity() else { return }
                 let v = menge.doubleValue(for: einheit)
@@ -151,7 +157,7 @@ final class Gesundheit {
     /// Was die Uhr nicht gemessen hat, fehlt. Gerechnet (Intervalle, Zonen, Drift) wird in der Web-App.
     func laufDetails(_ kennungen: [String], _ fertig: @escaping ([[String: Any]]) -> Void) {
         let ids = Set(kennungen.prefix(8).compactMap { UUID(uuidString: $0) })
-        guard zustand == "an", !ids.isEmpty else { return fertig([]) }
+        guard details, !ids.isEmpty else { return fertig([]) }
         let abfrage = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: HKQuery.predicateForObjects(with: ids), limit: 8, sortDescriptors: nil) { _, proben, _ in
             var aus: [String: [String: Any]] = [:]
             let gruppe = DispatchGroup(), sperre = NSLock()
@@ -164,15 +170,15 @@ final class Gesundheit {
                 if let v = self.mittel(training, self.leistung, .watt()) { d["pw"] = v }
                 if let v = training.statistics(for: self.schritte)?.sumQuantity()?.doubleValue(for: .count()), v.isFinite, v > 0 { d["st"] = v.rounded() }
                 if let v = (training.metadata?[HKMetadataKeyElevationAscended] as? HKQuantity)?.doubleValue(for: .meter()), v.isFinite, v >= 0 { d["hm"] = v.rounded() }
-                aus[id] = d
+                sperre.lock(); aus[id] = d; sperre.unlock()   // die Antworten früherer Trainings können schon laufen
                 gruppe.enter()
                 self.abschnitte(training, self.strecke, .meter(), summe: true) { werte in
-                    sperre.lock(); aus[id]?["sp"] = werte; sperre.unlock()
+                    sperre.lock(); if let werte = werte { aus[id]?["sp"] = werte } else { aus[id] = nil }; sperre.unlock()
                     gruppe.leave()
                 }
                 gruppe.enter()
                 self.abschnitte(training, self.puls, self.proMinute, summe: false) { werte in
-                    sperre.lock(); aus[id]?["pu"] = werte; sperre.unlock()
+                    sperre.lock(); if let werte = werte { aus[id]?["pu"] = werte } else { aus[id] = nil }; sperre.unlock()
                     gruppe.leave()
                 }
             }

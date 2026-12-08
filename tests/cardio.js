@@ -62,7 +62,10 @@ lauf(async () => {
       z: { d: '2026-11-18', m: 6000, s: 2400, hr: 143, a: 'z2', h: U(3) }, z0: { d: '2026-11-11', m: 6000, s: 2400, hr: 138, a: 'z2', h: U(4) }, hand: { d: '2026-11-03', m: 5000, s: 1800, hr: null, a: 'z2' } };
     const h = await oeffnen({ uhr: new Date('2026-11-20T12:00:00'), skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, T: { runs }, E: { cArt: 'is' } } }), hp = h.page;
     const posts = () => hp.evaluate(() => window.__post.filter(q => q.art === 'laufDetails'));
+    /* Prüfung 8.12.: Solange die Hülle details nicht meldet (iOS hat nach den Laufwerten noch nicht gefragt, oder Fassung 2.8), wird nicht gefragt: Sonst kämen Strecke und Puls, die Laufwerte aber nie mehr */
     await hp.evaluate(() => window.TrackHuelle.info({ app: '2.8', health: 'an' })); await hp.waitForTimeout(60);
+    P.ok('ohne „details“ in der Auskunft fragt die App nicht', (await posts()).length === 0);
+    await hp.evaluate(() => window.TrackHuelle.info({ app: '2.9', health: 'an', details: true })); await hp.waitForTimeout(60);
     let ps = await posts();
     P.ok('Health verbunden: Die App fragt einmal nach den Details der Läufe aus Health, die jüngsten zuerst; der Lauf von Hand ist nicht dabei', ps.length === 1 && ps[0].ids.join() === [U(3), U(2), U(4), U(1)].join(), JSON.stringify(ps));
     const n = await hp.evaluate(l => window.TrackHuelle.laufDetails(l), [
@@ -72,7 +75,7 @@ lauf(async () => {
     let g = await gespeichert(hp); const B = g.T.runs.b, Z = g.T.runs.z;
     P.ok('Antwort: vier Läufe bekommen Details, die fremde Kennung nichts; danach fragt die App nicht noch einmal', n === 4 && (await posts()).length === 1 && Object.keys(g.T.runs).length === 5, n + ' ' + JSON.stringify(await posts()));
     P.ok('Intervalle erkannt: sechs Belastungen zu 3 Minuten, die erste 756 m mit Puls bis 170 und 2 Minuten Pause, die letzte 718 m ohne Pause danach',
-      B.dv === 1 && B.iv.length === 6 && B.iv[0].join() === '756,180,170,120' && B.iv[5].join() === '718,180,170,0', JSON.stringify(B.iv));
+      B.dv === 2 && B.iv.length === 6 && B.iv[0].join() === '756,180,170,120' && B.iv[5].join() === '718,180,170,0', JSON.stringify(B.iv));
     P.ok('Verlauf: 300 Abschnitte werden 75 Punkte zu 40 s; Einlaufen 9,0 km/h, Belastung 15,1 km/h', B.ku.z === 40 && B.ku.v.length === 75 && B.ku.v[0] === 90 && B.ku.v[16] === 151, JSON.stringify(B.ku).slice(0, 160));
     P.ok('Zone-2-Lauf: keine Belastungen (ein Tempo), Drift 4,3 %, Puls-Verteilung 140 und 147 je 20 Minuten, Laufwerte der Uhr gespeichert',
       !Z.iv && Z.dr === 4.3 && Z.hz[0] === 140 && Z.hz[1] === 1200 && Z.hz[8] === 1200 && Z.hz.length === 9 && Z.sl === 1.1 && Z.bk === 250 && Z.vo === 9.2 && Z.pw === 230 && Z.st === 6600 && Z.hm === 35, JSON.stringify(Z));
@@ -99,7 +102,7 @@ lauf(async () => {
     P.ok('Blatt: Verlauf (Tempo und Puls) und Belastungen stehen oben, kein Feld hat den Fokus', !!(await hp.$('#t-detail svg[aria-label="Tempo und Puls im Verlauf"] .g-puls')) && !!(await hp.$('#t-detail svg[aria-label="Tempo je Belastung"]')) &&
       (await hp.evaluate(() => document.activeElement.id)) !== 't-km');
     await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp);
-    P.ok('unverändert gespeichert: Kennung und Details bleiben', g.T.runs.b.h === U(2) && g.T.runs.b.dv === 1 && g.T.runs.b.iv.length === 6, JSON.stringify(g.T.runs.b).slice(0, 120));
+    P.ok('unverändert gespeichert: Kennung und Details bleiben', g.T.runs.b.h === U(2) && g.T.runs.b.dv === 2 && g.T.runs.b.iv.length === 6, JSON.stringify(g.T.runs.b).slice(0, 120));
     /* Seite Zone 2 */
     await hp.click('#v-training [data-t="art"][data-v="z2"]'); await hp.waitForTimeout(80);
     P.enthaelt('Zone 2, „Letzter Lauf“ (offen): Anteil in Zone 2 und Pulsdrift je mit Vergleich zum Lauf davor', await text(hp, '#v-training .kvs'), ['In Zone 2 50% −50', 'Pulsdrift 4,3% +4,3', 'Z3 20:00 Z2 20:00 Z1 0:00']);
@@ -120,8 +123,30 @@ lauf(async () => {
     P.ok('… E.cMax', (await gespeichert(hp)).E.cMax === 200);
     /* Neu laden: Die Details überstehen normT(); nach einer zweiten Auskunft wird nur nach dem geänderten Lauf nicht mehr gefragt (er ist jetzt von Hand) */
     const vor = JSON.stringify((await gespeichert(hp)).T); await hp.reload(); await hp.waitForTimeout(300);
-    await hp.evaluate(() => window.TrackHuelle.info({ app: '2.8', health: 'an' })); await hp.waitForTimeout(60);
+    await hp.evaluate(() => window.TrackHuelle.info({ app: '2.9', health: 'an', details: true })); await hp.waitForTimeout(60);
     P.ok('nach dem Neuladen dieselben Daten, keine neue Frage (alle Läufe aus Health haben Details)', JSON.stringify((await gespeichert(hp)).T) === vor && (await posts()).length === 0, JSON.stringify(await posts()));
+    /* Prüfung 8.12.: Ein frischer Lauf (heute), zu dem Health erst den Puls hat, wird nicht als fertig gemerkt; die nächste Auskunft (App kommt zurück) fragt wieder, dazwischen nicht.
+       Ein Lauf mit dv 1 (von v229 geholt, womöglich ohne Laufwerte) wird einmal neu geholt. Drift −0,04 (Puls 139,06 gegen 139) wird 0 und steht nie als „-0,0“ da; die Achse der Drift zeigt „0,0“. */
+    const heute = new Date('2026-11-20T08:00:00').getTime();
+    await hp.evaluate(([t, id]) => window.TrackHuelle.laeufe([{ id, t, s: 2400, m: 6000, hr: 139 }]), [heute, U(5)]); await hp.waitForTimeout(60);
+    ps = await posts();
+    P.ok('neuer Lauf aus Health: gleich nach seinen Details gefragt', ps.length === 1 && ps[0].ids.join() === U(5), JSON.stringify(ps));
+    await hp.evaluate(l => window.TrackHuelle.laufDetails(l), [{ id: U(5), z: 10, sp: [], pu: wdh(139, 240) }]);
+    g = await gespeichert(hp); const frisch = Object.values(g.T.runs).find(r => r && r.h === U(5));
+    P.ok('… nur der Puls da: nichts gemerkt, keine zweite Frage vor der nächsten Auskunft', frisch && !frisch.dv && !frisch.hz && (await posts()).length === 1, JSON.stringify(frisch));
+    await hp.evaluate(() => window.TrackHuelle.info({ app: '2.9', health: 'an', details: true })); await hp.waitForTimeout(60);
+    ps = await posts();
+    P.ok('… die nächste Auskunft fragt wieder', ps.length === 2 && ps[1].ids.join() === U(5), JSON.stringify(ps));
+    await hp.evaluate(l => window.TrackHuelle.laufDetails(l), [{ id: U(5), z: 10, sp: wdh(25, 240), pu: wdh(139.06, 135).concat(wdh(139, 105)) }]); await hp.waitForTimeout(60);
+    g = await gespeichert(hp); const fertig = Object.values(g.T.runs).find(r => r && r.h === U(5));
+    P.ok('… jetzt mit Strecke: gemerkt (dv 2), Drift 0 ohne Vorzeichen', fertig.dv === 2 && fertig.ku.v.length === 80 && Object.is(fertig.dr, 0), JSON.stringify([fertig.dv, fertig.dr]));
+    await hp.evaluate(() => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.T.runs.a.dv = 1; for (const k in d.T.runs) if (d.T.runs[k] && !d.T.runs[k].a) d.T.runs[k].a = 'z2'; localStorage.setItem('takt.v1', JSON.stringify(d)); }); await hp.reload(); await hp.waitForTimeout(300);
+    await hp.evaluate(() => window.TrackHuelle.info({ app: '2.9', health: 'an', details: true })); await hp.waitForTimeout(60);
+    ps = await posts();
+    P.ok('Lauf mit dv 1 (aus v229): wird einmal neu geholt', ps.length === 1 && ps[0].ids.join() === U(1), JSON.stringify(ps));
+    await bereich(hp, 'training'); if (await hp.$('#v-training .subtabs [data-v="cardio"]')) await hp.click('#v-training .subtabs [data-v="cardio"]'); await hp.waitForTimeout(100);
+    const achse = await hp.$$eval('#v-training svg[aria-label^="Pulsdrift der letzten"] text', l => l.map(t => t.textContent).join(' '));
+    P.ok('Achse der Pulsdrift (gedreht): „0,0“, kein „-0,0“', / 0,0 /.test(' ' + achse + ' ') && achse.indexOf('-0') < 0, achse);
     P.ok('keine Seitenfehler mit Details', !h.fehler.length, h.fehler.join(' | '));
     await h.browser.close();
   }
