@@ -164,5 +164,21 @@ lauf(async () => {
     P.ok('keine Seitenfehler', !w.fehler.length, w.fehler.join(' | '));
     await w.browser.close();
   }
+  /* v231, Cardio neu beginnen: Einmal je Gerät gehen alle Läufe vor dem 7.12.2026. Mit o.historie gibt sich der Browser nicht als ferngesteuert zu erkennen, dann läuft der Schritt.
+     Lauf vom 6.12. (aus Health, Kennung in hk) geht, der vom 7.12. bleibt; die Kopie liegt in takt.laufAlt; Health bringt den gelöschten nicht zurück; ein später von Hand eingetragener alter Lauf bleibt. */
+  {
+    const HK = 'BBBBBBBB-0000-4000-8000-000000000001';
+    const n = await oeffnen({ historie: true, uhr: new Date('2026-12-08T12:00:00'), skript: () => { window.webkit = { messageHandlers: { track: { postMessage: () => {} } } }; },
+      daten: { S: { routines: [], running: null }, LY: {}, T: { hk: { [HK]: 1 }, vo: { '2026-11-01': 47 }, runs: { alt: { d: '2026-12-06', m: 5000, s: 1500, hr: 150, a: 'is', h: HK }, uralt: { d: '2026-03-02', m: 8000, s: 3000, hr: 140, a: 'z2' }, neu: { d: '2026-12-07', m: 6000, s: 2400, hr: 140, a: 'z2' } } } } }), np = n.page;
+    let g = await gespeichert(np);
+    const kopie = await np.evaluate(() => [Object.keys(JSON.parse(localStorage.getItem('takt.laufAlt') || '{}')).sort().join(), localStorage.getItem('takt.laufNeu')]);
+    P.ok('Neu beginnen: Läufe vor dem 7.12. sind weg, der vom 7.12. bleibt, VO2max bleibt', !g.T.runs.alt && !g.T.runs.uralt && g.T.runs.neu && g.T.runs.neu.m === 6000 && g.T.vo['2026-11-01'] === 47, JSON.stringify(g.T.runs));
+    P.ok('… Kopie der gelöschten auf dem Gerät, Merker gesetzt', kopie.join('|') === 'alt,uralt|1', kopie.join('|'));
+    await np.evaluate(([id, t]) => window.TrackHuelle.laeufe([{ id, t, s: 1500, m: 5000, hr: 150 }]), [HK, new Date('2026-12-06T10:00:00').getTime()]);
+    await np.evaluate(() => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.T.runs.hand = { d: '2026-12-01', m: 4000, s: 1300, hr: null, a: 'z2' }; localStorage.setItem('takt.v1', JSON.stringify(d)); }); await np.reload(); await np.waitForTimeout(300);
+    g = await gespeichert(np);
+    P.ok('… Health bringt den gelöschten Lauf nicht zurück; der Schritt läuft nur einmal (ein danach eingetragener alter Lauf bleibt)', Object.keys(g.T.runs).filter(k => g.T.runs[k]).sort().join() === 'hand,neu', JSON.stringify(g.T.runs));
+    await n.browser.close();
+  }
   await P.ende(o.browser, o.fehler);
 });

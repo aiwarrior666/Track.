@@ -1818,7 +1818,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v230</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v231</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -7584,6 +7584,20 @@ loadLocal();
 })();
 /* Neu beginnen (v112 bis v165, sein Auftrag vom 25.11.): Einmal je Gerät gingen alle Gym-Einheiten vor dem 23.11.2026 (Merker takt.neu, Kopie in takt.gymAlt auf dem Gerät).
    Seit v166 ausgebaut: Auf seinem Gerät ist es gelaufen, und ein Lösch-Schritt soll nicht dauerhaft im Start stehen. Merker und Kopie bleiben liegen. */
+/* Cardio neu beginnen (v231, sein Wort am 8.12.: „löschen alle Läufe vor gestern, fange gestern neu an“): Einmal je Gerät gehen alle Läufe vor dem 7.12.2026
+   (Merker takt.laufNeu, Kopie in takt.laufAlt auf dem Gerät). Die Kennungen in T.hk bleiben: So holt Health die gelöschten Läufe nicht zurück. VO2max und Ruhepuls bleiben (keine Läufe).
+   Ohne einen einzigen Lauf (neues Gerät, die Sicherung kommt erst) bleibt der Merker offen. Wie „Neu beginnen“ im Gym (v112) wird der Schritt ausgebaut, sobald er auf seinem Gerät gelaufen ist. */
+(function laufNeu() {
+  if (navigator.webdriver || GYM) return;   // nicht im ferngesteuerten Browser: Die Tests rechnen mit Läufen im November (tests/cardio.js prüft den Schritt mit o.historie)
+  try {
+    if (localStorage.getItem('takt.laufNeu')) return;
+    const ids = Object.keys(T.runs).filter(id => T.runs[id]), alt = {}, p = { runs: {} };
+    if (!ids.length) return;
+    ids.forEach(id => { if (T.runs[id].d < '2026-12-07') { alt[id] = T.runs[id]; p.runs[id] = null; } });
+    if (Object.keys(alt).length) { localStorage.setItem('takt.laufAlt', JSON.stringify(alt)); tdoc.patch(p); }
+    localStorage.setItem('takt.laufNeu', '1');
+  } catch (e) {}
+})();
 if (tBand) saveLocal();   // Läufe vom Laufband wurden beim Laden verworfen: gleich speichern, damit sie auch im Speicher gelöscht sind
 cleanCats();
 leiste();
