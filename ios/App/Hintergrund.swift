@@ -10,6 +10,9 @@ final class AppDelegat: NSObject, UIApplicationDelegate, UNUserNotificationCente
         UNUserNotificationCenter.current().delegate = self
         Mitteilungen.kategorien()
         Gesundheit.shared.beobachten()
+        // Server (ab 3.5): Hintergrund-Aktualisierung von iOS anmelden (muss vor dem Ende des Starts sein) und beim Wechsel in den Hintergrund planen
+        Hochladen.shared.anmelden()
+        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in Hochladen.shared.planen() }
         return true
     }
 

@@ -16,9 +16,13 @@ final class Gesundheit {
     static let shared = Gesundheit()
     private let lager = HKHealthStore()
     private let merker = "health.verbunden"
-    /// Welche Arten zuletzt erfragt wurden (2 = ab 2.0 mit Gewicht, 3 = ab 2.8 mit Laufwerten, VO2max und Ruhepuls). Kommen neue dazu, fragt iOS einmal nach genau diesen.
+    /// Welche Arten zuletzt erfragt wurden (2 = ab 2.0 mit Gewicht, 3 = ab 2.8 mit Laufwerten, VO2max und Ruhepuls, 4 = ab 3.5 mit Schlaf und HRV). Kommen neue dazu, fragt iOS einmal nach genau diesen.
     private let gefragt = "health.gefragt"
-    private let artenStand = 3
+    private let artenStand = 4
+    /// Ab diesem Stand kennt iOS die Laufwerte (für details)
+    private let detailsStand = 3
+    /// Körperwerte je Tag (ab 3.5): einmal das ganze letzte Jahr, danach nur noch die letzten 14 Tage
+    private let koerperVoll = "health.koerperVoll"
     /// Kennungen der Trainings, die schon über den Hintergrund vorgemerkt wurden (die letzten 100)
     private let gemeldet = "health.gemeldet"
     /// Gewichte, die Track. selbst nach Health geschrieben hat: Tag → kg
@@ -34,7 +38,7 @@ final class Gesundheit {
 
     /// Details der Läufe (ab 2.9 in info()): erst wenn iOS nach den Arten dieser Fassung gefragt hat. Vorher lieferte Health Strecke und Puls, aber keine Laufwerte,
     /// und die Web-App hielte den Lauf für fertig (Prüfung 8.12.).
-    var details: Bool { zustand == "an" && UserDefaults.standard.integer(forKey: gefragt) >= artenStand }
+    var details: Bool { zustand == "an" && UserDefaults.standard.integer(forKey: gefragt) >= detailsStand }
 
     /// Darf iOS die App wecken, sobald die Uhr ein Training liefert? Nur mit dieser Freigabe im Profil.
     var hintergrund: Bool { zustand == "an" && Profil.darf("com.apple.developer.healthkit.background-delivery") }
@@ -49,8 +53,10 @@ final class Gesundheit {
     private let leistung = HKQuantityType(.runningPower)
     private let vo2max = HKQuantityType(.vo2Max)
     private let ruhepuls = HKQuantityType(.restingHeartRate)
+    private let schlaf = HKCategoryType(.sleepAnalysis)
+    private let hrv = HKQuantityType(.heartRateVariabilitySDNN)
     private let proMinute = HKUnit.count().unitDivided(by: .minute())
-    private var leseArten: Set<HKObjectType> { [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls] }
+    private var leseArten: Set<HKObjectType> { [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv] }
 
     /// Zeigt die Abfrage von Apple („Track. möchte auf Health zugreifen“). iOS zeigt sie nur für Arten, nach denen noch nie gefragt wurde.
     func verbinden(_ fertig: @escaping () -> Void) {
@@ -187,7 +193,8 @@ final class Gesundheit {
         lager.execute(abfrage)
     }
 
-    /// Für die Klappzeile „Form“ und die Zonen: VO2max der letzten 365 Tage (je Tag der letzte Wert) und der Ruhepuls im Mittel der letzten 7 Tage: { vo: [[Tag, Wert]], rp }
+    /// Für die Klappzeile „Form“ und die Zonen: VO2max der letzten 365 Tage (je Tag der letzte Wert) und der Ruhepuls im Mittel der letzten 7 Tage: { vo: [[Tag, Wert]], rp };
+    /// ab 3.5 dazu kp: Schlaf, HRV und Ruhepuls je Tag (siehe koerper), für den Server
     func form(_ fertig: @escaping ([String: Any]) -> Void) {
         guard zustand == "an", let jahr = Calendar.current.date(byAdding: .day, value: -365, to: Date()), let woche = Calendar.current.date(byAdding: .day, value: -7, to: Date()) else { return fertig([:]) }
         var aus: [String: Any] = [:]
@@ -209,7 +216,79 @@ final class Gesundheit {
             if let v = stat?.averageQuantity()?.doubleValue(for: self.proMinute), v.isFinite, v >= 25, v <= 120 { sperre.lock(); aus["rp"] = v.rounded(); sperre.unlock() }
             gruppe.leave()
         })
+        /* Schlaf, HRV und Ruhepuls je Tag (ab 3.5, für den Server): beim ersten Mal das ganze Jahr, danach die letzten 14 Tage. Lehnt Health ab, fehlt kp ganz. */
+        let voll = UserDefaults.standard.bool(forKey: koerperVoll)
+        gruppe.enter()
+        koerper(tage: voll ? 14 : 366) { liste in
+            if let liste {
+                sperre.lock(); aus["kp"] = liste; sperre.unlock()
+                if !voll { UserDefaults.standard.set(true, forKey: self.koerperVoll) }
+            }
+            gruppe.leave()
+        }
         gruppe.notify(queue: .main) { fertig(aus) }
+    }
+
+    // MARK: Körper je Tag (ab 3.5)
+
+    /// Schlaf in Minuten aus Zeitspannen (Beginn, Ende): Überlappendes zählt einmal (Uhr und iPhone oder eine zweite App schreiben dieselbe Nacht).
+    static func schlafMinuten(_ spannen: [(Date, Date)]) -> Double {
+        var summe = 0.0, bis = Date.distantPast
+        for (a, b) in spannen.sorted(by: { $0.0 < $1.0 }) where b > a {
+            let von = max(a, bis)
+            if b > von { summe += b.timeIntervalSince(von); bis = b }
+        }
+        return summe / 60
+    }
+
+    /// Selbsttest: 22:00–23:30, 23:00–6:00 und 6:30–7:00 sind 510 Minuten (die Überlappung zählt einmal), eine Spanne ohne Länge zählt nicht
+    static func schlafPruefung() -> String {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000), h = { (x: Double) in t0.addingTimeInterval(x * 3600) }
+        return String(Int(schlafMinuten([(h(1), h(9)), (h(0), h(1.5)), (h(8.5), h(9)), (h(9), h(9)), (h(-1), h(-2))])))
+    }
+
+    /// Je Tag der letzten `tage` Tage (mit heute): { d, sl Schlaf in Minuten, hv HRV in ms (SDNN, Mittel des Tages), rp Ruhepuls }; nur Tage mit mindestens einem Wert.
+    /// Schlaf gehört zu dem Tag, an dem er endet; was nach 18 Uhr endet, zählt zum nächsten Tag (die Nacht beginnt am Abend davor).
+    /// nil, wenn Health eine Abfrage ablehnt (z. B. bei gesperrtem iPhone in der Hintergrund-Aktualisierung).
+    func koerper(tage: Int, _ fertig: @escaping ([[String: Any]]?) -> Void) {
+        let kal = Calendar.current
+        guard zustand == "an", let erster = kal.date(byAdding: .day, value: -(tage - 1), to: kal.startOfDay(for: Date())),
+              let abend = kal.date(byAdding: .hour, value: -6, to: erster) else { return fertig(nil) }
+        final class Sammlung { var werte: [String: [String: Double]] = [:], abgelehnt = false }   // Antworten kommen auf beliebigen Reihen: nur unter der Sperre
+        let s = Sammlung(), gruppe = DispatchGroup(), sperre = NSLock()
+        let setze = { (tag: String, k: String, v: Double) in sperre.lock(); s.werte[tag, default: [:]][k] = v; sperre.unlock() }
+        let nein = { sperre.lock(); s.abgelehnt = true; sperre.unlock() }
+        gruppe.enter()
+        lager.execute(HKSampleQuery(sampleType: schlaf, predicate: HKQuery.predicateForSamples(withStart: abend, end: nil, options: []), limit: HKObjectQueryNoLimit,
+                                    sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, fehler in
+            if fehler != nil && proben == nil { nein(); return gruppe.leave() }
+            let schlafend = Set(HKCategoryValueSleepAnalysis.allAsleepValues.map { $0.rawValue })
+            var jeTag: [String: [(Date, Date)]] = [:]
+            for p in (proben ?? []).compactMap({ $0 as? HKCategorySample }) where schlafend.contains(p.value) {
+                jeTag[Ablage.tag(p.endDate.addingTimeInterval(6 * 3600)), default: []].append((p.startDate, p.endDate))
+            }
+            for (tag, spannen) in jeTag { let m = Gesundheit.schlafMinuten(spannen); if m >= 1 { setze(tag, "sl", m.rounded()) } }
+            gruppe.leave()
+        })
+        let reihen: [(HKQuantityType, HKUnit, String)] = [(hrv, .secondUnit(with: .milli), "hv"), (ruhepuls, proMinute, "rp")]
+        for (art, einheit, schluessel) in reihen {
+            gruppe.enter()
+            let abfrage = HKStatisticsCollectionQuery(quantityType: art, quantitySamplePredicate: HKQuery.predicateForSamples(withStart: erster, end: nil, options: []),
+                                                      options: .discreteAverage, anchorDate: erster, intervalComponents: DateComponents(day: 1))
+            abfrage.initialResultsHandler = { _, ergebnis, _ in
+                guard let ergebnis else { nein(); return gruppe.leave() }
+                ergebnis.enumerateStatistics(from: erster, to: Date()) { stat, _ in
+                    if let v = stat.averageQuantity()?.doubleValue(for: einheit), v.isFinite, v > 0 { setze(Ablage.tag(stat.startDate), schluessel, (v * 10).rounded() / 10) }
+                }
+                gruppe.leave()
+            }
+            lager.execute(abfrage)
+        }
+        gruppe.notify(queue: .main) {
+            if s.abgelehnt { return fertig(nil) }
+            let erste = Ablage.tag(erster), werte = s.werte
+            fertig(werte.keys.filter { $0 >= erste }.sorted().map { tag -> [String: Any] in var t: [String: Any] = ["d": tag]; for (k, v) in werte[tag] ?? [:] { t[k] = v }; return t })
+        }
     }
 
     // MARK: Hintergrund

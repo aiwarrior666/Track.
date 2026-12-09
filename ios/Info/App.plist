@@ -13,6 +13,14 @@
 	<string>Track. zeigt deine Termine auf Heute und im Kalender und trägt neue Termine für dich ein.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Track. zeigt deine Termine auf Heute und im Kalender und trägt neue Termine für dich ein.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>de.trackapp.track.hochladen</string>
+	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIFileSharingEnabled</key>

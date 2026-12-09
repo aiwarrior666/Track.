@@ -8,13 +8,14 @@ import Security
 final class Lernplan {
     static let shared = Lernplan()
     private let dienst = "de.trackapp.track.server"
-    private let adresse = URL(string: "https://server.ab-daten.workers.dev/daten/lernuhr-heute")!
-    private var laeuft = false
+    /// Ab 3.5 holt dieselbe Abfrage auch „track-plan“ (Plan von Claude, TrackHuelle.plan); Hochladen.swift lädt mit demselben Schlüssel hoch
+    static let basis = URL(string: "https://server.ab-daten.workers.dev/daten/")!
+    private var laeuft: Set<String> = []
     private var runde = 0     // zählt jede Änderung des Schlüssels: eine Antwort von vorher wird verworfen und neu geholt
 
     private var frage: [String: Any] { [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: dienst, kSecAttrAccount as String: "schluessel"] }
 
-    private func schluessel() -> String? {
+    func schluessel() -> String? {
         var q = frage; q[kSecReturnData as String] = true; q[kSecMatchLimit as String] = kSecMatchLimitOne
         var wert: AnyObject?
         guard SecItemCopyMatching(q as CFDictionary, &wert) == errSecSuccess, let d = wert as? Data, let s = String(data: d, encoding: .utf8), !s.isEmpty else { return nil }
@@ -32,20 +33,20 @@ final class Lernplan {
     }
 
     /// Antwort für die Web-App: verbunden (Schlüssel da), status (200, 401, 404 …; 0 = Server nicht erreicht), doc (wie der Server es liefert)
-    func holen(_ dann: @escaping ([String: Any]) -> Void) {
+    func holen(_ name: String = "lernuhr-heute", _ dann: @escaping ([String: Any]) -> Void) {
         guard let s = schluessel() else { return dann(["verbunden": false]) }
-        guard !laeuft else { return }
-        laeuft = true
+        guard !laeuft.contains(name) else { return }
+        laeuft.insert(name)
         let meine = runde
-        var r = URLRequest(url: adresse, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        var r = URLRequest(url: Lernplan.basis.appendingPathComponent(name), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         r.setValue("Bearer " + s, forHTTPHeaderField: "Authorization")
         URLSession.shared.dataTask(with: r) { daten, antwort, _ in
             let code = (antwort as? HTTPURLResponse)?.statusCode ?? 0
             var aus: [String: Any] = ["verbunden": true, "status": code]
             if code == 200, let daten, let o = try? JSONSerialization.jsonObject(with: daten) as? [String: Any] { aus["doc"] = o }
             DispatchQueue.main.async {
-                self.laeuft = false
-                if meine != self.runde { return self.holen(dann) }   // während der Abfrage verbunden oder getrennt
+                self.laeuft.remove(name)
+                if meine != self.runde { return self.holen(name, dann) }   // während der Abfrage verbunden oder getrennt
                 dann(aus)
             }
         }.resume()

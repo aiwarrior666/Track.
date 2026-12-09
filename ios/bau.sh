@@ -44,6 +44,8 @@ plutil -p Payload/Track.app/Info.plist | grep -q NSCalendarsFullAccessUsageDescr
 # 2.0: Live-Aktivität des Trainings und Health mit Gewicht (ohne die Texte beendet iOS die App beim Fragen)
 plutil -p Payload/Track.app/Info.plist | grep -q -E '"NSSupportsLiveActivities" => (1|true)'  # neueres macOS schreibt true statt 1
 plutil -p Payload/Track.app/Info.plist | grep -q NSHealthUpdateUsageDescription
+# 3.5: Hintergrund-Aktualisierung für das Hochladen auf den Server (ohne die Kennung in der Liste beendet iOS die App beim Anmelden)
+plutil -p Payload/Track.app/Info.plist | grep -q 'de.trackapp.track.hochladen'
 # Name der App-Gruppe ist eingesetzt (keine Variable mehr), in den Freigaben und in der Info.plist
 codesign -d --entitlements - Payload/Track.app 2>&1 | grep -q "group.de.trackapp.track"
 if codesign -d --entitlements - Payload/Track.app 2>&1 | grep -q "TRACK_GRUPPE"; then echo "App-Gruppe ohne Namen"; exit 1; fi
@@ -175,6 +177,8 @@ grep -q '"muster":true' pruefung-3.json
 grep -q '"kalenderWeb":"an|liste"' pruefung-3.json
 # Schnelleingabe „Termin“ (1.6): Tag und Uhrzeit aus dem Satz wie in der App (Rechnung in TerminLesen.swift)
 grep -q '"terminLesen":"Zahnarzt|2026-11-29|900|960;Kino|2026-12-04|1215|1275;Klausur|2026-12-03|540|660;Treffen|2027-01-02|540|600;guten Morgen sagen|-|-|-;Urlaub|2026-12-24|-|-"' pruefung-3.json
+# Server (3.5): Hochgeladen werden nur Dokumente von Track. (nicht track-plan, nicht lernuhr-heute); Schlaf: Überlappendes zählt einmal (510 Minuten)
+grep -q '"server":"ja|nein|nein|nein|510"' pruefung-3.json
 grep -q 'sicherung-0 20.11. 18:00, sicherung-1 23.11. 18:00' pruefung-3.json
 grep -q 'ablauf 20.11. 12:00' pruefung-3.json
 mv Track.ipa.neu Track.ipa

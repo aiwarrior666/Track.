@@ -173,6 +173,8 @@ struct WebView: UIViewRepresentable {
         Sicherung.shared.melden = { [weak halter] in halter?.gesichert() }
         // Kalender (ab 1.3): Ändert sich dort etwas, auch von außen, geht die Liste der Termine neu an die Web-App
         Termine.shared.melden = { [weak halter] in halter?.termineSenden() }
+        // Server (ab 3.5): Ergebnis des Hochladens an die Web-App (Einstellungen → Heute → Server)
+        Hochladen.shared.melden = { [weak halter] in halter?.hochgeladen() }
         return view
     }
 
@@ -229,6 +231,9 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             Haptik.gib(inhalt["w"] as? String ?? "")
         } else if art == "termine" {
             termineSenden()
+        } else if art == "server" {
+            // Dokumente für Claude (ab 3.5, Antwort auf hochladen beim Verlassen): ablegen und hochladen, was sich geändert hat
+            Hochladen.shared.annehmen(inhalt["docs"] as? [String: Any] ?? [:])
         } else if art == "serverSchluessel" {
             // Schlüssel des Servers aus den Einstellungen (ab 3.3): in den Schlüsselbund, dann gleich holen; leer heißt trennen
             Lernplan.shared.setzen(inhalt["s"] as? String ?? "")
@@ -256,7 +261,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         var info: [String: Any] = ["app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "", "health": Gesundheit.shared.zustand,
                                    "live": true, "altstore": Profil.ueberAltStore, "hintergrund": Gesundheit.shared.hintergrund, "details": Gesundheit.shared.details,
                                    "sicherung": Sicherung.shared.auskunft, "uhr": Laufbuch.auskunft, "gym": Gymbuch.auskunft,
-                                   "kalender": Termine.shared.zustand]
+                                   "kalender": Termine.shared.zustand, "server": Hochladen.shared.auskunft]
         if let ablauf = Profil.ablauf { info["ablauf"] = ablauf.timeIntervalSince1970 * 1000 }
         rufe("info", info)
     }
@@ -284,6 +289,13 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             aufschubWarten(5)
         }
         rufe("sichern")
+        rufe("hochladen")   // ab 3.5: die Dokumente für Claude (Nachricht „server“ zurück)
+    }
+
+    /// Ergebnis des Hochladens an die Web-App (ab 3.5)
+    func hochgeladen() {
+        guard bereit else { return }
+        rufe("hochgeladen", Hochladen.shared.auskunft)
     }
 
     /// Sieht nach vier Sekunden nach, ob noch geschrieben wird (etwa in einen Ordner in iCloud); rest: wie oft danach noch gewartet wird
@@ -329,10 +341,11 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         Sicherung.shared.nachholen()
     }
 
-    /// Plan der Lernuhr vom Server an die Web-App (ab 3.3)
+    /// Plan der Lernuhr vom Server an die Web-App (ab 3.3); ab 3.5 dazu der Plan von Claude („track-plan“, TrackHuelle.plan)
     func lernplanHolen() {
         guard bereit else { return }
         Lernplan.shared.holen { self.rufe("lernplan", $0) }
+        Lernplan.shared.holen("track-plan") { self.rufe("plan", $0) }
     }
 
     /// Zeigt eine nachgeladene Web-App, die neuer ist als die gezeigte, aber nie, solange ein Blatt offen ist:
@@ -499,6 +512,8 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             alles["kalender"] = Termine.shared.pruefung()
             // Schnelleingabe „Termin“ (ab 1.6): Tag und Uhrzeit aus dem Satz, Rechnung in TerminLesen.pruefung()
             alles["terminLesen"] = TerminLesen.pruefung()
+            // Server (ab 3.5): welche Namen hochgeladen werden dürfen, und die Rechnung für den Schlaf (siehe Gesundheit.schlafPruefung)
+            alles["server"] = Hochladen.pruefung() + "|" + Gesundheit.schlafPruefung()
             alles["kalenderWeb"] = kalender
             // Rechnung: Sicherung fällig am 20.11.2026, jetzt 17.11. mittags → 5 Termine, der erste am 20.11. um 18 Uhr, der zweite am 23.11.
             let jetzt = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 12)) ?? Date()
