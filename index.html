@@ -525,15 +525,17 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
    Zahl in Track Mono 400, Name klein mit Punkt in der Farbe des Werts, darunter eine Haarlinie mit dem eigenen Bereich und dem Wert als scharfem Punkt mit Ring */
 .n-hero{padding:2px 2px 4px}
 .n-hero .sub{font-variant-numeric:tabular-nums}
-.nws{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.nw{display:flex;flex-direction:column;gap:7px;min-width:0;text-align:left;background:var(--surface);border:0;box-shadow:var(--rand-a);border-radius:20px;padding:14px 14px 13px;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s var(--feder,ease)}
-.nw:last-child:nth-child(odd){grid-column:1/-1}
-.nw:active{transform:scale(.975)}
+/* Seine Wahl 9.12. aus drei Varianten: „B“, eine Karte als Liste; je Wert eine Zeile: Name und Lage links, die Zahl rechts, darunter über die ganze Breite die Linie mit dem Bereich */
+.nws{display:block;background:var(--surface);box-shadow:var(--rand-a);border-radius:24px;padding:2px 16px}
+.nw{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n b" "s b" "l l";column-gap:12px;row-gap:3px;width:100%;min-width:0;text-align:left;background:none;border:0;border-radius:0;padding:14px 0 13px;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.nw + .nw{border-top:.5px solid var(--line)}
+.nw:active{opacity:.55}
+.nw-n{grid-area:n} .nw-s{grid-area:s} .nw-b{grid-area:l}
 .nw-n{font-size:12.5px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:7px;letter-spacing:.01em}
 .nw-n::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pg);box-shadow:0 0 0 3px color-mix(in srgb,var(--pg) 16%,transparent)}
-.nw b{font-family:var(--mono);font-weight:400;font-size:30px;letter-spacing:-.02em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.05}
+.nw b{grid-area:b;align-self:center;font-family:var(--mono);font-weight:400;font-size:28px;letter-spacing:-.02em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.05}
 .nw b small{font-family:var(--body);font-size:12.5px;font-weight:500;color:var(--muted);margin-left:5px;letter-spacing:0;word-spacing:normal}
-.nw-b{position:relative;display:block;height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:9px 0 5px}
+.nw-b{position:relative;display:block;height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:9px 0 2px}
 .nw-b i{position:absolute;top:-1px;height:3px;border-radius:1.5px;background:linear-gradient(90deg,var(--pg),var(--pc2,var(--pg)));opacity:.55}
 .nw-b em{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--ink) 35%,transparent)}
 .nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--danger) 60%,transparent)}
