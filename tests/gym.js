@@ -686,7 +686,7 @@ lauf(async () => {
   await einstSeite(ei, 'ber'); es16.start = await ei.evaluate(() => [...document.querySelectorAll('#es-body [data-h="start"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
   await einstSeite(ei, 'gym'); es16.res = await ei.evaluate(() => !document.querySelector('#es-res').hidden);
   P.ok('Einstellungen: Seiten Darstellung, Bereiche, Heute (Bereiche hinter ihrem Zahnrad); alle fünf Zeilen an, Start ist Heute, „Nach der Reserve fragen“ ist da',
-    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Gewicht:true | Finanzen:true | Laufen:true | Arbeit:true | Uni:true' && es16.start === 'Heute* Planer Gewicht Finanzen Training' && es16.res, JSON.stringify(es16));
+    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Gewicht:true | Finanzen:true | Laufen:true | Arbeit:true | Uni:true' && es16.start === 'Heute* Planer Gesundheit Finanzen Training' && es16.res, JSON.stringify(es16));
   await einstSeite(ei, 'heute');
   await ei.click('#esheet [data-h="ov"][data-v="gewicht"]');
   P.ok('Gewicht abgewählt: Schalter aus, gespeichert (E.aus.gewicht), die Zeile fehlt auf Heute', (await sw('[data-h="ov"][data-v="gewicht"]')) === 'false' && (await gespeichert(ei)).E.aus.gewicht === 1 && await ei.evaluate(() => !(document.querySelector('#v-heute .ovs') || { textContent: '' }).textContent.includes('Gewicht')));
