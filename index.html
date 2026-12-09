@@ -7829,10 +7829,10 @@ function openNacht(k) {
   if (w.c && x) nHolen(nTag);
   paintNacht(); openDlg(ngdlg); ngdlg.scrollTop = 0;
 }
-/* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr, hz (HRV als RMSSD, iOS 27) } je als [[ms, Wert]], höchstens 8000 (Puls der Series 12 alle 5 Sekunden), ph Schlafphasen; Unsinniges fällt weg */
+/* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr, hz (HRV als RMSSD, iOS 27) } je als [[ms, Wert]], höchstens 12000 (Puls der Series 12 alle 5 Sekunden, HRV alle 5 Minuten), ph Schlafphasen; Unsinniges fällt weg */
 function nachtKurve(o) {
   if (!o || !isKey(o.tag)) return;
-  const liste = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 8000);
+  const liste = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000);
   const ph = (Array.isArray(o.ph) ? o.ph : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && q[1] > q[0] && [0, 1, 2, 3].indexOf(q[2]) >= 0).slice(0, 2000);
   NK[o.tag] = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), hz: liste(o.hz), ph };
   if (o.tag !== nTag) return;

@@ -444,8 +444,9 @@ final class Gesundheit {
     func nachtKurve(von a: Double, bis b: Double, _ fertig: @escaping ([String: Any]) -> Void) {
         guard zustand == "an", a.isFinite, b.isFinite, b > a, b - a <= 16 * 3600 * 1000 else { return fertig([:]) }
         let fenster = HKQuery.predicateForSamples(withStart: Date(timeIntervalSince1970: a / 1000), end: Date(timeIntervalSince1970: b / 1000), options: [])
-        /* Puls bis 8000 Messungen: Die Series 12 misst alle 5 Sekunden, eine Nacht von 8 Stunden sind 5760 (die Web-App fasst sie zum Zeichnen zusammen) */
-        var reihen: [(HKQuantityType, HKUnit, String, Double, Int)] = [(puls, proMinute, "hr", 1, 8000), (hrv, .secondUnit(with: .milli), "hv", 1, 3000), (sauerstoff, .percent(), "o2", 100, 3000), (atem, proMinute, "rr", 1, 3000)]
+        /* Puls bis 12000 Messungen: Die Series 12 misst alle 5 Sekunden (sein Wort 9.12.), 8 Stunden sind 5760, die längste Nacht (16 h) 11520; die Web-App fasst sie zum Zeichnen zusammen.
+           HRV misst sie alle 5 Minuten: rund 100 je Nacht, eine echte Kurve */
+        var reihen: [(HKQuantityType, HKUnit, String, Double, Int)] = [(puls, proMinute, "hr", 1, 12000), (hrv, .secondUnit(with: .milli), "hv", 1, 3000), (sauerstoff, .percent(), "o2", 100, 3000), (atem, proMinute, "rr", 1, 3000)]
         if let r = rmssd { reihen.append((r, .secondUnit(with: .milli), "hz", 1, 3000)) }
         final class Sammlung { var aus: [String: Any] = [:] }
         let s = Sammlung(), gruppe = DispatchGroup(), sperre = NSLock()
