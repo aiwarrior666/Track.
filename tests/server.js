@@ -33,7 +33,8 @@ lauf(async () => {
     await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09', stand: 1, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }, { fach: 'dr', fertig: false, text: 'Fragebogen' }] } } }));
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     const { m, o } = await docs(page);
-    gleich('vier Dokumente, alle als Text', m && Object.keys(m.docs).sort(), ['track-gym', 'track-heute', 'track-koerper', 'track-laeufe']);
+    gleich('vier Dokumente und beim ersten Mal am Tag die volle Sicherung, alle als Text', m && Object.keys(m.docs).sort(), ['track-gym', 'track-heute', 'track-koerper', 'track-laeufe', 'track-sicherung']);
+    { const b = JSON.parse(m.docs['track-sicherung']); gleich('Sicherung: dieselbe Datei wie „Sicherung speichern“ (mit Finanzen)', [b.app, 'MF' in b, b.K.log['2026-12-07'].b], ['takt', true, [[80, 8], [82.5, 7]]]); }
     const h = o['track-heute'];
     gleich('heute: Tag, Wochentag, Stand', [h.tag, h.wochentag, h.stand], [TK, 'Mittwoch', '2026-12-09 10:00']);
     gleich('heute: Pflichten mit Lernuhr und Notizen', h.pflichten, { erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, art: 'Lernuhr und Notizen', erledigt: 1, von: 1 }, { name: 'Promotion', prio: 2, art: 'Lernuhr und Notizen', erledigt: 0, von: 1 }, { name: 'To-dos', prio: 3, art: 'fällige Notizen', erledigt: 0, von: 2 }],
@@ -54,6 +55,7 @@ lauf(async () => {
     gleich('Körper aus Health gespeichert, ergänzt statt ersetzt', (await gespeichert(page)).T.kp, { '2026-12-08': { sl: 450, hv: 55, rp: 53 }, '2026-12-09': { sl: 405, hv: 60, rp: 50 } });
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     const z = await docs(page);
+    p.ok('Sicherung nur einmal am Tag', !('track-sicherung' in z.m.docs));
     gleich('Verläufe ändern sich nur mit den Daten', [z.m.docs['track-gym'] === m.docs['track-gym'], z.m.docs['track-laeufe'] === m.docs['track-laeufe'], z.m.docs['track-koerper'] === m.docs['track-koerper']], [true, true, false]);
     gleich('heute: Körper mit dem neuen Tag', z.o['track-heute'].koerper.tage, [['2026-12-08', 7.5, 55, 53], ['2026-12-09', 6.8, 60, 50]]);
     /* v248: Gym-Pläne mit Vorgabe fürs nächste Mal */

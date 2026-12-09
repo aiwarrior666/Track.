@@ -8529,7 +8529,7 @@ if (HUELLE) window.addEventListener('pagehide', sJetzt);
 /* Track. → Server (v240, iPhone-App ab 3.5; Plan und Entscheidungen in PLAN-SERVER.md; Ziel: auf „plan meinen Tag“ liest Claude im Chat am iPhone mit einem Abruf alles Nötige).
    Die Web-App baut kleine Dokumente als fertigen Text, die iPhone-App legt sie ab und lädt sie beim Verlassen der App und über die Hintergrund-Aktualisierung von iOS
    auf seinen Server (PUT /daten/<name>, mit dem Schlüssel aus ihrem Schlüsselbund). Einen Text, der sich seit dem letzten gelungenen Hochladen nicht geändert hat, lädt sie nicht noch einmal:
-   Darum stehen in den Verläufen keine Uhrzeit und nichts, was sich von selbst ändert. Finanzen bleiben draußen (sein Wort).
+   Darum stehen in den Verläufen keine Uhrzeit und nichts, was sich von selbst ändert. Finanzen bleiben aus den kleinen Dokumenten draußen (sein Wort); seit v249 liegen sie in der vollen Sicherung (track-sicherung).
    - track-heute: alles für den Tag (Pflichten, offene Notizen, Termine der nächsten sieben Tage, Lernuhr, letzte Trainings, Körperwerte); bei jedem Verlassen neu.
    - track-gym (je Einheit eine Zeile), track-laeufe (je Lauf eine Zeile), track-koerper (je Tag Gewicht, Schlaf, HRV, Ruhepuls, VO2max): alles von Anfang an.
    Gibt es nur in der iPhone-App ab 3.5 (info meldet server) und mit verbundenem Schlüssel (lp.v, Einstellungen → Heute → Server). */
@@ -8636,21 +8636,32 @@ function svHeute() {
   const vo = Object.keys(T.vo).sort().pop(); if (vo) k.vo2max = { tag: vo, wert: T.vo[vo] };
   if (T.rp) k.ruhepuls_7_tage = T.rp;
   o.koerper = k;
-  o.verlaeufe = ['track-gym', 'track-laeufe', 'track-koerper', 'track-nacht-JJJJ-MM-TT (je Nacht, Kurven und Phasen)'];
+  o.verlaeufe = ['track-gym', 'track-laeufe', 'track-koerper', 'track-nacht-JJJJ-MM-TT (je Nacht, Kurven und Phasen)', 'track-sicherung (volle Sicherung mit Finanzen, einmal am Tag; nur auf Zuruf lesen)'];
   return o;
 }
 /* Alle Dokumente als Text; ein Verlauf für einen abgeschalteten Bereich fehlt (auf dem Server bleibt dann der letzte Stand). Über 1 MB nimmt der Server nichts an: dann fehlt das Dokument. */
-function svDocs() {
+function svDocs(sicherung) {
   const d = { 'track-heute': svHeute(), 'track-koerper': svKoerper() };
   if (istAn('kraft')) d['track-gym'] = svGym();
   if (istAn('cardio')) d['track-laeufe'] = svLaeufe();
   Object.keys(NK).filter(isKey).forEach(t => { const n = svNacht(t); if (n) d['track-nacht-' + t] = n; });
   const out = {}, te = new TextEncoder();
   for (const n in d) { const t = JSON.stringify(d[n]); if (te.encode(t).length < 1000000) out[n] = t; }
+  /* Volle Sicherung (v249, sein Wort 9.12.: „einfach offen“): dieselbe Datei wie „Sicherung speichern“, mit Finanzen, als Kopie außer Haus für den Notfall (Handy weg, Speicher leer).
+     Einmal am Tag (SV_S merkt den Tag), damit nicht jedes Verlassen 100 KB und mehr hochlädt; nie aus einer leeren App (hatDaten), sonst überschriebe sie die gute Kopie mit nichts.
+     Claude liest sie nur auf Zuruf; für den Alltag reichen die kleinen Dokumente. */
+  if (sicherung && hatDaten()) { const t = backupText(); if (te.encode(t).length < 1000000) out['track-sicherung'] = t; }
   return out;
 }
+const SV_S = 'takt.svs';
 /* Beim Verlassen der App (TrackHuelle.hochladen): die Dokumente an die iPhone-App */
-function svSenden() { if (HUELLE && hInfo.server && lp.v) hPost({ art: 'server', docs: svDocs() }); }
+function svSenden() {
+  if (!(HUELLE && hInfo.server && lp.v)) return;
+  let tag = ''; try { tag = localStorage.getItem(SV_S) || ''; } catch (e) {}
+  const docs = svDocs(tag !== todayKey());
+  hPost({ art: 'server', docs });
+  if (docs['track-sicherung']) try { localStorage.setItem(SV_S, todayKey()); } catch (e) {}
+}
 /* Was die iPhone-App zuletzt hochgeladen hat (info().server und TrackHuelle.hochgeladen): t Zeitpunkt des letzten gelungenen Hochladens (0 = noch nie), s Status des letzten Versuchs */
 function svStatus() {
   const s = hInfo.server; if (!s || !lp.v) return '';
