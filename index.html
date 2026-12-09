@@ -676,6 +676,16 @@ body{font-size:14px}
 .ntxt{white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .n-text{font:inherit;font-size:16px;line-height:1.45;color:var(--ink);background:var(--surface);border:0;border-radius:20px;padding:12px 14px;width:100%;min-height:72px;resize:none;overflow:hidden}
 .n-text::placeholder{color:var(--muted)}
+/* Deadline einer Notiz (v237): eine Reihe Chips unter dem Text; „Datum“ trägt ein unsichtbares Datumsfeld, ein Tipp öffnet die Auswahl von iOS */
+.n-dl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 2px}
+.n-dl>span{display:flex;color:var(--muted);margin:0 2px 0 4px}
+.n-dl>span svg{width:14px;height:14px}
+.n-dd{position:relative;display:inline-flex;align-items:center;overflow:hidden}
+.n-dd input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;border:0;font-size:16px}
+.entries .l small.dl{display:inline-flex;align-items:center;gap:4px}
+.entries .l small.dl svg{width:11px;height:11px;flex:none}
+.entries .l small.dl-h{color:var(--at);font-weight:600}
+.entries .l small.dl-alt{color:var(--danger);font-weight:600}
 .cats{gap:9px}
 .cat,button.cat{font-size:13.5px}
 .cat .roll{font-size:11.5px}
@@ -1639,6 +1649,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <textarea id="n-text" class="n-text" maxlength="20000" enterkeyhint="done" placeholder="Was willst du festhalten?" aria-label="Notiz"></textarea>
+    <div class="n-dl" id="n-dl" role="group" aria-label="Deadline"></div>
     <button type="button" class="primary" id="n-done">Fertig</button>
     <button type="button" class="ghost danger" id="n-del" hidden>Notiz löschen</button>
   </form>
@@ -1849,7 +1860,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v236</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v237</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4400,6 +4411,13 @@ function paintCal(keep) {
 }
 function openCal(mode, sel) {
   if (cLauf) cLauf.ende();
+  /* v237, sein Wort 9.12.: „Apple Kalender kann ich nicht mehr hinzufügen … mach das, wenn ich auf Kalender bei Heute klicke“. Seit v236 steht „+ Termin“ nicht mehr auf Heute,
+     und nur das fragte iOS. Jetzt fragt der Tipp auf die Wochenleiste von Heute, solange iOS noch nie gefragt wurde (schaltet die Termine dabei ein);
+     der Kalender öffnet sich mit der Antwort (TrackHuelle.termine, kalWill „cal:Tag“). */
+  if (mode === 'all' && kalKann() && kal.recht !== 'an' && kal.recht !== 'nein') {
+    if (E.kal === 0) setE({ kal: null });
+    kalWill = 'cal:' + (isKey(sel) ? sel : todayKey()); hPost({ art: 'terminAn' }); return;
+  }
   cMode = CAL[mode] ? mode : 'all'; cSel = isKey(sel) && (sel <= todayKey() || (cMode === 'all' && kalDa())) ? sel : todayKey();
   cView = kalIos() ? 'tag' : 'monat'; cQ = ''; $('#cs-q').value = '';   // Kalender auf Heute: Ein Tipp auf einen Tag zeigt diesen Tag (wie in iOS); zurück geht es zum Monat
   kalKlassen(kalIos());   // schon vor dem Öffnen: Das Vollbild fährt als Vollbild herein, nicht als Blatt
@@ -5355,7 +5373,7 @@ $('#p-del').addEventListener('click', () => {
 
 /* ---------- Planer: Notizen, Arbeit, Uni ---------- */
 /* Liegen im Planer hinter dem Umschalter „Notizen / Arbeit / Uni“ (rSub).
-   N = { notes: { id: { x Text, c angelegt, m geändert, f } },
+   N = { notes: { id: { x Text, c angelegt, m geändert, f, d Deadline als Tag (v237, fehlt ohne) } },
          folders und das Feld f der Notizen: Ordner aus v49 bis v76. Seit v77 gibt es keine Ordner mehr (Wunsch des Nutzers); beides bleibt gespeichert und in der Sicherung.
          tasks: Aufgaben aus v49 bis v73. Die App zeigt sie seit v74 nicht mehr (Wunsch des Nutzers), sie bleiben aber gespeichert und in der Sicherung: So geht nichts verloren.
          work, uni: siehe unten }
@@ -5374,7 +5392,7 @@ function normN(o) {
     if (!x || typeof x !== 'object') { out.notes[id] = null; continue; }
     /* Notizen aus v49 und v50 hatten Titel und Zeilen zum Abhaken: Der Titel wird die erste Zeile, jede noch offene Zeile eine eigene Notiz */
     const tx = [str(x.t, 120).trim(), str(x.x, 20000).replace(/\s+$/, '')].filter(Boolean).join('\n').slice(0, 20000), f = str(x.f, 24), c = num(x.c), m = num(x.m) || c;
-    out.notes[id] = tx.trim() ? { x: tx, f, c, m } : null;
+    out.notes[id] = tx.trim() ? Object.assign({ x: tx, f, c, m }, isKey(x.d) ? { d: x.d } : {}) : null;
     if (Array.isArray(x.items)) x.items.forEach((it, i) => { if (it && typeof it === 'object' && !it.d && str(it.t, 200).trim()) out.notes[id + 'i' + i] = { x: str(it.t, 200).trim(), f, c, m }; });
   }
   /* Arbeitszeiten (v72): d Tag, a und b Beginn und Ende in Minuten seit Mitternacht, p Pause in Minuten, r Stundenlohn in Cent (je Eintrag, damit ein neuer Lohn Altes nicht ändert).
@@ -5396,7 +5414,7 @@ function normN(o) {
     out.uni.e[id] = x && typeof x === 'object' && isKey(x.d) && FACH.some(f => f[0] === x.f) && typeof x.p === 'number' && isFinite(x.p) && x.p >= 0 && x.p <= 1e6 ? { d: x.d, f: x.f, p: Math.round(x.p), n: str(x.n, 80) } : null;
   }
   /* Pflichten des Tages (v236, siehe Abschnitt „Pflichten“): l je Kennung { t Name, w Wochentage als Bits (Mo 1 … So 64), a Art ('' abhaken, 'todo', 'sport'), o Reihenfolge };
-     l fehlt, solange er die Liste nie geändert hat (dann gilt PF_STD). d je Tag { Kennung: 1 } die abgehakten; nd je abgehakter Notiz ihr Tag (für „To-dos“, nur die letzten 14 Tage). */
+     l fehlt, solange er die Liste nie geändert hat (dann gilt PF_STD). d je Tag { Kennung: 1 } die abgehakten; nd je abgehakter Notiz ihr Tag (für „To-dos“, nur die letzten 14 Tage; seit v237 nur Notizen, deren Deadline an dem Tag erreicht war). */
   const pf = o && o.pf, alt14 = keyOf(addDays(new Date(), -14));
   if (pf && typeof pf === 'object') {
     if (pf.l && typeof pf.l === 'object') { out.pf.l = {}; for (const id in pf.l) { const x = pf.l[id], t = x && typeof x === 'object' ? str(x.t, 30).trim() : '';
@@ -5423,10 +5441,18 @@ function raus(li, dann) {
   li.style.height = li.offsetHeight + 'px'; li.classList.add('weg'); void li.offsetHeight; li.style.height = '0px';
   setTimeout(dann, 380);
 }
+/* Deadline (v237): Fähnchen mit Heute, Morgen oder dem Tag; heute in der Akzentfarbe, vorbei in Rot. Ohne Deadline wie bisher der Tag der letzten Änderung. */
+const FAHNE = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1h1v10h-1zM4 1.5h5.5l-1.4 2.25L9.5 6H4z"/></svg>';
+const dlText = k => { const tk = todayKey(); return k === tk ? 'Heute' : k === keyOf(addDays(new Date(), 1)) ? 'Morgen' : dRow(k); };
+const dlHTML = k => { const tk = todayKey(); return '<small class="dl' + (k < tk ? ' dl-alt' : k === tk ? ' dl-h' : '') + '" aria-label="Deadline ' + esc(dlText(k)) + '">' + FAHNE + esc(dlText(k)) + '</small>'; };
 function noteRow(x) {
+  if (x.d) return noteRowMit(x, dlHTML(x.d));
   const sub = dRow(keyOf(new Date(x.m || x.c || Date.now())));
+  return noteRowMit(x, sub ? '<small>' + sub + '</small>' : '');
+}
+function noteRowMit(x, sub) {
   return '<li class="trow nrow"><button type="button" class="tk" data-n="notedone" data-undo data-id="' + esc(x.id) + '" aria-label="Notiz abhaken und löschen"><i></i></button>' +
-    '<button type="button" class="two" data-n="note" data-id="' + esc(x.id) + '" aria-label="Notiz ändern"><span class="l"><span class="ntxt">' + esc(x.x) + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></button></li>';
+    '<button type="button" class="two" data-n="note" data-id="' + esc(x.id) + '" aria-label="Notiz ändern"><span class="l"><span class="ntxt">' + esc(x.x) + '</span>' + sub + '</span></button></li>';
 }
 /* Liste der Notizen, gefiltert nach dem Suchtext. Steht in #n-list, damit beim Tippen nur die Liste neu gezeichnet wird und das Suchfeld seinen Fokus behält. */
 function noteListHTML() {
@@ -5556,7 +5582,7 @@ function nAct(e) {
   else if (a === 'rv') openZ({ titel: 'Rentenversicherung', wert: rvSatz() / 100, einheit: '%', komma: true, liste: [0, 3.6, 9.3], dann: v => { if (v >= 0 && v <= 100) { ndoc.patch({ work: { rv: Math.round(v * 100) } }); renderPlaner(); } } });
   else if (a === 'newuni') openU(null);
   else if (a === 'uni') openU(id);
-  else if (a === 'notedone') { if (N.notes[id]) { const p = { notes: {}, pf: { nd: {} } }; p.notes[id] = null; p.pf.nd[id] = todayKey(); ndoc.patch(p); raus(b.closest('.nrow'), render); } }
+  else if (a === 'notedone') { if (N.notes[id]) { const p = { notes: {}, pf: { nd: {} } }, tk = todayKey(); p.notes[id] = null; if (N.notes[id].d && N.notes[id].d <= tk) p.pf.nd[id] = tk; ndoc.patch(p); raus(b.closest('.nrow'), render); } }
   return true;
 }
 $('#n-main').addEventListener('click', e => { const nav = e.target.closest('.mnav [data-m]'); if (nav) { arbJahr += nav.dataset.m === 'prev' ? -1 : 1; renderPlaner(); } else nAct(e); });   // die Pfeile gibt es im Planer nur im Jahr der Arbeit
@@ -5677,11 +5703,11 @@ const growN = () => { const t = $('#n-text'); t.style.height = 'auto'; t.style.h
 function openN(id) {
   const x = id ? N.notes[id] : null;
   nZiel = null;
-  nE = { id: x ? id : null, c: x ? x.c : 0, f: x ? x.f : '', fresh: !x };   // f: Ordner aus der Zeit bis v76, bleibt an einer alten Notiz gespeichert
+  nE = { id: x ? id : null, c: x ? x.c : 0, f: x ? x.f : '', d: x && x.d ? x.d : '', fresh: !x };   // f: Ordner aus der Zeit bis v76, bleibt an einer alten Notiz gespeichert
   $('#ns-title').textContent = x ? 'Notiz' : 'Neue Notiz'; $('#n-text').placeholder = 'Was willst du festhalten?';
   $('#n-text').value = x ? x.x : '';
   /* Neu: nur das Textfeld. Was hier verborgen ist, bleibt es, solange das Blatt offen ist: So verschiebt sich beim Speichern nichts unter dem Finger. */
-  $('#n-del').hidden = !x;
+  $('#n-del').hidden = !x; nDlMalen();
   openDlg(ndlg); ndlg.scrollTop = 0; growN();
   /* Sofort und ohne Verzögerung ins Feld: Das iPhone öffnet die Tastatur nur, wenn der Fokus direkt aus dem Tipp heraus gesetzt wird */
   if (!x) $('#n-text').focus();
@@ -5690,11 +5716,24 @@ function noteSave() {
   clearTimeout(nTimer); if (!nE) return;
   const x = $('#n-text').value.replace(/\s+$/, '').slice(0, 20000), old = nE.id ? N.notes[nE.id] : null, p = { notes: {} };
   if (!x.trim()) { if (old) { p.notes[nE.id] = null; ndoc.patch(p); } return; }
-  if (old && old.x === x) return;
+  if (old && old.x === x && (old.d || '') === nE.d) return;
   if (!nE.id) { nE.id = newId(); nE.c = Date.now(); nZiel = nE.id; }
-  p.notes[nE.id] = { x, f: nE.f, c: nE.c, m: old && old.x === x ? old.m : Date.now() }; ndoc.patch(p);
+  p.notes[nE.id] = { x, f: nE.f, c: nE.c, m: old && old.x === x ? old.m : Date.now(), d: nE.d || null }; ndoc.patch(p);
 }
 const noteSoon = () => { clearTimeout(nTimer); nTimer = setTimeout(noteSave, 400); };
+/* Deadline im Blatt (v237, sein Wort 9.12.: „füge bei Notizen Deadline hinzu, damit das berücksichtigt werden kann beim Fortschritt“): Fähnchen, dann Heute, Morgen oder ein Tag.
+   Ein zweiter Tipp auf den gewählten Chip nimmt die Deadline weg (im Datum: „Zurücksetzen“ von iOS). Eine Reihe auch bei 320 px, deshalb kein Wort davor und kein Chip „Ohne“.
+   Eine Notiz mit erreichter Deadline zählt bei den To-dos der Pflichten (pfStand). Gespeichert wird mit dem Text (eine leere Notiz bleibt ungespeichert). */
+function nDlMalen() {
+  const d = nE ? nE.d : '', tk = todayKey(), mo = keyOf(addDays(new Date(), 1)), anders = !!d && d !== tk && d !== mo, dt = anders ? parseKey(d) : null;
+  const chip = (v, t) => '<button type="button" class="chip" data-dl="' + (d === v ? '' : v) + '" aria-pressed="' + (d === v) + '">' + t + '</button>';
+  $('#n-dl').innerHTML = '<span aria-hidden="true">' + FAHNE + '</span>' + chip(tk, 'Heute') + chip(mo, 'Morgen') +
+    '<label class="chip n-dd"' + (anders ? ' aria-pressed="true"' : '') + '><span>' + (anders ? DAYS[wd(dt)] + ' ' + dt.getDate() + '.' + (dt.getMonth() + 1) + '.' + (d.slice(0, 4) !== tk.slice(0, 4) ? d.slice(2, 4) : '') : 'Datum') + '</span><input type="date" id="n-d" aria-label="Deadline wählen" value="' + (anders ? d : '') + '"></label>';
+}
+function nDlSetzen(v) { if (!nE) return; nE.d = isKey(v) ? v : ''; nDlMalen(); noteSave(); }
+$('#n-dl').addEventListener('mousedown', e => { if (e.target.closest('[data-dl]')) e.preventDefault(); });   // die Tastatur bleibt offen
+$('#n-dl').addEventListener('click', e => { const b = e.target.closest('[data-dl]'); if (b) { haptik('wahl'); nDlSetzen(b.dataset.dl); } });
+$('#n-dl').addEventListener('change', e => { if (e.target.id === 'n-d') nDlSetzen(e.target.value); });
 function closeN() { closeDlg(ndlg); }
 /* Jeder Weg, das Blatt zu schließen, endet hier */
 ndlg.addEventListener('close', () => { noteSave(); nE = null; render(); zeigNeu(); });
@@ -5729,14 +5768,14 @@ $('#n-del').addEventListener('click', () => {
 /* ---------- Pflichten ---------- */
 /* Pflichten des Tages (v236, sein Wort 9.12.: „eine Linie, die zeigt, wie weit ich meine Pflichtaufgaben von dem Tag gemacht habe (Uni, Lernen, Notizen-To-dos, Promotion …),
    schön ästhetisch und funktional“; dafür die Termine weg von Heute, im Widget bleiben sie). Auf Heute oben eine Linie aus gleich langen Stücken, je Pflicht eines, darunter ihr Name;
-   ein Tipp hakt ab oder nimmt zurück. Zwei füllen sich von selbst: „To-dos“ = heute abgehakte Notizen ÷ (diese + alle offenen), „Sport“ = Gym-Einheit oder Lauf heute.
+   ein Tipp hakt ab oder nimmt zurück. Zwei füllen sich von selbst: „To-dos“ = heute abgehakte fällige Notizen ÷ (diese + offene mit Deadline heute oder früher; seit v237, vorher alle offenen), „Sport“ = Gym-Einheit oder Lauf heute.
    Jede Pflicht gilt an ihren Wochentagen; welche und wann: Einstellungen → Heute. Das Widget bekommt den Stand über hStand() (pf). Gespeichert in N.pf, siehe normN(). */
 const PF_STD = { uni: { t: 'Uni', w: 31, a: '', o: 0 }, lern: { t: 'Lernen', w: 127, a: '', o: 1 }, prom: { t: 'Promotion', w: 31, a: '', o: 2 }, todo: { t: 'To-dos', w: 127, a: 'todo', o: 3 } };
 const PF_ART = { todo: 'To-dos', sport: 'Sport' };
 const pfL = () => N.pf.l || PF_STD;
 const pfListe = () => { const l = pfL(); return Object.keys(l).filter(id => l[id]).map(id => Object.assign({ id }, l[id])).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1)); };
 /* Stand von heute: teile je Pflicht { id, t, a, v 0 bis 1, dazu bei To-dos n erledigt von g }, wert der Schnitt (jede Pflicht zählt gleich), fertig = alles voll.
-   To-dos ohne offene und ohne heute abgehakte Notiz fallen weg (nichts zu tun); ebenso Pflichten eines abgeschalteten Bereichs. */
+   To-dos ohne fällige und ohne heute abgehakte fällige Notiz fallen weg (nichts zu tun); ebenso Pflichten eines abgeschalteten Bereichs. */
 function pfStand() {
   const tk = todayKey(), bit = 1 << wd(parseKey(tk)), tag = N.pf.d[tk] || {}, teile = [];
   pfListe().forEach(x => {
@@ -5744,7 +5783,7 @@ function pfStand() {
     const q = { id: x.id, t: x.t, a: x.a, v: 0 };
     if (x.a === 'todo') {
       if (!istAn('routinen')) return;
-      const nd = N.pf.nd; q.n = Object.keys(nd).filter(id => nd[id] === tk && !N.notes[id]).length; q.g = q.n + noteList().length;
+      const nd = N.pf.nd; q.n = Object.keys(nd).filter(id => nd[id] === tk && !N.notes[id]).length; q.g = q.n + noteList().filter(y => y.d && y.d <= tk).length;
       if (!q.g) return;
       q.v = q.n / q.g;
     } else if (x.a === 'sport') {
@@ -7259,7 +7298,9 @@ function hStand() {
     tage.push({ d: keyOf(addDays(parseKey(tk), i)), rn: 0, rd: 0, an: 0, auf: [] });
   }
   /* nz: die ersten zehn Notizen in der Reihenfolge des Planers (die älteste zuerst, seit v133) mit Kennung, damit das Widget sie abhaken kann. notizen (nur Text) bleibt für die iPhone-App 0.2. */
-  const nz = notesFolge().map(x => ({ id: x.id, x: hCut(firstLine(x.x), 80) })).filter(n => n.x).slice(0, 10);
+  const nz = notesFolge().map(x => Object.assign({ id: x.id, x: hCut(firstLine(x.x), 80) }, x.d ? { d: x.d } : {})).filter(n => n.x).slice(0, 10);
+  /* fristen (v237, iPhone-App ab 3.2): die Deadlines aller offenen Notizen, damit das Widget nach Mitternacht die fälligen To-dos selbst zählt */
+  const fristen = noteList().map(x => x.d).filter(Boolean).sort().slice(0, 200);
   /* konten und konto: seit v156 (Vermögen ausgebaut) leer, damit die Schnelleingabe der iPhone-App kein Konto anbietet; die Felder bleiben für ältere Fassungen.
      sicherung: der Tag der Mitteilung „Sicherung fällig“ (hFaellig); was zuletzt hinausging, steht in hFaelligAlt. */
   /* kats und haendler (v82, iPhone-App ab 0.9): Damit fragt „Ausgabe eintragen“ gleich beim Bezahlen nach der Kategorie, aber nur bei einem Händler, der noch nicht einsortiert ist.
@@ -7268,7 +7309,7 @@ function hStand() {
   for (const y in MY) { const tx = (MY[y] || {}).tx || {}; for (const id in tx) { const t = tx[id]; if (t && t.k === 'out' && t.c) zahl[t.c] = (zahl[t.c] || 0) + 1; } }
   const kats = allCats().map((k, i) => ({ id: k[0], n: hCut(MF.cats && MF.cats[k[0]] ? MF.cats[k[0]].n : k[1], 40), i })).sort((a, b) => (a.id === 'sonst') - (b.id === 'sonst') || (zahl[b.id] || 0) - (zahl[a.id] || 0) || a.i - b.i).map(k => ({ id: k.id, n: k.n }));
   const haendler = [...hk.keys()].sort((a, b) => (hk.get(b).d > hk.get(a).d) - (hk.get(b).d < hk.get(a).d) || (hk.get(b).t || 0) - (hk.get(a).t || 0)).slice(0, 300);
-  return { art: 'stand', sicherung: (hFaelligAlt = hFaellig()), tage, notizen: nz.slice(0, 4).map(n => n.x), nz, nn: notesFolge().length, konten: [], konto: '', kats, haendler, muster: katMuster(), zahlen: hZahlen(), pf: hPf(), ...hKal(), ...hGw() };
+  return { art: 'stand', sicherung: (hFaelligAlt = hFaellig()), tage, notizen: nz.slice(0, 4).map(n => n.x), nz, nn: notesFolge().length, fristen, konten: [], konto: '', kats, haendler, muster: katMuster(), zahlen: hZahlen(), pf: hPf(), ...hKal(), ...hGw() };
 }
 /* Läufe aus Health oder aus dem Kurzbefehl: [{ id, t (Beginn in ms), s, dazu entweder m und hr (Health) oder km und pu (Kurzbefehl) }]. Jede Kennung wird nur einmal übernommen.
    km und pu sind Listen von Zahlen, so wie „Health-Messungen suchen“ sie liefert: die Strecke in der Einheit der Aktion (bei uns km), ein Wert je Tag oder viele Einzelwerte, zusammen die Strecke.
@@ -7529,7 +7570,7 @@ function hEingang(list) {
   /* Abgehaktes zuletzt und mit „Rückgängig“: Ein Fehltipp im Widget soll nichts kosten */
   let before = null; try { before = localStorage.getItem(LS); } catch (e) {}
   const weg = neu.filter(c => c.art === 'notizWeg' && N.notes[c.nid]), p = { notes: {}, pf: { nd: {} } };
-  if (weg.length) { weg.forEach(c => { p.notes[c.nid] = null; p.pf.nd[c.nid] = keyOf(new Date(c.t > 0 ? c.t : Date.now())); }); ndoc.patch(p); }   // To-dos zählen am Tag des Abhakens im Widget
+  if (weg.length) { weg.forEach(c => { const t = keyOf(new Date(c.t > 0 ? c.t : Date.now())), d = N.notes[c.nid].d; p.notes[c.nid] = null; if (d && d <= t) p.pf.nd[c.nid] = t; }); ndoc.patch(p); }   // To-dos zählen am Tag des Abhakens im Widget (nur fällige, v237)
   try { localStorage.setItem('takt.eingang', JSON.stringify(seen.concat(neu.map(c => c.id)).slice(-100))); } catch (e) {}
   if (neu.length) render();
   if (weg.length && before != null) {
@@ -7652,7 +7693,7 @@ if (HUELLE) window.TrackHuelle = {
     if (heuteGleich && !cdlg.open) kalMap = null; else if (!gleich) kalNeu();
     if (JSON.stringify(neu.kals) !== JSON.stringify(alt.kals)) hSoon();   // die Kalender zur Wahl gehen an die Schnelleingabe der iPhone-App
     const t = kalWill; kalWill = '';
-    if (t && neu.recht !== 'fehlt' && !document.querySelector('dialog[open]')) openTe(null, 0, t);
+    if (t && neu.recht !== 'fehlt' && !document.querySelector('dialog[open]')) { if (t.indexOf('cal:') === 0) openCal('all', t.slice(4)); else openTe(null, 0, t); }
   },
   /* Der Kalender hat einen Termin nicht angenommen: Grund im Wortlaut, einige Sekunden lang */
   terminFehler(t) { melde('Termin nicht gespeichert: ' + String(t).slice(0, 140)); },

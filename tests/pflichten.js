@@ -1,11 +1,12 @@
-// Pflichten des Tages (v236): Linie oben auf Heute statt der Termine, abhaken, To-dos aus den Notizen, Sport von selbst, Wochentage, Einstellungen → Heute,
-// Eingang aus dem Widget (pflicht, notizWeg) und der Stand fürs Widget (pf). Die Uhr steht fest: Mittwoch, 9.12.2026, 10:00 (Samstag: 12.12.).
+// Pflichten des Tages (v236): Linie oben auf Heute statt der Termine, abhaken, To-dos aus den fälligen Notizen (Deadline, v237), Sport von selbst, Wochentage, Einstellungen → Heute,
+// Eingang aus dem Widget (pflicht, notizWeg) und der Stand fürs Widget (pf, nz mit d, fristen). v237: Deadline im Blatt der Notiz, Kalender fragt beim Tipp auf die Wochenleiste. Die Uhr steht fest: Mittwoch, 9.12.2026, 10:00 (Samstag: 12.12.).
 const { oeffnen, text, bereich, gespeichert, einstSeite, pruefer, lauf } = require('./lib');
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 const MI = new Date(2026, 11, 9, 10, 0), SA = new Date(2026, 11, 12, 10, 0), TK = '2026-12-09';
 const leer = (N = {}) => ({ S: { routines: [], running: null }, LY: {}, N: Object.assign({ folders: {}, tasks: {}, notes: {} }, N) });
-const NOTIZEN = { a: { x: 'Folien', c: 1, m: 1 }, b: { x: 'Mail an Prof', c: 2, m: 2 }, c: { x: 'Kapitel lesen', c: 3, m: 3 } };
+/* a heute fällig, b seit gestern, c erst morgen, e ohne Deadline: fällig sind a und b */
+const NOTIZEN = { a: { x: 'Folien', c: 1, m: 1, d: '2026-12-09' }, b: { x: 'Mail an Prof', c: 2, m: 2, d: '2026-12-08' }, c: { x: 'Kapitel lesen', c: 3, m: 3, d: '2026-12-10' }, e: { x: 'Irgendwann', c: 4, m: 4 } };
 /* Was die Linie zeigt: Name (mit Zahl der To-dos), gefüllt (Wert), abgehakt */
 const linie = page => page.evaluate(() => [...document.querySelectorAll('#v-heute .pf-s')].map(b => b.innerText.replace(/\s+/g, ' ').trim() + '=' + b.dataset.f + (b.classList.contains('an') ? '*' : '')).join(' | '));
 const zahl = page => text(page, '#v-heute .pf-z');
@@ -47,30 +48,82 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* 3. To-dos aus den Notizen, Eingang aus dem Widget, Stand fürs Widget */
+  /* 3. To-dos aus den fälligen Notizen, Eingang aus dem Widget, Stand fürs Widget */
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: leer({ notes: NOTIZEN }) });
-    gleich('drei offene Notizen: To-dos 0/3', await linie(page), 'Uni=0 | Lernen=0 | Promotion=0 | To-dos 0/3=0');
+    gleich('zwei fällige von vier Notizen: To-dos 0/2', await linie(page), 'Uni=0 | Lernen=0 | Promotion=0 | To-dos 0/2=0');
     await tipp(page, 'todo'); await kurz(page);
     p.ok('Tipp auf To-dos öffnet die Notizen im Planer', await page.evaluate(() => !document.querySelector('#v-routinen').hidden && !!document.querySelector('#v-routinen .nrow')));
     await page.click('#v-routinen .nrow [data-n="notedone"]'); await page.waitForTimeout(500);
     p.ok('abgehakte Notiz merkt den Tag', (await gespeichert(page)).N.pf.nd.a === TK);
     await bereich(page, 'heute'); await kurz(page);
-    gleich('To-dos 1/3', (await linie(page)).split(' | ')[3], 'To-dos 1/3=0.3333333333333333');
-    gleich('Stand: (1/3) ÷ 4 = 8 %', await zahl(page), '8 %');
+    gleich('To-dos 1/2', (await linie(page)).split(' | ')[3], 'To-dos 1/2=0.5');
+    gleich('Stand: (1/2) ÷ 4 = 13 %', await zahl(page), '13 %');
+    await page.evaluate(() => window.TrackHuelle.eingang([{ id: 'e0', art: 'notizWeg', nid: 'c', t: Date.now() }]));
+    await kurz(page);
+    p.ok('Widget: eine erst morgen fällige Notiz zählt nicht', (await linie(page)).split(' | ')[3] === 'To-dos 1/2=0.5' && !('c' in (await gespeichert(page)).N.pf.nd));
     await page.evaluate(() => window.TrackHuelle.eingang([{ id: 'e1', art: 'notizWeg', nid: 'b', t: Date.now() }, { id: 'e2', art: 'pflicht', pid: 'prom', d: '2026-12-09', an: true },
       { id: 'e3', art: 'pflicht', pid: 'todo', d: '2026-12-09', an: true }, { id: 'e4', art: 'pflicht', pid: 'gibtsnicht', d: '2026-12-09', an: true }]));
     await kurz(page);
-    gleich('Widget: Notiz abgehakt zählt, Promotion abgehakt, To-dos und Unbekanntes nicht von Hand', await linie(page), 'Uni=0 | Lernen=0 | Promotion=1* | To-dos 2/3=0.6666666666666666');
+    gleich('Widget: überfällige Notiz abgehakt zählt, Promotion abgehakt, To-dos und Unbekanntes nicht von Hand', await linie(page), 'Uni=0 | Lernen=0 | Promotion=1* | To-dos 2/2=1*');
     await page.waitForTimeout(500);
     const st = await page.evaluate(() => window.__post.filter(m => m.art === 'stand').pop());
-    p.ok('Stand trägt pf mit Tag, Schnitt und Liste', st && st.pf && st.pf.d === TK && Math.abs(st.pf.w - (1 + 2 / 3) / 4) < 0.002 && st.pf.l.length === 4, JSON.stringify(st && st.pf));
-    gleich('Stand: To-dos mit n und g', JSON.stringify(st.pf.l.find(x => x.id === 'todo')), JSON.stringify({ id: 'todo', t: 'To-dos', a: 'todo', w: 127, v: 0.667, n: 2, g: 3 }));
+    p.ok('Stand trägt pf mit Tag, Schnitt und Liste', st && st.pf && st.pf.d === TK && Math.abs(st.pf.w - 2 / 4) < 0.002 && st.pf.l.length === 4, JSON.stringify(st && st.pf));
+    gleich('Stand: To-dos mit n und g', JSON.stringify(st.pf.l.find(x => x.id === 'todo')), JSON.stringify({ id: 'todo', t: 'To-dos', a: 'todo', w: 127, v: 1, n: 2, g: 2 }));
+    gleich('Stand: Notizen mit Deadline (nz) und fristen', JSON.stringify([st.nz, st.fristen]), JSON.stringify([[{ id: 'e', x: 'Irgendwann' }], []]));
     gleich('Stand: Wochentage und Wert', JSON.stringify(st.pf.l.find(x => x.id === 'prom')), JSON.stringify({ id: 'prom', t: 'Promotion', a: '', w: 31, v: 1 }));
     await page.evaluate(() => { window.TrackHuelle.neu('notizen'); }); await kurz(page);
     await page.evaluate(() => { window.TrackHuelle.neu('heute'); }); await kurz(page);
     p.ok('Tipp aufs Widget (neu/heute) öffnet Heute', await page.evaluate(() => !document.querySelector('#v-heute').hidden));
     p.ok('keine Fehler (Notizen)', !fehler.length, fehler.join());
+    await browser.close();
+  }
+
+  /* 3b. Deadline im Blatt der Notiz (v237): Heute, Morgen, Datum, Ohne; Zeile mit Fähnchen; zählt sofort bei den To-dos */
+  {
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: leer({ notes: { e: { x: 'Irgendwann', c: 4, m: 4 } } }) });
+    gleich('ohne Deadline: keine To-dos', await linie(page), 'Uni=0 | Lernen=0 | Promotion=0');
+    await bereich(page, 'routinen'); await page.click('#v-routinen [data-n="note"][data-id="e"]'); await kurz(page);
+    const chips = () => page.evaluate(() => [...document.querySelectorAll('#n-dl .chip')].map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
+    gleich('Blatt: Deadline-Chips, keiner gewählt', await chips(), 'Heute Morgen Datum');
+    await page.click('#n-dl [data-dl="2026-12-09"]'); await kurz(page);
+    gleich('Heute gewählt', await chips(), 'Heute* Morgen Datum');
+    p.ok('gleich gespeichert', (await gespeichert(page)).N.notes.e.d === TK);
+    await page.evaluate(() => { const i = document.querySelector('#n-d'); i.value = '2026-12-20'; i.dispatchEvent(new Event('change', { bubbles: true })); }); await kurz(page);
+    gleich('Datum gewählt: Chip zeigt den Tag kurz', await chips(), 'Heute Morgen So 20.12.*');
+    p.ok('Datum gespeichert', (await gespeichert(page)).N.notes.e.d === '2026-12-20');
+    await page.evaluate(() => { const i = document.querySelector('#n-d'); i.value = '2026-12-08'; i.dispatchEvent(new Event('change', { bubbles: true })); }); await kurz(page);
+    await page.click('#n-done'); await kurz(page);
+    p.ok('Zeile: überfällig in Rot mit Fähnchen', await page.evaluate(() => { const s = document.querySelector('#v-routinen .nrow small.dl'); return !!s && s.classList.contains('dl-alt') && !!s.querySelector('svg'); }));
+    await bereich(page, 'heute'); await kurz(page);
+    gleich('überfällig zählt bei den To-dos', await linie(page), 'Uni=0 | Lernen=0 | Promotion=0 | To-dos 0/1=0');
+    await bereich(page, 'routinen'); await page.click('#v-routinen [data-n="note"][data-id="e"]'); await kurz(page);
+    await page.click('#n-dl .chip[aria-pressed="false"][data-dl="2026-12-09"]'); await kurz(page);
+    await page.click('#n-dl .chip[aria-pressed="true"]'); await kurz(page);
+    gleich('zweiter Tipp auf den gewählten Chip nimmt die Deadline weg', await chips(), 'Heute Morgen Datum');
+    await page.click('#n-done'); await kurz(page);
+    p.ok('ohne Deadline gespeichert, keine Fahne in der Zeile', !(await gespeichert(page)).N.notes.e.d && await page.evaluate(() => !document.querySelector('#v-routinen .nrow small.dl')));
+    /* Neue Notiz: Deadline zuerst, Text danach; ohne Text wird nichts gespeichert */
+    await page.evaluate(() => window.TrackHuelle.neu('notiz')); await kurz(page);
+    await page.click('#n-dl [data-dl="2026-12-10"]'); await kurz(page);
+    p.ok('Deadline ohne Text: noch nichts gespeichert', Object.keys((await gespeichert(page)).N.notes).length === 1);
+    await page.fill('#n-text', 'Neu mit Frist'); await page.click('#n-done'); await kurz(page);
+    p.ok('mit Text: Notiz mit Deadline morgen', Object.values((await gespeichert(page)).N.notes).some(x => x && x.x === 'Neu mit Frist' && x.d === '2026-12-10'));
+    p.ok('Zeile: Morgen', await page.evaluate(() => [...document.querySelectorAll('#v-routinen .nrow small.dl')].some(s => s.textContent === 'Morgen' && !s.classList.contains('dl-alt') && !s.classList.contains('dl-h'))));
+    p.ok('keine Fehler (Deadline)', !fehler.length, fehler.join());
+    await browser.close();
+  }
+
+  /* 3c. Kalender (v237): Hat iOS noch nie gefragt, fragt der Tipp auf die Wochenleiste von Heute; mit der Antwort öffnet sich der Kalender */
+  {
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: Object.assign(leer(), { E: { kal: 0 } }) });
+    await page.evaluate(() => window.TrackHuelle.info({ kalender: 'fehlt' })); await kurz(page);
+    await page.click('#v-heute .wk .wd.now'); await kurz(page);
+    p.ok('Tipp fragt iOS (terminAn), Kalender noch zu', await page.evaluate(() => window.__post.some(m => m.art === 'terminAn') && !document.querySelector('#csheet').open));
+    p.ok('Termine wieder eingeschaltet', (await gespeichert(page)).E.kal !== 0);
+    await page.evaluate(() => window.TrackHuelle.termine({ recht: 'an', liste: [] })); await page.waitForTimeout(400);
+    p.ok('mit der Erlaubnis öffnet sich der Kalender', await page.evaluate(() => document.querySelector('#csheet').open));
+    p.ok('keine Fehler (Kalender)', !fehler.length, fehler.join());
     await browser.close();
   }
 

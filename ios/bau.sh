@@ -64,6 +64,8 @@ xcrun simctl list devices available | grep -m3 iPhone
 xcrun simctl boot "$GERAET" || true
 xcrun simctl bootstatus "$GERAET" -b
 xcrun simctl ui "$GERAET" appearance dark
+# Am Mac bleibt der Simulator zwischen zwei Bauten stehen: ohne Entfernen zählten Starts und Notizen vom letzten Bau mit (9.12.)
+xcrun simctl uninstall "$GERAET" de.trackapp.track || true
 xcrun simctl install "$GERAET" "$SIM"
 # Kalender (1.3): Der Selbsttest legt dort einen Termin an, liest, ändert und löscht ihn. Die Abfrage von iOS kann im Simulator niemand antippen, deshalb vorab erlaubt.
 xcrun simctl privacy "$GERAET" grant calendar de.trackapp.track

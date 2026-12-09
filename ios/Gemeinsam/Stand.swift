@@ -10,6 +10,7 @@ struct Stand: Codable {
     struct Notiz: Codable {
         var id: String      // Kennung in der Web-App; „neu-…“, solange die Notiz erst vorgemerkt ist
         var x: String       // erste Zeile
+        var d: String?      // Deadline als Tag (ab 3.2, v237 der Web-App); fehlt ohne
     }
     struct Konto: Codable {
         var id: String      // Kennung in der Web-App
@@ -48,6 +49,7 @@ struct Stand: Codable {
     var tage: [Tag]
     var notizen: [String]   // nur Text, für die Fassung 0.2
     var nz: [Notiz]?        // die ersten zehn Notizen mit Kennung (seit v133 die älteste zuerst)
+    var fristen: [String]?  // Deadlines aller offenen Notizen (ab 3.2, v237): fällig ist, was heute oder früher ist
     var nn: Int?            // Zahl aller Notizen (ab 2.0, v160): für den Kreis auf dem Sperrbildschirm
     // Für die Schnelleingabe (ab v65 der Web-App; fehlt in einer älteren stand.json, deshalb wahlfrei)
     var konten: [Konto]?    // alle Konten, nach Name sortiert
@@ -202,12 +204,16 @@ enum Ablage {
     static func kalGewaehlt(_ id: String) { standAendern { $0.kal = id } }
 
     /// Abhaken im Widget. Eine Notiz, die selbst erst vorgemerkt ist, wird einfach wieder gestrichen.
-    /// Ab 3.1 zählt eine abgehakte Notiz gleich bei den To-dos der Pflichten mit (die App rechnet beim nächsten Öffnen genau nach).
+    /// Ab 3.1 zählt eine abgehakte Notiz gleich bei den To-dos der Pflichten mit (die App rechnet beim nächsten Öffnen genau nach); ab 3.2 nur eine fällige (Deadline heute oder früher).
     static func notizWeg(_ id: String) {
         if id.hasPrefix("neu-") { erledigt([String(id.dropFirst(4))]) } else { vormerken(["art": "notizWeg", "nid": id]) }
         standAendern { s in
+            let frist = s.nz?.first(where: { $0.id == id })?.d
             s.nz = (s.nz ?? []).filter { $0.id != id }
-            guard !id.hasPrefix("neu-"), var pf = heutig(s, Date()), let i = pf.l.firstIndex(where: { $0.a == "todo" }), let g = pf.l[i].g, g > 0 else { return }
+            if let f = frist, var l = s.fristen, let j = l.firstIndex(of: f) { l.remove(at: j); s.fristen = l }
+            let heute = tag(Date())
+            guard !id.hasPrefix("neu-"), s.fristen == nil || (frist.map { $0 <= heute } ?? false),
+                  var pf = heutig(s, Date()), let i = pf.l.firstIndex(where: { $0.a == "todo" }), let g = pf.l[i].g, g > 0 else { return }
             let n = min(g, (pf.l[i].n ?? 0) + 1)
             pf.l[i].n = n; pf.l[i].v = Double(n) / Double(g)
             s.pf = mitSchnitt(pf)
@@ -220,12 +226,12 @@ enum Ablage {
     static func wochenBit(_ datum: Date) -> Int { 1 << ((Calendar.current.component(.weekday, from: datum) + 5) % 7) }
 
     /// Die Pflichten für den Tag von jetzt. Ist der Stand von einem früheren Tag (nach Mitternacht, bevor die App offen war), gelten die Pflichten dieses Wochentags,
-    /// alle noch leer; To-dos nur, wenn Notizen offen sind (Zahl aus nn). Ohne Pflichten im Stand: nil.
+    /// alle noch leer; To-dos nur, wenn Notizen fällig sind (ab 3.2 aus fristen, vorher alle offenen aus nn). Ohne Pflichten im Stand: nil.
     static func heutig(_ s: Stand, _ jetzt: Date) -> Stand.Pflichten? {
         guard let pf = s.pf else { return nil }
         let heute = tag(jetzt)
         if pf.d == heute { return pf }
-        let bit = wochenBit(jetzt), offen = s.nn ?? s.nz?.count ?? 0
+        let bit = wochenBit(jetzt), offen = s.fristen.map { $0.filter { $0 <= heute }.count } ?? s.nn ?? s.nz?.count ?? 0
         let l = pf.l.map { x -> Stand.Pflicht in
             var y = x
             let gilt = x.w & bit != 0 && !(x.a == "todo" && offen == 0)
