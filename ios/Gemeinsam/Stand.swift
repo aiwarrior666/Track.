@@ -28,6 +28,23 @@ struct Stand: Codable {
         var w: String       // Wert, z. B. „91,7 kg“
         var s: String       // Zeile darunter, z. B. „+0,5 kg pro Woche“
     }
+    /// Eine Pflicht des Tages (ab 3.1, v236 der Web-App): Name, Art ('' abhaken, 'todo' Notizen, 'sport' Gym oder Lauf), Wochentage als Bits (Mo 1 … So 64),
+    /// Wert am Tag des Stands (0 bis 1; fehlt, wenn sie an dem Tag nicht gilt), bei To-dos dazu erledigt (n) von (g)
+    struct Pflicht: Codable {
+        var id: String
+        var t: String
+        var a: String
+        var w: Int
+        var v: Double?
+        var n: Int?
+        var g: Int?
+    }
+    /// Pflichten mit Tag des Stands (d) und dem Schnitt (w)
+    struct Pflichten: Codable {
+        var d: String
+        var w: Double
+        var l: [Pflicht]
+    }
     var tage: [Tag]
     var notizen: [String]   // nur Text, für die Fassung 0.2
     var nz: [Notiz]?        // die ersten zehn Notizen mit Kennung (seit v133 die älteste zuerst)
@@ -48,13 +65,18 @@ struct Stand: Codable {
     var erG: Double?
     // Kalender, die er in Track. ausgeschaltet hat (ab 1.7, v148): Ihre Termine zeigt auch das große Widget nicht
     var kalNein: [String]?
+    // Pflichten des Tages (ab 3.1, v236): Linie im großen Widget und Widget „Pflichten“
+    var pf: Pflichten?
 
     static var beispiel: Stand {
         let texte = ["Idee für Kapitel 3", "Milch und Brot", "Rückruf Prof. Weber", "Trainingsplan anpassen", "Geschenk für Mama", "Laufschuhe ansehen", "Folien für Dienstag", "Steuer: Belege suchen", "Fahrrad zur Werkstatt", "Buch zurückgeben"]
-        return Stand(tage: [Tag(d: Ablage.tag(Date()))], notizen: Array(texte.prefix(4)),
+        var stand = Stand(tage: [Tag(d: Ablage.tag(Date()))], notizen: Array(texte.prefix(4)),
                      nz: texte.enumerated().map { Notiz(id: "b\($0.offset)", x: $0.element) },
                      zahlen: [Zahl(b: "training", t: "Gym", w: "Torso B", s: "heute dran"), Zahl(b: "gewicht", t: "Gewicht", w: "91,7 kg", s: "+0,5 kg pro Woche"),
                               Zahl(b: "cardio", t: "Laufen", w: "12,4 km", s: "3 Läufe im November"), Zahl(b: "haushalt", t: "Vermögen", w: "8.420 €", s: "+310 € im November")])
+        stand.pf = Pflichten(d: Ablage.tag(Date()), w: 0.6, l: [Pflicht(id: "uni", t: "Uni", a: "", w: 127, v: 1), Pflicht(id: "lern", t: "Lernen", a: "", w: 127, v: 1),
+                                                                 Pflicht(id: "prom", t: "Promotion", a: "", w: 127, v: 0), Pflicht(id: "todo", t: "To-dos", a: "todo", w: 127, v: 0.4, n: 2, g: 5)])
+        return stand
     }
 }
 
@@ -180,8 +202,57 @@ enum Ablage {
     static func kalGewaehlt(_ id: String) { standAendern { $0.kal = id } }
 
     /// Abhaken im Widget. Eine Notiz, die selbst erst vorgemerkt ist, wird einfach wieder gestrichen.
+    /// Ab 3.1 zählt eine abgehakte Notiz gleich bei den To-dos der Pflichten mit (die App rechnet beim nächsten Öffnen genau nach).
     static func notizWeg(_ id: String) {
         if id.hasPrefix("neu-") { erledigt([String(id.dropFirst(4))]) } else { vormerken(["art": "notizWeg", "nid": id]) }
-        standAendern { $0.nz = ($0.nz ?? []).filter { $0.id != id } }
+        standAendern { s in
+            s.nz = (s.nz ?? []).filter { $0.id != id }
+            guard !id.hasPrefix("neu-"), var pf = heutig(s, Date()), let i = pf.l.firstIndex(where: { $0.a == "todo" }), let g = pf.l[i].g, g > 0 else { return }
+            let n = min(g, (pf.l[i].n ?? 0) + 1)
+            pf.l[i].n = n; pf.l[i].v = Double(n) / Double(g)
+            s.pf = mitSchnitt(pf)
+        }
+    }
+
+    // Pflichten des Tages (ab 3.1, v236 der Web-App)
+
+    /// Wochentag als Bit wie in der Web-App: Montag 1, Dienstag 2 … Sonntag 64
+    static func wochenBit(_ datum: Date) -> Int { 1 << ((Calendar.current.component(.weekday, from: datum) + 5) % 7) }
+
+    /// Die Pflichten für den Tag von jetzt. Ist der Stand von einem früheren Tag (nach Mitternacht, bevor die App offen war), gelten die Pflichten dieses Wochentags,
+    /// alle noch leer; To-dos nur, wenn Notizen offen sind (Zahl aus nn). Ohne Pflichten im Stand: nil.
+    static func heutig(_ s: Stand, _ jetzt: Date) -> Stand.Pflichten? {
+        guard let pf = s.pf else { return nil }
+        let heute = tag(jetzt)
+        if pf.d == heute { return pf }
+        let bit = wochenBit(jetzt), offen = s.nn ?? s.nz?.count ?? 0
+        let l = pf.l.map { x -> Stand.Pflicht in
+            var y = x
+            let gilt = x.w & bit != 0 && !(x.a == "todo" && offen == 0)
+            y.v = gilt ? 0 : nil; y.n = x.a == "todo" && gilt ? 0 : nil; y.g = x.a == "todo" && gilt ? offen : nil
+            return y
+        }
+        return mitSchnitt(Stand.Pflichten(d: heute, w: 0, l: l))
+    }
+
+    /// Schnitt neu: jede Pflicht, die heute gilt, zählt gleich
+    static func mitSchnitt(_ pf: Stand.Pflichten) -> Stand.Pflichten {
+        var neu = pf
+        let werte = pf.l.compactMap { $0.v }
+        neu.w = werte.isEmpty ? 0 : werte.reduce(0, +) / Double(werte.count)
+        return neu
+    }
+
+    /// Abhaken oder zurücknehmen im Widget „Pflichten“: gleich im Stand (das Widget stimmt sofort), für die App im Eingang. Nur Pflichten zum Abhaken; To-dos und Sport zählen von selbst.
+    static func pflichtUm(_ id: String) {
+        var auftrag: [String: Any]? = nil
+        standAendern { s in
+            guard var pf = heutig(s, Date()), let i = pf.l.firstIndex(where: { $0.id == id }), pf.l[i].a.isEmpty, let v = pf.l[i].v else { return }
+            let an = v < 1
+            pf.l[i].v = an ? 1 : 0
+            s.pf = mitSchnitt(pf)
+            auftrag = ["art": "pflicht", "pid": id, "d": pf.d, "an": an]
+        }
+        if let a = auftrag { vormerken(a) }
     }
 }

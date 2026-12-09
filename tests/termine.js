@@ -1,4 +1,6 @@
-// Termine aus dem Kalender des iPhones (v130, iPhone-App ab 1.3): Heute, Wochenleiste, Übersicht, Blatt „Termin“ mit dem Satz-Leser, Speichern, Ändern, Löschen, Einstellungen.
+// Termine aus dem Kalender des iPhones (v130, iPhone-App ab 1.3): Wochenleiste, Kalender, Blatt „Termin“ mit dem Satz-Leser, Speichern, Ändern, Löschen, Einstellungen.
+// Seit v236 steht auf Heute keine Liste „Termine“ und kein Plus mehr (dort stehen die Pflichten): Neu geht über das Widget (TrackHuelle.neu('termin')) oder das „+“ im Kalender,
+// gelesen und angetippt werden die Termine in der Tagesansicht des Kalenders (Tipp auf die Wochenleiste).
 // Die iPhone-App wird nachgestellt (window.webkit.messageHandlers.track sammelt, was die App schickt; TrackHuelle.info und .termine liefern, was der Kalender meldet).
 // Die Uhr steht auf Donnerstag, 26.11.2026, 10:00: So hängt nichts vom Tag ab, an dem die Reihe läuft.
 const { oeffnen, text, pruefer, lauf, gespeichert, einstSeite } = require('./lib');
@@ -22,7 +24,18 @@ const LISTE = [
   { id: 'h', s: new Date(2027, 2, 12, 10).getTime(), e: new Date(2027, 2, 12, 11).getTime(), t: 'Abgabe', w: 1, k: 'Uni', f: '#0A84FF' }
 ];
 const an = (page, liste) => ruf(page, 'termine', { recht: 'an', von: um(-365, 0), bis: um(395, 0), liste: liste || LISTE });
-const heute = page => page.evaluate(() => [...document.querySelectorAll('#v-heute [data-h="termin"]')].map(b => b.innerText.replace(/\s+/g, ' ').trim()));
+/* Heute ohne Termine (v236): keine Zeilen, kein Plus, keine Klappzeile, keine Zeile je Tag, kein „Alle n“ und keiner der Titel */
+const heuteOhne = page => page.evaluate(() => { const v = document.querySelector('#v-heute'), t = v.innerText;
+  return !v.querySelector('[data-h="termin"], [data-v="termin"], [data-h="kaltag"], [data-h="kal"], .quick') && !['Zahnarzt', 'Seminar', 'Geburtstag Mama', 'Früh'].some(x => t.includes(x)); });
+/* Tagesansicht des Kalenders: nur die mittlere Seite ist bedienbar (die Nachbarn davor und danach sind inert) */
+const TAG = '#cs-day .tv[data-slot="0"] [data-c="termin"]';
+const kalTag = async (page, d) => { await zu(page); await page.click('#v-heute .wk .wd[data-d="' + (d || '2026-11-26') + '"]'); await page.waitForTimeout(80); };
+const tagListe = page => page.evaluate(q => [...document.querySelectorAll(q)].map(b => b.innerText.replace(/\s+/g, ' ').trim()), TAG);
+const termin = async (page, id) => { await page.click(TAG + '[data-id="' + id + '"]'); await page.waitForTimeout(50); };
+const neuTermin = async page => { await ruf(page, 'neu', 'termin'); await page.waitForTimeout(50); };
+/* Wochenleiste: je Tag Kapsel (kap) oder Punkt (pt) in der Farbe des Kalenders */
+const leiste = page => page.evaluate(() => [...document.querySelectorAll('#v-heute .wk .wd')].map(w => w.dataset.d + ':' + [...w.querySelectorAll('.mk .pt, .mk .kap > span')].map(u => (u.classList.contains('pt') ? 'pt ' : 'kap ') + /#[0-9A-F]{6}/i.exec(u.getAttribute('style'))[0]).join('+')));
+const LEISTE = ['2026-11-23:', '2026-11-24:', '2026-11-25:', '2026-11-26:kap #8E8E93+kap #34C759+kap #FF3B30', '2026-11-27:pt #0A84FF', '2026-11-28:', '2026-11-29:'];
 const blatt = page => page.evaluate(() => { const v = q => document.querySelector(q); return { offen: v('#tesheet').open, titel: v('#te-title').textContent, text: v('#te-text').value, tag: v('#te-tag').value, bisTag: v('#te-bis-tag').value,
   von: v('#te-von').value, bis: v('#te-bis').value, ganz: v('#te-ganz').getAttribute('aria-checked') === 'true', les: v('#te-les').hidden ? '' : v('#te-les').textContent, err: v('#te-err').hidden ? '' : v('#te-err').textContent,
   info: v('#te-info').hidden ? '' : v('#te-info').textContent, er: [...document.querySelectorAll('#te-er [aria-pressed="true"]')].map(c => c.textContent).join(), chips: [...document.querySelectorAll('#te-er .chip')].map(c => c.textContent).join(),
@@ -35,8 +48,7 @@ lauf(async () => {
   /* 1. Im Browser (ohne iPhone-App) gibt es von alledem nichts */
   {
     const { browser, page, fehler } = await oeffnen({ uhr: JETZT });
-    p.ok('Browser: kein Plus für Termine', !(await page.$('#v-heute [data-v="termin"]')));
-    p.ok('Browser: keine Liste „Termine“', (await heute(page)).length === 0);
+    p.ok('Browser: keine Termine auf Heute (kein Plus, keine Liste), keine Verbindung zur iPhone-App', await heuteOhne(page) && await page.evaluate(() => !window.TrackHuelle));
     p.ok('Browser: keine Fehler', !fehler.length, fehler.join());
     await browser.close();
   }
@@ -44,13 +56,13 @@ lauf(async () => {
   const { browser, page, fehler } = await oeffnen({ uhr: JETZT, skript: huelle });
   /* 2. iPhone-App vor 1.3 (kein „kalender“ in der Auskunft): nichts */
   await ruf(page, 'info', { app: '1.2' });
-  p.ok('iPhone-App 1.2: kein Plus für Termine', !(await page.$('#v-heute [data-v="termin"]')));
+  await neuTermin(page);
+  p.ok('iPhone-App 1.2: „Termin“ aus dem Widget öffnet nichts und fragt nicht', !(await blatt(page)).offen && !(await post(page, 'terminAn')).length);
 
-  /* 3. iPhone-App 1.3, iOS noch nicht gefragt: Knopf da, der Tipp bittet die iPhone-App zu fragen; mit der Erlaubnis öffnet sich das Blatt */
+  /* 3. iPhone-App 1.3, iOS noch nicht gefragt: „Termin“ aus dem Widget bittet die iPhone-App zu fragen; mit der Erlaubnis öffnet sich das Blatt */
   await ruf(page, 'info', { app: '1.3', kalender: 'fehlt' });
-  p.ok('1.3: Plus für Termine steht da', !!(await page.$('#v-heute [data-v="termin"]')));
-  p.ok('1.3: keine Schnell-Knöpfe, „Termine“ als Zeile mit Plus (iOS noch nicht gefragt)', !(await page.$('#v-heute .quick')) && (await text(page, '#v-heute .fo[data-v="termin"]')) === 'Termine', await text(page, '#v-heute .fo[data-v="termin"]'));
-  await page.click('#v-heute [data-v="termin"]');
+  p.ok('1.3 (iOS noch nicht gefragt): Heute ohne Termine, ohne Plus und ohne Schnell-Knöpfe (seit v236)', await heuteOhne(page));
+  await neuTermin(page);
   p.ok('Ohne Erlaubnis: Bitte an die iPhone-App, kein Blatt', (await post(page, 'terminAn')).length === 1 && !(await blatt(page)).offen);
   await an(page, []);
   let b = await blatt(page);
@@ -101,9 +113,9 @@ lauf(async () => {
   p.ok('Von Hand gestellt: Tag und Zeit bleiben, Ende wandert mit', b.tag === '2026-12-10' && b.von === '16:30' && b.bis === '17:30' && b.er === '1 Std' && b.chips === 'Keine,15 min,1 Std,1 Tag' && !b.err, JSON.stringify(b));
   await zu(page);
 
-  /* 5. Speichern eines neuen Termins: Auftrag an die iPhone-App, der Termin steht sofort auf Heute */
+  /* 5. Speichern eines neuen Termins (aus dem Widget): Auftrag an die iPhone-App, der Termin steht sofort im Kalender */
   await an(page);
-  await page.click('#v-heute [data-v="termin"]');
+  await neuTermin(page);
   await page.fill('#te-text', 'Friseur morgen 15 Uhr');
   await leeren(page);
   await page.keyboard.press('Enter'); await page.waitForTimeout(80);
@@ -111,23 +123,21 @@ lauf(async () => {
   /* morgen 15:00 bis 16:00, mit Uhrzeit, Erinnerung 60 Minuten vorher (Vorgabe) */
   p.ok('Neu: Auftrag stimmt', m.length === 1 && JSON.stringify(m[0]) === JSON.stringify({ art: 'termin', t: 'Friseur', s: um(1, 15), e: um(1, 16), g: 0, er: 60 }), JSON.stringify(m));
   p.ok('Neu: Blatt ist zu', !(await blatt(page)).offen);
-  let h = await heute(page);
-  /* Heute um 10:00: Geburtstag (ganztägig), Zahnarzt 14:00, morgen Seminar 9:00; seit v185 höchstens drei Zeilen, der neue Friseur (morgen 15:00, noch ohne Kalender) wäre die vierte */
-  p.ok('Heute: drei Zeilen in der richtigen Folge (seit v185 höchstens drei)', JSON.stringify(h) === JSON.stringify(['Geburtstag Mama Heute · ganztägig', 'Zahnarzt Heute · Praxis Mitte 14:00', 'Seminar Morgen 09:00']), JSON.stringify(h));
-  p.ok('Heute: in der Überschrift nur das Plus, kein „Alle n“ (seit v138)', !(await page.$('#v-heute [data-h="kal"]')) && !!(await page.$('#v-heute .sec [data-h="q"][data-v="termin"]')));
-  p.ok('Der neue Termin ist als vierter nicht auf Heute (seit v185; der Auftrag an die iPhone-App ging oben schon raus)', !h.some(z => z.startsWith('Friseur')) && await page.evaluate(() => ![...document.querySelectorAll('#v-heute [data-h="termin"]')].some(b => b.disabled)));
-  /* Die iPhone-App meldet den Kalender neu (jetzt ohne den Friseur): Die Liste gilt */
+  p.ok('Heute (seit v236): keine Liste „Termine“, kein Plus, auch nicht für den neuen', await heuteOhne(page) && !(await page.evaluate(() => document.querySelector('#v-heute').innerText.includes('Friseur'))));
+  /* Der Kalender zeigt den neuen Friseur (morgen 15:00) sofort neben dem Seminar, noch nicht antippbar (er hat seine Kennung vom Kalender noch nicht) */
+  await kalTag(page, '2026-11-27');
+  let h = await tagListe(page);
+  p.ok('Kalender am 27.11.: Seminar und der neue Friseur, der noch nicht antippbar ist', JSON.stringify(h) === JSON.stringify(['Seminar 09:00–11:00', 'Friseur 15:00–16:00']) && await page.evaluate(q => [...document.querySelectorAll(q)].map(b => b.disabled).join() === 'false,true', TAG), JSON.stringify(h));
+  /* Die iPhone-App meldet den Kalender neu (jetzt ohne den Friseur): Die Liste gilt, der offene Kalender zeichnet sofort neu */
   await an(page);
-  h = await heute(page);
-  p.ok('Heute: Liste aus dem Kalender, drei Zeilen (der Kurztrip wäre die vierte)', h.length === 3 && h[2] === 'Seminar Morgen 09:00', JSON.stringify(h));
-  /* Gleicher Kalender am gleichen Tag in einer Zeile (v185): zwei weitere private Termine heute um 16 und 18 Uhr → eine Zeile mit drei Titeln, darunter Heute und die Uhrzeiten, rechts „3 Termine“ */
-  await an(page, LISTE.concat([{ id: 'x', s: um(0, 16), e: um(0, 17), t: 'Bank', w: 1, k: 'Privat', f: '#FF3B30' }, { id: 'y', s: um(0, 18), e: um(0, 19), t: 'Kino', w: 1, k: 'Privat', f: '#FF3B30' }]));
-  const grp = await page.evaluate(() => [...document.querySelectorAll('#v-heute .entries li button')].map(b => b.innerText.replace(/\s+/g, ' ').trim()));
-  p.ok('Gleicher Kalender am gleichen Tag: eine Zeile „Zahnarzt · Bank · Kino“, Heute · 14:00, 16:00, 18:00, drei Zeilen insgesamt', grp.length === 3 && grp[1] === 'Zahnarzt · Bank · Kino Heute · 14:00, 16:00, 18:00 3 Termine', JSON.stringify(grp));
-  await page.click('#v-heute [data-h="kaltag"]'); await page.waitForTimeout(250);
-  p.ok('… ein Tipp darauf öffnet den Kalender', await page.evaluate(() => document.querySelector('#csheet').open));
-  await zu(page); await an(page);
-  p.ok('Punkt in der Farbe des Kalenders', await page.evaluate(() => getComputedStyle(document.querySelector('#v-heute [data-h="termin"][data-id="a"] .kf')).backgroundColor === 'rgb(255, 59, 48)'));
+  h = await tagListe(page);
+  p.ok('Kalender: Liste aus dem Kalender, der Friseur ist weg', JSON.stringify(h) === JSON.stringify(['Seminar 09:00–11:00']), JSON.stringify(h));
+  /* Heute im Kalender: Geburtstag ganztägig, Früh und Zahnarzt (mit Ort) als Blöcke; der Punkt trägt die Farbe des Kalenders */
+  await kalTag(page);
+  h = await tagListe(page);
+  p.ok('Kalender am 26.11.: Geburtstag, Früh, Zahnarzt mit Ort', JSON.stringify(h) === JSON.stringify(['Geburtstag Mama', 'Früh 08:00–09:00', 'Zahnarzt 14:00–15:30 · Praxis Mitte']), JSON.stringify(h));
+  p.ok('Punkt in der Farbe des Kalenders', await page.evaluate(q => getComputedStyle(document.querySelector(q + '[data-id="a"] .kf')).backgroundColor === 'rgb(255, 59, 48)', TAG));
+  await zu(page);
   /* Gemerkt für den nächsten Start: nur was bis in 92 Tagen liegt (ohne den 12.3.2027) */
   const merk = await page.evaluate(() => JSON.parse(localStorage.getItem('takt.termine')));
   p.ok('Gemerkt: Zustand und sechs Termine', merk.recht === 'an' && merk.liste.length === 6, JSON.stringify(merk).slice(0, 200));
@@ -135,8 +145,8 @@ lauf(async () => {
 
   /* 6. Wochenleiste und Kalender wie in iOS (v144, seit v146 wie Apple: eine Kapsel mit einem Abschnitt je Termin, ein einzelner Termin mit Uhrzeit ein Punkt, gedämpft in der Farbe des Kalenders).
      Do 26.: Geburtstag ganztägig (grau, #8E8E93), Früh (grün) und Zahnarzt (rot) → Kapsel mit drei Abschnitten in dieser Reihenfolge. Fr 27.: Seminar (blau) → ein Punkt. Der Freitag (Zukunft) öffnet seinen eigenen Tag. */
-  const leiste = await page.evaluate(() => [...document.querySelectorAll('#v-heute .wk .wd')].map(w => w.dataset.d + ':' + [...w.querySelectorAll('.mk .pt, .mk .kap > span')].map(u => (u.classList.contains('pt') ? 'pt ' : 'kap ') + /#[0-9A-F]{6}/i.exec(u.getAttribute('style'))[0]).join('+')));
-  p.ok('Wochenleiste: Kapsel und Punkt in den Farben der Kalender, kommende Tage mit eigenem Datum', JSON.stringify(leiste) === JSON.stringify(['2026-11-23:', '2026-11-24:', '2026-11-25:', '2026-11-26:kap #8E8E93+kap #34C759+kap #FF3B30', '2026-11-27:pt #0A84FF', '2026-11-28:', '2026-11-29:']), JSON.stringify(leiste));
+  const wl = await leiste(page);
+  p.ok('Wochenleiste: Kapsel und Punkt in den Farben der Kalender, kommende Tage mit eigenem Datum', JSON.stringify(wl) === JSON.stringify(LEISTE), JSON.stringify(wl));
   await page.click('#v-heute .wk .wd[data-d="2026-11-27"]'); await page.waitForTimeout(80);
   /* Tag: Woche oben, Titel, Seminar 9–11 Uhr als Block (seit v147 36 px je Stunde wie bei Apple, 12 px über 0:00): oben 12 + 9 × 36 + 1 = 337 px, hoch 2 × 36 − 2 = 70 px, in der Farbe seines Kalenders.
      Seit v147 liegen Woche und Tag je dreimal nebeneinander (davor, jetzt, danach): 26., 27., 28.11. und die Wochen ab 16., 23., 30.11.; bedienbar ist nur die mittlere. */
@@ -210,7 +220,7 @@ lauf(async () => {
   await zu(page); await an(page);
 
   /* 7. Vorhandenen Termin ändern: Zahnarzt von 14:00 auf 15:00, das Ende wandert mit (15:30 → 16:30); die Erinnerung bleibt unberührt (kein „er“ im Auftrag) */
-  await page.click('#v-heute [data-h="termin"][data-id="a"]'); await page.waitForTimeout(50);
+  await kalTag(page); await termin(page, 'a');
   b = await blatt(page);
   p.ok('Ändern: Blatt zeigt den Termin', b.titel === 'Termin ändern' && b.text === 'Zahnarzt' && b.tag === '2026-11-26' && b.von === '14:00' && b.bis === '15:30' && !b.ganz && b.er === '1 Std' && b.info === 'Ort: Praxis Mitte' && b.save && b.weg, JSON.stringify(b));
   await page.fill('#te-text', 'Zahnarzt morgen 9 Uhr');   // beim Ändern liest niemand den Satz: Der Titel ist der Titel
@@ -220,11 +230,11 @@ lauf(async () => {
   await leeren(page); await page.click('#te-save'); await page.waitForTimeout(80);
   m = await post(page, 'termin');
   p.ok('Ändern: Auftrag mit Kennung und altem Beginn, ohne „er“', m.length === 1 && JSON.stringify(m[0]) === JSON.stringify({ art: 'termin', t: 'Zahnarzt', s: um(0, 15), e: um(0, 16, 30), g: 0, id: 'a', s0: um(0, 14) }), JSON.stringify(m));
-  h = await heute(page);
-  p.ok('Ändern: Heute zeigt sofort 15:00', h[1] === 'Zahnarzt Heute · Praxis Mitte 15:00', JSON.stringify(h));
+  h = await tagListe(page);
+  p.ok('Ändern: Der Kalender zeigt sofort 15:00–16:30', h[2] === 'Zahnarzt 15:00–16:30 · Praxis Mitte', JSON.stringify(h));
   /* Erinnerung abwählen: „er“ geht als null mit */
   await an(page);
-  await page.click('#v-heute [data-h="termin"][data-id="a"]'); await page.waitForTimeout(50);
+  await termin(page, 'a');
   await page.click('#te-er [data-er="aus"]');
   await leeren(page); await page.click('#te-save'); await page.waitForTimeout(80);
   m = await post(page, 'termin');
@@ -233,29 +243,28 @@ lauf(async () => {
   await an(page);
 
   /* 8. Nur ansehen: Geburtstag aus einem Kalender ohne Schreibrecht. Wiederholung: Hinweis. */
-  await page.click('#v-heute [data-h="termin"][data-id="b"]'); await page.waitForTimeout(50);
+  await kalTag(page); await termin(page, 'b');
   b = await blatt(page);
   p.ok('Ohne Schreibrecht: nur ansehen', b.titel === 'Termin' && b.fest && !b.save && !b.weg && b.info.includes('„Geburtstage“') && b.ganz && b.bisTag === '2026-11-26', JSON.stringify(b));
-  await zu(page);
-  await page.click('#v-heute [data-h="termin"][data-id="d"]'); await page.waitForTimeout(50);
+  await kalTag(page, '2026-11-27'); await termin(page, 'd');
   b = await blatt(page);
   p.ok('Wiederholt sich: Hinweis, Erinnerung „Keine“', b.info.includes('Wiederholt sich') && b.er === 'Keine' && b.save, JSON.stringify(b));
-  await zu(page);
 
-  /* 9. Löschen mit „Rückgängig“: erst nach 7 Sekunden geht der Auftrag an den Kalender */
-  await page.click('#v-heute [data-h="termin"][data-id="a"]'); await page.waitForTimeout(50);
+  /* 9. Löschen mit „Rückgängig“ (im Kalender): erst nach 7 Sekunden geht der Auftrag an den Kalender */
+  await kalTag(page); await termin(page, 'a');
   await leeren(page); await page.click('#te-weg'); await page.waitForTimeout(80);
-  h = await heute(page);
-  p.ok('Löschen: Termin ist weg, Hinweis steht, noch kein Auftrag', !h.join().includes('Zahnarzt') && (await text(page, '#toast span')) === 'Termin gelöscht' && !(await post(page, 'terminWeg')).length, JSON.stringify(h));
+  h = await tagListe(page);
+  p.ok('Löschen: Termin ist weg, Hinweis steht, noch kein Auftrag', h.length === 2 && !h.join().includes('Zahnarzt') && (await text(page, '#toast span')) === 'Termin gelöscht' && !(await post(page, 'terminWeg')).length, JSON.stringify(h));
   await an(page);   // der Kalender meldet sich zwischendurch (der Termin steht dort noch): Er bleibt verborgen
-  p.ok('Löschen: bleibt verborgen, auch wenn der Kalender sich meldet', !(await heute(page)).join().includes('Zahnarzt'));
+  p.ok('Löschen: bleibt verborgen, auch wenn der Kalender sich meldet', !(await tagListe(page)).join().includes('Zahnarzt'));
   await page.click('#toast button'); await page.waitForTimeout(50);
-  p.ok('Rückgängig: Termin wieder da, kein Auftrag', (await heute(page)).join().includes('Zahnarzt') && !(await post(page, 'terminWeg')).length);
-  await page.click('#v-heute [data-h="termin"][data-id="a"]'); await page.waitForTimeout(50);
+  p.ok('Rückgängig: Termin wieder da, kein Auftrag', (await tagListe(page)).join().includes('Zahnarzt') && !(await post(page, 'terminWeg')).length);
+  await termin(page, 'a');
   await page.click('#te-weg'); await page.clock.fastForward(7100); await page.waitForTimeout(50);
   m = await post(page, 'terminWeg');
   p.ok('Nach 7 Sekunden: Auftrag „terminWeg“ mit Kennung und Beginn', m.length === 1 && JSON.stringify(m[0]) === JSON.stringify({ art: 'terminWeg', id: 'a', s0: um(0, 14) }), JSON.stringify(m));
   p.ok('Der Hinweis ist wieder weg', await page.evaluate(() => document.querySelector('#toast').hidden));
+  await zu(page);
 
   /* 10. Der Kalender lehnt ab: Grund als Hinweis ohne Knopf */
   await ruf(page, 'terminFehler', 'Dieser Kalender lässt sich nicht ändern.');
@@ -268,16 +277,22 @@ lauf(async () => {
   await einstSeite(page, 'kal');
   p.ok('Einstellungen: Schalter „Termine zeigen“ ist an', await page.evaluate(() => document.querySelector('#esheet [data-h="kal"]').getAttribute('aria-checked') === 'true' && document.querySelector('#es-kaln').hidden));
   await page.click('#esheet [data-h="kal"]'); await zu(page); await page.waitForTimeout(50);
-  p.ok('Aus: keine Liste, kein Schnell-Knopf, gespeichert als kal 0', !(await heute(page)).length && !(await page.$('#v-heute [data-v="termin"]')) && (await gespeichert(page)).E.kal === 0);
   p.ok('Aus: Wochenleiste ohne Punkte, kommende Tage zeigen wieder auf heute', await page.evaluate(() => !document.querySelector('#v-heute .wk u.t') && document.querySelectorAll('#v-heute .wk .wd[data-d="2026-11-26"]').length === 4));
-  await einstSeite(page, 'kal');
+  await leeren(page); await neuTermin(page);
+  p.ok('Aus: „Termin“ aus dem Widget öffnet nichts, gespeichert als kal 0', !(await blatt(page)).offen && !(await post(page, 'terminAn')).length && (await gespeichert(page)).E.kal === 0);
+  await kalTag(page);
+  p.ok('Aus: Kalender am 26.11. ohne Termine und ohne „Termin“', await page.evaluate(() => !document.querySelector('#cs-day [data-c="termin"], #cs-day [data-c="add"][data-v="termin"]') && document.querySelector('#cs-akt').hidden) &&(await text(page, '#cs-day')).includes('Keine Termine an diesem Tag.'), await text(page, '#cs-day'));
+  await zu(page); await einstSeite(page, 'kal');
   await leeren(page); await page.click('#esheet [data-h="kal"]'); await zu(page); await page.waitForTimeout(50);
-  p.ok('Wieder an: Liste angefordert, Termine zurück', (await post(page, 'termine')).length === 1 && (await heute(page)).length === 3 && (await gespeichert(page)).E.kal === undefined);
+  p.ok('Wieder an: Liste angefordert, gespeichert ohne kal', (await post(page, 'termine')).length === 1 && (await gespeichert(page)).E.kal === undefined);
+  await kalTag(page);
+  p.ok('… Termine im Kalender zurück (Geburtstag, Früh, Zahnarzt)', (await tagListe(page)).length === 3, JSON.stringify(await tagListe(page)));
+  await zu(page);
 
   /* 12. iOS hat abgelehnt: keine Liste; der Knopf führt zum Hinweis und in die Einstellungen des iPhones */
   await ruf(page, 'termine', { recht: 'nein' });
-  p.ok('Abgelehnt: keine Liste, Knopf bleibt', !(await heute(page)).length && !!(await page.$('#v-heute [data-v="termin"]')));
-  await page.click('#v-heute [data-v="termin"]'); await page.waitForTimeout(50);
+  p.ok('Abgelehnt: Heute ohne Termine und ohne Plus, Wochenleiste ohne Punkte', await heuteOhne(page) && await page.evaluate(() => !document.querySelector('#v-heute .wk .mk span')));
+  await neuTermin(page);
   b = await blatt(page);
   p.ok('Abgelehnt: Blatt erklärt den Weg', b.offen && b.nein && b.titel === 'Termine', JSON.stringify(b));
   await leeren(page); await page.click('#te-einst'); await page.waitForTimeout(50);
@@ -289,22 +304,26 @@ lauf(async () => {
   /* 13. Neustart: Der gemerkte Stand gilt sofort, noch bevor die iPhone-App sich meldet */
   await an(page);
   await page.reload(); await page.waitForTimeout(300);
-  h = await heute(page);
-  p.ok('Nach dem Neustart steht die Liste sofort da', h.length === 3 && h[1].startsWith('Zahnarzt'), JSON.stringify(h));
+  const wl2 = await leiste(page);
+  p.ok('Nach dem Neustart trägt die Wochenleiste sofort die Termine', JSON.stringify(wl2) === JSON.stringify(LEISTE), JSON.stringify(wl2));
   /* v197: Gemerkt ist nur ein Ausschnitt (eine Woche zurück bis drei Monate voraus), die iPhone-App liefert zwei Jahre. Bis v196 galt das als Änderung, und Heute wurde bei jedem Öffnen ein zweites Mal gezeichnet.
-     Jetzt bleibt Heute stehen, wenn sich im Ausschnitt nichts geändert hat; der Termin außerhalb (Abgabe am 12.3.2027) steht trotzdem im Kalender. Ein neuer Termin im Ausschnitt zeichnet wie bisher. */
-  await page.evaluate(() => { document.querySelector('#v-heute .entries').dataset.alt = '1'; });
+     Jetzt bleibt Heute stehen, wenn sich im Ausschnitt nichts geändert hat (seit v236 an der Wochenleiste geprüft: Sie ist danach noch dasselbe Element); der Termin außerhalb (Abgabe am 12.3.2027)
+     steht trotzdem im Kalender. Ein neuer Termin im Ausschnitt zeichnet wie bisher. */
+  const merke = () => page.evaluate(() => { document.querySelector('#v-heute .wk').dataset.alt = '1'; });
+  const steht = () => page.evaluate(() => !!document.querySelector('#v-heute .wk[data-alt]'));
+  await merke();
   await an(page);
-  const steht = await page.evaluate(() => !!document.querySelector('#v-heute .entries[data-alt]'));
-  await page.evaluate(() => { const b = document.createElement('button'); b.dataset.h = 'kaltag'; b.dataset.v = '2027-03-12'; document.querySelector('#v-heute').appendChild(b); b.click(); });
-  await page.waitForTimeout(150);
-  const fern = await text(page, '#csheet'); await zu(page);
+  const blieb = await steht();
+  await kalTag(page); await page.click('#cs-close'); await page.waitForTimeout(50);
+  await page.click('.cd[data-d="2027-03-12"]'); await page.waitForTimeout(80);
+  const fern = await text(page, '.tv[data-slot="0"]'); await zu(page);
+  await merke();
   await an(page, LISTE.concat([{ id: 'n', s: um(0, 18), e: um(0, 19), t: 'Kino', w: 1, k: 'Neu', f: '#FF3B30' }]));
-  h = await heute(page);
-  p.ok('Neustart (v197): dieselben Termine von der iPhone-App zeichnen Heute nicht neu, der Kalender kennt auch den fernen Termin, ein neuer Termin erscheint', steht && fern.includes('Abgabe') && h.some(x => x.includes('Kino')), steht + ' / ' + fern.includes('Abgabe') + ' / ' + JSON.stringify(h));
+  const neuGemalt = !(await steht()) && (await leiste(page))[3] === LEISTE[3] + '+kap #FF3B30';
+  p.ok('Neustart (v197): dieselben Termine von der iPhone-App zeichnen Heute nicht neu, der Kalender kennt auch den fernen Termin, ein neuer Termin erscheint', blieb && fern.includes('Abgabe') && neuGemalt, blieb + ' / ' + fern.includes('Abgabe') + ' / ' + neuGemalt + ' ' + JSON.stringify(await leiste(page)));
   /* Die Auskunft sagt: Erlaubnis entzogen → nichts mehr zu sehen, nichts mehr gemerkt */
   await ruf(page, 'info', { app: '1.3', kalender: 'nein' });
-  p.ok('Erlaubnis entzogen: Liste weg, auch aus dem Merker', !(await heute(page)).length && (await page.evaluate(() => JSON.parse(localStorage.getItem('takt.termine')).liste.length)) === 0);
+  p.ok('Erlaubnis entzogen: Wochenleiste ohne Termine, auch aus dem Merker', await heuteOhne(page) && await page.evaluate(() => !document.querySelector('#v-heute .wk .mk span')) && (await page.evaluate(() => JSON.parse(localStorage.getItem('takt.termine')).liste.length)) === 0);
   p.ok('Keine Fehler', !fehler.length, fehler.join());
   await browser.close();
 
@@ -316,7 +335,7 @@ lauf(async () => {
     p.ok('Kalender auf Heute zeigt keine Arbeitszeit (seit v135 nur Termine aus Apples Kalender)', !(await text(page, '#cs-day')).includes('Arbeit') && (await text(page, '#cs-day')).includes('Keine Termine an diesem Tag.'), await text(page, '#cs-day'));
     await zu(page);
     await ruf(page, 'info', { app: '1.3', kalender: 'an' }); await an(page);
-    await page.click('#v-heute [data-h="termin"][data-id="a"]'); await page.waitForTimeout(80);
+    await kalTag(page); await termin(page, 'a');
     const breit = await page.evaluate(() => { const d = document.querySelector('#tesheet'); return [...d.querySelectorAll('*')].filter(e => e.offsetParent && e.getBoundingClientRect().right > d.getBoundingClientRect().right + 0.5).length + (document.querySelector('#scroll').scrollWidth > document.querySelector('#scroll').clientWidth ? 100 : 0); });
     p.ok('320 px: Blatt „Termin“ und Heute stehen nicht hinaus', breit === 0, String(breit));
     p.ok('320 px: keine Fehler', !fehler.length, fehler.join());
@@ -332,7 +351,7 @@ lauf(async () => {
     const an2 = (kals, liste) => ruf(page, 'termine', { recht: 'an', liste: liste || L2, kals });
     await ruf(page, 'info', { app: '1.4', kalender: 'an' }); await an2(KALS);
     const wahl = () => page.evaluate(() => ({ zu: document.querySelector('#te-kalf').hidden, chips: [...document.querySelectorAll('#te-kal .chip')].map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '')).join() }));
-    await page.click('#v-heute [data-v="termin"]');
+    await neuTermin(page);
     let w = await wahl();
     p.ok('Neu: Kalender zur Wahl, vorgewählt der für neue Termine (Privat)', !w.zu && w.chips === 'Privat*,Familie', JSON.stringify(w));
     await page.fill('#te-text', 'Oma besuchen Sa 15 Uhr'); await page.click('#te-kal [data-kal="k2"]');
@@ -343,26 +362,26 @@ lauf(async () => {
     p.ok('Der neue Termin trägt sofort die Farbe von „Familie“', await page.evaluate(() => { const b = [...document.querySelectorAll('#cs-day [data-c="termin"]')].find(x => x.innerText.includes('Oma')); return !!b && getComputedStyle(b.querySelector('.kf')).backgroundColor === 'rgb(52, 199, 89)'; }));
     await zu(page);
     await an2(KALS);
-    await page.click('#v-heute [data-v="termin"]');
+    await neuTermin(page);
     p.ok('Beim nächsten neuen Termin ist „Familie“ vorgewählt', (await wahl()).chips === 'Privat,Familie*');
     await zu(page);
     /* Ändern: Zahnarzt (Privat) zeigt Privat; ohne Wechsel geht kein kal mit, mit Wechsel schon */
-    await page.click('#v-heute [data-h="termin"][data-id="a"]');
+    await kalTag(page); await termin(page, 'a');
     p.ok('Ändern: Kalender des Termins vorgewählt', (await wahl()).chips === 'Privat*,Familie');
     await leeren(page); await page.click('#te-save'); await page.waitForTimeout(80);
     m = await post(page, 'termin');
     p.ok('Ändern ohne Wechsel: kein kal im Auftrag', m.length === 1 && !('kal' in m[0]), JSON.stringify(m));
     await an2(KALS);
-    await page.click('#v-heute [data-h="termin"][data-id="a"]'); await page.click('#te-kal [data-kal="k2"]');
+    await kalTag(page); await termin(page, 'a'); await page.click('#te-kal [data-kal="k2"]');
     await leeren(page); await page.click('#te-save'); await page.waitForTimeout(80);
     m = await post(page, 'termin');
     p.ok('Ändern mit Wechsel: kal k2, die Vorgabe für neue Termine bleibt', m.length === 1 && m[0].kal === 'k2' && m[0].id === 'a' && (await gespeichert(page)).E.kalW === 'k2', JSON.stringify(m));
     await an2(KALS);
-    await page.click('#v-heute [data-h="termin"][data-id="d"]');
+    await kalTag(page, '2026-11-27'); await termin(page, 'd');
     p.ok('Wiederholt sich: keine Wahl des Kalenders', (await wahl()).zu);
     await zu(page);
     await an2([KALS[0]]);
-    await page.click('#v-heute [data-v="termin"]');
+    await neuTermin(page);
     p.ok('Nur ein Kalender: keine Wahl', (await wahl()).zu);
     await zu(page);
     /* Ganztägig bis 0:00 des Folgetags: nur am 28.11. */
@@ -406,7 +425,7 @@ lauf(async () => {
     await page.click('#es-body [data-h="kalNein"][data-v="k4"]');
     await zu(page); await page.waitForTimeout(400);
     p.ok('Stand: nur noch Privat und Uni', (await stand()) === 'Privat,Uni | k3 | 60 | -', await stand());
-    await page.click('#v-heute [data-v="termin"]');
+    await neuTermin(page);
     const wahl = () => page.evaluate(() => ({ zu: document.querySelector('#te-kalf').hidden, chips: [...document.querySelectorAll('#te-kal .chip')].map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '')).join() }));
     p.ok('Blatt: nur Privat und Uni zur Wahl', (await wahl()).chips === 'Privat*,Uni', JSON.stringify(await wahl()));
     await zu(page);
@@ -418,19 +437,21 @@ lauf(async () => {
     p.ok('Uni gewählt: gespeichert (E.kalW k4)', (await std()) === 'Privat,Uni*' && (await gespeichert(page)).E.kalW === 'k4', await std());
     await zu(page); await page.waitForTimeout(400);
     p.ok('Stand: vorbelegt Uni', (await stand()) === 'Privat,Uni | k4 | 60 | -', await stand());
-    await page.click('#v-heute [data-v="termin"]');
+    await neuTermin(page);
     p.ok('Blatt: Uni vorbelegt', (await wahl()).chips === 'Privat,Uni*', JSON.stringify(await wahl()));
     await zu(page); await einstSeite(page, 'kal'); await page.click('#es-body [data-h="kalW"][data-v="k3"]'); await zu(page); await page.waitForTimeout(400);
-    /* Seit v148 ist ein ausgeschalteter Kalender überall weg: „Schicht“ (Arbeit) steht weder auf Heute noch im Tag, „Geburtstag Mama“ (Geburtstage) auch nicht */
-    p.ok('Aus heißt weg: Heute ohne „Geburtstag Mama“', !(await heute(page)).some(z => z.includes('Geburtstag')), JSON.stringify(await heute(page)));
-    await page.click('#v-heute .wk .wd[data-d="2026-11-27"]'); await page.waitForTimeout(80);
+    /* Seit v148 ist ein ausgeschalteter Kalender überall weg: „Schicht“ (Arbeit) steht weder in der Wochenleiste noch im Tag, „Geburtstag Mama“ (Geburtstage) auch nicht */
+    p.ok('Aus heißt weg: Wochenleiste am 26.11. ohne das Grau von „Geburtstage“', (await leiste(page))[3] === '2026-11-26:kap #34C759+kap #FF3B30', JSON.stringify(await leiste(page)));
+    await kalTag(page);
+    p.ok('… und der Kalender am 26.11. ohne „Geburtstag Mama“', JSON.stringify(await tagListe(page)) === JSON.stringify(['Früh 08:00–09:00', 'Zahnarzt 14:00–15:30 · Praxis Mitte']), JSON.stringify(await tagListe(page)));
+    await kalTag(page, '2026-11-27');
     p.ok('… und im Tag (27.11.) ohne „Schicht“, „Seminar“ (Uni) bleibt', await page.evaluate(() => !document.querySelector('.tv[data-slot="0"] .tl-e[data-id="z"]') && !!document.querySelector('.tv[data-slot="0"] .tl-e[data-id="d"]')));
     await zu(page);
     await page.waitForTimeout(400);
     p.ok('Stand für das große Widget: kalNein mit den zwei ausgeschalteten (Arbeit, Geburtstage)', await page.evaluate(() => JSON.stringify(window.__post.filter(m => m.art === 'stand').pop().kalNein)) === '["k1","k2"]');
     /* Nur noch ein Kalender an: keine Wahl im Blatt, aber der Auftrag nennt ihn, sonst nähme iOS seinen Kalender für neue Termine */
     await einstSeite(page, 'kal'); await page.click('#es-body [data-h="kalNein"][data-v="k4"]'); await zu(page);
-    await page.click('#v-heute [data-v="termin"]');
+    await neuTermin(page);
     p.ok('Nur Privat an: keine Wahl im Blatt', (await wahl()).zu);
     await page.fill('#te-text', 'Kino morgen 20 Uhr'); await leeren(page); await page.click('#te-save'); await page.waitForTimeout(80);
     const m = await post(page, 'termin');
@@ -438,7 +459,7 @@ lauf(async () => {
     /* Schnelleingabe der iPhone-App hat Uni gewählt: Eingang „kalwahl“ → vorbelegt */
     await einstSeite(page, 'kal'); await page.click('#es-body [data-h="kalNein"][data-v="k4"]'); await zu(page);
     await ruf(page, 'eingang', [{ id: 'e1', art: 'kalwahl', kal: 'k4', t: Date.now() }]); await page.waitForTimeout(50);
-    await page.click('#v-heute [data-v="termin"]');
+    await neuTermin(page);
     p.ok('Eingang „kalwahl“ aus der Schnelleingabe: Uni ist vorbelegt', (await wahl()).chips === 'Privat,Uni*' && (await gespeichert(page)).E.kalW === 'k4', JSON.stringify(await wahl()));
     await zu(page);
     p.ok('Keine Fehler (Kalender zum Eintragen)', !fehler.length, fehler.join());
@@ -458,7 +479,7 @@ lauf(async () => {
     await page.click('#es-body [data-h="erZ"][data-v="1440"]'); await page.click('#es-body [data-h="erG"][data-v="900"]'); await zu(page); await page.waitForTimeout(400);
     const eg = (await gespeichert(page)).E, st = await page.evaluate(() => window.__post.filter(m => m.art === 'stand').pop());
     p.ok('gespeichert (E.erZ 1440, E.erG 900) und im Stand für die iPhone-App', eg.erZ === 1440 && eg.erG === 900 && st.erZ === 1440 && st.erG === 900, JSON.stringify([eg.erZ, eg.erG, st.erZ, st.erG]));
-    await page.click('#v-heute [data-v="termin"]');
+    await neuTermin(page);
     p.ok('Neuer Termin ohne Uhrzeit (ganztägig): „Am Vortag“ vorgewählt', (await blatt(page)).er === 'Am Vortag', JSON.stringify(await blatt(page)));
     await page.fill('#te-text', 'Arzt 15 Uhr');
     p.ok('… mit Uhrzeit: „1 Tag“', (await blatt(page)).er === '1 Tag', JSON.stringify(await blatt(page)));

@@ -88,7 +88,7 @@ struct TagVorschau: View {
         ZStack {
             LinearGradient(colors: [Color(0x27324A), Color(0x0B0D14)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             VStack(spacing: 14) {
-                kachel(TagAnsicht(notizen: stand.nz ?? [], termine: termine, jetzt: jetzt, f: dunkel), dunkel)
+                kachel(TagAnsicht(notizen: stand.nz ?? [], termine: termine, jetzt: jetzt, f: dunkel, pflichten: stand.pf), dunkel)
                 kachel(TagAnsicht(notizen: Array((stand.nz ?? []).prefix(2)), termine: [], jetzt: jetzt, f: hell), hell)
             }
         }
@@ -135,6 +135,7 @@ struct WidgetVorschau: View {
                 kachel(NotizenAnsicht(notizen: stand.nz ?? [], zeilen: 3, knoepfe: true, f: dunkel), dunkel, 338)
                 HStack(spacing: 22) { kachel(NotizenAnsicht(notizen: stand.nz ?? [], zeilen: 3, knoepfe: false, f: dunkel), dunkel, 158); kachel(NotizenAnsicht(notizen: stand.nz ?? [], zeilen: 3, knoepfe: false, f: hell), hell, 158) }
                 HStack(spacing: 22) { kachel(UeberblickAnsicht(zahlen: stand.zahlen ?? [], klein: true, f: dunkel), dunkel, 158); kachel(UeberblickAnsicht(zahlen: stand.zahlen ?? [], klein: true, f: hell), hell, 158) }
+                HStack(spacing: 22) { kachel(PflichtenAnsicht(stand: stand, jetzt: Date(), f: dunkel), dunkel, 158); kachel(PflichtenAnsicht(stand: stand, jetzt: Date(), f: hell), hell, 158) }   // ab 3.1
                 kachel(UeberblickAnsicht(zahlen: stand.zahlen ?? [], klein: false, f: dunkel), dunkel, 338)
             }
         }

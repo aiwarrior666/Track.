@@ -119,7 +119,7 @@ struct TagWidgetAnsicht: View {
 
     var body: some View {
         let f = Farben(dunkel: schema == .dark)
-        TagAnsicht(notizen: eintrag.stand?.nz ?? [], termine: eintrag.termine, jetzt: eintrag.date, f: f)
+        TagAnsicht(notizen: eintrag.stand?.nz ?? [], termine: eintrag.termine, jetzt: eintrag.date, f: f, pflichten: eintrag.stand.flatMap { Ablage.heutig($0, eintrag.date) })
             .containerBackground(for: .widget) { WidgetGrund(f: f) }
     }
 }
@@ -130,6 +130,28 @@ struct TagWidget: Widget {
             .configurationDisplayName("Notizen & Kalender")
             .description("Oben deine neuesten Notizen, darunter deine Termine von heute bis übermorgen.")
             .supportedFamilies([.systemLarge])
+    }
+}
+
+/// Widget „Pflichten“ (ab 3.1, v236): Stand der Pflichten des Tages, abhaken ohne die App. Dieselbe Quelle wie „Notizen“ (neu um Mitternacht und nach jedem Stand).
+struct PflichtenWidgetAnsicht: View {
+    @Environment(\.colorScheme) private var schema
+    let eintrag: Eintrag
+
+    var body: some View {
+        let f = Farben(dunkel: schema == .dark)
+        PflichtenAnsicht(stand: eintrag.stand, jetzt: eintrag.date, f: f)
+            .widgetURL(URL(string: "trackpunkt://neu/heute"))
+            .containerBackground(for: .widget) { WidgetGrund(f: f) }
+    }
+}
+
+struct PflichtenWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "pflichten", provider: Quelle()) { PflichtenWidgetAnsicht(eintrag: $0) }
+            .configurationDisplayName("Pflichten")
+            .description("Wie weit deine Pflichten von heute erledigt sind. Der Kreis hakt ab, ohne die App zu öffnen.")
+            .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
@@ -220,6 +242,7 @@ struct TrackWidgets: WidgetBundle {
         NotizenWidget()
         UeberblickWidget()
         TagWidget()
+        PflichtenWidget()
         TerminSperrWidget()
         TrainingAktivitaet()
         NotizKnopf()

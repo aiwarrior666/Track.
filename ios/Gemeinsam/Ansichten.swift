@@ -9,7 +9,7 @@ extension Color {
 
 /// Farben wie in der Web-App (dunkel und hell). Seit 2.4 Graphit wie die App v181 (fast schwarz, neutrales Glas, weißes Licht); 2.1 bis 2.3 Nachtblau („Aurora“, v161).
 struct Farben {
-    let seite, grund, schrift, blass, blau, gruen, orange, lila, rot, spur: Color
+    let seite, grund, schrift, blass, blau, indigo, gruen, orange, lila, rot, spur: Color
     /// Licht hinter der Seite: Farbe und Stärke wie --licht und --amb-k der App
     let schein: Color
     init(dunkel: Bool) {
@@ -18,6 +18,7 @@ struct Farben {
         schrift = Color(dunkel ? 0xF5F5F7 : 0x0B1220)
         blass = Color(dunkel ? 0xA1A1A6 : 0x566079)
         blau = Color(dunkel ? 0x3B82F6 : 0x2563EB)
+        indigo = Color(dunkel ? 0x6366F1 : 0x4F46E5)   // Ende des Verlaufs wie --accent2 (Linie der Pflichten, ab 3.1)
         gruen = Color(dunkel ? 0x34D399 : 0x047857)
         orange = Color(dunkel ? 0xFB923C : 0xEA580C)
         lila = Color(dunkel ? 0xC084FC : 0x9333EA)
@@ -181,6 +182,116 @@ func farbeAus(_ text: String?, _ sonst: Color) -> Color {
     return Color(wert)
 }
 
+/// Linie der Pflichten (ab 3.1, v236; wie auf Heute in der App): je Pflicht ein gleich langes Stück, gefüllt nach ihrem Wert, mit leichtem Schein; ist alles erledigt, wird sie grün.
+struct PflichtLinie: View {
+    let teile: [Stand.Pflicht]
+    let f: Farben
+
+    var body: some View {
+        let fertig = !teile.isEmpty && teile.allSatisfy { ($0.v ?? 0) >= 1 }
+        HStack(spacing: 4) {
+            ForEach(teile, id: \.id) { x in
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(f.schrift.opacity(0.1))   // leere Spur: f.spur wäre hell kaum zu sehen
+                        Capsule().fill(fertig ? AnyShapeStyle(f.gruen) : AnyShapeStyle(LinearGradient(colors: [f.blau, f.indigo], startPoint: .leading, endPoint: .trailing)))
+                            .frame(width: g.size.width * min(1, max(0, x.v ?? 0)))
+                            .shadow(color: (fertig ? f.gruen : f.blau).opacity(0.6), radius: 3)
+                    }
+                }
+                .frame(height: 4)
+            }
+        }
+        .frame(height: 4)
+    }
+}
+
+/// Stand der Pflichten als Zahl: „60 %“, alles erledigt ein Haken
+func pflichtZahl(_ pf: Stand.Pflichten, _ teile: [Stand.Pflicht], _ f: Farben, _ groesse: CGFloat) -> some View {
+    Group {
+        if !teile.isEmpty && teile.allSatisfy({ ($0.v ?? 0) >= 1 }) {
+            Image(systemName: "checkmark").font(.system(size: groesse - 1, weight: .bold)).foregroundColor(f.gruen)
+        } else {
+            Text("\(Int((pf.w * 100).rounded())) %").font(.system(size: groesse, weight: .medium)).monospacedDigit().foregroundColor(f.schrift)
+        }
+    }
+}
+
+/// Abhaken einer Pflicht im Widget „Pflichten“, ohne die App zu öffnen (ab 3.1)
+struct PflichtAbhaken: AppIntent {
+    static var title: LocalizedStringResource = "Pflicht abhaken"
+    static var isDiscoverable: Bool = false
+
+    @Parameter(title: "Kennung")
+    var kennung: String
+
+    init() {}
+    init(kennung: String) { self.kennung = kennung }
+
+    func perform() async throws -> some IntentResult {
+        Ablage.pflichtUm(kennung)
+        return .result()
+    }
+}
+
+/// Widget „Pflichten“ (ab 3.1, sein Wunsch 9.12.: Fortschritt der Pflichtaufgaben im Widget): oben Wort und Stand, die Linie, darunter je Pflicht eine Zeile.
+/// Der Kreis hakt ab (nur Pflichten zum Abhaken); To-dos zeigen „erledigt/alle“, Sport einen Haken, sobald eingetragen. Ein Tipp daneben öffnet Heute.
+struct PflichtenAnsicht: View {
+    let stand: Stand?
+    let jetzt: Date
+    let f: Farben
+
+    var body: some View {
+        if let s = stand, let pf = Ablage.heutig(s, jetzt) {
+            let teile = pf.l.filter { $0.v != nil }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 6) {
+                    Text("Pflichten").font(outfit(15.5)).foregroundColor(f.schrift).lineLimit(1)
+                    Spacer(minLength: 0)
+                    if !teile.isEmpty { pflichtZahl(pf, teile, f, 13) }
+                }
+                .frame(height: 22)
+                if teile.isEmpty {
+                    Text("Heute frei").font(.system(size: 13)).foregroundColor(f.blass).frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    PflichtLinie(teile: teile, f: f).padding(.top, 8).padding(.bottom, 6)
+                    ForEach(Array(teile.prefix(4)), id: \.id) { zeile($0) }
+                    if teile.count > 4 {
+                        Text("+ \(teile.count - 4) weitere").font(.system(size: 11.5)).foregroundColor(f.blass).frame(height: 15, alignment: .leading)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else {
+            Text("Öffne Track., um deine Pflichten zu laden.").font(.system(size: 13)).foregroundColor(f.blass)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder private func zeile(_ x: Stand.Pflicht) -> some View {
+        let voll = (x.v ?? 0) >= 1
+        HStack(spacing: 5) {
+            if x.a.isEmpty {
+                Button(intent: PflichtAbhaken(kennung: x.id)) { kreis(voll) }.buttonStyle(.plain)
+            } else {
+                kreis(voll)
+            }
+            Text(x.t).font(.system(size: 13, weight: voll ? .medium : .regular)).foregroundColor(voll ? f.schrift : f.blass).lineLimit(1)
+            Spacer(minLength: 4)
+            if x.a == "todo", let n = x.n, let g = x.g {
+                Text("\(n)/\(g)").font(.system(size: 12)).monospacedDigit().foregroundColor(f.blass)
+            }
+        }
+        .frame(height: 23)
+    }
+
+    private func kreis(_ voll: Bool) -> some View {
+        Image(systemName: voll ? "checkmark.circle.fill" : "circle").font(.system(size: 16, weight: voll ? .regular : .light))
+            .foregroundColor(voll ? f.schrift : f.blass).frame(width: 22, height: 23)
+    }
+}
+
 /// Großes Widget „Notizen & Kalender“ (ab 1.4, sein Wunsch vom 26.11.: „ein großes Widget mit Hälfte letzte Notizen … und Kalender drunter mit meinen Sachen
 /// von heute und morgen/übermorgen, so wie bei Apple, aber vereint in einem“). Oben die neuesten Notizen mit Kreis zum Abhaken wie im Widget „Notizen“,
 /// darunter die Termine von heute bis übermorgen wie in Apples Kalender-Widget „Liste“: je Tag eine kleine Überschrift, je Termin ein Strich in der Farbe
@@ -193,6 +304,8 @@ struct TagAnsicht: View {
     let termine: [WidgetTermin]?
     let jetzt: Date
     let f: Farben
+    /// Ab 3.1 (v236): Pflichten des Tages; die Linie steht im Kopf zwischen Datum und „+ Termin“, ein Tipp öffnet Heute
+    var pflichten: Stand.Pflichten? = nil
 
     private enum Zeile: Hashable { case tag(String), termin(WidgetTermin, String), mehr(Int), leer(String) }
 
@@ -230,7 +343,22 @@ struct TagAnsicht: View {
                         Text(TagAnsicht.wochentag.string(from: jetzt).uppercased()).font(.system(size: 11, weight: .semibold)).foregroundColor(f.rot)
                         Text(String(Calendar.current.component(.day, from: jetzt))).font(outfit(29, fett: false)).foregroundColor(f.schrift)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: pflichten == nil ? .infinity : nil, alignment: .leading)
+                }
+                if let pf = pflichten {
+                    let teile = pf.l.filter { $0.v != nil }
+                    Link(destination: URL(string: "trackpunkt://neu/heute")!) {
+                        VStack(alignment: .leading, spacing: 7) {
+                            HStack(spacing: 4) {
+                                Text("Pflichten").font(.system(size: 11, weight: .medium)).foregroundColor(f.blass).lineLimit(1)
+                                Spacer(minLength: 0)
+                                if teile.isEmpty { Text("frei").font(.system(size: 11)).foregroundColor(f.blass) } else { pflichtZahl(pf, teile, f, 11.5) }
+                            }
+                            PflichtLinie(teile: teile, f: f)
+                        }
+                        .padding(.top, 9).padding(.horizontal, 8)
+                        .frame(maxWidth: .infinity)
+                    }
                 }
                 widgetKnopf("Termin", "trackpunkt://schnell/termin", f.blau, f)
             }

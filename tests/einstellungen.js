@@ -125,6 +125,7 @@ lauf(async () => {
   await einstSeite(p, 'heute');
   const ovr = () => p.evaluate(() => [...document.querySelectorAll('#es-ovr .prow')].map(x => x.textContent.trim()).join(' '));
   P.ok('Heute: Reihenfolge der Übersicht wie gewohnt (nur Bereiche, die an sind)', (await ovr()) === 'Gewicht Finanzen Laufen Arbeit Uni', await ovr());
+  await p.evaluate(() => document.querySelector('#es-ovr').scrollIntoView({ block: 'center' }));   // seit v236 stehen die Pflichten darüber, die Liste liegt weiter unten im Blatt
   const z = await p.evaluate(() => { const r = [...document.querySelectorAll('#es-ovr .prow')].map(x => x.getBoundingClientRect()), q = document.querySelectorAll('#es-ovr .griff')[4].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });
   await p.mouse.move(z.x, z.y); await p.mouse.down(); await p.mouse.move(z.x, z.y - z.d * 4.3, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(80);
   P.ok('Uni nach oben gezogen: gespeichert (E.ovReihe) und so in der Liste', (await ovr()) === 'Uni Gewicht Finanzen Laufen Arbeit' && (await gespeichert(p)).E.ovReihe[0] === 'uni', await ovr());
