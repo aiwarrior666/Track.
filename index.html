@@ -1818,7 +1818,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v234</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v235</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5632,10 +5632,11 @@ $('#u-del').addEventListener('click', () => { if (uE.id) { const p = { uni: { e:
    Gespeichert wird von selbst (kurz nach jeder Eingabe, beim Verlassen des Feldes, beim Schließen), damit nichts verloren geht, auch wenn das Blatt weggezogen wird.
    Eine leere Notiz wird nicht angelegt, eine geleerte gelöscht. nE = null heißt: nichts zu speichern (z. B. nach dem Löschen). */
 const ndlg = $('#nsheet');
-let nE = null, nTimer = 0;
+let nE = null, nTimer = 0, nZiel = null;   // nZiel: die zuletzt in diesem Blatt angelegte Notiz (v235)
 const growN = () => { const t = $('#n-text'); t.style.height = 'auto'; t.style.height = Math.max(72, t.scrollHeight) + 'px'; };
 function openN(id) {
   const x = id ? N.notes[id] : null;
+  nZiel = null;
   nE = { id: x ? id : null, c: x ? x.c : 0, f: x ? x.f : '', fresh: !x };   // f: Ordner aus der Zeit bis v76, bleibt an einer alten Notiz gespeichert
   $('#ns-title').textContent = x ? 'Notiz' : 'Neue Notiz'; $('#n-text').placeholder = 'Was willst du festhalten?';
   $('#n-text').value = x ? x.x : '';
@@ -5650,13 +5651,20 @@ function noteSave() {
   const x = $('#n-text').value.replace(/\s+$/, '').slice(0, 20000), old = nE.id ? N.notes[nE.id] : null, p = { notes: {} };
   if (!x.trim()) { if (old) { p.notes[nE.id] = null; ndoc.patch(p); } return; }
   if (old && old.x === x) return;
-  if (!nE.id) { nE.id = newId(); nE.c = Date.now(); }
+  if (!nE.id) { nE.id = newId(); nE.c = Date.now(); nZiel = nE.id; }
   p.notes[nE.id] = { x, f: nE.f, c: nE.c, m: old && old.x === x ? old.m : Date.now() }; ndoc.patch(p);
 }
 const noteSoon = () => { clearTimeout(nTimer); nTimer = setTimeout(noteSave, 400); };
 function closeN() { closeDlg(ndlg); }
 /* Jeder Weg, das Blatt zu schließen, endet hier */
-ndlg.addEventListener('close', () => { noteSave(); nE = null; render(); });
+ndlg.addEventListener('close', () => { noteSave(); nE = null; render(); zeigNeu(); });
+/* Nach dem Anlegen zur neuen Notiz scrollen (v235, Wunsch zu v133): Bei einer langen Liste läge sie sonst unter dem Rand.
+   Bei mehreren mit Enter die letzte. Nur wenn sie im offenen Planer zu sehen ist (nicht gefiltert, Bereich sichtbar). */
+function zeigNeu() {
+  const id = nZiel; nZiel = null;
+  const b = id && $('#n-list [data-n="note"][data-id="' + CSS.escape(id) + '"]'), li = b && b.closest('li');
+  if (li && li.offsetParent) li.scrollIntoView({ block: 'center', behavior: ruhig() ? 'auto' : 'smooth' });
+}
 $('#ns-close').addEventListener('click', closeN);
 $('#n-done').addEventListener('click', closeN);
 ndlg.addEventListener('click', e => { if (e.target === ndlg) closeN(); });

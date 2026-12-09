@@ -137,6 +137,23 @@ lauf(async () => {
   P.ok('… „Rückgängig“ bringt die Notiz zurück', (await zahlN()) === n0);
   await b.browser.close();
 
+  // --- Lange Liste (v235): Nach dem Anlegen scrollt der Planer zur neuen Notiz, die sonst unter dem Rand läge. Ändern einer vorhandenen scrollt nicht. ---
+  const notes = {};
+  for (let i = 0; i < 30; i++) notes['n' + i] = { x: 'Alte Notiz ' + (i + 1), f: '', c: 1700000000000 + i * 1000, m: 1700000000000 + i * 1000 };
+  const s = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, N: { folders: {}, tasks: {}, notes } } }), sp = s.page;
+  await bereich(sp, 'routinen'); await sp.click('#r-subs [data-v="note"]'); await sp.waitForTimeout(200);
+  const oben = () => sp.evaluate(() => { const s = document.querySelector('#scroll'); if (s) s.scrollTop = 0; window.scrollTo(0, 0); });
+  const imBild = t => sp.evaluate(t => { const b = [...document.querySelectorAll('#n-list [data-n="note"]')].find(x => x.textContent.includes(t)); if (!b) return 'fehlt'; const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }, t);
+  const stelle = () => sp.evaluate(() => { const s = document.querySelector('#scroll'); return (s ? s.scrollTop : 0) + scrollY; });
+  await oben();
+  P.ok('Vorbedingung: die letzte Notiz liegt unter dem Rand', (await imBild('Alte Notiz 30')) === false);
+  await sp.click('#v-routinen [data-n="newnote"]'); await sp.keyboard.type('Ganz neue Notiz'); await sp.keyboard.press('Enter'); await sp.keyboard.press('Enter'); await sp.waitForTimeout(300);
+  P.ok('nach dem Anlegen ist die neue Notiz (unten) zu sehen', (await imBild('Ganz neue Notiz')) === true, String(await imBild('Ganz neue Notiz')));
+  await oben();
+  await sp.click('#n-list [data-n="note"]:has-text("Alte Notiz 1")'); await sp.fill('#n-text', 'Alte Notiz 1 geändert'); await sp.click('#n-done'); await sp.waitForTimeout(300);
+  P.ok('Ändern einer vorhandenen Notiz scrollt nicht', (await stelle()) === 0, String(await stelle()));
+  await s.browser.close();
+
   // --- Erinnerung an die Sicherung: Ohne Sicherung zählt der älteste Eintrag, auch wenn es nur Notizen gibt (Tag des Anlegens). Aufgaben zählen nicht mehr: Sie sind nicht zu sehen. ---
   const mittag = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getTime(); };
   const e = await oeffnen(), erinnerung = () => text(e.page, '#v-heute .remind[data-h="export"]');
@@ -151,5 +168,5 @@ lauf(async () => {
   await nur({ folders: {}, notes: {}, tasks: { a: { t: 'Neun Tage alt', f: '', d: null, done: mittag(1), c: mittag(9), n: '' } } });
   P.ok('nur eine alte Aufgabe im Speicher: keine Erinnerung', (await erinnerung()) === '', await erinnerung());
   await e.browser.close();
-  await P.ende(null, fehler.concat(b.fehler, e.fehler));
+  await P.ende(null, fehler.concat(b.fehler, s.fehler, e.fehler));
 });

@@ -1,6 +1,7 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
+- **v235 (9.12.2026, Wunsch zu v133, Probelauf „Code aus einer Sitzung ohne Ordner“):** Nach dem Anlegen einer Notiz scrollt der Planer zur neuen (`zeigNeu()`, bei mehreren mit Enter zur letzten); Ändern einer vorhandenen scrollt nicht. Test in `tests/notizen.js` (30 Notizen).
 - **v234 (8.12.2026, sein Wort zu v233: „sieht scheiße aus, will Gym nicht tracken auf Heute, nur Läufe, denk dir was Besseres aus“):** Säulen von v233 wieder raus. Auf Heute heißt die Karte „Laufen“ und zählt nur Läufe (ohne Cardio keine Karte, Tipp öffnet Cardio). Laufen und Arbeit zeigen wie Finanzen eine Linie: Summe des Monats bis heute (km, Verdienst), gepunktet der ganze Vormonat (`ovSumme()`). Uni bleibt die Woche. Tests in bereiche, einstellungen, gym, klappen angepasst.
 - Bau 3.0 scheiterte zweimal (`gruppe: false` im Simulator): Commit „ok“ (8.12. 17:06, vom Mac) hatte in `ios/Info/*.entitlements` den Platzhalter `$(TRACK_GRUPPE)` durch eine feste Gruppe mit Team-Kennung ersetzt (macht Xcode beim Einrichten der Signatur). Zurückgesetzt; diese Dateien vom Mac nie committen, `mac.sh` setzt die Gruppe beim Bau selbst. Danach lief der Bau durch: Release „iphone-test“ trägt 3.0 (8.12. 20:09).
 - **v232 mit iPhone-App 3.0 (8.12.2026, seine vier Punkte vom Abend):** (1) Arbeit: Karte „Ø Umsatz pro Stunde“ als eine Zeile (Monat klein unter der Beschriftung). (2) Schnelleingabe „Ausgabe“ im Widget mit Kategorien als Pillen (3.0). (3) Datum im großen Widget öffnet den Kalender in Track. statt Apples Kalender (3.0); Apples Kalender bleibt der Speicher, Track. zeigt und trägt ein. (4) Säulen auf Heute: kein Fehler, es sind die Tage dieser Woche; ihm erklärt, gefragt, ob er Montag gearbeitet hat.
@@ -79,7 +80,6 @@
 - Fläche unter Linien (4.12., sein Wort: „harte Kante links nicht, bei Finanzen rechts und links“): Bilder A seitlich weich, B keine Fläche, C kurzer Schimmer unter der Linie, D weit weich gezeigt. Er: „erstmal so lassen, bin noch nicht happy“. Nicht bauen, bis er etwas sagt.
 - Seine Frage 2.12. nach Live-Sachen: Schein am Training und Pause mit v186 gebaut. Offen: Licht folgt der Neigung des iPhones (auf sein Wort); Widget mit Tageszielen siehe „Gesammelte Wünsche“.
 - Zu „Aurora“: Gewählte Chips (Kategorie, Zeitraum) als getönte Linse wie in der Leiste statt weiß gefüllt, damit alles Gewählte gleich aussieht. Und ein Schalter „Bewegung“ unter Darstellung, falls ihm der Auftritt der Bereiche im Alltag zu viel ist (bisher schaltet ihn nur „Bewegung reduzieren“ in iOS ab).
-- Zu v133: Nach dem Eintragen einer Notiz im Planer ans Ende der Liste scrollen, damit die neue zu sehen ist (bei langer Liste liegt sie sonst unter dem Rand).
 - Zu v131: eine Aktion „Termin eintragen“ für Kurzbefehle und Siri (diktieren ohne die App); auf Heute eine Zeile „3 Zahlungen einsortieren“, wenn Zahlungen unter „Sonstiges“ landen (ein Tipp je Zahlung, die App merkt sich den Händler); eigener Schalter „Auf Heute zeigen“ für die Termine.
 - Zu v129: Kommt das Gehalt immer im Folgemonat, kann die App am Monatsanfang erinnern, den Betrag des Vormonats einzutragen (wie beim Monatsabschluss).
 - Zu v126: im Blatt „Plan“ dem Plan einen Namen geben (z. B. „Torso / Extremitäten“), der dann als Überschrift im Gym steht.
@@ -170,6 +170,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 - Die Reihe „Speichern“ schlug am 24.11. einmal in einem vollen Lauf fehl („25-mal neu geladen“, 1 Abweichung) und danach nicht mehr. Kommt es wieder, die Abweichung ausgeben lassen: Seit v96 öffnet die App beim Laden mit laufendem Training das Vollbild.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
+- v235: Im Planer bei langer Liste eine Notiz anlegen: Steht sie danach im Bild?
 - v234: Karten Laufen und Arbeit auf Heute mit Linie gegen den Vormonat: gefällt es? Bild erbeten.
 - v232 / 3.0 (neue Installation über SideStore): Umsatz-Karte im Planer → Arbeit (eine Zeile); Widget „+ Ausgabe“: Kategorien unter dem Betrag, Wahl landet in Finanzen; Tipp aufs Datum im großen Widget öffnet den Kalender in Track.
 - v231: Löschen hat gegriffen (Bilder 8.12. 15:23: nur der Lauf vom 7.12.). Offen: nach Schließen und erneutem Öffnen kein älterer zurück; dann `laufNeu()` ausbauen. Auf den Bildern fehlen alle Details (keine km/h der Belastungen am Intervall-Lauf, kein VO2max bei „Form“): 2.9 vermutlich noch nicht installiert oder die neuen Health-Arten nicht erlaubt; gefragt.
