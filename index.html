@@ -521,51 +521,48 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .pf-r.fertig .pf-s b{background:var(--good);--pg:var(--good)}
 .pf-leg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 0 11px;font-size:12.5px;color:var(--muted)}
 .pf-leg:empty{display:none}
-/* Gesundheit → Nacht (v242): Kacheln im Raster, je Wert seine Farbe (Bereichsfarben), unten eine feine Spur mit dem eigenen Bereich und dem Wert als leuchtendem Punkt */
-.nw-zeit{margin-top:-2px}
-.nws{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.nw{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 13px 12px;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Gesundheit → Nacht (v242, sein Wort 9.12.: „high end, smooth und trotzdem definiert und scharf, minimalistisch“): Kacheln wie die Flächen von Fein (Glas, eine Haarkante, keine Linie),
+   Zahl in Track Mono 400, Name klein mit Punkt in der Farbe des Werts, darunter eine Haarlinie mit dem eigenen Bereich und dem Wert als scharfem Punkt mit Ring */
+.n-hero{padding:2px 2px 4px}
+.n-hero .sub{font-variant-numeric:tabular-nums}
+.nws{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nw{display:flex;flex-direction:column;gap:7px;min-width:0;text-align:left;background:var(--surface);border:0;box-shadow:var(--rand-a);border-radius:20px;padding:14px 14px 13px;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s var(--feder,ease)}
 .nw:last-child:nth-child(odd){grid-column:1/-1}
-.nw:active{transform:scale(.98)}
-.nw-n{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
-.nw-n::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pc);box-shadow:0 0 6px color-mix(in srgb,var(--pg) 60%,transparent)}
-.nw b{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
-.nw b small{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted);margin-left:4px;word-spacing:normal}
-.nw-b{position:relative;display:block;height:4px;border-radius:2px;background:var(--fill);margin:4px 0 2px}
-.nw-b i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--pc);opacity:.45}
-.nw-b em{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface),0 0 8px color-mix(in srgb,var(--pg) 70%,transparent)}
-.nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2px var(--surface),0 0 8px color-mix(in srgb,var(--danger) 70%,transparent)}
-.nw.gut .nw-b em{background:var(--good);box-shadow:0 0 0 2px var(--surface),0 0 8px color-mix(in srgb,var(--good) 70%,transparent)}
-.nw-s{font-size:12.5px;color:var(--muted)}
-.nw.aus .nw-s,.nw.aus b{color:var(--danger)} .nw.gut .nw-s{color:var(--good)}
-.nk-card{padding:10px 8px 4px}
-/* Schlafphasen (v242): Farben je Phase wie Apple Health und Whoop sie ordnen (wach warm, REM hell, Kern blau, Tief violett), mit dem Schein der Leisten */
+.nw:active{transform:scale(.975)}
+.nw-n{font-size:12.5px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:7px;letter-spacing:.01em}
+.nw-n::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pg);box-shadow:0 0 0 3px color-mix(in srgb,var(--pg) 16%,transparent)}
+.nw b{font-family:var(--mono);font-weight:400;font-size:30px;letter-spacing:-.02em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.05}
+.nw b small{font-family:var(--body);font-size:12.5px;font-weight:500;color:var(--muted);margin-left:5px;letter-spacing:0;word-spacing:normal}
+.nw-b{position:relative;display:block;height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:9px 0 5px}
+.nw-b i{position:absolute;top:-1px;height:3px;border-radius:1.5px;background:linear-gradient(90deg,var(--pg),var(--pc2,var(--pg)));opacity:.55}
+.nw-b em{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--ink) 35%,transparent)}
+.nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--danger) 60%,transparent)}
+.nw.gut .nw-b em{background:var(--good);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--good) 60%,transparent)}
+.nw-s{font-size:12px;color:var(--muted)}
+.nw.aus .nw-s{color:var(--danger)} .nw.aus b{color:var(--danger)} .nw.gut .nw-s{color:var(--good)}
+.c-uni{--pc2:var(--pf-uni2)} .c-prom{--pc2:var(--pf-prom2)} .c-sport{--pc2:var(--pf-sport2)} .c-todo{--pc2:var(--pf-todo2)} .c-eig{--pc2:var(--pf-eig2)}
+/* Kurven der Nacht und der Nächte: wie die übrigen Graphen (.card.chart, .g-trend mit #g-schein, .g-area), die Farbe trägt die Linie */
+.nk-card{padding-top:12px;padding-bottom:6px}
+.nk-card + .figs{margin-top:8px}
+.nk-band{opacity:.07}
+.nk-p{fill:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.nk-a{fill:var(--danger);stroke:var(--surface-solid,var(--bg));stroke-width:1.5;vector-effect:non-scaling-stroke}
+/* Schlafphasen (v242): Farben je Phase wie Apple Health und Whoop sie ordnen (wach warm, REM hell, Kern blau, Tief violett). Stücke als scharfe Blöcke (Rundung 2) mit dem Schein der Graphen,
+   keine Kapseln (die mag er nicht); Wechsel als Haarlinie; Anteile als eine 3-px-Linie aus Stücken wie der Fortschritt */
 :root{--ph0:#FB923C;--ph1:#22D3EE;--ph2:#3B82F6;--ph3:#8B5CF6}
-.ph-card{padding:14px 12px 14px}
-.ph-svg{display:block;width:100%;height:auto;overflow:visible}
-.ph-svg .ph-n{font-size:11px;fill:var(--muted);font-family:var(--body)}
-.ph-svg .ph-h{stroke:var(--line);stroke-width:1}
-.ph-svg .ph-v{stroke:var(--muted);stroke-width:1;opacity:.35}
-.ph-g0{fill:var(--ph0);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ph0) 60%,transparent))}
-.ph-g1{fill:var(--ph1);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ph1) 60%,transparent))}
-.ph-g2{fill:var(--ph2);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ph2) 60%,transparent))}
-.ph-g3{fill:var(--ph3);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ph3) 60%,transparent))}
-.ph-bar{display:flex;gap:3px;height:8px;margin:14px 2px 12px}
-.ph-bar i{border-radius:4px;min-width:3px}
-.ph-l{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:0 2px}
-.ph-l div{display:flex;flex-direction:column;gap:1px;min-width:0}
-.ph-l span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
-.ph-l span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px color-mix(in srgb,var(--c) 60%,transparent)}
-.ph-l span em{font-style:normal;margin-left:auto;font-variant-numeric:tabular-nums}
-.ph-l b{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ph-l b small{font-family:var(--body);font-size:12px;font-weight:600;color:var(--muted);margin:0 3px 0 2px}
-.nk-card + .figs{margin-top:10px}
-.nk{display:block;width:100%;height:auto;overflow:visible}
-.nk-band{fill:var(--pg);opacity:.12}
-.nk-l{fill:none;stroke:var(--pg);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--pg) 60%,transparent))}
-.nk-p{fill:var(--pg)} .nk-p.hl{fill:var(--ink);stroke:var(--pg);stroke-width:2}
-.nk-a{fill:var(--danger);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--danger) 70%,transparent))}
-.nk-t{font-size:11px;fill:var(--muted);font-family:var(--body)}
+.ph-card{padding-top:12px;padding-bottom:14px}
+.ph-svg .ph-h{stroke:var(--line);stroke-width:.5}
+.ph-svg .ph-v{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
+.ph-g0{fill:var(--ph0)} .ph-g1{fill:var(--ph1)} .ph-g2{fill:var(--ph2)} .ph-g3{fill:var(--ph3)}
+.ph-bar{display:flex;gap:2px;height:3px;margin:12px 12px 14px 0}
+.ph-bar i{border-radius:1.5px;min-width:2px;box-shadow:0 0 8px color-mix(in srgb,var(--c) 55%,transparent);background:var(--c)}
+.ph-l{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding-right:12px}
+.ph-l div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ph-l span{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.ph-l span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent)}
+.ph-l span em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:12px;letter-spacing:-.01em}
+.ph-l b{font-family:var(--mono);font-weight:400;font-size:20px;letter-spacing:-.02em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph-l b small{font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);margin:0 4px 0 3px;word-spacing:normal}
 .ng-sub{margin:-4px 0 10px}
 .pf-st{cursor:default}
 .kv b span{font-size:inherit;color:inherit}
@@ -7738,6 +7735,11 @@ function nKachel(w0, tag) {
   return '<button type="button" class="nw c-' + w.f + (st.c ? ' ' + st.c : '') + '" data-g="kurve" data-v="' + w0.k + '" aria-label="' + w.n + ' ' + z[0] + ' ' + z[1] + ', ' + st.t + ', Kurve zeigen">' +
     '<span class="nw-n">' + w.n + '</span><b>' + z[0] + '<small>' + z[1] + '</small></b>' + nLeiste(v, b) + '<span class="nw-s">' + st.t + '</span></button>';
 }
+/* Oben groß die Schlafdauer wie die große Zahl der übrigen Bereiche (Titelschrift), darunter die Spanne des Hauptschlafs */
+function nHero(x) {
+  const m = Math.round(x.sl || (x.nb - x.na) / 6e4);
+  return '<section class="hero w-hero n-hero"><p class="date">Schlaf</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + '</p></section>';
+}
 const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
 function nachtHTML() {
   const l = nNaechte();
@@ -7745,7 +7747,7 @@ function nachtHTML() {
   if (l.indexOf(nTag) < 0) nTag = l[l.length - 1];
   const x = T.kp[nTag], i = l.indexOf(nTag);
   return navHTML(nTitel(nTag), i < l.length - 1, 'Eine Nacht').replace(/data-m="/g, 'data-g="').replace('data-g="prev"', 'data-g="prev"' + (i > 0 ? '' : ' disabled')) +
-    '<p class="note nw-zeit">' + nUhr(x.na) + '–' + nUhr(x.nb) + (x.sl ? ' · ' + nDauer(x.sl) + ' Schlaf' : '') + '</p>' +
+    nHero(x) +
     '<div class="nws">' + NW.map(w => nKachel(w, nTag)).join('') + '</div>' +
     '<p class="note">Je Wert der Schnitt der Nacht. Dein Bereich: deine letzten 30 Nächte. Tippen zeigt die Kurve.</p>' + phasenHTML(nTag);
 }
@@ -7761,38 +7763,57 @@ function phasenHTML(tag) {
   if (st) { m = [0, 0, 0, 0]; st.forEach(q => { m[q[2]] += (q[1] - q[0]) / 6e4; }); }
   else if (m.some(v => typeof v !== 'number')) return HUELLE && k === 'lädt' && x.na ? secHTML('Schlafphasen') + '<div class="card ph-card"><p class="note">Phasen werden geladen …</p></div>' : '';
   const sum = m.reduce((a, v) => a + v, 0); if (!(sum > 0)) return '';
-  let h = secHTML('Schlafphasen') + '<div class="card ph-card">';
+  let h = secHTML('Schlafphasen') + '<div class="card chart ph-card">';
   if (st) {
-    const W0 = 340, L = 40, R = 6, O = 10, ZH = 28, H0 = O + ZH * 4 + 20, a = x.na, e = x.nb, X = t => L + clamp((t - a) / (e - a), 0, 1) * (W0 - L - R), Y = s => O + s * ZH + ZH / 2;
+    const W0 = 360, L = 40, R = 4, O = 8, ZH = 26, H0 = O + ZH * 4 + 22, a = x.na, e = x.nb, X = t => L + clamp((t - a) / (e - a), 0, 1) * (W0 - L - R), Y = s => O + s * ZH + ZH / 2, f = v => v.toFixed(1);
     let g = '';
-    const d0 = new Date(a); d0.setMinutes(0, 0, 0);
-    for (let t = d0.getTime() + 36e5; t < e; t += 36e5) g += '<line class="ph-h" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) + '" y1="' + O + '" y2="' + (O + ZH * 4) + '"/>';
-    for (let i = 1; i < st.length; i++) if (st[i][0] - st[i - 1][1] < 6e4 && st[i][2] !== st[i - 1][2]) g += '<line class="ph-v" x1="' + X(st[i][0]).toFixed(1) + '" x2="' + X(st[i][0]).toFixed(1) + '" y1="' + Y(st[i - 1][2]).toFixed(1) + '" y2="' + Y(st[i][2]).toFixed(1) + '"/>';
-    for (let p = 0; p < 4; p++) g += '<g class="ph-g' + p + '">' + st.filter(q => q[2] === p).map(q => { const x1 = X(q[0]), w = Math.max(2, X(q[1]) - x1); return '<rect x="' + x1.toFixed(1) + '" y="' + (Y(p) - 6) + '" width="' + w.toFixed(1) + '" height="12" rx="' + Math.min(6, w / 2).toFixed(1) + '"/>'; }).join('') + '</g>';
-    g += PH.map((n, p) => '<text class="ph-n" x="' + (L - 8) + '" y="' + (Y(p) + 4) + '" text-anchor="end">' + n + '</text>').join('');
-    g += '<text class="ph-n" x="' + L + '" y="' + (H0 - 4) + '">' + nUhr(a) + '</text><text class="ph-n" x="' + (W0 - R) + '" y="' + (H0 - 4) + '" text-anchor="end">' + nUhr(e) + '</text>';
-    h += '<svg class="ph-svg" viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="Schlafphasen der Nacht">' + g + '</svg>';
+    for (let p = 0; p < 4; p++) g += '<line class="ph-h" x1="' + L + '" x2="' + W0 + '" y1="' + f(Y(p)) + '" y2="' + f(Y(p)) + '"/>';
+    for (let i = 1; i < st.length; i++) if (st[i][0] - st[i - 1][1] < 6e4 && st[i][2] !== st[i - 1][2]) g += '<line class="ph-v" x1="' + f(X(st[i][0])) + '" x2="' + f(X(st[i][0])) + '" y1="' + f(Y(st[i - 1][2])) + '" y2="' + f(Y(st[i][2])) + '"/>';
+    for (let p = 0; p < 4; p++) g += '<g class="ph-g' + p + '" filter="url(#g-schein)">' + st.filter(q => q[2] === p).map(q => { const x1 = X(q[0]), w = Math.max(1.5, X(q[1]) - x1); return '<rect x="' + f(x1) + '" y="' + (Y(p) - 6) + '" width="' + f(w) + '" height="12" rx="' + Math.min(2, w / 2).toFixed(1) + '"/>'; }).join('') + '</g>';
+    g += PH.map((n, p) => '<text x="0" y="' + f(Y(p) + 4) + '">' + n + '</text>').join('');
+    let frei = -1e9;
+    nAchse(a, e).forEach((q, i, l) => { const x0 = X(q[0]), an = i === 0 ? 'start' : i === l.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x0 : an === 'end' ? x0 - 34 : x0 - 17;
+      if (l0 < frei || (an === 'middle' && x0 > W0 - R - 50)) return; frei = l0 + 40; g += '<text x="' + f(an === 'end' ? W0 - R : x0) + '" y="' + (H0 - 5) + '" text-anchor="' + an + '">' + q[1] + '</text>'; });
+    h += '<svg class="ph-svg" viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="Schlafphasen der Nacht"' + scrubAttr(st.map(q => [(X(q[0]) + X(q[1])) / 2, Y(q[2]), nUhr(q[0]) + '–' + nUhr(q[1]) + ' · ' + PH[q[2]]]), 'ph-svg') + '>' + g + '</svg>';
   }
   const pz = m.map(v => Math.round(v / sum * 100));
-  h += '<div class="ph-bar">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';background:var(--ph' + p + ')"></i>' : '').join('') + '</div>' +
+  h += '<div class="ph-bar">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';--c:var(--ph' + p + ')"></i>' : '').join('') + '</div>' +
     '<div class="ph-l">' + [3, 1, 2, 0].map(p => { return '<div style="--c:var(--ph' + p + ')"><span>' + PH[p] + '<em>' + pz[p] + ' %</em></span><b>' + phDauer(m[p]) + '</b></div>'; }).join('') + '</div></div>';
   return h;
 }
 /* Kurven und Phasen einer Nacht einmal holen (iPhone-App ab 3.8): sobald die Nacht zu sehen ist, nicht erst beim Tipp auf eine Kachel */
 function nHolen(tag) { const x = T.kp[tag]; if (HUELLE && x && x.na && !NK[tag]) { NK[tag] = 'lädt'; hPost({ art: 'nacht', tag, a: x.na, b: x.nb }); } }
-/* Kurve als SVG: pts [[x, y]], x in ms (Nacht) oder Tagesnummer (Verlauf); band [lo, hi]; aus: Indizes der Ausreißer; xl Beschriftung der x-Achse an Anfang und Ende */
-function nSVG(pts, band, aus, xl, w, hl) {
-  const W0 = 320, H0 = 150, L = 8, R = 8, O = 14, U = 22, ys = pts.map(p => p[1]).concat(band || []), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pad0 = (y1 - y0) * 0.12 || 1;
-  const a = y0 - pad0, e = y1 + pad0, x0 = pts[0][0], x1 = pts[pts.length - 1][0] === x0 ? x0 + 1 : pts[pts.length - 1][0];
-  const X = x => L + (x - x0) / (x1 - x0) * (W0 - L - R), Y = y => O + (1 - (y - a) / (e - a)) * (H0 - O - U);
-  const lin = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(''), dots = pts.length <= 24;
-  return '<svg class="nk" viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="' + w.n + '">' +
-    (band ? '<rect class="nk-band" x="' + L + '" width="' + (W0 - L - R) + '" y="' + Y(band[1]).toFixed(1) + '" height="' + Math.max(1, Y(band[0]) - Y(band[1])).toFixed(1) + '" rx="3"/>' : '') +
-    (pts.length > 1 ? '<path class="nk-l" d="' + lin + '"/>' : '') +
-    pts.map((p, i) => aus.indexOf(i) >= 0 ? '<circle class="nk-a" cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="3.5"/>' :
-      i === hl || dots ? '<circle class="nk-p' + (i === hl ? ' hl' : '') + '" cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="' + (i === hl ? 4 : 2.5) + '"/>' : '').join('') +
-    '<text class="nk-t" x="' + L + '" y="' + (H0 - 6) + '">' + xl[0] + '</text><text class="nk-t" x="' + (W0 - R) + '" y="' + (H0 - 6) + '" text-anchor="end">' + xl[1] + '</text>' +
-    '<text class="nk-t" x="' + (W0 - R) + '" y="' + (O - 3) + '" text-anchor="end">' + nZahl(w, y1) + '</text></svg>';
+/* Kurve als SVG (v242, sein Wort 9.12.: „high end, smooth und trotzdem definiert und scharf, minimalistisch“): die Sprache der übrigen Graphen von Track.
+   (weiche Kurve kurve(), 1,5 pt mit Schein #g-schein, Fläche läuft nach unten aus, Haarlinien, Zahlen links, Ablesen mit dem Finger), Farbe der Linie je Wert.
+   pts [[x, y, Text beim Ablesen]], x in ms (Nacht) oder Tagesnummer (Verlauf); band [lo, hi] als zarte Spur; aus: Indizes der Ausreißer; achse [[x, Text]]; hl: Index mit Punkt (Verlauf: die gewählte Nacht) */
+let nkN = 0;
+function nSVG(pts, band, aus, w, achse, hl) {
+  const VW = 360, VH = 168, L = 30, R = 4, T = 12, B = 24, f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)';
+  const ys = pts.map(q => q[1]).concat(band || []);
+  let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+  if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
+  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find(q => q >= (hi - lo) / 3) || 100;
+  lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
+  const x0 = pts[0][0], x1 = pts.length > 1 && pts[pts.length - 1][0] > x0 ? pts[pts.length - 1][0] : x0 + 1;
+  const X = x => L + (x - x0) / (x1 - x0) * (VW - L - R), Y = v => T + (hi - v) / (hi - lo) * (VH - T - B), base = VH - B;
+  const xy = pts.map(q => [X(q[0]), Y(q[1])]), line = kurve(xy);
+  let g = '<defs><linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="' + L + '" y1="0" x2="' + VW + '" y2="0"><stop offset="0" style="stop-color:' + farbe + '"/><stop offset="1" style="stop-color:' + farbe2 + '"/></linearGradient>' +
+    '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.2"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
+  for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + VW + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
+  if (band) g += '<rect class="nk-band" style="fill:' + farbe + '" x="' + L + '" width="' + (VW - L) + '" y="' + f(Y(band[1])) + '" height="' + f(Math.max(1, Y(band[0]) - Y(band[1]))) + '"/>';
+  if (pts.length > 1) g += '<path class="g-area" style="fill:url(#' + id + 'f)" d="' + line + ' L' + f(xy[xy.length - 1][0]) + ' ' + base + ' L' + f(xy[0][0]) + ' ' + base + ' Z"/><path class="g-trend" style="stroke:url(#' + id + 'l) ' + farbe + '" d="' + line + '"/>';
+  if (hl != null && hl >= 0) g += '<circle class="nk-p" style="stroke:' + farbe2 + '" cx="' + f(xy[hl][0]) + '" cy="' + f(xy[hl][1]) + '" r="3.5"/>';
+  g += aus.map(i => '<circle class="nk-a" cx="' + f(xy[i][0]) + '" cy="' + f(xy[i][1]) + '" r="3"/>').join('');
+  let frei = -1e9;   // Beschriftung unten ohne Überlappung (rund 34 Einheiten je Text)
+  achse.forEach((q, i) => { const x = X(q[0]), an = i === 0 ? 'start' : i === achse.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x : an === 'end' ? x - 34 : x - 17;
+    if (l0 < frei || (an === 'middle' && x > VW - R - 50)) return; frei = l0 + 40; g += '<text x="' + f(an === 'start' ? L : an === 'end' ? VW - R : x) + '" y="' + (VH - 6) + '" text-anchor="' + an + '">' + q[1] + '</text>'; });
+  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + w.n + '"' + scrubAttr(xy.map((q, i) => [q[0], q[1], pts[i][2]]), 'nk') + '>' + g + '</svg>';
+}
+/* Achse einer Nacht: Beginn, volle zwei Stunden dazwischen, Ende */
+function nAchse(a, e) {
+  const l = [[a, nUhr(a)]], d = new Date(a); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1);
+  for (let t = d.getTime(); t < e - 45 * 6e4; t += 36e5) if (new Date(t).getHours() % 2 === 0 && t - a > 45 * 6e4) l.push([t, nUhr(t)]);
+  return l.concat([[e, nUhr(e)]]);
 }
 /* Ausreißer in der Nacht: ab 5 Messungen mehr als 2,5 Standardabweichungen vom Schnitt der Nacht; SpO2 dazu jede Messung unter 90 % */
 function nAus(w, v) {
@@ -7810,7 +7831,7 @@ function paintNacht() {
     const k = NK[tag], p = k && k !== 'lädt' && Array.isArray(k[w.c]) ? nDicht(k[w.c]) : null;
     if (p && p.length) {
       const vals = p.map(q => q[1]);
-      h += '<div class="card nk-card c-' + w.f + '">' + nSVG(p, b.m != null ? [b.lo, b.hi] : null, nAus(w, vals), [nUhr(x.na), nUhr(x.nb)], w, -1) + '</div>' +
+      h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), b.m != null ? [b.lo, b.hi] : null, nAus(w, vals), w, nAchse(x.na, x.nb), -1) + '</div>' +
         '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : 'Ø Nacht') + fig(nZahl(w, Math.min.apply(null, vals)), w.u, 'Tief') + fig(nZahl(w, Math.max.apply(null, vals)), w.u, 'Hoch') + '</div>' +
         (nAus(w, vals).length ? '<p class="note">Rote Punkte: Messungen, die in dieser Nacht stark herausfallen' + (w.k === 'no' ? ' oder unter 90 % liegen' : '') + '.</p>' : '');
     } else h += '<p class="note">' + (!HUELLE ? 'Die Kurve der Nacht kommt aus Health, in der iPhone-App.' : k === 'lädt' ? 'Kurve wird geladen …' : 'Für diese Nacht hat Health keine einzelnen Messungen.') + '</p>' +
@@ -7818,9 +7839,10 @@ function paintNacht() {
   } else h += '<div class="figs">' + fig(z[0], z[1], b.m != null ? 'zum Schnitt' : 'diese Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
   /* Verlauf der letzten 30 Nächte bis zu dieser, mit dem Bereich dieser Nacht */
   const l = nNaechte().filter(d => d <= tag && typeof T.kp[d][w.k] === 'number').slice(-30), dn = d => Math.round(parseKey(d) / 864e5);
-  if (l.length >= 2) h += secHTML('Letzte ' + l.length + ' Nächte') + '<div class="card nk-card c-' + w.f + '">' +
-    nSVG(l.map(d => [dn(d), T.kp[d][w.k]]), b.m != null ? [b.lo, b.hi] : null, l.map((d, i) => { const bb = nBasis(w.k, d), st = bb.m != null && nStatus(w, T.kp[d][w.k], bb); return st && st.c === 'aus' ? i : -1; }).filter(i => i >= 0),
-      [DF_SHORT.format(parseKey(l[0])), DF_SHORT.format(parseKey(l[l.length - 1]))], w, l.length - 1) + '</div>';
+  if (l.length >= 2) h += secHTML('Letzte ' + l.length + ' Nächte') + '<div class="card chart nk-card">' +
+    nSVG(l.map(d => [dn(d), T.kp[d][w.k], DF_SHORT.format(parseKey(d)) + ' · ' + nWert(w, T.kp[d][w.k], b).join(' ')]), b.m != null ? [b.lo, b.hi] : null,
+      l.map((d, i) => { const bb = nBasis(w.k, d), st = bb.m != null && nStatus(w, T.kp[d][w.k], bb); return st && st.c === 'aus' ? i : -1; }).filter(i => i >= 0),
+      w, [[dn(l[0]), DF_SHORT.format(parseKey(l[0]))], [dn(l[l.length - 1]), DF_SHORT.format(parseKey(l[l.length - 1]))]], l.length - 1) + '</div>';
   h += '<p class="note">' + (b.m != null ? 'Dein Bereich (Fläche): ' + nZahl(w, b.lo) + '–' + nZahl(w, b.hi) + ' ' + w.u + ', aus ' + b.n + ' Nächten.' : 'Den Bereich gibt es ab 7 Nächten.') + '</p>';
   $('#ng-body').innerHTML = h;
 }
