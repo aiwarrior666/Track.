@@ -16,3 +16,5 @@ ios/*.ipa
 ios/*.ipa.neu
 ios/*.png
 ios/pruefung-*.json
+ios/xcodegen/
+ios/xcodegen.zip

@@ -42,6 +42,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - Nie ändern, sonst sind seine Daten oder Kurzbefehle weg: die Adresse `trackapp://lokal/index.html`, die Kennungen `de.trackapp.track` und `de.trackapp.track.Widget`, die App-Gruppe mit `stand.json` und `eingang.json`, Namen und Felder der Aktionen und Nachrichten (Liste in `IPHONE.md`, „Kern“). Felder nur ergänzen, nie umdeuten.
 - Jede Änderung unter `ios/` auf einem `claude/…`-Zweig startet den Bau bei GitHub und ersetzt das Release „iphone-test“, außer mit „[skip ci]“ in der Nachricht.
 - Download für ihn immer: https://github.com/aiwarrior666/Track./releases/download/iphone-test/Track.ipa
+- Läuft die Sitzung auf seinem Mac (sein Wort 9.12.: „geht in Zukunft auf meinem Mac, wenn du Zugriff hast“): die IPA selbst mit `ios/bau.sh` bauen statt auf GitHub zu warten (xcodegen ohne brew wie in `mac.sh`) und `Track.ipa` nach iCloud Drive in den Ordner „Track.“ legen; er installiert sie in SideStore über „+“ aus Dateien. Einzelheiten: `IPHONE.md`, „Aufbau, Bau“.
 - Erst prüfen, dann zusagen. Bei allem, was am iPhone passiert, die Unsicherheit dazusagen und ein Bildschirmfoto erbitten; nach Änderungen an Blättern oder Layout sagen, was er am iPhone prüfen soll.
 
 ## Zusammenarbeit im Projekt
