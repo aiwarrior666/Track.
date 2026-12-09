@@ -181,6 +181,7 @@ grep -q '"terminLesen":"Zahnarzt|2026-11-29|900|960;Kino|2026-12-04|1215|1275;Kl
 grep -q '"server":"ja|nein|nein|nein|510"' pruefung-3.json
 # Nacht (3.8): Hauptschlaf 22:00–6:00 mit 15 Minuten wach, Mittagsschlaf zählt nicht (480 Minuten); 3 Uhr gehört zur Nacht, 13:20 zu keiner
 grep -q '"nacht":"480|a|-"' pruefung-3.json
+grep -q '"phasen":"10|60|90|60|4"' pruefung-3.json
 grep -q 'sicherung-0 20.11. 18:00, sicherung-1 23.11. 18:00' pruefung-3.json
 grep -q 'ablauf 20.11. 12:00' pruefung-3.json
 mv Track.ipa.neu Track.ipa

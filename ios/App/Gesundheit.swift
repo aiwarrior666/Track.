@@ -260,7 +260,7 @@ final class Gesundheit {
         let kal = Calendar.current
         guard zustand == "an", let erster = kal.date(byAdding: .day, value: -(tage - 1), to: kal.startOfDay(for: Date())),
               let abend = kal.date(byAdding: .hour, value: -6, to: erster) else { return fertig(nil) }
-        final class Sammlung { var werte: [String: [String: Double]] = [:], naechte: [String: (Date, Date)] = [:], abgelehnt = false }   // Antworten kommen auf beliebigen Reihen: nur unter der Sperre
+        final class Sammlung { var werte: [String: [String: Double]] = [:], naechte: [String: (Date, Date)] = [:], phasen: [String: [Double]] = [:], abgelehnt = false }   // Antworten kommen auf beliebigen Reihen: nur unter der Sperre
         let s = Sammlung(), gruppe = DispatchGroup(), sperre = NSLock()
         let setze = { (tag: String, k: String, v: Double) in sperre.lock(); s.werte[tag, default: [:]][k] = v; sperre.unlock() }
         let nein = { sperre.lock(); s.abgelehnt = true; sperre.unlock() }
@@ -269,13 +269,18 @@ final class Gesundheit {
                                     sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, fehler in
             if fehler != nil && proben == nil { nein(); return gruppe.leave() }
             let schlafend = Set(HKCategoryValueSleepAnalysis.allAsleepValues.map { $0.rawValue })
-            var jeTag: [String: [(Date, Date)]] = [:]
-            for p in (proben ?? []).compactMap({ $0 as? HKCategorySample }) where schlafend.contains(p.value) {
-                jeTag[Ablage.tag(p.endDate.addingTimeInterval(6 * 3600)), default: []].append((p.startDate, p.endDate))
+            var jeTag: [String: [(Date, Date)]] = [:], alleJeTag: [String: [(Date, Date, Int, String)]] = [:]
+            for p in (proben ?? []).compactMap({ $0 as? HKCategorySample }) {
+                let tag = Ablage.tag(p.endDate.addingTimeInterval(6 * 3600))
+                alleJeTag[tag, default: []].append((p.startDate, p.endDate, p.value, p.sourceRevision.source.bundleIdentifier))   // ab 3.8: mit Wach und Quelle, für die Phasen
+                if schlafend.contains(p.value) { jeTag[tag, default: []].append((p.startDate, p.endDate)) }
             }
             for (tag, spannen) in jeTag {
                 let m = Gesundheit.schlafMinuten(spannen); if m >= 1 { setze(tag, "sl", m.rounded()) }
-                if let n = Gesundheit.hauptschlaf(spannen), n.1.timeIntervalSince(n.0) >= 3600 { sperre.lock(); s.naechte[tag] = n; sperre.unlock() }   // ab 3.8: unter einer Stunde keine Nacht
+                if let n = Gesundheit.hauptschlaf(spannen), n.1.timeIntervalSince(n.0) >= 3600 {   // ab 3.8: unter einer Stunde keine Nacht
+                    let teile = Gesundheit.phasen(alleJeTag[tag] ?? [], n)
+                    sperre.lock(); s.naechte[tag] = n; if !teile.isEmpty { s.phasen[tag] = Gesundheit.phasenMinuten(teile) }; sperre.unlock()
+                }
             }
             gruppe.leave()
         })
@@ -300,6 +305,7 @@ final class Gesundheit {
             self.nachtwerte(naechte) { nacht in
                 var werte = s.werte
                 for (tag, n) in naechte { werte[tag, default: [:]]["na"] = (n.0.timeIntervalSince1970 * 1000).rounded(); werte[tag, default: [:]]["nb"] = (n.1.timeIntervalSince1970 * 1000).rounded() }
+                for (tag, m) in s.phasen where naechte[tag] != nil { for (i, k) in ["pw", "pr", "pk", "pt"].enumerated() { werte[tag, default: [:]][k] = m[i] } }   // Minuten je Phase: wach, REM, Kern, Tief
                 for (tag, w) in nacht { for (k, v) in w { werte[tag, default: [:]][k] = v } }
                 fertig(werte.keys.filter { $0 >= erste }.sorted().map { tag -> [String: Any] in var t: [String: Any] = ["d": tag]; for (k, v) in werte[tag] ?? [:] { t[k] = v }; return t })
             }
@@ -326,6 +332,48 @@ final class Gesundheit {
             if zeit < n.1 { hi = mid - 1 } else if zeit > n.2 { lo = mid + 1 } else { return n.0 }
         }
         return nil
+    }
+
+    /// Schlafphasen im Hauptschlaf (ab 3.8): Stücke (Beginn, Ende, Phase 0 wach, 1 REM, 2 Kern, 3 Tief), auf den Block beschnitten, nach Beginn sortiert, ohne Überlappung.
+    /// Nur aus der Quelle mit den meisten Phasen (die Uhr): iPhone oder eine zweite App schreiben dieselbe Nacht oft ohne Phasen oder anders, das zählte sonst doppelt.
+    /// Leer, wenn keine Quelle Phasen hat (nur „geschlafen“).
+    static func phasen(_ proben: [(Date, Date, Int, String)], _ block: (Date, Date)) -> [(Date, Date, Int)] {
+        let stufe: [Int: Int] = [HKCategoryValueSleepAnalysis.awake.rawValue: 0, HKCategoryValueSleepAnalysis.asleepREM.rawValue: 1,
+                                 HKCategoryValueSleepAnalysis.asleepCore.rawValue: 2, HKCategoryValueSleepAnalysis.asleepDeep.rawValue: 3]
+        let drin = proben.compactMap { p -> (Date, Date, Int, String)? in
+            let a = max(p.0, block.0), b = min(p.1, block.1)
+            guard b > a, let st = stufe[p.2] else { return nil }
+            return (a, b, st, p.3)
+        }
+        var jeQuelle: [String: Double] = [:]
+        for p in drin where p.2 > 0 { jeQuelle[p.3, default: 0] += p.1.timeIntervalSince(p.0) }
+        guard let quelle = jeQuelle.max(by: { $0.value < $1.value || ($0.value == $1.value && $0.key > $1.key) })?.key else { return [] }
+        var aus: [(Date, Date, Int)] = [], ende = Date.distantPast
+        for p in drin.filter({ $0.3 == quelle }).sorted(by: { $0.0 < $1.0 }) {
+            let a = max(p.0, ende); guard p.1 > a else { continue }
+            if let l = aus.last, l.2 == p.2, a.timeIntervalSince(l.1) < 1 { aus[aus.count - 1].1 = p.1 } else { aus.append((a, p.1, p.2)) }
+            ende = p.1
+        }
+        return aus
+    }
+
+    /// Minuten je Phase [wach, REM, Kern, Tief], gerundet
+    static func phasenMinuten(_ teile: [(Date, Date, Int)]) -> [Double] {
+        var m = [0.0, 0, 0, 0]
+        for t in teile { m[t.2] += t.1.timeIntervalSince(t.0) / 60 }
+        return m.map { $0.rounded() }
+    }
+
+    /// Selbsttest der Phasen: Uhr Kern 23:00–0:30, Tief 0:30–1:30, wach 1:30–1:40, REM 1:40–2:40 und 2:30–2:50 (überlappt, am Block beschnitten); das iPhone schreibt 23:00–3:00 ohne Phasen
+    /// (andere Quelle, zählt nicht). Block 23:00–2:40: wach 10, REM 60, Kern 90, Tief 60, vier Stücke (die zwei REM werden eins).
+    static func phasenPruefung() -> String {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000), h = { (x: Double) in t0.addingTimeInterval(x * 3600) }
+        let A = HKCategoryValueSleepAnalysis.self
+        let proben: [(Date, Date, Int, String)] = [(h(-1), h(0.5), A.asleepCore.rawValue, "uhr"), (h(0.5), h(1.5), A.asleepDeep.rawValue, "uhr"), (h(1.5), h(1.5 + 1.0 / 6), A.awake.rawValue, "uhr"),
+                                                   (h(1.5 + 1.0 / 6), h(2 + 2.0 / 3), A.asleepREM.rawValue, "uhr"), (h(2.5), h(2 + 5.0 / 6), A.asleepREM.rawValue, "uhr"),
+                                                   (h(-1), h(3), A.asleepUnspecified.rawValue, "iphone")]
+        let teile = phasen(proben, (h(-1), h(2 + 2.0 / 3)))
+        return phasenMinuten(teile).map { String(Int($0)) }.joined(separator: "|") + "|" + String(teile.count)
     }
 
     /// Selbsttest: 22:00–23:30 und 23:45–6:00 sind ein Block (15 Minuten wach), der Mittagsschlaf 13:00–13:40 zählt nicht: 480 Minuten;
@@ -392,6 +440,15 @@ final class Gesundheit {
         let reihen: [(HKQuantityType, HKUnit, String, Double)] = [(puls, proMinute, "hr", 1), (hrv, .secondUnit(with: .milli), "hv", 1), (sauerstoff, .percent(), "o2", 100), (atem, proMinute, "rr", 1)]
         final class Sammlung { var aus: [String: Any] = [:] }
         let s = Sammlung(), gruppe = DispatchGroup(), sperre = NSLock()
+        /* ab 3.8: Schlafphasen der Nacht als ph [[Beginn ms, Ende ms, Phase 0 wach, 1 REM, 2 Kern, 3 Tief]] */
+        gruppe.enter()
+        lager.execute(HKSampleQuery(sampleType: schlaf, predicate: fenster, limit: 2000, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in
+            let alle = (proben ?? []).compactMap { $0 as? HKCategorySample }.map { ($0.startDate, $0.endDate, $0.value, $0.sourceRevision.source.bundleIdentifier) }
+            let teile = Gesundheit.phasen(alle, (Date(timeIntervalSince1970: a / 1000), Date(timeIntervalSince1970: b / 1000)))
+            let ph: [[Double]] = teile.map { [($0.0.timeIntervalSince1970 * 1000).rounded(), ($0.1.timeIntervalSince1970 * 1000).rounded(), Double($0.2)] }
+            sperre.lock(); s.aus["ph"] = ph; sperre.unlock()
+            gruppe.leave()
+        })
         for (art, einheit, k, faktor) in reihen {
             gruppe.enter()
             lager.execute(HKSampleQuery(sampleType: art, predicate: fenster, limit: 3000, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in

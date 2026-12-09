@@ -539,6 +539,26 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw-s{font-size:12.5px;color:var(--muted)}
 .nw.aus .nw-s,.nw.aus b{color:var(--danger)} .nw.gut .nw-s{color:var(--good)}
 .nk-card{padding:10px 8px 4px}
+/* Schlafphasen (v242): Farben je Phase wie Apple Health und Whoop sie ordnen (wach warm, REM hell, Kern blau, Tief violett), mit dem Schein der Leisten */
+:root{--ph0:#FB923C;--ph1:#22D3EE;--ph2:#3B82F6;--ph3:#8B5CF6}
+.ph-card{padding:14px 12px 14px}
+.ph-svg{display:block;width:100%;height:auto;overflow:visible}
+.ph-svg .ph-n{font-size:11px;fill:var(--muted);font-family:var(--body)}
+.ph-svg .ph-h{stroke:var(--line);stroke-width:1}
+.ph-svg .ph-v{stroke:var(--muted);stroke-width:1;opacity:.35}
+.ph-g0{fill:var(--ph0);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ph0) 60%,transparent))}
+.ph-g1{fill:var(--ph1);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ph1) 60%,transparent))}
+.ph-g2{fill:var(--ph2);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ph2) 60%,transparent))}
+.ph-g3{fill:var(--ph3);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ph3) 60%,transparent))}
+.ph-bar{display:flex;gap:3px;height:8px;margin:14px 2px 12px}
+.ph-bar i{border-radius:4px;min-width:3px}
+.ph-l{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:0 2px}
+.ph-l div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ph-l span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.ph-l span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px color-mix(in srgb,var(--c) 60%,transparent)}
+.ph-l span em{font-style:normal;margin-left:auto;font-variant-numeric:tabular-nums}
+.ph-l b{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph-l b small{font-family:var(--body);font-size:12px;font-weight:600;color:var(--muted);margin:0 3px 0 2px}
 .nk-card + .figs{margin-top:10px}
 .nk{display:block;width:100%;height:auto;overflow:visible}
 .nk-band{fill:var(--pg);opacity:.12}
@@ -3103,6 +3123,7 @@ function normT(o) {
     if (num(x.no, 70, 100)) y.no = z1(x.no);
     if (num(x.nr, 4, 40)) y.nr = z1(x.nr);
     if (num(x.nt, -5, 45)) y.nt = Math.round(x.nt * 100) / 100;
+    ['pw', 'pr', 'pk', 'pt'].forEach(k => { if (num(x[k], 0, 960)) y[k] = Math.round(x[k]); });   // Minuten je Schlafphase im Hauptschlaf: wach, REM, Kern, Tief (iPhone-App ab 3.8)
     if (Object.keys(y).length) out.kp[d] = y; }
   if (r && typeof r === 'object') for (const id in r) {
     const x = r[id];
@@ -7715,8 +7736,39 @@ function nachtHTML() {
   return navHTML(nTitel(nTag), i < l.length - 1, 'Eine Nacht').replace(/data-m="/g, 'data-g="').replace('data-g="prev"', 'data-g="prev"' + (i > 0 ? '' : ' disabled')) +
     '<p class="note nw-zeit">' + nUhr(x.na) + '–' + nUhr(x.nb) + (x.sl ? ' · ' + nDauer(x.sl) + ' Schlaf' : '') + '</p>' +
     '<div class="nws">' + NW.map(w => nKachel(w, nTag)).join('') + '</div>' +
-    '<p class="note">Je Wert der Schnitt der Nacht. Dein Bereich: deine letzten 30 Nächte. Tippen zeigt die Kurve.</p>';
+    '<p class="note">Je Wert der Schnitt der Nacht. Dein Bereich: deine letzten 30 Nächte. Tippen zeigt die Kurve.</p>' + phasenHTML(nTag);
 }
+/* Schlafphasen (v242, sein Wort 9.12.: „Schlaf-Teil, der genau anzeigt, wann tief, wann welche Phase, im Whoop-Look, aber in meinem App-Look, auf der Seite“):
+   Karte unter den Kacheln. Oben der Verlauf der Nacht in vier Reihen (Wach, REM, Kern, Tief; Namen wie in Apple Health), je Stück ein Balken in der Farbe der Phase,
+   dünne Striche zwischen den Wechseln, feine Linien zu jeder vollen Stunde. Darunter die Anteile als eine Leiste und je Phase Dauer und Prozent (von der Zeit im Hauptschlaf, wach mitgezählt).
+   Stücke nur im Speicher (NK[tag].ph aus der Nachricht nacht), die Minuten je Phase gespeichert (T.kp pw, pr, pk, pt): So stehen die Anteile auch ohne App da. Ohne Phasen (Uhr nicht getragen) keine Karte. */
+const PH = ['Wach', 'REM', 'Kern', 'Tief'];
+const phDauer = m => { m = Math.round(m); return (m >= 60 ? Math.floor(m / 60) + '<small>h</small> ' + pad(m % 60) : m) + '<small>min</small>'; };
+function phasenHTML(tag) {
+  const x = T.kp[tag] || {}, k = NK[tag], st = k && k !== 'lädt' && Array.isArray(k.ph) && k.ph.length ? k.ph : null;
+  let m = ['pw', 'pr', 'pk', 'pt'].map(q => x[q]);
+  if (st) { m = [0, 0, 0, 0]; st.forEach(q => { m[q[2]] += (q[1] - q[0]) / 6e4; }); }
+  else if (m.some(v => typeof v !== 'number')) return HUELLE && k === 'lädt' && x.na ? secHTML('Schlafphasen') + '<div class="card ph-card"><p class="note">Phasen werden geladen …</p></div>' : '';
+  const sum = m.reduce((a, v) => a + v, 0); if (!(sum > 0)) return '';
+  let h = secHTML('Schlafphasen') + '<div class="card ph-card">';
+  if (st) {
+    const W0 = 340, L = 40, R = 6, O = 10, ZH = 28, H0 = O + ZH * 4 + 20, a = x.na, e = x.nb, X = t => L + clamp((t - a) / (e - a), 0, 1) * (W0 - L - R), Y = s => O + s * ZH + ZH / 2;
+    let g = '';
+    const d0 = new Date(a); d0.setMinutes(0, 0, 0);
+    for (let t = d0.getTime() + 36e5; t < e; t += 36e5) g += '<line class="ph-h" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) + '" y1="' + O + '" y2="' + (O + ZH * 4) + '"/>';
+    for (let i = 1; i < st.length; i++) if (st[i][0] - st[i - 1][1] < 6e4 && st[i][2] !== st[i - 1][2]) g += '<line class="ph-v" x1="' + X(st[i][0]).toFixed(1) + '" x2="' + X(st[i][0]).toFixed(1) + '" y1="' + Y(st[i - 1][2]).toFixed(1) + '" y2="' + Y(st[i][2]).toFixed(1) + '"/>';
+    for (let p = 0; p < 4; p++) g += '<g class="ph-g' + p + '">' + st.filter(q => q[2] === p).map(q => { const x1 = X(q[0]), w = Math.max(2, X(q[1]) - x1); return '<rect x="' + x1.toFixed(1) + '" y="' + (Y(p) - 6) + '" width="' + w.toFixed(1) + '" height="12" rx="' + Math.min(6, w / 2).toFixed(1) + '"/>'; }).join('') + '</g>';
+    g += PH.map((n, p) => '<text class="ph-n" x="' + (L - 8) + '" y="' + (Y(p) + 4) + '" text-anchor="end">' + n + '</text>').join('');
+    g += '<text class="ph-n" x="' + L + '" y="' + (H0 - 4) + '">' + nUhr(a) + '</text><text class="ph-n" x="' + (W0 - R) + '" y="' + (H0 - 4) + '" text-anchor="end">' + nUhr(e) + '</text>';
+    h += '<svg class="ph-svg" viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="Schlafphasen der Nacht">' + g + '</svg>';
+  }
+  const pz = m.map(v => Math.round(v / sum * 100));
+  h += '<div class="ph-bar">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';background:var(--ph' + p + ')"></i>' : '').join('') + '</div>' +
+    '<div class="ph-l">' + [3, 1, 2, 0].map(p => { return '<div style="--c:var(--ph' + p + ')"><span>' + PH[p] + '<em>' + pz[p] + ' %</em></span><b>' + phDauer(m[p]) + '</b></div>'; }).join('') + '</div></div>';
+  return h;
+}
+/* Kurven und Phasen einer Nacht einmal holen (iPhone-App ab 3.8): sobald die Nacht zu sehen ist, nicht erst beim Tipp auf eine Kachel */
+function nHolen(tag) { const x = T.kp[tag]; if (HUELLE && x && x.na && !NK[tag]) { NK[tag] = 'lädt'; hPost({ art: 'nacht', tag, a: x.na, b: x.nb }); } }
 /* Kurve als SVG: pts [[x, y]], x in ms (Nacht) oder Tagesnummer (Verlauf); band [lo, hi]; aus: Indizes der Ausreißer; xl Beschriftung der x-Achse an Anfang und Ende */
 function nSVG(pts, band, aus, xl, w, hl) {
   const W0 = 320, H0 = 150, L = 8, R = 8, O = 14, U = 22, ys = pts.map(p => p[1]).concat(band || []), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pad0 = (y1 - y0) * 0.12 || 1;
@@ -7763,15 +7815,18 @@ function paintNacht() {
 }
 function openNacht(k) {
   nOffen = k; const w = NW.find(q => q.k === k), x = T.kp[nTag];
-  if (w.c && HUELLE && x && !NK[nTag]) { NK[nTag] = 'lädt'; hPost({ art: 'nacht', tag: nTag, a: x.na, b: x.nb }); }
+  if (w.c && x) nHolen(nTag);
   paintNacht(); openDlg(ngdlg); ngdlg.scrollTop = 0;
 }
 /* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr } je als [[ms, Wert]]; Unsinniges fällt weg */
 function nachtKurve(o) {
   if (!o || !isKey(o.tag)) return;
   const liste = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 3000);
-  NK[o.tag] = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr) };
-  if (ngdlg.open && o.tag === nTag) paintNacht();
+  const ph = (Array.isArray(o.ph) ? o.ph : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && q[1] > q[0] && [0, 1, 2, 3].indexOf(q[2]) >= 0).slice(0, 2000);
+  NK[o.tag] = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), ph };
+  if (o.tag !== nTag) return;
+  if (ngdlg.open) paintNacht();
+  if (gSub === 'nacht' && !$('#v-gewicht').hidden) renderWeight();
 }
 $('#ng-close').addEventListener('click', () => closeDlg(ngdlg));
 ngdlg.addEventListener('click', e => { if (e.target === ngdlg) closeDlg(ngdlg); });
@@ -7788,7 +7843,7 @@ function renderWeight() {
   if (!gSub) gSub = da ? 'nacht' : 'gewicht';
   if (!subs) gSub = 'gewicht';
   const kopf = subs ? '<div class="card-head">' + '<div class="subtabs" role="group" aria-label="Gesundheit">' + [['nacht', 'Nacht'], ['gewicht', 'Gewicht']].map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
-  if (gSub === 'nacht') { el.innerHTML = kopf + nachtHTML(); return; }
+  if (gSub === 'nacht') { el.innerHTML = kopf + nachtHTML(); if (nTag) nHolen(nTag); return; }
   gewichtRender();
   if (kopf) el.insertAdjacentHTML('afterbegin', kopf);
 }
@@ -8328,11 +8383,11 @@ function svLaeufe() {
 }
 /* Körper je Tag: Gewicht (Eintrag), Schlaf in Stunden, HRV in ms, Ruhepuls, VO2max; null, wo nichts gemessen ist */
 const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof x === 'number' ? x : null;
-  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr)]; };
+  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt)]; };
 function svKoerper() {
   const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo)).filter(isKey).sort();
   return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk)',
-    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz'],
+    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min'],
     tage: tage.map(svKTag).map(z => istAn('gewicht') ? z : z.slice(0, 1).concat([null], z.slice(2))).filter(z => z.slice(1).some(v => v != null)) };
 }
 function svHeute() {
