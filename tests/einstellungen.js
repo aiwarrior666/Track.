@@ -87,13 +87,13 @@ lauf(async () => {
   await einstSeite(p, 'gym'); await p.fill('#es-pn', 'Oberkörper');
   P.ok('Name des Plans aus den Einstellungen: steht über den Einheiten', (await text(p, '#v-training h2.sec')).startsWith('Oberkörper') && (await gespeichert(p)).K.pn === 'Oberkörper');
 
-  /* 6. Reihenfolge der Leiste: Heute am Griff um zwei Plätze nach unten ziehen → Planer, Gewicht, Heute, Finanzen, Training */
+  /* 6. Reihenfolge der Leiste: Heute am Griff um zwei Plätze nach unten ziehen → Planer, Gesundheit, Heute, Finanzen, Training */
   await einstSeite(p, 'ber');
   const g = await p.evaluate(() => { const r = [...document.querySelectorAll('#es-reihe .prow')].map(x => x.getBoundingClientRect()), q = document.querySelector('#es-reihe .prow .griff').getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });
   await p.mouse.move(g.x, g.y); await p.mouse.down(); await p.mouse.move(g.x, g.y + g.d * 2.2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(80);
   const tabs = () => p.evaluate(() => [...document.querySelectorAll('.tabs-in .tab')].map(b => b.textContent.trim()).join(' '));
-  P.ok('Leiste in neuer Folge, gespeichert (E.reihe)', (await tabs()) === 'Planer Gewicht Heute Finanzen Training' && (await gespeichert(p)).E.reihe.join() === 'routinen,gewicht,heute,haushalt,training', await tabs());
-  P.ok('… auch in der Liste der Einstellungen', (await text(p, '#es-reihe')).replace(/\s+/g, ' ').trim() === 'Planer Gewicht Heute Finanzen Training');
+  P.ok('Leiste in neuer Folge, gespeichert (E.reihe)', (await tabs()) === 'Planer Gesundheit Heute Finanzen Training' && (await gespeichert(p)).E.reihe.join() === 'routinen,gewicht,heute,haushalt,training', await tabs());
+  P.ok('… auch in der Liste der Einstellungen', (await text(p, '#es-reihe')).replace(/\s+/g, ' ').trim() === 'Planer Gesundheit Heute Finanzen Training');
   P.ok('… und die Linse sitzt auf dem offenen Bereich (Heute, jetzt Platz 2)', await p.evaluate(() => document.body.dataset.v === 'heute' && document.querySelector('.tabs-in').style.getPropertyValue('--i') === '2'));
 
   /* 7. Planer: neue Notizen oben, Schicht 3 Stunden (Beginn 15:00 bei jetzt 18:00), Stundenlohn 27,50 €, Ziel der Uni 20 */
@@ -166,7 +166,7 @@ lauf(async () => {
   /* 8. Beim Start gilt die gespeicherte Akzentfarbe (Pink), die Leiste steht in der gespeicherten Folge und die App öffnet mit dem ersten Bereich darin, wenn Heute aus ist */
   const o2 = await oeffnen({ uhr: JETZT, daten: { S: { routines: [], running: null }, LY: {}, K, N, E: { akz: 'pink', reihe: ['training', 'gewicht'], weg: { heute: 1 } } } }), q = o2.page;
   const start = await q.evaluate(() => [document.documentElement.dataset.akz, [...document.querySelectorAll('.tabs-in .tab:not([hidden])')].map(b => b.textContent.trim()).join(' '), document.body.dataset.v].join(' | '));
-  P.ok('Start mit Pink, Leiste Training, Gewicht, Planer, Finanzen; ohne Heute öffnet Training (der erste)', start === 'pink | Training Gewicht Planer Finanzen | training', start);
+  P.ok('Start mit Pink, Leiste Training, Gesundheit, Planer, Finanzen; ohne Heute öffnet Training (der erste)', start === 'pink | Training Gesundheit Planer Finanzen | training', start);
   /* 12. v152: Statistik im Jahr wählbar (sein Wort: „Möglichkeit geben auf Wechseln der Statistik, z. B. Verbesserung Kurve … gleiches bei Cardio“).
      Gym: alle drei Einheiten im November → Rekorde 3 (siehe 4.); Verbesserung braucht zwei Monate für eine Kurve. Cardio: je ein Lauf im Oktober und November → Pace als Kurve. */
   const o4 = await oeffnen({ uhr: JETZT, daten: { S: { routines: [], running: null }, LY: {}, K, N, T: { runs: { r1: { d: '2026-10-05', m: 5000, s: 1500, hr: 150 }, r2: { d: '2026-11-10', m: 6000, s: 1740, hr: 148 } } } } }), q4 = o4.page;

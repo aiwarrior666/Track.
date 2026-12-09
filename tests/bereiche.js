@@ -25,7 +25,7 @@ lauf(async () => {
   const zu = async () => { await p.click('#es-close'); await p.waitForTimeout(60); };
 
   let s = await stand(), h = await heuteStand();
-  P.ok('am Anfang: fünf Bereiche in der Leiste, Zahnrad auf Heute, kein Plus', s.tabs === 'Heute Planer Gewicht Finanzen Training' && s.n === '5' && s.i === '0' && s.gear && !s.plus && s.leiste, JSON.stringify(s));
+  P.ok('am Anfang: fünf Bereiche in der Leiste, Zahnrad auf Heute, kein Plus', s.tabs === 'Heute Planer Gesundheit Finanzen Training' && s.n === '5' && s.i === '0' && s.gear && !s.plus && s.leiste, JSON.stringify(s));
   P.ok('Heute am Anfang: keine Schnell-Knöpfe und keine Notizen (seit v131/v132), fünf Zeilen, keine Punkte für Wiegen und Training (seit v135 nur Termine)', h.quick === '' && !h.notiz && h.ovs === 'Gewicht Finanzen Laufen Arbeit Uni' && h.punkte === '', JSON.stringify(h));
 
   await einstellungen(p);
@@ -40,13 +40,13 @@ lauf(async () => {
       start: [...document.querySelectorAll('#es-body [data-h="start"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' ') })));
   };
   let e = await es();
-  P.ok('Einstellungen: sechs Schalter, alle an, keiner gesperrt', e.ber === 'Heute:an Planer:an Gewicht:an Finanzen:an Gym:an Cardio:an', e.ber);
+  P.ok('Einstellungen: sechs Schalter, alle an, keiner gesperrt', e.ber === 'Heute:an Planer:an Gesundheit:an Finanzen:an Gym:an Cardio:an', e.ber);
 
   // --- Cardio aus: Training heißt Gym, kein Umschalter ---
   await schalter('cardio');
   e = await es(); s = await stand();
   P.ok('Cardio aus: gespeichert (E.weg.cardio), Leiste hat weiter fünf Knöpfe, der letzte heißt Gym; Start nennt Gym, „Auf Heute zeigen“ ohne Laufen (seit v234 nur Läufe auf Heute)',
-    (await gespeichert(p)).E.weg.cardio === 1 && s.tabs === 'Heute Planer Gewicht Finanzen Gym' && s.n === '5' && e.start === 'Heute* Planer Gewicht Finanzen Gym' && e.ov === 'Gewicht Finanzen Arbeit Uni', JSON.stringify([s, e]));
+    (await gespeichert(p)).E.weg.cardio === 1 && s.tabs === 'Heute Planer Gesundheit Finanzen Gym' && s.n === '5' && e.start === 'Heute* Planer Gesundheit Finanzen Gym' && e.ov === 'Gewicht Finanzen Arbeit Uni', JSON.stringify([s, e]));
   await zu(); h = await heuteStand();
   /* Übersicht: eine Einheit in diesem Monat → „1 Einheit“; in der Wochenleiste auf Heute stehen seit v135 nur Termine */
   P.ok('Heute ohne Cardio: keine Zeile Laufen und keine für Gym (seit v234 nur Läufe auf Heute)', h.ovs === 'Gewicht Finanzen Arbeit Uni' && h.punkte === '', JSON.stringify(h));
@@ -57,7 +57,7 @@ lauf(async () => {
   await einstellungen(p); await schalter('gewicht'); await schalter('haushalt'); await schalter('routinen');
   e = await es(); s = await stand();
   /* Linse: Heute ist der erste von zwei Knöpfen → Platz 0 */
-  P.ok('drei weitere aus: Leiste zeigt Heute und Gym (--n 2), Start bietet nur diese, „Auf Heute zeigen“ leer', s.tabs === 'Heute Gym' && s.n === '2' && s.i === '0' && e.start === 'Heute* Gym' && e.ov === '' && e.ber === 'Heute:an Planer:aus Gewicht:aus Finanzen:aus Gym:an Cardio:aus', JSON.stringify([s, e]));
+  P.ok('drei weitere aus: Leiste zeigt Heute und Gym (--n 2), Start bietet nur diese, „Auf Heute zeigen“ leer', s.tabs === 'Heute Gym' && s.n === '2' && s.i === '0' && e.start === 'Heute* Gym' && e.ov === '' && e.ber === 'Heute:an Planer:aus Gesundheit:aus Finanzen:aus Gym:an Cardio:aus', JSON.stringify([s, e]));
   await zu(); h = await heuteStand();
   P.ok('Heute: kein Plus, keine Notiz, keine Zeile (Gym steht seit v234 nicht auf Heute), kein Punkt', h.quick === '' && !h.notiz && h.ovs === '' && h.punkte === '', JSON.stringify(h));
   await p.click('#v-heute [data-h="mode"][data-v="week"]');
@@ -70,7 +70,7 @@ lauf(async () => {
   // --- Heute aus: nur noch Gym, keine Leiste, Zahnrad im Gym ---
   await einstellungen(p); await schalter('heute'); await p.waitForTimeout(60);
   e = await es(); s = await stand();
-  P.ok('Heute aus: nur Gym bleibt, sein Schalter ist gesperrt; kein Abschnitt Start, kein „Auf Heute zeigen“', e.ber === 'Heute:aus Planer:aus Gewicht:aus Finanzen:aus Gym:an! Cardio:aus' && e.titel === 'Darstellung | Bereiche | Gym' && e.start === '' && e.ov === '', JSON.stringify(e));
+  P.ok('Heute aus: nur Gym bleibt, sein Schalter ist gesperrt; kein Abschnitt Start, kein „Auf Heute zeigen“', e.ber === 'Heute:aus Planer:aus Gesundheit:aus Finanzen:aus Gym:an! Cardio:aus' && e.titel === 'Darstellung | Bereiche | Gym' && e.start === '' && e.ov === '', JSON.stringify(e));
   P.ok('dahinter steht jetzt Gym: keine Leiste, Titel „Gym.“, nur das Zahnrad', !s.leiste && s.v === 'training' && s.titel === 'Gym.' && s.gear && !s.plus && await p.evaluate(() => document.body.classList.contains('solo') && !document.querySelector('#v-training').hidden && document.querySelector('#v-heute').hidden), JSON.stringify(s));
   await p.click('#esheet [data-h="ber"][data-v="kraft"]', { force: true }).catch(() => {});
   P.ok('der letzte Bereich lässt sich nicht abschalten', (await gespeichert(p)).E.weg.kraft == null && (await es()).ber.includes('Gym:an!'));
@@ -95,7 +95,7 @@ lauf(async () => {
   P.ok('ohne Gym fehlt die Seite „Gym“ (Empfehlung je Satz) in den Einstellungen, „Cardio“ bleibt', (await es()).titel === 'Darstellung | Bereiche | Cardio', (await es()).titel);
   for (const k of ['heute', 'routinen', 'gewicht', 'haushalt', 'kraft']) await schalter(k);
   e = await es(); s = await stand();
-  P.ok('alles wieder an: fünf Bereiche, sechs Schalter an, der Merker ist leer', s.tabs === 'Heute Planer Gewicht Finanzen Training' && s.n === '5' && s.leiste && e.ber === 'Heute:an Planer:an Gewicht:an Finanzen:an Gym:an Cardio:an' && Object.keys((await gespeichert(p)).E.weg).length === 0, JSON.stringify([s, e]));
+  P.ok('alles wieder an: fünf Bereiche, sechs Schalter an, der Merker ist leer', s.tabs === 'Heute Planer Gesundheit Finanzen Training' && s.n === '5' && s.leiste && e.ber === 'Heute:an Planer:an Gesundheit:an Finanzen:an Gym:an Cardio:an' && Object.keys((await gespeichert(p)).E.weg).length === 0, JSON.stringify([s, e]));
   /* Man stand in Training (vierter … fünfter Knopf): Die Linse sitzt wieder auf Platz 4 */
   P.ok('die Linse sitzt auf dem Knopf des offenen Bereichs (Training, Platz 4)', s.i === '4' && s.v === 'training', JSON.stringify(s));
   await zu();
@@ -107,7 +107,7 @@ lauf(async () => {
   P.ok('eingelesen: Gewicht und Finanzen sind aus der Leiste', s.tabs === 'Heute Planer Training' && s.n === '3', JSON.stringify(s));
   await p.setInputFiles('#bk-file', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'takt', v: 1, E: { weg: { heute: 1, routinen: 1, gewicht: 1, haushalt: 1, kraft: 1, cardio: 1 } } })) });
   await p.waitForTimeout(200); s = await stand();
-  P.ok('eine Datei, die alle Bereiche abschaltet, schaltet keinen ab', s.tabs === 'Heute Planer Gewicht Finanzen Training', JSON.stringify(s));
+  P.ok('eine Datei, die alle Bereiche abschaltet, schaltet keinen ab', s.tabs === 'Heute Planer Gesundheit Finanzen Training', JSON.stringify(s));
 
   // --- 320 px: zwei Bereiche, die Kapsel ist schmaler als der Bildschirm und steht mittig ---
   const k = await oeffnen({ breite: 390, daten: Object.assign(daten(), { E: { weg: { routinen: 1, gewicht: 1, haushalt: 1 } } }) });
