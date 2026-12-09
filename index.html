@@ -5440,9 +5440,10 @@ function normN(o) {
     if (pf.nd && typeof pf.nd === 'object') for (const id in pf.nd) if (isKey(pf.nd[id]) && pf.nd[id] >= alt14) out.pf.nd[id] = pf.nd[id];
     if (pf.nk && typeof pf.nk === 'object') for (const id in pf.nk) if (out.pf.nd[id] && (pf.nk[id] === 'uni' || pf.nk[id] === 'prom')) out.pf.nk[id] = pf.nk[id];
   }
-  /* cl (v240): je Notiz aus einem Plan von Claude der Tag dieses Plans, auch nachdem sie abgehakt oder gelöscht ist: So kommt sie mit dem nächsten Abruf nicht wieder (planNeu). Nur die letzten 30 Tage. */
+  /* cl (v240): je Notiz aus einem Plan von Claude { d Tag des Plans, x Text, wie Claude ihn zuletzt schrieb }, auch nachdem sie abgehakt oder gelöscht ist:
+     So kommt dieselbe Aufgabe mit dem nächsten Abruf nicht wieder (planNeu). Bleibt, solange die Notiz steht, sonst 30 Tage (Prüf-Agent 9.12.: vorher fiel er nach 30 Tagen auch bei offener Notiz weg). */
   const cl = o && o.cl, alt30 = keyOf(addDays(new Date(), -30));
-  if (cl && typeof cl === 'object') for (const id in cl) if (isKey(cl[id]) && cl[id] >= alt30) out.cl[id] = cl[id];
+  if (cl && typeof cl === 'object') for (const id in cl) { const c = cl[id]; if (c && typeof c === 'object' && isKey(c.d) && typeof c.x === 'string' && (c.d >= alt30 || out.notes[id])) out.cl[id] = { d: c.d, x: c.x.slice(0, 330) }; }
   return out;
 }
 const ndoc = patchDoc(() => N, v => { N = normN(v); });
@@ -7916,7 +7917,8 @@ function svStatus() {
 /* Rückweg (v240): Claude legt seinen Tagesplan als Dokument „track-plan“ ab: { tag, aufgaben: [{ id, text, k ('uni', 'prom' oder leer), zeit (wahlweise, z. B. „9:00“) }] }.
    Die iPhone-App holt es bei jedem Öffnen und Zurückkommen (wie lernuhr-heute) und ruft TrackHuelle.plan({ verbunden, status, doc }). Daraus werden Notizen mit Deadline am Tag des Plans,
    mit dem Funken als Zeichen; Lernaufgaben gleich Uni oder Promotion zugeordnet. Regeln (meine Entscheidung, Aufgabe 9.12.: „entscheide selbst“; seine Hand geht immer vor):
-   - Kennung der Notiz „cl“ + id der Aufgabe. N.cl merkt sich jede angelegte (30 Tage): Abgehakt oder von ihm gelöscht kommt sie mit dem nächsten Abruf nicht wieder.
+   - Kennung der Notiz „cl“ + id der Aufgabe. N.cl merkt sich jede angelegte mit ihrem Text: Abgehakt oder von ihm gelöscht kommt dieselbe Aufgabe (gleiche id, gleicher Text) nicht wieder;
+     eine andere Aufgabe unter einer schon benutzten id (Claude zählt je Plan neu, Aufgaben ohne id hängen an ihrer Stelle) wird neu angelegt (Prüf-Agent 9.12.).
    - Steht sie noch so da, wie Claude sie schrieb (cl 1), übernimmt sie Text, Tag und Zuordnung eines neuen Plans; fehlt sie darin, verschwindet sie (der neue Plan ersetzt den alten,
      Claude übernimmt Offenes mit derselben id, so steht es in der Anleitung „Tag planen“).
    - Hat er sie geändert (cl 2, noteSave), rührt kein Plan sie mehr an. Eine gerade offene Notiz bleibt auch unberührt.
@@ -7934,8 +7936,12 @@ function planNeu(o) {
     ids[id] = 1;
     const zeit = String(a.zeit == null ? '' : a.zeit).trim().slice(0, 20), x = (zeit ? zeit + ' ' : '') + text, k = a.k === 'uni' || a.k === 'prom' ? a.k : null, alt = N.notes[id];
     if (id === offen) return;
-    if (!N.cl[id]) { p.notes[id] = { x, f: '', c: jetzt + n, m: jetzt, d: i.tag, k, cl: 1 }; p.cl[id] = i.tag; }
-    else if (alt && alt.cl === 1 && (alt.x !== x || alt.d !== i.tag || (alt.k || null) !== k)) { p.notes[id] = { x, m: jetzt, d: i.tag, k }; p.cl[id] = i.tag; }
+    if (alt) {   // steht noch: nur unberührt übernimmt sie den neuen Plan; eine geänderte (cl 2) oder eine eigene mit dieser Kennung bleibt
+      if (alt.cl === 1 && (alt.x !== x || alt.d !== i.tag || (alt.k || null) !== k)) { p.notes[id] = { x, m: jetzt, d: i.tag, k }; p.cl[id] = { d: i.tag, x }; }
+      return;
+    }
+    if (N.cl[id] && N.cl[id].x === x) return;   // abgehakt oder gelöscht: dieselbe Aufgabe kommt nicht wieder
+    p.notes[id] = { x, f: '', c: jetzt + n, m: jetzt, d: i.tag, k, cl: 1 }; p.cl[id] = { d: i.tag, x };
   });
   /* Nicht mehr im Plan und unberührt: weg, und vergessen, damit ein späterer Plan sie wieder bringen kann */
   noteList().forEach(x => { if (x.cl === 1 && N.cl[x.id] && !ids[x.id] && x.id !== offen) { p.notes[x.id] = null; p.cl[x.id] = null; } });

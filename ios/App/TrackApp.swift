@@ -237,6 +237,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         } else if art == "serverSchluessel" {
             // Schlüssel des Servers aus den Einstellungen (ab 3.3): in den Schlüsselbund, dann gleich holen; leer heißt trennen
             Lernplan.shared.setzen(inhalt["s"] as? String ?? "")
+            Hochladen.shared.vergessen()
             lernplanHolen()
         } else if art == "terminAn" {
             // Der Nutzer hat in der Web-App „Termin“ angetippt oder den Kalender eingeschaltet: Jetzt fragt iOS (nur beim ersten Mal)

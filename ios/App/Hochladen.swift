@@ -109,6 +109,11 @@ final class Hochladen {
         }
     }
 
+    /// Neuer Schlüssel (oder getrennt): Prüfsummen und Stand vergessen, damit beim nächsten Mal alles hinausgeht, auch auf einen neuen oder geleerten Server (Prüf-Agent 9.12.)
+    func vergessen() {
+        reihe.async { for k in [self.summen, self.zuletzt, self.status] { UserDefaults.standard.removeObject(forKey: k) } }
+    }
+
     // MARK: Hintergrund-Aktualisierung von iOS
 
     /// Muss vor dem Ende des Starts angemeldet sein (AppDelegat). Die Kennung steht in Info/App.plist unter BGTaskSchedulerPermittedIdentifiers.
@@ -155,7 +160,7 @@ final class Hochladen {
         let alt = (try? JSONSerialization.data(withJSONObject: koerper["tage"] ?? [])) ?? Data()
         guard let neu = try? JSONSerialization.data(withJSONObject: tage), neu != alt else { return }
         koerper["tage"] = tage
-        let form = DateFormatter(); form.dateFormat = "yyyy-MM-dd HH:mm"
+        let form = DateFormatter(); form.locale = Locale(identifier: "en_US_POSIX"); form.dateFormat = "yyyy-MM-dd HH:mm"
         koerper["aus_health"] = form.string(from: Date())
         heute["koerper"] = koerper
         guard let text = try? JSONSerialization.data(withJSONObject: heute, options: [.sortedKeys]), text.count < 1_000_000 else { return }

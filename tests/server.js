@@ -106,13 +106,28 @@ lauf(async () => {
     /* Neu laden: Zeichen und Merker bleiben (normN), die Notiz von Claude zählt im Stand fürs Widget */
     await page.reload(); await page.waitForTimeout(400);
     const g = await gespeichert(page);
-    p.ok('nach dem Neuladen: cl und N.cl erhalten', g.N.notes.cla1.cl === 1 && g.N.notes.cla2.cl === 2 && g.N.cl.cla3 === TK);
+    p.ok('nach dem Neuladen: cl und N.cl erhalten', g.N.notes.cla1.cl === 1 && g.N.notes.cla2.cl === 2 && g.N.cl.cla3.x === 'Einkaufen');
     /* Gerade offene Notiz: bleibt unberührt */
     await bereich(page, 'routinen'); await kurz(page);
     await page.click('#v-routinen [data-n="note"][data-id="cla1"]'); await kurz(page);
     await plan('2026-12-10', [{ id: 'a9', text: 'Anderes' }]);
     p.ok('offene Notiz bleibt, während das Blatt offen ist', !!(await notes()).cla1);
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await kurz(page);
+    /* Dieselbe id mit anderem Text (Claude zählt je Plan neu): eine neue Aufgabe, auch wenn die alte abgehakt ist */
+    await plan('2026-12-10', [{ id: 'a1', text: 'EBM Kapitel 3', k: 'uni' }, { id: 'a3', text: 'Wäsche' }]);
+    gleich('abgehakte id mit neuem Text: neu angelegt', (await notes()).cla3, ['Wäsche', '2026-12-10', '', 1]);
     p.ok('keine Fehler (Plan)', !fehler.length, fehler.join());
+    await browser.close();
+  }
+
+  /* 3. Merker: alt und ohne Notiz fällt weg, alt mit noch stehender Notiz bleibt (sonst überschriebe ein späterer Plan seine geänderte Notiz) */
+  {
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, N: { folders: {}, tasks: {}, notes: { clb: { x: 'Seine Fassung', c: 1, m: 1, cl: 2 } },
+      cl: { cla: { d: '2026-10-01', x: 'weg' }, clb: { d: '2026-10-01', x: 'Claudes Fassung' }, clc: { d: '2026-12-01', x: 'frisch' }, kaputt: '2026-12-01' } } } });
+    await page.evaluate(o => window.TrackHuelle.plan(o), PLAN(TK, [{ id: 'b', text: 'Claudes Fassung' }, { id: 'n', text: 'Neu' }])); await kurz(page);   // speichert (neue Notiz), also normN
+    gleich('Merker nach dem Laden', (await gespeichert(page)).N.cl, { clb: { d: '2026-10-01', x: 'Claudes Fassung' }, clc: { d: '2026-12-01', x: 'frisch' }, cln: { d: TK, x: 'Neu' } });
+    gleich('seine geänderte Notiz bleibt seine', (await gespeichert(page)).N.notes.clb, { x: 'Seine Fassung', f: '', c: 1, m: 1, cl: 2 });
+    p.ok('keine Fehler (Merker)', !fehler.length, fehler.join());
     await browser.close();
   }
 

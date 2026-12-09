@@ -222,7 +222,8 @@ final class Gesundheit {
         koerper(tage: voll ? 14 : 366) { liste in
             if let liste {
                 sperre.lock(); aus["kp"] = liste; sperre.unlock()
-                if !voll { UserDefaults.standard.set(true, forKey: self.koerperVoll) }
+                // Erst gemerkt, wenn etwas kam: Erlaubt er Schlaf und HRV später, kommt dann noch das ganze Jahr (Prüf-Agent 9.12.)
+                if !voll && !liste.isEmpty { UserDefaults.standard.set(true, forKey: self.koerperVoll) }
             }
             gruppe.leave()
         }
@@ -244,7 +245,7 @@ final class Gesundheit {
     /// Selbsttest: 22:00–23:30, 23:00–6:00 und 6:30–7:00 sind 510 Minuten (die Überlappung zählt einmal), eine Spanne ohne Länge zählt nicht
     static func schlafPruefung() -> String {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000), h = { (x: Double) in t0.addingTimeInterval(x * 3600) }
-        return String(Int(schlafMinuten([(h(1), h(9)), (h(0), h(1.5)), (h(8.5), h(9)), (h(9), h(9)), (h(-1), h(-2))])))
+        return String(Int(schlafMinuten([(h(1), h(8)), (h(0), h(1.5)), (h(8.5), h(9)), (h(9), h(9)), (h(-1), h(-2))])))
     }
 
     /// Je Tag der letzten `tage` Tage (mit heute): { d, sl Schlaf in Minuten, hv HRV in ms (SDNN, Mittel des Tages), rp Ruhepuls }; nur Tage mit mindestens einem Wert.
