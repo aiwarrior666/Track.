@@ -25,11 +25,10 @@ struct Quelle: TimelineProvider {
 
 struct NotizenWidgetAnsicht: View {
     @Environment(\.widgetFamily) private var groesse
-    @Environment(\.colorScheme) private var schema
     let eintrag: Eintrag
 
     var body: some View {
-        let f = Farben(dunkel: schema == .dark)
+        let f = Farben(dunkel: true)   // ab 3.6 immer dunkel wie im Simulator (sein Wort 9.12.: „dunkel wie im Simulator“)
         Group {
             if groesse == .accessoryRectangular || groesse == .accessoryCircular {
                 // Sperrbildschirm (ab 2.0)
@@ -40,6 +39,7 @@ struct NotizenWidgetAnsicht: View {
                 NotizenAnsicht(notizen: stand.nz ?? [], zeilen: groesse == .systemLarge ? 9 : 3, knoepfe: groesse != .systemSmall, f: f)
                     // Ab 1.5: Ein Tipp neben Kreis und Knöpfe öffnet den Planer bei den Notizen (auf Heute stehen seit v132 keine mehr)
                     .widgetURL(URL(string: "trackpunkt://neu/notizen"))
+                    .environment(\.colorScheme, .dark)
             } else {
                 Leer(f: f)
             }
@@ -59,16 +59,15 @@ struct NotizenWidget: Widget {
 
 struct UeberblickWidgetAnsicht: View {
     @Environment(\.widgetFamily) private var groesse
-    @Environment(\.colorScheme) private var schema
     let eintrag: Eintrag
 
     var body: some View {
-        let f = Farben(dunkel: schema == .dark)
+        let f = Farben(dunkel: true)   // ab 3.6 immer dunkel wie im Simulator (sein Wort 9.12.: „dunkel wie im Simulator“)
         // „heute dran“ oder „heute erledigt“ gilt nur am Tag des Stands: Ist er von gestern, fehlt die Zeile Gym, bis die App wieder offen war
         let heute = eintrag.stand?.tage.first?.d == Ablage.tag(eintrag.date)
         let zahlen = (eintrag.stand?.zahlen ?? []).filter { heute || $0.b != "training" }
         Group {
-            if groesse == .accessoryRectangular { UeberblickSperr(zahlen: zahlen) } else { UeberblickAnsicht(zahlen: zahlen, klein: groesse == .systemSmall, f: f) }
+            if groesse == .accessoryRectangular { UeberblickSperr(zahlen: zahlen) } else { UeberblickAnsicht(zahlen: zahlen, klein: groesse == .systemSmall, f: f).environment(\.colorScheme, .dark) }
         }
         .containerBackground(for: .widget) { WidgetGrund(f: f) }
     }
@@ -114,12 +113,12 @@ struct TagQuelle: TimelineProvider {
 }
 
 struct TagWidgetAnsicht: View {
-    @Environment(\.colorScheme) private var schema
     let eintrag: TagEintrag
 
     var body: some View {
-        let f = Farben(dunkel: schema == .dark)
+        let f = Farben(dunkel: true)   // ab 3.6 immer dunkel wie im Simulator (sein Wort 9.12.: „dunkel wie im Simulator“)
         TagAnsicht(notizen: eintrag.stand?.nz ?? [], termine: eintrag.termine, jetzt: eintrag.date, f: f, pflichten: eintrag.stand.flatMap { Ablage.heutig($0, eintrag.date) })
+            .environment(\.colorScheme, .dark)
             .containerBackground(for: .widget) { WidgetGrund(f: f) }
     }
 }
@@ -135,13 +134,13 @@ struct TagWidget: Widget {
 
 /// Widget „Pflichten“ (ab 3.1, v236): Stand der Pflichten des Tages, abhaken ohne die App. Dieselbe Quelle wie „Notizen“ (neu um Mitternacht und nach jedem Stand).
 struct PflichtenWidgetAnsicht: View {
-    @Environment(\.colorScheme) private var schema
     let eintrag: Eintrag
 
     var body: some View {
-        let f = Farben(dunkel: schema == .dark)
+        let f = Farben(dunkel: true)   // ab 3.6 immer dunkel wie im Simulator (sein Wort 9.12.: „dunkel wie im Simulator“)
         PflichtenAnsicht(stand: eintrag.stand, jetzt: eintrag.date, f: f)
             .widgetURL(URL(string: "trackpunkt://neu/heute"))
+            .environment(\.colorScheme, .dark)
             .containerBackground(for: .widget) { WidgetGrund(f: f) }
     }
 }
