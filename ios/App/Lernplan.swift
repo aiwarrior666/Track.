@@ -10,6 +10,7 @@ final class Lernplan {
     private let dienst = "de.trackapp.track.server"
     private let adresse = URL(string: "https://server.ab-daten.workers.dev/daten/lernuhr-heute")!
     private var laeuft = false
+    private var runde = 0     // zählt jede Änderung des Schlüssels: eine Antwort von vorher wird verworfen und neu geholt
 
     private var frage: [String: Any] { [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: dienst, kSecAttrAccount as String: "schluessel"] }
 
@@ -22,6 +23,7 @@ final class Lernplan {
 
     /// Neuer Schlüssel aus den Einstellungen; leer heißt trennen
     func setzen(_ s: String) {
+        runde += 1
         SecItemDelete(frage as CFDictionary)
         let rein = s.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !rein.isEmpty, let d = rein.data(using: .utf8) else { return }
@@ -34,13 +36,18 @@ final class Lernplan {
         guard let s = schluessel() else { return dann(["verbunden": false]) }
         guard !laeuft else { return }
         laeuft = true
+        let meine = runde
         var r = URLRequest(url: adresse, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         r.setValue("Bearer " + s, forHTTPHeaderField: "Authorization")
         URLSession.shared.dataTask(with: r) { daten, antwort, _ in
             let code = (antwort as? HTTPURLResponse)?.statusCode ?? 0
             var aus: [String: Any] = ["verbunden": true, "status": code]
             if code == 200, let daten, let o = try? JSONSerialization.jsonObject(with: daten) as? [String: Any] { aus["doc"] = o }
-            DispatchQueue.main.async { self.laeuft = false; dann(aus) }
+            DispatchQueue.main.async {
+                self.laeuft = false
+                if meine != self.runde { return self.holen(dann) }   // während der Abfrage verbunden oder getrennt
+                dann(aus)
+            }
         }.resume()
     }
 }

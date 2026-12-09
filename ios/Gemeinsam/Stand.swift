@@ -209,7 +209,9 @@ enum Ablage {
     static func notizWeg(_ id: String) {
         if id.hasPrefix("neu-") { erledigt([String(id.dropFirst(4))]) } else { vormerken(["art": "notizWeg", "nid": id]) }
         standAendern { s in
-            let notiz = s.nz?.first(where: { $0.id == id }), frist = notiz?.k == nil ? notiz?.d : nil
+            let notiz = s.nz?.first(where: { $0.id == id })
+            let beiPflicht = notiz?.k.map { k in s.pf?.l.contains { $0.id == k || $0.a == k } ?? false } ?? false
+            let frist = beiPflicht ? nil : notiz?.d   // Notiz von Uni oder Promotion (ab 3.3) zählt nicht bei den To-dos
             s.nz = (s.nz ?? []).filter { $0.id != id }
             if let f = frist, var l = s.fristen, let j = l.firstIndex(of: f) { l.remove(at: j); s.fristen = l }
             let heute = tag(Date())
@@ -237,6 +239,7 @@ enum Ablage {
             var y = x
             let gilt = x.w & bit != 0 && !(x.a == "todo" && offen == 0)
             y.v = gilt ? 0 : nil; y.n = x.a == "todo" && gilt ? 0 : nil; y.g = x.a == "todo" && gilt ? offen : nil
+            if x.a == "uni" || x.a == "prom" { y.a = "" }   // ab 3.3: ohne den Plan von heute von Hand, bis die App offen war
             return y
         }
         return mitSchnitt(Stand.Pflichten(d: heute, w: 0, l: l))

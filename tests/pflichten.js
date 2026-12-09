@@ -200,6 +200,8 @@ lauf(async () => {
     gleich('Plan ohne Doktorarbeit: Promotion fällt weg', await linie(page), 'Uni 1/2=0.5 | To-dos 0/1=0');
     await page.reload(); await page.waitForTimeout(400);
     gleich('nach dem Neuladen: Plan gemerkt', await linie(page), 'Uni 1/2=0.5 | To-dos 0/1=0');
+    await page.evaluate(p => window.TrackHuelle.lernplan(p), plan(TK, [])); await kurz(page);
+    gleich('leerer Plan von heute (Tag ohne Plan in der Lernuhr): von Hand', await linie(page), 'Uni 1/1=1* | Promotion=0 | To-dos 0/1=0');
     await page.evaluate(p => window.TrackHuelle.lernplan(p), plan('2026-12-08', AUF)); await kurz(page);
     gleich('Plan von gestern zählt nicht: Uni aus der Notiz, Promotion von Hand', await linie(page), 'Uni 1/1=1* | Promotion=0 | To-dos 0/1=0');
     await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: true, status: 0 })); await kurz(page);
@@ -225,10 +227,23 @@ lauf(async () => {
     p.ok('Promotion zugeordnet und gespeichert', (await kchips()) === 'Uni Promotion*' && (await gespeichert(page)).N.notes.t1.k === 'prom');
     await page.click('#n-k .chip[aria-pressed="true"]'); await kurz(page);
     p.ok('zweiter Tipp nimmt die Zuordnung weg', (await kchips()) === 'Uni Promotion' && !(await gespeichert(page)).N.notes.t1.k);
+    await page.click('#n-k [data-nk="prom"]'); await page.click('#n-done'); await kurz(page);
+    /* Pflicht Promotion gelöscht: die Notiz zählt bei den To-dos, im Blatt bleibt ihr Chip zum Wegnehmen; ohne Uni und Promotion keine Reihe */
+    await einstSeite(page, 'heute');
+    await page.click('#es-pf .pf-e[data-id="prom"] .pf-x'); await kurz(page);
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(page, 'heute'); await kurz(page);
+    gleich('Notiz der gelöschten Promotion zählt bei den To-dos', (await linie(page)).split(' | ').pop(), 'To-dos 0/1=0');
+    await bereich(page, 'routinen'); await page.click('#v-routinen [data-n="note"][data-id="t1"]'); await kurz(page);
+    gleich('Blatt: Chip der gelöschten Pflicht bleibt', await kchips(), 'Uni Promotion*');
     await page.click('#n-done'); await kurz(page);
+    await einstSeite(page, 'heute'); await page.click('#es-pf .pf-e[data-id="uni"] .pf-x'); await kurz(page);
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(page, 'routinen');
+    await page.click('#v-routinen [data-n="newnote"]'); await kurz(page);
+    p.ok('ohne Uni und Promotion: keine Reihe im Blatt', await page.evaluate(() => { const k = document.querySelector('#n-k'); return k.hidden && getComputedStyle(k).display === 'none'; }));
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await kurz(page);
     /* Eingang aus dem Widget: Uni von Hand abhaken geht nur ohne Lernuhr (sonst zählt die Lernuhr) */
     await page.evaluate(() => window.TrackHuelle.eingang([{ id: 'w1', art: 'pflicht', pid: 'prom', d: '2026-12-09', an: true }])); await kurz(page);
-    p.ok('Widget: Promotion von Hand abgehakt', (await gespeichert(page)).N.pf.d[TK].prom === 1);
+    p.ok('Widget: Promotion (gelöscht) nicht mehr abhakbar', !((await gespeichert(page)).N.pf.d[TK] || {}).prom);
     p.ok('keine Fehler (Lernuhr)', !fehler.length, fehler.join());
     await browser.close();
   }
