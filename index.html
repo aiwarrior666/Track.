@@ -7846,8 +7846,8 @@ function nSVG(pts, band, aus, w, achse, hl, dom) {
   g += aus.map(i => '<circle class="nk-a" cx="' + f(xy[i][0]) + '" cy="' + f(xy[i][1]) + '" r="3"/>').join('');
   const snap = aus.length ? ' data-snap="' + aus.map(i => f(xy[i][0])).join(',') + '"' : '';   // Tipp in der Nähe eines Ausreißers zeigt ihn (scrubShow)
   let frei = -1e9;   // Beschriftung unten ohne Überlappung (rund 34 Einheiten je Text)
-  achse.forEach((q, i) => { const x = X(q[0]), an = i === 0 ? 'start' : i === achse.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x : an === 'end' ? x - 34 : x - 17;
-    if (l0 < frei || (an === 'middle' && x > VW - R - 50)) return; frei = l0 + 40; g += '<text x="' + f(an === 'start' ? L : an === 'end' ? VW - R : x) + '" y="' + (VH - 6) + '" text-anchor="' + an + '">' + q[1] + '</text>'; });
+  achse.forEach((q, i) => { const x = X(q[0]), an = i === 0 ? 'start' : i === achse.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x : an === 'end' ? VW - 46 : x - 17;
+    if (l0 < frei || (an === 'middle' && x > VW - 62)) return; frei = l0 + 40; g += '<text x="' + f(an === 'start' ? L : an === 'end' ? VW - 12 : x) + '" y="' + (VH - 6) + '" text-anchor="' + an + '">' + q[1] + '</text>'; });
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + w.n + '"' + scrubAttr(xy.map((q, i) => [q[0], q[1], pts[i][2]]), 'nk') + snap + '>' + g + '</svg>';
 }
 /* Achse einer Nacht: Beginn, volle zwei Stunden dazwischen, Ende */
