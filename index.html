@@ -2013,7 +2013,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v248</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v249</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -8530,9 +8530,10 @@ if (HUELLE) window.addEventListener('pagehide', sJetzt);
    Die Web-App baut kleine Dokumente als fertigen Text, die iPhone-App legt sie ab und lädt sie beim Verlassen der App und über die Hintergrund-Aktualisierung von iOS
    auf seinen Server (PUT /daten/<name>, mit dem Schlüssel aus ihrem Schlüsselbund). Einen Text, der sich seit dem letzten gelungenen Hochladen nicht geändert hat, lädt sie nicht noch einmal:
    Darum stehen in den Verläufen keine Uhrzeit und nichts, was sich von selbst ändert. Finanzen bleiben draußen (sein Wort).
-   - track-heute: alles für den Tag (Pflichten, offene Notizen, Termine der nächsten sieben Tage, Lernuhr, letzte Trainings, Körperwerte); bei jedem Verlassen neu.
+   - track-heute: alles für den Tag (Pflichten, offene Notizen, Termine der nächsten 90 Tage, Lernuhr, letzte Trainings, Körperwerte); bei jedem Verlassen neu.
    - track-gym (je Einheit eine Zeile), track-laeufe (je Lauf eine Zeile), track-koerper (je Tag Gewicht, Schlaf, HRV, Ruhepuls, VO2max): alles von Anfang an.
    Gibt es nur in der iPhone-App ab 3.5 (info meldet server) und mit verbundenem Schlüssel (lp.v, Einstellungen → Heute → Server). */
+const SV_TAGE = 90;   // Termine in track-heute: so viele Tage ab heute (v249, vorher 7)
 const svZeit = t => { const d = new Date(t); return keyOf(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const svR = (v, n) => typeof v === 'number' && isFinite(v) ? Math.round(v * Math.pow(10, n)) / Math.pow(10, n) : null;
 const svKm = m => svR(m / 1000, 2), svMin = s => svR(s / 60, 1);
@@ -8614,9 +8615,19 @@ function svHeute() {
         x.cl ? { von_claude: x.id.slice(2) } : {}, x.cl === 2 ? { von_aaron_geaendert: true } : {})) };
   }
   if (kalDa()) {
-    const te = [];
-    for (let i = 0; i < 7; i++) { const k = keyOf(addDays(heute, i)); kalAm(k).forEach(x => te.push(Object.assign({ tag: k, zeit: kalZeit(x, k), titel: hCut(x.t || 'Termin', 120) }, x.o ? { ort: hCut(x.o, 80) } : {}))); }
-    o.termine = te.slice(0, 80);
+    /* v249: 90 Tage statt 7, damit Claude Engpässe (Klausuren, Blockwochen) früh sieht. Kostet nichts: Die iPhone-App liefert ohnehin 13 Monate voraus, hier wird nur nachgeschlagen.
+       Ein Termin über mehrere Tage steht einmal da, am ersten Tag im Fenster, mit „bis“ (letzter Tag) statt an jedem Tag. */
+    const te = [], schon = new Set();
+    for (let i = 0; i < SV_TAGE; i++) {
+      const k = keyOf(addDays(heute, i));
+      kalAm(k).forEach(x => {
+        if (schon.has(x)) return;
+        schon.add(x);
+        const bis = kalBis(x), lang = bis > k, zeit = !lang ? kalZeit(x, k) : x.g ? 'ganztägig' : (kalVon(x) === k ? hm(x.s) : '') + '–' + hm(x.e);
+        te.push(Object.assign({ tag: k }, lang ? { bis } : {}, { zeit, titel: hCut(x.t || 'Termin', 120) }, x.o ? { ort: hCut(x.o, 80) } : {}));
+      });
+    }
+    o.termine = te.slice(0, 1000);   // voller Kalender (10 am Tag): rund 100 KB, Grenze des Servers 1 MB
   }
   if (lp.v && lp.doc) o.lernuhr = { tag: lp.doc.tag, aufgaben: lp.doc.aufgaben.map(x => Object.assign({ fach: x.f || '', fertig: x.e }, x.x ? { text: x.x } : {})) };
   if (istAn('kraft')) {

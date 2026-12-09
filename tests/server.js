@@ -29,7 +29,10 @@ lauf(async () => {
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     p.ok('ohne verbundenen Schlüssel: nichts hinaus', await zahlPosts(page) === 0);
     const s = new Date(2026, 11, 9, 14, 0).getTime();
-    await page.evaluate(s => window.TrackHuelle.termine({ recht: 'an', liste: [{ id: 't1', s, e: s + 5400000, t: 'Vorlesung EBM', o: 'Hörsaal 3' }] }), s);
+    const t = (j, m, d, h, mi) => new Date(j, m, d, h, mi).getTime();
+    await page.evaluate(l => window.TrackHuelle.termine({ recht: 'an', liste: l }), [{ id: 't1', s, e: s + 5400000, t: 'Vorlesung EBM', o: 'Hörsaal 3' },
+      { id: 't2', s: t(2026, 11, 7, 0, 0), e: t(2026, 11, 12, 0, 0), t: 'Frei', g: 1 }, { id: 't3', s: t(2026, 11, 10, 20, 0), e: t(2026, 11, 11, 9, 0), t: 'Nachtdienst' },
+      { id: 't4', s: t(2027, 1, 26, 9, 0), e: t(2027, 1, 26, 12, 0), t: 'OP-Woche Ende' }, { id: 't5', s: t(2027, 2, 20, 9, 0), e: t(2027, 2, 20, 10, 0), t: 'Zu weit' }]);
     await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09', stand: 1, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }, { fach: 'dr', fertig: false, text: 'Fragebogen' }] } } }));
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     const { m, o } = await docs(page);
@@ -40,7 +43,8 @@ lauf(async () => {
       woche: { erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, prozent: 100 }, { name: 'Promotion', prio: 2, prozent: 0 }, { name: 'To-dos', prio: 3, prozent: 0 }] },
       verlauf: [{ montag: '2026-12-07', erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, prozent: 100 }, { name: 'Promotion', prio: 2, prozent: 0 }, { name: 'To-dos', prio: 3, prozent: 0 }] }] });   // seit v242 gewichtet nach Prio (3, 2, 1), mit der Woche und ihrem Verlauf (ohne Vorwoche: die gab es vor v242 nicht)
     gleich('heute: Notizen, mit Deadline zuerst, Text in einer Zeile', h.notizen, { heute_erledigt: 0, offen: 3, liste: [{ text: 'Mail an Prof', deadline: '2026-12-08', prio: 3 }, { text: 'Folien mit zweiter Zeile', deadline: TK, prio: 3 }, { text: 'Irgendwann' }] });
-    gleich('heute: Termin mit Zeit und Ort', h.termine, [{ tag: TK, zeit: '14:00–15:30', titel: 'Vorlesung EBM', ort: 'Hörsaal 3' }]);
+    gleich('heute: Termine der nächsten 90 Tage, mehrtägige einmal mit „bis“', h.termine, [{ tag: TK, bis: '2026-12-11', zeit: 'ganztägig', titel: 'Frei' }, { tag: TK, zeit: '14:00–15:30', titel: 'Vorlesung EBM', ort: 'Hörsaal 3' },
+      { tag: '2026-12-10', bis: '2026-12-11', zeit: '20:00–09:00', titel: 'Nachtdienst' }, { tag: '2027-02-26', zeit: '09:00–12:00', titel: 'OP-Woche Ende' }]);   // v249: 90 Tage statt 7 (20.3. liegt außerhalb)
     gleich('heute: Lernuhr mit Text', h.lernuhr, { tag: TK, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }, { fach: 'dr', fertig: false, text: 'Fragebogen' }] });
     gleich('heute: Gym (nächste Einheit, letzte)', h.gym, { naechste_einheit: 'Beine A', einheiten: ['Torso A', 'Beine A'], diese_woche: 1, heute: false, letzte: [{ tag: '2026-12-07', einheit: 'Torso A', minuten: 60, uebungen: 2, saetze: 3 }] });
     gleich('heute: Laufen', h.laufen, { diese_woche_km: 5, monat_km: 5, letzte: [{ tag: '2026-12-08', km: 5, minuten: 25, tempo: '5:00', puls: 150, art: 'Zone 2' }] });
