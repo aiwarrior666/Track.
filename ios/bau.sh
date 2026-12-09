@@ -42,7 +42,7 @@ test "$(plutil -p Payload/Track.app/Info.plist | grep -c -E "UIFileSharingEnable
 # Kalender (1.3): Ohne diesen Text beendet iOS die App, sobald sie nach dem Zugriff fragt
 plutil -p Payload/Track.app/Info.plist | grep -q NSCalendarsFullAccessUsageDescription
 # 2.0: Live-Aktivität des Trainings und Health mit Gewicht (ohne die Texte beendet iOS die App beim Fragen)
-plutil -p Payload/Track.app/Info.plist | grep -q '"NSSupportsLiveActivities" => 1'
+plutil -p Payload/Track.app/Info.plist | grep -q -E '"NSSupportsLiveActivities" => (1|true)'  # neueres macOS schreibt true statt 1
 plutil -p Payload/Track.app/Info.plist | grep -q NSHealthUpdateUsageDescription
 # Name der App-Gruppe ist eingesetzt (keine Variable mehr), in den Freigaben und in der Info.plist
 codesign -d --entitlements - Payload/Track.app 2>&1 | grep -q "group.de.trackapp.track"
