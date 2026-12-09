@@ -573,6 +573,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Kurven der Nacht und der Nächte: wie die übrigen Graphen (.card.chart, .g-trend mit #g-schein, .g-area), die Farbe trägt die Linie */
 .nk-card{padding-top:12px;padding-bottom:6px}
 .nk-card + .figs{margin-top:8px}
+#ng-body .figs + .note{margin-top:8px}
 .nk-band{opacity:.07}
 .nk-p{fill:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
 .nk-a{fill:var(--danger);stroke:var(--surface-solid,var(--bg));stroke-width:1.5;vector-effect:non-scaling-stroke}
@@ -584,13 +585,13 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ph-svg .ph-v{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
 .ph-g0{fill:var(--ph0)} .ph-g1{fill:var(--ph1)} .ph-g2{fill:var(--ph2)} .ph-g3{fill:var(--ph3)}
 .ph-bar{display:flex;gap:2px;height:3px;margin:12px 12px 14px 0}
-.ph-bar i{border-radius:1.5px;min-width:2px;box-shadow:0 0 8px color-mix(in srgb,var(--c) 55%,transparent);background:var(--c)}
+.ph-bar i{border-radius:1.5px;min-width:2px;background:var(--c)}   /* ohne Schein (v244, sein Wort 9.12.: „Schlaf ohne Glow, immer nur Linien von Graphen“) */
 .ph-l{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding-right:12px}
 .ph-l div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ph-l span{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--muted)}
 .ph-l span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent)}
-.ph-l span em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:12px;letter-spacing:-.01em}
-.ph-l b{font-family:var(--mono);font-weight:400;font-size:20px;letter-spacing:-.02em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph-l span em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:12px;letter-spacing:-.01em;word-spacing:-.35em}
+.ph-l b{font-family:var(--mono);font-weight:400;font-size:20px;letter-spacing:-.02em;word-spacing:-.4em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ph-l b small{font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);margin:0 4px 0 3px;word-spacing:normal}
 .ng-sub{margin:-4px 0 10px}
 .pf-st{cursor:default}
@@ -7533,12 +7534,15 @@ toastEl.lastElementChild.addEventListener('click', () => {
 function scrubAttr(a, cls) { return ' class="scrub' + (cls ? ' ' + cls : '') + '" data-pts="' + esc(JSON.stringify(a.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, p[2]]))) + '"'; }
 let scrubOn = null;
 let scrubSel = null;   // Punkt, der zuletzt unter dem Finger lag (für den Tick der Haptik)
-function scrubShow(svg, clientX) {
+function scrubShow(svg, clientX, tipp) {
   let pts = svg.scrubPts;
   if (!pts) { try { pts = svg.scrubPts = JSON.parse(svg.dataset.pts); } catch (e) { return; } }
   if (!pts.length) return;
   const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (clientX - r.left) / r.width * vb.width;
   let p = pts[0]; pts.forEach(q => { if (Math.abs(q[0] - x) < Math.abs(p[0] - x)) p = q; });
+  /* v244 (sein Wort 9.12.: „Ausreißer einfach anklicken können“): Ein Tipp bis 12 Einheiten neben einem markierten Ausreißer (data-snap) zeigt ihn, auch wenn die Kurve dort dicht ist; beim Ziehen gilt weiter der nächste Wert */
+  if (tipp && svg.dataset.snap) { let sx = null; svg.dataset.snap.split(',').forEach(v => { v = +v; if (Math.abs(v - x) <= 12 && (sx == null || Math.abs(v - x) < Math.abs(sx - x))) sx = v; });
+    if (sx != null) pts.forEach(q => { if (Math.abs(q[0] - sx) < Math.abs(p[0] - sx)) p = q; }); }
   let g = svg.querySelector('.g-scrub');
   if (g && scrubSel === p[0]) return;   // derselbe Wert wie eben: nichts zu tun
   /* Der Marker wird einmal gebaut und danach nur verschoben (bis v90 bei jeder Bewegung neu): Linie über die ganze Höhe, Punkt auf dem Wert, Schild oben.
@@ -7564,7 +7568,7 @@ function scrubHide() { document.querySelectorAll('.g-scrub').forEach(g => g.remo
 document.addEventListener('pointerdown', e => {
   const svg = e.target.closest && e.target.closest('svg.scrub');
   scrubHide(); scrubOn = svg || null; scrubSel = null;
-  if (svg) scrubShow(svg, e.clientX);
+  if (svg) scrubShow(svg, e.clientX, true);
 });
 document.addEventListener('pointermove', e => { if (scrubOn && scrubOn.isConnected && (e.pointerType !== 'mouse' || e.buttons)) scrubShow(scrubOn, e.clientX); });
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { scrubOn = null; }));
@@ -7769,8 +7773,9 @@ function nKachel(w0, tag) {
 }
 /* Oben groß die Schlafdauer wie die große Zahl der übrigen Bereiche (Titelschrift), darunter die Spanne des Hauptschlafs */
 function nHero(x) {
-  const m = Math.round(x.sl || (x.nb - x.na) / 6e4);
-  return '<section class="hero w-hero n-hero"><p class="date">Schlaf</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + '</p></section>';
+  /* v244: Die Zahl ist die geschlafene Zeit im Hauptschlaf (REM + Kern + Tief), damit sie zu Spanne und Phasen darunter passt; sl zählt auch Schlaf außerhalb (Mittagsschlaf) und gilt nur ohne Phasen */
+  const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0, m = Math.round(ph || x.sl || (x.nb - x.na) / 6e4);
+  return '<section class="hero w-hero n-hero"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + (ph && x.pw >= 1 ? ' · ' + Math.round(x.pw) + ' min wach' : '') + '</p></section>';
 }
 const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
 function nachtHTML() {
@@ -7781,7 +7786,7 @@ function nachtHTML() {
   return navHTML(nTitel(nTag), i < l.length - 1, 'Eine Nacht').replace(/data-m="/g, 'data-g="').replace('data-g="prev"', 'data-g="prev"' + (i > 0 ? '' : ' disabled')) +
     nHero(x) +
     '<div class="nws">' + NW.map(w => nKachel(w, nTag)).join('') + '</div>' +
-    '<p class="note">Je Wert der Schnitt der Nacht. Dein Bereich: deine letzten 30 Nächte. Tippen zeigt die Kurve.</p>' + erWhoopHTML(nTag) + phasenHTML(nTag);
+    '<p class="note">Je Wert der Schnitt der Nacht. Dein Bereich: deine Nächte davor, höchstens 30. Tippen zeigt die Kurve.</p>' + erWhoopHTML(nTag) + phasenHTML(nTag);
 }
 /* Schlafphasen (v242, sein Wort 9.12.: „Schlaf-Teil, der genau anzeigt, wann tief, wann welche Phase, im Whoop-Look, aber in meinem App-Look, auf der Seite“):
    Karte unter den Kacheln. Oben der Verlauf der Nacht in vier Reihen (Wach, REM, Kern, Tief; Namen wie in Apple Health), je Stück ein Balken in der Farbe der Phase,
@@ -7797,11 +7802,11 @@ function phasenHTML(tag) {
   const sum = m.reduce((a, v) => a + v, 0); if (!(sum > 0)) return '';
   let h = secHTML('Schlafphasen') + '<div class="card chart ph-card">';
   if (st) {
-    const W0 = 360, L = 40, R = 4, O = 8, ZH = 26, H0 = O + ZH * 4 + 22, a = x.na, e = x.nb, X = t => L + clamp((t - a) / (e - a), 0, 1) * (W0 - L - R), Y = s => O + s * ZH + ZH / 2, f = v => v.toFixed(1);
+    const W0 = 360, L = 40, R = 12, O = 8, ZH = 26, H0 = O + ZH * 4 + 22, a = x.na, e = x.nb, X = t => L + clamp((t - a) / (e - a), 0, 1) * (W0 - L - R), Y = s => O + s * ZH + ZH / 2, f = v => v.toFixed(1);
     let g = '';
-    for (let p = 0; p < 4; p++) g += '<line class="ph-h" x1="' + L + '" x2="' + W0 + '" y1="' + f(Y(p)) + '" y2="' + f(Y(p)) + '"/>';
+    for (let p = 0; p < 4; p++) g += '<line class="ph-h" x1="' + L + '" x2="' + (W0 - R) + '" y1="' + f(Y(p)) + '" y2="' + f(Y(p)) + '"/>';
     for (let i = 1; i < st.length; i++) if (st[i][0] - st[i - 1][1] < 6e4 && st[i][2] !== st[i - 1][2]) g += '<line class="ph-v" x1="' + f(X(st[i][0])) + '" x2="' + f(X(st[i][0])) + '" y1="' + f(Y(st[i - 1][2])) + '" y2="' + f(Y(st[i][2])) + '"/>';
-    for (let p = 0; p < 4; p++) g += '<g class="ph-g' + p + '" filter="url(#g-schein)">' + st.filter(q => q[2] === p).map(q => { const x1 = X(q[0]), w = Math.max(1.5, X(q[1]) - x1); return '<rect x="' + f(x1) + '" y="' + (Y(p) - 6) + '" width="' + f(w) + '" height="12" rx="' + Math.min(2, w / 2).toFixed(1) + '"/>'; }).join('') + '</g>';
+    for (let p = 0; p < 4; p++) g += '<g class="ph-g' + p + '">' + st.filter(q => q[2] === p).map(q => { const x1 = X(q[0]), w = Math.max(1.5, X(q[1]) - x1); return '<rect x="' + f(x1) + '" y="' + (Y(p) - 6) + '" width="' + f(w) + '" height="12" rx="' + Math.min(2, w / 2).toFixed(1) + '"/>'; }).join('') + '</g>';
     g += PH.map((n, p) => '<text x="0" y="' + f(Y(p) + 4) + '">' + n + '</text>').join('');
     let frei = -1e9;
     nAchse(a, e).forEach((q, i, l) => { const x0 = X(q[0]), an = i === 0 ? 'start' : i === l.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x0 : an === 'end' ? x0 - 34 : x0 - 17;
@@ -7810,7 +7815,7 @@ function phasenHTML(tag) {
   }
   const pz = m.map(v => Math.round(v / sum * 100));
   h += '<div class="ph-bar">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';--c:var(--ph' + p + ')"></i>' : '').join('') + '</div>' +
-    '<div class="ph-l">' + [3, 1, 2, 0].map(p => { return '<div style="--c:var(--ph' + p + ')"><span>' + PH[p] + '<em>' + pz[p] + ' %</em></span><b>' + phDauer(m[p]) + '</b></div>'; }).join('') + '</div></div>';
+    '<div class="ph-l">' + [0, 1, 2, 3].map(p => { return '<div style="--c:var(--ph' + p + ')"><span>' + PH[p] + '<em>' + pz[p] + ' %</em></span><b>' + phDauer(m[p]) + '</b></div>'; }).join('') + '</div></div>';
   return h;
 }
 /* Kurven und Phasen einer Nacht einmal holen (iPhone-App ab 3.8): sobald die Nacht zu sehen ist, nicht erst beim Tipp auf eine Kachel */
@@ -7819,27 +7824,31 @@ function nHolen(tag) { const x = T.kp[tag]; if (HUELLE && x && x.na && !NK[tag])
    (weiche Kurve kurve(), 1,5 pt mit Schein #g-schein, Fläche läuft nach unten aus, Haarlinien, Zahlen links, Ablesen mit dem Finger), Farbe der Linie je Wert.
    pts [[x, y, Text beim Ablesen]], x in ms (Nacht) oder Tagesnummer (Verlauf); band [lo, hi] als zarte Spur; aus: Indizes der Ausreißer; achse [[x, Text]]; hl: Index mit Punkt (Verlauf: die gewählte Nacht) */
 let nkN = 0;
-function nSVG(pts, band, aus, w, achse, hl) {
-  const VW = 360, VH = 168, L = 30, R = 4, T = 12, B = 24, f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)';
+function nSVG(pts, band, aus, w, achse, hl, dom) {
+  const VW = 360, VH = 168, L = 30, R = dom ? 0 : 4, T = 12, B = 24, f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)';
   const ys = pts.map(q => q[1]).concat(band || []);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
   const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find(q => q >= (hi - lo) / 3) || 100;
   lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
-  const x0 = pts[0][0], x1 = pts.length > 1 && pts[pts.length - 1][0] > x0 ? pts[pts.length - 1][0] : x0 + 1;
+  /* dom (v244): Die Kurve einer Nacht liegt auf der Achse des Schlafs (Beginn bis Ende), jede Messung an ihrer Uhrzeit; vor der ersten und nach der letzten Messung läuft die Linie waagerecht
+     bis an den Rand (sein Wort 9.12.: „bis Ende ziehen die Linie“). Ohne dom (Verlauf der Nächte) von der ersten bis zur letzten Nacht, der Punkt der Nacht bleibt in der Karte. */
+  const x0 = dom ? dom[0] : pts[0][0], x1 = dom ? dom[1] : pts.length > 1 && pts[pts.length - 1][0] > x0 ? pts[pts.length - 1][0] : x0 + 1;
   const X = x => L + (x - x0) / (x1 - x0) * (VW - L - R), Y = v => T + (hi - v) / (hi - lo) * (VH - T - B), base = VH - B;
-  const xy = pts.map(q => [X(q[0]), Y(q[1])]), line = kurve(xy);
+  const xy = pts.map(q => [clamp(X(q[0]), L, VW - R), Y(q[1])]), le = xy[xy.length - 1];
+  const line = kurve((dom && xy[0][0] > L + 0.5 ? [[L, xy[0][1]]] : []).concat(xy, dom && le[0] < VW - 0.5 ? [[VW, le[1]]] : []));
   let g = '<defs><linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="' + L + '" y1="0" x2="' + VW + '" y2="0"><stop offset="0" style="stop-color:' + farbe + '"/><stop offset="1" style="stop-color:' + farbe2 + '"/></linearGradient>' +
     '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.2"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
   for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + VW + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   if (band) g += '<rect class="nk-band" style="fill:' + farbe + '" x="' + L + '" width="' + (VW - L) + '" y="' + f(Y(band[1])) + '" height="' + f(Math.max(1, Y(band[0]) - Y(band[1]))) + '"/>';
-  if (pts.length > 1) g += '<path class="g-area" style="fill:url(#' + id + 'f)" d="' + line + ' L' + f(xy[xy.length - 1][0]) + ' ' + base + ' L' + f(xy[0][0]) + ' ' + base + ' Z"/><path class="g-trend" style="stroke:url(#' + id + 'l) ' + farbe + '" d="' + line + '"/>';
+  if (pts.length > 1) g += '<path class="g-area" style="fill:url(#' + id + 'f)" d="' + line + ' L' + VW + ' ' + f(le[1]) + ' L' + VW + ' ' + base + ' L' + L + ' ' + base + ' Z"/><path class="g-trend" style="stroke:url(#' + id + 'l) ' + farbe + '" d="' + line + '"/>';
   if (hl != null && hl >= 0) g += '<circle class="nk-p" style="stroke:' + farbe2 + '" cx="' + f(xy[hl][0]) + '" cy="' + f(xy[hl][1]) + '" r="3.5"/>';
   g += aus.map(i => '<circle class="nk-a" cx="' + f(xy[i][0]) + '" cy="' + f(xy[i][1]) + '" r="3"/>').join('');
+  const snap = aus.length ? ' data-snap="' + aus.map(i => f(xy[i][0])).join(',') + '"' : '';   // Tipp in der Nähe eines Ausreißers zeigt ihn (scrubShow)
   let frei = -1e9;   // Beschriftung unten ohne Überlappung (rund 34 Einheiten je Text)
   achse.forEach((q, i) => { const x = X(q[0]), an = i === 0 ? 'start' : i === achse.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x : an === 'end' ? x - 34 : x - 17;
     if (l0 < frei || (an === 'middle' && x > VW - R - 50)) return; frei = l0 + 40; g += '<text x="' + f(an === 'start' ? L : an === 'end' ? VW - R : x) + '" y="' + (VH - 6) + '" text-anchor="' + an + '">' + q[1] + '</text>'; });
-  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + w.n + '"' + scrubAttr(xy.map((q, i) => [q[0], q[1], pts[i][2]]), 'nk') + '>' + g + '</svg>';
+  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + w.n + '"' + scrubAttr(xy.map((q, i) => [q[0], q[1], pts[i][2]]), 'nk') + snap + '>' + g + '</svg>';
 }
 /* Achse einer Nacht: Beginn, volle zwei Stunden dazwischen, Ende */
 function nAchse(a, e) {
@@ -7848,11 +7857,14 @@ function nAchse(a, e) {
   return l.concat([[e, nUhr(e)]]);
 }
 /* Ausreißer in der Nacht: ab 5 Messungen mehr als 2,5 Standardabweichungen vom Schnitt der Nacht; SpO2 dazu jede Messung unter 90 % */
-function nAus(w, v) {
-  const out = [];
-  if (v.length >= 5) { const m = schnitt(v), sd = Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1)); v.forEach((x, i) => { if (sd > 0 && Math.abs(x - m) > 2.5 * sd) out.push(i); }); }
+/* v244: Ausreißer, die weniger als 10 Minuten auseinanderliegen, sind ein Ereignis; markiert wird die Messung, die am weitesten vom Schnitt liegt (sonst zwei rote Punkte an einer Spitze) */
+function nAus(w, p) {
+  const v = p.map(q => q[1]), m = v.length ? schnitt(v) : 0; let out = [];
+  if (v.length >= 5) { const sd = Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1)); v.forEach((x, i) => { if (sd > 0 && Math.abs(x - m) > 2.5 * sd) out.push(i); }); }
   if (w.k === 'no') v.forEach((x, i) => { if (x < 90 && out.indexOf(i) < 0) out.push(i); });
-  return out;
+  out.sort((a, b) => a - b);
+  const gr = []; out.forEach(i => { const g = gr[gr.length - 1]; if (g && p[i][0] - p[g[g.length - 1]][0] < 6e5) g.push(i); else gr.push([i]); });
+  return gr.map(g => g.reduce((a, i) => Math.abs(v[i] - m) > Math.abs(v[a] - m) ? i : a, g[0]));
 }
 const ngdlg = $('#ngsheet');
 function paintNacht() {
@@ -7862,10 +7874,11 @@ function paintNacht() {
   if (w.c) {
     const k = NK[tag], p = k && k !== 'lädt' && Array.isArray(k[w.c]) ? nDicht(k[w.c]) : null;
     if (p && p.length) {
-      const vals = p.map(q => q[1]);
-      h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), b.m != null ? [b.lo, b.hi] : null, nAus(w, vals), w, nAchse(x.na, x.nb), -1) + '</div>' +
-        '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : 'Ø Nacht') + fig(nZahl(w, Math.min.apply(null, vals)), w.u, 'Tief') + fig(nZahl(w, Math.max.apply(null, vals)), w.u, 'Hoch') + '</div>' +
-        (nAus(w, vals).length ? '<p class="note">Rote Punkte: Messungen, die in dieser Nacht stark herausfallen' + (w.k === 'no' ? ' oder unter 90 % liegen' : '') + '.</p>' : '');
+      /* v244: Min und Max aus allen Messungen (nicht aus den zum Zeichnen zusammengefassten Stücken); „Tief“ hieße hier auch die Schlafphase */
+      const roh = k[w.c].map(q => q[1]), aus = nAus(w, p);
+      h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), b.m != null ? [b.lo, b.hi] : null, aus, w, nAchse(x.na, x.nb), -1, [x.na, x.nb]) + '</div>' +
+        '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : 'Ø Nacht') + fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Min') + fig(nZahl(w, roh.reduce((a, y) => Math.max(a, y), -Infinity)), w.u, 'Max') + '</div>' +
+        (aus.length ? '<p class="note">Rote Punkte: Messungen, die in dieser Nacht stark herausfallen' + (w.k === 'no' ? ' oder unter 90 % liegen' : '') + '.</p>' : '');
     } else h += '<p class="note">' + (!HUELLE ? 'Die Kurve der Nacht kommt aus Health, in der iPhone-App.' : k === 'lädt' ? 'Kurve wird geladen …' : 'Für diese Nacht hat Health keine einzelnen Messungen.') + '</p>' +
       '<div class="figs">' + fig(z[0], z[1], 'Ø Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
   } else h += '<div class="figs">' + fig(z[0], z[1], b.m != null ? 'zum Schnitt' : 'diese Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
@@ -7989,7 +8002,7 @@ function renderWeight() {
   const el = $('#v-gewicht'), da = nNaechte().length > 0, subs = da || HUELLE;
   if (!gSub) gSub = da ? 'nacht' : 'gewicht';
   if (!subs) gSub = 'gewicht';
-  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs" role="group" aria-label="Gesundheit">' + [['nacht', 'Nacht'], ['gewicht', 'Gewicht']].map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
+  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs" role="group" aria-label="Gesundheit">' + [['nacht', 'Schlaf'], ['gewicht', 'Gewicht']].map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
   if (gSub === 'nacht') { el.innerHTML = kopf + nachtHTML(); if (nTag) nHolen(nTag); return; }
   gewichtRender();
   if (kopf) el.insertAdjacentHTML('afterbegin', kopf);
