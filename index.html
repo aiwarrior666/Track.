@@ -292,6 +292,8 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .tabs::before{content:"";position:absolute;inset:-26px 0 0;z-index:-1;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 82%,transparent))}
 .tabs-in{position:relative;pointer-events:auto;max-width:452px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:5px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--rand),0 10px 30px rgba(0,0,0,.32)}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;border:0;background:none;color:var(--muted);font-size:12px;font-weight:500;border-radius:999px;font-variant-numeric:tabular-nums}
+.tab span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* v242: „Gesundheit“ ist das längste Wort; bei 320 px bleiben die Spalten gleich breit */
+@media (max-width:350px){.tab span{letter-spacing:-.035em}.tab[data-view="gewicht"] span{font-size:10px}}
 .tab svg{width:24px;height:24px}
 .tab[aria-current="page"]{color:var(--ink);font-weight:600}
 /* Der gewählte Bereich (v102): eine helle Linse aus Glas, die beim Wechsel zum neuen Bereich gleitet und ganz leicht nachfedert (--i = Platz des Bereichs, setzt show()).
@@ -351,7 +353,7 @@ svg.scrub{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-t
 .goal.is-idle .glyph{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--at)}
 
 /* Finanzen (im Code „haushalt“) */
-.tabs-in{grid-template-columns:repeat(var(--n,5),1fr);max-width:min(452px,calc(var(--n,5) * 96px + 10px))}   /* --n = Zahl der eingeschalteten Bereiche (leiste()); mit weniger Bereichen wird die Kapsel schmaler, statt die Knöpfe zu strecken */
+.tabs-in{grid-template-columns:repeat(var(--n,5),minmax(0,1fr));max-width:min(452px,calc(var(--n,5) * 96px + 10px))}   /* --n = Zahl der eingeschalteten Bereiche (leiste()); mit weniger Bereichen wird die Kapsel schmaler, statt die Knöpfe zu strecken */
 .tab[hidden]{display:none}
 body.solo .tabs{display:none}
 body.solo .app{padding-bottom:calc(24px + var(--ru))}
@@ -519,6 +521,31 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .pf-r.fertig .pf-s b{background:var(--good);--pg:var(--good)}
 .pf-leg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 0 11px;font-size:12.5px;color:var(--muted)}
 .pf-leg:empty{display:none}
+/* Gesundheit → Nacht (v242): Kacheln im Raster, je Wert seine Farbe (Bereichsfarben), unten eine feine Spur mit dem eigenen Bereich und dem Wert als leuchtendem Punkt */
+.nw-zeit{margin-top:-2px}
+.nws{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nw{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 13px 12px;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nw:last-child:nth-child(odd){grid-column:1/-1}
+.nw:active{transform:scale(.98)}
+.nw-n{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+.nw-n::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pc);box-shadow:0 0 6px color-mix(in srgb,var(--pg) 60%,transparent)}
+.nw b{font-family:var(--mono);font-weight:400;font-size:28px;letter-spacing:-.01em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
+.nw b small{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted);margin-left:4px;word-spacing:normal}
+.nw-b{position:relative;display:block;height:4px;border-radius:2px;background:var(--fill);margin:4px 0 2px}
+.nw-b i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--pc);opacity:.45}
+.nw-b em{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface),0 0 8px color-mix(in srgb,var(--pg) 70%,transparent)}
+.nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2px var(--surface),0 0 8px color-mix(in srgb,var(--danger) 70%,transparent)}
+.nw.gut .nw-b em{background:var(--good);box-shadow:0 0 0 2px var(--surface),0 0 8px color-mix(in srgb,var(--good) 70%,transparent)}
+.nw-s{font-size:12.5px;color:var(--muted)}
+.nw.aus .nw-s,.nw.aus b{color:var(--danger)} .nw.gut .nw-s{color:var(--good)}
+.nk-card{padding:10px 8px 4px}
+.nk{display:block;width:100%;height:auto;overflow:visible}
+.nk-band{fill:var(--pg);opacity:.12}
+.nk-l{fill:none;stroke:var(--pg);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--pg) 60%,transparent))}
+.nk-p{fill:var(--pg)} .nk-p.hl{fill:var(--ink);stroke:var(--pg);stroke-width:2}
+.nk-a{fill:var(--danger);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--danger) 70%,transparent))}
+.nk-t{font-size:11px;fill:var(--muted);font-family:var(--body)}
+.ng-sub{margin:-4px 0 10px}
 .pf-st{cursor:default}
 .kv b span{font-size:inherit;color:inherit}
 .kv b small{word-spacing:normal}   /* „kg im Schnitt“: erbte sonst die −0,15 em der großen Zahl in Pixeln (−3 px), die Wörter klebten zusammen (Bild 9.12.) */   /* farbiger Wert in der Zeile (Kraft je kg, v242), sonst nähme er die Größe der Beschriftung */   /* Statistik (v242): gleiche Leisten, kein Knopf */
@@ -1559,7 +1586,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     </button>
     <button type="button" class="tab" data-view="gewicht">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="b" d="M3.5 16.5l5-5 3.5 3.5 8-8"/><path class="b" d="M15 7h5v5"/></svg>
-      <span>Gewicht</span>
+      <span>Gesundheit</span>
     </button>
     <button type="button" class="tab" data-view="haushalt">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path class="k" d="M3.5 10h17M7 14.5h3.5"/></svg>
@@ -1718,6 +1745,17 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div id="fa-body"></div>
+  </div>
+</dialog>
+<dialog tabindex="-1" id="ngsheet" aria-labelledby="ng-title">
+  <div class="es">
+    <div class="sh-head">
+      <h2 id="ng-title">Nacht</h2>
+      <button type="button" class="x" id="ng-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <div id="ng-body"></div>
   </div>
 </dialog>
 
@@ -2106,7 +2144,7 @@ let MF = { fixed: {} };                    // Haushalt: feste Posten { id: {...}
 let MY = {};                               // Haushalt: Jahr -> { tx: { id: {...} } }
 let mMode = 'month', mYM = '', mYear = 0, mNow = '';   // mNow: der laufende Monat beim letzten Zeichnen
 const VIEWS = ['heute', 'routinen', 'gewicht', 'haushalt', 'training'];
-let T = { runs: {}, hk: {}, vo: {} };              // Training/Cardio: { id: { d, m (Meter), s (Sekunden), hr } }, hk siehe normT()
+let T = { runs: {}, hk: {}, vo: {}, kp: {} };              // Training/Cardio: { id: { d, m (Meter), s (Sekunden), hr } }, hk siehe normT()
 let tMode = 'month', tYM = '', tYear = 0;
 /* Arten der Läufe (v159, sein Wunsch 29.11.: „Option bei Cardio: Intervalle bzw. Schwellenlauf und Zone 2, damit Tracking mehr Sinn macht, immer nur jeweils damit vergleichen, eigene Seite dafür“).
    Am Lauf a: 'z2' oder 'is'; ohne a fragt die App (artFrage). Gewählte Seite E.cArt (fehlt = Zone 2). Der Messwert im Graphen gilt je Art: Zone 2 E.cMet (fehlt = Effizienz),
@@ -2129,7 +2167,7 @@ const ovFolge = () => (E.ovReihe || []).map(k => OV.find(q => q[0] === k)).filte
    weg = abgeschaltete Bereiche ({ gewicht: 1, … }); Gym (kraft) und Cardio zählen einzeln, „Training“ steht in der Leiste, solange eines von beiden an ist.
    Ein abgeschalteter Bereich fehlt in der Leiste, in der Wahl des Starts und auf Heute (Zeile, Schnell-Knopf, Woche, Monat, Kalender); seine Daten bleiben und werden weiter gesichert.
    Einer bleibt immer an: Sind alle abgewählt (nur aus einer fremden Datei möglich), gilt die Angabe nicht. */
-const BER = [['heute', 'Heute'], ['routinen', 'Planer'], ['gewicht', 'Gewicht'], ['haushalt', 'Finanzen'], ['kraft', 'Gym'], ['cardio', 'Cardio']];
+const BER = [['heute', 'Heute'], ['routinen', 'Planer'], ['gewicht', 'Gesundheit'], ['haushalt', 'Finanzen'], ['kraft', 'Gym'], ['cardio', 'Cardio']];
 const PZ = [60, 90, 120, 150, 180, 240, 300];   // Wahl beim Pausen-Timer in Sekunden (v241, Einstellungen → Gym)
 function normE(o) {
   const out = { aus: {}, weg: {} };
@@ -2210,7 +2248,9 @@ function loadLocal() {
 }
 /* Scheitert das Speichern (Speicher voll), sagt es ein Hinweis (v166): Sonst stünde der Eintrag da und wäre nach dem nächsten Start weg. Die Sicherung von selbst geht trotzdem hinaus.
    Der Hinweis kommt erst nach dem Tipp: Schließt der gerade ein Blatt, läge er sonst im Blatt und ginge mit ihm weg. */
-function saveLocal() { let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; } toastOff(); hSoon(); sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
+/* still: Abgeleitetes (Verlauf je Woche) wird gespeichert, ohne als Änderung für die Sicherung zu zählen; es geht mit der nächsten echten Änderung mit */
+let still = false;
+function saveLocal() { let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; } toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
 
 /* Routinen (v1 bis v74) zeigt die App seit v75 nicht mehr (Wunsch des Nutzers). S und LY werden nur noch geladen, gespeichert und gesichert,
    damit nichts verloren geht; ein Timer, der beim Umstieg lief, endet dabei. */
@@ -2442,7 +2482,7 @@ const actRow = (attr, text, plus, info) => '<li' + (info ? ' class="irow"' : '')
 /* Kennzahl-Kachel. Ohne Wert (Strich) gibt es keine Kachel: Eine Reihe aus Strichen wirkt unfertig. Die übrigen Kacheln der Reihe teilen sich die Breite. */
 const fig = (val, unit, label) => val === '–' ? '' : '<div class="fig"><b>' + val + (unit ? '<small>' + unit + '</small>' : '') + '</b><span>' + label + '</span></div>';
 
-function renderWeight() {
+function gewichtRender() {
   const el = $('#v-gewicht');
   const all = withTrend(wList()), tk = todayKey(), t0 = dayNum(tk);
   if (!all.length) {
@@ -3054,6 +3094,14 @@ function normT(o) {
   /* Körper je Tag aus Health (v240, iPhone-App ab 3.5): sl Schlaf in Minuten (Nacht zum Tag hin), hv HRV in ms (SDNN, Mittel des Tages), rp Ruhepuls. Für den Server (track-heute, track-koerper). */
   if (kp && typeof kp === 'object') for (const d in kp) { const x = kp[d]; if (!isKey(d) || !x || typeof x !== 'object') continue;
     const y = Object.assign({}, num(x.sl, 1, 1440) ? { sl: Math.round(x.sl) } : {}, num(x.hv, 1, 400) ? { hv: Math.round(x.hv) } : {}, num(x.rp, 25, 150) ? { rp: Math.round(x.rp) } : {});
+    /* Nacht (v242, iPhone-App ab 3.8): na, nb Hauptschlaf in ms (höchstens 16 h), nv HRV, nh Ø Puls im Schlaf, no SpO2 %, nr Atemfrequenz, nt Handgelenk °C (oder Abweichung, je nach Health) */
+    if (num(x.na, 1e12, 1e13) && num(x.nb, 1e12, 1e13) && x.nb > x.na && x.nb - x.na <= 16 * 36e5) Object.assign(y, { na: Math.round(x.na), nb: Math.round(x.nb) });
+    const z1 = v => Math.round(v * 10) / 10;
+    if (num(x.nv, 1, 400)) y.nv = z1(x.nv);
+    if (num(x.nh, 25, 150)) y.nh = z1(x.nh);
+    if (num(x.no, 70, 100)) y.no = z1(x.no);
+    if (num(x.nr, 4, 40)) y.nr = z1(x.nr);
+    if (num(x.nt, -5, 45)) y.nt = Math.round(x.nt * 100) / 100;
     if (Object.keys(y).length) out.kp[d] = y; }
   if (r && typeof r === 'object') for (const id in r) {
     const x = r[id];
@@ -5982,7 +6030,7 @@ function woMerken() {
   const neu = [[mo, pfWoche()]]; if (alt && alt.b < mo) neu.unshift([vor, pfWoche(vor)]);   // ohne Eintrag (App die Woche nicht offen, oder vor v242) keine nachträgliche Woche: Sie stünde ohne Lernuhr fälschlich auf 0 %
   neu.forEach(([k, st]) => { if (!st.teile.length) return; const e = woEintrag(st, tk), a = N.pf.wo[k];
     if (!a || JSON.stringify(Object.assign({}, a, { b: tk })) !== JSON.stringify(e) || (k === vor && a.b < mo)) p.pf.wo[k] = e; });
-  if (Object.keys(p.pf.wo).length) ndoc.patch(p);
+  if (Object.keys(p.pf.wo).length) { still = true; try { ndoc.patch(p); } finally { still = false; } }
 }
 /* Statistik der Wochen (v242, sein Wort 9.12.: „denk dir was Schlaues aus“ auf die Frage nach dem Ort): Heute → Woche zeigt die gewählte Woche, Heute → Monat den Schnitt
    der Wochen, deren Montag im Monat liegt; je Pflicht eine Leiste in ihrer Farbe, die schwächste in Rot (dort hängt er hinterher), oben gesamt mit dem Vergleich zum Zeitraum davor
@@ -6818,7 +6866,7 @@ const ES_SYM = {
   widget: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="5.5" rx="1.6"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.6" opacity=".55"/></svg>',
   planer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>'
 };
-const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gewicht', '#BF5AF2'], fin: ['Finanzen', '#FF9F0A'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'] };
+const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], fin: ['Finanzen', '#FF9F0A'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'] };
 /* Seiten der Bereiche (v213): Sie öffnet das Zahnrad im Bereich selbst; auf Heute stehen nur noch die allgemeinen. Ist Heute aus, stehen alle in der Liste (sonst wäre Allgemeines nicht erreichbar). */
 const E_BER = ['gym', 'gstat', 'cardio', 'gewicht', 'fin', 'planer'];
 const eVon = v => v === 'training' ? (tSub === 'cardio' ? 'cardio' : 'gym') : ({ gewicht: 'gewicht', haushalt: 'fin', routinen: 'planer' })[v] || '';
@@ -6832,7 +6880,7 @@ const KZ = [['p', 'Verbesserung'], ['tempo', 'Tempo'], ['niv', 'Niveau'], ['kjk'
 const kzWahl = () => { const l = (E.kz || []).filter(k => KZ.some(q => q[0] === k)); return l.length ? l : ['p', 'tempo', 'niv']; };   // v219: Tempo neben der Verbesserung statt „Sätze besser“ (sein Wort 5.12.); davor seit v202 die beiden Gesamtwerte oben (Verbesserung, Niveau), dazu Sätze besser
 /* Reihenfolge der Leiste (v149): E.reihe nennt die fünf Bereiche in seiner Folge; fehlt einer, steht er am Ende wie bisher */
 const tabFolge = () => (E.reihe || []).filter(v => VIEWS.indexOf(v) >= 0).concat(VIEWS.filter(v => (E.reihe || []).indexOf(v) < 0));
-const VNAME = v => ({ heute: 'Heute', routinen: 'Planer', gewicht: 'Gewicht', haushalt: 'Finanzen', training: tName() })[v];
+const VNAME = v => ({ heute: 'Heute', routinen: 'Planer', gewicht: 'Gesundheit', haushalt: 'Finanzen', training: tName() })[v];
 const schicht = () => E.schicht >= 30 && E.schicht <= 720 ? E.schicht : SCHICHT;
 const uniSoll = () => E.uniSoll >= 1 && E.uniSoll <= 99 ? E.uniSoll : UNI_SOLL;
 /* Wert rechts in der Zeile jeder Unterseite (wie „Aus“ oder „Blau“ in iOS) */
@@ -6869,7 +6917,7 @@ function eSeiteHTML(k) {
     secHTML('Datenschutz') + '<ul class="entries"><li>' + schalter('diskret', 'Beträge verbergen', verdeckt()) + '</li></ul><p class="note">Statt der Euro-Beträge stehen Punkte da, auf Heute, in Finanzen, bei der Arbeit und im Widget.</p>' +
     (HUELLE ? secHTML('Bedienung') + '<ul class="entries"><li>' + schalter('hapt', 'Haptik', E.hapt !== 0) + '</li></ul>' : '');
   if (k === 'ber') {
-    const vs = [['heute', 'Heute'], ['routinen', 'Planer'], ['gewicht', 'Gewicht'], ['haushalt', 'Finanzen'], ['training', tName()]].filter(q => anV(q[0])), st = anV(E.start || 'heute') ? E.start || 'heute' : erster();
+    const vs = [['heute', 'Heute'], ['routinen', 'Planer'], ['gewicht', 'Gesundheit'], ['haushalt', 'Finanzen'], ['training', tName()]].filter(q => anV(q[0])), st = anV(E.start || 'heute') ? E.start || 'heute' : erster();
     const on = tabFolge().filter(anV);
     return secHTML('Bereiche' + INFO('ber')) + '<ul class="entries" id="es-ber">' + BER.map(q => '<li>' + schalter('ber', q[1], istAn(q[0]), q[0]) + '</li>').join('') + '</ul>' +
       '<p class="note" id="info-ber" hidden>Was aus ist, verschwindet aus der Leiste unten und von Heute. Die Daten bleiben gespeichert und sind wieder da, sobald du den Bereich einschaltest. Ist Heute aus, steht das Zahnrad im ersten Bereich.</p>' +
@@ -7256,7 +7304,7 @@ $('#bk-file').addEventListener('change', e => {
 
 /* ---------- Bereiche ---------- */
 /* Oben steht der Name des Bereichs mit dem blauen Punkt der Marke (v80); auf Heute bleibt es „Track.“ */
-const TITEL = { heute: 'Track', routinen: 'Planer', gewicht: 'Gewicht', haushalt: 'Finanzen', training: 'Training' };
+const TITEL = { heute: 'Track', routinen: 'Planer', gewicht: 'Gesundheit', haushalt: 'Finanzen', training: 'Training' };
 /* Großer Titel: ab 24 px Scrollweg klein in der Mitte der Kopfzeile. --mx ist der Weg dorthin, gemessen ohne Verkleinerung (offsetLeft, offsetWidth). */
 const topEl = $('.top'), markEl = $('.mark');
 const titelMitte = () => markEl.style.setProperty('--mx', (topEl.clientWidth / 2 - markEl.offsetLeft - markEl.offsetWidth * .62 / 2).toFixed(1) + 'px');
@@ -7609,6 +7657,141 @@ document.addEventListener('click', e => { if (e.isTrusted && e.target.tagName ==
 const HUELLE = (() => { try { return window.webkit.messageHandlers.track || null; } catch (e) { return null; } })();
 let hInfo = {}, hTimer = 0, hFaelligAlt = null, hGwAlt = '';
 function hPost(o) { try { HUELLE.postMessage(o); } catch (e) {} }
+/* ---------- Gesundheit: Nacht ---------- */
+/* Gesundheit (v242, sein Wort 9.12.: „neuer Abschnitt Gesundheit; Gewicht umbenennen in Gesundheit, Gewicht ist ab jetzt unter Funktion“; erster Schritt „nächtliche Daten: HFV, SpO2,
+   RHR, Temp, Durchschnitt über Nacht und Ausreißer markieren, alles schön ästhetisch und mit Funktion drauf zu klicken und dann detaillierte Kurve von der Nacht“, nach einem Bild aus Whoop;
+   seine Wahl: dazu Atemfrequenz, Ausreißer gegen die eigenen 30 Nächte). Der Reiter heißt Gesundheit (Kennung bleibt gewicht), oben „Nacht | Gewicht“ wie „Gym | Cardio“;
+   ohne Nachtwerte und ohne iPhone-App nur Gewicht wie bisher.
+   Werte je Nacht in T.kp[Tag] (iPhone-App ab 3.8; Tag = Morgen nach der Nacht): na, nb Hauptschlaf in ms, nv HRV (SDNN), nh Ø Puls im Schlaf, no SpO2 in %, nr Atemfrequenz, nt Handgelenk in °C.
+   Bereich = Schnitt der eigenen letzten 30 Nächte davor (höchstens 60 Tage zurück, ab 7 Nächten) ± max(2 Standardabweichungen, Mindestbreite); außerhalb = Ausreißer: rot in der
+   ungünstigen Richtung, grün in der günstigen. Temperatur als Abweichung vom eigenen Schnitt; die Uhr misst sie einmal je Nacht, deshalb im Blatt nur der Verlauf der Nächte.
+   Die Kurve einer Nacht holt die App erst beim Öffnen (Nachricht nacht, Antwort TrackHuelle.nacht) und hält sie nur im Speicher: Health hat sie ohnehin. */
+const NW = [   // k Schlüssel in T.kp, n Name, u Einheit, d Nachkommastellen, r Richtung (1 höher gut, −1 tiefer gut, 0 beides auffällig), min halbe Mindestbreite des Bereichs, c Kurve in der Antwort, f Farbe
+  { k: 'nv', n: 'HRV', u: 'ms', d: 0, r: 1, min: 6, c: 'hv', f: 'uni' },
+  { k: 'no', n: 'SpO2', u: '%', d: 1, r: 1, min: 1, c: 'o2', f: 'eig' },
+  { k: 'nh', n: 'Ruhepuls', u: '/min', d: 0, r: -1, min: 3, c: 'hr', f: 'todo' },
+  { k: 'nt', n: 'Temperatur', u: '°C', d: 1, r: 0, min: 0.3, c: '', f: 'prom' },
+  { k: 'nr', n: 'Atemfrequenz', u: '/min', d: 1, r: -1, min: 0.8, c: 'rr', f: 'sport' }];
+let gSub = '', nTag = '', nOffen = '';
+const NK = {};   // Kurven je Nacht aus Health: Tag → { hr, hv, o2, rr } oder 'lädt'
+const nNaechte = () => Object.keys(T.kp).filter(d => T.kp[d] && T.kp[d].na).sort();
+const nUhr = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const nDauer = m => { m = Math.round(m); return Math.floor(m / 60) + ' h ' + pad(m % 60) + ' min'; };
+const nZahl = (w, v) => kg(v, w.d);
+function nBasis(k, tag) {
+  const w = NW.find(q => q.k === k), von = keyOf(addDays(parseKey(tag), -60));
+  const v = Object.keys(T.kp).filter(d => d < tag && d >= von && T.kp[d] && typeof T.kp[d][k] === 'number').sort().slice(-30).map(d => T.kp[d][k]);
+  if (v.length < 7) return { n: v.length };
+  const m = schnitt(v), sd = Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1)), h = Math.max(2 * sd, w.min);
+  return { n: v.length, m, lo: m - h, hi: m + h };
+}
+function nStatus(w, v, b) {
+  if (b.m == null) { const rest = 7 - b.n; return { t: 'Bereich in ' + rest + (rest === 1 ? ' Nacht' : ' Nächten'), c: 'kal' }; }
+  if (v > b.hi) return { t: 'über deinem Bereich', c: w.r > 0 ? 'gut' : 'aus' };
+  if (v < b.lo) return { t: 'unter deinem Bereich', c: w.r < 0 ? 'gut' : 'aus' };
+  return { t: 'in deinem Bereich', c: '' };
+}
+/* Wert einer Kachel: Temperatur als Abweichung (sobald es einen Bereich gibt), sonst der Schnitt der Nacht */
+const nWert = (w, v, b) => w.k === 'nt' && b.m != null ? [(v - b.m >= 0.05 ? '+' : v - b.m <= -0.05 ? '−' : '±') + kg(Math.abs(v - b.m), 1), '°C'] : [nZahl(w, v), w.u];
+/* Feine Leiste: der eigene Bereich als Spur, die Nacht als leuchtender Punkt (außerhalb rot oder grün) */
+function nLeiste(v, b) {
+  if (b.m == null) return '<span class="nw-b"></span>';
+  const h = (b.hi - b.lo) / 2, a = b.lo - h, e = b.hi + h, pos = x => clamp((x - a) / (e - a), 0, 1) * 100;
+  return '<span class="nw-b"><i style="left:' + pos(b.lo).toFixed(1) + '%;width:' + (pos(b.hi) - pos(b.lo)).toFixed(1) + '%"></i><em style="left:' + pos(v).toFixed(1) + '%"></em></span>';
+}
+function nKachel(w, tag) {
+  const v = (T.kp[tag] || {})[w.k]; if (typeof v !== 'number') return '';
+  const b = nBasis(w.k, tag), st = nStatus(w, v, b), z = nWert(w, v, b);
+  return '<button type="button" class="nw c-' + w.f + (st.c ? ' ' + st.c : '') + '" data-g="kurve" data-v="' + w.k + '" aria-label="' + w.n + ' ' + z[0] + ' ' + z[1] + ', ' + st.t + ', Kurve zeigen">' +
+    '<span class="nw-n">' + w.n + '</span><b>' + z[0] + '<small>' + z[1] + '</small></b>' + nLeiste(v, b) + '<span class="nw-s">' + st.t + '</span></button>';
+}
+const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
+function nachtHTML() {
+  const l = nNaechte();
+  if (!l.length) return emptyHTML('gewicht', 'Noch keine Nacht', 'Mit der iPhone-App ab 3.8 kommen HRV, SpO2, Ruhepuls, Temperatur und Atemfrequenz jeder Nacht aus Health. Trag dazu die Apple Watch im Schlaf.', '');
+  if (l.indexOf(nTag) < 0) nTag = l[l.length - 1];
+  const x = T.kp[nTag], i = l.indexOf(nTag);
+  return navHTML(nTitel(nTag), i < l.length - 1, 'Eine Nacht').replace(/data-m="/g, 'data-g="').replace('data-g="prev"', 'data-g="prev"' + (i > 0 ? '' : ' disabled')) +
+    '<p class="note nw-zeit">' + nUhr(x.na) + '–' + nUhr(x.nb) + (x.sl ? ' · ' + nDauer(x.sl) + ' Schlaf' : '') + '</p>' +
+    '<div class="nws">' + NW.map(w => nKachel(w, nTag)).join('') + '</div>' +
+    '<p class="note">Je Wert der Schnitt der Nacht. Dein Bereich: deine letzten 30 Nächte. Tippen zeigt die Kurve.</p>';
+}
+/* Kurve als SVG: pts [[x, y]], x in ms (Nacht) oder Tagesnummer (Verlauf); band [lo, hi]; aus: Indizes der Ausreißer; xl Beschriftung der x-Achse an Anfang und Ende */
+function nSVG(pts, band, aus, xl, w, hl) {
+  const W0 = 320, H0 = 150, L = 8, R = 8, O = 14, U = 22, ys = pts.map(p => p[1]).concat(band || []), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pad0 = (y1 - y0) * 0.12 || 1;
+  const a = y0 - pad0, e = y1 + pad0, x0 = pts[0][0], x1 = pts[pts.length - 1][0] === x0 ? x0 + 1 : pts[pts.length - 1][0];
+  const X = x => L + (x - x0) / (x1 - x0) * (W0 - L - R), Y = y => O + (1 - (y - a) / (e - a)) * (H0 - O - U);
+  const lin = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(''), dots = pts.length <= 24;
+  return '<svg class="nk" viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="' + w.n + '">' +
+    (band ? '<rect class="nk-band" x="' + L + '" width="' + (W0 - L - R) + '" y="' + Y(band[1]).toFixed(1) + '" height="' + Math.max(1, Y(band[0]) - Y(band[1])).toFixed(1) + '" rx="3"/>' : '') +
+    (pts.length > 1 ? '<path class="nk-l" d="' + lin + '"/>' : '') +
+    pts.map((p, i) => aus.indexOf(i) >= 0 ? '<circle class="nk-a" cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="3.5"/>' :
+      i === hl || dots ? '<circle class="nk-p' + (i === hl ? ' hl' : '') + '" cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="' + (i === hl ? 4 : 2.5) + '"/>' : '').join('') +
+    '<text class="nk-t" x="' + L + '" y="' + (H0 - 6) + '">' + xl[0] + '</text><text class="nk-t" x="' + (W0 - R) + '" y="' + (H0 - 6) + '" text-anchor="end">' + xl[1] + '</text>' +
+    '<text class="nk-t" x="' + (W0 - R) + '" y="' + (O - 3) + '" text-anchor="end">' + nZahl(w, y1) + '</text></svg>';
+}
+/* Ausreißer in der Nacht: ab 5 Messungen mehr als 2,5 Standardabweichungen vom Schnitt der Nacht; SpO2 dazu jede Messung unter 90 % */
+function nAus(w, v) {
+  const out = [];
+  if (v.length >= 5) { const m = schnitt(v), sd = Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1)); v.forEach((x, i) => { if (sd > 0 && Math.abs(x - m) > 2.5 * sd) out.push(i); }); }
+  if (w.k === 'no') v.forEach((x, i) => { if (x < 90 && out.indexOf(i) < 0) out.push(i); });
+  return out;
+}
+const ngdlg = $('#ngsheet');
+function paintNacht() {
+  const w = NW.find(q => q.k === nOffen), tag = nTag, x = T.kp[tag] || {}, v = x[w.k], b = nBasis(w.k, tag), z = nWert(w, v, b);
+  $('#ng-title').textContent = w.n;
+  let h = '<p class="note ng-sub">' + nTitel(tag) + ' · ' + nUhr(x.na) + '–' + nUhr(x.nb) + '</p>';
+  if (w.c) {
+    const k = NK[tag], p = k && k !== 'lädt' && Array.isArray(k[w.c]) ? k[w.c] : null;
+    if (p && p.length) {
+      const vals = p.map(q => q[1]);
+      h += '<div class="card nk-card c-' + w.f + '">' + nSVG(p, b.m != null ? [b.lo, b.hi] : null, nAus(w, vals), [nUhr(x.na), nUhr(x.nb)], w, -1) + '</div>' +
+        '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : 'Ø Nacht') + fig(nZahl(w, Math.min.apply(null, vals)), w.u, 'Tief') + fig(nZahl(w, Math.max.apply(null, vals)), w.u, 'Hoch') + '</div>' +
+        (nAus(w, vals).length ? '<p class="note">Rote Punkte: Messungen, die in dieser Nacht stark herausfallen' + (w.k === 'no' ? ' oder unter 90 % liegen' : '') + '.</p>' : '');
+    } else h += '<p class="note">' + (!HUELLE ? 'Die Kurve der Nacht kommt aus Health, in der iPhone-App.' : k === 'lädt' ? 'Kurve wird geladen …' : 'Für diese Nacht hat Health keine einzelnen Messungen.') + '</p>' +
+      '<div class="figs">' + fig(z[0], z[1], 'Ø Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
+  } else h += '<div class="figs">' + fig(z[0], z[1], b.m != null ? 'zum Schnitt' : 'diese Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
+  /* Verlauf der letzten 30 Nächte bis zu dieser, mit dem Bereich dieser Nacht */
+  const l = nNaechte().filter(d => d <= tag && typeof T.kp[d][w.k] === 'number').slice(-30), dn = d => Math.round(parseKey(d) / 864e5);
+  if (l.length >= 2) h += secHTML('Letzte ' + l.length + ' Nächte') + '<div class="card nk-card c-' + w.f + '">' +
+    nSVG(l.map(d => [dn(d), T.kp[d][w.k]]), b.m != null ? [b.lo, b.hi] : null, l.map((d, i) => { const bb = nBasis(w.k, d), st = bb.m != null && nStatus(w, T.kp[d][w.k], bb); return st && st.c === 'aus' ? i : -1; }).filter(i => i >= 0),
+      [DF_SHORT.format(parseKey(l[0])), DF_SHORT.format(parseKey(l[l.length - 1]))], w, l.length - 1) + '</div>';
+  h += '<p class="note">' + (b.m != null ? 'Dein Bereich (Fläche): ' + nZahl(w, b.lo) + '–' + nZahl(w, b.hi) + ' ' + w.u + ', aus ' + b.n + ' Nächten.' : 'Den Bereich gibt es ab 7 Nächten.') + '</p>';
+  $('#ng-body').innerHTML = h;
+}
+function openNacht(k) {
+  nOffen = k; const w = NW.find(q => q.k === k), x = T.kp[nTag];
+  if (w.c && HUELLE && x && !NK[nTag]) { NK[nTag] = 'lädt'; hPost({ art: 'nacht', tag: nTag, a: x.na, b: x.nb }); }
+  paintNacht(); openDlg(ngdlg); ngdlg.scrollTop = 0;
+}
+/* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr } je als [[ms, Wert]]; Unsinniges fällt weg */
+function nachtKurve(o) {
+  if (!o || !isKey(o.tag)) return;
+  const liste = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 3000);
+  NK[o.tag] = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr) };
+  if (ngdlg.open && o.tag === nTag) paintNacht();
+}
+$('#ng-close').addEventListener('click', () => closeDlg(ngdlg));
+ngdlg.addEventListener('click', e => { if (e.target === ngdlg) closeDlg(ngdlg); });
+$('#v-gewicht').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const a = b.dataset.g, l = nNaechte(), i = l.indexOf(nTag);
+  if (a === 'sub') { if (gSub !== b.dataset.v) { gSub = b.dataset.v; haptik('wahl'); renderWeight(); } }
+  else if (a === 'prev' && i > 0) { nTag = l[i - 1]; renderWeight(); }
+  else if (a === 'next' && i >= 0 && i < l.length - 1) { nTag = l[i + 1]; renderWeight(); }
+  else if (a === 'kurve') { haptik('wahl'); openNacht(b.dataset.v); }
+});
+function renderWeight() {
+  const el = $('#v-gewicht'), da = nNaechte().length > 0, subs = da || HUELLE;
+  if (!gSub) gSub = da ? 'nacht' : 'gewicht';
+  if (!subs) gSub = 'gewicht';
+  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs" role="group" aria-label="Gesundheit">' + [['nacht', 'Nacht'], ['gewicht', 'Gewicht']].map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
+  if (gSub === 'nacht') { el.innerHTML = kopf + nachtHTML(); return; }
+  gewichtRender();
+  if (kopf) el.insertAdjacentHTML('afterbegin', kopf);
+}
+
 /* Haptik (iPhone-App ab 0.8, ältere überlesen die Nachricht): Die App sagt, was passiert ist, das iPhone gibt den passenden Impuls.
    „wahl“ = Bereich, Umschalter, Klappzeile, Monat, Punkt im Graphen, Wert im Blatt „Zahl wählen“ · „leicht“ = abhaken · „mittel“ = gelöscht, Training gestartet · „erfolg“ = gespeichert, Rekord im laufenden Training · „fehler“ = Eingabe passt nicht.
    Sparsam wie in iOS: Ein Blatt öffnen oder schließen gibt keinen Impuls, und zwei Impulse kurz hintereinander werden zu einem. */
@@ -7758,8 +7941,9 @@ function healthForm(o) {
   const kp = {}; (o && Array.isArray(o.kp) ? o.kp : []).slice(0, 400).forEach(q => { if (!q || !isKey(q.d)) return; const y = normT({ kp: { [q.d]: q } }).kp[q.d], alt = T.kp[q.d] || {};
     if (y && Object.keys(y).some(k => y[k] !== alt[k])) kp[q.d] = y; });
   if (Object.keys(kp).length) p.kp = kp;
-  if (p.kp && !p.vo && p.rp == null) { tdoc.patch(p); return; }   // nur Körperwerte: Cardio zeigt sie nicht, nichts neu zu zeichnen
-  if (Object.keys(p).length) { tdoc.patch(p); renderTraining(); }
+  const nacht = p.kp && Object.keys(p.kp).some(d => p.kp[d].na);   // v242: Nachtwerte zeigt Gesundheit
+  if (p.kp && !p.vo && p.rp == null) { tdoc.patch(p); if (nacht) renderWeight(); return; }   // nur Körperwerte: Cardio zeigt sie nicht
+  if (Object.keys(p).length) { tdoc.patch(p); renderTraining(); if (nacht) renderWeight(); }
 }
 /* Läufe von der Apple Watch über zwei Kurzbefehle (die iPhone-App meldet dazu uhr in info(), ab 0.5): Klappzeile am Ende von Cardio.
    Sie zeigt, was zuletzt erkannt wurde und ob Strecke ankam: Am Bildschirmfoto lässt sich ablesen, welcher Schritt fehlt. Fehlt die Strecke, öffnet ein Tipp das Blatt mit Tag und Dauer.
@@ -8097,6 +8281,7 @@ if (HUELLE) window.TrackHuelle = {
   laeufe(list) { return healthRuns(list); },
   laufDetails(list) { return laufDetails(list); },
   form(o) { healthForm(o); },
+  nacht(o) { nachtKurve(o); },   // ab 3.8: Kurven einer Nacht
   /* Aus Apple Health (iPhone-App ab 2.0): Gym-Einheiten von der Uhr (wie gymUhr) und Gewichte aus anderen Apps */
   gyms(list) { (Array.isArray(list) ? list : []).forEach(gymUhr); },
   gewichte(list) { return healthGewichte(list); },
@@ -8141,10 +8326,12 @@ function svLaeufe() {
   return { v: 1, was: 'Läufe von Anfang an, je Lauf eine Zeile', spalten: ['tag', 'km', 'minuten', 'tempo_min_pro_km', 'puls', 'art', 'belastungen'], laeufe: tRuns().map(svLauf) };
 }
 /* Körper je Tag: Gewicht (Eintrag), Schlaf in Stunden, HRV in ms, Ruhepuls, VO2max; null, wo nichts gemessen ist */
-const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d]; return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null]; };
+const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof x === 'number' ? x : null;
+  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr)]; };
 function svKoerper() {
   const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo)).filter(isKey).sort();
-  return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages)', spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max'],
+  return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk)',
+    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz'],
     tage: tage.map(svKTag).map(z => istAn('gewicht') ? z : z.slice(0, 1).concat([null], z.slice(2))).filter(z => z.slice(1).some(v => v != null)) };
 }
 function svHeute() {

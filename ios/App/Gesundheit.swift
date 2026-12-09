@@ -16,13 +16,14 @@ final class Gesundheit {
     static let shared = Gesundheit()
     private let lager = HKHealthStore()
     private let merker = "health.verbunden"
-    /// Welche Arten zuletzt erfragt wurden (2 = ab 2.0 mit Gewicht, 3 = ab 2.8 mit Laufwerten, VO2max und Ruhepuls, 4 = ab 3.5 mit Schlaf und HRV). Kommen neue dazu, fragt iOS einmal nach genau diesen.
+    /// Welche Arten zuletzt erfragt wurden (2 = ab 2.0 mit Gewicht, 3 = ab 2.8 mit Laufwerten, VO2max und Ruhepuls, 4 = ab 3.5 mit Schlaf und HRV,
+    /// 5 = ab 3.8 mit SpO2, Atemfrequenz und Handgelenktemperatur). Kommen neue dazu, fragt iOS einmal nach genau diesen.
     private let gefragt = "health.gefragt"
-    private let artenStand = 4
+    private let artenStand = 5
     /// Ab diesem Stand kennt iOS die Laufwerte (für details)
     private let detailsStand = 3
-    /// Körperwerte je Tag (ab 3.5): einmal das ganze letzte Jahr, danach nur noch die letzten 14 Tage
-    private let koerperVoll = "health.koerperVoll"
+    /// Körperwerte je Tag (ab 3.5): einmal das ganze letzte Jahr, danach nur noch die letzten 14 Tage. Ab 3.8 ein neuer Merker: Mit den Werten der Nacht kommt das Jahr noch einmal.
+    private let koerperVoll = "health.koerperVoll.3.8"
     /// Kennungen der Trainings, die schon über den Hintergrund vorgemerkt wurden (die letzten 100)
     private let gemeldet = "health.gemeldet"
     /// Gewichte, die Track. selbst nach Health geschrieben hat: Tag → kg
@@ -55,8 +56,11 @@ final class Gesundheit {
     private let ruhepuls = HKQuantityType(.restingHeartRate)
     private let schlaf = HKCategoryType(.sleepAnalysis)
     private let hrv = HKQuantityType(.heartRateVariabilitySDNN)
+    private let sauerstoff = HKQuantityType(.oxygenSaturation)            // ab 3.8: SpO2, als Anteil 0–1
+    private let atem = HKQuantityType(.respiratoryRate)                   // ab 3.8: Atemzüge pro Minute, misst die Uhr im Schlaf
+    private let temperatur = HKQuantityType(.appleSleepingWristTemperature)   // ab 3.8: Handgelenk im Schlaf, ein Wert je Nacht
     private let proMinute = HKUnit.count().unitDivided(by: .minute())
-    private var leseArten: Set<HKObjectType> { [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv] }
+    private var leseArten: Set<HKObjectType> { [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur] }
 
     /// Zeigt die Abfrage von Apple („Track. möchte auf Health zugreifen“). iOS zeigt sie nur für Arten, nach denen noch nie gefragt wurde.
     func verbinden(_ fertig: @escaping () -> Void) {
@@ -249,13 +253,14 @@ final class Gesundheit {
     }
 
     /// Je Tag der letzten `tage` Tage (mit heute): { d, sl Schlaf in Minuten, hv HRV in ms (SDNN, Mittel des Tages), rp Ruhepuls }; nur Tage mit mindestens einem Wert.
+    /// Ab 3.8 dazu die Nacht (siehe nachtwerte): na, nb Beginn und Ende des Hauptschlafs in ms, nv, nh, no, nr, nt.
     /// Schlaf gehört zu dem Tag, an dem er endet; was nach 18 Uhr endet, zählt zum nächsten Tag (die Nacht beginnt am Abend davor).
     /// nil, wenn Health eine Abfrage ablehnt (z. B. bei gesperrtem iPhone in der Hintergrund-Aktualisierung).
     func koerper(tage: Int, _ fertig: @escaping ([[String: Any]]?) -> Void) {
         let kal = Calendar.current
         guard zustand == "an", let erster = kal.date(byAdding: .day, value: -(tage - 1), to: kal.startOfDay(for: Date())),
               let abend = kal.date(byAdding: .hour, value: -6, to: erster) else { return fertig(nil) }
-        final class Sammlung { var werte: [String: [String: Double]] = [:], abgelehnt = false }   // Antworten kommen auf beliebigen Reihen: nur unter der Sperre
+        final class Sammlung { var werte: [String: [String: Double]] = [:], naechte: [String: (Date, Date)] = [:], abgelehnt = false }   // Antworten kommen auf beliebigen Reihen: nur unter der Sperre
         let s = Sammlung(), gruppe = DispatchGroup(), sperre = NSLock()
         let setze = { (tag: String, k: String, v: Double) in sperre.lock(); s.werte[tag, default: [:]][k] = v; sperre.unlock() }
         let nein = { sperre.lock(); s.abgelehnt = true; sperre.unlock() }
@@ -268,7 +273,10 @@ final class Gesundheit {
             for p in (proben ?? []).compactMap({ $0 as? HKCategorySample }) where schlafend.contains(p.value) {
                 jeTag[Ablage.tag(p.endDate.addingTimeInterval(6 * 3600)), default: []].append((p.startDate, p.endDate))
             }
-            for (tag, spannen) in jeTag { let m = Gesundheit.schlafMinuten(spannen); if m >= 1 { setze(tag, "sl", m.rounded()) } }
+            for (tag, spannen) in jeTag {
+                let m = Gesundheit.schlafMinuten(spannen); if m >= 1 { setze(tag, "sl", m.rounded()) }
+                if let n = Gesundheit.hauptschlaf(spannen), n.1.timeIntervalSince(n.0) >= 3600 { sperre.lock(); s.naechte[tag] = n; sperre.unlock() }   // ab 3.8: unter einer Stunde keine Nacht
+            }
             gruppe.leave()
         })
         let reihen: [(HKQuantityType, HKUnit, String)] = [(hrv, .secondUnit(with: .milli), "hv"), (ruhepuls, proMinute, "rp")]
@@ -287,9 +295,115 @@ final class Gesundheit {
         }
         gruppe.notify(queue: .main) {
             if s.abgelehnt { return fertig(nil) }
-            let erste = Ablage.tag(erster), werte = s.werte
-            fertig(werte.keys.filter { $0 >= erste }.sorted().map { tag -> [String: Any] in var t: [String: Any] = ["d": tag]; for (k, v) in werte[tag] ?? [:] { t[k] = v }; return t })
+            let erste = Ablage.tag(erster), naechte = s.naechte.filter { $0.key >= erste }
+            /* Ab 3.8: die Werte im Hauptschlaf je Nacht (eine Abfrage lehnt Health hier nicht ab, sonst wäre sie schon oben gescheitert; fehlt eine Art, fehlt nur ihr Wert) */
+            self.nachtwerte(naechte) { nacht in
+                var werte = s.werte
+                for (tag, n) in naechte { werte[tag, default: [:]]["na"] = (n.0.timeIntervalSince1970 * 1000).rounded(); werte[tag, default: [:]]["nb"] = (n.1.timeIntervalSince1970 * 1000).rounded() }
+                for (tag, w) in nacht { for (k, v) in w { werte[tag, default: [:]][k] = v } }
+                fertig(werte.keys.filter { $0 >= erste }.sorted().map { tag -> [String: Any] in var t: [String: Any] = ["d": tag]; for (k, v) in werte[tag] ?? [:] { t[k] = v }; return t })
+            }
         }
+    }
+
+    // MARK: Nacht (ab 3.8)
+
+    /// Hauptschlaf aus den Spannen eines Tages: Spannen mit höchstens 90 Minuten Abstand gehören zu einem Block (kurz wach in der Nacht); es zählt der längste Block,
+    /// ein Mittagsschlaf, der zum selben Tag zählt, also nicht. nil ohne Spanne.
+    static func hauptschlaf(_ spannen: [(Date, Date)]) -> (Date, Date)? {
+        var bloecke: [(Date, Date)] = []
+        for (a, b) in spannen.sorted(by: { $0.0 < $1.0 }) where b > a {
+            if let l = bloecke.last, a.timeIntervalSince(l.1) <= 90 * 60 { bloecke[bloecke.count - 1].1 = max(l.1, b) } else { bloecke.append((a, b)) }
+        }
+        return bloecke.max { $0.1.timeIntervalSince($0.0) < $1.1.timeIntervalSince($1.0) }
+    }
+
+    /// Die Nacht (Tag), in deren Hauptschlaf ein Zeitpunkt fällt; liste nach Beginn sortiert, die Nächte überlappen nicht (halbierende Suche, ein Jahr hat Zehntausende Messungen)
+    static func nachtVon(_ zeit: Date, _ liste: [(String, Date, Date)]) -> String? {
+        var lo = 0, hi = liste.count - 1
+        while lo <= hi {
+            let mid = (lo + hi) / 2, n = liste[mid]
+            if zeit < n.1 { hi = mid - 1 } else if zeit > n.2 { lo = mid + 1 } else { return n.0 }
+        }
+        return nil
+    }
+
+    /// Selbsttest: 22:00–23:30 und 23:45–6:00 sind ein Block (15 Minuten wach), der Mittagsschlaf 13:00–13:40 zählt nicht: 480 Minuten;
+    /// 3:00 liegt in dieser Nacht, 13:20 in keiner
+    static func nachtPruefung() -> String {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000), h = { (x: Double) in t0.addingTimeInterval(x * 3600) }
+        guard let n = hauptschlaf([(h(13), h(13 + 2.0 / 3)), (h(-2), h(-0.5)), (h(-0.25), h(6))]) else { return "keine" }
+        let liste = [("a", n.0, n.1)]
+        return String(Int(n.1.timeIntervalSince(n.0) / 60)) + "|" + (nachtVon(h(3), liste) ?? "-") + "|" + (nachtVon(h(13.33), liste) ?? "-")
+    }
+
+    /// Werte im Hauptschlaf je Nacht: nv HRV (SDNN, Mittel), no SpO2 in %, nr Atemzüge pro Minute, nh Ø Puls im Schlaf, nt Handgelenktemperatur in °C (ein Wert je Nacht;
+    /// was Health liefert, rechnet die Web-App gegen den eigenen Schnitt). Je Art eine Abfrage über alle Nächte, nur der Puls je Nacht als Statistik (zu viele Messungen für eine Liste).
+    func nachtwerte(_ naechte: [String: (Date, Date)], _ fertig: @escaping ([String: [String: Double]]) -> Void) {
+        guard zustand == "an", let beginn = naechte.values.map({ $0.0 }).min() else { return fertig([:]) }
+        final class Sammlung { var werte: [String: [String: Double]] = [:] }
+        let s = Sammlung(), gruppe = DispatchGroup(), sperre = NSLock()
+        let setze = { (tag: String, k: String, v: Double) in sperre.lock(); s.werte[tag, default: [:]][k] = v; sperre.unlock() }
+        let liste = naechte.map { ($0.key, $0.value.0, $0.value.1) }.sorted { $0.1 < $1.1 }
+        let seit = HKQuery.predicateForSamples(withStart: beginn, end: nil, options: [])
+        let reihen: [(HKQuantityType, HKUnit, String, Double, ClosedRange<Double>)] = [
+            (hrv, .secondUnit(with: .milli), "nv", 1, 1...400), (sauerstoff, .percent(), "no", 100, 70...100), (atem, proMinute, "nr", 1, 4...40)]
+        for (art, einheit, k, faktor, bereich) in reihen {
+            gruppe.enter()
+            lager.execute(HKSampleQuery(sampleType: art, predicate: seit, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, proben, _ in
+                var summe: [String: (Double, Int)] = [:]
+                for p in (proben ?? []).compactMap({ $0 as? HKQuantitySample }) {
+                    let v = p.quantity.doubleValue(for: einheit) * faktor
+                    guard v.isFinite, bereich.contains(v), let tag = Gesundheit.nachtVon(p.startDate, liste) else { continue }
+                    let alt = summe[tag] ?? (0, 0)
+                    summe[tag] = (alt.0 + v, alt.1 + 1)
+                }
+                for (tag, w) in summe where w.1 > 0 { setze(tag, k, (w.0 / Double(w.1) * 10).rounded() / 10) }
+                gruppe.leave()
+            })
+        }
+        gruppe.enter()
+        lager.execute(HKSampleQuery(sampleType: temperatur, predicate: seit, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, proben, _ in
+            for p in (proben ?? []).compactMap({ $0 as? HKQuantitySample }) {
+                let v = p.quantity.doubleValue(for: .degreeCelsius())
+                guard v.isFinite, v >= -5, v <= 45 else { continue }
+                let mitte = p.startDate.addingTimeInterval(p.endDate.timeIntervalSince(p.startDate) / 2)
+                if let tag = Gesundheit.nachtVon(mitte, liste) ?? (naechte[Ablage.tag(p.endDate.addingTimeInterval(6 * 3600))] != nil ? Ablage.tag(p.endDate.addingTimeInterval(6 * 3600)) : nil) {
+                    setze(tag, "nt", (v * 100).rounded() / 100)
+                }
+            }
+            gruppe.leave()
+        })
+        for (tag, a, b) in liste {
+            gruppe.enter()
+            lager.execute(HKStatisticsQuery(quantityType: puls, quantitySamplePredicate: HKQuery.predicateForSamples(withStart: a, end: b, options: []), options: .discreteAverage) { _, stat, _ in
+                if let v = stat?.averageQuantity()?.doubleValue(for: self.proMinute), v.isFinite, v >= 25, v <= 150 { setze(tag, "nh", (v * 10).rounded() / 10) }
+                gruppe.leave()
+            })
+        }
+        gruppe.notify(queue: .main) { fertig(s.werte) }
+    }
+
+    /// Kurven einer Nacht (Nachricht nacht): alle Messungen zwischen a und b (ms) für Puls (hr), HRV (hv), SpO2 in % (o2) und Atemfrequenz (rr) als [[ms, Wert]].
+    /// Die Web-App fragt erst, wenn er eine Nacht öffnet; gespeichert wird nichts, Health hält die Messungen.
+    func nachtKurve(von a: Double, bis b: Double, _ fertig: @escaping ([String: Any]) -> Void) {
+        guard zustand == "an", a.isFinite, b.isFinite, b > a, b - a <= 16 * 3600 * 1000 else { return fertig([:]) }
+        let fenster = HKQuery.predicateForSamples(withStart: Date(timeIntervalSince1970: a / 1000), end: Date(timeIntervalSince1970: b / 1000), options: [])
+        let reihen: [(HKQuantityType, HKUnit, String, Double)] = [(puls, proMinute, "hr", 1), (hrv, .secondUnit(with: .milli), "hv", 1), (sauerstoff, .percent(), "o2", 100), (atem, proMinute, "rr", 1)]
+        final class Sammlung { var aus: [String: Any] = [:] }
+        let s = Sammlung(), gruppe = DispatchGroup(), sperre = NSLock()
+        for (art, einheit, k, faktor) in reihen {
+            gruppe.enter()
+            lager.execute(HKSampleQuery(sampleType: art, predicate: fenster, limit: 3000, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in
+                let punkte: [[Double]] = (proben ?? []).compactMap { $0 as? HKQuantitySample }.compactMap { p in
+                    let v = p.quantity.doubleValue(for: einheit) * faktor
+                    return v.isFinite ? [(p.startDate.timeIntervalSince1970 * 1000).rounded(), (v * 10).rounded() / 10] : nil
+                }
+                sperre.lock(); s.aus[k] = punkte; sperre.unlock()
+                gruppe.leave()
+            })
+        }
+        gruppe.notify(queue: .main) { fertig(s.aus) }
     }
 
     // MARK: Hintergrund

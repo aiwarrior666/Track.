@@ -221,6 +221,12 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         } else if art == "laufDetails" {
             // Details zu Läufen (ab 2.8): Die Web-App nennt die Kennungen, die Antwort kommt immer, auch leer (dann weiß sie, dass Health nichts dazu hat)
             Gesundheit.shared.laufDetails(inhalt["ids"] as? [String] ?? []) { self.rufe("laufDetails", $0) }
+        } else if art == "nacht" {
+            // Kurven einer Nacht (ab 3.8): Die Web-App nennt Tag, Beginn und Ende des Hauptschlafs; die Antwort kommt immer, auch leer
+            let tag = inhalt["tag"] as? String ?? ""
+            Gesundheit.shared.nachtKurve(von: (inhalt["a"] as? NSNumber)?.doubleValue ?? 0, bis: (inhalt["b"] as? NSNumber)?.doubleValue ?? 0) { werte in
+                var o = werte; o["tag"] = tag; self.rufe("nacht", o)
+            }
         } else if art == "sicherung" {
             Sicherung.shared.annehmen(inhalt)
         } else if art == "ordner" {
@@ -518,6 +524,8 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             alles["terminLesen"] = TerminLesen.pruefung()
             // Server (ab 3.5): welche Namen hochgeladen werden dürfen, und die Rechnung für den Schlaf (siehe Gesundheit.schlafPruefung)
             alles["server"] = Hochladen.pruefung() + "|" + Gesundheit.schlafPruefung()
+            // Nacht (ab 3.8): Hauptschlaf ohne Mittagsschlaf, Zuordnung einer Messung zur Nacht (siehe Gesundheit.nachtPruefung)
+            alles["nacht"] = Gesundheit.nachtPruefung()
             alles["kalenderWeb"] = kalender
             // Rechnung: Sicherung fällig am 20.11.2026, jetzt 17.11. mittags → 5 Termine, der erste am 20.11. um 18 Uhr, der zweite am 23.11.
             let jetzt = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 12)) ?? Date()

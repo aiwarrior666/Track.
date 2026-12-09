@@ -478,8 +478,8 @@ lauf(async () => {
         gew: (v.querySelector('.ov-gewicht .s') || {}).textContent || '',
         kurz: [...v.querySelectorAll('.ov .s')].filter(t => t.scrollWidth > t.clientWidth).map(t => t.textContent).join(),
         rest: Math.round(app.getBoundingClientRect().bottom - parseFloat(getComputedStyle(app).paddingBottom) - v.querySelector('.ovs').getBoundingClientRect().bottom) }; }); await o.browser.close(); return r; };
-  /* Seit v236 steht darüber die Karte der Pflichten (hier sonntags nur „Lernen“, rund 90 px mit Abstand): Die drei Höhen sind deshalb je 90 px größer als bis v235 (900, 700, 560) */
-  const f1 = await fuell(990), f2 = await fuell(790), f3 = await fuell(650);
+  /* Seit v236 steht darüber die Karte der Pflichten (hier sonntags nur „Lernen“, rund 90 px mit Abstand), seit v242 mit Leiste der Woche und Farben darunter (rund 70 px mehr): Die drei Höhen sind deshalb je 160 px größer als bis v235 (900, 700, 560) */
+  const f1 = await fuell(1060), f2 = await fuell(860), f3 = await fuell(720);
   P.ok('Heute (v171): Karten füllen den Platz in drei Formen (hoch, zwei Reihen, eine Reihe), nichts zu scrollen, nichts ragt aus einer Karte', f1.form === 'hoch' && f2.form === 'zwei' && f3.form === 'dicht' && [f1, f2, f3].every(f => f.scroll === 0 && !f.raus && f.rest >= 0 && f.rest <= 8), JSON.stringify([f1, f2, f3]));
   /* v196, sein Video vom 3.12.: In der iPhone-App stehen die Ränder für Notch und Home-Balken erst nach dem ersten Messen fest (47 px oben, 12 px unten); die Karten waren dann 59 px zu hoch, bis etwas neu zeichnete.
      Nachgestellt: Kopfzeile und Leiste wachsen nach dem Zeichnen um diese Ränder. Die Karten teilen sich den Platz von selbst neu auf. */
