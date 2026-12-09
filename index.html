@@ -687,6 +687,8 @@ body{font-size:14px}
 .nsub{display:flex;gap:8px;align-items:center;margin-top:2px}
 .nsub small{margin:0}
 .entries .l small.nk{color:var(--at);font-weight:600}
+.entries .l small.ncl{display:inline-flex;color:var(--at)}
+.entries .l small.ncl svg{width:11px;height:11px}
 .entries .l small.dl svg{width:11px;height:11px;flex:none}
 .entries .l small.dl-h{color:var(--at);font-weight:600}
 .entries .l small.dl-alt{color:var(--danger);font-weight:600}
@@ -2980,7 +2982,7 @@ $('#m-del').addEventListener('click', () => {
    Die Felder k (Art) und inc (Steigung) gibt es nicht mehr. */
 let tBand = 0;
 function normT(o) {
-  const out = { runs: {}, hk: {}, vo: {} }, r = o && o.runs, hk = o && o.hk, vo = o && o.vo;
+  const out = { runs: {}, hk: {}, vo: {}, kp: {} }, r = o && o.runs, hk = o && o.hk, vo = o && o.vo, kp = o && o.kp;
   /* hk: Kennungen der Läufe, die schon aus Health übernommen wurden. So kommt ein gelöschter Lauf nicht wieder. */
   if (hk && typeof hk === 'object') for (const id in hk) if (hk[id] && /^[A-Za-z0-9-]{1,40}$/.test(id)) out.hk[id] = 1;
   const num = (n, a, b) => typeof n === 'number' && isFinite(n) && n >= a && n <= b;
@@ -2988,6 +2990,10 @@ function normT(o) {
   /* Aus Health (v229, iPhone-App ab 2.8): vo = VO2max je Tag, rp = Ruhepuls (Mittel der letzten 7 Tage, für die Zonen) */
   if (vo && typeof vo === 'object') for (const d in vo) if (isKey(d) && num(vo[d], 10, 100)) out.vo[d] = vo[d];
   if (o && num(o.rp, 25, 120)) out.rp = Math.round(o.rp);
+  /* Körper je Tag aus Health (v240, iPhone-App ab 3.5): sl Schlaf in Minuten (Nacht zum Tag hin), hv HRV in ms (SDNN, Mittel des Tages), rp Ruhepuls. Für den Server (track-heute, track-koerper). */
+  if (kp && typeof kp === 'object') for (const d in kp) { const x = kp[d]; if (!isKey(d) || !x || typeof x !== 'object') continue;
+    const y = Object.assign({}, num(x.sl, 1, 1440) ? { sl: Math.round(x.sl) } : {}, num(x.hv, 1, 400) ? { hv: Math.round(x.hv) } : {}, num(x.rp, 25, 150) ? { rp: Math.round(x.rp) } : {});
+    if (Object.keys(y).length) out.kp[d] = y; }
   if (r && typeof r === 'object') for (const id in r) {
     const x = r[id];
     if (x && typeof x === 'object' && x.k === 'in') { tBand++; out.runs[id] = null; continue; }
@@ -5384,7 +5390,7 @@ $('#p-del').addEventListener('click', () => {
          work, uni: siehe unten }
    Notizen sind für die schnelle Aufnahme: nur Text, jede mit einem Kreis davor, Abhaken löscht sie. */
 function normN(o) {
-  const out = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {} } }, str = (v, n) => String(v == null ? '' : v).slice(0, n), num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
+  const out = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {} }, cl: {} }, str = (v, n) => String(v == null ? '' : v).slice(0, n), num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
   const fo = o && o.folders, ta = o && o.tasks, no = o && o.notes;
   if (fo && typeof fo === 'object') for (const id in fo) out.folders[id] = fo[id] && typeof fo[id] === 'object' && fo[id].n ? { n: str(fo[id].n, 24) } : null;
   if (ta && typeof ta === 'object') for (const id in ta) {
@@ -5397,7 +5403,8 @@ function normN(o) {
     if (!x || typeof x !== 'object') { out.notes[id] = null; continue; }
     /* Notizen aus v49 und v50 hatten Titel und Zeilen zum Abhaken: Der Titel wird die erste Zeile, jede noch offene Zeile eine eigene Notiz */
     const tx = [str(x.t, 120).trim(), str(x.x, 20000).replace(/\s+$/, '')].filter(Boolean).join('\n').slice(0, 20000), f = str(x.f, 24), c = num(x.c), m = num(x.m) || c;
-    out.notes[id] = tx.trim() ? Object.assign({ x: tx, f, c, m }, isKey(x.d) ? { d: x.d } : {}, x.k === 'uni' || x.k === 'prom' ? { k: x.k } : {}) : null;
+    /* cl (v240): Notiz aus dem Plan von Claude (planNeu), 1 = so, wie Claude sie schrieb, 2 = er hat sie danach geändert (dann rührt ein neuer Plan sie nicht mehr an) */
+    out.notes[id] = tx.trim() ? Object.assign({ x: tx, f, c, m }, isKey(x.d) ? { d: x.d } : {}, x.k === 'uni' || x.k === 'prom' ? { k: x.k } : {}, x.cl === 1 || x.cl === 2 ? { cl: x.cl } : {}) : null;
     if (Array.isArray(x.items)) x.items.forEach((it, i) => { if (it && typeof it === 'object' && !it.d && str(it.t, 200).trim()) out.notes[id + 'i' + i] = { x: str(it.t, 200).trim(), f, c, m }; });
   }
   /* Arbeitszeiten (v72): d Tag, a und b Beginn und Ende in Minuten seit Mitternacht, p Pause in Minuten, r Stundenlohn in Cent (je Eintrag, damit ein neuer Lohn Altes nicht ändert).
@@ -5433,6 +5440,9 @@ function normN(o) {
     if (pf.nd && typeof pf.nd === 'object') for (const id in pf.nd) if (isKey(pf.nd[id]) && pf.nd[id] >= alt14) out.pf.nd[id] = pf.nd[id];
     if (pf.nk && typeof pf.nk === 'object') for (const id in pf.nk) if (out.pf.nd[id] && (pf.nk[id] === 'uni' || pf.nk[id] === 'prom')) out.pf.nk[id] = pf.nk[id];
   }
+  /* cl (v240): je Notiz aus einem Plan von Claude der Tag dieses Plans, auch nachdem sie abgehakt oder gelöscht ist: So kommt sie mit dem nächsten Abruf nicht wieder (planNeu). Nur die letzten 30 Tage. */
+  const cl = o && o.cl, alt30 = keyOf(addDays(new Date(), -30));
+  if (cl && typeof cl === 'object') for (const id in cl) if (isKey(cl[id]) && cl[id] >= alt30) out.cl[id] = cl[id];
   return out;
 }
 const ndoc = patchDoc(() => N, v => { N = normN(v); });
@@ -5456,8 +5466,10 @@ function raus(li, dann) {
 const FAHNE = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1h1v10h-1zM4 1.5h5.5l-1.4 2.25L9.5 6H4z"/></svg>';
 const dlText = k => { const tk = todayKey(); return k === tk ? 'Heute' : k === keyOf(addDays(new Date(), 1)) ? 'Morgen' : dRow(k); };
 const dlHTML = k => { const tk = todayKey(); return '<small class="dl' + (k < tk ? ' dl-alt' : k === tk ? ' dl-h' : '') + '" aria-label="Deadline ' + esc(dlText(k)) + '">' + FAHNE + esc(dlText(k)) + '</small>'; };
+/* Zeichen für eine Notiz aus dem Plan von Claude (v240): ein kleiner Funke vor Zuordnung und Deadline */
+const FUNKE = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 1c.35 2.6 1.4 3.65 4 4-2.6.35-3.65 1.4-4 4-.35-2.6-1.4-3.65-4-4 2.6-.35 3.65-1.4 4-4z"/></svg>';
 function noteRow(x) {
-  const zu = x.k ? '<small class="nk">' + esc((pfL()[x.k] && pfL()[x.k].t) || PF_ART[x.k]) + '</small>' : '';
+  const zu = (x.cl ? '<small class="ncl" aria-label="von Claude">' + FUNKE + '</small>' : '') + (x.k ? '<small class="nk">' + esc((pfL()[x.k] && pfL()[x.k].t) || PF_ART[x.k]) + '</small>' : '');
   if (x.d) return noteRowMit(x, '<span class="nsub">' + zu + dlHTML(x.d) + '</span>');
   const sub = dRow(keyOf(new Date(x.m || x.c || Date.now())));
   return noteRowMit(x, zu ? '<span class="nsub">' + zu + (sub ? '<small>' + sub + '</small>' : '') + '</span>' : sub ? '<small>' + sub + '</small>' : '');
@@ -5730,7 +5742,8 @@ function noteSave() {
   if (!x.trim()) { if (old) { p.notes[nE.id] = null; ndoc.patch(p); } return; }
   if (old && old.x === x && (old.d || '') === nE.d && (old.k || '') === nE.k) return;
   if (!nE.id) { nE.id = newId(); nE.c = Date.now(); nZiel = nE.id; }
-  p.notes[nE.id] = { x, f: nE.f, c: nE.c, m: old && old.x === x ? old.m : Date.now(), d: nE.d || null, k: nE.k || null }; ndoc.patch(p);
+  /* Eine Notiz von Claude, die er ändert, bleibt seine (cl 2): Ein neuer Plan ändert oder entfernt sie nicht mehr (v240) */
+  p.notes[nE.id] = { x, f: nE.f, c: nE.c, m: old && old.x === x ? old.m : Date.now(), d: nE.d || null, k: nE.k || null, cl: old && old.cl ? 2 : null }; ndoc.patch(p);
 }
 const noteSoon = () => { clearTimeout(nTimer); nTimer = setTimeout(noteSave, 400); };
 /* Deadline im Blatt (v237, sein Wort 9.12.: „füge bei Notizen Deadline hinzu, damit das berücksichtigt werden kann beim Fortschritt“): Fähnchen, dann Heute, Morgen oder ein Tag.
@@ -5799,12 +5812,12 @@ const PF_ART = { uni: 'Uni', prom: 'Promotion', todo: 'To-dos', sport: 'Sport' }
 const PF_KLEIN = { uni: 'Lernuhr und Notizen', prom: 'Lernuhr und Notizen', todo: 'von selbst', sport: 'von selbst' };
 /* Lernuhr (v238, iPhone-App ab 3.3): Die Lernuhr legt ihren Plan von heute auf seinen Server (Dokument „lernuhr-heute“), die iPhone-App holt ihn beim Öffnen
    mit dem Schlüssel aus ihrem Schlüsselbund und gibt ihn über TrackHuelle.lernplan weiter. Gemerkt in takt.lernplan (nur auf dem Gerät, nicht in der Sicherung).
-   lp: { v verbunden (Schlüssel da), s Status der letzten Abfrage (200, 401, 404, 0 = Server nicht erreicht), t wann geholt, doc { tag, stand, aufgaben [{ f Fach oder '', e erledigt }] } } */
+   lp: { v verbunden (Schlüssel da), s Status der letzten Abfrage (200, 401, 404, 0 = Server nicht erreicht), t wann geholt, doc { tag, stand, aufgaben [{ f Fach oder '', e erledigt, x Text (v240) }] } } */
 const LP_LS = 'takt.lernplan';
 function lpNorm(o) {
   const out = { v: !!(o && o.v), s: o && typeof o.s === 'number' ? o.s : 0, t: o && typeof o.t === 'number' ? o.t : 0, doc: null }, d = o && o.doc;
   if (d && typeof d === 'object' && isKey(d.tag) && Array.isArray(d.aufgaben))
-    out.doc = { tag: d.tag, stand: typeof d.stand === 'number' ? d.stand : 0, aufgaben: d.aufgaben.slice(0, 80).filter(x => x && typeof x === 'object').map(x => ({ f: typeof x.f === 'string' ? x.f.slice(0, 16) : '', e: x.e === true })) };
+    out.doc = { tag: d.tag, stand: typeof d.stand === 'number' ? d.stand : 0, aufgaben: d.aufgaben.slice(0, 80).filter(x => x && typeof x === 'object').map(x => Object.assign({ f: typeof x.f === 'string' ? x.f.slice(0, 16) : '', e: x.e === true }, typeof x.x === 'string' && x.x ? { x: x.x.slice(0, 160) } : {})) };   // x: Text der Aufgabe (v240, für track-heute)
   return out;
 }
 let lp = (() => { try { return lpNorm(JSON.parse(localStorage.getItem(LP_LS) || 'null')); } catch (e) { return lpNorm(null); } })();
@@ -5812,7 +5825,7 @@ let lp = (() => { try { return lpNorm(JSON.parse(localStorage.getItem(LP_LS) || 
 function lpNeu(o) {
   if (!o || typeof o !== 'object') return;
   const i = o.doc && o.doc.inhalt, neu = { v: o.verbunden === true, s: typeof o.status === 'number' ? o.status : 0, t: Date.now(), doc: lp.doc };
-  if (neu.s === 200) neu.doc = i && typeof i === 'object' ? { tag: i.tag, stand: i.stand, aufgaben: (Array.isArray(i.aufgaben) ? i.aufgaben : []).map(x => ({ f: x && x.fach, e: !!(x && x.fertig) })) } : null;
+  if (neu.s === 200) neu.doc = i && typeof i === 'object' ? { tag: i.tag, stand: i.stand, aufgaben: (Array.isArray(i.aufgaben) ? i.aufgaben : []).map(x => ({ f: x && x.fach, e: !!(x && x.fertig), x: x && x.text })) } : null;
   if (!neu.v || neu.s === 404 || neu.s === 401) neu.doc = null;
   const alt = JSON.stringify(lp.doc); lp = lpNorm(neu);
   try { localStorage.setItem(LP_LS, JSON.stringify(lp)); } catch (e) {}
@@ -5906,8 +5919,11 @@ function lpStatus() {
 }
 function lpEinstHTML() {
   if (!HUELLE) return '';
-  return secHTML('Lernuhr' + INFO('lp')) + '<p class="note" id="info-lp" hidden>Die Lernuhr legt ihren Plan von heute auf deinen Server. Die App holt ihn bei jedem Öffnen: Uni zählt die Aufgaben aller Fächer außer der Doktorarbeit, Promotion die der Doktorarbeit, dazu jeweils Notizen, die du im Blatt der Notiz Uni oder Promotion zuordnest und deren Deadline erreicht ist. Ohne Plan für heute hakst du sie von Hand ab.</p>' +
-    '<div class="card es-start"><p class="note" id="es-lps">' + esc(lpStatus()) + '</p>' +
+  /* v240: Derselbe Schlüssel lädt ab der iPhone-App 3.5 Track. für Claude hoch und holt seinen Plan; darum heißt die Reihe jetzt „Server“ */
+  const sv = svStatus();
+  return secHTML('Server' + INFO('lp')) + '<p class="note" id="info-lp" hidden>Die Lernuhr legt ihren Plan von heute auf deinen Server. Die App holt ihn bei jedem Öffnen: Uni zählt die Aufgaben aller Fächer außer der Doktorarbeit, Promotion die der Doktorarbeit, dazu jeweils Notizen, die du im Blatt der Notiz Uni oder Promotion zuordnest und deren Deadline erreicht ist. Ohne Plan für heute hakst du sie von Hand ab.' +
+    (hInfo.server ? ' Beim Verlassen der App lädt sie deinen Tag und die Verläufe von Gym, Laufen und Körper für Claude hoch (ohne Finanzen). Einen Plan, den Claude dir im Chat macht, holt sie als Notizen mit dem Funken.' : '') + '</p>' +
+    '<div class="card es-start"><p class="note" id="es-lps">' + esc(lpStatus()) + '</p>' + (sv ? '<p class="note" id="es-svs">' + esc(sv) + '</p>' : '') +
     (lp.v ? '<button type="button" class="ghost danger" data-h="lpaus">Trennen</button>'
       : '<label class="fld" for="es-lpk"><span>Schlüssel deines Servers (aus „Passwörter“)</span><input id="es-lpk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="einfügen"></label>' +
         '<button type="button" class="primary" data-h="lpan">Verbinden</button>') + '</div>';
@@ -7461,6 +7477,11 @@ function healthForm(o) {
   (o && Array.isArray(o.vo) ? o.vo : []).forEach(q => { if (Array.isArray(q) && isKey(q[0]) && typeof q[1] === 'number' && q[1] >= 10 && q[1] <= 100 && T.vo[q[0]] !== q[1]) vo[q[0]] = q[1]; });
   if (Object.keys(vo).length) p.vo = vo;
   if (o && typeof o.rp === 'number' && o.rp >= 25 && o.rp <= 120 && Math.round(o.rp) !== T.rp) p.rp = o.rp;
+  /* Schlaf, HRV und Ruhepuls je Tag (v240, iPhone-App ab 3.5): [{ d, sl, hv, rp }]. Ergänzt nur (ein fehlender Wert löscht keinen gespeicherten), und nur, was sich geändert hat. */
+  const kp = {}; (o && Array.isArray(o.kp) ? o.kp : []).slice(0, 400).forEach(q => { if (!q || !isKey(q.d)) return; const y = normT({ kp: { [q.d]: q } }).kp[q.d], alt = T.kp[q.d] || {};
+    if (y && Object.keys(y).some(k => y[k] !== alt[k])) kp[q.d] = y; });
+  if (Object.keys(kp).length) p.kp = kp;
+  if (p.kp && !p.vo && p.rp == null) { tdoc.patch(p); return; }   // nur Körperwerte: Cardio zeigt sie nicht, nichts neu zu zeichnen
   if (Object.keys(p).length) { tdoc.patch(p); renderTraining(); }
 }
 /* Läufe von der Apple Watch über zwei Kurzbefehle (die iPhone-App meldet dazu uhr in info(), ab 0.5): Klappzeile am Ende von Cardio.
@@ -7779,6 +7800,10 @@ if (HUELLE) window.TrackHuelle = {
   /* Der Kalender hat einen Termin nicht angenommen: Grund im Wortlaut, einige Sekunden lang */
   terminFehler(t) { melde('Termin nicht gespeichert: ' + String(t).slice(0, 140)); },
   lernplan(o) { lpNeu(o); },
+  /* Server (v240, iPhone-App ab 3.5): plan = „track-plan“ von Claude (wie lernplan); hochladen = die App wird verlassen, die Dokumente gehen hinaus; hochgeladen = Ergebnis des Hochladens */
+  plan(o) { planNeu(o); },
+  hochladen() { svSenden(); },
+  hochgeladen(o) { if (!o || typeof o !== 'object') return; hInfo.server = o; if (edlg.open && eSeite === 'heute') { const el = $('#es-svs'); if (el) el.textContent = svStatus(); } },
   laeufe(list) { return healthRuns(list); },
   laufDetails(list) { return laufDetails(list); },
   form(o) { healthForm(o); },
@@ -7798,6 +7823,127 @@ if (HUELLE) window.addEventListener('pagehide', sJetzt);
 
 /* Finanzen und Umsatz der Arbeit zählen erst ab Dezember 2026 (v180 und v183, sein Wort am 2.12.): E.finAb und E.umsAb. Die einmaligen Lösch-Schritte dazu (finNeu, umsNeu) liefen bis v196 bei jedem Start
    und sind seit v197 ausgebaut: Auf seinem Gerät sind sie gelaufen, und ein Lösch-Schritt soll nicht dauerhaft im Start stehen (wie „Neu beginnen“, v166). Die Merker stehen in seinen Sicherungen. */
+/* ---------- Server ---------- */
+/* Track. → Server (v240, iPhone-App ab 3.5; Plan und Entscheidungen in PLAN-SERVER.md; Ziel: auf „plan meinen Tag“ liest Claude im Chat am iPhone mit einem Abruf alles Nötige).
+   Die Web-App baut kleine Dokumente als fertigen Text, die iPhone-App legt sie ab und lädt sie beim Verlassen der App und über die Hintergrund-Aktualisierung von iOS
+   auf seinen Server (PUT /daten/<name>, mit dem Schlüssel aus ihrem Schlüsselbund). Einen Text, der sich seit dem letzten gelungenen Hochladen nicht geändert hat, lädt sie nicht noch einmal:
+   Darum stehen in den Verläufen keine Uhrzeit und nichts, was sich von selbst ändert. Finanzen bleiben draußen (sein Wort).
+   - track-heute: alles für den Tag (Pflichten, offene Notizen, Termine der nächsten sieben Tage, Lernuhr, letzte Trainings, Körperwerte); bei jedem Verlassen neu.
+   - track-gym (je Einheit eine Zeile), track-laeufe (je Lauf eine Zeile), track-koerper (je Tag Gewicht, Schlaf, HRV, Ruhepuls, VO2max): alles von Anfang an.
+   Gibt es nur in der iPhone-App ab 3.5 (info meldet server) und mit verbundenem Schlüssel (lp.v, Einstellungen → Heute → Server). */
+const svZeit = t => { const d = new Date(t); return keyOf(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const svR = (v, n) => typeof v === 'number' && isFinite(v) ? Math.round(v * Math.pow(10, n)) / Math.pow(10, n) : null;
+const svKm = m => svR(m / 1000, 2), svMin = s => svR(s / 60, 1);
+/* Eine Gym-Einheit: Tag, Name, Minuten, Puls der Uhr, je Übung die Sätze als „kg×Wdh“ (Übungen mit Körpergewicht: nur das Zusatzgewicht) */
+function svEinheit(d) {
+  const m = (K.meta || {})[d], u = (K.uhr || {})[d], dur = m && m.dur >= 60 ? m.dur : u ? u.s : 0;
+  return [d, (m && (planName(m.plan) || m.n)) || 'Training', dur ? Math.round(dur / 60) : null, u && u.hr ? u.hr : null,
+    kDay(d).map(x => [K.ex[x.id].n + (K.ex[x.id].bw ? ' (Körpergewicht +)' : ''), x.sets.map(s => kgn(s[0]) + '×' + s[1]).join(' ')])];
+}
+const svGymTage = () => Object.keys(K.log || {}).filter(d => kDay(d).length).sort();
+function svGym() {
+  return { v: 1, was: 'Gym-Einheiten von Anfang an, je Einheit eine Zeile', spalten: ['tag', 'einheit', 'minuten', 'puls', 'uebungen [name, saetze kg×wdh]'], einheiten: svGymTage().map(svEinheit) };
+}
+const ART_LAUF = { z2: 'Zone 2', is: 'Intervall/Schwelle' };
+const svLauf = r => [r.d, svKm(r.m), svMin(r.s), fmtPace(r.pace), r.hr || null, ART_LAUF[r.a] || '', r.iv && r.iv.length ? ivText(r.iv) + ' mit ' + kg(ivKmh(r.iv)) + ' km/h' : ''];
+function svLaeufe() {
+  return { v: 1, was: 'Läufe von Anfang an, je Lauf eine Zeile', spalten: ['tag', 'km', 'minuten', 'tempo_min_pro_km', 'puls', 'art', 'belastungen'], laeufe: tRuns().map(svLauf) };
+}
+/* Körper je Tag: Gewicht (Eintrag), Schlaf in Stunden, HRV in ms, Ruhepuls, VO2max; null, wo nichts gemessen ist */
+const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d]; return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null]; };
+function svKoerper() {
+  const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo)).filter(isKey).sort();
+  return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages)', spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max'],
+    tage: tage.map(svKTag).map(z => istAn('gewicht') ? z : z.slice(0, 1).concat([null], z.slice(2))).filter(z => z.slice(1).some(v => v != null)) };
+}
+function svHeute() {
+  const tk = todayKey(), heute = parseKey(tk), o = { v: 1, tag: tk, wochentag: DAYS_LONG[wd(heute)], stand: svZeit(Date.now()), app: $('.ver').textContent };
+  if (istAn('heute')) {
+    const st = pfStand();
+    o.pflichten = { erledigt_prozent: Math.round(st.wert * 100), teile: st.teile.map(q => Object.assign({ name: q.t, art: q.hand ? 'von Hand' : q.a === 'todo' ? 'fällige Notizen' : q.a === 'sport' ? 'Gym oder Lauf' : 'Lernuhr und Notizen' },
+      q.g != null ? { erledigt: q.n, von: q.g } : { erledigt: q.v >= 1 })) };
+  }
+  if (istAn('routinen')) {
+    const l = noteList().sort((a, b) => (a.d ? 0 : 1) - (b.d ? 0 : 1) || (a.d || '').localeCompare(b.d || '') || (a.c || 0) - (b.c || 0)), nd = N.pf.nd;
+    o.notizen = { heute_erledigt: Object.keys(nd).filter(id => nd[id] === tk && !N.notes[id]).length, offen: l.length,
+      liste: l.slice(0, 120).map(x => Object.assign({ text: hCut(x.x.replace(/\s+/g, ' ').trim(), 300) }, x.d ? { deadline: x.d } : {}, x.k ? { zu: x.k === 'uni' ? 'Uni' : 'Promotion' } : {},
+        x.cl ? { von_claude: x.id.slice(2) } : {}, x.cl === 2 ? { von_aaron_geaendert: true } : {})) };
+  }
+  if (kalDa()) {
+    const te = [];
+    for (let i = 0; i < 7; i++) { const k = keyOf(addDays(heute, i)); kalAm(k).forEach(x => te.push(Object.assign({ tag: k, zeit: kalZeit(x, k), titel: hCut(x.t || 'Termin', 120) }, x.o ? { ort: hCut(x.o, 80) } : {}))); }
+    o.termine = te.slice(0, 80);
+  }
+  if (lp.v && lp.doc) o.lernuhr = { tag: lp.doc.tag, aufgaben: lp.doc.aufgaben.map(x => Object.assign({ fach: x.f || '', fertig: x.e }, x.x ? { text: x.x } : {})) };
+  if (istAn('kraft')) {
+    const plans = kPlans(), r = plans.length ? planRunde(plans) : null, tage = svGymTage(), mo = keyOf(monOf(heute));
+    o.gym = Object.assign(r ? { naechste_einheit: r.next >= 0 && plans[r.next] ? plans[r.next].n : 'Runde geschafft', einheiten: plans.map(x => x.n) } : {},
+      { diese_woche: tage.filter(d => d >= mo).length, heute: kDay(tk).length > 0 || !!K.live, letzte: tage.slice(-5).reverse().map(d => { const e = svEinheit(d); return { tag: e[0], einheit: e[1], minuten: e[2], uebungen: e[4].length, saetze: e[4].reduce((a, u) => a + u[1].split(' ').length, 0) }; }) });
+  }
+  if (istAn('cardio')) {
+    const runs = tRuns(), mo = keyOf(monOf(heute));
+    o.laufen = { diese_woche_km: svKm(runs.filter(x => x.d >= mo).reduce((a, x) => a + x.m, 0)), monat_km: svKm(runs.filter(x => x.d.slice(0, 7) === tk.slice(0, 7)).reduce((a, x) => a + x.m, 0)),
+      letzte: runs.slice(-5).reverse().map(x => { const z = svLauf(x); return Object.assign({ tag: z[0], km: z[1], minuten: z[2], tempo: z[3] }, z[4] ? { puls: z[4] } : {}, z[5] ? { art: z[5] } : {}, z[6] ? { belastungen: z[6] } : {}); }) };
+  }
+  const k = { spalten: ['tag', 'schlaf_h', 'hrv_ms', 'ruhepuls'], tage: [] };
+  for (let i = 6; i >= 0; i--) { const z = svKTag(keyOf(addDays(heute, -i))); if (z[2] != null || z[3] != null || z[4] != null) k.tage.push([z[0], z[2], z[3], z[4]]); }
+  const wl = istAn('gewicht') ? withTrend(wList()) : [];
+  if (wl.length) { const e = wl[wl.length - 1], rate = weeklyRate(wl, dayNum(tk)); k.gewicht = Object.assign({ tag: e.k, kg: e.w, schnitt_kg: svR(e.m, 1) }, rate != null ? { kg_pro_woche: svR(rate, 2) } : {}, W.goal != null ? { ziel_kg: W.goal } : {}); }
+  const vo = Object.keys(T.vo).sort().pop(); if (vo) k.vo2max = { tag: vo, wert: T.vo[vo] };
+  if (T.rp) k.ruhepuls_7_tage = T.rp;
+  o.koerper = k;
+  o.verlaeufe = ['track-gym', 'track-laeufe', 'track-koerper'];
+  return o;
+}
+/* Alle Dokumente als Text; ein Verlauf für einen abgeschalteten Bereich fehlt (auf dem Server bleibt dann der letzte Stand). Über 1 MB nimmt der Server nichts an: dann fehlt das Dokument. */
+function svDocs() {
+  const d = { 'track-heute': svHeute(), 'track-koerper': svKoerper() };
+  if (istAn('kraft')) d['track-gym'] = svGym();
+  if (istAn('cardio')) d['track-laeufe'] = svLaeufe();
+  const out = {}, te = new TextEncoder();
+  for (const n in d) { const t = JSON.stringify(d[n]); if (te.encode(t).length < 1000000) out[n] = t; }
+  return out;
+}
+/* Beim Verlassen der App (TrackHuelle.hochladen): die Dokumente an die iPhone-App */
+function svSenden() { if (HUELLE && hInfo.server && lp.v) hPost({ art: 'server', docs: svDocs() }); }
+/* Was die iPhone-App zuletzt hochgeladen hat (info().server und TrackHuelle.hochgeladen): t Zeitpunkt des letzten gelungenen Hochladens (0 = noch nie), s Status des letzten Versuchs */
+function svStatus() {
+  const s = hInfo.server; if (!s || !lp.v) return '';
+  const t = Number(s.t) || 0, st = Number(s.s) || 0;
+  if (st && st !== 200) return st === 401 ? 'Für Claude: Schlüssel falsch' : 'Für Claude: Hochladen ging zuletzt nicht' + (t ? ' (zuletzt ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ' ') + hm(t) + ')' : '');
+  return t ? 'Für Claude hochgeladen: ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ', ') + hm(t) : 'Für Claude: lädt beim Verlassen der App hoch';
+}
+/* Rückweg (v240): Claude legt seinen Tagesplan als Dokument „track-plan“ ab: { tag, aufgaben: [{ id, text, k ('uni', 'prom' oder leer), zeit (wahlweise, z. B. „9:00“) }] }.
+   Die iPhone-App holt es bei jedem Öffnen und Zurückkommen (wie lernuhr-heute) und ruft TrackHuelle.plan({ verbunden, status, doc }). Daraus werden Notizen mit Deadline am Tag des Plans,
+   mit dem Funken als Zeichen; Lernaufgaben gleich Uni oder Promotion zugeordnet. Regeln (meine Entscheidung, Aufgabe 9.12.: „entscheide selbst“; seine Hand geht immer vor):
+   - Kennung der Notiz „cl“ + id der Aufgabe. N.cl merkt sich jede angelegte (30 Tage): Abgehakt oder von ihm gelöscht kommt sie mit dem nächsten Abruf nicht wieder.
+   - Steht sie noch so da, wie Claude sie schrieb (cl 1), übernimmt sie Text, Tag und Zuordnung eines neuen Plans; fehlt sie darin, verschwindet sie (der neue Plan ersetzt den alten,
+     Claude übernimmt Offenes mit derselben id, so steht es in der Anleitung „Tag planen“).
+   - Hat er sie geändert (cl 2, noteSave), rührt kein Plan sie mehr an. Eine gerade offene Notiz bleibt auch unberührt.
+   - Ein Plan für einen vergangenen Tag legt nichts mehr an; ohne den Bereich Planer auch nicht. */
+function planNeu(o) {
+  if (!o || o.status !== 200 || !o.doc || !istAn('routinen')) return;
+  const i = o.doc.inhalt, tk = todayKey();
+  if (!i || typeof i !== 'object' || !isKey(i.tag) || i.tag < tk || !Array.isArray(i.aufgaben)) return;
+  const p = { notes: {}, cl: {} }, ids = {}, jetzt = Date.now(), offen = nE && nE.id;
+  i.aufgaben.slice(0, 40).forEach((a, n) => {
+    if (!a || typeof a !== 'object') return;
+    const text = String(a.text == null ? '' : a.text).replace(/\s+/g, ' ').trim().slice(0, 300); if (!text) return;
+    const pid = String(a.id == null ? '' : a.id).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || i.tag + '-' + (n + 1), id = 'cl' + pid;
+    if (ids[id]) return;
+    ids[id] = 1;
+    const zeit = String(a.zeit == null ? '' : a.zeit).trim().slice(0, 20), x = (zeit ? zeit + ' ' : '') + text, k = a.k === 'uni' || a.k === 'prom' ? a.k : null, alt = N.notes[id];
+    if (id === offen) return;
+    if (!N.cl[id]) { p.notes[id] = { x, f: '', c: jetzt + n, m: jetzt, d: i.tag, k, cl: 1 }; p.cl[id] = i.tag; }
+    else if (alt && alt.cl === 1 && (alt.x !== x || alt.d !== i.tag || (alt.k || null) !== k)) { p.notes[id] = { x, m: jetzt, d: i.tag, k }; p.cl[id] = i.tag; }
+  });
+  /* Nicht mehr im Plan und unberührt: weg, und vergessen, damit ein späterer Plan sie wieder bringen kann */
+  noteList().forEach(x => { if (x.cl === 1 && N.cl[x.id] && !ids[x.id] && x.id !== offen) { p.notes[x.id] = null; p.cl[x.id] = null; } });
+  if (!Object.keys(p.notes).length) return;
+  ndoc.patch(p);
+  if (!document.querySelector('dialog[open]:not(.zu)')) render();
+}
+
 /* ---------- boot ---------- */
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); if (ldlg.open) wakeOn(); } });
 setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
