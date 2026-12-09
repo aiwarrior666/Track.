@@ -250,6 +250,9 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             // Laufendes Training auf dem Sperrbildschirm (ab 2.0)
             // Im Selbsttest nicht: Dort startet die Probe eine Aktivität, und die leere Web-App würde sie gleich wieder beenden
             if !CommandLine.arguments.contains("-pruefen") { TrainingLive.melden(inhalt) }
+        } else if art == "pause" {
+            // Pausen-Timer (ab 3.6): Mitteilung „Pause vorbei“ planen oder streichen (sek 0); im Selbsttest keine Frage nach Mitteilungen
+            if !still { Mitteilungen.pause(sek: (inhalt["sek"] as? NSNumber)?.doubleValue ?? 0, text: inhalt["text"] as? String ?? "") }
         } else if art == "einstellungen" {
             // Seite von Track. in den Einstellungen des iPhones: Dort lässt sich ein abgelehnter Zugriff auf den Kalender erlauben
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }

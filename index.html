@@ -906,6 +906,8 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 /* Pausen-Uhr ohne Kasten (v224, sein Wort 5.12.: „ohne Box einfach in dem Feld hochzählen, gleiche Schriftart wie die Zahlen in den Boxen“): Schrift wie .lx .pv */
 .l-rest{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:84px;min-height:44px;padding:0 6px;color:var(--muted);font-family:var(--mono);font-size:18px;font-weight:400;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .l-rest.laeuft{color:var(--ink)}
+/* Pausen-Timer (v241): Ist die eingestellte Pause um, wird die Zahl grün und zählt weiter */
+.l-rest.laeuft.um{color:var(--good)}
 .ls-t{margin:2px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Kopf einer Übung im laufenden Training: Name mit Punkt (Trend), darunter das Ziel und, wenn es einen gibt, der Rekord von heute */
 .lx-k{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
@@ -1867,7 +1869,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v240</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v241</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2071,6 +2073,7 @@ const ovFolge = () => (E.ovReihe || []).map(k => OV.find(q => q[0] === k)).filte
    Ein abgeschalteter Bereich fehlt in der Leiste, in der Wahl des Starts und auf Heute (Zeile, Schnell-Knopf, Woche, Monat, Kalender); seine Daten bleiben und werden weiter gesichert.
    Einer bleibt immer an: Sind alle abgewählt (nur aus einer fremden Datei möglich), gilt die Angabe nicht. */
 const BER = [['heute', 'Heute'], ['routinen', 'Planer'], ['gewicht', 'Gewicht'], ['haushalt', 'Finanzen'], ['kraft', 'Gym'], ['cardio', 'Cardio']];
+const PZ = [60, 90, 120, 150, 180, 240, 300];   // Wahl beim Pausen-Timer in Sekunden (v241, Einstellungen → Gym)
 function normE(o) {
   const out = { aus: {}, weg: {} };
   if (o && typeof o === 'object') {
@@ -2120,6 +2123,7 @@ function normE(o) {
     if (o.cArt === 'is') out.cArt = 'is';   // Seite in Cardio (v159, fehlt = Zone 2)
     /* v160, iPhone-App ab 2.0: la 0 = Training nicht auf dem Sperrbildschirm, hgw 0 = Gewicht nicht mit Apple Health abgleichen */
     if (o.la === 0) out.la = 0;
+    if (PZ.indexOf(o.pz) >= 0) out.pz = o.pz;   // Pausen-Timer in Sekunden (v241, fehlt = aus)
     if (o.hgw === 0) out.hgw = 0;
     if (Array.isArray(o.wid)) { const l = o.wid.filter((k, i) => WID.some(q => q[0] === k) && o.wid.indexOf(k) === i).slice(0, 4); if (l.length) out.wid = l; }   // Zeilen im Widget (v155)   // Messwert im Graphen „Letzte Läufe“ (v154, fehlt = Effizienz)
   }
@@ -4961,10 +4965,16 @@ function startPlan(id) {
 }
 /* Zeiten laufen über Zeitstempel und stimmen deshalb auch nach einem Wechsel in eine andere App */
 /* Pausen-Uhr (seit v106 nur ein laufender Timer): Sekunden seit dem letzten abgehakten Satz als „1:05“, vor dem ersten Satz „Pause“. Über Zeitstempel, stimmt also auch nach einem Wechsel in eine andere App. */
+/* Pausen-Timer (v241, sein Wunsch 9.12.: „in Einstellungen, wie lange der Timer geht, und dann Mitteilung, wenn die Zeit erreicht ist“): Die Zahl zählt weiter hoch,
+   ist die eingestellte Zeit um, wird sie grün, mit einem Impuls, solange die App offen ist. Gesperrt meldet sich die iPhone-App (hPause). */
+const pauseZiel = () => PZ.indexOf(E.pz) >= 0 ? E.pz : 0;
+let restUm = null;   // Satz (Zeitstempel last), dessen Pause schon gemeldet ist
 function paintRest(src, now) {
   const k = $('#l-rest'); if (!k) return;
   const sek = src.last ? Math.max(0, Math.round((now - src.last) / 1000)) : null, t = sek == null ? 'Pause' : Math.floor(sek / 60) + ':' + pad(sek % 60);
-  $('#l-rest-t').textContent = t; k.classList.toggle('laeuft', sek != null);
+  const pz = pauseZiel(), um = !!pz && sek != null && sek >= pz;
+  if (um && restUm !== src.last) { if (sek < pz + 3) haptik('erfolg'); restUm = src.last; }   // Impuls nur, wenn die Zeit gerade erst um ist, nicht beim späteren Öffnen
+  $('#l-rest-t').textContent = t; k.classList.toggle('laeuft', sek != null); k.classList.toggle('um', um);
   k.setAttribute('aria-label', sek == null ? 'Pause' : 'Pause seit ' + t + ' Minuten');
 }
 function liveTick() {
@@ -6617,6 +6627,10 @@ function eSeiteHTML(k) {
       secHTML('Training' + INFO('emp')) + '<ul class="entries">' + wertRow('saetze', 'Sätze je neuer Übung', String(stdSaetze())) + wertRow('wdh', 'Wiederholungen je Satz', Math.floor(stdWdh() / 100) + '–' + stdWdh() % 100) + '<li>' + schalter('emp', 'Empfehlung je Satz', empAn()) + '</li>' +
       '<li id="es-res"' + (empAn() ? '' : ' hidden') + '>' + schalter('res', 'Nach der Reserve fragen', K.res !== 0) + '</li></ul>' +
       /* Live-Aktivität (v160, iPhone-App ab 2.0): Übung, Satz, Empfehlung und Pause auf dem Sperrbildschirm */
+      /* Pausen-Timer (v241): Zeit ab dem letzten abgehakten Satz, dann grün und eine Mitteilung der iPhone-App */
+      secHTML('Pause') + '<div class="card es-start"><div class="chips" role="group" aria-label="Pausen-Timer">' +
+        [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
+        '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf dem Sperrbildschirm', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm.</p>' : '') +
       '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs (8–12, je Übung im Training änderbar), dann mehr Gewicht, sobald der erste Satz oben ankommt (den Schritt legst du im Training je Übung fest). Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
@@ -6751,6 +6765,7 @@ function einstAct(t) {
   else if (a === 'akz') { setE({ akz: v === 'blau' ? null : v }); akzSetzen(); document.querySelectorAll('#es-body [data-h="akz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hapt') setE({ hapt: an ? null : 0 });
   else if (a === 'la') setE({ la: an ? null : 0 });
+  else if (a === 'pz') { setE({ pz: +v || null }); hPause(); liveTick(); document.querySelectorAll('#es-body [data-h="pz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hgw') setE({ hgw: an ? null : 0 });
   else if (a === 'hVerb') return hPost({ art: 'health' });
   else if (a === 'licht') { setE({ licht: an ? null : 0 }); akzSetzen(); }
@@ -7349,7 +7364,7 @@ document.addEventListener('submit', e => {
   const d = e.target.closest('dialog'); if (!d) return;
   if (!d.open || d.classList.contains('zu')) haptik('erfolg'); else if (e.target.querySelector('.err:not([hidden])')) haptik('fehler');
 });
-function hSoon() { if (!HUELLE) return; clearTimeout(hTimer); hTimer = setTimeout(() => { hPost(hStand()); hTr(); }, 300); }
+function hSoon() { if (!HUELLE) return; clearTimeout(hTimer); hTimer = setTimeout(() => { hPost(hStand()); hTr(); hPause(); }, 300); }
 /* Stand für heute und die nächsten sieben Tage: So stimmt das Widget auch nach Mitternacht, ohne dass die App geöffnet wurde.
    Routinen (rn, rd) und Aufgaben (an, auf) gibt es nicht mehr; die Felder bleiben leer stehen, weil die iPhone-App bis Fassung 0.6 sie beim Lesen erwartet. */
 /* Text für das Widget auf n Zeichen kürzen, nach ganzen Zeichen: slice() könnte ein Emoji in der Mitte teilen, und mit einem halben Zeichen lässt sich der Stand nicht als Datei schreiben.
@@ -7553,6 +7568,19 @@ function hTr() {
       nr: it ? 'Übung ' + (i + 1) + ' von ' + L.items.length : L.items.length + (L.items.length === 1 ? ' Übung' : ' Übungen'), start: L.start, last: L.last || 0 };
   }
   const t = JSON.stringify(o); if (t === hTrAlt) return; hTrAlt = t; hPost(o);
+}
+/* Pausen-Timer auf dem iPhone (v241, iPhone-App ab 3.6): { art: 'pause', sek, text } plant die Mitteilung „Pause vorbei“ in sek Sekunden und ersetzt eine geplante;
+   sek 0 streicht sie (Training beendet, Timer aus). Dieselbe Nachricht wie in 1.0 und 1.1. Gerechnet ab K.live.last, geschickt nur, wenn sich das Ende ändert. */
+let hPzAlt = '0';   // aus: Beim Start geht nichts hinaus
+function hPause() {
+  if (!HUELLE) return;
+  const L = K.live, pz = pauseZiel(), bis = L && L.last && pz && istAn('kraft') ? L.last + pz * 1000 : 0;
+  if (String(bis) === hPzAlt) return; hPzAlt = String(bis);
+  const sek = bis ? Math.round((bis - Date.now()) / 1000) : 0;
+  if (bis && sek < 1) return;   // schon vorbei
+  let text = '';
+  if (bis) { const it = L.items.find(x => undone(x) >= 0), ex = it && K.ex[it.id]; if (it) text = hCut(ex ? ex.n : 'Übung', 40) + ' · Satz ' + (undone(it) + 1) + ' von ' + it.sets.length; }
+  hPost({ art: 'pause', sek, text });
 }
 /* Auskunft der iPhone-App zu den Trainings auf der Uhr (info, Feld gym): wie uhrNorm, nur ohne Strecke */
 function gymNorm(u) {
@@ -7766,7 +7794,7 @@ if (HUELLE) window.TrackHuelle = {
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
     if ((kr === 'an' || kr === 'fehlt' || kr === 'nein') && kr !== kal.recht) { kal.recht = kr; if (kr !== 'an') kal.liste = []; kalMerk(); kalNeu(); }
-    sGemeldet(); hPaint(); renderTraining(); hTr(); detailsFragen(true);
+    sGemeldet(); hPaint(); renderTraining(); hTr(); hPause(); detailsFragen(true);
     if (JSON.stringify(hInfo.sicherung) + ablaufDue() !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
     if (hInfo.health === 'an' && hGwAlt !== 'an') { hGwAlt = 'an'; hSoon(); }   // Health ist jetzt verbunden: die Gewichte gleich mitschicken
     const s = hInfo.sicherung, tk = todayKey();

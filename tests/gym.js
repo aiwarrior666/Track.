@@ -461,7 +461,7 @@ lauf(async () => {
   /* Pausen-Uhr (seit v106 nur ein laufender Timer, sein Wunsch: „nur als laufender Timer ohne Grenze oder Signal“). Die Uhr der Seite steht auf dem 15. des laufenden Monats, 12 Uhr,
      und läuft nur, wenn der Test sie vorstellt; die iPhone-Hülle ist nachgestellt und sammelt, was hinausgeht. Plan mit einer Übung „Rudern“ und drei Sätzen.
      Vor dem ersten Satz steht „Pause“. Erster Satz abgehakt, 5 s später „0:05“, 90 s später „1:35“, nach 10 Minuten „10:35“ (keine Grenze). Zweiter Satz abgehakt: wieder „0:00“.
-     Die Kapsel ist kein Knopf, oben neben der Gesamtzeit steht keine Pause (die Angabe steht nur einmal), an die iPhone-App geht nie eine Nachricht „pause“, und es gibt keinen Impuls „erfolg“. */
+     Die Kapsel ist kein Knopf, oben neben der Gesamtzeit steht keine Pause (die Angabe steht nur einmal); ohne Pausen-Timer (aus, v241) geht an die iPhone-App keine Nachricht „pause“, und es gibt keinen Impuls „erfolg“. */
   const hStub = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
   const mitte = new Date(+heute.slice(0, 4), +heute.slice(5, 7) - 1, 15, 12);
   const o12 = await oeffnen({ uhr: mitte, skript: hStub, daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { a: { n: 'Rudern' } }, log: {}, meta: {}, live: null, plans: { p: { n: 'Torso', items: [{ id: 'a', sets: 3 }], o: 1 } } } } }), z = o12.page;
@@ -496,6 +496,38 @@ lauf(async () => {
   const uhr3 = [await zeileUhr(tag15), await zeileUhr(tag14), await zeileUhr(tag13)].join(' # ');
   P.ok('Blatt der Einheit nennt Dauer und Puls von der Uhr; ohne Puls „fehlt noch“; ohne Training auf der Uhr keine Zeile', uhr3 === 'Apple Watch · 62 min · Ø Puls 145 # Apple Watch · 45 min · Puls fehlt noch # (keine)', uhr3);
   await o12.browser.close();
+  /* Pausen-Timer (v241, sein Wunsch 9.12.: „in Einstellungen, wie lange der Timer geht, und dann Mitteilung, wenn die Zeit erreicht ist“). Uhr und Hülle wie eben.
+     Einstellungen → Gym → Pause: „1:30“. Erster Satz abgehakt: an die iPhone-App geht { art: 'pause', sek: 90, text: 'Rudern · Satz 2 von 3' }. Nach 89 s ist die Zahl noch nicht grün,
+     nach 91 s grün mit genau einem Impuls „erfolg“ (zählt weiter hoch). Nächster Satz: wieder 90 s, nicht mehr grün. Training beendet: sek 0 streicht die Mitteilung.
+     Gespeichert ist E.pz 90; „Aus“ löscht es, eine unbekannte Zahl wird beim Laden verworfen. */
+  {
+    const o13 = await oeffnen({ uhr: mitte, skript: hStub, daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { a: { n: 'Rudern' } }, log: {}, meta: {}, live: null, plans: { p: { n: 'Torso', items: [{ id: 'a', sets: 3 }], o: 1 } } } } }), y = o13.page;
+    const vorY = async ms => { await y.clock.fastForward(ms); await y.waitForTimeout(60); };
+    const pausen = () => y.evaluate(() => window.__post.filter(m => m.art === 'pause'));
+    const zustand = () => y.evaluate(() => document.querySelector('#l-rest-t').textContent + (document.querySelector('#l-rest').classList.contains('um') ? ' grün' : '') + ' · ' + window.__post.filter(m => m.art === 'haptik' && m.w === 'erfolg').length);
+    await einstSeite(y, 'gym');
+    P.ok('Einstellungen → Gym: Pause mit Aus und sieben Zeiten, Aus gewählt', (await text(y, '#es-body [data-h="pz"]')) === 'Aus | 1:00 | 1:30 | 2:00 | 2:30 | 3:00 | 4:00 | 5:00' && (await text(y, '#es-body [data-h="pz"][aria-pressed="true"]')) === 'Aus', await text(y, '#es-body [data-h="pz"]'));
+    await y.click('#es-body [data-h="pz"][data-v="90"]'); await y.waitForTimeout(60);
+    P.ok('1:30 gewählt und gespeichert, noch keine Nachricht ohne Training', (await gespeichert(y)).E.pz === 90 && (await text(y, '#es-body [data-h="pz"][aria-pressed="true"]')) === '1:30' && (await pausen()).length === 0);
+    await blattZu(y); await bereich(y, 'training'); await blattZu(y); await y.click('#v-training [data-k="start"]'); await y.waitForTimeout(200);
+    await zahlWahl(y, '#l-w', '40'); await zahlWahl(y, '#l-r', '10');
+    await y.click('#l-items .chk'); await y.waitForTimeout(500);
+    const p1 = (await pausen()).pop();
+    P.ok('Satz abgehakt: Mitteilung in 90 s mit Übung und nächstem Satz', p1 && p1.sek === 90 && p1.text === 'Rudern · Satz 2 von 3', JSON.stringify(p1));
+    await vorY(87000); const z89 = await zustand(); await vorY(4000); const z91 = await zustand(); await vorY(30000); const z121 = await zustand();   // die Seite läuft zwischendurch in Echtzeit weiter
+    P.ok('kurz vor 1:30 noch nicht grün, kurz danach grün mit einem Impuls, zählt weiter', /^1:2\d · 0$/.test(z89) && /^1:3[1-4] grün · 1$/.test(z91) && /^2:0\d grün · 1$/.test(z121), [z89, z91, z121].join(' / '));
+    await y.click('#l-items .chk'); await y.waitForTimeout(500);
+    const p2 = (await pausen()).pop();
+    P.ok('nächster Satz: neue Mitteilung, Pause nicht mehr grün', p2 && p2.sek === 90 && p2.text === 'Rudern · Satz 3 von 3' && (await zustand()) === '0:00 · 1', JSON.stringify(p2) + ' ' + await zustand());
+    await y.click('#l-save'); await y.waitForTimeout(200); await y.click('#rs-ok'); await y.waitForTimeout(500);
+    const p3 = (await pausen()).pop();
+    P.ok('Training beendet: Mitteilung gestrichen (sek 0)', p3 && p3.sek === 0, JSON.stringify(p3));
+    await y.evaluate(() => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.E.pz = 77; localStorage.setItem('takt.v1', JSON.stringify(d)); });
+    await y.reload(); await y.waitForTimeout(300);
+    await einstSeite(y, 'gym');
+    P.ok('unbekannte Zeit wird verworfen: Aus', (await text(y, '#es-body [data-h="pz"][aria-pressed="true"]')) === 'Aus');
+    await o13.browser.close();
+  }
   /* v106: stärkste und schwächste Übung, Umsortieren im Plan per Ziehen, großer Titel, Zahlen für das Widget, Tippflächen.
      Uhr: 15. des laufenden Monats, 12 Uhr. Pläne: Torso (Rudern, Curls, Platz 1), Beine (Curls, Platz 2). Torso am 10. trainiert → Beine ist dran, heute noch nichts.
      Rudern: Vormonat 40 × 10 (1RM 40 · (1 + 10/30) = 53,33), am 10. 44 × 10 (58,67) → +10,0 %. Curls: 10 × 10 (13,33), dann 10 × 8 (12,67) → −5,0 %. */

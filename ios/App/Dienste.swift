@@ -17,7 +17,7 @@ enum Profil {
     static func darf(_ recht: String) -> Bool { (inhalt?["Entitlements"] as? [String: Any])?[recht] != nil }
 }
 
-/// Lokale Mitteilungen: Sicherung fällig, App läuft ab (beide ohne Ton). „Pause vorbei“ gab es nur in 1.0 und 1.1 (seit v106 ist die Pause ein Timer ohne Signal).
+/// Lokale Mitteilungen: Sicherung fällig, App läuft ab (beide ohne Ton). „Pause vorbei“ gab es in 1.0 und 1.1 und wieder ab 3.6 (Pausen-Timer, wählbar in Einstellungen → Gym), mit Ton.
 enum Mitteilungen {
     struct Termin {
         let id: String
@@ -61,6 +61,28 @@ enum Mitteilungen {
 
     /// Kennungen, die beim Neuplanen gestrichen werden: die des Plans und eine noch geplante „Pause vorbei“ aus 1.0 oder 1.1
     static let planKennungen = (0..<5).map { "sicherung-\($0)" } + ["ablauf", "pause"]
+
+    /// Pausen-Timer (ab 3.6, v241, sein Wunsch 9.12.): „Pause vorbei“ in sek Sekunden, mit Ton; ersetzt eine geplante, sek 0 streicht sie.
+    /// Eigene Kennung, weil planen() die alte Kennung „pause“ aus 1.0 und 1.1 streicht. Die Nummer sorgt dafür, dass nur der jüngste Auftrag plant
+    /// (die Erlaubnis antwortet später; ein Streichen danach darf nicht von einem älteren Planen überholt werden).
+    static let pauseKennung = "pausenzeit"
+    private final class Nummer: @unchecked Sendable { private let schloss = NSLock(); private var n = 0
+        func neu() -> Int { schloss.lock(); defer { schloss.unlock() }; n += 1; return n }
+        func ist(_ k: Int) -> Bool { schloss.lock(); defer { schloss.unlock() }; return n == k } }
+    private static let pauseNummer = Nummer()
+    static func pause(sek: Double, text: String) {
+        let zentrale = UNUserNotificationCenter.current(), nr = pauseNummer.neu()
+        zentrale.removePendingNotificationRequests(withIdentifiers: [pauseKennung])
+        guard sek >= 1 else { return }
+        zentrale.requestAuthorization(options: [.alert, .sound]) { erlaubt, _ in
+            guard erlaubt, pauseNummer.ist(nr) else { return }
+            let inhalt = UNMutableNotificationContent()
+            inhalt.title = "Pause vorbei"
+            inhalt.body = text
+            inhalt.sound = .default
+            zentrale.add(UNNotificationRequest(identifier: pauseKennung, content: inhalt, trigger: UNTimeIntervalNotificationTrigger(timeInterval: sek, repeats: false)))
+        }
+    }
 
     /// Fragt beim ersten Mal nach der Erlaubnis und ersetzt die geplanten Mitteilungen des Plans durch den neuen Plan.
     static func planen(sicherung: String, ablauf: Date?) {
