@@ -15,7 +15,7 @@ Auf „plan meinen Tag“ liest Claude in einem Chat am iPhone mit einem Abruf a
 - **Wann**: beim Schließen der App und beim Wechsel in eine andere App, dazu die Hintergrund-Aktualisierung von iOS. Die kommt nur, wann iOS will.
 - **Kalender**: über Track., weil die App ihn schon liest und kein Apple-Passwort auf den Server muss. Das ersetzt die Entscheidung vom 6.12. für CalDAV. CalDAV kommt erst, wenn Claude selbst Termine eintragen soll.
 - **Health**: dazu kommen Schlaf und HRV, je Tag ein Wert. Neue Installation, iOS fragt einmal.
-- **Finanzen**: bleiben draußen. Das Gewicht kommt mit.
+- **Finanzen**: bleiben aus den kleinen Dokumenten draußen; seit v250 stecken sie in der vollen Sicherung `track-sicherung` (sein „einfach offen“). Das Gewicht kommt mit.
 - **Server**: Track. darf hochladen, bevor die tägliche Sicherung der Datenbank steht. Die Dokumente sind Abbilder, Track. schreibt sie neu.
 - **Planen**: von Hand auf Zuruf im Chat. Vorerst kein automatischer Morgen-Plan (sein Wort: „erstmal generell manuell“).
 - **Kein neues Server-Werkzeug**: Claude liest mit `daten_lesen`. Im Gedächtnis steht eine Anleitung „Tag planen“. Ihm geht es dabei um die Schnelligkeit von Server und Antworten, nicht um den Bauaufwand.
@@ -29,7 +29,8 @@ Auf „plan meinen Tag“ liest Claude in einem Chat am iPhone mit einem Abruf a
 - **Ständige Regel** (sein Wort 9.12. abends): Alles, was in Track. dazukommt und Sinn macht, kommt von selbst auf den Server, ohne eigene Nachfrage; in beide Richtungen (was Claude auf dem Server ablegt und Track. braucht, kommt in Track.). Dabei Server und Gedächtnis maximal schnell halten: kleine Dokumente, das Tägliche in `track-heute` (ein Abruf), Großes in eigene Dokumente, die Claude nur bei Bedarf liest.
 - **Gym-Pläne** (v248): `track-gym.plaene` mit Einheiten in seiner Reihenfolge, je Übung Sätze, Bereich, Drop-/Supersatz und `naechstes_mal` (dieselbe Vorgabe wie im Training).
 - **Nächte** (v248): je Nacht `track-nacht-JJJJ-MM-TT` (rund 3 KB): Kurven als Schnitt je 5 Minuten (Puls, HRV SDNN und RMSSD, SpO2, Atemfrequenz), Phasen als Spannen, Erholung mit Teilen und Whoop. Die Web-App holt die letzten drei Nächte von selbst aus Health, sobald der Server verbunden ist; die Hülle behält jedes Dokument, ältere bleiben auf dem Server stehen. Claude liest eine Nacht direkt über den Namen, nicht über die Liste.
-- **Kalender 90 Tage**: baut eine parallele Sitzung (9.12.).
+- **Kalender 90 Tage** (v249, parallele Sitzung).
+- **Volle Sicherung** (v250, sein Wort „einfach offen“): `track-sicherung` = Datei wie „Sicherung speichern“ mit Finanzen, einmal am Tag (Tag in `localStorage` `takt.svs`), nie aus leerer App, über 1 MB fällt sie weg. Zweck: Kopie außer Haus; Claude liest sie nur auf Zuruf, also kein Tempo-Verlust. Zurück in Track. vorerst über Claude (Datei im Chat, dann „Sicherung einlesen“); ein Knopf „vom Server einlesen“ bräuchte eine neue Installation.
 - **Schlaf und HRV**: je Tag ein Wert (Schlaf = Summe aller Schlafphasen ohne Wach und „im Bett“, Überlappendes einmal, endet nach 18 Uhr = nächster Tag; HRV = SDNN-Mittel des Tages), dazu Ruhepuls je Tag. Beim ersten Mal ein Jahr, danach 14 Tage. Keine Anzeige in Track. (nur für Claude; clean).
 
 ## Schritte
@@ -47,4 +48,3 @@ Auf „plan meinen Tag“ liest Claude in einem Chat am iPhone mit einem Abruf a
 - Finanzen auf dem Server.
 - Automatischer Morgen-Plan und Mitteilungen.
 - CalDAV.
-- Volle Sicherung auf dem Server (offen: seine Wahl offen / verschlüsselt / nicht, gefragt 9.12.).
