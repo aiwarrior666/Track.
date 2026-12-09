@@ -62,11 +62,11 @@ lauf(async () => {
   await einstSeite(p, 'gstat');
   const kz = () => p.evaluate(() => [...document.querySelectorAll('#es-body [data-h="kz"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '') + (b.getAttribute('aria-disabled') === 'true' ? '!' : '')).join(' '));
   // seit v219 ohne Wahl Verbesserung, Tempo, Niveau (v202 bis v218: Verbesserung, Niveau, Sätze besser)
-  P.ok('Kennzahlen: drei gewählt (Verbesserung, Tempo, Niveau), die übrigen gesperrt', (await kz()) === 'Verbesserung* Tempo* Niveau* Sätze besser! Trainingszeit! Rekorde! Ø Dauer! Pro Woche! Sätze!', await kz());
+  P.ok('Kennzahlen: drei gewählt (Verbesserung, Tempo, Niveau), die übrigen gesperrt', (await kz()) === 'Verbesserung* Tempo* Niveau* Kraft je kg! Sätze besser! Trainingszeit! Rekorde! Ø Dauer! Pro Woche! Sätze!', await kz());
   await p.click('#es-body [data-h="kz"][data-v="tempo"]'); await p.click('#es-body [data-h="kz"][data-v="bes"]');   // Tempo ab, Sätze besser dazu: die Wahl von vor v219
-  P.ok('Tempo ab, Sätze besser dazu', (await kz()) === 'Verbesserung* Tempo! Niveau* Sätze besser* Trainingszeit! Rekorde! Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["p","niv","bes"]', await kz());
+  P.ok('Tempo ab, Sätze besser dazu', (await kz()) === 'Verbesserung* Tempo! Niveau* Kraft je kg! Sätze besser* Trainingszeit! Rekorde! Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["p","niv","bes"]', await kz());
   await p.click('#es-body [data-h="kz"][data-v="niv"]'); await p.click('#es-body [data-h="kz"][data-v="rek"]');
-  P.ok('Niveau ab, Rekorde dazu', (await kz()) === 'Verbesserung* Tempo! Niveau! Sätze besser* Trainingszeit! Rekorde* Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["p","bes","rek"]', await kz());
+  P.ok('Niveau ab, Rekorde dazu', (await kz()) === 'Verbesserung* Tempo! Niveau! Kraft je kg! Sätze besser* Trainingszeit! Rekorde* Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["p","bes","rek"]', await kz());
   // Audit 3.12.: normE kannte „niv“ nicht, die Wahl ging beim Speichern verloren
   await p.click('#es-body [data-h="kz"][data-v="rek"]'); await p.click('#es-body [data-h="kz"][data-v="niv"]');
   await p.reload(); await p.waitForTimeout(400); await einstSeite(p, 'gstat');

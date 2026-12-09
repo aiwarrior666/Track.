@@ -338,5 +338,45 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 9. Statistik der Wochen (v242) in Heute → Woche und Monat. Laufende Woche (7.12.) live: Uni von Hand nicht abgehakt (0), To-dos ohne fällige Notiz fallen weg.
+     November: Mo 2., 9., 16., 23., 30.; Oktober nur Mo 26. (3.11. ist kein Montag des Oktobers). „alt“ ist eine gelöschte Pflicht und steht zuletzt. */
+  {
+    const e = (w, l) => ({ w, b: '2026-12-08', l: l.map(([id, t, v]) => ({ id, t, p: id === 'uni' ? 1 : 3, v })) });
+    const PF = { l: { uni: { t: 'Uni', w: 127, a: 'uni', o: 0 }, todo: { t: 'To-dos', w: 127, a: 'todo', o: 1 } }, d: {}, nd: {}, nk: {}, nf: {}, lu: {},
+      wo: { '2026-10-26': e(0.3, [['uni', 'Uni', 0.3]]), '2026-11-02': e(0.7, [['uni', 'Uni', 0.7], ['todo', 'To-dos', 0.7]]), '2026-11-09': e(0.4, [['uni', 'Uni', 0.4], ['alt', 'Alt', 0.5]]),
+        '2026-11-16': e(0.6, [['uni', 'Uni', 0.8], ['todo', 'To-dos', 0.2]]), '2026-11-23': e(0.5, [['uni', 'Uni', 0.6], ['todo', 'To-dos', 0.3]]), '2026-11-30': e(0.8, [['uni', 'Uni', 1], ['todo', 'To-dos', 0.6]]) } };
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: leer({ pf: PF }) });
+    const stat = () => page.evaluate(() => [...document.querySelectorAll('#v-heute .pf-stat .pf-r')].map(r => r.querySelector('.pf-t').textContent + ' ' + (r.classList.contains('fertig') ? '✓' : '') +
+      r.querySelector('.pf-z').textContent.replace(/\s+/g, '') + (r.querySelector('.pf-z.down') ? '!' : '')).join(' | '));
+    await page.click('[data-h="mode"][data-v="week"]'); await kurz(page);
+    gleich('Woche läuft: ohne Vergleich, nur Uni', await stat(), 'Gesamt 0% | Uni 0%');
+    await page.click('#v-heute .mnav [data-m="prev"]'); await kurz(page);
+    gleich('Vorwoche: +30 Punkte, Uni voll, To-dos schwächste', await stat(), 'Gesamt 80%+30 | Uni ✓100% | To-dos 60%!');
+    await page.click('[data-h="mode"][data-v="month"]'); await kurz(page);
+    gleich('Dezember: nur die laufende Woche, allein ohne Vergleich', await stat() + ' # ' + await text(page, '#v-heute h2.sec small'), 'Gesamt 0% | Uni 0% # ');
+    await page.click('#v-heute .mnav [data-m="prev"]'); await kurz(page);
+    gleich('November: Ø aus 5 Wochen, gegen Oktober, Gelöschtes zuletzt, schwächste rot', await stat() + ' # ' + await text(page, '#v-heute h2.sec small'), 'Gesamt 60%+30 | Uni 70% | To-dos 45%! | Alt 50% # Ø aus 5 Wochen');
+    p.ok('keine Fehler (Statistik)', !fehler.length, fehler.join());
+    await browser.close();
+  }
+
+  /* 10. Kraft je kg (v242): Bank gleich stark (Einheiten 1.11., 20.11., 8.12. mit 100 × 5), Gewicht im Fenster bis 2.12. 80 kg (5.11.), bis 9.12. 78 kg (5.12.): +2,6 %.
+     Dips (eigener Körper) ändern sich, zählen aber nicht. Woche: 9.12. gegen 2.12.; Monat und Kachel im Gym: 9.12. gegen 9.11. (Fenster ab 11.10.: Einheit 1.11., 80 kg). */
+  {
+    const daten = Object.assign(leer(), { W: { goal: null, goalFrom: null, entries: { '2026-11-05': 80, '2026-12-05': 78 } }, E: { kz: ['p', 'kjk'] },
+      K: { ex: { b: { n: 'Bank' }, d: { n: 'Dips', bw: true } }, log: { '2026-11-01': { b: [[100, 5]] }, '2026-11-20': { b: [[100, 5]], d: [[0, 8]] }, '2026-12-08': { b: [[100, 5]], d: [[10, 10]] } }, meta: {}, plans: {} } });
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten });
+    const zeile = () => page.evaluate(() => { const k = [...document.querySelectorAll('#v-heute .kv')].find(r => r.textContent.indexOf('Kraft je kg') >= 0); return k ? k.querySelector('b').textContent + ' # ' + k.querySelector('.delta').textContent : '(keine)'; });
+    await page.click('[data-h="mode"][data-v="week"]'); await kurz(page);
+    gleich('Woche: Kraft je kg', await zeile(), '+2,6 % # Kraft gleich · Gewicht −2,5 %');
+    await page.click('[data-h="mode"][data-v="month"]'); await kurz(page);
+    gleich('Monat: Kraft je kg', await zeile(), '+2,6 % # Kraft gleich · Gewicht −2,5 %');
+    await bereich(page, 'training'); await kurz(page);
+    gleich('Gym: Kachel „Kraft je kg“', await page.evaluate(() => { const f = [...document.querySelectorAll('#v-training .fig')].find(x => x.textContent.indexOf('Kraft je kg') >= 0); return f ? f.querySelector('b').textContent : '(keine)'; }), '+2,6 %');
+    p.ok('Erklärung nennt eine Übung (ohne Dips)', /über 1 Übung/.test(await page.evaluate(() => document.querySelector('#info-k-kjk').textContent)));
+    p.ok('keine Fehler (Kraft je kg)', !fehler.length, fehler.join());
+    await browser.close();
+  }
+
   p.ende();
 });

@@ -519,6 +519,13 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .pf-r.fertig .pf-s b{background:var(--good);--pg:var(--good)}
 .pf-leg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 0 11px;font-size:12.5px;color:var(--muted)}
 .pf-leg:empty{display:none}
+.pf-st{cursor:default}
+.kv b span{font-size:inherit;color:inherit}
+.kv b small{word-spacing:normal}   /* „kg im Schnitt“: erbte sonst die −0,15 em der großen Zahl in Pixeln (−3 px), die Wörter klebten zusammen (Bild 9.12.) */   /* farbiger Wert in der Zeile (Kraft je kg, v242), sonst nähme er die Größe der Beschriftung */   /* Statistik (v242): gleiche Leisten, kein Knopf */
+.pf-st .pf-z small{margin-left:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.pf-st .pf-z small.up{color:var(--good)} .pf-st .pf-z small.down{color:var(--danger)}
+.pf-st .pf-z.down{color:var(--danger)}
+.pf-stat{padding-bottom:1px}
 .pf-r + .pf-leg{margin-top:-5px;padding-bottom:14px}   /* direkt unter der Heute-Leiste (v242), Abstand zur Woche wie zwischen zwei Leisten */
 .pf-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .pf-leg i{width:7px;height:7px;border-radius:50%;background:var(--pc)}
@@ -2147,7 +2154,7 @@ function normE(o) {
        Die gültigen Werte stehen hier ausgeschrieben: normE läuft beim Laden, bevor die Listen der Einstellungen (AKZ, KZ) stehen. */
     if (['indigo', 'tuerkis', 'pink', 'graphit'].indexOf(o.akz) >= 0) out.akz = o.akz;
     if (o.hapt === 0) out.hapt = 0;
-    if (Array.isArray(o.kz)) { const l = ['p', 'tempo', 'niv', 'bes', 'dur', 'rek', 'avg', 'woche', 'saetze'].filter(k => o.kz.indexOf(k) >= 0).slice(0, 3); if (l.length) out.kz = l; }
+    if (Array.isArray(o.kz)) { const l = ['p', 'tempo', 'niv', 'kjk', 'bes', 'dur', 'rek', 'avg', 'woche', 'saetze'].filter(k => o.kz.indexOf(k) >= 0).slice(0, 3); if (l.length) out.kz = l; }
     if (Array.isArray(o.reihe)) { const l = o.reihe.filter((v, i) => VIEWS.indexOf(v) >= 0 && o.reihe.indexOf(v) === i); if (l.length) out.reihe = l; }
     if (Number.isInteger(o.schicht) && o.schicht >= 30 && o.schicht <= 720) out.schicht = o.schicht;
     if (Number.isInteger(o.uniSoll) && o.uniSoll >= 1 && o.uniSoll <= 99) out.uniSoll = o.uniSoll;
@@ -3797,6 +3804,27 @@ function exTempo(hist, t = todayKey()) {
   const mx = schnitt(a.map(o => o.x)), my = schnitt(a.map(o => o.q.v)), sxx = a.reduce((s, o) => s + (o.x - mx) * (o.x - mx), 0), sxy = a.reduce((s, o) => s + (o.x - mx) * (o.q.v - my), 0);
   return my > 0 && sxx > 0 ? sxy / sxx * 30 / my : null;
 }
+/* Kraft je kg (v242, sein Wort 9.12.: „gutes System für Fortschritt bzw. Kraft-zu-Gewicht-Index“; gemerkt seit 5.12.: „zeigt in einer Diät, dass Kraft halten relativ ein Plus ist“):
+   je Übung Stand (exStand, 30 Tage) geteilt durch das Körpergewicht im selben Fenster (kgFenster: Schnitt der Wiegungen), verglichen zwischen zwei Tagen.
+   Gesamt = Schnitt über die Übungen mit Gewicht, die an beiden Tagen einen Stand haben (wie die Verbesserung: Prozente, nie kg über Übungen). Übungen mit dem eigenen Körper
+   (bw) zählen nicht: In ihnen steckt das Körpergewicht schon (fest 90 kg). Dazu Kraft allein (dieselben Übungen) und Gewicht, damit klar ist, woher es kommt. */
+function kgFenster(t) { const von = keyOf(addDays(parseKey(t), -29)), a = Object.keys(W.entries).filter(d => d >= von && d <= t && W.entries[d] != null).map(d => W.entries[d]); return a.length ? schnitt(a) : null; }
+function kraftJeKg(t1, t0) {
+  if (!istAn('kraft') || !istAn('gewicht')) return null;
+  const k1 = kgFenster(t1), k0 = kgFenster(t0), r = [], s = []; if (!k1 || !k0) return null;
+  kExs().forEach(x => { if (K.ex[x.id].bw) return; const h = kHist(x.id), a = exStand(h, t1), b = exStand(h, t0); if (a && b && a.w && b.w) { s.push(a.v / b.v - 1); r.push(a.v / k1 / (b.v / k0) - 1); } });
+  return r.length ? { p: schnitt(r), kraft: schnitt(s), kg: k1 / k0 - 1, n: r.length } : null;
+}
+/* Ein Monat vor t: vom Monatsende zum Ende des Vormonats, sonst derselbe Tag (am 31. der letzte des Vormonats) */
+const monatVor = t => { const d = parseKey(t), y = d.getFullYear(), m = d.getMonth(), letzter = new Date(y, m + 1, 0).getDate() === d.getDate();
+  return keyOf(letzter ? new Date(y, m, 0) : new Date(y, m - 1, Math.min(d.getDate(), new Date(y, m, 0).getDate()))); };
+/* Kraft je kg für einen Zeitraum wie die Verbesserung: Monat (Ende oder heute) gegen einen Monat davor; Jahr: jahrMonat gegen denselben im Vorjahr */
+function kjkPeriode(pre) {
+  if (pre.length === 7) { const t = perEnde(pre); return kraftJeKg(t, monatVor(t)); }
+  const ym = jahrMonat(+pre); if (!ym) return null;
+  const ende = m => keyOf(new Date(+m.slice(0, 4), +m.slice(5), 0)); return kraftJeKg(ende(ym), ende((+pre - 1) + ym.slice(4)));
+}
+const kjkText = k => '<span class="' + pDelta(k.p).c + '">' + pDelta(k.p).t + '</span>';
 /* Tempo als Text und Farbe: unter 1 % pro Monat grau (hält); Farbe und Vorzeichen am gerundeten Wert, sonst stünde „−0,0 %“ oder ein graues „+1,0 %“ da */
 const tempoD = p => { if (p == null) return null; const r = Math.round(p * 1000); return { t: (r > 0 ? '+' : r < 0 ? '−' : '') + kg(Math.abs(r) / 10) + ' %', c: r >= 10 ? 'up' : r <= -10 ? 'down' : '' }; };
 /* letzter Tag des Zeitraums pre (JJJJ oder JJJJ-MM), höchstens heute: daran misst sich das Tempo in Liste und Kennzahl (v219) */
@@ -3911,6 +3939,7 @@ function kTiles(s, pre) {
     /* v219 (sein Wort 5.12.: „als Zahl aller Übungen im Schnitt neben dem gleitenden Schnitt“): Schnitt des Tempos der Übungen im Zeitraum, gemessen an seinem letzten Tag */
     if (k === 'tempo') return fig(s.tp ? '<span class="' + s.tp.c + '">' + s.tp.t + '</span>' : '–', '', 'Tempo' + (s.tp ? INFO('k-tempo') : ''));
     if (k === 'niv') return fig(s.niv != null ? kg(s.niv * 100) : '–', '%', 'Niveau');
+    if (k === 'kjk') { const j = kjkPeriode(pre); return fig(j ? kjkText(j) : '–', '', 'Kraft je kg' + (j ? INFO('k-kjk') : '')); }
     if (k === 'bes') return fig(s.cmp ? String(s.bes) : '–', '', s.bes === 1 ? 'Satz besser' : 'Sätze besser');
     if (k === 'dur') return fig(s.dur >= 60 ? fmtHM(s.dur) : '–', '', 'Trainingszeit');
     if (k === 'rek') { const n = kRek(pre); return fig(String(n), '', n === 1 ? 'Rekord' : 'Rekorde'); }
@@ -3934,6 +3963,10 @@ const kNote = (s, pre) => s.p ? '<p class="note" id="info-k-imp" hidden>Verbesse
   (pre.length === 4 ? '' : ' Niveau: dein Monat gegenüber deinem besten Monat davor.') + '</p>' : '';
 const kTempoNote = s => s.tp ? '<p class="note" id="info-k-tempo" hidden>Tempo: wie schnell du gerade zulegst, in Prozent pro Monat, im Schnitt über ' + s.nt + (s.nt === 1 ? ' Übung' : ' Übungen') +
   '. Mit dabei ist jede Übung mit mindestens drei Einheiten über zwei Wochen in den sechs Wochen bis zum Ende des Zeitraums; die übrigen kommen dazu, sobald sie so oft dran waren. Grau: unter 1 %.</p>' : '';
+/* Erklärung zu „Kraft je kg“ (v242), nur wenn die Kachel gewählt ist und einen Wert hat */
+const kKjkNote = pre => { if (kzWahl().indexOf('kjk') < 0) return ''; const j = kjkPeriode(pre); return j ? '<p class="note" id="info-k-kjk" hidden>Kraft je kg: deine Kraft geteilt durch dein Körpergewicht, ' +
+  (pre.length === 4 ? 'dein ' + MONTHS[+jahrMonat(+pre).slice(5) - 1] + ' gegenüber dem des Vorjahrs' : 'gegenüber einem Monat davor') + '. Kraft ' + pDelta(j.kraft).t + ', Gewicht ' + pDelta(j.kg).t +
+  '; im Schnitt über ' + j.n + (j.n === 1 ? ' Übung' : ' Übungen') + ' (Stand der letzten 30 Tage, ohne Übungen mit eigenem Körper). Wer in einer Diät die Kraft hält, legt hier zu.</p>' : ''; };
 const kHero = (label, n, sub) => '<section class="hero w-hero"><p class="date">' + label + '</p><h1><span class="num">' + n + '</span><span class="unit">' + (n === 1 ? 'Einheit' : 'Einheiten') + '</span></h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</section>';
 function setsText(sets) {
   const ws = sets.map(s => s[0]).filter((v, i, a) => a.indexOf(v) === i);
@@ -4030,7 +4063,7 @@ function kYearHTML(curYM) {
   for (let m = 1; m <= 12; m++) per.push(kPeriod(y + '-' + pad(m), mos));
   let h = navHTML(y, tYear < +curYM.slice(0, 4), 'Ein Jahr') + kHero('Gym ' + y, s.n, (n => n ? (tYear - 1) + ': ' + n : '')(kDates().filter(d => d.slice(0, 4) === String(tYear - 1)).length));
   if (!s.n) return h;
-  h += kTiles(s, y) + kNote(s, y) + kTempoNote(s);
+  h += kTiles(s, y) + kNote(s, y) + kTempoNote(s) + kKjkNote(y);
   h += jahrStatHTML('kstat', kStat(), KSTAT, i => { const q = per[i], pre = y + '-' + pad(i + 1);
     return { n: q.n, dur: q.dur / 3600, rek: kStat() === 'rek' && q.n ? kRek(pre) : 0, bes: q.cmp ? q.bes : 0, p: q.pv == null ? null : q.pv * 100 }; }, tYear === +curYM.slice(0, 4) ? +curYM.slice(5) - 1 : -1, y);
   return h + '<div class="folds">' + foldHTML('gymMonate', 'Monate', '', per.filter(q => q.n).length, per.map((q, i) => q.n ? '<li><button type="button" class="two" data-t="goto" data-ym="' + y + '-' + pad(i + 1) + '" aria-label="' + MONTHS[i] + ' öffnen">' +
@@ -4050,7 +4083,7 @@ function kraftHTML(curYM) {
     ? kHero('Gym im ' + name, s.n, '').replace('</section>', vglSub(s.n - dates.filter(d => d.slice(0, 7) === prevYM && +d.slice(8) <= vglTag(prevYM)).length, 1, v => v + (v === 1 ? ' Einheit' : ' Einheiten'), 'bis zum ' + vglTag(prevYM) + '. ' + MONTHS[+prevYM.slice(5) - 1]) + '</section>')
     : kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + ': ' + dates.filter(d => d.slice(0, 7) === prevYM).length));
   /* Im laufenden Monat (seit v177 wie Finanzen, Cardio und Arbeit über vglSub()) der Vormonat bis zum selben Tag: Am Monatsanfang stand sonst „0“ gegen den ganzen Vormonat */
-  if (s.n) h += kTiles(s, tYM) + kNote(s, tYM) + kTempoNote(s);
+  if (s.n) h += kTiles(s, tYM) + kNote(s, tYM) + kTempoNote(s) + kKjkNote(tYM);
   /* Pläne in einer Karte, in ihrer Reihenfolge, jeder mit einem Ring: in der laufenden Runde erledigt grün mit Haken, übersprungen grau mit dem Zeichen dafür, als Nächstes dran blau mit seinem Platz,
      die übrigen grau mit ihrem Platz. Nur der Plan, der dran ist, trägt rechts den Knopf zum Überspringen (v93): So bleibt die Reihenfolge der Runde eindeutig.
      Jeder lässt sich antippen und starten. Bis v89 trug der nächste eine voll blaue Scheibe mit Play-Zeichen (ihm zu billig, 24.11.). */
@@ -5951,6 +5984,27 @@ function woMerken() {
     if (!a || JSON.stringify(Object.assign({}, a, { b: tk })) !== JSON.stringify(e) || (k === vor && a.b < mo)) p.pf.wo[k] = e; });
   if (Object.keys(p.pf.wo).length) ndoc.patch(p);
 }
+/* Statistik der Wochen (v242, sein Wort 9.12.: „denk dir was Schlaues aus“ auf die Frage nach dem Ort): Heute → Woche zeigt die gewählte Woche, Heute → Monat den Schnitt
+   der Wochen, deren Montag im Monat liegt; je Pflicht eine Leiste in ihrer Farbe, die schwächste in Rot (dort hängt er hinterher), oben gesamt mit dem Vergleich zum Zeitraum davor
+   in Prozentpunkten (nicht, solange die Woche läuft: eine halbe gegen eine ganze wäre immer schlechter; im Monat zählt sie erst danach). Pflichten in seiner Reihenfolge, gelöschte danach. Quelle nur N.pf.wo, die laufende Woche zieht woMerken() vorher nach. */
+function woSchnitt(mos) {
+  const e = mos.map(k => N.pf.wo[k]).filter(Boolean), by = {}; if (!e.length) return null;
+  e.forEach(x => x.l.forEach(q => { const o = by[q.id] = by[q.id] || { id: q.id, v: [] }; o.t = q.t; o.v.push(q.v); }));
+  return { w: schnitt(e.map(x => x.w)), n: e.length, l: Object.keys(by).map(id => ({ id, t: by[id].t, v: schnitt(by[id].v) })) };
+}
+const woMontage = ym => { const out = []; for (let d = monOf(new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 7)); keyOf(d).slice(0, 7) <= ym; d = addDays(d, 7)) if (keyOf(d).slice(0, 7) === ym) out.push(keyOf(d)); return out; };
+function pfStatHTML(mos, vor, note) {
+  woMerken();
+  const lauf = keyOf(monOf(parseKey(todayKey()))), fertig = mos.filter(k => k !== lauf && N.pf.wo[k]);
+  if (fertig.length && mos.indexOf(lauf) >= 0) mos = fertig;   // Monat: die laufende Woche zählt erst, wenn sie vorbei ist (halbe Woche zöge den Schnitt herunter); allein zeigt sie sich doch
+  const a = woSchnitt(mos); if (!a) return '';
+  const b = mos.indexOf(lauf) < 0 && woSchnitt(vor), pz = v => Math.round(v * 100), d = b ? pz(a.w) - pz(b.w) : null, l = pfListe(), pos = id => { const i = l.findIndex(x => x.id === id); return i < 0 ? 99 : i; };
+  const teile = a.l.slice().sort((x, y) => pos(x.id) - pos(y.id)), tief = teile.length > 1 ? Math.min.apply(null, teile.map(q => q.v)) : 2;
+  const zeile = (name, v, f, z) => '<div class="pf-r pf-st' + (v >= 1 ? ' fertig' : '') + '"><span class="pf-k"><span class="pf-t">' + name + '</span>' + z + '</span><span class="pf-l"><i class="pf-s c-' + f + '" style="flex:1"><b style="--f:' + Math.min(1, v) + '"></b></i></span></div>';
+  return secHTML('Fortschritt', note) + '<section class="pf pf-stat">' +
+    zeile('Gesamt', a.w, 'woche', '<span class="pf-z">' + (a.w >= 1 ? CHECK : pz(a.w) + ' %') + (d != null ? '<small class="' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' + (d === 0 ? 'gleich' : (d > 0 ? '+' : '−') + Math.abs(d)) + '</small>' : '') + '</span>') +
+    teile.map(q => { const x = l.find(y => y.id === q.id); return zeile(esc(q.t), q.v, PF_FARBE(x ? x.a : ''), '<span class="pf-z' + (q.v === tief && q.v < 1 ? ' down' : '') + '">' + pz(q.v) + ' %</span>'); }).join('') + '</section>';
+}
 /* Erledigte Notiz zählt an Tag t: abgehakt an t; heute nur fällige (Deadline bis t), für die Woche alle mit Deadline bis Sonntag */
 const ndErl = (id, t, bis) => N.pf.nd[id] === t && !N.notes[id] && (!N.pf.nf[id] || N.pf.nf[id] <= bis);
 /* Stand von heute: teile je Pflicht { id, t, a, p Prio, v 0 bis 1, dazu n erledigt von g, wo gezählt wird; hand = zum Abhaken }, wert der gewichtete Schnitt, fertig = alles voll.
@@ -6471,7 +6525,10 @@ function weekHTML() {
     const df = w.kraft - p.kraft;
     rows += kvRow('Gym', String(w.kraft), w.kraft === 1 ? 'Einheit' : 'Einheiten', p.gym ? (df === 0 ? 'gleich' : (df > 0 ? '+' : '−') + Math.abs(df)) : '', p.gym ? (df > 0 ? 'up' : df < 0 ? 'down' : '') : '');
   }
+  { const t1 = w.end < todayKey() ? w.end : todayKey(), kj = kraftJeKg(t1, keyOf(addDays(parseKey(t1), -7)));   // Kraft je kg (v242): Stand der 30 Tage am Wochenende gegen eine Woche davor
+    if (kj) rows += kvRow('Kraft je kg', kjkText(kj), '', 'Kraft ' + pDelta(kj.kraft).t + ' · Gewicht ' + pDelta(kj.kg).t, ''); }
   h += rows ? zsf(rows) : '<p class="note">Für diese Woche gibt es noch keine Einträge.</p>';
+  h += pfStatHTML([hWeek], [keyOf(addDays(parseKey(hWeek), -7))]);
   const ins = insightsHTML(c);
   return h + '<h2 class="sec">Zusammenhänge' + (ins.indexOf('info-ins') >= 0 ? INFO('ins') : '') + '</h2>' + ins;
 }
@@ -6512,18 +6569,21 @@ function monthRowsHTML(ym, c) {
     rows += kvRow('Laufen', kg(w.km), 'km · ' + w.runs + (w.runs === 1 ? ' Lauf' : ' Läufe'), p.cardio ? (Math.abs(df) < 0.05 ? 'gleich' : signed(df) + ' km') : '', df >= 0.05 ? 'up' : df <= -0.05 ? 'down' : '');
   }
   if (w.gym) rows += kvRow('Gym', String(w.kraft), w.kraft === 1 ? 'Einheit' : 'Einheiten', p.gym ? count(w.kraft - p.kraft) : '', p.gym ? dir(w.kraft - p.kraft) : '');
+  { const t1 = perEnde(ym), kj = kraftJeKg(t1, monatVor(t1));   // Kraft je kg (v242): Ende des Monats (oder heute) gegen einen Monat davor
+    if (kj) rows += kvRow('Kraft je kg', kjkText(kj), '', 'Kraft ' + pDelta(kj.kraft).t + ' · Gewicht ' + pDelta(kj.kg).t, ''); }
   return rows;
 }
 /* Woche und Monat auf Heute (v173): dieselbe Sprache wie die Karten von Heute: vor jeder Zeile das Symbol ihres Bereichs im Verlauf der Bereichsfarbe, die Werte größer.
    Die Zeilen bleiben kvRow(); zsf() setzt nur das Symbol davor (Bereich nach der Beschriftung). */
-const ZSF = { Gewicht: 'gewicht', Sparquote: 'haushalt', 'Flexible Ausgaben': 'haushalt', Laufen: 'training', Gym: 'training' }, ZSF_SYM = { Gym: 'gym' };
+const ZSF = { Gewicht: 'gewicht', Sparquote: 'haushalt', 'Flexible Ausgaben': 'haushalt', Laufen: 'training', Gym: 'training', 'Kraft je kg': 'training' }, ZSF_SYM = { Gym: 'gym', 'Kraft je kg': 'gym' };
 const zsf = rows => '<div class="card zsf">' + rows.replace(/<div class="kv"><span>([^<]+)<\/span>/g, (m, l) => ZSF[l] ? '<div class="kv ov-' + ZSF[l] + '"><span class="zl"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[ZSF_SYM[l] || ZSF[l]] + '</svg></i>' + l + '</span>' : m) + '</div>';
 function homeMonthHTML() {
   const c = weekCtx(), tk = todayKey(), cur = tk.slice(0, 7), name = ym => MONTHS[+ym.slice(5) - 1];
   if (!isYM(hMonth) || hMonth > cur) hMonth = cur;
   const isCur = hMonth === cur, rows = monthRowsHTML(hMonth, c);
+  const lauf = keyOf(monOf(parseKey(tk))), mos = woMontage(hMonth), fe = mos.filter(k => k !== lauf && N.pf.wo[k]).length, n = fe || mos.filter(k => N.pf.wo[k]).length;
   return navHTML(name(hMonth) + ' ' + hMonth.slice(0, 4), !isCur, 'Einen Monat') + '<p class="note">Vergleich mit ' + name(ymOfIdx(ymIdx(hMonth) - 1)) + (isCur ? ' bis zum ' + (+tk.slice(8)) + '.' : '') + '</p>' +
-    (rows ? zsf(rows) : '<p class="note">Für diesen Monat gibt es noch keine Einträge.</p>');
+    (rows ? zsf(rows) : '<p class="note">Für diesen Monat gibt es noch keine Einträge.</p>') + pfStatHTML(mos, woMontage(ymOfIdx(ymIdx(hMonth) - 1)), n > 1 ? 'Ø aus ' + n + ' Wochen' : '');
 }
 /* Hinweis auf Heute in den ersten sieben Tagen des Monats: Der Vormonat ist abgeschlossen. Liefert dessen Monat, solange der Rückblick
    noch nicht geöffnet wurde (gemerkt in takt.recap) und es etwas zu zeigen gibt, sonst leer. */
@@ -6768,7 +6828,7 @@ const AKZ = [['blau', 'Blau', '#3B82F6'], ['indigo', 'Indigo', '#6366F1'], ['tue
 const akz = () => AKZ.some(a => a[0] === E.akz) ? E.akz : 'blau';
 const akzSetzen = () => { const r = document.documentElement.dataset; if (akz() === 'blau') delete r.akz; else r.akz = akz(); if (E.grund === 'nacht') r.grund = 'nacht'; else delete r.grund; document.body.classList.toggle('ohne-licht', E.licht === 0); };
 /* Kennzahlen im Gym (v149): bis zu drei Kacheln unter der großen Zahl, frei wählbar */
-const KZ = [['p', 'Verbesserung'], ['tempo', 'Tempo'], ['niv', 'Niveau'], ['bes', 'Sätze besser'], ['dur', 'Trainingszeit'], ['rek', 'Rekorde'], ['avg', 'Ø Dauer'], ['woche', 'Pro Woche'], ['saetze', 'Sätze']];
+const KZ = [['p', 'Verbesserung'], ['tempo', 'Tempo'], ['niv', 'Niveau'], ['kjk', 'Kraft je kg'], ['bes', 'Sätze besser'], ['dur', 'Trainingszeit'], ['rek', 'Rekorde'], ['avg', 'Ø Dauer'], ['woche', 'Pro Woche'], ['saetze', 'Sätze']];
 const kzWahl = () => { const l = (E.kz || []).filter(k => KZ.some(q => q[0] === k)); return l.length ? l : ['p', 'tempo', 'niv']; };   // v219: Tempo neben der Verbesserung statt „Sätze besser“ (sein Wort 5.12.); davor seit v202 die beiden Gesamtwerte oben (Verbesserung, Niveau), dazu Sätze besser
 /* Reihenfolge der Leiste (v149): E.reihe nennt die fünf Bereiche in seiner Folge; fehlt einer, steht er am Ende wie bisher */
 const tabFolge = () => (E.reihe || []).filter(v => VIEWS.indexOf(v) >= 0).concat(VIEWS.filter(v => (E.reihe || []).indexOf(v) < 0));
@@ -8072,7 +8132,8 @@ function svEinheit(d) {
 }
 const svGymTage = () => Object.keys(K.log || {}).filter(d => kDay(d).length).sort();
 function svGym() {
-  return { v: 1, was: 'Gym-Einheiten von Anfang an, je Einheit eine Zeile', spalten: ['tag', 'einheit', 'minuten', 'puls', 'uebungen [name, saetze kg×wdh]'], einheiten: svGymTage().map(svEinheit) };
+  return { v: 1, was: 'Gym-Einheiten von Anfang an, je Einheit eine Zeile', spalten: ['tag', 'einheit', 'minuten', 'puls', 'uebungen [name, saetze kg×wdh]'], einheiten: svGymTage().map(svEinheit),
+    kraft_je_kg: (j => j && { was: 'Kraft geteilt durch Körpergewicht, heute gegen einen Monat davor (Stand der 30 Tage, ohne Übungen mit eigenem Körper)', prozent: svR(j.p * 100, 1), kraft_prozent: svR(j.kraft * 100, 1), gewicht_prozent: svR(j.kg * 100, 1), uebungen: j.n })((t => kraftJeKg(t, monatVor(t)))(todayKey())) || null };   // v242
 }
 const ART_LAUF = { z2: 'Zone 2', is: 'Intervall/Schwelle' };
 const svLauf = r => [r.d, svKm(r.m), svMin(r.s), fmtPace(r.pace), r.hr || null, ART_LAUF[r.a] || '', r.iv && r.iv.length ? ivText(r.iv) + ' mit ' + kg(ivKmh(r.iv)) + ' km/h' : ''];
