@@ -529,7 +529,9 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .fa-k::after{content:"";position:absolute;inset:-11px}
 .fa-k.leer{box-shadow:none;background:var(--pc);width:8px;height:8px;margin:0 7px;cursor:default}
 .fa-k.leer::after{display:none}
-.fa-e.weg .fa-k{background:var(--good);box-shadow:none}
+.fa-e.weg .fa-k,.fa-k.an{background:var(--good);box-shadow:none;color:var(--bg);display:grid;place-items:center}
+.fa-k.an svg{width:12px;height:12px}
+.fa-e.an .fa-x span{color:var(--muted)}
 .fa-t{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px 6px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 span.fa-t{cursor:default}
 .fa-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:16px}
@@ -6011,14 +6013,13 @@ function faellig() {
     (n.d <= tk ? heute : woche).push({ art: 'note', id: n.id, x: firstLine(n.x), a, p, e, d: n.d, c: n.c || 0 });
   });
   st.teile.forEach(q => {
-    if (q.v >= 1) return;
-    if (q.hand) heute.push({ art: 'pf', id: q.id, x: q.t, a: q.a, p: q.p, e: q.p, d: tk, c: 0 });
-    else if (q.a === 'sport') heute.push({ art: 'sport', id: q.id, x: q.t, a: 'sport', p: q.p, e: q.p, d: tk, c: 0 });
+    if (q.hand) heute.push({ art: 'pf', id: q.id, x: q.t, a: q.a, p: q.p, e: q.p, d: tk, c: 0, an: q.v >= 1 });   // abgehakte bleiben (unten), damit er zurücknehmen kann
+    else if (q.a === 'sport' && q.v < 1) heute.push({ art: 'sport', id: q.id, x: q.t, a: 'sport', p: q.p, e: q.p, d: tk, c: 0 });
   });
   (lpHeute(tk) || []).forEach((y, i) => { if (y.e) return; const a = y.f === 'dr' ? 'prom' : 'uni';
     if (!st.teile.some(q => q.a === a)) return;
     heute.push({ art: 'lern', id: 'l' + i, x: y.x || (y.f ? y.f.toUpperCase() : 'Aufgabe'), a, p: pfPrio(a), e: pfPrio(a), d: tk, c: i }); });
-  const ord = (u, v) => u.e - v.e || (u.d < v.d ? -1 : u.d > v.d ? 1 : 0) || u.c - v.c;
+  const ord = (u, v) => (u.an ? 1 : 0) - (v.an ? 1 : 0) || u.e - v.e || (u.d < v.d ? -1 : u.d > v.d ? 1 : 0) || u.c - v.c;
   return { heute: heute.sort(ord), woche: woche.sort(ord) };
 }
 /* Karte auf Heute: Leisten Heute und Woche, je Bereich ein Abschnitt in seiner Farbe (Breite nach Gewicht), darunter die Bereiche als Punkte und „Fällig anzeigen“.
@@ -6027,15 +6028,15 @@ const PF_FARBE = a => a === 'uni' || a === 'prom' || a === 'sport' || a === 'tod
 let pfAlt = {};
 function pfLeiste(name, st, k, alt) {
   const pz = Math.round(st.wert * 100), fertig = st.fertig && k === 'h';
-  return '<button type="button" class="pf-r' + (fertig ? ' fertig' : '') + '" data-h="fa" aria-label="' + name + ' ' + (fertig ? 'alles erledigt' : pz + ' Prozent') + ', fällige Aufgaben zeigen">' +
+  return '<button type="button" class="pf-r' + (fertig ? ' fertig' : '') + '" data-h="fa" data-z="' + k + '" aria-label="' + name + ' ' + (fertig ? 'alles erledigt' : pz + ' Prozent') + ', fällige Aufgaben zeigen">' +
     '<span class="pf-k"><span class="pf-t">' + name + '</span><span class="pf-z">' + (fertig ? CHECK : pz + ' %') + '</span></span><span class="pf-l">' +
     st.teile.map(q => { const f = alt ? (alt[k + q.id] != null ? alt[k + q.id] : 0) : q.v; pfAlt[k + q.id] = q.v;
-      return '<i class="pf-s c-' + PF_FARBE(q.a) + '" style="flex:' + pfGew(q.p) + '"><b data-f="' + q.v + '" style="--f:' + f + '"></b></i>'; }).join('') + '</span></button>';
+      return '<i class="pf-s c-' + PF_FARBE(q.a) + (q.v >= 1 ? ' an' : '') + '" data-v="' + esc(q.id) + '" data-t="' + esc(q.t) + '"' + (q.g != null ? ' data-ng="' + q.n + '/' + q.g + '"' : '') + ' style="flex:' + pfGew(q.p) + '"><b data-f="' + q.v + '" style="--f:' + f + '"></b></i>'; }).join('') + '</span></button>';
 }
 function pfHTML() {
   const h = pfStand(), w = pfWoche(); if (!h.teile.length && !w.teile.length) return '';
   const alt = ruhig() ? null : pfAlt; pfAlt = {};
-  const fa = faellig(), zahl = fa.heute.length + fa.woche.length, namen = [];
+  const fa = faellig(), zahl = fa.heute.filter(e => !e.an).length + fa.woche.length, namen = [];
   pfListe().forEach(x => { if ((h.teile.concat(w.teile)).some(q => q.id === x.id)) namen.push('<span><i class="c-' + PF_FARBE(x.a) + '"></i>' + esc(x.t) + '</span>'); });
   return '<section class="pf' + (h.fertig ? ' fertig' : '') + '" aria-label="Fortschritt">' + (h.teile.length ? pfLeiste('Heute', h, 'h', alt) : '') + (w.teile.length ? pfLeiste('Woche', w, 'w', alt) : '') +
     '<div class="pf-leg">' + namen.join('') + '</div>' +
@@ -6062,9 +6063,10 @@ function faWann(d) {
 }
 function faZeile(e) {
   const w = e.art === 'note' ? faWann(e.d) : ['', ''], unter = [e.art === 'sport' ? 'Gym oder Lauf' : e.a && PF_ART[e.a] !== e.x ? PF_ART[e.a] || '' : '', e.art === 'lern' ? 'Lernuhr' : '', e.art === 'note' && N.notes[e.id] && N.notes[e.id].p ? 'Prio ' + e.p : ''].filter(Boolean).join(' · ');
-  const kreis = e.art === 'note' || e.art === 'pf' ? '<button type="button" class="fa-k" data-fa="' + e.art + '" data-id="' + esc(e.id) + '" aria-label="' + esc(e.x) + ' erledigt"></button>' : '<span class="fa-k leer" aria-hidden="true"></span>';
+  const kreis = e.art === 'pf' ? '<button type="button" class="fa-k' + (e.an ? ' an' : '') + '" data-fa="pf" data-id="' + esc(e.id) + '" aria-pressed="' + !!e.an + '" aria-label="' + esc(e.x) + ' erledigt">' + (e.an ? CHECK : '') + '</button>'
+    : e.art === 'note' ? '<button type="button" class="fa-k" data-fa="note" data-id="' + esc(e.id) + '" aria-label="' + esc(e.x) + ' erledigt"></button>' : '<span class="fa-k leer" aria-hidden="true"></span>';
   const text = '<span class="fa-x"><span>' + esc(e.x) + '</span>' + (unter ? '<small>' + unter + '</small>' : '') + '</span><span class="fa-w ' + w[1] + '">' + w[0] + '</span>';
-  return '<li class="fa-e c-' + PF_FARBE(e.a || 'eig') + '">' + kreis + (e.art === 'note' ? '<button type="button" class="fa-t" data-fa="auf" data-id="' + esc(e.id) + '">' + text + '</button>' : e.art === 'sport' ? '<button type="button" class="fa-t" data-fa="sport">' + text + '</button>' : '<span class="fa-t">' + text + '</span>') + '</li>';
+  return '<li class="fa-e' + (e.an ? ' an' : '') + ' c-' + PF_FARBE(e.a || 'eig') + '">' + kreis + (e.art === 'note' ? '<button type="button" class="fa-t" data-fa="auf" data-id="' + esc(e.id) + '">' + text + '</button>' : e.art === 'sport' ? '<button type="button" class="fa-t" data-fa="sport">' + text + '</button>' : '<span class="fa-t">' + text + '</span>') + '</li>';
 }
 function paintFa() {
   const f = faellig(), teil = (t, l) => l.length ? secHTML(t) + '<ul class="fa-l">' + l.map(faZeile).join('') + '</ul>' : '';
@@ -6089,7 +6091,7 @@ function pfAendern(id, x) {
 const PF_TAGE = w => w === 127 ? 'Täglich' : w === 31 ? 'Mo–Fr' : w === 96 ? 'Sa, So' : DAYS.filter((d, i) => w & (1 << i)).join(', ');
 function pfEinstHTML() {
   const l = pfListe(), fehlt = Object.keys(PF_ART).filter(a => !l.some(x => x.a === a));
-  return secHTML('Pflichten' + INFO('pf')) + '<p class="note" id="info-pf" hidden>Oben auf Heute steht eine Linie mit einem Stück je Pflicht des Tages. Ein Tipp auf den Namen hakt sie ab. Uni und Promotion füllen sich aus der Lernuhr und den zugeordneten Notizen (siehe unten). To-dos zählen die übrigen Notizen mit erreichter Deadline; Sport ist erledigt, sobald heute eine Einheit oder ein Lauf eingetragen ist.</p>' +
+  return secHTML('Pflichten' + INFO('pf')) + '<p class="note" id="info-pf" hidden>Oben auf Heute stehen zwei Leisten, Heute und Woche (Montag bis Sonntag), mit einem Abschnitt je Pflicht. Jede zählt nach ihrer Prio: Uni (1) dreifach, Sport und Promotion (2) doppelt, alles andere (3) einfach. Uni und Promotion füllen sich aus der Lernuhr und den zugeordneten Notizen (siehe unten), To-dos aus den übrigen Notizen mit Deadline, Sport, sobald eine Einheit oder ein Lauf eingetragen ist. Abhaken und was fällig ist: „Fällig anzeigen“.</p>' +
     (l.length ? '<div class="pf-liste" id="es-pf">' + l.map(x => '<div class="pf-e" data-id="' + esc(x.id) + '"><div class="pf-e1">' +
       (x.a ? '<span class="pf-n">' + PF_ART[x.a] + '<small>' + PF_KLEIN[x.a] + '</small></span>' : '<input class="pf-in" type="text" maxlength="30" autocomplete="off" enterkeyhint="done" aria-label="Name der Pflicht" value="' + esc(x.t) + '">') +
       '<button type="button" class="pf-x" data-h="pfweg" data-v="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' löschen">' + XSVG + '</button></div>' +

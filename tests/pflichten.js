@@ -7,10 +7,11 @@ const MI = new Date(2026, 11, 9, 10, 0), SA = new Date(2026, 11, 12, 10, 0), TK 
 const leer = (N = {}) => ({ S: { routines: [], running: null }, LY: {}, N: Object.assign({ folders: {}, tasks: {}, notes: {} }, N) });
 /* a heute fällig, b seit gestern, c erst morgen, e ohne Deadline: fällig sind a und b */
 const NOTIZEN = { a: { x: 'Folien', c: 1, m: 1, d: '2026-12-09' }, b: { x: 'Mail an Prof', c: 2, m: 2, d: '2026-12-08' }, c: { x: 'Kapitel lesen', c: 3, m: 3, d: '2026-12-10' }, e: { x: 'Irgendwann', c: 4, m: 4 } };
-/* Was die Linie zeigt: Name (mit Zahl der To-dos), gefüllt (Wert), abgehakt */
-const linie = page => page.evaluate(() => [...document.querySelectorAll('#v-heute .pf-s')].map(b => b.innerText.replace(/\s+/g, ' ').trim() + '=' + b.dataset.f + (b.classList.contains('an') ? '*' : '')).join(' | '));
-const zahl = page => text(page, '#v-heute .pf-z');
-const tipp = (page, id) => page.click('#v-heute .pf-s[data-v="' + id + '"]');
+/* Was die Leiste Heute zeigt (seit v242 Abschnitte ohne Text, Name und Zählung als data-t und data-ng): Name (mit erledigt/alle, wo gezählt wird), gefüllt (Wert), voll */
+const linie = (page, z = 'h') => page.evaluate(z => [...document.querySelectorAll('#v-heute .pf-r[data-z="' + z + '"] .pf-s')].map(b => b.dataset.t + (b.dataset.ng ? ' ' + b.dataset.ng : '') + '=' + b.firstChild.dataset.f + (b.classList.contains('an') ? '*' : '')).join(' | '), z);
+const zahl = (page, z = 'h') => text(page, '#v-heute .pf-r[data-z="' + z + '"] .pf-z');
+/* Abhaken einer Pflicht: seit v242 im Blatt „Fällig“ (die Leisten öffnen es) */
+const tipp = async (page, id) => { await page.click('#v-heute .pf-f'); await page.waitForTimeout(60); await page.click('#fasheet [data-fa="pf"][data-id="' + id + '"]'); await page.evaluate(() => document.querySelector('#fasheet').close()); };
 const kurz = page => page.waitForTimeout(120);
 
 lauf(async () => {
@@ -25,10 +26,12 @@ lauf(async () => {
     p.ok('keine Termine auf Heute', !(await page.$('#v-heute [data-h="termin"], #v-heute [data-v="termin"]')));
     await tipp(page, 'uni'); await kurz(page);
     gleich('Tipp hakt ab', await linie(page), 'Uni=1* | Promotion=0');
-    gleich('Stand 50 %', await zahl(page), '50 %');
+    gleich('Stand gewichtet (Uni Prio 1 dreifach, Promotion Prio 2 doppelt): 3 ÷ 5 = 60 %', await zahl(page), '60 %');
     p.ok('gespeichert am Tag', (await gespeichert(page)).N.pf.d[TK].uni === 1);
     p.ok('Vorgabe bleibt Vorgabe (keine Liste gespeichert)', !(await gespeichert(page)).N.pf.l);
-    p.ok('aria-pressed folgt', await page.evaluate(() => document.querySelector('.pf-s[data-v="uni"]').getAttribute('aria-pressed') === 'true'));
+    await page.click('#v-heute .pf-r[data-z="h"]'); await page.waitForTimeout(60);
+    p.ok('Blatt „Fällig“: Uni abgehakt (aria-pressed), steht unten', await page.evaluate(() => { const k = document.querySelector('#fasheet [data-fa="pf"][data-id="uni"]'); return k.getAttribute('aria-pressed') === 'true' && !!k.closest('li').nextElementSibling === false; }));
+    await page.evaluate(() => document.querySelector('#fasheet').close());
     await tipp(page, 'uni'); await kurz(page);
     gleich('zweiter Tipp nimmt zurück', await linie(page), 'Uni=0 | Promotion=0');
     p.ok('zurückgenommen ist null', (await gespeichert(page)).N.pf.d[TK].uni === null);
@@ -45,7 +48,8 @@ lauf(async () => {
     const v236 = { uni: { t: 'Uni', w: 31, a: '', o: 0 }, lern: { t: 'Lernen', w: 127, a: '', o: 1 }, prom: { t: 'Promotion', w: 127, a: '', o: 2 }, x: { t: 'Gitarre', w: 127, a: '', o: 3 } };
     const { browser, page, fehler } = await oeffnen({ uhr: SA, daten: leer({ pf: { l: v236 } }) });
     gleich('Samstag mit Liste aus v236: Uni Mo–Fr fehlt, Lernen weg, Promotion und Eigenes da', await linie(page), 'Promotion=0 | Gitarre=0');
-    p.ok('Promotion ohne Lernuhr von Hand (abhakbar), Eigenes auch', await page.evaluate(() => ['prom', 'x'].every(id => document.querySelector('.pf-s[data-v="' + id + '"]').hasAttribute('aria-pressed'))));
+    await page.click('#v-heute .pf-f'); await page.waitForTimeout(60);
+    p.ok('Promotion ohne Lernuhr von Hand (abhakbar im Blatt „Fällig“), Eigenes auch', await page.evaluate(() => ['prom', 'x'].every(id => !!document.querySelector('#fasheet [data-fa="pf"][data-id="' + id + '"]'))));
     p.ok('keine Fehler (Samstag)', !fehler.length, fehler.join());
     await browser.close();
   }
@@ -54,26 +58,28 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: leer({ notes: NOTIZEN }) });
     gleich('zwei fällige von vier Notizen: To-dos 0/2', await linie(page), 'Uni=0 | Promotion=0 | To-dos 0/2=0');
-    await tipp(page, 'todo'); await kurz(page);
-    p.ok('Tipp auf To-dos öffnet die Notizen im Planer', await page.evaluate(() => !document.querySelector('#v-routinen').hidden && !!document.querySelector('#v-routinen .nrow')));
+    await page.click('#v-heute .pf-r[data-z="h"]'); await kurz(page);
+    gleich('Tipp auf die Leiste öffnet „Fällig“ nach Prio: Uni (1), verpasste Notiz (3 → 2), Promotion (2), heute fällige (3); morgen unter Diese Woche', await text(page, '#fa-body .fa-e'), 'Uni | Mail an Prof gestern | Promotion | Folien heute | Kapitel lesen morgen');   // verpasst rückt eine Prio-Stufe vor (3 → 2)
+    await page.evaluate(() => document.querySelector('#fasheet').close()); await bereich(page, 'routinen'); await kurz(page);
     await page.click('#v-routinen .nrow [data-n="notedone"]'); await page.waitForTimeout(500);
     p.ok('abgehakte Notiz merkt den Tag', (await gespeichert(page)).N.pf.nd.a === TK);
     await bereich(page, 'heute'); await kurz(page);
     gleich('To-dos 1/2', (await linie(page)).split(' | ')[2], 'To-dos 1/2=0.5');
-    gleich('Stand: (1/2) ÷ 3 = 17 %', await zahl(page), '17 %');
+    gleich('Stand gewichtet: (1/2 × 1) ÷ (3 + 2 + 1) = 8 %', await zahl(page), '8 %');
     await page.evaluate(() => window.TrackHuelle.eingang([{ id: 'e0', art: 'notizWeg', nid: 'c', t: Date.now() }]));
     await kurz(page);
-    p.ok('Widget: eine erst morgen fällige Notiz zählt nicht', (await linie(page)).split(' | ')[2] === 'To-dos 1/2=0.5' && !('c' in (await gespeichert(page)).N.pf.nd));
+    const gc = (await gespeichert(page)).N.pf;
+    p.ok('Widget: eine erst morgen fällige Notiz zählt heute nicht, aber für die Woche (Tag und Deadline gemerkt)', (await linie(page)).split(' | ')[2] === 'To-dos 1/2=0.5' && gc.nd.c === TK && gc.nf.c === '2026-12-10', JSON.stringify(gc));
     await page.evaluate(() => window.TrackHuelle.eingang([{ id: 'e1', art: 'notizWeg', nid: 'b', t: Date.now() }, { id: 'e2', art: 'pflicht', pid: 'prom', d: '2026-12-09', an: true },
       { id: 'e3', art: 'pflicht', pid: 'todo', d: '2026-12-09', an: true }, { id: 'e4', art: 'pflicht', pid: 'gibtsnicht', d: '2026-12-09', an: true }]));
     await kurz(page);
     gleich('Widget: überfällige Notiz abgehakt zählt, Promotion abgehakt, To-dos und Unbekanntes nicht von Hand', await linie(page), 'Uni=0 | Promotion=1* | To-dos 2/2=1*');
     await page.waitForTimeout(500);
     const st = await page.evaluate(() => window.__post.filter(m => m.art === 'stand').pop());
-    p.ok('Stand trägt pf mit Tag, Schnitt und Liste', st && st.pf && st.pf.d === TK && Math.abs(st.pf.w - 2 / 3) < 0.002 && st.pf.l.length === 3, JSON.stringify(st && st.pf));
-    gleich('Stand: To-dos mit n und g', JSON.stringify(st.pf.l.find(x => x.id === 'todo')), JSON.stringify({ id: 'todo', t: 'To-dos', a: 'todo', w: 127, v: 1, n: 2, g: 2 }));
+    p.ok('Stand trägt pf mit Tag, Schnitt und Liste', st && st.pf && st.pf.d === TK && Math.abs(st.pf.w - 0.5) < 0.002 && st.pf.l.length === 3, JSON.stringify(st && st.pf));
+    gleich('Stand: To-dos mit n und g', JSON.stringify(st.pf.l.find(x => x.id === 'todo')), JSON.stringify({ id: 'todo', t: 'To-dos', a: 'todo', w: 127, p: 3, c: 'todo', v: 1, n: 2, g: 2 }));
     gleich('Stand: Notizen mit Deadline (nz) und fristen', JSON.stringify([st.nz, st.fristen]), JSON.stringify([[{ id: 'e', x: 'Irgendwann' }], []]));
-    gleich('Stand: von Hand (ohne Lernuhr) mit Art leer, Wochentage und Wert', JSON.stringify(st.pf.l.find(x => x.id === 'prom')), JSON.stringify({ id: 'prom', t: 'Promotion', a: '', w: 127, v: 1 }));
+    gleich('Stand: von Hand (ohne Lernuhr) mit Art leer, Wochentage und Wert', JSON.stringify(st.pf.l.find(x => x.id === 'prom')), JSON.stringify({ id: 'prom', t: 'Promotion', a: '', w: 127, p: 2, c: 'prom', v: 1 }));
     await page.evaluate(() => { window.TrackHuelle.neu('notizen'); }); await kurz(page);
     await page.evaluate(() => { window.TrackHuelle.neu('heute'); }); await kurz(page);
     p.ok('Tipp aufs Widget (neu/heute) öffnet Heute', await page.evaluate(() => !document.querySelector('#v-heute').hidden));
@@ -158,8 +164,9 @@ lauf(async () => {
     p.ok('To-dos wird nicht angeboten, solange es da ist', !(await page.$('#es-body [data-h="pfneu"][data-v="todo"]')));
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await kurz(page);
     gleich('Heute: Promotion, Anki, Sport (Lauf heute = erledigt)', await linie(page), 'Promotion=0 | Anki=0 | Sport=1*');
-    await tipp(page, 'sport'); await kurz(page);
-    p.ok('Tipp auf Sport öffnet Training', await page.evaluate(() => !document.querySelector('#v-training').hidden));
+    await page.click('#v-heute .pf-f'); await kurz(page);
+    p.ok('„Fällig“: erledigter Sport steht nicht da, Promotion und Anki zum Abhaken', await page.evaluate(() => !document.querySelector('#fasheet [data-fa="sport"]') && ['prom'].every(id => document.querySelector('#fasheet [data-fa="pf"][data-id="' + id + '"]')) && [...document.querySelectorAll('#fasheet .fa-x span')].some(e => e.textContent === 'Anki')));
+    await page.evaluate(() => document.querySelector('#fasheet').close());
     p.ok('keine Fehler (Einstellungen)', !fehler.length, fehler.join());
     await browser.close();
   }
@@ -167,9 +174,10 @@ lauf(async () => {
   /* 5. 320 px, hell: nichts ragt aus der Karte, jede Tippfläche mindestens 44 px hoch */
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, breite: 320, hell: true, daten: leer({ notes: NOTIZEN }) });
-    const m = await page.evaluate(() => { const k = document.querySelector('.pf').getBoundingClientRect(); return [...document.querySelectorAll('.pf-s')].map(b => { const r = b.getBoundingClientRect(); return { h: r.height, raus: r.right > k.right + 0.5 || r.left < k.left - 0.5 }; }); });
-    p.ok('320 px: drei Stücke in der Karte, je ≥ 44 px hoch', m.length === 3 && m.every(x => x.h >= 44 && !x.raus), JSON.stringify(m));
-    p.ok('320 px: die Zahl der To-dos bleibt ganz', await page.evaluate(() => { const s = document.querySelector('.pf-s[data-v="todo"] small'); return s.scrollWidth <= s.clientWidth + 0.5 && s.getBoundingClientRect().right <= document.querySelector('.pf-s[data-v="todo"]').getBoundingClientRect().right + 0.5; }));
+    const m = await page.evaluate(() => { const k = document.querySelector('.pf').getBoundingClientRect(), drin = r => r.right <= k.right + 0.5 && r.left >= k.left - 0.5;
+      return { reihen: [...document.querySelectorAll('.pf-r, .pf-f')].map(b => b.getBoundingClientRect()).map(r => ({ h: Math.round(r.height), drin: drin(r) })), stuecke: [...document.querySelectorAll('.pf-s')].every(b => drin(b.getBoundingClientRect())),
+        legende: [...document.querySelectorAll('.pf-leg span')].every(b => drin(b.getBoundingClientRect())) }; });
+    p.ok('320 px: Leisten Heute und Woche und „Fällig anzeigen“ in der Karte, je ≥ 44 px hoch; Abschnitte und Legende drin', m.reihen.length === 3 && m.reihen.every(x => x.h >= 44 && x.drin) && m.stuecke && m.legende, JSON.stringify(m));
     p.ok('keine Fehler (320)', !fehler.length, fehler.join());
     await browser.close();
   }
@@ -192,10 +200,11 @@ lauf(async () => {
     gleich('Uni 2/3, To-dos unberührt', await linie(page), 'Uni 2/3=0.6666666666666666 | Promotion 1/1=1* | To-dos 0/1=0');
     await page.waitForTimeout(500);
     const st = await page.evaluate(() => window.__post.filter(m => m.art === 'stand').pop());
-    gleich('Stand: Uni mit Art, n und g', JSON.stringify(st.pf.l.find(x => x.id === 'uni')), JSON.stringify({ id: 'uni', t: 'Uni', a: 'uni', w: 127, v: 0.667, n: 2, g: 3 }));
+    gleich('Stand: Uni mit Art, n und g', JSON.stringify(st.pf.l.find(x => x.id === 'uni')), JSON.stringify({ id: 'uni', t: 'Uni', a: 'uni', w: 127, p: 1, c: 'uni', v: 0.667, n: 2, g: 3 }));
     p.ok('Stand: Notiz mit k, fristen nur To-dos', JSON.stringify(st.fristen) === JSON.stringify([TK]) && st.nz.some(n => n.k === 'prom'), JSON.stringify([st.fristen, st.nz]));
-    await tipp(page, 'uni'); await kurz(page);
-    p.ok('Tipp auf Uni (füllt sich selbst) öffnet die Notizen statt abzuhaken', await page.evaluate(() => !document.querySelector('#v-routinen').hidden) && !((await gespeichert(page)).N.pf.d[TK] || {}).uni);
+    await page.click('#v-heute .pf-f'); await kurz(page);
+    p.ok('„Fällig“: Uni füllt sich selbst (kein Kreis für Uni), Kreuzen aus der Lernuhr ohne Kreis', await page.evaluate(() => !document.querySelector('#fasheet [data-fa="pf"][data-id="uni"]') && [...document.querySelectorAll('#fasheet .fa-e')].some(e => e.textContent.includes('Kreuzen') && e.querySelector('.fa-k.leer'))));
+    await page.evaluate(() => document.querySelector('#fasheet').close());
     await page.evaluate(p => window.TrackHuelle.lernplan(p), plan(TK, [{ fach: 'ebm', fertig: false }])); await bereich(page, 'heute'); await kurz(page);
     gleich('Plan ohne Doktorarbeit: Promotion fällt weg', await linie(page), 'Uni 1/2=0.5 | To-dos 0/1=0');
     await page.reload(); await page.waitForTimeout(400);
@@ -245,6 +254,69 @@ lauf(async () => {
     await page.evaluate(() => window.TrackHuelle.eingang([{ id: 'w1', art: 'pflicht', pid: 'prom', d: '2026-12-09', an: true }])); await kurz(page);
     p.ok('Widget: Promotion (gelöscht) nicht mehr abhakbar', !((await gespeichert(page)).N.pf.d[TK] || {}).prom);
     p.ok('keine Fehler (Lernuhr)', !fehler.length, fehler.join());
+    await browser.close();
+  }
+
+  /* 7. Woche, Prio und „Fällig“ (v242). Mittwoch 9.12.; Woche Mo 7. bis So 13.
+     Pflichten: Uni (Prio 1, täglich), Sport (Prio 2, Mo Mi Fr), Promotion (Prio 2, täglich), To-dos (Prio 3). Lernuhr gemerkt: Mo Uni 3/4 Prom 1/2, Di Uni 2/3 Prom 0/1; heute: Uni 2/3 (bio erledigt, bio offen, ebm erledigt), Prom 0/1.
+     Notizen: a Uni seit Mo (offen), b Promotion heute, c heute ohne Bereich, d Uni Do, e Promotion Fr, f So mit Prio 1 von ihm, g ohne Deadline. Erledigt diese Woche: x1 Uni (Di, Deadline Di), x2 To-do (heute, Deadline heute).
+     Sport: Gym am Mo. Erwartet heute: Uni (2 + 0) / (3 + 0 + 1) = 0,5; Sport 0; Promotion 0/(1 + 1) = 0; To-dos 1/2; gewichtet (1,5 + 0 + 0 + 0,5) ÷ 8 = 25 %.
+     Woche: Uni Lernuhr 3+2+2 von 4+3+3, Notizen x1 erledigt, a und d offen → 8/13; Sport 1 von 3 Tagen; Promotion 1+0+0 von 2+1+1, Notizen b und e offen → 1/6; To-dos x2 erledigt, c und f offen → 1/3.
+     Gewichtet: (3 × 8/13 + 2 × 1/3 + 2 × 1/6 + 1 × 1/3) ÷ 8 = 40 %. */
+  {
+    const TKN = { a: { x: 'Übungsblatt 7', c: 1, m: 1, d: '2026-12-07', k: 'uni' }, b: { x: 'Mail an Betreuer', c: 2, m: 2, d: TK, k: 'prom' }, c: { x: 'Rechnung', c: 3, m: 3, d: TK },
+      d: { x: 'Folien Seminar', c: 4, m: 4, d: '2026-12-10', k: 'uni' }, e: { x: 'Fragebogen', c: 5, m: 5, d: '2026-12-11', k: 'prom' }, f: { x: 'Steuer', c: 6, m: 6, d: '2026-12-13', p: 1 }, g: { x: 'Irgendwann', c: 7, m: 7 } };
+    const PF = { l: { uni: { t: 'Uni', w: 127, a: 'uni', o: 0 }, sport: { t: 'Sport', w: 1 | 4 | 16, a: 'sport', o: 1 }, prom: { t: 'Promotion', w: 127, a: 'prom', o: 2 }, todo: { t: 'To-dos', w: 127, a: 'todo', o: 3 } },
+      d: {}, nd: { x1: '2026-12-08', x2: TK }, nk: { x1: 'uni' }, nf: { x1: '2026-12-08', x2: TK }, lu: { '2026-12-07': [3, 4, 1, 2], '2026-12-08': [2, 3, 0, 1], '2026-12-01': [9, 9, 9, 9] } };
+    const daten = Object.assign(leer({ notes: TKN, pf: PF }), { K: { ex: { a: { n: 'Rudern' } }, log: { '2026-12-07': { a: [[40, 10]] } }, meta: {}, plans: {} } });
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten });
+    await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09', stand: 1,
+      aufgaben: [{ fach: 'bio', fertig: true, text: 'Kapitel 2' }, { fach: 'bio', fertig: false, text: 'Kapitel 3' }, { fach: 'ebm', fertig: true, text: 'Quiz' }, { fach: 'dr', fertig: false, text: 'Methodenteil' }] } } })); await kurz(page);
+    gleich('Heute: Abschnitte in seiner Reihenfolge', await linie(page), 'Uni 2/4=0.5 | Sport=0 | Promotion 0/2=0 | To-dos 1/2=0.5');
+    gleich('Heute gewichtet: 25 %', await zahl(page), '25 %');
+    gleich('Woche', await linie(page, 'w'), 'Uni 8/13=0.6153846153846154 | Sport=0.3333333333333333 | Promotion 1/6=0.16666666666666666 | To-dos 1/3=0.3333333333333333');
+    gleich('Woche gewichtet: 40 %', await zahl(page, 'w'), '40 %');
+    p.ok('Breite nach Prio: Uni 3, Sport und Promotion 2, To-dos 1', await page.evaluate(() => [...document.querySelectorAll('.pf-r[data-z="h"] .pf-s')].map(s => s.style.flexGrow).join() === '3,2,2,1'));
+    gleich('Legende mit den Bereichen, Zahl der offenen Fälligen', await text(page, '.pf-leg span') + ' # ' + await text(page, '.pf-f small'), 'Uni | Sport | Promotion | To-dos # 9');
+    p.ok('Lernuhr von heute für die Woche gemerkt, Alte (über 14 Tage) fällt weg', await page.evaluate(() => { const lu = JSON.parse(localStorage.getItem('takt.v1')).N.pf.lu; return JSON.stringify(lu['2026-12-09']) === '[2,3,0,1]'; }));
+    /* Fällig: Heute nach wirksamer Prio (verpasst eine Stufe höher), dann Deadline; Diese Woche nach Prio, dann Deadline */
+    await page.click('#v-heute .pf-f'); await kurz(page);
+    gleich('Fällig: Überschriften', await text(page, '#fa-body h2'), 'Heute | Diese Woche');
+    gleich('Fällig heute', await text(page, '#fasheet .fa-l:first-of-type .fa-x span'), 'Übungsblatt 7 | Kapitel 3 | Sport | Mail an Betreuer | Methodenteil | Rechnung');
+    gleich('Fällig heute: Deadline rechts (verpasst rot)', await page.evaluate(() => [...document.querySelectorAll('#fasheet .fa-w')].slice(0, 6).map(w => w.textContent + (w.classList.contains('rot') ? '!' : '')).join(',')), 'seit Mo!,,,heute,,heute');
+    gleich('Fällig diese Woche: Prio 1 (Uni Do, seine Prio 1 So nach Deadline), dann Promotion (2)', await page.evaluate(() => [...document.querySelectorAll('#fa-body ul')[1].querySelectorAll('.fa-x span')].map(e => e.textContent).join(' | ')), 'Folien Seminar | Steuer | Fragebogen');
+    gleich('Unterzeile: Bereich, Lernuhr, eigene Prio', await page.evaluate(() => [...document.querySelectorAll('#fasheet .fa-x small')].map(e => e.textContent).join(' | ')), 'Uni | Uni · Lernuhr | Gym oder Lauf | Promotion | Promotion · Lernuhr | Uni | Prio 1 | Promotion');
+    /* Abhaken im Blatt: weg wie im Planer, zählt; eine erst am Sonntag fällige zählt nur für die Woche */
+    await page.click('#fasheet [data-fa="note"][data-id="c"]'); await page.waitForTimeout(500);
+    await page.click('#fasheet [data-fa="note"][data-id="f"]'); await page.waitForTimeout(500);
+    const g = (await gespeichert(page)).N;
+    p.ok('abgehakt: Notizen weg, Tag und Deadline gemerkt', !g.notes.c && !g.notes.f && g.pf.nd.c === TK && g.pf.nf.f === '2026-12-13', JSON.stringify(g.pf));
+    p.ok('Blatt zeigt sie nicht mehr', !(await text(page, '#fasheet .fa-x span')).includes('Rechnung') && !(await text(page, '#fasheet .fa-x span')).includes('Steuer'));
+    await page.evaluate(() => document.querySelector('#fasheet').close()); await kurz(page);
+    gleich('Heute: To-dos 2/2 (die Sonntags-Notiz zählt heute nicht)', (await linie(page)).split(' | ')[3], 'To-dos 2/2=1*');
+    gleich('Woche: To-dos 3/3', (await linie(page, 'w')).split(' | ')[3], 'To-dos 3/3=1*');
+    /* Prio im Blatt der Notiz: nur mit Deadline; vorgewählt nach Bereich, andere Wahl gespeichert, Bereich wieder gewählt löscht sie */
+    await bereich(page, 'routinen'); await page.click('#v-routinen [data-n="note"][data-id="g"]'); await kurz(page);
+    const pchips = () => page.evaluate(() => { const e = document.querySelector('#n-p'); return e.hidden ? '(keine)' : [...e.querySelectorAll('.chip')].map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '); });
+    gleich('ohne Deadline keine Prio', await pchips(), '(keine)');
+    await page.click('#n-dl [data-dl="2026-12-10"]'); await kurz(page);
+    gleich('mit Deadline: Prio 3 vorgewählt (kein Bereich)', await pchips(), '1 2 3*');
+    await page.click('#n-k [data-nk="uni"]'); await kurz(page);
+    gleich('Uni zugeordnet: Prio 1 vorgewählt', await pchips(), '1* 2 3');
+    p.ok('nichts eigenes gespeichert', !(await gespeichert(page)).N.notes.g.p);
+    await page.click('#n-p [data-np="2"]'); await kurz(page);
+    p.ok('Prio 2 gewählt: gespeichert', (await pchips()) === '1 2* 3' && (await gespeichert(page)).N.notes.g.p === 2);
+    await page.click('#n-p [data-np="1"]'); await kurz(page);
+    p.ok('Prio des Bereichs wieder gewählt: eigene gelöscht', (await pchips()) === '1* 2 3' && !(await gespeichert(page)).N.notes.g.p);
+    await page.click('#n-p [data-np="3"]'); await page.click('#n-done'); await kurz(page);
+    p.ok('gespeichert mit p 3', (await gespeichert(page)).N.notes.g.p === 3);
+    /* Server: Woche und Prio in track-heute */
+    await page.evaluate(() => window.TrackHuelle.info({ app: '3.8', server: { t: 0, s: 0 } }));
+    await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
+    const doc = await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m ? JSON.parse(m.docs['track-heute']) : null; });
+    p.ok('track-heute: Prio je Teil, Woche mit Prozent', doc && doc.pflichten.teile[0].prio === 1 && doc.pflichten.woche.erledigt_prozent > 0 && doc.pflichten.woche.teile.length === 4, JSON.stringify(doc && doc.pflichten));
+    p.ok('track-heute: Notiz mit Deadline trägt Prio', doc && doc.notizen.liste.find(n => n.text === 'Irgendwann').prio === 3, JSON.stringify(doc && doc.notizen));
+    p.ok('keine Fehler (Woche und Prio)', !fehler.length, fehler.join());
     await browser.close();
   }
 

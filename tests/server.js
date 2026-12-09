@@ -36,8 +36,9 @@ lauf(async () => {
     gleich('vier Dokumente, alle als Text', m && Object.keys(m.docs).sort(), ['track-gym', 'track-heute', 'track-koerper', 'track-laeufe']);
     const h = o['track-heute'];
     gleich('heute: Tag, Wochentag, Stand', [h.tag, h.wochentag, h.stand], [TK, 'Mittwoch', '2026-12-09 10:00']);
-    gleich('heute: Pflichten mit Lernuhr und Notizen', h.pflichten, { erledigt_prozent: 33, teile: [{ name: 'Uni', art: 'Lernuhr und Notizen', erledigt: 1, von: 1 }, { name: 'Promotion', art: 'Lernuhr und Notizen', erledigt: 0, von: 1 }, { name: 'To-dos', art: 'fällige Notizen', erledigt: 0, von: 2 }] });
-    gleich('heute: Notizen, mit Deadline zuerst, Text in einer Zeile', h.notizen, { heute_erledigt: 0, offen: 3, liste: [{ text: 'Mail an Prof', deadline: '2026-12-08' }, { text: 'Folien mit zweiter Zeile', deadline: TK }, { text: 'Irgendwann' }] });
+    gleich('heute: Pflichten mit Lernuhr und Notizen', h.pflichten, { erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, art: 'Lernuhr und Notizen', erledigt: 1, von: 1 }, { name: 'Promotion', prio: 2, art: 'Lernuhr und Notizen', erledigt: 0, von: 1 }, { name: 'To-dos', prio: 3, art: 'fällige Notizen', erledigt: 0, von: 2 }],
+      woche: { erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, prozent: 100 }, { name: 'Promotion', prio: 2, prozent: 0 }, { name: 'To-dos', prio: 3, prozent: 0 }] } });   // seit v242 gewichtet nach Prio (3, 2, 1) und mit der Woche
+    gleich('heute: Notizen, mit Deadline zuerst, Text in einer Zeile', h.notizen, { heute_erledigt: 0, offen: 3, liste: [{ text: 'Mail an Prof', deadline: '2026-12-08', prio: 3 }, { text: 'Folien mit zweiter Zeile', deadline: TK, prio: 3 }, { text: 'Irgendwann' }] });
     gleich('heute: Termin mit Zeit und Ort', h.termine, [{ tag: TK, zeit: '14:00–15:30', titel: 'Vorlesung EBM', ort: 'Hörsaal 3' }]);
     gleich('heute: Lernuhr mit Text', h.lernuhr, { tag: TK, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }, { fach: 'dr', fertig: false, text: 'Fragebogen' }] });
     gleich('heute: Gym (nächste Einheit, letzte)', h.gym, { naechste_einheit: 'Beine A', einheiten: ['Torso A', 'Beine A'], diese_woche: 1, heute: false, letzte: [{ tag: '2026-12-07', einheit: 'Torso A', minuten: 60, uebungen: 2, saetze: 3 }] });
@@ -81,7 +82,7 @@ lauf(async () => {
     await bereich(page, 'routinen'); await kurz(page);
     gleich('Planer: Funke an den vier Notizen von Claude, in der Reihenfolge des Plans', await page.evaluate(() => [...document.querySelectorAll('#v-routinen .nrow')].map(li => (li.querySelector('.ncl') ? '*' : '') + li.querySelector('.ntxt').textContent)), ['Eigene', '*9:00 EBM Kapitel 2', '*Mail an Betreuerin', '*Einkaufen', '*Ohne Kennung']);
     await bereich(page, 'heute'); await kurz(page);
-    gleich('Pflichten zählen sie', await text(page, '#v-heute .pf-s small'), '0/1 | 0/1 | 0/2');
+    gleich('Pflichten zählen sie', await page.evaluate(() => [...document.querySelectorAll('#v-heute .pf-r[data-z="h"] .pf-s')].map(s => s.dataset.ng).join(' | ')), '0/1 | 0/1 | 0/2');
     const n1 = await notes();
     await plan(TK, [{ id: 'A1', text: 'EBM Kapitel 2', k: 'uni', zeit: '9:00' }, { id: 'a2', text: 'Mail an Betreuerin', k: 'prom' }, { id: 'a3', text: '  Einkaufen  ' }, { id: 'a3', text: 'doppelt' }, { text: '' }, { text: 'Ohne Kennung', k: 'quatsch' }]);
     gleich('derselbe Plan noch einmal: nichts doppelt, nichts geändert', await notes(), n1);
@@ -127,6 +128,10 @@ lauf(async () => {
     await page.evaluate(o => window.TrackHuelle.plan(o), PLAN(TK, [{ id: 'b', text: 'Claudes Fassung' }, { id: 'n', text: 'Neu' }])); await kurz(page);   // speichert (neue Notiz), also normN
     gleich('Merker nach dem Laden', (await gespeichert(page)).N.cl, { clb: { d: '2026-10-01', x: 'Claudes Fassung' }, clc: { d: '2026-12-01', x: 'frisch' }, cln: { d: TK, x: 'Neu' } });
     gleich('seine geänderte Notiz bleibt seine', (await gespeichert(page)).N.notes.clb, { x: 'Seine Fassung', f: '', c: 1, m: 1, cl: 2 });
+    /* Prio aus dem Plan (v242): gespeichert nur, wenn sie von der des Bereichs abweicht (Uni 1, Promotion 2, sonst 3) */
+    await page.evaluate(o => window.TrackHuelle.plan(o), PLAN(TK, [{ id: 'b', text: 'Claudes Fassung' }, { id: 'n', text: 'Neu' }, { id: 'p1', text: 'Wichtig', prio: 1 }, { id: 'p2', text: 'Uni normal', k: 'uni', prio: 1 }, { id: 'p3', text: 'Unsinn', prio: 7 }])); await kurz(page);
+    const nn = (await gespeichert(page)).N.notes;
+    gleich('Prio aus dem Plan', [nn.clp1.p, nn.clp2.p, nn.clp3.p], [1, undefined, undefined]);
     p.ok('keine Fehler (Merker)', !fehler.length, fehler.join());
     await browser.close();
   }

@@ -40,6 +40,9 @@ struct Stand: Codable {
         var v: Double?
         var n: Int?
         var g: Int?
+        /// ab 3.8 (v242): p Prio des Bereichs (1 Uni, 2 Sport und Promotion, 3 Rest; Gewicht 3, 2, 1), c Farbe des Bereichs (uni, prom, sport, todo, eig)
+        var p: Int?
+        var c: String?
     }
     /// Pflichten mit Tag des Stands (d) und dem Schnitt (w)
     struct Pflichten: Codable {
@@ -77,8 +80,8 @@ struct Stand: Codable {
                      nz: texte.enumerated().map { Notiz(id: "b\($0.offset)", x: $0.element) },
                      zahlen: [Zahl(b: "training", t: "Gym", w: "Torso B", s: "heute dran"), Zahl(b: "gewicht", t: "Gewicht", w: "91,7 kg", s: "+0,5 kg pro Woche"),
                               Zahl(b: "cardio", t: "Laufen", w: "12,4 km", s: "3 Läufe im November"), Zahl(b: "haushalt", t: "Vermögen", w: "8.420 €", s: "+310 € im November")])
-        stand.pf = Pflichten(d: Ablage.tag(Date()), w: 0.6, l: [Pflicht(id: "uni", t: "Uni", a: "", w: 127, v: 1), Pflicht(id: "lern", t: "Lernen", a: "", w: 127, v: 1),
-                                                                 Pflicht(id: "prom", t: "Promotion", a: "", w: 127, v: 0), Pflicht(id: "todo", t: "To-dos", a: "todo", w: 127, v: 0.4, n: 2, g: 5)])
+        stand.pf = Ablage.mitSchnitt(Pflichten(d: Ablage.tag(Date()), w: 0, l: [Pflicht(id: "uni", t: "Uni", a: "uni", w: 127, v: 0.75, n: 3, g: 4, p: 1, c: "uni"), Pflicht(id: "sport", t: "Sport", a: "sport", w: 127, v: 1, p: 2, c: "sport"),
+                                                                 Pflicht(id: "prom", t: "Promotion", a: "", w: 127, v: 0, p: 2, c: "prom"), Pflicht(id: "todo", t: "To-dos", a: "todo", w: 127, v: 0.4, n: 2, g: 5, p: 3, c: "todo")]))
         return stand
     }
 }
@@ -245,11 +248,12 @@ enum Ablage {
         return mitSchnitt(Stand.Pflichten(d: heute, w: 0, l: l))
     }
 
-    /// Schnitt neu: jede Pflicht, die heute gilt, zählt gleich
+    /// Schnitt neu, gewichtet nach Prio wie in der App (ab 3.8, v242: Prio 1 dreifach, 2 doppelt, 3 einfach; ohne p, also vor v242, zählt jede gleich)
+    static func gewicht(_ x: Stand.Pflicht) -> Double { x.p.map { Double(4 - min(3, max(1, $0))) } ?? 1 }
     static func mitSchnitt(_ pf: Stand.Pflichten) -> Stand.Pflichten {
         var neu = pf
-        let werte = pf.l.compactMap { $0.v }
-        neu.w = werte.isEmpty ? 0 : werte.reduce(0, +) / Double(werte.count)
+        let gilt = pf.l.filter { $0.v != nil }, summe = gilt.reduce(0) { $0 + gewicht($1) }
+        neu.w = summe > 0 ? gilt.reduce(0) { $0 + ($1.v ?? 0) * gewicht($1) } / summe : 0
         return neu
     }
 

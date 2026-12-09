@@ -9,10 +9,12 @@ extension Color {
 
 /// Farben wie in der Web-App (dunkel und hell). Seit 2.4 Graphit wie die App v181 (fast schwarz, neutrales Glas, weißes Licht); 2.1 bis 2.3 Nachtblau („Aurora“, v161).
 struct Farben {
+    let dunkel: Bool
     let seite, grund, schrift, blass, blau, indigo, gruen, orange, lila, rot, spur: Color
     /// Licht hinter der Seite: Farbe und Stärke wie --licht und --amb-k der App
     let schein: Color
     init(dunkel: Bool) {
+        self.dunkel = dunkel
         seite = Color(dunkel ? 0x0A0A0B : 0xEEF1F8)
         grund = Color(dunkel ? 0x161617 : 0xFFFFFF)
         schrift = Color(dunkel ? 0xF5F5F7 : 0x0B1220)
@@ -182,27 +184,42 @@ func farbeAus(_ text: String?, _ sonst: Color) -> Color {
     return Color(wert)
 }
 
-/// Linie der Pflichten (ab 3.1, v236; wie auf Heute in der App): je Pflicht ein gleich langes Stück, gefüllt nach ihrem Wert, mit leichtem Schein; ist alles erledigt, wird sie grün.
+/// Farbe eines Bereichs im Fortschritt (ab 3.8, wie --pf-… in der App)
+func bereichFarbe(_ c: String?, _ f: Farben) -> Color {
+    switch c {
+    case "uni": return Color(f.dunkel ? 0x4F8DFF : 0x2563EB)
+    case "prom": return Color(f.dunkel ? 0xA78BFA : 0x7C3AED)
+    case "sport": return Color(f.dunkel ? 0x2DD4BF : 0x0D9488)
+    case "todo": return Color(f.dunkel ? 0xFB923C : 0xEA580C)
+    case "eig": return Color(f.dunkel ? 0xF472B6 : 0xDB2777)
+    default: return f.blau
+    }
+}
+
+/// Linie der Pflichten (ab 3.1, v236; wie auf Heute in der App). Ab 3.8 (v242): je Bereich ein Stück in seiner Farbe, so breit, wie seine Prio wiegt
+/// (gefüllter Anteil = Prozent); ohne Prio (Stand vor v242) gleich lang. Ist alles erledigt, wird sie grün.
 struct PflichtLinie: View {
     let teile: [Stand.Pflicht]
     let f: Farben
 
     var body: some View {
         let fertig = !teile.isEmpty && teile.allSatisfy { ($0.v ?? 0) >= 1 }
-        HStack(spacing: 4) {
-            ForEach(teile, id: \.id) { x in
-                GeometryReader { g in
+        let summe = max(1, teile.reduce(0) { $0 + Ablage.gewicht($1) })
+        GeometryReader { g in
+            let frei = max(0, g.size.width - CGFloat(max(0, teile.count - 1)) * 3)
+            HStack(spacing: 3) {
+                ForEach(teile, id: \.id) { x in
+                    let breite = frei * CGFloat(Ablage.gewicht(x) / summe)
                     ZStack(alignment: .leading) {
                         Capsule().fill(f.schrift.opacity(0.1))   // leere Spur: f.spur wäre hell kaum zu sehen
-                        Capsule().fill(fertig ? AnyShapeStyle(f.gruen) : AnyShapeStyle(LinearGradient(colors: [f.blau, f.indigo], startPoint: .leading, endPoint: .trailing)))
-                            .frame(width: g.size.width * min(1, max(0, x.v ?? 0)))
-                            .shadow(color: (fertig ? f.gruen : f.blau).opacity(0.6), radius: 3)
+                        Capsule().fill(fertig ? f.gruen : bereichFarbe(x.c, f))
+                            .frame(width: breite * CGFloat(min(1, max(0, x.v ?? 0))))
                     }
+                    .frame(width: breite)
                 }
-                .frame(height: 4)
             }
         }
-        .frame(height: 4)
+        .frame(height: 5)
     }
 }
 
@@ -279,8 +296,8 @@ struct PflichtenAnsicht: View {
             }
             Text(x.t).font(.system(size: 13, weight: voll ? .medium : .regular)).foregroundColor(voll ? f.schrift : f.blass).lineLimit(1)
             Spacer(minLength: 4)
-            if let n = x.n, let g = x.g {   // To-dos, ab 3.3 auch Uni und Promotion aus der Lernuhr
-                Text("\(n)/\(g)").font(.system(size: 12)).monospacedDigit().foregroundColor(f.blass)
+            if x.g != nil, let v = x.v {   // gezählt (To-dos, Uni und Promotion): ab 3.8 Prozent statt „2/5“ (sein Wort 9.12.: „keine 1/4, es ist %-Anzeige einfach“)
+                Text("\(Int((v * 100).rounded())) %").font(.system(size: 12)).monospacedDigit().foregroundColor(f.blass)
             }
         }
         .frame(height: 23)
