@@ -537,11 +537,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw b{grid-area:b;align-self:center;font-family:var(--mono);font-weight:400;font-size:28px;letter-spacing:-.02em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.05}
 .nw b small{font-family:var(--body);font-size:12.5px;font-weight:500;color:var(--muted);margin-left:5px;letter-spacing:0;word-spacing:normal}
 .nw-b{position:relative;display:block;height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:9px 0 2px}
-.nw-b i{position:absolute;top:-1px;height:4px;border-radius:2px;background:var(--pg)}
-/* v246: Spur mit Sinn wie die Linien im Blatt: im eigenen Bereich die Farbe des Werts, außerhalb weich in die kräftigere zweite Farbe */
-.nw-b[style*="--lo"]{height:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--pc2,var(--pg)) 70%,transparent) 0%,color-mix(in srgb,var(--pg) 45%,transparent) var(--lo),color-mix(in srgb,var(--pg) 45%,transparent) var(--hi),color-mix(in srgb,var(--pc2,var(--pg)) 70%,transparent) 100%)}
-.nw:not(.aus):not(.gut) b{color:color-mix(in srgb,var(--pg) 78%,#0B1220)}   /* hell etwas dunkler, sonst liest sich Cyan auf Weiß schlecht */
-@media (prefers-color-scheme:dark){.nw:not(.aus):not(.gut) b{color:var(--pg)}}
+.nw-b i{position:absolute;top:-1px;height:3px;border-radius:1.5px;background:var(--pg)}   /* v247 (sein Wort 9.12.: „wie vorher, aber mit gleichen Farben und Intensität wie sonst in der App“): volle Farbe wie die Phasen-Leiste, Zahlen bleiben weiß */
 .nw-b em{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--ink) 35%,transparent)}
 .nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--danger) 60%,transparent)}
 .nw.gut .nw-b em{background:var(--good);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--good) 60%,transparent)}
@@ -2017,7 +2013,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v246</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v247</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -7761,8 +7757,7 @@ const nWert = (w, v, b) => w.k === 'nt' && b.m != null ? [(v - b.m >= 0.05 ? '+'
 function nLeiste(v, b) {
   if (b.m == null) return '<span class="nw-b"></span>';
   const h = (b.hi - b.lo) / 2, a = b.lo - h, e = b.hi + h, pos = x => clamp((x - a) / (e - a), 0, 1) * 100;
-  /* v246: --lo/--hi tragen den Bereich für die Spur (CSS .nw-b): außerhalb weich in die kräftigere zweite Farbe */
-  return '<span class="nw-b" style="--lo:' + pos(b.lo).toFixed(1) + '%;--hi:' + pos(b.hi).toFixed(1) + '%"><i style="left:' + pos(b.lo).toFixed(1) + '%;width:' + (pos(b.hi) - pos(b.lo)).toFixed(1) + '%"></i><em style="left:' + pos(v).toFixed(1) + '%"></em></span>';
+  return '<span class="nw-b"><i style="left:' + pos(b.lo).toFixed(1) + '%;width:' + (pos(b.hi) - pos(b.lo)).toFixed(1) + '%"></i><em style="left:' + pos(v).toFixed(1) + '%"></em></span>';
 }
 /* HRV: als RMSSD (wie Whoop), wo die Nacht sie hat (iOS 27, Series 12: nz, Kurve hz), sonst SDNN (nv, hv); Bereich und Verlauf dann nur aus Nächten mit demselben Maß */
 const nW = (w, tag) => w.k === 'nv' && typeof (T.kp[tag] || {}).nz === 'number' ? Object.assign({}, w, { k: 'nz', c: 'hz' }) : w;
