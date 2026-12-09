@@ -185,14 +185,15 @@ func farbeAus(_ text: String?, _ sonst: Color) -> Color {
 }
 
 /// Farbe eines Bereichs im Fortschritt (ab 3.8, wie --pf-… in der App)
-func bereichFarbe(_ c: String?, _ f: Farben) -> Color {
+/// Farben der Bereiche wie in der Lernuhr (ab 3.8, v242; sein Wort: „gleiche Farben wie in der Lernuhr, alles einheitlich“): je ein Verlauf, hell und dunkel gleich
+func bereichFarben(_ c: String?, _ f: Farben) -> [Color] {
     switch c {
-    case "uni": return Color(f.dunkel ? 0x4F8DFF : 0x2563EB)
-    case "prom": return Color(f.dunkel ? 0xA78BFA : 0x7C3AED)
-    case "sport": return Color(f.dunkel ? 0x2DD4BF : 0x0D9488)
-    case "todo": return Color(f.dunkel ? 0xFB923C : 0xEA580C)
-    case "eig": return Color(f.dunkel ? 0xF472B6 : 0xDB2777)
-    default: return f.blau
+    case "uni": return [Color(0x3B82F6), Color(0x4F46E5)]
+    case "prom": return [Color(0xFB923C), Color(0xFBBF24)]
+    case "sport": return [Color(0x34D399), Color(0x22D3EE)]
+    case "todo": return [Color(0xC084FC), Color(0xF472B6)]
+    case "eig": return [Color(0x22D3EE), Color(0x3B82F6)]
+    default: return [f.blau, f.blau]
     }
 }
 
@@ -212,8 +213,10 @@ struct PflichtLinie: View {
                     let breite = frei * CGFloat(Ablage.gewicht(x) / summe)
                     ZStack(alignment: .leading) {
                         Capsule().fill(f.schrift.opacity(0.1))   // leere Spur: f.spur wäre hell kaum zu sehen
-                        Capsule().fill(fertig ? f.gruen : bereichFarbe(x.c, f))
+                        let farben = fertig ? [f.gruen, f.gruen] : bereichFarben(x.c, f)
+                        Capsule().fill(LinearGradient(colors: farben, startPoint: .leading, endPoint: .trailing))
                             .frame(width: breite * CGFloat(min(1, max(0, x.v ?? 0))))
+                            .shadow(color: farben[0].opacity(0.55), radius: 4)   // Leuchten wie in der App
                     }
                     .frame(width: breite)
                 }

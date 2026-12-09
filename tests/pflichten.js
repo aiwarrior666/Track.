@@ -288,7 +288,7 @@ lauf(async () => {
     gleich('Fällig heute', await text(page, '#fasheet .fa-l:first-of-type .fa-x span'), 'Übungsblatt 7 | Kapitel 3 | Sport | Mail an Betreuer | Methodenteil | Rechnung');
     gleich('Fällig heute: Deadline rechts (verpasst rot)', await page.evaluate(() => [...document.querySelectorAll('#fasheet .fa-w')].slice(0, 6).map(w => w.textContent + (w.classList.contains('rot') ? '!' : '')).join(',')), 'seit Mo!,,,heute,,heute');
     gleich('Fällig diese Woche: Prio 1 (Uni Do, seine Prio 1 So nach Deadline), dann Promotion (2)', await page.evaluate(() => [...document.querySelectorAll('#fa-body ul')[1].querySelectorAll('.fa-x span')].map(e => e.textContent).join(' | ')), 'Folien Seminar | Steuer | Fragebogen');
-    gleich('Unterzeile: Bereich, Lernuhr, eigene Prio', await page.evaluate(() => [...document.querySelectorAll('#fasheet .fa-x small')].map(e => e.textContent).join(' | ')), 'Uni | Uni · Lernuhr | Gym oder Lauf | Promotion | Promotion · Lernuhr | Uni | Prio 1 | Promotion');
+    gleich('Unterzeile: Bereich, Lernuhr, eigene Prio', await page.evaluate(() => [...document.querySelectorAll('#fasheet .fa-x small')].map(e => e.textContent).join(' | ')), 'Uni | Uni · To-do-Tracker | Gym oder Lauf | Promotion | Promotion · To-do-Tracker | Uni | Prio 1 | Promotion');
     /* Abhaken im Blatt: weg wie im Planer, zählt; eine erst am Sonntag fällige zählt nur für die Woche */
     await page.click('#fasheet [data-fa="note"][data-id="c"]'); await page.waitForTimeout(500);
     await page.click('#fasheet [data-fa="note"][data-id="f"]'); await page.waitForTimeout(500);

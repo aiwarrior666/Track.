@@ -68,7 +68,9 @@
   --danger:#C8001A;
   --rot:#FF3B30; --mk:100%; --kt:70%; --kg:#FFFFFF; --kgp:20%;   /* Kalender wie iOS: heute rot; Zeichen im Monat (--mk) und Blöcke im Tag (--kgp Anteil der Kalenderfarbe auf --kg, Schrift --kt) */
   --good:#047857;
-  --pf-uni:#2563EB; --pf-prom:#7C3AED; --pf-sport:#0D9488; --pf-todo:#EA580C; --pf-eig:#DB2777;   /* Bereiche im Fortschritt (v242) */
+  /* Bereiche im Fortschritt (v242, sein Wort: „gleiche Farben wie in der Lernuhr, Uni blau wie EBM, Promotion orange, Rest überlegst du dir, dann alles einheitlich“):
+     die Verläufe der Lernuhr (FARBEN dort), hell und dunkel gleich. Uni = Akzent von Track. */
+  --pf-uni:#3B82F6; --pf-uni2:#4F46E5; --pf-prom:#FB923C; --pf-prom2:#FBBF24; --pf-sport:#34D399; --pf-sport2:#22D3EE; --pf-todo:#C084FC; --pf-todo2:#F472B6; --pf-eig:#22D3EE; --pf-eig2:#3B82F6;
   --c-weight:#9333EA; --c2-weight:#EC4899;
   --c-money:#EA580C; --c2-money:#E11D48;
   --c2-good:#0891B2;
@@ -97,7 +99,7 @@
     --rand-a:inset 0 0 0 .68px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.08);
     --rand-s:inset 0 0 0 .68px rgba(255,255,255,.075),inset 0 1px 0 rgba(255,255,255,.04);
     --schild:#2A2A2D; --amb-k:9%; --licht:#E9E9EE;
-    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#4F46E5; --on-accent:#FFFFFF; --mid:#8A8A90; --danger:#FF5A50; --good:#34D399; --rot:#FF453A; --pf-uni:#4F8DFF; --pf-prom:#A78BFA; --pf-sport:#2DD4BF; --pf-todo:#FB923C; --pf-eig:#F472B6; --mk:64%; --kt:100%; --kg:#000000; --kgp:33%;
+    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#4F46E5; --on-accent:#FFFFFF; --mid:#8A8A90; --danger:#FF5A50; --good:#34D399; --rot:#FF453A; --mk:64%; --kt:100%; --kg:#000000; --kgp:33%;
     --c-weight:#C084FC; --c2-weight:#F472B6; --c-money:#FB923C; --c2-money:#FBBF24; --c2-good:#22D3EE;
     color-scheme:dark;
   }
@@ -507,12 +509,14 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .pf-r .pf-z{font-size:15px}
 .pf-r:active .pf-l{opacity:.7}
 .pf-l{display:flex;gap:3px;height:6px}
-.pf-s{position:relative;display:block;min-width:0;height:100%;border-radius:3px;background:var(--fill);overflow:hidden}
-.pf-s b{position:absolute;inset:0;border-radius:inherit;background:var(--pc);transform-origin:left center;transform:scaleX(var(--f,0));transition:transform .8s var(--aus),background .4s}
+.pf-s{position:relative;display:block;min-width:0;height:100%;border-radius:3px;background:var(--fill)}   /* ohne overflow:hidden, sonst wäre das Leuchten abgeschnitten */
+.pf-s b{position:absolute;inset:0;border-radius:inherit;background:var(--pc);box-shadow:0 0 8px color-mix(in srgb,var(--pg) 55%,transparent);transform-origin:left center;transform:scaleX(var(--f,0));transition:transform .8s var(--aus),background .4s}
 /* Farben der Bereiche (v242, sein Wunsch „Bereiche kennzeichnen“): fest, nicht die Akzentfarbe, damit sie sich nie mit ihr beißen */
-.c-woche{--pc:linear-gradient(90deg,var(--accent-deep),var(--at))}   /* Woche: eine Leiste wie die Budgets in Finanzen */
-.c-uni{--pc:var(--pf-uni)} .c-prom{--pc:var(--pf-prom)} .c-sport{--pc:var(--pf-sport)} .c-todo{--pc:var(--pf-todo)} .c-eig{--pc:var(--pf-eig)}
-.pf-r.fertig .pf-s b{background:var(--good)}
+.c-woche{--pg:var(--accent);--pc:linear-gradient(90deg,var(--accent),var(--accent2))}   /* Woche: eine Leiste im Akzent */
+.c-uni{--pg:var(--pf-uni);--pc:linear-gradient(90deg,var(--pf-uni),var(--pf-uni2))} .c-prom{--pg:var(--pf-prom);--pc:linear-gradient(90deg,var(--pf-prom),var(--pf-prom2))}
+.c-sport{--pg:var(--pf-sport);--pc:linear-gradient(90deg,var(--pf-sport),var(--pf-sport2))} .c-todo{--pg:var(--pf-todo);--pc:linear-gradient(90deg,var(--pf-todo),var(--pf-todo2))}
+.c-eig{--pg:var(--pf-eig);--pc:linear-gradient(90deg,var(--pf-eig),var(--pf-eig2))}
+.pf-r.fertig .pf-s b{background:var(--good);--pg:var(--good)}
 .pf-leg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 0 11px;font-size:12.5px;color:var(--muted)}
 .pf-leg:empty{display:none}
 .pf-r + .pf-leg{margin-top:-5px;padding-bottom:14px}   /* direkt unter der Heute-Leiste (v242), Abstand zur Woche wie zwischen zwei Leisten */
@@ -5881,7 +5885,7 @@ $('#n-del').addEventListener('click', () => {
 /* v238: Uni umfasst Lernen (sein Wort 9.12.: „Uni soll Lernen und die Uni-Notizen für den Tag beinhalten“). Uni und Promotion gelten täglich: Ohne Aufgabe an dem Tag fallen sie weg. */
 const PF_STD = { uni: { t: 'Uni', w: 127, a: 'uni', o: 0 }, prom: { t: 'Promotion', w: 127, a: 'prom', o: 1 }, todo: { t: 'To-dos', w: 127, a: 'todo', o: 2 } };
 const PF_ART = { uni: 'Uni', prom: 'Promotion', todo: 'To-dos', sport: 'Sport' };
-const PF_KLEIN = { uni: 'Lernuhr und Notizen', prom: 'Lernuhr und Notizen', todo: 'von selbst', sport: 'von selbst' };
+const PF_KLEIN = { uni: 'To-do-Tracker und Notizen', prom: 'To-do-Tracker und Notizen', todo: 'von selbst', sport: 'von selbst' };
 /* Lernuhr (v238, iPhone-App ab 3.3): Die Lernuhr legt ihren Plan von heute auf seinen Server (Dokument „lernuhr-heute“), die iPhone-App holt ihn beim Öffnen
    mit dem Schlüssel aus ihrem Schlüsselbund und gibt ihn über TrackHuelle.lernplan weiter. Gemerkt in takt.lernplan (nur auf dem Gerät, nicht in der Sicherung).
    lp: { v verbunden (Schlüssel da), s Status der letzten Abfrage (200, 401, 404, 0 = Server nicht erreicht), t wann geholt, doc { tag, stand, aufgaben [{ f Fach oder '', e erledigt, x Text (v240) }] } } */
@@ -6080,7 +6084,7 @@ function faWann(d) {
   if (n === 0) return ['heute', 'heu']; if (n === 1) return ['morgen', '']; return [DAYS[wd(parseKey(d))], ''];
 }
 function faZeile(e) {
-  const w = e.art === 'note' ? faWann(e.d) : ['', ''], unter = [e.art === 'sport' ? 'Gym oder Lauf' : e.a && PF_ART[e.a] !== e.x ? PF_ART[e.a] || '' : '', e.art === 'lern' ? 'Lernuhr' : '', e.art === 'note' && N.notes[e.id] && N.notes[e.id].p ? 'Prio ' + e.p : ''].filter(Boolean).join(' · ');
+  const w = e.art === 'note' ? faWann(e.d) : ['', ''], unter = [e.art === 'sport' ? 'Gym oder Lauf' : e.a && PF_ART[e.a] !== e.x ? PF_ART[e.a] || '' : '', e.art === 'lern' ? 'To-do-Tracker' : '', e.art === 'note' && N.notes[e.id] && N.notes[e.id].p ? 'Prio ' + e.p : ''].filter(Boolean).join(' · ');
   const kreis = e.art === 'pf' ? '<button type="button" class="fa-k' + (e.an ? ' an' : '') + '" data-fa="pf" data-id="' + esc(e.id) + '" aria-pressed="' + !!e.an + '" aria-label="' + esc(e.x) + ' erledigt">' + (e.an ? CHECK : '') + '</button>'
     : e.art === 'note' ? '<button type="button" class="fa-k" data-fa="note" data-id="' + esc(e.id) + '" aria-label="' + esc(e.x) + ' erledigt"></button>' : '<span class="fa-k leer" aria-hidden="true"></span>';
   const text = '<span class="fa-x"><span>' + esc(e.x) + '</span>' + (unter ? '<small>' + unter + '</small>' : '') + '</span><span class="fa-w ' + w[1] + '">' + w[0] + '</span>';
@@ -6109,7 +6113,7 @@ function pfAendern(id, x) {
 const PF_TAGE = w => w === 127 ? 'Täglich' : w === 31 ? 'Mo–Fr' : w === 96 ? 'Sa, So' : DAYS.filter((d, i) => w & (1 << i)).join(', ');
 function pfEinstHTML() {
   const l = pfListe(), fehlt = Object.keys(PF_ART).filter(a => !l.some(x => x.a === a));
-  return secHTML('Pflichten' + INFO('pf')) + '<p class="note" id="info-pf" hidden>Oben auf Heute stehen zwei Leisten, Heute und Woche (Montag bis Sonntag), mit einem Abschnitt je Pflicht. Jede zählt nach ihrer Prio: Uni (1) dreifach, Sport und Promotion (2) doppelt, alles andere (3) einfach. Uni und Promotion füllen sich aus der Lernuhr und den zugeordneten Notizen (siehe unten), To-dos aus den übrigen Notizen mit Deadline, Sport, sobald eine Einheit oder ein Lauf eingetragen ist. Abhaken und was fällig ist: „Fällig anzeigen“.</p>' +
+  return secHTML('Pflichten' + INFO('pf')) + '<p class="note" id="info-pf" hidden>Oben auf Heute stehen zwei Leisten, Heute und Woche (Montag bis Sonntag), mit einem Abschnitt je Pflicht. Jede zählt nach ihrer Prio: Uni (1) dreifach, Sport und Promotion (2) doppelt, alles andere (3) einfach. Uni und Promotion füllen sich aus dem To-do-Tracker und den zugeordneten Notizen (siehe unten), To-dos aus den übrigen Notizen mit Deadline, Sport, sobald eine Einheit oder ein Lauf eingetragen ist. Abhaken und was fällig ist: „Fällig anzeigen“.</p>' +
     (l.length ? '<div class="pf-liste" id="es-pf">' + l.map(x => '<div class="pf-e" data-id="' + esc(x.id) + '"><div class="pf-e1">' +
       (x.a ? '<span class="pf-n">' + PF_ART[x.a] + '<small>' + PF_KLEIN[x.a] + '</small></span>' : '<input class="pf-in" type="text" maxlength="30" autocomplete="off" enterkeyhint="done" aria-label="Name der Pflicht" value="' + esc(x.t) + '">') +
       '<button type="button" class="pf-x" data-h="pfweg" data-v="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' löschen">' + XSVG + '</button></div>' +
@@ -6120,7 +6124,7 @@ function pfEinstHTML() {
 function lpStatus() {
   if (!lp.v) return 'Nicht verbunden';
   if (lp.s === 401) return 'Schlüssel falsch';
-  if (lp.s === 404) return 'Verbunden · von der Lernuhr kam noch nichts';
+  if (lp.s === 404) return 'Verbunden · vom To-do-Tracker kam noch nichts';
   if (lp.s !== 200 && !lp.doc) return 'Verbunden · Server gerade nicht erreichbar';
   const a = lpHeute(todayKey()), um = lp.t ? ' · ' + new Date(lp.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
   return a ? 'Verbunden · heute ' + a.filter(x => x.e).length + ' von ' + a.length + ' erledigt' + um : 'Verbunden · heute noch kein Plan' + um;
@@ -6129,7 +6133,7 @@ function lpEinstHTML() {
   if (!HUELLE) return '';
   /* v240: Derselbe Schlüssel lädt ab der iPhone-App 3.5 Track. für Claude hoch und holt seinen Plan; darum heißt die Reihe jetzt „Server“ */
   const sv = svStatus();
-  return secHTML('Server' + INFO('lp')) + '<p class="note" id="info-lp" hidden>Die Lernuhr legt ihren Plan von heute auf deinen Server. Die App holt ihn bei jedem Öffnen: Uni zählt die Aufgaben aller Fächer außer der Doktorarbeit, Promotion die der Doktorarbeit, dazu jeweils Notizen, die du im Blatt der Notiz Uni oder Promotion zuordnest und deren Deadline erreicht ist. Ohne Plan für heute hakst du sie von Hand ab.' +
+  return secHTML('Server' + INFO('lp')) + '<p class="note" id="info-lp" hidden>Der To-do-Tracker (bisher Lernuhr) legt seinen Plan von heute auf deinen Server. Die App holt ihn bei jedem Öffnen: Uni zählt die Aufgaben aller Fächer außer der Doktorarbeit, Promotion die der Doktorarbeit, dazu jeweils Notizen, die du im Blatt der Notiz Uni oder Promotion zuordnest und deren Deadline erreicht ist. Ohne Plan für heute hakst du sie von Hand ab.' +
     (hInfo.server ? ' Beim Verlassen der App lädt sie deinen Tag und die Verläufe von Gym, Laufen und Körper für Claude hoch (ohne Finanzen). Einen Plan, den Claude dir im Chat macht, holt sie als Notizen mit dem Funken.' : '') + '</p>' +
     '<div class="card es-start"><p class="note" id="es-lps">' + esc(lpStatus()) + '</p>' + (sv ? '<p class="note" id="es-svs">' + esc(sv) + '</p>' : '') +
     (lp.v ? '<button type="button" class="ghost danger" data-h="lpaus">Trennen</button>'
