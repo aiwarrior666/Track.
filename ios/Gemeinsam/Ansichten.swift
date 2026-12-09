@@ -279,7 +279,7 @@ struct PflichtenAnsicht: View {
             }
             Text(x.t).font(.system(size: 13, weight: voll ? .medium : .regular)).foregroundColor(voll ? f.schrift : f.blass).lineLimit(1)
             Spacer(minLength: 4)
-            if x.a == "todo", let n = x.n, let g = x.g {
+            if let n = x.n, let g = x.g {   // To-dos, ab 3.3 auch Uni und Promotion aus der Lernuhr
                 Text("\(n)/\(g)").font(.system(size: 12)).monospacedDigit().foregroundColor(f.blass)
             }
         }

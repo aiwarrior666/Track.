@@ -11,6 +11,7 @@ struct Stand: Codable {
         var id: String      // Kennung in der Web-App; „neu-…“, solange die Notiz erst vorgemerkt ist
         var x: String       // erste Zeile
         var d: String?      // Deadline als Tag (ab 3.2, v237 der Web-App); fehlt ohne
+        var k: String?      // gehört zu „uni“ oder „prom“ (ab 3.3, v238); zählt dann nicht bei den To-dos
     }
     struct Konto: Codable {
         var id: String      // Kennung in der Web-App
@@ -208,7 +209,7 @@ enum Ablage {
     static func notizWeg(_ id: String) {
         if id.hasPrefix("neu-") { erledigt([String(id.dropFirst(4))]) } else { vormerken(["art": "notizWeg", "nid": id]) }
         standAendern { s in
-            let frist = s.nz?.first(where: { $0.id == id })?.d
+            let notiz = s.nz?.first(where: { $0.id == id }), frist = notiz?.k == nil ? notiz?.d : nil
             s.nz = (s.nz ?? []).filter { $0.id != id }
             if let f = frist, var l = s.fristen, let j = l.firstIndex(of: f) { l.remove(at: j); s.fristen = l }
             let heute = tag(Date())

@@ -208,7 +208,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         guard let inhalt = nachricht.body as? [String: Any], let art = inhalt["art"] as? String else { return }
         if art == "bereit" {
             bereit = true
-            auskunft(); eingangHolen(); healthHolen(); adresse(); termineSenden()
+            auskunft(); eingangHolen(); healthHolen(); adresse(); termineSenden(); lernplanHolen()
             Sicherung.shared.nachholen()
             // Health (ab 2.0): nach der neuen Installation fragt iOS einmal von selbst, danach kommt alles ohne Zutun
             if !still { Gesundheit.shared.vonSelbst { self.auskunft(); self.healthHolen() } }
@@ -229,6 +229,10 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             Haptik.gib(inhalt["w"] as? String ?? "")
         } else if art == "termine" {
             termineSenden()
+        } else if art == "serverSchluessel" {
+            // Schlüssel des Servers aus den Einstellungen (ab 3.3): in den Schlüsselbund, dann gleich holen; leer heißt trennen
+            Lernplan.shared.setzen(inhalt["s"] as? String ?? "")
+            lernplanHolen()
         } else if art == "terminAn" {
             // Der Nutzer hat in der Web-App „Termin“ angetippt oder den Kalender eingeschaltet: Jetzt fragt iOS (nur beim ersten Mal)
             Termine.shared.fragen { self.auskunft(); self.termineSenden() }
@@ -321,8 +325,14 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     @objc func zurueck() {
         guard bereit else { return }
         zeigen()
-        auskunft(); eingangHolen(); healthHolen(); termineSenden()
+        auskunft(); eingangHolen(); healthHolen(); termineSenden(); lernplanHolen()
         Sicherung.shared.nachholen()
+    }
+
+    /// Plan der Lernuhr vom Server an die Web-App (ab 3.3)
+    func lernplanHolen() {
+        guard bereit else { return }
+        Lernplan.shared.holen { self.rufe("lernplan", $0) }
     }
 
     /// Zeigt eine nachgeladene Web-App, die neuer ist als die gezeigte, aber nie, solange ein Blatt offen ist:

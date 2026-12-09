@@ -683,6 +683,9 @@ body{font-size:14px}
 .n-dd{position:relative;display:inline-flex;align-items:center;overflow:hidden}
 .n-dd input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;border:0;font-size:16px}
 .entries .l small.dl{display:inline-flex;align-items:center;gap:4px}
+.nsub{display:flex;gap:8px;align-items:center;margin-top:2px}
+.nsub small{margin:0}
+.entries .l small.nk{color:var(--at);font-weight:600}
 .entries .l small.dl svg{width:11px;height:11px;flex:none}
 .entries .l small.dl-h{color:var(--at);font-weight:600}
 .entries .l small.dl-alt{color:var(--danger);font-weight:600}
@@ -1650,6 +1653,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     </div>
     <textarea id="n-text" class="n-text" maxlength="20000" enterkeyhint="done" placeholder="Was willst du festhalten?" aria-label="Notiz"></textarea>
     <div class="n-dl" id="n-dl" role="group" aria-label="Deadline"></div>
+    <div class="n-dl" id="n-k" role="group" aria-label="Gehört zu"></div>
     <button type="button" class="primary" id="n-done">Fertig</button>
     <button type="button" class="ghost danger" id="n-del" hidden>Notiz löschen</button>
   </form>
@@ -1860,7 +1864,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v237</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v238</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2048,7 +2052,7 @@ let tMode = 'month', tYM = '', tYear = 0;
 const LART = [['z2', 'Zone 2'], ['is', 'Intervall/Schwelle']];
 const tArt = () => E.cArt === 'is' ? 'is' : 'z2';
 const tMetricN = () => tArt() === 'is' ? E.cMetI || 'pace' : E.cMet || 'eff';   // seit v154 gemerkt (E.cMet)
-let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {} } };   // Planer: Notizen, Arbeit, Uni, Pflichten; Aufbau siehe normN()
+let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {} } };   // Planer: Notizen, Arbeit, Uni, Pflichten; Aufbau siehe normN()
 let K = { ex: {}, log: {}, plans: {}, meta: {}, live: null };               // Kraft: Übungen { id: { n } } und Sätze { Datum: { id: [[kg, Wdh], ...] } }
 let tSub = 'kraft', hMode = 'day', hWeek = '', hMonth = '';
 /* Einstellungen der App (v110, sein „übernimm alle Einstellungen-Änderungen“ zu meiner Liste): start = Bereich, mit dem die App öffnet (fehlt = Heute),
@@ -5373,13 +5377,13 @@ $('#p-del').addEventListener('click', () => {
 
 /* ---------- Planer: Notizen, Arbeit, Uni ---------- */
 /* Liegen im Planer hinter dem Umschalter „Notizen / Arbeit / Uni“ (rSub).
-   N = { notes: { id: { x Text, c angelegt, m geändert, f, d Deadline als Tag (v237, fehlt ohne) } },
+   N = { notes: { id: { x Text, c angelegt, m geändert, f, d Deadline als Tag (v237, fehlt ohne), k gehört zu 'uni' oder 'prom' (v238, fehlt ohne) } },
          folders und das Feld f der Notizen: Ordner aus v49 bis v76. Seit v77 gibt es keine Ordner mehr (Wunsch des Nutzers); beides bleibt gespeichert und in der Sicherung.
          tasks: Aufgaben aus v49 bis v73. Die App zeigt sie seit v74 nicht mehr (Wunsch des Nutzers), sie bleiben aber gespeichert und in der Sicherung: So geht nichts verloren.
          work, uni: siehe unten }
    Notizen sind für die schnelle Aufnahme: nur Text, jede mit einem Kreis davor, Abhaken löscht sie. */
 function normN(o) {
-  const out = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {} } }, str = (v, n) => String(v == null ? '' : v).slice(0, n), num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
+  const out = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {} } }, str = (v, n) => String(v == null ? '' : v).slice(0, n), num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
   const fo = o && o.folders, ta = o && o.tasks, no = o && o.notes;
   if (fo && typeof fo === 'object') for (const id in fo) out.folders[id] = fo[id] && typeof fo[id] === 'object' && fo[id].n ? { n: str(fo[id].n, 24) } : null;
   if (ta && typeof ta === 'object') for (const id in ta) {
@@ -5392,7 +5396,7 @@ function normN(o) {
     if (!x || typeof x !== 'object') { out.notes[id] = null; continue; }
     /* Notizen aus v49 und v50 hatten Titel und Zeilen zum Abhaken: Der Titel wird die erste Zeile, jede noch offene Zeile eine eigene Notiz */
     const tx = [str(x.t, 120).trim(), str(x.x, 20000).replace(/\s+$/, '')].filter(Boolean).join('\n').slice(0, 20000), f = str(x.f, 24), c = num(x.c), m = num(x.m) || c;
-    out.notes[id] = tx.trim() ? Object.assign({ x: tx, f, c, m }, isKey(x.d) ? { d: x.d } : {}) : null;
+    out.notes[id] = tx.trim() ? Object.assign({ x: tx, f, c, m }, isKey(x.d) ? { d: x.d } : {}, x.k === 'uni' || x.k === 'prom' ? { k: x.k } : {}) : null;
     if (Array.isArray(x.items)) x.items.forEach((it, i) => { if (it && typeof it === 'object' && !it.d && str(it.t, 200).trim()) out.notes[id + 'i' + i] = { x: str(it.t, 200).trim(), f, c, m }; });
   }
   /* Arbeitszeiten (v72): d Tag, a und b Beginn und Ende in Minuten seit Mitternacht, p Pause in Minuten, r Stundenlohn in Cent (je Eintrag, damit ein neuer Lohn Altes nicht ändert).
@@ -5414,13 +5418,19 @@ function normN(o) {
     out.uni.e[id] = x && typeof x === 'object' && isKey(x.d) && FACH.some(f => f[0] === x.f) && typeof x.p === 'number' && isFinite(x.p) && x.p >= 0 && x.p <= 1e6 ? { d: x.d, f: x.f, p: Math.round(x.p), n: str(x.n, 80) } : null;
   }
   /* Pflichten des Tages (v236, siehe Abschnitt „Pflichten“): l je Kennung { t Name, w Wochentage als Bits (Mo 1 … So 64), a Art ('' abhaken, 'todo', 'sport'), o Reihenfolge };
-     l fehlt, solange er die Liste nie geändert hat (dann gilt PF_STD). d je Tag { Kennung: 1 } die abgehakten; nd je abgehakter Notiz ihr Tag (für „To-dos“, nur die letzten 14 Tage; seit v237 nur Notizen, deren Deadline an dem Tag erreicht war). */
+     l fehlt, solange er die Liste nie geändert hat (dann gilt PF_STD). d je Tag { Kennung: 1 } die abgehakten; nd je abgehakter Notiz ihr Tag (für „To-dos“, nur die letzten 14 Tage; seit v237 nur Notizen, deren Deadline an dem Tag erreicht war); nk (v238) dazu, ob sie zu Uni oder Promotion gehörte.
+     Arten a: '' abhaken, 'todo', 'sport', 'uni' und 'prom' (v238: Lernuhr und zugeordnete Notizen, ohne Lernuhr von Hand). */
   const pf = o && o.pf, alt14 = keyOf(addDays(new Date(), -14));
   if (pf && typeof pf === 'object') {
     if (pf.l && typeof pf.l === 'object') { out.pf.l = {}; for (const id in pf.l) { const x = pf.l[id], t = x && typeof x === 'object' ? str(x.t, 30).trim() : '';
-      out.pf.l[id] = t ? { t, w: typeof x.w === 'number' && (x.w & 127) ? x.w & 127 : 127, a: x.a === 'todo' || x.a === 'sport' ? x.a : '', o: typeof x.o === 'number' && isFinite(x.o) ? x.o : 0 } : null; } }
+      let a = x && ['todo', 'sport', 'uni', 'prom'].indexOf(x.a) >= 0 ? x.a : '';
+      /* v238 (sein Wort 9.12.: „Uni soll Lernen und die Uni-Notizen für den Tag beinhalten“): Uni und Promotion aus v236 füllen sich jetzt selbst, Lernen geht in Uni auf */
+      if (!a && (id === 'uni' || id === 'prom')) a = id;
+      if (!a && id === 'lern' && t === 'Lernen') { out.pf.l[id] = null; continue; }
+      out.pf.l[id] = t ? { t, w: typeof x.w === 'number' && (x.w & 127) ? x.w & 127 : 127, a, o: typeof x.o === 'number' && isFinite(x.o) ? x.o : 0 } : null; } }
     if (pf.d && typeof pf.d === 'object') for (const k in pf.d) { const x = pf.d[k]; if (!isKey(k) || !x || typeof x !== 'object') continue; const t = {}; for (const id in x) t[id] = x[id] === 1 ? 1 : null; out.pf.d[k] = t; }
     if (pf.nd && typeof pf.nd === 'object') for (const id in pf.nd) if (isKey(pf.nd[id]) && pf.nd[id] >= alt14) out.pf.nd[id] = pf.nd[id];
+    if (pf.nk && typeof pf.nk === 'object') for (const id in pf.nk) if (out.pf.nd[id] && (pf.nk[id] === 'uni' || pf.nk[id] === 'prom')) out.pf.nk[id] = pf.nk[id];
   }
   return out;
 }
@@ -5446,9 +5456,10 @@ const FAHNE = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><
 const dlText = k => { const tk = todayKey(); return k === tk ? 'Heute' : k === keyOf(addDays(new Date(), 1)) ? 'Morgen' : dRow(k); };
 const dlHTML = k => { const tk = todayKey(); return '<small class="dl' + (k < tk ? ' dl-alt' : k === tk ? ' dl-h' : '') + '" aria-label="Deadline ' + esc(dlText(k)) + '">' + FAHNE + esc(dlText(k)) + '</small>'; };
 function noteRow(x) {
-  if (x.d) return noteRowMit(x, dlHTML(x.d));
+  const zu = x.k ? '<small class="nk">' + esc((pfL()[x.k] && pfL()[x.k].t) || PF_ART[x.k]) + '</small>' : '';
+  if (x.d) return noteRowMit(x, '<span class="nsub">' + zu + dlHTML(x.d) + '</span>');
   const sub = dRow(keyOf(new Date(x.m || x.c || Date.now())));
-  return noteRowMit(x, sub ? '<small>' + sub + '</small>' : '');
+  return noteRowMit(x, zu ? '<span class="nsub">' + zu + (sub ? '<small>' + sub + '</small>' : '') + '</span>' : sub ? '<small>' + sub + '</small>' : '');
 }
 function noteRowMit(x, sub) {
   return '<li class="trow nrow"><button type="button" class="tk" data-n="notedone" data-undo data-id="' + esc(x.id) + '" aria-label="Notiz abhaken und löschen"><i></i></button>' +
@@ -5582,7 +5593,7 @@ function nAct(e) {
   else if (a === 'rv') openZ({ titel: 'Rentenversicherung', wert: rvSatz() / 100, einheit: '%', komma: true, liste: [0, 3.6, 9.3], dann: v => { if (v >= 0 && v <= 100) { ndoc.patch({ work: { rv: Math.round(v * 100) } }); renderPlaner(); } } });
   else if (a === 'newuni') openU(null);
   else if (a === 'uni') openU(id);
-  else if (a === 'notedone') { if (N.notes[id]) { const p = { notes: {}, pf: { nd: {} } }, tk = todayKey(); p.notes[id] = null; if (N.notes[id].d && N.notes[id].d <= tk) p.pf.nd[id] = tk; ndoc.patch(p); raus(b.closest('.nrow'), render); } }
+  else if (a === 'notedone') { if (N.notes[id]) { const p = { notes: {}, pf: { nd: {} } }, tk = todayKey(); p.notes[id] = null; if (N.notes[id].d && N.notes[id].d <= tk) { p.pf.nd[id] = tk; if (N.notes[id].k) p.pf.nk = { [id]: N.notes[id].k }; } ndoc.patch(p); raus(b.closest('.nrow'), render); } }
   return true;
 }
 $('#n-main').addEventListener('click', e => { const nav = e.target.closest('.mnav [data-m]'); if (nav) { arbJahr += nav.dataset.m === 'prev' ? -1 : 1; renderPlaner(); } else nAct(e); });   // die Pfeile gibt es im Planer nur im Jahr der Arbeit
@@ -5703,11 +5714,11 @@ const growN = () => { const t = $('#n-text'); t.style.height = 'auto'; t.style.h
 function openN(id) {
   const x = id ? N.notes[id] : null;
   nZiel = null;
-  nE = { id: x ? id : null, c: x ? x.c : 0, f: x ? x.f : '', d: x && x.d ? x.d : '', fresh: !x };   // f: Ordner aus der Zeit bis v76, bleibt an einer alten Notiz gespeichert
+  nE = { id: x ? id : null, c: x ? x.c : 0, f: x ? x.f : '', d: x && x.d ? x.d : '', k: x && x.k ? x.k : '', fresh: !x };   // f: Ordner aus der Zeit bis v76, bleibt an einer alten Notiz gespeichert
   $('#ns-title').textContent = x ? 'Notiz' : 'Neue Notiz'; $('#n-text').placeholder = 'Was willst du festhalten?';
   $('#n-text').value = x ? x.x : '';
   /* Neu: nur das Textfeld. Was hier verborgen ist, bleibt es, solange das Blatt offen ist: So verschiebt sich beim Speichern nichts unter dem Finger. */
-  $('#n-del').hidden = !x; nDlMalen();
+  $('#n-del').hidden = !x; nDlMalen(); nKMalen();
   openDlg(ndlg); ndlg.scrollTop = 0; growN();
   /* Sofort und ohne Verzögerung ins Feld: Das iPhone öffnet die Tastatur nur, wenn der Fokus direkt aus dem Tipp heraus gesetzt wird */
   if (!x) $('#n-text').focus();
@@ -5716,9 +5727,9 @@ function noteSave() {
   clearTimeout(nTimer); if (!nE) return;
   const x = $('#n-text').value.replace(/\s+$/, '').slice(0, 20000), old = nE.id ? N.notes[nE.id] : null, p = { notes: {} };
   if (!x.trim()) { if (old) { p.notes[nE.id] = null; ndoc.patch(p); } return; }
-  if (old && old.x === x && (old.d || '') === nE.d) return;
+  if (old && old.x === x && (old.d || '') === nE.d && (old.k || '') === nE.k) return;
   if (!nE.id) { nE.id = newId(); nE.c = Date.now(); nZiel = nE.id; }
-  p.notes[nE.id] = { x, f: nE.f, c: nE.c, m: old && old.x === x ? old.m : Date.now(), d: nE.d || null }; ndoc.patch(p);
+  p.notes[nE.id] = { x, f: nE.f, c: nE.c, m: old && old.x === x ? old.m : Date.now(), d: nE.d || null, k: nE.k || null }; ndoc.patch(p);
 }
 const noteSoon = () => { clearTimeout(nTimer); nTimer = setTimeout(noteSave, 400); };
 /* Deadline im Blatt (v237, sein Wort 9.12.: „füge bei Notizen Deadline hinzu, damit das berücksichtigt werden kann beim Fortschritt“): Fähnchen, dann Heute, Morgen oder ein Tag.
@@ -5731,6 +5742,16 @@ function nDlMalen() {
     '<label class="chip n-dd"' + (anders ? ' aria-pressed="true"' : '') + '><span>' + (anders ? DAYS[wd(dt)] + ' ' + dt.getDate() + '.' + (dt.getMonth() + 1) + '.' + (d.slice(0, 4) !== tk.slice(0, 4) ? d.slice(2, 4) : '') : 'Datum') + '</span><input type="date" id="n-d" aria-label="Deadline wählen" value="' + (anders ? d : '') + '"></label>';
 }
 function nDlSetzen(v) { if (!nE) return; nE.d = isKey(v) ? v : ''; nDlMalen(); noteSave(); }
+/* Zu Uni oder Promotion (v238, sein Wort 9.12.: „Uni soll Lernen und die Uni-Notizen für den Tag beinhalten“): Mit erreichter Deadline zählt die Notiz dann dort statt bei den To-dos.
+   Angeboten wird, was es als Pflicht gibt; ein zweiter Tipp nimmt die Zuordnung weg. Hutsymbol als Zeichen statt eines Worts. */
+const HUT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6 8 3l6.5 3L8 9z"/><path d="M4.5 7.5V11c1 .9 2.2 1.3 3.5 1.3s2.5-.4 3.5-1.3V7.5M14.5 6v3.5"/></svg>';
+function nKMalen() {
+  const k = nE ? nE.k : '', da = pfListe().filter(x => x.a === 'uni' || x.a === 'prom');
+  $('#n-k').hidden = !da.length && !k;
+  $('#n-k').innerHTML = '<span aria-hidden="true">' + HUT + '</span>' + da.map(x => '<button type="button" class="chip" data-nk="' + (k === x.a ? '' : x.a) + '" aria-pressed="' + (k === x.a) + '">' + esc(x.t) + '</button>').join('');
+}
+$('#n-k').addEventListener('mousedown', e => { if (e.target.closest('[data-nk]')) e.preventDefault(); });
+$('#n-k').addEventListener('click', e => { const b = e.target.closest('[data-nk]'); if (b && nE) { haptik('wahl'); nE.k = b.dataset.nk; nKMalen(); noteSave(); } });
 $('#n-dl').addEventListener('mousedown', e => { if (e.target.closest('[data-dl]')) e.preventDefault(); });   // die Tastatur bleibt offen
 $('#n-dl').addEventListener('click', e => { const b = e.target.closest('[data-dl]'); if (b) { haptik('wahl'); nDlSetzen(b.dataset.dl); } });
 $('#n-dl').addEventListener('change', e => { if (e.target.id === 'n-d') nDlSetzen(e.target.value); });
@@ -5770,8 +5791,34 @@ $('#n-del').addEventListener('click', () => {
    schön ästhetisch und funktional“; dafür die Termine weg von Heute, im Widget bleiben sie). Auf Heute oben eine Linie aus gleich langen Stücken, je Pflicht eines, darunter ihr Name;
    ein Tipp hakt ab oder nimmt zurück. Zwei füllen sich von selbst: „To-dos“ = heute abgehakte fällige Notizen ÷ (diese + offene mit Deadline heute oder früher; seit v237, vorher alle offenen), „Sport“ = Gym-Einheit oder Lauf heute.
    Jede Pflicht gilt an ihren Wochentagen; welche und wann: Einstellungen → Heute. Das Widget bekommt den Stand über hStand() (pf). Gespeichert in N.pf, siehe normN(). */
-const PF_STD = { uni: { t: 'Uni', w: 31, a: '', o: 0 }, lern: { t: 'Lernen', w: 127, a: '', o: 1 }, prom: { t: 'Promotion', w: 31, a: '', o: 2 }, todo: { t: 'To-dos', w: 127, a: 'todo', o: 3 } };
-const PF_ART = { todo: 'To-dos', sport: 'Sport' };
+/* v238: Uni umfasst Lernen (sein Wort 9.12.: „Uni soll Lernen und die Uni-Notizen für den Tag beinhalten“). Uni und Promotion gelten täglich: Ohne Aufgabe an dem Tag fallen sie weg. */
+const PF_STD = { uni: { t: 'Uni', w: 127, a: 'uni', o: 0 }, prom: { t: 'Promotion', w: 127, a: 'prom', o: 1 }, todo: { t: 'To-dos', w: 127, a: 'todo', o: 2 } };
+const PF_ART = { uni: 'Uni', prom: 'Promotion', todo: 'To-dos', sport: 'Sport' };
+const PF_KLEIN = { uni: 'Lernuhr und Notizen', prom: 'Lernuhr und Notizen', todo: 'von selbst', sport: 'von selbst' };
+/* Lernuhr (v238, iPhone-App ab 3.3): Die Lernuhr legt ihren Plan von heute auf seinen Server (Dokument „lernuhr-heute“), die iPhone-App holt ihn beim Öffnen
+   mit dem Schlüssel aus ihrem Schlüsselbund und gibt ihn über TrackHuelle.lernplan weiter. Gemerkt in takt.lernplan (nur auf dem Gerät, nicht in der Sicherung).
+   lp: { v verbunden (Schlüssel da), s Status der letzten Abfrage (200, 401, 404, 0 = Server nicht erreicht), t wann geholt, doc { tag, stand, aufgaben [{ f Fach oder '', e erledigt }] } } */
+const LP_LS = 'takt.lernplan';
+function lpNorm(o) {
+  const out = { v: !!(o && o.v), s: o && typeof o.s === 'number' ? o.s : 0, t: o && typeof o.t === 'number' ? o.t : 0, doc: null }, d = o && o.doc;
+  if (d && typeof d === 'object' && isKey(d.tag) && Array.isArray(d.aufgaben))
+    out.doc = { tag: d.tag, stand: typeof d.stand === 'number' ? d.stand : 0, aufgaben: d.aufgaben.slice(0, 80).filter(x => x && typeof x === 'object').map(x => ({ f: typeof x.f === 'string' ? x.f.slice(0, 16) : '', e: x.e === true })) };
+  return out;
+}
+let lp = (() => { try { return lpNorm(JSON.parse(localStorage.getItem(LP_LS) || 'null')); } catch (e) { return lpNorm(null); } })();
+/* Antwort der iPhone-App: { verbunden, status, doc: { name, geaendert, inhalt: { tag, stand, aufgaben: [{ fach, fertig }] } } }. Ohne Antwort vom Server bleibt der letzte Plan stehen. */
+function lpNeu(o) {
+  if (!o || typeof o !== 'object') return;
+  const i = o.doc && o.doc.inhalt, neu = { v: o.verbunden === true, s: typeof o.status === 'number' ? o.status : 0, t: Date.now(), doc: lp.doc };
+  if (neu.s === 200) neu.doc = i && typeof i === 'object' ? { tag: i.tag, stand: i.stand, aufgaben: (Array.isArray(i.aufgaben) ? i.aufgaben : []).map(x => ({ f: x && x.fach, e: !!(x && x.fertig) })) } : null;
+  if (!neu.v || neu.s === 404 || neu.s === 401) neu.doc = null;
+  const alt = JSON.stringify(lp.doc); lp = lpNorm(neu);
+  try { localStorage.setItem(LP_LS, JSON.stringify(lp)); } catch (e) {}
+  if (edlg.open && eSeite === 'heute') paintE();
+  if (JSON.stringify(lp.doc) !== alt) { if (!document.querySelector('dialog[open]:not(.zu)')) renderHome(); hSoon(); }
+}
+/* Aufgaben der Lernuhr für heute, oder null, wenn für heute nichts von ihr da ist (dann hakt er Uni und Promotion von Hand ab) */
+const lpHeute = tk => lp.v && lp.doc && lp.doc.tag === tk ? lp.doc.aufgaben : null;
 const pfL = () => N.pf.l || PF_STD;
 const pfListe = () => { const l = pfL(); return Object.keys(l).filter(id => l[id]).map(id => Object.assign({ id }, l[id])).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1)); };
 /* Stand von heute: teile je Pflicht { id, t, a, v 0 bis 1, dazu bei To-dos n erledigt von g }, wert der Schnitt (jede Pflicht zählt gleich), fertig = alles voll.
@@ -5783,13 +5830,22 @@ function pfStand() {
     const q = { id: x.id, t: x.t, a: x.a, v: 0 };
     if (x.a === 'todo') {
       if (!istAn('routinen')) return;
-      const nd = N.pf.nd; q.n = Object.keys(nd).filter(id => nd[id] === tk && !N.notes[id]).length; q.g = q.n + noteList().filter(y => y.d && y.d <= tk).length;
+      const nd = N.pf.nd; q.n = Object.keys(nd).filter(id => nd[id] === tk && !N.notes[id] && !N.pf.nk[id]).length; q.g = q.n + noteList().filter(y => !y.k && y.d && y.d <= tk).length;
       if (!q.g) return;
       q.v = q.n / q.g;
+    } else if (x.a === 'uni' || x.a === 'prom') {
+      /* Lernuhr (Uni: alle Fächer außer der Doktorarbeit „dr“) plus Notizen dieser Art mit erreichter Deadline. Ohne Lernuhr für heute und ohne solche Notiz: von Hand. */
+      const plan = lpHeute(tk), auf = (plan || []).filter(y => x.a === 'prom' ? y.f === 'dr' : y.f !== 'dr'), nd = N.pf.nd, nk = N.pf.nk;
+      const erl = istAn('routinen') ? Object.keys(nd).filter(id => nd[id] === tk && !N.notes[id] && nk[id] === x.a).length : 0;
+      const offen = istAn('routinen') ? noteList().filter(y => y.k === x.a && y.d && y.d <= tk).length : 0;
+      q.g = auf.length + erl + offen;
+      if (q.g) { q.n = auf.filter(y => y.e).length + erl; q.v = q.n / q.g; }
+      else if (plan) return;   // die Lernuhr hat für heute geplant, nur nichts davon gehört hierher
+      else { delete q.g; q.hand = 1; q.v = tag[x.id] === 1 ? 1 : 0; }
     } else if (x.a === 'sport') {
       if (!istAn('kraft') && !istAn('cardio')) return;
       q.v = (istAn('kraft') && kDay(tk).length) || (istAn('cardio') && tRuns().some(r => r.d === tk)) ? 1 : 0;
-    } else q.v = tag[x.id] === 1 ? 1 : 0;
+    } else { q.hand = 1; q.v = tag[x.id] === 1 ? 1 : 0; }
     teile.push(q);
   });
   const wert = teile.length ? teile.reduce((s, q) => s + q.v, 0) / teile.length : 0;
@@ -5803,8 +5859,8 @@ function pfHTML() {
   pfAlt = {}; st.teile.forEach(q => { pfAlt[q.id] = q.v; });
   return '<section class="pf' + (st.fertig ? ' fertig' : '') + '" aria-label="Pflichten heute"><div class="pf-k"><span class="pf-t">Pflichten</span><span class="pf-z">' + (st.fertig ? CHECK : pz + ' %') + '</span></div><div class="pf-l">' +
     st.teile.map(q => { const voll = q.v >= 1, f = alt ? (alt[q.id] != null ? alt[q.id] : 0) : q.v;
-      return '<button type="button" class="pf-s' + (voll ? ' an' : '') + '" data-h="pf" data-v="' + esc(q.id) + '" data-f="' + q.v + '" style="--f:' + f + '"' + (q.a ? '' : ' aria-pressed="' + voll + '"') +
-        ' aria-label="' + esc(q.t) + (q.a === 'todo' ? ', ' + q.n + ' von ' + q.g + ' erledigt' : voll ? ', erledigt' : ', offen') + '"><i><b></b></i><span><em>' + esc(q.t) + '</em>' + (q.a === 'todo' ? '<small>' + q.n + '/' + q.g + '</small>' : '') + '</span></button>'; }).join('') + '</div></section>';
+      return '<button type="button" class="pf-s' + (voll ? ' an' : '') + '" data-h="pf" data-v="' + esc(q.id) + '" data-f="' + q.v + '" style="--f:' + f + '"' + (q.hand ? ' aria-pressed="' + voll + '"' : '') +
+        ' aria-label="' + esc(q.t) + (q.g != null ? ', ' + q.n + ' von ' + q.g + ' erledigt' : voll ? ', erledigt' : ', offen') + '"><i><b></b></i><span><em>' + esc(q.t) + '</em>' + (q.g != null ? '<small>' + q.n + '/' + q.g + '</small>' : '') + '</span></button>'; }).join('') + '</div></section>';
 }
 function pfLos(el) {
   const s = el.querySelectorAll('.pf-s'); if (!s.length || ruhig()) return;
@@ -5813,7 +5869,8 @@ function pfLos(el) {
 /* Tipp auf ein Stück: abhaken oder zurücknehmen; To-dos öffnen die Notizen, Sport den Bereich Training */
 function pfTipp(id) {
   const x = pfListe().find(q => q.id === id); if (!x) return;
-  if (x.a === 'todo') return quickOpen('notizen');
+  const q = pfStand().teile.find(y => y.id === id);
+  if (x.a === 'todo' || (q && q.g != null)) return quickOpen('notizen');   // füllt sich selbst: die Notizen zeigen, was offen ist
   if (x.a === 'sport') return show('training', true);
   const tk = todayKey(), an = (N.pf.d[tk] || {})[id] !== 1, p = { pf: { d: {} } };
   p.pf.d[tk] = {}; p.pf.d[tk][id] = an ? 1 : null;
@@ -5827,12 +5884,29 @@ function pfAendern(id, x) {
 const PF_TAGE = w => w === 127 ? 'Täglich' : w === 31 ? 'Mo–Fr' : w === 96 ? 'Sa, So' : DAYS.filter((d, i) => w & (1 << i)).join(', ');
 function pfEinstHTML() {
   const l = pfListe(), fehlt = Object.keys(PF_ART).filter(a => !l.some(x => x.a === a));
-  return secHTML('Pflichten' + INFO('pf')) + '<p class="note" id="info-pf" hidden>Oben auf Heute steht eine Linie mit einem Stück je Pflicht des Tages. Ein Tipp auf den Namen hakt sie ab. To-dos zählen die Notizen, die du heute abgehakt hast, gegen die offenen; Sport ist erledigt, sobald heute eine Einheit oder ein Lauf eingetragen ist.</p>' +
+  return secHTML('Pflichten' + INFO('pf')) + '<p class="note" id="info-pf" hidden>Oben auf Heute steht eine Linie mit einem Stück je Pflicht des Tages. Ein Tipp auf den Namen hakt sie ab. Uni und Promotion füllen sich aus der Lernuhr und den zugeordneten Notizen (siehe unten). To-dos zählen die übrigen Notizen mit erreichter Deadline; Sport ist erledigt, sobald heute eine Einheit oder ein Lauf eingetragen ist.</p>' +
     (l.length ? '<div class="pf-liste" id="es-pf">' + l.map(x => '<div class="pf-e" data-id="' + esc(x.id) + '"><div class="pf-e1">' +
-      (x.a ? '<span class="pf-n">' + PF_ART[x.a] + '<small>von selbst</small></span>' : '<input class="pf-in" type="text" maxlength="30" autocomplete="off" enterkeyhint="done" aria-label="Name der Pflicht" value="' + esc(x.t) + '">') +
+      (x.a ? '<span class="pf-n">' + PF_ART[x.a] + '<small>' + PF_KLEIN[x.a] + '</small></span>' : '<input class="pf-in" type="text" maxlength="30" autocomplete="off" enterkeyhint="done" aria-label="Name der Pflicht" value="' + esc(x.t) + '">') +
       '<button type="button" class="pf-x" data-h="pfweg" data-v="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' löschen">' + XSVG + '</button></div>' +
       '<div class="pf-w" role="group" aria-label="Tage">' + DAYS.map((d, i) => '<button type="button" class="pf-d" data-h="pftag" data-v="' + esc(x.id) + '" data-i="' + i + '" aria-pressed="' + !!(x.w & (1 << i)) + '" aria-label="' + DAYS_LONG[i] + '">' + d + '</button>').join('') + '</div></div>').join('') + '</div>' : '') +
-    '<ul class="entries">' + actRow('data-h="pfneu"', 'Pflicht hinzufügen', true) + fehlt.map(a => actRow('data-h="pfneu" data-v="' + a + '"', PF_ART[a] + ' (zählt von selbst)', true)).join('') + '</ul>';
+    '<ul class="entries">' + actRow('data-h="pfneu"', 'Pflicht hinzufügen', true) + fehlt.map(a => actRow('data-h="pfneu" data-v="' + a + '"', PF_ART[a] + ' (zählt von selbst)', true)).join('') + '</ul>' + lpEinstHTML();
+}
+/* Lernuhr verbinden (v238): Der Schlüssel seines Servers geht einmal an die iPhone-App (Schlüsselbund), die Web-App behält ihn nicht. */
+function lpStatus() {
+  if (!lp.v) return 'Nicht verbunden';
+  if (lp.s === 401) return 'Schlüssel falsch';
+  if (lp.s === 404) return 'Verbunden · von der Lernuhr kam noch nichts';
+  if (lp.s !== 200 && !lp.doc) return 'Verbunden · Server gerade nicht erreichbar';
+  const a = lpHeute(todayKey()), um = lp.t ? ' · ' + new Date(lp.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  return a ? 'Verbunden · heute ' + a.filter(x => x.e).length + ' von ' + a.length + ' erledigt' + um : 'Verbunden · heute noch kein Plan' + um;
+}
+function lpEinstHTML() {
+  if (!HUELLE) return '';
+  return secHTML('Lernuhr' + INFO('lp')) + '<p class="note" id="info-lp" hidden>Die Lernuhr legt ihren Plan von heute auf deinen Server. Die App holt ihn bei jedem Öffnen: Uni zählt die Aufgaben aller Fächer außer der Doktorarbeit, Promotion die der Doktorarbeit, dazu jeweils Notizen, die du im Blatt der Notiz Uni oder Promotion zuordnest und deren Deadline erreicht ist. Ohne Plan für heute hakst du sie von Hand ab.</p>' +
+    '<div class="card es-start"><p class="note" id="es-lps">' + esc(lpStatus()) + '</p>' +
+    (lp.v ? '<button type="button" class="ghost danger" data-h="lpaus">Trennen</button>'
+      : '<label class="fld" for="es-lpk"><span>Schlüssel deines Servers (aus „Passwörter“)</span><input id="es-lpk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="einfügen"></label>' +
+        '<button type="button" class="primary" data-h="lpan">Verbinden</button>') + '</div>';
 }
 
 /* ---------- Termine ---------- */
@@ -6609,7 +6683,7 @@ $('#es-zur').addEventListener('click', () => eGeh(eSeite === 'gstat' ? 'gym' : '
 edlg.addEventListener('input', e => { if (e.target.classList.contains('pf-in')) { const id = e.target.closest('.pf-e').dataset.id, x = pfL()[id], t = e.target.value.trim(); if (x && t && t !== x.t) pfAendern(id, Object.assign({}, x, { t })); return; }
   if (e.target.id !== 'es-pn') return; const v = e.target.value.trim(); if (v !== (K.pn || '')) { kdoc.patch({ pn: v || null }); renderTraining(); } });
 edlg.addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('pf-in') && !e.target.value.trim()) { const x = pfL()[e.target.closest('.pf-e').dataset.id]; if (x) e.target.value = x.t; } });   // leer gelassen: der alte Name bleibt
-edlg.addEventListener('keydown', e => { if ((e.target.id === 'es-pn' || e.target.classList.contains('pf-in')) && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+edlg.addEventListener('keydown', e => { if (e.target.id === 'es-lpk' && e.key === 'Enter') { e.preventDefault(); const b = edlg.querySelector('[data-h="lpan"]'); if (b) einstAct(b); return; } if ((e.target.id === 'es-pn' || e.target.classList.contains('pf-in')) && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 /* Wie berEinzig: Der letzte beschreibbare Kalender, der an ist, lässt sich nicht abschalten (sonst gäbe es keinen zum Eintragen) */
 function kalEinzig() { const b = [...document.querySelectorAll('#es-body [data-h="kalNein"][data-w="1"]')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
 /* Schalter und Wahl in den Einstellungen. Der Schalter wird an Ort und Stelle umgelegt (kein neues Zeichnen: So gleitet er).
@@ -6622,6 +6696,8 @@ function einstAct(t) {
   /* Pflichten (v236): Tag an und aus (mindestens einer bleibt), löschen, neue Pflicht mit Fokus im Namen, To-dos und Sport wieder dazu */
   if (a === 'pftag') { const x = pfL()[v]; if (!x) return; const w = x.w ^ (1 << +t.dataset.i); if (!w) return; pfAendern(v, Object.assign({}, x, { w })); t.setAttribute('aria-pressed', !!(w & (1 << +t.dataset.i))); haptik('wahl'); return; }
   if (a === 'pfweg') { pfAendern(v, null); haptik('mittel'); return paintE(); }
+  if (a === 'lpan') { const i = $('#es-lpk'), k = i ? i.value.trim() : ''; if (k.length < 24) { melde('Der Schlüssel ist zu kurz.'); return; } i.value = ''; hPost({ art: 'serverSchluessel', s: k }); $('#es-lps').textContent = 'Verbinde …'; return; }
+  if (a === 'lpaus') { hPost({ art: 'serverSchluessel', s: '' }); return; }
   if (a === 'pfneu') {
     const o = pfListe().reduce((m, x) => Math.max(m, x.o + 1), 0), id = v || newId();
     pfAendern(id, { t: v ? PF_ART[v] : 'Neue Pflicht', w: 127, a: v || '', o }); paintE();
@@ -7290,7 +7366,7 @@ function hKal() {
 function hPf() {
   if (!istAn('heute')) return null;
   const st = pfStand(), v = {}; st.teile.forEach(q => { v[q.id] = q; });
-  return { d: todayKey(), w: Math.round(st.wert * 1000) / 1000, l: pfListe().map(x => { const q = v[x.id]; return Object.assign({ id: x.id, t: hCut(x.t, 30), a: x.a, w: x.w }, q ? { v: Math.round(q.v * 1000) / 1000 } : {}, q && q.a === 'todo' ? { n: q.n, g: q.g } : {}); }) };
+  return { d: todayKey(), w: Math.round(st.wert * 1000) / 1000, l: pfListe().map(x => { const q = v[x.id]; return Object.assign({ id: x.id, t: hCut(x.t, 30), a: q && q.hand ? '' : x.a, w: x.w }, q ? { v: Math.round(q.v * 1000) / 1000 } : {}, q && q.g != null ? { n: q.n, g: q.g } : {}); }) };
 }
 function hStand() {
   const tk = todayKey(), tage = [];
@@ -7298,9 +7374,9 @@ function hStand() {
     tage.push({ d: keyOf(addDays(parseKey(tk), i)), rn: 0, rd: 0, an: 0, auf: [] });
   }
   /* nz: die ersten zehn Notizen in der Reihenfolge des Planers (die älteste zuerst, seit v133) mit Kennung, damit das Widget sie abhaken kann. notizen (nur Text) bleibt für die iPhone-App 0.2. */
-  const nz = notesFolge().map(x => Object.assign({ id: x.id, x: hCut(firstLine(x.x), 80) }, x.d ? { d: x.d } : {})).filter(n => n.x).slice(0, 10);
+  const nz = notesFolge().map(x => Object.assign({ id: x.id, x: hCut(firstLine(x.x), 80) }, x.d ? { d: x.d } : {}, x.k ? { k: x.k } : {})).filter(n => n.x).slice(0, 10);
   /* fristen (v237, iPhone-App ab 3.2): die Deadlines aller offenen Notizen, damit das Widget nach Mitternacht die fälligen To-dos selbst zählt */
-  const fristen = noteList().map(x => x.d).filter(Boolean).sort().slice(0, 200);
+  const fristen = noteList().filter(x => !x.k).map(x => x.d).filter(Boolean).sort().slice(0, 200);   // nur To-dos (v238: Notizen von Uni und Promotion zählen dort)
   /* konten und konto: seit v156 (Vermögen ausgebaut) leer, damit die Schnelleingabe der iPhone-App kein Konto anbietet; die Felder bleiben für ältere Fassungen.
      sicherung: der Tag der Mitteilung „Sicherung fällig“ (hFaellig); was zuletzt hinausging, steht in hFaelligAlt. */
   /* kats und haendler (v82, iPhone-App ab 0.9): Damit fragt „Ausgabe eintragen“ gleich beim Bezahlen nach der Kategorie, aber nur bei einem Händler, der noch nicht einsortiert ist.
@@ -7565,12 +7641,12 @@ function hEingang(list) {
     } else if (c.art === 'lauf') healthRuns([c.lauf]);
     else if (c.art === 'gym') gymUhr(c.gym);
     else if (c.art === 'laufArt') laufArtVon(c.h, c.a);
-    else if (c.art === 'pflicht' && isKey(c.d) && pfL()[c.pid] && !pfL()[c.pid].a) { const p = { pf: { d: {} } }; p.pf.d[c.d] = {}; p.pf.d[c.d][c.pid] = c.an ? 1 : null; ndoc.patch(p); }   // im Widget abgehakt (v236, ab 3.1)
+    else if (c.art === 'pflicht' && isKey(c.d) && pfL()[c.pid] && ['', 'uni', 'prom'].indexOf(pfL()[c.pid].a) >= 0) { const p = { pf: { d: {} } }; p.pf.d[c.d] = {}; p.pf.d[c.d][c.pid] = c.an ? 1 : null; ndoc.patch(p); }   // im Widget abgehakt (v236, ab 3.1)
   });
   /* Abgehaktes zuletzt und mit „Rückgängig“: Ein Fehltipp im Widget soll nichts kosten */
   let before = null; try { before = localStorage.getItem(LS); } catch (e) {}
   const weg = neu.filter(c => c.art === 'notizWeg' && N.notes[c.nid]), p = { notes: {}, pf: { nd: {} } };
-  if (weg.length) { weg.forEach(c => { const t = keyOf(new Date(c.t > 0 ? c.t : Date.now())), d = N.notes[c.nid].d; p.notes[c.nid] = null; if (d && d <= t) p.pf.nd[c.nid] = t; }); ndoc.patch(p); }   // To-dos zählen am Tag des Abhakens im Widget (nur fällige, v237)
+  if (weg.length) { weg.forEach(c => { const t = keyOf(new Date(c.t > 0 ? c.t : Date.now())), d = N.notes[c.nid].d, k = N.notes[c.nid].k; p.notes[c.nid] = null; if (d && d <= t) { p.pf.nd[c.nid] = t; if (k) { p.pf.nk = p.pf.nk || {}; p.pf.nk[c.nid] = k; } } }); ndoc.patch(p); }   // To-dos zählen am Tag des Abhakens im Widget (nur fällige, v237)
   try { localStorage.setItem('takt.eingang', JSON.stringify(seen.concat(neu.map(c => c.id)).slice(-100))); } catch (e) {}
   if (neu.length) render();
   if (weg.length && before != null) {
@@ -7697,6 +7773,7 @@ if (HUELLE) window.TrackHuelle = {
   },
   /* Der Kalender hat einen Termin nicht angenommen: Grund im Wortlaut, einige Sekunden lang */
   terminFehler(t) { melde('Termin nicht gespeichert: ' + String(t).slice(0, 140)); },
+  lernplan(o) { lpNeu(o); },
   laeufe(list) { return healthRuns(list); },
   laufDetails(list) { return laufDetails(list); },
   form(o) { healthForm(o); },
