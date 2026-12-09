@@ -267,15 +267,18 @@ lauf(async () => {
     const TKN = { a: { x: 'Übungsblatt 7', c: 1, m: 1, d: '2026-12-07', k: 'uni' }, b: { x: 'Mail an Betreuer', c: 2, m: 2, d: TK, k: 'prom' }, c: { x: 'Rechnung', c: 3, m: 3, d: TK },
       d: { x: 'Folien Seminar', c: 4, m: 4, d: '2026-12-10', k: 'uni' }, e: { x: 'Fragebogen', c: 5, m: 5, d: '2026-12-11', k: 'prom' }, f: { x: 'Steuer', c: 6, m: 6, d: '2026-12-13', p: 1 }, g: { x: 'Irgendwann', c: 7, m: 7 } };
     const PF = { l: { uni: { t: 'Uni', w: 127, a: 'uni', o: 0 }, sport: { t: 'Sport', w: 1 | 4 | 16, a: 'sport', o: 1 }, prom: { t: 'Promotion', w: 127, a: 'prom', o: 2 }, todo: { t: 'To-dos', w: 127, a: 'todo', o: 3 } },
-      d: {}, nd: { x1: '2026-12-08', x2: TK }, nk: { x1: 'uni' }, nf: { x1: '2026-12-08', x2: TK }, lu: { '2026-12-07': [3, 4, 1, 2], '2026-12-08': [2, 3, 0, 1], '2026-12-01': [9, 9, 9, 9] } };
+      d: {}, nd: { x1: '2026-12-08', x2: TK }, nk: { x1: 'uni' }, nf: { x1: '2026-12-08', x2: TK }, lu: { '2026-12-07': [3, 4, 1, 2], '2026-12-08': [2, 3, 0, 1], '2026-12-01': [9, 9, 9, 9] }, wo: { '2026-11-30': { w: 1, b: '2026-12-03', l: [] } } };
     const daten = Object.assign(leer({ notes: TKN, pf: PF }), { K: { ex: { a: { n: 'Rudern' } }, log: { '2026-12-07': { a: [[40, 10]] } }, meta: {}, plans: {} } });
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten });
     await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09', stand: 1,
       aufgaben: [{ fach: 'bio', fertig: true, text: 'Kapitel 2' }, { fach: 'bio', fertig: false, text: 'Kapitel 3' }, { fach: 'ebm', fertig: true, text: 'Quiz' }, { fach: 'dr', fertig: false, text: 'Methodenteil' }] } } })); await kurz(page);
     gleich('Heute: Abschnitte in seiner Reihenfolge', await linie(page), 'Uni 2/4=0.5 | Sport=0 | Promotion 0/2=0 | To-dos 1/2=0.5');
     gleich('Heute gewichtet: 25 %', await zahl(page), '25 %');
-    gleich('Woche', await linie(page, 'w'), 'Uni 8/13=0.6153846153846154 | Sport=0.3333333333333333 | Promotion 1/6=0.16666666666666666 | To-dos 1/3=0.3333333333333333');
+    gleich('Woche: eine Leiste ohne Abschnitte', (await linie(page, 'w')).replace(/=[\d.]+/, '=x'), 'Woche=x');
     gleich('Woche gewichtet: 40 %', await zahl(page, 'w'), '40 %');
+    const wo = () => page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1')).N.pf.wo);
+    gleich('Verlauf diese Woche: je Pflicht gemerkt', JSON.stringify((await wo())['2026-12-07']), JSON.stringify({ w: 0.397, b: TK, l: [{ id: 'uni', t: 'Uni', p: 1, v: 0.615 }, { id: 'sport', t: 'Sport', p: 2, v: 0.333 }, { id: 'prom', t: 'Promotion', p: 2, v: 0.167 }, { id: 'todo', t: 'To-dos', p: 3, v: 0.333 }] }));
+    p.ok('Verlauf: Vorwoche (gemerkt am Do) nach ihrem Ende einmal neu gerechnet, mit Lernuhr vom 1.12.', ((await wo())['2026-11-30'] || {}).b === TK && (await wo())['2026-11-30'].l[0].v === 1, JSON.stringify((await wo())['2026-11-30']));
     p.ok('Breite nach Prio: Uni 3, Sport und Promotion 2, To-dos 1', await page.evaluate(() => [...document.querySelectorAll('.pf-r[data-z="h"] .pf-s')].map(s => s.style.flexGrow).join() === '3,2,2,1'));
     gleich('Legende mit den Bereichen, Zahl der offenen Fälligen', await text(page, '.pf-leg span') + ' # ' + await text(page, '.pf-f small'), 'Uni | Sport | Promotion | To-dos # 9');
     p.ok('Lernuhr von heute für die Woche gemerkt, Alte (über 14 Tage) fällt weg', await page.evaluate(() => { const lu = JSON.parse(localStorage.getItem('takt.v1')).N.pf.lu; return JSON.stringify(lu['2026-12-09']) === '[2,3,0,1]'; }));
@@ -294,7 +297,7 @@ lauf(async () => {
     p.ok('Blatt zeigt sie nicht mehr', !(await text(page, '#fasheet .fa-x span')).includes('Rechnung') && !(await text(page, '#fasheet .fa-x span')).includes('Steuer'));
     await page.evaluate(() => document.querySelector('#fasheet').close()); await kurz(page);
     gleich('Heute: To-dos 2/2 (die Sonntags-Notiz zählt heute nicht)', (await linie(page)).split(' | ')[3], 'To-dos 2/2=1*');
-    gleich('Woche: To-dos 3/3', (await linie(page, 'w')).split(' | ')[3], 'To-dos 3/3=1*');
+    p.ok('Verlauf zieht nach: To-dos der Woche 3/3', (await wo())['2026-12-07'].l[3].v === 1);
     /* Prio im Blatt der Notiz: nur mit Deadline; vorgewählt nach Bereich, andere Wahl gespeichert, Bereich wieder gewählt löscht sie */
     await bereich(page, 'routinen'); await page.click('#v-routinen [data-n="note"][data-id="g"]'); await kurz(page);
     const pchips = () => page.evaluate(() => { const e = document.querySelector('#n-p'); return e.hidden ? '(keine)' : [...e.querySelectorAll('.chip')].map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '); });
@@ -317,6 +320,21 @@ lauf(async () => {
     p.ok('track-heute: Prio je Teil, Woche mit Prozent', doc && doc.pflichten.teile[0].prio === 1 && doc.pflichten.woche.erledigt_prozent > 0 && doc.pflichten.woche.teile.length === 4, JSON.stringify(doc && doc.pflichten));
     p.ok('track-heute: Notiz mit Deadline trägt Prio', doc && doc.notizen.liste.find(n => n.text === 'Irgendwann').prio === 3, JSON.stringify(doc && doc.notizen));
     p.ok('keine Fehler (Woche und Prio)', !fehler.length, fehler.join());
+    await browser.close();
+  }
+
+  /* 8. Verlauf je Woche (v242): abgeschlossene Vorwoche bleibt, wie sie war; Ungültiges fällt beim Laden weg */
+  {
+    const PF = { l: { todo: { t: 'To-dos', w: 127, a: 'todo', o: 0 } }, d: {}, nd: {}, nk: {}, nf: {}, lu: {},
+      wo: { '2026-11-30': { w: 0.5, b: '2026-12-07', l: [{ id: 'todo', t: 'To-dos', p: 3, v: 0.5 }] }, '2026-11-23': { w: 0.9, b: '2026-11-30', l: [] },
+        '2026-12-01': { w: 1, b: TK, l: [] }, '2026-11-16': { w: 2, b: TK, l: [] }, '2026-11-09': { w: 1, l: [] }, '2026-11-02': { w: 1, b: TK, l: [{ id: 'x', p: 5, v: 1 }, { id: 'y', t: 'Y', p: 1, v: 1 }] } } };
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: leer({ notes: { a: { x: 'Rechnung', c: 1, m: 1, d: TK } }, pf: PF }) });
+    const wo = await page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1')).N.pf.wo);
+    gleich('abgeschlossene Vorwoche unverändert', JSON.stringify(wo['2026-11-30']), JSON.stringify({ w: 0.5, b: '2026-12-07', l: [{ id: 'todo', t: 'To-dos', p: 3, v: 0.5 }] }));
+    gleich('alte Woche bleibt', JSON.stringify(wo['2026-11-23']), JSON.stringify({ w: 0.9, b: '2026-11-30', l: [] }));
+    gleich('ungültig weg (kein Montag, über 1, ohne Tag), falsche Prio weg', Object.keys(wo).filter(k => wo[k]).sort().join() + ' # ' + JSON.stringify(wo['2026-11-02'].l), '2026-11-02,2026-11-23,2026-11-30,2026-12-07 # [{"id":"y","t":"Y","p":1,"v":1}]');
+    gleich('diese Woche: To-do offen', JSON.stringify(wo['2026-12-07']), JSON.stringify({ w: 0, b: TK, l: [{ id: 'todo', t: 'To-dos', p: 3, v: 0 }] }));
+    p.ok('keine Fehler (Verlauf)', !fehler.length, fehler.join());
     await browser.close();
   }
 

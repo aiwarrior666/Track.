@@ -37,7 +37,8 @@ lauf(async () => {
     const h = o['track-heute'];
     gleich('heute: Tag, Wochentag, Stand', [h.tag, h.wochentag, h.stand], [TK, 'Mittwoch', '2026-12-09 10:00']);
     gleich('heute: Pflichten mit Lernuhr und Notizen', h.pflichten, { erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, art: 'Lernuhr und Notizen', erledigt: 1, von: 1 }, { name: 'Promotion', prio: 2, art: 'Lernuhr und Notizen', erledigt: 0, von: 1 }, { name: 'To-dos', prio: 3, art: 'fällige Notizen', erledigt: 0, von: 2 }],
-      woche: { erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, prozent: 100 }, { name: 'Promotion', prio: 2, prozent: 0 }, { name: 'To-dos', prio: 3, prozent: 0 }] } });   // seit v242 gewichtet nach Prio (3, 2, 1) und mit der Woche
+      woche: { erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, prozent: 100 }, { name: 'Promotion', prio: 2, prozent: 0 }, { name: 'To-dos', prio: 3, prozent: 0 }] },
+      verlauf: [{ montag: '2026-12-07', erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, prozent: 100 }, { name: 'Promotion', prio: 2, prozent: 0 }, { name: 'To-dos', prio: 3, prozent: 0 }] }] });   // seit v242 gewichtet nach Prio (3, 2, 1), mit der Woche und ihrem Verlauf (ohne Vorwoche: die gab es vor v242 nicht)
     gleich('heute: Notizen, mit Deadline zuerst, Text in einer Zeile', h.notizen, { heute_erledigt: 0, offen: 3, liste: [{ text: 'Mail an Prof', deadline: '2026-12-08', prio: 3 }, { text: 'Folien mit zweiter Zeile', deadline: TK, prio: 3 }, { text: 'Irgendwann' }] });
     gleich('heute: Termin mit Zeit und Ort', h.termine, [{ tag: TK, zeit: '14:00–15:30', titel: 'Vorlesung EBM', ort: 'Hörsaal 3' }]);
     gleich('heute: Lernuhr mit Text', h.lernuhr, { tag: TK, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }, { fach: 'dr', fertig: false, text: 'Fragebogen' }] });

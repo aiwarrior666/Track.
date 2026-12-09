@@ -510,10 +510,12 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .pf-s{position:relative;display:block;min-width:0;height:100%;border-radius:3px;background:var(--fill);overflow:hidden}
 .pf-s b{position:absolute;inset:0;border-radius:inherit;background:var(--pc);transform-origin:left center;transform:scaleX(var(--f,0));transition:transform .8s var(--aus),background .4s}
 /* Farben der Bereiche (v242, sein Wunsch „Bereiche kennzeichnen“): fest, nicht die Akzentfarbe, damit sie sich nie mit ihr beißen */
+.c-woche{--pc:linear-gradient(90deg,var(--accent-deep),var(--at))}   /* Woche: eine Leiste wie die Budgets in Finanzen */
 .c-uni{--pc:var(--pf-uni)} .c-prom{--pc:var(--pf-prom)} .c-sport{--pc:var(--pf-sport)} .c-todo{--pc:var(--pf-todo)} .c-eig{--pc:var(--pf-eig)}
 .pf-r.fertig .pf-s b{background:var(--good)}
 .pf-leg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 0 11px;font-size:12.5px;color:var(--muted)}
 .pf-leg:empty{display:none}
+.pf-r + .pf-leg{margin-top:-5px;padding-bottom:14px}   /* direkt unter der Heute-Leiste (v242), Abstand zur Woche wie zwischen zwei Leisten */
 .pf-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .pf-leg i{width:7px;height:7px;border-radius:50%;background:var(--pc)}
 .pf-f{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:0;border:0;border-top:.5px solid var(--line);background:none;color:var(--at);font:inherit;font-size:15px;text-align:left;cursor:pointer}
@@ -2101,7 +2103,7 @@ let tMode = 'month', tYM = '', tYear = 0;
 const LART = [['z2', 'Zone 2'], ['is', 'Intervall/Schwelle']];
 const tArt = () => E.cArt === 'is' ? 'is' : 'z2';
 const tMetricN = () => tArt() === 'is' ? E.cMetI || 'pace' : E.cMet || 'eff';   // seit v154 gemerkt (E.cMet)
-let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {} } };   // Planer: Notizen, Arbeit, Uni, Pflichten; Aufbau siehe normN()
+let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {} } };   // Planer: Notizen, Arbeit, Uni, Pflichten; Aufbau siehe normN()
 let K = { ex: {}, log: {}, plans: {}, meta: {}, live: null };               // Kraft: Übungen { id: { n } } und Sätze { Datum: { id: [[kg, Wdh], ...] } }
 let tSub = 'kraft', hMode = 'day', hWeek = '', hMonth = '';
 /* Einstellungen der App (v110, sein „übernimm alle Einstellungen-Änderungen“ zu meiner Liste): start = Bereich, mit dem die App öffnet (fehlt = Heute),
@@ -5444,7 +5446,7 @@ $('#p-del').addEventListener('click', () => {
          work, uni: siehe unten }
    Notizen sind für die schnelle Aufnahme: nur Text, jede mit einem Kreis davor, Abhaken löscht sie. */
 function normN(o) {
-  const out = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {} }, cl: {} }, str = (v, n) => String(v == null ? '' : v).slice(0, n), num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
+  const out = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {} }, cl: {} }, str = (v, n) => String(v == null ? '' : v).slice(0, n), num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
   const fo = o && o.folders, ta = o && o.tasks, no = o && o.notes;
   if (fo && typeof fo === 'object') for (const id in fo) out.folders[id] = fo[id] && typeof fo[id] === 'object' && fo[id].n ? { n: str(fo[id].n, 24) } : null;
   if (ta && typeof ta === 'object') for (const id in ta) {
@@ -5495,6 +5497,8 @@ function normN(o) {
     if (pf.nk && typeof pf.nk === 'object') for (const id in pf.nk) if (out.pf.nd[id] && (pf.nk[id] === 'uni' || pf.nk[id] === 'prom')) out.pf.nk[id] = pf.nk[id];
     /* v242: nf je abgehakter Notiz ihre Deadline (für die Woche zählt auch, was vor der Deadline erledigt wurde); lu je Tag die Lernuhr [Uni erledigt, Uni alle, Promotion erledigt, Promotion alle] (Woche) */
     if (pf.nf && typeof pf.nf === 'object') for (const id in pf.nf) if (out.pf.nd[id] && isKey(pf.nf[id])) out.pf.nf[id] = pf.nf[id];
+    if (pf.wo && typeof pf.wo === 'object') for (const k in pf.wo) { const x = pf.wo[k], z = v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 1;   // Verlauf je Woche (v242), bleibt
+      if (isKey(k) && wd(parseKey(k)) === 0 && x && typeof x === 'object' && z(x.w) && Array.isArray(x.l) && isKey(x.b)) out.pf.wo[k] = { w: x.w, b: x.b, l: x.l.filter(q => q && typeof q === 'object' && typeof q.id === 'string' && z(q.v) && [1, 2, 3].indexOf(q.p) >= 0).slice(0, 30).map(q => ({ id: q.id.slice(0, 40), t: str(q.t, 30), p: q.p, v: q.v })) }; }
     if (pf.lu && typeof pf.lu === 'object') for (const k in pf.lu) { const x = pf.lu[k]; if (isKey(k) && k >= alt14 && Array.isArray(x) && x.length === 4 && x.every(n => Number.isInteger(n) && n >= 0 && n <= 200) && x[0] <= x[1] && x[2] <= x[3]) out.pf.lu[k] = x.slice(); }
   }
   /* cl (v240): je Notiz aus einem Plan von Claude { d Tag des Plans, x Text, wie Claude ihn zuletzt schrieb }, auch nachdem sie abgehakt oder gelöscht ist:
@@ -5930,6 +5934,19 @@ function luMerken() {
   const v = luVon(auf); if (JSON.stringify(N.pf.lu[tk]) === JSON.stringify(v)) return;
   const p = { pf: { lu: {} } }; p.pf.lu[tk] = v; ndoc.patch(p);
 }
+/* Verlauf je Woche (v242, sein Wort 9.12.: „das alles tracken, immer Woche für Woche, was geschafft, was nicht, damit man später nach Monaten/Jahren Statistik hat, wo man hinterherhängt“):
+   N.pf.wo[Montag] = { w gewichteter Stand 0–1, l je Pflicht { id, t Name, p Prio, v Stand }, b Tag der Rechnung }. Diese Woche wird laufend nachgezogen; die vergangene
+   genau einmal nach ihrem Ende, wenn es sie schon gibt (b noch in ihr: Sonntagabend fehlte sonst, wenn er die App erst Montag öffnet; Lernuhr und Haken liegen 14 Tage vor), danach bleibt sie,
+   wie sie war (später Erledigtes ändert alte Wochen nicht). Ohne Pflichten in einer Woche kein Eintrag. */
+const woEintrag = (st, b) => ({ w: Math.round(st.wert * 1000) / 1000, b, l: st.teile.map(q => ({ id: q.id, t: q.t, p: q.p, v: Math.round(q.v * 1000) / 1000 })) });
+function woMerken() {
+  if (!istAn('heute')) return;
+  const tk = todayKey(), mo = keyOf(monOf(parseKey(tk))), vor = keyOf(addDays(parseKey(mo), -7)), p = { pf: { wo: {} } }, alt = N.pf.wo[vor];
+  const neu = [[mo, pfWoche()]]; if (alt && alt.b < mo) neu.unshift([vor, pfWoche(vor)]);   // ohne Eintrag (App die Woche nicht offen, oder vor v242) keine nachträgliche Woche: Sie stünde ohne Lernuhr fälschlich auf 0 %
+  neu.forEach(([k, st]) => { if (!st.teile.length) return; const e = woEintrag(st, tk), a = N.pf.wo[k];
+    if (!a || JSON.stringify(Object.assign({}, a, { b: tk })) !== JSON.stringify(e) || (k === vor && a.b < mo)) p.pf.wo[k] = e; });
+  if (Object.keys(p.pf.wo).length) ndoc.patch(p);
+}
 /* Erledigte Notiz zählt an Tag t: abgehakt an t; heute nur fällige (Deadline bis t), für die Woche alle mit Deadline bis Sonntag */
 const ndErl = (id, t, bis) => N.pf.nd[id] === t && !N.notes[id] && (!N.pf.nf[id] || N.pf.nf[id] <= bis);
 /* Stand von heute: teile je Pflicht { id, t, a, p Prio, v 0 bis 1, dazu n erledigt von g, wo gezählt wird; hand = zum Abhaken }, wert der gewichtete Schnitt, fertig = alles voll.
@@ -5971,9 +5988,9 @@ function pfSchnitt(teile) {
 /* Stand der Woche (Montag bis Sonntag, auch die kommenden Tage zählen mit: „wie viel der Woche geschafft ist“):
    Uni und Promotion: Lernuhr der Tage bis heute (gemerkt in N.pf.lu, heute frisch) plus ihre Notizen mit Deadline bis Sonntag (erledigt diese Woche oder offen, auch überfällige).
    Ohne beides von Hand: abgehakte Tage von den Tagen, an denen sie gilt. To-dos: die übrigen Notizen ebenso. Sport und Eigene: Tage mit Sport bzw. abgehakt von den Tagen, an denen sie gelten. */
-function pfWoche() {
-  const tk = todayKey(), mo = monOf(parseKey(tk)), so = sonntag(tk), tage = [0, 1, 2, 3, 4, 5, 6].map(i => keyOf(addDays(mo, i))), bis = tage.filter(t => t <= tk);
-  const lern = lpHeute(tk) || bis.some(t => N.pf.lu[t]);
+function pfWoche(ref) {   // ref: ein Tag der Woche (ohne: diese Woche); für vergangene Wochen (Verlauf, woMerken) zählen alle sieben Tage
+  const tk = todayKey(), mo = monOf(parseKey(ref || tk)), so = sonntag(ref || tk), tage = [0, 1, 2, 3, 4, 5, 6].map(i => keyOf(addDays(mo, i))), bis = tage.filter(t => t <= tk);
+  const lern = (tage.indexOf(tk) >= 0 && lpHeute(tk)) || bis.some(t => N.pf.lu[t]);
   const luTag = t => t === tk && lpHeute(tk) ? luVon(lpHeute(tk)) : N.pf.lu[t] || [0, 0, 0, 0];
   const plan = x => tage.filter(t => x.w & (1 << wd(parseKey(t))));
   const kGilt = {}; pfListe().forEach(x => { if ((x.a === 'uni' || x.a === 'prom') && plan(x).length) kGilt[x.a] = 1; });
@@ -6024,22 +6041,23 @@ function faellig() {
 }
 /* Karte auf Heute: Leisten Heute und Woche, je Bereich ein Abschnitt in seiner Farbe (Breite nach Gewicht), darunter die Bereiche als Punkte und „Fällig anzeigen“.
    Jeder Abschnitt wächst beim Zeichnen vom letzten Stand auf den neuen (pfAlt; beim ersten Mal von null), mit „Bewegung reduzieren“ steht er gleich da. */
-const PF_FARBE = a => a === 'uni' || a === 'prom' || a === 'sport' || a === 'todo' ? a : 'eig';
+const PF_FARBE = a => a === 'uni' || a === 'prom' || a === 'sport' || a === 'todo' || a === 'woche' ? a : 'eig';
 let pfAlt = {};
 function pfLeiste(name, st, k, alt) {
-  const pz = Math.round(st.wert * 100), fertig = st.fertig && k === 'h';
+  const pz = Math.round(st.wert * 100), fertig = st.fertig;   // Woche (v242, sein Wort: „will nur sehen, ob 100 % Wochensoll geschafft“): eine Leiste, voll = grün mit Haken
   return '<button type="button" class="pf-r' + (fertig ? ' fertig' : '') + '" data-h="fa" data-z="' + k + '" aria-label="' + name + ' ' + (fertig ? 'alles erledigt' : pz + ' Prozent') + ', fällige Aufgaben zeigen">' +
     '<span class="pf-k"><span class="pf-t">' + name + '</span><span class="pf-z">' + (fertig ? CHECK : pz + ' %') + '</span></span><span class="pf-l">' +
-    st.teile.map(q => { const f = alt ? (alt[k + q.id] != null ? alt[k + q.id] : 0) : q.v; pfAlt[k + q.id] = q.v;
+    (k === 'w' ? [{ id: 'woche', t: name, p: 3, v: st.wert, a: 'woche' }] : st.teile).map(q => { const f = alt ? (alt[k + q.id] != null ? alt[k + q.id] : 0) : q.v; pfAlt[k + q.id] = q.v;
       return '<i class="pf-s c-' + PF_FARBE(q.a) + (q.v >= 1 ? ' an' : '') + '" data-v="' + esc(q.id) + '" data-t="' + esc(q.t) + '"' + (q.g != null ? ' data-ng="' + q.n + '/' + q.g + '"' : '') + ' style="flex:' + pfGew(q.p) + '"><b data-f="' + q.v + '" style="--f:' + f + '"></b></i>'; }).join('') + '</span></button>';
 }
 function pfHTML() {
+  woMerken();   // v242: Verlauf je Woche bei jedem Zeichnen nachziehen (speichert nur, wenn sich etwas geändert hat; zeichnet nicht neu)
   const h = pfStand(), w = pfWoche(); if (!h.teile.length && !w.teile.length) return '';
   const alt = ruhig() ? null : pfAlt; pfAlt = {};
   const fa = faellig(), zahl = fa.heute.filter(e => !e.an).length + fa.woche.length, namen = [];
-  pfListe().forEach(x => { if ((h.teile.concat(w.teile)).some(q => q.id === x.id)) namen.push('<span><i class="c-' + PF_FARBE(x.a) + '"></i>' + esc(x.t) + '</span>'); });
-  return '<section class="pf' + (h.fertig ? ' fertig' : '') + '" aria-label="Fortschritt">' + (h.teile.length ? pfLeiste('Heute', h, 'h', alt) : '') + (w.teile.length ? pfLeiste('Woche', w, 'w', alt) : '') +
-    '<div class="pf-leg">' + namen.join('') + '</div>' +
+  pfListe().forEach(x => { if (h.teile.some(q => q.id === x.id)) namen.push('<span><i class="c-' + PF_FARBE(x.a) + '"></i>' + esc(x.t) + '</span>'); });
+  return '<section class="pf' + (h.fertig ? ' fertig' : '') + '" aria-label="Fortschritt">' + (h.teile.length ? pfLeiste('Heute', h, 'h', alt) + '<div class="pf-leg">' + namen.join('') + '</div>' : '') +   // Punkte nur für die Abschnitte von Heute, deshalb direkt darunter
+    (w.teile.length ? pfLeiste('Woche', w, 'w', alt) : '') +
     '<button type="button" class="pf-f" data-h="fa"><span>Fällig anzeigen</span><small>' + (zahl || '') + '</small>' + CHEV(1) + '</button></section>';
 }
 function pfLos(el) {
@@ -8070,7 +8088,8 @@ function svHeute() {
     const st = pfStand(), wo = pfWoche(), teil = q => Object.assign({ name: q.t, prio: q.p, art: q.hand ? 'von Hand' : q.a === 'todo' ? 'fällige Notizen' : q.a === 'sport' ? 'Gym oder Lauf' : 'Lernuhr und Notizen' },
       q.g != null ? { erledigt: q.n, von: q.g } : { erledigt: q.v >= 1 });
     /* v242: Prio je Bereich (1 Uni, 2 Sport und Promotion, 3 Rest; gewichtet 3, 2, 1) und die Woche Montag bis Sonntag */
-    o.pflichten = { erledigt_prozent: Math.round(st.wert * 100), teile: st.teile.map(teil), woche: { erledigt_prozent: Math.round(wo.wert * 100), teile: wo.teile.map(q => ({ name: q.t, prio: q.p, prozent: Math.round(q.v * 100) })) } };
+    o.pflichten = { erledigt_prozent: Math.round(st.wert * 100), teile: st.teile.map(teil), woche: { erledigt_prozent: Math.round(wo.wert * 100), teile: wo.teile.map(q => ({ name: q.t, prio: q.p, prozent: Math.round(q.v * 100) })) },
+      verlauf: Object.keys(N.pf.wo).filter(k => N.pf.wo[k]).sort().slice(-12).map(k => ({ montag: k, erledigt_prozent: Math.round(N.pf.wo[k].w * 100), teile: N.pf.wo[k].l.map(q => ({ name: q.t, prio: q.p, prozent: Math.round(q.v * 100) })) })) };
   }
   if (istAn('routinen')) {
     const l = noteList().sort((a, b) => (a.d ? 0 : 1) - (b.d ? 0 : 1) || (a.d || '').localeCompare(b.d || '') || (a.c || 0) - (b.c || 0)), nd = N.pf.nd;
@@ -8164,7 +8183,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
 setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
 
 loadLocal();
-luMerken();   // v242: Lernuhr von heute für die Woche (falls sie gestern Abend kam und heute noch nichts Neues)
+luMerken(); woMerken();   // v242: Lernuhr von heute für die Woche (falls sie gestern Abend kam und heute noch nichts Neues)
 /* Seine Pläne und ihre Übungen stehen in der App selbst (Block start-gym, geschrieben von tests/historie.js) und werden einmal je Stand eingelesen:
    Er wollte nichts von Hand einlesen müssen (24.11.). Von v89 bis v111 standen dort auch seine Einheiten seit 2022; seit v112 nicht mehr.
    Gleiche Übungen und Pläne werden ergänzt, nicht verdoppelt. Der Merker takt.start trägt den eingelesenen Stand: Löscht oder ändert er danach etwas, kommt es nicht zurück.
