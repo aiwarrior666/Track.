@@ -42,7 +42,7 @@ lauf(async () => {
     gleich('Schlafspanne', await text(page, '#v-gewicht .nw-zeit'), '23:30–07:00 · 7 h 10 min Schlaf');
     gleich('Kacheln: HRV tief rot, SpO2 im Bereich, Puls hoch rot, Temperatur rot, Atemfrequenz tief grün', await kacheln(page), 'nv:aus no:ok nh:aus nt:aus nr:gut');
     gleich('Werte: Schnitt der Nacht, Temperatur als Abweichung', await page.$$eval('#v-gewicht .nw b', l => l.map(b => b.textContent)), ['38ms', '96,2%', '60/min', '+0,7°C', '12,0/min']);
-    gleich('Wortlaut unten in der Kachel', await text(page, '#v-gewicht .nw[data-v="nv"] .nw-s'), 'unter deinem Bereich');
+    gleich('Wortlaut unten in der Kachel', await text(page, '#v-gewicht .nw[data-v="nv"] .nw-s'), 'tiefer als sonst');
     p.ok('vor ist zu, zurück offen', await page.evaluate(() => document.querySelector('#v-gewicht [data-g="next"]').disabled && !document.querySelector('#v-gewicht [data-g="prev"]').disabled));
     await page.click('#v-gewicht [data-g="prev"]'); await page.waitForTimeout(80);
     gleich('zurück: die Nacht davor, alles im Bereich', [await text(page, '#v-gewicht .mnav b'), await kacheln(page)], ['Nacht zum Di., 8. Dez.', 'nv:ok no:ok nh:ok nt:ok nr:ok']);

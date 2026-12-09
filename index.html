@@ -529,7 +529,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw:active{transform:scale(.98)}
 .nw-n{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
 .nw-n::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pc);box-shadow:0 0 6px color-mix(in srgb,var(--pg) 60%,transparent)}
-.nw b{font-family:var(--mono);font-weight:400;font-size:28px;letter-spacing:-.01em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
+.nw b{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
 .nw b small{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted);margin-left:4px;word-spacing:normal}
 .nw-b{position:relative;display:block;height:4px;border-radius:2px;background:var(--fill);margin:4px 0 2px}
 .nw-b i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--pc);opacity:.45}
@@ -539,6 +539,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw-s{font-size:12.5px;color:var(--muted)}
 .nw.aus .nw-s,.nw.aus b{color:var(--danger)} .nw.gut .nw-s{color:var(--good)}
 .nk-card{padding:10px 8px 4px}
+.nk-card + .figs{margin-top:10px}
 .nk{display:block;width:100%;height:auto;overflow:visible}
 .nk-band{fill:var(--pg);opacity:.12}
 .nk-l{fill:none;stroke:var(--pg);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--pg) 60%,transparent))}
@@ -7668,7 +7669,7 @@ function hPost(o) { try { HUELLE.postMessage(o); } catch (e) {} }
    Die Kurve einer Nacht holt die App erst beim Öffnen (Nachricht nacht, Antwort TrackHuelle.nacht) und hält sie nur im Speicher: Health hat sie ohnehin. */
 const NW = [   // k Schlüssel in T.kp, n Name, u Einheit, d Nachkommastellen, r Richtung (1 höher gut, −1 tiefer gut, 0 beides auffällig), min halbe Mindestbreite des Bereichs, c Kurve in der Antwort, f Farbe
   { k: 'nv', n: 'HRV', u: 'ms', d: 0, r: 1, min: 6, c: 'hv', f: 'uni' },
-  { k: 'no', n: 'SpO2', u: '%', d: 1, r: 1, min: 1, c: 'o2', f: 'eig' },
+  { k: 'no', n: 'SpO₂', u: '%', d: 1, r: 1, min: 1, c: 'o2', f: 'eig' },
   { k: 'nh', n: 'Ruhepuls', u: '/min', d: 0, r: -1, min: 3, c: 'hr', f: 'todo' },
   { k: 'nt', n: 'Temperatur', u: '°C', d: 1, r: 0, min: 0.3, c: '', f: 'prom' },
   { k: 'nr', n: 'Atemfrequenz', u: '/min', d: 1, r: -1, min: 0.8, c: 'rr', f: 'sport' }];
@@ -7687,9 +7688,9 @@ function nBasis(k, tag) {
 }
 function nStatus(w, v, b) {
   if (b.m == null) { const rest = 7 - b.n; return { t: 'Bereich in ' + rest + (rest === 1 ? ' Nacht' : ' Nächten'), c: 'kal' }; }
-  if (v > b.hi) return { t: 'über deinem Bereich', c: w.r > 0 ? 'gut' : 'aus' };
-  if (v < b.lo) return { t: 'unter deinem Bereich', c: w.r < 0 ? 'gut' : 'aus' };
-  return { t: 'in deinem Bereich', c: '' };
+  if (v > b.hi) return { t: 'höher als sonst', c: w.r > 0 ? 'gut' : 'aus' };
+  if (v < b.lo) return { t: 'tiefer als sonst', c: w.r < 0 ? 'gut' : 'aus' };
+  return { t: 'wie sonst', c: '' };
 }
 /* Wert einer Kachel: Temperatur als Abweichung (sobald es einen Bereich gibt), sonst der Schnitt der Nacht */
 const nWert = (w, v, b) => w.k === 'nt' && b.m != null ? [(v - b.m >= 0.05 ? '+' : v - b.m <= -0.05 ? '−' : '±') + kg(Math.abs(v - b.m), 1), '°C'] : [nZahl(w, v), w.u];
