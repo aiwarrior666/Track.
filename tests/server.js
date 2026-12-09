@@ -48,7 +48,7 @@ lauf(async () => {
     p.ok('heute: keine Finanzen', !/haushalt|budget|konto/i.test(m.docs['track-heute']));
     gleich('Gym: je Einheit eine Zeile, Körpergewicht kenntlich, Puls der Uhr', o['track-gym'].einheiten, [['2026-12-07', 'Torso A', 60, 128, [['Bankdrücken', '80×8 82,5×7'], ['Dips (Körpergewicht +)', '10×9']]]]);
     gleich('Läufe: je Lauf eine Zeile', o['track-laeufe'].laeufe, [['2026-12-08', 5, 25, '5:00', 150, 'Zone 2', '']]);
-    gleich('Körper: je Tag eine Zeile von Anfang an', o['track-koerper'].tage, [['2026-12-01', 88.5, null, null, null, 52.5, null, null, null, null, null, null, null, null, null, null], ['2026-12-08', 88.1, 7.5, 51, 53, null, null, null, null, null, null, null, null, null, null, null]]);
+    gleich('Körper: je Tag eine Zeile von Anfang an', o['track-koerper'].tage, [['2026-12-01', 88.5, null, null, null, 52.5, null, null, null, null, null, null, null, null, null, null, null, null], ['2026-12-08', 88.1, 7.5, 51, 53, null, null, null, null, null, null, null, null, null, null, null, null, null]]);
     /* Schlaf, HRV, Ruhepuls aus Health (3.5): ergänzen, ohne Gespeichertes zu löschen */
     await page.evaluate(() => window.TrackHuelle.form({ kp: [{ d: '2026-12-09', sl: 405, hv: 60.4, rp: 50 }, { d: '2026-12-08', hv: 55 }, { d: 'kaputt', sl: 3 }, { d: '2026-12-07', sl: 99999 }] })); await kurz(page);
     gleich('Körper aus Health gespeichert, ergänzt statt ersetzt', (await gespeichert(page)).T.kp, { '2026-12-08': { sl: 450, hv: 55, rp: 53 }, '2026-12-09': { sl: 405, hv: 60, rp: 50 } });
