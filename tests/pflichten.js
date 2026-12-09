@@ -378,5 +378,35 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 11. Wochenplan (v251, sein Wort 9.12.: „Sport nicht an allen 7 Tagen, wir planen sonntags für die nächste Woche“): track-plan trägt woche.tage, Sport gilt in der Woche nur an den Tagen,
+     die Woche zählt Tage mit Sport von den geplanten. Mo Lauf, Mi Gym; Sport sonst täglich */
+  {
+    const PF = { l: { uni: { t: 'Uni', w: 127, a: 'uni', o: 0 }, sport: { t: 'Sport', w: 127, a: 'sport', o: 1 } } };
+    const d = Object.assign(leer({ pf: PF }), { K: { ex: { b: { n: 'Bank' } }, log: { [TK]: { b: [[80, 8]] } } }, T: { runs: { r1: { d: '2026-12-07', m: 5000, s: 1500 } }, hk: {}, vo: {}, kp: {} } });
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: d });
+    const woSport = async () => (await zahl(page, 'w')).replace(/\s/g, '');   // Uni von Hand, nicht abgehakt (0): Woche = Sport × 2 ÷ 5
+    gleich('ohne Plan: Sport 2 von 7 Tagen (2/7 × 2 ÷ 5 = 11 %)', await woSport(), '11%');
+    const plan = woche => page.evaluate(w => window.TrackHuelle.plan({ verbunden: true, status: 200, doc: { name: 'track-plan', geaendert: 1, inhalt: { tag: '2026-12-09', aufgaben: [], woche: w } } }), woche);
+    await plan({ montag: '2026-12-07', tage: { sport: ['Mo', 'Mittwoch', 'fr', 'Sa'] } }); await kurz(page);
+    gleich('gespeichert je Woche als Tage-Bits', JSON.stringify((await gespeichert(page)).N.pf.ww), JSON.stringify({ '2026-12-07': { sport: 1 | 4 | 16 | 32 } }));
+    gleich('Woche: Sport 2 von 4 geplanten Tagen (1/2 × 2 ÷ 5 = 20 %)', await woSport(), '20%');
+    await plan({ montag: '2026-11-30', tage: { sport: ['Mo'] } }); await kurz(page);
+    p.ok('eine vergangene Woche nimmt die App nicht an', !(await gespeichert(page)).N.pf.ww['2026-11-30']);
+    await plan({ montag: '2026-12-14', tage: { Sport: ['Di', 'Do'] } }); await kurz(page);
+    await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: true, status: 404 }));
+    await page.evaluate(() => window.TrackHuelle.info({ app: '3.8', server: { t: 0, s: 0 } }));
+    await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: true, status: 404 }));
+    await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
+    const h = await page.evaluate(() => JSON.parse(window.__post.filter(x => x.art === 'server').pop().docs['track-heute']));
+    gleich('Server: Sport der Woche 50 %', JSON.stringify(h.pflichten.woche.teile.find(q => q.name === 'Sport')), JSON.stringify({ name: 'Sport', prio: 2, prozent: 50 }));
+    gleich('Server: Plan dieser und der nächsten Woche', JSON.stringify([h.pflichten.woche.plan, h.pflichten.woche.plan_naechste_woche]), JSON.stringify([{ Sport: 'Mo, Mi, Fr, Sa' }, { Sport: 'Di, Do' }]));
+    await einstSeite(page, 'heute');
+    gleich('Einstellungen: Hinweis auf den Plan dieser Woche', await text(page, '#es-body .pf-plan'), 'Diese Woche nach Plan: Mo, Mi, Fr, Sa');
+    await plan({ montag: '2026-12-07', tage: { sport: [] } }); await kurz(page);
+    gleich('leere Liste nimmt den Plan zurück: wieder 2 von 7', await woSport(), '11%');
+    p.ok('keine Fehler', !fehler.length, fehler.join('\n'));
+    await browser.close();
+  }
+
   p.ende();
 });
