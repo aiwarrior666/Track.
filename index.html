@@ -537,7 +537,11 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw b{grid-area:b;align-self:center;font-family:var(--mono);font-weight:400;font-size:28px;letter-spacing:-.02em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.05}
 .nw b small{font-family:var(--body);font-size:12.5px;font-weight:500;color:var(--muted);margin-left:5px;letter-spacing:0;word-spacing:normal}
 .nw-b{position:relative;display:block;height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:9px 0 2px}
-.nw-b i{position:absolute;top:-1px;height:3px;border-radius:1.5px;background:linear-gradient(90deg,var(--pg),var(--pc2,var(--pg)));opacity:.55}
+.nw-b i{position:absolute;top:-1px;height:4px;border-radius:2px;background:var(--pg)}
+/* v246: Spur mit Sinn wie die Linien im Blatt: im eigenen Bereich die Farbe des Werts, außerhalb weich in die kräftigere zweite Farbe */
+.nw-b[style*="--lo"]{height:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--pc2,var(--pg)) 70%,transparent) 0%,color-mix(in srgb,var(--pg) 45%,transparent) var(--lo),color-mix(in srgb,var(--pg) 45%,transparent) var(--hi),color-mix(in srgb,var(--pc2,var(--pg)) 70%,transparent) 100%)}
+.nw:not(.aus):not(.gut) b{color:color-mix(in srgb,var(--pg) 78%,#0B1220)}   /* hell etwas dunkler, sonst liest sich Cyan auf Weiß schlecht */
+@media (prefers-color-scheme:dark){.nw:not(.aus):not(.gut) b{color:var(--pg)}}
 .nw-b em{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--ink) 35%,transparent)}
 .nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--danger) 60%,transparent)}
 .nw.gut .nw-b em{background:var(--good);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--good) 60%,transparent)}
@@ -577,7 +581,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 #ng-body .figs + .note{margin-top:8px}
 .nk-bd{stroke-width:.75;opacity:.6;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
 .nk-p{fill:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
-.nk-a{fill:var(--danger);stroke:none}
+.nk-a{stroke:var(--surface-solid,var(--bg));stroke-width:2;vector-effect:non-scaling-stroke}   /* Farbe am Punkt: die zweite des Werts (v246) */
 /* Schlafphasen (v242): Farben je Phase wie Apple Health und Whoop sie ordnen (wach warm, REM hell, Kern blau, Tief violett). Stücke als scharfe Blöcke (Rundung 2) mit dem Schein der Graphen,
    keine Kapseln (die mag er nicht); Wechsel als Haarlinie; Anteile als eine 3-px-Linie aus Stücken wie der Fortschritt */
 :root{--ph0:#FB923C;--ph1:#22D3EE;--ph2:#3B82F6;--ph3:#8B5CF6}
@@ -2013,7 +2017,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v245</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v246</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -7757,7 +7761,8 @@ const nWert = (w, v, b) => w.k === 'nt' && b.m != null ? [(v - b.m >= 0.05 ? '+'
 function nLeiste(v, b) {
   if (b.m == null) return '<span class="nw-b"></span>';
   const h = (b.hi - b.lo) / 2, a = b.lo - h, e = b.hi + h, pos = x => clamp((x - a) / (e - a), 0, 1) * 100;
-  return '<span class="nw-b"><i style="left:' + pos(b.lo).toFixed(1) + '%;width:' + (pos(b.hi) - pos(b.lo)).toFixed(1) + '%"></i><em style="left:' + pos(v).toFixed(1) + '%"></em></span>';
+  /* v246: --lo/--hi tragen den Bereich für die Spur (CSS .nw-b): außerhalb weich in die kräftigere zweite Farbe */
+  return '<span class="nw-b" style="--lo:' + pos(b.lo).toFixed(1) + '%;--hi:' + pos(b.hi).toFixed(1) + '%"><i style="left:' + pos(b.lo).toFixed(1) + '%;width:' + (pos(b.hi) - pos(b.lo)).toFixed(1) + '%"></i><em style="left:' + pos(v).toFixed(1) + '%"></em></span>';
 }
 /* HRV: als RMSSD (wie Whoop), wo die Nacht sie hat (iOS 27, Series 12: nz, Kurve hz), sonst SDNN (nv, hv); Bereich und Verlauf dann nur aus Nächten mit demselben Maß */
 const nW = (w, tag) => w.k === 'nv' && typeof (T.kp[tag] || {}).nz === 'number' ? Object.assign({}, w, { k: 'nz', c: 'hz' }) : w;
@@ -7842,14 +7847,18 @@ function nSVG(pts, band, aus, w, achse, hl, dom) {
   const xy = pts.map(q => [clamp(X(q[0]), L, VW - R), Y(q[1])]), le = xy[xy.length - 1];
   /* v246 (sein Bild 9.12.: „Linien gehen minimal rechts raus“): Linie bis 3 Einheiten vor die Kante wie beim Gewicht (chartSVG, R 3), nur die Fläche läuft bis an die Kante */
   const RE = VW - 3, line = kurve((dom && xy[0][0] > L + 0.5 ? [[L, xy[0][1]]] : []).concat(xy.map(q => [Math.min(q[0], RE), q[1]]), dom && le[0] < RE - 0.5 ? [[RE, le[1]]] : []));
-  let g = '<defs><linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="' + L + '" y1="0" x2="' + VW + '" y2="0"><stop offset="0" style="stop-color:' + farbe + '"/><stop offset="1" style="stop-color:' + farbe2 + '"/></linearGradient>' +
+  /* v246 (sein Wort 9.12.: „Verlauf mit Sinn … die kräftigere Farbe des Verlaufs für Ausreißer“, Rot war ihm zu hart): Die Farbe hängt am Wert, nicht an der Zeit.
+     Im eigenen Bereich die Farbe des Werts, darüber und darunter weich in die zweite, kräftigere Farbe des Paars. Ohne Bereich eine Farbe. */
+  const yb = band ? [Y(band[1]), Y(band[0])] : null, off = y => clamp((y - T) / (base - T), 0, 1).toFixed(3);
+  const stops = yb ? [[off(yb[0] - 10), farbe2], [off(yb[0] + 2), farbe], [off(yb[1] - 2), farbe], [off(yb[1] + 10), farbe2]] : [[0, farbe], [1, farbe]];
+  let g = '<defs><linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="' + T + '" x2="0" y2="' + base + '">' + stops.map(q => '<stop offset="' + q[0] + '" style="stop-color:' + q[1] + '"/>').join('') + '</linearGradient>' +
     '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.2"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
   for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   /* v245, seine Wahl B 9.12.: der eigene Bereich als zwei feine gestrichelte Linien in der Farbe des Werts statt einer Fläche */
   if (band) [band[0], band[1]].forEach(v => { g += '<line class="nk-bd" style="stroke:' + farbe + '" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>'; });
   if (pts.length > 1) g += '<path class="g-area" style="fill:url(#' + id + 'f)" d="' + line + ' L' + VW + ' ' + f(le[1]) + ' L' + VW + ' ' + base + ' L' + L + ' ' + base + ' Z"/><path class="g-trend" style="stroke:url(#' + id + 'l) ' + farbe + '" d="' + line + '"/>';
   if (hl != null && hl >= 0) g += '<circle class="nk-p" style="stroke:' + farbe2 + '" cx="' + f(xy[hl][0]) + '" cy="' + f(xy[hl][1]) + '" r="3.5"/>';
-  g += aus.map(i => '<circle class="nk-a" cx="' + f(xy[i][0]) + '" cy="' + f(xy[i][1]) + '" r="2.6"/>').join('');
+  g += aus.map(i => '<circle class="nk-a" style="fill:' + farbe2 + '" cx="' + f(xy[i][0]) + '" cy="' + f(xy[i][1]) + '" r="3.4"/>').join('');
   const snap = aus.length ? ' data-snap="' + aus.map(i => f(xy[i][0])).join(',') + '"' : '';   // Tipp in der Nähe eines Ausreißers zeigt ihn (scrubShow)
   let frei = -1e9;   // Beschriftung unten ohne Überlappung (rund 34 Einheiten je Text)
   achse.forEach((q, i) => { const x = X(q[0]), an = i === 0 ? 'start' : i === achse.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x : an === 'end' ? VW - 46 : x - 17;
