@@ -8168,7 +8168,7 @@ function healthForm(o) {
     if (y && Object.keys(y).some(k => y[k] !== alt[k])) kp[q.d] = y; });
   if (Object.keys(kp).length) p.kp = kp;
   const nacht = p.kp && Object.keys(p.kp).some(d => p.kp[d].na);   // v242: Nachtwerte zeigt Gesundheit
-  const neu = () => { if (nacht) { renderWeight(); if (!$('#v-heute').hidden && hMode === 'day') renderHome(); } };   // v243: die Erholung auf Heute hängt an der Nacht
+  const neu = () => { if (nacht) { renderWeight(); if (!$('#v-heute').hidden && hMode === 'day') renderHome(); svNaechteHolen(); } };   // v243: die Erholung auf Heute hängt an der Nacht
   if (p.kp && !p.vo && p.rp == null) { tdoc.patch(p); neu(); return; }   // nur Körperwerte: Cardio zeigt sie nicht
   if (Object.keys(p).length) { tdoc.patch(p); renderTraining(); neu(); }
 }
@@ -8466,7 +8466,7 @@ if (HUELLE) window.TrackHuelle = {
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
     if ((kr === 'an' || kr === 'fehlt' || kr === 'nein') && kr !== kal.recht) { kal.recht = kr; if (kr !== 'an') kal.liste = []; kalMerk(); kalNeu(); }
-    sGemeldet(); hPaint(); renderTraining(); hTr(); hPause(); detailsFragen(true);
+    sGemeldet(); hPaint(); renderTraining(); hTr(); hPause(); detailsFragen(true); svNaechteHolen();
     if (JSON.stringify(hInfo.sicherung) + ablaufDue() !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
     if (hInfo.health === 'an' && hGwAlt !== 'an') { hGwAlt = 'an'; hSoon(); }   // Health ist jetzt verbunden: die Gewichte gleich mitschicken
     const s = hInfo.sicherung, tk = todayKey();
@@ -8500,7 +8500,7 @@ if (HUELLE) window.TrackHuelle = {
   },
   /* Der Kalender hat einen Termin nicht angenommen: Grund im Wortlaut, einige Sekunden lang */
   terminFehler(t) { melde('Termin nicht gespeichert: ' + String(t).slice(0, 140)); },
-  lernplan(o) { lpNeu(o); },
+  lernplan(o) { lpNeu(o); svNaechteHolen(); },   // v248: erst mit verbundenem Schlüssel holt die App die Nächte für den Server
   /* Server (v240, iPhone-App ab 3.5): plan = „track-plan“ von Claude (wie lernplan); hochladen = die App wird verlassen, die Dokumente gehen hinaus; hochgeladen = Ergebnis des Hochladens */
   plan(o) { planNeu(o); },
   hochladen() { svSenden(); },
@@ -8543,8 +8543,17 @@ function svEinheit(d) {
     kDay(d).map(x => [K.ex[x.id].n + (K.ex[x.id].bw ? ' (Körpergewicht +)' : ''), x.sets.map(s => kgn(s[0]) + '×' + s[1]).join(' ')])];
 }
 const svGymTage = () => Object.keys(K.log || {}).filter(d => kDay(d).length).sort();
+/* Pläne (v248, sein Wort 9.12.: „Gym-Pläne dazu“): je Einheit des Plans in seiner Reihenfolge die Übungen mit Sätzen, Bereich der Wiederholungen, Drop- und Supersatz
+   und, solange die Empfehlung an ist, die Vorgabe fürs nächste Mal (dieselbe wie im Training, liveSets) */
+function svPlaene() {
+  const plans = kPlans(); if (!plans.length) return null;
+  const r = planRunde(plans), an = empAn();
+  return { name: K.pn || 'Plan', naechste_einheit: r.next >= 0 && plans[r.next] ? plans[r.next].n : 'Runde geschafft', einheiten: plans.map(pl => ({ name: pl.n,
+    uebungen: pl.items.map(it => Object.assign({ name: K.ex[it.id].n + (K.ex[it.id].bw ? ' (Körpergewicht +)' : ''), saetze: it.sets, wdh: exVon(it.id) + '–' + exBis(it.id) }, it.dr ? { dropsatz: true } : {}, it.su ? { supersatz_mit_naechster: true } : {},
+      an && kHist(it.id).length ? { naechstes_mal: liveSets(it.id, it.sets, it.dr).map(x => (x.w || '0') + '×' + x.r).join(' ') } : {})) })) };
+}
 function svGym() {
-  return { v: 1, was: 'Gym-Einheiten von Anfang an, je Einheit eine Zeile', spalten: ['tag', 'einheit', 'minuten', 'puls', 'uebungen [name, saetze kg×wdh]'], einheiten: svGymTage().map(svEinheit),
+  return { v: 1, was: 'Gym-Einheiten von Anfang an, je Einheit eine Zeile; plaene: seine Einheiten mit Übungen und der Vorgabe fürs nächste Mal', spalten: ['tag', 'einheit', 'minuten', 'puls', 'uebungen [name, saetze kg×wdh]'], einheiten: svGymTage().map(svEinheit), plaene: svPlaene(),
     kraft_je_kg: (j => j && { was: 'Kraft geteilt durch Körpergewicht, heute gegen einen Monat davor (Stand der 30 Tage, ohne Übungen mit eigenem Körper)', prozent: svR(j.p * 100, 1), kraft_prozent: svR(j.kraft * 100, 1), gewicht_prozent: svR(j.kg * 100, 1), uebungen: j.n })((t => kraftJeKg(t, monatVor(t)))(todayKey())) || null };   // v242
 }
 const ART_LAUF = { z2: 'Zone 2', is: 'Intervall/Schwelle' };
@@ -8564,6 +8573,30 @@ function svKoerper() {
   return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk)',
     spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms', 'erholung_prozent', 'whoop_recovery_prozent'],
     tage: tage.map(svKTag).map(z => istAn('gewicht') ? z : z.slice(0, 1).concat([null], z.slice(2))).filter(z => z.slice(1).some(v => v != null)) };
+}
+/* Kurven der Nacht (v248, sein Wort 9.12.: „Nachtkurven“; „Server und Gedächtnis maximal schnell“): je Nacht ein eigenes kleines Dokument „track-nacht-JJJJ-MM-TT“,
+   damit Claude nur die Nacht liest, um die es geht (rund 3 KB). Kurven in 5-Minuten-Stücken (Schnitt je Stück), Phasen als Spannen mit Uhrzeit, dazu die Erholung mit ihren Teilen.
+   Health hält die Messungen; die Web-App kennt eine Nacht nur, solange sie im Speicher ist (NK). Darum holt sie die letzten drei Nächte von selbst (svNaechteHolen), sobald der Server
+   verbunden ist; die iPhone-App behält jedes Dokument und lädt es nur bei Änderung hoch, ältere Nächte bleiben auf dem Server so stehen. */
+const SV_K = [['hr', 'puls', 0], ['hv', 'hrv_sdnn_ms', 0], ['hz', 'hrv_rmssd_ms', 0], ['o2', 'spo2_prozent', 1], ['rr', 'atemfrequenz', 1]];
+function svNacht(tag) {
+  const k = NK[tag], x = T.kp[tag]; if (!k || k === 'lädt' || !x || !x.na) return null;
+  const a = x.na, st = 3e5, n = Math.ceil((x.nb - a) / st), b = {};
+  SV_K.forEach(([q], j) => (k[q] || []).forEach(p => { const i = Math.floor((p[0] - a) / st); if (i < 0 || i >= n) return; const z = b[i] = b[i] || SV_K.map(() => [0, 0]); z[j][0] += p[1]; z[j][1]++; }));
+  const zeilen = Object.keys(b).map(Number).sort((p, q) => p - q).map(i => [nUhr(a + i * st)].concat(b[i].map((z, j) => z[1] ? svR(z[0] / z[1], SV_K[j][2]) : null)));
+  const nutzt = SV_K.map((q, j) => zeilen.some(z => z[j + 1] != null)), spalten = ['zeit'].concat(SV_K.map(q => q[1]).filter((q, j) => nutzt[j]));
+  const ph = []; (k.ph || []).forEach(q => { const l = ph[ph.length - 1]; if (l && l[2] === q[2] && q[0] - l[1] < 6e4) l[1] = q[1]; else ph.push([q[0], q[1], q[2]]); });
+  const er = erTeile(tag), o = { v: 1, was: 'Eine Nacht aus Apple Health: Kurven als Schnitt je 5 Minuten, Phasen als Spannen; Werte der Nacht stehen auch in track-koerper', tag, schlaf: nUhr(x.na) + '–' + nUhr(x.nb) };
+  if (ph.length) o.phasen = ph.map(q => [nUhr(q[0]), nUhr(q[1]), PH[q[2]]]);
+  if (zeilen.length) o.kurven = { spalten, zeilen: zeilen.map(z => z.filter((v, j) => !j || nutzt[j - 1])) };
+  if (er && er.teile) o.erholung = Object.assign({ prozent: erSv(tag) }, typeof T.wr[tag] === 'number' ? { whoop: T.wr[tag] } : {},
+    { teile: er.teile.map(t => ({ name: t.q.n, wert: svR(t.v, 1), z: svR(t.z, 2), gewicht: t.q.w })) });
+  return o;
+}
+/* Die letzten drei Nächte von selbst holen, damit ihre Kurven auch ohne Blick auf die Schlaf-Seite auf den Server kommen (einmal je Start der App, nHolen merkt „lädt“) */
+function svNaechteHolen() {
+  if (!HUELLE || !hInfo.server || !lp.v) return;
+  for (let i = 0; i < 3; i++) nHolen(keyOf(addDays(parseKey(todayKey()), -i)));
 }
 function svHeute() {
   const tk = todayKey(), heute = parseKey(tk), o = { v: 1, tag: tk, wochentag: DAYS_LONG[wd(heute)], stand: svZeit(Date.now()), app: $('.ver').textContent };
@@ -8603,7 +8636,7 @@ function svHeute() {
   const vo = Object.keys(T.vo).sort().pop(); if (vo) k.vo2max = { tag: vo, wert: T.vo[vo] };
   if (T.rp) k.ruhepuls_7_tage = T.rp;
   o.koerper = k;
-  o.verlaeufe = ['track-gym', 'track-laeufe', 'track-koerper'];
+  o.verlaeufe = ['track-gym', 'track-laeufe', 'track-koerper', 'track-nacht-JJJJ-MM-TT (je Nacht, Kurven und Phasen)'];
   return o;
 }
 /* Alle Dokumente als Text; ein Verlauf für einen abgeschalteten Bereich fehlt (auf dem Server bleibt dann der letzte Stand). Über 1 MB nimmt der Server nichts an: dann fehlt das Dokument. */
@@ -8611,6 +8644,7 @@ function svDocs() {
   const d = { 'track-heute': svHeute(), 'track-koerper': svKoerper() };
   if (istAn('kraft')) d['track-gym'] = svGym();
   if (istAn('cardio')) d['track-laeufe'] = svLaeufe();
+  Object.keys(NK).filter(isKey).forEach(t => { const n = svNacht(t); if (n) d['track-nacht-' + t] = n; });
   const out = {}, te = new TextEncoder();
   for (const n in d) { const t = JSON.stringify(d[n]); if (te.encode(t).length < 1000000) out[n] = t; }
   return out;

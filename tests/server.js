@@ -56,6 +56,22 @@ lauf(async () => {
     const z = await docs(page);
     gleich('Verläufe ändern sich nur mit den Daten', [z.m.docs['track-gym'] === m.docs['track-gym'], z.m.docs['track-laeufe'] === m.docs['track-laeufe'], z.m.docs['track-koerper'] === m.docs['track-koerper']], [true, true, false]);
     gleich('heute: Körper mit dem neuen Tag', z.o['track-heute'].koerper.tage, [['2026-12-08', 7.5, 55, 53], ['2026-12-09', 6.8, 60, 50]]);
+    /* v248: Gym-Pläne mit Vorgabe fürs nächste Mal */
+    gleich('Gym: Pläne in seiner Reihenfolge mit Sätzen und Bereich', JSON.parse(JSON.stringify(z.o['track-gym'].plaene, (k, v) => k === 'naechstes_mal' ? undefined : v)), { name: 'Plan', naechste_einheit: 'Beine A', einheiten: [
+      { name: 'Torso A', uebungen: [{ name: 'Bankdrücken', saetze: 3, wdh: '8–12' }] }, { name: 'Beine A', uebungen: [{ name: 'Bankdrücken', saetze: 3, wdh: '8–12' }] }] });
+    p.ok('Gym: Vorgabe hat drei Sätze kg×Wdh', /^[\d,]+×\d+ [\d,]+×\d+ [\d,]+×\d+$/.test(z.o['track-gym'].plaene.einheiten[0].uebungen[0].naechstes_mal || ''));
+    /* v248: Nächte holt die App von selbst (die letzten drei), jede Nacht mit Kurven als eigenes Dokument */
+    const na = new Date(2026, 11, 9, 0, 30).getTime(), nb = new Date(2026, 11, 9, 7, 0).getTime();
+    await page.evaluate(o => window.TrackHuelle.form({ kp: [{ d: '2026-12-09', na: o.na, nb: o.nb, nh: 52, no: 96 }, { d: '2026-12-07', na: o.na - 1728e5, nb: o.nb - 1728e5, nh: 54 }] }), { na, nb }); await kurz(page);
+    gleich('Nächte von selbst geholt: heute und vorgestern (gestern ohne Nacht)', await page.evaluate(() => window.__post.filter(x => x.art === 'nacht').map(x => x.tag)), ['2026-12-09', '2026-12-07']);
+    const hr = []; for (let t = na; t <= nb; t += 6e4) hr.push([t, 50 + (t - na < 6e5 ? 10 : 0)]);
+    await page.evaluate(o => window.TrackHuelle.nacht({ tag: '2026-12-09', hr: o.hr, o2: [[o.na + 6e4, 95.5], [o.na + 1.2e5, 96.5]], ph: [[o.na, o.na + 18e5, 2], [o.na + 18e5, o.na + 36e5, 2], [o.na + 36e5, o.nb, 3]] }), { hr, na, nb });
+    await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
+    const nz = await docs(page), nn = nz.o['track-nacht-2026-12-09'];
+    gleich('Nacht: eigenes Dokument, nur die geladene', Object.keys(nz.m.docs).filter(n => n.indexOf('track-nacht') === 0), ['track-nacht-2026-12-09']);
+    gleich('Nacht: Spanne, Phasen zusammengefasst', [nn.tag, nn.schlaf, nn.phasen], ['2026-12-09', '00:30–07:00', [['00:30', '01:30', 'Kern'], ['01:30', '07:00', 'Tief']]]);
+    gleich('Nacht: Kurven je 5 Minuten, nur Spalten mit Werten', [nn.kurven.spalten, nn.kurven.zeilen.length, nn.kurven.zeilen[0], nn.kurven.zeilen[2]], [['zeit', 'puls', 'spo2_prozent'], 78, ['00:30', 60, 96], ['00:40', 50, null]]);
+    p.ok('Nacht: klein (unter 4 KB)', nz.m.docs['track-nacht-2026-12-09'].length < 4000);
     /* Stand in den Einstellungen */
     await einstSeite(page, 'heute');
     p.ok('Einstellungen: Reihe heißt Server', /Server/.test(await text(page, '#es-body')));
