@@ -26,6 +26,10 @@ Auf „plan meinen Tag“ liest Claude in einem Chat am iPhone mit einem Abruf a
 - **Dokumente**: `track-heute` (Pflichten, offene Notizen mit Deadline und Zuordnung, Termine der nächsten 7 Tage, Lernuhr mit Text, Gym mit nächster Einheit, Laufen, Körper der letzten 7 Tage mit Gewicht, VO2max), `track-gym` (je Einheit eine Zeile, Sätze „kg×Wdh“), `track-laeufe` (je Lauf eine Zeile), `track-koerper` (je Tag Gewicht, Schlaf h, HRV ms, Ruhepuls, VO2max; Gewicht und Körperwerte in einem Dokument, ein Abruf weniger). Verläufe ohne Uhrzeit, damit gleicher Inhalt gleicher Text ist; die Hülle lädt nur hoch, wenn sich die Prüfsumme geändert hat.
 - **Hochladen**: Die Web-App schickt die Texte auf `TrackHuelle.hochladen()` (beim Verlassen), die Hülle legt sie ab und lädt hoch (`ios/App/Hochladen.swift`). Die Hintergrund-Aktualisierung trägt nur Schlaf, HRV und Ruhepuls in `track-heute` nach (ohne Web-App; der Rest bleibt vom letzten Verlassen) und lädt Offenes hoch.
 - **Rückweg**: `track-plan` = `{ tag, aufgaben: [{ id, text, k, zeit }] }`, geholt bei jedem Öffnen wie `lernuhr-heute`. Notiz-Kennung `cl` + id, Merker `N.cl` mit Text (solange die Notiz steht, sonst 30 Tage) gegen Doppelte. Seine Hand geht vor: abgehakt oder gelöscht kommt dieselbe Aufgabe (id und Text) nicht wieder, eine neue unter alter id schon; geändert (Text, Deadline, Zuordnung) rührt kein Plan mehr an. Unberührte übernehmen Änderungen eines neuen Plans; fehlen sie darin, verschwinden sie (neuer Plan ersetzt den alten; Claude übernimmt Offenes mit derselben id). Plan für einen vergangenen Tag wird ignoriert. Zeichen: kleiner Funke vor Zuordnung und Deadline.
+- **Ständige Regel** (sein Wort 9.12. abends): Alles, was in Track. dazukommt und Sinn macht, kommt von selbst auf den Server, ohne eigene Nachfrage; in beide Richtungen (was Claude auf dem Server ablegt und Track. braucht, kommt in Track.). Dabei Server und Gedächtnis maximal schnell halten: kleine Dokumente, das Tägliche in `track-heute` (ein Abruf), Großes in eigene Dokumente, die Claude nur bei Bedarf liest.
+- **Gym-Pläne** (v248): `track-gym.plaene` mit Einheiten in seiner Reihenfolge, je Übung Sätze, Bereich, Drop-/Supersatz und `naechstes_mal` (dieselbe Vorgabe wie im Training).
+- **Nächte** (v248): je Nacht `track-nacht-JJJJ-MM-TT` (rund 3 KB): Kurven als Schnitt je 5 Minuten (Puls, HRV SDNN und RMSSD, SpO2, Atemfrequenz), Phasen als Spannen, Erholung mit Teilen und Whoop. Die Web-App holt die letzten drei Nächte von selbst aus Health, sobald der Server verbunden ist; die Hülle behält jedes Dokument, ältere bleiben auf dem Server stehen. Claude liest eine Nacht direkt über den Namen, nicht über die Liste.
+- **Kalender 90 Tage**: baut eine parallele Sitzung (9.12.).
 - **Schlaf und HRV**: je Tag ein Wert (Schlaf = Summe aller Schlafphasen ohne Wach und „im Bett“, Überlappendes einmal, endet nach 18 Uhr = nächster Tag; HRV = SDNN-Mittel des Tages), dazu Ruhepuls je Tag. Beim ersten Mal ein Jahr, danach 14 Tage. Keine Anzeige in Track. (nur für Claude; clean).
 
 ## Schritte
@@ -43,4 +47,4 @@ Auf „plan meinen Tag“ liest Claude in einem Chat am iPhone mit einem Abruf a
 - Finanzen auf dem Server.
 - Automatischer Morgen-Plan und Mitteilungen.
 - CalDAV.
-- Volle Sicherung auf dem Server.
+- Volle Sicherung auf dem Server (offen: seine Wahl offen / verschlüsselt / nicht, gefragt 9.12.).

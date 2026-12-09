@@ -1,4 +1,4 @@
-# Track. – Projektwissen (App-Stand v247)
+# Track. – Projektwissen (App-Stand v248)
 
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand und Log dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
 
@@ -52,6 +52,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - „Erstmal nur merken“: den Wunsch nur in `PROGRESS.md` unter „Gesammelte Wünsche“ eintragen und hochladen, nichts bauen, bis er es sagt.
 - Möglichst immer clean (sein Wort 3.12.): ein Zeichen statt eines Worts, wo er es versteht (Rekord = goldener Pokal); keine Zusatzzeilen, Prozente oder Beschriftungen, die nichts Neues sagen. Im Zweifel weglassen.
 - Aussehen (sein Wort 9.12.: „zeig mir immer 3 Varianten zur Auswahl“): bei jeder Änderung am Aussehen drei Varianten als Bilder mit Beispieldaten zeigen (A, B, C) und seine Wahl abwarten; Bilder im scratchpad.
+- Server (sein Wort 9.12.): Was in Track. dazukommt und Sinn macht, kommt ohne Nachfrage mit auf den Server, und was Claude dort ablegt und Track. braucht, kommt in Track.; Server und Gedächtnis dabei maximal schnell halten (kleine Dokumente, Tägliches in `track-heute`). Plan und Liste: `PLAN-SERVER.md`.
 - Bei einem neuen Teil vorher fragen, wo er liegen soll. Listen, die er selbst geordnet hat, ordnet die App nie um.
 
 ## Testen
@@ -62,7 +63,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 
 ## Veröffentlichen
 - Zu Beginn prüfen, dass der Arbeitsordner auf dem Stand von `main` ist (`git fetch origin main`); sonst zuerst `main` holen.
-- Bei jeder Änderung an `index.html` gemeinsam hochzählen: Cache-Name in `sw.js` (`takt-v246` → `takt-v247`), `<span class="ver">v246</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in der Überschrift dieser Datei. Die Stelle mit `ver` bleibt Zeichen für Zeichen so (keine weitere Klasse, kein Leerzeichen): Daran erkennt die iPhone-App eine neuere Fassung. Reine Änderungen an Markdown-Dateien brauchen keine neue Version.
+- Bei jeder Änderung an `index.html` gemeinsam hochzählen: Cache-Name in `sw.js` (`takt-v247` → `takt-v248`), `<span class="ver">v247</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in der Überschrift dieser Datei. Die Stelle mit `ver` bleibt Zeichen für Zeichen so (keine weitere Klasse, kein Leerzeichen): Daran erkennt die iPhone-App eine neuere Fassung. Reine Änderungen an Markdown-Dateien brauchen keine neue Version.
 - Direkt vor dem Hochzählen noch einmal `git fetch origin main` und die Nummer dort ansehen: Parallele Sitzungen haben schon dieselbe Nummer zweimal vergeben, dann holt sich das iPhone die zweite Fassung nie (Audit 3.12.).
 - Was nach `main` geht, landet auf seinem Handy. Veröffentlichen nach `main` ist dauerhaft erlaubt: alles Neue ohne Nachfrage am Ende eines Pakets (siehe „In Paketen arbeiten“), sobald es fertig und getestet ist; reine Änderungen an den Projektdateien jederzeit. Ausnahme: „erstmal nur merken“. Andere Freigaben gelten nur für die laufende Sitzung.
 - Nach dem Hochladen einmal rund 45 Sekunden warten, dann einmal prüfen: `node tests/live.js`, oder über GitHub, dass der Lauf „pages build and deployment“ für den Commit erfolgreich war. Erst dann die Version nennen.
