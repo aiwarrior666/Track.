@@ -107,5 +107,26 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+
+  /* 4. Series 12: Puls alle 5 Sekunden (5760 Messungen) wird zum Zeichnen zusammengefasst; HRV als RMSSD (nz), wo es sie gibt, mit eigenem Bereich */
+  {
+    const kp = naechte();
+    Object.keys(kp).forEach(d => { if (kp[d].na) kp[d].nz = kp[d].nv + 10; });
+    kp[TK].nz = 70;   // RMSSD dieser Nacht deutlich über dem eigenen (58–62): grün
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: daten(kp) });
+    await bereich(page, 'gewicht');
+    gleich('HRV zeigt RMSSD mit eigenem Bereich', [await text(page, '#v-gewicht .nw[data-v="nv"] b'), await kacheln(page)], ['70ms', 'nv:gut no:ok nh:aus nt:aus nr:gut']);
+    const t0 = kp[TK].na, hr = [], hz = [];
+    for (let i = 0; i < 5760; i++) hr.push([t0 + i * 5000, 55 + Math.sin(i / 300) * 3 + (i % 7 === 0 ? 12 : 0)]);   // regelmäßige Zacken einzelner Messungen
+    for (let i = 0; i < 40; i++) hz.push([t0 + i * 600000, 68 + (i % 5)]);
+    await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr, hv: [[t0, 40]], o2: [], rr: [], hz }); await page.waitForTimeout(80);
+    await page.click('#v-gewicht .nw[data-v="nh"]'); await page.waitForTimeout(120);
+    gleich('5760 Messungen: höchstens 300 Punkte in der Linie, keine roten Punkte durch die Zacken', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); return [s.querySelector('.nk-l').getAttribute('d').split(/[ML]/).length - 1 <= 300, s.querySelectorAll('.nk-a').length]; }), [true, 0]);
+    await page.click('#ng-close'); await page.waitForTimeout(400);
+    await page.click('#v-gewicht .nw[data-v="nv"]'); await page.waitForTimeout(120);
+    gleich('HRV-Blatt: Kurve aus den RMSSD-Messungen (Tief 68, Hoch 72)', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['70ms Ø Nacht', '68ms Tief', '72ms Hoch']);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
   p.ende();
 });

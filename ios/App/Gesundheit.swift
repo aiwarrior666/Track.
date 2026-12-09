@@ -19,7 +19,7 @@ final class Gesundheit {
     /// Welche Arten zuletzt erfragt wurden (2 = ab 2.0 mit Gewicht, 3 = ab 2.8 mit Laufwerten, VO2max und Ruhepuls, 4 = ab 3.5 mit Schlaf und HRV,
     /// 5 = ab 3.8 mit SpO2, Atemfrequenz und Handgelenktemperatur). Kommen neue dazu, fragt iOS einmal nach genau diesen.
     private let gefragt = "health.gefragt"
-    private let artenStand = 5
+    private var artenStand: Int { rmssd == nil ? 5 : 6 }   // 6, sobald iOS die HRV als RMSSD kennt (iOS 27): Dann fragt iOS einmal nach ihr
     /// Ab diesem Stand kennt iOS die Laufwerte (für details)
     private let detailsStand = 3
     /// Körperwerte je Tag (ab 3.5): einmal das ganze letzte Jahr, danach nur noch die letzten 14 Tage. Ab 3.8 ein neuer Merker: Mit den Werten der Nacht kommt das Jahr noch einmal.
@@ -59,8 +59,14 @@ final class Gesundheit {
     private let sauerstoff = HKQuantityType(.oxygenSaturation)            // ab 3.8: SpO2, als Anteil 0–1
     private let atem = HKQuantityType(.respiratoryRate)                   // ab 3.8: Atemzüge pro Minute, misst die Uhr im Schlaf
     private let temperatur = HKQuantityType(.appleSleepingWristTemperature)   // ab 3.8: Handgelenk im Schlaf, ein Wert je Nacht
+    /// ab 3.8: HRV als RMSSD (wie Whoop sie rechnet), neu in iOS 27 mit der Series 12. Über den Namen geholt: So baut die App auch mit einem älteren Xcode, und auf älterem iOS ist sie einfach nil.
+    private let rmssd = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier(rawValue: "HKQuantityTypeIdentifierHeartRateVariabilityRMSSD"))
     private let proMinute = HKUnit.count().unitDivided(by: .minute())
-    private var leseArten: Set<HKObjectType> { [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur] }
+    private var leseArten: Set<HKObjectType> {
+        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur]
+        if let r = rmssd { arten.insert(r) }
+        return arten
+    }
 
     /// Zeigt die Abfrage von Apple („Track. möchte auf Health zugreifen“). iOS zeigt sie nur für Arten, nach denen noch nie gefragt wurde.
     func verbinden(_ fertig: @escaping () -> Void) {
@@ -394,8 +400,9 @@ final class Gesundheit {
         let setze = { (tag: String, k: String, v: Double) in sperre.lock(); s.werte[tag, default: [:]][k] = v; sperre.unlock() }
         let liste = naechte.map { ($0.key, $0.value.0, $0.value.1) }.sorted { $0.1 < $1.1 }
         let seit = HKQuery.predicateForSamples(withStart: beginn, end: nil, options: [])
-        let reihen: [(HKQuantityType, HKUnit, String, Double, ClosedRange<Double>)] = [
+        var reihen: [(HKQuantityType, HKUnit, String, Double, ClosedRange<Double>)] = [
             (hrv, .secondUnit(with: .milli), "nv", 1, 1...400), (sauerstoff, .percent(), "no", 100, 70...100), (atem, proMinute, "nr", 1, 4...40)]
+        if let r = rmssd { reihen.append((r, .secondUnit(with: .milli), "nz", 1, 1...400)) }   // nz: HRV als RMSSD (iOS 27)
         for (art, einheit, k, faktor, bereich) in reihen {
             gruppe.enter()
             lager.execute(HKSampleQuery(sampleType: art, predicate: seit, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, proben, _ in
@@ -437,7 +444,9 @@ final class Gesundheit {
     func nachtKurve(von a: Double, bis b: Double, _ fertig: @escaping ([String: Any]) -> Void) {
         guard zustand == "an", a.isFinite, b.isFinite, b > a, b - a <= 16 * 3600 * 1000 else { return fertig([:]) }
         let fenster = HKQuery.predicateForSamples(withStart: Date(timeIntervalSince1970: a / 1000), end: Date(timeIntervalSince1970: b / 1000), options: [])
-        let reihen: [(HKQuantityType, HKUnit, String, Double)] = [(puls, proMinute, "hr", 1), (hrv, .secondUnit(with: .milli), "hv", 1), (sauerstoff, .percent(), "o2", 100), (atem, proMinute, "rr", 1)]
+        /* Puls bis 8000 Messungen: Die Series 12 misst alle 5 Sekunden, eine Nacht von 8 Stunden sind 5760 (die Web-App fasst sie zum Zeichnen zusammen) */
+        var reihen: [(HKQuantityType, HKUnit, String, Double, Int)] = [(puls, proMinute, "hr", 1, 8000), (hrv, .secondUnit(with: .milli), "hv", 1, 3000), (sauerstoff, .percent(), "o2", 100, 3000), (atem, proMinute, "rr", 1, 3000)]
+        if let r = rmssd { reihen.append((r, .secondUnit(with: .milli), "hz", 1, 3000)) }
         final class Sammlung { var aus: [String: Any] = [:] }
         let s = Sammlung(), gruppe = DispatchGroup(), sperre = NSLock()
         /* ab 3.8: Schlafphasen der Nacht als ph [[Beginn ms, Ende ms, Phase 0 wach, 1 REM, 2 Kern, 3 Tief]] */
@@ -449,9 +458,9 @@ final class Gesundheit {
             sperre.lock(); s.aus["ph"] = ph; sperre.unlock()
             gruppe.leave()
         })
-        for (art, einheit, k, faktor) in reihen {
+        for (art, einheit, k, faktor, grenze) in reihen {
             gruppe.enter()
-            lager.execute(HKSampleQuery(sampleType: art, predicate: fenster, limit: 3000, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in
+            lager.execute(HKSampleQuery(sampleType: art, predicate: fenster, limit: grenze, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in
                 let punkte: [[Double]] = (proben ?? []).compactMap { $0 as? HKQuantitySample }.compactMap { p in
                     let v = p.quantity.doubleValue(for: einheit) * faktor
                     return v.isFinite ? [(p.startDate.timeIntervalSince1970 * 1000).rounded(), (v * 10).rounded() / 10] : nil

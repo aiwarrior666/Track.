@@ -3119,6 +3119,7 @@ function normT(o) {
     if (num(x.na, 1e12, 1e13) && num(x.nb, 1e12, 1e13) && x.nb > x.na && x.nb - x.na <= 16 * 36e5) Object.assign(y, { na: Math.round(x.na), nb: Math.round(x.nb) });
     const z1 = v => Math.round(v * 10) / 10;
     if (num(x.nv, 1, 400)) y.nv = z1(x.nv);
+    if (num(x.nz, 1, 400)) y.nz = z1(x.nz);   // HRV als RMSSD (iOS 27, Series 12)
     if (num(x.nh, 25, 150)) y.nh = z1(x.nh);
     if (num(x.no, 70, 100)) y.no = z1(x.no);
     if (num(x.nr, 4, 40)) y.nr = z1(x.nr);
@@ -7701,7 +7702,7 @@ const nUhr = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pa
 const nDauer = m => { m = Math.round(m); return Math.floor(m / 60) + ' h ' + pad(m % 60) + ' min'; };
 const nZahl = (w, v) => kg(v, w.d);
 function nBasis(k, tag) {
-  const w = NW.find(q => q.k === k), von = keyOf(addDays(parseKey(tag), -60));
+  const w = NW.find(q => q.k === (k === 'nz' ? 'nv' : k)), von = keyOf(addDays(parseKey(tag), -60));   // nz (RMSSD) mit der Mindestbreite der HRV
   const v = Object.keys(T.kp).filter(d => d < tag && d >= von && T.kp[d] && typeof T.kp[d][k] === 'number').sort().slice(-30).map(d => T.kp[d][k]);
   if (v.length < 7) return { n: v.length };
   const m = schnitt(v), sd = Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1)), h = Math.max(2 * sd, w.min);
@@ -7721,10 +7722,20 @@ function nLeiste(v, b) {
   const h = (b.hi - b.lo) / 2, a = b.lo - h, e = b.hi + h, pos = x => clamp((x - a) / (e - a), 0, 1) * 100;
   return '<span class="nw-b"><i style="left:' + pos(b.lo).toFixed(1) + '%;width:' + (pos(b.hi) - pos(b.lo)).toFixed(1) + '%"></i><em style="left:' + pos(v).toFixed(1) + '%"></em></span>';
 }
-function nKachel(w, tag) {
+/* HRV: als RMSSD (wie Whoop), wo die Nacht sie hat (iOS 27, Series 12: nz, Kurve hz), sonst SDNN (nv, hv); Bereich und Verlauf dann nur aus Nächten mit demselben Maß */
+const nW = (w, tag) => w.k === 'nv' && typeof (T.kp[tag] || {}).nz === 'number' ? Object.assign({}, w, { k: 'nz', c: 'hz' }) : w;
+/* Dichte Kurven (Series 12: Puls alle 5 Sekunden) zum Zeichnen in höchstens 300 Stücke gleicher Zeit zusammenfassen, je Stück der Schnitt; so bleibt die Linie ruhig und einzelne Zacken der Messung werden keine roten Punkte */
+function nDicht(p) {
+  if (p.length <= 400) return p;
+  const a = p[0][0], e = p[p.length - 1][0], n = 300, st = (e - a) / n || 1, b = [];
+  p.forEach(q => { const i = Math.min(n - 1, Math.floor((q[0] - a) / st)); (b[i] = b[i] || [0, 0, 0]); b[i][0] += q[0]; b[i][1] += q[1]; b[i][2]++; });
+  return b.filter(Boolean).map(x => [x[0] / x[2], Math.round(x[1] / x[2] * 10) / 10]);
+}
+function nKachel(w0, tag) {
+  const w = nW(w0, tag);
   const v = (T.kp[tag] || {})[w.k]; if (typeof v !== 'number') return '';
   const b = nBasis(w.k, tag), st = nStatus(w, v, b), z = nWert(w, v, b);
-  return '<button type="button" class="nw c-' + w.f + (st.c ? ' ' + st.c : '') + '" data-g="kurve" data-v="' + w.k + '" aria-label="' + w.n + ' ' + z[0] + ' ' + z[1] + ', ' + st.t + ', Kurve zeigen">' +
+  return '<button type="button" class="nw c-' + w.f + (st.c ? ' ' + st.c : '') + '" data-g="kurve" data-v="' + w0.k + '" aria-label="' + w.n + ' ' + z[0] + ' ' + z[1] + ', ' + st.t + ', Kurve zeigen">' +
     '<span class="nw-n">' + w.n + '</span><b>' + z[0] + '<small>' + z[1] + '</small></b>' + nLeiste(v, b) + '<span class="nw-s">' + st.t + '</span></button>';
 }
 const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
@@ -7792,11 +7803,11 @@ function nAus(w, v) {
 }
 const ngdlg = $('#ngsheet');
 function paintNacht() {
-  const w = NW.find(q => q.k === nOffen), tag = nTag, x = T.kp[tag] || {}, v = x[w.k], b = nBasis(w.k, tag), z = nWert(w, v, b);
+  const tag = nTag, w = nW(NW.find(q => q.k === nOffen), tag), x = T.kp[tag] || {}, v = x[w.k], b = nBasis(w.k, tag), z = nWert(w, v, b);
   $('#ng-title').textContent = w.n;
   let h = '<p class="note ng-sub">' + nTitel(tag) + ' · ' + nUhr(x.na) + '–' + nUhr(x.nb) + '</p>';
   if (w.c) {
-    const k = NK[tag], p = k && k !== 'lädt' && Array.isArray(k[w.c]) ? k[w.c] : null;
+    const k = NK[tag], p = k && k !== 'lädt' && Array.isArray(k[w.c]) ? nDicht(k[w.c]) : null;
     if (p && p.length) {
       const vals = p.map(q => q[1]);
       h += '<div class="card nk-card c-' + w.f + '">' + nSVG(p, b.m != null ? [b.lo, b.hi] : null, nAus(w, vals), [nUhr(x.na), nUhr(x.nb)], w, -1) + '</div>' +
@@ -7818,12 +7829,12 @@ function openNacht(k) {
   if (w.c && x) nHolen(nTag);
   paintNacht(); openDlg(ngdlg); ngdlg.scrollTop = 0;
 }
-/* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr } je als [[ms, Wert]]; Unsinniges fällt weg */
+/* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr, hz (HRV als RMSSD, iOS 27) } je als [[ms, Wert]], höchstens 8000 (Puls der Series 12 alle 5 Sekunden), ph Schlafphasen; Unsinniges fällt weg */
 function nachtKurve(o) {
   if (!o || !isKey(o.tag)) return;
-  const liste = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 3000);
+  const liste = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 8000);
   const ph = (Array.isArray(o.ph) ? o.ph : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && q[1] > q[0] && [0, 1, 2, 3].indexOf(q[2]) >= 0).slice(0, 2000);
-  NK[o.tag] = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), ph };
+  NK[o.tag] = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), hz: liste(o.hz), ph };
   if (o.tag !== nTag) return;
   if (ngdlg.open) paintNacht();
   if (gSub === 'nacht' && !$('#v-gewicht').hidden) renderWeight();
@@ -8383,11 +8394,11 @@ function svLaeufe() {
 }
 /* Körper je Tag: Gewicht (Eintrag), Schlaf in Stunden, HRV in ms, Ruhepuls, VO2max; null, wo nichts gemessen ist */
 const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof x === 'number' ? x : null;
-  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt)]; };
+  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt), n(k.nz)]; };
 function svKoerper() {
   const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo)).filter(isKey).sort();
   return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk)',
-    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min'],
+    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms'],
     tage: tage.map(svKTag).map(z => istAn('gewicht') ? z : z.slice(0, 1).concat([null], z.slice(2))).filter(z => z.slice(1).some(v => v != null)) };
 }
 function svHeute() {
