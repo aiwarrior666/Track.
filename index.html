@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Track.</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -7575,6 +7575,9 @@ document.addEventListener('pointermove', e => { if (scrubOn && scrubOn.isConnect
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { scrubOn = null; }));
 
 /* ---------- Feinschliff ---------- */
+/* Kein Zoomen mit zwei Fingern (v246, sein Wort 9.12.: „das geht eigentlich in Apps nicht“): der Viewport sperrt es (maximum-scale, user-scalable), WebKit-Gesten hier als Rückfall.
+   Doppeltipp-Zoom fängt touch-action: manipulation am body ab. Eingabefelder bleiben 16 px, sonst zoomt das iPhone beim Fokus trotzdem. */
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 /* Linie unter der Kopfzeile erst, wenn Inhalt darunter durchläuft */
 /* Umschalter (.seg2): Die Markierung gleitet von der alten zur neuen Seite. Vor dem Tipp wird gemerkt, wo sie steht; nach dem Tipp (die Ansicht ist dann meist neu gezeichnet)
    startet die neue Markierung von dort. Der zweite Lauscher hängt am Dokument und kommt deshalb nach denen der Bereiche, aber noch vor dem nächsten Bild.
@@ -7837,12 +7840,13 @@ function nSVG(pts, band, aus, w, achse, hl, dom) {
   const x0 = dom ? dom[0] : pts[0][0], x1 = dom ? dom[1] : pts.length > 1 && pts[pts.length - 1][0] > x0 ? pts[pts.length - 1][0] : x0 + 1;
   const X = x => L + (x - x0) / (x1 - x0) * (VW - L - R), Y = v => T + (hi - v) / (hi - lo) * (VH - T - B), base = VH - B;
   const xy = pts.map(q => [clamp(X(q[0]), L, VW - R), Y(q[1])]), le = xy[xy.length - 1];
-  const line = kurve((dom && xy[0][0] > L + 0.5 ? [[L, xy[0][1]]] : []).concat(xy, dom && le[0] < VW - 0.5 ? [[VW, le[1]]] : []));
+  /* v246 (sein Bild 9.12.: „Linien gehen minimal rechts raus“): Linie bis 3 Einheiten vor die Kante wie beim Gewicht (chartSVG, R 3), nur die Fläche läuft bis an die Kante */
+  const RE = VW - 3, line = kurve((dom && xy[0][0] > L + 0.5 ? [[L, xy[0][1]]] : []).concat(xy.map(q => [Math.min(q[0], RE), q[1]]), dom && le[0] < RE - 0.5 ? [[RE, le[1]]] : []));
   let g = '<defs><linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="' + L + '" y1="0" x2="' + VW + '" y2="0"><stop offset="0" style="stop-color:' + farbe + '"/><stop offset="1" style="stop-color:' + farbe2 + '"/></linearGradient>' +
     '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.2"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
-  for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + VW + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
+  for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   /* v245, seine Wahl B 9.12.: der eigene Bereich als zwei feine gestrichelte Linien in der Farbe des Werts statt einer Fläche */
-  if (band) [band[0], band[1]].forEach(v => { g += '<line class="nk-bd" style="stroke:' + farbe + '" x1="' + L + '" x2="' + VW + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>'; });
+  if (band) [band[0], band[1]].forEach(v => { g += '<line class="nk-bd" style="stroke:' + farbe + '" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>'; });
   if (pts.length > 1) g += '<path class="g-area" style="fill:url(#' + id + 'f)" d="' + line + ' L' + VW + ' ' + f(le[1]) + ' L' + VW + ' ' + base + ' L' + L + ' ' + base + ' Z"/><path class="g-trend" style="stroke:url(#' + id + 'l) ' + farbe + '" d="' + line + '"/>';
   if (hl != null && hl >= 0) g += '<circle class="nk-p" style="stroke:' + farbe2 + '" cx="' + f(xy[hl][0]) + '" cy="' + f(xy[hl][1]) + '" r="3.5"/>';
   g += aus.map(i => '<circle class="nk-a" cx="' + f(xy[i][0]) + '" cy="' + f(xy[i][1]) + '" r="2.6"/>').join('');
