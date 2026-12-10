@@ -38,7 +38,7 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: daten(naechte()) });
     await bereich(page, 'gewicht');
-    gleich('Umschalter Schlaf | Gewicht, Schlaf gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Schlaf*', 'Gewicht']);
+    gleich('Umschalter Alter | Schlaf | Gewicht, Schlaf gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Alter', 'Schlaf*', 'Gewicht']);
     gleich('Titel der Nacht', await text(page, '#v-gewicht .mnav b'), 'Letzte Nacht');
     gleich('Oben groß die geschlafene Zeit (REM + Kern + Tief = 410 min, nicht sl), darunter Spanne und wach', [await text(page, '#v-gewicht .n-hero .date'), await text(page, '#v-gewicht .n-hero .num'), await text(page, '#v-gewicht .n-hero .sub')], ['Geschlafen', '6:50', '23:30 – 07:00 · 20 min wach']);
     gleich('Kacheln: HRV tief rot, SpO2 im Bereich, Puls hoch rot, Temperatur rot, Atemfrequenz tief grün', await kacheln(page), 'nv:aus no:ok nh:aus nt:aus nr:gut');
@@ -70,7 +70,7 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: daten({}) });
     await bereich(page, 'gewicht');
-    gleich('mit App auch ohne Nächte: Umschalter, Gewicht gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Schlaf', 'Gewicht*']);
+    gleich('mit App auch ohne Nächte: Umschalter, Gewicht gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Alter', 'Schlaf', 'Gewicht*']);
     await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(80);
     p.ok('Nacht ohne Daten: Hinweis', (await text(page, '#v-gewicht')).includes('Noch keine Nacht'));
     const kp = naechte(), liste = Object.keys(kp).map(d => Object.assign({ d }, kp[d]));
@@ -190,7 +190,7 @@ lauf(async () => {
     await q.evaluate(() => window.TrackHuelle.hochladen()); await q.waitForTimeout(400);
     const kd = await q.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && JSON.parse(m.docs['track-koerper']); });
     const zl = kd && kd.tage.find(z => z[0] === TK);
-    gleich('Server: Spalten am Ende', kd && kd.spalten.slice(-2), ['erholung_prozent', 'whoop_recovery_prozent']);
+    gleich('Server: Spalten am Ende', kd && kd.spalten.slice(-4), ['erholung_prozent', 'whoop_recovery_prozent', 'schritte', 'trainingsminuten']);
     p.ok('Server: letzte Nacht mit eigener Zahl und alter Whoop-Zahl', !!zl && zl[16] === soll && zl[17] === 64, JSON.stringify(zl));
     gleich('keine Fehler', b1.fehler, []);
     await b1.browser.close();

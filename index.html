@@ -550,8 +550,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er{--e1:var(--pf-sport);--e2:var(--pf-sport2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;margin:0 0 8px;padding:16px;border:0;border-radius:24px;background:var(--surface);box-shadow:var(--rand-a);color:inherit;font:inherit;text-align:left;transition:transform .25s var(--feder)}
 .er:active{transform:scale(.98)}
 .er-s1{--e1:var(--pf-prom);--e2:var(--pf-prom2)} .er-s0{--e1:#FF453A;--e2:var(--pf-todo2)}
-/* Track.-Alter (v265): Kugel aus Licht auf schwarzem Grund, Zahl in der Mitte; grün jünger, orange älter */
-.al{--al:var(--pf-sport);--al-g:var(--pf-sport);--al-a:var(--pf-prom);position:relative;display:block;height:330px;margin:0 0 10px;border-radius:24px;background:#000;box-shadow:var(--rand);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Track.-Alter (v265): Ring aus Licht auf schwarzem Grund (seine Wahl B), Zahl in der Mitte; grün jünger, orange älter */
+.al{--al:var(--pf-sport);position:relative;display:block;height:330px;margin:0 0 10px;border-radius:24px;background:#000;box-shadow:var(--rand);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .al.alt{--al:var(--pf-prom)}
 .al-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .al-z{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;pointer-events:none}
@@ -564,6 +564,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .al-sk{position:relative;height:18px;background:repeating-linear-gradient(90deg,var(--line) 0 1.5px,transparent 1.5px 6px);border-radius:3px}
 .al-sk i{position:absolute;top:-3px;bottom:-3px;left:calc(var(--p) * 100% - 1.5px);width:3px;border-radius:2px;background:var(--ink);box-shadow:0 0 8px var(--ink)}
 .al-sl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.al-l b{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-weight:400;white-space:nowrap} .al-l b svg{width:13px;height:13px}
 .al-l b.gut{color:var(--good)} .al-l b.aus{color:var(--danger)}
 .al-q{line-height:1.45}
 .es-geb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px} .es-geb span{font-size:15px} .es-geb input{width:auto;min-width:150px}
@@ -2156,7 +2157,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v264</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v265</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9113,21 +9114,21 @@ const AL_VO = { m: [[25, 48.0], [35, 42.4], [45, 37.8], [55, 32.6], [65, 28.2], 
 const AL_G = { vo: 1, rp: 0.5, sc: 0.5, ex: 0.5, kr: 0.75, sl: 0.75, sri: 0.5 };   // Schlafrhythmus halb: aus der Uhr nur der Hauptschlaf, nicht wie in der Studie
 /* Die Teile: k Schlüssel, n Name, u Einheit, q Quelle; j(x, alter) → [Jahre, unten, oben] ungewichtet */
 const AL_TEILE = [
-  { k: 'vo', n: 'VO2max', u: 'ml/kg/min', q: 'Kodama 2009, JAMA (33 Studien): je 1 MET (3,5 ml/kg/min) mehr 13 % weniger Sterberisiko (RR 0,87; 0,84–0,90). Vergleich: Median deines Alters im FRIEND-Register (Kaminsky 2015).',
-    j: (x, a) => { const m = Math.max(-4, Math.min(4, (x - alStuetz(AL_VO[a.sex], a.j)) / 3.5)); return [m * Math.log(0.87), m * Math.log(0.84), m * Math.log(0.90)].map(v => v / AL_B); } },
+  { k: 'vo', n: 'VO2max', u: 'ml/kg/min', q: 'Kodama 2009, JAMA (33 Studien): je 1 MET (3,5 ml/kg/min) mehr 13 % weniger Sterberisiko; die Übersicht aller Metaanalysen (Lang 2024, BJSM) findet 11–17 %, das ist die Spanne. Vergleich: Median deines Alters im FRIEND-Register (Kaminsky 2015). Gezählt bis 4 MET über oder unter dem Median.',
+    j: (x, a) => { const m = Math.max(-4, Math.min(4, (x - alStuetz(AL_VO[a.sex], a.j)) / 3.5)); return [0.87, 0.83, 0.89].map(r => m * Math.log(r) / AL_B); } },
   { k: 'rp', n: 'Ruhepuls', u: 'bpm', q: 'Zhang 2016, CMAJ (46 Studien, 1,2 Mio. Menschen): je 10 Schläge mehr 9 % mehr Sterberisiko (RR 1,09; 1,07–1,12). Vergleich: 70 bpm, typisch für Erwachsene.',
     j: x => { const d = (Math.max(40, Math.min(100, x)) - 70) / 10; return [1.09, 1.07, 1.12].map(r => d * Math.log(r) / AL_B); } },
-  { k: 'sc', n: 'Schritte', u: 'am Tag', q: 'Paluch 2022, Lancet Public Health (15 Kohorten): gegen 3.553 Schritte HR 0,60 bei 5.801, 0,55 bei 7.842, 0,47 bei 10.901; unter 60 Jahren flach ab rund 10.000, darüber ab rund 8.000. Vergleich: 7.000.',
-    j: (x, a) => { const top = a.j < 60 ? 10901 : 7842, f = (hr, x) => Math.log(alStuetz([[3553, 1], [5801, hr[0]], [7842, hr[1]], [10901, hr[2]]].filter(p => p[0] <= top), x));
-      return [[0.60, 0.55, 0.47], [0.51, 0.49, 0.39], [0.71, 0.62, 0.57]].map(hr => (f(hr, x) - f(hr, 7000)) / AL_B); } },
+  { k: 'sc', n: 'Schritte', u: 'am Tag', q: 'Ding 2025, Lancet Public Health (57 Studien, die neueste Metaanalyse): 7.000 gegen 2.000 Schritte 47 % weniger Sterberisiko (HR 0,53; 0,46–0,60), danach flacher. Über 7.000 nach Paluch 2022 (15 Kohorten): unter 60 Jahren noch rund 15 % weniger bis 10.900, ab 60 nicht mehr. Vergleich: 7.000.',
+    j: (x, a) => { const f = hr => Math.log(alStuetz([[2000, 1], [7000, hr]].concat(a.j < 60 ? [[10901, hr * 0.47 / 0.55]] : []), x)) - Math.log(hr);
+      return [0.53, 0.46, 0.60].map(hr => f(hr) / AL_B); } },
   { k: 'ex', n: 'Trainingsminuten', u: 'pro Woche', q: 'Arem 2015, JAMA Internal Medicine (661.000 Menschen): gegen nichts 20 % weniger Sterberisiko unter 150 min/Woche, 31 % bei 150–300, 37 % bei 300–450, 39 % ab 450. Trainingsminuten der Apple Watch zählen als mäßig. Vergleich: 150 min.',
     j: x => { const p = [[0, 1], [75, 0.80], [225, 0.69], [375, 0.63], [600, 0.61]], v = Math.log(alStuetz(p, x)) - Math.log(alStuetz(p, 150)); return [v, v * 1.3, v * 0.7].map(z => z / AL_B); } },
   { k: 'kr', n: 'Krafttraining', u: 'pro Woche', q: 'Momma 2022, BJSM (16 Studien): größter Nutzen bei 30–60 min/Woche, rund 10–20 % weniger Sterberisiko; über mehr Training sind die Studien uneinig, hier zählt mehr nicht dagegen. Vergleich: kein Krafttraining (wie die meisten).',
     j: x => [0.85, 0.80, 0.90].map(hr => Math.log(alStuetz([[0, 1], [40, hr]], x)) / AL_B) },
   { k: 'sl', n: 'Schlafdauer', u: 'pro Nacht', q: 'Yin 2017, JAHA (Metaanalyse): unter 7 h je Stunde weniger RR 1,06 (1,04–1,07), über 7 h je Stunde mehr RR 1,13 (1,11–1,15). Die Studien fragten nach Schlaf; gemessener Schlaf ist rund eine halbe Stunde kürzer (Lauderdale 2008), darum zählt die Uhr +0,5 h.',
     j: x => { const h = x / 60 + 0.5, d = h - 7; return (d < 0 ? [1.06, 1.04, 1.07] : [1.13, 1.11, 1.15]).map(r => Math.abs(d) * Math.log(r) / AL_B); } },
-  { k: 'sri', n: 'Schlafrhythmus', u: 'SRI', q: 'Windred 2024, Sleep (UK Biobank, 61.000 Menschen, Median 81, mittlere Hälfte 74–86): regelmäßiger Schlaf sagt das Sterberisiko besser voraus als Schlafdauer; je 10,7 Punkte mehr rund 19 % weniger (bereinigt). Hier aus Beginn und Ende des Hauptschlafs gerechnet (ohne Wachphasen, darum halb gewichtet). Vergleich: 81.',
-    j: x => { const d = (Math.max(60, Math.min(92, x)) - 81) / 10.7; return [0.813, 0.79, 0.84].map(r => d * Math.log(r) / AL_B); } },
+  { k: 'sri', n: 'Schlafrhythmus', u: 'SRI', q: 'Windred 2024, Sleep (UK Biobank, 61.000 Menschen): Regelmäßigkeit sagt das Sterberisiko besser voraus als die Schlafdauer. Die Kurve aus Cribb 2023, eLife (89.000 Menschen): ganz unregelmäßig (5. Perzentil) HR 1,53, ganz regelmäßig (95.) HR 0,90 gegen den Median, also schadet Unregelmäßigkeit mehr, als Regelmäßigkeit nützt. Auf der Skala von Windred (Median 81). Aus Beginn und Ende des Hauptschlafs gerechnet, ohne Wachphasen, darum halb gewichtet.',
+    j: x => [[1.53, 0.90], [1.41, 0.81], [1.66, 1.00]].map(h => Math.log(alStuetz([[66, h[0]], [81, 1], [96, h[1]]], x)) / AL_B) },
 ];
 /* Alter in Jahren am Tag t aus E.geb */
 const alJahre = t => isKey(E.geb) && E.geb < t ? (dayNum(t) - dayNum(E.geb)) / 365.2425 : null;   // auf den Tag genau genug
@@ -9193,9 +9194,9 @@ function alHTML() {
       '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>Track.-Alter</small><span class="al-d">' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '</span></span></section>' +
     (tp == null ? '' : '<div class="card al-tp"><span class="al-tk"><small>Tempo</small><b>' + (tp < 0 ? '−' : '') + kg(Math.abs(tp)) + 'x</b></span>' +
       '<span class="al-sk" style="--p:' + ((tp + 1) / 4).toFixed(3) + '"><i></i></span><span class="al-sl"><span>−1x</span><span>1x</span><span>3x</span></span></div>') +
-    '<ul class="entries al-l">' + a.teile.slice().sort((x, y) => x.j - y.j).map(t => '<li><button type="button" class="two" data-g="alteil" data-v="' + t.k + '"><span class="l"><span>' + t.n + '</span><small>' + AL_W[t.k](t.x) + '</small></span><b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + ' J' + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
+    '<ul class="entries al-l">' + a.teile.slice().sort((x, y) => x.j - y.j).map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '"><span class="l"><span>' + t.n + '</span><small>' + AL_W[t.k](t.x) + '</small></span><b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + ' J' + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
     (a.fehlt.length ? '<p class="note">Fehlt noch: ' + a.fehlt.map(k => AL_TEILE.find(q => q.k === k).n).join(', ') + '.</p>' : '') +
-    '<ul class="entries"><li><button type="button" class="two" data-g="alwie"><span class="l"><span>Wie gerechnet</span></span><b class="dim">± ' + kg(a.spanne) + ' J' + CHEV(1) + '</b></button></li></ul>';
+    '<ul class="entries al-l"><li><button type="button" class="two es-wert" data-g="alwie"><span class="l"><span>Wie gerechnet</span></span><b class="dim">± ' + kg(a.spanne) + ' J' + CHEV(1) + '</b></button></li></ul>';
 }
 /* Blatt: ein Teil (Quelle, Wert, Jahre) oder die Rechnung im Ganzen */
 const aldlg = $('#alsheet');
@@ -9215,8 +9216,8 @@ function openAlter(k) {
 $('#al-close').addEventListener('click', () => closeDlg(aldlg));
 aldlg.addEventListener('click', e => { if (e.target === aldlg) closeDlg(aldlg); });
 
-/* Die Kugel (Canvas): Punkte auf einer Kugeloberfläche (Fibonacci), dreht sich langsam, vorne heller; leuchtet in Grün (jünger) oder Orange (älter).
-   Sie atmet im Takt seines Ruhepulses. Läuft nur, solange sie zu sehen ist; mit „Bewegung reduzieren“ steht sie still. */
+/* Der Ring (v265, seine Wahl B aus drei Bildern 10.12.): Lichtpunkte in einem Band, das langsam kreist und im Takt seines Ruhepulses atmet (Doppelschlag wie ein Herz);
+   grün, wenn er jünger ist, orange, wenn älter. Läuft nur, solange er zu sehen ist; mit „Bewegung reduzieren“ steht er still. */
 let alRaf = 0;
 function alLos() {
   cancelAnimationFrame(alRaf);
@@ -9224,10 +9225,10 @@ function alLos() {
   const box = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(box.width), H = Math.round(box.height); if (!W || !H) return;
   cv.width = W * dpr; cv.height = H * dpr;
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const jung = cv.parentNode.classList.contains('jung'), farbe = getComputedStyle(cv.parentNode).getPropertyValue('--al').trim() || '#30D158';
-  const a = alRechne(todayKey()), rp = a && a.teile.find(x => x.k === 'rp'), bpm = rp ? rp.x : 60;
-  const N = 620, pkt = [], R = Math.min(W, H) * 0.36;
-  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), f = i * 2.39996323; pkt.push([Math.cos(f) * r, y, Math.sin(f) * r, 0.6 + ((i * 7919) % 97) / 97 * 0.9]); }
+  const farbe = getComputedStyle(cv.parentNode).getPropertyValue('--al').trim() || '#34D399';
+  const a = alRechne(todayKey()), rp = a && a.teile.find(x => x.k === 'rp'), bpm = rp ? Math.max(40, Math.min(100, rp.x)) : 60;
+  const N = 620, R = Math.min(W, H) * 0.36, pkt = [];
+  for (let i = 0; i < N; i++) pkt.push({ f: i * 2.39996323, r: 0.86 + 0.22 * ((i * 37 % 101) / 101), g: 0.6 + ((i * 7919) % 97) / 97 * 0.9, h: 0.25 + 0.6 * ((i * 13 % 89) / 89), v: 0.5 + ((i * 7919) % 97) / 97 * 0.27 });
   const t0 = performance.now(), still = ruhig();
   const bild = now => {
     if (!cv.isConnected || $('#v-gewicht').hidden) return;
@@ -9236,23 +9237,9 @@ function alLos() {
     c.clearRect(0, 0, W, H);
     const g = c.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25); g.addColorStop(0, 'transparent'); g.addColorStop(0.72, farbe + '22'); g.addColorStop(0.9, farbe + (puls > 0.5 ? '55' : '40')); g.addColorStop(1, 'transparent');
     c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R * 1.25, 0, 2 * Math.PI); c.fill();
-    const cw = Math.cos(w), sw = Math.sin(w), kipp = 0.35, ck = Math.cos(kipp), sk = Math.sin(kipp), mode = document.documentElement.dataset.alv || 'a';
     c.fillStyle = farbe;
-    if (mode === 'b') {   // Ring aus Licht: Teilchen in einem Band, das langsam kreist und im Pulsschlag atmet
-      for (let i = 0; i < N; i++) { const p = pkt[i], f = i * 2.39996323 + w * (0.5 + p[3] * 0.3), rr = R * s * (0.86 + 0.22 * ((i * 37 % 101) / 101) + 0.03 * Math.sin(t * 0.7 + i));
-        c.globalAlpha = 0.25 + 0.6 * ((i * 13 % 89) / 89); c.beginPath(); c.arc(cx + Math.cos(f) * rr, cy + Math.sin(f) * rr, p[3] * (1 + 0.4 * puls), 0, 2 * Math.PI); c.fill(); }
-      c.globalAlpha = 1; if (!still) alRaf = requestAnimationFrame(bild); return; }
-    if (mode === 'c') {   // Bahnen: je Teil eine geneigte Umlaufbahn, grün, wenn er jünger macht, orange, wenn älter; je mehr Jahre, desto heller
-      const tl = a ? a.teile : [], gut = getComputedStyle(cv.parentNode).getPropertyValue('--al-g').trim() || '#30D158', aus = getComputedStyle(cv.parentNode).getPropertyValue('--al-a').trim() || '#FF9F0A';
-      tl.forEach((q, n) => { const rx = R * (0.62 + n * 0.09) * s, ry = rx * 0.34, rot = n * 0.45 - 0.8, k = Math.min(1, Math.abs(q.j) / 2), col = q.j < 0 ? gut : aus;
-        c.save(); c.translate(cx, cy); c.rotate(rot); c.strokeStyle = col; c.globalAlpha = 0.12 + 0.25 * k; c.lineWidth = 1; c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 2 * Math.PI); c.stroke();
-        c.fillStyle = col; for (let m = 0; m < 14; m++) { const f = w * (1.6 - n * 0.12) + m * 0.45 + n; c.globalAlpha = (0.25 + 0.75 * k) * (1 - m / 14); c.beginPath(); c.arc(Math.cos(f) * rx, Math.sin(f) * ry, 2.4 - m * 0.12, 0, 2 * Math.PI); c.fill(); }
-        c.restore(); });
-      c.globalAlpha = 1; if (!still) alRaf = requestAnimationFrame(bild); return; }
-    for (const p of pkt) { const x = p[0] * cw + p[2] * sw, z0 = -p[0] * sw + p[2] * cw, y = p[1] * ck - z0 * sk, z = p[1] * sk + z0 * ck;
-      const rr = Math.hypot(x, y), rand = Math.pow(rr, 3);   // am Rand dichter und heller, wie eine Hülle aus Licht
-      c.globalAlpha = Math.max(0.05, (0.25 + 0.75 * (z + 1) / 2) * (0.35 + 0.65 * rand)); const gr = p[3] * (0.6 + 0.5 * (z + 1) / 2) * (1 + 0.3 * puls);
-      c.beginPath(); c.arc(cx + x * R * s, cy + y * R * s, gr, 0, 2 * Math.PI); c.fill(); }
+    pkt.forEach((p, i) => { const f = p.f + w * p.v, rr = R * s * (p.r + (still ? 0 : 0.03 * Math.sin(t * 0.7 + i)));
+      c.globalAlpha = p.h; c.beginPath(); c.arc(cx + Math.cos(f) * rr, cy + Math.sin(f) * rr, p.g * (1 + 0.4 * puls), 0, 2 * Math.PI); c.fill(); });
     c.globalAlpha = 1;
     if (!still) alRaf = requestAnimationFrame(bild);
   };
@@ -9298,13 +9285,13 @@ function svLaeufe() {
 }
 /* Körper je Tag: Gewicht (Eintrag), Schlaf in Stunden, HRV in ms, Ruhepuls, VO2max; null, wo nichts gemessen ist */
 const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof x === 'number' ? x : null;
-  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt), n(k.nz), erSv(d), typeof T.wr[d] === 'number' ? T.wr[d] : null]; };
+  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt), n(k.nz), erSv(d), typeof T.wr[d] === 'number' ? T.wr[d] : null, n(k.sc), n(k.ex)]; };   // v265: Schritte und Trainingsminuten hinten angehängt
 /* Erholung je Tag für den Server (v243; seit v255 ohne Abgleich, nur aus Apple-Watch-Daten) */
 const erSv = d => { const t = erTeile(d); return t && t.z != null ? erProz(t.z, ER_K) : null; };
 function svKoerper() {
   const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo, T.wr)).filter(isKey).sort();
   return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk)',
-    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms', 'erholung_prozent', 'whoop_recovery_prozent'],
+    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms', 'erholung_prozent', 'whoop_recovery_prozent', 'schritte', 'trainingsminuten'],
     tage: tage.map(svKTag).map(z => istAn('gewicht') ? z : z.slice(0, 1).concat([null], z.slice(2))).filter(z => z.slice(1).some(v => v != null)) };
 }
 /* Kurven der Nacht (v248, sein Wort 9.12.: „Nachtkurven“; „Server und Gedächtnis maximal schnell“): je Nacht ein eigenes kleines Dokument „track-nacht-JJJJ-MM-TT“,
@@ -9397,6 +9384,10 @@ function svHeute() {
   const vo = Object.keys(T.vo).sort().pop(); if (vo) k.vo2max = { tag: vo, wert: T.vo[vo] };
   if (T.rp) k.ruhepuls_7_tage = T.rp;
   o.koerper = k;
+  /* Track.-Alter (v265): Zahl, Unterschied zum echten Alter, Spanne, Tempo und je Teil Wert und Jahre (180 Tage); ohne Geburtstag oder Daten fehlt es */
+  const al = alRechne(tk);
+  if (al) { const tp = alTempo(tk); o.track_alter = Object.assign({ alter: svR(al.alter, 1), echtes_alter: svR(al.echt, 1), jahre: svR(al.jahre, 1), spanne: svR(al.spanne, 1) }, tp != null ? { tempo: svR(tp, 2) } : {},
+    { teile: al.teile.map(t => ({ teil: t.n, wert: svR(t.x, 1), jahre: svR(t.j, 2) })), fehlt: al.fehlt.map(k => AL_TEILE.find(q => q.k === k).n) }); }
   o.verlaeufe = ['track-gym', 'track-laeufe', 'track-koerper', 'track-nacht-JJJJ-MM-TT (je Nacht, Kurven und Phasen)', 'track-sicherung (volle Sicherung mit Finanzen, einmal am Tag; nur auf Zuruf lesen)'];
   return o;
 }
