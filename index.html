@@ -2010,7 +2010,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v252</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v253</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -8078,8 +8078,8 @@ function hKal() {
    an denen sie nicht gilt), bei To-dos dazu n erledigt von g (das Widget zählt eine dort abgehakte Notiz gleich mit). So zeigt das Widget nach Mitternacht die Pflichten des neuen Tages leer, bis die App wieder offen war. Ohne Heute: null (das Widget zeigt dann keine Linie). */
 function hPf() {
   if (!istAn('heute')) return null;
-  const st = pfStand(), v = {}; st.teile.forEach(q => { v[q.id] = q; });
-  return { d: todayKey(), w: Math.round(st.wert * 1000) / 1000, l: pfListe().map(x => { const q = v[x.id]; return Object.assign({ id: x.id, t: hCut(x.t, 30), a: q && q.hand ? '' : x.a, w: x.w, p: pfPrio(x.a), c: PF_FARBE(x.a) }, q ? { v: Math.round(q.v * 1000) / 1000 } : {}, q && q.g != null ? { n: q.n, g: q.g } : {}); }) };
+  const st = pfStand(), v = {}, morgen = keyOf(addDays(parseKey(todayKey()), 1)); st.teile.forEach(q => { v[q.id] = q; });   // w: Tage nach dem Wochenplan von morgen (am Sonntag die neue Woche), damit das Widget nach Mitternacht richtig rechnet (Prüfung 10.12.)
+  return { d: todayKey(), w: Math.round(st.wert * 1000) / 1000, l: pfListe().map(x => { const q = v[x.id]; return Object.assign({ id: x.id, t: hCut(x.t, 30), a: q && q.hand ? '' : x.a, w: pfW(x, morgen), p: pfPrio(x.a), c: PF_FARBE(x.a) }, q ? { v: Math.round(q.v * 1000) / 1000 } : {}, q && q.g != null ? { n: q.n, g: q.g } : {}); }) };
 }
 function hStand() {
   const tk = todayKey(), tage = [];
@@ -8705,12 +8705,14 @@ function svStatus() {
    Die Woche zählt Sport dann als Tage mit Sport (an jedem Tag) von den geplanten Tagen: 4 geplant, 2 gemacht = 50 %. */
 function wocheNeu(w) {
   if (!w || typeof w !== 'object' || !isKey(w.montag) || wd(parseKey(w.montag)) !== 0 || !w.tage || typeof w.tage !== 'object') return false;
-  if (w.montag < keyOf(monOf(parseKey(todayKey())))) return false;
+  const mo = monOf(parseKey(todayKey()));
+  if (w.montag < keyOf(mo) || w.montag > keyOf(addDays(mo, 14))) return false;   // keine vergangene Woche, höchstens zwei Wochen voraus (Prüfung 10.12.)
   const l = pfListe(), alt = (N.pf.ww || {})[w.montag] || {}, neu = {};
   for (const k in w.tage) {
-    const key = String(k).toLowerCase(), x = l.find(y => y.a === key) || l.find(y => y.id === k) || l.find(y => y.t.toLowerCase() === key); if (!x) continue;
-    const d = Array.isArray(w.tage[k]) ? w.tage[k] : [];
-    const bits = d.reduce((b, t) => { const i = DAYS.findIndex(n => n.toLowerCase() === String(t).trim().slice(0, 2).toLowerCase()); return i >= 0 ? b | (1 << i) : b; }, 0);
+    const key = String(k).toLowerCase(), x = (PF_ART[key] ? l.find(y => y.a === key) : null) || l.find(y => y.id === k) || (key ? l.find(y => y.t.toLowerCase() === key) : null); if (!x) continue;   // Art nur für die festen (eigene haben a '')
+    const d = w.tage[k]; if (!Array.isArray(d)) continue;   // Unsinn löscht keinen Plan; nur eine leere Liste nimmt ihn zurück
+    const bits = d.slice(0, 14).reduce((b, t) => { const i = DAYS.findIndex(n => n.toLowerCase() === String(t).trim().slice(0, 2).toLowerCase()); return i >= 0 ? b | (1 << i) : b; }, 0);
+    if (d.length && !bits) continue;
     if ((alt[x.id] || null) !== (bits || null)) neu[x.id] = bits || null;
   }
   if (!Object.keys(neu).length) return false;

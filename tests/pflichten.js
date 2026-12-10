@@ -396,6 +396,11 @@ lauf(async () => {
     gleich('Woche: Sport 2 von 4 geplanten Tagen (1/2 × 2 ÷ 5 = 20 %)', await woSport(), '20%');
     await plan({ montag: '2026-11-30', tage: { sport: ['Mo'] } }); await kurz(page);
     p.ok('eine vergangene Woche nimmt die App nicht an', !(await gespeichert(page)).N.pf.ww['2026-11-30']);
+    const vorher = JSON.stringify((await gespeichert(page)).N.pf.ww);
+    await plan({ montag: '2026-12-07', tage: { sport: 'Mo, Mi' } }); await plan({ montag: '2026-12-07', tage: { sport: ['xy', '3'] } }); await plan({ montag: '2026-12-07', tage: { '': ['Mo'] } }); await plan({ montag: '2027-01-04', tage: { sport: ['Mo'] } }); await kurz(page);
+    gleich('Prüfung 10.12.: Text statt Liste, nur Unbekanntes, leerer Name, mehr als zwei Wochen voraus ändern nichts', JSON.stringify((await gespeichert(page)).N.pf.ww), vorher);
+    await page.waitForTimeout(400);   // hSoon schickt den Stand nach 300 ms
+    p.ok('Widget: Sport gilt nach dem Plan von morgen (Do in derselben Woche: Mo, Mi, Fr, Sa)', await page.evaluate(() => { const s = window.__post.filter(o => o.art === 'stand' && o.pf).pop(); return !!s && s.pf.l.find(x => x.id === 'sport').w === 53 && s.pf.l.find(x => x.id === 'uni').w === 127; }));
     await plan({ montag: '2026-12-14', tage: { Sport: ['Di', 'Do'] } }); await kurz(page);
     await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: true, status: 404 }));
     await page.evaluate(() => window.TrackHuelle.info({ app: '3.8', server: { t: 0, s: 0 } }));
