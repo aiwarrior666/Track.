@@ -285,7 +285,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .scroll{flex:1;min-height:0;overflow-y:auto}
 .view{display:flex;flex-direction:column;gap:22px}
 .view[hidden],.fld[hidden],.hero[hidden]{display:none}
-.view>.sec{margin:6px 2px -12px}
+.view>.sec,.view>.blk.wrap>.sec{margin:6px 2px -12px}
 /* Leiste unten (v92, sein Wunsch nach einem Bild aus iOS 26: „schwebende Elemente“): eine Kapsel aus Glas, die über dem Inhalt schwebt. Der Inhalt läuft darunter durch
    und wird nach unten hin dunkler (::before), bleibt durch das Glas aber zu sehen (v94: durchsichtiger und tiefer; auf iPhones mit Home-Balken sitzt sie 20 px über dem Rand, --unten). Der gewählte Bereich liegt als dunklere Kapsel darin, nicht mehr in Blau.
    Die Leiste steht außerhalb des scrollenden Bereichs: Dort macht der Milchglas-Effekt das Element selbst nicht unscharf (anders als die Kopfzeile, v37). */
@@ -391,8 +391,8 @@ body.solo .toast{bottom:calc(16px + var(--ru))}
 .entries .l small{color:var(--muted);font-size:13px}
 .entries .dim{color:var(--muted);font-weight:500}
 .entries .neg,.entries .l small.neg{color:var(--danger)}
-.view>.note,.view>.nach>.note{margin-top:-8px}
-.view>.sec+.note{margin-top:0}
+.view>.note,.view>.nach>.note,.view>.blk.wrap>.note{margin-top:-8px}
+.view>.sec+.note,.view>.blk.wrap>.sec+.note{margin-top:0}
 /* Balken je Monat (v159, balken()): oben gerundet, volle Fläche; im laufenden Jahr trägt nur der laufende Monat die volle Farbe (Klasse jetzt), in früheren Jahren alle.
    Beim Ablesen (svg.wahl) ist nur der gewählte Balken voll, ohne Linie und Punkt des Markers. */
 .g-pos{fill:var(--at);opacity:.6;transition:opacity .14s}   /* frühere Monate im laufenden Jahr: bis v166 .4, zu blass gegen den Grund */
@@ -529,7 +529,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Seine Wahl 9.12. aus drei Varianten: „B“, eine Karte als Liste; je Wert eine Zeile: Name und Lage links, die Zahl rechts, darunter über die ganze Breite die Linie mit dem Bereich */
 .nws{display:block;background:var(--surface);box-shadow:var(--rand-a);border-radius:24px;padding:2px 16px}
 .nw{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n b" "s b" "l l";column-gap:12px;row-gap:3px;width:100%;min-width:0;text-align:left;background:none;border:0;border-radius:0;padding:14px 0 13px;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
-.nw + .nw{border-top:.5px solid var(--line)}
+.nw:not([hidden]) ~ .nw{border-top:.5px solid var(--line)}
 .nw.still{grid-template-areas:"n b" "l l";align-items:center}
 .nw:active{opacity:.55}
 .nw-n{grid-area:n} .nw-s{grid-area:s} .nw-b{grid-area:l}
@@ -597,6 +597,29 @@ svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
 .sl-vb em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
 .sl-v b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
 .sl-v small{color:var(--muted);font-size:12px;text-align:right}
+/* Seiten anpassen (v257): Blöcke, Wackeln, „–“ zum Ausblenden, Leiste mit „Fertig“ */
+.blk.wrap{display:contents}
+.blk[hidden]{display:none!important}
+.blk{-webkit-touch-callout:none}
+body.bearb .view .blk{-webkit-user-select:none;user-select:none;position:relative;overflow:visible!important}
+body.bearb .blk.wrap{display:block}
+body.bearb .view .blk *{pointer-events:none}
+body.bearb .view .blk .blk,body.bearb .view .blk .bb-x{pointer-events:auto}
+@keyframes wackel{0%{rotate:-.35deg}50%{rotate:.35deg}100%{rotate:-.35deg}}
+@media (prefers-reduced-motion:no-preference){body.bearb .view .blk:not(.zieht):not(.nw){animation:wackel .32s ease-in-out infinite}body.bearb .view .blk:nth-child(2n){animation-delay:-.16s}}
+.blk.zieht{z-index:6;opacity:.92}
+.bb-x{position:absolute;top:-7px;left:-7px;z-index:7;width:24px;height:24px;border-radius:50%;background:var(--sel);box-shadow:var(--rand-s);display:grid;place-items:center;cursor:pointer}
+.bb-x::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--ink)}
+body.bearb .nw{padding-left:34px}
+.nw > .bb-x{top:50%;margin-top:-12px;left:0}
+/* Varianten zur Wahl (nur für die Bilder) */
+body.bbv-b .bb-x{left:auto;right:-7px;background:var(--danger)} body.bbv-b .bb-x::before{background:var(--bg)} body.bbv-b.bearb .view .blk:not(.nw){outline:1.5px dashed var(--mid);outline-offset:5px;border-radius:16px}
+body.bbv-b .nw > .bb-x{left:0;right:auto}
+body.bbv-c.bearb .view .blk:not(.nw):not(.ov){scale:.965;outline:1.5px solid var(--accent-line);outline-offset:4px;border-radius:18px} body.bbv-c #bb-bar{top:auto;bottom:calc(env(safe-area-inset-bottom) + 92px)}
+#bb-bar{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:6px 6px 6px 16px;border-radius:22px;background:var(--glass);box-shadow:var(--rand-a);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);font-size:14px;font-weight:600;white-space:nowrap}
+#bb-bar[hidden]{display:none}
+#bb-bar button{border:0;border-radius:16px;padding:7px 14px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700}
+.bb-weg .entries{margin:0}
 .ph-g0{fill:var(--ph0)} .ph-g1{fill:var(--ph1)} .ph-g2{fill:var(--ph2)} .ph-g3{fill:var(--ph3)}
 .ph-bar{display:flex;gap:2px;height:3px;margin:12px 12px 14px 0}
 .ph-bar i{border-radius:1.5px;min-width:2px;background:var(--c)}   /* ohne Schein (v244, sein Wort 9.12.: „Schlaf ohne Glow, immer nur Linien von Graphen“) */
@@ -795,7 +818,7 @@ body{font-size:14px}
 .toast button::after{content:"";position:absolute;inset:-8px}
 /* Notizen, Arbeit und Uni im Planer */
 #n-main,#n-list{display:flex;flex-direction:column;gap:12px}
-#n-main>.sec{margin:8px 2px -6px}
+#n-main>.sec,#n-main>.blk.wrap>.sec{margin:8px 2px -6px}
 .entries .trow{display:flex;align-items:stretch}
 .tk{flex:none;width:44px;min-height:40px;border:0;background:none;display:grid;place-items:center;padding:0}
 .entries .tk{width:44px;padding:0 0 0 8px;justify-content:center;align-items:center}
@@ -1334,7 +1357,7 @@ input[type="text"],input[type="number"],input[type="date"],input[type="month"],i
 .x svg{width:12px;height:12px}
 
 .sec{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
-.view>.sec{margin:8px 2px -6px}
+.view>.sec,.view>.blk.wrap>.sec{margin:8px 2px -6px}
 .sec small{font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:8px}
 /* Abschnittstitel mit Aktion rechts: ein kleines Plus (mit Wort, wo das Plus sonst missverständlich wäre) oder „Alle n“. Ersetzt die blauen Link-Zeilen unter den Listen. */
 .sec.has-a{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -1613,6 +1636,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="280"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".8"/></feComponentTransfer><feOffset in="s" dy="-1" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
+<div id="bb-bar" hidden><span>Seite anpassen</span><button type="button" id="bb-fertig">Fertig</button></div>
 <div class="scroll" id="scroll">
 <div class="app">
   <header class="top">
@@ -2296,6 +2320,10 @@ function normE(o) {
     if (o.la === 0) out.la = 0;
     if (PZ.indexOf(o.pz) >= 0) out.pz = o.pz;   // Pausen-Timer in Sekunden (v241, fehlt = aus)
     if (o.hgw === 0) out.hgw = 0;
+    /* Anordnung der Seiten (v257): je Seite Reihenfolge o und ausgeblendet h als Schlüssel der Blöcke; die Seiten stehen hier ausgeschrieben wie oben (LAY steht beim Laden noch nicht) */
+    if (o.lay && typeof o.lay === 'object') { const l = {}, f = a => Array.isArray(a) ? a.filter((k, i) => typeof k === 'string' && /^[a-z0-9-]{1,48}$/.test(k) && a.indexOf(k) === i).slice(0, 60) : [];
+      ['heute', 'nacht', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'].forEach(q => { const x = o.lay[q]; if (!x || typeof x !== 'object') return; const y = { o: f(x.o), h: f(x.h) }; if (y.o.length || y.h.length) l[q] = y; });
+      if (Object.keys(l).length) out.lay = l; }
     if (Array.isArray(o.wid)) { const l = o.wid.filter((k, i) => WID.some(q => q[0] === k) && o.wid.indexOf(k) === i).slice(0, 4); if (l.length) out.wid = l; }   // Zeilen im Widget (v155)   // Messwert im Graphen „Letzte Läufe“ (v154, fehlt = Effizienz)
   }
   return out;
@@ -7481,6 +7509,7 @@ function bereiche() { leiste(); render(); if (anV(view)) show(view); else show(e
 function show(v, user) {
   const was = view;
   view = VIEWS.indexOf(v) >= 0 && anV(v) ? v : erster();
+  if (view !== was) bbAus();
   document.body.dataset.v = view;   // Kennfarbe des Bereichs für das Licht hinter der Seite
   $('.tabs-in').style.setProperty('--i', [...document.querySelectorAll('.tab:not([hidden])')].findIndex(b => b.dataset.view === view));   // die Linse in der Leiste gleitet dorthin
   VIEWS.forEach(n => { $('#v-' + n).hidden = view !== n; });
@@ -7664,6 +7693,184 @@ let feldT = 0;
 document.addEventListener('focusin', e => { const t = e.target; if (t && t.matches && t.matches('input, textarea, select') && t.closest('dialog')) feldT = performance.now(); }, true);
 document.addEventListener('click', e => { if (e.isTrusted && e.target.tagName === 'DIALOG' && performance.now() - feldT < 800) e.stopImmediatePropagation(); }, true);
 
+/* ---------- Anpassen ---------- */
+/* Seiten anpassen (v257, sein Wort 10.12.: „Einstellungsmöglichkeiten für ALLES … App-Feeling, Positionierung, hoch verstellbar und individualisierbar“; seine Wahl: auf der Seite bearbeiten wie den Home-Bildschirm des iPhones).
+   Lange auf eine Karte drücken: Die Seite wackelt, die Karte hängt am Finger und lässt sich ziehen; „–“ blendet aus, unten „Ausgeblendet“ mit „+“ holt zurück, oben „Fertig“ beendet.
+   Blöcke entstehen nach jedem Zeichnen aus den Kindern der Seite (ein MutationObserver ruft layAn, bevor das Bild steht): Kopf, Monatspfeile, Umschalter und leere Seiten bleiben fest,
+   eine Überschrift gehört zum Inhalt darunter, Erklärungen („i“) zum Block davor. Die Werte der Nacht sind je Zeile ein Block in ihrer Karte.
+   Gespeichert in E.lay[seite] = { o: Reihenfolge, h: ausgeblendet }, Schlüssel aus der Form des Blocks (blkKey). Verschoben wird nur zwischen Blöcken: Feste Teile behalten ihren Platz.
+   Die Karten der Übersicht auf Heute nehmen dafür E.ovReihe und E.aus, dieselben wie in den Einstellungen → Heute. */
+const LAY = ['heute', 'nacht', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'];
+const LAY_V = ['heute', 'gewicht', 'haushalt', 'training', 'routinen'];
+function laySeite(v) {
+  if (v === 'heute') return hMode === 'day' ? 'heute' : null;
+  if (v === 'gewicht') return gSub === 'nacht' ? 'nacht' : 'gewicht';
+  if (v === 'haushalt') return 'finanzen';
+  if (v === 'training') return tSub === 'kraft' ? 'gym' : 'cardio';
+  if (v === 'routinen') return rSub === 'work' ? 'arbeit' : rSub === 'uni' ? 'uni' : null;
+  return null;
+}
+const layBox = v => v === 'routinen' ? $('#n-main') : $('#v-' + v);
+const LAY_FEST = '.card-head, .mnav, .subtabs, .seg2, .bb-weg, .empty, .n-q, .reminds, ul.rows:has(> .is-run), script';   // Hinweise (Sicherung) und das laufende Training bleiben immer sichtbar
+const LAY_NAME = { woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Training starten', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', mbar: 'Anteile', duo: 'Ausgabe und Einnahme', pf: 'Pflichten', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
+function blkKey(el) {
+  if (el.dataset.blk) return el.dataset.blk;
+  if (el.dataset.cal) return 'woche';
+  const a = [...el.attributes].find(x => /^data-[a-z]$/.test(x.name));
+  if (a) return (a.name.slice(5) + '-' + a.value).toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const c = el.classList;
+  return (el.tagName.toLowerCase() + '-' + (c[0] || '') + ((c[0] === 'card' || c[0] === 'rows') && c[1] ? '-' + c[1] : '')).replace(/[^a-z0-9-]/g, '');
+}
+function blkName(b) {
+  if (b.dataset.n) return b.dataset.n;
+  const h = b.querySelector('h2.sec'); if (h) return (h.firstElementChild || h).firstChild.textContent.trim() || h.textContent.trim();
+  const k = b.dataset.blk; if (LAY_NAME[k]) return LAY_NAME[k];
+  const el = b.classList.contains('wrap') ? b.firstElementChild : b;
+  if (el.classList.contains('nw')) return el.querySelector('.nw-n').textContent;
+  if (el.classList.contains('ov')) return el.querySelector('.k').textContent;
+  if (el.classList.contains('chart')) { const n = el.querySelector('p.note'), s = el.querySelector('svg[aria-label]'); return n ? n.textContent : s ? s.getAttribute('aria-label') : 'Graph'; }
+  for (const c of el.classList) if (LAY_NAME[c]) return LAY_NAME[c];
+  return (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 32) || 'Block';
+}
+let bearb = null;
+/* Blöcke einer Gruppe bilden: feste Teile überspringen, Überschrift + Inhalt und Inhalt + Erklärung in eine Hülle (display: contents, sieht aus wie vorher) */
+function blkBilden(box) {
+  const kids = [...box.children], gr = [];
+  let kopf = null;
+  kids.forEach(c => {
+    if (c.matches(LAY_FEST) || c.classList.contains('blk') || c.hasAttribute('data-fest')) { kopf = null; if (!c.classList.contains('blk')) c.setAttribute('data-fest', ''); return; }
+    if (/^info-/.test(c.id) && gr.length && !kopf) { gr[gr.length - 1].push(c); return; }
+    if (c.matches('h2.sec')) { kopf = [c]; return; }
+    if (kopf) { kopf.push(c); gr.push(kopf); kopf = null; } else gr.push([c]);
+  });
+  const da = {};
+  gr.forEach(g => {
+    let b = g[0];
+    if (g.length > 1) { b = document.createElement('div'); b.className = 'blk wrap'; box.insertBefore(b, g[0]); g.forEach(x => b.appendChild(x)); }
+    let k = g[0].matches('h2.sec') ? 'sec-' + blkKey(g[1]) : blkKey(g[0]);
+    da[k] = (da[k] || 0) + 1; if (da[k] > 1) k += '-' + da[k];
+    b.classList.add('blk'); b.dataset.blk = k;
+  });
+}
+/* Reihenfolge anwenden: gespeicherte zuerst, neue Blöcke an ihrem Platz nach dem Block, der ihnen in der Grundform vorangeht; die Plätze bleiben (feste Teile stehen still) */
+function blkOrdnen(box, o) {
+  const l = [...box.children].filter(c => c.classList.contains('blk')), D = l.map(b => b.dataset.blk), R = o.filter(k => D.indexOf(k) >= 0);
+  if (!R.length) return;
+  D.forEach((k, i) => { if (R.indexOf(k) >= 0) return; let j = i - 1; while (j >= 0 && R.indexOf(D[j]) < 0) j--; R.splice(j < 0 ? 0 : R.indexOf(D[j]) + 1, 0, k); });
+  if (R.join() === D.join()) return;
+  const m = l.map(b => { const c = document.createComment(''); box.insertBefore(c, b); return c; });
+  R.forEach((k, i) => box.replaceChild(l[D.indexOf(k)], m[i]));
+}
+const layObs = new MutationObserver(() => LAY_V.forEach(layAn));
+function layAn(v) {
+  const box = layBox(v), s = laySeite(v); if (!box) return;
+  if (!s || box.querySelector(':scope > .empty')) { if (bearb && v === view) bbAus(); return; }
+  const L = (E.lay && E.lay[s]) || { o: [], h: [] };
+  if ([...box.children].some(c => !c.classList.contains('blk') && !c.hasAttribute('data-fest'))) {
+    blkBilden(box); blkOrdnen(box, L.o);
+    box.querySelectorAll('.nws').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('nw')) { c.classList.add('blk'); c.dataset.blk = 'nw-' + c.dataset.v; } }); blkOrdnen(n, L.o); });
+    box.querySelectorAll('.ovs > .ov').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + ({ work: 'arbeit', uni: 'uni' }[c.dataset.teil] || c.dataset.v); });
+    box.querySelectorAll('.blk').forEach(b => { if (!b.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
+    if (v === 'heute') heuteFuellen();
+  }
+  if (bearb === s && v === view) layDeko(v, box, s); else box.querySelectorAll('.bb-x, .bb-weg').forEach(x => x.remove());
+  layObs.takeRecords();
+}
+LAY_V.forEach(v => layObs.observe(layBox(v), { childList: true }));
+/* Im Bearbeiten: je Block ein „–“, unten die ausgeblendeten mit „+“ und „Ursprüngliche Anordnung“ */
+function layDeko(v, box, s) {
+  box.querySelectorAll('.blk:not([hidden])').forEach(b => { if (!b.querySelector(':scope > .bb-x')) b.insertAdjacentHTML('afterbegin', '<span class="bb-x" role="button" aria-label="' + esc(blkName(b)) + ' ausblenden"></span>'); });
+  box.querySelectorAll(':scope > .bb-weg').forEach(x => x.remove());
+  const weg = [...box.querySelectorAll('.blk[hidden]')].map(b => [b.dataset.blk, blkName(b)]);
+  if (s === 'heute') OV.forEach(q => { if (E.aus[q[0]] && anV(q[0] === 'arbeit' || q[0] === 'uni' ? 'routinen' : q[0])) weg.push(['ov-' + q[0], q[0] === 'training' ? 'Laufen' : q[1]]); });
+  const std = (E.lay && E.lay[s]) || (s === 'heute' && (E.ovReihe || Object.keys(E.aus).length));
+  if (!weg.length && !std) return;
+  box.insertAdjacentHTML('beforeend', '<div class="bb-weg" data-fest>' + (weg.length ? secHTML('Ausgeblendet') : '') + '<div class="folds"><ul class="entries">' +
+    weg.map(q => actRow('data-bb="zeig" data-bk="' + esc(q[0]) + '"', esc(q[1]), true)).join('') + (std ? actRow('data-bb="std"', 'Ursprüngliche Anordnung') : '') + '</ul></div></div>');
+}
+const layNeu = v => ({ heute: renderHome, routinen: renderPlaner, gewicht: renderWeight, haushalt: renderMoney, training: renderTraining })[v]();
+function laySetze(s, x) { const l = Object.assign({}, E.lay); if (x) l[s] = x; else delete l[s]; setE({ lay: l }); }
+function bbAn() { const s = laySeite(view); if (!s) return false; bearb = s; document.body.classList.add('bearb'); $('#bb-bar').hidden = false; layAn(view); return true; }
+function bbAus() { if (!bearb) return; bearb = null; document.body.classList.remove('bearb'); $('#bb-bar').hidden = true; document.querySelectorAll('.bb-x, .bb-weg').forEach(x => x.remove()); layObs.takeRecords(); }
+$('#bb-fertig').addEventListener('click', () => { haptik('wahl'); bbAus(); });
+/* Reihenfolge nach dem Ziehen: alle Blöcke der Seite in der Folge, wie sie jetzt stehen; auf Heute die Karten der Übersicht in E.ovReihe */
+function layMerken(b) {
+  const s = bearb, box = layBox(view);
+  if (b.closest('.ovs')) { const l = [...b.parentNode.children].filter(c => c.classList.contains('ov')).map(c => c.dataset.blk.slice(3)); setE({ ovReihe: l.concat(OV.map(q => q[0]).filter(k => l.indexOf(k) < 0)) }); return; }
+  const L = (E.lay && E.lay[s]) || { o: [], h: [] };
+  laySetze(s, { o: [...box.querySelectorAll('.blk')].filter(x => !x.closest('.ovs')).map(x => x.dataset.blk), h: L.h });
+}
+document.addEventListener('click', e => {
+  if (zSchluck) { zSchluck = false; e.stopPropagation(); e.preventDefault(); return; }
+  if (!bearb) return;
+  const t = e.target, x = t.closest && t.closest('.bb-x'), a = t.closest && t.closest('.bb-weg [data-bb]');
+  if (x) { e.stopPropagation(); const b = x.closest('.blk'), k = b.dataset.blk, s = bearb; haptik('mittel');
+    const weg = () => { if (b.classList.contains('ov')) { setE({ aus: Object.assign({}, E.aus, { [k.slice(3)]: 1 }) }); layNeu(view); return; }
+      const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.concat([k]) }); b.hidden = true; layAn(view); if (view === 'heute') heuteFuellen(); };
+    if (ruhig()) weg(); else b.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.86)' }], { duration: 180, easing: 'ease-in' }).onfinish = weg;
+    return; }
+  if (a) { e.stopPropagation(); haptik('wahl'); const s = bearb;
+    if (a.dataset.bb === 'std') { laySetze(s, null); if (s === 'heute') setE({ ovReihe: null, aus: {} }); layNeu(view); return; }
+    const k = a.dataset.bk;
+    if (/^ov-/.test(k) && s === 'heute') { const u = Object.assign({}, E.aus); delete u[k.slice(3)]; setE({ aus: u }); layNeu(view); return; }
+    const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.filter(q => q !== k) });
+    const b = layBox(view).querySelector('.blk[data-blk="' + k + '"]'); if (b) { b.hidden = false; layAn(view); if (!ruhig()) b.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 220, easing: KAL_EASE }); }
+    return; }
+  if (t.closest && t.closest('.view')) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+/* Lange drücken und ziehen: 0,5 s still halten öffnet das Bearbeiten (im Bearbeiten genügen 0,15 s), wer vorher mehr als 8 px wandert, scrollt. Der Block hängt dann am Finger;
+   kommt seine Mitte über die Mitte des Nachbarn, tauschen beide die Plätze. Am Rand der Seite scrollt sie mit. Ein Zug in einer Karte (Werte der Nacht, Übersicht) bleibt in ihr. */
+let zLang = null, zug = null, zSchluck = false;
+const blkNachbar = (b, d) => { let n = d < 0 ? b.previousElementSibling : b.nextElementSibling; while (n && (!n.classList.contains('blk') || n.hidden)) n = d < 0 ? n.previousElementSibling : n.nextElementSibling; return n; };
+const blkMitte = b => { const r = b.getBoundingClientRect(); return r.top + r.height / 2; };
+function blkTausch(a, c) { const p = a.parentNode, m = document.createComment(''); p.insertBefore(m, a); p.insertBefore(a, c); p.insertBefore(c, m); m.remove(); }
+function zugZiehen() {
+  const z = zug; if (!z) return;
+  const sc = $('#scroll'), t = z.cy + sc.scrollTop - z.y0;
+  z.b.style.transform = 'translateY(' + t + 'px) scale(1.02)';
+  const m = blkMitte(z.b);
+  for (const d of [-1, 1]) {
+    const n = blkNachbar(z.b, d); if (!n || (d < 0 ? m > blkMitte(n) : m < blkMitte(n))) continue;
+    const v0 = n.getBoundingClientRect().top, b0 = z.b.getBoundingClientRect().top - t;
+    blkTausch(z.b, n);
+    const b1 = z.b.getBoundingClientRect().top - t; z.y0 += b1 - b0; z.b.style.transform = 'translateY(' + (t - (b1 - b0)) + 'px) scale(1.02)';
+    if (!ruhig()) n.animate([{ transform: 'translateY(' + (v0 - n.getBoundingClientRect().top) + 'px)' }, { transform: 'none' }], { duration: 180, easing: KAL_EASE });
+    haptik('wahl'); break;
+  }
+}
+function zugLauf() {
+  if (!zug) return;
+  const sc = $('#scroll'), r = sc.getBoundingClientRect(), y = zug.cy;
+  const d = y < r.top + 80 ? -Math.ceil((r.top + 80 - y) / 8) : y > r.bottom - 110 ? Math.ceil((y - r.bottom + 110) / 8) : 0;
+  if (d) { sc.scrollTop += d; zugZiehen(); }
+  requestAnimationFrame(zugLauf);
+}
+function zugStart(b, y) {
+  zug = { b, cy: y, y0: y + $('#scroll').scrollTop }; b.classList.add('zieht'); zSchluck = true; requestAnimationFrame(zugLauf);
+}
+function zugEnde() {
+  if (zLang) { clearTimeout(zLang.t); zLang = null; }
+  const z = zug; if (!z) return; zug = null;
+  z.b.classList.remove('zieht');
+  if (ruhig()) z.b.style.transform = ''; else { const t = z.b.style.transform; z.b.style.transform = ''; z.b.animate([{ transform: t }, { transform: 'none' }], { duration: 200, easing: KAL_EASE }); }
+  layMerken(z.b);
+  setTimeout(() => { zSchluck = false; }, 60);   // nur der Klick, der zum Loslassen gehört
+}
+document.addEventListener('pointerdown', e => {
+  if (zug || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const t = e.target, b = t.closest && t.closest('.view .blk');
+  if (!b || t.closest('.bb-x, svg.scrub, input, textarea, select, .griff, [contenteditable]') || !layBox(view).contains(b) || !laySeite(view)) return;
+  if (zLang) clearTimeout(zLang.t);
+  zLang = { x: e.clientX, y: e.clientY, t: setTimeout(() => { const z = zLang; zLang = null; if (!bearb) { if (!bbAn()) return; haptik('mittel'); } else haptik('wahl'); zugStart(b, z.y); }, bearb ? 150 : 500) };
+}, true);
+document.addEventListener('pointermove', e => {
+  if (zLang && Math.hypot(e.clientX - zLang.x, e.clientY - zLang.y) > 8) { clearTimeout(zLang.t); zLang = null; }
+  if (zug) { zug.cy = e.clientY; zugZiehen(); }
+}, true);
+document.addEventListener('pointerup', zugEnde, true);
+document.addEventListener('pointercancel', zugEnde, true);
+document.addEventListener('touchmove', e => { if (zug) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (zug || zLang) e.preventDefault(); });
 /* ---------- Wischgesten ---------- */
 /* Blatt nach unten wegziehen. Nur wenn das Blatt und alles Scrollbare unter dem Finger ganz oben steht, sonst scrollt es wie gewohnt.
    Losgelassen nach genug Weg oder Schwung schließt es wie ein Tipp neben das Blatt (derselbe Weg im Code), sonst federt es zurück. */
@@ -7708,7 +7915,7 @@ document.addEventListener('click', e => { if (e.isTrusted && e.target.tagName ==
   document.addEventListener('touchstart', e => {
     s0 = null;
     const t = e.touches[0], el = e.target, v = el.closest && el.closest('.view');
-    if (!v || e.touches.length !== 1 || t.clientX < 24 || t.clientX > innerWidth - 24 || el.closest('svg.scrub, input')) return;
+    if (!v || e.touches.length !== 1 || t.clientX < 24 || t.clientX > innerWidth - 24 || el.closest('svg.scrub, input') || document.body.classList.contains('bearb')) return;
     for (let n = el; n && n !== v; n = n.parentNode) if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return;
     s0 = { x: t.clientX, y: t.clientY, t: e.timeStamp, v };
   }, { passive: true });

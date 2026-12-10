@@ -269,7 +269,7 @@ lauf(async () => {
   };
   /* Abstand eines Textes unter einer Überschrift: wie bei einer Liste 6 px (Abstand der Spalte 12 px, die Überschrift zieht das Folgende um 6 px heran), darunter die 12 px der Spalte.
      Vorher zog der Text selbst noch einmal 8 px hoch und saß 2 px in der Überschrift. */
-  const unterKopf = kopf => page.evaluate(t => { const h = [...document.querySelectorAll('.view:not([hidden]) > h2.sec')].find(x => x.textContent.indexOf(t) === 0), a = h.nextElementSibling, n = a.nextElementSibling, r = e => e.getBoundingClientRect();
+  const unterKopf = kopf => page.evaluate(t => { const h = [...document.querySelectorAll('.view:not([hidden]) > h2.sec, .view:not([hidden]) > .blk.wrap > h2.sec')].find(x => x.textContent.indexOf(t) === 0), a = h.nextElementSibling, n = a.nextElementSibling || (a.parentNode.classList.contains('wrap') ? a.parentNode.nextElementSibling : null), r = e => e.getBoundingClientRect();
     return { was: a.tagName + '.' + a.className, oben: Math.round((r(a).top - r(h).bottom) * 10) / 10, unten: n ? Math.round((r(n).top - r(a).bottom) * 10) / 10 : null }; }, kopf);
   await bereich(page, 'heute'); await page.click('#v-heute [data-h="mode"][data-v="week"]'); await kurz(); await page.click('#v-heute [data-info="ins"]');
   let uk = await unterKopf('Zusammenhänge');
