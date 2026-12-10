@@ -179,5 +179,19 @@ lauf(async () => {
     await b2.browser.close();
   }
 
+  /* 6. v256 (sein Wort 10.12.: „in der Statistik immer letzte 30 Tage“, „für Minus-Ausbrecher andere passende Farbe“, „Punkt die Farbe wie die Kurve“, seine Wahl A) */
+  {
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: daten(naechte()) });
+    await bereich(page, 'gewicht'); await page.click('#v-gewicht .nw[data-v="nv"]'); await page.waitForTimeout(150);
+    const r = await page.evaluate(() => { const c = [...document.querySelectorAll('#ng-body .nk-card')].pop(), s = c.querySelector('svg'), t = [...s.querySelectorAll('text')].filter(x => x.getAttribute('y') === '162').map(x => x.textContent);
+      const a = [...s.querySelectorAll('.nk-a')], d = s.querySelector('.g-trend').getAttribute('d');
+      return { titel: [...document.querySelectorAll('#ng-body h2')].map(h => h.textContent).pop(), achse: t, tief: a.map(x => x.style.fill).pop(), start: +d.trim().split(/[ ,]+/)[0].replace('M', '') }; });
+    gleich('Verlauf heißt „Letzte 30 Tage“, Achse vom 10.11. bis heute', [r.titel, r.achse.length, /10/.test(r.achse[0])], ['Letzte 30 Tage', 2, true]);
+    p.ok('Linie beginnt bei der ersten Nacht im Fenster, nicht am Rand', r.start >= 30, String(r.start));
+    p.ok('Ausreißer nach unten (HRV tief) in der dritten Farbe, wie die Linie dort', /--pf-uni3/.test(r.tief), r.tief);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
+
   p.ende();
 });

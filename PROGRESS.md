@@ -1,6 +1,7 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
+- **v256 (10.12.2026, seine Wahl A):** Gesundheit-Blätter: Verlauf immer über die letzten 30 Tage; Ausreißer nach unten in eigener Farbe je Wert (Linie und Punkt gleich).
 - **v255 (10.12.2026, sein Wort „nur Apple-Watch-Daten nehmen und damit rechnen; brauchst du Whoop dann?“):** Erholung ohne Whoop: feste Skala, steht auf Heute, sobald 14 Nächte HRV (RMSSD) davor da sind (bei ihm ab 11.12.); Whoop-Zeile auf der Nacht-Seite weg. v254 (Abgleich 21 Tage) damit überholt.
 - **v253 (10.12.2026, sein Ja zur Prüfung des Wochenplans):** frischer Agent prüfte v251; vier Funde selbst nachgeprüft und behoben: falsch geformter Plan löscht nichts mehr, leerer Name trifft keine eigene Pflicht, höchstens zwei Wochen voraus, Widget rechnet nach Mitternacht mit dem Wochenplan. Rechnungen und Datumsgrenzen ohne Befund.
 - **v252 (10.12.2026, sein Wort „Fällig anzeigen weg, reicht wenn es kommt, wenn ich auf die Leisten klicke; bei Tag nur heute fällig, bei Woche was für die Woche ansteht“):** Zeile „Fällig anzeigen“ auf Heute entfernt. Leiste Heute öffnet „Heute fällig“ (nur heute und Verpasstes), Leiste Woche öffnet „Diese Woche“ (Heute und Bis Sonntag).
@@ -188,6 +189,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 - Die Reihe „Speichern“ schlug am 24.11. einmal in einem vollen Lauf fehl („25-mal neu geladen“, 1 Abweichung) und danach nicht mehr. Kommt es wieder, die Abweichung ausgeben lassen: Seit v96 öffnet die App beim Laden mit laufendem Training das Vollbild.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
+- v256: Gesundheit → Nacht → ein Wert antippen: unten „Letzte 30 Tage“, Linie ab 27.11. (HRV); tiefe Ausreißer in der neuen Farbe, Punkt gleich wie die Linie.
 - v252: Heute → Karte Fortschritt ohne Zeile „Fällig anzeigen“; Tipp auf Heute zeigt nur heute Fälliges, Tipp auf Woche alles bis Sonntag; Abstand unter der Woche-Leiste ok?
 - v255: ab 11.12. Erholung auf Heute (Ring, vier Teile); passt die Zahl zu seinem Gefühl und grob zu Apples Readiness auf der Watch? Auf der Nacht-Seite keine Whoop-Zeile mehr.
 - v242 / 3.8 (neue Installation): Health fragt nach SpO₂, Atemfrequenz, Handgelenktemperatur (und HRV als RMSSD auf iOS 27) – alles erlauben. Gesundheit → Nacht: Werte da? Kurve beim Tipp (wie dicht kommt der Puls an?), Schlafphasen-Verlauf, Schein und Haarlinien scharf? Heute: Leisten in Farben, Woche, Statistik in Woche/Monat; Widget farbig mit Prozent. Bildschirmfotos erbeten.
