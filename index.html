@@ -660,7 +660,14 @@ body.bearb .view .ovs.blk{padding-top:26px}   /* Platz für das „–“ der ga
 .pf-st .pf-z small{margin-left:8px;font-size:13px;font-weight:600;color:var(--muted)}
 .pf-st .pf-z small.up{color:var(--good)} .pf-st .pf-z small.down{color:var(--danger)}
 .pf-st .pf-z.down{color:var(--danger)}
-.pf-stat{padding-bottom:1px}
+/* Statistik der Wochen (v263, seine Wahl B): Kacheln zu zweit, großer Anteil in Mono, darunter „n von m Wochen“ */
+.wp-stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wp-k{min-width:0;border-radius:20px;background:var(--surface);box-shadow:var(--rand);padding:14px 16px}
+.wp-k small{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.wp-k small i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--pc)}
+.wp-k b{display:block;font-family:var(--mono);font-weight:400;font-size:34px;line-height:1.15;color:var(--ink);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.wp-k b em{font-style:normal;font-size:18px;color:var(--muted)}
+.wp-k span{font-size:12.5px;color:var(--muted)}
 .pf-r + .pf-leg{margin-top:-5px;padding-bottom:14px}   /* direkt unter der Heute-Leiste (v242), Abstand zur Woche wie zwischen zwei Leisten */
 .pf-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .pf-leg i{width:7px;height:7px;border-radius:50%;background:var(--pc)}
@@ -2121,7 +2128,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v262</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v263</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -6412,15 +6419,13 @@ function wpErgebnisHTML(mo) {
   const d = parseKey(k.d);
   return '<div class="card wp-erg">' + z + '<p class="note">' + (k.a ? 'Von selbst abgeschlossen' : 'Abgeschlossen am ' + DAYS[wd(d)] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.') + '</p></div>';
 }
-/* Statistik (sein Wort: „wie viel Prozent der Wochen ich in welchem Bereich mein Pensum schaffe“): je Bereich Anteil der Wochen, Leiste in seiner Farbe, darunter „n von m Wochen“ */
+/* Statistik (sein Wort: „wie viel Prozent der Wochen ich in welchem Bereich mein Pensum schaffe“): je Bereich Anteil der Wochen als Kachel (v263, seine Wahl B), Punkt in seiner Farbe, darunter „n von m Wochen“ */
 function wpStatHTML() {
   const s = wpStat(), d = parseKey(WP_AB);
   if (!s.mos.length) return secHTML('Statistik') + '<p class="note">Ab Montag, ' + d.getDate() + '.' + (d.getMonth() + 1) + '., zählt jede abgeschlossene Woche: Pensum geschafft oder nicht, je Bereich.</p>';
-  const zeile = (name, q, f) => { const v = q[0] / q[1];
-    return '<div class="pf-r pf-st' + (v >= 1 ? ' fertig' : '') + '"><span class="pf-k"><span class="pf-t">' + name + '</span><span class="pf-z">' + Math.round(v * 100) + ' %<small>' + q[0] + ' von ' + q[1] + (q[1] === 1 ? ' Woche' : ' Wochen') + '</small></span></span>' +
-      '<span class="pf-l"><i class="pf-s c-' + f + '" style="flex:1"><b style="--f:' + v + '"></b></i></span></div>'; };
-  return secHTML('Statistik', 'seit ' + d.getDate() + '.' + (d.getMonth() + 1) + '.') + '<section class="pf pf-stat">' +
-    [['alles', 'Alles', 'woche'], ['uni', 'Uni', 'uni'], ['prom', 'Promotion', 'prom'], ['sport', 'Sport', 'sport']].filter(q => s[q[0]][1]).map(q => zeile(q[1], s[q[0]], q[2])).join('') + '</section>';
+  const kachel = (name, q, f) => '<div class="wp-k c-' + f + '"><small><i></i>' + name + '</small><b>' + Math.round(q[0] / q[1] * 100) + '<em>%</em></b><span>' + q[0] + ' von ' + q[1] + (q[1] === 1 ? ' Woche' : ' Wochen') + '</span></div>';
+  return secHTML('Statistik', 'seit ' + d.getDate() + '.' + (d.getMonth() + 1) + '.') + '<div class="wp-stat">' +
+    [['alles', 'Alles', 'woche'], ['uni', 'Uni', 'uni'], ['prom', 'Promotion', 'prom'], ['sport', 'Sport', 'sport']].filter(q => s[q[0]][1]).map(q => kachel(q[1], s[q[0]], q[2])).join('') + '</div>';
 }
 
 /* Blatt „Aufgabe“: Text, Bereich, Tag der Woche; Löschen nur, wo es erlaubt ist (wpDarfWeg). Gespeichert wird beim Schließen, mit „Fertig“ und Enter; leer wird nichts angelegt. */

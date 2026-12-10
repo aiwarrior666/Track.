@@ -154,8 +154,8 @@ lauf(async () => {
       '2026-12-28': k({ uni: [1, 2, 0], prom: [1, 1, 0], so: [0, 0, 2] }), '2027-01-04': { a: { y: { x: 'Läuft', b: 'uni', t: '2027-01-05', o: 0 } } } };
     const { browser, page, fehler } = await oeffnen({ uhr: new Date(2027, 0, 6, 10, 0), daten: leer({ wp }) });
     await bereich(page, 'routinen'); await page.click('#r-subs [data-v="woche"]'); await kurz(page);
-    gleich('Statistik', await page.evaluate(() => [...document.querySelectorAll('#n-main .pf-stat .pf-r')].map(r => r.querySelector('.pf-t').textContent + ' ' + r.querySelector('.pf-z').textContent.replace(/\s+/g, ' ')).join(' | ')),
-      'Alles 33 %1 von 3 Wochen | Uni 67 %2 von 3 Wochen | Promotion 100 %1 von 1 Woche | Sport 50 %1 von 2 Wochen');
+    gleich('Statistik', await page.evaluate(() => [...document.querySelectorAll('#n-main .wp-stat .wp-k')].map(r => r.querySelector('small').textContent + ' ' + r.querySelector('b').textContent + ' ' + r.querySelector('span').textContent).join(' | ')),
+      'Alles 33% 1 von 3 Wochen | Uni 67% 2 von 3 Wochen | Promotion 100% 1 von 1 Woche | Sport 50% 1 von 2 Wochen');
     gleich('Überschrift', await text(page, '#n-main h2.sec:last-of-type'), 'Statistikseit 14.12.');
     p.ok('keine Fehler (Statistik)', !fehler.length, fehler.join());
     await browser.close();
