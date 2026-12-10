@@ -1,6 +1,7 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
+- **Paket v257 in Arbeit (Zweig, noch nicht veröffentlicht):** Ablesen minimal in allen Graphen; Erholung oben auf Gesundheit → Nacht; Schlafphasen ablesbar wie bei Apple; Blatt „Schlaf“ (seine Wahl A + Phasen im Vergleich, dahinter „Letzte 30 Tage“); Effizienz und Regelmäßigkeit mit Ø 7 Tage (auch auf dem Server); Seiten anpassen (lange drücken, ziehen, „–“, „+“, `E.lay`) gebaut, **wartet auf seine Wahl A/B/C des Aussehens** (Bilder gesendet). Danach: Varianten-CSS (`bbv-b`, `bbv-c`) entfernen, Tests für Anpassen, frischer Prüf-Agent für `E.lay` (sein Ja liegt vor), hochzählen, alle Tests, veröffentlichen.
 - **v256 (10.12.2026, seine Wahl A):** Gesundheit-Blätter: Verlauf immer über die letzten 30 Tage; Ausreißer nach unten in eigener Farbe je Wert (Linie und Punkt gleich).
 - **v255 (10.12.2026, sein Wort „nur Apple-Watch-Daten nehmen und damit rechnen; brauchst du Whoop dann?“):** Erholung ohne Whoop: feste Skala, steht auf Heute, sobald 14 Nächte HRV (RMSSD) davor da sind (bei ihm ab 11.12.); Whoop-Zeile auf der Nacht-Seite weg. v254 (Abgleich 21 Tage) damit überholt.
 - **v253 (10.12.2026, sein Ja zur Prüfung des Wochenplans):** frischer Agent prüfte v251; vier Funde selbst nachgeprüft und behoben: falsch geformter Plan löscht nichts mehr, leerer Name trifft keine eigene Pflicht, höchstens zwei Wochen voraus, Widget rechnet nach Mitternacht mit dem Wochenplan. Rechnungen und Datumsgrenzen ohne Befund.
