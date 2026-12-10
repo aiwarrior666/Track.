@@ -143,7 +143,7 @@ lauf(async () => {
     const pk = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
     const rech = new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', stueck + '; return { erTeile, erProz, erStufe };')(
       { kp }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)));
-    const tage = Object.keys(kp).filter(d => d >= '2026-11-26').sort(), K0 = { a: 0.2, b: 1.2 };
+    const tage = Object.keys(kp).filter(d => d >= '2026-11-19').sort(), K0 = { a: 0.2, b: 1.2 };
     const passend = {}; tage.forEach(d => { passend[d] = rech.erProz(rech.erTeile(d).z, K0); });
     const heute = rech.erTeile(TK), soll = rech.erProz(heute.z, K0);
     p.ok('Rechnung: letzte Nacht (HRV tief, Puls hoch) ist wenig erholt, eine ruhige Nacht davor nicht', soll < 34 && passend['2026-12-08'] >= 34, soll + ' / ' + passend['2026-12-08']);
@@ -155,14 +155,22 @@ lauf(async () => {
     gleich('Unsinnige Whoop-Zahlen fallen beim Laden weg', (await page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1')).T.wr)) || {}, {});
     p.ok('vor dem Abgleich keine Erholung auf Heute', !(await page.$('#v-heute .er')));
     await bereich(page, 'gewicht');
-    gleich('Zeile auf der Nacht-Seite', await text(page, '#v-gewicht .er-wh'), 'Whoop-Recovery Abgleich der Erholung: 0 von 7 Tagen Eintragen');
+    gleich('Zeile auf der Nacht-Seite', await text(page, '#v-gewicht .er-wh'), 'Whoop-Recovery Abgleich der Erholung: 0 von 21 Tagen Eintragen');
     await page.click('#v-gewicht [data-g="whoop"]'); await page.waitForTimeout(80);
     gleich('Blatt „Zahl wählen“ für Whoop', [await page.evaluate(() => document.querySelector('#zsheet').open), await text(page, '#zs-title')], [true, 'Whoop-Recovery']);
     for (const t of ['6', '4']) await page.click('#z-pad [data-z="' + t + '"]');
     await page.click('#z-ok'); await page.waitForTimeout(120);
-    gleich('eingetragen und gespeichert', [(await gespeichert(page)).T.wr, await text(page, '#v-gewicht .er-wh')], [{ [TK]: 64 }, 'Whoop-Recovery Abgleich der Erholung: 1 von 7 Tagen 64 %']);
+    gleich('eingetragen und gespeichert', [(await gespeichert(page)).T.wr, await text(page, '#v-gewicht .er-wh')], [{ [TK]: 64 }, 'Whoop-Recovery Abgleich der Erholung: 1 von 21 Tagen 64 %']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
+
+    /* v254: 20 passende Tage reichen nicht, erst 21 */
+    const d20 = daten(kp); d20.T.wr = Object.fromEntries(tage.slice(1).map(d => [d, passend[d]]));
+    const b20 = await oeffnen({ uhr: MI, daten: d20 });
+    p.ok('20 Tage mit Whoop: noch keine Karte auf Heute', !(await b20.page.$('#v-heute .er')));
+    await bereich(b20.page, 'gewicht');
+    gleich('Zeile: 20 von 21 Tagen', await text(b20.page, '#v-gewicht .er-wh'), 'Whoop-Recovery Abgleich der Erholung: 20 von 21 Tagen ' + passend[TK] + ' %');
+    await b20.browser.close();
 
     /* b) Whoop passt zur eigenen Rechnung: Abgleich fertig, Karte auf Heute; Tipp öffnet die Nacht */
     const d1 = daten(kp); d1.T.wr = passend;
@@ -199,7 +207,7 @@ lauf(async () => {
     const b2 = await oeffnen({ uhr: MI, daten: d2 });
     p.ok('Whoop weicht ab: keine Karte auf Heute', !(await b2.page.$('#v-heute .er')));
     await bereich(b2.page, 'gewicht');
-    p.ok('Zeile nennt, wie oft es passt', /^Whoop-Recovery Abgleich: passt an \d+ von 14 Tagen 15 %$/.test(await text(b2.page, '#v-gewicht .er-wh')), await text(b2.page, '#v-gewicht .er-wh'));
+    p.ok('Zeile nennt, wie oft es passt', /^Whoop-Recovery Abgleich: passt an \d+ von 21 Tagen \d+ %$/.test(await text(b2.page, '#v-gewicht .er-wh')), await text(b2.page, '#v-gewicht .er-wh'));
     gleich('keine Fehler', b2.fehler, []);
     await b2.browser.close();
   }

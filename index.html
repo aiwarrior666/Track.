@@ -2010,7 +2010,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v253</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v254</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -7941,14 +7941,14 @@ $('#v-gewicht').addEventListener('click', e => {
    in die gute Richtung gedreht; Atemfrequenz und Schlaf zählen nach oben höchstens 1 (mehr Schlaf als sonst oder ruhiger Atem ist kein Grund für 100 %). Ohne HRV oder mit
    weniger als 14 Nächten HRV davor keine Erholung. Gesamt Z = gewichteter Schnitt der vorhandenen Teile, Prozent = Φ(a + b·Z) (Normalverteilung).
    Abgleich: Er tippt während des Whoop-Monats morgens die Recovery von Whoop ein (T.wr). Ab 7 Tagen mit beiden Werten werden a und b daran angepasst (kleinste Quadrate auf der
-   Probit-Skala, b in 0,4–4). Ausgereift: unter den letzten 14 Vergleichstagen mindestens 7, und an mindestens 80 % davon liegt die eigene Zahl höchstens 10 Punkte neben Whoop
+   Probit-Skala, b in 0,4–4). Ausgereift (seit v254 21 Tage, sein Wort 10.12.: „gleiche 21 Tage lang ab, nicht nur 7“): 21 Vergleichstage, die letzten 21 zählen, und an mindestens 80 % davon liegt die eigene Zahl höchstens 10 Punkte neben Whoop
    und in derselben Stufe (0–33, 34–66, 67–100); jeder Tag wird dabei ohne sich selbst angepasst (ehrlich, nicht auswendig gelernt). Erst dann steht die Karte auf Heute. */
 const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s Mindestbreite, r Richtung, o Obergrenze von z, f Farbe
   { k: 'hrv', n: 'HRV', w: 0.55, s: 0.05, r: 1, o: 3, f: 'uni' },
   { k: 'nh', n: 'Ruhepuls', w: 0.2, s: 1.5, r: -1, o: 3, f: 'todo' },
   { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 1, f: 'sport' },
   { k: 'sl', n: 'Schlaf', w: 0.15, s: 30, r: 1, o: 1, f: 'eig' }];
-const ER_A = 0.2, ER_B = 1.2;   // ohne Abgleich: Schnitt der eigenen Nächte = 58 %
+const ER_A = 0.2, ER_B = 1.2, ER_N = 21;   // ER_N: so viele Tage mit Whoop-Zahl braucht der Abgleich   // ohne Abgleich: Schnitt der eigenen Nächte = 58 %
 const erRoh = (d, k) => { const x = T.kp[d]; if (!x) return null; const v = k === 'sl' ? x.sl || (x.na ? (x.nb - x.na) / 6e4 : null) : x[k]; return typeof v === 'number' && v > 0 ? v : null; };
 function erTeile(tag) {
   const x = T.kp[tag]; if (!x) return null;
@@ -7983,10 +7983,10 @@ function erFit(p) {
   return { a: my - b * mz, b };
 }
 function erAbgleich() {
-  const p = erPaare(), l = p.slice(-14);
+  const p = erPaare(), l = p.slice(-ER_N);
   let ok = 0;
-  if (l.length >= 7) l.forEach(q => { const ohne = p.filter(r => r !== q), e = erProz(q[0], erFit(ohne)); if (Math.abs(e - q[1]) <= 10 && erStufe(e) === erStufe(q[1])) ok++; });
-  return { n: l.length, ok, reif: l.length >= 7 && ok >= 0.8 * l.length, k: erFit(p.length >= 7 ? p : []) };
+  if (l.length >= ER_N) l.forEach(q => { const ohne = p.filter(r => r !== q), e = erProz(q[0], erFit(ohne)); if (Math.abs(e - q[1]) <= 10 && erStufe(e) === erStufe(q[1])) ok++; });
+  return { n: l.length, ok, reif: l.length >= ER_N && ok >= 0.8 * l.length, k: erFit(p.length >= 7 ? p : []) };
 }
 function erHeute() {
   if (!istAn('gewicht')) return null;
@@ -8012,7 +8012,7 @@ function erWhoopHTML(tag) {
   const x = T.kp[tag]; if (!x || (typeof x.nv !== 'number' && typeof x.nz !== 'number')) return '';
   const w = (T.wr || {})[tag], ab = erAbgleich();
   if (ab.reif && typeof w !== 'number') return '';
-  const s = ab.reif ? 'Abgleich fertig: Erholung steht auf Heute' : ab.n < 7 ? 'Abgleich der Erholung: ' + ab.n + ' von 7 Tagen' : 'Abgleich: passt an ' + ab.ok + ' von ' + ab.n + ' Tagen';
+  const s = ab.reif ? 'Abgleich fertig: Erholung steht auf Heute' : ab.n < ER_N ? 'Abgleich der Erholung: ' + ab.n + ' von ' + ER_N + ' Tagen' : 'Abgleich: passt an ' + ab.ok + ' von ' + ab.n + ' Tagen';
   return '<div class="reminds er-wh"><button type="button" class="remind" data-g="whoop"><span>Whoop-Recovery<small>' + s + '</small></span>' + (typeof w === 'number' ? '<b class="er-wz">' + w + ' %</b>' : '<b>Eintragen</b>') + '</button></div>';
 }
 function renderWeight() {
