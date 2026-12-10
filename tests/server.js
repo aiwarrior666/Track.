@@ -57,6 +57,15 @@ lauf(async () => {
     gleich('Körper aus Health gespeichert, ergänzt statt ersetzt', (await gespeichert(page)).T.kp, { '2026-12-08': { sl: 450, hv: 55, rp: 53 }, '2026-12-09': { sl: 405, hv: 60, rp: 50 } });
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     const z = await docs(page);
+    /* v264: Lernaufgaben von morgen aus lernuhr-heute auch in track-heute (Text auf 80 Zeichen) */
+    await page.evaluate(t => window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 2, inhalt: { tag: '2026-12-09', stand: 2, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }],
+      morgen: { tag: '2026-12-10', aufgaben: [{ fach: 'ebm', text: t }, { fach: 'dr' }] } } } }), 'ÜÜÜxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
+    await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
+    { const hm = (await docs(page)).o['track-heute'];
+      gleich('heute: Lernuhr mit morgen, Text gekürzt', hm && hm.lernuhr, { tag: TK, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }], morgen: { tag: '2026-12-10', aufgaben: [{ fach: 'ebm', text: 'ÜÜÜxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' }, { fach: 'dr' }] } }); }
+    await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 3, inhalt: { tag: '2026-12-09', stand: 3, aufgaben: [], morgen: { tag: 'kaputt', aufgaben: [] } } } }));
+    await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
+    { const hm = (await docs(page)).o['track-heute']; gleich('heute: kaputtes morgen fehlt', hm && hm.lernuhr, { tag: TK, aufgaben: [] }); }
     p.ok('Sicherung nur einmal am Tag', !('track-sicherung' in z.m.docs));
     gleich('Verläufe ändern sich nur mit den Daten', [z.m.docs['track-gym'] === m.docs['track-gym'], z.m.docs['track-laeufe'] === m.docs['track-laeufe'], z.m.docs['track-koerper'] === m.docs['track-koerper']], [true, true, false]);
     gleich('heute: Körper mit dem neuen Tag', z.o['track-heute'].koerper.tage, [['2026-12-08', 7.5, 55, 53], ['2026-12-09', 6.8, 60, 50]]);

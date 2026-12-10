@@ -1,6 +1,7 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
+- **v264 (10.12.2026 abends, Auftrag aus der Probe am Server):** `track-heute.lernuhr` hat jetzt auch `morgen` (Tag und Lernaufgaben aus `lernuhr-heute`, Text auf 80 Zeichen), damit Claude für „plan meinen Tag morgen“ nur ein Dokument lesen muss. Die iPhone-App reichte `morgen` schon weiter, Track. hatte es nur verworfen; keine neue Installation.
 - **v263 (10.12.2026 abends, seine Wahl „heute A, Rest B“):** Statistik unter Planer → Woche als vier Kacheln (Alles, Uni, Promotion, Sport) mit großem Prozent und „n von m Wochen“; Karte auf Heute bleibt A.
 - **v262 (10.12.2026 abends, sein Wort „alles auf 0, ab heute testen, ab Montag echt“, auf meine 7 Empfehlungen „fang an“):** Wochenplan ersetzt die Pflichten (v236–v260). Sonntags oder Montag früh planen wir die Woche; Claude schreibt Aufgaben mit Bereich und Tag in `track-plan.woche`. Heute: zwei Leisten „Heute“ und „Woche“ (0–100 %, ohne Gliederung). Planer → neuer Teil „Woche“ mit Plan, Abschluss am Sonntag („entfällt“ bleibt sichtbar) und Statistik je Bereich (Anteil geschaffter Wochen, ab 14.12.). Sport hakt sich selbst ab, wenn eine Gym-Einheit oder ein Lauf gespeichert ist. Lernuhr und Notizen zählen nicht mehr; Einstellungen → Pflichten und die Prio-Zeile der Notiz sind weg. Widget zeigt die Aufgaben ohne neue Installation. Frischer Prüf-Agent noch nicht gelaufen (sein Ja steht aus).
 - **v261 (10.12.2026, sein Wort „gute Anzeige, welche Einheit als letztes dran war, minimalistisch und unauffällig“, seine Wahl A aus drei Bildern):** Gym: unter „‹Einheit› starten“ eine leise Zeile „Zuletzt Torso A · gestern“ (heute, gestern oder der Tag), auch wenn die Runde geschafft ist; nicht während eines Trainings und nur im laufenden Monat. Knopf und Zeile ein Block (`k-start`), seine Anordnung bleibt. Tests in `tests/gym.js`.
@@ -137,6 +138,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 - Die Reihe „Speichern“ schlug am 24.11. einmal in einem vollen Lauf fehl („25-mal neu geladen“, 1 Abweichung) und danach nicht mehr. Kommt es wieder, die Abweichung ausgeben lassen: Seit v96 öffnet die App beim Laden mit laufendem Training das Vollbild.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
+- v264: App einmal öffnen und schließen, damit `track-heute` mit `lernuhr.morgen` hochgeht (Claude prüft es am Server).
 - v263: Planer → Woche: Statistik-Kacheln (erst nach der ersten abgeschlossenen Woche ab 14.12. zu sehen).
 - v262: Heute: Karte mit „Heute“ und „Woche“ (erst sichtbar, wenn ein Plan da ist); Tipp öffnet das Blatt „Heute“, Abhaken. Planer → Woche: Aufgabe hinzufügen, verschieben, Bereich ändern. Sonntag: „Woche abschließen“, „entfällt“. Widget „Pflichten“ zeigt die Aufgaben des Plans; Abhaken dort kommt in der App an?
 - v261: Gym: Zeile „Zuletzt … · …“ unter dem Startknopf dezent genug? Stimmt die Einheit?

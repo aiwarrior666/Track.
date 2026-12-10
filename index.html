@@ -2128,7 +2128,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v263</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v264</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -6174,12 +6174,15 @@ const PF_ART = { uni: 'Uni', prom: 'Promotion', todo: 'To-dos', sport: 'Sport' }
 const PF_KLEIN = { uni: 'To-do-Tracker und Notizen', prom: 'To-do-Tracker und Notizen', todo: 'von selbst', sport: 'von selbst' };
 /* Lernuhr (v238, iPhone-App ab 3.3): Die Lernuhr legt ihren Plan von heute auf seinen Server (Dokument „lernuhr-heute“), die iPhone-App holt ihn beim Öffnen
    mit dem Schlüssel aus ihrem Schlüsselbund und gibt ihn über TrackHuelle.lernplan weiter. Gemerkt in takt.lernplan (nur auf dem Gerät, nicht in der Sicherung).
-   lp: { v verbunden (Schlüssel da), s Status der letzten Abfrage (200, 401, 404, 0 = Server nicht erreicht), t wann geholt, doc { tag, stand, aufgaben [{ f Fach oder '', e erledigt, x Text (v240) }] } } */
+   lp: { v verbunden (Schlüssel da), s Status der letzten Abfrage (200, 401, 404, 0 = Server nicht erreicht), t wann geholt, doc { tag, stand, aufgaben [{ f Fach oder '', e erledigt, x Text (v240) }], m Plan für morgen (v264) { tag, aufgaben [{ f, x }] } } } */
 const LP_LS = 'takt.lernplan';
 function lpNorm(o) {
   const out = { v: !!(o && o.v), s: o && typeof o.s === 'number' ? o.s : 0, t: o && typeof o.t === 'number' ? o.t : 0, doc: null }, d = o && o.doc;
   if (d && typeof d === 'object' && isKey(d.tag) && Array.isArray(d.aufgaben))
     out.doc = { tag: d.tag, stand: typeof d.stand === 'number' ? d.stand : 0, aufgaben: d.aufgaben.slice(0, 80).filter(x => x && typeof x === 'object').map(x => Object.assign({ f: typeof x.f === 'string' ? x.f.slice(0, 16) : '', e: x.e === true }, typeof x.x === 'string' && x.x ? { x: x.x.slice(0, 160) } : {})) };   // x: Text der Aufgabe (v240, für track-heute)
+  const m = d && d.m;   // v264: Plan der Lernuhr für morgen, nur für track-heute
+  if (out.doc && m && typeof m === 'object' && isKey(m.tag) && Array.isArray(m.aufgaben))
+    out.doc.m = { tag: m.tag, aufgaben: m.aufgaben.slice(0, 80).filter(x => x && typeof x === 'object').map(x => Object.assign({ f: typeof x.f === 'string' ? x.f.slice(0, 16) : '' }, typeof x.x === 'string' && x.x ? { x: x.x.slice(0, 160) } : {})) };
   return out;
 }
 let lp = (() => { try { return lpNorm(JSON.parse(localStorage.getItem(LP_LS) || 'null')); } catch (e) { return lpNorm(null); } })();
@@ -6187,7 +6190,8 @@ let lp = (() => { try { return lpNorm(JSON.parse(localStorage.getItem(LP_LS) || 
 function lpNeu(o) {
   if (!o || typeof o !== 'object') return;
   const i = o.doc && o.doc.inhalt, neu = { v: o.verbunden === true, s: typeof o.status === 'number' ? o.status : 0, t: Date.now(), doc: lp.doc };
-  if (neu.s === 200) neu.doc = i && typeof i === 'object' ? { tag: i.tag, stand: i.stand, aufgaben: (Array.isArray(i.aufgaben) ? i.aufgaben : []).map(x => ({ f: x && x.fach, e: !!(x && x.fertig), x: x && x.text })) } : null;
+  if (neu.s === 200) neu.doc = i && typeof i === 'object' ? { tag: i.tag, stand: i.stand, aufgaben: (Array.isArray(i.aufgaben) ? i.aufgaben : []).map(x => ({ f: x && x.fach, e: !!(x && x.fertig), x: x && x.text })),
+    m: i.morgen && typeof i.morgen === 'object' ? { tag: i.morgen.tag, aufgaben: (Array.isArray(i.morgen.aufgaben) ? i.morgen.aufgaben : []).map(x => ({ f: x && x.fach, x: x && x.text })) } : null } : null;
   if (!neu.v || neu.s === 404 || neu.s === 401) neu.doc = null;
   const alt = JSON.stringify(lp.doc); lp = lpNorm(neu);
   try { localStorage.setItem(LP_LS, JSON.stringify(lp)); } catch (e) {}
@@ -9167,7 +9171,11 @@ function svHeute() {
     }
     o.termine = te.slice(0, 1000);   // voller Kalender (10 am Tag): rund 100 KB, Grenze des Servers 1 MB
   }
-  if (lp.v && lp.doc) o.lernuhr = { tag: lp.doc.tag, aufgaben: lp.doc.aufgaben.map(x => Object.assign({ fach: x.f || '', fertig: x.e }, x.x ? { text: x.x } : {})) };
+  if (lp.v && lp.doc) {
+    o.lernuhr = { tag: lp.doc.tag, aufgaben: lp.doc.aufgaben.map(x => Object.assign({ fach: x.f || '', fertig: x.e }, x.x ? { text: x.x } : {})) };
+    const m = lp.doc.m;   // v264: Lernaufgaben von morgen, damit Claude für „plan meinen Tag morgen“ nur track-heute lesen muss; fehlt der Plan, fehlt das Feld
+    if (m) o.lernuhr.morgen = { tag: m.tag, aufgaben: m.aufgaben.map(x => Object.assign({ fach: x.f || '' }, x.x ? { text: hCut(x.x, 80) } : {})) };
+  }
   if (istAn('kraft')) {
     const plans = kPlans(), r = plans.length ? planRunde(plans) : null, tage = svGymTage(), mo = keyOf(monOf(heute));
     o.gym = Object.assign(r ? { naechste_einheit: r.next >= 0 && plans[r.next] ? plans[r.next].n : 'Runde geschafft', einheiten: plans.map(x => x.n) } : {},
