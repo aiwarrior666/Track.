@@ -236,7 +236,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 dialog{border:0;padding:0;margin:auto auto calc(var(--kb,0px) + 8px);width:calc(100% - 16px);max-width:464px;max-height:calc(92% - var(--kb,0px) - 8px);transition:margin-bottom .2s ease;border-radius:24px;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);box-shadow:var(--rand-a),0 24px 60px -24px rgba(0,0,0,.7);color:var(--ink);overflow:auto}
 dialog::backdrop{background:rgba(3,5,12,.5);-webkit-backdrop-filter:blur(16px) saturate(1);backdrop-filter:blur(16px) saturate(1)}
 @media (min-width:560px){dialog{margin:auto;border-radius:24px}}
-#form,#wform,#mform,#tform,#kform,#xform,#lform,#pform,#aform,#nform,#bform,#uform,#teform{display:flex;flex-direction:column;gap:16px;padding:20px 16px 22px}
+#form,#wform,#mform,#tform,#kform,#xform,#lform,#pform,#aform,#nform,#bform,#uform,#teform,#wpform{display:flex;flex-direction:column;gap:16px;padding:20px 16px 22px}
 .sh-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sh-head h2{margin:0;font-family:var(--display);font-size:18px;letter-spacing:-.02em}
 .x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--fill);display:grid;place-items:center}
@@ -700,6 +700,24 @@ span.fa-t{cursor:default}
 .pf-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .pf-d{height:34px;padding:0;border:0;border-radius:999px;background:none;color:var(--mid);font:inherit;font-size:13px;font-weight:500;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
 .pf-d[aria-pressed="true"]{background:var(--sel);color:var(--ink);font-weight:600;box-shadow:var(--rand-s)}   /* gewählt hell auf dunkel wie die Chips (v199), nie blau gefüllt */
+.pf-ab{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% + 28px);min-height:44px;margin:0 -14px;padding:0 14px;border:0;border-top:.5px solid var(--line);background:none;color:var(--at);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}   /* Wochenplan (v261): Abschluss fällig */
+.pf-ab svg{width:13px;height:13px;flex:none}
+.pf-ab:active{background:var(--fill)}
+.wp-p{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--pc);vertical-align:1px}
+.fa-x small .ncl{display:inline-flex;margin-right:5px;color:var(--at);vertical-align:-1px} .fa-x small .ncl svg{width:11px;height:11px}
+.wp-e.z .fa-x span{color:var(--muted);text-decoration:line-through}
+.wp-z{flex:none;margin-right:12px}
+.wp-sp{margin:-6px 0 0;text-align:center}
+.wp-st{padding-bottom:0}
+.wp-ab-k small{display:inline-flex;align-items:center} .wp-ab-k small svg{width:13px;height:13px}
+.wp-ab-k small.gut,.wp-er b.gut{color:var(--good)} .wp-ab-k small.rot,.wp-er b.rot{color:var(--danger)}
+.wp-erg{padding:4px 16px 10px}
+.wp-er{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;font-size:15px}
+.wp-er+.wp-er{border-top:.5px solid var(--line)}
+.wp-er small{margin-left:8px;font-size:12.5px;color:var(--muted)}
+.wp-er b{font-family:var(--mono);font-weight:400;font-size:14px} .wp-er b svg{width:15px;height:15px;display:block}
+.wp-erg .note{margin:6px 0 0}
+.wp-x{width:100%;font-size:16px}
 .reminds{display:grid;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
 .reminds .remind{min-height:44px;padding:8px 16px;border-radius:0;background:none;box-shadow:none}
 .reminds .remind+.remind{border-top:.5px solid var(--line)}
@@ -1442,9 +1460,9 @@ input[type="text"],input[type="number"],input[type="date"],input[type="month"],i
 
 /* Blätter mit Griff wie in iOS */
 dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-radius:3px;background:var(--fill);margin:8px auto 0}
-#form,#wform,#mform,#tform,#kform,#xform,#pform,#aform,#nform,#bform,#uform{padding-top:10px}
+#form,#wform,#mform,#tform,#kform,#xform,#pform,#aform,#nform,#bform,#uform,#wpform{padding-top:10px}
 .cs-top{padding-top:6px}
-@media (min-width:560px){dialog::before{display:none}#form,#wform,#mform,#tform,#kform,#xform,#pform,#aform,#nform,#bform,#uform{padding-top:20px}}
+@media (min-width:560px){dialog::before{display:none}#form,#wform,#mform,#tform,#kform,#xform,#pform,#aform,#nform,#bform,#uform,#wpform{padding-top:20px}}
 
 /* ---------- Entwurf „Aurora“: Bausteine ---------- */
 /* Drei Rundungen: Karten 24 px, kleine Kacheln 16 px, Knöpfe, Felder und Chips als Kapsel. Verläufe tragen nur drei Dinge: die Lichter hinter der Seite, die Hauptaktion und die Linien und Balken der Daten. */
@@ -1856,6 +1874,21 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     </div>
     <div id="fa-body"></div>
   </div>
+</dialog>
+<dialog tabindex="-1" id="wpsheet" aria-labelledby="wp-title">
+  <form id="wpform" novalidate>
+    <div class="sh-head">
+      <h2 id="wp-title">Aufgabe</h2>
+      <button type="button" class="x" id="wp-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <input id="wp-x" class="wp-x" type="text" maxlength="160" enterkeyhint="done" autocomplete="off" placeholder="Was steht an?" aria-label="Aufgabe">
+    <div class="chips wp-b" id="wp-b" role="group" aria-label="Bereich"></div>
+    <div class="pf-w" id="wp-t" role="group" aria-label="Tag"></div>
+    <button type="submit" class="primary" id="wp-ok">Fertig</button>
+    <button type="button" class="ghost danger" id="wp-del" hidden>Aufgabe löschen</button>
+  </form>
 </dialog>
 <dialog tabindex="-1" id="slsheet" aria-labelledby="sl-title">
   <div class="es">
@@ -2274,7 +2307,7 @@ let tMode = 'month', tYM = '', tYear = 0;
 const LART = [['z2', 'Zone 2'], ['is', 'Intervall/Schwelle']];
 const tArt = () => E.cArt === 'is' ? 'is' : 'z2';
 const tMetricN = () => tArt() === 'is' ? E.cMetI || 'pace' : E.cMet || 'eff';   // seit v154 gemerkt (E.cMet)
-let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} } };   // Planer: Notizen, Arbeit, Uni, Pflichten; Aufbau siehe normN()
+let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} }, wp: {} };   // Planer: Notizen, Arbeit, Uni, Pflichten (bis v260), Wochenplan (v261); Aufbau siehe normN()
 let K = { ex: {}, log: {}, plans: {}, meta: {}, live: null };               // Kraft: Übungen { id: { n } } und Sätze { Datum: { id: [[kg, Wdh], ...] } }
 let tSub = 'kraft', hMode = 'day', hWeek = '', hMonth = '';
 /* Einstellungen der App (v110, sein „übernimm alle Einstellungen-Änderungen“ zu meiner Liste): start = Bereich, mit dem die App öffnet (fehlt = Heute),
@@ -2430,7 +2463,8 @@ function renderPlaner() {
   lastDay = todayKey();
   paintTop();
   $('#r-subs').innerHTML = subsRHTML();
-  $('#n-main').innerHTML = rSub === 'work' ? workHTML() : rSub === 'uni' ? uniHTML() : notesHTML();
+  $('#n-main').innerHTML = rSub === 'work' ? workHTML() : rSub === 'uni' ? uniHTML() : rSub === 'woche' ? wpPlanerHTML() : notesHTML();
+  if (rSub === 'woche') pfLos($('#n-main'));
 }
 
 /* ---------- Gewicht ---------- */
@@ -5664,7 +5698,7 @@ $('#p-del').addEventListener('click', () => {
          work, uni: siehe unten }
    Notizen sind für die schnelle Aufnahme: nur Text, jede mit einem Kreis davor, Abhaken löscht sie. */
 function normN(o) {
-  const out = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} }, cl: {} }, str = (v, n) => String(v == null ? '' : v).slice(0, n), num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
+  const out = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} }, cl: {}, wp: {} }, str = (v, n) => String(v == null ? '' : v).slice(0, n), num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
   const fo = o && o.folders, ta = o && o.tasks, no = o && o.notes;
   if (fo && typeof fo === 'object') for (const id in fo) out.folders[id] = fo[id] && typeof fo[id] === 'object' && fo[id].n ? { n: str(fo[id].n, 24) } : null;
   if (ta && typeof ta === 'object') for (const id in ta) {
@@ -5722,6 +5756,21 @@ function normN(o) {
       const t = {}; for (const id in x) t[id] = typeof x[id] === 'number' && (x[id] & 127) ? x[id] & 127 : null; out.pf.ww[k] = t; } }
     if (pf.lu && typeof pf.lu === 'object') for (const k in pf.lu) { const x = pf.lu[k]; if (isKey(k) && k >= alt14 && Array.isArray(x) && x.length === 4 && x.every(n => Number.isInteger(n) && n >= 0 && n <= 200) && x[0] <= x[1] && x[2] <= x[3]) out.pf.lu[k] = x.slice(); }
   }
+  /* wp (v261): Wochenplan je Montag, siehe Abschnitt „Wochenplan“. Aufgaben müssen in ihrer Woche liegen; Gelöschtes bleibt als null (eine gelöschte Aufgabe von Claude kommt so nicht wieder).
+     Aufgaben älter als 26 Wochen fallen weg, der Abschluss (k) bleibt für die Statistik. */
+  const wpo = o && o.wp, alt26 = keyOf(addDays(monOf(new Date()), -182)), ganz = v => Number.isInteger(v) && v >= 0 && v <= 500;
+  if (wpo && typeof wpo === 'object') for (const mo in wpo) {
+    const w = wpo[mo]; if (!isKey(mo) || wd(parseKey(mo)) !== 0 || !w || typeof w !== 'object') continue;
+    const so = keyOf(addDays(parseKey(mo), 6)), a = {}, k = w.k && typeof w.k === 'object' && isKey(w.k.d) && w.k.r && typeof w.k.r === 'object' ? w.k : null;
+    if (w.a && typeof w.a === 'object' && mo >= alt26) for (const id in w.a) {
+      const x = w.a[id]; if (!/^[a-z0-9-]{1,40}$/i.test(id)) continue;
+      const t = x && typeof x === 'object' ? str(x.x, 160).replace(/\s+/g, ' ').trim() : '';
+      a[id] = t && isKey(x.t) && x.t >= mo && x.t <= so ? Object.assign({ x: t, b: ['uni', 'prom', 'sport'].indexOf(x.b) >= 0 ? x.b : '', t: x.t, o: typeof x.o === 'number' && isFinite(x.o) ? x.o : 0 },
+        isKey(x.e) && x.e >= mo && x.e <= so ? { e: x.e } : {}, x.z === 1 ? { z: 1 } : {}, x.c === 1 || x.c === 2 ? { c: x.c } : {}) : null;
+    }
+    const r = {}; if (k) for (const b in k.r) { const q = k.r[b]; if (['uni', 'prom', 'sport', 'so'].indexOf(b) >= 0 && Array.isArray(q) && q.length === 3 && q.every(ganz) && q[0] <= q[1]) r[b] = q.slice(); }
+    out.wp[mo] = Object.assign({ a }, k ? { k: Object.assign({ d: k.d, r }, k.a === 1 ? { a: 1 } : {}) } : {});
+  }
   /* cl (v240): je Notiz aus einem Plan von Claude { d Tag des Plans, x Text, wie Claude ihn zuletzt schrieb }, auch nachdem sie abgehakt oder gelöscht ist:
      So kommt dieselbe Aufgabe mit dem nächsten Abruf nicht wieder (planNeu). Bleibt, solange die Notiz steht, sonst 30 Tage (Prüf-Agent 9.12.: vorher fiel er nach 30 Tagen auch bei offener Notiz weg). */
   const cl = o && o.cl, alt30 = keyOf(addDays(new Date(), -30));
@@ -5733,7 +5782,7 @@ const ndoc = patchDoc(() => N, v => { N = normN(v); });
 const FACH = [['kons', 'Kons'], ['paro', 'Paro'], ['proth', 'Prothetik']];
 const noteList = () => Object.keys(N.notes).filter(id => N.notes[id]).map(id => Object.assign({ id }, N.notes[id]));
 let rSub = 'note', nQuery = '', arbMode = 'zeit', arbJahr = 0;   // gewählter Teil des Planers, Suchtext der Notizen, Ansicht (zeit, jahr) und Jahr im Teil Arbeit
-const subsRHTML = () => '<div class="card-head"><div class="subtabs" role="group" aria-label="Bereich">' + [['note', 'Notizen'], ['work', 'Arbeit'], ['uni', 'Uni']].map(s => '<button type="button" data-r="sub" data-v="' + s[0] + '" aria-pressed="' + (rSub === s[0]) + '">' + s[1] + '</button>').join('') + '</div></div>';
+const subsRHTML = () => '<div class="card-head"><div class="subtabs" role="group" aria-label="Bereich">' + [['note', 'Notizen'], ['woche', 'Woche'], ['work', 'Arbeit'], ['uni', 'Uni']].map(s => '<button type="button" data-r="sub" data-v="' + s[0] + '" aria-pressed="' + (rSub === s[0]) + '">' + s[1] + '</button>').join('') + '</div></div>';
 const firstLine = s => (String(s).split('\n').map(l => l.trim()).find(Boolean) || '');
 /* Reihenfolge der Notizen (v133, sein Wort 26.11.: „neue Notizen nicht nach oben schieben, sondern runter, älteste immer oben“): nach dem Anlegen, die älteste zuerst.
    Ändern verschiebt nichts (bis v132: zuletzt geänderte zuerst). Gilt im Planer und im Widget (nz im Stand). */
@@ -5892,7 +5941,11 @@ function nAct(e) {
   else if (a === 'notedone') { if (N.notes[id]) { noteErledigt(id); raus(b.closest('.nrow'), render); } }
   return true;
 }
-$('#n-main').addEventListener('click', e => { const nav = e.target.closest('.mnav [data-m]'); if (nav) { arbJahr += nav.dataset.m === 'prev' ? -1 : 1; renderPlaner(); } else nAct(e); });   // die Pfeile gibt es im Planer nur im Jahr der Arbeit
+$('#n-main').addEventListener('click', e => {   // Pfeile: im Jahr der Arbeit und (v261) im Wochenplan
+  const nav = e.target.closest('.mnav [data-m]');
+  if (nav && rSub === 'woche') { wpSicht = wpPlus(wpSicht || wpMo(), nav.dataset.m === 'prev' ? -7 : 7); if (wpSicht === wpMo()) wpSicht = ''; renderPlaner(); }
+  else if (nav) { arbJahr += nav.dataset.m === 'prev' ? -1 : 1; renderPlaner(); }
+  else { const w = e.target.closest('[data-wp]'); if (w) wpAct(w); else nAct(e); } });
 $('#n-main').addEventListener('input', e => { if (e.target.id === 'n-q') { nQuery = e.target.value; $('#n-list').innerHTML = noteListHTML(); } });
 $('#r-subs').addEventListener('click', e => { const b = e.target.closest('[data-r="sub"]'); if (b) { rSub = b.dataset.v; $('#scroll').scrollTop = 0; renderPlaner(); } });
 
@@ -6031,7 +6084,7 @@ function noteSave() {
 const noteSoon = () => { clearTimeout(nTimer); nTimer = setTimeout(noteSave, 400); };
 /* Deadline im Blatt (v237, sein Wort 9.12.: „füge bei Notizen Deadline hinzu, damit das berücksichtigt werden kann beim Fortschritt“): Fähnchen, dann Heute, Morgen oder ein Tag.
    Ein zweiter Tipp auf den gewählten Chip nimmt die Deadline weg (im Datum: „Zurücksetzen“ von iOS). Eine Reihe auch bei 320 px, deshalb kein Wort davor und kein Chip „Ohne“.
-   Eine Notiz mit erreichter Deadline zählt bei den To-dos der Pflichten (pfStand). Gespeichert wird mit dem Text (eine leere Notiz bleibt ungespeichert). */
+   Seit v261 zählt die Deadline in keiner Leiste mehr (dort zählt der Wochenplan); sie ordnet nur. Gespeichert wird mit dem Text (eine leere Notiz bleibt ungespeichert). */
 function nDlMalen() {
   const d = nE ? nE.d : '', tk = todayKey(), mo = keyOf(addDays(new Date(), 1)), anders = !!d && d !== tk && d !== mo, dt = anders ? parseKey(d) : null;
   const chip = (v, t) => '<button type="button" class="chip" data-dl="' + (d === v ? '' : v) + '" aria-pressed="' + (d === v) + '">' + t + '</button>';
@@ -6052,8 +6105,9 @@ $('#n-k').addEventListener('mousedown', e => { if (e.target.closest('[data-nk]')
 $('#n-k').addEventListener('click', e => { const b = e.target.closest('[data-nk]'); if (b && nE) { haptik('wahl'); nE.k = b.dataset.nk; if (nE.p === notePrio({ k: nE.k })) nE.p = 0; nKMalen(); nPMalen(); noteSave(); } });
 /* Prio (v242, sein Wort 9.12.: „Uni Prio 1, Sport und Promotion Prio 2, Rest Prio 3, oder wenn anders von mir gelabelt“): nur mit Deadline (nur dann steht die Notiz in „Fällig“).
    Vorgewählt ist die Prio ihres Bereichs; eine andere Wahl wird gespeichert (p), die des Bereichs nimmt sie wieder weg. */
+const NPRIO = false;   // v261: Die Prio ordnete die Leisten der Pflichten; die zählen jetzt den Wochenplan, deshalb ist die Reihe aus (gespeicherte p bleiben für Claude)
 function nPMalen() {
-  const el = $('#n-p'); if (!nE || !nE.d) { el.hidden = true; return; }
+  const el = $('#n-p'); if (!nE || !nE.d || !NPRIO) { el.hidden = true; return; }
   const ist = nE.p || notePrio({ k: nE.k });
   el.hidden = false;
   el.innerHTML = '<span class="n-pw" aria-hidden="true">Prio</span>' + [1, 2, 3].map(q => '<button type="button" class="chip" data-np="' + q + '" aria-pressed="' + (ist === q) + '" aria-label="Prio ' + q + '">' + q + '</button>').join('');
@@ -6123,7 +6177,6 @@ function lpNeu(o) {
   const alt = JSON.stringify(lp.doc); lp = lpNorm(neu);
   try { localStorage.setItem(LP_LS, JSON.stringify(lp)); } catch (e) {}
   if (edlg.open && eSeite === 'heute') paintE();
-  luMerken();   // v242: Lernuhr von heute für die Woche merken
   if (JSON.stringify(lp.doc) !== alt) { if (!document.querySelector('dialog[open]:not(.zu)')) renderHome(); if (fadlg.open) paintFa(); hSoon(); }
 }
 /* Aufgaben der Lernuhr für heute, oder null, wenn für heute nichts von ihr da ist (dann hakt er Uni und Promotion von Hand ab) */
@@ -6133,238 +6186,271 @@ const pfL = () => N.pf.l || PF_STD;
    aus dem Wochenplan (N.pf.ww, von Claude über track-plan), sonst seine Wochentage aus den Einstellungen */
 const pfW = (x, t) => { const m = N.pf.ww && N.pf.ww[keyOf(monOf(parseKey(t)))]; return m && m[x.id] ? m[x.id] : x.w; };
 const pfListe = () => { const l = pfL(); return Object.keys(l).filter(id => l[id]).map(id => Object.assign({ id }, l[id])).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1)); };
-/* Fortschritt Tag und Woche, Prio und „Fällig“ (v242, seine Worte 9.12.: „Tages und Wochen soll lange Leiste jeweils mit Prozent, wie viel geschafft, und kleine Abschnitte bzw. einzelne Bereiche kennzeichnen“;
-   „bei Uni gibt es keine 1/4, einfach Uni, darunter zählt Lernen, Notizen für Uni für den Tag/die Woche“; „darunter Knopf ‚anzeigen, was fällig ist‘, Tagesaufgaben nach Prio und Wochenaufgaben nach Prio“;
-   „Uni Prio 1, Sport und Promotion Prio 2, Rest Prio 3, oder wenn anders von mir gelabelt; Deadline schlau einbauen, gutes Gesamtsystem, smooth und schlau“).
-   Prio je Bereich (PF_PRIO); eine Notiz hat die ihres Bereichs (Uni, Promotion, sonst 3), außer er setzt im Blatt eine andere (p). Gewicht in den Leisten: Prio 1 zählt dreifach, 2 doppelt, 3 einfach;
-   jeder Bereich bekommt in der Leiste so viel Platz, wie er wiegt: Die Prozentzahl ist genau der gefüllte Anteil. In „Fällig“ steht Überfälliges eine Stufe weiter oben (Deadline verpasst = dringender). */
-const PF_PRIO = { uni: 1, prom: 2, sport: 2, todo: 3 };
-const pfPrio = a => PF_PRIO[a] || 3;
-const pfGew = p => 4 - p;
+/* Prio einer Notiz (v242): eigene p, sonst nach Zuordnung (Uni 1, Promotion 2, sonst 3). Seit v261 zählt sie nirgends mehr, Claude sieht sie in track-heute und im Tagesplan. */
 const notePrio = n => n.p || (n.k === 'uni' ? 1 : n.k === 'prom' ? 2 : 3);
 const sonntag = tk => keyOf(addDays(monOf(parseKey(tk)), 6));
-/* Abhaken einer Notiz (Planer, Widget, Fällig): Sie zählt am Tag des Abhakens, wenn ihre Deadline bis zum Sonntag dieser Woche reicht; heute nur, wenn sie heute schon fällig war (pfStand) */
+/* Abhaken einer Notiz (Planer, Widget): merkt Tag und Deadline in N.pf (aus v237–v260, zählt seit v261 nicht mehr, bleibt für track-heute „heute erledigt“) */
 function nErlPatch(p, id, t) {
   const n = N.notes[id]; if (!n) return;
   p.notes[id] = null;
   if (n.d && n.d <= sonntag(t)) { p.pf.nd[id] = t; p.pf.nf[id] = n.d; if (n.k) p.pf.nk[id] = n.k; }
 }
 function noteErledigt(id) { const p = { notes: {}, pf: { nd: {}, nk: {}, nf: {} } }; nErlPatch(p, id, todayKey()); ndoc.patch(p); }
-/* Lernuhr eines Tags: [Uni erledigt, Uni alle, Promotion erledigt, Promotion alle] (Uni: alle Fächer außer der Doktorarbeit „dr“) */
-const luVon = auf => [auf.filter(y => y.f !== 'dr' && y.e).length, auf.filter(y => y.f !== 'dr').length, auf.filter(y => y.f === 'dr' && y.e).length, auf.filter(y => y.f === 'dr').length];
-/* Den Stand der Lernuhr von heute merken (N.pf.lu), damit die Woche die vergangenen Tage kennt; die Lernuhr selbst liefert nur heute */
-function luMerken() {
-  const tk = todayKey(), auf = lpHeute(tk); if (!auf) return;
-  const v = luVon(auf); if (JSON.stringify(N.pf.lu[tk]) === JSON.stringify(v)) return;
-  const p = { pf: { lu: {} } }; p.pf.lu[tk] = v; ndoc.patch(p);
-}
-/* Verlauf je Woche (v242, sein Wort 9.12.: „das alles tracken, immer Woche für Woche, was geschafft, was nicht, damit man später nach Monaten/Jahren Statistik hat, wo man hinterherhängt“):
-   N.pf.wo[Montag] = { w gewichteter Stand 0–1, l je Pflicht { id, t Name, p Prio, v Stand }, b Tag der Rechnung }. Diese Woche wird laufend nachgezogen; die vergangene
-   genau einmal nach ihrem Ende, wenn es sie schon gibt (b noch in ihr: Sonntagabend fehlte sonst, wenn er die App erst Montag öffnet; Lernuhr und Haken liegen 14 Tage vor), danach bleibt sie,
-   wie sie war (später Erledigtes ändert alte Wochen nicht). Ohne Pflichten in einer Woche kein Eintrag. */
-const woEintrag = (st, b) => ({ w: Math.round(st.wert * 1000) / 1000, b, l: st.teile.map(q => ({ id: q.id, t: q.t, p: q.p, v: Math.round(q.v * 1000) / 1000 })) });
-function woMerken() {
-  if (!istAn('heute')) return;
-  const tk = todayKey(), mo = keyOf(monOf(parseKey(tk))), vor = keyOf(addDays(parseKey(mo), -7)), p = { pf: { wo: {} } }, alt = N.pf.wo[vor];
-  const neu = [[mo, pfWoche()]]; if (alt && alt.b < mo) neu.unshift([vor, pfWoche(vor)]);   // ohne Eintrag (App die Woche nicht offen, oder vor v242) keine nachträgliche Woche: Sie stünde ohne Lernuhr fälschlich auf 0 %
-  neu.forEach(([k, st]) => { if (!st.teile.length) return; const e = woEintrag(st, tk), a = N.pf.wo[k];
-    if (!a || JSON.stringify(Object.assign({}, a, { b: tk })) !== JSON.stringify(e) || (k === vor && a.b < mo)) p.pf.wo[k] = e; });
-  if (Object.keys(p.pf.wo).length) { still = true; try { ndoc.patch(p); } finally { still = false; } }
-}
-/* Statistik der Wochen (v242, sein Wort 9.12.: „denk dir was Schlaues aus“ auf die Frage nach dem Ort): Heute → Woche zeigt die gewählte Woche, Heute → Monat den Schnitt
-   der Wochen, deren Montag im Monat liegt; je Pflicht eine Leiste in ihrer Farbe, die schwächste in Rot (dort hängt er hinterher), oben gesamt mit dem Vergleich zum Zeitraum davor
-   in Prozentpunkten (nicht, solange die Woche läuft: eine halbe gegen eine ganze wäre immer schlechter; im Monat zählt sie erst danach). Pflichten in seiner Reihenfolge, gelöschte danach. Quelle nur N.pf.wo, die laufende Woche zieht woMerken() vorher nach. */
-function woSchnitt(mos) {
-  const e = mos.map(k => N.pf.wo[k]).filter(Boolean), by = {}; if (!e.length) return null;
-  e.forEach(x => x.l.forEach(q => { const o = by[q.id] = by[q.id] || { id: q.id, v: [] }; o.t = q.t; o.v.push(q.v); }));
-  return { w: schnitt(e.map(x => x.w)), n: e.length, l: Object.keys(by).map(id => ({ id, t: by[id].t, v: schnitt(by[id].v) })) };
-}
-const woMontage = ym => { const out = []; for (let d = monOf(new Date(+ym.slice(0, 4), +ym.slice(5) - 1, 7)); keyOf(d).slice(0, 7) <= ym; d = addDays(d, 7)) if (keyOf(d).slice(0, 7) === ym) out.push(keyOf(d)); return out; };
-function pfStatHTML(mos, vor, note) {
-  woMerken();
-  const lauf = keyOf(monOf(parseKey(todayKey()))), fertig = mos.filter(k => k !== lauf && N.pf.wo[k]);
-  if (fertig.length && mos.indexOf(lauf) >= 0) mos = fertig;   // Monat: die laufende Woche zählt erst, wenn sie vorbei ist (halbe Woche zöge den Schnitt herunter); allein zeigt sie sich doch
-  const a = woSchnitt(mos); if (!a) return '';
-  const b = mos.indexOf(lauf) < 0 && woSchnitt(vor), pz = v => Math.round(v * 100), d = b ? pz(a.w) - pz(b.w) : null, l = pfListe(), pos = id => { const i = l.findIndex(x => x.id === id); return i < 0 ? 99 : i; };
-  const teile = a.l.slice().sort((x, y) => pos(x.id) - pos(y.id)), tief = teile.length > 1 ? Math.min.apply(null, teile.map(q => q.v)) : 2;
-  const zeile = (name, v, f, z) => '<div class="pf-r pf-st' + (v >= 1 ? ' fertig' : '') + '"><span class="pf-k"><span class="pf-t">' + name + '</span>' + z + '</span><span class="pf-l"><i class="pf-s c-' + f + '" style="flex:1"><b style="--f:' + Math.min(1, v) + '"></b></i></span></div>';
-  return secHTML('Fortschritt', note) + '<section class="pf pf-stat">' +
-    zeile('Gesamt', a.w, 'woche', '<span class="pf-z">' + (a.w >= 1 ? CHECK : pz(a.w) + ' %') + (d != null ? '<small class="' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' + (d === 0 ? 'gleich' : (d > 0 ? '+' : '−') + Math.abs(d)) + '</small>' : '') + '</span>') +
-    teile.map(q => { const x = l.find(y => y.id === q.id); return zeile(esc(q.t), q.v, PF_FARBE(x ? x.a : ''), '<span class="pf-z' + (q.v === tief && q.v < 1 ? ' down' : '') + '">' + pz(q.v) + ' %</span>'); }).join('') + '</section>';
-}
-/* Erledigte Notiz zählt an Tag t: abgehakt an t; heute nur fällige (Deadline bis t), für die Woche alle mit Deadline bis Sonntag */
-const ndErl = (id, t, bis) => N.pf.nd[id] === t && !N.notes[id] && (!N.pf.nf[id] || N.pf.nf[id] <= bis);
-/* Stand von heute: teile je Pflicht { id, t, a, p Prio, v 0 bis 1, dazu n erledigt von g, wo gezählt wird; hand = zum Abhaken }, wert der gewichtete Schnitt, fertig = alles voll.
-   To-dos ohne fällige und ohne heute abgehakte fällige Notiz fallen weg (nichts zu tun); ebenso Pflichten eines abgeschalteten Bereichs. */
-function pfStand() {
-  const tk = todayKey(), bit = 1 << wd(parseKey(tk)), tag = N.pf.d[tk] || {}, teile = [];
-  /* Eine Notiz von Uni oder Promotion zählt dort nur, wenn die Pflicht heute gilt; sonst (gelöscht, heute nicht dran) bei den To-dos, damit sie nirgends verloren geht */
-  const kGilt = {}; pfListe().forEach(x => { if ((x.a === 'uni' || x.a === 'prom') && (pfW(x, tk) & bit)) kGilt[x.a] = 1; });
-  pfListe().forEach(x => {
-    if (!(pfW(x, tk) & bit)) return;
-    const q = { id: x.id, t: x.t, a: x.a, p: pfPrio(x.a), v: 0 };
-    if (x.a === 'todo') {
-      if (!istAn('routinen')) return;
-      q.n = Object.keys(N.pf.nd).filter(id => ndErl(id, tk, tk) && !kGilt[N.pf.nk[id]]).length; q.g = q.n + noteList().filter(y => !kGilt[y.k] && y.d && y.d <= tk).length;
-      if (!q.g) return;
-      q.v = q.n / q.g;
-    } else if (x.a === 'uni' || x.a === 'prom') {
-      /* Lernuhr (Uni: alle Fächer außer der Doktorarbeit „dr“) plus Notizen dieser Art mit erreichter Deadline. Ohne Lernuhr für heute und ohne solche Notiz: von Hand. */
-      const plan = lpHeute(tk), lu = plan ? luVon(plan) : [0, 0, 0, 0], j = x.a === 'prom' ? 2 : 0;
-      const erl = istAn('routinen') ? Object.keys(N.pf.nd).filter(id => ndErl(id, tk, tk) && N.pf.nk[id] === x.a).length : 0;
-      const offen = istAn('routinen') ? noteList().filter(y => y.k === x.a && y.d && y.d <= tk).length : 0;
-      q.g = lu[j + 1] + erl + offen;
-      if (q.g) { q.n = lu[j] + erl; q.v = q.n / q.g; }
-      else if (plan) return;   // die Lernuhr hat für heute geplant, nur nichts davon gehört hierher
-      else { delete q.g; q.hand = 1; q.v = tag[x.id] === 1 ? 1 : 0; }
-    } else if (x.a === 'sport') {
-      if (!istAn('kraft') && !istAn('cardio')) return;
-      q.v = sportAm(tk) ? 1 : 0;
-    } else { q.hand = 1; q.v = tag[x.id] === 1 ? 1 : 0; }
-    teile.push(q);
-  });
-  return pfSchnitt(teile);
-}
 const sportAm = t => (istAn('kraft') && kDay(t).length > 0) || (istAn('cardio') && tRuns().some(r => r.d === t));
-function pfSchnitt(teile) {
-  const gew = teile.reduce((s, q) => s + pfGew(q.p), 0), wert = gew ? teile.reduce((s, q) => s + q.v * pfGew(q.p), 0) / gew : 0;
-  return { teile, wert, fertig: teile.length > 0 && teile.every(q => q.v >= 1) };
-}
-/* Stand der Woche (Montag bis Sonntag, auch die kommenden Tage zählen mit: „wie viel der Woche geschafft ist“):
-   Uni und Promotion: Lernuhr der Tage bis heute (gemerkt in N.pf.lu, heute frisch) plus ihre Notizen mit Deadline bis Sonntag (erledigt diese Woche oder offen, auch überfällige).
-   Ohne beides von Hand: abgehakte Tage von den Tagen, an denen sie gilt. To-dos: die übrigen Notizen ebenso. Sport und Eigene: Tage mit Sport bzw. abgehakt von den Tagen, an denen sie gelten. */
-function pfWoche(ref) {   // ref: ein Tag der Woche (ohne: diese Woche); für vergangene Wochen (Verlauf, woMerken) zählen alle sieben Tage
-  const tk = todayKey(), mo = monOf(parseKey(ref || tk)), so = sonntag(ref || tk), tage = [0, 1, 2, 3, 4, 5, 6].map(i => keyOf(addDays(mo, i))), bis = tage.filter(t => t <= tk);
-  const lern = (tage.indexOf(tk) >= 0 && lpHeute(tk)) || bis.some(t => N.pf.lu[t]);
-  const luTag = t => t === tk && lpHeute(tk) ? luVon(lpHeute(tk)) : N.pf.lu[t] || [0, 0, 0, 0];
-  const plan = x => tage.filter(t => pfW(x, t) & (1 << wd(parseKey(t))));
-  const kGilt = {}; pfListe().forEach(x => { if ((x.a === 'uni' || x.a === 'prom') && plan(x).length) kGilt[x.a] = 1; });
-  const erlW = id => bis.some(t => ndErl(id, t, so));
-  const teile = [];
-  pfListe().forEach(x => {
-    const tg = plan(x); if (!tg.length) return;
-    const q = { id: x.id, t: x.t, a: x.a, p: pfPrio(x.a), v: 0 }, abgehakt = () => tg.filter(t => (N.pf.d[t] || {})[x.id] === 1).length / tg.length;
-    if (x.a === 'todo') {
-      if (!istAn('routinen')) return;
-      q.n = Object.keys(N.pf.nd).filter(id => erlW(id) && !kGilt[N.pf.nk[id]]).length; q.g = q.n + noteList().filter(y => !kGilt[y.k] && y.d && y.d <= so).length;
-      if (!q.g) return;
-      q.v = q.n / q.g;
-    } else if (x.a === 'uni' || x.a === 'prom') {
-      const j = x.a === 'prom' ? 2 : 0, lu = bis.reduce((s, t) => { const l = luTag(t); return [s[0] + l[j], s[1] + l[j + 1]]; }, [0, 0]);
-      const erl = istAn('routinen') ? Object.keys(N.pf.nd).filter(id => erlW(id) && N.pf.nk[id] === x.a).length : 0;
-      const offen = istAn('routinen') ? noteList().filter(y => y.k === x.a && y.d && y.d <= so).length : 0;
-      q.g = lu[1] + erl + offen;
-      if (q.g) { q.n = lu[0] + erl; q.v = q.n / q.g; }
-      else if (lern) return;
-      else { delete q.g; q.v = abgehakt(); }
-    } else if (x.a === 'sport') {
-      if (!istAn('kraft') && !istAn('cardio')) return;
-      q.v = Math.min(1, tage.filter(t => t <= tk && sportAm(t)).length / tg.length);
-    } else q.v = abgehakt();
-    teile.push(q);
-  });
-  return pfSchnitt(teile);
-}
-/* Was fällig ist (Blatt „Fällig“): heute (Deadline heute oder verpasst, Lernuhr von heute, offene Pflichten zum Abhaken, Sport) und diese Woche (Deadline bis Sonntag).
-   Je Eintrag { art: note|lern|pf|sport, id, x Text, a Bereich, p Prio, e wirksame Prio (verpasst: eine Stufe höher), d Deadline }. Sortiert nach e, dann Deadline, dann Alter. */
-function faellig() {
-  const tk = todayKey(), so = sonntag(tk), st = pfStand(), heute = [], woche = [], pfA = {};
-  pfListe().forEach(x => { pfA[x.a] = 1; });
-  if (istAn('routinen')) noteList().filter(n => n.d && n.d <= so).forEach(n => {
-    const p = notePrio(n), e = n.d < tk ? Math.max(1, p - 1) : p, a = n.k && pfA[n.k] ? n.k : '';
-    (n.d <= tk ? heute : woche).push({ art: 'note', id: n.id, x: firstLine(n.x), a, p, e, d: n.d, c: n.c || 0 });
-  });
-  st.teile.forEach(q => {
-    if (q.hand) heute.push({ art: 'pf', id: q.id, x: q.t, a: q.a, p: q.p, e: q.p, d: tk, c: 0, an: q.v >= 1 });   // abgehakte bleiben (unten), damit er zurücknehmen kann
-    else if (q.a === 'sport' && q.v < 1) heute.push({ art: 'sport', id: q.id, x: q.t, a: 'sport', p: q.p, e: q.p, d: tk, c: 0 });
-  });
-  (lpHeute(tk) || []).forEach((y, i) => { if (y.e) return; const a = y.f === 'dr' ? 'prom' : 'uni';
-    if (!st.teile.some(q => q.a === a)) return;
-    heute.push({ art: 'lern', id: 'l' + i, x: y.x || (y.f ? y.f.toUpperCase() : 'Aufgabe'), a, p: pfPrio(a), e: pfPrio(a), d: tk, c: i }); });
-  const ord = (u, v) => (u.an ? 1 : 0) - (v.an ? 1 : 0) || u.e - v.e || (u.d < v.d ? -1 : u.d > v.d ? 1 : 0) || u.c - v.c;
-  return { heute: heute.sort(ord), woche: woche.sort(ord) };
-}
-/* Karte auf Heute: Leisten Heute und Woche, je Bereich ein Abschnitt in seiner Farbe (Breite nach Gewicht), unter Heute die Bereiche als Punkte.
-   Tipp auf eine Leiste öffnet „Fällig“ (v252, sein Wort: „reicht wenn es kommt wenn ich auf die Leisten klicke“; die Zeile „Fällig anzeigen“ ist weg).
-   Jeder Abschnitt wächst beim Zeichnen vom letzten Stand auf den neuen (pfAlt; beim ersten Mal von null), mit „Bewegung reduzieren“ steht er gleich da. */
 const PF_FARBE = a => a === 'uni' || a === 'prom' || a === 'sport' || a === 'todo' || a === 'woche' ? a : 'eig';
+
+/* ---------- Wochenplan ---------- */
+/* Wochenplan (v261, sein Wort 10.12.: „immer am Wochenende, Sonntagabend oder Montag früh spätestens den Plan für die Woche machen: Uni, Lernen, Promotion, Sport, an welchen Tagen;
+   kann sich nach Bedarf ändern. Fortschritt Tag und Woche von 0 auf 100 %, nicht gegliedert. Sonntagabend abhaken, ob ich alles geschafft habe, festhalten, was aus welchem Bereich nicht.
+   Statistik je Bereich, nur Wochen: wie viel Prozent der Wochen ich mein Pensum geschafft habe“; dazu seine Antworten auf meine sieben Fragen: „fang an“ = alle Empfehlungen).
+   Ersetzt die Pflichten (v236–v260) samt Prio-Gewichten, Lernuhr-Zählung und Verlauf N.pf.wo: alles auf 0, Test ab 10.12., die Statistik zählt ab Montag 14.12. (WP_AB).
+   N.wp[Montag] = { a: { Kennung: { x Text, b Bereich ('uni', 'prom', 'sport', '' = Sonstiges), t Tag in der Woche, o Reihenfolge, e Tag des Erledigens (fehlt = offen),
+     z 1 = entfällt (nur im Abschluss), c 1 = aus Claudes Plan und unberührt, 2 = danach von ihm geändert } }, k Abschluss { d Tag, r je Bereich [erledigt, geplant, entfallen], a 1 = von selbst } }.
+   Regeln (meine Empfehlungen, sein „fang an“):
+   - Jede Aufgabe zählt gleich viel. Tag = erledigt ÷ geplant an diesem Tag; Woche = erledigt ÷ geplant Mo–So; Entfallenes zählt nicht mit.
+   - Was am Tag liegen bleibt, bleibt dort stehen (der Tag behält seinen Wert), ist in der Woche aber noch offen: Bis Sonntag nachgeholt zählt es für die Woche.
+   - Sport füllt sich von selbst: eine Einheit oder ein Lauf am geplanten Tag, sonst an einem anderen Tag der Woche, der noch keiner Sport-Aufgabe zugeordnet ist (verschoben zählt).
+   - Verschieben geht immer. Löschen nur eigene Aufgaben oder vor Beginn der Woche; Claudes Aufgaben fallen während der Woche nur im Abschluss als „entfällt“ weg, und das bleibt sichtbar.
+   - Abschluss Sonntag (ab 0 Uhr) bis Dienstag (Montag früh spätestens, ein Tag Luft); ab Mittwoch schließt die Woche von selbst mit dem, was steht. Abgeschlossen ist sie fest.
+   - Statistik: je Bereich der Anteil der abgeschlossenen Wochen ab WP_AB, in denen alles Geplante dieses Bereichs erledigt war; Wochen ohne Plan im Bereich zählen nicht. „Alles“ = alle Bereiche einer Woche geschafft.
+     Sonstiges hat keine eigene Zeile (sein Ja zu Frage 5), zählt aber in „Alles“, Tag und Woche. */
+const WP_AB = '2026-12-14';
+const WP_B = ['uni', 'prom', 'sport', ''];
+const WP_NAME = { uni: 'Uni', prom: 'Promotion', sport: 'Sport', '': 'Sonstiges' };
+const WP_FARBE = b => b === 'uni' || b === 'prom' || b === 'sport' ? b : 'eig';
+const wpMo = t => keyOf(monOf(parseKey(t || todayKey())));
+const wpW = mo => N.wp[mo] || null;
+const wpZu = mo => !!(N.wp[mo] && N.wp[mo].k);
+const wpTage = mo => [0, 1, 2, 3, 4, 5, 6].map(i => keyOf(addDays(parseKey(mo), i)));
+const wpPlus = (mo, n) => keyOf(addDays(parseKey(mo), n));
+function wpListe(mo) {
+  const w = wpW(mo); if (!w) return [];
+  return Object.keys(w.a).filter(id => w.a[id]).map(id => Object.assign({ id }, w.a[id])).sort((x, y) => (x.t < y.t ? -1 : x.t > y.t ? 1 : 0) || x.o - y.o || (x.id < y.id ? -1 : 1));
+}
+/* Erledigt je Aufgabe: Tag des Erledigens. Sport von selbst (siehe oben); eine abgeschlossene Woche zählt nur noch, was beim Abschluss festgehalten wurde. */
+function wpErl(mo) {
+  const l = wpListe(mo), erl = {}, tk = todayKey(); if (!l.length) return erl;
+  l.forEach(x => { if (x.e) erl[x.id] = x.e; });
+  if (wpZu(mo)) return erl;
+  const frei = wpTage(mo).filter(t => t <= tk && sportAm(t)), sp = l.filter(x => x.b === 'sport' && !x.e && !x.z);
+  const nimm = t => { const i = frei.indexOf(t); if (i < 0) return false; frei.splice(i, 1); return true; };
+  sp.forEach(x => { if (nimm(x.t)) erl[x.id] = x.t; });
+  sp.forEach(x => { if (!erl[x.id] && frei.length) erl[x.id] = frei.shift(); });
+  return erl;
+}
+/* Stand: n erledigt von g geplant (ohne Entfallenes), am Tag tag oder in der ganzen Woche */
+function wpStand(mo, tag) {
+  const erl = wpErl(mo), l = wpListe(mo).filter(x => !x.z && (!tag || x.t === tag)), n = l.filter(x => erl[x.id]).length;
+  return { n, g: l.length, wert: l.length ? n / l.length : 0, fertig: l.length > 0 && n === l.length };
+}
+/* Je Bereich [erledigt, geplant, entfallen]; Sonstiges unter „so“ */
+function wpBereiche(mo) {
+  const erl = wpErl(mo), r = {};
+  wpListe(mo).forEach(x => { const q = r[x.b || 'so'] = r[x.b || 'so'] || [0, 0, 0]; if (x.z) q[2]++; else { q[1]++; if (erl[x.id]) q[0]++; } });
+  return r;
+}
+const wpGeschafft = q => q[1] > 0 && q[0] >= q[1];
+/* Tag des Erledigens beim Abhaken: heute, aber nie außerhalb der Woche (nachträglich am Montag: Sonntag) */
+const wpETag = mo => { const tk = todayKey(), so = sonntag(mo); return tk < mo ? mo : tk > so ? so : tk; };
+function wpPatch(mo, id, x) { const p = { wp: {} }; p.wp[mo] = { a: {} }; p.wp[mo].a[id] = x; ndoc.patch(p); }
+function wpErlUm(mo, id) {
+  const w = wpW(mo), x = w && w.a[id]; if (!x || w.k) return false;
+  if (!x.e && wpErl(mo)[id]) { haptik('wahl'); return false; }   // Sport, der von selbst zählt: Die Einheit oder der Lauf steht im Training
+  wpPatch(mo, id, Object.assign({}, x, { e: x.e ? null : wpETag(mo), z: null })); haptik(x.e ? 'wahl' : 'leicht');
+  return true;
+}
+function wpZUm(mo, id) {
+  const w = wpW(mo), x = w && w.a[id]; if (!x || w.k) return;
+  wpPatch(mo, id, Object.assign({}, x, { z: x.z ? null : 1, e: null })); haptik('wahl');
+}
+const wpDarfWeg = (mo, x) => !wpZu(mo) && (!x.c || mo > wpMo());
+function wpAbschliessen(mo, auto) {
+  const w = wpW(mo); if (!w || w.k || !wpListe(mo).length) return;
+  const erl = wpErl(mo), p = { wp: {} };
+  p.wp[mo] = { a: {}, k: Object.assign({ d: todayKey(), r: wpBereiche(mo) }, auto ? { a: 1 } : {}) };
+  wpListe(mo).forEach(x => { if (erl[x.id] && !x.e) p.wp[mo].a[x.id] = Object.assign({}, w.a[x.id], { e: erl[x.id] }); });   // Sport von selbst festhalten
+  if (auto) { still = true; try { ndoc.patch(p); } finally { still = false; } } else ndoc.patch(p);
+}
+/* Ab Mittwoch nach dem Sonntag schließt eine Woche von selbst (er hatte bis Dienstag Zeit) */
+function wpAuto() { const tk = todayKey(); Object.keys(N.wp).forEach(mo => { if (N.wp[mo] && !N.wp[mo].k && wpPlus(mo, 9) <= tk) wpAbschliessen(mo, true); }); }
+/* Welche Woche gerade abzuschließen ist: am Sonntag diese, am Montag und Dienstag die vergangene; sonst '' */
+function wpFaellig() {
+  const tk = todayKey(), mo = wpMo(), w = wd(parseKey(tk)), vor = wpPlus(mo, -7);
+  if (w === 6 && wpListe(mo).length && !wpZu(mo)) return mo;
+  if (w <= 1 && wpListe(vor).length && !wpZu(vor)) return vor;
+  return '';
+}
+/* Abschluss zurücknehmen geht bis Dienstag danach, solange er ihn selbst gesetzt hat */
+const wpDarfAuf = mo => { const w = wpW(mo); return !!(w && w.k && !w.k.a && todayKey() <= wpPlus(mo, 8)); };
+function wpStat() {
+  const mos = Object.keys(N.wp).filter(mo => mo >= WP_AB && wpZu(mo)).sort(), s = { mos, alles: [0, 0], uni: [0, 0], prom: [0, 0], sport: [0, 0] };
+  mos.forEach(mo => {
+    const r = N.wp[mo].k.r; let alle = true, eine = false;
+    for (const b in r) { if (!r[b][1]) continue; const ok = wpGeschafft(r[b]); eine = true; if (!ok) alle = false; if (s[b]) { s[b][1]++; if (ok) s[b][0]++; } }
+    if (eine) { s.alles[1]++; if (alle) s.alles[0]++; }
+  });
+  return s;
+}
+const wpSpanne = mo => { const a = parseKey(mo), b = addDays(a, 6), m = d => MONTHS[d.getMonth()];
+  return a.getMonth() === b.getMonth() ? a.getDate() + '.–' + b.getDate() + '. ' + m(b) : a.getDate() + '. ' + m(a).slice(0, 3) + '. – ' + b.getDate() + '. ' + m(b).slice(0, 3) + '.'; };
+const wpTagName = t => { const d = parseKey(t); return DAYS_LONG[wd(d)] + ', ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+
+/* Karte auf Heute: zwei Leisten ohne Abschnitte (sein Wort: „muss gar nicht gegliedert sein, einfach Fortschritt Tag und Woche von 0 auf 100 %“).
+   Heute nur mit Aufgaben heute, Woche nur mit Plan; darunter, wenn fällig, „Woche abschließen“. Tipp auf Heute öffnet „Heute“ (abhaken), auf Woche den Planer → Woche.
+   Die Leisten wachsen beim Zeichnen vom letzten Stand (pfAlt; beim ersten Mal von null), mit „Bewegung reduzieren“ stehen sie gleich da. */
 let pfAlt = {};
-function pfLeiste(name, st, k, alt) {
-  const pz = Math.round(st.wert * 100), fertig = st.fertig;   // Woche (v242, sein Wort: „will nur sehen, ob 100 % Wochensoll geschafft“): eine Leiste, voll = grün mit Haken
-  return '<button type="button" class="pf-r' + (fertig ? ' fertig' : '') + '" data-h="fa" data-z="' + k + '" aria-label="' + name + ' ' + (fertig ? 'alles erledigt' : pz + ' Prozent') + ', fällige Aufgaben zeigen">' +
-    '<span class="pf-k"><span class="pf-t">' + name + '</span><span class="pf-z">' + (fertig ? CHECK : pz + ' %') + '</span></span><span class="pf-l">' +
-    (k === 'w' ? [{ id: 'woche', t: name, p: 3, v: st.wert, a: 'woche' }] : st.teile).map(q => { const f = alt ? (alt[k + q.id] != null ? alt[k + q.id] : 0) : q.v; pfAlt[k + q.id] = q.v;
-      return '<i class="pf-s c-' + PF_FARBE(q.a) + (q.v >= 1 ? ' an' : '') + '" data-v="' + esc(q.id) + '" data-t="' + esc(q.t) + '"' + (q.g != null ? ' data-ng="' + q.n + '/' + q.g + '"' : '') + ' style="flex:' + pfGew(q.p) + '"><b data-f="' + q.v + '" style="--f:' + f + '"></b></i>'; }).join('') + '</span></button>';
+function pfLeiste(name, st, k, alt, statisch) {
+  const pz = Math.round(st.wert * 100), f = alt ? (alt[k] != null ? alt[k] : 0) : st.wert; pfAlt[k] = st.wert;
+  const tag = statisch ? 'div' : 'button type="button"', zu = statisch ? 'div' : 'button';
+  return '<' + tag + ' class="pf-r' + (st.fertig ? ' fertig' : '') + '"' + (statisch ? '' : ' data-h="fa" data-z="' + k + '" aria-label="' + name + ' ' + (st.fertig ? 'alles erledigt' : pz + ' Prozent') + (k === 'h' ? ', Aufgaben von heute' : ', Plan der Woche') + '"') + '>' +
+    '<span class="pf-k"><span class="pf-t">' + name + '</span><span class="pf-z">' + (st.fertig ? CHECK : pz + ' %') + '</span></span>' +
+    '<span class="pf-l"><i class="pf-s c-woche' + (st.fertig ? ' an' : '') + '" style="flex:1"><b data-f="' + st.wert + '" style="--f:' + f + '"></b></i></span></' + zu + '>';
 }
 function pfHTML() {
-  woMerken();   // v242: Verlauf je Woche bei jedem Zeichnen nachziehen (speichert nur, wenn sich etwas geändert hat; zeichnet nicht neu)
-  const h = pfStand(), w = pfWoche(); if (!h.teile.length && !w.teile.length) return '';
+  wpAuto();
+  const mo = wpMo(), h = wpStand(mo, todayKey()), w = wpStand(mo), ab = wpFaellig();
   const alt = ruhig() ? null : pfAlt; pfAlt = {};
-  const namen = [];
-  pfListe().forEach(x => { if (h.teile.some(q => q.id === x.id)) namen.push('<span><i class="c-' + PF_FARBE(x.a) + '"></i>' + esc(x.t) + '</span>'); });
-  return '<section class="pf' + (h.fertig ? ' fertig' : '') + '" aria-label="Fortschritt">' + (h.teile.length ? pfLeiste('Heute', h, 'h', alt) + '<div class="pf-leg">' + namen.join('') + '</div>' : '') +   // Punkte nur für die Abschnitte von Heute, deshalb direkt darunter
-    (w.teile.length ? pfLeiste('Woche', w, 'w', alt) : '') + '</section>';
+  const l = (h.g ? pfLeiste('Heute', h, 'h', alt) : '') + (w.g ? pfLeiste('Woche', w, 'w', alt) : '') +
+    (ab ? '<button type="button" class="pf-ab" data-h="wpab" data-v="' + ab + '"><span>' + (ab === mo ? 'Woche abschließen' : 'Letzte Woche abschließen') + '</span>' + CHEV(1) + '</button>' : '');
+  return l ? '<section class="pf' + (h.fertig ? ' fertig' : '') + '" aria-label="Fortschritt">' + l + '</section>' : '';
 }
 function pfLos(el) {
   const s = el.querySelectorAll('.pf-s b'); if (!s.length || ruhig()) return;
   requestAnimationFrame(() => requestAnimationFrame(() => s.forEach(b => b.style.setProperty('--f', b.dataset.f))));
 }
-/* Pflicht zum Abhaken (Blatt „Fällig“): abhaken oder zurücknehmen */
-function pfTipp(id) {
-  const x = pfListe().find(q => q.id === id); if (!x) return;
-  const tk = todayKey(), an = (N.pf.d[tk] || {})[id] !== 1, p = { pf: { d: {} } };
-  p.pf.d[tk] = {}; p.pf.d[tk][id] = an ? 1 : null;
-  ndoc.patch(p); haptik(an ? 'leicht' : 'wahl'); renderHome();
+
+/* Zeile einer Aufgabe (Planer → Woche, Blatt „Heute“, Abschluss): Kreis hakt ab, Tipp auf den Text öffnet sie; darunter Bereich (Punkt in seiner Farbe) und, wenn sie von Claude ist, der Funke.
+   wann: rechts der Tag für Liegengebliebenes („gestern“, „seit Di“). ab: im Abschluss rechts „entfällt“ statt Öffnen. Eine abgeschlossene Woche zeigt nur. */
+function wpZeile(mo, x, erl, wann, ab) {
+  const an = !!erl[x.id], zu = wpZu(mo), auto = an && !x.e, da = 'data-mo="' + mo + '" data-id="' + esc(x.id) + '"';
+  const kreis = zu ? '<span class="fa-k' + (an ? ' an' : '') + '" aria-hidden="true">' + (an ? CHECK : '') + '</span>'
+    : '<button type="button" class="fa-k' + (an ? ' an' : '') + '" data-wp="erl" ' + da + ' aria-pressed="' + an + '" aria-label="' + esc(x.x) + (auto ? ' zählt von selbst' : ' erledigt') + '">' + (an ? CHECK : '') + '</button>';
+  const unter = (x.c ? '<i class="ncl" aria-label="von Claude">' + FUNKE + '</i>' : '') + '<i class="wp-p c-' + WP_FARBE(x.b) + '" aria-hidden="true"></i>' + WP_NAME[x.b] + (auto && x.b === 'sport' ? ' · von selbst' : '') + (x.z ? ' · entfällt' : '');
+  const w = wann ? faWann(x.t) : null;
+  const text = '<span class="fa-x"><span>' + esc(x.x) + '</span><small>' + unter + '</small></span>' + (w ? '<span class="fa-w ' + w[1] + '">' + w[0] + '</span>' : '');
+  const rechts = ab ? '<button type="button" class="chip wp-z" data-wp="z" ' + da + ' aria-pressed="' + !!x.z + '">entfällt</button>' : '';
+  return '<li class="fa-e wp-e' + (an ? ' an' : '') + (x.z ? ' z' : '') + '">' + kreis + (zu || ab ? '<span class="fa-t">' + text + '</span>' : '<button type="button" class="fa-t" data-wp="auf" ' + da + '>' + text + '</button>') + rechts + '</li>';
 }
-/* Blatt „Fällig“ nach Prio. Von der Leiste Heute nur, was heute fällig ist; von der Woche alles bis Sonntag, aufgeteilt in Heute und Bis Sonntag (v252). Kreis hakt ab (Notiz: weg wie im Planer; Pflicht: abgehakt), Tipp auf den Text öffnet die Notiz; Sport führt ins Training.
-   Rechts die Deadline: verpasst rot („seit Mo“, „gestern“), heute in der Akzentfarbe, sonst „morgen“ oder der Wochentag. Die Lernuhr hakt er in der Lernuhr ab. */
+const wpUl = (mo, l, erl, wann, ab) => '<ul class="fa-l">' + l.map(x => wpZeile(mo, x, erl, wann, ab)).join('') + '</ul>';
+
+/* Blatt „Heute“ (Tipp auf die Leiste Heute): was heute geplant ist, darüber Liegengebliebenes der Woche; Erledigtes unten zum Zurücknehmen.
+   Dasselbe Blatt trägt den Abschluss (faZ 'k'): je Bereich geschafft oder „n von g“, darunter das Offene zum Nachholen oder als „entfällt“, unten „Abschließen“. */
 const fadlg = $('#fasheet');
-let faZ = 'h';   // welche Leiste das Blatt geöffnet hat: 'h' Heute, 'w' Woche
+let faZ = 'h', faMo = '';
 function faWann(d) {
   const tk = todayKey(), n = Math.round((parseKey(d) - parseKey(tk)) / 864e5);
   if (n < -1) return ['seit ' + DAYS[wd(parseKey(d))], 'rot']; if (n === -1) return ['gestern', 'rot'];
   if (n === 0) return ['heute', 'heu']; if (n === 1) return ['morgen', '']; return [DAYS[wd(parseKey(d))], ''];
 }
-function faZeile(e) {
-  const w = e.art === 'note' ? faWann(e.d) : ['', ''], unter = [e.art === 'sport' ? 'Gym oder Lauf' : e.a && PF_ART[e.a] !== e.x ? PF_ART[e.a] || '' : '', e.art === 'lern' ? 'To-do-Tracker' : '', e.art === 'note' && N.notes[e.id] && N.notes[e.id].p ? 'Prio ' + e.p : ''].filter(Boolean).join(' · ');
-  const kreis = e.art === 'pf' ? '<button type="button" class="fa-k' + (e.an ? ' an' : '') + '" data-fa="pf" data-id="' + esc(e.id) + '" aria-pressed="' + !!e.an + '" aria-label="' + esc(e.x) + ' erledigt">' + (e.an ? CHECK : '') + '</button>'
-    : e.art === 'note' ? '<button type="button" class="fa-k" data-fa="note" data-id="' + esc(e.id) + '" aria-label="' + esc(e.x) + ' erledigt"></button>' : '<span class="fa-k leer" aria-hidden="true"></span>';
-  const text = '<span class="fa-x"><span>' + esc(e.x) + '</span>' + (unter ? '<small>' + unter + '</small>' : '') + '</span><span class="fa-w ' + w[1] + '">' + w[0] + '</span>';
-  return '<li class="fa-e' + (e.an ? ' an' : '') + ' c-' + PF_FARBE(e.a || 'eig') + '">' + kreis + (e.art === 'note' ? '<button type="button" class="fa-t" data-fa="auf" data-id="' + esc(e.id) + '">' + text + '</button>' : e.art === 'sport' ? '<button type="button" class="fa-t" data-fa="sport">' + text + '</button>' : '<span class="fa-t">' + text + '</span>') + '</li>';
-}
 function paintFa() {
-  const f = faellig(), w = faZ === 'w', liste = l => '<ul class="fa-l">' + l.map(faZeile).join('') + '</ul>', teil = (t, l) => l.length ? secHTML(t) + liste(l) : '';
-  $('#fa-title').textContent = w ? 'Diese Woche' : 'Heute fällig';
-  $('#fa-body').innerHTML = !f.heute.length && (!w || !f.woche.length) ? '<p class="note fa-leer">Nichts fällig.</p>'
-    : w ? (f.woche.length ? teil('Heute', f.heute) + teil('Bis Sonntag', f.woche) : liste(f.heute)) : liste(f.heute);
+  if (faZ === 'k') return paintAb();
+  const tk = todayKey(), mo = wpMo(), erl = wpErl(mo), l = wpListe(mo).filter(x => !x.z);
+  const vorher = l.filter(x => x.t < tk && !erl[x.id]), heute = l.filter(x => x.t === tk).sort((a, b) => (erl[a.id] ? 1 : 0) - (erl[b.id] ? 1 : 0));
+  $('#fa-title').textContent = 'Heute';
+  $('#fa-body').innerHTML = (!vorher.length && !heute.length ? '<p class="note fa-leer">Heute ist nichts geplant.</p>'
+    : (heute.length ? wpUl(mo, heute, erl) : '') + (vorher.length ? secHTML('Noch offen') + wpUl(mo, vorher, erl, true) : '')) +
+    '<ul class="entries">' + actRow('data-wp="woche"', 'Ganze Woche') + '</ul>';
 }
-function openFa(z) { faZ = z === 'w' ? 'w' : 'h'; paintFa(); openDlg(fadlg); fadlg.scrollTop = 0; }
+function paintAb() {
+  const mo = faMo, l = wpListe(mo), erl = wpErl(mo), r = wpBereiche(mo);
+  $('#fa-title').textContent = mo === wpMo() ? 'Woche abschließen' : 'Letzte Woche abschließen';
+  let h = '<p class="note">' + wpSpanne(mo) + '. Was offen bleibt, zählt als nicht geschafft. „Entfällt“ nur, wenn es wirklich weggefallen ist.</p>';
+  WP_B.forEach(b => {
+    const q = r[b || 'so']; if (!q) return;
+    const offen = l.filter(x => x.b === b && !erl[x.id]), ok = wpGeschafft(q);
+    h += '<h2 class="sec wp-ab-k">' + WP_NAME[b] + '<small class="' + (ok ? 'gut' : q[1] ? 'rot' : '') + '">' + (ok ? CHECK : q[1] ? q[0] + ' von ' + q[1] : 'entfällt') + '</small></h2>' + (offen.length ? wpUl(mo, offen, erl, false, true) : '');
+  });
+  $('#fa-body').innerHTML = h + '<button type="button" class="primary" data-wp="ab">Abschließen</button>';
+}
+function openFa(z, mo) { faZ = z === 'k' ? 'k' : 'h'; faMo = mo || ''; paintFa(); openDlg(fadlg); fadlg.scrollTop = 0; }
 $('#fa-close').addEventListener('click', () => closeDlg(fadlg));
-fadlg.addEventListener('click', e => {
-  if (e.target === fadlg) return closeDlg(fadlg);
-  const b = e.target.closest('[data-fa]'); if (!b) return;
-  const a = b.dataset.fa, id = b.dataset.id;
-  if (a === 'note' && N.notes[id]) { haptik('leicht'); noteErledigt(id); raus(b.closest('li'), () => { paintFa(); render(); }); }
-  else if (a === 'pf') { pfTipp(id); paintFa(); }
-  else if (a === 'auf' && N.notes[id]) openN(id);
-  else if (a === 'sport') { closeDlg(fadlg); show('training', true); }
-});
-/* Liste ändern (Einstellungen → Heute): Beim ersten Mal wird die Vorgabe gespeichert, damit Gelöschtes gelöscht bleibt */
-function pfAendern(id, x) {
-  const l = {}; if (!N.pf.l) Object.assign(l, clone(PF_STD));
-  l[id] = x; ndoc.patch({ pf: { l } }); renderHome();
+fadlg.addEventListener('click', e => { if (e.target === fadlg) return closeDlg(fadlg); const b = e.target.closest('[data-wp]'); if (b) wpAct(b); });
+
+/* Tipp auf etwas mit data-wp (Planer → Woche, Blatt „Heute“, Abschluss) */
+function wpAct(b) {
+  const a = b.dataset.wp, mo = b.dataset.mo, id = b.dataset.id;
+  if (a === 'auf') return openWp(mo, id);
+  if (a === 'neu') return openWp(mo, null);
+  if (a === 'abschluss') return openFa('k', mo);
+  if (a === 'woche') { closeDlg(fadlg); rSub = 'woche'; wpSicht = ''; $('#scroll').scrollTop = 0; return show('routinen', true); }
+  if (a === 'erl') wpErlUm(mo, id);
+  else if (a === 'z') wpZUm(mo, id);
+  else if (a === 'ab') { const m = faMo; wpAbschliessen(m); haptik('mittel'); closeDlg(fadlg); render(); return melde(m === wpMo() ? 'Woche abgeschlossen' : 'Letzte Woche abgeschlossen'); }
+  else if (a === 'wieder') { const p = { wp: {} }; p.wp[mo] = { k: null }; ndoc.patch(p); haptik('wahl'); }
+  render(); if (fadlg.open) paintFa();
 }
-const PF_TAGE = w => w === 127 ? 'Täglich' : w === 31 ? 'Mo–Fr' : w === 96 ? 'Sa, So' : DAYS.filter((d, i) => w & (1 << i)).join(', ');
-function pfEinstHTML() {
-  const l = pfListe(), fehlt = Object.keys(PF_ART).filter(a => !l.some(x => x.a === a));
-  return secHTML('Pflichten' + INFO('pf')) + '<p class="note" id="info-pf" hidden>Oben auf Heute stehen zwei Leisten, Heute und Woche (Montag bis Sonntag), mit einem Abschnitt je Pflicht. Jede zählt nach ihrer Prio: Uni (1) dreifach, Sport und Promotion (2) doppelt, alles andere (3) einfach. Uni und Promotion füllen sich aus dem To-do-Tracker und den zugeordneten Notizen (siehe unten), To-dos aus den übrigen Notizen mit Deadline, Sport, sobald eine Einheit oder ein Lauf eingetragen ist. Abhaken und was fällig ist: „Fällig anzeigen“.</p>' +
-    (l.length ? '<div class="pf-liste" id="es-pf">' + l.map(x => '<div class="pf-e" data-id="' + esc(x.id) + '"><div class="pf-e1">' +
-      (x.a ? '<span class="pf-n">' + PF_ART[x.a] + '<small>' + PF_KLEIN[x.a] + '</small></span>' : '<input class="pf-in" type="text" maxlength="30" autocomplete="off" enterkeyhint="done" aria-label="Name der Pflicht" value="' + esc(x.t) + '">') +
-      '<button type="button" class="pf-x" data-h="pfweg" data-v="' + esc(x.id) + '" aria-label="' + esc(x.t) + ' löschen">' + XSVG + '</button></div>' +
-      '<div class="pf-w" role="group" aria-label="Tage">' + DAYS.map((d, i) => '<button type="button" class="pf-d" data-h="pftag" data-v="' + esc(x.id) + '" data-i="' + i + '" aria-pressed="' + !!(x.w & (1 << i)) + '" aria-label="' + DAYS_LONG[i] + '">' + d + '</button>').join('') + '</div>' +
-      (pfW(x, todayKey()) !== x.w ? '<p class="note pf-plan">Diese Woche nach Plan: ' + PF_TAGE(pfW(x, todayKey())) + '</p>' : '') + '</div>').join('') + '</div>' : '') +
-    '<ul class="entries">' + actRow('data-h="pfneu"', 'Pflicht hinzufügen', true) + fehlt.map(a => actRow('data-h="pfneu" data-v="' + a + '"', PF_ART[a] + ' (zählt von selbst)', true)).join('') + '</ul>' + lpEinstHTML();
+
+/* Planer → Woche (v261): Pfeile durch die Wochen (bis zwei voraus), je Tag die Aufgaben, „Aufgabe hinzufügen“, wenn fällig „Woche abschließen“, unten die Statistik.
+   Eine abgeschlossene Woche zeigt oben ihr Ergebnis je Bereich und lässt sich nicht mehr ändern (bis Dienstag zurücknehmen, wenn er sie selbst abgeschlossen hat). */
+let wpSicht = '';   // Montag der gezeigten Woche ('' = diese)
+function wpPlanerHTML() {
+  wpAuto();
+  const jetzt = wpMo(), mo = wpSicht || jetzt, tk = todayKey(), l = wpListe(mo), zu = wpZu(mo), erl = wpErl(mo), vorbei = sonntag(mo) < tk;
+  const rel = mo === jetzt ? 'Diese Woche' : mo === wpPlus(jetzt, 7) ? 'Nächste Woche' : mo === wpPlus(jetzt, -7) ? 'Letzte Woche' : '';
+  let h = navHTML(rel || wpSpanne(mo), mo < wpPlus(jetzt, 14), 'Eine Woche') + (rel ? '<p class="note wp-sp">' + wpSpanne(mo) + '</p>' : '');
+  if (zu) h += wpErgebnisHTML(mo);
+  else if (l.length && !vorbei) h += '<section class="pf wp-st">' + pfLeiste(mo === jetzt ? 'Woche' : 'Geplant', wpStand(mo), 'p', null, true) + '</section>';
+  if (wpFaellig() === mo) h += '<ul class="entries">' + actRow('data-wp="abschluss" data-mo="' + mo + '"', 'Woche abschließen') + '</ul>';
+  if (!l.length) h += '<p class="note">' + (vorbei ? 'In dieser Woche gab es keinen Plan.' : 'Noch kein Plan. Sonntags planen wir die Woche zusammen, dann steht er hier von selbst. Du kannst auch selbst eintragen.') + '</p>';
+  wpTage(mo).forEach(t => { const tl = l.filter(x => x.t === t); if (tl.length) h += secHTML(wpTagName(t), t === tk ? 'Heute' : '') + wpUl(mo, tl, erl); });
+  if (!zu) h += '<ul class="entries">' + actRow('data-wp="neu" data-mo="' + mo + '"', 'Aufgabe hinzufügen', true) + '</ul>';
+  if (wpDarfAuf(mo)) h += '<ul class="entries">' + actRow('data-wp="wieder" data-mo="' + mo + '"', 'Abschluss zurücknehmen') + '</ul>';
+  return h + wpStatHTML();
 }
+/* Ergebnis einer abgeschlossenen Woche: je Bereich Haken oder „n von g“ in Rot, Entfallenes klein */
+function wpErgebnisHTML(mo) {
+  const k = wpW(mo).k, z = WP_B.filter(b => k.r[b || 'so']).map(b => { const q = k.r[b || 'so'], ok = wpGeschafft(q);
+    return '<div class="wp-er"><span>' + WP_NAME[b] + (q[2] ? '<small>' + q[2] + ' entfällt</small>' : '') + '</span><b class="' + (ok ? 'gut' : q[1] ? 'rot' : '') + '">' + (ok ? CHECK : q[1] ? q[0] + ' von ' + q[1] : '–') + '</b></div>'; }).join('');
+  const d = parseKey(k.d);
+  return '<div class="card wp-erg">' + z + '<p class="note">' + (k.a ? 'Von selbst abgeschlossen' : 'Abgeschlossen am ' + DAYS[wd(d)] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.') + '</p></div>';
+}
+/* Statistik (sein Wort: „wie viel Prozent der Wochen ich in welchem Bereich mein Pensum schaffe“): je Bereich Anteil der Wochen, Leiste in seiner Farbe, darunter „n von m Wochen“ */
+function wpStatHTML() {
+  const s = wpStat(), d = parseKey(WP_AB);
+  if (!s.mos.length) return secHTML('Statistik') + '<p class="note">Ab Montag, ' + d.getDate() + '.' + (d.getMonth() + 1) + '., zählt jede abgeschlossene Woche: Pensum geschafft oder nicht, je Bereich.</p>';
+  const zeile = (name, q, f) => { const v = q[0] / q[1];
+    return '<div class="pf-r pf-st' + (v >= 1 ? ' fertig' : '') + '"><span class="pf-k"><span class="pf-t">' + name + '</span><span class="pf-z">' + Math.round(v * 100) + ' %<small>' + q[0] + ' von ' + q[1] + (q[1] === 1 ? ' Woche' : ' Wochen') + '</small></span></span>' +
+      '<span class="pf-l"><i class="pf-s c-' + f + '" style="flex:1"><b style="--f:' + v + '"></b></i></span></div>'; };
+  return secHTML('Statistik', 'seit ' + d.getDate() + '.' + (d.getMonth() + 1) + '.') + '<section class="pf pf-stat">' +
+    [['alles', 'Alles', 'woche'], ['uni', 'Uni', 'uni'], ['prom', 'Promotion', 'prom'], ['sport', 'Sport', 'sport']].filter(q => s[q[0]][1]).map(q => zeile(q[1], s[q[0]], q[2])).join('') + '</section>';
+}
+
+/* Blatt „Aufgabe“: Text, Bereich, Tag der Woche; Löschen nur, wo es erlaubt ist (wpDarfWeg). Gespeichert wird beim Schließen, mit „Fertig“ und Enter; leer wird nichts angelegt. */
+const wpdlg = $('#wpsheet');
+let wE = null, wpLetzt = 'uni';
+function openWp(mo, id) {
+  const w = wpW(mo), x = id && w ? w.a[id] : null, tk = todayKey();
+  if (!isKey(mo) || wpZu(mo)) return;
+  wE = { mo, id: x ? id : null, b: x ? x.b : wpLetzt, t: x ? x.t : (tk >= mo && tk <= sonntag(mo) ? tk : mo) };
+  $('#wp-title').textContent = x ? 'Aufgabe' : 'Neue Aufgabe';
+  $('#wp-x').value = x ? x.x : '';
+  $('#wp-del').hidden = !x || !wpDarfWeg(mo, x);
+  wpMalen(); openDlg(wpdlg); wpdlg.scrollTop = 0;
+  if (!x) fokus($('#wp-x'));
+}
+function wpMalen() {
+  $('#wp-b').innerHTML = WP_B.map(b => '<button type="button" class="chip" data-b="' + b + '" aria-pressed="' + (wE.b === b) + '">' + WP_NAME[b] + '</button>').join('');
+  $('#wp-t').innerHTML = wpTage(wE.mo).map((t, i) => '<button type="button" class="pf-d" data-t="' + t + '" aria-pressed="' + (wE.t === t) + '" aria-label="' + wpTagName(t) + '">' + DAYS[i] + '</button>').join('');
+}
+function wpSave() {
+  if (!wE) return;
+  const x = $('#wp-x').value.replace(/\s+/g, ' ').trim().slice(0, 160), w = wpW(wE.mo), alt = wE.id && w ? w.a[wE.id] : null;
+  if (!x || wpZu(wE.mo)) return;
+  if (alt && alt.x === x && alt.b === wE.b && alt.t === wE.t) return;
+  if (!wE.id) wE.id = newId();
+  const o = alt ? alt.o : wpListe(wE.mo).reduce((m, y) => Math.max(m, y.o + 1), 0);
+  wpPatch(wE.mo, wE.id, Object.assign({}, alt || {}, { x, b: wE.b, t: wE.t, o }, alt && alt.c ? { c: 2 } : {}));   // von ihm geändert: Claudes nächster Plan rührt sie nicht mehr an
+  wpLetzt = wE.b;
+}
+function closeWp() { wpSave(); wE = null; closeDlg(wpdlg); render(); if (fadlg.open) paintFa(); }
+$('#wp-close').addEventListener('click', closeWp);
+wpdlg.addEventListener('click', e => { if (e.target === wpdlg) closeWp(); });
+wpdlg.addEventListener('cancel', e => { e.preventDefault(); closeWp(); });
+$('#wpform').addEventListener('submit', e => { e.preventDefault(); closeWp(); });
+$('#wp-b').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b && wE) { haptik('wahl'); wE.b = b.dataset.b; wpMalen(); } });
+$('#wp-t').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && wE) { haptik('wahl'); wE.t = b.dataset.t; wpMalen(); } });
+$('#wp-del').addEventListener('click', () => { if (wE && wE.id) { wpPatch(wE.mo, wE.id, null); haptik('mittel'); } wE = null; closeDlg(wpdlg); render(); if (fadlg.open) paintFa(); });
+
 /* Lernuhr verbinden (v238): Der Schlüssel seines Servers geht einmal an die iPhone-App (Schlüsselbund), die Web-App behält ihn nicht. */
 function lpStatus() {
   if (!lp.v) return 'Nicht verbunden';
@@ -6719,7 +6805,6 @@ function weekHTML() {
   { const t1 = w.end < todayKey() ? w.end : todayKey(), kj = kraftJeKg(t1, keyOf(addDays(parseKey(t1), -7)));   // Kraft je kg (v242): Stand der 30 Tage am Wochenende gegen eine Woche davor
     if (kj) rows += kvRow('Kraft je kg', kjkText(kj), '', 'Kraft ' + pDelta(kj.kraft).t + ' · Gewicht ' + pDelta(kj.kg).t, ''); }
   h += rows ? zsf(rows) : '<p class="note">Für diese Woche gibt es noch keine Einträge.</p>';
-  h += pfStatHTML([hWeek], [keyOf(addDays(parseKey(hWeek), -7))]);
   const ins = insightsHTML(c);
   return h + '<h2 class="sec">Zusammenhänge' + (ins.indexOf('info-ins') >= 0 ? INFO('ins') : '') + '</h2>' + ins;
 }
@@ -6772,9 +6857,8 @@ function homeMonthHTML() {
   const c = weekCtx(), tk = todayKey(), cur = tk.slice(0, 7), name = ym => MONTHS[+ym.slice(5) - 1];
   if (!isYM(hMonth) || hMonth > cur) hMonth = cur;
   const isCur = hMonth === cur, rows = monthRowsHTML(hMonth, c);
-  const lauf = keyOf(monOf(parseKey(tk))), mos = woMontage(hMonth), fe = mos.filter(k => k !== lauf && N.pf.wo[k]).length, n = fe || mos.filter(k => N.pf.wo[k]).length;
   return navHTML(name(hMonth) + ' ' + hMonth.slice(0, 4), !isCur, 'Einen Monat') + '<p class="note">Vergleich mit ' + name(ymOfIdx(ymIdx(hMonth) - 1)) + (isCur ? ' bis zum ' + (+tk.slice(8)) + '.' : '') + '</p>' +
-    (rows ? zsf(rows) : '<p class="note">Für diesen Monat gibt es noch keine Einträge.</p>') + pfStatHTML(mos, woMontage(ymOfIdx(ymIdx(hMonth) - 1)), n > 1 ? 'Ø aus ' + n + ' Wochen' : '');
+    (rows ? zsf(rows) : '<p class="note">Für diesen Monat gibt es noch keine Einträge.</p>');
 }
 /* Hinweis auf Heute in den ersten sieben Tagen des Monats: Der Vormonat ist abgeschlossen. Liefert dessen Monat, solange der Rückblick
    noch nicht geöffnet wurde (gemerkt in takt.recap) und es etwas zu zeigen gibt, sonst leer. */
@@ -7070,7 +7154,7 @@ function eSeiteHTML(k) {
   }
   if (k === 'heute') {
     const ov = ovFolge().filter(q => q[0] === 'training' ? istAn('cardio') : anV(q[0] === 'arbeit' || q[0] === 'uni' ? 'routinen' : q[0])), name = q => q[0] === 'training' ? 'Laufen' : q[1];
-    return pfEinstHTML() + (ov.length ? secHTML('Auf Heute zeigen') + '<ul class="entries">' + ov.map(q => '<li>' + schalter('ov', name(q), !E.aus[q[0]], q[0]) + '</li>').join('') + '</ul>' +
+    return lpEinstHTML() + (ov.length ? secHTML('Auf Heute zeigen') + '<ul class="entries">' + ov.map(q => '<li>' + schalter('ov', name(q), !E.aus[q[0]], q[0]) + '</li>').join('') + '</ul>' +
       (ov.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-ovr">' + ov.map(q => '<div class="prow" data-v="' + q[0] + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(q) + '</b></div>').join('') + '</div>') : '');
   }
   if (k === 'gym') {
@@ -7167,10 +7251,9 @@ function openE() { eBereich = istAn('heute') ? eVon(view) : ''; eSeite = eBereic
 /* zurück: aus der Statistik zum Gym, sonst zur Liste (aus einem Bereich nur, wenn Heute aus ist; sonst gibt es dort kein Zurück) */
 $('#es-zur').addEventListener('click', () => eGeh(eSeite === 'gstat' ? 'gym' : ''));
 /* Name des Plans auch in den Einstellungen (Seite Gym), gilt sofort */
-edlg.addEventListener('input', e => { if (e.target.classList.contains('pf-in')) { const id = e.target.closest('.pf-e').dataset.id, x = pfL()[id], t = e.target.value.trim(); if (x && t && t !== x.t) pfAendern(id, Object.assign({}, x, { t })); return; }
+edlg.addEventListener('input', e => {
   if (e.target.id !== 'es-pn') return; const v = e.target.value.trim(); if (v !== (K.pn || '')) { kdoc.patch({ pn: v || null }); renderTraining(); } });
-edlg.addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('pf-in') && !e.target.value.trim()) { const x = pfL()[e.target.closest('.pf-e').dataset.id]; if (x) e.target.value = x.t; } });   // leer gelassen: der alte Name bleibt
-edlg.addEventListener('keydown', e => { if (e.target.id === 'es-lpk' && e.key === 'Enter') { e.preventDefault(); const b = edlg.querySelector('[data-h="lpan"]'); if (b) einstAct(b); return; } if ((e.target.id === 'es-pn' || e.target.classList.contains('pf-in')) && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+edlg.addEventListener('keydown', e => { if (e.target.id === 'es-lpk' && e.key === 'Enter') { e.preventDefault(); const b = edlg.querySelector('[data-h="lpan"]'); if (b) einstAct(b); return; } if (e.target.id === 'es-pn' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 /* Wie berEinzig: Der letzte beschreibbare Kalender, der an ist, lässt sich nicht abschalten (sonst gäbe es keinen zum Eintragen) */
 function kalEinzig() { const b = [...document.querySelectorAll('#es-body [data-h="kalNein"][data-w="1"]')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
 /* Schalter und Wahl in den Einstellungen. Der Schalter wird an Ort und Stelle umgelegt (kein neues Zeichnen: So gleitet er).
@@ -7180,17 +7263,8 @@ function kalEinzig() { const b = [...document.querySelectorAll('#es-body [data-h
 function einstAct(t) {
   const a = t.dataset.h, v = t.dataset.v, an = t.getAttribute('aria-checked') !== 'true';
   if (a === 'seite') return eGeh(v);
-  /* Pflichten (v236): Tag an und aus (mindestens einer bleibt), löschen, neue Pflicht mit Fokus im Namen, To-dos und Sport wieder dazu */
-  if (a === 'pftag') { const x = pfL()[v]; if (!x) return; const w = x.w ^ (1 << +t.dataset.i); if (!w) return; pfAendern(v, Object.assign({}, x, { w })); t.setAttribute('aria-pressed', !!(w & (1 << +t.dataset.i))); haptik('wahl'); return; }
-  if (a === 'pfweg') { pfAendern(v, null); haptik('mittel'); return paintE(); }
   if (a === 'lpan') { const i = $('#es-lpk'), k = i ? i.value.trim() : ''; if (k.length < 24) { melde('Der Schlüssel ist zu kurz.'); return; } i.value = ''; hPost({ art: 'serverSchluessel', s: k }); $('#es-lps').textContent = 'Verbinde …'; return; }
   if (a === 'lpaus') { hPost({ art: 'serverSchluessel', s: '' }); return; }
-  if (a === 'pfneu') {
-    const o = pfListe().reduce((m, x) => Math.max(m, x.o + 1), 0), id = v || newId();
-    pfAendern(id, { t: v ? PF_ART[v] : 'Neue Pflicht', w: 127, a: v || '', o }); paintE();
-    const i = !v && edlg.querySelector('.pf-e[data-id="' + id + '"] .pf-in'); if (i) fokus(i);
-    return;
-  }
   if (a === 'emp') { kdoc.patch({ emp: an ? null : 0 }); $('#es-res').hidden = !an; }
   else if (a === 'res') kdoc.patch({ res: an ? null : 0 });
   else if (a === 'ber') {
@@ -7275,7 +7349,8 @@ $('#v-heute').addEventListener('click', e => {
   else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = 'cardio'; show(v, true); }
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
-  else if (a === 'fa') openFa(t.dataset.z);   // Fortschritt: Leiste Heute zeigt heute Fälliges, Leiste Woche alles bis Sonntag (v252)
+  else if (a === 'fa') { if (t.dataset.z === 'w') { rSub = 'woche'; wpSicht = ''; $('#scroll').scrollTop = 0; show('routinen', true); } else openFa('h'); }   // v261: Heute öffnet „Heute“, Woche den Planer → Woche
+  else if (a === 'wpab') openFa('k', v);
   else if (a === 'erneuern') melde(hInfo.altstore ? 'In SideStore auf „Refresh All“ tippen (LocalDevVPN an)' : 'Erst nach dem Ablauf möglich: dann am Mac bash ~/GitHub/Track./ios/mac.sh');
   else bkAct(a);   // die Erinnerung oben: Jetzt sichern, Ordner wählen
 });
@@ -8494,12 +8569,20 @@ function hKal() {
   if (typeof g === 'number') o.erG = g;
   return o;
 }
-/* Pflichten fürs Widget (v236, iPhone-App ab 3.1): d der Tag des Stands, w der Schnitt (0 bis 1), l alle Pflichten in seiner Reihenfolge mit Wochentagen (w), Art (a) und dem Wert von heute (v, fehlt an Tagen,
-   an denen sie nicht gilt), bei To-dos dazu n erledigt von g (das Widget zählt eine dort abgehakte Notiz gleich mit). So zeigt das Widget nach Mitternacht die Pflichten des neuen Tages leer, bis die App wieder offen war. Ohne Heute: null (das Widget zeigt dann keine Linie). */
+/* Pflichten fürs Widget (v236, iPhone-App ab 3.1; seit v261 die Aufgaben des Wochenplans, ohne neue Installation): d der Tag des Stands, w der Stand von heute (0 bis 1),
+   l die Aufgaben von heute bis in sechs Tagen, je mit dem Bit ihres Wochentags (w), damit das Widget nach Mitternacht die des neuen Tages leer zeigt, bis die App wieder offen war;
+   v nur bei denen von heute. a '' = im Widget abhakbar (Eingang „pflicht“ mit pid = Kennung der Aufgabe), 'sport' = zählt von selbst. p 3 für alle: Jede Aufgabe zählt gleich viel.
+   Ohne Heute: null (das Widget zeigt dann keine Linie). */
 function hPf() {
   if (!istAn('heute')) return null;
-  const st = pfStand(), v = {}, morgen = keyOf(addDays(parseKey(todayKey()), 1)); st.teile.forEach(q => { v[q.id] = q; });   // w: Tage nach dem Wochenplan von morgen (am Sonntag die neue Woche), damit das Widget nach Mitternacht richtig rechnet (Prüfung 10.12.)
-  return { d: todayKey(), w: Math.round(st.wert * 1000) / 1000, l: pfListe().map(x => { const q = v[x.id]; return Object.assign({ id: x.id, t: hCut(x.t, 30), a: q && q.hand ? '' : x.a, w: pfW(x, morgen), p: pfPrio(x.a), c: PF_FARBE(x.a) }, q ? { v: Math.round(q.v * 1000) / 1000 } : {}, q && q.g != null ? { n: q.n, g: q.g } : {}); }) };
+  const tk = todayKey(), l = [], erl = {};
+  for (let i = 0; i < 7; i++) {
+    const t = keyOf(addDays(parseKey(tk), i)), mo = wpMo(t), e = erl[mo] || (erl[mo] = wpErl(mo));
+    if (wpZu(mo)) continue;
+    wpListe(mo).filter(x => x.t === t && !x.z).forEach(x => { const an = !!e[x.id];
+      l.push(Object.assign({ id: x.id, t: hCut(x.x, 30), a: an && !x.e ? 'sport' : '', w: 1 << wd(parseKey(t)), p: 3, c: WP_FARBE(x.b) }, i === 0 ? { v: an ? 1 : 0 } : {})); });
+  }
+  return { d: tk, w: Math.round(wpStand(wpMo(), tk).wert * 1000) / 1000, l: l.slice(0, 60) };
 }
 function hStand() {
   const tk = todayKey(), tage = [];
@@ -8795,7 +8878,10 @@ function hEingang(list) {
     } else if (c.art === 'lauf') healthRuns([c.lauf]);
     else if (c.art === 'gym') gymUhr(c.gym);
     else if (c.art === 'laufArt') laufArtVon(c.h, c.a);
-    else if (c.art === 'pflicht' && isKey(c.d) && pfL()[c.pid] && ['', 'uni', 'prom'].indexOf(pfL()[c.pid].a) >= 0) { const p = { pf: { d: {} } }; p.pf.d[c.d] = {}; p.pf.d[c.d][c.pid] = c.an ? 1 : null; ndoc.patch(p); }   // im Widget abgehakt (v236, ab 3.1)
+    else if (c.art === 'pflicht' && isKey(c.d) && typeof c.pid === 'string') {   // im Widget abgehakt (v236, ab 3.1; seit v261 eine Aufgabe des Wochenplans)
+      const mo = wpMo(c.d), w = wpW(mo), x = w && !w.k ? w.a[c.pid] : null;
+      if (x && x.t === c.d && !!x.e !== !!c.an) wpPatch(mo, c.pid, Object.assign({}, x, { e: c.an ? c.d : null, z: null }));
+    }
   });
   /* Abgehaktes zuletzt und mit „Rückgängig“: Ein Fehltipp im Widget soll nichts kosten */
   let before = null; try { before = localStorage.getItem(LS); } catch (e) {}
@@ -9025,18 +9111,28 @@ function svNaechteHolen() {
   if (!HUELLE || !hInfo.server || !lp.v) return;
   for (let i = 0; i < 3; i++) nHolen(keyOf(addDays(parseKey(todayKey()), -i)));
 }
+/* Wochenplan für Claude (v261): diese Woche mit Stand, die nächste, wenn es sie gibt, die letzte mit Ergebnis und dem, was nicht geschafft wurde, dazu die Statistik und der Verlauf.
+   id ohne „cl“ bei Aufgaben von Claude: dieselbe id, die er in track-plan.woche schreibt. */
+function svWochenplan() {
+  const tk = todayKey(), mo = wpMo(), nmo = wpPlus(mo, 7), vmo = wpPlus(mo, -7), B = b => b || 'sonstiges';
+  const auf = m => { const erl = wpErl(m); return wpListe(m).map(x => Object.assign({ id: x.c ? x.id.slice(2) : x.id, text: x.x, bereich: B(x.b), tag: x.t, erledigt: !!erl[x.id] },
+    x.z ? { entfaellt: true } : {}, x.c ? { von_claude: true } : {}, x.c === 2 ? { von_aaron_geaendert: true } : {})); };
+  const erg = m => { const k = wpW(m) && wpW(m).k, r = k ? k.r : wpBereiche(m), o = {};
+    for (const b in r) o[b === 'so' ? 'sonstiges' : b] = { geschafft: wpGeschafft(r[b]), erledigt: r[b][0], geplant: r[b][1], entfallen: r[b][2] };
+    return o; };
+  const h = wpStand(mo, tk), w = wpStand(mo), s = wpStat(), q = v => ({ geschafft: v[0], wochen: v[1] });
+  const out = { regeln: 'Jede Aufgabe zählt gleich. Woche je Bereich geschafft = alles Geplante erledigt (entfallen zählt nicht). Abschluss So bis Di, ab Mi von selbst. Statistik ab ' + WP_AB + '.',
+    montag: mo, heute_prozent: h.g ? Math.round(h.wert * 100) : null, woche_prozent: w.g ? Math.round(w.wert * 100) : null, aufgaben: auf(mo) };
+  if (wpZu(mo)) out.abgeschlossen = true;
+  if (wpListe(nmo).length) out.naechste_woche = { montag: nmo, aufgaben: auf(nmo) };
+  if (wpListe(vmo).length) out.letzte_woche = { montag: vmo, abgeschlossen: wpZu(vmo), bereiche: erg(vmo), nicht_geschafft: (e => wpListe(vmo).filter(x => !x.z && !e[x.id]).map(x => ({ text: x.x, bereich: B(x.b), tag: x.t })))(wpErl(vmo)) };
+  out.statistik = { ab: WP_AB, wochen: s.mos.length, alles: q(s.alles), uni: q(s.uni), prom: q(s.prom), sport: q(s.sport) };
+  out.verlauf = s.mos.slice(-12).map(m => ({ montag: m, bereiche: erg(m) }));
+  return out;
+}
 function svHeute() {
   const tk = todayKey(), heute = parseKey(tk), o = { v: 1, tag: tk, wochentag: DAYS_LONG[wd(heute)], stand: svZeit(Date.now()), app: $('.ver').textContent };
-  if (istAn('heute')) {
-    const st = pfStand(), wo = pfWoche(), teil = q => Object.assign({ name: q.t, prio: q.p, art: q.hand ? 'von Hand' : q.a === 'todo' ? 'fällige Notizen' : q.a === 'sport' ? 'Gym oder Lauf' : 'Lernuhr und Notizen' },
-      q.g != null ? { erledigt: q.n, von: q.g } : { erledigt: q.v >= 1 });
-    /* v242: Prio je Bereich (1 Uni, 2 Sport und Promotion, 3 Rest; gewichtet 3, 2, 1) und die Woche Montag bis Sonntag */
-    /* v251: Tage aus dem Wochenplan (diese und, wenn schon geplant, nächste Woche), damit Claude sieht, was gilt */
-    const wplan = t => { const m = {}; pfListe().forEach(x => { if (pfW(x, t) !== x.w) m[x.t] = PF_TAGE(pfW(x, t)); }); return Object.keys(m).length ? m : null; }, nmo = keyOf(addDays(monOf(heute), 7));
-    o.pflichten = { erledigt_prozent: Math.round(st.wert * 100), teile: st.teile.map(teil), woche: Object.assign({ erledigt_prozent: Math.round(wo.wert * 100), teile: wo.teile.map(q => ({ name: q.t, prio: q.p, prozent: Math.round(q.v * 100) })) },
-      wplan(tk) ? { plan: wplan(tk) } : {}, wplan(nmo) ? { plan_naechste_woche: wplan(nmo) } : {}),
-      verlauf: Object.keys(N.pf.wo).filter(k => N.pf.wo[k]).sort().slice(-12).map(k => ({ montag: k, erledigt_prozent: Math.round(N.pf.wo[k].w * 100), teile: N.pf.wo[k].l.map(q => ({ name: q.t, prio: q.p, prozent: Math.round(q.v * 100) })) })) };
-  }
+  if (istAn('heute')) o.wochenplan = svWochenplan();   // v261 statt pflichten
   if (istAn('routinen')) {
     const l = noteList().sort((a, b) => (a.d ? 0 : 1) - (b.d ? 0 : 1) || (a.d || '').localeCompare(b.d || '') || (a.c || 0) - (b.c || 0)), nd = N.pf.nd;
     o.notizen = { heute_erledigt: Object.keys(nd).filter(id => nd[id] === tk && !N.notes[id]).length, offen: l.length,
@@ -9118,29 +9214,42 @@ function svStatus() {
      Claude übernimmt Offenes mit derselben id, so steht es in der Anleitung „Tag planen“).
    - Hat er sie geändert (cl 2, noteSave), rührt kein Plan sie mehr an. Eine gerade offene Notiz bleibt auch unberührt.
    - Ein Plan für einen vergangenen Tag legt nichts mehr an; ohne den Bereich Planer auch nicht. */
-/* Wochenplan (v251, sein Wort 9.12.: „Sport nicht an allen 7 Tagen, wir planen sonntags immer für die nächste Woche“): Steht in track-plan ein Feld
-   woche: { montag: 'JJJJ-MM-TT', tage: { sport: ['Mo', 'Mi', 'Fr', 'Sa'] } }, gilt die Pflicht in dieser Woche an diesen Tagen statt an ihren Wochentagen (N.pf.ww, pfW).
-   Schlüssel: Art (sport, uni, prom, todo), Kennung oder Name der Pflicht; eine leere Liste nimmt den Plan der Woche für sie zurück. Vergangene Wochen bleiben, wie sie waren.
-   Die Woche zählt Sport dann als Tage mit Sport (an jedem Tag) von den geplanten Tagen: 4 geplant, 2 gemacht = 50 %. */
+/* Wochenplan (v261, ersetzt die Tage je Pflicht aus v251): Claude schreibt sonntags in track-plan ein Feld woche (oder wochen als Liste, z. B. diese und nächste):
+   { montag: 'JJJJ-MM-TT', aufgaben: [{ id, text, bereich ('uni', 'prom', 'sport' oder leer), tag ('Mo' … 'So' oder 'JJJJ-MM-TT') }] }. Regeln wie bei den Notizen (v240), seine Hand geht vor:
+   - Kennung „cl“ + id. Unberührte (c 1) übernehmen Text, Bereich, Tag und Reihenfolge eines neuen Plans (Erledigte behalten ihren Tag); von ihm geänderte (c 2) und gelöschte (null) bleiben, wie sie sind.
+   - Unberührt, offen und nicht mehr im Plan: weg. Erledigtes und Entfallenes bleibt immer. Deshalb: für eine zurückgenommene Aufgabe später eine neue id.
+   - Nur diese Woche bis zwei Wochen voraus, nie eine abgeschlossene. Das alte Format { tage: { sport: [...] } } ändert nichts mehr. */
 function wocheNeu(w) {
-  if (!w || typeof w !== 'object' || !isKey(w.montag) || wd(parseKey(w.montag)) !== 0 || !w.tage || typeof w.tage !== 'object') return false;
-  const mo = monOf(parseKey(todayKey()));
-  if (w.montag < keyOf(mo) || w.montag > keyOf(addDays(mo, 14))) return false;   // keine vergangene Woche, höchstens zwei Wochen voraus (Prüfung 10.12.)
-  const l = pfListe(), alt = (N.pf.ww || {})[w.montag] || {}, neu = {};
-  for (const k in w.tage) {
-    const key = String(k).toLowerCase(), x = (PF_ART[key] ? l.find(y => y.a === key) : null) || l.find(y => y.id === k) || (key ? l.find(y => y.t.toLowerCase() === key) : null); if (!x) continue;   // Art nur für die festen (eigene haben a '')
-    const d = w.tage[k]; if (!Array.isArray(d)) continue;   // Unsinn löscht keinen Plan; nur eine leere Liste nimmt ihn zurück
-    const bits = d.slice(0, 14).reduce((b, t) => { const i = DAYS.findIndex(n => n.toLowerCase() === String(t).trim().slice(0, 2).toLowerCase()); return i >= 0 ? b | (1 << i) : b; }, 0);
-    if (d.length && !bits) continue;
-    if ((alt[x.id] || null) !== (bits || null)) neu[x.id] = bits || null;
-  }
-  if (!Object.keys(neu).length) return false;
-  const p = { pf: { ww: {} } }; p.pf.ww[w.montag] = neu; ndoc.patch(p);
+  if (!w || typeof w !== 'object' || !isKey(w.montag) || wd(parseKey(w.montag)) !== 0 || !Array.isArray(w.aufgaben)) return false;
+  const jetzt = wpMo(), mo = w.montag, tage = wpTage(mo);
+  if (mo < jetzt || mo > wpPlus(jetzt, 14) || wpZu(mo)) return false;
+  const alt = (wpW(mo) || { a: {} }).a, a = {}, ids = {};
+  w.aufgaben.slice(0, 80).forEach((q, n) => {
+    if (!q || typeof q !== 'object') return;
+    const x = String(q.text == null ? '' : q.text).replace(/\s+/g, ' ').trim().slice(0, 160); if (!x) return;
+    const pid = String(q.id == null ? '' : q.id).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'a' + (n + 1), id = 'cl' + pid;
+    if (ids[id]) return;
+    const tg = String(q.tag == null ? '' : q.tag).trim(), t = isKey(tg) ? tg : tage[DAYS.findIndex(d => d.toLowerCase() === tg.slice(0, 2).toLowerCase())];
+    if (!t || t < mo || t > tage[6]) return;
+    ids[id] = 1;
+    const bq = String(q.bereich == null ? '' : q.bereich).toLowerCase(), b = bq === 'uni' || bq === 'sport' ? bq : bq === 'prom' || bq === 'promotion' ? 'prom' : '';
+    if (id in alt) {
+      const y = alt[id]; if (!y || y.c !== 1) return;
+      const neu = Object.assign({}, y, { x, b, o: n }, y.e ? {} : { t });
+      if (JSON.stringify(neu) !== JSON.stringify(y)) a[id] = neu;
+      return;
+    }
+    a[id] = { x, b, t, o: n, c: 1 };
+  });
+  for (const id in alt) { const y = alt[id]; if (y && y.c === 1 && !ids[id] && !y.e && !y.z) a[id] = null; }
+  if (!Object.keys(a).length) return false;
+  const p = { wp: {} }; p.wp[mo] = { a }; ndoc.patch(p);
   return true;
 }
 function planNeu(o) {
   if (!o || o.status !== 200 || !o.doc) return;
-  if (o.doc.inhalt && wocheNeu(o.doc.inhalt.woche)) { renderHome(); if (edlg.open && eSeite === 'heute') paintE(); }   // Heute liegt unter einem offenen Blatt, ohne es zu stören
+  const iw = o.doc.inhalt;
+  if (iw && typeof iw === 'object' && [].concat(iw.woche || [], Array.isArray(iw.wochen) ? iw.wochen : []).map(wocheNeu).some(Boolean)) { if (document.querySelector('dialog[open]:not(.zu)')) renderHome(); else render(); }   // unter einem offenen Blatt nur Heute
   if (!istAn('routinen')) return;
   const i = o.doc.inhalt, tk = todayKey();
   if (!i || typeof i !== 'object' || !isKey(i.tag) || i.tag < tk || !Array.isArray(i.aufgaben)) return;
@@ -9173,7 +9282,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
 setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
 
 loadLocal();
-luMerken(); woMerken();   // v242: Lernuhr von heute für die Woche (falls sie gestern Abend kam und heute noch nichts Neues)
 /* Seine Pläne und ihre Übungen stehen in der App selbst (Block start-gym, geschrieben von tests/historie.js) und werden einmal je Stand eingelesen:
    Er wollte nichts von Hand einlesen müssen (24.11.). Von v89 bis v111 standen dort auch seine Einheiten seit 2022; seit v112 nicht mehr.
    Gleiche Übungen und Pläne werden ergänzt, nicht verdoppelt. Der Merker takt.start trägt den eingelesenen Stand: Löscht oder ändert er danach etwas, kommt es nicht zurück.
