@@ -579,6 +579,23 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ph-card{padding-top:12px;padding-bottom:14px;margin-bottom:12px}
 .ph-svg .ph-h{stroke:var(--line);stroke-width:.5}
 .ph-svg .ph-v{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
+.ph-svg .g-scrub circle{display:none} .ph-svg .g-scrub text .sw{fill:var(--sf)}
+svg.ph-svg.wahl [data-bx]{opacity:.3} svg.ph-svg.wahl [data-bx].sel{opacity:1}
+/* Blatt Schlaf (v257) */
+#sl-body .card + .figs,#sl-body .figs + .figs{margin-top:8px}
+#sl-body .fig span em{display:block;font-style:normal;font-family:var(--mono);font-size:11.5px;opacity:.8}
+.sl-b{opacity:.55} .sl-b.hier{opacity:1}
+svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
+.sl-r{fill:var(--pf-uni)}
+.sl-avg{stroke:var(--pf-uni2);stroke-width:1;stroke-dasharray:3 3;opacity:.8}
+.sl-vg{gap:10px}
+.sl-v{display:grid;grid-template-columns:52px minmax(0,1fr) auto 58px;align-items:center;gap:10px;font-size:14px}
+.sl-v span:first-child{color:var(--c);font-weight:600}
+.sl-vb{position:relative;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.sl-vb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 50%,transparent)}
+.sl-vb em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.sl-v b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+.sl-v small{color:var(--muted);font-size:12px;text-align:right}
 .ph-g0{fill:var(--ph0)} .ph-g1{fill:var(--ph1)} .ph-g2{fill:var(--ph2)} .ph-g3{fill:var(--ph3)}
 .ph-bar{display:flex;gap:2px;height:3px;margin:12px 12px 14px 0}
 .ph-bar i{border-radius:1.5px;min-width:2px;background:var(--c)}   /* ohne Schein (v244, sein Wort 9.12.: „Schlaf ohne Glow, immer nur Linien von Graphen“) */
@@ -1791,6 +1808,17 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div id="fa-body"></div>
+  </div>
+</dialog>
+<dialog tabindex="-1" id="slsheet" aria-labelledby="sl-title">
+  <div class="es">
+    <div class="sh-head">
+      <h2 id="sl-title">Schlaf</h2>
+      <button type="button" class="x" id="sl-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <div id="sl-body"></div>
   </div>
 </dialog>
 <dialog tabindex="-1" id="ngsheet" aria-labelledby="ng-title">
@@ -7576,7 +7604,9 @@ function scrubShow(svg, clientX, tipp) {
   k[0].style.transform = 'translate(' + p[0] + 'px,0)'; k[1].style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)'; k[2].style.transform = 'translate(' + cx + 'px,0)';
   if (neu) { void g.getBoundingClientRect(); g.classList.remove('sofort'); }
   /* Balken: Der gewählte bleibt voll, die übrigen treten zurück (v159) */
-  if (svg.classList.contains('balken')) { svg.classList.add('wahl'); svg.querySelectorAll('[data-bx]').forEach(b => b.classList.toggle('sel', Math.abs(+b.dataset.bx - p[0]) < 1)); }
+  if (svg.classList.contains('balken') || svg.classList.contains('ph-svg')) { svg.classList.add('wahl'); const tol = svg.classList.contains('ph-svg') ? 0.15 : 1; svg.querySelectorAll('[data-bx]').forEach(b => b.classList.toggle('sel', Math.abs(+b.dataset.bx - p[0]) < tol)); }
+  /* Schlafphasen (v257, sein Wort 10.12.: „scrollen mit Zeiten und Abschnitt, welcher Schlaf, wie bei Apple“): das Stück unter dem Finger bleibt hell, die Phase in ihrer Farbe */
+  if (svg.classList.contains('ph-svg')) g.style.setProperty('--sf', 'var(--ph' + Math.max(0, PH.indexOf(teil[1])) + ')');
   /* Jeder neue Wert unter dem Finger tickt einmal */
   scrubSel = p[0]; haptik('wahl');
 }
@@ -7806,7 +7836,7 @@ function nKachel(w0, tag) {
 function nHero(x) {
   /* v244: Die Zahl ist die geschlafene Zeit im Hauptschlaf (REM + Kern + Tief), damit sie zu Spanne und Phasen darunter passt; sl zählt auch Schlaf außerhalb (Mittagsschlaf) und gilt nur ohne Phasen */
   const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0, m = Math.round(ph || x.sl || (x.nb - x.na) / 6e4);
-  return '<section class="hero w-hero n-hero"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + (ph && x.pw >= 1 ? ' · ' + Math.round(x.pw) + ' min wach' : '') + '</p></section>';
+  return '<section class="hero w-hero n-hero" data-g="schlaf"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + (ph && x.pw >= 1 ? ' · ' + Math.round(x.pw) + ' min wach' : '') + '</p></section>';
 }
 const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
 function nachtHTML() {
@@ -7825,24 +7855,24 @@ function nachtHTML() {
    Stücke nur im Speicher (NK[tag].ph aus der Nachricht nacht), die Minuten je Phase gespeichert (T.kp pw, pr, pk, pt): So stehen die Anteile auch ohne App da. Ohne Phasen (Uhr nicht getragen) keine Karte. */
 const PH = ['Wach', 'REM', 'Kern', 'Tief'];
 const phDauer = m => { m = Math.round(m); return (m >= 60 ? Math.floor(m / 60) + '<small>h</small> ' + pad(m % 60) : m) + '<small>min</small>'; };
-function phasenHTML(tag) {
+function phasenHTML(tag, imBlatt) {
   const x = T.kp[tag] || {}, k = NK[tag], st = k && k !== 'lädt' && Array.isArray(k.ph) && k.ph.length ? k.ph : null;
   let m = ['pw', 'pr', 'pk', 'pt'].map(q => x[q]);
   if (st) { m = [0, 0, 0, 0]; st.forEach(q => { m[q[2]] += (q[1] - q[0]) / 6e4; }); }
   else if (m.some(v => typeof v !== 'number')) return HUELLE && k === 'lädt' && x.na ? secHTML('Schlafphasen') + '<div class="card ph-card"><p class="note">Phasen werden geladen …</p></div>' : '';
   const sum = m.reduce((a, v) => a + v, 0); if (!(sum > 0)) return '';
-  let h = secHTML('Schlafphasen') + '<div class="card chart ph-card">';
+  let h = secHTML('Schlafphasen') + '<div class="card chart ph-card"' + (imBlatt ? '' : ' data-g="schlaf"') + '>';
   if (st) {
     const W0 = 360, L = 40, R = 12, O = 8, ZH = 26, H0 = O + ZH * 4 + 22, a = x.na, e = x.nb, X = t => L + clamp((t - a) / (e - a), 0, 1) * (W0 - L - R), Y = s => O + s * ZH + ZH / 2, f = v => v.toFixed(1);
     let g = '';
     for (let p = 0; p < 4; p++) g += '<line class="ph-h" x1="' + L + '" x2="' + (W0 - R) + '" y1="' + f(Y(p)) + '" y2="' + f(Y(p)) + '"/>';
     for (let i = 1; i < st.length; i++) if (st[i][0] - st[i - 1][1] < 6e4 && st[i][2] !== st[i - 1][2]) g += '<line class="ph-v" x1="' + f(X(st[i][0])) + '" x2="' + f(X(st[i][0])) + '" y1="' + f(Y(st[i - 1][2])) + '" y2="' + f(Y(st[i][2])) + '"/>';
-    for (let p = 0; p < 4; p++) g += '<g class="ph-g' + p + '">' + st.filter(q => q[2] === p).map(q => { const x1 = X(q[0]), w = Math.max(1.5, X(q[1]) - x1); return '<rect x="' + f(x1) + '" y="' + (Y(p) - 6) + '" width="' + f(w) + '" height="12" rx="' + Math.min(2, w / 2).toFixed(1) + '"/>'; }).join('') + '</g>';
+    for (let p = 0; p < 4; p++) g += '<g class="ph-g' + p + '">' + st.filter(q => q[2] === p).map(q => { const x1 = X(q[0]), w = Math.max(1.5, X(q[1]) - x1); return '<rect data-bx="' + (Math.round((x1 + X(q[1])) / 2 * 10) / 10) + '" x="' + f(x1) + '" y="' + (Y(p) - 6) + '" width="' + f(w) + '" height="12" rx="' + Math.min(2, w / 2).toFixed(1) + '"/>'; }).join('') + '</g>';
     g += PH.map((n, p) => '<text x="0" y="' + f(Y(p) + 4) + '">' + n + '</text>').join('');
     let frei = -1e9;
     nAchse(a, e).forEach((q, i, l) => { const x0 = X(q[0]), an = i === 0 ? 'start' : i === l.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x0 : an === 'end' ? x0 - 34 : x0 - 17;
       if (l0 < frei || (an === 'middle' && x0 > W0 - R - 50)) return; frei = l0 + 40; g += '<text x="' + f(an === 'end' ? W0 - R : x0) + '" y="' + (H0 - 5) + '" text-anchor="' + an + '">' + q[1] + '</text>'; });
-    h += '<svg class="ph-svg" viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="Schlafphasen der Nacht"' + scrubAttr(st.map(q => [(X(q[0]) + X(q[1])) / 2, Y(q[2]), nUhr(q[0]) + '–' + nUhr(q[1]) + ' · ' + PH[q[2]]]), 'ph-svg') + '>' + g + '</svg>';
+    h += '<svg viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="Schlafphasen der Nacht"' + scrubAttr(st.map(q => [(X(q[0]) + X(q[1])) / 2, Y(q[2]), nUhr(q[0]) + '–' + nUhr(q[1]) + ' · ' + PH[q[2]]]), 'ph-svg') + '>' + g + '</svg>';
   }
   const pz = m.map(v => Math.round(v / sum * 100));
   h += '<div class="ph-bar">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';--c:var(--ph' + p + ')"></i>' : '').join('') + '</div>' +
@@ -7949,6 +7979,7 @@ function nachtKurve(o) {
   NK[o.tag] = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), hz: liste(o.hz), ph };
   if (o.tag !== nTag) return;
   if (ngdlg.open) paintNacht();
+  if (sldlg.open) paintSchlaf();
   if (gSub === 'nacht' && !$('#v-gewicht').hidden) renderWeight();
 }
 $('#ng-close').addEventListener('click', () => closeDlg(ngdlg));
@@ -7960,7 +7991,96 @@ $('#v-gewicht').addEventListener('click', e => {
   else if (a === 'prev' && i > 0) { nTag = l[i - 1]; renderWeight(); }
   else if (a === 'next' && i >= 0 && i < l.length - 1) { nTag = l[i + 1]; renderWeight(); }
   else if (a === 'kurve') { haptik('wahl'); openNacht(b.dataset.v); }
+  else if (a === 'schlaf' && !e.target.closest('svg.scrub')) { haptik('wahl'); openSchlaf(); }   // ein Tipp in die Phasen liest ab, daneben öffnet er den Schlaf
 });
+/* ---------- Gesundheit: Schlaf im Einzelnen ---------- */
+/* Blatt „Schlaf“ (v257, sein Wort 10.12.: „mehr Details, wenn man auf Schlaf klickt“): Tipp auf die geschlafene Zeit oder die Phasen-Karte. Alles aus T.kp (na, nb, Minuten je Phase)
+   der letzten 30 Tage bis zur gezeigten Nacht; Wachphasen und längster Tiefschlaf aus den Stücken der Nacht (NK[tag].ph), wenn sie geladen sind. */
+const sldlg = $('#slsheet');
+const slNaechte = tag => { const ab = keyOf(addDays(parseKey(tag), -29)); return nNaechte().filter(d => d >= ab && d <= tag); };
+const slMin = x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); };
+const slAb18 = ms => { const d = new Date(ms); return (d.getHours() * 60 + d.getMinutes() - 1080 + 1440) % 1440; };   // Minuten seit 18 Uhr: Mitternacht ist kein Sprung
+const slUhr = m => { m = Math.round(m + 1080) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+const slHM = m => { m = Math.round(m); return Math.floor(m / 60) + ':' + pad(m % 60); };
+const slDn = d => Math.round(parseKey(d) / 864e5);
+function slStuecke(tag) {
+  const k = NK[tag], st = k && k !== 'lädt' && Array.isArray(k.ph) && k.ph.length ? k.ph : null; if (!st) return null;
+  const z = []; st.forEach(q => { const v = z[z.length - 1]; if (v && v[2] === q[2] && q[0] - v[1] < 6e4) v[1] = q[1]; else z.push(q.slice()); });
+  return { wach: z.filter((q, i) => q[2] === 0 && i > 0 && i < z.length - 1).length, tief: z.filter(q => q[2] === 3).reduce((a, q) => Math.max(a, (q[1] - q[0]) / 6e4), 0) };
+}
+function slSchnitt(tag) {
+  const l = slNaechte(tag).filter(d => d < tag), o = { n: l.length };
+  if (!l.length) return o;
+  const m = f => { const v = l.map(d => f(T.kp[d])).filter(v => typeof v === 'number' && isFinite(v)); return v.length ? schnitt(v) : null; };
+  return Object.assign(o, { bett: m(x => slAb18(x.na)), auf: m(x => slAb18(x.nb)), dauer: m(slMin), p: ['pw', 'pr', 'pk', 'pt'].map(k => m(x => x[k])) });
+}
+/* Säulen der letzten 30 Tage: je Nacht die Phasen übereinander (unten Tief, oben Wach), die gezeigte Nacht voll */
+function slStapel(tag) {
+  const VW = 360, VH = 150, L = 30, R = 4, OB = 10, B = 22, a = slDn(tag) - 29, slot = (VW - L - R) / 30, f = v => v.toFixed(1);
+  const l = slNaechte(tag).filter(d => ['pw', 'pr', 'pk', 'pt'].every(k => typeof T.kp[d][k] === 'number'));
+  if (l.length < 2) return '';
+  const hi = Math.max(8, Math.ceil(Math.max.apply(null, l.map(d => { const x = T.kp[d]; return (x.pw + x.pr + x.pk + x.pt) / 60; })) / 2) * 2), Y = h => OB + (1 - h / hi) * (VH - OB - B);
+  let g = ''; for (let h = 0; h <= hi; h += 2) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(h)) + '" y2="' + f(Y(h)) + '"/><text x="0" y="' + f(Y(h) + 4) + '">' + h + '</text>';
+  const pts = [];
+  l.forEach(d => { const x = T.kp[d], cx = L + (slDn(d) - a + 0.5) * slot, w = slot * 0.62; let u = 0, b = '';
+    [3, 2, 1, 0].forEach(p => { const m = x[['pw', 'pr', 'pk', 'pt'][p]] / 60; if (m <= 0) return; b += '<rect class="ph-g' + p + '" x="' + f(cx - w / 2) + '" y="' + f(Y(u + m)) + '" width="' + f(w) + '" height="' + f(Y(u) - Y(u + m)) + '"/>'; u += m; });
+    g += '<g class="sl-b' + (d === tag ? ' hier' : '') + '" data-bx="' + (Math.round(cx * 10) / 10) + '">' + b + '</g>'; pts.push([cx, Y(u), DF_SHORT.format(parseKey(d)) + ' · ' + slHM(u * 60) + ' h']); });
+  g += '<text x="' + L + '" y="' + (VH - 6) + '">' + DF_SHORT.format(addDays(parseKey(tag), -29)) + '</text><text x="' + (VW - R) + '" y="' + (VH - 6) + '" text-anchor="end">' + DF_SHORT.format(parseKey(tag)) + '</text>';
+  return '<div class="card chart"><svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Schlafphasen der letzten 30 Tage"' + scrubAttr(pts, 'balken sl-svg') + '>' + g + '</svg></div>';
+}
+/* Rhythmus: je Nacht ein Balken vom Einschlafen bis zum Aufwachen, gestrichelt der eigene Schnitt */
+function slRhythmus(tag) {
+  const VW = 360, VH = 170, L = 40, R = 4, OB = 8, B = 22, a = slDn(tag) - 29, slot = (VW - L - R) / 30, f = v => v.toFixed(1), l = slNaechte(tag);
+  if (l.length < 2) return '';
+  const bs = l.map(d => slAb18(T.kp[d].na)), as = l.map(d => slAb18(T.kp[d].nb));
+  const lo = Math.floor((Math.min.apply(null, bs) - 20) / 120) * 120, hi = Math.ceil((Math.max.apply(null, as) + 20) / 120) * 120, Y = m => OB + (m - lo) / (hi - lo) * (VH - OB - B);
+  let g = ''; for (let m = lo; m <= hi; m += 120) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(m)) + '" y2="' + f(Y(m)) + '"/><text x="0" y="' + f(Y(m) + 4) + '">' + slUhr(m) + '</text>';
+  const sn = slSchnitt(tag);
+  [sn.bett, sn.auf].forEach(m => { if (m != null) g += '<line class="sl-avg" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(m)) + '" y2="' + f(Y(m)) + '"/>'; });
+  const pts = [];
+  l.forEach((d, i) => { const cx = L + (slDn(d) - a + 0.5) * slot, w = slot * 0.5, y1 = Y(bs[i]), y2 = Y(as[i]);
+    g += '<rect class="sl-b sl-r' + (d === tag ? ' hier' : '') + '" data-bx="' + (Math.round(cx * 10) / 10) + '" x="' + f(cx - w / 2) + '" y="' + f(y1) + '" width="' + f(w) + '" height="' + f(Math.max(2, y2 - y1)) + '" rx="' + f(w / 2) + '"/>';
+    pts.push([cx, y1, DF_SHORT.format(parseKey(d)) + ' · ' + nUhr(T.kp[d].na) + '–' + nUhr(T.kp[d].nb)]); });
+  g += '<text x="' + L + '" y="' + (VH - 6) + '">' + DF_SHORT.format(addDays(parseKey(tag), -29)) + '</text><text x="' + (VW - R) + '" y="' + (VH - 6) + '" text-anchor="end">' + DF_SHORT.format(parseKey(tag)) + '</text>';
+  return '<div class="card chart"><svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Schlafenszeiten der letzten 30 Tage"' + scrubAttr(pts, 'balken sl-svg') + '>' + g + '</svg></div>';
+}
+/* Dauer der letzten 30 Tage als Kurve wie die Werte der Nacht, mit dem eigenen Bereich */
+function slDauer(tag) {
+  const l = slNaechte(tag); if (l.length < 2) return '';
+  const v = l.filter(d => d < tag).map(d => slMin(T.kp[d]) / 60), m = v.length >= 7 ? schnitt(v) : null, sd = m != null ? Math.max(0.5, Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1))) : 0;
+  const w = { k: 'sl', n: 'Schlaf', u: 'h', d: 1, f: 'uni' }, ab = keyOf(addDays(parseKey(tag), -29));
+  return '<div class="card chart nk-card">' + nSVG(l.map(d => [slDn(d), slMin(T.kp[d]) / 60, DF_SHORT.format(parseKey(d)) + ' · ' + slHM(slMin(T.kp[d])) + ' h']), m != null ? [m - sd, m + sd] : null, [], w,
+    [[slDn(ab), DF_SHORT.format(parseKey(ab))], [slDn(tag), DF_SHORT.format(parseKey(tag))]], l[l.length - 1] === tag ? l.length - 1 : -1, [slDn(ab), slDn(tag)], true) + '</div>';
+}
+function slKacheln(tag, kurz) {
+  const x = T.kp[tag], sn = slSchnitt(tag), st = slStuecke(tag), o = (v, f) => v != null ? '<em>Ø ' + f(v) + '</em>' : '';
+  let h = '<div class="figs">' + fig(nUhr(x.na), '', 'Eingeschlafen' + o(sn.bett, slUhr)) + fig(nUhr(x.nb), '', 'Aufgewacht' + o(sn.auf, slUhr)) + fig(slHM(slMin(x)), 'h', 'Schlaf' + o(sn.dauer, slHM)) + '</div>';
+  if (kurz) return h;
+  const p = typeof x.pt === 'number';
+  return h + '<div class="figs">' + (p ? fig(slHM(x.pt), 'h', 'Tiefschlaf' + o(sn.p[3], slHM)) + fig(slHM(x.pr), 'h', 'REM' + o(sn.p[1], slHM)) : '') +
+    (st ? fig(String(st.wach), st.wach === 1 ? 'mal' : 'mal', 'Wach gewesen') : p ? fig(slHM(x.pw), 'h', 'Wach' + o(sn.p[0], slHM)) : '') + '</div>' +
+    (st ? '<div class="figs">' + fig(slHM(st.tief), 'h', 'Längstes Tief') + fig(String(Math.round(x.pt / Math.max(1, slMin(x)) * 100)), '%', 'Anteil Tief') + fig(String(Math.round(x.pr / Math.max(1, slMin(x)) * 100)), '%', 'Anteil REM') + '</div>' : '');
+}
+/* Phasen dieser Nacht neben dem eigenen Schnitt: Balken für die Nacht, Strich für den Schnitt */
+function slVergleich(tag) {
+  const x = T.kp[tag], sn = slSchnitt(tag), k = ['pt', 'pr', 'pk', 'pw'], ps = [3, 1, 2, 0];
+  if (!k.every(q => typeof x[q] === 'number')) return '';
+  const max = Math.max.apply(null, k.map((q, i) => Math.max(x[q], sn.p ? sn.p[ps[i]] || 0 : 0))) * 1.08;
+  return '<div class="card sl-vg">' + k.map((q, i) => { const p = ps[i], v = x[q], m = sn.p ? sn.p[p] : null;
+    return '<div class="sl-v" style="--c:var(--ph' + p + ')"><span>' + PH[p] + '</span><span class="sl-vb"><i style="width:' + (v / max * 100).toFixed(1) + '%"></i>' + (m != null ? '<em style="left:' + (m / max * 100).toFixed(1) + '%"></em>' : '') + '</span><b>' + slHM(v) + '</b><small>' + (m != null ? 'Ø ' + slHM(m) : '') + '</small></div>'; }).join('') + '</div>';
+}
+function paintSchlaf() {
+  const tag = nTag, x = T.kp[tag]; if (!x) return;
+  const v = document.body.dataset.slv || 'A';
+  let h = '<p class="note ng-sub">' + nTitel(tag) + ' · ' + nUhr(x.na) + '–' + nUhr(x.nb) + '</p>';
+  if (v === 'A') h += phasenHTML(tag, true) + secHTML('Letzte 30 Tage') + slStapel(tag) + slKacheln(tag, true);
+  else if (v === 'B') h += slKacheln(tag) + secHTML('Letzte 30 Tage') + slDauer(tag);
+  else h += secHTML('Rhythmus · 30 Tage') + slRhythmus(tag) + secHTML('Phasen im Vergleich') + slVergleich(tag);
+  $('#sl-body').innerHTML = h;
+}
+function openSchlaf() { nHolen(nTag); paintSchlaf(); openDlg(sldlg); sldlg.scrollTop = 0; }
+$('#sl-close').addEventListener('click', () => closeDlg(sldlg));
+sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); });
 /* ---------- Gesundheit: Erholung ---------- */
 /* Erholung (v243, sein Wort 9.12.: „auf Heute“, aber „erst wenn ausgereift, mit Whoop verglichen“; Aussehen: seine Wahl B aus drei Varianten, Ring mit vier Teilen).
    Rechnung nach dem, was Whoop über Recovery sagt (Formel und Gewichte veröffentlicht Whoop nicht): HRV als Hauptteil, dazu Ruhepuls, Atemfrequenz und Schlaf, je gegen die eigenen
