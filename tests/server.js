@@ -40,9 +40,7 @@ lauf(async () => {
     { const b = JSON.parse(m.docs['track-sicherung']); gleich('Sicherung: dieselbe Datei wie „Sicherung speichern“ (mit Finanzen)', [b.app, 'MF' in b, b.K.log['2026-12-07'].b], ['takt', true, [[80, 8], [82.5, 7]]]); }
     const h = o['track-heute'];
     gleich('heute: Tag, Wochentag, Stand', [h.tag, h.wochentag, h.stand], [TK, 'Mittwoch', '2026-12-09 10:00']);
-    gleich('heute: Pflichten mit Lernuhr und Notizen', h.pflichten, { erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, art: 'Lernuhr und Notizen', erledigt: 1, von: 1 }, { name: 'Promotion', prio: 2, art: 'Lernuhr und Notizen', erledigt: 0, von: 1 }, { name: 'To-dos', prio: 3, art: 'fällige Notizen', erledigt: 0, von: 2 }],
-      woche: { erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, prozent: 100 }, { name: 'Promotion', prio: 2, prozent: 0 }, { name: 'To-dos', prio: 3, prozent: 0 }] },
-      verlauf: [{ montag: '2026-12-07', erledigt_prozent: 50, teile: [{ name: 'Uni', prio: 1, prozent: 100 }, { name: 'Promotion', prio: 2, prozent: 0 }, { name: 'To-dos', prio: 3, prozent: 0 }] }] });   // seit v242 gewichtet nach Prio (3, 2, 1), mit der Woche und ihrem Verlauf (ohne Vorwoche: die gab es vor v242 nicht)
+    gleich('heute: wochenplan statt pflichten (v261), ohne Plan leer', [h.pflichten, h.wochenplan.montag, h.wochenplan.aufgaben, h.wochenplan.heute_prozent], [undefined, '2026-12-07', [], null]);
     gleich('heute: Notizen, mit Deadline zuerst, Text in einer Zeile', h.notizen, { heute_erledigt: 0, offen: 3, liste: [{ text: 'Mail an Prof', deadline: '2026-12-08', prio: 3 }, { text: 'Folien mit zweiter Zeile', deadline: TK, prio: 3 }, { text: 'Irgendwann' }] });
     gleich('heute: Termine der nächsten 90 Tage, mehrtägige einmal mit „bis“', h.termine, [{ tag: TK, bis: '2026-12-11', zeit: 'ganztägig', titel: 'Frei' }, { tag: TK, zeit: '14:00–15:30', titel: 'Vorlesung EBM', ort: 'Hörsaal 3' },
       { tag: '2026-12-10', bis: '2026-12-11', zeit: '20:00–09:00', titel: 'Nachtdienst' }, { tag: '2027-02-26', zeit: '09:00–12:00', titel: 'OP-Woche Ende' }]);   // v249: 90 Tage statt 7 (20.3. liegt außerhalb)
@@ -105,7 +103,7 @@ lauf(async () => {
     await bereich(page, 'routinen'); await kurz(page);
     gleich('Planer: Funke an den vier Notizen von Claude, in der Reihenfolge des Plans', await page.evaluate(() => [...document.querySelectorAll('#v-routinen .nrow')].map(li => (li.querySelector('.ncl') ? '*' : '') + li.querySelector('.ntxt').textContent)), ['Eigene', '*9:00 EBM Kapitel 2', '*Mail an Betreuerin', '*Einkaufen', '*Ohne Kennung']);
     await bereich(page, 'heute'); await kurz(page);
-    gleich('Pflichten zählen sie', await page.evaluate(() => [...document.querySelectorAll('#v-heute .pf-r[data-z="h"] .pf-s')].map(s => s.dataset.ng).join(' | ')), '0/1 | 0/1 | 0/2');
+    p.ok('Notizen aus dem Tagesplan zählen in keiner Leiste (v261: nur der Wochenplan)', !(await page.$('#v-heute .pf')));
     const n1 = await notes();
     await plan(TK, [{ id: 'A1', text: 'EBM Kapitel 2', k: 'uni', zeit: '9:00' }, { id: 'a2', text: 'Mail an Betreuerin', k: 'prom' }, { id: 'a3', text: '  Einkaufen  ' }, { id: 'a3', text: 'doppelt' }, { text: '' }, { text: 'Ohne Kennung', k: 'quatsch' }]);
     gleich('derselbe Plan noch einmal: nichts doppelt, nichts geändert', await notes(), n1);

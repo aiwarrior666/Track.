@@ -718,6 +718,7 @@ span.fa-t{cursor:default}
 .wp-er b{font-family:var(--mono);font-weight:400;font-size:14px} .wp-er b svg{width:15px;height:15px;display:block}
 .wp-erg .note{margin:6px 0 0}
 .wp-x{width:100%;font-size:16px}
+#fa-body>.primary{width:100%;margin:18px 0 6px}
 .reminds{display:grid;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
 .reminds .remind{min-height:44px;padding:8px 16px;border-radius:0;background:none;box-shadow:none}
 .reminds .remind+.remind{border-top:.5px solid var(--line)}
@@ -9281,7 +9282,9 @@ function planNeu(o) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); if (ldlg.open) wakeOn(); } });
 setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
 
-loadLocal();
+/* Was beim Laden bereinigt wurde (norm…), gleich so speichern, ohne als Änderung für die Sicherung zu zählen. Bis v260 tat das nebenbei der Verlauf der Pflichten bei jedem Start;
+   nur nach gelungenem Laden, damit ein unlesbarer Stand nicht überschrieben wird. */
+if (loadLocal()) { still = true; try { saveLocal(); } finally { still = false; } }
 /* Seine Pläne und ihre Übungen stehen in der App selbst (Block start-gym, geschrieben von tests/historie.js) und werden einmal je Stand eingelesen:
    Er wollte nichts von Hand einlesen müssen (24.11.). Von v89 bis v111 standen dort auch seine Einheiten seit 2022; seit v112 nicht mehr.
    Gleiche Übungen und Pläne werden ergänzt, nicht verdoppelt. Der Merker takt.start trägt den eingelesenen Stand: Löscht oder ändert er danach etwas, kommt es nicht zurück.

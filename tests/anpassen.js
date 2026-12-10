@@ -67,9 +67,10 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* 3. Heute: die Karten der Übersicht teilen Reihenfolge und Ausblenden mit den Einstellungen (E.ovReihe, E.aus) */
+  /* 3. Heute: die Karten der Übersicht teilen Reihenfolge und Ausblenden mit den Einstellungen (E.ovReihe, E.aus); seit v261 steht die Karte Fortschritt nur mit Wochenplan da */
   {
-    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: beispiel() });
+    const d3 = beispiel(); d3.N = Object.assign({}, d3.N, { wp: { '2026-12-07': { a: { x1: { x: 'Test', b: 'uni', t: '2026-12-10', o: 0 } } } } });
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: d3 });
     await bereich(page, 'heute');
     const ov = () => page.$$eval('#v-heute .ovs > .ov', l => l.map(b => b.dataset.blk));
     gleich('Karten der Übersicht als Blöcke', await ov(), ['ov-gewicht', 'ov-haushalt', 'ov-training']);

@@ -9,9 +9,9 @@ lauf(async () => {
   const liste = () => text(page, '#n-main');
   const aufgaben = async () => Object.values((await gespeichert(page)).N.tasks).filter(Boolean);
   const notizen = async () => Object.values((await gespeichert(page)).N.notes).filter(Boolean);
-  // --- Aufgaben (seit v74) und Routinen (seit v75) sind ausgebaut: Der Planer hat drei Teile und öffnet mit den Notizen ---
+  // --- Aufgaben (seit v74) und Routinen (seit v75) sind ausgebaut: Der Planer hat vier Teile (seit v261 mit Woche) und öffnet mit den Notizen ---
   await bereich(page, 'routinen');
-  P.ok('Planer hat drei Teile, gewählt ist „Notizen“', (await page.$$eval('#r-subs button', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'Notizen*,Arbeit,Uni');
+  P.ok('Planer hat vier Teile, gewählt ist „Notizen“', (await page.$$eval('#r-subs button', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'Notizen*,Woche,Arbeit,Uni');
 
   // --- Notizen: schnelle Aufnahme. Nur ein Textfeld, jede Notiz mit Kreis, Abhaken löscht sie ---
   const roh = () => page.evaluate(() => localStorage.getItem('takt.v1'));
