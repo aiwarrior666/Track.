@@ -550,6 +550,23 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er{--e1:var(--pf-sport);--e2:var(--pf-sport2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;margin:0 0 8px;padding:16px;border:0;border-radius:24px;background:var(--surface);box-shadow:var(--rand-a);color:inherit;font:inherit;text-align:left;transition:transform .25s var(--feder)}
 .er:active{transform:scale(.98)}
 .er-s1{--e1:var(--pf-prom);--e2:var(--pf-prom2)} .er-s0{--e1:#FF453A;--e2:var(--pf-todo2)}
+/* Track.-Alter (v265): Kugel aus Licht auf schwarzem Grund, Zahl in der Mitte; grün jünger, orange älter */
+.al{--al:var(--pf-sport);--al-g:var(--pf-sport);--al-a:var(--pf-prom);position:relative;display:block;height:330px;margin:0 0 10px;border-radius:24px;background:#000;box-shadow:var(--rand);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.al.alt{--al:var(--pf-prom)}
+.al-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.al-z{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;pointer-events:none}
+.al-z b{font-family:var(--mono);font-weight:400;font-size:52px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(0,0,0,.6)}
+.al-z small{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.al-d{margin-top:6px;font-size:14px;font-weight:600;color:var(--al)}
+.al-tp{display:grid;gap:8px;padding:14px 16px}
+.al-tk{display:flex;align-items:baseline;justify-content:space-between}
+.al-tk small{font-size:13px;color:var(--muted)} .al-tk b{font-family:var(--mono);font-weight:400;font-size:20px;color:var(--ink)}
+.al-sk{position:relative;height:18px;background:repeating-linear-gradient(90deg,var(--line) 0 1.5px,transparent 1.5px 6px);border-radius:3px}
+.al-sk i{position:absolute;top:-3px;bottom:-3px;left:calc(var(--p) * 100% - 1.5px);width:3px;border-radius:2px;background:var(--ink);box-shadow:0 0 8px var(--ink)}
+.al-sl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.al-l b.gut{color:var(--good)} .al-l b.aus{color:var(--danger)}
+.al-q{line-height:1.45}
+.es-geb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px} .es-geb span{font-size:15px} .es-geb input{width:auto;min-width:150px}
 .er-ring{position:relative;width:76px;height:76px}
 .er-ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .er-g1{stop-color:var(--e1)} .er-g2{stop-color:var(--e2)}
@@ -1911,6 +1928,17 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <div id="sl-body"></div>
   </div>
 </dialog>
+<dialog tabindex="-1" id="alsheet" aria-labelledby="al-title">
+  <div class="es">
+    <div class="sh-head">
+      <h2 id="al-title">Track.-Alter</h2>
+      <button type="button" class="x" id="al-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <div id="al-body"></div>
+  </div>
+</dialog>
 <dialog tabindex="-1" id="ngsheet" aria-labelledby="ng-title">
   <div class="es">
     <div class="sh-head">
@@ -2342,6 +2370,8 @@ function normE(o) {
     if (Object.keys(out.weg).length >= BER.length) out.weg = {};
     /* Termine (v130): kal 0 = in den Einstellungen abgeschaltet; erZ und erG = zuletzt gewählte Erinnerung für Termine mit Uhrzeit (ohne Angabe 60 Minuten) und ganztägige (ohne Angabe keine) */
     if (o.kal === 0) out.kal = 0;
+    if (isKey(o.geb) && o.geb >= '1900-01-01') out.geb = o.geb;   // Geburtstag für das Track.-Alter (v265)
+    if (o.sex === 'm' || o.sex === 'w') out.sex = o.sex;   // für die VO2max-Werte seines Alters
     if (o.rm === 10) out.rm = 10;   // Kennwert 10RM statt 1RM (v188)
     if (o.grund === 'nacht') out.grund = 'nacht';   // Grund im dunklen Modus (v181): ohne Angabe Graphit
     if (typeof o.finAb === 'string' && /^\d{4}-\d{2}$/.test(o.finAb)) out.finAb = o.finAb;
@@ -3276,6 +3306,8 @@ function normT(o) {
     if (num(x.nr, 4, 40)) y.nr = z1(x.nr);
     if (num(x.nt, -5, 45)) y.nt = Math.round(x.nt * 100) / 100;
     ['pw', 'pr', 'pk', 'pt'].forEach(k => { if (num(x[k], 0, 960)) y[k] = Math.round(x[k]); });   // Minuten je Schlafphase im Hauptschlaf: wach, REM, Kern, Tief (iPhone-App ab 3.8)
+    if (num(x.sc, 1, 100000)) y.sc = Math.round(x.sc);   // Schritte des Tages wie in der Health-App (iPhone-App ab 3.9, für das Track.-Alter)
+    if (num(x.ex, 1, 1440)) y.ex = Math.round(x.ex);   // Trainingsminuten des Tages (grüner Ring, ab 3.9)
     if (Object.keys(y).length) out.kp[d] = y; }
   if (r && typeof r === 'object') for (const id in r) {
     const x = r[id];
@@ -7214,7 +7246,9 @@ function eSeiteHTML(k) {
         [[28, 'Kompakt'], [36, 'Normal'], [48, 'Groß']].map(q => '<button type="button" class="chip" data-h="kalH" data-v="' + q[0] + '" aria-pressed="' + ((E.kalH || 36) === q[0]) + '">' + q[1] + '</button>').join('') + '</div><p class="note">So viel Platz hat eine Stunde im Tag des Kalenders.</p></div>' : '') +
       (kalAn() && kal.recht === 'an' && kalAlle().length > 1 ? secHTML('Kalender' + INFO('kal')) + '<ul class="entries">' + kalAlle().map(q => '<li>' + schalter('kalNein', '<i class="kf"' + (q.f ? ' style="background:' + q.f + '"' : '') + '></i>' + esc(q.n), (E.kalNein || []).indexOf(q.id) < 0, esc(q.id)).replace('<button', '<button data-w="' + (q.w ? 1 : 0) + '"') + '</li>').join('') + '</ul>' : '') +
       '<p class="note" id="info-kal"' + (kalAn() && kal.recht === 'an' && kalAlle().length > 1 ? ' hidden' : '') + '>Track. zeigt die Termine aus dem Kalender deines iPhones auf Heute und in der Übersicht (ein Tipp auf einen Tag der Wochenleiste) und trägt neue dort ein. Gespeichert werden sie nur im Kalender von Apple: iCloud, Einladungen und Erinnerungen laufen weiter wie bisher, auch wenn Track. einmal nicht läuft. Ein Kalender, den du hier ausschaltest, verschwindet aus Track.: seine Termine stehen nicht mehr auf Heute, im Kalender und in der Suche, und beim Eintragen steht er nicht zur Wahl. In Apples Kalender bleibt alles, wie es ist.</p>';
-  if (k === 'gewicht') return secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
+  if (k === 'gewicht') return secHTML('Track.-Alter') + '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="es-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
+      '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-h="sex" data-v="' + q[0] + '" aria-pressed="' + ((E.sex || 'm') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
+      '<p class="note">Für dein echtes Alter und die VO2max-Werte, mit denen Track. dich vergleicht. Bleibt auf dem Gerät.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
       [[7, '7 Tage'], [14, '14 Tage']].map(q => '<button type="button" class="chip" data-h="schnitt" data-v="' + q[0] + '" aria-pressed="' + (schnittTage() === q[0]) + '">' + q[1] + '</button>').join('') +
       '</div><p class="note">Die große Zahl, die Linie im Graphen und die Prognose rechnen mit dem Mittel der letzten 7 oder 14 Tage. Über 14 Tage wirkt ein einzelner Ausreißer weniger.</p></div>' +
       (hInfo.health === 'an' ? '<ul class="entries"><li>' + schalter('hgw', 'Mit Apple Health abgleichen', E.hgw !== 0) + '</li></ul><p class="note">Deine Einträge gehen nach Health; was eine Waage oder eine andere App dort einträgt, kommt hierher, wenn du an dem Tag noch nichts eingetragen hast.</p>' : '');
@@ -7268,6 +7302,8 @@ function openE() { eBereich = istAn('heute') ? eVon(view) : ''; eSeite = eBereic
 /* zurück: aus der Statistik zum Gym, sonst zur Liste (aus einem Bereich nur, wenn Heute aus ist; sonst gibt es dort kein Zurück) */
 $('#es-zur').addEventListener('click', () => eGeh(eSeite === 'gstat' ? 'gym' : ''));
 /* Name des Plans auch in den Einstellungen (Seite Gym), gilt sofort */
+/* Geburtstag (v265): beim Wählen gespeichert; leer löscht ihn */
+edlg.addEventListener('change', e => { if (e.target.id !== 'es-geb') return; const v = e.target.value; setE({ geb: isKey(v) && v <= todayKey() ? v : null }); renderWeight(); });
 edlg.addEventListener('input', e => {
   if (e.target.id !== 'es-pn') return; const v = e.target.value.trim(); if (v !== (K.pn || '')) { kdoc.patch({ pn: v || null }); renderTraining(); } });
 edlg.addEventListener('keydown', e => { if (e.target.id === 'es-lpk' && e.key === 'Enter') { e.preventDefault(); const b = edlg.querySelector('[data-h="lpan"]'); if (b) einstAct(b); return; } if (e.target.id === 'es-pn' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
@@ -7314,6 +7350,7 @@ function einstAct(t) {
   else if (a === 'licht') { setE({ licht: an ? null : 0 }); akzSetzen(); }
   else if (a === 'diskret') { setE({ diskret: an ? 1 : null }); render(); }
   else if (a === 'kw') setE({ kw: an ? 1 : null });
+  else if (a === 'sex') { setE({ sex: v === 'w' ? 'w' : 'm' }); document.querySelectorAll('#es-body [data-h="sex"]').forEach(b => b.setAttribute('aria-pressed', b === t)); renderWeight(); }
   else if (a === 'schnitt') { setE({ schnitt: +v === 14 ? 14 : null }); document.querySelectorAll('#es-body [data-h="schnitt"]').forEach(b => b.setAttribute('aria-pressed', b === t)); renderWeight(); renderHome(); return; }
   else if (a === 'erZ' || a === 'erG') {
     setE(a === 'erZ' ? { erZ: v === 'aus' ? 'aus' : +v === 60 ? null : +v } : { erG: v === 'aus' ? null : +v });
@@ -7834,7 +7871,7 @@ const LAY = ['heute', 'nacht', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit',
 const LAY_V = ['heute', 'gewicht', 'haushalt', 'training', 'routinen'];
 function laySeite(v) {
   if (v === 'heute') return hMode === 'day' ? 'heute' : null;
-  if (v === 'gewicht') return gSub === 'nacht' ? 'nacht' : 'gewicht';
+  if (v === 'gewicht') return gSub === 'nacht' ? 'nacht' : gSub === 'alter' ? null : 'gewicht';
   if (v === 'haushalt') return 'finanzen';
   if (v === 'training') return tSub === 'kraft' ? 'gym' : 'cardio';
   if (v === 'routinen') return rSub === 'work' ? 'arbeit' : rSub === 'uni' ? 'uni' : null;
@@ -8334,6 +8371,9 @@ $('#v-gewicht').addEventListener('click', e => {
   else if (a === 'prev' && i > 0) { nTag = l[i - 1]; renderWeight(); }
   else if (a === 'next' && i >= 0 && i < l.length - 1) { nTag = l[i + 1]; renderWeight(); }
   else if (a === 'kurve') { haptik('wahl'); openNacht(b.dataset.v); }
+  else if (a === 'alteil') { haptik('wahl'); openAlter(b.dataset.v); }
+  else if (a === 'alwie') { haptik('wahl'); openAlter(''); }
+  else if (a === 'algeb') openE();
   else if (a === 'schlaf' && !e.target.closest('svg.scrub')) { haptik('wahl'); openSchlaf(); }   // ein Tipp in die Phasen liest ab, daneben öffnet er den Schlaf
 });
 /* ---------- Gesundheit: Schlaf im Einzelnen ---------- */
@@ -8531,8 +8571,9 @@ function renderWeight() {
   const el = $('#v-gewicht'), da = nNaechte().length > 0, subs = da || HUELLE;
   if (!gSub) gSub = da ? 'nacht' : 'gewicht';
   if (!subs) gSub = 'gewicht';
-  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs" role="group" aria-label="Gesundheit">' + [['nacht', 'Schlaf'], ['gewicht', 'Gewicht']].map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
+  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs" role="group" aria-label="Gesundheit">' + [['alter', 'Alter'], ['nacht', 'Schlaf'], ['gewicht', 'Gewicht']].map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
   if (gSub === 'nacht') { el.innerHTML = kopf + nachtHTML(); if (nTag) nHolen(nTag); return; }
+  if (gSub === 'alter') { el.innerHTML = kopf + alHTML(); alLos(); return; }
   gewichtRender();
   if (kopf) el.insertAdjacentHTML('afterbegin', kopf);
 }
@@ -9055,6 +9096,169 @@ if (HUELLE) window.addEventListener('pagehide', sJetzt);
 
 /* Finanzen und Umsatz der Arbeit zählen erst ab Dezember 2026 (v180 und v183, sein Wort am 2.12.): E.finAb und E.umsAb. Die einmaligen Lösch-Schritte dazu (finNeu, umsNeu) liefen bis v196 bei jedem Start
    und sind seit v197 ausgebaut: Auf seinem Gerät sind sie gelaufen, und ein Lösch-Schritt soll nicht dauerhaft im Start stehen (wie „Neu beginnen“, v166). Die Merker stehen in seinen Sicherungen. */
+/* ---------- Gesundheit: Track.-Alter ---------- */
+/* Track.-Alter (v265, sein Wort 10.12.: „wie Whoop Alter, nur besser, mit Animation live und wissenschaftlich fundierter Formel“).
+   Gedanke wie bei Whoop: Das Alter, in dem ein typischer Mensch dasselbe Sterberisiko hätte wie er. Je Messwert ein Hazard Ratio (HR) aus Metaanalysen gegen den typischen Wert
+   (etwa den Median der Bevölkerung), umgerechnet in Jahre über das Gompertz-Gesetz: Bei Erwachsenen verdoppelt sich das Sterberisiko rund alle 8 Jahre, also Jahre = ln(HR) / (ln 2 / 8).
+   Teile, die dasselbe messen (Fitness, Bewegung), zählen gedämpft (AL_G); das ist eine Schätzung und steht so im Blatt „Wie gerechnet“. Das Alter nimmt die letzten 180 Tage
+   (wie Whoop rund ein halbes Jahr, damit eine Woche es nicht umwirft), das Tempo vergleicht die letzten 30 Tage damit.
+   Spanne: aus den Konfidenzintervallen der Studien, als unabhängig angenommen (Wurzel der Quadratsumme). Studien sind Beobachtungen: Zusammenhang, kein Beweis für Ursache. */
+const AL_B = Math.LN2 / 8;   // Gompertz: Verdopplung alle 8 Jahre (Steigung ≈ 0,087 je Jahr)
+const alJ = hr => Math.log(hr) / AL_B;
+/* Lineare Stützstellen: x aufsteigend, außerhalb flach (nie über die Daten der Studie hinaus) */
+const alStuetz = (p, x) => { if (x <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (x <= p[i][0]) { const a = p[i - 1], b = p[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return p[p.length - 1][1]; };
+/* VO2max-Median (FRIEND-Register, Laufband, Kaminsky 2015; Mitte jedes Jahrzehnts), ml/kg/min */
+const AL_VO = { m: [[25, 48.0], [35, 42.4], [45, 37.8], [55, 32.6], [65, 28.2], [75, 24.4]], w: [[25, 37.6], [35, 30.9], [45, 27.0], [55, 22.8], [65, 20.1], [75, 18.3]] };
+/* Gewichte gegen Überschneidung: VO2max misst Fitness am besten; Ruhepuls, Schritte und Trainingsminuten hängen an ihr. Schlafdauer und Regelmäßigkeit überschneiden sich etwas. */
+const AL_G = { vo: 1, rp: 0.5, sc: 0.5, ex: 0.5, kr: 0.75, sl: 0.75, sri: 0.5 };   // Schlafrhythmus halb: aus der Uhr nur der Hauptschlaf, nicht wie in der Studie
+/* Die Teile: k Schlüssel, n Name, u Einheit, q Quelle; j(x, alter) → [Jahre, unten, oben] ungewichtet */
+const AL_TEILE = [
+  { k: 'vo', n: 'VO2max', u: 'ml/kg/min', q: 'Kodama 2009, JAMA (33 Studien): je 1 MET (3,5 ml/kg/min) mehr 13 % weniger Sterberisiko (RR 0,87; 0,84–0,90). Vergleich: Median deines Alters im FRIEND-Register (Kaminsky 2015).',
+    j: (x, a) => { const m = Math.max(-4, Math.min(4, (x - alStuetz(AL_VO[a.sex], a.j)) / 3.5)); return [m * Math.log(0.87), m * Math.log(0.84), m * Math.log(0.90)].map(v => v / AL_B); } },
+  { k: 'rp', n: 'Ruhepuls', u: 'bpm', q: 'Zhang 2016, CMAJ (46 Studien, 1,2 Mio. Menschen): je 10 Schläge mehr 9 % mehr Sterberisiko (RR 1,09; 1,07–1,12). Vergleich: 70 bpm, typisch für Erwachsene.',
+    j: x => { const d = (Math.max(40, Math.min(100, x)) - 70) / 10; return [1.09, 1.07, 1.12].map(r => d * Math.log(r) / AL_B); } },
+  { k: 'sc', n: 'Schritte', u: 'am Tag', q: 'Paluch 2022, Lancet Public Health (15 Kohorten): gegen 3.553 Schritte HR 0,60 bei 5.801, 0,55 bei 7.842, 0,47 bei 10.901; unter 60 Jahren flach ab rund 10.000, darüber ab rund 8.000. Vergleich: 7.000.',
+    j: (x, a) => { const top = a.j < 60 ? 10901 : 7842, f = (hr, x) => Math.log(alStuetz([[3553, 1], [5801, hr[0]], [7842, hr[1]], [10901, hr[2]]].filter(p => p[0] <= top), x));
+      return [[0.60, 0.55, 0.47], [0.51, 0.49, 0.39], [0.71, 0.62, 0.57]].map(hr => (f(hr, x) - f(hr, 7000)) / AL_B); } },
+  { k: 'ex', n: 'Trainingsminuten', u: 'pro Woche', q: 'Arem 2015, JAMA Internal Medicine (661.000 Menschen): gegen nichts 20 % weniger Sterberisiko unter 150 min/Woche, 31 % bei 150–300, 37 % bei 300–450, 39 % ab 450. Trainingsminuten der Apple Watch zählen als mäßig. Vergleich: 150 min.',
+    j: x => { const p = [[0, 1], [75, 0.80], [225, 0.69], [375, 0.63], [600, 0.61]], v = Math.log(alStuetz(p, x)) - Math.log(alStuetz(p, 150)); return [v, v * 1.3, v * 0.7].map(z => z / AL_B); } },
+  { k: 'kr', n: 'Krafttraining', u: 'pro Woche', q: 'Momma 2022, BJSM (16 Studien): größter Nutzen bei 30–60 min/Woche, rund 10–20 % weniger Sterberisiko; über mehr Training sind die Studien uneinig, hier zählt mehr nicht dagegen. Vergleich: kein Krafttraining (wie die meisten).',
+    j: x => [0.85, 0.80, 0.90].map(hr => Math.log(alStuetz([[0, 1], [40, hr]], x)) / AL_B) },
+  { k: 'sl', n: 'Schlafdauer', u: 'pro Nacht', q: 'Yin 2017, JAHA (Metaanalyse): unter 7 h je Stunde weniger RR 1,06 (1,04–1,07), über 7 h je Stunde mehr RR 1,13 (1,11–1,15). Die Studien fragten nach Schlaf; gemessener Schlaf ist rund eine halbe Stunde kürzer (Lauderdale 2008), darum zählt die Uhr +0,5 h.',
+    j: x => { const h = x / 60 + 0.5, d = h - 7; return (d < 0 ? [1.06, 1.04, 1.07] : [1.13, 1.11, 1.15]).map(r => Math.abs(d) * Math.log(r) / AL_B); } },
+  { k: 'sri', n: 'Schlafrhythmus', u: 'SRI', q: 'Windred 2024, Sleep (UK Biobank, 61.000 Menschen, Median 81, mittlere Hälfte 74–86): regelmäßiger Schlaf sagt das Sterberisiko besser voraus als Schlafdauer; je 10,7 Punkte mehr rund 19 % weniger (bereinigt). Hier aus Beginn und Ende des Hauptschlafs gerechnet (ohne Wachphasen, darum halb gewichtet). Vergleich: 81.',
+    j: x => { const d = (Math.max(60, Math.min(92, x)) - 81) / 10.7; return [0.813, 0.79, 0.84].map(r => d * Math.log(r) / AL_B); } },
+];
+/* Alter in Jahren am Tag t aus E.geb */
+const alJahre = t => isKey(E.geb) && E.geb < t ? (dayNum(t) - dayNum(E.geb)) / 365.2425 : null;   // auf den Tag genau genug
+/* Krafttraining an einem Tag in Minuten: Dauer der Einheit, sonst die der Uhr, sonst 45 (eine Einheit ohne Zeit) */
+const alKraft = d => { if (!kDay(d).length) return 0; const m = (K.meta || {})[d], u = (K.uhr || {})[d], s = m && m.dur >= 60 ? m.dur : u && u.s ? u.s : 0; return s ? Math.min(240, s / 60) : 45; };
+/* Sleep Regularity Index (Phillips 2017): Anteil der Minuten mit gleichem Zustand (Schlaf/wach) im Abstand von 24 h, auf −100…100. Aus dem Hauptschlaf (na, nb) je Tag,
+   in 5-Minuten-Stücken über das Fenster 12 Uhr bis 12 Uhr. Nur Paare aufeinanderfolgender Nächte, beide gemessen. Höchstens so genau wie der Hauptschlaf (Wachphasen fehlen). */
+function alSri(tage) {   // tage aufsteigend
+  let gleich = 0, alle = 0;
+  for (let i = 1; i < tage.length; i++) { const a = T.kp[tage[i - 1]], b = T.kp[tage[i]]; if (!a || !b || !a.na || !b.na || dayNum(tage[i]) - dayNum(tage[i - 1]) !== 1) continue;
+    const s0 = parseKey(tage[i - 1]).getTime() - 864e5;   // 12 Uhr am Vortag (parseKey gibt 12 Uhr)
+    for (let m = 0; m < 288; m++) { const t = s0 + m * 3e5 + 15e4, x = t >= a.na && t < a.nb, y = t + 864e5 >= b.na && t + 864e5 < b.nb; alle++; if (x === y) gleich++; } }
+  return alle >= 288 * 10 ? 200 * gleich / alle - 100 : null;
+}
+/* Messwerte der n Tage bis t (einschließlich). Mindestens 14 Tage mit Wert, sonst fehlt der Teil; VO2max: Schnitt der Werte, sonst der letzte der 180 Tage davor. */
+function alWerte(t, n) {
+  const tage = []; for (let i = n - 1; i >= 0; i--) tage.push(keyOf(addDays(parseKey(t), -i)));
+  const mit = k => tage.map(d => T.kp[d] && T.kp[d][k]).filter(v => typeof v === 'number' && v > 0), schnitt = l => l.reduce((a, b) => a + b, 0) / l.length, o = {};
+  const vo = tage.map(d => T.vo[d]).filter(v => typeof v === 'number');
+  if (vo.length) o.vo = schnitt(vo); else { const l = Object.keys(T.vo).filter(d => d < tage[0] && dayNum(tage[0]) - dayNum(d) <= 180).sort().pop(); if (l) o.vo = T.vo[l]; }
+  const rp = mit('rp'); if (rp.length >= 14) o.rp = schnitt(rp);
+  const sc = mit('sc'); if (sc.length >= 14) o.sc = schnitt(sc);
+  if (sc.length >= 14) { const ex = tage.filter(d => T.kp[d] && T.kp[d].sc).map(d => T.kp[d].ex || 0); o.ex = schnitt(ex) * 7; }   // Tage mit Schritten = Uhr oder iPhone dabei; ohne Minuten 0
+  const gym = svGymTage(); if (gym.length && gym[0] <= t) { const ab = tage.filter(d => d >= gym[0]); if (ab.length >= 14) o.kr = ab.reduce((a, d) => a + alKraft(d), 0) * 7 / ab.length; }   // erst ab der ersten Gym-Einheit (davor weiß Track. nichts)   // erst, wenn es Gym-Einheiten gibt (davor weiß Track. nichts)
+  const sl = mit('sl'); if (sl.length >= 14) o.sl = schnitt(sl);
+  const sri = alSri(tage); if (sri != null) o.sri = sri;
+  return o;
+}
+/* Track.-Alter am Tag t über n Tage (ohne Angabe 180): { echt, alter, jahre (Summe), spanne, teile: [{ k, n, x, j }], fehlt: [k] } oder null (ohne Geburtstag, unter 18 oder mit
+   weniger als drei Teilen). nur: Liste der Schlüssel, die zählen dürfen (für das Tempo: nur Teile, die es in beiden Fenstern gibt). */
+function alRechne(t, n, nur) {
+  const echt = alJahre(t); if (echt == null || echt < 18) return null;
+  const a = { j: echt, sex: E.sex === 'w' ? 'w' : 'm' }, w = alWerte(t, n || 180), teile = [], fehlt = [];
+  let sum = 0, var2 = 0;
+  AL_TEILE.forEach(q => { const x = w[q.k]; if (x == null || (nur && nur.indexOf(q.k) < 0)) { fehlt.push(q.k); return; }
+    const r = q.j(x, a), g = q.k === 'rp' && w.vo == null ? 1 : AL_G[q.k], j = r[0] * g;
+    sum += j; var2 += Math.pow((Math.max(r[1], r[2]) - Math.min(r[1], r[2])) / 2 * g, 2); teile.push({ k: q.k, n: q.n, x, j }); });
+  if (teile.length < 3) return null;
+  return { echt, alter: echt + sum, jahre: sum, spanne: Math.sqrt(var2), teile, fehlt };
+}
+/* Tempo des Alterns (wie Whoop „Pace of Aging“): Wohin sich das Track.-Alter bewegt, wenn er so weitermacht wie in den letzten 30 Tagen. Das Alter (180 Tage) nähert sich
+   dem Stand der 30 Tage in rund einem halben Jahr; je Kalenderjahr altert er also um 1 + (Jahre30 − Jahre180) / 0,5. Nur Teile, die es in beiden Fenstern gibt.
+   1,0 = wie die Zeit, unter 1 langsamer, unter 0 wird er jünger. Geschnitten auf −1…3 (wie die Skala bei Whoop). */
+function alTempo(t) {
+  const lang = alRechne(t); if (!lang) return null;
+  const nur = lang.teile.map(x => x.k), kurz = alRechne(t, 30, nur); if (!kurz) return null;
+  const l2 = alRechne(t, 180, kurz.teile.map(x => x.k)); if (!l2) return null;
+  return Math.max(-1, Math.min(3, 1 + (kurz.jahre - l2.jahre) / 0.5));
+}
+
+/* Ansicht „Alter“ unter Gesundheit (v265, sein Wort: „in Gesundheit eigener Abschnitt“). Oben die lebendige Kugel mit dem Track.-Alter, darunter das Tempo,
+   dann je Teil sein Wert und seine Jahre (Tipp: Quelle), zuletzt „Wie gerechnet“. Ohne Geburtstag ein Knopf in die Einstellungen. */
+const alJ1 = j => (j < 0 ? '−' : j > 0 ? '+' : '') + kg(Math.abs(j));
+const AL_W = { vo: x => kg(x) + ' ml/kg/min', rp: x => Math.round(x) + ' bpm', sc: x => Math.round(x).toLocaleString('de-DE') + ' am Tag', ex: x => Math.round(x) + ' min/Woche',
+  kr: x => Math.round(x) + ' min/Woche', sl: x => fmtHM(x * 60), sri: x => Math.round(x) + ' von 100' };
+function alHTML() {
+  const tk = todayKey();
+  if (!isKey(E.geb)) return emptyHTML('gewicht', 'Track.-Alter', 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Track. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
+  const a = alRechne(tk);
+  if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', 'Das Track.-Alter braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '');
+  const tp = alTempo(tk), jung = a.jahre < 0, d = Math.abs(a.jahre);
+  return '<section class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" role="button" tabindex="0" aria-label="Track.-Alter ' + kg(a.alter) + ', ' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '">' +
+      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>Track.-Alter</small><span class="al-d">' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '</span></span></section>' +
+    (tp == null ? '' : '<div class="card al-tp"><span class="al-tk"><small>Tempo</small><b>' + (tp < 0 ? '−' : '') + kg(Math.abs(tp)) + 'x</b></span>' +
+      '<span class="al-sk" style="--p:' + ((tp + 1) / 4).toFixed(3) + '"><i></i></span><span class="al-sl"><span>−1x</span><span>1x</span><span>3x</span></span></div>') +
+    '<ul class="entries al-l">' + a.teile.slice().sort((x, y) => x.j - y.j).map(t => '<li><button type="button" class="two" data-g="alteil" data-v="' + t.k + '"><span class="l"><span>' + t.n + '</span><small>' + AL_W[t.k](t.x) + '</small></span><b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + ' J' + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
+    (a.fehlt.length ? '<p class="note">Fehlt noch: ' + a.fehlt.map(k => AL_TEILE.find(q => q.k === k).n).join(', ') + '.</p>' : '') +
+    '<ul class="entries"><li><button type="button" class="two" data-g="alwie"><span class="l"><span>Wie gerechnet</span></span><b class="dim">± ' + kg(a.spanne) + ' J' + CHEV(1) + '</b></button></li></ul>';
+}
+/* Blatt: ein Teil (Quelle, Wert, Jahre) oder die Rechnung im Ganzen */
+const aldlg = $('#alsheet');
+function openAlter(k) {
+  const a = alRechne(todayKey()); if (!a) return;
+  const t = k && a.teile.find(x => x.k === k), q = k && AL_TEILE.find(x => x.k === k);
+  $('#al-title').textContent = t ? t.n : 'Wie gerechnet';
+  $('#al-body').innerHTML = t ? '<div class="figs"><div class="fig"><b>' + AL_W[k](t.x) + '</b><small>Schnitt</small></div><div class="fig"><b>' + alJ1(t.j) + ' J</b><small>Track.-Alter</small></div></div><p class="note al-q">' + esc(q.q) + '</p>' +
+      (AL_G[k] < 1 && !(k === 'rp' && a.teile.every(x => x.k !== 'vo')) ? '<p class="note">Zählt ' + (AL_G[k] === 0.5 ? 'halb' : 'zu drei Vierteln') + ', weil es sich mit anderen Teilen überschneidet.</p>' : '')
+    : '<p class="note al-q">Für jeden Teil zeigen große Studien, wie stark er das Sterberisiko verändert (Hazard Ratio). Track. vergleicht deinen Schnitt der letzten 180 Tage mit einem typischen Menschen ' +
+      'und rechnet das Risiko in Jahre um: Bei Erwachsenen verdoppelt es sich rund alle 8 Jahre (Gompertz-Gesetz), doppeltes Risiko sind also 8 Jahre. Die Summe kommt auf dein echtes Alter (' + kg(a.echt) + ').</p>' +
+      '<p class="note al-q">Teile, die dasselbe messen (VO2max, Ruhepuls, Schritte, Training), zählen gedämpft; das ist eine Schätzung. Die Spanne ± ' + kg(a.spanne) + ' Jahre kommt aus den Konfidenzintervallen der Studien.</p>' +
+      '<p class="note al-q">Das Tempo vergleicht die letzten 30 Tage mit den 180: 1x heißt, du alterst wie die Zeit; unter 1x langsamer, unter 0 wirst du jünger.</p>' +
+      '<p class="note al-q">Die Studien beobachten Menschen über Jahre: Sie zeigen Zusammenhänge, keine Garantie. Das Track.-Alter ist eine Einschätzung, keine Diagnose.</p>';
+  openDlg(aldlg); aldlg.scrollTop = 0;
+}
+$('#al-close').addEventListener('click', () => closeDlg(aldlg));
+aldlg.addEventListener('click', e => { if (e.target === aldlg) closeDlg(aldlg); });
+
+/* Die Kugel (Canvas): Punkte auf einer Kugeloberfläche (Fibonacci), dreht sich langsam, vorne heller; leuchtet in Grün (jünger) oder Orange (älter).
+   Sie atmet im Takt seines Ruhepulses. Läuft nur, solange sie zu sehen ist; mit „Bewegung reduzieren“ steht sie still. */
+let alRaf = 0;
+function alLos() {
+  cancelAnimationFrame(alRaf);
+  const cv = document.querySelector('#v-gewicht .al-cv'); if (!cv) return;
+  const box = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(box.width), H = Math.round(box.height); if (!W || !H) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const jung = cv.parentNode.classList.contains('jung'), farbe = getComputedStyle(cv.parentNode).getPropertyValue('--al').trim() || '#30D158';
+  const a = alRechne(todayKey()), rp = a && a.teile.find(x => x.k === 'rp'), bpm = rp ? rp.x : 60;
+  const N = 620, pkt = [], R = Math.min(W, H) * 0.36;
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), f = i * 2.39996323; pkt.push([Math.cos(f) * r, y, Math.sin(f) * r, 0.6 + ((i * 7919) % 97) / 97 * 0.9]); }
+  const t0 = performance.now(), still = ruhig();
+  const bild = now => {
+    if (!cv.isConnected || $('#v-gewicht').hidden) return;
+    const t = (now - t0) / 1000, w = still ? 0 : t * 0.25, ph = (t * bpm / 60) % 1, puls = still ? 0 : Math.exp(-Math.pow((ph - 0.08) / 0.06, 2)) + 0.45 * Math.exp(-Math.pow((ph - 0.3) / 0.07, 2));
+    const s = 1 + 0.025 * puls, cx = W / 2, cy = H / 2;
+    c.clearRect(0, 0, W, H);
+    const g = c.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25); g.addColorStop(0, 'transparent'); g.addColorStop(0.72, farbe + '22'); g.addColorStop(0.9, farbe + (puls > 0.5 ? '55' : '40')); g.addColorStop(1, 'transparent');
+    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R * 1.25, 0, 2 * Math.PI); c.fill();
+    const cw = Math.cos(w), sw = Math.sin(w), kipp = 0.35, ck = Math.cos(kipp), sk = Math.sin(kipp), mode = document.documentElement.dataset.alv || 'a';
+    c.fillStyle = farbe;
+    if (mode === 'b') {   // Ring aus Licht: Teilchen in einem Band, das langsam kreist und im Pulsschlag atmet
+      for (let i = 0; i < N; i++) { const p = pkt[i], f = i * 2.39996323 + w * (0.5 + p[3] * 0.3), rr = R * s * (0.86 + 0.22 * ((i * 37 % 101) / 101) + 0.03 * Math.sin(t * 0.7 + i));
+        c.globalAlpha = 0.25 + 0.6 * ((i * 13 % 89) / 89); c.beginPath(); c.arc(cx + Math.cos(f) * rr, cy + Math.sin(f) * rr, p[3] * (1 + 0.4 * puls), 0, 2 * Math.PI); c.fill(); }
+      c.globalAlpha = 1; if (!still) alRaf = requestAnimationFrame(bild); return; }
+    if (mode === 'c') {   // Bahnen: je Teil eine geneigte Umlaufbahn, grün, wenn er jünger macht, orange, wenn älter; je mehr Jahre, desto heller
+      const tl = a ? a.teile : [], gut = getComputedStyle(cv.parentNode).getPropertyValue('--al-g').trim() || '#30D158', aus = getComputedStyle(cv.parentNode).getPropertyValue('--al-a').trim() || '#FF9F0A';
+      tl.forEach((q, n) => { const rx = R * (0.62 + n * 0.09) * s, ry = rx * 0.34, rot = n * 0.45 - 0.8, k = Math.min(1, Math.abs(q.j) / 2), col = q.j < 0 ? gut : aus;
+        c.save(); c.translate(cx, cy); c.rotate(rot); c.strokeStyle = col; c.globalAlpha = 0.12 + 0.25 * k; c.lineWidth = 1; c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 2 * Math.PI); c.stroke();
+        c.fillStyle = col; for (let m = 0; m < 14; m++) { const f = w * (1.6 - n * 0.12) + m * 0.45 + n; c.globalAlpha = (0.25 + 0.75 * k) * (1 - m / 14); c.beginPath(); c.arc(Math.cos(f) * rx, Math.sin(f) * ry, 2.4 - m * 0.12, 0, 2 * Math.PI); c.fill(); }
+        c.restore(); });
+      c.globalAlpha = 1; if (!still) alRaf = requestAnimationFrame(bild); return; }
+    for (const p of pkt) { const x = p[0] * cw + p[2] * sw, z0 = -p[0] * sw + p[2] * cw, y = p[1] * ck - z0 * sk, z = p[1] * sk + z0 * ck;
+      const rr = Math.hypot(x, y), rand = Math.pow(rr, 3);   // am Rand dichter und heller, wie eine Hülle aus Licht
+      c.globalAlpha = Math.max(0.05, (0.25 + 0.75 * (z + 1) / 2) * (0.35 + 0.65 * rand)); const gr = p[3] * (0.6 + 0.5 * (z + 1) / 2) * (1 + 0.3 * puls);
+      c.beginPath(); c.arc(cx + x * R * s, cy + y * R * s, gr, 0, 2 * Math.PI); c.fill(); }
+    c.globalAlpha = 1;
+    if (!still) alRaf = requestAnimationFrame(bild);
+  };
+  alRaf = requestAnimationFrame(bild);
+}
+
 /* ---------- Server ---------- */
 /* Track. → Server (v240, iPhone-App ab 3.5; Plan und Entscheidungen in PLAN-SERVER.md; Ziel: auf „plan meinen Tag“ liest Claude im Chat am iPhone mit einem Abruf alles Nötige).
    Die Web-App baut kleine Dokumente als fertigen Text, die iPhone-App legt sie ab und lädt sie beim Verlassen der App und über die Hintergrund-Aktualisierung von iOS

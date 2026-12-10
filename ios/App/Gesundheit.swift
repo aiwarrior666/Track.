@@ -17,13 +17,14 @@ final class Gesundheit {
     private let lager = HKHealthStore()
     private let merker = "health.verbunden"
     /// Welche Arten zuletzt erfragt wurden (2 = ab 2.0 mit Gewicht, 3 = ab 2.8 mit Laufwerten, VO2max und Ruhepuls, 4 = ab 3.5 mit Schlaf und HRV,
-    /// 5 = ab 3.8 mit SpO2, Atemfrequenz und Handgelenktemperatur). Kommen neue dazu, fragt iOS einmal nach genau diesen.
+    /// 5 = ab 3.8 mit SpO2, Atemfrequenz und Handgelenktemperatur, 7 = ab 3.9 mit Trainingsminuten). Kommen neue dazu, fragt iOS einmal nach genau diesen.
     private let gefragt = "health.gefragt"
-    private var artenStand: Int { rmssd == nil ? 5 : 6 }   // 6, sobald iOS die HRV als RMSSD kennt (iOS 27): Dann fragt iOS einmal nach ihr
+    private var artenStand: Int { rmssd == nil ? 7 : 8 }   // je eins mehr, sobald iOS die HRV als RMSSD kennt (iOS 27); 3.8 merkte 5 oder 6, also fragt iOS nach 3.9 einmal neu
     /// Ab diesem Stand kennt iOS die Laufwerte (für details)
     private let detailsStand = 3
-    /// Körperwerte je Tag (ab 3.5): einmal das ganze letzte Jahr, danach nur noch die letzten 14 Tage. Ab 3.8 ein neuer Merker: Mit den Werten der Nacht kommt das Jahr noch einmal.
-    private let koerperVoll = "health.koerperVoll.3.8"
+    /// Körperwerte je Tag (ab 3.5): einmal das ganze letzte Jahr, danach nur noch die letzten 14 Tage. Ab 3.8 ein neuer Merker: Mit den Werten der Nacht kommt das Jahr noch einmal;
+    /// ab 3.9 wieder, damit Schritte und Trainingsminuten des Jahres kommen (für das Track.-Alter).
+    private let koerperVoll = "health.koerperVoll.3.9"
     /// Kennungen der Trainings, die schon über den Hintergrund vorgemerkt wurden (die letzten 100)
     private let gemeldet = "health.gemeldet"
     /// Gewichte, die Track. selbst nach Health geschrieben hat: Tag → kg
@@ -59,11 +60,12 @@ final class Gesundheit {
     private let sauerstoff = HKQuantityType(.oxygenSaturation)            // ab 3.8: SpO2, als Anteil 0–1
     private let atem = HKQuantityType(.respiratoryRate)                   // ab 3.8: Atemzüge pro Minute, misst die Uhr im Schlaf
     private let temperatur = HKQuantityType(.appleSleepingWristTemperature)   // ab 3.8: Handgelenk im Schlaf, ein Wert je Nacht
+    private let bewegung = HKQuantityType(.appleExerciseTime)              // ab 3.9: Trainingsminuten (grüner Ring) je Tag
     /// ab 3.8: HRV als RMSSD (wie Whoop sie rechnet), neu in iOS 27 mit der Series 12. Über den Namen geholt: So baut die App auch mit einem älteren Xcode, und auf älterem iOS ist sie einfach nil.
     private let rmssd = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier(rawValue: "HKQuantityTypeIdentifierHeartRateVariabilityRMSSD"))
     private let proMinute = HKUnit.count().unitDivided(by: .minute())
     private var leseArten: Set<HKObjectType> {
-        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur]
+        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur, bewegung]
         if let r = rmssd { arten.insert(r) }
         return arten
     }
@@ -299,6 +301,20 @@ final class Gesundheit {
                 guard let ergebnis else { nein(); return gruppe.leave() }
                 ergebnis.enumerateStatistics(from: erster, to: Date()) { stat, _ in
                     if let v = stat.averageQuantity()?.doubleValue(for: einheit), v.isFinite, v > 0 { setze(Ablage.tag(stat.startDate), schluessel, (v * 10).rounded() / 10) }
+                }
+                gruppe.leave()
+            }
+            lager.execute(abfrage)
+        }
+        /* Ab 3.9: Schritte (sc) und Trainingsminuten (ex) je Tag als Summe, wie die Health-App sie zeigt: Health zählt Uhr und iPhone nicht doppelt (Vorrang der Quellen).
+           Fehlt die Erlaubnis oder scheitert die Abfrage, fehlen nur diese Werte; Schlaf und Puls kommen trotzdem. */
+        for (art, einheit, schluessel) in [(schritte, HKUnit.count(), "sc"), (bewegung, HKUnit.minute(), "ex")] {
+            gruppe.enter()
+            let abfrage = HKStatisticsCollectionQuery(quantityType: art, quantitySamplePredicate: HKQuery.predicateForSamples(withStart: erster, end: nil, options: []),
+                                                      options: .cumulativeSum, anchorDate: erster, intervalComponents: DateComponents(day: 1))
+            abfrage.initialResultsHandler = { _, ergebnis, _ in
+                ergebnis?.enumerateStatistics(from: erster, to: Date()) { stat, _ in
+                    if let v = stat.sumQuantity()?.doubleValue(for: einheit), v.isFinite, v > 0 { setze(Ablage.tag(stat.startDate), schluessel, v.rounded()) }
                 }
                 gruppe.leave()
             }
