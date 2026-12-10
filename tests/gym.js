@@ -1,7 +1,7 @@
 // Gym: Recap für Monat und Jahr, Verbesserung gesamt und je Übung, laufendes Training mit „Letztes Mal“.
 // Kleiner, von Hand nachgerechneter Datensatz: eine Übung, fünf Einheiten im Vormonat, eine heute.
 const { APP, oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, monat, pad, nachOben, zahlWahl, einstellungen, einstSeite, einstZeilen } = require('./lib');
-/* Soll nach seiner Vorgabe vom 4.12. (v214), hier unabhängig von der App gerechnet: e1RM je Satz nach Epley (seit v258, vorher Mittel aus Epley und Brzycki), Einheitswert = Schnitt der Sätze,
+/* Soll nach seiner Vorgabe vom 4.12. (v214), hier unabhängig von der App gerechnet: e1RM je Satz nach Epley (seit v259, vorher Mittel aus Epley und Brzycki), Einheitswert = Schnitt der Sätze,
    Stand am Tag t = Schnitt der Einheitswerte von t und den 29 Tagen davor. Die Sollwerte hängen deshalb vom Kalendertag ab und werden aus den Daten gerechnet. */
 const e1 = (g, w) => g * (1 + w / 30);
 const einW = sets => sets.reduce((a, q) => a + e1(q[0], q[1]), 0) / sets.length;
@@ -20,7 +20,7 @@ const blattZu = pg => pg.evaluate(() => document.querySelectorAll('dialog[open]'
 
 lauf(async () => {
   const P = pruefer('Gym'), vm = monat(1), heute = tag();
-  /* Vormonat: 35×10, 37,5×10, 40×8, 40×10, 40×10 (je drei gleiche Sätze). Einheitswerte (e1RM nach Epley, v258): 46,67; 50; 50,67; 53,33; 53,33 → Monatswert = Stand am Monatsende 50,8
+  /* Vormonat: 35×10, 37,5×10, 40×8, 40×10, 40×10 (je drei gleiche Sätze). Einheitswerte (e1RM nach Epley, v259): 46,67; 50; 50,67; 53,33; 53,33 → Monatswert = Stand am Monatsende 50,8
      (das Fenster von 30 Tagen fasst alle fünf), erster Monat: keine Verbesserung, Niveau 100 %.
      Heute 44×10, 44×9, 44×8 → Einheitswert 57,2. Laufender Monat = Stand heute: Schnitt der Einheiten der letzten 30 Tage, je nach Kalendertag mit mehr oder weniger Einheiten
      des Vormonats (am 4.: alle fünf → 51,9, +2,1 %). Immer über 50,8, also immer Rekordmonat. */
@@ -174,7 +174,7 @@ lauf(async () => {
   await blattZu(q); await q.click('#v-training [data-k="start"][aria-label^="Probe"]'); await q.waitForTimeout(300);
   const saetze = () => q.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
   P.ok('Vorgabe, alle Sätze am Ziel: ein Schritt mehr Gewicht mit 7 Wiederholungen', (await saetze()) === '42,5×7 42,5×7 42,5×7', await saetze());
-  P.ok('Spalte 1RM: 52,4 je Satz (42,5 × 7 nach Epley 52,42; v258)', (await text(q, '#l-items .lx > .lt .rm')) === '52,4 | 52,4 | 52,4', await text(q, '#l-items .lx > .lt .rm'));
+  P.ok('Spalte 1RM: 52,4 je Satz (42,5 × 7 nach Epley 52,42; v259)', (await text(q, '#l-items .lx > .lt .rm')) === '52,4 | 52,4 | 52,4', await text(q, '#l-items .lx > .lt .rm'));
   P.ok('keine Eingabefelder mehr bei den Sätzen: Die Tastatur des iPhones bleibt zu', await q.evaluate(() => !document.querySelector('#l-items input, #zsheet input')));
   await q.click('#l-tabs .lx-tab:has-text("Stufen")');
   P.ok('Vorgabe unter dem Ziel: je Satz eine Wiederholung mehr bei gleichem Gewicht', (await saetze()) === '55×6 50×8 50×7', await saetze());
@@ -1054,7 +1054,7 @@ lauf(async () => {
   const sv = await gs.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent + ':' + b.className).join(' | '));
   /* v214: vorne der Einheitswert (Schnitt der Sätze ohne Dropsatz) gegen die Einheit davor. 4.11. (110,05 + 100,32 + 97,33) ÷ 3 = 102,57; 11.11. mit 80×9 (103,43) = 103,60 → +1,0 %;
      18.11. (103,46 + 100,32 + 97,33) ÷ 3 = 100,37 → −3,1 %; 25.11. gleich; 4.11. „Erste Einheit“ */
-  P.ok('Verlauf: 25.11. gleich (ohne Text), 18.11. „−2,4 %“, 11.11. „+0,9 %“ (Epley, v258), 4.11. „Erste Einheit“; kein „Sätze besser“ mehr (v217)', sv === '−2,4 %:down | +0,9 %:up | Erste Einheit:', sv);
+  P.ok('Verlauf: 25.11. gleich (ohne Text), 18.11. „−2,4 %“, 11.11. „+0,9 %“ (Epley, v259), 4.11. „Erste Einheit“; kein „Sätze besser“ mehr (v217)', sv === '−2,4 %:down | +0,9 %:up | Erste Einheit:', sv);
   /* v200, hinter jedem Satz gegen denselben Satz der Einheit davor: 18.11. Satz 1 82,5×8 (104,5) gegen 80×11 (109,33) = −4,4 %, Satz 2 80×8 gegen 80×9 = 1,2667 ÷ 1,3 = −2,6 %,
      Satz 3 gleich, der Dropsatz ohne Angabe; 11.11. Satz 2 80×9 gegen 80×8 = 1,3 ÷ 1,2667 = +2,6 %; Schnitt (−4,42 − 2,56 + 0) ÷ 3 = −2,3 % wie oben. Die erste Einheit (4.11.) hat keinen Vergleich. */
   // seit v202 ohne Prozent: das 1RM grün (up), rot (down) oder ohne Farbe (gleich, Dropsatz, kein Vergleich)
@@ -1112,7 +1112,7 @@ lauf(async () => {
   const da = await pa.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
   P.ok('Dips ohne Zusatzgewicht, 14 Wdh: Satz 2 mit einem Schritt Zusatzgewicht und 7 Wdh', /^–?×14 \d+(,\d+)?×7$/.test(da) && !da.endsWith('×1'), da);
   await ga.browser.close();
-  /* Seine Testwerte vom 4.12. (v214), seit v258 nach Epley, 80 kg: 8 Wdh = 101,33, 10 = 106,67, 12 = 112; Einheit 12/10/8 = 106,67; 12/11/9 = 108,44 (+1,7 %); 13/11/9 = 109,33 (+2,5 % gegen die erste,
+  /* Seine Testwerte vom 4.12. (v214), seit v259 nach Epley, 80 kg: 8 Wdh = 101,33, 10 = 106,67, 12 = 112; Einheit 12/10/8 = 106,67; 12/11/9 = 108,44 (+1,7 %); 13/11/9 = 109,33 (+2,5 % gegen die erste,
      +0,8 % gegen die davor). Stand am 15.9. = Schnitt der drei Einheiten = 108,15. */
   const KE = { ex: { a: { n: 'Bank' } }, log: { '2025-09-02': { a: [[80, 12], [80, 10], [80, 8]] }, '2025-09-09': { a: [[80, 12], [80, 11], [80, 9]] }, '2025-09-12': { a: [[80, 13], [80, 11], [80, 9]] } }, plans: {}, meta: {}, live: null };
   /* Monatswerte (e1RM = Gewicht × 4/3 bei 10 Wdh): Jan 100, Feb–Mai leer, Jun 85, Jul 100, Aug 102 */

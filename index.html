@@ -3816,8 +3816,8 @@ const exBw = id => K.ex[id] && K.ex[id].bw ? 90 : 0;
 const kDrop = (d, id) => { const m = (K.meta || {})[d], pl = m && K.plans[m.plan], it = pl && pl.items.find(x => x.id === id); return !!(it && it.dr); };
 const kDi = (sets, dr) => dr && sets.length > 1 ? sets.length - 1 : sets.length >= 4 ? 3 : -1;
 const kHist = id => Object.keys(K.log).filter(d => K.log[d][id]).sort().map(d => ({ d, sets: K.log[d][id], bw: exBw(id, d), kb: !!(K.ex[id] && K.ex[id].bw), di: kDi(K.log[d][id], kDrop(d, id)) }));
-/* e1RM eines Satzes nach Epley, G × (1 + W/30), wie Alpha Progression (v258, sein Wort 10.12.: „mach Epley für Zukunft und rückwirkend für alle Werte“, nach dem Hinweis seines Kollegen:
-   „85 × 10 ist schwerer als 80 × 12“). Von v214 bis v257 das Mittel aus Epley und Brzycki: Brzycki überschätzt über 10 Wdh und unterschätzt darunter, so zählten mehr Wiederholungen
+/* e1RM eines Satzes nach Epley, G × (1 + W/30), wie Alpha Progression (v259, sein Wort 10.12.: „mach Epley für Zukunft und rückwirkend für alle Werte“, nach dem Hinweis seines Kollegen:
+   „85 × 10 ist schwerer als 80 × 12“). Von v214 bis v258 das Mittel aus Epley und Brzycki: Brzycki überschätzt über 10 Wdh und unterschätzt darunter, so zählten mehr Wiederholungen
    mehr als mehr Gewicht (80 × 12 = 113,6 gegen 85 × 10 = 113,3; nach Epley 112 gegen 113,3). Anzeige, Rekord und Fortschritt rechnen damit, jedes Mal neu aus den Sätzen, also auch rückwirkend;
    die Empfehlung bleibt bei rm1 (Epley mit gelerntem k). */
 const e1 = (w, n) => w > 0 && n >= 1 ? w * (1 + n / 30) : 0;
@@ -3939,7 +3939,7 @@ function exLevel(hist, pre) {
 }
 /* Verbesserung Satz für Satz (v191, sein Wort: „mache Verbesserung für jeden Satz bis auf Dropsatz am 10RM aus (oder an dem besten Marker für Progression nach Wissenschaft), auch rückwirkend“):
    Die letzte Einheit im Zeitraum wird mit der letzten Einheit davor verglichen (sonst mit der ersten im Zeitraum), Satz für Satz mit gleicher Nummer, ohne Dropsatz (kDi).
-   Je Satz das e1RM (e1, seit v258 Epley, v214–v257 Mittel aus Epley und Brzycki, mit exBw bei Dips und Klimmzügen; ohne Gewicht die Wiederholungen), die Verbesserung ist der Schnitt der Veränderung je Satz.
+   Je Satz das e1RM (e1, seit v259 Epley, v214–v258 Mittel aus Epley und Brzycki, mit exBw bei Dips und Klimmzügen; ohne Gewicht die Wiederholungen), die Verbesserung ist der Schnitt der Veränderung je Satz.
    (v191 bis v213 das 10RM nach Epley ohne Körpergewicht; am Prozent ändert 1RM oder 10RM nichts, der Faktor kürzt sich.)
    Verlauf: bis v188 nur der stärkste Satz; v189 Kette über alle Einheiten; v190 zählte ein Satz mit mehr Gewicht mindestens um dessen Anteil (von ihm verworfen: „nein“).
    Rekord und „… geschätzt“ bleiben am stärksten Satz. */
