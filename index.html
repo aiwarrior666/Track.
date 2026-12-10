@@ -608,14 +608,12 @@ body.bearb .view .blk .blk,body.bearb .view .blk .bb-x{pointer-events:auto}
 @keyframes wackel{0%{rotate:-.35deg}50%{rotate:.35deg}100%{rotate:-.35deg}}
 @media (prefers-reduced-motion:no-preference){body.bearb .view .blk:not(.zieht):not(.nw){animation:wackel .32s ease-in-out infinite}body.bearb .view .blk:nth-child(2n){animation-delay:-.16s}}
 .blk.zieht{z-index:6;opacity:.92}
-.bb-x{position:absolute;top:-7px;left:-7px;z-index:7;width:24px;height:24px;border-radius:50%;background:var(--sel);box-shadow:var(--rand-s);display:grid;place-items:center;cursor:pointer}
-.bb-x::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--ink)}
+/* seine Wahl B (10.12.): rotes „–“ oben rechts, jeder Block gestrichelt umrandet */
+body.bearb .view .blk:not(.nw){outline:1.5px dashed var(--mid);outline-offset:5px;border-radius:16px}
+.bb-x{position:absolute;top:-7px;right:-7px;z-index:7;width:24px;height:24px;border-radius:50%;background:var(--danger);box-shadow:var(--rand-s);display:grid;place-items:center;cursor:pointer}
+.bb-x::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--bg)}
 body.bearb .nw{padding-left:34px}
-.nw > .bb-x{top:50%;margin-top:-12px;left:0}
-/* Varianten zur Wahl (nur für die Bilder) */
-body.bbv-b .bb-x{left:auto;right:-7px;background:var(--danger)} body.bbv-b .bb-x::before{background:var(--bg)} body.bbv-b.bearb .view .blk:not(.nw){outline:1.5px dashed var(--mid);outline-offset:5px;border-radius:16px}
-body.bbv-b .nw > .bb-x{left:0;right:auto}
-body.bbv-c.bearb .view .blk:not(.nw):not(.ov){scale:.965;outline:1.5px solid var(--accent-line);outline-offset:4px;border-radius:18px} body.bbv-c #bb-bar{top:auto;bottom:calc(env(safe-area-inset-bottom) + 92px)}
+.nw > .bb-x{top:50%;margin-top:-12px;left:0;right:auto}
 #bb-bar{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:6px 6px 6px 16px;border-radius:22px;background:var(--glass);box-shadow:var(--rand-a);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);font-size:14px;font-weight:600;white-space:nowrap}
 #bb-bar[hidden]{display:none}
 #bb-bar button{border:0;border-radius:16px;padding:7px 14px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700}
@@ -7822,19 +7820,19 @@ document.addEventListener('click', e => {
    kommt seine Mitte über die Mitte des Nachbarn, tauschen beide die Plätze. Am Rand der Seite scrollt sie mit. Ein Zug in einer Karte (Werte der Nacht, Übersicht) bleibt in ihr. */
 let zLang = null, zug = null, zSchluck = false;
 const blkNachbar = (b, d) => { let n = d < 0 ? b.previousElementSibling : b.nextElementSibling; while (n && (!n.classList.contains('blk') || n.hidden)) n = d < 0 ? n.previousElementSibling : n.nextElementSibling; return n; };
-const blkMitte = b => { const r = b.getBoundingClientRect(); return r.top + r.height / 2; };
 function blkTausch(a, c) { const p = a.parentNode, m = document.createComment(''); p.insertBefore(m, a); p.insertBefore(a, c); p.insertBefore(c, m); m.remove(); }
 function zugZiehen() {
   const z = zug; if (!z) return;
-  const sc = $('#scroll'), t = z.cy + sc.scrollTop - z.y0;
+  /* Gemessen am Platz im Layout (offsetTop, ohne transform): Ein Nachbar, der gerade in seine neue Lage gleitet, zählt dort, wo er landet */
+  const sc = $('#scroll'), t = z.cy + sc.scrollTop - z.y0, mi = x => x.offsetTop + x.offsetHeight / 2;
   z.b.style.transform = 'translateY(' + t + 'px) scale(1.02)';
-  const m = blkMitte(z.b);
+  const m = mi(z.b) + t;
   for (const d of [-1, 1]) {
-    const n = blkNachbar(z.b, d); if (!n || (d < 0 ? m > blkMitte(n) : m < blkMitte(n))) continue;
-    const v0 = n.getBoundingClientRect().top, b0 = z.b.getBoundingClientRect().top - t;
+    const n = blkNachbar(z.b, d); if (!n || (d < 0 ? m > mi(n) : m < mi(n))) continue;
+    const v0 = n.offsetTop, b0 = z.b.offsetTop;
     blkTausch(z.b, n);
-    const b1 = z.b.getBoundingClientRect().top - t; z.y0 += b1 - b0; z.b.style.transform = 'translateY(' + (t - (b1 - b0)) + 'px) scale(1.02)';
-    if (!ruhig()) n.animate([{ transform: 'translateY(' + (v0 - n.getBoundingClientRect().top) + 'px)' }, { transform: 'none' }], { duration: 180, easing: KAL_EASE });
+    const db = z.b.offsetTop - b0; z.y0 += db; z.b.style.transform = 'translateY(' + (t - db) + 'px) scale(1.02)';
+    if (!ruhig()) n.animate([{ transform: 'translateY(' + (v0 - n.offsetTop) + 'px)' }, { transform: 'none' }], { duration: 180, easing: KAL_EASE });
     haptik('wahl'); break;
   }
 }
