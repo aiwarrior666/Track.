@@ -895,16 +895,16 @@ lauf(async () => {
   await oD.browser.close();
 
   // --- Zuletzt-Zeile unter dem Hauptknopf (v261, sein Wort 10.12.: „gute Anzeige, welche Einheit als letztes dran war, minimalistisch und unauffällig“, seine Wahl A) ---
-  /* Plan mit A und B. A vor drei Tagen, B gestern: Runde geschafft, kein Knopf, die Zeile steht trotzdem: „Zuletzt B · gestern“. Danach B heute: „Zuletzt B · heute“; B vor fünf Tagen (A vor drei): „Zuletzt A · <Tag>“.
+  /* Plan mit A und B. A vor drei Tagen, B gestern: „Zuletzt B · gestern“, mit oder ohne Knopf (in derselben Woche ist die Runde geschafft und kein Knopf steht, nach einem Montag dazwischen beginnt eine neue Runde; Grenztag 1.2.2027). Danach B heute: „Zuletzt B · heute“; B vor fünf Tagen (A vor drei): „Zuletzt A · <Tag>“.
      Knopf und Zeile liegen in einer Hülle mit dem Schlüssel des Knopfs („k-start“), damit eine gespeicherte Anordnung der Seite bleibt. */
   const KZ = (a, b) => ({ ex: { x: { n: 'Bank' }, y: { n: 'Zug' } }, log: { [tag(a)]: { x: [[50, 10]] }, [tag(b)]: { y: [[40, 10]] } }, plans: { pa: { n: 'A', items: [{ id: 'x', sets: 1 }] }, pb: { n: 'B', items: [{ id: 'y', sets: 1 }] } }, meta: { [tag(a)]: { plan: 'pa' }, [tag(b)]: { plan: 'pb' } }, live: null });
-  for (const [a, b, soll, knopf] of [[3, 1, 'Zuletzt B · gestern', false], [3, 0, 'Zuletzt B · heute', false], [3, 9, null, true]]) {
+  for (const [a, b, soll, knopf] of [[3, 1, 'Zuletzt B · gestern', null], [3, 0, 'Zuletzt B · heute', null], [3, 9, null, true]]) {
     const oZ = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: KZ(a, b) } }), zp = oZ.page;
     await bereich(zp, 'training'); await zp.click('#v-training .subtabs [data-v="kraft"]'); await zp.waitForTimeout(150);
     const z = await zp.evaluate(() => { const e = document.querySelector('#v-training .k-zul'); return e ? [e.textContent, e.parentElement.dataset.blk, !!document.querySelector('#v-training .k-los')].join(' | ') : ''; });
     /* ohne „heute“ oder „gestern“ steht der Tag wie in der Zeile der Einheit (dRow; über den Jahreswechsel mit Jahr), darum hier nur der Anfang */
-    const ok = soll ? z === soll + ' | k-start | ' + knopf : /^Zuletzt A · \S.*\d.* \| k-start \| true$/.test(z) && !/heute|gestern/.test(z);
-    P.ok('Zuletzt-Zeile: ' + (soll || 'Zuletzt A · <Tag>') + (knopf ? ' unter dem Hauptknopf' : ', Runde geschafft: ohne Knopf') + ', Hülle „k-start“', ok, z);
+    const ok = soll ? z.startsWith(soll + ' | k-start | ') : /^Zuletzt A · \S.*\d.* \| k-start \| true$/.test(z) && !/heute|gestern/.test(z);
+    P.ok('Zuletzt-Zeile: ' + (soll || 'Zuletzt A · <Tag>') + (knopf ? ' unter dem Hauptknopf' : '') + ', Hülle „k-start“', ok, z);
     await oZ.browser.close();
   }
 
