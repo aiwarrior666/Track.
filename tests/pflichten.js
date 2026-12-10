@@ -11,7 +11,7 @@ const NOTIZEN = { a: { x: 'Folien', c: 1, m: 1, d: '2026-12-09' }, b: { x: 'Mail
 const linie = (page, z = 'h') => page.evaluate(z => [...document.querySelectorAll('#v-heute .pf-r[data-z="' + z + '"] .pf-s')].map(b => b.dataset.t + (b.dataset.ng ? ' ' + b.dataset.ng : '') + '=' + b.firstChild.dataset.f + (b.classList.contains('an') ? '*' : '')).join(' | '), z);
 const zahl = (page, z = 'h') => text(page, '#v-heute .pf-r[data-z="' + z + '"] .pf-z');
 /* Abhaken einer Pflicht: seit v242 im Blatt „Fällig“ (die Leisten öffnen es) */
-const tipp = async (page, id) => { await page.click('#v-heute .pf-f'); await page.waitForTimeout(60); await page.click('#fasheet [data-fa="pf"][data-id="' + id + '"]'); await page.evaluate(() => document.querySelector('#fasheet').close()); };
+const tipp = async (page, id) => { await page.click('#v-heute .pf-r[data-z="h"]'); await page.waitForTimeout(60); await page.click('#fasheet [data-fa="pf"][data-id="' + id + '"]'); await page.evaluate(() => document.querySelector('#fasheet').close()); };
 const kurz = page => page.waitForTimeout(120);
 
 lauf(async () => {
@@ -48,7 +48,7 @@ lauf(async () => {
     const v236 = { uni: { t: 'Uni', w: 31, a: '', o: 0 }, lern: { t: 'Lernen', w: 127, a: '', o: 1 }, prom: { t: 'Promotion', w: 127, a: '', o: 2 }, x: { t: 'Gitarre', w: 127, a: '', o: 3 } };
     const { browser, page, fehler } = await oeffnen({ uhr: SA, daten: leer({ pf: { l: v236 } }) });
     gleich('Samstag mit Liste aus v236: Uni Mo–Fr fehlt, Lernen weg, Promotion und Eigenes da', await linie(page), 'Promotion=0 | Gitarre=0');
-    await page.click('#v-heute .pf-f'); await page.waitForTimeout(60);
+    await page.click('#v-heute .pf-r[data-z="h"]'); await page.waitForTimeout(60);
     p.ok('Promotion ohne Lernuhr von Hand (abhakbar im Blatt „Fällig“), Eigenes auch', await page.evaluate(() => ['prom', 'x'].every(id => !!document.querySelector('#fasheet [data-fa="pf"][data-id="' + id + '"]'))));
     p.ok('keine Fehler (Samstag)', !fehler.length, fehler.join());
     await browser.close();
@@ -59,7 +59,11 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: leer({ notes: NOTIZEN }) });
     gleich('zwei fällige von vier Notizen: To-dos 0/2', await linie(page), 'Uni=0 | Promotion=0 | To-dos 0/2=0');
     await page.click('#v-heute .pf-r[data-z="h"]'); await kurz(page);
-    gleich('Tipp auf die Leiste öffnet „Fällig“ nach Prio: Uni (1), verpasste Notiz (3 → 2), Promotion (2), heute fällige (3); morgen unter Diese Woche', await text(page, '#fa-body .fa-e'), 'Uni | Mail an Prof gestern | Promotion | Folien heute | Kapitel lesen morgen');   // verpasst rückt eine Prio-Stufe vor (3 → 2)
+    gleich('Tipp auf die Leiste Heute: nur heute Fälliges nach Prio: Uni (1), verpasste Notiz (3 → 2), Promotion (2), heute fällige (3); ohne Überschriften', await text(page, '#fa-body .fa-e') + ' # ' + await text(page, '#fa-title') + ' # ' + await text(page, '#fa-body h2'), 'Uni | Mail an Prof gestern | Promotion | Folien heute # Heute fällig # ');   // verpasst rückt eine Prio-Stufe vor (3 → 2)
+    await page.evaluate(() => document.querySelector('#fasheet').close()); await kurz(page);
+    await page.click('#v-heute .pf-r[data-z="w"]'); await kurz(page);
+    gleich('Tipp auf die Leiste Woche: alles bis Sonntag, morgen unter Bis Sonntag', await text(page, '#fa-body .fa-e') + ' # ' + await text(page, '#fa-title') + ' # ' + await text(page, '#fa-body h2'), 'Uni | Mail an Prof gestern | Promotion | Folien heute | Kapitel lesen morgen # Diese Woche # Heute | Bis Sonntag');
+    p.ok('keine Zeile „Fällig anzeigen“ mehr', !(await page.$('#v-heute .pf-f')));
     await page.evaluate(() => document.querySelector('#fasheet').close()); await bereich(page, 'routinen'); await kurz(page);
     await page.click('#v-routinen .nrow [data-n="notedone"]'); await page.waitForTimeout(500);
     p.ok('abgehakte Notiz merkt den Tag', (await gespeichert(page)).N.pf.nd.a === TK);
@@ -164,7 +168,7 @@ lauf(async () => {
     p.ok('To-dos wird nicht angeboten, solange es da ist', !(await page.$('#es-body [data-h="pfneu"][data-v="todo"]')));
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await kurz(page);
     gleich('Heute: Promotion, Anki, Sport (Lauf heute = erledigt)', await linie(page), 'Promotion=0 | Anki=0 | Sport=1*');
-    await page.click('#v-heute .pf-f'); await kurz(page);
+    await page.click('#v-heute .pf-r[data-z="h"]'); await kurz(page);
     p.ok('„Fällig“: erledigter Sport steht nicht da, Promotion und Anki zum Abhaken', await page.evaluate(() => !document.querySelector('#fasheet [data-fa="sport"]') && ['prom'].every(id => document.querySelector('#fasheet [data-fa="pf"][data-id="' + id + '"]')) && [...document.querySelectorAll('#fasheet .fa-x span')].some(e => e.textContent === 'Anki')));
     await page.evaluate(() => document.querySelector('#fasheet').close());
     p.ok('keine Fehler (Einstellungen)', !fehler.length, fehler.join());
@@ -175,9 +179,9 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, breite: 320, hell: true, daten: leer({ notes: NOTIZEN }) });
     const m = await page.evaluate(() => { const k = document.querySelector('.pf').getBoundingClientRect(), drin = r => r.right <= k.right + 0.5 && r.left >= k.left - 0.5;
-      return { reihen: [...document.querySelectorAll('.pf-r, .pf-f')].map(b => b.getBoundingClientRect()).map(r => ({ h: Math.round(r.height), drin: drin(r) })), stuecke: [...document.querySelectorAll('.pf-s')].every(b => drin(b.getBoundingClientRect())),
+      return { reihen: [...document.querySelectorAll('.pf-r')].map(b => b.getBoundingClientRect()).map(r => ({ h: Math.round(r.height), drin: drin(r) })), stuecke: [...document.querySelectorAll('.pf-s')].every(b => drin(b.getBoundingClientRect())),
         legende: [...document.querySelectorAll('.pf-leg span')].every(b => drin(b.getBoundingClientRect())) }; });
-    p.ok('320 px: Leisten Heute und Woche und „Fällig anzeigen“ in der Karte, je ≥ 44 px hoch; Abschnitte und Legende drin', m.reihen.length === 3 && m.reihen.every(x => x.h >= 44 && x.drin) && m.stuecke && m.legende, JSON.stringify(m));
+    p.ok('320 px: Leisten Heute und Woche in der Karte, je ≥ 44 px hoch; Abschnitte und Legende drin', m.reihen.length === 2 && m.reihen.every(x => x.h >= 44 && x.drin) && m.stuecke && m.legende, JSON.stringify(m));
     p.ok('keine Fehler (320)', !fehler.length, fehler.join());
     await browser.close();
   }
@@ -202,7 +206,7 @@ lauf(async () => {
     const st = await page.evaluate(() => window.__post.filter(m => m.art === 'stand').pop());
     gleich('Stand: Uni mit Art, n und g', JSON.stringify(st.pf.l.find(x => x.id === 'uni')), JSON.stringify({ id: 'uni', t: 'Uni', a: 'uni', w: 127, p: 1, c: 'uni', v: 0.667, n: 2, g: 3 }));
     p.ok('Stand: Notiz mit k, fristen nur To-dos', JSON.stringify(st.fristen) === JSON.stringify([TK]) && st.nz.some(n => n.k === 'prom'), JSON.stringify([st.fristen, st.nz]));
-    await page.click('#v-heute .pf-f'); await kurz(page);
+    await page.click('#v-heute .pf-r[data-z="h"]'); await kurz(page);
     p.ok('„Fällig“: Uni füllt sich selbst (kein Kreis für Uni), Kreuzen aus der Lernuhr ohne Kreis', await page.evaluate(() => !document.querySelector('#fasheet [data-fa="pf"][data-id="uni"]') && [...document.querySelectorAll('#fasheet .fa-e')].some(e => e.textContent.includes('Kreuzen') && e.querySelector('.fa-k.leer'))));
     await page.evaluate(() => document.querySelector('#fasheet').close());
     await page.evaluate(p => window.TrackHuelle.lernplan(p), plan(TK, [{ fach: 'ebm', fertig: false }])); await bereich(page, 'heute'); await kurz(page);
@@ -280,11 +284,11 @@ lauf(async () => {
     gleich('Verlauf diese Woche: je Pflicht gemerkt', JSON.stringify((await wo())['2026-12-07']), JSON.stringify({ w: 0.397, b: TK, l: [{ id: 'uni', t: 'Uni', p: 1, v: 0.615 }, { id: 'sport', t: 'Sport', p: 2, v: 0.333 }, { id: 'prom', t: 'Promotion', p: 2, v: 0.167 }, { id: 'todo', t: 'To-dos', p: 3, v: 0.333 }] }));
     p.ok('Verlauf: Vorwoche (gemerkt am Do) nach ihrem Ende einmal neu gerechnet, mit Lernuhr vom 1.12.', ((await wo())['2026-11-30'] || {}).b === TK && (await wo())['2026-11-30'].l[0].v === 1, JSON.stringify((await wo())['2026-11-30']));
     p.ok('Breite nach Prio: Uni 3, Sport und Promotion 2, To-dos 1', await page.evaluate(() => [...document.querySelectorAll('.pf-r[data-z="h"] .pf-s')].map(s => s.style.flexGrow).join() === '3,2,2,1'));
-    gleich('Legende mit den Bereichen, Zahl der offenen Fälligen', await text(page, '.pf-leg span') + ' # ' + await text(page, '.pf-f small'), 'Uni | Sport | Promotion | To-dos # 9');
+    gleich('Legende mit den Bereichen', await text(page, '.pf-leg span'), 'Uni | Sport | Promotion | To-dos');
     p.ok('Lernuhr von heute für die Woche gemerkt, Alte (über 14 Tage) fällt weg', await page.evaluate(() => { const lu = JSON.parse(localStorage.getItem('takt.v1')).N.pf.lu; return JSON.stringify(lu['2026-12-09']) === '[2,3,0,1]'; }));
     /* Fällig: Heute nach wirksamer Prio (verpasst eine Stufe höher), dann Deadline; Diese Woche nach Prio, dann Deadline */
-    await page.click('#v-heute .pf-f'); await kurz(page);
-    gleich('Fällig: Überschriften', await text(page, '#fa-body h2'), 'Heute | Diese Woche');
+    await page.click('#v-heute .pf-r[data-z="w"]'); await kurz(page);
+    gleich('Fällig (Woche): Überschriften', await text(page, '#fa-body h2'), 'Heute | Bis Sonntag');
     gleich('Fällig heute', await text(page, '#fasheet .fa-l:first-of-type .fa-x span'), 'Übungsblatt 7 | Kapitel 3 | Sport | Mail an Betreuer | Methodenteil | Rechnung');
     gleich('Fällig heute: Deadline rechts (verpasst rot)', await page.evaluate(() => [...document.querySelectorAll('#fasheet .fa-w')].slice(0, 6).map(w => w.textContent + (w.classList.contains('rot') ? '!' : '')).join(',')), 'seit Mo!,,,heute,,heute');
     gleich('Fällig diese Woche: Prio 1 (Uni Do, seine Prio 1 So nach Deadline), dann Promotion (2)', await page.evaluate(() => [...document.querySelectorAll('#fa-body ul')[1].querySelectorAll('.fa-x span')].map(e => e.textContent).join(' | ')), 'Folien Seminar | Steuer | Fragebogen');

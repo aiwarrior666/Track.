@@ -605,10 +605,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .pf-r + .pf-leg{margin-top:-5px;padding-bottom:14px}   /* direkt unter der Heute-Leiste (v242), Abstand zur Woche wie zwischen zwei Leisten */
 .pf-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .pf-leg i{width:7px;height:7px;border-radius:50%;background:var(--pc)}
-.pf-f{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:0;border:0;border-top:.5px solid var(--line);background:none;color:var(--at);font:inherit;font-size:15px;text-align:left;cursor:pointer}
-.pf-f span{flex:1}
-.pf-f small{font-family:var(--mono);font-size:13px;color:var(--muted)}
-.pf-f svg{width:13px;height:13px;color:var(--muted)}
 /* Blatt „Fällig“ (v242) */
 .fa-l{list-style:none;margin:0 0 6px;padding:0;background:var(--surface);border-radius:16px;box-shadow:var(--rand)}
 .fa-e{display:flex;align-items:center;min-height:52px;padding-left:12px}
@@ -2014,7 +2010,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v251</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v252</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -6205,7 +6201,8 @@ function faellig() {
   const ord = (u, v) => (u.an ? 1 : 0) - (v.an ? 1 : 0) || u.e - v.e || (u.d < v.d ? -1 : u.d > v.d ? 1 : 0) || u.c - v.c;
   return { heute: heute.sort(ord), woche: woche.sort(ord) };
 }
-/* Karte auf Heute: Leisten Heute und Woche, je Bereich ein Abschnitt in seiner Farbe (Breite nach Gewicht), darunter die Bereiche als Punkte und „Fällig anzeigen“.
+/* Karte auf Heute: Leisten Heute und Woche, je Bereich ein Abschnitt in seiner Farbe (Breite nach Gewicht), unter Heute die Bereiche als Punkte.
+   Tipp auf eine Leiste öffnet „Fällig“ (v252, sein Wort: „reicht wenn es kommt wenn ich auf die Leisten klicke“; die Zeile „Fällig anzeigen“ ist weg).
    Jeder Abschnitt wächst beim Zeichnen vom letzten Stand auf den neuen (pfAlt; beim ersten Mal von null), mit „Bewegung reduzieren“ steht er gleich da. */
 const PF_FARBE = a => a === 'uni' || a === 'prom' || a === 'sport' || a === 'todo' || a === 'woche' ? a : 'eig';
 let pfAlt = {};
@@ -6220,11 +6217,10 @@ function pfHTML() {
   woMerken();   // v242: Verlauf je Woche bei jedem Zeichnen nachziehen (speichert nur, wenn sich etwas geändert hat; zeichnet nicht neu)
   const h = pfStand(), w = pfWoche(); if (!h.teile.length && !w.teile.length) return '';
   const alt = ruhig() ? null : pfAlt; pfAlt = {};
-  const fa = faellig(), zahl = fa.heute.filter(e => !e.an).length + fa.woche.length, namen = [];
+  const namen = [];
   pfListe().forEach(x => { if (h.teile.some(q => q.id === x.id)) namen.push('<span><i class="c-' + PF_FARBE(x.a) + '"></i>' + esc(x.t) + '</span>'); });
   return '<section class="pf' + (h.fertig ? ' fertig' : '') + '" aria-label="Fortschritt">' + (h.teile.length ? pfLeiste('Heute', h, 'h', alt) + '<div class="pf-leg">' + namen.join('') + '</div>' : '') +   // Punkte nur für die Abschnitte von Heute, deshalb direkt darunter
-    (w.teile.length ? pfLeiste('Woche', w, 'w', alt) : '') +
-    '<button type="button" class="pf-f" data-h="fa"><span>Fällig anzeigen</span><small>' + (zahl || '') + '</small>' + CHEV(1) + '</button></section>';
+    (w.teile.length ? pfLeiste('Woche', w, 'w', alt) : '') + '</section>';
 }
 function pfLos(el) {
   const s = el.querySelectorAll('.pf-s b'); if (!s.length || ruhig()) return;
@@ -6237,9 +6233,10 @@ function pfTipp(id) {
   p.pf.d[tk] = {}; p.pf.d[tk][id] = an ? 1 : null;
   ndoc.patch(p); haptik(an ? 'leicht' : 'wahl'); renderHome();
 }
-/* Blatt „Fällig“: Heute und Diese Woche nach Prio. Kreis hakt ab (Notiz: weg wie im Planer; Pflicht: abgehakt), Tipp auf den Text öffnet die Notiz; Sport führt ins Training.
+/* Blatt „Fällig“ nach Prio. Von der Leiste Heute nur, was heute fällig ist; von der Woche alles bis Sonntag, aufgeteilt in Heute und Bis Sonntag (v252). Kreis hakt ab (Notiz: weg wie im Planer; Pflicht: abgehakt), Tipp auf den Text öffnet die Notiz; Sport führt ins Training.
    Rechts die Deadline: verpasst rot („seit Mo“, „gestern“), heute in der Akzentfarbe, sonst „morgen“ oder der Wochentag. Die Lernuhr hakt er in der Lernuhr ab. */
 const fadlg = $('#fasheet');
+let faZ = 'h';   // welche Leiste das Blatt geöffnet hat: 'h' Heute, 'w' Woche
 function faWann(d) {
   const tk = todayKey(), n = Math.round((parseKey(d) - parseKey(tk)) / 864e5);
   if (n < -1) return ['seit ' + DAYS[wd(parseKey(d))], 'rot']; if (n === -1) return ['gestern', 'rot'];
@@ -6253,10 +6250,12 @@ function faZeile(e) {
   return '<li class="fa-e' + (e.an ? ' an' : '') + ' c-' + PF_FARBE(e.a || 'eig') + '">' + kreis + (e.art === 'note' ? '<button type="button" class="fa-t" data-fa="auf" data-id="' + esc(e.id) + '">' + text + '</button>' : e.art === 'sport' ? '<button type="button" class="fa-t" data-fa="sport">' + text + '</button>' : '<span class="fa-t">' + text + '</span>') + '</li>';
 }
 function paintFa() {
-  const f = faellig(), teil = (t, l) => l.length ? secHTML(t) + '<ul class="fa-l">' + l.map(faZeile).join('') + '</ul>' : '';
-  $('#fa-body').innerHTML = f.heute.length || f.woche.length ? teil('Heute', f.heute) + teil('Diese Woche', f.woche) : '<p class="note fa-leer">Nichts fällig.</p>';
+  const f = faellig(), w = faZ === 'w', liste = l => '<ul class="fa-l">' + l.map(faZeile).join('') + '</ul>', teil = (t, l) => l.length ? secHTML(t) + liste(l) : '';
+  $('#fa-title').textContent = w ? 'Diese Woche' : 'Heute fällig';
+  $('#fa-body').innerHTML = !f.heute.length && (!w || !f.woche.length) ? '<p class="note fa-leer">Nichts fällig.</p>'
+    : w ? (f.woche.length ? teil('Heute', f.heute) + teil('Bis Sonntag', f.woche) : liste(f.heute)) : liste(f.heute);
 }
-function openFa() { paintFa(); openDlg(fadlg); fadlg.scrollTop = 0; }
+function openFa(z) { faZ = z === 'w' ? 'w' : 'h'; paintFa(); openDlg(fadlg); fadlg.scrollTop = 0; }
 $('#fa-close').addEventListener('click', () => closeDlg(fadlg));
 fadlg.addEventListener('click', e => {
   if (e.target === fadlg) return closeDlg(fadlg);
@@ -7193,7 +7192,7 @@ $('#v-heute').addEventListener('click', e => {
   else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = 'cardio'; show(v, true); }
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
-  else if (a === 'fa') openFa();   // Fortschritt (v242): Leisten und „Fällig anzeigen“ öffnen das Blatt „Fällig“
+  else if (a === 'fa') openFa(t.dataset.z);   // Fortschritt: Leiste Heute zeigt heute Fälliges, Leiste Woche alles bis Sonntag (v252)
   else if (a === 'erneuern') melde(hInfo.altstore ? 'In SideStore auf „Refresh All“ tippen (LocalDevVPN an)' : 'Erst nach dem Ablauf möglich: dann am Mac bash ~/GitHub/Track./ios/mac.sh');
   else bkAct(a);   // die Erinnerung oben: Jetzt sichern, Ordner wählen
 });
