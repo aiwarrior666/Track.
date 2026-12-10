@@ -580,12 +580,33 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ph-card{padding-top:12px;padding-bottom:14px;margin-bottom:12px}
 .ph-svg .ph-h{stroke:var(--line);stroke-width:.5}
 .ph-svg .ph-v{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
-.ph-svg .g-scrub circle{display:none} .ph-svg .g-scrub text .sw{fill:var(--sf)}
-svg.ph-svg.wahl [data-bx]{opacity:.3} svg.ph-svg.wahl [data-bx].sel{opacity:1}
+.g-ph .ph-col{fill:var(--sf);fill-opacity:.16}
+.chart .g-ph text{font-family:var(--body);font-size:11.5px;letter-spacing:0;font-weight:600}
+.g-ph .pn{fill:var(--sf)} .g-ph .pd{fill:var(--ink);font-weight:500} .g-ph .pz{fill:var(--muted);font-family:var(--mono);font-size:11px;font-weight:400}
+svg.ph-svg.wahl [data-bx]{opacity:.6} svg.ph-svg.wahl [data-bx].sel{opacity:1;filter:drop-shadow(0 0 5px var(--sf))}
 /* Blatt Schlaf (v257) */
 #sl-body .card + .figs,#sl-body .figs + .figs{margin-top:8px}
 #sl-body .ph-card[data-sl]{cursor:pointer}
-#sl-body .fig span em{display:block;font-style:normal;font-family:var(--mono);font-size:11.5px;opacity:.8}
+/* Kopf mit Schalter Ø 7/14 Tage, unten zwei ruhige Karten (v258, seine Wahl C) */
+.sl-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
+.sl-kopf .note{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl-kopf .seg2.mini{grid-template-columns:auto auto auto}
+.sl-kopf .seg2.mini::before{content:"Ø";align-self:center;padding:0 2px 0 8px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.sl-kopf .seg2.mini button{padding:4px 10px}
+.slg{padding:14px 0 12px;display:grid;grid-template-columns:repeat(3,auto)}   /* Spalten nach Inhalt: „Eingeschlafen“ passt auch auf 320 px */
+.slg .slz{padding:0 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.slg .slz + .slz{border-left:.5px solid var(--line)}
+.slg.zwei{grid-template-columns:1fr 1fr;grid-auto-rows:1fr;padding:0;position:relative}
+.slg.zwei .slz{padding:13px 14px 11px;border:0}
+.slg.zwei::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:.5px solid var(--line)}
+.slg.zwei:has(> :nth-child(3))::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:.5px solid var(--line)}
+.slg.zwei:not(:has(> :nth-child(2)))::before{display:none}
+.slz span{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+.slz b{font-family:var(--mono);font-weight:400;font-size:20px;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slz b small{font-family:var(--body);font-size:11.5px;color:var(--muted);margin-left:2px}
+.slz em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap;min-height:1.2em}
+@media (max-width:360px){.slg .slz{padding:0 8px} .slg .slz:first-child{padding-left:12px} .slg.zwei .slz{padding:12px 12px 10px} .slz b{font-size:17px} .slz span{font-size:10.5px} .slz em{font-size:10.5px}
+  .sl-kopf .note{font-size:12px} .sl-kopf .seg2.mini::before{padding:0 0 0 6px} .sl-kopf .seg2.mini button{padding:4px 7px}}
 .sl-b{opacity:.55} .sl-b.hier{opacity:1}
 svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
 .sl-r{fill:var(--pf-uni)}
@@ -2064,7 +2085,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v257</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v258</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2324,6 +2345,7 @@ function normE(o) {
     if (o.lay && typeof o.lay === 'object') { const l = {}, f = a => Array.isArray(a) ? a.filter((k, i) => typeof k === 'string' && /^[a-z0-9-]{1,48}$/.test(k) && a.indexOf(k) === i).slice(0, 60) : [];
       ['heute', 'nacht', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'].forEach(q => { const x = o.lay[q]; if (!x || typeof x !== 'object') return; const y = { o: f(x.o), h: f(x.h) }; if (y.o.length || y.h.length) l[q] = y; });
       if (Object.keys(l).length) out.lay = l; }
+    if (o.slt === 14) out.slt = 14;   // Ø im Blatt Schlaf über 14 statt 7 Tage (v258); fehlt = 7
     if (Array.isArray(o.wid)) { const l = o.wid.filter((k, i) => WID.some(q => q[0] === k) && o.wid.indexOf(k) === i).slice(0, 4); if (l.length) out.wid = l; }   // Zeilen im Widget (v155)   // Messwert im Graphen „Letzte Läufe“ (v154, fehlt = Effizienz)
   }
   return out;
@@ -7612,6 +7634,7 @@ function scrubShow(svg, clientX, tipp) {
     if (sx != null) pts.forEach(q => { if (Math.abs(q[0] - sx) < Math.abs(p[0] - sx)) p = q; }); }
   let g = svg.querySelector('.g-scrub');
   if (g && scrubSel === p[0]) return;   // derselbe Wert wie eben: nichts zu tun
+  if (svg.classList.contains('ph-svg')) { phScrub(svg, g, p, vb); scrubSel = p[0]; haptik('wahl'); return; }
   /* Der Marker wird einmal gebaut und danach nur verschoben (bis v90 bei jeder Bewegung neu): Linie über die ganze Höhe, Punkt auf dem Wert, Schild oben.
      Er gleitet zum nächsten Wert (CSS), bleibt aber immer auf einem echten Wert stehen: Zwischen zwei Werten gibt es nichts abzulesen. */
   const neu = !g;
@@ -7636,10 +7659,22 @@ function scrubShow(svg, clientX, tipp) {
   if (neu) { void g.getBoundingClientRect(); g.classList.remove('sofort'); }
   /* Balken: Der gewählte bleibt voll, die übrigen treten zurück (v159) */
   if (svg.classList.contains('balken') || svg.classList.contains('ph-svg')) { svg.classList.add('wahl'); const tol = svg.classList.contains('ph-svg') ? 0.15 : 1; svg.querySelectorAll('[data-bx]').forEach(b => b.classList.toggle('sel', Math.abs(+b.dataset.bx - p[0]) < tol)); }
-  /* Schlafphasen (v257, sein Wort 10.12.: „scrollen mit Zeiten und Abschnitt, welcher Schlaf, wie bei Apple“): das Stück unter dem Finger bleibt hell, die Phase in ihrer Farbe */
-  if (svg.classList.contains('ph-svg')) g.style.setProperty('--sf', 'var(--ph' + Math.max(0, PH.indexOf(teil[1])) + ')');
   /* Jeder neue Wert unter dem Finger tickt einmal */
   scrubSel = p[0]; haptik('wahl');
+}
+/* Schlafphasen ablesen (v258, seine Wahl B, sein Wort 10.12.: „sieht noch zu billig aus und unfertig“): hinter dem Stück eine zarte Spalte in der Farbe der Phase, das Stück leuchtet,
+   die übrigen treten nur leicht zurück; darüber ohne Schild Phase, Dauer und leise die Uhrzeit */
+function phScrub(svg, g, p, vb) {
+  const neu = !g, teil = String(p[2]).split(' · '), ph = Math.max(0, PH.indexOf(teil[1]));
+  if (neu) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'g-scrub g-ph sofort'); g.innerHTML = '<rect class="ph-col" rx="4" y="17" height="' + (vb.height - 40) + '"/><text text-anchor="middle" y="12"></text>'; svg.appendChild(g); }
+  let sel = null; svg.querySelectorAll('[data-bx]').forEach(b => { const an = Math.abs(+b.dataset.bx - p[0]) < 0.15 && +b.getAttribute('y') + 6 === p[1] && !sel; if (an) sel = b; b.classList.toggle('sel', an); });
+  svg.classList.add('wahl'); svg.style.setProperty('--sf', 'var(--ph' + ph + ')');
+  const t = g.querySelector('text'), col = g.querySelector('rect'), bx = sel ? +sel.getAttribute('x') : p[0], bw = sel ? +sel.getAttribute('width') : 0, cw = Math.max(10, bw + 6);
+  t.innerHTML = '<tspan class="pn">' + esc(teil[1] || '') + '</tspan><tspan class="pd" dx="5">' + esc(teil[2] || '') + '</tspan><tspan class="pz" dx="6">' + esc(teil[0]) + '</tspan>';
+  const tw = t.getBBox().width;
+  col.setAttribute('x', -cw / 2); col.setAttribute('width', cw);
+  col.style.transform = 'translate(' + (bx + bw / 2) + 'px,0)'; t.style.transform = 'translate(' + clamp(bx + bw / 2, tw / 2 + 1, vb.width - 12 - tw / 2) + 'px,0)';
+  if (neu) { void g.getBoundingClientRect(); g.classList.remove('sofort'); }
 }
 /* Deckender Grund unter einem Element: die Hintergründe der Vorfahren übereinandergelegt, bis einer deckt (sonst der Seitengrund). So verschwindet das Schild im Grund der Karte und deckt nur das Gitter ab. */
 function grundUnter(el) {
@@ -8085,7 +8120,7 @@ function phasenHTML(tag, imBlatt) {
     let frei = -1e9;
     nAchse(a, e).forEach((q, i, l) => { const x0 = X(q[0]), an = i === 0 ? 'start' : i === l.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x0 : an === 'end' ? x0 - 34 : x0 - 17;
       if (l0 < frei || (an === 'middle' && x0 > W0 - R - 50)) return; frei = l0 + 40; g += '<text x="' + f(an === 'end' ? W0 - R : x0) + '" y="' + (H0 - 5) + '" text-anchor="' + an + '">' + q[1] + '</text>'; });
-    h += '<svg viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="Schlafphasen der Nacht"' + scrubAttr(st.map(q => [(X(q[0]) + X(q[1])) / 2, Y(q[2]), nUhr(q[0]) + '–' + nUhr(q[1]) + ' · ' + PH[q[2]]]), 'ph-svg') + '>' + g + '</svg>';
+    h += '<svg viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="Schlafphasen der Nacht"' + scrubAttr(st.map(q => { const mi = Math.round((q[1] - q[0]) / 6e4); return [(X(q[0]) + X(q[1])) / 2, Y(q[2]), nUhr(q[0]) + '–' + nUhr(q[1]) + ' · ' + PH[q[2]] + ' · ' + (mi >= 60 ? Math.floor(mi / 60) + ' h' + (mi % 60 ? ' ' + mi % 60 + ' min' : '') : mi + ' min')]; }), 'ph-svg') + '>' + g + '</svg>';
   }
   const pz = m.map(v => Math.round(v / sum * 100));
   h += '<div class="ph-bar">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';--c:var(--ph' + p + ')"></i>' : '').join('') + '</div>' +
@@ -8210,7 +8245,9 @@ $('#v-gewicht').addEventListener('click', e => {
 /* Blatt „Schlaf“ (v257, sein Wort 10.12.: „mehr Details, wenn man auf Schlaf klickt“): Tipp auf die geschlafene Zeit oder die Phasen-Karte. Alles aus T.kp (na, nb, Minuten je Phase)
    der letzten 30 Tage bis zur gezeigten Nacht; Wachphasen und längster Tiefschlaf aus den Stücken der Nacht (NK[tag].ph), wenn sie geladen sind. */
 const sldlg = $('#slsheet');
-const slNaechte = tag => { const ab = keyOf(addDays(parseKey(tag), -29)); return nNaechte().filter(d => d >= ab && d <= tag); };
+const slNaechte = tag => slFenster(tag, 30);
+const slFenster = (tag, n) => { const ab = keyOf(addDays(parseKey(tag), 1 - n)); return nNaechte().filter(d => d >= ab && d <= tag); };
+const slT = () => E.slt === 14 ? 14 : 7;   // Fenster des Ø auf der Seite der Nacht (v258, sein Wort 10.12.: „Schalter für Schnitt 7 Tage und 14 Tage“)
 const slMin = x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); };
 const slAb18 = ms => { const d = new Date(ms); return (d.getHours() * 60 + d.getMinutes() - 900 + 1440) % 1440; };   // Minuten seit 15 Uhr: Mitternacht ist kein Sprung (Name von 18 Uhr geblieben)
 const slBett = x => slAb18(x.na), slAuf = x => slAb18(x.na) + (x.nb - x.na) / 6e4;   // Aufwachen = Einschlafen + Dauer: kein Sprung, wenn die Nacht über 15 Uhr reicht (Prüfung v257)
@@ -8222,8 +8259,8 @@ function slStuecke(tag) {
   const z = []; st.forEach(q => { const v = z[z.length - 1]; if (v && v[2] === q[2] && q[0] - v[1] < 6e4) v[1] = q[1]; else z.push(q.slice()); });
   return { wach: z.filter((q, i) => q[2] === 0 && i > 0 && i < z.length - 1).length, tief: z.filter(q => q[2] === 3).reduce((a, q) => Math.max(a, (q[1] - q[0]) / 6e4), 0) };
 }
-function slSchnitt(tag) {
-  const l = slNaechte(tag), o = { n: l.length };   // samt der gezeigten Nacht: dieselbe Zahl wie unter „Letzte 30 Tage“ (Prüfung v257)
+function slSchnitt(tag, n) {
+  const l = n ? slFenster(tag, n) : slNaechte(tag), o = { n: l.length };   // samt der gezeigten Nacht: dieselbe Zahl wie unter „Letzte 30 Tage“ (Prüfung v257)
   if (!l.length) return o;
   const m = f => { const v = l.map(d => f(T.kp[d])).filter(v => typeof v === 'number' && isFinite(v)); return v.length ? schnitt(v) : null; };
   return Object.assign(o, { bett: m(x => slBett(x)), auf: m(x => slAuf(x)), dauer: m(slMin), p: ['pw', 'pr', 'pk', 'pt'].map(k => m(x => x[k])) });
@@ -8266,34 +8303,37 @@ function slDauer(tag) {
   return '<div class="card chart nk-card">' + nSVG(l.map(d => [slDn(d), slMin(T.kp[d]) / 60, DF_SHORT.format(parseKey(d)) + ' · ' + slHM(slMin(T.kp[d])) + ' Std']), m != null ? [m - sd, m + sd] : null, [], w,
     [[slDn(ab), DF_SHORT.format(parseKey(ab))], [slDn(tag), DF_SHORT.format(parseKey(tag))]], l[l.length - 1] === tag ? l.length - 1 : -1, [slDn(ab), slDn(tag)], true) + '</div>';
 }
-/* Kacheln der Nacht: Zeiten und Dauer mit dem eigenen Schnitt darunter; aus den Stücken dazu, wie oft wach und das längste Tief */
+/* Unten im Blatt (v258, seine Wahl C, sein Wort 10.12.: „ruhiger machen, sieht chaotisch aus“): zwei Karten statt sieben Kästen. „Zeiten“ mit drei Spalten, „Qualität“ mit bis zu vier Feldern;
+   der Ø steht leise unter dem Wert, sein Fenster (7 oder 14 Tage) wählt der Schalter oben im Blatt */
+function slFeld(v, u, n, o) { return '<div class="slz"><span>' + n + '</span><b>' + v + (u ? '<small>' + u + '</small>' : '') + '</b><em>' + (o != null ? 'Ø ' + o : '') + '</em></div>'; }
 function slKacheln(tag) {
-  const x = T.kp[tag], sn = slSchnitt(tag), st = slStuecke(tag), o = (v, f, t) => v != null ? '<em>Ø ' + (t || '') + f(v) + '</em>' : '';
-  return '<div class="figs">' + fig(nUhr(x.na), '', 'Eingeschlafen' + o(sn.bett, slUhr)) + fig(nUhr(x.nb), '', 'Aufgewacht' + o(sn.auf, slUhr)) + fig(slHM(slMin(x)), 'Std', 'Schlaf' + o(sn.dauer, slHM)) + '</div>' +
-    ((e, g) => e != null || g != null ? '<div class="figs">' + (e != null ? fig(String(e), '%', 'Effizienz' + o(sl7(slEff, tag), v => v + ' %', '7 Tage ')) : '') + (g != null ? fig(String(g), '', 'Regelmäßigkeit' + o(sl7(slReg, tag), String, '7 Tage ')) : '') + '</div>' : '')(slEff(tag), slReg(tag)) +
-    (st ? '<div class="figs">' + fig(String(st.wach), 'mal', 'Wach gewesen') + fig(slHM(st.tief), 'Std', 'Längstes Tief') + '</div>' : '');
+  const x = T.kp[tag], n = slT(), sn = slSchnitt(tag, n), st = slStuecke(tag), o = (v, f) => v != null ? f(v) : null, e = slEff(tag), r = slRhy(tag);
+  const q = [e != null ? slFeld(String(e), '%', 'Effizienz', o(slMittel(slEff, tag, n), v => v + ' %')) : '', r != null ? slFeld('±' + r, 'min', 'Rhythmus', o(slMittel(slRhy, tag, n), v => '±' + v + ' min')) : '',
+    st ? slFeld(String(st.wach), 'mal', 'Wach gewesen') : '', st ? slFeld(slHM(st.tief), 'Std', 'Längstes Tief') : ''].filter(Boolean);
+  return secHTML('Zeiten') + '<div class="card slg">' + slFeld(nUhr(x.na), '', 'Eingeschlafen', o(sn.bett, slUhr)) + slFeld(nUhr(x.nb), '', 'Aufgewacht', o(sn.auf, slUhr)) + slFeld(slHM(slMin(x)), 'Std', 'Schlaf', o(sn.dauer, slHM)) + '</div>' +
+    (q.length ? secHTML('Qualität') + '<div class="card slg zwei">' + q.join('') + '</div>' : '');
 }
-/* Effizienz und Regelmäßigkeit (v257, sein Wort 10.12.: „Regelmäßigkeit und Effizienz mit Schnitt und Tageswert“). Effizienz = geschlafen / Zeit von Einschlafen bis Aufwachen.
-   Regelmäßigkeit der Nacht = 100 minus die mittlere Abweichung von Einschlaf- und Aufwachzeit zum Schnitt der 7 Nächte davor (3 Stunden = 0), ab 3 Nächten davor.
-   Schnitt über 7 Tage: Beide schwanken mit der Woche (Wochenende), 7 Tage zeigen die laufende Woche, 30 Tage glätten zu stark, um eine Änderung zu sehen. */
-function slEff(tag) { const x = T.kp[tag]; if (!x || !x.na || !(x.nb > x.na) || !['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number')) return null; return Math.min(100, Math.round((x.pr + x.pk + x.pt) / ((x.nb - x.na) / 6e4) * 100)); }   // nur mit Phasen: ohne sie wäre es 100 % (Prüfung v257)
-function slReg(tag) {
+/* Effizienz (v257, sein Wort 10.12.: „Regelmäßigkeit und Effizienz mit Schnitt und Tageswert“) = geschlafen / Zeit von Einschlafen bis Aufwachen, nur mit Phasen (ohne sie wäre es 100 %, Prüfung v257).
+   Rhythmus (v258, sein Wort 10.12.: „gibt's nicht bessere, einfachere und sinnvollere Berechnung und Anzeige?“; ersetzt die Punktzahl Regelmäßigkeit): wie viele Minuten Einschlafen und Aufwachen
+   im Mittel neben deinen üblichen Zeiten lagen, üblich = Schnitt der 7 Nächte davor (ab 3 Nächten). Kleiner ist besser, keine Umrechnung. */
+function slEff(tag) { const x = T.kp[tag]; if (!x || !x.na || !(x.nb > x.na) || !['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number')) return null; return Math.min(100, Math.round((x.pr + x.pk + x.pt) / ((x.nb - x.na) / 6e4) * 100)); }
+function slRhy(tag) {
   const x = T.kp[tag]; if (!x || !x.na) return null;
   const ab = keyOf(addDays(parseKey(tag), -7)), l = nNaechte().filter(d => d >= ab && d < tag); if (l.length < 3) return null;
-  const m = f => schnitt(l.map(d => f(T.kp[d]))), ab1 = Math.abs(slBett(x) - m(q => slBett(q))), ab2 = Math.abs(slAuf(x) - m(q => slAuf(q)));
-  return Math.max(0, Math.round(100 - (ab1 + ab2) / 2 / 180 * 100));
+  const m = f => schnitt(l.map(d => f(T.kp[d])));
+  return Math.round((Math.abs(slBett(x) - m(q => slBett(q))) + Math.abs(slAuf(x) - m(q => slAuf(q)))) / 2);
 }
-function sl30(f, tag) { const v = slNaechte(tag).map(f).filter(v => v != null); return v.length >= 2 ? Math.round(schnitt(v)) : null; }
-function sl7(f, tag) { const ab = keyOf(addDays(parseKey(tag), -6)), v = nNaechte().filter(d => d >= ab && d <= tag).map(f).filter(v => v != null); return v.length >= 2 ? Math.round(schnitt(v)) : null; }
-/* Statistik der letzten 30 Tage samt der gezeigten Nacht: Schnitt, kürzeste und längste Nacht, Schwankung der Einschlafzeit */
+/* Schnitt eines Werts je Nacht über die letzten n Tage samt der gezeigten Nacht, ab 2 Werten */
+function slMittel(f, tag, n) { const v = slFenster(tag, n).map(f).filter(v => v != null); return v.length >= 2 ? Math.round(schnitt(v)) : null; }
+/* Statistik der letzten 30 Tage samt der gezeigten Nacht: Schnitt, kürzeste und längste Nacht */
 function slStat(tag) {
   const l = slNaechte(tag).map(d => T.kp[d]), z = (f, l2) => { const v = (l2 || l).map(f).filter(v => typeof v === 'number' && isFinite(v)); return v.length ? v : null; };
-  const du = z(slMin), be = z(x => slBett(x)), sd = v => v && v.length > 1 ? Math.sqrt(v.reduce((a, x) => a + Math.pow(x - schnitt(v), 2), 0) / (v.length - 1)) : null, m = v => v ? schnitt(v) : null;
-  return { dauer: m(du), kurz: du && Math.min.apply(null, du), lang: du && Math.max.apply(null, du), bett: m(be), auf: m(z(x => slAuf(x))), streu: sd(be), p: ['pw', 'pr', 'pk', 'pt'].map(k => m(z(x => x[k]))) };
+  const du = z(slMin), be = z(x => slBett(x)), m = v => v ? schnitt(v) : null;
+  return { dauer: m(du), kurz: du && Math.min.apply(null, du), lang: du && Math.max.apply(null, du), bett: m(be), auf: m(z(x => slAuf(x))), p: ['pw', 'pr', 'pk', 'pt'].map(k => m(z(x => x[k]))) };
 }
 /* Phasen dieser Nacht neben dem eigenen Schnitt: Balken für die Nacht, Strich für den Schnitt */
 function slVergleich(tag) {
-  const x = T.kp[tag], sn = slSchnitt(tag), ps = [3, 1, 2, 0], k = NK[tag], st = k && k !== 'lädt' && Array.isArray(k.ph) && k.ph.length ? k.ph : null;
+  const x = T.kp[tag], sn = slSchnitt(tag, slT()), ps = [3, 1, 2, 0], k = NK[tag], st = k && k !== 'lädt' && Array.isArray(k.ph) && k.ph.length ? k.ph : null;
   let m = ['pw', 'pr', 'pk', 'pt'].map(q => x[q]);
   if (st) { m = [0, 0, 0, 0]; st.forEach(q => { m[q[2]] += (q[1] - q[0]) / 6e4; }); }   // dieselben Minuten wie die Phasen darüber
   else if (m.some(v => typeof v !== 'number')) return '';
@@ -8309,16 +8349,18 @@ let slSeite = '';
 function paintSchlaf() {
   const tag = nTag, x = T.kp[tag]; if (!x) return;
   const fs = (a, b, c) => '<div class="figs">' + a + b + c + '</div>', o = (v, f) => v != null ? f(v) : '–';
-  let h = slSeite ? '' : '<p class="note ng-sub">' + nTitel(tag) + ' · ' + nUhr(x.na) + '–' + nUhr(x.nb) + '</p>';
+  let h = slSeite ? '' : '<div class="sl-kopf"><p class="note ng-sub">' + nTitel(tag) + ' · ' + nUhr(x.na) + '–' + nUhr(x.nb) + '</p><div class="seg2 mini" role="group" aria-label="Schnitt über">' +
+    [7, 14].map(n => '<button type="button" data-slt="' + n + '" aria-pressed="' + (slT() === n) + '">' + n + ' T</button>').join('') + '</div></div>';
   if (slSeite) {
     const s = slStat(tag), p = s.p;
     h += secHTML('Schlafphasen', p[3] != null ? 'Ø 30 Tage' : '') + slStapel(tag) + (p[3] != null ? fs(fig(slHM(p[3]), 'Std', 'Tief'), fig(slHM(p[1]), 'Std', 'REM'), fig(slHM(p[0]), 'Std', 'Wach')) : '') +
-      secHTML('Rhythmus', 'Ø 30 Tage') + slRhythmus(tag) + fs(fig(o(s.bett, slUhr), '', 'Eingeschlafen'), fig(o(s.auf, slUhr), '', 'Aufgewacht'), s.streu != null ? fig('±' + Math.round(s.streu), 'min', 'Schwankung') : '') +
+      secHTML('Rhythmus', 'Ø 30 Tage') + slRhythmus(tag) + fs(fig(o(s.bett, slUhr), '', 'Eingeschlafen'), fig(o(s.auf, slUhr), '', 'Aufgewacht'), ((r) => r != null ? fig('±' + r, 'min', 'Ø Rhythmus') : '')(slMittel(slRhy, tag, 30))) +
       secHTML('Dauer') + slDauer(tag) + fs(fig(o(s.dauer, slHM), 'Std', 'Ø Schlaf'), fig(o(s.kurz, slHM), 'Std', 'Kürzeste'), fig(o(s.lang, slHM), 'Std', 'Längste')) +
-      ((e, g) => e != null || g != null ? fs(e != null ? fig(String(e), '%', 'Ø Effizienz') : '', g != null ? fig(String(g), '', 'Ø Regelmäßigkeit') : '', '') : '')(sl30(slEff, tag), sl30(slReg, tag));
+      ((e) => e != null ? fs(fig(String(e), '%', 'Ø Effizienz'), '', '') : '')(slMittel(slEff, tag, 30));
   } else {
     const ph = phasenHTML(tag, true), vg = slVergleich(tag);
-    h += ph + (vg ? secHTML('Phasen im Vergleich') + vg : '') + (ph ? '' : secHTML('Diese Nacht', '', SL30)) + slKacheln(tag);
+    h += ph + (vg ? secHTML('Phasen im Vergleich') + vg : '') + slKacheln(tag);
+    if (!ph) h = h.replace(secHTML('Zeiten'), secHTML('Zeiten', '', SL30));
   }
   $('#sl-body').innerHTML = h;
   $('#sl-title').textContent = slSeite ? 'Letzte 30 Tage' : 'Schlaf'; $('#sl-zur').hidden = !slSeite; sldlg.classList.toggle('unter', !!slSeite);
@@ -8329,7 +8371,9 @@ function slGeh(k) {
 }
 function openSchlaf() { slSeite = ''; nHolen(nTag); paintSchlaf(); openDlg(sldlg); sldlg.scrollTop = 0; }
 $('#sl-zur').addEventListener('click', () => slGeh(''));
-$('#sl-body').addEventListener('click', e => { const b = e.target.closest('[data-sl]'); if (!b || e.target.closest('svg.scrub') || slSeite) return; haptik('wahl'); slGeh('30'); });
+$('#sl-body').addEventListener('click', e => {
+  const t = e.target.closest('[data-slt]'); if (t) { if (+t.dataset.slt !== slT()) { haptik('wahl'); setE({ slt: +t.dataset.slt }); paintSchlaf(); } return; }
+  const b = e.target.closest('[data-sl]'); if (!b || e.target.closest('svg.scrub') || slSeite) return; haptik('wahl'); slGeh('30'); });
 $('#sl-close').addEventListener('click', () => closeDlg(sldlg));
 sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); });
 /* ---------- Gesundheit: Erholung ---------- */
@@ -8967,7 +9011,7 @@ function svNacht(tag) {
   const ph = []; (k.ph || []).forEach(q => { const l = ph[ph.length - 1]; if (l && l[2] === q[2] && q[0] - l[1] < 6e4) l[1] = q[1]; else ph.push([q[0], q[1], q[2]]); });
   const er = erTeile(tag), o = { v: 1, was: 'Eine Nacht aus Apple Health: Kurven als Schnitt je 5 Minuten, Phasen als Spannen; Werte der Nacht stehen auch in track-koerper', tag, schlaf: nUhr(x.na) + '–' + nUhr(x.nb) };
   if (ph.length) o.phasen = ph.map(q => [nUhr(q[0]), nUhr(q[1]), PH[q[2]]]);
-  { const e = slEff(tag), g = slReg(tag); if (e != null) o.effizienz = e; if (g != null) o.regelmaessigkeit = g; }   // v257: wie im Blatt Schlaf (Prozent; 0–100)
+  { const e = slEff(tag), r = slRhy(tag); if (e != null) o.effizienz = e; if (r != null) o.rhythmus_min = r; }   // wie im Blatt Schlaf: Effizienz in Prozent (v257), Rhythmus in Minuten neben den üblichen Zeiten (v258, ersetzt regelmaessigkeit)
   if (zeilen.length) o.kurven = { spalten, zeilen: zeilen.map(z => z.filter((v, j) => !j || nutzt[j - 1])) };
   if (er && er.teile) o.erholung = Object.assign({ prozent: erSv(tag) }, typeof T.wr[tag] === 'number' ? { whoop: T.wr[tag] } : {},
     { teile: er.teile.map(t => ({ name: t.q.n, wert: svR(t.v, 1), z: svR(t.z, 2), gewicht: t.q.w })) });

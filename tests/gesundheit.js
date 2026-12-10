@@ -116,12 +116,16 @@ lauf(async () => {
     { const bb = await (await page.$('#v-gewicht svg.ph-svg')).boundingBox();
       await page.mouse.click(bb.x + (40 + 120 / 450 * 308) / 360 * bb.width, bb.y + bb.height / 2); await page.waitForTimeout(80);
       gleich('Ablesen in den Phasen: Tief 01:00–02:00, das Stück hervorgehoben, kein Blatt', await page.evaluate(() => { const s = document.querySelector('#v-gewicht svg.ph-svg');
-        return [[...s.querySelectorAll('.g-scrub text tspan')].map(x => x.textContent).join('|'), s.classList.contains('wahl') && !!s.querySelector('.ph-g3 rect.sel'), document.querySelector('#slsheet').open]; }), ['Tief|01:00–02:00', true, false]); }
+        return [[...s.querySelectorAll('.g-scrub text tspan')].map(x => x.textContent).join('|'), s.classList.contains('wahl') && !!s.querySelector('.ph-g3 rect.sel'), document.querySelector('#slsheet').open]; }), ['Tief|1 h|01:00–02:00', true, false]); }
     await page.click('#v-gewicht .n-hero'); await page.waitForTimeout(400);
     const slH = () => page.evaluate(() => [document.querySelector('#sl-title').textContent].concat([...document.querySelectorAll('#sl-body h2')].map(h => h.firstChild.textContent)));
-    gleich('Blatt Schlaf: Phasen, Vergleich mit vier Reihen, Kacheln mit Uhrzeiten', [await slH(), await page.$$eval('#sl-body .sl-v', l => l.length), await page.$$eval('#sl-body .fig b', l => l.slice(0, 2).map(b => b.textContent))],
-      [['Schlaf', 'Schlafphasen', 'Phasen im Vergleich'], 4, ['23:30', '07:00']]);
-    gleich('Effizienz 410 von 450 min = 91 %, Regelmäßigkeit 100 (alle Nächte davor 23:30–7:00), Effizienz nur aus Nächten mit Phasen (davor keine: kein Ø)', await page.$$eval('#sl-body .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ')).filter(t => /Effizienz|Regelm/.test(t))), ['91% Effizienz', '100 Regelmäßigkeit Ø 7 Tage 100']);
+    gleich('Blatt Schlaf: Phasen, Vergleich mit vier Reihen, Zeiten und Qualität (v258)', [await slH(), await page.$$eval('#sl-body .sl-v', l => l.length), await page.$$eval('#sl-body .slz b', l => l.slice(0, 2).map(b => b.textContent))],
+      [['Schlaf', 'Schlafphasen', 'Phasen im Vergleich', 'Zeiten', 'Qualität'], 4, ['23:30', '07:00']]);
+    gleich('Effizienz 410 von 450 min = 91 % (Ø nur aus Nächten mit Phasen: davor keine), Rhythmus ±0 min (alle Nächte 23:30–7:00)', await page.$$eval('#sl-body .slz', l => l.map(f => f.innerText.replace(/\s+/g, ' ').trim()).filter(t => /Effizienz|Rhythmus/.test(t))), ['Effizienz 91%', 'Rhythmus ±0min Ø ±0 min']);
+    await page.click('#sl-body [data-slt="14"]'); await page.waitForTimeout(150);
+    gleich('Schalter Ø 14 T: gespeichert, gedrückt, Seite neu gezeichnet', await page.evaluate(() => [JSON.parse(localStorage.getItem('takt.v1')).E.slt, document.querySelector('#sl-body [data-slt="14"]').getAttribute('aria-pressed'), document.querySelectorAll('#sl-body .sl-v').length]), [14, 'true', 4]);
+    await page.click('#sl-body [data-slt="7"]'); await page.waitForTimeout(150);
+    gleich('zurück auf 7 T: Feld fehlt wieder (7 ist der Anfang)', await page.evaluate(() => 'slt' in JSON.parse(localStorage.getItem('takt.v1')).E), false);
     await page.click('#sl-body .sec-a[data-sl]'); await page.waitForTimeout(400);
     gleich('„30 Tage“ führt zu Letzte 30 Tage mit Zurück', [await slH(), await page.evaluate(() => !document.querySelector('#sl-zur').hidden)], [['Letzte 30 Tage', 'Schlafphasen', 'Rhythmus', 'Dauer'], true]);
     await page.click('#sl-zur'); await page.waitForTimeout(400);
