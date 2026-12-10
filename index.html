@@ -622,6 +622,7 @@ svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
 .sl-v small{color:var(--muted);font-family:var(--mono);font-size:11.5px;text-align:right}
 /* Seiten anpassen (v257): Blöcke, Wackeln, „–“ zum Ausblenden, Leiste mit „Fertig“ */
 .blk.wrap{display:contents}
+.k-zul{margin:-6px 0 2px;text-align:center;font-size:12px;color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}
 .blk[hidden]{display:none!important}
 .blk{-webkit-touch-callout:none}
 body.bearb .view .blk{-webkit-user-select:none;user-select:none;position:relative;overflow:visible!important}
@@ -2086,7 +2087,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v260</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v261</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4274,7 +4275,13 @@ function kraftHTML(curYM) {
   const runde = planRunde(plans), fertig = Object.keys(runde.done).length;
   /* Hauptknopf (v167): die Einheit, die als Nächstes dran ist, mit einem Tipp starten; derselbe Weg wie ein Tipp auf ihre Zeile. Nicht, solange ein Training läuft, und nur im laufenden Monat. */
   const nx = !K.live && tYM === curYM && plans[runde.next];
-  if (nx) h += '<button type="button" class="primary k-los" data-k="start" data-id="' + esc(nx.id) + '">' + esc(nx.n) + ' starten</button>';
+  /* Darunter leise, welche Einheit zuletzt dran war (v261, sein Wort 10.12.: „gute Anzeige, welche Einheit als letztes dran war, minimalistisch und unauffällig“, seine Wahl A):
+     die jüngste Einheit mit Plan, „heute“, „gestern“ oder der Tag. Knopf und Zeile liegen in einer Hülle mit dem Schlüssel des Knopfs („k-start“), damit seine gespeicherte Anordnung bleibt.
+     Auch wenn die Runde geschafft ist und kein Knopf steht; wie der Knopf nicht, solange ein Training läuft, und nur im laufenden Monat. */
+  const zd = !K.live && tYM === curYM ? dates.filter(d => K.meta && K.meta[d] && (planName(K.meta[d].plan) || K.meta[d].n)).pop() : null, zn = zd && (planName(K.meta[zd].plan) || K.meta[zd].n),
+    zt = zd && (zd === todayKey() ? 'heute' : zd === keyOf(addDays(new Date(), -1)) ? 'gestern' : dRow(zd));
+  if (nx || zn) h += '<div class="wrap" data-blk="k-start">' + (nx ? '<button type="button" class="primary k-los" data-k="start" data-id="' + esc(nx.id) + '">' + esc(nx.n) + ' starten</button>' : '') +
+    (zn ? '<p class="k-zul">Zuletzt <b>' + esc(zn) + '</b> · ' + zt + '</p>' : '') + '</div>';
   /* „Anpassen“ auch ohne Plan, sobald es Übungen oder Einheiten gibt: Im Blatt stehen seit v152 auch ihre Listen */
   h += secHTML(esc(K.pn || 'Plan'), fertig ? fertig + ' von ' + plans.length + ' Einheiten' : '', plans.length || dates.length || kExs().length ? '<button type="button" class="sec-a" data-k="ordnen">Anpassen</button>' : secAct('data-k="plan"', '', 'Plan anlegen'));
   h += plans.length ? '<ul class="rows one">' + plans.map((pl, i) => {
