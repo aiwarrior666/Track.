@@ -71,6 +71,7 @@
   /* Bereiche im Fortschritt (v242, sein Wort: „gleiche Farben wie in der Lernuhr, Uni blau wie EBM, Promotion orange, Rest überlegst du dir, dann alles einheitlich“):
      die Verläufe der Lernuhr (FARBEN dort), hell und dunkel gleich. Uni = Akzent von Track. */
   --pf-uni:#3B82F6; --pf-uni2:#4F46E5; --pf-prom:#FB923C; --pf-prom2:#FBBF24; --pf-sport:#34D399; --pf-sport2:#22D3EE; --pf-todo:#C084FC; --pf-todo2:#F472B6; --pf-eig:#22D3EE; --pf-eig2:#3B82F6;
+  --pf-uni3:#22D3EE; --pf-prom3:#FB7185; --pf-sport3:#A3E635; --pf-todo3:#818CF8; --pf-eig3:#2DD4BF;   /* v256: dritte Farbe je Paar für Ausreißer nach unten (Kurven der Nacht) */
   --c-weight:#9333EA; --c2-weight:#EC4899;
   --c-money:#EA580C; --c2-money:#E11D48;
   --c2-good:#0891B2;
@@ -7829,8 +7830,8 @@ function nHolen(tag) { const x = T.kp[tag]; if (HUELLE && x && x.na && !NK[tag])
    (weiche Kurve kurve(), 1,5 pt mit Schein #g-schein, Fläche läuft nach unten aus, Haarlinien, Zahlen links, Ablesen mit dem Finger), Farbe der Linie je Wert.
    pts [[x, y, Text beim Ablesen]], x in ms (Nacht) oder Tagesnummer (Verlauf); band [lo, hi] als zarte Spur; aus: Indizes der Ausreißer; achse [[x, Text]]; hl: Index mit Punkt (Verlauf: die gewählte Nacht) */
 let nkN = 0;
-function nSVG(pts, band, aus, w, achse, hl, dom) {
-  const VW = 360, VH = 168, L = 30, R = dom ? 0 : 4, T = 12, B = 24, f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)';
+function nSVG(pts, band, aus, w, achse, hl, dom, offen) {   // offen (v256): feste Achse ohne Linie bis an die Ränder (Verlauf über 30 Tage)
+  const VW = 360, VH = 168, L = 30, R = dom ? 0 : 4, T = 12, B = 24, f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)', farbe3 = 'var(--pf-' + w.f + '3)';
   const ys = pts.map(q => q[1]).concat(band || []);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
@@ -7842,19 +7843,20 @@ function nSVG(pts, band, aus, w, achse, hl, dom) {
   const X = x => L + (x - x0) / (x1 - x0) * (VW - L - R), Y = v => T + (hi - v) / (hi - lo) * (VH - T - B), base = VH - B;
   const xy = pts.map(q => [clamp(X(q[0]), L, VW - R), Y(q[1])]), le = xy[xy.length - 1];
   /* v246 (sein Bild 9.12.: „Linien gehen minimal rechts raus“): Linie bis 3 Einheiten vor die Kante wie beim Gewicht (chartSVG, R 3), nur die Fläche läuft bis an die Kante */
-  const RE = VW - 3, line = kurve((dom && xy[0][0] > L + 0.5 ? [[L, xy[0][1]]] : []).concat(xy.map(q => [Math.min(q[0], RE), q[1]]), dom && le[0] < RE - 0.5 ? [[RE, le[1]]] : []));
+  const RE = VW - 3, rand = dom && !offen, x00 = rand && xy[0][0] > L + 0.5 ? L : xy[0][0], line = kurve((rand && xy[0][0] > L + 0.5 ? [[L, xy[0][1]]] : []).concat(xy.map(q => [Math.min(q[0], RE), q[1]]), rand && le[0] < RE - 0.5 ? [[RE, le[1]]] : []));
   /* v246 (sein Wort 9.12.: „Verlauf mit Sinn … die kräftigere Farbe des Verlaufs für Ausreißer“, Rot war ihm zu hart): Die Farbe hängt am Wert, nicht an der Zeit.
      Im eigenen Bereich die Farbe des Werts, darüber und darunter weich in die zweite, kräftigere Farbe des Paars. Ohne Bereich eine Farbe. */
   const yb = band ? [Y(band[1]), Y(band[0])] : null, off = y => clamp((y - T) / (base - T), 0, 1).toFixed(3);
-  const stops = yb ? [[off(yb[0] - 10), farbe2], [off(yb[0] + 2), farbe], [off(yb[1] - 2), farbe], [off(yb[1] + 10), farbe2]] : [[0, farbe], [1, farbe]];
+  const stops = yb ? [[off(yb[0] - 10), farbe2], [off(yb[0] + 2), farbe], [off(yb[1] - 2), farbe], [off(yb[1] + 10), farbe3]] : [[0, farbe], [1, farbe]];   // v256 (sein Wort 10.12.: „für Minus-Ausbrecher andere passende Farbe“): darunter die dritte Farbe
   let g = '<defs><linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="' + T + '" x2="0" y2="' + base + '">' + stops.map(q => '<stop offset="' + q[0] + '" style="stop-color:' + q[1] + '"/>').join('') + '</linearGradient>' +
     '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.2"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
   for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   /* v245, seine Wahl B 9.12.: der eigene Bereich als zwei feine gestrichelte Linien in der Farbe des Werts statt einer Fläche */
   if (band) [band[0], band[1]].forEach(v => { g += '<line class="nk-bd" style="stroke:' + farbe + '" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>'; });
-  if (pts.length > 1) g += '<path class="g-area" style="fill:url(#' + id + 'f)" d="' + line + ' L' + VW + ' ' + f(le[1]) + ' L' + VW + ' ' + base + ' L' + L + ' ' + base + ' Z"/><path class="g-trend" style="stroke:url(#' + id + 'l) ' + farbe + '" d="' + line + '"/>';
+  if (pts.length > 1) g += '<path class="g-area" style="fill:url(#' + id + 'f)" d="' + line + ' L' + VW + ' ' + f(le[1]) + ' L' + VW + ' ' + base + ' L' + f(x00) + ' ' + base + ' Z"/><path class="g-trend" style="stroke:url(#' + id + 'l) ' + farbe + '" d="' + line + '"/>';
   if (hl != null && hl >= 0) g += '<circle class="nk-p" style="stroke:' + farbe2 + '" cx="' + f(xy[hl][0]) + '" cy="' + f(xy[hl][1]) + '" r="3.5"/>';
-  g += aus.map(i => '<circle class="nk-a" style="fill:' + farbe2 + '" cx="' + f(xy[i][0]) + '" cy="' + f(xy[i][1]) + '" r="3.4"/>').join('');
+  const mitte = band ? (band[0] + band[1]) / 2 : schnitt(pts.map(q => q[1]));
+  g += aus.map(i => '<circle class="nk-a" style="fill:' + (pts[i][1] < mitte ? farbe3 : farbe2) + '" cx="' + f(xy[i][0]) + '" cy="' + f(xy[i][1]) + '" r="3.4"/>').join('');
   const snap = aus.length ? ' data-snap="' + aus.map(i => f(xy[i][0])).join(',') + '"' : '';   // Tipp in der Nähe eines Ausreißers zeigt ihn (scrubShow)
   let frei = -1e9;   // Beschriftung unten ohne Überlappung (rund 34 Einheiten je Text)
   achse.forEach((q, i) => { const x = X(q[0]), an = i === 0 ? 'start' : i === achse.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x : an === 'end' ? VW - 46 : x - 17;
@@ -7893,12 +7895,12 @@ function paintNacht() {
     } else h += '<p class="note">' + (!HUELLE ? 'Die Kurve der Nacht kommt aus Health, in der iPhone-App.' : k === 'lädt' ? 'Kurve wird geladen …' : 'Für diese Nacht hat Health keine einzelnen Messungen.') + '</p>' +
       '<div class="figs">' + fig(z[0], z[1], 'Ø Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
   } else h += '<div class="figs">' + fig(z[0], z[1], b.m != null ? 'zum Schnitt' : 'diese Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
-  /* Verlauf der letzten 30 Nächte bis zu dieser, mit dem Bereich dieser Nacht */
-  const l = nNaechte().filter(d => d <= tag && typeof T.kp[d][w.k] === 'number').slice(-30), dn = d => Math.round(parseKey(d) / 864e5);
-  if (l.length >= 2) h += secHTML('Letzte ' + l.length + ' Nächte') + '<div class="card chart nk-card">' +
+  /* Verlauf der letzten 30 Tage bis zu dieser Nacht (v256, sein Wort 10.12.: „in der Statistik wenn möglich immer letzte 30 Tage“): feste Achse über 30 Tage, auch wenn erst wenige Nächte da sind; mit dem Bereich dieser Nacht */
+  const dn = d => Math.round(parseKey(d) / 864e5), ab = keyOf(addDays(parseKey(tag), -29)), l = nNaechte().filter(d => d <= tag && d >= ab && typeof T.kp[d][w.k] === 'number');
+  if (l.length >= 2) h += secHTML('Letzte 30 Tage') + '<div class="card chart nk-card">' +
     nSVG(l.map(d => [dn(d), T.kp[d][w.k], DF_SHORT.format(parseKey(d)) + ' · ' + nWert(w, T.kp[d][w.k], b).join(' ')]), b.m != null ? [b.lo, b.hi] : null,
       l.map((d, i) => { const bb = nBasis(w.k, d), st = bb.m != null && nStatus(w, T.kp[d][w.k], bb); return st && st.c === 'aus' ? i : -1; }).filter(i => i >= 0),
-      w, [[dn(l[0]), DF_SHORT.format(parseKey(l[0]))], [dn(l[l.length - 1]), DF_SHORT.format(parseKey(l[l.length - 1]))]], l.length - 1) + '</div>';
+      w, [[dn(ab), DF_SHORT.format(parseKey(ab))], [dn(tag), DF_SHORT.format(parseKey(tag))]], l[l.length - 1] === tag ? l.length - 1 : -1, [dn(ab), dn(tag)], true) + '</div>';
   h += '<p class="note">' + (b.m != null ? 'Dein Bereich (gestrichelt): ' + nZahl(w, b.lo) + '–' + nZahl(w, b.hi) + ' ' + w.u + ', aus ' + b.n + ' Nächten.' : 'Den Bereich gibt es ab 7 Nächten.') + '</p>';
   $('#ng-body').innerHTML = h;
 }
