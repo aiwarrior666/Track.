@@ -565,12 +565,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er-r b{min-width:36px;text-align:right;font-family:var(--mono);font-weight:400;font-size:12.5px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .er-r b small{font-family:var(--body);font-size:10.5px;color:var(--muted);margin-left:2px}
 .er-r.aus .nw-b em{background:var(--danger)} .er-r.gut .nw-b em{background:var(--good)}
-/* Whoop-Recovery eintragen (Nacht-Seite, nur bis zum Abgleich) */
-.er-wh{margin:2px 0 0}
-.er-wh .remind{min-height:52px}
-.er-wh .remind span{display:flex;flex-direction:column;gap:2px;color:var(--ink);font-size:14px;font-weight:500}
-.er-wh .remind small{font-size:12px;font-weight:400;color:var(--muted)}
-.er-wh .er-wz{font-family:var(--mono);font-weight:400;font-size:17px;color:var(--ink)}
 /* Kurven der Nacht und der Nächte: wie die übrigen Graphen (.card.chart, .g-trend mit #g-schein, .g-area), die Farbe trägt die Linie */
 .nk-card{padding-top:12px;padding-bottom:6px}
 .nk-card + .figs{margin-top:8px}
@@ -2010,7 +2004,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v254</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v255</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3137,7 +3131,7 @@ function normT(o) {
   /* Aus Health (v229, iPhone-App ab 2.8): vo = VO2max je Tag, rp = Ruhepuls (Mittel der letzten 7 Tage, für die Zonen) */
   if (vo && typeof vo === 'object') for (const d in vo) if (isKey(d) && num(vo[d], 10, 100)) out.vo[d] = vo[d];
   if (o && num(o.rp, 25, 120)) out.rp = Math.round(o.rp);
-  /* wr: Recovery von Whoop je Tag in % (v243), von Hand für den Abgleich der Erholung */
+  /* wr: Recovery von Whoop je Tag in % (v243–v254 von Hand eingetragen; seit v255 nicht mehr genutzt, bleibt gespeichert und geht an den Server) */
   if (wr && typeof wr === 'object') for (const d in wr) if (isKey(d) && num(wr[d], 0, 100)) out.wr[d] = Math.round(wr[d]);
   /* Körper je Tag aus Health (v240, iPhone-App ab 3.5): sl Schlaf in Minuten (Nacht zum Tag hin), hv HRV in ms (SDNN, Mittel des Tages), rp Ruhepuls. Für den Server (track-heute, track-koerper). */
   if (kp && typeof kp === 'object') for (const d in kp) { const x = kp[d]; if (!isKey(d) || !x || typeof x !== 'object') continue;
@@ -6842,7 +6836,7 @@ function renderHome() {
   const seg = '<div class="seg2 mini three" role="group" aria-label="Zeitraum">' + [['day', 'Heute'], ['week', 'Woche'], ['month', 'Monat']].map(m => '<button type="button" data-h="mode" data-v="' + m[0] + '" aria-pressed="' + (hMode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
   if (hMode !== 'day') { el.innerHTML = seg + (hMode === 'week' ? weekHTML() : homeMonthHTML()); return; }
   const tk = todayKey(), curYM = tk.slice(0, 7), mName = MONTHS[+curYM.slice(5) - 1];
-  let h = seg + weekStripHTML('all') + erKarte();   // Erholung (v243), erst nach dem Abgleich mit Whoop
+  let h = seg + weekStripHTML('all') + erKarte();   // Erholung (v243; seit v255 ohne Whoop, sobald 14 Nächte HRV da sind)
   /* Keine Reihe mit Schnell-Knöpfen mehr (v131, sein Wort 26.11.: „die Leiste kann weg, mach einfach bei Heute hinter Termin und Notiz kleines Plus … rest brauche ich nicht,
      nur im Widget dann Notiz, Ausgabe und Termin schnell hinzufügen“): Notiz und Termin tragen ihr Plus in der Überschrift, Gewicht und Ausgabe gehen über das Widget, die Kurzbefehle und ihren Bereich. */
   const bkDue = backupDue();
@@ -7797,7 +7791,7 @@ function nachtHTML() {
   return navHTML(nTitel(nTag), i < l.length - 1, 'Eine Nacht').replace(/data-m="/g, 'data-g="').replace('data-g="prev"', 'data-g="prev"' + (i > 0 ? '' : ' disabled')) +
     /* v245, seine Wahl B 9.12.: oben der Schlaf (Zahl, dann Phasen), darunter die Werte der Nacht, die Whoop-Zeile zuletzt; ohne Hinweistext */
     nHero(x) + phasenHTML(nTag) +
-    '<div class="nws">' + NW.map(w => nKachel(w, nTag)).join('') + '</div>' + erWhoopHTML(nTag);
+    '<div class="nws">' + NW.map(w => nKachel(w, nTag)).join('') + '</div>';
 }
 /* Schlafphasen (v242, sein Wort 9.12.: „Schlaf-Teil, der genau anzeigt, wann tief, wann welche Phase, im Whoop-Look, aber in meinem App-Look, auf der Seite“):
    Karte unter den Kacheln. Oben der Verlauf der Nacht in vier Reihen (Wach, REM, Kern, Tief; Namen wie in Apple Health), je Stück ein Balken in der Farbe der Phase,
@@ -7932,7 +7926,6 @@ $('#v-gewicht').addEventListener('click', e => {
   else if (a === 'prev' && i > 0) { nTag = l[i - 1]; renderWeight(); }
   else if (a === 'next' && i >= 0 && i < l.length - 1) { nTag = l[i + 1]; renderWeight(); }
   else if (a === 'kurve') { haptik('wahl'); openNacht(b.dataset.v); }
-  else if (a === 'whoop') { const tag = nTag, w = (T.wr || {})[tag]; openZ({ titel: 'Whoop-Recovery', wert: typeof w === 'number' ? w : null, einheit: '%', komma: false, liste: Array.from({ length: 101 }, (_, i) => i), dann: v => { if (v >= 0 && v <= 100) { tdoc.patch({ wr: { [tag]: Math.round(v) } }); renderWeight(); } } }); }
 });
 /* ---------- Gesundheit: Erholung ---------- */
 /* Erholung (v243, sein Wort 9.12.: „auf Heute“, aber „erst wenn ausgereift, mit Whoop verglichen“; Aussehen: seine Wahl B aus drei Varianten, Ring mit vier Teilen).
@@ -7940,15 +7933,15 @@ $('#v-gewicht').addEventListener('click', e => {
    letzten 30 Nächte (höchstens 60 Tage zurück). Je Teil z = Abstand vom eigenen Schnitt in Standardabweichungen (HRV logarithmisch, Mindestbreite s gegen Teilen durch fast null),
    in die gute Richtung gedreht; Atemfrequenz und Schlaf zählen nach oben höchstens 1 (mehr Schlaf als sonst oder ruhiger Atem ist kein Grund für 100 %). Ohne HRV oder mit
    weniger als 14 Nächten HRV davor keine Erholung. Gesamt Z = gewichteter Schnitt der vorhandenen Teile, Prozent = Φ(a + b·Z) (Normalverteilung).
-   Abgleich: Er tippt während des Whoop-Monats morgens die Recovery von Whoop ein (T.wr). Ab 7 Tagen mit beiden Werten werden a und b daran angepasst (kleinste Quadrate auf der
-   Probit-Skala, b in 0,4–4). Ausgereift (seit v254 21 Tage, sein Wort 10.12.: „gleiche 21 Tage lang ab, nicht nur 7“): 21 Vergleichstage, die letzten 21 zählen, und an mindestens 80 % davon liegt die eigene Zahl höchstens 10 Punkte neben Whoop
-   und in derselben Stufe (0–33, 34–66, 67–100); jeder Tag wird dabei ohne sich selbst angepasst (ehrlich, nicht auswendig gelernt). Erst dann steht die Karte auf Heute. */
+   Seit v255 nur Apple-Watch-Daten (sein Wort 10.12.: „nur Apple-Watch-Daten nehmen und damit rechnen; brauchst du Whoop dann?“): kein Abgleich mit Whoop mehr, die Karte steht
+   auf Heute, sobald 14 Nächte HRV davor da sind. Skala fest (ER_A, ER_B): der eigene Schnitt = 58 %, eine Standardabweichung darüber rund 90 %, darunter rund 16 %. Das folgt dem,
+   was Sportwissenschaft und Apps (Plews, AIS, HRV4Training, Oura) nahelegen: ln RMSSD gegen den eigenen Normalbereich, Ruhepuls und Schlaf als Zusatz. Eingetragene Whoop-Zahlen (T.wr) bleiben gespeichert. */
 const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s Mindestbreite, r Richtung, o Obergrenze von z, f Farbe
   { k: 'hrv', n: 'HRV', w: 0.55, s: 0.05, r: 1, o: 3, f: 'uni' },
   { k: 'nh', n: 'Ruhepuls', w: 0.2, s: 1.5, r: -1, o: 3, f: 'todo' },
   { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 1, f: 'sport' },
   { k: 'sl', n: 'Schlaf', w: 0.15, s: 30, r: 1, o: 1, f: 'eig' }];
-const ER_A = 0.2, ER_B = 1.2, ER_N = 21;   // ER_N: so viele Tage mit Whoop-Zahl braucht der Abgleich   // ohne Abgleich: Schnitt der eigenen Nächte = 58 %
+const ER_A = 0.2, ER_B = 1.2, ER_K = { a: ER_A, b: ER_B };   // ohne Abgleich (v255): Schnitt der eigenen Nächte = 58 %
 const erRoh = (d, k) => { const x = T.kp[d]; if (!x) return null; const v = k === 'sl' ? x.sl || (x.na ? (x.nb - x.na) / 6e4 : null) : x[k]; return typeof v === 'number' && v > 0 ? v : null; };
 function erTeile(tag) {
   const x = T.kp[tag]; if (!x) return null;
@@ -7970,29 +7963,10 @@ function erPhi(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), y 
 function erProbit(p) { let a = -6, b = 6; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (erPhi(m) < p) a = m; else b = m; } return (a + b) / 2; }
 const erProz = (z, k) => clamp(Math.round(100 * erPhi(k.a + k.b * z)), 1, 99);
 const erStufe = p => p >= 67 ? 2 : p >= 34 ? 1 : 0, ER_WORT = ['wenig erholt', 'mäßig erholt', 'gut erholt'];
-/* Paare aus eigener Rechnung und Whoop: [Z, Whoop-Prozent, Tag], die letzten 30 */
-function erPaare() {
-  return Object.keys(T.wr || {}).filter(d => typeof T.wr[d] === 'number').sort().map(d => { const t = erTeile(d); return t && t.z != null ? [t.z, T.wr[d], d] : null; }).filter(Boolean).slice(-30);
-}
-function erFit(p) {
-  if (p.length < 6) return { a: ER_A, b: ER_B };
-  const y = p.map(q => erProbit(clamp(q[1] / 100, 0.02, 0.98))), mz = schnitt(p.map(q => q[0])), my = schnitt(y);
-  const vz = p.reduce((s, q) => s + (q[0] - mz) * (q[0] - mz), 0);
-  if (vz < 1e-6) return { a: my - ER_B * mz, b: ER_B };
-  const b = clamp(p.reduce((s, q, i) => s + (q[0] - mz) * (y[i] - my), 0) / vz, 0.4, 4);
-  return { a: my - b * mz, b };
-}
-function erAbgleich() {
-  const p = erPaare(), l = p.slice(-ER_N);
-  let ok = 0;
-  if (l.length >= ER_N) l.forEach(q => { const ohne = p.filter(r => r !== q), e = erProz(q[0], erFit(ohne)); if (Math.abs(e - q[1]) <= 10 && erStufe(e) === erStufe(q[1])) ok++; });
-  return { n: l.length, ok, reif: l.length >= ER_N && ok >= 0.8 * l.length, k: erFit(p.length >= 7 ? p : []) };
-}
 function erHeute() {
   if (!istAn('gewicht')) return null;
   const t = erTeile(todayKey()); if (!t || t.z == null) return null;
-  const ab = erAbgleich(); if (!ab.reif) return null;
-  return Object.assign(t, { p: erProz(t.z, ab.k) });
+  return Object.assign(t, { p: erProz(t.z, ER_K) });
 }
 const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nh: v => kg(v, 0), nr: v => kg(v, 1), sl: v => { v = Math.round(v); return Math.floor(v / 60) + ':' + pad(v % 60); } };
 /* Karte auf Heute (Variante B): Ring mit der Zahl, daneben die vier Teile mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Tipp öffnet die Nacht. */
@@ -8006,14 +7980,6 @@ function erKarte() {
     e.teile.map(t => { const a = Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? ' gut' : ' aus') : '';
       return '<span class="er-r c-' + t.q.f + a + '"><span>' + t.q.n + '</span>' + nLeiste(t.q.k === 'hrv' ? Math.log(t.v) : t.v, t.b) + '<b>' + ER_W[t.q.k](t.v) + '</b></span>'; }).join('') +
     '</span></button>';
-}
-/* Zeile auf der Nacht-Seite: Whoop-Recovery des Morgens eintragen (nur Zahl, Blatt „Zahl wählen“), darunter, wie weit der Abgleich ist. Nach dem Abgleich nur noch dort, wo eine Zahl steht. */
-function erWhoopHTML(tag) {
-  const x = T.kp[tag]; if (!x || (typeof x.nv !== 'number' && typeof x.nz !== 'number')) return '';
-  const w = (T.wr || {})[tag], ab = erAbgleich();
-  if (ab.reif && typeof w !== 'number') return '';
-  const s = ab.reif ? 'Abgleich fertig: Erholung steht auf Heute' : ab.n < ER_N ? 'Abgleich der Erholung: ' + ab.n + ' von ' + ER_N + ' Tagen' : 'Abgleich: passt an ' + ab.ok + ' von ' + ab.n + ' Tagen';
-  return '<div class="reminds er-wh"><button type="button" class="remind" data-g="whoop"><span>Whoop-Recovery<small>' + s + '</small></span>' + (typeof w === 'number' ? '<b class="er-wz">' + w + ' %</b>' : '<b>Eintragen</b>') + '</button></div>';
 }
 function renderWeight() {
   const el = $('#v-gewicht'), da = nNaechte().length > 0, subs = da || HUELLE;
@@ -8572,11 +8538,9 @@ function svLaeufe() {
 /* Körper je Tag: Gewicht (Eintrag), Schlaf in Stunden, HRV in ms, Ruhepuls, VO2max; null, wo nichts gemessen ist */
 const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof x === 'number' ? x : null;
   return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt), n(k.nz), erSv(d), typeof T.wr[d] === 'number' ? T.wr[d] : null]; };
-/* Erholung je Tag für den Server (v243): die eigene Zahl auch vor dem Abgleich, damit sich die Rechnung mit Whoop vergleichen und nachstimmen lässt */
-const erSv = d => { const t = erTeile(d); return t && t.z != null ? erProz(t.z, svErK || (svErK = erAbgleich().k)) : null; };
-let svErK = null;
+/* Erholung je Tag für den Server (v243; seit v255 ohne Abgleich, nur aus Apple-Watch-Daten) */
+const erSv = d => { const t = erTeile(d); return t && t.z != null ? erProz(t.z, ER_K) : null; };
 function svKoerper() {
-  svErK = null;
   const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo, T.wr)).filter(isKey).sort();
   return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk)',
     spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms', 'erholung_prozent', 'whoop_recovery_prozent'],
