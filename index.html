@@ -591,13 +591,13 @@ svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
 .sl-r{fill:var(--pf-uni)}
 .sl-avg{stroke:var(--pf-uni2);stroke-width:1;stroke-dasharray:3 3;opacity:.8}
 .sl-vg{gap:10px}
-.sl-v{display:grid;grid-template-columns:52px minmax(0,1fr) auto 58px;align-items:center;gap:10px;font-size:14px}
+.sl-v{display:grid;grid-template-columns:48px minmax(0,1fr) 70px 54px;align-items:center;gap:10px;font-size:14px}
 .sl-v span:first-child{color:var(--c);font-weight:600}
 .sl-vb{position:relative;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .sl-vb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 50%,transparent)}
 .sl-vb em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
-.sl-v b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
-.sl-v small{color:var(--muted);font-size:12px;text-align:right}
+.sl-v b{font-family:var(--mono);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.sl-v small{color:var(--muted);font-family:var(--mono);font-size:11.5px;text-align:right}
 /* Seiten anpassen (v257): Blöcke, Wackeln, „–“ zum Ausblenden, Leiste mit „Fertig“ */
 .blk.wrap{display:contents}
 .blk[hidden]{display:none!important}
@@ -610,13 +610,13 @@ body.bearb .view .blk .blk,body.bearb .view .blk .bb-x{pointer-events:auto}
 @media (prefers-reduced-motion:no-preference){body.bearb .view .blk:not(.zieht):not(.nw){animation:wackel .32s ease-in-out infinite}body.bearb .view .blk:nth-child(2n){animation-delay:-.16s}}
 .blk.zieht{z-index:6;opacity:.92}
 /* seine Wahl B (10.12.): rotes „–“ oben rechts, jeder Block gestrichelt umrandet */
-body.bearb .view .blk:not(.nw){outline:1.5px dashed var(--mid);outline-offset:5px;border-radius:16px}
-.bb-x{position:absolute;top:-7px;right:-7px;z-index:7;width:24px;height:24px;border-radius:50%;background:var(--danger);box-shadow:var(--rand-s);display:grid;place-items:center;cursor:pointer}
+body.bearb .view .blk:not(.nw){outline:1.5px dashed var(--mid);outline-offset:2px;border-radius:16px}
+.bb-x{position:absolute;top:-9px;right:-9px;z-index:7;width:22px;height:22px;border-radius:50%;background:var(--danger);box-shadow:var(--rand-s);display:grid;place-items:center;cursor:pointer}
 .bb-x::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--bg)}
 body.bearb .nw{padding-left:34px}
 .nw > .bb-x{top:50%;margin-top:-12px;left:0;right:auto}
 body.bearb .view .ovs.blk{padding-top:26px}   /* Platz für das „–“ der ganzen Übersicht über dem der ersten Karte */
-#bb-bar{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:6px 6px 6px 16px;border-radius:22px;background:var(--glass);box-shadow:var(--rand-a);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);font-size:14px;font-weight:600;white-space:nowrap}
+#bb-bar{position:fixed;z-index:40;right:12px;top:calc(env(safe-area-inset-top) + 8px);display:flex;align-items:center;gap:12px;padding:5px 5px 5px 14px;border-radius:22px;background:var(--surface);box-shadow:var(--rand-a);font-size:14px;font-weight:600;white-space:nowrap}
 #bb-bar[hidden]{display:none}
 #bb-bar button{border:0;border-radius:16px;padding:7px 14px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700}
 .bb-weg .entries{margin:0}
@@ -8238,7 +8238,7 @@ function slStapel(tag) {
   const pts = [];
   l.forEach(d => { const x = T.kp[d], cx = L + (slDn(d) - a + 0.5) * slot, w = slot * 0.62; let u = 0, b = '';
     [3, 2, 1, 0].forEach(p => { const m = x[['pw', 'pr', 'pk', 'pt'][p]] / 60; if (m <= 0) return; b += '<rect class="ph-g' + p + '" x="' + f(cx - w / 2) + '" y="' + f(Y(u + m)) + '" width="' + f(w) + '" height="' + f(Y(u) - Y(u + m)) + '"/>'; u += m; });
-    g += '<g class="sl-b' + (d === tag ? ' hier' : '') + '" data-bx="' + (Math.round(cx * 10) / 10) + '">' + b + '</g>'; pts.push([cx, Y(u), DF_SHORT.format(parseKey(d)) + ' · ' + slHM(x.pr + x.pk + x.pt) + ' h']); });   // geschlafen ohne Wach wie überall
+    g += '<g class="sl-b' + (d === tag ? ' hier' : '') + '" data-bx="' + (Math.round(cx * 10) / 10) + '">' + b + '</g>'; pts.push([cx, Y(u), DF_SHORT.format(parseKey(d)) + ' · ' + slHM(x.pr + x.pk + x.pt) + ' Std']); });   // geschlafen ohne Wach wie überall
   g += '<text x="' + L + '" y="' + (VH - 6) + '">' + DF_SHORT.format(addDays(parseKey(tag), -29)) + '</text><text x="' + (VW - R) + '" y="' + (VH - 6) + '" text-anchor="end">' + DF_SHORT.format(parseKey(tag)) + '</text>';
   return '<div class="card chart"><svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Schlafphasen der letzten 30 Tage"' + scrubAttr(pts, 'balken sl-svg') + '>' + g + '</svg></div>';
 }
@@ -8262,16 +8262,16 @@ function slRhythmus(tag) {
 function slDauer(tag) {
   const l = slNaechte(tag); if (l.length < 2) return '';
   const v = l.filter(d => d < tag).map(d => slMin(T.kp[d]) / 60), m = v.length >= 7 ? schnitt(v) : null, sd = m != null ? Math.max(0.5, Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1))) : 0;
-  const w = { k: 'sl', n: 'Schlaf', u: 'h', d: 1, f: 'uni' }, ab = keyOf(addDays(parseKey(tag), -29));
-  return '<div class="card chart nk-card">' + nSVG(l.map(d => [slDn(d), slMin(T.kp[d]) / 60, DF_SHORT.format(parseKey(d)) + ' · ' + slHM(slMin(T.kp[d])) + ' h']), m != null ? [m - sd, m + sd] : null, [], w,
+  const w = { k: 'sl', n: 'Schlaf', u: 'Std', d: 1, f: 'uni' }, ab = keyOf(addDays(parseKey(tag), -29));
+  return '<div class="card chart nk-card">' + nSVG(l.map(d => [slDn(d), slMin(T.kp[d]) / 60, DF_SHORT.format(parseKey(d)) + ' · ' + slHM(slMin(T.kp[d])) + ' Std']), m != null ? [m - sd, m + sd] : null, [], w,
     [[slDn(ab), DF_SHORT.format(parseKey(ab))], [slDn(tag), DF_SHORT.format(parseKey(tag))]], l[l.length - 1] === tag ? l.length - 1 : -1, [slDn(ab), slDn(tag)], true) + '</div>';
 }
 /* Kacheln der Nacht: Zeiten und Dauer mit dem eigenen Schnitt darunter; aus den Stücken dazu, wie oft wach und das längste Tief */
 function slKacheln(tag) {
   const x = T.kp[tag], sn = slSchnitt(tag), st = slStuecke(tag), o = (v, f, t) => v != null ? '<em>Ø ' + (t || '') + f(v) + '</em>' : '';
-  return '<div class="figs">' + fig(nUhr(x.na), '', 'Eingeschlafen' + o(sn.bett, slUhr)) + fig(nUhr(x.nb), '', 'Aufgewacht' + o(sn.auf, slUhr)) + fig(slHM(slMin(x)), 'h', 'Schlaf' + o(sn.dauer, slHM)) + '</div>' +
+  return '<div class="figs">' + fig(nUhr(x.na), '', 'Eingeschlafen' + o(sn.bett, slUhr)) + fig(nUhr(x.nb), '', 'Aufgewacht' + o(sn.auf, slUhr)) + fig(slHM(slMin(x)), 'Std', 'Schlaf' + o(sn.dauer, slHM)) + '</div>' +
     ((e, g) => e != null || g != null ? '<div class="figs">' + (e != null ? fig(String(e), '%', 'Effizienz' + o(sl7(slEff, tag), v => v + ' %', '7 Tage ')) : '') + (g != null ? fig(String(g), '', 'Regelmäßigkeit' + o(sl7(slReg, tag), String, '7 Tage ')) : '') + '</div>' : '')(slEff(tag), slReg(tag)) +
-    (st ? '<div class="figs">' + fig(String(st.wach), 'mal', 'Wach gewesen') + fig(slHM(st.tief), 'h', 'Längstes Tief') + '</div>' : '');
+    (st ? '<div class="figs">' + fig(String(st.wach), 'mal', 'Wach gewesen') + fig(slHM(st.tief), 'Std', 'Längstes Tief') + '</div>' : '');
 }
 /* Effizienz und Regelmäßigkeit (v257, sein Wort 10.12.: „Regelmäßigkeit und Effizienz mit Schnitt und Tageswert“). Effizienz = geschlafen / Zeit von Einschlafen bis Aufwachen.
    Regelmäßigkeit der Nacht = 100 minus die mittlere Abweichung von Einschlaf- und Aufwachzeit zum Schnitt der 7 Nächte davor (3 Stunden = 0), ab 3 Nächten davor.
@@ -8293,11 +8293,15 @@ function slStat(tag) {
 }
 /* Phasen dieser Nacht neben dem eigenen Schnitt: Balken für die Nacht, Strich für den Schnitt */
 function slVergleich(tag) {
-  const x = T.kp[tag], sn = slSchnitt(tag), k = ['pt', 'pr', 'pk', 'pw'], ps = [3, 1, 2, 0];
-  if (!k.every(q => typeof x[q] === 'number')) return '';
-  const max = Math.max.apply(null, k.map((q, i) => Math.max(x[q], sn.p ? sn.p[ps[i]] || 0 : 0))) * 1.08;
-  return '<div class="card sl-vg">' + k.map((q, i) => { const p = ps[i], v = x[q], m = sn.p ? sn.p[p] : null;
-    return '<div class="sl-v" style="--c:var(--ph' + p + ')"><span>' + PH[p] + '</span><span class="sl-vb"><i style="width:' + (v / max * 100).toFixed(1) + '%"></i>' + (m != null ? '<em style="left:' + (m / max * 100).toFixed(1) + '%"></em>' : '') + '</span><b>' + slHM(v) + '</b><small>' + (m != null ? 'Ø ' + slHM(m) : '') + '</small></div>'; }).join('') + '</div>';
+  const x = T.kp[tag], sn = slSchnitt(tag), ps = [3, 1, 2, 0], k = NK[tag], st = k && k !== 'lädt' && Array.isArray(k.ph) && k.ph.length ? k.ph : null;
+  let m = ['pw', 'pr', 'pk', 'pt'].map(q => x[q]);
+  if (st) { m = [0, 0, 0, 0]; st.forEach(q => { m[q[2]] += (q[1] - q[0]) / 6e4; }); }   // dieselben Minuten wie die Phasen darüber
+  else if (m.some(v => typeof v !== 'number')) return '';
+  const max = Math.max.apply(null, ps.map(p => Math.max(m[p], sn.p && sn.p[p] || 0))) * 1.08 || 1;
+  /* Die Dauer steht schon in den Phasen darüber: hier nur Balken, Strich für den Ø und die Abweichung (v257, Sichtprüfung: nichts doppelt) */
+  const ab = d => { d = Math.round(d); const a = Math.abs(d); return (d > 0 ? '+' : d < 0 ? '−' : '±') + (a >= 60 ? Math.floor(a / 60) + ':' + pad(a % 60) + ' h' : a + ' min'); };
+  return '<div class="card sl-vg">' + ps.map(p => { const v = m[p], q = sn.p ? sn.p[p] : null;
+    return '<div class="sl-v" style="--c:var(--ph' + p + ')"><span>' + PH[p] + '</span><span class="sl-vb"><i style="width:' + (v / max * 100).toFixed(1) + '%"></i>' + (q != null ? '<em style="left:' + (q / max * 100).toFixed(1) + '%"></em>' : '') + '</span><b>' + (q != null ? ab(v - q) : '') + '</b><small>' + (q != null ? 'Ø ' + slHM(q) : '') + '</small></div>'; }).join('') + '</div>';
 }
 /* Zwei Seiten (sein Wort 10.12.: „A, Phasen im Vergleich dazu, letzte 30 Tage als extra Knopf oder beim Tipp auf Schlafphasen“): die Nacht, dahinter „Letzte 30 Tage“ mit „‹ Schlaf“ zurück */
 const SL30 = '<button type="button" class="sec-a" data-sl="30">30 Tage' + CHEV(1).replace('<svg ', '<svg style="width:9px;height:9px;margin-left:-1px" ') + '</button>';
@@ -8308,9 +8312,9 @@ function paintSchlaf() {
   let h = slSeite ? '' : '<p class="note ng-sub">' + nTitel(tag) + ' · ' + nUhr(x.na) + '–' + nUhr(x.nb) + '</p>';
   if (slSeite) {
     const s = slStat(tag), p = s.p;
-    h += secHTML('Schlafphasen') + slStapel(tag) + (p[3] != null ? fs(fig(slHM(p[3]), 'h', 'Ø Tief'), fig(slHM(p[1]), 'h', 'Ø REM'), fig(slHM(p[0]), 'h', 'Ø Wach')) : '') +
-      secHTML('Rhythmus') + slRhythmus(tag) + fs(fig(o(s.bett, slUhr), '', 'Ø Eingeschlafen'), fig(o(s.auf, slUhr), '', 'Ø Aufgewacht'), s.streu != null ? fig('±' + Math.round(s.streu), 'min', 'Schwankung') : '') +
-      secHTML('Dauer') + slDauer(tag) + fs(fig(o(s.dauer, slHM), 'h', 'Ø Schlaf'), fig(o(s.kurz, slHM), 'h', 'Kürzeste'), fig(o(s.lang, slHM), 'h', 'Längste')) +
+    h += secHTML('Schlafphasen', p[3] != null ? 'Ø 30 Tage' : '') + slStapel(tag) + (p[3] != null ? fs(fig(slHM(p[3]), 'Std', 'Tief'), fig(slHM(p[1]), 'Std', 'REM'), fig(slHM(p[0]), 'Std', 'Wach')) : '') +
+      secHTML('Rhythmus', 'Ø 30 Tage') + slRhythmus(tag) + fs(fig(o(s.bett, slUhr), '', 'Eingeschlafen'), fig(o(s.auf, slUhr), '', 'Aufgewacht'), s.streu != null ? fig('±' + Math.round(s.streu), 'min', 'Schwankung') : '') +
+      secHTML('Dauer') + slDauer(tag) + fs(fig(o(s.dauer, slHM), 'Std', 'Ø Schlaf'), fig(o(s.kurz, slHM), 'Std', 'Kürzeste'), fig(o(s.lang, slHM), 'Std', 'Längste')) +
       ((e, g) => e != null || g != null ? fs(e != null ? fig(String(e), '%', 'Ø Effizienz') : '', g != null ? fig(String(g), '', 'Ø Regelmäßigkeit') : '', '') : '')(sl30(slEff, tag), sl30(slReg, tag));
   } else {
     const ph = phasenHTML(tag, true), vg = slVergleich(tag);
