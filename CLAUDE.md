@@ -1,4 +1,4 @@
-# Track. – Projektwissen (App-Stand v259)
+# Track. – Projektwissen (App-Stand v260)
 
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand und Log dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
 
@@ -21,7 +21,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 
 ## Projekt
 - „Track.“ (mit Punkt): persönliche All-in-one-App für ihn selbst auf dem iPhone, clean, alltagstauglich; sie soll Fortschritt sichtbar machen, nicht nur Daten sammeln. Oberfläche und Kommentare auf Deutsch.
-- Eine Datei `index.html` (CSS im `<style>`, Blätter als `<dialog>`, JavaScript als eine IIFE), kein Build, keine Abhängigkeiten, kein Server, kein Konto; lädt nichts von fremden Servern. PWA mit `sw.js` (Cache-Name `takt-vN`) und Manifest. Daten nur in `localStorage` auf dem Gerät, deshalb ist die Sicherung wichtig.
+- Eine Datei `index.html` (CSS im `<style>`, Blätter als `<dialog>`, JavaScript als eine IIFE), kein Build, keine Abhängigkeiten, kein Konto; lädt nichts von fremden Servern außer seinem eigenen (Abschnitt „Server“, `PLAN-SERVER.md`). PWA mit `sw.js` (Cache-Name `takt-vN`) und Manifest. Die Daten liegen in `localStorage` auf dem Gerät, der Server bekommt nur Kopien; deshalb ist die Sicherung wichtig.
 - Auslieferung: GitHub Pages aus `main`, https://aiwarrior666.github.io/Track./
 - Die iPhone-App (`ios/`, Swift, Widgets, Aktionen) zeigt `index.html` an und holt neue Versionen von selbst von Pages, sobald die Nummer in `<span class="ver">` höher ist. Der Inhalt wird nicht in Swift neu geschrieben; eine neue Installation braucht es nur für Änderungen unter `ios/`.
 - Bereiche und Kennungen: `heute`, `routinen` (Oberfläche „Planer“: Notizen, Arbeit, Uni), `gewicht`, `haushalt` („Finanzen“, nur das Haushaltsbuch), `training` („Gym“, im Code `kraft`, und „Cardio“). Interne Kennungen behalten den alten Namen (`takt.v1`, `takt.backup`, Cache `takt-vN`, `app: 'takt'`, `#routinen`): Umbenennen macht seine Daten, alte Sicherungen und Tests unbrauchbar.
@@ -64,7 +64,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 
 ## Veröffentlichen
 - Zu Beginn prüfen, dass der Arbeitsordner auf dem Stand von `main` ist (`git fetch origin main`); sonst zuerst `main` holen.
-- Bei jeder Änderung an `index.html` gemeinsam hochzählen: Cache-Name in `sw.js` (`takt-v258` → `takt-v259`), `<span class="ver">v258</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in der Überschrift dieser Datei. Die Stelle mit `ver` bleibt Zeichen für Zeichen so (keine weitere Klasse, kein Leerzeichen): Daran erkennt die iPhone-App eine neuere Fassung. Reine Änderungen an Markdown-Dateien brauchen keine neue Version.
+- Bei jeder Änderung an `index.html` gemeinsam hochzählen: Cache-Name in `sw.js` (`takt-v259` → `takt-v260`), `<span class="ver">v259</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in der Überschrift dieser Datei. Die Stelle mit `ver` bleibt Zeichen für Zeichen so (keine weitere Klasse, kein Leerzeichen): Daran erkennt die iPhone-App eine neuere Fassung. Reine Änderungen an Markdown-Dateien brauchen keine neue Version.
 - Direkt vor dem Hochzählen noch einmal `git fetch origin main` und die Nummer dort ansehen: Parallele Sitzungen haben schon dieselbe Nummer zweimal vergeben, dann holt sich das iPhone die zweite Fassung nie (Audit 3.12.).
 - Was nach `main` geht, landet auf seinem Handy. Veröffentlichen nach `main` ist dauerhaft erlaubt: alles Neue ohne Nachfrage am Ende eines Pakets (siehe „In Paketen arbeiten“), sobald es fertig und getestet ist; reine Änderungen an den Projektdateien jederzeit. Ausnahme: „erstmal nur merken“. Andere Freigaben gelten nur für die laufende Sitzung.
 - Nach dem Hochladen einmal rund 45 Sekunden warten, dann einmal prüfen: `node tests/live.js`, oder über GitHub, dass der Lauf „pages build and deployment“ für den Commit erfolgreich war. Erst dann die Version nennen.

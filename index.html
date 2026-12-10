@@ -2086,7 +2086,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v259</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v260</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -6379,7 +6379,7 @@ function lpEinstHTML() {
   /* v240: Derselbe Schlüssel lädt ab der iPhone-App 3.5 Track. für Claude hoch und holt seinen Plan; darum heißt die Reihe jetzt „Server“ */
   const sv = svStatus();
   return secHTML('Server' + INFO('lp')) + '<p class="note" id="info-lp" hidden>Der To-do-Tracker (bisher Lernuhr) legt seinen Plan von heute auf deinen Server. Die App holt ihn bei jedem Öffnen: Uni zählt die Aufgaben aller Fächer außer der Doktorarbeit, Promotion die der Doktorarbeit, dazu jeweils Notizen, die du im Blatt der Notiz Uni oder Promotion zuordnest und deren Deadline erreicht ist. Ohne Plan für heute hakst du sie von Hand ab.' +
-    (hInfo.server ? ' Beim Verlassen der App lädt sie deinen Tag und die Verläufe von Gym, Laufen und Körper für Claude hoch (ohne Finanzen). Einen Plan, den Claude dir im Chat macht, holt sie als Notizen mit dem Funken.' : '') + '</p>' +
+    (hInfo.server ? ' Beim Verlassen der App lädt sie deinen Tag und die Verläufe von Gym, Laufen und Körper für Claude hoch; Finanzen nur in der täglichen Sicherung. Einen Plan, den Claude dir im Chat macht, holt sie als Notizen mit dem Funken.' : '') + '</p>' +
     '<div class="card es-start"><p class="note" id="es-lps">' + esc(lpStatus()) + '</p>' + (sv ? '<p class="note" id="es-svs">' + esc(sv) + '</p>' : '') +
     (lp.v ? '<button type="button" class="ghost danger" data-h="lpaus">Trennen</button>'
       : '<label class="fld" for="es-lpk"><span>Schlüssel deines Servers (aus „Passwörter“)</span><input id="es-lpk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="einfügen"></label>' +
