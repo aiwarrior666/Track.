@@ -21,7 +21,7 @@ lauf(async () => {
 
   // --- Umschalter; Notizen ohne Ordner ---
   const subs = await page.evaluate(() => { const b = [...document.querySelectorAll('#r-subs [data-r="sub"]')]; return b.map(x => x.textContent).join(' | ') + ' · Reihen: ' + new Set(b.map(x => Math.round(x.getBoundingClientRect().top))).size + ' · rechts: ' + (b[b.length - 1].getBoundingClientRect().right <= innerWidth - 16); });
-  P.ok('Umschalter: Notizen, Arbeit, Uni in einer Reihe (390 px)', subs === 'Notizen | Arbeit | Uni · Reihen: 1 · rechts: true', subs);
+  P.ok('Umschalter: Notizen, Woche, Arbeit, Uni in einer Reihe (390 px)', subs === 'Notizen | Woche | Arbeit | Uni · Reihen: 1 · rechts: true', subs);
   await teil('note');
   // Ordner gibt es seit v77 nicht mehr: keine Reihe, beide Notizen in einer Liste. Was gespeichert war (eigener Ordner „arbeit“, Feld f der Notizen), bleibt unverändert im Speicher.
   const g0 = (await gespeichert(page)).N;
@@ -115,7 +115,7 @@ lauf(async () => {
   P.ok('320 px: nichts steht seitlich hinaus (Uni)', !quer);
   const sub320 = await page.evaluate(() => { const b = [...document.querySelectorAll('#r-subs [data-r="sub"]')]; return b.every(x => x.getBoundingClientRect().right <= innerWidth - 16) && new Set(b.map(x => Math.round(x.getBoundingClientRect().top))).size === 1; });
   // drei Teile (seit v75 ohne „Routinen“): Der letzte endet bei 186 px, der Rand liegt bei 320 − 16 = 304 px
-  P.ok('320 px: die drei Umschalter stehen in einer Reihe, nichts ragt hinaus', sub320);
+  P.ok('320 px: die vier Umschalter stehen in einer Reihe, nichts ragt hinaus', sub320);
   await teil('work');
   const quer2 = await page.evaluate(() => { const s = document.querySelector('#scroll'); return s.scrollWidth > s.clientWidth || [...document.querySelectorAll('#n-main *')].some(e => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 0.5); });
   P.ok('320 px: nichts steht seitlich hinaus (Arbeit)', !quer2);
