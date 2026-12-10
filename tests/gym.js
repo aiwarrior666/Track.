@@ -1,9 +1,9 @@
 // Gym: Recap für Monat und Jahr, Verbesserung gesamt und je Übung, laufendes Training mit „Letztes Mal“.
 // Kleiner, von Hand nachgerechneter Datensatz: eine Übung, fünf Einheiten im Vormonat, eine heute.
 const { APP, oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, monat, pad, nachOben, zahlWahl, einstellungen, einstSeite, einstZeilen } = require('./lib');
-/* Soll nach seiner Vorgabe vom 4.12. (v214), hier unabhängig von der App gerechnet: e1RM je Satz = Mittel aus Epley und Brzycki, Einheitswert = Schnitt der Sätze,
+/* Soll nach seiner Vorgabe vom 4.12. (v214), hier unabhängig von der App gerechnet: e1RM je Satz nach Epley (seit v258, vorher Mittel aus Epley und Brzycki), Einheitswert = Schnitt der Sätze,
    Stand am Tag t = Schnitt der Einheitswerte von t und den 29 Tagen davor. Die Sollwerte hängen deshalb vom Kalendertag ab und werden aus den Daten gerechnet. */
-const e1 = (g, w) => (g * (1 + w / 30) + g * 36 / (37 - w)) / 2;
+const e1 = (g, w) => g * (1 + w / 30);
 const einW = sets => sets.reduce((a, q) => a + e1(q[0], q[1]), 0) / sets.length;
 const tagVor = (t, n) => { const q = t.split('-').map(Number), d = new Date(q[0], q[1] - 1, q[2] - n, 12); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const standAm = (log, id, t) => { const v = Object.keys(log).filter(d => d >= tagVor(t, 29) && d <= t && log[d][id]).map(d => einW(log[d][id])); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
@@ -20,10 +20,10 @@ const blattZu = pg => pg.evaluate(() => document.querySelectorAll('dialog[open]'
 
 lauf(async () => {
   const P = pruefer('Gym'), vm = monat(1), heute = tag();
-  /* Vormonat: 35×10, 37,5×10, 40×8, 40×10, 40×10 (je drei gleiche Sätze). Einheitswerte (e1RM, v214): 46,67; 50; 50,16; 53,33; 53,33 → Monatswert = Stand am Monatsende 50,7
+  /* Vormonat: 35×10, 37,5×10, 40×8, 40×10, 40×10 (je drei gleiche Sätze). Einheitswerte (e1RM nach Epley, v258): 46,67; 50; 50,67; 53,33; 53,33 → Monatswert = Stand am Monatsende 50,8
      (das Fenster von 30 Tagen fasst alle fünf), erster Monat: keine Verbesserung, Niveau 100 %.
-     Heute 44×10, 44×9, 44×8 → Einheitswert 56,91. Laufender Monat = Stand heute: Schnitt der Einheiten der letzten 30 Tage, je nach Kalendertag mit mehr oder weniger Einheiten
-     des Vormonats (am 4.: alle fünf → 51,7, +2,0 %). Immer über 50,7, also immer Rekordmonat. */
+     Heute 44×10, 44×9, 44×8 → Einheitswert 57,2. Laufender Monat = Stand heute: Schnitt der Einheiten der letzten 30 Tage, je nach Kalendertag mit mehr oder weniger Einheiten
+     des Vormonats (am 4.: alle fünf → 51,9, +2,1 %). Immer über 50,8, also immer Rekordmonat. */
   const K = { ex: { a: { n: 'Rudern' } }, log: {}, plans: { p: { n: 'Torso', items: [{ id: 'a', sets: 3 }] } }, meta: {}, live: null };
   /* Dauer und Plan (K.meta), gebraucht für die Prüfungen zum Verschieben: Die Einheit vom 5. ist von Hand eingetragen (keine Angaben), die vom 15. dauerte 25 Minuten,
      die übrigen 30. Am 27. liegen Angaben ohne Einheit, wie sie der Fehler vor dieser Korrektur hinterließ. */
@@ -174,7 +174,7 @@ lauf(async () => {
   await blattZu(q); await q.click('#v-training [data-k="start"][aria-label^="Probe"]'); await q.waitForTimeout(300);
   const saetze = () => q.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
   P.ok('Vorgabe, alle Sätze am Ziel: ein Schritt mehr Gewicht mit 7 Wiederholungen', (await saetze()) === '42,5×7 42,5×7 42,5×7', await saetze());
-  P.ok('Spalte 1RM: 51,7 je Satz (42,5 × 7: Epley 52,42, Brzycki 51, Mittel 51,71; v214)', (await text(q, '#l-items .lx > .lt .rm')) === '51,7 | 51,7 | 51,7', await text(q, '#l-items .lx > .lt .rm'));
+  P.ok('Spalte 1RM: 52,4 je Satz (42,5 × 7 nach Epley 52,42; v258)', (await text(q, '#l-items .lx > .lt .rm')) === '52,4 | 52,4 | 52,4', await text(q, '#l-items .lx > .lt .rm'));
   P.ok('keine Eingabefelder mehr bei den Sätzen: Die Tastatur des iPhones bleibt zu', await q.evaluate(() => !document.querySelector('#l-items input, #zsheet input')));
   await q.click('#l-tabs .lx-tab:has-text("Stufen")');
   P.ok('Vorgabe unter dem Ziel: je Satz eine Wiederholung mehr bei gleichem Gewicht', (await saetze()) === '55×6 50×8 50×7', await saetze());
@@ -324,8 +324,8 @@ lauf(async () => {
 
   // --- Übungen mit dem eigenen Körper, Name der Einheit, fest eingebaute Trainings (v89) ---
   /* Dips und Klimmzüge tragen bw (Übung mit Körpergewicht). Seit v214 rechnen sie mit Zusatzgewicht plus festen 90 kg (sein Wort 4.12.); das eingetragene Gewicht (hier 70) zählt nicht.
-     Dips: vor 10 Tagen +10 kg × 11 (100 × 11 = 137,56), heute +15 kg × 11 (105 × 11 = 144,44) → +5,0 % und Rekord.
-     Klimmzüge: vor 10 Tagen +10 kg × 9 (100 × 9 = 129,29), heute ohne Zusatzgewicht × 12 (90 × 12 = 127,8) → −1,1 %, vergleichbar.
+     Dips: vor 10 Tagen +10 kg × 11 (100 × 11 = 136,67), heute +15 kg × 11 (105 × 11 = 143,5) → +5,0 % und Rekord.
+     Klimmzüge: vor 10 Tagen +10 kg × 9 (100 × 9 = 130), heute ohne Zusatzgewicht × 12 (90 × 12 = 126) → −3,1 %, vergleichbar.
      Vorgabe Dips (Bereich 6–10 über z: 10, heute 11 geschafft; Schritt 5 kg, weil +10 und +15 vorkamen): +20 kg, Wdh am unteren Ende: 6.
      Die Einheit von heute hat keinen Plan, aber einen Namen („Pull A“): Er steht in der Liste wie sonst der Plan. */
   const K5 = { ex: { d: { n: 'Dips', bw: 1, z: 10 }, k: { n: 'Klimmzüge', bw: 1 } }, log: { [tag(10)]: { d: [[10, 11]], k: [[10, 9]] }, [heute]: { d: [[15, 11]], k: [[0, 12]] } },
@@ -336,11 +336,11 @@ lauf(async () => {
   await uebAuf(t); await t.click('#osheet [data-fold="uebungenAlt"]');   // Klimmzüge stehen in keinem Plan: seit v99 hinter „Weitere Übungen“
   const blattVon = async name => { await t.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await t.waitForTimeout(150); const x = [await text(t, '#x-stats .fig'), await text(t, '#x-recap .lastx:first-child .note'), await text(t, '#x-recap .lastx:first-child .lt-r')].join(' # '); await t.click('#xs-close'); return x; };
   const dipsK = await blattVon('Dips'), klimm = await blattVon('Klimmzüge');
-  P.ok('Dips mit festen 90 kg: Zusatzgewicht 15 kg, 1RM 144,4, „+5,0 %“ (144,44 ÷ 137,56), „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('144,4kg 1RM max') && dipsK.includes('Pull A +5,0 %') && !dipsK.includes('Satz besser') && dipsK.endsWith('1 15 11 144,4'), dipsK);
-  P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−1,1 %“ (127,8 ÷ 129,29) (seit v217 ohne „1 Satz schwächer“)', klimm === '10kg Zusatzgewicht | 129,3kg 1RM max | 2 Einheiten # Heute · Pull A −1,1 % # 1 – 12 127,8', klimm);
+  P.ok('Dips mit festen 90 kg: Zusatzgewicht 15 kg, 1RM 143,5 nach Epley (105 × 11), „+5,0 %“, „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('143,5kg 1RM max') && dipsK.includes('Pull A +5,0 %') && !dipsK.includes('Satz besser') && dipsK.endsWith('1 15 11 143,5'), dipsK);
+  P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−3,1 %“ (90 × 12 = 126 ÷ 100 × 9 = 130, Epley) (seit v217 ohne „1 Satz schwächer“)', klimm === '10kg Zusatzgewicht | 130kg 1RM max | 2 Einheiten # Heute · Pull A −3,1 % # 1 – 12 126', klimm);
   await blattZu(t); await t.click('#v-training [data-k=\"start\"]'); await t.waitForTimeout(300);
   const v5 = await t.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [...z.children].slice(1, 4).map(c => c.textContent).join('×')).join(' '));
-  P.ok('Vorgabe weiter ohne Körpergewicht: oben angekommen +5 kg, Wdh am unteren Ende (6–10): 20 × 6; die Spalte 1RM mit 90 kg (110 × 6 = 129,9)', v5 === '20×6×129,9', v5);
+  P.ok('Vorgabe weiter ohne Körpergewicht: oben angekommen +5 kg, Wdh am unteren Ende (6–10): 20 × 6; die Spalte 1RM mit 90 kg (110 × 6 = 132)', v5 === '20×6×132', v5);
   await t.click('#l-del'); await t.click('#l-del'); await b5.browser.close();
 
   /* Seine Pläne stehen fest in der App (Block start-gym) und kommen beim ersten Start von selbst. Seit v112 ohne die alten Einheiten (sein Neuanfang ab Montag, 23.11.2026):
@@ -1013,7 +1013,7 @@ lauf(async () => {
   await bereich(ab, 'training'); await ab.click('#v-training .subtabs [data-v="kraft"]'); await ab.waitForTimeout(200);
   await uebAuf(ab); await ab.click('#osheet [data-k="ex"]:has-text("Bankdrücken")'); await ab.waitForTimeout(200);
   const abX = await text(ab, '#xsheet');
-  P.ok('altes „Statistik ab“: auch der 18.11. zählt (100 kg Höchstgewicht, 1RM 142,0, 2 Einheiten)', abX.includes('100kg Höchstgewicht') && abX.includes('142kg 1RM max') && abX.includes('2 Einheiten'), abX.slice(0, 300));
+  P.ok('altes „Statistik ab“: auch der 18.11. zählt (100 kg Höchstgewicht, 1RM 140 = 100 × 12, 2 Einheiten)', abX.includes('100kg Höchstgewicht') && abX.includes('140kg 1RM max') && abX.includes('2 Einheiten'), abX.slice(0, 300));
   await o20.browser.close();
   /* v148: Name des ganzen Plans (sein Wort: „Name des Gym-Plans änderbar“) und die Leiste „Übungen | Einheiten“ (immer nur ein Teil offen) */
   const o22 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { a: { n: 'Rudern' } }, log: { [tag(0)]: { a: [[60, 10]] } }, plans: { p: { n: 'Torso', items: [{ id: 'a', sets: 3 }], o: 1 } }, meta: {}, live: null } } }), pn = o22.page;
@@ -1054,7 +1054,7 @@ lauf(async () => {
   const sv = await gs.page.$$eval('#x-recap .lastx .note b', l => l.map(b => b.textContent + ':' + b.className).join(' | '));
   /* v214: vorne der Einheitswert (Schnitt der Sätze ohne Dropsatz) gegen die Einheit davor. 4.11. (110,05 + 100,32 + 97,33) ÷ 3 = 102,57; 11.11. mit 80×9 (103,43) = 103,60 → +1,0 %;
      18.11. (103,46 + 100,32 + 97,33) ÷ 3 = 100,37 → −3,1 %; 25.11. gleich; 4.11. „Erste Einheit“ */
-  P.ok('Verlauf: 25.11. gleich (ohne Text), 18.11. „−3,1 %“, 11.11. „+1,0 %“, 4.11. „Erste Einheit“; kein „Sätze besser“ mehr (v217)', sv === '−3,1 %:down | +1,0 %:up | Erste Einheit:', sv);
+  P.ok('Verlauf: 25.11. gleich (ohne Text), 18.11. „−2,4 %“, 11.11. „+0,9 %“ (Epley, v258), 4.11. „Erste Einheit“; kein „Sätze besser“ mehr (v217)', sv === '−2,4 %:down | +0,9 %:up | Erste Einheit:', sv);
   /* v200, hinter jedem Satz gegen denselben Satz der Einheit davor: 18.11. Satz 1 82,5×8 (104,5) gegen 80×11 (109,33) = −4,4 %, Satz 2 80×8 gegen 80×9 = 1,2667 ÷ 1,3 = −2,6 %,
      Satz 3 gleich, der Dropsatz ohne Angabe; 11.11. Satz 2 80×9 gegen 80×8 = 1,3 ÷ 1,2667 = +2,6 %; Schnitt (−4,42 − 2,56 + 0) ÷ 3 = −2,3 % wie oben. Die erste Einheit (4.11.) hat keinen Vergleich. */
   // seit v202 ohne Prozent: das 1RM grün (up), rot (down) oder ohne Farbe (gleich, Dropsatz, kein Vergleich)
@@ -1068,7 +1068,7 @@ lauf(async () => {
   const e10 = (await gespeichert(gs.page)).E.rm;
   await gs.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(gs.page, 'training'); await gs.page.click('#v-training h2.sec [data-k="ordnen"]'); await gs.page.click('#osheet [data-k="ex"]:has-text("Bank")'); await gs.page.waitForTimeout(200);
   const nachher = await kopfWert();
-  P.ok('Kennwert umstellbar: 1RM 110,1 → 10RM 82,5, gespeichert', vorher === '#kgWdh1RM|110,1' && nachher === '#kgWdh10RM|82,5' && e10 === 10, [vorher, nachher, e10].join(' / '));
+  P.ok('Kennwert umstellbar: 1RM 109,3 (82 × 10) → 10RM 82, gespeichert', vorher === '#kgWdh1RM|109,3' && nachher === '#kgWdh10RM|82' && e10 === 10, [vorher, nachher, e10].join(' / '));
   await gs.browser.close();
   /* Satz für Satz am 10RM (v191, sein Wort): 80×12, 80×12 → 85×8, 80×12: Satz 1 fällt am 10RM (112 → 107,7, −3,8 %), Satz 2 gleich → −1,9 %.
      Die Regel von v190 (mehr Gewicht zählt mindestens um dessen Anteil) hat er verworfen. */
@@ -1112,8 +1112,8 @@ lauf(async () => {
   const da = await pa.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
   P.ok('Dips ohne Zusatzgewicht, 14 Wdh: Satz 2 mit einem Schritt Zusatzgewicht und 7 Wdh', /^–?×14 \d+(,\d+)?×7$/.test(da) && !da.endsWith('×1'), da);
   await ga.browser.close();
-  /* Seine Testwerte vom 4.12. (v214), 80 kg: 8 Wdh = 100,32, 10 = 106,67, 12 = 113,60; Einheit 12/10/8 = 106,86; 12/11/9 = 109,03 (+2,0 %); 13/11/9 = 110,27 (+3,2 % gegen die erste,
-     +1,1 % gegen die davor). Stand am 15.9. = Schnitt der drei Einheiten = 108,72. */
+  /* Seine Testwerte vom 4.12. (v214), seit v258 nach Epley, 80 kg: 8 Wdh = 101,33, 10 = 106,67, 12 = 112; Einheit 12/10/8 = 106,67; 12/11/9 = 108,44 (+1,7 %); 13/11/9 = 109,33 (+2,5 % gegen die erste,
+     +0,8 % gegen die davor). Stand am 15.9. = Schnitt der drei Einheiten = 108,15. */
   const KE = { ex: { a: { n: 'Bank' } }, log: { '2025-09-02': { a: [[80, 12], [80, 10], [80, 8]] }, '2025-09-09': { a: [[80, 12], [80, 11], [80, 9]] }, '2025-09-12': { a: [[80, 13], [80, 11], [80, 9]] } }, plans: {}, meta: {}, live: null };
   /* Monatswerte (e1RM = Gewicht × 4/3 bei 10 Wdh): Jan 100, Feb–Mai leer, Jun 85, Jul 100, Aug 102 */
   const KM = { ex: { m: { n: 'Presse' } }, log: { '2025-01-10': { m: [[75, 10]] }, '2025-06-10': { m: [[63.75, 10]] }, '2025-07-10': { m: [[75, 10]] }, '2025-08-10': { m: [[76.5, 10]] } }, plans: {}, meta: {}, live: null };
@@ -1124,11 +1124,11 @@ lauf(async () => {
   const fp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KE } }), fe = fp.page;
   await bereich(fe, 'training'); await fe.click('#v-training .subtabs [data-v="kraft"]'); await fe.click('#v-training h2.sec [data-k="ordnen"]'); await fe.click('#osheet [data-k="ex"]:has-text("Bank")'); await fe.waitForTimeout(200);
   const vKarte = await fe.$$eval('#x-recap .lastx .note b', l => l.map(b => (b.querySelector('.pokal') ? '🏆' : '') + b.textContent).join(' | '));
-  P.ok('seine Testwerte: 12/10/8 → 12/11/9 „+2,0 %“ → 13/11/9 „+1,1 %“, davor „Erste Einheit“; Pokal am Satz mit 13', vKarte === '+1,1 % | +2,0 % | Erste Einheit' && (await fe.$$('#x-recap .lastx:first-child .rm.rek .pokal')).length === 1, vKarte);
+  P.ok('seine Testwerte: 12/10/8 → 12/11/9 „+1,7 %“ (106,67 → 108,44) → 13/11/9 „+0,8 %“ (109,33), davor „Erste Einheit“; Pokal am Satz mit 13', vKarte === '+0,8 % | +1,7 % | Erste Einheit' && (await fe.$$('#x-recap .lastx:first-child .rm.rek .pokal')).length === 1, vKarte);
   const vRm = await fe.$$eval('#x-recap .lastx .lt-r .rm', l => l.map(e => e.firstChild.textContent).join(' | '));
-  P.ok('e1RM je Satz: 80 kg × 13, 12, 11, 10, 9, 8 = 117,3; 113,6; 110,1; 106,7; 103,4; 100,3', vRm === '117,3 | 110,1 | 103,4 | 113,6 | 110,1 | 103,4 | 113,6 | 106,7 | 100,3', vRm);
+  P.ok('e1RM je Satz: 80 kg × 13, 12, 11, 10, 9, 8 = 114,7; 112; 109,3; 106,7; 104; 101,3 (Epley)', vRm === '114,7 | 109,3 | 104 | 112 | 109,3 | 104 | 112 | 106,7 | 101,3', vRm);
   P.ok('Tempo: drei Einheiten in zehn Tagen sind zu kurz, keine Kachel', !(await text(fe, '#x-recap .figs')).includes('Tempo'));
-  P.ok('oben das höchste 1RM eines Satzes: 80 kg × 13 = 117,3 (v223 heißt die Kachel „1RM max“)', (await text(fe, '#x-stats .fig')).includes('117,3kg 1RM max'), await text(fe, '#x-stats .fig'));
+  P.ok('oben das höchste 1RM eines Satzes: 80 kg × 13 = 114,7 (v223 heißt die Kachel „1RM max“)', (await text(fe, '#x-stats .fig')).includes('114,7kg 1RM max'), await text(fe, '#x-stats .fig'));
   await fp.browser.close();
   /* Tempo (v218): sechs Einheiten im Abstand einer Woche bis heute (15.9.), 75 bis 82,5 kg × 10 → e1RM = kg × 4/3, je Woche +2 kg: Steigung 2/7 pro Tag × 30 = 8,571,
      Schnitt 105 → +8,2 % pro Monat. Bank (KE) hat drei Einheiten in zehn Tagen: zu kurz, keine Zeile. */
