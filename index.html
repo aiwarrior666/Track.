@@ -8056,10 +8056,23 @@ function slDauer(tag) {
 }
 /* Kacheln der Nacht: Zeiten und Dauer mit dem eigenen Schnitt darunter; aus den Stücken dazu, wie oft wach und das längste Tief */
 function slKacheln(tag) {
-  const x = T.kp[tag], sn = slSchnitt(tag), st = slStuecke(tag), o = (v, f) => v != null ? '<em>Ø ' + f(v) + '</em>' : '';
+  const x = T.kp[tag], sn = slSchnitt(tag), st = slStuecke(tag), o = (v, f, t) => v != null ? '<em>Ø ' + (t || '') + f(v) + '</em>' : '';
   return '<div class="figs">' + fig(nUhr(x.na), '', 'Eingeschlafen' + o(sn.bett, slUhr)) + fig(nUhr(x.nb), '', 'Aufgewacht' + o(sn.auf, slUhr)) + fig(slHM(slMin(x)), 'h', 'Schlaf' + o(sn.dauer, slHM)) + '</div>' +
+    ((e, g) => e != null || g != null ? '<div class="figs">' + (e != null ? fig(String(e), '%', 'Effizienz' + o(sl7(slEff, tag), v => v + ' %', '7 Tage ')) : '') + (g != null ? fig(String(g), '', 'Regelmäßigkeit' + o(sl7(slReg, tag), String, '7 Tage ')) : '') + '</div>' : '')(slEff(tag), slReg(tag)) +
     (st ? '<div class="figs">' + fig(String(st.wach), 'mal', 'Wach gewesen') + fig(slHM(st.tief), 'h', 'Längstes Tief') + '</div>' : '');
 }
+/* Effizienz und Regelmäßigkeit (v257, sein Wort 10.12.: „Regelmäßigkeit und Effizienz mit Schnitt und Tageswert“). Effizienz = geschlafen / Zeit von Einschlafen bis Aufwachen.
+   Regelmäßigkeit der Nacht = 100 minus die mittlere Abweichung von Einschlaf- und Aufwachzeit zum Schnitt der 7 Nächte davor (3 Stunden = 0), ab 3 Nächten davor.
+   Schnitt über 7 Tage: Beide schwanken mit der Woche (Wochenende), 7 Tage zeigen die laufende Woche, 30 Tage glätten zu stark, um eine Änderung zu sehen. */
+function slEff(tag) { const x = T.kp[tag]; if (!x || !x.na || !(x.nb > x.na)) return null; return Math.min(100, Math.round(slMin(x) / ((x.nb - x.na) / 6e4) * 100)); }
+function slReg(tag) {
+  const x = T.kp[tag]; if (!x || !x.na) return null;
+  const ab = keyOf(addDays(parseKey(tag), -7)), l = nNaechte().filter(d => d >= ab && d < tag); if (l.length < 3) return null;
+  const m = f => schnitt(l.map(d => f(T.kp[d]))), ab1 = Math.abs(slAb18(x.na) - m(q => slAb18(q.na))), ab2 = Math.abs(slAb18(x.nb) - m(q => slAb18(q.nb)));
+  return Math.max(0, Math.round(100 - (ab1 + ab2) / 2 / 180 * 100));
+}
+function sl30(f, tag) { const v = slNaechte(tag).map(f).filter(v => v != null); return v.length >= 2 ? Math.round(schnitt(v)) : null; }
+function sl7(f, tag) { const ab = keyOf(addDays(parseKey(tag), -6)), v = nNaechte().filter(d => d >= ab && d <= tag).map(f).filter(v => v != null); return v.length >= 2 ? Math.round(schnitt(v)) : null; }
 /* Statistik der letzten 30 Tage samt der gezeigten Nacht: Schnitt, kürzeste und längste Nacht, Schwankung der Einschlafzeit */
 function slStat(tag) {
   const l = slNaechte(tag).map(d => T.kp[d]), z = (f, l2) => { const v = (l2 || l).map(f).filter(v => typeof v === 'number' && isFinite(v)); return v.length ? v : null; };
@@ -8085,7 +8098,8 @@ function paintSchlaf() {
     const s = slStat(tag), p = s.p;
     h += secHTML('Schlafphasen') + slStapel(tag) + (p[3] != null ? fs(fig(slHM(p[3]), 'h', 'Ø Tief'), fig(slHM(p[1]), 'h', 'Ø REM'), fig(slHM(p[0]), 'h', 'Ø Wach')) : '') +
       secHTML('Rhythmus') + slRhythmus(tag) + fs(fig(o(s.bett, slUhr), '', 'Ø Eingeschlafen'), fig(o(s.auf, slUhr), '', 'Ø Aufgewacht'), s.streu != null ? fig('±' + Math.round(s.streu), 'min', 'Schwankung') : '') +
-      secHTML('Dauer') + slDauer(tag) + fs(fig(o(s.dauer, slHM), 'h', 'Ø Schlaf'), fig(o(s.kurz, slHM), 'h', 'Kürzeste'), fig(o(s.lang, slHM), 'h', 'Längste'));
+      secHTML('Dauer') + slDauer(tag) + fs(fig(o(s.dauer, slHM), 'h', 'Ø Schlaf'), fig(o(s.kurz, slHM), 'h', 'Kürzeste'), fig(o(s.lang, slHM), 'h', 'Längste')) +
+      ((e, g) => e != null || g != null ? fs(e != null ? fig(String(e), '%', 'Ø Effizienz') : '', g != null ? fig(String(g), '', 'Ø Regelmäßigkeit') : '', '') : '')(sl30(slEff, tag), sl30(slReg, tag));
   } else {
     const ph = phasenHTML(tag, true), vg = slVergleich(tag);
     h += ph + (vg ? secHTML('Phasen im Vergleich') + vg : '') + (ph ? '' : secHTML('Diese Nacht', '', SL30)) + slKacheln(tag);
@@ -8737,6 +8751,7 @@ function svNacht(tag) {
   const ph = []; (k.ph || []).forEach(q => { const l = ph[ph.length - 1]; if (l && l[2] === q[2] && q[0] - l[1] < 6e4) l[1] = q[1]; else ph.push([q[0], q[1], q[2]]); });
   const er = erTeile(tag), o = { v: 1, was: 'Eine Nacht aus Apple Health: Kurven als Schnitt je 5 Minuten, Phasen als Spannen; Werte der Nacht stehen auch in track-koerper', tag, schlaf: nUhr(x.na) + '–' + nUhr(x.nb) };
   if (ph.length) o.phasen = ph.map(q => [nUhr(q[0]), nUhr(q[1]), PH[q[2]]]);
+  { const e = slEff(tag), g = slReg(tag); if (e != null) o.effizienz = e; if (g != null) o.regelmaessigkeit = g; }   // v257: wie im Blatt Schlaf (Prozent; 0–100)
   if (zeilen.length) o.kurven = { spalten, zeilen: zeilen.map(z => z.filter((v, j) => !j || nutzt[j - 1])) };
   if (er && er.teile) o.erholung = Object.assign({ prozent: erSv(tag) }, typeof T.wr[tag] === 'number' ? { whoop: T.wr[tag] } : {},
     { teile: er.teile.map(t => ({ name: t.q.n, wert: svR(t.v, 1), z: svR(t.z, 2), gewicht: t.q.w })) });
