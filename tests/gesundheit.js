@@ -139,7 +139,7 @@ lauf(async () => {
   /* 5. Erholung (v243): Rechnung wie im Script (aus index.html gelesen); seit v255 ohne Whoop, steht auf Heute, sobald 14 Nächte HRV davor da sind */
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), kp = naechte();
-    const stueck = src.slice(src.indexOf('const ER = ['), src.indexOf('function erHeute()'));
+    const stueck = src.slice(src.indexOf('const ER = ['), src.indexOf('function erTag('));
     const pk = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
     const rech = new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', stueck + '; return { erTeile, erProz, erStufe };')(
       { kp }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)));
@@ -160,6 +160,8 @@ lauf(async () => {
     p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-heute .er').classList.contains('er-s' + s), soll >= 67 ? 2 : soll >= 34 ? 1 : 0));
     await q.click('#v-heute .er'); await q.waitForTimeout(150);
     gleich('Tipp öffnet Gesundheit → letzte Nacht', [await q.evaluate(() => !document.querySelector('#v-gewicht').hidden), await text(q, '#v-gewicht .mnav b')], [true, 'Letzte Nacht']);
+    p.ok('v257: Erholung auch oben auf der Nacht-Seite, über dem Schlaf, mit derselben Zahl, ohne Tipp', await q.evaluate(z => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .n-hero');
+      return !!e && e.tagName === 'DIV' && !!(e.compareDocumentPosition(h) & 4) && parseInt(e.querySelector('.er-ring b').textContent) === z; }, soll));
     p.ok('keine Whoop-Zeile mehr auf der Nacht-Seite', !(await q.$('#v-gewicht [data-g="whoop"]')) && !(await text(q, '#v-gewicht')).includes('Whoop'));
     /* Server: je Tag die eigene Zahl, die alte Whoop-Zahl bleibt daneben */
     await q.evaluate(() => { window.TrackHuelle.info({ app: '3.8', server: { t: 0, s: 0 }, kalender: 'an' }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09', stand: 1, aufgaben: [] } } }); });
@@ -175,6 +177,7 @@ lauf(async () => {
     const kurzKp = {}; Object.keys(kp).filter(d => d >= '2026-11-27').forEach(d => { kurzKp[d] = kp[d]; });
     const b2 = await oeffnen({ uhr: MI, daten: daten(kurzKp) });
     p.ok('weniger als 14 Nächte HRV vor heute: noch keine Erholung auf Heute', !(await b2.page.$('#v-heute .er')));
+    await bereich(b2.page, 'gewicht'); p.ok('… und keine auf der Nacht-Seite', !(await b2.page.$('#v-gewicht .er')));
     gleich('keine Fehler', b2.fehler, []);
     await b2.browser.close();
   }

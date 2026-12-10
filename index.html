@@ -7816,7 +7816,7 @@ function nachtHTML() {
   const x = T.kp[nTag], i = l.indexOf(nTag);
   return navHTML(nTitel(nTag), i < l.length - 1, 'Eine Nacht').replace(/data-m="/g, 'data-g="').replace('data-g="prev"', 'data-g="prev"' + (i > 0 ? '' : ' disabled')) +
     /* v245, seine Wahl B 9.12.: oben der Schlaf (Zahl, dann Phasen), darunter die Werte der Nacht, die Whoop-Zeile zuletzt; ohne Hinweistext */
-    nHero(x) + phasenHTML(nTag) +
+    erKarte(nTag) + nHero(x) + phasenHTML(nTag) +
     '<div class="nws">' + NW.map(w => nKachel(w, nTag)).join('') + '</div>';
 }
 /* Schlafphasen (v242, sein Wort 9.12.: „Schlaf-Teil, der genau anzeigt, wann tief, wann welche Phase, im Whoop-Look, aber in meinem App-Look, auf der Seite“):
@@ -7997,23 +7997,25 @@ function erPhi(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), y 
 function erProbit(p) { let a = -6, b = 6; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (erPhi(m) < p) a = m; else b = m; } return (a + b) / 2; }
 const erProz = (z, k) => clamp(Math.round(100 * erPhi(k.a + k.b * z)), 1, 99);
 const erStufe = p => p >= 67 ? 2 : p >= 34 ? 1 : 0, ER_WORT = ['wenig erholt', 'mäßig erholt', 'gut erholt'];
-function erHeute() {
+function erTag(tag) {
   if (!istAn('gewicht')) return null;
-  const t = erTeile(todayKey()); if (!t || t.z == null) return null;
+  const t = erTeile(tag); if (!t || t.z == null) return null;
   return Object.assign(t, { p: erProz(t.z, ER_K) });
 }
+const erHeute = () => erTag(todayKey());
 const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nh: v => kg(v, 0), nr: v => kg(v, 1), sl: v => { v = Math.round(v); return Math.floor(v / 60) + ':' + pad(v % 60); } };
 /* Karte auf Heute (Variante B): Ring mit der Zahl, daneben die vier Teile mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Tipp öffnet die Nacht. */
-function erKarte() {
-  const e = erHeute(); if (!e) return '';
-  const s = erStufe(e.p), r = 33, u = 2 * Math.PI * r;
-  return '<button type="button" class="er er-s' + s + '" data-h="erh" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + ', Nacht zeigen">' +
+/* tag (v257, sein Wort 10.12.: „die Tages-Erholungszahl auch auf der Gesundheit-Seite“, seine Wahl: oben auf Nacht): dieselbe Karte für die gezeigte Nacht, dort ohne Tipp */
+function erKarte(tag) {
+  const e = tag ? erTag(tag) : erHeute(); if (!e) return '';
+  const s = erStufe(e.p), r = 33, u = 2 * Math.PI * r, el = tag ? 'div' : 'button';
+  return '<' + el + (tag ? ' role="group"' : ' type="button" data-h="erh"') + ' class="er er-s' + s + '" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + (tag ? '' : ', Nacht zeigen') + '">' +
     '<span class="er-ring"><svg viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="er-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="er-g1"/><stop offset="1" class="er-g2"/></linearGradient></defs>' +
     '<circle class="er-bg" cx="38" cy="38" r="' + r + '"/><circle class="er-fg" cx="38" cy="38" r="' + r + '" stroke-dasharray="' + (u * e.p / 100).toFixed(1) + ' ' + u.toFixed(1) + '"/></svg><b>' + e.p + '<small>%</small></b></span>' +
     '<span class="er-t"><span class="er-k"><span>Erholung</span><span>' + ER_WORT[s] + '</span></span>' +
     e.teile.map(t => { const a = Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? ' gut' : ' aus') : '';
       return '<span class="er-r c-' + t.q.f + a + '"><span>' + t.q.n + '</span>' + nLeiste(t.q.k === 'hrv' ? Math.log(t.v) : t.v, t.b) + '<b>' + ER_W[t.q.k](t.v) + '</b></span>'; }).join('') +
-    '</span></button>';
+    '</span></' + el + '>';
 }
 function renderWeight() {
   const el = $('#v-gewicht'), da = nNaechte().length > 0, subs = da || HUELLE;
