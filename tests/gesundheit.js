@@ -111,6 +111,22 @@ lauf(async () => {
     await page.click('#ng-close'); await page.waitForTimeout(400);
     await page.click('#v-gewicht .nw[data-v="nt"]'); await page.waitForTimeout(80);
     gleich('Temperatur: keine Kurve, keine Nachricht, Abweichung zum Schnitt', [await page.evaluate(() => window.__post.filter(o => o.art === 'nacht').length), (await text(page, '#ng-body')).includes('zum Schnitt')], [0, true]);
+    await page.click('#ng-close'); await page.waitForTimeout(400);
+    /* v257: Ablesen in den Phasen wie bei Apple (Phase in ihrer Farbe, Zeit daneben), ohne das Blatt zu öffnen; Tipp auf den Schlaf öffnet „Schlaf“, dahinter „Letzte 30 Tage“ */
+    { const bb = await (await page.$('#v-gewicht svg.ph-svg')).boundingBox();
+      await page.mouse.click(bb.x + (40 + 120 / 450 * 308) / 360 * bb.width, bb.y + bb.height / 2); await page.waitForTimeout(80);
+      gleich('Ablesen in den Phasen: Tief 01:00–02:00, das Stück hervorgehoben, kein Blatt', await page.evaluate(() => { const s = document.querySelector('#v-gewicht svg.ph-svg');
+        return [[...s.querySelectorAll('.g-scrub text tspan')].map(x => x.textContent).join('|'), s.classList.contains('wahl') && !!s.querySelector('.ph-g3 rect.sel'), document.querySelector('#slsheet').open]; }), ['Tief|01:00–02:00', true, false]); }
+    await page.click('#v-gewicht .n-hero'); await page.waitForTimeout(400);
+    const slH = () => page.evaluate(() => [document.querySelector('#sl-title').textContent].concat([...document.querySelectorAll('#sl-body h2')].map(h => h.firstChild.textContent)));
+    gleich('Blatt Schlaf: Phasen, Vergleich mit vier Reihen, Kacheln mit Uhrzeiten', [await slH(), await page.$$eval('#sl-body .sl-v', l => l.length), await page.$$eval('#sl-body .fig b', l => l.slice(0, 2).map(b => b.textContent))],
+      [['Schlaf', 'Schlafphasen', 'Phasen im Vergleich'], 4, ['23:30', '07:00']]);
+    await page.click('#sl-body .sec-a[data-sl]'); await page.waitForTimeout(400);
+    gleich('„30 Tage“ führt zu Letzte 30 Tage mit Zurück', [await slH(), await page.evaluate(() => !document.querySelector('#sl-zur').hidden)], [['Letzte 30 Tage', 'Schlafphasen', 'Rhythmus', 'Dauer'], true]);
+    await page.click('#sl-zur'); await page.waitForTimeout(400);
+    await page.click('#sl-body .ph-l'); await page.waitForTimeout(400);
+    gleich('zurück, dann Tipp auf die Phasen-Karte: wieder 30 Tage', (await slH())[0], 'Letzte 30 Tage');
+    await page.click('#sl-close'); await page.waitForTimeout(400);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
