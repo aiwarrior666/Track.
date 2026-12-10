@@ -89,7 +89,7 @@ lauf(async () => {
     await hp.click('#v-training [data-fold="letzterLauf"]'); await hp.waitForTimeout(60);
     P.enthaelt('… aufgeklappt: Tempo der Belastungen mit „6 × 3:00“, Balken je Belastung, Abfall zur letzten', (await text(hp, '#v-training .kvs')), ['6 × 3:00 15,0km/h +0,6 km/h', 'Letzte zur ersten −5,0%']);
     P.ok('… sechs Balken; beim Ablesen steht die Belastung mit Dauer, Tempo und Puls', (await hp.$$eval('#v-training .kvs svg[aria-label="Tempo je Belastung"] path.g-pos', l => l.length)) === 6 &&
-      (await hp.$eval('#v-training .kvs svg[aria-label="Tempo je Belastung"]', e => JSON.parse(e.dataset.pts)[5][2])) === '6 · 3:00 · 14,4 km/h · Puls bis 170');
+      (await hp.$eval('#v-training .kvs svg[aria-label="Tempo je Belastung"]', e => JSON.parse(e.dataset.pts)[5][2])) === 'Intervall 6 · 3:00 · 14,4 km/h · Puls bis 170');
     await hp.click('#v-training [data-fold="laeufe"]'); await hp.waitForTimeout(60);
     P.enthaelt('Liste: Der Lauf zeigt das Tempo der Belastungen statt der Pace', await text(hp, '#v-training [data-id="b"]'), ['15,0 km/h', '6 × 3:00 · +0,6 km/h']);
     P.enthaelt('Wochen: diese Woche 8,7 + 6,0 km; über vier Wochen 17 von 34,2 km locker (mit dem Lauf von Hand am 3.11.)', await text(hp, '#v-training [data-fold="cardioWochen"]'), ['Diese Woche 14,7 km', '50 % locker']);

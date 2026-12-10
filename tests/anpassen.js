@@ -42,6 +42,10 @@ lauf(async () => {
     p.ok('„+“ holt zurück', await page.isVisible('#v-gewicht [data-w="add"]') && (await gespeichert(page)).E.lay.gewicht.h.length === 0);
     await page.click('#v-gewicht .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
     gleich('„Ursprüngliche Anordnung“: wie zu Beginn, nichts mehr gespeichert', [await reihe(page, '#v-gewicht'), (await gespeichert(page)).E.lay || null], [vorher, null]);
+    for (const k of ['woche', 'section-hero', 'w-add', 'div-figs', 'div-card-chart', 'div-row']) { await page.click('#v-gewicht .blk[data-blk="' + k + '"] .bb-x'); await page.waitForTimeout(260); }
+    await page.click('#v-gewicht .blk[data-blk="div-folds"] .bb-x'); await page.waitForTimeout(300);
+    p.ok('der letzte sichtbare Block lässt sich nicht ausblenden (sonst käme nichts zurück)', await page.isVisible('#v-gewicht .blk[data-blk="div-folds"]') && (await gespeichert(page)).E.lay.gewicht.h.length === 6);
+    await page.click('#v-gewicht .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
     await page.click('.tab[data-view="haushalt"]'); await page.waitForTimeout(150);
     p.ok('Wechsel des Bereichs beendet das Bearbeiten', !(await bearb(page)) && (await page.$$('.bb-x')).length === 0);
     await page.click('.tab[data-view="gewicht"]'); await page.click('#v-gewicht [data-w="add"]'); await page.waitForTimeout(250);
@@ -79,6 +83,12 @@ lauf(async () => {
     await drueck(page, '#v-heute .ov-training', 250, hoch);
     gleich('Laufen nach oben gezogen: E.ovReihe', [await ov(), ((await gespeichert(page)).E.ovReihe || []).slice(0, 3)], [['ov-training', 'ov-gewicht', 'ov-haushalt'], ['training', 'gewicht', 'haushalt']]);
     p.ok('Hinweis zur Sicherung bleibt fest (kein Block, kein „–“)', await page.evaluate(() => { const r = document.querySelector('#v-heute .reminds'); return !r || (!r.classList.contains('blk') && !r.querySelector('.bb-x')); }));
+    p.ok('die ganze Übersicht zählt beim Speichern mit (Prüfung v257)', (L => !L || !L.heute || L.heute.o.indexOf('div-ovs') >= 0)((await gespeichert(page)).E.lay));
+    const tief = await page.evaluate(() => { const o = [...document.querySelectorAll('#v-heute .ov')].pop().getBoundingClientRect(), f = document.querySelector('#v-heute section.pf').getBoundingClientRect(); return Math.min(o.bottom, innerHeight - 30) - f.top - 10; });
+    await drueck(page, '#v-heute section.pf', 250, tief);
+    p.ok('Pflichten unter die Übersicht gezogen: gespeichert mit der Übersicht, bleibt nach dem Neuzeichnen', (await gespeichert(page)).E.lay.heute.o.indexOf('div-ovs') >= 0 &&
+      await (async () => { await page.click('.tab[data-view="haushalt"]'); await page.click('.tab[data-view="heute"]'); await page.waitForTimeout(150); const l = await reihe(page, '#v-heute'); return l.indexOf('section-pf') > l.indexOf('div-ovs'); })());
+    await drueck(page, '#v-heute .ov', 650, 0);
     await page.click('#bb-fertig');
     await page.click('#v-heute [data-h="mode"][data-v="week"]'); await page.waitForTimeout(200);
     await drueck(page, '#v-heute .card, #v-heute section', 650, 0);

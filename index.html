@@ -555,6 +555,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er-g1{stop-color:var(--e1)} .er-g2{stop-color:var(--e2)}
 .er-bg{fill:none;stroke:var(--fill);stroke-width:5}
 .er-fg{fill:none;stroke:url(#er-g);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--e1) 50%,transparent))}
+#v-gewicht .er-fg{stroke:url(#er-g-n)}   /* eigener Verlauf auf der Nacht-Seite (v257): Mit zwei gleichen ids nahm der Ring den aus dem verborgenen Heute */
 .er-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:400;font-size:25px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .er-ring b small{font-family:var(--body);font-size:11px;font-weight:500;color:var(--muted);margin-left:1px}
 .er-t{display:grid;gap:7px;min-width:0}
@@ -614,6 +615,7 @@ body.bearb .view .blk:not(.nw){outline:1.5px dashed var(--mid);outline-offset:5p
 .bb-x::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--bg)}
 body.bearb .nw{padding-left:34px}
 .nw > .bb-x{top:50%;margin-top:-12px;left:0;right:auto}
+body.bearb .view .ovs.blk{padding-top:26px}   /* Platz für das „–“ der ganzen Übersicht über dem der ersten Karte */
 #bb-bar{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:6px 6px 6px 16px;border-radius:22px;background:var(--glass);box-shadow:var(--rand-a);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);font-size:14px;font-weight:600;white-space:nowrap}
 #bb-bar[hidden]{display:none}
 #bb-bar button{border:0;border-radius:16px;padding:7px 14px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700}
@@ -3451,7 +3453,7 @@ function ivSVG(iv) {
   const step = [1, 2, 5].find(x => x >= (hi - lo) / 3) || 5; lo = Math.max(0, Math.floor(lo / step) * step); hi = Math.max(lo + step, Math.ceil(hi / step - 1e-9) * step);
   const Y = x => T0 + (hi - x) / (hi - lo) * (VH - T0 - B), slot = (VW - L - R) / n, bw = Math.min(28, slot * 0.6), f = x => x.toFixed(1);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Tempo je Belastung"' +
-    scrubAttr(v.map((x, i) => [L + slot * (i + 0.5), Y(x), (i + 1) + ' · ' + fmtPace(iv[i][1]) + ' · ' + kg(x) + ' km/h' + (iv[i][2] ? ' · Puls bis ' + iv[i][2] : '')]), 'balken') + '>' + rasterSVG(lo, hi, step, Y, L, VW - R);
+    scrubAttr(v.map((x, i) => [L + slot * (i + 0.5), Y(x), 'Intervall ' + (i + 1) + ' · ' + fmtPace(iv[i][1]) + ' · ' + kg(x) + ' km/h' + (iv[i][2] ? ' · Puls bis ' + iv[i][2] : '')]), 'balken') + '>' + rasterSVG(lo, hi, step, Y, L, VW - R);
   v.forEach((x, i) => { const cx = L + slot * (i + 0.5), h = Math.max(1.5, Y(lo) - Y(x)); s += balken('g-pos jetzt', cx - bw / 2, Y(lo) - h, bw, h) + (n <= 12 || i % 2 === 0 ? '<text text-anchor="middle" x="' + f(cx) + '" y="' + (VH - 6) + '">' + (i + 1) + '</text>' : ''); });
   return s + '</svg>';
 }
@@ -7737,7 +7739,8 @@ function blkBilden(box) {
   let kopf = null;
   kids.forEach(c => {
     if (c.matches(LAY_FEST) || c.classList.contains('blk') || c.hasAttribute('data-fest')) { kopf = null; if (!c.classList.contains('blk')) c.setAttribute('data-fest', ''); return; }
-    if (/^info-/.test(c.id) && gr.length && !kopf) { gr[gr.length - 1].push(c); return; }
+    if (/^info-/.test(c.id) && kopf) { kopf.push(c); return; }   // Erklärung direkt unter der Überschrift: gehört dazu, der Inhalt folgt noch
+    if (/^info-/.test(c.id) && gr.length) { gr[gr.length - 1].push(c); return; }
     if (c.matches('h2.sec')) { kopf = [c]; return; }
     if (kopf) { kopf.push(c); gr.push(kopf); kopf = null; } else gr.push([c]);
   });
@@ -7745,7 +7748,7 @@ function blkBilden(box) {
   gr.forEach(g => {
     let b = g[0];
     if (g.length > 1) { b = document.createElement('div'); b.className = 'blk wrap'; box.insertBefore(b, g[0]); g.forEach(x => b.appendChild(x)); }
-    let k = g[0].matches('h2.sec') ? 'sec-' + blkKey(g[1]) : blkKey(g[0]);
+    let k = g[0].matches('h2.sec') ? 'sec-' + blkKey(g.find((x, i) => i && !/^info-/.test(x.id)) || g[1]) : blkKey(g[0]);
     da[k] = (da[k] || 0) + 1; if (da[k] > 1) k += '-' + da[k];
     b.classList.add('blk'); b.dataset.blk = k;
   });
@@ -7768,7 +7771,7 @@ function layAn(v) {
     blkBilden(box); blkOrdnen(box, L.o);
     box.querySelectorAll('.nws').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('nw')) { c.classList.add('blk'); c.dataset.blk = 'nw-' + c.dataset.v; } }); blkOrdnen(n, L.o); });
     box.querySelectorAll('.ovs > .ov').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + ({ work: 'arbeit', uni: 'uni' }[c.dataset.teil] || c.dataset.v); });
-    box.querySelectorAll('.blk').forEach(b => { if (!b.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
+    box.querySelectorAll('.blk').forEach(b => { if (!b.parentElement.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
     if (v === 'heute') heuteFuellen();
   }
   if (bearb === s && v === view) layDeko(v, box, s); else box.querySelectorAll('.bb-x, .bb-weg').forEach(x => x.remove());
@@ -7794,15 +7797,18 @@ $('#bb-fertig').addEventListener('click', () => { haptik('wahl'); bbAus(); });
 /* Reihenfolge nach dem Ziehen: alle Blöcke der Seite in der Folge, wie sie jetzt stehen; auf Heute die Karten der Übersicht in E.ovReihe */
 function layMerken(b) {
   const s = bearb, box = layBox(view);
-  if (b.closest('.ovs')) { const l = [...b.parentNode.children].filter(c => c.classList.contains('ov')).map(c => c.dataset.blk.slice(3)); setE({ ovReihe: l.concat(OV.map(q => q[0]).filter(k => l.indexOf(k) < 0)) }); return; }
+  if (b.parentElement.closest('.ovs')) { const l = [...b.parentNode.children].filter(c => c.classList.contains('ov')).map(c => c.dataset.blk.slice(3)); setE({ ovReihe: l.concat(OV.map(q => q[0]).filter(k => l.indexOf(k) < 0)) }); return; }
   const L = (E.lay && E.lay[s]) || { o: [], h: [] };
-  laySetze(s, { o: [...box.querySelectorAll('.blk')].filter(x => !x.closest('.ovs')).map(x => x.dataset.blk), h: L.h });
+  laySetze(s, { o: [...box.querySelectorAll('.blk')].filter(x => !x.parentElement.closest('.ovs')).map(x => x.dataset.blk), h: L.h });
 }
 document.addEventListener('click', e => {
   if (zSchluck) { zSchluck = false; e.stopPropagation(); e.preventDefault(); return; }
   if (!bearb) return;
   const t = e.target, x = t.closest && t.closest('.bb-x'), a = t.closest && t.closest('.bb-weg [data-bb]');
-  if (x) { e.stopPropagation(); const b = x.closest('.blk'), k = b.dataset.blk, s = bearb; haptik('mittel');
+  if (x) { e.stopPropagation(); const b = x.closest('.blk'), k = b.dataset.blk, s = bearb;
+    /* Der letzte sichtbare Block einer Seite bleibt (Prüfung v257): Sonst gäbe es nichts mehr, was man lange drücken kann, und Ausgeblendetes käme nicht zurück */
+    if (!b.parentElement.closest('.ovs, .nws') && ![...layBox(view).children].some(c => c !== b && c.classList.contains('blk') && !c.hidden)) { haptik('fehler'); if (!ruhig()) b.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '6px' }, { translate: '0' }], { duration: 260 }); return; }
+    haptik('mittel');
     const weg = () => { if (b.classList.contains('ov')) { setE({ aus: Object.assign({}, E.aus, { [k.slice(3)]: 1 }) }); layNeu(view); return; }
       const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.concat([k]) }); b.hidden = true; layAn(view); if (view === 'heute') heuteFuellen(); };
     if (ruhig()) weg(); else b.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.86)' }], { duration: 180, easing: 'ease-in' }).onfinish = weg;
@@ -8206,8 +8212,9 @@ $('#v-gewicht').addEventListener('click', e => {
 const sldlg = $('#slsheet');
 const slNaechte = tag => { const ab = keyOf(addDays(parseKey(tag), -29)); return nNaechte().filter(d => d >= ab && d <= tag); };
 const slMin = x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); };
-const slAb18 = ms => { const d = new Date(ms); return (d.getHours() * 60 + d.getMinutes() - 1080 + 1440) % 1440; };   // Minuten seit 18 Uhr: Mitternacht ist kein Sprung
-const slUhr = m => { m = Math.round(m + 1080) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+const slAb18 = ms => { const d = new Date(ms); return (d.getHours() * 60 + d.getMinutes() - 900 + 1440) % 1440; };   // Minuten seit 15 Uhr: Mitternacht ist kein Sprung (Name von 18 Uhr geblieben)
+const slBett = x => slAb18(x.na), slAuf = x => slAb18(x.na) + (x.nb - x.na) / 6e4;   // Aufwachen = Einschlafen + Dauer: kein Sprung, wenn die Nacht über 15 Uhr reicht (Prüfung v257)
+const slUhr = m => { m = ((Math.round(m + 900) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
 const slHM = m => { m = Math.round(m); return Math.floor(m / 60) + ':' + pad(m % 60); };
 const slDn = d => Math.round(parseKey(d) / 864e5);
 function slStuecke(tag) {
@@ -8216,10 +8223,10 @@ function slStuecke(tag) {
   return { wach: z.filter((q, i) => q[2] === 0 && i > 0 && i < z.length - 1).length, tief: z.filter(q => q[2] === 3).reduce((a, q) => Math.max(a, (q[1] - q[0]) / 6e4), 0) };
 }
 function slSchnitt(tag) {
-  const l = slNaechte(tag).filter(d => d < tag), o = { n: l.length };
+  const l = slNaechte(tag), o = { n: l.length };   // samt der gezeigten Nacht: dieselbe Zahl wie unter „Letzte 30 Tage“ (Prüfung v257)
   if (!l.length) return o;
   const m = f => { const v = l.map(d => f(T.kp[d])).filter(v => typeof v === 'number' && isFinite(v)); return v.length ? schnitt(v) : null; };
-  return Object.assign(o, { bett: m(x => slAb18(x.na)), auf: m(x => slAb18(x.nb)), dauer: m(slMin), p: ['pw', 'pr', 'pk', 'pt'].map(k => m(x => x[k])) });
+  return Object.assign(o, { bett: m(x => slBett(x)), auf: m(x => slAuf(x)), dauer: m(slMin), p: ['pw', 'pr', 'pk', 'pt'].map(k => m(x => x[k])) });
 }
 /* Säulen der letzten 30 Tage: je Nacht die Phasen übereinander (unten Tief, oben Wach), die gezeigte Nacht voll */
 function slStapel(tag) {
@@ -8231,7 +8238,7 @@ function slStapel(tag) {
   const pts = [];
   l.forEach(d => { const x = T.kp[d], cx = L + (slDn(d) - a + 0.5) * slot, w = slot * 0.62; let u = 0, b = '';
     [3, 2, 1, 0].forEach(p => { const m = x[['pw', 'pr', 'pk', 'pt'][p]] / 60; if (m <= 0) return; b += '<rect class="ph-g' + p + '" x="' + f(cx - w / 2) + '" y="' + f(Y(u + m)) + '" width="' + f(w) + '" height="' + f(Y(u) - Y(u + m)) + '"/>'; u += m; });
-    g += '<g class="sl-b' + (d === tag ? ' hier' : '') + '" data-bx="' + (Math.round(cx * 10) / 10) + '">' + b + '</g>'; pts.push([cx, Y(u), DF_SHORT.format(parseKey(d)) + ' · ' + slHM(u * 60) + ' h']); });
+    g += '<g class="sl-b' + (d === tag ? ' hier' : '') + '" data-bx="' + (Math.round(cx * 10) / 10) + '">' + b + '</g>'; pts.push([cx, Y(u), DF_SHORT.format(parseKey(d)) + ' · ' + slHM(x.pr + x.pk + x.pt) + ' h']); });   // geschlafen ohne Wach wie überall
   g += '<text x="' + L + '" y="' + (VH - 6) + '">' + DF_SHORT.format(addDays(parseKey(tag), -29)) + '</text><text x="' + (VW - R) + '" y="' + (VH - 6) + '" text-anchor="end">' + DF_SHORT.format(parseKey(tag)) + '</text>';
   return '<div class="card chart"><svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Schlafphasen der letzten 30 Tage"' + scrubAttr(pts, 'balken sl-svg') + '>' + g + '</svg></div>';
 }
@@ -8239,7 +8246,7 @@ function slStapel(tag) {
 function slRhythmus(tag) {
   const VW = 360, VH = 170, L = 40, R = 4, OB = 8, B = 22, a = slDn(tag) - 29, slot = (VW - L - R) / 30, f = v => v.toFixed(1), l = slNaechte(tag);
   if (l.length < 2) return '';
-  const bs = l.map(d => slAb18(T.kp[d].na)), as = l.map(d => slAb18(T.kp[d].nb));
+  const bs = l.map(d => slBett(T.kp[d])), as = l.map(d => slAuf(T.kp[d]));
   const lo = Math.floor((Math.min.apply(null, bs) - 20) / 120) * 120, hi = Math.ceil((Math.max.apply(null, as) + 20) / 120) * 120, Y = m => OB + (m - lo) / (hi - lo) * (VH - OB - B);
   let g = ''; for (let m = lo; m <= hi; m += 120) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(m)) + '" y2="' + f(Y(m)) + '"/><text x="0" y="' + f(Y(m) + 4) + '">' + slUhr(m) + '</text>';
   const sn = slSchnitt(tag);
@@ -8269,11 +8276,11 @@ function slKacheln(tag) {
 /* Effizienz und Regelmäßigkeit (v257, sein Wort 10.12.: „Regelmäßigkeit und Effizienz mit Schnitt und Tageswert“). Effizienz = geschlafen / Zeit von Einschlafen bis Aufwachen.
    Regelmäßigkeit der Nacht = 100 minus die mittlere Abweichung von Einschlaf- und Aufwachzeit zum Schnitt der 7 Nächte davor (3 Stunden = 0), ab 3 Nächten davor.
    Schnitt über 7 Tage: Beide schwanken mit der Woche (Wochenende), 7 Tage zeigen die laufende Woche, 30 Tage glätten zu stark, um eine Änderung zu sehen. */
-function slEff(tag) { const x = T.kp[tag]; if (!x || !x.na || !(x.nb > x.na)) return null; return Math.min(100, Math.round(slMin(x) / ((x.nb - x.na) / 6e4) * 100)); }
+function slEff(tag) { const x = T.kp[tag]; if (!x || !x.na || !(x.nb > x.na) || !['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number')) return null; return Math.min(100, Math.round((x.pr + x.pk + x.pt) / ((x.nb - x.na) / 6e4) * 100)); }   // nur mit Phasen: ohne sie wäre es 100 % (Prüfung v257)
 function slReg(tag) {
   const x = T.kp[tag]; if (!x || !x.na) return null;
   const ab = keyOf(addDays(parseKey(tag), -7)), l = nNaechte().filter(d => d >= ab && d < tag); if (l.length < 3) return null;
-  const m = f => schnitt(l.map(d => f(T.kp[d]))), ab1 = Math.abs(slAb18(x.na) - m(q => slAb18(q.na))), ab2 = Math.abs(slAb18(x.nb) - m(q => slAb18(q.nb)));
+  const m = f => schnitt(l.map(d => f(T.kp[d]))), ab1 = Math.abs(slBett(x) - m(q => slBett(q))), ab2 = Math.abs(slAuf(x) - m(q => slAuf(q)));
   return Math.max(0, Math.round(100 - (ab1 + ab2) / 2 / 180 * 100));
 }
 function sl30(f, tag) { const v = slNaechte(tag).map(f).filter(v => v != null); return v.length >= 2 ? Math.round(schnitt(v)) : null; }
@@ -8281,8 +8288,8 @@ function sl7(f, tag) { const ab = keyOf(addDays(parseKey(tag), -6)), v = nNaecht
 /* Statistik der letzten 30 Tage samt der gezeigten Nacht: Schnitt, kürzeste und längste Nacht, Schwankung der Einschlafzeit */
 function slStat(tag) {
   const l = slNaechte(tag).map(d => T.kp[d]), z = (f, l2) => { const v = (l2 || l).map(f).filter(v => typeof v === 'number' && isFinite(v)); return v.length ? v : null; };
-  const du = z(slMin), be = z(x => slAb18(x.na)), sd = v => v && v.length > 1 ? Math.sqrt(v.reduce((a, x) => a + Math.pow(x - schnitt(v), 2), 0) / (v.length - 1)) : null, m = v => v ? schnitt(v) : null;
-  return { dauer: m(du), kurz: du && Math.min.apply(null, du), lang: du && Math.max.apply(null, du), bett: m(be), auf: m(z(x => slAb18(x.nb))), streu: sd(be), p: ['pw', 'pr', 'pk', 'pt'].map(k => m(z(x => x[k]))) };
+  const du = z(slMin), be = z(x => slBett(x)), sd = v => v && v.length > 1 ? Math.sqrt(v.reduce((a, x) => a + Math.pow(x - schnitt(v), 2), 0) / (v.length - 1)) : null, m = v => v ? schnitt(v) : null;
+  return { dauer: m(du), kurz: du && Math.min.apply(null, du), lang: du && Math.max.apply(null, du), bett: m(be), auf: m(z(x => slAuf(x))), streu: sd(be), p: ['pw', 'pr', 'pk', 'pt'].map(k => m(z(x => x[k]))) };
 }
 /* Phasen dieser Nacht neben dem eigenen Schnitt: Balken für die Nacht, Strich für den Schnitt */
 function slVergleich(tag) {
@@ -8370,7 +8377,7 @@ function erKarte(tag) {
   const e = tag ? erTag(tag) : erHeute(); if (!e) return '';
   const s = erStufe(e.p), r = 33, u = 2 * Math.PI * r, el = tag ? 'div' : 'button';
   return '<' + el + (tag ? ' role="group"' : ' type="button" data-h="erh"') + ' class="er er-s' + s + '" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + (tag ? '' : ', Nacht zeigen') + '">' +
-    '<span class="er-ring"><svg viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="er-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="er-g1"/><stop offset="1" class="er-g2"/></linearGradient></defs>' +
+    '<span class="er-ring"><svg viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="er-g' + (tag ? '-n' : '') + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="er-g1"/><stop offset="1" class="er-g2"/></linearGradient></defs>' +
     '<circle class="er-bg" cx="38" cy="38" r="' + r + '"/><circle class="er-fg" cx="38" cy="38" r="' + r + '" stroke-dasharray="' + (u * e.p / 100).toFixed(1) + ' ' + u.toFixed(1) + '"/></svg><b>' + e.p + '<small>%</small></b></span>' +
     '<span class="er-t"><span class="er-k"><span>Erholung</span><span>' + ER_WORT[s] + '</span></span>' +
     e.teile.map(t => { const a = Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? ' gut' : ' aus') : '';

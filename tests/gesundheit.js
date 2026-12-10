@@ -121,7 +121,7 @@ lauf(async () => {
     const slH = () => page.evaluate(() => [document.querySelector('#sl-title').textContent].concat([...document.querySelectorAll('#sl-body h2')].map(h => h.firstChild.textContent)));
     gleich('Blatt Schlaf: Phasen, Vergleich mit vier Reihen, Kacheln mit Uhrzeiten', [await slH(), await page.$$eval('#sl-body .sl-v', l => l.length), await page.$$eval('#sl-body .fig b', l => l.slice(0, 2).map(b => b.textContent))],
       [['Schlaf', 'Schlafphasen', 'Phasen im Vergleich'], 4, ['23:30', '07:00']]);
-    gleich('Effizienz 410 von 450 min = 91 %, Regelmäßigkeit 100 (alle Nächte davor 23:30–7:00), Ø 7 Tage mit 420 min der Nächte davor', await page.$$eval('#sl-body .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ')).filter(t => /Effizienz|Regelm/.test(t))), ['91% Effizienz Ø 7 Tage 93 %', '100 Regelmäßigkeit Ø 7 Tage 100']);
+    gleich('Effizienz 410 von 450 min = 91 %, Regelmäßigkeit 100 (alle Nächte davor 23:30–7:00), Effizienz nur aus Nächten mit Phasen (davor keine: kein Ø)', await page.$$eval('#sl-body .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ')).filter(t => /Effizienz|Regelm/.test(t))), ['91% Effizienz', '100 Regelmäßigkeit Ø 7 Tage 100']);
     await page.click('#sl-body .sec-a[data-sl]'); await page.waitForTimeout(400);
     gleich('„30 Tage“ führt zu Letzte 30 Tage mit Zurück', [await slH(), await page.evaluate(() => !document.querySelector('#sl-zur').hidden)], [['Letzte 30 Tage', 'Schlafphasen', 'Rhythmus', 'Dauer'], true]);
     await page.click('#sl-zur'); await page.waitForTimeout(400);
@@ -177,6 +177,7 @@ lauf(async () => {
     p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-heute .er').classList.contains('er-s' + s), soll >= 67 ? 2 : soll >= 34 ? 1 : 0));
     await q.click('#v-heute .er'); await q.waitForTimeout(150);
     gleich('Tipp öffnet Gesundheit → letzte Nacht', [await q.evaluate(() => !document.querySelector('#v-gewicht').hidden), await text(q, '#v-gewicht .mnav b')], [true, 'Letzte Nacht']);
+    p.ok('v257: der Ring auf der Nacht-Seite hat einen eigenen Verlauf (zwei gleiche ids ließen ihn leer)', await q.evaluate(() => document.querySelectorAll('#er-g-n').length === 1 && getComputedStyle(document.querySelector('#v-gewicht .er-fg')).stroke.indexOf('er-g-n') >= 0));
     p.ok('v257: Erholung auch oben auf der Nacht-Seite, über dem Schlaf, mit derselben Zahl, ohne Tipp', await q.evaluate(z => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .n-hero');
       return !!e && e.tagName === 'DIV' && !!(e.compareDocumentPosition(h) & 4) && parseInt(e.querySelector('.er-ring b').textContent) === z; }, soll));
     p.ok('keine Whoop-Zeile mehr auf der Nacht-Seite', !(await q.$('#v-gewicht [data-g="whoop"]')) && !(await text(q, '#v-gewicht')).includes('Whoop'));
