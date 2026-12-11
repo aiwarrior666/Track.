@@ -13,6 +13,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
   - vor dem Schreiben eines Tests: „Testen“;
   - vor Arbeit an Blättern, Feldern oder Tastatur: „iPhone-Besonderheiten“;
   - zu Symbol, Startbildern, Kalender, Wochenleiste und Funktionen im Überblick: „Projekt und Aufbau“.
+- `ARCHIV.md`: Verlauf (ältere Versionen, Herleitungen, Zitate, Verworfenes). Nicht zu Beginn lesen, nur bei Bedarf durchsuchen; Überholtes aus den anderen Dateien kommt hierher statt ganz weg.
 - `PLAN-SERVER.md`: Plan Track. → Server (Daten für Claude, Rückweg als Notizen); vor jeder Arbeit daran lesen und nachziehen.
 - `IPHONE.md`: vor jeder Arbeit an `ios/`, am Abschnitt „iPhone-Hülle“ im Script, am Bau oder Download, und bevor ihm etwas zu AltStore, Xcode, Kurzbefehlen, Widget, Health oder Sicherung gesagt wird.
 - Nach jedem Arbeitsschritt `PROGRESS.md` nachziehen (unter „Erledigt“ nur die letzten rund zehn Versionen). Neue Entscheidungen mit kurzem Warum in den passenden Abschnitt der Nachschlagewerke; hierher nur, was jede Sitzung braucht. Veraltetes ersetzen statt anhängen; Stichpunkte, keine Code-Blöcke, keine Logs. Nach jedem veröffentlichten Thema Erledigtes und Doppeltes streichen.

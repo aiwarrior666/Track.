@@ -138,63 +138,58 @@ body{--amb-c:var(--accent);--amb-c2:var(--accent2);--amb:radial-gradient(170vw 5
 body[data-v="gewicht"]{--amb-c:var(--c-weight);--amb-c2:var(--c2-weight)}
 body[data-v="haushalt"]{--amb-c:var(--c-money);--amb-c2:var(--c2-money)}
 body[data-v="training"]{--amb-c:var(--good);--amb-c2:var(--c2-good)}
-body{margin:0;background:var(--amb),var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior-y:none}
+body{margin:0;background:var(--amb),var(--bg);color:var(--ink);font-family:var(--body);line-height:1.4;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior-y:none}
 button,.row,.hero,.top,.tabs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:disabled{cursor:default;opacity:.4}
 :focus-visible{outline:2px solid var(--at);outline-offset:2px}
 dialog:focus,dialog:focus-visible{outline:none}
 
-.app{max-width:480px;margin:0 auto;padding:calc(12px + var(--ro)) 16px calc(82px + var(--unten));display:flex;flex-direction:column;gap:22px;min-height:100%}
+.app{max-width:480px;margin:0 auto;padding:calc(12px + var(--ro)) 16px calc(82px + var(--unten));display:flex;flex-direction:column;min-height:100%}
 
 /* Kopfzeile: deckend, ohne Weichzeichner. Ein durchscheinender Kopf mit backdrop-filter wurde auf dem iPhone beim Scrollen selbst unscharf.
    Sie zeichnet dasselbe Licht wie die Seite (--amb) und wird auf den letzten 18 px über eine Maske ausgeblendet. */
 .top{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;margin:calc(-12px - var(--ro)) -16px 0;padding:calc(10px + var(--ro)) 16px 10px;background:var(--amb),var(--bg);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent);pointer-events:none}
 .top>*{pointer-events:auto}
-.mark{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em}
+.mark{font-family:var(--display)}
 /* Großer Titel (v106): Scrollt die Seite, wird er klein und gleitet in die Mitte der Kopfzeile, wie in iOS (titelKlein()). Die Kopfzeile behält ihre Höhe: Nichts darunter verschiebt sich. */
 .mark{transform-origin:left center;transition:transform .32s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 .top.klein .mark{transform:translateX(var(--mx,0)) scale(.62)}
 .mark .dot{color:var(--amb-c)}   /* Erkennungszeichen, wie der Punkt im App-Symbol: die eine Stelle, an der Blau nicht „antippbar“ heißt */
-.add{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);color:var(--accent);display:grid;place-items:center;box-shadow:var(--rand)}
-.add svg{width:20px;height:20px}
+.add{border-radius:50%;border:0;background:var(--surface);color:var(--accent);display:grid;place-items:center;box-shadow:var(--rand)}
 .add[hidden]{display:none}
 #gear{margin-left:auto}
 
-.hero{display:flex;flex-direction:column;gap:6px}
-.date{margin:0;color:var(--muted);font-size:15px;font-weight:500}
-.hero h1{margin:0;font-family:var(--display);font-weight:700;letter-spacing:-.03em;line-height:.9;text-wrap:balance;display:flex;align-items:baseline;gap:.12em;flex-wrap:wrap;font-size:clamp(40px,12vw,56px)}
-.hero h1 .num{font-size:clamp(84px,27vw,128px);line-height:.8;font-variant-numeric:tabular-nums}
-.hero h1 .unit{font-size:clamp(20px,6vw,26px);letter-spacing:-.01em;font-weight:600}
-.sub{margin:4px 0 0;color:var(--muted);font-size:15px}
+.hero{display:flex;flex-direction:column}
+.date{margin:0;color:var(--muted);font-weight:500}
+.hero h1{margin:0;font-family:var(--display);font-weight:700;letter-spacing:-.03em;text-wrap:balance;display:flex;align-items:baseline;gap:.12em;flex-wrap:wrap}
+.hero h1 .num{font-variant-numeric:tabular-nums}
+.sub{margin:4px 0 0;color:var(--muted)}
 
-.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.sec{margin:24px 2px 10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.sec{margin:24px 2px 10px}
 
 .row{
   --r-ink:var(--ink); --r-muted:var(--muted); --r-accent:var(--accent);
   --r-line:color-mix(in srgb,var(--ink) 18%,transparent);
-  position:relative;overflow:hidden;border-radius:16px;background:var(--surface);border:1px solid var(--line);
+  position:relative;overflow:hidden;
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;color:var(--r-ink);
 }
-.fill{position:absolute;inset:auto auto 0 0;height:3px;width:0;background:var(--accent);transition:width .45s ease}
-.go{position:relative;display:flex;align-items:center;gap:14px;padding:16px 6px 16px 16px;min-width:0;text-align:left;background:none;border:0}
+.fill{position:absolute;inset:auto auto 0 0;width:0;transition:width .45s ease}
+.go{position:relative;display:flex;align-items:center;min-width:0;text-align:left;background:none;border:0}
 .go:active .glyph{transform:scale(.94)}
-.glyph{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--r-accent);color:var(--on-accent);transition:transform .12s ease}
-.glyph svg{width:18px;height:18px}
+.glyph{flex:none;border-radius:50%;display:grid;place-items:center;background:var(--r-accent);color:var(--on-accent);transition:transform .12s ease}
 .txt{min-width:0;display:flex;flex-direction:column;gap:2px}
-.name{font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.meta{color:var(--r-muted);font-size:14px;font-variant-numeric:tabular-nums}
+.name{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.meta{color:var(--r-muted);font-variant-numeric:tabular-nums}
 
 .side{position:relative;display:flex;align-items:center;padding-right:4px}
 .streak{display:flex;flex-direction:column;align-items:flex-end;line-height:1;gap:3px;padding:0 2px 0 8px}
-.streak b{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.streak span{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--r-muted)}
-.more{width:40px;height:48px;border:0;background:none;display:grid;place-items:center;color:var(--r-muted);border-radius:12px}
-.more svg{width:20px;height:20px}
+.streak b{font-variant-numeric:tabular-nums}
+.streak span{color:var(--r-muted)}
+.more{border:0;background:none;display:grid;place-items:center;color:var(--r-muted);border-radius:12px}
 
 .is-done .glyph{background:var(--good);color:var(--bg)}
-.is-done .fill{background:var(--good)}
 /* Laufendes Training: dunkle Karte wie alle anderen, ein blauer Ring mit Punkt („läuft“) und der Fortschritt als Linie unten. Bis v89 eine voll blaue Fläche. */
 .is-run .fill{transition:width .3s linear}
 .is-run .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -208,7 +203,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:9vh 8px 0}
 /* Symbol der leeren Seite in der Kennfarbe des Bereichs, wie die Symbole in der Übersicht auf Heute */
-.empty .e-ic{--c:var(--accent);width:60px;height:60px;border-radius:50%;background:color-mix(in srgb,var(--c) 17%,transparent);color:var(--c);display:grid;place-items:center;margin-bottom:6px;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 30%,transparent),0 0 44px -8px color-mix(in srgb,var(--c) 55%,transparent)}
+.empty .e-ic{--c:var(--accent);width:60px;height:60px;border-radius:50%;background:color-mix(in srgb,var(--c) 17%,transparent);display:grid;place-items:center;margin-bottom:6px;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 30%,transparent),0 0 44px -8px color-mix(in srgb,var(--c) 55%,transparent)}
 .empty .e-ic.gewicht{--c:var(--c-weight)}
 .empty .e-ic.haushalt{--c:var(--c-money)}
 .empty .e-ic.training{--c:var(--good)}
@@ -217,33 +212,32 @@ dialog:focus,dialog:focus-visible{outline:none}
 .empty p{margin:0 0 10px;color:var(--muted);font-size:14px;max-width:32ch}
 .empty .primary,.empty .ghost,.empty .duo{align-self:stretch}
 .empty .chips{justify-content:center;margin-top:4px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap}
 .pk-g{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
-.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:500;min-height:40px}
-.chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);border-color:var(--accent-line);font-weight:600}
+.chip{border-radius:999px;font-weight:500}
+.chip[aria-pressed="true"]{border-color:var(--accent-line);font-weight:600}
 
 /* Hauptknopf (v102): kein flaches Blau, sondern ein leichter Verlauf mit Licht von oben und einer feinen dunkleren Kante unten.
    Seit v104 ohne Schein nach außen (sein Bild vom 25.11.: „mag die Buttons vom Look, aber nicht, dass es nach unten so abstrahlt“): alle Schatten liegen innen. */
-.primary{border:0;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 84%,#fff),var(--accent) 52%,var(--accent-deep));color:var(--on-accent);font-weight:600;font-size:16px;padding:14px 18px;min-height:50px;box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.1),0 0 0 .5px color-mix(in srgb,var(--accent) 60%,transparent),0 0 14px -1px color-mix(in srgb,var(--accent) 42%,transparent)}
-.ghost{border:1px solid var(--line);border-radius:14px;background:var(--fill);font-weight:500;font-size:15px;padding:12px 16px;min-height:46px;text-align:left}
+.primary{border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 84%,#fff),var(--accent) 52%,var(--accent-deep));color:var(--on-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.1),0 0 0 .5px color-mix(in srgb,var(--accent) 60%,transparent),0 0 14px -1px color-mix(in srgb,var(--accent) 42%,transparent)}
+.ghost{background:var(--fill);font-weight:500;text-align:left}
 .h-btn{display:block;width:100%;margin-top:14px;text-align:center}
 .ghost.danger{color:var(--danger);text-align:center}
 
-.foot{margin-top:auto;padding-top:8px;color:var(--muted);font-size:13px;text-align:center}
+.foot{margin-top:auto;padding-top:8px;text-align:center}
 
 /* Blätter (v94): Sie schweben wie in iOS 26 mit 8 px Abstand zum Rand, sind rundum gerundet und aus Glas (halb durchsichtig mit Milchglas); dahinter wird die Seite dunkler und unscharf.
    Mit offener Tastatur (--kb) sitzen sie 8 px über ihr. */
-dialog{border:0;padding:0;margin:auto auto calc(var(--kb,0px) + 8px);width:calc(100% - 16px);max-width:464px;max-height:calc(92% - var(--kb,0px) - 8px);transition:margin-bottom .2s ease;border-radius:24px;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);box-shadow:var(--rand-a),0 24px 60px -24px rgba(0,0,0,.7);color:var(--ink);overflow:auto}
+dialog{border:0;padding:0;margin:auto auto calc(var(--kb,0px) + 8px);width:calc(100% - 16px);max-width:464px;max-height:calc(92% - var(--kb,0px) - 8px);transition:margin-bottom .2s ease;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);color:var(--ink);overflow:auto}
 dialog::backdrop{background:rgba(3,5,12,.5);-webkit-backdrop-filter:blur(16px) saturate(1);backdrop-filter:blur(16px) saturate(1)}
-@media (min-width:560px){dialog{margin:auto;border-radius:24px}}
+@media (min-width:560px){dialog{margin:auto}}
 #form,#wform,#mform,#tform,#kform,#xform,#lform,#pform,#aform,#nform,#bform,#uform,#teform,#wpform{display:flex;flex-direction:column;gap:16px;padding:20px 16px 22px}
 .sh-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.sh-head h2{margin:0;font-family:var(--display);font-size:18px;letter-spacing:-.02em}
-.x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--fill);display:grid;place-items:center}
-.x svg{width:16px;height:16px}
+.sh-head h2{margin:0;font-family:var(--display);letter-spacing:-.02em}
+.x{border-radius:50%;background:var(--fill);display:grid;place-items:center}
 .fld{display:flex;flex-direction:column;gap:6px}
-.fld>span{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-input[type="text"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;width:100%;min-width:0;box-shadow:var(--rand-s)}
+.fld>span{color:var(--muted)}
+input[type="text"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);padding:11px 14px;width:100%;min-width:0;box-shadow:var(--rand-s)}
 /* Eingabefelder (v95, mein Vorschlag, sein „überall nachziehen“): fast Kapseln und ohne blauen Rahmen. Beim Tippen zeigt wie in iOS die blaue Einfügemarke, wo man ist;
    das Feld bekommt nur eine feine graue Kante. Markierter Text ist zart blau hinterlegt statt kräftig. */
 input:focus-visible,.n-text:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--mid)}
@@ -260,8 +254,8 @@ dialog{overscroll-behavior:contain}
 .feldknopf.leer{color:var(--muted)}
 .duo .feldknopf{justify-content:flex-start}   /* wie die Felder daneben linksbündig, nicht mittig wie Knöpfe in .duo */
 .stepper{display:flex;align-items:center;gap:8px}
-.stepper button{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:transparent;font-size:22px;line-height:1}
-.stepper input{text-align:center;font-family:var(--display);font-weight:700;font-size:20px;padding:9px 8px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.stepper button{flex:none;width:44px;height:44px;font-size:22px;line-height:1}
+.stepper input{text-align:center;font-weight:700;font-size:20px;padding:9px 8px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .stepper .unit{flex:none;color:var(--muted);font-weight:500}
 .err{margin:0;color:var(--danger);font-size:14px;font-weight:500}
@@ -270,12 +264,12 @@ dialog{overscroll-behavior:contain}
 .fuss{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;margin:-8px -16px -6px;padding:16px 16px 12px;background:linear-gradient(to bottom,transparent,var(--sheet-fest) 16px)}
 .err[hidden],.ghost[hidden]{display:none}
 
-.figs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.figs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .figs:empty{display:none}
-.fig{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.fig b{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fig span{font-size:12px;color:var(--muted);font-weight:500}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:0}
+.fig{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fig b{line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig span{color:var(--muted);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);margin:0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
 .legend[hidden]{display:none}
@@ -283,19 +277,17 @@ dialog{overscroll-behavior:contain}
 /* Bereiche und Leiste */
 body{display:flex;flex-direction:column;overflow:hidden}
 .scroll{flex:1;min-height:0;overflow-y:auto}
-.view{display:flex;flex-direction:column;gap:22px}
+.view{display:flex;flex-direction:column}
 .view[hidden],.fld[hidden],.hero[hidden]{display:none}
-.view>.sec,.view>.blk.wrap>.sec{margin:6px 2px -12px}
 /* Leiste unten (v92, sein Wunsch nach einem Bild aus iOS 26: „schwebende Elemente“): eine Kapsel aus Glas, die über dem Inhalt schwebt. Der Inhalt läuft darunter durch
    und wird nach unten hin dunkler (::before), bleibt durch das Glas aber zu sehen (v94: durchsichtiger und tiefer; auf iPhones mit Home-Balken sitzt sie 20 px über dem Rand, --unten). Der gewählte Bereich liegt als dunklere Kapsel darin, nicht mehr in Blau.
    Die Leiste steht außerhalb des scrollenden Bereichs: Dort macht der Milchglas-Effekt das Element selbst nicht unscharf (anders als die Kopfzeile, v37). */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:0 14px var(--unten);pointer-events:none}
 .tabs::before{content:"";position:absolute;inset:-26px 0 0;z-index:-1;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 82%,transparent))}
-.tabs-in{position:relative;pointer-events:auto;max-width:452px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:5px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--rand),0 10px 30px rgba(0,0,0,.32)}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;border:0;background:none;color:var(--muted);font-size:12px;font-weight:500;border-radius:999px;font-variant-numeric:tabular-nums}
+.tabs-in{position:relative;pointer-events:auto;margin:0 auto;display:grid;gap:2px;padding:5px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--muted);border-radius:999px;font-variant-numeric:tabular-nums}
 .tab span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* v242: „Gesundheit“ ist das längste Wort; bei 320 px bleiben die Spalten gleich breit */
 @media (max-width:350px){.tab span{letter-spacing:-.035em}.tab[data-view="gewicht"] span{font-size:10px}}
-.tab svg{width:24px;height:24px}
 .tab[aria-current="page"]{color:var(--ink);font-weight:600}
 /* Der gewählte Bereich (v102): eine helle Linse aus Glas, die beim Wechsel zum neuen Bereich gleitet und ganz leicht nachfedert (--i = Platz des Bereichs, setzt show()).
    Sie liegt hinter den Knöpfen (z-index -1 im eigenen Stapel der Leiste). Bis v101 eine dunklere Kapsel, die sprang. */
@@ -308,19 +300,16 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .tab[aria-current="page"] .b{stroke-width:2.7}
 
 /* Gewicht */
-.w-hero h1 .num{font-size:clamp(72px,23vw,112px)}
-.fig b small{font-family:var(--body);font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:3px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:12px}
+.fig b small{font-family:var(--body);font-weight:600;letter-spacing:0;color:var(--muted);margin-left:3px}
+.card{display:flex;flex-direction:column}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg .chip{min-height:34px;padding:6px 12px;font-size:13px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
-.chart text{font-family:var(--body);font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.chart text{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
 .g-grid{stroke:var(--line);stroke-width:.5}
 /* Graphen (v91, sein Wunsch: moderner, „weiche Linie statt feste Punkte“): Die Linie läuft als Kurve durch alle echten Werte (kurve()), die Fläche darunter läuft nach unten aus
    (Verlauf #g-fade, steht einmal am Anfang der Seite), auf der Linie sitzt nur noch der letzte Wert mit einem leichten Schein. */
 .g-area{fill:url(#g-fade)}
-.gf0{stop-color:var(--at);stop-opacity:.26}
-.gf1{stop-color:var(--at);stop-opacity:0}
+.gf1{stop-opacity:0}
 /* Linie wie in seinem Vorbild (v202, „eins zu eins“): überall genau 1,5 pt, egal wie breit der Graph gezeichnet wird, mit weichem Schein (#g-schein; v207 etwas kräftiger und leicht nach oben); v206 hier zusammengefasst statt in drei Schichten.
    Am Ende seit v207 wieder ein Punkt, aber klein (4 pt, bis v201 9 pt mit Hof) */
 .g-trend{fill:none;stroke:url(#g-linie) var(--at);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:url(#g-schein)}
@@ -331,24 +320,24 @@ body{display:flex;flex-direction:column;overflow:hidden}
 svg.scrub{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .g-scrub{pointer-events:none}
 .g-scrub line{stroke:var(--mid);stroke-width:1;stroke-opacity:.6}
-.g-scrub circle{fill:var(--at);stroke:var(--cut);stroke-width:2}
+.g-scrub circle{stroke:var(--cut);stroke-width:2}
 /* Der Marker gleitet zum nächsten Wert, statt zu springen; beim ersten Erscheinen steht er sofort da */
 .g-scrub>*{transition:transform .14s cubic-bezier(.2,.8,.2,1)}
 .g-scrub.sofort>*{transition:none}
 .g-scrub rect{fill:var(--schild)}
 .chart .g-scrub text{fill:var(--ink);font-weight:600}
-.note{margin:0;color:var(--muted);font-size:14px}
-.entries{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.note{margin:0;color:var(--muted)}
+.entries{list-style:none;margin:0;padding:0;overflow:hidden}
 .entries li+li{border-top:.5px solid var(--line)}
-.entries button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 16px;background:none;border:0;text-align:left;font-size:16px}
+.entries button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:none;border:0;text-align:left}
 .entries .d{color:var(--muted)}
-.entries b{font-weight:600;font-variant-numeric:tabular-nums}
-.linkbtn{align-self:flex-start;border:0;border-radius:9px;background:none;color:var(--at);font-weight:600;font-size:15px;padding:8px 4px}
+.entries b{font-variant-numeric:tabular-nums}
+.linkbtn{align-self:flex-start;border:0;border-radius:9px;background:none;color:var(--at);font-weight:600;padding:8px 4px}
 .ghost.center{text-align:center}
 .goal .streak b{font-size:24px}
 /* Ein offenes Ziel (Gewicht, Sparziel) ist kein Startknopf: Das Symbol ist nur getönt, wie die Symbole der Bereiche auf Heute. Voll blau bleibt der Startknopf eines Plans. */
 .goal.ruhig .go{padding:13px 6px 13px 16px}
-.pz{padding-right:16px;font-family:var(--round);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.pz{padding-right:16px;font-size:15px;font-variant-numeric:tabular-nums}
 .goal.ruhig.is-done .pz{color:var(--good)}
 .pz.down{color:var(--danger)}
 .goal.is-idle .glyph{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--at)}
@@ -360,42 +349,40 @@ body.solo .tabs{display:none}
 body.solo .app{padding-bottom:calc(24px + var(--ru))}
 body.solo .toast{bottom:calc(16px + var(--ru))}
 .chips[hidden]{display:none}
-.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface)}
 .seg2.three{grid-template-columns:repeat(3,1fr)}
 /* Die Markierung ist eine eigene Fläche hinter der Schrift (::before): So kann sie beim Umschalten zur neuen Seite gleiten (Klasse gleit, Startpunkt --von) */
-.seg2 button{position:relative;isolation:isolate;border:0;background:none;border-radius:10px;padding:9px;font-weight:600;font-size:15px;color:var(--muted)}
+.seg2 button{position:relative;isolation:isolate;border:0;background:none;font-weight:600;color:var(--muted)}
 .seg2 button[aria-pressed="true"]{color:var(--ink)}
 .seg2 button[aria-pressed="true"]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sel)}
 /* Monat/Jahr klein rechts neben den Umschaltern eines Bereichs (v80): so steht es in derselben Reihe und kostet keine eigene. Die Tippfläche reicht über das sichtbare Feld hinaus. */
 .seg2.mini{flex:none;margin-left:auto;grid-template-columns:auto auto;padding:3px;border-radius:999px}
 .seg2.mini button{position:relative;padding:4px 12px;font-size:12.5px;border-radius:999px}
-.seg2.mini button::after{content:"";position:absolute;inset:-9px 0}
+.seg2.mini button::after{content:"";position:absolute}
 .seg2.mini.three{grid-template-columns:repeat(3,auto)}
-.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:-6px}
-.mnav b{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.01em}
-.mnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center}
-.mnav svg{width:16px;height:16px}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mnav b{font-family:var(--display);font-weight:700;letter-spacing:-.01em}
+.mnav button{border-radius:50%;display:grid;place-items:center}
 .hero h1.neg{color:var(--danger)}
-.mbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--accent-soft);margin-bottom:-10px}
+.mbar{display:flex;overflow:hidden}
 .mbar i{display:block;height:100%}
 .mbar .fx{background:var(--mid)}
-.mbar .fl{background:linear-gradient(90deg,var(--accent-deep),var(--at))}
 .fig .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
-.cats{display:flex;flex-direction:column;gap:13px}
-.cat{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:15px}
-.cat b{font-weight:600;font-variant-numeric:tabular-nums}
-.cat .track{grid-column:1/-1;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
-.cat .track i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent-deep),var(--at))}
+.cats{display:flex;flex-direction:column}
+.cat{display:grid;grid-template-columns:1fr auto;gap:5px 12px}
+.cat b{font-variant-numeric:tabular-nums}
+.cat .track{grid-column:1/-1;background:var(--fill);overflow:hidden}
+.cat .track i{display:block;height:100%}
 .entries button.two{align-items:center}
 .entries .l{display:flex;flex-direction:column;min-width:0;gap:1px}
-.entries .l small{color:var(--muted);font-size:13px}
+.entries .l small{color:var(--muted)}
 .entries .dim{color:var(--muted);font-weight:500}
 .entries .neg,.entries .l small.neg{color:var(--danger)}
 .view>.note,.view>.nach>.note,.view>.blk.wrap>.note{margin-top:-8px}
 .view>.sec+.note,.view>.blk.wrap>.sec+.note{margin-top:0}
 /* Balken je Monat (v159, balken()): oben gerundet, volle Fläche; im laufenden Jahr trägt nur der laufende Monat die volle Farbe (Klasse jetzt), in früheren Jahren alle.
    Beim Ablesen (svg.wahl) ist nur der gewählte Balken voll, ohne Linie und Punkt des Markers. */
-.g-pos{fill:var(--at);opacity:.6;transition:opacity .14s}   /* frühere Monate im laufenden Jahr: bis v166 .4, zu blass gegen den Grund */
+.g-pos{opacity:.6;transition:opacity .14s}   /* frühere Monate im laufenden Jahr: bis v166 .4, zu blass gegen den Grund */
 .g-neg{fill:var(--danger);opacity:.6;transition:opacity .14s}
 .g-pos.jetzt,.g-neg.jetzt{opacity:1}
 svg.wahl .g-pos,svg.wahl .g-neg{opacity:.28}
@@ -405,21 +392,21 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 #mform .stepper input,#tform .stepper input{text-align:left;padding-left:16px}
 
 /* Training */
-.last{gap:0;padding:12px 16px 4px}
+.last{gap:0}
 /* Aufgeklappte Zeile „Letzter Lauf“: die Werte mit Vergleich, darunter klein, womit verglichen wird */
 .kvs{padding:0 13px 9px}
 .kvs .note{margin:3px 0 0}
 /* Zeile mit Wert: der Vergleich steht in einer eigenen Zeile darunter, rechtsbündig (vom Nutzer so gewünscht, wirkt ruhiger als daneben) */
-.kv{display:grid;grid-template-columns:1fr auto;gap:1px 12px;align-items:baseline;padding:11px 0}
+.kv{display:grid;grid-template-columns:1fr auto;gap:1px 12px;align-items:baseline}
 .kv+.kv{border-top:.5px solid var(--line)}
-.kv span{color:var(--muted);font-size:15px}
-.kv b{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:right}
-.kv b small{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:3px}
+.kv span{color:var(--muted)}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+.kv b small{font-family:var(--body);font-weight:600;color:var(--muted);letter-spacing:0;margin-left:3px}
 .delta{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--muted);text-align:right}
 .up,.kv .delta.up,.kv .delta .up,.kv b .up{color:var(--good)}
 .down,.kv .delta.down,.kv .delta .down,.kv b .down{color:var(--danger)}
 .entries .r{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none}
-.entries .r small{font-size:13px;font-weight:600;color:var(--muted)}
+.entries .r small{font-weight:600;color:var(--muted)}
 .entries .r small.up{color:var(--good)}
 .entries .r small.down{color:var(--danger)}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -430,7 +417,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .duo svg{width:15px;height:15px;flex:none;opacity:.85}
 .duo .ghost{font-size:15px;font-weight:600}
 .links{display:flex;flex-wrap:wrap;gap:2px 20px}
-.chip.more{width:36px;height:36px;min-height:0;align-self:center;padding:0;display:inline-grid;place-items:center;border-radius:50%}
+.chip.more{min-height:0;align-self:center;padding:0;display:inline-grid;place-items:center;border-radius:50%}
 .chip.more svg{width:14px;height:14px}
 
 /* Übersicht, Budgets, Kraft */
@@ -439,20 +426,19 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
    und eine von drei Formen: .hoch (ab 124 px, bis v177 ab 112: oben Symbol und Name, unten groß der Wert mit Unterzeile, rechts die Grafik), ohne Klasse (zwei Reihen: Name und Wert, Unterzeile und Grafik),
    .dicht (unter 56 px, bis v179 unter 72: eine Reihe ohne Unterzeile). Verlauf: v167/v168 hohe Kacheln fester Höhe (mit Terminen musste er scrollen), v169 eine Fläche mit Zeilen, v170 flache Karten. */
 .ovs{display:grid;gap:8px}
-.ov{--c:var(--accent);--c2:var(--accent2);position:relative;display:grid;grid-template-columns:30px minmax(0,auto) minmax(0,1fr) auto 12px;grid-template-areas:"ic k . v ch" "ic u u u ch";column-gap:10px;row-gap:clamp(4px,calc((var(--oh,76px) - 72px)*.4),14px);align-items:center;align-content:center;width:100%;height:var(--oh,auto);text-align:left;padding:7px 12px;border:0;border-radius:20px;background:radial-gradient(130% 120% at 0 0,color-mix(in srgb,var(--c) 11%,transparent),transparent 60%),var(--surface);box-shadow:var(--rand);transition:transform .25s var(--feder)}
+.ov{--c:var(--accent);--c2:var(--accent2);position:relative;display:grid;grid-template-areas:"ic k . v ch" "ic u u u ch";column-gap:10px;row-gap:clamp(4px,calc((var(--oh,76px) - 72px)*.4),14px);align-items:center;align-content:center;width:100%;height:var(--oh,auto);text-align:left;padding:7px 12px;border:0;background:radial-gradient(130% 120% at 0 0,color-mix(in srgb,var(--c) 11%,transparent),transparent 60%),var(--surface);box-shadow:var(--rand);transition:transform .25s var(--feder)}
 .ov:active{transform:scale(.98)}
 .ov-gewicht{--c:var(--c-weight);--c2:var(--c2-weight)}
 .ov-haushalt{--c:var(--c-money);--c2:var(--c2-money)}
 .ov-training{--c:var(--good);--c2:var(--c2-good)}
 .ov-k{display:contents}
-.ov .ic{grid-area:ic;width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
+.ov .ic{grid-area:ic;display:grid;place-items:center}
 .ov .ic svg{width:17px;height:17px}
-.ov .k{grid-area:k;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov .k{grid-area:k;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov .chev{grid-area:ch;width:12px;height:12px;color:var(--mid)}
-.ov .v{grid-area:v;justify-self:end;font-family:var(--display);font-weight:700;font-size:min(clamp(20px,calc(var(--oh,76px)*.26),27px),6.6vw);line-height:1.1;letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ov .v{grid-area:v;justify-self:end;font-size:min(clamp(20px,calc(var(--oh,76px)*.26),27px),6.6vw);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ov .v.neg{color:var(--danger)}
 /* Zahl groß, Einheit und Wort klein (v178, wie bei den großen Zahlen der Bereiche): „−12.856 € im Minus“ passte sonst bei 320 px nicht neben den Namen */
-.ov .v small{font-family:var(--body);font-size:max(12px,.5em);font-weight:600;letter-spacing:0;color:var(--muted)}
 /* Unterzeile und Grafik teilen sich die zweite Reihe: der Text ganz, die Grafik nimmt den Rest */
 .ov-u{grid-area:u;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;height:max(18px,calc(var(--gw) * .3))}
 .ov .s{flex:0 1 auto;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -460,40 +446,37 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov{--gw:min(96px,25vw,calc((var(--oh,76px) - 36px) * 3.3))}
 .ov-g{flex:none;width:var(--gw);margin-left:auto;aspect-ratio:120/36;height:auto;overflow:visible}   /* in flachen Karten kleiner, damit sie nicht an die Unterkante stößt */
 .ov-g .g-trend,.ov-g .g-end{stroke:var(--c)}
-.ov-g .g-vor{stroke-width:1.6;stroke-dasharray:.1 4.5}
-.ov-g .of0{stop-color:var(--c);stop-opacity:.26}
+.ov-g .g-vor{stroke-dasharray:.1 4.5}
+.ov-g .of0{stop-color:var(--c)}
 .ov-g .of1{stop-color:var(--c);stop-opacity:0}
 /* Woche als sieben Säulen: gefüllt = an dem Tag etwas eingetragen, heute höher, kommende Tage blass */
 .ov-w{flex:none;width:var(--gw);margin-left:auto;display:flex;align-items:flex-end;justify-content:space-between;height:min(20px,calc(var(--oh,76px) - 40px))}
 .ov-w i{width:7px;height:70%;border-radius:4px;background:var(--fill);transform-origin:50% 100%}
 .ov-w i.heute{height:100%}
 .ov-w i.spaet{opacity:.45}
-.ov-w i.an{background:linear-gradient(to top,var(--c),var(--c2));box-shadow:0 0 8px -2px color-mix(in srgb,var(--c) 75%,transparent)}
-#v-heute.dicht .ov{grid-template-columns:30px auto minmax(0,1fr) auto 12px;grid-template-areas:"ic k u v ch"}
+.ov-w i.an{box-shadow:0 0 8px -2px color-mix(in srgb,var(--c) 75%,transparent)}
+#v-heute.dicht .ov{grid-template-areas:"ic k u v ch"}
 #v-heute.dicht .ov-u{justify-content:flex-end;overflow:hidden}
 #v-heute.dicht .ov .s{display:none}
 #v-heute.dicht .ov-g{flex:0 1 64px;min-width:0}
 /* Hohe Karte: Kopf oben, unten groß der Wert und rechts daneben die Grafik (sie nimmt, was der Wert übrig lässt), darunter die Unterzeile über die ganze Breite */
-#v-heute.hoch .ov{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"k k" "v g" "s s";column-gap:14px;row-gap:5px;align-items:end;align-content:stretch;padding:12px 14px 13px}
-#v-heute.hoch .ov-k{grid-area:k;display:flex;align-items:center;gap:9px}
-#v-heute.hoch .ov .k{flex:1;font-size:14px;font-weight:600;color:var(--muted)}
-#v-heute.hoch .ov .v{justify-self:start;font-size:clamp(26px,calc(var(--oh)*.2),32px);letter-spacing:-.03em}
+#v-heute.hoch .ov{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"k k" "v g" "s s";column-gap:14px;align-items:end}
+#v-heute.hoch .ov-k{grid-area:k;display:flex;align-items:center}
+#v-heute.hoch .ov .k{flex:1;color:var(--muted)}
+#v-heute.hoch .ov .v{justify-self:start;letter-spacing:-.03em}
 #v-heute.hoch .ov-u{display:contents}
-#v-heute.hoch .ov .s{grid-area:s;font-size:12.5px}
-#v-heute.hoch .ov-g{grid-area:g;justify-self:end;width:100%;max-width:clamp(128px,calc(var(--oh)*1.05),160px);margin:0 0 3px}
-#v-heute.hoch .ov-w{grid-area:g;justify-self:end;gap:6px;height:clamp(30px,calc(var(--oh)*.27),44px);margin:0 0 3px}
-#v-heute.hoch .ov-w i{width:9px;border-radius:5px}
+#v-heute.hoch .ov .s{grid-area:s}
 /* Termine auf Heute (v185): mehrere Termine eines Kalenders an einem Tag in einer Zeile, ein langer Text endet mit drei Punkten */
 /* Umsatz bei der Arbeit (v169): Tabelle, links die Zeilen, je Spalte ein Zeitraum, Zahlen rechtsbündig */
 .card.u-tab{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px}
 .u-tab .u-l{font-size:15px;min-width:0}
 .u-tab .u-l small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.u-tab b{font-family:var(--display);font-size:22px;font-weight:700;text-align:right;white-space:nowrap;word-spacing:.12em}
+.u-tab b{font-size:22px;text-align:right;white-space:nowrap}
 /* Woche und Monat auf Heute (v173): Zeilen mit Symbol des Bereichs, Werte groß */
 .zsf{padding:4px 16px}
 .zsf .kv{padding:10px 0;row-gap:1px}
 .zsf .zl{display:flex;align-items:center;gap:11px;color:var(--ink);font-size:15px;font-weight:500}
-.zsf .ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center}
+.zsf .ic{flex:none;width:28px;height:28px;display:grid;place-items:center}
 .zsf .ic svg{width:16px;height:16px}
 .zsf .kv b{font-size:20px}
 .zsf .kv b small{font-size:12.5px}
@@ -731,7 +714,7 @@ span.fa-t{cursor:default}
 .rv-a{position:relative;border:0;background:none;padding:0;font:inherit;color:var(--at)}   /* Satz der Rentenversicherung im Jahr: antippbar, ohne eigene Zeile */
 .rv-a::after{content:"";position:absolute;inset:-14px -10px}
 .rv-a:active{opacity:.5}
-.remind{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:36px;padding:7px 14px;border:0;border-radius:14px;background:var(--surface);font-size:12.5px;color:var(--muted);text-align:left}
+.remind{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:36px;padding:7px 14px;border:0;border-radius:14px;font-size:12.5px;color:var(--muted);text-align:left}
 .remind b{flex:none;color:var(--at);font-weight:600}
 .remind:active{background:var(--fill)}
 /* Tippflächen auf Apple-Maß (v106): Erinnerung, Umschalter, die Teile oben und Chips sehen gleich aus, nehmen den Finger aber auf 44 px an (Chips, die in Reihen stehen, auf 44 × 38) */
@@ -739,21 +722,19 @@ span.fa-t{cursor:default}
 .remind::after{content:"";position:absolute;inset:-4px 0}
 .seg2 button::after{content:"";position:absolute;inset:-8px 0}
 .chip{position:relative}
-.chip::after{content:"";position:absolute;inset:-6px -3px}
+.chip::after{content:"";position:absolute}
 .ins{display:flex;flex-direction:column;gap:2px;padding:9px 0}
 .ins+.ins{border-top:.5px solid var(--line)}
-.ins b{font-size:14px;font-weight:600}
-.ins span{font-size:13.5px;color:var(--muted)}
-button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100%;font:inherit;font-size:14px;color:inherit}
+.ins b{font-weight:600}
+.ins span{color:var(--muted)}
+button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100%;font:inherit;color:inherit}
 .cat b small{font-weight:500;color:var(--muted)}
 .cat.over b{color:var(--danger)}
-.cat.over .track i{background:var(--danger)}
-.subtabs{display:flex;gap:14px}
-.subtabs button{border:0;background:none;padding:6px 0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.subtabs button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.subtabs{display:flex}
+.subtabs button{border:0;background:none}
 #k-items{display:flex;flex-direction:column;gap:10px}
 #k-items:empty{display:none}
-.kx{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px}
+.kx{display:flex;flex-direction:column;gap:8px;padding:12px}
 .kx-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .kx-head b{font-size:15px;overflow-wrap:anywhere}
 .kx .note{margin:0}
@@ -761,17 +742,17 @@ button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100
 .kset span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .kset em{font-style:normal;color:var(--muted);font-size:13px}
 .kset input[type="text"]{padding:8px 8px;font-size:16px;font-weight:600;text-align:center}
-.kset button,.x.sm{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
+.kset button,.x.sm{width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
 .x.sm svg{width:12px;height:12px}
 #kform .stepper input,#lform .stepper input,#pform .stepper input{text-align:left;font-family:var(--body);font-weight:400;font-size:16px;letter-spacing:0;padding:11px 14px}
-.entries .xrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;font-size:15px}
+.entries .xrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .entries b.up{color:var(--good)}
 .entries b.down{color:var(--danger)}
 
 /* Trainingsplan und laufendes Training */
 #l-items,#p-items,#o-items{display:flex;flex-direction:column;gap:10px}
 #l-items:empty,#p-items:empty{display:none}
-.prow{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:14px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px}
 .prow b{flex:1;min-width:0;font-size:14.5px;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
 .pst i{font-style:normal}
 @media (max-width:359px){.pst i{display:none}.pst{gap:6px}}   /* schmal: nur die Zahl zwischen Minus und Plus, sonst bleibt dem Namen kein Platz */
@@ -786,12 +767,12 @@ button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100
 .griff svg{width:16px;height:16px}
 #p-items .prow,#o-items .prow{transition:transform .18s ease}
 /* Zeile einer Einheit im Blatt „Plan“: Der ganze Rest neben dem Griff ist ein Knopf, der die Einheit öffnet */
-.o-go{flex:1;min-width:0;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left}
+.o-go{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left}
 .o-go svg{flex:none;width:14px;height:14px;color:var(--mid)}
 .o-go:active{opacity:.5}
 #p-items .prow.zieht,#o-items .prow.zieht{transition:none;position:relative;z-index:2;background:var(--sel);box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
 .pst{display:flex;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pst button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:18px;line-height:1;padding:0}
+.pst button{width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;padding:0}
 #x-stats,#x-recap,#t-detail{display:flex;flex-direction:column;gap:10px}
 #x-stats:empty,#x-recap:empty,#t-detail:empty{display:none}
 /* Cardio-Details (v229): Zeit je Pulszone als Balken, Zone 2 hervorgehoben; Puls als zweite Linie im Verlauf eines Laufs */
@@ -814,12 +795,9 @@ body{font-size:14px}
 .add::after{content:"";position:absolute;inset:-7px}
 .add svg{width:14px;height:14px}
 #gear svg{width:17px;height:17px}
-.hero{gap:1px}
-.date{font-size:12px}
 .hero h1{font-size:clamp(20px,5.4vw,22px);line-height:1.05}
-.hero h1 .num,.w-hero h1 .num{font-size:clamp(30px,8.6vw,34px);line-height:1;background:linear-gradient(180deg,currentColor 38%,color-mix(in srgb,currentColor 64%,transparent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.hero h1 .unit{font-size:clamp(13px,3.5vw,14px)}
-.sub{font-size:12px;margin-top:2px}
+.hero h1 .num,.w-hero h1 .num{line-height:1;background:linear-gradient(180deg,currentColor 38%,color-mix(in srgb,currentColor 64%,transparent));-webkit-background-clip:text;background-clip:text}
+.sub{margin-top:2px}
 .rows{gap:6px}
 .go{padding:8px 4px 8px 10px;gap:10px}
 .glyph{width:30px;height:30px}
@@ -827,12 +805,11 @@ body{font-size:14px}
 .name{font-size:14px}
 .meta{font-size:12px}
 .streak b{font-size:16px}
-.more{width:32px;height:40px}
 .more svg{width:18px;height:18px}
 .primary{padding:8px 16px}
-.ghost{min-height:40px;padding:8px 14px;font-size:13.5px}
-.chip{min-height:32px;padding:5px 12px;font-size:12.5px}
-.seg .chip{min-height:28px;padding:4px 10px;font-size:12px}
+.ghost{padding:8px 14px;font-size:13.5px}
+.chip{padding:5px 12px;font-size:12.5px}
+.seg .chip{padding:4px 10px;font-size:12px}
 .figs{gap:6px}
 .fig{padding:7px 9px 6px}
 .fig b{font-size:15px}
@@ -848,10 +825,9 @@ body{font-size:14px}
 .mnav b{font-size:15px}
 .mnav button{width:34px;height:34px;position:relative}
 .mnav button::after{content:"";position:absolute;inset:-5px}
-.mnav svg{width:14px;height:14px}
 .info{border:0;background:none;padding:0;margin-left:5px;color:var(--muted);vertical-align:-2px;position:relative;display:inline-grid}
 .info svg{width:14px;height:14px}
-.info::after{content:"";position:absolute;inset:-13px}
+.info::after{content:"";position:absolute}
 .info[aria-expanded="true"]{color:var(--accent)}
 .sec .info{vertical-align:-1px;margin-left:6px}
 .sec .info svg{width:15px;height:15px}
@@ -891,7 +867,6 @@ body{font-size:14px}
 .entries .l small.dl svg{width:11px;height:11px;flex:none}
 .entries .l small.dl-h{color:var(--at);font-weight:600}
 .entries .l small.dl-alt{color:var(--danger);font-weight:600}
-.cats{gap:9px}
 .cat,button.cat{font-size:13.5px}
 .cat .roll{font-size:11.5px}
 .kv{padding:6px 0}
@@ -944,14 +919,14 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .cs-top .linkbtn:last-child{justify-self:end}
 .cs-top .linkbtn{font-size:15px;padding:8px 6px}
 .cs-wd{display:grid;grid-template-columns:repeat(7,1fr);padding:4px 10px 8px;border-bottom:.5px solid var(--line)}
-.cs-wd span{text-align:center;font-size:11px;font-weight:600;color:var(--mid)}
+.cs-wd span{text-align:center;font-size:11px;font-weight:600}
 .cs-body{flex:1;min-height:0;overflow-y:auto;padding:0 10px 18px}
 .cm{padding-top:16px}
 .cm h3{margin:0 8px;font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.02em}
 .cm p{margin:1px 8px 6px;color:var(--muted);font-size:12.5px}
 .cgrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
 .cd{border:0;background:none;padding:3px 0 5px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink)}
-.cd b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.cd b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-variant-numeric:tabular-nums}
 .cd.now b{color:var(--at);font-weight:700}
 .cd.sel b{background:var(--ink);color:var(--bg)}
 .cd:disabled{opacity:.28}
@@ -1145,7 +1120,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lx-e{margin:2px 2px 0;font-size:12.5px;color:var(--muted)}
 .lx-e b{font-weight:600;color:var(--ink);margin-right:4px}
 /* Pläne als eine Karte; ein Plan, der diese Woche schon dran war, trägt einen grünen Haken */
-.rows.one{gap:0;border-radius:20px;background:var(--surface);overflow:hidden}
+.rows.one{gap:0;overflow:hidden}
 .rows.one .row{border-radius:0;background:none}
 .rows.one .is-done .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--good);color:var(--good)}
 .rows.one .is-done .glyph svg{width:13px;height:13px}
@@ -1169,7 +1144,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #esheet.unter .sh-head h2,#slsheet.unter .sh-head h2{font-size:16px}
 #esheet.unter .sh-head .x,#slsheet.unter .sh-head .x{justify-self:end}
 .entries button.es-nav{align-items:center;justify-content:flex-start;gap:12px;min-height:46px}
-.es-nav .ei{flex:none;width:29px;height:29px;border-radius:7px;display:grid;place-items:center}
+.es-nav .ei{flex:none;width:29px;height:29px;display:grid;place-items:center}
 .es-nav .ei svg{width:18px;height:18px}
 .es-nav .l{flex:1;min-width:0}
 .entries button.es-wert{align-items:center}
@@ -1187,7 +1162,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 /* Schalter wie in iOS: grün ist an */
 .entries .sch{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sch .sw{flex:none;position:relative;width:44px;height:26px;border-radius:13px;background:var(--sel);transition:background .2s}
-.sch .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.sch .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28)}
 .sch[aria-checked="true"] .sw{background:var(--good)}
 .sch[aria-checked="true"] .sw::after{transform:translateX(18px)}
 .sch:disabled .sw{opacity:.45}   /* der letzte eingeschaltete Bereich: gesperrt */
@@ -1204,9 +1179,9 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .z-list button[aria-pressed="true"]{background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--mid)}
 .z-pad[hidden]{display:none}
 .z-pad{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px max(14px,env(safe-area-inset-bottom))}
-.z-out{grid-column:1/3;display:grid;place-items:center;height:46px;font-size:24px;font-weight:700;color:var(--ink)}
+.z-out{grid-column:1/3;display:grid;place-items:center;height:46px;font-size:24px;color:var(--ink)}
 .z-out.leer{color:var(--mid)}
-.zk{height:46px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font-size:20px;font-weight:600;display:grid;place-items:center}
+.zk{height:46px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font-size:20px;display:grid;place-items:center}
 .zk.ok{color:var(--at)}
 .zk.pl{background:none;color:var(--muted)}
 .zk svg{width:22px;height:22px}
@@ -1214,31 +1189,30 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #lsheet .primary{min-height:44px;font-size:14.5px}
 .lx-tabs{position:relative;display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .lx-tabs::-webkit-scrollbar{display:none}
-.lx-tab{flex:none;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--muted);min-height:32px}
-.lx-tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--ink)}
+.lx-tab{flex:none;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--muted)}
+.lx-tab[aria-pressed="true"]{border-color:var(--accent-line)}
 .lx-tab.fin:not([aria-pressed="true"]){color:var(--good)}
 .lx-tab.sk{text-decoration:line-through;text-decoration-color:var(--muted)}
 .lx-skz{margin:0;color:var(--muted);font-size:13px}
 .lx-skz button{position:relative;border:0;background:none;padding:0;color:var(--at);font:inherit;font-weight:600}
 .lx-skz button::after{content:"";position:absolute;inset:-12px -8px}
 .lx-tab svg{width:11px;height:11px;margin-right:5px;vertical-align:-1px}
-.lx-tab.addx{width:36px;padding:0;font-size:17px;line-height:1;color:var(--at)}
+.lx-tab.addx{padding:0;font-size:17px;line-height:1;color:var(--at)}
 #l-add{display:flex;flex-direction:column;gap:8px}
 #l-add[hidden]{display:none}
 .lx{display:flex;flex-direction:column;gap:10px}
-.lx h3{margin:0;font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--at);overflow-wrap:anywhere}
+.lx h3{margin:0;font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
 .lt{display:flex;flex-direction:column;gap:3px}
 .lt-h,.lt-r{display:grid;grid-template-columns:30px 1fr 1fr 50px 46px;gap:6px;align-items:center;text-align:center}
 .lt-h span{font-size:11.5px;font-weight:600;color:var(--mid)}
-.lt-r{min-height:38px;width:100%;border:0;background:none;padding:0;font:inherit;color:var(--muted);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.lt-r{min-height:38px;width:100%;border:0;background:none;padding:0;font:inherit;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
 .lt-r.act{color:var(--ink)}
-.lt-r.act .n{background:var(--fill);border-radius:12px;height:40px;display:grid;place-items:center}
-.lt-r .pv{height:40px;min-width:0;padding:0 4px;border:0;font-size:16px;font-weight:700;color:var(--ink);background:var(--fill);border-radius:12px}
+.lt-r.act .n{background:var(--fill);height:40px;display:grid;place-items:center}
+.lt-r .pv{height:40px;min-width:0;padding:0 4px;border:0;font-size:16px;color:var(--ink);background:var(--fill)}
 .lt-r .rm{font-size:13px;font-weight:500;color:var(--mid)}
-.lt-r .rm.rek{font-weight:700;color:var(--good)}
 .lt-r .rm.up{color:var(--good)}
 .lt-r .rm.down{color:var(--danger)}
-.lt-r .chk{width:46px;height:40px;border-radius:12px;border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--good) 82%,#fff),var(--good) 60%);color:var(--ic-ink);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.14)}
+.lt-r .chk{width:46px;height:40px;border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--good) 82%,#fff),var(--good) 60%);color:var(--ic-ink);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.14)}
 .lt-r .chk svg{width:16px;height:16px}
 .lt-r.act.done .chk{background:transparent;box-shadow:inset 0 0 0 1.5px var(--good);color:var(--good)}
 .lt-r .st{display:grid;place-items:center;color:var(--good)}
@@ -1255,7 +1229,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lx>.lt>.lt-r .rm{font-size:14px}
 /* Soll der Termine im Teil „Uni“: schmaler Balken unter der großen Zahl */
 .soll{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:-4px}
-.soll i{display:block;height:100%;border-radius:2px;background:var(--accent)}
+.soll i{display:block;height:100%;border-radius:2px}
 .soll-t{display:flex;justify-content:space-between;gap:12px;margin:-9px 2px 0;font-size:12px;color:var(--muted)}   /* knapp unter der Linie: .view hat 22 px Abstand */
 /* Wechsel des Bereichs (v105): sofort und ohne Einblenden, wie die Leiste unten in iOS. Bis v104 blendete die Ansicht ein und ihre Teile stiegen nacheinander auf;
    0,7 s später, wenn die Klasse neu ging, blendete der ganze Bereich ein zweites Mal von fast unsichtbar ein (sein Eindruck: „ganz kurzer Mikro-Reset, als würde es neu laden“).
@@ -1263,7 +1237,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lastx{gap:0;padding:10px 12px 8px}
 .lastx .note{margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .lastx .note>span:first-child{flex:1;min-width:0}   /* Prozent und Pfeil rechts beieinander (v225) */
-.lastx .note b{flex:none;font-weight:600}
+.lastx .note b{flex:none}
 .lastx .note b small{margin-left:6px;font-size:12px;font-weight:500;color:var(--muted)}
 .lastx .note svg{flex:none;width:12px;height:12px;color:var(--mid)}
 button.lastx{width:100%;border:0;font:inherit;color:inherit;text-align:left}
@@ -1275,15 +1249,14 @@ button.lastx:active{background:var(--fill)}
 .rows .goal .streak b{font-size:19px}
 
 /* Budget: Rest mitnehmen */
-.tog{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;position:relative}
+.tog{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);cursor:pointer;position:relative}
 .tog[hidden]{display:none}
 .tog input{position:absolute;opacity:0;width:1px;height:1px}
 .tog .tt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .tog .tt b{font-size:14.5px;font-weight:600}
 .tog .tt small{font-size:12.5px;color:var(--muted)}
-.tog .sw{flex:none;width:46px;height:28px;border-radius:14px;background:var(--fill);border:1px solid var(--line);position:relative;transition:background .15s}
-.tog .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--mid);transition:transform .15s,background .15s}
-.tog input:checked~.sw{background:var(--accent);border-color:var(--accent)}
+.tog .sw{flex:none;width:46px;height:28px;border-radius:14px;border:1px solid var(--line);position:relative;transition:background .15s}
+.tog .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;transition:transform .15s,background .15s}
 .tog input:checked~.sw::after{transform:translateX(18px);background:#fff}
 .tog input:focus-visible~.sw{outline:2px solid var(--at);outline-offset:2px}
 .cat .roll{grid-column:1/-1;color:var(--muted)}
@@ -1306,16 +1279,13 @@ button.lastx:active{background:var(--fill)}
 [aria-expanded="true"] .fold svg{transform:rotate(180deg)}
 
 /* Weicher: rundere Formen, sanfte Übergänge */
-.row,.card,.entries,.empty{border-radius:20px}
-.primary,.ghost,.fig{border-radius:14px}
 .stepper button{border-radius:50%}
 .seg2{border-radius:999px;padding:3px}
 .seg2 button{border-radius:999px}
 input[type="text"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border-radius:22px}
-.kx,.prow,.tog{border-radius:20px}
-.lx-tab{border-radius:999px;padding:6px 12px}
+.lx-tab{border-radius:999px}
 .lt-r .pv,.lt-r.act .n,.lt-r .chk{border-radius:12px}
-.cat .track{height:5px;border-radius:3px}
+.cat .track{border-radius:3px}
 .cat .track i{border-radius:3px}
 .mbar{border-radius:4px}
 dialog{border-radius:32px}
@@ -1383,39 +1353,36 @@ dialog[open].zu::backdrop{animation:glasAus .15s cubic-bezier(.4,0,.6,1) forward
 input[type="text"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border:0}
 .chip,.lx-tab{background:var(--surface)}
 .card .chip{background:var(--fill)}
-.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .stepper button,.mnav button{border:0;background:var(--surface)}
 .mnav button{background:none;color:var(--accent)}
 .mnav button:disabled{color:var(--muted)}
 .mnav svg{width:17px;height:17px}
-.kx,.prow{background:var(--surface)}
 /* Flächen mit Inhalt sind einfarbig wie das Dock (v118; der Verlauf des Widgets aus v116 ist weg) */
 .row,.card,.entries,.rows.one,.fig,.kx,.prow,.remind{background:var(--surface)}
 .kx input[type="text"]{background:var(--fill)}
 .kset button,.x.sm,.pst button{border:0;background:var(--fill)}
 .seg2 button[aria-pressed="true"]::before{box-shadow:var(--rand-s),0 1px 3px rgba(0,0,0,.22)}   /* bis v127 nur ein heller Strich oben; seit v128 dieselbe Kante wie alle Bedienteile, oben und unten gleich */
 .mbar{background:var(--fill)}
-.tab{font-size:10px;font-weight:500}
-.primary{font-size:14px;font-weight:600;min-height:40px;border-radius:999px}
+.tab{font-weight:500}
+.primary{font-weight:600;border-radius:999px}
 .ghost{border-radius:999px}
 .x{width:32px;height:32px;position:relative}
 .x::after{content:"";position:absolute;inset:-6px}
 .x svg{width:12px;height:12px}
 
-.sec{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
+.sec{font-family:var(--display);font-weight:700;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
 .view>.sec,.view>.blk.wrap>.sec{margin:8px 2px -6px}
 .sec small{font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:8px}
 /* Abschnittstitel mit Aktion rechts: ein kleines Plus (mit Wort, wo das Plus sonst missverständlich wäre) oder „Alle n“. Ersetzt die blauen Link-Zeilen unter den Listen. */
 .sec.has-a{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sec-a{flex:none;position:relative;display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:0;margin:0 2px 0 0;font-family:var(--body);font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--at)}
 /* Tippfläche mindestens 40 px, nach oben in den freien Raum über dem Titel gelegt: Bis zur Liste darunter sind es vom Wort 7,75 px und vom einzelnen Plus 10 px, die Fläche endet knapp 2 px davor */
-.sec-a::after{content:"";position:absolute;inset:-18px -12px -6px}
-.sec-a.solo::after{inset:-20px -15px -8px}
+.sec-a::after{content:"";position:absolute}
 .sec-a svg{width:10px;height:10px}
 .sec-a.go svg{width:9px;height:9px;margin-left:-2px;opacity:.8}
 .sec-a.solo svg{width:13px;height:13px}
 /* Eingeklappte Listen: eine Zeile mit Name und Anzahl. Mehrere hintereinander rücken zusammen wie die Monate einer langen Liste. */
-.folds{display:flex;flex-direction:column;gap:6px}
+.folds{display:flex;flex-direction:column}
 /* Auswahlmenü (v152) */
 .pull{position:relative}
 .pull-k{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;color:var(--muted);font:inherit;font-size:13px;font-weight:600}
@@ -1457,9 +1424,9 @@ input[type="text"],input[type="number"],input[type="date"],input[type="month"],i
 .streak span{font-size:10.5px;font-weight:500}
 .subtabs{gap:16px}
 .subtabs button{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.02em;text-transform:none;color:var(--mid);padding:2px 0;position:relative}
-.subtabs button::after{content:"";position:absolute;inset:-8px -8px}
+.subtabs button::after{content:"";position:absolute}
 .subtabs button[aria-pressed="true"]{color:var(--ink);box-shadow:none}
-.mark{font-size:28px;font-weight:700}
+.mark{font-weight:700}
 .hero h1 .num,.fig b,.streak b,.kv b,.ov .v,.lt-r,.lt-r .pv,.z-list button,.zk,.z-out,.wd b,.cd b,.stepper input,.entries b{font-family:var(--round)}
 .lx h3{color:var(--ink)}
 .entries b{white-space:nowrap}
@@ -1478,8 +1445,8 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .hero h1{column-gap:6px}
 .date{font-size:13px}
 /* Der Verlauf füllt nur den Kasten der Zahl; mit engem Zeichenabstand ragen die Ziffern darüber hinaus (rechts und unten am Komma) und wären dort abgeschnitten: Kasten rechts und unten größer, Platz gleich (links nicht, sonst steht er über den Seitenrand). */
-.hero h1 .num,.w-hero h1 .num{font-size:clamp(40px,11.8vw,46px);letter-spacing:-.04em;padding:0 .1em .14em 0;margin:0 -.1em -.14em 0;background-image:linear-gradient(172deg,currentColor 34%,color-mix(in srgb,currentColor var(--num-k),var(--amb-c2)))}
-.hero h1 .unit{font-size:clamp(15px,4.2vw,17px);font-weight:600}
+.hero h1 .num,.w-hero h1 .num{font-size:clamp(40px,11.8vw,46px);padding:0 .1em .14em 0;margin:0 -.1em -.14em 0;background-image:linear-gradient(172deg,currentColor 34%,color-mix(in srgb,currentColor var(--num-k),var(--amb-c2)))}
+.hero h1 .unit{font-size:clamp(15px,4.2vw,17px)}
 .sub{font-size:12.5px}
 .sec{font-size:16px}
 .row,.card,.entries,.empty,.kx,.prow,.tog,.rows.one{border-radius:var(--r-karte)}
@@ -1499,10 +1466,7 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .ov .ic,.zsf .ic,.es-nav .ei{border-radius:10px;color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--fill));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 45%,transparent)}
 .es-nav .ei{border-radius:9px}
 /* Daten: Linien und Balken laufen von der Akzentfarbe in ihre zweite Farbe */
-.gl0{stop-color:var(--at)}
 .gl1{stop-color:color-mix(in srgb,var(--accent2) 60%,var(--at))}
-.gf0{stop-opacity:.3}
-.cat .track{height:6px}
 .cat .track i,.mbar .fl,.soll i,.fill{background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .cat.over .track i{background:var(--danger)}
 .is-done .fill{background:var(--good)}
