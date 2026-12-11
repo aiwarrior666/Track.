@@ -1228,5 +1228,20 @@ lauf(async () => {
   P.ok('… später übertroffen: Pokal an der neueren Einheit, nicht an der ersten', pk2 === '10', pk2);
   const [pk3, pf3] = await pk({ '2025-09-01': { b: [[80, 10]] }, '2025-09-08': { b: [[80, 11]] }, '2025-09-15': { b: [[80, 12]] }, '2025-09-22': { b: [[80, 9]] } });
   P.ok('zwei Rekorde nacheinander: Pokal nur am besten 1RM jemals (15.9.), nicht am Rekord vom 8.9. (v227)', pk3 === '0100', pk3);
-  await P.ende(null, fehler.concat(pf1, pf2, pf3, oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
+  /* v269 (seine Wahl A, 11.12.): Kennzahlen als Karte, Niveau gold am Höchststand, Kurve der Kraft je Monat mit goldenem Punkt; Monat und Wert nur beim Ablesen.
+     Je Monat eine Einheit (je mehr als 29 Tage auseinander, sonst mittelt der Stand zwei), gleiche Wdh: Niveau = Gewicht gegen das beste Gewicht davor. Sep 100, Okt 110 (110 %), Nov 105 (95,5 %), Dez 100 (90,9 %) */
+  const athAuf = async dez => { const o = await oeffnen({ uhr: new Date(2026, 11, 11, 12), daten: { S: { routines: [], running: null }, LY: {}, E: { kz: ['p', 'tempo', 'niv'] },
+    K: { ex: { b: { n: 'Bank' } }, log: { '2026-09-15': { b: [[100, 10]] }, '2026-10-15': { b: [[110, 10]] }, '2026-11-05': { b: [[105, 10]] }, '2026-12-05': { b: [[dez, 10]] } }, meta: {}, live: null, plans: {} } } });
+    await bereich(o.page, 'training'); await o.page.click('#v-training .subtabs [data-v="kraft"]'); await o.page.waitForTimeout(150);
+    const r = await o.page.evaluate(() => { const k = document.querySelector('#v-training .a-kpi'), s = document.querySelector('#v-training .k-niv svg'), pts = s ? JSON.parse(s.dataset.pts) : [], c = s && s.querySelector('.k-ath-p');
+      const niv = [...k.querySelectorAll('.fig')].find(f => /Niveau/.test(f.textContent));
+      return { spalten: k.querySelectorAll('.fig').length, niv: niv.querySelector('b').textContent.replace(/\s/g, ''), gold: !!niv.querySelector('b .gold'), pts: pts.map(q => q[2]),
+        oben: c ? Math.min(...pts.map(q => q[1])) === +c.getAttribute('cy') : false, text: s ? s.querySelectorAll('text').length : -1 }; });
+    await o.browser.close(); return [r, o.fehler]; };
+  const [at1, af1] = await athAuf(100);
+  P.ok('Karte: Verbesserung und Niveau (Tempo braucht mehr Einheiten); Niveau 90,9 % unter dem Höchststand, nicht gold', at1.spalten === 2 && at1.niv === '90,9%' && !at1.gold, JSON.stringify(at1));
+  P.ok('Kurve: vier Monate, Höchststand Oktober als goldener Punkt ganz oben, Wert nur im Schild', at1.pts.join('|') === 'Sep · 100,0 %|Höchststand Okt · 110,0 %|Nov · 95,5 %|Dez · 90,9 %' && at1.oben && at1.text === 0, JSON.stringify(at1));
+  const [at2, af2] = await athAuf(120);
+  P.ok('Dezember 120 kg: Niveau 109,1 % gold, Höchststand Dezember', at2.niv === '109,1%' && at2.gold && at2.pts[3] === 'Höchststand Dez · 109,1 %' && at2.oben, JSON.stringify(at2));
+  await P.ende(null, fehler.concat(af1, af2, pf1, pf2, pf3, oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });
