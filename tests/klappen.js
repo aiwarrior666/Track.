@@ -42,11 +42,13 @@ const flaechen = () => [...document.querySelectorAll('.view:not([hidden]) .sec-a
    er darf in den Seitenrand (rand) reichen, aber nicht über den Bildschirm hinaus. */
 const breiten = () => {
   const s = document.querySelector('#scroll'), v = document.querySelector('.view:not([hidden])'), r = v.getBoundingClientRect();
-  const raus = [...v.querySelectorAll('*')].filter(el => { const q = el.getBoundingClientRect(); return q.width > 0 && (q.right > r.right + 0.5 || q.left < r.left - 0.5); }).length;
+  const raus = [...v.querySelectorAll('*')].filter(el => { const q = el.getBoundingClientRect(); return q.width > 0 && !el.closest('.a-graph') &&   // randlose Graphen (v269, Design A) reichen absichtlich bis an den Bildschirmrand, nie darüber
+    (q.right > r.right + 0.5 || q.left < r.left - 0.5); }).length;
   /* Teile einer Leiste (v148, „Übungen | Einheiten“) zählen nicht als zu: Dort ist immer nur einer offen */
   return { auf: v.querySelectorAll('[data-fold][aria-expanded="true"]').length, zu: v.querySelectorAll('[data-fold][aria-expanded="false"]:not(.kb-r > [data-fold])').length,
     scroll: s.scrollWidth - s.clientWidth, seite: document.documentElement.scrollWidth - innerWidth, view: v.scrollWidth - v.clientWidth, rand: Math.round(r.left), raus };
 };
+/* randlose Graphen: höchstens bis an den Bildschirmrand (seite und scroll bleiben 0) */
 const passtHinein = m => m.scroll <= 0 && m.seite <= 0 && m.raus === 0 && m.view <= m.rand;
 
 lauf(async () => {
@@ -276,18 +278,8 @@ lauf(async () => {
   P.ok('Heute, Woche: die Erklärung unter „Zusammenhänge“ hat 6 px Abstand zur Überschrift und 12 px zur Karte darunter', (await infoAuf('ins')) && uk.was === 'P.note' && uk.oben === 6 && uk.unten === 12, JSON.stringify(uk));
   await page.click('#v-heute [data-h="mode"][data-v="day"]'); await kurz();
   await bereich(page, 'gewicht');
-  P.ok('Gewicht: die Legende ist zuerst verborgen', !(await page.isVisible('#info-w-leg')) && (await z('#v-gewicht [data-info="w-leg"]')) === 1);
-  await page.click('#v-gewicht [data-info="w-leg"]');
-  P.ok('Gewicht: ein Tipp auf das „i“ zeigt sie', (await page.isVisible('#info-w-leg')) && (await text(page, '#info-w-leg span')) === '7-Tage-Schnitt | einzelne Messung', await text(page, '#info-w-leg span'));
-  await page.click('#v-gewicht [data-info="w-leg"]');
-  P.ok('Gewicht: ein zweiter Tipp verbirgt sie wieder', !(await page.isVisible('#info-w-leg')));
-  await page.click('#v-gewicht [data-info="w-leg"]');
-  await bleibt('Gewicht „Einträge“', 'w-leg', 'eintraege');
-  await page.click(juengster); await page.waitForTimeout(40);
-  const nachMonat = (await infoAuf('w-leg')) && (await page.getAttribute(juengster, 'aria-expanded')) === 'false';
-  await page.click('#v-gewicht [data-info="w-leg"]');
-  P.ok('Gewicht: … auch beim Zuklappen eines Monats; ein Tipp auf das „i“ verbirgt sie dann', nachMonat && !(await page.isVisible('#info-w-leg')) && !(await infoAuf('w-leg')));
-  await page.click('#v-gewicht [data-info="w-leg"]');
+  /* Die Legende am Gewicht-Graphen (w-leg) ist mit v269 (Design A, randloser Graph) weggefallen; das Stehenbleiben einer offenen Erklärung prüft „Gym im Jahr“ unten */
+  await tipp('eintraege');
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz();
   /* Cardio „Letzter Lauf“ ist seit v66 eine Klappzeile unter dem Graphen. Zu: Tag, Art, Strecke und Zeit, rechts der Vergleich der Effizienz (v67). Aufgeklappt: Pace, Effizienz, Puls und womit verglichen wird.
      Lauf von heute: 5000 m in 1500 s mit Puls 150 → „5,0 km in 25:00“, 5:00 /km, Effizienz 5000 / (25 × 150) = 1,333. Der Lauf davor ist der von gestern: 5000 m in 1620 s
@@ -311,9 +303,9 @@ lauf(async () => {
   await bleibt('Gym im Jahr „Monate“', 'k-imp', 'gymMonate');   // seit v152 die einzige Klappzeile im Gym
   if (jan) { await page.click('#v-training .mnav button:last-child'); await kurz(); }
   await page.click('#v-training [data-t="mode"][data-v="month"]'); await kurz();
-  /* Der Wechsel des Bereichs stellt den ersten Blick her: Klappzeilen zu, Erklärungen verborgen (die im Gewicht stand noch offen) */
+  /* Der Wechsel des Bereichs stellt den ersten Blick her: Klappzeilen zu, Erklärungen verborgen */
   await bereich(page, 'gewicht'); await kurz();
-  P.ok('Gewicht: nach dem Wechsel des Bereichs ist die Erklärung wieder verborgen und „Einträge“ zu', !(await page.isVisible('#info-w-leg')) && (await page.getAttribute('#v-gewicht [data-info="w-leg"]', 'aria-expanded')) === 'false' && !(await stand('eintraege')).auf);
+  P.ok('Gewicht: nach dem Wechsel des Bereichs ist „Einträge“ wieder zu', !(await stand('eintraege')).auf);
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz();
   /* Läufe: Nur die Veränderung trägt Farbe, „Effizienz 1,33“ davor bleibt in der Farbe der Nebentexte.
      Lauf von heute: 5000 m in 1500 s mit Puls 150 → 5000 / (25 × 150) = 1,333 m pro Herzschlag; gestern 5000 m in 1620 s mit Puls 152 → 5000 / (27 × 152) = 1,218.
@@ -431,12 +423,11 @@ lauf(async () => {
   // gerundet „0,0“. Davor konnte dort „−0,0 kg“ stehen; ein Vorzeichen vor einer Null gibt es nicht mehr.
   const gwi = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W: { goal: 83, goalFrom: 80, entries: { [tag(66)]: 80, [tag(3)]: 79.99 } } } });
   await bereich(gwi.page, 'gewicht');
-  const kacheln = await gwi.page.$$eval('#v-gewicht .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ').trim()));
-  P.ok('Gewicht: Kachel „0,0 kg seit …“ ohne Vorzeichen', kacheln.length === 1 && /^0,0 ?kg seit /.test(kacheln[0]), JSON.stringify(kacheln));
-  P.ok('Gewicht: keine Kachel „bis zum Ziel“, das Ziel steht einmal in der Karte darunter', !kacheln.join().includes('Ziel') && (await text(gwi.page, '#v-gewicht .row.goal')).includes('Ziel 83,0 kg') && (await text(gwi.page, '#v-gewicht .row.goal')).includes('noch 3,0 kg'), await text(gwi.page, '#v-gewicht .row.goal'));
-  /* Zielkarte ruhiger (v106): kein Symbol mehr, die Prozentzahl klein in einer Zeile („… %“), der Tag kurz; der Fortschritt bleibt die Linie unten */
-  const zk = await gwi.page.evaluate(() => { const r = document.querySelector('#v-gewicht .row.goal'), pz = r.querySelector('.pz'); return { symbol: !!r.querySelector('.glyph'), pz: pz ? pz.textContent : '', gross: pz ? parseFloat(getComputedStyle(pz).fontSize) : 0, linie: !!r.querySelector('.fill') }; });
-  P.ok('Gewicht: Zielkarte ohne Symbol, Prozent klein in einer Zeile (hier noch 0 %, dann steht keine Zahl), Fortschritt als Linie', !zk.symbol && (zk.pz === '' || /^\d+ %$/.test(zk.pz) && zk.gross <= 16) && zk.linie, JSON.stringify(zk));
+  /* seit v269 (Design A) eine Liste statt Kacheln und Zielkarte: Ziel, Seit …, zuletzt gewogen */
+  const zeilen = await gwi.page.$$eval('#v-gewicht .a-liste .kv', l => l.map(f => f.innerText.replace(/\s+/g, ' ').trim()));
+  P.ok('Gewicht: Zeile „Seit … 0,0 kg“ ohne Vorzeichen', zeilen.some(z => /^Seit .* 0,0 kg$/.test(z)) && !zeilen.some(z => /[−+]0,0/.test(z)), JSON.stringify(zeilen));
+  P.ok('Gewicht: das Ziel steht einmal, als Zeile „Ziel 83,0 kg · noch 3,0 kg“ (bei 0 % keine Prozentzahl)', zeilen.filter(z => z.includes('Ziel')).length === 1 && zeilen.some(z => z === 'Ziel 83,0 kg noch 3,0 kg') && !(await text(gwi.page, '#v-gewicht')).includes('0 %'), JSON.stringify(zeilen));
+  P.ok('Gewicht: Zielzeile ohne Symbol und ohne Balken', await gwi.page.evaluate(() => { const r = document.querySelector('#v-gewicht .a-liste [data-w="goal"]'); return !!r && !r.querySelector('.glyph') && !r.querySelector('.fill'); }));
   // Heute: Nur Gewicht ist eingetragen → eine Zeile in der Übersicht, keine für Finanzen und Training, kein „Tippe, um …“
   await bereich(gwi.page, 'heute');
   const ov = await gwi.page.$$eval('#v-heute .ov', l => l.map(b => b.dataset.v).join());

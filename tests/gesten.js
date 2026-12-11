@@ -34,9 +34,13 @@ lauf(async () => {
   await page.click('.tab[data-view="routinen"]');
 
   // --- Große Zahl zählt beim Wechsel des Bereichs hoch (Entwurf „Aurora“, zaehl()): Bild für Bild mitgelesen. Sie beginnt bei 70 % ihres Werts, steigt nur und endet genau bei dem Wert,
-  //     den Heute für denselben Monat zeigt („1.157 € übrig“ in der Übersicht: eine zweite Stelle, die nicht zählt).
+  //     der im laufenden Monat ausgegeben ist (seit v269, sein Wort: „als große Zahl immer die flexiblen Ausgaben“): hier unabhängig aus den gespeicherten Buchungen gerechnet,
+  //     alle Buchungen des Monats außer Einnahmen und Umbuchungen, auf ganze Euro gerundet.
   await page.click('.tab[data-view="heute"]'); await page.waitForTimeout(800);
-  const uebrig = (await text(page, '#v-heute .ov:has(.ic.haushalt) .v')).replace(/[^\d.,−-]/g, '');
+  const ausgegeben = () => page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')), d = new Date(), ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    let c = 0; Object.values((o.MY[ym.slice(0, 4)] || {}).tx || {}).forEach(t => { if (t && t.d.slice(0, 7) === ym && t.k !== 'in' && t.k !== 'tr') c += t.a; });
+    return Math.round(c / 100).toLocaleString('de-DE'); });
+  const uebrig = await ausgegeben();   // Name aus der Zeit vor v269 belassen: der Sollwert der großen Zahl
   const lesen = tipp => page.evaluate(q => new Promise(fertig => {
     const wert = t => +t.replace(/\./g, '').replace(',', '.').replace('−', '-'), alt = wert(document.querySelector('#v-haushalt .hero h1 .num').textContent);
     document.querySelector(q).click();
@@ -44,16 +48,16 @@ lauf(async () => {
     const lies = () => { if (texte[texte.length - 1] !== n.textContent) texte.push(n.textContent); if (performance.now() - t0 < 900) requestAnimationFrame(lies); else fertig({ alt, texte, w: texte.map(wert), ende: texte[texte.length - 1] }); };
     requestAnimationFrame(lies); }), tipp);
   const zaehlt = await lesen('.tab[data-view="haushalt"]'), zEnde = zaehlt.w[zaehlt.w.length - 1];
-  P.ok('große Zahl zählt hoch: beginnt bei 70 % ihres Werts, steigt nur, endet genau beim Wert aus der Übersicht auf Heute', zaehlt.texte.length > 3 && zaehlt.w[0] >= 0.7 * zEnde - 1 && zaehlt.w[0] < 0.85 * zEnde &&   /* das erste gelesene Bild liegt kurz nach dem Start bei 70 % */ zaehlt.w.every((w, i) => i === 0 || w >= zaehlt.w[i - 1]) && zaehlt.ende === uebrig && /^[\d.]+$/.test(uebrig),
+  P.ok('große Zahl zählt hoch: beginnt bei 70 % ihres Werts, steigt nur, endet genau bei den Ausgaben des Monats', zaehlt.texte.length > 3 && zaehlt.w[0] >= 0.7 * zEnde - 1 && zaehlt.w[0] < 0.85 * zEnde &&   /* das erste gelesene Bild liegt kurz nach dem Start bei 70 % */ zaehlt.w.every((w, i) => i === 0 || w >= zaehlt.w[i - 1]) && zaehlt.ende === uebrig && /^[\d.]+$/.test(uebrig) && +uebrig.replace(/\./g, '') > 0,
     JSON.stringify([uebrig, zaehlt.texte.slice(0, 3), zaehlt.texte.length]));
   // --- Große Zahl rollt vom alten auf den neuen Wert, wenn sich die Ansicht ändert (hier: Tipp auf „Monat davor“ im Budget, dann zurück). Sie beginnt beim alten Wert (kein Aufblitzen des neuen),
   //     bewegt sich Bild für Bild nur in eine Richtung und endet beim neuen; zurückgeblättert endet sie wieder genau beim Wert aus der Übersicht auf Heute.
   const hin = await lesen('#v-haushalt .mnav [data-m="prev"]'), hEnde = hin.w[hin.w.length - 1], ri = Math.sign(hEnde - hin.alt);
   P.ok('große Zahl rollt beim Monatswechsel: beginnt beim alten Wert, läuft nur in eine Richtung zum neuen', hin.alt === zEnde && hEnde !== hin.alt && hin.w.length > 3 && hin.w[0] === hin.alt && hin.w.every((w, i) => i === 0 || (w - hin.w[i - 1]) * ri >= 0), JSON.stringify([hin.alt, hin.w.slice(0, 4), hEnde, hin.w.length]));
   const her = await lesen('#v-haushalt .mnav [data-m="next"]');
-  P.ok('zurückgeblättert: beginnt beim Wert des Vormonats und endet genau beim Wert aus der Übersicht', her.w[0] === hEnde && her.ende === uebrig, JSON.stringify([her.w[0], her.ende]));
-  // --- … und nach einem Eintrag: eine Ausgabe von 12,00 € senkt „Übrig“ um genau 12 (1.157 − 12 = 1.145 mit den Beispieldaten; gerechnet wird mit dem Wert, der vorher dastand).
-  //     Die Zahl beginnt beim alten Wert, fällt nur und endet 12 darunter.
+  P.ok('zurückgeblättert: beginnt beim Wert des Vormonats und endet genau bei den Ausgaben des Monats', her.w[0] === hEnde && her.ende === uebrig, JSON.stringify([her.w[0], her.ende]));
+  // --- … und nach einem Eintrag: eine Ausgabe von 12,00 € hebt „Ausgegeben“ um genau 12 (gerechnet wird mit dem Wert, der vorher dastand).
+  //     Die Zahl beginnt beim alten Wert, steigt nur und endet 12 darüber.
   await page.waitForTimeout(300);
   const vorEintrag = +uebrig.replace(/\./g, '');
   await page.click('#v-haushalt [data-m="add"]'); await page.fill('#m-amt', '12'); 
@@ -63,7 +67,7 @@ lauf(async () => {
     const w = [], t0 = performance.now();
     const lies = () => { const x = wert(document.querySelector('#v-haushalt .hero h1 .num').textContent); if (w[w.length - 1] !== x) w.push(x); if (performance.now() - t0 < 900) requestAnimationFrame(lies); else fertig(w); };
     requestAnimationFrame(lies); }));
-  P.ok('nach einer Ausgabe von 12 € rollt „Übrig“ vom alten Wert auf genau 12 weniger', nachEintrag.length > 3 && nachEintrag[0] === vorEintrag && nachEintrag.every((w, i) => i === 0 || w <= nachEintrag[i - 1]) && nachEintrag[nachEintrag.length - 1] === vorEintrag - 12, JSON.stringify([vorEintrag, nachEintrag.slice(0, 3), nachEintrag[nachEintrag.length - 1]]));
+  P.ok('nach einer Ausgabe von 12 € rollt „Ausgegeben“ vom alten Wert auf genau 12 mehr', nachEintrag.length > 3 && nachEintrag[0] === vorEintrag && nachEintrag.every((w, i) => i === 0 || w >= nachEintrag[i - 1]) && nachEintrag[nachEintrag.length - 1] === vorEintrag + 12 && (await ausgegeben()) === (vorEintrag + 12).toLocaleString('de-DE'), JSON.stringify([vorEintrag, nachEintrag.slice(0, 3), nachEintrag[nachEintrag.length - 1]]));
   await page.click('.tab[data-view="routinen"]');
 
   // --- Zwischen Monaten wischen (Budget) ---

@@ -8,15 +8,16 @@ lauf(async () => {
   const W = { goal: 75, goalFrom: 80, entries: {} }; W.entries[tag(5)] = 76; W.entries[tag(3)] = 79;
   const { browser, page, fehler } = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W } });
   const kurz = () => page.waitForTimeout(150), wert = sel => page.inputValue(sel);
-  const ziel = () => text(page, '#v-gewicht .row.goal'), gw = async () => (await gespeichert(page)).W;
+  /* seit v269 (Design A) ist das Ziel eine Zeile der Liste: rechts der Fortschritt, ohne Fortschritt „noch … kg“ */
+  const ziel = () => text(page, '#v-gewicht .a-liste [data-w="goal"]'), gw = async () => (await gespeichert(page)).W;
 
   // --- Zielgewicht: unverändert speichern lässt den Startwert stehen ---
   await bereich(page, 'gewicht');
-  P.enthaelt('Ziel 75 kg: noch 2,5 kg, 50 %', await ziel(), ['Ziel 75,0 kg', 'noch 2,5 kg', '50 %']);
+  P.enthaelt('Ziel 75 kg: 50 %', await ziel(), ['Ziel 75,0 kg', '50 %']);
   await page.click('#v-gewicht [data-w="goal"]');
   P.ok('Blatt zeigt das Ziel', (await wert('#w-val')) === '75,0');
   await page.click('#w-save'); await kurz();
-  P.ok('unverändert gespeichert: Startwert bleibt 80, weiter 50 % (klein in der Zeile, v106)', (await gw()).goalFrom === 80 && (await ziel()).includes('50 %') && await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#v-gewicht .goal .pz')).fontSize) <= 16), JSON.stringify(await gw()) + ' · ' + await ziel());
+  P.ok('unverändert gespeichert: Startwert bleibt 80, weiter 50 %', (await gw()).goalFrom === 80 && (await ziel()).includes('50 %'), JSON.stringify(await gw()) + ' · ' + await ziel());
   // Das Feld zeigt eine Nachkommastelle: Ein Ziel von 74,75 steht als „74,8“ da und gilt beim Speichern als gleich
   await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.W.goal = 74.75; localStorage.setItem('takt.v1', JSON.stringify(o)); });
   await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');

@@ -8,7 +8,7 @@ const M = monat(0), am = t => M + '-' + pad(t), UHR = new Date(+M.slice(0, 4), +
 /* Daten: fünf Gewichte (Graph und Einträge), zwei Läufe (damit Cardio den Umschalter Monat/Jahr zeigt), zwei Notizen, ein Plan mit einer Übung */
 const daten = () => {
   const W = { goal: 85, goalFrom: 79, entries: {} }; [[3, 80], [6, 79.6], [9, 79.8], [12, 79.2], [14, 79]].forEach(e => { W.entries[am(e[0])] = e[1]; });
-  return { S: { routines: [], running: null }, LY: {}, W, MF: {}, MY: {}, T: { runs: { r1: { d: am(5), m: 5000, s: 1500, hr: 150 }, r2: { d: am(10), m: 6000, s: 1860, hr: 152 } } },
+  return { S: { routines: [], running: null }, LY: {}, W, MF: {}, MY: {}, E: { cZiel: 30 }, T: { runs: { r1: { d: am(5), m: 5000, s: 1500, hr: 150 }, r2: { d: am(10), m: 6000, s: 1860, hr: 152 } } },
     K: { ex: { a: { n: 'Rudern' } }, log: {}, plans: { p: { n: 'Torso', items: [{ id: 'a', sets: 2 }] } }, meta: {}, live: null },
     N: { folders: {}, tasks: {}, notes: { n1: { x: 'Erste Notiz', f: '', c: UHR.getTime() - 5e3, m: UHR.getTime() - 5e3 }, n2: { x: 'Zweite Notiz', f: '', c: UHR.getTime() - 4e3, m: UHR.getTime() - 4e3 } } } };
 };
@@ -172,11 +172,12 @@ lauf(async () => {
   P.ok('zuklappen, gleich danach: Pfeil schon zu, Zeilen noch da, die Liste fährt', k.auf === 'false' && k.zeilen > 0 && k.hoehe, JSON.stringify(k));
   await page.waitForTimeout(320); k = await klapp();
   P.ok('0,3 s später: Zeilen weg, Höhe frei', k.auf === 'false' && k.zeilen === 0 && !k.hoehe, JSON.stringify(k));
-  // Balken: Nach dem Wechsel des Bereichs trägt die Ansicht 0,7 s lang „neu“, der Balken der Zielkarte wächst; danach ist die Klasse weg
-  await bereich(page, 'heute'); await bereich(page, 'gewicht');
-  const bal = () => page.evaluate(() => ({ neu: document.querySelector('#v-gewicht').classList.contains('neu'), name: getComputedStyle(document.querySelector('#v-gewicht .goal .fill')).animationName }));
+  // Balken: Nach dem Wechsel des Teils trägt die Ansicht 0,7 s lang „neu“, der Balken des Ziels wächst; danach ist die Klasse weg.
+  // Seit v269 am Monatsziel von Cardio (die Zielkarte im Gewicht mit Balken gibt es in Design A nicht mehr)
+  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');
+  const bal = () => page.evaluate(() => ({ neu: document.querySelector('#v-training').classList.contains('neu'), name: getComputedStyle(document.querySelector('#v-training .soll i')).animationName }));
   let ba = await bal();
-  P.ok('Bereich geöffnet: Balken der Zielkarte wächst („wachs“)', ba.neu && ba.name === 'wachs', JSON.stringify(ba));
+  P.ok('Teil geöffnet: Balken des Ziels wächst („wachs“)', ba.neu && ba.name === 'wachs', JSON.stringify(ba));
   await page.waitForTimeout(900); ba = await bal();
   P.ok('0,9 s später: Klasse „neu“ weg, nichts wächst noch einmal', !ba.neu && ba.name === 'none', JSON.stringify(ba));
   // Umschalter Monat/Jahr: Die Markierung ist eine eigene Fläche und startet dort, wo sie vorher stand („Monat“ steht links von „Jahr“: Start links, also ein negativer Versatz)
