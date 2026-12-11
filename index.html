@@ -489,7 +489,15 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-graph{margin:14px -16px 0;height:112px}
 .a-graph:empty{display:none}
 .a-graph svg{display:block;width:100%;height:112px;overflow:visible}
+.w-graph{height:auto}.w-graph svg{height:auto}
+.w-graph text{font-size:11px;fill:var(--muted)}
+.a-range{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.a-range .chip{min-height:32px;padding:0 12px;font-size:13px}
 .a-liste{margin-top:16px;padding:0 16px}
+.a-liste button.kv{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.a-liste button.kv:active{opacity:.6}
+.a-liste .kv+.kv{border-top:.5px solid var(--line)}
+.a-liste+.primary,.a-liste+.ghost{margin-top:14px}
 .a-liste .kv{min-height:50px;align-content:center;padding:6px 0}
 .a-liste .kv>span:first-child{color:var(--ink);display:flex;align-items:center;gap:10px}
 .a-liste .kv b{font-family:var(--mono);font-weight:400;font-size:16px}
@@ -2559,8 +2567,9 @@ function kurve(p) {
   for (let i = 0; i < n - 1; i++) d += ' C' + f(p[i][0] + dx[i] / 3) + ' ' + f(p[i][1] + t[i] * dx[i] / 3) + ' ' + f(p[i + 1][0] - dx[i] / 3) + ' ' + f(p[i + 1][1] - t[i + 1] * dx[i] / 3) + ' ' + f(p[i + 1][0]) + ' ' + f(p[i + 1][1]);
   return d;
 }
-function chartSVG(pts, t0) {
-  const VW = 360, VH = 200, L = 34, R = 3, T = 12, B = 26;   // R 3: die Messpunkte am rechten Ende bleiben in der Karte
+/* ohne (v269): Form aus Entwurf A, randlos ohne Achsen und Daten; die Werte zeigt das Ablesen */
+function chartSVG(pts, t0, ohne) {
+  const VW = 360, VH = ohne ? 140 : 200, L = ohne ? 0 : 34, R = ohne ? 0 : 3, T = 12, B = ohne ? 8 : 26;   // R 3: die Messpunkte am rechten Ende bleiben in der Karte
   const tMax = pts[pts.length - 1].t;   // v212, seine Wahl „B“: Die Achse endet am letzten Wiegen, die Linie läuft bis an den rechten Rand (rechts steht dann dessen Datum statt „heute“)
   let tMin = pts[0].t;
   if (tMax - tMin < 6) tMin = tMax - 6;
@@ -2570,25 +2579,26 @@ function chartSVG(pts, t0) {
   if (showGoal) { lo = Math.min(lo, W.goal); hi = Math.max(hi, W.goal); }
   if (hi - lo < 1) { const mid = (hi + lo) / 2; lo = mid - 0.5; hi = mid + 0.5; }
   const step = [0.2, 0.5, 1, 2, 5, 10, 20, 50].find(s => s >= (hi - lo) / 3) || 100;
-  lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
+  if (ohne) { const rand = (hi - lo) * .08; lo -= rand; hi += rand; } else { lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step; }
   const X = t => L + (t - tMin) / (tMax - tMin) * (VW - L - R), Y = v => T + (hi - v) / (hi - lo) * (VH - T - B);
   const f = n => n.toFixed(1), base = VH - B;
   const tip = e => (e.t === t0 ? 'Heute' : DF_SHORT.format(dayDate(e.t))) + ' · ' + kg(e.w, 1) + ' kg · Schnitt ' + kg(e.m, 1);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Gewichtsverlauf mit ' + schnittT() + '"' + scrubAttr(pts.map(e => [X(e.t), Y(e.m), tip(e)])) + '>';
   const steps = Math.round((hi - lo) / step);
-  for (let i = 0; i <= steps; i++) {
+  for (let i = 0; i <= (ohne ? -1 : steps); i++) {
     const v = lo + i * step;
     s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
       '<text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   }
   if (showGoal) s += '<line class="g-goal" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(W.goal)) + '" y2="' + f(Y(W.goal)) + '"/>' +
-    '<text x="' + (L + 2) + '" y="' + f(Y(W.goal) - 5) + '">Ziel</text>';
+    (ohne ? '<text text-anchor="end" x="' + (VW - 4) + '" y="' + f(Y(W.goal) - 5) + '">Ziel ' + kg(W.goal) + '</text>' : '<text x="' + (L + 2) + '" y="' + f(Y(W.goal) - 5) + '">Ziel</text>');
   const line = kurve(pts.map(e => [X(e.t), Y(e.m)]));
   const last = pts[pts.length - 1];
   /* Fläche bis an die Kante der Karte (v212, sein Wort: „keine Farblinie der Farbbox mehr ganz rechts“): sonst bleibt zwischen ihrem Ende unter dem Punkt und der Kante ein heller Streifen stehen */
   s += '<path class="g-area" d="' + line + ' L' + VW + ' ' + f(Y(last.m)) + ' L' + VW + ' ' + base + ' L' + f(X(pts[0].t)) + ' ' + base + ' Z"/>';
   s += pts.map(e => '<circle class="g-raw" cx="' + f(X(e.t)) + '" cy="' + f(Y(e.w)) + '" r="1.8"/>').join('');
   s += '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
+  if (ohne) return s + '</svg>';
   const lab = t => t === t0 ? 'heute' : DF_SHORT.format(dayDate(t));
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + lab(tMin) + '</text>';
   if (tMax - tMin >= 14) { const tm = Math.round((tMin + tMax) / 2); s += '<text text-anchor="middle" x="' + f(X(tm)) + '" y="' + (VH - 6) + '">' + lab(tm) + '</text>'; }
@@ -2669,48 +2679,37 @@ function gewichtRender() {
   const hasToday = typeof W.entries[tk] === 'number';
   const when = ago <= 0 ? 'heute' : ago === 1 ? 'gestern' : 'vor ' + ago + ' Tagen';
 
-  let reached = false, goalHTML = '<button type="button" class="ghost center" data-w="goal">Ziel festlegen</button>';
+  /* Form aus seinem Entwurf A (v269, sein Wort 11.12.: „Gewicht deutlich besser, da übersichtlicher und sieht sehr modern aus“): groß der Schnitt, darunter das Tempo und wann das Ziel
+     erreicht ist; der Verlauf randlos ohne Achsen (Werte beim Ablesen), darunter eine ruhige Liste mit Ziel, Stand seit dem Anfang und dem letzten Wiegen. Bis v268: zwei Kacheln,
+     der Graph mit Achsen in einer Karte und eine eigene Zielkarte. */
+  let reached = false, zielZ = '', zielDatum = '', wider = false;
   if (W.goal != null) {
     const from0 = W.goalFrom != null ? W.goalFrom : first.w, need = W.goal - last.m;
     reached = from0 >= W.goal ? last.m <= W.goal : last.m >= W.goal;
     const p = reached ? 1 : from0 === W.goal ? 0 : clamp((from0 - last.m) / (from0 - W.goal), 0, 1);
-    let meta = 'Erreicht', wider = false;
-    if (!reached) {
-      meta = 'noch ' + kg(Math.abs(need)) + ' kg';
-      if (rate != null && Math.abs(rate) >= 0.05) {
-        if (Math.sign(rate) === Math.sign(need)) {
-          const days = Math.round(need / rate * 7);
-          const am = addDays(new Date(), days);
-          meta += days > 730 ? ' · in über 2 Jahren' : ' · etwa ' + DF_SHORT.format(am) + (am.getFullYear() !== new Date().getFullYear() ? ' ' + am.getFullYear() : '');
-        } else wider = true;   // v208, er wählte „A“: statt „Trend gerade in die falsche Richtung“ wird die Prozentzahl rot
-      }
+    if (!reached && rate != null && Math.abs(rate) >= 0.05) {
+      if (Math.sign(rate) === Math.sign(need)) {
+        const days = Math.round(need / rate * 7), am = addDays(new Date(), days);
+        zielDatum = days > 730 ? 'Ziel in über 2 Jahren' : 'Ziel etwa ' + DF_SHORT.format(am) + (am.getFullYear() !== new Date().getFullYear() ? ' ' + am.getFullYear() : '');
+      } else wider = true;   // v208, er wählte „A“: Trend in die falsche Richtung färbt die Prozentzahl rot
     }
-    /* Ruhiger seit v106 (mein Vorschlag, sein „alles einbauen“): ohne Symbol, die Prozentzahl klein in einer Zeile, der Tag kurz („etwa 8. Jan. 2027“); der Fortschritt bleibt die Linie unten.
-       Die Prozentzahl steht erst da, wenn es Fortschritt gibt: „0 %“ sagt nichts. */
-    goalHTML = '<div class="row goal ruhig ' + (reached ? 'is-done' : 'is-idle') + '"><div class="fill" style="width:' + (p * 100).toFixed(1) + '%"></div>' +
-      '<button type="button" class="go" data-w="goal" aria-label="Ziel ändern">' +
-        '<span class="txt"><span class="name">Ziel ' + kg(W.goal) + ' kg</span><span class="meta">' + meta + '</span></span></button>' +
-      (Math.round(p * 100) > 0 ? '<div class="side"><span class="pz' + (wider ? ' down' : '') + '">' + Math.round(p * 100) + ' %</span></div>' : '') + '</div>';
+    zielZ = reached ? 'erreicht' : Math.round(p * 100) > 0 ? Math.round(p * 100) + ' %' : 'noch ' + kg(Math.abs(need)) + ' kg';
   }
-
-  let h = weekStripHTML('weight') + '<section class="hero w-hero"><p class="date">' + schnittT() + '</p>' +
+  const tempo = rate == null ? '' : '<span class="' + (W.goal == null || reached ? '' : wider ? 'down' : 'up') + '">' + signed(rate) + ' kg pro Woche</span>';
+  let h = weekStripHTML('weight') + '<section class="hero w-hero"><p class="date">Gewicht · ' + schnittT() + '</p>' +
     '<h1><span class="num">' + kg(last.m) + '</span><span class="unit">kg</span></h1>' +
-    '<p class="sub">Zuletzt gewogen: ' + kg2(last.w) + ' kg, ' + when + '</p></section>';
-  h += '<button type="button" class="' + (hasToday ? 'ghost center' : 'primary') + '" data-w="add">' + (hasToday ? 'Heutigen Eintrag ändern' : 'Heute eintragen') + '</button>';
-  h += '<div class="figs on-bg">' +
-    fig(rate == null ? '–' : signed(rate), 'kg', 'pro Woche') +
-    (all.length > 1 ? fig(signed(last.m - first.w), 'kg', 'seit ' + DF_SHORT.format(parseKey(first.k))) : '') +   // erst ab zwei Einträgen, sonst „0,0 kg seit heute“ (Audit 5.12.)
-    '</div>';   // Ziel und Anzahl der Einträge stehen nicht noch einmal als Kachel da: Die Zielkarte und die Klappzeile „Einträge“ darunter sagen es schon
+    (tempo || zielDatum ? '<p class="sub">' + [tempo, zielDatum].filter(Boolean).join(' · ') + '</p>' : '') + '</section>';
 
   const from = wRange === 'all' ? -Infinity : t0 - (Number(wRange) - 1);
   const pts = all.filter(e => e.t >= from);
-  h += '<div class="card chart"><div class="card-head"><div class="seg" role="group" aria-label="Zeitraum">' +
-    [['28', '4 Wochen'], ['90', '3 Monate'], ['all', 'Alles']].map(r => '<button type="button" class="chip" data-w="range" data-r="' + r[0] + '" aria-pressed="' + (wRange === r[0]) + '">' + r[1] + '</button>').join('') + '</div>' + (pts.length >= 2 ? INFO('w-leg') : '') + '</div>' +
-    (pts.length >= 2 ? chartSVG(pts, t0) +
-      '<p class="legend" id="info-w-leg" hidden><span><i style="background:var(--at);width:16px;height:3px;border-radius:2px"></i>' + schnittT() + '</span><span><i style="background:var(--muted);opacity:.55;width:7px;height:7px;border-radius:50%"></i>einzelne Messung</span></p>'
-      : '<p class="note">' + (all.length < 2 ? 'Ab dem zweiten Eintrag siehst du hier deinen Verlauf.' : 'In diesem Zeitraum gibt es zu wenige Einträge.') + '</p>') +
-    '</div>';
-  h += goalHTML;
+  h += '<div class="a-range" role="group" aria-label="Zeitraum">' + [['28', '4 Wochen'], ['90', '3 Monate'], ['all', 'Alles']].map(r => '<button type="button" class="chip" data-w="range" data-r="' + r[0] + '" aria-pressed="' + (wRange === r[0]) + '">' + r[1] + '</button>').join('') + '</div>';
+  h += pts.length >= 2 ? '<div class="a-graph w-graph">' + chartSVG(pts, t0, true) + '</div>' : '<p class="note">' + (all.length < 2 ? 'Ab dem zweiten Eintrag siehst du hier deinen Verlauf.' : 'In diesem Zeitraum gibt es zu wenige Einträge.') + '</p>';
+  const knopf = (dot, label, val, attr, cls) => '<button type="button" class="kv" ' + attr + '><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></button>';
+  h += '<div class="card a-liste">' +
+    (W.goal != null ? knopf('var(--c-weight)', 'Ziel ' + kg(W.goal) + ' kg', zielZ, 'data-w="goal" aria-label="Ziel ändern"', wider ? 'neg' : '') : knopf('var(--mid)', 'Ziel festlegen', '', 'data-w="goal"')) +
+    (all.length > 1 ? aZeile('var(--mid)', 'Seit ' + DF_SHORT.format(parseKey(first.k)), signed(last.m - first.w) + ' kg') : '') +   // erst ab zwei Einträgen, sonst „0,0 kg seit heute“ (Audit 5.12.)
+    knopf('var(--mid)', when.charAt(0).toUpperCase() + when.slice(1) + ' gewogen', kg2(last.w) + ' kg', 'data-w="add" aria-label="' + (hasToday ? 'Heutigen Eintrag ändern' : 'Heute eintragen') + '"') + '</div>';
+  h += '<button type="button" class="' + (hasToday ? 'ghost center' : 'primary') + '" data-w="add">' + (hasToday ? 'Heutigen Eintrag ändern' : 'Heute eintragen') + '</button>';
 
   /* Einträge: eine eingeklappte Zeile mit Anzahl (der letzte Wert steht schon oben), aufgeklappt nach Monaten (monthsHTML).
      Die Liste entsteht nur aufgeklappt: Sie wächst mit jedem Eintrag, und gezeichnet wird bei jedem Tipp auf eine Klappzeile. */

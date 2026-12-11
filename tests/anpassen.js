@@ -22,33 +22,33 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: beispiel() });
     await bereich(page, 'gewicht');
     const vorher = await reihe(page, '#v-gewicht');
-    gleich('Blöcke der Seite Gewicht (Kopf fest, jeder Teil ein Block)', vorher, ['woche', 'section-hero', 'w-add', 'div-figs', 'div-card-chart', 'div-row', 'div-folds']);
-    await drueck(page, '#v-gewicht .figs', 200, 0);
+    gleich('Blöcke der Seite Gewicht (Kopf fest, jeder Teil ein Block)', vorher, ['woche', 'section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste', 'w-add', 'div-folds']);
+    await drueck(page, '#v-gewicht .a-range', 200, 0);
     p.ok('kurz drücken: kein Bearbeiten', !(await bearb(page)));
-    await drueck(page, '#v-gewicht .figs', 650, 260);
+    await drueck(page, '#v-gewicht .a-range', 650, 200);
     p.ok('lange drücken: Bearbeiten, Leiste „Fertig“ oben, je Block ein „–“', (await bearb(page)) && await page.isVisible('#bb-bar') && (await page.$$('#v-gewicht .bb-x')).length === 7);
-    gleich('gezogen: Kennzahlen unter den Graphen, gespeichert', [await reihe(page, '#v-gewicht'), (await gespeichert(page)).E.lay], [['woche', 'section-hero', 'w-add', 'div-card-chart', 'div-figs', 'div-row', 'div-folds'], { gewicht: { o: ['woche', 'section-hero', 'w-add', 'div-card-chart', 'div-figs', 'div-row', 'div-folds'], h: [] } }]);
-    await page.click('#v-gewicht [data-w="add"]', { force: true }); await page.waitForTimeout(250);
+    gleich('gezogen: Zeitraum unter den Graphen, gespeichert', [await reihe(page, '#v-gewicht'), (await gespeichert(page)).E.lay], [['woche', 'section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add', 'div-folds'], { gewicht: { o: ['woche', 'section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add', 'div-folds'], h: [] } }]);
+    await page.click('#v-gewicht .blk[data-blk="w-add"]', { force: true }); await page.waitForTimeout(250);
     p.ok('im Bearbeiten öffnet ein Tipp auf eine Karte nichts', !(await page.$('dialog[open]')));
     await page.click('#v-gewicht .blk[data-blk="w-add"] .bb-x'); await page.waitForTimeout(400);
     gleich('„–“ blendet aus, unten „Ausgeblendet“ mit „+ Eintragen“ und „Ursprüngliche Anordnung“', [(await reihe(page, '#v-gewicht')).filter(k => /weg/.test(k)), await page.$$eval('#v-gewicht .bb-weg button', l => l.map(b => b.textContent.trim())), (await gespeichert(page)).E.lay.gewicht.h],
       [['w-add(weg)'], ['Eintragen', 'Ursprüngliche Anordnung'], ['w-add']]);
     await page.click('#bb-fertig'); await page.waitForTimeout(200);
-    p.ok('„Fertig“: kein „–“ mehr, Ausgeblendetes bleibt weg', !(await bearb(page)) && !(await page.$('.bb-x, .bb-weg')) && !(await page.isVisible('#v-gewicht [data-w="add"]')));
+    p.ok('„Fertig“: kein „–“ mehr, Ausgeblendetes bleibt weg', !(await bearb(page)) && !(await page.$('.bb-x, .bb-weg')) && !(await page.isVisible('#v-gewicht .blk[data-blk="w-add"]')));
     await page.click('#v-gewicht .w-hero'); await page.click('.tab[data-view="haushalt"]'); await page.click('.tab[data-view="gewicht"]'); await page.waitForTimeout(200);
-    gleich('neu gezeichnet: Reihenfolge und Ausgeblendetes bleiben', await reihe(page, '#v-gewicht'), ['woche', 'section-hero', 'w-add(weg)', 'div-card-chart', 'div-figs', 'div-row', 'div-folds']);
+    gleich('neu gezeichnet: Reihenfolge und Ausgeblendetes bleiben', await reihe(page, '#v-gewicht'), ['woche', 'section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add(weg)', 'div-folds']);
     await drueck(page, '#v-gewicht .w-hero', 650, 0);
     await page.click('#v-gewicht .bb-weg [data-bb="zeig"]'); await page.waitForTimeout(300);
-    p.ok('„+“ holt zurück', await page.isVisible('#v-gewicht [data-w="add"]') && (await gespeichert(page)).E.lay.gewicht.h.length === 0);
+    p.ok('„+“ holt zurück', await page.isVisible('#v-gewicht .blk[data-blk="w-add"]') && (await gespeichert(page)).E.lay.gewicht.h.length === 0);
     await page.click('#v-gewicht .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
     gleich('„Ursprüngliche Anordnung“: wie zu Beginn, nichts mehr gespeichert', [await reihe(page, '#v-gewicht'), (await gespeichert(page)).E.lay || null], [vorher, null]);
-    for (const k of ['woche', 'section-hero', 'w-add', 'div-figs', 'div-card-chart', 'div-row']) { await page.click('#v-gewicht .blk[data-blk="' + k + '"] .bb-x'); await page.waitForTimeout(260); }
+    for (const k of ['woche', 'section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste', 'w-add']) { await page.click('#v-gewicht .blk[data-blk="' + k + '"] .bb-x'); await page.waitForTimeout(260); }
     await page.click('#v-gewicht .blk[data-blk="div-folds"] .bb-x'); await page.waitForTimeout(300);
     p.ok('der letzte sichtbare Block lässt sich nicht ausblenden (sonst käme nichts zurück)', await page.isVisible('#v-gewicht .blk[data-blk="div-folds"]') && (await gespeichert(page)).E.lay.gewicht.h.length === 6);
     await page.click('#v-gewicht .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
     await page.click('.tab[data-view="haushalt"]'); await page.waitForTimeout(150);
     p.ok('Wechsel des Bereichs beendet das Bearbeiten', !(await bearb(page)) && (await page.$$('.bb-x')).length === 0);
-    await page.click('.tab[data-view="gewicht"]'); await page.click('#v-gewicht [data-w="add"]'); await page.waitForTimeout(250);
+    await page.click('.tab[data-view="gewicht"]'); await page.click('#v-gewicht .blk[data-blk="w-add"]'); await page.waitForTimeout(250);
     p.ok('danach öffnet ein Tipp wieder das Blatt', !!(await page.$('dialog[open]')));
     gleich('keine Fehler', fehler, []);
     await browser.close();
@@ -56,11 +56,11 @@ lauf(async () => {
 
   /* 2. Gespeicherte Anordnung beim Öffnen; ein Block, den es beim Speichern noch nicht gab, bleibt an seinem Platz; Unsinn fällt weg */
   {
-    const d = beispiel(); d.E = Object.assign({}, d.E, { lay: { gewicht: { o: ['div-folds', 'woche', 'section-hero', 'div-figs', 'div-card-chart', 'div-row', 'div-folds', 'X!'], h: ['div-row', 'nichts'] }, mars: { o: ['a'] }, finanzen: 5 } });
+    const d = beispiel(); d.E = Object.assign({}, d.E, { lay: { gewicht: { o: ['div-folds', 'woche', 'section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste', 'div-folds', 'X!'], h: ['div-card-a-liste', 'nichts'] }, mars: { o: ['a'] }, finanzen: 5 } });
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: d });
     await bereich(page, 'gewicht');
-    gleich('Listen oben, „Eintragen“ (nicht gespeichert) nach dem Schnitt, Ziel weg', await reihe(page, '#v-gewicht'), ['div-folds', 'woche', 'section-hero', 'w-add', 'div-figs', 'div-card-chart', 'div-row(weg)']);
-    gleich('normE: nur bekannte Seiten, gültige Schlüssel, ohne Doppelte', (await gespeichert(page)).E.lay, { gewicht: { o: ['div-folds', 'woche', 'section-hero', 'div-figs', 'div-card-chart', 'div-row'], h: ['div-row', 'nichts'] } });
+    gleich('Listen oben, „Eintragen“ (nicht gespeichert) an seinem Platz nach der Liste, Liste weg', await reihe(page, '#v-gewicht'), ['div-folds', 'woche', 'section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste(weg)', 'w-add']);
+    gleich('normE: nur bekannte Seiten, gültige Schlüssel, ohne Doppelte', (await gespeichert(page)).E.lay, { gewicht: { o: ['div-folds', 'woche', 'section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste'], h: ['div-card-a-liste', 'nichts'] } });
     await bereich(page, 'haushalt');
     p.ok('Finanzen ohne Anordnung: unverändert', (await reihe(page, '#v-haushalt'))[0] === 'woche');
     gleich('keine Fehler', fehler, []);
