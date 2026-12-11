@@ -28,7 +28,7 @@ struct NotizenWidgetAnsicht: View {
     let eintrag: Eintrag
 
     var body: some View {
-        let f = Farben(dunkel: true)   // ab 3.6 immer dunkel wie im Simulator (sein Wort 9.12.: „dunkel wie im Simulator“)
+        let f = widgetFarben(eintrag.stand)   // ab 3.6 immer dunkel, ab 4.0 Grund nach seiner Wahl (Schwarz oder Graphit)
         Group {
             if groesse == .accessoryRectangular || groesse == .accessoryCircular {
                 // Sperrbildschirm (ab 2.0)
@@ -62,7 +62,7 @@ struct UeberblickWidgetAnsicht: View {
     let eintrag: Eintrag
 
     var body: some View {
-        let f = Farben(dunkel: true)   // ab 3.6 immer dunkel wie im Simulator (sein Wort 9.12.: „dunkel wie im Simulator“)
+        let f = widgetFarben(eintrag.stand)   // ab 3.6 immer dunkel, ab 4.0 Grund nach seiner Wahl (Schwarz oder Graphit)
         // „heute dran“ oder „heute erledigt“ gilt nur am Tag des Stands: Ist er von gestern, fehlt die Zeile Gym, bis die App wieder offen war
         let heute = eintrag.stand?.tage.first?.d == Ablage.tag(eintrag.date)
         let zahlen = (eintrag.stand?.zahlen ?? []).filter { heute || $0.b != "training" }
@@ -116,7 +116,7 @@ struct TagWidgetAnsicht: View {
     let eintrag: TagEintrag
 
     var body: some View {
-        let f = Farben(dunkel: true)   // ab 3.6 immer dunkel wie im Simulator (sein Wort 9.12.: „dunkel wie im Simulator“)
+        let f = widgetFarben(eintrag.stand)   // ab 3.6 immer dunkel, ab 4.0 Grund nach seiner Wahl (Schwarz oder Graphit)
         TagAnsicht(notizen: eintrag.stand?.nz ?? [], termine: eintrag.termine, jetzt: eintrag.date, f: f, pflichten: eintrag.stand.flatMap { Ablage.heutig($0, eintrag.date) })
             .environment(\.colorScheme, .dark)
             .containerBackground(for: .widget) { WidgetGrund(f: f) }
@@ -137,7 +137,7 @@ struct PflichtenWidgetAnsicht: View {
     let eintrag: Eintrag
 
     var body: some View {
-        let f = Farben(dunkel: true)   // ab 3.6 immer dunkel wie im Simulator (sein Wort 9.12.: „dunkel wie im Simulator“)
+        let f = widgetFarben(eintrag.stand)   // ab 3.6 immer dunkel, ab 4.0 Grund nach seiner Wahl (Schwarz oder Graphit)
         PflichtenAnsicht(stand: eintrag.stand, jetzt: eintrag.date, f: f)
             .widgetURL(URL(string: "trackpunkt://neu/heute"))
             .environment(\.colorScheme, .dark)

@@ -43,6 +43,18 @@ lauf(async () => {
   await page.click('#es-body [data-h="la"]'); await page.waitForTimeout(450);
   tr = await training(page);
   p.ok('wieder an: die Anzeige kommt zurück', tr && tr.an === true && !('la' in (await gespeichert(page)).E), JSON.stringify(tr));
+  p.ok('Schalter heißt „Auf Sperrbildschirm und Watch“ (v266)', (await text(page, '#es-body')).includes('Auf Sperrbildschirm und Watch'));
+
+  /* 2b. Einstellungen → Widget (v266, iPhone-App ab 4.0): Grund Schwarz (fehlt = Schwarz) oder Graphit; der Stand trägt wg 's' oder 'g' */
+  await einstSeite(page, 'widget');
+  p.ok('Widget: Wahl Schwarz/Graphit, Schwarz gewählt', await page.locator('#es-body [data-h="wg"]').count() === 2 && await page.locator('#es-body [data-h="wg"][data-v="s"][aria-pressed="true"]').count() === 1);
+  await page.evaluate(() => window.__post.length = 0);
+  await page.click('#es-body [data-h="wg"][data-v="g"]'); await page.waitForTimeout(450);
+  let sw = await stand(page);
+  p.ok('Graphit: gespeichert und im Stand wg = g', (await gespeichert(page)).E.wg === 'g' && sw && sw.wg === 'g' && await page.locator('#es-body [data-h="wg"][data-v="g"][aria-pressed="true"]').count() === 1, JSON.stringify(sw && sw.wg));
+  await page.click('#es-body [data-h="wg"][data-v="s"]'); await page.waitForTimeout(450);
+  sw = await stand(page);
+  p.ok('Schwarz: Feld weg, im Stand wg = s', !('wg' in (await gespeichert(page)).E) && sw && sw.wg === 's', JSON.stringify(sw && sw.wg));
 
   /* 3. Einstellungen → Cardio: mit Health „verbunden“, ohne Kurzbefehle; vor dem Verbinden ein Knopf, der die App fragt */
   await einstSeite(page, 'cardio');

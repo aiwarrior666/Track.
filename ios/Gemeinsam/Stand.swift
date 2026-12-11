@@ -73,6 +73,8 @@ struct Stand: Codable {
     var kalNein: [String]?
     // Pflichten des Tages (ab 3.1, v236): Linie im großen Widget und Widget „Pflichten“
     var pf: Pflichten?
+    // Grund der Home-Widgets (ab 4.0, v266): „g“ Graphit wie bis 3.9, sonst Schwarz mit feiner Linie ringsum (fehlt = Schwarz)
+    var wg: String?
 
     static var beispiel: Stand {
         let texte = ["Idee für Kapitel 3", "Milch und Brot", "Rückruf Prof. Weber", "Trainingsplan anpassen", "Geschenk für Mama", "Laufschuhe ansehen", "Folien für Dienstag", "Steuer: Belege suchen", "Fahrrad zur Werkstatt", "Buch zurückgeben"]

@@ -2157,7 +2157,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v265</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v266</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2413,6 +2413,7 @@ function normE(o) {
     if (o.cArt === 'is') out.cArt = 'is';   // Seite in Cardio (v159, fehlt = Zone 2)
     /* v160, iPhone-App ab 2.0: la 0 = Training nicht auf dem Sperrbildschirm, hgw 0 = Gewicht nicht mit Apple Health abgleichen */
     if (o.la === 0) out.la = 0;
+    if (o.wg === 'g') out.wg = 'g';   // Grund der Widgets (v266, iPhone-App ab 4.0, sein Wort „ganz schwarz wie der Hintergrund“): g Graphit wie bis 3.9, fehlt = Schwarz mit feiner Linie
     if (PZ.indexOf(o.pz) >= 0) out.pz = o.pz;   // Pausen-Timer in Sekunden (v241, fehlt = aus)
     if (o.hgw === 0) out.hgw = 0;
     /* Anordnung der Seiten (v257): je Seite Reihenfolge o und ausgeblendet h als Schlüssel der Blöcke; die Seiten stehen hier ausgeschrieben wie oben (LAY steht beim Laden noch nicht) */
@@ -7217,7 +7218,7 @@ function eSeiteHTML(k) {
       secHTML('Pause') + '<div class="card es-start"><div class="chips" role="group" aria-label="Pausen-Timer">' +
         [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
-      (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf dem Sperrbildschirm', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm.</p>' : '') +
+      (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf Sperrbildschirm und Watch', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm und auf der Apple Watch.</p>' : '') +
       '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs (8–12, je Übung im Training änderbar), dann mehr Gewicht, sobald der erste Satz oben ankommt (den Schritt legst du im Training je Übung fest). Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
   /* Statistik im Gym (v213, seine Wahl „Vorhandenes bündeln“): Kennzahlen, Kennwert und was die Jahresgrafik zeigt */
@@ -7260,7 +7261,11 @@ function eSeiteHTML(k) {
         '<p class="note">Daraus und aus dem Ruhepuls' + (T.rp ? ' (' + T.rp + ')' : '') + ' rechnet Track. die Zonen. Zone 2 liegt damit bei ' + Math.round(zg[0]) + ' bis ' + Math.round(zg[1]) + '.</p>' : '') + uhrEinstHTML(); }
   if (k === 'widget') {
     const w = widWahl(), name = k2 => WID.find(q => q[0] === k2)[1], folge = w.concat(WID.map(q => q[0]).filter(x => w.indexOf(x) < 0));
-    return secHTML('Überblick' + INFO('wid')) + '<ul class="entries">' + folge.map(x => { const an = w.indexOf(x) >= 0, b = schalter('wid', name(x), an, x); return '<li>' + (!an && w.length >= 4 || an && w.length === 1 ? b.replace('<button', '<button disabled') : b) + '</li>'; }).join('') + '</ul>' +
+    /* Grund der Widgets (v266, iPhone-App ab 4.0, seine Wahl A): Schwarz mit feiner Linie ringsum, Graphit wie bis 3.9 */
+    return secHTML('Grund') + '<div class="card es-start"><div class="chips" role="group" aria-label="Grund der Widgets">' +
+        [['s', 'Schwarz'], ['g', 'Graphit']].map(q => '<button type="button" class="chip" data-h="wg" data-v="' + q[0] + '" aria-pressed="' + ((E.wg === 'g' ? 'g' : 's') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
+        '<p class="note">Schwarz verschwindet auf einem schwarzen Hintergrund, nur eine feine Linie zeigt den Rand.</p></div>' +
+      secHTML('Überblick' + INFO('wid')) + '<ul class="entries">' + folge.map(x => { const an = w.indexOf(x) >= 0, b = schalter('wid', name(x), an, x); return '<li>' + (!an && w.length >= 4 || an && w.length === 1 ? b.replace('<button', '<button disabled') : b) + '</li>'; }).join('') + '</ul>' +
       '<p class="note" id="info-wid" hidden>Das Widget „Überblick“ zeigt bis zu vier Zeilen, das kleine die ersten zwei. Eine Zeile erscheint erst, wenn es dafür etwas gibt. Gym zeigt, was heute dran ist.</p>' +
       (w.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-wor">' + w.map(x => '<div class="prow" data-v="' + x + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(x) + '</b></div>').join('') + '</div>');
   }
@@ -7345,6 +7350,7 @@ function einstAct(t) {
   else if (a === 'akz') { setE({ akz: v === 'blau' ? null : v }); akzSetzen(); document.querySelectorAll('#es-body [data-h="akz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hapt') setE({ hapt: an ? null : 0 });
   else if (a === 'la') setE({ la: an ? null : 0 });
+  else if (a === 'wg') { setE({ wg: v === 'g' ? 'g' : null }); document.querySelectorAll('#es-body [data-h="wg"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'pz') { setE({ pz: +v || null }); hPause(); liveTick(); document.querySelectorAll('#es-body [data-h="pz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hgw') setE({ hgw: an ? null : 0 });
   else if (a === 'hVerb') return hPost({ art: 'health' });
@@ -8661,7 +8667,7 @@ function hStand() {
   for (const y in MY) { const tx = (MY[y] || {}).tx || {}; for (const id in tx) { const t = tx[id]; if (t && t.k === 'out' && t.c) zahl[t.c] = (zahl[t.c] || 0) + 1; } }
   const kats = allCats().map((k, i) => ({ id: k[0], n: hCut(MF.cats && MF.cats[k[0]] ? MF.cats[k[0]].n : k[1], 40), i })).sort((a, b) => (a.id === 'sonst') - (b.id === 'sonst') || (zahl[b.id] || 0) - (zahl[a.id] || 0) || a.i - b.i).map(k => ({ id: k.id, n: k.n }));
   const haendler = [...hk.keys()].sort((a, b) => (hk.get(b).d > hk.get(a).d) - (hk.get(b).d < hk.get(a).d) || (hk.get(b).t || 0) - (hk.get(a).t || 0)).slice(0, 300);
-  return { art: 'stand', sicherung: (hFaelligAlt = hFaellig()), tage, notizen: nz.slice(0, 4).map(n => n.x), nz, nn: notesFolge().length, fristen, konten: [], konto: '', kats, haendler, muster: katMuster(), zahlen: hZahlen(), pf: hPf(), ...hKal(), ...hGw() };
+  return { art: 'stand', sicherung: (hFaelligAlt = hFaellig()), tage, notizen: nz.slice(0, 4).map(n => n.x), nz, nn: notesFolge().length, fristen, konten: [], konto: '', kats, haendler, muster: katMuster(), zahlen: hZahlen(), pf: hPf(), wg: E.wg === 'g' ? 'g' : 's', ...hKal(), ...hGw() };
 }
 /* Läufe aus Health oder aus dem Kurzbefehl: [{ id, t (Beginn in ms), s, dazu entweder m und hr (Health) oder km und pu (Kurzbefehl) }]. Jede Kennung wird nur einmal übernommen.
    km und pu sind Listen von Zahlen, so wie „Health-Messungen suchen“ sie liefert: die Strecke in der Einheit der Aktion (bei uns km), ein Wert je Tag oder viele Einzelwerte, zusammen die Strecke.

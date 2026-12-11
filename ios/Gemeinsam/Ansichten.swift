@@ -10,11 +10,14 @@ extension Color {
 /// Farben wie in der Web-App (dunkel und hell). Seit 2.4 Graphit wie die App v181 (fast schwarz, neutrales Glas, weißes Licht); 2.1 bis 2.3 Nachtblau („Aurora“, v161).
 struct Farben {
     let dunkel: Bool
+    /// Ab 4.0 (v266, sein Wort 11.12.: „ganz schwarz wie der Hintergrund, nur mit Linien wie in iOS angedeutet“, seine Wahl A): Grund der Home-Widgets schwarz
+    let schwarz: Bool
     let seite, grund, schrift, blass, blau, indigo, gruen, orange, lila, rot, spur: Color
     /// Licht hinter der Seite: Farbe und Stärke wie --licht und --amb-k der App
     let schein: Color
-    init(dunkel: Bool) {
+    init(dunkel: Bool, schwarz: Bool = false) {
         self.dunkel = dunkel
+        self.schwarz = dunkel && schwarz
         seite = Color(dunkel ? 0x0A0A0B : 0xEEF1F8)
         grund = Color(dunkel ? 0x161617 : 0xFFFFFF)
         schrift = Color(dunkel ? 0xF5F5F7 : 0x0B1220)
@@ -39,15 +42,26 @@ struct WidgetGrund: View {
     let f: Farben
 
     var body: some View {
-        GeometryReader { g in
-            let b = g.size.width, h = max(g.size.height, 1)
+        if f.schwarz {
+            // Ab 4.0: reines Schwarz wie sein Hintergrund, nur eine feine Linie ringsum zeigt den Rand (Form des Widgets von iOS)
             ZStack {
-                f.seite
-                RadialGradient(colors: [f.schein, .clear], center: UnitPoint(x: 0.5, y: -0.36 * b / h), startRadius: 0, endRadius: 1.1 * b)
+                Color.black
+                ContainerRelativeShape().strokeBorder(Color.white.opacity(0.13), lineWidth: 1)
+            }
+        } else {
+            GeometryReader { g in
+                let b = g.size.width, h = max(g.size.height, 1)
+                ZStack {
+                    f.seite
+                    RadialGradient(colors: [f.schein, .clear], center: UnitPoint(x: 0.5, y: -0.36 * b / h), startRadius: 0, endRadius: 1.1 * b)
+                }
             }
         }
     }
 }
+
+/// Farben der Home-Widgets (ab 4.0): immer dunkel (seit 3.6), Grund nach der Wahl in Track. (Einstellungen → Widget; ohne Stand schwarz)
+func widgetFarben(_ stand: Stand?) -> Farben { Farben(dunkel: true, schwarz: stand?.wg != "g") }
 
 /// Solange die App noch keinen Stand geschickt hat
 struct Leer: View {
