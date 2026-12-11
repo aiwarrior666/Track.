@@ -328,7 +328,7 @@ svg.scrub{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-t
 .g-scrub>*{transition:transform .14s cubic-bezier(.2,.8,.2,1)}
 .g-scrub.sofort>*{transition:none}
 .g-scrub rect{fill:var(--schild)}
-.chart .g-scrub text{fill:var(--ink);font-weight:600}
+.chart .g-scrub text,.a-graph .g-scrub text{fill:var(--ink);font-weight:600}   /* .a-graph: randlose Graphen (v269), sonst stand der Wert schwarz auf dunkel */
 .note{margin:0;color:var(--muted)}
 .entries{list-style:none;margin:0;padding:0;overflow:hidden}
 .entries li+li{border-top:.5px solid var(--line)}
@@ -498,6 +498,18 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-liste button.kv:active{opacity:.6}
 .a-liste .kv+.kv{border-top:.5px solid var(--line)}
 .a-liste+.primary,.a-liste+.ghost{margin-top:14px}
+/* Finanzen „übrig“ (Varianten bis zu seiner Wahl) */
+.f-zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}
+.f-zwei .sub{grid-column:1/-1}
+.f-zwei h1.f-ue{color:var(--c-money)}
+.f-bar{height:6px;border-radius:3px;background:var(--fill);margin:12px 0 6px;overflow:hidden}
+.f-bar i{display:block;height:100%;border-radius:3px;background:var(--c-money)}
+.f-bar.neg i{background:var(--danger)}
+.f-bt{display:flex;justify-content:space-between;margin:0;font-size:13px;color:var(--muted)}
+.f-bt b{color:var(--ink);font-weight:600}
+.mlauf .a-graph{position:relative}
+.f-grenze{stroke:var(--c-money);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke;opacity:.8}
+.f-gt{position:absolute;right:16px;font-size:12px;font-weight:600;color:var(--c-money);pointer-events:none}
 /* Gym (v269, seine Wahl A): drei Werte in einer Karte, durch feine Linien getrennt; Niveau gold am Höchststand, die Kurve darunter mit goldenem Punkt */
 .figs.a-kpi{display:grid;gap:0;margin-top:14px;padding:14px 0}
 .card.figs.a-kpi .fig:nth-child(n){padding:0 4px 0 12px}
@@ -577,13 +589,14 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er{--e1:var(--pf-sport);--e2:var(--pf-sport2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;margin:0 0 8px;padding:16px;border:0;border-radius:24px;background:var(--surface);box-shadow:var(--rand-a);color:inherit;font:inherit;text-align:left;transition:transform .25s var(--feder)}
 .er:active{transform:scale(.98)}
 .er-s1{--e1:var(--pf-prom);--e2:var(--pf-prom2)} .er-s0{--e1:#FF453A;--e2:var(--pf-todo2)}
-/* Track.-Alter (v265): Ring aus Licht auf schwarzem Grund (seine Wahl B), Zahl in der Mitte; grün jünger, orange älter */
-.al{--al:var(--pf-sport);position:relative;display:block;height:330px;margin:0 0 10px;border-radius:24px;background:#000;box-shadow:var(--rand);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Track.-Alter (v265): Ring aus Licht (seine Wahl B), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
+   (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
+.al{--al:var(--pf-sport);position:relative;display:block;height:330px;margin:0 0 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .al.alt{--al:var(--pf-prom)}
 .al-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.al-z{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;pointer-events:none}
-.al-z b{font-family:var(--mono);font-weight:400;font-size:52px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(0,0,0,.6)}
-.al-z small{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.al-z{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:var(--ink);pointer-events:none}
+.al-z b{font-family:var(--mono);font-weight:400;font-size:52px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.al-z small{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .al-d{margin-top:6px;font-size:14px;font-weight:600;color:var(--al)}
 .al-tp{display:grid;gap:8px;padding:14px 16px}
 .al-tk{display:flex;align-items:baseline;justify-content:space-between}
@@ -3015,17 +3028,20 @@ function flexLauf(ym, bis) {
   let v = 0; const w = [0]; for (let d = 1; d <= bis; d++) { v += tag[d] || 0; w.push(v); }
   return w;
 }
-function flexSVG(ym, curYM) {
+function flexSVG(ym, curYM, grenze) {
   if (!txIn(ym).some(x => x.t.k !== 'in')) return '';
   const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(ym) - 1), n = tage(ym), name = MONTHS[+ym.slice(5) - 1];
   const a = flexLauf(ym, ym === curYM ? +todayKey().slice(8) : n), b = txIn(vm).some(x => x.t.k !== 'in') ? flexLauf(vm, tage(vm)) : null;
-  const VW = 360, VH = 112, T0 = 10, B = 6, max = Math.max(n, b ? b.length - 1 : 0), hi = Math.max(1000, ...a, ...(b || [])), f = x => x.toFixed(1);
+  const da = grenze && grenze.inc - grenze.fix > 0 ? grenze.inc - grenze.fix : 0;
+  const VW = 360, VH = 112, T0 = da ? 22 : 10, B = 6, max = Math.max(n, b ? b.length - 1 : 0), hi = Math.max(1000, da, ...a, ...(b || [])), f = x => x.toFixed(1);
   const X = d => d / max * VW, Y = v => T0 + (hi - v) / hi * (VH - T0 - B);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none" role="img" aria-label="Ausgegeben im Lauf des Monats"' + scrubAttr(a.map((v, d) => [X(d), Y(v), (d ? d + '. ' + name : 'Anfang ' + name) + ' · ' + eur0(v) + ' €'])) + '>';
   if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
   const line = kurve(a.map((v, d) => [X(d), Y(v)])), ex = f(X(a.length - 1));
   s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + VH + ' L0 ' + VH + ' Z"/>' : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
-  return s + '</svg>';
+  if (da) s += '<path class="f-grenze" d="M0 ' + f(Y(da)) + 'H' + VW + '"/>';
+  s += '</svg>';
+  return da ? s + '<span class="f-gt" style="top:' + f(Y(da) - 20) + 'px">' + (grenze.bal < 0 ? eur0(-grenze.bal) + ' € im Minus' : eur0(grenze.bal) + ' € übrig') + '</span>' : s;
 }
 const aZeile = (dot, label, val, cls) => '<div class="kv"><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
 function monthHTML(curYM) {
@@ -3041,8 +3057,18 @@ function monthHTML(curYM) {
       vgl = '<p class="sub">' + (Math.abs(d) < 100 ? 'So viel wie ' + am : '<span class="' + (d < 0 ? 'up' : 'down') + '">' + eur0(Math.abs(d)) + ' € ' + (d > 0 ? 'mehr' : 'weniger') + '</span> als ' + am) + '</p>'; }
   }
   let h = navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
-  h += heroM('Ausgegeben im ' + name, s.flex, sub).replace('</section>', vgl + '</section>');
-  h += '<div class="mlauf"><div class="a-graph">' + flexSVG(mYM, curYM) + '</div><div class="card a-liste">' +
+  const FV = window.FINV || 'a';   // nur bis zu seiner Wahl (11.12.: „bei Finanzen, wie viel übrig ist, anzeigen“): drei Varianten
+  if (FV === 'a' && (s.inc || s.fix)) {
+    const tagT = isCur && s.bal > 0 ? eur(Math.floor(s.bal / (new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() - new Date().getDate() + 1))) + ' pro Tag' : '';
+    h += '<section class="hero w-hero f-zwei"><div><p class="date">Ausgegeben im ' + name + '</p><h1><span class="num">' + eur0(s.flex) + '</span><span class="unit">€</span></h1></div>' +
+      '<div><p class="date">' + (s.bal < 0 ? 'Im Minus' : 'Übrig') + '</p><h1 class="' + (s.bal < 0 ? 'neg' : 'f-ue') + '"><span class="num">' + eur0(s.bal) + '</span><span class="unit">€</span></h1></div>' +
+      (tagT ? '<p class="sub">' + tagT + '</p>' : '') + vgl + '</section>';
+  } else if (FV === 'b' && (s.inc || s.fix)) {
+    const da = Math.max(0, s.inc - s.fix), w = da ? Math.min(1, s.flex / da) : 1;
+    h += heroM('Ausgegeben im ' + name, s.flex, '').replace('</section>', '<div class="f-bar' + (s.bal < 0 ? ' neg' : '') + '"><i style="width:' + (w * 100).toFixed(1) + '%"></i></div>' +
+      '<p class="f-bt"><span>von ' + eur0(da) + ' €</span><b>' + (s.bal < 0 ? eur0(-s.bal) + ' € im Minus' : eur0(s.bal) + ' € übrig') + '</b></p>' + vgl + '</section>');
+  } else h += heroM('Ausgegeben im ' + name, s.flex, sub).replace('</section>', vgl + '</section>');
+  h += '<div class="mlauf"><div class="a-graph">' + flexSVG(mYM, curYM, FV === 'c' ? s : null) + '</div><div class="card a-liste">' +
     aZeile('var(--good)', 'Einnahmen', eur0(s.inc) + ' €') + aZeile('var(--mid)', 'Fixkosten', eur0(s.fix) + ' €') +
     aZeile('var(--c-money)', s.bal < 0 ? 'Minus' : 'Übrig', minus(s.bal) + eur0(s.bal) + ' €', s.bal < 0 ? 'neg' : '') +
     rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote').replace('<div class="kv"><span>', '<div class="kv"><span><i class="dot" style="background:transparent"></i>') + '</div></div>';
@@ -7675,7 +7701,10 @@ function auftritt(el, teil) {
   if (ruhig() || !el.animate) return;
   const aus = 'cubic-bezier(.16,1,.3,1)';
   if (!teil) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
-  el.querySelectorAll('.g-trend').forEach(p => { const L = p.getTotalLength(); if (L) p.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 950, delay: 140, easing: aus, fill: 'backwards' }); });
+  /* Die Linie trägt vector-effect:non-scaling-stroke: Ihre Striche zählen in Bildschirmpunkten, getTotalLength in Einheiten der viewBox. Ist der Graph breiter als seine viewBox
+     (randlos, v269), war der Strich zu kurz und die Linie fuhr nur bis kurz vor ihr Ende ein (sein Bildschirmfoto 11.12.: „Linien buggen beim Einfahren“). Darum die Länge mit dem
+     größeren Maßstab des Graphen umrechnen und etwas Luft geben: Ein zu langer Strich schadet nicht, ein zu kurzer schneidet ab. */
+  el.querySelectorAll('.g-trend').forEach(p => { const m = p.getScreenCTM(), L = p.getTotalLength() * (m ? Math.max(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d), 1) : 1) + 4; if (L > 4) p.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 950, delay: 140, easing: aus, fill: 'backwards' }); });
   el.querySelectorAll('.g-area, .g-end').forEach(p => p.animate([{ opacity: 0 }, {}], { duration: 520, delay: 520, easing: 'ease-out', fill: 'backwards' }));
   el.querySelectorAll('.g-pos, .g-neg').forEach((p, i) => p.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 520, delay: 120 + i * 24, easing: aus, fill: 'backwards' }));
   el.querySelectorAll('.hero h1 .num').forEach(n => zaehl(n));
@@ -9299,7 +9328,7 @@ function alLos() {
     const t = (now - t0) / 1000, w = still ? 0 : t * 0.25, ph = (t * bpm / 60) % 1, puls = still ? 0 : Math.exp(-Math.pow((ph - 0.08) / 0.06, 2)) + 0.45 * Math.exp(-Math.pow((ph - 0.3) / 0.07, 2));
     const s = 1 + 0.025 * puls, cx = W / 2, cy = H / 2;
     c.clearRect(0, 0, W, H);
-    const g = c.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25); g.addColorStop(0, 'transparent'); g.addColorStop(0.72, farbe + '22'); g.addColorStop(0.9, farbe + (puls > 0.5 ? '55' : '40')); g.addColorStop(1, 'transparent');
+    const g = c.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25); g.addColorStop(0, farbe + '00'); g.addColorStop(0.72, farbe + '22'); g.addColorStop(0.9, farbe + (puls > 0.5 ? '55' : '40')); g.addColorStop(1, farbe + '00');   // durchsichtig in der eigenen Farbe: „transparent“ ist durchsichtiges Schwarz und gab ohne schwarzen Grund (v270) einen grauen Rand
     c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R * 1.25, 0, 2 * Math.PI); c.fill();
     c.fillStyle = farbe;
     pkt.forEach((p, i) => { const f = p.f + w * p.v, rr = R * s * (p.r + (still ? 0 : 0.03 * Math.sin(t * 0.7 + i)));
