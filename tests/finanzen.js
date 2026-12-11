@@ -51,12 +51,12 @@ lauf(async () => {
     localStorage.setItem('takt.v1', JSON.stringify({ S: o.S, LY: {}, MF, MY }));
   }, [monat(3), monat(2), monat(1)]);
   await page.reload(); await page.waitForTimeout(300); await bereich(page, 'haushalt');
-  P.enthaelt('laufender Monat heißt „Sparquote bisher“, ohne Vergleich', await text(page, '#v-haushalt .kv'), ['Sparquote bisher']);
+  P.enthaelt('laufender Monat heißt „Sparquote bisher“, ohne Vergleich', await text(page, '#v-haushalt .a-liste .kv:last-child'), ['Sparquote bisher']);
   P.enthaelt('Fixkosten aufs Jahr: Miete 7.200, Versicherung 360, Summe 7.560', await (async () => { await page.click('#v-haushalt [data-fold="fixkosten"]'); return text(page, '#v-haushalt .fo, #v-haushalt [data-m="fixed"]'); })(), ['7.560 € im Jahr', '7.200 € im Jahr', '360 € im Jahr']);
   await nachOben(page); await page.click('#v-haushalt .mnav button:first-child');
-  P.enthaelt('Vormonat: (2.000 − 600 − 200) / 2.000 = 60 %, davor 50 %', await text(page, '#v-haushalt .kv'), ['Sparquote', '60 %', '+10 Prozentpunkte']);
+  P.enthaelt('Vormonat: (2.000 − 600 − 200) / 2.000 = 60 %, davor 50 %', await text(page, '#v-haushalt .a-liste .kv:last-child'), ['Sparquote', '60 %', '+10 Prozentpunkte']);
   /* Der Vergleich steht in einer eigenen Zeile unter dem Wert, nicht daneben */
-  const lage = await page.evaluate(() => { const k = document.querySelector('#v-haushalt .kv'), w = k.querySelector('b').getBoundingClientRect(), d = k.querySelector('.delta').getBoundingClientRect(); return { darunter: d.top >= w.bottom - 4, rechts: Math.abs(d.right - w.right) < 2 }; });
+  const lage = await page.evaluate(() => { const k = document.querySelector('#v-haushalt .a-liste .kv:last-child'), w = k.querySelector('b').getBoundingClientRect(), d = k.querySelector('.delta').getBoundingClientRect(); return { darunter: d.top >= w.bottom - 4, rechts: Math.abs(d.right - w.right) < 2 }; });
   P.ok('Vergleich steht unter dem Wert, rechtsbündig', lage.darunter && lage.rechts, JSON.stringify(lage));
 
   // --- Kennungen aus einer fremden Datei: Eine Kennung mit Anführungszeichen und HTML darf nichts in die Seite einschleusen ---
@@ -127,20 +127,21 @@ lauf(async () => {
     localStorage.setItem('takt.v1', JSON.stringify({ S: { routines: [] }, LY: {}, MF, MY }));
   }, [M, monat(1), monat(2)]);
   await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
-  const lf = await page.evaluate(() => { const s = document.querySelector('#v-haushalt .mlauf svg'), p = JSON.parse(s.dataset.pts).map(x => x[2].split(' · ')[1]); return { n: p.length, w: [p[0], p[3], p[10], p[15]], vor: !!s.querySelector('.g-vor'), zahl: document.querySelector('#v-haushalt .hero .num').textContent, cap: document.querySelector('#v-haushalt .g-cap').textContent }; });
-  P.ok('Lauf des Monats: Anfang 1.200, nach dem 3. 1.100, nach dem 10. 1.150, heute 1.125 = große Zahl; Vormonat als zweite Linie', lf.n === 16 && lf.w.join() === '1.200 €,1.100 €,1.150 €,1.125 €' && lf.zahl === '1.125' && lf.vor && lf.cap.includes(NAMEN[+monat(1).slice(5) - 1]), JSON.stringify(lf));
+  /* v269: groß steht, was flexibel ausgegeben ist, der Graph zeigt den Lauf der Ausgaben (Anfang 0, nach dem 3. 100, nach dem 10. weiter 100, heute 125 = große Zahl) */
+  const lf = await page.evaluate(() => { const s = document.querySelector('#v-haushalt .mlauf svg'), p = JSON.parse(s.dataset.pts).map(x => x[2].split(' · ')[1]); return { n: p.length, w: [p[0], p[3], p[10], p[15]], vor: !!s.querySelector('.g-vor'), zahl: document.querySelector('#v-haushalt .hero .num').textContent, rest: document.querySelector('#v-haushalt .hero .sub').textContent }; });
+  P.ok('Lauf der Ausgaben: Anfang 0, nach dem 3. 100, nach dem 10. 100, heute 125 = große Zahl; darunter 1.125 € übrig; Vormonat als zweite Linie', lf.n === 16 && lf.w.join() === '0 €,100 €,100 €,125 €' && lf.zahl === '125' && lf.rest.startsWith('1.125 € übrig') && lf.vor, JSON.stringify(lf));
   /* Finanzen ab einem Monat (v180, E.finAb): Vor dem Merker zählen weder Buchungen noch feste Posten; ab ihm alles wie zuvor. Hier: ab dem laufenden Monat → der Vormonat ist leer */
   const ab = await page.evaluate(m => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.E = Object.assign(d.E || {}, { finAb: m }); localStorage.setItem('takt.v1', JSON.stringify(d)); return m; }, M);
   await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
   const nachAb = { zahl: await text(page, '#v-haushalt .hero .num'), vgl: (await text(page, '#v-haushalt .hero')).includes(' als am ') };
   await page.click('#v-haushalt .mnav [data-m="prev"]');
   const vorAb = { graph: !!(await page.$('#v-haushalt .mlauf svg')), fix: await text(page, '#v-haushalt .mlauf') };
-  P.ok('Finanzen ab ' + ab + ': laufender Monat unverändert 1.125 €, ohne Vergleich; Vormonat ohne Buchungen und ohne feste Posten', nachAb.zahl === '1.125' && !nachAb.vgl && !vorAb.graph && /0\s*€\s*Fixkosten/.test(vorAb.fix.replace(/\n/g, ' ')), JSON.stringify([nachAb, vorAb]));
+  P.ok('Finanzen ab ' + ab + ': laufender Monat unverändert 125 € ausgegeben, ohne Vergleich; Vormonat ohne Buchungen und ohne feste Posten', nachAb.zahl === '125' && !nachAb.vgl && !vorAb.graph && /Fixkosten\s*0\s*€/.test(vorAb.fix.replace(/\n/g, ' ')), JSON.stringify([nachAb, vorAb]));
   await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('takt.v1')); delete d.E.finAb; localStorage.setItem('takt.v1', JSON.stringify(d)); });
   await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
-  /* Vergleich unter der großen Zahl (v172): Vormonat am 15. = 2.000 − 800 − 300 = 900 €, jetzt 1.125 € → 225 € mehr, grün */
+  /* Vergleich unter der großen Zahl (v172, seit v269 mit den Ausgaben): Vormonat bis zum 15. 300 € ausgegeben, jetzt 125 € → 175 € weniger, grün */
   const vgl = await page.evaluate(() => { const p = [...document.querySelectorAll('#v-haushalt .hero .sub')].pop(); return { t: p.textContent, up: !!p.querySelector('.up') }; });
-  P.ok('unter der großen Zahl: „225 € mehr als am 15. ‹Vormonat›“, der Betrag grün', vgl.t.endsWith('225 € mehr als am 15. ' + NAMEN[+monat(1).slice(5) - 1]) && vgl.up, JSON.stringify(vgl));
+  P.ok('unter der großen Zahl: „175 € weniger als am 15. ‹Vormonat›“, der Betrag grün', vgl.t.endsWith('175 € weniger als am 15. ' + NAMEN[+monat(1).slice(5) - 1]) && vgl.up, JSON.stringify(vgl));
   await page.click('#v-haushalt .mnav [data-m="prev"]'); await page.click('#v-haushalt .mnav [data-m="prev"]');
   P.ok('Monat ohne Buchung: kein Graph, die Summen stehen da', !(await page.$('#v-haushalt .mlauf svg')) && (await text(page, '#v-haushalt .mlauf')).includes('Fixkosten'), await text(page, '#v-haushalt .mlauf'));
   await page.click('#v-haushalt .mnav [data-m="next"]'); await page.click('#v-haushalt .mnav [data-m="next"]');

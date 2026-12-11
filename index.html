@@ -485,6 +485,17 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .zsf .kv b small{font-size:12.5px}
 .zsf .kv .delta{font-size:12.5px}
 /* Hinweise auf Heute (Sicherung, Rückblick) in einer Fläche */
+/* Finanzen im Monat (v269, Form aus seinem Entwurf A): Graph randlos über die ganze Breite, darunter eine ruhige Liste */
+.a-graph{margin:14px -16px 0;height:112px}
+.a-graph:empty{display:none}
+.a-graph svg{display:block;width:100%;height:112px;overflow:visible}
+.a-liste{margin-top:16px;padding:0 16px}
+.a-liste .kv{min-height:50px;align-content:center;padding:6px 0}
+.a-liste .kv>span:first-child{color:var(--ink);display:flex;align-items:center;gap:10px}
+.a-liste .kv b{font-family:var(--mono);font-weight:400;font-size:16px}
+.a-liste .kv b.neg{color:var(--danger)}
+.a-liste .kv .delta{grid-column:2;text-align:right;font-size:12.5px}
+.a-liste .dot{width:7px;height:7px;border-radius:50%;flex:none}
 /* Termine auf Heute (v269, Form aus seinem Entwurf A): Datum klein, Zahl groß, Liste mit Uhrzeit links und Strich in der Kalenderfarbe */
 .hte{padding:4px 2px 0}
 .hte-k{font-size:15px;color:var(--muted)}
@@ -2987,22 +2998,46 @@ function txRow(x) {
 const incomeRow = x => '<li><button type="button" class="two" data-m="tx" data-id="' + esc(x.id) + '" aria-label="Einnahme ändern">' +
   '<span class="l"><span>' + (x.t.n ? esc(x.t.n) : 'Einnahme') + '</span><small>' + dRow(x.t.d) + ' · einmalig</small></span><b>' + eur(x.t.a) + '</b></button></li>';
 
+/* Monat in der Form aus seinem Entwurf A (v269, sein Wort 11.12.: „Finanzen deutlich besser, übersichtlicher und sieht sehr modern aus; als große Zahl Flexausgaben anzeigen immer“, auf Rückfrage: „ausgegeben“):
+   groß, was im Monat flexibel ausgegeben ist; darunter, was übrig ist und wie viel pro Tag; dann der Lauf der Ausgaben randlos (gepunktet der Vormonat), dann eine ruhige Liste
+   mit Einnahmen, Fixkosten, Übrig und Sparquote. Bis v268 stand „Übrig“ groß, der Lauf des Übrigen mit Achsen und drei Kacheln in einer Karte. */
+function flexLauf(ym, bis) {
+  const tag = {}; txIn(ym).forEach(x => { if (x.t.k !== 'in') { const d = +x.t.d.slice(8); tag[d] = (tag[d] || 0) + x.t.a; } });
+  let v = 0; const w = [0]; for (let d = 1; d <= bis; d++) { v += tag[d] || 0; w.push(v); }
+  return w;
+}
+function flexSVG(ym, curYM) {
+  if (!txIn(ym).some(x => x.t.k !== 'in')) return '';
+  const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(ym) - 1), n = tage(ym), name = MONTHS[+ym.slice(5) - 1];
+  const a = flexLauf(ym, ym === curYM ? +todayKey().slice(8) : n), b = txIn(vm).some(x => x.t.k !== 'in') ? flexLauf(vm, tage(vm)) : null;
+  const VW = 360, VH = 112, T0 = 10, B = 6, max = Math.max(n, b ? b.length - 1 : 0), hi = Math.max(1000, ...a, ...(b || [])), f = x => x.toFixed(1);
+  const X = d => d / max * VW, Y = v => T0 + (hi - v) / hi * (VH - T0 - B);
+  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none" role="img" aria-label="Ausgegeben im Lauf des Monats"' + scrubAttr(a.map((v, d) => [X(d), Y(v), (d ? d + '. ' + name : 'Anfang ' + name) + ' · ' + eur0(v) + ' €'])) + '>';
+  if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
+  const line = kurve(a.map((v, d) => [X(d), Y(v)])), ex = f(X(a.length - 1));
+  s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + VH + ' L0 ' + VH + ' Z"/>' : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
+  return s + '</svg>';
+}
+const aZeile = (dot, label, val, cls) => '<div class="kv"><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
 function monthHTML(curYM) {
   const s = mSum(mYM), isCur = mYM === curYM, name = MONTHS[+mYM.slice(5) - 1];
-  let sub = '', vgl = '';
+  const rest = s.bal < 0 ? '<span class="down">' + eur0(-s.bal) + ' € im Minus</span>' : eur0(s.bal) + ' € übrig';
+  let sub = s.inc || s.fix || s.flex ? rest : '', vgl = '';
   if (isCur) {
     const now = new Date(), left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
-    sub = s.bal > 0 ? eur(Math.floor(s.bal / left)) + ' pro Tag bis Monatsende' : s.bal < 0 ? 'Deine Ausgaben liegen über deinen Einnahmen.' : '';
-    /* Vergleich mit dem Vormonat am selben Tag (v172, wie „Usually / This week“ in den besten Apps): Liegt der Monat besser oder schlechter als der letzte zur selben Zeit?
-       Gerechnet mit dem Lauf des Monats (lauf()), nur wenn der Vormonat Buchungen hat; der Unterschied allein in Farbe. */
+    if (s.bal > 0) sub += ' · ' + eur(Math.floor(s.bal / left)) + ' pro Tag';
+    /* Vergleich mit dem Vormonat am selben Tag: weniger ausgegeben ist gut (grün), mehr ist rot */
     const vm = ymOfIdx(ymIdx(mYM) - 1), tag = vglTag(vm);
-    if (txIn(vm).length) { const b = lauf(vm, tag); vgl = vglSub(s.bal - b[b.length - 1], 100, v => eur0(v) + ' €', 'am ' + tag + '. ' + MONTHS[+vm.slice(5) - 1]); }
+    if (txIn(vm).length) { const b = flexLauf(vm, tag), d = s.flex - b[b.length - 1], am = 'am ' + tag + '. ' + MONTHS[+vm.slice(5) - 1];
+      vgl = '<p class="sub">' + (Math.abs(d) < 100 ? 'So viel wie ' + am : '<span class="' + (d < 0 ? 'up' : 'down') + '">' + eur0(Math.abs(d)) + ' € ' + (d > 0 ? 'mehr' : 'weniger') + '</span> als ' + am) + '</p>'; }
   }
   let h = navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
-  h += heroM((s.bal < 0 ? 'Minus im ' : 'Übrig im ') + name, s.bal, sub).replace('</section>', vgl + '</section>');
+  h += heroM('Ausgegeben im ' + name, s.flex, sub).replace('</section>', vgl + '</section>');
+  h += '<div class="mlauf"><div class="a-graph">' + flexSVG(mYM, curYM) + '</div><div class="card a-liste">' +
+    aZeile('var(--good)', 'Einnahmen', eur0(s.inc) + ' €') + aZeile('var(--mid)', 'Fixkosten', eur0(s.fix) + ' €') +
+    aZeile('var(--c-money)', s.bal < 0 ? 'Minus' : 'Übrig', minus(s.bal) + eur0(s.bal) + ' €', s.bal < 0 ? 'neg' : '') +
+    rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote').replace('<div class="kv"><span>', '<div class="kv"><span><i class="dot" style="background:transparent"></i>') + '</div></div>';
   h += DUO;
-  /* Eine Karte für den Monat (v165): der Lauf als Graph, darunter Einnahmen, Fixkosten und Flexibles nebeneinander und die Sparquote. Bis v164 ein Balken, drei Kacheln und eine eigene Zeile. */
-  h += '<div class="card chart mlauf">' + laufSVG(mYM, curYM) + sumTiles(s, true) + rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote') + '</div>';
 
   /* Kernblock: wohin das Geld im Monat geht, mit Budgets. Alles Weitere ist je eine eingeklappte Zeile mit Anzahl. */
   const tx = txIn(mYM).filter(x => x.t.k !== 'in'), bud = MF.budgets || {}, hasCats = s.flex > 0 || live(bud);
