@@ -292,6 +292,9 @@ body{display:flex;flex-direction:column;overflow:hidden}
 /* Der gewählte Bereich (v102): eine helle Linse aus Glas, die beim Wechsel zum neuen Bereich gleitet und ganz leicht nachfedert (--i = Platz des Bereichs, setzt show()).
    Sie liegt hinter den Knöpfen (z-index -1 im eigenen Stapel der Leiste). Bis v101 eine dunklere Kapsel, die sprang. */
 .tabs-in::before{content:"";position:absolute;z-index:-1;top:5px;bottom:5px;left:5px;width:calc((100% - 8px - var(--n,5) * 2px) / var(--n,5));border-radius:999px;background:var(--glass-sel);box-shadow:var(--rand-s);transform:translateX(calc(var(--i,0) * (100% + 2px)));transition:transform .36s cubic-bezier(.3,1.3,.45,1)}
+/* „Gesundheit“ ist fast so breit wie seine Spalte: Steht der Bereich innen in einer vollen Leiste, wird die Linse etwas breiter, damit das Wort mit Luft darin steht (v269, sein Wort 11.12.). */
+.tabs-in.breit::before{transform:translateX(calc(var(--i,0) * (100% + 2px))) scaleX(1.13)}
+@media (max-width:350px){.tabs-in.breit::before{transform:translateX(calc(var(--i,0) * (100% + 2px))) scaleX(1.24)}}
 /* Aktiver Bereich: Flächen (.f) gefüllt, Details (.k, .d) in der Farbe der Leiste ausgespart, reine Linien (.b) kräftiger */
 .tab .d{display:none}
 .tab[aria-current="page"] .f{fill:currentColor}
@@ -7623,7 +7626,9 @@ function show(v, user) {
   view = VIEWS.indexOf(v) >= 0 && anV(v) ? v : erster();
   if (view !== was) bbAus();
   document.body.dataset.v = view;   // Kennfarbe des Bereichs für das Licht hinter der Seite
-  $('.tabs-in').style.setProperty('--i', [...document.querySelectorAll('.tab:not([hidden])')].findIndex(b => b.dataset.view === view));   // die Linse in der Leiste gleitet dorthin
+  const sicht = [...document.querySelectorAll('.tab:not([hidden])')], platzI = sicht.findIndex(b => b.dataset.view === view);
+  $('.tabs-in').style.setProperty('--i', platzI);   // die Linse in der Leiste gleitet dorthin
+  $('.tabs-in').classList.toggle('breit', view === 'gewicht' && sicht.length >= 5 && platzI > 0 && platzI < sicht.length - 1);
   VIEWS.forEach(n => { $('#v-' + n).hidden = view !== n; });
   if (view === 'heute') heuteFuellen();   // gezeichnet, während Heute verborgen war: erst jetzt messbar
   document.querySelectorAll('.tab').forEach(b => { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
