@@ -485,6 +485,21 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .zsf .kv b small{font-size:12.5px}
 .zsf .kv .delta{font-size:12.5px}
 /* Hinweise auf Heute (Sicherung, Rückblick) in einer Fläche */
+/* Termine auf Heute (v269, Form aus seinem Entwurf A): Datum klein, Zahl groß, Liste mit Uhrzeit links und Strich in der Kalenderfarbe */
+.hte{padding:4px 2px 0}
+.hte-k{font-size:15px;color:var(--muted)}
+.hte-n{font:600 38px/1.1 "Outfit",system-ui;letter-spacing:-.02em;margin:2px 0 12px}
+.hte-n small{font-size:19px;font-weight:500;color:var(--muted);letter-spacing:0}
+.hte-l{border-radius:20px;background:var(--surface);box-shadow:var(--rand);overflow:hidden}
+.hte-r{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hte-r+.hte-r{border-top:.5px solid var(--line)}
+.hte-r>i{flex:none;align-self:stretch;width:3px;border-radius:2px;margin:3px 0}
+.hte-z{flex:none;width:50px;font-family:var(--mono);font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hte-g{font-family:inherit;font-size:12px}
+.hte-t{min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.hte-t small{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hte-r.vorbei{opacity:.45}
+.hte-r:active{background:var(--fill)}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:20px;background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 .pf-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
@@ -6550,7 +6565,21 @@ function kalZeit(x, k) {
 /* Der Punkt vor dem Titel trägt die Farbe, die der Kalender in iOS hat (geprüft in kalNorm: nur #RRGGBB) */
 const kalName = x => '<i class="kf"' + (x.f ? ' style="background:' + x.f + '"' : '') + '></i>' + esc(x.t || 'Ohne Titel');
 const kalAttr = x => (x.neu ? 'disabled ' : '') + 'data-id="' + esc(x.id) + '" data-s="' + x.s + '"';
-/* Termine auf Heute (homeTermineHTML, v130 bis v235: bis zu drei Zeilen der kommenden 14 Tage) gibt es seit v236 nicht mehr: Dort stehen die Pflichten des Tages. Die Termine zeigen die Wochenleiste, der Kalender und das Widget. */
+/* Termine auf Heute: v130 bis v235 bis zu drei Zeilen der kommenden 14 Tage, v236 bis v268 gar keine (dort die Pflichten).
+   Seit v269 wieder, nach seinem Wort vom 11.12. („bei Heute Termine anzeigen wie bei Heute A, aber ohne Guten Morgen, lieber das Datum hin“): oben das Datum klein,
+   darunter groß die Zahl der Termine, dann alle Termine des Tages als Liste mit Uhrzeit, Strich in der Farbe des Kalenders, Titel und Ort. Vorbei ist blass.
+   Ohne Zugriff auf den Kalender (kalDa) steht nichts da. Tipp auf einen Termin öffnet ihn (data-h="termin" wie im Kalender). */
+function heuteTermine() {
+  if (!kalDa()) return '';
+  const k = todayKey(), d = parseKey(k), jetzt = Date.now(), ts = kalAm(k);
+  const offen = ts.filter(x => !x.g && x.e > jetzt).length;
+  const zeit = x => x.g || (kalVon(x) < k && kalBis(x) > k) ? '<span class="hte-g">ganztägig</span>' : kalVon(x) < k ? '<span class="hte-g">bis ' + hm(x.e) + '</span>' : hm(x.s);
+  return '<section class="hte" aria-label="Termine heute"><div class="hte-k">' + DAYS_LONG[wd(d)] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + '</div>' +
+    '<div class="hte-n">' + (ts.length ? ts.length + (ts.length === 1 ? ' Termin' : ' Termine') + (offen && offen < ts.length ? '<small> · noch ' + offen + '</small>' : '') : 'Keine Termine') + '</div>' +
+    (ts.length ? '<div class="hte-l">' + ts.map(x => '<button type="button" class="hte-r' + (!x.g && x.e <= jetzt ? ' vorbei' : '') + '" data-h="termin" ' + kalAttr(x) + '>' +
+      '<i style="background:' + kalF(x) + '"></i><span class="hte-z">' + zeit(x) + '</span><span class="hte-t">' + esc(x.t || 'Ohne Titel') + (x.o ? '<small>' + esc(x.o) + '</small>' : '') + '</span></button>').join('') + '</div>' : '') +
+    '</section>';
+}
 /* Liest Tag und Zeit aus einem Satz wie „Zahnarzt morgen 15 Uhr“ (nur bei einem neuen Termin): So ist er in einem Feld eingetragen.
    Erkannt wird, was eindeutig ist; der Rest bleibt der Titel. Beispiele mit heute = Donnerstag, 26.11.2026:
    „Zahnarzt morgen 15 Uhr“ → Zahnarzt, 27.11., 15:00–16:00 · „Lernen Mo 9-11 Uhr“ → Lernen, 30.11., 9:00–11:00 · „Abgabe 12.3.“ → Abgabe, 12.3.2027, ganztägig (der 12.3.2026 ist vorbei)
@@ -7014,7 +7043,7 @@ function renderHome() {
   const seg = '<div class="seg2 mini three" role="group" aria-label="Zeitraum">' + [['day', 'Heute'], ['week', 'Woche'], ['month', 'Monat']].map(m => '<button type="button" data-h="mode" data-v="' + m[0] + '" aria-pressed="' + (hMode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
   if (hMode !== 'day') { el.innerHTML = seg + (hMode === 'week' ? weekHTML() : homeMonthHTML()); return; }
   const tk = todayKey(), curYM = tk.slice(0, 7), mName = MONTHS[+curYM.slice(5) - 1];
-  let h = seg + weekStripHTML('all') + erKarte();   // Erholung (v243; seit v255 ohne Whoop, sobald 14 Nächte HRV da sind)
+  let h = seg + weekStripHTML('all') + heuteTermine() + erKarte();   // Erholung (v243; seit v255 ohne Whoop, sobald 14 Nächte HRV da sind)
   /* Keine Reihe mit Schnell-Knöpfen mehr (v131, sein Wort 26.11.: „die Leiste kann weg, mach einfach bei Heute hinter Termin und Notiz kleines Plus … rest brauche ich nicht,
      nur im Widget dann Notiz, Ausgabe und Termin schnell hinzufügen“): Notiz und Termin tragen ihr Plus in der Überschrift, Gewicht und Ausgabe gehen über das Widget, die Kurzbefehle und ihren Bereich. */
   const bkDue = backupDue();
