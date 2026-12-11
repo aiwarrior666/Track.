@@ -2,7 +2,7 @@
 // Einige Rechnungen liegen im Script, ohne dass eine Anzeige sie allein zeigt: Dafür öffnet der Test eine Kopie der App mit window.__ev (eval im Script) im Ordner für Zwischendateien.
 const fs = require('fs'), os = require('os'), path = require('path');
 const { APP, oeffnen, bereich, gespeichert, pruefer, lauf } = require('./lib');
-const KOPIE = path.join(os.tmpdir(), 'track-audit2.html');
+const KOPIE = path.join(os.tmpdir(), 'track-audit2-' + process.pid + '.html');   // je Lauf eigene Datei: grenzen.js startet mehrere Läufe zugleich
 { let s = fs.readFileSync(APP.replace('file://', ''), 'utf8'); const i = s.lastIndexOf('})();'); fs.writeFileSync(KOPIE, s.slice(0, i) + 'window.__ev = s => eval(s);\n' + s.slice(i)); }
 const mitEv = async o => { const a = await oeffnen(Object.assign({ url: 'file://' + KOPIE }, o)); a.ev = c => a.page.evaluate(c => window.__ev(c), c); return a; };
 const tage = (bis, n, f) => { const o = {}, t = new Date(bis + 'T12:00:00'); for (let i = 0; i < n; i++) { const d = new Date(t); d.setDate(d.getDate() - i); o[d.toLocaleDateString('sv-SE')] = f(); } return o; };
@@ -41,8 +41,8 @@ lauf(async () => {
   /* 3. Betrag streng: „1,2,3“, „-5“, „abc“ und „12,505“ werden abgelehnt (bis v266: 1,20 € und 5,00 €); 1.234,56 und 1,234.56 sind 123456 Cent; zu groß hat eine eigene Meldung */
   {
     const a = await mitEv({});
-    const r = JSON.parse(await a.ev('JSON.stringify(["1,2,3", "-5", "abc", "12,505", "12,50", "1.234,56", "1,234.56", "1.234", "5 €", ",5"].map(parseEur))'));
-    P.ok('Betrag: Unsinn ist NaN, Gültiges in Cent', JSON.stringify(r) === JSON.stringify([null, null, null, null, 1250, 123456, 123456, 123400, 500, 50]), JSON.stringify(r));
+    const r = JSON.parse(await a.ev('JSON.stringify(["1,2,3", "-5", "abc", "12,505", "12,50", "1.234,56", "1,234.56", "1.234", "5 €", ",5", "5,", "12,–"].map(parseEur))'));
+    P.ok('Betrag: Unsinn ist NaN, Gültiges in Cent („5,“ vom Ziffernblock: 5 €)', JSON.stringify(r) === JSON.stringify([null, null, null, null, 1250, 123456, 123456, 123400, 500, 50, 500, 1200]), JSON.stringify(r));
     await bereich(a.page, 'haushalt');
     await a.page.evaluate(() => { const b = document.querySelector('#v-haushalt [data-m="add"], #v-haushalt [data-m="out"]'); if (b) b.click(); });
     await a.page.waitForTimeout(200);
@@ -52,7 +52,7 @@ lauf(async () => {
       await a.page.fill('#m-amt', '99999999999'); await a.page.click('#m-save'); await a.page.waitForTimeout(120);
       const e2 = await a.page.evaluate(() => { const e = document.querySelector('#msheet .err:not([hidden])'); return e ? e.textContent : ''; });
       const g = await gespeichert(a.page), n = Object.values((g.MY || {})).reduce((s, y) => s + Object.values(y.tx || {}).filter(Boolean).length, 0);
-      P.ok('… im Blatt: „1,2,3“ wird abgewiesen, riesiger Betrag sagt „zu groß“, nichts gespeichert', /über 0/.test(e1) && /zu groß/.test(e2) && n === 0, e1 + ' | ' + e2 + ' | ' + n);
+      P.ok('… im Blatt: „1,2,3“ wird abgewiesen („nicht lesen“), riesiger Betrag sagt „zu groß“, nichts gespeichert', /nicht lesen/.test(e1) && /zu groß/.test(e2) && n === 0, e1 + ' | ' + e2 + ' | ' + n);
     } else P.ok('… Blatt „Ausgabe“ öffnet', false);
     await a.browser.close();
   }
@@ -69,9 +69,11 @@ lauf(async () => {
   /* 5. Ziel: weniger als 50 m bis zum Monatsziel hieß „noch 0 km“; jetzt „fast erreicht“ */
   {
     const a = await mitEv({});
-    const t = await a.ev('zielHTML(99.97, 100, kmZ, true)');
+    const t = await a.ev('zielHTML(99.97, 100, kmZ, true, 0.1)');
     P.ok('Ziel: 30 m vor dem Ziel steht „fast erreicht“ statt „noch 0 km“', /fast erreicht/.test(t) && !/noch 0/.test(t), t.replace(/<[^>]+>/g, ' '));
-    P.ok('… 2 km vor dem Ziel weiter „noch 2 km“', /noch 2 km/.test(await a.ev('zielHTML(98, 100, kmZ, true)')));
+    P.ok('… 2 km vor dem Ziel weiter „noch 2 km“', /noch 2 km/.test(await a.ev('zielHTML(98, 100, kmZ, true, 0.1)')));
+    /* Beträge verborgen (eur0 zeigt •••): am Wert entschieden, also bei 0 von 2.000 € weiter „noch ••• €“, nicht „fast erreicht“ (Prüfung 11.12.) */
+    P.ok('… Beträge verborgen, 0 von 2.000 €: nicht „fast erreicht“', !/fast erreicht/.test(await a.ev('(() => { E.diskret = 1; return zielHTML(0, 200000, v => eur0(v) + " €", true, 100); })()')));
     await a.browser.close();
   }
 
@@ -81,6 +83,10 @@ lauf(async () => {
     await a.ev('(() => { hInfo = { server: { t: Date.now(), s: 200 } }; lp.v = 1; svDocs(true); })()');
     const st = await a.ev('svStatus()');
     P.ok('Server: zu große Sicherung steht in der Zeile „Für Claude“', /zu groß/.test(st), st);
+    await a.ev('(() => { localStorage.setItem(SV_G, "1040000"); hInfo = { server: { t: Date.now(), s: 401 } }; })()');
+    P.ok('… falscher Schlüssel geht vor der Größe', /Schlüssel falsch/.test(await a.ev('svStatus()')), await a.ev('svStatus()'));
+    await a.ev('(() => { hInfo = { server: { t: Date.now(), s: 200 } }; })()');
+    P.ok('… knapp über 1 MB steht 1,1 MB (aufgerundet), nicht 1,0', /1,1 MB/.test(await a.ev('svStatus()')), await a.ev('svStatus()'));
     await a.ev('(() => { N.notes = { n0: { x: "kurz", f: "", c: 1, m: 1 } }; svDocs(true); })()');
     P.ok('… wieder klein: Meldung weg', !/zu groß/.test(await a.ev('svStatus()')), await a.ev('svStatus()'));
     await a.browser.close();

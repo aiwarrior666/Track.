@@ -13,6 +13,8 @@ cp ../index.html ../manifest.webmanifest ../icon-180.png ../icon-192.png ../icon
 XCODEGEN=$(command -v xcodegen || true)
 if [ -z "$XCODEGEN" ]; then
   curl -fsSL -o "${TMPDIR:-/tmp}/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
+  # Prüfsumme der Fassung 2.42.0 (wie in mac.sh): ein später ausgetauschter Download bricht den Bau ab, statt ins Projekt zu gelangen
+  echo "a760b4bf97460341316a2c00d8c87b2946c6c2729eb57e9a72abb3ef7bc0ef82  ${TMPDIR:-/tmp}/xcodegen.zip" | shasum -a 256 -c -
   rm -rf "${TMPDIR:-/tmp}/xcodegen" && unzip -q -o "${TMPDIR:-/tmp}/xcodegen.zip" -d "${TMPDIR:-/tmp}" && XCODEGEN="${TMPDIR:-/tmp}/xcodegen/bin/xcodegen"
 fi
 "$XCODEGEN" generate

@@ -2136,7 +2136,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v266</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v267</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2884,7 +2884,7 @@ const minus = c => c < 0 && Math.round(-c / 100) ? '−' : '';   // Zeichen nach
 /* Streng (Audit 11.12.: bis v266 wurde „1,2,3“ still zu 1,20 € und „−5“ zu 5 €): nur Ziffern, höchstens zwei Nachkommastellen, Tausenderpunkte deutsch
    (1.234,56) oder englisch (1,234.56); Leerzeichen und „€“ stören nicht. Alles andere ist NaN, das Blatt sagt dann, was es erwartet. */
 function parseEur(v) {
-  let s = String(v).replace(/[\s€\u00a0]/g, '');
+  let s = String(v).replace(/[\s€\u00a0]/g, '').replace(/[.,][-–]*$|[-–]+$/, '');   // „5,“ oder „12,–“ wie vom Ziffernblock: ganze Euro
   if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
   else if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s)) s = s.replace(/,/g, '');
   else if (/^(\d+([.,]\d{1,2})?|[.,]\d{1,2})$/.test(s)) s = s.replace(',', '.');
@@ -3226,6 +3226,7 @@ $('#mform').addEventListener('submit', e => {
   const err = m => { const x = $('#m-err'); x.textContent = m; x.hidden = false; };
   const a = parseEur($('#m-amt').value);
   if (a > 1e9) return err('Der Betrag ist zu groß (höchstens 10 Mio. €).');
+  if (isNaN(a)) return err('Den Betrag kann ich nicht lesen. Schreib ihn zum Beispiel als 12,50.');
   if (!okCents(a)) return err('Gib einen Betrag über 0 ein, zum Beispiel 12,50.');
   if (mE.mode === 'budget') {
     const c = mE.cat, p = { budgets: {}, roll: {} }, curYM = todayKey().slice(0, 7), old = (MF.roll || {})[c], oldB = (MF.budgets || {})[c];
@@ -3627,8 +3628,8 @@ function lastFoldHTML(r) {
 
 /* Ziel je Monat (v153): Linie wie das Soll der Uni, darunter links das Ziel, rechts was fehlt (laufender Monat), „erreicht“ in Grün oder der Anteil (frühere Monate).
    f formatiert eine Menge mit Einheit. Nur da, wenn ein Ziel eingestellt ist. */
-function zielHTML(ist, soll, f, laufend) {
-  const da = ist >= soll, r = f(soll - ist), rest = da ? '<span class="up">erreicht</span>' : laufend ? (r === f(0) ? 'fast erreicht' : 'noch ' + r) : Math.floor(ist / soll * 100) + ' %';   // gerundet „noch 0 km“ hieß fast da (Audit 11.12.)
+function zielHTML(ist, soll, f, laufend, schritt) {   // schritt: Rundung der Anzeige (0,1 km; 100 Cent); was darunter fehlt, ist „fast erreicht“ statt „noch 0 km“ (Audit 11.12., am Wert entschieden, nicht am Text: verborgene Beträge zeigen immer •••)
+  const da = ist >= soll, rest = da ? '<span class="up">erreicht</span>' : laufend ? (schritt && soll - ist < schritt / 2 ? 'fast erreicht' : 'noch ' + f(soll - ist)) : Math.floor(ist / soll * 100) + ' %';
   return '<div class="soll" role="img" aria-label="' + f(Math.min(ist, soll)) + ' von ' + f(soll) + '"><i style="width:' + Math.min(100, ist / soll * 100).toFixed(1) + '%"></i></div>' +
     '<p class="soll-t"><span>Ziel ' + f(soll) + '</span><span>' + rest + '</span></p>';
 }
@@ -3637,7 +3638,7 @@ function tMonthHTML(all, curYM, alle) {
   const list = all.filter(r => r.d.slice(0, 7) === tYM), g = tAgg(list), name = MONTHS[+tYM.slice(5) - 1];
   const prevYM = ymOfIdx(ymIdx(tYM) - 1), gp = tAgg(all.filter(r => r.d.slice(0, 7) === prevYM));
   const tag = vglTag(prevYM), bis = all.filter(r => r.d.slice(0, 7) === prevYM && +r.d.slice(8) <= tag);
-  let h = navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + tHero('Gelaufen im ' + name, g).replace('</section>', tYM === curYM && gp.n ? vglSub((g.m - tAgg(bis).m) / 1000, 0.05, v => kg(v) + ' km', 'bis zum ' + tag + '. ' + MONTHS[+prevYM.slice(5) - 1]) + '</section>' : '</section>') + (E.cZiel && (tYM === curYM || tYM < curYM && g.n) ? zielHTML(g.m / 1000, E.cZiel, kmZ, tYM === curYM) : '');
+  let h = navHTML(name + ' ' + tYM.slice(0, 4), tYM < curYM, 'Einen Monat') + tHero('Gelaufen im ' + name, g).replace('</section>', tYM === curYM && gp.n ? vglSub((g.m - tAgg(bis).m) / 1000, 0.05, v => kg(v) + ' km', 'bis zum ' + tag + '. ' + MONTHS[+prevYM.slice(5) - 1]) + '</section>' : '</section>') + (E.cZiel && (tYM === curYM || tYM < curYM && g.n) ? zielHTML(g.m / 1000, E.cZiel, kmZ, tYM === curYM, 0.1) : '');
   /* Seit v159 kein großer Knopf „Lauf eintragen“ mehr (sein Wort: „räume Cardio auf“). Seit v213 ohne Plus oben: eine Zeile „Lauf eintragen“ zuerst in der Klappzeile „Läufe“, die deshalb immer dasteht. */
   /* Reihenfolge wie in den anderen Bereichen: Zahl, Kennzahlen des Monats, Graph, darunter die Klappzeilen (letzter Lauf im Vergleich, Läufe des Monats).
      Die Effizienz im Schnitt trägt ihr Plus oder Minus zum Vormonat. */
@@ -5922,7 +5923,7 @@ function workHTML() {
     (c.length ? stdT(mins(c)) + ' an ' + tage(c).replace('Tage', 'Tagen') : list.length ? 'In diesem Monat noch nichts eingetragen' : 'Noch keine Arbeitszeit eingetragen') + '</p>' +
     /* Vergleich mit dem Vormonat bis zum selben Tag (v176), nur wenn dort gearbeitet wurde */
     ((vm, tag) => by[vm] ? vglSub(pay(c) - pay(by[vm].filter(x => +x.d.slice(8) <= tag)), 1, v => eur(v), 'bis zum ' + tag + '. ' + MONTHS[+vm.slice(5) - 1]) : '')(ymOfIdx(ymIdx(cur) - 1), vglTag(ymOfIdx(ymIdx(cur) - 1))) + '</section>' +
-    (E.wZiel ? zielHTML(pay(c), E.wZiel, v => eur0(v) + ' €', true) : '') +
+    (E.wZiel ? zielHTML(pay(c), E.wZiel, v => eur0(v) + ' €', true, 100) : '') +
     '<button type="button" class="primary" data-n="newwork">Arbeitszeit eintragen</button>';
   /* Umsatz pro Stunde (v137, sein Wort 26.11.: „immer den durchschnittlichen Stundenumsatz ausrechnen von den letzten Monaten gesamt und diesen Monat aktuell“): zwei Zeilen in einer Karte,
      der laufende Monat (darunter Summe und Abstand zum Schnitt, nur der Abstand farbig) und der Schnitt aller früheren Monate. Jede Zeile nur, wenn es dafür einen Umsatz gibt. */
@@ -6057,7 +6058,8 @@ adlg.addEventListener('click', e => { if (e.target === adlg) closeDlg(adlg); });
 $('#aform').addEventListener('input', aCalc);
 $('#aform').addEventListener('submit', e => {
   e.preventDefault();
-  const g = aRead(); if (!isFinite(g)) { const m = $('#a-err'); m.textContent = 'Trag ein, was angekommen ist, z. B. 362,80.'; m.hidden = false; return; }
+  const g = aRead(); if (g > 1e9) { const m = $('#a-err'); m.textContent = 'Der Betrag ist zu groß.'; m.hidden = false; return; }
+  if (!isFinite(g)) { const m = $('#a-err'); m.textContent = 'Trag ein, was angekommen ist, z. B. 362,80.'; m.hidden = false; return; }
   const p = { work: { got: {} } }; p.work.got[aM] = g; ndoc.patch(p); closeDlg(adlg); render();
 });
 $('#a-del').addEventListener('click', () => { const p = { work: { got: {} } }; p.work.got[aM] = null; ndoc.patch(p); closeDlg(adlg); render(); });
@@ -9410,9 +9412,9 @@ function svSenden() {
 function svStatus() {
   const s = hInfo.server; if (!s || !lp.v) return '';
   const t = Number(s.t) || 0, st = Number(s.s) || 0;
-  let gr = 0; try { gr = +localStorage.getItem(SV_G) || 0; } catch (e) {}
-  if (gr) return 'Für Claude: Sicherung zu groß (' + kg(Math.round(gr / 1e5) / 10) + ' MB, höchstens 1 MB); der Rest geht hoch';
   if (st && st !== 200) return st === 401 ? 'Für Claude: Schlüssel falsch' : 'Für Claude: Hochladen ging zuletzt nicht' + (t ? ' (zuletzt ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ' ') + hm(t) + ')' : '');
+  let gr = 0; try { gr = +localStorage.getItem(SV_G) || 0; } catch (e) {}   // nach den Fehlern: ein falscher Schlüssel geht vor (Prüfung 11.12.)
+  if (gr) return 'Für Claude: Sicherung zu groß (' + kg(Math.ceil(gr / 1e5) / 10) + ' MB, höchstens 1 MB)' + (t ? '; der Rest ging hoch: ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ', ') + hm(t) : '');
   return t ? 'Für Claude hochgeladen: ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ', ') + hm(t) : 'Für Claude: lädt beim Verlassen der App hoch';
 }
 /* Rückweg (v240): Claude legt seinen Tagesplan als Dokument „track-plan“ ab: { tag, aufgaben: [{ id, text, k ('uni', 'prom' oder leer), zeit (wahlweise, z. B. „9:00“) }] }.
