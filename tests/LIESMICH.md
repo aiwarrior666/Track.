@@ -5,7 +5,7 @@ Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleic
 - `node tests/alle.js`: alle Tests (drei Reihen gleichzeitig, die Gesten danach allein). Vor jeder Veröffentlichung laufen lassen.
 - `ablauf.js`: Sicherung einlesen, in jedem Bereich etwas eintragen, Neuladen.
 - `aufbau.js`: Wochenleiste in jedem Bereich mit Kalender, Monat/Jahr über den Pfeilen, Erklärungen hinter „i“ (390 und 320 px).
-- `klappen.js`: Klappzeilen (zu, auf, zu; Zahl rechts = Zahl der Zeilen; bleibt im Bereich offen, klappt beim Wechsel des Bereichs zu), verlegte Aktionen (Plus in der Überschrift, letzte Zeile der Liste) mit Tippfläche, Kurzfassung auf Heute, Zeile „Sicherung“, Erklärungen hinter „i“ (bleiben beim Aufklappen stehen, die Zeile springt nicht; das „i“ bei „Letzter Lauf“ rutscht nie allein in eine Zeile), 320 px mit allem aufgeklappt, Gewicht mit wenigen Einträgen im jüngsten Monat (die letzten drei sind nach einem Tipp zu sehen) und die Liste entsteht nur aufgeklappt, Vermögen ohne Sparziel (Zeile mit Plus), Abstand eines Textes unter einer Überschrift.
+- `klappen.js`: Klappzeilen (zu, auf, zu; Zahl rechts = Zahl der Zeilen; bleibt im Bereich offen, klappt beim Wechsel des Bereichs zu), verlegte Aktionen (Plus in der Überschrift, letzte Zeile der Liste) mit Tippfläche, Kurzfassung auf Heute, Zeile „Sicherung“, Erklärungen hinter „i“ (bleiben beim Aufklappen stehen, die Zeile springt nicht; das „i“ bei „Letzter Lauf“ rutscht nie allein in eine Zeile), 320 px mit allem aufgeklappt, Gewicht mit wenigen Einträgen im jüngsten Monat (die letzten drei sind nach einem Tipp zu sehen) und die Liste entsteht nur aufgeklappt, Abstand eines Textes unter einer Überschrift.
 - `gesten.js`: Blatt wegziehen, zwischen Monaten wischen, Wert im Graphen ablesen, Einheit im Blatt „Plan“ am Griff ziehen (echte Berührungen).
 - `eingabe.js`: Eingaben in den Blättern: Gewicht mit geändertem Datum, Zielgewicht unverändert speichern.
 - `loeschen.js`: „Rückgängig“ nach dem Löschen (Buchung, Training), eigene Kategorien.
@@ -22,6 +22,19 @@ Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleic
 - `haptik.js`: welche Handlung der iPhone-App welchen Impuls schickt (und ohne iPhone-App nichts), Blatt fährt beim Schließen weg, Zeilen antworten auf Druck.
 - `speicher.js`: 25-mal Neuladen, Sicherung speichern und einlesen; seit v166: ältere Sicherung über neuere Daten und die Meldung dazu, Datei mit unlesbarem Datum, Speichern scheitert (Hinweis), unlesbarer Stand (`takt.v1.kaputt`).
 - `update.js`: offline starten, Selbst-Aktualisierung, gleiche Versionsnummer in `sw.js` und Fußzeile.
+- `cardio.js`: Arten der Läufe (Zone 2, Intervall/Schwelle), Frage nach der Art, Vergleich innerhalb der Art, Balken, Prognose; seit dem Audit 11.12.: alte Läufe bleiben (kein Lösch-Schritt mehr).
+- `einstellungen.js`: Einstellungen wie in iOS (v149): Seiten je Thema und ihre Wahlmöglichkeiten.
+- `haendler.js`: Händler, die die App selbst einsortiert (Apple Pay über den Kurzbefehl), Nachsortieren.
+- `iphone2.js`: iPhone-App 2.0: Health direkt, Training auf dem Sperrbildschirm, Einstellungen dazu.
+- `uhr.js`: Läufe von der Apple Watch über Kurzbefehle.
+- `pflichten.js`: Wochenplan (v261, ersetzt die Pflichten): Leisten, Blätter, Sport von selbst, Abschluss, Statistik, Plan von Claude, Widget.
+- `server.js`: Dokumente für Claude (track-heute, Verläufe), Rückweg track-plan als Notizen.
+- `gesundheit.js`: Gesundheit: Nacht, Erholung, Schlaf, Blätter, Verlauf.
+- `anpassen.js`: Seiten anpassen (v257): Blöcke ziehen, aus- und einblenden, ursprüngliche Anordnung.
+- `alter.js`: Track.-Alter (v265): Rechnung aus Studienwerten und die Ansicht unter Gesundheit → Alter.
+- `audit2.js`: Korrekturen aus dem System-Audit vom 11.12.2026, je Fund sein Fall (Gym-Monat ohne Einheit, Tempo des Track.-Alters, Betrag streng, Buchungen vor finAb, „fast erreicht“, Sicherung zu groß für den Server).
+- `node tests/grenzen.js [reihe …]`: dieselben Reihen an sieben Grenztagen des Kalenders (ohne Angabe: gym).
+- `tests/webkit.py`: zeichnet die App mit WebKit (wie Safari am iPhone) als Bild; Einrichten steht im Kopf der Datei.
 - `node tests/bilder.js <ordner> [2]`: Bildschirmfotos aller Bereiche, der wichtigsten Blätter und einiger aufgeklappter Listen (dunkel, hell, 390 und 320 px) zum Ansehen.
 - `node tests/live.js`: prüft die veröffentlichte App nach dem Hochladen.
 - `node tests/am.js JJJJ-MM-TT [reihe …]`: dieselben Reihen mit vorgetäuschtem Datum (Uhr von Node und Uhr der Seite), auch für Tage vor heute. Zeigt, ob eine Reihe vom Tag abhängt, an dem sie läuft. Nach Änderungen an Tests mit Datum für einen 1., 2., 15., 28. und 31. laufen lassen.

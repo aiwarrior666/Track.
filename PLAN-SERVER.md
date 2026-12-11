@@ -48,6 +48,6 @@ Auf „plan meinen Tag“ liest Claude in einem Chat am iPhone mit einem Abruf a
 - Größe der Verläufe nach einem Jahr messen (Gym rund 0,5 KB je Einheit).
 
 ## Nicht Teil der Aufgabe
-- Finanzen auf dem Server.
+- Finanzen als eigenes kleines Dokument auf dem Server (sie stecken nur in der vollen Sicherung `track-sicherung`, siehe oben).
 - Automatischer Morgen-Plan und Mitteilungen.
 - CalDAV.

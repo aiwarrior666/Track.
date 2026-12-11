@@ -9,8 +9,13 @@ rm -rf web build Payload Track.ipa.neu Track.ipa simulator.png widget.png widget
 echo "== Web-App in die Hülle legen, Projekt erzeugen =="
 mkdir -p web
 cp ../index.html ../manifest.webmanifest ../icon-180.png ../icon-192.png ../icon-512.png web/
-command -v xcodegen > /dev/null || brew install xcodegen
-xcodegen generate
+# XcodeGen als Zip von GitHub statt über Homebrew (Audit 11.12.: Homebrew baut für Intel-Macs nicht mehr, GitHub nimmt sie 2027 weg); läuft auf Intel und Apple Silicon
+XCODEGEN=$(command -v xcodegen || true)
+if [ -z "$XCODEGEN" ]; then
+  curl -fsSL -o "${TMPDIR:-/tmp}/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
+  rm -rf "${TMPDIR:-/tmp}/xcodegen" && unzip -q -o "${TMPDIR:-/tmp}/xcodegen.zip" -d "${TMPDIR:-/tmp}" && XCODEGEN="${TMPDIR:-/tmp}/xcodegen/bin/xcodegen"
+fi
+"$XCODEGEN" generate
 xcodebuild -version
 
 fehler() { grep -E "error|BUILD" -B2 -A6 "$1" | head -150; exit 1; }

@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # Audit 11.12.: kein Schlüssel in .git/config während des Baus; Bild und Download bekommen ihn eigens über GH_TOKEN
       - name: Bauen und im Simulator prüfen
         timeout-minutes: 25
         run: bash ios/bau.sh
@@ -49,7 +51,7 @@ jobs:
           gh release delete iphone-test --yes --cleanup-tag 2>/dev/null || true
           gh release create iphone-test Track.ipa --prerelease --target "$GITHUB_SHA" \
             --title "Track. für das iPhone (Testfassung)" \
-            --notes "Unsignierte App-Datei zum Installieren mit AltStore. Sie wird bei jedem Bau ersetzt."
+            --notes "Unsignierte App-Datei zum Installieren mit SideStore. Sie wird bei jedem Bau ersetzt."
       - uses: actions/upload-artifact@v4
         if: always()
         with:

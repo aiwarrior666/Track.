@@ -1,0 +1,90 @@
+// Korrekturen aus dem System-Audit vom 11.12.2026: je Fund der Fall, an dem er auftrat (die Rechnung steht als Kommentar dabei).
+// Einige Rechnungen liegen im Script, ohne dass eine Anzeige sie allein zeigt: Dafür öffnet der Test eine Kopie der App mit window.__ev (eval im Script) im Ordner für Zwischendateien.
+const fs = require('fs'), os = require('os'), path = require('path');
+const { APP, oeffnen, bereich, gespeichert, pruefer, lauf } = require('./lib');
+const KOPIE = path.join(os.tmpdir(), 'track-audit2.html');
+{ let s = fs.readFileSync(APP.replace('file://', ''), 'utf8'); const i = s.lastIndexOf('})();'); fs.writeFileSync(KOPIE, s.slice(0, i) + 'window.__ev = s => eval(s);\n' + s.slice(i)); }
+const mitEv = async o => { const a = await oeffnen(Object.assign({ url: 'file://' + KOPIE }, o)); a.ev = c => a.page.evaluate(c => window.__ev(c), c); return a; };
+const tage = (bis, n, f) => { const o = {}, t = new Date(bis + 'T12:00:00'); for (let i = 0; i < n; i++) { const d = new Date(t); d.setDate(d.getDate() - i); o[d.toLocaleDateString('sv-SE')] = f(); } return o; };
+
+lauf(async () => {
+  const P = pruefer('Audit 11.12.');
+
+  /* 1. Gym: Monat ohne Einheit hat keinen Monatswert. Einheiten am 5.11. (80 × 10/9/8) und 25.11. (85 × 10/9/8), heute 11.12. ohne Dezember-Einheit:
+        bis v266 stand im Dezember „+3,0 %“ (Stand 30 Tage = nur die Einheit vom 25.11.) gegen November (Schnitt beider) mit Pokal. Jetzt: kein Dezember, Kacheln „–“. */
+  {
+    const a = await mitEv({ uhr: new Date('2026-12-11T12:00:00'), daten: { S: { routines: [] }, LY: {}, K: { ex: { a: { n: 'Bankdrücken' } }, log: {
+      '2026-11-05': { a: [[80, 10], [80, 9], [80, 8]] }, '2026-11-25': { a: [[85, 10], [85, 9], [85, 8]] } } } } });
+    P.ok('Gym: Monate nur mit Einheit (November, kein Dezember)', (await a.ev('exMonate(kHist("a")).map(q => q.ym).join()')) === '2026-11', await a.ev('JSON.stringify(exMonate(kHist("a")))'));
+    const t = await a.ev('(() => { const d = document.createElement("div"); d.innerHTML = exMonFigs(kHist("a"), "2026-12"); return d.textContent; })()');
+    P.ok('… Dezember-Kacheln ohne Prozent und ohne Pokal (leer)', t.indexOf('%') < 0 && t.indexOf('+') < 0, t);
+    await a.browser.close();
+  }
+  /*    Februar leer, Einheiten am 31.1. und 10.3.: März ist „nach Pause“ (bis v266 +6,3 % gegen einen Februar aus dem 31.1.) */
+  {
+    const a = await mitEv({ uhr: new Date('2027-03-20T12:00:00'), daten: { S: { routines: [] }, LY: {}, K: { ex: { a: { n: 'Bankdrücken' } }, log: {
+      '2027-01-31': { a: [[80, 10], [80, 9], [80, 8]] }, '2027-03-10': { a: [[85, 10], [85, 9], [85, 8]] } } } } });
+    const m = JSON.parse(await a.ev('JSON.stringify(exMonat(exMonate(kHist("a")), "2027-03"))'));
+    P.ok('… März nach leerem Februar: „nach Pause“, kein Prozent', m && m.p == null && m.pause === true, JSON.stringify(m));
+    await a.browser.close();
+  }
+
+  /* 2. Track.-Alter: 180 Tage gleiche Werte (Ruhepuls 58, Schritte 9000, Schlaf 7 h), VO2max 235 Tage alt (zählt im 180er-Fenster, im 30er nicht).
+        Gleiche Werte heißen Tempo 1,0; bis v266 −0,19, weil der Ruhepuls im kurzen Fenster voll, im Vergleichsfenster halb zählte. */
+  {
+    const a = await mitEv({ uhr: new Date('2026-12-11T12:00:00'), daten: { S: { routines: [] }, LY: {}, T: { runs: {}, kp: tage('2026-12-11', 180, () => ({ rp: 58, sc: 9000, sl: 420 })), vo: { '2026-04-20': 50 } }, E: { geb: '1996-05-01', sex: 'm' } } });
+    const tp = await a.ev('alTempo(todayKey())');
+    P.ok('Track.-Alter: Tempo 1,0 bei gleichbleibenden Werten und altem VO2max', tp != null && Math.abs(tp - 1) < 0.01, String(tp));
+    await a.browser.close();
+  }
+
+  /* 3. Betrag streng: „1,2,3“, „-5“, „abc“ und „12,505“ werden abgelehnt (bis v266: 1,20 € und 5,00 €); 1.234,56 und 1,234.56 sind 123456 Cent; zu groß hat eine eigene Meldung */
+  {
+    const a = await mitEv({});
+    const r = JSON.parse(await a.ev('JSON.stringify(["1,2,3", "-5", "abc", "12,505", "12,50", "1.234,56", "1,234.56", "1.234", "5 €", ",5"].map(parseEur))'));
+    P.ok('Betrag: Unsinn ist NaN, Gültiges in Cent', JSON.stringify(r) === JSON.stringify([null, null, null, null, 1250, 123456, 123456, 123400, 500, 50]), JSON.stringify(r));
+    await bereich(a.page, 'haushalt');
+    await a.page.evaluate(() => { const b = document.querySelector('#v-haushalt [data-m="add"], #v-haushalt [data-m="out"]'); if (b) b.click(); });
+    await a.page.waitForTimeout(200);
+    if (await a.page.evaluate(() => document.querySelector('#msheet') && document.querySelector('#msheet').open)) {
+      await a.page.fill('#m-amt', '1,2,3'); await a.page.click('#m-save'); await a.page.waitForTimeout(120);
+      const e1 = await a.page.evaluate(() => { const e = document.querySelector('#msheet .err:not([hidden])'); return e ? e.textContent : ''; });
+      await a.page.fill('#m-amt', '99999999999'); await a.page.click('#m-save'); await a.page.waitForTimeout(120);
+      const e2 = await a.page.evaluate(() => { const e = document.querySelector('#msheet .err:not([hidden])'); return e ? e.textContent : ''; });
+      const g = await gespeichert(a.page), n = Object.values((g.MY || {})).reduce((s, y) => s + Object.values(y.tx || {}).filter(Boolean).length, 0);
+      P.ok('… im Blatt: „1,2,3“ wird abgewiesen, riesiger Betrag sagt „zu groß“, nichts gespeichert', /über 0/.test(e1) && /zu groß/.test(e2) && n === 0, e1 + ' | ' + e2 + ' | ' + n);
+    } else P.ok('… Blatt „Ausgabe“ öffnet', false);
+    await a.browser.close();
+  }
+
+  /* 4. Buchungen vor E.finAb zählen auch in Woche und Kalender nicht: finAb 2026-12, 40 € am 30.11. und 10 € am 2.12.; die Woche ab 30.11. hat 10 € (bis v266 50 €) */
+  {
+    const a = await mitEv({ uhr: new Date('2026-12-11T12:00:00'), daten: { S: { routines: [] }, LY: {}, E: { finAb: '2026-12' }, MY: { '2026': { tx: {
+      a: { d: '2026-11-30', a: 4000, k: 'out', c: 'aus', n: 'alt' }, b: { d: '2026-12-02', a: 1000, k: 'out', c: 'essen', n: '' } } } } } });
+    P.ok('Woche ab 30.11.: nur die 10 € nach finAb', (await a.ev('weekStats("2026-11-30", weekCtx()).flex')) === 1000, String(await a.ev('weekStats("2026-11-30", weekCtx()).flex')));
+    P.ok('… erster Tag mit Ausgabe ist der 2.12.', (await a.ev('weekCtx().firstTx')) === '2026-12-02', String(await a.ev('weekCtx().firstTx')));
+    await a.browser.close();
+  }
+
+  /* 5. Ziel: weniger als 50 m bis zum Monatsziel hieß „noch 0 km“; jetzt „fast erreicht“ */
+  {
+    const a = await mitEv({});
+    const t = await a.ev('zielHTML(99.97, 100, kmZ, true)');
+    P.ok('Ziel: 30 m vor dem Ziel steht „fast erreicht“ statt „noch 0 km“', /fast erreicht/.test(t) && !/noch 0/.test(t), t.replace(/<[^>]+>/g, ' '));
+    P.ok('… 2 km vor dem Ziel weiter „noch 2 km“', /noch 2 km/.test(await a.ev('zielHTML(98, 100, kmZ, true)')));
+    await a.browser.close();
+  }
+
+  /* 6. Sicherung über 1 MB für den Server: Die Einstellungen sagen es (bis v266 still weg, Anzeige „hochgeladen“) */
+  {
+    const a = await mitEv({ daten: { S: { routines: [] }, LY: {}, N: { notes: Object.fromEntries(Array.from({ length: 60 }, (_, i) => ['n' + i, { x: 'x'.repeat(19000), f: '', c: 1, m: 1 }])) } } });
+    await a.ev('(() => { hInfo = { server: { t: Date.now(), s: 200 } }; lp.v = 1; svDocs(true); })()');
+    const st = await a.ev('svStatus()');
+    P.ok('Server: zu große Sicherung steht in der Zeile „Für Claude“', /zu groß/.test(st), st);
+    await a.ev('(() => { N.notes = { n0: { x: "kurz", f: "", c: 1, m: 1 } }; svDocs(true); })()');
+    P.ok('… wieder klein: Meldung weg', !/zu groß/.test(await a.ev('svStatus()')), await a.ev('svStatus()'));
+    await a.browser.close();
+  }
+
+  await P.ende();
+});

@@ -484,7 +484,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 #v-heute.hoch .ov-w{grid-area:g;justify-self:end;gap:6px;height:clamp(30px,calc(var(--oh)*.27),44px);margin:0 0 3px}
 #v-heute.hoch .ov-w i{width:9px;border-radius:5px}
 /* Termine auf Heute (v185): mehrere Termine eines Kalenders an einem Tag in einer Zeile, ein langer Text endet mit drei Punkten */
-#v-heute .t-viele{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Umsatz bei der Arbeit (v169): Tabelle, links die Zeilen, je Spalte ein Zeitraum, Zahlen rechtsbündig */
 .card.u-tab{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px}
 .u-tab .u-l{font-size:15px;min-width:0}
@@ -520,8 +519,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .c-sport{--pg:var(--pf-sport);--pc:linear-gradient(90deg,var(--pf-sport),var(--pf-sport2))} .c-todo{--pg:var(--pf-todo);--pc:linear-gradient(90deg,var(--pf-todo),var(--pf-todo2))}
 .c-eig{--pg:var(--pf-eig);--pc:linear-gradient(90deg,var(--pf-eig),var(--pf-eig2))}
 .pf-r.fertig .pf-s b{background:var(--good);--pg:var(--good)}
-.pf-leg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 0 11px;font-size:12.5px;color:var(--muted)}
-.pf-leg:empty{display:none}
 /* Gesundheit → Nacht (v242, sein Wort 9.12.: „high end, smooth und trotzdem definiert und scharf, minimalistisch“): Kacheln wie die Flächen von Fein (Glas, eine Haarkante, keine Linie),
    Zahl in Track Mono 400, Name klein mit Punkt in der Farbe des Werts, darunter eine Haarlinie mit dem eigenen Bereich und dem Wert als scharfem Punkt mit Ring */
 .n-hero{padding:2px 2px 4px}
@@ -672,12 +669,8 @@ body.bearb .view .ovs.blk{padding-top:26px}   /* Platz für das „–“ der ga
 .ph-l b{font-family:var(--mono);font-weight:400;font-size:20px;letter-spacing:-.02em;word-spacing:-.4em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ph-l b small{font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);margin:0 4px 0 3px;word-spacing:normal}
 .ng-sub{margin:-4px 0 10px}
-.pf-st{cursor:default}
 .kv b span{font-size:inherit;color:inherit}
 .kv b small{word-spacing:normal}   /* „kg im Schnitt“: erbte sonst die −0,15 em der großen Zahl in Pixeln (−3 px), die Wörter klebten zusammen (Bild 9.12.) */   /* farbiger Wert in der Zeile (Kraft je kg, v242), sonst nähme er die Größe der Beschriftung */   /* Statistik (v242): gleiche Leisten, kein Knopf */
-.pf-st .pf-z small{margin-left:8px;font-size:13px;font-weight:600;color:var(--muted)}
-.pf-st .pf-z small.up{color:var(--good)} .pf-st .pf-z small.down{color:var(--danger)}
-.pf-st .pf-z.down{color:var(--danger)}
 /* Statistik der Wochen (v263, seine Wahl B): Kacheln zu zweit, großer Anteil in Mono, darunter „n von m Wochen“ */
 .wp-stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wp-k{min-width:0;border-radius:20px;background:var(--surface);box-shadow:var(--rand);padding:14px 16px}
@@ -686,9 +679,6 @@ body.bearb .view .ovs.blk{padding-top:26px}   /* Platz für das „–“ der ga
 .wp-k b{display:block;font-family:var(--mono);font-weight:400;font-size:34px;line-height:1.15;color:var(--ink);margin:6px 0 2px;font-variant-numeric:tabular-nums}
 .wp-k b em{font-style:normal;font-size:18px;color:var(--muted)}
 .wp-k span{font-size:12.5px;color:var(--muted)}
-.pf-r + .pf-leg{margin-top:-5px;padding-bottom:14px}   /* direkt unter der Heute-Leiste (v242), Abstand zur Woche wie zwischen zwei Leisten */
-.pf-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.pf-leg i{width:7px;height:7px;border-radius:50%;background:var(--pc)}
 /* Blatt „Fällig“ (v242) */
 .fa-l{list-style:none;margin:0 0 6px;padding:0;background:var(--surface);border-radius:16px;box-shadow:var(--rand)}
 .fa-e{display:flex;align-items:center;min-height:52px;padding-left:12px}
@@ -712,17 +702,6 @@ span.fa-t{cursor:default}
 .fa-leer{text-align:center;margin:28px 0}
 @media (prefers-reduced-motion:reduce){.pf-s b{transition:none}}
 /* Einstellungen → Heute → Pflichten: je Pflicht Name (oder Art) mit Löschen, darunter die sieben Tage als kleine Kreise; darunter die Zeilen zum Hinzufügen */
-.pf-liste{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:8px}
-.pf-e{padding:6px 14px 12px}
-.pf-e+.pf-e{border-top:.5px solid var(--line)}
-.pf-e1{display:flex;align-items:center;gap:10px;min-height:44px}
-.pf-in{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;padding:8px 0;outline:none;border-radius:0}
-.pf-n{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;font-size:16px}
-.pf-n small{font-size:12.5px;color:var(--muted)}
-.pf-x{position:relative;flex:none;width:26px;height:26px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--muted);cursor:pointer}
-.pf-x::after{content:"";position:absolute;inset:-9px}
-.pf-x svg{width:10px;height:10px}
-.pf-plan{margin:8px 0 0}
 .pf-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .pf-d{height:34px;padding:0;border:0;border-radius:999px;background:none;color:var(--mid);font:inherit;font-size:13px;font-weight:500;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
 .pf-d[aria-pressed="true"]{background:var(--sel);color:var(--ink);font-weight:600;box-shadow:var(--rand-s)}   /* gewählt hell auf dunkel wie die Chips (v199), nie blau gefüllt */
@@ -2902,10 +2881,14 @@ const eur0 = c => verdeckt() ? '•••' : Math.round(Math.abs(c) / 100).toLoc
 const eurF = c => (Math.abs(c) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const eur = c => verdeckt() ? '••• €' : (Math.abs(c) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const minus = c => c < 0 && Math.round(-c / 100) ? '−' : '';   // Zeichen nach dem, was eur0() zeigt: −0,50 € steht als „−1“, −0,49 € als „0“ (Audit 5.12.; Math.round(−0,5) ist −0)
+/* Streng (Audit 11.12.: bis v266 wurde „1,2,3“ still zu 1,20 € und „−5“ zu 5 €): nur Ziffern, höchstens zwei Nachkommastellen, Tausenderpunkte deutsch
+   (1.234,56) oder englisch (1,234.56); Leerzeichen und „€“ stören nicht. Alles andere ist NaN, das Blatt sagt dann, was es erwartet. */
 function parseEur(v) {
-  let s = String(v).replace(/[^0-9.,]/g, '');
-  if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
-  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  let s = String(v).replace(/[\s€\u00a0]/g, '');
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s)) s = s.replace(/,/g, '');
+  else if (/^(\d+([.,]\d{1,2})?|[.,]\d{1,2})$/.test(s)) s = s.replace(',', '.');
+  else return NaN;
   const n = parseFloat(s);
   return isFinite(n) ? Math.round(n * 100) : NaN;
 }
@@ -2914,6 +2897,8 @@ function parseEur(v) {
 const fixedIn = ym => Object.keys(MF.fixed).map(id => ({ id, f: MF.fixed[id] })).filter(x => x.f && x.f.from <= ym && (!x.f.to || x.f.to >= ym) && !(E.finAb && ym < E.finAb))
   .map(x => ({ id: x.id, f: x.f, due: (ymIdx(ym) - ymIdx(x.f.from)) % x.f.every === 0 }));
 /* Buchungen eines Monats, neueste zuerst. Umbuchungen zwischen Konten (k 'tr', aus der Zeit mit Vermögen) sind weder Einnahme noch Ausgabe und zählen nicht */
+/* Buchung vor E.finAb (Audit 11.12.): zählt nirgends, auch nicht in Woche, Kalender und Zusammenhängen, die MY direkt lesen */
+const vorFinAb = d => !!E.finAb && String(d).slice(0, 7) < E.finAb;
 function txIn(ym) {
   const y = E.finAb && ym < E.finAb ? null : MY[ym.slice(0, 4)], out = [];
   if (y) for (const id in y.tx) { const t = y.tx[id]; if (t && t.d.slice(0, 7) === ym && t.k !== 'tr') out.push({ id, t }); }
@@ -3240,6 +3225,7 @@ $('#mform').addEventListener('submit', e => {
   e.preventDefault();
   const err = m => { const x = $('#m-err'); x.textContent = m; x.hidden = false; };
   const a = parseEur($('#m-amt').value);
+  if (a > 1e9) return err('Der Betrag ist zu groß (höchstens 10 Mio. €).');
   if (!okCents(a)) return err('Gib einen Betrag über 0 ein, zum Beispiel 12,50.');
   if (mE.mode === 'budget') {
     const c = mE.cat, p = { budgets: {}, roll: {} }, curYM = todayKey().slice(0, 7), old = (MF.roll || {})[c], oldB = (MF.budgets || {})[c];
@@ -3642,7 +3628,7 @@ function lastFoldHTML(r) {
 /* Ziel je Monat (v153): Linie wie das Soll der Uni, darunter links das Ziel, rechts was fehlt (laufender Monat), „erreicht“ in Grün oder der Anteil (frühere Monate).
    f formatiert eine Menge mit Einheit. Nur da, wenn ein Ziel eingestellt ist. */
 function zielHTML(ist, soll, f, laufend) {
-  const da = ist >= soll, rest = da ? '<span class="up">erreicht</span>' : laufend ? 'noch ' + f(soll - ist) : Math.floor(ist / soll * 100) + ' %';
+  const da = ist >= soll, r = f(soll - ist), rest = da ? '<span class="up">erreicht</span>' : laufend ? (r === f(0) ? 'fast erreicht' : 'noch ' + r) : Math.floor(ist / soll * 100) + ' %';   // gerundet „noch 0 km“ hieß fast da (Audit 11.12.)
   return '<div class="soll" role="img" aria-label="' + f(Math.min(ist, soll)) + ' von ' + f(soll) + '"><i style="width:' + Math.min(100, ist / soll * 100).toFixed(1) + '%"></i></div>' +
     '<p class="soll-t"><span>Ziel ' + f(soll) + '</span><span>' + rest + '</span></p>';
 }
@@ -4040,7 +4026,7 @@ function satzDelta(a, b) {   // Einheit a gegen Einheit b, null ohne Vergleich
    Stand = Schnitt der Einheitswerte der letzten 30 Tage (nach Zeit, nicht nach Anzahl); ohne Einheit im Fenster kein Wert.
    Monatswert = Stand am letzten Tag des Monats (sein Wort: „notierter Wert am 1.“), im laufenden Monat der Stand heute. Das Fenster reicht immer bis zum 1. des Monats zurück
    (v216, in Monaten mit 31 Tagen also 31 Tage; bis v215 zählte eine Einheit am 1. dort in keinem Monat), im Februar zwei Tage in den Januar. Verglichen wird nur mit Monaten derselben Art.
-   Ein Monat zählt für eine Übung nur, wenn sie darin eine Einheit hat (v216, sonst stand ein Prozent an einem Monat ohne Training); das prüfen kPeriod und kExListe.
+   Ein Monat zählt für eine Übung nur, wenn sie darin eine Einheit hat (v216, sonst stand ein Prozent an einem Monat ohne Training); seit dem Audit 11.12. sorgt exMonate selbst dafür.
    Veränderung = Monatswert gegen den des Monats direkt davor; fehlt er, „nach Pause“ ohne Prozent.
    Niveau = Monatswert gegen den besten früheren Monat (erster Monat 100 %), darüber „Rekordmonat“. Intern ungerundet, gerundet erst in der Anzeige. */
 const schnitt = a => a.reduce((x, y) => x + y, 0) / a.length;
@@ -4087,10 +4073,14 @@ const kjkText = k => '<span class="' + pDelta(k.p).c + '">' + pDelta(k.p).t + '<
 const tempoD = p => { if (p == null) return null; const r = Math.round(p * 1000); return { t: (r > 0 ? '+' : r < 0 ? '−' : '') + kg(Math.abs(r) / 10) + ' %', c: r >= 10 ? 'up' : r <= -10 ? 'down' : '' }; };
 /* letzter Tag des Zeitraums pre (JJJJ oder JJJJ-MM), höchstens heute: daran misst sich das Tempo in Liste und Kennzahl (v219) */
 const perEnde = pre => { const e = pre.length === 4 ? pre + '-12-31' : keyOf(new Date(+pre.slice(0, 4), +pre.slice(5), 0)), tk = todayKey(); return e < tk ? e : tk; };
+/* Nur Monate mit einer Einheit der Übung (Audit 11.12.: bis v266 bekam ein Monat ohne Einheit einen Wert, sobald das Fenster von exStand in den Vormonat reichte;
+   dann stand im laufenden Monat vor dem ersten Training „+3 %“ mit Pokal, und die Jahreslinie hatte einen Punkt im leeren Monat) */
 function exMonate(hist) {
-  const out = [], tk = todayKey();
+  const out = [], tk = todayKey(), hat = {};
+  hist.forEach(x => { hat[x.d.slice(0, 7)] = 1; });
   if (hist.length) for (let i = ymIdx(hist[0].d.slice(0, 7)); i <= ymIdx(tk.slice(0, 7)); i++) {
-    const ym = ymOfIdx(i), ende = keyOf(new Date(+ym.slice(0, 4), +ym.slice(5), 0)), st = exStand(hist, ende < tk ? ende : tk, ym + '-01');
+    const ym = ymOfIdx(i); if (!hat[ym]) continue;
+    const ende = keyOf(new Date(+ym.slice(0, 4), +ym.slice(5), 0)), st = exStand(hist, ende < tk ? ende : tk, ym + '-01');
     if (st) out.push({ ym, w: st.w, v: st.v });
   }
   return out;
@@ -4392,7 +4382,7 @@ function calMarks(mode) {
   const gym = {}, run = {}, tx = {}, liveD = K.live ? K.live.date : '';
   if (mode === 'gym') kDates().forEach(d => { gym[d] = 1; });
   if (mode === 'cardio') for (const id in T.runs) { const r = T.runs[id]; if (r) run[r.d] = 1; }
-  if (mode === 'money') for (const y in MY) for (const id in MY[y].tx) { const t = MY[y].tx[id]; if (t && t.k === 'out') tx[t.d] = 1; }
+  if (mode === 'money') for (const y in MY) for (const id in MY[y].tx) { const t = MY[y].tx[id]; if (t && t.k === 'out' && !vorFinAb(t.d)) tx[t.d] = 1; }
   return k => {
     if (mode === 'gym') return gym[k] ? 'g' : liveD === k ? 'b' : '';
     if (mode === 'cardio') return run[k] ? 'g' : '';
@@ -4419,7 +4409,7 @@ function calFirst(mode) {
   if (mode === 'gym') take(kDates()[0]);
   if (mode === 'cardio') for (const id in T.runs) if (T.runs[id]) take(T.runs[id].d);
   if (mode === 'weight') for (const k in W.entries) if (typeof W.entries[k] === 'number') take(k);
-  if (mode === 'money') for (const y in MY) for (const id in MY[y].tx) if (MY[y].tx[id]) take(MY[y].tx[id].d);
+  if (mode === 'money') for (const y in MY) for (const id in MY[y].tx) if (MY[y].tx[id] && !vorFinAb(MY[y].tx[id].d)) take(MY[y].tx[id].d);
   return f;
 }
 /* Einheiten pro Woche, gleich in Kachel und Kalender (Audit 5.12.: dort 2 gegen 2,8): die erste Woche zählt ganz, sonst hieße eine Einheit am 1. „7 pro Woche“ */
@@ -5343,7 +5333,6 @@ let lI = 0, lJ = null, lAdd = false, lRm = false, lMenu = false, lTausch = false
 const KETTE = '<svg class="kette" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.2-2.2a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M9.2 6.8a3 3 0 0 0-4.2 0L2.8 9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>';
 const DOTS = '<svg viewBox="0 0 18 5" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="2.5" r="2"/><circle cx="9" cy="2.5" r="2"/><circle cx="15.5" cy="2.5" r="2"/></svg>';
 const POKAL = '<svg class="pokal" role="img" aria-label="Rekord" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>';
-const PEN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.8 2.6l2.6 2.6L5.6 13H3v-2.6z"/></svg>';
 /* Werte eines Satzes im laufenden Training als Zahlen [kg, Wdh]; leer oder ungültig zählt als 0 */
 const lNum = s => { const w = dec(s.w), n = Math.round(Number(String(s.r).replace(',', '.'))); return [isFinite(w) && w > 0 ? w : 0, n >= 1 ? n : 0]; };
 /* Rekord im laufenden Training: Die abgehakten Sätze liegen über jeder früheren Einheit (vor heute). q = Vergleichswert, j = der Satz, der ihn bringt. */
@@ -5407,7 +5396,7 @@ function paintL() {
      1RM je Satz grün/rot gegen die Einheit davor, Prozent oben, Rekord-Satz golden */
   if (last) { const vorL = hist[hist.length - 2], recL = bestIdx(hist) === hist.length - 1;
     h += '<button type="button" class="card lastx" data-la="hist" aria-label="Verlauf von ' + esc(name) + ' öffnen"><span class="note"><span>Letztes Mal · ' + unitLabel(last.d) + '</span>' + pSatz(einDelta(last, vorL), null) + CHEV(1) + '</span>' +
-      setsTable(last.sets, last.bw, vorL, last.di, recL ? rekJ(last.sets, last.bw) : -1) + '</button>' + exMonFigs(hist, todayKey().slice(0, 7)); }
+      setsTable(last.sets, last.bw, vorL, last.di, recL ? rekJ(last.sets, last.bw) : -1) + '</button>' + exMonFigs(hist, last.d.slice(0, 7)); }   // Kacheln zum Monat der letzten Einheit (vor dem ersten Training des Monats also der Vormonat)
   else h += '<p class="note">Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.</p>';
   $('#l-items').innerHTML = h + '</div>';
 }
@@ -6205,7 +6194,6 @@ $('#n-del').addEventListener('click', () => {
 /* v238: Uni umfasst Lernen (sein Wort 9.12.: „Uni soll Lernen und die Uni-Notizen für den Tag beinhalten“). Uni und Promotion gelten täglich: Ohne Aufgabe an dem Tag fallen sie weg. */
 const PF_STD = { uni: { t: 'Uni', w: 127, a: 'uni', o: 0 }, prom: { t: 'Promotion', w: 127, a: 'prom', o: 1 }, todo: { t: 'To-dos', w: 127, a: 'todo', o: 2 } };
 const PF_ART = { uni: 'Uni', prom: 'Promotion', todo: 'To-dos', sport: 'Sport' };
-const PF_KLEIN = { uni: 'To-do-Tracker und Notizen', prom: 'To-do-Tracker und Notizen', todo: 'von selbst', sport: 'von selbst' };
 /* Lernuhr (v238, iPhone-App ab 3.3): Die Lernuhr legt ihren Plan von heute auf seinen Server (Dokument „lernuhr-heute“), die iPhone-App holt ihn beim Öffnen
    mit dem Schlüssel aus ihrem Schlüsselbund und gibt ihn über TrackHuelle.lernplan weiter. Gemerkt in takt.lernplan (nur auf dem Gerät, nicht in der Sicherung).
    lp: { v verbunden (Schlüssel da), s Status der letzten Abfrage (200, 401, 404, 0 = Server nicht erreicht), t wann geholt, doc { tag, stand, aufgaben [{ f Fach oder '', e erledigt, x Text (v240) }], m Plan für morgen (v264) { tag, aufgaben [{ f, x }] } } } */
@@ -6237,7 +6225,6 @@ const lpHeute = tk => lp.v && lp.doc && lp.doc.tag === tk && lp.doc.aufgaben.len
 const pfL = () => N.pf.l || PF_STD;
 /* Tage, an denen eine Pflicht in der Woche von t gilt (v251, sein Wort 9.12.: „Sport nicht an allen 7 Tagen, wir planen sonntags immer für die nächste Woche“):
    aus dem Wochenplan (N.pf.ww, von Claude über track-plan), sonst seine Wochentage aus den Einstellungen */
-const pfW = (x, t) => { const m = N.pf.ww && N.pf.ww[keyOf(monOf(parseKey(t)))]; return m && m[x.id] ? m[x.id] : x.w; };
 const pfListe = () => { const l = pfL(); return Object.keys(l).filter(id => l[id]).map(id => Object.assign({ id }, l[id])).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1)); };
 /* Prio einer Notiz (v242): eigene p, sonst nach Zuordnung (Uni 1, Promotion 2, sonst 3). Seit v261 zählt sie nirgends mehr, Claude sieht sie in track-heute und im Tagesplan. */
 const notePrio = n => n.p || (n.k === 'uni' ? 1 : n.k === 'prom' ? 2 : 3);
@@ -6250,7 +6237,6 @@ function nErlPatch(p, id, t) {
 }
 function noteErledigt(id) { const p = { notes: {}, pf: { nd: {}, nk: {}, nf: {} } }; nErlPatch(p, id, todayKey()); ndoc.patch(p); }
 const sportAm = t => (istAn('kraft') && kDay(t).length > 0) || (istAn('cardio') && tRuns().some(r => r.d === t));
-const PF_FARBE = a => a === 'uni' || a === 'prom' || a === 'sport' || a === 'todo' || a === 'woche' ? a : 'eig';
 
 /* ---------- Wochenplan ---------- */
 /* Wochenplan (v261, sein Wort 10.12.: „immer am Wochenende, Sonntagabend oder Montag früh spätestens den Plan für die Woche machen: Uni, Lernen, Promotion, Sport, an welchen Tagen;
@@ -6595,7 +6581,6 @@ function kalZeit(x, k) {
 /* Der Punkt vor dem Titel trägt die Farbe, die der Kalender in iOS hat (geprüft in kalNorm: nur #RRGGBB) */
 const kalName = x => '<i class="kf"' + (x.f ? ' style="background:' + x.f + '"' : '') + '></i>' + esc(x.t || 'Ohne Titel');
 const kalAttr = x => (x.neu ? 'disabled ' : '') + 'data-id="' + esc(x.id) + '" data-s="' + x.s + '"';
-const tagKurz = k => { const d = parseKey(k); return DAYS[wd(d)] + ', ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
 /* Termine auf Heute (homeTermineHTML, v130 bis v235: bis zu drei Zeilen der kommenden 14 Tage) gibt es seit v236 nicht mehr: Dort stehen die Pflichten des Tages. Die Termine zeigen die Wochenleiste, der Kalender und das Widget. */
 /* Liest Tag und Zeit aus einem Satz wie „Zahnarzt morgen 15 Uhr“ (nur bei einem neuen Termin): So ist er in einem Feld eingetragen.
    Erkannt wird, was eindeutig ist; der Rest bleibt der Titel. Beispiele mit heute = Donnerstag, 26.11.2026:
@@ -6789,7 +6774,7 @@ const monOf = d => addDays(d, -wd(d));
 const PLUS = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 7h11M7 1.5v11"/></svg>';
 function weekCtx() {
   const runs = istAn('cardio') ? tRuns() : []; let firstTx = null;
-  if (istAn('haushalt')) for (const y in MY) for (const id in MY[y].tx) { const t = MY[y].tx[id]; if (t && t.k === 'out' && (!firstTx || t.d < firstTx)) firstTx = t.d; }
+  if (istAn('haushalt')) for (const y in MY) for (const id in MY[y].tx) { const t = MY[y].tx[id]; if (t && t.k === 'out' && !vorFinAb(t.d) && (!firstTx || t.d < firstTx)) firstTx = t.d; }
   return { wl: istAn('gewicht') ? withTrend(wList()) : [], runs, kd: istAn('kraft') ? kDates() : [], firstRun: runs.length ? runs[0].d : null, firstTx };
 }
 /* Kennzahlen einer Woche (Montag bis Sonntag), mk = Datum des Montags */
@@ -6798,7 +6783,7 @@ function weekStats(mk, c) {
   let wEnd = null, wPrev = null;
   c.wl.forEach(e => { if (e.k >= mk && e.k <= end) wEnd = e.m; else if (e.k >= prevMk && e.k < mk) wPrev = e.m; });
   let flex = 0, eat = 0;
-  for (const y in MY) for (const id in MY[y].tx) { const t = MY[y].tx[id]; if (t && t.k === 'out' && t.d >= mk && t.d <= end) { flex += t.a; if (t.c === 'aus') eat += t.a; } }
+  for (const y in MY) for (const id in MY[y].tx) { const t = MY[y].tx[id]; if (t && t.k === 'out' && t.d >= mk && t.d <= end && !vorFinAb(t.d)) { flex += t.a; if (t.c === 'aus') eat += t.a; } }
   const g = tAgg(c.runs.filter(r => r.d >= mk && r.d <= end));
   return { mk, end, wEnd, wDelta: wEnd != null && wPrev != null ? wEnd - wPrev : null, flex, eat, km: g.m / 1000, runs: g.n,
     kraft: c.kd.filter(d => d >= mk && d <= end).length, money: !!c.firstTx && c.firstTx <= end, cardio: !!c.firstRun && c.firstRun <= end, gym: !!c.kd.length && c.kd[0] <= end };
@@ -8180,7 +8165,6 @@ let gSub = '', nTag = '', nOffen = '';
 const NK = {};   // Kurven je Nacht aus Health: Tag → { hr, hv, o2, rr } oder 'lädt'
 const nNaechte = () => Object.keys(T.kp).filter(d => T.kp[d] && T.kp[d].na).sort();
 const nUhr = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-const nDauer = m => { m = Math.round(m); return Math.floor(m / 60) + ' h ' + pad(m % 60) + ' min'; };
 const nZahl = (w, v) => kg(v, w.d);
 function nBasis(k, tag) {
   const w = NW.find(q => q.k === (k === 'nz' ? 'nv' : k)), von = keyOf(addDays(parseKey(tag), -60));   // nz (RMSSD) mit der Mindestbreite der HRV
@@ -8551,7 +8535,6 @@ function erTeile(tag) {
 }
 /* Normalverteilung (Φ, Näherung nach Abramowitz und Stegun 7.1.26, Fehler unter 1e-6) und ihre Umkehrung durch Halbieren */
 function erPhi(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x / 2); return x >= 0 ? (1 + y) / 2 : (1 - y) / 2; }
-function erProbit(p) { let a = -6, b = 6; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (erPhi(m) < p) a = m; else b = m; } return (a + b) / 2; }
 const erProz = (z, k) => clamp(Math.round(100 * erPhi(k.a + k.b * z)), 1, 99);
 const erStufe = p => p >= 67 ? 2 : p >= 34 ? 1 : 0, ER_WORT = ['wenig erholt', 'mäßig erholt', 'gut erholt'];
 function erTag(tag) {
@@ -8574,6 +8557,7 @@ function erKarte(tag) {
       return '<span class="er-r c-' + t.q.f + a + '"><span>' + t.q.n + '</span>' + nLeiste(t.q.k === 'hrv' ? Math.log(t.v) : t.v, t.b) + '<b>' + ER_W[t.q.k](t.v) + '</b></span>'; }).join('') +
     '</span></' + el + '>';
 }
+/* ---------- Gesundheit: Seite (Nacht, Gewicht, Alter) ---------- */
 function renderWeight() {
   const el = $('#v-gewicht'), da = nNaechte().length > 0, subs = da || HUELLE;
   if (!gSub) gSub = da ? 'nacht' : 'gewicht';
@@ -8585,6 +8569,7 @@ function renderWeight() {
   if (kopf) el.insertAdjacentHTML('afterbegin', kopf);
 }
 
+/* ---------- iPhone-Hülle: Haptik, Stand, Health, Eingang (Fortsetzung des Abschnitts oben) ---------- */
 /* Haptik (iPhone-App ab 0.8, ältere überlesen die Nachricht): Die App sagt, was passiert ist, das iPhone gibt den passenden Impuls.
    „wahl“ = Bereich, Umschalter, Klappzeile, Monat, Punkt im Graphen, Wert im Blatt „Zahl wählen“ · „leicht“ = abhaken · „mittel“ = gelöscht, Training gestartet · „erfolg“ = gespeichert, Rekord im laufenden Training · „fehler“ = Eingabe passt nicht.
    Sparsam wie in iOS: Ein Blatt öffnen oder schließen gibt keinen Impuls, und zwei Impulse kurz hintereinander werden zu einem. */
@@ -9170,7 +9155,7 @@ function alRechne(t, n, nur) {
   const a = { j: echt, sex: E.sex === 'w' ? 'w' : 'm' }, w = alWerte(t, n || 180), teile = [], fehlt = [];
   let sum = 0, var2 = 0;
   AL_TEILE.forEach(q => { const x = w[q.k]; if (x == null || (nur && nur.indexOf(q.k) < 0)) { fehlt.push(q.k); return; }
-    const r = q.j(x, a), g = q.k === 'rp' && w.vo == null ? 1 : AL_G[q.k], j = r[0] * g;
+    const r = q.j(x, a), g = q.k === 'rp' && (w.vo == null || (nur && nur.indexOf('vo') < 0)) ? 1 : AL_G[q.k], j = r[0] * g;   // Ruhepuls voll, wenn VO2max nicht zählt (auch über nur, Audit 11.12.: sonst war das Tempo bei altem VO2max verzerrt)
     sum += j; var2 += Math.pow((Math.max(r[1], r[2]) - Math.min(r[1], r[2])) / 2 * g, 2); teile.push({ k: q.k, n: q.n, x, j }); });
   if (teile.length < 3) return null;
   return { echt, alter: echt + sum, jahre: sum, spanne: Math.sqrt(var2), teile, fehlt };
@@ -9408,22 +9393,25 @@ function svDocs(sicherung) {
   /* Volle Sicherung (v250, sein Wort 9.12.: „einfach offen“): dieselbe Datei wie „Sicherung speichern“, mit Finanzen, als Kopie außer Haus für den Notfall (Handy weg, Speicher leer).
      Einmal am Tag (SV_S merkt den Tag), damit nicht jedes Verlassen 100 KB und mehr hochlädt; nie aus einer leeren App (hatDaten), sonst überschriebe sie die gute Kopie mit nichts.
      Claude liest sie nur auf Zuruf; für den Alltag reichen die kleinen Dokumente. */
-  if (sicherung && hatDaten()) { const t = backupText(); if (te.encode(t).length < 1000000) out['track-sicherung'] = t; }
+  /* Zu groß (Audit 11.12.): bis v266 fiel sie still weg und die Einstellungen meldeten trotzdem „hochgeladen“; jetzt merkt SV_G die Größe, svStatus sagt es */
+  if (sicherung && hatDaten()) { const t = backupText(), n = te.encode(t).length; if (n < 1000000) out['track-sicherung'] = t; try { if (n < 1000000) localStorage.removeItem(SV_G); else localStorage.setItem(SV_G, String(n)); } catch (e) {} }
   return out;
 }
-const SV_S = 'takt.svs';
+const SV_S = 'takt.svs', SV_G = 'takt.svg';
 /* Beim Verlassen der App (TrackHuelle.hochladen): die Dokumente an die iPhone-App */
 function svSenden() {
   if (!(HUELLE && hInfo.server && lp.v)) return;
   let tag = ''; try { tag = localStorage.getItem(SV_S) || ''; } catch (e) {}
   const docs = svDocs(tag !== todayKey());
   hPost({ art: 'server', docs });
-  if (docs['track-sicherung']) try { localStorage.setItem(SV_S, todayKey()); } catch (e) {}
+  if (tag !== todayKey() && hatDaten()) try { localStorage.setItem(SV_S, todayKey()); } catch (e) {}   // auch wenn sie zu groß war: nicht bei jedem Verlassen neu bauen
 }
 /* Was die iPhone-App zuletzt hochgeladen hat (info().server und TrackHuelle.hochgeladen): t Zeitpunkt des letzten gelungenen Hochladens (0 = noch nie), s Status des letzten Versuchs */
 function svStatus() {
   const s = hInfo.server; if (!s || !lp.v) return '';
   const t = Number(s.t) || 0, st = Number(s.s) || 0;
+  let gr = 0; try { gr = +localStorage.getItem(SV_G) || 0; } catch (e) {}
+  if (gr) return 'Für Claude: Sicherung zu groß (' + kg(Math.round(gr / 1e5) / 10) + ' MB, höchstens 1 MB); der Rest geht hoch';
   if (st && st !== 200) return st === 401 ? 'Für Claude: Schlüssel falsch' : 'Für Claude: Hochladen ging zuletzt nicht' + (t ? ' (zuletzt ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ' ') + hm(t) + ')' : '');
   return t ? 'Für Claude hochgeladen: ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ', ') + hm(t) : 'Für Claude: lädt beim Verlassen der App hoch';
 }
@@ -9536,20 +9524,8 @@ if (loadLocal()) { still = true; try { saveLocal(); } finally { still = false; }
 })();
 /* Neu beginnen (v112 bis v165, sein Auftrag vom 25.11.): Einmal je Gerät gingen alle Gym-Einheiten vor dem 23.11.2026 (Merker takt.neu, Kopie in takt.gymAlt auf dem Gerät).
    Seit v166 ausgebaut: Auf seinem Gerät ist es gelaufen, und ein Lösch-Schritt soll nicht dauerhaft im Start stehen. Merker und Kopie bleiben liegen. */
-/* Cardio neu beginnen (v231, sein Wort am 8.12.: „löschen alle Läufe vor gestern, fange gestern neu an“): Einmal je Gerät gehen alle Läufe vor dem 7.12.2026
-   (Merker takt.laufNeu, Kopie in takt.laufAlt auf dem Gerät). Die Kennungen in T.hk bleiben: So holt Health die gelöschten Läufe nicht zurück. VO2max und Ruhepuls bleiben (keine Läufe).
-   Ohne einen einzigen Lauf (neues Gerät, die Sicherung kommt erst) bleibt der Merker offen. Wie „Neu beginnen“ im Gym (v112) wird der Schritt ausgebaut, sobald er auf seinem Gerät gelaufen ist. */
-(function laufNeu() {
-  if (navigator.webdriver || GYM) return;   // nicht im ferngesteuerten Browser: Die Tests rechnen mit Läufen im November (tests/cardio.js prüft den Schritt mit o.historie)
-  try {
-    if (localStorage.getItem('takt.laufNeu')) return;
-    const ids = Object.keys(T.runs).filter(id => T.runs[id]), alt = {}, p = { runs: {} };
-    if (!ids.length) return;
-    ids.forEach(id => { if (T.runs[id].d < '2026-12-07') { alt[id] = T.runs[id]; p.runs[id] = null; } });
-    if (Object.keys(alt).length) { localStorage.setItem('takt.laufAlt', JSON.stringify(alt)); tdoc.patch(p); }
-    localStorage.setItem('takt.laufNeu', '1');
-  } catch (e) {}
-})();
+/* Cardio neu beginnen (v231 bis v266, sein Wort 8.12.): Einmal je Gerät gingen alle Läufe vor dem 7.12.2026 (Merker takt.laufNeu, Kopie takt.laufAlt bleiben liegen).
+   Seit dem Audit 11.12. ausgebaut: Auf seinem Gerät ist er gelaufen, auf einem neuen Gerät löschte er nach dem Einlesen der Sicherung alle alten Läufe (8 → 2). */
 if (tBand) saveLocal();   // Läufe vom Laufband wurden beim Laden verworfen: gleich speichern, damit sie auch im Speicher gelöscht sind
 cleanCats();
 leiste();
