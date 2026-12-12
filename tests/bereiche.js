@@ -51,7 +51,7 @@ lauf(async () => {
   /* Übersicht: eine Einheit in diesem Monat → „1 Einheit“; in der Wochenleiste auf Heute stehen seit v135 nur Termine */
   P.ok('Heute ohne Cardio: keine Zeile Laufen und keine für Gym (seit v234 nur Läufe auf Heute)', h.ovs === 'Gewicht Finanzen Arbeit Uni' && h.punkte === '', JSON.stringify(h));
   await bereich(p, 'training'); s = await stand();
-  P.ok('Training ohne Cardio: Titel „Gym.“, kein Umschalter Gym/Cardio, der Gym-Teil ist zu sehen', s.titel === 'Gym.' && await p.evaluate(() => !document.querySelector('#v-training .subtabs') && document.querySelector('#v-training').textContent.includes('Bankdrücken') === false && !!document.querySelector('#v-training [data-k]')), JSON.stringify(s));
+  P.ok('Training ohne Cardio: Titel „Gym.“, Umschalter nur Gym/Fortschritt (v271), der Gym-Teil ist zu sehen', s.titel === 'Gym.' && await p.evaluate(() => [...document.querySelectorAll('#v-training .subtabs button')].map(b => b.textContent).join() === 'Gym,Fortschritt' && document.querySelector('#v-training').textContent.includes('Bankdrücken') === false && !!document.querySelector('#v-training [data-k]')), JSON.stringify(s));
 
   // --- Gewicht, Finanzen, Planer aus ---
   await einstellungen(p); await schalter('gewicht'); await schalter('haushalt'); await schalter('routinen');
@@ -88,9 +88,9 @@ lauf(async () => {
 
   // --- wieder einschalten: Cardio allein mit Gym, dann alles ---
   await p.click('#gear'); await p.waitForTimeout(80); await schalter('cardio'); await zu(); s = await stand();
-  P.ok('Cardio wieder an: Titel „Training.“, Umschalter Gym/Cardio ist zurück, weiter ohne Leiste (ein Bereich)', s.titel === 'Training.' && !s.leiste && await p.evaluate(() => document.querySelectorAll('#v-training .subtabs button').length === 2), JSON.stringify(s));
+  P.ok('Cardio wieder an: Titel „Training.“, Umschalter Gym/Cardio/Fortschritt ist zurück, weiter ohne Leiste (ein Bereich)', s.titel === 'Training.' && !s.leiste && await p.evaluate(() => document.querySelectorAll('#v-training .subtabs button').length === 3), JSON.stringify(s));
   await p.click('#gear'); await p.waitForTimeout(80); await schalter('kraft'); await zu(); s = await stand();
-  P.ok('Gym aus, Cardio an: Titel „Cardio.“, kein Umschalter, der Lauf ist zu sehen', s.titel === 'Cardio.' && await p.evaluate(() => !document.querySelector('#v-training .subtabs') && document.querySelector('#v-training').textContent.includes('km')), JSON.stringify(s));
+  P.ok('Gym aus, Cardio an: Titel „Cardio.“, Umschalter nur Cardio/Fortschritt, der Lauf ist zu sehen', s.titel === 'Cardio.' && await p.evaluate(() => [...document.querySelectorAll('#v-training .subtabs button')].map(b => b.textContent).join() === 'Cardio,Fortschritt' && document.querySelector('#v-training').textContent.includes('km')), JSON.stringify(s));
   await p.click('#gear'); await p.waitForTimeout(80);
   P.ok('ohne Gym fehlt die Seite „Gym“ (Empfehlung je Satz) in den Einstellungen, „Cardio“ bleibt', (await es()).titel === 'Darstellung | Bereiche | Cardio', (await es()).titel);
   for (const k of ['heute', 'routinen', 'gewicht', 'haushalt', 'kraft']) await schalter(k);

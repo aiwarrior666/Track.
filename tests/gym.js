@@ -217,7 +217,7 @@ lauf(async () => {
   P.ok('Tipp auf die Übung im Rückblick zeigt ihren Verlauf', (await text(q, '#xs-title')) === 'Voll' && !(await q.isVisible('#x-name')));
   await q.click('#xs-close'); await q.click('#rs-ok'); await q.waitForTimeout(100);
   P.ok('„Fertig“ schließt den Rückblick', !(await q.evaluate(() => document.querySelector('#rsheet').open)));
-  P.ok('Gym steht vor Cardio und ist gewählt', (await q.$$eval('#v-training .subtabs button', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'Gym*,Cardio');
+  P.ok('Gym steht vor Cardio und ist gewählt (dahinter seit v271 Fortschritt)', (await q.$$eval('#v-training .subtabs button', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'Gym*,Cardio,Fortschritt');
   await ehAuf(q);
   P.ok('Einheit von heute zeigt den Pokal (v203, ohne Wort)', (await text(q, '#osheet [data-k="day"][data-d="' + heute + '"]')).includes('Probe') && (await q.$$('#osheet [data-k="day"][data-d="' + heute + '"] .pokal[aria-label="Rekord"]')).length === 1, await text(q, '#osheet [data-k="day"][data-d="' + heute + '"]'));
   await blattZu(q);

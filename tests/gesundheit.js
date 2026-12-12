@@ -174,13 +174,14 @@ lauf(async () => {
     const d1 = daten(kp); d1.T.wr = { [TK]: 64, '2026-12-01': 150, kaputt: 50 };
     const b1 = await oeffnen({ uhr: MI, skript: huelle, daten: d1 }), q = b1.page;
     gleich('alte Whoop-Zahlen bleiben gespeichert, Unsinn fällt weg', (await gespeichert(q)).T.wr, { [TK]: 64 });
-    p.ok('ohne Whoop: Karte auf Heute über den Pflichten', await q.evaluate(() => { const e = document.querySelector('#v-heute .er'), f = document.querySelector('#v-heute .pf'); return !!e && (!f || !!(e.compareDocumentPosition(f) & 4)); }));
-    gleich('Ring: die eigene Zahl, nur aus der Watch', parseInt(await text(q, '#v-heute .er-ring b')), soll);
-    gleich('Ring: Stufe, vier Teile', [await text(q, '#v-heute .er-k span:last-child'), await q.$$eval('#v-heute .er-r', l => l.map(r => r.firstChild.textContent + (r.classList.contains('aus') ? ':aus' : r.classList.contains('gut') ? ':gut' : '')))],
+    /* v271 (sein Wort 12.12.: „bei Heute kann Erholung weg“): keine Karte mehr auf Heute, sie steht oben auf Gesundheit → Schlaf */
+    p.ok('v271: keine Erholung auf Heute', !(await q.$('#v-heute .er')));
+    await bereich(q, 'gewicht'); await q.waitForTimeout(150);
+    gleich('Gesundheit öffnet bei der letzten Nacht', [await q.evaluate(() => !document.querySelector('#v-gewicht').hidden), await text(q, '#v-gewicht .mnav b')], [true, 'Letzte Nacht']);
+    gleich('Ring: die eigene Zahl, nur aus der Watch', parseInt(await text(q, '#v-gewicht .er-ring b')), soll);
+    gleich('Ring: Stufe, vier Teile', [await text(q, '#v-gewicht .er-k span:last-child'), await q.$$eval('#v-gewicht .er-r', l => l.map(r => r.firstChild.textContent + (r.classList.contains('aus') ? ':aus' : r.classList.contains('gut') ? ':gut' : '')))],
       [soll >= 67 ? 'gut erholt' : soll >= 34 ? 'mäßig erholt' : 'wenig erholt', ['HRV:aus', 'Ruhepuls:aus', 'Atmung:gut', 'Schlaf']]);
-    p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-heute .er').classList.contains('er-s' + s), soll >= 67 ? 2 : soll >= 34 ? 1 : 0));
-    await q.click('#v-heute .er'); await q.waitForTimeout(150);
-    gleich('Tipp öffnet Gesundheit → letzte Nacht', [await q.evaluate(() => !document.querySelector('#v-gewicht').hidden), await text(q, '#v-gewicht .mnav b')], [true, 'Letzte Nacht']);
+    p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-gewicht .er').classList.contains('er-s' + s), soll >= 67 ? 2 : soll >= 34 ? 1 : 0));
     p.ok('v257: der Ring auf der Nacht-Seite hat einen eigenen Verlauf (zwei gleiche ids ließen ihn leer)', await q.evaluate(() => document.querySelectorAll('#er-g-n').length === 1 && getComputedStyle(document.querySelector('#v-gewicht .er-fg')).stroke.indexOf('er-g-n') >= 0));
     p.ok('v257: Erholung auch oben auf der Nacht-Seite, über dem Schlaf, mit derselben Zahl, ohne Tipp', await q.evaluate(z => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .n-hero');
       return !!e && e.tagName === 'DIV' && !!(e.compareDocumentPosition(h) & 4) && parseInt(e.querySelector('.er-ring b').textContent) === z; }, soll));
@@ -198,8 +199,7 @@ lauf(async () => {
     /* zu wenige Nächte: keine Karte */
     const kurzKp = {}; Object.keys(kp).filter(d => d >= '2026-11-27').forEach(d => { kurzKp[d] = kp[d]; });
     const b2 = await oeffnen({ uhr: MI, daten: daten(kurzKp) });
-    p.ok('weniger als 14 Nächte HRV vor heute: noch keine Erholung auf Heute', !(await b2.page.$('#v-heute .er')));
-    await bereich(b2.page, 'gewicht'); p.ok('… und keine auf der Nacht-Seite', !(await b2.page.$('#v-gewicht .er')));
+    await bereich(b2.page, 'gewicht'); p.ok('weniger als 14 Nächte HRV vor heute: keine Erholung auf der Nacht-Seite', !(await b2.page.$('#v-gewicht .er')));
     gleich('keine Fehler', b2.fehler, []);
     await b2.browser.close();
   }

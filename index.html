@@ -520,8 +520,25 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .eb-zur svg{width:18px;height:18px}
 .eb-zur:active{opacity:.5}
 .k-fort{margin-top:14px}
+/* Nächstes auf Heute (v271) */
+.hn{margin:12px 0 8px}
+.hn .kv.hn-z{grid-template-columns:minmax(0,1fr) auto}
+.hn .kv.hn-z>span:first-child{color:var(--ink);min-width:0}
+.hn-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.hn .kv-go b small{font-family:var(--body);font-size:13px;font-weight:400;color:var(--muted);margin:0}
+.hn .dot.wp-p{background:var(--pg,var(--accent));margin:0;vertical-align:0}
+/* Fortschritt (v271): Zeile mit Name, kleiner Kurve (Strich in der Mitte = Anfang) und Wert mit Veränderung darunter */
+.f-zeit{color:var(--muted);font-size:13px;margin:16px 4px 8px}
+.f-liste{margin-top:0}
+.f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 64px 106px;align-items:center;gap:0 12px}   /* feste Spalte: alle Kurven beginnen an derselben Stelle (sein Wort) */
+.f-liste .kv.f-z>span:first-child{color:var(--ink)}
+.f-liste .kv.f-z b{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:end;gap:1px 8px}
+.f-liste .kv.f-z b svg:not(.f-sp){grid-row:1/3;grid-column:2}
+.f-liste .kv.f-z b small{grid-column:1;font-family:var(--body);font-size:12px;font-weight:600;margin:0}
+.f-sp{width:64px;height:24px;overflow:visible}
+.f-sp line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+.f-sp path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .k-fort .kv>span:first-child{color:var(--ink)}
-.k-ath-p{fill:var(--gold);stroke:var(--bg);stroke-width:1.5}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:20px;background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 .pf-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
@@ -570,7 +587,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er{--e1:var(--pf-sport);--e2:var(--pf-sport2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;margin:0 0 8px;padding:16px;border:0;border-radius:24px;background:var(--surface);box-shadow:var(--rand-a);color:inherit;font:inherit;text-align:left;transition:transform .25s var(--feder)}
 .er:active{transform:scale(.98)}
 .er-s1{--e1:var(--pf-prom);--e2:var(--pf-prom2)} .er-s0{--e1:#FF453A;--e2:var(--pf-todo2)}
-/* Track.-Alter (v265): Ring aus Licht (seine Wahl B), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
+/* Track.-Alter (v265): seit v271 Wolke aus Licht (seine Wahl B 12.12., davor Ring aus Licht), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
    (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
 .al{--al:var(--pf-sport);position:relative;display:block;height:330px;margin:0 0 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .al.alt{--al:var(--pf-prom)}
@@ -3735,9 +3752,13 @@ function renderTraining() {
   const el = $('#v-training'), curYM = todayKey().slice(0, 7);
   if (!isYM(tYM)) tYM = curYM;
   if (!tYear) tYear = +curYM.slice(0, 4);
-  if (!istAn(tSub)) tSub = tSub === 'kraft' ? 'cardio' : 'kraft';
+  if (tSub !== 'fort' && !istAn(tSub)) tSub = tSub === 'kraft' ? 'cardio' : 'kraft';
+  if (tSub === 'fort' && GYM) tSub = 'kraft';
   paintArt();
-  const subs = !istAn('kraft') || !istAn('cardio') ? '' : '<div class="subtabs" role="group" aria-label="Trainingsart">' + [['kraft', 'Gym'], ['cardio', 'Cardio']].map(s => '<button type="button" data-t="sub" data-v="' + s[0] + '" aria-pressed="' + (tSub === s[0]) + '">' + s[1] + '</button>').join('') + '</div>';
+  /* Reiter: Gym, Cardio (je wenn an) und seit v271 Fortschritt */
+  const reiter = [['kraft', 'Gym'], ['cardio', 'Cardio']].filter(q => istAn(q[0])).concat(GYM ? [] : [['fort', 'Fortschritt']]);
+  const subs = reiter.length < 2 ? '' : '<div class="subtabs" role="group" aria-label="Trainingsart">' + reiter.map(s => '<button type="button" data-t="sub" data-v="' + s[0] + '" aria-pressed="' + (tSub === s[0]) + '">' + s[1] + '</button>').join('') + '</div>';
+  if (tSub === 'fort') { el.innerHTML = fEb ? fortHTML() : '<div class="card-head">' + subs + '</div>' + fortHTML(); return; }
   if (tSub === 'kraft' && kEb && !kLeer()) { el.innerHTML = kEbeneHTML(); return; }
   if (tSub === 'kraft') { el.innerHTML = '<div class="card-head">' + subs + (kLeer() ? '' : segT()) + '</div>' + kraftHTML(curYM); return; }
   const alle = tRuns(), art = tArt(), all = alle.filter(r => r.a === art), ohne = alle.filter(r => !r.a).length;
@@ -3763,6 +3784,7 @@ $('#v-training').addEventListener('click', e => {
   if (a === 'uhr') return t.dataset.id ? openT(t.dataset.id) : openT(null, keyOf(new Date(+t.dataset.von)), Math.round((t.dataset.bis - t.dataset.von) / 1000));
   if (a === 'mode') { tMode = t.dataset.v; if (tMode === 'year') tYear = +tYM.slice(0, 4); }
   else if (a === 'sub') { tSub = t.dataset.v; paintTop(); }
+  else if (a === 'feb') { fEb = t.dataset.v; $('#scroll').scrollTop = 0; renderTraining(); if (!ruhig() && $('#v-training').animate) $('#v-training').animate([{ opacity: 0, transform: 'translateX(' + (fEb ? 24 : -24) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
   else if (a === 'metric') setE(tArt() === 'is' ? { cMetI: t.dataset.v } : { cMet: t.dataset.v === 'eff' ? null : t.dataset.v });
   else if (a === 'art') setE({ cArt: t.dataset.v === 'is' ? 'is' : null });
   else if (a === 'frage') { artSpaeter = {}; }
@@ -3844,7 +3866,7 @@ $('#t-del').addEventListener('click', () => {
 let artSpaeter = {};
 function paintArt() {
   const host = $('#t-ov'), ov = host.firstElementChild;
-  const r = view === 'training' && tSub === 'kraft' ? null : view === 'training' && istAn('cardio') && !document.querySelector('dialog[open]:not(.zu)') ? tRuns().find(x => !x.a && !artSpaeter[x.id]) : null;
+  const r = view === 'training' && tSub !== 'cardio' ? null : view === 'training' && istAn('cardio') && !document.querySelector('dialog[open]:not(.zu)') ? tRuns().find(x => !x.a && !artSpaeter[x.id]) : null;
   if (!r) { if (ov && !ov.classList.contains('weg')) host.innerHTML = ''; return; }
   if (ov && !ov.classList.contains('weg') && ov.dataset.id === r.id) return;
   host.innerHTML = '<div class="l-resv" data-id="' + esc(r.id) + '" data-ta="weg" role="dialog" aria-modal="true" aria-labelledby="t-ov-t"><div class="l-resv-in" data-ta="bleib">' +
@@ -3868,6 +3890,61 @@ $('#t-ov').addEventListener('click', e => {
     artZu(ov);
   }
 });
+
+/* ---------- Training: Fortschritt ---------- */
+/* Fortschritt (v271, sein Wort 12.12.: „irgendwo eine Gesamtstatistik über wichtige Dinge wie Verbesserung Gym, VO2max, Laufeffizienz etc., alle mir wichtigen Marker, für Erholung
+   und für Training, vielleicht bei Training“; seine Wahl A: dritter Reiter „Fortschritt“ in Training; „darauf achten, dass die Kurven gleich anfangen“).
+   Je Wert eine Zeile: Name, kleine Kurve der letzten 91 Tage, heutiger Stand und Veränderung in dieser Zeit. Alle Kurven beginnen am selben Punkt (links, mittlere Höhe) und zeigen
+   nach oben, was besser ist (Ruhepuls und biologisches Alter umgedreht); so lassen sie sich nebeneinander lesen. Tipp auf eine Zeile = zweite Ebene mit dem Verlauf seit Beginn.
+   Tägliche Werte aus Health als Schnitt über 7 Messungen, Läufe über 3, damit ein einzelner Tag nicht springt. */
+const FT_TAGE = 91;
+let fEb = '';   // zweite Ebene: Kennung des Werts, leer = Liste
+const fGlatt = (l, n) => l.map((p, i) => { const a = l.slice(Math.max(0, i - n + 1), i + 1); return { d: p.d, v: a.reduce((s, q) => s + q.v, 0) / a.length }; });
+const fSigned = (v, n, u) => (Math.abs(v) < Math.pow(10, -n) / 2 ? '' : v > 0 ? '+' : '−') + kg(Math.abs(v), n) + (u || '');
+function fWerte() {
+  const kp = T.kp || {}, tage = k => Object.keys(kp).filter(d => kp[d] && typeof kp[d][k] === 'number').sort().map(d => ({ d, v: kp[d][k] }));
+  const l = [];
+  if (istAn('kraft')) l.push({ k: 'gym', n: 'Gym', c: 'var(--good)', r: 1, pts: kEinheitReihe().map(q => ({ d: q.d, v: q.k * 100 })), w: v => fSigned(v - 100, 1, ' %'), dv: (a, b) => kPz(b / a - 1), u: '%' });
+  l.push({ k: 'vo', n: 'VO2max', c: 'var(--good)', r: 1, pts: fGlatt(Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] })), 7), w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) });
+  if (istAn('cardio')) l.push({ k: 'eff', n: 'Laufeffizienz', c: 'var(--good)', r: 1, pts: fGlatt(tRuns().filter(x => x.eff).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: x.eff })), 3), w: v => kg(v, 2), dv: (a, b) => kPz(b / a - 1) });
+  l.push({ k: 'rp', n: 'Ruhepuls', c: 'var(--c-weight)', r: -1, pts: fGlatt(tage('rp'), 7), w: v => kg(v, 0), dv: (a, b) => fSigned(b - a, 0) });
+  l.push({ k: 'hv', n: 'HRV', c: 'var(--c-weight)', r: 1, pts: fGlatt(tage('hv'), 7), w: v => kg(v, 0) + ' ms', dv: (a, b) => fSigned(b - a, 0, ' ms') });
+  /* Biologisches Alter: je Woche gerechnet (alRechne über 180 Tage), seit es Daten gibt */
+  if (isKey(E.geb)) { const al = [], tk = todayKey(); for (let i = 52; i >= 0; i--) { const t = keyOf(addDays(parseKey(tk), -7 * i)), a = alRechne(t); if (a) al.push({ d: t, v: a.alter }); }
+    l.push({ k: 'al', n: 'Biologisches Alter', c: 'var(--pf-sport)', r: -1, pts: al, w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1, ' J') }); }
+  return l.filter(q => q.pts.length >= 2);
+}
+/* Fenster der letzten 91 Tage, dazu der letzte Wert davor als Anfang (sonst beginnt eine Kurve mit wenigen Werten mitten im Fenster) */
+function fFenster(q) { const von = keyOf(addDays(parseKey(todayKey()), -FT_TAGE)), i = q.pts.findIndex(p => p.d >= von); return i < 0 ? [] : q.pts.slice(Math.max(0, i - 1)); }
+/* Kleine Kurve: erster Punkt immer links in der Mitte, oben = besser; gemeinsamer Maßstab je Kurve nach ihrem größten Ausschlag */
+function fSpark(q) {
+  const p = fFenster(q); if (p.length < 2) return '';
+  const W = 64, H = 24, a = p[0].v, rel = p.map(x => (x.v / a - 1) * q.r), m = Math.max(0.005, ...rel.map(Math.abs)), von = parseKey(p[0].d).getTime(), bis = Math.max(von + 1, parseKey(todayKey()).getTime());
+  const pts = p.map((x, i) => [2 + (parseKey(x.d).getTime() - von) / (bis - von) * (W - 4), H / 2 - rel[i] / m * (H / 2 - 2)]);
+  return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + W + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path d="' + kurve(pts) + '" style="stroke:' + q.c + '"/></svg>';
+}
+function fortHTML() {
+  if (fEb) return fEbeneHTML();
+  const l = fWerte();
+  if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Hier stehen Gym, VO2max, Laufeffizienz, Ruhepuls, HRV und biologisches Alter nebeneinander, sobald es von jedem zwei Werte gibt.', '');
+  return '<p class="f-zeit">Letzte 3 Monate · oben ist besser</p><div class="card a-liste f-liste">' + l.map(q => {
+    const p = fFenster(q), z = q.pts[q.pts.length - 1].v, gut = p.length >= 2 ? (p[p.length - 1].v - p[0].v) * q.r : 0;
+    return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + q.w(z) + (p.length >= 2 ? '<small class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
+}
+/* Zweite Ebene: groß der Stand, darunter die Veränderung seit Beginn, die Kurve seit Beginn (randlos, Wert beim Ablesen) */
+function fEbeneHTML() {
+  const q = fWerte().find(x => x.k === fEb); if (!q) { fEb = ''; return fortHTML(); }
+  const p = q.pts, a = p[0], z = p[p.length - 1], gut = (z.v - a.v) * q.r, best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), vor = fFenster(q)[0];
+  const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6), f = x => x.toFixed(1);
+  const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => 6 + (parseKey(d).getTime() - von) / (bis - von) * (VW - 12), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
+  const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts);
+  const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' seit Beginn"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
+    '<path class="g-area" d="' + line + ' L' + f(pts[pts.length - 1][0]) + ' ' + VH + ' L' + f(pts[0][0]) + ' ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
+  return '<button type="button" class="eb-zur" data-t="feb" data-v="">' + CHEV(-1) + 'Fortschritt</button>' +
+    '<section class="hero w-hero"><p class="date">' + q.n + '</p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
+    '<div class="a-graph w-graph f-g">' + svg + '</div>' +
+    '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (vor ? aZeile('transparent', 'Vor 3 Monaten', q.w(vor.v)) : '') + aZeile('transparent', 'Beginn', q.w(a.v) + ' <small>' + dRow(a.d) + '</small>') + '</div>';
+}
 
 /* ---------- Training: Kraft ---------- */
 /* Muskelgruppen der Übungen (v99, sein Wunsch: „in Übungen nur die Übungen aktuell aus meinem Plan und unterteilt in Rücken, Brust, Arme, Beine“).
@@ -4270,34 +4347,25 @@ function kEinheitReihe() {
   });
   return out;
 }
-/* Kurve dazu, randlos wie Gewicht und Finanzen; Wert nur beim Ablesen (Tag, Einheit, Stand, Veränderung zur Einheit davor) */
-function kEinSVG(r, gold) {
+/* Kurve dazu (seine Wahl A, 12.12.), randlos wie Gewicht und Finanzen; Wert nur beim Ablesen (Tag, Einheit, Stand, Veränderung zur Einheit davor) */
+function kEinSVG(r) {
   if (r.length < 2) return '';
   const VW = 360, VH = 120, T0 = 10, B = 8, vs = r.map(q => q.k), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, 0.02), f = x => x.toFixed(1);
   const X = i => 6 + i / (r.length - 1) * (VW - 12), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
   const pts = r.map((q, i) => [X(i), Y(q.k)]), line = kurve(pts);
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Fortschritt je Einheit"' + scrubAttr(r.map((q, i) => [pts[i][0], pts[i][1], kEinLab(q)])) + '>' +
-    '<path class="g-area" d="' + line + ' L' + f(X(r.length - 1)) + ' ' + VH + ' L' + f(X(0)) + ' ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + (gold ? kEinGold(r, pts) : gEnd(line)) + '</svg>';
+    '<path class="g-area" d="' + line + ' L' + f(X(r.length - 1)) + ' ' + VH + ' L' + f(X(0)) + ' ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
 }
-function kEinGold(r, pts) { let hoch = 0, o = ''; r.forEach((q, i) => { if (q.k > hoch + 1e-9) { hoch = q.k; if (i) o += '<circle class="k-ath-p" cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="3"/>'; } }); return o; }
 
-/* Balken je Einheit: Veränderung zur Einheit davor, grün mehr, rot weniger (Variante B, nur bis zu seiner Wahl) */
-function kEinBars(r) {
-  const q = r.filter(x => x.f != null); if (q.length < 2) return '';
-  const VW = 360, VH = 120, m = Math.max(0.01, ...q.map(x => Math.abs(x.f))), mid = VH / 2, slot = (VW - 8) / q.length, bw = Math.max(2, Math.min(14, slot * 0.62));
-  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Veränderung je Einheit"' + scrubAttr(q.map((x, i) => [4 + slot * (i + 0.5), x.f >= 0 ? mid - x.f / m * (mid - 6) : mid, kEinLab(x)]), 'balken') + '><line class="g-zero" x1="0" x2="' + VW + '" y1="' + mid + '" y2="' + mid + '"/>';
-  q.forEach((x, i) => { const hgt = Math.max(1.5, Math.abs(x.f) / m * (mid - 6)), cx = 4 + slot * (i + 0.5); s += balken((x.f < 0 ? 'g-neg' : 'g-pos k-up') + ' jetzt', cx - bw / 2, x.f < 0 ? mid : mid - hgt, bw, hgt, x.f < 0); });
-  return s + '</svg>';
-}
 const kPz = f => Math.abs(f) < 0.0005 ? '0,0 %' : (f > 0 ? '+' : '−') + kg(Math.abs(f * 100), 1) + ' %';   // Veränderung, ohne „−0,0 %“
 const kEinLab = q => { const t = parseKey(q.d), m = (K.meta || {})[q.d], n = m && (planName(m.plan) || m.n); return t.getDate() + '. ' + MONTHS[t.getMonth()].slice(0, 3) + (q.d.slice(0, 4) !== todayKey().slice(0, 4) ? ' ' + q.d.slice(2, 4) : '') + (n ? ' ' + n : '') + ' · ' + kg(q.k * 100) + ' %' + (q.f != null ? ' (' + kPz(q.f) + ')' : ''); };
 /* Zweite Ebene „Fortschritt“ (v271): zurück zu Gym, groß der Stand seit Beginn, die Kurve, darunter jede Einheit mit ihrer Veränderung, neueste oben */
 function kEbeneHTML() {
-  const r = kEinheitReihe(), z = r[r.length - 1], g = z ? z.k - 1 : 0, V = window.GV || 'a', erst = r[0];
+  const r = kEinheitReihe(), z = r[r.length - 1], g = z ? z.k - 1 : 0, erst = r[0];
   let h = '<button type="button" class="eb-zur" data-k="eb" data-v="">' + CHEV(-1) + 'Gym</button>';
   h += '<section class="hero w-hero"><p class="date">Fortschritt seit Beginn</p><h1><span class="num">' + (g >= 0 ? '+' : '−') + kg(Math.abs(g * 100), 1) + '</span><span class="unit">%</span></h1>' +
     (erst ? '<p class="sub">' + r.length + ' Einheiten seit ' + DF_LONG.format(parseKey(erst.d)) + '</p>' : '') + '</section>';
-  h += '<div class="a-graph w-graph k-fort-g">' + (V === 'b' ? kEinBars(r) : kEinSVG(r, V === 'c')) + '</div>';
+  h += '<div class="a-graph w-graph k-fort-g">' + kEinSVG(r) + '</div>';
   h += secHTML('Einheiten') + '<ul class="entries">' + r.slice().reverse().map(q => { const m = (K.meta || {})[q.d], n = m && (planName(m.plan) || m.n);
     return '<li><button type="button" class="two" data-k="day" data-d="' + q.d + '"><span class="l"><span>' + esc(n || 'Einheit') + '</span><small>' + dRow(q.d) + '</small></span><b class="' + (q.f == null ? 'dim' : q.f > 0.0005 ? 'up' : q.f < -0.0005 ? 'down' : 'dim') + '">' + (q.f == null ? 'Beginn' : kPz(q.f)) + '</b></button></li>'; }).join('') + '</ul>';
   return h;
@@ -7145,13 +7213,27 @@ function homeWerte() {
   const tg = tv ? ovSumme('laufen', ym => runsAll.reduce((o, x) => { if (x.d.slice(0, 7) === ym) o[+x.d.slice(8)] = (o[+x.d.slice(8)] || 0) + x.m / 1000; return o; }, {}), 5) : '';
   return { wv, ws, mv, ms, mc, tv, ts, wg, mg, tg };
 }
+/* Nächstes auf Heute (v271, seine Wahl C 12.12. aus drei Bildern): der nächste Termin mit Uhrzeit (aus Apples Kalender, die nächsten sieben Tage, ohne ganztägige) und die nächste offene
+   Aufgabe der Woche (heute zuerst, dann Liegengebliebenes, dann die kommenden Tage). Rechts, wann: „in 40 min“, „in 5 h“, „morgen“, Wochentag; bei Aufgaben „heute“, „seit Di“.
+   Tipp öffnet den Termin bzw. Planer → Woche. Fehlt beides, steht nichts da. */
+function heuteNaechstes() {
+  const jetzt = Date.now(), tk = todayKey(), z = [];
+  let te = null;
+  for (let i = 0; i < 7 && !te && kalDa(); i++) te = kalAm(keyOf(addDays(parseKey(tk), i))).filter(x => !x.g && x.s > jetzt && kalVon(x) === keyOf(addDays(parseKey(tk), i))).sort((a, b) => a.s - b.s)[0] || null;
+  if (te) { const m = Math.round((te.s - jetzt) / 6e4), k = kalVon(te), wann = k === tk ? (m < 60 ? 'in ' + Math.max(1, m) + ' min' : 'in ' + Math.round(m / 60) + ' h') : k === keyOf(addDays(parseKey(tk), 1)) ? 'morgen' : DAYS[wd(parseKey(k))];
+    z.push('<button type="button" class="kv kv-go hn-z" data-h="termin" ' + kalAttr(te) + '><span><i class="dot" style="background:' + kalF(te) + '"></i><span class="hn-t">' + hm(te.s) + ' ' + esc(te.t || 'Ohne Titel') + '</span></span><b><small>' + wann + '</small>' + CHEV(1) + '</b></button>'); }
+  const mo = wpMo(), erl = wpErl(mo), auf = wpListe(mo).filter(x => !x.z && !erl[x.id]).sort((a, b) => { const g = x => x.t === tk ? 0 : x.t < tk ? 1 : 2; return g(a) - g(b) || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0) || a.o - b.o; })[0];
+  if (auf) { const wann = auf.t === tk ? 'heute' : auf.t < tk ? 'seit ' + DAYS[wd(parseKey(auf.t))] : DAYS[wd(parseKey(auf.t))];
+    z.push('<button type="button" class="kv kv-go hn-z" data-h="zuwoche"><span><i class="dot wp-p c-' + WP_FARBE(auf.b) + '"></i><span class="hn-t">' + (auf.b ? WP_NAME[auf.b] + ': ' : '') + esc(auf.x) + '</span></span><b><small>' + wann + '</small>' + CHEV(1) + '</b></button>'); }
+  return z.length ? '<div class="card a-liste hn">' + z.join('') + '</div>' : '';
+}
 function renderHome() {
   const el = $('#v-heute');
   /* Klein rechts wie „Monat | Jahr“ in Finanzen und Gym (v172): so bleibt den Karten mehr Platz */
   const seg = '<div class="seg2 mini three" role="group" aria-label="Zeitraum">' + [['day', 'Heute'], ['week', 'Woche'], ['month', 'Monat']].map(m => '<button type="button" data-h="mode" data-v="' + m[0] + '" aria-pressed="' + (hMode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
   if (hMode !== 'day') { el.innerHTML = seg + (hMode === 'week' ? weekHTML() : homeMonthHTML()); return; }
   const tk = todayKey(), curYM = tk.slice(0, 7), mName = MONTHS[+curYM.slice(5) - 1];
-  let h = seg + weekStripHTML('all') + erKarte();   // Erholung (v243; seit v255 ohne Whoop, sobald 14 Nächte HRV da sind)
+  let h = seg + weekStripHTML('all') + heuteNaechstes();   // statt der Erholung (v243–v270, sein Wort 12.12.: „bei Heute kann Erholung weg“; seine Wahl C); die Karte steht weiter auf Gesundheit → Schlaf
   /* Keine Reihe mit Schnell-Knöpfen mehr (v131, sein Wort 26.11.: „die Leiste kann weg, mach einfach bei Heute hinter Termin und Notiz kleines Plus … rest brauche ich nicht,
      nur im Widget dann Notiz, Ausgabe und Termin schnell hinzufügen“): Notiz und Termin tragen ihr Plus in der Überschrift, Gewicht und Ausgabe gehen über das Widget, die Kurzbefehle und ihren Bereich. */
   const bkDue = backupDue();
@@ -7498,6 +7580,7 @@ $('#v-heute').addEventListener('click', e => {
   if (a === 'mode') { hMode = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'recap') { try { localStorage.setItem('takt.recap', v); } catch (err) {} hMode = 'month'; hMonth = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'erh') { gSub = 'nacht'; nTag = todayKey(); show('gewicht', true); }
+  else if (a === 'zuwoche') { rSub = 'woche'; show('routinen', true); }   // Nächste Aufgabe auf Heute (v271)
   else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
@@ -7976,8 +8059,8 @@ const LAY_V = ['heute', 'gewicht', 'haushalt', 'training', 'routinen'];
 function laySeite(v) {
   if (v === 'heute') return hMode === 'day' ? 'heute' : null;
   if (v === 'gewicht') return gSub === 'nacht' ? 'nacht' : gSub === 'alter' ? null : 'gewicht';
-  if (v === 'haushalt') return 'finanzen';
-  if (v === 'training') return tSub === 'kraft' ? 'gym' : 'cardio';
+  if (v === 'haushalt') return mEb ? null : 'finanzen';
+  if (v === 'training') return tSub === 'fort' || (tSub === 'kraft' && kEb) ? null : tSub === 'kraft' ? 'gym' : 'cardio';   // Ebenen und Fortschritt (v271) ohne eigene Anordnung
   if (v === 'routinen') return rSub === 'work' ? 'arbeit' : rSub === 'uni' ? 'uni' : null;
   return null;
 }
@@ -9319,8 +9402,10 @@ function openAlter(k) {
 $('#al-close').addEventListener('click', () => closeDlg(aldlg));
 aldlg.addEventListener('click', e => { if (e.target === aldlg) closeDlg(aldlg); });
 
-/* Der Ring (v265, seine Wahl B aus drei Bildern 10.12.): Lichtpunkte in einem Band, das langsam kreist und im Takt seines Ruhepulses atmet (Doppelschlag wie ein Herz);
-   grün, wenn er jünger ist, orange, wenn älter. Läuft nur, solange er zu sehen ist; mit „Bewegung reduzieren“ steht er still. */
+/* Die Wolke (v271, seine Wahl B aus drei Videos 12.12., sein Wort: „Live-Anzeige modernisieren, simpel, aber einzigartig, wie Apples Animation beim Einrichten eines neuen iPhones“;
+   bis v270 ein Ring aus Licht, seine Wahl B vom 10.12.): eine Kugel aus Lichtpunkten, die sich beim Öffnen aus einer Streuung zusammenzieht, langsam in 3D dreht und im Takt seines
+   Ruhepulses atmet (Doppelschlag wie ein Herz). Vorne größer und heller als hinten. Grün, wenn er jünger ist, orange, wenn älter. Hinter der Zahl wird die Wolke ausgeblendet
+   (destination-out, so passt es zu hell und dunkel). Läuft nur, solange sie zu sehen ist; mit „Bewegung reduzieren“ steht sie still und fertig da. */
 let alRaf = 0;
 function alLos() {
   cancelAnimationFrame(alRaf);
@@ -9330,20 +9415,20 @@ function alLos() {
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const farbe = getComputedStyle(cv.parentNode).getPropertyValue('--al').trim() || '#34D399';
   const a = alRechne(todayKey()), rp = a && a.teile.find(x => x.k === 'rp'), bpm = rp ? Math.max(40, Math.min(100, rp.x)) : 60;
-  const N = 620, R = Math.min(W, H) * 0.36, pkt = [];
-  for (let i = 0; i < N; i++) pkt.push({ f: i * 2.39996323, r: 0.86 + 0.22 * ((i * 37 % 101) / 101), g: 0.6 + ((i * 7919) % 97) / 97 * 0.9, h: 0.25 + 0.6 * ((i * 13 % 89) / 89), v: 0.5 + ((i * 7919) % 97) / 97 * 0.27 });
-  const t0 = performance.now(), still = ruhig();
+  const N = 900, R0 = Math.min(W, H) * 0.43, pkt = [];
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), f = i * 2.39996323, z = k => ((i * k) % 997) / 997 * 2 - 1;
+    pkt.push([Math.cos(f) * r, y, Math.sin(f) * r, z(7919), z(104729), z(1299709)]); }
+  const t0 = performance.now(), still = ruhig(), ein = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
   const bild = now => {
     if (!cv.isConnected || $('#v-gewicht').hidden) return;
-    const t = (now - t0) / 1000, w = still ? 0 : t * 0.25, ph = (t * bpm / 60) % 1, puls = still ? 0 : Math.exp(-Math.pow((ph - 0.08) / 0.06, 2)) + 0.45 * Math.exp(-Math.pow((ph - 0.3) / 0.07, 2));
-    const s = 1 + 0.025 * puls, cx = W / 2, cy = H / 2;
-    c.clearRect(0, 0, W, H);
-    const g = c.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25); g.addColorStop(0, farbe + '00'); g.addColorStop(0.72, farbe + '22'); g.addColorStop(0.9, farbe + (puls > 0.5 ? '55' : '40')); g.addColorStop(1, farbe + '00');   // durchsichtig in der eigenen Farbe: „transparent“ ist durchsichtiges Schwarz und gab ohne schwarzen Grund (v270) einen grauen Rand
-    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R * 1.25, 0, 2 * Math.PI); c.fill();
-    c.fillStyle = farbe;
-    pkt.forEach((p, i) => { const f = p.f + w * p.v, rr = R * s * (p.r + (still ? 0 : 0.03 * Math.sin(t * 0.7 + i)));
-      c.globalAlpha = p.h; c.beginPath(); c.arc(cx + Math.cos(f) * rr, cy + Math.sin(f) * rr, p.g * (1 + 0.4 * puls), 0, 2 * Math.PI); c.fill(); });
-    c.globalAlpha = 1;
+    const t = still ? 0 : (now - t0) / 1000, k = still ? 1 : ein(t / 1.8), ph = (t * bpm / 60) % 1, puls = still ? 0 : Math.exp(-Math.pow((ph - 0.08) / 0.06, 2)) + 0.45 * Math.exp(-Math.pow((ph - 0.3) / 0.07, 2));
+    const R = R0 * (1 + 0.03 * puls), wa = t * 0.35, ca = Math.cos(wa), sa = Math.sin(wa), cb = Math.cos(0.35), sb = Math.sin(0.35), cx = W / 2, cy = H / 2;
+    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.fillStyle = farbe;
+    pkt.forEach(q => { const x = q[0] * k + q[3] * 2.2 * (1 - k), y = q[1] * k + q[4] * 2.2 * (1 - k), z = q[2] * k + q[5] * 2.2 * (1 - k);
+      const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * cb - z1 * sb, z2 = y * sb + z1 * cb, s = 1 / Math.max(0.6, 1.8 - z2 * 0.6), tief = Math.min(1, Math.max(0, (z2 + 1) / 2));
+      c.globalAlpha = (0.25 + 0.75 * tief) * (0.4 + 0.6 * k); c.beginPath(); c.arc(cx + x1 * R * s * 1.2, cy + y1 * R * s * 1.2, Math.max(0.3, (0.6 + 1.1 * tief) * (1 + 0.3 * puls)), 0, 2 * Math.PI); c.fill(); });
+    const rz = R0 * 0.66, v = c.createRadialGradient(cx, cy, 0, cx, cy, rz); v.addColorStop(0, 'rgba(0,0,0,.92)'); v.addColorStop(0.7, 'rgba(0,0,0,.75)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalAlpha = 1; c.globalCompositeOperation = 'destination-out'; c.fillStyle = v; c.beginPath(); c.arc(cx, cy, rz, 0, 2 * Math.PI); c.fill(); c.globalCompositeOperation = 'source-over';
     if (!still) alRaf = requestAnimationFrame(bild);
   };
   alRaf = requestAnimationFrame(bild);

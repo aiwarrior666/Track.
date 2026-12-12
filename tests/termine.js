@@ -123,7 +123,7 @@ lauf(async () => {
   /* morgen 15:00 bis 16:00, mit Uhrzeit, Erinnerung 60 Minuten vorher (Vorgabe) */
   p.ok('Neu: Auftrag stimmt', m.length === 1 && JSON.stringify(m[0]) === JSON.stringify({ art: 'termin', t: 'Friseur', s: um(1, 15), e: um(1, 16), g: 0, er: 60 }), JSON.stringify(m));
   p.ok('Neu: Blatt ist zu', !(await blatt(page)).offen);
-  p.ok('Heute (seit v236): keine Liste „Termine“, kein Plus, auch nicht für den neuen', await heuteOhne(page) && !(await page.evaluate(() => document.querySelector('#v-heute').innerText.includes('Friseur'))));
+  p.ok('Heute (seit v236): keine Liste „Termine“, kein Plus; nur der nächste Termin (der Zahnarzt heute um 14 Uhr) als „Nächstes“ (v271, seine Wahl C)', await page.evaluate(() => { const v = document.querySelector('#v-heute'), n = v.querySelector('.hn'); return !v.querySelector('[data-v="termin"], [data-h="kaltag"], [data-h="kal"], .quick') && v.querySelectorAll('[data-h="termin"]').length === 1 && !!n && /^14:00 Zahnarzt ?in \d+ (h|min)$/.test(n.textContent.replace(/\s+/g, ' ').trim()) && !v.textContent.includes('Friseur'); }), await page.evaluate(() => document.querySelector('#v-heute').textContent.replace(/\s+/g, ' ').slice(0, 200)));
   /* Der Kalender zeigt den neuen Friseur (morgen 15:00) sofort neben dem Seminar, noch nicht antippbar (er hat seine Kennung vom Kalender noch nicht) */
   await kalTag(page, '2026-11-27');
   let h = await tagListe(page);

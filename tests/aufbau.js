@@ -107,10 +107,10 @@ lauf(async () => {
       achsenZahl += a.n; achsen.push(...a.falsch); }
     P.ok('Achsenzahlen aller Grafiken (Gewicht, Finanzen, Training): gedämpfte Farbe, 11 px' + b, achsenZahl > 0 && !achsen.length, achsenZahl + ' Texte · ' + achsen.join(' | '));
     P.ok('Titel je Bereich: Track., Planer., Gesundheit., Finanzen., Training.' + b, titel.join(' ') === 'Track. Planer. Gesundheit. Finanzen. Training.', titel.join(' '));
-    // Monat/Jahr steht klein in der Reihe der Umschalter, rechts von „Cardio / Gym“ und über der Wochenleiste; die Tippfläche ist mindestens 28 px hoch (wie die übrigen Umschalter)
+    // Monat/Jahr steht klein in der Reihe der Umschalter, rechts von „Gym / Cardio / Fortschritt“ (bei 320 px seit v271 rechtsbündig darunter: drei Reiter passen nicht daneben) und über der Wochenleiste; die Tippfläche ist mindestens 28 px hoch (wie die übrigen Umschalter)
     const mj = await page.evaluate(() => { const v = document.querySelector('#v-training'), s = v.querySelector('.seg2.mini'), t = v.querySelector('.subtabs'), w = v.querySelector('.wk'), b = s && s.querySelector('button'); if (!s || !t || !w) return null;
       const r = s.getBoundingClientRect(), tr = t.getBoundingClientRect(), nach = getComputedStyle(b, '::after'), h = b.getBoundingClientRect().height - parseFloat(nach.top) - parseFloat(nach.bottom);
-      return { imKopf: !!s.closest('.card-head'), rechts: r.left >= tr.right, ueberLeiste: r.bottom <= w.getBoundingClientRect().top + 1, inSeite: r.right <= innerWidth - 15, tipp: Math.round(h) }; });
+      return { imKopf: !!s.closest('.card-head'), rechts: r.left >= tr.right || (innerWidth < 360 && r.top >= tr.bottom - 1 && r.right >= innerWidth - 40), ueberLeiste: r.bottom <= w.getBoundingClientRect().top + 1, inSeite: r.right <= innerWidth - 15, tipp: Math.round(h) }; });
     P.ok('Training: Monat/Jahr klein rechts neben Cardio/Gym, über der Wochenleiste' + b, !!mj && mj.imKopf && mj.rechts && mj.ueberLeiste && mj.inSeite && mj.tipp >= 28, JSON.stringify(mj));
 
     // Seit v131 keine Reihe mit Schnell-Knöpfen mehr, seit v132 keine Notizen auf Heute (sein Wunsch): im Browser ohne Kalender also kein Plus auf Heute
