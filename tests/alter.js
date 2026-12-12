@@ -85,6 +85,7 @@ lauf(async () => {
     p.ok('Blatt eines Teils: Name und Quelle', await page.evaluate(() => document.querySelector('#al-title').textContent === 'Schritte' && document.querySelector('#al-body').innerText.includes('Ding 2025')));
     p.ok('Blatt: zählt halb', await page.$eval('#al-body', e => e.innerText.includes('halb')));
     await page.click('#al-close'); await page.waitForTimeout(300);
+    p.ok('Wolke ist ein echter Knopf ohne tabindex (v282: sonst blauer Fokusrahmen am iPhone nach dem Tippen)', await page.$eval('#v-gewicht .al', e => e.tagName === 'BUTTON' && !e.hasAttribute('tabindex') && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(e).borderTopWidth === '0px'));
     await page.click('#v-gewicht .al'); await page.waitForTimeout(250);
     p.ok('Tipp auf den Ring: „Wie gerechnet“ mit Gompertz', await page.evaluate(() => document.querySelector('#al-title').textContent === 'Wie gerechnet' && document.querySelector('#al-body').innerText.includes('Gompertz')));
     await page.click('#al-close'); await page.waitForTimeout(300);

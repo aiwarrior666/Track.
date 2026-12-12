@@ -593,7 +593,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er .er-k span:last-child{color:color-mix(in srgb,var(--e1) 82%,var(--ink));font-weight:600}
 /* Track.-Alter (v265): seit v271 Wolke aus Licht (seine Wahl B 12.12., davor Ring aus Licht), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
    (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
-.al{--al:var(--pf-sport);position:relative;display:block;height:330px;margin:0 0 10px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.al{--al:var(--pf-sport);position:relative;display:block;width:100%;height:330px;margin:0 0 10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}   /* v282: ein echter Knopf statt section mit tabindex (sein Bild 12.12.: blauer Rahmen um die Wolke; Safari setzt den Fokus beim Tippen nur auf tabindex, nicht auf Knöpfe) */
 .al.alt{--al:var(--pf-prom)}
 .al-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .al-z{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:var(--ink);pointer-events:none}
@@ -2203,7 +2203,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v281</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v282</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9598,8 +9598,8 @@ function alHTML() {
   const a = alRechne(tk);
   if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', 'Das biologische Alter braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '');
   const tp = alTempo(tk), jung = a.jahre < 0, d = Math.abs(a.jahre);
-  return '<section class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" role="button" tabindex="0" aria-label="Biologisches Alter ' + kg(a.alter) + ', ' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '">' +
-      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>Biologisches Alter</small><span class="al-d">' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '</span></span></section>' +
+  return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="Biologisches Alter ' + kg(a.alter) + ', ' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '">' +
+      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>Biologisches Alter</small><span class="al-d">' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '</span></span></button>' +
     (tp == null ? '' : '<div class="card al-tp"><span class="al-tk"><small>Tempo</small><b>' + (tp < 0 ? '−' : '') + kg(Math.abs(tp)) + 'x</b></span>' +
       '<span class="al-sk" style="--p:' + ((tp + 1) / 4).toFixed(3) + '"><i></i></span><span class="al-sl"><span>−1x</span><span>1x</span><span>3x</span></span></div>') +
     '<ul class="entries al-l">' + a.teile.slice().sort((x, y) => x.j - y.j).map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '"><span class="l"><span>' + t.n + '</span><small>' + AL_W[t.k](t.x) + '</small></span><b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + ' J' + CHEV(1) + '</b></button></li>').join('') + '</ul>' +

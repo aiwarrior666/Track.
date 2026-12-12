@@ -15,6 +15,9 @@
 - Zweige: `main` ist der Standardzweig, eine neue Sitzung beginnt dort. Keine offenen Pull Requests oder Issues. Veröffentlichen nach `main` ist dauerhaft erlaubt.
 - Umgebung: seit 25.11. abends „Meine-App“ (persönlich, für dieses Repository; erlaubt zusätzlich gainsfire.app, gainsfire.com, gainsfire.help, apps.apple.com), vorher „Default“. `node tests/live.js` geht dort nicht (Pages-Adresse nicht erlaubt); Ersatz: der Lauf „pages build and deployment“ bei GitHub (`actions_list`). Für Codemagic müsste eine Umgebung neu angelegt werden (`IPHONE.md`, „Bau“); GitHub braucht das nicht. Die Suche im Netz (WebSearch) geht.
 
+## v282 (12.12. abends)
+- Fehler behoben (sein Bildschirmfoto: blauer Rahmen um die Wolke): Die Wolke war eine section mit tabindex; Safari setzt beim Tippen darauf den Fokus und zeichnet den Rahmen. Jetzt ein echter Knopf wie alle anderen (Safari fokussiert Knöpfe beim Tippen nicht). Test in `alter.js`.
+
 ## v281 (veröffentlicht 12.12. abends)
 - Erholung auf der Schlaf-Seite ohne Karte direkt auf dem Hintergrund (seine Wahl C, „c am besten“; verworfen: A großer Ring aus Licht, B Ring aus Lichtpunkten): Ring links, die drei Zeilen rechts wie bisher, nur der Kasten ist weg.
 
@@ -143,6 +146,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 - Die Reihe „Speichern“ schlug am 24.11. einmal in einem vollen Lauf fehl („25-mal neu geladen“, 1 Abweichung) und danach nicht mehr. Kommt es wieder, die Abweichung ausgeben lassen: Seit v96 öffnet die App beim Laden mit laufendem Training das Vollbild.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
+- v282: Alter: nach Tippen, Ziehen und Schließen der Erklärung kein blauer Rahmen mehr um die Wolke.
 - v281: Gesundheit → Schlaf: Erholung oben ohne Kasten, hell und dunkel gut lesbar?
 - v280: Gesundheit → Alter: Wolke wogt, Lichtwelle im Herzschlag; seitlich ziehen dreht sie und läuft aus, hoch/runter scrollt die Seite normal, Tipp öffnet die Erklärung; läuft es flüssig (kein Ruckeln, kein warmes iPhone)?
 - v279: Kraft nach Muskelgruppe, Ausgaben nach Kategorie; ganz unten im Blatt Ausgaben liegen die Knöpfe nicht mehr über der letzten Buchung.
