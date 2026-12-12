@@ -47,7 +47,7 @@
   --bg:#EEF1F8;
   --glass:rgba(255,255,255,.66); --glass-sel:rgba(15,23,42,.07);
   --rand-a:inset 0 0 0 .5px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(15,23,42,.04),0 10px 24px -14px rgba(15,23,42,.16); --rand-s:inset 0 0 0 .5px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.9); --rand:var(--rand-a); --tab-cut:#E4E8F2; --ro:max(env(safe-area-inset-top,0px),var(--ro-m,0px)); --ru:max(env(safe-area-inset-bottom,0px),var(--ru-m,0px)); --unten:max(8px,calc(var(--ru) - 14px));
-  --sheet:rgba(240,243,250,.86); --sheet-fest:#DFE2EA;
+  --sheet-fest:#F0F3FA;
   --surface:#FFFFFF;
   --fill:#E6EAF3;
   --ink:#0B1220;
@@ -92,7 +92,7 @@
   /* Graphit (v181, seine Wahl am 2.12. nach Bildern: „ich mag Graphit sehr“, Knöpfe blau): fast schwarzer, neutraler Grund ohne Blaustich, Flächen aus neutralem Glas, ruhiges weißes Licht von oben.
      Das Nachtblau von „Aurora“ (v161 bis v180) bleibt wählbar (Einstellungen → Darstellung, E.grund 'nacht', Block :root[data-grund="nacht"] darunter). */
   :root{
-    --bg:#0A0A0B; --glass:rgba(30,30,32,.62); --glass-sel:rgba(255,255,255,.12); --tab-cut:#1B1B1D; --sheet:rgba(26,26,28,.86); --sheet-fest:#17171A; --ink:#F5F5F7; --muted:#A1A1A6; --line:rgba(255,255,255,.09);
+    --bg:#0A0A0B; --glass:rgba(30,30,32,.62); --glass-sel:rgba(255,255,255,.12); --tab-cut:#1B1B1D; --sheet-fest:#17171A; --ink:#F5F5F7; --muted:#A1A1A6; --line:rgba(255,255,255,.09);
     /* Flächen sind durchscheinend (Weiß mit wenig Deckkraft) */
     --surface:rgba(255,255,255,.055); --fill:rgba(255,255,255,.1); --sel:rgba(255,255,255,.16);
     --cut:#151516;
@@ -107,7 +107,7 @@
   /* Nachtblau (Aurora, v161 bis v180), wählbar */
   .ov-work,.ov-uni,.zsf .ov-work{--c:#60A5FA;--c2:#818CF8}   /* gleich hell wie Lila, Orange und Grün (v182) */
   :root[data-grund="nacht"]{
-    --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet:rgba(17,21,37,.84); --sheet-fest:#0E1322; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
+    --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet-fest:#0E1322; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
     --surface:rgba(150,165,255,.08); --fill:rgba(150,165,255,.15); --sel:rgba(150,165,255,.24); --cut:#111525;
     --rand-a:inset 0 0 0 .68px rgba(190,200,255,.1),inset 0 1px 0 rgba(255,255,255,.1);
     --rand-s:inset 0 0 0 .68px rgba(190,200,255,.085),inset 0 1px 0 rgba(255,255,255,.05);
@@ -117,7 +117,7 @@
   :root[data-akz="tuerkis"]{--accent:#06B6D4;--at:#67E8F9;--accent-soft:#083344;--accent-line:#06B6D4;--accent-deep:#0E7490;--accent2:#2563EB}
   :root[data-akz="pink"]{--accent:#EC4899;--at:#F9A8D4;--accent-soft:#4A1030;--accent-line:#EC4899;--accent-deep:#DB2777;--accent2:#9333EA}
   :root[data-akz="graphit"]{--accent:#8E8E93;--at:#B4B4BB;--accent-soft:#2C2C2E;--accent-line:#8E8E93;--accent-deep:#5A5A62;--accent2:#3F3F46;}
-  /* Blätter liegen eine Ebene über der Seite: dunkles Glas, die Flächen darin durchscheinend mit etwas kräftigerer Kante */
+  /* Blätter liegen eine Ebene über der Seite (v277 deckend --sheet-fest, eine Stufe heller): die Flächen darin durchscheinend mit etwas kräftigerer Kante */
   dialog{--surface:rgba(255,255,255,.07);--fill:rgba(255,255,255,.12);--sel:rgba(255,255,255,.18);--cut:#202022;--schild:#38383C}
   :root[data-grund="nacht"] dialog{--surface:rgba(150,165,255,.085);--fill:rgba(150,165,255,.15);--sel:rgba(150,165,255,.22);--cut:#1B2036;--schild:#333A58}
 }
@@ -228,7 +228,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
 /* Blätter (v94): Sie schweben wie in iOS 26 mit 8 px Abstand zum Rand, sind rundum gerundet und aus Glas (halb durchsichtig mit Milchglas); dahinter wird die Seite dunkler und unscharf.
    Mit offener Tastatur (--kb) sitzen sie 8 px über ihr. */
-dialog{border:0;padding:0;margin:auto auto calc(var(--kb,0px) + 8px);width:calc(100% - 16px);max-width:464px;max-height:calc(92% - var(--kb,0px) - 8px);transition:margin-bottom .2s ease;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);color:var(--ink);overflow:auto}
+dialog{border:0;padding:0;margin:auto auto calc(var(--kb,0px) + 8px);width:calc(100% - 16px);max-width:464px;max-height:calc(92% - var(--kb,0px) - 8px);transition:margin-bottom .2s ease;background:var(--sheet-fest);color:var(--ink);overflow:auto}
 dialog::backdrop{background:rgba(3,5,12,.5);-webkit-backdrop-filter:blur(16px) saturate(1);backdrop-filter:blur(16px) saturate(1)}
 @media (min-width:560px){dialog{margin:auto}}
 #form,#wform,#mform,#tform,#kform,#xform,#lform,#pform,#aform,#nform,#bform,#uform,#teform,#wpform{display:flex;flex-direction:column;gap:16px;padding:20px 16px 22px}
@@ -1023,9 +1023,8 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .cs-akt button{position:relative;width:48px;height:44px;border:0;background:none;color:var(--ink);display:grid;place-items:center}
 .cs-akt svg{width:20px;height:20px}
 #cs-today{justify-self:end}
-#csheet.ios{width:100%;max-width:480px;height:100%;max-height:none;margin:0 auto;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding-top:var(--ro)}
+#csheet.ios{width:100%;max-width:480px;height:100%;max-height:none;margin:0 auto;border-radius:0;background:var(--sheet-fest);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding-top:var(--ro)}
 #csheet.ios::before{display:none}
-#csheet.ios::backdrop{background:rgba(238,241,248,.9);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6)}
 #csheet.ios .cs-top{grid-template-columns:auto 1fr auto;gap:8px;padding:8px 14px 2px}
 #csheet.ios #cs-today{display:none}
 #csheet.ios #cs-title{visibility:hidden}
@@ -1118,17 +1117,15 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #csheet.ios.wandel .cs-body,#csheet.ios.wandel .cs-akt,#csheet.ios.wandel #cs-close,#csheet.ios.wandel .cs-heute{pointer-events:none}
 
 /* Laufendes Training: eine Übung im Fokus, im Vollbild (v96, sein Wunsch nach einem Bild aus Alpha Progression: „ganzer Bildschirm … will Fokus darauf“).
-   Kein schwebendes Blatt, aber Glas wie die anderen (v101, sein „kannst du da doch auch so edel Glass transparent iOS-Look? überall anwenden“): Der Grund ist halb durchsichtig
-   mit Milchglas, die Seite dahinter schimmert weich durch. Das Glas liegt auf ::backdrop und nicht auf dem Blatt: Diese Ebene steht still, während das Blatt scrollt
-   (die Farbe steht dort als fester Wert, weil ::backdrop in älteren Browsern keine Variablen erbt). Im Test-Browser bleibt bei doppelter Schärfe am rechten und unteren Rand
-   ein Streifen scharf: ein Fehler der Darstellung dort, bei einfacher Schärfe ist er weg. Dunkel sind auch die Flächen darin durchscheinend (--surface, --fill, --sel als helles Weiß mit wenig Deckkraft)
-   und tragen die feine helle Kante der Leiste unten. Von v98 bis v100 war der Grund deckend #1C1C1E, in v96 und v97 schwarz.
+   Seit v277 deckend in --sheet-fest wie jedes Blatt (sein Wort 12.12.: „mach b überall“, eine Regel für alles, was sich öffnet: eine Stufe über der Seite, ohne Glas).
+   Von v101 bis v276 Glas mit Milchglas auf ::backdrop, davor deckend #1C1C1E (v98–v100) und schwarz (v96, v97). ::backdrop trägt dieselbe Farbe als festen Wert
+   (::backdrop erbt in älteren Browsern keine Variablen), damit neben dem Blatt (breite Fenster, Tastatur) nichts anderes durchscheint.
    Der Griff ist ein eigenes Element im Formular, damit das Blatt selbst keine eigene Fläche hat (ein Tipp auf das Blatt selbst schließt es, wie bei jedem Blatt der Tipp daneben).
    Die Knöpfe zum Beenden stehen unten am Bildschirm (.l-fuss). */
-#lsheet{width:100%;max-width:480px;height:calc(100% - var(--kb,0px));max-height:none;margin:0 auto var(--kb,0px);border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+#lsheet{width:100%;max-width:480px;height:calc(100% - var(--kb,0px));max-height:none;margin:0 auto var(--kb,0px);border-radius:0;background:var(--sheet-fest);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 #lsheet::before{display:none}
-#lsheet::backdrop{background:rgba(238,241,248,.8);-webkit-backdrop-filter:blur(36px) saturate(1.7);backdrop-filter:blur(36px) saturate(1.7)}
-@media (prefers-color-scheme:dark){#lsheet::backdrop{background:rgba(22,22,24,.66)}#csheet.ios::backdrop{background:rgba(8,8,9,.86)}:root[data-grund="nacht"] #lsheet::backdrop{background:rgba(14,18,34,.66)}:root[data-grund="nacht"] #csheet.ios::backdrop{background:rgba(6,9,18,.86)}}
+#lsheet::backdrop,#csheet.ios::backdrop{background:#F0F3FA;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-color-scheme:dark){#lsheet::backdrop,#csheet.ios::backdrop{background:#17171A}:root[data-grund="nacht"] #lsheet::backdrop,:root[data-grund="nacht"] #csheet.ios::backdrop{background:#0E1322}}
 #lform{gap:14px;min-height:100%;padding:calc(8px + var(--ro)) 16px calc(16px + var(--ru))}
 .l-grab{flex:none;align-self:center;width:36px;height:5px;border-radius:3px;background:var(--fill)}
 #lsheet .sh-head h2{font-size:15px}
@@ -1224,7 +1221,6 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
    Oberkante (auch über den Griff, den er selbst zeichnet) und trägt den Rand an dieser Stelle selbst, mit derselben Rundung wie das Blatt; so liegt er immer an derselben Stelle, ob gescrollt oder nicht */
 .es>.sh-head::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--fill)}
 @media (min-width:560px){.es>.sh-head{margin-top:-10px;padding-top:9px} .es>.sh-head::before{display:none}}
-dialog:has(>.es>.sh-head),dialog:has(.fuss){background:var(--sheet-fest)}   /* deckend, damit Kopf und Blatt genau gleich sind und nichts unter dem Kopf durchscheint */
 dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 /* Einstellungen wie iOS (v149): erste Seite mit Zeilen je Thema (farbiges Symbol, Wert, Pfeil), Unterseiten mit „‹ Einstellungen“ */
 .es-zur{display:inline-flex;align-items:center;gap:5px;flex:none;border:0;background:none;padding:8px 2px;color:var(--at);font:inherit;font-size:16px}
@@ -1396,14 +1392,14 @@ button:active{transition-duration:.04s}
 /* Milchglas kommt und geht überall gleich (v143 an der Ebene RIR, sein Wort: „der Übergang beim Rein- und Rauskommen ist noch etwas unsmooth“; seit v145 überall, sein Wort:
    „GENAU diesen Unschärfe-Modus will ich überall in gleicher Qualität, wo das noch gebraucht wird“): Die Unschärfe selbst wächst von blur(0) auf und nimmt wieder ab, die Tönung mit ihr,
    statt dass eine Fläche samt fertiger Unschärfe ein- und ausblendet (WebKit zeichnet Milchglas unter wechselnder Deckkraft unruhig). Gilt hinter jedem Blatt (::backdrop),
-   hinter dem Training im Vollbild, für das Glas der Blätter selbst, für die Ebene RIR und den Hinweis unten. Inhalt kommt einen Hauch später und setzt sich.
+   für die Ebene RIR und den Hinweis unten. Inhalt kommt einen Hauch später und setzt sich.
    Alle Milchgläser tragen dafür dieselbe Liste blur() saturate() (dialog::backdrop mit saturate(1), das am Bild nichts ändert): Nur gleiche Listen lassen sich überall sicher stufenlos rechnen. */
 @keyframes glasAn{from{background-color:transparent;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
 @keyframes glasAus{to{background-color:transparent;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
 @keyframes glasInhalt{from{opacity:0;filter:blur(6px)}}
 @keyframes glasInhaltAus{to{opacity:0;filter:blur(4px)}}
-@keyframes sheet{from{opacity:0;transform:translateY(64px) scale(.96);-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
-@keyframes sheetZu{to{opacity:0;transform:translateY(24px);-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
+@keyframes sheet{from{opacity:0;transform:translateY(64px) scale(.96)}}
+@keyframes sheetZu{to{opacity:0;transform:translateY(24px)}}
 @keyframes toastAn{from{transform:translateY(8px) scale(.96);background-color:transparent;box-shadow:none;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
 @keyframes toastAus{to{transform:translateY(4px) scale(.98);background-color:transparent;box-shadow:none;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}}
 @keyframes rvInhalt{from{opacity:0;transform:scale(1.06);filter:blur(10px)}}
