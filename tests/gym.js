@@ -90,7 +90,7 @@ lauf(async () => {
   P.enthaelt('Blatt der Übung: Höchstgewicht 44, bestes Maximum 58,7, 6 Einheiten', await text(page, '#x-stats .fig'), ['44', '58,7', '6']);
   P.ok('Recap der Übung im Vormonat: Kraft ' + vmKr + ', Tempo, höchstes 1RM 53,3 mit Pokal (v272)', new RegExp('^\\' + vmKr + ' Kraft \\| \\+\\d+,\\d % Tempo \\| 53,3kg 1RM max🏆$').test(await textP(page, '#x-recap .figs .fig')), await textP(page, '#x-recap .figs .fig'));
   P.ok('Einheiten des Monats als Karten', (await page.$$('#x-recap .lastx')).length === 5);
-  P.ok('aus der Liste geöffnet: Umbenennen und Löschen sichtbar', await page.isVisible('#x-name') && await page.isVisible('#x-del'));
+  P.ok('aus der Liste geöffnet: „…“ oben rechts (Übung bearbeiten, P1) sichtbar', await page.isVisible('#xs-mehr'));
   await page.click('#x-recap .mnav button:last-child');
   const recNow = await textP(page, '#x-recap .figs .fig');
   P.ok('Recap blättert zum laufenden Monat: ' + krT + ', Tempo, 1RM max 58,7 mit Pokal', recNow.startsWith(krT + ' Kraft | +') && recNow.endsWith(' % Tempo | 58,7kg 1RM max🏆'), recNow);
@@ -108,7 +108,7 @@ lauf(async () => {
   await page.click('#l-items .lastx'); await page.waitForTimeout(250);
   const xKarte = await page.evaluate(() => { const k = document.querySelector('#x-recap .lastx'); return [k.querySelector('.note b') ? k.querySelector('.note b').textContent : '', k.querySelector('.lt').innerHTML]; });
   P.ok('„Letztes Mal“ wie die Karte in der Historie: Prozent oben, 1RM grün/rot, Rekord golden (v225)', !!lKarte[0] && JSON.stringify(lKarte) === JSON.stringify(xKarte) && /rm (up|down|rek)/.test(lKarte[1]), JSON.stringify([lKarte[0], xKarte[0]]));
-  P.ok('Tipp auf „Letztes Mal“ öffnet die Übung nur zum Ansehen', (await text(page, '#xs-title')) === 'Rudern' && !(await page.isVisible('#x-name')));
+  P.ok('Tipp auf „Letztes Mal“ öffnet die Übung nur zum Ansehen', (await text(page, '#xs-title')) === 'Rudern' && !(await page.isVisible('#xs-mehr')));
   await page.click('#xs-close');
   P.ok('Training bleibt dahinter offen', await page.evaluate(() => document.querySelector('#lsheet').open));
   await zahlWahl(page, '#l-w', '45'); await page.click('.lt-r .chk'); await page.click('#l-save'); await page.waitForTimeout(200); await page.click('#rs-ok');
@@ -212,7 +212,7 @@ lauf(async () => {
   const rb = [await q.evaluate(() => document.querySelector('#rsheet').open && !document.querySelector('#lsheet').open), await text(q, '#rs-title'), await text(q, '#rs-body .fig'), await text(q, '#rs-body [data-rs]')];
   P.ok('nach dem Speichern: Rückblick mit „Gesamt +12,5 %“ (v272), „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '+12,5 % Gesamt | 1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll 45 kg × 10 · Ø 1RM 60 kg +12,5 % 1 besser' && (await q.$$('#rs-body [data-rs] .pokal[aria-label="Rekord"]')).length === 1, JSON.stringify(rb));
   await q.click('#rs-body [data-rs]'); await q.waitForTimeout(150);
-  P.ok('Tipp auf die Übung im Rückblick zeigt ihren Verlauf', (await text(q, '#xs-title')) === 'Voll' && !(await q.isVisible('#x-name')));
+  P.ok('Tipp auf die Übung im Rückblick zeigt ihren Verlauf', (await text(q, '#xs-title')) === 'Voll' && !(await q.isVisible('#xs-mehr')));
   await q.click('#xs-close'); await q.click('#rs-ok'); await q.waitForTimeout(100);
   P.ok('„Fertig“ schließt den Rückblick', !(await q.evaluate(() => document.querySelector('#rsheet').open)));
   P.ok('Gym steht vor Cardio und ist gewählt (dahinter seit v271 Fortschritt)', (await q.$$eval('#v-training .subtabs button', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'Gym*,Cardio,Fortschritt');
@@ -270,7 +270,7 @@ lauf(async () => {
   P.ok('„Anpassen“ öffnet das Blatt „Plan“ mit den drei Einheiten in ihrer Reihenfolge', await s.evaluate(() => document.querySelector('#osheet').open && document.querySelector('#os-title').textContent === 'Plan') && (await oListe()) === 'Torso A:1 Übung | Extremitäten:1 Übung | Torso B:1 Übung', await oListe());
   await s.click('#o-add'); await s.waitForTimeout(100);
   P.ok('„Einheit hinzufügen“ öffnet das Blatt „Neue Einheit im Plan“ über dem Blatt „Plan“', (await text(s, '#ps-title')) === 'Neue Einheit im Plan' && await s.evaluate(() => document.querySelector('#osheet').open && document.querySelector('#psheet').open));
-  await s.fill('#p-name', 'Arme'); await s.fill('#p-new', 'Rudern'); await s.click('#p-new-add'); await s.click('#psheet button[type="submit"]'); await s.waitForTimeout(200);
+  await s.fill('#p-name', 'Arme'); await s.click('#p-add'); await s.fill('#uw-q', 'Rudern'); await s.press('#uw-q', 'Enter'); await s.waitForTimeout(80); await s.click('#psheet button[type="submit"]');   // Übung wählen (P1): Enter nimmt den genauen Namen await s.waitForTimeout(200);
   const neuerPlan = Object.values((await gespeichert(s)).K.plans).find(p => p && p.n === 'Arme');
   P.ok('neue Einheit trägt Platz 4, ist als Nächstes dran und steht am Ende (auch im Blatt „Plan“, das offen bleibt)', (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done: | Arme:is-idle:4' && neuerPlan.o === 4 && (await oListe()).endsWith('| Arme:1 Übung') && await s.evaluate(() => document.querySelector('#osheet').open && !document.querySelector('#psheet').open), (await plaene()) + ' · ' + (await oListe()));
   /* Ziehen am Griff: „Arme“ (Platz 4) über die erste Zeile → Arme 1, Torso A 2, Extremitäten 3, Torso B 4. Gespeichert wird sofort, Name und Übungen bleiben.
@@ -450,8 +450,10 @@ lauf(async () => {
   const gListe = () => gp.evaluate(() => [...document.querySelector('#o-mehr ul').children].map(li => li.classList.contains('grp') ? '[' + li.textContent + ']' : li.querySelector('[data-fold]') ? li.textContent.trim() : li.querySelector('.l > span').textContent).join(' '));
   P.ok('Übungen: nur die aus den Plänen, in der Reihenfolge der Pläne, unterteilt nach Gruppe; der Rest hinter „Weitere Übungen“', (await gListe()) === '[Rücken] Latzug Rudern mit Brustauflage [Brust] Bankdrücken Dips [Arme] Curls [Beine] Beinpresse [Sonstige] Seitheben Weitere Übungen1' && (await text(gp, '#osheet [data-o="uebungen"]')) === 'Übungen 7', await gListe());
   await uebAuf(gp); await gp.click('#osheet [data-k="ex"]:has-text("Curls")'); await gp.waitForTimeout(150);
-  P.ok('Blatt der Übung: Gruppe aus dem Namen vorgewählt (Arme)', (await text(gp, '#x-grp [aria-pressed="true"]')) === 'Arme' && (await text(gp, '#x-grp .chip')) === 'Rücken | Brust | Arme | Beine');
-  await gp.click('#x-grp [data-g="brust"]'); await gp.click('#x-save'); await gp.waitForTimeout(150);
+  /* seit P1 im Blatt „Übung bearbeiten“ (über „…“ oben rechts im Blatt der Übung), mit „Sonstige“ als fünfter Wahl */
+  await gp.click('#xs-mehr'); await gp.waitForTimeout(100);
+  P.ok('Übung bearbeiten: Gruppe aus dem Namen vorgewählt (Arme)', (await text(gp, '#ub-grp [aria-pressed="true"]')) === 'Arme' && (await text(gp, '#ub-grp .chip')) === 'Rücken | Brust | Arme | Beine | Sonstige', await text(gp, '#ub-grp .chip'));
+  await gp.click('#ub-grp [data-v="brust"]'); await gp.click('#ub-save'); await gp.waitForTimeout(150);
   const gex = (await gespeichert(gp)).K.ex;
   P.ok('Gruppe gewählt und gespeichert: Curls stehen unter Brust, „Arme“ entfällt', gex.c.g === 'brust' && (await gListe()) === '[Rücken] Latzug Rudern mit Brustauflage [Brust] Bankdrücken Curls Dips [Beine] Beinpresse [Sonstige] Seitheben Weitere Übungen1', await gListe());
   P.ok('gespeicherte Gruppe bleibt beim Laden, eine unbekannte wird verworfen', gex.g.g === 'brust' && !gex.h.g, JSON.stringify(gex));
@@ -913,18 +915,23 @@ lauf(async () => {
     plans: { p: { n: 'Probe', items: [{ id: 'a', sets: 3 }, { id: 'b', sets: 2 }], o: 1 } }, meta: {}, live: null };
   const o19 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: K19 } }), nb = o19.page;
   await bereich(nb, 'training'); await nb.click('#v-training [data-k="plan"][data-id="p"]'); await nb.waitForTimeout(200);
-  const wahl19 = box => nb.evaluate(q => { const b = document.querySelector(q); return b.hidden ? '' : [...b.querySelectorAll('.pk-g .chip')].map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' ') + ' # ' + [...b.querySelectorAll(':scope > .chip')].map(c => c.textContent).join(' | '); }, box);
-  P.ok('Plan, Übung hinzufügen: Gruppen mit freien Übungen stehen gleich da (Arme, Beine, Sonstige), noch keine Übung', (await wahl19('#p-pick')) === 'Arme Beine Sonstige # ', await wahl19('#p-pick'));
-  await nb.click('#p-pick [data-pg="arme"]');
-  P.ok('Tipp auf „Arme“: seine Übungen der Gruppe', (await wahl19('#p-pick')) === 'Arme* Beine Sonstige # Curls', await wahl19('#p-pick'));
-  await nb.click('#p-pick [data-pa="pick"]');
-  P.ok('gewählt: Curls steht im Plan, die Gruppe ohne freie Übung verschwindet', (await text(nb, '#p-items .prow b')) === 'Latzug | Bankdrücken | Curls' && (await wahl19('#p-pick')) === 'Beine Sonstige # ', (await text(nb, '#p-items .prow b')) + ' # ' + (await wahl19('#p-pick')));
-  await nb.fill('#p-new', 'sei');
-  P.ok('beim Tippen wie bisher: passende Übungen statt der Gruppen', (await wahl19('#p-pick')) === ' # Seitheben', await wahl19('#p-pick'));
+  /* Seit P1 im Blatt „Übung wählen“: Suche mit Fokus, oben „Deine Übungen“ nach seinen Gruppen (ohne die, die schon dastehen), darunter der Katalog; die Muskeln filtern */
+  const deine19 = () => nb.evaluate(() => { const h = [...document.querySelectorAll('#uw-list h2.sec')].find(x => x.textContent.startsWith('Deine')); return !h ? '' : [...h.nextElementSibling.children].map(li => li.classList.contains('grp') ? '[' + li.textContent + ']' : li.querySelector('.l>span').textContent).join(' '); });
+  const uwAuf = () => nb.evaluate(() => document.querySelector('#uwsheet').open && !document.querySelector('#uwsheet').classList.contains('zu'));
+  await nb.click('#p-add'); await nb.waitForTimeout(100);
+  P.ok('Plan, Übung hinzufügen: „Übung wählen“ mit Fokus in der Suche, seine freien Übungen nach Gruppen (Arme, Beine, Sonstige)', await uwAuf() && await nb.evaluate(() => document.activeElement.id === 'uw-q') && (await deine19()) === '[Arme] Curls [Beine] Beinpresse [Sonstige] Seitheben', await deine19());
+  await nb.click('#uw-f [data-v="arme"]');
+  P.ok('Tipp auf „Arme“: seine Übungen der Gruppe', (await deine19()) === 'Curls' && (await text(nb, '#uw-f [aria-pressed="true"]')) === 'Arme', await deine19());
+  await nb.click('#uw-list [data-uw="ex"]'); await nb.waitForTimeout(150);
+  P.ok('gewählt: Curls steht im Plan, das Blatt ist zu', (await text(nb, '#p-items .prow b')) === 'Latzug | Bankdrücken | Curls' && !(await uwAuf()), await text(nb, '#p-items .prow b'));
+  await nb.click('#p-add'); await nb.waitForTimeout(100); await nb.fill('#uw-q', 'sei');
+  P.ok('beim Tippen: seine passende Übung zuerst, dann der Katalog', (await deine19()) === 'Seitheben' && (await text(nb, '#uw-list [data-uw="kat"]')).startsWith('Seitheben'), (await deine19()) + ' # ' + (await text(nb, '#uw-list [data-uw="kat"]')).slice(0, 60));
+  await nb.click('#uw-close'); await nb.waitForTimeout(150);
   await nb.click('#ps-close'); await nb.waitForTimeout(150); await nb.click('#ps-close'); await nb.waitForTimeout(200);   // der Plan ist geändert (Curls): Seit v122 warnt das erste Kreuz, das zweite verwirft
   await blattZu(nb); await nb.click('#v-training [data-k=\"start\"]'); await nb.waitForTimeout(300);
-  await nb.click('#l-tabs .addx');
-  P.ok('im Training: dieselbe Wahl nach Gruppen', (await wahl19('#l-pick')) === 'Arme Beine Sonstige # ', await wahl19('#l-pick'));
+  await nb.click('#l-tabs .addx'); await nb.waitForTimeout(100);
+  P.ok('im Training: dasselbe Blatt mit seinen freien Übungen nach Gruppen', await uwAuf() && (await text(nb, '#uw-title')) === 'Übung hinzufügen' && (await deine19()) === '[Arme] Curls [Beine] Beinpresse [Sonstige] Seitheben', await deine19());
+  await nb.click('#uw-close'); await nb.waitForTimeout(150);
   await nb.click('#l-tabs .lx-tab:has-text("Latzug")');
   /* Ein Satz (90×11), beenden. Im Rückblick stehen „Ändern“ und „Weiter trainieren“. Weiter: Der Satz ist abgehakt, die zwei fehlenden Sätze stehen offen dahinter (mit seinen Werten),
      Bankdrücken wie geplant (40×11, 40×11); die gespeicherte Einheit bleibt, bis er wieder beendet. */
@@ -1206,8 +1213,9 @@ lauf(async () => {
   await mv.click('#l-tabs .lx-tab:has-text("Bb")'); await mv.click('#l-items [data-la="menu"]');
   P.ok('… zurück zu Aa Bb Cc, im Menü keine Pfeile', (await ordM()) === 'abc' && !(await mv.$('#l-items .lx-pm [data-la="mv"]')), await ordM());
   await mv.click('#l-items .lx-pm [data-la="tausch"]');
-  P.ok('„Austauschen“ öffnet das Feld zum Tauschen', await mv.isVisible('#l-new') && (await mv.getAttribute('#l-new', 'placeholder')) === 'Tauschen gegen …');
-  await mv.fill('#l-new', 'Dd'); await mv.click('#l-new-add'); await mv.waitForTimeout(60);
+  await mv.waitForTimeout(100);
+  P.ok('„Austauschen“ öffnet „Übung wählen“ mit dem Titel „Austauschen“ (P1), ohne die Übungen, die schon dastehen', (await text(mv, '#uw-title')) === 'Austauschen' && await mv.evaluate(() => document.activeElement.id === 'uw-q') && !(await text(mv, '#uw-list [data-uw="ex"]')).includes('Aa'), await text(mv, '#uw-list [data-uw="ex"]'));
+  await mv.fill('#uw-q', 'Dd'); await mv.press('#uw-q', 'Enter'); await mv.waitForTimeout(150);
   const tausch = (await gespeichert(mv)).K.live.items[1];
   P.ok('getauscht: Dd an Platz zwei mit zwei Sätzen, nichts angehängt', (await reiterM()) === 'Aa Dd* Cc' && tausch.id === 'd' && tausch.sets.length === 2 && (await ordM()) === 'adc', (await reiterM()) + ' ' + (await ordM()));
   await zahlWahl(mv, '#l-r', '10'); await mv.click('.lt-r.act .chk'); await mv.waitForTimeout(60);

@@ -18,6 +18,8 @@
 ## Nachtsession 12./13.12. (läuft; sein Auftrag: Übungsliste, Plan-Generator, Progression, Deload, alles was fehlt, Design-Durchgang, am Ende /audit)
 - Rückweg: `main` = v282 (Commit 364ab49) ist der Stand auf seinem iPhone. Über Nacht geht nichts nach `main`; alles liegt auf `claude/beautiful-johnson-ersdvg`. Zurück: einfach nicht veröffentlichen, oder `index.html` aus 364ab49 wiederherstellen.
 - Morgen früh: Vorschau-Link mit Beispieldaten, Bericht, A/B/C für Geschmacksfragen; veröffentlicht wird erst auf sein Wort.
+- P1 Katalog und „Übung wählen“ (gebaut, Zweig): 213 Übungen im Code (`#katalog`), Blatt „Übung wählen“ mit Suche, Muskeln, Gerät überall, wo „Übung hinzufügen“ war (auch „Austauschen“), Blatt der Übung mit Muskeln/Gerät/Hinweis, „…“ → „Übung bearbeiten“ (Name, Gruppe mit Sonstige, Wiederholungen, Schritt, eigener Körper, Katalog, Löschen), Kraft nicht doppelt, Spalte kg ohne Gewicht weg, roter Knopf im Fuß (H1), hell gestapelte Blätter leichter (N10). Neue Reihe `tests/katalog.js` (69).
+- Für morgen (P1): Zeilen in „Übung wählen“ A (gebaut: Name, rechts Zahl oder „i“) / B (Gerätezeichen links) / C (zweizeilig mit Muskel und Gerät), Tafel im Arbeitsordner. Offen dazu: Zeitübungen (Plank, Wandsitzen …) sind ausgeblendet, bis Track. Zeit statt Wiederholungen kann; Bereich je Übung jetzt im Blatt „Übung bearbeiten“ (vorher nur über die Einstellungen für alle); Kurzhanteln mit Schritt 2 kg (Katalog) statt 2,5.
 
 ## v282 (12.12. abends)
 - Fehler behoben (sein Bildschirmfoto: blauer Rahmen um die Wolke): Die Wolke war eine section mit tabindex; Safari setzt beim Tippen darauf den Fokus und zeichnet den Rahmen. Jetzt ein echter Knopf wie alle anderen (Safari fokussiert Knöpfe beim Tippen nicht). Test in `alter.js`.

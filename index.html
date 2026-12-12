@@ -213,7 +213,6 @@ dialog:focus,dialog:focus-visible{outline:none}
 .empty .primary,.empty .ghost,.empty .duo{align-self:stretch}
 .empty .chips{justify-content:center;margin-top:4px}
 .chips{display:flex;flex-wrap:wrap}
-.pk-g{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
 .chip{border-radius:999px;font-weight:500}
 .chip[aria-pressed="true"]{border-color:var(--accent-line);font-weight:600}
 
@@ -230,8 +229,10 @@ dialog:focus,dialog:focus-visible{outline:none}
    Mit offener Tastatur (--kb) sitzen sie 8 px über ihr. */
 dialog{border:0;padding:0;margin:auto auto calc(var(--kb,0px) + 8px);width:calc(100% - 16px);max-width:464px;max-height:calc(92% - var(--kb,0px) - 8px);transition:margin-bottom .2s ease;background:var(--sheet-fest);color:var(--ink);overflow:auto}
 dialog::backdrop{background:rgba(3,5,12,.5);-webkit-backdrop-filter:blur(16px) saturate(1);backdrop-filter:blur(16px) saturate(1)}
+/* N10 (P1): ein zweites Blatt darüber legt hell nur noch einen Hauch Dunkel dazu, sonst würde der Grund fast dunkelgrau */
+@media (prefers-color-scheme:light){dialog.oben::backdrop{background:rgba(3,5,12,.16)}}
 @media (min-width:560px){dialog{margin:auto}}
-#form,#wform,#mform,#tform,#kform,#xform,#lform,#pform,#aform,#nform,#bform,#uform,#teform,#wpform{display:flex;flex-direction:column;gap:16px;padding:20px 16px 22px}
+#form,#wform,#mform,#tform,#kform,#xform,#lform,#pform,#aform,#nform,#bform,#uform,#teform,#wpform,#ubform{display:flex;flex-direction:column;gap:16px;padding:20px 16px 22px}
 .sh-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sh-head h2{margin:0;font-family:var(--display);letter-spacing:-.02em}
 .x{border-radius:50%;background:var(--fill);display:grid;place-items:center}
@@ -262,6 +263,42 @@ dialog{overscroll-behavior:contain}
 /* Fuß der langen Blätter (Einheit ändern, Plan bearbeiten; v122): „Speichern“ und die Meldung darüber bleiben beim Scrollen am unteren Rand des Blatts stehen, also auch über der Tastatur.
    Vorher lag „Speichern“ bis zu 1400 px unter dem Feld (seine Meldung: Dauer geändert, nichts gespeichert). Deckende Farbe des Blatts, oben weich auslaufend: Milchglas im Milchglas macht am iPhone Ärger. */
 .fuss{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;margin:-8px -16px -22px;padding:12px 15px 27px;background:var(--sheet-fest);border:1px solid var(--rand-l);border-top:0;border-radius:0 0 32px 32px}   /* v273: scharfe Kante, Blatt deckend wie bei festem Kopf; v275: bis an die Unterkante, trägt dort den Rand selbst wie der Kopf */
+.fuss[hidden]{display:none}
+.fuss .ghost{text-align:center}   /* Knöpfe im Fuß untereinander, alle mittig (P1: „Weiter trainieren“ über „Einheit löschen“) */
+.sh-knoepfe{flex:none;display:flex;align-items:center;gap:8px}
+.sh-knoepfe .x[hidden]{display:none}
+/* Übung wählen (P1): Kopf mit Suche und Filtern bleibt stehen, darunter die Liste; feste Höhe, damit das Blatt beim Tippen nicht springt */
+#uwsheet{height:calc(92% - var(--kb,0px) - 8px)}
+#uwsheet .es{min-height:100%}
+.es>.sh-head.uw-kopf{flex-direction:column;align-items:stretch;gap:10px}
+.uw-zeile{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.uw-such{position:relative;display:block}
+.uw-such svg{position:absolute;left:14px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--muted);pointer-events:none}
+.uw-such input{padding-left:40px}
+.uw-fz{display:flex;align-items:center;gap:2px;margin-right:-6px}
+.uw-f{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.uw-f::-webkit-scrollbar{display:none}
+.uw-f[hidden]{display:none}
+.uw-f .chip{flex:none}
+.uw-fz .uw-f{flex:1;min-width:0;margin-left:-15px;padding-left:15px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 20px),transparent)}
+#uw-g{margin:0 -15px;padding:0 15px}
+.uw-gb{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 8px;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--muted)}
+.uw-gb svg{width:11px;height:11px;transition:transform .2s}
+.uw-gb[aria-expanded="true"] svg{transform:rotate(180deg)}
+.uw-gb.an{color:var(--at)}
+#uw-list{display:flex;flex-direction:column;gap:10px}
+#uw-list .sec{margin:6px 2px -2px}
+.entries.uw-l .l>span,.entries.uw-l .irow .l>span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.uw-mehr .l>span{color:var(--at)}
+.uw-hk{flex:none;width:16px;height:16px;color:var(--at)}
+.uw-leer{text-align:center;padding:18px 0}
+/* Muskeln, Gerät, Hinweis aus dem Katalog im Blatt der Übung */
+.card.xk{gap:5px;padding:14px 16px}
+.xk p{margin:0}
+.xk-m{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}
+.xk-m span{font-weight:400;color:var(--muted)}
+.xk-g{font-size:13.5px;color:var(--muted)}
+.xk p.xk-t{margin-top:5px;padding-top:10px;border-top:.5px solid var(--line);font-size:14px;color:var(--mid);line-height:1.4}
 .err[hidden],.ghost[hidden]{display:none}
 
 .figs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
@@ -1284,8 +1321,6 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .lx-skz button::after{content:"";position:absolute;inset:-12px -8px}
 .lx-tab svg{width:11px;height:11px;margin-right:5px;vertical-align:-1px}
 .lx-tab.addx{padding:0;font-size:17px;line-height:1;color:var(--at)}
-#l-add{display:flex;flex-direction:column;gap:8px}
-#l-add[hidden]{display:none}
 .lx{display:flex;flex-direction:column;gap:10px}
 .lx h3{margin:0;font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
 .lt{display:flex;flex-direction:column;gap:3px}
@@ -1329,6 +1364,7 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 button.lastx{width:100%;border:0;font:inherit;color:inherit;text-align:left}
 button.lastx:active{background:var(--fill)}
 .lastx .lt-h,.lastx .lt-r{grid-template-columns:36px 1fr 1fr 1fr}
+.lastx .lt.okg .lt-h,.lastx .lt.okg .lt-r{grid-template-columns:36px 1fr 1fr}
 .lastx .lt-r{min-height:22px;font-size:13px;font-weight:500}
 
 .stepper[hidden]{display:none}
@@ -1519,9 +1555,9 @@ input[type="text"],input[type="number"],input[type="date"],input[type="month"],i
 
 /* Blätter mit Griff wie in iOS */
 dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-radius:3px;background:var(--fill);margin:8px auto 0}
-#form,#wform,#mform,#tform,#kform,#xform,#pform,#aform,#nform,#bform,#uform,#wpform{padding-top:10px}
+#form,#wform,#mform,#tform,#kform,#xform,#pform,#aform,#nform,#bform,#uform,#wpform,#ubform{padding-top:10px}
 .cs-top{padding-top:6px}
-@media (min-width:560px){dialog::before{display:none}#form,#wform,#mform,#tform,#kform,#xform,#pform,#aform,#nform,#bform,#uform,#wpform{padding-top:20px}}
+@media (min-width:560px){dialog::before{display:none}#form,#wform,#mform,#tform,#kform,#xform,#pform,#aform,#nform,#bform,#uform,#wpform,#ubform{padding-top:20px}}
 
 /* ---------- Entwurf „Aurora“: Bausteine ---------- */
 /* Drei Rundungen: Karten 24 px, kleine Kacheln 16 px, Knöpfe, Felder und Chips als Kapsel. Verläufe tragen nur drei Dinge: die Lichter hinter der Seite, die Hauptaktion und die Linien und Balken der Daten. */
@@ -2122,20 +2158,13 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     </div>
     <p class="note" id="k-uhr" hidden></p>
     <div id="k-items"></div>
-    <div class="fld">
-      <span id="lbl-k-add">Übung hinzufügen</span>
-      <div class="stepper">
-        <input id="k-new" name="exercise" type="text" maxlength="60" autocomplete="off" placeholder="Name der Übung" aria-label="Name der Übung">
-        <button type="button" id="k-new-add" aria-label="Übung hinzufügen">+</button>
-      </div>
-      <div class="chips" id="k-pick" role="group" aria-label="Passende Übungen" hidden></div>
-    </div>
+    <ul class="entries"><li><button type="button" class="two act" data-ka="add" id="k-add" aria-haspopup="dialog"><span class="l"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 7h11M7 1.5v11"/></svg><span>Übung hinzufügen</span></span></button></li></ul>
     <div class="fuss">
       <p class="err" id="k-err" role="alert" hidden></p>
       <button class="primary" type="submit" id="k-save">Speichern</button>
+      <button type="button" class="ghost" id="k-weiter" hidden>Weiter trainieren</button>
+      <button type="button" class="ghost danger" id="k-del" hidden>Einheit löschen</button>
     </div>
-    <button type="button" class="ghost" id="k-weiter" hidden>Weiter trainieren</button>
-    <button type="button" class="ghost danger" id="k-del" hidden>Einheit löschen</button>
   </form>
 </dialog>
 
@@ -2143,23 +2172,74 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
   <form id="xform" novalidate>
     <div class="sh-head">
       <h2 id="xs-title">Übung</h2>
-      <button type="button" class="x" id="xs-close" aria-label="Schließen">
+      <span class="sh-knoepfe">
+        <button type="button" class="x" id="xs-mehr" aria-label="Übung bearbeiten" aria-haspopup="dialog"><svg viewBox="0 0 18 5" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="2.5" r="2"/><circle cx="9" cy="2.5" r="2"/><circle cx="15.5" cy="2.5" r="2"/></svg></button>
+        <button type="button" class="x" id="xs-close" aria-label="Schließen">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+        </button>
+      </span>
+    </div>
+    <div id="x-stats"></div>
+    <div id="x-kat"></div>
+    <div id="x-recap"></div>
+    <div class="fuss" id="x-fuss" hidden>
+      <button class="primary" type="button" id="x-add">Hinzufügen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Übung wählen (Nacht 12./13.12., P1): eigenes Blatt über Plan, Training und Einheit; Kopf mit Suche und Filtern bleibt stehen -->
+<dialog tabindex="-1" id="uwsheet" aria-labelledby="uw-title">
+  <div class="es uw">
+    <div class="sh-head uw-kopf">
+      <div class="uw-zeile">
+        <h2 id="uw-title">Übung wählen</h2>
+        <button type="button" class="x" id="uw-close" aria-label="Schließen">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+        </button>
+      </div>
+      <label class="uw-such"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4L14 14"/></svg><input id="uw-q" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Suchen" aria-label="Übung suchen"></label>
+      <div class="uw-fz">
+        <div class="uw-f" id="uw-f" role="group" aria-label="Muskel"></div>
+        <button type="button" class="uw-gb" id="uw-gb" aria-expanded="false" aria-controls="uw-g">Gerät<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+      </div>
+      <div class="uw-f" id="uw-g" role="group" aria-label="Gerät" hidden></div>
+    </div>
+    <div id="uw-list"></div>
+  </div>
+</dialog>
+
+<!-- Übung bearbeiten (P1): aus dem Blatt der Übung über „…“; Bereich und Schritt je Übung, nicht im Training -->
+<dialog tabindex="-1" id="ubsheet" aria-labelledby="ub-title">
+  <form id="ubform" novalidate>
+    <div class="sh-head">
+      <h2 id="ub-title">Übung bearbeiten</h2>
+      <button type="button" class="x" id="ub-close" aria-label="Schließen">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
       </button>
     </div>
-    <div id="x-stats"></div>
-    <div id="x-recap"></div>
-    <label class="fld" for="x-name" id="x-name-fld">
+    <label class="fld" for="ub-name">
       <span>Name</span>
-      <input id="x-name" name="name" type="text" maxlength="60" autocomplete="off">
+      <input id="ub-name" name="name" type="text" maxlength="60" autocomplete="off">
     </label>
-    <div class="fld" id="x-grp-fld">
-      <span id="lbl-x-grp">Gruppe</span>
-      <div class="chips" id="x-grp" role="group" aria-labelledby="lbl-x-grp"></div>
+    <div class="fld">
+      <span id="lbl-ub-grp">Gruppe</span>
+      <div class="chips" id="ub-grp" role="group" aria-labelledby="lbl-ub-grp"></div>
     </div>
-    <p class="err" id="x-err" role="alert" hidden></p>
-    <button class="primary" type="submit" id="x-save">Speichern</button>
-    <button type="button" class="ghost danger" id="x-del">Übung löschen</button>
+    <div class="fld">
+      <span id="lbl-ub-wdh">Wiederholungen</span>
+      <div class="chips" id="ub-wdh" role="group" aria-labelledby="lbl-ub-wdh"></div>
+    </div>
+    <div class="fld">
+      <span id="lbl-ub-st">Schritt in kg</span>
+      <div class="chips" id="ub-st" role="group" aria-labelledby="lbl-ub-st"></div>
+    </div>
+    <ul class="entries" id="ub-mehr"></ul>
+    <div class="fuss">
+      <p class="err" id="ub-err" role="alert" hidden></p>
+      <button class="primary" type="submit" id="ub-save">Speichern</button>
+      <button type="button" class="ghost danger" id="ub-del">Übung löschen</button>
+    </div>
   </form>
 </dialog>
 
@@ -2173,13 +2253,6 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="lx-tabs" id="l-tabs" role="group" aria-label="Übungen"></div>
-    <div id="l-add" hidden>
-      <div class="stepper">
-        <input id="l-new" name="exercise" type="text" maxlength="60" autocomplete="off" placeholder="Name der Übung" aria-label="Name der Übung">
-        <button type="button" id="l-new-add" aria-label="Übung hinzufügen">+</button>
-      </div>
-      <div class="chips" id="l-pick" role="group" aria-label="Passende Übungen" hidden></div>
-    </div>
     <div id="l-items"></div>
     <div class="l-fuss">
       <p class="err" id="l-err" role="alert" hidden></p>
@@ -2239,19 +2312,12 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       <input id="p-name" name="name" type="text" maxlength="40" autocomplete="off" placeholder="z. B. Torso">
     </label>
     <div id="p-items"></div>
-    <div class="fld">
-      <span id="lbl-p-add">Übung hinzufügen</span>
-      <div class="stepper">
-        <input id="p-new" name="exercise" type="text" maxlength="60" autocomplete="off" placeholder="Name der Übung" aria-label="Name der Übung">
-        <button type="button" id="p-new-add" aria-label="Übung hinzufügen">+</button>
-      </div>
-      <div class="chips" id="p-pick" role="group" aria-label="Passende Übungen" hidden></div>
-    </div>
+    <ul class="entries"><li><button type="button" class="two act" data-pa="add" id="p-add" aria-haspopup="dialog"><span class="l"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 7h11M7 1.5v11"/></svg><span>Übung hinzufügen</span></span></button></li></ul>
     <div class="fuss">
       <p class="err" id="p-err" role="alert" hidden></p>
       <button class="primary" type="submit" id="p-save">Speichern</button>
+      <button type="button" class="ghost danger" id="p-del" hidden>Aus dem Plan löschen</button>
     </div>
-    <button type="button" class="ghost danger" id="p-del" hidden>Aus dem Plan löschen</button>
   </form>
 </dialog>
 
@@ -2343,6 +2409,223 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <input type="file" id="bk-file" accept="application/json,.json,.csv,text/csv,text/comma-separated-values" hidden>
 
 <script type="application/json" id="start-gym" data-stand="2026-11-20">{"ex":{"ap1":{"n":"Beinbeugen im Sitzen"},"ap2":{"n":"Beinpresse"},"ap3":{"n":"Dips","bw":1},"ap4":{"n":"Curls Langhantel"},"ap5":{"n":"Trizepsdrücken über dem Kopf"},"ap6":{"n":"Hammer Curls"},"ap7":{"n":"Wadenheben im Stehen"},"ap8":{"n":"Klimmzüge weit mit Obergriff","bw":1},"ap9":{"n":"Schräge Brustpresse"},"ap10":{"n":"Rudern mit Brustauflage weit"},"ap11":{"n":"Butterfly weit"},"ap12":{"n":"Rudern von oben mit Brustauflage"},"ap13":{"n":"Latzug weit mit Obergriff"},"ap14":{"n":"Bankdrücken"},"ap15":{"n":"T-Bar Rudern mit Brustauflage weit"}},"log":{},"plans":{"app1":{"n":"Torso A","items":[{"id":"ap8","sets":4},{"id":"ap9","sets":4},{"id":"ap10","sets":3},{"id":"ap11","sets":3},{"id":"ap12","sets":3}],"o":1},"app2":{"n":"Extremitäten","items":[{"id":"ap1","sets":4},{"id":"ap2","sets":4},{"id":"ap3","sets":3},{"id":"ap4","sets":3},{"id":"ap5","sets":3},{"id":"ap6","sets":3},{"id":"ap7","sets":3}],"o":2},"app3":{"n":"Torso B","items":[{"id":"ap13","sets":4},{"id":"ap14","sets":4},{"id":"ap15","sets":3},{"id":"ap11","sets":3},{"id":"ap12","sets":3}],"o":3}},"meta":{}}</script>
+<!-- Übungskatalog (Nacht 12./13.12., P1): fest im Code, nicht in den Daten; Kennungen bleiben für immer (ex.c). Zeilenformat siehe erste Zeile, gelesen von katalog(). -->
+<script type="text/plain" id="katalog" data-stand="2026-12-13">
+# id|Name|englisch|Hauptmuskeln|Nebenmuskeln|Gruppe r/b/a/l/-|Gerät|v Verbund, i Isolation|Muster|Bereich (sek: Sekunden)|Hinweis|bw uni sek top s=Schritt alt=Ersatz
+bankdruecken|Bankdrücken|Barbell Bench Press|brust|trizeps,schulter_vorne|b|langhantel|v|dh|6-10|Schulterblätter zusammen, Füße fest; Stange kontrolliert zur unteren Brust.|top s=2.5 alt=bank_kh,brustpresse,bank_mp,liegestuetze
+bank_kh|Bankdrücken Kurzhantel|Dumbbell Bench Press|brust|trizeps,schulter_vorne|b|kurzhantel|v|dh|8-12|Hanteln tief neben die Brust senken, oben nicht zusammenschlagen.|top s=2 alt=bankdruecken,brustpresse,bodendruecken_kh
+bank_mp|Bankdrücken Multipresse|Smith Machine Bench Press|brust|trizeps,schulter_vorne|b|smith|v|dh|8-12|Bank so stellen, dass die Stange die untere Brust trifft.|s=2.5 alt=bankdruecken,bank_kh,brustpresse
+bodendruecken_kh|Bodendrücken Kurzhantel|Dumbbell Floor Press|brust|trizeps,schulter_vorne|b|kurzhantel|v|dh|8-12|Im Liegen drücken, Oberarme kurz am Boden ablegen; geht ohne Bank.|s=2 alt=bank_kh,liegestuetze,bankdruecken
+schraegbank|Schrägbankdrücken|Incline Barbell Bench Press|brust,schulter_vorne|trizeps|b|langhantel|v|dh|6-10|Bank auf 30 Grad, Stange zur oberen Brust; Schultern unten halten.|top s=2.5 alt=schraegbank_kh,brustpresse_schraeg,schraegbank_mp
+schraegbank_kh|Schrägbankdrücken Kurzhantel|Incline Dumbbell Press|brust,schulter_vorne|trizeps|b|kurzhantel|v|dh|8-12|Bank 30 Grad, Ellbogen leicht zum Körper, tief in die Dehnung.|top s=2 alt=schraegbank,brustpresse_schraeg,liegestuetze_fuesse
+schraegbank_mp|Schrägbankdrücken Multipresse|Smith Machine Incline Press|brust,schulter_vorne|trizeps|b|smith|v|dh|8-12|Bank 30 Grad, Stange zur oberen Brust, gleichmäßig ab und auf.|s=2.5 alt=schraegbank,schraegbank_kh,brustpresse_schraeg
+negativbank|Negativbankdrücken|Decline Barbell Bench Press|brust|trizeps,schulter_vorne|b|langhantel|v|dh|6-10|Beine fest eingehakt, Stange zur unteren Brust; nur mit Sicherung.|s=2.5 alt=negativbank_kh,brustpresse_neg,dips_vor
+negativbank_kh|Negativbankdrücken Kurzhantel|Decline Dumbbell Press|brust|trizeps,schulter_vorne|b|kurzhantel|v|dh|8-12|Leicht abwärts geneigt, Hanteln tief und kontrolliert senken.|s=2 alt=negativbank,brustpresse_neg,dips_vor
+brustpresse|Brustpresse|Machine Chest Press|brust|trizeps,schulter_vorne|b|maschine|v|dh|8-12|Griffe auf Brusthöhe, Schulterblätter am Polster, nicht ganz durchstrecken.|top s=5 alt=bank_kh,bank_mp,brustdruecken_kabel
+brustpresse_schraeg|Schräge Brustpresse|Incline Machine Chest Press|brust,schulter_vorne|trizeps|b|maschine|v|dh|8-12|Sitz so einstellen, dass die Griffe auf Höhe der oberen Brust starten.|top s=5 alt=schraegbank_kh,schraegbank_mp,schraegbank
+brustpresse_neg|Negative Brustpresse|Decline Machine Chest Press|brust|trizeps|b|maschine|v|dh|8-12|Nach vorn unten drücken, Brust hoch, Schultern tief.|s=5 alt=negativbank,dips_vor,brustpresse
+brustdruecken_kabel|Brustdrücken Kabel stehend|Standing Cable Chest Press|brust|trizeps,schulter_vorne,bauch|b|kabel|v|dh|10-15|Ausfallschritt zwischen den Rollen, Griffe vor der Brust zusammendrücken.|s=2.5 alt=brustpresse,bank_kh,liegestuetze
+butterfly|Butterfly|Pec Deck|brust|schulter_vorne|b|maschine|i|i|10-15|Ellbogen leicht gebeugt, vor der Brust zusammen, langsam weit öffnen.|top s=5 alt=fliegende_kabel,butterfly_weit,fliegende_kh
+butterfly_weit|Butterfly weit|Pec Deck Wide Grip|brust|schulter_vorne|b|maschine|i|i|10-15|Griffe weit außen fassen, Arme fast gestreckt, Dehnung bewusst halten.|s=5 alt=butterfly,fliegende_kabel,fliegende_kh
+fliegende_kh|Fliegende Kurzhantel|Dumbbell Fly|brust|schulter_vorne|b|kurzhantel|i|i|10-15|Arme leicht gebeugt im Bogen öffnen, nur so tief, wie die Schulter mag.|s=2 alt=butterfly,fliegende_kabel,fliegende_kabel_oben
+fliegende_kh_schraeg|Fliegende Kurzhantel schräg|Incline Dumbbell Fly|brust,schulter_vorne||b|kurzhantel|i|i|10-15|Bank 30 Grad, weiter Bogen, oben Spannung halten statt ablegen.|s=2 alt=fliegende_kabel_unten,butterfly,fliegende_kh
+fliegende_kabel|Fliegende Kabel|Cable Fly|brust|schulter_vorne|b|kabel|i|i|10-15|Rollen auf Schulterhöhe, Arme im Bogen vor der Brust zusammenführen.|top s=2.5 alt=butterfly,fliegende_kh,fliegende_kabel_oben
+fliegende_kabel_unten|Fliegende Kabel von unten|Low-to-High Cable Fly|brust,schulter_vorne||b|kabel|i|i|10-15|Rollen unten, Hände schräg nach oben vor das Gesicht führen.|s=2.5 alt=fliegende_kh_schraeg,butterfly,fliegende_kabel
+fliegende_kabel_oben|Fliegende Kabel von oben|High-to-Low Cable Fly|brust|schulter_vorne|b|kabel|i|i|10-15|Rollen oben, Hände nach unten vor der Hüfte zusammenführen.|s=2.5 alt=butterfly,fliegende_kabel,fliegende_kh
+liegestuetze|Liegestütze|Push-up|brust|trizeps,schulter_vorne,bauch|b|koerper|v|dh|10-15|Körper eine Linie, Brust bis knapp über den Boden, Ellbogen leicht an.|bw top s=2.5 alt=liegestuetze_haende,liegestuetze_fuesse,bank_kh
+liegestuetze_haende|Liegestütze Hände erhöht|Incline Push-up|brust|trizeps,schulter_vorne|b|koerper|v|dh|12-20|Hände auf Bank oder Kasten; je höher, desto leichter.|bw s=2.5 alt=liegestuetze,brustpresse,bank_kh
+liegestuetze_fuesse|Liegestütze Füße erhöht|Decline Push-up|brust,schulter_vorne|trizeps|b|koerper|v|dh|8-12|Füße auf die Bank, Hüfte nicht durchhängen lassen.|bw s=2.5 alt=liegestuetze,schraegbank_kh,brustpresse_schraeg
+dips_vor|Dips vorgebeugt|Chest Dip|brust,trizeps|schulter_vorne|b|koerper|v|dh|6-10|Oberkörper nach vorn, Ellbogen leicht aus, unten kurz die Dehnung spüren.|bw s=2.5 alt=dips,negativbank,brustpresse_neg
+pullover_kh|Pullover Kurzhantel|Dumbbell Pullover|lat,brust|trizeps|r|kurzhantel|i|i|10-15|Quer auf der Bank, Hantel mit fast gestreckten Armen hinter den Kopf.|s=2 alt=pullover_kabel,pullover_maschine
+klimmzuege|Klimmzüge|Pull-up|lat|bizeps,ruecken_oben|r|koerper|v|zv|6-10|Schulterbreit im Obergriff, Brust zur Stange, unten ganz aushängen.|bw top s=2.5 alt=klimmzuege_weit,latzug_weit,latzug_maschine
+klimmzuege_weit|Klimmzüge weit mit Obergriff|Wide-Grip Pull-up|lat|ruecken_oben,bizeps|r|koerper|v|zv|6-10|Griff deutlich weiter als schulterbreit, Ellbogen nach unten außen ziehen.|bw s=2.5 alt=klimmzuege,latzug_weit,latzug_maschine
+klimmzuege_ug|Klimmzüge mit Untergriff|Chin-up|lat,bizeps|ruecken_oben|r|koerper|v|zv|6-10|Schulterbreit im Untergriff, Kinn über die Stange, langsam ab.|bw s=2.5 alt=latzug_ug,klimmzuege,latzug_maschine
+klimmzuege_neutral|Klimmzüge neutral|Neutral-Grip Pull-up|lat|bizeps,ruecken_oben|r|koerper|v|zv|6-10|Handflächen zueinander, Ellbogen eng an den Körper ziehen.|bw s=2.5 alt=latzug_eng,klimmzuege,latzug_maschine
+klimmzuege_neg|Klimmzüge negativ|Negative Pull-up|lat|bizeps,ruecken_oben|r|koerper|v|zv|3-6|Oben starten und drei bis fünf Sekunden langsam herablassen.|bw s=2.5 alt=klimmzuege,latzug_weit,latzug_maschine
+latzug_weit|Latzug weit mit Obergriff|Wide-Grip Lat Pulldown|lat|ruecken_oben,bizeps|r|kabel|v|zv|8-12|Stange zur oberen Brust, Oberkörper leicht zurück, Schultern tief.|top s=5 alt=latzug_eng,klimmzuege,latzug_maschine
+latzug_eng|Latzug eng|Close-Grip Lat Pulldown|lat|bizeps,ruecken_oben|r|kabel|v|zv|8-12|Enger Griff, Ellbogen dicht am Körper Richtung Hüfte ziehen.|top s=5 alt=latzug_weit,klimmzuege,latzug_maschine
+latzug_ug|Latzug mit Untergriff|Reverse-Grip Lat Pulldown|lat,bizeps|ruecken_oben|r|kabel|v|zv|8-12|Schulterbreiter Untergriff, Stange zur Brust, Ellbogen nach unten.|s=5 alt=klimmzuege_ug,latzug_weit,latzug_maschine
+latzug_einarmig|Latzug einarmig|Single-Arm Lat Pulldown|lat|bizeps|r|kabel|v|zv|10-15|Seitlich zum Turm, Ellbogen in einem Bogen zur Hüfte führen.|uni s=2.5 alt=latzug_eng,latzug_maschine,rudern_kh
+latzug_maschine|Latzug Maschine|Machine Lat Pulldown|lat|ruecken_oben,bizeps|r|maschine|v|zv|8-12|Oberschenkel fest unter dem Polster, Griffe zur Brust ziehen.|s=5 alt=latzug_weit,latzug_eng,rudern_oben_brust
+rudern_oben_brust|Rudern von oben mit Brustauflage|Chest-Supported High Row|lat,ruecken_oben|bizeps,schulter_hinten|r|maschine|v|zv|8-12|Schräg von oben nach hinten unten ziehen, Brust bleibt am Polster.|s=5 alt=latzug_maschine,latzug_weit,rudern_brust_eng
+pullover_kabel|Pullover Kabel|Straight-Arm Pulldown|lat|trizeps|r|kabel|i|i|10-15|Arme fast gestreckt, Stange im Bogen bis zu den Oberschenkeln.|s=2.5 alt=pullover_maschine,pullover_kh,latzug_weit
+pullover_maschine|Pullover Maschine|Machine Pullover|lat|brust,trizeps|r|maschine|i|i|10-15|Ellbogen auf die Polster, im Bogen nach vorn unten drücken.|s=5 alt=pullover_kabel,pullover_kh
+rudern_lh|Rudern Langhantel|Barbell Row|ruecken_oben,lat|schulter_hinten,bizeps,unterer_ruecken|r|langhantel|v|zh|6-10|Oberkörper weit vorgebeugt, Rücken gerade, Stange zum Bauchnabel.|top s=2.5 alt=rudern_kh_vor,tbar,rudern_kabel
+rudern_lh_ug|Rudern Langhantel Untergriff|Underhand Barbell Row|lat,ruecken_oben|bizeps,unterer_ruecken|r|langhantel|v|zh|6-10|Untergriff, Ellbogen eng, Stange zum Unterbauch ziehen.|s=2.5 alt=rudern_lh,rudern_brust_eng,rudern_kabel
+pendlay|Pendlay Rudern|Pendlay Row|ruecken_oben,lat|schulter_hinten,unterer_ruecken|r|langhantel|v|zh|5-8|Jede Wiederholung vom Boden, Rücken waagerecht, zügig hochziehen.|s=2.5 alt=rudern_lh,tbar,rudern_kh_vor
+rudern_liegend|Rudern liegend Langhantel|Seal Row|ruecken_oben,lat|schulter_hinten,bizeps|r|langhantel|v|zh|8-12|Bäuchlings auf hoher Bank, Stange ohne Schwung zur Bank ziehen.|s=2.5 alt=rudern_kh_brust,tbar_brust_weit,rudern_lh
+rudern_kh|Rudern Kurzhantel einarmig|One-Arm Dumbbell Row|lat,ruecken_oben|bizeps,schulter_hinten|r|kurzhantel|v|zh|8-12|Knie und Hand auf der Bank, Hantel Richtung Hüfte ziehen.|uni top s=2 alt=rudern_maschine_einarmig,rudern_kabel_einarmig,rudern_lh_ug
+rudern_kh_vor|Rudern Kurzhantel vorgebeugt|Bent-Over Dumbbell Row|ruecken_oben,lat|bizeps,unterer_ruecken|r|kurzhantel|v|zh|8-12|Beidarmig, Rücken gerade vorgebeugt, Ellbogen nah am Körper.|s=2 alt=rudern_lh,rudern_kabel,rudern_kh_brust
+rudern_kh_brust|Rudern Kurzhantel mit Brustauflage|Chest-Supported Dumbbell Row|ruecken_oben,lat|schulter_hinten,bizeps|r|kurzhantel|v|zh|8-12|Brust auf die Schrägbank, Hanteln ohne Schwung hochziehen.|s=2 alt=rudern_liegend,rudern_brust_weit,rudern_kabel
+rudern_brust_weit|Rudern mit Brustauflage weit|Wide-Grip Chest-Supported Row|ruecken_oben|lat,schulter_hinten,bizeps|r|maschine|v|zh|8-12|Weite Griffe, Ellbogen seitlich nach hinten, Schulterblätter zusammen.|top s=5 alt=tbar_brust_weit,rudern_kabel_weit,rudern_kh_brust,rudern_lh
+rudern_brust_eng|Rudern mit Brustauflage eng|Close-Grip Chest-Supported Row|lat,ruecken_oben|bizeps|r|maschine|v|zh|8-12|Enge Griffe, Ellbogen dicht am Körper Richtung Hüfte.|s=5 alt=rudern_kabel,rudern_kh,rudern_brust_weit
+rudern_maschine_einarmig|Rudern Maschine einarmig|Single-Arm Machine Row|lat,ruecken_oben|bizeps|r|maschine|v|zh|8-12|Brust am Polster, eine Seite ziehen, die andere Hand stützt.|uni s=2.5 alt=rudern_kh,rudern_kabel_einarmig,rudern_brust_eng
+tbar|T-Bar Rudern|T-Bar Row|ruecken_oben,lat|unterer_ruecken,bizeps|r|langhantel|v|zh|6-10|Stange in der Ecke, Griff unter der Brust, Rücken bleibt gerade.|s=2.5 alt=rudern_lh,tbar_brust_weit,rudern_kabel
+tbar_brust_weit|T-Bar Rudern mit Brustauflage weit|Wide-Grip Chest-Supported T-Bar Row|ruecken_oben,lat|schulter_hinten,bizeps|r|maschine|v|zh|8-12|Weiter Griff, Brust am Polster, oben kurz zusammendrücken.|s=5 alt=rudern_brust_weit,tbar,rudern_kh_brust,rudern_kabel_weit
+rudern_kabel|Rudern Kabel sitzend|Seated Cable Row|ruecken_oben,lat|bizeps,schulter_hinten|r|kabel|v|zh|8-12|Aufrecht sitzen, Griff zum Bauch, Schultern nicht nach vorn ziehen lassen.|top s=5 alt=rudern_brust_eng,rudern_kh,rudern_lh
+rudern_kabel_weit|Rudern Kabel sitzend weit|Wide-Grip Seated Cable Row|ruecken_oben|schulter_hinten,lat|r|kabel|v|zh|8-12|Breite Stange, Ellbogen seitlich, zur unteren Brust ziehen.|s=5 alt=rudern_brust_weit,rudern_lh,rudern_kabel
+rudern_kabel_einarmig|Rudern Kabel einarmig|Single-Arm Cable Row|lat,ruecken_oben|bizeps|r|kabel|v|zh|10-15|Eine Hand, leicht mitdrehen, Ellbogen nah am Körper nach hinten.|uni s=2.5 alt=rudern_kh,rudern_maschine_einarmig,latzug_einarmig
+rudern_mp|Rudern Multipresse|Smith Machine Row|ruecken_oben,lat|bizeps,unterer_ruecken|r|smith|v|zh|8-12|Vorgebeugt mit geradem Rücken, Stange zum Bauchnabel ziehen.|s=2.5 alt=rudern_lh,rudern_kabel,rudern_kh_vor
+rudern_hang|Rudern im Hang|Inverted Row|ruecken_oben,lat|bizeps,schulter_hinten|r|koerper|v|zh|8-12|Unter einer Stange, Körper gerade, Brust zur Stange ziehen.|bw s=2.5 alt=rudern_band,rudern_kh,rudern_kabel
+rudern_band|Rudern Band|Band Row|ruecken_oben,lat|bizeps|r|band|v|zh|15-20|Band vorn fixieren, Ellbogen nach hinten, Schulterblätter zusammen.|s=0 alt=rudern_hang,rudern_kh,rudern_kabel
+muscle_up|Muscle-up|Muscle-Up|lat,trizeps|brust,bizeps|r|koerper|v|zv|3-6|Aus dem Hang explosiv über die Stange ziehen und oben in den Stütz drücken.|bw s=2.5 alt=klimmzuege,klimmzuege_ug,dips
+rack_pulls|Rack Pulls|Rack Pull|ruecken_oben,unterer_ruecken|gesaess,nacken,unterarm|r|langhantel|v|hb|5-8|Stange auf Kniehöhe ablegen, mit geradem Rücken aufrichten.|s=2.5 alt=kreuzheben,kreuzheben_trap,rudern_lh
+face_pulls|Face Pulls|Face Pull|schulter_hinten,ruecken_oben|nacken|r|kabel|i|i|12-20|Seil auf Gesichtshöhe ziehen, Hände nach außen, Ellbogen hoch.|top s=2.5 alt=face_pulls_band,butterfly_reverse,band_pull_apart
+face_pulls_band|Face Pulls Band|Band Face Pull|schulter_hinten,ruecken_oben||r|band|i|i|15-20|Band auf Augenhöhe, zum Gesicht ziehen und die Hände auseinander.|s=0 alt=band_pull_apart,face_pulls,butterfly_reverse
+butterfly_reverse|Butterfly Reverse|Reverse Pec Deck|schulter_hinten|ruecken_oben|r|maschine|i|i|12-20|Brust ans Polster, Arme leicht gebeugt weit nach hinten führen.|top s=2.5 alt=butterfly_reverse_kabel,seitheben_vor,face_pulls
+butterfly_reverse_kabel|Butterfly Reverse Kabel|Cable Reverse Fly|schulter_hinten|ruecken_oben|r|kabel|i|i|12-20|Kabel überkreuzt greifen, Arme auf Schulterhöhe auseinanderziehen.|s=2.5 alt=butterfly_reverse,seitheben_vor,face_pulls
+seitheben_vor|Seitheben vorgebeugt|Bent-Over Lateral Raise|schulter_hinten|ruecken_oben|r|kurzhantel|i|i|12-20|Weit vorgebeugt, Hanteln mit leicht gebeugten Armen seitlich heben.|s=2 alt=butterfly_reverse,butterfly_reverse_kabel,face_pulls
+band_pull_apart|Band Pull-Aparts|Band Pull-Apart|schulter_hinten,ruecken_oben||r|band|i|i|15-20|Band vor der Brust mit gestreckten Armen auseinanderziehen.|s=0 alt=face_pulls_band,face_pulls,butterfly_reverse
+hyperextension|Hyperextensions|Back Extension|unterer_ruecken,gesaess|beinbeuger|r|koerper|i|hb|10-15|Hüfte am Polster, mit geradem Rücken absenken und bis zur Linie heben.|top s=2.5 alt=rueckenstrecker_maschine,kreuzheben_rum,superman
+rueckenstrecker_maschine|Rückenstrecker Maschine|Back Extension Machine|unterer_ruecken|gesaess|r|maschine|i|i|10-15|Langsam nach hinten strecken, nicht ins Hohlkreuz überstrecken.|s=5 alt=hyperextension,superman,good_mornings
+superman|Superman|Superman|unterer_ruecken|gesaess,schulter_hinten|r|koerper|i|i|12-20|Bäuchlings Arme und Beine gleichzeitig leicht anheben, kurz halten.|s=2.5 alt=hyperextension,rueckenstrecker_maschine
+shrugs_lh|Shrugs Langhantel|Barbell Shrug|nacken|unterarm|-|langhantel|i|i|10-15|Schultern gerade nach oben ziehen, kurz halten, nicht kreisen.|s=2.5 alt=shrugs_kh,shrugs_mp,nackenmaschine
+shrugs_kh|Shrugs Kurzhantel|Dumbbell Shrug|nacken|unterarm|-|kurzhantel|i|i|10-15|Hanteln seitlich, Schultern zu den Ohren, langsam ab.|top s=2 alt=shrugs_lh,nackenmaschine,shrugs_mp
+shrugs_mp|Shrugs Multipresse|Smith Machine Shrug|nacken|unterarm|-|smith|i|i|10-15|Stange vor dem Körper, nur die Schultern heben.|s=2.5 alt=shrugs_kh,shrugs_lh,nackenmaschine
+nackenmaschine|Nackenmaschine|Neck Machine|nacken||-|maschine|i|i|12-20|Kleine Last, langsam und ohne Ruck in jede Richtung.|s=2.5 alt=shrugs_kh,shrugs_lh,shrugs_mp
+schulter_lh|Schulterdrücken Langhantel|Overhead Press|schulter_vorne|trizeps,schulter_seite|-|langhantel|v|dv|6-10|Stehend, Po und Bauch fest, Stange gerade über den Kopf drücken.|top s=2.5 alt=schulter_kh,schulter_maschine,schulter_mp
+schulter_kh|Schulterdrücken Kurzhantel|Dumbbell Shoulder Press|schulter_vorne|trizeps,schulter_seite|-|kurzhantel|v|dv|8-12|Sitzend mit Lehne, Hanteln von Ohrhöhe nach oben drücken.|top s=2 alt=schulter_lh,schulter_maschine,schulter_kb
+schulter_maschine|Schulterdrücken Maschine|Machine Shoulder Press|schulter_vorne|trizeps,schulter_seite|-|maschine|v|dv|8-12|Griffe auf Schulterhöhe, nach oben drücken, Rücken am Polster.|top s=2.5 alt=schulter_kh,schulter_mp,schulter_lh
+schulter_mp|Schulterdrücken Multipresse|Smith Machine Shoulder Press|schulter_vorne|trizeps,schulter_seite|-|smith|v|dv|8-12|Bank fast senkrecht, Stange vor dem Gesicht bis Kinnhöhe senken.|s=2.5 alt=schulter_lh,schulter_kh,schulter_maschine
+schulter_kb|Schulterdrücken Kettlebell|Kettlebell Press|schulter_vorne|trizeps,bauch|-|kettlebell|v|dv|8-12|Kugel liegt am Unterarm, einarmig gerade nach oben drücken.|uni s=4 alt=schulter_kh,arnold,landmine_press
+arnold|Arnold Press|Arnold Press|schulter_vorne,schulter_seite|trizeps|-|kurzhantel|v|dv|8-12|Handflächen zu dir starten, beim Drücken nach außen drehen.|s=2 alt=schulter_kh,schulter_maschine,schulter_mp
+push_press|Push Press|Push Press|schulter_vorne|trizeps,quadrizeps,gesaess|-|langhantel|v|dv|5-8|Kurz in die Knie, mit Schwung aus den Beinen über den Kopf drücken.|s=2.5 alt=schulter_lh,schulter_kh,schulter_maschine
+landmine_press|Landmine Press|Landmine Press|schulter_vorne,brust|trizeps|-|langhantel|v|dv|8-12|Stangenende einarmig schräg nach vorn oben drücken; schont die Schulter.|uni s=2.5 alt=schulter_kh,schraegbank_kh,schulter_maschine
+pike_pushups|Pike Push-ups|Pike Push-up|schulter_vorne|trizeps|-|koerper|v|dv|8-12|Hüfte hoch wie ein Dach, Kopf zwischen die Hände senken.|bw s=2.5 alt=handstand_pushups,schulter_kh,liegestuetze_fuesse
+handstand_pushups|Handstand Push-ups|Handstand Push-up|schulter_vorne|trizeps,nacken|-|koerper|v|dv|5-8|Im Handstand an der Wand, Kopf kontrolliert zum Boden senken.|bw s=2.5 alt=pike_pushups,schulter_lh,schulter_kh
+seitheben_kh|Seitheben Kurzhantel|Dumbbell Lateral Raise|schulter_seite||-|kurzhantel|i|i|12-20|Arme leicht gebeugt bis Schulterhöhe heben, ohne Schwung.|top s=2 alt=seitheben_kabel,seitheben_maschine,aufrechtes_rudern
+seitheben_kabel|Seitheben Kabel|Cable Lateral Raise|schulter_seite||-|kabel|i|i|12-20|Rolle unten, Arm vor dem Körper vorbei seitlich bis Schulterhöhe.|uni top s=2.5 alt=seitheben_kh,seitheben_maschine,aufrechtes_rudern
+seitheben_maschine|Seitheben Maschine|Machine Lateral Raise|schulter_seite||-|maschine|i|i|12-20|Polster an den Oberarmen, Ellbogen führen nach außen oben.|s=2.5 alt=seitheben_kh,seitheben_kabel,aufrechtes_rudern
+seitheben_band|Seitheben Band|Band Lateral Raise|schulter_seite||-|band|i|i|15-20|Band unter den Füßen, Arme seitlich bis Schulterhöhe heben.|s=0 alt=seitheben_kh,seitheben_kabel,seitheben_maschine
+aufrechtes_rudern|Aufrechtes Rudern|Upright Row|schulter_seite|nacken|-|langhantel|i|i|10-15|Weiter Griff, Ellbogen führen, nur bis Brusthöhe ziehen.|s=2.5 alt=seitheben_kh,aufrechtes_rudern_kabel,seitheben_maschine
+aufrechtes_rudern_kabel|Aufrechtes Rudern Kabel|Cable Upright Row|schulter_seite|nacken|-|kabel|i|i|12-20|Stange an der unteren Rolle, Ellbogen breit bis Brusthöhe ziehen.|s=2.5 alt=seitheben_kh,aufrechtes_rudern,seitheben_kabel
+frontheben_kh|Frontheben Kurzhantel|Dumbbell Front Raise|schulter_vorne||-|kurzhantel|i|i|10-15|Arme fast gestreckt nach vorn bis Augenhöhe, ohne Schwung.|s=2 alt=frontheben_kabel,frontheben_scheibe,schulter_lh
+frontheben_kabel|Frontheben Kabel|Cable Front Raise|schulter_vorne||-|kabel|i|i|10-15|Rücken zur Rolle, Griff zwischen den Beinen nach vorn oben.|s=2.5 alt=frontheben_kh,frontheben_scheibe,schulter_lh
+frontheben_scheibe|Frontheben Scheibe|Plate Front Raise|schulter_vorne||-|sonst|i|i|10-15|Scheibe seitlich greifen und mit fast gestreckten Armen heben.|s=5 alt=frontheben_kh,frontheben_kabel,schulter_lh
+aussenrotation_kabel|Außenrotation Kabel|Cable External Rotation|schulter_hinten||-|kabel|i|i|12-20|Ellbogen am Körper, Unterarm nach außen drehen; leichte Last.|uni s=2.5 alt=aussenrotation_band,face_pulls,butterfly_reverse
+aussenrotation_band|Außenrotation Band|Band External Rotation|schulter_hinten||-|band|i|i|15-20|Ellbogen an der Seite, Band langsam nach außen drehen.|uni s=0 alt=aussenrotation_kabel,face_pulls_band,band_pull_apart
+curls_lh|Curls Langhantel|Barbell Curl|bizeps|unterarm|a|langhantel|i|i|8-12|Ellbogen am Körper, ohne Schwung hoch, langsam ablassen.|top s=2.5 alt=curls_sz,curls_kh,curls_kabel
+curls_sz|Curls SZ|EZ-Bar Curl|bizeps|unterarm|a|sz|i|i|8-12|Schräge Griffe schonen die Handgelenke; Oberarme bleiben ruhig.|top s=2.5 alt=curls_lh,curls_kh,curls_kabel
+curls_kh|Curls Kurzhantel|Dumbbell Curl|bizeps|unterarm|a|kurzhantel|i|i|8-12|Handfläche dreht beim Heben nach oben, beidseitig oder abwechselnd.|top s=2 alt=curls_lh,curls_kabel,curls_schraegbank
+curls_schraegbank|Curls Schrägbank|Incline Dumbbell Curl|bizeps||a|kurzhantel|i|i|10-15|Bank 45 Grad, Arme hängen hinter dem Körper: viel Dehnung.|s=2 alt=curls_kabel_hinten,curls_kh,curls_sz
+hammer_curls|Hammer Curls|Hammer Curl|bizeps,unterarm||a|kurzhantel|i|i|8-12|Daumen zeigt nach oben, Ellbogen fest an der Seite.|top s=2 alt=hammer_curls_kabel,curls_kh,curls_obergriff
+hammer_curls_kabel|Hammer Curls Kabel|Cable Rope Hammer Curl|bizeps,unterarm||a|kabel|i|i|10-15|Seil an der unteren Rolle, Daumen oben, Ellbogen ruhig.|s=2.5 alt=hammer_curls,curls_obergriff,curls_kabel
+konzentrationscurls|Konzentrationscurls|Concentration Curl|bizeps||a|kurzhantel|i|i|10-15|Ellbogen innen am Oberschenkel abstützen, oben kurz halten.|uni s=2 alt=scott_kh,curls_kh,spider_curls
+scott_sz|Scott Curls SZ|EZ-Bar Preacher Curl|bizeps|unterarm|a|sz|i|i|8-12|Oberarme flach aufs Pult, unten nicht ganz fallen lassen.|s=2.5 alt=scott_kh,curls_maschine,spider_curls
+scott_kh|Scott Curls Kurzhantel|Dumbbell Preacher Curl|bizeps||a|kurzhantel|i|i|10-15|Einarmig am Pult, langsam bis fast gestreckt ablassen.|uni s=2 alt=scott_sz,konzentrationscurls,curls_maschine
+curls_maschine|Curls Maschine|Machine Biceps Curl|bizeps||a|maschine|i|i|10-15|Ellbogen auf Höhe der Drehachse, gleichmäßig beugen.|s=2.5 alt=scott_sz,curls_kabel,curls_sz
+curls_kabel|Curls Kabel|Cable Curl|bizeps|unterarm|a|kabel|i|i|10-15|Stange an der unteren Rolle, Ellbogen bleiben vor der Hüfte.|s=2.5 alt=curls_sz,curls_kh,curls_kabel_hinten
+curls_kabel_hinten|Curls Kabel hinter dem Körper|Bayesian Cable Curl|bizeps||a|kabel|i|i|10-15|Rücken zur Rolle, Arm hinter dem Körper starten und nach vorn beugen.|uni s=2.5 alt=curls_schraegbank,curls_kabel,curls_kh
+spider_curls|Spider Curls|Spider Curl|bizeps||a|kurzhantel|i|i|10-15|Bäuchlings auf der Schrägbank, Arme hängen senkrecht nach unten.|s=2 alt=scott_sz,scott_kh,konzentrationscurls
+curls_band|Curls Band|Band Curl|bizeps||a|band|i|i|15-20|Band unter den Füßen, Ellbogen am Körper, oben kurz halten.|s=0 alt=curls_kh,curls_kabel,hammer_curls
+dips|Dips|Dips|trizeps,brust|schulter_vorne|a|koerper|v|dh|6-10|Oberkörper eher aufrecht, bis die Oberarme waagerecht sind, oben strecken.|bw top s=2.5 alt=liegestuetze_eng,dips_maschine,bank_eng
+dips_bank|Dips an der Bank|Bench Dip|trizeps|brust,schulter_vorne|a|koerper|v|dh|10-15|Hände hinter dir auf der Bank, Ellbogen gerade nach hinten beugen.|s=2.5 alt=dips,dips_maschine,bank_eng
+dips_maschine|Dips Maschine|Seated Dip Machine|trizeps,brust|schulter_vorne|a|maschine|v|dh|8-12|Griffe seitlich nach unten drücken, Schultern bleiben tief.|s=2.5 alt=dips,bank_eng,liegestuetze_eng
+bank_eng|Bankdrücken eng|Close-Grip Bench Press|trizeps,brust|schulter_vorne|a|langhantel|v|dh|6-10|Griff etwa schulterbreit, Ellbogen nah am Körper zur unteren Brust.|s=2.5 alt=dips,dips_maschine,liegestuetze_eng
+liegestuetze_eng|Liegestütze eng|Close-Grip Push-up|trizeps,brust|schulter_vorne|a|koerper|v|dh|8-12|Hände unter den Schultern, Ellbogen streifen beim Absenken den Körper.|bw s=2.5 alt=dips,dips_maschine,bank_eng
+trizepsdruecken_kabel|Trizepsdrücken Kabel|Triceps Pushdown|trizeps||a|kabel|i|i|10-15|Ellbogen fest an der Seite, Stange bis zur vollen Streckung drücken.|top s=2.5 alt=trizepsdruecken_seil,stirndruecken_sz,trizeps_ueberkopf_kh
+trizepsdruecken_seil|Trizepsdrücken Seil|Rope Pushdown|trizeps||a|kabel|i|i|10-15|Seilenden unten nach außen ziehen, Oberarme bleiben ruhig.|top s=2.5 alt=trizepsdruecken_kabel,stirndruecken_sz,trizeps_ueberkopf_kh
+trizepsdruecken_ug|Trizepsdrücken Kabel Untergriff|Reverse-Grip Pushdown|trizeps||a|kabel|i|i|10-15|Untergriff, Handgelenke gerade, nur der Unterarm bewegt sich.|s=2.5 alt=trizepsdruecken_kabel,stirndruecken_sz,trizeps_ueberkopf_kh
+trizepsdruecken_einarmig|Trizepsdrücken Kabel einarmig|Single-Arm Cable Pushdown|trizeps||a|kabel|i|i|10-15|Einhändig am Griff, Ellbogen fest, unten ganz strecken.|uni s=2.5 alt=trizepsdruecken_kabel,stirndruecken_sz,kickbacks_kh
+trizeps_ueberkopf|Trizepsdrücken über dem Kopf|Overhead Cable Triceps Extension|trizeps||a|kabel|i|i|10-15|Rücken zur Rolle, Seil hinter dem Kopf nach vorn oben strecken.|top s=2.5 alt=trizeps_ueberkopf_kh,trizeps_ueberkopf_sz,stirndruecken_sz,trizepsdruecken_seil
+trizeps_ueberkopf_kh|Trizepsdrücken über dem Kopf Kurzhantel|Overhead Dumbbell Triceps Extension|trizeps||a|kurzhantel|i|i|10-15|Eine Hantel mit beiden Händen, hinter dem Kopf tief absenken.|s=2 alt=trizeps_ueberkopf,trizeps_ueberkopf_sz,stirndruecken_kh
+trizeps_ueberkopf_sz|Trizepsdrücken über dem Kopf SZ|Overhead EZ-Bar Triceps Extension|trizeps||a|sz|i|i|8-12|Sitzend, Ellbogen zeigen nach oben, Stange hinter den Kopf senken.|s=2.5 alt=trizeps_ueberkopf,trizeps_ueberkopf_kh,stirndruecken_sz
+stirndruecken_sz|Stirndrücken SZ|EZ-Bar Skull Crusher|trizeps||a|sz|i|i|8-12|Im Liegen Stange Richtung Stirn senken, Oberarme leicht schräg.|top s=2.5 alt=stirndruecken_kh,trizeps_ueberkopf_sz,trizepsdruecken_kabel
+stirndruecken_kh|Stirndrücken Kurzhantel|Dumbbell Skull Crusher|trizeps||a|kurzhantel|i|i|10-15|Hanteln neben den Kopf senken, Ellbogen zeigen zur Decke.|s=2 alt=stirndruecken_sz,trizeps_ueberkopf_kh,trizepsdruecken_seil
+kickbacks_kh|Trizeps-Kickbacks Kurzhantel|Dumbbell Triceps Kickback|trizeps||a|kurzhantel|i|i|12-20|Oberarm waagerecht am Körper, Unterarm nach hinten strecken.|uni s=2 alt=trizepsdruecken_kabel,stirndruecken_sz,trizeps_ueberkopf_kh
+kickbacks_kabel|Trizeps-Kickbacks Kabel|Cable Triceps Kickback|trizeps||a|kabel|i|i|12-20|Vorgebeugt, Kabel von unten, Arm hinten ganz durchstrecken.|uni s=2.5 alt=trizepsdruecken_kabel,stirndruecken_sz,kickbacks_kh
+trizeps_maschine|Trizeps Maschine|Triceps Extension Machine|trizeps||a|maschine|i|i|10-15|Ellbogen auf dem Polster, Griffe nach unten bis zur Streckung.|s=2.5 alt=trizepsdruecken_kabel,stirndruecken_sz,trizeps_ueberkopf_kh
+trizepsdruecken_band|Trizepsdrücken Band|Band Pushdown|trizeps||a|band|i|i|15-20|Band oben fixieren, Ellbogen am Körper, nach unten strecken.|s=0 alt=trizepsdruecken_seil,kickbacks_kh,dips_bank
+curls_obergriff|Curls Obergriff SZ|Reverse EZ-Bar Curl|unterarm,bizeps||a|sz|i|i|10-15|Obergriff, Handgelenke gerade, Ellbogen fest an der Seite.|s=2.5 alt=handgelenkcurls,handgelenkcurls_og,hammer_curls
+handgelenkcurls|Handgelenkcurls|Wrist Curl|unterarm||a|langhantel|i|i|12-20|Unterarme auf der Bank, nur das Handgelenk nach oben beugen.|s=2.5 alt=handgelenkcurls_og,haengen,curls_obergriff
+handgelenkcurls_og|Handgelenkcurls Obergriff|Reverse Wrist Curl|unterarm||a|langhantel|i|i|12-20|Obergriff, Handrücken nach oben heben; leichte Last.|s=2.5 alt=handgelenkcurls,haengen,curls_obergriff
+haengen|Hängen an der Stange|Dead Hang|unterarm|lat|a|koerper|i|i|30-60|Locker aushängen, Schultern leicht aktiv, so lange es geht.|sek s=2.5 alt=farmers_walk,handgelenkcurls,curls_obergriff
+farmers_walk|Farmer's Walk|Farmer's Walk|unterarm,nacken|bauch,gesaess|-|kurzhantel|v|t|30-60|Schwere Hanteln, aufrecht gehen, kurze, schnelle Schritte.|sek s=2 alt=koffertragen,shrugs_kh,haengen
+koffertragen|Koffertragen|Suitcase Carry|bauch,unterarm|nacken|-|kurzhantel|v|t|30-60|Eine Hantel, Oberkörper bleibt gerade, nicht zur Seite kippen.|uni sek s=2 alt=farmers_walk,seitstuetz,seitbeugen_kh
+kniebeuge|Kniebeuge|Barbell Back Squat|quadrizeps,gesaess|adduktoren,unterer_ruecken|l|langhantel|v|kb|5-8|Stange auf dem oberen Rücken, Knie folgen den Zehen, tief und kontrolliert.|top s=2.5 alt=kniebeuge_ssb,hackenschmidt,beinpresse,kniebeuge_mp
+frontkniebeuge|Frontkniebeuge|Front Squat|quadrizeps|gesaess,bauch,ruecken_oben|l|langhantel|v|kb|6-10|Stange vorn auf den Schultern, Ellbogen hoch, Oberkörper aufrecht.|s=2.5 alt=kniebeuge,hackenschmidt,goblet_squat
+kniebeuge_ssb|Kniebeuge Safety Bar|Safety Bar Squat|quadrizeps,gesaess|adduktoren,ruecken_oben|l|sonst|v|kb|6-10|Griffe vorn halten, aufrecht bleiben; schont Schultern und Ellbogen.|s=2.5 alt=kniebeuge,frontkniebeuge,hackenschmidt
+kniebeuge_mp|Kniebeuge Multipresse|Smith Machine Squat|quadrizeps,gesaess|adduktoren|l|smith|v|kb|8-12|Füße etwas vor der Stange, tief gehen, Rücken gerade.|s=2.5 alt=kniebeuge,hackenschmidt,beinpresse
+hackenschmidt|Hackenschmidt|Hack Squat|quadrizeps|gesaess,adduktoren|l|maschine|v|kb|8-12|Rücken ans Polster, Füße schulterbreit, tief in die Knie.|top s=5 alt=pendelkniebeuge,beinpresse,kniebeuge_mp
+pendelkniebeuge|Pendelkniebeuge|Pendulum Squat|quadrizeps|gesaess|l|maschine|v|kb|8-12|Gleichmäßig tief schwingen, Fersen bleiben auf der Platte.|s=5 alt=hackenschmidt,beinpresse,kniebeuge_mp
+belt_squat|Belt Squat|Belt Squat|quadrizeps,gesaess|adduktoren|l|maschine|v|kb|8-12|Last hängt am Gürtel: tief beugen ohne Druck auf den Rücken.|s=5 alt=hackenschmidt,beinpresse,goblet_squat
+beinpresse|Beinpresse|Leg Press|quadrizeps,gesaess|adduktoren,beinbeuger|l|maschine|v|kb|8-12|Füße schulterbreit, Knie Richtung Brust, unteren Rücken am Polster halten.|top s=5 alt=hackenschmidt,pendelkniebeuge,kniebeuge_mp,goblet_squat
+beinpresse_einbeinig|Beinpresse einbeinig|Single-Leg Leg Press|quadrizeps,gesaess|adduktoren|l|maschine|v|kb|10-15|Ein Fuß mittig auf der Platte, Knie bleibt über dem Fuß.|uni s=2.5 alt=bulgarische,beinpresse,step_ups
+goblet_squat|Goblet Squat|Goblet Squat|quadrizeps,gesaess|adduktoren,bauch|l|kurzhantel|v|kb|8-12|Hantel vor der Brust, Ellbogen zwischen die Knie, aufrecht bleiben.|top s=2 alt=goblet_squat_kb,kniebeuge,beinpresse
+goblet_squat_kb|Goblet Squat Kettlebell|Kettlebell Goblet Squat|quadrizeps,gesaess|adduktoren,bauch|l|kettlebell|v|kb|8-12|Kugel an den Griffen vor der Brust, tief und aufrecht.|s=4 alt=goblet_squat,kniebeuge,kniebeuge_kg
+sumo_squat|Sumo Kniebeuge Kurzhantel|Dumbbell Sumo Squat|adduktoren,gesaess|quadrizeps|l|kurzhantel|v|kb|10-15|Breiter Stand, Zehen nach außen, Hantel hängt zwischen den Beinen.|s=2 alt=goblet_squat,ausfallschritte_seit,adduktoren_maschine
+kniebeuge_kg|Kniebeuge Körpergewicht|Bodyweight Squat|quadrizeps,gesaess|adduktoren|l|koerper|v|kb|15-20|Arme nach vorn, Hüfte nach hinten unten, Fersen am Boden.|bw s=2.5 alt=goblet_squat,ausfallschritte_kg,kniebeuge_einbeinig
+kniebeuge_einbeinig|Einbeinige Kniebeuge|Pistol Squat|quadrizeps,gesaess|bauch|l|koerper|v|kb|5-8|Ein Bein gestreckt vorn, auf dem anderen langsam tief gehen.|bw uni s=2.5 alt=bulgarische,goblet_squat,ausfallschritte_kg
+sissy_squat|Sissy Squat|Sissy Squat|quadrizeps||l|koerper|i|i|10-15|Auf den Zehen, Knie nach vorn, Körper von Knie bis Kopf gerade.|s=2.5 alt=beinstrecken,wandsitzen,beinstrecken_einbeinig
+wandsitzen|Wandsitzen|Wall Sit|quadrizeps|gesaess|l|koerper|i|i|30-60|Rücken an der Wand, Oberschenkel waagerecht, halten.|sek s=2.5 alt=sissy_squat,kniebeuge_kg,beinstrecken
+beinstrecken|Beinstrecken|Leg Extension|quadrizeps||l|maschine|i|i|10-15|Polster über dem Sprunggelenk, oben kurz halten, langsam ab.|top s=5 alt=sissy_squat,beinstrecken_einbeinig,wandsitzen
+beinstrecken_einbeinig|Beinstrecken einbeinig|Single-Leg Leg Extension|quadrizeps||l|maschine|i|i|10-15|Ein Bein, Hüfte bleibt fest im Sitz, oben ganz strecken.|uni s=2.5 alt=beinstrecken,sissy_squat,wandsitzen
+ausfallschritte_kh|Ausfallschritte Kurzhantel|Dumbbell Lunge|quadrizeps,gesaess|adduktoren,beinbeuger|l|kurzhantel|v|as|8-12|Großer Schritt nach vorn, hinteres Knie fast bis zum Boden.|uni top s=2 alt=bulgarische,ausfallschritte_rueck,ausfallschritte_mp
+ausfallschritte_lh|Ausfallschritte Langhantel|Barbell Lunge|quadrizeps,gesaess|adduktoren|l|langhantel|v|as|8-12|Stange auf dem Rücken, Oberkörper aufrecht, gerade nach unten.|uni s=2.5 alt=ausfallschritte_kh,ausfallschritte_mp,bulgarische
+ausfallschritte_mp|Ausfallschritte Multipresse|Smith Machine Split Squat|quadrizeps,gesaess|adduktoren|l|smith|v|as|8-12|Fester Schrittstand unter der Stange, senkrecht auf und ab.|uni s=2.5 alt=ausfallschritte_kh,ausfallschritte_lh,bulgarische
+ausfallschritte_gehend|Ausfallschritte gehend|Walking Lunge|quadrizeps,gesaess|adduktoren,beinbeuger|l|kurzhantel|v|as|10-15|Schritt für Schritt nach vorn, vorderes Knie über dem Fuß.|uni s=2 alt=ausfallschritte_kh,ausfallschritte_lh,bulgarische
+ausfallschritte_rueck|Ausfallschritte rückwärts|Reverse Lunge|gesaess,quadrizeps|adduktoren|l|kurzhantel|v|as|8-12|Nach hinten treten, Gewicht bleibt vorn; schont die Knie.|uni s=2 alt=ausfallschritte_kh,step_ups,bulgarische
+ausfallschritte_kg|Ausfallschritte Körpergewicht|Bodyweight Lunge|quadrizeps,gesaess|adduktoren|l|koerper|v|as|12-20|Abwechselnd nach vorn, Oberkörper aufrecht, sanft absetzen.|bw uni s=2.5 alt=kniebeuge_kg,ausfallschritte_kh,bulgarische
+bulgarische|Bulgarische Kniebeuge|Bulgarian Split Squat|quadrizeps,gesaess|adduktoren|l|kurzhantel|v|as|8-12|Hinterer Fuß auf der Bank, vorderes Bein trägt, tief absenken.|uni top s=2 alt=ausfallschritte_kh,ausfallschritte_mp,step_ups
+step_ups|Step-ups Kurzhantel|Dumbbell Step-up|quadrizeps,gesaess|beinbeuger|l|kurzhantel|v|as|8-12|Ganzer Fuß auf die Kiste, nur mit dem oberen Bein hochdrücken.|uni s=2 alt=ausfallschritte_kh,bulgarische,ausfallschritte_rueck
+ausfallschritte_seit|Seitliche Ausfallschritte|Lateral Lunge|adduktoren,gesaess|quadrizeps|l|kurzhantel|v|as|8-12|Breit zur Seite treten, Hüfte nach hinten, anderes Bein gestreckt.|uni s=2 alt=sumo_squat,ausfallschritte_kh,adduktion_kabel
+kreuzheben|Kreuzheben|Deadlift|gesaess,beinbeuger,unterer_ruecken|ruecken_oben,quadrizeps,unterarm|l|langhantel|v|hb|5-8|Stange nah am Schienbein, Rücken gerade, aus den Beinen aufrichten.|top s=2.5 alt=kreuzheben_trap,kreuzheben_rum,kreuzheben_sumo
+kreuzheben_rum|Rumänisches Kreuzheben|Romanian Deadlift|beinbeuger,gesaess|unterer_ruecken,unterarm|l|langhantel|v|hb|6-10|Knie leicht gebeugt, Hüfte nach hinten, Stange dicht an den Beinen.|top s=2.5 alt=kreuzheben_rum_kh,kreuzheben_gestreckt,good_mornings
+kreuzheben_rum_kh|Rumänisches Kreuzheben Kurzhantel|Dumbbell Romanian Deadlift|beinbeuger,gesaess|unterer_ruecken|l|kurzhantel|v|hb|8-12|Hanteln vor den Beinen, Hüfte weit nach hinten, Rücken gerade.|s=2 alt=kreuzheben_rum,kreuzheben_rum_einbeinig,hyperextension
+kreuzheben_rum_einbeinig|Rumänisches Kreuzheben einbeinig|Single-Leg Romanian Deadlift|beinbeuger,gesaess|unterer_ruecken|l|kurzhantel|v|hb|8-12|Auf einem Bein nach vorn kippen, Hüfte bleibt waagerecht.|uni s=2 alt=kreuzheben_rum,kreuzheben_rum_kh,pull_through
+kreuzheben_gestreckt|Kreuzheben mit gestreckten Beinen|Stiff-Leg Deadlift|beinbeuger,unterer_ruecken|gesaess|l|langhantel|v|hb|8-12|Beine fast gestreckt, nur so tief, wie der Rücken gerade bleibt.|s=2.5 alt=good_mornings,kreuzheben_rum_kh,kreuzheben_rum
+kreuzheben_sumo|Sumo-Kreuzheben|Sumo Deadlift|gesaess,adduktoren|quadrizeps,beinbeuger,unterer_ruecken|l|langhantel|v|hb|5-8|Breiter Stand, Griff innen, Knie aktiv nach außen drücken.|s=2.5 alt=kreuzheben,kreuzheben_trap,sumo_squat
+kreuzheben_trap|Kreuzheben Trap Bar|Trap Bar Deadlift|quadrizeps,gesaess|beinbeuger,unterer_ruecken,nacken|l|sonst|v|hb|5-8|In der Stange stehen, Griffe neutral, aus den Beinen hochdrücken.|s=2.5 alt=kreuzheben,kniebeuge,beinpresse
+kreuzheben_kb|Kreuzheben Kettlebell|Kettlebell Deadlift|gesaess,beinbeuger|unterer_ruecken|l|kettlebell|v|hb|10-15|Kugel zwischen den Füßen, Hüfte zurück, mit geradem Rücken aufrichten.|s=4 alt=kreuzheben_rum_kh,kb_swing,pull_through
+good_mornings|Good Mornings|Good Morning|beinbeuger,unterer_ruecken|gesaess|l|langhantel|v|hb|8-12|Stange auf dem Rücken, Hüfte nach hinten, Knie leicht gebeugt.|s=2.5 alt=kreuzheben_gestreckt,kreuzheben_rum_kh,kreuzheben_rum
+umsetzen|Umsetzen|Power Clean|gesaess,quadrizeps,nacken|beinbeuger,ruecken_oben,unterarm|-|langhantel|v|hb|3-6|Explosiv aus den Beinen strecken, Stange vorn auf die Schultern fangen.|s=2.5 alt=kreuzheben_trap,kb_swing,kreuzheben
+hip_thrust|Hip Thrust|Barbell Hip Thrust|gesaess|beinbeuger|l|langhantel|v|hb|8-12|Schultern an der Bank, Kinn zur Brust, oben die Hüfte ganz strecken.|top s=2.5 alt=hip_thrust_maschine,hip_thrust_mp,beckenheben
+hip_thrust_maschine|Hip Thrust Maschine|Machine Hip Thrust|gesaess|beinbeuger|l|maschine|v|hb|8-12|Gurt über der Hüfte, oben kurz halten, ohne Hohlkreuz.|s=5 alt=hip_thrust,beckenheben,hip_thrust_mp
+hip_thrust_mp|Hip Thrust Multipresse|Smith Machine Hip Thrust|gesaess|beinbeuger|l|smith|v|hb|8-12|Stange auf der Hüfte, Füße flach, gerade nach oben strecken.|s=2.5 alt=hip_thrust,hip_thrust_maschine,beckenheben
+beckenheben|Beckenheben|Glute Bridge|gesaess|beinbeuger|l|koerper|v|hb|12-20|Rückenlage, Fersen nah am Po, Hüfte bis zur Linie heben.|s=2.5 alt=hip_thrust,beckenheben_einbeinig,hip_thrust_maschine
+beckenheben_einbeinig|Beckenheben einbeinig|Single-Leg Glute Bridge|gesaess|beinbeuger|l|koerper|v|hb|10-15|Ein Bein in der Luft, Becken bleibt beim Heben waagerecht.|uni s=2.5 alt=beckenheben,hip_thrust,hip_thrust_maschine
+pull_through|Pull-Through Kabel|Cable Pull-Through|gesaess,beinbeuger||l|kabel|v|hb|10-15|Rücken zum Turm, Seil zwischen den Beinen, Hüfte nach vorn strecken.|s=5 alt=kb_swing,kreuzheben_rum,hip_thrust
+kb_swing|Kettlebell Swing|Kettlebell Swing|gesaess,beinbeuger|unterer_ruecken,bauch|l|kettlebell|v|hb|10-15|Schwung kommt aus der Hüfte, nicht aus den Armen; oben Po fest.|s=4 alt=pull_through,kreuzheben_rum_kh,hip_thrust
+glute_kickback_kabel|Gesäß-Kickbacks Kabel|Cable Glute Kickback|gesaess|beinbeuger|l|kabel|i|i|10-15|Manschette am Knöchel, Bein nach hinten führen, kein Hohlkreuz.|uni s=2.5 alt=glute_kickback_maschine,hip_thrust,beckenheben_einbeinig
+glute_kickback_maschine|Gesäß-Kickbacks Maschine|Glute Kickback Machine|gesaess|beinbeuger|l|maschine|i|i|10-15|Hüfte bleibt am Polster, Bein nach hinten oben drücken.|uni s=2.5 alt=glute_kickback_kabel,hip_thrust_maschine,hip_thrust
+beinbeugen_sitzend|Beinbeugen im Sitzen|Seated Leg Curl|beinbeuger||l|maschine|i|i|10-15|Oberschenkel fest geklemmt, Fersen weit unter den Sitz ziehen.|top s=5 alt=beinbeugen_liegend,nordic_curls,glute_ham_raise
+beinbeugen_liegend|Beinbeugen im Liegen|Lying Leg Curl|beinbeuger|waden|l|maschine|i|i|10-15|Hüfte bleibt am Polster, Fersen Richtung Po ziehen.|top s=5 alt=beinbeugen_sitzend,glute_ham_raise,nordic_curls
+beinbeugen_stehend|Beinbeugen im Stehen|Standing Leg Curl|beinbeuger||l|maschine|i|i|10-15|Ein Bein, Oberschenkel bleibt ruhig, langsam zurück.|uni s=2.5 alt=beinbeugen_sitzend,nordic_curls,beinbeugen_liegend
+nordic_curls|Nordic Curls|Nordic Hamstring Curl|beinbeuger|gesaess|l|koerper|i|i|3-6|Fersen fixiert, Körper gerade, so langsam wie möglich nach vorn.|s=2.5 alt=glute_ham_raise,beinbeugen_sitzend,beinbeugen_liegend
+glute_ham_raise|Glute Ham Raise|Glute Ham Raise|beinbeuger|gesaess,waden|l|koerper|i|i|6-10|Knie auf dem Polster, mit den Beinbeugern den Körper hochziehen.|s=2.5 alt=nordic_curls,beinbeugen_liegend,beinbeugen_sitzend
+adduktoren_maschine|Adduktoren Maschine|Hip Adduction Machine|adduktoren||l|maschine|i|i|12-20|Beine gegen die Polster zusammendrücken, langsam öffnen.|top s=5 alt=adduktion_kabel,copenhagen,sumo_squat
+abduktoren_maschine|Abduktoren Maschine|Hip Abduction Machine|abduktoren|gesaess|l|maschine|i|i|12-20|Beine gegen die Polster nach außen drücken, kurz halten.|top s=5 alt=abduktion_kabel,seitgehen_band
+adduktion_kabel|Adduktion Kabel|Cable Hip Adduction|adduktoren||l|kabel|i|i|12-20|Manschette am inneren Bein, vor dem Standbein vorbeiziehen.|uni s=2.5 alt=adduktoren_maschine,copenhagen
+abduktion_kabel|Abduktion Kabel|Cable Hip Abduction|abduktoren|gesaess|l|kabel|i|i|12-20|Manschette am äußeren Bein, gestreckt zur Seite führen.|uni s=2.5 alt=abduktoren_maschine,seitgehen_band
+seitgehen_band|Seitgehen mit Band|Banded Lateral Walk|abduktoren|gesaess|l|band|i|i|15-20|Band über den Knien, leicht in der Hocke, kleine Schritte seitlich.|s=0 alt=abduktoren_maschine,abduktion_kabel
+copenhagen|Copenhagen Plank|Copenhagen Plank|adduktoren|bauch|l|koerper|i|i|20-40|Seitstütz, oberes Bein auf der Bank, Hüfte in einer Linie halten.|uni sek s=2.5 alt=adduktion_kabel,adduktoren_maschine,seitstuetz
+wadenheben_stehend|Wadenheben im Stehen|Standing Calf Raise|waden||l|maschine|i|i|12-20|Ganz tief in die Dehnung, unten kurz halten, hoch auf die Zehen.|top s=5 alt=wadenheben_sitzend,wadenheben_mp,wadenheben_kh
+wadenheben_sitzend|Wadenheben im Sitzen|Seated Calf Raise|waden||l|maschine|i|i|12-20|Polster auf den Knien, Fersen weit absenken, oben halten.|s=5 alt=wadenheben_stehend,wadenheben_mp,wadenheben_kh
+wadenheben_beinpresse|Wadenheben an der Beinpresse|Leg Press Calf Raise|waden||l|maschine|i|i|12-20|Fußballen an den Rand der Platte, Knie fast gestreckt.|s=5 alt=wadenheben_stehend,wadenheben_mp,wadenheben_kh
+wadenheben_mp|Wadenheben Multipresse|Smith Machine Calf Raise|waden||l|smith|i|i|12-20|Ballen auf einer Stufe, gleichmäßig hoch und tief.|s=2.5 alt=wadenheben_stehend,wadenheben_kh,wadenheben_sitzend
+wadenheben_kh|Wadenheben einbeinig Kurzhantel|Single-Leg Dumbbell Calf Raise|waden||l|kurzhantel|i|i|12-20|Auf einer Stufe, freie Hand hält sich fest, ganz tief ablassen.|uni s=2 alt=wadenheben_stehend,wadenheben_mp,wadenheben_sitzend
+crunches|Crunches|Crunch|bauch||-|koerper|i|r|15-20|Unterer Rücken bleibt am Boden, Rippen Richtung Becken rollen.|top s=2.5 alt=sit_ups,reverse_crunches,crunches_kabel
+crunches_kabel|Crunches Kabel|Cable Crunch|bauch||-|kabel|i|r|10-15|Kniend, Seil am Kopf, Rumpf einrollen statt aus der Hüfte ziehen.|top s=2.5 alt=bauchmaschine,crunches,beinheben_haengend
+bauchmaschine|Bauchmaschine|Ab Crunch Machine|bauch||-|maschine|i|r|10-15|Oberkörper einrollen, langsam zurück, Spannung halten.|s=2.5 alt=crunches_kabel,crunches,beinheben_barren
+reverse_crunches|Reverse Crunches|Reverse Crunch|bauch||-|koerper|i|r|12-20|Rückenlage, Becken einrollen und vom Boden heben, langsam ab.|s=2.5 alt=beinheben_liegend,beinheben_barren,crunches
+schraege_crunches|Schräge Crunches|Oblique Crunch|bauch||-|koerper|i|r|12-20|Ellbogen zum gegenüberliegenden Knie, Schulter hebt vom Boden ab.|s=2.5 alt=russian_twist,seitbeugen_kh,holzhacker
+sit_ups|Sit-ups|Sit-up|bauch||-|koerper|i|r|12-20|Füße fixiert, mit rundem Rücken aufrollen, langsam zurück.|s=2.5 alt=crunches,crunches_kabel,reverse_crunches
+beinheben_haengend|Hängendes Beinheben|Hanging Leg Raise|bauch||-|koerper|i|r|8-12|An der Stange, Beine ohne Schwung heben, Becken einrollen.|top s=2.5 alt=beinheben_barren,toes_to_bar,reverse_crunches
+beinheben_barren|Beinheben am Barren|Captain's Chair Knee Raise|bauch||-|koerper|i|r|10-15|Unterarme auf den Polstern, Knie zur Brust ziehen.|s=2.5 alt=beinheben_haengend,reverse_crunches,beinheben_liegend
+beinheben_liegend|Beinheben im Liegen|Lying Leg Raise|bauch||-|koerper|i|r|12-20|Hände unter dem Po, Beine gestreckt heben, unten nicht ablegen.|s=2.5 alt=reverse_crunches,beinheben_barren,dead_bug
+toes_to_bar|Toes to Bar|Toes to Bar|bauch|lat,unterarm|-|koerper|i|r|6-10|Hängend die Füße kontrolliert bis zur Stange führen.|s=2.5 alt=beinheben_haengend,beinheben_barren,bauchroller
+bauchroller|Bauchroller|Ab Wheel Rollout|bauch|lat|-|sonst|i|r|8-12|Kniend nach vorn rollen, Rumpf fest, ohne Hohlkreuz zurückziehen.|s=0 alt=unterarmstuetz,dead_bug,crunches_kabel
+unterarmstuetz|Unterarmstütz|Plank|bauch|schulter_vorne|-|koerper|i|r|30-60|Ellbogen unter den Schultern, Körper gerade, Po fest.|sek top s=2.5 alt=bauchroller,dead_bug,hollow_hold
+seitstuetz|Seitstütz|Side Plank|bauch||-|koerper|i|r|20-40|Ellbogen unter der Schulter, Hüfte hoch in einer Linie.|uni sek s=2.5 alt=pallof,koffertragen,seitbeugen_kh
+hollow_hold|Hollow Hold|Hollow Hold|bauch||-|koerper|i|r|20-40|Unterer Rücken flach am Boden, Arme und Beine knapp darüber.|sek s=2.5 alt=unterarmstuetz,dead_bug,beinheben_liegend
+dead_bug|Dead Bug|Dead Bug|bauch||-|koerper|i|r|10-15|Rücken bleibt am Boden, Arm und Gegenbein langsam strecken.|s=2.5 alt=hollow_hold,unterarmstuetz,beinheben_liegend
+russian_twist|Russian Twist|Russian Twist|bauch||-|koerper|i|r|12-20|Oberkörper zurückgelehnt, Gewicht von Seite zu Seite führen.|s=2.5 alt=holzhacker,landmine_rotation,schraege_crunches
+pallof|Pallof Press|Pallof Press|bauch||-|kabel|i|r|10-15|Seitlich zum Kabel, Griff vor der Brust gerade wegdrücken.|uni s=2.5 alt=holzhacker,seitstuetz,koffertragen
+holzhacker|Holzhacker Kabel|Cable Woodchopper|bauch|schulter_vorne|-|kabel|i|r|10-15|Diagonal von oben nach unten ziehen, Kraft aus dem Rumpf.|uni s=2.5 alt=pallof,landmine_rotation,russian_twist
+seitbeugen_kh|Seitbeugen Kurzhantel|Dumbbell Side Bend|bauch||-|kurzhantel|i|r|12-20|Hantel an einer Seite, langsam seitlich neigen und aufrichten.|uni s=2 alt=seitstuetz,koffertragen,schraege_crunches
+rotation_maschine|Rotationsmaschine|Rotary Torso Machine|bauch||-|maschine|i|r|12-20|Becken bleibt fest, Oberkörper langsam aus dem Rumpf drehen.|s=2.5 alt=holzhacker,russian_twist,landmine_rotation
+landmine_rotation|Landmine Rotation|Landmine Rotation|bauch|schulter_vorne|-|langhantel|i|r|10-15|Stangenende mit gestreckten Armen von Hüfte zu Hüfte führen.|s=2.5 alt=holzhacker,russian_twist,pallof
+</script>
 <script>
 (() => {
 'use strict';
@@ -2536,6 +2819,8 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () 
    ein- und ausgeblendet werden (Monat und Tag im Kalender), kämen sonst jedes Mal neu und stünden dabei vergrößert an falscher Stelle. */
 function openDlg(d) {
   zuEnde(d);
+  /* oben (P1, N10): ein Blatt über einem offenen Blatt; hell legt sich sein Grund leichter darüber, sonst würde es fast dunkelgrau */
+  if (!d.open) d.classList.toggle('oben', [...document.querySelectorAll('dialog[open]:not(.zu)')].some(x => x !== d));
   if (!d.open) { d.showModal(); if (!ruhig()) [...d.children].forEach(c => c.animate && c.animate([{ opacity: 0, filter: 'blur(10px)', transform: 'scale(1.035)' }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }], { duration: 340, delay: 30, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); }
   const a = document.activeElement; if (a && a !== d && a.tagName === 'BUTTON') d.focus(); }
 /* Ins erste Feld eines Blatts, sofort und ohne Verzögerung: Das iPhone öffnet die Tastatur nur, wenn der Fokus direkt aus dem Tipp heraus gesetzt wird.
@@ -4000,19 +4285,71 @@ function fEbeneHTML() {
 
 /* ---------- Training: Kraft ---------- */
 /* Muskelgruppen der Übungen (v99, sein Wunsch: „in Übungen nur die Übungen aktuell aus meinem Plan und unterteilt in Rücken, Brust, Arme, Beine“).
-   Die Gruppe steht an der Übung (K.ex[id].g) und lässt sich im Blatt der Übung wählen; ohne Angabe rät exGruppe() sie aus dem Namen, damit er nichts von Hand einsortieren muss.
+   Die Gruppe steht an der Übung (K.ex[id].g) und lässt sich im Blatt „Übung bearbeiten“ wählen (seit P1, davor im Blatt der Übung); ohne Angabe rät exGruppe() sie aus dem Namen, damit er nichts von Hand einsortieren muss.
    Reihenfolge der Prüfung: zuerst, was in keine der vier Gruppen gehört (Bauch, Schulter, Nacken; „Beinheben“ ist Bauch), dann Beine, dann Rücken vor Brust („Rudern mit Brustauflage“,
    „Butterfly Reverse“), dann Arme. Dips zählen zu den Armen: In seinem Plan stehen sie am Tag „Extremitäten“. */
 const GRUPPEN = [['ruecken', 'Rücken'], ['brust', 'Brust'], ['arme', 'Arme'], ['beine', 'Beine']];
+/* Nacht 12./13.12. (P1): Vorrang hat die gespeicherte Gruppe (g; 'sonst' heißt ausdrücklich „Sonstige“, gewählt im Blatt „Übung bearbeiten“), dann die des Katalogs, wenn die Übung
+   ausdrücklich mit ihm verknüpft ist (c), zuletzt der Name. Im Namen neu: „aufrecht“ (Aufrechtes Rudern ist Schulter, nicht Rücken), Nordic vor Curl (Beine), Hackenschmidt, Squat,
+   Hip Thrust, Beckenheben, Gesäß, Good Morning (Beine), Stirndrücken, Kickback (Arme), Fliegende (Brust). Seine 15 Übungen landen wie bisher (tests/katalog.js). */
 function exGruppe(x) {
-  if (x.g) return x.g;
+  if (x.g) return x.g === 'sonst' ? '' : x.g;
+  if (x.c) { const k = katId(x.c); if (k) return k.g; }
   const n = x.n.toLowerCase();
-  return /bauch|crunch|beinheben|neck|nacken|schulter|seitheben/.test(n) ? '' : /bein|knie|waden|ausfallschritt|kreuzheben|abdukt|addukt/.test(n) ? 'beine' : /rudern|latzug|klimmz|pull|reverse/.test(n) ? 'ruecken'
-    : /curl|trizeps|bizeps|stirnpress|dips/.test(n) ? 'arme' : /bank|brust|butterfly|liegest/.test(n) ? 'brust' : '';
+  return /bauch|crunch|beinheben|neck|nacken|schulter|seitheben|aufrecht/.test(n) ? '' : /nordic|bein|knie|waden|ausfallschritt|kreuzheben|abdukt|addukt|hackenschmidt|squat|hip thrust|beckenheben|gesäß|good morning/.test(n) ? 'beine'
+    : /rudern|latzug|klimmz|pull|reverse/.test(n) ? 'ruecken' : /curl|trizeps|bizeps|stirnpress|stirndr|dips|kickback/.test(n) ? 'arme' : /bank|brust|butterfly|liegest|fliegende/.test(n) ? 'brust' : '';
+}
+/* ---------- Kraft: Katalog ---------- */
+/* Übungskatalog (Nacht 12./13.12., P1, sein Auftrag „Übungsliste … besser als die Konkurrenz“): fest im Code (Block #katalog), nicht in den Daten, damit Sicherung und Server nicht wachsen.
+   Seine Übungen docken ohne Datenänderung an: über den Namen (alle 15 aus start-gym stehen wörtlich darin) oder über c an der Übung, das nur eine aus dem Katalog angelegte Übung trägt
+   oder eine, die er im Blatt „Übung bearbeiten“ ausdrücklich verknüpft. c = '_' heißt „ausdrücklich ohne Katalog“ (Katalog-Kennungen beginnen mit einem Buchstaben).
+   Ein Eintrag: id, n Name, en englischer Name (nur Suchwort), m Hauptmuskeln (der erste zählt am meisten), m2 Nebenmuskeln, g Gruppe wie GRUPPEN ('' = Sonstige), ger Gerät,
+   art verbund|isolation, mu Muster, w Bereich [von, bis] (bei sek Sekunden), tip ein Satz, s Schritt in kg (0 = keine Stufen), alt Ersatz, bw/uni/sek/top. q ist der Suchtext. */
+const MUSKEL = { brust: 'Brust', lat: 'Latissimus', ruecken_oben: 'oberer Rücken', schulter_vorne: 'vordere Schulter', schulter_seite: 'seitliche Schulter', schulter_hinten: 'hintere Schulter',
+  bizeps: 'Bizeps', trizeps: 'Trizeps', unterarm: 'Unterarm', quadrizeps: 'Quadrizeps', beinbeuger: 'Beinbeuger', gesaess: 'Gesäß', waden: 'Waden', adduktoren: 'Adduktoren',
+  abduktoren: 'Abduktoren', bauch: 'Bauch', unterer_ruecken: 'unterer Rücken', nacken: 'Nacken' };
+const GERAET = { langhantel: 'Langhantel', kurzhantel: 'Kurzhantel', maschine: 'Maschine', kabel: 'Kabelzug', smith: 'Multipresse', sz: 'SZ-Stange', kettlebell: 'Kettlebell', band: 'Band', koerper: 'Körpergewicht', sonst: 'Sonstiges' };
+const KAT_G = { r: 'ruecken', b: 'brust', a: 'arme', l: 'beine' };
+const KAT_MU = { dh: 'druecken_horizontal', dv: 'druecken_vertikal', zh: 'ziehen_horizontal', zv: 'ziehen_vertikal', kb: 'kniebeuge', hb: 'hueftbeuge', as: 'ausfallschritt', r: 'rumpf', t: 'tragen' };
+/* Suchtext: klein, ä = ae usw., nur Buchstaben, Ziffern und Leerzeichen; Apostroph verbindet („Farmer's“ findet „farmers“) */
+const suche = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+let KAT = null;
+function katalog() {
+  if (KAT) return KAT;
+  const L = [], id = {}, nam = {}, el = document.getElementById('katalog');
+  String(el ? el.textContent : '').split('\n').forEach(z => {
+    z = z.trim(); if (!z || z[0] === '#') return;
+    const f = z.split('|'); if (f.length !== 12 || !/^[a-z0-9_]{1,40}$/.test(f[0]) || id[f[0]]) return;
+    const fl = f[11].split(/\s+/).filter(Boolean), wert = k => { const q = fl.find(x => x.indexOf(k + '=') === 0); return q ? q.slice(k.length + 1) : ''; };
+    const m = f[3].split(',').filter(Boolean), w = f[9].split('-').map(Number);
+    const x = { id: f[0], n: f[1], en: f[2], m, m2: f[4].split(',').filter(Boolean), g: KAT_G[f[5]] || '', ger: f[6], art: f[7] === 'v' ? 'verbund' : 'isolation',
+      mu: f[8] === 'i' ? 'isolation_' + m[0] : KAT_MU[f[8]] || '', w: [w[0] || 0, w[1] || 0], tip: f[10], s: Number(wert('s')) || 0, alt: wert('alt').split(',').filter(Boolean) };
+    ['bw', 'uni', 'sek', 'top'].forEach(k => { if (fl.indexOf(k) >= 0) x[k] = true; });
+    /* Name auch ohne Leerzeichen („tbar“, „pushup“), dazu englischer Name, Gerät und Hauptmuskeln */
+    x.nq = suche(x.n);
+    x.q = x.nq + ' ' + x.nq.replace(/ /g, '') + ' ' + suche(x.en + ' ' + (GERAET[x.ger] || '') + ' ' + m.map(q => MUSKEL[q] || '').join(' '));
+    L.push(x); id[x.id] = x; const k = x.n.trim().toLowerCase(); if (!nam[k]) nam[k] = x;
+  });
+  return (KAT = { L, id, nam });
+}
+const katId = c => katalog().id[c] || null;
+const katName = n => katalog().nam[String(n || '').trim().toLowerCase()] || null;
+/* Katalog-Eintrag einer seiner Übungen: c, sonst der gleiche Name; c ohne Eintrag (späterer Katalog oder '_') liefert nichts und fällt nicht auf den Namen zurück */
+function exKat(id) { const x = K.ex[id]; return !x ? null : x.c ? katId(x.c) : katName(x.n); }
+/* Eine Übung anlegen (ersetzt exIdFor und die Kopie in kAddNew): gleicher Name ohne Groß/klein = die vorhandene Übung, unverändert. Sonst neu mit dem Namen und, wenn sie aus dem Katalog
+   kommt, c, Gruppe (nur eine der vier), bw und dem Schritt des Katalogs (nur ab 0,25 kg). Bereich (z/zu) nie: Sein Standard gilt (E.wdh); den Bereich setzt er im Blatt „Übung bearbeiten“. */
+function uebungAnlegen(name, kat) {
+  name = String(name || '').trim().slice(0, 60); if (!name) return null;
+  const da = kExs().find(x => x.n.trim().toLowerCase() === name.toLowerCase());
+  if (da) return da.id;
+  const id = newId(), x = { n: name };
+  if (kat) { x.c = kat.id; if (GRUPPEN.some(g => g[0] === kat.g)) x.g = kat.g; if (kat.bw) x.bw = 1; if (kat.s >= 0.25) x.st = kat.s; }
+  kdoc.patch({ ex: { [id]: x } });
+  return id;
 }
 function normK(o) {
   const out = { ex: {}, log: {} };
-  if (o && o.ex && typeof o.ex === 'object') for (const id in o.ex) { const x = o.ex[id]; out.ex[id] = x && typeof x === 'object' && x.n ? Object.assign({ n: String(x.n).slice(0, 60) }, x.z >= 1 && x.z <= 30 ? { z: Math.round(x.z) } : {}, x.zu >= 1 && x.zu < 30 ? { zu: Math.round(x.zu) } : {}, x.st >= 0.25 && x.st <= 25 ? { st: Math.round(x.st * 100) / 100 } : {}, x.bw ? { bw: 1 } : {}, GRUPPEN.some(q => q[0] === x.g) ? { g: x.g } : {}) : null; }
+  if (o && o.ex && typeof o.ex === 'object') for (const id in o.ex) { const x = o.ex[id]; out.ex[id] = x && typeof x === 'object' && x.n ? Object.assign({ n: String(x.n).slice(0, 60) }, x.z >= 1 && x.z <= 30 ? { z: Math.round(x.z) } : {}, x.zu >= 1 && x.zu < 30 ? { zu: Math.round(x.zu) } : {}, x.st >= 0.25 && x.st <= 25 ? { st: Math.round(x.st * 100) / 100 } : {}, x.bw ? { bw: 1 } : {}, GRUPPEN.some(q => q[0] === x.g) || x.g === 'sonst' ? { g: x.g } : {}, typeof x.c === 'string' && /^[a-z0-9_]{1,40}$/.test(x.c) ? { c: x.c } : {}) : null; }   // c: Katalog (P1), g 'sonst' ausdrücklich Sonstige
   if (o && o.log && typeof o.log === 'object') for (const d in o.log) {
     const day = o.log[d];
     if (!isKey(d) || !day || typeof day !== 'object') continue;
@@ -5045,29 +5382,122 @@ cdlg.addEventListener('click', e => {
   else if (a === 'add') { if (v === 'termin') openTe(null, 0, cSel); else if (v === 'run') openT(null, cSel); else if (v === 'w') openW('entry', cSel); else openM('tx', null, null, cSel); }
 });
 
-/* Übung hinzufügen (v115, sein Wunsch: „schlage direkt vor aus den Kategorien wählbar: Rücken, Brust usw. mit meinen Übungen, die gespeichert sind, oder eben neu erstellen“):
-   Ohne Text stehen die Gruppen da (nur die, in denen es noch eine freie Übung gibt; Übungen ohne Gruppe unter „Sonstige“); ein Tipp auf eine Gruppe zeigt ihre Übungen, ein zweiter klappt sie zu.
-   Beim Tippen wie bisher: vorhandene Übungen, die zum Text passen. Neu anlegen bleibt das Feld mit dem Plus. pickG = offene Gruppe, gilt für alle drei Blätter (Plan, Training, Einheit). */
-let pickG = '';
-function sugHTML(used, q, attr) {
-  q = String(q || '').trim().toLowerCase();
-  const frei = kExs().filter(x => used.indexOf(x.id) < 0), gruppe = x => exGruppe(K.ex[x.id]) || 'sonst';
-  const chip = x => '<button type="button" class="chip" data-' + attr + '="pick" data-id="' + esc(x.id) + '">' + esc(x.n) + '</button>';
-  if (q) return frei.filter(x => x.n.toLowerCase().indexOf(q) >= 0).slice(0, 6).map(chip).join('');
-  const gr = GRUPPEN.concat([['sonst', 'Sonstige']]).filter(g => frei.some(x => gruppe(x) === g[0]));
-  if (!gr.length) return '';
-  return '<span class="pk-g">' + gr.map(g => '<button type="button" class="chip" data-pg="' + g[0] + '" aria-pressed="' + (pickG === g[0]) + '">' + g[1] + '</button>').join('') + '</span>' +
-    frei.filter(x => gruppe(x) === pickG).map(chip).join('');
+/* ---------- Kraft: Übung wählen ---------- */
+/* Übung wählen (Nacht 12./13.12., P1; ersetzt die Chips nach Gruppen aus v115, die bei Hunderten Übungen unbrauchbar würden): ein eigenes Blatt über Plan, Training und Einheit.
+   Oben die Suche (Fokus sofort, die Tastatur geht auf), darunter die Muskeln als Filter und leise „Gerät“ (die zweite Reihe erst auf Tipp). Ohne Text: „Deine Übungen“ nach seinen
+   Gruppen wie bisher, darunter der Katalog: ohne Filter je Muskel nur die Kernübungen (top) und „Alle n“, mit Filter alle (Kernübungen zuerst, dann A–Z). Mit Text: seine Treffer
+   (zuletzt trainiert zuerst), dann der Katalog (Kernübung, Name beginnt mit dem ersten Wort, A–Z), höchstens 40 Zeilen, dann „Weitere“. Jedes Suchwort muss im Namen, im englischen
+   Namen, im Gerät oder in den Hauptmuskeln stehen, in beliebiger Reihenfolge, ä = ae. Ein Tipp auf die Zeile übernimmt und schließt; „i“ zeigt die Katalogübung zum Ansehen.
+   Gibt es den Text noch nicht, legt die letzte Zeile ihn als eigene Übung an. Zeitübungen (sek) fehlen, bis Track. Zeit statt Wiederholungen kann.
+   o: titel, used (Kennungen, die schon dastehen), dann(id) bekommt die Kennung (eine Katalogübung wird erst bei der Wahl angelegt, uebungAnlegen);
+   nurKat: nur der Katalog (Verknüpfen im Blatt „Übung bearbeiten“), akt = verknüpfte Kennung, dannKat(Eintrag oder null). */
+const uwdlg = $('#uwsheet');
+const UW_MUS = [['', 'Alle'], ['brust', 'Brust', ['brust']], ['ruecken', 'Rücken', ['lat', 'ruecken_oben', 'unterer_ruecken', 'nacken']], ['schultern', 'Schultern', ['schulter_vorne', 'schulter_seite', 'schulter_hinten']],
+  ['arme', 'Arme', ['bizeps', 'trizeps', 'unterarm']], ['beine', 'Beine', ['quadrizeps', 'beinbeuger', 'waden', 'adduktoren', 'abduktoren']], ['gesaess', 'Gesäß', ['gesaess']], ['bauch', 'Bauch', ['bauch']]];
+const UW_GER = ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band', 'koerper', 'sonst'];
+const I_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.5v3.6"/><circle cx="8" cy="4.9" r=".5" fill="currentColor"/></svg>';
+const UW_HAKEN = '<svg class="uw-hk" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.6 3.6L14.5 5"/></svg>';
+const uwMus = m => { const g = UW_MUS.find(q => q[2] && q[2].indexOf(m) >= 0); return g ? g[0] : ''; };
+let uw = null;
+/* Muskel-Filter einer seiner Übungen: aus dem Katalog, sonst aus seiner Gruppe; Schulter und Bauch ohne Katalog am Namen */
+function uwSeinMus(id, k) {
+  if (k) return uwMus(k.m[0]);
+  const g = exGruppe(K.ex[id]); if (g) return g;
+  const n = K.ex[id].n.toLowerCase();
+  return /schulter|seitheben|frontheben|face ?pull|aufrecht/.test(n) ? 'schultern' : /bauch|crunch|beinheben|plank|unterarmst/.test(n) ? 'bauch' : '';
 }
-function paintPick(box, input, used, attr) { const h = sugHTML(used, $(input).value, attr); $(box).innerHTML = h; $(box).hidden = !h; }
-
-document.addEventListener('click', e => {
-  const g = e.target.closest('[data-pg]'), box = g && g.closest('.chips'); if (!box) return;
-  pickG = pickG === g.dataset.pg ? '' : g.dataset.pg;
-  ({ 'p-pick': paintPPick, 'l-pick': paintLPick, 'k-pick': paintKPick })[box.id]();
+/* rechts an seiner Übung: das schwerste Gewicht der letzten Einheit (mit eigenem Körper als Zusatz), ohne Gewicht die meisten Wiederholungen */
+const uwRechts = id => { const l = uw.lz[id]; if (!l) return ''; const w = Math.max.apply(null, l.sets.map(s => s[0]));
+  return w > 0 ? (K.ex[id].bw ? '+' : '') + kgn(w) + ' kg' : Math.max.apply(null, l.sets.map(s => s[1])) + ' Wdh'; };
+function openUW(o) {
+  const lz = {}; Object.keys(K.log).sort().forEach(d => { const day = K.log[d]; for (const id in day) if (day[id] && day[id].length) lz[id] = { d, sets: day[id] }; });   // letzte Einheit je Übung
+  uw = Object.assign({ titel: 'Übung wählen', used: [], q: '', mus: '', ger: '', gerAuf: false, mehr: false, lz }, o);
+  $('#uw-title').textContent = uw.titel; $('#uw-q').value = '';
+  paintUWF(); paintUW();
+  openDlg(uwdlg); uwdlg.scrollTop = 0;
+  fokus($('#uw-q'));   // sofort, sonst bleibt die Tastatur des iPhones zu
+}
+function paintUWF() {
+  $('#uw-f').innerHTML = UW_MUS.map(g => '<button type="button" class="chip" data-uw="mus" data-v="' + g[0] + '" aria-pressed="' + (uw.mus === g[0]) + '">' + g[1] + '</button>').join('');
+  const gb = $('#uw-gb'); gb.firstChild.textContent = uw.ger ? GERAET[uw.ger] : 'Gerät'; gb.setAttribute('aria-expanded', uw.gerAuf); gb.classList.toggle('an', !!uw.ger);
+  const gz = $('#uw-g'); gz.hidden = !uw.gerAuf;
+  gz.innerHTML = uw.gerAuf ? UW_GER.map(g => '<button type="button" class="chip" data-uw="ger" data-v="' + g + '" aria-pressed="' + (uw.ger === g) + '">' + GERAET[g] + '</button>').join('') : '';
+}
+function paintUW() {
+  const KK = katalog(), w = suche(uw.q).split(' ').filter(Boolean), passt = q => w.every(x => q.indexOf(x) >= 0), roh = uw.q.trim(), filter = !!(uw.mus || uw.ger);
+  let h = '', zeilen = 0;
+  /* Seine Übungen; der Katalog zeigt keine, die er schon hat (gleicher Name oder verknüpft) */
+  const namen = {}, kats = {};
+  const seine = uw.nurKat ? [] : kExs().map(x => { const k = exKat(x.id); namen[x.n.trim().toLowerCase()] = 1; if (k) kats[k.id] = 1; return { id: x.id, n: x.n, k }; })
+    .filter(x => uw.used.indexOf(x.id) < 0 && (!uw.mus || uwSeinMus(x.id, x.k) === uw.mus) && (!uw.ger || (x.k && x.k.ger === uw.ger)) && (!w.length || passt(suche(x.n) + ' ' + suche(x.n).replace(/ /g, '') + ' ' + (x.k ? x.k.q : ''))));
+  const exZ = x => { const r = uwRechts(x.id); return '<li><button type="button" class="two" data-uw="ex" data-id="' + esc(x.id) + '"><span class="l"><span>' + esc(x.n) + '</span></span>' + (r ? '<b class="dim">' + r + '</b>' : '') + '</button></li>'; };
+  if (seine.length) {
+    let z;
+    if (w.length) z = seine.slice().sort((a, b) => ((uw.lz[b.id] || {}).d || '').localeCompare((uw.lz[a.id] || {}).d || '')).map(exZ).join('');   // stabil: bei gleichem Tag bleibt A–Z
+    else if (filter) z = seine.map(exZ).join('');
+    else { const mit = seine.some(x => exGruppe(K.ex[x.id])); z = GRUPPEN.concat([['', 'Sonstige']]).map(g => { const l = seine.filter(x => exGruppe(K.ex[x.id]) === g[0]); return l.length ? (mit ? '<li class="grp">' + g[1] + '</li>' : '') + l.map(exZ).join('') : ''; }).join(''); }
+    h += secHTML('Deine Übungen') + '<ul class="entries uw-l">' + z + '</ul>'; zeilen += seine.length;
+  }
+  /* Katalog */
+  const kl = KK.L.filter(k => !k.sek && !kats[k.id] && !namen[k.n.trim().toLowerCase()] && (!uw.mus || uwMus(k.m[0]) === uw.mus) && (!uw.ger || k.ger === uw.ger) && (!w.length || passt(k.q)));
+  const w0 = w[0] || '', anf = k => w0 && k.nq.indexOf(w0) === 0 ? 1 : 0;
+  const rang = (a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || anf(b) - anf(a) || a.n.localeCompare(b.n, 'de');
+  /* „i“ nur beim Hinzufügen: Beim Verknüpfen liegt das Blatt der Übung schon darunter */
+  const katZ = k => { const akt = uw.nurKat && uw.akt === k.id; return '<li' + (uw.nurKat ? '' : ' class="irow"') + '><button type="button" class="two" data-uw="kat" data-c="' + esc(k.id) + '"' + (akt ? ' aria-current="true"' : '') + '><span class="l"><span>' + esc(k.n) + '</span></span>' + (akt ? UW_HAKEN : '') + '</button>' +
+    (uw.nurKat ? '' : '<button type="button" class="info" data-uw="info" data-c="' + esc(k.id) + '" aria-label="' + esc(k.n) + ' ansehen">' + I_SVG + '</button>') + '</li>'; };
+  const mehrZ = (attr, text, n) => '<li><button type="button" class="two es-wert uw-mehr" ' + attr + '><span class="l"><span>' + text + '</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li>';
+  let kz = '';
+  if (!w.length && !uw.mus) {   // je Muskel; ohne jeden Filter nur die Kernübungen, dazu „Alle n“ (setzt den Muskel)
+    kz = UW_MUS.slice(1).map(g => {
+      const l = kl.filter(k => uwMus(k.m[0]) === g[0]).sort(rang), zeig = uw.ger ? l : l.filter(k => k.top);
+      if (!l.length) return '';
+      zeilen += zeig.length;
+      return '<li class="grp">' + g[1] + '</li>' + zeig.map(katZ).join('') + (zeig.length < l.length ? mehrZ('data-uw="mus" data-v="' + g[0] + '"', 'Alle', l.length) : '');
+    }).join('');
+  } else {
+    const l = kl.sort(rang), zeig = uw.mehr ? l : l.slice(0, 40);
+    zeilen += zeig.length;
+    kz = zeig.map(katZ).join('') + (zeig.length < l.length ? mehrZ('data-uw="mehr"', 'Weitere', l.length - zeig.length) : '');
+  }
+  if (uw.nurKat) h += '<ul class="entries uw-l"><li><button type="button" class="two" data-uw="ohne"' + (uw.akt ? '' : ' aria-current="true"') + '><span class="l"><span>Ohne Katalog</span></span>' + (uw.akt ? '' : UW_HAKEN) + '</button></li></ul>';
+  if (kz) h += (uw.nurKat ? '' : secHTML('Katalog')) + '<ul class="entries uw-l">' + kz + '</ul>';
+  if (w.length && !zeilen) h += '<p class="note uw-leer">Nichts gefunden.</p>';
+  if (roh && !uw.nurKat && !namen[roh.toLowerCase()] && !katName(roh)) h += '<ul class="entries uw-l">' + actRow('data-uw="neu"', '„' + esc(roh) + '“ neu anlegen', true) + '</ul>';
+  $('#uw-list').innerHTML = h;
+}
+function uwFertig(id) { if (!id || !uw) return; const f = uw.dann; closeDlg(uwdlg); if (f) f(id); }
+function uwKat(k) {
+  if (!k || !uw) return;
+  if (uw.nurKat) { const f = uw.dannKat; closeDlg(uwdlg); if (f) f(k); return; }
+  uwFertig(uebungAnlegen(k.n, k));
+}
+uwdlg.addEventListener('click', e => {
+  if (e.target === uwdlg) return closeDlg(uwdlg);
+  const t = e.target.closest('[data-uw]'); if (!t || !uw) return;
+  const a = t.dataset.uw, neu = () => { uw.mehr = false; paintUWF(); paintUW(); uwdlg.scrollTop = 0; };
+  if (a === 'mus') { uw.mus = t.classList.contains('chip') && uw.mus === t.dataset.v ? '' : t.dataset.v; neu(); }
+  else if (a === 'ger') { uw.ger = uw.ger === t.dataset.v ? '' : t.dataset.v; neu(); }
+  else if (a === 'mehr') { uw.mehr = true; paintUW(); }
+  else if (a === 'info') openXKat(katId(t.dataset.c));
+  else if (a === 'ex') uwFertig(t.dataset.id);
+  else if (a === 'kat') uwKat(katId(t.dataset.c));
+  else if (a === 'neu') uwFertig(uebungAnlegen(uw.q));
+  else if (a === 'ohne') { const f = uw.dannKat; closeDlg(uwdlg); if (f) f(null); }
 });
+$('#uw-gb').addEventListener('click', () => { if (!uw) return; uw.gerAuf = !uw.gerAuf; paintUWF(); });
+$('#uw-close').addEventListener('click', () => closeDlg(uwdlg));
+$('#uw-q').addEventListener('input', () => { if (!uw) return; uw.q = $('#uw-q').value; uw.mehr = false; paintUW(); uwdlg.scrollTop = 0; });
+/* Enter: genau dieser Name steht in der Liste → übernehmen; sonst geht nur die Tastatur zu (aus „bank“ wird keine neue Übung) */
+$('#uw-q').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !uw) return; e.preventDefault();
+  const roh = uw.q.trim().toLowerCase(), b = roh && [...$('#uw-list').querySelectorAll('[data-uw="ex"], [data-uw="kat"]')].find(x => x.querySelector('.l>span').textContent.trim().toLowerCase() === roh);
+  if (b) b.click(); else $('#uw-q').blur();
+});
+/* Wer in der Liste scrollt, will suchen statt tippen: Die Tastatur geht zu (wie in iOS) */
+uwdlg.addEventListener('touchmove', e => { const q = $('#uw-q'); if (document.activeElement === q && e.target.closest && e.target.closest('#uw-list')) q.blur(); }, { passive: true });
+
 const kdlg = $('#ksheet'), xdlg = $('#xsheet');
-let kS = null, xId = null, xArm = false, xAll = false, xG = '', xMode = 'month', xYM = '', xYear = 0;
+let kS = null, xId = null, xKat = null, xAll = false, xMode = 'month', xYM = '', xYear = 0;
 const XSVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
 const kSetsIn = sets => sets.map(s => Object.assign({ w: s[0] ? kgn(s[0]) : '', r: String(s[1]) }, s[2] != null ? { x: s[2] } : {}));   // x = Reserve, bleibt beim Ändern am Satz
 /* Neue Übung in der Einheit: vorbelegt mit den Sätzen vom letzten Mal */
@@ -5086,7 +5516,7 @@ function paintK() {
         '<button type="button" data-ka="rmset" data-s="' + j + '" aria-label="Satz ' + (j + 1) + ' entfernen">−</button></div>').join('') +
       '<button type="button" class="linkbtn" data-ka="addset">+ Satz</button></div>';
   }).join('');
-  paintKPick(); paintKUhr();
+  paintKUhr();
 }
 /* Zeile „Apple Watch“ im Blatt der Einheit (v103): Dauer und mittlerer Puls des Trainings auf der Uhr an diesem Tag. Hat die Uhr ein Training gemeldet, zu dem noch kein Puls kam
    (der Kurzbefehl läuft erst beim Öffnen der App), steht das da: So zeigt ein Bildschirmfoto, welcher Schritt hakt. */
@@ -5095,15 +5525,14 @@ function paintKUhr() {
   el.hidden = !u && !f;
   el.textContent = u ? 'Apple Watch · ' + Math.round(u.s / 60) + ' min' + (u.hr ? ' · Ø Puls ' + u.hr : '') : f ? 'Apple Watch · ' + Math.round((f.bis - f.von) / 60000) + ' min · Puls fehlt noch' : '';
 }
-function paintKPick() { paintPick('#k-pick', '#k-new', kS.items.map(it => it.id), 'ka'); }
 function openK(date) {
   const tk = todayKey(), d = date && kDay(date).length ? date : !date && kDay(tk).length ? tk : null;
   const dur = d && (K.meta || {})[d] ? (K.meta[d].dur || 0) : 0;
-  kS = { orig: d, date: d || tk, items: d ? kDay(d).map(x => ({ id: x.id, sets: kSetsIn(x.sets) })) : [], dur: dur >= 30 ? String(Math.round(dur / 60)) : '' }; pickG = '';
+  kS = { orig: d, date: d || tk, items: d ? kDay(d).map(x => ({ id: x.id, sets: kSetsIn(x.sets) })) : [], dur: dur >= 30 ? String(Math.round(dur / 60)) : '' };
   kS.dn = kS.dur; paintKDur(); $('#k-weiter').hidden = !(d === tk && !K.live);
   $('#ks-title').textContent = d ? 'Einheit ändern' : 'Einheit eintragen';
   $('#k-date').max = tk; $('#k-date').value = kS.date;
-  $('#k-new').value = ''; $('#k-err').hidden = true; $('#k-del').hidden = !d;
+  $('#k-err').hidden = true; $('#k-del').hidden = !d;
   paintK();
   kS.snap = kStand();
   openDlg(kdlg);
@@ -5140,23 +5569,13 @@ $('#kform').addEventListener('input', e => {
 $('#kform').addEventListener('click', e => {
   const t = e.target.closest('[data-ka]'); if (!t) return;
   const a = t.dataset.ka, box = t.closest('.kx'), i = box ? +box.dataset.i : -1;
-  if (a === 'pick') { kS.items.push(kNewItem(t.dataset.id)); $('#k-new').value = ''; }
-  else if (a === 'rm') kS.items.splice(i, 1);
+  if (a === 'add') return openUW({ titel: 'Übung hinzufügen', used: kS.items.map(it => it.id), dann: id => { if (!kS.items.some(it => it.id === id)) kS.items.push(kNewItem(id)); kS.gewarnt = false; paintK(); } });
+  if (a === 'rm') kS.items.splice(i, 1);
   else if (a === 'rmset') { const s = kS.items[i].sets; if (s.length > 1) s.splice(+t.dataset.s, 1); else s[0] = { w: '', r: '' }; }
   else if (a === 'addset') { const s = kS.items[i].sets, l = s[s.length - 1]; s.push({ w: l.w, r: l.r }); }
   paintK();
   if (a === 'addset') { const el = $('#k-r-' + i + '-' + (kS.items[i].sets.length - 1)); if (el) el.focus(); }
 });
-function kAddNew() {
-  const name = $('#k-new').value.trim(); if (!name) return;
-  let ex = kExs().find(x => x.n.toLowerCase() === name.toLowerCase());
-  if (!ex) { const id = newId(), p = { ex: {} }; p.ex[id] = { n: name.slice(0, 60) }; kdoc.patch(p); ex = { id }; }
-  if (!kS.items.some(it => it.id === ex.id)) kS.items.push(kNewItem(ex.id));
-  $('#k-new').value = ''; paintK();
-}
-$('#k-new-add').addEventListener('click', kAddNew);
-$('#k-new').addEventListener('input', paintKPick);
-$('#k-new').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); kAddNew(); } });
 $('#k-date').addEventListener('change', () => { const d = $('#k-date').value; if (isKey(d)) { kS.date = d; paintK(); } });
 $('#kform').addEventListener('submit', e => {
   e.preventDefault();
@@ -5228,7 +5647,7 @@ function exInfo(full) {
 function exFigsHTML(full) {
   if (!full.length) return '';
   const i = exInfo(full);
-  return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].kb ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(rmText(rmMax(full)), 'kg', rmL() + ' max') : fig(String(i.best), 'Wdh', 'Bestwert') + fig(i.dS ? '<span class="' + i.dS.c + '">' + i.dS.t + '</span>' : '–', '', 'Kraft')) +
+  return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].kb ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(rmText(rmMax(full)), 'kg', rmL() + ' max') : fig(String(i.best), 'Wdh', 'Bestwert')) +   // Kraft steht im Monat darunter (P1, M7: nicht zweimal)
     fig(String(full.length), '', full.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
 }
 function exChartHTML(full, all) {
@@ -5244,15 +5663,18 @@ function exChartHTML(full, all) {
 /* vor (v200): die Einheit davor; das 1RM jedes Satzes ist grün oder rot gegen denselben Satz dort (satzP, seit v202 nur Farbe, keine Prozente); rj = Rekord-Satz golden mit Pokal (v205); di = Dropsatz dieser Einheit */
 /* rj (v205): Satz mit dem Rekord dieser Einheit, sein 1RM golden mit Pokal wie im laufenden Training (nur bei einem Rekord über alle Einheiten davor) */
 const rekJ = (sets, bw) => { const q = kScore(sets, bw); return sets.findIndex(s => q.w ? Math.abs(e1(s[0] + (bw || 0), s[1]) - q.v) < 1e-9 : s[1] === q.v); };
-const setsTable = (sets, bw, vor, di, rj) => '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (sets.some(s => s[0] + (bw || 0) > 0) ? rmL() : '') + '</span></div>' +
-  sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span><span>' + (s[0] ? kgn(s[0]) : '–') + '</span><span>' + s[1] + '</span><span class="rm' + (j === rj ? ' rek' : vor ? satzK(satzP(s, j, di, vor)) : '') + '">' + rmText(e1(s[0] + (bw || 0), s[1])) + (j === rj ? POKAL : '') + '</span></div>').join('') + '</div>';
+/* okg (P1, M7): Hatte die Übung nie ein Gewicht (Klimmzüge ohne Zusatz), fällt die Spalte kg weg, statt in jeder Zeile „–“ zu zeigen. Je Übung, nicht je Einheit:
+   Mit Zusatzgewicht an anderen Tagen bleibt sie überall, damit die Karten untereinander gleich gebaut sind. Ohne Angabe zählt nur diese Einheit. */
+const nieKg = full => !full.some(x => x.sets.some(s => s[0]));
+const setsTable = (sets, bw, vor, di, rj, ohneKg) => { const okg = ohneKg === undefined ? !sets.some(s => s[0]) : ohneKg; return '<div class="lt' + (okg ? ' okg' : '') + '"><div class="lt-h"><span>#</span>' + (okg ? '' : '<span>kg</span>') + '<span>Wdh</span><span>' + (sets.some(s => s[0] + (bw || 0) > 0) ? rmL() : '') + '</span></div>' +
+  sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span>' + (okg ? '' : '<span>' + (s[0] ? kgn(s[0]) : '–') + '</span>') + '<span>' + s[1] + '</span><span class="rm' + (j === rj ? ' rek' : vor ? satzK(satzP(s, j, di, vor)) : '') + '">' + rmText(e1(s[0] + (bw || 0), s[1])) + (j === rj ? POKAL : '') + '</span></div>').join('') + '</div>'; };
 const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : ''; return dRow(d) + (pn ? ' · ' + esc(pn) : ''); };
 /* Einheiten von neu nach alt, jede als Karte mit der Veränderung zur Einheit davor */
 /* v193 vorne Prozent; seit v202 (seine Vorgabe 3.12.) der Einheitswert gegen die Einheit davor in kg („+0,4 kg ↑“, bei der ersten „Erste Einheit“), klein dahinter weiter die Sätze */
-const exRows = full => { const bi = bestIdx(full); return full.map((x, i) => ({ x, vor: i ? full[i - 1] : null, d: i ? satzText(setsBesser(x, full[i - 1])) : null, p: einDelta(x, full[i - 1]), rec: i === bi })).reverse(); };
+const exRows = full => { const bi = bestIdx(full), okg = nieKg(full); return full.map((x, i) => ({ x, vor: i ? full[i - 1] : null, d: i ? satzText(setsBesser(x, full[i - 1])) : null, p: einDelta(x, full[i - 1]), rec: i === bi, okg })).reverse(); };
 const pSatz = (p, d, vor) => p && p.t !== 'gleich' ? '<b class="' + p.c + '">' + (vor || '') + p.t + (d ? '<small>' + d.t + '</small>' : '') + '</b>' : d ? '<b class="' + d.c + '">' + (vor || '') + d.t + '</b>' : vor ? '<b>' + vor + '</b>' : '';
 /* v217 (sein Wort 4.12.: „2 besser usw. kann weg, sehe ja grüne oder rote Zahl“): an der Karte nur das Prozent, die Sätze zeigt die Farbe des 1RM */
-const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + pSatz(o.p, null) + '</p>' + setsTable(o.x.sets, o.x.bw, o.vor, o.x.di, o.rec ? rekJ(o.x.sets, o.x.bw) : -1) + '</div>';
+const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + pSatz(o.p, null) + '</p>' + setsTable(o.x.sets, o.x.bw, o.vor, o.x.di, o.rec ? rekJ(o.x.sets, o.x.bw) : -1, o.okg) + '</div>';
 /* Recap einer Übung für den gewählten Monat oder das Jahr (xMode, xYM, xYear): Kraft (v272), bester Stand, Einheiten; im Monat die Einheiten, im Jahr die Monate */
 function exRecapHTML(full) {
   const curYM = todayKey().slice(0, 7), year = xMode === 'year', pre = year ? String(xYear) : xYM;
@@ -5283,27 +5705,47 @@ function exMonFigs(full, ym) {
     fig(mx ? (rek ? '<span class="gold">' + rmText(mx) + '</span>' : rmText(mx)) : '–', 'kg', rmL() + ' max' + (rek ? POKAL : '')) + '</div>';
 }
 function paintX() {
-  const full = kHist(xId);
+  if (xKat) { $('#x-stats').innerHTML = $('#x-recap').innerHTML = ''; $('#x-kat').innerHTML = katHTML(xKat); return; }
+  const full = kHist(xId), k = exKat(xId);
   $('#x-stats').innerHTML = exFigsHTML(full) + exChartHTML(full, xAll);
+  $('#x-kat').innerHTML = katHTML(k) + (!full.length && !k ? '<p class="note">Noch keine Einheit.</p>' : '');
   $('#x-recap').innerHTML = full.length ? exRecapHTML(full) : '';
 }
-/* view = nur ansehen (Tipp auf „Letztes Mal“ im laufenden Training), sonst auch umbenennen und löschen */
+/* Muskeln, Gerät und Hinweis aus dem Katalog (P1) unter Kacheln und Graph: Hauptmuskeln hell, die mitarbeitenden leise dahinter; einseitig = Gewicht je Hand, Wdh je Seite */
+const gross = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+function katHTML(k) {
+  if (!k) return '';
+  const m = k.m.map(x => MUSKEL[x]).filter(Boolean).join(', '), m2 = k.m2.map(x => MUSKEL[x]).filter(Boolean).join(', ');
+  const ger = [k.ger && k.ger !== 'sonst' ? GERAET[k.ger] : '', k.uni ? 'je Seite' : ''].filter(Boolean).join(' · ');
+  return '<div class="card xk"><p class="xk-m">' + esc(gross(m)) + (m2 ? '<span> · ' + esc(m2) + '</span>' : '') + '</p>' + (ger ? '<p class="xk-g">' + esc(gross(ger)) + '</p>' : '') + (k.tip ? '<p class="xk-t">' + esc(k.tip) + '</p>' : '') + '</div>';
+}
+/* view = nur ansehen (Tipp auf „Letztes Mal“ im laufenden Training), sonst auch bearbeiten („…“ oben rechts öffnet „Übung bearbeiten“) */
 function openX(id, view) {
   const ex = K.ex[id]; if (!ex) return;
-  xId = id; xArm = false; xAll = false;
+  xId = id; xKat = null; xAll = false;
   /* Recap beginnt beim Zeitraum aus dem Gym-Bereich; hat die Übung dort keine Einheit, bei ihrem jüngsten Monat */
   const hist = kHist(id), lastYM = hist.length ? hist[hist.length - 1].d.slice(0, 7) : todayKey().slice(0, 7), has = pre => hist.some(x => x.d.slice(0, pre.length) === pre);
   xMode = view ? 'month' : tMode;
   xYM = !view && isYM(tYM) && has(tYM) ? tYM : lastYM;
   xYear = !view && tYear && has(String(tYear)) ? tYear : +lastYM.slice(0, 4);
   $('#xs-title').textContent = ex.n;
-  $('#x-name').value = ex.n; $('#x-err').hidden = true; $('#x-del').textContent = 'Übung löschen';
-  $('#x-name-fld').hidden = $('#x-grp-fld').hidden = $('#x-save').hidden = $('#x-del').hidden = !!view;
-  xG = exGruppe(ex); paintXG();
+  $('#xs-mehr').hidden = !!view; $('#x-fuss').hidden = true;
   paintX();
   openDlg(xdlg);
   xdlg.scrollTop = 0;
 }
+/* Eine Katalogübung ansehen („i“ in „Übung wählen“): Muskeln, Gerät, Hinweis; „Hinzufügen“ übernimmt sie wie ein Tipp auf die Zeile */
+function openXKat(k) {
+  if (!k) return;
+  xId = null; xKat = k;
+  $('#xs-title').textContent = k.n; $('#xs-mehr').hidden = true;
+  $('#x-fuss').hidden = !uwdlg.open; $('#x-add').textContent = uw && uw.titel === 'Austauschen' ? 'Austauschen' : 'Hinzufügen';
+  paintX();
+  openDlg(xdlg);
+  xdlg.scrollTop = 0;
+}
+$('#x-add').addEventListener('click', () => { const k = xKat; closeDlg(xdlg); if (k) uwKat(k); });
+$('#xs-mehr').addEventListener('click', () => { if (xId && K.ex[xId]) openUB(xId); });
 $('#x-stats').addEventListener('click', e => { const t = e.target.closest('[data-x]'); if (t) { xAll = t.dataset.x === 'all'; paintX(); } });
 $('#x-recap').addEventListener('click', e => {
   const nav = e.target.closest('.mnav [data-m]'), t = e.target.closest('[data-xr]');
@@ -5313,34 +5755,93 @@ $('#x-recap').addEventListener('click', e => {
   else { xMode = t.dataset.xr; if (xMode === 'year') xYear = +xYM.slice(0, 4); }
   paintX();
 });
-/* Gruppe der Übung: vorgewählt ist die gespeicherte, sonst die aus dem Namen geratene; gespeichert wird sie mit „Speichern“ */
-function paintXG() { $('#x-grp').innerHTML = GRUPPEN.map(g => '<button type="button" class="chip" data-g="' + g[0] + '" aria-pressed="' + (g[0] === xG) + '">' + g[1] + '</button>').join(''); }
-$('#x-grp').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { xG = b.dataset.g; paintXG(); } });
 function closeX() { closeDlg(xdlg); }
 $('#xs-close').addEventListener('click', closeX);
 xdlg.addEventListener('click', e => { if (e.target === xdlg) closeX(); });
-$('#xform').addEventListener('submit', e => {
-  e.preventDefault();
-  const name = $('#x-name').value.trim();
-  if (!name) { const x = $('#x-err'); x.textContent = 'Gib der Übung einen Namen.'; x.hidden = false; return; }
-  const p = { ex: {} }; p.ex[xId] = Object.assign({ n: name.slice(0, 60) }, xG ? { g: xG } : {}); kdoc.patch(p);
-  closeX(); renderTraining();
+$('#xform').addEventListener('submit', e => e.preventDefault());
+
+/* ---------- Kraft: Übung bearbeiten ---------- */
+/* Übung bearbeiten (P1; bis dahin Name und Gruppe unten im Blatt der Übung): über „…“ oben rechts im Blatt der Übung. Name, Gruppe, Bereich der Wiederholungen, Schritt beim Gewicht,
+   „Mit eigenem Körper“ (nur solange es keine Sätze gibt, sonst änderte sich die Bedeutung alter Einheiten) und die Verknüpfung mit dem Katalog. Gespeichert wird nur, was er geändert hat.
+   Gruppe: angezeigt ist die wirksame (gespeichert, aus dem Katalog oder aus dem Namen geraten); „Sonstige“ speichert g: 'sonst', nur wenn sonst etwas anderes geraten würde.
+   Katalog: c = Kennung des Eintrags, '_' = ausdrücklich keiner (sonst fände der Name ihn wieder). Nicht im laufenden Training (v209: dort nur Schritt über „…“). */
+const ubdlg = $('#ubsheet');
+let ub = null;
+const ubStand = () => JSON.stringify([$('#ub-name').value, ub.g, ub.wdh, ub.st, ub.bw, ub.kNeu ? (ub.k ? ub.k.id : '_') : '']);
+function openUB(id) {
+  const x = K.ex[id]; if (!x) return;
+  ub = { id, g: exGruppe(x), gT: false, wdh: x.z ? exVon(id) * 100 + exBis(id) : 0, st: x.st || 0, bw: !!x.bw, satz: kHist(id).length > 0, k: exKat(id), kNeu: false, arm: false };
+  $('#ub-name').value = x.n; $('#ub-err').hidden = true; $('#ub-del').textContent = 'Übung löschen';
+  paintUB(); ub.snap = ubStand();
+  openDlg(ubdlg); ubdlg.scrollTop = 0;
+}
+const ubChips = (l, v, a) => l.map(q => '<button type="button" class="chip" data-ub="' + a + '" data-v="' + q[0] + '" aria-pressed="' + (q[0] === v) + '">' + q[1] + '</button>').join('');
+const wdhT = c => Math.floor(c / 100) + '–' + c % 100;
+function paintUB() {
+  $('#ub-grp').innerHTML = ubChips(GRUPPEN.concat([['', 'Sonstige']]), ub.g, 'g');
+  const wl = BEREICHE.slice(); if (ub.wdh && wl.indexOf(ub.wdh) < 0) wl.push(ub.wdh);
+  $('#ub-wdh').innerHTML = ubChips([[0, 'Standard']].concat(wl.sort((a, b) => a - b).map(c => [c, wdhT(c)])), ub.wdh, 'wdh');
+  const sl = SCHRITTE.slice(); if (ub.st && sl.indexOf(ub.st) < 0) sl.push(ub.st);
+  $('#ub-st').innerHTML = ubChips([[0, 'Automatisch']].concat(sl.sort((a, b) => a - b).map(v => [v, kgn(v)])), ub.st, 'st');
+  $('#ub-mehr').innerHTML = (ub.satz ? '' : '<li><button type="button" class="two sch" role="switch" aria-checked="' + ub.bw + '" data-ub="bw"><span class="l"><span>Mit eigenem Körper</span></span><span class="sw" aria-hidden="true"></span></button></li>') +
+    '<li><button type="button" class="two es-wert" data-ub="kat" aria-haspopup="dialog"><span class="l"><span>Katalog</span></span><b class="dim"><span>' + (ub.k ? esc(ub.k.n) : 'Keiner') + '</span>' + CHEV(1) + '</b></button></li>';
+}
+ubdlg.addEventListener('click', e => {
+  if (e.target === ubdlg) return daneben(ubdlg, ub, ubStand, '#ub-err', () => closeDlg(ubdlg));
+  const t = e.target.closest('[data-ub]'); if (!t || !ub) return;
+  const a = t.dataset.ub;
+  if (a === 'g') { ub.g = t.dataset.v; ub.gT = true; }
+  else if (a === 'wdh') ub.wdh = +t.dataset.v;
+  else if (a === 'st') ub.st = +t.dataset.v;
+  else if (a === 'bw') ub.bw = !ub.bw;
+  else if (a === 'kat') return openUW({ titel: 'Katalog', nurKat: true, akt: ub.k ? ub.k.id : '', dannKat: k => {
+    ub.k = k; ub.kNeu = true; ub.gewarnt = false;
+    const x = K.ex[ub.id]; if (x && !ub.gT && !x.g) ub.g = exGruppe({ n: x.n, c: k ? k.id : '_' });   // die Gruppe folgt dem neuen Eintrag, solange keine gespeichert oder gewählt ist
+    if (k && !ub.satz && !ub.bw && k.bw) ub.bw = true;
+    paintUB();
+  } });
+  else return;
+  ub.gewarnt = false; $('#ub-err').hidden = true; paintUB();
 });
-$('#x-del').addEventListener('click', () => {
-  if (!xArm) { xArm = true; $('#x-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
-  const p = { ex: {} }; p.ex[xId] = null; kdoc.patch(p);
-  closeX(); renderTraining();
+$('#ub-name').addEventListener('input', () => { if (ub) { ub.gewarnt = false; $('#ub-err').hidden = true; } });
+$('#ub-close').addEventListener('click', () => daneben(ubdlg, ub, ubStand, '#ub-err', () => closeDlg(ubdlg)));
+$('#ubform').addEventListener('submit', e => {
+  e.preventDefault(); if (!ub) return;
+  const x = K.ex[ub.id]; if (!x) return closeDlg(ubdlg);
+  const err = m => { const el = $('#ub-err'); el.textContent = m; el.hidden = false; };
+  const name = $('#ub-name').value.trim().slice(0, 60);
+  if (!name) return err('Gib der Übung einen Namen.');
+  if (kExs().some(q => q.id !== ub.id && q.n.trim().toLowerCase() === name.toLowerCase())) return err('Eine Übung mit diesem Namen gibt es schon.');
+  const q = {};
+  if (name !== x.n) q.n = name;
+  /* Katalog: neu gewählt, oder beim Umbenennen die alte Zuordnung über den Namen festhalten */
+  const kAlt = exKat(ub.id);
+  if (ub.kNeu) { const c = ub.k ? ub.k.id : katName(name) ? '_' : null; if ((x.c || null) !== c) q.c = c; }
+  else if (q.n && !x.c && kAlt) { const neu = katName(name); if (!neu || neu.id !== kAlt.id) q.c = kAlt.id; }   // ohne bisherigen Eintrag findet der neue Name seinen, wie bei seinen 15
+  if (ub.gT) {   // nur speichern, was die Wahl ändert: gleicht sie dem Geratenen, fällt g weg
+    const roh = Object.assign({}, x, q); delete roh.g; if (roh.c === null) delete roh.c;
+    const auto = exGruppe(roh), g = ub.g === auto ? null : ub.g || 'sonst';
+    if ((x.g || null) !== g) q.g = g;
+  }
+  const wdhAlt = x.z ? exVon(ub.id) * 100 + exBis(ub.id) : 0;
+  if (ub.wdh !== wdhAlt) { if (ub.wdh) { q.zu = Math.floor(ub.wdh / 100); q.z = ub.wdh % 100; } else q.zu = q.z = null; }
+  if (ub.st !== (x.st || 0)) q.st = ub.st || null;
+  if (!ub.satz && ub.bw !== !!x.bw) q.bw = ub.bw ? 1 : null;
+  if (Object.keys(q).length) kdoc.patch({ ex: { [ub.id]: q } });
+  closeDlg(ubdlg);
+  if (xdlg.open && xId === ub.id && K.ex[ub.id]) { $('#xs-title').textContent = K.ex[ub.id].n; paintX(); }
+  renderTraining();
+});
+$('#ub-del').addEventListener('click', () => {
+  if (!ub) return;
+  if (!ub.arm) { ub.arm = true; $('#ub-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
+  kdoc.patch({ ex: { [ub.id]: null } });
+  closeDlg(ubdlg); if (xdlg.open) closeX(); renderTraining();
 });
 
 /* ---------- Kraft: Pläne und laufendes Training ---------- */
 const ldlg = $('#lsheet'), pdlg = $('#psheet');
 let Lw = null, lArm = false, pS = null, pArm = false, lvTick = null, wakeL = null;
-function exIdFor(name) {
-  const ex = kExs().find(x => x.n.toLowerCase() === name.toLowerCase());
-  if (ex) return ex.id;
-  const id = newId(), q = { ex: {} }; q.ex[id] = { n: name.slice(0, 60) }; kdoc.patch(q);
-  return id;
-}
 const GRIFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg>';
 const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.6 3.6L14.5 5"/></svg>';
 /* Sätze für eine Übung im laufenden Training: so viele wie im Plan. Mit Empfehlung (empAn) vorbelegt mit der Vorgabe für heute (vorgabe()); sie steht dazu am Satz (ew, er, eg = Gewicht, Wiederholungen, Grund),
@@ -5558,7 +6059,7 @@ function ensureLiveTick() { if (K.live && !lvTick) lvTick = setInterval(liveTick
 async function wakeOn() { try { if (navigator.wakeLock && !wakeL) { wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); } } catch (e) { wakeL = null; } }
 function wakeOff() { try { if (wakeL) wakeL.release(); } catch (e) {} wakeL = null; }
 function saveLive() { if (Lw && K.live && JSON.stringify(Lw) !== JSON.stringify(K.live)) kdoc.patch({ live: clone(Lw) }); }
-let lI = 0, lJ = null, lAdd = false, lRm = false, lMenu = false, lTausch = false;
+let lI = 0, lJ = null, lRm = false, lMenu = false;
 /* Kette: Zeichen für den Supersatz (v114, sein Wunsch: „Supersatz mit Art Verkettungs-Symbol“) */
 const KETTE = '<svg class="kette" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.2-2.2a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M9.2 6.8a3 3 0 0 0-4.2 0L2.8 9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>';
 const DOTS = '<svg viewBox="0 0 18 5" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="2.5" r="2"/><circle cx="9" cy="2.5" r="2"/><circle cx="15.5" cy="2.5" r="2"/></svg>';
@@ -5573,7 +6074,6 @@ function lRek(it) {
 /* Übung überspringen (v140, sein Wunsch 27.11.: „füge Option hinzu, Übung während Training zu skippen“): it.sk = 1 im laufenden Training. Sie zählt dann als fertig (nichts mehr offen),
    die App geht zur nächsten offenen Übung, abgehakte Sätze bleiben und werden gespeichert, offene nicht. „Doch machen“ nimmt es zurück. */
 const undone = it => it.sk ? -1 : it.sets.findIndex(s => !s.done);
-function paintLPick() { if (Lw) paintPick('#l-pick', '#l-new', Lw.items.map(it => it.id), 'la'); }
 /* Eine Übung im Fokus: oben wechseln, darunter die Sätze. Der nächste offene Satz ist aktiv, ein Tipp auf eine andere Zeile macht sie aktiv. */
 function paintL() {
   $('#ls-title').textContent = planName(Lw.plan) || 'Freies Training';
@@ -5583,14 +6083,11 @@ function paintL() {
   tabs.innerHTML = Lw.items.map((it, i) => {
     const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', fin = !it.sk && undone(it) < 0;
     return '<button type="button" class="lx-tab' + (fin ? ' fin' : '') + (it.sk ? ' sk' : '') + '" data-la="tab" data-i="' + i + '" aria-pressed="' + (i === lI) + '">' + (fin ? CHECK : '') + esc(name) + '</button>' + (it.su && i < Lw.items.length - 1 ? '<span class="lx-plus" aria-hidden="true">' + KETTE + '</span>' : '');
-  }).join('') + '<button type="button" class="lx-tab addx" data-la="addx" aria-expanded="' + (lAdd || !Lw.items.length) + '" aria-label="Übung hinzufügen">+</button>';
-  $('#l-add').hidden = !lAdd && Lw.items.length > 0;
-  $('#l-new').placeholder = lTausch ? 'Tauschen gegen …' : 'Name der Übung';
-  paintLPick();
+  }).join('') + '<button type="button" class="lx-tab addx" data-la="addx" aria-haspopup="dialog" aria-label="Übung hinzufügen">+</button>';
   const cur = tabs.querySelector('[aria-pressed="true"]');
   if (cur) tabs.scrollLeft = cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2;
   const it = Lw.items[lI];
-  if (!it) { $('#l-items').innerHTML = ''; return; }
+  if (!it) { $('#l-items').innerHTML = '<ul class="entries">' + actRow('data-la="addx" aria-haspopup="dialog"', 'Übung hinzufügen', true) + '</ul>'; return; }
   const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', hist = lHist(it.id), last = hist[hist.length - 1], an = empAn();
   const gr = lGruppe(lI), nr = j => it.dr && it.sets.length > 1 && j === it.sets.length - 1 ? '<i class="dz" title="Dropsatz">' + (j + 1) + '</i>' : j + 1;
   const act = lJ != null && it.sets[lJ] ? lJ : undone(it), val = v => v === '' || v == null ? '–' : esc(v), rek = lRek(it);
@@ -5626,16 +6123,16 @@ function paintL() {
      1RM je Satz grün/rot gegen die Einheit davor, Prozent oben, Rekord-Satz golden */
   if (last) { const vorL = hist[hist.length - 2], recL = bestIdx(hist) === hist.length - 1;
     h += '<button type="button" class="card lastx" data-la="hist" aria-label="Verlauf von ' + esc(name) + ' öffnen"><span class="note"><span>Letztes Mal · ' + unitLabel(last.d) + '</span>' + pSatz(einDelta(last, vorL), null) + CHEV(1) + '</span>' +
-      setsTable(last.sets, last.bw, vorL, last.di, recL ? rekJ(last.sets, last.bw) : -1) + '</button>' + exMonFigs(hist, last.d.slice(0, 7)); }   // Kacheln zum Monat der letzten Einheit (vor dem ersten Training des Monats also der Vormonat)
+      setsTable(last.sets, last.bw, vorL, last.di, recL ? rekJ(last.sets, last.bw) : -1, nieKg(kHist(it.id))) + '</button>' + exMonFigs(hist, last.d.slice(0, 7)); }   // Kacheln zum Monat der letzten Einheit (vor dem ersten Training des Monats also der Vormonat)
   else h += '<p class="note">Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.</p>';
   $('#l-items').innerHTML = h + '</div>';
 }
 function openL() {
   if (!K.live) return;
-  Lw = clone(K.live); lArm = false; lJ = null; lAdd = false; lRm = false; lMenu = false; lTausch = false; lR = lVor = null;
+  Lw = clone(K.live); lArm = false; lJ = null; lRm = false; lMenu = false; lR = lVor = null;
   const open = Lw.items.findIndex(it => undone(it) >= 0);
   lI = open >= 0 ? open : 0;
-  $('#l-err').hidden = true; $('#l-new').value = ''; $('#l-del').textContent = Lw.re ? 'Änderungen verwerfen' : 'Training verwerfen'; pickG = '';
+  $('#l-err').hidden = true; $('#l-del').textContent = Lw.re ? 'Änderungen verwerfen' : 'Training verwerfen';
   paintL();
   openDlg(ldlg);
   ldlg.scrollTop = 0;
@@ -5646,7 +6143,6 @@ function closeL() { closeDlg(ldlg); }
 ldlg.addEventListener('close', () => { saveLive(); wakeOff(); renderTraining(); });
 $('#ls-close').addEventListener('click', closeL);
 ldlg.addEventListener('click', e => { if (e.target === ldlg) closeL(); });
-$('#l-new').addEventListener('input', paintLPick);
 /* Gewicht oder Wiederholungen eines Satzes wählen. Ein neues Gewicht gilt auch für die offenen Sätze danach, die bisher dasselbe Gewicht hatten (gleiche Sätze bleiben gleich). */
 function lZahl(it, j, f) {
   const s = it.sets[j], q = lNum(s), neu = () => { const y = ldlg.scrollTop; paintL(); ldlg.scrollTop = y; saveLive(); };
@@ -5684,11 +6180,15 @@ $('#lform').addEventListener('click', e => {
     if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr); it.sets.forEach((x, j) => { if (!x.done) Object.assign(x, neu[j]); }); }
     paintL(); saveLive();
   } }); }
-  if (lTausch && a !== 'pick' && a !== 'tausch' && a !== 'menu') lTausch = lAdd = false;
-  if (a === 'tab') { lI = +t.dataset.i; lJ = null; lAdd = false; lMenu = false; lR = lVor = null; }
-  else if (a === 'menu') { lMenu = !lMenu; if (!lMenu && lTausch) lTausch = lAdd = false; }
-  else if (a === 'addx') lAdd = !lAdd;
-  else if (a === 'tausch' && it) { lTausch = !lTausch; lAdd = lTausch; }
+  if (a === 'tab') { lI = +t.dataset.i; lJ = null; lMenu = false; lR = lVor = null; }
+  else if (a === 'menu') lMenu = !lMenu;
+  else if (a === 'addx') {   // Übung wählen (P1) über dem Training; die neue kommt ans Ende und ist sofort dran
+    lMenu = false; paintL();
+    return openUW({ titel: 'Übung hinzufügen', used: Lw.items.map(o => o.id), dann: id => { if (!Lw) return; let i = Lw.items.findIndex(o => o.id === id);
+      if (i < 0) { Lw.items.push({ id, sets: liveSets(id, stdSaetze()) }); i = Lw.items.length - 1; }
+      lI = i; lJ = null; lR = lVor = null; paintL(); saveLive(); liveTick(); } });
+  }
+  else if (a === 'tausch' && it) { paintL(); return openUW({ titel: 'Austauschen', used: Lw.items.map(o => o.id), dann: id => { if (!Lw || !Lw.items[lI]) return; lTauschen(id); paintL(); saveLive(); liveTick(); } }); }
   else if (a === 'sel') lJ = +t.dataset.s;
   else if (a === 'done' && it) {
     const s = it.sets[+t.dataset.s];
@@ -5709,15 +6209,12 @@ $('#lform').addEventListener('click', e => {
     }
   }
   else if (a === 'skip' && it) { lMenu = false; lJ = null; if (it.sk) delete it.sk; else { it.sk = 1; if (lR && lR.i === lI) lR = lVor = null; lWeiter(); } }
-  else if (a === 'pick' && lTausch && it) { lTauschen(t.dataset.id); }
-  else if (a === 'pick') { Lw.items.push({ id: t.dataset.id, sets: liveSets(t.dataset.id, stdSaetze()) }); lI = Lw.items.length - 1; lJ = null; lAdd = false; lMenu = false; $('#l-new').value = ''; }
   else if (a === 'rm' && it) { if (wasRm) { Lw.items.splice(lI, 1); lJ = null; lMenu = false; lR = lVor = null; } else lRm = true; }
   else if (a === 'addset' && it) { const s = it.sets, l = s[s.length - 1]; s.push({ w: l.w, r: l.r, done: false }); }
   else if (a === 'rmset' && it) { if (it.sets.length > 1) it.sets.pop(); lJ = null; if (lR && lR.i === lI && !it.sets[lR.j]) lR = lVor = null; }
   const y = ldlg.scrollTop;
   paintL(); ldlg.scrollTop = y;
   saveLive(); liveTick();
-  if (a === 'addx' && lAdd) $('#l-new').focus();
 });
 /* Reihenfolge im Training (v208): Die Übung wandert von „von“ nach „nach“, gewählt bleibt dieselbe; die Kette des Supersatzes (su) wandert mit ihrer Übung */
 function lVerschieben(von, nach) {
@@ -5763,19 +6260,8 @@ function lTauschen(id) {
   const it = Lw.items[lI], da = Lw.items.findIndex(o => o.id === id);
   if (da >= 0) lI = da;   // steht schon im Training: dorthin, nichts doppelt
   else Lw.items[lI] = Object.assign({}, it, { id, sets: liveSets(id, it.sets.length, it.dr) });
-  lTausch = lAdd = lMenu = false; lJ = null; $('#l-new').value = '';
+  lMenu = false; lJ = null;
 }
-function lAddNew() {
-  const name = $('#l-new').value.trim(); if (!name || !Lw) return;
-  const id = exIdFor(name);
-  if (lTausch && Lw.items[lI]) { lTauschen(id); paintL(); saveLive(); return; }
-  let i = Lw.items.findIndex(it => it.id === id);
-  if (i < 0) { Lw.items.push({ id, sets: liveSets(id, stdSaetze()) }); i = Lw.items.length - 1; }
-  lI = i; lJ = null; lAdd = false; lMenu = false;
-  $('#l-new').value = ''; paintL(); saveLive();
-}
-$('#l-new-add').addEventListener('click', lAddNew);
-$('#l-new').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lAddNew(); } });
 $('#lform').addEventListener('submit', e => {
   e.preventDefault();
   if (!Lw || !K.live) return closeL();
@@ -5841,9 +6327,7 @@ function paintP() {
       '<button type="button" class="x sm" data-pa="menu" aria-expanded="' + (pMenu === i) + '" aria-label="' + esc(name) + ': Dropsatz, Supersatz, entfernen">' + DOTS + '</button>' +
       (pMenu === i ? '<div class="lx-akt p-akt">' + (it.sets > 1 ? '<button type="button" data-pa="dr" aria-pressed="' + !!it.dr + '">Dropsatz</button>' : '') + (nach ? '<button type="button" data-pa="su" aria-pressed="' + !!it.su + '" aria-label="Supersatz mit der nächsten Übung, ' + esc(nn) + '">' + KETTE + 'Supersatz</button>' : '') +
         '<button type="button" class="danger" data-pa="rm">Entfernen</button></div>' : '') + '</div>'; }).join('');
-  paintPPick();
 }
-function paintPPick() { paintPick('#p-pick', '#p-new', pS.items.map(it => it.id), 'pa'); }
 /* Reihenfolge durch Ziehen am Griff links (v106 für die Übungen einer Einheit, seit v126 auch für die Einheiten des Plans): Die übrigen Zeilen weichen aus,
    beim Loslassen steht die Zeile an ihrem Platz. Der Griff nimmt keine Scroll- oder Wischgeste an (touch-action: none, und das Wegziehen des Blatts lässt ihn aus).
    bereit() darf den Zug ablehnen (false), fertig(von, nach) bekommt den alten und den neuen Platz und zeichnet die Liste neu. */
@@ -5911,9 +6395,9 @@ odlg.addEventListener('click', e => {
 });
 function openP(id) {
   const pl = id && K.plans ? K.plans[id] : null;
-  pS = { id: pl ? id : null, items: pl ? pl.items.filter(it => K.ex[it.id]).map(it => Object.assign({}, it)) : [] }; pArm = false; pMenu = -1; pickG = '';
+  pS = { id: pl ? id : null, items: pl ? pl.items.filter(it => K.ex[it.id]).map(it => Object.assign({}, it)) : [] }; pArm = false; pMenu = -1;
   $('#ps-title').textContent = pl ? 'Einheit im Plan' : 'Neue Einheit im Plan';   // „Einheit ändern“ heißt das Blatt eines Trainings, das schon war
-  $('#p-name').value = pl ? pl.n : ''; $('#p-new').value = ''; $('#p-err').hidden = true;
+  $('#p-name').value = pl ? pl.n : ''; $('#p-err').hidden = true;
   $('#p-del').hidden = !pl; $('#p-del').textContent = 'Aus dem Plan löschen';
   paintP();
   pS.snap = pStand();
@@ -5928,23 +6412,14 @@ pdlg.addEventListener('click', e => { if (e.target === pdlg) daneben(pdlg, pS, p
 $('#pform').addEventListener('click', e => {
   const t = e.target.closest('[data-pa]'); if (!t) return;
   const a = t.dataset.pa, row = t.closest('.prow'), i = row ? +row.dataset.i : -1;
-  if (a === 'pick') { pS.items.push({ id: t.dataset.id, sets: stdSaetze() }); $('#p-new').value = ''; }
-  else if (a === 'menu') pMenu = pMenu === i ? -1 : i;
+  if (a === 'add') { pMenu = -1; return openUW({ titel: 'Übung hinzufügen', used: pS.items.map(it => it.id), dann: id => { if (!pS) return; if (!pS.items.some(it => it.id === id)) pS.items.push({ id, sets: stdSaetze() }); pS.gewarnt = false; paintP(); } }); }
+  if (a === 'menu') pMenu = pMenu === i ? -1 : i;
   else if (a === 'dr' || a === 'su') { if (pS.items[i][a]) delete pS.items[i][a]; else pS.items[i][a] = 1; }
   else if (a === 'rm') { pS.items.splice(i, 1); pMenu = -1; }
   else if (a === 'inc') pS.items[i].sets = Math.min(10, pS.items[i].sets + 1);
   else if (a === 'dec') pS.items[i].sets = Math.max(1, pS.items[i].sets - 1);
   paintP();
 });
-function pAddNew() {
-  const name = $('#p-new').value.trim(); if (!name) return;
-  const id = exIdFor(name);
-  if (!pS.items.some(it => it.id === id)) pS.items.push({ id, sets: stdSaetze() });
-  $('#p-new').value = ''; paintP();
-}
-$('#p-new-add').addEventListener('click', pAddNew);
-$('#p-new').addEventListener('input', paintPPick);
-$('#p-new').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pAddNew(); } });
 $('#pform').addEventListener('submit', e => {
   e.preventDefault();
   const err = m => { const x = $('#p-err'); x.textContent = m; x.hidden = false; };
@@ -7453,7 +7928,7 @@ function eSeiteHTML(k) {
         [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf Sperrbildschirm und Watch', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm und auf der Apple Watch.</p>' : '') +
-      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs (8–12, je Übung im Training änderbar), dann mehr Gewicht, sobald der erste Satz oben ankommt (den Schritt legst du im Training je Übung fest). Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
+      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
   /* Statistik im Gym (v213, seine Wahl „Vorhandenes bündeln“): Kennzahlen, Kennwert und was die Jahresgrafik zeigt */
   if (k === 'gstat') { const w = kzWahl(), voll = w.length >= 3;
