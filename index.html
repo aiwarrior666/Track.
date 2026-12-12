@@ -2201,7 +2201,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v277</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v278</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -7980,7 +7980,7 @@ toastEl.lastElementChild.addEventListener('click', () => {
   if (kalWeg && !undo) { clearTimeout(kalWeg.timer); kalWeg = null; toastOff(); kalNeu(); return; }   // gelöschter Termin: Er wurde im Kalender noch gar nicht gelöscht
   const u = undo; toastOff(); if (!u) return;
   try { if (localStorage.getItem(LS) !== u.after) return; localStorage.setItem(LS, u.before); } catch (x) { return; }
-  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  document.querySelectorAll('dialog[open]:not(#ansheet)').forEach(d => d.close());   // das Blatt einer Ebene bleibt offen und zeigt den alten Stand (v278)
   /* Der Weg geht an saveLocal() vorbei: Ein zurückgeholter laufender Timer muss wieder ticken, und die iPhone-Hülle braucht den Stand für das Widget und die Sicherung */
   loadLocal(); render(); hSoon(); sMerk();
 });
