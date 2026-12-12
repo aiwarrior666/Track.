@@ -591,7 +591,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er .er-k span:last-child{color:color-mix(in srgb,var(--e1) 82%,var(--ink));font-weight:600}
 /* Track.-Alter (v265): seit v271 Wolke aus Licht (seine Wahl B 12.12., davor Ring aus Licht), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
    (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
-.al{--al:var(--pf-sport);position:relative;display:block;height:330px;margin:0 0 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.al{--al:var(--pf-sport);position:relative;display:block;height:330px;margin:0 0 10px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
 .al.alt{--al:var(--pf-prom)}
 .al-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .al-z{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:var(--ink);pointer-events:none}
@@ -9624,8 +9624,11 @@ aldlg.addEventListener('click', e => { if (e.target === aldlg) closeDlg(aldlg); 
 
 /* Die Wolke (v271, seine Wahl B aus drei Videos 12.12., sein Wort: „Live-Anzeige modernisieren, simpel, aber einzigartig, wie Apples Animation beim Einrichten eines neuen iPhones“;
    bis v270 ein Ring aus Licht, seine Wahl B vom 10.12.): eine Kugel aus Lichtpunkten, die sich beim Öffnen aus einer Streuung zusammenzieht, langsam in 3D dreht und im Takt seines
-   Ruhepulses atmet (Doppelschlag wie ein Herz). Vorne größer und heller als hinten. Grün, wenn er jünger ist, orange, wenn älter. Hinter der Zahl wird die Wolke ausgeblendet
-   (destination-out, so passt es zu hell und dunkel). Läuft nur, solange sie zu sehen ist; mit „Bewegung reduzieren“ steht sie still und fertig da. */
+   Ruhepulses schlägt (Doppelschlag wie ein Herz). Vorne größer und heller als hinten. Grün, wenn er jünger ist, orange, wenn älter. Hinter der Zahl wird die Wolke ausgeblendet
+   (destination-out, so passt es zu hell und dunkel). Läuft nur, solange sie zu sehen ist; mit „Bewegung reduzieren“ steht sie still und fertig da.
+   Lebendig (v280, seine Wahl A aus drei Videos 12.12. abends, „richtig geile Verbesserung“, dazu „geht noch mehr Leben oder live“): Die Oberfläche wogt (drei Wellen laufen über sie),
+   jeder Herzschlag schickt eine Lichtwelle über die ganze Kugel, jedes Mal von einer anderen Stelle aus; dahinter ein leiser Schein. Mit dem Finger seitlich gezogen dreht sie sich mit
+   und läuft mit Schwung aus (hoch und runter scrollt weiter die Seite: touch-action pan-y); ein Tipp öffnet wie bisher die Erklärung. */
 let alRaf = 0;
 function alLos() {
   cancelAnimationFrame(alRaf);
@@ -9635,18 +9638,41 @@ function alLos() {
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const farbe = getComputedStyle(cv.parentNode).getPropertyValue('--al').trim() || '#34D399';
   const a = alRechne(todayKey()), rp = a && a.teile.find(x => x.k === 'rp'), bpm = rp ? Math.max(40, Math.min(100, rp.x)) : 60;
-  const N = 900, R0 = Math.min(W, H) * 0.43, pkt = [];
+  const N = 1100, R0 = Math.min(W, H) * 0.43, pkt = [], cx = W / 2, cy = H / 2;
   for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), f = i * 2.39996323, z = k => ((i * k) % 997) / 997 * 2 - 1;
     pkt.push([Math.cos(f) * r, y, Math.sin(f) * r, z(7919), z(104729), z(1299709)]); }
-  const t0 = performance.now(), still = ruhig(), ein = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const still = ruhig(), ein = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3), glocke = (x, m, b) => Math.exp(-Math.pow((x - m) / b, 2));
+  /* Finger: seitlich ziehen dreht (gier), dabei hoch und runter neigt ein wenig (neig, federt zurück); losgelassen läuft der Schwung aus */
+  const zg = { gier: 0, neig: 0, v: 0, an: false, x: 0, y: 0, t: 0, weg: 0 }, sec = cv.parentNode;
+  if (!still && !sec.dataset.zieh) {
+    sec.dataset.zieh = '1';
+    sec.addEventListener('pointerdown', e => { zg.an = true; zg.x = e.clientX; zg.y = e.clientY; zg.t = e.timeStamp; zg.weg = 0; zg.v = 0; });
+    sec.addEventListener('pointermove', e => { if (!zg.an) return; const dx = e.clientX - zg.x, dy = e.clientY - zg.y, dt = Math.max(1, e.timeStamp - zg.t) / 1000; zg.weg += Math.abs(dx) + Math.abs(dy); if (zg.weg < 6) return;
+      zg.gier += dx * 0.011; zg.neig = Math.max(-0.6, Math.min(0.6, zg.neig + dy * 0.006)); zg.v = 0.7 * zg.v + 0.3 * Math.max(-9, Math.min(9, dx * 0.011 / dt)); zg.x = e.clientX; zg.y = e.clientY; zg.t = e.timeStamp; });
+    const ende = () => { zg.an = false; };
+    sec.addEventListener('pointerup', ende); sec.addEventListener('pointercancel', ende); sec.addEventListener('pointerleave', ende);
+    sec.addEventListener('click', e => { if (zg.weg >= 6) { e.stopPropagation(); e.preventDefault(); zg.weg = 0; } }, true);   // gezogen ist kein Tipp
+  }
+  let t0 = 0, tl = 0, gier = 0;
   const bild = now => {
     if (!cv.isConnected || $('#v-gewicht').hidden) return;
-    const t = still ? 0 : (now - t0) / 1000, k = still ? 1 : ein(t / 1.8), ph = (t * bpm / 60) % 1, puls = still ? 0 : Math.exp(-Math.pow((ph - 0.08) / 0.06, 2)) + 0.45 * Math.exp(-Math.pow((ph - 0.3) / 0.07, 2));
-    const R = R0 * (1 + 0.03 * puls), wa = t * 0.35, ca = Math.cos(wa), sa = Math.sin(wa), cb = Math.cos(0.35), sb = Math.sin(0.35), cx = W / 2, cy = H / 2;
-    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.fillStyle = farbe;
-    pkt.forEach(q => { const x = q[0] * k + q[3] * 2.2 * (1 - k), y = q[1] * k + q[4] * 2.2 * (1 - k), z = q[2] * k + q[5] * 2.2 * (1 - k);
+    if (!t0) t0 = tl = now;
+    const t = still ? 0 : (now - t0) / 1000, dt = Math.min(0.05, (now - tl) / 1000); tl = now;
+    if (!zg.an) { gier += (0.3 + zg.v) * dt; zg.v *= Math.exp(-dt * 2.2); zg.neig *= Math.exp(-dt * 1.6); }
+    const k = still ? 1 : ein(t / 1.8), schlag = t * bpm / 60, ph = schlag % 1, nr = Math.floor(schlag), puls = still ? 0 : glocke(ph, 0.08, 0.06) + 0.45 * glocke(ph, 0.3, 0.07);
+    const wa = gier + zg.gier, wb = 0.35 + 0.08 * Math.sin(t * 0.21) + zg.neig, ca = Math.cos(wa), sa = Math.sin(wa), cb = Math.cos(wb), sb = Math.sin(wb);
+    /* Ursprung der Lichtwelle: je Schlag eine andere Stelle der Kugel */
+    const py = 1 - 2 * ((nr * 0.618034) % 1), pr = Math.sqrt(1 - py * py), ax = Math.cos(nr * 2.39996323) * pr, az = Math.sin(nr * 2.39996323) * pr;
+    const f1 = ph * 1.7 * Math.PI, f2 = (ph - 0.22) * 1.7 * Math.PI, d1 = Math.pow(1 - ph, 1.5), d2 = 0.5 * Math.pow(Math.max(0, 1.22 - ph), 1.5), mitW = !still && k >= 1;
+    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
+    try { const g = c.createRadialGradient(cx, cy, R0 * 0.25, cx, cy, R0 * 1.25); g.addColorStop(0, farbe); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = 0.05 + 0.05 * puls; c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R0 * 1.25, 0, 2 * Math.PI); c.fill(); } catch (e) {}
+    c.globalCompositeOperation = 'lighter'; c.fillStyle = farbe;
+    pkt.forEach(q => { const wog = (Math.sin(3.1 * q[0] + 1.7 * q[1] + t * 0.9) + Math.sin(2.3 * q[1] - 2.9 * q[2] + t * 0.7) + Math.sin(2.7 * q[2] + 1.9 * q[0] - t * 0.5)) / 3;
+      let welle = 0; if (mitW) { const th = Math.acos(Math.max(-1, Math.min(1, q[0] * ax + q[1] * py + q[2] * az))); welle = glocke(th, f1, 0.24) * d1 + (ph > 0.22 ? glocke(th, f2, 0.24) * d2 : 0); }
+      const rr = (1 + 0.07 * wog + 0.09 * welle) * k, x = q[0] * rr + q[3] * 2.2 * (1 - k), y = q[1] * rr + q[4] * 2.2 * (1 - k), z = q[2] * rr + q[5] * 2.2 * (1 - k);
       const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * cb - z1 * sb, z2 = y * sb + z1 * cb, s = 1 / Math.max(0.6, 1.8 - z2 * 0.6), tief = Math.min(1, Math.max(0, (z2 + 1) / 2));
-      c.globalAlpha = (0.25 + 0.75 * tief) * (0.4 + 0.6 * k); c.beginPath(); c.arc(cx + x1 * R * s * 1.2, cy + y1 * R * s * 1.2, Math.max(0.3, (0.6 + 1.1 * tief) * (1 + 0.3 * puls)), 0, 2 * Math.PI); c.fill(); });
+      c.globalAlpha = Math.min(1, (0.18 + 0.6 * tief + 0.125 * (wog + 1) * tief) * (0.4 + 0.6 * k) + 0.7 * welle);
+      c.beginPath(); c.arc(cx + x1 * R0 * s * 1.2, cy + y1 * R0 * s * 1.2, Math.max(0.3, (0.55 + 1.05 * tief) * (1 + 1.1 * welle)), 0, 2 * Math.PI); c.fill(); });
     const rz = R0 * 0.66, v = c.createRadialGradient(cx, cy, 0, cx, cy, rz); v.addColorStop(0, 'rgba(0,0,0,.92)'); v.addColorStop(0.7, 'rgba(0,0,0,.75)'); v.addColorStop(1, 'rgba(0,0,0,0)');
     c.globalAlpha = 1; c.globalCompositeOperation = 'destination-out'; c.fillStyle = v; c.beginPath(); c.arc(cx, cy, rz, 0, 2 * Math.PI); c.fill(); c.globalCompositeOperation = 'source-over';
     if (!still) alRaf = requestAnimationFrame(bild);
