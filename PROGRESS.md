@@ -18,7 +18,7 @@
 ## Paket v273 (auf dem Zweig, noch nicht veröffentlicht)
 - Gym: Kachel Kraft im laufenden Monat/Jahr = Zahl der Ebene (sein Fund 4,2 % gegen 5,5 %: Kachel zählte nur im Monat trainierte Übungen). Fertige Zeiträume wie bisher.
 - Blätter mit festem Kopf (.es) und mit Fuß (.fuss: Training eintragen, Einheit im Plan) deckend in `--sheet-fest` (neu gemessen), Kopf mit scharfer Kante, Haarlinie erst beim Scrollen: gegen den dunkleren Balken unter dem Kopf und das Durchscheinen.
-- Erholung: vier Stufen (ab 90 sehr gut, Indigo; 67 gut; 34 mäßig; darunter wenig). Farben: drei Varianten gezeigt (A Einzelfarben + Wort farbig, B Verlauf wie bisher + Indigo, C wie A + Zahl farbig + Grenzstriche), seine Wahl offen.
+- Erholung: vier Stufen (ab 90 sehr gut, Indigo; 67 gut; 34 mäßig; darunter wenig), seine Wahl A: klare Einzelfarben, Wort farbig. Seine Frage danach: eigener Schnitt oder feste Werte wie AutoSleep (Tief, REM, Sollschlaf, Puls-Absenkung)? Vorschlag: HRV, Ruhepuls, Atmung gegen den eigenen Schnitt lassen; Schlaf gegen ein festes Soll; Phasen und Puls-Absenkung mit festen Bereichen. Wartet auf sein Ja.
 - Bestwerte im Schlaf: Rekorde über alle Nächte (jemals), Anteile und Zählungen im gewählten Zeitraum (seine Frage, so beantwortet).
 
 ## Gesammelte Wünsche (nur gemerkt, nichts gebaut; auf sein Zeichen alles in einem Zug)

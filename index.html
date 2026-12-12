@@ -585,10 +585,12 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw.aus .nw-s{color:var(--danger)} .nw.aus b{color:var(--danger)} .nw.gut .nw-s{color:var(--good)}
 .c-uni{--pc2:var(--pf-uni2)} .c-prom{--pc2:var(--pf-prom2)} .c-sport{--pc2:var(--pf-sport2)} .c-todo{--pc2:var(--pf-todo2)} .c-eig{--pc2:var(--pf-eig2)}
 /* Erholung auf Heute (v243, seine Wahl B aus drei Varianten): links ein Ring (5 px, Verlauf der Stufe mit leichtem Schein) mit der Zahl in Track Mono, rechts die vier Teile als Zeilen
-   mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Stufe 2 grün bis türkis, 1 orange bis gelb, 0 rot bis rosa */
+   mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Farben der Stufen seit v273 unten */
 .er{--e1:var(--pf-sport);--e2:var(--pf-sport2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;margin:0 0 8px;padding:16px;border:0;border-radius:24px;background:var(--surface);box-shadow:var(--rand-a);color:inherit;font:inherit;text-align:left;transition:transform .25s var(--feder)}
 .er:active{transform:scale(.98)}
-.er-s1{--e1:var(--pf-prom);--e2:var(--pf-prom2)} .er-s0{--e1:#FF453A;--e2:var(--pf-todo2)} .er-s3{--e1:#6366F1;--e2:#4F46E5}
+/* v273 (seine Wahl A 12.12.): vier Stufen in klaren Einzelfarben statt Verlauf, das Wort oben rechts in der Farbe (zur Schrift hin gemischt, damit es hell lesbar bleibt) */
+.er-s0{--e1:#FF453A;--e2:#FF453A} .er-s1{--e1:#FF9F0A;--e2:#FF9F0A} .er-s2{--e1:#30D158;--e2:#30D158} .er-s3{--e1:#6366F1;--e2:#6366F1}
+.er .er-k span:last-child{color:color-mix(in srgb,var(--e1) 82%,var(--ink));font-weight:600}
 /* Track.-Alter (v265): seit v271 Wolke aus Licht (seine Wahl B 12.12., davor Ring aus Licht), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
    (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
 .al{--al:var(--pf-sport);position:relative;display:block;height:330px;margin:0 0 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
