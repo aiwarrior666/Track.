@@ -1222,22 +1222,6 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .es>.sh-head::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--fill)}
 @media (min-width:560px){.es>.sh-head{margin-top:-10px;padding-top:9px} .es>.sh-head::before{display:none}}
 dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
-/* Ebenen als Seite (v278, siehe ebAuf im Script): eine feste Fläche in der Farbe der Seite unter der Kopfzeile (z-index 4 unter .top 5 und der Leiste 6), der Inhalt beginnt dort,
-   wo die Seite beginnt (--eb-o, beim Öffnen gemessen), und scrollt unter der auslaufenden Kopfzeile; Flächen darin wie auf der Seite (inherit holt die Werte der Seite statt der Blätter).
-   Kommen und Gehen wie die Ebenen in Finanzen und Gym: 24 px von rechts mit Einblenden. */
-dialog.als-eb{position:fixed;inset:0;z-index:4;width:auto;max-width:none;height:auto;max-height:none;margin:0;padding:0;border-radius:0;outline:none;box-shadow:none;background:var(--amb),var(--bg);overflow-y:auto;--surface:inherit;--fill:inherit;--sel:inherit;--cut:inherit}
-dialog.als-eb>.es{box-sizing:border-box;max-width:480px;min-height:100%;margin:0 auto;padding:var(--eb-o,90px) 16px calc(82px + var(--unten))}
-dialog.als-eb>.es>.sh-head,#slsheet.als-eb.unter .sh-head{position:static;display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
-dialog.als-eb>.es>.sh-head::before,dialog.als-eb .sh-head>.x,.eb-weg,dialog.als-eb.unter .eb-weg{display:none}
-dialog.als-eb .eb-weg{display:inline-flex}
-dialog.als-eb .sh-head>.es-zur{gap:2px;margin:2px 0 6px;padding:6px 0;color:var(--accent);font-size:17px}
-dialog.als-eb .sh-head>.es-zur svg{width:18px;height:18px;padding:3px 5px;box-sizing:border-box}
-dialog.als-eb .sh-head h2,#slsheet.als-eb.unter .sh-head h2{margin:2px 0 4px;font-size:22px}
-dialog[open].als-eb{animation:ebAn .26s cubic-bezier(.2,.8,.2,1)}
-dialog[open].als-eb.zu{animation:ebZu .16s ease-in forwards;pointer-events:none}
-@keyframes ebAn{from{opacity:0;transform:translateX(24px)}}
-@keyframes ebZu{to{opacity:0;transform:translateX(24px)}}
-@media (prefers-reduced-motion:reduce){dialog[open].als-eb{animation:none}}
 /* Einstellungen wie iOS (v149): erste Seite mit Zeilen je Thema (farbiges Symbol, Wert, Pfeil), Unterseiten mit „‹ Einstellungen“ */
 .es-zur{display:inline-flex;align-items:center;gap:5px;flex:none;border:0;background:none;padding:8px 2px;color:var(--at);font:inherit;font-size:16px}
 .es-zur svg{width:8px;height:14px}
@@ -1942,7 +1926,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
   </form>
 </dialog>
 
-<dialog tabindex="-1" id="fasheet" class="eb" aria-labelledby="fa-title">
+<dialog tabindex="-1" id="fasheet" aria-labelledby="fa-title">
   <div class="es">
     <div class="sh-head">
       <h2 id="fa-title">Fällig</h2>
@@ -1968,7 +1952,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <button type="button" class="ghost danger" id="wp-del" hidden>Aufgabe löschen</button>
   </form>
 </dialog>
-<dialog tabindex="-1" id="slsheet" class="eb" aria-labelledby="sl-title">
+<dialog tabindex="-1" id="slsheet" aria-labelledby="sl-title">
   <div class="es">
     <div class="sh-head">
       <button type="button" class="es-zur" id="sl-zur" hidden><svg viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>Schlaf</button>
@@ -1980,7 +1964,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <div id="sl-body"></div>
   </div>
 </dialog>
-<dialog tabindex="-1" id="alsheet" class="eb" aria-labelledby="al-title">
+<dialog tabindex="-1" id="alsheet" aria-labelledby="al-title">
   <div class="es">
     <div class="sh-head">
       <h2 id="al-title">Biologisches Alter</h2>
@@ -1991,7 +1975,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <div id="al-body"></div>
   </div>
 </dialog>
-<dialog tabindex="-1" id="ngsheet" class="eb" aria-labelledby="ng-title">
+<dialog tabindex="-1" id="ngsheet" aria-labelledby="ng-title">
   <div class="es">
     <div class="sh-head">
       <h2 id="ng-title">Nacht</h2>
@@ -2541,22 +2525,8 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () 
    ein- und ausgeblendet werden (Monat und Tag im Kalender), kämen sonst jedes Mal neu und stünden dabei vergrößert an falscher Stelle. */
 function openDlg(d) {
   zuEnde(d);
-  if (!d.open && d.classList.contains('eb') && !document.querySelector('dialog[open]:not(.zu):not(.als-eb)')) ebAuf(d);   // Ebene als Seite (v278), außer über einem offenen Blatt
-  else if (!d.open) { d.showModal(); if (!ruhig()) [...d.children].forEach(c => c.animate && c.animate([{ opacity: 0, filter: 'blur(10px)', transform: 'scale(1.035)' }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }], { duration: 340, delay: 30, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); }
+  if (!d.open) { d.showModal(); if (!ruhig()) [...d.children].forEach(c => c.animate && c.animate([{ opacity: 0, filter: 'blur(10px)', transform: 'scale(1.035)' }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }], { duration: 340, delay: 30, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); }
   const a = document.activeElement; if (a && a !== d && a.tagName === 'BUTTON') d.focus(); }
-/* Ebenen als Seite (v278, sein Wort 12.12.: „apple regel“, nach „wieso öffnet sich in Finanzen … ganze neue Seite, steht wie bei dem Rest?“): Was man nur ansieht und in das man
-   tiefer geht, schiebt als Seite herein wie die Ebenen in Finanzen und Gym, mit „‹ Bereich“ oben links; der Titel der Seite und die Leiste bleiben. Blätter bleiben fürs Eingeben und Ändern.
-   Die Blätter zum Ansehen (Schlaf, Nacht, Biologisches Alter, Fällig; Klasse eb) öffnen dafür ohne showModal als feste Fläche unter der Kopfzeile (Klasse als-eb, z-index unter .top und Leiste).
-   Liegt schon ein Blatt offen (Einstellungen, Training), öffnen sie darüber wie bisher als Blatt, sonst lägen sie darunter. Zurück: „‹“, Tipp auf den Reiter, Wischen vom linken Rand, Escape. */
-function ebAuf(d) {
-  document.querySelectorAll('dialog.als-eb[open]').forEach(x => x.close());
-  const t = $('.top'), z = d.querySelector('.eb-weg span');
-  d.style.setProperty('--eb-o', (t ? Math.max(0, Math.round(t.getBoundingClientRect().bottom) - 14) : 0) + 'px');
-  if (z) z.textContent = VNAME(view) || 'Zurück';
-  d.classList.add('als-eb'); d.show();
-}
-/* Das oberste offene Blatt: ein Blatt über einer Ebene geht vor, auch wenn die Ebene im Dokument später steht */
-function obenDlg() { const l = [...document.querySelectorAll('dialog[open]:not(.zu)')]; return l.find(x => !x.classList.contains('als-eb')) || l[0] || null; }
 /* Ins erste Feld eines Blatts, sofort und ohne Verzögerung: Das iPhone öffnet die Tastatur nur, wenn der Fokus direkt aus dem Tipp heraus gesetzt wird.
    Mit einer kurzen Wartezeit davor bekam das Feld in der iPhone-App zwar den blauen Rand, die Tastatur blieb aber aus (Bildschirmfoto des Nutzers, 18.11.). */
 function fokus(i) { i.focus(); try { i.select(); } catch (e) {} }
@@ -7903,7 +7873,7 @@ function bereiche() { leiste(); render(); if (anV(view)) show(view); else show(e
 function show(v, user) {
   const was = view;
   view = VIEWS.indexOf(v) >= 0 && anV(v) ? v : erster();
-  if (view !== was) { bbAus(); document.querySelectorAll('dialog.als-eb[open]').forEach(x => x.close()); }
+  if (view !== was) bbAus();
   document.body.dataset.v = view;   // Kennfarbe des Bereichs für das Licht hinter der Seite
   const sicht = [...document.querySelectorAll('.tab:not([hidden])')], platzI = sicht.findIndex(b => b.dataset.view === view);
   $('.tabs-in').style.setProperty('--i', platzI);   // die Linse in der Leiste gleitet dorthin
@@ -7920,12 +7890,7 @@ function show(v, user) {
   }
 }
 /* Tipp auf den Reiter, in dem man schon ist: aus einer zweiten Ebene zurück auf die erste Seite (wie in iOS) */
-/* Tipp auf den Reiter: zurück auf die erste Seite des Bereichs, aus jeder Ebene (v278 auch Gym, Fortschritt und die Ebenen aus Blättern) */
-document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return;
-  const eb = document.querySelector('dialog.als-eb[open]'); if (eb) { eb.close(); if (b.dataset.view === view) return; }
-  if (b.dataset.view === view && view === 'haushalt' && mEb) { mEb = ''; ebRein = true; renderMoney(); }
-  if (b.dataset.view === view && view === 'training' && (kEb || fEb)) { kEb = fEb = ''; $('#scroll').scrollTop = 0; renderTraining(); }
-  show(b.dataset.view, true); });
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; if (b.dataset.view === view && view === 'haushalt' && mEb) { mEb = ''; ebRein = true; renderMoney(); } show(b.dataset.view, true); });
 /* Linse ziehen (Entwurf „Aurora“, wie die Leiste in iOS 26): Finger auf die Leiste legen und seitlich ziehen, die Linse folgt dem Finger; beim Loslassen öffnet der Bereich unter ihr
    (über denselben Weg wie ein Tipp). Ein Tipp ohne Zug bleibt ein Tipp. Verlässt der Finger die Leiste weit nach oben oder bricht die Berührung ab, gleitet die Linse zurück. */
 (function () {
@@ -7972,7 +7937,7 @@ function toastZeig() { clearTimeout(toastWegT); toastEl.classList.remove('weg');
 /* Hinweis ohne „Rückgängig“, einige Sekunden lang; in einem offenen Blatt liegt er im Blatt (siehe unten) */
 function melde(t) {
   toastOff(); toastEl.firstElementChild.textContent = t; toastEl.classList.add('nur');
-  (obenDlg() || document.body).appendChild(toastEl); toastZeig(); meldT = setTimeout(toastOff, 6000);
+  (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl); toastZeig(); meldT = setTimeout(toastOff, 6000);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[id$="-del"], [data-vdel], [data-undo]'); if (!b) return;
@@ -7982,7 +7947,7 @@ document.addEventListener('click', e => {
     if (before == null || after === before) return;
     toastEl.firstElementChild.textContent = b.id === 'l-del' ? 'Training verworfen' : b.dataset.k === 'skip' ? 'Übersprungen' : 'Gelöscht';
     /* Ein offenes Blatt sperrt alles außerhalb: Der Hinweis muss dann im Blatt liegen, sonst ließe er sich nicht antippen */
-    (obenDlg() || document.body).appendChild(toastEl);
+    (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl);
     toastZeig();
     undo = { before, after, timer: setTimeout(toastOff, 7000) };
     haptik('mittel');
@@ -8077,17 +8042,6 @@ document.addEventListener('pointermove', e => { if (scrubOn && scrubOn.isConnect
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { scrubOn = null; }));
 
 /* ---------- Feinschliff ---------- */
-/* Ebenen als Seite (v278, siehe ebAuf): Jedes Blatt zum Ansehen bekommt oben links „‹ Bereich“; als Blatt (über einem anderen Blatt) bleibt es verborgen, dort schließt das Kreuz.
-   Ein Tipp neben den Inhalt schließt eine Ebene nicht (sie deckt die ganze Seite, ein Tipp auf ihren Rand ist kein Tipp daneben). */
-document.querySelectorAll('dialog.eb').forEach(d => {
-  const h = d.querySelector('.sh-head'), b = document.createElement('button');
-  b.type = 'button'; b.className = 'eb-zur eb-weg'; b.innerHTML = CHEV(-1) + '<span></span>';
-  b.addEventListener('click', () => closeDlg(d));
-  if (h) h.insertBefore(b, h.firstChild);
-  d.addEventListener('close', () => { d.classList.remove('als-eb'); d.style.transform = d.style.transition = ''; });
-});
-document.addEventListener('click', e => { if (e.target.classList && e.target.classList.contains('als-eb')) e.stopPropagation(); }, true);
-document.addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]:not(.als-eb)')) return; const d = document.querySelector('dialog.als-eb[open]'); if (d) closeDlg(d); });
 /* Kein Zoomen mit zwei Fingern (v246, sein Wort 9.12.: „das geht eigentlich in Apps nicht“): der Viewport sperrt es (maximum-scale, user-scalable), WebKit-Gesten hier als Rückfall.
    Doppeltipp-Zoom fängt touch-action: manipulation am body ab. Eingabefelder bleiben 16 px, sonst zoomt das iPhone beim Fokus trotzdem. */
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -8311,7 +8265,7 @@ document.addEventListener('contextmenu', e => { if (zug || zLang) e.preventDefau
   document.addEventListener('touchstart', e => {
     d = null; on = false;
     const el = e.target, dl = el.closest && el.closest('dialog[open]');
-    if (!dl || dl.classList.contains('als-eb') || e.touches.length !== 1 || el.closest('input[type="range"], svg.scrub, .griff')) return;
+    if (!dl || e.touches.length !== 1 || el.closest('input[type="range"], svg.scrub, .griff')) return;
     for (let n = el; n && n !== dl.parentNode; n = n.parentNode) if (n.scrollTop > 0) return;
     d = dl; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = e.timeStamp; dy = 0;
   }, { passive: true });
@@ -8337,33 +8291,6 @@ document.addEventListener('contextmenu', e => { if (zug || zLang) e.preventDefau
   };
   document.addEventListener('touchend', end);
   document.addEventListener('touchcancel', end);
-})();
-/* Zurück aus einer Ebene (v278): vom linken Bildschirmrand nach rechts wischen, wie in iOS (die iPhone-App schaltet die Wischgeste des WebViews ab). Die Ebene folgt dem Finger;
-   losgelassen nach genug Weg oder Schwung ist sie zu, sonst federt sie zurück. Ebenen in der Seite (Finanzen, Gym, Fortschritt) gehen über ihren Knopf „‹“ zurück. */
-(function () {
-  let a = null;
-  document.addEventListener('touchstart', e => {
-    a = null; const t = e.touches[0];
-    if (e.touches.length !== 1 || t.clientX > 24 || document.querySelector('dialog[open]:not(.als-eb)') || document.body.classList.contains('bearb')) return;
-    const d = document.querySelector('dialog.als-eb[open]:not(.zu)'), zur = d ? null : document.querySelector('.view:not([hidden]) .eb-zur');
-    if (d || zur) a = { x: t.clientX, y: t.clientY, t: e.timeStamp, d, zur, v: zur && zur.closest('.view'), on: false, dx: 0 };
-  }, { passive: true });
-  document.addEventListener('touchmove', e => {
-    if (!a) return;
-    const t = e.touches[0], dx = t.clientX - a.x, dy = t.clientY - a.y;
-    if (!a.on) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (dx <= 0 || Math.abs(dy) > dx) { a = null; return; } a.on = true; }
-    a.dx = dx; if (e.cancelable) e.preventDefault();
-    const el = a.d || a.v; el.style.animation = 'none'; el.style.transition = 'none'; el.style.transform = 'translateX(' + Math.max(0, a.d ? dx : dx * 0.4) + 'px)';
-  }, { passive: false });
-  const ende = e => {
-    const q = a; a = null; if (!q || !q.on) return;
-    const go = e.type === 'touchend' && (q.dx > 90 || (q.dx > 30 && q.dx / Math.max(1, e.timeStamp - q.t) > 0.5)), el = q.d || q.v;
-    if (q.d && go) { el.style.transition = 'transform .2s ease'; el.style.transform = 'translateX(100%)'; return setTimeout(() => { if (q.d.open) q.d.close(); }, 190); }
-    el.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)'; el.style.transform = ''; setTimeout(() => { el.style.transition = el.style.animation = ''; }, 260);
-    if (go) q.zur.click();
-  };
-  document.addEventListener('touchend', ende);
-  document.addEventListener('touchcancel', ende);
 })();
 /* Zwischen Monaten, Jahren und Wochen wischen: waagerecht über die Ansicht, wirkt wie ein Tipp auf den Pfeil.
    Nicht vom Bildschirmrand (dort wischt iOS zurück), nicht auf Graphen und nicht in Reihen, die sich selbst seitlich schieben lassen. */
@@ -9396,7 +9323,7 @@ function hEingang(list) {
   if (neu.length) render();
   if (weg.length && before != null) {
     toastEl.firstElementChild.textContent = weg.length === 1 ? 'Im Widget abgehakt' : weg.length + ' Notizen im Widget abgehakt';
-    (obenDlg() || document.body).appendChild(toastEl);
+    (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl);
     toastZeig();
     undo = { before, after: localStorage.getItem(LS), timer: setTimeout(toastOff, 7000) };
   }
