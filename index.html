@@ -4310,9 +4310,10 @@ function kPeriod(pre, mos) {   // mos: Ablage für kHist je Übung, damit die Ja
     const tp = exTempo(h, te); if (tp != null) ts.push(tp);
     h.forEach((e, i) => { if (i && e.d.slice(0, pre.length) === pre) { const b = setsBesser(e, h[i - 1]); bes += b.n; cmp += b.von; } });
   });
-  /* Gesamt: Schnitt der Prozente, nie kg über Übungen addieren. Kraft (v272) am letzten Tag des Zeitraums, nur über die Übungen, die darin trainiert wurden (wie die Liste darunter; Prüf-Agent v272) */
-  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-  return { n: ds.length, bes, cmp, dur, kr: ds.length ? kKraft(te, hs, pre.length === 7 ? pre + '-01' : null, drin) : null, tp: tempoD(avg(ts)), nt: ts.length };
+  /* Gesamt: Schnitt der Prozente, nie kg über Übungen addieren. Kraft (v272) am letzten Tag des Zeitraums: im laufenden Zeitraum genau die Zahl der Ebene, die ein Tipp öffnet
+     (v273, sein Wort 12.12.: Kachel 4,2 %, Ebene 5,5 %; die Kachel zählte nur die im Monat trainierten Übungen); in fertigen Zeiträumen nur über die darin trainierten (Prüf-Agent v272) */
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, lauf = te === todayKey();
+  return { n: ds.length, bes, cmp, dur, kr: ds.length ? (lauf ? kKraft(te, hs) : kKraft(te, hs, pre.length === 7 ? pre + '-01' : null, drin)) : null, tp: tempoD(avg(ts)), nt: ts.length };
 }
 /* Kennzahlen unter der großen Zahl, Monat (pre JJJJ-MM) oder Jahr (JJJJ). Seit v149 frei wählbar (Einstellungen → Gym, höchstens drei; ohne Wahl wie bisher Verbesserung,
    Sätze besser, Trainingszeit). Rekorde: Übungen, die an ihrem Tag einen Rekord hatten (wie in der Liste der Einheiten). Ø Dauer: Mittel der Einheiten mit Dauer.

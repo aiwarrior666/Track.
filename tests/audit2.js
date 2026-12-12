@@ -31,13 +31,15 @@ lauf(async () => {
   }
 
   /* Prüf-Agent v272: (a) Oktober hat 31 Tage, die einzige Oktober-Einheit am 1.: Kraft des Monats zählt sie (exStand mit ab wie seit v216), bis v272-Entwurf fehlte der Wert.
-        (b) Laufender Dezember: a im Dezember trainiert, b nur im November. Die Kraft des Monats rechnet nur über a, wie die Liste darunter. */
+        (b) Laufender Dezember: a im Dezember trainiert, b nur im November. Seit v273 zeigt die Kachel des laufenden Monats genau die Zahl der Ebene (a und b),
+            sein Wort 12.12.: Kachel 4,2 %, Ebene 5,5 %. Fertige Monate rechnen weiter nur über die darin trainierten Übungen. */
   {
     const a = await mitEv({ uhr: new Date('2026-12-12T12:00:00'), daten: { S: { routines: [] }, LY: {}, K: { ex: { a: { n: 'Bankdrücken' }, b: { n: 'Rudern' } }, log: {
       '2026-09-15': { a: [[80, 10]] }, '2026-10-01': { a: [[85, 10]] }, '2026-11-01': { b: [[50, 10]] }, '2026-11-20': { b: [[60, 10]] }, '2026-12-05': { a: [[90, 10]] } } } } });
-    const okt = await a.ev('[exKraft(kHist("a"), "2026-10-31", "2026-10-01"), kPeriod("2026-10").kr && kPeriod("2026-10").kr.p]'), dez = await a.ev('kPeriod("2026-12").kr');
+    const okt = await a.ev('[exKraft(kHist("a"), "2026-10-31", "2026-10-01"), kPeriod("2026-10").kr && kPeriod("2026-10").kr.p]'), dez = await a.ev('[kPeriod("2026-12").kr, kKraft(todayKey())]'), nov = await a.ev('kPeriod("2026-11").kr');
     P.ok('Gym: Einheit am 1. eines Monats mit 31 Tagen zählt in der Kraft des Monats (+6,25 %)', okt.every(v => v != null && Math.abs(v - 0.0625) < 1e-9), JSON.stringify(okt));
-    P.ok('Gym: Kraft des laufenden Monats nur über Übungen, die darin trainiert wurden (a +12,5 %, b nicht)', dez && dez.n === 1 && Math.abs(dez.p - 0.125) < 1e-9, JSON.stringify(dez));
+    P.ok('Gym: Kraft des laufenden Monats = Zahl der Ebene (a und b)', dez[0] && dez[0].n === 2 && JSON.stringify(dez[0]) === JSON.stringify(dez[1]), JSON.stringify(dez));
+    P.ok('Gym: fertiger November nur über die darin trainierte Übung (b +10 %: Schnitt 55 gegen 50)', nov && nov.n === 1 && Math.abs(nov.p - 0.1) < 1e-9, JSON.stringify(nov));
     await a.browser.close();
   }
 
