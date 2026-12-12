@@ -18,6 +18,7 @@
 ## v274 (veröffentlicht 12.12.)
 - Kalenderwoche ganz links (sein Wort: „auch wenn die Woche nicht 7 Tage hat“): leeres Feld mit der Nummer in Spalte 1 der ersten Reihe (`.cd-kw`); Test in `termine.js`.
 - Rand der Blätter als Umriss (`outline`, `--rand-l`) statt Schatten nach innen: Den übermalte der deckende Kopf aus v273 (sein Bild: Lücke links und rechts oben).
+- Tiefster Puls der Nacht nur als Info (sein Wort: „wo liegt der Puls, nicht in Bewertung“): `nTief` (niedrigster 5-Minuten-Schnitt, Uhrzeit, Anteil der Nacht), Punkt auf der Kurve im Blatt Ruhepuls; drei Varianten gezeigt (A Kachel „Tiefster · Uhrzeit“ statt Min, B eigene Zeile Uhrzeit und % der Nacht, C eigene Zeile früh/mittig/spät), Wahl offen, `window.NT_ART` nur für die Bilder, nach der Wahl entfernen.
 - Seine Frage, wie die Erholung rechnet: im Chat erklärt (Teile, Gewichte, Skala, Schwächen: nur eine Nacht statt 7-Tage-Trend, Schlaf gegen eigenen Schnitt statt Soll).
 
 ## v273 (veröffentlicht 12.12., iPhone-App bleibt 4.1)
