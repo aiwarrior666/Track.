@@ -643,7 +643,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .g-ph .ph-col{fill:var(--sf);fill-opacity:.16}
 .chart .g-ph text{font-family:var(--body);font-size:11.5px;letter-spacing:0;font-weight:600}
 .g-ph .pn{fill:var(--sf)} .g-ph .pd{fill:var(--ink);font-weight:500} .g-ph .pz{fill:var(--muted);font-family:var(--mono);font-size:11px;font-weight:400}
-svg.ph-svg.wahl [data-bx]{opacity:.6} svg.ph-svg.wahl [data-bx].sel{opacity:1;filter:drop-shadow(0 0 5px var(--sf))}
+svg.ph-svg.wahl [data-bx]{opacity:.6} svg.ph-svg.wahl [data-bx].sel{opacity:1;filter:drop-shadow(0 0 3px var(--sf))}
 /* Blatt Schlaf (v257) */
 #sl-body .card + .figs,#sl-body .figs + .figs{margin-top:8px}
 #sl-body .ph-card[data-sl]{cursor:pointer}
@@ -7978,7 +7978,7 @@ function scrubShow(svg, clientX, tipp) {
     g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'g-scrub sofort');
     g.innerHTML = '<line y1="17" y2="' + (vb.height - 24) + '"/><circle r="4.5"/><g><rect rx="8" y="-1" height="17"/><text text-anchor="middle" y="11"></text></g>';
     svg.appendChild(g);
-    g.querySelector('rect').style.fill = grundUnter(svg);
+    const gr = grundUnter(svg); g.querySelector('rect').style.fill = gr; g.querySelector('circle').style.stroke = gr;   // v273: auch der Ring um den Punkt im Grund darunter (sonst ein dunkler Rand in Blättern)
   }
   /* Schild mit dem Wert: über dem Punkt, aber immer ganz im Bild */
   const t = g.querySelector('text'), nk = svg.classList.contains('nk');
@@ -8002,10 +8002,10 @@ function scrubShow(svg, clientX, tipp) {
    die übrigen treten nur leicht zurück; darüber ohne Schild Phase, Dauer und leise die Uhrzeit */
 function phScrub(svg, g, p, vb) {
   const neu = !g, teil = String(p[2]).split(' · '), ph = Math.max(0, PH.indexOf(teil[1]));
-  if (neu) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'g-scrub g-ph sofort'); g.innerHTML = '<rect class="ph-col" rx="4" y="13" height="' + (vb.height - 38) + '"/><text text-anchor="middle" y="11"></text>'; svg.insertBefore(g, svg.firstChild); }   // zuerst: die Spalte liegt hinter den Stücken (Prüfung v259)
+  if (neu) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'g-scrub g-ph sofort'); g.innerHTML = '<rect class="ph-col" rx="1" y="13" height="' + (vb.height - 38) + '"/><text text-anchor="middle" y="11"></text>'; svg.insertBefore(g, svg.firstChild); }   // zuerst: die Spalte liegt hinter den Stücken (Prüfung v259)
   let sel = null; svg.querySelectorAll('[data-bx]').forEach(b => { const an = Math.abs(+b.dataset.bx - p[0]) < 0.15 && +b.getAttribute('y') + 6 === p[1] && !sel; if (an) sel = b; b.classList.toggle('sel', an); });
   svg.classList.add('wahl'); svg.style.setProperty('--sf', 'var(--ph' + ph + ')');
-  const t = g.querySelector('text'), col = g.querySelector('rect'), bx = sel ? +sel.getAttribute('x') : p[0], bw = sel ? +sel.getAttribute('width') : 0, cw = Math.max(10, bw + 6);
+  const t = g.querySelector('text'), col = g.querySelector('rect'), bx = sel ? +sel.getAttribute('x') : p[0], bw = sel ? +sel.getAttribute('width') : 0, cw = Math.max(2, bw);   // v273 (sein Bild 12.12.: „Abtrennung haarscharf“): Spalte genau so breit wie das Stück, bis v272 3 Punkte je Seite darüber
   t.innerHTML = '<tspan class="pn">' + esc(teil[1] || '') + '</tspan><tspan class="pd" dx="5">' + esc(teil[2] || '') + '</tspan><tspan class="pz" dx="6">' + esc(teil[0]) + '</tspan>';
   const tw = t.getBBox().width;
   col.setAttribute('x', -cw / 2); col.setAttribute('width', cw);
