@@ -17,15 +17,16 @@ lauf(async () => {
       '2026-11-05': { a: [[80, 10], [80, 9], [80, 8]] }, '2026-11-25': { a: [[85, 10], [85, 9], [85, 8]] } } } } });
     P.ok('Gym: Monate nur mit Einheit (November, kein Dezember)', (await a.ev('exMonate(kHist("a")).map(q => q.ym).join()')) === '2026-11', await a.ev('JSON.stringify(exMonate(kHist("a")))'));
     const t = await a.ev('(() => { const d = document.createElement("div"); d.innerHTML = exMonFigs(kHist("a"), "2026-12"); return d.textContent; })()');
-    P.ok('… Dezember-Kacheln ohne Prozent und ohne Pokal (leer)', t.indexOf('%') < 0 && t.indexOf('+') < 0, t);
+    P.ok('… Dezember-Kacheln ohne Prozent und ohne Pokal (leer; seit v272 Kraft nur in Monaten mit Einheit)', t.indexOf('%') < 0 && t.indexOf('+') < 0, t);
     await a.browser.close();
   }
-  /*    Februar leer, Einheiten am 31.1. und 10.3.: März ist „nach Pause“ (bis v266 +6,3 % gegen einen Februar aus dem 31.1.) */
+  /*    Februar leer, Einheiten am 31.1. und 10.3. Bis v271 war der März „nach Pause“ (bis v266 +6,3 % gegen einen Februar aus dem 31.1.).
+        Seit v272 zählt Kraft gegen die erste Einheit: März +6,3 % (85 / 80) ist richtig; der leere Februar hat keine Kraft. */
   {
     const a = await mitEv({ uhr: new Date('2027-03-20T12:00:00'), daten: { S: { routines: [] }, LY: {}, K: { ex: { a: { n: 'Bankdrücken' } }, log: {
       '2027-01-31': { a: [[80, 10], [80, 9], [80, 8]] }, '2027-03-10': { a: [[85, 10], [85, 9], [85, 8]] } } } } });
-    const m = JSON.parse(await a.ev('JSON.stringify(exMonat(exMonate(kHist("a")), "2027-03"))'));
-    P.ok('… März nach leerem Februar: „nach Pause“, kein Prozent', m && m.p == null && m.pause === true, JSON.stringify(m));
+    const k = await a.ev('exKraft(kHist("a"), "2027-03-20")'), feb = await a.ev('(() => { const d = document.createElement("div"); d.innerHTML = exMonFigs(kHist("a"), "2027-02"); return d.textContent; })()');
+    P.ok('… März nach leerem Februar: Kraft +6,25 % gegen die erste Einheit, der Februar ohne Kraft', Math.abs(k - 0.0625) < 1e-9 && feb.indexOf('%') < 0, k + ' / ' + feb);
     await a.browser.close();
   }
 

@@ -1,5 +1,10 @@
-// Ebenen und Fortschritt (v271, sein Wort 12.12.): Gym „Fortschritt seit Beginn“ mit Ebene, Training → Fortschritt, Heute „Nächstes“ statt Erholung.
-const { oeffnen, text, bereich, pruefer, lauf } = require('./lib');
+// Ebenen und Fortschritt (v271, sein Wort 12.12.): Gym „Kraft“ (v272) mit Ebene und Gesamt im Rückblick, Training → Fortschritt, Heute „Nächstes“ statt Erholung.
+const fs = require('fs'), os = require('os'), path = require('path');
+const { APP, oeffnen, text, bereich, pruefer, lauf } = require('./lib');
+/* Kopie der App mit window.__ev (eval im Script) wie in tests/audit2.js, für den Rückblick nach einer Einheit */
+const KOPIE = path.join(os.tmpdir(), 'track-ebenen-' + process.pid + '.html');
+{ let s = fs.readFileSync(APP.replace('file://', ''), 'utf8'); const i = s.lastIndexOf('})();'); fs.writeFileSync(KOPIE, s.slice(0, i) + 'window.__ev = s => eval(s);\n' + s.slice(i)); }
+const mitEv = o => oeffnen(Object.assign({ url: 'file://' + KOPIE }, o));
 const leer = () => ({ S: { routines: [], running: null }, LY: {} });
 const tage = (bis, n, f) => { const o = {}, t = new Date(bis + 'T12:00:00'); for (let i = 0; i < n; i++) { const d = new Date(t); d.setDate(d.getDate() - i); o[d.toLocaleDateString('sv-SE')] = f(i); } return o; };
 
@@ -7,25 +12,32 @@ lauf(async () => {
   const P = pruefer('Ebenen und Fortschritt');
   const UHR = new Date(2026, 11, 12, 9, 5);   // Samstag; die Woche beginnt am 7.12.
 
-  /* 1. Fortschritt je Einheit: Übung a (100 × 10) und b (50 × 10). 1.12.: a, b (Beginn, 100 %). 3.12.: a 110 → +10 % (b fehlt, zählt nicht). 5.12.: b 55 → +10 %, Stand 121 %.
-        8.12.: a 110 (±0) und b 50 (50/55): geometrisches Mittel √(1 · 0,909) = 0,9535 → −4,7 %, Stand 1,21 · 0,9535 = 1,1537 → „+15,4 %“. */
+  /* 1. Kraft (v272, ersetzt „Fortschritt seit Beginn“ von v271): Übung a (Bank) 100 × 10 → e1RM 133,3; b (Rudern) 50 × 10 → 66,7. 1.12.: a, b. 3.12.: a 110 (146,7). 5.12.: b 55 (73,3). 8.12.: a 110, b 50.
+        Am 12.12. (Fenster 30 Tage fasst alle): a Stand (133,3 + 146,7 + 146,7) ÷ 3 = 142,2 → +6,7 %; b (66,7 + 73,3 + 66,7) ÷ 3 = 68,9 → +3,3 %; Kraft (6,67 + 3,33) ÷ 2 = +5,0 %.
+        Kurve: 1.12. ohne Wert (je Übung erst ab zwei Einheiten), 3.12. nur a (+5,0 %), 5.12. a +5,0 und b +5,0, 8.12. +5,0, heute +5,0.
+        Rückblick 8.12.: a 146,7 gegen 146,7 (0 %), b 66,7 gegen 73,3 (−9,1 %) → Gesamt −4,5 %. */
   {
     const d = leer(); d.K = { ex: { a: { n: 'Bank' }, b: { n: 'Rudern' } }, plans: { p: { n: 'Oberkörper', items: [{ id: 'a', sets: 1 }, { id: 'b', sets: 1 }], o: 1 } }, log: {
-      '2026-12-01': { a: [[100, 10]], b: [[50, 10]] }, '2026-12-03': { a: [[110, 10]] }, '2026-12-05': { b: [[55, 10]] }, '2026-12-08': { a: [[110, 10]], b: [[50, 10]] } }, meta: { '2026-12-08': { plan: 'p' } }, live: null };
-    const { browser, page, fehler } = await oeffnen({ uhr: UHR, daten: d });
+      '2026-12-01': { a: [[100, 10]], b: [[50, 10]] }, '2026-12-03': { a: [[110, 10]] }, '2026-12-05': { b: [[55, 10]] }, '2026-12-08': { a: [[110, 10]], b: [[50, 10]] } }, meta: { '2026-12-08': { plan: 'p', dur: 3000 } }, live: null };
+    const { browser, page, fehler } = await mitEv({ uhr: UHR, daten: d });
     await bereich(page, 'training');
     if (await page.$('#v-training .subtabs [data-v="kraft"]')) await page.click('#v-training .subtabs [data-v="kraft"]');
     await page.waitForTimeout(150);
-    P.ok('Gym: Zeile „Fortschritt seit Beginn +15,4 %“ in Grün', (await text(page, '#v-training .k-fort')) === 'Fortschritt seit Beginn +15,4 %' && !!(await page.$('#v-training .k-fort b.up')), await text(page, '#v-training .k-fort'));
-    await page.click('#v-training [data-k="eb"][data-v="fort"]'); await page.waitForTimeout(150);
+    P.ok('Gym: Kachel „+5,0 % Kraft“ in Grün, keine Zeile „Fortschritt seit Beginn“ mehr', (await text(page, '#v-training .fig-go')) === '+5,0 % Kraft' && !!(await page.$('#v-training .fig-go span.up')) && !(await page.$('#v-training .k-fort')), await text(page, '#v-training .figs'));
+    await page.click('#v-training .fig-go[data-k="eb"]'); await page.waitForTimeout(150);
     const hero = await text(page, '#v-training .hero');
-    P.ok('Ebene: groß +15,4 %, vier Einheiten seit 1. Dezember', hero.includes('+15,4') && hero.includes('4 Einheiten seit 1. Dezember 2026'), hero);
+    P.ok('Ebene: groß +5,0 %, Schnitt über 2 Übungen seit 1. Dezember', hero.includes('+5,0') && hero.includes('Schnitt über 2 Übungen · seit 1. Dezember 2026'), hero);
     const l = await page.$$eval('#v-training .entries li', l => l.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
-    P.ok('Ebene: Einheiten neueste oben mit Veränderung (−4,7 %, +10,0 %, +10,0 %, Beginn), Name des Plans', l.length === 4 && /^Oberkörper.*−4,7 %$/.test(l[0]) && /\+10,0 %$/.test(l[1]) && /\+10,0 %$/.test(l[2]) && /Beginn$/.test(l[3]), JSON.stringify(l));
+    P.ok('Ebene: jede Übung mit ihrer Kraft, stärkste oben (Bank +6,7 %, Rudern +3,3 %)', l.length === 2 && /^Bank.*\+6,7 %$/.test(l[0]) && /^Rudern.*\+3,3 %$/.test(l[1]), JSON.stringify(l));
     const pts = await page.$eval('#v-training .k-fort-g svg', s => JSON.parse(s.dataset.pts || '[]').map(q => q[2]));
-    P.ok('Kurve: Wert nur beim Ablesen, mit Tag, Einheit, Stand und Veränderung', pts.length === 4 && pts[3] === '8. Dez Oberkörper · 115,4 % (−4,7 %)' && !(await page.$('#v-training .k-fort-g svg text')), JSON.stringify(pts));
+    P.ok('Kurve: 3., 5., 8. und 12. Dezember, Wert nur beim Ablesen', pts.join() === '3. Dez · +5,0 %,5. Dez · +5,0 %,8. Dez · +5,0 %,12. Dez · +5,0 %' && !(await page.$('#v-training .k-fort-g svg text')), JSON.stringify(pts));
+    await page.click('#v-training .entries [data-k="ex"]'); await page.waitForTimeout(250);
+    P.ok('Tipp auf eine Übung öffnet ihr Blatt: oben Kraft +6,7 %, Kacheln Kraft, Tempo, 1RM max', (await text(page, '#x-stats .fig')).includes('1RM max') && (await text(page, '#x-recap .figs .fig')).startsWith('+6,7 % Kraft'), await text(page, '#x-recap .figs .fig'));
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(x => x.close()));
     await page.click('#v-training .eb-zur'); await page.waitForTimeout(150);
-    P.ok('„‹ Gym“ führt zurück', !!(await page.$('#v-training .k-fort')));
+    P.ok('„‹ Gym“ führt zurück', !!(await page.$('#v-training .fig-go')));
+    await page.evaluate(() => window.__ev('openR("2026-12-08")')); await page.waitForTimeout(200);
+    P.ok('Rückblick: „Gesamt −4,5 %“ (Schnitt der Übungen gegen ihr letztes Mal), Dauer unter dem Namen', (await text(page, '#rs-body .fig')).startsWith('−4,5 % Gesamt') && (await text(page, '#rs-body .ls-t')).endsWith('50 min'), await text(page, '#rs-body .fig') + ' / ' + await text(page, '#rs-body .ls-t'));
     P.ok('keine Fehler', fehler.length === 0, fehler.join(' | '));
     await browser.close();
   }

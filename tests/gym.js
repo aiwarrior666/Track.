@@ -1,4 +1,4 @@
-// Gym: Recap für Monat und Jahr, Verbesserung gesamt und je Übung, laufendes Training mit „Letztes Mal“.
+// Gym: Recap für Monat und Jahr, Kraft (seit v272 statt Verbesserung und Niveau) gesamt und je Übung, laufendes Training mit „Letztes Mal“.
 // Kleiner, von Hand nachgerechneter Datensatz: eine Übung, fünf Einheiten im Vormonat, eine heute.
 const { APP, oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, monat, pad, nachOben, zahlWahl, einstellungen, einstSeite, einstZeilen } = require('./lib');
 /* Soll nach seiner Vorgabe vom 4.12. (v214), hier unabhängig von der App gerechnet: e1RM je Satz nach Epley (seit v259, vorher Mittel aus Epley und Brzycki), Einheitswert = Schnitt der Sätze,
@@ -21,37 +21,35 @@ const blattZu = pg => pg.evaluate(() => document.querySelectorAll('dialog[open]'
 lauf(async () => {
   const P = pruefer('Gym'), vm = monat(1), heute = tag();
   /* Vormonat: 35×10, 37,5×10, 40×8, 40×10, 40×10 (je drei gleiche Sätze). Einheitswerte (e1RM nach Epley, v259): 46,67; 50; 50,67; 53,33; 53,33 → Monatswert = Stand am Monatsende 50,8
-     (das Fenster von 30 Tagen fasst alle fünf), erster Monat: keine Verbesserung, Niveau 100 %.
+     (das Fenster von 30 Tagen fasst alle fünf). Kraft (v272) = Stand gegen die erste Einheit (46,67): am Ende des Vormonats 50,8 / 46,67.
      Heute 44×10, 44×9, 44×8 → Einheitswert 57,2. Laufender Monat = Stand heute: Schnitt der Einheiten der letzten 30 Tage, je nach Kalendertag mit mehr oder weniger Einheiten
-     des Vormonats (am 4.: alle fünf → 51,9, +2,1 %). Immer über 50,8, also immer Rekordmonat. */
+     des Vormonats; Kraft heute = dieser Stand / 46,67. Heute 44 × 10 = 58,7 ist ein Rekord (Pokal). */
   const K = { ex: { a: { n: 'Rudern' } }, log: {}, plans: { p: { n: 'Torso', items: [{ id: 'a', sets: 3 }] } }, meta: {}, live: null };
   /* Dauer und Plan (K.meta), gebraucht für die Prüfungen zum Verschieben: Die Einheit vom 5. ist von Hand eingetragen (keine Angaben), die vom 15. dauerte 25 Minuten,
      die übrigen 30. Am 27. liegen Angaben ohne Einheit, wie sie der Fehler vor dieser Korrektur hinterließ. */
   [['05', 35, 10], ['10', 37.5, 10], ['15', 40, 8], ['20', 40, 10], ['25', 40, 10]].forEach(([t, kg, w]) => { K.log[vm + '-' + t] = { a: [[kg, w], [kg, w], [kg, w]] }; if (t !== '05') K.meta[vm + '-' + t] = { dur: t === '15' ? 1500 : 1800, plan: 'p' }; });
   K.meta[vm + '-27'] = { dur: 999, plan: 'p' };
   K.log[heute] = { a: [[44, 10], [44, 9], [44, 8]] }; K.meta[heute] = { dur: 2400, plan: 'p' };
-  const { browser, page, fehler } = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K, E: { kz: ['p', 'bes', 'dur'] } } });   // Kacheln wie vor v202 (dort kam Niveau in die Vorwahl)
+  const { browser, page, fehler } = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K, E: { kz: ['p', 'bes', 'dur'] } } });   // alte Wahl mit Verbesserung: wird beim Laden Kraft (v272)
   const gym = () => text(page, '#v-training .mnav b, #v-training .hero h1, #v-training .figs .fig');
 
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]');
-  const vmW = standAm(K.log, 'a', tagVor(heute.slice(0, 8) + '01', 1)), stW = standAm(K.log, 'a', heute), pT = '+' + de1((stW / vmW - 1) * 100) + ' %', nivT = de1(stW / vmW * 100);
-  P.enthaelt('laufender Monat: 1 Einheit, Verbesserung ' + pT + ' (Stand heute gegen den Wert vom 1., v214)', await gym(), ['1 Einheit', pT]);
+  const vmW = standAm(K.log, 'a', tagVor(heute.slice(0, 8) + '01', 1)), stW = standAm(K.log, 'a', heute), krT = '+' + de1((stW / (35 * 4 / 3) - 1) * 100) + ' %', vmKr = '+' + de1((vmW / (35 * 4 / 3) - 1) * 100) + ' %';
+  P.enthaelt('laufender Monat: 1 Einheit, Kraft ' + krT + ' (Stand heute gegen die erste Einheit, v272; die alte Wahl „Verbesserung“ wurde Kraft)', await gym(), ['1 Einheit', krT + ' Kraft']);
   // Sätze besser: heute 44×10, 44×9, 44×8 gegen 40×10 je Satz beim letzten Mal = alle drei mit mehr Gewicht
   P.enthaelt('3 Sätze besser, Zeit 0:40 h', await gym(), ['3 Sätze besser', '0:40 h']);
   P.ok('„bewegt“ gibt es nicht mehr', !(await gym()).includes('bewegt'));
-  /* Erklärung hinter dem „i“ an „Verbesserung“ in Klartext (v102, seine Frage: „was bedeutet die Jahres- und Monatsverbesserung? zu letztem Jahr und Monat?“):
-     im Monat „gegenüber dem letzten Monat davor mit dieser Übung (meist <Vormonat>)“, im laufenden Jahr „dein Stand jetzt gegenüber Ende <Vorjahr>“, in einem früheren Jahr „Ende <Jahr> gegenüber Ende <Jahr − 1>“. */
-  const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], jahr = +heute.slice(0, 4);
-  const erkl = () => page.evaluate(() => (document.querySelector('#info-k-imp') || {}).textContent || '');
-  P.enthaelt('Erklärung im Monat nennt den Vergleich', await erkl(), ['dein Monatswert im ' + MON[+heute.slice(5, 7) - 1] + ' gegenüber dem ' + MON[+vm.slice(5) - 1], 'im Schnitt über 1 Übung', 'Niveau']);
+  /* Kachel Kraft öffnet die Ebene (v272): groß die Kraft, Schnitt über 1 Übung, die Übung mit ihrer Kraft; „‹ Gym“ zurück */
+  await page.click('#v-training .fig-go[data-k="eb"]'); await page.waitForTimeout(150);
+  P.ok('Kachel Kraft öffnet die Ebene: ' + krT + ', 1 Übung, Rudern', (await text(page, '#v-training .hero')).includes(krT.replace(' %', '')) && (await text(page, '#v-training .hero')).includes('Schnitt über 1 Übung') && (await text(page, '#v-training .entries')) === 'Rudern seit ' + await page.evaluate(() => document.querySelector('#v-training .entries small').textContent.slice(5)) + ' ' + krT, await text(page, '#v-training .hero') + ' / ' + await text(page, '#v-training .entries'));
+  await page.click('#v-training .eb-zur'); await page.waitForTimeout(100);
   await page.click('#v-training [data-t="mode"][data-v="year"]');
-  /* Jahr (v214): letzter fertiger Monat gegen denselben Monat im Vorjahr. Hier gibt es nur zwei Monate: keine Verbesserung, keine Erklärung (der Text mit Vorjahr steht unten bei KT) */
-  P.ok('Jahr ohne denselben Monat im Vorjahr: keine Verbesserung und keine Erklärung', (await erkl()) === '' && !(await gym()).includes('Verbesserung'), await gym());
+  P.ok('Jahr: Kraft am Ende des Zeitraums (heute) wie im Monat, keine Verbesserung mehr', (await gym()).includes(krT + ' Kraft') && !(await gym()).includes('Verbesserung'), await gym());
   await page.click('#v-training [data-t="mode"][data-v="month"]');
   // Pläne: Bei nur einem Plan ist die Runde nach einer Einheit voll. Heute trainiert (also diese Woche): Der Haken bleibt bis Montag stehen (v93), „1 von 1“.
   P.ok('ein einziger Plan, heute trainiert: Haken bis Montag', (await page.$$('#v-training .rows.one .row.is-done')).length === 1 && (await text(page, '#v-training h2.sec')).includes('1 von 1'), await text(page, '#v-training h2.sec'));
   await uebAuf(page);
-  P.enthaelt('Übungsliste: Monatswert, Niveau, Verbesserung, Rekordmonat', await textP(page, '#osheet [data-k="ex"]'), ['Rudern', '1RM max 58,7 kg · Niveau ' + nivT + ' %', pT, '🏆']);   // v223: höchstes 1RM eines Satzes im Monat statt Ø
+  P.ok('Übungsliste: höchstes 1RM, Kraft, Pokal für den Rekord im Monat (v272 ohne Niveau)', (await textP(page, '#osheet [data-k="ex"]')).startsWith('Rudern 1RM max 58,7 kg ' + krT + ' 🏆'), await textP(page, '#osheet [data-k="ex"]'));
   await ehAuf(page);
   P.ok('Einheiten klappen auf: eine in diesem Monat', (await page.$$('#osheet [data-k="day"]')).length === 1);
   // Zeile einer Einheit (v100, sein „viel zu viel Text, einfach nur Name des Plans dahin“): Tag, darunter nur der Plan, rechts die Dauer; die Übungen stehen nicht mehr da
@@ -59,7 +57,7 @@ lauf(async () => {
   P.ok('Zeile einer Einheit: unter dem Tag nur der Name des Plans, keine Übungen', zeileH === 'Torso | false', zeileH);
 
   await blattZu(page); await nachOben(page); await page.click('#v-training .mnav button:first-child');
-  P.ok('Vormonat: 5 Einheiten, erster Monat ohne Verbesserung (v202)', (await gym()).includes('5 Einheiten') && !(await gym()).includes('Verbesserung'), await gym());
+  P.ok('Vormonat: 5 Einheiten, Kraft am Monatsende ' + vmKr, (await gym()).includes('5 Einheiten') && (await gym()).includes(vmKr + ' Kraft'), await gym());
   // Sätze besser im Vormonat: 5. erste Einheit (kein Vergleich), 10. mehr Gewicht (3), 15. mehr Gewicht (3), 20. mehr Wiederholungen (3), 25. gleich (0) = 9
   P.enthaelt('Vormonat: 9 Sätze besser', await gym(), ['9 Sätze besser']);
   await ehAuf(page);   // seit v152 im Blatt „Plan“, für den Monat, den Training gerade zeigt
@@ -90,12 +88,12 @@ lauf(async () => {
   // Blatt der Übung aus der Liste: Recap startet beim gewählten Monat. Seit v148 liegen „Monate“ und „Übungen“ im Jahr in einer Leiste: Das Öffnen der Monate hat die Übungen geschlossen
   await uebAuf(page); await page.click('#osheet [data-k="ex"]'); await page.waitForTimeout(250);
   P.enthaelt('Blatt der Übung: Höchstgewicht 44, bestes Maximum 58,7, 6 Einheiten', await text(page, '#x-stats .fig'), ['44', '58,7', '6']);
-  P.ok('Recap der Übung im Vormonat: erster Monat (keine Verbesserung), Tempo, Niveau 100 % (v223 ohne Ø)', /^\+\d+,\d % Tempo \| 100,0% Niveau$/.test(await text(page, '#x-recap .figs .fig')), await text(page, '#x-recap .figs .fig'));
+  P.ok('Recap der Übung im Vormonat: Kraft ' + vmKr + ', Tempo, höchstes 1RM 53,3 mit Pokal (v272)', new RegExp('^\\' + vmKr + ' Kraft \\| \\+\\d+,\\d % Tempo \\| 53,3kg 1RM max🏆$').test(await textP(page, '#x-recap .figs .fig')), await textP(page, '#x-recap .figs .fig'));
   P.ok('Einheiten des Monats als Karten', (await page.$$('#x-recap .lastx')).length === 5);
   P.ok('aus der Liste geöffnet: Umbenennen und Löschen sichtbar', await page.isVisible('#x-name') && await page.isVisible('#x-del'));
   await page.click('#x-recap .mnav button:last-child');
   const recNow = await textP(page, '#x-recap .figs .fig');
-  P.ok('Recap blättert zum laufenden Monat: ' + pT + ', Tempo, Rekordmonat (Kacheln wie im Monat des Gyms)', recNow.startsWith(pT + ' Verbesserung | +') && recNow.endsWith(' % Tempo | ' + nivT + '% Niveau🏆'), recNow);
+  P.ok('Recap blättert zum laufenden Monat: ' + krT + ', Tempo, 1RM max 58,7 mit Pokal', recNow.startsWith(krT + ' Kraft | +') && recNow.endsWith(' % Tempo | 58,7kg 1RM max🏆'), recNow);
   await page.click('#x-recap [data-xr="year"]');
   P.ok('Recap im Jahr zeigt Monate', (await page.$$('#x-recap [data-xr="goto"]')).length >= 1);
   await page.click('#xs-close'); await blattZu(page);   // das Blatt „Plan“ liegt noch darunter
@@ -104,7 +102,7 @@ lauf(async () => {
   await page.click('#v-training .row .go'); await page.waitForTimeout(300);
   P.enthaelt('„Letztes Mal“ zeigt die Einheit von heute', await text(page, '#l-items .lastx .note'), ['Letztes Mal', 'Heute', 'Torso']);
   const lFigs = await textP(page, '#l-items .figs .fig');
-  P.ok('unter „Letztes Mal“ dieselben Kacheln wie im Monat der Übung: Verbesserung, Tempo, Niveau (v223)', lFigs === recNow, lFigs);
+  P.ok('unter „Letztes Mal“ dieselben Kacheln wie im Monat der Übung: Kraft, Tempo, 1RM max (v272)', lFigs === recNow, lFigs);
   P.ok('Fokus liegt auf dem Blatt, nicht auf einem Knopf', await page.evaluate(() => document.activeElement.tagName === 'DIALOG'));
   const lKarte = await page.evaluate(() => { const k = document.querySelector('#l-items .lastx'); return [k.querySelector('.note b') ? k.querySelector('.note b').textContent : '', k.querySelector('.lt').innerHTML]; });
   await page.click('#l-items .lastx'); await page.waitForTimeout(250);
@@ -212,7 +210,7 @@ lauf(async () => {
   await q.click('#l-save'); await q.waitForTimeout(200);
   // Rückblick: ein Satz gespeichert (45×10), besser als Satz 1 vom letzten Mal (40×10) und ein Rekord; unter einer Minute gibt es keine Kachel „Dauer“
   const rb = [await q.evaluate(() => document.querySelector('#rsheet').open && !document.querySelector('#lsheet').open), await text(q, '#rs-title'), await text(q, '#rs-body .fig'), await text(q, '#rs-body [data-rs]')];
-  P.ok('nach dem Speichern: Rückblick mit „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll 45 kg × 10 · Ø 1RM 60 kg +12,5 % 1 besser' && (await q.$$('#rs-body [data-rs] .pokal[aria-label="Rekord"]')).length === 1, JSON.stringify(rb));
+  P.ok('nach dem Speichern: Rückblick mit „Gesamt +12,5 %“ (v272), „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '+12,5 % Gesamt | 1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll 45 kg × 10 · Ø 1RM 60 kg +12,5 % 1 besser' && (await q.$$('#rs-body [data-rs] .pokal[aria-label="Rekord"]')).length === 1, JSON.stringify(rb));
   await q.click('#rs-body [data-rs]'); await q.waitForTimeout(150);
   P.ok('Tipp auf die Übung im Rückblick zeigt ihren Verlauf', (await text(q, '#xs-title')) === 'Voll' && !(await q.isVisible('#x-name')));
   await q.click('#xs-close'); await q.click('#rs-ok'); await q.waitForTimeout(100);
@@ -1091,7 +1089,8 @@ lauf(async () => {
   const gg = await oeffnen({ uhr: new Date(2026, 10, 25, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KG } });
   await bereich(gg.page, 'training'); await gg.page.click('#v-training .subtabs [data-v="kraft"]'); await gg.page.waitForTimeout(150);
   const vb = await text(gg.page, '#v-training .figs');
-  P.ok('v202: beide Einheiten im ersten Monat der Übung → keine Verbesserung, Niveau 100 %', !vb.includes('Verbesserung') && vb.includes('100,0'), vb);
+  /* v272: Kraft = Stand am 25.11. (Schnitt beider Einheiten: 112 und (107,67 + 112) ÷ 2 = 109,83 → 110,92) gegen die erste (112) → −1,0 % */
+  P.ok('Kraft: Stand (Schnitt beider Einheiten) gegen die erste → −1,0 %, kein Niveau', vb.includes('−1,0 % Kraft') && !vb.includes('Niveau'), vb);
   await gg.browser.close();
   /* Dropsatz zählt nicht (v191): gleiche Arbeitssätze, nur der Dropsatz schwächer (30×12 → 20×8) → kein Minus, „gleich“; ohne „Dropsatz“ im Plan wäre es ein Minus */
   const KR = { ex: { a: { n: 'Zug' } }, log: { '2026-11-20': { a: [[60, 10], [60, 10], [30, 12]] }, '2026-11-24': { a: [[60, 10], [60, 10], [20, 8]] } },
@@ -1132,9 +1131,8 @@ lauf(async () => {
   const KE = { ex: { a: { n: 'Bank' } }, log: { '2025-09-02': { a: [[80, 12], [80, 10], [80, 8]] }, '2025-09-09': { a: [[80, 12], [80, 11], [80, 9]] }, '2025-09-12': { a: [[80, 13], [80, 11], [80, 9]] } }, plans: {}, meta: {}, live: null };
   /* Monatswerte (e1RM = Gewicht × 4/3 bei 10 Wdh): Jan 100, Feb–Mai leer, Jun 85, Jul 100, Aug 102 */
   const KM = { ex: { m: { n: 'Presse' } }, log: { '2025-01-10': { m: [[75, 10]] }, '2025-06-10': { m: [[63.75, 10]] }, '2025-07-10': { m: [[75, 10]] }, '2025-08-10': { m: [[76.5, 10]] } }, plans: {}, meta: {}, live: null };
-  /* Gesamt im September: A 100 → 102 (+2 %), B 100 → 104 (+4 %), C Juni → September (nach Pause) → Verbesserung +3,0 %; Niveau (102 + 104 + 100) ÷ 3 = 102,0 % */
-  /* v216: D nur am 20.8. (der Stand am 15.9. fasst ihn, aber im September keine Einheit → kein Prozent, zählt nicht mit; sonst stünde der Schnitt bei +2,0 %).
-     E am 1.7. (Juli hat 31 Tage) mit 75 × 10 = 100 und am 5.8. mit 76,5 × 10 = 102: Der Juli hat einen Wert, der August +2,0 % (bis v215 zählte der 1.7. nirgends). */
+  /* Kraft am 15.9. (v272): A 100 (5.8.2024) → Stand 102 (+2,0 %), B 93,33 (5.8.2024) → 104 (+11,4 %), C 100 → 100 (0,0 %); D nur eine Einheit, E ohne Einheit in den 30 Tagen → kein Wert.
+     Gesamt (2,0 + 11,43 + 0) ÷ 3 = +4,5 %. E am 1.7. (Juli hat 31 Tage) mit 100 und am 5.8. mit 102: Juli ohne Kraft (eine Einheit), August +2,0 %. */
   const KT = { ex: { A: { n: 'Übung A' }, B: { n: 'Übung B' }, C: { n: 'Übung C' }, D: { n: 'Übung D' }, E: { n: 'Übung E' } }, log: { '2025-07-01': { E: [[75, 10]] }, '2025-08-20': { D: [[80, 10]] }, '2024-08-05': { A: [[75, 10]], B: [[70, 10]] }, '2025-06-05': { C: [[75, 10]] }, '2025-08-05': { A: [[75, 10]], B: [[75, 10]], E: [[76.5, 10]] }, '2025-09-05': { A: [[76.5, 10]], B: [[78, 10]], C: [[75, 10]] } }, plans: {}, meta: {}, live: null };
   const fp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KE } }), fe = fp.page;
   await bereich(fe, 'training'); await fe.click('#v-training .subtabs [data-v="kraft"]'); await fe.click('#v-training h2.sec [data-k="ordnen"]'); await fe.click('#osheet [data-k="ex"]:has-text("Bank")'); await fe.waitForTimeout(200);
@@ -1153,7 +1151,7 @@ lauf(async () => {
   await bereich(re, 'training'); await re.click('#v-training .subtabs [data-v="kraft"]'); await re.waitForTimeout(150);
   /* v219: Kachel „Tempo“ (ohne eigene Wahl neben der Verbesserung) = Schnitt der Übungen, hier nur Rudern; in der Liste klein unter der Verbesserung */
   const rk = await re.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => f.textContent.trim()));
-  P.ok('Kachel Tempo +8,2 % neben der Verbesserung, grün', rk[1] === '+8,2 %Tempo' && !!(await re.$('#v-training .figs .fig span.up')), rk.join(' | '));
+  P.ok('Kachel Tempo +8,2 % neben der Kraft, grün', rk[1] === '+8,2 %Tempo' && !!(await re.$('#v-training .figs .fig span.up')), rk.join(' | '));
   await re.click('#v-training h2.sec [data-k="ordnen"]'); await re.waitForTimeout(200);
   P.ok('Liste: Rudern mit „Tempo +8,2 %“ statt „im September“', (await text(re, '#osheet [data-k="ex"] .r small')) === 'Tempo +8,2 %' && !!(await re.$('#osheet [data-k="ex"] .r small span.up')), await text(re, '#osheet [data-k="ex"] .r'));
   await re.click('#osheet [data-k="ex"]:has-text("Rudern")'); await re.waitForTimeout(200);
@@ -1162,31 +1160,30 @@ lauf(async () => {
   const mp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KM } }), me = mp.page;
   await bereich(me, 'training'); await me.click('#v-training .subtabs [data-v="kraft"]'); await me.click('#v-training h2.sec [data-k="ordnen"]'); await me.click('#osheet [data-k="ex"]:has-text("Presse")'); await me.waitForTimeout(200);
   await me.click('#x-recap [data-xr="year"]'); await me.waitForTimeout(100);
-  const vMon = await me.$$eval('#x-recap .entries [data-xr="goto"]', l => l.map(b => b.querySelector('.l small').textContent.split(' · ').slice(2).join() + ':' + ((b.querySelector('.r') || {}).textContent || '') + (b.querySelector('.pokal') ? '🏆' : '')).join(' | '));
-  P.ok('Aug +2,0 % Rekordmonat · Jul +17,6 % ohne Badge · Jun „nach Pause“ 85 % · Jan 100 %', vMon === 'Niveau 102,0 %:+2,0 %🏆 | Niveau 100,0 %:+17,6 % | Niveau 85,0 %:nach Pause | Niveau 100,0 %:', vMon);
+  /* Kraft am Monatsende gegen die erste Einheit (Januar, 100): Aug 102 (+2,0 %, Rekord), Jul 100 (0,0 %), Jun 85 (−15,0 %), Jan nur eine Einheit (kein Wert) */
+  const vMon = await me.$$eval('#x-recap .entries [data-xr="goto"]', l => l.map(b => ((b.querySelector('.r b') || {}).textContent || '') + (b.querySelector('.pokal') ? '🏆' : '')).join(' | '));
+  P.ok('Monate: Aug +2,0 % mit Pokal · Jul 0,0 % · Jun −15,0 % · Jan ohne Wert', vMon === '+2,0 %🏆 | 0,0 % | −15,0 % | ', vMon);
   const vGraph = await me.evaluate(() => { const g = document.querySelector('#x-recap .chart svg'); return g ? [g.querySelectorAll('.g-trend').length, (g.querySelector('.g-trend').getAttribute('d').match(/M/g) || []).length, g.querySelectorAll('circle.g-pkt').length].join() : 'kein Graph'; });
   P.ok('Jahresgraph: Juni bis August eine Linie, Januar ein Punkt, nicht verbunden', vGraph === '1,1,1', vGraph);
   await me.click('#x-recap [data-xr="month"]'); await me.waitForTimeout(80);   // zurück in den Monat der letzten Einheit (August)
-  P.ok('Monat der Übung (August): +2,0 %, Niveau 102 % als Rekordmonat, kein Tempo (in sechs Wochen nur eine Einheit)', (await textP(me, '#x-recap .figs .fig')) === '+2,0 % Verbesserung | 102,0% Niveau🏆', await text(me, '#x-recap .figs .fig'));
+  P.ok('Monat der Übung (August): Kraft +2,0 %, kein Tempo (in sechs Wochen nur eine Einheit), 1RM max 102 gold mit Pokal', (await textP(me, '#x-recap .figs .fig')) === '+2,0 % Kraft | 102kg 1RM max🏆' && !!(await me.$('#x-recap .figs .gold')), await textP(me, '#x-recap .figs .fig'));
   await mp.browser.close();
   const tp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KT } }), te = tp.page;
   await bereich(te, 'training'); await te.click('#v-training .subtabs [data-v="kraft"]'); await te.waitForTimeout(150);
   const vGes = await text(te, '#v-training .figs .fig');
-  P.ok('Gesamt: A +2 %, B +4 %, C nach Pause → Verbesserung +3,0 %, Niveau 102,0 %', vGes.startsWith('+3,0 % Verbesserung | 102,0% Niveau'), vGes);
+  P.ok('Gesamt: A +2,0 %, B +11,4 %, C 0,0 % → Kraft +4,5 %', vGes.startsWith('+4,5 % Kraft'), vGes);
   await te.click('#v-training h2.sec [data-k="ordnen"]'); await te.waitForTimeout(100);
   const vListe = await te.$$eval('#osheet [data-k="ex"] .r b', l => l.map(b => b.textContent).sort().join(' | '));
-  P.ok('Übungsliste: +2,0 %, +4,0 %, „nach Pause“; D und E ohne Einheit im September ohne Prozent', vListe === '+2,0 % | +4,0 % | nach Pause', vListe);
+  P.ok('Übungsliste: A +2,0 %, B +11,4 %, C 0,0 %; D und E ohne Einheit im September ohne Prozent', vListe === '+11,4 % | +2,0 % | 0,0 %', vListe);
   await te.click('#osheet [data-fold="uebungenAlt"]'); await te.click('#osheet [data-k="ex"]:has-text("Übung E")'); await te.waitForTimeout(150); await te.click('#x-recap .mnav button:first-child'); await te.waitForTimeout(80);   // das Blatt öffnet im August, dem Monat der letzten Einheit
-  P.ok('E im Juli (einzige Einheit am 1., Monat mit 31 Tagen): Niveau 100 %', (await text(te, '#x-recap .figs .fig')) === '100,0% Niveau', await text(te, '#x-recap .figs .fig'));
+  P.ok('E im Juli (einzige Einheit am 1., Monat mit 31 Tagen): noch keine Kraft, 1RM max 100', (await text(te, '#x-recap .figs .fig')) === '100kg 1RM max', await text(te, '#x-recap .figs .fig'));
   await te.click('#x-recap .mnav button:last-child'); await te.waitForTimeout(80);
-  P.ok('E im August: +2,0 % gegen den Juli', (await textP(te, '#x-recap .figs .fig')).startsWith('+2,0 % Verbesserung'), await textP(te, '#x-recap .figs .fig'));
+  P.ok('E im August: Kraft +2,0 % gegen die erste Einheit am 1.7.', (await textP(te, '#x-recap .figs .fig')).startsWith('+2,0 % Kraft'), await textP(te, '#x-recap .figs .fig'));
   await te.click('#xs-close');
-  /* Jahr (v214, seit v216 ein Monat für alle): letzter fertiger Monat 2025 (August, der September läuft noch) gegen August 2024. A 100 / 100 = 0 %, B 100 / 93,33 = +7,1 %,
-     C ohne August, D und E ohne August 2024 zählen nicht → +3,6 % */
+  /* Jahr (v272): Kraft am Ende des Zeitraums, im laufenden Jahr heute → wie im Monat +4,5 % */
   await blattZu(te); await te.click('#v-training [data-t="mode"][data-v="year"]'); await te.waitForTimeout(150);
   const vJahr = await text(te, '#v-training .figs .fig');
-  P.ok('Jahr 2025: Verbesserung +3,6 % (August gegen August 2024: A 0 %, B +7,1 %, C ohne Vorjahr)', vJahr.startsWith('+3,6 % Verbesserung'), vJahr);
-  P.enthaelt('Erklärung im Jahr nennt den Vergleich', await te.evaluate(() => (document.querySelector('#info-k-imp') || {}).textContent || ''), ['dein August 2025 gegenüber dem August 2024']);
+  P.ok('Jahr 2025: Kraft +4,5 % (heute)', vJahr.startsWith('+4,5 % Kraft'), vJahr);
   await tp.browser.close();
   // --- v207/v208: Übung im Training verschieben (Ziehen am Reiter) und austauschen („…“), sein Wunsch 3.12. ---
   const KMv = { ex: { a: { n: 'Aa' }, b: { n: 'Bb' }, c: { n: 'Cc' }, d: { n: 'Dd' } }, log: {}, plans: { p: { n: 'Probe', items: [{ id: 'a', sets: 2 }, { id: 'b', sets: 2 }, { id: 'c', sets: 2 }], o: 1 } }, meta: {}, live: null };

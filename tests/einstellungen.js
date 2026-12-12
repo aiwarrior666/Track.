@@ -61,24 +61,22 @@ lauf(async () => {
   P.ok('zurück auf Gym', (await text(p, '#es-title')) === 'Gym');
   await einstSeite(p, 'gstat');
   const kz = () => p.evaluate(() => [...document.querySelectorAll('#es-body [data-h="kz"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '') + (b.getAttribute('aria-disabled') === 'true' ? '!' : '')).join(' '));
-  // seit v219 ohne Wahl Verbesserung, Tempo, Niveau (v202 bis v218: Verbesserung, Niveau, Sätze besser)
-  P.ok('Kennzahlen: drei gewählt (Verbesserung, Tempo, Niveau), die übrigen gesperrt', (await kz()) === 'Verbesserung* Tempo* Niveau* Kraft je kg! Sätze besser! Trainingszeit! Rekorde! Ø Dauer! Pro Woche! Sätze!', await kz());
-  await p.click('#es-body [data-h="kz"][data-v="tempo"]'); await p.click('#es-body [data-h="kz"][data-v="bes"]');   // Tempo ab, Sätze besser dazu: die Wahl von vor v219
-  P.ok('Tempo ab, Sätze besser dazu', (await kz()) === 'Verbesserung* Tempo! Niveau* Kraft je kg! Sätze besser* Trainingszeit! Rekorde! Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["p","niv","bes"]', await kz());
-  await p.click('#es-body [data-h="kz"][data-v="niv"]'); await p.click('#es-body [data-h="kz"][data-v="rek"]');
-  P.ok('Niveau ab, Rekorde dazu', (await kz()) === 'Verbesserung* Tempo! Niveau! Kraft je kg! Sätze besser* Trainingszeit! Rekorde* Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["p","bes","rek"]', await kz());
-  // Audit 3.12.: normE kannte „niv“ nicht, die Wahl ging beim Speichern verloren
-  await p.click('#es-body [data-h="kz"][data-v="rek"]'); await p.click('#es-body [data-h="kz"][data-v="niv"]');
+  // seit v272 ohne Wahl Kraft, Tempo, Sätze besser (v219–v271: Verbesserung, Tempo, Niveau; sein Ja 12.12.)
+  P.ok('Kennzahlen: drei gewählt (Kraft, Tempo, Sätze besser), die übrigen gesperrt; Verbesserung und Niveau gibt es nicht mehr', (await kz()) === 'Kraft* Tempo* Kraft je kg! Sätze besser* Trainingszeit! Rekorde! Ø Dauer! Pro Woche! Sätze!', await kz());
+  await p.click('#es-body [data-h="kz"][data-v="tempo"]'); await p.click('#es-body [data-h="kz"][data-v="rek"]');
+  P.ok('Tempo ab, Rekorde dazu', (await kz()) === 'Kraft* Tempo! Kraft je kg! Sätze besser* Trainingszeit! Rekorde* Ø Dauer! Pro Woche! Sätze!' && JSON.stringify((await gespeichert(p)).E.kz) === '["kraft","bes","rek"]', await kz());
+  // Audit 3.12.: normE kannte „niv“ nicht, die Wahl ging beim Speichern verloren; seit v272 wird eine alte Wahl mit Verbesserung oder Niveau beim Laden Kraft
+  await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.E.kz = ['p', 'niv', 'kjk']; localStorage.setItem('takt.v1', JSON.stringify(o)); });
   await p.reload(); await p.waitForTimeout(400); await einstSeite(p, 'gstat');
-  P.ok('Niveau wieder gewählt bleibt nach dem Neuladen gewählt', ((await gespeichert(p)).E.kz || []).includes('niv') && (await kz()).includes('Niveau*'), (await kz()) + ' ' + JSON.stringify((await gespeichert(p)).E.kz));
-  await p.click('#es-body [data-h="kz"][data-v="niv"]'); await p.click('#es-body [data-h="kz"][data-v="rek"]');   // zurück auf Verbesserung, Sätze besser, Rekorde für die Prüfungen danach
+  P.ok('alte Wahl Verbesserung, Niveau, Kraft je kg: nach dem Neuladen Kraft und Kraft je kg', (await kz()).startsWith('Kraft* Tempo Kraft je kg* Sätze besser ') && JSON.stringify((await gespeichert(p)).E.kz) === '["kraft","kjk"]', (await kz()) + ' ' + JSON.stringify((await gespeichert(p)).E.kz));
+  await p.click('#es-body [data-h="kz"][data-v="kjk"]'); await p.click('#es-body [data-h="kz"][data-v="bes"]'); await p.click('#es-body [data-h="kz"][data-v="rek"]');   // zurück auf Kraft, Sätze besser, Rekorde für die Prüfungen danach
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await bereich(p, 'training');
   const kacheln = () => p.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => [...f.children].map(c => c.textContent.trim()).filter(Boolean).join(' ')).join(' | '));
-  // November ist der erste Monat beider Übungen: seit v202 ohne Vormonat keine Verbesserung, die Kachel fällt weg
-  P.ok('Gym im November: Kacheln Sätze besser, 3 Rekorde (Verbesserung ohne Vormonat leer)', (await kacheln()) === '5 Sätze besser | 3 Rekorde', await kacheln());
+  // November ist der erste Monat beider Übungen: Kraft gegen die erste Einheit gibt es trotzdem (v272), bis v271 fiel die Verbesserung ohne Vormonat weg
+  P.ok('Gym im November: Kacheln Kraft, Sätze besser, 3 Rekorde', (await kacheln()) === '+2,6 % Kraft | 5 Sätze besser | 3 Rekorde', await kacheln());
   await einstSeite(p, 'gstat');
-  for (const k of ['p', 'bes', 'rek']) await p.click('#es-body [data-h="kz"][data-v="' + k + '"]');   // die letzte bleibt: mindestens eine
+  for (const k of ['kraft', 'bes', 'rek']) await p.click('#es-body [data-h="kz"][data-v="' + k + '"]');   // die letzte bleibt: mindestens eine
   await p.click('#es-body [data-h="kz"][data-v="avg"]'); await p.click('#es-body [data-h="kz"][data-v="saetze"]');
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   P.ok('Mindestens eine bleibt (Rekorde), dazu Ø Dauer 60 min und 9 Sätze', (await kacheln()) === '3 Rekorde | 60 min Ø Dauer | 9 Sätze', await kacheln());
@@ -174,11 +172,11 @@ lauf(async () => {
   const grafik = () => q4.evaluate(() => { const c = document.querySelector('#v-training .card.chart'), m = c.querySelector('.pull-m'); return [c.querySelector('.pull-k').textContent.trim(), m.hidden ? 'zu' : [...m.querySelectorAll('[role="menuitemradio"]')].map(b => b.textContent.trim() + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(','), (c.querySelector('svg[role="img"]') || { getAttribute: () => c.querySelector('.note').textContent }).getAttribute('aria-label')].join(' | '); });
   P.ok('Gym im Jahr: Grafik „Einheiten pro Monat“, Menü zu', (await grafik()) === 'Einheiten pro Monat | zu | Einheiten pro Monat', await grafik());
   await q4.click('#v-training .pull-k');
-  P.ok('Tipp öffnet das Menü mit fünf Statistiken, die gewählte mit Haken', (await grafik()) === 'Einheiten pro Monat | Einheiten pro Monat*,Trainingszeit pro Monat,Rekorde pro Monat,Sätze besser pro Monat,Verbesserung je Monat | Einheiten pro Monat', await grafik());
+  P.ok('Tipp öffnet das Menü mit fünf Statistiken, die gewählte mit Haken', (await grafik()) === 'Einheiten pro Monat | Einheiten pro Monat*,Trainingszeit pro Monat,Rekorde pro Monat,Sätze besser pro Monat,Kraft je Monat | Einheiten pro Monat', await grafik());
   await q4.click('#v-training .pull-m [data-v="rek"]'); await q4.waitForTimeout(60);
   P.ok('Rekorde gewählt: Grafik und Merker (E.kStat)', (await grafik()) === 'Rekorde pro Monat | zu | Rekorde pro Monat' && (await gespeichert(q4)).E.kStat === 'rek', await grafik());
-  await q4.click('#v-training .pull-k'); await q4.click('#v-training .pull-m [data-v="p"]'); await q4.waitForTimeout(60);
-  P.ok('Verbesserung mit nur einem Monat: der Satz statt einer Kurve', (await grafik()) === 'Verbesserung je Monat | zu | Für eine Kurve braucht es zwei Monate mit Werten.', await grafik());
+  await q4.click('#v-training .pull-k'); await q4.click('#v-training .pull-m [data-v="kraft"]'); await q4.waitForTimeout(60);
+  P.ok('Kraft mit nur einem Monat: der Satz statt einer Kurve', (await grafik()) === 'Kraft je Monat | zu | Für eine Kurve braucht es zwei Monate mit Werten.', await grafik());
   await q4.click('#v-training .pull-k'); await q4.click('#v-training .mnav b'); await q4.waitForTimeout(60);
   P.ok('Tipp daneben schließt das Menü', (await grafik()).split(' | ')[1] === 'zu', await grafik());
   await q4.click('#v-training .subtabs [data-v="cardio"]'); await q4.waitForTimeout(60);

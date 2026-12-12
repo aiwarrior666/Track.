@@ -9,7 +9,7 @@ function daten() {
   const d = beispiel(), y = tag(0).slice(0, 4);
   d.T.runs.heute = { d: tag(0), m: 5000, s: 1500, hr: 150, k: 'out' };
   d.K.log[tag(0)] = { e1: [[70, 8], [70, 7]] }; d.K.meta[tag(0)] = { dur: 1800, plan: 'p1' };
-  /* seit v214 braucht die Verbesserung im Jahr (und ihr „i“) einen fertigen Monat und denselben Monat im Jahr davor: der Vormonat und der vor 13 Monaten */
+  /* Einheiten im Vormonat und vor 13 Monaten (bis v271 für die Verbesserung im Jahr; seit v272 hat das „i“ im Gym das Tempo) */
   d.K.log[monat(1) + '-15'] = { e1: [[65, 8]] }; d.K.log[monat(13) + '-15'] = { e1: [[60, 8]] };
   d.MY[y].tx.um = { d: tag(0), a: 5000, k: 'tr', acc: 'giro', to: 'spar', c: '', n: '', t: Date.now() };
   return d;
@@ -309,8 +309,8 @@ lauf(async () => {
   await page.click('#v-training .subtabs [data-v="kraft"]'); await kurz(); await page.click('#v-training [data-t="mode"][data-v="year"]'); await kurz();
   const jan = tag(0).slice(5, 7) === '01';   // im Januar hat das laufende Jahr noch keinen fertigen Monat (v214): Die Verbesserung steht dann im Vorjahr
   if (jan) { await page.click('#v-training .mnav button:first-child'); await kurz(); }
-  await page.click('#v-training [data-info="k-imp"]');
-  await bleibt('Gym im Jahr „Monate“', 'k-imp', 'gymMonate');   // seit v152 die einzige Klappzeile im Gym
+  await page.click('#v-training [data-info="k-tempo"]');
+  await bleibt('Gym im Jahr „Monate“', 'k-tempo', 'gymMonate');   // seit v152 die einzige Klappzeile im Gym
   if (jan) { await page.click('#v-training .mnav button:last-child'); await kurz(); }
   await page.click('#v-training [data-t="mode"][data-v="month"]'); await kurz();
   /* Der Wechsel des Bereichs stellt den ersten Blick her: Klappzeilen zu, Erklärungen verborgen */

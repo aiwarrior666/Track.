@@ -119,14 +119,14 @@ lauf(async () => {
     P.ok('Heute: keine Schnell-Knöpfe und keine Notizen (seit v131/v132)' + b, !hq.reihe && hq.ganz === '', JSON.stringify(hq));
     await bereich(page, 'training');
 
-    // Erklärung im Gym: erst nach Tipp auf das „i“ sichtbar. Sie gehört zur Kachel „Verbesserung“, die es nur in einem Monat mit Einheiten gibt:
+    // Erklärung im Gym: erst nach Tipp auf das „i“ sichtbar. Sie gehört zur Kachel „Tempo“ (bis v271 „Verbesserung“), die es nur in einem Monat mit Einheiten gibt:
     // Am 1. und 2. des Monats liegt die jüngste Einheit der Beispieldaten (vor zwei Tagen) im Vormonat.
-    if (!(await page.$('#v-training [data-info="k-imp"]'))) await page.click('#v-training .mnav button:first-child');
-    P.ok('Erklärung ist zuerst verborgen' + b, !(await page.isVisible('#info-k-imp')));
-    await page.click('#v-training [data-info="k-imp"]');
-    P.ok('Tipp auf „i“ zeigt sie' + b, await page.isVisible('#info-k-imp'));
-    await page.click('#v-training [data-info="k-imp"]');
-    P.ok('zweiter Tipp verbirgt sie wieder' + b, !(await page.isVisible('#info-k-imp')));
+    if (!(await page.$('#v-training [data-info="k-tempo"]'))) await page.click('#v-training .mnav button:first-child');
+    P.ok('Erklärung ist zuerst verborgen' + b, !(await page.isVisible('#info-k-tempo')));
+    await page.click('#v-training [data-info="k-tempo"]');
+    P.ok('Tipp auf „i“ zeigt sie' + b, await page.isVisible('#info-k-tempo'));
+    await page.click('#v-training [data-info="k-tempo"]');
+    P.ok('zweiter Tipp verbirgt sie wieder' + b, !(await page.isVisible('#info-k-tempo')));
     await browser.close();
     fehler.forEach(f => P.ok(f + b, false));
     // Leere Seiten: Symbol in der Kennfarbe des Bereichs (Planer blau wie der Plus-Knopf, die anderen jeweils eigen)
