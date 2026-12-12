@@ -2158,7 +2158,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v270</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v271</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3943,7 +3943,7 @@ function fEbeneHTML() {
   return '<button type="button" class="eb-zur" data-t="feb" data-v="">' + CHEV(-1) + 'Fortschritt</button>' +
     '<section class="hero w-hero"><p class="date">' + q.n + '</p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
     '<div class="a-graph w-graph f-g">' + svg + '</div>' +
-    '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (vor ? aZeile('transparent', 'Vor 3 Monaten', q.w(vor.v)) : '') + aZeile('transparent', 'Beginn', q.w(a.v) + ' <small>' + dRow(a.d) + '</small>') + '</div>';
+    '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (vor && vor.d !== a.d ? aZeile('transparent', 'Vor 3 Monaten', q.w(vor.v)) : '') + aZeile('transparent', 'Beginn', q.w(a.v) + ' <small>' + dRow(a.d) + '</small>') + '</div>';
 }
 
 /* ---------- Training: Kraft ---------- */
