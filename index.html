@@ -505,15 +505,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .f-gt{position:absolute;right:16px;font-size:12px;font-weight:600;color:var(--c-money);pointer-events:none}
 .f-gt.neg{color:var(--danger)}
 /* Gym (v269, seine Wahl A): drei Werte in einer Karte, durch feine Linien getrennt; Niveau gold am Höchststand, die Kurve darunter mit goldenem Punkt */
-.figs.a-kpi{display:grid;gap:0;margin-top:14px;padding:14px 0}
-.card.figs.a-kpi .fig:nth-child(n){padding:0 4px 0 12px}
-.figs.a-kpi .fig+.fig{border-left:.5px solid var(--line)}
-.a-kpi .fig b{font-size:20px;font-weight:400;letter-spacing:-.02em}
-.a-kpi .fig b .up,.a-kpi .fig b .down{font-weight:inherit}
-.a-kpi .fig b small{font-size:13px}
-.a-kpi .fig>span{font-size:12px;margin-top:3px;white-space:nowrap}
-@media (max-width:350px){.a-kpi .fig>span{white-space:normal}.a-kpi .fig b{font-size:18px}}
-.k-ath-p{fill:var(--gold);stroke:var(--bg);stroke-width:2}
 .a-liste .kv{min-height:50px;align-content:center;padding:6px 0}
 .a-liste .kv>span:first-child{color:var(--ink);display:flex;align-items:center;gap:10px}
 .a-liste .kv b{font-family:var(--mono);font-weight:400;font-size:16px}
@@ -1914,7 +1905,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <dialog tabindex="-1" id="alsheet" aria-labelledby="al-title">
   <div class="es">
     <div class="sh-head">
-      <h2 id="al-title">Track.-Alter</h2>
+      <h2 id="al-title">Biologisches Alter</h2>
       <button type="button" class="x" id="al-close" aria-label="Schließen">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
       </button>
@@ -2897,7 +2888,8 @@ const vorFinAb = d => !!E.finAb && String(d).slice(0, 7) < E.finAb;
 function txIn(ym) {
   const y = E.finAb && ym < E.finAb ? null : MY[ym.slice(0, 4)], out = [];
   if (y) for (const id in y.tx) { const t = y.tx[id]; if (t && t.d.slice(0, 7) === ym && t.k !== 'tr') out.push({ id, t }); }
-  return out.sort((a, b) => a.t.d < b.t.d ? 1 : a.t.d > b.t.d ? -1 : a.id < b.id ? 1 : -1);
+  /* Neueste oben: nach Tag, am selben Tag nach dem Zeitpunkt des Eintragens (t; sein Wort 12.12.: „immer nach Datum und Zeitpunkt, neuste ganz oben“) */
+  return out.sort((a, b) => a.t.d < b.t.d ? 1 : a.t.d > b.t.d ? -1 : (b.t.t || 0) - (a.t.t || 0) || (a.id < b.id ? 1 : -1));
 }
 function mSum(ym) {
   let inc = 0, fix = 0, flex = 0; const cats = {};
@@ -4211,8 +4203,7 @@ function kTiles(s, pre) {
     if (k === 'p') return fig(s.p ? '<span class="' + s.p.c + '">' + s.p.t + '</span>' : '–', '', 'Verbesserung' + (s.p ? INFO('k-imp') : ''));
     /* v219 (sein Wort 5.12.: „als Zahl aller Übungen im Schnitt neben dem gleitenden Schnitt“): Schnitt des Tempos der Übungen im Zeitraum, gemessen an seinem letzten Tag */
     if (k === 'tempo') return fig(s.tp ? '<span class="' + s.tp.c + '">' + s.tp.t + '</span>' : '–', '', 'Tempo' + (s.tp ? INFO('k-tempo') : ''));
-    /* Niveau gold, solange es auf dem Höchststand ist (v269, sein Wort 11.12.: „Verbesserung grün, Niveau gold, solange es ATH ist“): ab sichtbaren 100,0 % */
-    if (k === 'niv') return fig(s.niv != null ? (kAth(s.niv) ? '<span class="gold">' + kg(s.niv * 100) + '</span>' : kg(s.niv * 100)) : '–', '%', 'Niveau');
+    if (k === 'niv') return fig(s.niv != null ? kg(s.niv * 100) : '–', '%', 'Niveau');
     if (k === 'kjk') { const j = kjkPeriode(pre); return fig(j ? kjkText(j) : '–', '', 'Kraft je kg' + (j ? INFO('k-kjk') : '')); }
     if (k === 'bes') return fig(s.cmp ? String(s.bes) : '–', '', s.bes === 1 ? 'Satz besser' : 'Sätze besser');
     if (k === 'dur') return fig(s.dur >= 60 ? fmtHM(s.dur) : '–', '', 'Trainingszeit');
@@ -4226,35 +4217,7 @@ function kTiles(s, pre) {
     const n = ds.reduce((a, d) => a + kDay(d).reduce((b, x) => b + x.sets.length, 0), 0);
     return fig(String(n), '', 'Sätze');
   };
-  return '<div class="card figs flach a-kpi">' + kzWahl().map(tile).join('') + '</div>';
-}
-/* Höchststand des Niveaus (v269, sein Wort 11.12.: „irgendwo ATH-Monat bzw. Zeitpunkt markieren und Wert“): Niveau je Monat mit Einheiten bis zum Monat bis (JJJJ-MM),
-   wie in kPeriod (je Übung gegen ihren besten Monat davor). Höchststand ist der letzte Monat mit sichtbaren 100,0 % oder mehr; mit dem ersten Monat gibt es immer einen. */
-const kAth = v => v != null && v >= 0.9995;
-function kNivReihe(bis) {
-  const ds = kDates(), hat = {}, mos = {}, out = [];
-  ds.forEach(d => { hat[d.slice(0, 7)] = 1; });
-  if (ds.length) for (let i = ymIdx(ds[0].slice(0, 7)); i <= ymIdx(bis); i++) { const ym = ymOfIdx(i); if (hat[ym]) { const p = kPeriod(ym, mos); if (p.niv != null) out.push({ ym, v: p.niv }); } }
-  return out;
-}
-const kMonK = (ym, bez) => MONTHS[+ym.slice(5) - 1].slice(0, 3) + (ym.slice(0, 4) !== bez.slice(0, 4) ? ' ' + ym.slice(2, 4) : '');
-/* Kurve je Monat (höchstens die letzten zwölf, immer bis zum Höchststand zurück), randlos wie Finanzen und Gewicht; der Höchststand als goldener Punkt (seine Wahl A, 11.12.:
-   „aber nur Zahl zeigen, wenn ich mit dem Finger auf der Kurve wische, wie bei allen anderen Kurven“): Monat und Niveau stehen nur beim Ablesen, am Höchststand mit dem Wort davor */
-function kNivSVG(pre) {
-  const r = kNivReihe(pre); if (r.length < 2) return '';
-  let ai = -1; r.forEach((q, i) => { if (kAth(q.v)) ai = i; });
-  /* Gezeichnet wird die Kraft, nicht das Niveau: je Monat der bisherige Höchststand mal Niveau. So liegt ein neuer Gipfel genau dort, wo das Niveau 100 % erreicht (gold) */
-  let hoch = 1; r.forEach(q => { q.k = hoch * q.v; hoch = Math.max(hoch, q.k); });
-  const p = r.slice(Math.max(0, Math.min(r.length - 12, ai))), a = ai - (r.length - p.length);
-  const VW = 360, VH = 100, T0 = 24, B = 8, vs = p.map(q => q.k), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, 0.02), f = x => x.toFixed(1);
-  const X = i => 6 + i / (p.length - 1) * (VW - 12), Y = v => T0 + (hi + sp * 0.08 - v) / (sp * 1.16) * (VH - T0 - B);
-  const pts = p.map((q, i) => [X(i), Y(q.k)]), line = kurve(pts);
-  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Kraft je Monat"' + scrubAttr(p.map((q, i) => [pts[i][0], pts[i][1], (i === a ? 'Höchststand ' : '') + kMonK(q.ym, pre) + ' · ' + kg(q.v * 100) + ' %'])) + '>' +
-    '<path class="g-area" d="' + line + ' L' + f(X(p.length - 1)) + ' ' + VH + ' L' + f(X(0)) + ' ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>';
-  if (a >= 0) {
-    s += '<circle class="k-ath-p" cx="' + f(pts[a][0]) + '" cy="' + f(pts[a][1]) + '" r="4"/>';
-  } else s += gEnd(line);
-  return s + '</svg>';
+  return '<div class="figs on-bg">' + kzWahl().map(tile).join('') + '</div>';
 }
 /* Erklärung hinter dem „i“ an „Verbesserung“, in Klartext (v102, seine Frage vom 24.11.: „was bedeutet die Jahres- und Monatsverbesserung? zu letztem Jahr und Monat?“).
    pre = 'JJJJ' oder 'JJJJ-MM'. Gerechnet wird wie in kPeriod() (seit v202 nach Monatswerten, exMonate). */
@@ -4385,7 +4348,7 @@ function kraftHTML(curYM) {
     ? kHero('Gym im ' + name, s.n, '').replace('</section>', vglSub(s.n - dates.filter(d => d.slice(0, 7) === prevYM && +d.slice(8) <= vglTag(prevYM)).length, 1, v => v + (v === 1 ? ' Einheit' : ' Einheiten'), 'bis zum ' + vglTag(prevYM) + '. ' + MONTHS[+prevYM.slice(5) - 1]) + '</section>')
     : kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + ': ' + dates.filter(d => d.slice(0, 7) === prevYM).length));
   /* Im laufenden Monat (seit v177 wie Finanzen, Cardio und Arbeit über vglSub()) der Vormonat bis zum selben Tag: Am Monatsanfang stand sonst „0“ gegen den ganzen Vormonat */
-  if (s.n) h += kTiles(s, tYM) + kNote(s, tYM) + kTempoNote(s) + kKjkNote(tYM) + (kzWahl().includes('niv') ? '<div class="a-graph w-graph k-niv">' + kNivSVG(tYM) + '</div>' : '');
+  if (s.n) h += kTiles(s, tYM) + kNote(s, tYM) + kTempoNote(s) + kKjkNote(tYM);
   /* Pläne in einer Karte, in ihrer Reihenfolge, jeder mit einem Ring: in der laufenden Runde erledigt grün mit Haken, übersprungen grau mit dem Zeichen dafür, als Nächstes dran blau mit seinem Platz,
      die übrigen grau mit ihrem Platz. Nur der Plan, der dran ist, trägt rechts den Knopf zum Überspringen (v93): So bleibt die Reihenfolge der Runde eindeutig.
      Jeder lässt sich antippen und starten. Bis v89 trug der nächste eine voll blaue Scheibe mit Play-Zeichen (ihm zu billig, 24.11.). */
@@ -7289,7 +7252,7 @@ function eSeiteHTML(k) {
         [[28, 'Kompakt'], [36, 'Normal'], [48, 'Groß']].map(q => '<button type="button" class="chip" data-h="kalH" data-v="' + q[0] + '" aria-pressed="' + ((E.kalH || 36) === q[0]) + '">' + q[1] + '</button>').join('') + '</div><p class="note">So viel Platz hat eine Stunde im Tag des Kalenders.</p></div>' : '') +
       (kalAn() && kal.recht === 'an' && kalAlle().length > 1 ? secHTML('Kalender' + INFO('kal')) + '<ul class="entries">' + kalAlle().map(q => '<li>' + schalter('kalNein', '<i class="kf"' + (q.f ? ' style="background:' + q.f + '"' : '') + '></i>' + esc(q.n), (E.kalNein || []).indexOf(q.id) < 0, esc(q.id)).replace('<button', '<button data-w="' + (q.w ? 1 : 0) + '"') + '</li>').join('') + '</ul>' : '') +
       '<p class="note" id="info-kal"' + (kalAn() && kal.recht === 'an' && kalAlle().length > 1 ? ' hidden' : '') + '>Track. zeigt die Termine aus dem Kalender deines iPhones auf Heute und in der Übersicht (ein Tipp auf einen Tag der Wochenleiste) und trägt neue dort ein. Gespeichert werden sie nur im Kalender von Apple: iCloud, Einladungen und Erinnerungen laufen weiter wie bisher, auch wenn Track. einmal nicht läuft. Ein Kalender, den du hier ausschaltest, verschwindet aus Track.: seine Termine stehen nicht mehr auf Heute, im Kalender und in der Suche, und beim Eintragen steht er nicht zur Wahl. In Apples Kalender bleibt alles, wie es ist.</p>';
-  if (k === 'gewicht') return secHTML('Track.-Alter') + '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="es-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
+  if (k === 'gewicht') return secHTML('Biologisches Alter') + '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="es-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-h="sex" data-v="' + q[0] + '" aria-pressed="' + ((E.sex || 'm') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
       '<p class="note">Für dein echtes Alter und die VO2max-Werte, mit denen Track. dich vergleicht. Bleibt auf dem Gerät.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
       [[7, '7 Tage'], [14, '14 Tage']].map(q => '<button type="button" class="chip" data-h="schnitt" data-v="' + q[0] + '" aria-pressed="' + (schnittTage() === q[0]) + '">' + q[1] + '</button>').join('') +
@@ -7448,7 +7411,7 @@ $('#v-heute').addEventListener('click', e => {
   if (a === 'mode') { hMode = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'recap') { try { localStorage.setItem('takt.recap', v); } catch (err) {} hMode = 'month'; hMonth = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'erh') { gSub = 'nacht'; nTag = todayKey(); show('gewicht', true); }
-  else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = 'cardio'; show(v, true); }
+  else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
   else if (a === 'fa') { if (t.dataset.z === 'w') { rSub = 'woche'; wpSicht = ''; $('#scroll').scrollTop = 0; show('routinen', true); } else openFa('h'); }   // v261: Heute öffnet „Heute“, Woche den Planer → Woche
@@ -9238,12 +9201,12 @@ const AL_W = { vo: x => kg(x) + ' ml/kg/min', rp: x => Math.round(x) + ' bpm', s
   kr: x => Math.round(x) + ' min/Woche', sl: x => fmtHM(x * 60), sri: x => Math.round(x) + ' von 100' };
 function alHTML() {
   const tk = todayKey();
-  if (!isKey(E.geb)) return emptyHTML('gewicht', 'Track.-Alter', 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Track. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
+  if (!isKey(E.geb)) return emptyHTML('gewicht', 'Biologisches Alter', 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Track. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
   const a = alRechne(tk);
-  if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', 'Das Track.-Alter braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '');
+  if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', 'Das biologische Alter braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '');
   const tp = alTempo(tk), jung = a.jahre < 0, d = Math.abs(a.jahre);
-  return '<section class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" role="button" tabindex="0" aria-label="Track.-Alter ' + kg(a.alter) + ', ' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '">' +
-      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>Track.-Alter</small><span class="al-d">' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '</span></span></section>' +
+  return '<section class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" role="button" tabindex="0" aria-label="Biologisches Alter ' + kg(a.alter) + ', ' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '">' +
+      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>Biologisches Alter</small><span class="al-d">' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '</span></span></section>' +
     (tp == null ? '' : '<div class="card al-tp"><span class="al-tk"><small>Tempo</small><b>' + (tp < 0 ? '−' : '') + kg(Math.abs(tp)) + 'x</b></span>' +
       '<span class="al-sk" style="--p:' + ((tp + 1) / 4).toFixed(3) + '"><i></i></span><span class="al-sl"><span>−1x</span><span>1x</span><span>3x</span></span></div>') +
     '<ul class="entries al-l">' + a.teile.slice().sort((x, y) => x.j - y.j).map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '"><span class="l"><span>' + t.n + '</span><small>' + AL_W[t.k](t.x) + '</small></span><b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + ' J' + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
@@ -9256,13 +9219,13 @@ function openAlter(k) {
   const a = alRechne(todayKey()); if (!a) return;
   const t = k && a.teile.find(x => x.k === k), q = k && AL_TEILE.find(x => x.k === k);
   $('#al-title').textContent = t ? t.n : 'Wie gerechnet';
-  $('#al-body').innerHTML = t ? '<div class="figs"><div class="fig"><b>' + AL_W[k](t.x) + '</b><small>Schnitt</small></div><div class="fig"><b>' + alJ1(t.j) + ' J</b><small>Track.-Alter</small></div></div><p class="note al-q">' + esc(q.q) + '</p>' +
+  $('#al-body').innerHTML = t ? '<div class="figs"><div class="fig"><b>' + AL_W[k](t.x) + '</b><small>Schnitt</small></div><div class="fig"><b>' + alJ1(t.j) + ' J</b><small>Alter</small></div></div><p class="note al-q">' + esc(q.q) + '</p>' +
       (AL_G[k] < 1 && !(k === 'rp' && a.teile.every(x => x.k !== 'vo')) ? '<p class="note">Zählt ' + (AL_G[k] === 0.5 ? 'halb' : 'zu drei Vierteln') + ', weil es sich mit anderen Teilen überschneidet.</p>' : '')
     : '<p class="note al-q">Für jeden Teil zeigen große Studien, wie stark er das Sterberisiko verändert (Hazard Ratio). Track. vergleicht deinen Schnitt der letzten 180 Tage mit einem typischen Menschen ' +
       'und rechnet das Risiko in Jahre um: Bei Erwachsenen verdoppelt es sich rund alle 8 Jahre (Gompertz-Gesetz), doppeltes Risiko sind also 8 Jahre. Die Summe kommt auf dein echtes Alter (' + kg(a.echt) + ').</p>' +
       '<p class="note al-q">Teile, die dasselbe messen (VO2max, Ruhepuls, Schritte, Training), zählen gedämpft; das ist eine Schätzung. Die Spanne ± ' + kg(a.spanne) + ' Jahre kommt aus den Konfidenzintervallen der Studien.</p>' +
       '<p class="note al-q">Das Tempo vergleicht die letzten 30 Tage mit den 180: 1x heißt, du alterst wie die Zeit; unter 1x langsamer, unter 0 wirst du jünger.</p>' +
-      '<p class="note al-q">Die Studien beobachten Menschen über Jahre: Sie zeigen Zusammenhänge, keine Garantie. Das Track.-Alter ist eine Einschätzung, keine Diagnose.</p>';
+      '<p class="note al-q">Die Studien beobachten Menschen über Jahre: Sie zeigen Zusammenhänge, keine Garantie. Das biologische Alter ist eine Einschätzung, keine Diagnose.</p>';
   openDlg(aldlg); aldlg.scrollTop = 0;
 }
 $('#al-close').addEventListener('click', () => closeDlg(aldlg));

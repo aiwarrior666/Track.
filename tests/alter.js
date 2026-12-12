@@ -76,7 +76,7 @@ lauf(async () => {
     await page.click('#es-body [data-h="sex"][data-v="m"]');
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     const z = await page.$eval('#v-gewicht .al', e => e.innerText.replace(/\s+/g, ' '));
-    p.ok('Ring mit Zahl, „Track.-Alter“ und „Jahre jünger“', /\d+,\d Track\.-Alter \d+,\d Jahre (jünger|älter)/i.test(z), z);
+    p.ok('Ring mit Zahl, „Biologisches Alter“ und „Jahre jünger“', /\d+,\d Biologisches Alter \d+,\d Jahre (jünger|älter)/i.test(z), z);
     gleich('Ring: Canvas da', await page.$$eval('#v-gewicht .al canvas', l => l.length), 1);
     gleich('Tempo gleichbleibend 1,0x', await page.$eval('#v-gewicht .al-tk b', e => e.textContent), '1,0x');
     const zeilen = await page.$$eval('#v-gewicht .al-l [data-g="alteil"]', l => l.map(b => b.dataset.v));
