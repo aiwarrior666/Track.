@@ -12,8 +12,9 @@ lauf(async () => {
     const b = ' (' + breite + ' px)';
 
     // Wochenleiste in jedem Bereich (der Planer hat seit v75 keine: Notizen, Arbeit und Uni hatten nie eine); ein Tipp auf einen Tag öffnet den Kalender dieses Bereichs
-    const bereiche = [['heute', null, 'Kalender'], ['gewicht', null, 'Gewicht'], ['haushalt', null, 'Ausgaben'],
-      ['training', '.subtabs [data-v="cardio"]', 'Läufe'], ['training', '.subtabs [data-v="kraft"]', 'Gym']];
+    // Gewicht und Finanzen seit v270 ohne (sein Wort 12.12.: „bei Finanzen und Gewicht den Kalender rausnehmen“)
+    for (const name of ['gewicht', 'haushalt']) { await bereich(page, name); await page.waitForTimeout(200); P.ok((name === 'gewicht' ? 'Gewicht' : 'Finanzen') + ': keine Wochenleiste (v270)' + b, !(await page.$('#v-' + name + ' .wk'))); }
+    const bereiche = [['heute', null, 'Kalender'], ['training', '.subtabs [data-v="cardio"]', 'Läufe'], ['training', '.subtabs [data-v="kraft"]', 'Gym']];
     for (const [name, sub, titel] of bereiche) {
       await bereich(page, name); if (sub) await page.click('#v-' + name + ' ' + sub); await page.waitForTimeout(200);
       const v = '#v-' + name;

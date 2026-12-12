@@ -1,5 +1,5 @@
 // Termine aus dem Kalender des iPhones (v130, iPhone-App ab 1.3): Wochenleiste, Kalender, Blatt „Termin“ mit dem Satz-Leser, Speichern, Ändern, Löschen, Einstellungen.
-// Auf Heute stehen seit v269 wieder die Termine des Tages (Datum, Zahl, Liste; v236 bis v268 gar keine), weiter ohne Plus: Neu geht über das Widget (TrackHuelle.neu('termin')) oder das „+“ im Kalender,
+// Seit v236 steht auf Heute keine Liste „Termine“ und kein Plus mehr (dort stehen die Pflichten): Neu geht über das Widget (TrackHuelle.neu('termin')) oder das „+“ im Kalender,
 // gelesen und angetippt werden die Termine in der Tagesansicht des Kalenders (Tipp auf die Wochenleiste).
 // Die iPhone-App wird nachgestellt (window.webkit.messageHandlers.track sammelt, was die App schickt; TrackHuelle.info und .termine liefern, was der Kalender meldet).
 // Die Uhr steht auf Donnerstag, 26.11.2026, 10:00: So hängt nichts vom Tag ab, an dem die Reihe läuft.
@@ -123,15 +123,7 @@ lauf(async () => {
   /* morgen 15:00 bis 16:00, mit Uhrzeit, Erinnerung 60 Minuten vorher (Vorgabe) */
   p.ok('Neu: Auftrag stimmt', m.length === 1 && JSON.stringify(m[0]) === JSON.stringify({ art: 'termin', t: 'Friseur', s: um(1, 15), e: um(1, 16), g: 0, er: 60 }), JSON.stringify(m));
   p.ok('Neu: Blatt ist zu', !(await blatt(page)).offen);
-  /* Heute (v269, sein Wort 11.12.: „Termine wie bei Heute A, ohne Guten Morgen, das Datum hin“): Datum, Zahl, alle Termine des Tages; der neue von morgen fehlt, kein Plus */
-  const hte = await page.evaluate(() => { const v = document.querySelector('#v-heute .hte'); return v && { k: v.querySelector('.hte-k').textContent, n: v.querySelector('.hte-n').textContent,
-    z: [...v.querySelectorAll('.hte-r')].map(r => r.querySelector('.hte-z').textContent + ' ' + r.querySelector('.hte-t').textContent + (r.classList.contains('vorbei') ? ' (vorbei)' : '')),
-    plus: !!document.querySelector('#v-heute [data-v="termin"]') }; });
-  p.ok('Heute: Datum, „3 Termine · noch 1“, Liste mit Uhrzeit und Ort, Vorbeies blass, ohne Friseur und ohne Plus', hte && hte.k === 'Donnerstag, 26. November' && hte.n === '3 Termine · noch 1' &&
-    JSON.stringify(hte.z) === JSON.stringify(['ganztägig Geburtstag Mama', '08:00 Früh (vorbei)', '14:00 ZahnarztPraxis Mitte']) && !hte.plus, JSON.stringify(hte));
-  await page.click('#v-heute .hte-r[data-id="a"]'); await page.waitForTimeout(250);
-  p.ok('Heute: Tipp auf den Zahnarzt öffnet ihn', await page.evaluate(() => { const d = document.querySelector('dialog[open]:not(.zu)'); return !!d && document.querySelector('#te-text').value === 'Zahnarzt'; }));
-  await zu(page);
+  p.ok('Heute (seit v236): keine Liste „Termine“, kein Plus, auch nicht für den neuen', await heuteOhne(page) && !(await page.evaluate(() => document.querySelector('#v-heute').innerText.includes('Friseur'))));
   /* Der Kalender zeigt den neuen Friseur (morgen 15:00) sofort neben dem Seminar, noch nicht antippbar (er hat seine Kennung vom Kalender noch nicht) */
   await kalTag(page, '2026-11-27');
   let h = await tagListe(page);

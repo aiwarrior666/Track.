@@ -498,18 +498,12 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-liste button.kv:active{opacity:.6}
 .a-liste .kv+.kv{border-top:.5px solid var(--line)}
 .a-liste+.primary,.a-liste+.ghost{margin-top:14px}
-/* Finanzen „übrig“ (Varianten bis zu seiner Wahl) */
-.f-zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}
-.f-zwei .sub{grid-column:1/-1}
-.f-zwei h1.f-ue{color:var(--c-money)}
-.f-bar{height:6px;border-radius:3px;background:var(--fill);margin:12px 0 6px;overflow:hidden}
-.f-bar i{display:block;height:100%;border-radius:3px;background:var(--c-money)}
-.f-bar.neg i{background:var(--danger)}
-.f-bt{display:flex;justify-content:space-between;margin:0;font-size:13px;color:var(--muted)}
-.f-bt b{color:var(--ink);font-weight:600}
+/* Finanzen „übrig“ (v270, seine Wahl C): das Verfügbare als gestrichelte Linie im Graphen, das Übrige als Schild darüber */
 .mlauf .a-graph{position:relative}
+.mlauf .a-graph svg{position:relative;z-index:1}   /* das Schild beim Ablesen liegt über „… € übrig“ */
 .f-grenze{stroke:var(--c-money);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke;opacity:.8}
 .f-gt{position:absolute;right:16px;font-size:12px;font-weight:600;color:var(--c-money);pointer-events:none}
+.f-gt.neg{color:var(--danger)}
 /* Gym (v269, seine Wahl A): drei Werte in einer Karte, durch feine Linien getrennt; Niveau gold am Höchststand, die Kurve darunter mit goldenem Punkt */
 .figs.a-kpi{display:grid;gap:0;margin-top:14px;padding:14px 0}
 .card.figs.a-kpi .fig:nth-child(n){padding:0 4px 0 12px}
@@ -526,21 +520,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-liste .kv b.neg{color:var(--danger)}
 .a-liste .kv .delta{grid-column:2;text-align:right;font-size:12.5px}
 .a-liste .dot{width:7px;height:7px;border-radius:50%;flex:none}
-/* Termine auf Heute (v269, Form aus seinem Entwurf A): Datum klein, Zahl groß, Liste mit Uhrzeit links und Strich in der Kalenderfarbe */
-.hte{padding:4px 2px 0}
-.hte-k{font-size:15px;color:var(--muted)}
-.hte-n{font:600 38px/1.1 "Outfit",system-ui;letter-spacing:-.02em;margin:2px 0 12px}
-.hte-n small{font-size:19px;font-weight:500;color:var(--muted);letter-spacing:0}
-.hte-l{border-radius:20px;background:var(--surface);box-shadow:var(--rand);overflow:hidden}
-.hte-r{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hte-r+.hte-r{border-top:.5px solid var(--line)}
-.hte-r>i{flex:none;align-self:stretch;width:3px;border-radius:2px;margin:3px 0}
-.hte-z{flex:none;width:50px;font-family:var(--mono);font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
-.hte-g{font-family:inherit;font-size:12px}
-.hte-t{min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis}
-.hte-t small{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hte-r.vorbei{opacity:.45}
-.hte-r:active{background:var(--fill)}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:20px;background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 .pf-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
@@ -2160,7 +2139,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v269</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v270</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2719,7 +2698,8 @@ function gewichtRender() {
     zielZ = reached ? 'erreicht' : Math.round(p * 100) > 0 ? Math.round(p * 100) + ' %' : 'noch ' + kg(Math.abs(need)) + ' kg';
   }
   const tempo = rate == null ? '' : '<span class="' + (W.goal == null || reached ? '' : wider ? 'down' : 'up') + '">' + signed(rate) + ' kg pro Woche</span>';
-  let h = weekStripHTML('weight') + '<section class="hero w-hero"><p class="date">Gewicht · ' + schnittT() + '</p>' +
+  /* Ohne Wochenleiste (v270, sein Wort 12.12.: „bei Finanzen und Gewicht den Kalender rausnehmen“) */
+  let h = '<section class="hero w-hero"><p class="date">Gewicht · ' + schnittT() + '</p>' +
     '<h1><span class="num">' + kg(last.m) + '</span><span class="unit">kg</span></h1>' +
     (tempo || zielDatum ? '<p class="sub">' + [tempo, zielDatum].filter(Boolean).join(' · ') + '</p>' : '') + '</section>';
 
@@ -3028,6 +3008,8 @@ function flexLauf(ym, bis) {
   let v = 0; const w = [0]; for (let d = 1; d <= bis; d++) { v += tag[d] || 0; w.push(v); }
   return w;
 }
+/* grenze (v270, sein Wort 11.12.: „bei Finanzen, wie viel übrig ist, anzeigen“, seine Wahl C): Summe des Monats; mit Einnahmen über den Fixkosten steht das Verfügbare
+   (Einnahmen − Fixkosten) als gestrichelte Linie im Graphen, rechts darüber „… € übrig“ bzw. „… € im Minus“. Das Schild steht vor dem Graphen, damit das Ablesen darüber liegt */
 function flexSVG(ym, curYM, grenze) {
   if (!txIn(ym).some(x => x.t.k !== 'in')) return '';
   const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(ym) - 1), n = tage(ym), name = MONTHS[+ym.slice(5) - 1];
@@ -3041,7 +3023,7 @@ function flexSVG(ym, curYM, grenze) {
   s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + VH + ' L0 ' + VH + ' Z"/>' : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   if (da) s += '<path class="f-grenze" d="M0 ' + f(Y(da)) + 'H' + VW + '"/>';
   s += '</svg>';
-  return da ? s + '<span class="f-gt" style="top:' + f(Y(da) - 20) + 'px">' + (grenze.bal < 0 ? eur0(-grenze.bal) + ' € im Minus' : eur0(grenze.bal) + ' € übrig') + '</span>' : s;
+  return da ? '<span class="f-gt' + (grenze.bal < 0 ? ' neg' : '') + '" style="top:' + f(Y(da) - 20) + 'px">' + (grenze.bal < 0 ? eur0(-grenze.bal) + ' € im Minus' : eur0(grenze.bal) + ' € übrig') + '</span>' + s : s;
 }
 const aZeile = (dot, label, val, cls) => '<div class="kv"><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
 function monthHTML(curYM) {
@@ -3057,18 +3039,8 @@ function monthHTML(curYM) {
       vgl = '<p class="sub">' + (Math.abs(d) < 100 ? 'So viel wie ' + am : '<span class="' + (d < 0 ? 'up' : 'down') + '">' + eur0(Math.abs(d)) + ' € ' + (d > 0 ? 'mehr' : 'weniger') + '</span> als ' + am) + '</p>'; }
   }
   let h = navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
-  const FV = window.FINV || 'a';   // nur bis zu seiner Wahl (11.12.: „bei Finanzen, wie viel übrig ist, anzeigen“): drei Varianten
-  if (FV === 'a' && (s.inc || s.fix)) {
-    const tagT = isCur && s.bal > 0 ? eur(Math.floor(s.bal / (new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() - new Date().getDate() + 1))) + ' pro Tag' : '';
-    h += '<section class="hero w-hero f-zwei"><div><p class="date">Ausgegeben im ' + name + '</p><h1><span class="num">' + eur0(s.flex) + '</span><span class="unit">€</span></h1></div>' +
-      '<div><p class="date">' + (s.bal < 0 ? 'Im Minus' : 'Übrig') + '</p><h1 class="' + (s.bal < 0 ? 'neg' : 'f-ue') + '"><span class="num">' + eur0(s.bal) + '</span><span class="unit">€</span></h1></div>' +
-      (tagT ? '<p class="sub">' + tagT + '</p>' : '') + vgl + '</section>';
-  } else if (FV === 'b' && (s.inc || s.fix)) {
-    const da = Math.max(0, s.inc - s.fix), w = da ? Math.min(1, s.flex / da) : 1;
-    h += heroM('Ausgegeben im ' + name, s.flex, '').replace('</section>', '<div class="f-bar' + (s.bal < 0 ? ' neg' : '') + '"><i style="width:' + (w * 100).toFixed(1) + '%"></i></div>' +
-      '<p class="f-bt"><span>von ' + eur0(da) + ' €</span><b>' + (s.bal < 0 ? eur0(-s.bal) + ' € im Minus' : eur0(s.bal) + ' € übrig') + '</b></p>' + vgl + '</section>');
-  } else h += heroM('Ausgegeben im ' + name, s.flex, sub).replace('</section>', vgl + '</section>');
-  h += '<div class="mlauf"><div class="a-graph">' + flexSVG(mYM, curYM, FV === 'c' ? s : null) + '</div><div class="card a-liste">' +
+  h += heroM('Ausgegeben im ' + name, s.flex, sub).replace('</section>', vgl + '</section>');
+  h += '<div class="mlauf"><div class="a-graph">' + flexSVG(mYM, curYM, s) + '</div><div class="card a-liste">' +
     aZeile('var(--good)', 'Einnahmen', eur0(s.inc) + ' €') + aZeile('var(--mid)', 'Fixkosten', eur0(s.fix) + ' €') +
     aZeile('var(--c-money)', s.bal < 0 ? 'Minus' : 'Übrig', minus(s.bal) + eur0(s.bal) + ' €', s.bal < 0 ? 'neg' : '') +
     rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote').replace('<div class="kv"><span>', '<div class="kv"><span><i class="dot" style="background:transparent"></i>') + '</div></div>';
@@ -3156,7 +3128,7 @@ function renderMoney() {
       '<button type="button" class="ghost center" data-m="newin">Feste Einnahme hinzufügen</button>');
     return;
   }
-  el.innerHTML = kopf(seg) + weekStripHTML('money') + (mMode === 'year' ? yearHTML(curYM) : monthHTML(curYM));
+  el.innerHTML = kopf(seg) + (mMode === 'year' ? yearHTML(curYM) : monthHTML(curYM));
 }
 
 $('#v-haushalt').addEventListener('click', e => {
@@ -6664,21 +6636,8 @@ function kalZeit(x, k) {
 /* Der Punkt vor dem Titel trägt die Farbe, die der Kalender in iOS hat (geprüft in kalNorm: nur #RRGGBB) */
 const kalName = x => '<i class="kf"' + (x.f ? ' style="background:' + x.f + '"' : '') + '></i>' + esc(x.t || 'Ohne Titel');
 const kalAttr = x => (x.neu ? 'disabled ' : '') + 'data-id="' + esc(x.id) + '" data-s="' + x.s + '"';
-/* Termine auf Heute: v130 bis v235 bis zu drei Zeilen der kommenden 14 Tage, v236 bis v268 gar keine (dort die Pflichten).
-   Seit v269 wieder, nach seinem Wort vom 11.12. („bei Heute Termine anzeigen wie bei Heute A, aber ohne Guten Morgen, lieber das Datum hin“): oben das Datum klein,
-   darunter groß die Zahl der Termine, dann alle Termine des Tages als Liste mit Uhrzeit, Strich in der Farbe des Kalenders, Titel und Ort. Vorbei ist blass.
-   Ohne Zugriff auf den Kalender (kalDa) steht nichts da. Tipp auf einen Termin öffnet ihn (data-h="termin" wie im Kalender). */
-function heuteTermine() {
-  if (!kalDa()) return '';
-  const k = todayKey(), d = parseKey(k), jetzt = Date.now(), ts = kalAm(k);
-  const offen = ts.filter(x => !x.g && x.e > jetzt).length;
-  const zeit = x => x.g || (kalVon(x) < k && kalBis(x) > k) ? '<span class="hte-g">ganztägig</span>' : kalVon(x) < k ? '<span class="hte-g">bis ' + hm(x.e) + '</span>' : hm(x.s);
-  return '<section class="hte" aria-label="Termine heute"><div class="hte-k">' + DAYS_LONG[wd(d)] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + '</div>' +
-    '<div class="hte-n">' + (ts.length ? ts.length + (ts.length === 1 ? ' Termin' : ' Termine') + (offen && offen < ts.length ? '<small> · noch ' + offen + '</small>' : '') : 'Keine Termine') + '</div>' +
-    (ts.length ? '<div class="hte-l">' + ts.map(x => '<button type="button" class="hte-r' + (!x.g && x.e <= jetzt ? ' vorbei' : '') + '" data-h="termin" ' + kalAttr(x) + '>' +
-      '<i style="background:' + kalF(x) + '"></i><span class="hte-z">' + zeit(x) + '</span><span class="hte-t">' + esc(x.t || 'Ohne Titel') + (x.o ? '<small>' + esc(x.o) + '</small>' : '') + '</span></button>').join('') + '</div>' : '') +
-    '</section>';
-}
+/* Termine auf Heute (homeTermineHTML, v130 bis v235: bis zu drei Zeilen der kommenden 14 Tage) gibt es seit v236 nicht mehr: Dort stehen die Pflichten des Tages. Die Termine zeigen die Wochenleiste, der Kalender und das Widget.
+   v269 brachte sie als Liste des Tages mit Datum zurück (heuteTermine), v270 nahm das wieder heraus (sein Wort 12.12.: „Heute wieder machen wie vorher, war besser“). */
 /* Liest Tag und Zeit aus einem Satz wie „Zahnarzt morgen 15 Uhr“ (nur bei einem neuen Termin): So ist er in einem Feld eingetragen.
    Erkannt wird, was eindeutig ist; der Rest bleibt der Titel. Beispiele mit heute = Donnerstag, 26.11.2026:
    „Zahnarzt morgen 15 Uhr“ → Zahnarzt, 27.11., 15:00–16:00 · „Lernen Mo 9-11 Uhr“ → Lernen, 30.11., 9:00–11:00 · „Abgabe 12.3.“ → Abgabe, 12.3.2027, ganztägig (der 12.3.2026 ist vorbei)
@@ -7142,7 +7101,7 @@ function renderHome() {
   const seg = '<div class="seg2 mini three" role="group" aria-label="Zeitraum">' + [['day', 'Heute'], ['week', 'Woche'], ['month', 'Monat']].map(m => '<button type="button" data-h="mode" data-v="' + m[0] + '" aria-pressed="' + (hMode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
   if (hMode !== 'day') { el.innerHTML = seg + (hMode === 'week' ? weekHTML() : homeMonthHTML()); return; }
   const tk = todayKey(), curYM = tk.slice(0, 7), mName = MONTHS[+curYM.slice(5) - 1];
-  let h = seg + weekStripHTML('all') + heuteTermine() + erKarte();   // Erholung (v243; seit v255 ohne Whoop, sobald 14 Nächte HRV da sind)
+  let h = seg + weekStripHTML('all') + erKarte();   // Erholung (v243; seit v255 ohne Whoop, sobald 14 Nächte HRV da sind)
   /* Keine Reihe mit Schnell-Knöpfen mehr (v131, sein Wort 26.11.: „die Leiste kann weg, mach einfach bei Heute hinter Termin und Notiz kleines Plus … rest brauche ich nicht,
      nur im Widget dann Notiz, Ausgabe und Termin schnell hinzufügen“): Notiz und Termin tragen ihr Plus in der Überschrift, Gewicht und Ausgabe gehen über das Widget, die Kurzbefehle und ihren Bereich. */
   const bkDue = backupDue();

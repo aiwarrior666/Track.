@@ -73,15 +73,17 @@ lauf(async () => {
   // --- Zwischen Monaten wischen (Budget) ---
   await bereich(page, 'haushalt');
   P.ok('Start: laufender Monat', (await titel()) === name(monat(0)));
-  // gewischt wird auf Höhe der großen Zahl: Seit v165 liegt in der Mitte der Seite der Graph des Monats, und auf einem Graphen liest ein Zug Werte ab statt zu blättern (wie im Gewicht)
-  await wischen(ctx, page, 300, 330, 80, 335);
+  // gewischt wird auf Höhe der großen Zahl: Seit v165 liegt in der Mitte der Seite der Graph des Monats, und auf einem Graphen liest ein Zug Werte ab statt zu blättern (wie im Gewicht).
+  // Die Höhe wird gemessen (seit v270 ohne Wochenleiste darüber; vorher fest 330 px)
+  const zy = await page.evaluate(() => { const r = document.querySelector('#v-haushalt .hero h1').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
+  await wischen(ctx, page, 300, zy, 80, zy + 5);
   P.ok('nach links im laufenden Monat: bleibt (kein Monat in der Zukunft)', (await titel()) === name(monat(0)));
-  await wischen(ctx, page, 80, 330, 300, 335);
+  await wischen(ctx, page, 80, zy, 300, zy + 5);
   P.ok('nach rechts: Vormonat', (await titel()) === name(monat(1)));
   // Nach dem Schieben des Monats (0,28 s) geht die Klasse go-p wieder: Danach darf nichts ein zweites Mal einblenden (bis v104 tat es das, wie nach dem Wechsel des Bereichs)
   const minM = await ruhig('#v-haushalt');
   P.ok('nach dem Wischen blendet der Bereich nicht ein zweites Mal ein', minM === 1, String(minM));
-  await wischen(ctx, page, 300, 330, 80, 335);
+  await wischen(ctx, page, 300, zy, 80, zy + 5);
   P.ok('nach links: wieder der laufende Monat', (await titel()) === name(monat(0)));
   await wischen(ctx, page, 200, 300, 215, 600);
   P.ok('senkrecht scrollen wechselt den Monat nicht', (await titel()) === name(monat(0)));

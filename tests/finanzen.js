@@ -130,6 +130,10 @@ lauf(async () => {
   /* v269: groß steht, was flexibel ausgegeben ist, der Graph zeigt den Lauf der Ausgaben (Anfang 0, nach dem 3. 100, nach dem 10. weiter 100, heute 125 = große Zahl) */
   const lf = await page.evaluate(() => { const s = document.querySelector('#v-haushalt .mlauf svg'), p = JSON.parse(s.dataset.pts).map(x => x[2].split(' · ')[1]); return { n: p.length, w: [p[0], p[3], p[10], p[15]], vor: !!s.querySelector('.g-vor'), zahl: document.querySelector('#v-haushalt .hero .num').textContent, rest: document.querySelector('#v-haushalt .hero .sub').textContent }; });
   P.ok('Lauf der Ausgaben: Anfang 0, nach dem 3. 100, nach dem 10. 100, heute 125 = große Zahl; darunter 1.125 € übrig; Vormonat als zweite Linie', lf.n === 16 && lf.w.join() === '0 €,100 €,100 €,125 €' && lf.zahl === '125' && lf.rest.startsWith('1.125 € übrig') && lf.vor, JSON.stringify(lf));
+  /* v270 (seine Wahl C): Verfügbar = Einnahmen 2.050 − Fixkosten 800 = 1.250 als gestrichelte Linie über der Kurve, darüber „1.125 € übrig“ (1.250 − 125) */
+  const gz = await page.evaluate(() => { const g = document.querySelector('#v-haushalt .mlauf'), l = g.querySelector('.f-grenze'), t = g.querySelector('.f-gt'), pts = JSON.parse(g.querySelector('svg').dataset.pts);
+    return { t: t ? t.textContent : '', linie: !!l, ueber: l ? Math.min(...pts.map(q => q[1])) > +l.getAttribute('d').split(' ')[1].split('H')[0] : false }; });
+  P.ok('Grenze im Lauf: Verfügbares als Linie über der Kurve, darüber „1.125 € übrig“', gz.linie && gz.ueber && gz.t === '1.125 € übrig', JSON.stringify(gz));
   /* Finanzen ab einem Monat (v180, E.finAb): Vor dem Merker zählen weder Buchungen noch feste Posten; ab ihm alles wie zuvor. Hier: ab dem laufenden Monat → der Vormonat ist leer */
   const ab = await page.evaluate(m => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.E = Object.assign(d.E || {}, { finAb: m }); localStorage.setItem('takt.v1', JSON.stringify(d)); return m; }, M);
   await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
