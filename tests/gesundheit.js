@@ -218,5 +218,53 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 7. v272 (sein Wort 12.12.: „Trends, wenn ich auf die Phasen klicke … Zeiten das gleiche, Qualität auch, interessante Fakten … 30 T Schnitt … nur 30 Tage und 6 Monate wie bei Apple“):
+     200 Nächte 23:30–7:00, Tief 60 + (i % 10) min, letzte Nacht 120 (Rekord); wie oft wach i % 3, längstes Tief 40, letzte Nacht 50 (Rekord) */
+  {
+    const kp = {};
+    for (let i = 199; i >= 0; i--) { const t = new Date(2026, 11, 9 - i), a = new Date(2026, 11, 8 - i, 23, 30).getTime(), b = new Date(2026, 11, 9 - i, 7, 0).getTime();
+      kp[key(t)] = { sl: 420, na: a, nb: b, pw: 15, pr: 90, pk: 240, pt: i ? 60 + i % 10 : 120, wz: i % 3, lt: i ? 40 : 50 }; }
+    kp['2026-12-01'].wz = 1.4; kp['2026-12-02'].lt = 2000;   // Unsinn: wz gerundet, lt zu lang fällt weg
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: daten(kp) });
+    const st = await gespeichert(page);
+    gleich('wz und lt gespeichert (0 zählt), gerundet, Unsinn fällt weg', [st.T.kp[TK].wz, st.T.kp[TK].lt, st.T.kp['2026-12-01'].wz, 'lt' in st.T.kp['2026-12-02']], [0, 50, 1, false]);
+    await bereich(page, 'gewicht'); await page.click('#v-gewicht .n-hero'); await page.waitForTimeout(400);
+    const titel = () => page.evaluate(() => [document.querySelector('#sl-title').textContent, !document.querySelector('#sl-zur').hidden]);
+    gleich('Schalter oben: 7 T, 14 T, 30 T', await page.$$eval('#sl-body [data-slt]', l => l.map(b => b.textContent)), ['7 T', '14 T', '30 T']);
+    await page.click('#sl-body [data-slt="30"]'); await page.waitForTimeout(150);
+    gleich('Ø 30 T gespeichert, Tief im Vergleich mit Ø über 30 Nächte (66,5 → 1:07)', [(await gespeichert(page)).E.slt, await text(page, '#sl-body .sl-v[data-slm="pt"] small')], [30, 'Ø 1:07']);
+    p.ok('neuer Rekord: Pokal an Tief und am längsten Tief, nicht an REM', await page.evaluate(() => !!document.querySelector('#sl-body .sl-v[data-slm="pt"] .pokal') && !document.querySelector('#sl-body .sl-v[data-slm="pr"] .pokal')
+      && !!document.querySelector('#sl-body .slz[data-slm="lt"] .pokal')));
+    gleich('Wach gewesen und längstes Tief aus T.kp (ohne Stücke der Nacht), Ø mit einer Stelle', [await text(page, '#sl-body .slz[data-slm="wz"] b'), await text(page, '#sl-body .slz[data-slm="lt"] b')], ['0mal', '0:50Std']);
+    await page.click('#sl-body .sl-v[data-slm="pt"]'); await page.waitForTimeout(400);
+    gleich('Tipp auf Tief: Ebene „Tief“ mit Zurück, Zeitraum 30 T | 6 M', [await titel(), await page.$$eval('#sl-body [data-slr]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')))], [['Tief', true], ['30 T*', '6 M']]);
+    gleich('Ø 30 Tage 1:07, +2 min grün zu den 30 Tagen davor (64,5)', [await text(page, '#sl-body .sl-hero .date'), await text(page, '#sl-body .sl-hero .num'), await text(page, '#sl-body .sl-hero .sub'),
+      await page.$eval('#sl-body .sl-hero .sub span', e => e.className)], ['Ø 30 Tage', '1:07', '+2 min zu den 30 Tagen davor', 'up']);
+    gleich('Kurve 30 Tage: ein Punkt je Nacht, Linie, Ablesen je Nacht', await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg'); return [s.querySelectorAll('.sl-pt').length, !!s.querySelector('.sl-gl'), !s.querySelector('.sl-fl'), JSON.parse(s.dataset.pts).pop()[2]]; }),
+      [30, true, true, '9. Dez. · 2:00 Std']);
+    gleich('Bestwerte: meistes Tief und längstes am Stück mit Pokal, Anteil am Schlaf', await page.$$eval('#sl-body .sl-bz', l => l.map(z => z.innerText.replace(/\s+/g, ' ').trim() + (z.querySelector('.pokal') ? '🏆' : ''))),
+      ['Meistes Tief in einer Nacht 9. Dezember 2026 2:00 Std🏆', 'Längstes Tief am Stück 9. Dezember 2026 0:50 Std🏆', 'Anteil am Schlaf üblich 13–23 % 17 %']);
+    await page.click('#sl-body [data-slr="180"]'); await page.waitForTimeout(150);
+    gleich('6 M: gespeichert, Ø 6 Monate, Fläche je Woche (26 Wochen)', [(await gespeichert(page)).E.slr, await text(page, '#sl-body .sl-hero .date'), await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg');
+      return [!!s.querySelector('.sl-fl'), s.querySelectorAll('.sl-pt').length, JSON.parse(s.dataset.pts).length, /^\d+\.\d+\.–\d+\.\d+\. · Ø /.test(JSON.parse(s.dataset.pts).pop()[2])]; })], [180, 'Ø 6 Monate', [true, 0, 26, true]]);
+    await page.click('#sl-zur'); await page.waitForTimeout(400);
+    gleich('zurück auf die Nacht', await titel(), ['Schlaf', false]);
+    await page.click('#sl-body .slz[data-slm="bett"]'); await page.waitForTimeout(400);
+    gleich('Eingeschlafen: Uhrzeit, ohne Fläche, Bestwerte früh/spät/Wochenende', [(await titel())[0], await text(page, '#sl-body .sl-hero .num'), await page.evaluate(() => !document.querySelector('#sl-body .sl-tr .sl-fl')),
+      await page.$$eval('#sl-body .sl-bz .l > span', l => l.map(x => x.textContent))], ['Eingeschlafen', '23:30', true, ['Am frühesten', 'Am spätesten', 'Am Wochenende']]);
+    await page.click('#sl-zur'); await page.waitForTimeout(400);
+    await page.click('#sl-body .slz[data-slm="wz"]'); await page.waitForTimeout(400);
+    gleich('Wach gewesen: Nächte ohne Aufwachen im Zeitraum', await page.$$eval('#sl-body .sl-bz .l > span', l => l.map(x => x.textContent)), ['Nächte ohne Aufwachen', 'Am häufigsten wach']);
+    await page.click('#sl-zur'); await page.waitForTimeout(400);
+    await page.evaluate(() => document.querySelector('#sl-body [data-sl]').click()); await page.waitForTimeout(400);
+    gleich('Verlauf folgt dem Zeitraum: Letzte 6 Monate, 26 Säulen je Woche', [await titel(), await page.$$eval('#sl-body .sl-svg', l => l[0].querySelectorAll('.sl-b').length)], [['Letzte 6 Monate', true], 26]);
+    p.ok('Kopf des Blatts klebt, Überschriften und Graphen lassen sich nicht markieren', await page.evaluate(() => getComputedStyle(document.querySelector('#slsheet .sh-head')).position === 'sticky'
+      && getComputedStyle(document.querySelector('#sl-body .sec')).userSelect === 'none' && getComputedStyle(document.querySelector('#sl-body .chart')).userSelect === 'none'));
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('takt.v1')); s.E.slr = 90; s.E.slt = 21; localStorage.setItem('takt.v1', JSON.stringify(s)); }); await page.reload(); await page.waitForTimeout(300);
+    gleich('alte oder falsche Werte fallen weg (90 Tage, 21 Tage)', await page.evaluate(() => { const e = JSON.parse(localStorage.getItem('takt.v1')).E || {}; return ['slr' in e, 'slt' in e]; }), [false, false]);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
+
   p.ende();
 });
