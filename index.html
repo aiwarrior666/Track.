@@ -261,7 +261,7 @@ dialog{overscroll-behavior:contain}
 .err{margin:0;color:var(--danger);font-size:14px;font-weight:500}
 /* Fuß der langen Blätter (Einheit ändern, Plan bearbeiten; v122): „Speichern“ und die Meldung darüber bleiben beim Scrollen am unteren Rand des Blatts stehen, also auch über der Tastatur.
    Vorher lag „Speichern“ bis zu 1400 px unter dem Feld (seine Meldung: Dauer geändert, nichts gespeichert). Deckende Farbe des Blatts, oben weich auslaufend: Milchglas im Milchglas macht am iPhone Ärger. */
-.fuss{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;margin:-8px -16px -6px;padding:12px 16px 12px;background:var(--sheet-fest)}   /* v273: scharfe Kante, Blatt deckend wie bei festem Kopf */
+.fuss{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;margin:-8px -16px -22px;padding:12px 15px 27px;background:var(--sheet-fest);border:1px solid var(--rand-l);border-top:0;border-radius:0 0 32px 32px}   /* v273: scharfe Kante, Blatt deckend wie bei festem Kopf; v275: bis an die Unterkante, trägt dort den Rand selbst wie der Kopf */
 .err[hidden],.ghost[hidden]{display:none}
 
 .figs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
@@ -1219,7 +1219,11 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 /* v273 (sein Wort 12.12.: „fast nicht sichtbarer dunklerer Balken unter Kern, Schlaf und dem X“, „Abtrennung haarscharf“): Der Kopf trug eine feste Ersatzfarbe über einem Blatt aus Glas,
    das auf dem iPhone heller ausfiel. Jetzt sind Blätter mit festem Kopf (.es) deckend in genau dieser Farbe (gemessen am Glas im Test-Browser), Kante scharf statt Verlauf, beim Scrollen
    eine Haarlinie (.gescr, Feinschliff). Glas im Kopf ging nicht: Inhalt schien zu 14 % durch */
-.es>.sh-head{position:sticky;top:0;z-index:4;margin:-10px -16px -4px;padding:10px 16px 10px;background:var(--sheet-fest);transition:box-shadow .15s}
+.es>.sh-head{position:sticky;top:0;z-index:4;margin:-23px -16px -4px;padding:22px 15px 10px;background:var(--sheet-fest);border:1px solid var(--rand-l);border-bottom:0;border-radius:32px 32px 0 0;transition:box-shadow .15s}
+/* v275 (sein Bild 12.12.: „die Ränder sind immer noch nicht durchgehend“): Das iPhone malt den Rand des Blatts unter den festen Kopf, auch als Umriss. Darum reicht der Kopf jetzt bis an die
+   Oberkante (auch über den Griff, den er selbst zeichnet) und trägt den Rand an dieser Stelle selbst, mit derselben Rundung wie das Blatt; so liegt er immer an derselben Stelle, ob gescrollt oder nicht */
+.es>.sh-head::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--fill)}
+@media (min-width:560px){.es>.sh-head{margin-top:-10px;padding-top:9px} .es>.sh-head::before{display:none}}
 dialog:has(>.es>.sh-head),dialog:has(.fuss){background:var(--sheet-fest)}   /* deckend, damit Kopf und Blatt genau gleich sind und nichts unter dem Kopf durchscheint */
 dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 /* Einstellungen wie iOS (v149): erste Seite mit Zeilen je Thema (farbiges Symbol, Wert, Pfeil), Unterseiten mit „‹ Einstellungen“ */
@@ -2192,7 +2196,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v274</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v275</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -8551,7 +8555,7 @@ function paintNacht() {
     const k = NK[tag], p = k && k !== 'lädt' && Array.isArray(k[w.c]) ? nDicht(k[w.c]) : null;
     if (p && p.length) {
       /* v244: Min und Max aus allen Messungen (nicht aus den zum Zeichnen zusammengefassten Stücken); „Tief“ hieße hier auch die Schlafphase */
-      const roh = k[w.c].map(q => q[1]), aus = nAus(w, p), tf = w.k === 'nh' ? nTief(k[w.c], x.na, x.nb) : null;
+      const roh = k[w.c].map(q => q[1]), aus = nAus(w, p), tf = w.k === 'nh' && window.NT_ART ? nTief(k[w.c], x.na, x.nb) : null;   // bis zu seiner Wahl aus A/B/C nur in den Bildern
       const hl = tf ? p.reduce((a, q, i) => Math.abs(q[0] - tf.t) < Math.abs(p[a][0] - tf.t) ? i : a, 0) : -1, art = window.NT_ART || 'a';
       const mn = tf && art === 'a' ? fig(nZahl(w, tf.v), w.u, 'Tiefster · ' + nUhr(tf.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Min');
       h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), b.m != null ? [b.lo, b.hi] : null, aus, w, nAchse(x.na, x.nb), hl, [x.na, x.nb]) + '</div>' +
