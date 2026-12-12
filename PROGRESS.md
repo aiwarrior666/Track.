@@ -15,6 +15,11 @@
 - Zweige: `main` ist der Standardzweig, eine neue Sitzung beginnt dort. Keine offenen Pull Requests oder Issues. Veröffentlichen nach `main` ist dauerhaft erlaubt.
 - Umgebung: seit 25.11. abends „Meine-App“ (persönlich, für dieses Repository; erlaubt zusätzlich gainsfire.app, gainsfire.com, gainsfire.help, apps.apple.com), vorher „Default“. `node tests/live.js` geht dort nicht (Pages-Adresse nicht erlaubt); Ersatz: der Lauf „pages build and deployment“ bei GitHub (`actions_list`). Für Codemagic müsste eine Umgebung neu angelegt werden (`IPHONE.md`, „Bau“); GitHub braucht das nicht. Die Suche im Netz (WebSearch) geht.
 
+## v274 (veröffentlicht 12.12.)
+- Kalenderwoche ganz links (sein Wort: „auch wenn die Woche nicht 7 Tage hat“): leeres Feld mit der Nummer in Spalte 1 der ersten Reihe (`.cd-kw`); Test in `termine.js`.
+- Rand der Blätter als Umriss (`outline`, `--rand-l`) statt Schatten nach innen: Den übermalte der deckende Kopf aus v273 (sein Bild: Lücke links und rechts oben).
+- Seine Frage, wie die Erholung rechnet: im Chat erklärt (Teile, Gewichte, Skala, Schwächen: nur eine Nacht statt 7-Tage-Trend, Schlaf gegen eigenen Schnitt statt Soll).
+
 ## v273 (veröffentlicht 12.12., iPhone-App bleibt 4.1)
 - Gym: Kachel Kraft im laufenden Monat/Jahr = Zahl der Ebene (sein Fund 4,2 % gegen 5,5 %: Kachel zählte nur im Monat trainierte Übungen). Fertige Zeiträume wie bisher.
 - Blätter mit festem Kopf (.es) und mit Fuß (.fuss: Training eintragen, Einheit im Plan) deckend in `--sheet-fest` (neu gemessen), Kopf mit scharfer Kante, Haarlinie erst beim Scrollen: gegen den dunkleren Balken unter dem Kopf und das Durchscheinen.
@@ -112,6 +117,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 - Die Reihe „Speichern“ schlug am 24.11. einmal in einem vollen Lauf fehl („25-mal neu geladen“, 1 Abweichung) und danach nicht mehr. Kommt es wieder, die Abweichung ausgeben lassen: Seit v96 öffnet die App beim Laden mit laufendem Training das Vollbild.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
+- v274: Kalender (Monat): Kalenderwoche immer ganz links, auch in der ersten Reihe eines Monats, der nicht am Montag beginnt; Blätter: Rand rundum ohne Lücke neben dem festen Kopf (hell und dunkel).
 - v273: Kachel Kraft im Gym = Zahl der Ebene; Blätter (z. B. REM) ohne dunklen Balken am Kopf, scharfe Kante, Linie erst beim Scrollen; „Training eintragen“: Fuß mit Speichern ohne Balken; Schlafphasen antippen: Haarlinie wie in Health; Erholungsring in Einzelfarben, ab 90 % Indigo, Wort farbig (hell lesbar?).
 - v272 / 4.1: neue Installation; danach Gesundheit → Schlaf: Wach gewesen und Längstes Tief für alte Nächte da (Jahr kommt einmal neu)? Blatt Schlaf: Kopf bleibt beim Scrollen stehen, nichts wird beim Ablesen markiert; Tipp auf Tief/REM/Kern/Wach und jedes Feld öffnet die Ebene, 30 T | 6 M, Bestwerte; Schalter Ø 7/14/30 T. Gym: Kachel „Kraft ›“ öffnet die Ebene, Rückblick nach dem Training mit „Gesamt“; Zahlen plausibel? Hell, dunkel, 320 px.
 - v271: Finanzen: Tipp auf Einnahmen/Ausgaben/Fixkosten öffnet die zweite Ebene, „‹ Finanzen“ und Tipp auf den Reiter führen zurück; Ausgaben neueste oben. Gym: Zeile „Fortschritt seit Beginn“ und Ebene, Zahl plausibel? Training → Fortschritt: Kurven, Werte, Tipp; bei 320 px rutscht „Monat | Jahr“ unter die Reiter. Heute: nächster Termin und Aufgabe, Tipp öffnet Termin bzw. Planer → Woche. Alter: Wolke flüssig, Zahl lesbar (hell und dunkel).

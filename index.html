@@ -1062,8 +1062,8 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #csheet.ios .cd.sel b{background:none;color:var(--ink)}
 #csheet.ios .cd.we b{color:var(--muted)}
 #csheet.ios .cd.now b{background:var(--rot);color:#fff;font-weight:600}
-#csheet.ios .cd[data-kw]{position:relative}
-#csheet.ios .cd[data-kw]::before{content:attr(data-kw);position:absolute;left:3px;top:5px;font-size:9.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}   /* Kalenderwoche (v152) */
+#csheet.ios .cd[data-kw],#csheet.ios .cd-kw{position:relative}
+#csheet.ios .cd[data-kw]::before,#csheet.ios .cd-kw::before{content:attr(data-kw);position:absolute;left:3px;top:5px;font-size:9.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}   /* Kalenderwoche (v152) */
 .tv-t small{font-size:12px;font-weight:500;color:var(--muted)}
 .wk i.mk,.cd i.mk{gap:0;align-items:center}
 .mk .pt{display:block;width:6px;height:6px;border-radius:50%}
@@ -1662,6 +1662,12 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
   :root{--gold:#F5C451;--surface:rgba(255,255,255,.035);--rand-a:inset 0 0 0 1px rgba(255,255,255,.075);--rand-s:inset 0 0 0 1px rgba(255,255,255,.07)}
   :root[data-grund="nacht"]{--surface:rgba(150,165,255,.06);--rand-a:inset 0 0 0 1px rgba(190,200,255,.09);--rand-s:inset 0 0 0 1px rgba(190,200,255,.08)}
 }
+/* Rand der Blätter (v274, sein Bild 12.12.: „Umrandung unterbricht links und rechts oben“): als Umriss statt als Schatten nach innen. Den inneren Schatten übermalte der
+   deckende, feste Kopf (v273); ein Umriss liegt über allem Inhalt des Blatts. Farbe wie --rand-a darüber; Vollbild-Blätter ohne Rand. Steht nach dialog:focus, damit er bleibt */
+:root{--rand-l:rgba(15,23,42,.075)}
+@media (prefers-color-scheme:dark){:root{--rand-l:rgba(255,255,255,.075)} :root[data-grund="nacht"]{--rand-l:rgba(190,200,255,.09)}}
+dialog,dialog[open]{box-shadow:0 30px 80px -24px rgba(0,0,0,.8);outline:1px solid var(--rand-l);outline-offset:-1px}
+#lsheet,#csheet.ios{outline:none}
 /* Rekord als goldener Pokal ohne Wort (v203, sein Wort: „Pokal, aber ohne die Schrift, ich weiß dann schon, was es heißt“); am 1RM hängt er rechts daneben, ohne die Zahl zu verschieben */
 .pokal{width:1em;height:1em;flex:none;vertical-align:-.14em;color:var(--gold);margin:0 .3em 0 0}
 .lt-r .rm.rek,.gold,.fig b .gold{font-weight:inherit;color:var(--gold)}
@@ -2186,7 +2192,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v273</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v274</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4619,12 +4625,15 @@ function calHTML() {
     let cells = '', g = 0, b = 0, t = 0;
     if (ios) { const kurz = off === 0 || off > 4; cells += '<span class="cm-l' + (ym === tk.slice(0, 7) ? ' jetzt' : '') + '" style="grid-column:' + (off + 1) + '">' + (kurz ? MONTHS[m - 1].slice(0, 3) : MONTHS[m - 1]) + '</span>'; }   // wie bei Apple über dem ersten Tag, am Rand kurz
     else for (let j = 0; j < off; j++) cells += '<span></span>';
+    /* Kalenderwoche immer ganz links (v274, sein Wort 12.12.: „auch wenn die Woche nicht 7 Tage hat, die Kalenderwochen alle ganz links“): beginnt der Monat nicht am Montag,
+       steht die Nummer der ersten Woche in einem leeren Feld in Spalte 1 derselben Reihe; bis v273 hing sie am Tag 1 mitten in der Reihe */
+    if (ios && E.kw === 1 && off > 0) cells += '<span class="cd-kw" style="grid-column:1" data-kw="' + kwVon(ym + '-01') + '" aria-hidden="true"></span>';
     for (let d = 1; d <= len; d++) {
       const k = ym + '-' + pad(d), mk = k > tk && !vor ? '' : mark(k);
       if (mk.indexOf('t') >= 0) t += kalAm(k).filter(x => kalVon(x) === k).length;   // ein Termin über mehrere Tage zählt einmal
       if (mk.indexOf('g') >= 0) g++;
       if (mk.indexOf('b') >= 0 && cMode !== 'gym') b++;
-      cells += '<button type="button" class="cd' + (k === tk ? ' now' : '') + (k === cSel ? ' sel' : '') + ((off + d - 1) % 7 > 4 ? ' we' : '') + '" data-d="' + k + '"' + (k > tk && !vor ? ' disabled' : '') + (ios && d === 1 ? ' style="grid-column-start:' + (off + 1) + '"' : '') + (ios && E.kw === 1 && (d === 1 || (off + d - 1) % 7 === 0) ? ' data-kw="' + kwVon(k) + '"' : '') +
+      cells += '<button type="button" class="cd' + (k === tk ? ' now' : '') + (k === cSel ? ' sel' : '') + ((off + d - 1) % 7 > 4 ? ' we' : '') + '" data-d="' + k + '"' + (k > tk && !vor ? ' disabled' : '') + (ios && d === 1 ? ' style="grid-column-start:' + (off + 1) + '"' : '') + (ios && E.kw === 1 && (off + d - 1) % 7 === 0 ? ' data-kw="' + kwVon(k) + '"' : '') +
         ' aria-label="' + d + '. ' + MONTHS[m - 1] + (mk ? ', mit Eintrag' : '') + '"' + (k === cSel ? ' aria-current="date"' : '') + '><b>' + d + '</b>' + (ios ? kalMarken(k) : dotsHTML(mk)) + '</button>';
     }
     h += '<section class="cm" data-ym="' + ym + '">' + (ios ? '' : '<h3>' + MONTHS[m - 1] + (y !== +tk.slice(0, 4) ? ' ' + y : '') + '</h3><p>' + calSum(cMode, ym, g, b, span, t) + '</p>') + '<div class="cgrid">' + cells + '</div></section>';

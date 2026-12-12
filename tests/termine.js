@@ -489,7 +489,7 @@ lauf(async () => {
     await page.click('#v-heute .wk .wd[data-d="2026-11-27"]'); await page.waitForTimeout(80);
     p.ok('Kalenderwochen: im Tag „KW 48“', (await text(page, '.tv[data-slot="0"] .tv-t')).includes('KW 48'), await text(page, '.tv[data-slot="0"] .tv-t'));
     await page.click('#cs-close'); await page.waitForTimeout(60);
-    p.ok('… im Monat am Anfang jeder Zeile (1.12.: 49, 7.12.: 50, 30.11.: 49)', await page.evaluate(() => ['2026-12-01', '2026-12-07', '2026-11-30'].map(k => document.querySelector('.cd[data-d="' + k + '"]').dataset.kw).join()) === '49,50,49');
+    p.ok('… im Monat am Anfang jeder Zeile (1.12.: links davor 49, seit v274; 7.12.: 50, 30.11.: 49)', await page.evaluate(() => [document.querySelector('.cm[data-ym="2026-12"] .cd-kw').dataset.kw].concat(['2026-12-07', '2026-11-30'].map(k => document.querySelector('.cd[data-d="' + k + '"]').dataset.kw)).join()) === '49,50,49');
     await zu(page);
     p.ok('Keine Fehler (Stundenhöhe)', !fehler.length, fehler.join());
     await browser.close();
@@ -537,6 +537,21 @@ lauf(async () => {
     const ziel = await page.evaluate(() => { const b = document.querySelector('#cs-body'); return [b.scrollTop, b.querySelector('.cm[data-ym="2026-11"]').offsetTop - b.firstElementChild.offsetTop]; });
     p.ok('„Heute“ im Monat: gleitet zum November', Math.abs(ziel[0] - ziel[1]) < 2 && Math.abs(y1 - ziel[1]) > 50, y1 + ' → ' + ziel.join(' / '));
     p.ok('Keine Fehler (Bewegung)', !fehler.length, fehler.join());
+    await browser.close();
+  }
+  /* 17. Kalenderwoche immer ganz links (v274, sein Wort 12.12.): Der Dezember 2026 beginnt am Dienstag. Die 49 steht in Spalte 1 der Reihe vom 1.12., nicht am 1.12.;
+     der 7.12. (Montag) trägt die 50 wie bisher. Der Januar 2027 beginnt am Freitag: die 53 links in seiner ersten Reihe. */
+  {
+    const { browser, page, fehler } = await oeffnen({ uhr: JETZT, skript: huelle, daten: { S: { routines: [] }, LY: {}, E: { kw: 1 } } });
+    await an(page); await page.waitForTimeout(300);
+    await page.click('#v-heute .wk .wd[data-d="2026-11-27"]'); await page.waitForTimeout(80);
+    await page.click('#cs-close'); await page.waitForTimeout(80);
+    const kw = await page.evaluate(() => ['2026-12', '2027-01'].map(ym => { const m = document.querySelector('.cm[data-ym="' + ym + '"]'), s = m.querySelector('.cd-kw'), d1 = m.querySelector('.cd[data-d="' + ym + '-01"]'), g = m.querySelector('.cgrid').getBoundingClientRect();
+      if (!s) return ym + ':fehlt'; const r = s.getBoundingClientRect(), q = d1.getBoundingClientRect(); return [s.dataset.kw, Math.round(r.left - g.left), Math.round(r.top - q.top), d1.dataset.kw || '-'].join(' '); }));
+    const mo = await page.evaluate(() => document.querySelector('.cd[data-d="2026-12-07"]').dataset.kw);
+    p.ok('Kalenderwoche ganz links: 49 vor dem 1.12., 53 vor dem 1.1., am 1. selbst keine', kw[0] === '49 0 0 -' && kw[1] === '53 0 0 -', kw.join(' | '));
+    p.ok('… Montag 7.12. trägt die 50', mo === '50', mo);
+    p.ok('Keine Fehler (Kalenderwoche)', !fehler.length, fehler.join());
     await browser.close();
   }
   await p.ende();
