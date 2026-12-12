@@ -3058,8 +3058,8 @@ const heroM = (label, bal, sub) => '<section class="hero w-hero"><p class="date"
 const fixedRow = x => '<li><button type="button" class="two" data-m="fixed" data-id="' + esc(x.id) + '" aria-label="' + esc(x.f.name) + ' ändern">' +
   '<span class="l"><span>' + esc(x.f.name) + '</span><small>' + everyName(x.f.every) + (x.f.kind === 'fix' ? ' · ' + eur0(x.f.amount * 12 / x.f.every) + ' € im Jahr' : '') + (x.due ? '' : ' · nicht in diesem Monat') + '</small></span>' +
   '<b' + (x.due ? '' : ' class="dim"') + '>' + eur(x.f.amount) + '</b></button></li>';
-function txRow(x) {
-  const t = x.t, title = (t.k === 'in' ? 'Einnahme' : catName(t.c)) + (t.n ? ' · ' + esc(t.n) : '');
+function txRow(x, ohneKat) {
+  const t = x.t, title = ohneKat ? (t.n ? esc(t.n) : catName(t.c)) : (t.k === 'in' ? 'Einnahme' : catName(t.c)) + (t.n ? ' · ' + esc(t.n) : '');
   return '<li><button type="button" class="two" data-m="tx" data-id="' + esc(x.id) + '" aria-label="' + title + ' ändern"><span class="l"><span>' + title + '</span><small>' + dRow(t.d) + '</small></span><b>' + (t.k === 'in' ? '+' : '−') + eur(t.a) + '</b></button></li>';
 }
 /* Einmalige Einnahme des Monats; die festen Einnahmen stehen als fixedRow in derselben Liste */
@@ -3127,7 +3127,7 @@ function monthEbene(curYM) {
     const tx = txIn(mYM).filter(x => x.t.k !== 'in'), bud = MF.budgets || {};
     h += heroM('', s.flex, '');
     h += secHTML('Budget', '', secAct('data-m="budget"', 'Budget')) + (s.flex > 0 || live(bud) ? catsHTML(s.cats, bud, mYM) : '<p class="note">Noch kein Budget. Mit „Budget“ legst du fest, wie viel du je Kategorie im Monat ausgeben willst.</p>');
-    h += secHTML('Alle Ausgaben', tx.length ? String(tx.length) : '') + (tx.length ? '<ul class="entries">' + tx.map(txRow).join('') + '</ul>' : '<p class="note">Im ' + name + ' noch keine Ausgaben.</p>');
+    h += secHTML('Alle Ausgaben', tx.length ? String(tx.length) : '') + (tx.length ? '<ul class="entries">' + ausListe(tx) + '</ul>' : '<p class="note">Im ' + name + ' noch keine Ausgaben.</p>');
   } else if (mEb === 'ein') {
     const one = txIn(mYM).filter(x => x.t.k === 'in'), fxIn = fixedIn(mYM).filter(x => x.f.kind === 'in').sort((a, b) => b.f.amount - a.f.amount);
     h += heroM('', s.inc, '');
@@ -3137,7 +3137,12 @@ function monthEbene(curYM) {
     h += heroM('', s.fix, fx.length ? eur0(fixYear) + ' € im Jahr' : '');
     h += '<ul class="entries">' + fx.map(fixedRow).join('') + actRow('data-m="newfix"', 'Fixkosten', true) + '</ul>';
   }
-  return h + DUO;
+  return h + '<div class="fuss">' + DUO + '</div>';
+}
+/* Ausgaben nach Kategorie, in der Reihenfolge der Budgetkarte darüber (größte Summe zuerst), in der Kategorie die neueste oben (v279, sein Wort 12.12.: „auch die Ausgaben sortieren“) */
+function ausListe(tx) {
+  const sum = {}; tx.forEach(x => { sum[x.t.c] = (sum[x.t.c] || 0) + x.t.a; });
+  return Object.keys(sum).sort((a, b) => sum[b] - sum[a]).map(c => { const t = tx.filter(x => String(x.t.c) === c); return t.length ? '<li class="grp">' + catName(c) + '</li>' + t.map(x => txRow(x, true)).join('') : ''; }).join('');
 }
 
 function yearSVG(ms, hl) {
@@ -4403,8 +4408,13 @@ function kEbeneHTML() {
     (erst ? '<p class="sub">' + (g ? 'Schnitt über ' + g.n + (g.n === 1 ? ' Übung' : ' Übungen') + ' · ' : '') + 'seit ' + DF_LONG.format(parseKey(erst)) + '</p>' : '') + '</section>';
   h += '<div class="a-graph w-graph k-fort-g">' + kKraftSVG(r) + '</div>';
   h += '<p class="note k-kr-note">Je Übung dein Schnitt der letzten 30 Tage gegen dein erstes Mal (geschätztes 1RM). Gleiches Gewicht und gleiche Wiederholungen wie am Anfang = 0 %.</p>';
-  if (l.length) h += secHTML('Übungen') + '<ul class="entries">' + l.map(o => { const d = kraftD(o.k);
-    return '<li><button type="button" class="two" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + '</span><small>seit ' + dRow(o.e.d) + '</small></span><b class="' + (d.c || 'dim') + '">' + d.t + '</b></button></li>'; }).join('') + '</ul>';
+  /* Nach Muskelgruppe wie die Liste im Gym (GRUPPEN, dann „Sonstige“), in der Gruppe die größte Verbesserung oben (v279, sein Wort 12.12.: „sortiere die Übungen nach Muskelgruppe, …
+     und in der Muskelgruppe jeweils nach Verbesserung“); ohne jede Gruppe keine Überschriften */
+  const zeile = o => { const d = kraftD(o.k);
+    return '<li><button type="button" class="two" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + '</span><small>seit ' + dRow(o.e.d) + '</small></span><b class="' + (d.c || 'dim') + '">' + d.t + '</b></button></li>'; };
+  const mit = l.some(o => exGruppe(K.ex[o.x.id]));
+  if (l.length) h += secHTML('Übungen') + '<ul class="entries">' + GRUPPEN.concat([['', 'Sonstige']]).map(g => { const t = l.filter(o => exGruppe(K.ex[o.x.id]) === g[0]);
+    return t.length ? (mit ? '<li class="grp">' + g[1] + '</li>' : '') + t.map(zeile).join('') : ''; }).join('') + '</ul>';
   return h;
 }
 const kTempoNote = s => s.tp ? '<p class="note" id="info-k-tempo" hidden>Tempo: wie schnell du gerade zulegst, in Prozent pro Monat, im Schnitt über ' + s.nt + (s.nt === 1 ? ' Übung' : ' Übungen') +
