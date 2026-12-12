@@ -10,9 +10,9 @@ lauf(async () => {
 
   // --- Rückgängig: Ausgabe löschen und zurückholen ---
   await bereich(page, 'haushalt'); await ebene(page, 'aus');   // Ebene „Ausgaben“
-  const liste = () => text(page, '#v-haushalt [data-m="tx"]');   // die Liste zeigt nur die neuesten Buchungen, deshalb zählt ihr Text, nicht ihre Länge
+  const liste = () => text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="tx"]');   // die Liste zeigt nur die neuesten Buchungen, deshalb zählt ihr Text, nicht ihre Länge
   const vorher = await roh(), zeilen = await liste();
-  await page.click('#v-haushalt [data-m="tx"]'); await page.click('#m-del'); await kurz();
+  await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="tx"]'); await page.click('#m-del'); await kurz();
   P.ok('Ausgabe gelöscht: die Liste ist eine andere', (await liste()) !== zeilen && (await roh()) !== vorher);
   P.ok('Hinweis „Gelöscht · Rückgängig“ erscheint', (await hinweis()) === 'Gelöscht Rückgängig', await hinweis());
   await page.click('#toast button'); await kurz();
@@ -20,9 +20,9 @@ lauf(async () => {
   P.ok('die Liste ist wieder die alte, der Hinweis weg', (await liste()) === zeilen && (await hinweis()) === '');
 
   // --- Eine weitere Änderung nimmt den Hinweis weg (Rückgängig darf nichts Neueres überschreiben) ---
-  await page.click('#v-haushalt [data-m="tx"]'); await page.click('#m-del'); await kurz();
+  await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="tx"]'); await page.click('#m-del'); await kurz();
   P.ok('wieder gelöscht: Hinweis da', (await hinweis()) !== '');
-  await page.click('#v-haushalt [data-m="add"]'); await page.fill('#m-amt', '5'); await page.click('#m-save'); await kurz();
+  await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="add"]'); await page.fill('#m-amt', '5'); await page.click('#m-save'); await kurz();
   P.ok('nach einer neuen Ausgabe ist der Hinweis weg', (await hinweis()) === '');
 
   // --- Training verwerfen und zurückholen ---
@@ -35,15 +35,15 @@ lauf(async () => {
   P.ok('ohne Tipp verschwindet der Hinweis nach einigen Sekunden', (await hinweis()) === '');
 
   // --- Eigene Kategorie ---
-  await bereich(page, 'haushalt'); await page.click('#v-haushalt [data-m="add"]');
+  await bereich(page, 'haushalt'); await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="add"]');
   await page.click('#m-cat [data-c="__more"]'); await page.click('#m-cat [data-c="__new"]');
   await page.fill('#m-catnew', 'Haustier'); await page.click('#m-catnew-add');
   P.ok('neue Kategorie ist angelegt und gewählt', (await text(page, '#m-cat [aria-pressed="true"]')) === 'Haustier');
   await page.fill('#m-amt', '20'); await page.fill('#m-note', 'Futter'); await page.click('#m-save'); await kurz();
   await ebene(page, 'aus');   // die Ebene „Ausgaben“ (v271)
-  P.enthaelt('Buchung trägt die Kategorie', await text(page, '#v-haushalt [data-m="tx"]'), ['Haustier · Futter']);
-  P.enthaelt('sie steht bei den flexiblen Kosten', await text(page, '#v-haushalt'), ['Haustier 20,00 €']);
-  await page.click('#v-haushalt [data-m="add"]'); await page.click('#m-cat [data-c="__more"]'); await page.click('#m-cat [data-c="__new"]');
+  P.enthaelt('Buchung trägt die Kategorie', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="tx"]'), ['Haustier · Futter']);
+  P.enthaelt('sie steht bei den flexiblen Kosten', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt)'), ['Haustier 20,00 €']);
+  await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="add"]'); await page.click('#m-cat [data-c="__more"]'); await page.click('#m-cat [data-c="__new"]');
   await page.fill('#m-catnew', 'haustier'); await page.click('#m-catnew-add');
   P.enthaelt('doppelter Name wird abgelehnt', await text(page, '#m-err'), ['gibt es schon']);
   await page.fill('#m-catnew', '<i>Kur'); await page.click('#m-catnew-add');
@@ -53,7 +53,7 @@ lauf(async () => {
   const cats = async () => Object.values((await gespeichert(page)).MF.cats || {}).filter(Boolean).map(c => c.n).sort().join(',');
   P.ok('nach dem Neuladen: benutzte Kategorie bleibt, unbenutzte ist weg', (await cats()) === 'Haustier', await cats());
   await bereich(page, 'haushalt'); await ebene(page, 'aus');
-  await page.click('#v-haushalt [data-m="tx"]:has-text("Futter")'); await page.click('#m-del'); await kurz();
+  await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="tx"]:has-text("Futter")'); await page.click('#m-del'); await kurz();
   await page.reload(); await page.waitForTimeout(300);
   P.ok('letzte Buchung gelöscht: Kategorie verschwindet von selbst', (await cats()) === '', await cats());
   await P.ende(browser, fehler);

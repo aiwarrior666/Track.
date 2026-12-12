@@ -58,7 +58,7 @@ lauf(async () => {
     const r = JSON.parse(await a.ev('JSON.stringify(["1,2,3", "-5", "abc", "12,505", "12,50", "1.234,56", "1,234.56", "1.234", "5 €", ",5", "5,", "12,–"].map(parseEur))'));
     P.ok('Betrag: Unsinn ist NaN, Gültiges in Cent („5,“ vom Ziffernblock: 5 €)', JSON.stringify(r) === JSON.stringify([null, null, null, null, 1250, 123456, 123456, 123400, 500, 50, 500, 1200]), JSON.stringify(r));
     await bereich(a.page, 'haushalt');
-    await a.page.evaluate(() => { const b = document.querySelector('#v-haushalt [data-m="add"], #v-haushalt [data-m="out"]'); if (b) b.click(); });
+    await a.page.evaluate(() => { const b = document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="add"], :is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="out"]'); if (b) b.click(); });
     await a.page.waitForTimeout(200);
     if (await a.page.evaluate(() => document.querySelector('#msheet') && document.querySelector('#msheet').open)) {
       await a.page.fill('#m-amt', '1,2,3'); await a.page.click('#m-save'); await a.page.waitForTimeout(120);

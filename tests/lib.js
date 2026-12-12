@@ -39,9 +39,16 @@ async function oeffnen(o = {}) {
   return { browser, ctx, page, fehler };
 }
 const text = (page, sel) => page.evaluate(q => [...document.querySelectorAll(q)].map(e => e.innerText.replace(/\s+/g, ' ').trim()).join(' | '), sel);
-const bereich = (page, name) => page.click('.tab[data-view="' + name + '"]');
-/* Finanzen in Ebenen (v271): auf die erste Seite ('') oder in die zweite Ebene 'aus', 'ein', 'fix' */
-const ebene = async (page, v) => { const ist = await page.$eval('#v-haushalt', e => e.dataset.eb || ''); if (ist === v) return; if (ist) await page.click('#v-haushalt .eb-zur'); if (v) await page.click('#v-haushalt [data-m="eb"][data-v="' + v + '"]'); };
+/* Ein offenes Blatt einer Ebene (ansheet, v278) deckt die Leiste wie jedes Blatt; zum Wechseln des Bereichs schließen die Tests es vorher */
+const bereich = async (page, name) => { await page.evaluate(() => { const d = document.querySelector('#ansheet'); if (d && d.open) d.close(); }); return page.click('.tab[data-view="' + name + '"]'); };
+/* Finanzen in Ebenen (v271, seit v278 als Blatt ansheet): zurück auf die Seite ('', Blatt zu) oder das Blatt 'aus', 'ein', 'fix' öffnen */
+const EBN = { Ausgaben: 'aus', Einnahmen: 'ein', Fixkosten: 'fix' };
+const ebene = async (page, v) => {
+  const ist = await page.evaluate(n => { const d = document.querySelector('#ansheet'); return d.open && !d.classList.contains('zu') ? n[document.querySelector('#an-title').textContent] || '?' : ''; }, EBN);
+  if (ist === v) return;
+  if (ist) { await page.evaluate(() => document.querySelector('#ansheet').close()); await page.waitForTimeout(50); }
+  if (v) { await page.click('#v-haushalt [data-m="eb"][data-v="' + v + '"]'); await page.waitForTimeout(80); }
+};
 const gespeichert = page => page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1') || '{}'));
 const blaetterZu = page => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
 /* Zahl im Blatt „Zahl wählen“ (Gewicht, Wiederholungen, Ziel im laufenden Training): Knopf antippen, Ziffern über die Tastatur des Rechners, Enter übernimmt */

@@ -41,8 +41,8 @@ lauf(async () => {
   P.ok('„bewegt“ gibt es nicht mehr', !(await gym()).includes('bewegt'));
   /* Kachel Kraft öffnet die Ebene (v272): groß die Kraft, Schnitt über 1 Übung, die Übung mit ihrer Kraft; „‹ Gym“ zurück */
   await page.click('#v-training .fig-go[data-k="eb"]'); await page.waitForTimeout(150);
-  P.ok('Kachel Kraft öffnet die Ebene: ' + krT + ', 1 Übung, Rudern', (await text(page, '#v-training .hero')).includes(krT.replace(' %', '')) && (await text(page, '#v-training .hero')).includes('Schnitt über 1 Übung') && (await text(page, '#v-training .entries')) === 'Rudern seit ' + await page.evaluate(() => document.querySelector('#v-training .entries small').textContent.slice(5)) + ' ' + krT, await text(page, '#v-training .hero') + ' / ' + await text(page, '#v-training .entries'));
-  await page.click('#v-training .eb-zur'); await page.waitForTimeout(100);
+  P.ok('Kachel Kraft öffnet das Blatt Kraft (v278): ' + krT + ', 1 Übung, Rudern', (await text(page, '#an-body .hero')).includes(krT.replace(' %', '')) && (await text(page, '#an-body .hero')).includes('Schnitt über 1 Übung') && (await text(page, '#an-body .entries')) === 'Rudern seit ' + await page.evaluate(() => document.querySelector('#an-body .entries small').textContent.slice(5)) + ' ' + krT, await text(page, '#an-body .hero') + ' / ' + await text(page, '#an-body .entries'));
+  await page.click('#an-close'); await page.waitForTimeout(250);
   await page.click('#v-training [data-t="mode"][data-v="year"]');
   P.ok('Jahr: Kraft am Ende des Zeitraums (heute) wie im Monat, keine Verbesserung mehr', (await gym()).includes(krT + ' Kraft') && !(await gym()).includes('Verbesserung'), await gym());
   await page.click('#v-training [data-t="mode"][data-v="month"]');

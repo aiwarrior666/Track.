@@ -24,24 +24,24 @@ lauf(async () => {
     localStorage.setItem('takt.v1', JSON.stringify({ S: { routines: [] }, LY: {}, MF, MY }));
   }, M);
   await page.reload(); await page.waitForTimeout(300); await bereich(page, 'haushalt');
-  const fin = await text(page, '#v-haushalt');
-  P.ok('Finanzen ohne Umschalter und ohne Vermögen, Konten, Sparziel, Umbuchung', !(await page.$('#v-haushalt .subtabs')) && !['Vermögen', 'Girokonto', 'Urlaub', 'Umbuchung'].some(w => fin.includes(w)), fin.slice(0, 300));
-  await page.click('#v-haushalt [data-m="add"]');
+  const fin = await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt)');
+  P.ok('Finanzen ohne Umschalter und ohne Vermögen, Konten, Sparziel, Umbuchung', !(await page.$(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .subtabs')) && !['Vermögen', 'Girokonto', 'Urlaub', 'Umbuchung'].some(w => fin.includes(w)), fin.slice(0, 300));
+  await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="add"]');
   P.ok('„Ausgabe“ öffnet „Ausgabe eintragen“, ohne Feld für ein Konto', (await text(page, '#ms-title')) === 'Ausgabe eintragen' && !(await page.$('#m-acc, #m-to, #m-day, #vsheet')), await text(page, '#ms-title'));
   await page.fill('#m-amt', '4,50'); await speichern('#m-save');
   const tx1 = Object.values((await gespeichert(page)).MY[M.slice(0, 4)].tx).filter(Boolean);
   P.ok('neue Ausgabe ohne Konto gespeichert', tx1.some(t => t.a === 450 && !t.acc), JSON.stringify(tx1));
   await ebene(page, 'aus');
-  await page.click('#v-haushalt [data-m="tx"][data-id="k"]'); await page.fill('#m-amt', '31'); await speichern('#m-save');
+  await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="tx"][data-id="k"]'); await page.fill('#m-amt', '31'); await speichern('#m-save');
   const g2 = await gespeichert(page), k2 = g2.MY[M.slice(0, 4)].tx.k;
   P.ok('alte Ausgabe geändert (31 €): behält ihr Konto', k2.a === 3100 && k2.acc === 'g', JSON.stringify(k2));
   P.ok('Konten, Stände, Sparziel und Umbuchung bleiben gespeichert', g2.MF.acc.g.n === 'Girokonto' && g2.MF.bal[M].g === 100000 && g2.MF.goals.z.n === 'Urlaub' && g2.MY[M.slice(0, 4)].tx.u.k === 'tr', JSON.stringify(g2.MF));
-  P.enthaelt('Ausgaben im Monat: 31 + 4,50 = 35,50 € (die Umbuchung zählt nicht)', await text(page, '#v-haushalt'), ['35,50']);
+  P.enthaelt('Ausgaben im Monat: 31 + 4,50 = 35,50 € (die Umbuchung zählt nicht)', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt)'), ['35,50']);
   await bereich(page, 'heute');
   P.ok('Heute: keine Zeile „Vermögen“', !(await text(page, '#v-heute')).includes('Vermögen'));
 
   /* „+ Fixkosten“: ohne Fixkosten die Zeile selbst, sonst die letzte Zeile der aufgeklappten Liste */
-  const neuFix = async () => { if (!(await page.$('#v-haushalt [data-m="newfix"]'))) await ebene(page, 'fix'); await page.click('#v-haushalt [data-m="newfix"]'); };
+  const neuFix = async () => { if (!(await page.$(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="newfix"]'))) await ebene(page, 'fix'); await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="newfix"]'); };
   // --- Teil 5: Sparquote und Fixkosten aufs Jahr ---
   await page.evaluate(([m3, m2, m1]) => {
     const o = JSON.parse(localStorage.getItem('takt.v1'));
@@ -51,12 +51,12 @@ lauf(async () => {
     localStorage.setItem('takt.v1', JSON.stringify({ S: o.S, LY: {}, MF, MY }));
   }, [monat(3), monat(2), monat(1)]);
   await page.reload(); await page.waitForTimeout(300); await bereich(page, 'haushalt');
-  P.enthaelt('laufender Monat heißt „Sparquote bisher“, ohne Vergleich', await text(page, '#v-haushalt .a-sq .kv'), ['Sparquote bisher']);
-  P.enthaelt('Fixkosten aufs Jahr: Miete 7.200, Versicherung 360, Summe 7.560', await (async () => { await ebene(page, 'fix'); const t = await text(page, '#v-haushalt'); await ebene(page, ''); return t; })(), ['7.560 € im Jahr', '7.200 € im Jahr', '360 € im Jahr']);
-  await nachOben(page); await page.click('#v-haushalt .mnav button:first-child');
-  P.enthaelt('Vormonat: (2.000 − 600 − 200) / 2.000 = 60 %, davor 50 %', await text(page, '#v-haushalt .a-sq .kv'), ['Sparquote', '60 %', '+10 Prozentpunkte']);
+  P.enthaelt('laufender Monat heißt „Sparquote bisher“, ohne Vergleich', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .a-sq .kv'), ['Sparquote bisher']);
+  P.enthaelt('Fixkosten aufs Jahr: Miete 7.200, Versicherung 360, Summe 7.560', await (async () => { await ebene(page, 'fix'); const t = await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt)'); await ebene(page, ''); return t; })(), ['7.560 € im Jahr', '7.200 € im Jahr', '360 € im Jahr']);
+  await nachOben(page); await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mnav button:first-child');
+  P.enthaelt('Vormonat: (2.000 − 600 − 200) / 2.000 = 60 %, davor 50 %', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .a-sq .kv'), ['Sparquote', '60 %', '+10 Prozentpunkte']);
   /* Der Vergleich steht in einer eigenen Zeile unter dem Wert, nicht daneben */
-  const lage = await page.evaluate(() => { const k = document.querySelector('#v-haushalt .a-sq .kv'), w = k.querySelector('b').getBoundingClientRect(), d = k.querySelector('.delta').getBoundingClientRect(); return { darunter: d.top >= w.bottom - 4, rechts: Math.abs(d.right - w.right) < 2 }; });
+  const lage = await page.evaluate(() => { const k = document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .a-sq .kv'), w = k.querySelector('b').getBoundingClientRect(), d = k.querySelector('.delta').getBoundingClientRect(); return { darunter: d.top >= w.bottom - 4, rechts: Math.abs(d.right - w.right) < 2 }; });
   P.ok('Vergleich steht unter dem Wert, rechtsbündig', lage.darunter && lage.rechts, JSON.stringify(lage));
 
   // --- Kennungen aus einer fremden Datei: Eine Kennung mit Anführungszeichen und HTML darf nichts in die Seite einschleusen ---
@@ -68,8 +68,8 @@ lauf(async () => {
   }, heute);
   await page.reload(); await page.waitForTimeout(300); await bereich(page, 'haushalt'); await ebene(page, 'aus');   // Budget in der Ebene „Ausgaben“ (v271)
   const fremd = () => page.evaluate(() => !!document.querySelector('#inj, #q'));
-  P.ok('Budget mit fremden Kennungen: beide Zeilen da, nichts eingeschleust', (await page.$$('#v-haushalt .cat')).length === 2 && !(await fremd()), await text(page, '#v-haushalt .cats'));
-  await page.click('#v-haushalt [data-m="add"]'); await page.click('#m-cat [data-c="__more"]');
+  P.ok('Budget mit fremden Kennungen: beide Zeilen da, nichts eingeschleust', (await page.$$(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .cat')).length === 2 && !(await fremd()), await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .cats'));
+  await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="add"]'); await page.click('#m-cat [data-c="__more"]');
   P.ok('Blatt mit allen Kategorien: nichts eingeschleust', !(await fremd()));
   await chip('#m-cat', 'Fremd');
   P.ok('die fremde Kategorie lässt sich weiter wählen', (await text(page, '#m-cat [aria-pressed="true"]')) === 'Fremd');
@@ -78,8 +78,8 @@ lauf(async () => {
   // --- Schnell-Knopf „Ausgabe“ auf Heute bucht auf heute, auch wenn in den Finanzen gerade ein anderer Monat gewählt ist ---
   // Im Bereich selbst bleibt es dabei: Wer dort im Vormonat steht und „Ausgabe“ tippt, bekommt dessen letzten Tag vorgeschlagen.
   const vm = monat(1), vmEnde = vm + '-' + new Date(+vm.slice(0, 4), +vm.slice(5), 0).getDate();
-  await nachOben(page); await page.click('#v-haushalt .mnav button:first-child');
-  await page.click('#v-haushalt [data-m="add"]');
+  await nachOben(page); await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mnav button:first-child');
+  await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="add"]');
   P.ok('im Vormonat: Datum ist dessen letzter Tag (' + vmEnde + ')', (await page.inputValue('#m-date')) === vmEnde, await page.inputValue('#m-date'));
   await page.click('#ms-close');
   await schnell();
@@ -109,13 +109,13 @@ lauf(async () => {
     localStorage.setItem('takt.v1', JSON.stringify({ S: { routines: [] }, LY: {}, MF: { fixed: {}, budgets: { essen: 10000 }, roll: { essen: { from: ms[3], base: 0 } } }, MY }));
   }, [M, monat(1), monat(2), monat(3)]);
   await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt'); await ebene(page, 'aus');
-  P.ok('Rest mitnehmen: 100 € Budget + 10 € aus Vormonaten = 110 €', (await text(page, '#v-haushalt .cat')) === 'Lebensmittel 20,00 € von 110 € 100 € Budget + 10 € aus Vormonaten', await text(page, '#v-haushalt .cat'));
-  await page.click('#v-haushalt .mnav [data-m="prev"]');
-  P.ok('… im Vormonat 140 € (40 € Rest; das Minus von vor drei Monaten zählt nicht mit)', (await text(page, '#v-haushalt .cat')) === 'Lebensmittel 130,00 € von 140 € 100 € Budget + 40 € aus Vormonaten', await text(page, '#v-haushalt .cat'));
+  P.ok('Rest mitnehmen: 100 € Budget + 10 € aus Vormonaten = 110 €', (await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .cat')) === 'Lebensmittel 20,00 € von 110 € 100 € Budget + 10 € aus Vormonaten', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .cat'));
+  await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mnav [data-m="prev"]');
+  P.ok('… im Vormonat 140 € (40 € Rest; das Minus von vor drei Monaten zählt nicht mit)', (await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .cat')) === 'Lebensmittel 130,00 € von 140 € 100 € Budget + 40 € aus Vormonaten', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .cat'));
   /* Audit 3.12.: Finanzen ab dem Vormonat (E.finAb) → was davor lag, zählt nicht für den Rest: Vormonat 100 € (kein Übertrag), dieser Monat 100 + (100 − 130 → 0) = 100 € */
   await page.evaluate(m => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.E = { finAb: m }; localStorage.setItem('takt.v1', JSON.stringify(d)); }, monat(1));
   await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt'); await ebene(page, 'aus');
-  P.ok('Rest mitnehmen ab dem Finanz-Start: nichts aus der Zeit davor, 100 € ohne Übertrag', (await text(page, '#v-haushalt .cat')) === 'Lebensmittel 20,00 € von 100 €', await text(page, '#v-haushalt .cat'));
+  P.ok('Rest mitnehmen ab dem Finanz-Start: nichts aus der Zeit davor, 100 € ohne Übertrag', (await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .cat')) === 'Lebensmittel 20,00 € von 100 €', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .cat'));
 
   /* --- Übrig im Lauf des Monats (v165). Feste Einnahme 2.000, Fixkosten 800 → am Monatsanfang 1.200. Im laufenden Monat: am 3. Ausgabe 100 → 1.100, am 10. Einnahme 50 → 1.150,
      am 12. Ausgabe 25 → 1.125; heute ist der 15.: 16 Punkte (Tag 0 bis 15), der letzte = die große Zahl 1.125. Im Vormonat eine Ausgabe: gepunktete Linie und sein Name stehen da.
@@ -128,41 +128,41 @@ lauf(async () => {
   }, [M, monat(1), monat(2)]);
   await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
   /* v269: groß steht, was flexibel ausgegeben ist, der Graph zeigt den Lauf der Ausgaben (Anfang 0, nach dem 3. 100, nach dem 10. weiter 100, heute 125 = große Zahl) */
-  const lf = await page.evaluate(() => { const s = document.querySelector('#v-haushalt .mlauf .a-graph svg'), p = JSON.parse(s.dataset.pts).map(x => x[2].split(' · ')[1]); return { n: p.length, w: [p[0], p[3], p[10], p[15]], vor: !!s.querySelector('.g-vor'), zahl: document.querySelector('#v-haushalt .hero .num').textContent, rest: document.querySelector('#v-haushalt .hero .sub').textContent }; });
+  const lf = await page.evaluate(() => { const s = document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mlauf .a-graph svg'), p = JSON.parse(s.dataset.pts).map(x => x[2].split(' · ')[1]); return { n: p.length, w: [p[0], p[3], p[10], p[15]], vor: !!s.querySelector('.g-vor'), zahl: document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .hero .num').textContent, rest: document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .hero .sub').textContent }; });
   P.ok('Lauf der Ausgaben: Anfang 0, nach dem 3. 100, nach dem 10. 100, heute 125 = große Zahl; darunter 1.125 € übrig; Vormonat als zweite Linie', lf.n === 16 && lf.w.join() === '0 €,100 €,100 €,125 €' && lf.zahl === '125' && lf.rest.startsWith('1.125 € übrig') && lf.vor, JSON.stringify(lf));
   /* v270 (seine Wahl C): Verfügbar = Einnahmen 2.050 − Fixkosten 800 = 1.250 als gestrichelte Linie über der Kurve, darüber „1.125 € übrig“ (1.250 − 125) */
-  const gz = await page.evaluate(() => { const g = document.querySelector('#v-haushalt .mlauf'), l = g.querySelector('.f-grenze'), t = g.querySelector('.f-gt'), pts = JSON.parse(g.querySelector('.a-graph svg').dataset.pts);
+  const gz = await page.evaluate(() => { const g = document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mlauf'), l = g.querySelector('.f-grenze'), t = g.querySelector('.f-gt'), pts = JSON.parse(g.querySelector('.a-graph svg').dataset.pts);
     return { t: t ? t.textContent : '', linie: !!l, ueber: l ? Math.min(...pts.map(q => q[1])) > +l.getAttribute('d').split(' ')[1].split('H')[0] : false }; });
   P.ok('Grenze im Lauf: Verfügbares als Linie über der Kurve, darüber „1.125 € übrig“', gz.linie && gz.ueber && gz.t === '1.125 € übrig', JSON.stringify(gz));
   /* Finanzen ab einem Monat (v180, E.finAb): Vor dem Merker zählen weder Buchungen noch feste Posten; ab ihm alles wie zuvor. Hier: ab dem laufenden Monat → der Vormonat ist leer */
   const ab = await page.evaluate(m => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.E = Object.assign(d.E || {}, { finAb: m }); localStorage.setItem('takt.v1', JSON.stringify(d)); return m; }, M);
   await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
-  const nachAb = { zahl: await text(page, '#v-haushalt .hero .num'), vgl: (await text(page, '#v-haushalt .hero')).includes(' als am ') };
-  await page.click('#v-haushalt .mnav [data-m="prev"]');
-  const vorAb = { graph: !!(await page.$('#v-haushalt .mlauf .a-graph svg')), fix: await text(page, '#v-haushalt .mlauf') };
+  const nachAb = { zahl: await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .hero .num'), vgl: (await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .hero')).includes(' als am ') };
+  await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mnav [data-m="prev"]');
+  const vorAb = { graph: !!(await page.$(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mlauf .a-graph svg')), fix: await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mlauf') };
   P.ok('Finanzen ab ' + ab + ': laufender Monat unverändert 125 € ausgegeben, ohne Vergleich; Vormonat ohne Buchungen und ohne feste Posten', nachAb.zahl === '125' && !nachAb.vgl && !vorAb.graph && /Fixkosten\s*0\s*€/.test(vorAb.fix.replace(/\n/g, ' ')), JSON.stringify([nachAb, vorAb]));
   await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('takt.v1')); delete d.E.finAb; localStorage.setItem('takt.v1', JSON.stringify(d)); });
   await page.goto(APP); await page.waitForTimeout(300); await bereich(page, 'haushalt');
   /* Vergleich unter der großen Zahl (v172, seit v269 mit den Ausgaben): Vormonat bis zum 15. 300 € ausgegeben, jetzt 125 € → 175 € weniger, grün */
-  const vgl = await page.evaluate(() => { const p = [...document.querySelectorAll('#v-haushalt .hero .sub')].pop(); return { t: p.textContent, up: !!p.querySelector('.up') }; });
+  const vgl = await page.evaluate(() => { const p = [...document.querySelectorAll(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .hero .sub')].pop(); return { t: p.textContent, up: !!p.querySelector('.up') }; });
   P.ok('unter der großen Zahl: „175 € weniger als am 15. ‹Vormonat›“, der Betrag grün', vgl.t.endsWith('175 € weniger als am 15. ' + NAMEN[+monat(1).slice(5) - 1]) && vgl.up, JSON.stringify(vgl));
-  await page.click('#v-haushalt .mnav [data-m="prev"]'); await page.click('#v-haushalt .mnav [data-m="prev"]');
-  P.ok('Monat ohne Buchung: kein Graph, die Summen stehen da', !(await page.$('#v-haushalt .mlauf .a-graph svg')) && (await text(page, '#v-haushalt .mlauf')).includes('Fixkosten'), await text(page, '#v-haushalt .mlauf'));
-  await page.click('#v-haushalt .mnav [data-m="next"]'); await page.click('#v-haushalt .mnav [data-m="next"]');
+  await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mnav [data-m="prev"]'); await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mnav [data-m="prev"]');
+  P.ok('Monat ohne Buchung: kein Graph, die Summen stehen da', !(await page.$(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mlauf .a-graph svg')) && (await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mlauf')).includes('Fixkosten'), await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mlauf'));
+  await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mnav [data-m="next"]'); await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mnav [data-m="next"]');
 
   // --- Monatswechsel, während die App offen ist (die iPhone-App bleibt tagelang im Speicher): Der gewählte Monat geht mit ---
   // Uhr auf den 1. des nächsten Monats; die App zeichnet neu, wenn sie wieder nach vorn kommt (visibilitychange).
   const M1 = monat(-1), M2 = monat(-2), wach = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  const titel = () => text(page, '#v-haushalt .mnav b');
+  const titel = () => text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mnav b');
   await bereich(page, 'haushalt');
   P.ok('vor dem Wechsel: ' + name(M), (await titel()) === name(M), await titel());
   await page.clock.setFixedTime(um12(M1, 1)); await wach(); await page.waitForTimeout(150);
   P.ok('am 1. zeigt der Bereich den neuen Monat: ' + name(M1), (await titel()) === name(M1), await titel());
-  await page.click('#v-haushalt [data-m="add"]');
+  await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="add"]');
   P.ok('neue Ausgabe: Datum ist der 1. des neuen Monats', (await page.inputValue('#m-date')) === M1 + '-01', await page.inputValue('#m-date'));
   await page.click('#ms-close');
   // Wer bewusst einen früheren Monat gewählt hat, bleibt dort
-  await page.click('#v-haushalt .mnav button:first-child');
+  await page.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mnav button:first-child');
   await page.clock.setFixedTime(um12(M2, 1)); await wach(); await page.waitForTimeout(150);
   P.ok('ein gewählter früherer Monat bleibt beim nächsten Wechsel stehen: ' + name(M), (await titel()) === name(M), await titel());
   await browser.close();

@@ -12,7 +12,7 @@ lauf(async () => {
   const a = await oeffnen({ daten: { S: { routines: [] }, LY: {}, MY, E: { diskret: 1 } } }), ap = a.page;
   await bereich(ap, 'haushalt');
   await ebene(ap, 'aus');
-  await ap.click('#v-haushalt [data-m="tx"][data-id="k"]'); await ap.waitForTimeout(150);
+  await ap.click(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="tx"][data-id="k"]'); await ap.waitForTimeout(150);
   P.ok('Beträge verborgen: Feld zeigt 12,34 statt „•••“', (await ap.inputValue('#m-amt')) === '12,34', await ap.inputValue('#m-amt'));
   await ap.click('#m-save'); await ap.waitForTimeout(150);
   P.ok('… und Speichern behält den Betrag', (await gespeichert(ap)).MY[ym.slice(0, 4)].tx.k.a === 1234);

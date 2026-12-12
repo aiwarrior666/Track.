@@ -8,7 +8,7 @@ lauf(async () => {
   const P = pruefer('Speichern'), { browser, page, fehler } = await oeffnen({ daten: { S: { routines: [] }, LY: {},
     MF: { fixed: {}, acc: { g: { n: 'Giro' }, d: { n: 'Depot' } }, bal: { [ym]: { g: 150000, d: 400000 } }, goals: { z: { n: 'Ziel', amount: 900000, acc: null } } } } });
   await bereich(page, 'haushalt');
-  await page.click('#v-haushalt [data-m="add"]'); await page.fill('#m-amt', '12,34'); await page.click('#m-save'); await page.waitForTimeout(150);
+  await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="add"]'); await page.fill('#m-amt', '12,34'); await page.click('#m-save'); await page.waitForTimeout(150);
   await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', '80'); await page.click('#w-save'); await page.waitForTimeout(150);
 
   const stand = JSON.stringify(await gespeichert(page));
@@ -17,7 +17,7 @@ lauf(async () => {
   P.ok('25-mal neu geladen, Daten jedes Mal unverändert', anders === 0, anders + ' Abweichungen');
   await bereich(page, 'haushalt');
   // Budget: nur die Ausgabe von 12,34 € → im Minus, gerundet 12 €
-  P.enthaelt('Anzeige nach dem Neuladen: Budget mit der Ausgabe (12 € im Minus)', await text(page, '#v-haushalt .hero h1'), ['12']);
+  P.enthaelt('Anzeige nach dem Neuladen: Budget mit der Ausgabe (12 € im Minus)', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .hero h1'), ['12']);
 
   // Sicherung speichern und in eine leere App einlesen
   // über die Einstellungen hinter dem Zahnrad auf Heute (v106): Die Erinnerung oben mit demselben Knopf gibt es nicht an jedem Tag (hier erst ab dem 8. des Monats)

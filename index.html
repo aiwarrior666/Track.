@@ -511,14 +511,12 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-liste .kv b.neg{color:var(--danger)}
 .a-liste .kv .delta{grid-column:2;text-align:right;font-size:12.5px}
 .a-liste .dot{width:7px;height:7px;border-radius:50%;flex:none}
-/* Ebenen in Finanzen (v271): Zeile mit Pfeil öffnet die zweite Ebene; Sparquote schlicht mit Abstand darunter; „‹ Finanzen“ führt zurück */
+/* Ebenen in Finanzen (v271, seit v278 als Blatt ansheet): Zeile mit Pfeil öffnet sie; Sparquote schlicht mit Abstand darunter */
 .a-liste .kv-go b{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .kv-go b svg{width:13px;height:13px;color:var(--muted);opacity:.6;flex:none}
 .a-sq{margin-top:22px}
 .a-sq .kv>span:first-child{color:var(--muted)}
-.eb-zur{display:inline-flex;align-items:center;gap:2px;margin:2px 0 6px;padding:6px 0;border:0;background:none;color:var(--accent);font:inherit;font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.eb-zur svg{width:18px;height:18px}
-.eb-zur:active{opacity:.5}
+#an-body .hero .date:empty{display:none}   /* v278: im Blatt einer Ebene sagt der Titel oben, was es ist */
 .fig-go{font:inherit;color:inherit;text-align:left;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fig-go span svg{width:9px;height:9px;margin-left:3px;vertical-align:0;opacity:.7}
 .k-null{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
@@ -1987,6 +1985,17 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
   </div>
 </dialog>
 
+<dialog tabindex="-1" id="ansheet" aria-labelledby="an-title">
+  <div class="es">
+    <div class="sh-head">
+      <h2 id="an-title"></h2>
+      <button type="button" class="x" id="an-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <div id="an-body"></div>
+  </div>
+</dialog>
 <dialog tabindex="-1" id="msheet" aria-labelledby="ms-title">
   <form id="mform" novalidate>
     <div class="sh-head">
@@ -2371,7 +2380,7 @@ let view = 'routinen', wRange = '28';
 let MF = { fixed: {} };                    // Haushalt: feste Posten { id: {...} }
 let MY = {};                               // Haushalt: Jahr -> { tx: { id: {...} } }
 let mMode = 'month', mYM = '', mYear = 0, mNow = '', mEb = '';
-let ebRein = false;   // nächstes Zeichnen fährt die Ebene ein   // mEb: zweite Ebene im Monat ('aus', 'ein', 'fix'; leer = erste Seite)   // mNow: der laufende Monat beim letzten Zeichnen
+// mEb: Ebene des Monats im Blatt ansheet ('aus', 'ein', 'fix'; leer = kein Blatt)   // mNow: der laufende Monat beim letzten Zeichnen
 const VIEWS = ['heute', 'routinen', 'gewicht', 'haushalt', 'training'];
 let T = { runs: {}, hk: {}, vo: {}, kp: {}, wr: {} };              // Training/Cardio: { id: { d, m (Meter), s (Sekunden), hr } }, hk siehe normT()
 let tMode = 'month', tYM = '', tYear = 0;
@@ -3113,19 +3122,19 @@ function monthHTML(curYM) {
 const EB_NAME = { aus: 'Ausgaben', ein: 'Einnahmen', fix: 'Fixkosten' };
 function monthEbene(curYM) {
   const s = mSum(mYM), name = MONTHS[+mYM.slice(5) - 1];
-  let h = '<button type="button" class="eb-zur" data-m="eb" data-v="">' + CHEV(-1) + 'Finanzen</button>' + navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
+  let h = navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
   if (mEb === 'aus') {
     const tx = txIn(mYM).filter(x => x.t.k !== 'in'), bud = MF.budgets || {};
-    h += heroM('Ausgaben im ' + name, s.flex, '');
+    h += heroM('', s.flex, '');
     h += secHTML('Budget', '', secAct('data-m="budget"', 'Budget')) + (s.flex > 0 || live(bud) ? catsHTML(s.cats, bud, mYM) : '<p class="note">Noch kein Budget. Mit „Budget“ legst du fest, wie viel du je Kategorie im Monat ausgeben willst.</p>');
     h += secHTML('Alle Ausgaben', tx.length ? String(tx.length) : '') + (tx.length ? '<ul class="entries">' + tx.map(txRow).join('') + '</ul>' : '<p class="note">Im ' + name + ' noch keine Ausgaben.</p>');
   } else if (mEb === 'ein') {
     const one = txIn(mYM).filter(x => x.t.k === 'in'), fxIn = fixedIn(mYM).filter(x => x.f.kind === 'in').sort((a, b) => b.f.amount - a.f.amount);
-    h += heroM('Einnahmen im ' + name, s.inc, '');
+    h += heroM('', s.inc, '');
     h += '<ul class="entries">' + one.map(incomeRow).join('') + fxIn.map(fixedRow).join('') + actRow('data-m="newin"', 'Feste Einnahme', true) + '</ul>';
   } else {
     const fx = fixedIn(mYM).filter(x => x.f.kind === 'fix').sort((a, b) => b.f.amount - a.f.amount), fixYear = fx.reduce((t, x) => t + x.f.amount * 12 / x.f.every, 0);
-    h += heroM('Fixkosten im ' + name, s.fix, fx.length ? eur0(fixYear) + ' € im Jahr' : '');
+    h += heroM('', s.fix, fx.length ? eur0(fixYear) + ' € im Jahr' : '');
     h += '<ul class="entries">' + fx.map(fixedRow).join('') + actRow('data-m="newfix"', 'Fixkosten', true) + '</ul>';
   }
   return h + DUO;
@@ -3202,13 +3211,13 @@ function renderMoney() {
     return;
   }
   if (mMode === 'year') mEb = '';
-  el.innerHTML = mEb ? monthEbene(curYM) : kopf(seg) + (mMode === 'year' ? yearHTML(curYM) : monthHTML(curYM));
-  el.classList.toggle('ebene', !!mEb); el.dataset.eb = mEb;
-  if (ebRein && !ruhig() && el.animate) el.animate([{ opacity: 0, transform: 'translateX(' + (mEb ? 24 : -24) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  ebRein = false;
+  el.innerHTML = kopf(seg) + (mMode === 'year' ? yearHTML(curYM) : monthHTML(curYM));
+  anMalen();
 }
 
-$('#v-haushalt').addEventListener('click', e => {
+/* Klicks in Finanzen, auf der Seite und im Blatt einer Ebene (ansheet) */
+$('#v-haushalt').addEventListener('click', mKlick);
+function mKlick(e) {
   const t = e.target.closest('[data-m]'); if (!t) return;
   const a = t.dataset.m;
   if (a === 'add') return openM('tx');
@@ -3218,7 +3227,7 @@ $('#v-haushalt').addEventListener('click', e => {
   if (a === 'income') return openM('tx', null, 'in');
   if (a === 'budget') return openM('budget', t.dataset.c || null);
   if (a === 'fixed') return openM('fixed', t.dataset.id);
-  if (a === 'eb') { mEb = t.dataset.v; $('#scroll').scrollTop = 0; ebRein = true; }   // in die zweite Ebene und zurück
+  if (a === 'eb') mEb = t.dataset.v;   // öffnet das Blatt der Ebene (anMalen)
   else if (a === 'mode') { mMode = t.dataset.v; if (mMode === 'year') mYear = +mYM.slice(0, 4); }
   else if (a === 'goto') { mYM = t.dataset.ym; mMode = 'month'; $('#scroll').scrollTop = 0; }
   else if (a === 'prev' || a === 'next') {
@@ -3227,7 +3236,7 @@ $('#v-haushalt').addEventListener('click', e => {
     else mYM = ymOfIdx(ymIdx(mYM) + d);
   }
   renderMoney();
-});
+}
 
 const mdlg = $('#msheet');
 let mE = { mode: 'tx', id: null, kind: 'out', cat: 'essen', every: 1 };
@@ -3795,8 +3804,8 @@ function renderTraining() {
   /* Reiter: Gym, Cardio (je wenn an) und seit v271 Fortschritt */
   const reiter = [['kraft', 'Gym'], ['cardio', 'Cardio']].filter(q => istAn(q[0])).concat(GYM ? [] : [['fort', 'Fortschritt']]);
   const subs = reiter.length < 2 ? '' : '<div class="subtabs" role="group" aria-label="Trainingsart">' + reiter.map(s => '<button type="button" data-t="sub" data-v="' + s[0] + '" aria-pressed="' + (tSub === s[0]) + '">' + s[1] + '</button>').join('') + '</div>';
-  if (tSub === 'fort') { el.innerHTML = fEb ? fortHTML() : '<div class="card-head">' + subs + '</div>' + fortHTML(); return; }
-  if (tSub === 'kraft' && kEb && !kLeer()) { el.innerHTML = kEbeneHTML(); return; }
+  anMalen();
+  if (tSub === 'fort') { el.innerHTML = '<div class="card-head">' + subs + '</div>' + fortHTML(); return; }
   if (tSub === 'kraft') { el.innerHTML = '<div class="card-head">' + subs + (kLeer() ? '' : segT()) + '</div>' + kraftHTML(curYM); return; }
   const alle = tRuns(), art = tArt(), all = alle.filter(r => r.a === art), ohne = alle.filter(r => !r.a).length;
   if (!alle.length) {
@@ -3812,7 +3821,8 @@ function renderTraining() {
   const leer = !all.length ? '<p class="note c-leer">Noch kein Lauf als „' + LART.find(q => q[0] === art)[1] + '“.</p>' + neu : '';
   el.innerHTML = '<div class="card-head">' + subs + segT() + '</div>' + artSeg + weekStripHTML('cardio') + (leer || (tMode === 'year' ? tYearHTML(all, curYM) + neu : tMonthHTML(all, curYM, alle))) + uhrFoldHTML() + healthBtnHTML();
 }
-$('#v-training').addEventListener('click', e => {
+$('#v-training').addEventListener('click', tKlick);
+function tKlick(e) {
   const nav = e.target.closest('.mnav [data-m]'), t = nav || e.target.closest('[data-t]'); if (!t) return;
   const a = nav ? nav.dataset.m : t.dataset.t;
   if (a === 'add') return openT();
@@ -3821,7 +3831,7 @@ $('#v-training').addEventListener('click', e => {
   if (a === 'uhr') return t.dataset.id ? openT(t.dataset.id) : openT(null, keyOf(new Date(+t.dataset.von)), Math.round((t.dataset.bis - t.dataset.von) / 1000));
   if (a === 'mode') { tMode = t.dataset.v; if (tMode === 'year') tYear = +tYM.slice(0, 4); }
   else if (a === 'sub') { tSub = t.dataset.v; paintTop(); }
-  else if (a === 'feb') { fEb = t.dataset.v; $('#scroll').scrollTop = 0; renderTraining(); if (!ruhig() && $('#v-training').animate) $('#v-training').animate([{ opacity: 0, transform: 'translateX(' + (fEb ? 24 : -24) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
+  else if (a === 'feb') fEb = t.dataset.v;   // öffnet das Blatt des Werts (anMalen)
   else if (a === 'metric') setE(tArt() === 'is' ? { cMetI: t.dataset.v } : { cMet: t.dataset.v === 'eff' ? null : t.dataset.v });
   else if (a === 'art') setE({ cArt: t.dataset.v === 'is' ? 'is' : null });
   else if (a === 'frage') { artSpaeter = {}; }
@@ -3830,7 +3840,7 @@ $('#v-training').addEventListener('click', e => {
   else if (a === 'goto') { tYM = t.dataset.ym; tMode = 'month'; $('#scroll').scrollTop = 0; }
   else if (a === 'prev' || a === 'next') { const d = a === 'prev' ? -1 : 1; if (tMode === 'year') tYear += d; else tYM = ymOfIdx(ymIdx(tYM) + d); }
   renderTraining();
-});
+}
 
 const tdlg = $('#tsheet');
 let tEdit = null;
@@ -3961,7 +3971,6 @@ function fSpark(q) {
   return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + W + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path d="' + kurve(pts) + '" style="stroke:' + q.c + '"/></svg>';
 }
 function fortHTML() {
-  if (fEb) return fEbeneHTML();
   const l = fWerte();
   if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Hier stehen Gym, VO2max, Laufeffizienz, Ruhepuls, HRV und biologisches Alter nebeneinander, sobald es von jedem zwei Werte gibt.', '');
   return '<p class="f-zeit">Letzte 3 Monate · oben ist besser</p><div class="card a-liste f-liste">' + l.map(q => {
@@ -3970,15 +3979,14 @@ function fortHTML() {
 }
 /* Zweite Ebene: groß der Stand, darunter die Veränderung seit Beginn, die Kurve seit Beginn (randlos, Wert beim Ablesen) */
 function fEbeneHTML() {
-  const q = fWerte().find(x => x.k === fEb); if (!q) { fEb = ''; return fortHTML(); }
+  const q = fWerte().find(x => x.k === fEb); if (!q) return '';
   const p = q.pts, a = p[0], z = p[p.length - 1], gut = (z.v - a.v) * q.r, best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), vor = fFenster(q)[0];
   const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6), f = x => x.toFixed(1);
   const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => 6 + (parseKey(d).getTime() - von) / (bis - von) * (VW - 12), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
   const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts);
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' seit Beginn"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
     '<path class="g-area" d="' + line + ' L' + f(pts[pts.length - 1][0]) + ' ' + VH + ' L' + f(pts[0][0]) + ' ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
-  return '<button type="button" class="eb-zur" data-t="feb" data-v="">' + CHEV(-1) + 'Fortschritt</button>' +
-    '<section class="hero w-hero"><p class="date">' + q.n + '</p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
+  return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
     '<div class="a-graph w-graph f-g">' + svg + '</div>' +
     '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (vor && vor.d !== a.d ? aZeile('transparent', 'Vor 3 Monaten', q.w(vor.v)) : '') + aZeile('transparent', 'Beginn', q.w(a.v) + ' <small>' + dRow(a.d) + '</small>') + '</div>';
 }
@@ -4391,8 +4399,7 @@ const kKraftLab = q => { const t = parseKey(q.d); return t.getDate() + '. ' + MO
 function kEbeneHTML() {
   const tk = todayKey(), r = kKraftReihe(), g = kKraft(tk), erst = kDates()[0];
   const l = kExs().map(x => { const h = kHist(x.id); return { x, k: exKraft(h, tk), e: h[0] }; }).filter(o => o.k != null).sort((a, b) => b.k - a.k);
-  let h = '<button type="button" class="eb-zur" data-k="eb" data-v="">' + CHEV(-1) + 'Gym</button>';
-  h += '<section class="hero w-hero"><p class="date">Kraft seit Beginn</p><h1><span class="num">' + (g ? kPz(g.p).replace(' %', '') : '–') + '</span>' + (g ? '<span class="unit">%</span>' : '') + '</h1>' +
+  let h = '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + (g ? kPz(g.p).replace(' %', '') : '–') + '</span>' + (g ? '<span class="unit">%</span>' : '') + '</h1>' +
     (erst ? '<p class="sub">' + (g ? 'Schnitt über ' + g.n + (g.n === 1 ? ' Übung' : ' Übungen') + ' · ' : '') + 'seit ' + DF_LONG.format(parseKey(erst)) + '</p>' : '') + '</section>';
   h += '<div class="a-graph w-graph k-fort-g">' + kKraftSVG(r) + '</div>';
   h += '<p class="note k-kr-note">Je Übung dein Schnitt der letzten 30 Tage gegen dein erstes Mal (geschätztes 1RM). Gleiches Gewicht und gleiche Wiederholungen wie am Anfang = 0 %.</p>';
@@ -4551,7 +4558,8 @@ function kraftHTML(curYM) {
   /* Übungen und Einheiten stehen seit v152 im Blatt „Plan“ (sein Wort 28.11.: „Übungen und Einheiten wegmachen, irgendwo anders hin, unter Plan-Einstellungen oder so“; v148 bis v151 eine Leiste hier) */
   return h;
 }
-$('#v-training').addEventListener('click', e => {
+$('#v-training').addEventListener('click', kKlick);
+function kKlick(e) {
   const t = e.target.closest('[data-k]'); if (!t) return;
   const a = t.dataset.k;
   if (a === 'day') openK(t.dataset.d);
@@ -4559,10 +4567,25 @@ $('#v-training').addEventListener('click', e => {
   else if (a === 'start') startPlan(t.dataset.id);
   else if (a === 'skip') { const q = { aus: {} }, d = todayKey(); q.aus[d] = {}; q.aus[d][t.dataset.id] = 1; kdoc.patch(q); renderTraining(); }
   else if (a === 'live') openL();
-  else if (a === 'eb') { kEb = t.dataset.v; $('#scroll').scrollTop = 0; renderTraining(); if (!ruhig() && $('#v-training').animate) $('#v-training').animate([{ opacity: 0, transform: 'translateX(' + (kEb ? 24 : -24) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  else if (a === 'eb') { kEb = t.dataset.v; renderTraining(); }   // öffnet das Blatt Kraft (anMalen)
   else if (a === 'plan') openP(t.dataset.id || null);
   else if (a === 'ordnen') openO();
-});
+}
+/* Ebenen als Blatt (v278, sein Wort 12.12.: „alles wie Schlaf oder der Rest, nicht alles wie Finanzen“, nach „wieso öffnet sich in Finanzen … ganze neue Seite?“):
+   Was bis v277 als zweite Ebene in der Seite stand (Finanzen: Ausgaben, Einnahmen, Fixkosten; Gym: Kraft; Fortschritt: jeder Wert), öffnet wie Schlaf als Blatt mit Titel und Kreuz.
+   mEb, kEb und fEb sagen, welches; renderMoney und renderTraining zeichnen das Blatt mit (anMalen), damit es nach jeder Änderung stimmt. Klicks im Blatt gehen an dieselben Wege wie auf der Seite. */
+function anMalen() {
+  const d = $('#ansheet'); let t = '', h = '';
+  if (mEb && mMode !== 'year') { t = EB_NAME[mEb] || ''; h = monthEbene(todayKey().slice(0, 7)); }
+  else if (kEb && !kLeer()) { t = 'Kraft'; h = kEbeneHTML(); }
+  else if (fEb) { const q = fWerte().find(x => x.k === fEb); if (q) { t = q.n; h = fEbeneHTML(); } }
+  if (!h) { mEb = kEb = fEb = ''; if (d.open) closeDlg(d); return; }
+  $('#an-title').textContent = t; $('#an-body').innerHTML = h;
+  if (!d.open) { openDlg(d); d.scrollTop = 0; }
+}
+$('#ansheet').addEventListener('close', () => { mEb = kEb = fEb = ''; });
+$('#an-close').addEventListener('click', () => closeDlg($('#ansheet')));
+$('#ansheet').addEventListener('click', e => { const d = $('#ansheet'); if (e.target === d) return closeDlg(d); if (mEb) mKlick(e); else { tKlick(e); kKlick(e); } });
 
 /* Wochenleiste und Kalender gibt es in jedem Bereich, jeweils mit den Einträgen dieses Bereichs. Auf Heute: das Training (Läufe und Gym). */
 const CAL = { all: 'Kalender', weight: 'Gewicht', money: 'Ausgaben', cardio: 'Läufe', gym: 'Gym' };
@@ -7890,7 +7913,7 @@ function show(v, user) {
   }
 }
 /* Tipp auf den Reiter, in dem man schon ist: aus einer zweiten Ebene zurück auf die erste Seite (wie in iOS) */
-document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; if (b.dataset.view === view && view === 'haushalt' && mEb) { mEb = ''; ebRein = true; renderMoney(); } show(b.dataset.view, true); });
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; show(b.dataset.view, true); });
 /* Linse ziehen (Entwurf „Aurora“, wie die Leiste in iOS 26): Finger auf die Leiste legen und seitlich ziehen, die Linse folgt dem Finger; beim Loslassen öffnet der Bereich unter ihr
    (über denselben Weg wie ein Tipp). Ein Tipp ohne Zug bleibt ein Tipp. Verlässt der Finger die Leiste weit nach oben oder bricht die Berührung ab, gleitet die Linse zurück. */
 (function () {
@@ -8085,8 +8108,8 @@ const LAY_V = ['heute', 'gewicht', 'haushalt', 'training', 'routinen'];
 function laySeite(v) {
   if (v === 'heute') return hMode === 'day' ? 'heute' : null;
   if (v === 'gewicht') return gSub === 'nacht' ? 'nacht' : gSub === 'alter' ? null : 'gewicht';
-  if (v === 'haushalt') return mEb ? null : 'finanzen';
-  if (v === 'training') return tSub === 'fort' || (tSub === 'kraft' && kEb) ? null : tSub === 'kraft' ? 'gym' : 'cardio';   // Ebenen und Fortschritt (v271) ohne eigene Anordnung
+  if (v === 'haushalt') return 'finanzen';
+  if (v === 'training') return tSub === 'fort' ? null : tSub === 'kraft' ? 'gym' : 'cardio';   // Fortschritt (v271) ohne eigene Anordnung
   if (v === 'routinen') return rSub === 'work' ? 'arbeit' : rSub === 'uni' ? 'uni' : null;
   return null;
 }
