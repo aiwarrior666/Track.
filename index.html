@@ -8708,7 +8708,8 @@ function slSerie(al, p) {
   al.forEach(q => { const dn = slDn(q[0]); n = p(q[1]) ? (vor != null && dn - vor === 1 && n ? n + 1 : 1) : 0; vor = dn; if (n > b.n) b = { n, bis: q[0] }; });
   return b;
 }
-/* Bestwerte und Fakten (v272, sein Wort 12.12.: „interessante Fakten … wie längstes Tief am Stück und pro Nacht jemals“): Rekorde über alle Nächte, Anteile und Serien im Zeitraum */
+/* Bestwerte und Fakten (v272, sein Wort 12.12.: „interessante Fakten … wie längstes Tief am Stück und pro Nacht jemals“): Rekorde über alle Nächte, Anteile und Serien im Zeitraum.
+   Gold mit Pokal nur, wenn der Rekord aus der gezeigten Nacht stammt (sein Wort 12.12.: „nicht goldene Zahl bei tiefster Nacht etc., sonst immer da Gold; Gold ist was Besonderes“) */
 function slFakten(m, tag, n) {
   const al = nNaechte().filter(d => d <= tag).map(d => [d, slW(m.k, d)]).filter(q => q[1] != null), ab = keyOf(addDays(parseKey(tag), 1 - n)), im = al.filter(q => q[0] >= ab), o = [];
   if (al.length < 2) return o;
@@ -8765,7 +8766,7 @@ function slEbeneHTML(k, tag) {
   h += slTrendSVG(m, tag, n);
   const fk = slFakten(m, tag, n);
   if (fk.length) h += secHTML('Bestwerte') + '<div class="card sl-best">' + fk.map(q => '<div class="sl-bz"><span class="l"><span>' + q.l + '</span>' + (q.d ? '<small>' + (isKey(q.d) ? DF_LONG.format(parseKey(q.d)) : q.d) + '</small>' : '') + '</span><b' +
-    (q.gold ? ' class="gold"' : '') + '>' + q.v + (q.gold ? POKAL : '') + '</b></div>').join('') + '</div>';
+    (q.gold && q.d === tag ? ' class="gold"' : '') + '>' + q.v + (q.gold && q.d === tag ? POKAL : '') + '</b></div>').join('') + '</div>';
   return h;
 }
 /* Unten im Blatt (v258, seine Wahl C, sein Wort 10.12.: „ruhiger machen, sieht chaotisch aus“): zwei Karten statt sieben Kästen. „Zeiten“ mit drei Spalten, „Qualität“ mit bis zu vier Feldern;

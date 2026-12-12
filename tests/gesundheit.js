@@ -256,6 +256,10 @@ lauf(async () => {
     await page.click('#sl-body .slz[data-slm="wz"]'); await page.waitForTimeout(400);
     gleich('Wach gewesen: Nächte ohne Aufwachen im Zeitraum', await page.$$eval('#sl-body .sl-bz .l > span', l => l.map(x => x.textContent)), ['Nächte ohne Aufwachen', 'Am häufigsten wach']);
     await page.click('#sl-zur'); await page.waitForTimeout(400);
+    await page.click('#sl-body .sl-v[data-slm="pr"]'); await page.waitForTimeout(400);
+    gleich('Rekord aus einer früheren Nacht: normale Zahl, kein Gold, kein Pokal (sein Wort 12.12.: „Gold ist was Besonderes“)', await page.evaluate(() => { const z = document.querySelector('#sl-body .sl-bz');
+      return [z.querySelector('.l > span').textContent, !z.querySelector('.gold') && !z.querySelector('.pokal'), z.querySelector('small').textContent !== '9. Dezember 2026']; }), ['Meistes REM in einer Nacht', true, true]);
+    await page.click('#sl-zur'); await page.waitForTimeout(400);
     await page.evaluate(() => document.querySelector('#sl-body [data-sl]').click()); await page.waitForTimeout(400);
     gleich('Verlauf folgt dem Zeitraum: Letzte 6 Monate, 26 Säulen je Woche', [await titel(), await page.$$eval('#sl-body .sl-svg', l => l[0].querySelectorAll('.sl-b').length)], [['Letzte 6 Monate', true], 26]);
     p.ok('Kopf des Blatts klebt, Überschriften und Graphen lassen sich nicht markieren', await page.evaluate(() => getComputedStyle(document.querySelector('#slsheet .sh-head')).position === 'sticky'
