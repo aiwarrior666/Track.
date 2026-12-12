@@ -528,6 +528,8 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             alles["nacht"] = Gesundheit.nachtPruefung()
             // Schlafphasen (ab 3.8): nur die Quelle mit Phasen, beschnitten, Überlappung einmal (siehe Gesundheit.phasenPruefung)
             alles["phasen"] = Gesundheit.phasenPruefung()
+            // Stücke der Nacht (ab 4.1): wie oft wach (nicht am Rand), längstes Tief am Stück (siehe Gesundheit.stueckePruefung)
+            alles["stuecke"] = Gesundheit.stueckePruefung()
             alles["kalenderWeb"] = kalender
             // Rechnung: Sicherung fällig am 20.11.2026, jetzt 17.11. mittags → 5 Termine, der erste am 20.11. um 18 Uhr, der zweite am 23.11.
             let jetzt = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 12)) ?? Date()

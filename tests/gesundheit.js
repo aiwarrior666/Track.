@@ -191,7 +191,7 @@ lauf(async () => {
     await q.evaluate(() => window.TrackHuelle.hochladen()); await q.waitForTimeout(400);
     const kd = await q.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && JSON.parse(m.docs['track-koerper']); });
     const zl = kd && kd.tage.find(z => z[0] === TK);
-    gleich('Server: Spalten am Ende', kd && kd.spalten.slice(-4), ['erholung_prozent', 'whoop_recovery_prozent', 'schritte', 'trainingsminuten']);
+    gleich('Server: Spalten am Ende', kd && kd.spalten.slice(-4), ['schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min']);
     p.ok('Server: letzte Nacht mit eigener Zahl und alter Whoop-Zahl', !!zl && zl[16] === soll && zl[17] === 64, JSON.stringify(zl));
     gleich('keine Fehler', b1.fehler, []);
     await b1.browser.close();

@@ -23,8 +23,8 @@ final class Gesundheit {
     /// Ab diesem Stand kennt iOS die Laufwerte (für details)
     private let detailsStand = 3
     /// Körperwerte je Tag (ab 3.5): einmal das ganze letzte Jahr, danach nur noch die letzten 14 Tage. Ab 3.8 ein neuer Merker: Mit den Werten der Nacht kommt das Jahr noch einmal;
-    /// ab 3.9 wieder, damit Schritte und Trainingsminuten des Jahres kommen (für das Track.-Alter).
-    private let koerperVoll = "health.koerperVoll.3.9"
+    /// ab 3.9 wieder, damit Schritte und Trainingsminuten des Jahres kommen (für das Track.-Alter); ab 4.1 wieder, damit Wachphasen und längstes Tief je Nacht für das Jahr kommen.
+    private let koerperVoll = "health.koerperVoll.4.1"
     /// Kennungen der Trainings, die schon über den Hintergrund vorgemerkt wurden (die letzten 100)
     private let gemeldet = "health.gemeldet"
     /// Gewichte, die Track. selbst nach Health geschrieben hat: Tag → kg
@@ -268,7 +268,7 @@ final class Gesundheit {
         let kal = Calendar.current
         guard zustand == "an", let erster = kal.date(byAdding: .day, value: -(tage - 1), to: kal.startOfDay(for: Date())),
               let abend = kal.date(byAdding: .hour, value: -6, to: erster) else { return fertig(nil) }
-        final class Sammlung { var werte: [String: [String: Double]] = [:], naechte: [String: (Date, Date)] = [:], phasen: [String: [Double]] = [:], abgelehnt = false }   // Antworten kommen auf beliebigen Reihen: nur unter der Sperre
+        final class Sammlung { var werte: [String: [String: Double]] = [:], naechte: [String: (Date, Date)] = [:], phasen: [String: [Double]] = [:], stuecke: [String: [Double]] = [:], abgelehnt = false }   // Antworten kommen auf beliebigen Reihen: nur unter der Sperre
         let s = Sammlung(), gruppe = DispatchGroup(), sperre = NSLock()
         let setze = { (tag: String, k: String, v: Double) in sperre.lock(); s.werte[tag, default: [:]][k] = v; sperre.unlock() }
         let nein = { sperre.lock(); s.abgelehnt = true; sperre.unlock() }
@@ -287,7 +287,7 @@ final class Gesundheit {
                 let m = Gesundheit.schlafMinuten(spannen); if m >= 1 { setze(tag, "sl", m.rounded()) }
                 if let n = Gesundheit.hauptschlaf(spannen), n.1.timeIntervalSince(n.0) >= 3600 {   // ab 3.8: unter einer Stunde keine Nacht
                     let teile = Gesundheit.phasen(alleJeTag[tag] ?? [], n)
-                    sperre.lock(); s.naechte[tag] = n; if !teile.isEmpty { s.phasen[tag] = Gesundheit.phasenMinuten(teile) }; sperre.unlock()
+                    sperre.lock(); s.naechte[tag] = n; if !teile.isEmpty { s.phasen[tag] = Gesundheit.phasenMinuten(teile); s.stuecke[tag] = Gesundheit.stuecke(teile) }; sperre.unlock()
                 }
             }
             gruppe.leave()
@@ -328,6 +328,7 @@ final class Gesundheit {
                 var werte = s.werte
                 for (tag, n) in naechte { werte[tag, default: [:]]["na"] = (n.0.timeIntervalSince1970 * 1000).rounded(); werte[tag, default: [:]]["nb"] = (n.1.timeIntervalSince1970 * 1000).rounded() }
                 for (tag, m) in s.phasen where naechte[tag] != nil { for (i, k) in ["pw", "pr", "pk", "pt"].enumerated() { werte[tag, default: [:]][k] = m[i] } }   // Minuten je Phase: wach, REM, Kern, Tief
+                for (tag, m) in s.stuecke where naechte[tag] != nil { werte[tag, default: [:]]["wz"] = m[0]; werte[tag, default: [:]]["lt"] = m[1] }   // ab 4.1: wie oft wach, längstes Tief am Stück
                 for (tag, w) in nacht { for (k, v) in w { werte[tag, default: [:]][k] = v } }
                 fertig(werte.keys.filter { $0 >= erste }.sorted().map { tag -> [String: Any] in var t: [String: Any] = ["d": tag]; for (k, v) in werte[tag] ?? [:] { t[k] = v }; return t })
             }
@@ -386,6 +387,16 @@ final class Gesundheit {
         return m.map { $0.rounded() }
     }
 
+    /// Ab 4.1: [wie oft wach, längstes Tief am Stück in Minuten] wie in der Web-App (slStuecke): gleiche Phasen mit weniger als einer Minute Lücke sind ein Stück;
+    /// wach zählt nur zwischen Schlaf, nicht am Anfang oder Ende der Nacht.
+    static func stuecke(_ teile: [(Date, Date, Int)]) -> [Double] {
+        var z: [(Date, Date, Int)] = []
+        for t in teile { if let l = z.last, l.2 == t.2, t.0.timeIntervalSince(l.1) < 60 { z[z.count - 1].1 = t.1 } else { z.append(t) } }
+        let wach = z.enumerated().filter { $0.element.2 == 0 && $0.offset > 0 && $0.offset < z.count - 1 }.count
+        let tief = z.filter { $0.2 == 3 }.map { $0.1.timeIntervalSince($0.0) / 60 }.max() ?? 0
+        return [Double(wach), tief.rounded()]
+    }
+
     /// Selbsttest der Phasen: Uhr Kern 23:00–0:30, Tief 0:30–1:30, wach 1:30–1:40, REM 1:40–2:40 und 2:30–2:50 (überlappt, am Block beschnitten); das iPhone schreibt 23:00–3:00 ohne Phasen
     /// (andere Quelle, zählt nicht). Block 23:00–2:40: wach 10, REM 60, Kern 90, Tief 60, vier Stücke (die zwei REM werden eins).
     static func phasenPruefung() -> String {
@@ -396,6 +407,14 @@ final class Gesundheit {
                                                    (h(-1), h(3), A.asleepUnspecified.rawValue, "iphone")]
         let teile = phasen(proben, (h(-1), h(2 + 2.0 / 3)))
         return phasenMinuten(teile).map { String(Int($0)) }.joined(separator: "|") + "|" + String(teile.count)
+    }
+
+    /// Selbsttest der Stücke (ab 4.1): Tief 0:00–0:40, 30 s Lücke, Tief bis 1:10 (ein Stück, 70 min), wach 1:10–1:20, Kern, wach 2:00–2:05, Tief 2:05–2:35, wach am Ende 2:35–2:45
+    /// (zählt nicht): zweimal wach, längstes Tief 70 Minuten
+    static func stueckePruefung() -> String {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000), m = { (x: Double) in t0.addingTimeInterval(x * 60) }
+        let teile: [(Date, Date, Int)] = [(m(0), m(40), 3), (m(40.5), m(70), 3), (m(70), m(80), 0), (m(80), m(120), 2), (m(120), m(125), 0), (m(125), m(155), 3), (m(155), m(165), 0)]
+        return stuecke(teile).map { String(Int($0)) }.joined(separator: "|")
     }
 
     /// Selbsttest: 22:00–23:30 und 23:45–6:00 sind ein Block (15 Minuten wach), der Mittagsschlaf 13:00–13:40 zählt nicht: 480 Minuten;
