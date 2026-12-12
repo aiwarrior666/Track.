@@ -640,10 +640,10 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ph-card{padding-top:12px;padding-bottom:14px;margin-bottom:12px}
 .ph-svg .ph-h{stroke:var(--line);stroke-width:.5}
 .ph-svg .ph-v{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
-.g-ph .ph-col{fill:var(--sf);fill-opacity:.16}
+.g-ph .ph-lin{stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
 .chart .g-ph text{font-family:var(--body);font-size:11.5px;letter-spacing:0;font-weight:600}
 .g-ph .pn{fill:var(--sf)} .g-ph .pd{fill:var(--ink);font-weight:500} .g-ph .pz{fill:var(--muted);font-family:var(--mono);font-size:11px;font-weight:400}
-svg.ph-svg.wahl [data-bx]{opacity:.6} svg.ph-svg.wahl [data-bx].sel{opacity:1;filter:drop-shadow(0 0 3px var(--sf))}
+svg.ph-svg.wahl [data-bx]{opacity:.35} svg.ph-svg.wahl [data-bx].sel{opacity:1;filter:drop-shadow(0 0 3px var(--sf))}
 /* Blatt Schlaf (v257) */
 #sl-body .card + .figs,#sl-body .figs + .figs{margin-top:8px}
 #sl-body .ph-card[data-sl]{cursor:pointer}
@@ -2186,7 +2186,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v272</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v273</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -7998,18 +7998,17 @@ function scrubShow(svg, clientX, tipp) {
   /* Jeder neue Wert unter dem Finger tickt einmal */
   scrubSel = p[0]; haptik('wahl');
 }
-/* Schlafphasen ablesen (v258, seine Wahl B, sein Wort 10.12.: „sieht noch zu billig aus und unfertig“): hinter dem Stück eine zarte Spalte in der Farbe der Phase, das Stück leuchtet,
-   die übrigen treten nur leicht zurück; darüber ohne Schild Phase, Dauer und leise die Uhrzeit */
+/* Schlafphasen ablesen (v258, seine Wahl B, sein Wort 10.12.: „sieht noch zu billig aus und unfertig“): das Stück leuchtet, die übrigen treten zurück; darüber ohne Schild Phase, Dauer
+   und leise die Uhrzeit. Seit v273 (sein Wort 12.12.: „Abtrennung haarscharf“, „mach es doch so wie bei Apple“) statt der Spalte hinter dem Stück eine Haarlinie durch seine Mitte wie in Health */
 function phScrub(svg, g, p, vb) {
   const neu = !g, teil = String(p[2]).split(' · '), ph = Math.max(0, PH.indexOf(teil[1]));
-  if (neu) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'g-scrub g-ph sofort'); g.innerHTML = '<rect class="ph-col" rx="1" y="13" height="' + (vb.height - 38) + '"/><text text-anchor="middle" y="11"></text>'; svg.insertBefore(g, svg.firstChild); }   // zuerst: die Spalte liegt hinter den Stücken (Prüfung v259)
+  if (neu) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'g-scrub g-ph sofort'); g.innerHTML = '<line class="ph-lin" y1="15" y2="' + (vb.height - 25) + '"/><text text-anchor="middle" y="11"></text>'; svg.insertBefore(g, svg.firstChild); }   // zuerst: die Spalte liegt hinter den Stücken (Prüfung v259)
   let sel = null; svg.querySelectorAll('[data-bx]').forEach(b => { const an = Math.abs(+b.dataset.bx - p[0]) < 0.15 && +b.getAttribute('y') + 6 === p[1] && !sel; if (an) sel = b; b.classList.toggle('sel', an); });
   svg.classList.add('wahl'); svg.style.setProperty('--sf', 'var(--ph' + ph + ')');
-  const t = g.querySelector('text'), col = g.querySelector('rect'), bx = sel ? +sel.getAttribute('x') : p[0], bw = sel ? +sel.getAttribute('width') : 0, cw = Math.max(2, bw);   // v273 (sein Bild 12.12.: „Abtrennung haarscharf“): Spalte genau so breit wie das Stück, bis v272 3 Punkte je Seite darüber
+  const t = g.querySelector('text'), lin = g.querySelector('line'), bx = sel ? +sel.getAttribute('x') : p[0], bw = sel ? +sel.getAttribute('width') : 0;
   t.innerHTML = '<tspan class="pn">' + esc(teil[1] || '') + '</tspan><tspan class="pd" dx="5">' + esc(teil[2] || '') + '</tspan><tspan class="pz" dx="6">' + esc(teil[0]) + '</tspan>';
   const tw = t.getBBox().width;
-  col.setAttribute('x', -cw / 2); col.setAttribute('width', cw);
-  col.style.transform = 'translate(' + (bx + bw / 2) + 'px,0)'; t.style.transform = 'translate(' + clamp(bx + bw / 2, tw / 2 + 1, vb.width - 12 - tw / 2) + 'px,0)';
+  lin.style.transform = 'translate(' + (bx + bw / 2) + 'px,0)'; t.style.transform = 'translate(' + clamp(bx + bw / 2, tw / 2 + 1, vb.width - 12 - tw / 2) + 'px,0)';
   if (neu) { void g.getBoundingClientRect(); g.classList.remove('sofort'); }
 }
 /* Deckender Grund unter einem Element: die Hintergründe der Vorfahren übereinandergelegt, bis einer deckt (sonst der Seitengrund). So verschwindet das Schild im Grund der Karte und deckt nur das Gitter ab. */
