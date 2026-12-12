@@ -1,5 +1,5 @@
 // Korrekturen aus dem Audit vom 5.12.2026: je Fund der Fall, an dem er auftrat
-const { oeffnen, tag, gespeichert, bereich, pruefer, lauf } = require('./lib');
+const { oeffnen, tag, gespeichert, bereich, ebene, pruefer, lauf } = require('./lib');
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 const bereit = p => p.waitForFunction(() => (window.__post || []).some(o => o.art === 'bereit'), null, { timeout: 10000 });   // erst wenn die App ihre Hülle kennt, sonst geht info() verloren
 const einlesen = (p, datei, name = 's.json', typ = 'application/json') => p.setInputFiles('#bk-file', { name, mimeType: typ, buffer: Buffer.from(typeof datei === 'string' ? datei : JSON.stringify(datei)) }).then(() => p.waitForTimeout(300));
@@ -11,7 +11,7 @@ lauf(async () => {
   const ym = tag(0).slice(0, 7), MY = { [ym.slice(0, 4)]: { tx: { k: { d: tag(0), a: 1234, k: 'out', c: 'essen', n: 'Rewe', t: 1 } } } };
   const a = await oeffnen({ daten: { S: { routines: [] }, LY: {}, MY, E: { diskret: 1 } } }), ap = a.page;
   await bereich(ap, 'haushalt');
-  if (!(await ap.$('#v-haushalt [data-m="tx"][data-id="k"]'))) await ap.click('#v-haushalt [data-fold="ausgaben"]');
+  await ebene(ap, 'aus');
   await ap.click('#v-haushalt [data-m="tx"][data-id="k"]'); await ap.waitForTimeout(150);
   P.ok('Beträge verborgen: Feld zeigt 12,34 statt „•••“', (await ap.inputValue('#m-amt')) === '12,34', await ap.inputValue('#m-amt'));
   await ap.click('#m-save'); await ap.waitForTimeout(150);

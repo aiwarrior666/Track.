@@ -40,6 +40,8 @@ async function oeffnen(o = {}) {
 }
 const text = (page, sel) => page.evaluate(q => [...document.querySelectorAll(q)].map(e => e.innerText.replace(/\s+/g, ' ').trim()).join(' | '), sel);
 const bereich = (page, name) => page.click('.tab[data-view="' + name + '"]');
+/* Finanzen in Ebenen (v271): auf die erste Seite ('') oder in die zweite Ebene 'aus', 'ein', 'fix' */
+const ebene = async (page, v) => { const ist = await page.$eval('#v-haushalt', e => e.dataset.eb || ''); if (ist === v) return; if (ist) await page.click('#v-haushalt .eb-zur'); if (v) await page.click('#v-haushalt [data-m="eb"][data-v="' + v + '"]'); };
 const gespeichert = page => page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1') || '{}'));
 const blaetterZu = page => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
 /* Zahl im Blatt „Zahl wählen“ (Gewicht, Wiederholungen, Ziel im laufenden Training): Knopf antippen, Ziffern über die Tastatur des Rechners, Enter übernimmt */
@@ -101,4 +103,4 @@ function pruefer(name) {
 /* Fängt Abbrüche ab (z. B. Knopf nicht gefunden), damit der Test eine lesbare Meldung liefert */
 function lauf(fn) { fn().catch(e => { console.log('  ABBRUCH ' + String(e.message).split('\n')[0]); process.exit(1); }); }
 
-module.exports = { APP, REIHEN, tag, monat, zahl, pad, oeffnen, text, bereich, gespeichert, blaetterZu, zahlWahl, einstellungen, einstSeite, einstZeilen, nachOben, nachUnten, wischen, pruefer, lauf };
+module.exports = { APP, REIHEN, tag, monat, zahl, pad, oeffnen, text, bereich, ebene, gespeichert, blaetterZu, zahlWahl, einstellungen, einstSeite, einstZeilen, nachOben, nachUnten, wischen, pruefer, lauf };

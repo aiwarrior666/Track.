@@ -516,9 +516,12 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .kv-go b svg{width:13px;height:13px;color:var(--muted);opacity:.6;flex:none}
 .a-sq{margin-top:22px}
 .a-sq .kv>span:first-child{color:var(--muted)}
-.eb-zur{display:inline-flex;align-items:center;gap:2px;margin:2px 0 6px -4px;padding:6px 4px;border:0;background:none;color:var(--accent);font:inherit;font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.eb-zur{display:inline-flex;align-items:center;gap:2px;margin:2px 0 6px;padding:6px 0;border:0;background:none;color:var(--accent);font:inherit;font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .eb-zur svg{width:18px;height:18px}
 .eb-zur:active{opacity:.5}
+.k-fort{margin-top:14px}
+.k-fort .kv>span:first-child{color:var(--ink)}
+.k-ath-p{fill:var(--gold);stroke:var(--bg);stroke-width:1.5}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:20px;background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 .pf-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
@@ -2329,6 +2332,7 @@ const tArt = () => E.cArt === 'is' ? 'is' : 'z2';
 const tMetricN = () => tArt() === 'is' ? E.cMetI || 'pace' : E.cMet || 'eff';   // seit v154 gemerkt (E.cMet)
 let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} }, wp: {} };   // Planer: Notizen, Arbeit, Uni, Pflichten (bis v260), Wochenplan (v261); Aufbau siehe normN()
 let K = { ex: {}, log: {}, plans: {}, meta: {}, live: null };               // Kraft: Übungen { id: { n } } und Sätze { Datum: { id: [[kg, Wdh], ...] } }
+let kEb = '';   // Gym: zweite Ebene 'fort' (Fortschritt je Einheit, v271), leer = Gym-Seite
 let tSub = 'kraft', hMode = 'day', hWeek = '', hMonth = '';
 /* Einstellungen der App (v110, sein „übernimm alle Einstellungen-Änderungen“ zu meiner Liste): start = Bereich, mit dem die App öffnet (fehlt = Heute),
    aus = Zeilen der Übersicht auf Heute, die er nicht sehen will ({ gewicht: 1, … }). Was nur das Training betrifft, steht in K (emp, res). */
@@ -3147,7 +3151,7 @@ function renderMoney() {
   }
   if (mMode === 'year') mEb = '';
   el.innerHTML = mEb ? monthEbene(curYM) : kopf(seg) + (mMode === 'year' ? yearHTML(curYM) : monthHTML(curYM));
-  el.classList.toggle('ebene', !!mEb);
+  el.classList.toggle('ebene', !!mEb); el.dataset.eb = mEb;
   if (ebRein && !ruhig() && el.animate) el.animate([{ opacity: 0, transform: 'translateX(' + (mEb ? 24 : -24) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   ebRein = false;
 }
@@ -3734,6 +3738,7 @@ function renderTraining() {
   if (!istAn(tSub)) tSub = tSub === 'kraft' ? 'cardio' : 'kraft';
   paintArt();
   const subs = !istAn('kraft') || !istAn('cardio') ? '' : '<div class="subtabs" role="group" aria-label="Trainingsart">' + [['kraft', 'Gym'], ['cardio', 'Cardio']].map(s => '<button type="button" data-t="sub" data-v="' + s[0] + '" aria-pressed="' + (tSub === s[0]) + '">' + s[1] + '</button>').join('') + '</div>';
+  if (tSub === 'kraft' && kEb && !kLeer()) { el.innerHTML = kEbeneHTML(); return; }
   if (tSub === 'kraft') { el.innerHTML = '<div class="card-head">' + subs + (kLeer() ? '' : segT()) + '</div>' + kraftHTML(curYM); return; }
   const alle = tRuns(), art = tArt(), all = alle.filter(r => r.a === art), ohne = alle.filter(r => !r.a).length;
   if (!alle.length) {
@@ -4249,6 +4254,53 @@ function kTiles(s, pre) {
   };
   return '<div class="figs on-bg">' + kzWahl().map(tile).join('') + '</div>';
 }
+/* Fortschritt je Einheit seit Beginn (v271, sein Wort 12.12.: „zeig auf Statistik die Verbesserung von Einheit zu Einheit von Beginn meines Trainings an, also quasi Niveau, aber für jedes Training“).
+   Je Übung einer Einheit ihr Wert (einWert: Schnitt des e1RM der Sätze, ohne Gewicht der Wiederholungen) gegen ihr letztes Mal derselben Art; die Einheit = geometrisches Mittel dieser
+   Verhältnisse; aneinandergereiht ab 100 % bei der ersten Einheit. Je Übung kürzt sich die Kette (v2/v1 · v3/v2 … = jetzt/erstes Mal), so häuft sich das Rauschen einzelner Tage nicht.
+   Rückgabe [{ d, k Stand (1 = Beginn), f Veränderung zur Einheit davor oder null, n Übungen im Vergleich }] in der Reihenfolge der Tage. */
+function kEinheitReihe() {
+  const ds = kDates(), letzt = {}, wert = {}, out = []; let k = 1;
+  Object.keys(K.ex || {}).forEach(id => { kHist(id).forEach(x => { const q = einWert(x); if (q) (wert[x.d] = wert[x.d] || {})[id] = q; }); });
+  ds.forEach(d => {
+    const w = wert[d] || {}, l = [];
+    Object.keys(w).forEach(id => { const a = letzt[id], q = w[id]; if (a && a.w === q.w && a.v > 0 && q.v > 0) l.push(Math.log(q.v / a.v)); letzt[id] = q; });
+    const f = l.length ? Math.exp(l.reduce((s, x) => s + x, 0) / l.length) : null;
+    if (f) k *= f;
+    if (Object.keys(w).length) out.push({ d, k, f: f && f - 1, n: l.length });
+  });
+  return out;
+}
+/* Kurve dazu, randlos wie Gewicht und Finanzen; Wert nur beim Ablesen (Tag, Einheit, Stand, Veränderung zur Einheit davor) */
+function kEinSVG(r, gold) {
+  if (r.length < 2) return '';
+  const VW = 360, VH = 120, T0 = 10, B = 8, vs = r.map(q => q.k), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, 0.02), f = x => x.toFixed(1);
+  const X = i => 6 + i / (r.length - 1) * (VW - 12), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
+  const pts = r.map((q, i) => [X(i), Y(q.k)]), line = kurve(pts);
+  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Fortschritt je Einheit"' + scrubAttr(r.map((q, i) => [pts[i][0], pts[i][1], kEinLab(q)])) + '>' +
+    '<path class="g-area" d="' + line + ' L' + f(X(r.length - 1)) + ' ' + VH + ' L' + f(X(0)) + ' ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + (gold ? kEinGold(r, pts) : gEnd(line)) + '</svg>';
+}
+function kEinGold(r, pts) { let hoch = 0, o = ''; r.forEach((q, i) => { if (q.k > hoch + 1e-9) { hoch = q.k; if (i) o += '<circle class="k-ath-p" cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="3"/>'; } }); return o; }
+
+/* Balken je Einheit: Veränderung zur Einheit davor, grün mehr, rot weniger (Variante B, nur bis zu seiner Wahl) */
+function kEinBars(r) {
+  const q = r.filter(x => x.f != null); if (q.length < 2) return '';
+  const VW = 360, VH = 120, m = Math.max(0.01, ...q.map(x => Math.abs(x.f))), mid = VH / 2, slot = (VW - 8) / q.length, bw = Math.max(2, Math.min(14, slot * 0.62));
+  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Veränderung je Einheit"' + scrubAttr(q.map((x, i) => [4 + slot * (i + 0.5), x.f >= 0 ? mid - x.f / m * (mid - 6) : mid, kEinLab(x)]), 'balken') + '><line class="g-zero" x1="0" x2="' + VW + '" y1="' + mid + '" y2="' + mid + '"/>';
+  q.forEach((x, i) => { const hgt = Math.max(1.5, Math.abs(x.f) / m * (mid - 6)), cx = 4 + slot * (i + 0.5); s += balken((x.f < 0 ? 'g-neg' : 'g-pos k-up') + ' jetzt', cx - bw / 2, x.f < 0 ? mid : mid - hgt, bw, hgt, x.f < 0); });
+  return s + '</svg>';
+}
+const kEinLab = q => { const t = parseKey(q.d), m = (K.meta || {})[q.d], n = m && (planName(m.plan) || m.n); return t.getDate() + '. ' + MONTHS[t.getMonth()].slice(0, 3) + (q.d.slice(0, 4) !== todayKey().slice(0, 4) ? ' ' + q.d.slice(2, 4) : '') + (n ? ' ' + n : '') + ' · ' + kg(q.k * 100) + ' %' + (q.f != null ? ' (' + (q.f >= 0 ? '+' : '−') + kg(Math.abs(q.f * 100), 1) + ' %)' : ''); };
+/* Zweite Ebene „Fortschritt“ (v271): zurück zu Gym, groß der Stand seit Beginn, die Kurve, darunter jede Einheit mit ihrer Veränderung, neueste oben */
+function kEbeneHTML() {
+  const r = kEinheitReihe(), z = r[r.length - 1], g = z ? z.k - 1 : 0, V = window.GV || 'a', erst = r[0];
+  let h = '<button type="button" class="eb-zur" data-k="eb" data-v="">' + CHEV(-1) + 'Gym</button>';
+  h += '<section class="hero w-hero"><p class="date">Fortschritt seit Beginn</p><h1><span class="num">' + (g >= 0 ? '+' : '−') + kg(Math.abs(g * 100), 1) + '</span><span class="unit">%</span></h1>' +
+    (erst ? '<p class="sub">' + r.length + ' Einheiten seit ' + DF_LONG.format(parseKey(erst.d)) + '</p>' : '') + '</section>';
+  h += '<div class="a-graph w-graph k-fort-g">' + (V === 'b' ? kEinBars(r) : kEinSVG(r, V === 'c')) + '</div>';
+  h += secHTML('Einheiten') + '<ul class="entries">' + r.slice().reverse().map(q => { const m = (K.meta || {})[q.d], n = m && (planName(m.plan) || m.n);
+    return '<li><button type="button" class="two" data-k="day" data-d="' + q.d + '"><span class="l"><span>' + esc(n || 'Einheit') + '</span><small>' + dRow(q.d) + '</small></span><b class="' + (q.f == null ? 'dim' : q.f > 0.0005 ? 'up' : q.f < -0.0005 ? 'down' : 'dim') + '">' + (q.f == null ? 'Beginn' : (q.f >= 0 ? '+' : '−') + kg(Math.abs(q.f * 100), 1) + ' %') + '</b></button></li>'; }).join('') + '</ul>';
+  return h;
+}
 /* Erklärung hinter dem „i“ an „Verbesserung“, in Klartext (v102, seine Frage vom 24.11.: „was bedeutet die Jahres- und Monatsverbesserung? zu letztem Jahr und Monat?“).
    pre = 'JJJJ' oder 'JJJJ-MM'. Gerechnet wird wie in kPeriod() (seit v202 nach Monatswerten, exMonate). */
 const kNote = (s, pre) => s.p ? '<p class="note" id="info-k-imp" hidden>Verbesserung: ' + (pre.length === 4
@@ -4379,6 +4431,9 @@ function kraftHTML(curYM) {
     : kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + ': ' + dates.filter(d => d.slice(0, 7) === prevYM).length));
   /* Im laufenden Monat (seit v177 wie Finanzen, Cardio und Arbeit über vglSub()) der Vormonat bis zum selben Tag: Am Monatsanfang stand sonst „0“ gegen den ganzen Vormonat */
   if (s.n) h += kTiles(s, tYM) + kNote(s, tYM) + kTempoNote(s) + kKjkNote(tYM);
+  /* Fortschritt seit Beginn (v271): eine Zeile, die Kurve und die Einheiten stehen in der zweiten Ebene */
+  const fr = kEinheitReihe();
+  if (fr.length >= 2) { const g = fr[fr.length - 1].k - 1; h += '<div class="card a-liste k-fort"><button type="button" class="kv kv-go" data-k="eb" data-v="fort"><span>Fortschritt seit Beginn</span><b class="' + (g > 0.0005 ? 'up' : g < -0.0005 ? 'down' : '') + '">' + (g >= 0 ? '+' : '−') + kg(Math.abs(g * 100), 1) + ' %' + CHEV(1) + '</b></button></div>'; }
   /* Pläne in einer Karte, in ihrer Reihenfolge, jeder mit einem Ring: in der laufenden Runde erledigt grün mit Haken, übersprungen grau mit dem Zeichen dafür, als Nächstes dran blau mit seinem Platz,
      die übrigen grau mit ihrem Platz. Nur der Plan, der dran ist, trägt rechts den Knopf zum Überspringen (v93): So bleibt die Reihenfolge der Runde eindeutig.
      Jeder lässt sich antippen und starten. Bis v89 trug der nächste eine voll blaue Scheibe mit Play-Zeichen (ihm zu billig, 24.11.). */
@@ -4415,6 +4470,7 @@ $('#v-training').addEventListener('click', e => {
   else if (a === 'start') startPlan(t.dataset.id);
   else if (a === 'skip') { const q = { aus: {} }, d = todayKey(); q.aus[d] = {}; q.aus[d][t.dataset.id] = 1; kdoc.patch(q); renderTraining(); }
   else if (a === 'live') openL();
+  else if (a === 'eb') { kEb = t.dataset.v; $('#scroll').scrollTop = 0; renderTraining(); if (!ruhig() && $('#v-training').animate) $('#v-training').animate([{ opacity: 0, transform: 'translateX(' + (kEb ? 24 : -24) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
   else if (a === 'plan') openP(t.dataset.id || null);
   else if (a === 'ordnen') openO();
 });
