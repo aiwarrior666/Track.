@@ -511,6 +511,14 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-liste .kv b.neg{color:var(--danger)}
 .a-liste .kv .delta{grid-column:2;text-align:right;font-size:12.5px}
 .a-liste .dot{width:7px;height:7px;border-radius:50%;flex:none}
+/* Ebenen in Finanzen (v271): Zeile mit Pfeil öffnet die zweite Ebene; Sparquote schlicht mit Abstand darunter; „‹ Finanzen“ führt zurück */
+.a-liste .kv-go b{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.kv-go b svg{width:13px;height:13px;color:var(--muted);opacity:.6;flex:none}
+.a-sq{margin-top:22px}
+.a-sq .kv>span:first-child{color:var(--muted)}
+.eb-zur{display:inline-flex;align-items:center;gap:2px;margin:2px 0 6px -4px;padding:6px 4px;border:0;background:none;color:var(--accent);font:inherit;font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.eb-zur svg{width:18px;height:18px}
+.eb-zur:active{opacity:.5}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:20px;background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 .pf-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
@@ -2308,7 +2316,8 @@ let W = { goal: null, goalFrom: null, entries: {} };   // Gewicht: Ziel + { Datu
 let view = 'routinen', wRange = '28';
 let MF = { fixed: {} };                    // Haushalt: feste Posten { id: {...} }
 let MY = {};                               // Haushalt: Jahr -> { tx: { id: {...} } }
-let mMode = 'month', mYM = '', mYear = 0, mNow = '';   // mNow: der laufende Monat beim letzten Zeichnen
+let mMode = 'month', mYM = '', mYear = 0, mNow = '', mEb = '';
+let ebRein = false;   // nächstes Zeichnen fährt die Ebene ein   // mEb: zweite Ebene im Monat ('aus', 'ein', 'fix'; leer = erste Seite)   // mNow: der laufende Monat beim letzten Zeichnen
 const VIEWS = ['heute', 'routinen', 'gewicht', 'haushalt', 'training'];
 let T = { runs: {}, hk: {}, vo: {}, kp: {}, wr: {} };              // Training/Cardio: { id: { d, m (Meter), s (Sekunden), hr } }, hk siehe normT()
 let tMode = 'month', tYM = '', tYear = 0;
@@ -3032,22 +3041,38 @@ function monthHTML(curYM) {
   }
   let h = navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
   h += heroM('Ausgegeben im ' + name, s.flex, sub).replace('</section>', vgl + '</section>');
+  /* Ebenen (v271, sein Wort 12.12.: „Einnahmen, Ausgaben, Fixkosten, Absatz, darunter minimalistisch Sparquote; Fixkosten, Einnahmen, Ausgaben erst beim Tipp darauf (2. Layer)“;
+     dazu „die Ansicht wie jetzt mit dem grünen Punkt“ und „die Ausgabenliste mit Budget genauso erstmal als 2. Ebene“): die erste Seite zeigt nur noch die drei Summen,
+     jede Zeile öffnet ihre Ebene (monthEbene). Klappzeilen und „Flexible Kosten“ stehen seitdem dort. */
+  const geh = (dot, label, val, v) => '<button type="button" class="kv kv-go" data-m="eb" data-v="' + v + '" aria-label="' + label + ' ' + val + ', öffnen"><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b>' + val + CHEV(1) + '</b></button>';
   h += '<div class="mlauf"><div class="a-graph">' + flexSVG(mYM, curYM, s) + '</div><div class="card a-liste">' +
-    aZeile('var(--good)', 'Einnahmen', eur0(s.inc) + ' €') + aZeile('var(--mid)', 'Fixkosten', eur0(s.fix) + ' €') +
-    aZeile('var(--c-money)', s.bal < 0 ? 'Minus' : 'Übrig', minus(s.bal) + eur0(s.bal) + ' €', s.bal < 0 ? 'neg' : '') +
-    rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote').replace('<div class="kv"><span>', '<div class="kv"><span><i class="dot" style="background:transparent"></i>') + '</div></div>';
+    geh('var(--good)', 'Einnahmen', eur0(s.inc) + ' €', 'ein') + geh('var(--c-money)', 'Ausgaben', eur0(s.flex) + ' €', 'aus') + geh('var(--mid)', 'Fixkosten', eur0(s.fix) + ' €', 'fix') + '</div>' +
+    (s.inc > 0 ? '<div class="a-liste a-sq">' + rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote') + '</div>' : '') + '</div>';
   h += DUO;
-
-  /* Kernblock: wohin das Geld im Monat geht, mit Budgets. Alles Weitere ist je eine eingeklappte Zeile mit Anzahl. */
-  const tx = txIn(mYM).filter(x => x.t.k !== 'in'), bud = MF.budgets || {}, hasCats = s.flex > 0 || live(bud);
-  if (hasCats) h += secHTML('Flexible Kosten', '', secAct('data-m="budget"', 'Budget')) + catsHTML(s.cats, bud, mYM);
-  const one = txIn(mYM).filter(x => x.t.k === 'in'), fxIn = fixedIn(mYM).filter(x => x.f.kind === 'in').sort((a, b) => b.f.amount - a.f.amount);
-  const fx = fixedIn(mYM).filter(x => x.f.kind === 'fix').sort((a, b) => b.f.amount - a.f.amount), fixYear = fx.reduce((t, x) => t + x.f.amount * 12 / x.f.every, 0);
-  h += '<div class="folds">' + (hasCats ? '' : addFoldHTML('data-m="budget"', 'Budgets')) +
-    (tx.length ? foldHTML('ausgaben', 'Ausgaben', '', tx.length, tx.map(txRow).join('')) : '') +
-    (one.length || fxIn.length ? foldHTML('einnahmen', 'Einnahmen', '', one.length + fxIn.length, one.map(incomeRow).join('') + fxIn.map(fixedRow).join('') + actRow('data-m="newin"', 'Feste Einnahme', true)) : addFoldHTML('data-m="newin"', 'Feste Einnahmen')) +
-    (fx.length ? foldHTML('fixkosten', 'Fixkosten', fo.fixkosten ? eur0(fixYear) + ' € im Jahr' : '', fx.length, fx.map(fixedRow).join('') + actRow('data-m="newfix"', 'Fixkosten', true)) : addFoldHTML('data-m="newfix"', 'Fixkosten')) + '</div>';
   return h;
+}
+
+/* Zweite Ebene eines Monats (v271): oben zurück, darunter der Monat zum Blättern und die Summe; dann, was bis v270 unten eingeklappt stand.
+   Ausgaben: Kategorien mit Budget wie bisher („genauso erstmal“), darunter alle Ausgaben, neueste oben. Einnahmen: einmalige und feste. Fixkosten: Liste mit Jahressumme. */
+const EB_NAME = { aus: 'Ausgaben', ein: 'Einnahmen', fix: 'Fixkosten' };
+function monthEbene(curYM) {
+  const s = mSum(mYM), name = MONTHS[+mYM.slice(5) - 1];
+  let h = '<button type="button" class="eb-zur" data-m="eb" data-v="">' + CHEV(-1) + 'Finanzen</button>' + navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
+  if (mEb === 'aus') {
+    const tx = txIn(mYM).filter(x => x.t.k !== 'in'), bud = MF.budgets || {};
+    h += heroM('Ausgaben im ' + name, s.flex, '');
+    h += secHTML('Budget', '', secAct('data-m="budget"', 'Budget')) + (s.flex > 0 || live(bud) ? catsHTML(s.cats, bud, mYM) : '<p class="note">Noch kein Budget. Mit „Budget“ legst du fest, wie viel du je Kategorie im Monat ausgeben willst.</p>');
+    h += secHTML('Alle Ausgaben', tx.length ? String(tx.length) : '') + (tx.length ? '<ul class="entries">' + tx.map(txRow).join('') + '</ul>' : '<p class="note">Im ' + name + ' noch keine Ausgaben.</p>');
+  } else if (mEb === 'ein') {
+    const one = txIn(mYM).filter(x => x.t.k === 'in'), fxIn = fixedIn(mYM).filter(x => x.f.kind === 'in').sort((a, b) => b.f.amount - a.f.amount);
+    h += heroM('Einnahmen im ' + name, s.inc, '');
+    h += '<ul class="entries">' + one.map(incomeRow).join('') + fxIn.map(fixedRow).join('') + actRow('data-m="newin"', 'Feste Einnahme', true) + '</ul>';
+  } else {
+    const fx = fixedIn(mYM).filter(x => x.f.kind === 'fix').sort((a, b) => b.f.amount - a.f.amount), fixYear = fx.reduce((t, x) => t + x.f.amount * 12 / x.f.every, 0);
+    h += heroM('Fixkosten im ' + name, s.fix, fx.length ? eur0(fixYear) + ' € im Jahr' : '');
+    h += '<ul class="entries">' + fx.map(fixedRow).join('') + actRow('data-m="newfix"', 'Fixkosten', true) + '</ul>';
+  }
+  return h + DUO;
 }
 
 function yearSVG(ms, hl) {
@@ -3120,7 +3145,11 @@ function renderMoney() {
       '<button type="button" class="ghost center" data-m="newin">Feste Einnahme hinzufügen</button>');
     return;
   }
-  el.innerHTML = kopf(seg) + (mMode === 'year' ? yearHTML(curYM) : monthHTML(curYM));
+  if (mMode === 'year') mEb = '';
+  el.innerHTML = mEb ? monthEbene(curYM) : kopf(seg) + (mMode === 'year' ? yearHTML(curYM) : monthHTML(curYM));
+  el.classList.toggle('ebene', !!mEb);
+  if (ebRein && !ruhig() && el.animate) el.animate([{ opacity: 0, transform: 'translateX(' + (mEb ? 24 : -24) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  ebRein = false;
 }
 
 $('#v-haushalt').addEventListener('click', e => {
@@ -3133,7 +3162,8 @@ $('#v-haushalt').addEventListener('click', e => {
   if (a === 'income') return openM('tx', null, 'in');
   if (a === 'budget') return openM('budget', t.dataset.c || null);
   if (a === 'fixed') return openM('fixed', t.dataset.id);
-  if (a === 'mode') { mMode = t.dataset.v; if (mMode === 'year') mYear = +mYM.slice(0, 4); }
+  if (a === 'eb') { mEb = t.dataset.v; $('#scroll').scrollTop = 0; ebRein = true; }   // in die zweite Ebene und zurück
+  else if (a === 'mode') { mMode = t.dataset.v; if (mMode === 'year') mYear = +mYM.slice(0, 4); }
   else if (a === 'goto') { mYM = t.dataset.ym; mMode = 'month'; $('#scroll').scrollTop = 0; }
   else if (a === 'prev' || a === 'next') {
     const d = a === 'prev' ? -1 : 1;
@@ -7693,7 +7723,8 @@ function show(v, user) {
     try { if (location.hash.slice(1) !== view) location.hash = view; } catch (e) {}
   }
 }
-document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) show(b.dataset.view, true); });
+/* Tipp auf den Reiter, in dem man schon ist: aus einer zweiten Ebene zurück auf die erste Seite (wie in iOS) */
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; if (b.dataset.view === view && view === 'haushalt' && mEb) { mEb = ''; ebRein = true; renderMoney(); } show(b.dataset.view, true); });
 /* Linse ziehen (Entwurf „Aurora“, wie die Leiste in iOS 26): Finger auf die Leiste legen und seitlich ziehen, die Linse folgt dem Finger; beim Loslassen öffnet der Bereich unter ihr
    (über denselben Weg wie ein Tipp). Ein Tipp ohne Zug bleibt ein Tipp. Verlässt der Finger die Leiste weit nach oben oder bricht die Berührung ab, gleitet die Linse zurück. */
 (function () {

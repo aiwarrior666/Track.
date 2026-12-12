@@ -20,7 +20,7 @@
 
 ## Paket 12.12. (in Arbeit auf dem Zweig, seine Nachricht mit drei Bildschirmfotos)
 - Schon gebaut (Zweig): Oberfläche „Biologisches Alter“ statt „Track.-Alter“ (interne Namen bleiben); Heute → Gewicht öffnet direkt Gewicht (`gSub`), nicht die Nacht; Buchungen nach Tag und Zeitpunkt des Eintragens, neueste oben (`txIn`); Gym-Seite wieder wie v268 (sein Wort „Training mochte ich vorher lieber“; Karte `.a-kpi`, Gold und Kurve `kNivSVG` weg, `tests/gym.js` aus f3aef79).
-- Finanzen in Ebenen (sein Wort): oben Einnahmen, Ausgaben, Fixkosten, Absatz, darunter schlicht die Sparquote; Tipp auf eine Zeile = zweite Ebene (Ausgaben mit Kategorien/Budgets und Liste nach Tag, neueste oben; Einnahmen; Fixkosten); die Klappzeilen unten und „Flexible Kosten“ fallen weg; ein Plus statt der Knöpfe Ausgabe/Einnahme. Drei Varianten gezeigt (`fin2/fin-abc.png`: A Karte mit Pfeilen, Plus schwebt; B drei Spalten, Plus oben neben dem Zahnrad; C Liste ohne Karte, Plus aus Glas neben der Leiste; dazu die zweite Ebene). Seine Wahl steht aus.
+- Finanzen in Ebenen (sein Wort, dann zu den Varianten: „Ansicht wie jetzt mit dem grünen Punkt usw. und die Ausgabenliste mit Budget mit Indigo und Farbverlauf, genauso erstmal als 2. Ebene“): gebaut auf dem Zweig. Erste Seite: Zahl, Lauf, Karte Einnahmen (grün), Ausgaben (orange), Fixkosten (grau) mit Pfeil, darunter mit Abstand die Sparquote; Tipp = zweite Ebene (`mEb`, `monthEbene`): „‹ Finanzen“, Monat zum Blättern, Summe; Ausgaben = Budget wie bisher (`catsHTML`) und alle Ausgaben, Einnahmen, Fixkosten mit Jahressumme. Tipp auf den Reiter Finanzen führt zurück. Plus statt der zwei Knöpfe: seine Wahl A/B/C (`fin2/fin-abc.png`) steht aus, bis dahin bleiben die Knöpfe.
 - Sparquote neu (sein Wort): „wie viel ich im Monat zurücklege, nicht wie viel übrig bleibt; das kann ich festlegen“. Frage an ihn: fester Betrag je Monat, der wie Fixkosten vom Übrigen abgeht (Empfehlung), oder Anteil der Einnahmen?
 - Plus und Ebenen auch in den anderen Bereichen (wo man etwas hinzufügt), sinnvoll prüfen.
 - Gym-Statistik: Verbesserung von Einheit zu Einheit seit Beginn („quasi Niveau, aber für jedes Training“); drei Varianten.
@@ -28,7 +28,7 @@
 - Alter: Live-Anzeige modernisieren, „simpel, aber einzigartig“, wie Apples Face-ID- oder Einrichtungs-Animation, passend zu Alter; drei Varianten.
 - Gesamtstatistik der wichtigen Marker (Gym-Verbesserung, VO2max, Laufeffizienz, …) für Training und Erholung, „vielleicht bei Training“: Ort mit ihm klären, drei Varianten.
 - Anpassen/Verschieben verbessern; Schrift, Größen und Farben aufeinander abstimmen (er: „ich weiß nur, was gut aussieht“); eigene Vorschläge.
-- Ruhepuls der Nacht: Apple Vitalzeichen 46, Track. 50. Ursache: `nh` (ios/App/Gesundheit.swift, `nachtwerte`) mittelt alle Pulsmessungen im ganzen Hauptschlaf-Block samt Wachphasen, jede Messung gleich (wach misst die Uhr öfter). Vorschlag: nur Kern/Tief/REM, nach Zeit gewichtet; braucht neue Installation.
+- Ruhepuls der Nacht: Apple Vitalzeichen 46, Track. 50, weil `nh` den ganzen Hauptschlaf samt Wachphasen mittelt. Seine Antwort 12.12.: „macht mehr Sinn, einfach Zeitpunkt Schlaf bis Zeitpunkt wach, Schnitt passt“ → bleibt so, nicht wieder vorschlagen.
 - Seine Frage, wie die Woche funktioniert: erklärt (Planung Sonntag/Montag mit Claude, `track-plan.woche`).
 
 ## Gesammelte Wünsche (nur gemerkt, nichts gebaut; auf sein Zeichen alles in einem Zug)
