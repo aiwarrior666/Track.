@@ -150,7 +150,9 @@ lauf(async () => {
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr, hv: [[t0, 40]], o2: [], rr: [], hz }); await page.waitForTimeout(80);
     await page.click('#v-gewicht .nw[data-v="nh"]'); await page.waitForTimeout(120);
     gleich('5760 Messungen: höchstens 300 Punkte in der Linie (dazu Anfang und Ende), keine roten Punkte durch die Zacken', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); return [s.querySelector('.g-trend').getAttribute('d').split(/[MC]/).length - 1 <= 302, s.querySelectorAll('.nk-a').length]; }), [true, 0]);
-    gleich('Min und Max aus allen Messungen, nicht aus den zusammengefassten Stücken', await page.$$eval('#ng-body .figs .fig', l => l.slice(1).map(f => f.innerText.replace(/\s+/g, ' '))), ['52/min Min', '70/min Max']);
+    /* Seit v276 (seine Wahl A) beim Puls statt „Min“ der tiefste 5-Minuten-Schnitt mit Uhrzeit: Die einzelne Messung 52 zählt nicht, die Zacken heben den Schnitt auf 54. Max weiter aus allen Messungen */
+    const fz = await page.$$eval('#ng-body .figs .fig', l => l.slice(1).map(f => f.innerText.replace(/\s+/g, ' ')));
+    p.ok('Puls: „Tiefster“ als 5-Minuten-Schnitt mit Uhrzeit, Max aus allen Messungen, Punkt auf der Kurve', /^54\/min Tiefster · \d\d:\d\d$/.test(fz[0]) && fz[1] === '70/min Max' && !!(await page.$('#ng-body .nk .nk-p')), JSON.stringify(fz));
     await page.click('#ng-close'); await page.waitForTimeout(400);
     await page.click('#v-gewicht .nw[data-v="nv"]'); await page.waitForTimeout(120);
     gleich('HRV-Blatt: Kurve aus den RMSSD-Messungen (Min 68, Max 72)', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['70ms Ø Nacht', '68ms Min', '72ms Max']);

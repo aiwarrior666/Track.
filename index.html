@@ -2196,7 +2196,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v275</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v276</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -8555,13 +8555,12 @@ function paintNacht() {
     const k = NK[tag], p = k && k !== 'lädt' && Array.isArray(k[w.c]) ? nDicht(k[w.c]) : null;
     if (p && p.length) {
       /* v244: Min und Max aus allen Messungen (nicht aus den zum Zeichnen zusammengefassten Stücken); „Tief“ hieße hier auch die Schlafphase */
-      const roh = k[w.c].map(q => q[1]), aus = nAus(w, p), tf = w.k === 'nh' && window.NT_ART ? nTief(k[w.c], x.na, x.nb) : null;   // bis zu seiner Wahl aus A/B/C nur in den Bildern
-      const hl = tf ? p.reduce((a, q, i) => Math.abs(q[0] - tf.t) < Math.abs(p[a][0] - tf.t) ? i : a, 0) : -1, art = window.NT_ART || 'a';
-      const mn = tf && art === 'a' ? fig(nZahl(w, tf.v), w.u, 'Tiefster · ' + nUhr(tf.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Min');
+      /* Ruhepuls (v276, seine Wahl A 12.12., „bevorzuge immer am cleansten“): statt „Min“ der tiefste Puls mit Uhrzeit (nTief) und ein Punkt auf der Kurve; nur Info, nicht in der Erholung */
+      const roh = k[w.c].map(q => q[1]), aus = nAus(w, p), tf = w.k === 'nh' ? nTief(k[w.c], x.na, x.nb) : null;
+      const hl = tf ? p.reduce((a, q, i) => Math.abs(q[0] - tf.t) < Math.abs(p[a][0] - tf.t) ? i : a, 0) : -1;
+      const mn = tf ? fig(nZahl(w, tf.v), w.u, 'Tiefster · ' + nUhr(tf.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Min');
       h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), b.m != null ? [b.lo, b.hi] : null, aus, w, nAchse(x.na, x.nb), hl, [x.na, x.nb]) + '</div>' +
         '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : 'Ø Nacht') + mn + fig(nZahl(w, roh.reduce((a, y) => Math.max(a, y), -Infinity)), w.u, 'Max') + '</div>' +
-        (tf && art === 'b' ? '<div class="figs">' + fig(nUhr(tf.t), '', 'Tiefster Puls') + fig(String(Math.round(tf.a * 100)), '%', 'der Nacht vorbei') + '</div>' : '') +
-        (tf && art === 'c' ? '<div class="figs">' + fig(tf.a < 1 / 3 ? 'früh' : tf.a < 2 / 3 ? 'mittig' : 'spät', '', 'Tiefster Puls · ' + nUhr(tf.t)) + '</div>' : '') +
         '';   // v245: ohne Erklärtext; ein Tipp auf einen roten Punkt zeigt Uhrzeit und Wert
     } else h += '<p class="note">' + (!HUELLE ? 'Die Kurve der Nacht kommt aus Health, in der iPhone-App.' : k === 'lädt' ? 'Kurve wird geladen …' : 'Für diese Nacht hat Health keine einzelnen Messungen.') + '</p>' +
       '<div class="figs">' + fig(z[0], z[1], 'Ø Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';

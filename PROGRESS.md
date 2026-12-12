@@ -15,14 +15,16 @@
 - Zweige: `main` ist der Standardzweig, eine neue Sitzung beginnt dort. Keine offenen Pull Requests oder Issues. Veröffentlichen nach `main` ist dauerhaft erlaubt.
 - Umgebung: seit 25.11. abends „Meine-App“ (persönlich, für dieses Repository; erlaubt zusätzlich gainsfire.app, gainsfire.com, gainsfire.help, apps.apple.com), vorher „Default“. `node tests/live.js` geht dort nicht (Pages-Adresse nicht erlaubt); Ersatz: der Lauf „pages build and deployment“ bei GitHub (`actions_list`). Für Codemagic müsste eine Umgebung neu angelegt werden (`IPHONE.md`, „Bau“); GitHub braucht das nicht. Die Suche im Netz (WebSearch) geht.
 
+## v276 (veröffentlicht 12.12.)
+- Blatt Ruhepuls: Kachel „Tiefster · Uhrzeit“ statt „Min“ (niedrigster 5-Minuten-Schnitt) und Punkt auf der Kurve; nur Info, nicht in der Erholung (seine Wahl A, „bevorzuge immer am cleansten“).
+
 ## v275 (veröffentlicht 12.12.)
 - Rand der Blätter (sein Bild: „immer noch nicht durchgehend“, Lücke neben dem Kopf auch mit Umriss aus v274): Das iPhone malt den Rand unter den festen Kopf. Kopf reicht jetzt bis an die Oberkante, zeichnet den Griff und den Rand dort selbst (Rundung 32); der Fuß (`.fuss`) ebenso bis an die Unterkante.
-- Tiefster Puls: Varianten bis zu seiner Wahl nur in den Bildern (`window.NT_ART`), live unverändert.
+- Tiefster Puls: Varianten bis zu seiner Wahl nur in den Bildern, live unverändert.
 
 ## v274 (veröffentlicht 12.12.)
 - Kalenderwoche ganz links (sein Wort: „auch wenn die Woche nicht 7 Tage hat“): leeres Feld mit der Nummer in Spalte 1 der ersten Reihe (`.cd-kw`); Test in `termine.js`.
 - Rand der Blätter als Umriss (`outline`, `--rand-l`) statt Schatten nach innen: Den übermalte der deckende Kopf aus v273 (sein Bild: Lücke links und rechts oben).
-- Tiefster Puls der Nacht nur als Info (sein Wort: „wo liegt der Puls, nicht in Bewertung“): `nTief` (niedrigster 5-Minuten-Schnitt, Uhrzeit, Anteil der Nacht), Punkt auf der Kurve im Blatt Ruhepuls; drei Varianten gezeigt (A Kachel „Tiefster · Uhrzeit“ statt Min, B eigene Zeile Uhrzeit und % der Nacht, C eigene Zeile früh/mittig/spät), Wahl offen, `window.NT_ART` nur für die Bilder, nach der Wahl entfernen.
 - Seine Frage, wie die Erholung rechnet: im Chat erklärt (Teile, Gewichte, Skala, Schwächen: nur eine Nacht statt 7-Tage-Trend, Schlaf gegen eigenen Schnitt statt Soll).
 
 ## v273 (veröffentlicht 12.12., iPhone-App bleibt 4.1)
@@ -122,6 +124,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 - Die Reihe „Speichern“ schlug am 24.11. einmal in einem vollen Lauf fehl („25-mal neu geladen“, 1 Abweichung) und danach nicht mehr. Kommt es wieder, die Abweichung ausgeben lassen: Seit v96 öffnet die App beim Laden mit laufendem Training das Vollbild.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
+- v276: Blatt Ruhepuls: Kachel „Tiefster · Uhrzeit“ und Punkt an der Stelle; passt die Uhrzeit zu deinem Gefühl (Alkohol, spätes Essen = spät)?
 - v275: Blätter (Tief, Ruhepuls, Training eintragen): Rand rundum ohne Lücke, auch neben dem Kopf, gescrollt und ungescrollt, hell und dunkel; Griff oben noch da?
 - v274: Kalender (Monat): Kalenderwoche immer ganz links, auch in der ersten Reihe eines Monats, der nicht am Montag beginnt; Blätter: Rand rundum ohne Lücke neben dem festen Kopf (hell und dunkel).
 - v273: Kachel Kraft im Gym = Zahl der Ebene; Blätter (z. B. REM) ohne dunklen Balken am Kopf, scharfe Kante, Linie erst beim Scrollen; „Training eintragen“: Fuß mit Speichern ohne Balken; Schlafphasen antippen: Haarlinie wie in Health; Erholungsring in Einzelfarben, ab 90 % Indigo, Wort farbig (hell lesbar?).

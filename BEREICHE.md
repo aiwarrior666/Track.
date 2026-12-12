@@ -231,6 +231,7 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
 ## Vorlieben mit Herleitung
 ### Kurzform (aus `CLAUDE.md` hierher verschoben, 01.12.2026; Allgemeines über ihn steht im Gedächtnis)
 - Schlaf kommt aus der Apple Watch, nicht aus Whoop (sein Wort 10.12.: „Whoop rechnet Schlaf auch deutlich anders, aber vertraue Apple Watch mehr“; Whoop zeigte in derselben Nacht viel mehr Tiefschlaf und Wachzeit). Seit v255 rechnet die Erholung nur noch mit Watch-Daten, ganz ohne Whoop.
+- Bei drei Varianten (12.12.2026, sein Wort „A, bevorzuge immer am cleansten“): die sauberste Variante als A zeigen und empfehlen, ohne Zusatzzeile, wenn eine bestehende Kachel die Info tragen kann (Beispiel: tiefster Puls mit Uhrzeit statt „Min“).
 - Möglichst immer clean (3.12.2026, sein Wort „möglichst immer clean halten, merk dir das“): Zeichen statt Wort, wo er es kennt (Rekord = goldener Pokal ohne Schrift, v203; vorher Prozent je Satz wieder entfernt, v202). Neue Angaben nur, wenn sie etwas sagen, das nicht schon Farbe oder Zeichen zeigen.
 - Look: dunkel, ruhig, ganz schwarz mit neutralem Grau (wie Alpha Progression), wenige farbige Akzente mit Bedeutung; klein und kompakt wirkt für ihn edler; Farbe = Bereich darf vorkommen.
 - Viel auf einen Blick, aber nichts zusammenquetschen: Vergleich in eigener Zeile unter dem Wert (`kvRow()`), Bedienreihen behalten ihre Luft, die Wochenleiste bleibt in jedem Bereich. Überall Plus/Minus zum Zeitraum davor, grün oder rot.
