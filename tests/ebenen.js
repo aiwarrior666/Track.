@@ -28,10 +28,10 @@ lauf(async () => {
     const hero = await text(page, '#an-body .hero');
     P.ok('Ebene: groß +5,0 %, Schnitt über 2 Übungen seit 1. Dezember', hero.includes('+5,0') && hero.includes('Schnitt über 2 Übungen · seit 1. Dezember 2026'), hero);
     const l = await page.$$eval('#an-body .entries li', l => l.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
-    P.ok('Ebene: jede Übung mit ihrer Kraft, stärkste oben (Bank +6,7 %, Rudern +3,3 %)', l.length === 2 && /^Bank.*\+6,7 %$/.test(l[0]) && /^Rudern.*\+3,3 %$/.test(l[1]), JSON.stringify(l));
+    P.ok('Ebene: nach Muskelgruppe (v279), Rücken vor Brust, jede Übung mit ihrer Kraft (Rudern +3,3 %, Bank +6,7 %)', l.length === 4 && l[0] === 'Rücken' && /^Rudern.*\+3,3 %$/.test(l[1]) && l[2] === 'Brust' && /^Bank.*\+6,7 %$/.test(l[3]), JSON.stringify(l));
     const pts = await page.$eval('#an-body .k-fort-g svg', s => JSON.parse(s.dataset.pts || '[]').map(q => q[2]));
     P.ok('Kurve: 3., 5., 8. und 12. Dezember, Wert nur beim Ablesen', pts.join() === '3. Dez · +5,0 %,5. Dez · +5,0 %,8. Dez · +5,0 %,12. Dez · +5,0 %' && !(await page.$('#an-body .k-fort-g svg text')), JSON.stringify(pts));
-    await page.click('#an-body .entries [data-k="ex"]'); await page.waitForTimeout(250);
+    await page.click('#an-body .entries [data-k="ex"][aria-label^="Bank"]'); await page.waitForTimeout(250);
     P.ok('Tipp auf eine Übung öffnet ihr Blatt: oben Kraft +6,7 %, Kacheln Kraft, Tempo, 1RM max', (await text(page, '#x-stats .fig')).includes('1RM max') && (await text(page, '#x-recap .figs .fig')).startsWith('+6,7 % Kraft'), await text(page, '#x-recap .figs .fig'));
     await page.evaluate(() => document.querySelector('#xsheet').close());
     await page.click('#an-close'); await page.waitForTimeout(200); await page.waitForTimeout(150);

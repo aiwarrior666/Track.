@@ -15,6 +15,10 @@
 - Zweige: `main` ist der Standardzweig, eine neue Sitzung beginnt dort. Keine offenen Pull Requests oder Issues. Veröffentlichen nach `main` ist dauerhaft erlaubt.
 - Umgebung: seit 25.11. abends „Meine-App“ (persönlich, für dieses Repository; erlaubt zusätzlich gainsfire.app, gainsfire.com, gainsfire.help, apps.apple.com), vorher „Default“. `node tests/live.js` geht dort nicht (Pages-Adresse nicht erlaubt); Ersatz: der Lauf „pages build and deployment“ bei GitHub (`actions_list`). Für Codemagic müsste eine Umgebung neu angelegt werden (`IPHONE.md`, „Bau“); GitHub braucht das nicht. Die Suche im Netz (WebSearch) geht.
 
+## v279 (veröffentlicht 12.12.)
+- Aufgeräumt (sein Wort: „sortiere die Übungen nach Muskelgruppe … in der Muskelgruppe jeweils nach Verbesserung. Und auch die Ausgaben sortieren“): Blatt Kraft nach Muskelgruppe (Rücken, Brust, Arme, Beine, Sonstige), darin größte Verbesserung oben; Blatt Ausgaben nach Kategorie (seine Wahl A: Reihenfolge wie die Budgetkarte, darin neueste oben, Kategorie nur als Überschrift).
+- Fehler behoben: „Ausgabe/Einnahme“ lagen ganz unten im Blatt über der Liste; jetzt fest am unteren Rand (`.fuss`) wie „Speichern“.
+
 ## v278 (veröffentlicht 12.12.)
 - Ein Weg zum Tiefergehen (sein Wort: „alles wie Schlaf oder der Rest, nicht alles wie Finanzen“): Finanzen (Ausgaben, Einnahmen, Fixkosten), Gym (Kraft) und Fortschritt (jeder Wert) öffnen als Blatt mit Titel und Kreuz wie Schlaf, nicht mehr als Ebene in der Seite. Monat blättern, Budget, Buchung ändern und „Ausgabe/Einnahme“ gehen im Blatt; eine Übung öffnet ihr Blatt darüber. „Rückgängig“ lässt dieses Blatt offen.
 - Erst falsch verstanden („1. apple regel“): kurz Gesundheit als Seite umgebaut, nicht veröffentlicht, zurückgenommen.
@@ -133,6 +137,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 - Die Reihe „Speichern“ schlug am 24.11. einmal in einem vollen Lauf fehl („25-mal neu geladen“, 1 Abweichung) und danach nicht mehr. Kommt es wieder, die Abweichung ausgeben lassen: Seit v96 öffnet die App beim Laden mit laufendem Training das Vollbild.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
+- v279: Kraft nach Muskelgruppe, Ausgaben nach Kategorie; ganz unten im Blatt Ausgaben liegen die Knöpfe nicht mehr über der letzten Buchung.
 - v278: Finanzen → Ausgaben/Einnahmen/Fixkosten, Gym → Kraft-Kachel, Training → Fortschritt → Wert öffnen als Blatt wie Schlaf; darin blättern, Buchung antippen, Budget, „Ausgabe“; Blatt nach unten wegziehen schließt.
 - v277: Blätter (Schlaf, Einstellungen), Training und Kalender im Vollbild gleich deckend grau, nichts scheint durch; Ränder und Kopf der Blätter weiter durchgehend; hell auch prüfen; Ring Erholung „gut“ im gleichen Grün wie „+5,5 %“.
 - v276: Blatt Ruhepuls: Kachel „Tiefster · Uhrzeit“ und Punkt an der Stelle; passt die Uhrzeit zu deinem Gefühl (Alkohol, spätes Essen = spät)?

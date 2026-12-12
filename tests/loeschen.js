@@ -41,7 +41,8 @@ lauf(async () => {
   P.ok('neue Kategorie ist angelegt und gewählt', (await text(page, '#m-cat [aria-pressed="true"]')) === 'Haustier');
   await page.fill('#m-amt', '20'); await page.fill('#m-note', 'Futter'); await page.click('#m-save'); await kurz();
   await ebene(page, 'aus');   // die Ebene „Ausgaben“ (v271)
-  P.enthaelt('Buchung trägt die Kategorie', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="tx"]'), ['Haustier · Futter']);
+  P.ok('Buchung steht unter ihrer Kategorie (v279: Liste nach Kategorie)', await page.$$eval('#an-body .entries li', l => { const i = l.findIndex(x => x.classList.contains('grp') && x.textContent === 'Haustier'); return i >= 0 && l[i + 1].textContent.includes('Futter'); }), await text(page, '#an-body .entries'));
+  P.ok('„Ausgabe“ und „Einnahme“ stehen fest am unteren Rand des Blatts (v279)', await page.$eval('#an-body .fuss', f => !!f.querySelector('.duo') && getComputedStyle(f).position === 'sticky').catch(() => false));
   P.enthaelt('sie steht bei den flexiblen Kosten', await text(page, ':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt)'), ['Haustier 20,00 €']);
   await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="add"]'); await page.click('#m-cat [data-c="__more"]'); await page.click('#m-cat [data-c="__new"]');
   await page.fill('#m-catnew', 'haustier'); await page.click('#m-catnew-add');
