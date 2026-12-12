@@ -47,7 +47,7 @@
   --bg:#EEF1F8;
   --glass:rgba(255,255,255,.66); --glass-sel:rgba(15,23,42,.07);
   --rand-a:inset 0 0 0 .5px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(15,23,42,.04),0 10px 24px -14px rgba(15,23,42,.16); --rand-s:inset 0 0 0 .5px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.9); --rand:var(--rand-a); --tab-cut:#E4E8F2; --ro:max(env(safe-area-inset-top,0px),var(--ro-m,0px)); --ru:max(env(safe-area-inset-bottom,0px),var(--ru-m,0px)); --unten:max(8px,calc(var(--ru) - 14px));
-  --sheet:rgba(240,243,250,.86); --sheet-fest:#E2E6F0;
+  --sheet:rgba(240,243,250,.86); --sheet-fest:#DFE2EA;
   --surface:#FFFFFF;
   --fill:#E6EAF3;
   --ink:#0B1220;
@@ -92,7 +92,7 @@
   /* Graphit (v181, seine Wahl am 2.12. nach Bildern: „ich mag Graphit sehr“, Knöpfe blau): fast schwarzer, neutraler Grund ohne Blaustich, Flächen aus neutralem Glas, ruhiges weißes Licht von oben.
      Das Nachtblau von „Aurora“ (v161 bis v180) bleibt wählbar (Einstellungen → Darstellung, E.grund 'nacht', Block :root[data-grund="nacht"] darunter). */
   :root{
-    --bg:#0A0A0B; --glass:rgba(30,30,32,.62); --glass-sel:rgba(255,255,255,.12); --tab-cut:#1B1B1D; --sheet:rgba(26,26,28,.86); --sheet-fest:#161617; --ink:#F5F5F7; --muted:#A1A1A6; --line:rgba(255,255,255,.09);
+    --bg:#0A0A0B; --glass:rgba(30,30,32,.62); --glass-sel:rgba(255,255,255,.12); --tab-cut:#1B1B1D; --sheet:rgba(26,26,28,.86); --sheet-fest:#17171A; --ink:#F5F5F7; --muted:#A1A1A6; --line:rgba(255,255,255,.09);
     /* Flächen sind durchscheinend (Weiß mit wenig Deckkraft) */
     --surface:rgba(255,255,255,.055); --fill:rgba(255,255,255,.1); --sel:rgba(255,255,255,.16);
     --cut:#151516;
@@ -107,7 +107,7 @@
   /* Nachtblau (Aurora, v161 bis v180), wählbar */
   .ov-work,.ov-uni,.zsf .ov-work{--c:#60A5FA;--c2:#818CF8}   /* gleich hell wie Lila, Orange und Grün (v182) */
   :root[data-grund="nacht"]{
-    --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet:rgba(17,21,37,.84); --sheet-fest:#111525; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
+    --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet:rgba(17,21,37,.84); --sheet-fest:#0E1322; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
     --surface:rgba(150,165,255,.08); --fill:rgba(150,165,255,.15); --sel:rgba(150,165,255,.24); --cut:#111525;
     --rand-a:inset 0 0 0 .68px rgba(190,200,255,.1),inset 0 1px 0 rgba(255,255,255,.1);
     --rand-s:inset 0 0 0 .68px rgba(190,200,255,.085),inset 0 1px 0 rgba(255,255,255,.05);
@@ -261,7 +261,7 @@ dialog{overscroll-behavior:contain}
 .err{margin:0;color:var(--danger);font-size:14px;font-weight:500}
 /* Fuß der langen Blätter (Einheit ändern, Plan bearbeiten; v122): „Speichern“ und die Meldung darüber bleiben beim Scrollen am unteren Rand des Blatts stehen, also auch über der Tastatur.
    Vorher lag „Speichern“ bis zu 1400 px unter dem Feld (seine Meldung: Dauer geändert, nichts gespeichert). Deckende Farbe des Blatts, oben weich auslaufend: Milchglas im Milchglas macht am iPhone Ärger. */
-.fuss{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;margin:-8px -16px -6px;padding:16px 16px 12px;background:linear-gradient(to bottom,transparent,var(--sheet-fest) 16px)}
+.fuss{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;margin:-8px -16px -6px;padding:12px 16px 12px;background:var(--sheet-fest)}   /* v273: scharfe Kante, Blatt deckend wie bei festem Kopf */
 .err[hidden],.ghost[hidden]{display:none}
 
 .figs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
@@ -588,7 +588,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
    mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Stufe 2 grün bis türkis, 1 orange bis gelb, 0 rot bis rosa */
 .er{--e1:var(--pf-sport);--e2:var(--pf-sport2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;margin:0 0 8px;padding:16px;border:0;border-radius:24px;background:var(--surface);box-shadow:var(--rand-a);color:inherit;font:inherit;text-align:left;transition:transform .25s var(--feder)}
 .er:active{transform:scale(.98)}
-.er-s1{--e1:var(--pf-prom);--e2:var(--pf-prom2)} .er-s0{--e1:#FF453A;--e2:var(--pf-todo2)}
+.er-s1{--e1:var(--pf-prom);--e2:var(--pf-prom2)} .er-s0{--e1:#FF453A;--e2:var(--pf-todo2)} .er-s3{--e1:#6366F1;--e2:#4F46E5}
 /* Track.-Alter (v265): seit v271 Wolke aus Licht (seine Wahl B 12.12., davor Ring aus Licht), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
    (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
 .al{--al:var(--pf-sport);position:relative;display:block;height:330px;margin:0 0 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1214,7 +1214,12 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .es{display:flex;flex-direction:column;gap:14px;padding:10px 16px 22px}
 .es-body{display:flex;flex-direction:column;gap:10px}
 /* Kopf der langen Blätter bleibt beim Scrollen stehen (v272, sein Bild 12.12.: „wenn ich scrolle, sieht es noch unsauber aus“): deckend in der Farbe des Blatts, unten weich, darunter läuft der Inhalt weg */
-.es>.sh-head{position:sticky;top:0;z-index:4;margin:-10px -16px -8px;padding:10px 16px 14px;background:linear-gradient(to bottom,var(--sheet-fest) calc(100% - 14px),transparent)}
+/* v273 (sein Wort 12.12.: „fast nicht sichtbarer dunklerer Balken unter Kern, Schlaf und dem X“, „Abtrennung haarscharf“): Der Kopf trug eine feste Ersatzfarbe über einem Blatt aus Glas,
+   das auf dem iPhone heller ausfiel. Jetzt sind Blätter mit festem Kopf (.es) deckend in genau dieser Farbe (gemessen am Glas im Test-Browser), Kante scharf statt Verlauf, beim Scrollen
+   eine Haarlinie (.gescr, Feinschliff). Glas im Kopf ging nicht: Inhalt schien zu 14 % durch */
+.es>.sh-head{position:sticky;top:0;z-index:4;margin:-10px -16px -4px;padding:10px 16px 10px;background:var(--sheet-fest);transition:box-shadow .15s}
+dialog:has(>.es>.sh-head),dialog:has(.fuss){background:var(--sheet-fest)}   /* deckend, damit Kopf und Blatt genau gleich sind und nichts unter dem Kopf durchscheint */
+dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 /* Einstellungen wie iOS (v149): erste Seite mit Zeilen je Thema (farbiges Symbol, Wert, Pfeil), Unterseiten mit „‹ Einstellungen“ */
 .es-zur{display:inline-flex;align-items:center;gap:5px;flex:none;border:0;background:none;padding:8px 2px;color:var(--at);font:inherit;font-size:16px}
 .es-zur svg{width:8px;height:14px}
@@ -8030,7 +8035,8 @@ document.addEventListener('pointermove', e => { if (scrubOn && scrubOn.isConnect
 /* Kein Zoomen mit zwei Fingern (v246, sein Wort 9.12.: „das geht eigentlich in Apps nicht“): der Viewport sperrt es (maximum-scale, user-scalable), WebKit-Gesten hier als Rückfall.
    Doppeltipp-Zoom fängt touch-action: manipulation am body ab. Eingabefelder bleiben 16 px, sonst zoomt das iPhone beim Fokus trotzdem. */
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
-/* Linie unter der Kopfzeile erst, wenn Inhalt darunter durchläuft */
+/* Linie unter der Kopfzeile erst, wenn Inhalt darunter durchläuft (Blätter seit v273: .gescr am Blatt; Scroll-Ereignisse steigen nicht auf, darum beim Abfangen) */
+document.addEventListener('scroll', e => { const d = e.target; if (d && d.tagName === 'DIALOG') d.classList.toggle('gescr', d.scrollTop > 1); }, true);
 /* Umschalter (.seg2): Die Markierung gleitet von der alten zur neuen Seite. Vor dem Tipp wird gemerkt, wo sie steht; nach dem Tipp (die Ansicht ist dann meist neu gezeichnet)
    startet die neue Markierung von dort. Der zweite Lauscher hängt am Dokument und kommt deshalb nach denen der Bereiche, aber noch vor dem nächsten Bild.
    Dazu: Wechselt oben der Teil eines Bereichs (Cardio/Gym, Notizen/Arbeit/Uni), wachsen die Balken wie beim Öffnen des Bereichs. */
@@ -8888,7 +8894,9 @@ function erTeile(tag) {
 /* Normalverteilung (Φ, Näherung nach Abramowitz und Stegun 7.1.26, Fehler unter 1e-6) und ihre Umkehrung durch Halbieren */
 function erPhi(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x / 2); return x >= 0 ? (1 + y) / 2 : (1 - y) / 2; }
 const erProz = (z, k) => clamp(Math.round(100 * erPhi(k.a + k.b * z)), 1, 99);
-const erStufe = p => p >= 67 ? 2 : p >= 34 ? 1 : 0, ER_WORT = ['wenig erholt', 'mäßig erholt', 'gut erholt'];
+/* Stufen (v273, sein Wort 12.12.: „drei Farben gut, mittel, schlecht und noch eine für sehr gut oder außerordentlich, unser Indigoblau“): ab 90 % sehr gut
+   (rund eine Standardabweichung über dem eigenen Schnitt, siehe ER_A/ER_B), ab 67 gut, ab 34 mittel, darunter wenig */
+const erStufe = p => p >= 90 ? 3 : p >= 67 ? 2 : p >= 34 ? 1 : 0, ER_WORT = ['wenig erholt', 'mäßig erholt', 'gut erholt', 'sehr gut erholt'];
 function erTag(tag) {
   if (!istAn('gewicht')) return null;
   const t = erTeile(tag); if (!t || t.z == null) return null;

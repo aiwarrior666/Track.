@@ -15,6 +15,12 @@
 - Zweige: `main` ist der Standardzweig, eine neue Sitzung beginnt dort. Keine offenen Pull Requests oder Issues. Veröffentlichen nach `main` ist dauerhaft erlaubt.
 - Umgebung: seit 25.11. abends „Meine-App“ (persönlich, für dieses Repository; erlaubt zusätzlich gainsfire.app, gainsfire.com, gainsfire.help, apps.apple.com), vorher „Default“. `node tests/live.js` geht dort nicht (Pages-Adresse nicht erlaubt); Ersatz: der Lauf „pages build and deployment“ bei GitHub (`actions_list`). Für Codemagic müsste eine Umgebung neu angelegt werden (`IPHONE.md`, „Bau“); GitHub braucht das nicht. Die Suche im Netz (WebSearch) geht.
 
+## Paket v273 (auf dem Zweig, noch nicht veröffentlicht)
+- Gym: Kachel Kraft im laufenden Monat/Jahr = Zahl der Ebene (sein Fund 4,2 % gegen 5,5 %: Kachel zählte nur im Monat trainierte Übungen). Fertige Zeiträume wie bisher.
+- Blätter mit festem Kopf (.es) und mit Fuß (.fuss: Training eintragen, Einheit im Plan) deckend in `--sheet-fest` (neu gemessen), Kopf mit scharfer Kante, Haarlinie erst beim Scrollen: gegen den dunkleren Balken unter dem Kopf und das Durchscheinen.
+- Erholung: vier Stufen (ab 90 sehr gut, Indigo; 67 gut; 34 mäßig; darunter wenig). Farben: drei Varianten gezeigt (A Einzelfarben + Wort farbig, B Verlauf wie bisher + Indigo, C wie A + Zahl farbig + Grenzstriche), seine Wahl offen.
+- Bestwerte im Schlaf: Rekorde über alle Nächte (jemals), Anteile und Zählungen im gewählten Zeitraum (seine Frage, so beantwortet).
+
 ## Gesammelte Wünsche (nur gemerkt, nichts gebaut; auf sein Zeichen alles in einem Zug)
 - Offen aus dem Paket 12.12.: Plus statt der zwei Knöpfe in Finanzen (seine Wahl aus `fin2/fin-abc.png` steht aus; bis dahin bleiben die Knöpfe); Plus und Ebenen in anderen Bereichen prüfen. Sparquote neu („wie viel ich im Monat zurücklege, das kann ich festlegen“): er überlegt noch („erstmal egal“); Vorschlag: fester Betrag je Monat, der wie Fixkosten vom Übrigen abgeht.
 - Schrift aufräumen (Größen, Stärken, Farben aufeinander abstimmen) und Anpassen wie auf dem Homescreen (gedrückt halten, alles wackelt, ziehen, ausblenden): er fragte „soll ich beides angehen?“; Empfehlung: erst Schrift (drei Varianten vorher/nachher), dann Anpassen. Sein Ja steht aus.
