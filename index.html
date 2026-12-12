@@ -542,7 +542,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .f-sp line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
 .f-sp path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
-.pf{border-radius:20px;background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
+.pf{border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 .pf-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
 .pf-t{font-size:13.5px;color:var(--muted)}
 .pf-z{font-family:var(--mono);font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em;word-spacing:-.15em}
@@ -588,8 +588,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
    mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Farben der Stufen seit v273 unten */
 .er{--e1:var(--pf-sport);--e2:var(--pf-sport2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;margin:0 0 8px;padding:16px;border:0;border-radius:24px;background:var(--surface);box-shadow:var(--rand-a);color:inherit;font:inherit;text-align:left;transition:transform .25s var(--feder)}
 .er:active{transform:scale(.98)}
-/* v273 (seine Wahl A 12.12.): vier Stufen in klaren Einzelfarben statt Verlauf, das Wort oben rechts in der Farbe (zur Schrift hin gemischt, damit es hell lesbar bleibt) */
-.er-s0{--e1:#FF453A;--e2:#FF453A} .er-s1{--e1:#FF9F0A;--e2:#FF9F0A} .er-s2{--e1:#30D158;--e2:#30D158} .er-s3{--e1:#6366F1;--e2:#6366F1}
+/* v273 (seine Wahl A 12.12.): vier Stufen in klaren Einzelfarben statt Verlauf (seit v277 Rot und Grün aus --rot und --good wie überall; Orange und sein Indigo fest), das Wort oben rechts in der Farbe (zur Schrift hin gemischt, damit es hell lesbar bleibt) */
+.er-s0{--e1:var(--rot);--e2:var(--rot)} .er-s1{--e1:#FF9F0A;--e2:#FF9F0A} .er-s2{--e1:var(--good);--e2:var(--good)} .er-s3{--e1:#6366F1;--e2:#6366F1}
 .er .er-k span:last-child{color:color-mix(in srgb,var(--e1) 82%,var(--ink));font-weight:600}
 /* Track.-Alter (v265): seit v271 Wolke aus Licht (seine Wahl B 12.12., davor Ring aus Licht), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
    (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
@@ -735,7 +735,7 @@ body.bearb .view .ovs.blk{padding-top:26px}   /* Platz für das „–“ der ga
 .kv b small{word-spacing:normal}   /* „kg im Schnitt“: erbte sonst die −0,15 em der großen Zahl in Pixeln (−3 px), die Wörter klebten zusammen (Bild 9.12.) */   /* farbiger Wert in der Zeile (Kraft je kg, v242), sonst nähme er die Größe der Beschriftung */   /* Statistik (v242): gleiche Leisten, kein Knopf */
 /* Statistik der Wochen (v263, seine Wahl B): Kacheln zu zweit, großer Anteil in Mono, darunter „n von m Wochen“ */
 .wp-stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wp-k{min-width:0;border-radius:20px;background:var(--surface);box-shadow:var(--rand);padding:14px 16px}
+.wp-k{min-width:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);padding:14px 16px}
 .wp-k small{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .wp-k small i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--pc)}
 .wp-k b{display:block;font-family:var(--mono);font-weight:400;font-size:34px;line-height:1.15;color:var(--ink);margin:6px 0 2px;font-variant-numeric:tabular-nums}
@@ -928,7 +928,7 @@ body{font-size:14px}
 
 .nrow .l{min-width:0}
 .ntxt{white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.n-text{font:inherit;font-size:16px;line-height:1.45;color:var(--ink);background:var(--surface);border:0;border-radius:20px;padding:12px 14px;width:100%;min-height:72px;resize:none;overflow:hidden}
+.n-text{font:inherit;font-size:16px;line-height:1.45;color:var(--ink);background:var(--surface);border:0;border-radius:22px;padding:12px 14px;width:100%;min-height:72px;resize:none;overflow:hidden}
 .n-text::placeholder{color:var(--muted)}
 /* Deadline einer Notiz (v237): eine Reihe Chips unter dem Text; „Datum“ trägt ein unsichtbares Datumsfeld, ein Tipp öffnet die Auswahl von iOS */
 .n-dl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 2px}
@@ -1682,7 +1682,7 @@ small .pokal{margin:0 0 0 .3em}
 .ov .v small{font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit}
 .chart text{font-family:var(--mono)}
 /* Heute: Punkt statt Symbol, kein Pfeil, Karte flach mit feiner Kante */
-.ov{background:var(--surface);border-radius:18px;grid-template-columns:6px minmax(0,auto) minmax(0,1fr) auto}
+.ov{background:var(--surface);border-radius:var(--r-karte);grid-template-columns:6px minmax(0,auto) minmax(0,1fr) auto}
 .ov .chev{display:none}
 .ov .ic{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:none}
 .ov .ic svg{display:none}
@@ -2192,7 +2192,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v276</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v277</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 

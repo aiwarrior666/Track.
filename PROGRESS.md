@@ -15,6 +15,12 @@
 - Zweige: `main` ist der Standardzweig, eine neue Sitzung beginnt dort. Keine offenen Pull Requests oder Issues. Veröffentlichen nach `main` ist dauerhaft erlaubt.
 - Umgebung: seit 25.11. abends „Meine-App“ (persönlich, für dieses Repository; erlaubt zusätzlich gainsfire.app, gainsfire.com, gainsfire.help, apps.apple.com), vorher „Default“. `node tests/live.js` geht dort nicht (Pages-Adresse nicht erlaubt); Ersatz: der Lauf „pages build and deployment“ bei GitHub (`actions_list`). Für Codemagic müsste eine Umgebung neu angelegt werden (`IPHONE.md`, „Bau“); GitHub braucht das nicht. Die Suche im Netz (WebSearch) geht.
 
+## v277 (veröffentlicht 12.12.)
+- Ein System für alles, was sich öffnet (seine Wahl B, „mach b überall“, „ALLES checken … soll alles einheitlich sein außer mit Begründungen und Sinn“): Blätter, Training im Vollbild und Kalender im Vollbild deckend in `--sheet-fest` (dunkel #17171A, hell #F0F3FA, Nacht #0E1322), kein Milchglas mehr an Blättern; `--sheet` entfällt. Das Training ist damit eine Stufe heller als die Seite, wie jedes Blatt, ohne dass die Gym-Seite durchscheint.
+- Geprüft und vereinheitlicht: Rundung der Karten Heute-Fortschritt (`.pf`), Wochenplan (`.wp-k`) und Übersicht Heute (`.ov`) jetzt 24 px wie alle Karten, Notizfeld 22 px wie alle Felder; Ring Erholung Rot und Grün aus `--rot`/`--good` (vorher eigenes Apple-Grün).
+- Mit Grund belassen: Glas an Leiste, Hinweis, „Heute“ im Kalender und Pause im Training (schweben über dem Inhalt); Farben der Schlafphasen (wie Apple Health), Symbole der Einstellungen (wie iOS), Orange und sein Indigo der Erholung.
+- Offen, seine Entscheidung: Finanzen und Gym (Kraft) öffnen eine Ebene (Seite schiebt rein, seine Wahl v271), Gesundheit öffnet Blätter.
+
 ## v276 (veröffentlicht 12.12.)
 - Blatt Ruhepuls: Kachel „Tiefster · Uhrzeit“ statt „Min“ (niedrigster 5-Minuten-Schnitt) und Punkt auf der Kurve; nur Info, nicht in der Erholung (seine Wahl A, „bevorzuge immer am cleansten“).
 
@@ -124,6 +130,7 @@ Gym-Teil (sein Maßstab seit 24.11.: bei jeder Funktion, die er möchte, besser 
 - Die Reihe „Speichern“ schlug am 24.11. einmal in einem vollen Lauf fehl („25-mal neu geladen“, 1 Abweichung) und danach nicht mehr. Kommt es wieder, die Abweichung ausgeben lassen: Seit v96 öffnet die App beim Laden mit laufendem Training das Vollbild.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
+- v277: Blätter (Schlaf, Einstellungen), Training und Kalender im Vollbild gleich deckend grau, nichts scheint durch; Ränder und Kopf der Blätter weiter durchgehend; hell auch prüfen; Ring Erholung „gut“ im gleichen Grün wie „+5,5 %“.
 - v276: Blatt Ruhepuls: Kachel „Tiefster · Uhrzeit“ und Punkt an der Stelle; passt die Uhrzeit zu deinem Gefühl (Alkohol, spätes Essen = spät)?
 - v275: Blätter (Tief, Ruhepuls, Training eintragen): Rand rundum ohne Lücke, auch neben dem Kopf, gescrollt und ungescrollt, hell und dunkel; Griff oben noch da?
 - v274: Kalender (Monat): Kalenderwoche immer ganz links, auch in der ersten Reihe eines Monats, der nicht am Montag beginnt; Blätter: Rand rundum ohne Lücke neben dem festen Kopf (hell und dunkel).
