@@ -247,6 +247,8 @@ lauf(async () => {
     await page.click('#sl-body [data-slr="180"]'); await page.waitForTimeout(150);
     gleich('6 M: gespeichert, Ø 6 Monate, Fläche je Woche (26 Wochen)', [(await gespeichert(page)).E.slr, await text(page, '#sl-body .sl-hero .date'), await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg');
       return [!!s.querySelector('.sl-fl'), s.querySelectorAll('.sl-pt').length, JSON.parse(s.dataset.pts).length, /^\d+\.\d+\.–\d+\.\d+\. · Ø /.test(JSON.parse(s.dataset.pts).pop()[2])]; })], [180, 'Ø 6 Monate', [true, 0, 26, true]]);
+    gleich('6 M: Spanne oben beginnt wie die Achse (26 volle Wochen)', await page.evaluate(() => { const t = [...document.querySelectorAll('#sl-body .sl-tr svg > text')].map(x => x.textContent);
+      return document.querySelector('#sl-body .sl-kopf .note').textContent.startsWith(t[t.length - 2] + ' – '); }), true);
     await page.click('#sl-zur'); await page.waitForTimeout(400);
     gleich('zurück auf die Nacht', await titel(), ['Schlaf', false]);
     await page.click('#sl-body .slz[data-slm="bett"]'); await page.waitForTimeout(400);

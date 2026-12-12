@@ -36,6 +36,8 @@ lauf(async () => {
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(x => x.close()));
     await page.click('#v-training .eb-zur'); await page.waitForTimeout(150);
     P.ok('„‹ Gym“ führt zurück', !!(await page.$('#v-training .fig-go')));
+    P.ok('Server (v272): track-gym hat Kraft gesamt und je Übung', JSON.stringify(await page.evaluate(() => { const k = window.__ev('svKraft()'); return [k.prozent, k.uebungen]; })) === JSON.stringify([5, [['Bank', 6.7, '2026-12-01'], ['Rudern', 3.3, '2026-12-01']]]),
+      JSON.stringify(await page.evaluate(() => window.__ev('svKraft()'))));
     await page.evaluate(() => window.__ev('openR("2026-12-08")')); await page.waitForTimeout(200);
     P.ok('Rückblick: „Gesamt −4,5 %“ (Schnitt der Übungen gegen ihr letztes Mal), Dauer unter dem Namen', (await text(page, '#rs-body .fig')).startsWith('−4,5 % Gesamt') && (await text(page, '#rs-body .ls-t')).endsWith('50 min'), await text(page, '#rs-body .fig') + ' / ' + await text(page, '#rs-body .ls-t'));
     P.ok('keine Fehler', fehler.length === 0, fehler.join(' | '));

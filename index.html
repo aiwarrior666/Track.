@@ -4228,13 +4228,13 @@ const tempoD = p => { if (p == null) return null; const r = Math.round(p * 1000)
    Je Übung: Stand am Tag t (exStand, Schnitt der letzten 30 Tage, damit ein schlechter Tag nicht zählt) gegen ihre erste Einheit derselben Art (mit oder ohne Gewicht).
    Gleiches Gewicht und gleiche Wdh nach zwei Jahren = ±0 %. Gesamt = Schnitt über die Übungen, die am Tag t einen Stand haben (in den 30 Tagen davor trainiert); nie kg über Übungen.
    Eine neue Übung beginnt bei ihrem eigenen ersten Mal. Ohne zweite Einheit derselben Art kein Wert (sonst stünde an jeder neuen Übung „0,0 %“). */
-function exKraft(hist, t) {
-  const h = hist.filter(x => x.d <= t), st = exStand(h, t); if (!st) return null;
+function exKraft(hist, t, ab) {   // ab: Anfang des Monats bei Monatswerten, damit am 31. die Einheit vom 1. mitzählt (wie exStand seit v216; Prüf-Agent v272)
+  const h = hist.filter(x => x.d <= t), st = exStand(h, t, ab); if (!st) return null;
   const e = h.map(einWert).filter(q => q && q.w === st.w);
   return e.length >= 2 && e[0].v > 0 ? st.v / e[0].v - 1 : null;
 }
-function kKraft(t, hs) {   // hs: Ablage für kHist je Übung (die Kurve rechnet viele Tage)
-  const l = []; kExs().forEach(x => { const h = hs ? hs[x.id] = hs[x.id] || kHist(x.id) : kHist(x.id), k = exKraft(h, t); if (k != null) l.push(k); });
+function kKraft(t, hs, ab, nur) {   // hs: Ablage für kHist je Übung (die Kurve rechnet viele Tage); nur: Kennungen der Übungen, die zählen (im Zeitraum trainiert)
+  const l = []; kExs().forEach(x => { if (nur && nur.indexOf(x.id) < 0) return; const h = hs ? hs[x.id] = hs[x.id] || kHist(x.id) : kHist(x.id), k = exKraft(h, t, ab); if (k != null) l.push(k); });
   return l.length ? { p: schnitt(l), n: l.length } : null;
 }
 /* Kraft an jedem Trainingstag, für die Kurve in der Ebene und unter Training → Fortschritt */
@@ -4299,19 +4299,20 @@ const satzText = v => !v.von ? null : v.n && !v.w ? { t: v.n === 1 ? '1 Satz bes
   : v.n ? { t: v.n + ' besser · ' + v.w + ' schwächer', c: v.n > v.w ? 'up' : v.n < v.w ? 'down' : '' } : { t: 'gleich', c: '' };
 /* Gym gesamt in einem Monat oder Jahr: Einheiten, bessere Sätze (bes von cmp), Zeit, Tempo und Kraft (v272; bis v271 Verbesserung und Niveau) */
 function kPeriod(pre, mos) {   // mos: Ablage für kHist je Übung, damit die Jahresansicht sie für 13 Zeiträume nur einmal rechnet
-  const ds = kDates().filter(d => d.slice(0, pre.length) === pre), ts = [], te = perEnde(pre), hs = {};
+  const ds = kDates().filter(d => d.slice(0, pre.length) === pre), ts = [], te = perEnde(pre), hs = {}, drin = [];
   mos = mos || {};
   let bes = 0, cmp = 0, dur = 0;
   ds.forEach(d => { const m = (K.meta || {})[d]; if (m) dur += m.dur || 0; });
   if (ds.length) kExs().forEach(x => {
     const o = mos[x.id] = mos[x.id] || { h: kHist(x.id) }, h = hs[x.id] = o.h;
     if (!h.some(e => e.d.slice(0, pre.length) === pre)) return;
+    drin.push(x.id);
     const tp = exTempo(h, te); if (tp != null) ts.push(tp);
     h.forEach((e, i) => { if (i && e.d.slice(0, pre.length) === pre) { const b = setsBesser(e, h[i - 1]); bes += b.n; cmp += b.von; } });
   });
-  /* Gesamt: Schnitt der Prozente, nie kg über Übungen addieren. Kraft (v272) am letzten Tag des Zeitraums, nur wenn darin trainiert wurde */
+  /* Gesamt: Schnitt der Prozente, nie kg über Übungen addieren. Kraft (v272) am letzten Tag des Zeitraums, nur über die Übungen, die darin trainiert wurden (wie die Liste darunter; Prüf-Agent v272) */
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-  return { n: ds.length, bes, cmp, dur, kr: ds.length ? kKraft(te, hs) : null, tp: tempoD(avg(ts)), nt: ts.length };
+  return { n: ds.length, bes, cmp, dur, kr: ds.length ? kKraft(te, hs, pre.length === 7 ? pre + '-01' : null, drin) : null, tp: tempoD(avg(ts)), nt: ts.length };
 }
 /* Kennzahlen unter der großen Zahl, Monat (pre JJJJ-MM) oder Jahr (JJJJ). Seit v149 frei wählbar (Einstellungen → Gym, höchstens drei; ohne Wahl wie bisher Verbesserung,
    Sätze besser, Trainingszeit). Rekorde: Übungen, die an ihrem Tag einen Rekord hatten (wie in der Liste der Einheiten). Ø Dauer: Mittel der Einheiten mit Dauer.
@@ -4467,7 +4468,7 @@ function kExListe() {
   const plan = Object.keys(platz).length > 0, ab = rows[0].last ? keyOf(addDays(parseKey(rows[0].last.d), -28)) : '';
   const jung = plan ? rows.filter(o => o.x.id in platz).sort((a, b) => platz[a.x.id] - platz[b.x.id]) : ab ? rows.filter(o => o.last && o.last.d > ab) : rows, alt = rows.filter(o => jung.indexOf(o) < 0);
   const zeile = o => {
-    const drin = o.hist.some(e => e.d.slice(0, pre.length) === pre), d = drin ? kraftD(exKraft(o.hist, perEnde(pre))) : null, m = drin && exRekIn(o.hist, pre) ? { rek: 1 } : null,   // v272: Kraft der Übung, Pokal bei Rekord im Zeitraum
+    const drin = o.hist.some(e => e.d.slice(0, pre.length) === pre), d = drin ? kraftD(exKraft(o.hist, perEnde(pre), pre.length === 7 ? pre + '-01' : null)) : null, m = drin && exRekIn(o.hist, pre) ? { rek: 1 } : null,   // v272: Kraft der Übung, Pokal bei Rekord im Zeitraum
       tp = drin ? tempoD(exTempo(o.hist, perEnde(pre))) : null;   // v219: Tempo klein unter der Zahl rechts (seit v272 Kraft), statt „im Monat“
 
     return '<li><button type="button" class="two" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + '</span><small>' +
@@ -5214,11 +5215,11 @@ function exRecapHTML(full) {
   }
   /* Jahr: letzter fertiger Monat gegen denselben im Vorjahr (exJahr), Linie der Monatswerte (leere Monate sind Lücken), dann die Monate; ein Tipp springt in den Monat */
   const v = val(lv), im = mo.filter(q => q.ym.slice(0, 4) === pre), wt = im.length && im[im.length - 1].w, pts = im.filter(q => q.w === wt).map(q => ({ d: q.ym, i: +q.ym.slice(5) - 1, v: q.w ? rmF(q.v) : q.v }));
-  h += '<div class="figs">' + fig(tx(kraftD(exKraft(full, perEnde(pre)))), '', 'Kraft') + fig(v[0], v[1], v[2]) + fig(String(inP.length), '', inP.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
+  h += '<div class="figs">' + fig(tx(kraftD(exKraft(full, perEnde(pre), pre.length === 7 ? pre + '-01' : null))), '', 'Kraft') + fig(v[0], v[1], v[2]) + fig(String(inP.length), '', inP.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
   if (pts.length >= 2) h += '<div class="card chart"><p class="note">Monatswert: Schnitt der Einheiten' + (wt ? ', ' + rmL() + ' in kg' : ', Wdh') + '</p>' +
     seriesSVG(pts, wt ? q => kgn(Math.round(q * 10) / 10) : q => kg(q), wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Monatswerte der Übung', wt ? 'kg' : 'Wdh', ym => MONTHS[+ym.slice(5) - 1], MONTHS.map(n => n.slice(0, 3))) + '</div>';
   const yms = inP.map(x => x.d.slice(0, 7)).filter((m, i, a) => a.indexOf(m) === i).reverse();
-  return h + '<ul class="entries">' + yms.map(ym => { const m = exRekIn(full, ym) ? { rek: 1 } : null, dm = kraftD(exKraft(full, perEnde(ym))), n = inP.filter(x => x.d.slice(0, 7) === ym).length;
+  return h + '<ul class="entries">' + yms.map(ym => { const m = exRekIn(full, ym) ? { rek: 1 } : null, dm = kraftD(exKraft(full, perEnde(ym), ym + '-01')), n = inP.filter(x => x.d.slice(0, 7) === ym).length;
     return '<li><button type="button" class="two" data-xr="goto" data-ym="' + ym + '" aria-label="' + MONTHS[+ym.slice(5) - 1] + ' öffnen"><span class="l"><span>' + MONTHS[+ym.slice(5) - 1] + '</span><small>' + cnt(n) + (rmMax(full, ym) ? ' · ' + maxText(rmMax(full, ym)).slice(0, -3) : '') + '</small></span>' +
       (dm || m && m.rek ? '<span class="r">' + (dm ? '<b class="' + dm.c + '">' + dm.t + '</b>' : '') + (m && m.rek ? '<small class="up">' + POKAL + '</small>' : '') + '</span>' : '') + '</button></li>'; }).join('') + '</ul>';
 }
@@ -5226,7 +5227,7 @@ function exRecapHTML(full) {
    unter „Letztes Mal“. Das höchste 1RM des Monats ist gold mit Pokal, wenn darin ein Rekord fiel (wie bis v271 das Niveau). */
 function exMonFigs(full, ym) {
   const tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–', mx = rmMax(full, ym), rek = exRekIn(full, ym), drin = full.some(x => x.d.slice(0, 7) === ym);   // ohne Einheit im Monat keine Kraft (wie Audit 11.12.)
-  return '<div class="figs">' + fig(tx(drin ? kraftD(exKraft(full, perEnde(ym))) : null), '', 'Kraft') + fig(tx(tempoD(exTempo(full, perEnde(ym)))), '', 'Tempo') +
+  return '<div class="figs">' + fig(tx(drin ? kraftD(exKraft(full, perEnde(ym), ym + '-01')) : null), '', 'Kraft') + fig(tx(tempoD(exTempo(full, perEnde(ym)))), '', 'Tempo') +
     fig(mx ? (rek ? '<span class="gold">' + rmText(mx) + '</span>' : rmText(mx)) : '–', 'kg', rmL() + ' max' + (rek ? POKAL : '')) + '</div>';
 }
 function paintX() {
@@ -8579,6 +8580,7 @@ const slNaechte = tag => slFenster(tag, 30);
 const slT = () => E.slt === 14 || E.slt === 30 ? E.slt : 7;   // Fenster des Ø auf der Seite der Nacht (v258, sein Wort 10.12.: „Schalter für Schnitt 7 Tage und 14 Tage“; v272 dazu 30: „Möglichkeit oben auf 30 T Schnitt“)
 const SLR = [30, 180], slR = () => E.slr === 180 ? 180 : 30;   // Zeitraum auf „Letzte …“ und in den Ebenen (v272, sein Wort 12.12.: „nur 30 Tage und 6 Monate wie bei Apple“); fehlt = 30
 const slRN = n => n === 30 ? '30 Tage' : '6 Monate', slRK = n => n === 30 ? '30 T' : '6 M';
+const slTage = n => n > 30 ? Math.ceil(n / 7) * 7 : n;   // Tage des Zeitraums wie die Achse: 6 Monate = 26 volle Wochen (182 Tage), damit Zahl, Linie und Spanne dasselbe meinen (Prüf-Agent v272)
 const slMin = x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); };
 const slAb18 = ms => { const d = new Date(ms); return (d.getHours() * 60 + d.getMinutes() - 900 + 1440) % 1440; };   // Minuten seit 15 Uhr: Mitternacht ist kein Sprung (Name von 18 Uhr geblieben)
 const slBett = x => slAb18(x.na), slAuf = x => slAb18(x.na) + (x.nb - x.na) / 6e4;   // Aufwachen = Einschlafen + Dauer: kein Sprung, wenn die Nacht über 15 Uhr reicht (Prüfung v257)
@@ -8622,11 +8624,11 @@ function slStapel(tag, n) {
 /* Rhythmus: je Nacht (6 Monate je Woche im Schnitt) ein Balken vom Einschlafen bis zum Aufwachen, gestrichelt der eigene Schnitt */
 function slRhythmus(tag, n) {
   n = n || 30; const VW = 360, VH = 170, L = 40, R = 4, OB = 8, B = 22, f = v => v.toFixed(1), z = slTeile(tag, n), slot = (VW - L - R) / z.k;
-  if (slFenster(tag, n).length < 2) return '';
+  if (slFenster(tag, slTage(n)).length < 2) return '';
   const st = z.o.map(q => ({ q, b: slMw(q.l, d => slBett(T.kp[d])), a: slMw(q.l, d => slAuf(T.kp[d])) }));
   const lo = Math.floor((Math.min.apply(null, st.map(s => s.b)) - 20) / 120) * 120, hi = Math.ceil((Math.max.apply(null, st.map(s => s.a)) + 20) / 120) * 120, Y = m => OB + (m - lo) / (hi - lo) * (VH - OB - B);
   let g = ''; for (let m = lo; m <= hi; m += 120) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(m)) + '" y2="' + f(Y(m)) + '"/><text x="0" y="' + f(Y(m) + 4) + '">' + slUhr(m) + '</text>';
-  const sn = slSchnitt(tag, n);
+  const sn = slSchnitt(tag, slTage(n));
   [sn.bett, sn.auf].forEach(m => { if (m != null) g += '<line class="sl-avg" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(m)) + '" y2="' + f(Y(m)) + '"/>'; });
   const pts = [];
   st.forEach(s => { const cx = L + (s.q.i + 0.5) * slot, w = slot * 0.5, y1 = Y(s.b), y2 = Y(s.a), x = T.kp[s.q.l[0]];
@@ -8636,7 +8638,7 @@ function slRhythmus(tag, n) {
 }
 /* Dauer des Zeitraums als Kurve wie die Werte der Nacht (6 Monate je Woche im Schnitt), bei 30 Tagen mit dem eigenen Bereich */
 function slDauer(tag, n) {
-  n = n || 30; const l = slFenster(tag, n); if (l.length < 2) return '';
+  n = n || 30; const l = slFenster(tag, slTage(n)); if (l.length < 2) return '';
   const z = slTeile(tag, n), v = l.filter(d => d < tag).map(d => slMin(T.kp[d]) / 60), m = n === 30 && v.length >= 7 ? schnitt(v) : null, sd = m != null ? Math.max(0.5, Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1))) : 0;
   const w = { k: 'sl', n: 'Schlaf', u: 'Std', d: 1, f: 'uni' }, pts = z.o.map(q => { const h = slMw(q.l, d => slMin(T.kp[d])); return [z.a0 + q.i * z.w + (z.w - 1) / 2, h / 60, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + slHM(h) + ' Std']; });
   return '<div class="card chart nk-card">' + nSVG(pts, m != null ? [m - sd, m + sd] : null, [], w, [[z.a0, DF_SHORT.format(z.ab)], [z.e, DF_SHORT.format(parseKey(tag))]],
@@ -8692,6 +8694,7 @@ function slTrendSVG(m, tag, n) {
   if (gl.length < 2) return '';
   const ys = woche ? gl.map(q => q.v) : pv.map(q => q[1]);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys); if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
+  if (!m.uhr && lo < 0) { hi -= lo; lo = 0; } if (m.k === 'eff' && hi > 100) { lo -= hi - 100; hi = 100; }   // keine „−1“ oder „101 %“ an der Achse, wenn alle Werte gleich sind (Prüf-Agent v272)
   const step = slStep(m, hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const X = dn => L + (dn - z.a0 + 0.5) / (z.k * z.w) * (VW - L - R), Y = v => m.uhr ? OB + (v - lo) / (hi - lo) * (VH - OB - B) : OB + (hi - v) / (hi - lo) * (VH - OB - B);
   let g = '<line class="sl-avg" style="stroke:' + c + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(av)) + '" y2="' + f(Y(av)) + '"/>';
@@ -8711,10 +8714,10 @@ function slSerie(al, p) {
 /* Bestwerte und Fakten (v272, sein Wort 12.12.: „interessante Fakten … wie längstes Tief am Stück und pro Nacht jemals“): Rekorde über alle Nächte, Anteile und Serien im Zeitraum.
    Gold mit Pokal nur, wenn der Rekord aus der gezeigten Nacht stammt (sein Wort 12.12.: „nicht goldene Zahl bei tiefster Nacht etc., sonst immer da Gold; Gold ist was Besonderes“) */
 function slFakten(m, tag, n) {
-  const al = nNaechte().filter(d => d <= tag).map(d => [d, slW(m.k, d)]).filter(q => q[1] != null), ab = keyOf(addDays(parseKey(tag), 1 - n)), im = al.filter(q => q[0] >= ab), o = [];
+  const al = nNaechte().filter(d => d <= tag).map(d => [d, slW(m.k, d)]).filter(q => q[1] != null), ab = keyOf(addDays(parseKey(tag), 1 - slTage(n))), im = al.filter(q => q[0] >= ab), o = [];
   if (al.length < 2) return o;
   const mx = l => l.reduce((a, q) => q[1] > a[1] ? q : a), mn = l => l.reduce((a, q) => q[1] < a[1] ? q : a);
-  const rek = (l, q, gold, mm) => o.push({ l, v: slFmtT(mm || m, q[1]), d: q[0], gold });
+  const rek = (l, q, gold, mm) => o.push({ l, v: slFmtT(mm || m, q[1]), d: q[0], gold: gold && q[0] === tag && slRekord((mm || m).k, tag) });   // Gold nach derselben Regel wie auf der Nacht-Seite
   const zahl = (l, a, b, d) => o.push({ l, v: a + (b != null ? ' von ' + b : ''), d });
   const PHA = { pt: [13, 23], pr: [20, 25], pk: [45, 55] };
   if (m.ph != null && m.k !== 'wz' && m.k !== 'lt') {
@@ -8758,7 +8761,7 @@ const slSpanne = (tag, n) => DF_SHORT.format(slTeile(tag, n).ab) + ' – ' + DF_
 /* Die Ebene eines Werts: Zeitraum, Schnitt mit Vergleich zum Zeitraum davor, Kurve, Bestwerte */
 function slEbeneHTML(k, tag) {
   const m = slmVon(k), n = slR(); if (!m) return '';
-  const w = l => l.map(d => slW(k, d)).filter(v => v != null), jetzt = w(slFenster(tag, n)), vor = w(slFenster(keyOf(addDays(parseKey(tag), -n)), n));
+  const N = slTage(n), w = l => l.map(d => slW(k, d)).filter(v => v != null), jetzt = w(slFenster(tag, N)), vor = w(slFenster(keyOf(addDays(parseKey(tag), -N)), N));
   const av = jetzt.length ? schnitt(jetzt) : null, dl = av != null && jetzt.length >= 3 && vor.length >= 3 ? slDelta(m, av - schnitt(vor)) : null, fm = slFmt(m, av, true);
   let h = slKopf(slSpanne(tag, n), n, SLR, 'slr');
   h += '<section class="hero w-hero sl-hero"><p class="date">Ø ' + slRN(n) + '</p><h1><span class="num">' + fm[0] + '</span>' + (fm[1] ? '<span class="unit">' + fm[1] + '</span>' : '') + '</h1>' +
@@ -8766,7 +8769,7 @@ function slEbeneHTML(k, tag) {
   h += slTrendSVG(m, tag, n);
   const fk = slFakten(m, tag, n);
   if (fk.length) h += secHTML('Bestwerte') + '<div class="card sl-best">' + fk.map(q => '<div class="sl-bz"><span class="l"><span>' + q.l + '</span>' + (q.d ? '<small>' + (isKey(q.d) ? DF_LONG.format(parseKey(q.d)) : q.d) + '</small>' : '') + '</span><b' +
-    (q.gold && q.d === tag ? ' class="gold"' : '') + '>' + q.v + (q.gold && q.d === tag ? POKAL : '') + '</b></div>').join('') + '</div>';
+    (q.gold ? ' class="gold"' : '') + '>' + q.v + (q.gold ? POKAL : '') + '</b></div>').join('') + '</div>';
   return h;
 }
 /* Unten im Blatt (v258, seine Wahl C, sein Wort 10.12.: „ruhiger machen, sieht chaotisch aus“): zwei Karten statt sieben Kästen. „Zeiten“ mit drei Spalten, „Qualität“ mit bis zu vier Feldern;
@@ -8822,12 +8825,12 @@ function paintSchlaf() {
   let h = '';
   if (em) h = slEbeneHTML(em.k, tag);
   else if (slSeite) {
-    const n = slR(), s = slStat(tag, n), p = s.p, oT = 'Ø ' + slRN(n);
+    const n = slR(), N = slTage(n), s = slStat(tag, N), p = s.p, oT = 'Ø ' + slRN(n);
     h = slKopf(slSpanne(tag, n), n, SLR, 'slr');
     h += secHTML('Schlafphasen', p[3] != null ? oT : '') + slStapel(tag, n) + (p[3] != null ? fs(fig(slHM(p[3]), 'Std', 'Tief'), fig(slHM(p[1]), 'Std', 'REM'), fig(slHM(p[0]), 'Std', 'Wach')) : '') +
-      secHTML('Rhythmus', oT) + slRhythmus(tag, n) + fs(fig(o(s.bett, slUhr), '', 'Eingeschlafen'), fig(o(s.auf, slUhr), '', 'Aufgewacht'), ((r) => r != null ? fig('±' + r, 'min', 'Ø Rhythmus') : '')(slMittel(slRhy, tag, n))) +
+      secHTML('Rhythmus', oT) + slRhythmus(tag, n) + fs(fig(o(s.bett, slUhr), '', 'Eingeschlafen'), fig(o(s.auf, slUhr), '', 'Aufgewacht'), ((r) => r != null ? fig('±' + r, 'min', 'Ø Rhythmus') : '')(slMittel(slRhy, tag, N))) +
       secHTML('Dauer') + slDauer(tag, n) + fs(fig(o(s.dauer, slHM), 'Std', 'Ø Schlaf'), fig(o(s.kurz, slHM), 'Std', 'Kürzeste'), fig(o(s.lang, slHM), 'Std', 'Längste')) +
-      ((e) => e != null ? fs(fig(String(e), '%', 'Ø Effizienz'), '', '') : '')(slMittel(slEff, tag, n));
+      ((e) => e != null ? fs(fig(String(e), '%', 'Ø Effizienz'), '', '') : '')(slMittel(slEff, tag, N));
   } else {
     h = slKopf(nTitel(tag) + ' · ' + nUhr(x.na) + '–' + nUhr(x.nb), slT(), [7, 14, 30], 'slt', true);
     const ph = phasenHTML(tag, true), vg = slVergleich(tag);
@@ -9615,8 +9618,16 @@ function svPlaene() {
     uebungen: pl.items.map(it => Object.assign({ name: K.ex[it.id].n + (K.ex[it.id].bw ? ' (Körpergewicht +)' : ''), saetze: it.sets, wdh: exVon(it.id) + '–' + exBis(it.id) }, it.dr ? { dropsatz: true } : {}, it.su ? { supersatz_mit_naechster: true } : {},
       an && kHist(it.id).length ? { naechstes_mal: liveSets(it.id, it.sets, it.dr).map(x => (x.w || '0') + '×' + x.r).join(' ') } : {})) })) };
 }
+/* Kraft seit Beginn wie in der Ebene (v272): gesamt und je Übung in Prozent; null ohne Wert */
+function svKraft() {
+  const tk = todayKey(), g = kKraft(tk); if (!g) return null;
+  const l = kExs().map(x => { const h = kHist(x.id), k = exKraft(h, tk); return k == null ? null : [x.n, svR(k * 100, 1), h[0].d]; }).filter(Boolean).sort((a, b) => b[1] - a[1]);
+  return { was: 'Kraft seit Beginn: je Übung der Schnitt der letzten 30 Tage (geschätztes 1RM, ohne Gewicht Wdh) gegen die erste Einheit derselben Art; gesamt der Schnitt der Übungen mit Stand',
+    prozent: svR(g.p * 100, 1), spalten: ['uebung', 'prozent', 'seit'], uebungen: l };
+}
 function svGym() {
   return { v: 1, was: 'Gym-Einheiten von Anfang an, je Einheit eine Zeile; plaene: seine Einheiten mit Übungen und der Vorgabe fürs nächste Mal', spalten: ['tag', 'einheit', 'minuten', 'puls', 'uebungen [name, saetze kg×wdh]'], einheiten: svGymTage().map(svEinheit), plaene: svPlaene(),
+    kraft: svKraft(),
     kraft_je_kg: (j => j && { was: 'Kraft geteilt durch Körpergewicht, heute gegen einen Monat davor (Stand der 30 Tage, ohne Übungen mit eigenem Körper)', prozent: svR(j.p * 100, 1), kraft_prozent: svR(j.kraft * 100, 1), gewicht_prozent: svR(j.kg * 100, 1), uebungen: j.n })((t => kraftJeKg(t, monatVor(t)))(todayKey())) || null };   // v242
 }
 const ART_LAUF = { z2: 'Zone 2', is: 'Intervall/Schwelle' };

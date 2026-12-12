@@ -30,6 +30,17 @@ lauf(async () => {
     await a.browser.close();
   }
 
+  /* Prüf-Agent v272: (a) Oktober hat 31 Tage, die einzige Oktober-Einheit am 1.: Kraft des Monats zählt sie (exStand mit ab wie seit v216), bis v272-Entwurf fehlte der Wert.
+        (b) Laufender Dezember: a im Dezember trainiert, b nur im November. Die Kraft des Monats rechnet nur über a, wie die Liste darunter. */
+  {
+    const a = await mitEv({ uhr: new Date('2026-12-12T12:00:00'), daten: { S: { routines: [] }, LY: {}, K: { ex: { a: { n: 'Bankdrücken' }, b: { n: 'Rudern' } }, log: {
+      '2026-09-15': { a: [[80, 10]] }, '2026-10-01': { a: [[85, 10]] }, '2026-11-01': { b: [[50, 10]] }, '2026-11-20': { b: [[60, 10]] }, '2026-12-05': { a: [[90, 10]] } } } } });
+    const okt = await a.ev('[exKraft(kHist("a"), "2026-10-31", "2026-10-01"), kPeriod("2026-10").kr && kPeriod("2026-10").kr.p]'), dez = await a.ev('kPeriod("2026-12").kr');
+    P.ok('Gym: Einheit am 1. eines Monats mit 31 Tagen zählt in der Kraft des Monats (+6,25 %)', okt.every(v => v != null && Math.abs(v - 0.0625) < 1e-9), JSON.stringify(okt));
+    P.ok('Gym: Kraft des laufenden Monats nur über Übungen, die darin trainiert wurden (a +12,5 %, b nicht)', dez && dez.n === 1 && Math.abs(dez.p - 0.125) < 1e-9, JSON.stringify(dez));
+    await a.browser.close();
+  }
+
   /* 2. Track.-Alter: 180 Tage gleiche Werte (Ruhepuls 58, Schritte 9000, Schlaf 7 h), VO2max 235 Tage alt (zählt im 180er-Fenster, im 30er nicht).
         Gleiche Werte heißen Tempo 1,0; bis v266 −0,19, weil der Ruhepuls im kurzen Fenster voll, im Vergleichsfenster halb zählte. */
   {
