@@ -5,6 +5,7 @@
 // Farben und Pokal, Kraft, Tempo, „Sätze besser“ wie ohne die Einheit (auch für eine Übung, die im Monat nur leicht dran war); (4) danach dieselbe Empfehlung wie ohne
 // (letzte normale vor der Woche), Übung nur in leichten Einheiten, Pausen-Regel vor der leichten Woche; (5) Lücke von 7 Tagen, Beenden; (6) normK, Neuladen, Einlesen, alte
 // Sicherung tief gleich; (7) Server: entlastung und Merker an der Einheit; Blatt Stillstand mit dem dritten Weg. Alle Tage relativ zu heute: node tests/grenzen.js entlastung.
+const { beispiel } = require('./daten');
 const { APP, oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, einstSeite, blaetterZu } = require('./lib');
 
 const ordne = x => Array.isArray(x) ? x.map(ordne) : x && typeof x === 'object' ? Object.keys(x).sort().reduce((o, k) => (o[k] = ordne(x[k]), o), {}) : x;
@@ -20,15 +21,18 @@ const wtag = (w, i) => { const d = heute(), m = new Date(d); m.setDate(d.getDate
 const ein = (K, id, pid, n, sets, dl) => { const d = tag(n); (K.log[d] = K.log[d] || {})[id] = sets; K.meta[d] = Object.assign({ dur: 3000, plan: pid }, dl ? { dl: 1 } : {}); };
 
 /* Wochen-Daten: Woche 1 bis wochen (vor dieser Woche) je Mittwoch und Sonntag; a und b in den letzten drei Einheiten 10 % schwächer (rueck), c gleich; dlVor: leichte Woche, die
-   so viele Wochen zurückliegt (Montag bis Sonntag, ohne Einheit); luecke: in dieser Woche keine Einheit (7 Tage und mehr ohne Training) */
-function wochen({ zahl, rueck, dlVor, luecke }) {
+   so viele Wochen zurückliegt (Montag bis Sonntag, eine leichte Einheit am Mittwoch; eine Woche ohne Einheit zählt nicht, Prüfer 2); luecke: in dieser Woche keine Einheit
+   (7 Tage und mehr ohne Training); res: jede Einheit 10, 8, 6 Wdh mit gemeldeter Reserve 1, 1, 0 (der übliche Abfall von Satz zu Satz), gestern (res: 'weniger') bei a und b im letzten Satz 2 Wdh weniger */
+function wochen({ zahl, rueck, dlVor, luecke, res }) {
   const d = leer(), K = d.K;
   K.ex = { a: { n: 'Bankdrücken', st: 2.5 }, b: { n: 'Kniebeuge', st: 2.5 }, c: { n: 'Rudern vorgebeugt', st: 2.5 } };
   K.plans.p1 = { n: 'Ganzkörper', o: 1, items: ['a', 'b', 'c'].map(id => ({ id, sets: 3 })) };
   const tage = []; for (let w = zahl; w >= 1; w--) { if (w === dlVor || w === luecke) continue; tage.push(wtag(w, 2), wtag(w, 6)); }
+  if (res && tage[tage.length - 1] > 1) tage.push(1);   // Reserve: eine Einheit gestern, damit die letzten 7 Tage an jedem Wochentag eine haben
   tage.forEach((n, i) => { const spaet = i >= tage.length - 3;
     ein(K, 'a', 'p1', n, S(rueck && spaet ? 90 : 100, [10, 9, 8])); ein(K, 'b', 'p1', n, S(rueck && spaet ? 120 : 135, [8, 8, 7])); ein(K, 'c', 'p1', n, S(70, [10, 10, 10])); });
-  if (dlVor) K.dl = { [tag(wtag(dlVor, 0))]: tag(wtag(dlVor, 6)) };
+  if (res) tage.forEach(n => ['a', 'b', 'c'].forEach(id => K.log[tag(n)][id].forEach((q, j) => { q[1] = [10, 8, 6][j]; q.push(j < 2 ? 1 : 0); if (j === 2 && res === 'weniger' && id !== 'c' && n === 1) q[1] -= 2; })));
+  if (dlVor) { K.dl = { [tag(wtag(dlVor, 0))]: tag(wtag(dlVor, 6)) }; const n = wtag(dlVor, 2); ein(K, 'a', 'p1', n, S(100, [6, 6]), true); ein(K, 'b', 'p1', n, S(135, [5, 5]), true); ein(K, 'c', 'p1', n, S(70, [6, 6]), true); }
   return d;
 }
 /* Vorgabe der leichten Woche: Plan mit 4 Sätzen, letzte normale Einheit 60 × 10 (k = 30, e1 80), davor 57,5 (Schritt 2,5) */
@@ -144,6 +148,11 @@ lauf(async () => {
   { const d = wochen({ zahl: 14, rueck: false }); d.E = { dlr: 6 }; await neu(d); }
   const ol = await zeile(); await zu();
   P.ok('Lücke von 7 Tagen setzt die Trainingswochen zurück (fester Rhythmus 6: mit Lücke keine Zeile, ohne Zeile)', lu === '' && ol === 'Leichte Woche', lu + ' / ' + ol);
+  /* Reserve (Prüfer 2): gleiche Einheiten mit gemeldeter Reserve (60 × 10, 8, 6 mit 1, 1, 0) ⇒ kein Punkt (14 Wochen = 2 Punkte, keine Zeile); 2 Wdh weniger im letzten Satz bei zwei Übungen ⇒ +1 */
+  await neu(wochen({ zahl: 14, rueck: false, res: 1 })); const rg = await zeile(); await zu();
+  await neu(wochen({ zahl: 14, rueck: false, res: 'weniger' })); const rw = await zeile(); let rws = '';
+  if (rw) { await p.click('#v-training .k-dl'); await p.waitForTimeout(150); rws = await text(p, '#dl-sub'); } await zu();
+  P.ok('Reserve: gleiche Einheiten mit Reserve ⇒ kein Punkt; 2 Wdh weniger bei gleichem Gewicht in zwei Übungen ⇒ „Weniger Reserve als sonst“', rg === '' && rw === 'Leichte Woche' && /Weniger Reserve als sonst/.test(rws), [rg, rw, rws].join(' / '));
 
   /* „Später“ mit der Uhr der Seite: Später vor 5 Tagen ⇒ vor 1 Tag noch weg, heute wieder da. Einheiten alle 3 Tage bis vor 5 Tagen, fester Rhythmus 6 */
   const spaet = () => { const d = leer(), K = d.K; K.ex = { a: { n: 'Bankdrücken' } }; K.plans.p1 = { n: 'Ganzkörper', o: 1, items: [{ id: 'a', sets: 3 }] };
@@ -208,14 +217,26 @@ lauf(async () => {
   s = await gespeichert(p);
   P.ok('Beenden (heute keine leichte Einheit, Start heute) ⇒ die Woche fällt weg (null), Zeile weg', s.K.dl[tag(0)] === null && (await zeile()) === '', JSON.stringify(s.K.dl));
   await zu();
-  { const d = vier(); d.K.dl = { [tag(2)]: tag(-4) }; await neu(d); }
+  { const d = vier(); d.K.dl = { [tag(2)]: tag(-4) }; ein(d.K, 'x', 'p1', 1, S(60, [6, 6]), true); await neu(d); }
   await kraft(); await p.click('#v-training .k-dl'); await p.click('#dl-ende'); await p.waitForTimeout(200);
   const b2 = (await gespeichert(p)).K.dl;
+  await zu();
+  { const d = vier(); d.K.dl = { [tag(2)]: tag(-4) }; await neu(d); }
+  await kraft(); await p.click('#v-training .k-dl'); await p.click('#dl-ende'); await p.waitForTimeout(200);
+  const b4 = (await gespeichert(p)).K.dl;
+  P.ok('Beenden: seit vorgestern ohne eine einzige leichte Einheit ⇒ die Woche fällt weg (null)', b4[tag(2)] === null, JSON.stringify(b4));
+  await zu();
+  /* Eine vergangene Woche ohne leichte Einheit (vor dem Beenden gespeichert) setzt den Stillstand nicht zurück (Prüfer 2: „Steht seit …“ verschwand) */
+  const stE4 = async d => { await neu(d); await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(80);
+    await p.click('#osheet [data-k="ex"][data-id="e4"]'); await p.waitForTimeout(250); return text(p, '#x-stats .x-st'); };
+  const ohneW = () => { const d = beispiel(); delete d.K.dl; for (const k in d.K.meta) delete d.K.meta[k].dl; return d; };
+  const st0 = await stE4(ohneW()), st1 = await stE4((() => { const d = ohneW(); d.K.dl = { [tag(10)]: tag(4) }; return d; })());
+  P.ok('Woche ohne leichte Einheit: Stillstand bleibt wie ohne die Woche', !!st0 && st0 === st1, st0 + ' ‖ ' + st1);
   await zu();
   { const d = vier(); d.K.dl = { [tag(2)]: tag(-4) }; ein(d.K, 'x', 'p1', 0, S(60, [6, 6]), true); await neu(d); }
   await kraft(); await p.click('#v-training .k-dl'); await p.click('#dl-ende'); await p.waitForTimeout(200);
   const b3 = (await gespeichert(p)).K.dl;
-  P.ok('Beenden: seit vorgestern ohne Einheit heute ⇒ Ende gestern; mit leichter Einheit heute ⇒ Ende heute', b2[tag(2)] === tag(1) && b3[tag(2)] === tag(0), JSON.stringify([b2, b3]));
+  P.ok('Beenden: seit vorgestern, leichte Einheit gestern ⇒ Ende gestern; mit leichter Einheit heute ⇒ Ende heute', b2[tag(2)] === tag(1) && b3[tag(2)] === tag(0), JSON.stringify([b2, b3]));
   await zu();
 
   /* 3. Statistik wie ohne die Einheit; 4. Empfehlung danach wie ohne */
@@ -251,12 +272,16 @@ lauf(async () => {
       await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(80);
       const z = (await text(p, '#osheet [data-k="ex"][data-id="b"]')).replace(/\s+/g, ' ');
       await p.click('#osheet [data-k="ex"][data-id="b"]'); await p.waitForTimeout(200);
-      return { f, z, x: (await text(p, '#x-recap .figs')).replace(/\s+/g, ' '), leer: await p.evaluate(() => !!document.querySelector('#x-recap .figs:empty')) }; };
+      const x = (await text(p, '#x-recap .figs')).replace(/\s+/g, ' '), leer = await p.evaluate(() => !!document.querySelector('#x-recap .figs:empty'));
+      await p.click('#x-recap [data-xr="year"]'); await p.waitForTimeout(200);
+      const jc = await p.evaluate(() => (document.querySelector('#x-recap .chart svg') || {}).outerHTML || ''), jm = await p.evaluate(ym => { const b = document.querySelector('#x-recap [data-xr="goto"][data-ym="' + ym + '"]'); return b ? b.innerText.replace(/\s+/g, ' ') : ''; }, tag(1).slice(0, 7));
+      return { f, z, x, leer, jc, jm }; };
     await neu(fremd(false), { skript: huelle }); const v0 = await monat(), gv0 = (await server()).kraft;
     await neu(fremd(true), { skript: huelle }); const v1 = await monat(), gv1 = (await server()).kraft;
     P.ok('Übung im Monat nur leicht: Kacheln Kraft und Tempo des Monats wie ohne die Einheit', v0.f === v1.f && /Tempo/.test(v1.f), v0.f + ' ‖ ' + v1.f);
     P.ok('… ihre Zeile in der Liste der Übungen ohne Kraft des Monats', !/%/.test(v1.z.replace(/Tempo.*$/, '')), v0.z + ' ‖ ' + v1.z);
-    P.ok('… im Blatt der Übung keine Kraft und kein 1RM des Monats, keine leere Reihe', !/Kraft|1RM/.test(v1.x) && !v1.leer, v1.x);
+    P.ok('… im Blatt der Übung keine Kraft, kein Tempo und kein 1RM des Monats, keine leere Reihe', !/Kraft|Tempo|1RM/.test(v1.x) && !v1.leer, v1.x);
+    P.ok('… im Jahr: Linie der Monatswerte wie ohne, die Zeile des Monats ohne Prozent (Prüfer 2)', v0.jc === v1.jc && !/%/.test(v1.jm) && /1 Einheit/.test(v1.jm), v1.jm + ' ‖ ' + (v0.jc === v1.jc));
     P.ok('… Server: Kraft wie ohne', gleich(gv0, gv1), JSON.stringify([gv0, gv1]));
     await zu();
   }
