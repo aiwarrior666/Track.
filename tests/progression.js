@@ -51,6 +51,14 @@ function still() {
   ein(K, 'alt', 'p2', [30, 27, 24, 21, 18, 15].map(n => [n, S3(70, [10, 9, 8])]));
   ein(K, 'sp', 'p2', [[21, S3(60, [10, 9, 8])], [18, S3(60, [11, 10, 9])], [15, S3(60, [12, 11, 10])], [12, S3(62.5, [9, 8, 7])], [9, S3(62.5, [9, 8, 7])], [6, S3(62.5, [9, 8, 7])], [3, S3(62.5, [9, 8, 7])]]);
   ein(K, 'nb', 'p2', [[18, S3(50, [10, 9, 8])], [15, S3(50, [10, 9, 8])], [12, S3(50, [10, 9, 8])], [9, S3(45, [10, 9, 8])], [6, S3(55, [10, 9, 8])], [3, S3(45, [10, 9, 8])]]);
+  /* Prüfer P5 Runde 2, Plan „Arme“ an anderen Tagen: Bizepscurls flach mit einem einzigen guten Tag (kein „Schwächer“), Kabelrudern Bestwert 100, dreimal 97,5 (in der
+     Messschwankung), dreimal 90 („seit 3“, nicht 6); nach seinem Weg (sn, in keinem Plan): Face Pulls sechs flache Einheiten nach sn, Seitheben fünf */
+  Object.assign(K.ex, { gt: { n: 'Bizepscurls' }, kr: { n: 'Kabelrudern', st: 2.5 }, s6: { n: 'Face Pulls', sn: tag(20) }, s5: { n: 'Seitheben', sn: tag(17) } });
+  K.plans.p3 = { n: 'Arme', o: 3, items: [{ id: 'gt', sets: 3 }, { id: 'kr', sets: 3 }] };
+  ein(K, 'gt', 'p3', [23, 20, 17, 14, 11, 8, 5, 2].map((n, i) => [n, S3(30, i === 3 ? [13, 12, 11] : [10, 9, 8])]));
+  ein(K, 'kr', 'p3', [29, 26, 23, 20, 17, 14, 11, 8, 5, 2].map((n, i) => [n, S3([90, 92.5, 95, 100, 97.5, 97.5, 97.5, 90, 90, 90][i], [10, 10, 10])]));
+  ein(K, 's6', 'p3', [26, 23, 20, 17, 14, 11, 8, 5, 2].map(n => [n, S3(20, [12, 11, 10])]));
+  ein(K, 's5', 'p3', [26, 23, 20, 17, 14, 11, 8, 5, 2].map(n => [n, S3(12, [12, 11, 10])]));
   return d;
 }
 /* Tagesform: Bankdrücken oben angekommen; Erholung aus 30 Nächten (HRV um 57 ms), heute niedrig oder normal */
@@ -126,6 +134,17 @@ lauf(async () => {
   P.ok('alte Texte: „+2,5 kg“ und „−2,5 kg, zurück in 8–12“ ergeben denselben Satz', alt === 'Letztes Mal oben im Bereich (12 Wdh): +2,5 kg | Zweimal in Folge unter 8 Wdh: −2,5 kg', alt);
   await zu();
 
+  /* Satz, den es letztes Mal nicht gab (Plan 3 Sätze, letztes Mal 2; Prüfer P5 Runde 2): nicht die Wdh eines anderen Satzes, sondern „wie Satz 2“ */
+  { const d = leer(), K = d.K; K.ex = { b: { n: 'Bankdrücken', st: 2.5 } }; K.plans.p1 = { n: 'Drücken', o: 1, items: [{ id: 'b', sets: 3 }] };
+    ein(K, 'b', 'p1', [[6, S3(60, [10, 9])], [3, S3(60, [10, 9])]]); await neu(d); }
+  await starte('Drücken');
+  { const a = await warum(); await p.click('#l-items .lx > .lt .lt-r[data-s="2"]'); await p.waitForTimeout(100); const c = await warum();
+    P.ok('Satz 3 neu im Plan (letztes Mal 2 Sätze): „Letztes Mal 2 Sätze: wie Satz 2“, Satz 1 wie bisher', a === 'Letztes Mal 10 Wdh, heute 11' && c === 'Letztes Mal 2 Sätze: wie Satz 2', a + ' | ' + c); }
+  /* Tippfläche der Empfehlung: ganz frei, auch 2 px über der Unterkante liegt nichts darüber (Prüfer P5 Runde 2: die Karte „Letztes Mal“ deckte 3 px ab) */
+  P.ok('Empfehlung: auch 2 px über der Unterkante trifft ein Tipp den Knopf', await p.evaluate(() => { const b = document.querySelector('#l-emp'), r = b.getBoundingClientRect();
+    return [r.top + 2, r.bottom - 2].every(y => document.elementFromPoint(r.left + 40, y) && document.elementFromPoint(r.left + 40, y).closest('#l-emp') === b); }));
+  await zu();
+
   /* Schalter aus: wie bisher (auch auf dem Server); Einstellungen: Zeile da, ohne Health keine Tagesform-Zeile */
   { const d = drueck(); d.E = { pl: 0 }; await neu(d, { skript: huelle }); }
   const g2 = await server(), n2 = nmal(g2);
@@ -166,7 +185,8 @@ lauf(async () => {
   const KS = (await gespeichert(p)).K;
   const zeile = async (id, nip) => { await blattUebung(id, nip); const t = await text(p, '#x-stats .x-st'); return t; };
   const st = {};
-  for (const id of ['f6', 'f5', 'up', 'dn', 'gap', 'dp', 'cb', 'alt', 'sp', 'nb']) st[id] = await zeile(id);
+  for (const id of ['f6', 'f5', 'up', 'dn', 'gap', 'dp', 'cb', 'alt', 'sp', 'nb', 'gt', 'kr']) st[id] = await zeile(id);
+  for (const id of ['s6', 's5']) st[id] = await zeile(id, true);
   P.ok('sechs flache Einheiten: „Steht seit 5 Einheiten“', st.f6 === 'Steht seit 5 Einheiten', st.f6);
   P.ok('fünf flache Einheiten: keine Zeile; steigend: keine; flach über 15 Tage Pause: keine', st.f5 === '' && st.up === '' && st.gap === '', JSON.stringify(st));
   P.ok('drei gute, drei 10 % schwächere: „Schwächer seit 3 Einheiten“ (bei Gleichstand zählt der spätere Bestwert)', st.dn === 'Schwächer seit 3 Einheiten', st.dn);
@@ -175,6 +195,10 @@ lauf(async () => {
   P.ok('letzte Einheit vor 15 Tagen: keine Zeile', st.alt === '', st.alt);
   P.ok('nach dem Sprung viermal gleich: „Steht seit 3 Einheiten“', st.sp === 'Steht seit 3 Einheiten', st.sp);
   P.ok('neuer Bestwert zwischen zwei schwachen Einheiten: kein Rückgang, keine Zeile', st.nb === '', st.nb);
+  P.ok('ein einzelner guter Tag unter flachen Einheiten: kein „Schwächer“, „Steht seit 4 Einheiten“ (Schwelle vom mittleren der drei davor)', st.gt === 'Steht seit 4 Einheiten', st.gt);
+  P.ok('Bestwert, dreimal knapp darunter, dreimal 7,7 % darunter: „Schwächer seit 3 Einheiten“ (knapp darunter zählt nicht mit)', st.kr === 'Schwächer seit 3 Einheiten', st.kr);
+  P.ok('nach seinem Weg (sn): sechs flache Einheiten danach „Steht seit 5 Einheiten“, fünf danach keine Zeile', st.s6 === 'Steht seit 5 Einheiten' && st.s5 === '', st.s6 + ' | ' + st.s5);
+  P.ok('sn übersteht das Laden', KS.ex.s6.sn === tag(20) && KS.ex.s5.sn === tag(17), JSON.stringify([KS.ex.s6, KS.ex.s5]));
   P.ok('Ansehen ändert nichts (K tief gleich)', gleich((await gespeichert(p)).K, KS));
   /* Zeile nur im Blatt der Übung, nicht in Listen; im laufenden Training (Tipp auf „Letztes Mal“) auch nicht */
   await blaetterZu(p); await kraft();
@@ -190,7 +214,8 @@ lauf(async () => {
   const vorB = (await gespeichert(p)).K;
   await p.click('#st-body [data-st="bereich"]'); await p.waitForTimeout(250);
   const nachB = (await gespeichert(p)).K, exAnders = Object.keys(nachB.ex).filter(k => !gleich(nachB.ex[k], vorB.ex[k]));
-  P.ok('„Bereich wechseln“: nur Beinpresse bekommt 10–15 (zu/z), Pläne und Einheiten unverändert, Blatt zu', gleich(exAnders, ['f6']) && nachB.ex.f6.zu === 10 && nachB.ex.f6.z === 15 && gleich(nachB.plans, vorB.plans) && gleich(nachB.log, vorB.log) && !(await offen('#stsheet')), JSON.stringify(nachB.ex.f6));
+  P.ok('„Bereich wechseln“: nur Beinpresse bekommt 10–15 (zu/z) und zählt ab der letzten Einheit neu (sn), Pläne und Einheiten unverändert, Blatt zu', gleich(exAnders, ['f6']) && nachB.ex.f6.zu === 10 && nachB.ex.f6.z === 15 && nachB.ex.f6.sn === tag(3) && gleich(nachB.plans, vorB.plans) && gleich(nachB.log, vorB.log) && !(await offen('#stsheet')), JSON.stringify(nachB.ex.f6));
+  P.ok('… die Zeile im Blatt der Übung ist weg', (await offen('#xsheet')) && (await text(p, '#x-stats .x-st')) === '', await text(p, '#x-stats .x-st'));
   P.ok('… Hinweis „Bereich 10–15 · Rückgängig“ im Blatt der Übung', /Bereich 10–15/.test(await text(p, '#toast')) && await p.evaluate(() => !document.querySelector('#toast').hidden && !!document.querySelector('#xsheet #toast')));
   await p.click('#toast button:last-child'); await p.waitForTimeout(250);
   P.ok('… Rückgängig: K tief gleich davor', gleich((await gespeichert(p)).K, vorB));
@@ -204,16 +229,24 @@ lauf(async () => {
   await p.click('#uw-list [data-uw="kat"], #uw-list [data-uw="ex"]'); await p.waitForTimeout(300);
   const nachE = (await gespeichert(p)).K, it3 = nachE.plans.p1.items[3], neuId = it3.id, neuN = nachE.ex[neuId] && nachE.ex[neuId].n;
   P.ok('… ein Tipp tauscht im Plan an derselben Stelle (3 Sätze, Dropsatz bleibt), sonst nichts', neuId !== 'dn' && neuN === vor[0] && it3.sets === 3 && it3.dr === 1 && gleich(nachE.plans.p1.items.filter((x, i) => i !== 3), vorE.plans.p1.items.filter((x, i) => i !== 3)) && gleich(nachE.log, vorE.log) && !(await offen('#stsheet')) && !(await offen('#uwsheet')), JSON.stringify(it3) + ' ' + neuN);
+  P.ok('… die alte zählt neu (sn), ihre Zeile ist weg', nachE.ex.dn.sn === tag(3) && (await offen('#xsheet')) && (await text(p, '#x-stats .x-st')) === '', JSON.stringify(nachE.ex.dn) + ' ' + await text(p, '#x-stats .x-st'));
   P.ok('… Hinweis „Im Plan ausgetauscht“ mit Rückgängig', /Im Plan ausgetauscht/.test(await text(p, '#toast')));
   await p.click('#toast button:last-child'); await p.waitForTimeout(250);
   P.ok('… Rückgängig: K tief gleich davor (auch die neu angelegte Übung wieder weg)', gleich((await gespeichert(p)).K, vorE));
   /* in keinem Plan: kein Weg „Ersatzübung“ */
   await blaetterZu(p); await blattUebung('np', true); await p.click('#x-stats [data-x="still"]'); await p.waitForTimeout(250);
   P.ok('in keinem Plan: nur „Bereich wechseln“', (await text(p, '#st-body')) === 'Bereich wechseln Jetzt 8–12 Wdh 10–15', await text(p, '#st-body'));
+  /* neuer Bereich im Blatt „Übung bearbeiten“: zählt ebenso neu; nur der Schritt geändert: nicht */
+  await blaetterZu(p); await blattUebung('cb'); await p.click('#xs-mehr'); await p.waitForTimeout(120);
+  await p.click('#ub-st [data-v="5"]'); await p.click('#ub-save'); await p.waitForTimeout(150);
+  { const x = (await gespeichert(p)).K.ex.cb; P.ok('„Übung bearbeiten“, nur Schritt: kein sn, Zeile bleibt', x.st === 5 && !('sn' in x) && (await text(p, '#x-stats .x-st')) === 'Steht seit 5 Einheiten', JSON.stringify(x)); }
+  await p.click('#xs-mehr'); await p.waitForTimeout(120); await p.click('#ub-wdh [data-v="1015"]'); await p.click('#ub-save'); await p.waitForTimeout(150);
+  { const x = (await gespeichert(p)).K.ex.cb; P.ok('… neuer Bereich 10–15: sn = letzte Einheit, Zeile weg', x.zu === 10 && x.z === 15 && x.sn === tag(3) && (await text(p, '#x-stats .x-st')) === '', JSON.stringify(x)); }
   await zu();
   /* Server: Stillstand der Übungen im Plan */
   await neu(still(), { skript: huelle });
-  { const g = await server(); P.ok('Server: stillstand für Übungen im Plan (Ausfallschritte in keinem Plan fehlt)', gleich(g && g.stillstand, [{ uebung: 'Beinpresse', art: 'steht', seit_einheiten: 5 }, { uebung: 'Beinbeugen sitzend', art: 'schwächer', seit_einheiten: 3 }, { uebung: 'Kniebeuge', art: 'steht', seit_einheiten: 5 }, { uebung: 'Schulterdrücken', art: 'steht', seit_einheiten: 3 }]), JSON.stringify(g && g.stillstand)); }
+  { const g = await server(); P.ok('Server: stillstand für Übungen im Plan (Ausfallschritte in keinem Plan fehlt)', gleich(g && g.stillstand, [{ uebung: 'Beinpresse', art: 'steht', seit_einheiten: 5 }, { uebung: 'Beinbeugen sitzend', art: 'schwächer', seit_einheiten: 3 }, { uebung: 'Kniebeuge', art: 'steht', seit_einheiten: 5 }, { uebung: 'Schulterdrücken', art: 'steht', seit_einheiten: 3 },
+    { uebung: 'Bizepscurls', art: 'steht', seit_einheiten: 4 }, { uebung: 'Kabelrudern', art: 'schwächer', seit_einheiten: 3 }]), JSON.stringify(g && g.stillstand)); }
   await zu();
   /* 320 px: Blatt Stillstand ohne seitliches Wischen */
   await neu(still(), { breite: 320 });

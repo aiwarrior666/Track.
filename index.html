@@ -1275,8 +1275,9 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lx-su{display:flex;align-items:center;gap:5px}
 .prow b small .kette{vertical-align:-2px;margin-right:3px;width:12px;height:12px}
 .lx-e{margin:2px 2px 0;font-size:12.5px;color:var(--muted)}
-/* P5: Die Zeile „Empfehlung“ ist ein Knopf (Blatt „Warum“): Tippfläche 44 px hoch, sichtbar dieselbe Zeile wie vorher (die Ränder gleichen das Polster aus) */
-button.lx-e{display:block;width:calc(100% - 4px);min-height:44px;margin:-11px 2px -13px;padding:13px 0;border:0;background:none;font:inherit;font-size:12.5px;line-height:18px;color:var(--muted);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .12s}
+/* P5: Die Zeile „Empfehlung“ ist ein Knopf (Blatt „Warum“): Tippfläche 44 px hoch, sichtbar dieselbe Zeile wie vorher (die Ränder gleichen das Polster aus).
+   Unten nicht mehr als der Abstand (10 px) zurück: Bei −13 lag die Karte „Letztes Mal“ 3 px über dem Knopf und nahm ihm die Tippfläche (Prüfer P5 Runde 2) */
+button.lx-e{display:block;width:calc(100% - 4px);min-height:44px;margin:-11px 2px -10px;padding:13px 0;border:0;background:none;font:inherit;font-size:12.5px;line-height:18px;color:var(--muted);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .12s}
 button.lx-e:active{opacity:.55}
 .lx-e b{font-weight:600;color:var(--ink);margin-right:4px}
 /* Pläne als eine Karte; ein Plan, der diese Woche schon dran war, trägt einen grünen Haken */
@@ -4957,7 +4958,7 @@ function startLast(id) {
 }
 function normK(o) {
   const out = { ex: {}, log: {} };
-  if (o && o.ex && typeof o.ex === 'object') for (const id in o.ex) { const x = o.ex[id]; out.ex[id] = x && typeof x === 'object' && x.n ? Object.assign({ n: String(x.n).slice(0, 60) }, x.z >= 1 && x.z <= 30 ? { z: Math.round(x.z) } : {}, x.zu >= 1 && x.zu < 30 ? { zu: Math.round(x.zu) } : {}, x.st >= 0.25 && x.st <= 25 ? { st: Math.round(x.st * 100) / 100 } : {}, x.bw ? { bw: 1 } : {}, GRUPPEN.some(q => q[0] === x.g) || x.g === 'sonst' ? { g: x.g } : {}, typeof x.c === 'string' && /^[a-z0-9_]{1,40}$/.test(x.c) ? { c: x.c } : {}) : null; }   // c: Katalog (P1), g 'sonst' ausdrücklich Sonstige
+  if (o && o.ex && typeof o.ex === 'object') for (const id in o.ex) { const x = o.ex[id]; out.ex[id] = x && typeof x === 'object' && x.n ? Object.assign({ n: String(x.n).slice(0, 60) }, x.z >= 1 && x.z <= 30 ? { z: Math.round(x.z) } : {}, x.zu >= 1 && x.zu < 30 ? { zu: Math.round(x.zu) } : {}, x.st >= 0.25 && x.st <= 25 ? { st: Math.round(x.st * 100) / 100 } : {}, x.bw ? { bw: 1 } : {}, GRUPPEN.some(q => q[0] === x.g) || x.g === 'sonst' ? { g: x.g } : {}, typeof x.c === 'string' && /^[a-z0-9_]{1,40}$/.test(x.c) ? { c: x.c } : {}, isKey(x.sn) ? { sn: x.sn } : {}) : null; }   // c: Katalog (P1), g 'sonst' ausdrücklich Sonstige; sn (P5): Stillstand neu gezählt nach diesem Tag (stillNeu)
   if (o && o.log && typeof o.log === 'object') for (const d in o.log) {
     const day = o.log[d];
     if (!isKey(d) || !day || typeof day !== 'object') continue;
@@ -5179,30 +5180,42 @@ const ohneDl = hist => hist.filter(x => !((K.meta || {})[x.d] || {}).dl);
    Über eine Pause hinweg gilt der Vergleich nicht: Danach beginnt die Empfehlung absichtlich leichter (pauseSaetze), das wäre sonst ein Rückgang, und der Bestwert von vor
    der Pause machte den Aufbau danach zum Stillstand (Prüfer P5: Rekord vor 100 Tagen, Aufbau, 6 flache Einheiten zeigte „seit 16“). Liegt die letzte Einheit 14 Tage
    und mehr zurück, keine Meldung: Die nächste Einheit beginnt nach einer Pause, die alte Meldung sagt nichts mehr (auch bei Übungen, die er nicht mehr macht).
+   Neu gezählt wird auch nach seinem Weg aus dem Stillstand (sn, „Bereich wechseln“, „Ersatzübung“, ein neuer Bereich im Blatt „Übung bearbeiten“): nur Einheiten nach dem Tag sn.
    Wert je Einheit = einWert (Schnitt der e1RM ohne Dropsatz, wie die Kraft). Die letzten drei gegen die drei davor:
-   Rückgang: die letzte und noch eine der letzten drei unter 95 % vom Besten der drei davor (5 % liegt über der Messschwankung von 4,2 % [Grg20]).
+   Rückgang: die letzte und noch eine der letzten drei unter 95 % vom Mittleren der drei davor (Median: der Wert, den zwei der drei erreicht haben; 5 % liegt über der
+   Messschwankung von 4,2 % [Grg20], die gilt gegen einen typischen Wert, nicht gegen das Höchste aus drei. Prüfer P5 Runde 2: Mit dem Besten der drei machte ein einzelner
+   guter Tag die drei Einheiten danach zu „Schwächer“, obwohl er wieder auf dem alten Stand war).
    Stillstand: keine der letzten drei kommt über die drei davor hinaus. Vorangekommen ist eine Einheit (voran) mit höherem Wert, mit mehr Gewicht (schwerster Satz ohne Dropsatz,
    ohne Körpergewicht) oder mit mehr Wiederholungen (Summe ohne Dropsatz) als eine Einheit davor mit demselben Gewicht. Wiederholungen nur bei gleichem Gewicht: Nach dem Sprung
    auf ein höheres Gewicht (doppelte Progression, 60 × 12 → 62,5 × 9) liegt die Summe niedriger und der Wert fast gleich, das ist Fortschritt (Prüfer P5: „Steht seit 3“, während
    die Wdh auf dem neuen Gewicht stiegen). Nie nach nur einer Einheit: Ein schlechter Tag ist kein Trend, auch nicht direkt nach einem neuen Bestwert (dann kein Rückgang).
    n: Stillstand = die längste Reihe der letzten Einheiten, von denen keine über die drei Einheiten vor der Reihe hinauskommt (6 flache = 5, mindestens 3);
-   Rückgang = Einheiten seit dem letzten Erreichen des besten Werts (bei Gleichstand der spätere: 3 gute, 3 schwächere = 3). Liefert null oder { art: 'still' | 'rueck', n }. */
-function exStill(hist, t) {
+   Rückgang = die Einheiten am Ende unter dieser Schwelle (die vorletzte der drei darf darüber liegen; 3 gute, 3 schwächere = 3); Einheiten nur knapp unter dem Besten
+   (in der Messschwankung) zählen nicht mit (Prüfer P5 Runde 2: 100, dreimal 97,5, dreimal 90 zeigte „seit 6“). Kein Rückgang direkt nach einem neuen Bestwert.
+   Liefert null oder { art: 'still' | 'rueck', n }. sn: Tag, bis zu dem nicht gezählt wird (K.ex[id].sn), stillVon(id) gibt ihn mit. */
+function exStill(hist, t, sn) {
   const tg = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5), l = hist[hist.length - 1];
   if (!l || tg(l.d, t || todayKey()) >= 14) return null;
   let ab = ''; hist.forEach((x, i) => { if (i && tg(hist[i - 1].d, x.d) >= 14) ab = x.d; });
-  const h0 = ohneDl(hist).filter(x => x.d >= ab).map(x => ({ x, q: einWert(x) })).filter(o => o.q), w = h0.length ? h0[h0.length - 1].q.w : false, h = h0.filter(o => o.q.w === w);
+  const h0 = ohneDl(hist).filter(x => x.d >= ab && !(sn && x.d <= sn)).map(x => ({ x, q: einWert(x) })).filter(o => o.q), w = h0.length ? h0[h0.length - 1].q.w : false, h = h0.filter(o => o.q.w === w);
   if (h.length < 6) return null;
   const kgS = o => Math.max(0, ...o.x.sets.filter((q, j) => j !== o.x.di && q[1] >= 1).map(q => q[0])), wdh = o => o.x.sets.reduce((s, q, j) => s + (j === o.x.di ? 0 : q[1]), 0);
   const voran = (o, vor) => { const gl = vor.filter(p => Math.abs(kgS(p) - kgS(o)) < 1e-9);
     return o.q.v > Math.max(...vor.map(p => p.q.v)) + 1e-9 || kgS(o) > Math.max(...vor.map(kgS)) + 1e-9 || gl.length > 0 && wdh(o) > Math.max(...gl.map(wdh)); };
-  const a = h.slice(-3), b = h.slice(-6, -3), g = 0.95 * Math.max(...b.map(o => o.q.v));
+  const a = h.slice(-3), b = h.slice(-6, -3), g = 0.95 * b.map(o => o.q.v).sort((x, y) => x - y)[1];
   let bi = 0; h.forEach((o, i) => { if (o.q.v >= h[bi].q.v - 1e-9) bi = i; });
-  if (a[2].q.v < g && (a[0].q.v < g || a[1].q.v < g) && h.length - 1 - bi >= 2) return { art: 'rueck', n: h.length - 1 - bi };
+  if (a[2].q.v < g && (a[0].q.v < g || a[1].q.v < g) && h.length - 1 - bi >= 2) {
+    let s = h.length - (a[0].q.v < g ? 3 : 2); while (s > 0 && h[s - 1].q.v < g) s--;
+    return { art: 'rueck', n: h.length - s };
+  }
   if (a.some(o => voran(o, b))) return null;
   let n = 3; while (n + 1 < h.length && !h.slice(-(n + 1)).some(o => voran(o, h.slice(Math.max(0, h.length - n - 4), h.length - n - 1)))) n++;
   return { art: 'still', n };
 }
+const stillVon = id => exStill(kHist(id), null, K.ex[id] && K.ex[id].sn);
+/* Nach seinem Weg aus dem Stillstand oder einem neuen Bereich zählt der Stillstand neu (Prüfer P5 Runde 2: Die Zeile stand nach „Bereich wechseln“ unverändert da und bot
+   gleich den nächsten Bereich an): sn = Tag der letzten Einheit, gezählt wird ab der nächsten. Teil desselben Schreibens, Rückgängig nimmt es mit. */
+const stillNeu = id => { const h = kHist(id), l = h[h.length - 1]; return l ? { sn: l.d } : {}; };
 /* Stand einer Übung in einem Zeitraum: bester Vergleichswert der Einheiten, deren Datum mit pre beginnt ('YYYY-MM' oder 'YYYY') */
 function exLevel(hist, pre) {
   let b = null;
@@ -6611,7 +6624,7 @@ $('#ubform').addEventListener('submit', e => {
     if ((x.g || null) !== g) q.g = g;
   }
   const wdhAlt = x.z ? exVon(ub.id) * 100 + exBis(ub.id) : 0;
-  if (ub.wdh !== wdhAlt) { if (ub.wdh) { q.zu = Math.floor(ub.wdh / 100); q.z = ub.wdh % 100; } else q.zu = q.z = null; }
+  if (ub.wdh !== wdhAlt) { if (ub.wdh) { q.zu = Math.floor(ub.wdh / 100); q.z = ub.wdh % 100; } else q.zu = q.z = null; Object.assign(q, stillNeu(ub.id)); }   // P5: neuer Bereich, Stillstand zählt neu
   if (ub.st !== (x.st || 0)) q.st = ub.st || null;
   if (!ub.satz && ub.bw !== !!x.bw) q.bw = ub.bw ? 1 : null;
   if (Object.keys(q).length) kdoc.patch({ ex: { [ub.id]: q } });
@@ -7268,6 +7281,8 @@ function warumSatz(it, j, hist) {
   let k = g.split(':')[0]; const v = g.slice(k.length + 1);
   if (/^\+[\d.,]+ kg$/.test(g)) k = 'oben'; else if (/^−.*zurück in/.test(g)) k = 'runter'; else if (g === 'eine Wdh mehr' || /Wdh mehr, du hattest Reserve$/.test(g)) k = 'wdh'; else if (g === 'wie letztes Mal') k = 'gleich';
   const res = q => q && q[2] >= 2 ? ', ' + q[2] + ' in Reserve' : '';
+  /* Satz, den es letztes Mal nicht gab (Plan mit mehr Sätzen): liveSets gibt ihm die Vorgabe des letzten Satzes; der Satz vom letzten Mal wäre ein anderer (Prüfer P5 Runde 2) */
+  if (last && j >= ls.length && ['oben', 'runter', 'wdh', 'gleich'].indexOf(k) >= 0) return 'Letztes Mal ' + (ls.length === 1 ? '1 Satz' : ls.length + ' Sätze') + ': wie Satz ' + ls.length;
   let i = Math.min(j, ls.length - 1); while (i > 0 && ls[i - 1][0] === ls[i][0]) i--;   // führender Satz des Blocks vom letzten Mal (vorgabe rechnet je Block)
   const f = ls[i], d = f ? Math.round(Math.abs(w - f[0]) * 100) / 100 : 0;
   if (k === 'oben') return f ? 'Letztes Mal oben im Bereich (' + wdhN(f[1]) + res(f) + '): +' + kgn(d) + ' kg' : 'Oben im Bereich angekommen: mehr Gewicht';
@@ -7300,14 +7315,14 @@ wydlg.addEventListener('click', e => { if (e.target === wydlg) closeDlg(wydlg); 
    (kein Punkt und keine Farbe an der Übung in Listen, v215). Tipp öffnet ein Blatt mit den Wegen weiter (wissenschaft.md 2.5: Bereich wechseln oder Variante tauschen [Kas22, Kas25];
    die leichte Woche kommt mit P6 dazu, stWege). Beim ersten Stillstand hält die Empfehlung das Gewicht ohnehin und sucht die Wiederholung (vorgabe), deshalb kein eigener Weg dafür. */
 const stillText = s => (s.art === 'rueck' ? 'Schwächer seit ' : 'Steht seit ') + s.n + ' Einheiten';
-const stillZeile = id => { const s = exStill(kHist(id)); return s ? '<ul class="entries x-st"><li><button type="button" class="two" data-x="still" aria-haspopup="dialog"><span class="l"><span>' + stillText(s) + '</span></span><b class="dim">' + CHEV(1) + '</b></button></li></ul>' : ''; };
+const stillZeile = id => { const s = stillVon(id); return s ? '<ul class="entries x-st"><li><button type="button" class="two" data-x="still" aria-haspopup="dialog"><span class="l"><span>' + stillText(s) + '</span></span><b class="dim">' + CHEV(1) + '</b></button></li></ul>' : ''; };
 /* Neuer Bereich: in Richtung mehr Wiederholungen (8–12 → 10–15, 6–10 → 10–15 wie wissenschaft.md 2.5), von ganz oben zurück in die Mitte; Werte wie BEREICHE (von × 100 + bis) */
 const BER_NEU = { 306: 610, 508: 812, 610: 1015, 812: 1015, 1015: 1220, 1220: 812, 1520: 1015 };
 const bereichNeu = (von, bis) => BER_NEU[von * 100 + bis] || (von >= 10 ? 812 : 1015);
 const stWege = [];   // P6 hängt hier die leichte Woche an: { a: 'dl', html: id => '<li>…data-st="dl"…</li>', tun: (id, knopf) => … }
 let stId = null;
 function paintSt() {
-  const s = exStill(kHist(stId)), x = K.ex[stId]; if (!s || !x) { closeDlg(stdlg); return; }
+  const s = stillVon(stId), x = K.ex[stId]; if (!s || !x) { closeDlg(stdlg); return; }
   const von = exVon(stId), bis = exBis(stId), neu = bereichNeu(von, bis), imPlan = kPlans().some(pl => pl.items.some(it => it.id === stId));
   $('#st-title').textContent = stillText(s); $('#st-sub').textContent = x.n;
   $('#st-body').innerHTML = '<ul class="entries st-w">' +
@@ -7315,14 +7330,14 @@ function paintSt() {
     (imPlan ? '<li><button type="button" class="two" data-st="ersatz" aria-haspopup="dialog"><span class="l"><span>Ersatzübung</span><small>Im Plan austauschen</small></span><b class="dim">' + CHEV(1) + '</b></button></li>' : '') +
     stWege.map(q => q.html(stId)).join('') + '</ul>';
 }
-function openSt(id) { if (!K.ex[id] || !exStill(kHist(id))) return; stId = id; paintSt(); openDlg(stdlg); stdlg.scrollTop = 0; }
+function openSt(id) { if (!K.ex[id] || !stillVon(id)) return; stId = id; paintSt(); openDlg(stdlg); stdlg.scrollTop = 0; }
 $('#st-close').addEventListener('click', () => closeDlg(stdlg));
 stdlg.addEventListener('click', e => {
   if (e.target === stdlg) return closeDlg(stdlg);
   const t = e.target.closest('[data-st]'); if (!t || !stId || !K.ex[stId]) return;
   const a = t.dataset.st, id = stId;
   if (a === 'bereich') {   // nur an dieser Übung (zu/z wie im Blatt „Übung bearbeiten“); Rückgängig über data-undo
-    const b = +t.dataset.v; kdoc.patch({ ex: { [id]: { zu: Math.floor(b / 100), z: b % 100 } } });
+    const b = +t.dataset.v; kdoc.patch({ ex: { [id]: Object.assign({ zu: Math.floor(b / 100), z: b % 100 }, stillNeu(id)) } });
     closeDlg(stdlg); if (xdlg.open && xId === id) paintX(); renderTraining(); return;
   }
   if (a === 'ersatz') {   // Austauschen (P3) für den Plan: in jeder Einheit, in der sie steht, an derselben Stelle mit denselben Sätzen (planTauschen); Rückgängig holt alles zurück
@@ -7331,6 +7346,7 @@ stdlg.addEventListener('click', e => {
     return openUW({ titel: 'Austauschen', tausch: id, used, dann: neu => {
       let n = 0; pls.forEach(pl => { if (planTauschen(pl.id, id, neu)) n++; });
       uwAufraeumen();   // eine neu angelegte, die nirgends hinkam (sie stand schon in jeder Einheit), fällt wieder weg
+      if (n && K.ex[id]) kdoc.patch({ ex: { [id]: stillNeu(id) } });   // die alte zählt neu, falls sie wieder in einen Plan kommt (Rückgängig über vor nimmt es mit)
       closeDlg(stdlg); renderTraining(); if (xdlg.open && xId === id) paintX();
       if (n) undoAn(vor, 'Im Plan ausgetauscht', xdlg); } });
   }
@@ -9314,7 +9330,7 @@ function eSeiteHTML(k) {
         [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf Sperrbildschirm und Watch', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm und auf der Apple Watch.</p>' : '') +
-      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Mit „Nach Pause leichter“ beginnt sie nach 14 Tagen ohne eine Übung 10\u00a0% leichter, nach 28 Tagen 20\u00a0% leichter am unteren Ende des Bereichs.' + (tfKann() ? ' Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht.' : '') + ' Kommt eine Übung drei Einheiten lang nicht voran, steht es in ihrem Blatt, mit Wegen weiter. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
+      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Mit „Nach Pause leichter“ beginnt sie nach 14 Tagen ohne eine Übung mindestens 10\u00a0% leichter, nach 28 Tagen mindestens 20\u00a0% leichter am unteren Ende des Bereichs, in ganzen Schritten; ist ein Schritt dafür zu groß, bleibt das Gewicht und die Wiederholungen sinken.' + (tfKann() ? ' Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht.' : '') + ' Kommt eine Übung drei Einheiten lang nicht über die drei davor hinaus oder wird sie schwächer, steht es in ihrem Blatt, mit Wegen weiter; nach einer Pause oder einem neuen Bereich zählt sie neu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
   /* Statistik im Gym (v213, seine Wahl „Vorhandenes bündeln“): Kennzahlen, Kennwert und was die Jahresgrafik zeigt */
   if (k === 'gstat') { const w = kzWahl(), voll = w.length >= 3;
@@ -11612,7 +11628,7 @@ function svGym() {
       E.gen.f ? { schwerpunkt: E.gen.f.map(f => GEN_F.find(q => q[0] === f)[1]) } : {}) : undefined,
     archiv: (l => l.length ? l.map(pl => pl.n) : undefined)(kArchiv()),
     /* P5: Übungen im Plan, die seit drei Einheiten nicht vorankommen (exStill, wie die Zeile im Blatt der Übung), und die Schalter der Empfehlung, nur wenn er sie umgestellt hat */
-    stillstand: (l => l.length ? l : undefined)([...new Set([].concat(...kPlans().map(pl => pl.items.map(it => it.id))))].map(id => { const s = exStill(kHist(id));
+    stillstand: (l => l.length ? l : undefined)([...new Set([].concat(...kPlans().map(pl => pl.items.map(it => it.id))))].map(id => { const s = stillVon(id);
       return s && { uebung: K.ex[id].n, art: s.art === 'rueck' ? 'schwächer' : 'steht', seit_einheiten: s.n }; }).filter(Boolean)),
     nach_pause_leichter: E.pl === 0 ? false : undefined,
     tagesform: E.tf === 1 ? true : undefined,
