@@ -267,7 +267,9 @@ lauf(async () => {
   const pz = await gespeichert(p);
   await kraft();
   P.ok('… Gym-Seite: „Oberkörper A starten“ (Runde beginnt vorn), keine alte Einheit zum Starten', (await text(p, '#v-training .k-los')) === 'Oberkörper A starten' && !(await p.$('#v-training [data-k="start"][aria-label^="' + namen0[0] + '"]')), await text(p, '#v-training .k-los'));
-  await planBlatt(); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(60);
+  /* Am 1. des Monats liegt die letzte Einheit (vor zwei Tagen) im Vormonat: dorthin blättern */
+  await kraft(); if (tag(2).slice(0, 7) !== tag(0).slice(0, 7)) { await p.click('#v-training .mnav [data-m="prev"]'); await p.waitForTimeout(80); }
+  await p.click('#v-training [data-k="ordnen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(60);
   P.ok('… vergangene Einheiten behalten ihren Namen', (await text(p, '#o-mehr')).indexOf(namen0[0]) >= 0, (await text(p, '#o-mehr')).slice(0, 200));
 
   /* 8. Archiv: Liste in alter Reihenfolge, Zurückholen hängt hinten an, Rückgängig */
