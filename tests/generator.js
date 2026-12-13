@@ -25,6 +25,8 @@ const gleich = (a, b) => JSON.stringify(ordne(a)) === JSON.stringify(ordne(b));
 const GR = [['Brust', ['brust']], ['Rücken', ['lat', 'ruecken_oben']], ['Seitliche Schulter', ['schulter_seite']], ['Hintere Schulter', ['schulter_hinten']], ['Bizeps', ['bizeps']], ['Trizeps', ['trizeps']],
   ['Quadrizeps', ['quadrizeps']], ['Beinbeuger', ['beinbeuger']], ['Gesäß', ['gesaess']], ['Waden', ['waden']], ['Bauch', ['bauch']]];
 const GROSS = ['Brust', 'Rücken', 'Quadrizeps', 'Beinbeuger', 'Gesäß'];
+/* Bauplan, Abnahme 1: diese im Band oder mindestens 4, wenn die Zeit kürzt (hintere Schulter und Waden nicht dabei) */
+const STRENG = ['Brust', 'Rücken', 'Seitliche Schulter', 'Quadrizeps', 'Beinbeuger', 'Gesäß', 'Bizeps', 'Trizeps'];
 const FOKUS = { brust: ['Brust'], ruecken: ['Rücken'], schultern: ['Seitliche Schulter', 'Hintere Schulter'], arme: ['Bizeps', 'Trizeps'], beine: ['Quadrizeps', 'Beinbeuger'], gesaess: ['Gesäß'], bauch: ['Bauch'] };
 /* Zielband harte Sätze je Woche (wissenschaft.md 4.4), Schwerpunkt +4 (höchstens 20, Erfahren 25), Bauch nur als Schwerpunkt */
 function baender(g) {
@@ -88,13 +90,16 @@ function pruefePlan(g, v) {
   v.mus.forEach(([n, z, lab]) => {
     if (Math.abs(z - Math.round(ist[n] * 2) / 2) > 1e-9) f.push(n + ': zeigt ' + z + ', gerechnet ' + ist[n]);
     if (lab !== 'Ziel ' + bd[n][0] + ' bis ' + bd[n][1]) f.push(n + ': ' + lab);
-    /* 4 Sätze je Muskel [Pel25], kleine Muskeln (Schultern, Arme, Waden) dürfen bei knapper Zeit einen darunter bleiben; unter gut zwei Stunden die Woche reicht die Zeit dafür
-       nicht: dann kommt nur jeder große Muskel vor */
-    const unten = g.t * g.m < 135 ? (GROSS.indexOf(n) >= 0 ? 1 : 0) : Math.min(4, bd[n][0]) - (GROSS.indexOf(n) >= 0 ? 0 : 1);
+    /* 4 Sätze je Muskel [Pel25]; hintere Schulter und Waden dürfen bei knapper Zeit einen darunter bleiben; unter gut zwei Stunden die Woche reicht die Zeit dafür nicht: dann kommt
+       nur jeder große Muskel vor */
+    const unten = g.t * g.m < 135 ? (GROSS.indexOf(n) >= 0 ? 1 : 0) : Math.min(4, bd[n][0]) - (STRENG.indexOf(n) >= 0 ? 0 : 1);
     if (ist[n] < unten - 1e-9) f.push(n + ' ' + ist[n] + ' unter ' + unten);
     if (!fm.has(n) && ist[n] > bd[n][1] + 4 + 1e-9) f.push(n + ' ' + ist[n] + ' weit über ' + bd[n][1]);
     if (fm.has(n) && n !== 'Bauch' && ist[n] < bd[n][0] - 1e-9) f.push('Schwerpunkt ' + n + ' ' + ist[n] + ' unter ' + bd[n][0]);
   });
+  /* Schwerpunkt mindestens 2 über den übrigen (deren Mitte) */
+  const rest = Object.keys(bd).filter(n => !fm.has(n)).map(n => ist[n]).sort((a, b) => a - b), mitte = rest.length ? (rest[(rest.length - 1) >> 1] + rest[rest.length >> 1]) / 2 : 0;
+  fm.forEach(n => { if (n !== 'Bauch' && ist[n] < mitte + 2 - 1e-9) f.push('Schwerpunkt ' + n + ' ' + ist[n] + ' nicht 2 über ' + mitte); });
   /* Kraft im Studio: Kniebeuge, Bankdrücken und Kreuzheben (oder Rumänisches) je 2 × die Woche als Hauptübung (3–6) */
   if (g.z === 'k' && g.o === 's') {
     const n = name => v.units.reduce((s, u) => s + u.items.filter(it => it.n === name && it.von === 3).length, 0);
@@ -166,7 +171,15 @@ lauf(async () => {
     if (g.t === 5 && g.e === 'a') {
       P.ok('Einsteiger, 5 Tage: vier Einheiten, dazu ein Info-Knopf mit dem Grund', v.units.length === 4 && /4 Einheiten/.test(v.sub) && !!(await p.$('#gs-sub .info')) && !!(await p.$('#info-gen-kurz')), v.sub);
     }
-    await p.click('#g-zur'); await p.waitForTimeout(40);
+    /* Übernehmen: was in K steht, ist genau die Vorschau (die Prüfungen oben gelten damit für K); dann Rückgängig */
+    const kv = (await gespeichert(p)).K;
+    await p.click('#g-ok'); await p.waitForTimeout(100);
+    const kn = (await gespeichert(p)).K, pl = Object.keys(kn.plans).filter(id => kn.plans[id]).map(id => kn.plans[id]).sort((a, b) => a.o - b.o);
+    const ausK = pl.map(x => [x.n, x.items.map(it => kn.ex[it.id].n + ' ' + it.sets + ' ' + kn.ex[it.id].zu + '-' + kn.ex[it.id].z)]), ausV = v.units.map(u => [u.n, u.items.map(it => it.n + ' ' + it.s + ' ' + it.von + '-' + it.bis)]);
+    if (!gleich(ausK, ausV) || pl.map(x => x.o).join() !== v.units.map((u, i) => i + 1).join()) fehlerK.push(JSON.stringify(g) + ': K anders als die Vorschau');
+    await p.click('#toast button'); await p.waitForTimeout(120);
+    if (!gleich((await gespeichert(p)).K, kv)) fehlerK.push(JSON.stringify(g) + ': Rückgängig nicht tief gleich');
+    await erstellen();
   }
   P.ok(KOMB.length + ' Kombinationen: Split, Dauer, Sätze je Muskel im Band, Wiederholungen, Reihenfolge, Ort, höchstens 2 × je Übung', !fehlerK.length, fehlerK.join('\n            '));
 
@@ -304,8 +317,9 @@ lauf(async () => {
   const fremd = JSON.parse(JSON.stringify(K0)); const umb = {}; Object.keys(fremd.plans).forEach(id => { umb['z' + id] = fremd.plans[id]; }); fremd.plans = umb; fremd.log = {}; fremd.meta = {};
   await einlesen({ K: fremd });
   s = await gespeichert(p);
-  P.ok('… Einheit gleichen Namens unter anderer Kennung: geht in die im Archiv, bleibt dort, nichts doppelt', aktiv0.every(id => s.K.plans[id].a === 1) && Object.keys(s.K.plans).length === Object.keys(pz.K.plans).length && !Object.keys(s.K.plans).some(id => id[0] === 'z'),
-    Object.keys(s.K.plans).join());
+  /* Bauplan (Risiken): gleicheNamen vergleicht nur mit aktiven Einheiten; eine Datei mit dem Namen einer Einheit im Archiv legt sie neu an. Festgehalten, nicht geändert (Für morgen). */
+  P.ok('… Einheit gleichen Namens unter anderer Kennung: kommt neu dazu, die im Archiv bleibt unverändert (festgehalten)', aktiv0.every(id => gleich(s.K.plans[id], pz.K.plans[id])) &&
+    Object.keys(s.K.plans).filter(id => id[0] === 'z' && s.K.plans[id] && !s.K.plans[id].a).length === aktiv0.length, Object.keys(s.K.plans).join());
   P.ok('keine Fehler (seine Daten)', !o.fehler.length, o.fehler.join());
   await o.browser.close();
   /* Sicherung mit Archiv in eine leere App: a, E.gen und E.dlr kommen an */

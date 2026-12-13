@@ -303,18 +303,19 @@ dialog{overscroll-behavior:contain}
 .uw-nie{align-self:center;display:block;max-width:100%;min-height:44px;margin-top:2px;padding:12px;border:0;background:none;font:inherit;font-size:13px;line-height:1.45;color:var(--muted);text-align:center}
 .uw-nie .uw-hk{display:inline-block;vertical-align:-2px;width:14px;height:14px;margin-right:5px;color:var(--muted)}
 #uw-fuss{margin-top:auto}
-/* Plan erstellen (P4): Fragen als Chips wie in den Einstellungen, der Schwerpunkt leise (Mehrfachwahl, hohl wie die Ausstattung). Vorschau: je Einheit eine Karte, Kopf mit Name und
-   Minuten, Zeilen „Übung … 3 × 8–12“ in Mono. Sätze je Woche: Name, eine 3-px-Linie (Grund --fill, Zielband --accent-soft, Stand --accent), Zahl in Mono; keine Kapseln, kein Text. */
-.gn-f .chip[aria-pressed="false"]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+/* Plan erstellen (P4): Fragen als Chips wie in den Einstellungen; was nicht gewählt ist, hohl wie die Ausstattung (gefüllt gegen gefüllt war im Bild kaum zu unterscheiden).
+   Vorschau: je Einheit eine Karte, Kopf mit Name und Minuten, Zeilen „Übung … 3 × 8–12“ in Mono. Sätze je Woche: Name, eine 3-px-Linie (Grund --fill, Zielband --accent-soft,
+   Stand --accent), Zahl in Mono; keine Kapseln, kein Text. */
+#g-body .chip[aria-pressed="false"]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
 #gs-sub .info{margin:-12px -10px -12px -4px;vertical-align:middle}
 #g-zur,#g-los,#g-ok{text-align:center}
 .gv-k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 13px 7px}
-.gv-k b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:-.01em}
+.gv-e .gv-k b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:-.01em;word-spacing:normal}   /* .gv-e: gegen .entries b (Mono) weiter unten */
 .gv-k span{flex:none;font-family:var(--mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .gv-e .l>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gv-e .two>b.dim{display:inline-flex;align-items:center;gap:5px;flex:none;font-family:var(--mono);font-weight:400;font-size:13px;white-space:nowrap}
 .gv-e .two>b .kette{width:13px;height:13px}
-.gv-m li{display:grid;grid-template-columns:minmax(0,8.2em) minmax(0,1fr) 2.6em;align-items:center;gap:12px;padding:10px 13px;font-size:13.5px}
+.gv-m li{display:grid;grid-template-columns:minmax(0,9.4em) minmax(0,1fr) 2.6em;align-items:center;gap:12px;padding:10px 13px;font-size:13.5px}
 .gv-mn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gv-bahn{position:relative;height:3px;border-radius:2px;background:var(--fill)}
 .gv-bahn i{position:absolute;top:0;bottom:0;border-radius:2px}
@@ -7335,6 +7336,9 @@ function genFuellen(units, c, bd) {
   runden(alle, G => Math.min(4, bd[G][0]), true);
   runden(alle.filter(G => c.fm.has(G)), G => bd[G][0]);
   runden(alle, G => bd[G][0]);
+  /* Schwerpunkt sichtbar vorn: mindestens 2 über der Mitte der übrigen (Kraft: die Hauptübungen heben die übrigen weit ins Band), höchstens bis ans obere Ende seines Bands */
+  const mitte = () => { const l = alle.filter(G => !c.fm.has(G)).map(G => genWoche(units, G)).sort((a, b) => a - b); return l.length ? (l[(l.length - 1) >> 1] + l[l.length >> 1]) / 2 : 0; };
+  runden(alle.filter(G => c.fm.has(G) && G !== 'bauch'), G => Math.min(bd[G][1], Math.max(bd[G][0], mitte() + 2)));
 }
 function genPlus(units, c, G) {   // der beste Satz mehr für G, der in die Zeit passt; dazu die Einheiten, in denen nur die Zeit fehlt
   const m = c.g.m + 1e-9, eng = []; let best = null;
@@ -7403,14 +7407,14 @@ const kArchiv = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && K.p
 const gdlg = $('#gsheet'), gwdlg = $('#gwsheet'), ardlg = $('#arsheet');
 let gS = null;
 function openG() { gS = { g: genVorwahl(), plan: null }; paintG(); openDlg(gdlg); gdlg.scrollTop = 0; }
-const genChips = (k, l, an, lab, cls) => '<div class="card es-start"><div class="chips' + (cls ? ' ' + cls : '') + '" role="group" aria-label="' + lab + '">' +
+const genChips = (k, l, an, lab) => '<div class="card es-start"><div class="chips" role="group" aria-label="' + lab + '">' +
   l.map(q => '<button type="button" class="chip" data-g="' + k + '" data-v="' + q[0] + '" aria-pressed="' + an(q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>';
 function genFragenHTML() {
   const g = gS.g;
   return secHTML('Tage je Woche') + genChips('t', GEN_T.map(t => [t, String(t)]), v => v === g.t, 'Tage je Woche') +
     secHTML('Minuten je Einheit') + genChips('m', GEN_M.map(m => [m, String(m)]), v => v === g.m, 'Minuten je Einheit') +
     secHTML('Ziel') + genChips('z', GEN_Z, v => v === g.z, 'Ziel') + secHTML('Erfahrung') + genChips('e', GEN_E, v => v === g.e, 'Erfahrung') +
-    secHTML('Ort') + genChips('o', GEN_O, v => v === g.o, 'Ort') + secHTML('Schwerpunkt', 'bis zu zwei') + genChips('f', GEN_F, v => g.f.indexOf(v) >= 0, 'Schwerpunkt, bis zu zwei', 'gn-f');
+    secHTML('Ort') + genChips('o', GEN_O, v => v === g.o, 'Ort') + secHTML('Schwerpunkt', 'bis zu zwei') + genChips('f', GEN_F, v => g.f.indexOf(v) >= 0, 'Schwerpunkt, bis zu zwei');
 }
 const genName = it => it.id && K.ex[it.id] ? K.ex[it.id].n : it.k ? it.k.n : 'Übung';
 const genMin = u => Math.max(5, Math.round(genDauer(u) / 5) * 5);
@@ -9266,7 +9270,7 @@ function gleicheZeiten(nn) {
 function gleicheNamen(kk) {
   const name = s => String(s).trim().toLowerCase(), ux = {}, up = {};
   for (const id in kk.ex) if (!K.ex[id]) { const da = kExs().find(e => name(e.n) === name(kk.ex[id].n)); if (da) ux[id] = da.id; }
-  for (const id in kk.plans) if (!(K.plans || {})[id]) { const da = kPlans().find(p => name(p.n) === name(kk.plans[id].n)) || kArchiv().find(p => name(p.n) === name(kk.plans[id].n)); if (da) { up[id] = da.id; delete kk.plans[id].a; } }   // P4: auch eine im Archiv; ob sie dort steht, entscheidet die hiesige
+  for (const id in kk.plans) if (!(K.plans || {})[id]) { const da = kPlans().find(p => name(p.n) === name(kk.plans[id].n)); if (da) up[id] = da.id; }   // P4: nur aktive; gleicher Name wie eine im Archiv legt eine neue an (Bauplan: festhalten, nicht ändern)
   const um = (o, u) => { for (const id in u) if (id in o) { if (!(u[id] in o)) o[u[id]] = o[id]; delete o[id]; } };
   um(kk.ex, ux); um(kk.plans, up);
   for (const d in kk.log) um(kk.log[d], ux);
