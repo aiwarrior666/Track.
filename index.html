@@ -654,11 +654,12 @@ svg.ph-svg.wahl [data-bx]{opacity:.35} svg.ph-svg.wahl [data-bx].sel{opacity:1;f
 #sl-body .ph-card[data-sl]{cursor:pointer}
 /* Kopf mit Schalter Ø 7/14 Tage, unten zwei ruhige Karten (v258, seine Wahl C) */
 .sl-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
-.sl-kopf .note{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl-kopf .note{margin:0;min-width:0;text-wrap:balance}
+.sl-kopf .note span{display:block;color:var(--ink);font:14px var(--mono);white-space:nowrap;margin-top:3px}
 .sl-kopf .seg2.mini{grid-template-columns:repeat(4,auto)}
 .sl-kopf.zr .seg2.mini{grid-template-columns:repeat(2,auto)} .sl-kopf.zr .seg2.mini::before{display:none}   /* Zeitraum (v272): 30 Tage oder 6 Monate, ohne „Ø“ davor */
 .sl-kopf .seg2.mini::before{content:"Ø";align-self:center;padding:0 2px 0 8px;font-size:12px;color:var(--muted);font-family:var(--mono)}
-.sl-kopf .seg2.mini button{padding:4px 10px}
+.sl-kopf .seg2.mini button{min-width:44px;padding:4px 10px}
 .card.slg{padding:14px 0 12px;gap:0;display:grid;grid-template-columns:repeat(3,auto)}   /* Spalten nach Inhalt: „Eingeschlafen“ passt auch auf 320 px */
 .slg .slz{padding:0 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .slg .slz + .slz{border-left:.5px solid var(--line)}
@@ -678,9 +679,9 @@ svg.ph-svg.wahl [data-bx]{opacity:.35} svg.ph-svg.wahl [data-bx].sel{opacity:1;f
 svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
 .sl-r{fill:var(--pf-uni)}
 .sl-avg{stroke:var(--pf-uni2);stroke-width:1;stroke-dasharray:3 3;opacity:.8}
-.sl-vg{gap:10px}
-.sl-v{display:grid;grid-template-columns:48px minmax(0,1fr) 70px 54px;align-items:center;gap:10px;font-size:14px}
-.sl-v span:first-child{color:var(--c);font-weight:600}
+.card.sl-vg{gap:0;padding-block:2px}
+.sl-v{display:grid;grid-template-columns:48px minmax(0,1fr) 65px 54px;align-items:center;gap:6px;min-height:44px}
+.sl-v span:first-child{font-size:14px;font-weight:600}
 .sl-vb{position:relative;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .sl-vb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 50%,transparent)}
 .sl-vb em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
@@ -8975,7 +8976,7 @@ function paintSchlaf() {
       secHTML('Dauer') + slDauer(tag, n) + fs(fig(o(s.dauer, slHM), 'Std', 'Ø Schlaf'), fig(o(s.kurz, slHM), 'Std', 'Kürzeste'), fig(o(s.lang, slHM), 'Std', 'Längste')) +
       ((e) => e != null ? fs(fig(String(e), '%', 'Ø Effizienz'), '', '') : '')(slMittel(slEff, tag, N));
   } else {
-    h = slKopf(nTitel(tag) + ' · ' + nUhr(x.na) + '–' + nUhr(x.nb), slT(), [7, 14, 30], 'slt', true);
+    h = slKopf(nTitel(tag) + '<span>' + nUhr(x.na) + '–' + nUhr(x.nb) + '</span>', slT(), [7, 14, 30], 'slt', true);
     const ph = phasenHTML(tag, true), vg = slVergleich(tag);
     h += ph + (vg ? secHTML('Phasen im Vergleich') + vg : '') + slKacheln(tag);
     if (!ph) h = h.replace(secHTML('Zeiten'), secHTML('Zeiten', '', SL30()));
