@@ -2560,7 +2560,6 @@ function mergeInto(base, over) {
 /* ---------- render ---------- */
 /* Planer: Notizen, Arbeit und Uni teilen sich einen Bereich. Im Code heißt er weiter 'routinen' (bis v74 begann er mit den Routinen): An der Kennung hängen die Adresse (#routinen) und die Tests. */
 function renderPlaner() {
-  lastDay = todayKey();
   paintTop();
   $('#r-subs').innerHTML = subsRHTML();
   $('#n-main').innerHTML = rSub === 'work' ? workHTML() : rSub === 'uni' ? uniHTML() : rSub === 'woche' ? wpPlanerHTML() : notesHTML();
@@ -7988,7 +7987,19 @@ document.querySelector('.tabs').addEventListener('click', e => { const b = e.tar
 })();
 window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS.indexOf(v) >= 0) show(v); });
 
-function render() { renderPlaner(); renderWeight(); renderMoney(); renderTraining(); ensureLiveTick(); renderHome(); }
+function render() {
+  const tk = todayKey();
+  if (lastDay && lastDay !== tk) {
+    /* Nur laufende Zeiträume mitnehmen. Wer zurückgeblättert hat, bleibt dort. */
+    const monat = lastDay.slice(0, 7);
+    if (tYM === monat) tYM = tk.slice(0, 7);
+    if (tYear === +lastDay.slice(0, 4)) tYear = +tk.slice(0, 4);
+    if (hMonth === monat) hMonth = tk.slice(0, 7);
+    if (hWeek === wpMo(lastDay)) hWeek = wpMo(tk);
+  }
+  lastDay = tk;
+  renderPlaner(); renderWeight(); renderMoney(); renderTraining(); ensureLiveTick(); renderHome();
+}
 
 /* ---------- Rückgängig ---------- */
 /* Nach jedem Löschen steht für einige Sekunden „Gelöscht · Rückgängig“ unten. Der Weg ist für alle Löschknöpfe derselbe (id endet auf -del, oder data-vdel):

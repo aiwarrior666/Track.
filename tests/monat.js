@@ -1,7 +1,7 @@
 // Monatsabschluss (v59): Ansicht „Monat“ auf Heute mit Vergleich zum Vormonat, Hinweis in den ersten sieben Tagen des Monats.
 // Dazu der Kurzbefehl: Die Adresse mit ?neu=ausgabe öffnet die App gleich mit dem Blatt.
 // Die Uhr der App wird für den Test gestellt: „heute“ ist der 3. des nächsten Monats (C). B = der Monat davor, A = der davor.
-const { APP, oeffnen, text, gespeichert, pruefer, lauf, monat, pad } = require('./lib');
+const { APP, oeffnen, text, gespeichert, pruefer, lauf, monat, pad, bereich } = require('./lib');
 
 const A = monat(1), B = monat(0), C = monat(-1), NAMEN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const name = ym => NAMEN[+ym.slice(5) - 1], letzter = ym => new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate(), am = (ym, t) => ym + '-' + pad(t);
@@ -85,6 +85,27 @@ lauf(async () => {
   P.ok('am 8. nicht mehr', !(await page.$('#v-heute [data-h="recap"]')));
   P.ok('die Daten sind unverändert lesbar', Object.keys((await gespeichert(page)).T.runs).length === 4);
   await browser.close();
+
+  // Sonntag auf Montag, zugleich neues Jahr. Die App bleibt offen.
+  const offen = await oeffnen({ daten: daten(), uhr: uhr('2028-12', 31) }), p = offen.page;
+  const weiter = async (ym, t) => { await p.clock.setFixedTime(uhr(ym, t)); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); };
+  await p.click('#v-heute [data-v="month"]');
+  await p.click('#v-heute [data-v="week"]');
+  await bereich(p, 'training'); await p.click('#v-training [data-v="year"]');
+  await weiter('2029-01', 1);
+  P.enthaelt('Gym im neuen Jahr', await text(p, '#v-training .mnav'), ['2029']);
+  await p.click('#v-training [data-v="cardio"]'); await p.click('#v-training [data-v="month"]');
+  P.enthaelt('Cardio im neuen Monat', await text(p, '#v-training .mnav'), ['Januar 2029']);
+  await bereich(p, 'heute');
+  P.enthaelt('Heute zeigt die neue Woche', await text(p, '#v-heute .mnav'), ['Diese Woche']);
+  await p.click('#v-heute [data-v="month"]');
+  P.enthaelt('Heute zeigt den neuen Monat', await text(p, '#v-heute .mnav'), ['Januar 2029']);
+  await p.click('#v-heute [data-m="prev"]'); await bereich(p, 'training'); await p.click('#v-training [data-m="prev"]');
+  await weiter('2029-02', 1);
+  P.enthaelt('Training behält den gewählten Monat', await text(p, '#v-training .mnav'), ['Dezember 2028']);
+  await bereich(p, 'heute');
+  P.enthaelt('Heute behält den gewählten Monat', await text(p, '#v-heute .mnav'), ['Dezember 2028']);
+  await offen.browser.close(); fehler.push(...offen.fehler);
 
   // --- Leere App, 320 px ---
   const leer = await oeffnen({ breite: 320 });
