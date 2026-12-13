@@ -127,9 +127,16 @@ lauf(async () => {
   // Auf einen Tag, an dem schon eine Einheit steht (15., 25 min): Sie behält ihre eigenen Angaben, die der verschobenen (20., 30 min) entfallen.
   await verschieben('20', '15');
   m = await meta();
+  const saetze15 = (await gespeichert(page)).K.log[am('15')].a;
+  P.ok('Beim Verschieben hängen die drei Sätze vom 20. hinter den drei vom 15.', saetze15.map(s => s[1]).join() === '8,8,8,10,10,10', JSON.stringify(saetze15));
   P.ok('auf einen Tag mit Einheit verschoben: deren Angaben bleiben (25 min)', !m[am('20')] && !!m[am('15')] && m[am('15')].dur === 1500, JSON.stringify(m));
   // Trainingszeit jetzt: 10. (30) + 15. (25) + 26. (30) = 85 min = 1:25 h in 4 Einheiten (10., 15., 26., 27.)
   P.enthaelt('danach: 4 Einheiten, 1:25 h', await gym(), ['4 Einheiten', '1:25 h']);
+  const vorLimit = (await gespeichert(page)).K.log;
+  await page.click('#osheet [data-k="day"][data-d="' + am('10') + '"]');
+  await page.evaluate(() => { for (let i = 0; i < 12; i++) document.querySelector('#k-items [data-ka="addset"]').click(); });
+  await page.fill('#k-date', am('15')); await page.click('#k-save');
+  P.ok('15 plus 6 Sätze: Hinweis statt Abschneiden, beide Tage unverändert', await page.isVisible('#k-err') && JSON.stringify((await gespeichert(page)).K.log) === JSON.stringify(vorLimit));
   await browser.close();
 
   // --- Woche auf Heute: Gym wird erst ab der ersten Einheit gezeigt und verglichen ---

@@ -5192,11 +5192,17 @@ $('#kform').addEventListener('submit', e => {
   if (kS.orig) {
     const old = K.log[kS.orig] || {};
     if (kS.orig !== d) {
+      /* Wie beim zweiten Training am selben Tag anhängen. normK würde ab Satz 21 abschneiden. */
+      for (const id in day) {
+        const vorher = (K.log[d] || {})[id];
+        if (vorher) day[id] = vorher.concat(day[id]);
+      }
       p.log[kS.orig] = {}; for (const id in old) p.log[kS.orig][id] = null;
       /* Dauer und Plan (K.meta) ziehen mit um. Steht am neuen Tag schon eine Einheit, behält sie ihre eigenen Angaben. */
       p.meta = {}; p.meta[kS.orig] = null; if (!kDay(d).length) p.meta[d] = (K.meta || {})[kS.orig] || null;
     } else for (const id in old) if (!(id in day)) p.log[d][id] = null;
   }
+  if (Object.values(day).some(s => s && s.length > 20)) return err('Pro Tag sind höchstens 20 Sätze je Übung möglich. Ändere das Datum oder die Anzahl der Sätze.');
   if (dt !== kS.dur) { p.meta = p.meta || {}; const m = d in p.meta ? p.meta[d] : (K.meta || {})[d]; p.meta[d] = Object.assign({ plan: null }, m || {}, { dur: dmin * 60 }); }
   kdoc.patch(p);
   tSub = 'kraft'; closeK(); renderTraining();
