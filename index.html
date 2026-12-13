@@ -539,6 +539,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .f-liste .kv.f-z b svg:not(.f-sp){grid-row:1/3;grid-column:2}
 .f-liste .kv.f-z b small{grid-column:1;font-family:var(--body);font-size:12px;font-weight:600;margin:0}
 .f-sp{width:64px;height:24px;overflow:visible}
+@media (max-width:360px){.f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 48px 102px;gap:0 8px} .f-sp{width:48px}}   /* v287: bei 320 px lief „Alterungstempo“ in seine Kurve */
 .f-sp line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
 .f-sp path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
@@ -2212,7 +2213,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v286</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v287</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
