@@ -2,7 +2,8 @@
 // zählen als Training, aber nicht für Empfehlung, Kraft, Tempo, Rekorde und Vergleiche.
 // (1) Vorschlag: 6 Wochen + 2 Übungen schwächer ⇒ Zeile; nur 6 Wochen ⇒ keine; Einsteiger mit Rückgang ⇒ keine Zeitpunkte; dlv 0 ⇒ nie; fester Rhythmus; „Später“ 4 Tage (Uhr der Seite);
 // (2) Starten ⇒ K.dl, Training je Art (2 × 60 × 6 | 4 × 52,5 × 10 | 2 × 52,5 × 10), Speichern ⇒ meta.dl, Weitertrainieren und Verschieben behalten es; (3) Rückblick und Karten ohne
-// Farben und Pokal, Kraft, Tempo, „Sätze besser“ wie ohne die Einheit; (4) danach dieselbe Empfehlung wie ohne; (5) Lücke von 7 Tagen, Beenden; (6) normK, Neuladen, Einlesen, alte
+// Farben und Pokal, Kraft, Tempo, „Sätze besser“ wie ohne die Einheit (auch für eine Übung, die im Monat nur leicht dran war); (4) danach dieselbe Empfehlung wie ohne
+// (letzte normale vor der Woche), Übung nur in leichten Einheiten, Pausen-Regel vor der leichten Woche; (5) Lücke von 7 Tagen, Beenden; (6) normK, Neuladen, Einlesen, alte
 // Sicherung tief gleich; (7) Server: entlastung und Merker an der Einheit; Blatt Stillstand mit dem dritten Weg. Alle Tage relativ zu heute: node tests/grenzen.js entlastung.
 const { APP, oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, einstSeite, blaetterZu } = require('./lib');
 
@@ -47,6 +48,28 @@ function statistik(mitDl) {
   return d;
 }
 
+/* Übung b im laufenden Monat nur in einer leichten Einheit (gestern), normal bis kurz vor dem Monat; a normal, auch heute (Prüfer P6: b kam mit ihrem Tempo aus den normalen
+   Einheiten in den Schnitt des Monats, Tempo +12,0 % → +20,4 %). Braucht den 2. bis 26. des Monats (b mit drei Einheiten über 14 Tage im Fenster von 42 Tagen, gestern im Monat). */
+const dom = () => heute().getDate() - 1;
+function fremd(mitDl) {
+  const d = leer(), K = d.K, m = dom();
+  K.ex = { a: { n: 'Bankdrücken', st: 2.5 }, b: { n: 'Face Pulls', st: 2.5 } }; K.plans.p1 = { n: 'Oberkörper', o: 1, items: [{ id: 'a', sets: 3 }, { id: 'b', sets: 2 }] };
+  const tage = [m + 30, m + 23, m + 16, m + 9, m + 2];
+  tage.concat([0]).forEach((n, i) => ein(K, 'a', 'p1', n, S(60 + i * 2.5, [10, 9, 8])));
+  tage.forEach((n, i) => { K.log[tag(n)].b = S(20 + i * 2.5, [12, 11]); });
+  if (mitDl) { ein(K, 'b', 'p1', 1, S(35, [11]), true); K.dl = { [tag(1)]: tag(1) }; }
+  return d;
+}
+/* Übung y bisher nur in leichten Einheiten (vor 8 und 5 Tagen, Woche vorbei); x normal davor */
+function nurDl() {
+  const d = leer(), K = d.K;
+  K.ex = { x: { n: 'Bankdrücken', st: 2.5 }, y: { n: 'Dips', st: 2.5 } }; K.plans.p1 = { n: 'Drücken', o: 1, items: [{ id: 'x', sets: 4 }, { id: 'y', sets: 3 }] };
+  [20, 16, 12].forEach(n => ein(K, 'x', 'p1', n, S(60, [10, 10, 10, 10])));
+  [8, 5].forEach(n => { ein(K, 'x', 'p1', n, S(60, [6, 6]), true); K.log[tag(n)].y = S(10, [8, 8]); });
+  K.dl = { [tag(9)]: tag(3) };
+  return d;
+}
+
 lauf(async () => {
   const P = pruefer('Leichte Woche');
   let o, p; const fehler = [];
@@ -64,6 +87,11 @@ lauf(async () => {
   const nmal = g => g && g.plaene ? g.plaene.einheiten[0].uebungen.map(u => u.naechstes_mal).join(' | ') : '';
   const gdl = async () => { await blaetterZu(p); await einstSeite(p, 'gym'); await p.click('#es-body [data-h="seite"][data-v="gdl"]'); await p.waitForTimeout(150); };
   const starten = async () => { await gdl(); await p.click('#es-body [data-h="dlblatt"]'); await p.waitForTimeout(150); await p.click('#dl-los'); await p.waitForTimeout(200); };
+  /* Gym-Seite auf den Monat des Tages t stellen (Grenztage: die Seite kann schon im Vormonat stehen) */
+  const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const monatAuf = async t => { await kraft(); const ziel = MON[+t.slice(5, 7) - 1] + ' ' + t.slice(0, 4);
+    for (let i = 0; i < 3; i++) { const l = await text(p, '#v-training .mnav b'); if (l === ziel) break; const [mn, y] = l.split(' '), ym = y + '-' + String(MON.indexOf(mn) + 1).padStart(2, '0');
+      await p.click('#v-training .mnav [data-m="' + (ym > t.slice(0, 7) ? 'prev' : 'next') + '"]'); await p.waitForTimeout(150); } };
   const saetze = async () => { const s = await gespeichert(p); return s.K.live ? s.K.live.items.map(it => it.sets.map(x => x.w + '×' + x.r).join(' ') + ' ' + it.sets.map(x => x.eg).join(',')).join(' | ') : '(kein Training)'; };
 
   /* 1. Vorschlag */
@@ -144,7 +172,7 @@ lauf(async () => {
   P.ok('Einstellungen: „Läuft bis …“, rechts auf der Seite Gym „Läuft“', /Läuft bis/.test(await text(p, '#es-body')) && (await p.click('#es-zur'), await p.waitForTimeout(100), /Leichte Woche Läuft/.test(await text(p, '#es-body [data-v="gdl"]'))));
   await kraft(); await p.click('#v-training [data-k="start"][aria-label^="Drücken"]'); await p.waitForTimeout(300);
   const ls = await saetze();
-  P.ok('Kopf des Trainings: „· Leichte Woche“ neben der Uhr', await p.evaluate(() => !document.querySelector('#lv-dl').hidden) && /Leichte Woche/.test(await text(p, '#lsheet .ls-t')));
+  P.ok('Kopf des Trainings: nur die Uhr, kein Zusatztext (Bauplan)', /^\d+:\d\d$/.test((await text(p, '#lsheet .ls-t')).trim()), await text(p, '#lsheet .ls-t'));
   P.ok('Training „Weniger Sätze“: 2 × 60 × 6 (4 Sätze halbiert, 4 Wdh in Reserve), Grund dl:s, kein Dropsatz', ls === '60×6 60×6 dl:s,dl:s' && !(await gespeichert(p)).K.live.items[0].dr && (await gespeichert(p)).K.live.dl === 's', ls);
   await p.click('#l-emp'); await p.waitForTimeout(150); const wy = await text(p, '#wy-text'); await p.click('#wy-close'); await p.waitForTimeout(200);
   P.ok('Warum: „Leichte Woche: Gewicht wie zuletzt, rund 4 Wdh in Reserve“, Zeile bleibt reine Zahl', wy === 'Leichte Woche: Gewicht wie zuletzt, rund 4 Wdh in Reserve' && /^Empfehlung 60 kg × 6$/.test(await text(p, '#l-emp')), wy + ' / ' + await text(p, '#l-emp'));
@@ -208,6 +236,61 @@ lauf(async () => {
   const karte = await p.evaluate(d => { const c = [...document.querySelectorAll('#x-recap .card.lastx')].find(k => k.innerText.indexOf('Leichte Woche') >= 0); return c ? { t: c.innerText.replace(/\s+/g, ' '), farbe: !!c.querySelector('.up, .down, .rek, .pokal') } : null; }, tag(3));
   P.ok('Karte der leichten Einheit: „Leichte Woche“ statt Prozent, keine Farben, kein Pokal', karte && !karte.farbe && !/%/.test(karte.t), JSON.stringify(karte));
   P.ok('Karte der Einheit danach: Prozent gegen die normale Einheit davor (77,5 × 11, 9, 8 gegen 77,5 × 10, 9, 8)', /\+[\d,]+ %/.test(nach), nach);
+  /* „Einheit ändern“ der normalen Einheit nach der Woche: „Letztes Mal“ ist die normale davor (77,5 × 10, 9, 8), nicht die leichte (80 × 4, 4) */
+  await monatAuf(tag(1));
+  await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(60);
+  await p.click('#osheet [data-k="day"][data-d="' + tag(1) + '"]'); await p.waitForTimeout(250);
+  const kl = await p.evaluate(() => [...document.querySelectorAll('#k-items .kx .note')].map(n => n.innerText).join(' | '));
+  P.ok('Einheit ändern nach der Woche: „Letztes Mal“ ohne die leichte Einheit', /77,5/.test(kl) && !/80/.test(kl), kl);
+  await zu();
+
+  /* 3b. Übung im Monat nur in einer leichten Einheit: Kacheln (Kraft, Tempo), ihre Zeile in der Liste der Übungen und ihr Blatt wie ohne */
+  if (dom() >= 1 && dom() <= 25) {
+    const monat = async () => { await kraft();
+      const f = await p.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => f.innerText.replace(/\s+/g, ' ')).join(' | '));
+      await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(80);
+      const z = (await text(p, '#osheet [data-k="ex"][data-id="b"]')).replace(/\s+/g, ' ');
+      await p.click('#osheet [data-k="ex"][data-id="b"]'); await p.waitForTimeout(200);
+      return { f, z, x: (await text(p, '#x-recap .figs')).replace(/\s+/g, ' '), leer: await p.evaluate(() => !!document.querySelector('#x-recap .figs:empty')) }; };
+    await neu(fremd(false), { skript: huelle }); const v0 = await monat(), gv0 = (await server()).kraft;
+    await neu(fremd(true), { skript: huelle }); const v1 = await monat(), gv1 = (await server()).kraft;
+    P.ok('Übung im Monat nur leicht: Kacheln Kraft und Tempo des Monats wie ohne die Einheit', v0.f === v1.f && /Tempo/.test(v1.f), v0.f + ' ‖ ' + v1.f);
+    P.ok('… ihre Zeile in der Liste der Übungen ohne Kraft des Monats', !/%/.test(v1.z.replace(/Tempo.*$/, '')), v0.z + ' ‖ ' + v1.z);
+    P.ok('… im Blatt der Übung keine Kraft und kein 1RM des Monats, keine leere Reihe', !/Kraft|1RM/.test(v1.x) && !v1.leer, v1.x);
+    P.ok('… Server: Kraft wie ohne', gleich(gv0, gv1), JSON.stringify([gv0, gv1]));
+    await zu();
+  }
+
+  /* 4b. Letzte normale Einheit vor der Woche (vor 5 Tagen), leichte vor 2 Tagen, Woche vorbei: Empfehlung wie ohne die Woche */
+  await neu(vier(), { skript: huelle }); const nv0 = nmal(await server());
+  { const d = vier(); ein(d.K, 'x', 'p1', 2, S(60, [6, 6]), true); d.K.dl = { [tag(3)]: tag(1) }; await neu(d, { skript: huelle }); }
+  const nv1 = nmal(await server());
+  P.ok('Erste Einheit nach der Woche, letzte normale davor: Empfehlung wie ohne die leichte Woche (60 × 11 …)', nv0 === nv1 && /^60×11/.test(nv1), nv0 + ' ‖ ' + nv1);
+  await zu();
+
+  /* 4c. Übung bisher nur in leichten Einheiten: deren Werte als letztes Mal (kein leerer Satz, kein falscher Hinweis), 1RM max mit Zahl, Server ohne „0×“ */
+  await neu(nurDl(), { skript: huelle });
+  const nd = nmal(await server());
+  P.ok('nur leicht trainiert: Server naechstes_mal aus den leichten Einheiten, kein „0×“', !/(^| )0×/.test(nd.split(' | ')[1] || '0×'), nd);
+  await kraft(); await p.click('#v-training [data-k="start"][aria-label^="Drücken"]'); await p.waitForTimeout(300);
+  const lsd = await saetze();
+  await p.click('#l-tabs [data-la="tab"][data-i="1"]'); await p.waitForTimeout(150);
+  const lt = await text(p, '#l-items');
+  P.ok('… im Training Sätze aus der letzten leichten Einheit, nicht leer', /^[^|]+\| 10×\d+ 10×\d+ 10×\d+/.test(lsd), lsd);
+  P.ok('… kein „Noch keine frühere Einheit“', !/Noch keine frühere Einheit/.test(lt) && /Letztes Mal/.test(lt), lt.slice(0, 160));
+  await zu();
+  await neu(nurDl()); await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(80);
+  await p.click('#osheet [data-k="ex"][data-id="y"]'); await p.waitForTimeout(200);
+  const xy = (await text(p, '#x-stats .figs')).replace(/\s+/g, ' ');
+  P.ok('… Blatt der Übung: 1RM max mit Zahl', /\d+(,\d)? ?kg 1RM max/.test(xy), xy);
+  await zu();
+
+  /* 4d. Pause vor der Woche (letzte Einheit vor 18 Tagen): erst die Pausen-Regel (10 % leichter), dann halb so viele Sätze */
+  { const d = leer(), K = d.K; K.ex = { x: { n: 'Bankdrücken', st: 2.5 } }; K.plans.p1 = { n: 'Drücken', o: 1, items: [{ id: 'x', sets: 4 }] };
+    ein(K, 'x', 'p1', 22, S(57.5, [10, 10, 10, 10])); ein(K, 'x', 'p1', 18, S(60, [10, 10, 10, 10])); K.dl = { [tag(1)]: tag(-5) }; await neu(d); }
+  await kraft(); await p.click('#v-training [data-k="start"][aria-label^="Drücken"]'); await p.waitForTimeout(300);
+  const lp = await saetze();
+  P.ok('Pause von 18 Tagen in der leichten Woche: 2 × 52,5 × 10 (Pausen-Regel, Sätze halbiert)', lp === '52,5×10 52,5×10 pause:18,pause:18', lp);
   await zu();
 
   /* 6. normK, Neuladen, Einlesen, alte Sicherung */

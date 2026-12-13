@@ -790,7 +790,7 @@ button.sl-v:active,button.slz:active{opacity:.55}
 .dl-t{margin:2px 4px 14px;font-size:15px;line-height:1.45;color:var(--mid)}
 #dl-body{display:flex;flex-direction:column;gap:10px}
 #dl-body .dl-t{margin-bottom:6px}
-.lastx .note b.dim{font-weight:500;color:var(--muted)}
+.lastx .note b.dim{font:inherit;letter-spacing:normal;word-spacing:normal;color:var(--muted)}   /* „Leichte Woche“ ist Text, nicht Zahl */
 .blk[hidden]{display:none!important}
 .blk{-webkit-touch-callout:none}
 body.bearb .view .blk{-webkit-user-select:none;user-select:none;position:relative;overflow:visible!important}
@@ -2318,7 +2318,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
   <form id="lform" novalidate>
     <i class="l-grab" aria-hidden="true"></i>
     <div class="sh-head">
-      <div><h2 id="ls-title">Training</h2><p class="ls-t"><span id="lv-total">00:00</span><span id="lv-dl" hidden> · Leichte Woche</span></p></div>
+      <div><h2 id="ls-title">Training</h2><p class="ls-t"><span id="lv-total">00:00</span></p></div>
       <button type="button" class="x" id="ls-close" aria-label="Schließen, das Training läuft weiter">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
       </button>
@@ -5061,6 +5061,10 @@ const kHist = id => Object.keys(K.log).filter(d => K.log[d][id]).sort().map(d =>
 /* Ohne die Einheiten einer leichten Woche (P6): Empfehlung, Stillstand, Kraft, Tempo, Rekord, Satzfarben und Prozente vergleichen nur normale Einheiten; ohne dl ändert das nichts */
 const ohneDl = hist => hist.some(x => x.dl || ((K.meta || {})[x.d] || {}).dl) ? hist.filter(x => !(x.dl || ((K.meta || {})[x.d] || {}).dl)) : hist;
 const istDl = x => !!(x && (x.dl || ((K.meta || {})[x.d] || {}).dl));
+/* Übung bisher nur in leichten Wochen (Prüfer P6): dann sind deren Einheiten das letzte Mal (wie exInfo), sonst stünden leere Sätze und „Noch keine frühere Einheit“ da */
+const ohneDlOder = hist => { const n = ohneDl(hist); return n.length ? n : hist; };
+/* Kam die Übung im Zeitraum pre normal dran? Nur dann zählt sie für Kraft und Tempo des Zeitraums (eine leichte Einheit allein holt sie nicht in den Schnitt) */
+const drinN = (hist, pre) => ohneDl(hist).some(x => x.d.slice(0, pre.length) === pre);
 /* e1RM eines Satzes nach Epley, G × (1 + W/30), wie Alpha Progression (v259, sein Wort 10.12.: „mach Epley für Zukunft und rückwirkend für alle Werte“, nach dem Hinweis seines Kollegen:
    „85 × 10 ist schwerer als 80 × 12“). Von v214 bis v258 das Mittel aus Epley und Brzycki: Brzycki überschätzt über 10 Wdh und unterschätzt darunter, so zählten mehr Wiederholungen
    mehr als mehr Gewicht (80 × 12 = 113,6 gegen 85 × 10 = 113,3; nach Epley 112 gegen 113,3). Anzeige, Rekord und Fortschritt rechnen damit, jedes Mal neu aus den Sätzen, also auch rückwirkend;
@@ -5253,7 +5257,7 @@ const stillNeu = id => { const h = kHist(id), l = h[h.length - 1]; return l ? { 
 /* Stand einer Übung in einem Zeitraum: bester Vergleichswert der Einheiten, deren Datum mit pre beginnt ('YYYY-MM' oder 'YYYY') */
 function exLevel(hist, pre) {
   let b = null;
-  hist.forEach(x => { if (x.d.slice(0, pre.length) === pre) { const s = kScore(x.sets, x.bw); if (!b || (s.w === b.w ? s.v > b.v : s.w)) b = s; } });
+  (drinN(hist, pre) ? ohneDl(hist) : hist).forEach(x => { if (x.d.slice(0, pre.length) === pre) { const s = kScore(x.sets, x.bw); if (!b || (s.w === b.w ? s.v > b.v : s.w)) b = s; } });
   return b;
 }
 /* Verbesserung Satz für Satz (v191, sein Wort: „mache Verbesserung für jeden Satz bis auf Dropsatz am 10RM aus (oder an dem besten Marker für Progression nach Wissenschaft), auch rückwirkend“):
@@ -5364,7 +5368,7 @@ function exMonate(hist) {
 const jahrMonat = y => { const m = y < +todayKey().slice(0, 4) ? y + '-12' : ymOfIdx(ymIdx(todayKey().slice(0, 7)) - 1); return m.slice(0, 4) === String(y) ? m : null; };
 /* Höchstes 1RM eines einzelnen Satzes (v223, sein Wort 5.12.: „1RM-Durchschnitt mir egal, höchstens das höchste 1RM jeweils clean“) in den Einheiten, deren Tag mit pre beginnt; ohne Gewicht 0.
    Ersetzt den Ø-Wert des Monats in der Liste und in den Monaten des Jahres; im Blatt oben über alle Einheiten. */
-const rmMax = (hist, pre = '') => { let b = 0; hist.forEach(x => { if (x.d.slice(0, pre.length) === pre && !istDl(x)) x.sets.forEach(s => { if (s[0] + (x.bw || 0) > 0) b = Math.max(b, e1(s[0] + (x.bw || 0), s[1])); }); }); return b; };
+const rmMax = (hist, pre = '') => { let b = 0; const nd = hist.some(x => !istDl(x)); hist.forEach(x => { if (x.d.slice(0, pre.length) === pre && (!nd || !istDl(x))) x.sets.forEach(s => { if (s[0] + (x.bw || 0) > 0) b = Math.max(b, e1(s[0] + (x.bw || 0), s[1])); }); }); return b; };
 const maxText = v => v ? rmL() + ' max ' + rmText(v) + ' kg · ' : '';
 /* Einheitswert gegen die Einheit davor in Prozent (v205, sein Wort: „warum steht + kg? will da Prozent Verbesserung“; bis v204 „+0,4 kg ↑“). Ohne Gewicht die Wdh, ebenfalls in Prozent. */
 function einDelta(a, b) {
@@ -5408,7 +5412,7 @@ function kPeriod(pre, mos) {   // mos: Ablage für kHist je Übung, damit die Ja
   ds.forEach(d => { const m = (K.meta || {})[d]; if (m) dur += m.dur || 0; });
   if (ds.length) kExs().forEach(x => {
     const o = mos[x.id] = mos[x.id] || { h: kHist(x.id) }, h = hs[x.id] = o.h;
-    if (!h.some(e => e.d.slice(0, pre.length) === pre)) return;
+    if (!drinN(h, pre)) return;   // P6: nur Übungen, die im Zeitraum normal dran waren
     drin.push(x.id);
     const tp = exTempo(h, te); if (tp != null) ts.push(tp);
     ohneDl(h).forEach((e, i, n) => { if (i && e.d.slice(0, pre.length) === pre) { const b = setsBesser(e, n[i - 1]); bes += b.n; cmp += b.von; } });   // P6: leichte Einheiten weder verglichen noch Vergleich
@@ -5579,7 +5583,7 @@ function kExListe() {
   const plan = Object.keys(platz).length > 0, ab = rows[0].last ? keyOf(addDays(parseKey(rows[0].last.d), -28)) : '';
   const jung = plan ? rows.filter(o => o.x.id in platz).sort((a, b) => platz[a.x.id] - platz[b.x.id]) : ab ? rows.filter(o => o.last && o.last.d > ab) : rows, alt = rows.filter(o => jung.indexOf(o) < 0);
   const zeile = o => {
-    const drin = o.hist.some(e => e.d.slice(0, pre.length) === pre), d = drin ? kraftD(exKraft(o.hist, perEnde(pre), pre.length === 7 ? pre + '-01' : null)) : null, m = drin && exRekIn(o.hist, pre) ? { rek: 1 } : null,   // v272: Kraft der Übung, Pokal bei Rekord im Zeitraum
+    const drin = drinN(o.hist, pre), d = drin ? kraftD(exKraft(o.hist, perEnde(pre), pre.length === 7 ? pre + '-01' : null)) : null, m = drin && exRekIn(o.hist, pre) ? { rek: 1 } : null,   // v272: Kraft der Übung, Pokal bei Rekord im Zeitraum
       tp = drin ? tempoD(exTempo(o.hist, perEnde(pre))) : null;   // v219: Tempo klein unter der Zahl rechts (seit v272 Kraft), statt „im Monat“
 
     return '<li><button type="button" class="two" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + '</span><small>' +
@@ -6316,13 +6320,15 @@ let kS = null, xId = null, xKat = null, xAll = false, xMode = 'month', xYM = '',
 const XSVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
 const kSetsIn = sets => sets.map(s => Object.assign({ w: s[0] ? kgn(s[0]) : '', r: String(s[1]) }, s[2] != null ? { x: s[2] } : {}));   // x = Reserve, bleibt beim Ändern am Satz
 /* Neue Übung in der Einheit: vorbelegt mit den Sätzen vom letzten Mal */
+/* P6: Vorlage beim Nachtragen ist die letzte normale Einheit wie „Letztes Mal“ im Training (eine leichte Einheit nur, wenn der Tag selbst leicht war oder es keine normale gibt) */
+const kVor = id => { const h = kHist(id).filter(x => x.d < kS.date); return istDl({ d: kS.date }) ? h : ohneDlOder(h); };
 function kNewItem(id) {
-  const hist = kHist(id).filter(x => x.d < kS.date), last = hist[hist.length - 1];
+  const hist = kVor(id), last = hist[hist.length - 1];
   return { id, sets: last ? last.sets.map(q => ({ w: q[0] ? kgn(q[0]) : '', r: String(q[1]) })) : Array.from({ length: stdSaetze() }, () => ({ w: '', r: '' })) };
 }
 function paintK() {
   $('#k-items').innerHTML = kS.items.map((it, i) => {
-    const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', hist = kHist(it.id).filter(x => x.d < kS.date), last = hist[hist.length - 1];
+    const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', hist = kVor(it.id), last = hist[hist.length - 1];
     return '<div class="kx" data-i="' + i + '"><div class="kx-head"><b>' + esc(name) + '</b><button type="button" class="x sm" data-ka="rm" aria-label="' + esc(name) + ' aus der Einheit entfernen">' + XSVG + '</button></div>' +
       (last ? '<p class="note">Letztes Mal, ' + dRow(last.d) + ': ' + setsText(last.sets) + '</p>' : '') +
       it.sets.map((s, j) => '<div class="kset"><span>' + (j + 1) + '</span>' +
@@ -6534,9 +6540,10 @@ function exRecapHTML(full) {
 /* Kacheln einer Übung im Monat ym (v223 wie im Monat des Gyms; seit v272 Kraft, Tempo, höchstes 1RM statt Verbesserung, Tempo, Niveau). Im Blatt der Übung (Monat) und im laufenden Training
    unter „Letztes Mal“. Das höchste 1RM des Monats ist gold mit Pokal, wenn darin ein Rekord fiel (wie bis v271 das Niveau). */
 function exMonFigs(full, ym) {
-  const tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–', mx = rmMax(full, ym), rek = exRekIn(full, ym), drin = full.some(x => x.d.slice(0, 7) === ym);   // ohne Einheit im Monat keine Kraft (wie Audit 11.12.)
-  return '<div class="figs">' + fig(tx(drin ? kraftD(exKraft(full, perEnde(ym), ym + '-01')) : null), '', 'Kraft') + fig(tx(tempoD(exTempo(full, perEnde(ym)))), '', 'Tempo') +
-    fig(mx ? (rek ? '<span class="gold">' + rmText(mx) + '</span>' : rmText(mx)) : '–', 'kg', rmL() + ' max' + (rek ? POKAL : '')) + '</div>';
+  const tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–', mx = rmMax(full, ym), rek = exRekIn(full, ym), drin = drinN(full, ym);   // ohne Einheit im Monat keine Kraft (wie Audit 11.12.)
+  const f = fig(tx(drin ? kraftD(exKraft(full, perEnde(ym), ym + '-01')) : null), '', 'Kraft') + fig(tx(tempoD(exTempo(full, perEnde(ym)))), '', 'Tempo') +
+    fig(mx ? (rek ? '<span class="gold">' + rmText(mx) + '</span>' : rmText(mx)) : '–', 'kg', rmL() + ' max' + (rek ? POKAL : ''));
+  return f ? '<div class="figs">' + f + '</div>' : '';   // nur leichte Einheiten im Monat: keine leere Reihe
 }
 function paintX() {
   if (xKat) { $('#x-stats').innerHTML = $('#x-recap').innerHTML = ''; $('#x-kat').innerHTML = katHTML(xKat); return; }
@@ -6693,9 +6700,9 @@ const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke
 /* P6: dl = Art der leichten Woche ('s', 'g', 'b'): Werte aus der letzten normalen Einheit (dlSaetze); die Zahl der Sätze kürzt der Aufrufer (dlZahl). Alle Vorgaben rechnen aus den
    normalen Einheiten (ohneDl), die Pause zählt mit allen (eine leichte Woche ist Training). */
 function liveSets(id, count, dr, tf, dl) {
-  const alle = kHist(id), hist = ohneDl(alle), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), pt = last ? pauseTage(alle, tk) : 0;
+  const alle = kHist(id), hist = ohneDlOder(alle), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), pt = last ? pauseTage(alle, tk) : 0;
   /* ohne Verlauf (P3): das Startgewicht aus einer verwandten Übung, wo es verantwortbar ist (startLast), sonst leere Sätze wie bisher; Grund „start:“ mit der Kennung des Bezugs */
-  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? last.sets : dl ? dlSaetze(last.sets, dl, exBis(id), st) : E.pl !== 0 && pauseNeu(alle, tk) ? pauseSaetze(last.sets, pt, exVon(id), st)
+  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? last.sets : E.pl !== 0 && pauseNeu(alle, tk) ? pauseSaetze(last.sets, pt, exVon(id), st) : dl ? dlSaetze(last.sets, dl, exBis(id), st)
     : vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist), tf === false ? '' : tfNiedrig(tk));
   for (let j = 0; j < count; j++) {
     let b = base[j] || base[base.length - 1];
@@ -6873,7 +6880,7 @@ function lWieder(d) {
 }
 /* Verlauf einer Übung für das laufende Training: bis zum Tag des Trainings; beim Weitertrainieren ohne die Einheit von heute, die gerade fortgesetzt wird */
 /* P6: ohne die Einheiten einer leichten Woche: „Letztes Mal“, Farben, Warum und die Anpassung nach jedem Satz beziehen sich wie die Empfehlung auf die letzte normale Einheit */
-const lHist = id => ohneDl(kHist(id)).filter(x => Lw.re ? x.d < Lw.date : x.d <= Lw.date);
+const lHist = id => ohneDlOder(kHist(id).filter(x => Lw.re ? x.d < Lw.date : x.d <= Lw.date));
 function startPlan(id) {
   if (K.live) return openL();
   const pl = K.plans && K.plans[id]; if (!pl) return;
@@ -6931,7 +6938,6 @@ const undone = it => it.sk ? -1 : it.sets.findIndex(s => !s.done);
 /* Eine Übung im Fokus: oben wechseln, darunter die Sätze. Der nächste offene Satz ist aktiv, ein Tipp auf eine andere Zeile macht sie aktiv. */
 function paintL() {
   $('#ls-title').textContent = planName(Lw.plan) || 'Freies Training';
-  $('#lv-dl').hidden = !Lw.dl;
   lI = clamp(lI, 0, Math.max(0, Lw.items.length - 1));
   paintRes();
   const tabs = $('#l-tabs');
@@ -7507,7 +7513,7 @@ $('#dl-close').addEventListener('click', () => closeDlg(dldlg));
 dldlg.addEventListener('click', e => {
   if (e.target === dldlg) return closeDlg(dldlg);
   const t = todayKey();
-  if (e.target.closest('#dl-los')) { kdoc.patch({ dl: { [t]: keyOf(addDays(parseKey(t), 6)) } }); if (E.dlSp) setE({ dlSp: null }); haptik('erfolg'); dlNachher(); }
+  if (e.target.closest('#dl-los')) { kdoc.patch({ dl: { [t]: keyOf(addDays(parseKey(t), 6)) } }); if (E.dlSp) setE({ dlSp: null }); dlNachher(); }   // Haptik kommt von Rückgängig (data-undo), kein Erfolg-Impuls für eine leichte Woche
   else if (e.target.closest('#dl-spaeter')) { setE({ dlSp: keyOf(addDays(parseKey(t), 4)) }); dlNachher(); }
   else if (e.target.closest('#dl-ende')) {
     /* Beenden: Ende gestern; mit einer leichten Einheit heute endet sie heute; begann sie heute ohne Einheit, fällt sie ganz weg (sonst zählte ein Training heute noch als leicht) */
@@ -9497,7 +9503,7 @@ function eSeiteHTML(k) {
         [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf Sperrbildschirm und Watch', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm und auf der Apple Watch.</p>' : '') +
-      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Mit „Nach Pause leichter“ beginnt sie nach 14 Tagen ohne eine Übung mindestens 10\u00a0% leichter, nach 28 Tagen mindestens 20\u00a0% leichter am unteren Ende des Bereichs, in ganzen Schritten; ist ein Schritt dafür zu groß, bleibt das Gewicht und die Wiederholungen sinken; mit eigenem Körper wird nur das Zusatzgewicht leichter.' + (tfKann() ? ' Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht.' : '') + ' Kommt eine Übung drei Einheiten lang nicht über die drei davor hinaus oder wird sie schwächer, steht es in ihrem Blatt, mit Wegen weiter; nach einer Pause oder einem neuen Bereich zählt sie neu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
+      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Mit „Nach Pause leichter“ beginnt sie nach 14 Tagen ohne eine Übung mindestens 10\u00a0% leichter, nach 28 Tagen mindestens 20\u00a0% leichter am unteren Ende des Bereichs, in ganzen Schritten; ist ein Schritt dafür zu groß, bleibt das Gewicht und die Wiederholungen sinken; mit eigenem Körper wird nur das Zusatzgewicht leichter.' + (tfKann() ? ' Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht.' : '') + ' Kommt eine Übung drei Einheiten lang nicht über die drei davor hinaus oder wird sie schwächer, steht es in ihrem Blatt, mit Wegen weiter; nach einer Pause, einem neuen Bereich oder einer leichten Woche zählt sie neu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
   /* Statistik im Gym (v213, seine Wahl „Vorhandenes bündeln“): Kennzahlen, Kennwert und was die Jahresgrafik zeigt */
   if (k === 'gstat') { const w = kzWahl(), voll = w.length >= 3;
@@ -9518,9 +9524,9 @@ function eSeiteHTML(k) {
   /* Leichte Woche (P6): vorschlagen an/aus, Rhythmus, Art; darunter der Weg ins Blatt (starten oder beenden), auch ohne Vorschlag */
   if (k === 'gdl') { const a = dlAm(todayKey()), r = [4, 5, 6, 8].indexOf(E.dlr) >= 0 ? E.dlr : 0, chips = (h, l, cur, lbl) => '<div class="chips" role="group" aria-label="' + lbl + '">' + l.map(q => '<button type="button" class="chip" data-h="' + h + '" data-v="' + q[0] + '" aria-pressed="' + (cur === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
     return secHTML('Vorschlag' + INFO('dl')) + '<ul class="entries"><li>' + schalter('dlv', 'Leichte Woche vorschlagen', E.dlv !== 0) + '</li></ul>' +
-      '<p class="note" id="info-dl" hidden>Track. schlägt eine leichte Woche vor, wenn deine Kraft in mehreren Übungen sinkt, du lange am Stück trainiert hast, dir weniger Reserve bleibt als sonst oder deine Erholung niedrig ist, nie von selbst. Eine Woche lang ist alles leichter, die Übungen bleiben. Ihre Einheiten zählen als Training, aber nicht für Empfehlung, Kraft, Tempo und Rekorde; danach geht es dort weiter, wo du warst. Mit festem Rhythmus fragt Track. spätestens nach so vielen Wochen.</p>' +
-      secHTML('Rhythmus') + '<div class="card es-start">' + chips('dlr', [[0, 'Nach Bedarf'], [4, '4'], [5, '5'], [6, '6'], [8, '8 Wochen']], r, 'Rhythmus') + '</div>' +
-      secHTML('Art') + '<div class="card es-start">' + chips('dla', [['s', 'Weniger Sätze'], ['g', 'Weniger Gewicht'], ['b', 'Beides']], dlArt(), 'Art') + '<p class="note">' + gross(DL_WAS[dlArt()]) + '.</p></div>' +
+      '<p class="note" id="info-dl" hidden>Track. schlägt eine leichte Woche vor, wenn deine Kraft in mehreren Übungen sinkt, du lange am Stück trainiert hast' + (tfKann() ? ', dir weniger Reserve bleibt als sonst oder deine Erholung niedrig ist' : ' oder dir weniger Reserve bleibt als sonst') + '; sie startet nie von selbst. Eine Woche lang ist alles leichter, die Übungen bleiben. Ihre Einheiten zählen als Training, aber nicht für Empfehlung, Kraft, Tempo und Rekorde; danach geht es dort weiter, wo du warst. Mit festem Rhythmus fragt Track. spätestens nach so vielen Wochen.</p>' +
+      secHTML('Rhythmus in Wochen') + '<div class="card es-start">' + chips('dlr', [[4, '4'], [5, '5'], [6, '6'], [8, '8'], [0, 'Nach Bedarf']], r, 'Rhythmus in Wochen') + '</div>' +
+      secHTML('Weniger') + '<div class="card es-start">' + chips('dla', [['s', 'Sätze'], ['g', 'Gewicht'], ['b', 'Beides']], dlArt(), 'Weniger') + '<p class="note">' + gross(DL_WAS[dlArt()]) + '.</p></div>' +
       '<ul class="entries">' + actRow('data-h="dlblatt" aria-haspopup="dialog"', a ? 'Läuft bis ' + DF_ROW.format(parseKey(a.bis)) : 'Jetzt starten') + '</ul>';
   }
   /* Nie vorschlagen (P3): in der Reihenfolge, in der er sie ausgeschlossen hat; ein Tipp nimmt zurück (die letzte führt zurück zur Ausstattung) */
