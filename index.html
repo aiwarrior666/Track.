@@ -7674,7 +7674,7 @@ $('#v-heute').addEventListener('click', e => {
   if (a === 'mode') { hMode = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'recap') { try { localStorage.setItem('takt.recap', v); } catch (err) {} hMode = 'month'; hMonth = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'erh') { gSub = 'nacht'; nTag = todayKey(); show('gewicht', true); }
-  else if (a === 'zuwoche') { rSub = 'woche'; show('routinen', true); }   // Nächste Aufgabe auf Heute (v271)
+  else if (a === 'zuwoche') { rSub = 'woche'; wpSicht = ''; show('routinen', true); }   // Nächste Aufgabe auf Heute (v271)
   else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);

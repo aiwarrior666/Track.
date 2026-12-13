@@ -78,6 +78,9 @@ lauf(async () => {
     P.ok('… erledigt: dann das Liegengebliebene „Mails seit Mi“', (await text(page, '#v-heute .hn')) === 'Mails seit Mi', await text(page, '#v-heute .hn'));
     await page.click('#v-heute [data-h="zuwoche"]'); await page.waitForTimeout(200);
     P.ok('Tipp öffnet Planer → Woche', await page.evaluate(() => !document.querySelector('#v-routinen').hidden && (document.querySelector('#v-routinen .subtabs [aria-pressed="true"]') || {}).dataset.v === 'woche'));
+    await page.click('#n-main [data-m="prev"]');
+    await bereich(page, 'heute'); await page.click('#v-heute [data-h="zuwoche"]');
+    P.enthaelt('Nächste Aufgabe führt auch nach dem Zurückblättern in die richtige Woche', await text(page, '#n-main'), ['Diese Woche', 'Mails']);
     P.ok('keine Fehler', fehler.length === 0, fehler.join(' | '));
     await browser.close();
   }
