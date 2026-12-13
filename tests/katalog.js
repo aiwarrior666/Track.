@@ -299,7 +299,7 @@ lauf(async () => {
   await ubAuf('ap13'); P.ok('Bereich 10–15 vorgewählt', (await text(p, '#ub-wdh [aria-pressed="true"]')) === '10–15');
   await p.click('#ub-wdh [data-v="0"]'); await p.click('#ub-st [data-v="0"]'); await p.click('#ub-save'); await p.waitForTimeout(150);
   lz = await ex('ap13');
-  P.ok('„Standard“ entfernt zu und z, „Automatisch“ entfernt st', gleich(lz, { n: 'Latzug weit mit Obergriff' }), JSON.stringify(lz));
+  P.ok('„Standard“ entfernt zu und z, „Automatisch“ entfernt st (sn: neuer Bereich, der Stillstand zählt ab der letzten Einheit neu, P5)', gleich(Object.assign({}, lz, { sn: undefined }), { n: 'Latzug weit mit Obergriff' }) && /^\d{4}-\d\d-\d\d$/.test(lz.sn), JSON.stringify(lz));
   /* Umbenennen hält die Verbindung zum Katalog fest; ein schon vergebener Name geht nicht */
   await ubAuf('ap14'); await p.fill('#ub-name', 'Latzug weit mit Obergriff'); await p.click('#ub-save'); await p.waitForTimeout(100);
   P.ok('Name einer anderen Übung: Hinweis, nichts gespeichert', (await text(p, '#ub-err')) === 'Eine Übung mit diesem Namen gibt es schon.' && (await ex('ap14')).n === 'Bankdrücken');
