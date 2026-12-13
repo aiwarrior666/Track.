@@ -284,6 +284,7 @@ lauf(async () => {
     await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(150);
     const zeile = await page.$eval('#v-training [data-t="feb"][data-v="vo"] b', b => b.firstChild.textContent.trim());
     gleich('Fortschritt: VO2max in der Liste = letzte Messung (46,3), kein Schnitt', zeile, '46,3');
+    gleich('… Veränderung in der Liste aus den Messungen wie im Blatt (+1,1, nicht +0,5 aus der Kurve; Prüfung P10)', await page.$eval('#v-training [data-t="feb"][data-v="vo"] b small', s => s.textContent.trim()), '+1,1');
     await page.click('#v-training [data-t="feb"][data-v="vo"]'); await page.waitForTimeout(150);
     gleich('Blatt VO2max: große Zahl = letzte Messung', await text(page, '#an-body .hero .num'), '46,3');
     p.ok('… „Bester Wert 47,9“ (beste echte Messung am 1.10., kein Schnitt)', /Bester Wert 47,9 .*1\. Okt/.test(await text(page, '#an-body .a-liste')), await text(page, '#an-body .a-liste'));
@@ -291,6 +292,8 @@ lauf(async () => {
     const g = await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'), pts = [...svg.querySelectorAll('.f-mp circle')], l = svg.querySelector('.g-trend');
       const pk = JSON.parse(svg.dataset.pts || '[]').length; return { punkte: pts.length, linie: !!l, ablesen: pk, glatt: Math.max(...pts.map(c => +c.getAttribute('cy'))) - Math.min(...pts.map(c => +c.getAttribute('cy'))) }; });
     p.ok('… sieben Messpunkte, eine Linie, Ablesen auf den Messungen', g.punkte === 7 && g.linie && g.ablesen === 7, JSON.stringify(g));
+    p.ok('… der Punkt am Ende sitzt auf der letzten Messung (= große Zahl), nicht am Ende der geglätteten Kurve', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'), c = [...svg.querySelectorAll('.f-mp circle')].pop(), m = /M(-?[\d.]+) (-?[\d.]+)/.exec(svg.querySelector('.g-end').getAttribute('d'));
+      return !!m && Math.abs(+m[1] - +c.getAttribute('cx')) < 0.2 && Math.abs(+m[2] - +c.getAttribute('cy')) < 0.2; }));
     p.ok('… die Kurve ist geglättet: sie schwankt weniger als die Messpunkte', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'), cy = [...svg.querySelectorAll('.f-mp circle')].map(c => +c.getAttribute('cy'));
       const ys = svg.querySelector('.g-trend').getAttribute('d').match(/-?[\d.]+/g).map(Number).filter((v, i) => i % 2 === 1); return Math.max(...ys) - Math.min(...ys) < Math.max(...cy) - Math.min(...cy); }));
     gleich('Alter und Server rechnen weiter wie bisher: track-koerper nennt die letzte Messung', (await gespeichert(page)).T.vo, vo);

@@ -4788,7 +4788,8 @@ function fWerte() {
   const kp = T.kp || {}, tage = k => Object.keys(kp).filter(d => kp[d] && typeof kp[d][k] === 'number').sort().map(d => ({ d, v: kp[d][k] }));
   const l = [];
   if (istAn('kraft')) l.push({ k: 'gym', n: 'Kraft', c: 'var(--good)', r: 1, pts: kKraftReihe().map(q => ({ d: q.d, v: 100 + q.v * 100 })), w: v => fSigned(v - 100, 1, ' %'), dv: (a, b) => fSigned(b - a, 1, ' %'), u: '%' });   // v272: Kraft, Veränderung in Prozentpunkten
-  /* VO2max (P10, sein Ja): Zahl und „Bester Wert“ sind echte Messungen der Uhr (roh), nur die Kurve und die Veränderung in der Liste sind geglättet; das Alter rechnet weiter mit dem Schnitt */
+  /* VO2max (P10, sein Ja): Zahl, Veränderung und „Bester Wert“ sind echte Messungen der Uhr (roh), in Liste und Blatt gleich gerechnet (Prüfung: sonst zwei Veränderungen
+     für denselben Zeitraum); nur die Kurven sind geglättet. Das Alter rechnet weiter mit dem Schnitt */
   { const roh = Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] }));
     l.push({ k: 'vo', n: 'VO2max', c: 'var(--good)', r: 1, pts: fGlattT(roh, 10), roh, w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) }); }
   if (istAn('cardio')) l.push({ k: 'eff', n: 'Laufeffizienz', c: 'var(--good)', r: 1, pts: fGlatt(tRuns().filter(x => x.eff).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: x.eff })), 3), w: v => kg(v, 2), dv: (a, b) => kPz(b / a - 1) });
@@ -4812,7 +4813,7 @@ function fortHTML() {
   const l = fWerte();
   if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Hier stehen Gym, VO2max, Laufeffizienz, Ruhepuls, HRV und biologisches Alter nebeneinander, sobald es von jedem zwei Werte gibt.', '');
   return '<p class="f-zeit">Letzte 3 Monate · oben ist besser</p><div class="card a-liste f-liste">' + l.map(q => {
-    const p = fFenster(q), z = (q.roh || q.pts)[(q.roh || q.pts).length - 1].v, gut = p.length >= 2 ? (p[p.length - 1].v - p[0].v) * q.r : 0;
+    const p = fFenster(q.roh ? { pts: q.roh } : q), r = q.roh || q.pts, z = r[r.length - 1].v, gut = p.length >= 2 ? (p[p.length - 1].v - p[0].v) * q.r : 0;
     return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + q.w(z) + (p.length >= 2 ? '<small class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
 }
 /* Zweite Ebene: groß der Stand, darunter die Veränderung seit Beginn, die Kurve seit Beginn (randlos, Wert beim Ablesen) */
@@ -4826,7 +4827,7 @@ function fEbeneHTML() {
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' seit Beginn"' + scrubAttr(r.map((x, i) => [rp[i][0], rp[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
     '<path class="g-area" d="' + line + ' L' + f(pts[pts.length - 1][0]) + ' ' + VH + ' L' + f(pts[0][0]) + ' ' + VH + ' Z"/>' +
     (q.roh ? '<g class="f-mp">' + rp.map(x => '<circle cx="' + f(x[0]) + '" cy="' + f(x[1]) + '" r="1.7"/>').join('') + '</g>' : '') +
-    '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
+    '<path class="g-trend" d="' + line + '"/>' + gEnd(q.roh ? 'M' + f(rp[rp.length - 1][0]) + ' ' + f(rp[rp.length - 1][1]) : line) + '</svg>';   // Punkt am Ende = die große Zahl (bei VO2max die letzte Messung)
   return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
     '<div class="a-graph w-graph f-g">' + svg + '</div>' +
     '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (vor && vor.d !== a.d ? aZeile('transparent', 'Vor 3 Monaten', q.w(vor.v)) : '') + aZeile('transparent', 'Beginn', q.w(a.v) + ' <small>' + dRow(a.d) + '</small>') + '</div>';
@@ -9449,7 +9450,7 @@ function eSeiteHTML(k) {
       '<p class="note">Für dein echtes Alter und die VO2max-Werte, mit denen Track. dich vergleicht. Bleibt auf dem Gerät.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
       [[7, '7 Tage'], [14, '14 Tage']].map(q => '<button type="button" class="chip" data-h="schnitt" data-v="' + q[0] + '" aria-pressed="' + (schnittTage() === q[0]) + '">' + q[1] + '</button>').join('') +
       '</div><p class="note">Die große Zahl, die Linie im Graphen und die Prognose rechnen mit dem Mittel der letzten 7 oder 14 Tage. Über 14 Tage wirkt ein einzelner Ausreißer weniger.</p></div>' +
-      (hInfo.health === 'an' ? '<ul class="entries"><li>' + schalter('hgw', 'Mit Apple Health abgleichen', E.hgw !== 0) + '</li></ul><p class="note">Deine Einträge gehen nach Health; was eine Waage oder eine andere App dort einträgt, kommt hierher, wenn du an dem Tag noch nichts eingetragen hast.</p>' : '');
+      (hInfo.health === 'an' ? '<ul class="entries"><li>' + schalter('hgw', 'Mit Apple Health abgleichen', E.hgw !== 0) + '</li></ul><p class="note" id="es-hgw">' + hgwSatz() + '</p>' : '');
   if (k === 'cardio') { const zg = zGrenzen(); return '<ul class="entries">' + wertRow('cZiel', 'Ziel je Monat', E.cZiel ? kmZ(E.cZiel) : 'Aus') + '</ul>' +
       '<p class="note">Unter den Kilometern des Monats steht eine Linie bis zum Ziel und was noch fehlt.</p>' +
       /* Maximalpuls (v229): nur wenn es Läufe mit Puls-Verteilung gibt, sonst rechnet nichts damit */
@@ -9574,7 +9575,7 @@ function einstAct(t) {
   else if (a === 'la') setE({ la: an ? null : 0 });
   else if (a === 'wg') { setE({ wg: v === 'g' ? 'g' : null }); document.querySelectorAll('#es-body [data-h="wg"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'pz') { setE({ pz: +v || null }); hPause(); liveTick(); document.querySelectorAll('#es-body [data-h="pz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
-  else if (a === 'hgw') setE({ hgw: an ? null : 0 });
+  else if (a === 'hgw') { setE({ hgw: an ? null : 0 }); if (!an) hgwWach(); const n = $('#es-hgw'); if (n) n.textContent = hgwSatz(); }   // bewusst aus: Wer danach einschaltet, gleicht neu ab (hgwRuht)
   else if (a === 'hVerb') return hPost({ art: 'health' });
   else if (a === 'licht') { setE({ licht: an ? null : 0 }); akzSetzen(); }
   else if (a === 'diskret') { setE({ diskret: an ? 1 : null }); render(); }
@@ -9779,6 +9780,7 @@ function importData(d) {
   /* Die eingelesene Datei ist selbst eine Sicherung: ihr Stand zählt für die Erinnerung */
   const ex = Date.parse(d.exported);
   try { if (ex && ex <= Date.now() && ex > (Number(localStorage.getItem('takt.backup')) || 0)) localStorage.setItem('takt.backup', String(ex)); } catch (e) {}
+  if (d.W && typeof d.W === 'object') hgwWach();   // eine Sicherung mit Gewichten: Health darf ihr wieder folgen (hgwRuht); nicht bei Alpha Progression (nur K)
   saveLocal(); bereiche();
 }
 /* Übernahme aus Alpha Progression (v88): „Sicherung einlesen“ nimmt auch dessen Export „Workouts“ (CSV) und macht daraus Einheiten, Übungen und Pläne.
@@ -9874,14 +9876,17 @@ function alsSicherung(d) {
   return { app: 'takt', v: 1, routines: d.S && Array.isArray(d.S.routines) ? d.S.routines : [], LY: d.LY, W: d.W, MF: d.MF, MY: d.MY, T: d.T, K: d.K, N: d.N, E: d.E };
 }
 /* Über Track.: kurze Absätze statt Rechtstext (Impressum und Datenschutz-Adresse: seine Entscheidung für die Store-Fassung). Gesagt wird nur, was im Code stimmt:
-   Health und Server nur in der iPhone-App, der Server nur mit Schlüssel (lp.v), der Kalender nur mit Termin-Zugriff (kalKann). Die Version kommt aus .ver, damit sie nie veraltet. */
+   Health und Server nur in der iPhone-App, der Server nur mit Schlüssel (lp.v), der gewählte Sicherungsordner nur, wenn die iPhone-App ihn meldet, der Kalender nur mit Termin-Zugriff
+   (kalKann; Track. trägt dort auch ein und ändert), das Gewicht geht nach Health, solange E.hgw nicht 0 ist (von Haus aus an). Die Version kommt aus .ver, damit sie nie veraltet. */
 function ueberHTML() {
   const ver = ($('.ver') || {}).textContent || '', app = HUELLE && hInfo.app ? ' · iPhone-App ' + esc(String(hInfo.app)) : '';
-  const p = t => '<p>' + t + '</p>', daten = [p('Alles bleibt auf ' + (HUELLE ? 'deinem iPhone' : 'diesem Gerät') + '. Kein Konto, keine Werbung, keine Analyse.')];
-  if (HUELLE) daten.push(p('Aus Apple Health liest Track. Trainings und die Messwerte deiner Uhr. Dein Gewicht geht nur zurück, wenn du das Abgleichen einschaltest.'));
-  if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender; Track. zeigt sie nur.'));
-  if (HUELLE) daten.push(p(lp.v ? 'Kopien gehen an deinen eigenen Server, den du verbunden hast, sonst nirgendwohin.' : 'Nichts verlässt das Gerät, außer du verbindest einen eigenen Server oder teilst eine Sicherung.'));
-  else daten.push(p('Nichts verlässt das Gerät, außer du speicherst eine Sicherung.'));
+  const p = t => '<p>' + t + '</p>', or = HUELLE && hInfo.sicherung && hInfo.sicherung.ordner, wohin = [];
+  if (or) wohin.push('in den Ordner „' + esc(or) + '“, den du für Sicherungen gewählt hast');
+  if (HUELLE && lp.v) wohin.push('an deinen eigenen Server');
+  const daten = [p('Kein Konto, keine Werbung, keine Analyse. Deine Daten liegen auf ' + (HUELLE ? 'deinem iPhone' : 'diesem Gerät') +
+    (wohin.length ? '; Kopien gehen nur ' + wohin.join(' und ') + '.' : ' und gehen nirgendwohin, außer du ' + (HUELLE ? 'teilst' : 'speicherst') + ' eine Sicherung.'))];
+  if (HUELLE) daten.push(p('Track. liest aus Apple Health deine Trainings und die Messwerte deiner Uhr. Dein Gewicht schreibt es nach Health, solange „Mit Apple Health abgleichen“ an ist.'));
+  if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender; was du in Track. anlegst oder änderst, steht dort.'));
   return '<div class="ue-kopf"><b>Track<i>.</i></b><span>Version ' + esc(ver.replace(/^v/, '')) + app + '</span></div>' +
     secHTML('Deine Daten') + '<div class="card es-start ue-text">' + daten.join('') + '</div>' +
     secHTML('Gesundheit') + '<div class="card es-start ue-text">' + p('Erholung, Schlaf, biologisches Alter und VO2max-Vergleiche sind Schätzungen aus den Werten deiner Uhr. Sie sind keine medizinische Beratung und keine Diagnose.') + '</div>' +
@@ -9919,7 +9924,9 @@ async function kputAct(a) {
    eintippen. Gelöscht wird alles, was Track. selbst gespeichert hat: takt.v1, die Sicherung-Erinnerung (takt.backup), der alte Stand und Merker der Ansicht.
    Bleiben: takt.start (sonst legte startGym seine drei Pläne neu an), takt.eingang (sonst kämen erledigte Aufträge aus Widget und Kurzbefehlen wieder), Maße des Geräts (takt.kb, takt.rand)
    und die Verbindung zum Server (takt.lernplan; den Schlüssel hält die iPhone-App). Danach lädt die Seite neu und beginnt wie ein neues Gerät mit dem Gruß.
-   Die tägliche Sicherung von selbst und die auf dem Server laufen nie aus einer leeren App (hatDaten), die letzte bleibt also liegen. */
+   Nicht gelöscht werden die Sicherungen: die Dateien der iPhone-App, die Kopie im gewählten Ordner, track-sicherung auf dem Server. Aus einer leeren App sichert nichts (hatDaten);
+   kommt danach wieder etwas herein (z. B. Gewichte aus Health), ersetzen neue Sicherungen nach und nach die alten (14 Dateien, Server mit Papierkorb 30 Tage).
+   takt.hgwRuh (bleibt, wird gesetzt): Die iPhone-App löschte sonst seine früheren Gewichte in Health (hgwRuht). */
 const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svs', 'takt.svg', 'takt.svn'];
 const wegdlg = $('#wegsheet');
 let wegSchritt = 1;
@@ -9927,7 +9934,7 @@ const wegWort = () => /^löschen$/i.test((($('#weg-wort') || {}).value || '').tr
 function paintWeg() {
   const b = $('#weg-body');
   if (wegSchritt === 1) {
-    b.innerHTML = '<p class="weg-satz">Alles, was Track. auf ' + (HUELLE ? 'diesem iPhone' : 'diesem Gerät') + ' gespeichert hat, ist danach weg: Einträge, Pläne und Einstellungen.</p>' +
+    b.innerHTML = '<p class="weg-satz">Was Track. auf ' + (HUELLE ? 'diesem iPhone' : 'diesem Gerät') + ' gespeichert hat, ist danach weg: Einträge, Pläne und Einstellungen. Deine Sicherungen bleiben; mit einer holst du alles zurück.</p>' +
       (HUELLE ? '<p class="note">Apple Health und Apples Kalender bleiben, wie sie sind. Was Track. von dort liest, kommt wieder.</p>' : '') +
       secHTML('Vorher sichern?') + '<ul class="entries"><li><div class="xrow"><span class="l"><span>Stand</span><small id="weg-bk">' + esc(bkSub('')) + '</small></span></div></li></ul>' +
       '<div class="fuss"><button type="button" class="primary" data-weg="sichern">Erst sichern</button><button type="button" class="ghost" data-weg="weiter">Ohne Sicherung weiter</button></div>';
@@ -9942,6 +9949,7 @@ function allesLoeschen() {
   if (!wegWort()) return;
   geleert = true;   // saveLocal schreibt ab jetzt nichts mehr, bis die Seite neu geladen ist
   WEG_LS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  try { localStorage.setItem('takt.hgwRuh', '1'); } catch (e) {}   // Gewichte in Health bleiben (hgwRuht)
   haptik('loeschen');
   location.reload();
 }
@@ -11340,10 +11348,17 @@ function healthGewichte(list) {
 }
 /* Gewichte für Apple Health (im Stand als gw: Tag → kg, die letzten 90 Tage). Die iPhone-App schreibt, was sich geändert hat, und löscht dort, was hier gelöscht wurde. */
 /* Tage, deren Gewicht aus Health kam (Tag → kg, takt.hgwTag): Sie gehen nicht als eigener Eintrag zurück, sonst stünde die Waage dort doppelt (Audit 5.12.). Ändert er den Wert, ist es seiner. */
+/* Nach „Alle Daten löschen“ ruht das Schreiben nach Health (P10, Prüfung): Die iPhone-App merkt sich, welche Tage sie geschrieben hat, und löschte jeden, der im Stand fehlt,
+   also nach dem Löschen alle seine Gewichte in Health. Der Merker takt.hgwRuh überlebt das Löschen wie takt.start; er fällt erst weg, wenn eine Sicherung eingelesen wird
+   (importData mit W) oder er den Abgleich in Einstellungen → Gewicht aus- und wieder einschaltet. Lesen aus Health läuft weiter. */
+const hgwRuht = () => { try { return localStorage.getItem('takt.hgwRuh') === '1'; } catch (e) { return false; } };
+const hgwWach = () => { try { localStorage.removeItem('takt.hgwRuh'); } catch (e) {} };
+const hgwSatz = () => E.hgw !== 0 && hgwRuht() ? 'Seit dem Löschen geht nichts nach Health, damit deine früheren Gewichte dort bleiben. Aus- und wieder einschalten, um neu abzugleichen.'
+  : 'Deine Einträge gehen nach Health; was eine Waage oder eine andere App dort einträgt, kommt hierher, wenn du an dem Tag noch nichts eingetragen hast.';
 const hgwTage = () => { try { const t = JSON.parse(localStorage.getItem('takt.hgwTag') || '{}'); return t && typeof t === 'object' && !Array.isArray(t) ? t : {}; } catch (e) { return {}; } };
 function hGw() {
   /* Ohne Daten nichts schicken (Audit 5.12.): Eine leere Liste ließe die iPhone-App alle Gewichte von Track. in Health löschen, nach einem verlorenen Speicher die letzte Kopie */
-  if (hInfo.health !== 'an' || E.hgw === 0 || !hatDaten()) return {};
+  if (hInfo.health !== 'an' || E.hgw === 0 || !hatDaten() || hgwRuht()) return {};
   const ab = keyOf(addDays(parseKey(todayKey()), -89)), gw = {}, aus = hgwTage();
   wList().forEach(x => { if (x.k >= ab && aus[x.k] !== x.w) gw[x.k] = x.w; });
   return { gw };
