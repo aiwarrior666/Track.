@@ -1214,7 +1214,8 @@ lauf(async () => {
   P.ok('… zurück zu Aa Bb Cc, im Menü keine Pfeile', (await ordM()) === 'abc' && !(await mv.$('#l-items .lx-pm [data-la="mv"]')), await ordM());
   await mv.click('#l-items .lx-pm [data-la="tausch"]');
   await mv.waitForTimeout(100);
-  P.ok('„Austauschen“ öffnet „Übung wählen“ mit dem Titel „Austauschen“ (P1), ohne die Übungen, die schon dastehen; seit P3 oben Vorschläge (Dd), die Tastatur bleibt zu', (await text(mv, '#uw-title')) === 'Austauschen' && await mv.evaluate(() => document.activeElement.id !== 'uw-q') && !(await text(mv, '#uw-list [data-uw="ex"]')).includes('Aa') && (await text(mv, '#uw-list [data-uw="ex"]')).includes('Dd'), await text(mv, '#uw-list [data-uw="ex"]'));
+  /* Prüfrunde P3: Aa bis Dd haben weder Katalog noch erkennbaren Muskel, darum keine Vorschläge (alles aus „Sonstige“ wäre beliebig): die normale Liste, die Tastatur geht auf */
+  P.ok('„Austauschen“ öffnet „Übung wählen“ mit dem Titel „Austauschen“ (P1), ohne die Übungen, die schon dastehen; ohne Katalog und Muskel keine Vorschläge, die Tastatur geht auf', (await text(mv, '#uw-title')) === 'Austauschen' && await mv.evaluate(() => document.activeElement.id === 'uw-q') && !(await text(mv, '#uw-list h2.sec')).includes('Vorschläge') && !(await text(mv, '#uw-list [data-uw="ex"]')).includes('Aa') && (await text(mv, '#uw-list [data-uw="ex"]')).includes('Dd'), await text(mv, '#uw-list [data-uw="ex"]'));
   /* P3: Bb steht im Plan, darum wählt Enter (wie ein Tipp) nur; übernommen wird mit „Nur heute“ */
   await mv.fill('#uw-q', 'Dd'); await mv.press('#uw-q', 'Enter'); await mv.waitForTimeout(150);
   const fussM = await mv.evaluate(() => !document.querySelector('#uw-fuss').hidden && !document.querySelector('#uw-plan').hidden && document.querySelector('#uwsheet').open);

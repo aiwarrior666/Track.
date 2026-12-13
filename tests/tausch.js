@@ -1,6 +1,7 @@
 // Austauschen mit Vorschlägen, Ausstattung und Startgewicht (Nacht 12./13.12., P3). Seine 15 Übungen und drei Einheiten kommen aus dem Block start-gym (sein Ja),
 // die Einheiten der letzten Wochen sind ausgedacht. Abnahme nach dem Bauplan: drei Vorschläge (seine trainierte zuerst), „Nur heute“ und „Auch im Plan“, Ausstattung und
-// „Nie vorschlagen“, Startgewicht (Bankdrücken 80 × 8 → Bankdrücken Kurzhantel 24 kg × 12), Austauschen im Blatt „Einheit im Plan“, normE, Neuladen und Einlesen.
+// „Nie vorschlagen“, Startgewicht (Bankdrücken 80 × 8 → Bankdrücken Kurzhantel 24 kg × 12; nur dieselbe Bewegung mit anderem freiem Gewicht, Prüfrunde), Austauschen im Blatt
+// „Einheit im Plan“, normE, Neuladen und Einlesen.
 const fs = require('fs'), path = require('path');
 const { oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, einstSeite, blaetterZu } = require('./lib');
 
@@ -162,16 +163,48 @@ lauf(async () => {
     }
     out.fehler = q.fehler; await q.browser.close(); return out;
   };
-  const s1 = await start(K4(false, 0), ['Bankdrücken Kurzhantel', 'Brustpresse', 'Kniebeuge']);
+  const s1 = await start(K4(false, 0), ['Bankdrücken Kurzhantel', 'Brustpresse', 'Kniebeuge', 'Schrägbankdrücken']);
   P.ok('Bankdrücken 80 × 8 → Bankdrücken Kurzhantel: 24 kg × 12 in jedem Satz (Grund „start:“ mit dem Bezug); die Einheit vor den letzten drei zählt nicht', s1['Bankdrücken Kurzhantel'] === '24×12 start:b 24×12 start:b 24×12 start:b', s1['Bankdrücken Kurzhantel']);
   P.ok('… und steht als Empfehlung da, darunter, woher sie kommt', s1['Bankdrücken Kurzhantel:emp'] === 'Empfehlung 24 kg × 12' && s1['Bankdrücken Kurzhantel:note'] === 'Noch keine frühere Einheit mit dieser Übung. Die Empfehlung ist vorsichtig aus Bankdrücken geschätzt.', s1['Bankdrücken Kurzhantel:emp'] + ' # ' + s1['Bankdrücken Kurzhantel:note']);
   P.ok('Maschine als Ziel ohne Bezug an einer Maschine: leere Sätze, der Hinweis wie bisher', s1['Brustpresse'] === '× × ×' && s1['Brustpresse:note'] === 'Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.', s1['Brustpresse'] + ' # ' + s1['Brustpresse:note']);
   P.ok('anderes Muster (Kniebeuge): kein Bezug, leere Sätze', s1['Kniebeuge'] === '× × ×', s1['Kniebeuge']);
+  P.ok('verwandt, aber eine andere Bewegung (Bankdrücken → Schrägbankdrücken): keine Vorgabe', s1['Schrägbankdrücken'] === '× × ×', s1['Schrägbankdrücken']);
   const s2 = await start(K4(true, 0), ['Bankdrücken Kurzhantel']);
   P.ok('Bezug mit eigenem Körper (bw): keine Vorgabe', s2['Bankdrücken Kurzhantel'] === '× × ×', s2['Bankdrücken Kurzhantel']);
   const s3 = await start(K4(false, 89), ['Bankdrücken Kurzhantel']);
   P.ok('Bezug zuletzt vor mehr als 90 Tagen trainiert: keine Vorgabe', s3['Bankdrücken Kurzhantel'] === '× × ×', s3['Bankdrücken Kurzhantel']);
-  P.ok('keine Fehler (Startgewicht)', !s1.fehler.length && !s2.fehler.length && !s3.fehler.length, s1.fehler.concat(s2.fehler, s3.fehler).join());
+  /* Prüfrunde P3: Verwandt genügt nicht, nur dieselbe Bewegung mit einem anderen freien Gewicht, und nur zum gleich schweren oder leichteren Gerät */
+  const K5 = (n, sets) => ({ S: { routines: [], running: null }, LY: {}, K: { ex: { b: { n } }, meta: {}, live: null, plans: { p: { n: 'X', items: [{ id: 'b', sets: 3 }], o: 1 } }, log: { [tag(2)]: { b: sets } } } });
+  const h1 = await start(K5('Hip Thrust', [[200, 10], [200, 9]]), ['Kreuzheben', 'Hip Thrust Multipresse']);
+  P.ok('Hip Thrust 200 × 10 → Kreuzheben: keine Vorgabe (gleiches Muster und Hauptmuskel, aber eine andere Bewegung)', h1['Kreuzheben'] === '× × ×', h1['Kreuzheben']);
+  P.ok('… → Hip Thrust Multipresse: 150 kg × 12 (dieselbe Bewegung, Faktor 0,95)', h1['Hip Thrust Multipresse'] === '150×12 start:b 150×12 start:b 150×12 start:b', h1['Hip Thrust Multipresse']);
+  const h2 = await start(K5('Beinpresse', [[200, 10]]), ['Hackenschmidt', 'Pendelkniebeuge']);
+  P.ok('Beinpresse → Hackenschmidt, Pendelkniebeuge: keine Vorgabe (Maschine zu einer anderen Maschine nie)', h2['Hackenschmidt'] === '× × ×' && h2['Pendelkniebeuge'] === '× × ×', h2['Hackenschmidt'] + ' # ' + h2['Pendelkniebeuge']);
+  const h3 = await start(K5('Kniebeuge', [[100, 8]]), ['Frontkniebeuge', 'Kniebeuge mit Pause', 'Kniebeuge Multipresse']);
+  P.ok('Kniebeuge 100 × 8 → Frontkniebeuge, Kniebeuge mit Pause: keine Vorgabe; → Kniebeuge Multipresse: 70 kg × 12', h3['Frontkniebeuge'] === '× × ×' && h3['Kniebeuge mit Pause'] === '× × ×' && h3['Kniebeuge Multipresse'] === '70×12 start:b 70×12 start:b 70×12 start:b', JSON.stringify(h3));
+  const h4 = await start(K5('Bankdrücken Kurzhantel', [[30, 10]]), ['Bankdrücken']);
+  P.ok('Bankdrücken Kurzhantel → Bankdrücken (schwereres Gerät): keine Vorgabe', h4['Bankdrücken'] === '× × ×', h4['Bankdrücken']);
+  const d5 = K4(false, 0); d5.K.ex.m = { n: 'Bankdrücken Multipresse' }; d5.K.log[tag(3)] = { m: [[60, 8]] };
+  const h5 = await start(d5, ['Bankdrücken Kurzhantel']);
+  P.ok('zwei Bezüge (Bankdrücken 24 kg, Bankdrücken Multipresse 60 × 8 → 18 kg): der leichtere gilt, darunter sein Name', h5['Bankdrücken Kurzhantel'] === '18×12 start:m 18×12 start:m 18×12 start:m' && h5['Bankdrücken Kurzhantel:note'] === 'Noch keine frühere Einheit mit dieser Übung. Die Empfehlung ist vorsichtig aus Bankdrücken Multipresse geschätzt.', h5['Bankdrücken Kurzhantel'] + ' # ' + h5['Bankdrücken Kurzhantel:note']);
+  const fS = [s1, s2, s3, h1, h2, h3, h4, h5].reduce((a, s) => a.concat(s.fehler), []);
+  P.ok('keine Fehler (Startgewicht)', !fS.length, fS.join());
+
+  /* Prüfrunde P3, ohne Katalog: derselbe Name ohne Gerätewort steht für sie (Schulterdrücken → Schulterdrücken Kurzhantel …); ohne erkennbaren Muskel keine Vorschläge (alles
+     aus „Sonstige“ wäre beliebig), dann die normale Liste wie in „Übung wählen“ */
+  const d7 = { S: { routines: [], running: null }, LY: {}, K: { ex: { a: { n: 'Schulterdrücken' }, b: { n: 'Meine Spezialübung' }, c: { n: 'Face Pulls' }, e: { n: 'Seitheben Kurzhantel' }, f: { n: 'Frontheben Kurzhantel' } }, meta: {}, live: null,
+    plans: { p: { n: 'Schulter', items: [{ id: 'a', sets: 3 }, { id: 'b', sets: 3 }, { id: 'c', sets: 3 }, { id: 'e', sets: 3 }], o: 1 } }, log: { [tag(2)]: { a: [[40, 10]], b: [[20, 10]], c: [[30, 12]], e: [[12, 12]], f: [[10, 12]] } } } };   // Frontheben steht in keinem Plan: Bis zur Prüfrunde schlug „Sonstige“ ihn für die Spezialübung vor
+  ({ o, p } = await (async () => { const q = await oeffnen({ daten: d7 }); return { o: q, p: q.page }; })());
+  await starte('Schulter'); await tausche(0);
+  const z7 = await namen();
+  P.ok('„Schulterdrücken“ ohne Katalog: drei Vorschläge, alle Schulterdrücken mit einem Gerät; seine trainierten Seitheben, Frontheben und Face Pulls (andere Bewegung) nicht', (await text(p, '#uw-sub')) === 'Schulterdrücken' &&
+    (await text(p, '#uw-list h2.sec')) === 'Vorschläge' && z7.length === 3 && z7.every(n => /^Schulterdrücken \S/.test(n)) && !(await p.$('#uw-list .uw-nie')), z7.join(' · '));
+  await p.evaluate(() => document.querySelector('#uwsheet').close()); await p.waitForTimeout(100);
+  await tausche(1);
+  P.ok('„Meine Spezialübung“ (kein Katalog, kein Muskel): keine Vorschläge, die normale Liste mit Muskeln, Gerät und Tastatur', (await text(p, '#uw-sub')) === 'Meine Spezialübung' && (await text(p, '#uw-list h2.sec')) === 'Deine Übungen | Katalog' &&
+    await p.evaluate(() => !document.querySelector('#uw-fz').hidden && document.activeElement.id === 'uw-q'), await text(p, '#uw-list h2.sec'));
+  P.ok('keine Fehler (ohne Katalog)', !o.fehler.length, o.fehler.join());
+  await o.browser.close();
 
   /* 6. normE, Neuladen und Einlesen; eine alte Sicherung ohne die neuen Felder lädt tief gleich */
   const d6 = daten(); d6.E = { ger: ['kabel', 'xyz', 'langhantel', 'kabel'], nie: ['rudern_lh', 'rudern_lh', 'Böse Kennung', 5, 'tbar'] };

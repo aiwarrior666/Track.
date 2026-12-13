@@ -1283,7 +1283,7 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .entries button.es-wert{align-items:center}
 .es-nav b.dim,.es-wert b.dim{display:inline-flex;align-items:center;gap:6px;font-weight:400;white-space:nowrap}
 .es-nav b svg,.es-wert b svg{width:13px;height:13px}
-.es-wert b.txt{flex-direction:row;font-family:inherit;word-spacing:normal;min-width:0}   /* Wert aus Wörtern (Katalog in „Übung bearbeiten“): Schrift des Texts, langer Name endet mit … statt über die Beschriftung zu laufen */
+.es-wert b.txt,.es-nav b.txt{flex-direction:row;font-family:inherit;word-spacing:normal;min-width:0}   /* Wert aus Wörtern (Katalog in „Übung bearbeiten“, Ausstattung „Alle“): Schrift des Texts, langer Name endet mit … statt über die Beschriftung zu laufen */
 .es-wert b.txt>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .es-wert:has(b.txt) .l{flex:none}
 #es-body .chip[aria-disabled="true"]{opacity:.38}
@@ -4717,6 +4717,9 @@ function katalog() {
 }
 const katId = c => katalog().id[c] || null;
 const katName = n => katalog().nam[String(n || '').trim().toLowerCase()] || null;
+/* Name ohne Gerätewort (Prüfrunde P3): dieselbe Bewegung mit einem anderen Gerät, wie in den Ersatzlisten des Katalogs („Bankdrücken Kurzhantel“ → „bankdrücken“) */
+const K_GERW = new Set(['langhantel', 'kurzhantel', 'kurzhanteln', 'multipresse', 'sz', 'sz-stange', 'kettlebell', 'maschine', 'kabel', 'kabelzug', 'band']);
+const kStamm = n => String(n || '').toLowerCase().split(/\s+/).filter(w => w && !K_GERW.has(w)).join(' ');
 /* Katalog-Eintrag einer seiner Übungen: c, sonst der gleiche Name; c ohne Eintrag (späterer Katalog oder '_') liefert nichts und fällt nicht auf den Namen zurück */
 function exKat(id) { const x = K.ex[id]; return !x ? null : x.c ? katId(x.c) : katName(x.n); }
 /* Eine Übung anlegen (ersetzt exIdFor und die Kopie in kAddNew): gleicher Name ohne Groß/klein = die vorhandene Übung, unverändert. Sonst neu mit dem Namen und, wenn sie aus dem Katalog
@@ -4748,7 +4751,7 @@ function uwAufraeumen() {
 }
 /* ---------- Kraft: Austauschen ---------- */
 /* Ersatz mit Vorschlägen (Nacht 12./13.12., P3; „Austauschen“ gibt es im Training seit v210, bis P3 ohne Vorschläge). Vorrat: die Ersatzliste des Katalogs (alt) und alles mit gleichem
-   Muster und gleichem erstem Hauptmuskel; ohne Katalog seine Übungen mit gleichem Muskel (Filter von „Übung wählen“, sonst gleiche Gruppe). Weg fällt: was schon in der Einheit steht
+   Muster und gleichem erstem Hauptmuskel; ohne Katalog über denselben Namen ohne Gerätewort, sonst seine Übungen mit gleichem Muskel (Filter von „Übung wählen“), ohne Muskel keine. Weg fällt: was schon in der Einheit steht
    (auch über den Katalog), Zeitübungen, „Nie vorschlagen“ (E.nie) und Geräte, die es bei ihm nicht gibt (E.ger; Körpergewicht immer). Eine Katalogübung, die er schon hat (gleicher
    Name oder verknüpft), steht als seine Übung da: mit Verlauf und Empfehlung. Reihenfolge: seine mit Verlauf (zuletzt trainiert zuerst), dann die Ersatzliste, dann Kernübungen, A–Z.
    Liefert [{ id (seine) oder null, k (Katalog) oder null, n, d (letzte Einheit) }]. */
@@ -4756,20 +4759,27 @@ const gerAn = g => !E.ger || g === 'koerper' || E.ger.indexOf(g) >= 0;
 const nieAn = c => !!(c && E.nie && E.nie.indexOf(c) >= 0);
 function kLetzte() { const lz = {}; Object.keys(K.log).sort().forEach(d => { const day = K.log[d]; for (const id in day) if (day[id] && day[id].length) lz[id] = { d, sets: day[id] }; }); return lz; }   // letzte Einheit je Übung
 function tauschVor(alt, used, lz) {
-  const ka = exKat(alt), weg = new Set((used || []).concat([alt])), wegK = new Set(), seinK = {}, L = [];
+  let ka = exKat(alt), nah = null;
+  const weg = new Set((used || []).concat([alt])), wegK = new Set(), seinK = {}, L = [];
   lz = lz || kLetzte();
   weg.forEach(id => { const k = K.ex[id] && exKat(id); if (k) wegK.add(k.id); });
   const frei = k => !k || (!k.sek && !wegK.has(k.id) && !nieAn(k.id) && gerAn(k.ger));
   kExs().forEach(x => { if (weg.has(x.id)) return; const k = exKat(x.id); if (k && !seinK[k.id]) seinK[k.id] = x.id; });
+  /* Prüfrunde P3: ohne Katalog steht derselbe Name ohne Gerätewort für sie (Schulterdrücken → Schulterdrücken Kurzhantel, Langhantel, Maschine …); diese zuerst, dann wie oben */
+  if (!ka && !K.ex[alt].c) {   // „Ohne Katalog“ ausdrücklich gewählt (c '_'): nichts über den Namen
+    const sn = kStamm(K.ex[alt].n), l = katalog().L.filter(k => !k.sek && kStamm(k.n) === sn).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || a.n.localeCompare(b.n, 'de'));
+    if (l.length) { ka = l[0]; nah = l.filter(k => k.mu === ka.mu && k.m[0] === ka.m[0]); }
+  }
   if (ka) {
     const m = new Map();
+    (nah || []).forEach(k => m.set(k, -1));
     ka.alt.forEach((c, i) => { const k = katId(c); if (k && !m.has(k)) m.set(k, i); });
     katalog().L.forEach(k => { if (k !== ka && k.mu === ka.mu && k.m[0] === ka.m[0] && !m.has(k)) m.set(k, 99); });
     m.forEach((ai, k) => { if (!frei(k)) return; const id = seinK[k.id] || null; L.push({ id, k, n: id ? K.ex[id].n : k.n, ai, d: id && lz[id] ? lz[id].d : '' }); });
   } else {
-    const mu = uwSeinMus(alt, null), g = exGruppe(K.ex[alt]);
-    kExs().forEach(x => { if (weg.has(x.id)) return; const k = exKat(x.id); if (!frei(k)) return;
-      if (mu ? uwSeinMus(x.id, k) !== mu : exGruppe(K.ex[x.id]) !== g) return;
+    /* sonst seine Übungen mit demselben Muskel; ohne erkennbaren Muskel keine Vorschläge (alles aus „Sonstige“ wäre beliebig), dann die normale Liste mit Tastatur */
+    const mu = uwSeinMus(alt, null);
+    if (mu) kExs().forEach(x => { if (weg.has(x.id)) return; const k = exKat(x.id); if (!frei(k) || uwSeinMus(x.id, k) !== mu) return;
       L.push({ id: x.id, k, n: x.n, ai: 99, d: lz[x.id] ? lz[x.id].d : '' }); });
   }
   const top = v => v.k && v.k.top && !v.k.heim ? 1 : 0;
@@ -4783,27 +4793,30 @@ function planTauschen(pid, alt, neu) {
   kdoc.patch({ plans: { [pid]: { items: pl.items.map((it, j) => Object.assign({}, it, j === i ? { id: neu } : {})) } } });
   return true;
 }
-/* Startgewicht einer Übung ohne Verlauf (P3; Alpha Progression gibt beim ersten Mal nichts vor). Bezug: seine Übung mit gleichem Muster und gleichem erstem Hauptmuskel, in den letzten
-   90 Tagen trainiert, ohne eigenen Körper; zuerst eine aus der Ersatzliste (in einer der beiden Richtungen), sonst die zuletzt trainierte. e1 = bester Satz der letzten drei Einheiten
-   (Epley, k = 30, ohne Körpergewicht). Übertragen nur zwischen freien Gewichten oder auf dasselbe Gerät (Maschine zu Maschine, Kabel zu Kabel); Faktor je Gerät: Langhantel 1,
-   Multipresse 0,95, SZ 0,9, Kurzhantel und Kettlebell 0,4 (je Hand), einseitig an Stange, Kabel oder Maschine × 0,5; dazu 0,9 Sicherheit. Gewicht: so, dass am oberen Ende des
-   Bereichs etwa drei Wiederholungen in Reserve bleiben (e1 ÷ (1 + (oben + 3) ÷ 30), wissenschaft.md 2.4), abgerundet auf den Schritt; Wdh = oberes Ende.
+/* Startgewicht einer Übung ohne Verlauf (P3; Alpha Progression gibt beim ersten Mal nichts vor). Nur aus derselben Bewegung mit einem anderen freien Gewicht: Katalogname ohne das
+   Gerätewort gleich (Bankdrücken → Bankdrücken Kurzhantel, Kniebeuge → Kniebeuge Multipresse), dazu gleiches Muster und gleicher erster Hauptmuskel. Verwandt genügt nicht
+   (Prüfrunde P3: Hip Thrust → Kreuzheben, Kniebeuge → Frontkniebeuge, Bankdrücken → Schrägbankdrücken, Beinpresse → Hackenschmidt lagen viel zu schwer). Bezug: seine Übung,
+   in den letzten 90 Tagen trainiert, ohne eigenen Körper; e1 = bester Satz der letzten drei Einheiten (Epley, k = 30, ohne Körpergewicht). Faktor je Gerät: Langhantel 1,
+   Multipresse 0,95, SZ 0,9, Kurzhantel und Kettlebell 0,4 (je Hand); dazu 0,9 Sicherheit. Nur zum gleich schweren oder leichteren Gerät: Dort macht ein zu kleiner Faktor das Gewicht
+   leichter, umgekehrt schwerer (eine Kurzhantel mit beiden Händen, etwa beim Pullover, hielte sonst als „je Hand“ her); von der Kettlebell nie (eine oder zwei, weiß der Katalog
+   nicht). Maschine, Kabel, Band und eigener Körper nie: Zwei Maschinen sind nie gleich schwer. Passen mehrere Bezüge, gilt der leichteste Vorschlag. Gewicht: so, dass am oberen
+   Ende des Bereichs etwa drei Wiederholungen in Reserve bleiben (e1 ÷ (1 + (oben + 3) ÷ 30), wissenschaft.md 2.4), abgerundet auf den Schritt; Wdh = oberes Ende.
    Bankdrücken 80 × 8 (e1 101,33) → Bankdrücken Kurzhantel: 101,33 × 0,4 × 0,9 = 36,48 → ÷ 1,5 = 24,32 → 24 kg × 12.
-   Zu schwer ist gefährlicher als zu leicht: lieber keine Vorgabe (Ziel Maschine, Kabel, Band, eigener Körper ohne Bezug gleicher Art; Bezug mit eigenem Körper). [D, ehrlich gesetzt] */
+   Zu schwer ist gefährlicher als zu leicht: lieber keine Vorgabe; nach dem ersten Satz passt die Empfehlung sich ohnehin an. [D, ehrlich gesetzt] */
 const START_F = { langhantel: 1, smith: 0.95, sz: 0.9, kurzhantel: 0.4, kettlebell: 0.4 };
-const startF = k => (START_F[k.ger] || 1) * (k.uni && k.ger !== 'kurzhantel' && k.ger !== 'kettlebell' ? 0.5 : 1);
-const startPasst = (a, b) => START_F[a.ger] && START_F[b.ger] ? true : a.ger === b.ger && (a.ger === 'maschine' || a.ger === 'kabel');
 function startLast(id) {
-  const x = K.ex[id], kn = x && exKat(id); if (!kn || x.bw || kn.bw || kn.sek || kHist(id).length) return null;
-  const ab = keyOf(addDays(parseKey(todayKey()), -90)), lz = kLetzte();
-  const L = kExs().map(q => ({ id: q.id, k: exKat(q.id), d: lz[q.id] ? lz[q.id].d : '' }))
-    .filter(q => q.id !== id && q.k && q.d >= ab && !K.ex[q.id].bw && !q.k.bw && q.k.mu === kn.mu && q.k.m[0] === kn.m[0] && startPasst(q.k, kn))
-    .sort((a, b) => ((kn.alt.indexOf(b.k.id) >= 0 || b.k.alt.indexOf(kn.id) >= 0) - (kn.alt.indexOf(a.k.id) >= 0 || a.k.alt.indexOf(kn.id) >= 0)) || b.d.localeCompare(a.d));
-  if (!L.length) return null;
-  const b = L[0]; let best = 0;
-  kHist(b.id).slice(-3).forEach(h => h.sets.forEach(s => { if (s[0] > 0) best = Math.max(best, e1(s[0], s[1])); }));
-  const st = exStep([], id), oben = exBis(id), w = Math.round(Math.floor(best * startF(kn) / startF(b.k) * 0.9 / (1 + (oben + 3) / 30) / st + 1e-9) * st * 100) / 100;
-  return w >= st ? [w, oben, b.id] : null;   // dazu der Bezug: Er steht unter der Empfehlung (paintL)
+  const x = K.ex[id], kn = x && exKat(id); if (!kn || x.bw || kn.bw || kn.sek || !START_F[kn.ger] || kHist(id).length) return null;
+  const ab = keyOf(addDays(parseKey(todayKey()), -90)), lz = kLetzte(), sn = kStamm(kn.n), st = exStep([], id), oben = exBis(id);
+  let r = null;
+  kExs().forEach(q => {
+    const k = q.id !== id && exKat(q.id), d = lz[q.id] ? lz[q.id].d : '';
+    if (!k || d < ab || K.ex[q.id].bw || k.bw || k.sek || k.ger === 'kettlebell' || !START_F[k.ger] || START_F[kn.ger] > START_F[k.ger] || k.mu !== kn.mu || k.m[0] !== kn.m[0] || kStamm(k.n) !== sn) return;
+    let best = 0;
+    kHist(q.id).slice(-3).forEach(h => h.sets.forEach(s => { if (s[0] > 0) best = Math.max(best, e1(s[0], s[1])); }));
+    const w = Math.round(Math.floor(best * START_F[kn.ger] / START_F[k.ger] * 0.9 / (1 + (oben + 3) / 30) / st + 1e-9) * st * 100) / 100;
+    if (w >= st && (!r || w < r[0] || (w === r[0] && d > r[3]))) r = [w, oben, q.id, d];
+  });
+  return r && r.slice(0, 3);   // dazu der Bezug: Er steht unter der Empfehlung (paintL)
 }
 function normK(o) {
   const out = { ex: {}, log: {} };
@@ -5868,9 +5881,10 @@ function uwSeinMus(id, k) {
 const uwRechts = id => { const l = uw.lz[id]; if (!l) return ''; const w = Math.max.apply(null, l.sets.map(s => s[0]));
   return w > 0 ? (K.ex[id].bw ? '+' : '') + kgn(w) + ' kg' : Math.max.apply(null, l.sets.map(s => s[1])) + ' Wdh'; };
 /* Austauschen (P3): o.tausch = Kennung der Übung, die raus soll. Oben stehen dann drei Vorschläge (tauschVor), darunter „Alle ähnlichen n“, am Ende leise „Nie vorschlagen“ für
-   die alte (nur Katalogübungen); Muskeln und Gerät treten zurück, die Suche bleibt, die Tastatur geht nicht von selbst auf (sie deckte die Vorschläge zu). o.planHat: die alte steht
-   im Plan des Trainings, o.planIds dessen Kennungen; dann ist ein Tipp eine Wahl (Haken), und unten stehen „Nur heute“ und „Auch im Plan“ (dann(id, imPlan)). Ohne Plan, im Blatt
-   „Einheit im Plan“ und ohne Vorschläge übernimmt ein Tipp wie in „Übung wählen“. Eine Katalogübung wird erst beim Übernehmen angelegt. */
+   die alte (nur Katalogübungen); Muskeln und Gerät treten zurück, auch beim Tippen (die Suche genügt, und die Zeile spränge sonst beim ersten Buchstaben herein), die Suche bleibt,
+   die Tastatur geht nicht von selbst auf (sie deckte die Vorschläge zu). o.planHat: die alte steht im Plan des Trainings, o.planIds dessen Kennungen; dann ist ein Tipp eine Wahl
+   (Haken), und unten stehen „Nur heute“ und „Auch im Plan“ (dann(id, imPlan)), mit oder ohne Vorschläge. Ohne Plan und im Blatt „Einheit im Plan“ übernimmt ein Tipp wie in
+   „Übung wählen“. Ohne Vorschläge stehen Muskeln und Gerät wie dort, und die Tastatur geht auf. Eine Katalogübung wird erst beim Übernehmen angelegt. */
 function openUW(o) {
   const lz = kLetzte();
   uw = Object.assign({ titel: 'Übung wählen', used: [], q: '', mus: '', ger: '', gerAuf: false, mehr: false, lz, tausch: null, vor: [], alle: false, wahl: null, planHat: false, planIds: [] }, o);
@@ -8468,7 +8482,7 @@ function eSeiteHTML(k) {
   if (k === 'gym') {
     return '<label class="fld" for="es-pn"><span>Name des Plans</span><input id="es-pn" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Plan" value="' + esc(K.pn || '') + '"></label>' +
       '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gstat"><span class="l"><span>Statistik</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' +
-        '<li><button type="button" class="two es-nav" data-h="seite" data-v="gger"><span class="l"><span>Ausstattung</span></span><b class="dim">' + (E.ger ? GER_WAHL.filter(q => gerAn(q[0])).length + ' von ' + GER_WAHL.length : 'Alle') + CHEV(1) + '</b></button></li></ul>' +
+        '<li><button type="button" class="two es-nav" data-h="seite" data-v="gger"><span class="l"><span>Ausstattung</span></span><b class="dim txt">' + (E.ger ? GER_WAHL.filter(q => gerAn(q[0])).length + ' von ' + GER_WAHL.length : 'Alle') + CHEV(1) + '</b></button></li></ul>' +
       secHTML('Training' + INFO('emp')) + '<ul class="entries">' + wertRow('saetze', 'Sätze je neuer Übung', String(stdSaetze())) + wertRow('wdh', 'Wiederholungen je Satz', Math.floor(stdWdh() / 100) + '–' + stdWdh() % 100) + '<li>' + schalter('emp', 'Empfehlung je Satz', empAn()) + '</li>' +
       '<li id="es-res"' + (empAn() ? '' : ' hidden') + '>' + schalter('res', 'Nach der Reserve fragen', K.res !== 0) + '</li></ul>' +
       /* Live-Aktivität (v160, iPhone-App ab 2.0): Übung, Satz, Empfehlung und Pause auf dem Sperrbildschirm */
@@ -8477,7 +8491,7 @@ function eSeiteHTML(k) {
         [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf Sperrbildschirm und Watch', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm und auf der Apple Watch.</p>' : '') +
-      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
+      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
   /* Statistik im Gym (v213, seine Wahl „Vorhandenes bündeln“): Kennzahlen, Kennwert und was die Jahresgrafik zeigt */
   if (k === 'gstat') { const w = kzWahl(), voll = w.length >= 3;
