@@ -100,5 +100,12 @@ lauf(async () => {
   await page.click('#n-main [data-fold="uni-kons"]'); await page.click('#n-main [data-n="uni"]:has-text("Große Zahl")'); await page.click('#u-save'); await kurz();
   P.ok('Auch vierstellige Punkte bleiben beim erneuten Speichern gleich', Object.values((await gespeichert(page)).N.uni.e).some(x => x.p === 123456));
 
+  const d = tag(), satz = { a: [[1000, 5], [25, 6]] };
+  const g = await oeffnen({ daten: { S: { routines: [] }, K: { ex: { a: { n: 'Test' } }, log: { [d]: satz } } } });
+  const einheit = () => g.page.click('#osheet [data-k="day"]');
+  await bereich(g.page, 'training'); await g.page.click('#v-training [data-k="ordnen"]'); await g.page.click('#osheet [data-o="einheiten"]');
+  await einheit(); await g.page.click('#k-save'); await kurz();
+  P.ok('Gym: aus der Anzeige 1.000 wird beim Speichern nicht 1 kg', (await gespeichert(g.page)).K.log[d].a[0][0] === 1000);
+  await g.browser.close(); fehler.push(...g.fehler);
   await P.ende(browser, fehler);
 });
