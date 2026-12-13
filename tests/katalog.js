@@ -167,7 +167,7 @@ lauf(async () => {
   await p.click('#p-add'); await p.waitForTimeout(120);
   P.ok('„Übung hinzufügen“ öffnet „Übung wählen“, der Fokus liegt in der Suche', await offen('#uwsheet') && await p.evaluate(() => document.activeElement.id === 'uw-q') && (await text(p, '#uw-title')) === 'Übung hinzufügen');
   P.ok('ohne Text: zuerst „Deine Übungen“, dann „Katalog“', (await text(p, '#uw-list h2.sec')) === 'Deine Übungen | Katalog', await text(p, '#uw-list h2.sec'));
-  P.ok('seine Zeile zeigt rechts das Gewicht der letzten Einheit', /^Bankdrücken 80 kg$/.test(await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]')), await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]'));
+  P.ok('seine Zeile zeigt rechts das Gewicht der letzten Einheit', /^Bankdrücken Brust · Langhantel 80 kg$/.test(await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]')), await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]'));
   await p.fill('#uw-q', 'bank'); const rBank = await reihe();
   P.ok('„bank“: zuerst seine „Bankdrücken“, dann „Bankdrücken Kurzhantel“', rBank[0] === 'Bankdrücken' && rBank[1] === 'Bankdrücken Kurzhantel', rBank.slice(0, 4).join(' · '));
   await p.fill('#uw-q', 'bench'); const rBench = await reihe();

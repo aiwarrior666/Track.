@@ -63,7 +63,10 @@ function pruefePlan(g, v) {
     if (/^(Ganzkörper|Oberkörper|Drücken)/.test(u.n) && !ks.some(k => vb(k) && /^druecken/.test(k.mu))) f.push(u.n + ': ohne Drücken');
     const OBEN = ['brust', 'lat', 'ruecken_oben', 'schulter_seite', 'schulter_hinten', 'schulter_vorne', 'bizeps', 'trizeps'];
     const fremd = ks.filter(k => !vb(k) && (/^(Unterkörper|Beine)/.test(u.n) ? OBEN.indexOf(k.m[0]) >= 0 : /^(Oberkörper|Drücken|Ziehen)/.test(u.n) && OBEN.indexOf(k.m[0]) < 0 && k.m[0] !== 'bauch'));
-    if (fremd.length > 1) f.push(u.n + ': fremd ' + fremd.map(k => k.n).join(', '));
+    /* N4: mit zwei Schwerpunkt-Muskeln (Schultern, Arme) darf der Beintag beide nehmen, je eine Übung */
+    const FID = { brust: 'Brust', lat: 'Rücken', ruecken_oben: 'Rücken', schulter_seite: 'Seitliche Schulter', schulter_hinten: 'Hintere Schulter', bizeps: 'Bizeps', trizeps: 'Trizeps' }, fmU = baender(g).fm;
+    const zweiOk = fremd.length === 2 && fremd.every(k => fmU.has(FID[k.m[0]])) && fremd[0].m[0] !== fremd[1].m[0];
+    if (fremd.length > 1 && !zweiOk) f.push(u.n + ': fremd ' + fremd.map(k => k.n).join(', '));
     if (new Set(u.items.map(it => it.n)).size !== u.items.length) f.push(u.n + ': doppelt');
     u.items.forEach(it => { woche[it.n] = (woche[it.n] || 0) + 1; });
     /* Ort */
@@ -151,8 +154,8 @@ lauf(async () => {
   };
   const vorschau = () => p.evaluate(() => ({ sub: document.querySelector('#gs-sub').innerText.replace(/\s+/g, ' ').trim(), units: [...document.querySelectorAll('#g-body .gv-e')].map(u => ({
     n: u.querySelector('.gv-k b').textContent, min: +u.querySelector('.gv-k span').textContent.replace(/\D/g, ''),
-    items: [...u.querySelectorAll('[data-gv]')].map(b => { const t = b.querySelector('b').textContent, m = t.match(/(\d+) × (\d+)–(\d+)/), sm = b.querySelector('.l small');
-      return { n: b.querySelector('.l>span').textContent, s: +m[1], von: +m[2], bis: +m[3], su: !!sm, mit: sm ? sm.textContent : '' }; }) })),
+    items: [...u.querySelectorAll('[data-gv]')].map(b => { const t = b.querySelector('b').textContent, m = t.match(/(\d+) × (\d+)–(\d+)/), sm = b.querySelector('.l small'), su = !!sm && /^Supersatz mit /.test(sm.textContent);
+      return { n: b.querySelector('.l>span').textContent, s: +m[1], von: +m[2], bis: +m[3], su, mit: su ? sm.textContent : '', z2: sm && !su ? sm.textContent : '' }; }) })),
     mus: [...document.querySelectorAll('#g-body .gv-m li')].map(li => [li.querySelector('.gv-mn').textContent, parseFloat(li.querySelector('.gv-z').textContent.replace(',', '.')), li.querySelector('.gv-bahn').getAttribute('aria-label')]) }));
 
   /* 1. Einstieg: im Blatt „Plan“ unter „Einheit hinzufügen“; ohne Archiv keine Zeile „Archiv“ */
