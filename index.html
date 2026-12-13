@@ -294,6 +294,7 @@ dialog{overscroll-behavior:contain}
 .entries.uw-l .l>span,.entries.uw-l .irow .l>span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .uw-mehr .l>span{color:var(--at)}
 .uw-hk{flex:none;width:16px;height:16px;color:var(--at)}
+.entries.uw-l .two>b.dim{margin-left:auto}   /* Gewicht rechts, auch mit dem Haken dahinter (sonst verteilt space-between drei Kinder und „80 kg“ rückt in die Mitte) */
 .uw-leer{text-align:center;padding:18px 0}
 /* Austauschen (P3): ohne Filterreihen; „Nie vorschlagen“ leise am Ende, ohne Fläche; der Fuß mit „Nur heute“ und „Auch im Plan“ steht unten, auch bei kurzer Liste */
 .uw-fz[hidden]{display:none}
@@ -1289,6 +1290,7 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 #es-body .chip[aria-disabled="true"]{opacity:.38}
 /* Ausstattung (P3): Mehrfachwahl, darum nicht da = hohl und leise, da = gefüllt wie jeder gewählte Chip; „Zurücknehmen“ ist eine Aktion, keine Zahl */
 .es-ger .chip[aria-pressed="false"]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+#es-body .es-ger .chip[aria-pressed="true"][aria-disabled="true"]{opacity:.6}   /* das letzte Gerät: bleibt gefüllt (an), nur gedämpft = gesperrt, wie der letzte Bereich (.sch:disabled); schwächer läse es sich hell wie „aus“ */
 .entries.es-nie b{font-family:inherit;word-spacing:normal;font-weight:500;color:var(--at)}
 .es-reihe{display:flex;flex-direction:column;gap:6px}
 #es-reihe .prow,#es-ovr .prow,#es-wor .prow{transition:transform .18s ease}
@@ -6669,8 +6671,8 @@ function paintL() {
   if (last) { const vorL = hist[hist.length - 2], recL = bestIdx(hist) === hist.length - 1;
     h += '<button type="button" class="card lastx" data-la="hist" aria-label="Verlauf von ' + esc(name) + ' öffnen"><span class="note"><span>Letztes Mal · ' + unitLabel(last.d) + '</span>' + pSatz(einDelta(last, vorL), null) + CHEV(1) + '</span>' +
       setsTable(last.sets, last.bw, vorL, last.di, recL ? rekJ(last.sets, last.bw) : -1, nieKg(kHist(it.id))) + '</button>' + exMonFigs(hist, last.d.slice(0, 7)); }   // Kacheln zum Monat der letzten Einheit (vor dem ersten Training des Monats also der Vormonat)
-  else { const bz = it.sets.map(s => /^start:/.test(s.eg || '') ? K.ex[s.eg.slice(6)] : null).find(Boolean);   // P3: Startgewicht, statt des zweiten Satzes steht, woher es kommt
-    h += '<p class="note">Noch keine frühere Einheit mit dieser Übung. ' + (bz && an ? 'Die Empfehlung ist vorsichtig aus ' + esc(bz.n) + ' geschätzt.' : 'Ab dem nächsten Mal stehen hier die letzten Werte.') + '</p>'; }
+  /* P3: Ein Startgewicht (eg 'start:<Bezug>') steht nur als Zahl da; woher es kommt, nicht offen darunter (v158 „nur die Zahlen-Empfehlung ohne Text, immer“, Bauplan: Warum nur auf Tipp, P5) */
+  else h += '<p class="note">Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.</p>';
   $('#l-items').innerHTML = h + '</div>';
 }
 function openL() {
@@ -8416,8 +8418,8 @@ const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93
 const E_BER = ['gym', 'gstat', 'gger', 'gnie', 'cardio', 'gewicht', 'fin', 'planer'];
 /* Unterseiten und ihre Seite darüber (bis P3 nur Statistik unter Gym): „‹ Gym“ führt dorthin zurück, in der Liste der ersten Seite stehen sie nicht */
 const E_UNTER = { gstat: 'gym', gger: 'gym', gnie: 'gger' };
-/* Ausstattung (P3): die Geräte zur Wahl, Körpergewicht geht immer und steht deshalb nicht dabei */
-const GER_WAHL = [['langhantel', 'Langhantel'], ['kurzhantel', 'Kurzhanteln'], ['maschine', 'Maschinen'], ['kabel', 'Kabelzug'], ['smith', 'Multipresse'], ['sz', 'SZ-Stange'], ['kettlebell', 'Kettlebell'], ['band', 'Bänder'], ['sonst', 'Sonstiges']];
+/* Ausstattung (P3): die Geräte zur Wahl, Körpergewicht geht immer und steht deshalb nicht dabei. Namen aus GERAET, damit Ausstattung, Gerätfilter und Blatt der Übung gleich heißen (Prüfrunde 2) */
+const GER_WAHL = ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band', 'sonst'].map(g => [g, GERAET[g]]);
 const eVon = v => v === 'training' ? (tSub === 'cardio' ? 'cardio' : 'gym') : ({ gewicht: 'gewicht', haushalt: 'fin', routinen: 'planer' })[v] || '';
 let eBereich = '';   // Seite, mit der das Zahnrad eines Bereichs die Einstellungen geöffnet hat
 /* Akzentfarbe (v149): wie die Hervorhebung in iOS; sie färbt Knöpfe, Verweise, Ringe und Umschalter. Die Farben je hell und dunkel stehen im CSS an :root[data-akz]. */
@@ -8503,9 +8505,9 @@ function eSeiteHTML(k) {
       secHTML('Jahresgrafik') + '<div class="card es-start"><div class="chips" role="group" aria-label="Jahresgrafik">' + KSTAT.map(q => '<button type="button" class="chip" data-h="kstat" data-v="' + q[0] + '" aria-pressed="' + (kStat() === q[0]) + '">' + q[1] + '</button>').join('') + '</div><p class="note">Was die Grafik im Jahr je Monat zeigt.</p></div>';
   }
   /* Ausstattung (P3): welche Geräte es gibt (E.ger; fehlt = alle), darunter „Nie vorschlagen (n)“, sobald er beim Austauschen eine Übung ausgeschlossen hat (E.nie) */
-  if (k === 'gger') { const n = (E.nie || []).length;
+  if (k === 'gger') { const n = (E.nie || []).length, an = GER_WAHL.filter(q => gerAn(q[0])).length;   // das letzte, das an ist, sichtbar gesperrt (wie berEinzig)
     return secHTML('Geräte') + '<div class="card es-start"><div class="chips es-ger" role="group" aria-label="Geräte">' +
-      GER_WAHL.map(q => '<button type="button" class="chip" data-h="ger" data-v="' + q[0] + '" aria-pressed="' + gerAn(q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
+      GER_WAHL.map(q => '<button type="button" class="chip" data-h="ger" data-v="' + q[0] + '" aria-pressed="' + gerAn(q[0]) + '"' + (an === 1 && gerAn(q[0]) ? ' aria-disabled="true"' : '') + '>' + q[1] + '</button>').join('') + '</div>' +
       '<p class="note">Beim Austauschen schlägt Track. nur vor, was es hier gibt. Übungen mit dem eigenen Körper gehen immer.</p></div>' +
       (n ? '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gnie"><span class="l"><span>Nie vorschlagen</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li></ul>' : '');
   }

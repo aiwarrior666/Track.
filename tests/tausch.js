@@ -4,6 +4,7 @@
 // „Einheit im Plan“, normE, Neuladen und Einlesen.
 const fs = require('fs'), path = require('path');
 const { oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, einstSeite, blaetterZu } = require('./lib');
+const { beispiel } = require('./daten');
 
 const HTML = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
 const START = JSON.parse(HTML.match(/<script type="application\/json" id="start-gym"[^>]*>([\s\S]*?)<\/script>/)[1]);
@@ -62,6 +63,13 @@ lauf(async () => {
     st.K.live.items.map(x => x.id).join() === 'ap8,ap9,ap15,ap11,ap12' && JSON.stringify(st.K.plans) === plan0 && st.K.live.items[2].sets[0].w !== '', JSON.stringify(st.K.live.items[2]));
   await tausche(2);
   P.ok('noch einmal: T-Bar steht nicht im Plan, darum übernimmt ein Tipp sofort (kein „Auch im Plan“)', (await text(p, '#uw-sub')) === 'T-Bar Rudern mit Brustauflage weit' && await p.evaluate(() => document.querySelector('#uw-fuss').hidden));
+  await verwerfen();
+  /* Prüfrunde 2: Mit Haken bleibt das Gewicht rechts neben ihm (kurzer Name, sonst rückte es in die Zeilenmitte) */
+  await starte('Torso A'); await tausche(1);
+  await p.click('#uw-list [data-uw="ex"]:has(.l>span:text-is("Bankdrücken"))'); await p.waitForTimeout(80);
+  const lage = await p.evaluate(() => { const b = document.querySelector('#uw-list [aria-current="true"]'), r = x => b.querySelector(x).getBoundingClientRect();
+    return b ? { text: b.innerText.replace(/\s+/g, ' ').trim(), luecke: Math.round(r('.uw-hk').left - r('b.dim').right), rechts: Math.round(b.getBoundingClientRect().right - r('b.dim').right) } : null; });
+  P.ok('gewählte Zeile „Bankdrücken 80 kg“: das Gewicht steht rechts, 12 px vor dem Haken', !!lage && lage.text === 'Bankdrücken 80 kg' && lage.luecke === 12 && lage.rechts < 50, JSON.stringify(lage));
   await verwerfen();
   const tageA = Object.keys(st.K.meta).filter(d => st.K.meta[d].plan === 'app1');
   await starte('Torso A'); await tausche(2);
@@ -127,11 +135,15 @@ lauf(async () => {
   for (const g of ['langhantel', 'kurzhantel', 'maschine', 'smith', 'sz', 'kettlebell', 'band']) await p.click('#es-body [data-h="ger"][data-v="' + g + '"]');
   await p.waitForTimeout(60);
   P.ok('sieben weitere abgewählt: nur Sonstiges (und Körpergewicht) bleibt', gleich((await gespeichert(p)).E.ger, ['koerper', 'sonst']) && (await text(p, '#es-body [data-h="ger"][aria-pressed="true"]')) === 'Sonstiges', JSON.stringify((await gespeichert(p)).E.ger));
-  await p.click('#es-body [data-h="ger"][data-v="sonst"]'); await p.waitForTimeout(60);
-  P.ok('das letzte Gerät lässt sich nicht abwählen', gleich((await gespeichert(p)).E.ger, ['koerper', 'sonst']));
-  for (const g of ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band']) await p.click('#es-body [data-h="ger"][data-v="' + g + '"]');
+  await p.click('#es-body [data-h="ger"][data-v="sonst"]', { force: true }); await p.waitForTimeout(60);   // force: Playwright tippt aria-disabled sonst nicht an, er am iPhone schon
+  const gesperrt = () => p.$$eval('#es-body [data-h="ger"][aria-disabled="true"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '') + ':' + (+getComputedStyle(b).opacity).toFixed(2)));
+  P.ok('das letzte Gerät lässt sich nicht abwählen und steht sichtbar gesperrt da (Prüfrunde 2: im Browser sonst keine Rückmeldung)', gleich((await gespeichert(p)).E.ger, ['koerper', 'sonst']) && gleich(await gesperrt(), ['Sonstiges*:0.60']), JSON.stringify(await gesperrt()));
+  await p.click('#es-body [data-h="ger"][data-v="langhantel"]'); await p.waitForTimeout(60);
+  P.ok('… ein zweites dazu: keins mehr gesperrt', gleich(await gesperrt(), []), JSON.stringify(await gesperrt()));
+  for (const g of ['kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band']) await p.click('#es-body [data-h="ger"][data-v="' + g + '"]');
   await p.waitForTimeout(60);
   P.ok('alle wieder an: E.ger fehlt (dasselbe wie nie eingestellt)', !('ger' in (await gespeichert(p)).E) && (await p.$$('#es-body [data-h="ger"][aria-pressed="true"]')).length === 9);
+  P.ok('Ausstattung heißt wie Gerätfilter und Blatt der Übung (Prüfrunde 2: Kurzhantel, Maschine, Band)', (await p.$$eval('#es-body [data-h="ger"]', l => l.map(b => b.textContent).join(' · '))) === 'Langhantel · Kurzhantel · Maschine · Kabelzug · Multipresse · SZ-Stange · Kettlebell · Band · Sonstiges');
 
   /* 5. Austauschen im Blatt „Einheit im Plan“: dieselbe Stelle, daneben() schützt */
   await kraft(); await p.click('#v-training [data-k="plan"][data-id="app1"]'); await p.waitForTimeout(150);
@@ -165,7 +177,8 @@ lauf(async () => {
   };
   const s1 = await start(K4(false, 0), ['Bankdrücken Kurzhantel', 'Brustpresse', 'Kniebeuge', 'Schrägbankdrücken']);
   P.ok('Bankdrücken 80 × 8 → Bankdrücken Kurzhantel: 24 kg × 12 in jedem Satz (Grund „start:“ mit dem Bezug); die Einheit vor den letzten drei zählt nicht', s1['Bankdrücken Kurzhantel'] === '24×12 start:b 24×12 start:b 24×12 start:b', s1['Bankdrücken Kurzhantel']);
-  P.ok('… und steht als Empfehlung da, darunter, woher sie kommt', s1['Bankdrücken Kurzhantel:emp'] === 'Empfehlung 24 kg × 12' && s1['Bankdrücken Kurzhantel:note'] === 'Noch keine frühere Einheit mit dieser Übung. Die Empfehlung ist vorsichtig aus Bankdrücken geschätzt.', s1['Bankdrücken Kurzhantel:emp'] + ' # ' + s1['Bankdrücken Kurzhantel:note']);
+  /* Prüfrunde 2: woher das Startgewicht kommt, steht nicht offen darunter (v158 nur Zahlen; Warum auf Tipp kommt mit P5), der Bezug bleibt im Grund am Satz */
+  P.ok('… und steht als Empfehlung da, nur die Zahl; darunter der Hinweis wie bisher', s1['Bankdrücken Kurzhantel:emp'] === 'Empfehlung 24 kg × 12' && s1['Bankdrücken Kurzhantel:note'] === 'Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.', s1['Bankdrücken Kurzhantel:emp'] + ' # ' + s1['Bankdrücken Kurzhantel:note']);
   P.ok('Maschine als Ziel ohne Bezug an einer Maschine: leere Sätze, der Hinweis wie bisher', s1['Brustpresse'] === '× × ×' && s1['Brustpresse:note'] === 'Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.', s1['Brustpresse'] + ' # ' + s1['Brustpresse:note']);
   P.ok('anderes Muster (Kniebeuge): kein Bezug, leere Sätze', s1['Kniebeuge'] === '× × ×', s1['Kniebeuge']);
   P.ok('verwandt, aber eine andere Bewegung (Bankdrücken → Schrägbankdrücken): keine Vorgabe', s1['Schrägbankdrücken'] === '× × ×', s1['Schrägbankdrücken']);
@@ -186,7 +199,7 @@ lauf(async () => {
   P.ok('Bankdrücken Kurzhantel → Bankdrücken (schwereres Gerät): keine Vorgabe', h4['Bankdrücken'] === '× × ×', h4['Bankdrücken']);
   const d5 = K4(false, 0); d5.K.ex.m = { n: 'Bankdrücken Multipresse' }; d5.K.log[tag(3)] = { m: [[60, 8]] };
   const h5 = await start(d5, ['Bankdrücken Kurzhantel']);
-  P.ok('zwei Bezüge (Bankdrücken 24 kg, Bankdrücken Multipresse 60 × 8 → 18 kg): der leichtere gilt, darunter sein Name', h5['Bankdrücken Kurzhantel'] === '18×12 start:m 18×12 start:m 18×12 start:m' && h5['Bankdrücken Kurzhantel:note'] === 'Noch keine frühere Einheit mit dieser Übung. Die Empfehlung ist vorsichtig aus Bankdrücken Multipresse geschätzt.', h5['Bankdrücken Kurzhantel'] + ' # ' + h5['Bankdrücken Kurzhantel:note']);
+  P.ok('zwei Bezüge (Bankdrücken 24 kg, Bankdrücken Multipresse 60 × 8 → 18 kg): der leichtere gilt (Grund „start:m“)', h5['Bankdrücken Kurzhantel'] === '18×12 start:m 18×12 start:m 18×12 start:m', h5['Bankdrücken Kurzhantel']);
   const fS = [s1, s2, s3, h1, h2, h3, h4, h5].reduce((a, s) => a.concat(s.fehler), []);
   P.ok('keine Fehler (Startgewicht)', !fS.length, fS.join());
 
@@ -241,6 +254,22 @@ lauf(async () => {
   s7 = await gespeichert(r);
   P.ok('… auch nach dem Neuladen', gleich(s7.K, altK) && gleich(s7.E, altE));
   await o7.browser.close();
+  /* 7. Beispieldaten für Vorschau und Bilder (tests/daten.js, Prüfrunde 2): Ausstattung ohne Kettlebell und Bänder, „Bankdrücken Multipresse“ nie vorschlagen, Startgewicht über den Katalog */
+  const o9 = await oeffnen({ daten: beispiel() }), b9 = o9.page;
+  await einstSeite(b9, 'gym');
+  P.ok('Beispieldaten: „Ausstattung 7 von 9“', (await text(b9, '#es-body [data-v="gger"]')) === 'Ausstattung 7 von 9', await text(b9, '#es-body [data-v="gger"]'));
+  await einstSeite(b9, 'gger');
+  P.ok('… Kettlebell und Band hohl, darunter „Nie vorschlagen 1“', (await b9.$$eval('#es-body [data-h="ger"][aria-pressed="false"]', l => l.map(b => b.textContent).join())) === 'Kettlebell,Band' && (await text(b9, '#es-body [data-v="gnie"]')) === 'Nie vorschlagen 1');
+  await blaetterZu(b9); await bereich(b9, 'training'); if (await b9.$('#v-training .subtabs [data-v="kraft"]')) await b9.click('#v-training .subtabs [data-v="kraft"]');
+  await b9.click('#v-training [data-k="start"][aria-label^="Oberkörper"]'); await b9.waitForTimeout(300);
+  await b9.click('#l-tabs [data-la="tab"][data-i="0"]'); await b9.click('#l-items [data-la="menu"]'); await b9.click('#l-items .lx-pm [data-la="tausch"]'); await b9.waitForTimeout(150);
+  const v9 = await b9.$$eval('#uw-list [data-uw="ex"] .l>span, #uw-list [data-uw="kat"] .l>span', l => l.map(x => x.textContent));
+  P.ok('… Bankdrücken austauschen: „Bankdrücken Kurzhantel“ zuerst, „Bankdrücken Multipresse“ nicht dabei', v9.length === 3 && v9[0] === 'Bankdrücken Kurzhantel' && v9.indexOf('Bankdrücken Multipresse') < 0, v9.join(' · '));
+  await b9.click('#uw-list [data-uw="kat"][data-c="bank_kh"]'); await b9.waitForTimeout(80); await b9.click('#uw-heute'); await b9.waitForTimeout(200);
+  const it9 = (await gespeichert(b9)).K.live.items[0];
+  P.ok('… „Nur heute“: Startgewicht 22 kg × 12 aus Bankdrücken', it9.sets.map(x => x.w + '×' + x.r + ' ' + x.eg).join() === '22×12 start:e1,22×12 start:e1,22×12 start:e1' && (await text(b9, '#l-emp')) === 'Empfehlung 22 kg × 12', JSON.stringify(it9.sets) + ' # ' + await text(b9, '#l-emp'));
+  P.ok('keine Fehler (Beispieldaten)', !o9.fehler.length, o9.fehler.join());
+  await o9.browser.close();
   const o8 = await oeffnen(), t = o8.page;
   await t.setInputFiles('#bk-file', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(Object.assign({ app: 'takt', v: 1, routines: [] }, alt))) }); await t.waitForTimeout(400);
   const s8 = await gespeichert(t);

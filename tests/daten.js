@@ -66,7 +66,10 @@ function beispiel() {
     n6: { x: 'Geschenk für Mama: Buch über Gärten', f: 'priv', c: vor(8), m: vor(8) },
     n7: { x: 'Druckerpapier kaufen', f: '', c: vor(12), m: vor(12) } } };
   for (let i = 0; i < 14; i++) N.tasks['d' + i] = { t: 'Erledigte Aufgabe ' + (i + 1), f: i % 2 ? 'uni' : 'prom', d: tag(i + 1), done: vor(i + 1), c: vor(i + 3), n: '' };
-  return { S, LY, W, MF, MY, T, K, N };
+  /* Ausstattung (P3): ohne Kettlebell und Bänder („7 von 9“, zwei Chips hohl), „Bankdrücken Multipresse“ nie vorschlagen (Zeile „Nie vorschlagen 1“).
+     Startgewicht: Oberkörper → Bankdrücken → Austauschen → „Bankdrücken Kurzhantel“ (Katalog, ohne Verlauf) → „Nur heute“ gibt 22 kg × 12 (tests/tausch.js) */
+  const E = { ger: ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'sonst'], nie: ['bank_mp'] };
+  return { S, LY, W, MF, MY, T, K, N, E };
 }
 /* Dieselben Daten in der Form einer Sicherungsdatei */
 const alsSicherung = d => ({ app: 'takt', v: 1, exported: new Date(Date.now() - 5 * 864e5).toISOString(), routines: d.S.routines, LY: d.LY, W: d.W, MF: d.MF, MY: d.MY, T: d.T, K: d.K, N: d.N });

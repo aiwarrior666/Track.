@@ -89,7 +89,7 @@ lauf(async () => {
     gleich('Gym: ohne Ausstattung keine Felder dafür (P3)', ['ausstattung' in nz.o['track-gym'], 'nie_vorschlagen' in nz.o['track-gym']], [false, false]);
     await einstSeite(page, 'gger'); await page.click('#es-body [data-h="ger"][data-v="kabel"]'); await kurz(page);
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
-    gleich('Gym: Ausstattung ohne Kabelzug, Körpergewicht immer (P3)', (await docs(page)).o['track-gym'].ausstattung, ['Langhantel', 'Kurzhanteln', 'Maschinen', 'Multipresse', 'SZ-Stange', 'Kettlebell', 'Bänder', 'Sonstiges', 'Körpergewicht']);
+    gleich('Gym: Ausstattung ohne Kabelzug, Körpergewicht immer (P3)', (await docs(page)).o['track-gym'].ausstattung, ['Langhantel', 'Kurzhantel', 'Maschine', 'Multipresse', 'SZ-Stange', 'Kettlebell', 'Band', 'Sonstiges', 'Körpergewicht']);
     /* Stand in den Einstellungen */
     await einstSeite(page, 'heute');
     p.ok('Einstellungen: Reihe heißt Server', /Server/.test(await text(page, '#es-body')));
