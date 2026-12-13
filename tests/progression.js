@@ -97,7 +97,7 @@ lauf(async () => {
   P.ok('Warum wdh: „Letztes Mal 10 Wdh, heute 11“', W.b === 'Letztes Mal 10 Wdh, heute 11', W.b);
   P.ok('Warum oben: „Letztes Mal oben im Bereich (12 Wdh): +2,5 kg“', W.o === 'Letztes Mal oben im Bereich (12 Wdh): +2,5 kg', W.o);
   P.ok('Warum runter: „Zweimal in Folge unter 8 Wdh: −2,5 kg“', W.r === 'Zweimal in Folge unter 8 Wdh: −2,5 kg', W.r);
-  P.ok('Warum pause: „20 Tage Pause: 10 % leichter“ und „30 Tage Pause: 20 % leichter“', W.ro === '20 Tage Pause: 10 % leichter' && W.lz === '30 Tage Pause: 20 % leichter', W.ro + ' | ' + W.lz);
+  P.ok('Warum pause: „20 Tage Pause: −7,5 kg“ und „30 Tage Pause: −12,5 kg und 8 Wdh“', W.ro === '20 Tage Pause: −7,5 kg' && W.lz === '30 Tage Pause: −12,5 kg und 8 Wdh', W.ro + ' | ' + W.lz);
   P.ok('Warum start: „Vorsichtig aus Bankdrücken geschätzt“', W.s === 'Vorsichtig aus Bankdrücken geschätzt', W.s);
   P.ok('Zeile „Empfehlung“: nur Zahlen, kg, ×, Trennzeichen (v158), bei allen sechs', Object.values(Z).every(nurZahl), JSON.stringify(Z));
   P.ok('… und ist ein Knopf mit 44 px Tippfläche, der ein Blatt öffnet', await p.evaluate(() => { const b = document.querySelector('#l-emp'); return b.tagName === 'BUTTON' && b.getBoundingClientRect().height >= 44 && b.getAttribute('aria-haspopup') === 'dialog'; }));

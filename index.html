@@ -329,6 +329,7 @@ dialog{overscroll-behavior:contain}
 .wy-t{margin:2px 4px 6px;font-size:16px;line-height:1.45;color:var(--ink)}
 .x-st .two .l>span{color:var(--mid)}
 .st-w .two>b.dim{font-family:var(--mono);font-weight:400;font-size:13.5px}
+.x-st .two>b.dim svg,.st-w .two>b.dim svg{display:block;width:13px;height:13px;color:var(--mid)}
 /* Muskeln, Gerät, Hinweis aus dem Katalog im Blatt der Übung */
 .card.xk{gap:5px;padding:14px 16px}
 .xk p{margin:0}
@@ -7261,7 +7262,9 @@ function warumSatz(it, j, hist) {
   if (k === 'runter') return 'Zweimal in Folge unter ' + wdhN(von) + (d ? ': −' + kgn(d) + ' kg' : ': weniger Gewicht');
   if (k === 'wdh') return l ? 'Letztes Mal ' + wdhN(l[1]) + (l[2] >= 2 ? ' mit ' + l[2] + ' in Reserve' : '') + ', heute ' + r : 'Eine Wdh mehr als letztes Mal';
   if (k === 'gleich') { const ab = exAbfall(hist); return ab ? 'Wie letztes Mal: Von Satz zu Satz lässt du meist ' + wdhN(ab) + ' nach' : 'Wie letztes Mal'; }
-  if (k === 'pause') { const t = +v || pauseTage(hist, todayKey()); return t + ' Tage Pause: ' + (l && w && w < l[0] ? (t >= 28 ? 20 : 10) + ' % leichter' : l && r < l[1] ? 'weniger Wdh' : 'keine Steigerung'); }
+  if (k === 'pause') {   // konkret wie bei „oben“: um wie viel leichter (die Regel 10/20 % abgerundet auf den Schritt steht in der Info), bei 4 Wochen dazu die Wdh
+    const t = +v || pauseTage(hist, todayKey()), dw = l ? Math.round((l[0] - w) * 100) / 100 : 0, wr = l && r < l[1];
+    return t + ' Tage Pause: ' + (dw > 0 ? '−' + kgn(dw) + ' kg' + (wr ? ' und ' + wdhN(r) : '') : wr ? wdhN(r) + ' statt ' + l[1] : 'keine Steigerung'); }
   if (k === 'start') return K.ex[v] ? 'Vorsichtig aus ' + K.ex[v].n + ' geschätzt' : 'Vorsichtig geschätzt';
   if (k === 'tf') return 'Erholung ' + (v ? v + ' %' : 'niedrig') + ': Gewicht gehalten';
   if (k === 'dl') return 'Leichte Woche';
@@ -7276,7 +7279,7 @@ function warumSatz(it, j, hist) {
 }
 function openWarum(it, j) {
   if (!it || !it.sets[j] || it.sets[j].er == null) return;
-  $('#wy-text').textContent = warumSatz(it, j, lHist(it.id));
+  $('#wy-text').textContent = warumSatz(it, j, lHist(it.id)).replace(/(\d) (kg|Wdh|%|Tage)/g, '$1\u00a0$2');   // Zahl und Einheit bleiben zusammen
   openDlg(wydlg);
 }
 $('#wy-close').addEventListener('click', () => closeDlg(wydlg));
