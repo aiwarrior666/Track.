@@ -5184,10 +5184,17 @@ $('#kform').addEventListener('submit', e => {
   const d = $('#k-date').value;
   if (!isKey(d) || d > todayKey()) return err('Wähle heute oder einen früheren Tag.');
   const day = {}; let n = 0;
-  kS.items.forEach(it => {
-    const sets = it.sets.map(s => { const w = dec(s.w); return [isFinite(w) ? Math.round(w * 100) / 100 : 0, Math.round(Number(String(s.r).replace(',', '.')))].concat(s.x != null ? [s.x] : []); }).filter(s => s[0] >= 0 && s[0] <= 1000 && s[1] >= 1 && s[1] <= 1000);
+  for (const it of kS.items) {
+    const sets = [];
+    for (const s of it.sets) {
+      if (!s.w.trim() && !s.r.trim()) continue;
+      const w = s.w.trim() ? satzKg(s.w) : 0, r = dec(s.r);
+      if (!(w >= 0 && w <= 1000)) return err('Gib ein Gewicht von 0 bis 1.000 kg ein.');
+      if (!Number.isInteger(r) || r < 1 || r > 1000) return err('Gib je Satz 1 bis 1.000 ganze Wiederholungen ein.');
+      sets.push([Math.round(w * 100) / 100, r].concat(s.x != null ? [s.x] : []));
+    }
     if (sets.length) { day[it.id] = sets; n++; }
-  });
+  }
   if (!n) return err('Trag bei mindestens einer Übung die Wiederholungen ein.');
   /* Dauer (v115): nur wenn er sie geändert hat, sonst bliebe aus 47:20 eine glatte 47 */
   const dt = kS.dn, dmin = dt === '' ? 0 : Math.round(Number(dt));

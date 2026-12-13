@@ -106,6 +106,8 @@ lauf(async () => {
   await bereich(g.page, 'training'); await g.page.click('#v-training [data-k="ordnen"]'); await g.page.click('#osheet [data-o="einheiten"]');
   await einheit(); await g.page.click('#k-save'); await kurz();
   P.ok('Gym: aus der Anzeige 1.000 wird beim Speichern nicht 1 kg', (await gespeichert(g.page)).K.log[d].a[0][0] === 1000);
+  await einheit(); await g.page.fill('#k-r-0-1', '6x'); await g.page.click('#k-save');
+  P.ok('Ein Tippfehler bei Wiederholungen löscht keinen Satz', await g.page.isVisible('#k-err') && (await gespeichert(g.page)).K.log[d].a.length === 2);
   await g.browser.close(); fehler.push(...g.fehler);
   await P.ende(browser, fehler);
 });
