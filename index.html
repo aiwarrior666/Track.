@@ -303,6 +303,25 @@ dialog{overscroll-behavior:contain}
 .uw-nie{align-self:center;display:block;max-width:100%;min-height:44px;margin-top:2px;padding:12px;border:0;background:none;font:inherit;font-size:13px;line-height:1.45;color:var(--muted);text-align:center}
 .uw-nie .uw-hk{display:inline-block;vertical-align:-2px;width:14px;height:14px;margin-right:5px;color:var(--muted)}
 #uw-fuss{margin-top:auto}
+/* Plan erstellen (P4): Fragen als Chips wie in den Einstellungen, der Schwerpunkt leise (Mehrfachwahl, hohl wie die Ausstattung). Vorschau: je Einheit eine Karte, Kopf mit Name und
+   Minuten, Zeilen „Übung … 3 × 8–12“ in Mono. Sätze je Woche: Name, eine 3-px-Linie (Grund --fill, Zielband --accent-soft, Stand --accent), Zahl in Mono; keine Kapseln, kein Text. */
+.gn-f .chip[aria-pressed="false"]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+#gs-sub .info{margin:-12px -10px -12px -4px;vertical-align:middle}
+#g-zur,#g-los,#g-ok{text-align:center}
+.gv-k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 13px 7px}
+.gv-k b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:-.01em}
+.gv-k span{flex:none;font-family:var(--mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gv-e .l>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gv-e .two>b.dim{display:inline-flex;align-items:center;gap:5px;flex:none;font-family:var(--mono);font-weight:400;font-size:13px;white-space:nowrap}
+.gv-e .two>b .kette{width:13px;height:13px}
+.gv-m li{display:grid;grid-template-columns:minmax(0,8.2em) minmax(0,1fr) 2.6em;align-items:center;gap:12px;padding:10px 13px;font-size:13.5px}
+.gv-mn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gv-bahn{position:relative;height:3px;border-radius:2px;background:var(--fill)}
+.gv-bahn i{position:absolute;top:0;bottom:0;border-radius:2px}
+.gv-band{background:var(--accent-soft)}
+.gv-ist{left:0;background:var(--accent)}
+.gv-z{font-family:var(--mono);font-weight:400;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.gw-t{margin:0 2px}
 /* Muskeln, Gerät, Hinweis aus dem Katalog im Blatt der Übung */
 .card.xk{gap:5px;padding:14px 16px}
 .xk p{margin:0}
@@ -2365,7 +2384,56 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     </label>
     <div id="o-items"></div>
     <button type="button" class="ghost center" id="o-add">Einheit hinzufügen</button>
+    <ul class="entries es-navs" id="o-gen"></ul>
     <div id="o-mehr"></div>
+  </div>
+</dialog>
+
+<!-- Plan erstellen (Nacht 12./13.12., P4): fünf Fragen, dann die Vorschau im selben Blatt; übernommen wird erst unten -->
+<dialog tabindex="-1" id="gsheet" aria-labelledby="gs-title">
+  <div class="es">
+    <div class="sh-head">
+      <div><h2 id="gs-title">Plan erstellen</h2><p class="ls-t" id="gs-sub" hidden></p></div>
+      <button type="button" class="x" id="gs-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <div class="es-body" id="g-body"></div>
+    <div class="fuss">
+      <button class="primary" type="button" id="g-los">Plan zeigen</button>
+      <button class="primary" type="button" id="g-ok" data-undo="Plan übernommen" hidden>Übernehmen</button>
+      <button class="ghost" type="button" id="g-zur" hidden>Zurück</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Plan übernehmen, wenn es schon Einheiten gibt (P4): als neuer Plan (seine ins Archiv) oder angehängt -->
+<dialog tabindex="-1" id="gwsheet" aria-labelledby="gw-title">
+  <div class="es">
+    <div class="sh-head">
+      <h2 id="gw-title">Plan übernehmen</h2>
+      <button type="button" class="x" id="gw-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <p class="note gw-t" id="gw-text"></p>
+    <div class="fuss">
+      <button class="primary" type="button" id="gw-neu" data-undo="Plan übernommen">Als neuen Plan</button>
+      <button class="ghost" type="button" id="gw-dran" data-undo="Plan übernommen">Einheiten anhängen</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Archiv (P4): Einheiten, die ein neuer Plan abgelöst hat; „Zurückholen“ hängt sie hinten an -->
+<dialog tabindex="-1" id="arsheet" aria-labelledby="ar-title">
+  <div class="es">
+    <div class="sh-head">
+      <h2 id="ar-title">Archiv</h2>
+      <button type="button" class="x" id="ar-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <ul class="entries es-nie" id="ar-list"></ul>
   </div>
 </dialog>
 
@@ -3127,6 +3195,13 @@ function normE(o) {
        Plan-Generator), höchstens 200; unbekannte bleiben wie ex.c für einen späteren Katalog. */
     if (Array.isArray(o.ger)) { const a = ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band', 'koerper', 'sonst'], l = a.filter(g => g === 'koerper' || o.ger.indexOf(g) >= 0); if (l.length > 1 && l.length < a.length) out.ger = l; }   // Körpergewicht immer mit drin; nur Körpergewicht oder alle = fehlt
     if (Array.isArray(o.nie)) { const l = o.nie.filter((c, i) => typeof c === 'string' && /^[a-z0-9_]{1,40}$/.test(c) && o.nie.indexOf(c) === i).slice(-200); if (l.length) out.nie = l; }   // die 200 jüngsten (N1: hinten steht die neueste)
+    /* P4: gen = letzte Antworten im Blatt „Plan erstellen“ (t Tage 2–6, m Minuten, z Ziel m Muskelaufbau | k Kraft | f Fit, e Erfahrung a Einsteiger | f Fortgeschritten | e Erfahren,
+       o Ort s Studio | h Zuhause | k nur Körper, f Schwerpunkt: höchstens zwei, in der Reihenfolge seiner Wahl). Nur vollständig, sonst fehlt es (dann Vorwahl aus seinen Daten).
+       dlr = Rhythmus der leichten Woche in Wochen (P6); 0 heißt ausdrücklich „nach Bedarf“, fehlt = nie gewählt (der Generator setzt dann einmal 6, außer für Einsteiger). */
+    if (o.gen && typeof o.gen === 'object') { const g = o.gen, f = Array.isArray(g.f) ? g.f.filter((x, i) => ['brust', 'ruecken', 'schultern', 'arme', 'beine', 'gesaess', 'bauch'].indexOf(x) >= 0 && g.f.indexOf(x) === i).slice(-2) : [];
+      if ([2, 3, 4, 5, 6].indexOf(g.t) >= 0 && [30, 45, 60, 75, 90].indexOf(g.m) >= 0 && ['m', 'k', 'f'].indexOf(g.z) >= 0 && ['a', 'f', 'e'].indexOf(g.e) >= 0 && ['s', 'h', 'k'].indexOf(g.o) >= 0)
+        out.gen = Object.assign({ t: g.t, m: g.m, z: g.z, e: g.e, o: g.o }, f.length ? { f } : {}); }
+    if ([0, 4, 5, 6, 8].indexOf(o.dlr) >= 0) out.dlr = o.dlr;
     if (o.hgw === 0) out.hgw = 0;
     /* Anordnung der Seiten (v257): je Seite Reihenfolge o und ausgeblendet h als Schlüssel der Blöcke; die Seiten stehen hier ausgeschrieben wie oben (LAY steht beim Laden noch nicht) */
     if (o.lay && typeof o.lay === 'object') { const l = {}, f = a => Array.isArray(a) ? a.filter((k, i) => typeof k === 'string' && /^[a-z0-9-]{1,48}$/.test(k) && a.indexOf(k) === i).slice(0, 60) : [];
@@ -4732,14 +4807,20 @@ const kStamm = n => String(n || '').toLowerCase().split(/\s+/).filter(w => w && 
 /* Katalog-Eintrag einer seiner Übungen: c, sonst der gleiche Name; c ohne Eintrag (späterer Katalog oder '_') liefert nichts und fällt nicht auf den Namen zurück */
 function exKat(id) { const x = K.ex[id]; return !x ? null : x.c ? katId(x.c) : katName(x.n); }
 /* Eine Übung anlegen (ersetzt exIdFor und die Kopie in kAddNew): gleicher Name ohne Groß/klein = die vorhandene Übung, unverändert. Sonst neu mit dem Namen und, wenn sie aus dem Katalog
-   kommt, c, Gruppe (nur eine der vier), bw und dem Schritt des Katalogs (nur ab 0,25 kg). Bereich (z/zu) nie: Sein Standard gilt (E.wdh); den Bereich setzt er im Blatt „Übung bearbeiten“. */
+   kommt, c, Gruppe (nur eine der vier), bw und dem Schritt des Katalogs (nur ab 0,25 kg). Bereich (z/zu) nie: Sein Standard gilt (E.wdh); den Bereich setzt er im Blatt „Übung bearbeiten“.
+   Ausnahme P4: Der Plan-Generator gibt einer neu angelegten Übung den Bereich nach seinem Ziel mit (mehr = { z, zu }; exNeuX, dort mit einem Schreiben für alle); eine vorhandene bleibt unverändert. */
+function exNeuX(name, kat, mehr) {
+  const x = { n: name };
+  if (kat) { x.c = kat.id; if (GRUPPEN.some(g => g[0] === kat.g)) x.g = kat.g; if (kat.bw) x.bw = 1; if (kat.s >= 0.25) x.st = kat.s; }
+  if (mehr && mehr.zu >= 1 && mehr.z > mehr.zu && mehr.z <= 30) { x.z = mehr.z; x.zu = mehr.zu; }   // z = oberes, zu = unteres Ende (exBis, exVon)
+  return x;
+}
 function uebungAnlegen(name, kat) {
   name = String(name || '').trim().slice(0, 60); if (!name) return null;
   const da = kExs().find(x => x.n.trim().toLowerCase() === name.toLowerCase());
   if (da) return da.id;
-  const id = newId(), x = { n: name };
-  if (kat) { x.c = kat.id; if (GRUPPEN.some(g => g[0] === kat.g)) x.g = kat.g; if (kat.bw) x.bw = 1; if (kat.s >= 0.25) x.st = kat.s; }
-  kdoc.patch({ ex: { [id]: x } }); uwNeu.add(id);
+  const id = newId();
+  kdoc.patch({ ex: { [id]: exNeuX(name, kat) } }); uwNeu.add(id);
   return id;
 }
 /* Runde 2: Was „Übung wählen“ in dieser Sitzung neu anlegt (aus dem Katalog genügt ein Tipp), merkt sich uwNeu, bis es gebraucht wird. Geht das Blatt Plan, Einheit oder
@@ -4763,22 +4844,25 @@ function uwAufraeumen() {
    Muster und gleichem erstem Hauptmuskel; ohne Katalog über denselben Namen ohne Gerätewort, sonst seine Übungen mit gleichem Muskel (Filter von „Übung wählen“), ohne Muskel keine. Weg fällt: was schon in der Einheit steht
    (auch über den Katalog), Zeitübungen, „Nie vorschlagen“ (E.nie) und Geräte, die es bei ihm nicht gibt (E.ger; Körpergewicht immer). Eine Katalogübung, die er schon hat (gleicher
    Name oder verknüpft), steht als seine Übung da: mit Verlauf und Empfehlung. Reihenfolge: seine mit Verlauf (zuletzt trainiert zuerst), dann die Ersatzliste, dann Kernübungen, A–Z.
-   Liefert [{ id (seine) oder null, k (Katalog) oder null, n, d (letzte Einheit) }]. */
+   Liefert [{ id (seine) oder null, k (Katalog) oder null, n, d (letzte Einheit) }].
+   P4 (Vorschau im Plan-Generator): v.k = die Katalogübung, die raus soll, wenn sie noch nicht seine ist (alt dann null), v.usedK = Katalogübungen, die schon in der Einheit stehen,
+   v.ger = welche Geräte gehen (der gewählte Ort statt E.ger). */
 const gerAn = g => !E.ger || g === 'koerper' || E.ger.indexOf(g) >= 0;
 const nieAn = c => !!(c && E.nie && E.nie.indexOf(c) >= 0);
 const NIE_MAX = 200;   // wie in normE (dort ausgeschrieben, normE läuft vor dieser Zeile)
 /* Name zu einer Kennung in „Nie vorschlagen“ (N1): aus dem Katalog; eine unbekannte (späterer Katalog) über seine damit verknüpfte Übung, sonst lesbar aus der Kennung statt roh */
 const nieName = c => { const k = katId(c); if (k) return k.n; const id = Object.keys(K.ex).find(i => K.ex[i] && K.ex[i].c === c); if (id) return K.ex[id].n; const t = c.replace(/_+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
 function kLetzte() { const lz = {}; Object.keys(K.log).sort().forEach(d => { const day = K.log[d]; for (const id in day) if (day[id] && day[id].length) lz[id] = { d, sets: day[id] }; }); return lz; }   // letzte Einheit je Übung
-function tauschVor(alt, used, lz) {
-  let ka = exKat(alt), nah = null;
-  const weg = new Set((used || []).concat([alt])), wegK = new Set(), seinK = {}, L = [];
+function tauschVor(alt, used, lz, v) {
+  v = v || {};
+  let ka = alt ? exKat(alt) : v.k || null, nah = null;
+  const weg = new Set((used || []).concat(alt ? [alt] : [])), wegK = new Set((v.usedK || []).concat(!alt && ka ? [ka.id] : [])), seinK = {}, L = [], ger = v.ger || (k => gerAn(k.ger));
   lz = lz || kLetzte();
   weg.forEach(id => { const k = K.ex[id] && exKat(id); if (k) wegK.add(k.id); });
-  const frei = k => !k || (!k.sek && !wegK.has(k.id) && !nieAn(k.id) && gerAn(k.ger));
+  const frei = k => !k || (!k.sek && !wegK.has(k.id) && !nieAn(k.id) && ger(k));
   kExs().forEach(x => { if (weg.has(x.id)) return; const k = exKat(x.id); if (k && !seinK[k.id]) seinK[k.id] = x.id; });
   /* Prüfrunde P3: ohne Katalog steht derselbe Name ohne Gerätewort für sie (Schulterdrücken → Schulterdrücken Kurzhantel, Langhantel, Maschine …); diese zuerst, dann wie oben */
-  if (!ka && !K.ex[alt].c) {   // „Ohne Katalog“ ausdrücklich gewählt (c '_'): nichts über den Namen
+  if (!ka && alt && !K.ex[alt].c) {   // „Ohne Katalog“ ausdrücklich gewählt (c '_'): nichts über den Namen
     const sn = kStamm(K.ex[alt].n), l = katalog().L.filter(k => !k.sek && kStamm(k.n) === sn).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || a.n.localeCompare(b.n, 'de'));
     if (l.length) { ka = l[0]; nah = l.filter(k => k.mu === ka.mu && k.m[0] === ka.m[0]); }
   }
@@ -4790,7 +4874,7 @@ function tauschVor(alt, used, lz) {
     m.forEach((ai, k) => { if (!frei(k)) return; const id = seinK[k.id] || null; L.push({ id, k, n: id ? K.ex[id].n : k.n, ai, d: id && lz[id] ? lz[id].d : '' }); });
   } else {
     /* sonst seine Übungen mit demselben Muskel; ohne erkennbaren Muskel keine Vorschläge (alles aus „Sonstige“ wäre beliebig), dann die normale Liste mit Tastatur */
-    const mu = uwSeinMus(alt, null);
+    const mu = alt ? uwSeinMus(alt, null) : '';
     if (mu) kExs().forEach(x => { if (weg.has(x.id)) return; const k = exKat(x.id); if (!frei(k) || uwSeinMus(x.id, k) !== mu) return;
       L.push({ id: x.id, k, n: x.n, ai: 99, d: lz[x.id] ? lz[x.id].d : '' }); });
   }
@@ -4846,8 +4930,8 @@ function normK(o) {
   out.plans = {};
   if (o && o.plans && typeof o.plans === 'object') for (const id in o.plans) {
     const pl = o.plans[id];
-    out.plans[id] = pl && typeof pl === 'object' && pl.n ? Object.assign({ n: String(pl.n).slice(0, 40), items: (Array.isArray(pl.items) ? pl.items : []).filter(it => it && it.id).map(it => Object.assign({ id: String(it.id), sets: clamp(Math.round(Number(it.sets)) || 3, 1, 10) }, it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {})).slice(0, 20) }, pl.o >= 1 && pl.o <= 999 ? { o: Math.round(pl.o) } : {}) : null;
-  }
+    out.plans[id] = pl && typeof pl === 'object' && pl.n ? Object.assign({ n: String(pl.n).slice(0, 40), items: (Array.isArray(pl.items) ? pl.items : []).filter(it => it && it.id).map(it => Object.assign({ id: String(it.id), sets: clamp(Math.round(Number(it.sets)) || 3, 1, 10) }, it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {})).slice(0, 20) }, pl.o >= 1 && pl.o <= 999 ? { o: Math.round(pl.o) } : {}, pl.a === 1 ? { a: 1 } : {}) : null;
+  }   // a (P4): im Archiv; nur kPlans() blendet sie aus, Name, Verlauf und Dropsatz lesen K.plans weiter direkt
   /* Übersprungene Pläne (v93): aus[Tag][Plan] = 1. Für die Runde zählt ein übersprungener Plan wie einer, der dran war (planRunde). */
   out.aus = {};
   if (o && o.aus && typeof o.aus === 'object') for (const d in o.aus) { const a = o.aus[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.aus[d] = out.aus[d] || {})[id] = 1; }
@@ -5275,7 +5359,8 @@ function setsText(sets) {
 }
 
 /* Pläne in ihrer Reihenfolge: o = Platz (neue Pläne hängen sich hinten an, v87), Pläne von früher ohne Platz stehen nach Namen davor */
-const kPlans = () => Object.keys(K.plans || {}).filter(id => K.plans[id]).map(id => ({ id, n: K.plans[id].n, o: K.plans[id].o || 0, items: K.plans[id].items.filter(it => K.ex[it.id]) })).sort((a, b) => a.o - b.o || a.n.localeCompare(b.n, 'de'));
+/* P4: Einheiten im Archiv (a) stehen nicht im Plan, nicht in der Runde und nicht auf der Gym-Seite; ihr Name an vergangenen Einheiten bleibt (planName liest K.plans) */
+const kPlans = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && !K.plans[id].a).map(id => ({ id, n: K.plans[id].n, o: K.plans[id].o || 0, items: K.plans[id].items.filter(it => K.ex[it.id]) })).sort((a, b) => a.o - b.o || a.n.localeCompare(b.n, 'de'));
 /* Runde wie in Alpha Progression: Die Pläne sind in ihrer Reihenfolge dran. Ereignisse sind Einheiten mit Plan und übersprungene Pläne (K.aus), nach Tag geordnet
    (am selben Tag nach dem Platz des Plans). Von hinten gelesen gehören sie zur laufenden Runde, solange der Plan weiter vorn steht als der danach
    (… Torso B am 15. | Torso A am 18., Extremitäten am 20. → Torso A und Extremitäten sind erledigt, als Nächstes kommt Torso B).
@@ -5916,17 +6001,21 @@ const uwRechts = id => { const l = uw.lz[id]; if (!l) return ''; const w = Math.
    die Tastatur geht nicht von selbst auf (sie deckte die Vorschläge zu). o.planHat: die alte steht im Plan des Trainings, o.planIds dessen Kennungen; dann ist ein Tipp eine Wahl
    (Haken), und unten stehen „Nur heute“ und „Auch im Plan“ (dann(id, imPlan)), mit oder ohne Vorschläge. Ohne Plan und im Blatt „Einheit im Plan“ übernimmt ein Tipp wie in
    „Übung wählen“. Ohne Vorschläge stehen Muskeln und Gerät wie dort, und die Tastatur geht auf. Eine Katalogübung wird erst beim Übernehmen angelegt. */
+/* Vorschau des Plan-Generators (P4): vorschau = nichts anlegen, dann(id) für seine Übung oder dann(null, false, Katalogeintrag); tauschK = Katalogübung, die raus soll, wenn sie noch
+   nicht seine ist; usedK = Katalogübungen der Einheit; gerOk = Geräte des gewählten Orts. „neu anlegen“ gibt es dort nicht. */
 function openUW(o) {
   const lz = kLetzte();
-  uw = Object.assign({ titel: 'Übung wählen', used: [], q: '', mus: '', ger: '', gerAuf: false, mehr: false, lz, tausch: null, vor: [], alle: false, wahl: null, planHat: false, planIds: [] }, o);
-  if (uw.tausch && K.ex[uw.tausch]) { uw.vor = tauschVor(uw.tausch, uw.used, lz); uw.kAlt = exKat(uw.tausch); } else uw.tausch = null;
+  uw = Object.assign({ titel: 'Übung wählen', used: [], q: '', mus: '', ger: '', gerAuf: false, mehr: false, lz, tausch: null, vor: [], alle: false, wahl: null, planHat: false, planIds: [], vorschau: false, tauschK: null, usedK: [], gerOk: null }, o);
+  if (uw.tausch && K.ex[uw.tausch]) { uw.tauschK = null; uw.vor = tauschVor(uw.tausch, uw.used, lz, { usedK: uw.usedK, ger: uw.gerOk }); uw.kAlt = exKat(uw.tausch); uw.altN = K.ex[uw.tausch].n; }
+  else if (uw.tauschK) { uw.tausch = null; uw.vor = tauschVor(null, uw.used, lz, { k: uw.tauschK, usedK: uw.usedK, ger: uw.gerOk }); uw.kAlt = uw.tauschK; uw.altN = uw.tauschK.n; }
+  else { uw.tausch = null; uw.altN = ''; }
   $('#uw-title').textContent = uw.titel; $('#uw-q').value = '';
-  const sub = $('#uw-sub'); sub.hidden = !uw.tausch; sub.textContent = uw.tausch ? K.ex[uw.tausch].n : '';
+  const sub = $('#uw-sub'); sub.hidden = !uw.altN; sub.textContent = uw.altN;
   paintUWF(); paintUW(); uwFuss();
   openDlg(uwdlg); uwdlg.scrollTop = 0; uwRand(true);
   if (!uwVor()) fokus($('#uw-q'));   // sofort, sonst bleibt die Tastatur des iPhones zu
 }
-const uwVor = () => !!(uw && uw.tausch && uw.vor.length);   // Austauschen mit Vorschlägen: ohne Filter, ohne Tastatur
+const uwVor = () => !!(uw && (uw.tausch || uw.tauschK) && uw.vor.length);   // Austauschen mit Vorschlägen: ohne Filter, ohne Tastatur
 const uwWahlNoetig = () => !!(uw && uw.tausch && uw.planHat);   // Tipp = Wahl, übernommen wird unten
 const uwPlanOk = () => !!(uw && uw.planHat && uw.wahl && !(uw.wahl.id && uw.planIds.indexOf(uw.wahl.id) >= 0));
 function uwFuss() { const an = !!(uw && uw.wahl && uwWahlNoetig()); $('#uw-fuss').hidden = !an; $('#uw-plan').hidden = !uwPlanOk(); }
@@ -5965,7 +6054,7 @@ function paintUW() {
   /* Seine Übungen; der Katalog zeigt keine, die er schon hat (gleicher Name oder verknüpft) */
   const namen = {}, kats = {};
   const seine = uw.nurKat ? [] : kExs().map(x => { const k = exKat(x.id); namen[x.n.trim().toLowerCase()] = 1; if (k) kats[k.id] = 1; return { id: x.id, n: x.n, k }; })
-    .filter(x => uw.used.indexOf(x.id) < 0 && (genau(x.n) || (kn && x.k === kn) || (!uw.mus || uwSeinMus(x.id, x.k) === uw.mus) && (!uw.ger || (x.k && x.k.ger === uw.ger)) && (!w.length || passt(suchText(x.n) + ' ' + (x.k ? x.k.q : '')))));
+    .filter(x => uw.used.indexOf(x.id) < 0 && !(x.k && uw.usedK.indexOf(x.k.id) >= 0) && (genau(x.n) || (kn && x.k === kn) || (!uw.mus || uwSeinMus(x.id, x.k) === uw.mus) && (!uw.ger || (x.k && x.k.ger === uw.ger)) && (!w.length || passt(suchText(x.n) + ' ' + (x.k ? x.k.q : '')))));
   /* gewählt (Austauschen mit Plan, P3): Haken rechts wie beim Verknüpfen mit dem Katalog */
   const exZ = x => { const r = uwRechts(x.id), an = !!(uw.wahl && uw.wahl.id === x.id); return '<li><button type="button" class="two" data-uw="ex" data-id="' + esc(x.id) + '"' + (an ? ' aria-current="true"' : '') + '><span class="l"><span>' + esc(x.n) + '</span></span>' + (r ? '<b class="dim">' + r + '</b>' : '') + (an ? UW_HAKEN : '') + '</button></li>'; };
   const katZ = k => { const akt = uw.nurKat ? uw.akt === k.id : !!(uw.wahl && uw.wahl.k === k); return '<li' + (uw.nurKat ? '' : ' class="irow"') + '><button type="button" class="two" data-uw="kat" data-c="' + esc(k.id) + '"' + (akt ? ' aria-current="true"' : '') + '><span class="l"><span>' + esc(k.n) + '</span></span>' + (akt ? UW_HAKEN : '') + '</button>' +
@@ -5975,7 +6064,7 @@ function paintUW() {
   if (uwVor() && !roh) {
     const l = uw.vor, zeig = uw.alle ? l : l.slice(0, 3);
     h = secHTML('Vorschläge') + '<ul class="entries uw-l">' + zeig.map(v => v.id ? exZ(v) : katZ(v.k)).join('') + (zeig.length < l.length ? mehrZ('data-uw="alle"', 'Alle ähnlichen', l.length) : '') + '</ul>';
-    if (uw.kAlt) { const nie = nieAn(uw.kAlt.id), n = '„' + esc(K.ex[uw.tausch].n) + '“';
+    if (uw.kAlt) { const nie = nieAn(uw.kAlt.id), n = '„' + esc(uw.altN) + '“';
       h += '<button type="button" class="uw-nie" data-uw="nie" aria-pressed="' + nie + '">' + (nie ? UW_HAKEN + '<span>' + n + ' wird nie vorgeschlagen</span>' : '<span>' + n + ' nie vorschlagen</span>') + '</button>'; }
     $('#uw-list').innerHTML = h; return;
   }
@@ -5988,7 +6077,7 @@ function paintUW() {
   }
   /* Katalog. Verknüpfen (nurKat): der verknüpfte Eintrag steht oben unter „Ohne Katalog“ mit Haken, immer (N1: als Nicht-Kernübung fehlte er sonst in der Liste), unten nicht noch einmal */
   const aktK = uw.nurKat && uw.akt ? katId(uw.akt) : null;
-  const kl = KK.L.filter(k => k !== aktK && !k.sek && !kats[k.id] && !namen[k.n.trim().toLowerCase()] && (k === kn || (!uw.mus || uwMus(k.m[0]) === uw.mus) && (!uw.ger || k.ger === uw.ger) && (!w.length || passt(k.q))));
+  const kl = KK.L.filter(k => k !== aktK && !k.sek && !kats[k.id] && uw.usedK.indexOf(k.id) < 0 && !namen[k.n.trim().toLowerCase()] && (k === kn || (!uw.mus || uwMus(k.m[0]) === uw.mus) && (!uw.ger || k.ger === uw.ger) && (!w.length || passt(k.q))));
   const w0 = w.length ? w[0][0] : '', anf = k => w0 && (k.nq.indexOf(w0) === 0 || k.nu.indexOf(w0) === 0) ? 1 : 0;
   /* Kern: top; die Kernübungen für zu Hause (heim, P2) nur mit Gerätfilter, sonst stünden Band und Körpergewicht im Studio vor Maschine und Hantel */
   const kern = k => k.top && (!k.heim || !!uw.ger);
@@ -6016,7 +6105,7 @@ function paintUW() {
   const da = seine.some(x => genau(x.n) || (kn && x.k === kn)) || (kn && kl.indexOf(kn) >= 0);
   if (schon) h = '<p class="note uw-leer">Schon in dieser Einheit.</p>' + h;
   else if ((w.length || uw.mus || uw.ger) && !zeilen) h += '<p class="note uw-leer">Nichts gefunden.</p>';   // auch Muskel und Gerät ohne Treffer (19 Paare) nie ein leeres Blatt
-  if (roh && !uw.nurKat && !schon && !da) { const an = !!(uw.wahl && uw.wahl.neu === roh), z = actRow('data-uw="neu"' + (an ? ' aria-current="true"' : ''), '„' + esc(roh) + '“ neu anlegen', true);
+  if (roh && !uw.nurKat && !uw.vorschau && !schon && !da) { const an = !!(uw.wahl && uw.wahl.neu === roh), z = actRow('data-uw="neu"' + (an ? ' aria-current="true"' : ''), '„' + esc(roh) + '“ neu anlegen', true);
     h += '<ul class="entries uw-l">' + (an ? z.replace('</button>', UW_HAKEN + '</button>') : z) + '</ul>'; }
   $('#uw-list').innerHTML = h;
 }
@@ -6026,6 +6115,7 @@ function uwFertig(id) { if (!id || !uw) return; if (uwWahlNoetig()) return uwWah
 function uwKat(k) {
   if (!k || !uw) return;
   if (uw.nurKat) { const f = uw.dannKat; closeDlg(uwdlg); if (f) f(k); return; }
+  if (uw.vorschau) { const f = uw.dann; closeDlg(uwdlg); if (f) f(null, false, k); return; }   // P4: in der Vorschau nichts anlegen
   if (uwWahlNoetig()) return uwWahl({ k });
   uwFertig(uebungAnlegen(k.n, k));
 }
@@ -6969,6 +7059,10 @@ const odlg = $('#osheet');
 function paintO() {
   $('#o-items').innerHTML = kPlans().map(pl => '<div class="prow"><span class="griff" aria-hidden="true">' + GRIFF + '</span><button type="button" class="o-go" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' bearbeiten"><b>' + esc(pl.n) +
     '<small>' + pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + '</small></b>' + CHEV(1) + '</button></div>').join('');
+  /* P4: darunter „Plan erstellen lassen“ und, sobald es eins gibt, das Archiv mit seiner Zahl (data-og, nicht data-o: das ist der Umschalter Übungen/Einheiten) */
+  const n = kArchiv().length;
+  $('#o-gen').innerHTML = '<li><button type="button" class="two es-nav" data-og="gen" aria-haspopup="dialog"><span class="l"><span>Plan erstellen lassen</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' +
+    (n ? '<li><button type="button" class="two es-nav" data-og="archiv" aria-haspopup="dialog"><span class="l"><span>Archiv</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li>' : '');
 }
 /* Übungen und Einheiten im Blatt „Plan“ (v152): ein Umschalter, darunter die Liste; Einheiten des Zeitraums, den Training gerade zeigt (Monat oder Jahr) */
 let oTeil = 'uebungen';
@@ -6992,6 +7086,7 @@ $('#os-close').addEventListener('click', () => closeDlg(odlg));
 odlg.addEventListener('click', e => {
   if (e.target === odlg) return closeDlg(odlg);
   const b = e.target.closest('.o-go, #o-add'); if (b) return openP(b.dataset.id || null);
+  const og = e.target.closest('[data-og]'); if (og) return og.dataset.og === 'gen' ? openG() : openAr();
   const o = e.target.closest('[data-o]'); if (o) { oTeil = o.dataset.o; haptik('wahl'); return paintOMehr(); }
   const f = e.target.closest('[data-fold="uebungenAlt"]'); if (f) { fo.uebungenAlt = !fo.uebungenAlt; return paintOMehr(); }   // „Weitere Übungen“ klappt in der Liste auf
   const k = e.target.closest('[data-k]'); if (!k) return;
@@ -7045,7 +7140,373 @@ $('#pform').addEventListener('submit', e => {
 $('#p-del').addEventListener('click', () => {
   if (!pArm) { pArm = true; $('#p-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
   const q = { plans: {} }; q.plans[pS.id] = null; kdoc.patch(mitDrFest(q, pS.id, null));   // N1: Dropsätze seiner Tage bleiben, auch ohne den Plan
-  closeP(); renderTraining(); paintTop(); if (odlg.open) { if (kPlans().length) paintO(); else closeDlg(odlg); }
+  closeP(); renderTraining(); paintTop(); if (odlg.open) { if (kPlans().length || kArchiv().length) paintO(); else closeDlg(odlg); }   // P4: mit Archiv bleibt das Blatt (Zeile „Archiv“)
+});
+
+/* ---------- Kraft: Plan erstellen ---------- */
+/* Plan-Generator (Nacht 12./13.12., P4; Zahlen aus wissenschaft.md 4–5, konkurrenz.md Anhang A). Im Blatt „Plan“ unter „Einheit hinzufügen“ die Zeile „Plan erstellen lassen“:
+   fünf Fragen (Tage, Minuten, Ziel, Erfahrung, Ort) und leise ein Schwerpunkt, alle vorbelegt (E.gen, sonst aus seinen Daten). „Plan zeigen“ rechnet die Vorschau im selben Blatt;
+   sie legt nichts an, ein Tipp auf eine Übung tauscht nur in der Vorschau. „Übernehmen“ schreibt Übungen, Einheiten und den Namen des Plans in einem Zug (Rückgängig wie beim Löschen).
+   Gleiche Antworten und gleiche Daten geben immer denselben Plan: kein Zufall, Gleichstand nach der Reihenfolge des Katalogs.
+   Ablauf: Split nach Tagen → Bausteine je Einheit (Muster statt Übungen) → je Baustein eine Übung (seine zuerst) → ordnen → auf die Zeit kürzen → Sätze bis ins Zielband, solange die
+   Zeit reicht (vorher Gegenspieler als Supersatz) → was über dem Band liegt, fällt weg. */
+const GEN_T = [2, 3, 4, 5, 6], GEN_M = [30, 45, 60, 75, 90];
+const GEN_Z = [['m', 'Muskelaufbau'], ['k', 'Kraft'], ['f', 'Fit']], GEN_E = [['a', 'Einsteiger'], ['f', 'Fortgeschritten'], ['e', 'Erfahren']];
+const GEN_O = [['s', 'Studio'], ['h', 'Zuhause mit Kurzhanteln'], ['k', 'Nur Körper']];
+const GEN_F = [['brust', 'Brust'], ['ruecken', 'Rücken'], ['schultern', 'Schultern'], ['arme', 'Arme'], ['beine', 'Beine'], ['gesaess', 'Gesäß'], ['bauch', 'Bauch']];
+/* Muskeln für Zielband und Anzeige; Latissimus und oberer Rücken zählen zusammen als Rücken (je Übung der größere Anteil, Rudern zählt also einmal) */
+const GEN_MUS = [['brust', 'Brust', ['brust']], ['ruecken', 'Rücken', ['lat', 'ruecken_oben']], ['schulter_seite', 'Seitliche Schulter', ['schulter_seite']], ['schulter_hinten', 'Hintere Schulter', ['schulter_hinten']],
+  ['bizeps', 'Bizeps', ['bizeps']], ['trizeps', 'Trizeps', ['trizeps']], ['quadrizeps', 'Quadrizeps', ['quadrizeps']], ['beinbeuger', 'Beinbeuger', ['beinbeuger']], ['gesaess', 'Gesäß', ['gesaess']],
+  ['waden', 'Waden', ['waden']], ['bauch', 'Bauch', ['bauch']]];
+const GEN_FM = { brust: ['brust'], ruecken: ['ruecken'], schultern: ['schulter_seite', 'schulter_hinten'], arme: ['bizeps', 'trizeps'], beine: ['quadrizeps', 'beinbeuger'], gesaess: ['gesaess'], bauch: ['bauch'] };
+const GEN_REIHE = ['brust', 'ruecken', 'quadrizeps', 'beinbeuger', 'gesaess', 'schulter_seite', 'bizeps', 'trizeps', 'waden', 'schulter_hinten', 'bauch'];   // Auffüllen: große zuerst, Schwerpunkt davor
+/* Anteil je Muskel einer Übung (P4; P7 zählt damit die Woche): Hauptmuskeln 1, Nebenmuskeln 0,5 [Pel25]. Aus dem Katalog (c oder gleicher Name); ohne Katalog leer. */
+const katAnteil = k => { const a = {}; if (k) { k.m2.forEach(m => { a[m] = 0.5; }); k.m.forEach(m => { a[m] = 1; }); } return a; };
+const muskelAnteil = id => katAnteil(exKat(id));
+const genGA = a => { const o = {}; GEN_MUS.forEach(q => { const v = Math.max.apply(null, q[2].map(m => a[m] || 0)); if (v) o[q[0]] = v; }); return o; };
+const genGruppe = m => { const q = GEN_MUS.find(x => x[2].indexOf(m) >= 0); return q ? q[0] : ''; };
+const genCmp = (a, b) => { for (let i = 0; i < a.length; i++) { if (a[i] < b[i]) return -1; if (a[i] > b[i]) return 1; } return 0; };
+/* Bausteine (wissenschaft.md 5.3). Schräg drücken (dsb) nur Brust mit vorderer Schulter; ds = schräg oder über Kopf (zu Hause meist über Kopf, weil die Schrägbank eine Bank braucht).
+   Knie-dominant ohne Thruster, Hüfte mit Beinbeuger (Kreuzheben, Rumänisches) getrennt von Hip Thrust (Gesäß einziger Hauptmuskel, wie tests/katalog.js). zh2/ib2 = zweite Variante. */
+const GEN_SLOT = {
+  kb: k => k.mu === 'kniebeuge' && k.m[0] === 'quadrizeps' && k.m.indexOf('schulter_vorne') < 0,
+  hb: k => k.mu === 'hueftbeuge' && k.m.indexOf('beinbeuger') >= 0,
+  ht: k => k.mu === 'hueftbeuge' && k.m.length === 1 && k.m[0] === 'gesaess',
+  as: k => k.mu === 'ausfallschritt' && (k.m[0] === 'quadrizeps' || k.m[0] === 'gesaess'),
+  dh: k => k.mu === 'druecken_horizontal' && k.m[0] === 'brust' && k.m.indexOf('schulter_vorne') < 0,
+  dsb: k => k.mu === 'druecken_horizontal' && k.m[0] === 'brust' && k.m.indexOf('schulter_vorne') >= 0,
+  ds: k => GEN_SLOT.dsb(k) || GEN_SLOT.dv(k),
+  dv: k => k.mu === 'druecken_vertikal' && k.m[0] === 'schulter_vorne',
+  zh: k => k.mu === 'ziehen_horizontal',
+  zv: k => k.mu === 'ziehen_vertikal' && k.m[0] === 'lat',
+  ibb: k => k.mu === 'isolation_beinbeuger', iq: k => k.mu === 'isolation_quadrizeps', iw: k => k.mu === 'isolation_waden', iss: k => k.mu === 'isolation_schulter_seite',
+  ish: k => k.mu === 'isolation_schulter_hinten', ib: k => k.mu === 'isolation_bizeps', it: k => k.mu === 'isolation_trizeps', ibr: k => k.mu === 'isolation_brust',
+  r: k => k.mu === 'rumpf' && k.m[0] === 'bauch'
+};
+/* Einheiten: Ganzkörper A/B/C, Oberkörper, Unterkörper (= Beine), Drücken, Ziehen; für Kraft Varianten mit den Hauptübungen (Kniebeuge, Bankdrücken, Kreuzheben, Schulterdrücken je 2 × die Woche) */
+const GEN_EH = {
+  gkA: ['kb', 'dh', 'zv', 'hb', 'iss', 'it'], gkB: ['hb', 'ds', 'zh', 'as', 'ibb', 'ib'], gkC: ['kb', 'dh', 'zv', 'ht', 'ish', 'iw'],
+  ok: ['dh', 'zh', 'ds', 'zv', 'iss', 'ib', 'it'], uk: ['kb', 'hb', 'ibb', 'iq', 'iw', 'r'], dr: ['dh', 'dsb', 'dv', 'iss', 'it'], zi: ['zv', 'zh', 'zh2', 'ish', 'ib', 'ib2'],
+  kgkA: ['kb', 'dh', 'zv', 'hb', 'dv', 'it'], kgkB: ['hb', 'dh', 'zh', 'kb', 'dv', 'ib'], kgkC: ['kb', 'dh', 'zv', 'hb', 'iss', 'iw'], kok: ['dh', 'zh', 'dv', 'zv', 'iss', 'ib', 'it']
+};
+const GEN_ART = typ => /gk/.test(typ) ? 'gk' : /ok/.test(typ) ? 'ok' : typ;
+/* Wo eine weitere Übung für einen Muskel Platz findet (Ganzkörper: überall); ein Schwerpunkt darf in jede Einheit */
+const GEN_WIRT = { ok: ['brust', 'ruecken', 'schulter_seite', 'schulter_hinten', 'bizeps', 'trizeps'], uk: ['quadrizeps', 'beinbeuger', 'gesaess', 'waden', 'bauch'], dr: ['brust', 'schulter_seite', 'trizeps'], zi: ['ruecken', 'schulter_hinten', 'bizeps'] };
+const GEN_DAZU = { brust: 'ibr', ruecken: 'zh', schulter_seite: 'iss', schulter_hinten: 'ish', bizeps: 'ib', trizeps: 'it', quadrizeps: 'iq', beinbeuger: 'ibb', gesaess: 'ht', waden: 'iw', bauch: 'r' };
+const GEN_HAUPT = { kb: ['kniebeuge'], dh: ['bankdruecken'], hb: ['kreuzheben', 'kreuzheben_rum'], dv: ['schulter_lh'] };
+/* Vorzug bei der Wahl: Last in gedehnter Stellung (Beinbeugen sitzend, Trizeps über Kopf, Wadenheben stehend; wissenschaft.md 5.4), Rumänisches Kreuzheben außer für Kraft, zweite Variante anders;
+   Einsteiger im Studio: Maschinen und Kabel (GEN_VOR_A); schwer zu lernende Übungen für Einsteiger ganz hinten, für Fortgeschrittene etwas */
+const GEN_VOR = { ibb: ['beinbeugen_sitzend'], it: ['trizeps_ueberkopf', 'trizeps_ueberkopf_kh', 'trizeps_uk_band'], iw: ['wadenheben_stehend'], zh2: ['rudern_kabel', 'rudern_brust_weit', 'rudern_kh'], ib2: ['hammer_curls', 'hammer_curls_band'] };
+const GEN_VOR_A = ['beinpresse', 'brustpresse', 'brustpresse_schraeg', 'latzug_weit', 'rudern_kabel', 'schulter_maschine', 'hip_thrust_maschine'];
+const GEN_SCHWER = ['nordic_curls', 'glute_ham_raise', 'muscle_up', 'handstand_pushups', 'kniebeuge_einbeinig', 'shrimp_squat', 'skater_squat', 'klimmzuege_archer', 'liegestuetze_einarmig', 'liegestuetze_archer', 'dragon_flag', 'dips_neg', 'klimmzuege_neg', 'reverse_nordic'];
+/* Zu Hause (Hinweis aus P2): Der Katalog kennt weder Stange noch Bank. Was eine Stange braucht, steht weit hinten, was eine Bank braucht, etwas; Band hinter der Kurzhantel */
+const GEN_STANGE = /klimmz|im hang|hängend|barren|muscle|toes to bar|^dips(?! an der bank| maschine)/;
+const GEN_BANK = /bank|brustauflage|hip thrust|bulgar|step-ups|erhöht|hyperextension|pullover|scott|spider|negativ|steilbank/;
+/* Zielband harte Sätze je Muskel und Woche (wissenschaft.md 4.4): Schwerpunkt +4 (höchstens 20, Erfahren 25); Bauch nur als Schwerpunkt mit Band, sonst zählt er nur mit */
+function genBaender(g) {
+  const B = g.z === 'f' ? { a: [4, 8], f: [6, 10], e: [6, 10] }[g.e] : g.z === 'm' ? { a: [8, 12], f: [10, 16], e: [12, 20] }[g.e] : [4, 10], top = g.e === 'e' ? 25 : 20, fm = genFokus(g), out = {};
+  GEN_MUS.forEach(q => { const id = q[0]; if (id === 'bauch' && !fm.has('bauch')) return; out[id] = fm.has(id) && id !== 'bauch' ? [Math.min(B[0] + 4, top), Math.min(B[1] + 4, top)] : B.slice(); });
+  return out;
+}
+const genFokus = g => new Set([].concat.apply([], (g.f || []).map(f => GEN_FM[f] || [])));
+/* Split nach Tagen (5.2); Einsteiger höchstens vier (INFO) */
+function genSplit(g) {
+  const kr = g.z === 'k', t = g.e === 'a' ? Math.min(g.t, 4) : g.t, U = (typ, n) => ({ typ: kr && GEN_EH['k' + typ] ? 'k' + typ : typ, n });
+  if (t === 2) return { l: [U('gkA', 'Ganzkörper A'), U('gkB', 'Ganzkörper B')], n: 'Ganzkörper' };
+  if (t === 3) return g.e === 'a' ? { l: [U('gkA', 'Ganzkörper A'), U('gkB', 'Ganzkörper B'), U('gkC', 'Ganzkörper C')], n: 'Ganzkörper' }
+    : { l: [U('ok', 'Oberkörper'), U('uk', 'Unterkörper'), U('gkA', 'Ganzkörper')], n: 'Ober-, Unter-, Ganzkörper' };
+  if (t === 4) return { l: [U('ok', 'Oberkörper A'), U('uk', 'Unterkörper A'), U('ok', 'Oberkörper B'), U('uk', 'Unterkörper B')], n: 'Ober- und Unterkörper' };
+  if (t === 5) return { l: [U('ok', 'Oberkörper'), U('uk', 'Unterkörper'), U('dr', 'Drücken'), U('zi', 'Ziehen'), U('uk', 'Beine')], n: 'Ober/Unter und Drücken/Ziehen/Beine' };
+  return { l: [U('dr', 'Drücken A'), U('zi', 'Ziehen A'), U('uk', 'Beine A'), U('dr', 'Drücken B'), U('zi', 'Ziehen B'), U('uk', 'Beine B')], n: 'Drücken, Ziehen, Beine' };
+}
+/* Ort: Studio = seine Ausstattung (E.ger), Zuhause = Kurzhantel, Band, eigener Körper, Nur Körper = eigener Körper und Band (wie tests/katalog.js) */
+function genCtx(g) {
+  const L = katalog().L, lz = kLetzte(), sein = {}, seinD = {};
+  kExs().forEach(x => { const k = exKat(x.id); if (!k) return; const d = lz[x.id] ? lz[x.id].d : ''; if (!sein[k.id] || d > seinD[k.id]) { sein[k.id] = x.id; seinD[k.id] = d; } });
+  const ort = g.o === 's' ? (k => gerAn(k.ger)) : g.o === 'h' ? (k => ['kurzhantel', 'koerper', 'band'].indexOf(k.ger) >= 0) : (k => k.ger === 'koerper' || k.ger === 'band');
+  return { g, L, idx: new Map(L.map((k, i) => [k, i])), lz, sein, seinD, ort, fm: genFokus(g), n: {}, mu: {} };
+}
+/* Eine Übung für einen Baustein (5.4), noch ohne sie zu vergeben (genNimm): (1) seine mit Verlauf (zuletzt trainiert zuerst), seine ohne Verlauf, (2) Kernübungen am Ort, (3) der Rest.
+   Dieselbe Übung höchstens 2 × die Woche, je Muster höchstens 2 Varianten (Schwerpunkt 3), nichts doppelt in einer Einheit, nichts aus „Nie vorschlagen“. Grundübungen nehmen in der Woche
+   lieber eine andere Variante, Isolation lieber dieselbe noch einmal. Kraft: die Hauptübung selbst (seine, wenn er sie hat). */
+function genWahl(slot, c, u) {
+  const g = c.g, s = slot.replace(/2$/, ''), drin = new Set(u.items.filter(it => it.k).map(it => it.k.id)), muE = {};
+  u.items.forEach(it => { if (it.k) { const m = genMuster(it.k); muE[m] = (muE[m] || 0) + 1; } });   // je Einheit höchstens 2 aus einem Muster
+  const frei = (k, max) => { if (k.sek || nieAn(k.id) || !c.ort(k) || drin.has(k.id) || (c.n[k.id] || 0) >= 2 || (muE[genMuster(k)] || 0) >= 2) return false; const v = c.mu[genMuster(k)]; return !v || v.has(k.id) || v.size < max; };
+  if (g.z === 'k' && GEN_HAUPT[slot]) {
+    const ks = (g.e === 'a' && slot === 'hb' ? GEN_HAUPT.hb.slice().reverse() : GEN_HAUPT[slot]).map(katId).filter(k => k && frei(k, 2)), mit = k => c.sein[k.id] && c.lz[c.sein[k.id]] ? 0 : 1;
+    ks.sort((a, b) => mit(a) - mit(b));
+    if (ks.length) return { k: ks[0], id: c.sein[ks[0].id] || null, haupt: true, slot };
+  }
+  const p = GEN_SLOT[s]; if (!p) return null;
+  const max = k => c.fm.has(genGruppe(k.m[0])) ? 3 : 2;
+  const l = c.L.filter(k => p(k) && frei(k, max(k)));
+  if (!l.length) return slot === 'dsb' ? genWahl('dv', c, u) : null;
+  const tier = k => { const id = c.sein[k.id]; return id ? (c.lz[id] ? 0 : 1) : (g.o === 's' ? k.top && !k.heim : k.top) ? 2 : 3; };
+  const pen = k => { let x = 0; const n = k.n.toLowerCase();
+    if (g.o !== 's') { if (GEN_STANGE.test(n)) x += 4; if (GEN_BANK.test(n)) x += 1; }
+    if (g.o !== 'k' && k.ger === 'band') x += 2;   // Band nur, wo es nichts anderes gibt
+    if (GEN_SCHWER.indexOf(k.id) >= 0) x += g.e === 'a' ? 10 : g.e === 'f' ? 2 : 0;
+    if (g.e === 'a' && g.o === 's' && k.art === 'verbund' && k.ger !== 'maschine' && k.ger !== 'kabel') x += 1;
+    if ((GEN_VOR[slot] || []).indexOf(k.id) >= 0 || (s === 'hb' && g.z !== 'k' && /^kreuzheben_rum(_kh)?$/.test(k.id)) || (g.e === 'a' && g.o === 's' && GEN_VOR_A.indexOf(k.id) >= 0)) x -= 1;
+    return x; };
+  const key = k => { const n = c.n[k.id] || 0, d = c.sein[k.id] && c.lz[c.sein[k.id]] ? c.seinD[k.id] : ''; return [tier(k), pen(k), k.art === 'verbund' ? n : -n, d ? -Number(d.replace(/-/g, '')) : 0, c.idx.get(k)]; };
+  const best = l.map(k => ({ k, s: key(k) })).sort((a, b) => genCmp(a.s, b.s))[0].k;
+  return { k: best, id: c.sein[best.id] || null, haupt: false, slot };
+}
+/* Muster für „höchstens 2 Varianten“: die Bausteine (horizontal, schräg und über Kopf drücken, Knie, Hüfte und Hip Thrust getrennt wie in wissenschaft.md 4.2), sonst das Muster des Katalogs */
+const genMuster = k => GEN_SLOT.kb(k) ? 'kb' : GEN_SLOT.hb(k) ? 'hb' : GEN_SLOT.ht(k) ? 'ht' : GEN_SLOT.dh(k) ? 'dh' : GEN_SLOT.dsb(k) ? 'dsb' : GEN_SLOT.dv(k) ? 'dv' : k.mu;
+function genNimm(c, w) { const m = genMuster(w.k); c.n[w.k.id] = (c.n[w.k.id] || 0) + 1; (c.mu[m] = c.mu[m] || new Set()).add(w.k.id); }
+function genWeg(c, it) { if (!it.k) return; const n = (c.n[it.k.id] || 0) - 1, m = genMuster(it.k); c.n[it.k.id] = Math.max(0, n); if (n <= 0 && c.mu[m]) c.mu[m].delete(it.k.id); }
+const genItem = (w, sets) => ({ k: w.k, id: w.id, haupt: !!w.haupt, sets, ga: genGA(katAnteil(w.k)) });
+/* Wiederholungen einer neuen Übung (5.6, auf die sieben Bereiche gelegt); Körpergewicht, Band und Bauch nach dem Katalog. Seine Übungen behalten ihren Bereich. */
+const GEN_W7 = [[3, 6], [5, 8], [6, 10], [8, 12], [10, 15], [12, 20], [15, 20]];
+const genW7 = (a, b) => GEN_W7.reduce((x, r) => Math.abs(r[0] - a) + Math.abs(r[1] - b) < Math.abs(x[0] - a) + Math.abs(x[1] - b) ? r : x);
+function genWdh(it, g) {
+  const k = it.k; if (it.haupt) return [3, 6];
+  if (k.ger === 'band') return [15, 20];
+  if (k.ger === 'koerper' || k.mu === 'rumpf') return genW7(k.w[0], k.w[1]);
+  if (k.art === 'isolation') return /^(schulter_seite|schulter_hinten|waden)$/.test(k.m[0]) ? [12, 20] : [10, 15];
+  return g.z === 'k' ? [6, 10] : g.z === 'f' ? [8, 12] : k.ger === 'langhantel' ? [6, 10] : [8, 12];
+}
+const genBereich = (it, g) => it.id && K.ex[it.id] ? [exVon(it.id), exBis(it.id)] : genWdh(it, g);
+/* Reihenfolge (5.5, nur beim Erstellen): Kraft-Hauptübung, Bauch und Waden zuletzt, Isolation für einen fremden Muskel (Face Pulls am Beintag) hinter die der Einheit, mehrgelenkig vor
+   eingelenkig und darin der Schwerpunkt vor den anderen (Seitheben nicht vor der Kniebeuge), große vor kleinen */
+const GEN_GROSS = { quadrizeps: 0, gesaess: 0, beinbeuger: 0, brust: 0, lat: 0, ruecken_oben: 0, schulter_vorne: 1, schulter_seite: 1, schulter_hinten: 1, adduktoren: 1, abduktoren: 1, unterer_ruecken: 1 };
+const genFremd = (it, u) => { const w = GEN_WIRT[GEN_ART(u.typ)]; return !!w && !genVerbund(it) && w.indexOf(genGruppe(it.k.m[0])) < 0; };
+const genRang = (it, i, c, u) => { const m = it.k ? it.k.m[0] : ''; return [it.haupt ? 0 : 1, /^(waden|bauch)$/.test(m) ? 1 : 0, genFremd(it, u) ? 1 : 0, (genVerbund(it) ? 0 : 2) + (c.fm.has(genGruppe(m)) ? 0 : 1), m in GEN_GROSS ? GEN_GROSS[m] : 2, i]; };
+function genOrdnen(u, c) { u.items = u.items.map((it, i) => ({ it, r: genRang(it, i, c, u) })).sort((a, b) => genCmp(a.r, b.r)).map(x => x.it); }
+function genEinfuegen(u, it, c) {   // hinter dieselbe Bewegung, sonst nach dem Rang; nie in einen Supersatz hinein
+  const r = genRang(it, 1e9, c, u), gl = u.items.map(x => x.k && x.k.mu === it.k.mu).lastIndexOf(true);
+  let p = gl >= 0 ? gl + 1 : u.items.findIndex((x, i) => genCmp(genRang(x, i, c, u), r) > 0); if (p < 0) p = u.items.length;
+  if (p > 0 && u.items[p - 1].su) p++;
+  u.items.splice(Math.min(p, u.items.length), 0, it);
+}
+/* Dauer (5.7): Grundübung 3 min je Satz, Isolation 2, Supersatz 40 % kürzer; Aufwärmen 6 min und 2 je weitere Grundübung; 1 min je Wechsel. Ohne Katalog gilt eine Übung als Grundübung. */
+const genVerbund = it => !it.k || it.k.art === 'verbund';
+function genDauer(u) {
+  const l = u.items; if (!l.length) return 0;
+  let t = 0;
+  for (let i = 0; i < l.length; i++) { const a = l[i], ta = a.sets * (genVerbund(a) ? 3 : 2); if (a.su && l[i + 1]) { const b = l[i + 1]; t += 0.6 * (ta + b.sets * (genVerbund(b) ? 3 : 2)); i++; } else t += ta; }
+  const v = l.filter(genVerbund).length;
+  return t + 6 + 2 * Math.max(0, v - 1) + (l.length - 1);
+}
+/* Gegenspieler (And22): Drücken mit Ziehen, Bizeps mit Trizeps, Beinstrecken mit Beinbeugen; nur nebeneinander, nie die Kraft-Hauptübung */
+const genSeite = it => { const m = it.k ? it.k.mu : ''; return /^druecken/.test(m) ? 'd' : /^ziehen/.test(m) ? 'z' : { isolation_bizeps: 'b', isolation_trizeps: 't', isolation_quadrizeps: 'q', isolation_beinbeuger: 'h' }[m] || ''; };
+const GEN_GEGEN = { d: 'z', z: 'd', b: 't', t: 'b', q: 'h', h: 'q' };
+const genPaar = (a, b) => !!a && !!b && !a.haupt && !b.haupt && GEN_GEGEN[genSeite(a)] === genSeite(b) && genSeite(b) !== '';
+function genSuper(u) {   // Platz des neuen Supersatzes, sonst -1
+  const l = u.items;
+  for (let i = 0; i + 1 < l.length; i++) { if (l[i].su || (i > 0 && l[i - 1].su) || l[i + 1].su) continue; if (genPaar(l[i], l[i + 1])) { l[i].su = 1; return i; } }
+  return -1;
+}
+function genRaus(u, i, c) { const it = u.items[i]; if (i > 0 && u.items[i - 1].su) delete u.items[i - 1].su; u.items.splice(i, 1); genWeg(c, it); }
+const genWoche = (units, G) => units.reduce((s, u) => s + genEinheit(u, G), 0);
+const genEinheit = (u, G) => u.items.reduce((t, it) => t + it.sets * (it.ga[G] || 0), 0);
+const genCap = (u, it, n) => Object.keys(it.ga).every(G => genEinheit(u, G) + (n || 1) * it.ga[G] <= 11 + 1e-9);   // je Muskel und Einheit höchstens 11 [Rem26]
+/* Zu lang (5.7): (a) Gegenspieler als Supersatz, (b) niedrigste Priorität einen Satz weniger, (c) Isolation streichen, deren Muskel mit 4 Sätzen gedeckt bleibt, (d) Isolation von hinten,
+   (e) Hauptübung einen Satz weniger, (f) Grundübung von hinten (bleiben drei). Nie unter 4 Sätze je Muskel und Woche, solange es anders geht [Pel25]; Beinbeugen bleibt einmal je Woche. */
+function genKuerzen(u, units, c, bd) {
+  const m = c.g.m + 1e-9, prio = it => it.haupt ? 5 : c.fm.has(genGruppe(it.k ? it.k.m[0] : '')) ? (genVerbund(it) ? 4 : 3) : genVerbund(it) ? 2 : /^(waden|bauch|schulter_hinten)$/.test(it.k.m[0]) ? 0 : 1;
+  const bleibt = (it, minus) => Object.keys(it.ga).every(G => !bd[G] || genWoche(units, G) - minus * it.ga[G] >= 4 - 1e-9);
+  const knie = it => it.k && it.k.mu === 'isolation_beinbeuger' && units.reduce((n, x) => n + x.items.filter(y => y.k && y.k.mu === 'isolation_beinbeuger').length, 0) <= 1;
+  const reihe = () => u.items.map((it, i) => ({ it, i })).sort((a, b) => prio(a.it) - prio(b.it) || b.i - a.i);
+  for (let n = 0; n < 80 && genDauer(u) > m; n++) {
+    if (genSuper(u) >= 0) continue;
+    let x = reihe().find(o => !o.it.haupt && o.it.sets > 2 && bleibt(o.it, 1)); if (x) { x.it.sets--; continue; }
+    x = reihe().find(o => !genVerbund(o.it) && prio(o.it) < 3 && bleibt(o.it, o.it.sets) && !knie(o.it)); if (x) { genRaus(u, x.i, c); continue; }
+    x = reihe().find(o => !genVerbund(o.it)); if (x) { genRaus(u, x.i, c); continue; }
+    x = reihe().find(o => o.it.haupt && o.it.sets > 2); if (x) { x.it.sets--; continue; }
+    x = u.items.length > 3 && reihe().find(o => !o.it.haupt); if (x) { genRaus(u, x.i, c); continue; }
+    break;
+  }
+}
+/* Sätze bis ans untere Ende des Bands (5.9): je Übung höchstens 3 (die 4.-Satz-Regel in kDi zählte einen vierten als Dropsatz), dort, wo der Muskel in der Woche am wenigsten hat,
+   nur, wenn die Einheit in der Zeit bleibt. Erst jeder Muskel auf 4 [Pel25], dann der Schwerpunkt bis in sein Band (5.9: Muskeln nach Priorität), dann reihum je Muskel ein Schritt
+   (große zuerst), damit die Zeit nicht an die ersten geht. Passt kein Satz mehr, erst ein Supersatz (nur, wenn dann ein Satz passt), dann eine weitere Übung. */
+function genFuellen(units, c, bd) {
+  const alle = GEN_REIHE.filter(G => bd[G]);
+  const runden = (reihe, ziel) => { for (let r = 0; r < 80; r++) { let weiter = false; reihe.forEach(G => { if (genWoche(units, G) < ziel(G) - 1e-9 && genSchritt(units, c, G)) weiter = true; }); if (!weiter) break; } };
+  runden(alle, G => Math.min(4, bd[G][0]));
+  runden(alle.filter(G => c.fm.has(G)), G => bd[G][0]);
+  runden(alle, G => bd[G][0]);
+}
+function genPlus(units, c, G) {   // der beste Satz mehr für G, der in die Zeit passt; dazu die Einheiten, in denen nur die Zeit fehlt
+  const m = c.g.m + 1e-9, eng = []; let best = null;
+  units.forEach((u, ui) => u.items.forEach((it, ii) => {
+    if (it.sets >= 3 || (it.ga[G] || 0) < 1 || !genCap(u, it)) return;
+    it.sets++; const ok = genDauer(u) <= m; it.sets--;
+    if (!ok) { if (eng.indexOf(u) < 0) eng.push(u); return; }
+    const key = [it.sets, it.k && genGruppe(it.k.m[0]) === G ? 0 : 1, genEinheit(u, G), ui, ii];
+    if (!best || genCmp(key, best.key) < 0) best = { it, key };
+  }));
+  return { best, eng };
+}
+function genSchritt(units, c, G) {
+  const a = genPlus(units, c, G); if (a.best) { a.best.it.sets++; return true; }
+  for (const u of a.eng) { const i = genSuper(u); if (i < 0) continue; const b = genPlus(units, c, G); if (b.best) { b.best.it.sets++; return true; } delete u.items[i].su; }
+  return genDazu(units, c, G);
+}
+const GEN_KLEIN = ['schulter_seite', 'schulter_hinten', 'bizeps', 'trizeps'];   // Waden nur an Bein- und Ganzkörpertagen
+function genDazu(units, c, G) {
+  const slot = GEN_DAZU[G], m = c.g.m + 1e-9; if (!slot) return false;
+  const eig = u => !GEN_WIRT[GEN_ART(u.typ)] || GEN_WIRT[GEN_ART(u.typ)].indexOf(G) >= 0;   // passende Einheit; Schwerpunkt und kleine Muskeln zur Not in jede (Face Pulls am Beintag)
+  const l = units.map((u, ui) => ({ u, ui })).filter(x => (eig(x.u) || c.fm.has(G) || GEN_KLEIN.indexOf(G) >= 0) && x.u.items.length < 9).sort((a, b) => (eig(a.u) ? 0 : 1) - (eig(b.u) ? 0 : 1) || genEinheit(a.u, G) - genEinheit(b.u, G) || a.ui - b.ui);
+  for (const x of l) {
+    const w = genWahl(slot, c, x.u); if (!w) continue;
+    const it = genItem(w, 2); if (!genCap(x.u, it, 2)) continue;
+    genEinfuegen(x.u, it, c);
+    let su = -1; if (genDauer(x.u) > m) su = genSuper(x.u);
+    if (genDauer(x.u) > m) { if (su >= 0) delete x.u.items[su].su; const j = x.u.items.indexOf(it); if (j > 0 && x.u.items[j - 1].su) delete x.u.items[j - 1].su; x.u.items.splice(j, 1); continue; }
+    genNimm(c, w); return true;
+  }
+  return false;
+}
+/* Über dem Band: eine Isolationsübung fällt weg, wenn jeder ihrer Muskel auch ohne sie das obere Ende erreicht (Schwerpunkt nie) */
+function genUeber(units, c, bd) {
+  units.forEach(u => { for (let i = u.items.length - 1; i >= 0; i--) { const it = u.items[i];
+    if (genVerbund(it) || it.haupt || u.items.length <= 3 || c.fm.has(genGruppe(it.k.m[0]))) continue;
+    const gs = Object.keys(it.ga).filter(G => bd[G]); if (gs.length && gs.every(G => genWoche(units, G) - it.sets * it.ga[G] >= bd[G][1] - 1e-9)) genRaus(u, i, c); } });
+}
+function genPlan(g) {
+  const c = genCtx(g), sp = genSplit(g), bd = genBaender(g), units = sp.l.map(e => ({ typ: e.typ, n: e.n, items: [] }));
+  units.forEach(u => GEN_EH[u.typ].forEach(slot => { const w = genWahl(slot, c, u); if (w) { genNimm(c, w); u.items.push(genItem(w, w.haupt ? 3 : 2)); } }));
+  units.forEach(u => genOrdnen(u, c));
+  units.forEach(u => genKuerzen(u, units, c, bd));
+  genFuellen(units, c, bd);
+  genUeber(units, c, bd);
+  return { g, c, bd, units, name: sp.n, kurz: g.e === 'a' && g.t > 4 };
+}
+/* Vorwahl ohne frühere Antworten: Tage = Einheiten je Woche der letzten 8 Wochen (seit seiner ersten Einheit, wenn das kürzer ist), sonst 3; Minuten = Mitte seiner Dauer (ab 10 min),
+   sonst 60; Fortgeschritten ab 8 Wochen Training, sonst Einsteiger; Muskelaufbau, Studio, kein Schwerpunkt */
+function genVorwahl() {
+  if (E.gen) return Object.assign({}, E.gen, { f: (E.gen.f || []).slice() });
+  const tk = todayKey(), d = kDates().filter(x => x <= tk), tage = x => Math.round((parseKey(tk) - parseKey(x)) / 864e5);
+  let t = 3, m = 60;
+  if (d.length) {
+    const ab = keyOf(addDays(parseKey(tk), -55)), n = d.filter(x => x >= ab).length, w = Math.min(8, Math.max(1, Math.ceil((tage(d[0]) + 1) / 7)));
+    if (n) t = clamp(Math.round(n / w), 2, 6);
+    const s = d.slice(-20).map(x => K.meta && K.meta[x] ? K.meta[x].dur : 0).filter(x => x >= 600).sort((a, b) => a - b);
+    if (s.length) { const mid = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; m = GEN_M.reduce((x, q) => Math.abs(q - mid / 60) < Math.abs(x - mid / 60) ? q : x); }
+  }
+  return { t, m, z: 'm', e: d.length && tage(d[0]) >= 56 ? 'f' : 'a', o: 's', f: [] };
+}
+/* Archiv (P4): Einheiten mit a, in ihrer alten Reihenfolge */
+const kArchiv = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && K.plans[id].a).map(id => ({ id, n: K.plans[id].n, o: K.plans[id].o || 0, items: K.plans[id].items.filter(it => K.ex[it.id]) })).sort((a, b) => a.o - b.o || a.n.localeCompare(b.n, 'de'));
+/* Blatt „Plan erstellen“: gS = { g: Antworten, plan: Vorschau oder null }. Die Antworten gelten erst mit „Plan zeigen“ als seine letzten (E.gen). */
+const gdlg = $('#gsheet'), gwdlg = $('#gwsheet'), ardlg = $('#arsheet');
+let gS = null;
+function openG() { gS = { g: genVorwahl(), plan: null }; paintG(); openDlg(gdlg); gdlg.scrollTop = 0; }
+const genChips = (k, l, an, lab, cls) => '<div class="card es-start"><div class="chips' + (cls ? ' ' + cls : '') + '" role="group" aria-label="' + lab + '">' +
+  l.map(q => '<button type="button" class="chip" data-g="' + k + '" data-v="' + q[0] + '" aria-pressed="' + an(q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>';
+function genFragenHTML() {
+  const g = gS.g;
+  return secHTML('Tage je Woche') + genChips('t', GEN_T.map(t => [t, String(t)]), v => v === g.t, 'Tage je Woche') +
+    secHTML('Minuten je Einheit') + genChips('m', GEN_M.map(m => [m, String(m)]), v => v === g.m, 'Minuten je Einheit') +
+    secHTML('Ziel') + genChips('z', GEN_Z, v => v === g.z, 'Ziel') + secHTML('Erfahrung') + genChips('e', GEN_E, v => v === g.e, 'Erfahrung') +
+    secHTML('Ort') + genChips('o', GEN_O, v => v === g.o, 'Ort') + secHTML('Schwerpunkt', 'bis zu zwei') + genChips('f', GEN_F, v => g.f.indexOf(v) >= 0, 'Schwerpunkt, bis zu zwei', 'gn-f');
+}
+const genName = it => it.id && K.ex[it.id] ? K.ex[it.id].n : it.k ? it.k.n : 'Übung';
+const genMin = u => Math.max(5, Math.round(genDauer(u) / 5) * 5);
+const genZahl = v => (Math.round(v * 2) / 2).toLocaleString('de-DE');
+/* Vorschau (Variante A): je Einheit eine Karte, im Kopf Name und ≈ Minuten, je Zeile Übung und „Sätze × Bereich“; Supersatz mit der Kette an beiden. Seine und neue Übungen sehen gleich aus. */
+function genVorschauHTML() {
+  const p = gS.plan, g = p.g;
+  let h = p.kurz ? '<p class="note" id="info-gen-kurz" hidden>Für den Anfang reichen vier Einheiten: Solange die Bewegungen neu sind, bringt ein fünfter oder sechster Tag kaum mehr, die Erholung zählt mit. Später wählst du einfach mehr Tage.</p>' : '';
+  p.units.forEach((u, ui) => {
+    h += '<ul class="entries gv-e"><li class="gv-k"><b>' + esc(u.n) + '</b><span>≈ ' + genMin(u) + ' min</span></li>' + u.items.map((it, i) => {
+      const w = genBereich(it, g), ke = it.su || (i > 0 && u.items[i - 1].su), n = genName(it);
+      return '<li><button type="button" class="two" data-gv="' + ui + '-' + i + '" aria-haspopup="dialog" aria-label="' + esc(n) + ', ' + it.sets + ' Sätze, austauschen"><span class="l"><span>' + esc(n) + '</span></span>' +
+        '<b class="dim">' + (ke ? KETTE : '') + it.sets + ' × ' + w[0] + '–' + w[1] + '</b></button></li>';
+    }).join('') + '</ul>';
+  });
+  /* Sätze je Woche: je Muskel mit Zielband Name, Linie und Zahl (halbe Sätze aus Nebenmuskeln) */
+  const l = GEN_MUS.filter(q => p.bd[q[0]]).map(q => ({ q, v: genWoche(p.units, q[0]), b: p.bd[q[0]] })), S = Math.max.apply(null, [20].concat(l.map(x => Math.max(x.v, x.b[1])))), pz = x => (Math.min(x, S) / S * 100).toFixed(1) + '%';
+  return h + secHTML('Sätze je Woche') + '<ul class="entries gv-m">' + l.map(x => '<li><span class="gv-mn">' + x.q[1] + '</span><span class="gv-bahn" role="img" aria-label="Ziel ' + x.b[0] + ' bis ' + x.b[1] + '">' +
+    '<i class="gv-band" style="left:' + pz(x.b[0]) + ';width:' + ((x.b[1] - x.b[0]) / S * 100).toFixed(1) + '%"></i><i class="gv-ist" style="width:' + pz(x.v) + '"></i></span><b class="gv-z">' + genZahl(x.v) + '</b></li>').join('') + '</ul>';
+}
+function paintG(neu) {
+  const v = !!(gS && gS.plan), sub = $('#gs-sub');
+  sub.hidden = !v; sub.innerHTML = v ? esc(gS.plan.name) + ' · ' + gS.plan.units.length + ' Einheiten' + (gS.plan.kurz ? INFO('gen-kurz') : '') : '';
+  $('#g-body').innerHTML = v ? genVorschauHTML() : genFragenHTML();
+  $('#g-los').hidden = v; $('#g-ok').hidden = !v; $('#g-zur').hidden = !v;
+  if (neu) { scharf($('#g-body')); gdlg.scrollTop = 0; }
+}
+/* Tausch in der Vorschau: Vorschläge wie beim Austauschen (P3), nur mit den Geräten des gewählten Orts; angelegt wird nichts. Ein Supersatz bleibt nur zwischen Gegenspielern. */
+function genTausch(key) {
+  const p = gS.plan, ui = +key.split('-')[0], i = +key.split('-')[1], u = p.units[ui], it = u && u.items[i]; if (!it) return;
+  const o = { titel: 'Austauschen', vorschau: true, used: u.items.filter(x => x.id).map(x => x.id), usedK: u.items.filter(x => x.k).map(x => x.k.id), gerOk: p.c.ort, dann: (id, _, k) => {
+    if (!gS || gS.plan !== p || u.items[i] !== it) return;
+    const kk = id ? exKat(id) : k; if (!id && !kk) return;
+    const neu = Object.assign({ k: kk, id: id || p.c.sein[kk.id] || null, haupt: false, sets: it.sets, ga: genGA(katAnteil(kk)) }, it.su ? { su: 1 } : {});
+    u.items[i] = neu;
+    if (neu.su && !genPaar(neu, u.items[i + 1])) delete neu.su;
+    if (i > 0 && u.items[i - 1].su && !genPaar(u.items[i - 1], neu)) delete u.items[i - 1].su;
+    paintG(); } };
+  if (it.id && K.ex[it.id]) o.tausch = it.id; else o.tauschK = it.k;
+  openUW(o);
+}
+/* Übernehmen: neue Übungen erst jetzt (mit c und dem Bereich nach dem Ziel), seine bleiben, wie sie sind; alles in einem Schreiben. art '' = es gab keine Einheiten, 'neu' = seine ins
+   Archiv (a, ihr Platz o bleibt fürs Zurückholen) und der Name des Plans wird der des Splits, 'dran' = hinten anhängen, Name des Plans bleibt (gleiche Namen bekommen „ 2“).
+   Der Rhythmus der leichten Woche (E.dlr, P6) wird einmal gesetzt, wenn er nie gewählt wurde: Einsteiger nach Bedarf (bleibt leer), sonst alle 6 Wochen (wissenschaft.md 5.9). */
+function genUebernehmen(art) {
+  const p = gS && gS.plan; if (!p) return;
+  const q = { ex: {}, plans: {} }, neu = {}, akt = kPlans(), namen = new Set(akt.map(x => x.n.trim().toLowerCase()));
+  const frisch = () => { let id; do id = newId(); while (K.ex[id] || (K.plans || {})[id] || q.ex[id] || q.plans[id]); return id; };
+  const idVon = it => {
+    if (it.id && K.ex[it.id]) return it.id;
+    const da = kExs().find(x => x.n.trim().toLowerCase() === it.k.n.trim().toLowerCase()); if (da) return da.id;
+    if (!neu[it.k.id]) { const w = genWdh(it, p.g); neu[it.k.id] = frisch(); q.ex[neu[it.k.id]] = exNeuX(it.k.n, it.k, { zu: w[0], z: w[1] }); }
+    return neu[it.k.id];
+  };
+  let o = art === 'dran' ? akt.reduce((m, x) => Math.max(m, x.o), 0) : 0;
+  if (art === 'neu') akt.forEach(x => { q.plans[x.id] = { a: 1 }; });
+  p.units.forEach(u => {
+    if (!u.items.length) return;
+    let n = u.n; if (art === 'dran') { for (let i = 2; namen.has(n.toLowerCase()); i++) n = u.n + ' ' + i; namen.add(n.toLowerCase()); }
+    q.plans[frisch()] = { n, items: u.items.map((it, i, l) => Object.assign({ id: idVon(it), sets: it.sets }, it.su && i < l.length - 1 ? { su: 1 } : {})), o: ++o };
+  });
+  if (art !== 'dran') q.pn = p.name;
+  if (!('dlr' in E) && p.g.e !== 'a') setE({ dlr: 6 });
+  kdoc.patch(q);
+  tSub = 'kraft'; closeDlg(gwdlg); closeDlg(gdlg); gS = null; renderTraining(); paintTop(); if (odlg.open) paintO();
+}
+gdlg.addEventListener('click', e => {
+  if (e.target === gdlg) return closeDlg(gdlg);
+  if (!gS) return;
+  const c = e.target.closest('[data-g]');
+  if (c && !gS.plan) { const k = c.dataset.g, v = c.dataset.v, g = gS.g;
+    if (k === 'f') { const i = g.f.indexOf(v); if (i >= 0) g.f.splice(i, 1); else { g.f.push(v); if (g.f.length > 2) g.f.shift(); } }   // ein dritter nimmt den ersten heraus
+    else g[k] = k === 't' || k === 'm' ? +v : v;
+    haptik('wahl'); return paintG(); }
+  const t = e.target.closest('[data-gv]'); if (t && gS.plan) genTausch(t.dataset.gv);
+});
+$('#gs-close').addEventListener('click', () => closeDlg(gdlg));
+$('#g-los').addEventListener('click', () => { if (!gS) return; setE({ gen: gS.g }); gS.plan = genPlan(gS.g); paintG(true); haptik('wahl'); });
+$('#g-zur').addEventListener('click', () => { if (!gS) return; gS.plan = null; paintG(true); });
+$('#g-ok').addEventListener('click', () => {
+  if (!gS || !gS.plan) return; const n = kPlans().length; if (!n) return genUebernehmen('');
+  $('#gw-text').textContent = (n === 1 ? 'Deine Einheit kommt' : 'Deine ' + n + ' Einheiten kommen') + ' ins Archiv, ihr Verlauf bleibt. Oder du hängst die neuen hinten an.';
+  openDlg(gwdlg);
+});
+$('#gw-neu').addEventListener('click', () => genUebernehmen('neu'));
+$('#gw-dran').addEventListener('click', () => genUebernehmen('dran'));
+$('#gw-close').addEventListener('click', () => closeDlg(gwdlg));
+gwdlg.addEventListener('click', e => { if (e.target === gwdlg) closeDlg(gwdlg); });
+/* Archiv: Name, Übungen und wann zuletzt; ein Tipp holt die Einheit zurück, hinten an den Plan (Rückgängig wie beim Löschen). Die letzte schließt das Blatt. */
+function paintAr() {
+  $('#ar-list').innerHTML = kArchiv().map(pl => { const last = planLast(pl.id);
+    return '<li><button type="button" class="two" data-ar="' + esc(pl.id) + '" data-undo="Zurückgeholt" aria-label="' + esc(pl.n) + ' zurückholen"><span class="l"><span>' + esc(pl.n) + '</span><small>' +
+      pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + dRow(last) : '') + '</small></span><b>Zurückholen</b></button></li>'; }).join('');
+}
+function openAr() { if (!kArchiv().length) return; paintAr(); openDlg(ardlg); ardlg.scrollTop = 0; }
+$('#ar-close').addEventListener('click', () => closeDlg(ardlg));
+ardlg.addEventListener('click', e => {
+  if (e.target === ardlg) return closeDlg(ardlg);
+  const b = e.target.closest('[data-ar]'), id = b && b.dataset.ar; if (!id || !K.plans[id] || !K.plans[id].a) return;
+  kdoc.patch({ plans: { [id]: { a: null, o: kPlans().reduce((m, x) => Math.max(m, x.o), 0) + 1 } } });
+  haptik('wahl'); renderTraining(); paintTop(); if (odlg.open) paintO();
+  if (kArchiv().length) paintAr(); else closeDlg(ardlg);
 });
 
 /* ---------- Planer: Notizen, Arbeit, Uni ---------- */
@@ -8560,13 +9021,13 @@ function eSeiteHTML(k) {
   if (k === 'gger') { const n = (E.nie || []).length, an = GER_WAHL.filter(q => gerAn(q[0])).length;   // das letzte, das an ist, sichtbar gesperrt (wie berEinzig)
     return secHTML('Geräte') + '<div class="card es-start"><div class="chips es-ger" role="group" aria-label="Geräte">' +
       GER_WAHL.map(q => '<button type="button" class="chip" data-h="ger" data-v="' + q[0] + '" aria-pressed="' + gerAn(q[0]) + '"' + (an === 1 && gerAn(q[0]) ? ' aria-disabled="true"' : '') + '>' + q[1] + '</button>').join('') + '</div>' +
-      '<p class="note">Beim Austauschen schlägt Track. nur vor, was es hier gibt. Übungen mit dem eigenen Körper gehen immer.</p></div>' +
+      '<p class="note">Beim Austauschen und im Studio beim Plan erstellen schlägt Track. nur vor, was es hier gibt. Übungen mit dem eigenen Körper gehen immer.</p></div>' +
       (n ? '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gnie"><span class="l"><span>Nie vorschlagen</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li></ul>' : '');
   }
   /* Nie vorschlagen (P3): in der Reihenfolge, in der er sie ausgeschlossen hat; ein Tipp nimmt zurück (die letzte führt zurück zur Ausstattung) */
   if (k === 'gnie') { const l = E.nie || [];
     return l.length ? '<ul class="entries es-nie">' + l.map(c => { const n = nieName(c); return '<li><button type="button" class="two" data-h="nieweg" data-v="' + esc(c) + '" aria-label="' + esc(n) + ' wieder vorschlagen"><span class="l"><span>' + esc(n) + '</span></span><b>Zurücknehmen</b></button></li>'; }).join('') + '</ul>' +
-      '<p class="note">Diese Übungen schlägt Track. beim Austauschen nicht vor.</p>' : '<p class="note">Keine Übung.</p>';
+      '<p class="note">Diese Übungen schlägt Track. beim Austauschen und beim Plan erstellen nicht vor.</p>' : '<p class="note">Keine Übung.</p>';
   }
   if (k === 'fin') return '<ul class="entries"><li>' + schalter('diskret', 'Beträge verbergen', verdeckt()) + '</li></ul><p class="note">Statt der Euro-Beträge stehen Punkte da, auf Heute, in Finanzen, bei der Arbeit und im Widget.</p>';
   if (k === 'kal') return '<ul class="entries"><li>' + schalter('kal', 'Termine zeigen', kalAn()) + '</li>' +
@@ -9089,7 +9550,7 @@ document.addEventListener('click', e => {
   setTimeout(() => {
     let after = null; try { after = localStorage.getItem(LS); } catch (x) {}
     if (before == null || after === before) return;
-    toastEl.firstElementChild.textContent = b.id === 'l-del' ? 'Training verworfen' : b.dataset.k === 'skip' ? 'Übersprungen' : 'Gelöscht';
+    toastEl.firstElementChild.textContent = b.dataset.undo ? b.dataset.undo : b.id === 'l-del' ? 'Training verworfen' : b.dataset.k === 'skip' ? 'Übersprungen' : 'Gelöscht';   // P4: eigener Text in data-undo („Plan übernommen“)
     /* Ein offenes Blatt sperrt alles außerhalb: Der Hinweis muss dann im Blatt liegen, sonst ließe er sich nicht antippen */
     (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl);
     toastZeig();
@@ -10832,6 +11293,10 @@ function svGym() {
     /* P3: was es im Studio gibt und was nie vorgeschlagen wird, nur wenn er es eingestellt hat (sonst bleibt der Text gleich und nichts wird neu hochgeladen) */
     ausstattung: E.ger ? GER_WAHL.filter(q => gerAn(q[0])).map(q => q[1]).concat(['Körpergewicht']) : undefined,
     nie_vorschlagen: E.nie ? E.nie.map(nieName) : undefined,
+    /* P4: seine letzten Antworten im Blatt „Plan erstellen“ und die Einheiten im Archiv, nur wenn es sie gibt */
+    plan_erstellen: E.gen ? Object.assign({ tage: E.gen.t, minuten: E.gen.m, ziel: GEN_Z.find(q => q[0] === E.gen.z)[1], erfahrung: GEN_E.find(q => q[0] === E.gen.e)[1], ort: GEN_O.find(q => q[0] === E.gen.o)[1] },
+      E.gen.f ? { schwerpunkt: E.gen.f.map(f => GEN_F.find(q => q[0] === f)[1]) } : {}) : undefined,
+    archiv: (l => l.length ? l.map(pl => pl.n) : undefined)(kArchiv()),
     kraft_je_kg: (j => j && { was: 'Kraft geteilt durch Körpergewicht, heute gegen einen Monat davor (Stand der 30 Tage, ohne Übungen mit eigenem Körper)', prozent: svR(j.p * 100, 1), kraft_prozent: svR(j.kraft * 100, 1), gewicht_prozent: svR(j.kg * 100, 1), uebungen: j.n })((t => kraftJeKg(t, monatVor(t)))(todayKey())) || null };   // v242
 }
 const ART_LAUF = { z2: 'Zone 2', is: 'Intervall/Schwelle' };
