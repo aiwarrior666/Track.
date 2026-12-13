@@ -49,6 +49,8 @@ function beispiel() {
       j < 12 ? { e5: [[w5, 12], [w5, 11], [w5, 10]] } : {}, j < 6 ? { e6: [[20 + (6 - j) * 2.5, 15], [20 + (6 - j) * 2.5, 13]] } : {});
     K.meta[k] = { dur: 3300, plan: j % 2 ? 'p2' : 'p1' };
   }
+  /* Dropsatz je Tag (N1): Am ältesten Oberkörper-Tag war der leichtere dritte Satz Bankdrücken ein Dropsatz, festgeschrieben am Tag (meta.dr; der Plan hat heute keinen) */
+  K.meta[tag(2 + 20 * 4)].dr = ['e1'];
   /* Aufgaben und Notizen: drei für heute (eine abgehakt, eine von gestern liegen geblieben), zwei demnächst, eine ohne Datum, 14 früher erledigte; sieben kurze Notizen */
   const jetzt = Date.now(), vor = n => jetzt - n * 864e5;
   const N = { folders: {}, tasks: {
