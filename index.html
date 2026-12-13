@@ -264,7 +264,7 @@ dialog{overscroll-behavior:contain}
    Vorher lag „Speichern“ bis zu 1400 px unter dem Feld (seine Meldung: Dauer geändert, nichts gespeichert). Deckende Farbe des Blatts, oben weich auslaufend: Milchglas im Milchglas macht am iPhone Ärger. */
 .fuss{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;margin:-8px -16px -22px;padding:12px 15px 27px;background:var(--sheet-fest);border:1px solid var(--rand-l);border-top:0;border-radius:0 0 32px 32px}   /* v273: scharfe Kante, Blatt deckend wie bei festem Kopf; v275: bis an die Unterkante, trägt dort den Rand selbst wie der Kopf */
 .fuss[hidden]{display:none}
-.fuss .ghost{text-align:center}   /* Knöpfe im Fuß untereinander, alle mittig (P1: „Weiter trainieren“ über „Einheit löschen“) */
+.fuss .ghost{text-align:center}   /* Knöpfe im Fuß untereinander, alle mittig (P1: der rote unter „Speichern“; „Weiter trainieren“ steht im Blatt über dem Fuß, damit der Fuß bei zwei Knöpfen bleibt) */
 .sh-knoepfe{flex:none;display:flex;align-items:center;gap:8px}
 .sh-knoepfe .x[hidden]{display:none}
 /* Übung wählen (P1): Kopf mit Suche und Filtern bleibt stehen, darunter die Liste; feste Höhe, damit das Blatt beim Tippen nicht springt */
@@ -296,7 +296,7 @@ dialog{overscroll-behavior:contain}
 .card.xk{gap:5px;padding:14px 16px}
 .xk p{margin:0}
 .xk-m{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}
-.xk-m span{font-weight:400;color:var(--muted)}
+.xk-m span{font-weight:400;color:var(--muted);display:inline-block}   /* passt die Reihe nicht, rücken die Nebenmuskeln samt Punkt geschlossen in die nächste Zeile (kein Punkt am Zeilenende) */
 .xk-g{font-size:13.5px;color:var(--muted)}
 .xk p.xk-t{margin-top:5px;padding-top:10px;border-top:.5px solid var(--line);font-size:14px;color:var(--mid);line-height:1.4}
 .err[hidden],.ghost[hidden]{display:none}
@@ -1273,6 +1273,9 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .entries button.es-wert{align-items:center}
 .es-nav b.dim,.es-wert b.dim{display:inline-flex;align-items:center;gap:6px;font-weight:400;white-space:nowrap}
 .es-nav b svg,.es-wert b svg{width:13px;height:13px}
+.es-wert b.txt{flex-direction:row;font-family:inherit;word-spacing:normal;min-width:0}   /* Wert aus Wörtern (Katalog in „Übung bearbeiten“): Schrift des Texts, langer Name endet mit … statt über die Beschriftung zu laufen */
+.es-wert b.txt>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.es-wert:has(b.txt) .l{flex:none}
 #es-body .chip[aria-disabled="true"]{opacity:.38}
 .es-reihe{display:flex;flex-direction:column;gap:6px}
 #es-reihe .prow,#es-ovr .prow,#es-wor .prow{transition:transform .18s ease}
@@ -1681,7 +1684,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
   .tab[aria-current="page"] svg,.empty .e-ic,.row.is-run,.is-run .glyph i{animation:none}
   .view.neu .track i,.view.neu .soll i{animation:none}
   dialog[open],dialog[open].zu>*,dialog[open]::backdrop,.view.go-n:not([hidden]),.view.go-p:not([hidden]){animation:none}
-  button,.fold svg,body,.tabs-in::before,.mark,.subtabs button::before,#p-items .prow,#o-items .prow,#es-reihe .prow,#es-ovr .prow,#es-wor .prow,.sch .sw,.sch .sw::after{transition:none}
+  button,.fold svg,.uw-gb svg,body,.tabs-in::before,.mark,.subtabs button::before,#p-items .prow,#o-items .prow,#es-reihe .prow,#es-ovr .prow,#es-wor .prow,.sch .sw,.sch .sw::after{transition:none}
   .fill,.glyph,.g-scrub>*{transition:none}
   .l-resv,.l-resv-in,.toast,.toast>*{animation:none}
 }
@@ -2159,10 +2162,10 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <p class="note" id="k-uhr" hidden></p>
     <div id="k-items"></div>
     <ul class="entries"><li><button type="button" class="two act" data-ka="add" id="k-add" aria-haspopup="dialog"><span class="l"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 7h11M7 1.5v11"/></svg><span>Übung hinzufügen</span></span></button></li></ul>
+    <button type="button" class="ghost" id="k-weiter" hidden>Weiter trainieren</button>
     <div class="fuss">
       <p class="err" id="k-err" role="alert" hidden></p>
       <button class="primary" type="submit" id="k-save">Speichern</button>
-      <button type="button" class="ghost" id="k-weiter" hidden>Weiter trainieren</button>
       <button type="button" class="ghost danger" id="k-del" hidden>Einheit löschen</button>
     </div>
   </form>
@@ -4313,6 +4316,14 @@ const KAT_G = { r: 'ruecken', b: 'brust', a: 'arme', l: 'beine' };
 const KAT_MU = { dh: 'druecken_horizontal', dv: 'druecken_vertikal', zh: 'ziehen_horizontal', zv: 'ziehen_vertikal', kb: 'kniebeuge', hb: 'hueftbeuge', as: 'ausfallschritt', r: 'rumpf', t: 'tragen' };
 /* Suchtext: klein, ä = ae usw., nur Buchstaben, Ziffern und Leerzeichen; Apostroph verbindet („Farmer's“ findet „farmers“) */
 const suche = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/* Wonach ein Name gefunden wird (Abnahme P1): die Form mit ae/oe/ue, dieselbe mit a/o/u („klimmzug“ steckt in „klimmzuege“ nicht, in „klimmzuge“ schon) und beide ohne Leerzeichen
+   („pullup“, „tbar“). Gesucht wird mit der ae-Form; wer „klimmzüge“ tippt, trifft die erste, wer „klimmzug“ tippt, die zweite. */
+const sucheU = s => suche(String(s || '').toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u'));
+const suchText = s => { const a = suche(s), b = sucheU(s); return a + ' ' + a.replace(/ /g, '') + (b !== a ? ' ' + b + ' ' + b.replace(/ /g, '') : ''); };
+/* Kürzel, wie man sie im Gym schreibt: ein Suchwort trifft auch, wenn das ausgeschriebene Wort im Text steht */
+const SUCH_KURZ = { kh: 'kurzhantel', lh: 'langhantel', kb: 'kettlebell', db: 'dumbbell', bb: 'barbell' };
+const suchWorte = q => suche(q).split(' ').filter(Boolean).map(x => SUCH_KURZ[x] ? [x, SUCH_KURZ[x]] : [x]);
+const suchPasst = (w, t) => w.every(a => a.some(x => t.indexOf(x) >= 0));
 let KAT = null;
 function katalog() {
   if (KAT) return KAT;
@@ -4325,9 +4336,9 @@ function katalog() {
     const x = { id: f[0], n: f[1], en: f[2], m, m2: f[4].split(',').filter(Boolean), g: KAT_G[f[5]] || '', ger: f[6], art: f[7] === 'v' ? 'verbund' : 'isolation',
       mu: f[8] === 'i' ? 'isolation_' + m[0] : KAT_MU[f[8]] || '', w: [w[0] || 0, w[1] || 0], tip: f[10], s: Number(wert('s')) || 0, alt: wert('alt').split(',').filter(Boolean) };
     ['bw', 'uni', 'sek', 'top'].forEach(k => { if (fl.indexOf(k) >= 0) x[k] = true; });
-    /* Name auch ohne Leerzeichen („tbar“, „pushup“), dazu englischer Name, Gerät und Hauptmuskeln */
-    x.nq = suche(x.n);
-    x.q = x.nq + ' ' + x.nq.replace(/ /g, '') + ' ' + suche(x.en + ' ' + (GERAET[x.ger] || '') + ' ' + m.map(q => MUSKEL[q] || '').join(' '));
+    /* Name und englischer Name in allen Formen (suchText), dazu Gerät und Hauptmuskeln; nq/nu für „Name beginnt mit dem Suchwort“ */
+    x.nq = suche(x.n); x.nu = sucheU(x.n);
+    x.q = suchText(x.n) + ' ' + suchText(x.en) + ' ' + suchText((GERAET[x.ger] || '') + ' ' + m.map(q => MUSKEL[q] || '').join(' '));
     L.push(x); id[x.id] = x; const k = x.n.trim().toLowerCase(); if (!nam[k]) nam[k] = x;
   });
   return (KAT = { L, id, nam });
@@ -5424,24 +5435,26 @@ function paintUWF() {
   gz.innerHTML = uw.gerAuf ? UW_GER.map(g => '<button type="button" class="chip" data-uw="ger" data-v="' + g + '" aria-pressed="' + (uw.ger === g) + '">' + GERAET[g] + '</button>').join('') : '';
 }
 function paintUW() {
-  const KK = katalog(), w = suche(uw.q).split(' ').filter(Boolean), passt = q => w.every(x => q.indexOf(x) >= 0), roh = uw.q.trim(), filter = !!(uw.mus || uw.ger);
+  const KK = katalog(), w = suchWorte(uw.q), passt = q => suchPasst(w, q), roh = uw.q.trim(), rohK = roh.toLowerCase(), filter = !!(uw.mus || uw.ger);
+  /* Genau getippter Name (Abnahme P1): seine Übung dieses Namens, seine mit diesem Katalogeintrag verknüpfte oder der Eintrag selbst steht auch dann in der Liste, wenn Muskel oder Gerät sie sonst ausblenden */
+  const kn = roh && !uw.nurKat ? katName(roh) : null, genau = n => !!roh && n.trim().toLowerCase() === rohK;
   let h = '', zeilen = 0;
   /* Seine Übungen; der Katalog zeigt keine, die er schon hat (gleicher Name oder verknüpft) */
   const namen = {}, kats = {};
   const seine = uw.nurKat ? [] : kExs().map(x => { const k = exKat(x.id); namen[x.n.trim().toLowerCase()] = 1; if (k) kats[k.id] = 1; return { id: x.id, n: x.n, k }; })
-    .filter(x => uw.used.indexOf(x.id) < 0 && (!uw.mus || uwSeinMus(x.id, x.k) === uw.mus) && (!uw.ger || (x.k && x.k.ger === uw.ger)) && (!w.length || passt(suche(x.n) + ' ' + suche(x.n).replace(/ /g, '') + ' ' + (x.k ? x.k.q : ''))));
+    .filter(x => uw.used.indexOf(x.id) < 0 && (genau(x.n) || (kn && x.k === kn) || (!uw.mus || uwSeinMus(x.id, x.k) === uw.mus) && (!uw.ger || (x.k && x.k.ger === uw.ger)) && (!w.length || passt(suchText(x.n) + ' ' + (x.k ? x.k.q : '')))));
   const exZ = x => { const r = uwRechts(x.id); return '<li><button type="button" class="two" data-uw="ex" data-id="' + esc(x.id) + '"><span class="l"><span>' + esc(x.n) + '</span></span>' + (r ? '<b class="dim">' + r + '</b>' : '') + '</button></li>'; };
   if (seine.length) {
     let z;
-    if (w.length) z = seine.slice().sort((a, b) => ((uw.lz[b.id] || {}).d || '').localeCompare((uw.lz[a.id] || {}).d || '')).map(exZ).join('');   // stabil: bei gleichem Tag bleibt A–Z
+    if (w.length) z = seine.slice().sort((a, b) => genau(b.n) - genau(a.n) || ((uw.lz[b.id] || {}).d || '').localeCompare((uw.lz[a.id] || {}).d || '')).map(exZ).join('');   // genauer Name vorn; stabil: bei gleichem Tag bleibt A–Z
     else if (filter) z = seine.map(exZ).join('');
     else { const mit = seine.some(x => exGruppe(K.ex[x.id])); z = GRUPPEN.concat([['', 'Sonstige']]).map(g => { const l = seine.filter(x => exGruppe(K.ex[x.id]) === g[0]); return l.length ? (mit ? '<li class="grp">' + g[1] + '</li>' : '') + l.map(exZ).join('') : ''; }).join(''); }
     h += secHTML('Deine Übungen') + '<ul class="entries uw-l">' + z + '</ul>'; zeilen += seine.length;
   }
   /* Katalog */
-  const kl = KK.L.filter(k => !k.sek && !kats[k.id] && !namen[k.n.trim().toLowerCase()] && (!uw.mus || uwMus(k.m[0]) === uw.mus) && (!uw.ger || k.ger === uw.ger) && (!w.length || passt(k.q)));
-  const w0 = w[0] || '', anf = k => w0 && k.nq.indexOf(w0) === 0 ? 1 : 0;
-  const rang = (a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || anf(b) - anf(a) || a.n.localeCompare(b.n, 'de');
+  const kl = KK.L.filter(k => !k.sek && !kats[k.id] && !namen[k.n.trim().toLowerCase()] && (k === kn || (!uw.mus || uwMus(k.m[0]) === uw.mus) && (!uw.ger || k.ger === uw.ger) && (!w.length || passt(k.q))));
+  const w0 = w.length ? w[0][0] : '', anf = k => w0 && (k.nq.indexOf(w0) === 0 || k.nu.indexOf(w0) === 0) ? 1 : 0;
+  const rang = (a, b) => (b === kn) - (a === kn) || (b.top ? 1 : 0) - (a.top ? 1 : 0) || anf(b) - anf(a) || a.n.localeCompare(b.n, 'de');
   /* „i“ nur beim Hinzufügen: Beim Verknüpfen liegt das Blatt der Übung schon darunter */
   const katZ = k => { const akt = uw.nurKat && uw.akt === k.id; return '<li' + (uw.nurKat ? '' : ' class="irow"') + '><button type="button" class="two" data-uw="kat" data-c="' + esc(k.id) + '"' + (akt ? ' aria-current="true"' : '') + '><span class="l"><span>' + esc(k.n) + '</span></span>' + (akt ? UW_HAKEN : '') + '</button>' +
     (uw.nurKat ? '' : '<button type="button" class="info" data-uw="info" data-c="' + esc(k.id) + '" aria-label="' + esc(k.n) + ' ansehen">' + I_SVG + '</button>') + '</li>'; };
@@ -5461,8 +5474,13 @@ function paintUW() {
   }
   if (uw.nurKat) h += '<ul class="entries uw-l"><li><button type="button" class="two" data-uw="ohne"' + (uw.akt ? '' : ' aria-current="true"') + '><span class="l"><span>Ohne Katalog</span></span>' + (uw.akt ? '' : UW_HAKEN) + '</button></li></ul>';
   if (kz) h += (uw.nurKat ? '' : secHTML('Katalog')) + '<ul class="entries uw-l">' + kz + '</ul>';
-  if (w.length && !zeilen) h += '<p class="note uw-leer">Nichts gefunden.</p>';
-  if (roh && !uw.nurKat && !namen[roh.toLowerCase()] && !katName(roh)) h += '<ul class="entries uw-l">' + actRow('data-uw="neu"', '„' + esc(roh) + '“ neu anlegen', true) + '</ul>';
+  /* „neu anlegen“, solange keine Zeile genau diesen Namen trägt (auch nicht über seine verknüpfte Übung) und er nicht schon in der Einheit steht.
+     Ein ausgeblendeter Katalogname (Zeitübungen wie Unterarmstütz) lässt sich so weiter anlegen, als eigene Übung ohne c wie vor P1. */
+  const schon = roh && !uw.nurKat && uw.used.some(id => K.ex[id] && (genau(K.ex[id].n) || (kn && exKat(id) === kn)));
+  const da = seine.some(x => genau(x.n) || (kn && x.k === kn)) || (kn && kl.indexOf(kn) >= 0);
+  if (schon) h = '<p class="note uw-leer">Schon in dieser Einheit.</p>' + h;
+  else if (w.length && !zeilen) h += '<p class="note uw-leer">Nichts gefunden.</p>';
+  if (roh && !uw.nurKat && !schon && !da) h += '<ul class="entries uw-l">' + actRow('data-uw="neu"', '„' + esc(roh) + '“ neu anlegen', true) + '</ul>';
   $('#uw-list').innerHTML = h;
 }
 function uwFertig(id) { if (!id || !uw) return; const f = uw.dann; closeDlg(uwdlg); if (f) f(id); }
@@ -5717,7 +5735,7 @@ function katHTML(k) {
   if (!k) return '';
   const m = k.m.map(x => MUSKEL[x]).filter(Boolean).join(', '), m2 = k.m2.map(x => MUSKEL[x]).filter(Boolean).join(', ');
   const ger = [k.ger && k.ger !== 'sonst' ? GERAET[k.ger] : '', k.uni ? 'je Seite' : ''].filter(Boolean).join(' · ');
-  return '<div class="card xk"><p class="xk-m">' + esc(gross(m)) + (m2 ? '<span> · ' + esc(m2) + '</span>' : '') + '</p>' + (ger ? '<p class="xk-g">' + esc(gross(ger)) + '</p>' : '') + (k.tip ? '<p class="xk-t">' + esc(k.tip) + '</p>' : '') + '</div>';
+  return '<div class="card xk"><p class="xk-m">' + esc(gross(m)) + (m2 ? ' <span>·\u00a0' + esc(m2) + '</span>' : '') + '</p>' + (ger ? '<p class="xk-g">' + esc(gross(ger)) + '</p>' : '') + (k.tip ? '<p class="xk-t">' + esc(k.tip) + '</p>' : '') + '</div>';
 }
 /* view = nur ansehen (Tipp auf „Letztes Mal“ im laufenden Training), sonst auch bearbeiten („…“ oben rechts öffnet „Übung bearbeiten“) */
 function openX(id, view) {
@@ -5770,7 +5788,7 @@ let ub = null;
 const ubStand = () => JSON.stringify([$('#ub-name').value, ub.g, ub.wdh, ub.st, ub.bw, ub.kNeu ? (ub.k ? ub.k.id : '_') : '']);
 function openUB(id) {
   const x = K.ex[id]; if (!x) return;
-  ub = { id, g: exGruppe(x), gT: false, wdh: x.z ? exVon(id) * 100 + exBis(id) : 0, st: x.st || 0, bw: !!x.bw, satz: kHist(id).length > 0, k: exKat(id), kNeu: false, arm: false };
+  ub = { id, g: exGruppe(x), g0: exGruppe(x), gT: false, wdh: x.z ? exVon(id) * 100 + exBis(id) : 0, st: x.st || 0, bw: !!x.bw, satz: kHist(id).length > 0, k: exKat(id), kNeu: false, arm: false };
   $('#ub-name').value = x.n; $('#ub-err').hidden = true; $('#ub-del').textContent = 'Übung löschen';
   paintUB(); ub.snap = ubStand();
   openDlg(ubdlg); ubdlg.scrollTop = 0;
@@ -5784,7 +5802,7 @@ function paintUB() {
   const sl = SCHRITTE.slice(); if (ub.st && sl.indexOf(ub.st) < 0) sl.push(ub.st);
   $('#ub-st').innerHTML = ubChips([[0, 'Automatisch']].concat(sl.sort((a, b) => a - b).map(v => [v, kgn(v)])), ub.st, 'st');
   $('#ub-mehr').innerHTML = (ub.satz ? '' : '<li><button type="button" class="two sch" role="switch" aria-checked="' + ub.bw + '" data-ub="bw"><span class="l"><span>Mit eigenem Körper</span></span><span class="sw" aria-hidden="true"></span></button></li>') +
-    '<li><button type="button" class="two es-wert" data-ub="kat" aria-haspopup="dialog"><span class="l"><span>Katalog</span></span><b class="dim"><span>' + (ub.k ? esc(ub.k.n) : 'Keiner') + '</span>' + CHEV(1) + '</b></button></li>';
+    '<li><button type="button" class="two es-wert" data-ub="kat" aria-haspopup="dialog"><span class="l"><span>Katalog</span></span><b class="dim txt"><span>' + (ub.k ? esc(ub.k.n) : 'Keiner') + '</span>' + CHEV(1) + '</b></button></li>';
 }
 ubdlg.addEventListener('click', e => {
   if (e.target === ubdlg) return daneben(ubdlg, ub, ubStand, '#ub-err', () => closeDlg(ubdlg));
@@ -5817,8 +5835,12 @@ $('#ubform').addEventListener('submit', e => {
   /* Katalog: neu gewählt, oder beim Umbenennen die alte Zuordnung über den Namen festhalten */
   const kAlt = exKat(ub.id);
   if (ub.kNeu) { const c = ub.k ? ub.k.id : katName(name) ? '_' : null; if ((x.c || null) !== c) q.c = c; }
-  else if (q.n && !x.c && kAlt) { const neu = katName(name); if (!neu || neu.id !== kAlt.id) q.c = kAlt.id; }   // ohne bisherigen Eintrag findet der neue Name seinen, wie bei seinen 15
-  if (ub.gT) {   // nur speichern, was die Wahl ändert: gleicht sie dem Geratenen, fällt g weg
+  else if (q.n && kAlt) {   // umbenannt: Ist der neue Name selbst ein Katalogname, folgt die Zuordnung ihm (Abnahme P1: „Brustpresse“ zeigte sonst den Hinweis zum Bankdrücken)
+    const neu = katName(name);
+    if (neu) { if (x.c && x.c !== neu.id) q.c = null; }
+    else if (!x.c) q.c = kAlt.id;   // sonst die alte Zuordnung über den Namen festhalten
+  }
+  if (ub.gT && !(x.g && ub.g === ub.g0)) {   // nur speichern, was die Wahl ändert: gleicht sie dem Geratenen, fällt g weg; eine gespeicherte Gruppe bleibt, solange er bei ihr endet
     const roh = Object.assign({}, x, q); delete roh.g; if (roh.c === null) delete roh.c;
     const auto = exGruppe(roh), g = ub.g === auto ? null : ub.g || 'sonst';
     if ((x.g || null) !== g) q.g = g;

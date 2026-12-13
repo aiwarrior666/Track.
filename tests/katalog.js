@@ -21,7 +21,7 @@ const GNAME = { ruecken: 'Rücken', brust: 'Brust', arme: 'Arme', beine: 'Beine'
    Latzug zuletzt 60×12, 60×12, 60×11: im Standard 8–12 oben angekommen, in 10–15 noch nicht. Klimmzüge und Dips ohne Zusatzgewicht. */
 function daten() {
   const K = JSON.parse(JSON.stringify(START)); K.live = null; K.meta = {};
-  Object.assign(K.ex, { x1: { n: 'Aufrechtes Rudern' }, x2: { n: 'Nordic Curls' }, x3: { n: 'Seitheben Maschine', g: 'brust' } });
+  Object.assign(K.ex, { x1: { n: 'Aufrechtes Rudern' }, x2: { n: 'Nordic Curls' }, x3: { n: 'Seitheben Maschine', g: 'brust' }, x4: { n: 'Curls Kabel', g: 'arme' } });
   K.ex.ap13.st = 5;
   K.plans.app2.items.push({ id: 'x3', sets: 3 });
   const W = { ap1: 40, ap2: 140, ap3: 0, ap4: 35, ap5: 25, ap6: 16, ap7: 80, ap8: 0, ap9: 60, ap10: 50, ap11: 45, ap12: 55, ap13: 60, ap14: 80, ap15: 50, x3: 20 }, P = ['app1', 'app2', 'app3'];
@@ -212,6 +212,45 @@ lauf(async () => {
   await p.click('#ub-del'); await p.waitForTimeout(150);
   P.ok('zweiter Tipp: gelöscht (null), beide Blätter zu', (await gespeichert(p)).K.ex.x2 === null && !(await offen('#ubsheet')) && !(await offen('#xsheet')));
 
+  /* Abnahme P1, Runde 1: Suche mit ü als u, englisch ohne Leerzeichen, Kürzel; genauer Name trotz Filter; „neu anlegen“ für ausgeblendete Katalognamen; „Schon in dieser Einheit.“ */
+  await zu(); await p.click('#v-training [data-k="plan"][data-id="app1"]'); await p.waitForTimeout(150); await p.click('#p-add'); await p.waitForTimeout(100);
+  await p.fill('#uw-q', 'Klimmzug');
+  P.ok('„Klimmzug“ findet „Klimmzüge“ (ü auch als u)', (await reihe()).indexOf('Klimmzüge') >= 0, (await reihe()).slice(0, 4).join(' · '));
+  await p.fill('#uw-q', 'pullup');
+  P.ok('„pullup“ findet „Klimmzüge“ (englischer Name ohne Leerzeichen)', (await reihe()).indexOf('Klimmzüge') >= 0, (await reihe()).slice(0, 4).join(' · '));
+  await p.fill('#uw-q', 'kh'); const rKh = await reihe();
+  P.ok('„kh“ findet Kurzhantel-Übungen, keine mit Langhantel', rKh.indexOf('Bankdrücken Kurzhantel') >= 0 && rKh.indexOf('Schrägbankdrücken') < 0, rKh.slice(0, 4).join(' · '));
+  await p.fill('#uw-q', 'Schräge Brustpresse');
+  P.ok('Name einer Übung, die schon in der Einheit steht: „Schon in dieser Einheit.“, kein „neu anlegen“', (await text(p, '#uw-list .uw-leer')) === 'Schon in dieser Einheit.' && !(await p.$('#uw-list [data-uw="neu"]')), await text(p, '#uw-list'));
+  await p.click('#uw-f [data-v="beine"]'); await p.fill('#uw-q', 'Latzug eng');
+  P.ok('genauer Katalogname trotz Filter „Beine“: die Zeile steht da, kein „neu anlegen“', (await reihe())[0] === 'Latzug eng' && !(await p.$('#uw-list [data-uw="neu"]')) && !(await p.$('#uw-list .uw-leer')), await text(p, '#uw-list'));
+  await p.click('#uw-f [data-v=""]'); await p.fill('#uw-q', 'Unterarmstütz');
+  P.ok('ausgeblendete Zeitübung „Unterarmstütz“: „neu anlegen“ ist da', (await text(p, '#uw-list [data-uw="neu"]')).includes('Unterarmstütz'), await text(p, '#uw-list'));
+  const nEx = Object.keys((await gespeichert(p)).K.ex).length;
+  await p.click('#uw-list [data-uw="neu"]'); await p.waitForTimeout(150);
+  let Kp = (await gespeichert(p)).K; const ua = Object.keys(Kp.ex).find(id => Kp.ex[id] && Kp.ex[id].n === 'Unterarmstütz');
+  P.ok('… legt genau eine Übung { n } an, ohne Katalog-Kennung, das Blatt geht zu', Object.keys(Kp.ex).length === nEx + 1 && !!ua && gleich(Kp.ex[ua], { n: 'Unterarmstütz' }) && !(await offen('#uwsheet')), JSON.stringify(Kp.ex[ua]));
+  await zu();
+  /* Gruppe: erneuter Tipp auf die schon gewählte (gespeicherte) Gruppe ändert nichts, auch nicht über einen Umweg */
+  await ubAuf('x4'); await p.click('#ub-grp [data-v="arme"]'); await p.click('#ub-save'); await p.waitForTimeout(150);
+  P.ok('gespeicherte Gruppe Arme, noch einmal „Arme“ getippt: g bleibt', gleich(await ex('x4'), { n: 'Curls Kabel', g: 'arme' }), JSON.stringify(await ex('x4')));
+  await ubAuf('x4'); await p.click('#ub-grp [data-v="brust"]'); await p.click('#ub-grp [data-v="arme"]'); await p.click('#ub-save'); await p.waitForTimeout(150);
+  P.ok('… über „Brust“ zurück zu „Arme“: g bleibt', gleich(await ex('x4'), { n: 'Curls Kabel', g: 'arme' }), JSON.stringify(await ex('x4')));
+  /* Umbenennen auf einen Katalognamen: die Zuordnung folgt dem neuen Namen */
+  await ubAuf('ap10'); await p.fill('#ub-name', 'Rudern Kabel sitzend'); await p.click('#ub-save'); await p.waitForTimeout(150);
+  P.ok('über den Namen verknüpft, umbenannt in einen Katalognamen: kein c, das Blatt zeigt den neuen Eintrag', gleich(await ex('ap10'), { n: 'Rudern Kabel sitzend' }) && (await text(p, '#x-kat .xk-g')) === 'Kabelzug', JSON.stringify(await ex('ap10')) + ' · ' + await text(p, '#x-kat'));
+  await ubAuf(neu[0]); await p.fill('#ub-name', 'Seitheben Kabel'); await p.click('#ub-save'); await p.waitForTimeout(150);
+  P.ok('aus dem Katalog angelegt (c), umbenannt in einen anderen Katalognamen: c fällt weg, der Name verknüpft', gleich(await ex(neu[0]), { n: 'Seitheben Kabel', st: 2 }) && (await text(p, '#x-kat .xk-g')).startsWith('Kabelzug'), JSON.stringify(await ex(neu[0])));
+  /* Zeile „Katalog“ bei 320 px mit dem längsten Namen: nichts läuft über, „Katalog“ bleibt ganz lesbar */
+  await p.setViewportSize({ width: 320, height: 700 });
+  await ubAuf('x4'); await p.click('#ub-mehr [data-ub="kat"]'); await p.waitForTimeout(120);
+  await p.fill('#uw-q', 'trizepsdrücken über dem kopf kurzhantel'); await p.click('#uw-list [data-uw="kat"][data-c="trizeps_ueberkopf_kh"]'); await p.waitForTimeout(120);
+  const katZeile = await p.evaluate(() => { const b = document.querySelector('#ub-mehr [data-ub="kat"]'), l = b.querySelector('.l'), v = b.querySelector('b'), s = v.querySelector('span');
+    return { passt: b.scrollWidth <= b.clientWidth, frei: l.getBoundingClientRect().right <= v.getBoundingClientRect().left, ganz: l.scrollWidth <= l.clientWidth + 1, kurz: s.scrollWidth > s.clientWidth, schrift: getComputedStyle(v).fontFamily === getComputedStyle(l).fontFamily }; });
+  P.ok('Zeile „Katalog“ bei 320 px: nichts läuft über, Beschriftung frei, langer Name endet mit …, Schrift des Texts', katZeile.passt && katZeile.frei && katZeile.ganz && katZeile.kurz && katZeile.schrift, JSON.stringify(katZeile));
+  await p.click('#ub-close'); await p.click('#ub-close'); await p.waitForTimeout(120);
+  await p.setViewportSize({ width: 390, height: 844 });
+
   /* 8. Roter Knopf im Fuß (H1): Die Mitte trifft den Knopf, nichts liegt darüber */
   await zu(); await p.click('#v-training [data-k="plan"][data-id="app2"]'); await p.waitForTimeout(150);
   const trifft = sel => p.evaluate(q => { const b = document.querySelector(q); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)) && !!b.closest('.fuss'); }, sel);
@@ -220,6 +259,7 @@ lauf(async () => {
   await zu(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(40);
   await p.click('#osheet [data-k="day"]'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#osheet').close());
   P.ok('Einheit ändern: „Einheit löschen“ im Fuß, die Mitte trifft den Knopf', await trifft('#k-del'));
+  P.ok('… „Weiter trainieren“ steht im Blatt, nicht im Fuß (der Fuß hat höchstens zwei Knöpfe)', await p.evaluate(() => !document.querySelector('#k-weiter').closest('.fuss') && document.querySelectorAll('#ksheet .fuss button').length === 2));
   /* Gestapelte Blätter hell (N10): das obere trägt die Klasse „oben“ */
   await p.click('#k-add'); await p.waitForTimeout(100);
   P.ok('… „Übung wählen“ über „Einheit ändern“ trägt „oben“', await p.evaluate(() => document.querySelector('#uwsheet').classList.contains('oben')));

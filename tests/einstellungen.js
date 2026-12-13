@@ -142,7 +142,7 @@ lauf(async () => {
   /* Die neue Einheit „Arme“ mit Rudern: gespeichert mit 4 Sätzen */
   await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="kraft"]'); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(80);
   await p.click('#o-add'); await p.waitForTimeout(80);
-  await p.fill('#p-name', 'Arme'); await p.click('#p-add'); await p.fill('#uw-q', 'Rudern'); await p.click('#uw-list [data-uw="ex"], #uw-list [data-uw="neu"]'); await p.waitForTimeout(80); await p.click('#p-save');   // Übung wählen (P1) await p.waitForTimeout(150);
+  await p.fill('#p-name', 'Arme'); await p.click('#p-add'); await p.fill('#uw-q', 'Rudern'); await p.click('#uw-list [data-uw="ex"], #uw-list [data-uw="neu"]'); await p.waitForTimeout(80); await p.click('#p-save'); await p.waitForTimeout(150);   // Übung wählen (P1)
   const arme = Object.values((await gespeichert(p)).K.plans).find(x => x && x.n === 'Arme');
   P.ok('Neue Einheit im Plan: Rudern beginnt mit 4 Sätzen', !!arme && arme.items.length === 1 && arme.items[0].sets === 4, JSON.stringify(arme));
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
