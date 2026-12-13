@@ -524,10 +524,10 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .k-null{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
 .k-kr-note{margin:4px 0 0}
 /* Nächstes auf Heute (v271) */
-.hn{margin:12px 0 8px}
-.hn .kv.hn-z{grid-template-columns:minmax(0,1fr) auto}
+.card.hn{margin:0;padding:0 14px;gap:0}
+.hn .kv.hn-z{grid-template-columns:minmax(0,1fr) auto;min-height:44px}
 .hn .kv.hn-z>span:first-child{color:var(--ink);min-width:0}
-.hn-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.hn .hn-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-size:14px}
 .hn .kv-go b small{font-family:var(--body);font-size:13px;font-weight:400;color:var(--muted);margin:0}
 .hn .dot.wp-p{background:var(--pg,var(--accent));margin:0;vertical-align:0}
 /* Fortschritt (v271): Zeile mit Name, kleiner Kurve (Strich in der Mitte = Anfang) und Wert mit Veränderung darunter */
@@ -781,6 +781,7 @@ span.fa-t{cursor:default}
 .wp-p{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--pc);vertical-align:1px}
 .fa-x small .ncl{display:inline-flex;margin-right:5px;color:var(--at);vertical-align:-1px} .fa-x small .ncl svg{width:11px;height:11px}
 .wp-e.z .fa-x span{color:var(--muted);text-decoration:line-through}
+.wp-e .fa-t:focus{color:var(--at);outline-offset:-3px;border-radius:12px}
 .wp-z{flex:none;margin-right:12px}
 .wp-sp{margin:-6px 0 0;text-align:center}
 .wp-st{padding-bottom:0}
@@ -7319,7 +7320,7 @@ function heuteNaechstes() {
     z.push('<button type="button" class="kv kv-go hn-z" data-h="termin" ' + kalAttr(te) + '><span><i class="dot" style="background:' + kalF(te) + '"></i><span class="hn-t">' + hm(te.s) + ' ' + esc(te.t || 'Ohne Titel') + '</span></span><b><small>' + wann + '</small>' + CHEV(1) + '</b></button>'); }
   const mo = wpMo(), erl = wpErl(mo), auf = wpListe(mo).filter(x => !x.z && !erl[x.id]).sort((a, b) => { const g = x => x.t === tk ? 0 : x.t < tk ? 1 : 2; return g(a) - g(b) || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0) || a.o - b.o; })[0];
   if (auf) { const wann = auf.t === tk ? 'heute' : auf.t < tk ? 'seit ' + DAYS[wd(parseKey(auf.t))] : DAYS[wd(parseKey(auf.t))];
-    z.push('<button type="button" class="kv kv-go hn-z" data-h="zuwoche"><span><i class="dot wp-p c-' + WP_FARBE(auf.b) + '"></i><span class="hn-t">' + (auf.b ? WP_NAME[auf.b] + ': ' : '') + esc(auf.x) + '</span></span><b><small>' + wann + '</small>' + CHEV(1) + '</b></button>'); }
+    z.push('<button type="button" class="kv kv-go hn-z" data-h="zuwoche" data-id="' + esc(auf.id) + '"><span><i class="dot wp-p c-' + WP_FARBE(auf.b) + '"></i><span class="hn-t">' + (auf.b ? WP_NAME[auf.b] + ': ' : '') + esc(auf.x) + '</span></span><b><small>' + wann + '</small>' + CHEV(1) + '</b></button>'); }
   return z.length ? '<div class="card a-liste hn">' + z.join('') + '</div>' : '';
 }
 function renderHome() {
@@ -7675,7 +7676,15 @@ $('#v-heute').addEventListener('click', e => {
   if (a === 'mode') { hMode = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'recap') { try { localStorage.setItem('takt.recap', v); } catch (err) {} hMode = 'month'; hMonth = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'erh') { gSub = 'nacht'; nTag = todayKey(); show('gewicht', true); }
-  else if (a === 'zuwoche') { rSub = 'woche'; wpSicht = ''; show('routinen', true); }   // Nächste Aufgabe auf Heute (v271)
+  else if (a === 'zuwoche') {
+    rSub = 'woche'; wpSicht = ''; show('routinen', true);
+    const ziel = $('#n-main [data-wp="auf"][data-id="' + CSS.escape(t.dataset.id) + '"]');
+    if (ziel) {
+      if (ziel.getBoundingClientRect().bottom > $('.tabs').getBoundingClientRect().top) ziel.scrollIntoView({ block: 'center' });
+      ziel.focus({ preventScroll: true });
+      if (!ruhig()) ziel.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+    }
+  }
   else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);

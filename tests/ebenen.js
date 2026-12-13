@@ -81,6 +81,8 @@ lauf(async () => {
     await page.click('#n-main [data-m="prev"]');
     await bereich(page, 'heute'); await page.click('#v-heute [data-h="zuwoche"]');
     P.enthaelt('Nächste Aufgabe führt auch nach dem Zurückblättern in die richtige Woche', await text(page, '#n-main'), ['Diese Woche', 'Mails']);
+    P.ok('Die angetippte Aufgabe hat den Fokus im Wochenplan', await page.evaluate(() => document.activeElement.matches('#n-main [data-wp="auf"][data-id="a2"]')));
+    P.ok('Die nächste Aufgabe ist oberhalb der Leiste sichtbar', await page.evaluate(() => document.activeElement.getBoundingClientRect().bottom <= document.querySelector('.tabs').getBoundingClientRect().top));
     P.ok('keine Fehler', fehler.length === 0, fehler.join(' | '));
     await browser.close();
   }
