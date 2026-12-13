@@ -715,13 +715,16 @@ body.bearb .view .blk .blk,body.bearb .view .blk .bb-x{pointer-events:auto}
 .blk.zieht{z-index:6;opacity:.92}
 /* seine Wahl B (10.12.): rotes „–“ oben rechts, jeder Block gestrichelt umrandet */
 body.bearb .view .blk:not(.nw){outline:1.5px dashed var(--mid);outline-offset:2px;border-radius:16px}
-.bb-x{position:absolute;top:-9px;right:-9px;z-index:7;width:22px;height:22px;border-radius:50%;background:var(--danger);box-shadow:var(--rand-s);display:grid;place-items:center;cursor:pointer}
+.bb-x{position:absolute;top:-9px;right:-9px;z-index:4;width:22px;height:22px;border-radius:50%;background:var(--danger);box-shadow:var(--rand-s);display:grid;place-items:center;cursor:pointer}
 .bb-x::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--bg)}
 body.bearb .nw{padding-left:34px}
 .nw > .bb-x{top:50%;margin-top:-12px;left:0;right:auto}
 body.bearb .view .ovs.blk{padding-top:26px}   /* Platz für das „–“ der ganzen Übersicht über dem der ersten Karte */
-#bb-bar{position:fixed;z-index:40;right:12px;top:calc(env(safe-area-inset-top) + 8px);display:flex;align-items:center;gap:12px;padding:5px 5px 5px 14px;border-radius:22px;background:var(--surface);box-shadow:var(--rand-a);font-size:14px;font-weight:600;white-space:nowrap}
+#bb-bar{position:fixed;z-index:40;right:12px;top:calc(env(safe-area-inset-top) + 8px);display:flex;align-items:center;gap:12px;padding:5px 5px 5px 14px;border-radius:22px;background:var(--schild);box-shadow:var(--rand-a);font-size:14px;font-weight:600;white-space:nowrap}
 #bb-bar[hidden]{display:none}
+/* v287: Beim Anpassen lag der kleine Titel (gescrollt) unter der Leiste „Seite anpassen“, bei 320 px auch der große; das „–“ lag über Kopf und Leiste unten (z 7, jetzt 4); die Leiste deckt */
+body.bearb .top.klein .mark{visibility:hidden}
+@media (max-width:360px){body.bearb .top .mark{visibility:hidden}}
 #bb-bar button{border:0;border-radius:16px;padding:7px 14px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700}
 .bb-weg .entries{margin:0}
 .ph-g0{fill:var(--ph0)} .ph-g1{fill:var(--ph1)} .ph-g2{fill:var(--ph2)} .ph-g3{fill:var(--ph3)}
