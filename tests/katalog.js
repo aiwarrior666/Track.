@@ -182,6 +182,11 @@ lauf(async () => {
   P.ok('unter 30 ms je Tastendruck (gemessen: ' + ms.toFixed(1) + ' ms)', ms < 30);
   await p.fill('#uw-q', 'xyzq');
   P.ok('nichts gefunden: Hinweis und „neu anlegen“', (await text(p, '#uw-list .uw-leer')) === 'Nichts gefunden.' && (await text(p, '#uw-list [data-uw="neu"]')).includes('xyzq'));
+  /* Prüfer N2 Runde 2: Die Zeile „„…“ neu anlegen“ wird nie mit … abgeschnitten (sie bricht um), auch bei 320 px und langem Suchtext */
+  await p.setViewportSize({ width: 320, height: 700 }); await p.fill('#uw-q', 'Bulgarian Split Squat Kurzhanteln xyzq'); await p.waitForTimeout(80);
+  const neuZ = await p.evaluate(() => { const s = document.querySelector('#uw-list [data-uw="neu"] .l>span'), b = s.closest('button'); return { ganz: s.scrollWidth <= s.clientWidth + 1, umbruch: getComputedStyle(s).whiteSpace !== 'nowrap', passt: b.scrollWidth <= b.clientWidth + 1, zeilen: Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight || '20')) }; });
+  P.ok('„neu anlegen“ bei 320 px mit langem Text: ganz lesbar, bricht um statt …, nichts läuft über', neuZ.ganz && neuZ.umbruch && neuZ.passt, JSON.stringify(neuZ));
+  await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(80);
   /* Muskel als Filter, „Gerät“ als zweite Reihe */
   await p.fill('#uw-q', ''); await p.click('#uw-f [data-v="schultern"]');
   const schulter = await reihe();

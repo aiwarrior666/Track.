@@ -291,8 +291,8 @@ dialog{overscroll-behavior:contain}
 .uw-gb.an{color:var(--at)}
 #uw-list{display:flex;flex-direction:column;gap:10px}
 #uw-list .sec{margin:6px 2px -2px}
-/* Zeilen zweizeilig (N2, seine Wahl C): oben der Name, darunter leise „Hauptmuskel · Gerät“; beide einzeilig mit …, damit auch 320 px nicht umbricht */
-.entries.uw-l .l>span,.entries.uw-l .l>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Zeilen zweizeilig (N2, seine Wahl C): oben der Name, darunter leise „Hauptmuskel · Gerät“; beide einzeilig mit …, damit auch 320 px nicht umbricht; die Zeile „neu anlegen“ ausgenommen */
+.entries.uw-l .two:not(.act) .l>span,.entries.uw-l .l>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* nicht die Zeile „„…“ neu anlegen“ (actRow): die bricht um, damit „anlegen“ lesbar bleibt */
 .entries.uw-l .l>small{font-size:12px;margin-top:1px}
 .uw-mehr .l>span{color:var(--at)}
 .uw-hk{flex:none;width:16px;height:16px;color:var(--at)}
