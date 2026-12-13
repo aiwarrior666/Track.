@@ -45,6 +45,20 @@ lauf(async () => {
   const schief = path.join(path.dirname(datei), 'schief.json'); fs.writeFileSync(schief, JSON.stringify({ app: 'takt', v: 1, exported: 'gestern', W: { entries: { '2025-03-01': 77 } } }));
   await B.page.setInputFiles('#bk-file', schief); await B.page.waitForTimeout(400);
   P.ok('Datei mit unlesbarem Datum: eingelesen, Meldung ohne Stand', (await gespeichert(B.page)).W.entries['2025-03-01'] === 77 && (await text(B.page, '#bk-msg')).startsWith('Sicherung eingelesen. Was in der Datei steht'), await text(B.page, '#bk-msg'));
+  // Eine Buchung behält beim Wechsel des Jahres ihre Kennung. Beide Sicherungsstände müssen einzeln gelten.
+  const alt = { app: 'takt', MY: { 2023: { tx: { probe: { d: '2023-12-31', a: 1299 }, bleibt: { d: '2023-11-05', a: 650 } } } } };
+  const neu = { app: 'takt', MY: { 2023: { tx: { probe: null, bleibt: null } }, 2024: { tx: { probe: { d: '2024-01-01', a: 1301 } } } } };
+  const einlesen = async d => {
+    await B.page.setInputFiles('#bk-file', { name: 'probe.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(d)) });
+    await B.page.waitForTimeout(200);
+  };
+  await einlesen(alt); await einlesen(neu);
+  let jahre = (await gespeichert(B.page)).MY;
+  P.ok('Verschobene Buchung nach dem Einlesen nur im neuen Jahr', jahre[2023].tx.probe === null && jahre[2024].tx.probe.a === 1301);
+  P.ok('Eine Löschung ohne Verschiebung entfernt keine lokale Buchung', jahre[2023].tx.bleibt.a === 650);
+  await einlesen(alt); await B.page.reload();
+  jahre = (await gespeichert(B.page)).MY;
+  P.ok('Ältere Sicherung zurückgeholt: nur der alte Betrag im alten Jahr', jahre[2023].tx.probe.a === 1299 && jahre[2024].tx.probe === null);
   await B.browser.close();
 
   /* Speichern scheitert (v166; nachgestellt: der Speicher nimmt takt.v1 nicht mehr an, wie bei vollem Speicher): Der Eintrag steht da, ein Hinweis sagt, dass er nicht gespeichert ist */

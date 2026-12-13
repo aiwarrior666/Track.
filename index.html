@@ -7735,7 +7735,22 @@ function importData(d) {
   const w = stripNull(normW(d.W)); if (W.goal != null) { delete w.goal; delete w.goalFrom; }
   patchW(w);
   mfdoc.patch(stripNull(normMF(d.MF)));
-  if (d.MY && typeof d.MY === 'object') for (const y in d.MY) if (/^\d{4}$/.test(y)) mdoc(y).patch(stripNull(normMY(d.MY[y])));
+  if (d.MY && typeof d.MY === 'object') {
+    const jahre = {};
+    for (const y in d.MY) if (/^\d{4}$/.test(y)) jahre[y] = stripNull(normMY(d.MY[y]));
+    /* Beim Jahreswechsel bleibt am alten Ort ein null. Nur mit diesem Beleg für eine Verschiebung
+       ersetzt die Buchung der Sicherung auch den Stand im anderen Jahr. */
+    for (const y of Object.keys(jahre)) for (const id in jahre[y].tx) {
+      const alt = findTx(id);
+      if (!alt || alt.y === y || jahre[y].tx[id].d.slice(0, 4) !== y) continue;
+      const quelle = d.MY[alt.y];
+      if ((MY[y] && MY[y].tx[id] === null) || (quelle && quelle.tx && quelle.tx[id] === null)) {
+        if (!jahre[alt.y]) jahre[alt.y] = { tx: {} };
+        jahre[alt.y].tx[id] = null;
+      }
+    }
+    for (const y in jahre) mdoc(y).patch(jahre[y]);
+  }
   /* Läufe (Audit 5.12.): Nach einer neuen Installation holt die App die Läufe der letzten 30 Tage frisch aus Health, unter neuer Kennung. Kannte die Sicherung diesen Health-Lauf
      (hk) und hat ihn nicht unter derselben Kennung, gilt ihre Fassung (mit Art, geändert oder gelöscht): Der frisch geholte geht weg, sonst stünde er doppelt da. */
   const tt = stripNull(normT(d.T)), dr = d.T && d.T.runs && typeof d.T.runs === 'object' ? d.T.runs : {};
