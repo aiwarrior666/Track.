@@ -47,14 +47,14 @@ const P1 = [
   'beinheben_liegend=Beinheben im Liegen;toes_to_bar=Toes to Bar;bauchroller=Bauchroller;unterarmstuetz=Unterarmstütz;seitstuetz=Seitstütz;hollow_hold=Hollow Hold;dead_bug=Dead Bug;russian_twist=Russian Twist',
   'pallof=Pallof Press;holzhacker=Holzhacker Kabel;seitbeugen_kh=Seitbeugen Kurzhantel;rotation_maschine=Rotationsmaschine;landmine_rotation=Landmine Rotation'
 ].join(';').split(';').map(x => x.split('='));
-/* Bausteine des Generators (P4) und die Geräte je Ort: Studio alles, Zuhause Kurzhantel, Körper und Band, Körper nur Körper und Band */
+/* Bausteine des Generators (P4) und die Geräte je Ort: Studio alles, Zuhause Kurzhantel, Körper und Band (auch ohne Band), Körper nur Körper und Band */
 const BAUSTEINE = { kniebeuge: k => k.mu === 'kniebeuge', druecken_horizontal: k => k.mu === 'druecken_horizontal', ziehen_vertikal: k => k.mu === 'ziehen_vertikal', hueftbeuge: k => k.mu === 'hueftbeuge',
   isolation_schulter_seite: k => k.mu === 'isolation_schulter_seite', isolation_trizeps: k => k.mu === 'isolation_trizeps',
   druecken_schraeg_vertikal: k => k.mu === 'druecken_vertikal' || (k.mu === 'druecken_horizontal' && k.m.includes('schulter_vorne')),
   ziehen_horizontal: k => k.mu === 'ziehen_horizontal', ausfallschritt: k => k.mu === 'ausfallschritt', isolation_beinbeuger: k => k.mu === 'isolation_beinbeuger', isolation_bizeps: k => k.mu === 'isolation_bizeps',
   hip_thrust: k => k.mu === 'hueftbeuge' && k.m[0] === 'gesaess', isolation_schulter_hinten: k => k.mu === 'isolation_schulter_hinten', isolation_waden: k => k.mu === 'isolation_waden',
   isolation_quadrizeps: k => k.mu === 'isolation_quadrizeps', rumpf: k => k.mu === 'rumpf' };
-const ORTE = { Studio: null, Zuhause: ['kurzhantel', 'koerper', 'band'], 'Körper': ['koerper', 'band'] };
+const ORTE = { Studio: null, Zuhause: ['kurzhantel', 'koerper', 'band'], 'Zuhause ohne Band': ['kurzhantel', 'koerper'], 'Körper': ['koerper', 'band'] };   // ohne Band: Runde 1 (sonst trugen Band-Übungen die Bausteine)
 const KMU = { dh: 'druecken_horizontal', dv: 'druecken_vertikal', zh: 'ziehen_horizontal', zv: 'ziehen_vertikal', kb: 'kniebeuge', hb: 'hueftbeuge', as: 'ausfallschritt', r: 'rumpf', t: 'tragen' };
 
 /* Seine Übungen und Einheiten, dazu drei selbst getippte Namen (eine mit gespeicherter Gruppe), ein fester Schritt am Latzug und zwölf Einheiten im Wechsel A, Extremitäten, B.
@@ -94,12 +94,18 @@ lauf(async () => {
   P.ok('Namen höchstens 39 Zeichen, Hinweise höchstens 75', L.every(f => f[1].length <= 39 && f[10].length <= 75), L.filter(f => f[1].length > 39 || f[10].length > 75).map(f => f[0]).join(' '));
   P.ok('seine 15 Übungen stehen wörtlich darin', SEINE.length === 15 && SEINE.every(n => L.some(f => f[1] === n)), SEINE.filter(n => !L.some(f => f[1] === n)).join(', '));
 
-  /* Abnahme P2: Menge ohne Füllmasse. Der Bauplan nannte 550 (Ziel 600–700); ehrlich aufgezählt sind es 524 übliche Übungen (Notiz in PROGRESS.md, „Für morgen“) */
+  /* Abnahme P2: Menge ohne Füllmasse. Der Bauplan nannte 550 (Ziel 600–700). Runde 1: zwei doppelte Zeilen gestrichen (gleiche Übung unter zweitem Namen), dazu, was wirklich
+     fehlte (Thruster, Nackendrücken, Latzug zum Nacken, Bergsteiger u. a.): 535. Was es darüber hinaus gäbe, ist Füllmasse: Griff um Griff (Latzug V-Griff neben „eng“), Marken
+     (Hammer Strength), Methoden (21er), Olympia, Cardio, Muskeln außerhalb der 18. Notiz in PROGRESS.md, „Für morgen“ */
   const KL = L.map(f => { const m = f[3].split(',').filter(Boolean); return { id: f[0], n: f[1], m, m2: f[4].split(',').filter(Boolean), ger: f[6], art: f[7], mk: f[8], mu: f[8] === 'i' ? 'isolation_' + m[0] : KMU[f[8]],
-    sek: flags(f).includes('sek'), top: flags(f).includes('top'), heim: flags(f).includes('heim'), alt: (wert(f, 'alt') || '').split(',').filter(Boolean) }; }), KB = {};
+    sek: flags(f).includes('sek'), top: flags(f).includes('top'), heim: flags(f).includes('heim'), bw: flags(f).includes('bw'), alt: (wert(f, 'alt') || '').split(',').filter(Boolean) }; }), KB = {};
   KL.forEach(k => { KB[k.id] = k; });
   const sichtbar = KL.filter(k => !k.sek);
-  P.ok('P2: mindestens 520 Einträge (gezählt: ' + KL.length + ', davon ' + sichtbar.length + ' in „Übung wählen“)', KL.length >= 520);
+  P.ok('P2: mindestens 530 Einträge (gezählt: ' + KL.length + ', davon ' + sichtbar.length + ' in „Übung wählen“)', KL.length >= 530);
+  /* Runde 1: keine Übung zweimal unter anderem Namen (Split Squats Multipresse = Ausfallschritte Multipresse): Jeder englische Name, auch jedes Suchwort nach Komma, nur einmal */
+  const enAlle = {}; L.forEach(f => f[2].split(',').map(s => s.trim().toLowerCase()).filter(Boolean).forEach(e => { (enAlle[e] = enAlle[e] || []).push(f[0]); }));
+  const enDoppelt = Object.keys(enAlle).filter(e => enAlle[e].length > 1);
+  P.ok('P2: jeder englische Name nur einmal (keine Übung doppelt)', !enDoppelt.length, enDoppelt.map(e => e + ': ' + enAlle[e].join(' ')).join(' · '));
   const p1Weg = P1.filter(([id, n]) => !KB[id] || KB[id].n !== n);
   P.ok('P2: alle 213 Kennungen aus P1 da, jede mit gleichem Namen', P1.length === 213 && !p1Weg.length, p1Weg.map(x => x.join('=')).join(' '));
   const jeMuskel = MUSKELN.map(q => [q, sichtbar.filter(k => k.m[0] === q).length]).filter(x => x[1] < 10);
@@ -117,10 +123,17 @@ lauf(async () => {
   const PFLICHT = { druecken_horizontal: k => hat(k, ['brust', 'trizeps']), druecken_vertikal: k => hat(k, ['schulter_vorne']), ziehen_vertikal: k => hat(k, ['lat']), ziehen_horizontal: k => hat(k, ['ruecken_oben', 'lat']),
     kniebeuge: k => k.m.concat(k.m2).includes('quadrizeps') && hat(k, ['quadrizeps', 'gesaess', 'adduktoren']), hueftbeuge: k => hat(k, ['gesaess', 'beinbeuger', 'unterer_ruecken']),
     ausfallschritt: k => hat(k, ['quadrizeps', 'gesaess', 'adduktoren']), rumpf: k => k.m.concat(k.m2).includes('bauch') };
-  const unplausibel = KL.filter(k => (PFLICHT[k.mu] && !PFLICHT[k.mu](k)) || (k.mk === 'i' && k.m.length !== 1) || k.m.some(q => k.m2.includes(q)));
+  const unplausibel = KL.filter(k => (PFLICHT[k.mu] && !PFLICHT[k.mu](k)) || ((k.mk === 'i' || k.art === 'i') && k.m.length !== 1) || k.m.some(q => k.m2.includes(q)));   // Isolation nach Art oder Muster (Runde 1: Hyperextensions)
   P.ok('P2: Pflicht-Hauptmuskeln je Muster, Isolation mit genau einem Hauptmuskel, kein Muskel doppelt', !unplausibel.length, unplausibel.map(k => k.id + ':' + k.mu + ':' + k.m).join(' '));
   const altSek = KL.filter(k => !k.sek && !P1.some(x => x[0] === k.id) && k.alt.some(a => KB[a] && KB[a].sek));
   P.ok('P2: neue Übungen mit Wiederholungen haben keine Zeitübung als Ersatz', !altSek.length, altSek.map(k => k.id).join(' '));
+  /* Runde 1: Ersatz der neuen Zeilen je Gerät höchstens einmal (ist eines besetzt, hilft dasselbe nicht); Körpergewicht darf mehrfach. Bauch, Unterarm, Nacken und Zeitübungen
+     sind von Hand gesetzt (dort unterscheiden die Muskeln nicht) */
+  const gerDoppelt = KL.filter(k => !P1.some(x => x[0] === k.id) && !k.sek && !['bauch', 'unterarm', 'nacken'].includes(k.m[0])).filter(k => { const g = k.alt.map(a => KB[a] && KB[a].ger).filter(x => x !== 'koerper'); return new Set(g).size !== g.length; });
+  P.ok('P2: Ersatz der neuen Zeilen je Gerät höchstens einmal (außer Körpergewicht)', !gerDoppelt.length, gerDoppelt.map(k => k.id + ':' + k.alt.map(a => KB[a].ger).join(',')).join(' '));
+  /* Runde 1: bw (eigener Körper zählt ins 1RM) einheitlich: jede Körpergewicht-Übung, die den ganzen Körper bewegt (drücken, ziehen, Kniebeuge, Ausfallschritt), außer an der Wand, kniend, Dips an der Bank */
+  const bwFehlt = KL.filter(k => k.ger === 'koerper' && ['dh', 'dv', 'zh', 'zv', 'kb', 'as'].includes(k.mk) && !k.bw && !['liegestuetze_wand', 'liegestuetze_kniend', 'dips_bank'].includes(k.id));
+  P.ok('P2: bw an jeder Körpergewicht-Übung, die den ganzen Körper bewegt', !bwFehlt.length, bwFehlt.map(k => k.id).join(' '));
   P.ok('P2: Kennungen höchstens 24 Zeichen, beginnen mit einem Buchstaben', KL.every(k => /^[a-z][a-z0-9_]{1,23}$/.test(k.id)), KL.filter(k => !/^[a-z][a-z0-9_]{1,23}$/.test(k.id)).map(k => k.id).join(' '));
 
   /* 2. Übung wählen im Blatt „Einheit im Plan“ */
@@ -391,6 +404,20 @@ lauf(async () => {
   const msCurl = await p.evaluate(() => { const q = document.querySelector('#uw-q'); let max = 0; ['c', 'cu', 'cur', 'curl'].forEach(v => { const t = performance.now(); q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); max = Math.max(max, performance.now() - t); }); return max; });
   const rCurl = await reihe();
   P.ok('„curl“ bei ' + KL.length + ' Einträgen unter 30 ms je Tastendruck (gemessen: ' + msCurl.toFixed(1) + ' ms), 40 Zeilen und „Weitere“', msCurl < 30 && rCurl.length >= 40 && !!(await p.$('#uw-list [data-uw="mehr"]')), rCurl.length + '');
+  /* Runde 1: deutscher Treffer vor nur englischem (Beinbeugen heißt englisch Leg Curl): im Katalog alle Kern-Curls vor den Beinbeugern */
+  const kCurl = await katC(), iBein = kCurl.findIndex(c => /^Beinbeugen/.test(KB[c].n)), kernCurl = c => KB[c].top && !KB[c].heim && /curl/i.test(KB[c].n);
+  P.ok('„curl“: Kern-Curls vor Beinbeugen (deutscher Name vor englischem)', iBein > 0 && kCurl.slice(0, iBein).every(kernCurl) && !kCurl.slice(iBein).some(kernCurl), kCurl.slice(0, 8).map(c => KB[c].n).join(' · '));
+  const deVorn = [];
+  for (const q of ['squat', 'press']) {
+    await p.fill('#uw-q', q); await p.waitForTimeout(40);
+    const kc = await katC(), kern = kc.filter(c => KB[c].top && !KB[c].heim), de = c => KB[c].n.toLowerCase().includes(q), i = kern.findIndex(c => !de(c));
+    if (kern.slice(0, kc.length).some((c, j) => kc[j] !== c) || i < 1 || kern.slice(i).some(de)) deVorn.push(q + ': ' + kern.map(c => KB[c].n).join(' · '));
+  }
+  P.ok('„squat“, „press“: Kernübungen mit dem Wort im deutschen Namen vor denen, die nur englisch passen (Goblet Squat vor Bulgarische Kniebeuge)', !deVorn.length, deVorn.join(' / '));
+  const sucheErst = async q => { await p.fill('#uw-q', q); await p.waitForTimeout(40); return (await reihe())[0] || ''; };
+  const neuSuche = [['crossover', 'Fliegende Kabel'], ['thruster', 'Thruster Kurzhantel'], ['nackendrücken', 'Nackendrücken Langhantel'], ['bergsteiger', 'Bergsteiger'], ['french press', 'Stirndrücken SZ'], ['latzug nacken', 'Latzug zum Nacken']], neuFalsch = [];
+  for (const [q, n] of neuSuche) { const r = await sucheErst(q); if (r !== n) neuFalsch.push(q + ' → ' + r); }
+  P.ok('Runde 1: „crossover“, „thruster“, „nackendrücken“, „bergsteiger“, „french press“ finden die Übung zuerst', !neuFalsch.length, neuFalsch.join(' · '));
   await p.fill('#uw-q', ''); await p.click('#uw-f [data-v="ruecken"]');
   const rRue = await katC();
   P.ok('Filter „Rücken“: Kernübungen fürs Studio zuerst, dann A–Z (die für zu Hause ohne Vorrang)', rRue.findIndex(c => !(KB[c].top && !KB[c].heim)) >= 5 && rRue.slice(rRue.findIndex(c => !(KB[c].top && !KB[c].heim))).every(c => !(KB[c].top && !KB[c].heim)), rRue.slice(0, 12).join(' '));
