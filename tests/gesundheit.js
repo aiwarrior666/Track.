@@ -274,7 +274,7 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* v284 (sein Ja): VO2max unter Training → Fortschritt. Große Zahl = letzte Messung der Uhr, „Bester Wert“ = beste echte Messung, Kurve geglättet mit den Messungen als Punkte */
+  /* v284 (sein Ja): VO2max unter Training → Fortschritt. Große Zahl = letzte Messung der Uhr, „Bester Wert“ = beste echte Messung, Linie durch die echten Messungen, Punkt am Ende (v285) */
   {
     const vo = { '2026-09-10': 45.2, '2026-10-01': 47.9, '2026-10-20': 45.6, '2026-11-05': 46.4, '2026-11-20': 46.9, '2026-12-01': 47.1, '2026-12-08': 46.3 };
     const d = daten({}); d.T.vo = vo;
@@ -287,13 +287,9 @@ lauf(async () => {
     gleich('Blatt VO2max: große Zahl = letzte Messung', await text(page, '#an-body .hero .num'), '46,3');
     p.ok('… „Bester Wert 47,9“ (beste echte Messung am 1.10., kein Schnitt)', /Bester Wert 47,9 .*1\. Okt/.test(await text(page, '#an-body .a-liste')), await text(page, '#an-body .a-liste'));
     p.ok('… „Beginn 45,2“ und „seit 10. September 2026“ mit +1,1', /Beginn 45,2/.test(await text(page, '#an-body .a-liste')) && /\+1,1 seit 10\. September 2026/.test(await text(page, '#an-body .hero .sub')), await text(page, '#an-body .hero .sub'));
-    const g = await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'), pts = [...svg.querySelectorAll('.f-mp circle')], l = svg.querySelector('.g-trend');
-      const pk = JSON.parse(svg.dataset.pts || '[]').length; return { punkte: pts.length, linie: !!l, ablesen: pk, glatt: Math.max(...pts.map(c => +c.getAttribute('cy'))) - Math.min(...pts.map(c => +c.getAttribute('cy'))) }; });
-    p.ok('… sieben Messpunkte, eine Linie, Ablesen auf den Messungen', g.punkte === 7 && g.linie && g.ablesen === 7, JSON.stringify(g));
-    p.ok('… der Punkt am Ende sitzt auf der letzten Messung (= große Zahl), nicht am Ende der geglätteten Kurve', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'), c = [...svg.querySelectorAll('.f-mp circle')].pop(), m = /M(-?[\d.]+) (-?[\d.]+)/.exec(svg.querySelector('.g-end').getAttribute('d'));
-      return !!m && Math.abs(+m[1] - +c.getAttribute('cx')) < 0.2 && Math.abs(+m[2] - +c.getAttribute('cy')) < 0.2; }));
-    p.ok('… die Kurve ist geglättet: sie schwankt weniger als die Messpunkte', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'), cy = [...svg.querySelectorAll('.f-mp circle')].map(c => +c.getAttribute('cy'));
-      const ys = svg.querySelector('.g-trend').getAttribute('d').match(/-?[\d.]+/g).map(Number).filter((v, i) => i % 2 === 1); return Math.max(...ys) - Math.min(...ys) < Math.max(...cy) - Math.min(...cy); }));
+    p.ok('v285: keine Messpunkte neben der Linie, Ablesen auf allen sieben Messungen', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'); return !svg.querySelector('.f-mp') && JSON.parse(svg.dataset.pts || '[]').length === 7; }));
+    p.ok('v285: der Punkt am Ende sitzt am Ende der Linie (= letzte Messung, große Zahl)', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'), d = svg.querySelector('.g-trend').getAttribute('d').trim(), e = /M(-?[\d.]+) (-?[\d.]+)/.exec(svg.querySelector('.g-end').getAttribute('d')), z = /(-?[\d.]+)[ ,](-?[\d.]+)$/.exec(d);
+      return !!e && !!z && Math.abs(+e[1] - +z[1]) < 0.2 && Math.abs(+e[2] - +z[2]) < 0.2; }));
     gleich('Alter und Server rechnen weiter wie bisher: track-koerper nennt die letzte Messung', (await gespeichert(page)).T.vo, vo);
     gleich('keine Fehler', fehler, []);
     await browser.close();

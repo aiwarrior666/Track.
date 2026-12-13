@@ -117,5 +117,20 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+  /* v285: Fortschritt zeigt das Alterungstempo statt des Alters, je volle Woche (Mo–So); die Zahl ändert sich erst montags */
+  {
+    /* die letzten 20 Tage weniger Schlaf und Schritte: Tempo über 1x, und es ändert sich von Tag zu Tag */
+    const t = tage(i => i < 20 ? { sc: 4000, sl: 330 } : {}), wert = async uhr => { const { browser, page, fehler } = await oeffnen({ uhr, skript: huelle, daten: daten(t, { geb: '2001-03-15', sex: 'm' }) });
+      await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(150);
+      const r = await page.evaluate(() => { const b = document.querySelector('#v-training [data-t="feb"][data-v="al"]'); return b ? { n: b.querySelector('span').textContent, z: b.querySelector('b').firstChild.textContent.trim(), alt: !!document.querySelector('#v-training').innerText.match(/Biologisches Alter/) } : null; });
+      await browser.close(); return Object.assign({ fehler }, r); };
+    const mi = await wert(new Date(2026, 11, 9, 20, 0)), so = await wert(new Date(2026, 11, 13, 20, 0)), mo = await wert(new Date(2026, 11, 14, 20, 0));
+    gleich('Fortschritt: Zeile heißt „Alterungstempo“, „Biologisches Alter“ steht dort nicht mehr', [mi.n, mi.alt], ['Alterungstempo', false]);
+    p.ok('… Wert mit „x“ (wie unter Gesundheit → Alter)', /^−?\d+,\d+x$/.test(mi.z), mi.z);
+    gleich('… Mittwoch und Sonntag derselben Woche: dieselbe Zahl (letzte volle Woche)', so.z, mi.z);
+    p.ok('… Montag: die neue Woche zählt (Zahl anders, weil die schlechten Tage weiterlaufen)', mo.z !== so.z, mi.z + ' / ' + so.z + ' / ' + mo.z);
+    gleich('keine Fehler', [].concat(mi.fehler, so.fehler, mo.fehler), []);
+  }
+
   p.ende();
 });

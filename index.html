@@ -517,6 +517,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-sq{margin-top:22px}
 .a-sq .kv>span:first-child{color:var(--muted)}
 #an-body .hero .date:empty{display:none}   /* v278: im Blatt einer Ebene sagt der Titel oben, was es ist */
+#an-body .hero+.entries{margin-top:18px}   /* v285 (sein Bildschirmfoto „verbuggt“): Einnahmen und Fixkosten klebten an der großen Zahl */
+#an-body .fuss{margin-top:16px}   /* v285: Fuß der Ebenen in Finanzen schnitt die Unterkante der Liste ab (−8 px), jetzt mit Luft darunter */
 .fig-go{font:inherit;color:inherit;text-align:left;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fig-go span svg{width:9px;height:9px;margin-left:3px;vertical-align:0;opacity:.7}
 .k-null{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
@@ -531,7 +533,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Fortschritt (v271): Zeile mit Name, kleiner Kurve (Strich in der Mitte = Anfang) und Wert mit Veränderung darunter */
 .f-zeit{color:var(--muted);font-size:13px;margin:16px 4px 8px}
 .f-liste{margin-top:0}
-.f-mp circle{fill:var(--amb-c);opacity:.5}   /* v284: echte Messungen der Uhr unter der geglätteten VO2max-Kurve */
 .f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 64px 106px;align-items:center;gap:0 12px}   /* feste Spalte: alle Kurven beginnen an derselben Stelle (sein Wort) */
 .f-liste .kv.f-z>span:first-child{color:var(--ink)}
 .f-liste .kv.f-z b{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:end;gap:1px 8px}
@@ -2204,7 +2205,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v284</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v285</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3955,23 +3956,21 @@ $('#t-ov').addEventListener('click', e => {
 const FT_TAGE = 91;
 let fEb = '';   // zweite Ebene: Kennung des Werts, leer = Liste
 const fGlatt = (l, n) => l.map((p, i) => { const a = l.slice(Math.max(0, i - n + 1), i + 1); return { d: p.d, v: a.reduce((s, q) => s + q.v, 0) / a.length }; });
-/* Mittel um jeden Wert ohne Nachlauf (v284, VO2max): alle Messungen in ± n Tagen, mindestens die zwei davor und danach (misst die Uhr selten, glättet es trotzdem);
-   am Ende nur, was schon war. Ruhiger als 7 Messungen rückwärts, die bei seltenen Messungen Wochen hinterherhinken */
-const fGlattT = (l, n) => { const t = l.map(p => dayNum(p.d)); return l.map((p, i) => { let s = 0, c = 0; for (let j = 0; j < l.length; j++) if (Math.abs(t[j] - t[i]) <= n || Math.abs(j - i) <= 2) { s += l[j].v; c++; } return { d: p.d, v: s / c }; }); };
 const fSigned = (v, n, u) => (Math.abs(v) < Math.pow(10, -n) / 2 ? '' : v > 0 ? '+' : '−') + kg(Math.abs(v), n) + (u || '');
 function fWerte() {
   const kp = T.kp || {}, tage = k => Object.keys(kp).filter(d => kp[d] && typeof kp[d][k] === 'number').sort().map(d => ({ d, v: kp[d][k] }));
   const l = [];
   if (istAn('kraft')) l.push({ k: 'gym', n: 'Kraft', c: 'var(--good)', r: 1, pts: kKraftReihe().map(q => ({ d: q.d, v: 100 + q.v * 100 })), w: v => fSigned(v - 100, 1, ' %'), dv: (a, b) => fSigned(b - a, 1, ' %'), u: '%' });   // v272: Kraft, Veränderung in Prozentpunkten
-  /* VO2max (v284, sein Ja): Zahl, Veränderung und „Bester Wert“ sind echte Messungen der Uhr (roh), in Liste und Blatt gleich gerechnet; nur die Kurven sind geglättet. Das Alter rechnet weiter mit dem Schnitt */
-  { const roh = Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] }));
-    l.push({ k: 'vo', n: 'VO2max', c: 'var(--good)', r: 1, pts: fGlattT(roh, 10), roh, w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) }); }
+  /* VO2max (v285, sein Wort: „hat nicht den Punkt bei der Linie am Ende“): Die Linie läuft durch die echten Messungen der Uhr, Zahl, Veränderung, „Bester Wert“ und der Punkt am Ende
+     sind dieselben Werte (v284 hatte eine geglättete Linie mit Messpunkten darunter, der Punkt am Ende saß neben der Linie). Die Uhr misst selten, die weiche Kurve reicht. Das Alter rechnet weiter mit dem Schnitt */
+  l.push({ k: 'vo', n: 'VO2max', c: 'var(--good)', r: 1, pts: Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] })), w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) });
   if (istAn('cardio')) l.push({ k: 'eff', n: 'Laufeffizienz', c: 'var(--good)', r: 1, pts: fGlatt(tRuns().filter(x => x.eff).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: x.eff })), 3), w: v => kg(v, 2), dv: (a, b) => kPz(b / a - 1) });
   l.push({ k: 'rp', n: 'Ruhepuls', c: 'var(--c-weight)', r: -1, pts: fGlatt(tage('rp'), 7), w: v => kg(v, 0), dv: (a, b) => fSigned(b - a, 0) });
   l.push({ k: 'hv', n: 'HRV', c: 'var(--c-weight)', r: 1, pts: fGlatt(tage('hv'), 7), w: v => kg(v, 0) + ' ms', dv: (a, b) => fSigned(b - a, 0, ' ms') });
-  /* Biologisches Alter: je Woche gerechnet (alRechne über 180 Tage), seit es Daten gibt */
-  if (isKey(E.geb)) { const al = [], tk = todayKey(); for (let i = 52; i >= 0; i--) { const t = keyOf(addDays(parseKey(tk), -7 * i)), a = alRechne(t); if (a) al.push({ d: t, v: a.alter }); }
-    l.push({ k: 'al', n: 'Biologisches Alter', c: 'var(--pf-sport)', r: -1, pts: al, w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1, ' J') }); }
+  /* Alterungstempo statt biologischem Alter (v285, sein Wort: „das Alter als Fortschritt macht keinen Sinn, ich werde ja älter; die Alterungsrate macht mehr Sinn“):
+     je volle Woche ein Wert (alTempo am Sonntag), die Zahl ist die letzte volle Woche und ändert sich nur montags. Unten ist besser (1x = wie die Zeit) */
+  if (isKey(E.geb)) { const tp = [], so = parseKey(alWoche()); for (let i = 52; i >= 0; i--) { const t = keyOf(addDays(so, -7 * i)), v = alTempo(t); if (v != null) tp.push({ d: t, v }); }
+    l.push({ k: 'al', n: 'Alterungstempo', c: 'var(--pf-sport)', r: -1, pts: tp, w: alTx, dv: (a, b) => fSigned(b - a, 1, 'x') }); }
   return l.filter(q => q.pts.length >= 2);
 }
 /* Fenster der letzten 91 Tage, dazu der letzte Wert davor als Anfang (sonst beginnt eine Kurve mit wenigen Werten mitten im Fenster) */
@@ -3987,21 +3986,18 @@ function fortHTML() {
   const l = fWerte();
   if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Hier stehen Gym, VO2max, Laufeffizienz, Ruhepuls, HRV und biologisches Alter nebeneinander, sobald es von jedem zwei Werte gibt.', '');
   return '<p class="f-zeit">Letzte 3 Monate · oben ist besser</p><div class="card a-liste f-liste">' + l.map(q => {
-    const p = fFenster(q.roh ? { pts: q.roh } : q), r = q.roh || q.pts, z = r[r.length - 1].v, gut = p.length >= 2 ? (p[p.length - 1].v - p[0].v) * q.r : 0;
+    const p = fFenster(q), z = q.pts[q.pts.length - 1].v, gut = p.length >= 2 ? (p[p.length - 1].v - p[0].v) * q.r : 0;
     return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + q.w(z) + (p.length >= 2 ? '<small class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
 }
 /* Zweite Ebene: groß der Stand, darunter die Veränderung seit Beginn, die Kurve seit Beginn (randlos, Wert beim Ablesen) */
 function fEbeneHTML() {
   const q = fWerte().find(x => x.k === fEb); if (!q) return '';
-  /* r: die Werte für Zahlen und Ablesen; bei VO2max die echten Messungen (v284), die Kurve bleibt geglättet (p), die Messungen stehen als Punkte darunter */
-  const p = q.pts, r = q.roh || p, a = r[0], z = r[r.length - 1], gut = (z.v - a.v) * q.r, best = r.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), vor = fFenster({ pts: r })[0];
-  const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.concat(r).map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6), f = x => x.toFixed(1);
+  const p = q.pts, a = p[0], z = p[p.length - 1], gut = (z.v - a.v) * q.r, best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), vor = fFenster(q)[0];
+  const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6), f = x => x.toFixed(1);
   const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => 6 + (parseKey(d).getTime() - von) / (bis - von) * (VW - 12), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
-  const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts), rp = q.roh ? r.map(x => [X(x.d), Y(x.v)]) : pts;
-  const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' seit Beginn"' + scrubAttr(r.map((x, i) => [rp[i][0], rp[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
-    '<path class="g-area" d="' + line + ' L' + f(pts[pts.length - 1][0]) + ' ' + VH + ' L' + f(pts[0][0]) + ' ' + VH + ' Z"/>' +
-    (q.roh ? '<g class="f-mp">' + rp.map(x => '<circle cx="' + f(x[0]) + '" cy="' + f(x[1]) + '" r="1.7"/>').join('') + '</g>' : '') +
-    '<path class="g-trend" d="' + line + '"/>' + gEnd(q.roh ? 'M' + f(rp[rp.length - 1][0]) + ' ' + f(rp[rp.length - 1][1]) : line) + '</svg>';   // Punkt am Ende = die große Zahl (bei VO2max die letzte Messung)
+  const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts);
+  const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' seit Beginn"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
+    '<path class="g-area" d="' + line + ' L' + f(pts[pts.length - 1][0]) + ' ' + VH + ' L' + f(pts[0][0]) + ' ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
   return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
     '<div class="a-graph w-graph f-g">' + svg + '</div>' +
     '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (vor && vor.d !== a.d ? aZeile('transparent', 'Vor 3 Monaten', q.w(vor.v)) : '') + aZeile('transparent', 'Beginn', q.w(a.v) + ' <small>' + dRow(a.d) + '</small>') + '</div>';
@@ -9595,6 +9591,10 @@ function alTempo(t) {
   const l2 = alRechne(t, 180, kurz.teile.map(x => x.k)); if (!l2) return null;
   return Math.max(-1, Math.min(3, 1 + (kurz.jahre - l2.jahre) / 0.5));
 }
+/* v285 (sein Wort: „nicht jeden Tag ändern, sondern z. B. jede Woche, wie bei Whoop“): Das Tempo gilt für die letzte volle Woche (Montag bis Sonntag) und steht die ganze
+   folgende Woche gleich; am Montag kommt die neue. So wirft eine schlechte Nacht oder ein Tag ohne Uhr nichts um. Tag = der Sonntag vor heute (am Sonntag selbst der davor) */
+const alWoche = () => { const t = parseKey(todayKey()), w = t.getDay(); return keyOf(addDays(t, -(w === 0 ? 7 : w))); };
+const alTx = v => (v < 0 ? '−' : '') + kg(Math.abs(v)) + 'x';
 
 /* Ansicht „Alter“ unter Gesundheit (v265, sein Wort: „in Gesundheit eigener Abschnitt“). Oben die lebendige Kugel mit dem Track.-Alter, darunter das Tempo,
    dann je Teil sein Wert und seine Jahre (Tipp: Quelle), zuletzt „Wie gerechnet“. Ohne Geburtstag ein Knopf in die Einstellungen. */
@@ -9606,7 +9606,7 @@ function alHTML() {
   if (!isKey(E.geb)) return emptyHTML('gewicht', 'Biologisches Alter', 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Track. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
   const a = alRechne(tk);
   if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', 'Das biologische Alter braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '');
-  const tp = alTempo(tk), jung = a.jahre < 0, d = Math.abs(a.jahre);
+  const tp = alTempo(alWoche()), jung = a.jahre < 0, d = Math.abs(a.jahre);
   return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="Biologisches Alter ' + kg(a.alter) + ', ' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '">' +
       '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>Biologisches Alter</small><span class="al-d">' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '</span></span></button>' +
     (tp == null ? '' : '<div class="card al-tp"><span class="al-tk"><small>Tempo</small><b>' + (tp < 0 ? '−' : '') + kg(Math.abs(tp)) + 'x</b></span>' +
@@ -9626,7 +9626,7 @@ function openAlter(k) {
     : '<p class="note al-q">Für jeden Teil zeigen große Studien, wie stark er das Sterberisiko verändert (Hazard Ratio). Track. vergleicht deinen Schnitt der letzten 180 Tage mit einem typischen Menschen ' +
       'und rechnet das Risiko in Jahre um: Bei Erwachsenen verdoppelt es sich rund alle 8 Jahre (Gompertz-Gesetz), doppeltes Risiko sind also 8 Jahre. Die Summe kommt auf dein echtes Alter (' + kg(a.echt) + ').</p>' +
       '<p class="note al-q">Teile, die dasselbe messen (VO2max, Ruhepuls, Schritte, Training), zählen gedämpft; das ist eine Schätzung. Die Spanne ± ' + kg(a.spanne) + ' Jahre kommt aus den Konfidenzintervallen der Studien.</p>' +
-      '<p class="note al-q">Das Tempo vergleicht die letzten 30 Tage mit den 180: 1x heißt, du alterst wie die Zeit; unter 1x langsamer, unter 0 wirst du jünger.</p>' +
+      '<p class="note al-q">Das Tempo vergleicht die letzten 30 Tage mit den 180, gerechnet für die letzte volle Woche, neu jeden Montag: 1x heißt, du alterst wie die Zeit; unter 1x langsamer, unter 0 wirst du jünger.</p>' +
       '<p class="note al-q">Die Studien beobachten Menschen über Jahre: Sie zeigen Zusammenhänge, keine Garantie. Das biologische Alter ist eine Einschätzung, keine Diagnose.</p>';
   openDlg(aldlg); aldlg.scrollTop = 0;
 }
@@ -9839,7 +9839,7 @@ function svHeute() {
   o.koerper = k;
   /* Track.-Alter (v265): Zahl, Unterschied zum echten Alter, Spanne, Tempo und je Teil Wert und Jahre (180 Tage); ohne Geburtstag oder Daten fehlt es */
   const al = alRechne(tk);
-  if (al) { const tp = alTempo(tk); o.track_alter = Object.assign({ alter: svR(al.alter, 1), echtes_alter: svR(al.echt, 1), jahre: svR(al.jahre, 1), spanne: svR(al.spanne, 1) }, tp != null ? { tempo: svR(tp, 2) } : {},
+  if (al) { const tp = alTempo(alWoche()); o.track_alter = Object.assign({ alter: svR(al.alter, 1), echtes_alter: svR(al.echt, 1), jahre: svR(al.jahre, 1), spanne: svR(al.spanne, 1) }, tp != null ? { tempo: svR(tp, 2) } : {},
     { teile: al.teile.map(t => ({ teil: t.n, wert: svR(t.x, 1), jahre: svR(t.j, 2) })), fehlt: al.fehlt.map(k => AL_TEILE.find(q => q.k === k).n) }); }
   o.verlaeufe = ['track-gym', 'track-laeufe', 'track-koerper', 'track-nacht-JJJJ-MM-TT (je Nacht, Kurven und Phasen)', 'track-sicherung (volle Sicherung mit Finanzen, einmal am Tag; nur auf Zuruf lesen)'];
   return o;
