@@ -325,6 +325,10 @@ dialog{overscroll-behavior:contain}
 .gv-ist{left:0;background:var(--accent)}
 .gv-z{font-family:var(--mono);font-weight:400;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 .gw-t{margin:0 2px}
+/* Warum (P5): ein Satz, ruhig in der Textschrift; Stillstand: die Zeile im Blatt der Übung leise, die Wege als Liste wie im Blatt „Plan“ */
+.wy-t{margin:2px 4px 6px;font-size:16px;line-height:1.45;color:var(--ink)}
+.x-st .two .l>span{color:var(--mid)}
+.st-w .two>b.dim{font-family:var(--mono);font-weight:400;font-size:13.5px}
 /* Muskeln, Gerät, Hinweis aus dem Katalog im Blatt der Übung */
 .card.xk{gap:5px;padding:14px 16px}
 .xk p{margin:0}
@@ -1270,6 +1274,9 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .lx-su{display:flex;align-items:center;gap:5px}
 .prow b small .kette{vertical-align:-2px;margin-right:3px;width:12px;height:12px}
 .lx-e{margin:2px 2px 0;font-size:12.5px;color:var(--muted)}
+/* P5: Die Zeile „Empfehlung“ ist ein Knopf (Blatt „Warum“): Tippfläche 44 px hoch, sichtbar dieselbe Zeile wie vorher (die Ränder gleichen das Polster aus) */
+button.lx-e{display:block;width:calc(100% - 4px);min-height:44px;margin:-11px 2px -13px;padding:13px 0;border:0;background:none;font:inherit;font-size:12.5px;line-height:18px;color:var(--muted);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .12s}
+button.lx-e:active{opacity:.55}
 .lx-e b{font-weight:600;color:var(--ink);margin-right:4px}
 /* Pläne als eine Karte; ein Plan, der diese Woche schon dran war, trägt einen grünen Haken */
 .rows.one{gap:0;overflow:hidden}
@@ -2440,6 +2447,32 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
   </div>
 </dialog>
 
+<!-- Warum (P5): Tipp auf die Empfehlung im Training; genau ein Satz, woher die Zahl kommt -->
+<dialog tabindex="-1" id="wysheet" aria-labelledby="wy-title">
+  <div class="es">
+    <div class="sh-head">
+      <h2 id="wy-title">Warum</h2>
+      <button type="button" class="x" id="wy-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <p class="wy-t" id="wy-text"></p>
+  </div>
+</dialog>
+
+<!-- Stillstand (P5): aus dem Blatt der Übung; Wege weiter: Bereich wechseln, Ersatzübung (P6 bringt die leichte Woche dazu) -->
+<dialog tabindex="-1" id="stsheet" aria-labelledby="st-title">
+  <div class="es">
+    <div class="sh-head">
+      <div><h2 id="st-title">Steht</h2><p class="ls-t" id="st-sub"></p></div>
+      <button type="button" class="x" id="st-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <div id="st-body"></div>
+  </div>
+</dialog>
+
 <dialog tabindex="-1" id="tesheet" aria-labelledby="te-title">
   <form id="teform" novalidate>
     <div class="sh-head">
@@ -3205,6 +3238,9 @@ function normE(o) {
       if ([2, 3, 4, 5, 6].indexOf(g.t) >= 0 && [30, 45, 60, 75, 90].indexOf(g.m) >= 0 && ['m', 'k', 'f'].indexOf(g.z) >= 0 && ['a', 'f', 'e'].indexOf(g.e) >= 0 && ['s', 'h', 'k'].indexOf(g.o) >= 0)
         out.gen = Object.assign({ t: g.t, m: g.m, z: g.z, e: g.e, o: g.o }, f.length ? { f } : {}); }
     if ([0, 4, 5, 6, 8].indexOf(o.dlr) >= 0) out.dlr = o.dlr;
+    /* P5: pl 0 = nach einer Pause nicht leichter einsteigen (fehlt = an), tf 1 = Tagesform berücksichtigen (fehlt = aus; wirkt nur mit Erholung aus Health) */
+    if (o.pl === 0) out.pl = 0;
+    if (o.tf === 1) out.tf = 1;
     if (o.hgw === 0) out.hgw = 0;
     /* Anordnung der Seiten (v257): je Seite Reihenfolge o und ausgeblendet h als Schlüssel der Blöcke; die Seiten stehen hier ausgeschrieben wie oben (LAY steht beim Laden noch nicht) */
     if (o.lay && typeof o.lay === 'object') { const l = {}, f = a => Array.isArray(a) ? a.filter((k, i) => typeof k === 'string' && /^[a-z0-9-]{1,48}$/.test(k) && a.indexOf(k) === i).slice(0, 60) : [];
@@ -5086,23 +5122,73 @@ function exKurve(hist) {
    (Dips +15 × 12, 10 in 8–12 → +17,5 × 8, 6). Über das Maximum aus dem Zusatzgewicht allein wäre es +17,5 × 5.
    Mit Reserve (wdhEff): 20 kg × 10 mit 3 in Reserve zählt wie 12 → oben angekommen, mehr Gewicht; 40 kg × 9 mit 3 in Reserve → Ziel 11 statt 10.
    „Unter dem Bereich“ heißt mit Reserve: Auch mit dem, was noch gegangen wäre, hätte es nicht für das untere Ende gereicht. */
-function vorgabe(sets, von, bis, step, kb, davor, abfall, kurve) {
+/* Grund am Satz (P5): seit der Nacht 12./13.12. Kürzel statt Text (oben, runter, wdh, gleich; dazu pause:Tage, start:Bezug, tf:Erholung, dl), das Blatt „Warum“ macht daraus
+   einen Satz (warumSatz). Ältere Texte („+2,5 kg“, „eine Wdh mehr“ …) bleiben lesbar. halten (Tagesform, P5): Wäre der Block schwerer geworden, bleibt das Gewicht,
+   der führende Satz bekommt eine Wiederholung mehr (auch über dem oberen Ende), die späteren höchstens eine. */
+function vorgabe(sets, von, bis, step, kb, davor, abfall, kurve, halten) {
   if (abfall == null) abfall = 2;
   const unter = q => q[1] + (q[2] || 0) < von, out = [];
   for (let i = 0, e; i < sets.length; i = e + 1) {
     e = i; while (e + 1 < sets.length && sets[e + 1][0] === sets[i][0]) e++;
     const f = sets[i], w = f[0], alt = davor && davor[i], block = sets.slice(i, e + 1), mehr = Math.round((w + step) * 100) / 100, weniger = Math.round((w - step) * 100) / 100;
     const mit = (nw, grund) => block.forEach((q, k) => out.push([nw, kb ? clamp(von - (f[1] - q[1]), 1, bis) : clamp(wdhBei(rm1(w, wdhEff(q), kurve), nw, kurve), k ? 1 : von, bis), grund]));
-    if (!w && !kb) block.forEach(q => out.push([0, q[1] + 1, 'eine Wdh mehr']));
-    else if (wdhEff(f) >= bis) mit(mehr, '+' + schrittText(step));
-    else if (unter(f) && alt && alt[0] === w && unter(alt) && (weniger > 0 || kb && weniger >= 0)) mit(weniger, '−' + schrittText(step) + ', zurück in ' + von + '–' + bis);
+    if (!w && !kb) block.forEach(q => out.push([0, q[1] + 1, 'wdh']));
+    else if (wdhEff(f) >= bis && halten) block.forEach((q, k) => out.push([w, k ? clamp(f[1] + 1 - k * abfall, q[1], q[1] + 1) : f[1] + 1, halten]));
+    else if (wdhEff(f) >= bis) mit(mehr, 'oben');
+    else if (unter(f) && alt && alt[0] === w && unter(alt) && (weniger > 0 || kb && weniger >= 0)) mit(weniger, 'runter');
     else {
       const z0 = Math.min(bis, Math.max(f[1] + 1, wdhEff(f)));
       block.forEach((q, k) => { const n = q[1], z = k ? Math.min(bis, Math.max(clamp(z0 - k * abfall, n, n + 1), wdhEff(q))) : z0;
-        out.push([w, z, z - n > 1 ? z - n + ' Wdh mehr, du hattest Reserve' : z > n ? 'eine Wdh mehr' : 'wie letztes Mal']); });
+        out.push([w, z, z > n ? 'wdh' : 'gleich']); });
     }
   }
   return out;
+}
+/* Wiedereinstieg nach einer Pause (P5, wissenschaft.md 2.4, Bauplan P5): Tage seit der letzten Einheit dieser Übung (eine leichte Woche zählt mit, sie ist Training) bis zum Tag t.
+   Ab 14 Tagen wird nicht gesteigert, sondern leichter begonnen: 14–27 Tage × 0,9, ab 28 × 0,8, je auf den Schritt abgerundet (so viele ganze Schritte weniger, dass es mindestens
+   10 bzw. 20 % sind: 60 kg, Schritt 2,5 → 52,5 bzw. 47,5; seine Gewichte bleiben auf ihrem Raster, 47,5 an der Maschine mit 5-kg-Platten → 42,5). Wiederholungen: 14–27 Tage wie letztes
+   Mal (keine mehr), ab 28 das untere Ende des Bereichs. Wäre ein Schritt mehr als doppelt so viel wie die 10 bzw. 20 % (kleines Gewicht, grober Schritt: Kurzhantel 5 kg, Schritt 2,5),
+   bleibt das Gewicht und die Wiederholungen werden 10 bzw. 20 % weniger; ohne Gewicht ebenso (14–27 Tage wie letztes Mal). Danach normal: Die leichtere Einheit ist dann die letzte.
+   Beispiele (60 × 10 in 8–12, Schritt 2,5): 10 Tage → 60 × 11 (wie bisher), 20 Tage → 52,5 × 10, 30 Tage → 47,5 × 8. [Bauplan; wissenschaft.md 2.4: nach Pausen nicht steigern, D] */
+const pauseTage = (hist, t) => { const l = hist[hist.length - 1]; return l ? Math.round((parseKey(t) - parseKey(l.d)) / 864e5) : 0; };
+function pauseSaetze(sets, tage, von, step) {
+  const f = tage >= 28 ? 0.8 : 0.9, r2 = x => Math.round(x * 100) / 100;
+  return sets.map(q => {
+    const w = q[0], n = q[1], ab = w * (1 - f), k = w > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
+    if (w > 0 && nw > 0 && k * step <= 2 * ab + 1e-9) return [nw, tage >= 28 ? von : n, 'pause:' + tage];
+    return [w, tage >= 28 || w > 0 ? Math.max(1, Math.floor(n * f + 1e-9)) : n, 'pause:' + tage];
+  });
+}
+/* Tagesform (P5, Schalter in Einstellungen → Gym, fehlt = aus): Nur mit Erholung aus Health (erTag; im ?gym-Modus und ohne Uhr gibt es keine, dann wirkt nichts).
+   Niedrig heißt: Stufe „wenig erholt“ (unter 34 %) oder unter dem eigenen Schnitt der 30 Tage davor minus einer Standardabweichung (ab 10 Tagen mit Wert). Dann steigt das Gewicht
+   heute nicht (vorgabe, halten); Wiederholungen dürfen eine mehr werden. HRV nur über die Erholung (wissenschaft.md: für Kraft fehlen Belege [Man21]). Liefert 'tf:Prozent' oder ''. */
+function tfNiedrig(t) {
+  if (E.tf !== 1 || typeof erTag !== 'function') return '';
+  const e = erTag(t); if (!e) return '';
+  const l = []; for (let i = 1; i <= 30; i++) { const x = erTag(keyOf(addDays(parseKey(t), -i))); if (x) l.push(x.p); }
+  const m = l.length ? schnitt(l) : 0, sd = l.length > 1 ? Math.sqrt(l.reduce((a, y) => a + (y - m) * (y - m), 0) / (l.length - 1)) : 0;
+  return e.p < 34 || (l.length >= 10 && e.p < m - sd) ? 'tf:' + e.p : '';
+}
+/* Gibt es Erholung aus Health (an einem der letzten sieben Tage)? Nur dann steht „Tagesform berücksichtigen“ in den Einstellungen. */
+const tfKann = () => { if (!istAn('gewicht') || typeof erTag !== 'function') return false; for (let i = 0; i < 7; i++) if (erTag(keyOf(addDays(parseKey(todayKey()), -i)))) return true; return false; };
+/* Einheiten einer leichten Woche (meta.dl, kommt mit P6) zählen für Empfehlung, Stillstand und Rückgang nicht; solange es sie nicht gibt, ändert das nichts */
+const ohneDl = hist => hist.filter(x => !((K.meta || {})[x.d] || {}).dl);
+/* Stillstand und Rückgang je Übung (P5, wissenschaft.md 2.5): ohne Einheiten einer leichten Woche, nur Einheiten derselben Art wie die letzte (mit oder ohne Gewicht), ab sechs.
+   Wert je Einheit = einWert (Schnitt der e1RM ohne Dropsatz, wie die Kraft). Die letzten drei gegen die drei davor:
+   Rückgang: die letzte und noch eine der letzten drei unter 95 % vom Besten der drei davor (5 % liegt über der Messschwankung von 4,2 % [Grg20]).
+   Stillstand: Bestes der letzten drei nicht über dem der drei davor und zusammen nicht mehr Wiederholungen. Nie nach nur einer Einheit: Ein schlechter Tag ist kein Trend.
+   n = Einheiten seit dem besten Wert (bei Gleichstand seit dem früheren), also mindestens 3. Liefert null oder { art: 'still' | 'rueck', n }. */
+function exStill(hist) {
+  const h0 = ohneDl(hist).map(x => ({ x, q: einWert(x) })).filter(o => o.q), w = h0.length ? h0[h0.length - 1].q.w : false, h = h0.filter(o => o.q.w === w);
+  if (h.length < 6) return null;
+  /* Über eine Pause von 14 Tagen und mehr hinweg gilt der Vergleich nicht: Danach beginnt die Empfehlung absichtlich leichter (pauseSaetze), das wäre sonst ein Rückgang */
+  if (h.slice(-6).some((o, i, l) => i && Math.round((parseKey(o.x.d) - parseKey(l[i - 1].x.d)) / 864e5) >= 14)) return null;
+  const a = h.slice(-3), b = h.slice(-6, -3), ma = Math.max(...a.map(o => o.q.v)), mb = Math.max(...b.map(o => o.q.v)), g = 0.95 * mb;
+  const wdh = l => l.reduce((s, o) => s + o.x.sets.reduce((t, q, j) => t + (j === o.x.di ? 0 : q[1]), 0), 0);
+  const art = a[2].q.v < g && (a[0].q.v < g || a[1].q.v < g) ? 'rueck' : ma <= mb + 1e-9 && wdh(a) <= wdh(b) ? 'still' : null;
+  if (!art) return null;
+  let bi = 0; h.forEach((o, i) => { if (o.q.v > h[bi].q.v + 1e-9) bi = i; });
+  return { art, n: Math.max(3, h.length - 1 - bi) };
 }
 /* Stand einer Übung in einem Zeitraum: bester Vergleichswert der Einheiten, deren Datum mit pre beginnt ('YYYY-MM' oder 'YYYY') */
 function exLevel(hist, pre) {
@@ -6163,7 +6249,7 @@ $('#uw-q').addEventListener('keydown', e => {
 uwdlg.addEventListener('touchmove', e => { const q = $('#uw-q'); if (document.activeElement === q && e.target.closest && e.target.closest('#uw-list')) q.blur(); }, { passive: true });
 
 const kdlg = $('#ksheet'), xdlg = $('#xsheet');
-let kS = null, xId = null, xKat = null, xAll = false, xMode = 'month', xYM = '', xYear = 0;
+let kS = null, xId = null, xKat = null, xAll = false, xMode = 'month', xYM = '', xYear = 0, xView = false;
 const XSVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
 const kSetsIn = sets => sets.map(s => Object.assign({ w: s[0] ? kgn(s[0]) : '', r: String(s[1]) }, s[2] != null ? { x: s[2] } : {}));   // x = Reserve, bleibt beim Ändern am Satz
 /* Neue Übung in der Einheit: vorbelegt mit den Sätzen vom letzten Mal */
@@ -6387,7 +6473,7 @@ function exMonFigs(full, ym) {
 function paintX() {
   if (xKat) { $('#x-stats').innerHTML = $('#x-recap').innerHTML = ''; $('#x-kat').innerHTML = katHTML(xKat); return; }
   const full = kHist(xId), k = exKat(xId);
-  $('#x-stats').innerHTML = exFigsHTML(full) + exChartHTML(full, xAll);
+  $('#x-stats').innerHTML = exFigsHTML(full) + exChartHTML(full, xAll) + (xView ? '' : stillZeile(xId));   // P5: Stillstand nur beim Ansehen aus dem Gym, nicht aus dem laufenden Training
   $('#x-kat').innerHTML = katHTML(k) + (!full.length && !k ? '<p class="note">Noch keine Einheit.</p>' : '');
   $('#x-recap').innerHTML = full.length ? exRecapHTML(full) : '';
 }
@@ -6402,7 +6488,7 @@ function katHTML(k) {
 /* view = nur ansehen (Tipp auf „Letztes Mal“ im laufenden Training), sonst auch bearbeiten („…“ oben rechts öffnet „Übung bearbeiten“) */
 function openX(id, view) {
   const ex = K.ex[id]; if (!ex) return;
-  xId = id; xKat = null; xAll = false;
+  xId = id; xKat = null; xAll = false; xView = !!view;
   /* Recap beginnt beim Zeitraum aus dem Gym-Bereich; hat die Übung dort keine Einheit, bei ihrem jüngsten Monat */
   const hist = kHist(id), lastYM = hist.length ? hist[hist.length - 1].d.slice(0, 7) : todayKey().slice(0, 7), has = pre => hist.some(x => x.d.slice(0, pre.length) === pre);
   xMode = view ? 'month' : tMode;
@@ -6426,7 +6512,7 @@ function openXKat(k) {
 }
 $('#x-add').addEventListener('click', () => { const k = xKat; closeDlg(xdlg); if (k) uwKat(k); });
 $('#xs-mehr').addEventListener('click', () => { if (xId && K.ex[xId]) openUB(xId); });
-$('#x-stats').addEventListener('click', e => { const t = e.target.closest('[data-x]'); if (t) { xAll = t.dataset.x === 'all'; paintX(); } });
+$('#x-stats').addEventListener('click', e => { const t = e.target.closest('[data-x]'); if (!t) return; if (t.dataset.x === 'still') return openSt(xId); xAll = t.dataset.x === 'all'; paintX(); });
 $('#x-recap').addEventListener('click', e => {
   const nav = e.target.closest('.mnav [data-m]'), t = e.target.closest('[data-xr]');
   if (nav) { const d = nav.dataset.m === 'prev' ? -1 : 1; if (xMode === 'year') xYear += d; else xYM = ymOfIdx(ymIdx(xYM) + d); }
@@ -6534,10 +6620,13 @@ const GRIFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke
 const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.6 3.6L14.5 5"/></svg>';
 /* Sätze für eine Übung im laufenden Training: so viele wie im Plan. Mit Empfehlung (empAn) vorbelegt mit der Vorgabe für heute (vorgabe()); sie steht dazu am Satz (ew, er, eg = Gewicht, Wiederholungen, Grund),
    damit die Zeile „Empfehlung“ sie auch dann zeigt, wenn er etwas anderes einträgt. Ohne Empfehlung stehen die Werte vom letzten Mal da. */
-function liveSets(id, count, dr) {
-  const hist = kHist(id), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id);
+/* P5: nach 14 Tagen ohne diese Übung leichter (pauseSaetze, Schalter „Nach Pause leichter einsteigen“, E.pl); mit Tagesform (tf, nur fürs Training heute, nicht für den Server:
+   die nächste Einheit kann an einem anderen Tag sein) steigt das Gewicht an einem Tag mit niedriger Erholung nicht. */
+function liveSets(id, count, dr, tf) {
+  const hist = kHist(id), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), pt = last ? pauseTage(hist, tk) : 0;
   /* ohne Verlauf (P3): das Startgewicht aus einer verwandten Übung, wo es verantwortbar ist (startLast), sonst leere Sätze wie bisher; Grund „start:“ mit der Kennung des Bezugs */
-  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : an ? vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist)) : last.sets;
+  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? last.sets : E.pl !== 0 && pt >= 14 ? pauseSaetze(last.sets, pt, exVon(id), st)
+    : vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist), tf === false ? '' : tfNiedrig(tk));
   for (let j = 0; j < count; j++) {
     let b = base[j] || base[base.length - 1];
     /* Dropsatz: richtet sich nach dem Satz davor und nach dem Dropsatz vom letzten Mal (dropEmp), nie nach dem Bereich der Wiederholungen */
@@ -6808,7 +6897,9 @@ function paintL() {
   /* Empfehlung für den Satz, der dran ist: Gewicht × Wiederholungen und in wenigen Worten, warum */
   const es = an && act >= 0 && it.sets[act] && !it.sets[act].done && it.sets[act].er != null ? it.sets[act] : null;
   /* Nur die Zahlen (v158, sein Wort 29.11.: „nur die Zahlen-Empfehlung ohne Text, immer“); der Grund (eg) bleibt am Satz gespeichert, lAnpassen erkennt daran den Dropsatz */
-  if (es) h += '<p class="lx-e" id="l-emp"><b>Empfehlung</b> ' + (es.ew ? esc(es.ew) + ' kg × ' + esc(es.er) : esc(es.er) + ' Wdh') + '</p>';
+  /* P5: Ein Tipp auf die Zeile öffnet das Blatt „Warum“ mit einem Satz (warumSatz); die Zeile selbst bleibt reine Zahl, ohne Zeichen und ohne Grund (v158) */
+  const ez = es ? (es.ew ? esc(es.ew) + ' kg × ' + esc(es.er) : esc(es.er) + ' Wdh') : '';
+  if (es) h += '<button type="button" class="lx-e" id="l-emp" data-la="warum" data-s="' + act + '" aria-haspopup="dialog" aria-label="Empfehlung ' + ez + ', warum"><b>Empfehlung</b> ' + ez + '</button>';
   /* v225 (sein Wort 5.12.: „die roten und grünen Zahlen aus der Historie auch hier, damit ich direkt sehe, ob letztes Mal besser oder schlechter“): wie die Karte im Blatt der Übung (exCard),
      1RM je Satz grün/rot gegen die Einheit davor, Prozent oben, Rekord-Satz golden */
   if (last) { const vorL = hist[hist.length - 2], recL = bestIdx(hist) === hist.length - 1;
@@ -6855,6 +6946,7 @@ $('#lform').addEventListener('click', e => {
   const a = t.dataset.la, it = Lw.items[lI];
   if (a === 'schritt' || a === 'tausch') lMenu = false;
   if (a === 'hist') { if (it) openX(it.id, true); return; }
+  if (a === 'warum') { if (it) openWarum(it, +t.dataset.s); return; }   // P5: ein Satz, woher die Empfehlung kommt
   if (a === 'resbleib') return;
   if (a === 'res' || a === 'resweg') {   // Ebene RIR: sofort wählen und darunter neu zeichnen, die Ebene blendet dabei weich aus (0,26 s) und geht dann
     const ov = $('#l-resv'); if (!ov || ov.classList.contains('weg')) return;
@@ -7149,6 +7241,85 @@ $('#p-del').addEventListener('click', () => {
   if (!pArm) { pArm = true; $('#p-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
   const q = Object.assign({ plans: {} }, kPnZurueck(kPlans().filter(x => x.id !== pS.id).map(x => x.id))); q.plans[pS.id] = null; kdoc.patch(mitDrFest(q, pS.id, null));   // N1: Dropsätze seiner Tage bleiben, auch ohne den Plan
   closeP(); renderTraining(); paintTop(); if (odlg.open) { if (kPlans().length || kArchiv().length) paintO(); else closeDlg(odlg); }   // P4: mit Archiv bleibt das Blatt (Zeile „Archiv“)
+});
+
+/* ---------- Kraft: Warum und Stillstand ---------- */
+/* Warum (P5, Bauplan: „Grund nur auf Tipp“; v158 „nur die Zahlen-Empfehlung ohne Text, immer“): Ein Tipp auf die Zeile „Empfehlung“ öffnet ein kleines Blatt mit genau einem Satz.
+   Der Satz kommt aus dem Grund am Satz (eg, Kürzel aus vorgabe, pauseSaetze, tfNiedrig, startLast; Texte aus lAnpassen und dropEmp) und den Zahlen vom letzten Mal.
+   Ältere Texte aus der Zeit vor den Kürzeln („+2,5 kg“, „eine Wdh mehr“, „wie letztes Mal“, „… zurück in 8–12“) ergeben denselben Satz. */
+const wydlg = $('#wysheet'), stdlg = $('#stsheet');
+const wdhN = n => n + ' Wdh', zahlS = x => Number(String(x == null ? '' : x).replace(',', '.')) || 0;
+function warumSatz(it, j, hist) {
+  const s = it.sets[j], g = String(s.eg || '').trim(), last = hist[hist.length - 1], von = exVon(it.id), bis = exBis(it.id), w = zahlS(s.ew), r = zahlS(s.er);
+  const ls = last ? last.sets : [], l = ls[Math.min(j, ls.length - 1)];
+  let k = g.split(':')[0]; const v = g.slice(k.length + 1);
+  if (/^\+[\d.,]+ kg$/.test(g)) k = 'oben'; else if (/^−.*zurück in/.test(g)) k = 'runter'; else if (g === 'eine Wdh mehr' || /Wdh mehr, du hattest Reserve$/.test(g)) k = 'wdh'; else if (g === 'wie letztes Mal') k = 'gleich';
+  const res = q => q && q[2] >= 2 ? ', ' + q[2] + ' in Reserve' : '';
+  let i = Math.min(j, ls.length - 1); while (i > 0 && ls[i - 1][0] === ls[i][0]) i--;   // führender Satz des Blocks vom letzten Mal (vorgabe rechnet je Block)
+  const f = ls[i], d = f ? Math.round(Math.abs(w - f[0]) * 100) / 100 : 0;
+  if (k === 'oben') return f ? 'Letztes Mal oben im Bereich (' + wdhN(f[1]) + res(f) + '): +' + kgn(d) + ' kg' : 'Oben im Bereich angekommen: mehr Gewicht';
+  if (k === 'runter') return 'Zweimal in Folge unter ' + wdhN(von) + (d ? ': −' + kgn(d) + ' kg' : ': weniger Gewicht');
+  if (k === 'wdh') return l ? 'Letztes Mal ' + wdhN(l[1]) + (l[2] >= 2 ? ' mit ' + l[2] + ' in Reserve' : '') + ', heute ' + r : 'Eine Wdh mehr als letztes Mal';
+  if (k === 'gleich') { const ab = exAbfall(hist); return ab ? 'Wie letztes Mal: Von Satz zu Satz lässt du meist ' + wdhN(ab) + ' nach' : 'Wie letztes Mal'; }
+  if (k === 'pause') { const t = +v || pauseTage(hist, todayKey()); return t + ' Tage Pause: ' + (l && w && w < l[0] ? (t >= 28 ? 20 : 10) + ' % leichter' : l && r < l[1] ? 'weniger Wdh' : 'keine Steigerung'); }
+  if (k === 'start') return K.ex[v] ? 'Vorsichtig aus ' + K.ex[v].n + ' geschätzt' : 'Vorsichtig geschätzt';
+  if (k === 'tf') return 'Erholung ' + (v ? v + ' %' : 'niedrig') + ': Gewicht gehalten';
+  if (k === 'dl') return 'Leichte Woche';
+  let m = g.match(/^nach Satz (\d+) angepasst$/);
+  if (m) { const q = it.sets[+m[1] - 1], a = q ? lNum(q) : null; return 'Angepasst an Satz ' + m[1] + (a && a[1] ? ': ' + (a[0] ? kgn(a[0]) + ' kg × ' : '') + wdhN(a[1]) + res([0, 0, q.x]) : ''); }
+  if (/^weniger Gewicht/.test(g)) return 'Unter ' + wdhN(von) + ' geblieben: weniger Gewicht';
+  if (/^mehr Gewicht, du lagst über/.test(g)) return 'Über ' + wdhN(bis) + ' geschafft: mehr Gewicht';
+  if (g === 'mehr Gewicht, du hattest Reserve') return 'Mit Reserve geschafft: mehr Gewicht';
+  if (g === 'mehr, du hattest Reserve') return 'Mit Reserve geschafft: mehr Wdh';
+  if (/^Dropsatz/.test(g)) { const rest = g.slice(8).replace(/^[,:]?\s*/, ''); return rest ? 'Dropsatz: ' + rest : 'Dropsatz'; }
+  return g ? gross(g) : 'Aus deinem letzten Mal';
+}
+function openWarum(it, j) {
+  if (!it || !it.sets[j] || it.sets[j].er == null) return;
+  $('#wy-text').textContent = warumSatz(it, j, lHist(it.id));
+  openDlg(wydlg);
+}
+$('#wy-close').addEventListener('click', () => closeDlg(wydlg));
+wydlg.addEventListener('click', e => { if (e.target === wydlg) closeDlg(wydlg); });
+/* Stillstand (P5): im Blatt der Übung eine leise Zeile „Steht seit n Einheiten ›“ bzw. „Schwächer seit n Einheiten ›“ (exStill), neutral, ohne Farbe; nirgends sonst
+   (kein Punkt und keine Farbe an der Übung in Listen, v215). Tipp öffnet ein Blatt mit den Wegen weiter (wissenschaft.md 2.5: Bereich wechseln oder Variante tauschen [Kas22, Kas25];
+   die leichte Woche kommt mit P6 dazu, stWege). Beim ersten Stillstand hält die Empfehlung das Gewicht ohnehin und sucht die Wiederholung (vorgabe), deshalb kein eigener Weg dafür. */
+const stillText = s => (s.art === 'rueck' ? 'Schwächer seit ' : 'Steht seit ') + s.n + ' Einheiten';
+const stillZeile = id => { const s = exStill(kHist(id)); return s ? '<ul class="entries x-st"><li><button type="button" class="two" data-x="still" aria-haspopup="dialog"><span class="l"><span>' + stillText(s) + '</span></span><b class="dim">' + CHEV(1) + '</b></button></li></ul>' : ''; };
+/* Neuer Bereich: in Richtung mehr Wiederholungen (8–12 → 10–15, 6–10 → 10–15 wie wissenschaft.md 2.5), von ganz oben zurück in die Mitte; Werte wie BEREICHE (von × 100 + bis) */
+const BER_NEU = { 306: 610, 508: 812, 610: 1015, 812: 1015, 1015: 1220, 1220: 812, 1520: 1015 };
+const bereichNeu = (von, bis) => BER_NEU[von * 100 + bis] || (von >= 10 ? 812 : 1015);
+const stWege = [];   // P6 hängt hier die leichte Woche an: { a: 'dl', html: id => '<li>…data-st="dl"…</li>', tun: (id, knopf) => … }
+let stId = null;
+function paintSt() {
+  const s = exStill(kHist(stId)), x = K.ex[stId]; if (!s || !x) { closeDlg(stdlg); return; }
+  const von = exVon(stId), bis = exBis(stId), neu = bereichNeu(von, bis), imPlan = kPlans().some(pl => pl.items.some(it => it.id === stId));
+  $('#st-title').textContent = stillText(s); $('#st-sub').textContent = x.n;
+  $('#st-body').innerHTML = '<ul class="entries st-w">' +
+    '<li><button type="button" class="two" data-st="bereich" data-v="' + neu + '" data-undo="Bereich ' + wdhT(neu) + '"><span class="l"><span>Bereich wechseln</span><small>Jetzt ' + von + '–' + bis + ' Wdh</small></span><b class="dim">' + wdhT(neu) + '</b></button></li>' +
+    (imPlan ? '<li><button type="button" class="two" data-st="ersatz" aria-haspopup="dialog"><span class="l"><span>Ersatzübung</span><small>Im Plan austauschen</small></span><b class="dim">' + CHEV(1) + '</b></button></li>' : '') +
+    stWege.map(q => q.html(stId)).join('') + '</ul>';
+}
+function openSt(id) { if (!K.ex[id] || !exStill(kHist(id))) return; stId = id; paintSt(); openDlg(stdlg); stdlg.scrollTop = 0; }
+$('#st-close').addEventListener('click', () => closeDlg(stdlg));
+stdlg.addEventListener('click', e => {
+  if (e.target === stdlg) return closeDlg(stdlg);
+  const t = e.target.closest('[data-st]'); if (!t || !stId || !K.ex[stId]) return;
+  const a = t.dataset.st, id = stId;
+  if (a === 'bereich') {   // nur an dieser Übung (zu/z wie im Blatt „Übung bearbeiten“); Rückgängig über data-undo
+    const b = +t.dataset.v; kdoc.patch({ ex: { [id]: { zu: Math.floor(b / 100), z: b % 100 } } });
+    closeDlg(stdlg); if (xdlg.open && xId === id) paintX(); renderTraining(); return;
+  }
+  if (a === 'ersatz') {   // Austauschen (P3) für den Plan: in jeder Einheit, in der sie steht, an derselben Stelle mit denselben Sätzen (planTauschen); Rückgängig holt alles zurück
+    const pls = kPlans().filter(pl => pl.items.some(it => it.id === id)), used = [...new Set([].concat(...pls.map(pl => pl.items.map(it => it.id))))];
+    let vor = null; try { vor = localStorage.getItem(LS); } catch (x) {}
+    return openUW({ titel: 'Austauschen', tausch: id, used, dann: neu => {
+      let n = 0; pls.forEach(pl => { if (planTauschen(pl.id, id, neu)) n++; });
+      uwAufraeumen();   // eine neu angelegte, die nirgends hinkam (sie stand schon in jeder Einheit), fällt wieder weg
+      closeDlg(stdlg); renderTraining(); if (xdlg.open && xId === id) paintX();
+      if (n) undoAn(vor, 'Im Plan ausgetauscht', xdlg); } });
+  }
+  const w = stWege.find(q => q.a === a); if (w) w.tun(id, t);
 });
 
 /* ---------- Kraft: Plan erstellen ---------- */
@@ -9118,14 +9289,17 @@ function eSeiteHTML(k) {
       '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gstat"><span class="l"><span>Statistik</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' +
         '<li><button type="button" class="two es-nav" data-h="seite" data-v="gger"><span class="l"><span>Ausstattung</span></span><b class="dim txt">' + (E.ger ? GER_WAHL.filter(q => gerAn(q[0])).length + ' von ' + GER_WAHL.length : 'Alle') + CHEV(1) + '</b></button></li></ul>' +
       secHTML('Training' + INFO('emp')) + '<ul class="entries">' + wertRow('saetze', 'Sätze je neuer Übung', String(stdSaetze())) + wertRow('wdh', 'Wiederholungen je Satz', Math.floor(stdWdh() / 100) + '–' + stdWdh() % 100) + '<li>' + schalter('emp', 'Empfehlung je Satz', empAn()) + '</li>' +
-      '<li id="es-res"' + (empAn() ? '' : ' hidden') + '>' + schalter('res', 'Nach der Reserve fragen', K.res !== 0) + '</li></ul>' +
+      '<li id="es-res"' + (empAn() ? '' : ' hidden') + '>' + schalter('res', 'Nach der Reserve fragen', K.res !== 0) + '</li>' +
+      /* P5: nach 14 Tagen ohne eine Übung leichter einsteigen (fehlt = an); Tagesform nur, wenn es Erholung aus Health gibt (sonst wirkt sie nicht, die Zeile stünde leer da) */
+      '<li id="es-pl"' + (empAn() ? '' : ' hidden') + '>' + schalter('pl', 'Nach Pause leichter einsteigen', E.pl !== 0) + '</li>' +
+      (tfKann() ? '<li id="es-tf"' + (empAn() ? '' : ' hidden') + '>' + schalter('tf', 'Tagesform berücksichtigen', E.tf === 1) + '</li>' : '') + '</ul>' +
       /* Live-Aktivität (v160, iPhone-App ab 2.0): Übung, Satz, Empfehlung und Pause auf dem Sperrbildschirm */
       /* Pausen-Timer (v241): Zeit ab dem letzten abgehakten Satz, dann grün und eine Mitteilung der iPhone-App */
       secHTML('Pause') + '<div class="card es-start"><div class="chips" role="group" aria-label="Pausen-Timer">' +
         [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf Sperrbildschirm und Watch', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm und auf der Apple Watch.</p>' : '') +
-      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
+      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Nach 14 Tagen ohne eine Übung beginnt sie 10 % leichter, nach 28 Tagen 20 % leichter am unteren Ende des Bereichs (Nach Pause leichter einsteigen). Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht. Kommt eine Übung drei Einheiten lang nicht voran, steht es in ihrem Blatt, mit Wegen weiter. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
   /* Statistik im Gym (v213, seine Wahl „Vorhandenes bündeln“): Kennzahlen, Kennwert und was die Jahresgrafik zeigt */
   if (k === 'gstat') { const w = kzWahl(), voll = w.length >= 3;
@@ -9244,8 +9418,10 @@ function einstAct(t) {
   if (a === 'seite') return eGeh(v);
   if (a === 'lpan') { const i = $('#es-lpk'), k = i ? i.value.trim() : ''; if (k.length < 24) { melde('Der Schlüssel ist zu kurz.'); return; } i.value = ''; hPost({ art: 'serverSchluessel', s: k }); $('#es-lps').textContent = 'Verbinde …'; return; }
   if (a === 'lpaus') { hPost({ art: 'serverSchluessel', s: '' }); return; }
-  if (a === 'emp') { kdoc.patch({ emp: an ? null : 0 }); $('#es-res').hidden = !an; }
+  if (a === 'emp') { kdoc.patch({ emp: an ? null : 0 }); ['#es-res', '#es-pl', '#es-tf'].forEach(q => { const x = $(q); if (x) x.hidden = !an; }); }
   else if (a === 'res') kdoc.patch({ res: an ? null : 0 });
+  else if (a === 'pl') setE({ pl: an ? null : 0 });   // P5: gilt ab dem nächsten Training (wie die Empfehlung selbst)
+  else if (a === 'tf') setE({ tf: an ? 1 : null });
   else if (a === 'ber') {
     const weg = Object.assign({}, E.weg); if (an) delete weg[v]; else weg[v] = 1;
     if (Object.keys(weg).length >= BER.length) return;
@@ -9667,18 +9843,20 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[id$="-del"], [data-vdel], [data-undo]'); if (!b) return;
   let before = null; try { before = localStorage.getItem(LS); } catch (x) {}
   const dlg = b.closest('dialog');   // jetzt merken: Die Liste wird gleich neu gezeichnet, dann hängt der Knopf nicht mehr im Blatt
-  setTimeout(() => {
-    let after = null; try { after = localStorage.getItem(LS); } catch (x) {}
-    if (before == null || after === before) return;
-    toastEl.firstElementChild.textContent = b.dataset.undo ? b.dataset.undo : b.id === 'l-del' ? 'Training verworfen' : b.dataset.k === 'skip' ? 'Übersprungen' : 'Gelöscht';   // P4: eigener Text in data-undo („Plan übernommen“)
-    /* Ein offenes Blatt sperrt alles außerhalb: Der Hinweis muss dann im Blatt liegen, sonst ließe er sich nicht antippen. Bleibt das Blatt des Knopfs offen, ist es das oberste
-       (P4: Archiv über dem Blatt „Plan“; querySelector fände das untere, weil es im Dokument vorn steht) */
-    (dlg && dlg.open && !dlg.classList.contains('zu') ? dlg : document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl);
-    toastZeig();
-    undo = { before, after, timer: setTimeout(toastOff, 7000) };
-    haptik('mittel');
-  }, 0);
+  setTimeout(() => undoAn(before, b.dataset.undo ? b.dataset.undo : b.id === 'l-del' ? 'Training verworfen' : b.dataset.k === 'skip' ? 'Übersprungen' : 'Gelöscht', dlg), 0);   // P4: eigener Text in data-undo („Plan übernommen“)
 }, true);
+/* „Rückgängig“ für eine Änderung seit before (Stand von takt.v1 davor); auch ohne Knopf mit data-undo, wenn die Änderung erst ein Blatt darüber fertig wird (P5: Ersatzübung aus „Übung wählen“) */
+function undoAn(before, text, dlg) {
+  let after = null; try { after = localStorage.getItem(LS); } catch (x) {}
+  if (before == null || after === before) return;
+  toastEl.firstElementChild.textContent = text;
+  /* Ein offenes Blatt sperrt alles außerhalb: Der Hinweis muss dann im Blatt liegen, sonst ließe er sich nicht antippen. Bleibt das Blatt des Knopfs offen, ist es das oberste
+     (P4: Archiv über dem Blatt „Plan“; querySelector fände das untere, weil es im Dokument vorn steht) */
+  (dlg && dlg.open && !dlg.classList.contains('zu') ? dlg : document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl);
+  toastZeig();
+  undo = { before, after, timer: setTimeout(toastOff, 7000) };
+  haptik('mittel');
+}
 toastEl.lastElementChild.addEventListener('click', () => {
   if (kalWeg && !undo) { clearTimeout(kalWeg.timer); kalWeg = null; toastOff(); kalNeu(); return; }   // gelöschter Termin: Er wurde im Kalender noch gar nicht gelöscht
   const u = undo; toastOff(); if (!u) return;
@@ -11399,7 +11577,7 @@ function svPlaene() {
   const r = planRunde(plans), an = empAn();
   return { name: K.pn || 'Plan', naechste_einheit: r.next >= 0 && plans[r.next] ? plans[r.next].n : 'Runde geschafft', einheiten: plans.map(pl => ({ name: pl.n,
     uebungen: pl.items.map(it => Object.assign({ name: K.ex[it.id].n + (K.ex[it.id].bw ? ' (Körpergewicht +)' : ''), saetze: it.sets, wdh: exVon(it.id) + '–' + exBis(it.id) }, it.dr ? { dropsatz: true } : {}, it.su ? { supersatz_mit_naechster: true } : {},
-      an && kHist(it.id).length ? { naechstes_mal: liveSets(it.id, it.sets, it.dr).map(x => (x.w || '0') + '×' + x.r).join(' ') } : {})) })) };
+      an && kHist(it.id).length ? { naechstes_mal: liveSets(it.id, it.sets, it.dr, false).map(x => (x.w || '0') + '×' + x.r).join(' ') } : {})) })) };
 }
 /* Kraft seit Beginn wie in der Ebene (v272): gesamt und je Übung in Prozent; null ohne Wert */
 function svKraft() {
@@ -11418,6 +11596,11 @@ function svGym() {
     plan_erstellen: E.gen ? Object.assign({ tage: E.gen.t, minuten: E.gen.m, ziel: GEN_Z.find(q => q[0] === E.gen.z)[1], erfahrung: GEN_E.find(q => q[0] === E.gen.e)[1], ort: GEN_O.find(q => q[0] === E.gen.o)[1] },
       E.gen.f ? { schwerpunkt: E.gen.f.map(f => GEN_F.find(q => q[0] === f)[1]) } : {}) : undefined,
     archiv: (l => l.length ? l.map(pl => pl.n) : undefined)(kArchiv()),
+    /* P5: Übungen im Plan, die seit drei Einheiten nicht vorankommen (exStill, wie die Zeile im Blatt der Übung), und die Schalter der Empfehlung, nur wenn er sie umgestellt hat */
+    stillstand: (l => l.length ? l : undefined)([...new Set([].concat(...kPlans().map(pl => pl.items.map(it => it.id))))].map(id => { const s = exStill(kHist(id));
+      return s && { uebung: K.ex[id].n, art: s.art === 'rueck' ? 'schwächer' : 'steht', seit_einheiten: s.n }; }).filter(Boolean)),
+    nach_pause_leichter: E.pl === 0 ? false : undefined,
+    tagesform: E.tf === 1 ? true : undefined,
     kraft_je_kg: (j => j && { was: 'Kraft geteilt durch Körpergewicht, heute gegen einen Monat davor (Stand der 30 Tage, ohne Übungen mit eigenem Körper)', prozent: svR(j.p * 100, 1), kraft_prozent: svR(j.kraft * 100, 1), gewicht_prozent: svR(j.kg * 100, 1), uebungen: j.n })((t => kraftJeKg(t, monatVor(t)))(todayKey())) || null };   // v242
 }
 const ART_LAUF = { z2: 'Zone 2', is: 'Intervall/Schwelle' };
