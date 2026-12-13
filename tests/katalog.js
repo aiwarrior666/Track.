@@ -167,7 +167,7 @@ lauf(async () => {
   await p.click('#p-add'); await p.waitForTimeout(120);
   P.ok('„Übung hinzufügen“ öffnet „Übung wählen“, der Fokus liegt in der Suche', await offen('#uwsheet') && await p.evaluate(() => document.activeElement.id === 'uw-q') && (await text(p, '#uw-title')) === 'Übung hinzufügen');
   P.ok('ohne Text: zuerst „Deine Übungen“, dann „Katalog“', (await text(p, '#uw-list h2.sec')) === 'Deine Übungen | Katalog', await text(p, '#uw-list h2.sec'));
-  P.ok('seine Zeile zeigt rechts das Gewicht der letzten Einheit', /^Bankdrücken Brust · Langhantel 80 kg$/.test(await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]')), await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]'));
+  P.ok('seine Zeile zeigt rechts das Gewicht der letzten Einheit (unter „Brust“ darunter nur das Gerät)', /^Bankdrücken Langhantel 80 kg$/.test(await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]')), await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]'));
   await p.fill('#uw-q', 'bank'); const rBank = await reihe();
   P.ok('„bank“: zuerst seine „Bankdrücken“, dann „Bankdrücken Kurzhantel“', rBank[0] === 'Bankdrücken' && rBank[1] === 'Bankdrücken Kurzhantel', rBank.slice(0, 4).join(' · '));
   await p.fill('#uw-q', 'bench'); const rBench = await reihe();
@@ -481,11 +481,16 @@ lauf(async () => {
   const z2 = () => pN.evaluate(() => [...document.querySelectorAll('#uw-list [data-uw="ex"], #uw-list [data-uw="kat"]')].map(b => { const n = b.querySelector('.l>span'), s = b.querySelector('.l>small');
     return { id: b.dataset.id || b.dataset.c, n: n.textContent, z: s ? s.textContent : null, eins: n.offsetHeight < 26 && n.scrollWidth >= n.clientWidth, cut: n.scrollWidth > n.clientWidth + 1 }; }));
   const r2 = await z2(), by = id => r2.find(x => x.id === id) || {};
-  P.ok('N2: seine „Bankdrücken“ (Katalog über den Namen): zweite Zeile „Brust · Langhantel“', by('y3').z === 'Brust · Langhantel', JSON.stringify(by('y3')));
-  P.ok('N2: seine Übung ohne Katalog mit Gruppe: zweite Zeile „Rücken“', by('y2').z === 'Rücken', JSON.stringify(by('y2')));
+  /* Unter einer Überschrift, die den Muskel schon nennt („Brust“), steht nur das Gerät (Abnahme N2: „Brust · Maschine“ unter „Brust“ sagte den Muskel zweimal); unter „Rücken“ bleibt
+     „Latissimus“ oder „Oberer Rücken“ (sagt Neues) */
+  P.ok('N2: seine „Bankdrücken“ (Katalog über den Namen) unter „Brust“: zweite Zeile nur „Langhantel“', by('y3').z === 'Langhantel', JSON.stringify(by('y3')));
+  P.ok('N2: seine Übung ohne Katalog mit Gruppe unter ihrer Überschrift „Rücken“: keine zweite Zeile', by('y2').n && by('y2').z === null, JSON.stringify(by('y2')));
   P.ok('N2: seine Übung ohne Katalog und Gruppe: nur der Name, keine zweite Zeile', by('y1').n && by('y1').z === null, JSON.stringify(by('y1')));
-  P.ok('N2: jede Katalogzeile mit „Muskel · Gerät“ (Mittelpunkt), kein „–“', r2.filter(x => !/^y/.test(x.id)).length > 20 && r2.filter(x => !/^y/.test(x.id)).every(x => x.z && / · /.test(x.z) && !/–|undefined/.test(x.z)),
-    r2.filter(x => !/^y/.test(x.id) && !(x.z && / · /.test(x.z))).map(x => x.n + ':' + x.z).slice(0, 5).join(', '));
+  const kz2 = r2.filter(x => !/^y/.test(x.id)), ueb2 = await pN.evaluate(() => { const o = {}; let g = ''; document.querySelectorAll('#uw-list li').forEach(li => { if (li.classList.contains('grp')) g = li.textContent; const b = li.querySelector('[data-uw="kat"]'); if (b) o[b.dataset.c] = g; }); return o; });
+  const gl = x => /^(Brust|Gesäß|Bauch)$/.test(ueb2[x.id]), z2ok = x => gl(x) ? !x.z || (!/ · /.test(x.z) && x.z !== ueb2[x.id]) : !!x.z && / · /.test(x.z);
+  P.ok('N2: unter „Brust“, „Gesäß“ und „Bauch“ nur das Gerät, sonst „Muskel · Gerät“; kein „–“', kz2.length > 20 && kz2.some(gl) && kz2.every(x => z2ok(x) && !/–|undefined/.test(x.z || '')),
+    kz2.filter(x => !z2ok(x)).map(x => ueb2[x.id] + ' / ' + x.n + ':' + x.z).slice(0, 5).join(', '));
+  P.ok('N2: unter „Rücken“ steht der Muskel weiter („Latissimus · …“ oder „Oberer Rücken · …“)', kz2.some(x => ueb2[x.id] === 'Rücken' && /^(Latissimus|Oberer Rücken) · /.test(x.z)), kz2.filter(x => ueb2[x.id] === 'Rücken').map(x => x.z).slice(0, 3).join(', '));
   P.ok('N2: 320 px: der lange Name bleibt eine Zeile und endet mit …', by('y1').eins && by('y1').cut, JSON.stringify(by('y1')));
   await pN.fill('#uw-q', 'seitheben kurz'); await pN.waitForTimeout(60);
   P.ok('N2: auch mit Suchtext zweizeilig („Seitheben Kurzhantel“ → „Seitliche Schulter · Kurzhantel“)', (await z2()).some(x => x.n === 'Seitheben Kurzhantel' && x.z === 'Seitliche Schulter · Kurzhantel'), JSON.stringify((await z2()).slice(0, 2)));

@@ -193,7 +193,8 @@ lauf(async () => {
     const v = await vorschau(), f = pruefePlan(g, v).filter(x => !g.knapp || !(/^Schwerpunkt .* unter \d/.test(x) || (g.t * g.m <= 135 && /nicht 2 über/.test(x))));
     if (f.length) fehlerK.push(JSON.stringify(g) + ': ' + f.slice(0, 6).join(' · '));
     if (g.t === 4 && g.m === 60 && g.z === 'm' && !g.f) v4 = v;
-    if (g.t === 4 && g.m === 60 && g.f && g.f[0] === 'schultern') { const b = v.mus.find(x => x[0] === 'Brust'); if (!b || b[1] < 10) fehlerK.push(JSON.stringify(g) + ': Brust ' + (b && b[1]) + ' unter dem Band 10–16'); }
+    /* Brust höchstens einen Satz unter dem Band 10–16 (Abnahme N4, Runde 1: die 10 kamen von einem Oberkörpertag mit drei Drückübungen gegen ein Rudern; das Gleichgewicht geht vor) */
+    if (g.t === 4 && g.m === 60 && g.f && g.f[0] === 'schultern') { const b = v.mus.find(x => x[0] === 'Brust'); if (!b || b[1] < 9) fehlerK.push(JSON.stringify(g) + ': Brust ' + (b && b[1]) + ' mehr als einen Satz unter dem Band 10–16'); }
     if (g.t === 2 && g.m === 30) { const d = v.units.map(u => u.min); if (d.some(x => x > 30)) fehlerK.push(JSON.stringify(g) + ': ≈ ' + d.join('/') + ' min'); }
     /* Zwei Supersätze hintereinander: je Paar steht unter der ersten „Supersatz mit …“ die zweite */
     v.units.forEach(u => u.items.forEach((it, i) => { if (it.su && (!u.items[i + 1] || it.mit !== 'Supersatz mit ' + u.items[i + 1].n || (i > 0 && u.items[i - 1].su))) fehlerK.push(JSON.stringify(g) + ': ' + u.n + ' Supersatz ' + it.mit); }));
@@ -454,36 +455,50 @@ lauf(async () => {
   const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'gen-')), i15 = HTML.lastIndexOf('})();\n</script>');
   fs.writeFileSync(path.join(dir, 'index.html'), HTML.slice(0, i15) + 'window.__gen = { genPlan, genMuster, genBaender };\n' + HTML.slice(i15));
   const o15 = await oeffnen({ url: 'file://' + path.join(dir, 'index.html'), daten: beispiel() });
-  const pruefN = (q, nurStudio) => q.evaluate(nurStudio => {
+  const pruefN = (q, nurStudio, paare) => q.evaluate(([nurStudio, paare]) => {
     const P = window.__gen, F = ['brust', 'ruecken', 'schultern', 'arme', 'beine', 'gesaess', 'bauch'], out = {}, add = (n, x) => { (out[n] = out[n] || []).push(x); };
     const MUS = { brust: ['brust'], ruecken: ['lat', 'ruecken_oben'], schulter_seite: ['schulter_seite'], schulter_hinten: ['schulter_hinten'], bizeps: ['bizeps'], trizeps: ['trizeps'], quadrizeps: ['quadrizeps'], beinbeuger: ['beinbeuger'], gesaess: ['gesaess'], waden: ['waden'], bauch: ['bauch'] };
     const FM = { brust: ['brust'], ruecken: ['ruecken'], schultern: ['schulter_seite', 'schulter_hinten'], arme: ['bizeps', 'trizeps'], beine: ['quadrizeps', 'beinbeuger'], gesaess: ['gesaess'], bauch: ['bauch'] };
     const anteil = (k, ms) => Math.max(0, ...ms.map(m => k.m.indexOf(m) >= 0 ? 1 : k.m2.indexOf(m) >= 0 ? 0.5 : 0));
     let n = 0, frei = 0;
-    for (const t of [2, 3, 4, 5, 6]) for (const m of [30, 45, 60, 75, 90]) for (const z of ['m', 'k', 'f']) for (const e of ['a', 'f', 'e']) for (const o of (nurStudio ? ['s'] : ['s', 'h', 'k'])) for (const f of (nurStudio ? [[]] : [[]].concat(F.map(x => [x])))) {
+    const FL = nurStudio ? [[]] : paare ? F.flatMap((a, j) => F.slice(j + 1).map(b => [a, b])) : [[]].concat(F.map(x => [x]));
+    for (const t of [2, 3, 4, 5, 6]) for (const m of [30, 45, 60, 75, 90]) for (const z of ['m', 'k', 'f']) for (const e of ['a', 'f', 'e']) for (const o of (nurStudio ? ['s'] : ['s', 'h', 'k'])) for (const f of FL) {
       if (nurStudio && (z === 'k' || t % 2)) continue;
-      const g = { t, m, z, e, o, f }, key = t + '×' + m + ' ' + z + e + o + (f[0] ? ' ' + f[0] : ''), v = P.genPlan(g); n++;
+      /* Paare: nur, was unter die Regel fällt (ab 3 Tagen und 45 min), je Tage, Minuten, Ziel und Paar eine Erfahrung und ein Ort im Wechsel (1008 Pläne, sonst dauerte es 5 min) */
+      if (paare) { const j = FL.indexOf(f), zi = 'mkf'.indexOf(z); if (t < 3 || m < 45 || 'afe'.indexOf(e) !== (t + m / 15 + zi + j) % 3 || 'shk'.indexOf(o) !== (2 * t + m / 15 + zi + Math.floor(j / 3)) % 3) continue; }
+      const g = { t, m, z, e, o, f }, key = t + '×' + m + ' ' + z + e + o + (f[0] ? ' ' + f.join('+') : ''), v = P.genPlan(g); n++;
       if (nurStudio) { const sig = u => u.items.map(it => it.k && it.k.id).join(); const L = v.units.length, pr = L === 4 ? [[0, 2], [1, 3]] : L === 6 ? [[0, 3], [1, 4], [2, 5]] : [];
         pr.forEach(([a, b]) => { if (sig(v.units[a]) === sig(v.units[b])) add('A und B gleich', key + ' ' + v.units[a].n); }); continue; }
       v.units.forEach(u => {
         const mu = u.items.filter(it => it.k).map(it => P.genMuster(it.k)), d = mu.filter((x, i) => mu.indexOf(x) !== i);
         if (d.length) add('N3 Bewegung doppelt', key + ' ' + u.n + ' ' + d.join());
         if (u.items.length > Math.floor(m / 15) + 3) add('N3 zu viele Übungen', key + ' ' + u.n + ' ' + u.items.length);
+        const dz = x => u.items.filter(it => it.k && new RegExp('^' + x).test(it.k.mu)).length;   // Abnahme N4: Oberkörpertag mit drei Drückübungen gegen ein Rudern
+        if (!/^Drücken/.test(u.n) && dz('druecken') - dz('ziehen') >= 2) add('zwei Drückübungen mehr als Züge', key + ' ' + u.n);
       });
       const fm = [].concat(...f.map(x => FM[x])); if (!fm.length) continue;
       const bd = P.genBaender(g), ist = {}; Object.keys(bd).forEach(G => { ist[G] = v.units.reduce((s, u) => s + u.items.reduce((a, it) => a + (it.k ? it.sets * anteil(it.k, MUS[G]) : 0), 0), 0); });
       const rest = Object.keys(bd).filter(G => fm.indexOf(G) < 0).map(G => ist[G]).sort((a, b) => a - b), mitte = (rest[(rest.length - 1) >> 1] + rest[rest.length >> 1]) / 2;
       const tw = v.units.length * m, aus = m <= 30 || v.units.length <= 2 || (z === 'k' && tw <= 135);
-      fm.forEach(G => { const w = ist[G];
-        if (w < mitte - 1e-9 || (tw > 135 && w < Math.min(bd[G][1], mitte + 2) - 1e-9)) { if (aus) frei++; else add(w < mitte - 1e-9 ? 'N4 Schwerpunkt unter der Mitte' : 'N4 Schwerpunkt nicht Mitte + 2', key + ' ' + G + ' ' + w + ' Mitte ' + mitte); } });
+      /* zwei Schwerpunkte (Abnahme N4, Runde 1): Kraft bis 180 min (die Hauptübungen füllen zwei von drei Einheiten) ganz ausgenommen; mit Schultern (drei oder vier Schwerpunkt-
+         Muskeln in Einheiten mit höchstens Minuten / 15 + 3 Übungen) nie unter der Mitte, Mitte + 2 aber nicht für jeden */
+      const aus2 = paare && z === 'k' && tw <= 180, mitS = paare && f.indexOf('schultern') >= 0;
+      fm.forEach(G => { const w = ist[G], unter = w < mitte - 1e-9, nicht2 = tw > 135 && w < Math.min(bd[G][1], mitte + 2) - 1e-9;
+        if (unter || nicht2) { if (aus || aus2 || (!unter && mitS)) frei++; else add(unter ? 'N4 Schwerpunkt unter der Mitte' : 'N4 Schwerpunkt nicht Mitte + 2', key + ' ' + G + ' ' + w + ' Mitte ' + mitte); } });
     }
     return { n, frei, out };
-  }, nurStudio);
+  }, [nurStudio, paare]);
   const r15 = await pruefN(o15.page, false), zeig = r => Object.keys(r.out).map(k => r.out[k].length + ' ' + k + ': ' + r.out[k].slice(0, 3).join(' · ')).join('\n            ');
   P.ok('N3: ' + r15.n + ' Pläne, je Einheit jede Bewegung einmal, höchstens Minuten / 15 + 3 Übungen', r15.n === 5400 && !r15.out['N3 Bewegung doppelt'] && !r15.out['N3 zu viele Übungen'], zeig(r15));
+  P.ok('Drücken und Ziehen: keine Einheit (außer dem Drücken-Tag) mit zwei Drückübungen mehr als Zügen', !r15.out['zwei Drückübungen mehr als Züge'], zeig(r15));
   P.ok('N4: Schwerpunkt über 135 min die Woche mindestens Mitte der übrigen + 2, nie unter der Mitte (ausgenommen 30 min, zwei Tage, Kraft bis 135 min)', !r15.out['N4 Schwerpunkt unter der Mitte'] && !r15.out['N4 Schwerpunkt nicht Mitte + 2'], zeig(r15));
   /* 4725 Pläne mit Schwerpunkt, 6075 Schwerpunkt-Muskeln; Stand 13.12.: 183 ausgenommen (fast alle 30 min mit Schwerpunkt Schultern oder Bauch). Wächst die Zahl, ist etwas schlechter geworden. */
   P.ok('… die Ausnahmen bleiben selten (höchstens 200 von 6075 Schwerpunkt-Muskeln)', r15.frei <= 200, String(r15.frei));
+  /* Zwei Schwerpunkte (21 Paare; Abnahme N4, Runde 1: 58 Pläne verfehlten die Regel, ungetestet) */
+  const r15p = await pruefN(o15.page, false, true);
+  P.ok('N4: zwei Schwerpunkte (' + r15p.n + ' Pläne ab 3 × 45 min): über 135 min jeder mindestens Mitte + 2, nie unter der Mitte (ausgenommen Kraft bis 180 min; mit Schultern nur „nie unter der Mitte“)',
+    r15p.n === 1008 && !r15p.out['N4 Schwerpunkt unter der Mitte'] && !r15p.out['N4 Schwerpunkt nicht Mitte + 2'], zeig(r15p));
+  P.ok('… die Ausnahmen bleiben selten (höchstens 120 von rund 2300 Schwerpunkt-Muskeln)', r15p.frei <= 120, String(r15p.frei));
   await o15.browser.close();
   /* Ohne Verlauf im Studio, Muskelaufbau und Fit, 4 und 6 Tage: Einheit A und B unterscheiden sich (eine andere Variante derselben Bewegung) */
   const o16 = await oeffnen({ url: 'file://' + path.join(dir, 'index.html'), daten: leer() });
