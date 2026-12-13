@@ -9136,6 +9136,7 @@ function bkSub(due) {
   if (bkMsg || !s) return bkMsg || (due ? '' : lastBackupText());
   const d = new Date(s.t), n = dayNum(todayKey()) - dayNum(keyOf(d)), uhr = ',\u00a0' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   const wann = !s.t ? '' : n === 0 ? 'heute' + uhr : n === 1 ? 'gestern' + uhr : DF_LONG.format(d).replace(/ /g, '\u00a0');
+  if (!s.fehler && sRuht() && !hatEigenes()) return 'Ruht bis zum ersten Eintrag' + (wann ? ' · zuletzt ' + wann : '');   // nach „Alle Daten löschen“ (sRuht)
   return s.fehler ? 'Sichern ging nicht' + (wann ? ' · zuletzt ' + wann : '') : wann ? 'Von selbst gesichert · ' + wann : 'Wird von selbst gesichert';
 }
 const bkBad = () => !bkMsg && !!(hInfo.sicherung && hInfo.sicherung.fehler);
@@ -9780,6 +9781,7 @@ function importData(d) {
   /* Die eingelesene Datei ist selbst eine Sicherung: ihr Stand zählt für die Erinnerung */
   const ex = Date.parse(d.exported);
   try { if (ex && ex <= Date.now() && ex > (Number(localStorage.getItem('takt.backup')) || 0)) localStorage.setItem('takt.backup', String(ex)); } catch (e) {}
+  sWach();   // eingelesen: die Sicherung von selbst darf wieder (sRuht)
   if (d.W && typeof d.W === 'object') hgwWach();   // eine Sicherung mit Gewichten: Health darf ihr wieder folgen (hgwRuht); nicht bei Alpha Progression (nur K)
   saveLocal(); bereiche();
 }
@@ -9924,17 +9926,17 @@ async function kputAct(a) {
    eintippen. Gelöscht wird alles, was Track. selbst gespeichert hat: takt.v1, die Sicherung-Erinnerung (takt.backup), der alte Stand und Merker der Ansicht.
    Bleiben: takt.start (sonst legte startGym seine drei Pläne neu an), takt.eingang (sonst kämen erledigte Aufträge aus Widget und Kurzbefehlen wieder), Maße des Geräts (takt.kb, takt.rand)
    und die Verbindung zum Server (takt.lernplan; den Schlüssel hält die iPhone-App). Danach lädt die Seite neu und beginnt wie ein neues Gerät mit dem Gruß.
-   Nicht gelöscht werden die Sicherungen: die Dateien der iPhone-App, die Kopie im gewählten Ordner, track-sicherung auf dem Server. Aus einer leeren App sichert nichts (hatDaten);
-   kommt danach wieder etwas herein (z. B. Gewichte aus Health), ersetzen neue Sicherungen nach und nach die alten (14 Dateien, Server mit Papierkorb 30 Tage).
+   Nicht gelöscht werden die Sicherungen: die Dateien der iPhone-App, die Kopie im gewählten Ordner, track-sicherung auf dem Server. takt.sRuh (wird gesetzt) lässt sie ruhen,
+   bis er selbst etwas einträgt oder einliest (sDarf): Was aus Health zurückkommt, überschreibt sie nicht. Die Merker des Servers (takt.svs, takt.svn) bleiben aus demselben Grund.
    takt.hgwRuh (bleibt, wird gesetzt): Die iPhone-App löschte sonst seine früheren Gewichte in Health (hgwRuht). */
-const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svs', 'takt.svg', 'takt.svn'];
+const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svg'];
 const wegdlg = $('#wegsheet');
 let wegSchritt = 1;
 const wegWort = () => /^löschen$/i.test((($('#weg-wort') || {}).value || '').trim());
 function paintWeg() {
   const b = $('#weg-body');
   if (wegSchritt === 1) {
-    b.innerHTML = '<p class="weg-satz">Was Track. auf ' + (HUELLE ? 'diesem iPhone' : 'diesem Gerät') + ' gespeichert hat, ist danach weg: Einträge, Pläne und Einstellungen. Deine Sicherungen bleiben; mit einer holst du alles zurück.</p>' +
+    b.innerHTML = '<p class="weg-satz">Was Track. auf ' + (HUELLE ? 'diesem iPhone' : 'diesem Gerät') + ' gespeichert hat, ist danach weg: Einträge, Pläne und Einstellungen. Deine Sicherungen bleiben, wie sie sind, bis du wieder etwas einträgst; mit einer holst du alles zurück.</p>' +
       (HUELLE ? '<p class="note">Apple Health und Apples Kalender bleiben, wie sie sind. Was Track. von dort liest, kommt wieder.</p>' : '') +
       secHTML('Vorher sichern?') + '<ul class="entries"><li><div class="xrow"><span class="l"><span>Stand</span><small id="weg-bk">' + esc(bkSub('')) + '</small></span></div></li></ul>' +
       '<div class="fuss"><button type="button" class="primary" data-weg="sichern">Erst sichern</button><button type="button" class="ghost" data-weg="weiter">Ohne Sicherung weiter</button></div>';
@@ -9949,7 +9951,7 @@ function allesLoeschen() {
   if (!wegWort()) return;
   geleert = true;   // saveLocal schreibt ab jetzt nichts mehr, bis die Seite neu geladen ist
   WEG_LS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-  try { localStorage.setItem('takt.hgwRuh', '1'); } catch (e) {}   // Gewichte in Health bleiben (hgwRuht)
+  try { localStorage.setItem('takt.hgwRuh', '1'); localStorage.setItem('takt.sRuh', '1'); } catch (e) {}   // Gewichte in Health bleiben (hgwRuht), die Sicherungen auch (sRuht)
   haptik('loeschen');
   location.reload();
 }
@@ -11541,10 +11543,23 @@ const hFaellig = () => sSelbst() ? '' : backupDay().due;
 const hatDaten = () => S.routines.length > 0 || Object.keys(LY).some(y => live(LY[y] || {})) || wList().length > 0 || W.goal != null
   || ['fixed', 'budgets', 'cats', 'acc', 'goals'].some(k => live(MF[k] || {})) || Object.keys(MY).some(y => live(MY[y].tx)) || live(T.runs)
   || Object.keys(K.log).some(d => live(K.log[d] || {})) || live(N.tasks) || live(N.notes) || live(N.work.e) || live(N.uni.e) || Object.keys(N.wp).some(mo => N.wp[mo] && live(N.wp[mo].a || {}));   // Aufgaben im Wochenplan (P9): sonst sicherte ein Nutzer nur mit der Woche nie von selbst, und Heute zeigte ihm den Gruß
+/* P10, Prüfung Runde 2: Nach „Alle Daten löschen“ ruht die Sicherung von selbst (takt.sRuh), bis er selbst etwas einträgt oder eine Sicherung einliest.
+   Sonst schriebe sie, sobald Läufe und Waage-Gewichte aus Health zurück sind (hatDaten), die Datei des Tages, die Kopie im Ordner und track-sicherung mit dem fast leeren Stand neu:
+   Weg wäre genau die Sicherung, die beim Löschen den vollen Stand hielt. Eigen ist, was hatDaten zählt, ohne das, was von selbst zurückkommt: Läufe aus Health (h),
+   Gewichte der Waage (takt.hgwTag) und unberührte Aufgaben aus Claudes Plan (cl 1, c 1). Der Merker überlebt das Löschen und fällt beim ersten eigenen Eintrag oder Einlesen weg. */
+const sRuht = () => { try { return localStorage.getItem('takt.sRuh') === '1'; } catch (e) { return false; } };
+const sWach = () => { try { localStorage.removeItem('takt.sRuh'); } catch (e) {} };
+const hatEigenes = () => { const tg = hgwTage(), vs = o => Object.keys(o || {}).map(k => o[k]).filter(Boolean);
+  return S.routines.length > 0 || Object.keys(LY).some(y => live(LY[y] || {})) || wList().some(e => tg[e.k] !== e.w) || W.goal != null
+  || ['fixed', 'budgets', 'cats', 'acc', 'goals'].some(k => live(MF[k] || {})) || Object.keys(MY).some(y => live(MY[y].tx)) || tRuns().some(r => !r.h)
+  || Object.keys(K.log).some(d => live(K.log[d] || {})) || live(N.tasks) || vs(N.notes).some(x => x.cl !== 1) || live(N.work.e) || live(N.uni.e)
+  || Object.keys(N.wp).some(mo => N.wp[mo] && vs(N.wp[mo].a).some(x => x.c !== 1)); };
+/* Darf von selbst gesichert werden? Ohne Merker wie bisher (hatDaten); mit Merker erst, wenn etwas Eigenes da ist, und dann ruht nichts mehr */
+const sDarf = () => { if (!sRuht()) return hatDaten(); if (!hatEigenes()) return false; sWach(); return true; };
 function sMerk() { if (!HUELLE) return; sOffen = true; if (hInfo.sicherung && !sTimer) sTimer = setTimeout(sJetzt, S_WARTEN); }
 function sJetzt() {
   clearTimeout(sTimer); sTimer = 0;
-  if (!hInfo.sicherung || !sOffen || !hatDaten()) return;
+  if (!hInfo.sicherung || !sOffen || !sDarf()) return;
   sOffen = false;
   hPost({ art: 'sicherung', name: backupName(), text: backupText() });
 }
@@ -12012,9 +12027,11 @@ function svHeute() {
 }
 /* Alle Dokumente als Text; ein Verlauf für einen abgeschalteten Bereich fehlt (auf dem Server bleibt dann der letzte Stand). Über 1 MB nimmt der Server nichts an: dann fehlt das Dokument. */
 function svDocs(sicherung) {
-  const d = { 'track-heute': svHeute(), 'track-koerper': svKoerper() };
-  if (istAn('kraft')) d['track-gym'] = svGym();
-  if (istAn('cardio')) d['track-laeufe'] = svLaeufe();
+  /* Ruht die Sicherung nach dem Löschen (sDarf), gehen nur die Nächte hoch (je Tag ein eigenes Dokument, nur aus Health): track-heute, track-gym, track-laeufe, track-koerper
+     und track-sicherung behalten auf dem Server den letzten vollen Stand, statt den fast leeren zu spiegeln */
+  const ruht = sRuht() && !sDarf(), d = ruht ? {} : { 'track-heute': svHeute(), 'track-koerper': svKoerper() };
+  if (!ruht && istAn('kraft')) d['track-gym'] = svGym();
+  if (!ruht && istAn('cardio')) d['track-laeufe'] = svLaeufe();
   Object.keys(NK).filter(isKey).forEach(t => { const n = svNacht(t); if (n) d['track-nacht-' + t] = n; });
   const out = {}, te = new TextEncoder();
   for (const n in d) { const t = JSON.stringify(d[n]); if (te.encode(t).length < 1000000) out[n] = t; }
@@ -12022,7 +12039,7 @@ function svDocs(sicherung) {
      Einmal am Tag (SV_S merkt den Tag), damit nicht jedes Verlassen 100 KB und mehr hochlädt; nie aus einer leeren App (hatDaten), sonst überschriebe sie die gute Kopie mit nichts.
      Claude liest sie nur auf Zuruf; für den Alltag reichen die kleinen Dokumente. */
   /* Zu groß (Audit 11.12.): bis v266 fiel sie still weg und die Einstellungen meldeten trotzdem „hochgeladen“; jetzt merkt SV_G die Größe, svStatus sagt es */
-  if (sicherung && hatDaten()) { const t = backupText(), n = te.encode(t).length; if (n < 1000000) out['track-sicherung'] = t; try { if (n < 1000000) localStorage.removeItem(SV_G); else localStorage.setItem(SV_G, String(n)); } catch (e) {} }
+  if (sicherung && !ruht && hatDaten()) { const t = backupText(), n = te.encode(t).length; if (n < 1000000) out['track-sicherung'] = t; try { if (n < 1000000) localStorage.removeItem(SV_G); else localStorage.setItem(SV_G, String(n)); } catch (e) {} }
   return out;
 }
 const SV_S = 'takt.svs', SV_G = 'takt.svg', SV_N = 'takt.svn';
@@ -12033,10 +12050,11 @@ function svSenden() {
   if (!(HUELLE && hInfo.server && lp.v)) return;
   let tag = ''; try { tag = localStorage.getItem(SV_S) || ''; } catch (e) {}
   const docs = svDocs(tag !== todayKey());
+  if (!Object.keys(docs).length) return;   // ruht nach dem Löschen und keine Nacht: nichts zu senden
   hPost({ art: 'server', docs });
   const mk = Object.keys(docs).filter(n => n.indexOf('track-nacht-') === 0 && docs[n].indexOf('"kurven"') >= 0).map(n => n.slice(12)), alt = svKurvenTage();
   if (mk.some(t => alt.indexOf(t) < 0)) try { localStorage.setItem(SV_N, JSON.stringify(alt.concat(mk.filter(t => alt.indexOf(t) < 0)).sort().slice(-40))); } catch (e) {}
-  if (tag !== todayKey() && hatDaten()) try { localStorage.setItem(SV_S, todayKey()); } catch (e) {}   // auch wenn sie zu groß war: nicht bei jedem Verlassen neu bauen
+  if (tag !== todayKey() && !sRuht() && hatDaten()) try { localStorage.setItem(SV_S, todayKey()); } catch (e) {}   // auch wenn sie zu groß war: nicht bei jedem Verlassen neu bauen
 }
 /* Was die iPhone-App zuletzt hochgeladen hat (info().server und TrackHuelle.hochgeladen): t Zeitpunkt des letzten gelungenen Hochladens (0 = noch nie), s Status des letzten Versuchs */
 function svStatus() {
@@ -12045,6 +12063,7 @@ function svStatus() {
   if (st && st !== 200) return st === 401 ? 'Für Claude: Schlüssel falsch' : 'Für Claude: Hochladen ging zuletzt nicht' + (t ? ' (zuletzt ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ' ') + hm(t) + ')' : '');
   let gr = 0; try { gr = +localStorage.getItem(SV_G) || 0; } catch (e) {}   // nach den Fehlern: ein falscher Schlüssel geht vor (Prüfung 11.12.)
   if (gr) return 'Für Claude: Sicherung zu groß (' + kg(Math.ceil(gr / 1e5) / 10) + ' MB, höchstens 1 MB)' + (t ? '; der Rest ging hoch: ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ', ') + hm(t) : '');
+  if (sRuht() && !hatEigenes()) return 'Für Claude: ruht bis zum ersten Eintrag, auf dem Server bleibt der letzte Stand';   // nach „Alle Daten löschen“ (sRuht)
   return t ? 'Für Claude hochgeladen: ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ', ') + hm(t) : 'Für Claude: lädt beim Verlassen der App hoch';
 }
 /* Rückweg (v240): Claude legt seinen Tagesplan als Dokument „track-plan“ ab: { tag, aufgaben: [{ id, text, k ('uni', 'prom' oder leer), zeit (wahlweise, z. B. „9:00“) }] }.
