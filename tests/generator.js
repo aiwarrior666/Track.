@@ -47,11 +47,14 @@ const SPLIT = { 2: ['Ganzkörper A', 'Ganzkörper B'], 3: ['Oberkörper', 'Unter
 function pruefePlan(g, v) {
   const f = [], t = g.e === 'a' ? Math.min(g.t, 4) : g.t, soll = t === 3 && g.e === 'a' ? SPLIT['3a'] : SPLIT[t];
   if (!gleich(v.units.map(u => u.n), soll)) f.push('Einheiten ' + v.units.map(u => u.n).join(','));
-  const woche = {};
+  const woche = {}, haupt = it => g.z === 'k' && HAUPT.indexOf(it.n) >= 0 && it.von === 3;
   v.units.forEach(u => {
-    if (u.items.length < 3 || u.items.length > 10) f.push(u.n + ': ' + u.items.length + ' Übungen');
+    /* Kraft mit 30 min: zwei Hauptübungen zu je 3 Sätzen sind eine ganze Einheit */
+    if ((u.items.length < 3 && !(u.items.length === 2 && u.items.every(haupt))) || u.items.length > 10) f.push(u.n + ': ' + u.items.length + ' Übungen');
     const ks = u.items.map(it => KAT[it.n]);
     if (ks.some(k => !k)) { f.push(u.n + ': nicht im Katalog ' + u.items.filter(it => !KAT[it.n]).map(it => it.n)); return; }
+    /* Wer drückt, zieht auch (Ganzkörper und Oberkörper; Abnahme P4: Kraft mit 30 min hatte kein Ziehen) */
+    if (/^(Ganzkörper|Oberkörper)/.test(u.n) && !ks.some(k => /^ziehen/.test(k.mu))) f.push(u.n + ': keine Zugübung');
     if (new Set(u.items.map(it => it.n)).size !== u.items.length) f.push(u.n + ': doppelt');
     u.items.forEach(it => { woche[it.n] = (woche[it.n] || 0) + 1; });
     /* Ort */
@@ -70,13 +73,13 @@ function pruefePlan(g, v) {
     if (hinten.some(k => !/^(waden|bauch)$/.test(k.m[0]))) f.push(u.n + ': Waden/Bauch nicht hinten');
     const iso = rest.findIndex(k => k.art === 'isolation');
     if (iso >= 0 && rest.slice(iso).some(k => k.art === 'verbund')) f.push(u.n + ': Grundübung nach Isolation ' + rest.map(k => k.n).join(','));
-    if (g.z === 'k' && g.o === 's' && !(HAUPT.indexOf(ks[0].n) >= 0 && u.items[0].von === 3)) f.push(u.n + ': Hauptübung nicht vorn');
+    if (g.z === 'k' && g.o === 's' && u.items.some(haupt) && !haupt(u.items[0])) f.push(u.n + ': Hauptübung nicht vorn');
     /* Dauer (5.7) nachgerechnet; Supersatz = zwei Zeilen mit Kette nebeneinander */
     let d = 0, gv = 0;
     for (let i = 0; i < u.items.length; i++) {
       const a = u.items[i], ta = a.s * (ks[i].art === 'verbund' ? 3 : 2);
       if (ks[i].art === 'verbund') gv++;
-      if (a.su && u.items[i + 1] && u.items[i + 1].su) { const b = u.items[i + 1]; if (ks[i + 1].art === 'verbund') gv++; d += 0.6 * (ta + b.s * (ks[i + 1].art === 'verbund' ? 3 : 2)); i++; } else d += ta;
+      if (a.su && u.items[i + 1]) { const b = u.items[i + 1]; if (ks[i + 1].art === 'verbund') gv++; d += 0.6 * (ta + b.s * (ks[i + 1].art === 'verbund' ? 3 : 2)); i++; } else d += ta;
     }
     d += 6 + 2 * Math.max(0, gv - 1) + u.items.length - 1;
     if (d > g.m + 1e-9) f.push(u.n + ': ' + d + ' min über ' + g.m);
@@ -90,9 +93,10 @@ function pruefePlan(g, v) {
   v.mus.forEach(([n, z, lab]) => {
     if (Math.abs(z - Math.round(ist[n] * 2) / 2) > 1e-9) f.push(n + ': zeigt ' + z + ', gerechnet ' + ist[n]);
     if (lab !== 'Ziel ' + bd[n][0] + ' bis ' + bd[n][1]) f.push(n + ': ' + lab);
-    /* 4 Sätze je Muskel [Pel25]; hintere Schulter und Waden dürfen bei knapper Zeit einen darunter bleiben; unter gut zwei Stunden die Woche reicht die Zeit dafür nicht: dann kommt
-       nur jeder große Muskel vor */
-    const unten = g.t * g.m < 135 ? (GROSS.indexOf(n) >= 0 ? 1 : 0) : Math.min(4, bd[n][0]) - (STRENG.indexOf(n) >= 0 ? 0 : 1);
+    /* 4 Sätze je Muskel [Pel25]; hintere Schulter und Waden dürfen bei knapper Zeit einen darunter bleiben; unter gut zwei Stunden die Woche (Einheiten, die wirklich im Plan
+       stehen) reicht die Zeit dafür nicht: dann kommt nur jeder große Muskel vor. Kraft: Die Zeit gehört den Hauptübungen; Waden und hintere Schulter ohne Untergrenze, die Arme
+       (über Bank, Schulterdrücken und Rudern halb dabei) einen darunter. */
+    const kr = g.z === 'k' && !fm.has(n), unten = t * g.m < 135 ? (GROSS.indexOf(n) >= 0 ? 1 : 0) : kr && STRENG.indexOf(n) < 0 ? 0 : Math.min(4, bd[n][0]) - (STRENG.indexOf(n) >= 0 && !(kr && /^(Bizeps|Trizeps)$/.test(n)) ? 0 : 1);
     if (ist[n] < unten - 1e-9) f.push(n + ' ' + ist[n] + ' unter ' + unten);
     if (!fm.has(n) && ist[n] > bd[n][1] + 4 + 1e-9) f.push(n + ' ' + ist[n] + ' weit über ' + bd[n][1]);
     if (fm.has(n) && n !== 'Bauch' && ist[n] < bd[n][0] - 1e-9) f.push('Schwerpunkt ' + n + ' ' + ist[n] + ' unter ' + bd[n][0]);
@@ -100,10 +104,10 @@ function pruefePlan(g, v) {
   /* Schwerpunkt mindestens 2 über den übrigen (deren Mitte) */
   const rest = Object.keys(bd).filter(n => !fm.has(n)).map(n => ist[n]).sort((a, b) => a - b), mitte = rest.length ? (rest[(rest.length - 1) >> 1] + rest[rest.length >> 1]) / 2 : 0;
   fm.forEach(n => { if (n !== 'Bauch' && ist[n] < mitte + 2 - 1e-9) f.push('Schwerpunkt ' + n + ' ' + ist[n] + ' nicht 2 über ' + mitte); });
-  /* Kraft im Studio: Kniebeuge, Bankdrücken und Kreuzheben (oder Rumänisches) je 2 × die Woche als Hauptübung (3–6) */
+  /* Kraft im Studio: Kniebeuge, Bankdrücken und Kreuzheben (oder Rumänisches) je 2 × die Woche als Hauptübung (3–6); unter gut zwei Stunden die Woche je 1–2 × (dafür ein Zug je Tag) */
   if (g.z === 'k' && g.o === 's') {
-    const n = name => v.units.reduce((s, u) => s + u.items.filter(it => it.n === name && it.von === 3).length, 0);
-    if (n('Kniebeuge') !== 2 || n('Bankdrücken') !== 2 || n('Kreuzheben') + n('Rumänisches Kreuzheben') !== 2) f.push('Hauptübungen ' + ['Kniebeuge', 'Bankdrücken', 'Kreuzheben', 'Rumänisches Kreuzheben'].map(n).join('/'));
+    const n = name => v.units.reduce((s, u) => s + u.items.filter(it => it.n === name && it.von === 3).length, 0), l = [n('Kniebeuge'), n('Bankdrücken'), n('Kreuzheben') + n('Rumänisches Kreuzheben')];
+    if (t * g.m < 135 ? l.some(x => x < 1 || x > 2) : l.some(x => x !== 2)) f.push('Hauptübungen ' + ['Kniebeuge', 'Bankdrücken', 'Kreuzheben', 'Rumänisches Kreuzheben'].map(n).join('/'));
   }
   return f;
 }
@@ -138,7 +142,8 @@ lauf(async () => {
   };
   const vorschau = () => p.evaluate(() => ({ sub: document.querySelector('#gs-sub').innerText.replace(/\s+/g, ' ').trim(), units: [...document.querySelectorAll('#g-body .gv-e')].map(u => ({
     n: u.querySelector('.gv-k b').textContent, min: +u.querySelector('.gv-k span').textContent.replace(/\D/g, ''),
-    items: [...u.querySelectorAll('[data-gv]')].map(b => { const t = b.querySelector('b').textContent, m = t.match(/(\d+) × (\d+)–(\d+)/); return { n: b.querySelector('.l>span').textContent, s: +m[1], von: +m[2], bis: +m[3], su: !!b.querySelector('b svg') }; }) })),
+    items: [...u.querySelectorAll('[data-gv]')].map(b => { const t = b.querySelector('b').textContent, m = t.match(/(\d+) × (\d+)–(\d+)/), sm = b.querySelector('.l small');
+      return { n: b.querySelector('.l>span').textContent, s: +m[1], von: +m[2], bis: +m[3], su: !!sm, mit: sm ? sm.textContent : '' }; }) })),
     mus: [...document.querySelectorAll('#g-body .gv-m li')].map(li => [li.querySelector('.gv-mn').textContent, parseFloat(li.querySelector('.gv-z').textContent.replace(',', '.')), li.querySelector('.gv-bahn').getAttribute('aria-label')]) }));
 
   /* 1. Einstieg: im Blatt „Plan“ unter „Einheit hinzufügen“; ohne Archiv keine Zeile „Archiv“ */
@@ -160,14 +165,21 @@ lauf(async () => {
     { t: 2, m: 30, z: 'f', e: 'a', o: 'h' }, { t: 3, m: 60, z: 'm', e: 'a', o: 's' }, { t: 3, m: 45, z: 'm', e: 'f', o: 'h' }, { t: 4, m: 60, z: 'm', e: 'f', o: 's' },
     { t: 4, m: 60, z: 'k', e: 'f', o: 's' }, { t: 5, m: 60, z: 'm', e: 'e', o: 's', f: ['schultern'] }, { t: 6, m: 75, z: 'm', e: 'e', o: 's' }, { t: 3, m: 60, z: 'f', e: 'a', o: 'k' },
     { t: 4, m: 45, z: 'm', e: 'f', o: 's' }, { t: 5, m: 90, z: 'm', e: 'a', o: 's' }, { t: 3, m: 90, z: 'k', e: 'e', o: 's', f: ['brust', 'arme'] }, { t: 6, m: 30, z: 'f', e: 'f', o: 'k' },
-    { t: 4, m: 75, z: 'm', e: 'e', o: 'h', f: ['beine', 'bauch'] }, { t: 2, m: 90, z: 'k', e: 'a', o: 's' }, { t: 5, m: 45, z: 'k', e: 'e', o: 'h' }, { t: 3, m: 75, z: 'm', e: 'e', o: 's', f: ['gesaess'] }];
+    { t: 4, m: 75, z: 'm', e: 'e', o: 'h', f: ['beine', 'bauch'] }, { t: 2, m: 90, z: 'k', e: 'a', o: 's' }, { t: 5, m: 45, z: 'k', e: 'e', o: 'h' }, { t: 3, m: 75, z: 'm', e: 'e', o: 's', f: ['gesaess'] },
+    /* Abnahme P4, Runde 1: Kraft mit 30 min, 3 × 45 und 5 × 30 (seitliche Schulter unter 4), Schwerpunkt Schultern (Brust unter dem Band), weit über dem Band (Kraft, Fit) */
+    { t: 2, m: 30, z: 'k', e: 'f', o: 's' }, { t: 5, m: 30, z: 'k', e: 'f', o: 's' }, { t: 3, m: 45, z: 'm', e: 'a', o: 's' }, { t: 5, m: 30, z: 'm', e: 'f', o: 'h' }, { t: 4, m: 60, z: 'm', e: 'f', o: 's', f: ['schultern'] },
+    { t: 3, m: 60, z: 'k', e: 'a', o: 's' }, { t: 6, m: 60, z: 'k', e: 'f', o: 's' }, { t: 3, m: 60, z: 'f', e: 'a', o: 'h' }];
   const fehlerK = [];
   let v4 = null;
   for (const g of KOMB) {
     await waehle(g); await p.click('#g-los'); await p.waitForTimeout(60);
     const v = await vorschau(), f = pruefePlan(g, v);
     if (f.length) fehlerK.push(JSON.stringify(g) + ': ' + f.slice(0, 6).join(' · '));
-    if (g.t === 4 && g.m === 60 && g.z === 'm') v4 = v;
+    if (g.t === 4 && g.m === 60 && g.z === 'm' && !g.f) v4 = v;
+    if (g.t === 4 && g.f && g.f[0] === 'schultern') { const b = v.mus.find(x => x[0] === 'Brust'); if (!b || b[1] < 10) fehlerK.push(JSON.stringify(g) + ': Brust ' + (b && b[1]) + ' unter dem Band 10–16'); }
+    if (g.t === 2 && g.m === 30) { const d = v.units.map(u => u.min); if (d.some(x => x > 30)) fehlerK.push(JSON.stringify(g) + ': ≈ ' + d.join('/') + ' min'); }
+    /* Zwei Supersätze hintereinander: je Paar steht unter der ersten „Supersatz mit …“ die zweite */
+    v.units.forEach(u => u.items.forEach((it, i) => { if (it.su && (!u.items[i + 1] || it.mit !== 'Supersatz mit ' + u.items[i + 1].n || (i > 0 && u.items[i - 1].su))) fehlerK.push(JSON.stringify(g) + ': ' + u.n + ' Supersatz ' + it.mit); }));
     if (g.t === 5 && g.e === 'a') {
       P.ok('Einsteiger, 5 Tage: vier Einheiten, dazu ein Info-Knopf mit dem Grund', v.units.length === 4 && /4 Einheiten/.test(v.sub) && !!(await p.$('#gs-sub .info')) && !!(await p.$('#info-gen-kurz')), v.sub);
     }
@@ -215,9 +227,8 @@ lauf(async () => {
   await p.click('#g-ok'); await p.waitForTimeout(150);
   let s = await gespeichert(p);
   const neuP = Object.keys(s.K.plans).filter(id => s.K.plans[id]).map(id => Object.assign({ id }, s.K.plans[id])).sort((a, b) => a.o - b.o);
-  /* In der Vorschau trägt jede Zeile eines Supersatzes die Kette, gespeichert wird su an der ersten */
-  const erste = l => { const r = l.map(() => false); for (let i = 0; i + 1 < l.length; i++) if (l[i].su && l[i + 1].su && !(i > 0 && r[i - 1])) { r[i] = true; i++; } return r; };
-  const vonVorschau = v4d.units.map(u => { const e = erste(u.items); return [u.n, u.items.map((it, i) => it.n + ' ' + it.s + ' ' + it.von + '-' + it.bis + (e[i] ? ' su' : ''))]; });
+  /* In der Vorschau steht „Supersatz mit …“ unter der ersten des Paars, gespeichert wird su an der ersten */
+  const vonVorschau = v4d.units.map(u => [u.n, u.items.map(it => it.n + ' ' + it.s + ' ' + it.von + '-' + it.bis + (it.su ? ' su' : ''))]);
   const ausDaten = neuP.map(pl => [pl.n, pl.items.map(it => { const x = s.K.ex[it.id]; return x.n + ' ' + it.sets + ' ' + x.zu + '-' + x.z + (it.su ? ' su' : ''); })]);
   P.ok('ohne Einheiten: kein Rückfrage-Blatt, beide Blätter zu, das Blatt „Plan“ bleibt', !(await offen('#gwsheet')) && !(await offen('#gsheet')) && await offen('#osheet'));
   P.ok('… gespeichert wie in der Vorschau (Reihenfolge o 1–4, Sätze, Bereich, Supersatz)', gleich(vonVorschau, ausDaten) && neuP.map(pl => pl.o).join() === '1,2,3,4', JSON.stringify(ausDaten).slice(0, 400));
@@ -247,6 +258,11 @@ lauf(async () => {
   const st0 = await gespeichert(p), K0 = st0.K, aktiv0 = Object.keys(K0.plans).sort((a, b) => K0.plans[a].o - K0.plans[b].o), namen0 = aktiv0.map(id => K0.plans[id].n);
   await erstellen();
   P.ok('Vorwahl aus seinen Daten: 3 Tage (12 Einheiten in 4 Wochen), 60 min, Einsteiger (erste Einheit vor 24 Tagen)', gleich(await gedrueckt(), { t: ['3'], m: ['60'], z: ['m'], e: ['a'], o: ['s'] }), JSON.stringify(await gedrueckt()));
+  /* Zu Hause zuerst, was ohne Stange geht, auch vor seiner Übung mit Verlauf (Abnahme P4: seine Klimmzüge standen im Plan für zu Hause) */
+  await waehle({ t: 3, m: 60, z: 'f', e: 'a', o: 'h' }); await p.click('#g-los'); await p.waitForTimeout(60);
+  const vh = await vorschau(), stange = [].concat(...vh.units.map(u => u.items.map(it => it.n))).filter(n => /klimmz|im hang|hängend|barren|^dips/i.test(n));
+  P.ok('Zuhause mit Kurzhanteln: keine Übung, die eine Stange braucht (auch nicht seine Klimmzüge)', !stange.length && vh.units.length === 3, stange.join());
+  await p.click('#g-zur'); await p.waitForTimeout(60);
   await waehle(g4); await p.click('#g-los'); await p.waitForTimeout(60);
   const v7 = await vorschau();
   const f7 = pruefePlan(g4, { units: v7.units.map(u => ({ n: u.n, min: u.min, items: u.items.filter(it => KAT[it.n]) })), mus: [] }).filter(x => !/^(Brust|Rücken|Seitliche|Hintere|Bizeps|Trizeps|Quadrizeps|Beinbeuger|Gesäß|Waden|Muskeln)/.test(x) && !/über \d+$|zeigt|statt/.test(x));
@@ -258,7 +274,8 @@ lauf(async () => {
   s = await gespeichert(p);
   const neu7 = Object.keys(s.K.plans).filter(id => !K0.plans[id]).sort((a, b) => s.K.plans[a].o - s.K.plans[b].o);
   const ex7 = [].concat(...neu7.map(id => s.K.plans[id].items.map(it => it.id)));
-  P.ok('Als neuen Plan: seine Einheiten mit a im Archiv, sonst unverändert; vier neue mit o 1–4', aktiv0.every(id => s.K.plans[id].a === 1 && gleich(Object.assign({}, s.K.plans[id], { a: undefined }), Object.assign({}, K0.plans[id], { a: undefined }))) &&
+  P.ok('Als neuen Plan: seine Einheiten mit a und dem Namen des Plans (pn) im Archiv, sonst unverändert; vier neue mit o 1–4', aktiv0.every(id => s.K.plans[id].a === 1 && s.K.plans[id].pn === (K0.pn || 'Plan') &&
+    gleich(Object.assign({}, s.K.plans[id], { a: undefined, pn: undefined }), Object.assign({}, K0.plans[id], { a: undefined, pn: undefined }))) &&
     neu7.length === 4 && neu7.map(id => s.K.plans[id].o).join() === '1,2,3,4', JSON.stringify(aktiv0.map(id => s.K.plans[id])).slice(0, 300));
   P.ok('… seine trainierte Bankdrücken (ap14) steht im Plan, keine zweite „Bankdrücken“', ex7.indexOf('ap14') >= 0 && Object.keys(s.K.ex).filter(id => s.K.ex[id] && s.K.ex[id].n === 'Bankdrücken').length === 1, ex7.join());
   P.ok('… seine Übungen, Verlauf und Einheiten unverändert; Name des Plans = Split', Object.keys(K0.ex).every(id => gleich(s.K.ex[id], K0.ex[id])) && gleich(s.K.log, K0.log) && gleich(s.K.meta, K0.meta) && s.K.pn === 'Ober- und Unterkörper');
@@ -279,16 +296,34 @@ lauf(async () => {
     ar.every(x => /^\d+ Übungen · zuletzt /.test(x[2]) && x[3] === 'Zurückholen'), JSON.stringify(ar));
   await p.click('#ar-list [data-ar="' + aktiv0[0] + '"]'); await p.waitForTimeout(150);
   s = await gespeichert(p);
-  P.ok('Zurückholen: ohne a, hinten an (o 5), Liste und Zeile zählen 2, Hinweis „Zurückgeholt“', !('a' in s.K.plans[aktiv0[0]]) && s.K.plans[aktiv0[0]].o === 5 && (await p.$$('#ar-list [data-ar]')).length === aktiv0.length - 1 &&
+  const zuletzt = id => Object.keys(K0.meta).filter(d => K0.meta[d].plan === id).sort().pop();
+  P.ok('Zurückholen: ohne a, hinten an (o 5), alt = sein letzter Tag, Name des Plans bleibt; Liste und Zeile zählen 2, Hinweis „Zurückgeholt“', !('a' in s.K.plans[aktiv0[0]]) && s.K.plans[aktiv0[0]].o === 5 &&
+    s.K.plans[aktiv0[0]].alt === zuletzt(aktiv0[0]) && s.K.pn === 'Ober- und Unterkörper' && (await p.$$('#ar-list [data-ar]')).length === aktiv0.length - 1 &&
     (await text(p, '#o-gen [data-og="archiv"]')) === 'Archiv ' + (aktiv0.length - 1) && /Zurückgeholt/.test(await text(p, '#toast')), JSON.stringify(s.K.plans[aktiv0[0]]).slice(0, 120) + ' ' + await text(p, '#toast'));
   P.ok('… im Plan als letzte Einheit', (await text(p, '#o-items')).replace(/\s+\d+ Übungen/g, '').trim().endsWith(namen0[0]), await text(p, '#o-items'));
   await p.click('#toast button'); await p.waitForTimeout(150);
   P.ok('… Rückgängig: wieder im Archiv', gleich((await gespeichert(p)).K, pz.K));
-  /* Alle zurückholen: die letzte schließt das Blatt, die Zeile „Archiv“ verschwindet (Rückgängig hat die Blätter geschlossen) */
+  /* Alle zurückholen: die letzte schließt das Blatt, die Zeile „Archiv“ verschwindet (Rückgängig hat die Blätter geschlossen). Die letzte alte Einheit heute trainiert (vor dem
+     Archiv): Zurückgeholt bringt sie ihre Tage nicht in die Runde mit (Abnahme P4: sonst galt die Runde als voll, kein „starten“ bis Montag) */
+  await blaetterZu(p); await p.evaluate(([id, d]) => { const x = JSON.parse(localStorage.getItem('takt.v1')); x.K.log[d] = {}; x.K.plans[id].items.forEach(it => { x.K.log[d][it.id] = [[50, 10], [50, 9]]; }); x.K.meta[d] = { plan: id, dur: 3000 }; localStorage.setItem('takt.v1', JSON.stringify(x)); }, [aktiv0[2], tag(0)]);
+  await p.reload(); await p.waitForTimeout(250);
   await planBlatt(); await p.click('#o-gen [data-og="archiv"]'); await p.waitForTimeout(80);
   for (const id of aktiv0) { await p.click('#ar-list [data-ar="' + id + '"]'); await p.waitForTimeout(100); }
   s = await gespeichert(p);
-  P.ok('… alle zurück: Blatt zu, keine Zeile „Archiv“, o 5–7 in alter Reihenfolge', !(await offen('#arsheet')) && !(await p.$('#o-gen [data-og="archiv"]')) && aktiv0.map(id => s.K.plans[id].o).join() === '5,6,7', aktiv0.map(id => s.K.plans[id].o).join());
+  P.ok('… alle zurück: Blatt zu, keine Zeile „Archiv“, o 5–7 in alter Reihenfolge, alt je ihr letzter Tag', !(await offen('#arsheet')) && !(await p.$('#o-gen [data-og="archiv"]')) && aktiv0.map(id => s.K.plans[id].o).join() === '5,6,7' &&
+    s.K.plans[aktiv0[2]].alt === tag(0) && s.K.plans[aktiv0[1]].alt === zuletzt(aktiv0[1]), aktiv0.map(id => s.K.plans[id].o + ' ' + s.K.plans[id].alt).join());
+  await kraft();
+  P.ok('… Gym-Seite: „Oberkörper A starten“ (die alten Tage der zurückgeholten zählen nicht für die Runde)', (await text(p, '#v-training .k-los')) === 'Oberkörper A starten', await text(p, '#v-training .k-los'));
+  P.ok('… die neuen Einheiten noch im Plan: der Name des Plans bleibt der des Splits', s.K.pn === 'Ober- und Unterkörper', s.K.pn);
+  /* Die neuen wieder weg: Sind nur noch seine alten im Plan, heißt er wieder wie früher (pn; ohne eigenen Namen fehlt pn wie vorher) */
+  await blaetterZu(p); await p.evaluate(ids => { const x = JSON.parse(localStorage.getItem('takt.v1')); ids.slice(1).forEach(id => { x.K.plans[id] = null; }); localStorage.setItem('takt.v1', JSON.stringify(x)); }, neu7);
+  await p.reload(); await p.waitForTimeout(250);
+  await kraft(); await p.click('#v-training [data-k="plan"][data-id="' + neu7[0] + '"]'); await p.waitForTimeout(150); await p.click('#p-del'); await p.click('#p-del'); await p.waitForTimeout(150);
+  s = await gespeichert(p);
+  P.ok('… die letzte neue aus dem Plan genommen: der Plan heißt wieder wie früher', (s.K.pn || null) === (K0.pn || null) && !s.K.plans[neu7[0]] && aktiv0.every(id => s.K.plans[id] && !s.K.plans[id].a), String(s.K.pn));
+  await p.click('#toast button'); await p.waitForTimeout(150);
+  const s8 = await gespeichert(p);
+  P.ok('… Rückgängig: die Einheit und der Name des Splits wieder da', s8.K.pn === 'Ober- und Unterkörper' && !!s8.K.plans[neu7[0]], String(s8.K.pn));
   await blaetterZu(p); await p.evaluate(d => localStorage.setItem('takt.v1', d), JSON.stringify(Object.assign({}, st0, { E: Object.assign({}, st0.E, { gen: g4 }) }))); await p.reload(); await p.waitForTimeout(250);
 
   /* 9. Einheiten anhängen: seine bleiben vorn, neue dahinter, Name des Plans bleibt */

@@ -304,10 +304,10 @@ dialog{overscroll-behavior:contain}
 .uw-nie .uw-hk{display:inline-block;vertical-align:-2px;width:14px;height:14px;margin-right:5px;color:var(--muted)}
 #uw-fuss{margin-top:auto}
 /* Plan erstellen (P4): Fragen als Chips wie in den Einstellungen; was nicht gewählt ist, hohl wie die Ausstattung (gefüllt gegen gefüllt war im Bild kaum zu unterscheiden).
-   Vorschau: je Einheit eine Karte, Kopf mit Name und Minuten, Zeilen „Übung … 3 × 8–12“ in Mono. Sätze je Woche: Name, eine 3-px-Linie (Grund --fill, Zielband --accent-soft,
+   Vorschau: je Einheit eine Karte, Kopf mit Name und Minuten, Zeilen „Übung … 3 × 8–12“ in Mono. Sätze je Woche: Name, eine 3-px-Linie (Grund --fill, Zielband Akzent zu 35 %,
    Stand --accent), Zahl in Mono; keine Kapseln, kein Text. */
 #g-body .chip[aria-pressed="false"]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
-#gs-sub .info{margin:-12px -10px -12px -4px;vertical-align:middle}
+#gs-sub .info{margin:-12px -10px -12px 4px;vertical-align:middle}   /* Abstand zum Text wie sonst (mit −4 px lag der Kreis auf dem letzten Buchstaben) */
 #g-zur,#g-los,#g-ok{text-align:center}
 .gv-k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 13px 7px}
 .gv-e .gv-k b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:-.01em;word-spacing:normal}   /* .gv-e: gegen .entries b (Mono) weiter unten */
@@ -315,11 +315,13 @@ dialog{overscroll-behavior:contain}
 .gv-e .l>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gv-e .two>b.dim{display:inline-flex;align-items:center;gap:5px;flex:none;font-family:var(--mono);font-weight:400;font-size:13px;white-space:nowrap}
 .gv-e .two>b .kette{width:13px;height:13px}
+.gv-e .l small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gv-e .l small .kette{vertical-align:-2px;margin-right:4px;width:12px;height:12px}
 .gv-m li{display:grid;grid-template-columns:minmax(0,9.4em) minmax(0,1fr) 2.6em;align-items:center;gap:12px;padding:10px 13px;font-size:13.5px}
 .gv-mn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gv-bahn{position:relative;height:3px;border-radius:2px;background:var(--fill)}
 .gv-bahn i{position:absolute;top:0;bottom:0;border-radius:2px}
-.gv-band{background:var(--accent-soft)}
+.gv-band{background:color-mix(in srgb,var(--accent) 35%,transparent)}   /* Abnahme P4: --accent-soft auf --fill war im Hellen kaum zu sehen (1,02 : 1) */
 .gv-ist{left:0;background:var(--accent)}
 .gv-z{font-family:var(--mono);font-weight:400;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 .gw-t{margin:0 2px}
@@ -4931,8 +4933,10 @@ function normK(o) {
   out.plans = {};
   if (o && o.plans && typeof o.plans === 'object') for (const id in o.plans) {
     const pl = o.plans[id];
-    out.plans[id] = pl && typeof pl === 'object' && pl.n ? Object.assign({ n: String(pl.n).slice(0, 40), items: (Array.isArray(pl.items) ? pl.items : []).filter(it => it && it.id).map(it => Object.assign({ id: String(it.id), sets: clamp(Math.round(Number(it.sets)) || 3, 1, 10) }, it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {})).slice(0, 20) }, pl.o >= 1 && pl.o <= 999 ? { o: Math.round(pl.o) } : {}, pl.a === 1 ? { a: 1 } : {}) : null;
-  }   // a (P4): im Archiv; nur kPlans() blendet sie aus, Name, Verlauf und Dropsatz lesen K.plans weiter direkt
+    out.plans[id] = pl && typeof pl === 'object' && pl.n ? Object.assign({ n: String(pl.n).slice(0, 40), items: (Array.isArray(pl.items) ? pl.items : []).filter(it => it && it.id).map(it => Object.assign({ id: String(it.id), sets: clamp(Math.round(Number(it.sets)) || 3, 1, 10) }, it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {})).slice(0, 20) }, pl.o >= 1 && pl.o <= 999 ? { o: Math.round(pl.o) } : {}, pl.a === 1 ? { a: 1 } : {},
+      isKey(pl.alt) ? { alt: pl.alt } : {}, typeof pl.pn === 'string' && pl.pn.trim() ? { pn: pl.pn.trim().slice(0, 40) } : {}) : null;
+  }   /* a (P4): im Archiv; nur kPlans() blendet sie aus, Name, Verlauf und Dropsatz lesen K.plans weiter direkt. pn: Name des Plans, als die Einheit ins Archiv ging (kPnZurueck).
+         alt: zurückgeholt; Einheiten bis zu diesem Tag gehören zum alten Plan und zählen nicht für die Runde (planRunde) */
   /* Übersprungene Pläne (v93): aus[Tag][Plan] = 1. Für die Runde zählt ein übersprungener Plan wie einer, der dran war (planRunde). */
   out.aus = {};
   if (o && o.aus && typeof o.aus === 'object') for (const d in o.aus) { const a = o.aus[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.aus[d] = out.aus[d] || {})[id] = 1; }
@@ -5365,14 +5369,16 @@ const kPlans = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && !K.p
 /* Runde wie in Alpha Progression: Die Pläne sind in ihrer Reihenfolge dran. Ereignisse sind Einheiten mit Plan und übersprungene Pläne (K.aus), nach Tag geordnet
    (am selben Tag nach dem Platz des Plans). Von hinten gelesen gehören sie zur laufenden Runde, solange der Plan weiter vorn steht als der danach
    (… Torso B am 15. | Torso A am 18., Extremitäten am 20. → Torso A und Extremitäten sind erledigt, als Nächstes kommt Torso B).
+   Eine zurückgeholte Einheit (P4) bringt ihre Tage von vor dem Archiv nicht mit (alt): Sonst galt die Runde nach dem Zurückholen einer in dieser Woche trainierten Einheit als voll.
    War zuletzt der letzte Plan dran (trainiert oder übersprungen), ist die Runde voll. Seine Regel dazu (24.11.): Eine neue Runde beginnt „immer montags, wenn alles abgehakt ist,
    oder wenn ich ausstehende Einheiten skippe und die Woche noch keine Einheit gemacht habe“. Also: Liegt eine trainierte Einheit der vollen Runde in dieser Woche (ab Montag),
    bleibt die Runde mit ihren Haken bis Montag stehen (voll, next = -1); sonst beginnt sofort die neue. Wer in einer vollen Runde einen Plan startet, beginnt damit die nächste.
    done = trainiert in dieser Runde, aus = übersprungen, next = Platz des Plans, der als Nächstes dran ist. */
 function planRunde(plans) {
   const idx = {}, ev = [], done = {}, aus = {}; plans.forEach((p, i) => { idx[p.id] = i; });
-  for (const d in (K.meta || {})) if (K.meta[d].plan in idx && kDay(d).length) ev.push([d, idx[K.meta[d].plan], 0]);
-  for (const d in (K.aus || {})) for (const id in K.aus[d]) if (K.aus[d][id] && id in idx) ev.push([d, idx[id], 1]);
+  const alt = (id, d) => d <= (K.plans[id].alt || '');   // P4: Einheiten einer zurückgeholten Einheit aus der Zeit vor dem Archiv
+  for (const d in (K.meta || {})) if (K.meta[d].plan in idx && kDay(d).length && !alt(K.meta[d].plan, d)) ev.push([d, idx[K.meta[d].plan], 0]);
+  for (const d in (K.aus || {})) for (const id in K.aus[d]) if (K.aus[d][id] && id in idx && !alt(id, d)) ev.push([d, idx[id], 1]);
   if (!ev.length) return { done, aus, next: 0, voll: false };
   ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1] || x[2] - y[2]);
   const kette = []; for (let i = ev.length - 1, vor = Infinity; i >= 0; i--) { if (ev[i][1] >= vor) break; kette.push(ev[i]); vor = ev[i][1]; }
@@ -7140,7 +7146,7 @@ $('#pform').addEventListener('submit', e => {
 });
 $('#p-del').addEventListener('click', () => {
   if (!pArm) { pArm = true; $('#p-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
-  const q = { plans: {} }; q.plans[pS.id] = null; kdoc.patch(mitDrFest(q, pS.id, null));   // N1: Dropsätze seiner Tage bleiben, auch ohne den Plan
+  const q = Object.assign({ plans: {} }, kPnZurueck(kPlans().filter(x => x.id !== pS.id).map(x => x.id))); q.plans[pS.id] = null; kdoc.patch(mitDrFest(q, pS.id, null));   // N1: Dropsätze seiner Tage bleiben, auch ohne den Plan
   closeP(); renderTraining(); paintTop(); if (odlg.open) { if (kPlans().length || kArchiv().length) paintO(); else closeDlg(odlg); }   // P4: mit Archiv bleibt das Blatt (Zeile „Archiv“)
 });
 
@@ -7184,11 +7190,12 @@ const GEN_SLOT = {
   ish: k => k.mu === 'isolation_schulter_hinten', ib: k => k.mu === 'isolation_bizeps', it: k => k.mu === 'isolation_trizeps', ibr: k => k.mu === 'isolation_brust',
   r: k => k.mu === 'rumpf' && k.m[0] === 'bauch'
 };
-/* Einheiten: Ganzkörper A/B/C, Oberkörper, Unterkörper (= Beine), Drücken, Ziehen; für Kraft Varianten mit den Hauptübungen (Kniebeuge, Bankdrücken, Kreuzheben, Schulterdrücken je 2 × die Woche) */
+/* Einheiten: Ganzkörper A/B/C, Oberkörper, Unterkörper (= Beine), Drücken, Ziehen; für Kraft Varianten mit den Hauptübungen (Kniebeuge, Bankdrücken, Kreuzheben, Schulterdrücken je 2 × die Woche).
+   Kraft C (drei Tage, Einsteiger) ohne dritte Hüftbeuge: A und B haben sie schon, Gesäß lag sonst bei 17 (Band 4–10) */
 const GEN_EH = {
   gkA: ['kb', 'dh', 'zv', 'hb', 'iss', 'it'], gkB: ['hb', 'ds', 'zh', 'as', 'ibb', 'ib'], gkC: ['kb', 'dh', 'zv', 'ht', 'ish', 'iw'],
   ok: ['dh', 'zh', 'ds', 'zv', 'iss', 'ib', 'it'], uk: ['kb', 'hb', 'ibb', 'iq', 'iw', 'r'], dr: ['dh', 'dsb', 'dv', 'iss', 'it'], zi: ['zv', 'zh', 'zh2', 'ish', 'ib', 'ib2'],
-  kgkA: ['kb', 'dh', 'zv', 'hb', 'dv', 'it'], kgkB: ['hb', 'dh', 'zh', 'kb', 'dv', 'ib'], kgkC: ['kb', 'dh', 'zv', 'hb', 'iss', 'iw'], kok: ['dh', 'zh', 'dv', 'zv', 'iss', 'ib', 'it']
+  kgkA: ['kb', 'dh', 'zv', 'hb', 'dv', 'it'], kgkB: ['hb', 'dh', 'zh', 'kb', 'dv', 'ib'], kgkC: ['kb', 'dh', 'zv', 'ibb', 'iss', 'iw'], kok: ['dh', 'zh', 'dv', 'zv', 'iss', 'ib', 'it']
 };
 const GEN_ART = typ => /gk/.test(typ) ? 'gk' : /ok/.test(typ) ? 'ok' : typ;
 /* Wo eine weitere Übung für einen Muskel Platz findet (Ganzkörper: überall); ein Schwerpunkt darf in jede Einheit */
@@ -7217,7 +7224,7 @@ function genSplit(g) {
   if (t === 3) return g.e === 'a' ? { l: [U('gkA', 'Ganzkörper A'), U('gkB', 'Ganzkörper B'), U('gkC', 'Ganzkörper C')], n: 'Ganzkörper' }
     : { l: [U('ok', 'Oberkörper'), U('uk', 'Unterkörper'), U('gkA', 'Ganzkörper')], n: 'Ober-, Unter-, Ganzkörper' };
   if (t === 4) return { l: [U('ok', 'Oberkörper A'), U('uk', 'Unterkörper A'), U('ok', 'Oberkörper B'), U('uk', 'Unterkörper B')], n: 'Ober- und Unterkörper' };
-  if (t === 5) return { l: [U('ok', 'Oberkörper'), U('uk', 'Unterkörper'), U('dr', 'Drücken'), U('zi', 'Ziehen'), U('uk', 'Beine')], n: 'Ober/Unter und Drücken/Ziehen/Beine' };
+  if (t === 5) return { l: [U('ok', 'Oberkörper'), U('uk', 'Unterkörper'), U('dr', 'Drücken'), U('zi', 'Ziehen'), U('uk', 'Beine')], n: 'Fünfer-Split' };   // kurz: der lange Name brach bei 320 px um
   return { l: [U('dr', 'Drücken A'), U('zi', 'Ziehen A'), U('uk', 'Beine A'), U('dr', 'Drücken B'), U('zi', 'Ziehen B'), U('uk', 'Beine B')], n: 'Drücken, Ziehen, Beine' };
 }
 /* Ort: Studio = seine Ausstattung (E.ger), Zuhause = Kurzhantel, Band, eigener Körper, Nur Körper = eigener Körper und Band (wie tests/katalog.js) */
@@ -7225,7 +7232,7 @@ function genCtx(g) {
   const L = katalog().L, lz = kLetzte(), sein = {}, seinD = {};
   kExs().forEach(x => { const k = exKat(x.id); if (!k) return; const d = lz[x.id] ? lz[x.id].d : ''; if (!sein[k.id] || d > seinD[k.id]) { sein[k.id] = x.id; seinD[k.id] = d; } });
   const ort = g.o === 's' ? (k => gerAn(k.ger)) : g.o === 'h' ? (k => ['kurzhantel', 'koerper', 'band'].indexOf(k.ger) >= 0) : (k => k.ger === 'koerper' || k.ger === 'band');
-  return { g, L, idx: new Map(L.map((k, i) => [k, i])), lz, sein, seinD, ort, fm: genFokus(g), n: {}, mu: {} };
+  return { g, L, idx: new Map(L.map((k, i) => [k, i])), lz, sein, seinD, ort, fm: genFokus(g), n: {}, mu: {}, ps: {} };
 }
 /* Eine Übung für einen Baustein (5.4), noch ohne sie zu vergeben (genNimm): (1) seine mit Verlauf (zuletzt trainiert zuerst), seine ohne Verlauf, (2) Kernübungen am Ort, (3) der Rest.
    Dieselbe Übung höchstens 2 × die Woche, je Muster höchstens 2 Varianten (Schwerpunkt 3), nichts doppelt in einer Einheit, nichts aus „Nie vorschlagen“. Grundübungen nehmen in der Woche
@@ -7241,7 +7248,7 @@ function genWahl(slot, c, u) {
   }
   const p = GEN_SLOT[s]; if (!p) return null;
   const max = k => c.fm.has(genGruppe(k.m[0])) ? 3 : 2;
-  const l = c.L.filter(k => p(k) && frei(k, max(k)));
+  const l = (c.ps[s] = c.ps[s] || c.L.filter(p)).filter(k => frei(k, max(k)));   // Bausteine je Kontext einmal aus dem Katalog (der Ausgleich wählt oft)
   if (!l.length) return slot === 'dsb' ? genWahl('dv', c, u) : null;
   const tier = k => { const id = c.sein[k.id]; return id ? (c.lz[id] ? 0 : 1) : (g.o === 's' ? k.top && !k.heim : k.top) ? 2 : 3; };
   const pen = k => { let x = 0; const n = k.n.toLowerCase();
@@ -7252,7 +7259,9 @@ function genWahl(slot, c, u) {
     if (g.e === 'a' && g.o === 's' && k.art === 'verbund' && k.ger !== 'maschine' && k.ger !== 'kabel') x += 1;
     if ((GEN_VOR[slot] || []).indexOf(k.id) >= 0 || (s === 'hb' && g.z !== 'k' && /^kreuzheben_rum(_kh)?$/.test(k.id)) || (g.e === 'a' && g.o === 's' && GEN_VOR_A.indexOf(k.id) >= 0)) x -= 1;
     return x; };
-  const key = k => { const n = c.n[k.id] || 0, d = c.sein[k.id] && c.lz[c.sein[k.id]] ? c.seinD[k.id] : ''; return [tier(k), pen(k), k.art === 'verbund' ? n : -n, d ? -Number(d.replace(/-/g, '')) : 0, c.idx.get(k)]; };
+  /* Zu Hause zuerst, was ohne Stange geht, auch vor seiner Übung mit Verlauf (Abnahme P4: seine Klimmzüge standen im Plan für zu Hause) */
+  const stange = k => g.o !== 's' && GEN_STANGE.test(k.n.toLowerCase()) ? 1 : 0;
+  const key = k => { const n = c.n[k.id] || 0, d = c.sein[k.id] && c.lz[c.sein[k.id]] ? c.seinD[k.id] : ''; return [stange(k), tier(k), pen(k), k.art === 'verbund' ? n : -n, d ? -Number(d.replace(/-/g, '')) : 0, c.idx.get(k)]; };
   const best = l.map(k => ({ k, s: key(k) })).sort((a, b) => genCmp(a.s, b.s))[0].k;
   return { k: best, id: c.sein[best.id] || null, haupt: false, slot };
 }
@@ -7306,39 +7315,99 @@ function genRaus(u, i, c) { const it = u.items[i]; if (i > 0 && u.items[i - 1].s
 const genWoche = (units, G) => units.reduce((s, u) => s + genEinheit(u, G), 0);
 const genEinheit = (u, G) => u.items.reduce((t, it) => t + it.sets * (it.ga[G] || 0), 0);
 const genCap = (u, it, n) => Object.keys(it.ga).every(G => genEinheit(u, G) + (n || 1) * it.ga[G] <= 11 + 1e-9);   // je Muskel und Einheit höchstens 11 [Rem26]
-/* Zu lang (5.7): (a) Gegenspieler als Supersatz, (b) niedrigste Priorität einen Satz weniger, (c) Isolation streichen, deren Muskel mit 4 Sätzen gedeckt bleibt, (c2) ebenso eine dritte
-   Grundübung, (d) Isolation von hinten, (e) Hauptübung einen Satz weniger, (f) Grundübung von hinten (bleiben drei). Nie unter 4 Sätze je Muskel und Woche, solange es anders geht [Pel25];
-   Beinbeugen bleibt einmal je Woche. */
+/* Zu lang (5.7): (a) Gegenspieler als Supersatz, (b) niedrigste Priorität einen Satz weniger, (c0) eine dritte Grundübung, deren Hauptmuskel auch ohne sie über dem Band bleibt
+   (Kraft, Ziehen mit 30 min: drei Ruderübungen, Rücken 15 bei 4–10, die hintere Schulter fiel weg), (c) Isolation streichen, deren Muskel mit 4 Sätzen gedeckt bleibt, (c2) ebenso eine dritte
+   Grundübung, (d) Isolation von hinten (die für den Schwerpunkt erst nach e2), (e) Hauptübung einen Satz weniger, (e2) Kraft: eine Hauptübung, deren Bewegung (Beine: Kniebeuge, Kreuzheben; Drücken: Bank, Schulter) die
+   Einheit schon hat, von hinten, (f) Grundübung von hinten (bleiben drei). Nie unter 4 Sätze je Muskel und Woche, solange es anders geht [Pel25]; Beinbeugen bleibt einmal je Woche;
+   wer drückt, behält eine Zugübung (Abnahme P4: Kraft mit 30 min hatte vier Hauptübungen, 39 min und kein Ziehen). */
+const genFeld = it => { const m = it.k ? genMuster(it.k) : ''; return m === 'kb' || m === 'hb' ? 'b' : m === 'dh' || m === 'dv' ? 'd' : ''; };
+const genZugLetzt = (u, it) => genSeite(it) === 'z' && u.items.filter(y => genSeite(y) === 'z').length === 1 && u.items.some(y => genSeite(y) === 'd');
 function genKuerzen(u, units, c, bd) {
   const m = c.g.m + 1e-9, prio = it => it.haupt ? 5 : c.fm.has(genGruppe(it.k ? it.k.m[0] : '')) ? (genVerbund(it) ? 4 : 3) : genVerbund(it) ? 2 : /^(waden|bauch|schulter_hinten)$/.test(it.k.m[0]) ? 0 : 1;
   const bleibt = (it, minus) => Object.keys(it.ga).every(G => !bd[G] || genWoche(units, G) - minus * it.ga[G] >= 4 - 1e-9);
+  const voll = it => { const gs = Object.keys(it.ga).filter(G => bd[G]), ohne = G => genWoche(units, G) - it.sets * it.ga[G];   // Hauptmuskel über dem Band, bleibt es ohne sie (Nebenmuskeln im Band)
+    return gs.some(G => it.ga[G] >= 1 && genWoche(units, G) > bd[G][1] + 1e-9) && gs.every(G => ohne(G) >= bd[G][it.ga[G] >= 1 ? 1 : 0] - 1e-9); };
   const knie = it => it.k && it.k.mu === 'isolation_beinbeuger' && units.reduce((n, x) => n + x.items.filter(y => y.k && y.k.mu === 'isolation_beinbeuger').length, 0) <= 1;
   const reihe = () => u.items.map((it, i) => ({ it, i })).sort((a, b) => prio(a.it) - prio(b.it) || b.i - a.i);
   for (let n = 0; n < 80 && genDauer(u) > m; n++) {
     if (genSuper(u) >= 0) continue;
     let x = reihe().find(o => !o.it.haupt && o.it.sets > 2 && bleibt(o.it, 1)); if (x) { x.it.sets--; continue; }
+    x = u.items.filter(genVerbund).length > 2 && reihe().find(o => genVerbund(o.it) && !o.it.haupt && prio(o.it) < 4 && voll(o.it) && !genZugLetzt(u, o.it)); if (x) { genRaus(u, x.i, c); continue; }
     x = reihe().find(o => !genVerbund(o.it) && prio(o.it) < 3 && bleibt(o.it, o.it.sets) && !knie(o.it)); if (x) { genRaus(u, x.i, c); continue; }
-    x = u.items.filter(genVerbund).length > 2 && reihe().find(o => genVerbund(o.it) && !o.it.haupt && prio(o.it) < 4 && bleibt(o.it, o.it.sets)); if (x) { genRaus(u, x.i, c); continue; }
-    x = reihe().find(o => !genVerbund(o.it)); if (x) { genRaus(u, x.i, c); continue; }
+    x = u.items.filter(genVerbund).length > 2 && reihe().find(o => genVerbund(o.it) && !o.it.haupt && prio(o.it) < 4 && bleibt(o.it, o.it.sets) && !genZugLetzt(u, o.it)); if (x) { genRaus(u, x.i, c); continue; }
+    x = reihe().find(o => !genVerbund(o.it) && prio(o.it) < 3); if (x) { genRaus(u, x.i, c); continue; }
     x = reihe().find(o => o.it.haupt && o.it.sets > 2); if (x) { x.it.sets--; continue; }
-    x = u.items.length > 3 && reihe().find(o => !o.it.haupt); if (x) { genRaus(u, x.i, c); continue; }
+    x = u.items.length > 3 && reihe().find(o => o.it.haupt && genFeld(o.it) && u.items.some(y => y !== o.it && y.haupt && genFeld(y) === genFeld(o.it))); if (x) { genRaus(u, x.i, c); continue; }
+    x = reihe().find(o => !genVerbund(o.it)); if (x) { genRaus(u, x.i, c); continue; }
+    x = u.items.length > 3 && (reihe().find(o => !o.it.haupt && !genZugLetzt(u, o.it)) || reihe().find(o => !o.it.haupt)); if (x) { genRaus(u, x.i, c); continue; }
     break;
   }
 }
 /* Sätze bis ans untere Ende des Bands (5.9): je Übung höchstens 3 (die 4.-Satz-Regel in kDi zählte einen vierten als Dropsatz), dort, wo der Muskel in der Woche am wenigsten hat,
    nur, wenn die Einheit in der Zeit bleibt. Erst jeder Muskel auf 4 [Pel25], dann der Schwerpunkt bis in sein Band (5.9: Muskeln nach Priorität), dann reihum je Muskel ein Schritt
    (große zuerst), damit die Zeit nicht an die ersten geht; auf 4 der zuerst, dem am meisten fehlt. Je Stufe erst nur Sätze und Supersätze, dann auch eine weitere Übung (kostet mehr Zeit). */
+const genRunden = (units, c, reihe, ziel, fehlt) => [false, true].forEach(dazu => { for (let r = 0; r < 80; r++) {
+  let weiter = false; const l = fehlt ? reihe.slice().sort((a, b) => (ziel(b) - genWoche(units, b)) - (ziel(a) - genWoche(units, a))) : reihe;
+  l.forEach(G => { if (genWoche(units, G) < ziel(G) - 1e-9 && genSchritt(units, c, G, dazu)) weiter = true; }); if (!weiter) break; } });
+function genAuf(units, c, bd) {
+  const alle = GEN_REIHE.filter(G => bd[G]);
+  genRunden(units, c, alle, G => Math.min(4, bd[G][0]), true);
+  genRunden(units, c, alle.filter(G => c.fm.has(G)), G => bd[G][0]);
+  genRunden(units, c, alle, G => bd[G][0]);
+}
 function genFuellen(units, c, bd) {
   const alle = GEN_REIHE.filter(G => bd[G]);
-  const runden = (reihe, ziel, fehlt) => [false, true].forEach(dazu => { for (let r = 0; r < 80; r++) {
-    let weiter = false; const l = fehlt ? reihe.slice().sort((a, b) => (ziel(b) - genWoche(units, b)) - (ziel(a) - genWoche(units, a))) : reihe;
-    l.forEach(G => { if (genWoche(units, G) < ziel(G) - 1e-9 && genSchritt(units, c, G, dazu)) weiter = true; }); if (!weiter) break; } });
-  runden(alle, G => Math.min(4, bd[G][0]), true);
-  runden(alle.filter(G => c.fm.has(G)), G => bd[G][0]);
-  runden(alle, G => bd[G][0]);
+  genAuf(units, c, bd);
+  genAusgleich(units, c, bd);
   /* Schwerpunkt sichtbar vorn: mindestens 2 über der Mitte der übrigen (Kraft: die Hauptübungen heben die übrigen weit ins Band), höchstens bis ans obere Ende seines Bands */
   const mitte = () => { const l = alle.filter(G => !c.fm.has(G)).map(G => genWoche(units, G)).sort((a, b) => a - b); return l.length ? (l[(l.length - 1) >> 1] + l[l.length >> 1]) / 2 : 0; };
-  runden(alle.filter(G => c.fm.has(G) && G !== 'bauch'), G => Math.min(bd[G][1], Math.max(bd[G][0], mitte() + 2)));
+  genRunden(units, c, alle.filter(G => c.fm.has(G) && G !== 'bauch'), G => Math.min(bd[G][1], Math.max(bd[G][0], mitte() + 2)));
+}
+/* Ausgleich (Abnahme P4): Reicht die Zeit nicht für alle, war sie oft an Muskeln vergeben, die schon gut versorgt sind (3 × 45 min: Gesäß 12, seitliche Schulter 2). Darum je Versuch
+   ein Satz oder eine Übung weniger (Hauptübung nur einen Satz, nichts für den Schwerpunkt, nicht das letzte Beinbeugen, nicht die letzte Zugübung einer Einheit, die drückt, und keine Grundübung,
+   deren Muster die Woche oder deren Bereich (Beine, Drücken, Ziehen) die Einheit sonst nicht mehr hätte: Isolation kostet weniger Zeit und hätte die Grundübungen sonst verdrängt),
+   dann wie oben auffüllen. Behalten wird der beste Versuch, wenn er den Mangel senkt: erst der Schwerpunkt unter seinem Band, dann unter 4 Sätzen [Pel25] (hintere Schulter, Waden
+   halb gewichtet), dann große Muskeln unter ihrem Band, dann alle unter ihrem Band. Gleiche Eingaben, gleicher Plan: Versuche in fester Reihenfolge, bei Gleichstand der erste. */
+const GEN_GROSS_M = ['brust', 'ruecken', 'quadrizeps', 'beinbeuger', 'gesaess'];
+const genRegion = it => { const m = it.k ? it.k.mu : ''; return /^(kniebeuge|hueftbeuge|ausfallschritt)$/.test(m) ? 'b' : /^druecken/.test(m) ? 'd' : /^ziehen/.test(m) ? 'z' : m; };
+function genMangel(units, bd, fm) {
+  const o = [0, 0, 0, 0];
+  for (const G in bd) { const v = genWoche(units, G), u = bd[G][0];
+    if (fm.has(G)) o[0] += Math.max(0, u - v);
+    o[1] += (/^(waden|schulter_hinten)$/.test(G) ? 0.5 : 1) * Math.max(0, Math.min(4, u) - v); if (GEN_GROSS_M.indexOf(G) >= 0) o[2] += Math.max(0, u - v); o[3] += Math.max(0, u - v); }
+  return o;
+}
+const genStand = (units, c) => ({ l: units.map(u => u.items.map(it => [it, it.sets, it.su || 0])), n: Object.assign({}, c.n), mu: Object.keys(c.mu).reduce((o, k) => (o[k] = new Set(c.mu[k]), o), {}) });
+function genZurueck(units, c, s) {
+  units.forEach((u, i) => { u.items = s.l[i].map(x => { x[0].sets = x[1]; if (x[2]) x[0].su = 1; else delete x[0].su; return x[0]; }); });
+  c.n = Object.assign({}, s.n); c.mu = Object.keys(s.mu).reduce((o, k) => (o[k] = new Set(s.mu[k]), o), {});
+}
+function genAusgleich(units, c, bd) {
+  const besser = (a, b) => genCmp(a.map(x => Math.round(x * 2)), b.map(x => Math.round(x * 2))) < 0;
+  const zahl = mu => units.reduce((n, u) => n + u.items.filter(y => y.k && genMuster(y.k) === mu).length, 0);
+  for (let runde = 0; runde < 12; runde++) {
+    const vor = genMangel(units, bd, c.fm); if (!vor.some(x => x)) return;
+    const basis = genStand(units, c), boden = units.map(u => Math.min(3, u.items.length)), wege = [];
+    units.forEach((u, ui) => u.items.forEach((it, ii) => {
+      if (!it.k || Object.keys(it.ga).some(G => c.fm.has(G))) return;
+      if (it.sets > 2) wege.push([ui, ii, 1]);
+      if (it.haupt) return;
+      const mu = genMuster(it.k); if (genZugLetzt(u, it) || ((mu === 'isolation_beinbeuger' || genVerbund(it)) && zahl(mu) <= 1)) return;
+      if (genVerbund(it) && !u.items.some(y => y !== it && genVerbund(y) && genRegion(y) === genRegion(it))) return;   // Bau der Einheit bleibt: Beine, Drücken, Ziehen je mit einer Grundübung
+      wege.push([ui, ii, 0]);
+    }));
+    let best = null, bestM = vor;
+    wege.forEach(w => {
+      genZurueck(units, c, basis);
+      const u = units[w[0]], it = u.items[w[1]];
+      if (w[2]) it.sets--; else genRaus(u, w[1], c);
+      genAuf(units, c, bd);
+      const nach = genMangel(units, bd, c.fm);
+      if (besser(nach, bestM) && units.every((x, i) => x.items.length >= boden[i])) { bestM = nach; best = genStand(units, c); }
+    });
+    genZurueck(units, c, best || basis);
+    if (!best) return;
+  }
 }
 function genPlus(units, c, G) {   // der beste Satz mehr für G, der in die Zeit passt; dazu die Einheiten, in denen nur die Zeit fehlt
   const m = c.g.m + 1e-9, eng = []; let best = null;
@@ -7371,11 +7440,17 @@ function genDazu(units, c, G) {
   }
   return false;
 }
-/* Über dem Band: eine Isolationsübung fällt weg, wenn jeder ihrer Muskel auch ohne sie das obere Ende erreicht (Schwerpunkt nie) */
+/* Über dem Band: eine Isolationsübung fällt weg, wenn jeder ihrer Muskel auch ohne sie das obere Ende erreicht (Schwerpunkt nie). Ebenso eine Grundübung (keine Hauptübung), wenn
+   ein Hauptmuskel über dem oberen Ende liegt, die Hauptmuskeln es ohne sie erreichen und die Nebenmuskeln im Band bleiben (Abnahme P4: Fit 3 × 60 min zu Hause Gesäß 13 bei 4–8,
+   Kraft an zwei Ziehen-Tagen Rücken 17 bei 4–10); nicht die letzte Hüftbeuge, nicht die letzte Zugübung einer Einheit, die drückt. */
 function genUeber(units, c, bd) {
+  const zahl = mu => units.reduce((n, u) => n + u.items.filter(y => y.k && genMuster(y.k) === mu).length, 0);
   units.forEach(u => { for (let i = u.items.length - 1; i >= 0; i--) { const it = u.items[i];
-    if (genVerbund(it) || it.haupt || u.items.length <= 3 || c.fm.has(genGruppe(it.k.m[0]))) continue;
-    const gs = Object.keys(it.ga).filter(G => bd[G]); if (gs.length && gs.every(G => genWoche(units, G) - it.sets * it.ga[G] >= bd[G][1] - 1e-9)) genRaus(u, i, c); } });
+    if (!it.k || it.haupt || u.items.length <= 3 || c.fm.has(genGruppe(it.k.m[0]))) continue;
+    const gs = Object.keys(it.ga).filter(G => bd[G]), ohne = G => genWoche(units, G) - it.sets * it.ga[G];
+    if (!genVerbund(it)) { if (gs.length && gs.every(G => ohne(G) >= bd[G][1] - 1e-9)) genRaus(u, i, c); continue; }
+    if (genZugLetzt(u, it) || (genMuster(it.k) === 'hb' && zahl('hb') <= 1) || Object.keys(it.ga).some(G => c.fm.has(G))) continue;
+    if (gs.some(G => it.ga[G] >= 1 && genWoche(units, G) > bd[G][1] + 1e-9) && gs.every(G => ohne(G) >= bd[G][it.ga[G] >= 1 ? 1 : 0] - 1e-9)) genRaus(u, i, c); } });
 }
 function genPlan(g) {
   const c = genCtx(g), sp = genSplit(g), bd = genBaender(g), units = sp.l.map(e => ({ typ: e.typ, n: e.n, items: [] }));
@@ -7419,15 +7494,16 @@ function genFragenHTML() {
 const genName = it => it.id && K.ex[it.id] ? K.ex[it.id].n : it.k ? it.k.n : 'Übung';
 const genMin = u => Math.max(5, Math.round(genDauer(u) / 5) * 5);
 const genZahl = v => (Math.round(v * 2) / 2).toLocaleString('de-DE');
-/* Vorschau (Variante A): je Einheit eine Karte, im Kopf Name und ≈ Minuten, je Zeile Übung und „Sätze × Bereich“; Supersatz mit der Kette an beiden. Seine und neue Übungen sehen gleich aus. */
+/* Vorschau (Variante A): je Einheit eine Karte, im Kopf Name und ≈ Minuten, je Zeile Übung und „Sätze × Bereich“; Supersatz wie im Blatt der Einheit klein unter der ersten
+   („Supersatz mit …“; mit der Kette an beiden lasen sich zwei Paare hintereinander wie eine Gruppe). Seine und neue Übungen sehen gleich aus. */
 function genVorschauHTML() {
   const p = gS.plan, g = p.g;
-  let h = p.kurz ? '<p class="note" id="info-gen-kurz" hidden>Für den Anfang reichen vier Einheiten: Solange die Bewegungen neu sind, bringt ein fünfter oder sechster Tag kaum mehr, die Erholung zählt mit. Später wählst du einfach mehr Tage.</p>' : '';
+  let h = p.kurz ? '<p class="note" id="info-gen-kurz" hidden>Für den Anfang reichen vier Einheiten: Solange die Bewegungen neu sind, bringt ein fünfter oder sechster Tag kaum mehr, die Erholung zählt mit. Ab „Fortgeschritten“ kommen alle gewählten Tage in den Plan.</p>' : '';
   p.units.forEach((u, ui) => {
     h += '<ul class="entries gv-e"><li class="gv-k"><b>' + esc(u.n) + '</b><span>≈ ' + genMin(u) + ' min</span></li>' + u.items.map((it, i) => {
-      const w = genBereich(it, g), ke = it.su || (i > 0 && u.items[i - 1].su), n = genName(it);
-      return '<li><button type="button" class="two" data-gv="' + ui + '-' + i + '" aria-haspopup="dialog" aria-label="' + esc(n) + ', ' + it.sets + ' Sätze, austauschen"><span class="l"><span>' + esc(n) + '</span></span>' +
-        '<b class="dim">' + (ke ? KETTE : '') + it.sets + ' × ' + w[0] + '–' + w[1] + '</b></button></li>';
+      const w = genBereich(it, g), n = genName(it), mit = it.su && u.items[i + 1] ? genName(u.items[i + 1]) : '';
+      return '<li><button type="button" class="two" data-gv="' + ui + '-' + i + '" aria-haspopup="dialog" aria-label="' + esc(n) + ', ' + it.sets + ' Sätze' + (mit ? ', Supersatz mit ' + esc(mit) : '') + ', austauschen"><span class="l"><span>' + esc(n) + '</span>' +
+        (mit ? '<small>' + KETTE + 'Supersatz mit ' + esc(mit) + '</small>' : '') + '</span><b class="dim">' + it.sets + ' × ' + w[0] + '–' + w[1] + '</b></button></li>';
     }).join('') + '</ul>';
   });
   /* Sätze je Woche: je Muskel mit Zielband Name, Linie und Zahl (halbe Sätze aus Nebenmuskeln) */
@@ -7470,7 +7546,7 @@ function genUebernehmen(art) {
     return neu[it.k.id];
   };
   let o = art === 'dran' ? akt.reduce((m, x) => Math.max(m, x.o), 0) : 0;
-  if (art === 'neu') akt.forEach(x => { q.plans[x.id] = { a: 1 }; });
+  if (art === 'neu') akt.forEach(x => { q.plans[x.id] = { a: 1, pn: K.pn || 'Plan' }; });   // pn: sein Name des Plans kommt mit seinen Einheiten zurück (kPnZurueck)
   p.units.forEach(u => {
     if (!u.items.length) return;
     let n = u.n; if (art === 'dran') { for (let i = 2; namen.has(n.toLowerCase()); i++) n = u.n + ' ' + i; namen.add(n.toLowerCase()); }
@@ -7503,7 +7579,10 @@ $('#gw-neu').addEventListener('click', () => genUebernehmen('neu'));
 $('#gw-dran').addEventListener('click', () => genUebernehmen('dran'));
 $('#gw-close').addEventListener('click', () => closeDlg(gwdlg));
 gwdlg.addEventListener('click', e => { if (e.target === gwdlg) closeDlg(gwdlg); });
-/* Archiv: Name, Übungen und wann zuletzt; ein Tipp holt die Einheit zurück, hinten an den Plan (Rückgängig wie beim Löschen). Die letzte schließt das Blatt. */
+/* Archiv: Name, Übungen und wann zuletzt; ein Tipp holt die Einheit zurück, hinten an den Plan (Rückgängig wie beim Löschen). Die letzte schließt das Blatt.
+   Sind danach (oder nach dem Löschen einer Einheit) nur noch Einheiten eines früheren Plans im Plan, heißt er wieder wie damals (pn an den Einheiten; „Plan“ = ohne eigenen Namen). */
+const kPnZurueck = ids => { const l = ids.map(id => K.plans[id] && K.plans[id].pn); if (!l.length || !l[0] || l.some(x => x !== l[0])) return {};
+  const v = l[0] === 'Plan' ? null : l[0]; return (K.pn || null) === v ? {} : { pn: v }; };
 function paintAr() {
   $('#ar-list').innerHTML = kArchiv().map(pl => { const last = planLast(pl.id);
     return '<li><button type="button" class="two" data-ar="' + esc(pl.id) + '" data-undo="Zurückgeholt" aria-label="' + esc(pl.n) + ' zurückholen"><span class="l"><span>' + esc(pl.n) + '</span><small>' +
@@ -7514,7 +7593,9 @@ $('#ar-close').addEventListener('click', () => closeDlg(ardlg));
 ardlg.addEventListener('click', e => {
   if (e.target === ardlg) return closeDlg(ardlg);
   const b = e.target.closest('[data-ar]'), id = b && b.dataset.ar; if (!id || !K.plans[id] || !K.plans[id].a) return;
-  kdoc.patch({ plans: { [id]: { a: null, o: kPlans().reduce((m, x) => Math.max(m, x.o), 0) + 1 } } });
+  const tage = Object.keys(K.meta || {}).filter(d => K.meta[d].plan === id && kDay(d).length).concat(Object.keys(K.aus || {}).filter(d => K.aus[d][id])).sort();
+  const q = { plans: { [id]: { a: null, o: kPlans().reduce((m, x) => Math.max(m, x.o), 0) + 1, alt: tage.length ? tage[tage.length - 1] : null } } };
+  kdoc.patch(Object.assign(q, kPnZurueck(kPlans().map(x => x.id).concat(id))));
   haptik('wahl'); renderTraining(); paintTop(); if (odlg.open) paintO();
   if (kArchiv().length) paintAr(); else closeDlg(ardlg);
 });
