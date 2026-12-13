@@ -307,7 +307,7 @@ lauf(async () => {
   await p.click('#o-gen [data-og="archiv"]'); await p.waitForTimeout(80);
   const ar = await p.$$eval('#ar-list [data-ar]', l => l.map(b => [b.dataset.ar, b.querySelector('.l>span').textContent, b.querySelector('small').textContent, b.querySelector('b').textContent]));
   P.ok('Archiv: seine Einheiten in alter Reihenfolge, je Zeile Übungen und zuletzt, „Zurückholen“', await offen('#arsheet') && (await text(p, '#arsheet h2')) === 'Archiv' && gleich(ar.map(x => x[0]), aktiv0) && gleich(ar.map(x => x[1]), namen0) &&
-    ar.every(x => /^\d+ Übungen · zuletzt /.test(x[2]) && x[3] === 'Zurückholen'), JSON.stringify(ar));
+    ar.every(x => /^\d+ Übungen · zuletzt\u00a0/.test(x[2]) && x[3] === 'Zurückholen'), JSON.stringify(ar));
   await p.click('#ar-list [data-ar="' + aktiv0[0] + '"]'); await p.waitForTimeout(150);
   s = await gespeichert(p);
   const zuletzt = id => Object.keys(K0.meta).filter(d => K0.meta[d].plan === id).sort().pop();
@@ -405,6 +405,20 @@ lauf(async () => {
   await p.click('#g-body [data-g="t"][data-v="6"]'); await p.click('#g-body [data-g="e"][data-v="e"]'); await p.click('#g-los'); await p.waitForTimeout(80);
   const b2 = await breit(), h = await p.$$eval('#g-body [data-gv]', l => l.map(b => b.getBoundingClientRect().height));
   P.ok('320 px: Fragen und Vorschau ohne seitlichen Überstand, Zeilen mindestens 44 px', b1 && b2 && h.length > 20 && Math.min(...h) >= 44, [b1, b2, Math.min(...h)].join());
+  /* 13. Archiv aus mehreren Runden (Abnahme P4, Runde 2: gemischt, gleiche Namen nicht zu unterscheiden; bei 320 px brach „7.“ | „Dez.“ um): a zählt die Runde, die letzte steht
+     zuerst, je Runde der Name des Plans darüber; das Datum bricht nicht um */
+  const neuerPlan = async t => { await erstellen(); await p.click('#g-body [data-g="t"][data-v="' + t + '"]'); await p.click('#g-body [data-g="e"][data-v="f"]'); await p.click('#g-los'); await p.waitForTimeout(80);
+    await p.click('#g-ok'); await p.waitForTimeout(100); await p.click('#gw-neu'); await p.waitForTimeout(200); };
+  await neuerPlan(3); await neuerPlan(2);
+  s = await gespeichert(p);
+  const rd = n => Object.keys(s.K.plans).filter(id => s.K.plans[id] && s.K.plans[id].a === n).map(id => s.K.plans[id].n).sort().join();
+  P.ok('Zweimal „Als neuen Plan“: a = Runde (Beispiel 1, seine 2, die ersten neuen 3), Name des Plans je Runde', rd(1) === 'Ganzkörper' && rd(2) === 'Beine,Oberkörper' && rd(3) === 'Ganzkörper,Oberkörper,Unterkörper' &&
+    Object.values(s.K.plans).filter(x => x && x.a === 3).every(x => x.pn === 'Ober-, Unter-, Ganzkörper') && s.K.pn === 'Ganzkörper', [rd(1), rd(2), rd(3), s.K.pn].join(' | '));
+  await planBlatt(); await p.click('#o-gen [data-og="archiv"]'); await p.waitForTimeout(100);
+  const gr = await p.evaluate(() => [...document.querySelectorAll('#ar-list > h2.sec')].map(h => [h.textContent, [...h.nextElementSibling.querySelectorAll('.l>span')].map(x => x.textContent)]));
+  const kl = await p.$$eval('#ar-list small', l => l.map(x => x.textContent));
+  P.ok('… Archiv: die letzte Runde zuerst, je Runde der Name des Plans, darin die alte Reihenfolge', gleich(gr, [['Ober-, Unter-, Ganzkörper', ['Oberkörper', 'Unterkörper', 'Ganzkörper']], ['Plan', ['Beine', 'Oberkörper']], ['Plan', ['Ganzkörper']]]), JSON.stringify(gr));
+  P.ok('… „zuletzt“ und Datum ohne Umbruch (geschützte Leerzeichen)', kl.filter(x => /zuletzt/.test(x)).length >= 2 && kl.every(x => !/zuletzt/.test(x) || /· zuletzt\u00a0[^ ]+$/.test(x)), JSON.stringify(kl));
   P.ok('keine Fehler (320 px, Beispieldaten)', !o13.fehler.length, o13.fehler.join());
   await P.ende(o13.browser, []);
 });

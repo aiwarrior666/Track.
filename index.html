@@ -2436,7 +2436,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
       </button>
     </div>
-    <ul class="entries es-nie" id="ar-list"></ul>
+    <div id="ar-list"></div>
   </div>
 </dialog>
 
@@ -4933,9 +4933,10 @@ function normK(o) {
   out.plans = {};
   if (o && o.plans && typeof o.plans === 'object') for (const id in o.plans) {
     const pl = o.plans[id];
-    out.plans[id] = pl && typeof pl === 'object' && pl.n ? Object.assign({ n: String(pl.n).slice(0, 40), items: (Array.isArray(pl.items) ? pl.items : []).filter(it => it && it.id).map(it => Object.assign({ id: String(it.id), sets: clamp(Math.round(Number(it.sets)) || 3, 1, 10) }, it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {})).slice(0, 20) }, pl.o >= 1 && pl.o <= 999 ? { o: Math.round(pl.o) } : {}, pl.a === 1 ? { a: 1 } : {},
+    out.plans[id] = pl && typeof pl === 'object' && pl.n ? Object.assign({ n: String(pl.n).slice(0, 40), items: (Array.isArray(pl.items) ? pl.items : []).filter(it => it && it.id).map(it => Object.assign({ id: String(it.id), sets: clamp(Math.round(Number(it.sets)) || 3, 1, 10) }, it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {})).slice(0, 20) }, pl.o >= 1 && pl.o <= 999 ? { o: Math.round(pl.o) } : {}, Number.isInteger(pl.a) && pl.a >= 1 && pl.a <= 9999 ? { a: pl.a } : {},
       isKey(pl.alt) ? { alt: pl.alt } : {}, typeof pl.pn === 'string' && pl.pn.trim() ? { pn: pl.pn.trim().slice(0, 40) } : {}) : null;
-  }   /* a (P4): im Archiv; nur kPlans() blendet sie aus, Name, Verlauf und Dropsatz lesen K.plans weiter direkt. pn: Name des Plans, als die Einheit ins Archiv ging (kPnZurueck).
+  }   /* a (P4): im Archiv, die Zahl ist die Runde (jedes „Als neuen Plan“ eine mehr; Runde 2: Einheiten aus mehreren Runden standen gemischt); nur kPlans() blendet sie aus,
+         Name, Verlauf und Dropsatz lesen K.plans weiter direkt. pn: Name des Plans, als die Einheit ins Archiv ging (kPnZurueck).
          alt: zurückgeholt; Einheiten bis zu diesem Tag gehören zum alten Plan und zählen nicht für die Runde (planRunde) */
   /* Übersprungene Pläne (v93): aus[Tag][Plan] = 1. Für die Runde zählt ein übersprungener Plan wie einer, der dran war (planRunde). */
   out.aus = {};
@@ -7497,8 +7498,9 @@ function genVorwahl() {
   }
   return { t, m, z: 'm', e: d.length && tage(d[0]) >= 56 ? 'f' : 'a', o: 's', f: [] };
 }
-/* Archiv (P4): Einheiten mit a, in ihrer alten Reihenfolge */
-const kArchiv = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && K.plans[id].a).map(id => ({ id, n: K.plans[id].n, o: K.plans[id].o || 0, items: K.plans[id].items.filter(it => K.ex[it.id]) })).sort((a, b) => a.o - b.o || a.n.localeCompare(b.n, 'de'));
+/* Archiv (P4): Einheiten mit a, die letzte Runde zuerst, darin in ihrer alten Reihenfolge */
+const kArchiv = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && K.plans[id].a).map(id => ({ id, n: K.plans[id].n, o: K.plans[id].o || 0, a: K.plans[id].a, pn: K.plans[id].pn || '', items: K.plans[id].items.filter(it => K.ex[it.id]) }))
+  .sort((a, b) => b.a - a.a || a.o - b.o || a.n.localeCompare(b.n, 'de'));
 /* Blatt „Plan erstellen“: gS = { g: Antworten, plan: Vorschau oder null }. Die Antworten gelten erst mit „Plan zeigen“ als seine letzten (E.gen). */
 const gdlg = $('#gsheet'), gwdlg = $('#gwsheet'), ardlg = $('#arsheet');
 let gS = null;
@@ -7567,7 +7569,8 @@ function genUebernehmen(art) {
     return neu[it.k.id];
   };
   let o = art === 'dran' ? akt.reduce((m, x) => Math.max(m, x.o), 0) : 0;
-  if (art === 'neu') akt.forEach(x => { q.plans[x.id] = { a: 1, pn: K.pn || 'Plan' }; });   // pn: sein Name des Plans kommt mit seinen Einheiten zurück (kPnZurueck)
+  const runde = Object.keys(K.plans || {}).reduce((m, id) => Math.max(m, (K.plans[id] && K.plans[id].a) || 0), 0) + 1;   // a: Runde im Archiv
+  if (art === 'neu') akt.forEach(x => { q.plans[x.id] = { a: runde, pn: K.pn || 'Plan' }; });   // pn: sein Name des Plans kommt mit seinen Einheiten zurück (kPnZurueck)
   p.units.forEach(u => {
     if (!u.items.length) return;
     let n = u.n; if (art === 'dran') { for (let i = 2; namen.has(n.toLowerCase()); i++) n = u.n + ' ' + i; namen.add(n.toLowerCase()); }
@@ -7604,10 +7607,14 @@ gwdlg.addEventListener('click', e => { if (e.target === gwdlg) closeDlg(gwdlg); 
    Sind danach (oder nach dem Löschen einer Einheit) nur noch Einheiten eines früheren Plans im Plan, heißt er wieder wie damals (pn an den Einheiten; „Plan“ = ohne eigenen Namen). */
 const kPnZurueck = ids => { const l = ids.map(id => K.plans[id] && K.plans[id].pn); if (!l.length || !l[0] || l.some(x => x !== l[0])) return {};
   const v = l[0] === 'Plan' ? null : l[0]; return (K.pn || null) === v ? {} : { pn: v }; };
+/* Aus mehreren Runden: je Runde der Name des Plans darüber (die letzte zuerst), sonst eine Liste ohne Überschrift. Das Datum bricht nicht um (320 px: „7.“ | „Dez.“). */
 function paintAr() {
-  $('#ar-list').innerHTML = kArchiv().map(pl => { const last = planLast(pl.id);
+  const l = kArchiv(), rn = [...new Set(l.map(pl => pl.a))];
+  const zeile = pl => { const last = planLast(pl.id);
     return '<li><button type="button" class="two" data-ar="' + esc(pl.id) + '" data-undo="Zurückgeholt" aria-label="' + esc(pl.n) + ' zurückholen"><span class="l"><span>' + esc(pl.n) + '</span><small>' +
-      pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + dRow(last) : '') + '</small></span><b>Zurückholen</b></button></li>'; }).join('');
+      pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt\u00a0' + dRow(last).replace(/ /g, '\u00a0') : '') + '</small></span><b>Zurückholen</b></button></li>'; };
+  $('#ar-list').innerHTML = rn.map(r => { const g = l.filter(pl => pl.a === r);
+    return (rn.length > 1 ? secHTML(esc(g[0].pn && g[0].pn !== 'Plan' ? g[0].pn : 'Plan')) : '') + '<ul class="entries es-nie">' + g.map(zeile).join('') + '</ul>'; }).join('');
 }
 function openAr() { if (!kArchiv().length) return; paintAr(); openDlg(ardlg); ardlg.scrollTop = 0; }
 $('#ar-close').addEventListener('click', () => closeDlg(ardlg));
