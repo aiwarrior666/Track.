@@ -2810,7 +2810,11 @@ $('#v-gewicht').addEventListener('click', e => {
 
 const wdlg = $('#wsheet');
 let wMode = 'entry', wAuto = '';   // wAuto: der Wert, den das Blatt selbst ins Feld geschrieben hat
-const parseKg = v => { const n = parseFloat(String(v).replace(',', '.').replace(/[^0-9.]/g, '')); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
+const dec = v => {
+  const s = String(v).trim();
+  return /^\+?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(s) ? Number(s.replace(',', '.')) : NaN;
+};
+const parseKg = v => Math.round(dec(v.replace(/kg\s*$/i, '')) * 100) / 100;
 /* Blatt für den Tag k füllen. keep: Das Feld behält seinen Wert, weil dort schon etwas getippt wurde und nur noch das Datum umgestellt wird. */
 function fillEntry(k, keep) {
   const has = typeof W.entries[k] === 'number', list = wList();
@@ -3860,16 +3864,15 @@ function tKlick(e) {
 
 const tdlg = $('#tsheet');
 let tEdit = null;
-const dec = v => { const s = String(v).trim().replace(',', '.').replace(/[^0-9.]/g, ''); return s === '' ? NaN : parseFloat(s); };
 function readT() {
-  const km = dec($('#t-km').value), r = tEdit && T.runs[tEdit];
-  const min = Math.max(0, Math.round(Number($('#t-min').value) || 0)), sec = Math.max(0, Math.round(Number($('#t-sec').value) || 0));
+  const km = dec($('#t-km').value.replace(/km\s*$/i, '')), r = tEdit && T.runs[tEdit];
+  const min = Number($('#t-min').value), sec = Number($('#t-sec').value);
   /* Unveränderte Strecke bleibt auf den Meter (Audit 5.12.): Das Feld zeigt zwei Stellen, aus 10.037 m würden sonst 10.040 m */
-  return { m: r && $('#t-km').value === kmf(r.m) ? r.m : isFinite(km) ? Math.round(km * 1000) : 0, s: min * 60 + sec, sec, hr: Math.round(Number($('#t-hr').value) || 0) };
+  return { m: r && $('#t-km').value === kmf(r.m) ? r.m : isFinite(km) ? Math.round(km * 1000) : 0, s: min * 60 + sec, hr: Number($('#t-hr').value) };
 }
 function paintCalc() {
   const v = readT(), el = $('#t-calc');
-  if (v.m < 50 || v.s < 10) { el.textContent = ''; return; }
+  if (v.m < 50 || v.s < 10 || !$('#t-min').validity.valid || !$('#t-sec').validity.valid) { el.textContent = ''; return; }
   const e = v.hr >= 30 && v.hr <= 250 ? effOf(v.m, v.s, v.hr) : null;
   el.textContent = 'Pace ' + fmtPace(v.s / v.m * 1000) + ' pro km' + (e != null ? ' · Effizienz ' + kg(e, 2) + ' m pro Herzschlag' : '');
 }
@@ -3904,10 +3907,10 @@ $('#tform').addEventListener('submit', e => {
   e.preventDefault();
   const err = m => { const x = $('#t-err'); x.textContent = m; x.hidden = false; };
   const v = readT(), d = $('#t-date').value, hrRaw = String($('#t-hr').value).trim();
-  if (v.sec > 59) return err('Sekunden gehen von 0 bis 59.');
-  if (!(v.s >= 10 && v.s <= 360000)) return err('Gib die Dauer in Minuten und Sekunden ein.');
+  if (!$('#t-sec').validity.valid) return err('Sekunden gehen von 0 bis 59.');
+  if (!$('#t-min').validity.valid || !(v.s >= 10 && v.s <= 360000)) return err('Gib die Dauer in Minuten und Sekunden ein.');
   if (!(v.m >= 50 && v.m <= 1000000)) return err('Gib die Strecke in Kilometern ein, zum Beispiel 5,2.');
-  if (hrRaw && !(v.hr >= 30 && v.hr <= 250)) return err('Der Puls muss zwischen 30 und 250 liegen. Ohne Puls bleibt das Feld leer.');
+  if (!$('#t-hr').validity.valid) return err('Der Puls muss zwischen 30 und 250 liegen. Ohne Puls bleibt das Feld leer.');
   if (!isKey(d) || d > todayKey()) return err('Wähle heute oder einen früheren Tag.');
   const p = { runs: {} }, alt = tEdit && T.runs[tEdit], hr = hrRaw ? v.hr : null;
   /* Nur die Art geändert: Der Lauf bleibt der aus Health (Kennung und Details bleiben). Sonst gilt er als von Hand geändert, und die Details passen nicht mehr. */
@@ -6326,7 +6329,7 @@ function openU(id) {
   uE = { id: x ? id : null, f: x ? x.f : last ? last.f : '' };
   $('#us-title').textContent = x ? 'Termin ändern' : 'Termin eintragen';
   $('#u-date').value = x ? x.d : todayKey(); $('#u-date').max = todayKey();
-  $('#u-pts').value = x ? pktT(x.p) : ''; $('#u-note').value = x ? x.n : '';
+  $('#u-pts').value = x ? String(x.p / 100).replace('.', ',') : ''; $('#u-note').value = x ? x.n : '';
   $('#u-err').hidden = true; $('#u-del').hidden = !x;
   paintU(); openDlg(udlg); udlg.scrollTop = 0;
   if (!x) fokus($('#u-pts'));

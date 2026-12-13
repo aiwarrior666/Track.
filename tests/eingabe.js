@@ -75,8 +75,30 @@ lauf(async () => {
   P.ok('Budget, Knopf „Einnahme“: Betrag hat sofort den Fokus', (await sofort(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="income"]')) === 'm-amt');
   await page.keyboard.press('Escape'); await kurz(); await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');   // seit v86 öffnet das Training mit Gym
   P.ok('Lauf eintragen: Strecke hat sofort den Fokus', (await sofort('#v-training [data-t="add"]', 'training')) === 't-km');
+  await page.fill('#t-min', '24'); await page.fill('#t-km', '4,2,7'); await page.click('#t-save');
+  P.ok('Eine mehrdeutige Strecke wird nicht als 4,2 km gespeichert', await page.isVisible('#t-err') && !Object.keys((await gespeichert(page)).T.runs).length);
+  await page.keyboard.press('Escape'); await kurz(); await page.click('#v-training [data-t="add"]');
+  await page.fill('#t-km', '4.275'); await page.fill('#t-min', '24'); await page.fill('#t-sec', '-1'); await page.click('#t-save');
+  P.ok('Negative Sekunden werden nicht als null übernommen', await page.isVisible('#t-err') && !Object.keys((await gespeichert(page)).T.runs).length);
+  await page.fill('#t-sec', '30'); await page.click('#t-save'); await kurz();
+  P.ok('Dezimalpunkt bei Strecken bleibt erlaubt', Object.values((await gespeichert(page)).T.runs).some(r => r.m === 4275 && r.s === 1470));
   P.ok('Planer, Plus oben: Der Text der neuen Notiz hat sofort den Fokus', (await sofort('#v-routinen [data-n="newnote"]', 'routinen')) === 'n-text');
   await page.keyboard.press('Escape'); await kurz();
+
+  await bereich(page, 'gewicht');
+  for (const falsch of ['−73', '72,3,4', '7x2']) {
+    await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', falsch); await page.click('#w-save');
+    P.ok('Fehler statt falschem Gewicht bei ' + falsch, await page.isVisible('#w-err') && (await gw()).entries[tag()] == null);
+    await page.keyboard.press('Escape'); await kurz();
+  }
+  await bereich(page, 'routinen'); await page.click('#r-subs [data-v="uni"]'); await page.click('#n-main [data-n="newuni"]');
+  await page.click('#u-fach [data-f="kons"]'); await page.fill('#u-pts', '-3'); await page.click('#u-save');
+  P.ok('Negative Punkte werden nicht positiv gespeichert', await page.isVisible('#u-err') && !Object.keys((await gespeichert(page)).N.uni.e).length);
+  await page.keyboard.press('Escape'); await kurz();
+  await page.click('#n-main [data-n="newuni"]'); await page.click('#u-fach [data-f="kons"]');
+  await page.fill('#u-pts', '1234,56'); await page.fill('#u-note', 'Große Zahl'); await page.click('#u-save'); await kurz();
+  await page.click('#n-main [data-fold="uni-kons"]'); await page.click('#n-main [data-n="uni"]:has-text("Große Zahl")'); await page.click('#u-save'); await kurz();
+  P.ok('Auch vierstellige Punkte bleiben beim erneuten Speichern gleich', Object.values((await gespeichert(page)).N.uni.e).some(x => x.p === 123456));
 
   await P.ende(browser, fehler);
 });
