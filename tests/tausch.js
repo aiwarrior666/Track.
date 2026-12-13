@@ -21,7 +21,7 @@ function daten() {
   const W = { ap1: 40, ap2: 140, ap3: 0, ap4: 35, ap5: 25, ap6: 16, ap7: 80, ap8: 0, ap9: 60, ap10: 50, ap11: 45, ap12: 55, ap13: 60, ap14: 80, ap15: 50 }, P = ['app1', 'app2', 'app3'];
   for (let j = 12; j >= 1; j--) {
     const d = tag(j * 2), p = P[(12 - j) % 3];
-    K.log[d] = {}; K.plans[p].items.forEach(it => { const w = W[it.id]; K.log[d][it.id] = it.id === 'ap10' ? [[w, 10], [w, 9], [37.5, 10]] : [[w, 10], [w, 9], [w, 8]]; });
+    K.log[d] = {}; K.plans[p].items.forEach(it => { const w = W[it.id]; K.log[d][it.id] = it.id === 'ap10' ? [[w, 10], [w, 9], [[37.5, 30, 35, 25][j % 4], 10]] : [[w, 10], [w, 9], [w, 8]]; });   // N1: der Dropsatz von Rudern schwankt, die Hauptsätze nicht: Zählte er mit, änderten sich Ø, Kraft und Satzfarben
     K.meta[d] = { plan: p, dur: 3600 };
   }
   return { S: { routines: [], running: null }, LY: {}, K };
@@ -39,6 +39,20 @@ lauf(async () => {
   const tausche = async i => { await p.click('#l-tabs [data-la="tab"][data-i="' + i + '"]'); await p.click('#l-items [data-la="menu"]'); await p.click('#l-items .lx-pm [data-la="tausch"]'); await p.waitForTimeout(150); };
   const verwerfen = async () => { await p.evaluate(() => { const u = document.querySelector('#uwsheet'); if (u.open) u.close(); }); await p.click('#l-del'); await p.click('#l-del'); await p.waitForTimeout(150); };
   const st0 = await gespeichert(p), plan0 = JSON.stringify(st0.K.plans), ex0 = Object.keys(st0.K.ex).length;
+  /* N1: was frühere Tage über Rudern zeigen: Blatt Kraft (wenn es die Kachel gibt), im Blatt der Übung Kacheln und Graph, dann jeder Monat mit Kraft, Ø, Satzfarben und Rekord */
+  const tageA0 = Object.keys(st0.K.meta).filter(d => st0.K.meta[d].plan === 'app1').sort();
+  const rudernBild = async () => {
+    const out = []; await kraft();
+    if (await p.$('#v-training [data-k="eb"][data-v="kraft"]')) { await p.click('#v-training [data-k="eb"][data-v="kraft"]'); await p.waitForTimeout(150); out.push(await p.evaluate(() => document.querySelector('#ansheet').innerHTML)); await kraft(); }
+    await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(40);
+    if (!(await p.$('#osheet [data-k="ex"][data-id="ap10"]'))) { await p.click('#osheet [data-fold="uebungenAlt"]'); await p.waitForTimeout(40); }   // in keinem Plan: unter „Weitere Übungen“
+    await p.click('#osheet [data-k="ex"][data-id="ap10"]'); await p.waitForTimeout(150);
+    out.push(await p.evaluate(() => document.querySelector('#x-stats').innerHTML));
+    const monate = [...new Set(tageA0.map(d => d.slice(0, 7)))].sort().reverse();
+    for (let i = 0; i < monate.length; i++) { if (i) { await p.click('#x-recap [data-m="prev"]'); await p.waitForTimeout(60); } out.push(await p.evaluate(() => document.querySelector('#x-recap').innerHTML)); }
+    await blaetterZu(p); return out;
+  };
+  const bild0 = await rudernBild();
 
   /* 1. Training Torso A, „Rudern mit Brustauflage weit“ → Austauschen: drei Vorschläge, seine trainierte T-Bar zuerst mit dem letzten Gewicht */
   await starte('Torso A'); await tausche(2);
@@ -85,11 +99,15 @@ lauf(async () => {
   const pl0 = JSON.parse(plan0);
   P.ok('… die anderen Einheiten bleiben unberührt', gleich(st.K.plans.app2, pl0.app2) && gleich(st.K.plans.app3, pl0.app3));
   P.ok('Startgewicht: Kabel-Ziel ohne Bezug am Kabel → leere Sätze (nichts geraten)', st.K.live.items[2].sets.every(s => s.w === '' && s.r === ''), JSON.stringify(st.K.live.items[2].sets));
-  /* Risiko aus dem Bauplan, belegt: kDrop liest den Dropsatz vergangener Tage aus dem Plan von heute. Nach „Auch im Plan“ steht Rudern in keinem Plan mehr: Sein Dropsatz an den
-     Torso-A-Tagen zählt ab jetzt wie ein Satz (wie nach „Entfernen“ im Blatt „Einheit im Plan“); die Einträge selbst bleiben unverändert. */
-  P.ok('Risiko belegt: Rudern steht in keinem Plan mehr, seine Torso-A-Tage behalten Einträge und Plan-Kennung (der Dropsatz ist dort nicht mehr lesbar)', tageA.length === 4 && tageA.every(d => st.K.log[d].ap10 && st.K.log[d].ap10.length === 3 && st.K.meta[d].plan === 'app1') &&
-    !Object.values(st.K.plans).some(pl => pl && pl.items.some(x => x.id === 'ap10')), tageA.join());
+  /* Risiko aus dem Bauplan (P3 belegt, N1 behoben): kDrop las den Dropsatz vergangener Tage aus dem Plan von heute. Nach „Auch im Plan“ steht Rudern in keinem Plan mehr; damit sein
+     Dropsatz an den Torso-A-Tagen einer bleibt, steht er dort jetzt am Tag (meta[tag].dr). Einträge und Plan-Kennung bleiben, die anderen Tage bekommen nichts. */
+  P.ok('behoben: Rudern steht in keinem Plan mehr, seine Torso-A-Tage behalten Einträge und Plan-Kennung und tragen den Dropsatz selbst (dr: Rudern); andere Tage nichts',
+    tageA.length === 4 && tageA.every(d => st.K.log[d].ap10 && st.K.log[d].ap10.length === 3 && st.K.meta[d].plan === 'app1' && gleich(st.K.meta[d].dr, ['ap10'])) &&
+    Object.keys(st.K.meta).filter(d => tageA.indexOf(d) < 0).every(d => !('dr' in st.K.meta[d])) && !Object.values(st.K.plans).some(pl => pl && pl.items.some(x => x.id === 'ap10')), JSON.stringify(tageA.map(d => st.K.meta[d])));
   await verwerfen();
+  const bild1 = await rudernBild();
+  P.ok('… Kraft, Ø, Satzfarben und Rekorde von Rudern an früheren Tagen exakt wie vorher (Blatt Kraft, Blatt der Übung je Monat)', bild1.length === bild0.length && bild1.every((x, i) => x === bild0[i]),
+    bild1.map((x, i) => x === bild0[i] ? '=' : '≠ ' + i).join(' '));
   P.ok('keine Fehler (Vorschläge, Nur heute, Auch im Plan)', !o.fehler.length, o.fehler.join());
   await o.browser.close();
 

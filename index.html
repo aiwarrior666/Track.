@@ -1330,6 +1330,7 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 #lsheet .primary{min-height:44px;font-size:14.5px}
 .lx-tabs{position:relative;display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .lx-tabs::-webkit-scrollbar{display:none}
+.lx-tabs[hidden]{display:none}
 .lx-tab{flex:none;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--muted)}
 .lx-tab[aria-pressed="true"]{border-color:var(--accent-line)}
 .lx-tab.fin:not([aria-pressed="true"]){color:var(--good)}
@@ -3119,7 +3120,7 @@ function normE(o) {
        (ausgeschrieben, GERAET steht beim Laden noch nicht); alle zehn heißt dasselbe wie keine Angabe. nie = Katalog-Kennungen, die Track. nie vorschlägt (Austauschen, später der
        Plan-Generator), höchstens 200; unbekannte bleiben wie ex.c für einen späteren Katalog. */
     if (Array.isArray(o.ger)) { const a = ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band', 'koerper', 'sonst'], l = a.filter(g => g === 'koerper' || o.ger.indexOf(g) >= 0); if (l.length > 1 && l.length < a.length) out.ger = l; }   // Körpergewicht immer mit drin; nur Körpergewicht oder alle = fehlt
-    if (Array.isArray(o.nie)) { const l = o.nie.filter((c, i) => typeof c === 'string' && /^[a-z0-9_]{1,40}$/.test(c) && o.nie.indexOf(c) === i).slice(0, 200); if (l.length) out.nie = l; }
+    if (Array.isArray(o.nie)) { const l = o.nie.filter((c, i) => typeof c === 'string' && /^[a-z0-9_]{1,40}$/.test(c) && o.nie.indexOf(c) === i).slice(-200); if (l.length) out.nie = l; }   // die 200 jüngsten (N1: hinten steht die neueste)
     if (o.hgw === 0) out.hgw = 0;
     /* Anordnung der Seiten (v257): je Seite Reihenfolge o und ausgeblendet h als Schlüssel der Blöcke; die Seiten stehen hier ausgeschrieben wie oben (LAY steht beim Laden noch nicht) */
     if (o.lay && typeof o.lay === 'object') { const l = {}, f = a => Array.isArray(a) ? a.filter((k, i) => typeof k === 'string' && /^[a-z0-9-]{1,48}$/.test(k) && a.indexOf(k) === i).slice(0, 60) : [];
@@ -4759,6 +4760,9 @@ function uwAufraeumen() {
    Liefert [{ id (seine) oder null, k (Katalog) oder null, n, d (letzte Einheit) }]. */
 const gerAn = g => !E.ger || g === 'koerper' || E.ger.indexOf(g) >= 0;
 const nieAn = c => !!(c && E.nie && E.nie.indexOf(c) >= 0);
+const NIE_MAX = 200;   // wie in normE (dort ausgeschrieben, normE läuft vor dieser Zeile)
+/* Name zu einer Kennung in „Nie vorschlagen“ (N1): aus dem Katalog; eine unbekannte (späterer Katalog) über seine damit verknüpfte Übung, sonst lesbar aus der Kennung statt roh */
+const nieName = c => { const k = katId(c); if (k) return k.n; const id = Object.keys(K.ex).find(i => K.ex[i] && K.ex[i].c === c); if (id) return K.ex[id].n; const t = c.replace(/_+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
 function kLetzte() { const lz = {}; Object.keys(K.log).sort().forEach(d => { const day = K.log[d]; for (const id in day) if (day[id] && day[id].length) lz[id] = { d, sets: day[id] }; }); return lz; }   // letzte Einheit je Übung
 function tauschVor(alt, used, lz) {
   let ka = exKat(alt), nah = null;
@@ -4792,7 +4796,8 @@ function tauschVor(alt, used, lz) {
 function planTauschen(pid, alt, neu) {
   const pl = pid && K.plans[pid]; if (!pl || !pl.items) return false;
   const i = pl.items.findIndex(it => it.id === alt); if (i < 0 || pl.items.some(it => it.id === neu)) return false;
-  kdoc.patch({ plans: { [pid]: { items: pl.items.map((it, j) => Object.assign({}, it, j === i ? { id: neu } : {})) } } });
+  const items = pl.items.map((it, j) => Object.assign({}, it, j === i ? { id: neu } : {}));
+  kdoc.patch(mitDrFest({ plans: { [pid]: { items } } }, pid, items));   // N1: der Dropsatz der alten an früheren Tagen bleibt einer
   return true;
 }
 /* Startgewicht einer Übung ohne Verlauf (P3; Alpha Progression gibt beim ersten Mal nichts vor). Nur aus derselben Bewegung mit einem anderen freien Gewicht: Katalogname ohne das
@@ -4841,7 +4846,9 @@ function normK(o) {
   out.aus = {};
   if (o && o.aus && typeof o.aus === 'object') for (const d in o.aus) { const a = o.aus[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.aus[d] = out.aus[d] || {})[id] = 1; }
   out.meta = {};
-  if (o && o.meta && typeof o.meta === 'object') for (const d in o.meta) { const m = o.meta[d]; if (isKey(d) && m && typeof m === 'object') out.meta[d] = Object.assign({ dur: Math.max(0, Math.round(Number(m.dur) || 0)), plan: m.plan ? String(m.plan) : null }, m.n ? { n: String(m.n).slice(0, 40) } : {}); }
+  /* dr (N1): Übungen mit Dropsatz an diesem Tag, festgeschrieben bei seiner Handlung (kDrop); nur Kennungen mit Sätzen an diesem Tag, ohne Doppelte. Eine leere Liste sagt „keiner“. */
+  if (o && o.meta && typeof o.meta === 'object') for (const d in o.meta) { const m = o.meta[d]; if (isKey(d) && m && typeof m === 'object') out.meta[d] = Object.assign({ dur: Math.max(0, Math.round(Number(m.dur) || 0)), plan: m.plan ? String(m.plan) : null }, m.n ? { n: String(m.n).slice(0, 40) } : {},
+    Array.isArray(m.dr) ? { dr: m.dr.filter((id, i) => typeof id === 'string' && out.log[d] && out.log[d][id] && m.dr.indexOf(id) === i) } : {}); }
   /* Training auf der Apple Watch je Tag (v103, gymUhr()): s = Dauer in Sekunden, hr = mittlerer Puls, h = Kennung des Trainings (damit eine zweite Lesung nachbessert) */
   out.uhr = {};
   if (o && o.uhr && typeof o.uhr === 'object') for (const d in o.uhr) { const u = o.uhr[d]; if (isKey(d) && u && typeof u === 'object' && u.s >= 60 && u.s <= 43200) out.uhr[d] = Object.assign({ s: Math.round(u.s) }, u.hr >= 30 && u.hr <= 250 ? { hr: Math.round(u.hr) } : {}, typeof u.h === 'string' && u.h ? { h: u.h.slice(0, 40) } : {}); }
@@ -4866,8 +4873,24 @@ const kDates = () => Object.keys(K.log).filter(d => kDay(d).length).sort();
 const exBw = id => K.ex[id] && K.ex[id].bw ? 90 : 0;
 /* Statistik ab (v136 bis v214, K.ab) ist weg (sein Wort 4.12.: „auf alle Einheiten in Track anwenden“): Jede Einheit zählt für den Fortschritt. Ein ab aus alten Sicherungen fällt in normK weg. */
 /* di: Nummer des Dropsatzes in dieser Einheit (−1: keiner), für die Verbesserung, die ihn auslässt. Der letzte Satz, wenn die Übung im Plan der Einheit „Dropsatz“ hat (v191);
-   sonst der 4. Satz (v192, sein Wort: „jeder 4. Satz ist immer Drop gewesen“; seine Pläne hatten keinen Dropsatz eingetragen). */
-const kDrop = (d, id) => { const m = (K.meta || {})[d], pl = m && K.plans[m.plan], it = pl && pl.items.find(x => x.id === id); return !!(it && it.dr); };
+   sonst der 4. Satz (v192, sein Wort: „jeder 4. Satz ist immer Drop gewesen“; seine Pläne hatten keinen Dropsatz eingetragen).
+   Dropsatz je Tag (N1, Nacht 12./13.12.): Bis dahin las kDrop den Dropsatz früherer Tage aus dem Plan von heute. Nach „Auch im Plan“, „Entfernen“, Dropsatz aus oder einem gelöschten
+   Plan zählte der alte Dropsatz rückwirkend wie ein Satz (Kraft, Rekorde, Satzfarben). Darum steht er, sobald er sich sonst änderte, am Tag selbst: meta[tag].dr. Geschrieben nur bei
+   seiner Handlung (Training speichern, Plan ändern oder löschen, kDrFest), nie beim Laden; fehlt dr, gilt wie bisher der Plan der Einheit. */
+const kDrIn = (items, id) => { const it = items && items.find(x => x.id === id); return !!(it && it.dr); };
+const kDrop = (d, id) => { const m = (K.meta || {})[d]; if (m && Array.isArray(m.dr)) return m.dr.indexOf(id) >= 0; const pl = m && K.plans[m.plan]; return kDrIn(pl && pl.items, id); };
+/* Vor einer Änderung an den Einträgen des Plans pid (neu = die Einträge danach, null = Plan gelöscht): Tage dieser Einheit ohne eigenes dr, deren Dropsätze sich sonst änderten,
+   bekommen den alten Stand festgeschrieben. Ergebnis für q.meta im selben Patch (ein Schritt für „Rückgängig“); leer, wenn sich nichts ändert. */
+function kDrFest(pid, neu) {
+  const pl = K.plans[pid], alt = pl ? pl.items : [], q = {};
+  for (const d in K.meta || {}) {
+    const m = K.meta[d]; if (!m || m.plan !== pid || Array.isArray(m.dr)) continue;
+    const ids = Object.keys(K.log[d] || {}).filter(id => K.log[d][id]).sort(), a = ids.filter(id => kDrIn(alt, id));
+    if (a.join() !== ids.filter(id => kDrIn(neu, id)).join()) q[d] = { dr: a };
+  }
+  return q;
+}
+const mitDrFest = (q, pid, neu) => { const f = kDrFest(pid, neu); if (Object.keys(f).length) q.meta = Object.assign(q.meta || {}, f); return q; };
 const kDi = (sets, dr) => dr && sets.length > 1 ? sets.length - 1 : sets.length >= 4 ? 3 : -1;
 const kHist = id => Object.keys(K.log).filter(d => K.log[d][id]).sort().map(d => ({ d, sets: K.log[d][id], bw: exBw(id, d), kb: !!(K.ex[id] && K.ex[id].bw), di: kDi(K.log[d][id], kDrop(d, id)) }));
 /* e1RM eines Satzes nach Epley, G × (1 + W/30), wie Alpha Progression (v259, sein Wort 10.12.: „mach Epley für Zukunft und rückwirkend für alle Werte“, nach dem Hinweis seines Kollegen:
@@ -5957,8 +5980,9 @@ function paintUW() {
     else { const mit = seine.some(x => exGruppe(K.ex[x.id])); z = GRUPPEN.concat([['', 'Sonstige']]).map(g => { const l = seine.filter(x => exGruppe(K.ex[x.id]) === g[0]); return l.length ? (mit ? '<li class="grp">' + g[1] + '</li>' : '') + l.map(exZ).join('') : ''; }).join(''); }
     h += secHTML('Deine Übungen') + '<ul class="entries uw-l">' + z + '</ul>'; zeilen += seine.length;
   }
-  /* Katalog */
-  const kl = KK.L.filter(k => !k.sek && !kats[k.id] && !namen[k.n.trim().toLowerCase()] && (k === kn || (!uw.mus || uwMus(k.m[0]) === uw.mus) && (!uw.ger || k.ger === uw.ger) && (!w.length || passt(k.q))));
+  /* Katalog. Verknüpfen (nurKat): der verknüpfte Eintrag steht oben unter „Ohne Katalog“ mit Haken, immer (N1: als Nicht-Kernübung fehlte er sonst in der Liste), unten nicht noch einmal */
+  const aktK = uw.nurKat && uw.akt ? katId(uw.akt) : null;
+  const kl = KK.L.filter(k => k !== aktK && !k.sek && !kats[k.id] && !namen[k.n.trim().toLowerCase()] && (k === kn || (!uw.mus || uwMus(k.m[0]) === uw.mus) && (!uw.ger || k.ger === uw.ger) && (!w.length || passt(k.q))));
   const w0 = w.length ? w[0][0] : '', anf = k => w0 && (k.nq.indexOf(w0) === 0 || k.nu.indexOf(w0) === 0) ? 1 : 0;
   /* Kern: top; die Kernübungen für zu Hause (heim, P2) nur mit Gerätfilter, sonst stünden Band und Körpergewicht im Studio vor Maschine und Hantel */
   const kern = k => k.top && (!k.heim || !!uw.ger);
@@ -5978,7 +6002,7 @@ function paintUW() {
     zeilen += zeig.length;
     kz = zeig.map(katZ).join('') + (zeig.length < l.length ? mehrZ('data-uw="mehr"', 'Weitere', l.length - zeig.length) : '');
   }
-  if (uw.nurKat) h += '<ul class="entries uw-l"><li><button type="button" class="two" data-uw="ohne"' + (uw.akt ? '' : ' aria-current="true"') + '><span class="l"><span>Ohne Katalog</span></span>' + (uw.akt ? '' : UW_HAKEN) + '</button></li></ul>';
+  if (uw.nurKat) h += '<ul class="entries uw-l"><li><button type="button" class="two" data-uw="ohne"' + (aktK ? '' : ' aria-current="true"') + '><span class="l"><span>Ohne Katalog</span></span>' + (aktK ? '' : UW_HAKEN) + '</button></li>' + (aktK ? katZ(aktK) : '') + '</ul>';
   if (kz) h += (uw.nurKat ? '' : secHTML('Katalog')) + '<ul class="entries uw-l">' + kz + '</ul>';
   /* „neu anlegen“, solange keine Zeile genau diesen Namen trägt (auch nicht über seine verknüpfte Übung) und er nicht schon in der Einheit steht.
      Ein ausgeblendeter Katalogname (Zeitübungen wie Unterarmstütz) lässt sich so weiter anlegen, als eigene Übung ohne c wie vor P1. */
@@ -5991,7 +6015,7 @@ function paintUW() {
   $('#uw-list').innerHTML = h;
 }
 /* Austauschen mit Plan (P3): Ein Tipp wählt nur (Haken, unten „Nur heute“ und „Auch im Plan“); sonst übernimmt er sofort */
-function uwWahl(w) { uw.wahl = w; paintUW(); uwFuss(); haptik('wahl'); }
+function uwWahl(w) { uw.wahl = w; paintUW(); uwFuss(); haptik('wahl'); const q = $('#uw-q'); if (document.activeElement === q) q.blur(); }   // N1: Tastatur zu, sonst deckt sie „Nur heute“ und „Auch im Plan“
 function uwFertig(id) { if (!id || !uw) return; if (uwWahlNoetig()) return uwWahl({ id }); const f = uw.dann; closeDlg(uwdlg); if (f) f(id, false); }
 function uwKat(k) {
   if (!k || !uw) return;
@@ -6015,7 +6039,7 @@ uwdlg.addEventListener('click', e => {
   else if (a === 'ger') { uw.ger = uw.ger === t.dataset.v ? '' : t.dataset.v; neu(); }
   else if (a === 'mehr') { uw.mehr = true; paintUW(); }
   else if (a === 'alle') { uw.alle = true; paintUW(); }
-  else if (a === 'nie' && uw.kAlt) { const c = uw.kAlt.id, l = (E.nie || []).filter(x => x !== c); if (!nieAn(c)) l.push(c); setE({ nie: l.length ? l : null }); haptik('wahl'); paintUW(); }   // „Nie vorschlagen“ für die alte Übung, ein zweiter Tipp nimmt es zurück
+  else if (a === 'nie' && uw.kAlt) { const c = uw.kAlt.id, l = (E.nie || []).filter(x => x !== c); if (!nieAn(c)) l.push(c); setE({ nie: l.length ? l.slice(-NIE_MAX) : null }); haptik('wahl'); paintUW(); }   // „Nie vorschlagen“ für die alte Übung, ein zweiter Tipp nimmt es zurück; über 200 fällt die älteste weg (N1, vorher stumm die neue)
   else if (a === 'info') openXKat(katId(t.dataset.c));
   else if (a === 'ex') uwFertig(t.dataset.id);
   else if (a === 'kat') uwKat(katId(t.dataset.c));
@@ -6221,8 +6245,8 @@ function exRecapHTML(full) {
   let h = segMY(year, 'data-xr="month"', 'data-xr="year"') + (year ? navHTML(pre, xYear < +curYM.slice(0, 4), 'Ein Jahr') : navHTML(MONTHS[+xYM.slice(5) - 1] + ' ' + xYM.slice(0, 4), xYM < curYM, 'Einen Monat'));
   if (!inP.length) return h + '<p class="note">Keine Einheit ' + (year ? 'in diesem Jahr.' : 'in diesem Monat.') + '</p>';
   const tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–';
-  if (!year) {   // Monat: Kraft, Tempo, höchstes 1RM (v272); darunter die Einheiten
-    h += exMonFigs(full, xYM);
+  if (!year) {   // Monat: Kraft, Tempo (v272 dazu das höchste 1RM, seit N1 nur oben); darunter die Einheiten
+    h += exMonFigs(full, xYM, true);
     return h + '<div class="xh">' + exRows(full).filter(o => o.x.d.slice(0, 7) === xYM).map(exCard).join('') + '</div>';
   }
   /* Jahr: letzter fertiger Monat gegen denselben im Vorjahr (exJahr), Linie der Monatswerte (leere Monate sind Lücken), dann die Monate; ein Tipp springt in den Monat */
@@ -6237,10 +6261,11 @@ function exRecapHTML(full) {
 }
 /* Kacheln einer Übung im Monat ym (v223 wie im Monat des Gyms; seit v272 Kraft, Tempo, höchstes 1RM statt Verbesserung, Tempo, Niveau). Im Blatt der Übung (Monat) und im laufenden Training
    unter „Letztes Mal“. Das höchste 1RM des Monats ist gold mit Pokal, wenn darin ein Rekord fiel (wie bis v271 das Niveau). */
-function exMonFigs(full, ym) {
+/* ohneMax (N1, jede Angabe nur einmal): im Blatt der Übung steht „1RM max“ schon oben und der Rekord-Satz golden mit Pokal in der Karte darunter; dort nur Kraft und Tempo */
+function exMonFigs(full, ym, ohneMax) {
   const tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–', mx = rmMax(full, ym), rek = exRekIn(full, ym), drin = full.some(x => x.d.slice(0, 7) === ym);   // ohne Einheit im Monat keine Kraft (wie Audit 11.12.)
   return '<div class="figs">' + fig(tx(drin ? kraftD(exKraft(full, perEnde(ym), ym + '-01')) : null), '', 'Kraft') + fig(tx(tempoD(exTempo(full, perEnde(ym)))), '', 'Tempo') +
-    fig(mx ? (rek ? '<span class="gold">' + rmText(mx) + '</span>' : rmText(mx)) : '–', 'kg', rmL() + ' max' + (rek ? POKAL : '')) + '</div>';
+    (ohneMax ? '' : fig(mx ? (rek ? '<span class="gold">' + rmText(mx) + '</span>' : rmText(mx)) : '–', 'kg', rmL() + ' max' + (rek ? POKAL : ''))) + '</div>';
 }
 function paintX() {
   if (xKat) { $('#x-stats').innerHTML = $('#x-recap').innerHTML = ''; $('#x-kat').innerHTML = katHTML(xKat); return; }
@@ -6563,8 +6588,8 @@ function lWieder(d) {
   const fertig = x => ({ id: x.id, sets: x.sets.map(q => Object.assign({ w: q[0] ? kgn(q[0]) : '', r: String(q[1]), done: true }, q[2] != null ? { x: q[2] } : {})) });
   const items = plan.map((it, i) => { const x = day.find(o => o.id === it.id), li = x ? fertig(x) : { id: it.id, sets: liveSets(it.id, it.sets, it.dr) };
     if (x) { const l = li.sets[li.sets.length - 1]; while (li.sets.length < it.sets) li.sets.push({ w: l.w, r: l.r, done: false }); }
-    return Object.assign(li, it.dr && it.sets > 1 ? { dr: 1 } : {}, it.su && i < plan.length - 1 ? { su: 1 } : {}); })
-    .concat(day.filter(x => !plan.some(it => it.id === x.id)).map(fertig));
+    return Object.assign(li, (x ? kDrop(d, it.id) && li.sets.length > 1 : it.dr && it.sets > 1) ? { dr: 1 } : {}, it.su && i < plan.length - 1 ? { su: 1 } : {}); })   // N1: Erledigtes mit dem Dropsatz des Tages
+    .concat(day.filter(x => !plan.some(it => it.id === x.id)).map(x => Object.assign(fertig(x), kDrop(d, x.id) && x.sets.length > 1 ? { dr: 1 } : {})));
   kdoc.patch({ live: { re: 1, plan: pl ? m.plan : null, start: Date.now() - (m.dur || 0) * 1000, last: null, date: d, items } });
   renderTraining(); ensureLiveTick(); openL();
 }
@@ -6631,6 +6656,7 @@ function paintL() {
     const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', fin = !it.sk && undone(it) < 0;
     return '<button type="button" class="lx-tab' + (fin ? ' fin' : '') + (it.sk ? ' sk' : '') + '" data-la="tab" data-i="' + i + '" aria-pressed="' + (i === lI) + '">' + (fin ? CHECK : '') + esc(name) + '</button>' + (it.su && i < Lw.items.length - 1 ? '<span class="lx-plus" aria-hidden="true">' + KETTE + '</span>' : '');
   }).join('') + '<button type="button" class="lx-tab addx" data-la="addx" aria-haspopup="dialog" aria-label="Übung hinzufügen">+</button>';
+  tabs.hidden = !Lw.items.length;   // N1: ohne Übung nur die Zeile „Übung hinzufügen“ darunter, nicht zusätzlich das „+“ allein in der Reiterleiste
   const cur = tabs.querySelector('[aria-pressed="true"]');
   if (cur) tabs.scrollLeft = cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2;
   const it = Lw.items[lI];
@@ -6831,6 +6857,11 @@ $('#lform').addEventListener('submit', e => {
      Ein Tag kennt einen Plan: Der neue gilt, ohne Plan bleibt der alte. Bis dahin ersetzte das zweite Training Sätze, Dauer und Plan des ersten. */
   if (vor) for (const id in day) { const alt = K.log[Lw.date][id]; if (alt) day[id] = alt.concat(day[id]); }
   q.log[Lw.date] = day; q.meta[Lw.date] = { dur: Math.round((Date.now() - Lw.start) / 1000) + (vor ? vor.dur || 0 : 0), plan: Lw.plan || (vor ? vor.plan || null : null) };
+  /* Dropsatz je Tag (N1): wie im Training gezeigt (it.dr; nach „Nur heute“ trägt ihn die neue Übung), Übungen nur vom ersten Training des Tages behalten ihren. Festgeschrieben nur,
+     wenn der Plan der Einheit etwas anderes sagen würde oder der Tag schon eine Liste hat; sonst bleibt meta, wie es immer war. */
+  { const mA = (K.meta || {})[Lw.date], fin = Object.assign({}, vor ? K.log[Lw.date] : {}, day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = K.plans[q.meta[Lw.date].plan];
+    const neuDr = ids.filter(id => { const it = day[id] && Lw.items.find(o => o.id === id); return it ? !!it.dr : kDrop(Lw.date, id); });
+    if ((mA && Array.isArray(mA.dr)) || neuDr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) q.meta[Lw.date].dr = neuDr; }
   if (Lw.plan && K.aus[Lw.date] && K.aus[Lw.date][Lw.plan]) { q.aus = {}; q.aus[Lw.date] = {}; q.aus[Lw.date][Lw.plan] = null; }   // heute erst übersprungen, dann doch trainiert
   const tagL = Lw.date;
   Lw = null; kdoc.patch(q);
@@ -6986,13 +7017,15 @@ $('#pform').addEventListener('submit', e => {
   const name = $('#p-name').value.trim();
   if (!name) return err('Gib der Einheit einen Namen.');
   if (!pS.items.length) return err('Füge mindestens eine Übung hinzu.');
-  const q = { plans: {} }; q.plans[pS.id || newId()] = Object.assign({ n: name.slice(0, 40), items: pS.items.map((it, i, l) => Object.assign({ id: it.id, sets: it.sets }, it.dr && it.sets > 1 ? { dr: 1 } : {}, it.su && i < l.length - 1 ? { su: 1 } : {})) }, pS.id ? {} : { o: kPlans().reduce((m, p) => Math.max(m, p.o), 0) + 1 });
+  const q = { plans: {} }, items = pS.items.map((it, i, l) => Object.assign({ id: it.id, sets: it.sets }, it.dr && it.sets > 1 ? { dr: 1 } : {}, it.su && i < l.length - 1 ? { su: 1 } : {}));
+  q.plans[pS.id || newId()] = Object.assign({ n: name.slice(0, 40), items }, pS.id ? {} : { o: kPlans().reduce((m, p) => Math.max(m, p.o), 0) + 1 });
+  if (pS.id) mitDrFest(q, pS.id, items);   // N1: Entfernen, Austauschen, Dropsatz an/aus ändern frühere Tage nicht
   kdoc.patch(q);
   tSub = 'kraft'; closeP(); renderTraining(); paintTop(); if (odlg.open) paintO();
 });
 $('#p-del').addEventListener('click', () => {
   if (!pArm) { pArm = true; $('#p-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
-  const q = { plans: {} }; q.plans[pS.id] = null; kdoc.patch(q);
+  const q = { plans: {} }; q.plans[pS.id] = null; kdoc.patch(mitDrFest(q, pS.id, null));   // N1: Dropsätze seiner Tage bleiben, auch ohne den Plan
   closeP(); renderTraining(); paintTop(); if (odlg.open) { if (kPlans().length) paintO(); else closeDlg(odlg); }
 });
 
@@ -8513,7 +8546,7 @@ function eSeiteHTML(k) {
   }
   /* Nie vorschlagen (P3): in der Reihenfolge, in der er sie ausgeschlossen hat; ein Tipp nimmt zurück (die letzte führt zurück zur Ausstattung) */
   if (k === 'gnie') { const l = E.nie || [];
-    return l.length ? '<ul class="entries es-nie">' + l.map(c => { const q = katId(c), n = q ? q.n : c; return '<li><button type="button" class="two" data-h="nieweg" data-v="' + esc(c) + '" aria-label="' + esc(n) + ' wieder vorschlagen"><span class="l"><span>' + esc(n) + '</span></span><b>Zurücknehmen</b></button></li>'; }).join('') + '</ul>' +
+    return l.length ? '<ul class="entries es-nie">' + l.map(c => { const n = nieName(c); return '<li><button type="button" class="two" data-h="nieweg" data-v="' + esc(c) + '" aria-label="' + esc(n) + ' wieder vorschlagen"><span class="l"><span>' + esc(n) + '</span></span><b>Zurücknehmen</b></button></li>'; }).join('') + '</ul>' +
       '<p class="note">Diese Übungen schlägt Track. beim Austauschen nicht vor.</p>' : '<p class="note">Keine Übung.</p>';
   }
   if (k === 'fin') return '<ul class="entries"><li>' + schalter('diskret', 'Beträge verbergen', verdeckt()) + '</li></ul><p class="note">Statt der Euro-Beträge stehen Punkte da, auf Heute, in Finanzen, bei der Arbeit und im Widget.</p>';
@@ -8752,7 +8785,7 @@ function gleicheNamen(kk) {
   um(kk.ex, ux); um(kk.plans, up);
   for (const d in kk.log) um(kk.log[d], ux);
   for (const id in kk.plans) kk.plans[id].items.forEach(it => { if (ux[it.id]) it.id = ux[it.id]; });
-  for (const d in kk.meta) if (up[kk.meta[d].plan]) kk.meta[d].plan = up[kk.meta[d].plan];
+  for (const d in kk.meta) { if (up[kk.meta[d].plan]) kk.meta[d].plan = up[kk.meta[d].plan]; if (Array.isArray(kk.meta[d].dr)) kk.meta[d].dr = kk.meta[d].dr.map(id => ux[id] || id); }   // N1: Dropsatz je Tag zieht mit um
 }
 function importData(d) {
   if (!d || d.app !== 'takt') throw new Error('format');
@@ -10779,7 +10812,7 @@ function svGym() {
     kraft: svKraft(),
     /* P3: was es im Studio gibt und was nie vorgeschlagen wird, nur wenn er es eingestellt hat (sonst bleibt der Text gleich und nichts wird neu hochgeladen) */
     ausstattung: E.ger ? GER_WAHL.filter(q => gerAn(q[0])).map(q => q[1]).concat(['Körpergewicht']) : undefined,
-    nie_vorschlagen: E.nie ? E.nie.map(c => (katId(c) || { n: c }).n) : undefined,
+    nie_vorschlagen: E.nie ? E.nie.map(nieName) : undefined,
     kraft_je_kg: (j => j && { was: 'Kraft geteilt durch Körpergewicht, heute gegen einen Monat davor (Stand der 30 Tage, ohne Übungen mit eigenem Körper)', prozent: svR(j.p * 100, 1), kraft_prozent: svR(j.kraft * 100, 1), gewicht_prozent: svR(j.kg * 100, 1), uebungen: j.n })((t => kraftJeKg(t, monatVor(t)))(todayKey())) || null };   // v242
 }
 const ART_LAUF = { z2: 'Zone 2', is: 'Intervall/Schwelle' };
