@@ -5985,7 +5985,7 @@ function paintUW() {
   const schon = roh && !uw.nurKat && uw.used.some(id => K.ex[id] && (genau(K.ex[id].n) || (kn && exKat(id) === kn)));
   const da = seine.some(x => genau(x.n) || (kn && x.k === kn)) || (kn && kl.indexOf(kn) >= 0);
   if (schon) h = '<p class="note uw-leer">Schon in dieser Einheit.</p>' + h;
-  else if (w.length && !zeilen) h += '<p class="note uw-leer">Nichts gefunden.</p>';
+  else if ((w.length || uw.mus || uw.ger) && !zeilen) h += '<p class="note uw-leer">Nichts gefunden.</p>';   // auch Muskel und Gerät ohne Treffer (19 Paare) nie ein leeres Blatt
   if (roh && !uw.nurKat && !schon && !da) { const an = !!(uw.wahl && uw.wahl.neu === roh), z = actRow('data-uw="neu"' + (an ? ' aria-current="true"' : ''), '„' + esc(roh) + '“ neu anlegen', true);
     h += '<ul class="entries uw-l">' + (an ? z.replace('</button>', UW_HAKEN + '</button>') : z) + '</ul>'; }
   $('#uw-list').innerHTML = h;

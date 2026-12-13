@@ -190,6 +190,9 @@ lauf(async () => {
   await p.click('#uw-gb'); await p.click('#uw-g [data-v="kabel"]');
   const kabel = await reihe();
   P.ok('Gerät „Kabelzug“ mit „Schultern“: nur Kabelübungen der Schulter', kabel.length > 0 && kabel.every(n => /Kabel|Face Pull|Seil/i.test(n)), kabel.join(' · '));
+  await p.click('#uw-f [data-v="bauch"]'); await p.click('#uw-g [data-v="sz"]');
+  P.ok('Muskel und Gerät ohne Treffer (Bauch mit SZ-Stange): „Nichts gefunden.“ statt leerem Blatt', (await text(p, '#uw-list .uw-leer')) === 'Nichts gefunden.', await text(p, '#uw-list'));
+  await p.click('#uw-g [data-v="kabel"]'); await p.click('#uw-f [data-v="schultern"]');
   await p.click('#uw-g [data-v="kabel"]'); await p.click('#uw-f [data-v=""]');
   /* Chip-Reihen (Runde 2): Rechts steht ein Chip angeschnitten (sonst endet die Muskelreihe bei 390 px genau vor „Arme“), der gewählte steht ganz im Bild, auch nach „Alle n ›“ unter Bauch */
   const chips = sel => p.evaluate(q => { const f = document.querySelector(q), r = f.getBoundingClientRect(), W = r.width;
