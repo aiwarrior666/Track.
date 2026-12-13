@@ -295,6 +295,13 @@ dialog{overscroll-behavior:contain}
 .uw-mehr .l>span{color:var(--at)}
 .uw-hk{flex:none;width:16px;height:16px;color:var(--at)}
 .uw-leer{text-align:center;padding:18px 0}
+/* Austauschen (P3): ohne Filterreihen; „Nie vorschlagen“ leise am Ende, ohne Fläche; der Fuß mit „Nur heute“ und „Auch im Plan“ steht unten, auch bei kurzer Liste */
+.uw-fz[hidden]{display:none}
+.uw-zeile>div{min-width:0}
+#uw-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uw-nie{align-self:center;display:block;max-width:100%;min-height:44px;margin-top:2px;padding:12px;border:0;background:none;font:inherit;font-size:13px;line-height:1.45;color:var(--muted);text-align:center}
+.uw-nie .uw-hk{display:inline-block;vertical-align:-2px;width:14px;height:14px;margin-right:5px;color:var(--muted)}
+#uw-fuss{margin-top:auto}
 /* Muskeln, Gerät, Hinweis aus dem Katalog im Blatt der Übung */
 .card.xk{gap:5px;padding:14px 16px}
 .xk p{margin:0}
@@ -1280,6 +1287,9 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .es-wert b.txt>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .es-wert:has(b.txt) .l{flex:none}
 #es-body .chip[aria-disabled="true"]{opacity:.38}
+/* Ausstattung (P3): Mehrfachwahl, darum nicht da = hohl und leise, da = gefüllt wie jeder gewählte Chip; „Zurücknehmen“ ist eine Aktion, keine Zahl */
+.es-ger .chip[aria-pressed="false"]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+.entries.es-nie b{font-family:inherit;word-spacing:normal;font-weight:500;color:var(--at)}
 .es-reihe{display:flex;flex-direction:column;gap:6px}
 #es-reihe .prow,#es-ovr .prow,#es-wor .prow{transition:transform .18s ease}
 #es-body .fld{margin:0}
@@ -2199,19 +2209,24 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
   <div class="es uw">
     <div class="sh-head uw-kopf">
       <div class="uw-zeile">
-        <h2 id="uw-title">Übung wählen</h2>
+        <div><h2 id="uw-title">Übung wählen</h2><p class="ls-t" id="uw-sub" hidden></p></div>
         <button type="button" class="x" id="uw-close" aria-label="Schließen">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
         </button>
       </div>
       <label class="uw-such"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4L14 14"/></svg><input id="uw-q" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Suchen" aria-label="Übung suchen"></label>
-      <div class="uw-fz">
+      <div class="uw-fz" id="uw-fz">
         <div class="uw-f" id="uw-f" role="group" aria-label="Muskel"></div>
         <button type="button" class="uw-gb" id="uw-gb" aria-expanded="false" aria-controls="uw-g">Gerät<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
       </div>
       <div class="uw-f" id="uw-g" role="group" aria-label="Gerät" hidden></div>
     </div>
     <div id="uw-list"></div>
+    <!-- Austauschen im Training (P3): nach der Wahl „Nur heute“ oder „Auch im Plan“ -->
+    <div class="fuss" id="uw-fuss" hidden>
+      <button class="primary" type="button" id="uw-heute">Nur heute</button>
+      <button class="ghost" type="button" id="uw-plan">Auch im Plan</button>
+    </div>
   </div>
 </dialog>
 
@@ -3098,6 +3113,11 @@ function normE(o) {
     if (o.la === 0) out.la = 0;
     if (o.wg === 'g') out.wg = 'g';   // Grund der Widgets (v266, iPhone-App ab 4.0, sein Wort „ganz schwarz wie der Hintergrund“): g Graphit wie bis 3.9, fehlt = Schwarz mit feiner Linie
     if (PZ.indexOf(o.pz) >= 0) out.pz = o.pz;   // Pausen-Timer in Sekunden (v241, fehlt = aus)
+    /* Nacht 12./13.12. (P3): ger = Geräte, die es in seinem Studio gibt (Einstellungen → Gym → Ausstattung; fehlt = alle, Körpergewicht zählt immer), in der Reihenfolge wie GERAET
+       (ausgeschrieben, GERAET steht beim Laden noch nicht); alle zehn heißt dasselbe wie keine Angabe. nie = Katalog-Kennungen, die Track. nie vorschlägt (Austauschen, später der
+       Plan-Generator), höchstens 200; unbekannte bleiben wie ex.c für einen späteren Katalog. */
+    if (Array.isArray(o.ger)) { const a = ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band', 'koerper', 'sonst'], l = a.filter(g => g === 'koerper' || o.ger.indexOf(g) >= 0); if (l.length > 1 && l.length < a.length) out.ger = l; }   // Körpergewicht immer mit drin; nur Körpergewicht oder alle = fehlt
+    if (Array.isArray(o.nie)) { const l = o.nie.filter((c, i) => typeof c === 'string' && /^[a-z0-9_]{1,40}$/.test(c) && o.nie.indexOf(c) === i).slice(0, 200); if (l.length) out.nie = l; }
     if (o.hgw === 0) out.hgw = 0;
     /* Anordnung der Seiten (v257): je Seite Reihenfolge o und ausgeblendet h als Schlüssel der Blöcke; die Seiten stehen hier ausgeschrieben wie oben (LAY steht beim Laden noch nicht) */
     if (o.lay && typeof o.lay === 'object') { const l = {}, f = a => Array.isArray(a) ? a.filter((k, i) => typeof k === 'string' && /^[a-z0-9-]{1,48}$/.test(k) && a.indexOf(k) === i).slice(0, 60) : [];
@@ -4726,6 +4746,65 @@ function uwAufraeumen() {
   uwNeu.forEach(id => { if (fest.has(id) || !K.ex[id]) uwNeu.delete(id); else if (!halt.has(id)) { q.ex[id] = null; uwNeu.delete(id); weg++; } });
   if (weg) kdoc.patch(q);
 }
+/* ---------- Kraft: Austauschen ---------- */
+/* Ersatz mit Vorschlägen (Nacht 12./13.12., P3; „Austauschen“ gibt es im Training seit v210, bis P3 ohne Vorschläge). Vorrat: die Ersatzliste des Katalogs (alt) und alles mit gleichem
+   Muster und gleichem erstem Hauptmuskel; ohne Katalog seine Übungen mit gleichem Muskel (Filter von „Übung wählen“, sonst gleiche Gruppe). Weg fällt: was schon in der Einheit steht
+   (auch über den Katalog), Zeitübungen, „Nie vorschlagen“ (E.nie) und Geräte, die es bei ihm nicht gibt (E.ger; Körpergewicht immer). Eine Katalogübung, die er schon hat (gleicher
+   Name oder verknüpft), steht als seine Übung da: mit Verlauf und Empfehlung. Reihenfolge: seine mit Verlauf (zuletzt trainiert zuerst), dann die Ersatzliste, dann Kernübungen, A–Z.
+   Liefert [{ id (seine) oder null, k (Katalog) oder null, n, d (letzte Einheit) }]. */
+const gerAn = g => !E.ger || g === 'koerper' || E.ger.indexOf(g) >= 0;
+const nieAn = c => !!(c && E.nie && E.nie.indexOf(c) >= 0);
+function kLetzte() { const lz = {}; Object.keys(K.log).sort().forEach(d => { const day = K.log[d]; for (const id in day) if (day[id] && day[id].length) lz[id] = { d, sets: day[id] }; }); return lz; }   // letzte Einheit je Übung
+function tauschVor(alt, used, lz) {
+  const ka = exKat(alt), weg = new Set((used || []).concat([alt])), wegK = new Set(), seinK = {}, L = [];
+  lz = lz || kLetzte();
+  weg.forEach(id => { const k = K.ex[id] && exKat(id); if (k) wegK.add(k.id); });
+  const frei = k => !k || (!k.sek && !wegK.has(k.id) && !nieAn(k.id) && gerAn(k.ger));
+  kExs().forEach(x => { if (weg.has(x.id)) return; const k = exKat(x.id); if (k && !seinK[k.id]) seinK[k.id] = x.id; });
+  if (ka) {
+    const m = new Map();
+    ka.alt.forEach((c, i) => { const k = katId(c); if (k && !m.has(k)) m.set(k, i); });
+    katalog().L.forEach(k => { if (k !== ka && k.mu === ka.mu && k.m[0] === ka.m[0] && !m.has(k)) m.set(k, 99); });
+    m.forEach((ai, k) => { if (!frei(k)) return; const id = seinK[k.id] || null; L.push({ id, k, n: id ? K.ex[id].n : k.n, ai, d: id && lz[id] ? lz[id].d : '' }); });
+  } else {
+    const mu = uwSeinMus(alt, null), g = exGruppe(K.ex[alt]);
+    kExs().forEach(x => { if (weg.has(x.id)) return; const k = exKat(x.id); if (!frei(k)) return;
+      if (mu ? uwSeinMus(x.id, k) !== mu : exGruppe(K.ex[x.id]) !== g) return;
+      L.push({ id: x.id, k, n: x.n, ai: 99, d: lz[x.id] ? lz[x.id].d : '' }); });
+  }
+  const top = v => v.k && v.k.top && !v.k.heim ? 1 : 0;
+  return L.sort((a, b) => (b.d ? 1 : 0) - (a.d ? 1 : 0) || b.d.localeCompare(a.d) || a.ai - b.ai || top(b) - top(a) || a.n.localeCompare(b.n, 'de'));
+}
+/* Ersatz im Plan („Auch im Plan“ beim Austauschen im Training): dieselbe Stelle, dieselben Sätze, Drop- und Supersatz; alles andere bleibt, wie es ist (auch Zeilen zu gelöschten
+   Übungen, die kPlans ausblendet). items wird ganz neu geschrieben (Arrays ersetzt kdoc.patch). Steht die neue schon im Plan, ändert sich nichts. */
+function planTauschen(pid, alt, neu) {
+  const pl = pid && K.plans[pid]; if (!pl || !pl.items) return false;
+  const i = pl.items.findIndex(it => it.id === alt); if (i < 0 || pl.items.some(it => it.id === neu)) return false;
+  kdoc.patch({ plans: { [pid]: { items: pl.items.map((it, j) => Object.assign({}, it, j === i ? { id: neu } : {})) } } });
+  return true;
+}
+/* Startgewicht einer Übung ohne Verlauf (P3; Alpha Progression gibt beim ersten Mal nichts vor). Bezug: seine Übung mit gleichem Muster und gleichem erstem Hauptmuskel, in den letzten
+   90 Tagen trainiert, ohne eigenen Körper; zuerst eine aus der Ersatzliste (in einer der beiden Richtungen), sonst die zuletzt trainierte. e1 = bester Satz der letzten drei Einheiten
+   (Epley, k = 30, ohne Körpergewicht). Übertragen nur zwischen freien Gewichten oder auf dasselbe Gerät (Maschine zu Maschine, Kabel zu Kabel); Faktor je Gerät: Langhantel 1,
+   Multipresse 0,95, SZ 0,9, Kurzhantel und Kettlebell 0,4 (je Hand), einseitig an Stange, Kabel oder Maschine × 0,5; dazu 0,9 Sicherheit. Gewicht: so, dass am oberen Ende des
+   Bereichs etwa drei Wiederholungen in Reserve bleiben (e1 ÷ (1 + (oben + 3) ÷ 30), wissenschaft.md 2.4), abgerundet auf den Schritt; Wdh = oberes Ende.
+   Bankdrücken 80 × 8 (e1 101,33) → Bankdrücken Kurzhantel: 101,33 × 0,4 × 0,9 = 36,48 → ÷ 1,5 = 24,32 → 24 kg × 12.
+   Zu schwer ist gefährlicher als zu leicht: lieber keine Vorgabe (Ziel Maschine, Kabel, Band, eigener Körper ohne Bezug gleicher Art; Bezug mit eigenem Körper). [D, ehrlich gesetzt] */
+const START_F = { langhantel: 1, smith: 0.95, sz: 0.9, kurzhantel: 0.4, kettlebell: 0.4 };
+const startF = k => (START_F[k.ger] || 1) * (k.uni && k.ger !== 'kurzhantel' && k.ger !== 'kettlebell' ? 0.5 : 1);
+const startPasst = (a, b) => START_F[a.ger] && START_F[b.ger] ? true : a.ger === b.ger && (a.ger === 'maschine' || a.ger === 'kabel');
+function startLast(id) {
+  const x = K.ex[id], kn = x && exKat(id); if (!kn || x.bw || kn.bw || kn.sek || kHist(id).length) return null;
+  const ab = keyOf(addDays(parseKey(todayKey()), -90)), lz = kLetzte();
+  const L = kExs().map(q => ({ id: q.id, k: exKat(q.id), d: lz[q.id] ? lz[q.id].d : '' }))
+    .filter(q => q.id !== id && q.k && q.d >= ab && !K.ex[q.id].bw && !q.k.bw && q.k.mu === kn.mu && q.k.m[0] === kn.m[0] && startPasst(q.k, kn))
+    .sort((a, b) => ((kn.alt.indexOf(b.k.id) >= 0 || b.k.alt.indexOf(kn.id) >= 0) - (kn.alt.indexOf(a.k.id) >= 0 || a.k.alt.indexOf(kn.id) >= 0)) || b.d.localeCompare(a.d));
+  if (!L.length) return null;
+  const b = L[0]; let best = 0;
+  kHist(b.id).slice(-3).forEach(h => h.sets.forEach(s => { if (s[0] > 0) best = Math.max(best, e1(s[0], s[1])); }));
+  const st = exStep([], id), oben = exBis(id), w = Math.round(Math.floor(best * startF(kn) / startF(b.k) * 0.9 / (1 + (oben + 3) / 30) / st + 1e-9) * st * 100) / 100;
+  return w >= st ? [w, oben, b.id] : null;   // dazu der Bezug: Er steht unter der Empfehlung (paintL)
+}
 function normK(o) {
   const out = { ex: {}, log: {} };
   if (o && o.ex && typeof o.ex === 'object') for (const id in o.ex) { const x = o.ex[id]; out.ex[id] = x && typeof x === 'object' && x.n ? Object.assign({ n: String(x.n).slice(0, 60) }, x.z >= 1 && x.z <= 30 ? { z: Math.round(x.z) } : {}, x.zu >= 1 && x.zu < 30 ? { zu: Math.round(x.zu) } : {}, x.st >= 0.25 && x.st <= 25 ? { st: Math.round(x.st * 100) / 100 } : {}, x.bw ? { bw: 1 } : {}, GRUPPEN.some(q => q[0] === x.g) || x.g === 'sonst' ? { g: x.g } : {}, typeof x.c === 'string' && /^[a-z0-9_]{1,40}$/.test(x.c) ? { c: x.c } : {}) : null; }   // c: Katalog (P1), g 'sonst' ausdrücklich Sonstige
@@ -5788,14 +5867,24 @@ function uwSeinMus(id, k) {
 /* rechts an seiner Übung: das schwerste Gewicht der letzten Einheit (mit eigenem Körper als Zusatz), ohne Gewicht die meisten Wiederholungen */
 const uwRechts = id => { const l = uw.lz[id]; if (!l) return ''; const w = Math.max.apply(null, l.sets.map(s => s[0]));
   return w > 0 ? (K.ex[id].bw ? '+' : '') + kgn(w) + ' kg' : Math.max.apply(null, l.sets.map(s => s[1])) + ' Wdh'; };
+/* Austauschen (P3): o.tausch = Kennung der Übung, die raus soll. Oben stehen dann drei Vorschläge (tauschVor), darunter „Alle ähnlichen n“, am Ende leise „Nie vorschlagen“ für
+   die alte (nur Katalogübungen); Muskeln und Gerät treten zurück, die Suche bleibt, die Tastatur geht nicht von selbst auf (sie deckte die Vorschläge zu). o.planHat: die alte steht
+   im Plan des Trainings, o.planIds dessen Kennungen; dann ist ein Tipp eine Wahl (Haken), und unten stehen „Nur heute“ und „Auch im Plan“ (dann(id, imPlan)). Ohne Plan, im Blatt
+   „Einheit im Plan“ und ohne Vorschläge übernimmt ein Tipp wie in „Übung wählen“. Eine Katalogübung wird erst beim Übernehmen angelegt. */
 function openUW(o) {
-  const lz = {}; Object.keys(K.log).sort().forEach(d => { const day = K.log[d]; for (const id in day) if (day[id] && day[id].length) lz[id] = { d, sets: day[id] }; });   // letzte Einheit je Übung
-  uw = Object.assign({ titel: 'Übung wählen', used: [], q: '', mus: '', ger: '', gerAuf: false, mehr: false, lz }, o);
+  const lz = kLetzte();
+  uw = Object.assign({ titel: 'Übung wählen', used: [], q: '', mus: '', ger: '', gerAuf: false, mehr: false, lz, tausch: null, vor: [], alle: false, wahl: null, planHat: false, planIds: [] }, o);
+  if (uw.tausch && K.ex[uw.tausch]) { uw.vor = tauschVor(uw.tausch, uw.used, lz); uw.kAlt = exKat(uw.tausch); } else uw.tausch = null;
   $('#uw-title').textContent = uw.titel; $('#uw-q').value = '';
-  paintUWF(); paintUW();
+  const sub = $('#uw-sub'); sub.hidden = !uw.tausch; sub.textContent = uw.tausch ? K.ex[uw.tausch].n : '';
+  paintUWF(); paintUW(); uwFuss();
   openDlg(uwdlg); uwdlg.scrollTop = 0; uwRand(true);
-  fokus($('#uw-q'));   // sofort, sonst bleibt die Tastatur des iPhones zu
+  if (!uwVor()) fokus($('#uw-q'));   // sofort, sonst bleibt die Tastatur des iPhones zu
 }
+const uwVor = () => !!(uw && uw.tausch && uw.vor.length);   // Austauschen mit Vorschlägen: ohne Filter, ohne Tastatur
+const uwWahlNoetig = () => !!(uw && uw.tausch && uw.planHat);   // Tipp = Wahl, übernommen wird unten
+const uwPlanOk = () => !!(uw && uw.planHat && uw.wahl && !(uw.wahl.id && uw.planIds.indexOf(uw.wahl.id) >= 0));
+function uwFuss() { const an = !!(uw && uw.wahl && uwWahlNoetig()); $('#uw-fuss').hidden = !an; $('#uw-plan').hidden = !uwPlanOk(); }
 /* Chip-Reihen (Runde 2): Bei 390 px endete die Muskelreihe genau zwischen „Schultern“ und „Arme“, nichts verriet die übrigen vier. Darum rückt der rechte Rand ein (--uw-cut),
    bis er einen Chip schneidet; ein schon angeschnittener Rand bleibt stehen, sonst spränge er bei jedem Tipp (der gewählte Chip ist fett und etwas breiter). Der gewählte Chip
    rollt danach ganz ins Bild, auch nach „Alle n ›“ unter Bauch. Maße aus dem Layout (offset…), nicht vom Bildschirm: Das Blatt öffnet mit scale. */
@@ -5803,7 +5892,7 @@ const UW_BLENDE = 24;   // Breite der Blende rechts, wie im CSS
 function uwRand(sofort, reihen) {
   if (!uw || !uwdlg.open) return;
   (reihen || [$('#uw-f'), $('#uw-g')]).forEach(f => {
-    const cs = [...f.children]; if (f.hidden || !cs.length) return;
+    const cs = [...f.children]; if (f.hidden || !f.offsetParent || !cs.length) return;   // auch in verborgener Zeile (Austauschen) nichts messen
     if (sofort) f.scrollLeft = 0;   // frisch gezeigt: vom Anfang her
     const schnitt = W => cs.some(c => c.offsetLeft <= W - UW_BLENDE - 6 && c.offsetLeft + c.offsetWidth >= W + 8);   // angeschnitten: Rand und erster Buchstabe im Bild, der Rest verdeckt
     if (sofort || !schnitt(f.clientWidth)) {
@@ -5819,7 +5908,7 @@ let uwBreite = innerWidth; addEventListener('resize', () => { if (innerWidth !==
 function paintUWF() {
   $('#uw-f').innerHTML = UW_MUS.map(g => '<button type="button" class="chip" data-uw="mus" data-v="' + g[0] + '" aria-pressed="' + (uw.mus === g[0]) + '">' + g[1] + '</button>').join('');
   const gb = $('#uw-gb'); gb.firstChild.textContent = uw.ger ? GERAET[uw.ger] : 'Gerät'; gb.setAttribute('aria-expanded', uw.gerAuf); gb.classList.toggle('an', !!uw.ger);
-  const gz = $('#uw-g'); gz.hidden = !uw.gerAuf;
+  const gz = $('#uw-g'); gz.hidden = !uw.gerAuf || uwVor(); $('#uw-fz').hidden = uwVor();
   gz.innerHTML = uw.gerAuf ? UW_GER.map(g => '<button type="button" class="chip" data-uw="ger" data-v="' + g + '" aria-pressed="' + (uw.ger === g) + '">' + GERAET[g] + '</button>').join('') : '';
   uwRand();
 }
@@ -5832,7 +5921,19 @@ function paintUW() {
   const namen = {}, kats = {};
   const seine = uw.nurKat ? [] : kExs().map(x => { const k = exKat(x.id); namen[x.n.trim().toLowerCase()] = 1; if (k) kats[k.id] = 1; return { id: x.id, n: x.n, k }; })
     .filter(x => uw.used.indexOf(x.id) < 0 && (genau(x.n) || (kn && x.k === kn) || (!uw.mus || uwSeinMus(x.id, x.k) === uw.mus) && (!uw.ger || (x.k && x.k.ger === uw.ger)) && (!w.length || passt(suchText(x.n) + ' ' + (x.k ? x.k.q : '')))));
-  const exZ = x => { const r = uwRechts(x.id); return '<li><button type="button" class="two" data-uw="ex" data-id="' + esc(x.id) + '"><span class="l"><span>' + esc(x.n) + '</span></span>' + (r ? '<b class="dim">' + r + '</b>' : '') + '</button></li>'; };
+  /* gewählt (Austauschen mit Plan, P3): Haken rechts wie beim Verknüpfen mit dem Katalog */
+  const exZ = x => { const r = uwRechts(x.id), an = !!(uw.wahl && uw.wahl.id === x.id); return '<li><button type="button" class="two" data-uw="ex" data-id="' + esc(x.id) + '"' + (an ? ' aria-current="true"' : '') + '><span class="l"><span>' + esc(x.n) + '</span></span>' + (r ? '<b class="dim">' + r + '</b>' : '') + (an ? UW_HAKEN : '') + '</button></li>'; };
+  const katZ = k => { const akt = uw.nurKat ? uw.akt === k.id : !!(uw.wahl && uw.wahl.k === k); return '<li' + (uw.nurKat ? '' : ' class="irow"') + '><button type="button" class="two" data-uw="kat" data-c="' + esc(k.id) + '"' + (akt ? ' aria-current="true"' : '') + '><span class="l"><span>' + esc(k.n) + '</span></span>' + (akt ? UW_HAKEN : '') + '</button>' +
+    (uw.nurKat ? '' : '<button type="button" class="info" data-uw="info" data-c="' + esc(k.id) + '" aria-label="' + esc(k.n) + ' ansehen">' + I_SVG + '</button>') + '</li>'; };   // „i“ nur beim Hinzufügen: Beim Verknüpfen liegt das Blatt der Übung schon darunter
+  const mehrZ = (attr, text, n) => '<li><button type="button" class="two es-wert uw-mehr" ' + attr + '><span class="l"><span>' + text + '</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li>';
+  /* Austauschen ohne Suchtext (P3): drei Vorschläge, „Alle ähnlichen n“ zeigt den ganzen Vorrat, am Ende leise „Nie vorschlagen“ für die alte Übung (nur, wenn sie im Katalog steht) */
+  if (uwVor() && !roh) {
+    const l = uw.vor, zeig = uw.alle ? l : l.slice(0, 3);
+    h = secHTML('Vorschläge') + '<ul class="entries uw-l">' + zeig.map(v => v.id ? exZ(v) : katZ(v.k)).join('') + (zeig.length < l.length ? mehrZ('data-uw="alle"', 'Alle ähnlichen', l.length) : '') + '</ul>';
+    if (uw.kAlt) { const nie = nieAn(uw.kAlt.id), n = '„' + esc(K.ex[uw.tausch].n) + '“';
+      h += '<button type="button" class="uw-nie" data-uw="nie" aria-pressed="' + nie + '">' + (nie ? UW_HAKEN + '<span>' + n + ' wird nie vorgeschlagen</span>' : '<span>' + n + ' nie vorschlagen</span>') + '</button>'; }
+    $('#uw-list').innerHTML = h; return;
+  }
   if (seine.length) {
     let z;
     if (w.length) z = seine.slice().sort((a, b) => genau(b.n) - genau(a.n) || ((uw.lz[b.id] || {}).d || '').localeCompare((uw.lz[a.id] || {}).d || '')).map(exZ).join('');   // genauer Name vorn; stabil: bei gleichem Tag bleibt A–Z
@@ -5848,10 +5949,6 @@ function paintUW() {
   /* Runde 1 (P2): Was nur über den englischen Namen passt, steht hinter deutschen Treffern gleichen Rangs („curl“: Hammer Curls vor Beinbeugen = Leg Curl) */
   const deu = new Set(w.length ? kl.filter(k => passt(k.qd)) : []), de = k => deu.has(k) ? 1 : 0;
   const rang = (a, b) => (b === kn) - (a === kn) || (kern(b) ? 1 : 0) - (kern(a) ? 1 : 0) || anf(b) - anf(a) || de(b) - de(a) || a.n.localeCompare(b.n, 'de');
-  /* „i“ nur beim Hinzufügen: Beim Verknüpfen liegt das Blatt der Übung schon darunter */
-  const katZ = k => { const akt = uw.nurKat && uw.akt === k.id; return '<li' + (uw.nurKat ? '' : ' class="irow"') + '><button type="button" class="two" data-uw="kat" data-c="' + esc(k.id) + '"' + (akt ? ' aria-current="true"' : '') + '><span class="l"><span>' + esc(k.n) + '</span></span>' + (akt ? UW_HAKEN : '') + '</button>' +
-    (uw.nurKat ? '' : '<button type="button" class="info" data-uw="info" data-c="' + esc(k.id) + '" aria-label="' + esc(k.n) + ' ansehen">' + I_SVG + '</button>') + '</li>'; };
-  const mehrZ = (attr, text, n) => '<li><button type="button" class="two es-wert uw-mehr" ' + attr + '><span class="l"><span>' + text + '</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li>';
   let kz = '';
   if (!w.length && !uw.mus) {   // je Muskel; ohne jeden Filter nur die Kernübungen, dazu „Alle n“ (setzt den Muskel)
     kz = UW_MUS.slice(1).map(g => {
@@ -5873,15 +5970,27 @@ function paintUW() {
   const da = seine.some(x => genau(x.n) || (kn && x.k === kn)) || (kn && kl.indexOf(kn) >= 0);
   if (schon) h = '<p class="note uw-leer">Schon in dieser Einheit.</p>' + h;
   else if (w.length && !zeilen) h += '<p class="note uw-leer">Nichts gefunden.</p>';
-  if (roh && !uw.nurKat && !schon && !da) h += '<ul class="entries uw-l">' + actRow('data-uw="neu"', '„' + esc(roh) + '“ neu anlegen', true) + '</ul>';
+  if (roh && !uw.nurKat && !schon && !da) { const an = !!(uw.wahl && uw.wahl.neu === roh), z = actRow('data-uw="neu"' + (an ? ' aria-current="true"' : ''), '„' + esc(roh) + '“ neu anlegen', true);
+    h += '<ul class="entries uw-l">' + (an ? z.replace('</button>', UW_HAKEN + '</button>') : z) + '</ul>'; }
   $('#uw-list').innerHTML = h;
 }
-function uwFertig(id) { if (!id || !uw) return; const f = uw.dann; closeDlg(uwdlg); if (f) f(id); }
+/* Austauschen mit Plan (P3): Ein Tipp wählt nur (Haken, unten „Nur heute“ und „Auch im Plan“); sonst übernimmt er sofort */
+function uwWahl(w) { uw.wahl = w; paintUW(); uwFuss(); haptik('wahl'); }
+function uwFertig(id) { if (!id || !uw) return; if (uwWahlNoetig()) return uwWahl({ id }); const f = uw.dann; closeDlg(uwdlg); if (f) f(id, false); }
 function uwKat(k) {
   if (!k || !uw) return;
   if (uw.nurKat) { const f = uw.dannKat; closeDlg(uwdlg); if (f) f(k); return; }
+  if (uwWahlNoetig()) return uwWahl({ k });
   uwFertig(uebungAnlegen(k.n, k));
 }
+/* Übernehmen: erst jetzt legt eine Katalogübung (oder ein neuer Name) eine Übung an */
+function uwNimm(imPlan) {
+  const w = uw && uw.wahl; if (!w) return;
+  const plan = !!imPlan && uwPlanOk(), id = w.id || (w.k ? uebungAnlegen(w.k.n, w.k) : uebungAnlegen(w.neu)); if (!id) return;
+  const f = uw.dann; closeDlg(uwdlg); if (f) f(id, plan);
+}
+$('#uw-heute').addEventListener('click', () => uwNimm(false));
+$('#uw-plan').addEventListener('click', () => uwNimm(true));
 uwdlg.addEventListener('click', e => {
   if (e.target === uwdlg) return closeDlg(uwdlg);
   const t = e.target.closest('[data-uw]'); if (!t || !uw) return;
@@ -5889,15 +5998,17 @@ uwdlg.addEventListener('click', e => {
   if (a === 'mus') { uw.mus = t.classList.contains('chip') && uw.mus === t.dataset.v ? '' : t.dataset.v; neu(); }
   else if (a === 'ger') { uw.ger = uw.ger === t.dataset.v ? '' : t.dataset.v; neu(); }
   else if (a === 'mehr') { uw.mehr = true; paintUW(); }
+  else if (a === 'alle') { uw.alle = true; paintUW(); }
+  else if (a === 'nie' && uw.kAlt) { const c = uw.kAlt.id, l = (E.nie || []).filter(x => x !== c); if (!nieAn(c)) l.push(c); setE({ nie: l.length ? l : null }); haptik('wahl'); paintUW(); }   // „Nie vorschlagen“ für die alte Übung, ein zweiter Tipp nimmt es zurück
   else if (a === 'info') openXKat(katId(t.dataset.c));
   else if (a === 'ex') uwFertig(t.dataset.id);
   else if (a === 'kat') uwKat(katId(t.dataset.c));
-  else if (a === 'neu') uwFertig(uebungAnlegen(uw.q));
+  else if (a === 'neu') { if (uwWahlNoetig()) uwWahl({ neu: uw.q.trim() }); else uwFertig(uebungAnlegen(uw.q)); }
   else if (a === 'ohne') { const f = uw.dannKat; closeDlg(uwdlg); if (f) f(null); }
 });
 $('#uw-gb').addEventListener('click', () => { if (!uw) return; uw.gerAuf = !uw.gerAuf; paintUWF(); if (uw.gerAuf) uwRand(true, [$('#uw-g')]); });   // die Gerätreihe öffnet jedes Mal vom Anfang her
 $('#uw-close').addEventListener('click', () => closeDlg(uwdlg));
-$('#uw-q').addEventListener('input', () => { if (!uw) return; uw.q = $('#uw-q').value; uw.mehr = false; paintUW(); uwdlg.scrollTop = 0; });
+$('#uw-q').addEventListener('input', () => { if (!uw) return; uw.q = $('#uw-q').value; uw.mehr = false; if (uw.wahl) { uw.wahl = null; uwFuss(); } paintUW(); uwdlg.scrollTop = 0; });   // neuer Suchtext: die Wahl (Austauschen) gilt nicht mehr
 /* Enter: genau dieser Name steht in der Liste → übernehmen; sonst geht nur die Tastatur zu (aus „bank“ wird keine neue Übung) */
 $('#uw-q').addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !uw) return; e.preventDefault();
@@ -6150,7 +6261,7 @@ function openXKat(k) {
   if (!k) return;
   xId = null; xKat = k;
   $('#xs-title').textContent = k.n; $('#xs-mehr').hidden = true;
-  $('#x-fuss').hidden = !uwdlg.open; $('#x-add').textContent = uw && uw.titel === 'Austauschen' ? 'Austauschen' : 'Hinzufügen';
+  $('#x-fuss').hidden = !uwdlg.open; $('#x-add').textContent = uwWahlNoetig() ? 'Auswählen' : uw && (uw.tausch || uw.titel === 'Austauschen') ? 'Austauschen' : 'Hinzufügen';   // mit Plan wählt er nur (P3), übernommen wird im Blatt darunter
   paintX();
   openDlg(xdlg);
   xdlg.scrollTop = 0;
@@ -6267,7 +6378,8 @@ const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke
    damit die Zeile „Empfehlung“ sie auch dann zeigt, wenn er etwas anderes einträgt. Ohne Empfehlung stehen die Werte vom letzten Mal da. */
 function liveSets(id, count, dr) {
   const hist = kHist(id), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id);
-  const base = !last ? [] : an ? vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist)) : last.sets;
+  /* ohne Verlauf (P3): das Startgewicht aus einer verwandten Übung, wo es verantwortbar ist (startLast), sonst leere Sätze wie bisher; Grund „start:“ mit der Kennung des Bezugs */
+  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : an ? vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist)) : last.sets;
   for (let j = 0; j < count; j++) {
     let b = base[j] || base[base.length - 1];
     /* Dropsatz: richtet sich nach dem Satz davor und nach dem Dropsatz vom letzten Mal (dropEmp), nie nach dem Bereich der Wiederholungen */
@@ -6543,7 +6655,8 @@ function paintL() {
   if (last) { const vorL = hist[hist.length - 2], recL = bestIdx(hist) === hist.length - 1;
     h += '<button type="button" class="card lastx" data-la="hist" aria-label="Verlauf von ' + esc(name) + ' öffnen"><span class="note"><span>Letztes Mal · ' + unitLabel(last.d) + '</span>' + pSatz(einDelta(last, vorL), null) + CHEV(1) + '</span>' +
       setsTable(last.sets, last.bw, vorL, last.di, recL ? rekJ(last.sets, last.bw) : -1, nieKg(kHist(it.id))) + '</button>' + exMonFigs(hist, last.d.slice(0, 7)); }   // Kacheln zum Monat der letzten Einheit (vor dem ersten Training des Monats also der Vormonat)
-  else h += '<p class="note">Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.</p>';
+  else { const bz = it.sets.map(s => /^start:/.test(s.eg || '') ? K.ex[s.eg.slice(6)] : null).find(Boolean);   // P3: Startgewicht, statt des zweiten Satzes steht, woher es kommt
+    h += '<p class="note">Noch keine frühere Einheit mit dieser Übung. ' + (bz && an ? 'Die Empfehlung ist vorsichtig aus ' + esc(bz.n) + ' geschätzt.' : 'Ab dem nächsten Mal stehen hier die letzten Werte.') + '</p>'; }
   $('#l-items').innerHTML = h + '</div>';
 }
 function openL() {
@@ -6607,7 +6720,13 @@ $('#lform').addEventListener('click', e => {
       if (i < 0) { Lw.items.push({ id, sets: liveSets(id, stdSaetze()) }); i = Lw.items.length - 1; }
       lI = i; lJ = null; lR = lVor = null; paintL(); saveLive(); liveTick(); } });
   }
-  else if (a === 'tausch' && it) { paintL(); return openUW({ titel: 'Austauschen', used: Lw.items.map(o => o.id), dann: id => { if (!Lw || !Lw.items[lI]) return; lTauschen(id); paintL(); saveLive(); liveTick(); } }); }
+  else if (a === 'tausch' && it) {   // P3: Vorschläge; steht die Übung im Plan des Trainings, wahlweise „Nur heute“ oder „Auch im Plan“ (dieselbe Stelle, gleiche Sätze, Drop- und Supersatz)
+    paintL(); const alt = it.id, pl = Lw.plan && K.plans[Lw.plan], ids = pl && pl.items ? pl.items.map(o => o.id) : [];
+    return openUW({ titel: 'Austauschen', tausch: alt, used: Lw.items.map(o => o.id), planHat: ids.indexOf(alt) >= 0, planIds: ids, dann: (id, imPlan) => {
+      if (!Lw || !Lw.items[lI] || Lw.items[lI].id !== alt) return;
+      lTauschen(id); if (imPlan && planTauschen(Lw.plan, alt, id)) renderTraining();
+      paintL(); saveLive(); liveTick(); } });
+  }
   else if (a === 'sel') lJ = +t.dataset.s;
   else if (a === 'done' && it) {
     const s = it.sets[+t.dataset.s];
@@ -6745,7 +6864,7 @@ function paintP() {
     return '<div class="prow" data-i="' + i + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + esc(name) + (art ? '<small>' + art + '</small>' : '') + '</b><div class="pst"><button type="button" data-pa="dec" aria-label="' + esc(name) + ', ein Satz weniger">−</button><span>' + it.sets + '<i>' + (it.sets === 1 ? ' Satz' : ' Sätze') + '</i></span><button type="button" data-pa="inc" aria-label="' + esc(name) + ', ein Satz mehr">+</button></div>' +
       '<button type="button" class="x sm" data-pa="menu" aria-expanded="' + (pMenu === i) + '" aria-label="' + esc(name) + ': Dropsatz, Supersatz, entfernen">' + DOTS + '</button>' +
       (pMenu === i ? '<div class="lx-akt p-akt">' + (it.sets > 1 ? '<button type="button" data-pa="dr" aria-pressed="' + !!it.dr + '">Dropsatz</button>' : '') + (nach ? '<button type="button" data-pa="su" aria-pressed="' + !!it.su + '" aria-label="Supersatz mit der nächsten Übung, ' + esc(nn) + '">' + KETTE + 'Supersatz</button>' : '') +
-        '<button type="button" class="danger" data-pa="rm">Entfernen</button></div>' : '') + '</div>'; }).join('');
+        '<button type="button" data-pa="tausch" aria-haspopup="dialog">Austauschen</button><button type="button" class="danger" data-pa="rm">Entfernen</button></div>' : '') + '</div>'; }).join('');   // Austauschen (P3): dieselbe Stelle, gleiche Sätze, Drop- und Supersatz
 }
 /* Reihenfolge durch Ziehen am Griff links (v106 für die Übungen einer Einheit, seit v126 auch für die Einheiten des Plans): Die übrigen Zeilen weichen aus,
    beim Loslassen steht die Zeile an ihrem Platz. Der Griff nimmt keine Scroll- oder Wischgeste an (touch-action: none, und das Wegziehen des Blatts lässt ihn aus).
@@ -6832,6 +6951,12 @@ $('#pform').addEventListener('click', e => {
   const t = e.target.closest('[data-pa]'); if (!t) return;
   const a = t.dataset.pa, row = t.closest('.prow'), i = row ? +row.dataset.i : -1;
   if (a === 'add') { pMenu = -1; return openUW({ titel: 'Übung hinzufügen', used: pS.items.map(it => it.id), dann: id => { if (!pS) return; if (!pS.items.some(it => it.id === id)) pS.items.push({ id, sets: stdSaetze() }); pS.gewarnt = false; paintP(); } }); }
+  if (a === 'tausch' && pS.items[i]) {   // P3: Vorschläge wie im Training; ein Tipp ersetzt an derselben Stelle, gespeichert wird mit „Speichern“ (daneben() schützt)
+    const alt = pS.items[i].id; pMenu = -1; paintP();
+    return openUW({ titel: 'Austauschen', tausch: alt, used: pS.items.map(it => it.id), dann: id => {
+      if (!pS || !pS.items[i] || pS.items[i].id !== alt || pS.items.some(it => it.id === id)) return;
+      pS.items[i] = Object.assign({}, pS.items[i], { id }); pS.gewarnt = false; paintP(); } });
+  }
   if (a === 'menu') pMenu = pMenu === i ? -1 : i;
   else if (a === 'dr' || a === 'su') { if (pS.items[i][a]) delete pS.items[i][a]; else pS.items[i][a] = 1; }
   else if (a === 'rm') { pS.items.splice(i, 1); pMenu = -1; }
@@ -8272,9 +8397,13 @@ const ES_SYM = {
   widget: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="5.5" rx="1.6"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.6" opacity=".55"/></svg>',
   planer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>'
 };
-const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], fin: ['Finanzen', '#FF9F0A'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'] };
+const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], fin: ['Finanzen', '#FF9F0A'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'] };
 /* Seiten der Bereiche (v213): Sie öffnet das Zahnrad im Bereich selbst; auf Heute stehen nur noch die allgemeinen. Ist Heute aus, stehen alle in der Liste (sonst wäre Allgemeines nicht erreichbar). */
-const E_BER = ['gym', 'gstat', 'cardio', 'gewicht', 'fin', 'planer'];
+const E_BER = ['gym', 'gstat', 'gger', 'gnie', 'cardio', 'gewicht', 'fin', 'planer'];
+/* Unterseiten und ihre Seite darüber (bis P3 nur Statistik unter Gym): „‹ Gym“ führt dorthin zurück, in der Liste der ersten Seite stehen sie nicht */
+const E_UNTER = { gstat: 'gym', gger: 'gym', gnie: 'gger' };
+/* Ausstattung (P3): die Geräte zur Wahl, Körpergewicht geht immer und steht deshalb nicht dabei */
+const GER_WAHL = [['langhantel', 'Langhantel'], ['kurzhantel', 'Kurzhanteln'], ['maschine', 'Maschinen'], ['kabel', 'Kabelzug'], ['smith', 'Multipresse'], ['sz', 'SZ-Stange'], ['kettlebell', 'Kettlebell'], ['band', 'Bänder'], ['sonst', 'Sonstiges']];
 const eVon = v => v === 'training' ? (tSub === 'cardio' ? 'cardio' : 'gym') : ({ gewicht: 'gewicht', haushalt: 'fin', routinen: 'planer' })[v] || '';
 let eBereich = '';   // Seite, mit der das Zahnrad eines Bereichs die Einstellungen geöffnet hat
 /* Akzentfarbe (v149): wie die Hervorhebung in iOS; sie färbt Knöpfe, Verweise, Ringe und Umschalter. Die Farben je hell und dunkel stehen im CSS an :root[data-akz]. */
@@ -8303,7 +8432,7 @@ function eWert(k) {
 }
 function eStartHTML() {
   const au = hInfo.sicherung;
-  const seiten = Object.keys(E_SEITEN).filter(k => k !== 'gstat' && k !== 'fin' && !(GYM && k === 'ber') && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : k === 'kal' ? kalKann() : k === 'planer' ? istAn('routinen') : true);
+  const seiten = Object.keys(E_SEITEN).filter(k => !E_UNTER[k] && k !== 'fin' && !(GYM && k === 'ber') && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : k === 'kal' ? kalKann() : k === 'planer' ? istAn('routinen') : true);
   return secHTML('Sicherung') + '<ul class="entries"><li><div class="xrow"><span class="l"><span>Stand</span><small id="bk-msg"' + (bkBad() ? ' class="neg"' : '') + '>' + esc(bkSub('')) + '</small></span></div></li>' +
     actRow('data-h="export"', 'Sicherung speichern') + actRow('data-h="import"', 'Sicherung einlesen') +
     (au ? actRow('data-h="ordner"', '<span id="bk-ord">' + esc(bkOrd()) + '</span>', false, INFO('bk')) + (au.ordner ? actRow('data-h="ordnerweg"', 'Ordner nicht mehr benutzen') : '') : '') + '</ul>' +
@@ -8338,7 +8467,8 @@ function eSeiteHTML(k) {
   }
   if (k === 'gym') {
     return '<label class="fld" for="es-pn"><span>Name des Plans</span><input id="es-pn" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Plan" value="' + esc(K.pn || '') + '"></label>' +
-      '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gstat"><span class="l"><span>Statistik</span></span><b class="dim">' + CHEV(1) + '</b></button></li></ul>' +
+      '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gstat"><span class="l"><span>Statistik</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' +
+        '<li><button type="button" class="two es-nav" data-h="seite" data-v="gger"><span class="l"><span>Ausstattung</span></span><b class="dim">' + (E.ger ? GER_WAHL.filter(q => gerAn(q[0])).length + ' von ' + GER_WAHL.length : 'Alle') + CHEV(1) + '</b></button></li></ul>' +
       secHTML('Training' + INFO('emp')) + '<ul class="entries">' + wertRow('saetze', 'Sätze je neuer Übung', String(stdSaetze())) + wertRow('wdh', 'Wiederholungen je Satz', Math.floor(stdWdh() / 100) + '–' + stdWdh() % 100) + '<li>' + schalter('emp', 'Empfehlung je Satz', empAn()) + '</li>' +
       '<li id="es-res"' + (empAn() ? '' : ' hidden') + '>' + schalter('res', 'Nach der Reserve fragen', K.res !== 0) + '</li></ul>' +
       /* Live-Aktivität (v160, iPhone-App ab 2.0): Übung, Satz, Empfehlung und Pause auf dem Sperrbildschirm */
@@ -8357,6 +8487,18 @@ function eSeiteHTML(k) {
       secHTML('Kennwert') + '<div class="card es-start"><div class="chips" role="group" aria-label="Kennwert">' + [[1, '1RM'], [10, '10RM']].map(q => '<button type="button" class="chip" data-h="rm" data-v="' + q[0] + '" aria-pressed="' + ((rmZehn() ? 10 : 1) === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
       '<p class="note">' + (rmZehn() ? 'Geschätztes Gewicht, mit dem du 10 Wiederholungen schaffst.' : 'Geschätztes Maximum für eine Wiederholung.') + ' Gilt für Tabellen, Graph und Rekord; verglichen wird gleich.</p></div>' +
       secHTML('Jahresgrafik') + '<div class="card es-start"><div class="chips" role="group" aria-label="Jahresgrafik">' + KSTAT.map(q => '<button type="button" class="chip" data-h="kstat" data-v="' + q[0] + '" aria-pressed="' + (kStat() === q[0]) + '">' + q[1] + '</button>').join('') + '</div><p class="note">Was die Grafik im Jahr je Monat zeigt.</p></div>';
+  }
+  /* Ausstattung (P3): welche Geräte es gibt (E.ger; fehlt = alle), darunter „Nie vorschlagen (n)“, sobald er beim Austauschen eine Übung ausgeschlossen hat (E.nie) */
+  if (k === 'gger') { const n = (E.nie || []).length;
+    return secHTML('Geräte') + '<div class="card es-start"><div class="chips es-ger" role="group" aria-label="Geräte">' +
+      GER_WAHL.map(q => '<button type="button" class="chip" data-h="ger" data-v="' + q[0] + '" aria-pressed="' + gerAn(q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
+      '<p class="note">Beim Austauschen schlägt Track. nur vor, was es hier gibt. Übungen mit dem eigenen Körper gehen immer.</p></div>' +
+      (n ? '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gnie"><span class="l"><span>Nie vorschlagen</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li></ul>' : '');
+  }
+  /* Nie vorschlagen (P3): in der Reihenfolge, in der er sie ausgeschlossen hat; ein Tipp nimmt zurück (die letzte führt zurück zur Ausstattung) */
+  if (k === 'gnie') { const l = E.nie || [];
+    return l.length ? '<ul class="entries es-nie">' + l.map(c => { const q = katId(c), n = q ? q.n : c; return '<li><button type="button" class="two" data-h="nieweg" data-v="' + esc(c) + '" aria-label="' + esc(n) + ' wieder vorschlagen"><span class="l"><span>' + esc(n) + '</span></span><b>Zurücknehmen</b></button></li>'; }).join('') + '</ul>' +
+      '<p class="note">Diese Übungen schlägt Track. beim Austauschen nicht vor.</p>' : '<p class="note">Keine Übung.</p>';
   }
   if (k === 'fin') return '<ul class="entries"><li>' + schalter('diskret', 'Beträge verbergen', verdeckt()) + '</li></ul><p class="note">Statt der Euro-Beträge stehen Punkte da, auf Heute, in Finanzen, bei der Arbeit und im Widget.</p>';
   if (k === 'kal') return '<ul class="entries"><li>' + schalter('kal', 'Termine zeigen', kalAn()) + '</li>' +
@@ -8405,9 +8547,11 @@ function eSeiteHTML(k) {
 function paintE() {
   if (eSeite && !E_SEITEN[eSeite]) eSeite = '';
   $('#es-title').textContent = eSeite ? E_SEITEN[eSeite][0] : 'Einstellungen';
-  $('#es-zur').hidden = !eSeite || eSeite === eBereich && istAn('heute'); edlg.classList.toggle('unter', !$('#es-zur').hidden); $('#es-zur').lastChild.textContent = eSeite === 'gstat' ? 'Gym' : 'Einstellungen';
+  $('#es-zur').hidden = !eSeite || eSeite === eBereich && istAn('heute'); edlg.classList.toggle('unter', !$('#es-zur').hidden); $('#es-zur').lastChild.textContent = E_UNTER[eSeite] ? E_SEITEN[E_UNTER[eSeite]][0] : 'Einstellungen';
   $('#es-body').innerHTML = eSeite ? eSeiteHTML(eSeite) : eStartHTML();
   $('#es-body').dataset.seite = eSeite;
+  /* wie iOS: Bricht der Titel neben einem langen Zurück um (320 px, „Ausstattung“ neben „Nie vorschlagen“), heißt der Knopf nur „Zurück“ */
+  if (!$('#es-zur').hidden && edlg.open) { const r = document.createRange(); r.selectNodeContents($('#es-title')); if (r.getClientRects().length > 1) $('#es-zur').lastChild.textContent = 'Zurück'; }
   berEinzig(); kalEinzig();
   const ovr = $('#es-ovr');
   if (ovr) ziehListe(ovr, () => true, (von, nach) => {
@@ -8426,15 +8570,15 @@ function paintE() {
   });
 }
 /* Zur Unterseite und zurück: Die neue Seite schiebt sich wie in iOS von rechts herein (zurück von links), höchstens 0,3 s */
-function eGeh(k) {
-  const vor = !!k; eSeite = k; paintE(); edlg.scrollTop = 0;
+function eGeh(k, zur) {
+  const vor = !!k && !zur; eSeite = k; paintE(); edlg.scrollTop = 0;
   if (!ruhig()) $('#es-body').animate([{ transform: 'translateX(' + (vor ? 28 : -28) + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: KAL_EASE });
 }
 /* Der letzte eingeschaltete Bereich lässt sich nicht abschalten: Sein Schalter ist gesperrt, bis ein zweiter an ist. */
 function berEinzig() { const b = [...document.querySelectorAll('#es-ber .sch')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
 function openE() { eBereich = istAn('heute') ? eVon(view) : ''; eSeite = eBereich; paintE(); openDlg(edlg); edlg.scrollTop = 0; }
-/* zurück: aus der Statistik zum Gym, sonst zur Liste (aus einem Bereich nur, wenn Heute aus ist; sonst gibt es dort kein Zurück) */
-$('#es-zur').addEventListener('click', () => eGeh(eSeite === 'gstat' ? 'gym' : ''));
+/* zurück: aus einer Unterseite eine Ebene hoch (E_UNTER: Statistik und Ausstattung zum Gym, Nie vorschlagen zur Ausstattung), sonst zur Liste (aus einem Bereich nur, wenn Heute aus ist; sonst gibt es dort kein Zurück) */
+$('#es-zur').addEventListener('click', () => eGeh(E_UNTER[eSeite] || '', true));
 /* Name des Plans auch in den Einstellungen (Seite Gym), gilt sofort */
 /* Geburtstag (v265): beim Wählen gespeichert; leer löscht ihn */
 edlg.addEventListener('change', e => { if (e.target.id !== 'es-geb') return; const v = e.target.value; setE({ geb: isKey(v) && v <= todayKey() ? v : null }); renderWeight(); });
@@ -8473,6 +8617,9 @@ function einstAct(t) {
   }
   else if (a === 'start') { setE({ start: v }); document.querySelectorAll('#es-body [data-h="start"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'rm') { setE({ rm: +v === 10 ? 10 : null }); paintE(); render(); return; }
+  /* Ausstattung (P3): ein Gerät an oder aus; mindestens eins bleibt an, alle an = nichts gespeichert. Körpergewicht steht immer mit drin. */
+  else if (a === 'ger') { const l = GER_WAHL.map(q => q[0]).filter(g => g === v ? !gerAn(g) : gerAn(g)); if (!l.length) { haptik('fehler'); return; } setE({ ger: l.length >= GER_WAHL.length ? null : l }); paintE(); return; }
+  else if (a === 'nieweg') { const l = (E.nie || []).filter(c => c !== v); setE({ nie: l.length ? l : null }); haptik('wahl'); if (l.length) paintE(); else eGeh('gger', true); return; }
   else if (a === 'kstat') { setE({ kStat: v === 'n' ? null : v }); paintE(); render(); return; }   // Jahresgrafik im Gym (v213, wie die Wahl an der Grafik)
   else if (a === 'grund') { setE({ grund: v === 'nacht' ? 'nacht' : null }); akzSetzen(); document.querySelectorAll('#es-body [data-h="grund"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'akz') { setE({ akz: v === 'blau' ? null : v }); akzSetzen(); document.querySelectorAll('#es-body [data-h="akz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
@@ -10614,6 +10761,9 @@ function svKraft() {
 function svGym() {
   return { v: 1, was: 'Gym-Einheiten von Anfang an, je Einheit eine Zeile; plaene: seine Einheiten mit Übungen und der Vorgabe fürs nächste Mal', spalten: ['tag', 'einheit', 'minuten', 'puls', 'uebungen [name, saetze kg×wdh]'], einheiten: svGymTage().map(svEinheit), plaene: svPlaene(),
     kraft: svKraft(),
+    /* P3: was es im Studio gibt und was nie vorgeschlagen wird, nur wenn er es eingestellt hat (sonst bleibt der Text gleich und nichts wird neu hochgeladen) */
+    ausstattung: E.ger ? GER_WAHL.filter(q => gerAn(q[0])).map(q => q[1]).concat(['Körpergewicht']) : undefined,
+    nie_vorschlagen: E.nie ? E.nie.map(c => (katId(c) || { n: c }).n) : undefined,
     kraft_je_kg: (j => j && { was: 'Kraft geteilt durch Körpergewicht, heute gegen einen Monat davor (Stand der 30 Tage, ohne Übungen mit eigenem Körper)', prozent: svR(j.p * 100, 1), kraft_prozent: svR(j.kraft * 100, 1), gewicht_prozent: svR(j.kg * 100, 1), uebungen: j.n })((t => kraftJeKg(t, monatVor(t)))(todayKey())) || null };   // v242
 }
 const ART_LAUF = { z2: 'Zone 2', is: 'Intervall/Schwelle' };

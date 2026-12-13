@@ -85,6 +85,11 @@ lauf(async () => {
     gleich('Nacht: Spanne, Phasen zusammengefasst', [nn.tag, nn.schlaf, nn.phasen], ['2026-12-09', '00:30–07:00', [['00:30', '01:30', 'Kern'], ['01:30', '07:00', 'Tief']]]);
     gleich('Nacht: Kurven je 5 Minuten, nur Spalten mit Werten', [nn.kurven.spalten, nn.kurven.zeilen.length, nn.kurven.zeilen[0], nn.kurven.zeilen[2]], [['zeit', 'puls', 'spo2_prozent'], 78, ['00:30', 60, 96], ['00:40', 50, null]]);
     p.ok('Nacht: klein (unter 4 KB)', nz.m.docs['track-nacht-2026-12-09'].length < 4000);
+    /* P3: Ausstattung und „Nie vorschlagen“ stehen im Gym-Dokument nur, wenn er sie eingestellt hat (sonst bleibt der Text gleich) */
+    gleich('Gym: ohne Ausstattung keine Felder dafür (P3)', ['ausstattung' in nz.o['track-gym'], 'nie_vorschlagen' in nz.o['track-gym']], [false, false]);
+    await einstSeite(page, 'gger'); await page.click('#es-body [data-h="ger"][data-v="kabel"]'); await kurz(page);
+    await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
+    gleich('Gym: Ausstattung ohne Kabelzug, Körpergewicht immer (P3)', (await docs(page)).o['track-gym'].ausstattung, ['Langhantel', 'Kurzhanteln', 'Maschinen', 'Multipresse', 'SZ-Stange', 'Kettlebell', 'Bänder', 'Sonstiges', 'Körpergewicht']);
     /* Stand in den Einstellungen */
     await einstSeite(page, 'heute');
     p.ok('Einstellungen: Reihe heißt Server', /Server/.test(await text(page, '#es-body')));

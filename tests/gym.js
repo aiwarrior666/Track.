@@ -828,12 +828,12 @@ lauf(async () => {
   const akt18 = () => ds.$$eval('#p-items .p-akt button', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' | '));
   P.ok('Plan-Blatt: Rudern trägt schon „Dropsatz“ unter dem Namen', (await zeilen18()) === 'Latzug | Bank | Curls | Rudern [Dropsatz]', await zeilen18());
   await ds.click('#p-items .prow[data-i="0"] [data-pa="menu"]');
-  P.ok('„…“ an der Übung: Dropsatz, Supersatz (mit der nächsten), Entfernen', (await akt18()) === 'Dropsatz | Supersatz | Entfernen', await akt18());
+  P.ok('„…“ an der Übung: Dropsatz, Supersatz (mit der nächsten), Austauschen (P3), Entfernen', (await akt18()) === 'Dropsatz | Supersatz | Austauschen | Entfernen', await akt18());
   await ds.click('#p-items [data-pa="dr"]');
   await ds.click('#p-items .prow[data-i="1"] [data-pa="menu"]'); await ds.click('#p-items [data-pa="su"]');
-  P.ok('eingestellt: Latzug mit Dropsatz, Bank im Supersatz mit Curls', (await zeilen18()) === 'Latzug [Dropsatz] | Bank [Supersatz mit Curls] | Curls | Rudern [Dropsatz]' && (await akt18()) === 'Dropsatz | Supersatz* | Entfernen', (await zeilen18()) + ' # ' + (await akt18()));
+  P.ok('eingestellt: Latzug mit Dropsatz, Bank im Supersatz mit Curls', (await zeilen18()) === 'Latzug [Dropsatz] | Bank [Supersatz mit Curls] | Curls | Rudern [Dropsatz]' && (await akt18()) === 'Dropsatz | Supersatz* | Austauschen | Entfernen', (await zeilen18()) + ' # ' + (await akt18()));
   await ds.click('#p-items .prow[data-i="3"] [data-pa="menu"]');
-  P.ok('letzte Übung: kein Supersatz zur Wahl; „Entfernen“ liegt hier', (await akt18()) === 'Dropsatz* | Entfernen', await akt18());
+  P.ok('letzte Übung: kein Supersatz zur Wahl; „Entfernen“ liegt hier', (await akt18()) === 'Dropsatz* | Austauschen | Entfernen', await akt18());
   await ds.click('#p-save'); await ds.waitForTimeout(150);
   const plan18 = JSON.stringify((await gespeichert(ds)).K.plans.p.items);
   P.ok('gespeichert am Plan: dr und su', plan18 === '[{"id":"a","sets":4,"dr":1},{"id":"b","sets":2,"su":1},{"id":"c","sets":2},{"id":"d","sets":3,"dr":1}]', plan18);
@@ -1214,10 +1214,13 @@ lauf(async () => {
   P.ok('… zurück zu Aa Bb Cc, im Menü keine Pfeile', (await ordM()) === 'abc' && !(await mv.$('#l-items .lx-pm [data-la="mv"]')), await ordM());
   await mv.click('#l-items .lx-pm [data-la="tausch"]');
   await mv.waitForTimeout(100);
-  P.ok('„Austauschen“ öffnet „Übung wählen“ mit dem Titel „Austauschen“ (P1), ohne die Übungen, die schon dastehen', (await text(mv, '#uw-title')) === 'Austauschen' && await mv.evaluate(() => document.activeElement.id === 'uw-q') && !(await text(mv, '#uw-list [data-uw="ex"]')).includes('Aa'), await text(mv, '#uw-list [data-uw="ex"]'));
+  P.ok('„Austauschen“ öffnet „Übung wählen“ mit dem Titel „Austauschen“ (P1), ohne die Übungen, die schon dastehen; seit P3 oben Vorschläge (Dd), die Tastatur bleibt zu', (await text(mv, '#uw-title')) === 'Austauschen' && await mv.evaluate(() => document.activeElement.id !== 'uw-q') && !(await text(mv, '#uw-list [data-uw="ex"]')).includes('Aa') && (await text(mv, '#uw-list [data-uw="ex"]')).includes('Dd'), await text(mv, '#uw-list [data-uw="ex"]'));
+  /* P3: Bb steht im Plan, darum wählt Enter (wie ein Tipp) nur; übernommen wird mit „Nur heute“ */
   await mv.fill('#uw-q', 'Dd'); await mv.press('#uw-q', 'Enter'); await mv.waitForTimeout(150);
-  const tausch = (await gespeichert(mv)).K.live.items[1];
-  P.ok('getauscht: Dd an Platz zwei mit zwei Sätzen, nichts angehängt', (await reiterM()) === 'Aa Dd* Cc' && tausch.id === 'd' && tausch.sets.length === 2 && (await ordM()) === 'adc', (await reiterM()) + ' ' + (await ordM()));
+  const fussM = await mv.evaluate(() => !document.querySelector('#uw-fuss').hidden && !document.querySelector('#uw-plan').hidden && document.querySelector('#uwsheet').open);
+  await mv.click('#uw-heute'); await mv.waitForTimeout(150);
+  const tausch = (await gespeichert(mv)).K.live.items[1], planM = (await gespeichert(mv)).K.plans.p.items.map(x => x.id).join('');
+  P.ok('getauscht: Enter wählt, „Nur heute“ setzt Dd an Platz zwei mit zwei Sätzen, nichts angehängt, der Plan bleibt', fussM && (await reiterM()) === 'Aa Dd* Cc' && tausch.id === 'd' && tausch.sets.length === 2 && (await ordM()) === 'adc' && planM === 'abc', fussM + ' ' + (await reiterM()) + ' ' + (await ordM()) + ' ' + planM);
   await zahlWahl(mv, '#l-r', '10'); await mv.click('.lt-r.act .chk'); await mv.waitForTimeout(60);
   await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
   P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="skip"]')));
