@@ -28,7 +28,9 @@ function drueck() {
   return d;
 }
 /* Stillstand: Beinpresse sechs flache Einheiten, Beinstrecken fünf, Wadenheben steigend, Beinbeugen drei gute und drei schwächere, Hip Thrust flach mit 15 Tagen Pause,
-   Ausfallschritte flach und in keinem Plan */
+   Ausfallschritte flach und in keinem Plan. Plan „Oberkörper“ (Prüfer P5 Runde 1): Bankdrücken doppelte Progression (60 × 10…12, dann 62,5 mit steigenden Wdh), Kniebeuge Rekord
+   vor 100 Tagen, 52 Tage Pause, Aufbau 80 → 97,5 und sechs flache Einheiten bei 100, Rudern sechs flache Einheiten bis vor 15 Tagen, Schulterdrücken nach dem Sprung auf
+   62,5 viermal gleich, Latzug neuer Bestwert zwischen zwei schwachen Einheiten */
 function still() {
   const d = leer(), K = d.K, t6 = [18, 15, 12, 9, 6, 3];
   K.ex = { f6: { n: 'Beinpresse' }, f5: { n: 'Beinstrecken' }, up: { n: 'Wadenheben stehend' }, dn: { n: 'Beinbeugen sitzend' }, gap: { n: 'Hip Thrust' }, np: { n: 'Ausfallschritte' } };
@@ -39,6 +41,16 @@ function still() {
   ein(K, 'dn', 'p1', t6.map((n, i) => [n, S3(i < 3 ? 50 : 45, [10, 9, 8])]));
   ein(K, 'gap', 'p1', [33, 30, 27, 9, 6, 3].map(n => [n, S3(80, [10, 9, 8])]));
   ein(K, 'np', 'p1', t6.map(n => [n, S3(20, [10, 9, 8])]));
+  Object.assign(K.ex, { dp: { n: 'Bankdrücken', st: 2.5 }, cb: { n: 'Kniebeuge', st: 2.5 }, alt: { n: 'Rudern vorgebeugt', st: 2.5 }, sp: { n: 'Schulterdrücken', st: 2.5 }, nb: { n: 'Latzug', st: 2.5 } });
+  K.plans.p2 = { n: 'Oberkörper', o: 2, items: ['dp', 'cb', 'alt', 'sp', 'nb'].map(id => ({ id, sets: 3 })) };
+  ein(K, 'dp', 'p2', [[18, S3(60, [10, 9, 8])], [15, S3(60, [11, 10, 9])], [12, S3(60, [12, 11, 10])], [9, S3(62.5, [9, 8, 7])], [6, S3(62.5, [10, 9, 8])], [3, S3(62.5, [10, 9, 9])]]);
+  const cb = [[100, S3(120, [10, 9, 8])], [97, S3(120, [10, 9, 8])], [94, S3(120, [10, 9, 8])]];
+  for (let i = 0; i < 8; i++) cb.push([42 - i * 3, S3(80 + i * 2.5, [10, 9, 8])]);
+  for (let i = 0; i < 6; i++) cb.push([18 - i * 3, S3(100, [10, 9, 8])]);
+  ein(K, 'cb', 'p2', cb);
+  ein(K, 'alt', 'p2', [30, 27, 24, 21, 18, 15].map(n => [n, S3(70, [10, 9, 8])]));
+  ein(K, 'sp', 'p2', [[21, S3(60, [10, 9, 8])], [18, S3(60, [11, 10, 9])], [15, S3(60, [12, 11, 10])], [12, S3(62.5, [9, 8, 7])], [9, S3(62.5, [9, 8, 7])], [6, S3(62.5, [9, 8, 7])], [3, S3(62.5, [9, 8, 7])]]);
+  ein(K, 'nb', 'p2', [[18, S3(50, [10, 9, 8])], [15, S3(50, [10, 9, 8])], [12, S3(50, [10, 9, 8])], [9, S3(45, [10, 9, 8])], [6, S3(55, [10, 9, 8])], [3, S3(45, [10, 9, 8])]]);
   return d;
 }
 /* Tagesform: Bankdrücken oben angekommen; Erholung aus 30 Nächten (HRV um 57 ms), heute niedrig oder normal */
@@ -123,8 +135,10 @@ lauf(async () => {
   await blaetterZu(p); await einstSeite(p, 'gym');
   const zeilen = async () => p.evaluate(() => [...document.querySelectorAll('#es-body [role="switch"], #es-body [data-h]')].map(b => (b.closest('li') || b).innerText.replace(/\s+/g, ' ').trim()).filter((x, i, a) => x && a.indexOf(x) === i).join(' | '));
   const z1 = await zeilen();
-  P.ok('Einstellungen → Gym: „Nach Pause leichter einsteigen“ (aus), ohne Health keine Zeile „Tagesform“', /Nach Pause leichter einsteigen/.test(z1) && !/Tagesform/.test(z1) &&
+  P.ok('Einstellungen → Gym: „Nach Pause leichter“ (aus), ohne Health keine Zeile „Tagesform“', /Nach Pause leichter/.test(z1) && !/Tagesform/.test(z1) &&
     await p.evaluate(() => document.querySelector('#es-body [data-h="pl"]').getAttribute('aria-checked') === 'false'), z1);
+  { const t = await p.evaluate(() => document.querySelector('#info-emp').textContent);
+    P.ok('Info: „Nach Pause leichter“ in Anführungszeichen, „10 %“ und „20 %“ ohne Umbruch, ohne Health kein Satz zur Tagesform', /„Nach Pause leichter“/.test(t) && /10\u00a0% leichter/.test(t) && /20\u00a0% leichter/.test(t) && !/Tagesform/.test(t), t); }
   await p.click('#es-body [data-h="pl"]'); await p.waitForTimeout(150);
   P.ok('… an: E.pl fällt weg (Standard)', !('pl' in (await gespeichert(p)).E), JSON.stringify((await gespeichert(p)).E));
   await p.click('#es-body [data-h="pl"]'); await p.waitForTimeout(150);
@@ -152,10 +166,15 @@ lauf(async () => {
   const KS = (await gespeichert(p)).K;
   const zeile = async (id, nip) => { await blattUebung(id, nip); const t = await text(p, '#x-stats .x-st'); return t; };
   const st = {};
-  for (const id of ['f6', 'f5', 'up', 'dn', 'gap']) st[id] = await zeile(id);
+  for (const id of ['f6', 'f5', 'up', 'dn', 'gap', 'dp', 'cb', 'alt', 'sp', 'nb']) st[id] = await zeile(id);
   P.ok('sechs flache Einheiten: „Steht seit 5 Einheiten“', st.f6 === 'Steht seit 5 Einheiten', st.f6);
   P.ok('fünf flache Einheiten: keine Zeile; steigend: keine; flach über 15 Tage Pause: keine', st.f5 === '' && st.up === '' && st.gap === '', JSON.stringify(st));
-  P.ok('drei gute, drei 10 % schwächere: „Schwächer seit 5 Einheiten“', st.dn === 'Schwächer seit 5 Einheiten', st.dn);
+  P.ok('drei gute, drei 10 % schwächere: „Schwächer seit 3 Einheiten“ (bei Gleichstand zählt der spätere Bestwert)', st.dn === 'Schwächer seit 3 Einheiten', st.dn);
+  P.ok('doppelte Progression (Sprung auf 62,5, Wdh steigen): keine Zeile', st.dp === '', st.dp);
+  P.ok('Rekord vor der Pause, Aufbau, sechs flache: „Steht seit 5 Einheiten“ (nur seit der Pause gezählt)', st.cb === 'Steht seit 5 Einheiten', st.cb);
+  P.ok('letzte Einheit vor 15 Tagen: keine Zeile', st.alt === '', st.alt);
+  P.ok('nach dem Sprung viermal gleich: „Steht seit 3 Einheiten“', st.sp === 'Steht seit 3 Einheiten', st.sp);
+  P.ok('neuer Bestwert zwischen zwei schwachen Einheiten: kein Rückgang, keine Zeile', st.nb === '', st.nb);
   P.ok('Ansehen ändert nichts (K tief gleich)', gleich((await gespeichert(p)).K, KS));
   /* Zeile nur im Blatt der Übung, nicht in Listen; im laufenden Training (Tipp auf „Letztes Mal“) auch nicht */
   await blaetterZu(p); await kraft();
@@ -194,7 +213,7 @@ lauf(async () => {
   await zu();
   /* Server: Stillstand der Übungen im Plan */
   await neu(still(), { skript: huelle });
-  { const g = await server(); P.ok('Server: stillstand für Übungen im Plan (Ausfallschritte in keinem Plan fehlt)', gleich(g && g.stillstand, [{ uebung: 'Beinpresse', art: 'steht', seit_einheiten: 5 }, { uebung: 'Beinbeugen sitzend', art: 'schwächer', seit_einheiten: 5 }]), JSON.stringify(g && g.stillstand)); }
+  { const g = await server(); P.ok('Server: stillstand für Übungen im Plan (Ausfallschritte in keinem Plan fehlt)', gleich(g && g.stillstand, [{ uebung: 'Beinpresse', art: 'steht', seit_einheiten: 5 }, { uebung: 'Beinbeugen sitzend', art: 'schwächer', seit_einheiten: 3 }, { uebung: 'Kniebeuge', art: 'steht', seit_einheiten: 5 }, { uebung: 'Schulterdrücken', art: 'steht', seit_einheiten: 3 }]), JSON.stringify(g && g.stillstand)); }
   await zu();
   /* 320 px: Blatt Stillstand ohne seitliches Wischen */
   await neu(still(), { breite: 320 });
@@ -207,7 +226,7 @@ lauf(async () => {
   await starte('Drücken');
   { const s = await saetze(); P.ok('Tagesform aus, Erholung niedrig: wie bisher 62,5 kg (oben)', /^62,5×/.test(s.b) && s['b:g'] === 'oben oben oben', s.b + ' / ' + s['b:g']); }
   await blaetterZu(p); await einstSeite(p, 'gym');
-  P.ok('mit Erholung aus Health: Zeile „Tagesform berücksichtigen“ (aus)', await p.evaluate(() => { const b = document.querySelector('#es-body [data-h="tf"]'); return !!b && b.getAttribute('aria-checked') === 'false'; }));
+  P.ok('mit Erholung aus Health: Zeile „Tagesform berücksichtigen“ (aus), im Info ein Satz dazu', await p.evaluate(() => { const b = document.querySelector('#es-body [data-h="tf"]'); return !!b && b.getAttribute('aria-checked') === 'false' && /„Tagesform berücksichtigen“/.test(document.querySelector('#info-emp').textContent); }));
   await p.click('#es-body [data-h="tf"]'); await p.waitForTimeout(150);
   P.ok('… an: E.tf = 1', (await gespeichert(p)).E.tf === 1);
   await zu();

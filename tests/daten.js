@@ -40,7 +40,8 @@ function beispiel() {
   const T = { runs: {} };
   [1, 4, 8, 12, 17, 22, 28, 35].forEach((i, j) => { T.runs['c' + j] = { d: tag(i), m: 5000 + j * 300, s: 1620 + j * 110, hr: 152 - j, k: 'out' }; });
 
-  /* e5 aus dem Katalog angelegt (c, Schritt des Katalogs), e6 mit ausdrücklich „Sonstige“ (g 'sonst'; der Name allein ergäbe Rücken), beide erst in den letzten Wochen dabei (P1) */
+  /* e5 aus dem Katalog angelegt (c, Schritt des Katalogs), e6 mit ausdrücklich „Sonstige“ (g 'sonst'; der Name allein ergäbe Rücken), beide erst in den letzten Wochen dabei (P1).
+     Progression (P5): e6 zuletzt vor 18 Tagen (Wiedereinstieg: im Training 10 % leichter, Warum „18 Tage Pause …“), e4 seit 10 Einheiten gleich (Blatt der Übung: „Steht seit 10 Einheiten“) */
   const K = { ex: { e1: { n: 'Bankdrücken' }, e2: { n: 'Kniebeuge' }, e3: { n: 'Klimmzüge' }, e4: { n: 'Schulterdrücken' }, e5: { n: 'Seitheben Kurzhantel', c: 'seitheben_kh', st: 2 }, e6: { n: 'Face Pulls', g: 'sonst' } }, log: {},
     plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }, { id: 'e3', sets: 3 }, { id: 'e4', sets: 3 }, { id: 'e5', sets: 3 }, { id: 'e6', sets: 2 }] }, p2: { n: 'Beine', items: [{ id: 'e2', sets: 4 }] },
       /* im Archiv (P4): steht weder im Plan noch auf der Gym-Seite, nur im Blatt „Plan“ unter „Archiv 1“ */
@@ -48,7 +49,7 @@ function beispiel() {
   for (let j = 0; j < 22; j++) {
     const k = tag(2 + j * 4), w = 72.5 - Math.floor(j / 3) * 2.5, w5 = 12 - Math.floor(j / 4) * 2;
     K.log[k] = j % 2 ? { e2: [[100 - j, 8], [100 - j, 8], [100 - j, 6]], e1: [[w, 7], [w, 6]] } : Object.assign({ e1: [[w, 8 + (j % 3)], [w, 7], [w - 2.5, 6]], e3: [[0, 12 - (j >> 2)], [0, 8], [0, 6]], e4: [[40, 8], [40, 7]] },
-      j < 12 ? { e5: [[w5, 12], [w5, 11], [w5, 10]] } : {}, j < 6 ? { e6: [[20 + (6 - j) * 2.5, 15], [20 + (6 - j) * 2.5, 13]] } : {});
+      j < 12 ? { e5: [[w5, 12], [w5, 11], [w5, 10]] } : {}, j >= 4 && j < 10 ? { e6: [[20 + (10 - j) * 2.5, 15], [20 + (10 - j) * 2.5, 13]] } : {});
     K.meta[k] = { dur: 3300, plan: j % 2 ? 'p2' : 'p1' };
   }
   /* Dropsatz je Tag (N1): Am ältesten Oberkörper-Tag war der leichtere dritte Satz Bankdrücken ein Dropsatz, festgeschrieben am Tag (meta.dr; der Plan hat heute keinen) */

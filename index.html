@@ -934,7 +934,7 @@ button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100
 .pst{display:flex;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pst button{width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;padding:0}
 #x-stats,#x-recap,#t-detail{display:flex;flex-direction:column;gap:10px}
-#x-stats:empty,#x-recap:empty,#t-detail:empty{display:none}
+#x-stats:empty,#x-kat:empty,#x-recap:empty,#t-detail:empty{display:none}   /* #x-kat leer (eigene Übung ohne Katalog): sonst doppelter Abstand über „Monat | Jahr“ (Prüfer P5) */
 /* Cardio-Details (v229): Zeit je Pulszone als Balken, Zone 2 hervorgehoben; Puls als zweite Linie im Verlauf eines Laufs */
 .zo{display:grid;grid-template-columns:22px 1fr 46px;gap:10px;align-items:center;padding:3px 0;font-size:13px;color:var(--muted)}
 .zo i{display:block;height:8px;min-width:2px;border-radius:4px;background:var(--amb-c,var(--at));opacity:.35}
@@ -1736,7 +1736,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
   .tab[aria-current="page"] svg,.empty .e-ic,.row.is-run,.is-run .glyph i{animation:none}
   .view.neu .track i,.view.neu .soll i{animation:none}
   dialog[open],dialog[open].zu>*,dialog[open]::backdrop,.view.go-n:not([hidden]),.view.go-p:not([hidden]){animation:none}
-  button,.fold svg,.uw-gb svg,body,.tabs-in::before,.mark,.subtabs button::before,#p-items .prow,#o-items .prow,#es-reihe .prow,#es-ovr .prow,#es-wor .prow,.sch .sw,.sch .sw::after{transition:none}
+  button,button.lx-e,.fold svg,.uw-gb svg,body,.tabs-in::before,.mark,.subtabs button::before,#p-items .prow,#o-items .prow,#es-reihe .prow,#es-ovr .prow,#es-wor .prow,.sch .sw,.sch .sw::after{transition:none}
   .fill,.glyph,.g-scrub>*{transition:none}
   .l-resv,.l-resv-in,.toast,.toast>*{animation:none}
 }
@@ -5174,22 +5174,34 @@ function tfNiedrig(t) {
 const tfKann = () => { if (!istAn('gewicht') || typeof erTag !== 'function') return false; for (let i = 0; i < 7; i++) if (erTag(keyOf(addDays(parseKey(todayKey()), -i)))) return true; return false; };
 /* Einheiten einer leichten Woche (meta.dl, kommt mit P6) zählen für Empfehlung, Stillstand und Rückgang nicht; solange es sie nicht gibt, ändert das nichts */
 const ohneDl = hist => hist.filter(x => !((K.meta || {})[x.d] || {}).dl);
-/* Stillstand und Rückgang je Übung (P5, wissenschaft.md 2.5): ohne Einheiten einer leichten Woche, nur Einheiten derselben Art wie die letzte (mit oder ohne Gewicht), ab sechs.
+/* Stillstand und Rückgang je Übung (P5, wissenschaft.md 2.5): ohne Einheiten einer leichten Woche, nur Einheiten derselben Art wie die letzte (mit oder ohne Gewicht),
+   nur seit der letzten Pause von 14 Tagen (die Pausen zählen mit allen Einheiten der Übung, auch der leichten Woche, wie pauseTage), und davon mindestens sechs.
+   Über eine Pause hinweg gilt der Vergleich nicht: Danach beginnt die Empfehlung absichtlich leichter (pauseSaetze), das wäre sonst ein Rückgang, und der Bestwert von vor
+   der Pause machte den Aufbau danach zum Stillstand (Prüfer P5: Rekord vor 100 Tagen, Aufbau, 6 flache Einheiten zeigte „seit 16“). Liegt die letzte Einheit 14 Tage
+   und mehr zurück, keine Meldung: Die nächste Einheit beginnt nach einer Pause, die alte Meldung sagt nichts mehr (auch bei Übungen, die er nicht mehr macht).
    Wert je Einheit = einWert (Schnitt der e1RM ohne Dropsatz, wie die Kraft). Die letzten drei gegen die drei davor:
    Rückgang: die letzte und noch eine der letzten drei unter 95 % vom Besten der drei davor (5 % liegt über der Messschwankung von 4,2 % [Grg20]).
-   Stillstand: Bestes der letzten drei nicht über dem der drei davor und zusammen nicht mehr Wiederholungen. Nie nach nur einer Einheit: Ein schlechter Tag ist kein Trend.
-   n = Einheiten seit dem besten Wert (bei Gleichstand seit dem früheren), also mindestens 3. Liefert null oder { art: 'still' | 'rueck', n }. */
-function exStill(hist) {
-  const h0 = ohneDl(hist).map(x => ({ x, q: einWert(x) })).filter(o => o.q), w = h0.length ? h0[h0.length - 1].q.w : false, h = h0.filter(o => o.q.w === w);
+   Stillstand: keine der letzten drei kommt über die drei davor hinaus. Vorangekommen ist eine Einheit (voran) mit höherem Wert, mit mehr Gewicht (schwerster Satz ohne Dropsatz,
+   ohne Körpergewicht) oder mit mehr Wiederholungen (Summe ohne Dropsatz) als eine Einheit davor mit demselben Gewicht. Wiederholungen nur bei gleichem Gewicht: Nach dem Sprung
+   auf ein höheres Gewicht (doppelte Progression, 60 × 12 → 62,5 × 9) liegt die Summe niedriger und der Wert fast gleich, das ist Fortschritt (Prüfer P5: „Steht seit 3“, während
+   die Wdh auf dem neuen Gewicht stiegen). Nie nach nur einer Einheit: Ein schlechter Tag ist kein Trend, auch nicht direkt nach einem neuen Bestwert (dann kein Rückgang).
+   n: Stillstand = die längste Reihe der letzten Einheiten, von denen keine über die drei Einheiten vor der Reihe hinauskommt (6 flache = 5, mindestens 3);
+   Rückgang = Einheiten seit dem letzten Erreichen des besten Werts (bei Gleichstand der spätere: 3 gute, 3 schwächere = 3). Liefert null oder { art: 'still' | 'rueck', n }. */
+function exStill(hist, t) {
+  const tg = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5), l = hist[hist.length - 1];
+  if (!l || tg(l.d, t || todayKey()) >= 14) return null;
+  let ab = ''; hist.forEach((x, i) => { if (i && tg(hist[i - 1].d, x.d) >= 14) ab = x.d; });
+  const h0 = ohneDl(hist).filter(x => x.d >= ab).map(x => ({ x, q: einWert(x) })).filter(o => o.q), w = h0.length ? h0[h0.length - 1].q.w : false, h = h0.filter(o => o.q.w === w);
   if (h.length < 6) return null;
-  /* Über eine Pause von 14 Tagen und mehr hinweg gilt der Vergleich nicht: Danach beginnt die Empfehlung absichtlich leichter (pauseSaetze), das wäre sonst ein Rückgang */
-  if (h.slice(-6).some((o, i, l) => i && Math.round((parseKey(o.x.d) - parseKey(l[i - 1].x.d)) / 864e5) >= 14)) return null;
-  const a = h.slice(-3), b = h.slice(-6, -3), ma = Math.max(...a.map(o => o.q.v)), mb = Math.max(...b.map(o => o.q.v)), g = 0.95 * mb;
-  const wdh = l => l.reduce((s, o) => s + o.x.sets.reduce((t, q, j) => t + (j === o.x.di ? 0 : q[1]), 0), 0);
-  const art = a[2].q.v < g && (a[0].q.v < g || a[1].q.v < g) ? 'rueck' : ma <= mb + 1e-9 && wdh(a) <= wdh(b) ? 'still' : null;
-  if (!art) return null;
-  let bi = 0; h.forEach((o, i) => { if (o.q.v > h[bi].q.v + 1e-9) bi = i; });
-  return { art, n: Math.max(3, h.length - 1 - bi) };
+  const kgS = o => Math.max(0, ...o.x.sets.filter((q, j) => j !== o.x.di && q[1] >= 1).map(q => q[0])), wdh = o => o.x.sets.reduce((s, q, j) => s + (j === o.x.di ? 0 : q[1]), 0);
+  const voran = (o, vor) => { const gl = vor.filter(p => Math.abs(kgS(p) - kgS(o)) < 1e-9);
+    return o.q.v > Math.max(...vor.map(p => p.q.v)) + 1e-9 || kgS(o) > Math.max(...vor.map(kgS)) + 1e-9 || gl.length > 0 && wdh(o) > Math.max(...gl.map(wdh)); };
+  const a = h.slice(-3), b = h.slice(-6, -3), g = 0.95 * Math.max(...b.map(o => o.q.v));
+  let bi = 0; h.forEach((o, i) => { if (o.q.v >= h[bi].q.v - 1e-9) bi = i; });
+  if (a[2].q.v < g && (a[0].q.v < g || a[1].q.v < g) && h.length - 1 - bi >= 2) return { art: 'rueck', n: h.length - 1 - bi };
+  if (a.some(o => voran(o, b))) return null;
+  let n = 3; while (n + 1 < h.length && !h.slice(-(n + 1)).some(o => voran(o, h.slice(Math.max(0, h.length - n - 4), h.length - n - 1)))) n++;
+  return { art: 'still', n };
 }
 /* Stand einer Übung in einem Zeitraum: bester Vergleichswert der Einheiten, deren Datum mit pre beginnt ('YYYY-MM' oder 'YYYY') */
 function exLevel(hist, pre) {
@@ -6621,7 +6633,7 @@ const GRIFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke
 const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.6 3.6L14.5 5"/></svg>';
 /* Sätze für eine Übung im laufenden Training: so viele wie im Plan. Mit Empfehlung (empAn) vorbelegt mit der Vorgabe für heute (vorgabe()); sie steht dazu am Satz (ew, er, eg = Gewicht, Wiederholungen, Grund),
    damit die Zeile „Empfehlung“ sie auch dann zeigt, wenn er etwas anderes einträgt. Ohne Empfehlung stehen die Werte vom letzten Mal da. */
-/* P5: nach 14 Tagen ohne diese Übung leichter (pauseSaetze, Schalter „Nach Pause leichter einsteigen“, E.pl); mit Tagesform (tf, nur fürs Training heute, nicht für den Server:
+/* P5: nach 14 Tagen ohne diese Übung leichter (pauseSaetze, Schalter „Nach Pause leichter“, E.pl); mit Tagesform (tf, nur fürs Training heute, nicht für den Server:
    die nächste Einheit kann an einem anderen Tag sein) steigt das Gewicht an einem Tag mit niedriger Erholung nicht. */
 function liveSets(id, count, dr, tf) {
   const hist = kHist(id), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), pt = last ? pauseTage(hist, tk) : 0;
@@ -9294,7 +9306,7 @@ function eSeiteHTML(k) {
       secHTML('Training' + INFO('emp')) + '<ul class="entries">' + wertRow('saetze', 'Sätze je neuer Übung', String(stdSaetze())) + wertRow('wdh', 'Wiederholungen je Satz', Math.floor(stdWdh() / 100) + '–' + stdWdh() % 100) + '<li>' + schalter('emp', 'Empfehlung je Satz', empAn()) + '</li>' +
       '<li id="es-res"' + (empAn() ? '' : ' hidden') + '>' + schalter('res', 'Nach der Reserve fragen', K.res !== 0) + '</li>' +
       /* P5: nach 14 Tagen ohne eine Übung leichter einsteigen (fehlt = an); Tagesform nur, wenn es Erholung aus Health gibt (sonst wirkt sie nicht, die Zeile stünde leer da) */
-      '<li id="es-pl"' + (empAn() ? '' : ' hidden') + '>' + schalter('pl', 'Nach Pause leichter einsteigen', E.pl !== 0) + '</li>' +
+      '<li id="es-pl"' + (empAn() ? '' : ' hidden') + '>' + schalter('pl', 'Nach Pause leichter', E.pl !== 0) + '</li>' +
       (tfKann() ? '<li id="es-tf"' + (empAn() ? '' : ' hidden') + '>' + schalter('tf', 'Tagesform berücksichtigen', E.tf === 1) + '</li>' : '') + '</ul>' +
       /* Live-Aktivität (v160, iPhone-App ab 2.0): Übung, Satz, Empfehlung und Pause auf dem Sperrbildschirm */
       /* Pausen-Timer (v241): Zeit ab dem letzten abgehakten Satz, dann grün und eine Mitteilung der iPhone-App */
@@ -9302,7 +9314,7 @@ function eSeiteHTML(k) {
         [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf Sperrbildschirm und Watch', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm und auf der Apple Watch.</p>' : '') +
-      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Nach 14 Tagen ohne eine Übung beginnt sie 10 % leichter, nach 28 Tagen 20 % leichter am unteren Ende des Bereichs (Nach Pause leichter einsteigen). Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht. Kommt eine Übung drei Einheiten lang nicht voran, steht es in ihrem Blatt, mit Wegen weiter. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
+      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Mit „Nach Pause leichter“ beginnt sie nach 14 Tagen ohne eine Übung 10\u00a0% leichter, nach 28 Tagen 20\u00a0% leichter am unteren Ende des Bereichs.' + (tfKann() ? ' Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht.' : '') + ' Kommt eine Übung drei Einheiten lang nicht voran, steht es in ihrem Blatt, mit Wegen weiter. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
   /* Statistik im Gym (v213, seine Wahl „Vorhandenes bündeln“): Kennzahlen, Kennwert und was die Jahresgrafik zeigt */
   if (k === 'gstat') { const w = kzWahl(), voll = w.length >= 3;
