@@ -36,6 +36,19 @@ lauf(async () => {
   await p.evaluate(() => localStorage.removeItem('takt.backup')); await p.reload(); await p.waitForTimeout(250);
   P.ok('1 beides weg: Gruß wieder da', await gruss(p));
 
+  /* Nur Aufgaben im Wochenplan sind Daten (hatDaten zählt N.wp): kein Gruß unter der Aufgabe. Mit nachgestellter Hülle: der Stand fürs Widget trägt die Linie (pf),
+     Woche aus ⇒ pf null (keine Linie im Widget), ohne Seitenfehler */
+  { const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
+    const wp = {}; wp[montag()] = { a: { w1: { x: 'Kapitel lesen', b: '', t: tag(0), o: 1 } } };
+    const w = await oeffnen({ skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, N: { notes: {}, wp } } }); alle.push(w.fehler);
+    await w.page.waitForTimeout(500);
+    P.ok('1 nur eine Aufgabe im Wochenplan: kein Gruß, die Aufgabe steht da', !(await gruss(w.page)) && !(await w.page.$('#v-heute .empty')) && (await text(w.page, '#v-heute [data-h="zuwoche"]')).includes('Kapitel lesen'));
+    const pf = () => w.page.evaluate(() => { const s = window.__post.filter(o => o.art === 'stand'); return s.length ? s[s.length - 1].pf : 'kein Stand'; });
+    { const x = await pf(); P.ok('4 Widget: Woche an ⇒ Stand mit Linie (pf)', !!x && typeof x === 'object' && Array.isArray(x.l), JSON.stringify(x)); }
+    await einstSeite(w.page, 'planer'); await w.page.click('#es-pteil [data-v="woche"]'); await w.page.waitForTimeout(700); await blaetterZu(w.page);
+    { const x = await pf(); P.ok('4 Widget: Woche aus ⇒ pf null', x === null, JSON.stringify(x)); }
+    await w.browser.close(); }
+
   /* ---------- 2. Blatt „Einrichten“ ---------- */
   await p.click('#v-heute [data-h="ein"]'); await p.waitForTimeout(150);
   P.ok('2 „Einrichten“ öffnet das Blatt mit Bereichen, Über dich, Gym und Sicherung', (await offen(p)) === 'einsheet' && (await text(p, '#einsheet h2.sec')).replace(/\s/g, '') === 'Bereiche|Überdich|Gym', await text(p, '#einsheet h2.sec'));

@@ -2404,7 +2404,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
   </div>
 </dialog>
 
-<!-- Plan erstellen (Nacht 12./13.12., P4): fünf Fragen, dann die Vorschau im selben Blatt; übernommen wird erst unten -->
+<!-- Einrichten (Nacht 12./13.12., P9): Bereiche, Über dich, Gym, Sicherung; öffnet nur über den Gruß auf Heute -->
 <dialog tabindex="-1" id="einsheet" aria-labelledby="ein-title">
   <div class="es">
     <div class="sh-head">
@@ -2417,6 +2417,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <div class="fuss"><button class="primary" type="button" id="ein-ok">Fertig</button></div>
   </div>
 </dialog>
+<!-- Plan erstellen (Nacht 12./13.12., P4): fünf Fragen, dann die Vorschau im selben Blatt; übernommen wird erst unten -->
 <dialog tabindex="-1" id="gsheet" aria-labelledby="gs-title">
   <div class="es">
     <div class="sh-head">
@@ -9219,8 +9220,9 @@ function renderHome() {
   const ovs = ovFolge().map(q => ovZeile[q[0]]()).join('');
   if (ovs) h += '<div class="ovs">' + ovs + '</div>';
   /* Leere App (v167): statt einer leeren Seite derselbe Empfang wie in den anderen Bereichen (seit v236 unter den Pflichten, die auch ohne Daten dastehen) */
-  /* P9: auf einem wirklich leeren Gerät statt dessen der Willkommensgruß mit „Einrichten“ (willkommen(), Abschnitt „Leerer Start“) */
-  else if (!live && !rem) h += willkommen() ? willkHTML() : emptyHTML('heute', 'Dein Tag auf einen Blick', 'Sobald du unten in einem Bereich etwas einträgst, siehst du hier jeden Tag, wie es läuft.', '');
+  /* P9: auf einem wirklich leeren Gerät statt dessen der Willkommensgruß mit „Einrichten“ (willkommen(), Abschnitt „Leerer Start“).
+     Stehen Leisten der Woche da (te, nur mit Aufgaben im Wochenplan), fehlen beide: „Sobald du … etwas einträgst“ stimmte dann nicht mehr. */
+  else if (!live && !rem && !te) h += willkommen() ? willkHTML() : emptyHTML('heute', 'Dein Tag auf einen Blick', 'Sobald du unten in einem Bereich etwas einträgst, siehst du hier jeden Tag, wie es läuft.', '');
   el.innerHTML = h;
   pfLos(el);
   heuteFuellen();
@@ -9578,8 +9580,8 @@ $('#v-heute').addEventListener('click', e => {
   if (a === 'mode') { hMode = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'recap') { try { localStorage.setItem('takt.recap', v); } catch (err) {} hMode = 'month'; hMonth = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'erh') { gSub = 'nacht'; nTag = todayKey(); show('gewicht', true); }
-  else if (a === 'zuwoche') { rSub = 'woche'; show('routinen', true); }
-  else if (a === 'ein') openEin();   // P9: Willkommensgruß   // Nächste Aufgabe auf Heute (v271)
+  else if (a === 'zuwoche') { rSub = 'woche'; show('routinen', true); }   // Nächste Aufgabe auf Heute (v271)
+  else if (a === 'ein') openEin();   // P9: Willkommensgruß
   else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
@@ -9609,13 +9611,13 @@ function paintEin() {
   $('#ein-body').innerHTML = '<p class="note ein-kopf">Alles freiwillig und später in den Einstellungen änderbar.</p>' +
     secHTML('Bereiche') + '<ul class="entries" id="ein-ber">' + BER.map(q => '<li><button type="button" class="two sch" role="switch" aria-checked="' + istAn(q[0]) + '" data-ei="ber" data-v="' + q[0] + '"><span class="l"><span>' + q[1] + '</span><small>' + EIN_BER[q[0]] + '</small></span><span class="sw" aria-hidden="true"></span></button></li>').join('') + '</ul>' +
     /* Geburtstag und Geschlecht wie in Einstellungen → Gesundheit; ohne Vorwahl, solange er nichts gewählt hat (dort steht „Mann“ als Rechenvorgabe) */
-    (du ? secHTML('Über dich' + INFO('ein-du')) + '<p class="note" id="info-ein-du" hidden>Für dein biologisches Alter und die VO2max-Werte, mit denen Track. dich vergleicht. Bleibt auf dem Gerät.</p>' +
+    (du ? secHTML('Über dich' + INFO('ein-du')) + '<p class="note" id="info-ein-du" hidden>Für dein echtes Alter und die VO2max-Werte, mit denen Track. dich vergleicht. Bleibt auf dem Gerät.</p>' +
       '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="ein-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-ei="sex" data-v="' + q[0] + '" aria-pressed="' + (E.sex === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '') +
     /* Gym: steht schon ein Plan (seine aus start-gym, oder eben erstellt), führt die Zeile zum Blatt Plan */
     (istAn('kraft') ? secHTML('Gym') + '<ul class="entries" id="ein-gym">' + (pl.length ? einZeile('data-ei="plan"', 'Dein Plan', '', pl.length + (pl.length === 1 ? ' Einheit' : ' Einheiten'))
       : einZeile('data-ei="gen"', 'Plan erstellen', 'Aus Tagen, Zeit, Ziel und Ort') + einZeile('data-ei="selbst"', 'Selbst anlegen', 'Übungen nach deiner Wahl')) + '</ul>' : '') +
-    '<ul class="entries ein-sich">' + einZeile('data-ei="sich"', 'Sicherung', HUELLE && hInfo.sicherung ? 'Läuft von selbst auf diesem iPhone' : 'Liegt nur auf diesem Gerät') + '</ul>';
+    '<ul class="entries ein-sich">' + einZeile('data-ei="sich"', 'Sicherung', HUELLE && hInfo.sicherung ? 'Läuft von selbst auf diesem iPhone' : 'Deine Daten liegen nur hier') + '</ul>';
   einEinzig();
 }
 function einEinzig() { const b = [...document.querySelectorAll('#ein-ber .sch')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
@@ -11375,7 +11377,7 @@ const hFaellig = () => sSelbst() ? '' : backupDay().due;
    Übungen und Pläne allein zählen nicht (v166): startGym legt sie bei jedem ersten Start von selbst an; im Gym zählen erst Einheiten (K.log). */
 const hatDaten = () => S.routines.length > 0 || Object.keys(LY).some(y => live(LY[y] || {})) || wList().length > 0 || W.goal != null
   || ['fixed', 'budgets', 'cats', 'acc', 'goals'].some(k => live(MF[k] || {})) || Object.keys(MY).some(y => live(MY[y].tx)) || live(T.runs)
-  || Object.keys(K.log).some(d => live(K.log[d] || {})) || live(N.tasks) || live(N.notes) || live(N.work.e) || live(N.uni.e);
+  || Object.keys(K.log).some(d => live(K.log[d] || {})) || live(N.tasks) || live(N.notes) || live(N.work.e) || live(N.uni.e) || Object.keys(N.wp).some(mo => N.wp[mo] && live(N.wp[mo].a || {}));   // Aufgaben im Wochenplan (P9): sonst sicherte ein Nutzer nur mit der Woche nie von selbst, und Heute zeigte ihm den Gruß
 function sMerk() { if (!HUELLE) return; sOffen = true; if (hInfo.sicherung && !sTimer) sTimer = setTimeout(sJetzt, S_WARTEN); }
 function sJetzt() {
   clearTimeout(sTimer); sTimer = 0;
