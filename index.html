@@ -7478,8 +7478,8 @@ function genWahl(slot, c, u) {
     if (g.o !== 'k' && k.ger === 'band') x += 2;   // Band nur, wo es nichts anderes gibt
     if (g.o === 'h' && g.e !== 'a' && k.ger === 'koerper' && /^(kb|as|hb|ht)$/.test(s)) x += 1;   // Beine mit Kurzhanteln: ohne Gewicht zu leicht für Geübte
     if (GEN_SCHWER.indexOf(k.id) >= 0) x += g.e === 'a' ? 10 : g.e === 'f' ? 2 : 0;
-    if (s === 'ds' && c.fm.has('schulter_seite') && GEN_SLOT.dsb(k)) x += 1;
-    if (k.art === 'verbund' && (c.n[k.id] || 0) && !GEN_HAUPT[slot]) x += 1;   // A und B nicht gleich (N4): eine Grundübung, die die Woche schon hat, nur, wenn keine gleich gute Variante bleibt   // Schwerpunkt Schultern: über Kopf drücken statt schräg (zählt halb für die seitliche Schulter)
+    if (s === 'ds' && c.fm.has('schulter_seite') && GEN_SLOT.dsb(k)) x += 1;   // Schwerpunkt Schultern: über Kopf drücken statt schräg (zählt halb für die seitliche Schulter)
+    if (k.art === 'verbund' && (c.n[k.id] || 0) && (!GEN_HAUPT[slot] || (g.z !== 'k' && s === 'kb'))) x += 1;   // A und B nicht gleich (N4): eine Grundübung, die die Woche schon hat, nur, wenn keine gleich gute Variante bleibt (Kniebeugen auch außerhalb von Kraft: sonst glichen sich die Beintage)
     if (g.e === 'a' && g.o === 's' && k.art === 'verbund' && k.ger !== 'maschine' && k.ger !== 'kabel') x += 1;
     if ((GEN_VOR[slot] || []).indexOf(k.id) >= 0 || (s === 'hb' && g.z !== 'k' && /^kreuzheben_rum(_kh)?$/.test(k.id)) || (g.e === 'a' && g.o === 's' && GEN_VOR_A.indexOf(k.id) >= 0)) x -= 1;
     return x; };
@@ -7727,7 +7727,7 @@ function genSchritt(units, c, G, dazu) {
   for (const u of a.eng) { const i = genSuper(u); if (i < 0) continue; const b = genPlus(units, c, G); if (b.best) { b.best.it.sets++; return true; } delete u.items[i].su; }
   return !!dazu && genDazu(units, c, G);
 }
-const GEN_VERB = { dh: 1, dsb: 1, dv: 1, zh: 1, zv: 1, as: 1 };   // Bausteine mit Grundübungen
+const GEN_VERB = { dh: 1, dsb: 1, dv: 1, zh: 1, zv: 1, as: 1, ht: 1 };   // Bausteine mit Grundübungen: nur in Einheiten, denen der Muskel gehört (kein Hip Thrust am Oberkörpertag)
 const GEN_KLEIN = ['schulter_seite', 'schulter_hinten', 'bizeps', 'trizeps'];   // Waden nur an Bein- und Ganzkörpertagen
 function genDazu(units, c, G) {
   const slots = GEN_DAZU[G] || [], m = c.g.m + 1e-9; if (!slots.length) return false;
