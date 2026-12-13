@@ -7210,10 +7210,11 @@ const GEN_SCHWER = ['nordic_curls', 'glute_ham_raise', 'muscle_up', 'handstand_p
 /* Zu Hause (Hinweis aus P2): Der Katalog kennt weder Stange noch Bank. Was eine Stange braucht, steht weit hinten, was eine Bank braucht, etwas; Band hinter der Kurzhantel */
 const GEN_STANGE = /klimmz|im hang|hängend|barren|muscle|toes to bar|^dips(?! an der bank| maschine)/;
 const GEN_BANK = /bank|brustauflage|hip thrust|bulgar|step-ups|erhöht|hyperextension|pullover|scott|spider|negativ|steilbank/;
-/* Zielband harte Sätze je Muskel und Woche (wissenschaft.md 4.4): Schwerpunkt +4 (höchstens 20, Erfahren 25); Bauch nur als Schwerpunkt mit Band, sonst zählt er nur mit */
+/* Zielband harte Sätze je Muskel und Woche (wissenschaft.md 4.4): Schwerpunkt +4 (höchstens 20, Erfahren 25); Bauch nur als Schwerpunkt mit Band, sonst zählt er nur mit.
+   Als Schwerpunkt wie jeder andere +4 (Abnahme P4, Runde 2: mit dem Band der übrigen lag er oft darunter, der Chip wirkte kaum) */
 function genBaender(g) {
   const B = g.z === 'f' ? { a: [4, 8], f: [6, 10], e: [6, 10] }[g.e] : g.z === 'm' ? { a: [8, 12], f: [10, 16], e: [12, 20] }[g.e] : [4, 10], top = g.e === 'e' ? 25 : 20, fm = genFokus(g), out = {};
-  GEN_MUS.forEach(q => { const id = q[0]; if (id === 'bauch' && !fm.has('bauch')) return; out[id] = fm.has(id) && id !== 'bauch' ? [Math.min(B[0] + 4, top), Math.min(B[1] + 4, top)] : B.slice(); });
+  GEN_MUS.forEach(q => { const id = q[0]; if (id === 'bauch' && !fm.has('bauch')) return; out[id] = fm.has(id) ? [Math.min(B[0] + 4, top), Math.min(B[1] + 4, top)] : B.slice(); });
   return out;
 }
 const genFokus = g => new Set([].concat.apply([], (g.f || []).map(f => GEN_FM[f] || [])));
@@ -7322,6 +7323,12 @@ const genCap = (u, it, n) => Object.keys(it.ga).every(G => genEinheit(u, G) + (n
    wer drückt, behält eine Zugübung (Abnahme P4: Kraft mit 30 min hatte vier Hauptübungen, 39 min und kein Ziehen). */
 const genFeld = it => { const m = it.k ? genMuster(it.k) : ''; return m === 'kb' || m === 'hb' ? 'b' : m === 'dh' || m === 'dv' ? 'd' : ''; };
 const genZugLetzt = (u, it) => genSeite(it) === 'z' && u.items.filter(y => genSeite(y) === 'z').length === 1 && u.items.some(y => genSeite(y) === 'd');
+/* Gerüst der Einheit (Bausteine 5.3; Abnahme P4, Runde 2: Unterkörper ohne Kniebeuge, Ganzkörper ohne Beine, weil Isolation weniger Zeit kostet): Unterkörper behält eine Kniebeuge
+   oder einen Ausfallschritt und eine Hüftbeuge, Ganzkörper je eine Grundübung für Beine, Drücken und Ziehen, Oberkörper für Drücken und Ziehen. Die letzte ihrer Art fällt beim
+   Kürzen erst ganz zum Schluss weg, im Ausgleich und über dem Band nie. */
+const genBau = it => { const m = it.k && genVerbund(it) ? it.k.mu : ''; return /^(kniebeuge|ausfallschritt)$/.test(m) ? 'knie' : m === 'hueftbeuge' ? 'huefte' : /^druecken/.test(m) ? 'd' : /^ziehen/.test(m) ? 'z' : ''; };
+const GEN_GER = { uk: [['knie'], ['huefte']], gk: [['knie', 'huefte'], ['d'], ['z']], ok: [['d'], ['z']], dr: [['d']], zi: [['z']] };
+const genGeruest = (u, it) => { const a = genBau(it), l = a && (GEN_GER[GEN_ART(u.typ)] || []).find(x => x.indexOf(a) >= 0); return !!l && !u.items.some(y => y !== it && l.indexOf(genBau(y)) >= 0); };
 function genKuerzen(u, units, c, bd) {
   const m = c.g.m + 1e-9, prio = it => it.haupt ? 5 : c.fm.has(genGruppe(it.k ? it.k.m[0] : '')) ? (genVerbund(it) ? 4 : 3) : genVerbund(it) ? 2 : /^(waden|bauch|schulter_hinten)$/.test(it.k.m[0]) ? 0 : 1;
   const bleibt = (it, minus) => Object.keys(it.ga).every(G => !bd[G] || genWoche(units, G) - minus * it.ga[G] >= 4 - 1e-9);
@@ -7332,49 +7339,56 @@ function genKuerzen(u, units, c, bd) {
   for (let n = 0; n < 80 && genDauer(u) > m; n++) {
     if (genSuper(u) >= 0) continue;
     let x = reihe().find(o => !o.it.haupt && o.it.sets > 2 && bleibt(o.it, 1)); if (x) { x.it.sets--; continue; }
-    x = u.items.filter(genVerbund).length > 2 && reihe().find(o => genVerbund(o.it) && !o.it.haupt && prio(o.it) < 4 && voll(o.it) && !genZugLetzt(u, o.it)); if (x) { genRaus(u, x.i, c); continue; }
+    x = u.items.filter(genVerbund).length > 2 && reihe().find(o => genVerbund(o.it) && !o.it.haupt && prio(o.it) < 4 && voll(o.it) && !genZugLetzt(u, o.it) && !genGeruest(u, o.it)); if (x) { genRaus(u, x.i, c); continue; }
     x = reihe().find(o => !genVerbund(o.it) && prio(o.it) < 3 && bleibt(o.it, o.it.sets) && !knie(o.it)); if (x) { genRaus(u, x.i, c); continue; }
-    x = u.items.filter(genVerbund).length > 2 && reihe().find(o => genVerbund(o.it) && !o.it.haupt && prio(o.it) < 4 && bleibt(o.it, o.it.sets) && !genZugLetzt(u, o.it)); if (x) { genRaus(u, x.i, c); continue; }
+    x = u.items.filter(genVerbund).length > 2 && reihe().find(o => genVerbund(o.it) && !o.it.haupt && prio(o.it) < 4 && bleibt(o.it, o.it.sets) && !genZugLetzt(u, o.it) && !genGeruest(u, o.it)); if (x) { genRaus(u, x.i, c); continue; }
     x = reihe().find(o => !genVerbund(o.it) && prio(o.it) < 3); if (x) { genRaus(u, x.i, c); continue; }
     x = reihe().find(o => o.it.haupt && o.it.sets > 2); if (x) { x.it.sets--; continue; }
     x = u.items.length > 3 && reihe().find(o => o.it.haupt && genFeld(o.it) && u.items.some(y => y !== o.it && y.haupt && genFeld(y) === genFeld(o.it))); if (x) { genRaus(u, x.i, c); continue; }
     x = reihe().find(o => !genVerbund(o.it)); if (x) { genRaus(u, x.i, c); continue; }
-    x = u.items.length > 3 && (reihe().find(o => !o.it.haupt && !genZugLetzt(u, o.it)) || reihe().find(o => !o.it.haupt)); if (x) { genRaus(u, x.i, c); continue; }
+    x = u.items.length > 3 && (reihe().find(o => !o.it.haupt && !genGeruest(u, o.it)) || reihe().find(o => !o.it.haupt && !genZugLetzt(u, o.it)) || reihe().find(o => !o.it.haupt)); if (x) { genRaus(u, x.i, c); continue; }
     break;
   }
 }
 /* Sätze bis ans untere Ende des Bands (5.9): je Übung höchstens 3 (die 4.-Satz-Regel in kDi zählte einen vierten als Dropsatz), dort, wo der Muskel in der Woche am wenigsten hat,
    nur, wenn die Einheit in der Zeit bleibt. Erst jeder Muskel auf 4 [Pel25], dann der Schwerpunkt bis in sein Band (5.9: Muskeln nach Priorität), dann reihum je Muskel ein Schritt
    (große zuerst), damit die Zeit nicht an die ersten geht; auf 4 der zuerst, dem am meisten fehlt. Je Stufe erst nur Sätze und Supersätze, dann auch eine weitere Übung (kostet mehr Zeit). */
+const genGew = G => /^(waden|schulter_hinten)$/.test(G) ? 0.5 : 1;   // auf 4: hintere Schulter und Waden halb (wie im Ausgleich), sonst nahmen sie der seitlichen Schulter den Platz
 const genRunden = (units, c, reihe, ziel, fehlt) => [false, true].forEach(dazu => { for (let r = 0; r < 80; r++) {
-  let weiter = false; const l = fehlt ? reihe.slice().sort((a, b) => (ziel(b) - genWoche(units, b)) - (ziel(a) - genWoche(units, a))) : reihe;
+  let weiter = false; const l = fehlt ? reihe.slice().sort((a, b) => genGew(b) * (ziel(b) - genWoche(units, b)) - genGew(a) * (ziel(a) - genWoche(units, a))) : reihe;
   l.forEach(G => { if (genWoche(units, G) < ziel(G) - 1e-9 && genSchritt(units, c, G, dazu)) weiter = true; }); if (!weiter) break; } });
 function genAuf(units, c, bd) {
   const alle = GEN_REIHE.filter(G => bd[G]);
-  genRunden(units, c, alle, G => Math.min(4, bd[G][0]), true);
+  genRunden(units, c, alle, G => Math.min(genUnten(G, c.fm, c.g.z === 'k', 3), bd[G][0]), true);
   genRunden(units, c, alle.filter(G => c.fm.has(G)), G => bd[G][0]);
   genRunden(units, c, alle, G => bd[G][0]);
 }
 function genFuellen(units, c, bd) {
-  const alle = GEN_REIHE.filter(G => bd[G]);
   genAuf(units, c, bd);
   genAusgleich(units, c, bd);
-  /* Schwerpunkt sichtbar vorn: mindestens 2 über der Mitte der übrigen (Kraft: die Hauptübungen heben die übrigen weit ins Band), höchstens bis ans obere Ende seines Bands */
-  const mitte = () => { const l = alle.filter(G => !c.fm.has(G)).map(G => genWoche(units, G)).sort((a, b) => a - b); return l.length ? (l[(l.length - 1) >> 1] + l[l.length >> 1]) / 2 : 0; };
-  genRunden(units, c, alle.filter(G => c.fm.has(G) && G !== 'bauch'), G => Math.min(bd[G][1], Math.max(bd[G][0], mitte() + 2)));
+  genVorn(units, c, bd);
 }
+/* Schwerpunkt sichtbar vorn: mindestens 2 über der Mitte der übrigen (Kraft: die Hauptübungen heben die übrigen weit ins Band), höchstens bis ans obere Ende seines Bands */
+const genVorn = (units, c, bd) => genRunden(units, c, GEN_REIHE.filter(G => bd[G] && c.fm.has(G)), G => Math.min(bd[G][1], Math.max(bd[G][0], genMitte(units, bd, c.fm) + 2)));
+const genMitte = (units, bd, fm) => { const l = Object.keys(bd).filter(G => !fm.has(G)).map(G => genWoche(units, G)).sort((a, b) => a - b); return l.length ? (l[(l.length - 1) >> 1] + l[l.length >> 1]) / 2 : 0; };
 /* Ausgleich (Abnahme P4): Reicht die Zeit nicht für alle, war sie oft an Muskeln vergeben, die schon gut versorgt sind (3 × 45 min: Gesäß 12, seitliche Schulter 2). Darum je Versuch
    ein Satz oder eine Übung weniger (Hauptübung nur einen Satz, nichts für den Schwerpunkt, nicht das letzte Beinbeugen, nicht die letzte Zugübung einer Einheit, die drückt, und keine Grundübung,
    deren Muster die Woche oder deren Bereich (Beine, Drücken, Ziehen) die Einheit sonst nicht mehr hätte: Isolation kostet weniger Zeit und hätte die Grundübungen sonst verdrängt),
-   dann wie oben auffüllen. Behalten wird der beste Versuch, wenn er den Mangel senkt: erst der Schwerpunkt unter seinem Band, dann unter 4 Sätzen [Pel25] (hintere Schulter, Waden
-   halb gewichtet), dann große Muskeln unter ihrem Band, dann alle unter ihrem Band. Gleiche Eingaben, gleicher Plan: Versuche in fester Reihenfolge, bei Gleichstand der erste. */
+   dann wie oben auffüllen. Behalten wird der beste Versuch, wenn er den Mangel senkt: erst unter 4 Sätzen [Pel25] (hintere Schulter, Waden halb gewichtet), dann der Schwerpunkt
+   unter seinem Band oder nicht 2 über der Mitte der übrigen (die Mitte je Runde fest, sonst senkte ein Versuch lieber die übrigen), dann große Muskeln unter ihrem Band, dann alle
+   unter ihrem Band (Abnahme P4, Runde 2: mit dem Schwerpunkt zuerst fiel die seitliche Schulter bei zwei Schwerpunkten unter 4). Gleiche Eingaben, gleicher Plan: Versuche in
+   fester Reihenfolge, bei Gleichstand der erste. */
 const GEN_GROSS_M = ['brust', 'ruecken', 'quadrizeps', 'beinbeuger', 'gesaess'];
 const genRegion = it => { const m = it.k ? it.k.mu : ''; return /^(kniebeuge|hueftbeuge|ausfallschritt)$/.test(m) ? 'b' : /^druecken/.test(m) ? 'd' : /^ziehen/.test(m) ? 'z' : m; };
-function genMangel(units, bd, fm) {
+/* Untergrenze je Muskel [Pel25]: 4; Kraft (kr): die Zeit gehört den Hauptübungen, Waden und hintere Schulter ohne, Bizeps und Trizeps (über Bank, Schulterdrücken und Rudern halb
+   dabei) 3 (wie tests/generator.js; Abnahme P4, Runde 2: Kraft 2 × 75 mit Schwerpunkt Bauch blieb bei 3). wh: Waden und hintere Schulter sonst (beim ersten Auffüllen 3: eine Übung
+   statt zwei, im Ausgleich 4, halb gewichtet). Ein Schwerpunkt hat immer 4. zf: Ziel je Schwerpunkt (unteres Ende, mindestens 2 über der Mitte der übrigen), je Runde fest. */
+const genUnten = (G, fm, kr, wh) => fm.has(G) ? 4 : /^(waden|schulter_hinten)$/.test(G) ? (kr ? 0 : wh) : kr && /^(bizeps|trizeps)$/.test(G) ? 3 : 4;
+function genMangel(units, bd, fm, zf, kr) {
   const o = [0, 0, 0, 0];
   for (const G in bd) { const v = genWoche(units, G), u = bd[G][0];
-    if (fm.has(G)) o[0] += Math.max(0, u - v);
-    o[1] += (/^(waden|schulter_hinten)$/.test(G) ? 0.5 : 1) * Math.max(0, Math.min(4, u) - v); if (GEN_GROSS_M.indexOf(G) >= 0) o[2] += Math.max(0, u - v); o[3] += Math.max(0, u - v); }
+    o[0] += genGew(G) * Math.max(0, Math.min(genUnten(G, fm, kr, 4), u) - v);
+    if (fm.has(G)) o[1] += Math.max(0, (zf ? zf[G] : u) - v); if (GEN_GROSS_M.indexOf(G) >= 0) o[2] += Math.max(0, u - v); o[3] += Math.max(0, u - v); }
   return o;
 }
 const genStand = (units, c) => ({ l: units.map(u => u.items.map(it => [it, it.sets, it.su || 0])), n: Object.assign({}, c.n), mu: Object.keys(c.mu).reduce((o, k) => (o[k] = new Set(c.mu[k]), o), {}) });
@@ -7386,14 +7400,16 @@ function genAusgleich(units, c, bd) {
   const besser = (a, b) => genCmp(a.map(x => Math.round(x * 2)), b.map(x => Math.round(x * 2))) < 0;
   const zahl = mu => units.reduce((n, u) => n + u.items.filter(y => y.k && genMuster(y.k) === mu).length, 0);
   for (let runde = 0; runde < 12; runde++) {
-    const vor = genMangel(units, bd, c.fm); if (!vor.some(x => x)) return;
+    const mi = genMitte(units, bd, c.fm), zf = {}; c.fm.forEach(G => { if (bd[G]) zf[G] = Math.min(bd[G][1], Math.max(bd[G][0], mi + 2)); });
+    const vor = genMangel(units, bd, c.fm, zf, c.g.z === 'k'); if (!vor.some(x => x)) return;
     const basis = genStand(units, c), boden = units.map(u => Math.min(3, u.items.length)), wege = [];
     units.forEach((u, ui) => u.items.forEach((it, ii) => {
-      if (!it.k || Object.keys(it.ga).some(G => c.fm.has(G))) return;
+      if (!it.k) return;
       if (it.sets > 2) wege.push([ui, ii, 1]);
-      if (it.haupt) return;
+      /* eine Übung für den Schwerpunkt nur, wenn er auch ohne sie 2 über der Mitte der übrigen bleibt (sonst nahm der Ausgleich dem Bauch seine Übungen) */
+      if (it.haupt || Object.keys(it.ga).some(G => c.fm.has(G) && it.ga[G] >= 1 && genWoche(units, G) - it.sets * it.ga[G] < genMitte(units, bd, c.fm) + 2 - 1e-9)) return;
       const mu = genMuster(it.k); if (genZugLetzt(u, it) || ((mu === 'isolation_beinbeuger' || genVerbund(it)) && zahl(mu) <= 1)) return;
-      if (genVerbund(it) && !u.items.some(y => y !== it && genVerbund(y) && genRegion(y) === genRegion(it))) return;   // Bau der Einheit bleibt: Beine, Drücken, Ziehen je mit einer Grundübung
+      if (genGeruest(u, it) || (genVerbund(it) && !u.items.some(y => y !== it && genVerbund(y) && genRegion(y) === genRegion(it)))) return;   // Bau der Einheit bleibt (Gerüst; Beine, Drücken, Ziehen je mit einer Grundübung)
       wege.push([ui, ii, 0]);
     }));
     let best = null, bestM = vor;
@@ -7402,7 +7418,7 @@ function genAusgleich(units, c, bd) {
       const u = units[w[0]], it = u.items[w[1]];
       if (w[2]) it.sets--; else genRaus(u, w[1], c);
       genAuf(units, c, bd);
-      const nach = genMangel(units, bd, c.fm);
+      const nach = genMangel(units, bd, c.fm, zf, c.g.z === 'k');
       if (besser(nach, bestM) && units.every((x, i) => x.items.length >= boden[i])) { bestM = nach; best = genStand(units, c); }
     });
     genZurueck(units, c, best || basis);
@@ -7428,8 +7444,10 @@ function genSchritt(units, c, G, dazu) {
 const GEN_KLEIN = ['schulter_seite', 'schulter_hinten', 'bizeps', 'trizeps'];   // Waden nur an Bein- und Ganzkörpertagen
 function genDazu(units, c, G) {
   const slot = GEN_DAZU[G], m = c.g.m + 1e-9; if (!slot) return false;
-  const eig = u => !GEN_WIRT[GEN_ART(u.typ)] || GEN_WIRT[GEN_ART(u.typ)].indexOf(G) >= 0;   // passende Einheit; Schwerpunkt und kleine Muskeln zur Not in jede (Face Pulls am Beintag)
-  const l = units.map((u, ui) => ({ u, ui })).filter(x => (eig(x.u) || c.fm.has(G) || GEN_KLEIN.indexOf(G) >= 0) && x.u.items.length < 9).sort((a, b) => (eig(a.u) ? 0 : 1) - (eig(b.u) ? 0 : 1) || genEinheit(a.u, G) - genEinheit(b.u, G) || a.ui - b.ui);
+  /* passende Einheit; Schwerpunkt und kleine Muskeln zur Not in jede (Face Pulls am Beintag), dort aber nur eine (Abnahme P4, Runde 2: mit Schwerpunkt Schultern standen vier
+     Schulterübungen am Beintag) */
+  const eig = u => !GEN_WIRT[GEN_ART(u.typ)] || GEN_WIRT[GEN_ART(u.typ)].indexOf(G) >= 0, fremd = u => u.items.some(y => y.k && genFremd(y, u));
+  const l = units.map((u, ui) => ({ u, ui })).filter(x => (eig(x.u) || ((c.fm.has(G) || GEN_KLEIN.indexOf(G) >= 0) && !fremd(x.u))) && x.u.items.length < 9).sort((a, b) => (eig(a.u) ? 0 : 1) - (eig(b.u) ? 0 : 1) || genEinheit(a.u, G) - genEinheit(b.u, G) || a.ui - b.ui);
   for (const x of l) {
     const w = genWahl(slot, c, x.u); if (!w) continue;
     const it = genItem(w, 2); if (!genCap(x.u, it, 2)) continue;
@@ -7449,17 +7467,20 @@ function genUeber(units, c, bd) {
     if (!it.k || it.haupt || u.items.length <= 3 || c.fm.has(genGruppe(it.k.m[0]))) continue;
     const gs = Object.keys(it.ga).filter(G => bd[G]), ohne = G => genWoche(units, G) - it.sets * it.ga[G];
     if (!genVerbund(it)) { if (gs.length && gs.every(G => ohne(G) >= bd[G][1] - 1e-9)) genRaus(u, i, c); continue; }
-    if (genZugLetzt(u, it) || (genMuster(it.k) === 'hb' && zahl('hb') <= 1) || Object.keys(it.ga).some(G => c.fm.has(G))) continue;
+    if (genZugLetzt(u, it) || genGeruest(u, it) || (genMuster(it.k) === 'hb' && zahl('hb') <= 1) || Object.keys(it.ga).some(G => c.fm.has(G))) continue;
     if (gs.some(G => it.ga[G] >= 1 && genWoche(units, G) > bd[G][1] + 1e-9) && gs.every(G => ohne(G) >= bd[G][it.ga[G] >= 1 ? 1 : 0] - 1e-9)) genRaus(u, i, c); } });
 }
 function genPlan(g) {
   const c = genCtx(g), sp = genSplit(g), bd = genBaender(g), units = sp.l.map(e => ({ typ: e.typ, n: e.n, items: [] }));
-  /* Bauch zählt ohne Schwerpunkt nicht im Band: in kurzen Einheiten (unter 60 min) bleibt die Zeit für die Muskeln im Band */
-  units.forEach(u => GEN_EH[u.typ].forEach(slot => { if (slot === 'r' && g.m < 60 && !c.fm.has('bauch')) return; const w = genWahl(slot, c, u); if (w) { genNimm(c, w); u.items.push(genItem(w, w.haupt ? 3 : 2)); } }));
+  /* Bauch zählt ohne Schwerpunkt nicht im Band: in kurzen Einheiten (unter 60 min) bleibt die Zeit für die Muskeln im Band. Als Schwerpunkt hat jede Einheit einen Platz für ihn
+     (Abnahme P4, Runde 2: Ganzkörper hat keinen, die Einheiten waren voll, bevor er an der Reihe war) */
+  units.forEach(u => GEN_EH[u.typ].concat(c.fm.has('bauch') && GEN_EH[u.typ].indexOf('r') < 0 ? ['r'] : []).forEach(slot => { if (slot === 'r' && g.m < 60 && !c.fm.has('bauch')) return; const w = genWahl(slot, c, u); if (w) { genNimm(c, w); u.items.push(genItem(w, w.haupt ? 3 : 2)); } }));
   units.forEach(u => genOrdnen(u, c));
   units.forEach(u => genKuerzen(u, units, c, bd));
   genFuellen(units, c, bd);
   genUeber(units, c, bd);
+  /* was über dem Band wegfiel, gibt Zeit frei: noch einmal auffüllen (Abnahme P4, Runde 2: Kraft 4 × 60 mit Schwerpunkt Schultern, Oberkörper ≈ 50 min, Schulter 9 bei Mitte 10) */
+  genAuf(units, c, bd); genVorn(units, c, bd);
   return { g, c, bd, units, name: sp.n, kurz: g.e === 'a' && g.t > 4 };
 }
 /* Vorwahl ohne frühere Antworten: Tage = Einheiten je Woche der letzten 8 Wochen (seit seiner ersten Einheit, wenn das kürzer ist), sonst 3; Minuten = Mitte seiner Dauer (ab 10 min),

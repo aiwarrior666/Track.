@@ -28,11 +28,11 @@ const GROSS = ['Brust', 'Rücken', 'Quadrizeps', 'Beinbeuger', 'Gesäß'];
 /* Bauplan, Abnahme 1: diese im Band oder mindestens 4, wenn die Zeit kürzt (hintere Schulter und Waden nicht dabei) */
 const STRENG = ['Brust', 'Rücken', 'Seitliche Schulter', 'Quadrizeps', 'Beinbeuger', 'Gesäß', 'Bizeps', 'Trizeps'];
 const FOKUS = { brust: ['Brust'], ruecken: ['Rücken'], schultern: ['Seitliche Schulter', 'Hintere Schulter'], arme: ['Bizeps', 'Trizeps'], beine: ['Quadrizeps', 'Beinbeuger'], gesaess: ['Gesäß'], bauch: ['Bauch'] };
-/* Zielband harte Sätze je Woche (wissenschaft.md 4.4), Schwerpunkt +4 (höchstens 20, Erfahren 25), Bauch nur als Schwerpunkt */
+/* Zielband harte Sätze je Woche (wissenschaft.md 4.4), Schwerpunkt +4 (höchstens 20, Erfahren 25), Bauch nur als Schwerpunkt (dann auch +4, Abnahme P4 Runde 2) */
 function baender(g) {
   const B = g.z === 'f' ? { a: [4, 8], f: [6, 10], e: [6, 10] }[g.e] : g.z === 'm' ? { a: [8, 12], f: [10, 16], e: [12, 20] }[g.e] : [4, 10], top = g.e === 'e' ? 25 : 20;
   const fm = new Set([].concat(...(g.f || []).map(f => FOKUS[f]))), out = {};
-  GR.forEach(([n]) => { if (n === 'Bauch' && !fm.has(n)) return; out[n] = fm.has(n) && n !== 'Bauch' ? [Math.min(B[0] + 4, top), Math.min(B[1] + 4, top)] : B.slice(); });
+  GR.forEach(([n]) => { if (n === 'Bauch' && !fm.has(n)) return; out[n] = fm.has(n) ? [Math.min(B[0] + 4, top), Math.min(B[1] + 4, top)] : B.slice(); });
   return { out, fm };
 }
 const anteil = (k, ms) => Math.max(0, ...ms.map(m => k.m.indexOf(m) >= 0 ? 1 : k.m2.indexOf(m) >= 0 ? 0.5 : 0));
@@ -55,6 +55,15 @@ function pruefePlan(g, v) {
     if (ks.some(k => !k)) { f.push(u.n + ': nicht im Katalog ' + u.items.filter(it => !KAT[it.n]).map(it => it.n)); return; }
     /* Wer drückt, zieht auch (Ganzkörper und Oberkörper; Abnahme P4: Kraft mit 30 min hatte kein Ziehen) */
     if (/^(Ganzkörper|Oberkörper)/.test(u.n) && !ks.some(k => /^ziehen/.test(k.mu))) f.push(u.n + ': keine Zugübung');
+    /* Gerüst (Abnahme P4, Runde 2): Unterkörper mit Kniebeuge oder Ausfallschritt und Hüftbeuge, Ganzkörper mit Beinen und Drücken, Oberkörper und Drücken mit Drücken;
+       höchstens eine Isolation für fremde Muskeln je Einheit (mit Schwerpunkt Schultern standen vier Schulterübungen am Beintag, ohne Kniebeuge) */
+    const vb = k => k.art === 'verbund', bein = k => vb(k) && /^(kniebeuge|ausfallschritt|hueftbeuge)$/.test(k.mu);
+    if (/^(Unterkörper|Beine)/.test(u.n) && (!ks.some(k => vb(k) && /^(kniebeuge|ausfallschritt)$/.test(k.mu)) || !ks.some(k => vb(k) && k.mu === 'hueftbeuge'))) f.push(u.n + ': ohne Kniebeuge oder Hüftbeuge');
+    if (/^Ganzkörper/.test(u.n) && !ks.some(bein)) f.push(u.n + ': ohne Beine');
+    if (/^(Ganzkörper|Oberkörper|Drücken)/.test(u.n) && !ks.some(k => vb(k) && /^druecken/.test(k.mu))) f.push(u.n + ': ohne Drücken');
+    const OBEN = ['brust', 'lat', 'ruecken_oben', 'schulter_seite', 'schulter_hinten', 'schulter_vorne', 'bizeps', 'trizeps'];
+    const fremd = ks.filter(k => !vb(k) && (/^(Unterkörper|Beine)/.test(u.n) ? OBEN.indexOf(k.m[0]) >= 0 : /^(Oberkörper|Drücken|Ziehen)/.test(u.n) && OBEN.indexOf(k.m[0]) < 0 && k.m[0] !== 'bauch'));
+    if (fremd.length > 1) f.push(u.n + ': fremd ' + fremd.map(k => k.n).join(', '));
     if (new Set(u.items.map(it => it.n)).size !== u.items.length) f.push(u.n + ': doppelt');
     u.items.forEach(it => { woche[it.n] = (woche[it.n] || 0) + 1; });
     /* Ort */
@@ -99,11 +108,11 @@ function pruefePlan(g, v) {
     const kr = g.z === 'k' && !fm.has(n), unten = t * g.m < 135 ? (GROSS.indexOf(n) >= 0 ? 1 : 0) : kr && STRENG.indexOf(n) < 0 ? 0 : Math.min(4, bd[n][0]) - (STRENG.indexOf(n) >= 0 && !(kr && /^(Bizeps|Trizeps)$/.test(n)) ? 0 : 1);
     if (ist[n] < unten - 1e-9) f.push(n + ' ' + ist[n] + ' unter ' + unten);
     if (!fm.has(n) && ist[n] > bd[n][1] + 4 + 1e-9) f.push(n + ' ' + ist[n] + ' weit über ' + bd[n][1]);
-    if (fm.has(n) && n !== 'Bauch' && ist[n] < bd[n][0] - 1e-9) f.push('Schwerpunkt ' + n + ' ' + ist[n] + ' unter ' + bd[n][0]);
+    if (fm.has(n) && ist[n] < bd[n][0] - 1e-9) f.push('Schwerpunkt ' + n + ' ' + ist[n] + ' unter ' + bd[n][0]);
   });
   /* Schwerpunkt mindestens 2 über den übrigen (deren Mitte) */
   const rest = Object.keys(bd).filter(n => !fm.has(n)).map(n => ist[n]).sort((a, b) => a - b), mitte = rest.length ? (rest[(rest.length - 1) >> 1] + rest[rest.length >> 1]) / 2 : 0;
-  fm.forEach(n => { if (n !== 'Bauch' && ist[n] < mitte + 2 - 1e-9) f.push('Schwerpunkt ' + n + ' ' + ist[n] + ' nicht 2 über ' + mitte); });
+  fm.forEach(n => { if (ist[n] < mitte + 2 - 1e-9) f.push('Schwerpunkt ' + n + ' ' + ist[n] + ' nicht 2 über ' + mitte); });
   /* Kraft im Studio: Kniebeuge, Bankdrücken und Kreuzheben (oder Rumänisches) je 2 × die Woche als Hauptübung (3–6); unter gut zwei Stunden die Woche je 1–2 × (dafür ein Zug je Tag) */
   if (g.z === 'k' && g.o === 's') {
     const n = name => v.units.reduce((s, u) => s + u.items.filter(it => it.n === name && it.von === 3).length, 0), l = [n('Kniebeuge'), n('Bankdrücken'), n('Kreuzheben') + n('Rumänisches Kreuzheben')];
@@ -168,15 +177,20 @@ lauf(async () => {
     { t: 4, m: 75, z: 'm', e: 'e', o: 'h', f: ['beine', 'bauch'] }, { t: 2, m: 90, z: 'k', e: 'a', o: 's' }, { t: 5, m: 45, z: 'k', e: 'e', o: 'h' }, { t: 3, m: 75, z: 'm', e: 'e', o: 's', f: ['gesaess'] },
     /* Abnahme P4, Runde 1: Kraft mit 30 min, 3 × 45 und 5 × 30 (seitliche Schulter unter 4), Schwerpunkt Schultern (Brust unter dem Band), weit über dem Band (Kraft, Fit) */
     { t: 2, m: 30, z: 'k', e: 'f', o: 's' }, { t: 5, m: 30, z: 'k', e: 'f', o: 's' }, { t: 3, m: 45, z: 'm', e: 'a', o: 's' }, { t: 5, m: 30, z: 'm', e: 'f', o: 'h' }, { t: 4, m: 60, z: 'm', e: 'f', o: 's', f: ['schultern'] },
-    { t: 3, m: 60, z: 'k', e: 'a', o: 's' }, { t: 6, m: 60, z: 'k', e: 'f', o: 's' }, { t: 3, m: 60, z: 'f', e: 'a', o: 'h' }];
+    { t: 3, m: 60, z: 'k', e: 'a', o: 's' }, { t: 6, m: 60, z: 'k', e: 'f', o: 's' }, { t: 3, m: 60, z: 'f', e: 'a', o: 'h' },
+    /* Runde 2: Schwerpunkt Schultern (Beintag ohne Kniebeuge, vier Schulterübungen), Bauch (Kraft 3 bei 4–10), Beine und Arme an der Grenze (seitliche Schulter 1,5),
+       kurze Einheiten (Ganzkörper ohne Beine, Beintag mit zwei Wadenübungen). knapp: Zeit reicht nicht für das ganze Band des Schwerpunkts (Ziel des Bauplans ist „2 über
+       den übrigen“, das Band nur, wenn Zeit bleibt); bei gut 2 Stunden die Woche mit zwei Schwerpunkten auch das nicht, dann zählen Gerüst und Untergrenzen. */
+    { t: 3, m: 60, z: 'm', e: 'f', o: 's', f: ['schultern'], knapp: 1 }, { t: 4, m: 45, z: 'm', e: 'f', o: 's', f: ['schultern'], knapp: 1 }, { t: 2, m: 75, z: 'k', e: 'f', o: 's', f: ['bauch'] },
+    { t: 3, m: 45, z: 'k', e: 'f', o: 's', f: ['beine', 'arme'], knapp: 1 }, { t: 3, m: 30, z: 'm', e: 'a', o: 'h' }, { t: 4, m: 30, z: 'f', e: 'a', o: 's' }];
   const fehlerK = [];
   let v4 = null;
   for (const g of KOMB) {
     await waehle(g); await p.click('#g-los'); await p.waitForTimeout(60);
-    const v = await vorschau(), f = pruefePlan(g, v);
+    const v = await vorschau(), f = pruefePlan(g, v).filter(x => !g.knapp || !(/^Schwerpunkt .* unter \d/.test(x) || (g.t * g.m <= 135 && /nicht 2 über/.test(x))));
     if (f.length) fehlerK.push(JSON.stringify(g) + ': ' + f.slice(0, 6).join(' · '));
     if (g.t === 4 && g.m === 60 && g.z === 'm' && !g.f) v4 = v;
-    if (g.t === 4 && g.f && g.f[0] === 'schultern') { const b = v.mus.find(x => x[0] === 'Brust'); if (!b || b[1] < 10) fehlerK.push(JSON.stringify(g) + ': Brust ' + (b && b[1]) + ' unter dem Band 10–16'); }
+    if (g.t === 4 && g.m === 60 && g.f && g.f[0] === 'schultern') { const b = v.mus.find(x => x[0] === 'Brust'); if (!b || b[1] < 10) fehlerK.push(JSON.stringify(g) + ': Brust ' + (b && b[1]) + ' unter dem Band 10–16'); }
     if (g.t === 2 && g.m === 30) { const d = v.units.map(u => u.min); if (d.some(x => x > 30)) fehlerK.push(JSON.stringify(g) + ': ≈ ' + d.join('/') + ' min'); }
     /* Zwei Supersätze hintereinander: je Paar steht unter der ersten „Supersatz mit …“ die zweite */
     v.units.forEach(u => u.items.forEach((it, i) => { if (it.su && (!u.items[i + 1] || it.mit !== 'Supersatz mit ' + u.items[i + 1].n || (i > 0 && u.items[i - 1].su))) fehlerK.push(JSON.stringify(g) + ': ' + u.n + ' Supersatz ' + it.mit); }));
