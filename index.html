@@ -276,12 +276,15 @@ dialog{overscroll-behavior:contain}
 .uw-such svg{position:absolute;left:14px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--muted);pointer-events:none}
 .uw-such input{padding-left:40px}
 .uw-fz{display:flex;align-items:center;gap:2px;margin-right:-6px}
-.uw-f{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* Beide Chip-Reihen gleich (Runde 2): links und rechts weich ausgeblendet, am Ende ein Abstand so breit wie die Blende (der letzte Chip steht dann ganz im Bild);
+   --uw-cut rückt den rechten Rand ein, bis dort ein Chip angeschnitten steht (uwRand), sonst sieht man nicht, dass Arme bis Bauch folgen */
+.uw-f{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:-15px;padding-left:15px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 24px),transparent)}
 .uw-f::-webkit-scrollbar{display:none}
+.uw-f::after{content:"";flex:none;width:18px}
 .uw-f[hidden]{display:none}
 .uw-f .chip{flex:none}
-.uw-fz .uw-f{flex:1;min-width:0;margin-left:-15px;padding-left:15px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 20px),transparent)}
-#uw-g{margin:0 -15px;padding:0 15px}
+.uw-fz .uw-f{flex:1;min-width:0;margin-right:var(--uw-cut,0px)}
+#uw-g{margin-right:calc(var(--uw-cut,0px) - 15px)}
 .uw-gb{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 8px;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--muted)}
 .uw-gb svg{width:11px;height:11px;transition:transform .2s}
 .uw-gb[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -4355,8 +4358,23 @@ function uebungAnlegen(name, kat) {
   if (da) return da.id;
   const id = newId(), x = { n: name };
   if (kat) { x.c = kat.id; if (GRUPPEN.some(g => g[0] === kat.g)) x.g = kat.g; if (kat.bw) x.bw = 1; if (kat.s >= 0.25) x.st = kat.s; }
-  kdoc.patch({ ex: { [id]: x } });
+  kdoc.patch({ ex: { [id]: x } }); uwNeu.add(id);
   return id;
+}
+/* Runde 2: Was „Übung wählen“ in dieser Sitzung neu anlegt (aus dem Katalog genügt ein Tipp), merkt sich uwNeu, bis es gebraucht wird. Geht das Blatt Plan, Einheit oder
+   Training zu, fällt jede davon wieder weg, die nirgends steht (verworfen oder wieder entfernt); sonst bliebe nach einem Tipp beim Stöbern für immer eine nie trainierte Übung
+   unter „Deine Übungen“. Steht sie in einem Plan oder einer gespeicherten Einheit, gehört sie ab dann zu seinen Übungen; das laufende Training und offene Blätter halten sie,
+   bis sie zu sind. Läuft beim Schließen synchron (closeK, closeP, closeL), damit „Gelöscht · Rückgängig“ beides zurückholt. Was er schon hatte, fasst das nie an. */
+const uwNeu = new Set();
+function uwAufraeumen() {
+  if (!uwNeu.size) return;
+  const fest = new Set(), halt = new Set(), offen = d => d.open && !d.classList.contains('zu');
+  Object.values(K.plans || {}).forEach(pl => { if (pl && pl.items) pl.items.forEach(it => fest.add(it.id)); });
+  Object.values(K.log || {}).forEach(day => { if (day) for (const id in day) if (day[id] && day[id].length) fest.add(id); });
+  [Lw && Lw.items, K.live && K.live.items, pS && offen(pdlg) && pS.items, kS && offen(kdlg) && kS.items].forEach(l => { if (l) l.forEach(it => halt.add(it.id)); });
+  const q = { ex: {} }; let weg = 0;
+  uwNeu.forEach(id => { if (fest.has(id) || !K.ex[id]) uwNeu.delete(id); else if (!halt.has(id)) { q.ex[id] = null; uwNeu.delete(id); weg++; } });
+  if (weg) kdoc.patch(q);
 }
 function normK(o) {
   const out = { ex: {}, log: {} };
@@ -5425,14 +5443,35 @@ function openUW(o) {
   uw = Object.assign({ titel: 'Übung wählen', used: [], q: '', mus: '', ger: '', gerAuf: false, mehr: false, lz }, o);
   $('#uw-title').textContent = uw.titel; $('#uw-q').value = '';
   paintUWF(); paintUW();
-  openDlg(uwdlg); uwdlg.scrollTop = 0;
+  openDlg(uwdlg); uwdlg.scrollTop = 0; uwRand(true);
   fokus($('#uw-q'));   // sofort, sonst bleibt die Tastatur des iPhones zu
 }
+/* Chip-Reihen (Runde 2): Bei 390 px endete die Muskelreihe genau zwischen „Schultern“ und „Arme“, nichts verriet die übrigen vier. Darum rückt der rechte Rand ein (--uw-cut),
+   bis er einen Chip schneidet; ein schon angeschnittener Rand bleibt stehen, sonst spränge er bei jedem Tipp (der gewählte Chip ist fett und etwas breiter). Der gewählte Chip
+   rollt danach ganz ins Bild, auch nach „Alle n ›“ unter Bauch. Maße aus dem Layout (offset…), nicht vom Bildschirm: Das Blatt öffnet mit scale. */
+const UW_BLENDE = 24;   // Breite der Blende rechts, wie im CSS
+function uwRand(sofort, reihen) {
+  if (!uw || !uwdlg.open) return;
+  (reihen || [$('#uw-f'), $('#uw-g')]).forEach(f => {
+    const cs = [...f.children]; if (f.hidden || !cs.length) return;
+    if (sofort) f.scrollLeft = 0;   // frisch gezeigt: vom Anfang her
+    const schnitt = W => cs.some(c => c.offsetLeft <= W - UW_BLENDE - 12 && c.offsetLeft + c.offsetWidth >= W + 8);
+    if (sofort || !schnitt(f.clientWidth)) {
+      f.style.removeProperty('--uw-cut'); const W = f.clientWidth;
+      if (f.scrollWidth > W + 1 && !schnitt(W)) { const c = cs.filter(x => x.offsetLeft <= W - UW_BLENDE - 12).pop(); if (c) f.style.setProperty('--uw-cut', Math.max(0, W - (c.offsetLeft + c.offsetWidth - 14)) + 'px'); }
+    }
+    const a = f.querySelector('[aria-pressed="true"]'); if (!a) return;
+    const s = f.scrollLeft, l = a.offsetLeft - 15, r = a.offsetLeft + a.offsetWidth - (f.clientWidth - UW_BLENDE), ziel = l < s ? l : r > s ? r : s;
+    if (ziel !== s) f.scrollTo({ left: Math.max(0, ziel), behavior: sofort || ruhig() ? 'auto' : 'smooth' });
+  });
+}
+let uwBreite = innerWidth; addEventListener('resize', () => { if (innerWidth !== uwBreite) { uwBreite = innerWidth; uwRand(true); } });   // nur bei neuer Breite: Die Tastatur ändert die Höhe, dabei bleibt die Reihe, wo er sie hingerollt hat
 function paintUWF() {
   $('#uw-f').innerHTML = UW_MUS.map(g => '<button type="button" class="chip" data-uw="mus" data-v="' + g[0] + '" aria-pressed="' + (uw.mus === g[0]) + '">' + g[1] + '</button>').join('');
   const gb = $('#uw-gb'); gb.firstChild.textContent = uw.ger ? GERAET[uw.ger] : 'Gerät'; gb.setAttribute('aria-expanded', uw.gerAuf); gb.classList.toggle('an', !!uw.ger);
   const gz = $('#uw-g'); gz.hidden = !uw.gerAuf;
   gz.innerHTML = uw.gerAuf ? UW_GER.map(g => '<button type="button" class="chip" data-uw="ger" data-v="' + g + '" aria-pressed="' + (uw.ger === g) + '">' + GERAET[g] + '</button>').join('') : '';
+  uwRand();
 }
 function paintUW() {
   const KK = katalog(), w = suchWorte(uw.q), passt = q => suchPasst(w, q), roh = uw.q.trim(), rohK = roh.toLowerCase(), filter = !!(uw.mus || uw.ger);
@@ -5502,7 +5541,7 @@ uwdlg.addEventListener('click', e => {
   else if (a === 'neu') uwFertig(uebungAnlegen(uw.q));
   else if (a === 'ohne') { const f = uw.dannKat; closeDlg(uwdlg); if (f) f(null); }
 });
-$('#uw-gb').addEventListener('click', () => { if (!uw) return; uw.gerAuf = !uw.gerAuf; paintUWF(); });
+$('#uw-gb').addEventListener('click', () => { if (!uw) return; uw.gerAuf = !uw.gerAuf; paintUWF(); if (uw.gerAuf) uwRand(true, [$('#uw-g')]); });   // die Gerätreihe öffnet jedes Mal vom Anfang her
 $('#uw-close').addEventListener('click', () => closeDlg(uwdlg));
 $('#uw-q').addEventListener('input', () => { if (!uw) return; uw.q = $('#uw-q').value; uw.mehr = false; paintUW(); uwdlg.scrollTop = 0; });
 /* Enter: genau dieser Name steht in der Liste → übernehmen; sonst geht nur die Tastatur zu (aus „bank“ wird keine neue Übung) */
@@ -5556,7 +5595,8 @@ function openK(date) {
   openDlg(kdlg);
   kdlg.scrollTop = 0;
 }
-function closeK() { closeDlg(kdlg); }
+function closeK() { closeDlg(kdlg); uwAufraeumen(); }
+kdlg.addEventListener('close', uwAufraeumen);   // auch mit Escape oder close() von außen
 $('#ks-close').addEventListener('click', () => daneben(kdlg, kS, kStand, '#k-err', closeK));
 /* Ungespeichertes (v117, seine Meldung vom 25.11.: Dauer in „Einheit ändern“ eingetippt, „Blatt geht zu, nichts geändert“): Die Zahlentastatur des iPhones hat keine Taste zum Schließen.
    Wer sie loswerden will, tippt neben das Blatt oder zieht nach unten, und das schloss das ganze Blatt samt Eingabe. In den langen Blättern (Einheit ändern, Plan bearbeiten) schließt ein Tipp
@@ -5785,7 +5825,7 @@ $('#xform').addEventListener('submit', e => e.preventDefault());
    Katalog: c = Kennung des Eintrags, '_' = ausdrücklich keiner (sonst fände der Name ihn wieder). Nicht im laufenden Training (v209: dort nur Schritt über „…“). */
 const ubdlg = $('#ubsheet');
 let ub = null;
-const ubStand = () => JSON.stringify([$('#ub-name').value, ub.g, ub.wdh, ub.st, ub.bw, ub.kNeu ? (ub.k ? ub.k.id : '_') : '']);
+const ubStand = () => JSON.stringify([$('#ub-name').value, ub.g, ub.wdh, ub.st, ub.bw, ub.k ? ub.k.id : '']);   // der gezeigte Eintrag: zurück beim alten heißt unverändert
 function openUB(id) {
   const x = K.ex[id]; if (!x) return;
   ub = { id, g: exGruppe(x), g0: exGruppe(x), gT: false, wdh: x.z ? exVon(id) * 100 + exBis(id) : 0, st: x.st || 0, bw: !!x.bw, satz: kHist(id).length > 0, k: exKat(id), kNeu: false, arm: false };
@@ -5813,6 +5853,7 @@ ubdlg.addEventListener('click', e => {
   else if (a === 'st') ub.st = +t.dataset.v;
   else if (a === 'bw') ub.bw = !ub.bw;
   else if (a === 'kat') return openUW({ titel: 'Katalog', nurKat: true, akt: ub.k ? ub.k.id : '', dannKat: k => {
+    if ((k ? k.id : '') === (ub.k ? ub.k.id : '')) return;   // derselbe Eintrag (mit Haken) noch einmal: nichts geändert, keine Warnung, nichts zu speichern (Runde 2)
     ub.k = k; ub.kNeu = true; ub.gewarnt = false;
     const x = K.ex[ub.id]; if (x && !ub.gT && !x.g) ub.g = exGruppe({ n: x.n, c: k ? k.id : '_' });   // die Gruppe folgt dem neuen Eintrag, solange keine gespeichert oder gewählt ist
     if (k && !ub.satz && !ub.bw && k.bw) ub.bw = true;
@@ -5834,7 +5875,10 @@ $('#ubform').addEventListener('submit', e => {
   if (name !== x.n) q.n = name;
   /* Katalog: neu gewählt, oder beim Umbenennen die alte Zuordnung über den Namen festhalten */
   const kAlt = exKat(ub.id);
-  if (ub.kNeu) { const c = ub.k ? ub.k.id : katName(name) ? '_' : null; if ((x.c || null) !== c) q.c = c; }
+  if (ub.kNeu) {   // c nur, wenn sonst ein anderer Eintrag gälte (hin und zurück zum alten schreibt nichts; umbenannt zählt der neue Name)
+    const c = ub.k ? ub.k.id : katName(name) ? '_' : null, bleibt = x.c ? katId(x.c) : katName(name);
+    if ((bleibt ? bleibt.id : '') !== (ub.k ? ub.k.id : '') && (x.c || null) !== c) q.c = c;
+  }
   else if (q.n && kAlt) {   // umbenannt: Ist der neue Name selbst ein Katalogname, folgt die Zuordnung ihm (Abnahme P1: „Brustpresse“ zeigte sonst den Hinweis zum Bankdrücken)
     const neu = katName(name);
     if (neu) { if (x.c && x.c !== neu.id) q.c = null; }
@@ -6161,8 +6205,8 @@ function openL() {
   paintL();
   ensureLiveTick(); wakeOn();
 }
-function closeL() { closeDlg(ldlg); }
-ldlg.addEventListener('close', () => { saveLive(); wakeOff(); renderTraining(); });
+function closeL() { closeDlg(ldlg); uwAufraeumen(); }
+ldlg.addEventListener('close', () => { saveLive(); wakeOff(); uwAufraeumen(); renderTraining(); });
 $('#ls-close').addEventListener('click', closeL);
 ldlg.addEventListener('click', e => { if (e.target === ldlg) closeL(); });
 /* Gewicht oder Wiederholungen eines Satzes wählen. Ein neues Gewicht gilt auch für die offenen Sätze danach, die bisher dasselbe Gewicht hatten (gleiche Sätze bleiben gleich). */
@@ -6427,7 +6471,8 @@ function openP(id) {
   pdlg.scrollTop = 0;
   if (!pl) fokus($('#p-name'));
 }
-function closeP() { closeDlg(pdlg); }
+function closeP() { closeDlg(pdlg); uwAufraeumen(); }
+pdlg.addEventListener('close', uwAufraeumen);
 const pStand = () => JSON.stringify([$('#p-name').value, pS.items]);
 $('#ps-close').addEventListener('click', () => daneben(pdlg, pS, pStand, '#p-err', closeP));
 pdlg.addEventListener('click', e => { if (e.target === pdlg) daneben(pdlg, pS, pStand, '#p-err', closeP); });

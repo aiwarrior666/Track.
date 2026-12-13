@@ -91,6 +91,21 @@ lauf(async () => {
   const kabel = await reihe();
   P.ok('Gerät „Kabelzug“ mit „Schultern“: nur Kabelübungen der Schulter', kabel.length > 0 && kabel.every(n => /Kabel|Face Pull|Seil/i.test(n)), kabel.join(' · '));
   await p.click('#uw-g [data-v="kabel"]'); await p.click('#uw-f [data-v=""]');
+  /* Chip-Reihen (Runde 2): Rechts steht ein Chip angeschnitten (sonst endet die Muskelreihe bei 390 px genau vor „Arme“), der gewählte steht ganz im Bild, auch nach „Alle n ›“ unter Bauch */
+  const chips = sel => p.evaluate(q => { const f = document.querySelector(q), r = f.getBoundingClientRect(), W = r.width;
+    const cs = [...f.children].map(c => { const b = c.getBoundingClientRect(); return { t: c.textContent, l: b.left - r.left, r: b.right - r.left, an: c.getAttribute('aria-pressed') === 'true' }; }), a = cs.find(c => c.an);
+    return { schnitt: (cs.find(c => c.l <= W - 36 && c.r >= W + 8) || {}).t || '', an: a ? a.t : '', ganz: !!a && a.l >= 14 && a.r <= W - 23 }; }, sel);
+  await p.click('#uw-gb'); await p.click('#uw-gb');   // Gerätreihe frisch (ungerollt), wie beim ersten Tipp auf „Gerät“
+  const c390 = await chips('#uw-f'), g390 = await chips('#uw-g');
+  P.ok('Muskel- und Gerätreihe bei 390 px: rechts ein Chip angeschnitten, „Alle“ ganz im Bild', c390.schnitt && g390.schnitt && c390.an === 'Alle' && c390.ganz, JSON.stringify([c390, g390]));
+  await p.evaluate(() => [...document.querySelectorAll('#uw-list [data-uw="mus"]')].pop().click());
+  const cBauch = await chips('#uw-f');
+  P.ok('„Alle n ›“ unter Bauch: Der Chip „Bauch“ ist gedrückt und rollt ganz ins Bild', cBauch.an === 'Bauch' && cBauch.ganz, JSON.stringify(cBauch));
+  await p.click('#uw-f [data-v=""]'); await p.setViewportSize({ width: 320, height: 700 }); await p.waitForTimeout(80);
+  await p.click('#uw-gb'); await p.click('#uw-gb');
+  const c320 = await chips('#uw-f'), g320 = await chips('#uw-g');
+  P.ok('… bei 320 px ebenso angeschnitten, „Alle“ ganz im Bild', c320.schnitt && g320.schnitt && c320.an === 'Alle' && c320.ganz, JSON.stringify([c320, g320]));
+  await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(80);
 
   /* 3. Aus dem Katalog anlegen; seine gleichnamige Übung wird nicht neu angelegt */
   await p.fill('#uw-q', 'seitheben kurz');
@@ -187,6 +202,17 @@ lauf(async () => {
   P.ok('Name einer anderen Übung: Hinweis, nichts gespeichert', (await text(p, '#ub-err')) === 'Eine Übung mit diesem Namen gibt es schon.' && (await ex('ap14')).n === 'Bankdrücken');
   await p.fill('#ub-name', 'Bankdrücken schwer'); await p.click('#ub-save'); await p.waitForTimeout(150);
   P.ok('umbenannt: c hält den Katalog fest, Muskeln bleiben', gleich(await ex('ap14'), { n: 'Bankdrücken schwer', c: 'bankdruecken' }) && (await text(p, '#xs-title')) === 'Bankdrücken schwer' && (await text(p, '#x-kat .xk-m')).startsWith('Brust'), JSON.stringify(await ex('ap14')));
+  /* Derselbe Eintrag noch einmal (Runde 2): Beinpresse hängt über den Namen am Katalog; der Eintrag mit Haken ändert nichts, hin und zurück schreibt kein c */
+  await ubAuf('ap2'); await p.click('#ub-mehr [data-ub="kat"]'); await p.waitForTimeout(120); await p.fill('#uw-q', 'beinpresse');
+  P.ok('Katalog: der zugeordnete Eintrag trägt den Haken', !!(await p.$('#uw-list [data-uw="kat"][data-c="beinpresse"][aria-current="true"]')));
+  await p.click('#uw-list [data-uw="kat"][data-c="beinpresse"]'); await p.waitForTimeout(120); await p.click('#ub-close'); await p.waitForTimeout(120);
+  P.ok('… ihn noch einmal getippt: Das Kreuz schließt ohne „Noch nicht gespeichert“, nichts geschrieben', !(await offen('#ubsheet')) && gleich(await ex('ap2'), { n: 'Beinpresse' }), JSON.stringify(await ex('ap2')));
+  await p.click('#xs-mehr'); await p.waitForTimeout(120); await p.click('#ub-mehr [data-ub="kat"]'); await p.waitForTimeout(120); await p.fill('#uw-q', 'hackenschmidt');
+  await p.click('#uw-list [data-uw="kat"][data-c="hackenschmidt"]'); await p.waitForTimeout(120);
+  await p.click('#ub-mehr [data-ub="kat"]'); await p.waitForTimeout(120); await p.fill('#uw-q', 'beinpresse'); await p.click('#uw-list [data-uw="kat"][data-c="beinpresse"]'); await p.waitForTimeout(120);
+  await p.click('#ub-save'); await p.waitForTimeout(150);
+  P.ok('… zu „Hackenschmidt“ und zurück, gespeichert: kein c', gleich(await ex('ap2'), { n: 'Beinpresse' }), JSON.stringify(await ex('ap2')));
+  await zu();
   /* Katalog wechseln und lösen */
   await ubAuf('x1'); await p.click('#ub-mehr [data-ub="kat"]'); await p.waitForTimeout(120);
   P.ok('Katalog: „Übung wählen“ nur mit dem Katalog, oben „Ohne Katalog“', await offen('#uwsheet') && (await text(p, '#uw-title')) === 'Katalog' && !(await p.$('#uw-list [data-uw="ex"]')) && !!(await p.$('#uw-list [data-uw="ohne"]')));
@@ -265,6 +291,24 @@ lauf(async () => {
   /* Gestapelte Blätter hell (N10): das obere trägt die Klasse „oben“ */
   await p.click('#k-add'); await p.waitForTimeout(100);
   P.ok('… „Übung wählen“ über „Einheit ändern“ trägt „oben“', await p.evaluate(() => document.querySelector('#uwsheet').classList.contains('oben')));
+
+  /* 9. Verworfen (Runde 2): Eine Katalogübung, die nur angetippt wurde, fällt mit dem Verwerfen wieder weg (Plan und Training); seine Übungen bleiben, wie sie sind */
+  await zu(); const exVor = JSON.stringify((await gespeichert(p)).K.ex), hip = async () => { await p.fill('#uw-q', 'hip thrust'); await p.click('#uw-list [data-uw="kat"][data-c="hip_thrust"]'); await p.waitForTimeout(120); };
+  const nurWerte = ex => JSON.stringify(Object.keys(ex).filter(id => ex[id]).sort().map(id => [id, ex[id]]));
+  await p.click('#v-training [data-k="plan"][data-id="app3"]'); await p.waitForTimeout(150); await p.click('#p-add'); await p.waitForTimeout(100); await hip();
+  const exMit = (await gespeichert(p)).K.ex, hipId = Object.keys(exMit).find(id => exMit[id] && exMit[id].n === 'Hip Thrust');
+  await p.click('#ps-close'); await p.click('#ps-close'); await p.waitForTimeout(200);
+  let exNach = (await gespeichert(p)).K.ex;
+  P.ok('Einheit im Plan: Hip Thrust angetippt, dann verworfen: Die Übung ist wieder weg, alle anderen tief gleich', !!hipId && !exNach[hipId] && nurWerte(exNach) === nurWerte(JSON.parse(exVor)), hipId + ' · ' + JSON.stringify(exNach[hipId]));
+  await p.click('#v-training [data-k="start"][aria-label^="Torso B"]'); await p.waitForTimeout(300);
+  await p.click('#lsheet .lx-tab[data-la="addx"]'); await p.waitForTimeout(100); await hip();
+  await p.click('#ls-close'); await p.waitForTimeout(200);
+  const exLive = (await gespeichert(p)).K.ex, hipL = Object.keys(exLive).find(id => exLive[id] && exLive[id].n === 'Hip Thrust');
+  P.ok('im Training angelegt, Training nur zugeklappt: Die Übung bleibt', !!hipL);
+  await p.click('#v-training [data-k="live"]'); await p.waitForTimeout(200);
+  await p.click('#l-del'); await p.click('#l-del'); await p.waitForTimeout(250);
+  exNach = (await gespeichert(p)).K.ex;
+  P.ok('… Training verworfen: Die Übung ist wieder weg, alle anderen tief gleich', !!hipL && !exNach[hipL] && nurWerte(exNach) === nurWerte(JSON.parse(exVor)), JSON.stringify(exNach[hipL]));
   const Kende = (await gespeichert(p)).K;
   P.ok('seine Pläne und ihre Reihenfolge blieben (außer den drei Übungen in Torso A)', ['app2', 'app3'].every(id => JSON.stringify(JSON.parse(vorher).plans[id].items) === JSON.stringify(Kende.plans[id].items)));
   await P.ende(o.browser, o.fehler);
