@@ -6,7 +6,9 @@ lauf(async () => {
   /* Gewicht: zwei Einträge, 76,0 kg vor fünf Tagen und 79,0 kg vor drei Tagen. 7-Tage-Schnitt am letzten Eintrag = (76 + 79) / 2 = 77,5 kg.
      Ziel 75 kg, gesetzt bei 80 kg: noch 77,5 − 75 = 2,5 kg, Fortschritt (80 − 77,5) / (80 − 75) = 50 %. */
   const W = { goal: 75, goalFrom: 80, entries: {} }; W.entries[tag(5)] = 76; W.entries[tag(3)] = 79;
-  const { browser, page, fehler } = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W } });
+  /* Eine feste Einnahme, damit Finanzen das Budget mit „Ausgabe“ und „Einnahme“ zeigt (leer steht seit P9 nur „Ausgabe eintragen“ da) */
+  const MF = { fixed: { i: { name: 'Gehalt', amount: 200000, kind: 'in', every: 1, from: tag(0).slice(0, 7), to: null } } };
+  const { browser, page, fehler } = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W, MF } });
   const kurz = () => page.waitForTimeout(150), wert = sel => page.inputValue(sel);
   /* seit v269 (Design A) ist das Ziel eine Zeile der Liste: rechts der Fortschritt, ohne Fortschritt „noch … kg“ */
   const ziel = () => text(page, '#v-gewicht .a-liste [data-w="goal"]'), gw = async () => (await gespeichert(page)).W;
