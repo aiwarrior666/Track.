@@ -167,7 +167,7 @@ lauf(async () => {
   await p.click('#p-add'); await p.waitForTimeout(120);
   P.ok('„Übung hinzufügen“ öffnet „Übung wählen“, der Fokus liegt in der Suche', await offen('#uwsheet') && await p.evaluate(() => document.activeElement.id === 'uw-q') && (await text(p, '#uw-title')) === 'Übung hinzufügen');
   P.ok('ohne Text: zuerst „Deine Übungen“, dann „Katalog“', (await text(p, '#uw-list h2.sec')) === 'Deine Übungen | Katalog', await text(p, '#uw-list h2.sec'));
-  P.ok('seine Zeile zeigt rechts das Gewicht der letzten Einheit', /^Bankdrücken 80 kg$/.test(await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]')), await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]'));
+  P.ok('seine Zeile zeigt rechts das Gewicht der letzten Einheit (unter „Brust“ darunter nur das Gerät)', /^Bankdrücken Langhantel 80 kg$/.test(await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]')), await text(p, '#uw-list [data-uw="ex"][data-id="ap14"]'));
   await p.fill('#uw-q', 'bank'); const rBank = await reihe();
   P.ok('„bank“: zuerst seine „Bankdrücken“, dann „Bankdrücken Kurzhantel“', rBank[0] === 'Bankdrücken' && rBank[1] === 'Bankdrücken Kurzhantel', rBank.slice(0, 4).join(' · '));
   await p.fill('#uw-q', 'bench'); const rBench = await reihe();
@@ -182,6 +182,11 @@ lauf(async () => {
   P.ok('unter 30 ms je Tastendruck (gemessen: ' + ms.toFixed(1) + ' ms)', ms < 30);
   await p.fill('#uw-q', 'xyzq');
   P.ok('nichts gefunden: Hinweis und „neu anlegen“', (await text(p, '#uw-list .uw-leer')) === 'Nichts gefunden.' && (await text(p, '#uw-list [data-uw="neu"]')).includes('xyzq'));
+  /* Prüfer N2 Runde 2: Die Zeile „„…“ neu anlegen“ wird nie mit … abgeschnitten (sie bricht um), auch bei 320 px und langem Suchtext */
+  await p.setViewportSize({ width: 320, height: 700 }); await p.fill('#uw-q', 'Bulgarian Split Squat Kurzhanteln xyzq'); await p.waitForTimeout(80);
+  const neuZ = await p.evaluate(() => { const s = document.querySelector('#uw-list [data-uw="neu"] .l>span'), b = s.closest('button'); return { ganz: s.scrollWidth <= s.clientWidth + 1, umbruch: getComputedStyle(s).whiteSpace !== 'nowrap', passt: b.scrollWidth <= b.clientWidth + 1, zeilen: Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight || '20')) }; });
+  P.ok('„neu anlegen“ bei 320 px mit langem Text: ganz lesbar, bricht um statt …, nichts läuft über', neuZ.ganz && neuZ.umbruch && neuZ.passt, JSON.stringify(neuZ));
+  await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(80);
   /* Muskel als Filter, „Gerät“ als zweite Reihe */
   await p.fill('#uw-q', ''); await p.click('#uw-f [data-v="schultern"]');
   const schulter = await reihe();
@@ -461,13 +466,38 @@ lauf(async () => {
     const m = await p.evaluate(() => { const d = document.querySelector('#uwsheet'), lang = [], aus = [];
       const rows = [...document.querySelectorAll('#uw-list [data-uw="kat"]')];
       rows.forEach(b => { const s = b.querySelector('.l>span'), r = document.createRange(); r.selectNodeContents(s);
-        const zeilen = new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; if (zeilen > 2) lang.push(s.textContent);
+        const zeilen = new Set([...r.getClientRects()].map(x => Math.round(x.top))).size, z2 = b.querySelector('.l>small');   // N2: Name eine Zeile (…), darunter „Muskel · Gerät“ eine Zeile
+        if (zeilen > 1 || !z2 || !z2.textContent.trim() || z2.offsetHeight > 20 || z2.scrollHeight > z2.clientHeight + 1) lang.push(s.textContent);
         const li = b.closest('li'), rb = li.getBoundingClientRect(), rd = d.getBoundingClientRect(); if (rb.right > rd.right + 0.5 || li.scrollWidth > li.clientWidth + 1 || b.scrollWidth > b.clientWidth + 1) aus.push(s.textContent); });
       return { n: rows.length, lang, aus, breit: d.scrollWidth > d.clientWidth + 1 || document.querySelector('#uw-list').scrollWidth > document.querySelector('#uw-list').clientWidth + 1 }; });
     gesehen += m.n; zuLang.push(...m.lang); seitlich.push(...m.aus); if (m.breit) seitlich.push('Blatt ' + g);
   }
-  P.ok('320 px: alle ' + gesehen + ' Katalogzeilen gesehen, kein Name über zwei Zeilen', gesehen === erwartet && !zuLang.length, gesehen + ' / ' + erwartet + ' · ' + zuLang.join(', '));
+  P.ok('320 px: alle ' + gesehen + ' Katalogzeilen gesehen, je Zeile Name und „Muskel · Gerät“ auf je einer Zeile (N2)', gesehen === erwartet && !zuLang.length, gesehen + ' / ' + erwartet + ' · ' + zuLang.join(', '));
   P.ok('… nichts ragt seitlich heraus', !seitlich.length, seitlich.join(', '));
   await p.setViewportSize({ width: 390, height: 844 }); await p.click('#uw-f [data-v=""]'); await zu();
-  await P.ende(o.browser, o.fehler);
+
+  /* N2 (seine Wahl C): Zeilen zweizeilig, darunter „Hauptmuskel · Gerät“ aus denselben Namen wie Chips und Blatt der Übung; seine Übung ohne Katalog mit ihrer Gruppe, ohne beides
+     nur der Name (keine leere zweite Zeile, kein „–“); lange Namen enden mit … auch bei 320 px */
+  await o.browser.close();
+  const oN = await oeffnen({ breite: 320, daten: { S: { routines: [], running: null }, K: { ex: { y1: { n: 'Meine Spezialübung mit sehr langem Namen über die Zeile' }, y2: { n: 'Zugübung im Garten', g: 'ruecken' }, y3: { n: 'Bankdrücken' }, y4: { n: 'Liegestütze' } },
+    plans: { q1: { n: 'Probe', o: 1, items: [{ id: 'y4', sets: 3 }] } }, log: {}, meta: {} } } }), pN = oN.page;
+  await bereich(pN, 'training'); if (await pN.$('#v-training .subtabs [data-v="kraft"]')) await pN.click('#v-training .subtabs [data-v="kraft"]');
+  await pN.click('#v-training [data-k="plan"][data-id="q1"]'); await pN.waitForTimeout(150); await pN.click('#p-add'); await pN.waitForTimeout(150);
+  const z2 = () => pN.evaluate(() => [...document.querySelectorAll('#uw-list [data-uw="ex"], #uw-list [data-uw="kat"]')].map(b => { const n = b.querySelector('.l>span'), s = b.querySelector('.l>small');
+    return { id: b.dataset.id || b.dataset.c, n: n.textContent, z: s ? s.textContent : null, eins: n.offsetHeight < 26 && n.scrollWidth >= n.clientWidth, cut: n.scrollWidth > n.clientWidth + 1 }; }));
+  const r2 = await z2(), by = id => r2.find(x => x.id === id) || {};
+  /* Unter einer Überschrift, die den Muskel schon nennt („Brust“), steht nur das Gerät (Abnahme N2: „Brust · Maschine“ unter „Brust“ sagte den Muskel zweimal); unter „Rücken“ bleibt
+     „Latissimus“ oder „Oberer Rücken“ (sagt Neues) */
+  P.ok('N2: seine „Bankdrücken“ (Katalog über den Namen) unter „Brust“: zweite Zeile nur „Langhantel“', by('y3').z === 'Langhantel', JSON.stringify(by('y3')));
+  P.ok('N2: seine Übung ohne Katalog mit Gruppe unter ihrer Überschrift „Rücken“: keine zweite Zeile', by('y2').n && by('y2').z === null, JSON.stringify(by('y2')));
+  P.ok('N2: seine Übung ohne Katalog und Gruppe: nur der Name, keine zweite Zeile', by('y1').n && by('y1').z === null, JSON.stringify(by('y1')));
+  const kz2 = r2.filter(x => !/^y/.test(x.id)), ueb2 = await pN.evaluate(() => { const o = {}; let g = ''; document.querySelectorAll('#uw-list li').forEach(li => { if (li.classList.contains('grp')) g = li.textContent; const b = li.querySelector('[data-uw="kat"]'); if (b) o[b.dataset.c] = g; }); return o; });
+  const gl = x => /^(Brust|Gesäß|Bauch)$/.test(ueb2[x.id]), z2ok = x => gl(x) ? !x.z || (!/ · /.test(x.z) && x.z !== ueb2[x.id]) : !!x.z && / · /.test(x.z);
+  P.ok('N2: unter „Brust“, „Gesäß“ und „Bauch“ nur das Gerät, sonst „Muskel · Gerät“; kein „–“', kz2.length > 20 && kz2.some(gl) && kz2.every(x => z2ok(x) && !/–|undefined/.test(x.z || '')),
+    kz2.filter(x => !z2ok(x)).map(x => ueb2[x.id] + ' / ' + x.n + ':' + x.z).slice(0, 5).join(', '));
+  P.ok('N2: unter „Rücken“ steht der Muskel weiter („Latissimus · …“ oder „Oberer Rücken · …“)', kz2.some(x => ueb2[x.id] === 'Rücken' && /^(Latissimus|Oberer Rücken) · /.test(x.z)), kz2.filter(x => ueb2[x.id] === 'Rücken').map(x => x.z).slice(0, 3).join(', '));
+  P.ok('N2: 320 px: der lange Name bleibt eine Zeile und endet mit …', by('y1').eins && by('y1').cut, JSON.stringify(by('y1')));
+  await pN.fill('#uw-q', 'seitheben kurz'); await pN.waitForTimeout(60);
+  P.ok('N2: auch mit Suchtext zweizeilig („Seitheben Kurzhantel“ → „Seitliche Schulter · Kurzhantel“)', (await z2()).some(x => x.n === 'Seitheben Kurzhantel' && x.z === 'Seitliche Schulter · Kurzhantel'), JSON.stringify((await z2()).slice(0, 2)));
+  await P.ende(oN.browser, o.fehler.concat(oN.fehler));
 });

@@ -33,7 +33,8 @@ lauf(async () => {
   let { o, p } = await neu();
   const kraft = async () => { await blaetterZu(p); await bereich(p, 'training'); if (await p.$('#v-training .subtabs [data-v="kraft"]')) await p.click('#v-training .subtabs [data-v="kraft"]'); await p.waitForTimeout(120); };
   const offen = sel => p.evaluate(q => { const d = document.querySelector(q); return d.open && !d.classList.contains('zu'); }, sel);
-  const zeilen = () => p.evaluate(() => [...document.querySelectorAll('#uw-list [data-uw="ex"], #uw-list [data-uw="kat"]')].map(b => b.innerText.replace(/\s+/g, ' ').trim()));
+  /* Zeile = Name und rechts das Gewicht; die zweite Zeile „Muskel · Gerät“ (N2) prüft tests/katalog.js */
+  const zeilen = () => p.evaluate(() => [...document.querySelectorAll('#uw-list [data-uw="ex"], #uw-list [data-uw="kat"]')].map(b => [b.querySelector('.l>span'), b.querySelector('b.dim')].filter(Boolean).map(e => e.textContent.trim()).join(' ')));
   const namen = () => p.evaluate(() => [...document.querySelectorAll('#uw-list [data-uw="ex"], #uw-list [data-uw="kat"]')].map(b => b.querySelector('.l>span').textContent));
   const starte = async einheit => { await kraft(); await p.click('#v-training [data-k="start"][aria-label^="' + einheit + '"]'); await p.waitForTimeout(300); };
   const tausche = async i => { await p.click('#l-tabs [data-la="tab"][data-i="' + i + '"]'); await p.click('#l-items [data-la="menu"]'); await p.click('#l-items .lx-pm [data-la="tausch"]'); await p.waitForTimeout(150); };
@@ -82,7 +83,7 @@ lauf(async () => {
   await starte('Torso A'); await tausche(1);
   await p.click('#uw-list [data-uw="ex"]:has(.l>span:text-is("Bankdrücken"))'); await p.waitForTimeout(80);
   const lage = await p.evaluate(() => { const b = document.querySelector('#uw-list [aria-current="true"]'), r = x => b.querySelector(x).getBoundingClientRect();
-    return b ? { text: b.innerText.replace(/\s+/g, ' ').trim(), luecke: Math.round(r('.uw-hk').left - r('b.dim').right), rechts: Math.round(b.getBoundingClientRect().right - r('b.dim').right) } : null; });
+    return b ? { text: [b.querySelector('.l>span'), b.querySelector('b.dim')].filter(Boolean).map(e => e.textContent.trim()).join(' '), luecke: Math.round(r('.uw-hk').left - r('b.dim').right), rechts: Math.round(b.getBoundingClientRect().right - r('b.dim').right) } : null; });
   P.ok('gewählte Zeile „Bankdrücken 80 kg“: das Gewicht steht rechts, 12 px vor dem Haken', !!lage && lage.text === 'Bankdrücken 80 kg' && lage.luecke === 12 && lage.rechts < 50, JSON.stringify(lage));
   await verwerfen();
   const tageA = Object.keys(st.K.meta).filter(d => st.K.meta[d].plan === 'app1');

@@ -63,7 +63,10 @@ function pruefePlan(g, v) {
     if (/^(Ganzkörper|Oberkörper|Drücken)/.test(u.n) && !ks.some(k => vb(k) && /^druecken/.test(k.mu))) f.push(u.n + ': ohne Drücken');
     const OBEN = ['brust', 'lat', 'ruecken_oben', 'schulter_seite', 'schulter_hinten', 'schulter_vorne', 'bizeps', 'trizeps'];
     const fremd = ks.filter(k => !vb(k) && (/^(Unterkörper|Beine)/.test(u.n) ? OBEN.indexOf(k.m[0]) >= 0 : /^(Oberkörper|Drücken|Ziehen)/.test(u.n) && OBEN.indexOf(k.m[0]) < 0 && k.m[0] !== 'bauch'));
-    if (fremd.length > 1) f.push(u.n + ': fremd ' + fremd.map(k => k.n).join(', '));
+    /* N4: mit zwei Schwerpunkt-Muskeln (Schultern, Arme) darf der Beintag beide nehmen, je eine Übung */
+    const FID = { brust: 'Brust', lat: 'Rücken', ruecken_oben: 'Rücken', schulter_seite: 'Seitliche Schulter', schulter_hinten: 'Hintere Schulter', bizeps: 'Bizeps', trizeps: 'Trizeps' }, fmU = baender(g).fm;
+    const zweiOk = fremd.length === 2 && fremd.every(k => fmU.has(FID[k.m[0]])) && fremd[0].m[0] !== fremd[1].m[0];
+    if (fremd.length > 1 && !zweiOk) f.push(u.n + ': fremd ' + fremd.map(k => k.n).join(', '));
     if (new Set(u.items.map(it => it.n)).size !== u.items.length) f.push(u.n + ': doppelt');
     u.items.forEach(it => { woche[it.n] = (woche[it.n] || 0) + 1; });
     /* Ort */
@@ -151,8 +154,8 @@ lauf(async () => {
   };
   const vorschau = () => p.evaluate(() => ({ sub: document.querySelector('#gs-sub').innerText.replace(/\s+/g, ' ').trim(), units: [...document.querySelectorAll('#g-body .gv-e')].map(u => ({
     n: u.querySelector('.gv-k b').textContent, min: +u.querySelector('.gv-k span').textContent.replace(/\D/g, ''),
-    items: [...u.querySelectorAll('[data-gv]')].map(b => { const t = b.querySelector('b').textContent, m = t.match(/(\d+) × (\d+)–(\d+)/), sm = b.querySelector('.l small');
-      return { n: b.querySelector('.l>span').textContent, s: +m[1], von: +m[2], bis: +m[3], su: !!sm, mit: sm ? sm.textContent : '' }; }) })),
+    items: [...u.querySelectorAll('[data-gv]')].map(b => { const t = b.querySelector('b').textContent, m = t.match(/(\d+) × (\d+)–(\d+)/), sm = b.querySelector('.l small'), su = !!sm && /^Supersatz mit /.test(sm.textContent);
+      return { n: b.querySelector('.l>span').textContent, s: +m[1], von: +m[2], bis: +m[3], su, mit: su ? sm.textContent : '', z2: sm && !su ? sm.textContent : '' }; }) })),
     mus: [...document.querySelectorAll('#g-body .gv-m li')].map(li => [li.querySelector('.gv-mn').textContent, parseFloat(li.querySelector('.gv-z').textContent.replace(',', '.')), li.querySelector('.gv-bahn').getAttribute('aria-label')]) }));
 
   /* 1. Einstieg: im Blatt „Plan“ unter „Einheit hinzufügen“; ohne Archiv keine Zeile „Archiv“ */
@@ -190,7 +193,8 @@ lauf(async () => {
     const v = await vorschau(), f = pruefePlan(g, v).filter(x => !g.knapp || !(/^Schwerpunkt .* unter \d/.test(x) || (g.t * g.m <= 135 && /nicht 2 über/.test(x))));
     if (f.length) fehlerK.push(JSON.stringify(g) + ': ' + f.slice(0, 6).join(' · '));
     if (g.t === 4 && g.m === 60 && g.z === 'm' && !g.f) v4 = v;
-    if (g.t === 4 && g.m === 60 && g.f && g.f[0] === 'schultern') { const b = v.mus.find(x => x[0] === 'Brust'); if (!b || b[1] < 10) fehlerK.push(JSON.stringify(g) + ': Brust ' + (b && b[1]) + ' unter dem Band 10–16'); }
+    /* Brust höchstens einen Satz unter dem Band 10–16 (Abnahme N4, Runde 1: die 10 kamen von einem Oberkörpertag mit drei Drückübungen gegen ein Rudern; das Gleichgewicht geht vor) */
+    if (g.t === 4 && g.m === 60 && g.f && g.f[0] === 'schultern') { const b = v.mus.find(x => x[0] === 'Brust'); if (!b || b[1] < 9) fehlerK.push(JSON.stringify(g) + ': Brust ' + (b && b[1]) + ' mehr als einen Satz unter dem Band 10–16'); }
     if (g.t === 2 && g.m === 30) { const d = v.units.map(u => u.min); if (d.some(x => x > 30)) fehlerK.push(JSON.stringify(g) + ': ≈ ' + d.join('/') + ' min'); }
     /* Zwei Supersätze hintereinander: je Paar steht unter der ersten „Supersatz mit …“ die zweite */
     v.units.forEach(u => u.items.forEach((it, i) => { if (it.su && (!u.items[i + 1] || it.mit !== 'Supersatz mit ' + u.items[i + 1].n || (i > 0 && u.items[i - 1].su))) fehlerK.push(JSON.stringify(g) + ': ' + u.n + ' Supersatz ' + it.mit); }));
@@ -276,6 +280,11 @@ lauf(async () => {
   await waehle({ t: 3, m: 60, z: 'f', e: 'a', o: 'h' }); await p.click('#g-los'); await p.waitForTimeout(60);
   const vh = await vorschau(), stange = [].concat(...vh.units.map(u => u.items.map(it => it.n))).filter(n => /klimmz|im hang|hängend|barren|^dips/i.test(n));
   P.ok('Zuhause mit Kurzhanteln: keine Übung, die eine Stange braucht (auch nicht seine Klimmzüge)', !stange.length && vh.units.length === 3, stange.join());
+  /* N4: Austauschen in der Vorschau sucht nur, was zu Hause geht (Prüfer P4 Runde 3: „rud“ fand Rudern am Kabel und an der Maschine); seine Übungen ohne Katalog bleiben */
+  await p.click('#g-body [data-gv="0-1"]'); await p.waitForTimeout(150); await p.fill('#uw-q', 'rud'); await p.waitForTimeout(80);
+  const rud = await p.$$eval('#uw-list [data-uw="ex"] .l>span, #uw-list [data-uw="kat"] .l>span', l => l.map(x => x.textContent)), rudFalsch = rud.filter(n => KAT[n] && ['kurzhantel', 'koerper', 'band'].indexOf(KAT[n].ger) < 0);
+  P.ok('Zuhause: Suche „rud“ beim Austauschen nur mit Kurzhantel, Körper, Band', rud.length >= 2 && !rudFalsch.length, rud.join(', '));
+  await blaetterZu(p); await erstellen(); await waehle({ t: 3, m: 60, z: 'f', e: 'a', o: 'h' }); await p.click('#g-los'); await p.waitForTimeout(60);
   await p.click('#g-zur'); await p.waitForTimeout(60);
   await waehle(g4); await p.click('#g-los'); await p.waitForTimeout(60);
   const v7 = await vorschau();
@@ -295,6 +304,8 @@ lauf(async () => {
   P.ok('… seine Übungen, Verlauf und Einheiten unverändert; Name des Plans = Split', Object.keys(K0.ex).every(id => gleich(s.K.ex[id], K0.ex[id])) && gleich(s.K.log, K0.log) && gleich(s.K.meta, K0.meta) && s.K.pn === 'Ober- und Unterkörper');
   P.ok('… leichte Woche alle 6 Wochen; beide Blätter zu, Hinweis mit Rückgängig', s.E.dlr === 6 && !(await offen('#gsheet')) && !(await offen('#gwsheet')) && /Plan übernommen/.test(await text(p, '#toast')));
   P.ok('… Blatt „Plan“: die neuen Einheiten, darunter „Archiv 3“', (await text(p, '#o-items')).startsWith('Oberkörper A') && (await text(p, '#o-gen [data-og="archiv"]')) === 'Archiv ' + aktiv0.length, await text(p, '#o-gen'));
+  /* N4 (Prüfer P4 Runde 3, name.js): das Feld „Name des Plans“ im offenen Blatt zieht nach, sonst löschte Leeren des alten Namens den neuen */
+  P.ok('… Feld „Name des Plans“ zeigt den neuen Namen', (await p.inputValue('#o-name')) === 'Ober- und Unterkörper', await p.inputValue('#o-name'));
   const pz = await gespeichert(p);
   await kraft();
   P.ok('… Gym-Seite: „Oberkörper A starten“ (Runde beginnt vorn), keine alte Einheit zum Starten', (await text(p, '#v-training .k-los')) === 'Oberkörper A starten' && !(await p.$('#v-training [data-k="start"][aria-label^="' + namen0[0] + '"]')), await text(p, '#v-training .k-los'));
@@ -332,9 +343,10 @@ lauf(async () => {
   /* Die neuen wieder weg: Sind nur noch seine alten im Plan, heißt er wieder wie früher (pn; ohne eigenen Namen fehlt pn wie vorher) */
   await blaetterZu(p); await p.evaluate(ids => { const x = JSON.parse(localStorage.getItem('takt.v1')); ids.slice(1).forEach(id => { x.K.plans[id] = null; }); localStorage.setItem('takt.v1', JSON.stringify(x)); }, neu7);
   await p.reload(); await p.waitForTimeout(250);
-  await kraft(); await p.click('#v-training [data-k="plan"][data-id="' + neu7[0] + '"]'); await p.waitForTimeout(150); await p.click('#p-del'); await p.click('#p-del'); await p.waitForTimeout(150);
+  await planBlatt(); await p.click('#o-items .o-go[data-id="' + neu7[0] + '"]'); await p.waitForTimeout(150); await p.click('#p-del'); await p.click('#p-del'); await p.waitForTimeout(150);
   s = await gespeichert(p);
   P.ok('… die letzte neue aus dem Plan genommen: der Plan heißt wieder wie früher', (s.K.pn || null) === (K0.pn || null) && !s.K.plans[neu7[0]] && aktiv0.every(id => s.K.plans[id] && !s.K.plans[id].a), String(s.K.pn));
+  P.ok('… im Blatt „Plan“ darunter steht im Feld wieder der alte Name (N4)', await offen('#osheet') && (await p.inputValue('#o-name')) === (K0.pn || ''), await p.inputValue('#o-name'));
   await p.click('#toast button'); await p.waitForTimeout(150);
   const s8 = await gespeichert(p);
   P.ok('… Rückgängig: die Einheit und der Name des Splits wieder da', s8.K.pn === 'Ober- und Unterkörper' && !!s8.K.plans[neu7[0]], String(s8.K.pn));
@@ -420,5 +432,78 @@ lauf(async () => {
   P.ok('… Archiv: die letzte Runde zuerst, je Runde der Name des Plans, darin die alte Reihenfolge', gleich(gr, [['Ober-, Unter-, Ganzkörper', ['Oberkörper', 'Unterkörper', 'Ganzkörper']], ['Plan', ['Beine', 'Oberkörper']], ['Plan', ['Ganzkörper']]]), JSON.stringify(gr));
   P.ok('… „zuletzt“ und Datum ohne Umbruch (geschützte Leerzeichen)', kl.filter(x => /zuletzt/.test(x)).length >= 2 && kl.every(x => !/zuletzt/.test(x) || /· zuletzt\u00a0[^ ]+$/.test(x)), JSON.stringify(kl));
   P.ok('keine Fehler (320 px, Beispieldaten)', !o13.fehler.length, o13.fehler.join());
-  await P.ende(o13.browser, []);
+  await o13.browser.close();
+
+  /* 14. N4: Sind alle Einheiten weg und hieß der Plan nur nach dem Split, geht der Name mit (sonst stand „Ganzkörper“ über einem leeren Plan); einen eigenen Namen behält er */
+  const o14 = await oeffnen({ daten: leer() }); p = o14.page;
+  const allesWeg = async () => { await planBlatt(); for (const id of await p.$$eval('#o-items .o-go', l => l.map(b => b.dataset.id))) { await p.click('#o-items .o-go[data-id="' + id + '"]'); await p.waitForTimeout(120); await p.click('#p-del'); await p.click('#p-del'); await p.waitForTimeout(150); } };
+  await erstellen(); await p.click('#g-los'); await p.waitForTimeout(60); await p.click('#g-ok'); await p.waitForTimeout(150);
+  P.ok('leere App: Plan übernommen, Name „Ganzkörper“ auch im Feld', (await gespeichert(p)).K.pn === 'Ganzkörper' && (await p.inputValue('#o-name')) === 'Ganzkörper', await p.inputValue('#o-name'));
+  await allesWeg(); s = await gespeichert(p); const zu14 = !(await offen('#osheet')); await planBlatt();
+  P.ok('alle Einheiten gelöscht: das Blatt „Plan“ schließt, kein Name des Plans mehr, wieder geöffnet ist das Feld leer', zu14 && !s.K.pn && !Object.values(s.K.plans).some(Boolean) && (await p.inputValue('#o-name')) === '', zu14 + ' ' + String(s.K.pn) + ' | ' + await p.inputValue('#o-name'));
+  await blaetterZu(p); await erstellen(); await p.click('#g-los'); await p.waitForTimeout(60); await p.click('#g-ok'); await p.waitForTimeout(150);
+  await p.fill('#o-name', 'Mein Plan'); await p.keyboard.press('Enter'); await allesWeg(); s = await gespeichert(p); await planBlatt();
+  P.ok('… ein eigener Name bleibt, auch im Feld', s.K.pn === 'Mein Plan' && (await p.inputValue('#o-name')) === 'Mein Plan', String(s.K.pn));
+  P.ok('keine Fehler (Name des Plans)', !o14.fehler.length, o14.fehler.join());
+  await o14.browser.close();
+
+  /* 15. N3 und N4 über alle Kombinationen (5 × 5 Tage/Minuten × 3 Ziele × 3 Erfahrungen × 3 Orte × ohne oder ein Schwerpunkt = 5400 Pläne, Beispieldaten) an einer Kopie der App
+     mit freigelegtem Generator, nachgerechnet aus dem Katalog:
+     N3: je Einheit jede Bewegung höchstens einmal (gleiches Muster, Isolation gleicher Zielmuskel), höchstens Minuten / 15 + 3 Übungen (60 min: 7);
+     N4: über 135 min die Woche jeder Schwerpunkt mindestens Mitte der übrigen + 2 (höchstens das obere Ende seines Bands), nie unter der Mitte. Ausgenommen, festgehalten für morgen:
+     Einheiten von 30 min (das Gerüst füllt sie), zwei Tage (eine Bewegung je Einheit, höchstens 3 Sätze) und Kraft bis 135 min (die Hauptübungen füllen die Zeit) */
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'gen-')), i15 = HTML.lastIndexOf('})();\n</script>');
+  fs.writeFileSync(path.join(dir, 'index.html'), HTML.slice(0, i15) + 'window.__gen = { genPlan, genMuster, genBaender };\n' + HTML.slice(i15));
+  const o15 = await oeffnen({ url: 'file://' + path.join(dir, 'index.html'), daten: beispiel() });
+  const pruefN = (q, nurStudio, paare) => q.evaluate(([nurStudio, paare]) => {
+    const P = window.__gen, F = ['brust', 'ruecken', 'schultern', 'arme', 'beine', 'gesaess', 'bauch'], out = {}, add = (n, x) => { (out[n] = out[n] || []).push(x); };
+    const MUS = { brust: ['brust'], ruecken: ['lat', 'ruecken_oben'], schulter_seite: ['schulter_seite'], schulter_hinten: ['schulter_hinten'], bizeps: ['bizeps'], trizeps: ['trizeps'], quadrizeps: ['quadrizeps'], beinbeuger: ['beinbeuger'], gesaess: ['gesaess'], waden: ['waden'], bauch: ['bauch'] };
+    const FM = { brust: ['brust'], ruecken: ['ruecken'], schultern: ['schulter_seite', 'schulter_hinten'], arme: ['bizeps', 'trizeps'], beine: ['quadrizeps', 'beinbeuger'], gesaess: ['gesaess'], bauch: ['bauch'] };
+    const anteil = (k, ms) => Math.max(0, ...ms.map(m => k.m.indexOf(m) >= 0 ? 1 : k.m2.indexOf(m) >= 0 ? 0.5 : 0));
+    let n = 0, frei = 0;
+    const FL = nurStudio ? [[]] : paare ? F.flatMap((a, j) => F.slice(j + 1).map(b => [a, b])) : [[]].concat(F.map(x => [x]));
+    for (const t of [2, 3, 4, 5, 6]) for (const m of [30, 45, 60, 75, 90]) for (const z of ['m', 'k', 'f']) for (const e of ['a', 'f', 'e']) for (const o of (nurStudio ? ['s'] : ['s', 'h', 'k'])) for (const f of FL) {
+      if (nurStudio && (z === 'k' || t % 2)) continue;
+      /* Paare: nur, was unter die Regel fällt (ab 3 Tagen und 45 min), je Tage, Minuten, Ziel und Paar eine Erfahrung und ein Ort im Wechsel (1008 Pläne, sonst dauerte es 5 min) */
+      if (paare) { const j = FL.indexOf(f), zi = 'mkf'.indexOf(z); if (t < 3 || m < 45 || 'afe'.indexOf(e) !== (t + m / 15 + zi + j) % 3 || 'shk'.indexOf(o) !== (2 * t + m / 15 + zi + Math.floor(j / 3)) % 3) continue; }
+      const g = { t, m, z, e, o, f }, key = t + '×' + m + ' ' + z + e + o + (f[0] ? ' ' + f.join('+') : ''), v = P.genPlan(g); n++;
+      if (nurStudio) { const sig = u => u.items.map(it => it.k && it.k.id).join(); const L = v.units.length, pr = L === 4 ? [[0, 2], [1, 3]] : L === 6 ? [[0, 3], [1, 4], [2, 5]] : [];
+        pr.forEach(([a, b]) => { if (sig(v.units[a]) === sig(v.units[b])) add('A und B gleich', key + ' ' + v.units[a].n); }); continue; }
+      v.units.forEach(u => {
+        const mu = u.items.filter(it => it.k).map(it => P.genMuster(it.k)), d = mu.filter((x, i) => mu.indexOf(x) !== i);
+        if (d.length) add('N3 Bewegung doppelt', key + ' ' + u.n + ' ' + d.join());
+        if (u.items.length > Math.floor(m / 15) + 3) add('N3 zu viele Übungen', key + ' ' + u.n + ' ' + u.items.length);
+        const dz = x => u.items.filter(it => it.k && new RegExp('^' + x).test(it.k.mu)).length;   // Abnahme N4: Oberkörpertag mit drei Drückübungen gegen ein Rudern
+        if (!/^Drücken/.test(u.n) && dz('druecken') - dz('ziehen') >= 2) add('zwei Drückübungen mehr als Züge', key + ' ' + u.n);
+      });
+      const fm = [].concat(...f.map(x => FM[x])); if (!fm.length) continue;
+      const bd = P.genBaender(g), ist = {}; Object.keys(bd).forEach(G => { ist[G] = v.units.reduce((s, u) => s + u.items.reduce((a, it) => a + (it.k ? it.sets * anteil(it.k, MUS[G]) : 0), 0), 0); });
+      const rest = Object.keys(bd).filter(G => fm.indexOf(G) < 0).map(G => ist[G]).sort((a, b) => a - b), mitte = (rest[(rest.length - 1) >> 1] + rest[rest.length >> 1]) / 2;
+      const tw = v.units.length * m, aus = m <= 30 || v.units.length <= 2 || (z === 'k' && tw <= 135);
+      /* zwei Schwerpunkte (Abnahme N4, Runde 1): Kraft bis 180 min (die Hauptübungen füllen zwei von drei Einheiten) ganz ausgenommen; mit Schultern (drei oder vier Schwerpunkt-
+         Muskeln in Einheiten mit höchstens Minuten / 15 + 3 Übungen) nie unter der Mitte, Mitte + 2 aber nicht für jeden */
+      const aus2 = paare && z === 'k' && tw <= 180, mitS = paare && f.indexOf('schultern') >= 0;
+      fm.forEach(G => { const w = ist[G], unter = w < mitte - 1e-9, nicht2 = tw > 135 && w < Math.min(bd[G][1], mitte + 2) - 1e-9;
+        if (unter || nicht2) { if (aus || aus2 || (!unter && mitS)) frei++; else add(unter ? 'N4 Schwerpunkt unter der Mitte' : 'N4 Schwerpunkt nicht Mitte + 2', key + ' ' + G + ' ' + w + ' Mitte ' + mitte); } });
+    }
+    return { n, frei, out };
+  }, [nurStudio, paare]);
+  const r15 = await pruefN(o15.page, false), zeig = r => Object.keys(r.out).map(k => r.out[k].length + ' ' + k + ': ' + r.out[k].slice(0, 3).join(' · ')).join('\n            ');
+  P.ok('N3: ' + r15.n + ' Pläne, je Einheit jede Bewegung einmal, höchstens Minuten / 15 + 3 Übungen', r15.n === 5400 && !r15.out['N3 Bewegung doppelt'] && !r15.out['N3 zu viele Übungen'], zeig(r15));
+  P.ok('Drücken und Ziehen: keine Einheit (außer dem Drücken-Tag) mit zwei Drückübungen mehr als Zügen', !r15.out['zwei Drückübungen mehr als Züge'], zeig(r15));
+  P.ok('N4: Schwerpunkt über 135 min die Woche mindestens Mitte der übrigen + 2, nie unter der Mitte (ausgenommen 30 min, zwei Tage, Kraft bis 135 min)', !r15.out['N4 Schwerpunkt unter der Mitte'] && !r15.out['N4 Schwerpunkt nicht Mitte + 2'], zeig(r15));
+  /* 4725 Pläne mit Schwerpunkt, 6075 Schwerpunkt-Muskeln; Stand 13.12.: 183 ausgenommen (fast alle 30 min mit Schwerpunkt Schultern oder Bauch). Wächst die Zahl, ist etwas schlechter geworden. */
+  P.ok('… die Ausnahmen bleiben selten (höchstens 200 von 6075 Schwerpunkt-Muskeln)', r15.frei <= 200, String(r15.frei));
+  /* Zwei Schwerpunkte (21 Paare; Abnahme N4, Runde 1: 58 Pläne verfehlten die Regel, ungetestet) */
+  const r15p = await pruefN(o15.page, false, true);
+  P.ok('N4: zwei Schwerpunkte (' + r15p.n + ' Pläne ab 3 × 45 min): über 135 min jeder mindestens Mitte + 2, nie unter der Mitte (ausgenommen Kraft bis 180 min; mit Schultern nur „nie unter der Mitte“)',
+    r15p.n === 1008 && !r15p.out['N4 Schwerpunkt unter der Mitte'] && !r15p.out['N4 Schwerpunkt nicht Mitte + 2'], zeig(r15p));
+  P.ok('… die Ausnahmen bleiben selten (höchstens 120 von rund 2300 Schwerpunkt-Muskeln)', r15p.frei <= 120, String(r15p.frei));
+  await o15.browser.close();
+  /* Ohne Verlauf im Studio, Muskelaufbau und Fit, 4 und 6 Tage: Einheit A und B unterscheiden sich (eine andere Variante derselben Bewegung) */
+  const o16 = await oeffnen({ url: 'file://' + path.join(dir, 'index.html'), daten: leer() });
+  const r16 = await pruefN(o16.page, true);
+  P.ok('N4: ohne Verlauf im Studio (Muskelaufbau, Fit; 4 und 6 Tage) sind Einheit A und B nie gleich', r16.n > 0 && !r16.out['A und B gleich'], zeig(r16));
+  await o16.browser.close(); fs.rmSync(dir, { recursive: true, force: true });
+  await P.ende(null, []);
 });

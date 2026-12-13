@@ -268,7 +268,8 @@ lauf(async () => {
   const katalogBlatt = async id => { await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.click('#osheet [data-k="ex"][data-id="' + id + '"]'); await p.waitForTimeout(120);
     await p.click('#xs-mehr'); await p.waitForTimeout(120); await p.click('#ub-mehr [data-ub="kat"]'); await p.waitForTimeout(150); };
   await katalogBlatt('ap14');
-  const oben = () => p.$$eval('#uw-list ul:first-of-type button.two', l => l.map(b => b.innerText.trim() + (b.getAttribute('aria-current') === 'true' ? ' ✓' : '')));
+  /* nur der Name: seit N2 steht darunter „Muskel · Gerät“ */
+  const oben = () => p.$$eval('#uw-list ul:first-of-type button.two', l => l.map(b => (b.querySelector('.l>span') || b).innerText.trim() + (b.getAttribute('aria-current') === 'true' ? ' ✓' : '')));
   P.ok('Katalog (verknüpft mit Bankdrücken Multipresse): oben „Ohne Katalog“, darunter der Eintrag mit Haken', (await text(p, '#uw-title')) === 'Katalog' && gleich(await oben(), ['Ohne Katalog', 'Bankdrücken Multipresse ✓']) &&
     !!(await p.$('#uw-list [data-c="bank_mp"][aria-current="true"] .uw-hk')), JSON.stringify(await oben()));
   P.ok('… und nur einmal in der Liste', (await p.$$('#uw-list [data-c="bank_mp"]')).length === 1);
