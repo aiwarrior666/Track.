@@ -256,7 +256,9 @@ lauf(async () => {
   const trifft = sel => p.evaluate(q => { const b = document.querySelector(q); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)) && !!b.closest('.fuss'); }, sel);
   P.ok('Einheit im Plan: „Aus dem Plan löschen“ im Fuß unter „Speichern“, die Mitte trifft den Knopf', await trifft('#p-del'));
   P.ok('ein Blatt direkt über der Seite trägt nicht „oben“ (N10)', await p.evaluate(() => !document.querySelector('#psheet').classList.contains('oben')));
-  await zu(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(40);
+  /* Die Liste zeigt die Einheiten des Monats, den Gym gerade zeigt; die jüngste liegt vor zwei Tagen, am 1. und 2. also im Vormonat (Grenztage) */
+  await zu(); if (tag(2).slice(0, 7) < tag(0).slice(0, 7)) { await p.click('#v-training .mnav [data-m="prev"]'); await p.waitForTimeout(80); }
+  await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(40);
   await p.click('#osheet [data-k="day"]'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#osheet').close());
   P.ok('Einheit ändern: „Einheit löschen“ im Fuß, die Mitte trifft den Knopf', await trifft('#k-del'));
   P.ok('… „Weiter trainieren“ steht im Blatt, nicht im Fuß (der Fuß hat höchstens zwei Knöpfe)', await p.evaluate(() => !document.querySelector('#k-weiter').closest('.fuss') && document.querySelectorAll('#ksheet .fuss button').length === 2));
