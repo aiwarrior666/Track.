@@ -86,6 +86,12 @@ lauf(async () => {
   const nachF = (await gespeichert(page)).N;
   P.ok('nach dem Ändern trägt die Notiz ihren Ordner weiter, und der Ordner selbst steht noch im Speicher', Object.values(nachF.notes).some(n => n && n.x === 'Notiz im fremden Ordner, geändert' && n.f === fid) && !!nachF.folders[fid] && !(await page.$('#inj')));
 
+  await page.click('#v-routinen [data-n="newnote"]'); await page.fill('#n-text', 'Kurs');
+  await page.click('#n-dl button'); await page.click('#n-k [data-nk="uni"]');
+  await page.keyboard.press('Enter'); await kurz();
+  P.ok('Datum und Uni gehören nur zur ersten Notiz', (await notizen()).some(n => n.x === 'Kurs' && n.d && n.k === 'uni') && !(await page.$('#nsheet [aria-pressed="true"]')));
+  await page.click('#n-done'); await kurz();
+
   await browser.close();
 
   // Sicherung einlesen bringt die Notizen mit. Aufgaben aus einer alten Sicherung werden mitgespeichert, aber nirgends gezeigt

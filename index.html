@@ -6444,7 +6444,8 @@ $('#n-text').addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
   e.preventDefault();
   if (!nE || !nE.fresh || !$('#n-text').value.trim()) return closeN();
-  noteSave(); nE = { id: null, c: 0, f: '', fresh: true };
+  noteSave(); nE = { id: null, c: 0, f: '', d: '', k: '', p: 0, fresh: true };
+  nDlMalen(); nKMalen(); nPMalen();
   $('#n-text').value = ''; $('#n-text').placeholder = 'Nächste Notiz'; growN(); render();
 });
 $('#n-del').addEventListener('click', () => {
