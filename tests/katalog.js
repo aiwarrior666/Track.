@@ -1,6 +1,7 @@
 // Übungskatalog und „Übung wählen“ (Nacht 12./13.12., P1): der Block im Code, die Suche, das Anlegen aus dem Katalog, das Blatt der Übung mit Muskeln und Hinweis,
 // „Übung bearbeiten“ (Gruppe, Bereich, Schritt), die geratene Gruppe und der rote Knopf im Fuß. Seine 15 Übungen und drei Einheiten kommen aus dem Block start-gym (sein Ja),
 // die Einheiten der letzten Wochen sind ausgedacht.
+// P2 (Ausbau auf über 500): Abschnitt „Abnahme P2“ im Block-Teil (Menge, Muskeln, Geräte, Bausteine je Ort, Plausibilität, die 213 aus P1 eingefroren) und am Ende im Browser.
 const fs = require('fs'), path = require('path');
 const { oeffnen, text, bereich, gespeichert, pruefer, lauf, tag } = require('./lib');
 
@@ -16,6 +17,45 @@ const altGruppe = n => { n = n.toLowerCase(); return /bauch|crunch|beinheben|nec
 const ordne = x => Array.isArray(x) ? x.map(ordne) : x && typeof x === 'object' ? Object.keys(x).sort().reduce((o, k) => (o[k] = ordne(x[k]), o), {}) : x;
 const gleich = (a, b) => JSON.stringify(ordne(a)) === JSON.stringify(ordne(b));
 const GNAME = { ruecken: 'Rücken', brust: 'Brust', arme: 'Arme', beine: 'Beine', '': 'Sonstige' };
+/* Die 213 Einträge aus P1 (Stand 13.12. vor P2), eingefroren: Kennung und Name bleiben für immer (ex.c zeigt auf die Kennung, der Name verknüpft seine Übungen) */
+const P1 = [
+  'bankdruecken=Bankdrücken;bank_kh=Bankdrücken Kurzhantel;bank_mp=Bankdrücken Multipresse;bodendruecken_kh=Bodendrücken Kurzhantel;schraegbank=Schrägbankdrücken;schraegbank_kh=Schrägbankdrücken Kurzhantel;schraegbank_mp=Schrägbankdrücken Multipresse;negativbank=Negativbankdrücken',
+  'negativbank_kh=Negativbankdrücken Kurzhantel;brustpresse=Brustpresse;brustpresse_schraeg=Schräge Brustpresse;brustpresse_neg=Negative Brustpresse;brustdruecken_kabel=Brustdrücken Kabel stehend;butterfly=Butterfly;butterfly_weit=Butterfly weit;fliegende_kh=Fliegende Kurzhantel',
+  'fliegende_kh_schraeg=Fliegende Kurzhantel schräg;fliegende_kabel=Fliegende Kabel;fliegende_kabel_unten=Fliegende Kabel von unten;fliegende_kabel_oben=Fliegende Kabel von oben;liegestuetze=Liegestütze;liegestuetze_haende=Liegestütze Hände erhöht;liegestuetze_fuesse=Liegestütze Füße erhöht;dips_vor=Dips vorgebeugt',
+  'pullover_kh=Pullover Kurzhantel;klimmzuege=Klimmzüge;klimmzuege_weit=Klimmzüge weit mit Obergriff;klimmzuege_ug=Klimmzüge mit Untergriff;klimmzuege_neutral=Klimmzüge neutral;klimmzuege_neg=Klimmzüge negativ;latzug_weit=Latzug weit mit Obergriff;latzug_eng=Latzug eng',
+  'latzug_ug=Latzug mit Untergriff;latzug_einarmig=Latzug einarmig;latzug_maschine=Latzug Maschine;rudern_oben_brust=Rudern von oben mit Brustauflage;pullover_kabel=Pullover Kabel;pullover_maschine=Pullover Maschine;rudern_lh=Rudern Langhantel;rudern_lh_ug=Rudern Langhantel Untergriff',
+  'pendlay=Pendlay Rudern;rudern_liegend=Rudern liegend Langhantel;rudern_kh=Rudern Kurzhantel einarmig;rudern_kh_vor=Rudern Kurzhantel vorgebeugt;rudern_kh_brust=Rudern Kurzhantel mit Brustauflage;rudern_brust_weit=Rudern mit Brustauflage weit;rudern_brust_eng=Rudern mit Brustauflage eng;rudern_maschine_einarmig=Rudern Maschine einarmig',
+  'tbar=T-Bar Rudern;tbar_brust_weit=T-Bar Rudern mit Brustauflage weit;rudern_kabel=Rudern Kabel sitzend;rudern_kabel_weit=Rudern Kabel sitzend weit;rudern_kabel_einarmig=Rudern Kabel einarmig;rudern_mp=Rudern Multipresse;rudern_hang=Rudern im Hang;rudern_band=Rudern Band',
+  'muscle_up=Muscle-up;rack_pulls=Rack Pulls;face_pulls=Face Pulls;face_pulls_band=Face Pulls Band;butterfly_reverse=Butterfly Reverse;butterfly_reverse_kabel=Butterfly Reverse Kabel;seitheben_vor=Seitheben vorgebeugt;band_pull_apart=Band Pull-Aparts',
+  'hyperextension=Hyperextensions;rueckenstrecker_maschine=Rückenstrecker Maschine;superman=Superman;shrugs_lh=Shrugs Langhantel;shrugs_kh=Shrugs Kurzhantel;shrugs_mp=Shrugs Multipresse;nackenmaschine=Nackenmaschine;schulter_lh=Schulterdrücken Langhantel',
+  'schulter_kh=Schulterdrücken Kurzhantel;schulter_maschine=Schulterdrücken Maschine;schulter_mp=Schulterdrücken Multipresse;schulter_kb=Schulterdrücken Kettlebell;arnold=Arnold Press;push_press=Push Press;landmine_press=Landmine Press;pike_pushups=Pike Push-ups',
+  'handstand_pushups=Handstand Push-ups;seitheben_kh=Seitheben Kurzhantel;seitheben_kabel=Seitheben Kabel;seitheben_maschine=Seitheben Maschine;seitheben_band=Seitheben Band;aufrechtes_rudern=Aufrechtes Rudern;aufrechtes_rudern_kabel=Aufrechtes Rudern Kabel;frontheben_kh=Frontheben Kurzhantel',
+  'frontheben_kabel=Frontheben Kabel;frontheben_scheibe=Frontheben Scheibe;aussenrotation_kabel=Außenrotation Kabel;aussenrotation_band=Außenrotation Band;curls_lh=Curls Langhantel;curls_sz=Curls SZ;curls_kh=Curls Kurzhantel;curls_schraegbank=Curls Schrägbank',
+  'hammer_curls=Hammer Curls;hammer_curls_kabel=Hammer Curls Kabel;konzentrationscurls=Konzentrationscurls;scott_sz=Scott Curls SZ;scott_kh=Scott Curls Kurzhantel;curls_maschine=Curls Maschine;curls_kabel=Curls Kabel;curls_kabel_hinten=Curls Kabel hinter dem Körper',
+  'spider_curls=Spider Curls;curls_band=Curls Band;dips=Dips;dips_bank=Dips an der Bank;dips_maschine=Dips Maschine;bank_eng=Bankdrücken eng;liegestuetze_eng=Liegestütze eng;trizepsdruecken_kabel=Trizepsdrücken Kabel',
+  'trizepsdruecken_seil=Trizepsdrücken Seil;trizepsdruecken_ug=Trizepsdrücken Kabel Untergriff;trizepsdruecken_einarmig=Trizepsdrücken Kabel einarmig;trizeps_ueberkopf=Trizepsdrücken über dem Kopf;trizeps_ueberkopf_kh=Trizepsdrücken über dem Kopf Kurzhantel;trizeps_ueberkopf_sz=Trizepsdrücken über dem Kopf SZ;stirndruecken_sz=Stirndrücken SZ;stirndruecken_kh=Stirndrücken Kurzhantel',
+  'kickbacks_kh=Trizeps-Kickbacks Kurzhantel;kickbacks_kabel=Trizeps-Kickbacks Kabel;trizeps_maschine=Trizeps Maschine;trizepsdruecken_band=Trizepsdrücken Band;curls_obergriff=Curls Obergriff SZ;handgelenkcurls=Handgelenkcurls;handgelenkcurls_og=Handgelenkcurls Obergriff;haengen=Hängen an der Stange',
+  'farmers_walk=Farmer\'s Walk;koffertragen=Koffertragen;kniebeuge=Kniebeuge;frontkniebeuge=Frontkniebeuge;kniebeuge_ssb=Kniebeuge Safety Bar;kniebeuge_mp=Kniebeuge Multipresse;hackenschmidt=Hackenschmidt;pendelkniebeuge=Pendelkniebeuge',
+  'belt_squat=Belt Squat;beinpresse=Beinpresse;beinpresse_einbeinig=Beinpresse einbeinig;goblet_squat=Goblet Squat;goblet_squat_kb=Goblet Squat Kettlebell;sumo_squat=Sumo Kniebeuge Kurzhantel;kniebeuge_kg=Kniebeuge Körpergewicht;kniebeuge_einbeinig=Einbeinige Kniebeuge',
+  'sissy_squat=Sissy Squat;wandsitzen=Wandsitzen;beinstrecken=Beinstrecken;beinstrecken_einbeinig=Beinstrecken einbeinig;ausfallschritte_kh=Ausfallschritte Kurzhantel;ausfallschritte_lh=Ausfallschritte Langhantel;ausfallschritte_mp=Ausfallschritte Multipresse;ausfallschritte_gehend=Ausfallschritte gehend',
+  'ausfallschritte_rueck=Ausfallschritte rückwärts;ausfallschritte_kg=Ausfallschritte Körpergewicht;bulgarische=Bulgarische Kniebeuge;step_ups=Step-ups Kurzhantel;ausfallschritte_seit=Seitliche Ausfallschritte;kreuzheben=Kreuzheben;kreuzheben_rum=Rumänisches Kreuzheben;kreuzheben_rum_kh=Rumänisches Kreuzheben Kurzhantel',
+  'kreuzheben_rum_einbeinig=Rumänisches Kreuzheben einbeinig;kreuzheben_gestreckt=Kreuzheben mit gestreckten Beinen;kreuzheben_sumo=Sumo-Kreuzheben;kreuzheben_trap=Kreuzheben Trap Bar;kreuzheben_kb=Kreuzheben Kettlebell;good_mornings=Good Mornings;umsetzen=Umsetzen;hip_thrust=Hip Thrust',
+  'hip_thrust_maschine=Hip Thrust Maschine;hip_thrust_mp=Hip Thrust Multipresse;beckenheben=Beckenheben;beckenheben_einbeinig=Beckenheben einbeinig;pull_through=Pull-Through Kabel;kb_swing=Kettlebell Swing;glute_kickback_kabel=Gesäß-Kickbacks Kabel;glute_kickback_maschine=Gesäß-Kickbacks Maschine',
+  'beinbeugen_sitzend=Beinbeugen im Sitzen;beinbeugen_liegend=Beinbeugen im Liegen;beinbeugen_stehend=Beinbeugen im Stehen;nordic_curls=Nordic Curls;glute_ham_raise=Glute Ham Raise;adduktoren_maschine=Adduktoren Maschine;abduktoren_maschine=Abduktoren Maschine;adduktion_kabel=Adduktion Kabel',
+  'abduktion_kabel=Abduktion Kabel;seitgehen_band=Seitgehen mit Band;copenhagen=Copenhagen Plank;wadenheben_stehend=Wadenheben im Stehen;wadenheben_sitzend=Wadenheben im Sitzen;wadenheben_beinpresse=Wadenheben an der Beinpresse;wadenheben_mp=Wadenheben Multipresse;wadenheben_kh=Wadenheben einbeinig Kurzhantel',
+  'crunches=Crunches;crunches_kabel=Crunches Kabel;bauchmaschine=Bauchmaschine;reverse_crunches=Reverse Crunches;schraege_crunches=Schräge Crunches;sit_ups=Sit-ups;beinheben_haengend=Hängendes Beinheben;beinheben_barren=Beinheben am Barren',
+  'beinheben_liegend=Beinheben im Liegen;toes_to_bar=Toes to Bar;bauchroller=Bauchroller;unterarmstuetz=Unterarmstütz;seitstuetz=Seitstütz;hollow_hold=Hollow Hold;dead_bug=Dead Bug;russian_twist=Russian Twist',
+  'pallof=Pallof Press;holzhacker=Holzhacker Kabel;seitbeugen_kh=Seitbeugen Kurzhantel;rotation_maschine=Rotationsmaschine;landmine_rotation=Landmine Rotation'
+].join(';').split(';').map(x => x.split('='));
+/* Bausteine des Generators (P4) und die Geräte je Ort: Studio alles, Zuhause Kurzhantel, Körper und Band, Körper nur Körper und Band */
+const BAUSTEINE = { kniebeuge: k => k.mu === 'kniebeuge', druecken_horizontal: k => k.mu === 'druecken_horizontal', ziehen_vertikal: k => k.mu === 'ziehen_vertikal', hueftbeuge: k => k.mu === 'hueftbeuge',
+  isolation_schulter_seite: k => k.mu === 'isolation_schulter_seite', isolation_trizeps: k => k.mu === 'isolation_trizeps',
+  druecken_schraeg_vertikal: k => k.mu === 'druecken_vertikal' || (k.mu === 'druecken_horizontal' && k.m.includes('schulter_vorne')),
+  ziehen_horizontal: k => k.mu === 'ziehen_horizontal', ausfallschritt: k => k.mu === 'ausfallschritt', isolation_beinbeuger: k => k.mu === 'isolation_beinbeuger', isolation_bizeps: k => k.mu === 'isolation_bizeps',
+  hip_thrust: k => k.mu === 'hueftbeuge' && k.m[0] === 'gesaess', isolation_schulter_hinten: k => k.mu === 'isolation_schulter_hinten', isolation_waden: k => k.mu === 'isolation_waden',
+  isolation_quadrizeps: k => k.mu === 'isolation_quadrizeps', rumpf: k => k.mu === 'rumpf' };
+const ORTE = { Studio: null, Zuhause: ['kurzhantel', 'koerper', 'band'], 'Körper': ['koerper', 'band'] };
+const KMU = { dh: 'druecken_horizontal', dv: 'druecken_vertikal', zh: 'ziehen_horizontal', zv: 'ziehen_vertikal', kb: 'kniebeuge', hb: 'hueftbeuge', as: 'ausfallschritt', r: 'rumpf', t: 'tragen' };
 
 /* Seine Übungen und Einheiten, dazu drei selbst getippte Namen (eine mit gespeicherter Gruppe), ein fester Schritt am Latzug und zwölf Einheiten im Wechsel A, Extremitäten, B.
    Latzug zuletzt 60×12, 60×12, 60×11: im Standard 8–12 oben angekommen, in 10–15 noch nicht. Klimmzüge und Dips ohne Zusatzgewicht. */
@@ -53,6 +93,35 @@ lauf(async () => {
   P.ok('Schritt 0 oder 0,25–25 kg', !sFalsch.length, sFalsch.map(f => f[0]).join(' '));
   P.ok('Namen höchstens 39 Zeichen, Hinweise höchstens 75', L.every(f => f[1].length <= 39 && f[10].length <= 75), L.filter(f => f[1].length > 39 || f[10].length > 75).map(f => f[0]).join(' '));
   P.ok('seine 15 Übungen stehen wörtlich darin', SEINE.length === 15 && SEINE.every(n => L.some(f => f[1] === n)), SEINE.filter(n => !L.some(f => f[1] === n)).join(', '));
+
+  /* Abnahme P2: Menge ohne Füllmasse. Der Bauplan nannte 550 (Ziel 600–700); ehrlich aufgezählt sind es 524 übliche Übungen (Notiz in PROGRESS.md, „Für morgen“) */
+  const KL = L.map(f => { const m = f[3].split(',').filter(Boolean); return { id: f[0], n: f[1], m, m2: f[4].split(',').filter(Boolean), ger: f[6], art: f[7], mk: f[8], mu: f[8] === 'i' ? 'isolation_' + m[0] : KMU[f[8]],
+    sek: flags(f).includes('sek'), top: flags(f).includes('top'), heim: flags(f).includes('heim'), alt: (wert(f, 'alt') || '').split(',').filter(Boolean) }; }), KB = {};
+  KL.forEach(k => { KB[k.id] = k; });
+  const sichtbar = KL.filter(k => !k.sek);
+  P.ok('P2: mindestens 520 Einträge (gezählt: ' + KL.length + ', davon ' + sichtbar.length + ' in „Übung wählen“)', KL.length >= 520);
+  const p1Weg = P1.filter(([id, n]) => !KB[id] || KB[id].n !== n);
+  P.ok('P2: alle 213 Kennungen aus P1 da, jede mit gleichem Namen', P1.length === 213 && !p1Weg.length, p1Weg.map(x => x.join('=')).join(' '));
+  const jeMuskel = MUSKELN.map(q => [q, sichtbar.filter(k => k.m[0] === q).length]).filter(x => x[1] < 10);
+  P.ok('P2: jeder der 18 Muskeln ist bei mindestens 10 Übungen erster Hauptmuskel', !jeMuskel.length, JSON.stringify(jeMuskel));
+  const jeGeraet = ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band', 'koerper', 'sonst'].map(g => [g, sichtbar.filter(k => k.ger === g).length]).filter(x => x[1] < 15);
+  P.ok('P2: jedes der 10 Geräte hat mindestens 15 Übungen', !jeGeraet.length, JSON.stringify(jeGeraet));
+  const zuWenig = [];
+  for (const b in BAUSTEINE) for (const o in ORTE) { const n = sichtbar.filter(k => k.top && BAUSTEINE[b](k) && (!ORTE[o] || ORTE[o].includes(k.ger))).length; if (n < 2) zuWenig.push(b + '/' + o + ':' + n); }
+  P.ok('P2: jeder Baustein hat je Ort (Studio, Zuhause, Körper) mindestens zwei Kernübungen (top)', !zuWenig.length, zuWenig.join(' '));
+  const zuWenigStudio = Object.keys(BAUSTEINE).filter(b => sichtbar.filter(k => k.top && !k.heim && BAUSTEINE[b](k)).length < 2);
+  P.ok('P2: … im Studio auch ohne die Kernübungen für zu Hause (heim)', !zuWenigStudio.length, zuWenigStudio.join(' '));
+  P.ok('P2: heim nur zusammen mit top, nur an Band, eigenem Körper oder Kurzhantel', KL.every(k => !k.heim || (k.top && ['band', 'koerper', 'kurzhantel'].includes(k.ger))), KL.filter(k => k.heim && !(k.top && ['band', 'koerper', 'kurzhantel'].includes(k.ger))).map(k => k.id).join(' '));
+  /* Plausibilität: Pflicht-Hauptmuskeln je Muster; Isolation mit genau einem Hauptmuskel (wissenschaft.md 4.2: Haupt zählt 1, Neben 0,5) */
+  const hat = (k, l) => l.some(q => k.m.includes(q));
+  const PFLICHT = { druecken_horizontal: k => hat(k, ['brust', 'trizeps']), druecken_vertikal: k => hat(k, ['schulter_vorne']), ziehen_vertikal: k => hat(k, ['lat']), ziehen_horizontal: k => hat(k, ['ruecken_oben', 'lat']),
+    kniebeuge: k => k.m.concat(k.m2).includes('quadrizeps') && hat(k, ['quadrizeps', 'gesaess', 'adduktoren']), hueftbeuge: k => hat(k, ['gesaess', 'beinbeuger', 'unterer_ruecken']),
+    ausfallschritt: k => hat(k, ['quadrizeps', 'gesaess', 'adduktoren']), rumpf: k => k.m.concat(k.m2).includes('bauch') };
+  const unplausibel = KL.filter(k => (PFLICHT[k.mu] && !PFLICHT[k.mu](k)) || (k.mk === 'i' && k.m.length !== 1) || k.m.some(q => k.m2.includes(q)));
+  P.ok('P2: Pflicht-Hauptmuskeln je Muster, Isolation mit genau einem Hauptmuskel, kein Muskel doppelt', !unplausibel.length, unplausibel.map(k => k.id + ':' + k.mu + ':' + k.m).join(' '));
+  const altSek = KL.filter(k => !k.sek && !P1.some(x => x[0] === k.id) && k.alt.some(a => KB[a] && KB[a].sek));
+  P.ok('P2: neue Übungen mit Wiederholungen haben keine Zeitübung als Ersatz', !altSek.length, altSek.map(k => k.id).join(' '));
+  P.ok('P2: Kennungen höchstens 24 Zeichen, beginnen mit einem Buchstaben', KL.every(k => /^[a-z][a-z0-9_]{1,23}$/.test(k.id)), KL.filter(k => !/^[a-z][a-z0-9_]{1,23}$/.test(k.id)).map(k => k.id).join(' '));
 
   /* 2. Übung wählen im Blatt „Einheit im Plan“ */
   const D = daten();
@@ -313,5 +382,44 @@ lauf(async () => {
   P.ok('… Training verworfen: Die Übung ist wieder weg, alle anderen tief gleich', !!hipL && !exNach[hipL] && nurWerte(exNach) === nurWerte(JSON.parse(exVor)), JSON.stringify(exNach[hipL]));
   const Kende = (await gespeichert(p)).K;
   P.ok('seine Pläne und ihre Reihenfolge blieben (außer den drei Übungen in Torso A)', ['app2', 'app3'].every(id => JSON.stringify(JSON.parse(vorher).plans[id].items) === JSON.stringify(Kende.plans[id].items)));
+
+  /* 10. Abnahme P2 im Browser: Übersicht wie in P1 (Kernübungen fürs Studio), „curl“ schnell, Rücken mit Kabelzug, alle Namen bei 320 px höchstens zwei Zeilen, nichts seitlich */
+  await zu(); await p.click('#v-training [data-k="plan"][data-id="app3"]'); await p.waitForTimeout(150); await p.click('#p-add'); await p.waitForTimeout(100);
+  const katC = () => p.evaluate(() => [...document.querySelectorAll('#uw-list [data-uw="kat"]')].map(b => b.dataset.c));
+  const ueber = await katC(), ueberHeim = ueber.filter(c => KB[c] && KB[c].heim), ueberNicht = ueber.filter(c => !KB[c] || !KB[c].top || KB[c].heim);
+  P.ok('Übersicht ohne Filter: nur Kernübungen fürs Studio (top ohne heim), kein Band', ueber.length > 30 && !ueberNicht.length && !ueber.some(c => KB[c].ger === 'band'), ueber.length + ' · ' + ueberHeim.join(' '));
+  const msCurl = await p.evaluate(() => { const q = document.querySelector('#uw-q'); let max = 0; ['c', 'cu', 'cur', 'curl'].forEach(v => { const t = performance.now(); q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); max = Math.max(max, performance.now() - t); }); return max; });
+  const rCurl = await reihe();
+  P.ok('„curl“ bei ' + KL.length + ' Einträgen unter 30 ms je Tastendruck (gemessen: ' + msCurl.toFixed(1) + ' ms), 40 Zeilen und „Weitere“', msCurl < 30 && rCurl.length >= 40 && !!(await p.$('#uw-list [data-uw="mehr"]')), rCurl.length + '');
+  await p.fill('#uw-q', ''); await p.click('#uw-f [data-v="ruecken"]');
+  const rRue = await katC();
+  P.ok('Filter „Rücken“: Kernübungen fürs Studio zuerst, dann A–Z (die für zu Hause ohne Vorrang)', rRue.findIndex(c => !(KB[c].top && !KB[c].heim)) >= 5 && rRue.slice(rRue.findIndex(c => !(KB[c].top && !KB[c].heim))).every(c => !(KB[c].top && !KB[c].heim)), rRue.slice(0, 12).join(' '));
+  await p.click('#uw-gb'); await p.click('#uw-g [data-v="kabel"]');
+  const rKab = await katC();
+  P.ok('Rücken mit Kabelzug: nur Kabel, nur Rücken (Latissimus, oberer und unterer Rücken, Nacken), mindestens 15', rKab.length >= 15 && rKab.every(c => KB[c].ger === 'kabel' && ['lat', 'ruecken_oben', 'unterer_ruecken', 'nacken'].includes(KB[c].m[0])), rKab.length + ' · ' + rKab.filter(c => KB[c].ger !== 'kabel').join(' '));
+  await p.click('#uw-g [data-v="kabel"]'); await p.click('#uw-g [data-v="band"]');
+  const rBand = await katC();
+  P.ok('Rücken mit Band: die Kernübungen für zu Hause stehen vorn (Gerätfilter)', rBand.length >= 3 && KB[rBand[0]].heim && KB[rBand[1]].heim, rBand.join(' '));
+  await p.click('#uw-g [data-v="band"]'); await p.click('#uw-gb');
+  /* 320 px: jede Muskelgruppe ganz (mit „Weitere“), jeder Name höchstens zwei Zeilen, nichts ragt seitlich heraus */
+  await p.setViewportSize({ width: 320, height: 700 }); await p.waitForTimeout(80);
+  const Kjetzt = (await gespeichert(p)).K, ihre = new Set(), ihreC = new Set();
+  Object.values(Kjetzt.ex).forEach(x => { if (x) { ihre.add(x.n.trim().toLowerCase()); if (x.c) ihreC.add(x.c); } });
+  const erwartet = sichtbar.filter(k => !ihre.has(k.n.trim().toLowerCase()) && !ihreC.has(k.id)).length;   // was er schon hat, zeigt der Katalog nicht noch einmal
+  let gesehen = 0; const zuLang = [], seitlich = [];
+  for (const g of ['brust', 'ruecken', 'schultern', 'arme', 'beine', 'gesaess', 'bauch']) {
+    await p.click('#uw-f [data-v="' + g + '"]'); await p.waitForTimeout(40);
+    if (await p.$('#uw-list [data-uw="mehr"]')) { await p.click('#uw-list [data-uw="mehr"]'); await p.waitForTimeout(40); }
+    const m = await p.evaluate(() => { const d = document.querySelector('#uwsheet'), lang = [], aus = [];
+      const rows = [...document.querySelectorAll('#uw-list [data-uw="kat"]')];
+      rows.forEach(b => { const s = b.querySelector('.l>span'), r = document.createRange(); r.selectNodeContents(s);
+        const zeilen = new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; if (zeilen > 2) lang.push(s.textContent);
+        const li = b.closest('li'), rb = li.getBoundingClientRect(), rd = d.getBoundingClientRect(); if (rb.right > rd.right + 0.5 || li.scrollWidth > li.clientWidth + 1 || b.scrollWidth > b.clientWidth + 1) aus.push(s.textContent); });
+      return { n: rows.length, lang, aus, breit: d.scrollWidth > d.clientWidth + 1 || document.querySelector('#uw-list').scrollWidth > document.querySelector('#uw-list').clientWidth + 1 }; });
+    gesehen += m.n; zuLang.push(...m.lang); seitlich.push(...m.aus); if (m.breit) seitlich.push('Blatt ' + g);
+  }
+  P.ok('320 px: alle ' + gesehen + ' Katalogzeilen gesehen, kein Name über zwei Zeilen', gesehen === erwartet && !zuLang.length, gesehen + ' / ' + erwartet + ' · ' + zuLang.join(', '));
+  P.ok('… nichts ragt seitlich heraus', !seitlich.length, seitlich.join(', '));
+  await p.setViewportSize({ width: 390, height: 844 }); await p.click('#uw-f [data-v=""]'); await zu();
   await P.ende(o.browser, o.fehler);
 });
