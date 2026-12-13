@@ -615,6 +615,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Fortschritt (v271): Zeile mit Name, kleiner Kurve (Strich in der Mitte = Anfang) und Wert mit Veränderung darunter */
 .f-zeit{color:var(--muted);font-size:13px;margin:16px 4px 8px}
 .f-liste{margin-top:0}
+.f-mp circle{fill:var(--amb-c);opacity:.5}   /* P10: echte Messungen der Uhr unter der geglätteten VO2max-Kurve */
 .f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 64px 106px;align-items:center;gap:0 12px}   /* feste Spalte: alle Kurven beginnen an derselben Stelle (sein Wort) */
 .f-liste .kv.f-z>span:first-child{color:var(--ink)}
 .f-liste .kv.f-z b{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:end;gap:1px 8px}
@@ -1339,6 +1340,17 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .es .foot{margin-top:4px}
 .es-start{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
 .es-start .note{margin:0}
+/* P10: Über Track. (Kopf wie ein kleines Etikett: Name in der Titelschrift mit dem Punkt der Marke, darunter die Version in Mono), kurze Absätze in Karten; Löschen rot und mittig am Ende */
+.ue-kopf{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 6px}
+.ue-kopf b{font-family:var(--display);font-size:28px;font-weight:600;letter-spacing:-.01em}
+.ue-kopf b i{font-style:normal;color:var(--accent)}
+.ue-kopf span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ue-text p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.ue-text p+p{padding-top:8px;border-top:.5px solid var(--line)}
+.es-weg{margin-top:6px}
+.entries .es-kaputt .l span{color:var(--danger)}
+.weg-satz{margin:2px 2px 0;font-size:15px;line-height:1.45}
+#wegsheet .ghost.danger:disabled{opacity:.38}
 .entries li[hidden]{display:none}
 /* Schalter wie in iOS: grün ist an */
 .entries .sch{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -2417,6 +2429,18 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <div class="fuss"><button class="primary" type="button" id="ein-ok">Fertig</button></div>
   </div>
 </dialog>
+<!-- Alle Daten löschen (Nacht 12./13.12., P10): erst „Vorher sichern?“, dann das Wort „Löschen“; liegt über den Einstellungen -->
+<dialog tabindex="-1" id="wegsheet" aria-labelledby="weg-title">
+  <div class="es">
+    <div class="sh-head">
+      <h2 id="weg-title">Alle Daten löschen</h2>
+      <button type="button" class="x" id="weg-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <div class="es-body" id="weg-body"></div>
+  </div>
+</dialog>
 <!-- Plan erstellen (Nacht 12./13.12., P4): fünf Fragen, dann die Vorschau im selben Blatt; übernommen wird erst unten -->
 <dialog tabindex="-1" id="gsheet" aria-labelledby="gs-title">
   <div class="es">
@@ -3166,7 +3190,7 @@ let mMode = 'month', mYM = '', mYear = 0, mNow = '', mEb = '';
 // mEb: Ebene des Monats im Blatt ansheet ('aus', 'ein', 'fix'; leer = kein Blatt)   // mNow: der laufende Monat beim letzten Zeichnen
 const VIEWS = ['heute', 'routinen', 'gewicht', 'haushalt', 'training'];
 let T = { runs: {}, hk: {}, vo: {}, kp: {}, wr: {} };              // Training/Cardio: { id: { d, m (Meter), s (Sekunden), hr } }, hk siehe normT()
-let tMode = 'month', tYM = '', tYear = 0;
+let tMode = 'month', tYM = '', tYear = 0, tNow = '';   // tNow (P10): der laufende Monat beim letzten Zeichnen, wie mNow in Finanzen
 /* Arten der Läufe (v159, sein Wunsch 29.11.: „Option bei Cardio: Intervalle bzw. Schwellenlauf und Zone 2, damit Tracking mehr Sinn macht, immer nur jeweils damit vergleichen, eigene Seite dafür“).
    Am Lauf a: 'z2' oder 'is'; ohne a fragt die App (artFrage). Gewählte Seite E.cArt (fehlt = Zone 2). Der Messwert im Graphen gilt je Art: Zone 2 E.cMet (fehlt = Effizienz),
    Intervall/Schwelle E.cMetI (fehlt = Pace: bei harten Läufen zählt das Tempo, die Effizienz sinkt dort von selbst). */
@@ -3298,7 +3322,8 @@ function loadLocal() {
    Der Hinweis kommt erst nach dem Tipp: Schließt der gerade ein Blatt, läge er sonst im Blatt und ginge mit ihm weg. */
 /* still: Abgeleitetes (Verlauf je Woche) wird gespeichert, ohne als Änderung für die Sicherung zu zählen; es geht mit der nächsten echten Änderung mit */
 let still = false;
-function saveLocal() { let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; } toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
+let geleert = false;   // P10: nach „Alle Daten löschen“ schreibt nichts mehr, bis die Seite neu geladen ist
+function saveLocal() { if (geleert) return; let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; } toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
 
 /* Routinen (v1 bis v74) zeigt die App seit v75 nicht mehr (Wunsch des Nutzers). S und LY werden nur noch geladen, gespeichert und gesichert,
    damit nichts verloren geht; ein Timer, der beim Umstieg lief, endet dabei. */
@@ -4601,9 +4626,11 @@ function tYearHTML(all, curYM) {
 }
 const segT = () => segMY(tMode === 'year', 'data-t="mode" data-v="month"', 'data-t="mode" data-v="year"', true);
 function renderTraining() {
-  const el = $('#v-training'), curYM = todayKey().slice(0, 7);
-  if (!isYM(tYM)) tYM = curYM;
-  if (!tYear) tYear = +curYM.slice(0, 4);
+  const el = $('#v-training'), curYM = todayKey().slice(0, 7), moved = !!tNow && tNow !== curYM;
+  /* Monatswechsel bei offener App (P10, wie Finanzen): Stand die Wahl auf dem bisher laufenden Monat oder Jahr, geht sie mit; ein bewusst gewählter früherer Monat bleibt */
+  if (!isYM(tYM) || (moved && tYM === tNow)) tYM = curYM;
+  if (!tYear || (moved && tYear === +tNow.slice(0, 4))) tYear = +curYM.slice(0, 4);
+  tNow = curYM;
   if (tSub !== 'fort' && !istAn(tSub)) tSub = tSub === 'kraft' ? 'cardio' : 'kraft';
   if (tSub === 'fort' && GYM) tSub = 'kraft';
   paintArt();
@@ -4753,12 +4780,17 @@ $('#t-ov').addEventListener('click', e => {
 const FT_TAGE = 91;
 let fEb = '';   // zweite Ebene: Kennung des Werts, leer = Liste
 const fGlatt = (l, n) => l.map((p, i) => { const a = l.slice(Math.max(0, i - n + 1), i + 1); return { d: p.d, v: a.reduce((s, q) => s + q.v, 0) / a.length }; });
+/* Mittel um jeden Wert ohne Nachlauf (P10, VO2max): alle Messungen in ± n Tagen, mindestens die zwei davor und danach (misst die Uhr selten, glättet es trotzdem);
+   am Ende nur, was schon war. Ruhiger als 7 Messungen rückwärts, die bei seltenen Messungen Wochen hinterherhinken */
+const fGlattT = (l, n) => { const t = l.map(p => dayNum(p.d)); return l.map((p, i) => { let s = 0, c = 0; for (let j = 0; j < l.length; j++) if (Math.abs(t[j] - t[i]) <= n || Math.abs(j - i) <= 2) { s += l[j].v; c++; } return { d: p.d, v: s / c }; }); };
 const fSigned = (v, n, u) => (Math.abs(v) < Math.pow(10, -n) / 2 ? '' : v > 0 ? '+' : '−') + kg(Math.abs(v), n) + (u || '');
 function fWerte() {
   const kp = T.kp || {}, tage = k => Object.keys(kp).filter(d => kp[d] && typeof kp[d][k] === 'number').sort().map(d => ({ d, v: kp[d][k] }));
   const l = [];
   if (istAn('kraft')) l.push({ k: 'gym', n: 'Kraft', c: 'var(--good)', r: 1, pts: kKraftReihe().map(q => ({ d: q.d, v: 100 + q.v * 100 })), w: v => fSigned(v - 100, 1, ' %'), dv: (a, b) => fSigned(b - a, 1, ' %'), u: '%' });   // v272: Kraft, Veränderung in Prozentpunkten
-  l.push({ k: 'vo', n: 'VO2max', c: 'var(--good)', r: 1, pts: fGlatt(Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] })), 7), w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) });
+  /* VO2max (P10, sein Ja): Zahl und „Bester Wert“ sind echte Messungen der Uhr (roh), nur die Kurve und die Veränderung in der Liste sind geglättet; das Alter rechnet weiter mit dem Schnitt */
+  { const roh = Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] }));
+    l.push({ k: 'vo', n: 'VO2max', c: 'var(--good)', r: 1, pts: fGlattT(roh, 10), roh, w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) }); }
   if (istAn('cardio')) l.push({ k: 'eff', n: 'Laufeffizienz', c: 'var(--good)', r: 1, pts: fGlatt(tRuns().filter(x => x.eff).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: x.eff })), 3), w: v => kg(v, 2), dv: (a, b) => kPz(b / a - 1) });
   l.push({ k: 'rp', n: 'Ruhepuls', c: 'var(--c-weight)', r: -1, pts: fGlatt(tage('rp'), 7), w: v => kg(v, 0), dv: (a, b) => fSigned(b - a, 0) });
   l.push({ k: 'hv', n: 'HRV', c: 'var(--c-weight)', r: 1, pts: fGlatt(tage('hv'), 7), w: v => kg(v, 0) + ' ms', dv: (a, b) => fSigned(b - a, 0, ' ms') });
@@ -4780,18 +4812,21 @@ function fortHTML() {
   const l = fWerte();
   if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Hier stehen Gym, VO2max, Laufeffizienz, Ruhepuls, HRV und biologisches Alter nebeneinander, sobald es von jedem zwei Werte gibt.', '');
   return '<p class="f-zeit">Letzte 3 Monate · oben ist besser</p><div class="card a-liste f-liste">' + l.map(q => {
-    const p = fFenster(q), z = q.pts[q.pts.length - 1].v, gut = p.length >= 2 ? (p[p.length - 1].v - p[0].v) * q.r : 0;
+    const p = fFenster(q), z = (q.roh || q.pts)[(q.roh || q.pts).length - 1].v, gut = p.length >= 2 ? (p[p.length - 1].v - p[0].v) * q.r : 0;
     return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + q.w(z) + (p.length >= 2 ? '<small class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
 }
 /* Zweite Ebene: groß der Stand, darunter die Veränderung seit Beginn, die Kurve seit Beginn (randlos, Wert beim Ablesen) */
 function fEbeneHTML() {
   const q = fWerte().find(x => x.k === fEb); if (!q) return '';
-  const p = q.pts, a = p[0], z = p[p.length - 1], gut = (z.v - a.v) * q.r, best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), vor = fFenster(q)[0];
-  const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6), f = x => x.toFixed(1);
+  /* r: die Werte für Zahlen und Ablesen; bei VO2max die echten Messungen (P10), die Kurve bleibt geglättet (p), die Messungen stehen als Punkte darunter */
+  const p = q.pts, r = q.roh || p, a = r[0], z = r[r.length - 1], gut = (z.v - a.v) * q.r, best = r.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), vor = fFenster({ pts: r })[0];
+  const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.concat(r).map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6), f = x => x.toFixed(1);
   const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => 6 + (parseKey(d).getTime() - von) / (bis - von) * (VW - 12), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
-  const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts);
-  const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' seit Beginn"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
-    '<path class="g-area" d="' + line + ' L' + f(pts[pts.length - 1][0]) + ' ' + VH + ' L' + f(pts[0][0]) + ' ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
+  const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts), rp = q.roh ? r.map(x => [X(x.d), Y(x.v)]) : pts;
+  const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' seit Beginn"' + scrubAttr(r.map((x, i) => [rp[i][0], rp[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
+    '<path class="g-area" d="' + line + ' L' + f(pts[pts.length - 1][0]) + ' ' + VH + ' L' + f(pts[0][0]) + ' ' + VH + ' Z"/>' +
+    (q.roh ? '<g class="f-mp">' + rp.map(x => '<circle cx="' + f(x[0]) + '" cy="' + f(x[1]) + '" r="1.7"/>').join('') + '</g>' : '') +
+    '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
   return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
     '<div class="a-graph w-graph f-g">' + svg + '</div>' +
     '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (vor && vor.d !== a.d ? aZeile('transparent', 'Vor 3 Monaten', q.w(vor.v)) : '') + aZeile('transparent', 'Beginn', q.w(a.v) + ' <small>' + dRow(a.d) + '</small>') + '</div>';
@@ -9275,9 +9310,12 @@ const ES_SYM = {
   gewicht: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5l4-4 3 2.5 5.5-6"/><path d="M12.5 6h3.5v3.5"/></svg>',
   kal: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="4.6" width="13" height="11.8" rx="2.4"/><path d="M3.5 8.3h13M7 3.2v2.6M13 3.2v2.6" stroke-linecap="round"/></svg>',
   widget: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="5.5" rx="1.6"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.6" opacity=".55"/></svg>',
-  planer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>'
+  planer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>',
+  ueber: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M10 9.2v4.4"/><circle cx="10" cy="6.6" r=".4" fill="currentColor"/></svg>'
 };
-const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], fin: ['Finanzen', '#FF9F0A'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'] };
+const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], fin: ['Finanzen', '#FF9F0A'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'], ueber: ['Über Track.', '#8E8E93'], kaputt: ['Alter Stand', '#FF453A'] };
+/* P10: Über Track. und der unlesbare alte Stand sind Unterseiten der ersten Seite, stehen aber nicht in der Liste der Themen (eigene Zeilen oben und unten) */
+const E_EXTRA = ['ueber', 'kaputt'];
 /* Seiten der Bereiche (v213): Sie öffnet das Zahnrad im Bereich selbst; auf Heute stehen nur noch die allgemeinen. Ist Heute aus, stehen alle in der Liste (sonst wäre Allgemeines nicht erreichbar). */
 const E_BER = ['gym', 'gstat', 'gger', 'gnie', 'cardio', 'gewicht', 'fin', 'planer'];
 /* Unterseiten und ihre Seite darüber (bis P3 nur Statistik unter Gym): „‹ Gym“ führt dorthin zurück, in der Liste der ersten Seite stehen sie nicht */
@@ -9312,12 +9350,17 @@ function eWert(k) {
 }
 function eStartHTML() {
   const au = hInfo.sicherung;
-  const seiten = Object.keys(E_SEITEN).filter(k => !E_UNTER[k] && k !== 'fin' && !(GYM && k === 'ber') && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : k === 'kal' ? kalKann() : k === 'planer' ? istAn('routinen') : true);
-  return secHTML('Sicherung') + '<ul class="entries"><li><div class="xrow"><span class="l"><span>Stand</span><small id="bk-msg"' + (bkBad() ? ' class="neg"' : '') + '>' + esc(bkSub('')) + '</small></span></div></li>' +
+  const seiten = Object.keys(E_SEITEN).filter(k => !E_UNTER[k] && E_EXTRA.indexOf(k) < 0 && k !== 'fin' && !(GYM && k === 'ber') && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : k === 'kal' ? kalKann() : k === 'planer' ? istAn('routinen') : true);
+  /* P10: Liegt ein unlesbarer alter Stand (takt.v1.kaputt, v166), steht er als erste Zeile der Sicherung; der Weg führt zu „Als Datei sichern“ und „Einlesen versuchen“ */
+  const kaputt = lsDa(LS + '.kaputt') ? '<li><button type="button" class="two es-nav es-kaputt" data-h="kaputt"><span class="l"><span>Alter Stand nicht lesbar</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' : '';
+  return secHTML('Sicherung') + '<ul class="entries">' + kaputt + '<li><div class="xrow"><span class="l"><span>Stand</span><small id="bk-msg"' + (bkBad() ? ' class="neg"' : '') + '>' + esc(bkSub('')) + '</small></span></div></li>' +
     actRow('data-h="export"', 'Sicherung speichern') + actRow('data-h="import"', 'Sicherung einlesen') +
     (au ? actRow('data-h="ordner"', '<span id="bk-ord">' + esc(bkOrd()) + '</span>', false, INFO('bk')) + (au.ordner ? actRow('data-h="ordnerweg"', 'Ordner nicht mehr benutzen') : '') : '') + '</ul>' +
     (au ? '<p class="note" id="bk-err"' + (au.fehler ? '' : ' hidden') + '>' + esc(au.fehler) + '</p><p class="note" id="info-bk" hidden>Die App legt bei jeder Änderung von selbst eine Sicherung ab: in „Dateien“ unter „Auf meinem iPhone › Track.“, je Tag eine Datei, die neuesten 14 bleiben. Wird die App gelöscht, sind auch diese Dateien weg. Mit einem Ordner in iCloud Drive liegt dort zusätzlich immer eine Kopie, und die Erinnerung an die Sicherung entfällt. Was sonst in dem Ordner liegt, bleibt unberührt. Zurückholen geht über „Sicherung einlesen“.</p>' : '') +
-    '<ul class="entries es-navs">' + seiten.map(k => '<li><button type="button" class="two es-nav" data-h="seite" data-v="' + k + '"><span class="ei" style="--c:' + E_SEITEN[k][1] + '">' + ES_SYM[k] + '</span><span class="l"><span>' + E_SEITEN[k][0] + '</span></span><b class="dim">' + eWert(k) + CHEV(1) + '</b></button></li>').join('') + '</ul>';
+    '<ul class="entries es-navs">' + seiten.map(k => '<li><button type="button" class="two es-nav" data-h="seite" data-v="' + k + '"><span class="ei" style="--c:' + E_SEITEN[k][1] + '">' + ES_SYM[k] + '</span><span class="l"><span>' + E_SEITEN[k][0] + '</span></span><b class="dim">' + eWert(k) + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
+    /* P10: unten „Über Track.“ und, rot und mittig, „Alle Daten löschen“; beides nicht in ?gym (Bilanz. zeigt Gym im Rahmen und teilt im selben Browser den Speicher mit Track.) */
+    (GYM ? '' : '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="ueber"><span class="ei" style="--c:' + E_SEITEN.ueber[1] + '">' + ES_SYM.ueber + '</span><span class="l"><span>Über Track.</span></span><b class="dim">' + CHEV(1) + '</b></button></li></ul>' +
+      '<button type="button" class="ghost danger es-weg" data-h="weg">Alle Daten löschen</button>');
 }
 const schalter = (was, text, an, v) => '<button type="button" class="two sch" role="switch" aria-checked="' + !!an + '" data-h="' + was + '"' + (v ? ' data-v="' + v + '"' : '') + '><span class="l"><span>' + text + '</span></span><span class="sw" aria-hidden="true"></span></button>';
 /* Eine Zeile mit Wert, die „Zahl wählen“ öffnet (wie die Dauer in „Einheit ändern“) */
@@ -9422,6 +9465,8 @@ function eSeiteHTML(k) {
       '<p class="note" id="info-wid" hidden>Das Widget „Überblick“ zeigt bis zu vier Zeilen, das kleine die ersten zwei. Eine Zeile erscheint erst, wenn es dafür etwas gibt. Gym zeigt, was heute dran ist.</p>' +
       (w.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-wor">' + w.map(x => '<div class="prow" data-v="' + x + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(x) + '</b></div>').join('') + '</div>');
   }
+  if (k === 'ueber') return ueberHTML();
+  if (k === 'kaputt') return kaputtHTML();
   /* P9: oben je Teil ein Schalter (der letzte, der an ist, gesperrt wie bei den Bereichen); die Wahl eines Teils steht nur da, solange er an ist */
   if (k === 'planer') return secHTML('Teile' + INFO('pteil')) + '<ul class="entries" id="es-pteil">' + P_TEILE.map(q => '<li>' + schalter('pteil', q[2], teilAn(q[1]), q[1]) + '</li>').join('') + '</ul>' +
       '<p class="note" id="info-pteil" hidden>Was aus ist, fehlt im Umschalter des Planers und auf Heute. Die Einträge bleiben gespeichert und sind wieder da, sobald du den Teil einschaltest.</p>' +
@@ -9436,6 +9481,7 @@ function paintE() {
   $('#es-zur').hidden = !eSeite || eSeite === eBereich && istAn('heute'); edlg.classList.toggle('unter', !$('#es-zur').hidden); $('#es-zur').lastChild.textContent = E_UNTER[eSeite] ? E_SEITEN[E_UNTER[eSeite]][0] : 'Einstellungen';
   $('#es-body').innerHTML = eSeite ? eSeiteHTML(eSeite) : eStartHTML();
   $('#es-body').dataset.seite = eSeite;
+  $('#foot').hidden = eSeite === 'ueber';   // P10: Über Track. nennt Version und „auf diesem Gerät“ selbst, jede Angabe nur einmal
   /* wie iOS: Bricht der Titel neben einem langen Zurück um (320 px, „Ausstattung“ neben „Nie vorschlagen“), heißt der Knopf nur „Zurück“ */
   if (!$('#es-zur').hidden && edlg.open) { const r = document.createRange(); r.selectNodeContents($('#es-title')); if (r.getClientRects().length > 1) $('#es-zur').lastChild.textContent = 'Zurück'; }
   berEinzig(); kalEinzig();
@@ -9482,6 +9528,9 @@ function kalEinzig() { const b = [...document.querySelectorAll('#es-body [data-h
 function einstAct(t) {
   const a = t.dataset.h, v = t.dataset.v, an = t.getAttribute('aria-checked') !== 'true';
   if (a === 'seite') return eGeh(v);
+  if (a === 'ueber' || a === 'kaputt') { kputArm = false; kputMsg = ''; return eGeh(a); }   // P10: eigene Zeilen oben und unten, nicht in der Liste der Themen
+  if (a === 'weg') return openWeg();
+  if (a === 'kputSich' || a === 'kputEin' || a === 'kputWeg') return kputAct(a);
   if (a === 'lpan') { const i = $('#es-lpk'), k = i ? i.value.trim() : ''; if (k.length < 24) { melde('Der Schlüssel ist zu kurz.'); return; } i.value = ''; hPost({ art: 'serverSchluessel', s: k }); $('#es-lps').textContent = 'Verbinde …'; return; }
   if (a === 'lpaus') { hPost({ art: 'serverSchluessel', s: '' }); return; }
   if (a === 'emp') { kdoc.patch({ emp: an ? null : 0 }); ['#es-res', '#es-pl', '#es-tf'].forEach(q => { const x = $(q); if (x) x.hidden = !an; }); }
@@ -9652,21 +9701,28 @@ document.addEventListener('close', e => { if (e.target !== eindlg && e.target.ta
 const ganz = s => s.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, m => m.length > 1 ? m : '');
 const backupText = () => JSON.stringify({ app: 'takt', v: 1, exported: new Date().toISOString(), routines: S.routines, LY, W, MF, MY, T, K, N, E }, (k, v) => typeof v === 'string' ? ganz(v) : v);
 const backupName = () => 'track-sicherung-' + todayKey() + '.json';
-async function exportData() {
-  const text = backupText(), name = backupName();
-  const ok = () => { try { localStorage.setItem('takt.backup', String(Date.now())); } catch (e) {} setBk('Sicherung gespeichert: ' + name, true); renderHome(); hSoon(); };
+/* Eine Datei hinausgeben (P10 aus exportData gelöst, damit der unlesbare alte Stand denselben Weg nimmt): am iPhone über Teilen, sonst als Download.
+   Ergebnis 'ok', 'ab' (Teilen abgebrochen) oder 'nein'. In der iPhone-App gibt es nur das Teilen: Den Sprung zu einer Datei lehnt die Hülle ab, es entstünde keine Datei. */
+async function dateiRaus(text, name, titel) {
   try {
     const f = new File([text], name, { type: 'application/json' });
-    if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Sicherung von Track.' }); return ok(); }
-  } catch (e) { if (e && e.name === 'AbortError') return setBk('Sicherung abgebrochen.'); }
-  /* In der iPhone-App gibt es nur das Teilen: Den Sprung zu einer Datei lehnt die Hülle ab, es entstünde keine Datei. Dann auch keine Erfolgsmeldung. */
-  if (HUELLE) return setBk('Die Sicherung konnte nicht gespeichert werden.');
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: titel }); return 'ok'; }
+  } catch (e) { if (e && e.name === 'AbortError') return 'ab'; }
+  if (HUELLE) return 'nein';
   try {
     const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    ok();
-  } catch (e) { setBk('Die Sicherung konnte nicht gespeichert werden.'); }
+    return 'ok';
+  } catch (e) { return 'nein'; }
+}
+/* Ergebnis true, wenn die Sicherung hinausging (P10: „Alle Daten löschen“ geht danach weiter) */
+async function exportData() {
+  const name = backupName(), r = await dateiRaus(backupText(), name, 'Sicherung von Track.');
+  if (r === 'ab') { setBk('Sicherung abgebrochen.'); return false; }
+  if (r !== 'ok') { setBk('Die Sicherung konnte nicht gespeichert werden.'); return false; }   // dann auch keine Erfolgsmeldung
+  try { localStorage.setItem('takt.backup', String(Date.now())); } catch (e) {} setBk('Sicherung gespeichert: ' + name, true); renderHome(); hSoon();
+  return true;
 }
 const stripNull = o => { if (Array.isArray(o) || !o || typeof o !== 'object') return o; const out = {}; for (const k in o) if (o[k] != null) out[k] = stripNull(o[k]); return out; };
 /* Einlesen ergänzt: Einträge, die nicht in der Datei stehen, bleiben; gleiche Einträge werden überschrieben, und was hier gelöscht, in der Datei aber noch da ist, kommt zurück */
@@ -9802,12 +9858,104 @@ $('#bk-file').addEventListener('change', e => {
     if (/^"[^"\n]*";\d{4}-\d\d-\d\d\s/.test(t)) return setBk('Das ist die Datei mit den Plänen. Wähle die Datei mit „Workouts“ im Namen: Darin stehen deine Einheiten und dein aktueller Plan.');
     /* Die Meldung sagt, was das Einlesen tut (v166): Bis v165 hieß es „Vorhandene Einträge bleiben erhalten“, obwohl die Datei gleiche Einträge ersetzt und dort noch Vorhandenes zurückbringt.
        Ein unlesbares Datum in der Datei bleibt weg: DF_LONG.format() warf damit einen Fehler, und nach gelungenem Einlesen stand „keine Sicherung dieser App“ da. */
-    try { const d = JSON.parse(t); importData(d); const ex = d.exported ? new Date(d.exported) : NaN; setBk('Sicherung eingelesen' + (isNaN(ex) ? '' : ', Stand ' + DF_LONG.format(ex)) + '. Was in der Datei steht, gilt: Geändertes ist ersetzt, Gelöschtes wieder da. Alles andere bleibt.'); }
+    try { const d = alsSicherung(JSON.parse(t)); importData(d); const ex = d.exported ? new Date(d.exported) : NaN; setBk('Sicherung eingelesen' + (isNaN(ex) ? '' : ', Stand ' + DF_LONG.format(ex)) + '. Was in der Datei steht, gilt: Geändertes ist ersetzt, Gelöschtes wieder da. Alles andere bleibt.'); }
     catch (err) { setBk('Diese Datei ist keine Sicherung dieser App.'); }
   };
   rd.onerror = () => setBk('Die Datei konnte nicht gelesen werden.');
   rd.readAsText(f);
 });
+
+/* ---------- Über Track., alter Stand, alles löschen ---------- */
+/* Nacht 12./13.12., P10 (Release-Grundlagen): was jede veröffentlichte App braucht. Alles liegt als Unterseite der Einstellungen (wie „Info“ in iOS) bzw. als Blatt darüber. */
+/* Ein roher Stand (takt.v1: { S, LY, W, MF, MY, T, K, N, E } ohne app) wird wie eine Sicherung gelesen: So kommt ein unlesbarer alter Stand, den ein Mensch repariert hat,
+   über „Sicherung einlesen“ zurück, und „Einlesen versuchen“ nimmt ihn direkt. Alles andere bleibt, wie es ist (importData prüft weiter app === 'takt'). */
+function alsSicherung(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d) || d.app || !['S', 'W', 'MF', 'MY', 'T', 'K', 'N', 'E'].some(k => d[k] && typeof d[k] === 'object')) return d;
+  return { app: 'takt', v: 1, routines: d.S && Array.isArray(d.S.routines) ? d.S.routines : [], LY: d.LY, W: d.W, MF: d.MF, MY: d.MY, T: d.T, K: d.K, N: d.N, E: d.E };
+}
+/* Über Track.: kurze Absätze statt Rechtstext (Impressum und Datenschutz-Adresse: seine Entscheidung für die Store-Fassung). Gesagt wird nur, was im Code stimmt:
+   Health und Server nur in der iPhone-App, der Server nur mit Schlüssel (lp.v), der Kalender nur mit Termin-Zugriff (kalKann). Die Version kommt aus .ver, damit sie nie veraltet. */
+function ueberHTML() {
+  const ver = ($('.ver') || {}).textContent || '', app = HUELLE && hInfo.app ? ' · iPhone-App ' + esc(String(hInfo.app)) : '';
+  const p = t => '<p>' + t + '</p>', daten = [p('Alles bleibt auf ' + (HUELLE ? 'deinem iPhone' : 'diesem Gerät') + '. Kein Konto, keine Werbung, keine Analyse.')];
+  if (HUELLE) daten.push(p('Aus Apple Health liest Track. Trainings und die Messwerte deiner Uhr. Dein Gewicht geht nur zurück, wenn du das Abgleichen einschaltest.'));
+  if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender; Track. zeigt sie nur.'));
+  if (HUELLE) daten.push(p(lp.v ? 'Kopien gehen an deinen eigenen Server, den du verbunden hast, sonst nirgendwohin.' : 'Nichts verlässt das Gerät, außer du verbindest einen eigenen Server oder teilst eine Sicherung.'));
+  else daten.push(p('Nichts verlässt das Gerät, außer du speicherst eine Sicherung.'));
+  return '<div class="ue-kopf"><b>Track<i>.</i></b><span>Version ' + esc(ver.replace(/^v/, '')) + app + '</span></div>' +
+    secHTML('Deine Daten') + '<div class="card es-start ue-text">' + daten.join('') + '</div>' +
+    secHTML('Gesundheit') + '<div class="card es-start ue-text">' + p('Erholung, Schlaf, biologisches Alter und VO2max-Vergleiche sind Schätzungen aus den Werten deiner Uhr. Sie sind keine medizinische Beratung und keine Diagnose.') + '</div>' +
+    secHTML('Schriften') + '<div class="card es-start ue-text">' + p('Outfit und IBM Plex Mono, beide unter der SIL Open Font License 1.1.') + '</div>';
+}
+/* Unlesbarer alter Stand (v166 aufbewahrt, Audit 11.12.: „wird nie gemeldet“): als Datei sichern, direkt einlesen versuchen, oder bewusst verwerfen (zweiter Tipp).
+   Eingelesen wird wie eine Sicherung (ergänzt, nichts Vorhandenes geht verloren); erst danach fällt der alte Stand weg. kputMsg: Satz nach einem Versuch. */
+let kputMsg = '', kputArm = false;
+const kputRoh = () => { try { return localStorage.getItem(LS + '.kaputt') || ''; } catch (e) { return ''; } };
+function kaputtHTML() {
+  const n = kputRoh().length;
+  return '<p class="note">Beim Start ließ sich dein gespeicherter Stand nicht lesen. Track. hat neu begonnen und den alten Stand (' + (n < 1e6 ? Math.max(1, Math.round(n / 1024)) + ' KB' : kg(n / 1048576, 1) + ' MB') + ') unverändert aufbewahrt.</p>' +
+    '<ul class="entries">' + actRow('data-h="kputSich"', 'Als Datei sichern') + actRow('data-h="kputEin"', 'Einlesen versuchen') + '</ul>' +
+    '<p class="note" id="kput-msg"' + (kputMsg ? '' : ' hidden') + '>' + esc(kputMsg) + '</p>' +
+    '<p class="note">Lässt er sich nicht einlesen, bleibt die Datei dein Weg zurück: Repariert kommt sie über „Sicherung einlesen“ wieder herein.</p>' +
+    '<button type="button" class="ghost danger" data-h="kputWeg">' + (kputArm ? 'Wirklich verwerfen? Noch einmal tippen.' : 'Alten Stand verwerfen') + '</button>';
+}
+async function kputAct(a) {
+  const roh = kputRoh(), msg = t => { kputMsg = t; const el = $('#kput-msg'); if (el) { el.textContent = t; el.hidden = !t; } };
+  if (!roh) { kputMsg = ''; return eGeh('', true); }
+  if (a === 'kputSich') { const r = await dateiRaus(roh, 'track-alter-stand-' + todayKey() + '.json', 'Alter Stand von Track.'); msg(r === 'ok' ? 'Als Datei gesichert.' : r === 'ab' ? 'Abgebrochen.' : 'Die Datei konnte nicht gespeichert werden.'); return; }
+  if (a === 'kputEin') {
+    try { importData(alsSicherung(JSON.parse(roh))); } catch (e) { msg('Lässt sich nicht lesen. Sichere ihn als Datei.'); return; }
+    try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
+    kputMsg = ''; kputArm = false; haptik('erfolg'); eGeh('', true); setBk('Alter Stand eingelesen. Was er enthielt, ist wieder da; Neueres bleibt.');
+    return;
+  }
+  if (a === 'kputWeg') {
+    if (!kputArm) { kputArm = true; const b = edlg.querySelector('[data-h="kputWeg"]'); if (b) b.textContent = 'Wirklich verwerfen? Noch einmal tippen.'; return; }
+    try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
+    kputMsg = ''; kputArm = false; haptik('loeschen'); eGeh('', true);
+  }
+}
+/* Alle Daten löschen: zwei Schritte im Blatt über den Einstellungen. 1) „Vorher sichern?“ mit dem Stand der letzten Sicherung (dieselbe Sicherung wie oben), 2) das Wort „Löschen“
+   eintippen. Gelöscht wird alles, was Track. selbst gespeichert hat: takt.v1, die Sicherung-Erinnerung (takt.backup), der alte Stand und Merker der Ansicht.
+   Bleiben: takt.start (sonst legte startGym seine drei Pläne neu an), takt.eingang (sonst kämen erledigte Aufträge aus Widget und Kurzbefehlen wieder), Maße des Geräts (takt.kb, takt.rand)
+   und die Verbindung zum Server (takt.lernplan; den Schlüssel hält die iPhone-App). Danach lädt die Seite neu und beginnt wie ein neues Gerät mit dem Gruß.
+   Die tägliche Sicherung von selbst und die auf dem Server laufen nie aus einer leeren App (hatDaten), die letzte bleibt also liegen. */
+const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svs', 'takt.svg', 'takt.svn'];
+const wegdlg = $('#wegsheet');
+let wegSchritt = 1;
+const wegWort = () => /^löschen$/i.test((($('#weg-wort') || {}).value || '').trim());
+function paintWeg() {
+  const b = $('#weg-body');
+  if (wegSchritt === 1) {
+    b.innerHTML = '<p class="weg-satz">Alles, was Track. auf ' + (HUELLE ? 'diesem iPhone' : 'diesem Gerät') + ' gespeichert hat, ist danach weg: Einträge, Pläne und Einstellungen.</p>' +
+      (HUELLE ? '<p class="note">Apple Health und Apples Kalender bleiben, wie sie sind. Was Track. von dort liest, kommt wieder.</p>' : '') +
+      secHTML('Vorher sichern?') + '<ul class="entries"><li><div class="xrow"><span class="l"><span>Stand</span><small id="weg-bk">' + esc(bkSub('')) + '</small></span></div></li></ul>' +
+      '<div class="fuss"><button type="button" class="primary" data-weg="sichern">Erst sichern</button><button type="button" class="ghost" data-weg="weiter">Ohne Sicherung weiter</button></div>';
+  } else {
+    b.innerHTML = '<p class="weg-satz">Zum Bestätigen „Löschen“ eingeben.</p>' +
+      '<label class="fld" for="weg-wort"><input id="weg-wort" type="text" aria-label="Bestätigung: Löschen eingeben" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Löschen"></label>' +
+      '<div class="fuss"><button type="button" class="ghost danger" data-weg="los" disabled>Alle Daten löschen</button></div>';
+  }
+}
+function openWeg() { wegSchritt = 1; paintWeg(); openDlg(wegdlg); wegdlg.scrollTop = 0; }
+function allesLoeschen() {
+  if (!wegWort()) return;
+  geleert = true;   // saveLocal schreibt ab jetzt nichts mehr, bis die Seite neu geladen ist
+  WEG_LS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  haptik('loeschen');
+  location.reload();
+}
+wegdlg.addEventListener('click', async e => {
+  if (e.target === wegdlg) return closeDlg(wegdlg);
+  const t = e.target.closest('[data-weg]'); if (!t) return;
+  const a = t.dataset.weg;
+  if (a === 'weiter') { wegSchritt = 2; paintWeg(); fokus($('#weg-wort')); }
+  else if (a === 'sichern') { const ok = await exportData(); const el = $('#weg-bk'); if (el) el.textContent = bkSub(''); if (ok && wegdlg.open) { wegSchritt = 2; paintWeg(); } }
+  else if (a === 'los') allesLoeschen();
+});
+wegdlg.addEventListener('input', e => { if (e.target.id === 'weg-wort') { const b = wegdlg.querySelector('[data-weg="los"]'); if (b) b.disabled = !wegWort(); } });
+wegdlg.addEventListener('keydown', e => { if (e.target.id === 'weg-wort' && e.key === 'Enter') { e.preventDefault(); if (wegWort()) allesLoeschen(); else e.target.blur(); } });
+$('#weg-close').addEventListener('click', () => closeDlg(wegdlg));
 
 /* ---------- Bereiche ---------- */
 /* Oben steht der Name des Bereichs mit dem blauen Punkt der Marke (v80); auf Heute bleibt es „Track.“ */
@@ -10412,7 +10560,7 @@ const NW = [   // k Schlüssel in T.kp, n Name, u Einheit, d Nachkommastellen, r
   { k: 'no', n: 'SpO₂', u: '%', d: 1, r: 1, min: 1, c: 'o2', f: 'eig' },
   { k: 'nh', n: 'Ruhepuls', u: '/min', d: 0, r: -1, min: 3, c: 'hr', f: 'todo' },
   { k: 'nt', n: 'Temperatur', u: '°C', d: 1, r: 0, min: 0.3, c: '', f: 'prom' },
-  { k: 'nr', n: 'Atemfrequenz', u: '/min', d: 1, r: -1, min: 0.8, c: 'rr', f: 'sport' }];
+  { k: 'nr', n: 'Atmung', u: '/min', d: 1, r: -1, min: 0.8, c: 'rr', f: 'sport' }];   // P10: ein Name mit der Erholung (bis dahin hier „Atemfrequenz“, dort „Atmung“); kurz, damit er auch bei 320 px in der Zeile der Erholung steht
 let gSub = '', nTag = '', nOffen = '';
 const NK = {};   // Kurven je Nacht aus Health: Tag → { hr, hv, o2, rr } oder 'lädt'
 const nNaechte = () => Object.keys(T.kp).filter(d => T.kp[d] && T.kp[d].na).sort();
@@ -10464,7 +10612,7 @@ function nHero(x) {
 const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
 function nachtHTML() {
   const l = nNaechte();
-  if (!l.length) return emptyHTML('gewicht', 'Noch keine Nacht', 'Mit der iPhone-App ab 3.8 kommen HRV, SpO2, Ruhepuls, Temperatur und Atemfrequenz jeder Nacht aus Health. Trag dazu die Apple Watch im Schlaf.', '');
+  if (!l.length) return emptyHTML('gewicht', 'Noch keine Nacht', 'Mit der iPhone-App ab 3.8 kommen HRV, SpO2, Ruhepuls, Temperatur und Atmung jeder Nacht aus Health. Trag dazu die Apple Watch im Schlaf.', '');
   if (l.indexOf(nTag) < 0) nTag = l[l.length - 1];
   const x = T.kp[nTag], i = l.indexOf(nTag);
   return navHTML(nTitel(nTag), i < l.length - 1, 'Eine Nacht').replace(/data-m="/g, 'data-g="').replace('data-g="prev"', 'data-g="prev"' + (i > 0 ? '' : ' disabled')) +
@@ -10925,7 +11073,7 @@ sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); 
 const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s Mindestbreite, r Richtung, o Obergrenze von z, f Farbe
   { k: 'hrv', n: 'HRV', w: 0.55, s: 0.05, r: 1, o: 3, f: 'uni' },
   { k: 'nh', n: 'Ruhepuls', w: 0.2, s: 1.5, r: -1, o: 3, f: 'todo' },
-  { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 1, f: 'sport' },
+  { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 1, f: 'sport' },   // P10: derselbe Name wie die Kachel der Nacht (NW)
   { k: 'sl', n: 'Schlaf', w: 0.15, s: 30, r: 1, o: 1, f: 'eig' }];
 const ER_A = 0.2, ER_B = 1.2, ER_K = { a: ER_A, b: ER_B };   // ohne Abgleich (v255): Schnitt der eigenen Nächte = 58 %
 const erRoh = (d, k) => { const x = T.kp[d]; if (!x) return null; const v = k === 'sl' ? x.sl || (x.na ? (x.nb - x.na) / 6e4 : null) : x[k]; return typeof v === 'number' && v > 0 ? v : null; };
@@ -10956,7 +11104,7 @@ function erTag(tag) {
   return Object.assign(t, { p: erProz(t.z, ER_K) });
 }
 const erHeute = () => erTag(todayKey());
-const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nh: v => kg(v, 0), nr: v => kg(v, 1), sl: v => { v = Math.round(v); return Math.floor(v / 60) + ':' + pad(v % 60); } };
+const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nh: v => kg(v, 0), nr: v => kg(v, 1), sl: v => { v = Math.round(v); return Math.floor(v / 60) + ':' + pad(v % 60) + '<small>Std</small>'; } };   // P10: Schlaf mit Einheit wie HRV (Sichtprüfung 10.12.)
 /* Karte auf Heute (Variante B): Ring mit der Zahl, daneben die vier Teile mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Tipp öffnet die Nacht. */
 /* tag (v257, sein Wort 10.12.: „die Tages-Erholungszahl auch auf der Gesundheit-Seite“, seine Wahl: oben auf Nacht): dieselbe Karte für die gezeigte Nacht, dort ohne Tipp */
 function erKarte(tag) {
@@ -11762,6 +11910,10 @@ function svNacht(tag) {
   if (ph.length) o.phasen = ph.map(q => [nUhr(q[0]), nUhr(q[1]), PH[q[2]]]);
   { const e = slEff(tag), r = slRhy(tag); if (e != null) o.effizienz = e; if (r != null) o.rhythmus_min = r; }   // wie im Blatt Schlaf: Effizienz in Prozent (v257), Rhythmus in Minuten neben den üblichen Zeiten (v258, ersetzt regelmaessigkeit)
   if (zeilen.length) o.kurven = { spalten, zeilen: zeilen.map(z => z.filter((v, j) => !j || nutzt[j - 1])) };
+  /* Rumpf-Nächte (P10, System-Audit 12.12.: track-nacht-2026-12-10 kam mit 218 B statt rund 3 KB): Antwortet Health ohne Messungen (iPhone gesperrt, Uhr noch nicht abgeglichen),
+     entstand ein Dokument nur aus Kopf und Uhrzeit und ersetzte auf dem Server ein volles. Ohne Kurven geht deshalb nichts hinaus, wenn es keine Phasen gibt oder für die Nacht schon
+     eines mit Kurven hinausging (svKurvenTage); die Werte der Nacht stehen ohnehin in track-koerper. */
+  if (!zeilen.length && (!ph.length || svKurvenTage().indexOf(tag) >= 0)) return null;
   if (er && er.teile) o.erholung = Object.assign({ prozent: erSv(tag) }, typeof T.wr[tag] === 'number' ? { whoop: T.wr[tag] } : {},
     { teile: er.teile.map(t => ({ name: t.q.n, wert: svR(t.v, 1), z: svR(t.z, 2), gewicht: t.q.w })) });
   return o;
@@ -11858,13 +12010,17 @@ function svDocs(sicherung) {
   if (sicherung && hatDaten()) { const t = backupText(), n = te.encode(t).length; if (n < 1000000) out['track-sicherung'] = t; try { if (n < 1000000) localStorage.removeItem(SV_G); else localStorage.setItem(SV_G, String(n)); } catch (e) {} }
   return out;
 }
-const SV_S = 'takt.svs', SV_G = 'takt.svg';
+const SV_S = 'takt.svs', SV_G = 'takt.svg', SV_N = 'takt.svn';
+/* P10: Nächte, deren Dokument mit Kurven schon an die iPhone-App ging (die letzten 40 Tage); danach ersetzt kein Rumpf ohne Kurven es mehr */
+const svKurvenTage = () => { try { const l = JSON.parse(localStorage.getItem(SV_N) || '[]'); return Array.isArray(l) ? l.filter(isKey) : []; } catch (e) { return []; } };
 /* Beim Verlassen der App (TrackHuelle.hochladen): die Dokumente an die iPhone-App */
 function svSenden() {
   if (!(HUELLE && hInfo.server && lp.v)) return;
   let tag = ''; try { tag = localStorage.getItem(SV_S) || ''; } catch (e) {}
   const docs = svDocs(tag !== todayKey());
   hPost({ art: 'server', docs });
+  const mk = Object.keys(docs).filter(n => n.indexOf('track-nacht-') === 0 && docs[n].indexOf('"kurven"') >= 0).map(n => n.slice(12)), alt = svKurvenTage();
+  if (mk.some(t => alt.indexOf(t) < 0)) try { localStorage.setItem(SV_N, JSON.stringify(alt.concat(mk.filter(t => alt.indexOf(t) < 0)).sort().slice(-40))); } catch (e) {}
   if (tag !== todayKey() && hatDaten()) try { localStorage.setItem(SV_S, todayKey()); } catch (e) {}   // auch wenn sie zu groß war: nicht bei jedem Verlassen neu bauen
 }
 /* Was die iPhone-App zuletzt hochgeladen hat (info().server und TrackHuelle.hochgeladen): t Zeitpunkt des letzten gelungenen Hochladens (0 = noch nie), s Status des letzten Versuchs */

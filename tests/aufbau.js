@@ -156,5 +156,34 @@ lauf(async () => {
     await g.browser.close();
     g.fehler.forEach(f => P.ok(f, false));
   }
+  /* P10 (VoiceOver-Durchgang): kein Knopf, Schalter, Verweis oder Feld ohne Namen (Text, aria-label, Beschriftung); ein Name nur aus Zeichen („+“, „…“) zählt nicht.
+     Geprüft in allen Bereichen und Reitern, in den Blättern (auch P1–P10: Übung wählen, Plan erstellen, Einrichten, Alle Daten löschen) und auf jeder Seite der Einstellungen, mit nachgestellter iPhone-App. */
+  {
+    const fs = require('fs'), os = require('os'), path = require('path'), { APP } = require('./lib');
+    const KOPIE = path.join(os.tmpdir(), 'track-aufbau-' + process.pid + '.html');
+    { const s = fs.readFileSync(APP.replace('file://', ''), 'utf8'), i = s.lastIndexOf('})();'); fs.writeFileSync(KOPIE, s.slice(0, i) + 'window.__ev = s => eval(s);\n' + s.slice(i)); }
+    const g = await oeffnen({ url: 'file://' + KOPIE, daten: beispiel(), skript: () => { window.webkit = { messageHandlers: { track: { postMessage: () => {} } } }; } }), q = g.page;
+    await q.evaluate(() => { window.TrackHuelle.info({ app: '4.1', health: 'an', server: { t: 0, s: 0 }, live: true, sicherung: { t: Date.now() } }); localStorage.setItem('takt.v1.kaputt', '{'); });
+    const ohne = () => q.evaluate(() => [...document.querySelectorAll('button, [role="button"], [role="switch"], a[href], input:not([type=hidden]):not([type=file]), select, textarea')]
+      .filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden' && !b.closest('[aria-hidden="true"]'))
+      .filter(b => { const n = (b.getAttribute('aria-label') || '').trim() || (b.getAttribute('aria-labelledby') ? 'x' : '') || (b.innerText || '').trim() || (b.labels && b.labels.length ? [...b.labels].map(l => l.innerText).join('').trim() : '') || (b.getAttribute('placeholder') || '').trim() || (b.getAttribute('title') || '').trim();
+        return !/[A-Za-zÄÖÜäöü0-9]/.test(n); }).map(b => (b.closest('dialog') ? '#' + b.closest('dialog').id + ' ' : '') + b.outerHTML.slice(0, 140)));
+    const funde = new Set(); let n = 0;
+    const sieh = async w => { n += await q.evaluate(() => document.querySelectorAll('button').length); (await ohne()).forEach(x => funde.add(w + ': ' + x)); };
+    for (const v of ['heute', 'routinen', 'gewicht', 'haushalt', 'training']) {
+      await bereich(q, v); await q.waitForTimeout(120); await sieh(v);
+      for (const r of await q.$$eval('#v-' + v + ' .subtabs button', l => l.map(b => b.dataset.v))) { await q.click('#v-' + v + ' .subtabs [data-v="' + r + '"]'); await q.waitForTimeout(120); await sieh(v + '/' + r); }
+    }
+    const blaetter = ['openW("entry")', 'openM("tx",null,null,todayKey())', 'openT(null)', 'openCal("all",todayKey())', 'openUW({})', 'openK(todayKey())', 'openO()', 'openP(kPlans()[0].id)', 'openN(null)', 'openFa("h")', 'openWp()',
+      'openTe(null,0,todayKey())', 'openEin()', 'openG()', 'openX(kExs()[0].id)', 'openUB(kExs()[0].id)', 'openL()', 'openSchlaf()', 'openZ({titel:"x",wert:1,liste:[1,2]})', 'openE();openWeg()', 'openE();openWeg();wegSchritt=2;paintWeg()'];
+    for (const b of blaetter) { await blaetterZu(q); try { await q.evaluate(b => window.__ev(b), b); await q.waitForTimeout(120); await sieh(b); } catch (e) { funde.add(b + ': ' + String(e.message).split('\n')[0]); } }
+    await blaetterZu(q);
+    for (const k of ['', 'darst', 'ber', 'heute', 'gym', 'gstat', 'gger', 'cardio', 'gewicht', 'fin', 'kal', 'planer', 'widget', 'ueber', 'kaputt']) {
+      await q.evaluate(k => window.__ev('eBereich="";eSeite=' + JSON.stringify(k) + ';paintE();if(!edlg.open)openDlg(edlg)'), k); await q.waitForTimeout(60); await sieh('Einstellungen ' + (k || 'erste Seite'));
+    }
+    P.ok('VoiceOver: kein Bedienteil ohne Namen (' + n + ' Knöpfe angesehen)', funde.size === 0 && n > 800, [...funde].join('\n            '));
+    g.fehler.forEach(f => P.ok(f, false));
+    await g.browser.close(); fs.unlinkSync(KOPIE);
+  }
   await P.ende();
 });
