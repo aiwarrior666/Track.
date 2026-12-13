@@ -785,6 +785,16 @@ button.sl-v:active,button.slz:active{opacity:.55}
 /* Seiten anpassen (v257): Blöcke, Wackeln, „–“ zum Ausblenden, Leiste mit „Fertig“ */
 .blk.wrap{display:contents}
 .k-zul{margin:-6px 0 2px;text-align:center;font-size:12px;color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}
+/* Leichte Woche (P6, Tafel A): leise unter dem Startknopf wie „Zuletzt“, ganze Zeile tippbar (44 px), das Wort etwas heller, Pfeil wie in Listen */
+.k-dl{align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-14px auto -8px;padding:0 14px;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.k-dl span{color:var(--mid);font-weight:500}
+.k-dl svg{width:10px;height:10px;color:var(--muted)}
+.k-dl:active{opacity:.6}
+.k-dl:first-child{margin-top:0}
+.dl-t{margin:2px 4px 14px;font-size:15px;line-height:1.45;color:var(--mid)}
+#dl-body{display:flex;flex-direction:column;gap:10px}
+#dl-body .dl-t{margin-bottom:6px}
+.lastx .note b.dim{font:inherit;letter-spacing:normal;word-spacing:normal;color:var(--muted)}   /* „Leichte Woche“ ist Text, nicht Zahl */
 .blk[hidden]{display:none!important}
 .blk{-webkit-touch-callout:none}
 body.bearb .view .blk{-webkit-user-select:none;user-select:none;position:relative;overflow:visible!important}
@@ -2515,6 +2525,19 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
   </div>
 </dialog>
 
+<!-- Leichte Woche (P6): Vorschlag mit Gründen, Starten, Später; während der Woche Stand und Beenden. Von der Gym-Seite, aus dem Blatt Stillstand und aus Einstellungen → Gym -->
+<dialog tabindex="-1" id="dlsheet" aria-labelledby="dl-title">
+  <div class="es">
+    <div class="sh-head">
+      <div><h2 id="dl-title">Leichte Woche</h2><p class="ls-t" id="dl-sub"></p></div>
+      <button type="button" class="x" id="dl-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <div id="dl-body"></div>
+  </div>
+</dialog>
+
 <dialog tabindex="-1" id="tesheet" aria-labelledby="te-title">
   <form id="teform" novalidate>
     <div class="sh-head">
@@ -3280,6 +3303,10 @@ function normE(o) {
       if ([2, 3, 4, 5, 6].indexOf(g.t) >= 0 && [30, 45, 60, 75, 90].indexOf(g.m) >= 0 && ['m', 'k', 'f'].indexOf(g.z) >= 0 && ['a', 'f', 'e'].indexOf(g.e) >= 0 && ['s', 'h', 'k'].indexOf(g.o) >= 0)
         out.gen = Object.assign({ t: g.t, m: g.m, z: g.z, e: g.e, o: g.o }, f.length ? { f } : {}); }
     if ([0, 4, 5, 6, 8].indexOf(o.dlr) >= 0) out.dlr = o.dlr;
+    /* P6 leichte Woche: dlv 0 = nie vorschlagen (fehlt = vorschlagen), dla g = weniger Gewicht | b = beides (fehlt = weniger Sätze), dlSp = bis zu diesem Tag nicht fragen („Später“) */
+    if (o.dlv === 0) out.dlv = 0;
+    if (o.dla === 'g' || o.dla === 'b') out.dla = o.dla;
+    if (isKey(o.dlSp)) out.dlSp = o.dlSp;
     /* P5: pl 0 = nach einer Pause nicht leichter einsteigen (fehlt = an), tf 1 = Tagesform berücksichtigen (fehlt = aus; wirkt nur mit Erholung aus Health) */
     if (o.pl === 0) out.pl = 0;
     if (o.tf === 1) out.tf = 1;
@@ -5035,7 +5062,10 @@ function normK(o) {
   out.meta = {};
   /* dr (N1): Übungen mit Dropsatz an diesem Tag, festgeschrieben bei seiner Handlung (kDrop); nur Kennungen mit Sätzen an diesem Tag, ohne Doppelte. Eine leere Liste sagt „keiner“. */
   if (o && o.meta && typeof o.meta === 'object') for (const d in o.meta) { const m = o.meta[d]; if (isKey(d) && m && typeof m === 'object') out.meta[d] = Object.assign({ dur: Math.max(0, Math.round(Number(m.dur) || 0)), plan: m.plan ? String(m.plan) : null }, m.n ? { n: String(m.n).slice(0, 40) } : {},
-    Array.isArray(m.dr) ? { dr: m.dr.filter((id, i) => typeof id === 'string' && out.log[d] && out.log[d][id] && m.dr.indexOf(id) === i) } : {}); }
+    Array.isArray(m.dr) ? { dr: m.dr.filter((id, i) => typeof id === 'string' && out.log[d] && out.log[d][id] && m.dr.indexOf(id) === i) } : {}, m.dl ? { dl: 1 } : {}); }   // dl (P6): Einheit einer leichten Woche
+  /* Leichte Wochen (P6): Starttag → Endtag, Ende ≥ Start, höchstens 13 Tage dazwischen; null bleibt als gelöscht stehen (wie bei Übungen), höchstens 60 mit Wert (die jüngsten) */
+  if (o && o.dl && typeof o.dl === 'object') { const ks = Object.keys(o.dl).filter(isKey).sort(), gut = ks.filter(d => { const e = o.dl[d]; return isKey(e) && e >= d && e <= keyOf(addDays(parseKey(d), 13)); }).slice(-60);
+    ks.forEach(d => { if (gut.indexOf(d) >= 0) (out.dl = out.dl || {})[d] = o.dl[d]; else if (o.dl[d] === null) (out.dl = out.dl || {})[d] = null; }); }
   /* Training auf der Apple Watch je Tag (v103, gymUhr()): s = Dauer in Sekunden, hr = mittlerer Puls, h = Kennung des Trainings (damit eine zweite Lesung nachbessert) */
   out.uhr = {};
   if (o && o.uhr && typeof o.uhr === 'object') for (const d in o.uhr) { const u = o.uhr[d]; if (isKey(d) && u && typeof u === 'object' && u.s >= 60 && u.s <= 43200) out.uhr[d] = Object.assign({ s: Math.round(u.s) }, u.hr >= 30 && u.hr <= 250 ? { hr: Math.round(u.hr) } : {}, typeof u.h === 'string' && u.h ? { h: u.h.slice(0, 40) } : {}); }
@@ -5043,7 +5073,7 @@ function normK(o) {
   if (o && typeof o.pn === 'string' && o.pn.trim()) out.pn = o.pn.trim().slice(0, 40);   // Name des ganzen Plans (v148, sein Wunsch: „Name des Gym-Plans änderbar“); fehlt = „Plan“
   if (o && o.res === 0) out.res = 0;
   const lv = o && o.live;
-  out.live = lv && typeof lv === 'object' && Number.isFinite(lv.start) && isKey(lv.date) && Array.isArray(lv.items) ? Object.assign(lv.re ? { re: 1 } : {}, {
+  out.live = lv && typeof lv === 'object' && Number.isFinite(lv.start) && isKey(lv.date) && Array.isArray(lv.items) ? Object.assign(lv.re ? { re: 1 } : {}, ['s', 'g', 'b'].indexOf(lv.dl) >= 0 ? { dl: lv.dl } : {}, {   // dl (P6): Training einer leichten Woche, Art wie E.dla beim Start
     plan: lv.plan ? String(lv.plan) : null, start: lv.start, last: Number.isFinite(lv.last) ? lv.last : null, date: lv.date,
     items: lv.items.filter(it => it && it.id && Array.isArray(it.sets)).slice(0, 30).map(it => Object.assign(it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {}, it.sk ? { sk: 1 } : {}, { id: String(it.id), sets: it.sets.slice(0, 20).map(s => Object.assign({ w: String(s && s.w != null ? s.w : '').slice(0, 8), r: String(s && s.r != null ? s.r : '').slice(0, 5), done: !!(s && s.done) }, s && s.er != null ? { ew: String(s.ew != null ? s.ew : '').slice(0, 8), er: String(s.er).slice(0, 5), eg: String(s.eg || '').slice(0, 60) } : {}, s && Number.isInteger(s.x) && s.x >= 0 && s.x <= 4 ? { x: s.x } : {})) }))
   }) : null;
@@ -5079,7 +5109,15 @@ function kDrFest(pid, neu) {
 }
 const mitDrFest = (q, pid, neu) => { const f = kDrFest(pid, neu); if (Object.keys(f).length) q.meta = Object.assign(q.meta || {}, f); return q; };
 const kDi = (sets, dr) => dr && sets.length > 1 ? sets.length - 1 : sets.length >= 4 ? 3 : -1;
-const kHist = id => Object.keys(K.log).filter(d => K.log[d][id]).sort().map(d => ({ d, sets: K.log[d][id], bw: exBw(id, d), kb: !!(K.ex[id] && K.ex[id].bw), di: kDi(K.log[d][id], kDrop(d, id)) }));
+/* dl (P6): Einheit einer leichten Woche (meta.dl). Sie zählt als Einheit (Zahl, Zeit, Kalender, Runde, Pause), aber nicht für Empfehlung, Kraft, Tempo, Rekorde und Vergleiche (ohneDl) */
+const kHist = id => Object.keys(K.log).filter(d => K.log[d][id]).sort().map(d => Object.assign({ d, sets: K.log[d][id], bw: exBw(id, d), kb: !!(K.ex[id] && K.ex[id].bw), di: kDi(K.log[d][id], kDrop(d, id)) }, K.meta && K.meta[d] && K.meta[d].dl ? { dl: 1 } : {}));
+/* Ohne die Einheiten einer leichten Woche (P6): Empfehlung, Stillstand, Kraft, Tempo, Rekord, Satzfarben und Prozente vergleichen nur normale Einheiten; ohne dl ändert das nichts */
+const ohneDl = hist => hist.some(x => x.dl || ((K.meta || {})[x.d] || {}).dl) ? hist.filter(x => !(x.dl || ((K.meta || {})[x.d] || {}).dl)) : hist;
+const istDl = x => !!(x && (x.dl || ((K.meta || {})[x.d] || {}).dl));
+/* Übung bisher nur in leichten Wochen (Prüfer P6): dann sind deren Einheiten das letzte Mal (wie exInfo), sonst stünden leere Sätze und „Noch keine frühere Einheit“ da */
+const ohneDlOder = hist => { const n = ohneDl(hist); return n.length ? n : hist; };
+/* Kam die Übung im Zeitraum pre normal dran? Nur dann zählt sie für Kraft und Tempo des Zeitraums (eine leichte Einheit allein holt sie nicht in den Schnitt) */
+const drinN = (hist, pre) => ohneDl(hist).some(x => x.d.slice(0, pre.length) === pre);
 /* e1RM eines Satzes nach Epley, G × (1 + W/30), wie Alpha Progression (v259, sein Wort 10.12.: „mach Epley für Zukunft und rückwirkend für alle Werte“, nach dem Hinweis seines Kollegen:
    „85 × 10 ist schwerer als 80 × 12“). Von v214 bis v258 das Mittel aus Epley und Brzycki: Brzycki überschätzt über 10 Wdh und unterschätzt darunter, so zählten mehr Wiederholungen
    mehr als mehr Gewicht (80 × 12 = 113,6 gegen 85 × 10 = 113,3; nach Epley 112 gegen 113,3). Anzeige, Rekord und Fortschritt rechnen damit, jedes Mal neu aus den Sätzen, also auch rückwirkend;
@@ -5096,13 +5134,13 @@ function kScore(sets, bw) {
 function recOf(sets, before, bw) {
   if (!sets.length) return null;
   const q = kScore(sets, bw); let b = null;
-  before.forEach(x => { const o = kScore(x.sets, bw); if (o.w === q.w && (b == null || o.v > b)) b = o.v; });
+  ohneDl(before).forEach(x => { const o = kScore(x.sets, bw); if (o.w === q.w && (b == null || o.v > b)) b = o.v; });
   return b != null && q.v > b + 1e-9 ? q : null;
 }
 /* Pokal nur am besten Wert jemals (v227, sein Wort 5.12.: „Pokal NUR bei dem besten 1RM jemals anzeigen“; v203–v226 stand er an jedem Rekord seiner Zeit): Stelle der Einheit
    mit dem höchsten Wert derselben Art wie die letzte (mit oder ohne Gewicht), bei Gleichstand die frühere; mit nur einer Einheit keine (−1). Zählt die Kachel „Rekorde“ nicht. */
-const bestIdx = full => { if (full.length < 2) return -1; const w = kScore(full[full.length - 1].sets, full[full.length - 1].bw).w; let b = -1, bv = 0;
-  full.forEach((x, i) => { const o = kScore(x.sets, x.bw); if (o.w === w && (b < 0 || o.v > bv + 1e-9)) { b = i; bv = o.v; } }); return b; };
+const bestIdx = full => { const nf = ohneDl(full); if (nf.length < 2) return -1; const w = kScore(nf[nf.length - 1].sets, nf[nf.length - 1].bw).w; let b = -1, bv = 0;   // P6: leichte Einheiten tragen nie den Pokal
+  full.forEach((x, i) => { if (istDl(x)) return; const o = kScore(x.sets, x.bw); if (o.w === w && (b < 0 || o.v > bv + 1e-9)) { b = i; bv = o.v; } }); return b; };
 const bestAm = (id, d) => { const h = kHist(id), i = bestIdx(h); return i >= 0 && h[i].d === d; };
 const rm1 = (w, n, k) => w > 0 && n >= 1 ? w * (1 + n / (k || 30)) : 0;   // Epley, seit v214 nur noch für die Empfehlung (k aus exKurve); Anzeige und Rekorde rechnen mit e1
 /* Kennwert der Anzeige (v188, sein Wunsch: „Möglichkeit umstellen in Einstellungen von 1RM vs 10RM“, Einstellungen → Gym): 1RM = geschätztes Maximum für eine Wiederholung,
@@ -5138,7 +5176,7 @@ const wdhEff = q => q[1] + Math.max(0, (q[2] || 0) - 1);
    12, 10, 8 → Unterschiede 2 und 2 → 2. Ohne Daten 2 (sein Muster; bei Sätzen nah an der Grenze und üblichen Pausen sind zwei bis drei Wiederholungen normal), höchstens 4. */
 function exAbfall(hist) {
   const d = [];
-  hist.slice(-6).forEach(x => x.sets.forEach((q, j) => { const v = x.sets[j - 1]; if (v && v[0] === q[0]) d.push(Math.max(0, v[1] - q[1])); }));
+  ohneDl(hist).slice(-6).forEach(x => x.sets.forEach((q, j) => { const v = x.sets[j - 1]; if (v && v[0] === q[0]) d.push(Math.max(0, v[1] - q[1])); }));
   if (!d.length) return 2;
   d.sort((p, q) => p - q);
   return Math.min(4, d[Math.floor((d.length - 1) / 2)]);
@@ -5151,7 +5189,7 @@ function exAbfall(hist) {
    Beispiel: 75×12, dann 80×9 → (720 − 900) / (−5) = 36. Werte unter 8 oder über 120 sind Ausreißer (ein schlechter Tag) und zählen nicht.
    Aus den letzten 12 Einheiten der Mittelwert der Mitte (Median), zur 30 hingezogen, als wäre die 30 zweimal gemessen: ein Wechsel allein verschiebt wenig. Dann 18 bis 50. Ohne Wechsel 30. */
 function exKurve(hist) {
-  const ks = [], h = hist.slice(-12);
+  const ks = [], h = ohneDl(hist).slice(-12);
   for (let i = 1; i < h.length; i++) {
     const a = h[i - 1].sets[0], b = h[i].sets[0]; if (!a || !b) continue;
     const wa = a[0], wb = b[0], ra = wdhEff(a), rb = wdhEff(b);   // ohne Körpergewicht (wie seit v195)
@@ -5228,8 +5266,6 @@ function tfNiedrig(t) {
 }
 /* Gibt es Erholung aus Health (an einem der letzten sieben Tage)? Nur dann steht „Tagesform berücksichtigen“ in den Einstellungen. */
 const tfKann = () => { if (!istAn('gewicht') || typeof erTag !== 'function') return false; for (let i = 0; i < 7; i++) if (erTag(keyOf(addDays(parseKey(todayKey()), -i)))) return true; return false; };
-/* Einheiten einer leichten Woche (meta.dl, kommt mit P6) zählen für Empfehlung, Stillstand und Rückgang nicht; solange es sie nicht gibt, ändert das nichts */
-const ohneDl = hist => hist.filter(x => !((K.meta || {})[x.d] || {}).dl);
 /* Stillstand und Rückgang je Übung (P5, wissenschaft.md 2.5): ohne Einheiten einer leichten Woche, nur Einheiten derselben Art wie die letzte (mit oder ohne Gewicht),
    nur seit der letzten Pause von 14 Tagen (die Pausen zählen mit allen Einheiten der Übung, auch der leichten Woche, wie pauseTage), und davon mindestens sechs.
    Über eine Pause hinweg gilt der Vergleich nicht: Danach beginnt die Empfehlung absichtlich leichter (pauseSaetze), das wäre sonst ein Rückgang, und der Bestwert von vor
@@ -5267,14 +5303,14 @@ function exStill(hist, t, sn) {
   let n = 3; while (n + 1 < h.length && !h.slice(-(n + 1)).some(o => voran(o, h.slice(Math.max(0, h.length - n - 4), h.length - n - 1)))) n++;
   return { art: 'still', n };
 }
-const stillVon = id => exStill(kHist(id), null, K.ex[id] && K.ex[id].sn);
+const stillVon = id => { const a = K.ex[id] && K.ex[id].sn || '', b = dlNeu(); return exStill(kHist(id), null, a > b ? a : b); };   // P6: nach dem Start einer leichten Woche zählt er neu
 /* Nach seinem Weg aus dem Stillstand oder einem neuen Bereich zählt der Stillstand neu (Prüfer P5 Runde 2: Die Zeile stand nach „Bereich wechseln“ unverändert da und bot
    gleich den nächsten Bereich an): sn = Tag der letzten Einheit, gezählt wird ab der nächsten. Teil desselben Schreibens, Rückgängig nimmt es mit. */
 const stillNeu = id => { const h = kHist(id), l = h[h.length - 1]; return l ? { sn: l.d } : {}; };
 /* Stand einer Übung in einem Zeitraum: bester Vergleichswert der Einheiten, deren Datum mit pre beginnt ('YYYY-MM' oder 'YYYY') */
 function exLevel(hist, pre) {
   let b = null;
-  hist.forEach(x => { if (x.d.slice(0, pre.length) === pre) { const s = kScore(x.sets, x.bw); if (!b || (s.w === b.w ? s.v > b.v : s.w)) b = s; } });
+  (drinN(hist, pre) ? ohneDl(hist) : hist).forEach(x => { if (x.d.slice(0, pre.length) === pre) { const s = kScore(x.sets, x.bw); if (!b || (s.w === b.w ? s.v > b.v : s.w)) b = s; } });
   return b;
 }
 /* Verbesserung Satz für Satz (v191, sein Wort: „mache Verbesserung für jeden Satz bis auf Dropsatz am 10RM aus (oder an dem besten Marker für Progression nach Wissenschaft), auch rückwirkend“):
@@ -5311,14 +5347,14 @@ function einWert(x) {   // x = { sets, bw, di }; null ohne gültigen Satz
   return s.length ? { v: schnitt(m.length ? m.map(q => e1(q[0] + (x.bw || 0), q[1])) : s.map(q => q[1])), w: !!m.length } : null;
 }
 function exStand(hist, t, ab) {   // Stand am Tag t: t und die 29 Tage davor (früher ab ab, falls angegeben); hat das Fenster Einheiten mit Gewicht, zählen nur diese
-  const vor = keyOf(addDays(parseKey(t), -29)), von = ab && ab < vor ? ab : vor, e = hist.filter(x => x.d >= von && x.d <= t).map(einWert).filter(Boolean), m = e.filter(q => q.w), a = m.length ? m : e;
+  const vor = keyOf(addDays(parseKey(t), -29)), von = ab && ab < vor ? ab : vor, e = ohneDl(hist).filter(x => x.d >= von && x.d <= t).map(einWert).filter(Boolean), m = e.filter(q => q.w), a = m.length ? m : e;
   return a.length ? { v: schnitt(a.map(q => q.v)), w: !!m.length } : null;
 }
 /* Tempo (v218, sein Wort 5.12.: „ja einbauen“ auf meinen Vorschlag): Gerade durch die Einheitswerte der letzten sechs Wochen (kleinste Quadrate), Steigung pro Tag × 30
    geteilt durch den Schnitt im Fenster = Zuwachs in Prozent pro Monat. Ruhig wie der Stand, aber ohne dessen Verzögerung am Monatsanfang; zeigt Stillstand früh.
    Erst ab drei Einheiten über mindestens 14 Tage. Mit Gewicht zählen nur Einheiten mit Gewicht (wie exStand). Rechnet aus den gespeicherten Einheiten, gilt also rückwirkend. */
 function exTempo(hist, t = todayKey()) {
-  const von = keyOf(addDays(parseKey(t), -41)), e = hist.filter(x => x.d >= von && x.d <= t).map(x => ({ x: Date.UTC(+x.d.slice(0, 4), +x.d.slice(5, 7) - 1, +x.d.slice(8)) / 864e5, q: einWert(x) })).filter(o => o.q),
+  const von = keyOf(addDays(parseKey(t), -41)), e = ohneDl(hist).filter(x => x.d >= von && x.d <= t).map(x => ({ x: Date.UTC(+x.d.slice(0, 4), +x.d.slice(5, 7) - 1, +x.d.slice(8)) / 864e5, q: einWert(x) })).filter(o => o.q),
     m = e.filter(o => o.q.w), a = m.length ? m : e;
   if (a.length < 3 || a[a.length - 1].x - a[0].x < 14) return null;
   const mx = schnitt(a.map(o => o.x)), my = schnitt(a.map(o => o.q.v)), sxx = a.reduce((s, o) => s + (o.x - mx) * (o.x - mx), 0), sxy = a.reduce((s, o) => s + (o.x - mx) * (o.q.v - my), 0);
@@ -5353,7 +5389,7 @@ const tempoD = p => { if (p == null) return null; const r = Math.round(p * 1000)
    Gleiches Gewicht und gleiche Wdh nach zwei Jahren = ±0 %. Gesamt = Schnitt über die Übungen, die am Tag t einen Stand haben (in den 30 Tagen davor trainiert); nie kg über Übungen.
    Eine neue Übung beginnt bei ihrem eigenen ersten Mal. Ohne zweite Einheit derselben Art kein Wert (sonst stünde an jeder neuen Übung „0,0 %“). */
 function exKraft(hist, t, ab) {   // ab: Anfang des Monats bei Monatswerten, damit am 31. die Einheit vom 1. mitzählt (wie exStand seit v216; Prüf-Agent v272)
-  const h = hist.filter(x => x.d <= t), st = exStand(h, t, ab); if (!st) return null;
+  const h = ohneDl(hist).filter(x => x.d <= t), st = exStand(h, t, ab); if (!st) return null;
   const e = h.map(einWert).filter(q => q && q.w === st.w);
   return e.length >= 2 && e[0].v > 0 ? st.v / e[0].v - 1 : null;
 }
@@ -5366,14 +5402,14 @@ function kKraftReihe() { const hs = {}, tk = todayKey(), ds = kDates().filter(d 
   return ds.map(d => { const k = kKraft(d, hs); return k && { d, v: k.p }; }).filter(Boolean); }
 const kraftD = p => p == null ? null : { t: kPz(p), c: p >= 0.0005 ? 'up' : p <= -0.0005 ? 'down' : '' };
 /* Rekord in einem Zeitraum (Tag beginnt mit pre): ein Satz über allen davor, wie der Pokal an den Einheiten */
-const exRekIn = (hist, pre) => hist.some((x, i) => x.d.slice(0, pre.length) === pre && recOf(x.sets, hist.slice(0, i), x.bw));
+const exRekIn = (hist, pre) => hist.some((x, i) => x.d.slice(0, pre.length) === pre && !istDl(x) && recOf(x.sets, hist.slice(0, i), x.bw));
 /* letzter Tag des Zeitraums pre (JJJJ oder JJJJ-MM), höchstens heute: daran misst sich das Tempo in Liste und Kennzahl (v219) */
 const perEnde = pre => { const e = pre.length === 4 ? pre + '-12-31' : keyOf(new Date(+pre.slice(0, 4), +pre.slice(5), 0)), tk = todayKey(); return e < tk ? e : tk; };
 /* Nur Monate mit einer Einheit der Übung (Audit 11.12.: bis v266 bekam ein Monat ohne Einheit einen Wert, sobald das Fenster von exStand in den Vormonat reichte;
    dann stand im laufenden Monat vor dem ersten Training „+3 %“ mit Pokal, und die Jahreslinie hatte einen Punkt im leeren Monat) */
 function exMonate(hist) {
   const out = [], tk = todayKey(), hat = {};
-  hist.forEach(x => { hat[x.d.slice(0, 7)] = 1; });
+  ohneDl(hist).forEach(x => { hat[x.d.slice(0, 7)] = 1; });   // P6: ein Monat nur mit leichten Einheiten hat keinen Wert (sonst füllte exStand ihn aus dem Vormonat)
   if (hist.length) for (let i = ymIdx(hist[0].d.slice(0, 7)); i <= ymIdx(tk.slice(0, 7)); i++) {
     const ym = ymOfIdx(i); if (!hat[ym]) continue;
     const ende = keyOf(new Date(+ym.slice(0, 4), +ym.slice(5), 0)), st = exStand(hist, ende < tk ? ende : tk, ym + '-01');
@@ -5385,7 +5421,7 @@ function exMonate(hist) {
 const jahrMonat = y => { const m = y < +todayKey().slice(0, 4) ? y + '-12' : ymOfIdx(ymIdx(todayKey().slice(0, 7)) - 1); return m.slice(0, 4) === String(y) ? m : null; };
 /* Höchstes 1RM eines einzelnen Satzes (v223, sein Wort 5.12.: „1RM-Durchschnitt mir egal, höchstens das höchste 1RM jeweils clean“) in den Einheiten, deren Tag mit pre beginnt; ohne Gewicht 0.
    Ersetzt den Ø-Wert des Monats in der Liste und in den Monaten des Jahres; im Blatt oben über alle Einheiten. */
-const rmMax = (hist, pre = '') => { let b = 0; hist.forEach(x => { if (x.d.slice(0, pre.length) === pre) x.sets.forEach(s => { if (s[0] + (x.bw || 0) > 0) b = Math.max(b, e1(s[0] + (x.bw || 0), s[1])); }); }); return b; };
+const rmMax = (hist, pre = '') => { let b = 0; const nd = hist.some(x => !istDl(x)); hist.forEach(x => { if (x.d.slice(0, pre.length) === pre && (!nd || !istDl(x))) x.sets.forEach(s => { if (s[0] + (x.bw || 0) > 0) b = Math.max(b, e1(s[0] + (x.bw || 0), s[1])); }); }); return b; };
 const maxText = v => v ? rmL() + ' max ' + rmText(v) + ' kg · ' : '';
 /* Einheitswert gegen die Einheit davor in Prozent (v205, sein Wort: „warum steht + kg? will da Prozent Verbesserung“; bis v204 „+0,4 kg ↑“). Ohne Gewicht die Wdh, ebenfalls in Prozent. */
 function einDelta(a, b) {
@@ -5429,10 +5465,10 @@ function kPeriod(pre, mos) {   // mos: Ablage für kHist je Übung, damit die Ja
   ds.forEach(d => { const m = (K.meta || {})[d]; if (m) dur += m.dur || 0; });
   if (ds.length) kExs().forEach(x => {
     const o = mos[x.id] = mos[x.id] || { h: kHist(x.id) }, h = hs[x.id] = o.h;
-    if (!h.some(e => e.d.slice(0, pre.length) === pre)) return;
+    if (!drinN(h, pre)) return;   // P6: nur Übungen, die im Zeitraum normal dran waren
     drin.push(x.id);
     const tp = exTempo(h, te); if (tp != null) ts.push(tp);
-    h.forEach((e, i) => { if (i && e.d.slice(0, pre.length) === pre) { const b = setsBesser(e, h[i - 1]); bes += b.n; cmp += b.von; } });
+    ohneDl(h).forEach((e, i, n) => { if (i && e.d.slice(0, pre.length) === pre) { const b = setsBesser(e, n[i - 1]); bes += b.n; cmp += b.von; } });   // P6: leichte Einheiten weder verglichen noch Vergleich
   });
   /* Gesamt: Schnitt der Prozente, nie kg über Übungen addieren. Kraft (v272) am letzten Tag des Zeitraums: im laufenden Zeitraum genau die Zahl der Ebene, die ein Tipp öffnet
      (v273, sein Wort 12.12.: Kachel 4,2 %, Ebene 5,5 %; die Kachel zählte nur die im Monat trainierten Übungen); in fertigen Zeiträumen nur über die darin trainierten (Prüf-Agent v272) */
@@ -5443,7 +5479,7 @@ function kPeriod(pre, mos) {   // mos: Ablage für kHist je Übung, damit die Ja
    Sätze besser, Trainingszeit). Rekorde: Übungen, die an ihrem Tag einen Rekord hatten (wie in der Liste der Einheiten). Ø Dauer: Mittel der Einheiten mit Dauer.
    Pro Woche: Einheiten geteilt durch die Wochen des Zeitraums, im laufenden Monat oder Jahr nur bis heute. Sätze: alle Sätze aller Einheiten. */
 /* Rekorde im Zeitraum pre: Übungen, die an ihrem Tag einen Rekord hatten (wie in der Liste der Einheiten) */
-const kRek = pre => kDates().filter(d => d.slice(0, pre.length) === pre).reduce((a, d) => a + kDay(d).filter(x => recOf(x.sets, kHist(x.id).filter(q => q.d < d), exBw(x.id, d))).length, 0);
+const kRek = pre => kDates().filter(d => d.slice(0, pre.length) === pre && !istDl({ d })).reduce((a, d) => a + kDay(d).filter(x => recOf(x.sets, kHist(x.id).filter(q => q.d < d), exBw(x.id, d))).length, 0);
 /* Statistik im Jahr (v152, sein Wort 28.11.: „Möglichkeit geben auf Wechseln der Statistik, z. B. Verbesserung Kurve etc., was Sinn macht“ und „gleiches bei Cardio“):
    je Monat als Balken, was sich zählen lässt, als Kurve, was ein Mittel ist. Die Wahl bleibt (E.kStat, E.cStat). */
 const KSTAT = [['n', 'Einheiten pro Monat', 'b', v => v + (v === 1 ? ' Einheit' : ' Einheiten')], ['dur', 'Trainingszeit pro Monat', 'b', v => kg(v, 1) + ' h'], ['rek', 'Rekorde pro Monat', 'b', v => v + (v === 1 ? ' Rekord' : ' Rekorde')],
@@ -5600,7 +5636,7 @@ function kExListe() {
   const plan = Object.keys(platz).length > 0, ab = rows[0].last ? keyOf(addDays(parseKey(rows[0].last.d), -28)) : '';
   const jung = plan ? rows.filter(o => o.x.id in platz).sort((a, b) => platz[a.x.id] - platz[b.x.id]) : ab ? rows.filter(o => o.last && o.last.d > ab) : rows, alt = rows.filter(o => jung.indexOf(o) < 0);
   const zeile = o => {
-    const drin = o.hist.some(e => e.d.slice(0, pre.length) === pre), d = drin ? kraftD(exKraft(o.hist, perEnde(pre), pre.length === 7 ? pre + '-01' : null)) : null, m = drin && exRekIn(o.hist, pre) ? { rek: 1 } : null,   // v272: Kraft der Übung, Pokal bei Rekord im Zeitraum
+    const drin = drinN(o.hist, pre), d = drin ? kraftD(exKraft(o.hist, perEnde(pre), pre.length === 7 ? pre + '-01' : null)) : null, m = drin && exRekIn(o.hist, pre) ? { rek: 1 } : null,   // v272: Kraft der Übung, Pokal bei Rekord im Zeitraum
       tp = drin ? tempoD(exTempo(o.hist, perEnde(pre))) : null;   // v219: Tempo klein unter der Zahl rechts (seit v272 Kraft), statt „im Monat“
 
     return '<li><button type="button" class="two" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + '</span><small>' +
@@ -5656,8 +5692,10 @@ function kraftHTML(curYM) {
      Auch wenn die Runde geschafft ist und kein Knopf steht; wie der Knopf nicht, solange ein Training läuft, und nur im laufenden Monat. */
   const zd = !K.live && tYM === curYM ? dates.filter(d => K.meta && K.meta[d] && (planName(K.meta[d].plan) || K.meta[d].n)).pop() : null, zn = zd && (planName(K.meta[zd].plan) || K.meta[zd].n),
     zt = zd && (zd === todayKey() ? 'heute' : zd === keyOf(addDays(new Date(), -1)) ? 'gestern' : dRow(zd));
-  if (nx || zn) h += '<div class="wrap" data-blk="k-start">' + (nx ? '<button type="button" class="primary k-los" data-k="start" data-id="' + esc(nx.id) + '">' + esc(nx.n) + ' starten</button>' : '') +
-    (zn ? '<p class="k-zul">Zuletzt <b>' + esc(zn) + '</b> · ' + zt + '</p>' : '') + '</div>';
+  /* P6 (Tafel A): darunter leise „Leichte Woche ›“, nur wenn Track. sie vorschlägt oder sie läuft; in derselben Hülle, damit seine Anordnung bleibt */
+  const dz = !K.live && tYM === curYM ? dlZeileHTML() : '';
+  if (nx || zn || dz) h += '<div class="wrap" data-blk="k-start">' + (nx ? '<button type="button" class="primary k-los" data-k="start" data-id="' + esc(nx.id) + '">' + esc(nx.n) + ' starten</button>' : '') +
+    (zn ? '<p class="k-zul">Zuletzt <b>' + esc(zn) + '</b> · ' + zt + '</p>' : '') + dz + '</div>';
   /* „Anpassen“ auch ohne Plan, sobald es Übungen oder Einheiten gibt: Im Blatt stehen seit v152 auch ihre Listen */
   h += secHTML(esc(K.pn || 'Plan'), fertig ? fertig + ' von ' + plans.length + ' Einheiten' : '', plans.length || dates.length || kExs().length ? '<button type="button" class="sec-a" data-k="ordnen">Anpassen</button>' : secAct('data-k="plan"', '', 'Plan anlegen'));
   h += plans.length ? '<ul class="rows one">' + plans.map((pl, i) => {
@@ -5683,6 +5721,7 @@ function kKlick(e) {
   else if (a === 'plan') openP(t.dataset.id || null);
   else if (a === 'gen') openG();   // P9: leeres Gym
   else if (a === 'ordnen') openO();
+  else if (a === 'dl') openDl();   // P6: Zeile „Leichte Woche“ unter dem Startknopf
 }
 /* Ebenen als Blatt (v278, sein Wort 12.12.: „alles wie Schlaf oder der Rest, nicht alles wie Finanzen“, nach „wieso öffnet sich in Finanzen … ganze neue Seite?“):
    Was bis v277 als zweite Ebene in der Seite stand (Finanzen: Ausgaben, Einnahmen, Fixkosten; Gym: Kraft; Fortschritt: jeder Wert), öffnet wie Schlaf als Blatt mit Titel und Kreuz.
@@ -6336,13 +6375,15 @@ let kS = null, xId = null, xKat = null, xAll = false, xMode = 'month', xYM = '',
 const XSVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
 const kSetsIn = sets => sets.map(s => Object.assign({ w: s[0] ? kgn(s[0]) : '', r: String(s[1]) }, s[2] != null ? { x: s[2] } : {}));   // x = Reserve, bleibt beim Ändern am Satz
 /* Neue Übung in der Einheit: vorbelegt mit den Sätzen vom letzten Mal */
+/* P6: Vorlage beim Nachtragen ist die letzte normale Einheit wie „Letztes Mal“ im Training (eine leichte Einheit nur, wenn der Tag selbst leicht war oder es keine normale gibt) */
+const kVor = id => { const h = kHist(id).filter(x => x.d < kS.date); return istDl({ d: kS.date }) ? h : ohneDlOder(h); };
 function kNewItem(id) {
-  const hist = kHist(id).filter(x => x.d < kS.date), last = hist[hist.length - 1];
+  const hist = kVor(id), last = hist[hist.length - 1];
   return { id, sets: last ? last.sets.map(q => ({ w: q[0] ? kgn(q[0]) : '', r: String(q[1]) })) : Array.from({ length: stdSaetze() }, () => ({ w: '', r: '' })) };
 }
 function paintK() {
   $('#k-items').innerHTML = kS.items.map((it, i) => {
-    const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', hist = kHist(it.id).filter(x => x.d < kS.date), last = hist[hist.length - 1];
+    const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', hist = kVor(it.id), last = hist[hist.length - 1];
     return '<div class="kx" data-i="' + i + '"><div class="kx-head"><b>' + esc(name) + '</b><button type="button" class="x sm" data-ka="rm" aria-label="' + esc(name) + ' aus der Einheit entfernen">' + XSVG + '</button></div>' +
       (last ? '<p class="note">Letztes Mal, ' + dRow(last.d) + ': ' + setsText(last.sets) + '</p>' : '') +
       it.sets.map((s, j) => '<div class="kset"><span>' + (j + 1) + '</span>' +
@@ -6441,10 +6482,11 @@ $('#kform').addEventListener('submit', e => {
     const dr = ids.filter(id => kDrop(id in day ? von : d, id)), m = { dur: (zu ? zu.dur || 0 : 0) + (dt !== kS.dur ? dmin * 60 : mV ? mV.dur || 0 : 0) };
     for (const id in day) { const alt = K.log[d][id]; if (alt) day[id] = alt.concat(day[id]); }
     if ((zu && Array.isArray(zu.dr)) || dr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) m.dr = dr;
+    if (mV && mV.dl) m.dl = 1;   // P6: eine leichte Einheit macht den Tag leicht
     p.meta[d] = m;
   } else {
     /* Dauer und Plan (K.meta) ziehen mit auf den leeren Tag; was dort von gelöschten Übungen noch stand (Name, Dropsatz), nicht */
-    if (kS.orig && kS.orig !== d) p.meta[d] = mV ? Object.assign({ n: null, dr: null }, mV) : null;
+    if (kS.orig && kS.orig !== d) p.meta[d] = mV ? Object.assign({ n: null, dr: null, dl: null }, mV) : null;   // dl (P6) zieht mit
     if (dt !== kS.dur) { const m = d in p.meta ? p.meta[d] : zu; p.meta[d] = Object.assign({ plan: null }, m || {}, { dur: dmin * 60 }); }
   }
   if (!Object.keys(p.meta).length) delete p.meta;
@@ -6486,10 +6528,11 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
 }
 /* Verlauf einer Übung als Bausteine: Kennzahlen (auch im laufenden Training), Graph und Einheiten (im Blatt der Übung). full = Einheiten, alt nach neu */
 function exInfo(full) {
-  const sc = full.map(x => ({ d: x.d, sets: x.sets, s: kScore(x.sets, x.bw) })), wt = sc[sc.length - 1].s.w, same = sc.filter(q => q.s.w === wt);
-  return { wt, same, best: Math.max.apply(null, same.map(q => q.s.v)), dS: kraftD(exKraft(full, todayKey())),   // v272: Kraft statt letzter gegen erste Einheit, damit überall dieselbe Zahl steht
-    reps: Math.max.apply(null, full.map(x => Math.max.apply(null, x.sets.map(s => s[1])))),
-    top: Math.max.apply(null, full.map(x => Math.max.apply(null, x.sets.map(s => s[0])))) };
+  const sc = full.map(x => ({ d: x.d, sets: x.sets, s: kScore(x.sets, x.bw), dl: istDl(x) })), wt = sc[sc.length - 1].s.w, same = sc.filter(q => q.s.w === wt);
+  const nf = ohneDl(full).length ? ohneDl(full) : full, ns = same.filter(q => !q.dl).length ? same.filter(q => !q.dl) : same;   // P6: Bestwerte ohne die leichte Woche
+  return { wt, same, best: Math.max.apply(null, ns.map(q => q.s.v)), dS: kraftD(exKraft(full, todayKey())),   // v272: Kraft statt letzter gegen erste Einheit, damit überall dieselbe Zahl steht
+    reps: Math.max.apply(null, nf.map(x => Math.max.apply(null, x.sets.map(s => s[1])))),
+    top: Math.max.apply(null, nf.map(x => Math.max.apply(null, x.sets.map(s => s[0])))) };
 }
 function exFigsHTML(full) {
   if (!full.length) return '';
@@ -6501,10 +6544,10 @@ function exFigsHTML(full) {
 }
 function exChartHTML(full, all) {
   if (!full.length) return '';
-  const i = exInfo(full), pts = (all ? i.same : i.same.slice(-12)).map(q => ({ d: q.d, x: Math.round(parseKey(q.d) / 864e5), v: i.wt ? rmF(q.s.v) : q.s.v }));   // x: nach Datum (v202), Pausen sieht man
+  const i = exInfo(full), nd = i.same.filter(q => !q.dl), pts = (all ? nd : nd.slice(-12)).map(q => ({ d: q.d, x: Math.round(parseKey(q.d) / 864e5), v: i.wt ? rmF(q.s.v) : q.s.v }));   // x: nach Datum (v202), Pausen sieht man
   if (pts.length < 2) return '';
   return '<div class="card chart">' +
-    (i.same.length > 12 ? '<div class="seg" role="group" aria-label="Zeitraum"><button type="button" class="chip" data-x="last" aria-pressed="' + !all + '">Letzte 12</button><button type="button" class="chip" data-x="all" aria-pressed="' + !!all + '">Alle ' + i.same.length + '</button></div>' : '') +
+    (nd.length > 12 ? '<div class="seg" role="group" aria-label="Zeitraum"><button type="button" class="chip" data-x="last" aria-pressed="' + !all + '">Letzte 12</button><button type="button" class="chip" data-x="all" aria-pressed="' + !!all + '">Alle ' + nd.length + '</button></div>' : '') +
     '<p class="note">' + (i.wt ? (rmZehn() ? 'Geschätztes Gewicht für 10 Wdh (10RM) in kg' : 'Geschätztes Maximum (1RM) in kg') + '' : 'Meiste Wiederholungen in einem Satz') + '</p>' +
     seriesSVG(pts, i.wt ? v => kgn(Math.round(v * 10) / 10) : v => String(Math.round(v)), i.wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Verlauf der Übung', i.wt ? 'kg' : 'Wdh') + '</div>';
 }
@@ -6520,7 +6563,10 @@ const setsTable = (sets, bw, vor, di, rj, ohneKg) => { const okg = ohneKg === un
 const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : ''; return dRow(d) + (pn ? ' · ' + esc(pn) : ''); };
 /* Einheiten von neu nach alt, jede als Karte mit der Veränderung zur Einheit davor */
 /* v193 vorne Prozent; seit v202 (seine Vorgabe 3.12.) der Einheitswert gegen die Einheit davor in kg („+0,4 kg ↑“, bei der ersten „Erste Einheit“), klein dahinter weiter die Sätze */
-const exRows = full => { const bi = bestIdx(full), okg = nieKg(full); return full.map((x, i) => ({ x, vor: i ? full[i - 1] : null, d: i ? satzText(setsBesser(x, full[i - 1])) : null, p: einDelta(x, full[i - 1]), rec: i === bi, okg })).reverse(); };
+/* P6: Eine Einheit der leichten Woche ist grau (kein Prozent, keine Farben, kein Pokal) und heißt dort „Leichte Woche“; normale Einheiten vergleichen mit der normalen davor */
+const DL_P = { t: 'Leichte Woche', c: 'dim' };
+const exRows = full => { const bi = bestIdx(full), okg = nieKg(full); let vn = null;
+  return full.map((x, i) => { const v = vn; if (istDl(x)) return { x, vor: null, d: null, p: DL_P, rec: false, okg }; vn = x; return { x, vor: v, d: v ? satzText(setsBesser(x, v)) : null, p: einDelta(x, v), rec: i === bi, okg }; }).reverse(); };
 const pSatz = (p, d, vor) => p && p.t !== 'gleich' ? '<b class="' + p.c + '">' + (vor || '') + p.t + (d ? '<small>' + d.t + '</small>' : '') + '</b>' : d ? '<b class="' + d.c + '">' + (vor || '') + d.t + '</b>' : vor ? '<b>' + vor + '</b>' : '';
 /* v217 (sein Wort 4.12.: „2 besser usw. kann weg, sehe ja grüne oder rote Zahl“): an der Karte nur das Prozent, die Sätze zeigt die Farbe des 1RM */
 const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + pSatz(o.p, null) + '</p>' + setsTable(o.x.sets, o.x.bw, o.vor, o.x.di, o.rec ? rekJ(o.x.sets, o.x.bw) : -1, o.okg) + '</div>';
@@ -6538,19 +6584,20 @@ function exRecapHTML(full) {
   }
   /* Jahr: letzter fertiger Monat gegen denselben im Vorjahr (exJahr), Linie der Monatswerte (leere Monate sind Lücken), dann die Monate; ein Tipp springt in den Monat */
   const v = val(lv), im = mo.filter(q => q.ym.slice(0, 4) === pre), wt = im.length && im[im.length - 1].w, pts = im.filter(q => q.w === wt).map(q => ({ d: q.ym, i: +q.ym.slice(5) - 1, v: q.w ? rmF(q.v) : q.v }));
-  h += '<div class="figs">' + fig(tx(kraftD(exKraft(full, perEnde(pre), pre.length === 7 ? pre + '-01' : null))), '', 'Kraft') + fig(v[0], v[1], v[2]) + fig(String(inP.length), '', inP.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
+  h += '<div class="figs">' + fig(tx(drinN(full, pre) ? kraftD(exKraft(full, perEnde(pre), null)) : null), '', 'Kraft') + fig(v[0], v[1], v[2]) + fig(String(inP.length), '', inP.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
   if (pts.length >= 2) h += '<div class="card chart"><p class="note">Monatswert: Schnitt der Einheiten' + (wt ? ', ' + rmL() + ' in kg' : ', Wdh') + '</p>' +
     seriesSVG(pts, wt ? q => kgn(Math.round(q * 10) / 10) : q => kg(q), wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Monatswerte der Übung', wt ? 'kg' : 'Wdh', ym => MONTHS[+ym.slice(5) - 1], MONTHS.map(n => n.slice(0, 3))) + '</div>';
   const yms = inP.map(x => x.d.slice(0, 7)).filter((m, i, a) => a.indexOf(m) === i).reverse();
-  return h + '<ul class="entries">' + yms.map(ym => { const m = exRekIn(full, ym) ? { rek: 1 } : null, dm = kraftD(exKraft(full, perEnde(ym), ym + '-01')), n = inP.filter(x => x.d.slice(0, 7) === ym).length;
+  return h + '<ul class="entries">' + yms.map(ym => { const m = exRekIn(full, ym) ? { rek: 1 } : null, dm = drinN(full, ym) ? kraftD(exKraft(full, perEnde(ym), ym + '-01')) : null, n = inP.filter(x => x.d.slice(0, 7) === ym).length;
     return '<li><button type="button" class="two" data-xr="goto" data-ym="' + ym + '" aria-label="' + MONTHS[+ym.slice(5) - 1] + ' öffnen"><span class="l"><span>' + MONTHS[+ym.slice(5) - 1] + '</span><small>' + cnt(n) + (rmMax(full, ym) ? ' · ' + maxText(rmMax(full, ym)).slice(0, -3) : '') + '</small></span>' +
       (dm || m && m.rek ? '<span class="r">' + (dm ? '<b class="' + dm.c + '">' + dm.t + '</b>' : '') + (m && m.rek ? '<small class="up">' + POKAL + '</small>' : '') + '</span>' : '') + '</button></li>'; }).join('') + '</ul>';
 }
 /* Kacheln einer Übung im Monat ym (v223 wie im Monat des Gyms; seit v272 Kraft, Tempo, höchstes 1RM statt Verbesserung, Tempo, Niveau). Im Blatt der Übung (Monat) und im laufenden Training
    unter „Letztes Mal“. Das höchste 1RM des Monats ist gold mit Pokal, wenn darin ein Rekord fiel (wie bis v271 das Niveau). */
 function exMonFigs(full, ym) {
-  const tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–', mx = rmMax(full, ym), rek = exRekIn(full, ym), drin = full.some(x => x.d.slice(0, 7) === ym);   // ohne Einheit im Monat keine Kraft (wie Audit 11.12.)
-  return '<div class="figs">' + fig(tx(drin ? kraftD(exKraft(full, perEnde(ym), ym + '-01')) : null), '', 'Kraft') + fig(tx(tempoD(exTempo(full, perEnde(ym)))), '', 'Tempo') +
+  const tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–', mx = rmMax(full, ym), rek = exRekIn(full, ym), drin = drinN(full, ym);   // ohne Einheit im Monat keine Kraft (wie Audit 11.12.)
+  if (!drin && !mx) return '';   // P6: nur leichte Einheiten im Monat: keine Reihe (auch kein Tempo, das aus dem Vormonat käme; Prüfer 2)
+  return '<div class="figs">' + fig(tx(drin ? kraftD(exKraft(full, perEnde(ym), ym + '-01')) : null), '', 'Kraft') + fig(tx(drin ? tempoD(exTempo(full, perEnde(ym))) : null), '', 'Tempo') +
     fig(mx ? (rek ? '<span class="gold">' + rmText(mx) + '</span>' : rmText(mx)) : '–', 'kg', rmL() + ' max' + (rek ? POKAL : '')) + '</div>';
 }
 function paintX() {
@@ -6705,16 +6752,18 @@ const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke
    damit die Zeile „Empfehlung“ sie auch dann zeigt, wenn er etwas anderes einträgt. Ohne Empfehlung stehen die Werte vom letzten Mal da. */
 /* P5: nach 14 Tagen ohne diese Übung leichter (pauseSaetze, Schalter „Nach Pause leichter“, E.pl); mit Tagesform (tf, nur fürs Training heute, nicht für den Server:
    die nächste Einheit kann an einem anderen Tag sein) steigt das Gewicht an einem Tag mit niedriger Erholung nicht. */
-function liveSets(id, count, dr, tf) {
-  const hist = kHist(id), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), pt = last ? pauseTage(hist, tk) : 0;
+/* P6: dl = Art der leichten Woche ('s', 'g', 'b'): Werte aus der letzten normalen Einheit (dlSaetze); die Zahl der Sätze kürzt der Aufrufer (dlZahl). Alle Vorgaben rechnen aus den
+   normalen Einheiten (ohneDl), die Pause zählt mit allen (eine leichte Woche ist Training). */
+function liveSets(id, count, dr, tf, dl) {
+  const alle = kHist(id), hist = ohneDlOder(alle), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), pt = last ? pauseTage(alle, tk) : 0;
   /* ohne Verlauf (P3): das Startgewicht aus einer verwandten Übung, wo es verantwortbar ist (startLast), sonst leere Sätze wie bisher; Grund „start:“ mit der Kennung des Bezugs */
-  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? last.sets : E.pl !== 0 && pauseNeu(hist, tk) ? pauseSaetze(last.sets, pt, exVon(id), st)
+  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? last.sets : E.pl !== 0 && pauseNeu(alle, tk) ? pauseSaetze(last.sets, pt, exVon(id), st) : dl ? dlSaetze(last.sets, dl, exBis(id), st)
     : vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist), tf === false ? '' : tfNiedrig(tk));
   for (let j = 0; j < count; j++) {
     let b = base[j] || base[base.length - 1];
     /* Dropsatz: richtet sich nach dem Satz davor und nach dem Dropsatz vom letzten Mal (dropEmp), nie nach dem Bereich der Wiederholungen */
     const vor = base[j - 1] || base[base.length - 1];
-    if (an && dr && count > 1 && j === count - 1 && vor && vor[0] > 0) b = dropEmp(vor, last, st, exVon(id), exBis(id), exKurve(hist)) || b;
+    if (an && dr && !dl && count > 1 && j === count - 1 && vor && vor[0] > 0) b = dropEmp(vor, last, st, exVon(id), exBis(id), exKurve(hist)) || b;
     const x = { w: b && b[0] ? kgn(b[0]) : '', r: b ? String(b[1]) : '', done: false };
     if (an && b) { x.ew = x.w; x.er = x.r; x.eg = b[2] || ''; }
     sets.push(x);
@@ -6764,6 +6813,7 @@ function lGruppe(i) {
    Übungen mit Körpergewicht (kb, seit v195 ohne Körpergewicht gerechnet) wie in vorgabe(): auch ohne Zusatzgewicht ein Schritt mehr; wechselt das Gewicht, das untere Ende minus Ermüdung (weniger: ein Schritt).
    Einen Satz, an dem er die Wiederholungen selbst geändert hat, lässt die App stehen; die Zeile „Empfehlung“ zeigt trotzdem, was sie raten würde. */
 function lAnpassen(it, j) {
+  if (Lw.dl) return;   // P6: In der leichten Woche bleiben die Zahlen; nachlegen hieße wieder an die Grenze gehen
   const sj = it.sets[j], a = lNum(sj); if (!a[1]) return;
   const von = exVon(it.id), bis = exBis(it.id), bw = 0 /* die Empfehlung rechnet ohne Körpergewicht (v195), auch seit exBw wieder eines liefert (v214) */, kb = !!(K.ex[it.id] && K.ex[it.id].bw), hist = lHist(it.id), last = hist[hist.length - 1], st = exStep(hist, it.id), ab = exAbfall(hist), ku = exKurve(hist), fuehrt = !it.sets.slice(0, j).some(q => q.w === it.sets[j].w);
   /* ae = geschafft, dazu die Reserve ab der zweiten (wdhEff): 10 mit 3 in Reserve zählt wie 12 */
@@ -6875,21 +6925,25 @@ function lWieder(d) {
   const day = kDay(d); if (d !== todayKey() || !day.length) return;
   const m = (K.meta || {})[d] || {}, pl = m.plan && K.plans ? K.plans[m.plan] : null, plan = pl ? pl.items.filter(it => K.ex[it.id]) : [];
   const fertig = x => ({ id: x.id, sets: x.sets.map(q => Object.assign({ w: q[0] ? kgn(q[0]) : '', r: String(q[1]), done: true }, q[2] != null ? { x: q[2] } : {})) });
-  const items = plan.map((it, i) => { const x = day.find(o => o.id === it.id), li = x ? fertig(x) : { id: it.id, sets: liveSets(it.id, it.sets, it.dr) };
-    if (x) { const l = li.sets[li.sets.length - 1]; while (li.sets.length < it.sets) li.sets.push({ w: l.w, r: l.r, done: false }); }
-    return Object.assign(li, (x ? kDrop(d, it.id) && li.sets.length > 1 : it.dr && it.sets > 1) ? { dr: 1 } : {}, it.su && i < plan.length - 1 ? { su: 1 } : {}); })   // N1: Erledigtes mit dem Dropsatz des Tages
+  const dl = m.dl ? dlArt() : '', soll = it => dl ? dlZahl(it.sets, dl) : it.sets;   // P6: eine leichte Einheit bleibt leicht
+  const items = plan.map((it, i) => { const x = day.find(o => o.id === it.id), li = x ? fertig(x) : { id: it.id, sets: liveSets(it.id, soll(it), dl ? 0 : it.dr, undefined, dl) };
+    if (x) { const l = li.sets[li.sets.length - 1]; while (li.sets.length < soll(it)) li.sets.push({ w: l.w, r: l.r, done: false }); }
+    return Object.assign(li, (x ? kDrop(d, it.id) && li.sets.length > 1 : it.dr && !dl && it.sets > 1) ? { dr: 1 } : {}, it.su && i < plan.length - 1 ? { su: 1 } : {}); })   // N1: Erledigtes mit dem Dropsatz des Tages
     .concat(day.filter(x => !plan.some(it => it.id === x.id)).map(x => Object.assign(fertig(x), kDrop(d, x.id) && x.sets.length > 1 ? { dr: 1 } : {})));
-  kdoc.patch({ live: { re: 1, plan: pl ? m.plan : null, start: Date.now() - (m.dur || 0) * 1000, last: null, date: d, items } });
+  kdoc.patch({ live: Object.assign({ re: 1, plan: pl ? m.plan : null, start: Date.now() - (m.dur || 0) * 1000, last: null, date: d, items }, dl ? { dl } : {}) });
   renderTraining(); ensureLiveTick(); openL();
 }
 /* Verlauf einer Übung für das laufende Training: bis zum Tag des Trainings; beim Weitertrainieren ohne die Einheit von heute, die gerade fortgesetzt wird */
-const lHist = id => kHist(id).filter(x => Lw.re ? x.d < Lw.date : x.d <= Lw.date);
+/* P6: ohne die Einheiten einer leichten Woche: „Letztes Mal“, Farben, Warum und die Anpassung nach jedem Satz beziehen sich wie die Empfehlung auf die letzte normale Einheit */
+const lHist = id => ohneDlOder(kHist(id).filter(x => Lw.re ? x.d < Lw.date : x.d <= Lw.date));
 function startPlan(id) {
   if (K.live) return openL();
   const pl = K.plans && K.plans[id]; if (!pl) return;
-  const items = pl.items.filter(it => K.ex[it.id]).map((it, i, l) => Object.assign({ id: it.id, sets: liveSets(it.id, it.sets, it.dr) }, it.dr && it.sets > 1 ? { dr: 1 } : {}, it.su && i < l.length - 1 ? { su: 1 } : {}));
+  /* P6: in einer leichten Woche weniger Sätze (dlZahl), ohne Dropsatz, Werte nach ihrer Art; die Art steht am Training (live.dl), damit sie bis zum Ende gilt */
+  const dl = dlAm(todayKey()) ? dlArt() : '';
+  const items = pl.items.filter(it => K.ex[it.id]).map((it, i, l) => Object.assign({ id: it.id, sets: liveSets(it.id, dl ? dlZahl(it.sets, dl) : it.sets, dl ? 0 : it.dr, undefined, dl) }, it.dr && !dl && it.sets > 1 ? { dr: 1 } : {}, it.su && i < l.length - 1 ? { su: 1 } : {}));
   if (!items.length) return openP(id);
-  kdoc.patch({ live: { plan: id, start: Date.now(), last: null, date: todayKey(), items } });
+  kdoc.patch({ live: Object.assign({ plan: id, start: Date.now(), last: null, date: todayKey(), items }, dl ? { dl } : {}) });
   renderTraining(); ensureLiveTick(); openL();
 }
 /* Zeiten laufen über Zeitstempel und stimmen deshalb auch nach einem Wechsel in eine andere App */
@@ -6929,6 +6983,7 @@ const POKAL = '<svg class="pokal" role="img" aria-label="Rekord" viewBox="0 0 24
 const lNum = s => { const w = dec(s.w), n = Math.round(Number(String(s.r).replace(',', '.'))); return [isFinite(w) && w > 0 ? w : 0, n >= 1 ? n : 0]; };
 /* Rekord im laufenden Training: Die abgehakten Sätze liegen über jeder früheren Einheit (vor heute). q = Vergleichswert, j = der Satz, der ihn bringt. */
 function lRek(it) {
+  if (Lw.dl) return null;   // P6: in der leichten Woche kein Rekord
   const bw = exBw(it.id, Lw.date), sets = it.sets.filter(s => s.done).map(lNum).filter(q => q[1]), q = recOf(sets, kHist(it.id).filter(x => x.d < Lw.date), bw);
   return q ? { q, j: it.sets.findIndex(s => { const o = lNum(s); return s.done && Math.abs((q.w ? e1(o[0] + bw, o[1]) : o[1]) - q.v) < 1e-9; }) } : null;
 }
@@ -6955,10 +7010,10 @@ function paintL() {
   const act = lJ != null && it.sets[lJ] ? lJ : undone(it), val = v => v === '' || v == null ? '–' : esc(v), rek = lRek(it);
   /* Ein abgehakter Satz zeigt in Grün, um wie viel er über demselben Satz vom letzten Mal liegt: mehr Gewicht („+2,5“ am Gewicht), bei gleichem Gewicht mehr Wiederholungen („+1“ an den Wiederholungen) */
   const mehr = (s, j) => { const l = last && last.sets[j], q = lNum(s), m = t => '<small class="mehr">+' + t + '</small>';
-    return !s.done || !l || !q[1] ? ['', ''] : q[0] > l[0] ? [m((Math.round((q[0] - l[0]) * 100) / 100).toLocaleString('de-DE')), ''] : q[0] === l[0] && q[1] > l[1] ? ['', m(q[1] - l[1])] : ['', '']; };
+    return !s.done || !l || !q[1] || Lw.dl ? ['', ''] : q[0] > l[0] ? [m((Math.round((q[0] - l[0]) * 100) / 100).toLocaleString('de-DE')), ''] : q[0] === l[0] && q[1] > l[1] ? ['', m(q[1] - l[1])] : ['', '']; };
   /* Spalte 1RM: das geschätzte Maximum des Satzes; grün am Satz, der heute der Rekord ist */
   /* nach dem Abhaken: 1RM grün oder rot gegen denselben Satz beim letzten Mal (v200, seit v202 nur Farbe), Rekord golden mit Pokal (v203) */
-  const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done ? satzK(satzP(q, j, diL, last)) : '') + '">' + rmText(e1(q[0] + bwL, q[1])) + (rek && rek.j === j ? POKAL : '') + '</span>'; };
+  const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done && !Lw.dl ? satzK(satzP(q, j, diL, last)) : '') + '">' + rmText(e1(q[0] + bwL, q[1])) + (rek && rek.j === j ? POKAL : '') + '</span>'; };
   const pv = (s, j, f, was) => '<button type="button" class="pv" id="l-' + f + '" data-la="num" data-f="' + f + '" data-s="' + j + '" aria-label="' + esc(name) + ', Satz ' + (j + 1) + ', ' + was + ' ändern">' + val(s[f]) + '</button>';
   let h = '<div class="lx"><div class="lx-k"><div class="lx-n"><h3><span>' + esc(name) + '</span></h3>' +
     '<button type="button" class="lx-m" data-la="menu" aria-expanded="' + lMenu + '" aria-label="Sätze und Übung ändern">' + DOTS + '</button>' +
@@ -7043,7 +7098,7 @@ $('#lform').addEventListener('click', e => {
   if (a === 'schritt' && it) { paintL(); return openZ({ titel: 'Schritt beim Gewicht', wert: exStep(kHist(it.id), it.id), einheit: 'kg', nurListe: true, liste: SCHRITTE, dann: v => {
     /* Fester Schritt für diese Übung (Gerät 5 kg, Hantel 2,5 kg …): Die offenen Sätze bekommen die Vorgabe, die dazu passt */
     const p = { ex: {} }; p.ex[it.id] = { st: v }; kdoc.patch(p);
-    if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr); it.sets.forEach((x, j) => { if (!x.done) Object.assign(x, neu[j]); }); }
+    if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr, undefined, Lw.dl); it.sets.forEach((x, j) => { if (!x.done) Object.assign(x, neu[j]); }); }
     paintL(); saveLive();
   } }); }
   if (a === 'tab') { lI = +t.dataset.i; lJ = null; lMenu = false; lR = lVor = null; }
@@ -7051,7 +7106,7 @@ $('#lform').addEventListener('click', e => {
   else if (a === 'addx') {   // Übung wählen (P1) über dem Training; die neue kommt ans Ende und ist sofort dran
     lMenu = false; paintL();
     return openUW({ titel: 'Übung hinzufügen', used: Lw.items.map(o => o.id), dann: id => { if (!Lw) return; let i = Lw.items.findIndex(o => o.id === id);
-      if (i < 0) { Lw.items.push({ id, sets: liveSets(id, stdSaetze()) }); i = Lw.items.length - 1; }
+      if (i < 0) { Lw.items.push({ id, sets: liveSets(id, Lw.dl ? dlZahl(stdSaetze(), Lw.dl) : stdSaetze(), 0, undefined, Lw.dl) }); i = Lw.items.length - 1; }
       lI = i; lJ = null; lR = lVor = null; paintL(); saveLive(); liveTick(); } });
   }
   else if (a === 'tausch' && it) {   // P3: Vorschläge; steht die Übung im Plan des Trainings, wahlweise „Nur heute“ oder „Auch im Plan“ (dieselbe Stelle, gleiche Sätze, Drop- und Supersatz)
@@ -7131,7 +7186,7 @@ function lVerschieben(von, nach) {
 function lTauschen(id) {
   const it = Lw.items[lI], da = Lw.items.findIndex(o => o.id === id);
   if (da >= 0) lI = da;   // steht schon im Training: dorthin, nichts doppelt
-  else Lw.items[lI] = Object.assign({}, it, { id, sets: liveSets(id, it.sets.length, it.dr) });
+  else Lw.items[lI] = Object.assign({}, it, { id, sets: liveSets(id, it.sets.length, it.dr, undefined, Lw.dl) });
   lMenu = false; lJ = null;
 }
 $('#lform').addEventListener('submit', e => {
@@ -7148,7 +7203,7 @@ $('#lform').addEventListener('submit', e => {
   /* Zweites Training am selben Tag (Audit 5.12.): Sätze hängen sich an die schon gespeicherten derselben Übung, die Dauer zählt zusammen (wie beim Import aus Alpha Progression).
      Ein Tag kennt einen Plan: Der neue gilt, ohne Plan bleibt der alte. Bis dahin ersetzte das zweite Training Sätze, Dauer und Plan des ersten. */
   if (vor) for (const id in day) { const alt = K.log[Lw.date][id]; if (alt) day[id] = alt.concat(day[id]); }
-  q.log[Lw.date] = day; q.meta[Lw.date] = { dur: Math.round((Date.now() - Lw.start) / 1000) + (vor ? vor.dur || 0 : 0), plan: Lw.plan || (vor ? vor.plan || null : null) };
+  q.log[Lw.date] = day; q.meta[Lw.date] = Object.assign({ dur: Math.round((Date.now() - Lw.start) / 1000) + (vor ? vor.dur || 0 : 0), plan: Lw.plan || (vor ? vor.plan || null : null) }, Lw.dl || (vor && vor.dl) ? { dl: 1 } : {});   // P6: Einheit einer leichten Woche
   /* Dropsatz je Tag (N1): wie im Training gezeigt (it.dr; nach „Nur heute“ trägt ihn die neue Übung), Übungen nur vom ersten Training des Tages behalten ihren. Festgeschrieben nur,
      wenn der Plan der Einheit etwas anderes sagen würde oder der Tag schon eine Liste hat; sonst bleibt meta, wie es immer war. */
   { const mA = (K.meta || {})[Lw.date], fin = Object.assign({}, vor ? K.log[Lw.date] : {}, day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = K.plans[q.meta[Lw.date].plan];
@@ -7166,17 +7221,19 @@ const rdlg = $('#rsheet');
 let rTag = '';
 function openR(d) {
   const day = kDay(d), m = (K.meta || {})[d]; if (!day.length) return;
-  let bes = 0, von = 0, rec = 0; const vs = [];
+  let bes = 0, von = 0, rec = 0; const vs = [], dl = !!(m && m.dl);
+  /* P6: Einheit einer leichten Woche ohne Vergleich (keine Prozente, keine Farben, kein Pokal); oben dann Sätze und Übungen statt Gesamt, besser, Rekorde, „Leichte Woche“ unter dem Namen */
   const rows = day.map(x => {
-    const h = kHist(x.id).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id)) }, b = setsBesser(cur, h[h.length - 1]), r = !!recOf(x.sets, h, exBw(x.id, d)), dp = einDelta(cur, h[h.length - 1]), ew = einWert(cur) || { v: 0, w: false };
+    const h = dl ? [] : ohneDl(kHist(x.id)).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id)) }, b = setsBesser(cur, h[h.length - 1]), r = !!recOf(x.sets, h, exBw(x.id, d)), dp = dl ? null : einDelta(cur, h[h.length - 1]), ew = einWert(cur) || { v: 0, w: false };
     bes += b.n; von += b.von; if (r) rec++;
     { const y = h.length ? einWert(h[h.length - 1]) : null; if (y && ew.v > 0 && y.w === ew.w && y.v > 0) vs.push(ew.v / y.v - 1); }
     /* v202: links unter den Sätzen der Einheitswert, rechts der Vergleich mit dem letzten Mal in kg („Erste Einheit“ ohne Vergleich), darunter der Pokal (v203: Rekord als Zeichen ohne Wort) */
     return '<li><button type="button" class="two" data-rs="' + esc(x.id) + '" aria-label="Verlauf von ' + esc(K.ex[x.id].n) + ' öffnen"><span class="l"><span>' + esc(K.ex[x.id].n) + '</span><small>' + setsText(x.sets) + ' · ' + (ew.w ? 'Ø ' + rmL() + ' ' + rmText(ew.v) + ' kg' : 'Ø ' + kg(ew.v) + ' Wdh') + '</small></span>' +
       (dp || b.n || r ? '<span class="r">' + (dp ? '<b class="' + dp.c + '">' + dp.t + '</b>' : '') + (b.n || r ? '<small class="up">' + (b.n ? b.n + ' besser' : '') + (r ? POKAL : '') + '</small>' : '') + '</span>' : '') + '</button></li>';
   }).join('');
-  $('#rs-body').innerHTML = '<div class="sh-head"><div><h2 id="rs-title">' + esc((m && planName(m.plan)) || 'Training') + '</h2><p class="ls-t">' + dRow(d) + (m && m.dur >= 60 ? ' · ' + Math.round(m.dur / 60) + ' min' : '') + '</p></div></div>' +
-    '<div class="figs">' + (g => fig(g ? '<span class="' + g.c + '">' + g.t + '</span>' : '–', '', 'Gesamt'))(vs.length ? kraftD(schnitt(vs)) : null) + fig(von ? String(bes) : '–', 'von ' + von, bes === 1 ? 'Satz besser' : 'Sätze besser') + fig(rec ? String(rec) : '–', '', rec === 1 ? 'Rekord' : 'Rekorde') + '</div>' +
+  $('#rs-body').innerHTML = '<div class="sh-head"><div><h2 id="rs-title">' + esc((m && planName(m.plan)) || 'Training') + '</h2><p class="ls-t">' + dRow(d) + (m && m.dur >= 60 ? ' · ' + Math.round(m.dur / 60) + ' min' : '') + (dl ? ' · Leichte Woche' : '') + '</p></div></div>' +
+    (dl ? (n => '<div class="figs">' + fig(String(n), '', n === 1 ? 'Satz' : 'Sätze') + fig(String(day.length), '', day.length === 1 ? 'Übung' : 'Übungen') + '</div>')(day.reduce((a, x) => a + x.sets.length, 0))
+    : '<div class="figs">' + (g => fig(g ? '<span class="' + g.c + '">' + g.t + '</span>' : '–', '', 'Gesamt'))(vs.length ? kraftD(schnitt(vs)) : null) + fig(von ? String(bes) : '–', 'von ' + von, bes === 1 ? 'Satz besser' : 'Sätze besser') + fig(rec ? String(rec) : '–', '', rec === 1 ? 'Rekord' : 'Rekorde') + '</div>') +
     '<ul class="entries">' + rows + '</ul><button type="button" class="primary" id="rs-ok">Fertig</button>' +
     '<div class="rs-akt"><button type="button" class="ghost" id="rs-edit">Ändern</button>' + (d === todayKey() && !K.live ? '<button type="button" class="ghost" id="rs-weiter">Weiter trainieren</button>' : '') + '</div>';
   rTag = d;
@@ -7351,7 +7408,9 @@ function warumSatz(it, j, hist) {
     return t + ' Tage Pause: ' + (dw > 0 ? '−' + kgn(dw) + ' kg' + (wr ? ' und ' + wdhN(r) : '') : wr ? wdhN(r) + ' statt ' + l[1] : 'keine Steigerung'); }
   if (k === 'start') return K.ex[v] ? 'Vorsichtig aus ' + K.ex[v].n + ' geschätzt' : 'Vorsichtig geschätzt';
   if (k === 'tf') return 'Erholung ' + (v ? v + ' %' : 'niedrig') + ': Gewicht gehalten';
-  if (k === 'dl') return 'Leichte Woche';
+  if (k === 'dl') {   // P6: v = Art; weniger Gewicht nennt die kg, weniger Sätze die Reserve
+    const dw = l && v !== 's' ? Math.round((l[0] - w) * 100) / 100 : 0;
+    return v === 's' ? 'Leichte Woche: Gewicht wie zuletzt, rund 4 Wdh in Reserve' : v ? 'Leichte Woche: ' + (dw > 0 ? '−' + kgn(dw) + ' kg' : 'rund 4 Wdh in Reserve') : 'Leichte Woche'; }
   let m = g.match(/^nach Satz (\d+) angepasst$/);
   if (m) { const q = it.sets[+m[1] - 1], a = q ? lNum(q) : null; return 'Angepasst an Satz ' + m[1] + (a && a[1] ? ': ' + (a[0] ? kgn(a[0]) + ' kg × ' : '') + wdhN(a[1]) + res([0, 0, q.x]) : ''); }
   if (/^weniger Gewicht/.test(g)) return 'Unter ' + wdhN(von) + ' geblieben: weniger Gewicht';
@@ -7409,6 +7468,126 @@ stdlg.addEventListener('click', e => {
   }
   const w = stWege.find(q => q.a === a); if (w) w.tun(id, t);
 });
+
+/* ---------- Kraft: Leichte Woche ---------- */
+/* Leichte Woche (Nacht 12./13.12., P6; wissenschaft.md 3.3–3.4). Track. schlägt sie aus seinen Daten vor, keine der anderen Apps tut das (alle nach Kalender), und startet sie nie von selbst [Bel23].
+   Punkte: Leistung +2: Von den Übungen mit zwei normalen Einheiten in 14 Tagen sind mindestens zwei und 30 % schwächer (exStill „Rückgang“) [Mee13, Rog24].
+   Reserve +1: In den letzten 7 Tagen hatte er bei mindestens zwei Übungen in einem Satz 2 Wdh weniger in Reserve, als nach der normalen Einheit davor zu erwarten war
+   (k × (1RM ÷ Gewicht − 1) − Wdh, k gelernt wie in exKurve; nur Sätze mit Reserve, nicht mit eigenem Körper) [Hal22: Schätzfehler ±1 Wdh].
+   Erholung +1 (nur mit Health): ln(HRV) der 7 Tage unter Mittel − 0,5 Streuung der Tage 8–60, Ruhepuls 5 über dem Mittel der Tage 8–60 oder Schlaf unter 6 Std, je ab 5 Werten [Pl13, Gro26].
+   Zeit +2 ab n Trainingswochen (Mo–So mit zwei Gym-Tagen) seit der letzten leichten Woche, einer Lücke von 7 Tagen ohne Training oder dem Anfang, +1 bei n − 1;
+   n = fester Rhythmus aus den Einstellungen, sonst 6 [Rog24 5,6 ± 2,3; Bel22 4–6]. Einsteiger (unter 12 Trainingswochen insgesamt) bekommen keine Zeitpunkte.
+   Vorschlag ab 3 Punkten; mit festem Rhythmus auch, sobald n Wochen voll sind. „Später“: 4 Tage Ruhe (dlSp). Nie auf Heute, nur auf der Gym-Seite.
+   Durchführung: 7 Tage ab Start (K.dl[Start] = Start + 6). Weniger Sätze (Vorgabe): halb so viele (4 → 2, 3 → 2, 2 → 1), Gewicht wie der führende Satz der letzten normalen Einheit,
+   Wdh so, dass rund 4 in Reserve bleiben (geschafft − 4, höchstens wie letztes Mal: 60 × 10 → 2 × 60 × 6; die Last hält die Kraft [Spi21, Bel23]). Weniger Gewicht: alle Sätze,
+   10 % leichter in ganzen Schritten (60 → 52,5), Wdh wie letztes Mal, höchstens oberes Ende. Beides: halb so viele Sätze und 10 % leichter. Kein Dropsatz (er geht bis zum Versagen),
+   keine Anpassung nach dem Satz, kein Rekord, keine Farben. Danach rechnet die Empfehlung aus der letzten normalen Einheit, als hätte es die Woche nicht gegeben (ohneDl);
+   der Stillstand zählt ab dem Start neu (stillVon). */
+const dldlg = $('#dlsheet');
+const dlListe = () => Object.keys(K.dl || {}).filter(d => K.dl[d]).sort().map(d => ({ von: d, bis: K.dl[d] }));
+const dlAm = t => dlListe().find(w => w.von <= t && t <= w.bis) || null;
+/* Wochen, die stattfanden: mit mindestens einer leichten Einheit, oder die laufende (Prüfer 2: eine Woche ohne Einheit setzte sonst Stillstand und Trainingswochen zurück) */
+const dlGewesen = () => { const tk = todayKey(), ms = Object.keys(K.meta || {}).filter(d => K.meta[d] && K.meta[d].dl);
+  return dlListe().filter(w => (w.von <= tk && tk <= w.bis) || ms.some(d => d >= w.von && d <= w.bis)); };
+const dlArt = () => E.dla === 'g' || E.dla === 'b' ? E.dla : 's';
+const dlZahl = (n, art) => art === 'g' ? n : Math.max(1, Math.round(n * 0.5));
+const dlTage = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
+/* Werte einer Übung in der leichten Woche aus den Sätzen der letzten normalen Einheit, je Satz [Gewicht, Wdh, Grund] (Beispiel in tests/entlastung.js) */
+function dlSaetze(sets, art, bis, step) {
+  const f = sets[0], r2 = x => Math.round(x * 100) / 100, lead = wdhEff(f) - 4, ruhig4 = q => Math.max(1, Math.min(q[1], lead));
+  return sets.map(q => {
+    if (art === 's') return [f[0], ruhig4(q), 'dl:s'];
+    const w = q[0], ab = w * 0.1, k = w > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
+    if (w > 0 && nw > 0 && k * step <= 2 * ab + 1e-9) return [nw, Math.min(q[1], bis), 'dl:' + art];
+    return [w, Math.max(1, Math.min(q[1], wdhEff(q) - 4)), 'dl:' + art];   // ohne Gewicht oder Schritt zu groß (5 kg, Schritt 2,5): Gewicht bleibt, Wdh wie bei „weniger Sätze“
+  });
+}
+/* Trainingswochen (Mo–So mit zwei Tagen Gym) bis t: w seit dem letzten Neuanfang (Ende der letzten leichten Woche, Lücke von 7 Tagen ohne Training, erste Einheit), ges insgesamt */
+function dlWochen(t) {
+  const ds = kDates().filter(d => d <= t); if (!ds.length) return { w: 0, ges: 0 };
+  const zaehl = l => { const m = {}; l.forEach(d => { const k = keyOf(monOf(parseKey(d))); m[k] = (m[k] || 0) + 1; }); return Object.keys(m).filter(k => m[k] >= 2).length; };
+  let ab = ds[0];
+  ds.forEach((d, i) => { if (i && dlTage(ds[i - 1], d) >= 8) ab = d; });
+  const l = dlGewesen().filter(x => x.von <= t).pop(); if (l && l.bis >= ab) ab = keyOf(addDays(parseKey(l.bis), 1));
+  return { w: dlTage(ds[ds.length - 1], t) >= 8 ? 0 : zaehl(ds.filter(d => d >= ab)), ges: zaehl(ds) };
+}
+function dlReserve(t) {
+  const ab = keyOf(addDays(parseKey(t), -6)); let n = 0;
+  kExs().forEach(x => {
+    if (K.ex[x.id].bw) return;
+    const h = ohneDl(kHist(x.id)).filter(q => q.d <= t), vor = h.filter(q => q.d < ab), b = vor[vor.length - 1]; if (!b) return;
+    const k = exKurve(vor); let rm = 0; b.sets.forEach((q, j) => { if (j !== b.di && q[0] > 0) rm = Math.max(rm, rm1(q[0], wdhEff(q), k)); }); if (!rm) return;
+    /* Satz j gegen Satz j der Einheit davor bei gleichem Gewicht (Wdh + Reserve, so fällt der übliche Abfall von Satz zu Satz heraus; Prüfer 2: 60 × 10, 8, 6 galt sonst jede Woche
+       als „weniger Reserve“); ohne gleichen Satz nur der führende Satz gegen die Kurve. Ohne gemeldete Reserve davor kein Vergleich. */
+    const weniger = (e, q, j) => { if (j === e.di || !(q[0] > 0) || !Number.isInteger(q[2])) return false;
+      const p = j !== b.di && b.sets[j]; if (p && p[0] === q[0]) return Number.isInteger(p[2]) && p[1] + p[2] - q[1] - q[2] >= 2;
+      return j === (e.di === 0 ? 1 : 0) && k * (rm / q[0] - 1) - q[1] - q[2] >= 2; };
+    if (h.filter(q => q.d >= ab).some(e => e.sets.some((q, j) => weniger(e, q, j)))) n++;
+  });
+  return n >= 2;
+}
+function dlErholung(t) {
+  if (GYM || !istAn('gewicht') || !T || !T.kp) return false;
+  const v = (k, a, b) => { const r = []; for (let i = a; i <= b; i++) { const x = T.kp[keyOf(addDays(parseKey(t), -i))]; if (x && typeof x[k] === 'number' && x[k] > 0) r.push(x[k]); } return r; };
+  const sd = a => { const m = schnitt(a); return Math.sqrt(a.reduce((s, y) => s + (y - m) * (y - m), 0) / (a.length - 1)); };
+  const h7 = v('hv', 0, 6).map(Math.log), hb = v('hv', 7, 59).map(Math.log), r7 = v('rp', 0, 6), rb = v('rp', 7, 59), s7 = v('sl', 0, 6);
+  return (h7.length >= 5 && hb.length >= 14 && schnitt(h7) < schnitt(hb) - 0.5 * sd(hb)) || (r7.length >= 5 && rb.length >= 14 && schnitt(r7) > schnitt(rb) + 5) || (s7.length >= 5 && schnitt(s7) < 360);
+}
+/* Punkte und Gründe am Tag t; gr = [[Punkte, Text], …] in der Reihenfolge Zeit, Leistung, Reserve, Erholung */
+function dlPunkte(t) {
+  const ab = keyOf(addDays(parseKey(t), -13)), fest = [4, 5, 6, 8].indexOf(E.dlr) >= 0, n = fest ? E.dlr : 6, wo = dlWochen(t), gr = [];
+  let R = 0, r = 0;
+  kExs().forEach(x => { if (ohneDl(kHist(x.id)).filter(q => q.d >= ab && q.d <= t).length < 2) return; R++; const s = stillVon(x.id); if (s && s.art === 'rueck') r++; });
+  const zp = wo.ges < 12 ? 0 : wo.w >= n ? 2 : wo.w === n - 1 ? 1 : 0;
+  if (zp || (fest && wo.w >= n)) gr.push([zp, wo.w + ' Wochen am Stück']);
+  if (r >= 2 && r >= 0.3 * R) gr.push([2, 'Kraft in ' + r + ' Übungen gesunken']);
+  if (dlReserve(t)) gr.push([1, 'Weniger Reserve als sonst']);
+  if (dlErholung(t)) gr.push([1, 'Erholung niedrig']);
+  return { p: gr.reduce((a, g) => a + g[0], 0), gr, w: wo.w, n, fest };
+}
+/* Vorschlag heute: null oder { text } mit ein bis zwei Gründen in einem Satz (die gewichtigsten zuerst) */
+function dlVorschlag(t) {
+  t = t || todayKey();
+  if (E.dlv === 0 || !istAn('kraft') || dlAm(t) || (E.dlSp && t <= E.dlSp) || !kDates().length) return null;
+  const q = dlPunkte(t); if (!(q.p >= 3 || (q.fest && q.w >= q.n))) return null;
+  return { text: q.gr.slice().sort((a, b) => b[0] - a[0]).slice(0, 2).map(g => g[1]).join(' · '), p: q.p };
+}
+/* Stillstand zählt ab dem Start der letzten leichten Woche neu (wie nach „Bereich wechseln“): Sie ist ein Weg aus dem Stillstand, danach braucht es wieder sechs Einheiten */
+const dlNeu = () => { const l = dlGewesen().filter(w => w.von <= todayKey()).pop(); return l ? l.von : ''; };
+/* Zeile auf der Gym-Seite unter dem Startknopf (Tafel A): nur während der Woche oder wenn es sich lohnt */
+function dlZeileHTML() {
+  const t = todayKey(), a = dlAm(t), r = a ? dlTage(t, a.bis) + 1 : 0;
+  if (!a && !dlVorschlag(t)) return '';
+  return '<button type="button" class="k-dl" data-k="dl" aria-haspopup="dialog"><span>Leichte Woche' + (a ? '</span> · ' + (r > 1 ? 'noch ' + r + ' Tage' : 'heute der letzte Tag') : '</span>') + CHEV(1) + '</button>';
+}
+const dlWert = () => dlAm(todayKey()) ? 'Läuft' : E.dlv === 0 ? 'Aus' : [4, 5, 6, 8].indexOf(E.dlr) >= 0 ? 'Alle ' + E.dlr + ' Wochen' : 'Nach Bedarf';   // rechts in Einstellungen → Gym
+const DL_WAS = { s: 'halb so viele Sätze, gleiches Gewicht, rund 4 Wdh in Reserve', g: '10 % weniger Gewicht, gleiche Sätze, Wdh wie zuletzt', b: 'halb so viele Sätze und 10 % weniger Gewicht' };
+function paintDl() {
+  const t = todayKey(), a = dlAm(t), v = !a && dlVorschlag(t), was = DL_WAS[dlArt()];
+  $('#dl-sub').textContent = a ? 'Bis ' + DF_DAY.format(parseKey(a.bis)) : v ? v.text : '';
+  $('#dl-sub').hidden = !a && !v;
+  $('#dl-body').innerHTML = a ? '<p class="dl-t">' + gross(was) + '. Danach geht es weiter, wo du warst.</p><button type="button" class="ghost center" id="dl-ende" data-undo="Leichte Woche beendet">Beenden</button>'
+    : '<p class="dl-t">Sieben Tage ' + was + '. Danach geht es weiter, wo du warst.</p><button type="button" class="primary" id="dl-los" data-undo="Leichte Woche gestartet">Leichte Woche starten</button>' + (v ? '<button type="button" class="ghost center" id="dl-spaeter">Später</button>' : '');
+}
+function openDl() { paintDl(); openDlg(dldlg); dldlg.scrollTop = 0; }
+/* Nach Start, Beenden oder Später: alles, was davon abhängt, neu (Gym-Seite, Blatt der Übung mit der Zeile „Steht seit …“, Blatt Stillstand, Einstellungen) */
+function dlNachher() { closeDlg(dldlg); if (stdlg.open) closeDlg(stdlg); renderTraining(); if (xdlg.open && !xKat) paintX(); if (edlg.open && eSeite === 'gdl') paintE(); }
+$('#dl-close').addEventListener('click', () => closeDlg(dldlg));
+dldlg.addEventListener('click', e => {
+  if (e.target === dldlg) return closeDlg(dldlg);
+  const t = todayKey();
+  if (e.target.closest('#dl-los')) { kdoc.patch({ dl: { [t]: keyOf(addDays(parseKey(t), 6)) } }); if (E.dlSp) setE({ dlSp: null }); dlNachher(); }   // Haptik kommt von Rückgängig (data-undo), kein Erfolg-Impuls für eine leichte Woche
+  else if (e.target.closest('#dl-spaeter')) { setE({ dlSp: keyOf(addDays(parseKey(t), 4)) }); dlNachher(); }
+  else if (e.target.closest('#dl-ende')) {
+    /* Beenden: Ende gestern; mit einer leichten Einheit heute endet sie heute; ohne eine einzige leichte Einheit fällt sie ganz weg (sonst zählte ein Training heute noch als leicht,
+       und eine Woche, die nie stattfand, setzte Stillstand und Trainingswochen zurück) */
+    const a = dlAm(t); if (!a) return dlNachher();
+    const heute = !!((K.meta || {})[t] || {}).dl, bis = heute ? t : keyOf(addDays(parseKey(t), -1)), ein = Object.keys(K.meta || {}).some(d => d >= a.von && d <= bis && K.meta[d] && K.meta[d].dl);
+    kdoc.patch({ dl: { [a.von]: bis >= a.von && ein ? bis : null } }); dlNachher();
+  }
+});
+/* Dritter Weg im Blatt Stillstand (P5): die leichte Woche, solange keine läuft und nur für eine Übung im Plan (wie „Ersatzübung“; die Woche gilt für den Plan) */
+stWege.push({ a: 'dl', html: id => dlAm(todayKey()) || !kPlans().some(pl => pl.items.some(it => it.id === id)) ? '' : '<li><button type="button" class="two" data-st="dl" aria-haspopup="dialog"><span class="l"><span>Leichte Woche</span><small>Eine Woche alles leichter</small></span><b class="dim">' + CHEV(1) + '</b></button></li>', tun: () => openDl() });
 
 /* ---------- Kraft: Plan erstellen ---------- */
 /* Plan-Generator (Nacht 12./13.12., P4; Zahlen aus wissenschaft.md 4–5, konkurrenz.md Anhang A). Im Blatt „Plan“ unter „Einheit hinzufügen“ die Zeile „Plan erstellen lassen“:
@@ -9315,13 +9494,13 @@ const ES_SYM = {
   planer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>',
   ueber: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M10 9.2v4.4"/><circle cx="10" cy="6.6" r=".4" fill="currentColor"/></svg>'
 };
-const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], fin: ['Finanzen', '#FF9F0A'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'], ueber: ['Über Track.', '#8E8E93'], kaputt: ['Alter Stand', '#FF453A'] };
+const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], gdl: ['Leichte Woche', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], fin: ['Finanzen', '#FF9F0A'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'], ueber: ['Über Track.', '#8E8E93'], kaputt: ['Alter Stand', '#FF453A'] };
 /* P10: Über Track. und der unlesbare alte Stand sind Unterseiten der ersten Seite, stehen aber nicht in der Liste der Themen (eigene Zeilen oben und unten) */
 const E_EXTRA = ['ueber', 'kaputt'];
 /* Seiten der Bereiche (v213): Sie öffnet das Zahnrad im Bereich selbst; auf Heute stehen nur noch die allgemeinen. Ist Heute aus, stehen alle in der Liste (sonst wäre Allgemeines nicht erreichbar). */
-const E_BER = ['gym', 'gstat', 'gger', 'gnie', 'cardio', 'gewicht', 'fin', 'planer'];
+const E_BER = ['gym', 'gstat', 'gger', 'gnie', 'gdl', 'cardio', 'gewicht', 'fin', 'planer'];
 /* Unterseiten und ihre Seite darüber (bis P3 nur Statistik unter Gym): „‹ Gym“ führt dorthin zurück, in der Liste der ersten Seite stehen sie nicht */
-const E_UNTER = { gstat: 'gym', gger: 'gym', gnie: 'gger' };
+const E_UNTER = { gstat: 'gym', gger: 'gym', gnie: 'gger', gdl: 'gym' };
 /* Ausstattung (P3): die Geräte zur Wahl, Körpergewicht geht immer und steht deshalb nicht dabei. Namen aus GERAET, damit Ausstattung, Gerätfilter und Blatt der Übung gleich heißen (Prüfrunde 2) */
 const GER_WAHL = ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band', 'sonst'].map(g => [g, GERAET[g]]);
 const eVon = v => v === 'training' ? (tSub === 'cardio' ? 'cardio' : 'gym') : ({ gewicht: 'gewicht', haushalt: 'fin', routinen: 'planer' })[v] || '';
@@ -9393,7 +9572,8 @@ function eSeiteHTML(k) {
   if (k === 'gym') {
     return '<label class="fld" for="es-pn"><span>Name des Plans</span><input id="es-pn" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Plan" value="' + esc(K.pn || '') + '"></label>' +
       '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gstat"><span class="l"><span>Statistik</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' +
-        '<li><button type="button" class="two es-nav" data-h="seite" data-v="gger"><span class="l"><span>Ausstattung</span></span><b class="dim txt">' + (E.ger ? GER_WAHL.filter(q => gerAn(q[0])).length + ' von ' + GER_WAHL.length : 'Alle') + CHEV(1) + '</b></button></li></ul>' +
+        '<li><button type="button" class="two es-nav" data-h="seite" data-v="gger"><span class="l"><span>Ausstattung</span></span><b class="dim txt">' + (E.ger ? GER_WAHL.filter(q => gerAn(q[0])).length + ' von ' + GER_WAHL.length : 'Alle') + CHEV(1) + '</b></button></li>' +
+        '<li><button type="button" class="two es-nav" data-h="seite" data-v="gdl"><span class="l"><span>Leichte Woche</span></span><b class="dim txt">' + dlWert() + CHEV(1) + '</b></button></li></ul>' +
       secHTML('Training' + INFO('emp')) + '<ul class="entries">' + wertRow('saetze', 'Sätze je neuer Übung', String(stdSaetze())) + wertRow('wdh', 'Wiederholungen je Satz', Math.floor(stdWdh() / 100) + '–' + stdWdh() % 100) + '<li>' + schalter('emp', 'Empfehlung je Satz', empAn()) + '</li>' +
       '<li id="es-res"' + (empAn() ? '' : ' hidden') + '>' + schalter('res', 'Nach der Reserve fragen', K.res !== 0) + '</li>' +
       /* P5: nach 14 Tagen ohne eine Übung leichter einsteigen (fehlt = an); Tagesform nur, wenn es Erholung aus Health gibt (sonst wirkt sie nicht, die Zeile stünde leer da) */
@@ -9405,7 +9585,7 @@ function eSeiteHTML(k) {
         [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf Sperrbildschirm und Watch', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm und auf der Apple Watch.</p>' : '') +
-      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Mit „Nach Pause leichter“ beginnt sie nach 14 Tagen ohne eine Übung mindestens 10\u00a0% leichter, nach 28 Tagen mindestens 20\u00a0% leichter am unteren Ende des Bereichs, in ganzen Schritten; ist ein Schritt dafür zu groß, bleibt das Gewicht und die Wiederholungen sinken.' + (tfKann() ? ' Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht.' : '') + ' Kommt eine Übung drei Einheiten lang nicht über die drei davor hinaus oder wird sie schwächer, steht es in ihrem Blatt, mit Wegen weiter; nach einer Pause oder einem neuen Bereich zählt sie neu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
+      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Mit „Nach Pause leichter“ beginnt sie nach 14 Tagen ohne eine Übung mindestens 10\u00a0% leichter, nach 28 Tagen mindestens 20\u00a0% leichter am unteren Ende des Bereichs, in ganzen Schritten; ist ein Schritt dafür zu groß, bleibt das Gewicht und die Wiederholungen sinken; mit eigenem Körper wird nur das Zusatzgewicht leichter.' + (tfKann() ? ' Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht.' : '') + ' Kommt eine Übung drei Einheiten lang nicht über die drei davor hinaus oder wird sie schwächer, steht es in ihrem Blatt, mit Wegen weiter; nach einer Pause, einem neuen Bereich oder einer leichten Woche zählt sie neu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
   /* Statistik im Gym (v213, seine Wahl „Vorhandenes bündeln“): Kennzahlen, Kennwert und was die Jahresgrafik zeigt */
   if (k === 'gstat') { const w = kzWahl(), voll = w.length >= 3;
@@ -9422,6 +9602,14 @@ function eSeiteHTML(k) {
       GER_WAHL.map(q => '<button type="button" class="chip" data-h="ger" data-v="' + q[0] + '" aria-pressed="' + gerAn(q[0]) + '"' + (an === 1 && gerAn(q[0]) ? ' aria-disabled="true"' : '') + '>' + q[1] + '</button>').join('') + '</div>' +
       '<p class="note">Beim Austauschen und im Studio beim Plan erstellen schlägt Track. nur vor, was es hier gibt. Übungen mit dem eigenen Körper gehen immer.</p></div>' +
       (n ? '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gnie"><span class="l"><span>Nie vorschlagen</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li></ul>' : '');
+  }
+  /* Leichte Woche (P6): vorschlagen an/aus, Rhythmus, Art; darunter der Weg ins Blatt (starten oder beenden), auch ohne Vorschlag */
+  if (k === 'gdl') { const a = dlAm(todayKey()), r = [4, 5, 6, 8].indexOf(E.dlr) >= 0 ? E.dlr : 0, chips = (h, l, cur, lbl) => '<div class="chips" role="group" aria-label="' + lbl + '">' + l.map(q => '<button type="button" class="chip" data-h="' + h + '" data-v="' + q[0] + '" aria-pressed="' + (cur === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
+    return secHTML('Vorschlag' + INFO('dl')) + '<ul class="entries"><li>' + schalter('dlv', 'Leichte Woche vorschlagen', E.dlv !== 0) + '</li></ul>' +
+      '<p class="note" id="info-dl" hidden>Track. schlägt eine leichte Woche vor, wenn deine Kraft in mehreren Übungen sinkt, du lange am Stück trainiert hast' + (tfKann() ? ', dir weniger Reserve bleibt als sonst oder deine Erholung niedrig ist' : ' oder dir weniger Reserve bleibt als sonst') + '; sie startet nie von selbst. Eine Woche lang ist alles leichter, die Übungen bleiben. Ihre Einheiten zählen als Training, aber nicht für Empfehlung, Kraft, Tempo und Rekorde; danach geht es dort weiter, wo du warst. Mit festem Rhythmus fragt Track. spätestens nach so vielen Wochen.</p>' +
+      secHTML('Rhythmus in Wochen') + '<div class="card es-start">' + chips('dlr', [[4, '4'], [5, '5'], [6, '6'], [8, '8'], [0, 'Nach Bedarf']], r, 'Rhythmus in Wochen') + '</div>' +
+      secHTML('Weniger') + '<div class="card es-start">' + chips('dla', [['s', 'Sätze'], ['g', 'Gewicht'], ['b', 'Beides']], dlArt(), 'Weniger') + '<p class="note">' + gross(DL_WAS[dlArt()]) + '.</p></div>' +
+      '<ul class="entries">' + actRow('data-h="dlblatt" aria-haspopup="dialog"', a ? 'Läuft bis ' + DF_ROW.format(parseKey(a.bis)) : 'Jetzt starten') + '</ul>';
   }
   /* Nie vorschlagen (P3): in der Reihenfolge, in der er sie ausgeschlossen hat; ein Tipp nimmt zurück (die letzte führt zurück zur Ausstattung) */
   if (k === 'gnie') { const l = E.nie || [];
@@ -9539,6 +9727,10 @@ function einstAct(t) {
   else if (a === 'res') kdoc.patch({ res: an ? null : 0 });
   else if (a === 'pl') setE({ pl: an ? null : 0 });   // P5: gilt ab dem nächsten Training (wie die Empfehlung selbst)
   else if (a === 'tf') setE({ tf: an ? 1 : null });
+  /* P6 leichte Woche: dlr 0 heißt ausdrücklich „nach Bedarf“ (sonst setzt der Plan-Generator einmal 6), Art „weniger Sätze“ = nichts gespeichert */
+  else if (a === 'dlv') { setE({ dlv: an ? null : 0 }); renderTraining(); }
+  else if (a === 'dlr' || a === 'dla') { setE(a === 'dlr' ? { dlr: +v } : { dla: v === 's' ? null : v }); paintE(); renderTraining(); return; }
+  else if (a === 'dlblatt') return openDl();
   else if (a === 'ber') {
     const weg = Object.assign({}, E.weg); if (an) delete weg[v]; else weg[v] = 1;
     if (Object.keys(weg).length >= BER.length) return;
@@ -11872,17 +12064,17 @@ const svKm = m => svR(m / 1000, 2), svMin = s => svR(s / 60, 1);
 function svEinheit(d) {
   const m = (K.meta || {})[d], u = (K.uhr || {})[d], dur = m && m.dur >= 60 ? m.dur : u ? u.s : 0;
   return [d, (m && (planName(m.plan) || m.n)) || 'Training', dur ? Math.round(dur / 60) : null, u && u.hr ? u.hr : null,
-    kDay(d).map(x => [K.ex[x.id].n + (K.ex[x.id].bw ? ' (Körpergewicht +)' : ''), x.sets.map(s => kgn(s[0]) + '×' + s[1]).join(' ')])];
+    kDay(d).map(x => [K.ex[x.id].n + (K.ex[x.id].bw ? ' (Körpergewicht +)' : ''), x.sets.map(s => kgn(s[0]) + '×' + s[1]).join(' ')])].concat(m && m.dl ? [1] : []);   // P6: 1 = Einheit einer leichten Woche (nur dann eine sechste Spalte)
 }
 const svGymTage = () => Object.keys(K.log || {}).filter(d => kDay(d).length).sort();
 /* Pläne (v248, sein Wort 9.12.: „Gym-Pläne dazu“): je Einheit des Plans in seiner Reihenfolge die Übungen mit Sätzen, Bereich der Wiederholungen, Drop- und Supersatz
    und, solange die Empfehlung an ist, die Vorgabe fürs nächste Mal (dieselbe wie im Training, liveSets) */
 function svPlaene() {
   const plans = kPlans(); if (!plans.length) return null;
-  const r = planRunde(plans), an = empAn();
+  const r = planRunde(plans), an = empAn(), dl = dlAm(todayKey()) ? dlArt() : '';   // P6: in der leichten Woche die Vorgabe der Woche (weniger Sätze, ohne Dropsatz)
   return { name: K.pn || 'Plan', naechste_einheit: r.next >= 0 && plans[r.next] ? plans[r.next].n : 'Runde geschafft', einheiten: plans.map(pl => ({ name: pl.n,
     uebungen: pl.items.map(it => Object.assign({ name: K.ex[it.id].n + (K.ex[it.id].bw ? ' (Körpergewicht +)' : ''), saetze: it.sets, wdh: exVon(it.id) + '–' + exBis(it.id) }, it.dr ? { dropsatz: true } : {}, it.su ? { supersatz_mit_naechster: true } : {},
-      an && kHist(it.id).length ? { naechstes_mal: liveSets(it.id, it.sets, it.dr, false).map(x => (x.w || '0') + '×' + x.r).join(' ') } : {})) })) };
+      an && kHist(it.id).length ? { naechstes_mal: liveSets(it.id, dl ? dlZahl(it.sets, dl) : it.sets, dl ? 0 : it.dr, false, dl).map(x => (x.w || '0') + '×' + x.r).join(' ') } : {})) })) };
 }
 /* Kraft seit Beginn wie in der Ebene (v272): gesamt und je Übung in Prozent; null ohne Wert */
 function svKraft() {
@@ -11892,7 +12084,10 @@ function svKraft() {
     prozent: svR(g.p * 100, 1), spalten: ['uebung', 'prozent', 'seit'], uebungen: l };
 }
 function svGym() {
-  return { v: 1, was: 'Gym-Einheiten von Anfang an, je Einheit eine Zeile; plaene: seine Einheiten mit Übungen und der Vorgabe fürs nächste Mal', spalten: ['tag', 'einheit', 'minuten', 'puls', 'uebungen [name, saetze kg×wdh]'], einheiten: svGymTage().map(svEinheit), plaene: svPlaene(),
+  const ein = svGymTage().map(svEinheit), dlv = dlVorschlag(), dla = dlGewesen().pop(), tk = todayKey();
+  return { v: 1, was: 'Gym-Einheiten von Anfang an, je Einheit eine Zeile; plaene: seine Einheiten mit Übungen und der Vorgabe fürs nächste Mal', spalten: ['tag', 'einheit', 'minuten', 'puls', 'uebungen [name, saetze kg×wdh]'].concat(ein.some(z => z.length > 5) ? ['leichte_woche (1, sonst fehlt)'] : []), einheiten: ein, plaene: svPlaene(),
+    /* P6: die letzte leichte Woche (aktiv: heute darin) und ein Vorschlag mit Gründen, nur wenn es sie gibt; ihre Einheiten zählen nicht für Kraft und Empfehlung */
+    entlastung: dla || dlv ? Object.assign(dla ? { aktiv: dla.von <= tk && tk <= dla.bis, von: dla.von, bis: dla.bis } : { aktiv: false }, dlv ? { vorschlag: dlv.text } : {}) : undefined,
     kraft: svKraft(),
     /* P3: was es im Studio gibt und was nie vorgeschlagen wird, nur wenn er es eingestellt hat (sonst bleibt der Text gleich und nichts wird neu hochgeladen) */
     ausstattung: E.ger ? GER_WAHL.filter(q => gerAn(q[0])).map(q => q[1]).concat(['Körpergewicht']) : undefined,

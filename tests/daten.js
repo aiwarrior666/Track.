@@ -41,7 +41,7 @@ function beispiel() {
   [1, 4, 8, 12, 17, 22, 28, 35].forEach((i, j) => { T.runs['c' + j] = { d: tag(i), m: 5000 + j * 300, s: 1620 + j * 110, hr: 152 - j, k: 'out' }; });
 
   /* e5 aus dem Katalog angelegt (c, Schritt des Katalogs), e6 mit ausdrücklich „Sonstige“ (g 'sonst'; der Name allein ergäbe Rücken), beide erst in den letzten Wochen dabei (P1).
-     Progression (P5): e6 zuletzt vor 18 Tagen (Wiedereinstieg: im Training 10 % leichter, Warum „18 Tage Pause …“), e4 seit 10 Einheiten gleich (Blatt der Übung: „Steht seit 10 Einheiten“) */
+     Progression (P5): e6 zuletzt vor 18 Tagen (Wiedereinstieg: im Training 10 % leichter, Warum „18 Tage Pause …“), e4 seit 10 Einheiten gleich (Blatt der Übung: „Steht seit 7 Einheiten“, gezählt ab der leichten Woche vor 70 Tagen) */
   const K = { ex: { e1: { n: 'Bankdrücken' }, e2: { n: 'Kniebeuge' }, e3: { n: 'Klimmzüge' }, e4: { n: 'Schulterdrücken' }, e5: { n: 'Seitheben Kurzhantel', c: 'seitheben_kh', st: 2 }, e6: { n: 'Face Pulls', g: 'sonst' } }, log: {},
     plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }, { id: 'e3', sets: 3 }, { id: 'e4', sets: 3 }, { id: 'e5', sets: 3 }, { id: 'e6', sets: 2 }] }, p2: { n: 'Beine', items: [{ id: 'e2', sets: 4 }] },
       /* im Archiv (P4): steht weder im Plan noch auf der Gym-Seite, nur im Blatt „Plan“ unter „Archiv 1“ */
@@ -54,6 +54,12 @@ function beispiel() {
   }
   /* Dropsatz je Tag (N1): Am ältesten Oberkörper-Tag war der leichtere dritte Satz Bankdrücken ein Dropsatz, festgeschrieben am Tag (meta.dr; der Plan hat heute keinen) */
   K.meta[tag(2 + 20 * 4)].dr = ['e1'];
+  /* Leichte Woche (P6) vor gut zwei Monaten: die Einheiten vor 66 und 70 Tagen mit halb so vielen Sätzen und 3 Wdh weniger (meta.dl), dazu die Woche in K.dl;
+     weit genug zurück, dass Stillstand (P5, zählt ab ihrem Start neu) und Pausen-Regel der Beispiele bleiben */
+  [16, 17].forEach(j => { const k = tag(2 + j * 4), day = K.log[k];
+    for (const id in day) { const l = day[id]; day[id] = l.slice(0, Math.max(1, Math.round(l.length / 2))).map(q => [l[0][0], Math.max(1, q[1] - 3)]); }
+    K.meta[k].dl = 1; });
+  K.dl = { [tag(70)]: tag(64) };
   /* Aufgaben und Notizen: drei für heute (eine abgehakt, eine von gestern liegen geblieben), zwei demnächst, eine ohne Datum, 14 früher erledigte; sieben kurze Notizen */
   const jetzt = Date.now(), vor = n => jetzt - n * 864e5;
   const N = { folders: {}, tasks: {
