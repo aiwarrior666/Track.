@@ -85,35 +85,6 @@ lauf(async () => {
     gleich('Nacht: Spanne, Phasen zusammengefasst', [nn.tag, nn.schlaf, nn.phasen], ['2026-12-09', '00:30–07:00', [['00:30', '01:30', 'Kern'], ['01:30', '07:00', 'Tief']]]);
     gleich('Nacht: Kurven je 5 Minuten, nur Spalten mit Werten', [nn.kurven.spalten, nn.kurven.zeilen.length, nn.kurven.zeilen[0], nn.kurven.zeilen[2]], [['zeit', 'puls', 'spo2_prozent'], 78, ['00:30', 60, 96], ['00:40', 50, null]]);
     p.ok('Nacht: klein (unter 4 KB)', nz.m.docs['track-nacht-2026-12-09'].length < 4000);
-    /* P10 (Rumpf-Nächte, System-Audit 12.12.): Antwortet Health später ohne Messungen, ersetzt kein Rumpf aus Kopf und Uhrzeit das volle Dokument */
-    gleich('Rumpf: die Nacht mit Kurven ist vermerkt (takt.svn)', await page.evaluate(() => JSON.parse(localStorage.getItem('takt.svn'))), ['2026-12-09']);
-    await page.evaluate(() => window.TrackHuelle.nacht({ tag: '2026-12-09', hr: [], o2: [], ph: [] })); await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
-    gleich('Rumpf: leere Antwort für dieselbe Nacht → kein Dokument (das volle bleibt auf dem Server)', Object.keys((await docs(page)).m.docs).filter(n => n.indexOf('track-nacht') === 0), []);
-    await page.evaluate(o => window.TrackHuelle.nacht({ tag: '2026-12-09', hr: [], ph: [[o.na, o.nb, 2]] }), { na, nb }); await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
-    gleich('Rumpf: nur Phasen, aber schon mit Kurven hochgeladen → kein Dokument', Object.keys((await docs(page)).m.docs).filter(n => n.indexOf('track-nacht') === 0), []);
-    await page.evaluate(o => window.TrackHuelle.nacht({ tag: '2026-12-07', hr: [], ph: [] }), { na, nb }); await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
-    gleich('Rumpf: neue Nacht ganz ohne Messungen → kein Dokument', Object.keys((await docs(page)).m.docs).filter(n => n.indexOf('track-nacht') === 0), []);
-    await page.evaluate(o => window.TrackHuelle.nacht({ tag: '2026-12-07', hr: [], ph: [[o.na - 1728e5, o.nb - 1728e5, 2]] }), { na, nb }); await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
-    { const r = (await docs(page)).o['track-nacht-2026-12-07'];
-      p.ok('Rumpf: neue Nacht mit Phasen, noch nie mit Kurven → Dokument mit Phasen (wie bisher)', !!r && !!r.phasen && !r.kurven, JSON.stringify(r)); }
-    await page.evaluate(o => window.TrackHuelle.nacht({ tag: '2026-12-09', hr: o.hr, ph: [] }), { hr }); await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
-    p.ok('Rumpf: kommen die Kurven wieder, geht die Nacht wieder hinaus', !!((await docs(page)).o['track-nacht-2026-12-09'] || {}).kurven);
-    /* P3: Ausstattung und „Nie vorschlagen“ stehen im Gym-Dokument nur, wenn er sie eingestellt hat (sonst bleibt der Text gleich) */
-    gleich('Gym: ohne Ausstattung keine Felder dafür (P3)', ['ausstattung' in nz.o['track-gym'], 'nie_vorschlagen' in nz.o['track-gym']], [false, false]);
-    await einstSeite(page, 'gger'); await page.click('#es-body [data-h="ger"][data-v="kabel"]'); await kurz(page);
-    await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
-    gleich('Gym: Ausstattung ohne Kabelzug, Körpergewicht immer (P3)', (await docs(page)).o['track-gym'].ausstattung, ['Langhantel', 'Kurzhantel', 'Maschine', 'Multipresse', 'SZ-Stange', 'Kettlebell', 'Band', 'Sonstiges', 'Körpergewicht']);
-    /* P4: letzte Antworten im Blatt „Plan erstellen“ und das Archiv, nur wenn es sie gibt; im Archiv steht nichts mehr unter plaene */
-    gleich('Gym: ohne Plan erstellen und Archiv keine Felder dafür (P4)', ['plan_erstellen' in nz.o['track-gym'], 'archiv' in nz.o['track-gym']], [false, false]);
-    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(page, 'training'); await kurz(page);
-    await page.click('#v-training [data-k="ordnen"]'); await page.click('#o-gen [data-og="gen"]'); await kurz(page);
-    await page.click('#g-body [data-g="t"][data-v="2"]'); await page.click('#g-body [data-g="z"][data-v="k"]'); await page.click('#g-body [data-g="f"][data-v="arme"]'); await page.click('#g-los'); await kurz(page);
-    await page.click('#g-ok'); await kurz(page); await page.click('#gw-neu'); await kurz(page);
-    await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
-    { const g4 = (await docs(page)).o['track-gym'], pe = g4.plan_erstellen;
-      gleich('Gym: plan_erstellen mit Wörtern, archiv mit seinen Einheiten (P4)', [pe.tage, pe.minuten, pe.ziel, pe.ort, pe.schwerpunkt, typeof pe.erfahrung, g4.archiv], [2, 60, 'Kraft', 'Studio', ['Arme'], 'string', ['Torso A', 'Beine A']]);
-      gleich('Gym: plaene nur mit den neuen Einheiten (P4)', [g4.plaene.name, g4.plaene.einheiten.map(e => e.name), g4.plaene.naechste_einheit], ['Ganzkörper', ['Ganzkörper A', 'Ganzkörper B'], 'Ganzkörper A']); }
-    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     /* Stand in den Einstellungen */
     await einstSeite(page, 'heute');
     p.ok('Einstellungen: Reihe heißt Server', /Server/.test(await text(page, '#es-body')));

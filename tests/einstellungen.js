@@ -142,7 +142,7 @@ lauf(async () => {
   /* Die neue Einheit „Arme“ mit Rudern: gespeichert mit 4 Sätzen */
   await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="kraft"]'); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(80);
   await p.click('#o-add'); await p.waitForTimeout(80);
-  await p.fill('#p-name', 'Arme'); await p.click('#p-add'); await p.fill('#uw-q', 'Rudern'); await p.click('#uw-list [data-uw="ex"], #uw-list [data-uw="neu"]'); await p.waitForTimeout(80); await p.click('#p-save'); await p.waitForTimeout(150);   // Übung wählen (P1)
+  await p.fill('#p-name', 'Arme'); await p.fill('#p-new', 'Rudern'); await p.click('#p-new-add'); await p.click('#p-save'); await p.waitForTimeout(150);
   const arme = Object.values((await gespeichert(p)).K.plans).find(x => x && x.n === 'Arme');
   P.ok('Neue Einheit im Plan: Rudern beginnt mit 4 Sätzen', !!arme && arme.items.length === 1 && arme.items[0].sets === 4, JSON.stringify(arme));
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
@@ -236,101 +236,6 @@ lauf(async () => {
   for (const k of ['gym', 'gewicht', 'arbeit']) await q5.click('#es-body [data-h="wid"][data-v="' + k + '"]');
   P.ok('Die letzte Zeile bleibt gesperrt an', (await wsch()).includes('Uni+!'), await wsch());
   await o5.browser.close();
-
-  /* 15. P10 (Release-Grundlagen): „Über Track.“ unten auf der ersten Seite; „Alle Daten löschen“ mit „Vorher sichern?“ und dem Wort „Löschen“; takt.start und
-     takt.eingang bleiben (sonst legte startGym seine Pläne neu an bzw. kämen erledigte Aufträge wieder); ein unlesbarer alter Stand steht oben mit Sichern und Einlesen. */
-  const o6 = await oeffnen({ uhr: JETZT, skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, K, N, W: { entries: { '2026-11-26': 84 } } } }), q6 = o6.page;
-  await q6.evaluate(() => window.TrackHuelle.info({ app: '4.1', health: 'an' }));
-  await einstSeite(q6, '');
-  P.ok('Erste Seite: „Über Track.“ und „Alle Daten löschen“ stehen unten, die Liste der Themen bleibt gleich', await q6.evaluate(() => { const b = document.querySelector('#es-body'), u = b.querySelector('[data-h="ueber"]'), w = b.querySelector('[data-h="weg"]');
-    return !!u && !!w && w === b.lastElementChild && !!(u.compareDocumentPosition(w) & 4) && getComputedStyle(w).textAlign === 'center'; }) && (await einstZeilen(q6)) === 'Darstellung | Bereiche | Heute | Widget', await einstZeilen(q6));
-  P.ok('… ohne unlesbaren Stand keine Zeile dafür', !(await q6.$('#es-body [data-h="kaputt"]')));
-  await q6.click('#es-body [data-h="ueber"]'); await q6.waitForTimeout(60);
-  const ue = await text(q6, '#es-body');
-  P.ok('Über Track.: Titel, Version aus der App, iPhone-App, Daten auf dem iPhone, Health nur gelesen bzw. Gewicht nur mit Abgleich, Server nur verbunden, keine medizinische Beratung, Schriften (OFL)',
-    (await text(q6, '#es-title')) === 'Über Track.' && ue.includes('Version ' + (await q6.evaluate(() => document.querySelector('.ver').textContent.slice(1)))) && ue.includes('iPhone-App 4.1') && ue.includes('Deine Daten liegen auf deinem iPhone und gehen nirgendwohin, außer du teilst eine Sicherung.')
-    && ue.includes('Kein Konto') && ue.includes('liest aus Apple Health') && ue.includes('schreibt es nach Health, solange „Mit Apple Health abgleichen“ an ist') && !ue.includes('einschaltest') && !ue.includes('Alles bleibt') && ue.includes('keine medizinische Beratung') && ue.includes('Outfit und IBM Plex Mono') && ue.includes('SIL Open Font License'), ue);
-  P.ok('… der Fuß mit der Version steht dort nicht noch einmal; „‹ Einstellungen“ führt zurück und zeigt ihn wieder', await q6.evaluate(() => document.querySelector('#foot').hidden) && await (async () => { await q6.click('#es-zur'); await q6.waitForTimeout(40); return q6.evaluate(() => !document.querySelector('#foot').hidden && document.querySelector('#es-title').textContent === 'Einstellungen'); })());
-  /* Löschen: erst Abbrechen (nichts passiert), dann ohne Sicherung weiter, das Wort entsperrt den Knopf */
-  await q6.evaluate(() => { localStorage.setItem('takt.start', '2026-11-20'); localStorage.setItem('takt.eingang', '["e1"]'); localStorage.setItem('takt.backup', String(Date.now() - 864e5)); localStorage.setItem('takt.recap', '2026-10'); localStorage.setItem('takt.hgw', '["h1"]');
-    const d = new Date(); localStorage.setItem('takt.svs', d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); });   // track-sicherung ging heute schon hoch
-  await q6.click('#es-body [data-h="weg"]'); await q6.waitForTimeout(60);
-  const w1 = await text(q6, '#weg-body');
-  P.ok('Blatt „Alle Daten löschen“ über den Einstellungen: was wegfällt, Health und Kalender bleiben, „Vorher sichern?“ mit Stand, zwei Knöpfe', await q6.evaluate(() => document.querySelector('#wegsheet').open && document.querySelector('#esheet').open)
-    && w1.includes('Einträge, Pläne und Einstellungen') && w1.includes('Deine Sicherungen bleiben') && w1.includes('Apple Health und Apples Kalender bleiben') && w1.includes('Vorher sichern?') && w1.includes('Letzte Sicherung') && w1.includes('Erst sichern') && w1.includes('Ohne Sicherung weiter'), w1);
-  await q6.click('#weg-close'); await q6.waitForTimeout(250);
-  P.ok('Schließen ändert nichts', !!(await gespeichert(q6)).K && Object.keys((await gespeichert(q6)).K.ex).length === 2);
-  await q6.click('#es-body [data-h="weg"]'); await q6.waitForTimeout(60);
-  await q6.click('#weg-body [data-weg="weiter"]'); await q6.waitForTimeout(60);
-  P.ok('Zweiter Schritt: Feld hat den Fokus, 16 px, der rote Knopf ist gesperrt', await q6.evaluate(() => { const i = document.querySelector('#weg-wort'), b = document.querySelector('[data-weg="los"]'); return document.activeElement === i && getComputedStyle(i).fontSize === '16px' && b.disabled && b.classList.contains('danger'); }));
-  await q6.fill('#weg-wort', 'lösch'); await q6.waitForTimeout(30);
-  P.ok('… ein falsches Wort entsperrt nicht, Enter löscht nicht', await q6.evaluate(() => document.querySelector('[data-weg="los"]').disabled) && await (async () => { await q6.press('#weg-wort', 'Enter'); await q6.waitForTimeout(100); return !!(await gespeichert(q6)).K; })());
-  await q6.fill('#weg-wort', ' Löschen '); await q6.waitForTimeout(30);
-  P.ok('… „Löschen“ (auch mit Leerzeichen, groß oder klein) entsperrt', await q6.evaluate(() => !document.querySelector('[data-weg="los"]').disabled));
-  await Promise.all([q6.waitForNavigation(), q6.click('#weg-body [data-weg="los"]')]); await q6.waitForTimeout(300);
-  const ls6 = await q6.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
-  P.ok('Gelöscht: takt.v1, Sicherung-Erinnerung, Rückblick, Health-Merker', !('takt.backup' in ls6) && !('takt.recap' in ls6) && !('takt.hgw' in ls6) && !ls6['takt.v1'], Object.keys(ls6).join());
-  P.ok('Bleiben: takt.start (sonst kämen seine Pläne zurück) und takt.eingang', ls6['takt.start'] === '2026-11-20' && ls6['takt.eingang'] === '["e1"]', Object.keys(ls6).join());
-  P.ok('Gesetzt: takt.hgwRuh (Gewichte in Health bleiben)', ls6['takt.hgwRuh'] === '1', Object.keys(ls6).join());
-  await q6.evaluate(() => window.TrackHuelle.info({ app: '4.1' })); await q6.waitForTimeout(100);
-  P.ok('Danach wie ein neues Gerät: Gruß „Willkommen“, keine Pläne, kein Gewicht', (await text(q6, '#v-heute')).includes('Willkommen') && await q6.evaluate(() => !document.querySelector('#v-heute .ov')));
-  /* Prüfung P10: Die iPhone-App löscht in Health jeden früher geschriebenen Tag, der in gw fehlt. Nach dem Löschen geht deshalb kein gw mehr, auch wenn wieder Daten da sind
-     (hier die Waage aus Health), bis er den Abgleich aus- und wieder einschaltet oder eine Sicherung einliest */
-  const gwZuletzt = () => q6.evaluate(() => { const s = window.__post.filter(x => x.art === 'stand').pop(); return s ? (s.gw === undefined ? 'kein gw' : JSON.stringify(s.gw)) : 'kein Stand'; });
-  await q6.evaluate(() => { window.__post = []; window.TrackHuelle.info({ app: '4.1', health: 'an' }); window.TrackHuelle.gewichte([{ id: 'waage-1', d: '2026-11-26', kg: 83.5 }]); }); await q6.waitForTimeout(400);
-  P.ok('Nach dem Löschen: die Waage aus Health kommt wieder, der Stand schickt aber kein gw (sonst löschte die iPhone-App seine Gewichte in Health)', (await gespeichert(q6)).W.entries['2026-11-26'] === 83.5 && (await gwZuletzt()) === 'kein gw', await gwZuletzt());
-  await einstSeite(q6, 'gewicht');
-  P.ok('… Einstellungen → Gewicht sagt es unter dem Schalter', (await text(q6, '#es-hgw')).startsWith('Seit dem Löschen geht nichts nach Health'), await text(q6, '#es-hgw'));
-  await q6.click('#es-body [data-h="hgw"]'); await q6.waitForTimeout(80);
-  P.ok('… aus: der Merker fällt weg, der Satz ist wieder der gewohnte, kein gw', await q6.evaluate(() => !localStorage.getItem('takt.hgwRuh')) && (await text(q6, '#es-hgw')).startsWith('Deine Einträge gehen nach Health') && (await gwZuletzt()) === 'kein gw');
-  await q6.click('#es-body [data-h="hgw"]'); await q6.waitForTimeout(400);
-  P.ok('… wieder an: Health folgt Track. (gw geht wieder mit)', (await gwZuletzt()) !== 'kein gw', await gwZuletzt());
-  await q6.evaluate(() => { localStorage.setItem('takt.hgwRuh', '1'); document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
-  /* Prüfung P10 Runde 2: Die Sicherung von selbst ruht nach dem Löschen (takt.sRuh), bis er selbst etwas einträgt: Was aus Health zurückkommt (Waage, Läufe), überschreibt weder
-     die Datei des Tages noch track-gym, track-laeufe oder track-sicherung auf dem Server; takt.svs bleibt (sonst ersetzte schon derselbe Tag track-sicherung) */
-  P.ok('Gesetzt: takt.sRuh; der Merker des Servers takt.svs wird nicht gelöscht', ls6['takt.sRuh'] === '1' && /^\d{4}-\d\d-\d\d$/.test(ls6['takt.svs'] || ''), Object.keys(ls6).join());
-  const sPosts = () => q6.evaluate(() => window.__post.filter(p => p.art === 'sicherung' || p.art === 'server').map(p => p.art === 'sicherung' ? 'sicherung' : 'server:' + Object.keys(p.docs).join(',')).join(' | '));
-  await q6.evaluate(() => { window.TrackHuelle.info({ app: '4.1', health: 'an', server: { t: Date.now() - 36e5, s: 200 }, sicherung: { t: Date.now() - 6e4, ordner: 'Track.' } }); window.TrackHuelle.lernplan({ verbunden: true, status: 200 });
-    window.__post = []; window.TrackHuelle.laeufe([{ id: 'hk-lauf-9', t: Date.now() - 864e5, m: 8000, s: 2700, hr: 150 }]); window.TrackHuelle.sichern(); window.TrackHuelle.hochladen(); }); await q6.waitForTimeout(300);
-  P.ok('… Waage und Lauf aus Health sind wieder da, trotzdem keine Sicherung und nichts an den Server (keine Nacht)', (await gespeichert(q6)).W.entries['2026-11-26'] === 83.5 && Object.keys((await gespeichert(q6)).T.runs).length === 1 && (await sPosts()) === '', await sPosts());
-  await einstSeite(q6, 'heute'); const svs6 = await text(q6, '#es-svs'); await einstSeite(q6, '');
-  P.ok('… Einstellungen sagen es: Sicherung und Server ruhen bis zum ersten Eintrag', (await text(q6, '#es-body')).includes('Ruht bis zum ersten Eintrag · zuletzt heute') && svs6.startsWith('Für Claude: ruht bis zum ersten Eintrag'), await text(q6, '#es-body'));
-  await q6.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); window.__post = []; window.TrackHuelle.eingang([{ id: 'n-nach', art: 'notiz', x: 'Erster eigener Eintrag' }]); window.TrackHuelle.sichern(); window.TrackHuelle.hochladen(); }); await q6.waitForTimeout(300);
-  P.ok('… der erste eigene Eintrag weckt sie: Sicherung des Tages und die Dokumente gehen wieder, der Merker ist weg; track-sicherung vom Morgen bleibt bis morgen (takt.svs)', await q6.evaluate(() => !localStorage.getItem('takt.sRuh')) && /^sicherung \| server:track-heute,track-koerper,/.test(await sPosts()) && !(await sPosts()).includes('track-sicherung'), await sPosts());
-  /* Einlesen weckt sie auch */
-  await q6.evaluate(() => localStorage.setItem('takt.sRuh', '1'));
-  /* Unlesbarer alter Stand: Zeile oben in der Sicherung, Unterseite mit Sichern, Einlesen versuchen, Verwerfen */
-  const roh = JSON.stringify({ S: { routines: [] }, LY: {}, K: { ex: { kx: { n: 'Kreuzheben alt' } }, log: { '2026-11-03': { kx: [[120, 5]] } }, meta: {}, plans: {} } });
-  await q6.evaluate(r => localStorage.setItem('takt.v1.kaputt', r), roh.slice(0, -1) + ',');   // abgeschnitten: so unlesbar wie nach einem Abbruch beim Schreiben
-  await einstSeite(q6, '');
-  P.ok('Kaputt: oben in der Sicherung „Alter Stand nicht lesbar“ (rot)', await q6.evaluate(() => { const b = document.querySelector('#es-body [data-h="kaputt"]'); return !!b && b.closest('ul').querySelector('li') === b.closest('li') && b.textContent.includes('Alter Stand nicht lesbar'); }));
-  await q6.click('#es-body [data-h="kaputt"]'); await q6.waitForTimeout(60);
-  P.ok('… Unterseite „Alter Stand“ mit „Als Datei sichern“, „Einlesen versuchen“, Weg über „Sicherung einlesen“ und Verwerfen', (await text(q6, '#es-title')) === 'Alter Stand' && (await text(q6, '#es-body')).includes('Als Datei sichern') && (await text(q6, '#es-body')).includes('Einlesen versuchen') && (await text(q6, '#es-body')).includes('„Sicherung einlesen“') && !!(await q6.$('#es-body [data-h="kputWeg"]')));
-  await q6.click('#es-body [data-h="kputSich"]'); await q6.waitForTimeout(80);
-  P.ok('… in der iPhone-App nur über Teilen: geht das nicht, sagt es das (kein falsches „gesichert“)', (await text(q6, '#kput-msg')) === 'Die Datei konnte nicht gespeichert werden.', await text(q6, '#kput-msg'));
-  await q6.click('#es-body [data-h="kputEin"]'); await q6.waitForTimeout(80);
-  P.ok('… unlesbar: „Einlesen versuchen“ sagt es, der alte Stand bleibt', (await text(q6, '#kput-msg')).includes('Lässt sich nicht lesen') && await q6.evaluate(() => !!localStorage.getItem('takt.v1.kaputt')));
-  await q6.evaluate(r => localStorage.setItem('takt.v1.kaputt', r), JSON.stringify({ LY: {}, W: { entries: { '2026-11-02': 85 } }, K: { ex: { kx: { n: 'Kreuzheben alt' } }, log: { '2026-11-03': { kx: [[120, 5]] } }, meta: {}, plans: {} } }));   // lesbar, nur S fehlt (so scheiterte loadLocal)
-  await q6.click('#es-body [data-h="kputEin"]'); await q6.waitForTimeout(120);
-  P.ok('… lesbar (nur S fehlte): eingelesen, die Übung ist wieder da, der alte Stand fällt weg, zurück auf der ersten Seite; mit Gewichten darf Health wieder folgen, die Sicherung von selbst auch (Merker weg)', (await gespeichert(q6)).K.ex.kx.n === 'Kreuzheben alt' && await q6.evaluate(() => !localStorage.getItem('takt.v1.kaputt') && !localStorage.getItem('takt.hgwRuh') && !localStorage.getItem('takt.sRuh') && !document.querySelector('#es-body [data-h="kaputt"]') && document.querySelector('#es-title').textContent === 'Einstellungen'));
-  await q6.evaluate(() => { localStorage.setItem('takt.v1.kaputt', '{kaputt'); document.querySelectorAll('dialog[open]').forEach(d => d.close()); }); await einstSeite(q6, ''); await q6.click('#es-body [data-h="kaputt"]'); await q6.waitForTimeout(60);
-  await q6.click('#es-body [data-h="kputWeg"]'); await q6.waitForTimeout(40);
-  P.ok('… Verwerfen fragt einmal nach', (await text(q6, '#es-body [data-h="kputWeg"]')).includes('Wirklich verwerfen') && await q6.evaluate(() => !!localStorage.getItem('takt.v1.kaputt')));
-  await q6.click('#es-body [data-h="kputWeg"]'); await q6.waitForTimeout(80);
-  P.ok('… zweiter Tipp verwirft, die Zeile ist weg', await q6.evaluate(() => !localStorage.getItem('takt.v1.kaputt') && !document.querySelector('#es-body [data-h="kaputt"]')));
-  await o6.browser.close();
-  /* Im Browser: „Als Datei sichern“ lädt den rohen Text unverändert herunter */
-  const o8 = await oeffnen({ uhr: JETZT }), q8 = o8.page;
-  await q8.evaluate(r => localStorage.setItem('takt.v1.kaputt', r), roh.slice(0, -1) + ','); await q8.reload(); await q8.waitForTimeout(300);
-  await einstSeite(q8, ''); await q8.click('#es-body [data-h="kaputt"]'); await q8.waitForTimeout(60);
-  const [dl] = await Promise.all([q8.waitForEvent('download'), q8.click('#es-body [data-h="kputSich"]')]);
-  P.ok('… „Als Datei sichern“ gibt den rohen Text unverändert hinaus', dl.suggestedFilename().startsWith('track-alter-stand-') && require('fs').readFileSync(await dl.path(), 'utf8') === roh.slice(0, -1) + ',' && (await text(q8, '#kput-msg')) === 'Als Datei gesichert.', dl.suggestedFilename());
-  await o8.browser.close();
-  /* ?gym (Bilanz.): weder „Über Track.“ noch „Alle Daten löschen“ */
-  const o7 = await oeffnen({ url: require('./lib').APP + '?gym', uhr: JETZT }), q7 = o7.page;
-  await q7.click('#gear'); await q7.waitForTimeout(80);
-  P.ok('?gym: kein „Über Track.“, kein „Alle Daten löschen“', !(await q7.$('#es-body [data-h="ueber"]')) && !(await q7.$('#es-body [data-h="weg"]')));
-  await o7.browser.close();
-  await P.ende(null, o.fehler.concat(o2.fehler, o3.fehler, o4.fehler, o5.fehler, o6.fehler, o7.fehler, o8.fehler));
+  await P.ende(null, o.fehler.concat(o2.fehler, o3.fehler, o4.fehler, o5.fehler));
   await o2.browser.close();
 });

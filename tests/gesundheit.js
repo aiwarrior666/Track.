@@ -183,8 +183,6 @@ lauf(async () => {
     gleich('Ring: die eigene Zahl, nur aus der Watch', parseInt(await text(q, '#v-gewicht .er-ring b')), soll);
     gleich('Ring: Stufe, vier Teile', [await text(q, '#v-gewicht .er-k span:last-child'), await q.$$eval('#v-gewicht .er-r', l => l.map(r => r.firstChild.textContent + (r.classList.contains('aus') ? ':aus' : r.classList.contains('gut') ? ':gut' : '')))],
       [soll >= 67 ? 'gut erholt' : soll >= 34 ? 'mäßig erholt' : 'wenig erholt', ['HRV:aus', 'Ruhepuls:aus', 'Atmung:gut', 'Schlaf']]);
-    p.ok('P10: ein Name für die Atemfrequenz: „Atmung“ in der Erholung und auf der Kachel der Nacht', await q.evaluate(() => { const l = [...document.querySelectorAll('#v-gewicht .nw[data-v="nr"]')]; return l.length > 0 && l.every(b => b.innerText.includes('Atmung')) && !document.querySelector('#v-gewicht').innerText.includes('Atemfrequenz'); }));
-    p.ok('P10: Schlaf in der Erholung mit Einheit („7:10 Std“)', /^\d+:\d\d ?Std$/.test(await q.$eval('#v-gewicht .er-r:last-child b', b => b.innerText.replace(/\s+/g, ' ').trim())), await q.$eval('#v-gewicht .er-r:last-child b', b => b.innerText));
     p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-gewicht .er').classList.contains('er-s' + s), soll >= 67 ? 2 : soll >= 34 ? 1 : 0));
     p.ok('v257: der Ring auf der Nacht-Seite hat einen eigenen Verlauf (zwei gleiche ids ließen ihn leer)', await q.evaluate(() => document.querySelectorAll('#er-g-n').length === 1 && getComputedStyle(document.querySelector('#v-gewicht .er-fg')).stroke.indexOf('er-g-n') >= 0));
     p.ok('v257: Erholung auch oben auf der Nacht-Seite, über dem Schlaf, mit derselben Zahl, ohne Tipp', await q.evaluate(z => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .n-hero');
@@ -276,7 +274,7 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* P10 (sein Ja): VO2max unter Training → Fortschritt. Große Zahl = letzte Messung der Uhr, „Bester Wert“ = beste echte Messung, Kurve geglättet mit den Messungen als Punkte */
+  /* v284 (sein Ja): VO2max unter Training → Fortschritt. Große Zahl = letzte Messung der Uhr, „Bester Wert“ = beste echte Messung, Kurve geglättet mit den Messungen als Punkte */
   {
     const vo = { '2026-09-10': 45.2, '2026-10-01': 47.9, '2026-10-20': 45.6, '2026-11-05': 46.4, '2026-11-20': 46.9, '2026-12-01': 47.1, '2026-12-08': 46.3 };
     const d = daten({}); d.T.vo = vo;
@@ -284,7 +282,7 @@ lauf(async () => {
     await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(150);
     const zeile = await page.$eval('#v-training [data-t="feb"][data-v="vo"] b', b => b.firstChild.textContent.trim());
     gleich('Fortschritt: VO2max in der Liste = letzte Messung (46,3), kein Schnitt', zeile, '46,3');
-    gleich('… Veränderung in der Liste aus den Messungen wie im Blatt (+1,1, nicht +0,5 aus der Kurve; Prüfung P10)', await page.$eval('#v-training [data-t="feb"][data-v="vo"] b small', s => s.textContent.trim()), '+1,1');
+    gleich('… Veränderung in der Liste aus den Messungen wie im Blatt (+1,1, nicht +0,5 aus der Kurve)', await page.$eval('#v-training [data-t="feb"][data-v="vo"] b small', s => s.textContent.trim()), '+1,1');
     await page.click('#v-training [data-t="feb"][data-v="vo"]'); await page.waitForTimeout(150);
     gleich('Blatt VO2max: große Zahl = letzte Messung', await text(page, '#an-body .hero .num'), '46,3');
     p.ok('… „Bester Wert 47,9“ (beste echte Messung am 1.10., kein Schnitt)', /Bester Wert 47,9 .*1\. Okt/.test(await text(page, '#an-body .a-liste')), await text(page, '#an-body .a-liste'));

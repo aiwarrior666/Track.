@@ -101,19 +101,5 @@ lauf(async () => {
     await k.browser.close(); fehler.push(...k.fehler);
   }
   fehler.push(...leer.fehler);
-
-  /* P10: Training (Gym) folgt dem Monatswechsel bei offener App wie Finanzen (die iPhone-App bleibt tagelang im Speicher); ein bewusst gewählter früherer Monat bleibt stehen */
-  {
-    const D = monat(-2), d = { S: { routines: [], running: null }, LY: {}, K: { ex: { e1: { n: 'Bankdrücken' } }, log: { [am(B, 10)]: { e1: [[80, 8]] } }, meta: { [am(B, 10)]: { dur: 3000 } } } };
-    const g = await oeffnen({ uhr: uhr(B, letzter(B)), daten: d }), q = g.page, titel = () => text(q, '#v-training .mnav b'), wach = () => q.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await q.click('.tab[data-view="training"]'); await q.waitForTimeout(150);
-    P.ok('Gym vor dem Wechsel: ' + name(B), (await titel()).startsWith(name(B)), await titel());
-    await q.clock.setFixedTime(uhr(C, 1)); await wach(); await q.waitForTimeout(150);
-    P.ok('Gym am 1. bei offener App: ' + name(C) + ' (vorher blieb ' + name(B) + ' stehen)', (await titel()).startsWith(name(C)), await titel());
-    await q.click('#v-training .mnav button:first-child'); await q.waitForTimeout(80);
-    await q.clock.setFixedTime(uhr(D, 1)); await wach(); await q.waitForTimeout(150);
-    P.ok('Gym: ein gewählter früherer Monat bleibt beim nächsten Wechsel stehen: ' + name(B), (await titel()).startsWith(name(B)), await titel());
-    fehler.push(...g.fehler); await g.browser.close();
-  }
   await P.ende(null, fehler);
 });

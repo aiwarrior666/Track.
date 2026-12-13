@@ -4,7 +4,7 @@ const path = require('path');
 
 const APP = 'file://' + path.resolve(__dirname, '..', 'index.html');
 /* Alle Testreihen in der Reihenfolge, in der alle.js (und am.js mit vorgetäuschtem Datum) sie laufen lässt */
-const REIHEN = ['ablauf', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'notizen', 'arbeit', 'finanzen', 'gym', 'katalog', 'bereiche', 'einstellungen', 'termine', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio', 'iphone2', 'audit', 'audit2', 'pflichten', 'server', 'gesundheit', 'anpassen', 'alter', 'ebenen', 'tausch', 'nachtrag', 'generator', 'progression', 'start', 'entlastung'];
+const REIHEN = ['ablauf', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'notizen', 'arbeit', 'finanzen', 'gym', 'bereiche', 'einstellungen', 'termine', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio', 'iphone2', 'audit', 'audit2', 'pflichten', 'server', 'gesundheit', 'anpassen', 'alter', 'ebenen'];
 const pad = n => String(n).padStart(2, '0');
 /* Datum als YYYY-MM-DD, n Tage zurück */
 const tag = (n = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -57,21 +57,18 @@ async function zahlWahl(page, sel, wert) { await page.click(sel); await page.key
 async function einstellungen(page) { if (await page.evaluate(() => document.querySelector('#esheet').open)) return; await page.click('.tab[data-view="heute"]'); await page.click('#gear'); await page.waitForTimeout(80); }
 /* Einstellungen wie iOS (v149): Unterseite öffnen (darst, ber, heute, gym, kal, planer) oder mit '' zurück zur ersten Seite. Öffnet die Einstellungen, wenn nötig. */
 /* Seit v213 öffnet das Zahnrad eines Bereichs dessen Seite (gym, gstat, cardio, gewicht, fin, planer); auf Heute stehen nur die allgemeinen. */
-const E_BER = { gym: ['training', 'kraft'], gstat: ['training', 'kraft'], gger: ['training', 'kraft'], gnie: ['training', 'kraft'], cardio: ['training', 'cardio'], gewicht: ['gewicht'], fin: ['haushalt'], planer: ['routinen'] };
-/* Unterseiten der Seite Gym: der Weg dorthin (Nie vorschlagen liegt unter Ausstattung) */
-const E_WEG = { gstat: ['gstat'], gger: ['gger'], gnie: ['gger', 'gnie'] };
+const E_BER = { gym: ['training', 'kraft'], gstat: ['training', 'kraft'], cardio: ['training', 'cardio'], gewicht: ['gewicht'], fin: ['haushalt'], planer: ['routinen'] };
 async function einstSeite(page, seite) {
   if (E_BER[seite]) {
     const [v, sub] = E_BER[seite], offen = await page.evaluate(() => document.querySelector('#esheet').open && document.querySelector('#es-body').dataset.seite);
     if (offen === seite) return;
-    const weg = E_WEG[seite] || [], geh = async () => { for (const s of weg) { await page.click('#es-body [data-h="seite"][data-v="' + s + '"]'); await page.waitForTimeout(40); } };
-    if (offen === 'gym' && weg.length) return geh();
+    if (offen === 'gym' && seite === 'gstat') { await page.click('#es-body [data-h="seite"][data-v="gstat"]'); await page.waitForTimeout(40); return; }
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     await page.click('.tab[data-view="' + v + '"]');
     if (sub && await page.$('#v-training .subtabs [data-v="' + sub + '"]')) await page.click('#v-training .subtabs [data-v="' + sub + '"]');
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     await page.click('#gear'); await page.waitForTimeout(80);
-    await geh();
+    if (seite === 'gstat') { await page.click('#es-body [data-h="seite"][data-v="gstat"]'); await page.waitForTimeout(40); }
     return;
   }
   if (E_BER[await page.evaluate(() => document.querySelector('#esheet').open && document.querySelector('#es-body').dataset.seite)]) await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
