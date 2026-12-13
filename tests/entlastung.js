@@ -144,6 +144,7 @@ lauf(async () => {
   P.ok('Einstellungen: „Läuft bis …“, rechts auf der Seite Gym „Läuft“', /Läuft bis/.test(await text(p, '#es-body')) && (await p.click('#es-zur'), await p.waitForTimeout(100), /Leichte Woche Läuft/.test(await text(p, '#es-body [data-v="gdl"]'))));
   await kraft(); await p.click('#v-training [data-k="start"][aria-label^="Drücken"]'); await p.waitForTimeout(300);
   const ls = await saetze();
+  P.ok('Kopf des Trainings: „· Leichte Woche“ neben der Uhr', await p.evaluate(() => !document.querySelector('#lv-dl').hidden) && /Leichte Woche/.test(await text(p, '#lsheet .ls-t')));
   P.ok('Training „Weniger Sätze“: 2 × 60 × 6 (4 Sätze halbiert, 4 Wdh in Reserve), Grund dl:s, kein Dropsatz', ls === '60×6 60×6 dl:s,dl:s' && !(await gespeichert(p)).K.live.items[0].dr && (await gespeichert(p)).K.live.dl === 's', ls);
   await p.click('#l-emp'); await p.waitForTimeout(150); const wy = await text(p, '#wy-text'); await p.click('#wy-close'); await p.waitForTimeout(200);
   P.ok('Warum: „Leichte Woche: Gewicht wie zuletzt, rund 4 Wdh in Reserve“, Zeile bleibt reine Zahl', wy === 'Leichte Woche: Gewicht wie zuletzt, rund 4 Wdh in Reserve' && /^Empfehlung 60 kg × 6$/.test(await text(p, '#l-emp')), wy + ' / ' + await text(p, '#l-emp'));
@@ -157,7 +158,7 @@ lauf(async () => {
   s = await gespeichert(p);
   P.ok('Speichern ⇒ meta.dl: 1 an der Einheit von heute', s.K.meta[tag(0)] && s.K.meta[tag(0)].dl === 1, JSON.stringify(s.K.meta[tag(0)]));
   const rs = await text(p, '#rs-body');
-  P.ok('Rückblick: „Leichte Woche“ unter dem Namen, Sätze und Übungen statt Gesamt/besser/Rekorde, keine Farben, kein Pokal', /Leichte Woche/.test(rs) && /2 Sätze/.test(rs) && !/Gesamt|besser|Rekord/.test(rs) && await p.evaluate(() => !document.querySelector('#rs-body .up, #rs-body .down, #rs-body .pokal')), rs);
+  P.ok('Rückblick: „Leichte Woche“ unter dem Namen, Sätze und Übungen statt Gesamt/besser/Rekorde, keine Farben, kein Pokal', /Leichte Woche/.test(rs) && /2 Sätze/.test(rs) && !/Gesamt|besser|Rekord|Erste Einheit/.test(rs) && await p.evaluate(() => !document.querySelector('#rs-body .up, #rs-body .down, #rs-body .pokal')), rs);
   await p.click('#rs-weiter'); await p.waitForTimeout(300);
   s = await gespeichert(p);
   P.ok('Weiter trainieren: das Training bleibt leicht (live.dl, 2 Sätze, kein Dropsatz)', s.K.live && s.K.live.dl === 's' && s.K.live.items[0].sets.length === 2 && !s.K.live.items[0].dr, JSON.stringify(s.K.live && { dl: s.K.live.dl, n: s.K.live.items[0].sets.length }));
@@ -190,7 +191,7 @@ lauf(async () => {
   await zu();
 
   /* 3. Statistik wie ohne die Einheit; 4. Empfehlung danach wie ohne */
-  const seite = async () => { await kraft(); return p.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => f.innerText.replace(/\s+/g, ' ')).join(' | ')); };
+  const seite = async () => { await kraft(); if (tag(1).slice(0, 7) !== tag(0).slice(0, 7)) { await p.click('#v-training .mnav [data-m="prev"]'); await p.waitForTimeout(150); } return p.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => f.innerText.replace(/\s+/g, ' ')).join(' | ')); };
   await neu(statistik(false), { skript: huelle }); const f0 = await seite(); const gs0 = await server(), n0 = nmal(gs0), gk0 = gs0.kraft;
   await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-k="ex"][data-id="a"]'); await p.waitForTimeout(200);
   const x0 = await text(p, '#x-stats .figs'), c0 = await p.evaluate(() => (document.querySelector('#x-stats .chart svg') || {}).outerHTML || '');
@@ -202,9 +203,10 @@ lauf(async () => {
   await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-k="ex"][data-id="a"]'); await p.waitForTimeout(200);
   const x1 = await text(p, '#x-stats .figs'), c1 = await p.evaluate(() => (document.querySelector('#x-stats .chart svg') || {}).outerHTML || '');
   P.ok('Blatt der Übung: Verlauf (Graph) ohne die leichte Einheit, nur die Zahl der Einheiten zählt sie mit', c0 === c1 && x0.replace('9 Einheiten', '') === x1.replace('10 Einheiten', '') && /10 Einheiten/.test(x1), x0 + ' ‖ ' + x1);
+  const nach = await p.evaluate(() => { const c = document.querySelector('#x-recap .card.lastx'); return c ? c.innerText.replace(/\s+/g, ' ') : ''; });
+  for (let i = 0; i < 2 && !(await text(p, '#x-recap')).includes('Leichte Woche') && await p.$('#x-recap .mnav [data-m="prev"]'); i++) { await p.click('#x-recap .mnav [data-m="prev"]'); await p.waitForTimeout(150); }   // Grenztage: die leichte Einheit liegt im Vormonat
   const karte = await p.evaluate(d => { const c = [...document.querySelectorAll('#x-recap .card.lastx')].find(k => k.innerText.indexOf('Leichte Woche') >= 0); return c ? { t: c.innerText.replace(/\s+/g, ' '), farbe: !!c.querySelector('.up, .down, .rek, .pokal') } : null; }, tag(3));
   P.ok('Karte der leichten Einheit: „Leichte Woche“ statt Prozent, keine Farben, kein Pokal', karte && !karte.farbe && !/%/.test(karte.t), JSON.stringify(karte));
-  const nach = await p.evaluate(() => { const c = document.querySelector('#x-recap .card.lastx'); return c ? c.innerText.replace(/\s+/g, ' ') : ''; });
   P.ok('Karte der Einheit danach: Prozent gegen die normale Einheit davor (77,5 × 11, 9, 8 gegen 77,5 × 10, 9, 8)', /\+[\d,]+ %/.test(nach), nach);
   await zu();
 
