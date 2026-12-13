@@ -180,6 +180,13 @@ lauf(async () => {
     P.ok('leichte Woche vor 5 Tagen, normale vor 19: keine Pausen-Regel (Tage zählen ab der leichten Einheit)', !/pause/.test(s['k:g']) && +s.k.split('×')[0].replace(',', '.') >= 80, s.k + ' / ' + s['k:g']); }
   await zu();
 
+  /* 2b. Die Pausen-Regel greift nur einmal: alle 15 Tage dran, die letzte Einheit war schon der leichtere Wiedereinstieg (52,5 voll, oben im Bereich) ⇒ normal weiter, nicht noch einmal 10 % weniger */
+  { const d = leer(), K = d.K; K.ex = { b: { n: 'Bankdrücken', st: 2.5 } }; K.plans.p1 = { n: 'Torso', o: 1, items: [{ id: 'b', sets: 3 }] };
+    ein(K, 'b', 'p1', [[30, S3(60, [10, 9, 8])], [15, S3(52.5, [12, 12, 12])]]);
+    await neu(d); await starte('Torso'); const s = await saetze();
+    P.ok('Pause nach Pause: kein zweites Abziehen (keine Abwärtsspirale), Gewicht steigt über 52,5', !/pause/.test(s['b:g']) && +s.b.split('×')[0].replace(',', '.') > 52.5, s.b + ' / ' + s['b:g']); }
+  await zu();
+
   /* 3. Stillstand und Rückgang im Blatt der Übung */
   await neu(still());
   const KS = (await gespeichert(p)).K;
