@@ -54,6 +54,12 @@ function beispiel() {
   }
   /* Dropsatz je Tag (N1): Am ältesten Oberkörper-Tag war der leichtere dritte Satz Bankdrücken ein Dropsatz, festgeschrieben am Tag (meta.dr; der Plan hat heute keinen) */
   K.meta[tag(2 + 20 * 4)].dr = ['e1'];
+  /* Leichte Woche (P6) vor gut zwei Monaten: die Einheiten vor 66 und 70 Tagen mit halb so vielen Sätzen und 3 Wdh weniger (meta.dl), dazu die Woche in K.dl;
+     weit genug zurück, dass Stillstand (P5, zählt ab ihrem Start neu) und Pausen-Regel der Beispiele bleiben */
+  [16, 17].forEach(j => { const k = tag(2 + j * 4), day = K.log[k];
+    for (const id in day) { const l = day[id]; day[id] = l.slice(0, Math.max(1, Math.round(l.length / 2))).map(q => [l[0][0], Math.max(1, q[1] - 3)]); }
+    K.meta[k].dl = 1; });
+  K.dl = { [tag(70)]: tag(64) };
   /* Aufgaben und Notizen: drei für heute (eine abgehakt, eine von gestern liegen geblieben), zwei demnächst, eine ohne Datum, 14 früher erledigte; sieben kurze Notizen */
   const jetzt = Date.now(), vor = n => jetzt - n * 864e5;
   const N = { folders: {}, tasks: {
