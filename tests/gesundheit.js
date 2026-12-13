@@ -288,8 +288,8 @@ lauf(async () => {
     p.ok('… „Bester Wert 47,9“ (beste echte Messung am 1.10., kein Schnitt)', /Bester Wert 47,9 .*1\. Okt/.test(await text(page, '#an-body .a-liste')), await text(page, '#an-body .a-liste'));
     p.ok('… „Beginn 45,2“ und „seit 10. September 2026“ mit +1,1', /Beginn 45,2/.test(await text(page, '#an-body .a-liste')) && /\+1,1 seit 10\. September 2026/.test(await text(page, '#an-body .hero .sub')), await text(page, '#an-body .hero .sub'));
     p.ok('v285: keine Messpunkte neben der Linie, Ablesen auf allen sieben Messungen', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'); return !svg.querySelector('.f-mp') && JSON.parse(svg.dataset.pts || '[]').length === 7; }));
-    p.ok('v285: der Punkt am Ende sitzt am Ende der Linie (= letzte Messung, große Zahl)', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'), d = svg.querySelector('.g-trend').getAttribute('d').trim(), e = /M(-?[\d.]+) (-?[\d.]+)/.exec(svg.querySelector('.g-end').getAttribute('d')), z = /(-?[\d.]+)[ ,](-?[\d.]+)$/.exec(d);
-      return !!e && !!z && Math.abs(+e[1] - +z[1]) < 0.2 && Math.abs(+e[2] - +z[2]) < 0.2; }));
+    p.ok('v285: der Punkt am Ende sitzt auf der letzten Messung (= große Zahl), die Linie läuft von dort bis an den Rand', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'), d = svg.querySelector('.g-trend').getAttribute('d').trim(), e = /M(-?[\d.]+) (-?[\d.]+)/.exec(svg.querySelector('.g-end').getAttribute('d')), l = JSON.parse(svg.dataset.pts).pop(), z = /L(-?[\d.]+) (-?[\d.]+)$/.exec(d);
+      return !!e && !!z && Math.abs(+e[1] - l[0]) < 0.2 && Math.abs(+e[2] - l[1]) < 0.2 && +z[1] === 360 && /^M0(\.0)?[ ,]/.test(d); }));
     gleich('Alter und Server rechnen weiter wie bisher: track-koerper nennt die letzte Messung', (await gespeichert(page)).T.vo, vo);
     gleich('keine Fehler', fehler, []);
     await browser.close();

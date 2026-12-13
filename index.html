@@ -2205,7 +2205,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v285</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v286</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3994,10 +3994,11 @@ function fEbeneHTML() {
   const q = fWerte().find(x => x.k === fEb); if (!q) return '';
   const p = q.pts, a = p[0], z = p[p.length - 1], gut = (z.v - a.v) * q.r, best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), vor = fFenster(q)[0];
   const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6), f = x => x.toFixed(1);
-  const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => 6 + (parseKey(d).getTime() - von) / (bis - von) * (VW - 12), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
-  const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts);
+  /* v285: randlos von Kante zu Kante wie Kraft (kKraftSVG), Punkt am letzten Wert kurz vor dem Rand */
+  const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - 4), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
+  const pts = p.map(x => [X(x.d), Y(x.v)]), kv = kurve(pts), line = kv + ' L' + VW + ' ' + f(pts[pts.length - 1][1]);
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' seit Beginn"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
-    '<path class="g-area" d="' + line + ' L' + f(pts[pts.length - 1][0]) + ' ' + VH + ' L' + f(pts[0][0]) + ' ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
+    '<path class="g-area" d="' + line + ' L' + VW + ' ' + VH + ' L0 ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(kv) + '</svg>';
   return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
     '<div class="a-graph w-graph f-g">' + svg + '</div>' +
     '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (vor && vor.d !== a.d ? aZeile('transparent', 'Vor 3 Monaten', q.w(vor.v)) : '') + aZeile('transparent', 'Beginn', q.w(a.v) + ' <small>' + dRow(a.d) + '</small>') + '</div>';
@@ -4399,11 +4400,13 @@ function kKraftSVG(r) {
   if (r.length < 2) return '';
   const VW = 360, VH = 120, T0 = 10, B = 8, vs = r.map(q => q.v), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), sp = Math.max(hi - lo, 0.02), f = x => x.toFixed(1);
   const von = parseKey(r[0].d).getTime(), bis = Math.max(von + 1, parseKey(r[r.length - 1].d).getTime());
-  const X = d => 6 + (parseKey(d).getTime() - von) / (bis - von) * (VW - 12), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
-  const pts = r.map(q => [X(q.d), Y(q.v)]), line = kurve(pts);
+  /* v285 (sein Bildschirmfoto: „geht nicht bis ganz rechts an den Rand“): Linie und Fläche randlos von Kante zu Kante wie beim Gewicht; der Punkt sitzt am letzten Wert kurz vor
+     dem Rand (sonst halb abgeschnitten), die Linie läuft von dort flach bis an die Kante */
+  const X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - 4), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
+  const pts = r.map(q => [X(q.d), Y(q.v)]), kv = kurve(pts), line = kv + ' L' + VW + ' ' + f(pts[pts.length - 1][1]);
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Kraft seit Beginn"' + scrubAttr(r.map((q, i) => [pts[i][0], pts[i][1], kKraftLab(q)])) + '>' +
     '<line class="k-null" x1="0" x2="' + VW + '" y1="' + f(Y(0)) + '" y2="' + f(Y(0)) + '"/>' +
-    '<path class="g-area" d="' + line + ' L' + f(pts[pts.length - 1][0]) + ' ' + VH + ' L' + f(pts[0][0]) + ' ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
+    '<path class="g-area" d="' + line + ' L' + VW + ' ' + VH + ' L0 ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(kv) + '</svg>';
 }
 const kPz = f => Math.abs(f) < 0.0005 ? '0,0 %' : (f > 0 ? '+' : '−') + kg(Math.abs(f * 100), 1) + ' %';   // Veränderung, ohne „−0,0 %“
 const kKraftLab = q => { const t = parseKey(q.d); return t.getDate() + '. ' + MONTHS[t.getMonth()].slice(0, 3) + (q.d.slice(0, 4) !== todayKey().slice(0, 4) ? ' ' + q.d.slice(0, 4) : '') + ' · ' + kPz(q.v); };
