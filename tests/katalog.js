@@ -47,12 +47,13 @@ const P1 = [
   'beinheben_liegend=Beinheben im Liegen;toes_to_bar=Toes to Bar;bauchroller=Bauchroller;unterarmstuetz=Unterarmstütz;seitstuetz=Seitstütz;hollow_hold=Hollow Hold;dead_bug=Dead Bug;russian_twist=Russian Twist',
   'pallof=Pallof Press;holzhacker=Holzhacker Kabel;seitbeugen_kh=Seitbeugen Kurzhantel;rotation_maschine=Rotationsmaschine;landmine_rotation=Landmine Rotation'
 ].join(';').split(';').map(x => x.split('='));
-/* Bausteine des Generators (P4) und die Geräte je Ort: Studio alles, Zuhause Kurzhantel, Körper und Band (auch ohne Band), Körper nur Körper und Band */
+/* Bausteine des Generators (P4) und die Geräte je Ort: Studio alles, Zuhause Kurzhantel, Körper und Band (auch ohne Band), Körper nur Körper und Band.
+   Runde 2: Baustein Hip Thrust = Gesäß einziger Hauptmuskel (sonst zählte Kreuzheben, dort ist Gesäß erster von drei; es gehört zur Hüftbeuge) */
 const BAUSTEINE = { kniebeuge: k => k.mu === 'kniebeuge', druecken_horizontal: k => k.mu === 'druecken_horizontal', ziehen_vertikal: k => k.mu === 'ziehen_vertikal', hueftbeuge: k => k.mu === 'hueftbeuge',
   isolation_schulter_seite: k => k.mu === 'isolation_schulter_seite', isolation_trizeps: k => k.mu === 'isolation_trizeps',
   druecken_schraeg_vertikal: k => k.mu === 'druecken_vertikal' || (k.mu === 'druecken_horizontal' && k.m.includes('schulter_vorne')),
   ziehen_horizontal: k => k.mu === 'ziehen_horizontal', ausfallschritt: k => k.mu === 'ausfallschritt', isolation_beinbeuger: k => k.mu === 'isolation_beinbeuger', isolation_bizeps: k => k.mu === 'isolation_bizeps',
-  hip_thrust: k => k.mu === 'hueftbeuge' && k.m[0] === 'gesaess', isolation_schulter_hinten: k => k.mu === 'isolation_schulter_hinten', isolation_waden: k => k.mu === 'isolation_waden',
+  hip_thrust: k => k.mu === 'hueftbeuge' && k.m[0] === 'gesaess' && k.m.length === 1, isolation_schulter_hinten: k => k.mu === 'isolation_schulter_hinten', isolation_waden: k => k.mu === 'isolation_waden',
   isolation_quadrizeps: k => k.mu === 'isolation_quadrizeps', rumpf: k => k.mu === 'rumpf' };
 const ORTE = { Studio: null, Zuhause: ['kurzhantel', 'koerper', 'band'], 'Zuhause ohne Band': ['kurzhantel', 'koerper'], 'Körper': ['koerper', 'band'] };   // ohne Band: Runde 1 (sonst trugen Band-Übungen die Bausteine)
 const KMU = { dh: 'druecken_horizontal', dv: 'druecken_vertikal', zh: 'ziehen_horizontal', zv: 'ziehen_vertikal', kb: 'kniebeuge', hb: 'hueftbeuge', as: 'ausfallschritt', r: 'rumpf', t: 'tragen' };
@@ -95,8 +96,10 @@ lauf(async () => {
   P.ok('seine 15 Übungen stehen wörtlich darin', SEINE.length === 15 && SEINE.every(n => L.some(f => f[1] === n)), SEINE.filter(n => !L.some(f => f[1] === n)).join(', '));
 
   /* Abnahme P2: Menge ohne Füllmasse. Der Bauplan nannte 550 (Ziel 600–700). Runde 1: zwei doppelte Zeilen gestrichen (gleiche Übung unter zweitem Namen), dazu, was wirklich
-     fehlte (Thruster, Nackendrücken, Latzug zum Nacken, Bergsteiger u. a.): 535. Was es darüber hinaus gäbe, ist Füllmasse: Griff um Griff (Latzug V-Griff neben „eng“), Marken
-     (Hammer Strength), Methoden (21er), Olympia, Cardio, Muskeln außerhalb der 18. Notiz in PROGRESS.md, „Für morgen“ */
+     fehlte (Thruster, Nackendrücken, Latzug zum Nacken, Bergsteiger u. a.): 535. Runde 2: Klimmzüge mit Band gestrichen (wie eine Gegengewicht-Maschine: stärkeres Band = mehr
+     Wiederholungen, sieht wie Fortschritt aus): 534. Griffe stehen eigens, wo die Last je Griff eine andere ist (Seil, V-Griff, Stange über dem Kopf); darüber hinaus wäre es
+     Füllmasse: derselbe Griff unter zweitem Namen (Latzug V-Griff = Latzug eng), Marken (Hammer Strength), Methoden (21er), Olympia, Cardio, Muskeln außerhalb der 18.
+     Notiz in PROGRESS.md, „Für morgen“ */
   const KL = L.map(f => { const m = f[3].split(',').filter(Boolean); return { id: f[0], n: f[1], m, m2: f[4].split(',').filter(Boolean), ger: f[6], art: f[7], mk: f[8], mu: f[8] === 'i' ? 'isolation_' + m[0] : KMU[f[8]],
     sek: flags(f).includes('sek'), top: flags(f).includes('top'), heim: flags(f).includes('heim'), bw: flags(f).includes('bw'), alt: (wert(f, 'alt') || '').split(',').filter(Boolean) }; }), KB = {};
   KL.forEach(k => { KB[k.id] = k; });
@@ -131,6 +134,21 @@ lauf(async () => {
      sind von Hand gesetzt (dort unterscheiden die Muskeln nicht) */
   const gerDoppelt = KL.filter(k => !P1.some(x => x[0] === k.id) && !k.sek && !['bauch', 'unterarm', 'nacken'].includes(k.m[0])).filter(k => { const g = k.alt.map(a => KB[a] && KB[a].ger).filter(x => x !== 'koerper'); return new Set(g).size !== g.length; });
   P.ok('P2: Ersatz der neuen Zeilen je Gerät höchstens einmal (außer Körpergewicht)', !gerDoppelt.length, gerDoppelt.map(k => k.id + ':' + k.alt.map(a => KB[a].ger).join(',')).join(' '));
+  /* Runde 2: Sondergeräte (Schlinge, Ball, Trap Bar, Ringe, Safety Bar) im Ersatz der neuen Zeilen nur, wenn es dieselbe Bewegung (gleiches Muster, gleicher erster Hauptmuskel)
+     mit keinem anderen, noch nicht belegten Gerät gibt (Klimmzüge eng hatte Klimmzüge, mit Band, an Ringen: alle an der Stange, kein Latzug). Bauch, Unterarm, Nacken wie oben von Hand
+     (Rollout Langhantel → Bauchroller: das einzige andere Rollen) */
+  const sonderStatt = KL.filter(k => !P1.some(x => x[0] === k.id) && !k.sek && k.ger !== 'sonst' && !['bauch', 'unterarm', 'nacken'].includes(k.m[0]) && k.alt.some(a => KB[a] && KB[a].ger === 'sonst')).filter(k => {
+    const belegt = k.alt.map(a => KB[a].ger).concat(k.ger);
+    return sichtbar.some(b => b !== k && b.mk === k.mk && b.m[0] === k.m[0] && !['koerper', 'sonst'].includes(b.ger) && !belegt.includes(b.ger));
+  });
+  P.ok('P2: Ersatz der neuen Zeilen nimmt ein Sondergerät nur, wenn kein anderes Gerät dieselbe Bewegung hat', !sonderStatt.length, sonderStatt.map(k => k.id + ':' + k.alt.join(',')).join(' '));
+  /* Runde 2: keine Hilfe, die mit mehr Last leichter macht (Gegengewicht-Maschine, Klimmzüge oder Dips mit Band): verfälscht 1RM und Rekord */
+  const hilfe = L.filter(f => /assist/i.test(f[2]) || (/desto leichter/.test(f[10]) && !flags(f).includes('bw')));
+  P.ok('P2: keine Übung mit Hilfe (Gegengewicht, Band zur Entlastung)', !hilfe.length, hilfe.map(f => f[0]).join(' '));
+  /* Runde 2: Bauch zu Hause auch ohne Stange (Hängendes Beinheben braucht eine; die Geräte kennen weder Stange noch Bank): je Ort mindestens zwei Kernübungen am Boden */
+  const bauchHeim = o => sichtbar.filter(k => k.top && k.mu === 'rumpf' && ORTE[o].includes(k.ger) && !['beinheben_haengend', 'toes_to_bar', 'beinheben_barren'].includes(k.id)).length;
+  const bauchFehlt = Object.keys(ORTE).filter(o => ORTE[o] && bauchHeim(o) < 2);
+  P.ok('P2: Bauch an jedem Ort zu Hause mit mindestens zwei Kernübungen ohne Stange', !bauchFehlt.length, bauchFehlt.map(o => o + ':' + bauchHeim(o)).join(' '));
   /* Runde 1: bw (eigener Körper zählt ins 1RM) einheitlich: jede Körpergewicht-Übung, die den ganzen Körper bewegt (drücken, ziehen, Kniebeuge, Ausfallschritt), außer an der Wand, kniend, Dips an der Bank */
   const bwFehlt = KL.filter(k => k.ger === 'koerper' && ['dh', 'dv', 'zh', 'zv', 'kb', 'as'].includes(k.mk) && !k.bw && !['liegestuetze_wand', 'liegestuetze_kniend', 'dips_bank'].includes(k.id));
   P.ok('P2: bw an jeder Körpergewicht-Übung, die den ganzen Körper bewegt', !bwFehlt.length, bwFehlt.map(k => k.id).join(' '));
