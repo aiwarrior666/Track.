@@ -295,5 +295,23 @@ lauf(async () => {
     await browser.close();
   }
 
+  // Health kann die letzte Nacht erst nach dem Öffnen nachreichen.
+  {
+    const kp = naechte(), alt = { ...kp }, gestern = '2026-12-08';
+    delete alt[TK]; delete alt[gestern];
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: daten(alt), skript: huelle });
+    const dazu = d => page.evaluate(x => window.TrackHuelle.form({ kp: [x] }), { d, ...kp[d] });
+    const titel = () => text(page, '#v-gewicht .mnav b');
+    await bereich(page, 'gewicht');
+    const vorher = await titel();
+    await dazu(gestern);
+    gleich('Neue Nacht wird sofort angezeigt', await titel(), 'Nacht zum Di., 8. Dez.');
+    await page.click('#v-gewicht [data-g="prev"]');
+    await dazu(TK);
+    gleich('Beim Zurückblättern bleibt die gewählte Nacht stehen', await titel(), vorher);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
+
   p.ende();
 });

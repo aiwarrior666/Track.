@@ -8478,7 +8478,7 @@ const NW = [   // k Schlüssel in T.kp, n Name, u Einheit, d Nachkommastellen, r
   { k: 'nh', n: 'Ruhepuls', u: '/min', d: 0, r: -1, min: 3, c: 'hr', f: 'todo' },
   { k: 'nt', n: 'Temperatur', u: '°C', d: 1, r: 0, min: 0.3, c: '', f: 'prom' },
   { k: 'nr', n: 'Atemfrequenz', u: '/min', d: 1, r: -1, min: 0.8, c: 'rr', f: 'sport' }];
-let gSub = '', nTag = '', nOffen = '';
+let gSub = '', nTag = '', nLetzte = '', nOffen = '';
 const NK = {};   // Kurven je Nacht aus Health: Tag → { hr, hv, o2, rr } oder 'lädt'
 const nNaechte = () => Object.keys(T.kp).filter(d => T.kp[d] && T.kp[d].na).sort();
 const nUhr = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
@@ -8530,7 +8530,9 @@ const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_RO
 function nachtHTML() {
   const l = nNaechte();
   if (!l.length) return emptyHTML('gewicht', 'Noch keine Nacht', 'Mit der iPhone-App ab 3.8 kommen HRV, SpO2, Ruhepuls, Temperatur und Atemfrequenz jeder Nacht aus Health. Trag dazu die Apple Watch im Schlaf.', '');
-  if (l.indexOf(nTag) < 0) nTag = l[l.length - 1];
+  /* Health liefert nach dem Öffnen nach. Rückblicke und offene Details bleiben bei ihrer Nacht. */
+  if (l.indexOf(nTag) < 0 || (nTag === nLetzte && !ngdlg.open && !sldlg.open)) nTag = l[l.length - 1];
+  nLetzte = l[l.length - 1];
   const x = T.kp[nTag], i = l.indexOf(nTag);
   return navHTML(nTitel(nTag), i < l.length - 1, 'Eine Nacht').replace(/data-m="/g, 'data-g="').replace('data-g="prev"', 'data-g="prev"' + (i > 0 ? '' : ' disabled')) +
     /* v245, seine Wahl B 9.12.: oben der Schlaf (Zahl, dann Phasen), darunter die Werte der Nacht, die Whoop-Zeile zuletzt; ohne Hinweistext */
