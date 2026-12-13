@@ -5456,10 +5456,10 @@ function uwRand(sofort, reihen) {
   (reihen || [$('#uw-f'), $('#uw-g')]).forEach(f => {
     const cs = [...f.children]; if (f.hidden || !cs.length) return;
     if (sofort) f.scrollLeft = 0;   // frisch gezeigt: vom Anfang her
-    const schnitt = W => cs.some(c => c.offsetLeft <= W - UW_BLENDE - 12 && c.offsetLeft + c.offsetWidth >= W + 8);
+    const schnitt = W => cs.some(c => c.offsetLeft <= W - UW_BLENDE - 6 && c.offsetLeft + c.offsetWidth >= W + 8);   // angeschnitten: Rand und erster Buchstabe im Bild, der Rest verdeckt
     if (sofort || !schnitt(f.clientWidth)) {
       f.style.removeProperty('--uw-cut'); const W = f.clientWidth;
-      if (f.scrollWidth > W + 1 && !schnitt(W)) { const c = cs.filter(x => x.offsetLeft <= W - UW_BLENDE - 12).pop(); if (c) f.style.setProperty('--uw-cut', Math.max(0, W - (c.offsetLeft + c.offsetWidth - 14)) + 'px'); }
+      if (f.scrollWidth > W + 1 && !schnitt(W)) { const c = cs.filter(x => x.offsetLeft <= W - UW_BLENDE - 6).pop(); if (c) f.style.setProperty('--uw-cut', Math.max(0, W - (c.offsetLeft + c.offsetWidth - 14)) + 'px'); }
     }
     const a = f.querySelector('[aria-pressed="true"]'); if (!a) return;
     const s = f.scrollLeft, l = a.offsetLeft - 15, r = a.offsetLeft + a.offsetWidth - (f.clientWidth - UW_BLENDE), ziel = l < s ? l : r > s ? r : s;

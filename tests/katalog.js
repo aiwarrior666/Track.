@@ -94,7 +94,7 @@ lauf(async () => {
   /* Chip-Reihen (Runde 2): Rechts steht ein Chip angeschnitten (sonst endet die Muskelreihe bei 390 px genau vor „Arme“), der gewählte steht ganz im Bild, auch nach „Alle n ›“ unter Bauch */
   const chips = sel => p.evaluate(q => { const f = document.querySelector(q), r = f.getBoundingClientRect(), W = r.width;
     const cs = [...f.children].map(c => { const b = c.getBoundingClientRect(); return { t: c.textContent, l: b.left - r.left, r: b.right - r.left, an: c.getAttribute('aria-pressed') === 'true' }; }), a = cs.find(c => c.an);
-    return { schnitt: (cs.find(c => c.l <= W - 36 && c.r >= W + 8) || {}).t || '', an: a ? a.t : '', ganz: !!a && a.l >= 14 && a.r <= W - 23 }; }, sel);
+    return { schnitt: (cs.find(c => c.l <= W - 30 && c.r >= W + 8) || {}).t || '', an: a ? a.t : '', ganz: !!a && a.l >= 14 && a.r <= W - 23 }; }, sel);
   await p.click('#uw-gb'); await p.click('#uw-gb');   // Gerätreihe frisch (ungerollt), wie beim ersten Tipp auf „Gerät“
   const c390 = await chips('#uw-f'), g390 = await chips('#uw-g');
   P.ok('Muskel- und Gerätreihe bei 390 px: rechts ein Chip angeschnitten, „Alle“ ganz im Bild', c390.schnitt && g390.schnitt && c390.an === 'Alle' && c390.ganz, JSON.stringify([c390, g390]));
