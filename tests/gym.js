@@ -87,8 +87,8 @@ lauf(async () => {
 
   // Blatt der Übung aus der Liste: Recap startet beim gewählten Monat. Seit v148 liegen „Monate“ und „Übungen“ im Jahr in einer Leiste: Das Öffnen der Monate hat die Übungen geschlossen
   await uebAuf(page); await page.click('#osheet [data-k="ex"]'); await page.waitForTimeout(250);
-  /* N1 (jede Angabe nur einmal): oben nur Höchstgewicht und Einheiten; das höchste 1RM steht im Monat (58,7 im laufenden, siehe unten) */
-  P.ok('Blatt der Übung: Höchstgewicht 44, 6 Einheiten (1RM max nur im Monat, N1)', (await text(page, '#x-stats .fig')) === '44kg Höchstgewicht | 6 Einheiten', await text(page, '#x-stats .fig'));
+  /* oben der Rekord über alle Einheiten (v223), im Monat das höchste des Monats (v272); N1 Runde 1: oben wieder da */
+  P.ok('Blatt der Übung: Höchstgewicht 44, bestes Maximum 58,7, 6 Einheiten', (await text(page, '#x-stats .fig')) === '44kg Höchstgewicht | 58,7kg 1RM max | 6 Einheiten', await text(page, '#x-stats .fig'));
   P.ok('Recap der Übung im Vormonat: Kraft ' + vmKr + ', Tempo, höchstes 1RM 53,3 mit Pokal (v272)', new RegExp('^\\' + vmKr + ' Kraft \\| \\+\\d+,\\d % Tempo \\| 53,3kg 1RM max🏆$').test(await textP(page, '#x-recap .figs .fig')), await textP(page, '#x-recap .figs .fig'));
   P.ok('Einheiten des Monats als Karten', (await page.$$('#x-recap .lastx')).length === 5);
   P.ok('aus der Liste geöffnet: „…“ oben rechts (Übung bearbeiten, P1) sichtbar', await page.isVisible('#xs-mehr'));
@@ -125,12 +125,15 @@ lauf(async () => {
   m = await meta();
   P.ok('Einheit ohne Angaben auf einen Tag mit alten Angaben: Die alten sind weg', !m[am('27')] && !m[am('05')], JSON.stringify(m));
   P.ok('ihre Zeile zeigt weder Plan noch Dauer', (await zeile('27')).includes('1 Übung') && !(await zeile('27')).includes('Torso'), await zeile('27'));
-  // Auf einen Tag, an dem schon eine Einheit steht (15., 25 min): Sie behält ihre eigenen Angaben, die der verschobenen (20., 30 min) entfallen.
+  // Auf einen Tag, an dem schon eine Einheit steht (15., 25 min): wie ein zweites Training am selben Tag (N1 Runde 1, wie #lform seit dem Audit 5.12.): Plan bleibt, die Dauer
+  // der verschobenen (20., 30 min) zählt dazu, Sätze derselben Übung hängen sich an. Bis dahin entfiel ihre Dauer, und ihre Sätze ersetzten die des Tages.
+  const s15 = (await gespeichert(page)).K.log[am('15')].a, s20 = (await gespeichert(page)).K.log[am('20')].a;
   await verschieben('20', '15');
   m = await meta();
-  P.ok('auf einen Tag mit Einheit verschoben: deren Angaben bleiben (25 min)', !m[am('20')] && !!m[am('15')] && m[am('15')].dur === 1500, JSON.stringify(m));
-  // Trainingszeit jetzt: 10. (30) + 15. (25) + 26. (30) = 85 min = 1:25 h in 4 Einheiten (10., 15., 26., 27.)
-  P.enthaelt('danach: 4 Einheiten, 1:25 h', await gym(), ['4 Einheiten', '1:25 h']);
+  P.ok('auf einen Tag mit Einheit verschoben: Plan bleibt, Dauer 25 + 30 min, Sätze angehängt', !m[am('20')] && !!m[am('15')] && m[am('15')].dur === 3300 && m[am('15')].plan === 'p' &&
+    JSON.stringify((await gespeichert(page)).K.log[am('15')].a) === JSON.stringify(s15.concat(s20)), JSON.stringify(m) + ' ' + JSON.stringify((await gespeichert(page)).K.log[am('15')]));
+  // Trainingszeit jetzt: 10. (30) + 15. (55) + 26. (30) = 115 min = 1:55 h in 4 Einheiten (10., 15., 26., 27.)
+  P.enthaelt('danach: 4 Einheiten, 1:55 h', await gym(), ['4 Einheiten', '1:55 h']);
   await browser.close();
 
   // --- Woche auf Heute: Gym wird erst ab der ersten Einheit gezeigt und verglichen ---
@@ -335,8 +338,8 @@ lauf(async () => {
   await uebAuf(t); await t.click('#osheet [data-fold="uebungenAlt"]');   // Klimmzüge stehen in keinem Plan: seit v99 hinter „Weitere Übungen“
   const blattVon = async name => { await t.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await t.waitForTimeout(150); const x = [await text(t, '#x-stats .fig'), await text(t, '#x-recap .lastx:first-child .note'), await text(t, '#x-recap .lastx:first-child .lt-r')].join(' # '); await t.click('#xs-close'); return x; };
   const dipsK = await blattVon('Dips'), klimm = await blattVon('Klimmzüge');
-  P.ok('Dips mit festen 90 kg: Zusatzgewicht 15 kg, 1RM 143,5 nach Epley (105 × 11) am Satz (oben seit N1 kein 1RM max), „+5,0 %“, „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && !dipsK.includes('1RM max') && dipsK.includes('Pull A +5,0 %') && !dipsK.includes('Satz besser') && dipsK.endsWith('1 15 11 143,5'), dipsK);
-  P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−3,1 %“ (90 × 12 = 126 ÷ 100 × 9 = 130, Epley) (seit v217 ohne „1 Satz schwächer“)', klimm === '10kg Zusatzgewicht | 2 Einheiten # Heute · Pull A −3,1 % # 1 – 12 126', klimm);
+  P.ok('Dips mit festen 90 kg: Zusatzgewicht 15 kg, 1RM 143,5 nach Epley (105 × 11), „+5,0 %“, „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('143,5kg 1RM max') && dipsK.includes('Pull A +5,0 %') && !dipsK.includes('Satz besser') && dipsK.endsWith('1 15 11 143,5'), dipsK);
+  P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−3,1 %“ (90 × 12 = 126 ÷ 100 × 9 = 130, Epley) (seit v217 ohne „1 Satz schwächer“)', klimm === '10kg Zusatzgewicht | 130kg 1RM max | 2 Einheiten # Heute · Pull A −3,1 % # 1 – 12 126', klimm);
   await blattZu(t); await t.click('#v-training [data-k=\"start\"]'); await t.waitForTimeout(300);
   const v5 = await t.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [...z.children].slice(1, 4).map(c => c.textContent).join('×')).join(' '));
   P.ok('Vorgabe weiter ohne Körpergewicht: oben angekommen +5 kg, Wdh am unteren Ende (6–10): 20 × 6; die Spalte 1RM mit 90 kg (110 × 6 = 132)', v5 === '20×6×132', v5);
@@ -1149,7 +1152,7 @@ lauf(async () => {
   const vRm = await fe.$$eval('#x-recap .lastx .lt-r .rm', l => l.map(e => e.firstChild.textContent).join(' | '));
   P.ok('e1RM je Satz: 80 kg × 13, 12, 11, 10, 9, 8 = 114,7; 112; 109,3; 106,7; 104; 101,3 (Epley)', vRm === '114,7 | 109,3 | 104 | 112 | 109,3 | 104 | 112 | 106,7 | 101,3', vRm);
   P.ok('Tempo: drei Einheiten in zehn Tagen sind zu kurz, keine Kachel', !(await text(fe, '#x-recap .figs')).includes('Tempo'));
-  P.ok('das höchste 1RM eines Satzes: 80 kg × 13 = 114,7 (v223 heißt die Kachel „1RM max“; seit N1 nur im Monat, nicht noch einmal oben)', (await text(fe, '#x-recap .figs .fig')).includes('114,7kg 1RM max') && !(await text(fe, '#x-stats .fig')).includes('1RM max'), await text(fe, '#x-recap .figs .fig'));
+  P.ok('oben das höchste 1RM eines Satzes: 80 kg × 13 = 114,7 (v223 heißt die Kachel „1RM max“), im Monat dasselbe', (await text(fe, '#x-stats .fig')).includes('114,7kg 1RM max') && (await text(fe, '#x-recap .figs .fig')).includes('114,7kg 1RM max'), await text(fe, '#x-stats .fig'));
   await fp.browser.close();
   /* Tempo (v218): sechs Einheiten im Abstand einer Woche bis heute (15.9.), 75 bis 82,5 kg × 10 → e1RM = kg × 4/3, je Woche +2 kg: Steigung 2/7 pro Tag × 30 = 8,571,
      Schnitt 105 → +8,2 % pro Monat. Bank (KE) hat drei Einheiten in zehn Tagen: zu kurz, keine Zeile. */

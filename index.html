@@ -306,8 +306,14 @@ dialog{overscroll-behavior:contain}
 /* Muskeln, Gerät, Hinweis aus dem Katalog im Blatt der Übung */
 .card.xk{gap:5px;padding:14px 16px}
 .xk p{margin:0}
-.xk-m{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}
-.xk-m span{font-weight:400;color:var(--muted);display:inline-block}   /* passt die Reihe nicht, rücken die Nebenmuskeln samt Punkt geschlossen in die nächste Zeile (kein Punkt am Zeilenende) */
+.xk-m{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35;overflow:hidden}
+/* Haupt- und Nebenmuskeln als zwei Stücke: Passt die Reihe nicht, rücken die Nebenmuskeln geschlossen in die nächste Zeile, und der Punkt steht nur zwischen zwei Wörtern derselben Zeile
+   (P1: kein Punkt am Zeilenende; N1: keiner am Zeilenanfang). Jedes Stück beginnt mit einem Rand von .55em, in dem der Punkt sitzt; die Reihe ist um diesen Rand nach links gerückt, und
+   .xk-m schneidet ab, was links übersteht: am Zeilenanfang also der Rand samt Punkt. Ein Stück, das selbst umbricht, behält den Rand in jeder Zeile (padding), nichts wird abgeschnitten. */
+.xk-m>span{display:block;margin-left:-.55em}
+.xk-m>span>span{display:inline-block;position:relative;padding-left:.55em}
+.xk-m .xk-n{font-weight:400;color:var(--muted)}
+.xk-m i{position:absolute;left:0;top:0;font-style:normal}
 .xk-g{font-size:13.5px;color:var(--muted)}
 .xk p.xk-t{margin-top:5px;padding-top:10px;border-top:.5px solid var(--line);font-size:14px;color:var(--mid);line-height:1.4}
 .err[hidden],.ghost[hidden]{display:none}
@@ -6153,16 +6159,28 @@ $('#kform').addEventListener('submit', e => {
   /* Dauer (v115): nur wenn er sie geändert hat, sonst bliebe aus 47:20 eine glatte 47 */
   const dt = kS.dn, dmin = dt === '' ? 0 : Math.round(Number(dt));
   if (dt !== kS.dur && !(dmin >= 0 && dmin <= 1440)) return err('Die Dauer ist eine Zahl in Minuten.');
-  const p = { log: {} }; p.log[d] = day;
+  const p = { log: {}, meta: {} }; p.log[d] = day;
   if (kS.orig) {
     const old = K.log[kS.orig] || {};
-    if (kS.orig !== d) {
-      p.log[kS.orig] = {}; for (const id in old) p.log[kS.orig][id] = null;
-      /* Dauer und Plan (K.meta) ziehen mit um. Steht am neuen Tag schon eine Einheit, behält sie ihre eigenen Angaben. */
-      p.meta = {}; p.meta[kS.orig] = null; if (!kDay(d).length) p.meta[d] = (K.meta || {})[kS.orig] || null;
-    } else for (const id in old) if (!(id in day)) p.log[d][id] = null;
+    if (kS.orig !== d) { p.log[kS.orig] = {}; for (const id in old) p.log[kS.orig][id] = null; p.meta[kS.orig] = null; }
+    else for (const id in old) if (!(id in day)) p.log[d][id] = null;
   }
-  if (dt !== kS.dur) { p.meta = p.meta || {}; const m = d in p.meta ? p.meta[d] : (K.meta || {})[d]; p.meta[d] = Object.assign({ plan: null }, m || {}, { dur: dmin * 60 }); }
+  const zu = (K.meta || {})[d], mV = kS.orig ? (K.meta || {})[kS.orig] : null;
+  if (d !== kS.orig && kDay(d).length) {
+    /* Am Tag steht schon eine andere Einheit (verschoben oder neu eingetragen): wie ein zweites Training am selben Tag (#lform, Audit 5.12.). Sätze derselben Übung hängen sich an
+       die des Tages, die Dauer zählt zusammen, Plan und Name bleiben die des Tages. Bis N1 ersetzten die Sätze die des Tages ohne Hinweis, und die Dauer der verschobenen fiel weg.
+       Dropsatz je Tag (N1): jede Übung behält den ihres Tages, eine in beiden den der dazugekommenen (deren Sätze stehen hinten); festgeschrieben, wo der Plan des Tages anderes sagte. */
+    const von = kS.orig || d, fin = Object.assign({}, K.log[d], day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = zu && K.plans[zu.plan];
+    const dr = ids.filter(id => kDrop(id in day ? von : d, id)), m = { dur: (zu ? zu.dur || 0 : 0) + (dt !== kS.dur ? dmin * 60 : mV ? mV.dur || 0 : 0) };
+    for (const id in day) { const alt = K.log[d][id]; if (alt) day[id] = alt.concat(day[id]); }
+    if ((zu && Array.isArray(zu.dr)) || dr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) m.dr = dr;
+    p.meta[d] = m;
+  } else {
+    /* Dauer und Plan (K.meta) ziehen mit auf den leeren Tag; was dort von gelöschten Übungen noch stand (Name, Dropsatz), nicht */
+    if (kS.orig && kS.orig !== d) p.meta[d] = mV ? Object.assign({ n: null, dr: null }, mV) : null;
+    if (dt !== kS.dur) { const m = d in p.meta ? p.meta[d] : zu; p.meta[d] = Object.assign({ plan: null }, m || {}, { dur: dmin * 60 }); }
+  }
+  if (!Object.keys(p.meta).length) delete p.meta;
   kdoc.patch(p);
   tSub = 'kraft'; closeK(); renderTraining();
 });
@@ -6209,9 +6227,9 @@ function exInfo(full) {
 function exFigsHTML(full) {
   if (!full.length) return '';
   const i = exInfo(full);
-  /* Kraft steht im Monat darunter (P1, M7: nicht zweimal); ebenso „1RM max“ (N1, jede Angabe nur einmal): Der Monat zeigt es mit Gold und Pokal, wenn darin ein Rekord fiel (seine Wahl v272,
-     dieselben Kacheln wie unter „Letztes Mal“ im Training), den Verlauf zeigt der Graph darunter. Bis N1 stand das höchste 1RM aller Einheiten hier noch einmal. */
-  return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].kb ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) : fig(String(i.best), 'Wdh', 'Bestwert')) +
+  /* Kraft steht im Monat darunter (P1, M7: nicht zweimal). „1RM max“ oben ist der Rekord über alle Einheiten (v223, wie das beste e1RM fest bei Hevy und Alpha Progression), im Monat das höchste
+     dieses Monats (v272, gold mit Pokal, wenn darin ein Rekord fiel): zwei Werte, gleich nur im Monat des Rekords. N1 hatte ihn oben kurz weggenommen; dann stand der Rekord nirgends als Zahl. */
+  return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].kb ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(rmText(rmMax(full)), 'kg', rmL() + ' max') : fig(String(i.best), 'Wdh', 'Bestwert')) +
     fig(String(full.length), '', full.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
 }
 function exChartHTML(full, all) {
@@ -6281,7 +6299,7 @@ function katHTML(k) {
   if (!k) return '';
   const m = k.m.map(x => MUSKEL[x]).filter(Boolean).join(', '), m2 = k.m2.map(x => MUSKEL[x]).filter(Boolean).join(', ');
   const ger = [k.ger && k.ger !== 'sonst' ? GERAET[k.ger] : '', k.uni ? 'je Seite' : ''].filter(Boolean).join(' · ');
-  return '<div class="card xk"><p class="xk-m">' + esc(gross(m)) + (m2 ? ' <span>·\u00a0' + esc(m2) + '</span>' : '') + '</p>' + (ger ? '<p class="xk-g">' + esc(gross(ger)) + '</p>' : '') + (k.tip ? '<p class="xk-t">' + esc(k.tip) + '</p>' : '') + '</div>';
+  return '<div class="card xk"><p class="xk-m"><span><span>' + esc(gross(m)) + '</span>' + (m2 ? ' <span class="xk-n"><i>·\u00a0</i>' + esc(m2) + '</span>' : '') + '</span></p>' + (ger ? '<p class="xk-g">' + esc(gross(ger)) + '</p>' : '') + (k.tip ? '<p class="xk-t">' + esc(k.tip) + '</p>' : '') + '</div>';
 }
 /* view = nur ansehen (Tipp auf „Letztes Mal“ im laufenden Training), sonst auch bearbeiten („…“ oben rechts öffnet „Übung bearbeiten“) */
 function openX(id, view) {

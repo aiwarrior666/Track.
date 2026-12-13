@@ -32,7 +32,7 @@ lauf(async () => {
     const pts = await page.$eval('#an-body .k-fort-g svg', s => JSON.parse(s.dataset.pts || '[]').map(q => q[2]));
     P.ok('Kurve: 3., 5., 8. und 12. Dezember, Wert nur beim Ablesen', pts.join() === '3. Dez · +5,0 %,5. Dez · +5,0 %,8. Dez · +5,0 %,12. Dez · +5,0 %' && !(await page.$('#an-body .k-fort-g svg text')), JSON.stringify(pts));
     await page.click('#an-body .entries [data-k="ex"][aria-label^="Bank"]'); await page.waitForTimeout(250);
-    P.ok('Tipp auf eine Übung öffnet ihr Blatt: im Monat Kacheln Kraft +6,7 %, (Tempo,) 1RM max (oben seit N1 nicht noch einmal)', !(await text(page, '#x-stats .fig')).includes('1RM max') && /^\+6,7 % Kraft \| (.* Tempo \| )?[\d,]+kg 1RM max$/.test(await text(page, '#x-recap .figs .fig')), await text(page, '#x-recap .figs .fig'));
+    P.ok('Tipp auf eine Übung öffnet ihr Blatt: oben 1RM max (Rekord), im Monat Kacheln Kraft +6,7 %, (Tempo,) 1RM max', (await text(page, '#x-stats .fig')).includes('1RM max') && /^\+6,7 % Kraft \| (.* Tempo \| )?[\d,]+kg 1RM max$/.test(await text(page, '#x-recap .figs .fig')), await text(page, '#x-recap .figs .fig'));
     await page.evaluate(() => document.querySelector('#xsheet').close());
     await page.click('#an-close'); await page.waitForTimeout(200); await page.waitForTimeout(150);
     P.ok('Kreuz schließt das Blatt Kraft, die Gym-Seite steht', !!(await page.$('#v-training .fig-go')));

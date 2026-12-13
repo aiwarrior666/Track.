@@ -1,5 +1,6 @@
 // Nachträge aus der Abnahme von P1–P3 (Nacht 12./13.12., N1): Dropsatz je Tag (meta[tag].dr), Tastatur nach der Wahl im Austauschen, der verknüpfte Katalogeintrag steht immer
-// in der Liste, Training ohne Übung mit nur einem „Hinzufügen“, „1RM max“ nur einmal im Blatt der Übung, „Nie vorschlagen“ über 200 und mit unbekannter Kennung.
+// in der Liste, Training ohne Übung mit nur einem „Hinzufügen“, „Nie vorschlagen“ über 200 und mit unbekannter Kennung. Runde 1: Einheit auf einen belegten Tag verschieben (Sätze
+// hängen sich an, Dauer zählt zusammen, Dropsatz beider Tage), „1RM max“ oben wieder der Rekord über alle Einheiten, Muskelzeile ohne Punkt am Zeilenanfang (320 px).
 // Seine 15 Übungen und drei Einheiten kommen aus dem Block start-gym (sein Ja), die Einheiten sind ausgedacht. Die Seite läuft mit fester Uhr (28.12.2026 abends), alle Einheiten
 // liegen im Dezember: So hängt nichts vom Kalendertag ab (Monatsblätter, Liste „Einheiten“).
 const fs = require('fs'), path = require('path');
@@ -79,6 +80,29 @@ lauf(async () => {
   st = await gespeichert(p);
   P.ok('Einheit verschoben: Plan, Dauer und dr ziehen mit, der alte Tag ist leer', !st.K.meta[dA] && gleich(st.K.meta[dNeu], { plan: 'app1', dur: 3600, dr: ['ap10'] }) && !!st.K.log[dNeu].ap10, JSON.stringify(st.K.meta[dNeu]));
   P.ok('keine Fehler (Entfernen, Neuladen, Verschieben)', !o.fehler.length, o.fehler.join());
+  await o.browser.close();
+
+  /* 1b. Verschieben auf einen Tag mit Einheit (Runde 1): wie ein zweites Training am selben Tag. Torso A (Dropsatz Rudern) auf Torso B (Dropsatz T-Bar): Butterfly und Rudern von oben
+     stehen in beiden, ihre Sätze hängen sich an; die Dauer zählt zusammen; Plan bleibt Torso B; dr = beide Dropsätze (vorher nur der Plan Torso B, Rudern zählte ohne). Dann Torso A auf
+     Torso A: dr wie im Plan, also keins. */
+  await neu();
+  const verschiebe = async (von, nach) => { await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(40);
+    await p.click('#osheet [data-k="day"][data-d="' + von + '"]'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#osheet').close());
+    await p.fill('#k-date', nach); await p.click('#k-save'); await p.waitForTimeout(200); };
+  const vA = tageA[1], zB = tageB[1], vA2 = tageA[2], zA = tageA[3];
+  await verschiebe(vA, zB);
+  st = await gespeichert(p);
+  const dran = (q, d, ids) => ids.every(id => gleich(q.log[d][id], K0.log[d][id]));
+  P.ok('auf belegten Tag: Plan Torso B, Dauer 60 + 60 min, dr = [Rudern, T-Bar]', gleich(st.K.meta[zB], { plan: 'app3', dur: 7200, dr: ['ap10', 'ap15'] }) && !st.K.meta[vA], JSON.stringify(st.K.meta[zB]));
+  P.ok('… Butterfly und Rudern von oben: die Sätze des Tages, dahinter die verschobenen (nichts ersetzt)', ['ap11', 'ap12'].every(id => gleich(st.K.log[zB][id], K0.log[zB][id].concat(K0.log[vA][id]))) &&
+    ['ap8', 'ap9', 'ap10'].every(id => gleich(st.K.log[zB][id], K0.log[vA][id])) && dran(st.K, zB, ['ap13', 'ap14', 'ap15']) && Object.keys(st.K.log[vA] || {}).every(id => !st.K.log[vA][id]), JSON.stringify(st.K.log[zB].ap11));
+  await verschiebe(vA2, zA);
+  st = await gespeichert(p);
+  P.ok('Torso A auf Torso A: Dauer 120 min, kein dr (wie im Plan), alle fünf Übungen mit sechs Sätzen', gleich(st.K.meta[zA], { plan: 'app1', dur: 7200 }) && K0.plans.app1.items.every(it => st.K.log[zA][it.id].length === 6), JSON.stringify(st.K.meta[zA]));
+  await p.reload(); await p.waitForTimeout(300);
+  st = await gespeichert(p);
+  P.ok('… Neuladen: beide Tage unverändert', gleich(st.K.meta[zB], { plan: 'app3', dur: 7200, dr: ['ap10', 'ap15'] }) && gleich(st.K.meta[zA], { plan: 'app1', dur: 7200 }));
+  P.ok('keine Fehler (Verschieben auf belegten Tag)', !o.fehler.length, o.fehler.join());
   await o.browser.close();
 
   /* 2. Dropsatz aus (Torso B, T-Bar) und Dropsatz an (Extremitäten, Curls Langhantel): jeweils nur die Tage dieser Einheit, der alte Stand wird festgeschrieben */
@@ -205,15 +229,38 @@ lauf(async () => {
   P.ok('keine Fehler (Tastatur, Training ohne Übung)', !o.fehler.length, o.fehler.join());
   await o.browser.close();
 
-  /* 8. Blatt der Übung: „1RM max“ nur einmal. Oben Höchstgewicht und Einheiten; im Monat Kraft, Tempo, 1RM max (seine Wahl v272, gold mit Pokal im Monat des Rekords) */
-  await neu();
+  /* 8. Blatt der Übung: oben „1RM max“ der Rekord über alle Einheiten (v223; Runde 1: N1 hatte ihn weggenommen, dann stand der Rekord nirgends als Zahl), im Monat das höchste des Monats
+     (v272, gold mit Pokal nur im Monat eines Rekords). Bankdrücken bekommt im November 100 × 10 (1RM 133,3), im Dezember höchstens 80 × 10 (106,7). */
+  const d8 = daten(); d8.K.log[tg(40)] = { ap14: [[100, 10]] };
+  await neu(d8);
   await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.click('#osheet [data-k="ex"][data-id="ap14"]'); await p.waitForTimeout(150);
   const labels = await p.$$eval('#xsheet .fig', l => l.map(f => f.innerText.split('\n').pop().trim()));
-  P.ok('Blatt Bankdrücken: oben Höchstgewicht und Einheiten, im Monat Kraft, Tempo, 1RM max; „1RM max“ genau einmal', labels.join(' · ') === 'Höchstgewicht · Einheiten · Kraft · Tempo · 1RM max', labels.join(' · '));
+  P.ok('Blatt Bankdrücken: oben Höchstgewicht, 1RM max, Einheiten; im Monat Kraft, Tempo, 1RM max', labels.join(' · ') === 'Höchstgewicht · 1RM max · Einheiten · Kraft · Tempo · 1RM max', labels.join(' · '));
+  P.ok('… oben der Rekord aus dem November (133,3), im Dezember dessen Höchstes (80 × 10 = 106,7) ohne Gold und Pokal', (await text(p, '#x-stats .fig')) === '100kg Höchstgewicht | 133,3kg 1RM max | 5 Einheiten' &&
+    (await text(p, '#x-recap .figs .fig')).endsWith('| 106,7kg 1RM max') && !(await p.$('#x-recap .figs .gold')) && !(await p.$('#x-stats .gold, #x-stats .pokal')), (await text(p, '#x-stats .fig')) + ' # ' + (await text(p, '#x-recap .figs .fig')));
   await p.click('#x-recap [data-xr="year"]'); await p.waitForTimeout(60);
   P.ok('… im Jahr wie bisher: Kraft, 1RM geschätzt, Einheiten', /Kraft · 1RM geschätzt · Einheiten/.test((await p.$$eval('#x-recap .fig', l => l.map(f => f.innerText.split('\n').pop().trim()))).join(' · ')), (await p.$$eval('#x-recap .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ')))).join(' | '));
   P.ok('keine Fehler (Blatt der Übung)', !o.fehler.length, o.fehler.join());
   await o.browser.close();
+
+  /* 8b. Muskelzeile (Runde 1): Der Punkt steht nur zwischen zwei Wörtern derselben Zeile. Bricht sie um, beginnt die zweite Zeile mit dem ersten Nebenmuskel, bündig, ohne „·“ davor
+     (P1: keiner am Zeilenende). Geprüft an allen Übungen mit Katalog, bei 320 und 390 px. */
+  const muskelZeile = () => p.evaluate(() => { const m = document.querySelector('#x-kat .xk-m'); if (!m) return null; const a = m.querySelector('span > span'), b = m.querySelector('.xk-n'), i = m.querySelector('.xk-n i');
+    if (!b) return { eine: true, ok: Math.abs(a.getBoundingClientRect().left + parseFloat(getComputedStyle(a).paddingLeft) - m.getBoundingClientRect().left) < 0.5 }; const P = m.getBoundingClientRect(), A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), I = i.getBoundingClientRect(), pad = parseFloat(getComputedStyle(b).paddingLeft);
+    const um = B.top > A.top + 2; return { um, text: m.innerText.replace(/\s+/g, ' ').trim(), ok: Math.abs(A.left + pad - P.left) < 0.5 && (um ? I.right <= P.left + 0.5 && Math.abs(B.left + pad - P.left) < 0.5 : I.left >= P.left && I.left > A.right) }; });
+  for (const breite of [320, 390]) {
+    await neu(null, { breite });
+    const erg = [];
+    for (const id of ['ap8', 'ap13', 'ap14', 'ap10', 'ap1', 'ap5']) {
+      await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(40);
+      await p.click('#osheet [data-k="ex"][data-id="' + id + '"]'); await p.waitForTimeout(120);
+      const z = await muskelZeile(); if (z) erg.push(Object.assign({ id }, z));
+    }
+    P.ok(breite + ' px: Muskelzeile bündig, Punkt nur zwischen Wörtern einer Zeile (' + erg.filter(z => z.um).length + ' von ' + erg.length + ' umgebrochen)', erg.length >= 4 && erg.every(z => z.ok) && (breite === 390 || erg.some(z => z.um)), JSON.stringify(erg));
+    if (breite === 390) P.ok('… Text unverändert „Haupt · Neben“ (Vorlesen, Suche)', erg.filter(z => !z.eine).every(z => / · /.test(z.text) && !/^·/.test(z.text)), JSON.stringify(erg.map(z => z.text)));
+    P.ok('keine Fehler (Muskelzeile ' + breite + ')', !o.fehler.length, o.fehler.join());
+    await o.browser.close();
+  }
 
   /* 9. Katalog verknüpfen: Der verknüpfte Eintrag steht oben unter „Ohne Katalog“ mit Haken, auch als Nicht-Kernübung (Bankdrücken Multipresse), und unten nicht noch einmal */
   const d9 = daten(); d9.K.ex.ap14 = { n: 'Bankdrücken', c: 'bank_mp' };
