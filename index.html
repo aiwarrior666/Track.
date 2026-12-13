@@ -237,7 +237,7 @@ dialog::backdrop{background:rgba(3,5,12,.5);-webkit-backdrop-filter:blur(16px) s
 .x{border-radius:50%;background:var(--fill);display:grid;place-items:center}
 .fld{display:flex;flex-direction:column;gap:6px}
 .fld>span{color:var(--muted)}
-input[type="text"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);padding:11px 14px;width:100%;min-width:0;box-shadow:var(--rand-s)}
+input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);padding:11px 14px;width:100%;min-width:0;box-shadow:var(--rand-s)}
 /* Eingabefelder (v95, mein Vorschlag, sein „überall nachziehen“): fast Kapseln und ohne blauen Rahmen. Beim Tippen zeigt wie in iOS die blaue Einfügemarke, wo man ist;
    das Feld bekommt nur eine feine graue Kante. Markierter Text ist zart blau hinterlegt statt kräftig. */
 input:focus-visible,.n-text:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--mid)}
@@ -827,7 +827,7 @@ button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100
 .kset input[type="text"]{padding:8px 8px;font-size:16px;font-weight:600;text-align:center}
 .kset button,.x.sm{width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
 .x.sm svg{width:12px;height:12px}
-#kform .stepper input,#lform .stepper input,#pform .stepper input{text-align:left;font-family:var(--body);font-weight:400;font-size:16px;letter-spacing:0;padding:11px 14px}
+#kform .stepper input,#lform .stepper input,#pform .stepper input,#mform #m-catnew{text-align:left;font-family:var(--body);font-weight:400;font-size:16px;letter-spacing:0;padding:11px 14px}   /* v287: auch der Name einer neuen Kategorie (stand in der Zahlenschrift, der Platzhalter war abgeschnitten) */
 .entries .xrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .entries b.up{color:var(--good)}
 .entries b.down{color:var(--danger)}
@@ -1372,7 +1372,7 @@ button.lastx:active{background:var(--fill)}
 .stepper button{border-radius:50%}
 .seg2{border-radius:999px;padding:3px}
 .seg2 button{border-radius:999px}
-input[type="text"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border-radius:22px}
+input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border-radius:22px}
 .lx-tab{border-radius:999px}
 .lt-r .pv,.lt-r.act .n,.lt-r .chk{border-radius:12px}
 .cat .track{border-radius:3px}
@@ -1440,7 +1440,7 @@ dialog[open].zu::backdrop{animation:glasAus .15s cubic-bezier(.4,0,.6,1) forward
 .row,.card,.entries,.rows.one,.fig,.remind,.kx,.prow{box-shadow:var(--rand)}
 .seg2,.tog,.x,.ghost,.chip,.lx-tab,.lx-m,.lx-akt button,.n-text,.stepper button,.zk,.z-list button,.lt-r.act .n,.lt-r .pv{box-shadow:var(--rand-s)}
 .rows.one .row,.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],#l-del{box-shadow:none}
-input[type="text"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border:0}
+input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border:0}
 .chip,.lx-tab{background:var(--surface)}
 .card .chip{background:var(--fill)}
 .stepper button,.mnav button{border:0;background:var(--surface)}
