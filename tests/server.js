@@ -90,6 +90,17 @@ lauf(async () => {
     await einstSeite(page, 'gger'); await page.click('#es-body [data-h="ger"][data-v="kabel"]'); await kurz(page);
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     gleich('Gym: Ausstattung ohne Kabelzug, Körpergewicht immer (P3)', (await docs(page)).o['track-gym'].ausstattung, ['Langhantel', 'Kurzhantel', 'Maschine', 'Multipresse', 'SZ-Stange', 'Kettlebell', 'Band', 'Sonstiges', 'Körpergewicht']);
+    /* P4: letzte Antworten im Blatt „Plan erstellen“ und das Archiv, nur wenn es sie gibt; im Archiv steht nichts mehr unter plaene */
+    gleich('Gym: ohne Plan erstellen und Archiv keine Felder dafür (P4)', ['plan_erstellen' in nz.o['track-gym'], 'archiv' in nz.o['track-gym']], [false, false]);
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(page, 'training'); await kurz(page);
+    await page.click('#v-training [data-k="ordnen"]'); await page.click('#o-gen [data-og="gen"]'); await kurz(page);
+    await page.click('#g-body [data-g="t"][data-v="2"]'); await page.click('#g-body [data-g="z"][data-v="k"]'); await page.click('#g-body [data-g="f"][data-v="arme"]'); await page.click('#g-los'); await kurz(page);
+    await page.click('#g-ok'); await kurz(page); await page.click('#gw-neu'); await kurz(page);
+    await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
+    { const g4 = (await docs(page)).o['track-gym'], pe = g4.plan_erstellen;
+      gleich('Gym: plan_erstellen mit Wörtern, archiv mit seinen Einheiten (P4)', [pe.tage, pe.minuten, pe.ziel, pe.ort, pe.schwerpunkt, typeof pe.erfahrung, g4.archiv], [2, 60, 'Kraft', 'Studio', ['Arme'], 'string', ['Torso A', 'Beine A']]);
+      gleich('Gym: plaene nur mit den neuen Einheiten (P4)', [g4.plaene.name, g4.plaene.einheiten.map(e => e.name), g4.plaene.naechste_einheit], ['Ganzkörper', ['Ganzkörper A', 'Ganzkörper B'], 'Ganzkörper A']); }
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     /* Stand in den Einstellungen */
     await einstSeite(page, 'heute');
     p.ok('Einstellungen: Reihe heißt Server', /Server/.test(await text(page, '#es-body')));

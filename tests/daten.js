@@ -42,7 +42,9 @@ function beispiel() {
 
   /* e5 aus dem Katalog angelegt (c, Schritt des Katalogs), e6 mit ausdrücklich „Sonstige“ (g 'sonst'; der Name allein ergäbe Rücken), beide erst in den letzten Wochen dabei (P1) */
   const K = { ex: { e1: { n: 'Bankdrücken' }, e2: { n: 'Kniebeuge' }, e3: { n: 'Klimmzüge' }, e4: { n: 'Schulterdrücken' }, e5: { n: 'Seitheben Kurzhantel', c: 'seitheben_kh', st: 2 }, e6: { n: 'Face Pulls', g: 'sonst' } }, log: {},
-    plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }, { id: 'e3', sets: 3 }, { id: 'e4', sets: 3 }, { id: 'e5', sets: 3 }, { id: 'e6', sets: 2 }] }, p2: { n: 'Beine', items: [{ id: 'e2', sets: 4 }] } }, meta: {}, live: null };
+    plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }, { id: 'e3', sets: 3 }, { id: 'e4', sets: 3 }, { id: 'e5', sets: 3 }, { id: 'e6', sets: 2 }] }, p2: { n: 'Beine', items: [{ id: 'e2', sets: 4 }] },
+      /* im Archiv (P4): steht weder im Plan noch auf der Gym-Seite, nur im Blatt „Plan“ unter „Archiv 1“ */
+      p0: { n: 'Ganzkörper', items: [{ id: 'e2', sets: 3 }, { id: 'e1', sets: 3 }, { id: 'e3', sets: 2 }], o: 1, a: 1 } }, meta: {}, live: null };
   for (let j = 0; j < 22; j++) {
     const k = tag(2 + j * 4), w = 72.5 - Math.floor(j / 3) * 2.5, w5 = 12 - Math.floor(j / 4) * 2;
     K.log[k] = j % 2 ? { e2: [[100 - j, 8], [100 - j, 8], [100 - j, 6]], e1: [[w, 7], [w, 6]] } : Object.assign({ e1: [[w, 8 + (j % 3)], [w, 7], [w - 2.5, 6]], e3: [[0, 12 - (j >> 2)], [0, 8], [0, 6]], e4: [[40, 8], [40, 7]] },

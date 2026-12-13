@@ -7246,6 +7246,7 @@ function genWahl(slot, c, u) {
   const pen = k => { let x = 0; const n = k.n.toLowerCase();
     if (g.o !== 's') { if (GEN_STANGE.test(n)) x += 4; if (GEN_BANK.test(n)) x += 1; }
     if (g.o !== 'k' && k.ger === 'band') x += 2;   // Band nur, wo es nichts anderes gibt
+    if (g.o === 'h' && g.e !== 'a' && k.ger === 'koerper' && /^(kb|as|hb|ht)$/.test(s)) x += 1;   // Beine mit Kurzhanteln: ohne Gewicht zu leicht für Geübte
     if (GEN_SCHWER.indexOf(k.id) >= 0) x += g.e === 'a' ? 10 : g.e === 'f' ? 2 : 0;
     if (g.e === 'a' && g.o === 's' && k.art === 'verbund' && k.ger !== 'maschine' && k.ger !== 'kabel') x += 1;
     if ((GEN_VOR[slot] || []).indexOf(k.id) >= 0 || (s === 'hb' && g.z !== 'k' && /^kreuzheben_rum(_kh)?$/.test(k.id)) || (g.e === 'a' && g.o === 's' && GEN_VOR_A.indexOf(k.id) >= 0)) x -= 1;
@@ -7304,8 +7305,9 @@ function genRaus(u, i, c) { const it = u.items[i]; if (i > 0 && u.items[i - 1].s
 const genWoche = (units, G) => units.reduce((s, u) => s + genEinheit(u, G), 0);
 const genEinheit = (u, G) => u.items.reduce((t, it) => t + it.sets * (it.ga[G] || 0), 0);
 const genCap = (u, it, n) => Object.keys(it.ga).every(G => genEinheit(u, G) + (n || 1) * it.ga[G] <= 11 + 1e-9);   // je Muskel und Einheit höchstens 11 [Rem26]
-/* Zu lang (5.7): (a) Gegenspieler als Supersatz, (b) niedrigste Priorität einen Satz weniger, (c) Isolation streichen, deren Muskel mit 4 Sätzen gedeckt bleibt, (d) Isolation von hinten,
-   (e) Hauptübung einen Satz weniger, (f) Grundübung von hinten (bleiben drei). Nie unter 4 Sätze je Muskel und Woche, solange es anders geht [Pel25]; Beinbeugen bleibt einmal je Woche. */
+/* Zu lang (5.7): (a) Gegenspieler als Supersatz, (b) niedrigste Priorität einen Satz weniger, (c) Isolation streichen, deren Muskel mit 4 Sätzen gedeckt bleibt, (c2) ebenso eine dritte
+   Grundübung, (d) Isolation von hinten, (e) Hauptübung einen Satz weniger, (f) Grundübung von hinten (bleiben drei). Nie unter 4 Sätze je Muskel und Woche, solange es anders geht [Pel25];
+   Beinbeugen bleibt einmal je Woche. */
 function genKuerzen(u, units, c, bd) {
   const m = c.g.m + 1e-9, prio = it => it.haupt ? 5 : c.fm.has(genGruppe(it.k ? it.k.m[0] : '')) ? (genVerbund(it) ? 4 : 3) : genVerbund(it) ? 2 : /^(waden|bauch|schulter_hinten)$/.test(it.k.m[0]) ? 0 : 1;
   const bleibt = (it, minus) => Object.keys(it.ga).every(G => !bd[G] || genWoche(units, G) - minus * it.ga[G] >= 4 - 1e-9);
@@ -7315,6 +7317,7 @@ function genKuerzen(u, units, c, bd) {
     if (genSuper(u) >= 0) continue;
     let x = reihe().find(o => !o.it.haupt && o.it.sets > 2 && bleibt(o.it, 1)); if (x) { x.it.sets--; continue; }
     x = reihe().find(o => !genVerbund(o.it) && prio(o.it) < 3 && bleibt(o.it, o.it.sets) && !knie(o.it)); if (x) { genRaus(u, x.i, c); continue; }
+    x = u.items.filter(genVerbund).length > 2 && reihe().find(o => genVerbund(o.it) && !o.it.haupt && prio(o.it) < 4 && bleibt(o.it, o.it.sets)); if (x) { genRaus(u, x.i, c); continue; }
     x = reihe().find(o => !genVerbund(o.it)); if (x) { genRaus(u, x.i, c); continue; }
     x = reihe().find(o => o.it.haupt && o.it.sets > 2); if (x) { x.it.sets--; continue; }
     x = u.items.length > 3 && reihe().find(o => !o.it.haupt); if (x) { genRaus(u, x.i, c); continue; }
@@ -7323,11 +7326,13 @@ function genKuerzen(u, units, c, bd) {
 }
 /* Sätze bis ans untere Ende des Bands (5.9): je Übung höchstens 3 (die 4.-Satz-Regel in kDi zählte einen vierten als Dropsatz), dort, wo der Muskel in der Woche am wenigsten hat,
    nur, wenn die Einheit in der Zeit bleibt. Erst jeder Muskel auf 4 [Pel25], dann der Schwerpunkt bis in sein Band (5.9: Muskeln nach Priorität), dann reihum je Muskel ein Schritt
-   (große zuerst), damit die Zeit nicht an die ersten geht. Passt kein Satz mehr, erst ein Supersatz (nur, wenn dann ein Satz passt), dann eine weitere Übung. */
+   (große zuerst), damit die Zeit nicht an die ersten geht; auf 4 der zuerst, dem am meisten fehlt. Je Stufe erst nur Sätze und Supersätze, dann auch eine weitere Übung (kostet mehr Zeit). */
 function genFuellen(units, c, bd) {
   const alle = GEN_REIHE.filter(G => bd[G]);
-  const runden = (reihe, ziel) => { for (let r = 0; r < 80; r++) { let weiter = false; reihe.forEach(G => { if (genWoche(units, G) < ziel(G) - 1e-9 && genSchritt(units, c, G)) weiter = true; }); if (!weiter) break; } };
-  runden(alle, G => Math.min(4, bd[G][0]));
+  const runden = (reihe, ziel, fehlt) => [false, true].forEach(dazu => { for (let r = 0; r < 80; r++) {
+    let weiter = false; const l = fehlt ? reihe.slice().sort((a, b) => (ziel(b) - genWoche(units, b)) - (ziel(a) - genWoche(units, a))) : reihe;
+    l.forEach(G => { if (genWoche(units, G) < ziel(G) - 1e-9 && genSchritt(units, c, G, dazu)) weiter = true; }); if (!weiter) break; } });
+  runden(alle, G => Math.min(4, bd[G][0]), true);
   runden(alle.filter(G => c.fm.has(G)), G => bd[G][0]);
   runden(alle, G => bd[G][0]);
 }
@@ -7342,10 +7347,10 @@ function genPlus(units, c, G) {   // der beste Satz mehr für G, der in die Zeit
   }));
   return { best, eng };
 }
-function genSchritt(units, c, G) {
+function genSchritt(units, c, G, dazu) {
   const a = genPlus(units, c, G); if (a.best) { a.best.it.sets++; return true; }
   for (const u of a.eng) { const i = genSuper(u); if (i < 0) continue; const b = genPlus(units, c, G); if (b.best) { b.best.it.sets++; return true; } delete u.items[i].su; }
-  return genDazu(units, c, G);
+  return !!dazu && genDazu(units, c, G);
 }
 const GEN_KLEIN = ['schulter_seite', 'schulter_hinten', 'bizeps', 'trizeps'];   // Waden nur an Bein- und Ganzkörpertagen
 function genDazu(units, c, G) {
@@ -7370,7 +7375,8 @@ function genUeber(units, c, bd) {
 }
 function genPlan(g) {
   const c = genCtx(g), sp = genSplit(g), bd = genBaender(g), units = sp.l.map(e => ({ typ: e.typ, n: e.n, items: [] }));
-  units.forEach(u => GEN_EH[u.typ].forEach(slot => { const w = genWahl(slot, c, u); if (w) { genNimm(c, w); u.items.push(genItem(w, w.haupt ? 3 : 2)); } }));
+  /* Bauch zählt ohne Schwerpunkt nicht im Band: in kurzen Einheiten (unter 60 min) bleibt die Zeit für die Muskeln im Band */
+  units.forEach(u => GEN_EH[u.typ].forEach(slot => { if (slot === 'r' && g.m < 60 && !c.fm.has('bauch')) return; const w = genWahl(slot, c, u); if (w) { genNimm(c, w); u.items.push(genItem(w, w.haupt ? 3 : 2)); } }));
   units.forEach(u => genOrdnen(u, c));
   units.forEach(u => genKuerzen(u, units, c, bd));
   genFuellen(units, c, bd);
@@ -9260,7 +9266,7 @@ function gleicheZeiten(nn) {
 function gleicheNamen(kk) {
   const name = s => String(s).trim().toLowerCase(), ux = {}, up = {};
   for (const id in kk.ex) if (!K.ex[id]) { const da = kExs().find(e => name(e.n) === name(kk.ex[id].n)); if (da) ux[id] = da.id; }
-  for (const id in kk.plans) if (!(K.plans || {})[id]) { const da = kPlans().find(p => name(p.n) === name(kk.plans[id].n)); if (da) up[id] = da.id; }
+  for (const id in kk.plans) if (!(K.plans || {})[id]) { const da = kPlans().find(p => name(p.n) === name(kk.plans[id].n)) || kArchiv().find(p => name(p.n) === name(kk.plans[id].n)); if (da) { up[id] = da.id; delete kk.plans[id].a; } }   // P4: auch eine im Archiv; ob sie dort steht, entscheidet die hiesige
   const um = (o, u) => { for (const id in u) if (id in o) { if (!(u[id] in o)) o[u[id]] = o[id]; delete o[id]; } };
   um(kk.ex, ux); um(kk.plans, up);
   for (const d in kk.log) um(kk.log[d], ux);
@@ -9547,12 +9553,14 @@ function melde(t) {
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[id$="-del"], [data-vdel], [data-undo]'); if (!b) return;
   let before = null; try { before = localStorage.getItem(LS); } catch (x) {}
+  const dlg = b.closest('dialog');   // jetzt merken: Die Liste wird gleich neu gezeichnet, dann hängt der Knopf nicht mehr im Blatt
   setTimeout(() => {
     let after = null; try { after = localStorage.getItem(LS); } catch (x) {}
     if (before == null || after === before) return;
     toastEl.firstElementChild.textContent = b.dataset.undo ? b.dataset.undo : b.id === 'l-del' ? 'Training verworfen' : b.dataset.k === 'skip' ? 'Übersprungen' : 'Gelöscht';   // P4: eigener Text in data-undo („Plan übernommen“)
-    /* Ein offenes Blatt sperrt alles außerhalb: Der Hinweis muss dann im Blatt liegen, sonst ließe er sich nicht antippen */
-    (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl);
+    /* Ein offenes Blatt sperrt alles außerhalb: Der Hinweis muss dann im Blatt liegen, sonst ließe er sich nicht antippen. Bleibt das Blatt des Knopfs offen, ist es das oberste
+       (P4: Archiv über dem Blatt „Plan“; querySelector fände das untere, weil es im Dokument vorn steht) */
+    (dlg && dlg.open && !dlg.classList.contains('zu') ? dlg : document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl);
     toastZeig();
     undo = { before, after, timer: setTimeout(toastOff, 7000) };
     haptik('mittel');
