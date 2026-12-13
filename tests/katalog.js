@@ -293,7 +293,9 @@ lauf(async () => {
   P.ok('… „Übung wählen“ über „Einheit ändern“ trägt „oben“', await p.evaluate(() => document.querySelector('#uwsheet').classList.contains('oben')));
 
   /* 9. Verworfen (Runde 2): Eine Katalogübung, die nur angetippt wurde, fällt mit dem Verwerfen wieder weg (Plan und Training); seine Übungen bleiben, wie sie sind */
-  await zu(); const exVor = JSON.stringify((await gespeichert(p)).K.ex), hip = async () => { await p.fill('#uw-q', 'hip thrust'); await p.click('#uw-list [data-uw="kat"][data-c="hip_thrust"]'); await p.waitForTimeout(120); };
+  /* Vorher einmal Plan auf und zu: Was frühere Schritte angelegt und über close() von außen (zu) stehen ließen, räumt das Schließen jetzt weg (Unterarmstütz) */
+  await zu(); await p.click('#v-training [data-k="plan"][data-id="app3"]'); await p.waitForTimeout(150); await p.click('#ps-close'); await p.waitForTimeout(200);
+  const exVor = JSON.stringify((await gespeichert(p)).K.ex), hip = async () => { await p.fill('#uw-q', 'hip thrust'); await p.click('#uw-list [data-uw="kat"][data-c="hip_thrust"]'); await p.waitForTimeout(120); };
   const nurWerte = ex => JSON.stringify(Object.keys(ex).filter(id => ex[id]).sort().map(id => [id, ex[id]]));
   await p.click('#v-training [data-k="plan"][data-id="app3"]'); await p.waitForTimeout(150); await p.click('#p-add'); await p.waitForTimeout(100); await hip();
   const exMit = (await gespeichert(p)).K.ex, hipId = Object.keys(exMit).find(id => exMit[id] && exMit[id].n === 'Hip Thrust');

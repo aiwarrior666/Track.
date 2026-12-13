@@ -4364,7 +4364,8 @@ function uebungAnlegen(name, kat) {
 /* Runde 2: Was „Übung wählen“ in dieser Sitzung neu anlegt (aus dem Katalog genügt ein Tipp), merkt sich uwNeu, bis es gebraucht wird. Geht das Blatt Plan, Einheit oder
    Training zu, fällt jede davon wieder weg, die nirgends steht (verworfen oder wieder entfernt); sonst bliebe nach einem Tipp beim Stöbern für immer eine nie trainierte Übung
    unter „Deine Übungen“. Steht sie in einem Plan oder einer gespeicherten Einheit, gehört sie ab dann zu seinen Übungen; das laufende Training und offene Blätter halten sie,
-   bis sie zu sind. Läuft beim Schließen synchron (closeK, closeP, closeL), damit „Gelöscht · Rückgängig“ beides zurückholt. Was er schon hatte, fasst das nie an. */
+   bis sie zu sind. Läuft nur in closeK, closeP und closeL, synchron: So holt „Gelöscht · Rückgängig“ beides zurück, und beim Rückgängig selbst (schließt die Blätter mit close(),
+   nachdem es den alten Stand gelegt hat) schreibt es nichts darüber. Was er schon hatte, fasst das nie an. */
 const uwNeu = new Set();
 function uwAufraeumen() {
   if (!uwNeu.size) return;
@@ -5596,7 +5597,6 @@ function openK(date) {
   kdlg.scrollTop = 0;
 }
 function closeK() { closeDlg(kdlg); uwAufraeumen(); }
-kdlg.addEventListener('close', uwAufraeumen);   // auch mit Escape oder close() von außen
 $('#ks-close').addEventListener('click', () => daneben(kdlg, kS, kStand, '#k-err', closeK));
 /* Ungespeichertes (v117, seine Meldung vom 25.11.: Dauer in „Einheit ändern“ eingetippt, „Blatt geht zu, nichts geändert“): Die Zahlentastatur des iPhones hat keine Taste zum Schließen.
    Wer sie loswerden will, tippt neben das Blatt oder zieht nach unten, und das schloss das ganze Blatt samt Eingabe. In den langen Blättern (Einheit ändern, Plan bearbeiten) schließt ein Tipp
@@ -6206,7 +6206,7 @@ function openL() {
   ensureLiveTick(); wakeOn();
 }
 function closeL() { closeDlg(ldlg); uwAufraeumen(); }
-ldlg.addEventListener('close', () => { saveLive(); wakeOff(); uwAufraeumen(); renderTraining(); });
+ldlg.addEventListener('close', () => { saveLive(); wakeOff(); renderTraining(); });
 $('#ls-close').addEventListener('click', closeL);
 ldlg.addEventListener('click', e => { if (e.target === ldlg) closeL(); });
 /* Gewicht oder Wiederholungen eines Satzes wählen. Ein neues Gewicht gilt auch für die offenen Sätze danach, die bisher dasselbe Gewicht hatten (gleiche Sätze bleiben gleich). */
@@ -6472,7 +6472,6 @@ function openP(id) {
   if (!pl) fokus($('#p-name'));
 }
 function closeP() { closeDlg(pdlg); uwAufraeumen(); }
-pdlg.addEventListener('close', uwAufraeumen);
 const pStand = () => JSON.stringify([$('#p-name').value, pS.items]);
 $('#ps-close').addEventListener('click', () => daneben(pdlg, pS, pStand, '#p-err', closeP));
 pdlg.addEventListener('click', e => { if (e.target === pdlg) daneben(pdlg, pS, pStand, '#p-err', closeP); });
