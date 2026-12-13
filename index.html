@@ -1480,6 +1480,7 @@ input[type="text"],input[type="number"],input[type="date"],input[type="month"],i
 .pull-k[aria-expanded="true"] svg{transform:rotate(180deg)}
 .pull-m{position:absolute;left:-6px;top:calc(100% + 6px);z-index:6;min-width:230px;display:flex;flex-direction:column;padding:6px;border-radius:16px;background:var(--schild);box-shadow:var(--rand-a),0 14px 36px rgba(0,0,0,.4)}
 .pull-m[hidden]{display:none}
+.card-head>*+.pull .pull-m{left:auto;right:-6px}   /* v287: Menü rechts im Kopf einer Karte (Cardio „Letzte Läufe“) klappt nach links auf, sonst ragte es über den Bildschirmrand */
 .pull-m button{display:flex;align-items:center;gap:9px;min-height:42px;border:0;background:none;padding:0 12px 0 10px;border-radius:10px;color:var(--ink);font:inherit;font-size:15px;text-align:left}
 .pull-m button:active{background:var(--fill)}
 .pull-m svg{flex:none;width:14px;height:14px;color:var(--at);visibility:hidden}
@@ -2134,12 +2135,13 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </div>
       <div class="chips" id="k-pick" role="group" aria-label="Passende Übungen" hidden></div>
     </div>
+    <!-- v287: Der Fuß zeichnet seit v275 die Unterkante des Blatts und muss deshalb das Letzte sein; „Einheit löschen“ lag darunter und wurde von seiner Rundung angeschnitten -->
+    <button type="button" class="ghost" id="k-weiter" hidden>Weiter trainieren</button>
     <div class="fuss">
       <p class="err" id="k-err" role="alert" hidden></p>
       <button class="primary" type="submit" id="k-save">Speichern</button>
+      <button type="button" class="ghost danger" id="k-del" hidden>Einheit löschen</button>
     </div>
-    <button type="button" class="ghost" id="k-weiter" hidden>Weiter trainieren</button>
-    <button type="button" class="ghost danger" id="k-del" hidden>Einheit löschen</button>
   </form>
 </dialog>
 
@@ -2254,8 +2256,8 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <div class="fuss">
       <p class="err" id="p-err" role="alert" hidden></p>
       <button class="primary" type="submit" id="p-save">Speichern</button>
+      <button type="button" class="ghost danger" id="p-del" hidden>Aus dem Plan löschen</button>
     </div>
-    <button type="button" class="ghost danger" id="p-del" hidden>Aus dem Plan löschen</button>
   </form>
 </dialog>
 
