@@ -87,12 +87,13 @@ lauf(async () => {
     gleich('Tipp auf eine Kachel fragt nicht noch einmal', await page.evaluate(() => window.__post.filter(o => o.art === 'nacht').length), 0);
     p.ok('lädt', (await text(page, '#ng-body')).includes('Kurve wird geladen'));
     const t0 = kp[TK].na, hr = []; for (let i = 0; i < 60; i++) hr.push([t0 + i * 450000, 58 + (i % 5) * 0.5]);
-    hr[30][1] = 95; hr[31][1] = 90;            // ein Ausreißer: zwei Messungen nebeneinander (7,5 min), markiert wird nur die äußerste (v244)
+    hr[30][1] = 95; hr[31][1] = 90;            // ein Ausreißer: zwei Messungen nebeneinander (7,5 min), markiert wird nur die äußerste (v244); seit v292 ist sie der Höchste und trägt den Ring
+    hr[50][1] = 88;                            // zweiter Ausreißer um 05:45: bleibt der farbige Punkt
     hr.push(['x', 3], [t0, null]);             // fällt weg
     /* Phasen: Kern 23:30–1:00, Tief 1:00–2:00, wach 2:00–2:10, REM 2:10–3:10, Kern 3:10–7:00; dazu Unsinn (Ende vor Beginn, Phase 7) */
     const m = x => t0 + x * 60000, ph = [[m(0), m(90), 2], [m(90), m(150), 3], [m(150), m(160), 0], [m(160), m(220), 1], [m(220), m(450), 2], [m(10), m(5), 2], [m(0), m(9), 7]];
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr, hv: [], o2: [[t0, 0.97]], rr: [], ph }); await page.waitForTimeout(80);
-    gleich('Kurve der Nacht: Linie, ein roter Punkt, Beginn und Ende als Uhrzeit', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); const t = [...s.querySelectorAll('text')].filter(x => x.getAttribute('y') === '162').map(x => x.textContent); return [!!s.querySelector('.g-trend'), s.querySelectorAll('.nk-a').length, t[0], t[t.length - 1]]; }), [true, 1, '23:30', '07:00']);
+    gleich('Kurve der Nacht: Linie, ein roter Punkt (der Ausreißer um 05:45; der höchste trägt den Ring, nicht beides), zwei Ringe (Tiefster, Höchster), Beginn und Ende als Uhrzeit', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); const t = [...s.querySelectorAll('text')].filter(x => x.getAttribute('y') === '162').map(x => x.textContent); return [!!s.querySelector('.g-trend'), s.querySelectorAll('.nk-a').length, s.querySelectorAll('.nk-p').length, t[0], t[t.length - 1]]; }), [true, 1, 2, '23:30', '07:00']);
     gleich('Nacht: Kurve und Raster enden knapp vor dem Rand, nur die Füllung reicht ganz bis zur Kante', await page.evaluate(() => {
       const s = document.querySelector('#ng-body .nk'), l = s.querySelector('.g-trend'), a = s.querySelector('.g-area');
       const raster = [...s.querySelectorAll('.g-grid, .nk-bd')];
@@ -103,9 +104,16 @@ lauf(async () => {
     gleich('Verlauf mit Sinn (v246): senkrecht, im Bereich die Farbe des Werts, darüber die zweite, darunter die dritte (v256); Ausreißer nach oben in der zweiten Farbe', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), g = s.querySelector('linearGradient[id$="l"]'), st = [...g.querySelectorAll('stop')].map(x => x.getAttribute('style').replace('stop-color:', '')); return [g.getAttribute('x1') === g.getAttribute('x2'), st.length, /2\)$/.test(st[0]) && /3\)$/.test(st[3]), st[1] === st[2] && !/2\)$/.test(st[1]), /2\)$/.test(s.querySelector('.nk-a').style.fill)]; }), [true, 4, true, true, true]);
     { const r = await page.evaluate(() => { const c = document.querySelector('#ng-body .nk .nk-a').getBoundingClientRect(); return [c.left + c.width / 2, c.top]; });
       await page.mouse.click(r[0] + 6, r[1] + 40); await page.waitForTimeout(60);
-      gleich('Tipp neben dem Ausreißer zeigt ihn (nicht die nächste Messung daneben)', await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|')), '95 /min|03:15'); }
+      gleich('Tipp neben dem Ausreißer zeigt ihn (nicht die nächste Messung daneben)', await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|')), '88 /min|05:45'); }
+    /* v292 (seine Wahl A 14.12.): der höchste Puls trägt denselben Ring wie der tiefste; ein Tipp daneben zeigt genau diese Messung */
+    { const r = await page.evaluate(() => { const l = [...document.querySelectorAll('#ng-body > div.nk-card:first-of-type .nk-p')].sort((a, b) => a.getAttribute('cy') - b.getAttribute('cy')), c = l[0].getBoundingClientRect(), d = l[1].getBoundingClientRect(); return [c.left + c.width / 2, c.top, d.left + d.width / 2, d.top, getComputedStyle(l[0]).stroke === getComputedStyle(l[1]).stroke && l[0].getAttribute('r') === l[1].getAttribute('r')]; });
+      p.ok('Tiefster und Höchster: zwei gleiche Ringe', r[4]);
+      await page.mouse.click(r[0] + 6, r[1] + 40); await page.waitForTimeout(60);
+      gleich('Tipp neben dem höchsten Punkt zeigt ihn', await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|')), '95 /min|03:15');
+      await page.mouse.click(r[2] + 6, r[3] - 30); await page.waitForTimeout(60);
+      gleich('Tipp neben dem tiefsten Punkt zeigt ihn', await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|')), '58 /min|23:30'); }
     /* v291: beim Puls steht der Tiefste mit Uhrzeit in jeder Nacht (bis v290 „Min“, solange nirgends drei Messungen in 5 Minuten lagen) */
-    gleich('Zahlen: Ø Nacht, Tiefster mit Uhrzeit, Max', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['60/min Ø Nacht', '58/min Tiefster · 23:30', '95/min Max']);
+    gleich('Zahlen: Ø Nacht, Tiefster und Höchster mit Uhrzeit', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['60/min Ø Nacht', '58/min Tiefster · 23:30', '95/min Höchster · 03:15']);
     await page.click('#ng-close'); await page.waitForTimeout(400);
     p.ok('Schlafphasen ohne Schein (v244)', await page.evaluate(() => !document.querySelector('#v-gewicht .ph-svg [filter]') && getComputedStyle(document.querySelector('#v-gewicht .ph-bar i')).boxShadow === 'none'));
     gleich('Schlafphasen mit App: Verlauf in vier Reihen (Kern 2, Tief 1, Wach 1, REM 1 Balken), Striche an den Wechseln, Anteile aus den Stücken',
@@ -160,9 +168,9 @@ lauf(async () => {
     /* Seit v276 (seine Wahl A) beim Puls statt „Min“ der Tiefste mit Uhrzeit; seit v291 die niedrigste Messung selbst (52, bis v290 der 5-Minuten-Schnitt 54), Max weiter aus allen Messungen.
        Auch in der zusammengefassten Kurve steht der Punkt auf dieser Messung: Er ist der tiefste Punkt der Linie */
     const fz = await page.$$eval('#ng-body .figs .fig', l => l.slice(1).map(f => f.innerText.replace(/\s+/g, ' ')));
-    p.ok('Puls: „Tiefster“ ist die niedrigste Messung mit Uhrzeit, Max aus allen Messungen, Punkt auf der Kurve', /^52\/min Tiefster · \d\d:\d\d$/.test(fz[0]) && fz[1] === '70/min Max' && !!(await page.$('#ng-body .nk .nk-p')), JSON.stringify(fz));
-    p.ok('dichte Kurve: der Punkt liegt am tiefsten Punkt der Linie', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), cy = +s.querySelector('.nk-p').getAttribute('cy');
-      const ys = s.querySelector('.g-trend').getAttribute('d').match(/-?[\d.]+/g).map(Number).filter((v, i) => i % 2 === 1); return Math.abs(Math.max.apply(null, ys) - cy) < 0.11; }));
+    p.ok('Puls: „Tiefster“ ist die niedrigste, „Höchster“ die höchste Messung, beide mit Uhrzeit und Punkt auf der Kurve', /^52\/min Tiefster · \d\d:\d\d$/.test(fz[0]) && /^70\/min Höchster · \d\d:\d\d$/.test(fz[1]) && (await page.$$('#ng-body > div.nk-card:first-of-type .nk-p')).length === 2, JSON.stringify(fz));
+    p.ok('dichte Kurve: die Punkte liegen am tiefsten und am höchsten Punkt der Linie', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), cy = [...s.querySelectorAll('.nk-p')].map(c => +c.getAttribute('cy'));
+      const ys = s.querySelector('.g-trend').getAttribute('d').match(/-?[\d.]+/g).map(Number).filter((v, i) => i % 2 === 1); return Math.abs(Math.max.apply(null, ys) - Math.max.apply(null, cy)) < 0.11 && Math.abs(Math.min.apply(null, ys) - Math.min.apply(null, cy)) < 0.11; }));
     await page.click('#ng-close'); await page.waitForTimeout(400);
     await page.click('#v-gewicht .nw[data-v="nv"]'); await page.waitForTimeout(120);
     gleich('HRV-Blatt: Kurve aus den RMSSD-Messungen (Min 68, Max 72)', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['70ms Ø Nacht', '68ms Min', '72ms Max']);
@@ -180,6 +188,7 @@ lauf(async () => {
       setze(218, 48); setze(224, 47); setze(230, 49);   // 03:14: 47 im Tal der Nacht
       hr.push([mi(224) - 4000, 52], [mi(224) + 4000, 51]); hr.unshift([mi(224), 55]);   // dicht daneben zwei weitere Messungen und eine zweite mit demselben Zeitpunkt (Prüf-Agent v291)
       setze(152, 59); hr.push([mi(150.5), 58], [mi(151.2), 60]);   // 02:00 bis 02:02: drei Messungen in 5 Minuten, kurz wach
+      setze(302, 60);   // 04:32: noch einmal 60; als Höchster zählt die erste (02:01)
       (extra || []).forEach(q => hr.push(q));
       return hr.sort((a, b) => a[0] - b[0]); };
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: daten(kp) });
@@ -188,10 +197,13 @@ lauf(async () => {
     const figs = () => page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ')));
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: kurve(), hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
     await page.click('#v-gewicht .nw[data-v="nh"]'); await page.waitForTimeout(450);
-    gleich('seltene Messungen: Tiefster ist die niedrigste Messung (47, zuerst um 01:02, noch einmal um 03:14), nicht die drei dichten Messungen um 2:00', await figs(), ['60/min Ø Nacht', '47/min Tiefster · 01:02', '60/min Max']);
-    { const bb = await (await page.$('#ng-body .nk .nk-p')).boundingBox();
+    gleich('seltene Messungen: Tiefster ist die niedrigste Messung (47, zuerst um 01:02, noch einmal um 03:14), nicht die drei dichten Messungen um 2:00', await figs(), ['60/min Ø Nacht', '47/min Tiefster · 01:02', '60/min Höchster · 02:01']);
+    { const bb = await (await page.$('#ng-body > div.nk-card:first-of-type .nk-p')).boundingBox();
       await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2 - 12); await page.waitForTimeout(80);
       gleich('Punkt, Zahl und Ablesen sind dieselbe Messung', await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|')), '47 /min|01:02'); }
+    { const l = await page.$$eval('#ng-body > div.nk-card:first-of-type .nk-p', l => l.map(c => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, +c.getAttribute('cy')]; })); l.sort((a, b) => a[2] - b[2]);
+      await page.mouse.click(l[0][0], l[0][1] + 14); await page.waitForTimeout(80);
+      gleich('Höchster: Punkt, Zahl und Ablesen sind dieselbe Messung (die erste von zwei gleich hohen)', [l.length, await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|'))], [2, '60 /min|02:01']); }
     /* Gegenfall: Ändert sich an der Nacht nichts (nur der Ruhepuls des Tages), wird nichts neu geholt */
     const vor = await nachtPosts();
     await page.evaluate(o => window.TrackHuelle.form({ kp: [Object.assign({ d: o.d, rp: 49 }, o.x)] }), { d: TK, x: kp[TK] }); await page.waitForTimeout(80);
@@ -200,17 +212,17 @@ lauf(async () => {
     const nb2 = kp[TK].nb + 20 * 6e4;
     await page.evaluate(o => window.TrackHuelle.form({ kp: [Object.assign({ d: o.d }, o.x, { nb: o.nb2, nh: 58 })] }), { d: TK, x: kp[TK], nb2 }); await page.waitForTimeout(80);
     gleich('nachgereichte Nacht: Kurve noch einmal erfragt, mit dem neuen Ende', (await nachtPosts()).slice(vor.length), [[TK, nb2]]);
-    gleich('bis zur Antwort bleibt das offene Blatt, wie es war (Schnitt und Kurve wechseln zusammen)', await figs(), ['60/min Ø Nacht', '47/min Tiefster · 01:02', '60/min Max']);
+    gleich('bis zur Antwort bleibt das offene Blatt, wie es war (Schnitt und Kurve wechseln zusammen)', await figs(), ['60/min Ø Nacht', '47/min Tiefster · 01:02', '60/min Höchster · 02:01']);
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: kurve([[mi(455), 45], [mi(461), 46]]), hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
-    gleich('nach der Antwort: Tiefster aus der ganzen Nacht (45 um 07:05)', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Max']);
+    gleich('nach der Antwort: Tiefster aus der ganzen Nacht (45 um 07:05)', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Höchster · 02:01']);
     gleich('gespeichert: das neue Ende und der neue Schnitt, sonst nichts verloren', (z => [z.nb, z.nh, z.nv, z.pt])((await gespeichert(page)).T.kp[TK]), [nb2, 58, 38, 85]);
     /* Leere Antwort (iPhone gesperrt, Health gibt nichts heraus): die Kurve bleibt; frühestens nach einer Minute wird noch einmal gefragt */
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK }); await page.waitForTimeout(80);
-    gleich('leere Antwort löscht die Kurve nicht', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Max']);
+    gleich('leere Antwort löscht die Kurve nicht', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Höchster · 02:01']);
     const n1 = (await nachtPosts()).length;
     await page.evaluate(() => window.TrackHuelle.info({ app: '4.1', health: 'an' })); await page.waitForTimeout(80);
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: [], ph: [[kp[TK].na, kp[TK].na + 36e5, 2]] }); await page.waitForTimeout(80);
-    gleich('Antwort nur mit Phasen, ohne Puls: die Pulskurve bleibt', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Max']);
+    gleich('Antwort nur mit Phasen, ohne Puls: die Pulskurve bleibt', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Höchster · 02:01']);
     gleich('gleich danach keine neue Abfrage', (await nachtPosts()).length, n1);
     await page.clock.fastForward(61000);
     await page.evaluate(() => { document.querySelector('#ng-close').click(); }); await page.waitForTimeout(400);
@@ -232,6 +244,10 @@ lauf(async () => {
     gleich('nach der Antwort zur alten Spanne: einmal neu gefragt, mit dem neuen Ende', (await posts()).slice(1), [[TK, nb2]]);
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: [[kp[TK].na + 6e4, 55], [kp[TK].na + 12e4, 54]], hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
     gleich('danach Ruhe', (await posts()).length, 2);
+    /* v292: zwei Messungen (55 um 23:31, 54 um 23:32): der Höchste ist die erste, der Tiefste die zweite */
+    await page.click('#v-gewicht .nw[data-v="nh"]'); await page.waitForTimeout(300);
+    gleich('zwei Messungen: Tiefster die zweite, Höchster die erste, zwei Ringe', [await page.$$eval('#ng-body .figs .fig', l => l.slice(1).map(f => f.innerText.replace(/\s+/g, ' '))), (await page.$$('#ng-body > div.nk-card:first-of-type .nk-p')).length], [['54/min Tiefster · 23:32', '55/min Höchster · 23:31'], 2]);
+    await page.evaluate(() => { document.querySelector('#ng-close').click(); }); await page.waitForTimeout(400);
     /* Zwei Änderungen hintereinander, während die neue Kurve unterwegs ist: Die zweite geht nicht verloren (Prüf-Agent v291) */
     const aendern = nb => page.evaluate(o => window.TrackHuelle.form({ kp: [Object.assign({ d: o.d }, o.x, { nb: o.nb })] }), { d: TK, x: kp[TK], nb });
     const antwort = () => page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: [[kp[TK].na + 6e4, 55], [kp[TK].na + 12e4, 54]], hv: [], o2: [], rr: [], ph: [[kp[TK].na, kp[TK].na + 36e5, 2]] });
