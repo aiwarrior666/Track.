@@ -214,7 +214,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 .empty .primary,.empty .ghost,.empty .duo{align-self:stretch}
 .empty .chips{justify-content:center;margin-top:4px}
 .chips{display:flex;flex-wrap:wrap}
-.pk-g{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.pk-g{display:flex;flex-wrap:wrap;gap:8px 6px;flex-basis:100%}
 .chip{border-radius:999px;font-weight:500}
 .chip[aria-pressed="true"]{border-color:var(--accent-line);font-weight:600}
 
@@ -956,8 +956,9 @@ body{font-size:14px}
 .n-dl[hidden]{display:none}
 .n-dl>span{display:flex;color:var(--muted);margin:0 2px 0 4px}
 .n-dl>span svg{width:14px;height:14px}
-.n-dd{position:relative;display:inline-flex;align-items:center;overflow:hidden}
-.n-dd input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;border:0;font-size:16px}
+.n-dd{display:inline-flex;align-items:center}
+.n-dd::after{content:none}
+.n-dd input{position:absolute;inset:-4px 0;width:100%;height:calc(100% + 8px);min-height:0;opacity:0;padding:0;border:0;font-size:16px}
 .entries .l small.dl{display:inline-flex;align-items:center;gap:4px}
 .nsub{display:flex;gap:8px;align-items:center;margin-top:2px}
 .nsub small{margin:0}
@@ -991,7 +992,11 @@ body{font-size:14px}
 #form .fig b{font-size:19px}
 
 /* Wochenleiste und Kalender, in jedem Bereich. Punkte: g = Training, b = erledigt/eingetragen, p = teilweise */
-.wk{display:grid;grid-template-columns:repeat(7,1fr);padding:2px 0;margin-inline:min(0px,50% - 154px)}
+/* Nur die unsichtbare Tippfläche der äußeren Tage darf in den Seitenrand reichen. */
+.wk{display:grid;grid-template-columns:1fr repeat(5,minmax(44px,1fr)) 1fr;padding:2px 0}
+.wk .wd{position:relative}
+.wd:first-child::after,.wd:last-child::after{content:"";position:absolute;inset:0 auto 0 0;min-width:44px;width:100%}
+.wd:first-child::after{left:auto;right:0}
 .wd{border:0;background:none;padding:4px 0 3px;border-radius:14px;display:flex;flex-direction:column;align-items:center;color:var(--mid)}
 .wd small{font-size:11px;font-weight:600}
 .wd b{font-size:15px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
@@ -1257,7 +1262,7 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .entries button.es-wert{align-items:center}
 .es-nav b.dim,.es-wert b.dim{display:inline-flex;align-items:center;gap:6px;font-weight:400;white-space:nowrap}
 .es-nav b svg,.es-wert b svg{width:13px;height:13px}
-#es-body .chip[aria-disabled="true"],.chip:disabled,#te-ganz:disabled{opacity:.68}
+#es-body .chip[aria-disabled="true"],.chip:disabled,.sch:disabled,#te-ganz:disabled{opacity:.68}
 .es-reihe{display:flex;flex-direction:column;gap:6px}
 #es-reihe .prow,#es-ovr .prow,#es-wor .prow{transition:transform .18s ease}
 #es-body .fld{margin:0}
