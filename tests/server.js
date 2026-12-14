@@ -87,16 +87,14 @@ lauf(async () => {
     p.ok('Nacht: klein (unter 4 KB)', nz.m.docs['track-nacht-2026-12-09'].length < 4000);
     /* v291 (sein Wort 14.12.: „finde heraus, wie viel meine Uhr wirklich misst“): Zahl der Messungen in der Nacht im Dokument; gestern 7 bis 23 Uhr holt die App einmal und zählt je Stunde */
     gleich('Nacht: Messungen gezählt (Puls jede Minute: 391, Abstand 60 s, keine Lücke über 1 min)', nn.messungen, { puls: 391, puls_abstand_ueblich_s: 60, puls_kuerzester_abstand_s: 60, puls_laengste_luecke_min: 1, hrv: 0, spo2: 2, atmung: 0 });
-    { const anfr = await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') === 0).map(x => [x.tag, (x.b - x.a) / 36e5, new Date(x.a).getHours()]));
-      gleich('Messdichte: gestern 7 bis 23 Uhr einmal erfragt', anfr, [['tag:2026-12-08', 16, 7]]);
-      p.ok('Messdichte: ohne Antwort kein Dokument', !('track-messdichte' in nz.m.docs));
-      const t7 = new Date(2026, 11, 8, 7).getTime(), tg = []; for (let i = 0; i < 12; i++) tg.push([t7 + i * 3e5, 70]); for (let i = 0; i < 120; i++) tg.push([t7 + 2 * 36e5 + i * 5000, 120]);   // erste Stunde alle 5 Minuten, in der dritten 10 Minuten alle 5 Sekunden
-      await page.evaluate(o => window.TrackHuelle.nacht({ tag: 'tag:2026-12-08', hr: o }), tg);
+    /* v293: Der Messpunkt für den Tag (v291/v292: gestern 7 bis 23 Uhr, Dokument track-messdichte) ist wieder weg, die Frage ist beantwortet; die Zahlen der Nacht bleiben im Feld messungen */
+    { const anfr = await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') === 0).length);
+      gleich('Messdichte ausgebaut: keine Abfrage für den Tag mehr', anfr, 0);
+      const vor = Object.keys((await docs(page)).m.docs).sort();
+      await page.evaluate(() => window.TrackHuelle.nacht({ tag: 'tag:2026-12-08', hr: [[new Date(2026, 11, 8, 8).getTime(), 70], [new Date(2026, 11, 8, 9).getTime(), 72]] }));
       await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
-      const md = (await docs(page)).o['track-messdichte'];
-      gleich('Messdichte: Tag gezählt (132 Messungen, üblich 5 s, Lücke 65 min, je Stunde)', [md.tag.tag, md.tag.messungen, md.tag.abstand_ueblich_s, md.tag.kuerzester_abstand_s, md.tag.laengste_luecke_min, md.tag.je_stunde.slice(0, 4), md.tag.je_stunde.length], ['2026-12-08', 132, 5, 5, 65, [12, 0, 120, 0], 16]);
-      gleich('Messdichte: dazu die letzte geladene Nacht', [md.nacht.tag, md.nacht.von, md.nacht.messungen, md.nacht.je_stunde.length], ['2026-12-09', '00:30', 391, 7]);
-      gleich('Messdichte: die Antwort landet nicht bei den Nächten', Object.keys((await docs(page)).m.docs).filter(n => n.indexOf('track-nacht') === 0), ['track-nacht-2026-12-09']); }
+      const l = await docs(page);
+      gleich('Messdichte ausgebaut: eine alte Antwort für den Tag ändert nichts, kein Dokument track-messdichte', [Object.keys(l.m.docs).sort(), 'track-messdichte' in l.o], [vor, false]); }
     /* v291 (seine Nächte vom 9. bis 11.12. am Server: 3.186 B → 218 B → 3.186 B): Kommt die Antwort leer (iPhone gesperrt, Health gibt nichts heraus), geht kein Rumpf ohne Kurven hinauf,
        und eine leere Antwort für eine schon geladene Nacht lässt deren Dokument, wie es ist */
     await page.evaluate(() => { window.TrackHuelle.nacht({ tag: '2026-12-07' }); window.TrackHuelle.nacht({ tag: '2026-12-09' }); });
