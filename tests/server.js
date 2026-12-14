@@ -78,6 +78,7 @@ lauf(async () => {
     await page.evaluate(o => window.TrackHuelle.form({ kp: [{ d: '2026-12-09', na: o.na, nb: o.nb, nh: 52, no: 96 }, { d: '2026-12-07', na: o.na - 1728e5, nb: o.nb - 1728e5, nh: 54 }] }), { na, nb }); await kurz(page);
     gleich('Nächte von selbst geholt: heute und vorgestern (gestern ohne Nacht)', await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') < 0).map(x => x.tag)), ['2026-12-09', '2026-12-07']);   // ohne die Abfrage der Messdichte (v291, „tag:…“)
     const hr = []; for (let t = na; t <= nb; t += 6e4) hr.push([t, 50 + (t - na < 6e5 ? 10 : 0)]);
+    hr[100][1] = 50.4; hr[200][1] = 49.7; hr[300][1] = 50;   // v294: zwei Werte mit Komma (so sähe ein Mittelwert aus mehreren Messungen aus), der Rest ganze Zahlen
     await page.evaluate(o => window.TrackHuelle.nacht({ tag: '2026-12-09', hr: o.hr, o2: [[o.na + 6e4, 95.5], [o.na + 1.2e5, 96.5]], ph: [[o.na, o.na + 18e5, 2], [o.na + 18e5, o.na + 36e5, 2], [o.na + 36e5, o.nb, 3]] }), { hr, na, nb });
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     const nz = await docs(page), nn = nz.o['track-nacht-2026-12-09'];
@@ -86,7 +87,7 @@ lauf(async () => {
     gleich('Nacht: Kurven je 5 Minuten, nur Spalten mit Werten', [nn.kurven.spalten, nn.kurven.zeilen.length, nn.kurven.zeilen[0], nn.kurven.zeilen[2]], [['zeit', 'puls', 'spo2_prozent'], 78, ['00:30', 60, 96], ['00:40', 50, null]]);
     p.ok('Nacht: klein (unter 4 KB)', nz.m.docs['track-nacht-2026-12-09'].length < 4000);
     /* v291 (sein Wort 14.12.: „finde heraus, wie viel meine Uhr wirklich misst“): Zahl der Messungen in der Nacht im Dokument; gestern 7 bis 23 Uhr holt die App einmal und zählt je Stunde */
-    gleich('Nacht: Messungen gezählt (Puls jede Minute: 391, Abstand 60 s, keine Lücke über 1 min)', nn.messungen, { puls: 391, puls_abstand_ueblich_s: 60, puls_kuerzester_abstand_s: 60, puls_laengste_luecke_min: 1, hrv: 0, spo2: 2, atmung: 0 });
+    gleich('Nacht: Messungen gezählt (Puls jede Minute: 391, Abstand 60 s, keine Lücke über 1 min)', nn.messungen, { puls: 391, puls_abstand_ueblich_s: 60, puls_kuerzester_abstand_s: 60, puls_laengste_luecke_min: 1, puls_mit_komma: 2, hrv: 0, spo2: 2, atmung: 0 });
     /* v293: Der Messpunkt für den Tag (v291/v292: gestern 7 bis 23 Uhr, Dokument track-messdichte) ist wieder weg, die Frage ist beantwortet; die Zahlen der Nacht bleiben im Feld messungen */
     { const anfr = await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') === 0).length);
       gleich('Messdichte ausgebaut: keine Abfrage für den Tag mehr', anfr, 0);

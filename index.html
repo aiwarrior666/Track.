@@ -2237,7 +2237,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v293</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v294</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9954,6 +9954,8 @@ function svNacht(tag) {
   /* v291: wie viele Messungen hinter den Kurven stehen (Puls mit Abstand und längster Lücke): So sieht Claude, wie dicht die Uhr in dieser Nacht gemessen hat */
   { const md = mdDichte(k.hr, x.na, x.nb), z = q => (k[q] || []).filter(p => p[0] >= x.na && p[0] <= x.nb).length; delete md.je_stunde;
     o.messungen = Object.assign({ puls: md.messungen }, md.messungen > 1 ? { puls_abstand_ueblich_s: md.abstand_ueblich_s, puls_kuerzester_abstand_s: md.kuerzester_abstand_s, puls_laengste_luecke_min: md.laengste_luecke_min } : {},
+      /* v294, Messpunkt: Die Uhr meldet ganze Schläge je Minute. Werte mit Komma hießen, dass Health hier Mittelwerte aus mehreren Messungen herausgibt (verdichtete Reihen), die Kurve also nicht jede Messung zeigt */
+      { puls_mit_komma: (k.hr || []).filter(p => p[0] >= x.na && p[0] <= x.nb && Math.abs(p[1] - Math.round(p[1])) > 0.05).length },
       { hrv: z('hz') || z('hv'), spo2: z('o2'), atmung: z('rr') }); }
   { const e = slEff(tag), r = slRhy(tag); if (e != null) o.effizienz = e; if (r != null) o.rhythmus_min = r; }   // wie im Blatt Schlaf: Effizienz in Prozent (v257), Rhythmus in Minuten neben den üblichen Zeiten (v258, ersetzt regelmaessigkeit)
   if (zeilen.length) o.kurven = { spalten, zeilen: zeilen.map(z => z.filter((v, j) => !j || nutzt[j - 1])) };
