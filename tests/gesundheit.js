@@ -322,5 +322,80 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* Nacht nachholen (v290, sein Wort 14.12.: morgens gleich Erholung und Schlaf, ohne vorher Health zu öffnen). Die iPhone-App fragt Health einmal je Öffnen; die Uhr überträgt die Nacht
+     oft erst danach. Bis v289 blieb Heute dann stehen, bis er die App verließ und wiederkam. Jetzt fragt die App selbst nach ({ art: 'health' }): nach 2, 4, 6, 10, 15 s, dann alle 20 s,
+     höchstens 45-mal am Tag, nur zwischen 4 und 15 Uhr, nur sichtbar, nur mit verbundenem Health. Ist die Nacht da, noch zweimal (die Uhr liefert in Stücken nach), dann Ruhe. */
+  {
+    const kp = naechte(), alle = Object.keys(kp).map(d => Object.assign({ d }, kp[d])), ohneHeute = alle.filter(q => q.d !== TK);
+    const fragen = page => page.evaluate(() => window.__post.filter(o => o.art === 'health').length);
+    const vor = async (page, sek) => { await page.clock.runFor(sek * 1000); await page.waitForTimeout(30); };
+    const info = (page, health) => page.evaluate(h => window.TrackHuelle.info({ app: '4.1', health: h, details: true }), health || 'an');
+    const form = async (page, liste) => { await page.evaluate(l => window.TrackHuelle.form({ kp: l }), liste); await page.waitForTimeout(60); };
+    const bisGestern = () => { const k = naechte(); delete k[TK]; return daten(k); }, sortiert = o => o && Object.keys(o).sort().map(k => [k, o[k]]);
+    const auf = async (o, liste, health) => { const r = await oeffnen(Object.assign({ uhr: MI, skript: huelle, daten: bisGestern() }, o)); await info(r.page, health); await form(r.page, liste); return r; };
+    {
+      const { browser, page, fehler } = await auf({}, ohneHeute);
+      await bereich(page, 'gewicht'); await page.waitForTimeout(150);
+      gleich('Nacht von heute fehlt: Gesundheit zeigt die Nacht davor, noch keine Nachfrage', [await text(page, '#v-gewicht .mnav b'), await fragen(page)], ['Nacht zum Di., 8. Dez.', 0]);
+      await vor(page, 2.1);
+      gleich('nach 2 s fragt die App selbst nach', await fragen(page), 1);
+      await info(page); await form(page, ohneHeute);   // Antwort der iPhone-App: noch ohne die Nacht
+      await vor(page, 4.1);
+      gleich('weiter ohne Nacht: nach 4 s die zweite Nachfrage', await fragen(page), 2);
+      /* Die Antwort auf eine Nachfrage zeichnet Training nicht neu (sonst liefen dort alle 20 s die Kurven neu ein); jede andere Auskunft zeichnet wie bisher */
+      const probe = () => page.evaluate(() => { const v = document.querySelector('#v-training'), da = v.dataset.probe === undefined ? null : !!v.querySelector('[data-probe]'); if (!v.firstElementChild) return 'leer'; v.dataset.probe = '1'; v.firstElementChild.dataset.probe = '1'; return da; });
+      await probe(); await info(page);
+      gleich('Antwort auf die Nachfrage: Training bleibt stehen', await probe(), true);
+      await info(page);
+      gleich('Gegenfall: eine Auskunft ohne Nachfrage (Zurückkommen) zeichnet Training wie bisher neu', await probe(), false);
+      await form(page, alle);
+      gleich('die Nacht kommt: Gesundheit zeigt sie mit der Erholung, ohne die App zu verlassen', [await text(page, '#v-gewicht .mnav b'), !!(await page.$('#v-gewicht .er-ring b'))], ['Letzte Nacht', true]);
+      gleich('gespeichert: die Nacht von heute mit ihren Werten', sortiert((await gespeichert(page)).T.kp[TK]), sortiert(kp[TK]));
+      const n = await fragen(page);
+      await vor(page, 200);
+      gleich('Nacht da: noch zweimal nachgefragt (die Uhr liefert nach)', (await fragen(page)) - n, 2);
+      await vor(page, 600);
+      gleich('danach Ruhe', (await fragen(page)) - n, 2);
+      /* [DIAG-sl01] Messpunkt: nur Zeiten und Zähler, und sie gehen als eigenes Dokument an den Server */
+      const dg = await page.evaluate(() => JSON.parse(localStorage.getItem('takt.diag') || '{}'));
+      gleich('Messpunkt: erste Antwort ohne Nacht, zwei Nachfragen bis zur Nacht, nie verlassen', dg[TK] && [dg[TK].v, dg[TK].n, dg[TK].w, dg[TK].k > dg[TK].o, dg[TK].nb], [0, 2, 0, true, kp[TK].nb]);
+      await page.evaluate(() => { window.TrackHuelle.info({ app: '4.1', health: 'an', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09' } } }); window.TrackHuelle.hochladen(); });
+      await page.waitForTimeout(300);
+      gleich('Messpunkt geht an den Server', await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && Object.keys(JSON.parse(m.docs['track-diagnose-schlaf'] || '{}').tage || {}); }), [TK]);
+      gleich('keine Fehler', fehler, []);
+      await browser.close();
+    }
+    /* Gegenfälle: Hier darf die App nicht von selbst fragen */
+    {
+      const a = await auf({}, ohneHeute, 'kann'); await vor(a.page, 120);
+      gleich('Health nicht verbunden: nie (die Nachricht ließe iOS sonst um Erlaubnis fragen)', await fragen(a.page), 0);
+      await a.browser.close();
+      const b = await auf({ uhr: new Date(2026, 11, 9, 16, 0) }, ohneHeute); await vor(b.page, 120);
+      gleich('nach 15 Uhr: nie', await fragen(b.page), 0);
+      await b.browser.close();
+      const c = await auf({ uhr: new Date(2026, 11, 9, 1, 0) }, ohneHeute); await vor(c.page, 120);
+      gleich('vor 4 Uhr (er hat noch nicht geschlafen): nie', await fragen(c.page), 0);
+      await c.browser.close();
+      const d = await auf({ daten: Object.assign(bisGestern(), { E: { weg: { gewicht: 1 } } }) }, ohneHeute); await vor(d.page, 120);
+      gleich('Gesundheit abgeschaltet: nie', await fragen(d.page), 0);
+      await d.browser.close();
+      const e = await auf({}, alle); await vor(e.page, 19);
+      gleich('Nacht schon bei der ersten Antwort da: 19 s lang nichts', await fragen(e.page), 0);
+      await vor(e.page, 600);
+      gleich('dann zweimal, nicht öfter', await fragen(e.page), 2);
+      gleich('Messpunkt: Nacht war gleich da', await e.page.evaluate(k => { const x = JSON.parse(localStorage.getItem('takt.diag') || '{}')[k]; return x && [x.v, x.n]; }, TK), [1, 0]);
+      await e.browser.close();
+      const f = await auf({}, ohneHeute);
+      await f.page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })); await vor(f.page, 120);
+      gleich('App nicht zu sehen: nie', await fragen(f.page), 0);
+      await f.page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); }); await vor(f.page, 2.1);
+      gleich('wieder zu sehen: es geht weiter', await fragen(f.page), 1);
+      await vor(f.page, 3600);
+      gleich('nie kommt eine Nacht: höchstens 45 Nachfragen am Tag', await fragen(f.page), 45);
+      gleich('keine Fehler', f.fehler, []);
+      await f.browser.close();
+    }
+  }
+
   p.ende();
 });
