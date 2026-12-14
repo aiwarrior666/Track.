@@ -104,7 +104,8 @@ lauf(async () => {
     { const r = await page.evaluate(() => { const c = document.querySelector('#ng-body .nk .nk-a').getBoundingClientRect(); return [c.left + c.width / 2, c.top]; });
       await page.mouse.click(r[0] + 6, r[1] + 40); await page.waitForTimeout(60);
       gleich('Tipp neben dem Ausreißer zeigt ihn (nicht die nächste Messung daneben)', await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|')), '95 /min|03:15'); }
-    gleich('Zahlen: Ø Nacht, Min, Max', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['60/min Ø Nacht', '58/min Min', '95/min Max']);
+    /* v290: beim Puls steht der Tiefste mit Uhrzeit in jeder Nacht (bis v289 „Min“, solange nirgends drei Messungen in 5 Minuten lagen) */
+    gleich('Zahlen: Ø Nacht, Tiefster mit Uhrzeit, Max', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['60/min Ø Nacht', '58/min Tiefster · 23:30', '95/min Max']);
     await page.click('#ng-close'); await page.waitForTimeout(400);
     p.ok('Schlafphasen ohne Schein (v244)', await page.evaluate(() => !document.querySelector('#v-gewicht .ph-svg [filter]') && getComputedStyle(document.querySelector('#v-gewicht .ph-bar i')).boxShadow === 'none'));
     gleich('Schlafphasen mit App: Verlauf in vier Reihen (Kern 2, Tief 1, Wach 1, REM 1 Balken), Striche an den Wechseln, Anteile aus den Stücken',
@@ -156,12 +157,78 @@ lauf(async () => {
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr, hv: [[t0, 40]], o2: [], rr: [], hz }); await page.waitForTimeout(80);
     await page.click('#v-gewicht .nw[data-v="nh"]'); await page.waitForTimeout(120);
     gleich('5760 Messungen: höchstens 300 Punkte in der Linie (dazu Anfang und Ende), keine roten Punkte durch die Zacken', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); return [s.querySelector('.g-trend').getAttribute('d').split(/[MC]/).length - 1 <= 302, s.querySelectorAll('.nk-a').length]; }), [true, 0]);
-    /* Seit v276 (seine Wahl A) beim Puls statt „Min“ der tiefste 5-Minuten-Schnitt mit Uhrzeit: Die einzelne Messung 52 zählt nicht, die Zacken heben den Schnitt auf 54. Max weiter aus allen Messungen */
+    /* Seit v276 (seine Wahl A) beim Puls statt „Min“ der Tiefste mit Uhrzeit; seit v290 die niedrigste Messung selbst (52, bis v289 der 5-Minuten-Schnitt 54), Max weiter aus allen Messungen.
+       Auch in der zusammengefassten Kurve steht der Punkt auf dieser Messung: Er ist der tiefste Punkt der Linie */
     const fz = await page.$$eval('#ng-body .figs .fig', l => l.slice(1).map(f => f.innerText.replace(/\s+/g, ' ')));
-    p.ok('Puls: „Tiefster“ als 5-Minuten-Schnitt mit Uhrzeit, Max aus allen Messungen, Punkt auf der Kurve', /^54\/min Tiefster · \d\d:\d\d$/.test(fz[0]) && fz[1] === '70/min Max' && !!(await page.$('#ng-body .nk .nk-p')), JSON.stringify(fz));
+    p.ok('Puls: „Tiefster“ ist die niedrigste Messung mit Uhrzeit, Max aus allen Messungen, Punkt auf der Kurve', /^52\/min Tiefster · \d\d:\d\d$/.test(fz[0]) && fz[1] === '70/min Max' && !!(await page.$('#ng-body .nk .nk-p')), JSON.stringify(fz));
+    p.ok('dichte Kurve: der Punkt liegt am tiefsten Punkt der Linie', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), cy = +s.querySelector('.nk-p').getAttribute('cy');
+      const ys = s.querySelector('.g-trend').getAttribute('d').match(/-?[\d.]+/g).map(Number).filter((v, i) => i % 2 === 1); return Math.abs(Math.max.apply(null, ys) - cy) < 0.11; }));
     await page.click('#ng-close'); await page.waitForTimeout(400);
     await page.click('#v-gewicht .nw[data-v="nv"]'); await page.waitForTimeout(120);
     gleich('HRV-Blatt: Kurve aus den RMSSD-Messungen (Min 68, Max 72)', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['70ms Ø Nacht', '68ms Min', '72ms Max']);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
+  /* 4b. v290 (sein Wort 14.12.: „niedrigster Puls während Nacht stimmt nie“). Die Uhr misst im Schlaf nur rund alle 5 bis 6 Minuten (wie in seinen Nächten); bis v289 zählte als
+     Tiefster nur, wo zufällig drei Messungen in 5 Minuten lagen (hier kurz wach um 2:00 mit 58 bis 60). Jetzt die niedrigste Messung; steht sie zweimal da, die Stelle im tieferen Umfeld.
+     Dazu: Reicht Health die Nacht nach, kommt die Kurve neu; eine leere Antwort (iPhone gesperrt) löscht keine Kurve. */
+  {
+    const kp = naechte(), t0 = kp[TK].na, mi = m => t0 + m * 6e4;
+    const kurve = extra => { const hr = []; for (let m = 2; m < 450; m += 6) hr.push([mi(m), 53 + (m / 6 | 0) % 2]);
+      const setze = (m, v) => { hr.find(q => q[0] === mi(m))[1] = v; };
+      setze(86, 58); setze(92, 47); setze(98, 58);   // 01:02: einmal 47 zwischen 58 und 58
+      setze(218, 48); setze(224, 47); setze(230, 49);   // 03:14: 47 im Tal der Nacht
+      setze(152, 59); hr.push([mi(150.5), 58], [mi(151.2), 60]);   // 02:00 bis 02:02: drei Messungen in 5 Minuten, kurz wach
+      (extra || []).forEach(q => hr.push(q));
+      return hr.sort((a, b) => a[0] - b[0]); };
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: daten(kp) });
+    await bereich(page, 'gewicht');
+    const nachtPosts = () => page.evaluate(() => window.__post.filter(x => x.art === 'nacht').map(x => [x.tag, x.b]));
+    const figs = () => page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ')));
+    await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: kurve(), hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
+    await page.click('#v-gewicht .nw[data-v="nh"]'); await page.waitForTimeout(450);
+    gleich('seltene Messungen: Tiefster ist die niedrigste Messung (47 um 03:14, im Tal), nicht die drei dichten Messungen um 2:00', await figs(), ['60/min Ø Nacht', '47/min Tiefster · 03:14', '60/min Max']);
+    { const bb = await (await page.$('#ng-body .nk .nk-p')).boundingBox();
+      await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2 - 12); await page.waitForTimeout(80);
+      gleich('Punkt, Zahl und Ablesen sind dieselbe Messung', await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|')), '47 /min|03:14'); }
+    /* Gegenfall: Ändert sich an der Nacht nichts (nur der Ruhepuls des Tages), wird nichts neu geholt */
+    const vor = await nachtPosts();
+    await page.evaluate(o => window.TrackHuelle.form({ kp: [Object.assign({ d: o.d, rp: 49 }, o.x)] }), { d: TK, x: kp[TK] }); await page.waitForTimeout(80);
+    gleich('Gegenfall: Nacht unverändert, nur der Ruhepuls des Tages neu: keine neue Abfrage, Ruhepuls gespeichert', [await nachtPosts(), (await gespeichert(page)).T.kp[TK].rp], [vor, 49]);
+    /* Health reicht die Nacht nach (länger geschlafen, anderer Schnitt): Die Kurve wird neu erfragt, die alte bleibt bis zur Antwort stehen */
+    const nb2 = kp[TK].nb + 20 * 6e4;
+    await page.evaluate(o => window.TrackHuelle.form({ kp: [Object.assign({ d: o.d }, o.x, { nb: o.nb2, nh: 58 })] }), { d: TK, x: kp[TK], nb2 }); await page.waitForTimeout(80);
+    gleich('nachgereichte Nacht: Kurve noch einmal erfragt, mit dem neuen Ende', (await nachtPosts()).slice(vor.length), [[TK, nb2]]);
+    gleich('bis zur Antwort bleibt das offene Blatt, wie es war (Schnitt und Kurve wechseln zusammen)', await figs(), ['60/min Ø Nacht', '47/min Tiefster · 03:14', '60/min Max']);
+    await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: kurve([[mi(455), 45], [mi(461), 46]]), hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
+    gleich('nach der Antwort: Tiefster aus der ganzen Nacht (45 um 07:05)', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Max']);
+    gleich('gespeichert: das neue Ende und der neue Schnitt, sonst nichts verloren', (z => [z.nb, z.nh, z.nv, z.pt])((await gespeichert(page)).T.kp[TK]), [nb2, 58, 38, 85]);
+    /* Leere Antwort (iPhone gesperrt, Health gibt nichts heraus): die Kurve bleibt; frühestens nach einer Minute wird noch einmal gefragt */
+    await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK }); await page.waitForTimeout(80);
+    gleich('leere Antwort löscht die Kurve nicht', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Max']);
+    const n1 = (await nachtPosts()).length;
+    await page.evaluate(() => window.TrackHuelle.info({ app: '4.1', health: 'an' })); await page.waitForTimeout(80);
+    gleich('gleich danach keine neue Abfrage', (await nachtPosts()).length, n1);
+    await page.clock.fastForward(61000);
+    await page.evaluate(() => { document.querySelector('#ng-close').click(); }); await page.waitForTimeout(400);
+    await page.click('#v-gewicht [data-g="sub"][data-v="gewicht"]'); await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(80);
+    gleich('nach einer Minute fragt die Seite der Nacht noch einmal', (await nachtPosts()).slice(n1), [[TK, nb2]]);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
+  /* 4c. v290: Ändert sich die Nacht, während ihre Kurve noch unterwegs ist, gilt die Antwort der alten Spanne: Danach wird einmal neu gefragt */
+  {
+    const kp = naechte(), nb2 = kp[TK].nb + 10 * 6e4;
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: daten(kp) });
+    await bereich(page, 'gewicht');
+    const posts = () => page.evaluate(() => window.__post.filter(x => x.art === 'nacht').map(x => [x.tag, x.b]));
+    gleich('Seite der Nacht fragt die Kurve einmal', await posts(), [[TK, kp[TK].nb]]);
+    await page.evaluate(o => window.TrackHuelle.form({ kp: [Object.assign({ d: o.d }, o.x, { nb: o.nb2 })] }), { d: TK, x: kp[TK], nb2 }); await page.waitForTimeout(80);
+    gleich('Nacht ändert sich, Kurve noch unterwegs: keine zweite Abfrage daneben', (await posts()).length, 1);
+    await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: [[kp[TK].na + 6e4, 55], [kp[TK].na + 12e4, 54]], hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
+    gleich('nach der Antwort zur alten Spanne: einmal neu gefragt, mit dem neuen Ende', (await posts()).slice(1), [[TK, nb2]]);
+    await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: [[kp[TK].na + 6e4, 55], [kp[TK].na + 12e4, 54]], hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
+    gleich('danach Ruhe', (await posts()).length, 2);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -170,7 +237,8 @@ lauf(async () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), kp = naechte();
     const stueck = src.slice(src.indexOf('const ER = ['), src.indexOf('function erTag('));
     const pk = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-    const rech = new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', stueck + '; return { erTeile, erProz, erStufe };')(
+    const slMin = src.slice(src.indexOf('const slMin = '), src.indexOf('\n', src.indexOf('const slMin = ')));   // v290: Schlaf der Erholung = geschlafene Zeit der Nacht
+    const rech = new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', slMin + '\n' + stueck + '; return { erTeile, erProz, erStufe };')(
       { kp }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)));
     const tage = Object.keys(kp).filter(d => d >= '2026-11-19').sort(), K0 = { a: 0.2, b: 1.2 };
     const passend = {}; tage.forEach(d => { passend[d] = rech.erProz(rech.erTeile(d).z, K0); });
@@ -189,6 +257,9 @@ lauf(async () => {
     gleich('Ring: die eigene Zahl, nur aus der Watch', parseInt(await text(q, '#v-gewicht .er-ring b')), soll);
     gleich('Ring: Stufe, vier Teile', [await text(q, '#v-gewicht .er-k span:last-child'), await q.$$eval('#v-gewicht .er-r', l => l.map(r => r.firstChild.textContent + (r.classList.contains('aus') ? ':aus' : r.classList.contains('gut') ? ':gut' : '')))],
       [soll >= 67 ? 'gut erholt' : soll >= 34 ? 'mäßig erholt' : 'wenig erholt', ['HRV:aus', 'Ruhepuls:aus', 'Atmung:gut', 'Schlaf']]);
+    /* v290: Die Erholung nimmt als Schlaf die geschlafene Zeit der Nacht (REM + Kern + Tief = 410 min) wie die große Zahl darunter, nicht sl (430, alle Schlafzeiten des Tages);
+       Gegenfall: Eine Nacht ohne Phasen zählt weiter mit sl (420) */
+    gleich('Schlaf in der Erholung = „Geschlafen“ darunter (6:50); Nacht ohne Phasen weiter mit sl', [await text(q, '#v-gewicht .er-r:last-child b'), await text(q, '#v-gewicht .n-hero .num'), rech.erTeile('2026-12-08').teile.find(t => t.q.k === 'sl').v], ['6:50', '6:50', 420]);
     p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-gewicht .er').classList.contains('er-s' + s), soll >= 67 ? 2 : soll >= 34 ? 1 : 0));
     p.ok('v257: der Ring auf der Nacht-Seite hat einen eigenen Verlauf (zwei gleiche ids ließen ihn leer)', await q.evaluate(() => document.querySelectorAll('#er-g-n').length === 1 && getComputedStyle(document.querySelector('#v-gewicht .er-fg')).stroke.indexOf('er-g-n') >= 0));
     p.ok('v257: Erholung auch oben auf der Nacht-Seite, über dem Schlaf, mit derselben Zahl, ohne Tipp', await q.evaluate(z => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .n-hero');

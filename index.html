@@ -2237,7 +2237,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v289</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v290</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -8520,7 +8520,7 @@ const NW = [   // k Schlüssel in T.kp, n Name, u Einheit, d Nachkommastellen, r
   { k: 'nt', n: 'Temperatur', u: '°C', d: 1, r: 0, min: 0.3, c: '', f: 'prom' },
   { k: 'nr', n: 'Atemfrequenz', u: '/min', d: 1, r: -1, min: 0.8, c: 'rr', f: 'sport' }];
 let gSub = '', nTag = '', nLetzte = '', nOffen = '';
-const NK = {};   // Kurven je Nacht aus Health: Tag → { hr, hv, o2, rr } oder 'lädt'
+const NK = {}, NKN = {};   // Kurven je Nacht aus Health: Tag → { hr, hv, o2, rr, hz, ph, wieder (ab wann neu holen, nHolen) } oder 'lädt'; NKN: Nächte, die sich geändert haben, während ihre Kurve unterwegs war
 const nNaechte = () => Object.keys(T.kp).filter(d => T.kp[d] && T.kp[d].na).sort();
 const nUhr = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const nZahl = (w, v) => kg(v, w.d);
@@ -8611,7 +8611,14 @@ function phasenHTML(tag, imBlatt) {
   return h;
 }
 /* Kurven und Phasen einer Nacht einmal holen (iPhone-App ab 3.8): sobald die Nacht zu sehen ist, nicht erst beim Tipp auf eine Kachel */
-function nHolen(tag) { const x = T.kp[tag]; if (HUELLE && x && x.na && !NK[tag]) { NK[tag] = 'lädt'; hPost({ art: 'nacht', tag, a: x.na, b: x.nb }); } }
+/* v290: noch einmal holen (wieder = ab wann, in ms), wenn Health die Nacht nachgereicht hat (healthForm: sonst blieben Kurve, Tiefster und Max bis zum nächsten Start beim alten Stand,
+   während der Schnitt schon der neue war) oder wenn die Antwort leer kam (iPhone gesperrt: Health gibt dann nichts heraus). Was schon da ist, bleibt bis zur Antwort stehen. */
+function nHolen(tag) {
+  const x = T.kp[tag], k = NK[tag]; if (!HUELLE || !x || !x.na || k === 'lädt' || (k && !(k.wieder && Date.now() >= k.wieder))) return;
+  if (k) k.wieder = 0; else NK[tag] = 'lädt';
+  hPost({ art: 'nacht', tag, a: x.na, b: x.nb });
+}
+const nLeer = k => !['hr', 'hv', 'o2', 'rr', 'hz', 'ph'].some(q => (k[q] || []).length);
 /* Kurve als SVG (v242, sein Wort 9.12.: „high end, smooth und trotzdem definiert und scharf, minimalistisch“): die Sprache der übrigen Graphen von Track.
    (weiche Kurve kurve(), 1,5 pt mit Schein #g-schein, Fläche läuft nach unten aus, Haarlinien, Zahlen links, Ablesen mit dem Finger), Farbe der Linie je Wert.
    pts [[x, y, Text beim Ablesen]], x in ms (Nacht) oder Tagesnummer (Verlauf); band [lo, hi] als zarte Spur; aus: Indizes der Ausreißer; achse [[x, Text]]; hl: Index mit Punkt (Verlauf: die gewählte Nacht) */
@@ -8662,13 +8669,16 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen) {   // offen (v256): fes
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + w.n + '"' + scrubAttr(xy.map((q, i) => [q[0], q[1], pts[i][2]]), 'nk') + snap + ' data-st="' + esc(JSON.stringify({ t: T, b: base, s: stops.map(q => [+q[0].toFixed(3), q[1]]) })) + '">' + g + '</svg>';
 }
 /* Tiefster Puls der Nacht (v274, sein Wort 12.12.: „wo liegt der Puls, aber nur als Info, nicht in der Bewertung“; Oura nennt einen frühen Tiefpunkt ein Zeichen, dass der Körper
-   schnell zur Ruhe kommt, einen späten Alkohol, spätes Essen oder Training): der niedrigste Schnitt über 5 Minuten (mindestens 3 Messungen), damit eine einzelne Fehlmessung nicht zählt.
-   t Mitte des Fensters, a Anteil der Nacht bis dahin (0 bis 1) */
+   schnell zur Ruhe kommt, einen späten Alkohol, spätes Essen oder Training): die niedrigste Messung der Uhr im Hauptschlaf, wie Apple Health sie als unteres Ende der Nacht zeigt.
+   Bis v289 der niedrigste Schnitt über 5 Minuten aus mindestens 3 Messungen (sein Wort 14.12.: „stimmt nie“): Die Uhr misst im Schlaf nur rund alle 5 Minuten (in seinen Nächten hat
+   jedes fünfte 5-Minuten-Stück gar keine Messung), drei Messungen in 5 Minuten gab es nur zufällig an einzelnen Stellen, und nur unter diesen wurde gesucht.
+   Steht der tiefste Wert mehrmals da, zählt die Stelle, um die herum (± 10 Minuten) der Puls am tiefsten liegt, bei Gleichstand die frühere. t Zeitpunkt der Messung */
 function nTief(roh, na, nb) {
-  const l = roh.filter(q => q[0] >= na && q[0] <= nb).sort((a, b) => a[0] - b[0]); let j = 0, sum = 0, best = null;
-  for (let i = 0; i < l.length; i++) { sum += l[i][1]; while (l[i][0] - l[j][0] > 5 * 6e4) { sum -= l[j][1]; j++; }
-    const n = i - j + 1; if (n >= 3 && (!best || sum / n < best.v)) best = { v: sum / n, t: (l[i][0] + l[j][0]) / 2 }; }
-  return best && nb > na ? { v: Math.round(best.v), t: best.t, a: clamp((best.t - na) / (nb - na), 0, 1) } : null;
+  const l = roh.filter(q => q[0] >= na && q[0] <= nb); if (!l.length) return null;
+  const v = l.reduce((a, q) => Math.min(a, q[1]), Infinity), um = t => schnitt(l.filter(q => Math.abs(q[0] - t) <= 6e5).map(q => q[1]));
+  let best = null;
+  l.forEach(q => { if (q[1] !== v) return; const u = um(q[0]); if (!best || u < best.u - 1e-9 || (Math.abs(u - best.u) <= 1e-9 && q[0] < best.t)) best = { t: q[0], u }; });
+  return { v, t: best.t };
 }
 /* Achse einer Nacht: Beginn, volle zwei Stunden dazwischen, Ende */
 function nAchse(a, e) {
@@ -8692,12 +8702,15 @@ function paintNacht() {
   $('#ng-title').textContent = w.n;
   let h = '<p class="note ng-sub">' + nTitel(tag) + ' · ' + nUhr(x.na) + '–' + nUhr(x.nb) + '</p>';
   if (w.c) {
-    const k = NK[tag], p = k && k !== 'lädt' && Array.isArray(k[w.c]) ? nDicht(k[w.c]) : null;
+    const k = NK[tag]; let p = k && k !== 'lädt' && Array.isArray(k[w.c]) ? nDicht(k[w.c]) : null;
     if (p && p.length) {
       /* v244: Min und Max aus allen Messungen (nicht aus den zum Zeichnen zusammengefassten Stücken); „Tief“ hieße hier auch die Schlafphase */
       /* Ruhepuls (v276, seine Wahl A 12.12., „bevorzuge immer am cleansten“): statt „Min“ der tiefste Puls mit Uhrzeit (nTief) und ein Punkt auf der Kurve; nur Info, nicht in der Erholung */
-      const roh = k[w.c].map(q => q[1]), aus = nAus(w, p), tf = w.k === 'nh' ? nTief(k[w.c], x.na, x.nb) : null;
+      /* v290: der Tiefste ist die niedrigste Messung selbst. Zahl, Uhrzeit, Punkt und der Wert beim Ablesen sind dieselbe Messung; in einer zusammengefassten Kurve (nDicht) steht sie an der Stelle ihres Stücks */
+      const roh = k[w.c].map(q => q[1]), tf = w.k === 'nh' ? nTief(k[w.c], x.na, x.nb) : null;
       const hl = tf ? p.reduce((a, q, i) => Math.abs(q[0] - tf.t) < Math.abs(p[a][0] - tf.t) ? i : a, 0) : -1;
+      if (tf && p !== k[w.c]) { p = p.slice(); p[hl] = [tf.t, tf.v]; }
+      const aus = nAus(w, p).filter(i => i !== hl);
       const mn = tf ? fig(nZahl(w, tf.v), w.u, 'Tiefster · ' + nUhr(tf.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Min');
       h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), b.m != null ? [b.lo, b.hi] : null, aus, w, nAchse(x.na, x.nb), hl, [x.na, x.nb]) + '</div>' +
         '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : 'Ø Nacht') + mn + fig(nZahl(w, roh.reduce((a, y) => Math.max(a, y), -Infinity)), w.u, 'Max') + '</div>' +
@@ -8724,7 +8737,11 @@ function nachtKurve(o) {
   if (!o || !isKey(o.tag)) return;
   const liste = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000);
   const ph = (Array.isArray(o.ph) ? o.ph : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && q[1] > q[0] && [0, 1, 2, 3].indexOf(q[2]) >= 0).slice(0, 2000);
-  NK[o.tag] = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), hz: liste(o.hz), ph };
+  const neu = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), hz: liste(o.hz), ph }, alt = NK[o.tag];
+  /* v290: Eine leere Antwort ersetzt keine Kurve, die schon da ist, und wird frühestens nach einer Minute noch einmal erfragt (nHolen) */
+  if (nLeer(neu)) { neu.wieder = Date.now() + 6e4; if (alt && alt !== 'lädt' && !nLeer(alt)) { alt.wieder = neu.wieder; return; } }
+  NK[o.tag] = neu;
+  if (NKN[o.tag]) { delete NKN[o.tag]; neu.wieder = 1; }
   if (o.tag !== nTag) return;
   if (ngdlg.open) paintNacht();
   if (sldlg.open) paintSchlaf();
@@ -9045,7 +9062,9 @@ const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s
   { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 1, f: 'sport' },
   { k: 'sl', n: 'Schlaf', w: 0.15, s: 30, r: 1, o: 1, f: 'eig' }];
 const ER_A = 0.2, ER_B = 1.2, ER_K = { a: ER_A, b: ER_B };   // ohne Abgleich (v255): Schnitt der eigenen Nächte = 58 %
-const erRoh = (d, k) => { const x = T.kp[d]; if (!x) return null; const v = k === 'sl' ? x.sl || (x.na ? (x.nb - x.na) / 6e4 : null) : x[k]; return typeof v === 'number' && v > 0 ? v : null; };
+/* Schlaf (v290): die geschlafene Zeit im Hauptschlaf wie die große Zahl der Nacht (slMin). Bis v289 sl (alle Schlafzeiten des Tages samt Mittagsschlaf): Auf derselben Seite standen
+   zwei Zahlen für denselben Schlaf, und ein Mittagsschlaf hob die Erholung des Morgens nachträglich. Tage ohne Nacht (nur sl) zählen wie bisher mit sl. */
+const erRoh = (d, k) => { const x = T.kp[d]; if (!x) return null; const v = k === 'sl' ? (x.na ? slMin(x) : x.sl || null) : x[k]; return typeof v === 'number' && v > 0 ? v : null; };
 function erTeile(tag) {
   const x = T.kp[tag]; if (!x) return null;
   const hk = typeof x.nz === 'number' ? 'nz' : typeof x.nv === 'number' ? 'nv' : null; if (!hk) return null;
@@ -9257,6 +9276,8 @@ function healthForm(o) {
   const kp = {}; (o && Array.isArray(o.kp) ? o.kp : []).slice(0, 400).forEach(q => { if (!q || !isKey(q.d)) return; const y = normT({ kp: { [q.d]: q } }).kp[q.d], alt = T.kp[q.d] || {};
     if (y && Object.keys(y).some(k => y[k] !== alt[k])) kp[q.d] = y; });
   if (Object.keys(kp).length) p.kp = kp;
+  /* v290: Hat sich an einer Nacht etwas geändert (die Uhr liefert nach dem Aufstehen nach), gilt ihre Kurve im Speicher als alt: nHolen holt sie neu */
+  Object.keys(kp).forEach(d => { const k = NK[d], alt = T.kp[d] || {}; if (k && ['na', 'nb', 'nh', 'nv', 'nz', 'no', 'nr', 'pw', 'pr', 'pk', 'pt'].some(q => q in kp[d] && kp[d][q] !== alt[q])) { if (k === 'lädt') NKN[d] = 1; else k.wieder = 1; } });   // lädt: die Antwort unterwegs gilt noch der alten Spanne
   const nacht = p.kp && Object.keys(p.kp).some(d => p.kp[d].na);   // v242: Nachtwerte zeigt Gesundheit
   const neu = () => { if (nacht) { renderWeight(); if (!$('#v-heute').hidden && hMode === 'day') renderHome(); svNaechteHolen(); } };   // v243: die Erholung auf Heute hängt an der Nacht
   if (p.kp && !p.vo && p.rp == null) { tdoc.patch(p); neu(); return; }   // nur Körperwerte: Cardio zeigt sie nicht
@@ -9862,6 +9883,7 @@ function svKoerper() {
 const SV_K = [['hr', 'puls', 0], ['hv', 'hrv_sdnn_ms', 0], ['hz', 'hrv_rmssd_ms', 0], ['o2', 'spo2_prozent', 1], ['rr', 'atemfrequenz', 1]];
 function svNacht(tag) {
   const k = NK[tag], x = T.kp[tag]; if (!k || k === 'lädt' || !x || !x.na) return null;
+  if (nLeer(k)) return null;   // v290: ohne Kurven und Phasen kein Dokument, sonst ersetzte eine leere Antwort von Health (iPhone gesperrt) die gute Fassung auf dem Server durch einen Rumpf
   const a = x.na, st = 3e5, n = Math.ceil((x.nb - a) / st), b = {};
   SV_K.forEach(([q], j) => (k[q] || []).forEach(p => { const i = Math.floor((p[0] - a) / st); if (i < 0 || i >= n) return; const z = b[i] = b[i] || SV_K.map(() => [0, 0]); z[j][0] += p[1]; z[j][1]++; }));
   const zeilen = Object.keys(b).map(Number).sort((p, q) => p - q).map(i => [nUhr(a + i * st)].concat(b[i].map((z, j) => z[1] ? svR(z[0] / z[1], SV_K[j][2]) : null)));

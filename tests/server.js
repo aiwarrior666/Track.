@@ -85,6 +85,12 @@ lauf(async () => {
     gleich('Nacht: Spanne, Phasen zusammengefasst', [nn.tag, nn.schlaf, nn.phasen], ['2026-12-09', '00:30–07:00', [['00:30', '01:30', 'Kern'], ['01:30', '07:00', 'Tief']]]);
     gleich('Nacht: Kurven je 5 Minuten, nur Spalten mit Werten', [nn.kurven.spalten, nn.kurven.zeilen.length, nn.kurven.zeilen[0], nn.kurven.zeilen[2]], [['zeit', 'puls', 'spo2_prozent'], 78, ['00:30', 60, 96], ['00:40', 50, null]]);
     p.ok('Nacht: klein (unter 4 KB)', nz.m.docs['track-nacht-2026-12-09'].length < 4000);
+    /* v290 (seine Nächte vom 9. bis 11.12. am Server: 3.186 B → 218 B → 3.186 B): Kommt die Antwort leer (iPhone gesperrt, Health gibt nichts heraus), geht kein Rumpf ohne Kurven hinauf,
+       und eine leere Antwort für eine schon geladene Nacht lässt deren Dokument, wie es ist */
+    await page.evaluate(() => { window.TrackHuelle.nacht({ tag: '2026-12-07' }); window.TrackHuelle.nacht({ tag: '2026-12-09' }); });
+    await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
+    { const l = await docs(page);
+      gleich('leere Antwort: kein Rumpf-Dokument für die Nacht ohne Kurven, die geladene Nacht unverändert', [Object.keys(l.m.docs).filter(n => n.indexOf('track-nacht') === 0), l.m.docs['track-nacht-2026-12-09'] === nz.m.docs['track-nacht-2026-12-09']], [['track-nacht-2026-12-09'], true]); }
     /* Stand in den Einstellungen */
     await einstSeite(page, 'heute');
     p.ok('Einstellungen: Reihe heißt Server', /Server/.test(await text(page, '#es-body')));
