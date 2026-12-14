@@ -9622,7 +9622,7 @@ if (HUELLE) window.TrackHuelle = {
   laeufe(list) { return healthRuns(list); },
   laufDetails(list) { return laufDetails(list); },
   form(o) { healthForm(o); },
-  nacht(o) { nachtKurve(o); },   // ab 3.8: Kurven einer Nacht
+  nacht(o) { if (o && typeof o.tag === 'string' && o.tag.indexOf('tag:') === 0) mdAntwort(o); else nachtKurve(o); },   // ab 3.8: Kurven einer Nacht; „tag:…“ = Messdichte eines Tages (v290)
   /* Aus Apple Health (iPhone-App ab 2.0): Gym-Einheiten von der Uhr (wie gymUhr) und Gewichte aus anderen Apps */
   gyms(list) { (Array.isArray(list) ? list : []).forEach(gymUhr); },
   gewichte(list) { return healthGewichte(list); },
@@ -9891,6 +9891,10 @@ function svNacht(tag) {
   const ph = []; (k.ph || []).forEach(q => { const l = ph[ph.length - 1]; if (l && l[2] === q[2] && q[0] - l[1] < 6e4) l[1] = q[1]; else ph.push([q[0], q[1], q[2]]); });
   const er = erTeile(tag), o = { v: 1, was: 'Eine Nacht aus Apple Health: Kurven als Schnitt je 5 Minuten, Phasen als Spannen; Werte der Nacht stehen auch in track-koerper', tag, schlaf: nUhr(x.na) + '–' + nUhr(x.nb) };
   if (ph.length) o.phasen = ph.map(q => [nUhr(q[0]), nUhr(q[1]), PH[q[2]]]);
+  /* v290: wie viele Messungen hinter den Kurven stehen (Puls mit Abstand und längster Lücke): So sieht Claude, wie dicht die Uhr in dieser Nacht gemessen hat */
+  { const md = mdDichte(k.hr, x.na, x.nb), z = q => (k[q] || []).filter(p => p[0] >= x.na && p[0] <= x.nb).length; delete md.je_stunde;
+    o.messungen = Object.assign({ puls: md.messungen }, md.messungen > 1 ? { puls_abstand_ueblich_s: md.abstand_ueblich_s, puls_kuerzester_abstand_s: md.kuerzester_abstand_s, puls_laengste_luecke_min: md.laengste_luecke_min } : {},
+      { hrv: z('hz') || z('hv'), spo2: z('o2'), atmung: z('rr') }); }
   { const e = slEff(tag), r = slRhy(tag); if (e != null) o.effizienz = e; if (r != null) o.rhythmus_min = r; }   // wie im Blatt Schlaf: Effizienz in Prozent (v257), Rhythmus in Minuten neben den üblichen Zeiten (v258, ersetzt regelmaessigkeit)
   if (zeilen.length) o.kurven = { spalten, zeilen: zeilen.map(z => z.filter((v, j) => !j || nutzt[j - 1])) };
   if (er && er.teile) o.erholung = Object.assign({ prozent: erSv(tag) }, typeof T.wr[tag] === 'number' ? { whoop: T.wr[tag] } : {},
@@ -9901,6 +9905,39 @@ function svNacht(tag) {
 function svNaechteHolen() {
   if (!HUELLE || !hInfo.server || !lp.v) return;
   for (let i = 0; i < 3; i++) nHolen(keyOf(addDays(parseKey(todayKey()), -i)));
+  mdHolen();
+}
+/* Messdichte (v290, sein Wort 14.12.: „finde heraus, wie viel meine Uhr wirklich misst“): wie oft die Uhr den Puls misst. Zahl der Messungen, üblicher Abstand (Median), kürzester
+   Abstand, längste Lücke und die Zahl je Stunde, für die letzte Nacht (aus NK) und für gestern 7 bis 23 Uhr. Den Tag holt die App über dieselbe Nachricht wie eine Nacht
+   (Kennung „tag:JJJJ-MM-TT“, einmal je Start, höchstens 16 Stunden wie die Hülle es erlaubt); nichts davon wird gespeichert. Als Dokument „track-messdichte“ für Claude.
+   Nur zur Prüfung gedacht: Ist die Frage beantwortet, kann der Tag wieder weg (die Zahlen der Nacht stehen auch in track-nacht-…, Feld messungen). */
+const MD = { tag: '', d: null };
+function mdDichte(l, a, b) {
+  const t = (l || []).map(q => q[0]).filter(x => x >= a && x <= b).sort((x, y) => x - y), n = t.length, je = [];
+  for (let h = a; h < b; h += 36e5) je.push(0);
+  t.forEach(x => { je[Math.min(je.length - 1, Math.floor((x - a) / 36e5))]++; });
+  const o = { messungen: n };
+  if (n > 1) { const d = []; for (let i = 1; i < n; i++) d.push((t[i] - t[i - 1]) / 1000); d.sort((x, y) => x - y);
+    Object.assign(o, { abstand_ueblich_s: Math.round(d[Math.floor(d.length / 2)]), kuerzester_abstand_s: Math.round(d[0]), laengste_luecke_min: Math.round(d[d.length - 1] / 60) }); }
+  o.je_stunde = je;
+  return o;
+}
+function mdHolen() {
+  const g = keyOf(addDays(parseKey(todayKey()), -1)); if (MD.tag === g) return;
+  const t = parseKey(g), um = h => new Date(t.getFullYear(), t.getMonth(), t.getDate(), h).getTime();
+  MD.tag = g; MD.d = null; hPost({ art: 'nacht', tag: 'tag:' + g, a: um(7), b: um(23) });
+}
+function mdAntwort(o) {
+  const g = o.tag.slice(4); if (g !== MD.tag || !isKey(g)) return;
+  const t = parseKey(g), um = h => new Date(t.getFullYear(), t.getMonth(), t.getDate(), h).getTime();
+  const hr = (Array.isArray(o.hr) ? o.hr : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number');
+  MD.d = hr.length ? Object.assign({ tag: g, von: '07:00', bis: '23:00' }, mdDichte(hr, um(7), um(23)), hr.length >= 12000 ? { abgeschnitten: true } : {}) : null;   // 12000: mehr schickt die Hülle nicht
+}
+function svDichte() {
+  if (!MD.d) return null;
+  const tg = nNaechte().filter(d => NK[d] && NK[d] !== 'lädt' && (NK[d].hr || []).length).pop(), x = tg && T.kp[tg];
+  return Object.assign({ v: 1, was: 'Wie oft die Uhr den Puls misst (Prüfung 14.12.): Messungen, üblicher Abstand (Median), kürzester Abstand, längste Lücke, Zahl je Stunde ab „von“', tag: MD.d },
+    x ? { nacht: Object.assign({ tag: tg, von: nUhr(x.na), bis: nUhr(x.nb) }, mdDichte(NK[tg].hr, x.na, x.nb)) } : {});
 }
 /* Wochenplan für Claude (v261): diese Woche mit Stand, die nächste, wenn es sie gibt, die letzte mit Ergebnis und dem, was nicht geschafft wurde, dazu die Statistik und der Verlauf.
    id ohne „cl“ bei Aufgaben von Claude: dieselbe id, die er in track-plan.woche schreibt. */
@@ -9980,6 +10017,7 @@ function svDocs(sicherung) {
   if (istAn('kraft')) d['track-gym'] = svGym();
   if (istAn('cardio')) d['track-laeufe'] = svLaeufe();
   Object.keys(NK).filter(isKey).forEach(t => { const n = svNacht(t); if (n) d['track-nacht-' + t] = n; });
+  { const md = svDichte(); if (md) d['track-messdichte'] = md; }
   const out = {}, te = new TextEncoder();
   for (const n in d) { const t = JSON.stringify(d[n]); if (te.encode(t).length < 1000000) out[n] = t; }
   /* Volle Sicherung (v250, sein Wort 9.12.: „einfach offen“): dieselbe Datei wie „Sicherung speichern“, mit Finanzen, als Kopie außer Haus für den Notfall (Handy weg, Speicher leer).
