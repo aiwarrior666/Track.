@@ -1,4 +1,4 @@
-# Track. – Projektwissen (App-Stand v287)
+# Track. – Projektwissen (App-Stand v288)
 
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand und Log dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
 
@@ -38,6 +38,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - Klappzeilen nur über `foldHTML()` mit neuem, eindeutigem Schlüssel; „Hinzufügen“ über `secAct` oder `actRow`. Neue Wahl in den Einstellungen: auf die passende Unterseite, Zustand in `E` (`normE`).
 - Farben nur über CSS-Variablen (hell `:root`, dunkel im Block `prefers-color-scheme:dark`; `::backdrop` mit festen Werten). Neue Flächen nehmen `var(--rand)` oder `var(--rand-s)` und `--surface`/`--fill`, keine eigenen Schatten. Größen in den bestehenden CSS-Blöcken ändern. Eine Klasse mit eigenem `display` braucht `.klasse[hidden]{display:none}`.
 - Prozent aus Cent rechnen. Zahlen deutsch über `eur()`, `eur0()`, `kg()`, `kgn()`, `signed()`.
+- Zahlen aus Feldern nur über `dec()` (prüft die ganze Eingabe), `parseEur()` und im Gym `satzKg()`; ein Fehler wird gemeldet, nichts still gestrichen. Kurven: Die Linie endet im Punkt (`gEnd()`), `G_RAND` vor dem Rand; nur die Fläche (`gFlaeche()`) reicht bis zur Kante.
 - Wortwahl in der Oberfläche: „Gym“, „Finanzen“, „Planer“, „Einheit“ (ein Plan im Code, `K.plans[id]`, heißt „Einheit“ des Plans). Ihm gegenüber: „App“ für den Inhalt, „neue Installation“ für eine neue IPA.
 - Hell, dunkel und 320 px Breite müssen funktionieren; Bewegung fragt `ruhig()`.
 
@@ -61,6 +62,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - Fallen und Werkzeuge der Testreihen: `BEREICHE.md`, „Testen“.
 - Vor jeder Veröffentlichung muss `node tests/alle.js` „Alle Tests stimmen“ melden (drei Reihen gleichzeitig, rund 3 Minuten; einzelne Reihe: `node tests/<reihe>.js`). Schlägt nur der zeitempfindliche Gesten-Test fehl: einzeln wiederholen.
 - Rechnungen mit Datum (Monat, Jahr, Fenster über Tage, laufender Zeitraum) zusätzlich an Grenztagen: `node tests/grenzen.js [reihe …]` (sieben Tage von Monatsende bis Schaltjahr, ohne Angabe `gym`).
+- Vor jeder Fehlerkorrektur und jeder Änderung an Daten (aus der Codex-Prüfung, v288; Liste in `REVIEW.md`): festhalten, was erhalten bleiben muss; die neue Prüfung am alten Stand rot sehen; einen Gegenfall prüfen, in dem sich nichts ändern darf; den ganzen Weg gehen (eingeben, ändern, neu laden, sichern, getrennt einlesen) und den gespeicherten Stand prüfen, nicht nur die Anzeige. Tippflächen messen (`elementFromPoint`), Aussehen vorher und nachher im selben Zustand vergleichen.
 - Review (eigener, `/code-review`, Prüf-Agent): immer gegen die Prüfliste `REVIEW.md`. Nach neuer Rechnung oder neuem Datenmodell prüft zusätzlich ein frischer Agent: einer, bekommt nur Diff, `REVIEW.md` und diese Datei, nicht meine Begründung; rund 50 000–100 000 Tokens. Jeden Fund selbst nachprüfen. Vorher Zweck und Tokens nennen und sein Ja abwarten (sein Gedächtnis).
 
 ## Veröffentlichen
