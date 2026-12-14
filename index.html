@@ -8674,17 +8674,12 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen) {   // offen (v256): fes
    schnell zur Ruhe kommt, einen späten Alkohol, spätes Essen oder Training): die niedrigste Messung der Uhr im Hauptschlaf, wie Apple Health sie als unteres Ende der Nacht zeigt.
    Bis v290 der niedrigste Schnitt über 5 Minuten aus mindestens 3 Messungen (sein Wort 14.12.: „stimmt nie“): Die Uhr misst im Schlaf nur rund alle 5 Minuten (in seinen Nächten hat
    jedes fünfte 5-Minuten-Stück gar keine Messung), drei Messungen in 5 Minuten gab es nur zufällig an einzelnen Stellen, und nur unter diesen wurde gesucht.
-   Steht der tiefste Wert mehrmals da, zählt die Stelle, um die herum der Puls am tiefsten liegt (Messungen bis 10 Minuten davor und danach, mindestens die zwei nächsten je Seite:
-   Eine einzelne Messung in einer Lücke gewänne sonst immer), bei Gleichstand die frühere. t Zeitpunkt der Messung */
-function nTief(roh, na, nb) {
+   Steht der tiefste Wert mehrmals da, zählt die erste Messung mit diesem Wert (sein Wort 14.12.: „wenn es mehrere gibt, den ersten“). t Zeitpunkt der Messung.
+   hoch = true: die höchste Messung, ebenso die erste. */
+function nTief(roh, na, nb, hoch) {
   const l = roh.filter(q => q[0] >= na && q[0] <= nb).sort((a, b) => a[0] - b[0]); if (!l.length) return null;
-  const v = l.reduce((a, q) => Math.min(a, q[1]), Infinity);
-  let best = null;
-  l.forEach((q, i) => { if (q[1] !== v) return;
-    let a = i, e = i, sum = 0; while (a > 0 && (i - a < 2 || q[0] - l[a - 1][0] <= 6e5)) a--; while (e < l.length - 1 && (e - i < 2 || l[e + 1][0] - q[0] <= 6e5)) e++;
-    for (let j = a; j <= e; j++) sum += l[j][1];
-    const u = sum / (e - a + 1); if (!best || u < best.u - 1e-9) best = { t: q[0], u }; });
-  return { v, t: best.t };
+  const b = l.reduce((a, q) => (hoch ? q[1] > a[1] : q[1] < a[1]) ? q : a, l[0]);
+  return { v: b[1], t: b[0] };
 }
 /* Achse einer Nacht: Beginn, volle zwei Stunden dazwischen, Ende */
 function nAchse(a, e) {

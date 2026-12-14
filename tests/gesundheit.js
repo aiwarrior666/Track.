@@ -170,7 +170,7 @@ lauf(async () => {
     await browser.close();
   }
   /* 4b. v291 (sein Wort 14.12.: „niedrigster Puls während Nacht stimmt nie“). Die Uhr misst im Schlaf nur rund alle 5 bis 6 Minuten (wie in seinen Nächten); bis v290 zählte als
-     Tiefster nur, wo zufällig drei Messungen in 5 Minuten lagen (hier kurz wach um 2:00 mit 58 bis 60). Jetzt die niedrigste Messung; steht sie zweimal da, die Stelle im tieferen Umfeld.
+     Tiefster nur, wo zufällig drei Messungen in 5 Minuten lagen (hier kurz wach um 2:00 mit 58 bis 60). Jetzt die niedrigste Messung; steht sie zweimal da, die erste (sein Wort 14.12.).
      Dazu: Reicht Health die Nacht nach, kommt die Kurve neu; eine leere Antwort (iPhone gesperrt) löscht keine Kurve. */
   {
     const kp = naechte(), t0 = kp[TK].na, mi = m => t0 + m * 6e4;
@@ -188,10 +188,10 @@ lauf(async () => {
     const figs = () => page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ')));
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: kurve(), hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
     await page.click('#v-gewicht .nw[data-v="nh"]'); await page.waitForTimeout(450);
-    gleich('seltene Messungen: Tiefster ist die niedrigste Messung (47 um 03:14, im Tal), nicht die drei dichten Messungen um 2:00', await figs(), ['60/min Ø Nacht', '47/min Tiefster · 03:14', '60/min Max']);
+    gleich('seltene Messungen: Tiefster ist die niedrigste Messung (47, zuerst um 01:02, noch einmal um 03:14), nicht die drei dichten Messungen um 2:00', await figs(), ['60/min Ø Nacht', '47/min Tiefster · 01:02', '60/min Max']);
     { const bb = await (await page.$('#ng-body .nk .nk-p')).boundingBox();
       await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2 - 12); await page.waitForTimeout(80);
-      gleich('Punkt, Zahl und Ablesen sind dieselbe Messung', await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|')), '47 /min|03:14'); }
+      gleich('Punkt, Zahl und Ablesen sind dieselbe Messung', await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|')), '47 /min|01:02'); }
     /* Gegenfall: Ändert sich an der Nacht nichts (nur der Ruhepuls des Tages), wird nichts neu geholt */
     const vor = await nachtPosts();
     await page.evaluate(o => window.TrackHuelle.form({ kp: [Object.assign({ d: o.d, rp: 49 }, o.x)] }), { d: TK, x: kp[TK] }); await page.waitForTimeout(80);
@@ -200,7 +200,7 @@ lauf(async () => {
     const nb2 = kp[TK].nb + 20 * 6e4;
     await page.evaluate(o => window.TrackHuelle.form({ kp: [Object.assign({ d: o.d }, o.x, { nb: o.nb2, nh: 58 })] }), { d: TK, x: kp[TK], nb2 }); await page.waitForTimeout(80);
     gleich('nachgereichte Nacht: Kurve noch einmal erfragt, mit dem neuen Ende', (await nachtPosts()).slice(vor.length), [[TK, nb2]]);
-    gleich('bis zur Antwort bleibt das offene Blatt, wie es war (Schnitt und Kurve wechseln zusammen)', await figs(), ['60/min Ø Nacht', '47/min Tiefster · 03:14', '60/min Max']);
+    gleich('bis zur Antwort bleibt das offene Blatt, wie es war (Schnitt und Kurve wechseln zusammen)', await figs(), ['60/min Ø Nacht', '47/min Tiefster · 01:02', '60/min Max']);
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: kurve([[mi(455), 45], [mi(461), 46]]), hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
     gleich('nach der Antwort: Tiefster aus der ganzen Nacht (45 um 07:05)', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Max']);
     gleich('gespeichert: das neue Ende und der neue Schnitt, sonst nichts verloren', (z => [z.nb, z.nh, z.nv, z.pt])((await gespeichert(page)).T.kp[TK]), [nb2, 58, 38, 85]);
