@@ -26,6 +26,10 @@ lauf(async () => {
     await drueck(page, '#v-gewicht .a-range', 200, 0);
     p.ok('kurz drücken: kein Bearbeiten', !(await bearb(page)));
     await drueck(page, '#v-gewicht .a-range', 650, 200);
+    p.ok('das Minus am randlosen Graphen bleibt sichtbar und auch am Rand treffbar', await page.$eval('#v-gewicht .a-graph > .bb-x', b => {
+      const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      return r.right <= innerWidth && [-21, 21].every(d => document.elementFromPoint(x + d, y) === b && document.elementFromPoint(x, y + d) === b);
+    }));
     p.ok('lange drücken: Bearbeiten, Leiste „Fertig“ oben, je Block ein „–“', (await bearb(page)) && await page.isVisible('#bb-bar') && (await page.$$('#v-gewicht .bb-x')).length === 6);   // seit v270 ohne Wochenleiste
     gleich('gezogen: Zeitraum unter den Graphen, gespeichert', [await reihe(page, '#v-gewicht'), (await gespeichert(page)).E.lay], [['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add', 'div-folds'], { gewicht: { o: ['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add', 'div-folds'], h: [] } }]);
     await page.click('#v-gewicht .blk[data-blk="w-add"]', { force: true }); await page.waitForTimeout(250);

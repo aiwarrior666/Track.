@@ -719,17 +719,20 @@ body.bearb .view .blk .blk,body.bearb .view .blk .bb-x{pointer-events:auto}
 .blk.zieht{z-index:6;opacity:.92}
 /* seine Wahl B (10.12.): rotes „–“ oben rechts, jeder Block gestrichelt umrandet */
 body.bearb .view .blk:not(.nw){outline:1.5px dashed var(--mid);outline-offset:2px;border-radius:16px}
-.bb-x{position:absolute;top:-9px;right:-9px;z-index:4;width:22px;height:22px;border-radius:50%;background:var(--danger);box-shadow:var(--rand-s);display:grid;place-items:center;cursor:pointer}
+.bb-x{position:absolute;top:-9px;right:-4px;z-index:4;width:22px;height:22px;border-radius:50%;background:var(--danger);box-shadow:var(--rand-s);display:grid;place-items:center;cursor:pointer}
+.a-graph > .bb-x{right:12px}
+.bb-x::after{content:"";position:absolute;inset:-11px}
 .bb-x::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--bg)}
 body.bearb .nw{padding-left:34px}
 .nw > .bb-x{top:50%;margin-top:-12px;left:0;right:auto}
-body.bearb .view .ovs.blk{padding-top:26px}   /* Platz für das „–“ der ganzen Übersicht über dem der ersten Karte */
+body.bearb .view .ovs.blk{padding-top:44px}   /* Platz für das „–“ der ganzen Übersicht über dem der ersten Karte */
 #bb-bar{position:fixed;z-index:40;right:12px;top:calc(env(safe-area-inset-top) + 8px);display:flex;align-items:center;gap:12px;padding:5px 5px 5px 14px;border-radius:22px;background:var(--schild);box-shadow:var(--rand-a);font-size:14px;font-weight:600;white-space:nowrap}
 #bb-bar[hidden]{display:none}
 /* v287: Beim Anpassen lag der kleine Titel (gescrollt) unter der Leiste „Seite anpassen“, bei 320 px auch der große; das „–“ lag über Kopf und Leiste unten (z 7, jetzt 4); die Leiste deckt */
 body.bearb .top.klein .mark{visibility:hidden}
 @media (max-width:360px){body.bearb .top .mark{visibility:hidden}}
-#bb-bar button{border:0;border-radius:16px;padding:7px 14px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700}
+#bb-bar button::after{content:"";position:absolute;inset:-5px 0}
+#bb-bar button{position:relative;border:0;border-radius:16px;padding:7px 14px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700}
 .bb-weg .entries{margin:0}
 .ph-g0{fill:var(--ph0)} .ph-g1{fill:var(--ph1)} .ph-g2{fill:var(--ph2)} .ph-g3{fill:var(--ph3)}
 .ph-bar{display:flex;gap:2px;height:3px;margin:12px 12px 14px 0}
@@ -836,7 +839,9 @@ button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100
 .kset{display:grid;grid-template-columns:16px minmax(0,1fr) auto minmax(0,1fr) auto 36px;gap:6px;align-items:center}
 .kset span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .kset em{font-style:normal;color:var(--muted);font-size:13px}
-.kset input[type="text"]{padding:8px 8px;font-size:16px;font-weight:600;text-align:center}
+.kset input[type="text"]{min-height:44px;padding:8px;font-size:16px;font-weight:600;text-align:center}
+.kset button{position:relative}
+.kset button::after{content:"";position:absolute;inset:-4px}
 .kset button,.x.sm{width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
 .x.sm svg{width:12px;height:12px}
 #kform .stepper input,#lform .stepper input,#pform .stepper input,#mform #m-catnew{text-align:left;font-family:var(--body);font-weight:400;font-size:16px;letter-spacing:0;padding:11px 14px}   /* v287: auch der Name einer neuen Kategorie (stand in der Zahlenschrift, der Platzhalter war abgeschnitten) */
@@ -1598,7 +1603,7 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 /* Alles Antippbare nimmt den Finger auf mindestens 44 × 44 px an (gemessen mit elementFromPoint). Wo das sichtbare Teil kleiner bleibt, reicht eine unsichtbare Fläche (::after) darüber hinaus.
    Die Wochenleiste nutzt bei 320 px auch einen Teil des Seitenrands. */
 .entries button:not(.info):not(.tk):not(.rv-a){min-height:44px}
-.cs-top .linkbtn,.es-zur,.o-go{min-height:44px}
+.linkbtn,.es-zur,.o-go{min-height:44px}
 .seg2.mini button::after{inset:-12px 0}
 .subtabs button::after{inset:-10px -10px -8px}
 .cats{gap:16px}
@@ -1607,7 +1612,7 @@ button.cat::after{content:"";position:absolute;inset:-8px 0}
 .chips{gap:10px 8px}
 .chip{min-width:44px;min-height:36px}
 .a-range .chip::after{inset:-6px -3px}
-@media(max-width:350px){#m-cat .chip:not(.more){padding-inline:8px}}
+@media(max-width:350px){#m-cat .chip:not(.more),#wp-b .chip{padding-inline:8px}}
 .chip::after{inset:-4px -3px}
 .seg .chip{min-height:34px}
 .seg .chip::after{inset:-5px -3px}
