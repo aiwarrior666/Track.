@@ -176,8 +176,9 @@ lauf(async () => {
     const kp = naechte(), t0 = kp[TK].na, mi = m => t0 + m * 6e4;
     const kurve = extra => { const hr = []; for (let m = 2; m < 450; m += 6) hr.push([mi(m), 53 + (m / 6 | 0) % 2]);
       const setze = (m, v) => { hr.find(q => q[0] === mi(m))[1] = v; };
-      setze(86, 58); setze(92, 47); setze(98, 58);   // 01:02: einmal 47 zwischen 58 und 58
+      setze(92, 47); [86, 98].forEach(m => hr.splice(hr.findIndex(q => q[0] === mi(m)), 1));   // 01:02: einmal 47 allein in einer Lücke (12 Minuten davor und danach nichts), drumherum 53 und 54
       setze(218, 48); setze(224, 47); setze(230, 49);   // 03:14: 47 im Tal der Nacht
+      hr.push([mi(224) - 4000, 52], [mi(224) + 4000, 51]); hr.unshift([mi(224), 55]);   // dicht daneben zwei weitere Messungen und eine zweite mit demselben Zeitpunkt (Prüf-Agent v290)
       setze(152, 59); hr.push([mi(150.5), 58], [mi(151.2), 60]);   // 02:00 bis 02:02: drei Messungen in 5 Minuten, kurz wach
       (extra || []).forEach(q => hr.push(q));
       return hr.sort((a, b) => a[0] - b[0]); };
@@ -208,6 +209,8 @@ lauf(async () => {
     gleich('leere Antwort löscht die Kurve nicht', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Max']);
     const n1 = (await nachtPosts()).length;
     await page.evaluate(() => window.TrackHuelle.info({ app: '4.1', health: 'an' })); await page.waitForTimeout(80);
+    await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: [], ph: [[kp[TK].na, kp[TK].na + 36e5, 2]] }); await page.waitForTimeout(80);
+    gleich('Antwort nur mit Phasen, ohne Puls: die Pulskurve bleibt', await figs(), ['58/min Ø Nacht', '45/min Tiefster · 07:05', '60/min Max']);
     gleich('gleich danach keine neue Abfrage', (await nachtPosts()).length, n1);
     await page.clock.fastForward(61000);
     await page.evaluate(() => { document.querySelector('#ng-close').click(); }); await page.waitForTimeout(400);
@@ -229,6 +232,14 @@ lauf(async () => {
     gleich('nach der Antwort zur alten Spanne: einmal neu gefragt, mit dem neuen Ende', (await posts()).slice(1), [[TK, nb2]]);
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: [[kp[TK].na + 6e4, 55], [kp[TK].na + 12e4, 54]], hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
     gleich('danach Ruhe', (await posts()).length, 2);
+    /* Zwei Änderungen hintereinander, während die neue Kurve unterwegs ist: Die zweite geht nicht verloren (Prüf-Agent v290) */
+    const aendern = nb => page.evaluate(o => window.TrackHuelle.form({ kp: [Object.assign({ d: o.d }, o.x, { nb: o.nb })] }), { d: TK, x: kp[TK], nb });
+    const antwort = () => page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: [[kp[TK].na + 6e4, 55], [kp[TK].na + 12e4, 54]], hv: [], o2: [], rr: [], ph: [[kp[TK].na, kp[TK].na + 36e5, 2]] });
+    await antwort(); await page.waitForTimeout(80);   // vollständig (mit Phasen): keine offene Nachfrage
+    await aendern(nb2 + 6e5); await page.waitForTimeout(80); await aendern(nb2 + 12e5); await page.waitForTimeout(80);
+    gleich('erste Änderung fragt neu, die zweite wartet auf die Antwort', (await posts()).slice(2), [[TK, nb2 + 6e5]]);
+    await antwort(); await page.waitForTimeout(80);
+    gleich('nach der Antwort: noch einmal mit dem letzten Ende', (await posts()).slice(3), [[TK, nb2 + 12e5]]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
