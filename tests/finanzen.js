@@ -130,6 +130,10 @@ lauf(async () => {
   /* v269: groß steht, was flexibel ausgegeben ist, der Graph zeigt den Lauf der Ausgaben (Anfang 0, nach dem 3. 100, nach dem 10. weiter 100, heute 125 = große Zahl) */
   const lf = await page.evaluate(() => { const s = document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mlauf .a-graph svg'), p = JSON.parse(s.dataset.pts).map(x => x[2].split(' · ')[1]); return { n: p.length, w: [p[0], p[3], p[10], p[15]], vor: !!s.querySelector('.g-vor'), zahl: document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .hero .num').textContent, rest: document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .hero .sub').textContent }; });
   P.ok('Lauf der Ausgaben: Anfang 0, nach dem 3. 100, nach dem 10. 100, heute 125 = große Zahl; darunter 1.125 € übrig; Vormonat als zweite Linie', lf.n === 16 && lf.w.join() === '0 €,100 €,100 €,125 €' && lf.zahl === '125' && lf.rest.startsWith('1.125 € übrig') && lf.vor, JSON.stringify(lf));
+  P.ok('Im laufenden Monat endet die Füllung weich am letzten Wert', await page.evaluate(() => {
+    const s = document.querySelector('.mlauf .a-graph svg'), a = s.querySelector('.g-area'), x = JSON.parse(s.dataset.pts).pop()[0];
+    return x < s.viewBox.baseVal.width && Math.abs(a.getBBox().x + a.getBBox().width - x) < .1 && /g-auslauf/.test(getComputedStyle(a).maskImage);
+  }));
   /* v270 (seine Wahl C): Verfügbar = Einnahmen 2.050 − Fixkosten 800 = 1.250 als gestrichelte Linie über der Kurve, darüber „1.125 € übrig“ (1.250 − 125) */
   const gz = await page.evaluate(() => { const g = document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .mlauf'), l = g.querySelector('.f-grenze'), t = g.querySelector('.f-gt'), pts = JSON.parse(g.querySelector('.a-graph svg').dataset.pts);
     return { t: t ? t.textContent : '', linie: !!l, ueber: l ? Math.min(...pts.map(q => q[1])) > +l.getAttribute('d').split(' ')[1].split('H')[0] : false }; });

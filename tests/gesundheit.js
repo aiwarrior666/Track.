@@ -93,13 +93,13 @@ lauf(async () => {
     const m = x => t0 + x * 60000, ph = [[m(0), m(90), 2], [m(90), m(150), 3], [m(150), m(160), 0], [m(160), m(220), 1], [m(220), m(450), 2], [m(10), m(5), 2], [m(0), m(9), 7]];
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr, hv: [], o2: [[t0, 0.97]], rr: [], ph }); await page.waitForTimeout(80);
     gleich('Kurve der Nacht: Linie, ein roter Punkt, Beginn und Ende als Uhrzeit', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); const t = [...s.querySelectorAll('text')].filter(x => x.getAttribute('y') === '162').map(x => x.textContent); return [!!s.querySelector('.g-trend'), s.querySelectorAll('.nk-a').length, t[0], t[t.length - 1]]; }), [true, 1, '23:30', '07:00']);
-    gleich('Nacht: Kurve und Fläche enden mit dem Raster vor dem Kartenrand, die Füllung läuft weich aus', await page.evaluate(() => {
+    gleich('Nacht: Kurve und Raster enden knapp vor dem Rand, nur die Füllung reicht ganz bis zur Kante', await page.evaluate(() => {
       const s = document.querySelector('#ng-body .nk'), l = s.querySelector('.g-trend'), a = s.querySelector('.g-area');
       const raster = [...s.querySelectorAll('.g-grid, .nk-bd')];
       return [l.getPointAtLength(0).x, l.getPointAtLength(l.getTotalLength()).x, a.getBBox().x + a.getBBox().width,
-        /V144 H30(\.0)? Z$/.test(a.getAttribute('d')), /g-auslauf/.test(getComputedStyle(a).maskImage),
-        raster.length > 0 && raster.every(g => +g.getAttribute('x2') === 348)];
-    }), [30, 348, 348, true, true, true]);
+        /H360 V144 H30(\.0)? Z$/.test(a.getAttribute('d')), getComputedStyle(a).maskImage === 'none',
+        raster.length > 0 && raster.every(g => +g.getAttribute('x2') === 357)];
+    }), [30, 357, 360, true, true, true]);
     gleich('Verlauf mit Sinn (v246): senkrecht, im Bereich die Farbe des Werts, darüber die zweite, darunter die dritte (v256); Ausreißer nach oben in der zweiten Farbe', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), g = s.querySelector('linearGradient[id$="l"]'), st = [...g.querySelectorAll('stop')].map(x => x.getAttribute('style').replace('stop-color:', '')); return [g.getAttribute('x1') === g.getAttribute('x2'), st.length, /2\)$/.test(st[0]) && /3\)$/.test(st[3]), st[1] === st[2] && !/2\)$/.test(st[1]), /2\)$/.test(s.querySelector('.nk-a').style.fill)]; }), [true, 4, true, true, true]);
     { const r = await page.evaluate(() => { const c = document.querySelector('#ng-body .nk .nk-a').getBoundingClientRect(); return [c.left + c.width / 2, c.top]; });
       await page.mouse.click(r[0] + 6, r[1] + 40); await page.waitForTimeout(60);
@@ -297,7 +297,7 @@ lauf(async () => {
     p.ok('VO2max: Linie, Endpunkt und letzter Messwert stimmen überein, rechts bleibt Platz', await page.evaluate(() => {
       const svg = document.querySelector('#an-body .f-g svg'), l = svg.querySelector('.g-trend'), e = svg.querySelector('.g-end').getPointAtLength(0);
       const z = l.getPointAtLength(l.getTotalLength()), [x, y] = JSON.parse(svg.dataset.pts).pop();
-      return l.getPointAtLength(0).x === 0 && x === 348 && Math.hypot(z.x - x, z.y - y) < .1 && Math.hypot(e.x - x, e.y - y) < .1;
+      return l.getPointAtLength(0).x === 0 && x === 357 && Math.hypot(z.x - x, z.y - y) < .1 && Math.hypot(e.x - x, e.y - y) < .1;
     }));
     gleich('Alter und Server rechnen weiter wie bisher: track-koerper nennt die letzte Messung', (await gespeichert(page)).T.vo, vo);
     gleich('keine Fehler', fehler, []);
