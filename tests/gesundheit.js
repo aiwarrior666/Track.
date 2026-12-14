@@ -104,7 +104,7 @@ lauf(async () => {
     { const r = await page.evaluate(() => { const c = document.querySelector('#ng-body .nk .nk-a').getBoundingClientRect(); return [c.left + c.width / 2, c.top]; });
       await page.mouse.click(r[0] + 6, r[1] + 40); await page.waitForTimeout(60);
       gleich('Tipp neben dem Ausreißer zeigt ihn (nicht die nächste Messung daneben)', await page.evaluate(() => [...document.querySelectorAll('#ng-body .nk .g-scrub text tspan')].map(x => x.textContent).join('|')), '95 /min|03:15'); }
-    /* v290: beim Puls steht der Tiefste mit Uhrzeit in jeder Nacht (bis v289 „Min“, solange nirgends drei Messungen in 5 Minuten lagen) */
+    /* v291: beim Puls steht der Tiefste mit Uhrzeit in jeder Nacht (bis v290 „Min“, solange nirgends drei Messungen in 5 Minuten lagen) */
     gleich('Zahlen: Ø Nacht, Tiefster mit Uhrzeit, Max', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['60/min Ø Nacht', '58/min Tiefster · 23:30', '95/min Max']);
     await page.click('#ng-close'); await page.waitForTimeout(400);
     p.ok('Schlafphasen ohne Schein (v244)', await page.evaluate(() => !document.querySelector('#v-gewicht .ph-svg [filter]') && getComputedStyle(document.querySelector('#v-gewicht .ph-bar i')).boxShadow === 'none'));
@@ -157,7 +157,7 @@ lauf(async () => {
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr, hv: [[t0, 40]], o2: [], rr: [], hz }); await page.waitForTimeout(80);
     await page.click('#v-gewicht .nw[data-v="nh"]'); await page.waitForTimeout(120);
     gleich('5760 Messungen: höchstens 300 Punkte in der Linie (dazu Anfang und Ende), keine roten Punkte durch die Zacken', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); return [s.querySelector('.g-trend').getAttribute('d').split(/[MC]/).length - 1 <= 302, s.querySelectorAll('.nk-a').length]; }), [true, 0]);
-    /* Seit v276 (seine Wahl A) beim Puls statt „Min“ der Tiefste mit Uhrzeit; seit v290 die niedrigste Messung selbst (52, bis v289 der 5-Minuten-Schnitt 54), Max weiter aus allen Messungen.
+    /* Seit v276 (seine Wahl A) beim Puls statt „Min“ der Tiefste mit Uhrzeit; seit v291 die niedrigste Messung selbst (52, bis v290 der 5-Minuten-Schnitt 54), Max weiter aus allen Messungen.
        Auch in der zusammengefassten Kurve steht der Punkt auf dieser Messung: Er ist der tiefste Punkt der Linie */
     const fz = await page.$$eval('#ng-body .figs .fig', l => l.slice(1).map(f => f.innerText.replace(/\s+/g, ' ')));
     p.ok('Puls: „Tiefster“ ist die niedrigste Messung mit Uhrzeit, Max aus allen Messungen, Punkt auf der Kurve', /^52\/min Tiefster · \d\d:\d\d$/.test(fz[0]) && fz[1] === '70/min Max' && !!(await page.$('#ng-body .nk .nk-p')), JSON.stringify(fz));
@@ -169,7 +169,7 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
-  /* 4b. v290 (sein Wort 14.12.: „niedrigster Puls während Nacht stimmt nie“). Die Uhr misst im Schlaf nur rund alle 5 bis 6 Minuten (wie in seinen Nächten); bis v289 zählte als
+  /* 4b. v291 (sein Wort 14.12.: „niedrigster Puls während Nacht stimmt nie“). Die Uhr misst im Schlaf nur rund alle 5 bis 6 Minuten (wie in seinen Nächten); bis v290 zählte als
      Tiefster nur, wo zufällig drei Messungen in 5 Minuten lagen (hier kurz wach um 2:00 mit 58 bis 60). Jetzt die niedrigste Messung; steht sie zweimal da, die Stelle im tieferen Umfeld.
      Dazu: Reicht Health die Nacht nach, kommt die Kurve neu; eine leere Antwort (iPhone gesperrt) löscht keine Kurve. */
   {
@@ -178,7 +178,7 @@ lauf(async () => {
       const setze = (m, v) => { hr.find(q => q[0] === mi(m))[1] = v; };
       setze(92, 47); [86, 98].forEach(m => hr.splice(hr.findIndex(q => q[0] === mi(m)), 1));   // 01:02: einmal 47 allein in einer Lücke (12 Minuten davor und danach nichts), drumherum 53 und 54
       setze(218, 48); setze(224, 47); setze(230, 49);   // 03:14: 47 im Tal der Nacht
-      hr.push([mi(224) - 4000, 52], [mi(224) + 4000, 51]); hr.unshift([mi(224), 55]);   // dicht daneben zwei weitere Messungen und eine zweite mit demselben Zeitpunkt (Prüf-Agent v290)
+      hr.push([mi(224) - 4000, 52], [mi(224) + 4000, 51]); hr.unshift([mi(224), 55]);   // dicht daneben zwei weitere Messungen und eine zweite mit demselben Zeitpunkt (Prüf-Agent v291)
       setze(152, 59); hr.push([mi(150.5), 58], [mi(151.2), 60]);   // 02:00 bis 02:02: drei Messungen in 5 Minuten, kurz wach
       (extra || []).forEach(q => hr.push(q));
       return hr.sort((a, b) => a[0] - b[0]); };
@@ -219,7 +219,7 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
-  /* 4c. v290: Ändert sich die Nacht, während ihre Kurve noch unterwegs ist, gilt die Antwort der alten Spanne: Danach wird einmal neu gefragt */
+  /* 4c. v291: Ändert sich die Nacht, während ihre Kurve noch unterwegs ist, gilt die Antwort der alten Spanne: Danach wird einmal neu gefragt */
   {
     const kp = naechte(), nb2 = kp[TK].nb + 10 * 6e4;
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: daten(kp) });
@@ -232,7 +232,7 @@ lauf(async () => {
     gleich('nach der Antwort zur alten Spanne: einmal neu gefragt, mit dem neuen Ende', (await posts()).slice(1), [[TK, nb2]]);
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: [[kp[TK].na + 6e4, 55], [kp[TK].na + 12e4, 54]], hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
     gleich('danach Ruhe', (await posts()).length, 2);
-    /* Zwei Änderungen hintereinander, während die neue Kurve unterwegs ist: Die zweite geht nicht verloren (Prüf-Agent v290) */
+    /* Zwei Änderungen hintereinander, während die neue Kurve unterwegs ist: Die zweite geht nicht verloren (Prüf-Agent v291) */
     const aendern = nb => page.evaluate(o => window.TrackHuelle.form({ kp: [Object.assign({ d: o.d }, o.x, { nb: o.nb })] }), { d: TK, x: kp[TK], nb });
     const antwort = () => page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: [[kp[TK].na + 6e4, 55], [kp[TK].na + 12e4, 54]], hv: [], o2: [], rr: [], ph: [[kp[TK].na, kp[TK].na + 36e5, 2]] });
     await antwort(); await page.waitForTimeout(80);   // vollständig (mit Phasen): keine offene Nachfrage
@@ -248,7 +248,7 @@ lauf(async () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), kp = naechte();
     const stueck = src.slice(src.indexOf('const ER = ['), src.indexOf('function erTag('));
     const pk = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-    const slMin = src.slice(src.indexOf('const slMin = '), src.indexOf('\n', src.indexOf('const slMin = ')));   // v290: Schlaf der Erholung = geschlafene Zeit der Nacht
+    const slMin = src.slice(src.indexOf('const slMin = '), src.indexOf('\n', src.indexOf('const slMin = ')));   // v291: Schlaf der Erholung = geschlafene Zeit der Nacht
     const rech = new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', slMin + '\n' + stueck + '; return { erTeile, erProz, erStufe };')(
       { kp }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)));
     const tage = Object.keys(kp).filter(d => d >= '2026-11-19').sort(), K0 = { a: 0.2, b: 1.2 };
@@ -268,7 +268,7 @@ lauf(async () => {
     gleich('Ring: die eigene Zahl, nur aus der Watch', parseInt(await text(q, '#v-gewicht .er-ring b')), soll);
     gleich('Ring: Stufe, vier Teile', [await text(q, '#v-gewicht .er-k span:last-child'), await q.$$eval('#v-gewicht .er-r', l => l.map(r => r.firstChild.textContent + (r.classList.contains('aus') ? ':aus' : r.classList.contains('gut') ? ':gut' : '')))],
       [soll >= 67 ? 'gut erholt' : soll >= 34 ? 'mäßig erholt' : 'wenig erholt', ['HRV:aus', 'Ruhepuls:aus', 'Atmung:gut', 'Schlaf']]);
-    /* v290: Die Erholung nimmt als Schlaf die geschlafene Zeit der Nacht (REM + Kern + Tief = 410 min) wie die große Zahl darunter, nicht sl (430, alle Schlafzeiten des Tages);
+    /* v291: Die Erholung nimmt als Schlaf die geschlafene Zeit der Nacht (REM + Kern + Tief = 410 min) wie die große Zahl darunter, nicht sl (430, alle Schlafzeiten des Tages);
        Gegenfall: Eine Nacht ohne Phasen zählt weiter mit sl (420) */
     gleich('Schlaf in der Erholung = „Geschlafen“ darunter (6:50); Nacht ohne Phasen weiter mit sl', [await text(q, '#v-gewicht .er-r:last-child b'), await text(q, '#v-gewicht .n-hero .num'), rech.erTeile('2026-12-08').teile.find(t => t.q.k === 'sl').v], ['6:50', '6:50', 420]);
     p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-gewicht .er').classList.contains('er-s' + s), soll >= 67 ? 2 : soll >= 34 ? 1 : 0));
@@ -402,6 +402,81 @@ lauf(async () => {
     gleich('Beim Zurückblättern bleibt die gewählte Nacht stehen', await titel(), vorher);
     gleich('keine Fehler', fehler, []);
     await browser.close();
+  }
+
+  /* Nacht nachholen (v290, sein Wort 14.12.: morgens gleich Erholung und Schlaf, ohne vorher Health zu öffnen). Die iPhone-App fragt Health einmal je Öffnen; die Uhr überträgt die Nacht
+     oft erst danach. Bis v289 blieb Heute dann stehen, bis er die App verließ und wiederkam. Jetzt fragt die App selbst nach ({ art: 'health' }): nach 2, 4, 6, 10, 15 s, dann alle 20 s,
+     höchstens 45-mal am Tag, nur zwischen 4 und 15 Uhr, nur sichtbar, nur mit verbundenem Health. Ist die Nacht da, noch zweimal (die Uhr liefert in Stücken nach), dann Ruhe. */
+  {
+    const kp = naechte(), alle = Object.keys(kp).map(d => Object.assign({ d }, kp[d])), ohneHeute = alle.filter(q => q.d !== TK);
+    const fragen = page => page.evaluate(() => window.__post.filter(o => o.art === 'health').length);
+    const vor = async (page, sek) => { await page.clock.runFor(sek * 1000); await page.waitForTimeout(30); };
+    const info = (page, health) => page.evaluate(h => window.TrackHuelle.info({ app: '4.1', health: h, details: true }), health || 'an');
+    const form = async (page, liste) => { await page.evaluate(l => window.TrackHuelle.form({ kp: l }), liste); await page.waitForTimeout(60); };
+    const bisGestern = () => { const k = naechte(); delete k[TK]; return daten(k); }, sortiert = o => o && Object.keys(o).sort().map(k => [k, o[k]]);
+    const auf = async (o, liste, health) => { const r = await oeffnen(Object.assign({ uhr: MI, skript: huelle, daten: bisGestern() }, o)); await info(r.page, health); await form(r.page, liste); return r; };
+    {
+      const { browser, page, fehler } = await auf({}, ohneHeute);
+      await bereich(page, 'gewicht'); await page.waitForTimeout(150);
+      gleich('Nacht von heute fehlt: Gesundheit zeigt die Nacht davor, noch keine Nachfrage', [await text(page, '#v-gewicht .mnav b'), await fragen(page)], ['Nacht zum Di., 8. Dez.', 0]);
+      await vor(page, 2.1);
+      gleich('nach 2 s fragt die App selbst nach', await fragen(page), 1);
+      await info(page); await form(page, ohneHeute);   // Antwort der iPhone-App: noch ohne die Nacht
+      await vor(page, 4.1);
+      gleich('weiter ohne Nacht: nach 4 s die zweite Nachfrage', await fragen(page), 2);
+      /* Die Antwort auf eine Nachfrage zeichnet Training nicht neu (sonst liefen dort alle 20 s die Kurven neu ein); jede andere Auskunft zeichnet wie bisher */
+      const probe = () => page.evaluate(() => { const v = document.querySelector('#v-training'), da = v.dataset.probe === undefined ? null : !!v.querySelector('[data-probe]'); if (!v.firstElementChild) return 'leer'; v.dataset.probe = '1'; v.firstElementChild.dataset.probe = '1'; return da; });
+      await probe(); await info(page);
+      gleich('Antwort auf die Nachfrage: Training bleibt stehen', await probe(), true);
+      await info(page);
+      gleich('Gegenfall: eine Auskunft ohne Nachfrage (Zurückkommen) zeichnet Training wie bisher neu', await probe(), false);
+      await form(page, alle);
+      gleich('die Nacht kommt: Gesundheit zeigt sie mit der Erholung, ohne die App zu verlassen', [await text(page, '#v-gewicht .mnav b'), !!(await page.$('#v-gewicht .er-ring b'))], ['Letzte Nacht', true]);
+      gleich('gespeichert: die Nacht von heute mit ihren Werten', sortiert((await gespeichert(page)).T.kp[TK]), sortiert(kp[TK]));
+      const n = await fragen(page);
+      await vor(page, 200);
+      gleich('Nacht da: noch zweimal nachgefragt (die Uhr liefert nach)', (await fragen(page)) - n, 2);
+      await vor(page, 600);
+      gleich('danach Ruhe', (await fragen(page)) - n, 2);
+      /* [DIAG-sl01] Messpunkt: nur Zeiten und Zähler, und sie gehen als eigenes Dokument an den Server */
+      const dg = await page.evaluate(() => JSON.parse(localStorage.getItem('takt.diag') || '{}'));
+      gleich('Messpunkt: erste Antwort ohne Nacht, zwei Nachfragen bis zur Nacht, nie verlassen', dg[TK] && [dg[TK].v, dg[TK].n, dg[TK].w, dg[TK].k > dg[TK].o, dg[TK].nb], [0, 2, 0, true, kp[TK].nb]);
+      await page.evaluate(() => { window.TrackHuelle.info({ app: '4.1', health: 'an', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09' } } }); window.TrackHuelle.hochladen(); });
+      await page.waitForTimeout(300);
+      gleich('Messpunkt geht an den Server', await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && Object.keys(JSON.parse(m.docs['track-diagnose-schlaf'] || '{}').tage || {}); }), [TK]);
+      gleich('keine Fehler', fehler, []);
+      await browser.close();
+    }
+    /* Gegenfälle: Hier darf die App nicht von selbst fragen */
+    {
+      const a = await auf({}, ohneHeute, 'kann'); await vor(a.page, 120);
+      gleich('Health nicht verbunden: nie (die Nachricht ließe iOS sonst um Erlaubnis fragen)', await fragen(a.page), 0);
+      await a.browser.close();
+      const b = await auf({ uhr: new Date(2026, 11, 9, 16, 0) }, ohneHeute); await vor(b.page, 120);
+      gleich('nach 15 Uhr: nie', await fragen(b.page), 0);
+      await b.browser.close();
+      const c = await auf({ uhr: new Date(2026, 11, 9, 1, 0) }, ohneHeute); await vor(c.page, 120);
+      gleich('vor 4 Uhr (er hat noch nicht geschlafen): nie', await fragen(c.page), 0);
+      await c.browser.close();
+      const d = await auf({ daten: Object.assign(bisGestern(), { E: { weg: { gewicht: 1 } } }) }, ohneHeute); await vor(d.page, 120);
+      gleich('Gesundheit abgeschaltet: nie', await fragen(d.page), 0);
+      await d.browser.close();
+      const e = await auf({}, alle); await vor(e.page, 19);
+      gleich('Nacht schon bei der ersten Antwort da: 19 s lang nichts', await fragen(e.page), 0);
+      await vor(e.page, 600);
+      gleich('dann zweimal, nicht öfter', await fragen(e.page), 2);
+      gleich('Messpunkt: Nacht war gleich da', await e.page.evaluate(k => { const x = JSON.parse(localStorage.getItem('takt.diag') || '{}')[k]; return x && [x.v, x.n]; }, TK), [1, 0]);
+      await e.browser.close();
+      const f = await auf({}, ohneHeute);
+      await f.page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })); await vor(f.page, 120);
+      gleich('App nicht zu sehen: nie', await fragen(f.page), 0);
+      await f.page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); }); await vor(f.page, 2.1);
+      gleich('wieder zu sehen: es geht weiter', await fragen(f.page), 1);
+      await vor(f.page, 3600);
+      gleich('nie kommt eine Nacht: höchstens 45 Nachfragen am Tag', await fragen(f.page), 45);
+      gleich('keine Fehler', f.fehler, []);
+      await f.browser.close();
+    }
   }
 
   p.ende();

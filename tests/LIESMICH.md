@@ -29,7 +29,7 @@ Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleic
 - `uhr.js`: Läufe von der Apple Watch über Kurzbefehle.
 - `pflichten.js`: Wochenplan (v261, ersetzt die Pflichten): Leisten, Blätter, Sport von selbst, Abschluss, Statistik, Plan von Claude, Widget.
 - `server.js`: Dokumente für Claude (track-heute, Verläufe), Rückweg track-plan als Notizen.
-- `gesundheit.js`: Gesundheit: Nacht, Erholung, Schlaf, Blätter, Verlauf.
+- `gesundheit.js`: Gesundheit: Nacht, Erholung, Schlaf, Blätter, Verlauf; seit v290: Die App fragt morgens selbst nach der Nacht (mit gestellter Uhr vorgespult) und wann sie es nie tut.
 - `anpassen.js`: Seiten anpassen (v257): Blöcke ziehen, aus- und einblenden, ursprüngliche Anordnung.
 - `alter.js`: Track.-Alter (v265): Rechnung aus Studienwerten und die Ansicht unter Gesundheit → Alter.
 - `audit2.js`: Korrekturen aus dem System-Audit vom 11.12.2026, je Fund sein Fall (Gym-Monat ohne Einheit, Tempo des Track.-Alters, Betrag streng, Buchungen vor finAb, „fast erreicht“, Sicherung zu groß für den Server).

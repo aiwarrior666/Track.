@@ -2237,7 +2237,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v290</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v291</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -8611,7 +8611,7 @@ function phasenHTML(tag, imBlatt) {
   return h;
 }
 /* Kurven und Phasen einer Nacht einmal holen (iPhone-App ab 3.8): sobald die Nacht zu sehen ist, nicht erst beim Tipp auf eine Kachel */
-/* v290: noch einmal holen (wieder = ab wann, in ms), wenn Health die Nacht nachgereicht hat (healthForm: sonst blieben Kurve, Tiefster und Max bis zum nächsten Start beim alten Stand,
+/* v291: noch einmal holen (wieder = ab wann, in ms), wenn Health die Nacht nachgereicht hat (healthForm: sonst blieben Kurve, Tiefster und Max bis zum nächsten Start beim alten Stand,
    während der Schnitt schon der neue war) oder wenn die Antwort leer kam (iPhone gesperrt: Health gibt dann nichts heraus). Was schon da ist, bleibt bis zur Antwort stehen. */
 function nHolen(tag) {
   const x = T.kp[tag], k = NK[tag], jetzt = Date.now(); if (!HUELLE || !x || !x.na || k === 'lädt' || (k && (!(k.wieder && jetzt >= k.wieder) || (k.holt && jetzt - k.holt < 3e4)))) return;
@@ -8672,7 +8672,7 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen) {   // offen (v256): fes
 }
 /* Tiefster Puls der Nacht (v274, sein Wort 12.12.: „wo liegt der Puls, aber nur als Info, nicht in der Bewertung“; Oura nennt einen frühen Tiefpunkt ein Zeichen, dass der Körper
    schnell zur Ruhe kommt, einen späten Alkohol, spätes Essen oder Training): die niedrigste Messung der Uhr im Hauptschlaf, wie Apple Health sie als unteres Ende der Nacht zeigt.
-   Bis v289 der niedrigste Schnitt über 5 Minuten aus mindestens 3 Messungen (sein Wort 14.12.: „stimmt nie“): Die Uhr misst im Schlaf nur rund alle 5 Minuten (in seinen Nächten hat
+   Bis v290 der niedrigste Schnitt über 5 Minuten aus mindestens 3 Messungen (sein Wort 14.12.: „stimmt nie“): Die Uhr misst im Schlaf nur rund alle 5 Minuten (in seinen Nächten hat
    jedes fünfte 5-Minuten-Stück gar keine Messung), drei Messungen in 5 Minuten gab es nur zufällig an einzelnen Stellen, und nur unter diesen wurde gesucht.
    Steht der tiefste Wert mehrmals da, zählt die Stelle, um die herum der Puls am tiefsten liegt (Messungen bis 10 Minuten davor und danach, mindestens die zwei nächsten je Seite:
    Eine einzelne Messung in einer Lücke gewänne sonst immer), bei Gleichstand die frühere. t Zeitpunkt der Messung */
@@ -8712,7 +8712,7 @@ function paintNacht() {
     if (p && p.length) {
       /* v244: Min und Max aus allen Messungen (nicht aus den zum Zeichnen zusammengefassten Stücken); „Tief“ hieße hier auch die Schlafphase */
       /* Ruhepuls (v276, seine Wahl A 12.12., „bevorzuge immer am cleansten“): statt „Min“ der tiefste Puls mit Uhrzeit (nTief) und ein Punkt auf der Kurve; nur Info, nicht in der Erholung */
-      /* v290: der Tiefste ist die niedrigste Messung selbst. Zahl, Uhrzeit, Punkt und der Wert beim Ablesen sind dieselbe Messung; in einer zusammengefassten Kurve (nDicht) steht sie an der Stelle ihres Stücks */
+      /* v291: der Tiefste ist die niedrigste Messung selbst. Zahl, Uhrzeit, Punkt und der Wert beim Ablesen sind dieselbe Messung; in einer zusammengefassten Kurve (nDicht) steht sie an der Stelle ihres Stücks */
       const roh = k[w.c].map(q => q[1]), tf = w.k === 'nh' ? nTief(k[w.c], x.na, x.nb) : null;
       let hl = tf ? p.findIndex(q => q[0] === tf.t && q[1] === tf.v) : -1;   // genau diese Messung, auch wenn eine zweite denselben Zeitpunkt trägt
       if (tf && hl < 0) { hl = p.reduce((a, q, i) => Math.abs(q[0] - tf.t) < Math.abs(p[a][0] - tf.t) ? i : a, 0); p = p.slice(); p[hl] = [tf.t, tf.v]; }
@@ -8744,7 +8744,7 @@ function nachtKurve(o) {
   const liste = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000);
   const ph = (Array.isArray(o.ph) ? o.ph : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && q[1] > q[0] && [0, 1, 2, 3].indexOf(q[2]) >= 0).slice(0, 2000);
   const neu = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), hz: liste(o.hz), ph }, alt = NK[o.tag];
-  /* v290: Eine leere Antwort ersetzt keine Kurve, die schon da ist, und wird frühestens nach einer Minute noch einmal erfragt (nHolen) */
+  /* v291: Eine leere Antwort ersetzt keine Kurve, die schon da ist, und wird frühestens nach einer Minute noch einmal erfragt (nHolen) */
   if (nLeer(neu)) { neu.wieder = Date.now() + 6e4; if (alt && alt !== 'lädt' && !nLeer(alt)) { alt.holt = 0; if (alt.wieder !== 1) alt.wieder = neu.wieder; return; } }
   /* Kommt nur ein Teil (die Sperre fällt mitten in die Abfragen), bleibt je Kurve, was schon da war; fehlt etwas, das die Nacht nach ihren Werten haben muss, wird noch einmal gefragt */
   let halb = false;
@@ -9072,7 +9072,7 @@ const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s
   { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 1, f: 'sport' },
   { k: 'sl', n: 'Schlaf', w: 0.15, s: 30, r: 1, o: 1, f: 'eig' }];
 const ER_A = 0.2, ER_B = 1.2, ER_K = { a: ER_A, b: ER_B };   // ohne Abgleich (v255): Schnitt der eigenen Nächte = 58 %
-/* Schlaf (v290): die geschlafene Zeit im Hauptschlaf wie die große Zahl der Nacht (slMin). Bis v289 sl (alle Schlafzeiten des Tages samt Mittagsschlaf): Auf derselben Seite standen
+/* Schlaf (v291): die geschlafene Zeit im Hauptschlaf wie die große Zahl der Nacht (slMin). Bis v290 sl (alle Schlafzeiten des Tages samt Mittagsschlaf): Auf derselben Seite standen
    zwei Zahlen für denselben Schlaf, und ein Mittagsschlaf hob die Erholung des Morgens nachträglich. Tage ohne Nacht (nur sl) zählen wie bisher mit sl. */
 const erRoh = (d, k) => { const x = T.kp[d]; if (!x) return null; const v = k === 'sl' ? (x.na ? slMin(x) : x.sl || null) : x[k]; return typeof v === 'number' && v > 0 ? v : null; };
 function erTeile(tag) {
@@ -9286,13 +9286,56 @@ function healthForm(o) {
   const kp = {}; (o && Array.isArray(o.kp) ? o.kp : []).slice(0, 400).forEach(q => { if (!q || !isKey(q.d)) return; const y = normT({ kp: { [q.d]: q } }).kp[q.d], alt = T.kp[q.d] || {};
     if (y && Object.keys(y).some(k => y[k] !== alt[k])) kp[q.d] = y; });
   if (Object.keys(kp).length) p.kp = kp;
-  /* v290: Hat sich an einer Nacht etwas geändert (die Uhr liefert nach dem Aufstehen nach), gilt ihre Kurve im Speicher als alt: nHolen holt sie neu */
+  /* v291: Hat sich an einer Nacht etwas geändert (die Uhr liefert nach dem Aufstehen nach), gilt ihre Kurve im Speicher als alt: nHolen holt sie neu */
   Object.keys(kp).forEach(d => { const k = NK[d], alt = T.kp[d] || {}; if (k && ['na', 'nb', 'nh', 'nv', 'nz', 'no', 'nr', 'pw', 'pr', 'pk', 'pt'].some(q => q in kp[d] && kp[d][q] !== alt[q])) { if (k === 'lädt') NKN[d] = 1; else k.wieder = 1; } });   // lädt: die Antwort unterwegs gilt noch der alten Spanne
   const nacht = p.kp && Object.keys(p.kp).some(d => p.kp[d].na);   // v242: Nachtwerte zeigt Gesundheit
   const neu = () => { if (nacht) { renderWeight(); if (!$('#v-heute').hidden && hMode === 'day') renderHome(); svNaechteHolen(); } };   // v243: die Erholung auf Heute hängt an der Nacht
   if (p.kp && !p.vo && p.rp == null) { tdoc.patch(p); neu(); return; }   // nur Körperwerte: Cardio zeigt sie nicht
   if (Object.keys(p).length) { tdoc.patch(p); renderTraining(); neu(); }
 }
+/* Nacht nachholen (v290, sein Wort 14.12.: „wenn ich aufwache, will ich möglichst schnell, ohne Health zu öffnen, den aktuellen Erholungs- und Schlafwert“).
+   Ursache: Die iPhone-App fragt Health genau einmal je Öffnen und Zurückkommen. Die Uhr überträgt die Nacht aber erst nach dem Entsperren ans iPhone; kam die Antwort vorher,
+   blieb die App beim alten Stand, bis er sie verließ und wiederkam (meist über die Health-App). Jetzt fragt die App selbst nach, solange die Nacht von heute fehlt oder ohne HRV ist:
+   nach 2, 4, 6, 10, 15 s, dann alle 20 s, höchstens NW_MAX-mal am Tag, nur zwischen 4 und 15 Uhr, nur sichtbar und nur mit verbundenem Health. Die Nachricht { art: 'health' } gibt es
+   seit der iPhone-App 2.0 (sie antwortet mit info und form; bei verbundenem Health zeigt iOS dabei nichts), darum geht das ohne neue Installation. Bei 'kann' nie: Dann fragte iOS um Erlaubnis.
+   Ist die Nacht da, noch zweimal (nach rund 20 und 90 s): Die Uhr liefert in Stücken nach. Die Übertragung von der Uhr selbst kann keine App anstoßen. */
+const NW_STUFEN = [2, 4, 6, 10, 15], NW_MAX = 45;
+let nwTimer = 0, nwN = 0, nwNach = 0, nwTag = '', nwFrage = false;
+const nwDa = () => { const x = T.kp[todayKey()]; return !!(x && x.na && (typeof x.nz === 'number' || typeof x.nv === 'number')); };
+function nwWarten() {
+  if (nwTimer || !HUELLE || hInfo.health !== 'an' || !istAn('gewicht') || document.hidden) return;
+  const tk = todayKey(), h = new Date().getHours(); if (nwTag !== tk) { nwTag = tk; nwN = 0; nwNach = 0; }
+  const da = nwDa();
+  if (da ? nwNach >= 2 : nwN >= NW_MAX || h < 4 || h >= 15) return;
+  nwTimer = setTimeout(() => {
+    nwTimer = 0; if (document.hidden || hInfo.health !== 'an') return;
+    if (nwDa() !== da) return nwWarten();   // die Nacht kam inzwischen: nicht gleich wieder fragen, erst nach 20 s
+    if (da) nwNach++; else nwN++;
+    nwFrage = true; hPost({ art: 'health' }); nwWarten();
+  }, (da ? (nwNach ? 90 : 20) : NW_STUFEN[nwN] || 20) * 1000);
+}
+/* [DIAG-sl01] Messpunkt (Skill fehler-diagnose; vorübergehend, nach der Auswertung wieder ausbauen): je Tag nur Zeiten und Zähler, wie schnell die Nacht morgens da ist.
+   o erste Antwort aus Health zwischen 4 und 15 Uhr (ms), v die Nacht war da schon da (1/0), l letzte Antwort ohne Nacht, k erste Antwort mit Nacht, n Nachfragen der App bis dahin,
+   w wie oft er bis dahin die App verließ und wiederkam, nb Ende des Schlafs. Liegt in takt.diag (14 Tage, nicht in der Sicherung) und geht als track-diagnose-schlaf an den Server. */
+const DG = 'takt.diag';
+function dgLesen() { try { const o = JSON.parse(localStorage.getItem(DG) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+function dgMerk(f) {
+  const o = dgLesen(), tk = todayKey(), x = o[tk] && typeof o[tk] === 'object' ? o[tk] : {}; if (x.k) return;
+  f(x); if (!x.o) return;
+  o[tk] = x; Object.keys(o).sort().slice(0, -14).forEach(k => delete o[k]);
+  try { localStorage.setItem(DG, JSON.stringify(o)); } catch (e) {}
+}
+/* Nach jeder Antwort aus Health: Messpunkt, dann weiter nachfragen, wenn die Nacht noch fehlt */
+function nwForm() {
+  const h = new Date().getHours();
+  if (hInfo.health === 'an' && istAn('gewicht') && h >= 4 && h < 15) dgMerk(x => {
+    const t = Date.now(), da = nwDa();
+    if (!x.o) { x.o = t; x.v = da ? 1 : 0; x.w = 0; }
+    if (da) { x.k = t; x.n = nwN; x.nb = T.kp[todayKey()].nb; } else x.l = t;
+  });
+  nwWarten();
+}
+if (HUELLE) document.addEventListener('visibilitychange', () => { if (document.hidden) return; dgMerk(x => { if (x.o) x.w = (x.w || 0) + 1; }); nwWarten(); });
 /* Läufe von der Apple Watch über zwei Kurzbefehle (die iPhone-App meldet dazu uhr in info(), ab 0.5): Klappzeile am Ende von Cardio.
    Sie zeigt, was zuletzt erkannt wurde und ob Strecke ankam: Am Bildschirmfoto lässt sich ablesen, welcher Schritt fehlt. Fehlt die Strecke, öffnet ein Tipp das Blatt mit Tag und Dauer.
    uhr: { n Läufe erkannt, offen (Beginn eines laufenden Laufs in ms oder 0), letzte: [{ von, bis, lesungen, km (wie gekommen, 0 = keine), puls }] höchstens drei, ältester zuerst }. */
@@ -9585,12 +9628,15 @@ if (HUELLE) window.TrackHuelle = {
      an dem die App benutzt wird, eine Datei, auch wenn sie über Mitternacht offen blieb. Nur einmal je Tag: Käme info() einmal als Antwort auf eine Sicherung,
      liefe es sonst bei einem Fehler endlos hin und her. */
   info(o) {
-    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue();
+    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue(), ganz = JSON.stringify(hInfo);
     hInfo = Object.assign({}, o && typeof o === 'object' ? o : null); hInfo.sicherung = sNorm(hInfo.sicherung); hInfo.uhr = uhrNorm(hInfo.uhr); hInfo.gym = gymNorm(hInfo.gym);
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
     if ((kr === 'an' || kr === 'fehlt' || kr === 'nein') && kr !== kal.recht) { kal.recht = kr; if (kr !== 'an') kal.liste = []; kalMerk(); kalNeu(); }
-    sGemeldet(); hPaint(); renderTraining(); hTr(); hPause(); detailsFragen(true); svNaechteHolen();
+    /* v290: Die Antwort auf die eigene Nachfrage nach der Nacht (nwFrage) mit unveränderter Auskunft zeichnet Training nicht neu und fragt nicht wieder nach Lauf-Details:
+       Sonst liefen dort alle 20 s die Kurven neu ein. Jede andere Auskunft (Start, Zurückkommen, geänderter Zustand) wie bisher. */
+    const still = nwFrage && JSON.stringify(hInfo) === ganz; nwFrage = false;
+    sGemeldet(); hPaint(); if (!still) renderTraining(); hTr(); hPause(); if (!still) detailsFragen(true); svNaechteHolen(); nwWarten();
     if (JSON.stringify(hInfo.sicherung) + ablaufDue() !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
     if (hInfo.health === 'an' && hGwAlt !== 'an') { hGwAlt = 'an'; hSoon(); }   // Health ist jetzt verbunden: die Gewichte gleich mitschicken
     const s = hInfo.sicherung, tk = todayKey();
@@ -9631,8 +9677,8 @@ if (HUELLE) window.TrackHuelle = {
   hochgeladen(o) { if (!o || typeof o !== 'object') return; hInfo.server = o; if (edlg.open && eSeite === 'heute') { const el = $('#es-svs'); if (el) el.textContent = svStatus(); } },
   laeufe(list) { return healthRuns(list); },
   laufDetails(list) { return laufDetails(list); },
-  form(o) { healthForm(o); },
-  nacht(o) { if (o && typeof o.tag === 'string' && o.tag.indexOf('tag:') === 0) mdAntwort(o); else nachtKurve(o); },   // ab 3.8: Kurven einer Nacht; „tag:…“ = Messdichte eines Tages (v290)
+  form(o) { healthForm(o); nwForm(); },   // v290: fehlt die Nacht von heute noch, fragt die App selbst nach
+  nacht(o) { if (o && typeof o.tag === 'string' && o.tag.indexOf('tag:') === 0) mdAntwort(o); else nachtKurve(o); },   // ab 3.8: Kurven einer Nacht; „tag:…“ = Messdichte eines Tages (v291)
   /* Aus Apple Health (iPhone-App ab 2.0): Gym-Einheiten von der Uhr (wie gymUhr) und Gewichte aus anderen Apps */
   gyms(list) { (Array.isArray(list) ? list : []).forEach(gymUhr); },
   gewichte(list) { return healthGewichte(list); },
@@ -9893,7 +9939,7 @@ function svKoerper() {
 const SV_K = [['hr', 'puls', 0], ['hv', 'hrv_sdnn_ms', 0], ['hz', 'hrv_rmssd_ms', 0], ['o2', 'spo2_prozent', 1], ['rr', 'atemfrequenz', 1]];
 function svNacht(tag) {
   const k = NK[tag], x = T.kp[tag]; if (!k || k === 'lädt' || !x || !x.na) return null;
-  if (nFehlt(tag, k)) return null;   // v290: ohne Kurven und Phasen (oder ohne den Puls, den die Nacht haben muss) kein Dokument, sonst ersetzte eine leere Antwort von Health (iPhone gesperrt) die gute Fassung auf dem Server durch einen Rumpf
+  if (nFehlt(tag, k)) return null;   // v291: ohne Kurven und Phasen (oder ohne den Puls, den die Nacht haben muss) kein Dokument, sonst ersetzte eine leere Antwort von Health (iPhone gesperrt) die gute Fassung auf dem Server durch einen Rumpf
   const a = x.na, st = 3e5, n = Math.ceil((x.nb - a) / st), b = {};
   SV_K.forEach(([q], j) => (k[q] || []).forEach(p => { const i = Math.floor((p[0] - a) / st); if (i < 0 || i >= n) return; const z = b[i] = b[i] || SV_K.map(() => [0, 0]); z[j][0] += p[1]; z[j][1]++; }));
   const zeilen = Object.keys(b).map(Number).sort((p, q) => p - q).map(i => [nUhr(a + i * st)].concat(b[i].map((z, j) => z[1] ? svR(z[0] / z[1], SV_K[j][2]) : null)));
@@ -9901,7 +9947,7 @@ function svNacht(tag) {
   const ph = []; (k.ph || []).forEach(q => { const l = ph[ph.length - 1]; if (l && l[2] === q[2] && q[0] - l[1] < 6e4) l[1] = q[1]; else ph.push([q[0], q[1], q[2]]); });
   const er = erTeile(tag), o = { v: 1, was: 'Eine Nacht aus Apple Health: Kurven als Schnitt je 5 Minuten, Phasen als Spannen; Werte der Nacht stehen auch in track-koerper', tag, schlaf: nUhr(x.na) + '–' + nUhr(x.nb) };
   if (ph.length) o.phasen = ph.map(q => [nUhr(q[0]), nUhr(q[1]), PH[q[2]]]);
-  /* v290: wie viele Messungen hinter den Kurven stehen (Puls mit Abstand und längster Lücke): So sieht Claude, wie dicht die Uhr in dieser Nacht gemessen hat */
+  /* v291: wie viele Messungen hinter den Kurven stehen (Puls mit Abstand und längster Lücke): So sieht Claude, wie dicht die Uhr in dieser Nacht gemessen hat */
   { const md = mdDichte(k.hr, x.na, x.nb), z = q => (k[q] || []).filter(p => p[0] >= x.na && p[0] <= x.nb).length; delete md.je_stunde;
     o.messungen = Object.assign({ puls: md.messungen }, md.messungen > 1 ? { puls_abstand_ueblich_s: md.abstand_ueblich_s, puls_kuerzester_abstand_s: md.kuerzester_abstand_s, puls_laengste_luecke_min: md.laengste_luecke_min } : {},
       { hrv: z('hz') || z('hv'), spo2: z('o2'), atmung: z('rr') }); }
@@ -9917,7 +9963,7 @@ function svNaechteHolen() {
   for (let i = 0; i < 3; i++) nHolen(keyOf(addDays(parseKey(todayKey()), -i)));
   mdHolen();
 }
-/* Messdichte (v290, sein Wort 14.12.: „finde heraus, wie viel meine Uhr wirklich misst“): wie oft die Uhr den Puls misst. Zahl der Messungen, üblicher Abstand (Median), kürzester
+/* Messdichte (v291, sein Wort 14.12.: „finde heraus, wie viel meine Uhr wirklich misst“): wie oft die Uhr den Puls misst. Zahl der Messungen, üblicher Abstand (Median), kürzester
    Abstand, längste Lücke und die Zahl je Stunde, für die letzte Nacht (aus NK) und für gestern 7 bis 23 Uhr. Den Tag holt die App über dieselbe Nachricht wie eine Nacht
    (Kennung „tag:JJJJ-MM-TT“, einmal je Start, höchstens 16 Stunden wie die Hülle es erlaubt); nichts davon wird gespeichert. Als Dokument „track-messdichte“ für Claude.
    Nur zur Prüfung gedacht: Ist die Frage beantwortet, kann der Tag wieder weg (die Zahlen der Nacht stehen auch in track-nacht-…, Feld messungen). */
@@ -10029,6 +10075,7 @@ function svDocs(sicherung) {
   if (istAn('cardio')) d['track-laeufe'] = svLaeufe();
   Object.keys(NK).filter(isKey).forEach(t => { const n = svNacht(t); if (n) d['track-nacht-' + t] = n; });
   { const md = svDichte(); if (md) d['track-messdichte'] = md; }
+  const dg = dgLesen(); if (Object.keys(dg).length) d['track-diagnose-schlaf'] = { v: 1, was: '[DIAG-sl01] Messpunkt: wie schnell die Nacht morgens in Track. ankommt (Zeiten in ms, Zähler); Felder im Code bei dgMerk', tage: dg };
   const out = {}, te = new TextEncoder();
   for (const n in d) { const t = JSON.stringify(d[n]); if (te.encode(t).length < 1000000) out[n] = t; }
   /* Volle Sicherung (v250, sein Wort 9.12.: „einfach offen“): dieselbe Datei wie „Sicherung speichern“, mit Finanzen, als Kopie außer Haus für den Notfall (Handy weg, Speicher leer).

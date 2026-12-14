@@ -15,6 +15,7 @@ Gilt für jeden Review: den eigenen nach dem Bauen, `/code-review` und den frisc
 - Laufender Monat und laufendes Jahr: Zählen Daten des Vormonats mit, obwohl im Zeitraum nichts eingetragen ist? Steht ein Prozent oder Wert an einem Zeitraum ohne eigene Eintragung?
 - Jahreswechsel und Januar (Vorjahr, Vormonat im anderen Jahr), Februar im Schaltjahr.
 - Datum nur als `YYYY-MM-DD` in Ortszeit über `keyOf`, `parseKey`, `addDays`; kein `toISOString` (UTC verschiebt den Tag).
+- Daten, die eine fremde Stelle später liefert (Uhr → Health, Kalender, Server): Merkt die App, wenn sie nach dem Öffnen ankommen, oder zeigt sie den Stand der ersten Antwort, bis er sie verlässt und wiederkommt (v290)?
 - App bleibt offen (Tageswechsel, nachgereichte Daten aus Health): Mit geht nur, was auf „aktuell“ stand; ein gewählter Rückblick und ein offenes Blatt bleiben, wo sie sind. Beide Fälle prüfen.
 
 ## Zahlen und Text

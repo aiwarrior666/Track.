@@ -76,7 +76,7 @@ lauf(async () => {
     /* v248: Nächte holt die App von selbst (die letzten drei), jede Nacht mit Kurven als eigenes Dokument */
     const na = new Date(2026, 11, 9, 0, 30).getTime(), nb = new Date(2026, 11, 9, 7, 0).getTime();
     await page.evaluate(o => window.TrackHuelle.form({ kp: [{ d: '2026-12-09', na: o.na, nb: o.nb, nh: 52, no: 96 }, { d: '2026-12-07', na: o.na - 1728e5, nb: o.nb - 1728e5, nh: 54 }] }), { na, nb }); await kurz(page);
-    gleich('Nächte von selbst geholt: heute und vorgestern (gestern ohne Nacht)', await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') < 0).map(x => x.tag)), ['2026-12-09', '2026-12-07']);   // ohne die Abfrage der Messdichte (v290, „tag:…“)
+    gleich('Nächte von selbst geholt: heute und vorgestern (gestern ohne Nacht)', await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') < 0).map(x => x.tag)), ['2026-12-09', '2026-12-07']);   // ohne die Abfrage der Messdichte (v291, „tag:…“)
     const hr = []; for (let t = na; t <= nb; t += 6e4) hr.push([t, 50 + (t - na < 6e5 ? 10 : 0)]);
     await page.evaluate(o => window.TrackHuelle.nacht({ tag: '2026-12-09', hr: o.hr, o2: [[o.na + 6e4, 95.5], [o.na + 1.2e5, 96.5]], ph: [[o.na, o.na + 18e5, 2], [o.na + 18e5, o.na + 36e5, 2], [o.na + 36e5, o.nb, 3]] }), { hr, na, nb });
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
@@ -85,7 +85,7 @@ lauf(async () => {
     gleich('Nacht: Spanne, Phasen zusammengefasst', [nn.tag, nn.schlaf, nn.phasen], ['2026-12-09', '00:30–07:00', [['00:30', '01:30', 'Kern'], ['01:30', '07:00', 'Tief']]]);
     gleich('Nacht: Kurven je 5 Minuten, nur Spalten mit Werten', [nn.kurven.spalten, nn.kurven.zeilen.length, nn.kurven.zeilen[0], nn.kurven.zeilen[2]], [['zeit', 'puls', 'spo2_prozent'], 78, ['00:30', 60, 96], ['00:40', 50, null]]);
     p.ok('Nacht: klein (unter 4 KB)', nz.m.docs['track-nacht-2026-12-09'].length < 4000);
-    /* v290 (sein Wort 14.12.: „finde heraus, wie viel meine Uhr wirklich misst“): Zahl der Messungen in der Nacht im Dokument; gestern 7 bis 23 Uhr holt die App einmal und zählt je Stunde */
+    /* v291 (sein Wort 14.12.: „finde heraus, wie viel meine Uhr wirklich misst“): Zahl der Messungen in der Nacht im Dokument; gestern 7 bis 23 Uhr holt die App einmal und zählt je Stunde */
     gleich('Nacht: Messungen gezählt (Puls jede Minute: 391, Abstand 60 s, keine Lücke über 1 min)', nn.messungen, { puls: 391, puls_abstand_ueblich_s: 60, puls_kuerzester_abstand_s: 60, puls_laengste_luecke_min: 1, hrv: 0, spo2: 2, atmung: 0 });
     { const anfr = await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') === 0).map(x => [x.tag, (x.b - x.a) / 36e5, new Date(x.a).getHours()]));
       gleich('Messdichte: gestern 7 bis 23 Uhr einmal erfragt', anfr, [['tag:2026-12-08', 16, 7]]);
@@ -97,7 +97,7 @@ lauf(async () => {
       gleich('Messdichte: Tag gezählt (132 Messungen, üblich 5 s, Lücke 65 min, je Stunde)', [md.tag.tag, md.tag.messungen, md.tag.abstand_ueblich_s, md.tag.kuerzester_abstand_s, md.tag.laengste_luecke_min, md.tag.je_stunde.slice(0, 4), md.tag.je_stunde.length], ['2026-12-08', 132, 5, 5, 65, [12, 0, 120, 0], 16]);
       gleich('Messdichte: dazu die letzte geladene Nacht', [md.nacht.tag, md.nacht.von, md.nacht.messungen, md.nacht.je_stunde.length], ['2026-12-09', '00:30', 391, 7]);
       gleich('Messdichte: die Antwort landet nicht bei den Nächten', Object.keys((await docs(page)).m.docs).filter(n => n.indexOf('track-nacht') === 0), ['track-nacht-2026-12-09']); }
-    /* v290 (seine Nächte vom 9. bis 11.12. am Server: 3.186 B → 218 B → 3.186 B): Kommt die Antwort leer (iPhone gesperrt, Health gibt nichts heraus), geht kein Rumpf ohne Kurven hinauf,
+    /* v291 (seine Nächte vom 9. bis 11.12. am Server: 3.186 B → 218 B → 3.186 B): Kommt die Antwort leer (iPhone gesperrt, Health gibt nichts heraus), geht kein Rumpf ohne Kurven hinauf,
        und eine leere Antwort für eine schon geladene Nacht lässt deren Dokument, wie es ist */
     await page.evaluate(() => { window.TrackHuelle.nacht({ tag: '2026-12-07' }); window.TrackHuelle.nacht({ tag: '2026-12-09' }); });
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
