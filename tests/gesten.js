@@ -147,6 +147,14 @@ lauf(async () => {
   P.ok('Zug über den Graphen: ein Marker, der mitgeht', zug.n === 1 && zug.teile === 3 && zug.text !== schild && /Schnitt/.test(zug.text), JSON.stringify(zug) + ' · vorher ' + schild);
   await page.touchscreen.tap(g.x + 3, g.y + g.h * 0.5); await page.waitForTimeout(150);
   P.ok('am linken Rand: Schild bleibt im Bild', await page.evaluate(() => { const s = document.querySelector('#v-gewicht svg.scrub').getBoundingClientRect(), r = document.querySelector('#v-gewicht .g-scrub rect').getBoundingClientRect(); return r.left >= s.left - 1; }));
+  await page.touchscreen.tap(g.x + g.w - 8, g.y + g.h * 0.5); await page.waitForTimeout(200);
+  P.ok('am rechten Rand: letzter Messwert und ganzer Marker sichtbar', await page.evaluate(() => {
+    const s = document.querySelector('#v-gewicht svg.scrub'), m = s.querySelector('.g-scrub'), [x, y, text] = JSON.parse(s.dataset.pts).pop();
+    const e = s.querySelector('.g-end').getPointAtLength(0);
+    if (!m) return false;
+    const r = m.querySelector('circle').getBoundingClientRect();
+    return Math.hypot(e.x - x, e.y - y) < .1 && m.querySelector('.sz').textContent + ' · ' + m.querySelector('.sw').textContent === text && r.right + 1 <= s.getBoundingClientRect().right;
+  }));
   await page.touchscreen.tap(195, g.y - 60); await page.waitForTimeout(150);
   P.ok('Tipp daneben blendet es aus', !(await page.$('.g-scrub')));
 

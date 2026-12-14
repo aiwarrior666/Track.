@@ -313,6 +313,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 /* Graphen (v91, sein Wunsch: moderner, „weiche Linie statt feste Punkte“): Die Linie läuft als Kurve durch alle echten Werte (kurve()), die Fläche darunter läuft nach unten aus
    (Verlauf #g-fade, steht einmal am Anfang der Seite), auf der Linie sitzt nur noch der letzte Wert mit einem leichten Schein. */
 .g-area{fill:url(#g-fade)}
+.g-area,.sl-fl{mask:url(#g-auslauf)}
 .gf1{stop-opacity:0}
 /* Linie wie in seinem Vorbild (v202, „eins zu eins“): überall genau 1,5 pt, egal wie breit der Graph gezeichnet wird, mit weichem Schein (#g-schein; v207 etwas kräftiger und leicht nach oben); v206 hier zusammengefasst statt in drei Schichten.
    Am Ende seit v207 wieder ein Punkt, aber klein (4 pt, bis v201 9 pt mit Hof) */
@@ -542,7 +543,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .f-sp{width:64px;height:24px;overflow:visible}
 @media (max-width:360px){.f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 48px 102px;gap:0 8px} .f-sp{width:48px}}   /* v287: bei 320 px lief „Alterungstempo“ in seine Kurve */
 .f-sp line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
-.f-sp path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.f-sp path:not(.g-end){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 .pf-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
@@ -638,7 +639,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 #ng-body .figs + .note{margin-top:8px}
 #al-body .figs + .note,#al-body .note + .note{margin-top:8px}   /* v287: Text klebte an den Kacheln, Absätze ohne Abstand */
 .nk-bd{stroke-width:.75;opacity:.6;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
-.nk-p{fill:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+circle.nk-p{fill:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
 .nk-a{stroke:var(--surface-solid,var(--bg));stroke-width:2;vector-effect:non-scaling-stroke}   /* Farbe am Punkt: die zweite des Werts (v246) */
 /* Schlafphasen (v242): Farben je Phase wie Apple Health und Whoop sie ordnen (wach warm, REM hell, Kern blau, Tief violett). Stücke als scharfe Blöcke (Rundung 2) mit dem Schein der Graphen,
    keine Kapseln (die mag er nicht); Wechsel als Haarlinie; Anteile als eine 3-px-Linie aus Stücken wie der Fortschritt */
@@ -694,8 +695,8 @@ button.sl-v{padding:0}
 button.sl-v:active,button.slz:active{opacity:.55}
 .sl-v .pokal,.slz b .pokal,.sl-bz b .pokal{margin:0 0 0 .3em}
 .sl-pt{opacity:.38}
-.sl-gl{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sl-fl{opacity:.18}
+.sl-gl{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sl-fl{fill:url(#sl-fade)}
 .sl-tr .sl-avg{stroke-width:1;opacity:.7}
 .card.sl-best{padding:0;gap:0}
 .sl-bz{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px}
@@ -1508,7 +1509,7 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 .pull-m svg{flex:none;width:14px;height:14px;color:var(--at);visibility:hidden}
 .pull-m [aria-checked="true"] svg{visibility:visible}
 .card.chart{overflow:visible}
-/* v205, sein Wort: „Gewicht links und dafür wie in meinen Beispielbildern smooth nach rechts, kein harter Cut“: Zahlen der Achse links, der Graph läuft bis an den rechten Kartenrand */
+/* Die Achse nutzt die ganze Karte, der letzte Punkt hat rechts etwas Luft. */
 .card.chart{padding-right:0}
 .card.chart>:not(svg){margin-right:12px}
 .o-seg{margin-top:6px}
@@ -1766,7 +1767,10 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 </script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="280"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".8"/></feComponentTransfer><feOffset in="s" dy="-1" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g-rechts" x1=".85" x2="1"><stop offset="0"/><stop offset=".25" stop-opacity=".85"/><stop offset=".75" stop-opacity=".15"/><stop offset="1" stop-opacity="0"/></linearGradient>
+<mask id="g-auslauf" mask-type="alpha" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#g-rechts)"/></mask>
+<linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="280"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".8"/></feComponentTransfer><feOffset in="s" dy="-1" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
 <div id="bb-bar" hidden><span>Seite anpassen</span><button type="button" id="bb-fertig">Fertig</button></div>
 <div class="scroll" id="scroll">
 <div class="app">
@@ -2649,11 +2653,21 @@ function weeklyRate(list, t0) {
   return sxx ? sxy / sxx * 7 : null;
 }
 
+/* Platz für Endpunkt und Ablesemarker in der 360er Ansicht. Die Fläche endet unter dem letzten Wert,
+   die Maske blendet sie relativ zu ihrer eigenen Breite aus, auch mitten im Monat. */
+const G_RAND = 12;
+function gFlaeche(line, start, base, farbe) {
+  return '<path class="g-area"' + (farbe ? ' style="fill:url(#' + farbe + ')"' : '') + ' d="' + line + ' V' + base + ' H' + start + ' Z"/>';
+}
+
 /* Weiche Linie durch alle Punkte [x, y] (x steigend), als Pfad. Monotone kubische Interpolation (Fritsch und Carlson): Die Kurve geht durch jeden echten Wert und schwingt
    dazwischen nicht über, sie zeigt also kein Hoch oder Tief, das es nicht gab. Bei einem Wendepunkt ist die Steigung 0, sonst das harmonische Mittel der beiden Nachbarsteigungen. */
 /* Kleiner Punkt am Ende der Linie (v207, sein Wort: „mini Punkt am Ende der Linie, aber edel und klein“): ein Pfad ohne Länge mit runder Kappe.
    Bleibt rund, auch wo der Graph mit preserveAspectRatio="none" gestreckt wird (Kacheln auf Heute); ein <circle> würde dort zum Oval. */
-const gEnd = d => { const m = /(-?[\d.]+) (-?[\d.]+)\s*$/.exec(d || ''); return m ? '<path class="g-end" d="M' + m[1] + ' ' + m[2] + 'h0"/>' : ''; };
+function gEnd(d, farbe, klasse) {
+  const m = /(-?[\d.]+) (-?[\d.]+)\s*$/.exec(d || '');
+  return m ? '<path class="g-end' + (klasse ? ' ' + klasse : '') + '"' + (farbe ? ' style="stroke:' + farbe + '"' : '') + ' d="M' + m[1] + ' ' + m[2] + 'h0"/>' : '';
+}
 function kurve(p) {
   const n = p.length, f = v => v.toFixed(1);
   if (n < 3) return p.map((q, i) => (i ? 'L' : 'M') + f(q[0]) + ' ' + f(q[1])).join(' ');
@@ -2667,8 +2681,8 @@ function kurve(p) {
 }
 /* ohne (v269): Form aus Entwurf A, randlos ohne Achsen und Daten; die Werte zeigt das Ablesen */
 function chartSVG(pts, t0, ohne) {
-  const VW = 360, VH = ohne ? 140 : 200, L = ohne ? 0 : 34, R = ohne ? 0 : 3, T = 12, B = ohne ? 8 : 26;   // R 3: die Messpunkte am rechten Ende bleiben in der Karte
-  const tMax = pts[pts.length - 1].t;   // v212, seine Wahl „B“: Die Achse endet am letzten Wiegen, die Linie läuft bis an den rechten Rand (rechts steht dann dessen Datum statt „heute“)
+  const VW = 360, VH = ohne ? 140 : 200, L = ohne ? 0 : 34, R = G_RAND, T = 12, B = ohne ? 8 : 26;
+  const tMax = pts[pts.length - 1].t;   // Die Achse endet beim letzten Wiegen.
   let tMin = pts[0].t;
   if (tMax - tMin < 6) tMin = tMax - 6;
   let lo = Infinity, hi = -Infinity;
@@ -2689,11 +2703,9 @@ function chartSVG(pts, t0, ohne) {
       '<text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   }
   if (showGoal) s += '<line class="g-goal" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(W.goal)) + '" y2="' + f(Y(W.goal)) + '"/>' +
-    (ohne ? '<text text-anchor="end" x="' + (VW - 4) + '" y="' + f(Y(W.goal) - 5) + '">Ziel ' + kg(W.goal) + '</text>' : '<text x="' + (L + 2) + '" y="' + f(Y(W.goal) - 5) + '">Ziel</text>');
+    (ohne ? '<text text-anchor="end" x="' + (VW - R) + '" y="' + f(Y(W.goal) - 5) + '">Ziel ' + kg(W.goal) + '</text>' : '<text x="' + (L + 2) + '" y="' + f(Y(W.goal) - 5) + '">Ziel</text>');
   const line = kurve(pts.map(e => [X(e.t), Y(e.m)]));
-  const last = pts[pts.length - 1];
-  /* Fläche bis an die Kante der Karte (v212, sein Wort: „keine Farblinie der Farbbox mehr ganz rechts“): sonst bleibt zwischen ihrem Ende unter dem Punkt und der Kante ein heller Streifen stehen */
-  s += '<path class="g-area" d="' + line + ' L' + VW + ' ' + f(Y(last.m)) + ' L' + VW + ' ' + base + ' L' + f(X(pts[0].t)) + ' ' + base + ' Z"/>';
+  s += gFlaeche(line, f(X(pts[0].t)), base);
   s += pts.map(e => '<circle class="g-raw" cx="' + f(X(e.t)) + '" cy="' + f(Y(e.w)) + '" r="1.8"/>').join('');
   s += '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   if (ohne) return s + '</svg>';
@@ -3073,7 +3085,7 @@ function laufSVG(ym, curYM) {
   if (!txIn(ym).length) return '';
   const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(ym) - 1), n = tage(ym), name = MONTHS[+ym.slice(5) - 1];
   const a = lauf(ym, ym === curYM ? +todayKey().slice(8) : n), b = txIn(vm).length ? lauf(vm, tage(vm)) : null;
-  const VW = 360, VH = 150, L = 46, R = 3, T0 = 12, B = 24, max = Math.max(n, b ? b.length - 1 : 0), f = x => x.toFixed(1);
+  const VW = 360, VH = 150, L = 46, R = G_RAND, T0 = 12, B = 24, max = Math.max(n, b ? b.length - 1 : 0), f = x => x.toFixed(1);
   let lo = Math.min(0, ...a, ...(b || [])), hi = Math.max(0, ...a, ...(b || []));
   if (hi - lo < 10000) hi = lo + 10000;
   const step = [2500, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000].find(x => x >= (hi - lo) / 3) || 10000000;
@@ -3082,9 +3094,9 @@ function laufSVG(ym, curYM) {
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Übrig im Lauf des Monats"' + scrubAttr(a.map((v, d) => [X(d), Y(v), (d ? d + '. ' + name : 'Anfang ' + name) + ' · ' + geld(v) + ' €'])) + '>';
   for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + geld(v) + '</text>';
   if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
-  const line = kurve(a.map((v, d) => [X(d), Y(v)])), ex = f(X(a.length - 1)), ey = f(Y(a[a.length - 1])), base = VH - B;
+  const line = kurve(a.map((v, d) => [X(d), Y(v)]));
   /* Die Fläche erst ab vier Tagen: Am Monatsanfang wäre sie nur ein schmaler, heller Streifen am linken Rand (v167) */
-  s += (a.length > 3 ? '<path class="g-area" d="' + line + (+ex >= VW - R - .05 ? ' L' + VW + ' ' + ey + ' L' + VW : ' L' + ex) + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/>' : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
+  s += (a.length > 3 ? gFlaeche(line, f(X(0)), VH - B) : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   s += '<text x="' + L + '" y="' + (VH - 6) + '">1.</text><text text-anchor="middle" x="' + f(X(15)) + '" y="' + (VH - 6) + '">15.</text><text text-anchor="end" x="' + f(Math.min(X(max), VW - 14)) + '" y="' + (VH - 6) + '">' + max + '.</text>';
   return s + '</svg><p class="g-cap">Übrig im Lauf des Monats' + (b ? '<span><i></i>' + MONTHS[+vm.slice(5) - 1] + '</span>' : '') + '</p>';
 }
@@ -3117,12 +3129,12 @@ function flexSVG(ym, curYM, grenze) {
   const a = flexLauf(ym, ym === curYM ? +todayKey().slice(8) : n), b = txIn(vm).some(x => x.t.k !== 'in') ? flexLauf(vm, tage(vm)) : null;
   const da = grenze && grenze.inc - grenze.fix > 0 ? grenze.inc - grenze.fix : 0;
   const VW = 360, VH = 112, T0 = da ? 22 : 10, B = 6, max = Math.max(n, b ? b.length - 1 : 0), hi = Math.max(1000, da, ...a, ...(b || [])), f = x => x.toFixed(1);
-  const X = d => d / max * VW, Y = v => T0 + (hi - v) / hi * (VH - T0 - B);
+  const X = d => d / max * (VW - G_RAND), Y = v => T0 + (hi - v) / hi * (VH - T0 - B);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none" role="img" aria-label="Ausgegeben im Lauf des Monats"' + scrubAttr(a.map((v, d) => [X(d), Y(v), (d ? d + '. ' + name : 'Anfang ' + name) + ' · ' + eur0(v) + ' €'])) + '>';
   if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
-  const line = kurve(a.map((v, d) => [X(d), Y(v)])), ex = f(X(a.length - 1));
-  s += (a.length > 3 ? '<path class="g-area" d="' + line + ' L' + ex + ' ' + VH + ' L0 ' + VH + ' Z"/>' : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
-  if (da) s += '<path class="f-grenze" d="M0 ' + f(Y(da)) + 'H' + VW + '"/>';
+  const line = kurve(a.map((v, d) => [X(d), Y(v)]));
+  s += (a.length > 3 ? gFlaeche(line, 0, VH) : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
+  if (da) s += '<path class="f-grenze" d="M0 ' + f(Y(da)) + 'H' + (VW - G_RAND) + '"/>';
   s += '</svg>';
   return da ? '<span class="f-gt' + (grenze.bal < 0 ? ' neg' : '') + '" style="top:' + f(Y(da) - 20) + 'px">' + (grenze.bal < 0 ? eur0(-grenze.bal) + ' € im Minus' : eur0(grenze.bal) + ' € übrig') + '</span>' + s : s;
 }
@@ -3628,7 +3640,7 @@ function runSVG(runs, metric) {
   const m = CMET.find(q => q[0] === metric), sg = m[6] ? -1 : 1, val = r => sg * m[2](r), steps = m[5];
   const pts = runs.filter(r => m[2](r) != null).slice(-12);
   if (pts.length < 2) return '';
-  const VW = 360, VH = 180, L = 44, R = 3, T0 = 12, B = 26;
+  const VW = 360, VH = 180, L = 44, R = G_RAND, T0 = 12, B = 26;
   let lo = Infinity, hi = -Infinity;
   pts.forEach(r => { lo = Math.min(lo, val(r)); hi = Math.max(hi, val(r)); });
   if (hi - lo < steps[0]) { const mid = (hi + lo) / 2; lo = mid - steps[0] / 2; hi = mid + steps[0] / 2; }
@@ -3642,8 +3654,8 @@ function runSVG(runs, metric) {
     const v = lo + i * step;
     s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + m[3](sg * v || 0) + '</text>';   // || 0: bei gedrehter Achse wäre die Null sonst −0
   }
-  const line = kurve(pts.map((r, i) => [X(i), Y(val(r))])), ey = f(Y(val(pts[pts.length - 1])));
-  s += '<path class="g-area" d="' + line + ' L' + VW + ' ' + ey + ' L' + VW + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line);   // Fläche bis an die Kante (v212)
+  const line = kurve(pts.map((r, i) => [X(i), Y(val(r))]));
+  s += gFlaeche(line, f(X(0)), base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + dRow(pts[0].d) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + dRow(pts[pts.length - 1].d) + '</text>';
   return s + '</svg>';
 }
@@ -3717,14 +3729,14 @@ function wochenSVG(w) {
    Gerade Stücke statt einer Kurve: Bei Intervallen sind die Stufen das, was man sehen will. */
 function kurveSVG(ku) {
   const n = ku.v.length; if (n < 3) return '';
-  const VW = 360, VH = 150, L = 30, R = 3, T0 = 12, B = 22, v = ku.v.map(x => x / 10), pp = ku.p.filter(x => x > 0);
+  const VW = 360, VH = 150, L = 30, R = G_RAND, T0 = 12, B = 22, v = ku.v.map(x => x / 10), pp = ku.p.filter(x => x > 0);
   let hi = Math.max.apply(null, v.concat([6])); const step = [2, 5, 10].find(x => x >= hi / 3) || 10; hi = Math.ceil(hi / step - 1e-9) * step;
   const pl = pp.length ? Math.min.apply(null, pp) - 5 : 0, ph = pp.length ? Math.max.apply(null, pp) + 5 : 1;
   const X = i => L + i / (n - 1) * (VW - L - R), Y = x => T0 + (hi - x) / hi * (VH - T0 - B), YP = q => T0 + (ph - q) / (ph - pl) * (VH - T0 - B), f = x => x.toFixed(1), base = VH - B;
   const zug = (a, y) => { let d = ''; a.forEach((x, i) => { if (y === Y || x) d += (d ? 'L' : 'M') + f(X(i)) + ' ' + f(y(x)); }); return d; };
   const line = zug(v, Y), puls = zug(ku.p, YP);
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Tempo und Puls im Verlauf"' + scrubAttr(v.map((x, i) => [X(i), Y(x), fmtPace(i * ku.z) + ' · ' + kg(x) + ' km/h' + (ku.p[i] ? ' · Puls ' + ku.p[i] : '')])) + '>' +
-    rasterSVG(0, hi, step, Y, L, VW - R) + '<path class="g-area" d="' + line + ' L' + f(X(n - 1)) + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>' + (puls ? '<path class="g-puls" d="' + puls + '"/>' : '') +
+    rasterSVG(0, hi, step, Y, L, VW - R) + gFlaeche(line, f(X(0)), base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + (puls ? '<path class="g-puls" d="' + puls + '"/>' : '') +
     '<text x="' + L + '" y="' + (VH - 6) + '">0:00</text><text text-anchor="end" x="' + (VW - R) + '" y="' + (VH - 6) + '">' + fmtPace(n * ku.z) + '</text></svg>';
 }
 /* Zeit in den fünf Pulszonen als Balken, Zone 5 oben wie in Apples Fitness; Zone 2 hervorgehoben */
@@ -4008,9 +4020,10 @@ function fFenster(q) { const von = keyOf(addDays(parseKey(todayKey()), -FT_TAGE)
 /* Kleine Kurve: erster Punkt immer links in der Mitte, oben = besser; gemeinsamer Maßstab je Kurve nach ihrem größten Ausschlag */
 function fSpark(q) {
   const p = fFenster(q); if (p.length < 2) return '';
-  const W = 64, H = 24, a = p[0].v, rel = p.map(x => (x.v / a - 1) * q.r), m = Math.max(0.005, ...rel.map(Math.abs)), von = parseKey(p[0].d).getTime(), bis = Math.max(von + 1, parseKey(todayKey()).getTime());
-  const pts = p.map((x, i) => [2 + (parseKey(x.d).getTime() - von) / (bis - von) * (W - 4), H / 2 - rel[i] / m * (H / 2 - 2)]);
-  return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + W + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path d="' + kurve(pts) + '" style="stroke:' + q.c + '"/></svg>';
+  const W = 64, H = 24, R = 4, a = p[0].v, rel = p.map(x => (x.v / a - 1) * q.r), m = Math.max(0.005, ...rel.map(Math.abs)), von = parseKey(p[0].d).getTime(), bis = Math.max(von + 1, parseKey(todayKey()).getTime());
+  const pts = p.map((x, i) => [2 + (parseKey(x.d).getTime() - von) / (bis - von) * (W - 2 - R), H / 2 - rel[i] / m * (H / 2 - 2)]);
+  const line = kurve(pts);
+  return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + (W - R) + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path d="' + line + '" style="stroke:' + q.c + '"/>' + gEnd(line, q.c) + '</svg>';
 }
 function fortHTML() {
   const l = fWerte();
@@ -4023,12 +4036,11 @@ function fortHTML() {
 function fEbeneHTML() {
   const q = fWerte().find(x => x.k === fEb); if (!q) return '';
   const p = q.pts, a = p[0], z = p[p.length - 1], gut = (z.v - a.v) * q.r, best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), vor = fFenster(q)[0];
-  const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6), f = x => x.toFixed(1);
-  /* v285: randlos von Kante zu Kante wie Kraft (kKraftSVG), Punkt am letzten Wert kurz vor dem Rand */
-  const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - 4), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
-  const pts = p.map(x => [X(x.d), Y(x.v)]), kv = kurve(pts), line = kv + ' L' + VW + ' ' + f(pts[pts.length - 1][1]);
+  const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6);
+  const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
+  const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts);
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' seit Beginn"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
-    '<path class="g-area" d="' + line + ' L' + VW + ' ' + VH + ' L0 ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(kv) + '</svg>';
+    gFlaeche(line, 0, VH) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
   return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
     '<div class="a-graph w-graph f-g">' + svg + '</div>' +
     '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (vor && vor.d !== a.d ? aZeile('transparent', 'Vor 3 Monaten', q.w(vor.v)) : '') + aZeile('transparent', 'Beginn', q.w(a.v) + ' <small>' + dRow(a.d) + '</small>') + '</div>';
@@ -4432,13 +4444,11 @@ function kKraftSVG(r) {
   if (r.length < 2) return '';
   const VW = 360, VH = 120, T0 = 10, B = 8, vs = r.map(q => q.v), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), sp = Math.max(hi - lo, 0.02), f = x => x.toFixed(1);
   const von = parseKey(r[0].d).getTime(), bis = Math.max(von + 1, parseKey(r[r.length - 1].d).getTime());
-  /* v285 (sein Bildschirmfoto: „geht nicht bis ganz rechts an den Rand“): Linie und Fläche randlos von Kante zu Kante wie beim Gewicht; der Punkt sitzt am letzten Wert kurz vor
-     dem Rand (sonst halb abgeschnitten), die Linie läuft von dort flach bis an die Kante */
-  const X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - 4), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
-  const pts = r.map(q => [X(q.d), Y(q.v)]), kv = kurve(pts), line = kv + ' L' + VW + ' ' + f(pts[pts.length - 1][1]);
+  const X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
+  const pts = r.map(q => [X(q.d), Y(q.v)]), line = kurve(pts);
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Kraft seit Beginn"' + scrubAttr(r.map((q, i) => [pts[i][0], pts[i][1], kKraftLab(q)])) + '>' +
-    '<line class="k-null" x1="0" x2="' + VW + '" y1="' + f(Y(0)) + '" y2="' + f(Y(0)) + '"/>' +
-    '<path class="g-area" d="' + line + ' L' + VW + ' ' + VH + ' L0 ' + VH + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(kv) + '</svg>';
+    '<line class="k-null" x1="0" x2="' + (VW - G_RAND) + '" y1="' + f(Y(0)) + '" y2="' + f(Y(0)) + '"/>' +
+    gFlaeche(line, 0, VH) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
 }
 const kPz = f => Math.abs(f) < 0.0005 ? '0,0 %' : (f > 0 ? '+' : '−') + kg(Math.abs(f * 100), 1) + ' %';   // Veränderung, ohne „−0,0 %“
 const kKraftLab = q => { const t = parseKey(q.d); return t.getDate() + '. ' + MONTHS[t.getMonth()].slice(0, 3) + (q.d.slice(0, 4) !== todayKey().slice(0, 4) ? ' ' + q.d.slice(0, 4) : '') + ' · ' + kPz(q.v); };
@@ -5248,7 +5258,7 @@ $('#k-del').addEventListener('click', () => {
    slots (v202): feste Plätze auf der x-Achse mit ihren Namen (z. B. zwölf Monate); jeder Punkt trägt dann i = seinen Platz. Leere Plätze sind Lücken: Die Linie wird dort nicht verbunden. */
 function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
   const fd = fmtD || dRow;
-  const VW = 360, VH = 160, L = 44, R = 3, T0 = 12, B = 26;
+  const VW = 360, VH = 160, L = 44, R = G_RAND, T0 = 12, B = 26;
   let lo = Infinity, hi = -Infinity;
   pts.forEach(q => { lo = Math.min(lo, q.v); hi = Math.max(hi, q.v); });
   if (hi - lo < steps[0]) { const mid = (hi + lo) / 2; lo = mid - steps[0] / 2; hi = mid + steps[0] / 2; }
@@ -5258,7 +5268,6 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + label + '"' + scrubAttr(pts.map((q, i) => [X(i), Y(q.v), fd(q.d) + ' · ' + fmtV(q.v) + ' ' + unit])) + '>';
   const n = Math.round((hi - lo) / step);
   for (let i = 0; i <= n; i++) { const v = lo + i * step; s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + fmtV(v) + '</text>'; }
-  const ex = f(X(pts.length - 1)), ey = f(Y(pts[pts.length - 1].v));
   if (slots) {   // je zusammenhängender Strecke eine Linie, einzelne Monate als Punkt; keine Fläche, sie würde die Lücken überbrücken
     const st = []; pts.forEach((q, i) => { const l = st[st.length - 1]; if (l && pts[l[l.length - 1]].i === q.i - 1) l.push(i); else st.push([i]); });
     const line = st.filter(l => l.length > 1).map(l => kurve(l.map(i => [X(i), Y(pts[i].v)]))).join(' ');
@@ -5266,7 +5275,7 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots) {
     st.forEach(l => { if (l.length === 1) s += '<circle class="g-pkt" cx="' + f(X(l[0])) + '" cy="' + f(Y(pts[l[0]].v)) + '" r="3"/>'; });
   } else {
     const line = kurve(pts.map((q, i) => [X(i), Y(q.v)]));
-    s += '<path class="g-area" d="' + line + ' L' + VW + ' ' + ey + ' L' + VW + ' ' + base + ' L' + f(X(0)) + ' ' + base + ' Z"/><path class="g-trend" d="' + line + '"/>' + gEnd(line);   // Fläche bis an die Kante (v212)
+    s += gFlaeche(line, f(X(0)), base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   }
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + (slots ? slots[0] : fd(pts[0].d)) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + (slots ? slots[slots.length - 1] : fd(pts[pts.length - 1].d)) + '</text>';
   return s + '</svg>';
@@ -7212,13 +7221,13 @@ const ovCard = (to, label, v, s, cls, teil, g) => '<button type="button" class="
 /* spanne (v184): kleinste Höhe der Achse in der Einheit der Werte; sonst wird eine Schwankung von Zehnteln auf die volle Höhe gestreckt und sieht aus wie ein großer Sprung (sein Bild vom 2.12.) */
 function ovLinie(id, a, x0, x1, b, spanne) {
   if (a.length < 2 && !b) return '';
-  const VW = 120, VH = 36, P = 4, all = a.concat(b || []), f = n => n.toFixed(1);   /* seit v199 läuft die Linie seitlich bis an den Rand (X ohne P), Verlauf ovl- von links nach rechts */
+  const VW = 120, VH = 36, P = 4, all = a.concat(b || []), f = n => n.toFixed(1);
   let lo = Math.min(...all.map(q => q[1])), hi = Math.max(...all.map(q => q[1]));
   if (spanne && hi - lo < spanne) { const m = (hi + lo) / 2; lo = m - spanne / 2; hi = m + spanne / 2; }
-  const X = x => (x - x0) / (x1 - x0 || 1) * VW, Y = v => hi === lo ? VH / 2 : P + (hi - v) / (hi - lo) * (VH - 2 * P), pt = l => l.map(q => [X(q[0]), Y(q[1])]);
-  const line = kurve(pt(a)), e = pt(a)[a.length - 1];
+  const X = x => (x - x0) / (x1 - x0 || 1) * (VW - P), Y = v => hi === lo ? VH / 2 : P + (hi - v) / (hi - lo) * (VH - 2 * P), pt = l => l.map(q => [X(q[0]), Y(q[1])]);
+  const line = kurve(pt(a));
   return '<svg class="ov-g" viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ovf-' + id + '" x1="0" y1="0" x2="0" y2="1"><stop class="of0" offset="0"/><stop class="of1" offset="1"/></linearGradient><linearGradient id="ovl-' + id + '"><stop class="ol0" offset="0"/><stop class="ol1" offset="1"/></linearGradient></defs>' +
-    (b ? '<path class="g-vor" d="' + kurve(pt(b)) + '"/>' : '') + (a.length > 3 ? '<path class="g-area" style="fill:url(#ovf-' + id + ')" d="' + line + ' L' + f(e[0]) + ' ' + VH + ' L' + f(X(a[0][0])) + ' ' + VH + ' Z"/>' : '') +
+    (b ? '<path class="g-vor" d="' + kurve(pt(b)) + '"/>' : '') + (a.length > 3 ? gFlaeche(line, f(X(a[0][0])), VH, 'ovf-' + id) : '') +
     (a.length > 1 ? '<path class="g-trend" style="stroke:url(#ovl-' + id + ')" d="' + line + '"/>' + gEnd(line) : '') + '</svg>';
 }
 /* Die sieben Tage dieser Woche (v167) als Säulen: gefüllt, wenn an dem Tag etwas war (tage: Menge von Tagen), umrandet heute, blass, was noch kommt. Am Monatsanfang zeigt sie so noch die letzten Tage. */
@@ -8609,8 +8618,8 @@ function stopsFarbe(stops, o) {
   const a = stops[i], b = stops[Math.min(i + 1, stops.length - 1)], t = b[0] > a[0] ? clamp((o - a[0]) / (b[0] - a[0]), 0, 1) : 0;
   return t <= 0.01 ? a[1] : t >= 0.99 ? b[1] : 'color-mix(in srgb,' + a[1] + ' ' + Math.round((1 - t) * 100) + '%,' + b[1] + ')';
 }
-function nSVG(pts, band, aus, w, achse, hl, dom, offen) {   // offen (v256): feste Achse ohne Linie bis an die Ränder (Verlauf über 30 Tage); seit v287 endet sie dort 8 Einheiten vor der Kante: Der Punkt der letzten Nacht lag sonst mitten auf dem Rand der Karte
-  const VW = 360, VH = 168, L = 30, R = offen ? 8 : dom ? 0 : 4, T = 12, B = 24, f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)', farbe3 = 'var(--pf-' + w.f + '3)';
+function nSVG(pts, band, aus, w, achse, hl, dom, offen) {   // offen (v256): feste Achse ohne Linie bis an die Ränder (Verlauf über 30 Tage)
+  const VW = 360, VH = 168, L = 30, R = G_RAND, T = 12, B = 24, f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)', farbe3 = 'var(--pf-' + w.f + '3)';
   const ys = pts.map(q => q[1]).concat(band || []);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
@@ -8621,8 +8630,7 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen) {   // offen (v256): fes
   const x0 = dom ? dom[0] : pts[0][0], x1 = dom ? dom[1] : pts.length > 1 && pts[pts.length - 1][0] > x0 ? pts[pts.length - 1][0] : x0 + 1;
   const X = x => L + (x - x0) / (x1 - x0) * (VW - L - R), Y = v => T + (hi - v) / (hi - lo) * (VH - T - B), base = VH - B;
   const xy = pts.map(q => [clamp(X(q[0]), L, VW - R), Y(q[1])]), le = xy[xy.length - 1];
-  /* v246 (sein Bild 9.12.: „Linien gehen minimal rechts raus“): Linie bis 3 Einheiten vor die Kante wie beim Gewicht (chartSVG, R 3), nur die Fläche läuft bis an die Kante */
-  const RE = VW - 3, rand = dom && !offen, x00 = rand && xy[0][0] > L + 0.5 ? L : xy[0][0], line = kurve((rand && xy[0][0] > L + 0.5 ? [[L, xy[0][1]]] : []).concat(xy.map(q => [Math.min(q[0], RE), q[1]]), rand && le[0] < RE - 0.5 ? [[RE, le[1]]] : []));
+  const RE = VW - R, rand = dom && !offen, x00 = rand && xy[0][0] > L + 0.5 ? L : xy[0][0], line = kurve((rand && xy[0][0] > L + 0.5 ? [[L, xy[0][1]]] : []).concat(xy, rand && le[0] < RE - 0.5 ? [[RE, le[1]]] : []));
   /* v246 (sein Wort 9.12.: „Verlauf mit Sinn … die kräftigere Farbe des Verlaufs für Ausreißer“, Rot war ihm zu hart): Die Farbe hängt am Wert, nicht an der Zeit.
      Im eigenen Bereich die Farbe des Werts, darüber und darunter weich in die zweite, kräftigere Farbe des Paars. Ohne Bereich eine Farbe. */
   const yb = band ? [Y(band[1]), Y(band[0])] : null, off = y => clamp((y - T) / (base - T), 0, 1);
@@ -8634,8 +8642,10 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen) {   // offen (v256): fes
   for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   /* v245, seine Wahl B 9.12.: der eigene Bereich als zwei feine gestrichelte Linien in der Farbe des Werts statt einer Fläche */
   if (band) [band[0], band[1]].forEach(v => { g += '<line class="nk-bd" style="stroke:' + farbe + '" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>'; });
-  if (pts.length > 1) g += '<path class="g-area" style="fill:url(#' + id + 'f)" d="' + line + ' L' + VW + ' ' + f(le[1]) + ' L' + VW + ' ' + base + ' L' + f(x00) + ' ' + base + ' Z"/><path class="g-trend" style="stroke:url(#' + id + 'l) ' + farbe + '" d="' + line + '"/>';
-  if (hl != null && hl >= 0) g += '<circle class="nk-p" style="stroke:' + farbe2 + '" cx="' + f(xy[hl][0]) + '" cy="' + f(xy[hl][1]) + '" r="3.5"/>';
+  const amEnde = hl === xy.length - 1 && offen;
+  if (pts.length > 1) g += gFlaeche(line, f(x00), base, id + 'f') + '<path class="g-trend" style="stroke:url(#' + id + 'l) ' + farbe + '" d="' + line + '"/>' +
+    gEnd(line, farbeBei(le[1]), amEnde ? 'nk-p' : '');
+  if (hl != null && hl >= 0 && !amEnde) g += '<circle class="nk-p" style="stroke:' + farbe2 + '" cx="' + f(xy[hl][0]) + '" cy="' + f(xy[hl][1]) + '" r="3.5"/>';
   g += aus.map(i => '<circle class="nk-a" style="fill:' + farbeBei(xy[i][1]) + '" cx="' + f(xy[i][0]) + '" cy="' + f(xy[i][1]) + '" r="3.4"/>').join('');
   const snap = aus.length ? ' data-snap="' + aus.map(i => f(xy[i][0])).join(',') + '"' : '';   // Tipp in der Nähe eines Ausreißers zeigt ihn (scrubShow)
   let frei = -1e9;   // Beschriftung unten ohne Überlappung (rund 34 Einheiten je Text)
@@ -8795,9 +8805,9 @@ function slRhythmus(tag, n) {
 function slDauer(tag, n) {
   n = n || 30; const l = slFenster(tag, slTage(n)); if (l.length < 2) return '';
   const z = slTeile(tag, n), v = l.filter(d => d < tag).map(d => slMin(T.kp[d]) / 60), m = n === 30 && v.length >= 7 ? schnitt(v) : null, sd = m != null ? Math.max(0.5, Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1))) : 0;
-  const w = { k: 'sl', n: 'Schlaf', u: 'Std', d: 1, f: 'uni' }, pts = z.o.map(q => { const h = slMw(q.l, d => slMin(T.kp[d])); return [z.a0 + q.i * z.w + (z.w - 1) / 2, h / 60, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + slHM(h) + ' Std']; });
-  return '<div class="card chart nk-card">' + nSVG(pts, m != null ? [m - sd, m + sd] : null, [], w, [[z.a0, DF_SHORT.format(z.ab)], [z.e, DF_SHORT.format(parseKey(tag))]],
-    z.w === 1 && l[l.length - 1] === tag ? pts.length - 1 : -1, [z.a0, z.e], true) + '</div>';
+  const w = { k: 'sl', n: 'Schlaf', u: 'Std', d: 1, f: 'uni' }, pts = z.o.map(q => { const h = slMw(q.l, d => slMin(T.kp[d])); return [q.i, h / 60, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + slHM(h) + ' Std']; });
+  return '<div class="card chart nk-card">' + nSVG(pts, m != null ? [m - sd, m + sd] : null, [], w, [[0, DF_SHORT.format(z.ab)], [z.k - 1, DF_SHORT.format(parseKey(tag))]],
+    z.w === 1 && l[l.length - 1] === tag ? pts.length - 1 : -1, [0, z.k - 1], true) + '</div>';
 }
 /* Werte je Nacht für die Ebenen (v272, sein Wort 12.12.: „Trends, wenn ich auf die Phasen klicke … bei Zeiten das gleiche, Qualität auch“). g: welche Richtung gut ist (1 mehr, −1 weniger, 0 keine),
    ph: Farbe der Phase, uhr: Uhrzeit (Minuten seit 15 Uhr), f: Farbe sonst. Wach gewesen und längstes Tief aus den Stücken der Nacht, sonst aus T.kp (iPhone-App ab 4.1: wz, lt). */
@@ -8837,27 +8847,31 @@ const slFarbe = m => m.ph != null ? 'var(--ph' + m.ph + ')' : 'var(--pf-' + (m.f
 /* Kurve der Ebene (v272, seine Wahl 12.12.: „A oder C, aber nur 30 Tage und 6 Monate wie bei Apple“): 30 Tage als Punkte je Nacht mit gleitendem Schnitt über 7 Nächte (A),
    6 Monate als Fläche unter dem Schnitt je Woche (C, wie Apple Health beim halben Jahr; bei Uhrzeiten nur die Linie, die Fläche hinge sonst von oben); gestrichelt der Schnitt des Zeitraums. */
 function slTrendSVG(m, tag, n) {
-  const VW = 360, VH = 168, L = 36, R = 4, OB = 18, B = 22, f = v => v.toFixed(1), z = slTeile(tag, n), c = slFarbe(m), woche = z.w > 1;
+  const VW = 360, VH = 168, L = 36, R = G_RAND, OB = 18, B = 22, f = v => v.toFixed(1), z = slTeile(tag, n), c = slFarbe(m), woche = z.w > 1;
   const pv = slFenster(tag, z.k * z.w).map(d => [d, slW(m.k, d)]).filter(q => q[1] != null);
   if (pv.length < 2) return '';
   const av = schnitt(pv.map(q => q[1])), lab = (t, v, s) => t + ' · ' + (s ? 'Ø ' : '') + slFmtT(m, v, s);
   /* Linie: je Woche der Schnitt, sonst der gleitende Schnitt über 7 Nächte, auch aus den Nächten vor dem Zeitraum (sonst springt die Linie am linken Rand aus ein, zwei Werten) */
   let gl;
-  if (woche) gl = z.o.map(q => ({ x: z.a0 + q.i * z.w + (z.w - 1) / 2, v: slMw(q.l, d => slW(m.k, d)), t: q.t })).filter(q => q.v != null);
+  if (woche) gl = z.o.map(q => ({ x: q.i, v: slMw(q.l, d => slW(m.k, d)), t: q.t })).filter(q => q.v != null);
   else { const mehr = slFenster(tag, n + 7).map(d => [slDn(d), slW(m.k, d)]).filter(q => q[1] != null);
-    gl = pv.map(q => { const dn = slDn(q[0]); return { x: dn, v: schnitt(mehr.filter(p => p[0] > dn - 7 && p[0] <= dn).map(p => p[1])) }; }); }
+    gl = pv.map(q => { const dn = slDn(q[0]); return { x: dn - z.a0, v: schnitt(mehr.filter(p => p[0] > dn - 7 && p[0] <= dn).map(p => p[1])) }; }); }
   if (gl.length < 2) return '';
   const ys = woche ? gl.map(q => q.v) : pv.map(q => q[1]);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys); if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
   if (!m.uhr && lo < 0) { hi -= lo; lo = 0; } if (m.k === 'eff' && hi > 100) { lo -= hi - 100; hi = 100; }   // keine „−1“ oder „101 %“ an der Achse, wenn alle Werte gleich sind (Prüf-Agent v272)
   const step = slStep(m, hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
-  const X = dn => L + (dn - z.a0 + 0.5) / (z.k * z.w) * (VW - L - R), Y = v => m.uhr ? OB + (v - lo) / (hi - lo) * (VH - OB - B) : OB + (hi - v) / (hi - lo) * (VH - OB - B);
+  const X = i => L + i / (z.k - 1) * (VW - L - R), Y = v => m.uhr ? OB + (v - lo) / (hi - lo) * (VH - OB - B) : OB + (hi - v) / (hi - lo) * (VH - OB - B);
   let g = '<line class="sl-avg" style="stroke:' + c + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(av)) + '" y2="' + f(Y(av)) + '"/>';
   for (let v = lo; v <= hi + 1e-9; v += step) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + slAx(m, v) + '</text>';
   const xy = gl.map(q => [X(q.x), Y(q.v)]), line = kurve(xy), base = m.uhr ? OB : VH - B, pts = [];
-  if (woche) { if (!m.uhr) g += '<path class="sl-fl" style="fill:' + c + '" d="' + line + ' L' + f(xy[xy.length - 1][0]) + ' ' + base + ' L' + f(xy[0][0]) + ' ' + base + ' Z"/>'; gl.forEach((q, i) => pts.push([xy[i][0], xy[i][1], lab(q.t, q.v, true)])); }
-  else pv.forEach(q => { const x = X(slDn(q[0])), y = Y(q[1]); g += '<circle class="sl-pt" style="fill:' + c + '" cx="' + f(x) + '" cy="' + f(y) + '" r="2.6"/>'; pts.push([x, y, lab(DF_SHORT.format(parseKey(q[0])), q[1])]); });
-  g += '<path class="sl-gl" style="stroke:' + c + '" d="' + line + '"/>';
+  if (woche) {
+    if (!m.uhr) g += '<defs><linearGradient id="sl-fade" x2="0" y2="1"><stop offset="0" style="stop-color:' + c + ';stop-opacity:.18"/><stop offset="1" style="stop-color:' + c + ';stop-opacity:0"/></linearGradient></defs>' +
+      '<path class="sl-fl" d="' + line + ' V' + base + ' H' + f(xy[0][0]) + ' Z"/>';
+    gl.forEach((q, i) => pts.push([xy[i][0], xy[i][1], lab(q.t, q.v, true)]));
+  }
+  else pv.forEach(q => { const x = X(slDn(q[0]) - z.a0), y = Y(q[1]); g += '<circle class="sl-pt" style="fill:' + c + '" cx="' + f(x) + '" cy="' + f(y) + '" r="2.6"/>'; pts.push([x, y, lab(DF_SHORT.format(parseKey(q[0])), q[1])]); });
+  g += '<path class="sl-gl" style="stroke:' + c + '" d="' + line + '"/>' + gEnd(line, c);
   return '<div class="card chart sl-tr"><svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(m.n) + ', letzte ' + slRN(n) + '"' + scrubAttr(pts, 'sl-svg') + '>' + g + slAchseX(z, tag, VW, R, L, VH) + '</svg></div>';
 }
 /* Längste Serie aufeinanderfolgender Nächte, die p erfüllen: { n, bis } */

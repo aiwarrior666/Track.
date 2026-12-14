@@ -93,7 +93,13 @@ lauf(async () => {
     const m = x => t0 + x * 60000, ph = [[m(0), m(90), 2], [m(90), m(150), 3], [m(150), m(160), 0], [m(160), m(220), 1], [m(220), m(450), 2], [m(10), m(5), 2], [m(0), m(9), 7]];
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr, hv: [], o2: [[t0, 0.97]], rr: [], ph }); await page.waitForTimeout(80);
     gleich('Kurve der Nacht: Linie, ein roter Punkt, Beginn und Ende als Uhrzeit', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); const t = [...s.querySelectorAll('text')].filter(x => x.getAttribute('y') === '162').map(x => x.textContent); return [!!s.querySelector('.g-trend'), s.querySelectorAll('.nk-a').length, t[0], t[t.length - 1]]; }), [true, 1, '23:30', '07:00']);
-    gleich('Linie bis 3 vor den Kartenrand (v246, ragte sonst rechts heraus), Fläche bis an den Rand, Gitter und Bereich ebenso', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), d = s.querySelector('.g-trend').getAttribute('d'), z = d.trim().split(/[ ,]+/); return [/^M ?30(\.0)? /.test(d), Math.round(+z[z.length - 2]), /L360 [\d.]+ L360 144 L30(\.0)? 144 Z$/.test(s.querySelector('.g-area').getAttribute('d')), Math.max.apply(null, [...s.querySelectorAll('.g-grid, .nk-bd')].map(l => +l.getAttribute('x2')))]; }), [true, 357, true, 357]);
+    gleich('Nacht: Kurve und Fläche enden mit dem Raster vor dem Kartenrand, die Füllung läuft weich aus', await page.evaluate(() => {
+      const s = document.querySelector('#ng-body .nk'), l = s.querySelector('.g-trend'), a = s.querySelector('.g-area');
+      const raster = [...s.querySelectorAll('.g-grid, .nk-bd')];
+      return [l.getPointAtLength(0).x, l.getPointAtLength(l.getTotalLength()).x, a.getBBox().x + a.getBBox().width,
+        /V144 H30(\.0)? Z$/.test(a.getAttribute('d')), /g-auslauf/.test(getComputedStyle(a).maskImage),
+        raster.length > 0 && raster.every(g => +g.getAttribute('x2') === 348)];
+    }), [30, 348, 348, true, true, true]);
     gleich('Verlauf mit Sinn (v246): senkrecht, im Bereich die Farbe des Werts, darüber die zweite, darunter die dritte (v256); Ausreißer nach oben in der zweiten Farbe', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), g = s.querySelector('linearGradient[id$="l"]'), st = [...g.querySelectorAll('stop')].map(x => x.getAttribute('style').replace('stop-color:', '')); return [g.getAttribute('x1') === g.getAttribute('x2'), st.length, /2\)$/.test(st[0]) && /3\)$/.test(st[3]), st[1] === st[2] && !/2\)$/.test(st[1]), /2\)$/.test(s.querySelector('.nk-a').style.fill)]; }), [true, 4, true, true, true]);
     { const r = await page.evaluate(() => { const c = document.querySelector('#ng-body .nk .nk-a').getBoundingClientRect(); return [c.left + c.width / 2, c.top]; });
       await page.mouse.click(r[0] + 6, r[1] + 40); await page.waitForTimeout(60);
@@ -288,8 +294,11 @@ lauf(async () => {
     p.ok('… „Bester Wert 47,9“ (beste echte Messung am 1.10., kein Schnitt)', /Bester Wert 47,9 .*1\. Okt/.test(await text(page, '#an-body .a-liste')), await text(page, '#an-body .a-liste'));
     p.ok('… „Beginn 45,2“ und „seit 10. September 2026“ mit +1,1', /Beginn 45,2/.test(await text(page, '#an-body .a-liste')) && /\+1,1 seit 10\. September 2026/.test(await text(page, '#an-body .hero .sub')), await text(page, '#an-body .hero .sub'));
     p.ok('v285: keine Messpunkte neben der Linie, Ablesen auf allen sieben Messungen', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'); return !svg.querySelector('.f-mp') && JSON.parse(svg.dataset.pts || '[]').length === 7; }));
-    p.ok('v285: der Punkt am Ende sitzt auf der letzten Messung (= große Zahl), die Linie läuft von dort bis an den Rand', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'), d = svg.querySelector('.g-trend').getAttribute('d').trim(), e = /M(-?[\d.]+) (-?[\d.]+)/.exec(svg.querySelector('.g-end').getAttribute('d')), l = JSON.parse(svg.dataset.pts).pop(), z = /L(-?[\d.]+) (-?[\d.]+)$/.exec(d);
-      return !!e && !!z && Math.abs(+e[1] - l[0]) < 0.2 && Math.abs(+e[2] - l[1]) < 0.2 && +z[1] === 360 && /^M0(\.0)?[ ,]/.test(d); }));
+    p.ok('VO2max: Linie, Endpunkt und letzter Messwert stimmen überein, rechts bleibt Platz', await page.evaluate(() => {
+      const svg = document.querySelector('#an-body .f-g svg'), l = svg.querySelector('.g-trend'), e = svg.querySelector('.g-end').getPointAtLength(0);
+      const z = l.getPointAtLength(l.getTotalLength()), [x, y] = JSON.parse(svg.dataset.pts).pop();
+      return l.getPointAtLength(0).x === 0 && x === 348 && Math.hypot(z.x - x, z.y - y) < .1 && Math.hypot(e.x - x, e.y - y) < .1;
+    }));
     gleich('Alter und Server rechnen weiter wie bisher: track-koerper nennt die letzte Messung', (await gespeichert(page)).T.vo, vo);
     gleich('keine Fehler', fehler, []);
     await browser.close();
