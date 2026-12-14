@@ -1,5 +1,5 @@
 // Händler, die die App selbst einsortiert (v131; seine Frage vom 26.11.: „beim Bezahlen mit Apple Pay wird Betrag automatisch hinzugefügt, aber Kategorie nicht, z. B. Lebensmittel“).
-// Ausgaben kommen wie aus dem Kurzbefehl über TrackHuelle.eingang; geprüft wird die Kategorie, die Wörter im Stand für die iPhone-App und das einmalige Nachsortieren.
+// Ausgaben kommen wie aus dem Kurzbefehl über TrackHuelle.eingang; geprüft wird die Kategorie und die Wörter im Stand für die iPhone-App. Das einmalige Nachsortieren beim Start (v131) ist seit v289 ausgebaut: Nach dem Wiederherstellen gilt seine Zuordnung.
 const { oeffnen, pruefer, lauf, gespeichert, tag } = require('./lib');
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
@@ -10,7 +10,7 @@ const uuid = n => '0000000' + n + '-AAAA-4BBB-8CCC-DDDDDDDDDDDD';
 lauf(async () => {
   const p = pruefer('Händler');
   const jahr = tag(0).slice(0, 4);
-  /* Vorher (von einer älteren Fassung): zwei Zahlungen von selbst unter „Sonstiges“ (REWE, Bäcker Schmidt), eine von Hand unter „Sonstiges“ (REWE, Kennung r…),
+  /* Wie nach dem Einlesen einer Sicherung auf einem neuen Gerät (kein Merker takt.sortiert): zwei Zahlungen von selbst unter „Sonstiges“ (REWE, Bäcker Schmidt), eine von Hand unter „Sonstiges“ (REWE, Kennung r…),
      und von Hand hat er „Bäcker Schmidt“ inzwischen unter Lebensmittel einsortiert. */
   const MY = {}; MY[jahr] = { tx: {
     [uuid(1)]: { d: tag(3), a: 1250, k: 'out', c: 'sonst', n: 'REWE Markt GmbH', acc: null, to: null, t: 1 },
@@ -19,10 +19,12 @@ lauf(async () => {
     rbaeck: { d: tag(1), a: 280, k: 'out', c: 'essen', n: 'Bäcker Schmidt', acc: null, to: null, t: 4 } } };
   const daten = { S: { routines: [], running: null }, LY: {}, W: {}, MF: {}, MY, T: {}, K: {}, N: { folders: {}, tasks: {}, notes: {} } };
   const { browser, page, fehler } = await oeffnen({ skript: huelle, daten });
-  p.ok('Nachsortiert: REWE von selbst → Lebensmittel (Regel)', (await kat(page, uuid(1))) === 'essen');
-  p.ok('Nachsortiert: Bäcker Schmidt von selbst → Lebensmittel (seine eigene Wahl)', (await kat(page, uuid(2))) === 'essen');
+  const vorStart = JSON.stringify((await gespeichert(page)).MY[jahr].tx);
+  p.ok('Wiederhergestellt: REWE von selbst bleibt unter „Sonstiges“ (sein Wort 14.12.: seine Zuordnung gilt)', (await kat(page, uuid(1))) === 'sonst');
+  p.ok('Wiederhergestellt: Bäcker Schmidt von selbst bleibt unter „Sonstiges“', (await kat(page, uuid(2))) === 'sonst');
   p.ok('Von Hand unter „Sonstiges“ bleibt', (await kat(page, 'rhand')) === 'sonst');
-  p.ok('Merker takt.sortiert gesetzt', (await page.evaluate(() => localStorage.getItem('takt.sortiert'))) === '1');
+  await page.reload(); await page.waitForTimeout(300);
+  p.ok('Auch nach dem nächsten Start ändert kein Schritt die Buchungen', JSON.stringify((await gespeichert(page)).MY[jahr].tx) === vorStart);
 
   /* Neue Zahlungen wie aus Apple Pay: Betrag, Händler als Notiz, Kategorie leer */
   const faelle = [
@@ -38,7 +40,7 @@ lauf(async () => {
   await page.reload(); await page.waitForTimeout(300);
   await ruf(page, 'eingang', [{ id: 'e20', art: 'ausgabe', a: 999, n: 'rewe markt gmbh', kat: '', t: Date.now() - 500 }]);
   p.ok('Eigene Wahl vor Regel: REWE jetzt unter „Spaß“', (await kat(page, 'e20')) === 'frei');
-  p.ok('Nachsortieren läuft nur einmal (e10 bleibt „Sonstiges“, rhand auch)', (await kat(page, 'e10')) === 'sonst' && (await kat(page, 'rhand')) === 'sonst');
+  p.ok('e10 und die Buchung von Hand bleiben „Sonstiges“', (await kat(page, 'e10')) === 'sonst' && (await kat(page, 'rhand')) === 'sonst');
   /* Kategorie als Wort im Kurzbefehl geht weiter vor */
   await ruf(page, 'eingang', [{ id: 'e21', art: 'ausgabe', a: 500, n: 'REWE', kat: 'Geschenke', t: Date.now() - 400 }]);
   p.ok('Wort im Feld „Kategorie“ geht vor', (await kat(page, 'e21')) === 'gesch');

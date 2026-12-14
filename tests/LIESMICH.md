@@ -7,7 +7,7 @@ Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleic
 - `aufbau.js`: Wochenleiste in jedem Bereich mit Kalender, Monat/Jahr über den Pfeilen, Erklärungen hinter „i“ (390 und 320 px).
 - `klappen.js`: Klappzeilen (zu, auf, zu; Zahl rechts = Zahl der Zeilen; bleibt im Bereich offen, klappt beim Wechsel des Bereichs zu), verlegte Aktionen (Plus in der Überschrift, letzte Zeile der Liste) mit Tippfläche, Kurzfassung auf Heute, Zeile „Sicherung“, Erklärungen hinter „i“ (bleiben beim Aufklappen stehen, die Zeile springt nicht; das „i“ bei „Letzter Lauf“ rutscht nie allein in eine Zeile), 320 px mit allem aufgeklappt, Gewicht mit wenigen Einträgen im jüngsten Monat (die letzten drei sind nach einem Tipp zu sehen) und die Liste entsteht nur aufgeklappt, Abstand eines Textes unter einer Überschrift.
 - `gesten.js`: Blatt wegziehen, zwischen Monaten wischen, Wert im Graphen ablesen, Einheit im Blatt „Plan“ am Griff ziehen (echte Berührungen).
-- `eingabe.js`: Eingaben in den Blättern: Gewicht mit geändertem Datum, Zielgewicht unverändert speichern.
+- `eingabe.js`: Eingaben in den Blättern: Gewicht mit geändertem Datum, Zielgewicht unverändert speichern; seit v288 strenge Zahlen (Strecke, Gewicht, Punkte, Gym-Sätze), seit v289 vergessenes Training über den Gym-Kalender nachtragen.
 - `loeschen.js`: „Rückgängig“ nach dem Löschen (Buchung, Training), eigene Kategorien.
 - `notizen.js`: Notizen (schnelle Aufnahme, Abhaken löscht, Ordner, Suche, Übernahme alter Notizen), Heute, Rückgängig, Sicherung; dazu: Von den Aufgaben (seit v74 ausgebaut) und den Routinen (seit v75) ist nichts mehr zu sehen, Gespeichertes bleibt erhalten.
 - `arbeit.js`: die Teile „Arbeit“ und „Uni“ im Planer (Umschalter mit drei Teilen, Plus oben; Notizen stehen dort seit v77 nicht mehr): Arbeitszeiten mit Verdienst je Monat (Pause, Schicht über Mitternacht, alter und neuer Lohn), Termine mit Punkten je Fach, Blätter, Löschen mit „Rückgängig“, 320 px, leere App. Läuft mit fester Uhr (15.11.2026).
@@ -24,7 +24,7 @@ Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleic
 - `update.js`: offline starten, Selbst-Aktualisierung, gleiche Versionsnummer in `sw.js` und Fußzeile.
 - `cardio.js`: Arten der Läufe (Zone 2, Intervall/Schwelle), Frage nach der Art, Vergleich innerhalb der Art, Balken, Prognose; seit dem Audit 11.12.: alte Läufe bleiben (kein Lösch-Schritt mehr).
 - `einstellungen.js`: Einstellungen wie in iOS (v149): Seiten je Thema und ihre Wahlmöglichkeiten.
-- `haendler.js`: Händler, die die App selbst einsortiert (Apple Pay über den Kurzbefehl), Nachsortieren.
+- `haendler.js`: Händler, die die App selbst einsortiert (Apple Pay über den Kurzbefehl), Nachsortieren; seit v289: Nach dem Wiederherstellen ändert kein Start-Schritt die Zuordnung.
 - `iphone2.js`: iPhone-App 2.0: Health direkt, Training auf dem Sperrbildschirm, Einstellungen dazu.
 - `uhr.js`: Läufe von der Apple Watch über Kurzbefehle.
 - `pflichten.js`: Wochenplan (v261, ersetzt die Pflichten): Leisten, Blätter, Sport von selbst, Abschluss, Statistik, Plan von Claude, Widget.

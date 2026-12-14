@@ -2237,7 +2237,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v288</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v289</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4737,7 +4737,8 @@ function calDayHTML() {
   const txOf = () => txIn(k.slice(0, 7)).filter(x => x.t.d === k);
   if (cMode === 'gym') {
     const s = gymOf();
-    if (!s) return h + note(K.live && K.live.date === k ? 'Dein Training läuft gerade.' : 'Kein Training an diesem Tag.');
+    /* v289 (sein Wort 14.12.: „gib Möglichkeit dafür“): vergessenes Training nachtragen, wie „Lauf eintragen“ und „Gewicht eintragen“ */
+    if (!s) return K.live && K.live.date === k ? h + note('Dein Training läuft gerade.') : h + note('Kein Training an diesem Tag.') + (k <= tk ? add('gym', 'Einheit eintragen') : '');
     return h + '<ul class="entries">' + btn('data-c="day" aria-label="Einheit ansehen und ändern"', esc(s.name), '', s.dur) + '</ul>';
   }
   if (cMode === 'cardio') {
@@ -5094,7 +5095,7 @@ cdlg.addEventListener('click', e => {
   else if (a === 'w') openW('entry', cSel);
   else if (a === 'tx') openM('tx', c.dataset.id);
   else if (a === 'termin') openTe(c.dataset.id, +c.dataset.s);
-  else if (a === 'add') { if (v === 'termin') openTe(null, 0, cSel); else if (v === 'run') openT(null, cSel); else if (v === 'w') openW('entry', cSel); else openM('tx', null, null, cSel); }
+  else if (a === 'add') { if (v === 'termin') openTe(null, 0, cSel); else if (v === 'gym') openK(cSel); else if (v === 'run') openT(null, cSel); else if (v === 'w') openW('entry', cSel); else openM('tx', null, null, cSel); }
 });
 
 /* Übung hinzufügen (v115, sein Wunsch: „schlage direkt vor aus den Kategorien wählbar: Rücken, Brust usw. mit meinen Übungen, die gespeichert sind, oder eben neu erstellen“):
@@ -5151,7 +5152,7 @@ function paintKPick() { paintPick('#k-pick', '#k-new', kS.items.map(it => it.id)
 function openK(date) {
   const tk = todayKey(), d = date && kDay(date).length ? date : !date && kDay(tk).length ? tk : null;
   const dur = d && (K.meta || {})[d] ? (K.meta[d].dur || 0) : 0;
-  kS = { orig: d, date: d || tk, items: d ? kDay(d).map(x => ({ id: x.id, sets: kSetsIn(x.sets) })) : [], dur: dur >= 30 ? String(Math.round(dur / 60)) : '' }; pickG = '';
+  kS = { orig: d, date: d || (isKey(date) && date < tk ? date : tk), items: d ? kDay(d).map(x => ({ id: x.id, sets: kSetsIn(x.sets) })) : [], dur: dur >= 30 ? String(Math.round(dur / 60)) : '' }; pickG = '';
   kS.dn = kS.dur; paintKDur(); $('#k-weiter').hidden = !(d === tk && !K.live);
   $('#ks-title').textContent = d ? 'Einheit ändern' : 'Einheit eintragen';
   $('#k-date').max = tk; $('#k-date').value = kS.date;
@@ -5232,14 +5233,14 @@ $('#kform').addEventListener('submit', e => {
   const dt = kS.dn, dmin = dt === '' ? 0 : Math.round(Number(dt));
   if (dt !== kS.dur && !(dmin >= 0 && dmin <= 1440)) return err('Die Dauer ist eine Zahl in Minuten.');
   const p = { log: {} }; p.log[d] = day;
+  /* Verschoben oder neu eingetragen (v289) auf einen Tag mit Einheit: wie beim zweiten Training am selben Tag anhängen. normK würde ab Satz 21 abschneiden. */
+  if (kS.orig !== d) for (const id in day) {
+    const vorher = (K.log[d] || {})[id];
+    if (vorher) day[id] = vorher.concat(day[id]);
+  }
   if (kS.orig) {
     const old = K.log[kS.orig] || {};
     if (kS.orig !== d) {
-      /* Wie beim zweiten Training am selben Tag anhängen. normK würde ab Satz 21 abschneiden. */
-      for (const id in day) {
-        const vorher = (K.log[d] || {})[id];
-        if (vorher) day[id] = vorher.concat(day[id]);
-      }
       p.log[kS.orig] = {}; for (const id in old) p.log[kS.orig][id] = null;
       /* Dauer und Plan (K.meta) ziehen mit um. Steht am neuen Tag schon eine Einheit, behält sie ihre eigenen Angaben. */
       p.meta = {}; p.meta[kS.orig] = null; if (!kDay(d).length) p.meta[d] = (K.meta || {})[kS.orig] || null;
@@ -10077,20 +10078,9 @@ if (loadLocal()) { still = true; try { saveLocal(); } finally { still = false; }
     localStorage.setItem('takt.start', stand);
   } catch (e) {}
 })();
-/* Nachsortieren (v131, einmal je Gerät, Merker takt.sortiert): Zahlungen, die von selbst kamen (Apple Pay über den Kurzbefehl; ihre Kennung ist die des Auftrags, eine UUID)
-   und unter „Sonstiges“ stehen, bekommen die Kategorie, unter der er denselben Händler inzwischen einsortiert hat, oder die aus seinem Namen (katRegel). Von Hand Gebuchtes bleibt unberührt. */
-(function nachsortieren() {
-  try { if (localStorage.getItem('takt.sortiert') === '1') return; } catch (e) { return; }
-  let gab = false;   // ohne eine einzige Buchung (neues Gerät, Sicherung kommt erst) bleibt der Merker offen
-  for (const y in MY) {
-    const tx = (MY[y] || {}).tx || {}, p = { tx: {} };
-    if (Object.keys(tx).some(id => tx[id])) gab = true;
-    for (const id in tx) { const t = tx[id]; if (!t || t.k !== 'out' || t.c !== 'sonst' || !/^[0-9A-F]{8}-[0-9A-F]{4}-/i.test(id)) continue;
-      const c = katVon(t.n) || katRegel(t.n); if (c && c !== 'sonst') p.tx[id] = Object.assign({}, t, { c }); }
-    if (Object.keys(p.tx).length) mdoc(y).patch(p);
-  }
-  if (gab) try { localStorage.setItem('takt.sortiert', '1'); } catch (e) {}
-})();
+/* Nachsortieren (v131 bis v288): Einmal je Gerät bekamen Zahlungen, die von selbst kamen und unter „Sonstiges“ standen, die Kategorie ihres Händlers (Merker takt.sortiert bleibt liegen).
+   Seit v289 ausgebaut (sein Wort 14.12.: „beheben“): Auf seinem Gerät ist es gelaufen; auf einem neuen Gerät lief es nach dem Einlesen der Sicherung noch einmal und sortierte um,
+   was er bewusst unter „Sonstiges“ gelassen hatte. Neue Zahlungen sortiert weiter der Eingang (katVon, katRegel). */
 /* Neu beginnen (v112 bis v165, sein Auftrag vom 25.11.): Einmal je Gerät gingen alle Gym-Einheiten vor dem 23.11.2026 (Merker takt.neu, Kopie in takt.gymAlt auf dem Gerät).
    Seit v166 ausgebaut: Auf seinem Gerät ist es gelaufen, und ein Lösch-Schritt soll nicht dauerhaft im Start stehen. Merker und Kopie bleiben liegen. */
 /* Cardio neu beginnen (v231 bis v266, sein Wort 8.12.): Einmal je Gerät gingen alle Läufe vor dem 7.12.2026 (Merker takt.laufNeu, Kopie takt.laufAlt bleiben liegen).

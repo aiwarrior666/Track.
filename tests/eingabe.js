@@ -109,5 +109,35 @@ lauf(async () => {
   await einheit(); await g.page.fill('#k-r-0-1', '6x'); await g.page.click('#k-save');
   P.ok('Ein Tippfehler bei Wiederholungen löscht keinen Satz', await g.page.isVisible('#k-err') && (await gespeichert(g.page)).K.log[d].a.length === 2);
   await g.browser.close(); fehler.push(...g.fehler);
+
+  // Vergessenes Training nachtragen (v289, sein Wort 14.12.: „eig. nicht, aber gib Möglichkeit dafür“): Gym → Kalender → Tag ohne Einheit → „+ Einheit eintragen“.
+  // Erhalten bleiben muss: die Einheit von vorgestern (50 × 8), auch wenn die neue auf ihren Tag gelegt wird (dann hängt sie sich an).
+  {
+    const gestern = tag(1), vor = tag(2), frueher = tag(3);
+    const n = await oeffnen({ daten: { S: { routines: [] }, K: { ex: { a: { n: 'Test' } }, log: { [vor]: { a: [[50, 8]] } } } } }), q = n.page;
+    const log = async () => (await gespeichert(q)).K.log, wahl = async d => { await q.evaluate(k => document.querySelector('#csheet .cd[data-d="' + k + '"]').click(), d); await kurz(); };
+    const dazu = () => q.$('#csheet [data-c="add"][data-v="gym"]');
+    await bereich(q, 'training'); await q.click('#v-training .wk .wd'); await kurz();
+    await wahl(vor);
+    P.ok('Nachtragen: an einem Tag mit Einheit steht kein „Einheit eintragen“', !(await dazu()) && !!(await q.$('#csheet [data-c="day"]')));
+    await wahl(gestern);
+    const knopf = await dazu();
+    P.ok('Nachtragen: an einem vergangenen Tag ohne Einheit steht „+ Einheit eintragen“', !!knopf);
+    if (knopf) {
+      await knopf.click(); await kurz();
+      P.ok('Nachtragen: Blatt „Einheit eintragen“ mit dem gewählten Tag', (await q.textContent('#ks-title')) === 'Einheit eintragen' && (await q.inputValue('#k-date')) === gestern);
+      await q.fill('#k-new', 'Test'); await q.click('#k-pick [data-ka="pick"][data-id="a"]'); await q.fill('#k-r-0-0', '9'); await q.click('#k-save'); await kurz();
+      let l = await log();
+      P.ok('Nachtragen: gespeichert am gewählten Tag, vorgestern unverändert', JSON.stringify(l[gestern]) === '{"a":[[50,9]]}' && JSON.stringify(l[vor]) === '{"a":[[50,8]]}', JSON.stringify(l));
+      P.ok('Nachtragen: Der Kalender zeigt die neue Einheit sofort', !!(await q.$('#csheet [data-c="day"]')) && !(await dazu()));
+      await wahl(frueher); await (await dazu()).click(); await kurz();
+      await q.fill('#k-new', 'Test'); await q.click('#k-pick [data-ka="pick"][data-id="a"]'); await q.fill('#k-r-0-0', '7'); await q.fill('#k-date', vor); await q.click('#k-save'); await kurz();
+      l = await log();
+      P.ok('Nachtragen auf einen Tag mit Einheit: Sätze hängen sich an, nichts wird ersetzt', JSON.stringify(l[vor].a.map(x => x[1])) === '[8,7]' && !l[frueher], JSON.stringify(l));
+      await q.reload(); await q.waitForTimeout(300);
+      P.ok('Nachtragen: nach dem Neuladen derselbe Stand', JSON.stringify(await log()) === JSON.stringify(l));
+    }
+    await n.browser.close(); fehler.push(...n.fehler);
+  }
   await P.ende(browser, fehler);
 });
