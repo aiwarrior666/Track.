@@ -2237,7 +2237,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v296</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v297</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9954,24 +9954,17 @@ function svNacht(tag) {
   /* v291: wie viele Messungen hinter den Kurven stehen (Puls mit Abstand und längster Lücke): So sieht Claude, wie dicht die Uhr in dieser Nacht gemessen hat */
   { const md = mdDichte(k.hr, x.na, x.nb), z = q => (k[q] || []).filter(p => p[0] >= x.na && p[0] <= x.nb).length; delete md.je_stunde;
     o.messungen = Object.assign({ puls: md.messungen }, md.messungen > 1 ? { puls_abstand_ueblich_s: md.abstand_ueblich_s, puls_kuerzester_abstand_s: md.kuerzester_abstand_s, puls_laengste_luecke_min: md.laengste_luecke_min } : {},
-      /* v294, Messpunkt: Die Uhr meldet ganze Schläge je Minute. Werte mit Komma hießen, dass Health hier Mittelwerte aus mehreren Messungen herausgibt (verdichtete Reihen), die Kurve also nicht jede Messung zeigt */
-      { puls_mit_komma: (k.hr || []).filter(p => p[0] >= x.na && p[0] <= x.nb && Math.abs(p[1] - Math.round(p[1])) > 0.05).length },
       { hrv: z('hz') || z('hv'), spo2: z('o2'), atmung: z('rr') }); }
-  /* v296, Messpunkt (ersetzt puls_tiefste aus v295): jede Einzelmessung des Pulses als [Sekunden seit dem Einschlafen, Wert]. Apples Vitalzeichen zeigen das untere Ende des Pulses im Schlaf
-     (in seinen sieben Nächten passen 8. bis 10. Perzentil, Schnitt der tiefsten 20 % und tiefster Schnitt über 30 Minuten, kein gewöhnlicher Schnitt); welcher Rechenweg es ist,
-     trennen erst die Einzelmessungen mit Uhrzeit, nicht die 5-Minuten-Stücke. Wieder ausbauen, sobald nachgerechnet ist */
-  o.puls_einzeln = (k.hr || []).filter(p => p[0] >= x.na && p[0] <= x.nb).sort((p, q) => p[0] - q[0]).map(p => [Math.round((p[0] - x.na) / 1000), p[1]]);
   { const e = slEff(tag), r = slRhy(tag); if (e != null) o.effizienz = e; if (r != null) o.rhythmus_min = r; }   // wie im Blatt Schlaf: Effizienz in Prozent (v257), Rhythmus in Minuten neben den üblichen Zeiten (v258, ersetzt regelmaessigkeit)
   if (zeilen.length) o.kurven = { spalten, zeilen: zeilen.map(z => z.filter((v, j) => !j || nutzt[j - 1])) };
   if (er && er.teile) o.erholung = Object.assign({ prozent: erSv(tag) }, typeof T.wr[tag] === 'number' ? { whoop: T.wr[tag] } : {},
     { teile: er.teile.map(t => ({ name: t.q.n, wert: svR(t.v, 1), z: svR(t.z, 2), gewicht: t.q.w })) });
   return o;
 }
-/* Die letzten drei Nächte von selbst holen, damit ihre Kurven auch ohne Blick auf die Schlaf-Seite auf den Server kommen (einmal je Start der App, nHolen merkt „lädt“).
-   v296, Messpunkt: vorübergehend acht statt drei, damit die Einzelmessungen (puls_einzeln) aller Nächte auf den Server kommen, deren Vitalzeichen-Zahl er genannt hat; danach zurück auf drei */
+/* Die letzten drei Nächte von selbst holen, damit ihre Kurven auch ohne Blick auf die Schlaf-Seite auf den Server kommen (einmal je Start der App, nHolen merkt „lädt“) */
 function svNaechteHolen() {
   if (!HUELLE || !hInfo.server || !lp.v) return;
-  for (let i = 0; i < 8; i++) nHolen(keyOf(addDays(parseKey(todayKey()), -i)));
+  for (let i = 0; i < 3; i++) nHolen(keyOf(addDays(parseKey(todayKey()), -i)));
 }
 /* Messdichte (v291, sein Wort 14.12.: „finde heraus, wie viel meine Uhr wirklich misst“): Zahl der Messungen, üblicher Abstand (Median), kürzester Abstand, längste Lücke und die
    Zahl je Stunde. Steht je Nacht im Dokument track-nacht-… (Feld messungen). Der Messpunkt für den Tag (gestern 7 bis 23 Uhr, Dokument track-messdichte) ist seit v293 wieder weg:

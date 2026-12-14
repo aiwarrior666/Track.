@@ -77,23 +77,21 @@ lauf(async () => {
     const na = new Date(2026, 11, 9, 0, 30).getTime(), nb = new Date(2026, 11, 9, 7, 0).getTime();
     await page.evaluate(o => window.TrackHuelle.form({ kp: [{ d: '2026-12-09', na: o.na, nb: o.nb, nh: 52, no: 96 }, { d: '2026-12-07', na: o.na - 1728e5, nb: o.nb - 1728e5, nh: 54 },
       { d: '2026-12-02', na: o.na - 6048e5, nb: o.nb - 6048e5, nh: 55 }, { d: '2026-12-01', na: o.na - 6912e5, nb: o.nb - 6912e5, nh: 56 }] }), { na, nb }); await kurz(page);
-    /* v296, Messpunkt: vorübergehend die letzten acht Nächte statt drei (heute bis vor sieben Tagen), damit die Einzelmessungen aller Nächte da sind, deren Vitalzeichen-Zahl er genannt hat */
-    gleich('Nächte von selbst geholt: heute, vorgestern und vor sieben Tagen (nicht vor acht, gestern ohne Nacht)', await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') < 0).map(x => x.tag)), ['2026-12-09', '2026-12-07', '2026-12-02']);
+    /* v297: wieder nur die letzten drei Nächte (v296 holte für die Nachrechnung der Vitalzeichen-Zahl vorübergehend acht); die Nächte vor sieben und acht Tagen bleiben ungefragt */
+    gleich('Nächte von selbst geholt: heute und vorgestern (gestern ohne Nacht, ältere nicht)', await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') < 0).map(x => x.tag)), ['2026-12-09', '2026-12-07']);
     const hr = []; for (let t = na; t <= nb; t += 6e4) hr.push([t, 50 + (t - na < 6e5 ? 10 : 0)]);
-    hr[100][1] = 50.4; hr[200][1] = 49.7; hr[300][1] = 50;   // v294: zwei Werte mit Komma (so sähe ein Mittelwert aus mehreren Messungen aus), der Rest ganze Zahlen
+    hr[100][1] = 50.4; hr[200][1] = 49.7; hr[300][1] = 50;   // zwei Werte mit Komma, der Rest ganze Zahlen
     await page.evaluate(o => window.TrackHuelle.nacht({ tag: '2026-12-09', hr: o.hr, o2: [[o.na + 6e4, 95.5], [o.na + 1.2e5, 96.5]], ph: [[o.na, o.na + 18e5, 2], [o.na + 18e5, o.na + 36e5, 2], [o.na + 36e5, o.nb, 3]] }), { hr, na, nb });
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     const nz = await docs(page), nn = nz.o['track-nacht-2026-12-09'];
     gleich('Nacht: eigenes Dokument, nur die geladene', Object.keys(nz.m.docs).filter(n => n.indexOf('track-nacht') === 0), ['track-nacht-2026-12-09']);
     gleich('Nacht: Spanne, Phasen zusammengefasst', [nn.tag, nn.schlaf, nn.phasen], ['2026-12-09', '00:30–07:00', [['00:30', '01:30', 'Kern'], ['01:30', '07:00', 'Tief']]]);
     gleich('Nacht: Kurven je 5 Minuten, nur Spalten mit Werten', [nn.kurven.spalten, nn.kurven.zeilen.length, nn.kurven.zeilen[0], nn.kurven.zeilen[2]], [['zeit', 'puls', 'spo2_prozent'], 78, ['00:30', 60, 96], ['00:40', 50, null]]);
-    p.ok('Nacht: klein (unter 9 KB; mit dem Messpunkt v296 je Messung ein Paar, hier 391, bei ihm rund 110)', nz.m.docs['track-nacht-2026-12-09'].length < 9000);
+    p.ok('Nacht: klein (unter 4 KB)', nz.m.docs['track-nacht-2026-12-09'].length < 4000);
     /* v291 (sein Wort 14.12.: „finde heraus, wie viel meine Uhr wirklich misst“): Zahl der Messungen in der Nacht im Dokument; gestern 7 bis 23 Uhr holt die App einmal und zählt je Stunde */
-    gleich('Nacht: Messungen gezählt (Puls jede Minute: 391, Abstand 60 s, keine Lücke über 1 min)', nn.messungen, { puls: 391, puls_abstand_ueblich_s: 60, puls_kuerzester_abstand_s: 60, puls_laengste_luecke_min: 1, puls_mit_komma: 2, hrv: 0, spo2: 2, atmung: 0 });
-    /* v296, Messpunkt: jede Einzelmessung des Pulses mit Sekunden seit dem Einschlafen (ersetzt puls_tiefste aus v295): Damit lassen sich Perzentil, Schnitt der tiefsten Werte und
-       tiefster Schnitt über ein Zeitfenster gegen Apples Vitalzeichen-Zahl rechnen, was die 5-Minuten-Stücke nicht trennen */
-    gleich('Nacht: jede Pulsmessung mit Sekunden seit dem Einschlafen', [(nn.puls_einzeln || []).length].concat([0, 10, 100, 200, 390].map(i => (nn.puls_einzeln || [])[i])), [391, [0, 60], [600, 50], [6000, 50.4], [12000, 49.7], [23400, 50]]);
-    p.ok('Nacht: puls_tiefste ist wieder weg', !('puls_tiefste' in nn.messungen));
+    gleich('Nacht: Messungen gezählt (Puls jede Minute: 391, Abstand 60 s, keine Lücke über 1 min)', nn.messungen, { puls: 391, puls_abstand_ueblich_s: 60, puls_kuerzester_abstand_s: 60, puls_laengste_luecke_min: 1, hrv: 0, spo2: 2, atmung: 0 });
+    /* v297: Die Messpunkte zur Vitalzeichen-Zahl (v294 puls_mit_komma, v295 puls_tiefste, v296 puls_einzeln) sind wieder weg: nachgerechnet, Apple zeigt das 10. Perzentil der Pulsmessungen im Schlaf */
+    p.ok('Nacht: keine Messpunkte mehr im Dokument', !('puls_einzeln' in nn) && !('puls_tiefste' in nn.messungen) && !('puls_mit_komma' in nn.messungen));
     /* v293: Der Messpunkt für den Tag (v291/v292: gestern 7 bis 23 Uhr, Dokument track-messdichte) ist wieder weg, die Frage ist beantwortet; die Zahlen der Nacht bleiben im Feld messungen */
     { const anfr = await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') === 0).length);
       gleich('Messdichte ausgebaut: keine Abfrage für den Tag mehr', anfr, 0);
