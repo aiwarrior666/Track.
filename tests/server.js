@@ -87,7 +87,7 @@ lauf(async () => {
     gleich('Nacht: Kurven je 5 Minuten, nur Spalten mit Werten', [nn.kurven.spalten, nn.kurven.zeilen.length, nn.kurven.zeilen[0], nn.kurven.zeilen[2]], [['zeit', 'puls', 'spo2_prozent'], 78, ['00:30', 60, 96], ['00:40', 50, null]]);
     p.ok('Nacht: klein (unter 4 KB)', nz.m.docs['track-nacht-2026-12-09'].length < 4000);
     /* v291 (sein Wort 14.12.: „finde heraus, wie viel meine Uhr wirklich misst“): Zahl der Messungen in der Nacht im Dokument; gestern 7 bis 23 Uhr holt die App einmal und zählt je Stunde */
-    gleich('Nacht: Messungen gezählt (Puls jede Minute: 391, Abstand 60 s, keine Lücke über 1 min)', nn.messungen, { puls: 391, puls_abstand_ueblich_s: 60, puls_kuerzester_abstand_s: 60, puls_laengste_luecke_min: 1, puls_mit_komma: 2, hrv: 0, spo2: 2, atmung: 0 });
+    gleich('Nacht: Messungen gezählt (Puls jede Minute: 391, Abstand 60 s, keine Lücke über 1 min)', nn.messungen, { puls: 391, puls_abstand_ueblich_s: 60, puls_kuerzester_abstand_s: 60, puls_laengste_luecke_min: 1, puls_mit_komma: 2, puls_tiefste: [49.7].concat(Array(19).fill(50)), hrv: 0, spo2: 2, atmung: 0 });
     /* v293: Der Messpunkt für den Tag (v291/v292: gestern 7 bis 23 Uhr, Dokument track-messdichte) ist wieder weg, die Frage ist beantwortet; die Zahlen der Nacht bleiben im Feld messungen */
     { const anfr = await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') === 0).length);
       gleich('Messdichte ausgebaut: keine Abfrage für den Tag mehr', anfr, 0);

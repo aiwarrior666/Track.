@@ -2237,7 +2237,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v294</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v295</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9956,6 +9956,9 @@ function svNacht(tag) {
     o.messungen = Object.assign({ puls: md.messungen }, md.messungen > 1 ? { puls_abstand_ueblich_s: md.abstand_ueblich_s, puls_kuerzester_abstand_s: md.kuerzester_abstand_s, puls_laengste_luecke_min: md.laengste_luecke_min } : {},
       /* v294, Messpunkt: Die Uhr meldet ganze Schläge je Minute. Werte mit Komma hießen, dass Health hier Mittelwerte aus mehreren Messungen herausgibt (verdichtete Reihen), die Kurve also nicht jede Messung zeigt */
       { puls_mit_komma: (k.hr || []).filter(p => p[0] >= x.na && p[0] <= x.nb && Math.abs(p[1] - Math.round(p[1])) > 0.05).length },
+      /* v295, Messpunkt: die 20 tiefsten Einzelmessungen der Nacht, aufsteigend. Apples Vitalzeichen zeigen das untere Ende des Pulses im Schlaf (in seinen sieben Nächten rund das 10. Perzentil,
+         wie die Apple Heart and Movement Study den Puls im Schlaf angibt); damit lässt es sich aus den Einzelmessungen statt aus den 5-Minuten-Stücken nachrechnen */
+      { puls_tiefste: (k.hr || []).filter(p => p[0] >= x.na && p[0] <= x.nb).map(p => p[1]).sort((a, b) => a - b).slice(0, 20) },
       { hrv: z('hz') || z('hv'), spo2: z('o2'), atmung: z('rr') }); }
   { const e = slEff(tag), r = slRhy(tag); if (e != null) o.effizienz = e; if (r != null) o.rhythmus_min = r; }   // wie im Blatt Schlaf: Effizienz in Prozent (v257), Rhythmus in Minuten neben den üblichen Zeiten (v258, ersetzt regelmaessigkeit)
   if (zeilen.length) o.kurven = { spalten, zeilen: zeilen.map(z => z.filter((v, j) => !j || nutzt[j - 1])) };
