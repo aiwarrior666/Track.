@@ -77,5 +77,29 @@ module.exports = function audit(opt) {
 
   /* 10. Große Zahl klebt am Nächsten */
   root.querySelectorAll('.hero').forEach(h => { if (!sichtbar(h)) return; let n = h.nextElementSibling; while (n && !sichtbar(n)) n = n.nextElementSibling; if (!n) return; const a = h.getBoundingClientRect(), b = n.getBoundingClientRect(); if (b.top - a.bottom < 6) fund('klebt', n, 'unter hero ' + Math.round(b.top - a.bottom)); });
+
+  /* 11. Text klebt außen an einem Kasten, 12. Text klebt innen am Rand eines Kastens, 13. Kästen kleben aneinander (v300, sein Bild 15.12.: Hinweis dicht unter dem Kasten der Kurve) */
+  const ENG = (opt && opt.eng) || 0;   // ENG=4 in lauf.js: Schwellen um 4 px weiter, zum Ansehen der Grenzfälle
+  const flaeche = el => { const c = csOf(el), b = rgba(c.backgroundColor); return (b && b[3] > 0.02) || (c.boxShadow && c.boxShadow !== 'none') || parseFloat(c.borderTopWidth) > 0 && parseFloat(c.borderBottomWidth) > 0 || (c.backgroundImage && c.backgroundImage !== 'none'); };
+  const kaesten = alle.filter(el => { if (el === root || !sichtbar(el) || el.tagName === 'svg') return false; const r = el.getBoundingClientRect(); if (r.width < 100 || r.height < 36 || r.bottom < 0 || r.top > H) return false; for (let e = el; e && e !== root; e = e.parentElement) { const p = csOf(e).position; if (p === 'fixed' || p === 'sticky') return false; } return flaeche(el); });   // fester Fuß: Die Liste läuft darunter durch, das ist kein Kleben
+  const KR = new Map(kaesten.map(k => [k, k.getBoundingClientRect()]));
+  imBild.forEach(el => { const r = TR.get(el); if (xScroller(el)) return;
+    for (const k of kaesten) { if (k.contains(el) || el.contains(k)) continue; const b = KR.get(k);
+      const ox = Math.min(r.r, b.right) - Math.max(r.l, b.left), oy = Math.min(r.b, b.bottom) - Math.max(r.t, b.top);
+      const unten = r.t - b.bottom, oben = b.top - r.b;
+      if (ox > 8 && ((unten > -1 && unten < 9 + ENG) || (oben > -1 && oben < 7 + ENG))) { fund('klebt-kasten', el, (unten > -1 && unten < 9 + ENG ? 'unter ' : 'über ') + name(k) + ' ' + (Math.round(Math.max(unten, oben) * 10) / 10)); break; }
+      const li = r.l - b.right, re = b.left - r.r;
+      if (oy > 6 && ((li > -1 && li < 5) || (re > -1 && re < 5))) { fund('klebt-kasten', el, 'neben ' + name(k) + ' ' + (Math.round(Math.max(li, re) * 10) / 10)); break; } } });
+  const karten = kaesten.filter(k => { const r = KR.get(k); return r.width >= 120 && r.height >= 56 && parseFloat(csOf(k).borderTopLeftRadius) >= 12; });
+  imBild.forEach(el => { const r = TR.get(el); let k = null; for (let e = el.parentElement; e && e !== root.parentElement; e = e.parentElement) if (karten.includes(e)) { k = e; break; } if (!k || xScroller(el)) return;
+    for (let e = el; e && e !== k; e = e.parentElement) if (kaesten.includes(e) || (e !== el && flaeche(e)) || csOf(e).position === 'absolute') return;   // Text in einem eigenen kleinen Kasten (Knopf, Marke) oder frei gesetzt zählt nicht zur Karte
+    const b = KR.get(k), l = r.l - b.left, re = b.right - r.r, o = r.t - b.top, u = b.bottom - r.b;
+    if (r.b < b.top || r.t > b.bottom) return;
+    const m = []; if (l < 10 + ENG) m.push('links ' + Math.round(l)); if (re < 8 + ENG) m.push('rechts ' + Math.round(re)); if (o < 7 + ENG) m.push('oben ' + Math.round(o)); if (u < 7 + ENG) m.push('unten ' + Math.round(u));
+    if (m.length) fund('klebt-innen', el, 'in ' + name(k) + ' ' + m.join(', ')); });
+  const pruefG = (el, t) => { if (t > 6) return; const ks = [...el.children].filter(k => k.tagName !== 'svg' && sichtbar(k) && block(k)); const pc = csOf(el); const reihe = /flex|grid/.test(pc.display) && !(pc.display.includes('flex') && pc.flexDirection.startsWith('column')) && !(pc.display.includes('grid') && pc.gridTemplateColumns.split(' ').length < 2);
+    if (!reihe) for (let i = 1; i < ks.length; i++) { if (!kaesten.includes(ks[i]) || !kaesten.includes(ks[i - 1])) continue; const a = ks[i - 1].getBoundingClientRect(), b = ks[i].getBoundingClientRect(), g = b.top - a.bottom; if (g > 0.5 && g < 6 + ENG && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 20) fund('kaesten-kleben', ks[i], 'unter ' + name(ks[i - 1]) + ' ' + (Math.round(g * 10) / 10)); }
+    ks.forEach(k => pruefG(k, t + 1)); };
+  pruefG(root, 0);
   return out;
 };

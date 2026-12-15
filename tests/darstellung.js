@@ -4,7 +4,7 @@
 const { tag, oeffnen, bereich, pruefer, lauf } = require('./lib');
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
-/* 60 Tage aus Health mit Nacht und Phasen, VO2max je Woche, acht Läufe mit Details (dann steht in Cardio das Auswahlmenü), ein Plan mit einer Einheit, eine Ausgabe */
+/* 60 Tage aus Health mit Nacht und Phasen, VO2max je Woche, acht Läufe mit Details (dann steht in Cardio das Auswahlmenü), ein Plan mit zwei Einheiten (dann steht im Gym der Startknopf mit „Zuletzt …“ darunter), eine Ausgabe */
 function daten() {
   const kp = {}, vo = {}, runs = {}, log = {}, meta = {};
   for (let i = 0; i < 60; i++) { const k = tag(i), m = new Date(k + 'T00:00:00').getTime();
@@ -13,7 +13,7 @@ function daten() {
     if (i % 7 === 2) { runs['r' + i] = { d: k, m: 5000 + i * 10, s: 1650 + i, hr: 150, a: 'z2', h: 'H-' + i, dv: 2, dr: 3, sl: 1.1, bk: 240, vo: 8.4, pw: 260, st: 4800 }; }
     if (i % 4 === 1) { log[k] = { e1: [[70, 8], [70, 7]] }; meta[k] = { dur: 3000, plan: 'p1' }; } }
   return { S: { routines: [], running: null }, LY: {}, W: { entries: {} }, T: { runs, kp, vo, rp: 54 }, E: { geb: '2001-03-15', sex: 'm' },
-    K: { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 2 }] } }, log, meta, live: null },
+    K: { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 2 }] }, p2: { n: 'Unterkörper', items: [{ id: 'e1', sets: 2 }] } }, log, meta, live: null },
     MF: { fixed: { f1: { name: 'Gehalt', amount: 180000, kind: 'in', every: 1, from: tag(0).slice(0, 7), to: null } }, budgets: {} }, MY: { [tag(0).slice(0, 4)]: { tx: { t1: { d: tag(0), a: 1200, k: 'out', c: 'essen', n: 'Rewe' } } } } };
 }
 const kurz = page => page.waitForTimeout(200);
@@ -75,7 +75,26 @@ lauf(async () => {
     await page.click('#v-gewicht .nw[data-v="nv"]'); await kurz(page);
     const pk = await page.evaluate(() => { const s = [...document.querySelectorAll('#ng-body svg.nk')].pop(), c = s.querySelector('.nk-p'), k = s.closest('.card').getBoundingClientRect(), r = c.getBoundingClientRect(); return Math.round((k.right - r.right) * 10) / 10; });
     p.ok('Nacht, letzte 30 Tage: Punkt der letzten Nacht in der Karte' + B, pk >= 2, String(pk));
+    /* 6b. v300 (sein Bild 15.12.): Der Hinweis „Dein Bereich …“ steht mit Abstand unter dem Kasten der Kurve (vorher 0 px); Gegenfall: Die Überschrift darüber behält ihren Abstand */
+    const hw = await page.evaluate(() => { const n = [...document.querySelectorAll('#ng-body .note')].pop(), c = n.previousElementSibling, h = c.previousElementSibling, r = e => e.getBoundingClientRect();
+      return [c.classList.contains('card') ? Math.round(r(n).top - r(c).bottom) : -1, Math.round(r(c).top - r(h).bottom)]; });
+    p.ok('Nacht, letzte 30 Tage: Hinweis mit Abstand unter dem Kasten, Überschrift darüber wie bisher' + B, hw[0] >= 8 && hw[1] >= 6 && hw[1] <= 12, hw.join(' / '));
+    /* 6b2. v300: Solange die Kurve lädt, steht „Kurve wird geladen …“ mit Abstand über den Kacheln (vorher 2 px) */
+    const kl = await page.evaluate(() => { const n = [...document.querySelectorAll('#ng-body .note')].find(e => /geladen/.test(e.textContent)), f = n && n.nextElementSibling; return n && f ? Math.round(f.getBoundingClientRect().top - n.getBoundingClientRect().bottom) : -1; });
+    p.ok('Nacht, Kurve lädt: Hinweis mit Abstand über den Kacheln' + B, kl >= 8, String(kl));
     await zu(page);
+    /* 6c. v300 (sein Wort 15.12.): Die Erholung steht auf der Schlaf-Seite wieder im eigenen Kasten (v281 bis v299 ohne), mit Abstand zur großen Zahl darunter */
+    const ek = await page.evaluate(() => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .n-hero'); if (!e || !h) return null; const c = getComputedStyle(e);
+      return [c.boxShadow !== 'none' && !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor), parseFloat(c.paddingLeft) >= 14, Math.round(h.getBoundingClientRect().top - e.getBoundingClientRect().bottom) >= 12]; });
+    p.ok('Schlaf: Erholung im eigenen Kasten mit Abstand nach unten' + B, !!ek && ek.every(Boolean), JSON.stringify(ek));
+    /* 6d. v300: Gym, die Zeile „Zuletzt …“ steht mit Abstand unter dem Startknopf (vorher 6 px) */
+    await bereich(page, 'training'); await kurz(page);
+    const sub = await page.evaluate(() => (document.querySelector('#v-training .subtabs [aria-pressed="true"]') || {}).dataset.v);
+    await page.click('#v-training .subtabs [data-v="kraft"]'); await kurz(page);
+    const kz = await page.evaluate(() => { const b = document.querySelector('#v-training .k-los'), z = document.querySelector('#v-training .k-zul'); return b && z ? Math.round(z.getBoundingClientRect().top - b.getBoundingClientRect().bottom) : -1; });
+    p.ok('Gym: „Zuletzt …“ mit Abstand unter dem Startknopf' + B, kz >= 9, String(kz));
+    if (sub && sub !== 'kraft') { await page.click('#v-training .subtabs [data-v="' + sub + '"]'); await kurz(page); }
+    await bereich(page, 'gewicht'); await kurz(page);
 
     /* 7. Finanzen → Ausgabe → neue Kategorie: das Feld in der Textschrift, der Platzhalter passt hinein */
     await bereich(page, 'haushalt'); await kurz(page);

@@ -12,7 +12,7 @@ function voll() {
     const a = m.getTime() - 36e5 * (0.5 + (i % 4) * 0.25), b = m.getTime() + 36e5 * (6.5 + (i % 5) * 0.3);
     const sl = Math.round((b - a) / 6e4) - 22 - (i % 6) * 3;
     const pt = 55 + (i * 7) % 40, pr = 80 + (i * 5) % 45, pw = 14 + (i * 3) % 25, pk = Math.max(60, sl - pt - pr);
-    kp[k] = { sl, na: a, nb: b, nv: 46 + (i * 3) % 14 + (i ? 0 : -9), nh: 50 + i % 5, no: 95.5 + (i % 4) * 0.4, nr: 13.5 + (i % 4) * 0.3, nt: 34.4 + (i % 3) * 0.15 + (i ? 0 : 0.6),
+    kp[k] = { sl, na: a, nb: b, nv: 46 + (i * 3) % 14 + (i ? 0 : -9), nh: 50 + i % 5, nq: 46 + i % 5, no: 95.5 + (i % 4) * 0.4, nr: 13.5 + (i % 4) * 0.3, nt: 34.4 + (i % 3) * 0.15 + (i ? 0 : 0.6),
       pw, pr, pk, pt, rp: 52 + (i * 2) % 6, hv: 50 + i % 9, sc: 6500 + (i * 613) % 7000, ex: 20 + (i * 11) % 60, wz: 1 + i % 4, lt: 25 + (i * 3) % 30 };
     if (i % 6 === 0) vo[k] = Math.round((47.5 - i * 0.012 + Math.sin(i) * 0.4) * 10) / 10;
   }

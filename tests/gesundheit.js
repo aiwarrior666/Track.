@@ -407,13 +407,18 @@ lauf(async () => {
     const stueck = src.slice(src.indexOf('const ER = ['), src.indexOf('function erTag('));
     const pk = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
     const slMin = src.slice(src.indexOf('const slMin = '), src.indexOf('\n', src.indexOf('const slMin = ')));   // v291: Schlaf der Erholung = geschlafene Zeit der Nacht
-    const rech = new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', slMin + '\n' + stueck + '; return { erTeile, erProz, erStufe };')(
+    const rech = new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', slMin + '\n' + stueck + '; return { erTeile, erProz, erStufe, ER_K };')(
       { kp }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)));
-    const tage = Object.keys(kp).filter(d => d >= '2026-11-19').sort(), K0 = { a: 0.2, b: 1.2 };
+    const tage = Object.keys(kp).filter(d => d >= '2026-11-19').sort(), K0 = rech.ER_K;   // v300: die Skala aus dem Script (bis v299 fest 0,2/1,2)
     const passend = {}; tage.forEach(d => { passend[d] = rech.erProz(rech.erTeile(d).z, K0); });
     const heute = rech.erTeile(TK), soll = rech.erProz(heute.z, K0);
     p.ok('Rechnung: letzte Nacht (HRV tief, Puls hoch) ist wenig erholt, eine ruhige Nacht davor nicht', soll < 34 && passend['2026-12-08'] >= 34, soll + ' / ' + passend['2026-12-08']);
     p.ok('Rechnung: ohne 14 Nächte HRV davor keine Erholung', rech.erTeile('2026-11-10').z == null);
+    /* v300 (sein Wort 15.12. zu einer sehr niedrigen Zahl nach über 7 Stunden Schlaf; „repräsentative Erholungszahl“): flachere Skala. Erhalten bleibt: der eigene Schnitt = 58 %,
+       die Reihenfolge der Nächte (besser bleibt besser), die Grenzen 67 und 34. Gegenfall: Z = 0 gibt vorher wie nachher 58. */
+    gleich('v300, Skala: Schnitt 58 %, alle Teile 1,5 schlechter rund 25 % (bis v299: 5), 3 schlechter 5 %, 1 besser 79 % (bis v299: 92)', [0, -1.5, -3, 1].map(z => rech.erProz(z, rech.ER_K)), [58, 24, 5, 79]);
+    p.ok('v300: die Reihenfolge der Nächte bleibt (höheres Z, höhere oder gleiche Zahl)', tage.every((d, i) => tage.every(e => rech.erTeile(d).z <= rech.erTeile(e).z || passend[d] >= passend[e])));
+    gleich('v300, Stufen: sehr gut ab 85, gut ab 67, mäßig ab 34', [84, 85, 67, 66, 34, 33].map(rech.erStufe), [2, 3, 2, 1, 1, 0]);
 
     /* v255 (sein Wort 10.12.: „nur Apple-Watch-Daten nehmen“): kein Abgleich mit Whoop mehr, die Karte steht, sobald 14 Nächte HRV davor da sind */
     const d1 = daten(kp); d1.T.wr = { [TK]: 64, '2026-12-01': 150, kaputt: 50 };

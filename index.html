@@ -592,8 +592,9 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
    mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Farben der Stufen seit v273 unten */
 .er{--e1:var(--pf-sport);--e2:var(--pf-sport2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;margin:0 0 8px;padding:16px;border:0;border-radius:24px;background:var(--surface);box-shadow:var(--rand-a);color:inherit;font:inherit;text-align:left;transition:transform .25s var(--feder)}
 .er:active{transform:scale(.98)}
-/* Auf der Schlaf-Seite ohne Karte direkt auf dem Hintergrund wie das Alter (v281, seine Wahl C 12.12. aus A großer Ring aus Licht, B Ring aus Lichtpunkten, C wie bisher ohne Karte) */
-#v-gewicht .er{background:none;box-shadow:none;padding:6px 4px 10px}
+/* Auf der Schlaf-Seite wieder im eigenen Kasten (v300, sein Wort 15.12.: „dem Erholungszeug wieder einen eigenen Kasten geben“); v281 bis v299 ohne Karte direkt auf dem Hintergrund
+   (seine Wahl C vom 12.12.). Etwas mehr Luft nach unten: Darunter steht die große Zahl „Geschlafen“ ohne Kasten. */
+#v-gewicht .er{margin-bottom:12px}
 /* v273 (seine Wahl A 12.12.): vier Stufen in klaren Einzelfarben statt Verlauf (seit v277 Rot und Grün aus --rot und --good wie überall; Orange und sein Indigo fest), das Wort oben rechts in der Farbe (zur Schrift hin gemischt, damit es hell lesbar bleibt) */
 .er-s0{--e1:var(--rot);--e2:var(--rot)} .er-s1{--e1:#FF9F0A;--e2:#FF9F0A} .er-s2{--e1:var(--good);--e2:var(--good)} .er-s3{--e1:#6366F1;--e2:#6366F1}
 .er .er-k span:last-child{color:color-mix(in srgb,var(--e1) 82%,var(--ink));font-weight:600}
@@ -637,7 +638,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Kurven der Nacht und der Nächte: wie die übrigen Graphen (.card.chart, .g-trend mit #g-schein, .g-area), die Farbe trägt die Linie */
 .nk-card{padding-top:12px;padding-bottom:6px}
 .nk-card + .figs{margin-top:8px}
-#ng-body .figs + .note{margin-top:8px}
+#ng-body .figs + .note,#ng-body .card + .note,#ng-body .note + .figs{margin-top:10px}   /* v300 (sein Bild 15.12.): Der Hinweis unter der Kurve „Letzte 30 Tage“ klebte ohne Abstand am Kasten, „Kurve wird geladen …“ über den Kacheln */
 #al-body .figs + .note,#al-body .note + .note{margin-top:8px}   /* v287: Text klebte an den Kacheln, Absätze ohne Abstand */
 .nk-bd{stroke-width:.75;opacity:.6;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
 circle.nk-p{fill:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
@@ -709,7 +710,7 @@ button.sl-v:active,button.slz:active{opacity:.55}
 #sl-body .sl-hero + .card{margin-top:12px}   /* v287: Graph klebte an der großen Zahl (wie v285 in den Finanzen) */
 /* Seiten anpassen (v257): Blöcke, Wackeln, „–“ zum Ausblenden, Leiste mit „Fertig“ */
 .blk.wrap{display:contents}
-.k-zul{margin:-6px 0 2px;text-align:center;font-size:12px;color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}
+.k-zul{margin:-2px 0 2px;text-align:center;font-size:12px;color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}
 .blk[hidden]{display:none!important}
 .blk{-webkit-touch-callout:none}
 body.bearb .view .blk{-webkit-user-select:none;user-select:none;position:relative;overflow:visible!important}
@@ -807,6 +808,7 @@ span.fa-t{cursor:default}
 .wp-erg .note{margin:6px 0 0}
 .wp-x{width:100%;font-size:16px}
 #fa-body>.primary{width:100%;margin:18px 0 6px}
+#fa-body .fa-l + .entries{margin-top:10px}   /* v300: „Ganze Woche“ stand 6 px unter der Liste, sonst liegen zwischen zwei Kästen 10 */
 .reminds{display:grid;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
 .reminds .remind{min-height:44px;padding:8px 16px;border-radius:0;background:none;box-shadow:none}
 .reminds .remind+.remind{border-top:.5px solid var(--line)}
@@ -2238,7 +2240,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v299</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v300</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9135,14 +9137,19 @@ sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); 
    in die gute Richtung gedreht; Atemfrequenz und Schlaf zählen nach oben höchstens 1 (mehr Schlaf als sonst oder ruhiger Atem ist kein Grund für 100 %). Ohne HRV oder mit
    weniger als 14 Nächten HRV davor keine Erholung. Gesamt Z = gewichteter Schnitt der vorhandenen Teile, Prozent = Φ(a + b·Z) (Normalverteilung).
    Seit v255 nur Apple-Watch-Daten (sein Wort 10.12.: „nur Apple-Watch-Daten nehmen und damit rechnen; brauchst du Whoop dann?“): kein Abgleich mit Whoop mehr, die Karte steht
-   auf Heute, sobald 14 Nächte HRV davor da sind. Skala fest (ER_A, ER_B): der eigene Schnitt = 58 %, eine Standardabweichung darüber rund 90 %, darunter rund 16 %. Das folgt dem,
+   auf Heute, sobald 14 Nächte HRV davor da sind. Skala fest (ER_A, ER_B): der eigene Schnitt = 58 %. Das folgt dem,
    was Sportwissenschaft und Apps (Plews, AIS, HRV4Training, Oura) nahelegen: ln RMSSD gegen den eigenen Normalbereich, Ruhepuls und Schlaf als Zusatz. Eingetragene Whoop-Zahlen (T.wr) bleiben gespeichert. */
 const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s Mindestbreite, r Richtung, o Obergrenze von z, f Farbe
   { k: 'hrv', n: 'HRV', w: 0.55, s: 0.05, r: 1, o: 3, f: 'uni' },
   { k: 'nq', n: 'Ruhepuls', w: 0.2, s: 1.5, r: -1, o: 3, f: 'todo' },   // v298: der Ruhewert der Nacht (nRuhe), bis v297 nh (Schnitt der ganzen Nacht)
   { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 1, f: 'sport' },
   { k: 'sl', n: 'Schlaf', w: 0.15, s: 30, r: 1, o: 1, f: 'eig' }];
-const ER_A = 0.2, ER_B = 1.2, ER_K = { a: ER_A, b: ER_B };   // ohne Abgleich (v255): Schnitt der eigenen Nächte = 58 %
+/* Skala (v300, sein Wort 15.12. zu einer sehr niedrigen Zahl nach einer Nacht mit über 7 Stunden Schlaf: so eine Zahl „wäre, wenn ich so gut wie gar nicht geschlafen hätte,
+   mit ganz schlimmen Werten … eine repräsentative Erholungszahl“). Bis v299 ER_B = 1.2: Z streut um knapp 1, damit war die Zahl fast genau der Rang unter den eigenen Nächten
+   (5 % = schlechter als 95 von 100 Nächten), keine Note: Etwa jede zehnte Nacht lag unter 10 %. Jetzt ER_B = 0.6: der eigene Schnitt bleibt 58 %, die Zahl streut wie bei Whoop um
+   rund 20 Punkte; alle Teile 1,5 Standardabweichungen schlechter als sonst ≈ 25 %, 3 schlechter (krank, kaum geschlafen) ≈ 5 %, 1 besser ≈ 79 %. An seinen Nächten nachgerechnet
+   (Zahlen nicht im Repo). */
+const ER_A = 0.2, ER_B = 0.6, ER_K = { a: ER_A, b: ER_B };   // ohne Abgleich (v255): Schnitt der eigenen Nächte = 58 %
 /* Schlaf (v291): die geschlafene Zeit im Hauptschlaf wie die große Zahl der Nacht (slMin). Bis v290 sl (alle Schlafzeiten des Tages samt Mittagsschlaf): Auf derselben Seite standen
    zwei Zahlen für denselben Schlaf, und ein Mittagsschlaf hob die Erholung des Morgens nachträglich. Tage ohne Nacht (nur sl) zählen wie bisher mit sl. */
 const erRoh = (d, k) => { const x = T.kp[d]; if (!x) return null; const v = k === 'sl' ? (x.na ? slMin(x) : x.sl || null) : x[k]; return typeof v === 'number' && v > 0 ? v : null; };
@@ -9164,9 +9171,9 @@ function erTeile(tag) {
 /* Normalverteilung (Φ, Näherung nach Abramowitz und Stegun 7.1.26, Fehler unter 1e-6) und ihre Umkehrung durch Halbieren */
 function erPhi(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x / 2); return x >= 0 ? (1 + y) / 2 : (1 - y) / 2; }
 const erProz = (z, k) => clamp(Math.round(100 * erPhi(k.a + k.b * z)), 1, 99);
-/* Stufen (v273, sein Wort 12.12.: „drei Farben gut, mittel, schlecht und noch eine für sehr gut oder außerordentlich, unser Indigoblau“): ab 90 % sehr gut
-   (rund eine Standardabweichung über dem eigenen Schnitt, siehe ER_A/ER_B), ab 67 gut, ab 34 mittel, darunter wenig */
-const erStufe = p => p >= 90 ? 3 : p >= 67 ? 2 : p >= 34 ? 1 : 0, ER_WORT = ['wenig erholt', 'mäßig erholt', 'gut erholt', 'sehr gut erholt'];
+/* Stufen (v273, sein Wort 12.12.: „drei Farben gut, mittel, schlecht und noch eine für sehr gut oder außerordentlich, unser Indigoblau“): ab 85 % sehr gut
+   (seit v300 mit der flacheren Skala; mit 90 käme die Stufe so gut wie nie, 85 heißt Z ab rund 1,4: außerordentlich, alle paar Wochen), ab 67 gut, ab 34 mittel, darunter wenig */
+const erStufe = p => p >= 85 ? 3 : p >= 67 ? 2 : p >= 34 ? 1 : 0, ER_WORT = ['wenig erholt', 'mäßig erholt', 'gut erholt', 'sehr gut erholt'];
 function erTag(tag) {
   if (!istAn('gewicht')) return null;
   const t = erTeile(tag); if (!t || t.z == null) return null;

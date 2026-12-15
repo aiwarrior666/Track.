@@ -1,7 +1,7 @@
 // Darstellungs-Durchgang (kein Test, v287): findet alle Zustände (Seiten, Unterseiten, Blätter) durch Antippen, fotografiert und misst sie (audit.js).
 // Alles entsteht im Ordner AUS (Umgebungsvariable, sonst der Arbeitsordner): nie ins Repo, Bilder gehören in den Arbeitsordner der Sitzung.
 // AUS=<ordner> node tests/pruefen/lauf.js finden 5 <bereich>            → zustaende-<bereich>.json (je Bereich einen Lauf gleichzeitig starten: heute, routinen, gewicht, haushalt, training; „… leer“ als dritte Angabe für die leere App)
-// AUS=<ordner> node tests/pruefen/lauf.js messen <hell 0|1> <breite> <zustaende.json>  → bilder/<cfg>/… und funde-<cfg>.json; VAR=lang (lange Namen), KURVE=1 (Kurven der Nacht)
+// AUS=<ordner> node tests/pruefen/lauf.js messen <hell 0|1> <breite> <zustaende.json>  → bilder/<cfg>/… und funde-<cfg>.json; VAR=lang (lange Namen), KURVE=1 (Kurven der Nacht), ENG=4 (Abstände an Kästen 4 px strenger messen)
 // node tests/pruefen/bericht.js <funde.json> [typ]  → Funde gruppiert. Erfahrungen: BEREICHE.md, „Testen“.
 const fs = require('fs'), path = require('path');
 const { oeffnen } = require('../lib');
@@ -75,7 +75,7 @@ async function aufnehmen(page, dir, nr, merk) {
   const funde = [];
   await page.waitForTimeout(120);
   await page.screenshot({ path: path.join(dir, nr + '-a.png') });
-  const f0 = await page.evaluate('(' + audit.toString() + ')(' + JSON.stringify({ verdeckt: !info.length }) + ')');
+  const f0 = await page.evaluate('(' + audit.toString() + ')(' + JSON.stringify({ verdeckt: !info.length, eng: +process.env.ENG || 0 }) + ')');
   f0.forEach(f => { f.pos = 'oben'; funde.push(f); });
   if (info.length) {
     const sc = info[0], schritte = Math.min(4, Math.ceil((sc.h - sc.c) / (sc.c * 0.85)));
@@ -83,7 +83,7 @@ async function aufnehmen(page, dir, nr, merk) {
       await page.evaluate(([i, n]) => { const e = document.querySelector('[data-pruef-sc="0"]'); e.scrollTop = i === n ? e.scrollHeight : Math.round((e.scrollHeight - e.clientHeight) * i / n); document.querySelectorAll('[data-pruef-sc]').forEach((x, j) => { if (j && i === n) x.scrollTop = x.scrollHeight; }); }, [i, schritte]);
       await page.waitForTimeout(160);
       await page.screenshot({ path: path.join(dir, nr + '-' + 'bcde'[i - 1] + '.png') });
-      const f = await page.evaluate('(' + audit.toString() + ')(' + JSON.stringify({ verdeckt: i === schritte }) + ')');
+      const f = await page.evaluate('(' + audit.toString() + ')(' + JSON.stringify({ verdeckt: i === schritte, eng: +process.env.ENG || 0 }) + ')');
       f.forEach(x => { x.pos = i === schritte ? 'unten' : 'mitte' + i; funde.push(x); });
     }
   }
