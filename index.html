@@ -2238,7 +2238,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v298</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v299</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2534,8 +2534,9 @@ function loadLocal() {
 /* Scheitert das Speichern (Speicher voll), sagt es ein Hinweis (v166): Sonst stünde der Eintrag da und wäre nach dem nächsten Start weg. Die Sicherung von selbst geht trotzdem hinaus.
    Der Hinweis kommt erst nach dem Tipp: Schließt der gerade ein Blatt, läge er sonst im Blatt und ginge mit ihm weg. */
 /* still: Abgeleitetes (Verlauf je Woche) wird gespeichert, ohne als Änderung für die Sicherung zu zählen; es geht mit der nächsten echten Änderung mit */
-let still = false;
-function saveLocal() { let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; } toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
+/* leise (v299): Die App speichert von selbst etwas Abgeleitetes (Ruhepuls der Nacht, nqAntwort), während ein Hinweis steht: „Gelöscht · Rückgängig“ bleibt dann stehen */
+let still = false, leise = false;
+function saveLocal() { let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; } if (!leise) toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
 
 /* Routinen (v1 bis v74) zeigt die App seit v75 nicht mehr (Wunsch des Nutzers). S und LY werden nur noch geladen, gespeichert und gesichert,
    damit nichts verloren geht; ein Timer, der beim Umstieg lief, endet dabei. */
@@ -8627,9 +8628,10 @@ function nHolen(tag) {
 const NQ_MIN = 20;
 function nRuhe(hr, a, b) {
   const s = (hr || []).filter(q => q[0] >= a && q[0] <= b).map(q => q[1]).sort((x, y) => x - y);
-  return s.length >= NQ_MIN ? Math.round(s[Math.ceil(s.length / 10) - 1] * 10) / 10 : null;   // length / 10 statt 0.1 * length: 0.1 * 30 ist als Kommazahl knapp über 3
+  const r = s.length >= NQ_MIN ? Math.round(s[Math.ceil(s.length / 10) - 1] * 10) / 10 : null;   // length / 10 statt 0.1 * length: 0.1 * 30 ist als Kommazahl knapp über 3
+  return r != null && r >= 25 && r <= 150 ? r : null;   // dieselben Grenzen wie normT, sonst stünde der Wert nur bis zum nächsten Laden da
 }
-const nqZeig = () => { renderWeight(); if (!$('#v-heute').hidden && hMode === 'day') renderHome(); if (ngdlg.open) paintNacht(); };
+const nqZeig = () => { if (gSub === 'nacht' && !$('#v-gewicht').hidden) renderWeight(); if (ngdlg.open) paintNacht(); };   // nur die Seite der Nacht zeigt Ruhepuls und Erholung (Heute seit v271 nicht mehr)
 /* Die Antwort der iPhone-App trägt die Pulsmessungen einer Nacht: Ruhewert rechnen und speichern. veraltet: Die Nacht hat sich geändert, während die Antwort unterwegs war;
    der Wert gilt dann der alten Spanne und bleibt als alt markiert (nqx), bis die neue Antwort da ist. Ohne Pulsmessungen in der Antwort (iPhone gesperrt) bleibt alles, wie es ist. */
 function nqAntwort(tag, hr, veraltet) {
@@ -8638,21 +8640,28 @@ function nqAntwort(tag, hr, veraltet) {
   if (r !== alt) p.nq = r;
   if (veraltet) { if (r != null && !x.nqx) p.nqx = 1; } else if (x.nqx) p.nqx = null;
   if (!Object.keys(p).length) return;
-  tdoc.patch({ kp: { [tag]: p } }); nqNeu = true;
+  /* v299: Steht gerade „Gelöscht · Rückgängig“, bleibt der Hinweis (leise). Der gemerkte Stand davor und danach bekommt den Ruhewert auch: So geht Rückgängig weiter
+     (es prüft, dass seither nichts anderes gespeichert wurde) und nimmt den Ruhewert nicht zurück */
+  let passt = false; try { passt = !!undo && localStorage.getItem(LS) === undo.after; } catch (e) {}
+  leise = true; try { tdoc.patch({ kp: { [tag]: p } }); } finally { leise = false; }
+  if (undo) { try { if (passt) { const o = JSON.parse(undo.before), y = o.T && o.T.kp && o.T.kp[tag]; if (y) { for (const k in p) { if (p[k] == null) delete y[k]; else y[k] = p[k]; } undo.before = JSON.stringify(o); } undo.after = localStorage.getItem(LS); } } catch (e) {} }
+  nqNeu = true;
   if (tag === nTag || tag === todayKey()) { nqNeu = false; nqZeig(); }   // die Nacht, die zu sehen ist, und die von heute (Erholung) gleich; die übrigen am Ende der Runde
 }
 /* Nachholen: alle Nächte mit Puls, aber ohne Ruhewert oder mit einem alten, eine nach der anderen von der neuesten her. Ohne Grenze nach hinten: Bereich und Erholung einer
    älteren Nacht (Rückblick, Spalte erholung_prozent auf dem Server) brauchen die Ruhewerte der Nächte vor ihr, sonst fiele dort der Teil Ruhepuls weg.
-   Je Nacht höchstens zwei Versuche je Start der App (NQV; eine Änderung an der Nacht setzt sie zurück). Kommt eine Antwort leer (iPhone gesperrt), hält die Runde an;
-   healthForm stößt sie beim nächsten Mal wieder an. Kurven, die nur dafür geholt wurden (NQH), bleiben nicht im Speicher, außer für die letzten drei Nächte und die gezeigte:
+   Je Nacht höchstens zwei Abfragen ohne Antwort je Start der App (NQV; eine Änderung an der Nacht setzt sie zurück); eine Antwort mit Messungen erledigt die Nacht für diesen
+   Start, auch wenn sie zu wenige für einen Ruhewert trägt (v299, Prüf-Agent: sonst zweimal hintereinander gefragt). Kommt eine Antwort leer (iPhone gesperrt), hält die Runde an,
+   der Versuch zählt nicht, und die Nacht ruht 10 Minuten (NQL): So verbraucht ein gesperrtes iPhone keine Versuche, und eine Nacht, zu der Health nichts mehr hat, hält die
+   älteren nicht auf. healthForm stößt die Runde beim nächsten Mal wieder an. Kurven, die nur dafür geholt wurden (NQH), bleiben nicht im Speicher, außer für die letzten drei Nächte und die gezeigte:
    Sonst ginge für jede ein Dokument track-nacht-… an den Server. */
-const NQV = {}, NQH = {};
+const NQV = {}, NQH = {}, NQL = {};
 let nqLauf = '', nqSeit = 0, nqNeu = false;
 const nqEnde = () => { if (nqNeu) { nqNeu = false; nqZeig(); } };
 function nqWeiter() {
   const jetzt = Date.now(); if (!HUELLE || (nqLauf && jetzt - nqSeit < 3e4)) return;
   nqLauf = '';
-  const l = nNaechte().filter(d => { const x = T.kp[d]; return typeof x.nh === 'number' && (typeof x.nq !== 'number' || x.nqx) && (NQV[d] || 0) < 2; }).reverse();
+  const l = nNaechte().filter(d => { const x = T.kp[d]; return typeof x.nh === 'number' && (typeof x.nq !== 'number' || x.nqx) && (NQV[d] || 0) < 2 && !(NQL[d] > jetzt); }).reverse();
   for (const d of l) {
     const k = NK[d];
     if (k !== 'lädt') { if (!nHolen(d)) continue; if (!k) NQH[d] = 1; }   // lädt: schon unterwegs (die Seite der Nacht hat gefragt), auf diese Antwort warten
@@ -8673,9 +8682,9 @@ function stopsFarbe(stops, o) {
   const a = stops[i], b = stops[Math.min(i + 1, stops.length - 1)], t = b[0] > a[0] ? clamp((o - a[0]) / (b[0] - a[0]), 0, 1) : 0;
   return t <= 0.01 ? a[1] : t >= 0.99 ? b[1] : 'color-mix(in srgb,' + a[1] + ' ' + Math.round((1 - t) * 100) + '%,' + b[1] + ')';
 }
-function nSVG(pts, band, aus, w, achse, hl, dom, offen) {   // offen (v256): feste Achse ohne Linie bis an die Ränder (Verlauf über 30 Tage)
+function nSVG(pts, band, aus, w, achse, hl, dom, offen, linien) {   // linien (v299): gestrichelter Bereich, wenn er ein anderer ist als der, nach dem sich die Farbe richtet (band)   // offen (v256): feste Achse ohne Linie bis an die Ränder (Verlauf über 30 Tage)
   const VW = 360, VH = 168, L = 30, R = G_RAND, T = 12, B = 24, f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)', farbe3 = 'var(--pf-' + w.f + '3)';
-  const ys = pts.map(q => q[1]).concat(band || []);
+  const li = linien === undefined ? band : linien, ys = pts.map(q => q[1]).concat(band || [], li || []);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
   const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find(q => q >= (hi - lo) / 3) || 100;
@@ -8696,7 +8705,7 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen) {   // offen (v256): fes
     '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.2"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
   for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   /* v245, seine Wahl B 9.12.: der eigene Bereich als zwei feine gestrichelte Linien in der Farbe des Werts statt einer Fläche */
-  if (band) [band[0], band[1]].forEach(v => { g += '<line class="nk-bd" style="stroke:' + farbe + '" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>'; });
+  if (li) [li[0], li[1]].forEach(v => { g += '<line class="nk-bd" style="stroke:' + farbe + '" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>'; });
   /* hl: eine Stelle (Verlauf: die gewählte Nacht) oder eine Liste (v292, Nacht: tiefster und höchster Puls, seine Wahl A 14.12.: zwei gleiche Ringe). Bei einer Liste zeigt ein Tipp
      daneben den markierten Punkt wie bei einem Ausreißer */
   const hls = (Array.isArray(hl) ? hl : [hl]).filter(i => i != null && i >= 0), amEnde = !Array.isArray(hl) && hl === xy.length - 1 && offen;
@@ -8764,16 +8773,17 @@ function paintNacht() {
       };
       const hl = tf ? stelle(tf, -1) : -1, hh = th && (th.t !== tf.t || th.v !== tf.v) ? stelle(th, hl) : -1;
       const aus = nAus(w, p).filter(i => i !== hl && i !== hh);
-      /* v298: Die Kurve des Pulses liegt um den Schnitt der Nacht, nicht um den Ruhewert: Ihr Bereich (Farbe und gestrichelte Linien) kommt deshalb weiter aus den Schnitten (nh) */
+      /* v298: Die Kurve des Pulses liegt um den Schnitt der Nacht, nicht um den Ruhewert: Ihre Farbe richtet sich deshalb weiter nach dem Bereich der Schnitte (nh).
+         v299 (Prüf-Agent): Die gestrichelten Linien sind der Bereich der Ruhewerte, den der Text darunter nennt; bis v298 zeigten sie den der Schnitte, und der Text passte nicht dazu */
       const bk = puls ? nBasis('nh', tag) : b;
       const mn = tf ? fig(nZahl(w, tf.v), w.u, 'Tiefster · ' + nUhr(tf.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Min');
       const mx = th ? fig(nZahl(w, th.v), w.u, 'Höchster · ' + nUhr(th.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.max(a, y), -Infinity)), w.u, 'Max');
-      h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), bk.m != null ? [bk.lo, bk.hi] : null, aus, w, nAchse(x.na, x.nb), puls ? [hl, hh] : -1, [x.na, x.nb]) + '</div>' +
+      h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), bk.m != null ? [bk.lo, bk.hi] : null, aus, w, nAchse(x.na, x.nb), puls ? [hl, hh] : -1, [x.na, x.nb], false, puls ? (b.m != null ? [b.lo, b.hi] : null) : undefined) + '</div>' +
         /* v298 (seine Wahl B 15.12.): beim Puls vier Kacheln in zwei Reihen: Ruhe (nq) und der Schnitt der ganzen Nacht (nh), darunter Tiefster und Höchster */
         (puls && typeof x.nh === 'number' ? '<div class="figs vier">' + fig(z[0], z[1], 'Ruhe') + fig(nZahl(w, x.nh), w.u, 'Ø Nacht') : '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : puls ? 'Ruhe' : 'Ø Nacht')) + mn + mx + '</div>' +
         '';   // v245: ohne Erklärtext; ein Tipp auf einen roten Punkt zeigt Uhrzeit und Wert
     } else h += '<p class="note">' + (!HUELLE ? 'Die Kurve der Nacht kommt aus Health, in der iPhone-App.' : k === 'lädt' ? 'Kurve wird geladen …' : 'Für diese Nacht hat Health keine einzelnen Messungen.') + '</p>' +
-      '<div class="figs">' + fig(z[0], z[1], w.k === 'nq' ? 'Ruhe' : 'Ø Nacht') + (w.k === 'nq' && typeof x.nh === 'number' ? fig(nZahl(w, x.nh), w.u, 'Ø Nacht') : '') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
+      '<div class="figs">' + fig(z[0], z[1], w.k === 'nq' ? 'Ruhe' : 'Ø Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
   } else h += '<div class="figs">' + fig(z[0], z[1], b.m != null ? 'zum Schnitt' : 'diese Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
   /* Verlauf der letzten 30 Tage bis zu dieser Nacht (v256, sein Wort 10.12.: „in der Statistik wenn möglich immer letzte 30 Tage“): feste Achse über 30 Tage, auch wenn erst wenige Nächte da sind; mit dem Bereich dieser Nacht */
   const dn = d => Math.round(parseKey(d) / 864e5), ab = keyOf(addDays(parseKey(tag), -29)), l = nNaechte().filter(d => d <= tag && d >= ab && typeof T.kp[d][w.k] === 'number');
@@ -8792,28 +8802,31 @@ function openNacht(k) {
 /* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr, hz (HRV als RMSSD, iOS 27) } je als [[ms, Wert]], höchstens 12000 (Puls der Series 12 alle 5 Sekunden, HRV alle 5 Minuten), ph Schlafphasen; Unsinniges fällt weg */
 function nachtKurve(o) {
   if (!o || !isKey(o.tag)) return;
-  const leer = nachtKurve1(o);
+  const art = nachtKurve1(o);   // 0 Antwort mit Inhalt, 1 leer, 2 zur alten Spanne (die Nacht hat sich unterwegs geändert)
   if (NQH[o.tag]) { delete NQH[o.tag]; if (o.tag !== nTag && o.tag < keyOf(addDays(parseKey(todayKey()), -2))) delete NK[o.tag]; }   // nur für den Ruhewert geholt
-  if (nqLauf === o.tag) { nqLauf = ''; if (leer) nqEnde(); else nqWeiter(); }
+  const lief = nqLauf === o.tag; if (lief) nqLauf = '';
+  if (art === 1) { if (lief) { NQV[o.tag] = Math.max(0, (NQV[o.tag] || 0) - 1); NQL[o.tag] = Date.now() + 6e5; nqEnde(); } return; }
+  if (art === 0) NQV[o.tag] = 2; else delete NQV[o.tag];   // zur alten Spanne: gleich noch einmal fragen dürfen
+  if (lief) nqWeiter();
 }
-function nachtKurve1(o) {   // meldet, ob die Antwort leer war
+function nachtKurve1(o) {   // meldet die Art der Antwort (siehe nachtKurve)
   const liste = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000);
   const ph = (Array.isArray(o.ph) ? o.ph : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && q[1] > q[0] && [0, 1, 2, 3].indexOf(q[2]) >= 0).slice(0, 2000);
-  const neu = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), hz: liste(o.hz), ph }, alt = NK[o.tag], leer = nLeer(neu);
-  nqAntwort(o.tag, neu.hr, !!(NKN[o.tag] || (alt && alt !== 'lädt' && alt.wieder === 1)));
+  const neu = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), hz: liste(o.hz), ph }, alt = NK[o.tag], veraltet = !!(NKN[o.tag] || (alt && alt !== 'lädt' && alt.wieder === 1)), art = nLeer(neu) ? 1 : veraltet ? 2 : 0;
+  nqAntwort(o.tag, neu.hr, veraltet);
   /* v291: Eine leere Antwort ersetzt keine Kurve, die schon da ist, und wird frühestens nach einer Minute noch einmal erfragt (nHolen) */
-  if (nLeer(neu)) { neu.wieder = Date.now() + 6e4; if (alt && alt !== 'lädt' && !nLeer(alt)) { alt.holt = 0; if (alt.wieder !== 1) alt.wieder = neu.wieder; return leer; } }
+  if (nLeer(neu)) { neu.wieder = Date.now() + 6e4; if (alt && alt !== 'lädt' && !nLeer(alt)) { alt.holt = 0; if (alt.wieder !== 1) alt.wieder = neu.wieder; return art; } }
   /* Kommt nur ein Teil (die Sperre fällt mitten in die Abfragen), bleibt je Kurve, was schon da war; fehlt etwas, das die Nacht nach ihren Werten haben muss, wird noch einmal gefragt */
   let halb = false;
   if (alt && alt !== 'lädt') ['hr', 'hv', 'o2', 'rr', 'hz', 'ph'].forEach(q => { if (!neu[q].length && (alt[q] || []).length) { neu[q] = alt[q]; if (q === 'hr' || q === 'ph') halb = true; } });
   if (!neu.wieder && (halb || nFehlt(o.tag, neu))) neu.wieder = Date.now() + 6e4;
   NK[o.tag] = neu;
   if (NKN[o.tag] || (alt && alt !== 'lädt' && alt.wieder === 1)) { delete NKN[o.tag]; neu.wieder = 1; }   // die Nacht hat sich geändert, während diese Antwort unterwegs war
-  if (o.tag !== nTag) return leer;
+  if (o.tag !== nTag) return art;
   if (ngdlg.open) paintNacht();
   if (sldlg.open) paintSchlaf();
   if (gSub === 'nacht' && !$('#v-gewicht').hidden) renderWeight();
-  return leer;
+  return art;
 }
 $('#ng-close').addEventListener('click', () => closeDlg(ngdlg));
 ngdlg.addEventListener('click', e => { if (e.target === ngdlg) closeDlg(ngdlg); });
