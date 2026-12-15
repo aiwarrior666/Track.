@@ -1,6 +1,6 @@
 # Track. – Prüfliste für jeden Review
 
-Gilt für jeden Review: den eigenen nach dem Bauen, `/code-review` und den frischen Prüf-Agenten. Punkt für Punkt gegen den Diff und die Funktionen, die er berührt, abhaken. Entstanden aus den Funden vom 4.12. (v214 bis v216), die ein Review direkt nach dem Bauen übersehen hatte, und aus der Prüfung durch Codex am 13./14.12. (v288: zehn Fehler, die 1.769 grüne Tests nicht zeigten).
+Gilt für jeden Review: den eigenen nach dem Bauen, `/code-review` und den frischen Prüf-Agenten. Punkt für Punkt gegen den Diff und die Funktionen, die er berührt, abhaken. Entstanden aus den Funden vom 4.12. (v214 bis v216), die ein Review direkt nach dem Bauen übersehen hatte, und aus der externen Prüfung am 13./14.12. (v288: zehn Fehler, die 1.769 grüne Tests nicht zeigten).
 
 ## Vor dem Eingriff (bei jeder Fehlerkorrektur und jeder Änderung an Daten)
 - Vom Alltagsschritt her: Was sieht er vor dem Tippen, was will er als Nächstes tun, woran erkennt er, dass es geklappt hat?
