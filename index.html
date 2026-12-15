@@ -2240,7 +2240,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v300</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v301</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9132,41 +9132,63 @@ $('#sl-close').addEventListener('click', () => closeDlg(sldlg));
 sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); });
 /* ---------- Gesundheit: Erholung ---------- */
 /* Erholung (v243, sein Wort 9.12.: „auf Heute“, aber „erst wenn ausgereift, mit Whoop verglichen“; Aussehen: seine Wahl B aus drei Varianten, Ring mit vier Teilen).
-   Rechnung nach dem, was Whoop über Recovery sagt (Formel und Gewichte veröffentlicht Whoop nicht): HRV als Hauptteil, dazu Ruhepuls, Atemfrequenz und Schlaf, je gegen die eigenen
-   letzten 30 Nächte (höchstens 60 Tage zurück). Je Teil z = Abstand vom eigenen Schnitt in Standardabweichungen (HRV logarithmisch, Mindestbreite s gegen Teilen durch fast null),
-   in die gute Richtung gedreht; Atemfrequenz und Schlaf zählen nach oben höchstens 1 (mehr Schlaf als sonst oder ruhiger Atem ist kein Grund für 100 %). Ohne HRV oder mit
-   weniger als 14 Nächten HRV davor keine Erholung. Gesamt Z = gewichteter Schnitt der vorhandenen Teile, Prozent = Φ(a + b·Z) (Normalverteilung).
-   Seit v255 nur Apple-Watch-Daten (sein Wort 10.12.: „nur Apple-Watch-Daten nehmen und damit rechnen; brauchst du Whoop dann?“): kein Abgleich mit Whoop mehr, die Karte steht
-   auf Heute, sobald 14 Nächte HRV davor da sind. Skala fest (ER_A, ER_B): der eigene Schnitt = 58 %. Das folgt dem,
-   was Sportwissenschaft und Apps (Plews, AIS, HRV4Training, Oura) nahelegen: ln RMSSD gegen den eigenen Normalbereich, Ruhepuls und Schlaf als Zusatz. Eingetragene Whoop-Zahlen (T.wr) bleiben gespeichert. */
-const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s Mindestbreite, r Richtung, o Obergrenze von z, f Farbe
-  { k: 'hrv', n: 'HRV', w: 0.55, s: 0.05, r: 1, o: 3, f: 'uni' },
-  { k: 'nq', n: 'Ruhepuls', w: 0.2, s: 1.5, r: -1, o: 3, f: 'todo' },   // v298: der Ruhewert der Nacht (nRuhe), bis v297 nh (Schnitt der ganzen Nacht)
-  { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 1, f: 'sport' },
+   Rechnung bis v300 nach dem, was Whoop über Recovery sagt (Formel und Gewichte veröffentlicht Whoop nicht): HRV als Hauptteil, dazu Ruhepuls, Atemfrequenz und Schlaf, je als
+   Abstand vom Schnitt der eigenen letzten 30 Nächte in Standardabweichungen; seit v301 wie im nächsten Absatz. Geblieben ist: je Teil z = Abstand vom eigenen Bereich in Breiten
+   (HRV logarithmisch, Mindestbreite s gegen Teilen durch fast null), in die gute Richtung gedreht; ohne HRV oder mit weniger als 14 Nächten HRV in den 60 Tagen davor keine
+   Erholung; Prozent = Φ(a + b·Z) (Normalverteilung), Skala fest (ER_A, ER_B): eine Nacht genau wie sonst = 58 %.
+   Seit v255 nur Apple-Watch-Daten (sein Wort 10.12.: „nur Apple-Watch-Daten nehmen und damit rechnen; brauchst du Whoop dann?“): kein Abgleich mit Whoop mehr.
+   Eingetragene Whoop-Zahlen (T.wr) bleiben gespeichert. Nichts von der Erholung wird gespeichert: Sie rechnet für jede Nacht frisch, auch für alte. */
+/* v301 (sein Wort 15.12.: „das beste und schlauste System, ohne dass man selbst was eingeben muss, was die Erholung wirklich möglichst genau widerspiegelt“). Nach dem Stand der
+   Forschung (Plews 2012/2013, Leitfaden des AIS, HRV4Training; Kritik an gemischten Punktzahlen: Doherty und Altini 2025) zählt, was der Körper selbst zeigt, gegen den eigenen Bereich:
+   1. Bereich robust: Median und mittlere Abweichung vom Median (× 1,2533 = Standardabweichung bei Normalverteilung) aller Nächte der letzten 60 Tage. Bis v300 Schnitt und
+      Standardabweichung der letzten 30: Einzelne sehr schlechte Nächte verschoben den Schnitt und weiteten den Bereich, danach galt Mittelmaß als gut.
+   2. HRV zweifach: die Nacht selbst (was gestern war) und der Trend, der Schnitt der letzten 7 Nächte (ER_TR, ab 4 Werten) gegen denselben Bereich, gemessen an der kleinsten
+      lohnenden Änderung von 0,5 Breiten (Plews). Der Trend zeigt, ob sich Belastung über Tage aufstaut; eine gute Nacht nach einer schwachen Woche ist noch keine volle Erholung.
+   3. Ruhepuls der Nacht wie bisher.
+   4. Schlaf als Bilanz statt „diese Nacht gegen den Schnitt“: die letzte Nacht (halb) und die sechs davor (halb) gegen den Bedarf = eigener Median, mindestens 7 und höchstens
+      9 Stunden (ER_SL; Empfehlung für Erwachsene). Schlafmangel staut sich über Nächte; mehr als der Bedarf zählt höchstens +1. Kleines Gewicht: Schlechter Schlaf steckt schon in HRV und Puls.
+   5. Atmung nur als Warnzeichen (ab: 1): Sie ist sehr stabil und steigt bei Krankheit und Überlastung. Erst mehr als eine Breite über dem eigenen Median zieht ab
+      (Gewicht je weitere Breite, höchstens 3); ruhiger als sonst bringt nichts.
+   Z = gewichteter Schnitt aus HRV, Trend, Ruhepuls und Schlaf (was fehlt, fällt heraus) minus Abzug der Atmung. Die Karte zeigt weiter vier Zeilen; der Trend steht in tr.
+   Bewusst nicht dabei: Training des Vortags (Verhalten, keine Antwort des Körpers; die Antwort steckt in HRV und Puls), Temperatur am Handgelenk (hängt stark an Raum und Decke). */
+const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s Mindestbreite, r Richtung, o Obergrenze von z, f Farbe, ab nur Abzug
+  { k: 'hrv', n: 'HRV', w: 0.4, s: 0.05, r: 1, o: 3, f: 'uni' },
+  { k: 'nq', n: 'Ruhepuls', w: 0.25, s: 1.5, r: -1, o: 3, f: 'todo' },   // v298: der Ruhewert der Nacht (nRuhe), bis v297 nh (Schnitt der ganzen Nacht)
+  { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 0, f: 'sport', ab: 1 },
   { k: 'sl', n: 'Schlaf', w: 0.15, s: 30, r: 1, o: 1, f: 'eig' }];
+const ER_TR = { w: 0.2, n: 7, min: 4 }, ER_SL = { lo: 420, hi: 540, n: 6 };
 /* Skala (v300, sein Wort 15.12. zu einer sehr niedrigen Zahl nach einer Nacht mit über 7 Stunden Schlaf: so eine Zahl „wäre, wenn ich so gut wie gar nicht geschlafen hätte,
    mit ganz schlimmen Werten … eine repräsentative Erholungszahl“). Bis v299 ER_B = 1.2: Z streut um knapp 1, damit war die Zahl fast genau der Rang unter den eigenen Nächten
    (5 % = schlechter als 95 von 100 Nächten), keine Note: Etwa jede zehnte Nacht lag unter 10 %. Jetzt ER_B = 0.6: der eigene Schnitt bleibt 58 %, die Zahl streut wie bei Whoop um
    rund 20 Punkte; alle Teile 1,5 Standardabweichungen schlechter als sonst ≈ 25 %, 3 schlechter (krank, kaum geschlafen) ≈ 5 %, 1 besser ≈ 79 %. An seinen Nächten nachgerechnet
    (Zahlen nicht im Repo). */
-const ER_A = 0.2, ER_B = 0.6, ER_K = { a: ER_A, b: ER_B };   // ohne Abgleich (v255): Schnitt der eigenen Nächte = 58 %
+const ER_A = 0.2, ER_B = 0.6, ER_K = { a: ER_A, b: ER_B };   // ohne Abgleich (v255): eine Nacht wie sonst (Z = 0) = 58 %
 /* Schlaf (v291): die geschlafene Zeit im Hauptschlaf wie die große Zahl der Nacht (slMin). Bis v290 sl (alle Schlafzeiten des Tages samt Mittagsschlaf): Auf derselben Seite standen
    zwei Zahlen für denselben Schlaf, und ein Mittagsschlaf hob die Erholung des Morgens nachträglich. Tage ohne Nacht (nur sl) zählen wie bisher mit sl. */
 const erRoh = (d, k) => { const x = T.kp[d]; if (!x) return null; const v = k === 'sl' ? (x.na ? slMin(x) : x.sl || null) : x[k]; return typeof v === 'number' && v > 0 ? v : null; };
+const erMed = l => { const s = l.slice().sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+/* → { teile: je Zeile { q, v Wert, roh Abstand der Nacht vom Median in Breiten (für Bereich und Farbe der Zeile), z was zählt, b Bereich }, tr Trend { n, m, z } oder null, z } · { n } bei zu wenigen Nächten */
 function erTeile(tag) {
   const x = T.kp[tag]; if (!x) return null;
   const hk = typeof x.nz === 'number' ? 'nz' : typeof x.nv === 'number' ? 'nv' : null; if (!hk) return null;
   const von = keyOf(addDays(parseKey(tag), -60)), tage = Object.keys(T.kp).filter(d => d < tag && d >= von).sort(), teile = [];
+  const davor = (k, n) => { const l = []; for (let i = 1; i <= n; i++) { const v = erRoh(keyOf(addDays(parseKey(tag), -i)), k); if (v != null) l.push(v); } return l; };
+  let tr = null;
   for (const q of ER) {
     const k = q.k === 'hrv' ? hk : q.k, f = q.k === 'hrv' ? Math.log : y => y, v = erRoh(tag, k);
     if (v == null) continue;
-    const l = tage.map(d => erRoh(d, k)).filter(y => y != null).slice(-30).map(f);
+    const l = tage.map(d => erRoh(d, k)).filter(y => y != null).map(f);
     if (l.length < (q.k === 'hrv' ? 14 : 7)) { if (q.k === 'hrv') return { n: l.length }; continue; }
-    const m = schnitt(l), sd = Math.max(q.s, Math.sqrt(l.reduce((a, y) => a + (y - m) * (y - m), 0) / (l.length - 1))), roh = (f(v) - m) / sd;
-    teile.push({ q, v, roh, z: clamp(q.r * roh, -3, q.o), b: { m, lo: m - 2 * sd, hi: m + 2 * sd } });
+    const m = erMed(l), sd = Math.max(q.s, 1.2533 * schnitt(l.map(y => Math.abs(y - m)))), roh = (f(v) - m) / sd;
+    let z = clamp(q.r * roh, -3, q.o);
+    if (q.ab) z = -clamp(-q.r * roh - 1, 0, 3);
+    else if (q.k === 'sl') { const bed = clamp(m, ER_SL.lo, ER_SL.hi), fr = davor(k, ER_SL.n).map(y => y - bed); z = clamp((fr.length ? (v - bed + schnitt(fr)) / 2 : v - bed) / sd, -3, q.o); }
+    else if (q.k === 'hrv') { const w = [f(v)].concat(davor(k, ER_TR.n - 1).map(f)); if (w.length >= ER_TR.min) tr = { n: w.length, m: schnitt(w), z: clamp((schnitt(w) - m) / (0.5 * sd), -3, 3) }; }
+    teile.push({ q, v, roh, z, b: { m, lo: m - 2 * sd, hi: m + 2 * sd } });
   }
   if (!teile.length || teile[0].q.k !== 'hrv') return null;
-  return { teile, z: teile.reduce((a, t) => a + t.q.w * t.z, 0) / teile.reduce((a, t) => a + t.q.w, 0) };
+  const kern = teile.filter(t => !t.q.ab).map(t => [t.q.w, t.z]).concat(tr ? [[ER_TR.w, tr.z]] : []);
+  return { teile, tr, z: kern.reduce((a, t) => a + t[0] * t[1], 0) / kern.reduce((a, t) => a + t[0], 0) + teile.filter(t => t.q.ab).reduce((a, t) => a + t.q.w * t.z, 0) };
 }
 /* Normalverteilung (Φ, Näherung nach Abramowitz und Stegun 7.1.26, Fehler unter 1e-6) und ihre Umkehrung durch Halbieren */
 function erPhi(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x / 2); return x >= 0 ? (1 + y) / 2 : (1 - y) / 2; }
@@ -10036,7 +10058,8 @@ function svNacht(tag) {
   { const e = slEff(tag), r = slRhy(tag); if (e != null) o.effizienz = e; if (r != null) o.rhythmus_min = r; }   // wie im Blatt Schlaf: Effizienz in Prozent (v257), Rhythmus in Minuten neben den üblichen Zeiten (v258, ersetzt regelmaessigkeit)
   if (zeilen.length) o.kurven = { spalten, zeilen: zeilen.map(z => z.filter((v, j) => !j || nutzt[j - 1])) };
   if (er && er.teile) o.erholung = Object.assign({ prozent: erSv(tag) }, typeof T.wr[tag] === 'number' ? { whoop: T.wr[tag] } : {},
-    { teile: er.teile.map(t => ({ name: t.q.n, wert: svR(t.v, 1), z: svR(t.z, 2), gewicht: t.q.w })) });
+    { z: svR(er.z, 2), teile: er.teile.map(t => Object.assign({ name: t.q.n, wert: svR(t.v, 1), z: svR(t.z, 2), gewicht: t.q.w }, t.q.ab ? { art: 'abzug' } : {})) },   // v301: Gesamt-Z, Atmung als Abzug
+    er.tr ? { hrv_trend: { naechte: er.tr.n, schnitt: svR(Math.exp(er.tr.m), 1), z: svR(er.tr.z, 2), gewicht: ER_TR.w } } : {});
   return o;
 }
 /* Die letzten drei Nächte von selbst holen, damit ihre Kurven auch ohne Blick auf die Schlaf-Seite auf den Server kommen (einmal je Start der App, nHolen merkt „lädt“) */

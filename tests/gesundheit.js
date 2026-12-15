@@ -419,6 +419,38 @@ lauf(async () => {
     gleich('v300, Skala: Schnitt 58 %, alle Teile 1,5 schlechter rund 25 % (bis v299: 5), 3 schlechter 5 %, 1 besser 79 % (bis v299: 92)', [0, -1.5, -3, 1].map(z => rech.erProz(z, rech.ER_K)), [58, 24, 5, 79]);
     p.ok('v300: die Reihenfolge der Nächte bleibt (höheres Z, höhere oder gleiche Zahl)', tage.every((d, i) => tage.every(e => rech.erTeile(d).z <= rech.erTeile(e).z || passend[d] >= passend[e])));
     gleich('v300, Stufen: sehr gut ab 85, gut ab 67, mäßig ab 34', [84, 85, 67, 66, 34, 33].map(rech.erStufe), [2, 3, 2, 1, 1, 0]);
+    /* v301 (sein Wort 15.12.: „das beste und schlauste System, ohne dass man selbst was eingeben muss“): robuster Bereich (Median, mittlere Abweichung, alle Nächte aus 60 Tagen),
+       HRV zusätzlich als Trend über 7 Nächte, Schlaf als Bilanz gegen den Bedarf, Atmung nur als Abzug. Erhalten bleibt: eine Nacht genau wie sonst = 58 %, ohne 14 Nächte HRV
+       keine Zahl, vier Zeilen in der Karte, Skala und Stufen. Erfundene Nächte: drei Werte im Wechsel (im Logarithmus gleich weit auseinander), Median = der mittlere. */
+    {
+      const mk = kp2 => new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', slMin + '\n' + stueck + '; return { erTeile, erProz, ER_K };')(
+        { kp: kp2 }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)));
+      const HEUTE = '2026-12-09', vor = i => key(new Date(2026, 11, 9 - i));
+      const NZ = [36, 45, 56.25], NQ = [50, 52, 54], NR = [14, 14.5, 15];
+      /* n Nächte vor HEUTE im Wechsel, dazu die Nacht von heute; aend(i, x) ändert die Nacht i Tage zurück (0 = heute) */
+      const bau = (n, aend) => { const o = {}; for (let i = n; i >= 0; i--) { const x = i ? { nz: NZ[i % 3], nq: NQ[i % 3], nr: NR[i % 3], sl: 450 } : { nz: 45, nq: 52, nr: 14.5, sl: 450 }; if (aend) aend(i, x); o[vor(i)] = x; } return o; };
+      const zahl = kp2 => { const r = mk(kp2), e = r.erTeile(HEUTE); return e && e.z != null ? r.erProz(e.z, r.ER_K) : null; };
+      const z2 = v => Math.round(v * 100) / 100;
+      gleich('v301, Gegenfall: eine Nacht genau wie sonst = 58 %, vier Teile', [zahl(bau(30)), mk(bau(30)).erTeile(HEUTE).teile.map(t => t.q.n)], [58, ['HRV', 'Ruhepuls', 'Atmung', 'Schlaf']]);
+      gleich('v301, robust: zwei sehr schlechte Nächte vor drei Wochen verschieben den Bereich nicht (bis v300: 61)', zahl(bau(32, (i, x) => { if (i === 21 || i === 22) { x.nz = 10; x.nq = 70; } })), 58);
+      /* Trend: sechs schwache Nächte, heute wieder normal */
+      const schwach = bau(36, (i, x) => { if (i >= 1 && i <= 6) x.nz = 36; }), eS = mk(schwach).erTeile(HEUTE);
+      p.ok('v301, Trend: nach sechs Nächten mit tiefer HRV ist eine normale Nacht noch nicht voll erholt (bis v300: über 58)', zahl(schwach) < 58 && eS.tr && eS.tr.n === 7 && eS.tr.z < -1 && Math.abs(eS.teile[0].z) < 0.01, zahl(schwach) + ' ' + JSON.stringify(eS.tr));
+      const luecke = bau(30, (i, x) => { if (i >= 1 && i <= 4) delete x.nz; }), eL = mk(luecke).erTeile(HEUTE);
+      gleich('v301, Gegenfall: mit weniger als 4 der letzten 7 Nächte kein Trend, die Zahl rechnet ohne ihn', [eL.tr, zahl(luecke)], [null, 58]);
+      /* Schlaf: Bilanz der letzten Nacht (halb) und der sechs davor (halb) gegen den Bedarf (eigener Median, mindestens 7, höchstens 9 Stunden) */
+      const sl = kp2 => z2(mk(kp2).erTeile(HEUTE).teile.find(t => t.q.k === 'sl').z);
+      gleich('v301, Schlaf: sechs Nächte je eine Stunde zu wenig zählen, auch wenn die letzte Nacht normal war (bis v300: 0,3); eine einzelne kurze Nacht davor fast nicht',
+        [sl(bau(36, (i, x) => { if (i >= 1 && i <= 6) x.sl = 390; })), sl(bau(36, (i, x) => { if (i === 3) x.sl = 390; }))], [-1, -0.17]);
+      gleich('v301, Schlaf: wer immer 6 Stunden schläft, liegt unter dem Bedarf von 7 (bis v300: 0); wer immer 10 schläft, zählt höchstens +1',
+        [sl(bau(30, (i, x) => { x.sl = 360; })), sl(bau(30, (i, x) => { x.sl = 600; }))], [-2, 1]);
+      /* Atmung: nur Abzug, erst ab einer Breite über dem eigenen Median */
+      const nr = v => { const e = mk(bau(30, (i, x) => { if (!i) x.nr = v; })).erTeile(HEUTE); return [z2(e.teile.find(t => t.q.k === 'nr').z), z2(e.z)]; };
+      const sdNr = 1.2533 * (20 * 0.5 / 30);   // mittlere Abweichung vom Median 14,5 bei je zehn Nächten mit 14, 14,5 und 15
+      gleich('v301, Atmung: ruhiger als sonst bringt nichts mehr (bis v300: Z +0,1), eine Breite drüber zieht nichts ab, zwei Breiten drüber ziehen 0,1 ab',
+        [nr(13), nr(14.5 + sdNr), nr(14.5 + 2 * sdNr)], [[0, 0], [0, 0], [-1, -0.1]]);
+      gleich('v301, Gegenfall: ohne 14 Nächte HRV davor weiter keine Zahl', [zahl(bau(13)), zahl(bau(14))], [null, 58]);
+    }
 
     /* v255 (sein Wort 10.12.: „nur Apple-Watch-Daten nehmen“): kein Abgleich mit Whoop mehr, die Karte steht, sobald 14 Nächte HRV davor da sind */
     const d1 = daten(kp); d1.T.wr = { [TK]: 64, '2026-12-01': 150, kaputt: 50 };
