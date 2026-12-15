@@ -3456,6 +3456,7 @@ function normT(o) {
     if (num(x.nv, 1, 400)) y.nv = z1(x.nv);
     if (num(x.nz, 1, 400)) y.nz = z1(x.nz);   // HRV als RMSSD (iOS 27, Series 12)
     if (num(x.nh, 25, 150)) y.nh = z1(x.nh);
+    if (num(x.nq, 25, 150)) { y.nq = z1(x.nq); if (x.nqx) y.nqx = 1; }   // v298: Ruhepuls der Nacht, in der App aus den Messungen gerechnet (nRuhe); nqx: älter als die Nachtwerte, wird neu geholt
     if (num(x.no, 70, 100)) y.no = z1(x.no);
     if (num(x.nr, 4, 40)) y.nr = z1(x.nr);
     if (num(x.nt, -5, 45)) y.nt = Math.round(x.nt * 100) / 100;
@@ -8286,7 +8287,7 @@ function layAn(v) {
   const L = (E.lay && E.lay[s]) || { o: [], h: [] };
   if ([...box.children].some(c => !c.classList.contains('blk') && !c.hasAttribute('data-fest'))) {
     blkBilden(box); blkOrdnen(box, L.o);
-    box.querySelectorAll('.nws').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('nw')) { c.classList.add('blk'); c.dataset.blk = 'nw-' + c.dataset.v; } }); blkOrdnen(n, L.o); });
+    box.querySelectorAll('.nws').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('nw')) { c.classList.add('blk'); c.dataset.blk = 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v); } }); blkOrdnen(n, L.o); });   // v298: Die Kachel Ruhepuls zeigt jetzt nq, behält aber ihren Schlüssel nw-nh: Seine Reihenfolge und Ausgeblendetes (E.lay) gelten weiter
     box.querySelectorAll('.ovs > .ov').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + ({ work: 'arbeit', uni: 'uni' }[c.dataset.teil] || c.dataset.v); });
     box.querySelectorAll('.blk').forEach(b => { if (!b.parentElement.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
     if (v === 'heute') heuteFuellen();
@@ -8516,7 +8517,7 @@ function hPost(o) { try { HUELLE.postMessage(o); } catch (e) {} }
 const NW = [   // k Schlüssel in T.kp, n Name, u Einheit, d Nachkommastellen, r Richtung (1 höher gut, −1 tiefer gut, 0 beides auffällig), min halbe Mindestbreite des Bereichs, c Kurve in der Antwort, f Farbe
   { k: 'nv', n: 'HRV', u: 'ms', d: 0, r: 1, min: 6, c: 'hv', f: 'uni' },
   { k: 'no', n: 'SpO₂', u: '%', d: 1, r: 1, min: 1, c: 'o2', f: 'eig' },
-  { k: 'nh', n: 'Ruhepuls', u: '/min', d: 0, r: -1, min: 3, c: 'hr', f: 'todo' },
+  { k: 'nq', n: 'Ruhepuls', u: '/min', d: 0, r: -1, min: 3, c: 'hr', f: 'todo' },   // v298: nq (Ruhewert, nRuhe) statt nh (Schnitt der ganzen Nacht)
   { k: 'nt', n: 'Temperatur', u: '°C', d: 1, r: 0, min: 0.3, c: '', f: 'prom' },
   { k: 'nr', n: 'Atemfrequenz', u: '/min', d: 1, r: -1, min: 0.8, c: 'rr', f: 'sport' }];
 let gSub = '', nTag = '', nLetzte = '', nOffen = '';
@@ -8525,7 +8526,7 @@ const nNaechte = () => Object.keys(T.kp).filter(d => T.kp[d] && T.kp[d].na).sort
 const nUhr = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const nZahl = (w, v) => kg(v, w.d);
 function nBasis(k, tag) {
-  const w = NW.find(q => q.k === (k === 'nz' ? 'nv' : k)), von = keyOf(addDays(parseKey(tag), -60));   // nz (RMSSD) mit der Mindestbreite der HRV
+  const w = NW.find(q => q.k === (k === 'nz' ? 'nv' : k === 'nh' ? 'nq' : k)), von = keyOf(addDays(parseKey(tag), -60));   // nz (RMSSD) mit der Mindestbreite der HRV, nh (Schnitt der Nacht, für die Kurve im Blatt) mit der des Ruhepulses
   const v = Object.keys(T.kp).filter(d => d < tag && d >= von && T.kp[d] && typeof T.kp[d][k] === 'number').sort().slice(-30).map(d => T.kp[d][k]);
   if (v.length < 7) return { n: v.length };
   const m = schnitt(v), sd = Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1)), h = Math.max(2 * sd, w.min);
@@ -8614,9 +8615,49 @@ function phasenHTML(tag, imBlatt) {
 /* v291: noch einmal holen (wieder = ab wann, in ms), wenn Health die Nacht nachgereicht hat (healthForm: sonst blieben Kurve, Tiefster und Max bis zum nächsten Start beim alten Stand,
    während der Schnitt schon der neue war) oder wenn die Antwort leer kam (iPhone gesperrt: Health gibt dann nichts heraus). Was schon da ist, bleibt bis zur Antwort stehen. */
 function nHolen(tag) {
-  const x = T.kp[tag], k = NK[tag], jetzt = Date.now(); if (!HUELLE || !x || !x.na || k === 'lädt' || (k && (!(k.wieder && jetzt >= k.wieder) || (k.holt && jetzt - k.holt < 3e4)))) return;
+  const x = T.kp[tag], k = NK[tag], jetzt = Date.now(); if (!HUELLE || !x || !x.na || k === 'lädt' || (k && (!(k.wieder && jetzt >= k.wieder) || (k.holt && jetzt - k.holt < 3e4)))) return false;
   if (k) { k.wieder = 0; k.holt = jetzt; } else NK[tag] = 'lädt';   // holt: Abfrage unterwegs (höchstens 30 s); ändert sich die Nacht inzwischen noch einmal, wartet das auf die Antwort
-  hPost({ art: 'nacht', tag, a: x.na, b: x.nb });
+  hPost({ art: 'nacht', tag, a: x.na, b: x.nb }); return true;
+}
+/* Ruhepuls der Nacht (v298, sein Wort 15.12.: „ich will die wahre RHR des Schlafs wissen … es geht um die RHR, nicht den Puls“): der Wert, unter dem ein Zehntel der Pulsmessungen
+   des Hauptschlafs liegt (10. Perzentil, nächster Rang; die Spanne na bis nb samt Wachphasen, wie nh). So rechnet Apple den Puls der Vitalzeichen: an seinen Nächten nachgerechnet
+   (PROGRESS.md, 14.12.). Erst ab NQ_MIN Messungen, sonst hinge der Wert an ein oder zwei Messungen. Gespeichert als nq in T.kp, weil die Kurve nur im Speicher liegt,
+   Bereich und Erholung aber die Nächte davor brauchen. nh (Schnitt der ganzen Nacht) bleibt gespeichert und geht weiter an den Server. */
+const NQ_MIN = 20;
+function nRuhe(hr, a, b) {
+  const s = (hr || []).filter(q => q[0] >= a && q[0] <= b).map(q => q[1]).sort((x, y) => x - y);
+  return s.length >= NQ_MIN ? Math.round(s[Math.ceil(s.length / 10) - 1] * 10) / 10 : null;   // length / 10 statt 0.1 * length: 0.1 * 30 ist als Kommazahl knapp über 3
+}
+const nqZeig = () => { renderWeight(); if (!$('#v-heute').hidden && hMode === 'day') renderHome(); if (ngdlg.open) paintNacht(); };
+/* Die Antwort der iPhone-App trägt die Pulsmessungen einer Nacht: Ruhewert rechnen und speichern. veraltet: Die Nacht hat sich geändert, während die Antwort unterwegs war;
+   der Wert gilt dann der alten Spanne und bleibt als alt markiert (nqx), bis die neue Antwort da ist. Ohne Pulsmessungen in der Antwort (iPhone gesperrt) bleibt alles, wie es ist. */
+function nqAntwort(tag, hr, veraltet) {
+  const x = T.kp[tag]; if (!x || !x.na || !hr.length) return;
+  const r = nRuhe(hr, x.na, x.nb), alt = typeof x.nq === 'number' ? x.nq : null, p = {};
+  if (r !== alt) p.nq = r;
+  if (veraltet) { if (r != null && !x.nqx) p.nqx = 1; } else if (x.nqx) p.nqx = null;
+  if (!Object.keys(p).length) return;
+  tdoc.patch({ kp: { [tag]: p } }); nqNeu = true;
+  if (tag === nTag || tag === todayKey()) { nqNeu = false; nqZeig(); }   // die Nacht, die zu sehen ist, und die von heute (Erholung) gleich; die übrigen am Ende der Runde
+}
+/* Nachholen: Nächte der letzten 60 Tage (so weit reichen Bereich und Erholung zurück) mit Puls, aber ohne Ruhewert oder mit einem alten, eine nach der anderen von der neuesten her.
+   Je Nacht höchstens zwei Versuche je Start der App (NQV; eine Änderung an der Nacht setzt sie zurück). Kommt eine Antwort leer (iPhone gesperrt), hält die Runde an;
+   healthForm stößt sie beim nächsten Mal wieder an. Kurven, die nur dafür geholt wurden (NQH), bleiben nicht im Speicher, außer für die letzten drei Nächte und die gezeigte:
+   Sonst ginge für jede ein Dokument track-nacht-… an den Server. */
+const NQV = {}, NQH = {};
+let nqLauf = '', nqSeit = 0, nqNeu = false;
+const nqEnde = () => { if (nqNeu) { nqNeu = false; nqZeig(); } };
+function nqWeiter() {
+  const jetzt = Date.now(); if (!HUELLE || (nqLauf && jetzt - nqSeit < 3e4)) return;
+  nqLauf = '';
+  const von = keyOf(addDays(parseKey(todayKey()), -60));
+  const l = nNaechte().filter(d => { const x = T.kp[d]; return d >= von && typeof x.nh === 'number' && (typeof x.nq !== 'number' || x.nqx) && (NQV[d] || 0) < 2; }).reverse();
+  for (const d of l) {
+    const k = NK[d];
+    if (k !== 'lädt') { if (!nHolen(d)) continue; if (!k) NQH[d] = 1; }   // lädt: schon unterwegs (die Seite der Nacht hat gefragt), auf diese Antwort warten
+    NQV[d] = (NQV[d] || 0) + 1; nqLauf = d; nqSeit = jetzt; return;
+  }
+  nqEnde();
 }
 const nLeer = k => !['hr', 'hv', 'o2', 'rr', 'hz', 'ph'].some(q => (k[q] || []).length);
 /* Unvollständig: Die Nacht hat einen Puls-Schnitt oder Phasen-Minuten, die Antwort aber keine Pulskurve oder keine Phasen */
@@ -8701,7 +8742,9 @@ function nAus(w, p) {
 }
 const ngdlg = $('#ngsheet');
 function paintNacht() {
-  const tag = nTag, w = nW(NW.find(q => q.k === nOffen), tag), x = T.kp[tag] || {}, v = x[w.k], b = nBasis(w.k, tag), z = nWert(w, v, b);
+  const tag = nTag, w = nW(NW.find(q => q.k === nOffen), tag), x = T.kp[tag] || {}, v = x[w.k];
+  if (typeof v !== 'number') { if (ngdlg.open) closeDlg(ngdlg); return; }   // v298: Der Ruhewert kann wegfallen (nach neuer Spanne zu wenige Messungen)
+  const b = nBasis(w.k, tag), z = nWert(w, v, b);
   $('#ng-title').textContent = w.n;
   let h = '<p class="note ng-sub">' + nTitel(tag) + ' · ' + nUhr(x.na) + '–' + nUhr(x.nb) + '</p>';
   if (w.c) {
@@ -8712,7 +8755,7 @@ function paintNacht() {
       /* v291: der Tiefste ist die niedrigste Messung selbst. Zahl, Uhrzeit, Punkt und der Wert beim Ablesen sind dieselbe Messung; in einer zusammengefassten Kurve (nDicht) steht sie an der Stelle ihres Stücks */
       /* v292 (sein Wort 14.12.: „den höchsten Puls markieren“, Wahl A): ebenso der Höchste, die erste höchste Messung, mit Uhrzeit statt „Max“ und demselben Ring.
          Ein Ausreißer an dieser Stelle trägt nur den Ring. Sind beide dieselbe Messung (alle Werte gleich), steht ein Ring */
-      const roh = k[w.c].map(q => q[1]), puls = w.k === 'nh', tf = puls ? nTief(k[w.c], x.na, x.nb) : null, th = puls ? nTief(k[w.c], x.na, x.nb, true) : null;
+      const roh = k[w.c].map(q => q[1]), puls = w.k === 'nq', tf = puls ? nTief(k[w.c], x.na, x.nb) : null, th = puls ? nTief(k[w.c], x.na, x.nb, true) : null;
       const stelle = (m, belegt) => {
         let i = p.findIndex(q => q[0] === m.t && q[1] === m.v);   // genau diese Messung, auch wenn eine zweite denselben Zeitpunkt trägt
         if (i < 0) { i = p.reduce((a, q, j) => j !== belegt && (a < 0 || Math.abs(q[0] - m.t) < Math.abs(p[a][0] - m.t)) ? j : a, -1); if (i < 0) return -1; p = p.slice(); p[i] = [m.t, m.v]; }
@@ -8720,13 +8763,15 @@ function paintNacht() {
       };
       const hl = tf ? stelle(tf, -1) : -1, hh = th && (th.t !== tf.t || th.v !== tf.v) ? stelle(th, hl) : -1;
       const aus = nAus(w, p).filter(i => i !== hl && i !== hh);
+      /* v298: Die Kurve des Pulses liegt um den Schnitt der Nacht, nicht um den Ruhewert: Ihr Bereich (Farbe und gestrichelte Linien) kommt deshalb weiter aus den Schnitten (nh) */
+      const bk = puls ? nBasis('nh', tag) : b;
       const mn = tf ? fig(nZahl(w, tf.v), w.u, 'Tiefster · ' + nUhr(tf.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Min');
       const mx = th ? fig(nZahl(w, th.v), w.u, 'Höchster · ' + nUhr(th.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.max(a, y), -Infinity)), w.u, 'Max');
-      h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), b.m != null ? [b.lo, b.hi] : null, aus, w, nAchse(x.na, x.nb), puls ? [hl, hh] : -1, [x.na, x.nb]) + '</div>' +
-        '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : 'Ø Nacht') + mn + mx + '</div>' +
+      h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), bk.m != null ? [bk.lo, bk.hi] : null, aus, w, nAchse(x.na, x.nb), puls ? [hl, hh] : -1, [x.na, x.nb]) + '</div>' +
+        '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : puls ? 'Ruhe' : 'Ø Nacht') + mn + mx + '</div>' +
         '';   // v245: ohne Erklärtext; ein Tipp auf einen roten Punkt zeigt Uhrzeit und Wert
     } else h += '<p class="note">' + (!HUELLE ? 'Die Kurve der Nacht kommt aus Health, in der iPhone-App.' : k === 'lädt' ? 'Kurve wird geladen …' : 'Für diese Nacht hat Health keine einzelnen Messungen.') + '</p>' +
-      '<div class="figs">' + fig(z[0], z[1], 'Ø Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
+      '<div class="figs">' + fig(z[0], z[1], w.k === 'nq' ? 'Ruhe' : 'Ø Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
   } else h += '<div class="figs">' + fig(z[0], z[1], b.m != null ? 'zum Schnitt' : 'diese Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
   /* Verlauf der letzten 30 Tage bis zu dieser Nacht (v256, sein Wort 10.12.: „in der Statistik wenn möglich immer letzte 30 Tage“): feste Achse über 30 Tage, auch wenn erst wenige Nächte da sind; mit dem Bereich dieser Nacht */
   const dn = d => Math.round(parseKey(d) / 864e5), ab = keyOf(addDays(parseKey(tag), -29)), l = nNaechte().filter(d => d <= tag && d >= ab && typeof T.kp[d][w.k] === 'number');
@@ -8745,21 +8790,28 @@ function openNacht(k) {
 /* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr, hz (HRV als RMSSD, iOS 27) } je als [[ms, Wert]], höchstens 12000 (Puls der Series 12 alle 5 Sekunden, HRV alle 5 Minuten), ph Schlafphasen; Unsinniges fällt weg */
 function nachtKurve(o) {
   if (!o || !isKey(o.tag)) return;
+  const leer = nachtKurve1(o);
+  if (NQH[o.tag]) { delete NQH[o.tag]; if (o.tag !== nTag && o.tag < keyOf(addDays(parseKey(todayKey()), -2))) delete NK[o.tag]; }   // nur für den Ruhewert geholt
+  if (nqLauf === o.tag) { nqLauf = ''; if (leer) nqEnde(); else nqWeiter(); }
+}
+function nachtKurve1(o) {   // meldet, ob die Antwort leer war
   const liste = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000);
   const ph = (Array.isArray(o.ph) ? o.ph : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && q[1] > q[0] && [0, 1, 2, 3].indexOf(q[2]) >= 0).slice(0, 2000);
-  const neu = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), hz: liste(o.hz), ph }, alt = NK[o.tag];
+  const neu = { hr: liste(o.hr), hv: liste(o.hv), o2: liste(o.o2), rr: liste(o.rr), hz: liste(o.hz), ph }, alt = NK[o.tag], leer = nLeer(neu);
+  nqAntwort(o.tag, neu.hr, !!(NKN[o.tag] || (alt && alt !== 'lädt' && alt.wieder === 1)));
   /* v291: Eine leere Antwort ersetzt keine Kurve, die schon da ist, und wird frühestens nach einer Minute noch einmal erfragt (nHolen) */
-  if (nLeer(neu)) { neu.wieder = Date.now() + 6e4; if (alt && alt !== 'lädt' && !nLeer(alt)) { alt.holt = 0; if (alt.wieder !== 1) alt.wieder = neu.wieder; return; } }
+  if (nLeer(neu)) { neu.wieder = Date.now() + 6e4; if (alt && alt !== 'lädt' && !nLeer(alt)) { alt.holt = 0; if (alt.wieder !== 1) alt.wieder = neu.wieder; return leer; } }
   /* Kommt nur ein Teil (die Sperre fällt mitten in die Abfragen), bleibt je Kurve, was schon da war; fehlt etwas, das die Nacht nach ihren Werten haben muss, wird noch einmal gefragt */
   let halb = false;
   if (alt && alt !== 'lädt') ['hr', 'hv', 'o2', 'rr', 'hz', 'ph'].forEach(q => { if (!neu[q].length && (alt[q] || []).length) { neu[q] = alt[q]; if (q === 'hr' || q === 'ph') halb = true; } });
   if (!neu.wieder && (halb || nFehlt(o.tag, neu))) neu.wieder = Date.now() + 6e4;
   NK[o.tag] = neu;
   if (NKN[o.tag] || (alt && alt !== 'lädt' && alt.wieder === 1)) { delete NKN[o.tag]; neu.wieder = 1; }   // die Nacht hat sich geändert, während diese Antwort unterwegs war
-  if (o.tag !== nTag) return;
+  if (o.tag !== nTag) return leer;
   if (ngdlg.open) paintNacht();
   if (sldlg.open) paintSchlaf();
   if (gSub === 'nacht' && !$('#v-gewicht').hidden) renderWeight();
+  return leer;
 }
 $('#ng-close').addEventListener('click', () => closeDlg(ngdlg));
 ngdlg.addEventListener('click', e => { if (e.target === ngdlg) closeDlg(ngdlg); });
@@ -9072,7 +9124,7 @@ sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); 
    was Sportwissenschaft und Apps (Plews, AIS, HRV4Training, Oura) nahelegen: ln RMSSD gegen den eigenen Normalbereich, Ruhepuls und Schlaf als Zusatz. Eingetragene Whoop-Zahlen (T.wr) bleiben gespeichert. */
 const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s Mindestbreite, r Richtung, o Obergrenze von z, f Farbe
   { k: 'hrv', n: 'HRV', w: 0.55, s: 0.05, r: 1, o: 3, f: 'uni' },
-  { k: 'nh', n: 'Ruhepuls', w: 0.2, s: 1.5, r: -1, o: 3, f: 'todo' },
+  { k: 'nq', n: 'Ruhepuls', w: 0.2, s: 1.5, r: -1, o: 3, f: 'todo' },   // v298: der Ruhewert der Nacht (nRuhe), bis v297 nh (Schnitt der ganzen Nacht)
   { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 1, f: 'sport' },
   { k: 'sl', n: 'Schlaf', w: 0.15, s: 30, r: 1, o: 1, f: 'eig' }];
 const ER_A = 0.2, ER_B = 1.2, ER_K = { a: ER_A, b: ER_B };   // ohne Abgleich (v255): Schnitt der eigenen Nächte = 58 %
@@ -9106,7 +9158,7 @@ function erTag(tag) {
   return Object.assign(t, { p: erProz(t.z, ER_K) });
 }
 const erHeute = () => erTag(todayKey());
-const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nh: v => kg(v, 0), nr: v => kg(v, 1), sl: v => { v = Math.round(v); return Math.floor(v / 60) + ':' + pad(v % 60); } };
+const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nq: v => kg(v, 0), nr: v => kg(v, 1), sl: v => { v = Math.round(v); return Math.floor(v / 60) + ':' + pad(v % 60); } };
 /* Karte auf Heute (Variante B): Ring mit der Zahl, daneben die vier Teile mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Tipp öffnet die Nacht. */
 /* tag (v257, sein Wort 10.12.: „die Tages-Erholungszahl auch auf der Gesundheit-Seite“, seine Wahl: oben auf Nacht): dieselbe Karte für die gezeigte Nacht, dort ohne Tipp */
 function erKarte(tag) {
@@ -9288,14 +9340,18 @@ function healthForm(o) {
   if (o && typeof o.rp === 'number' && o.rp >= 25 && o.rp <= 120 && Math.round(o.rp) !== T.rp) p.rp = o.rp;
   /* Schlaf, HRV und Ruhepuls je Tag (v240, iPhone-App ab 3.5): [{ d, sl, hv, rp }]. Ergänzt nur (ein fehlender Wert löscht keinen gespeicherten), und nur, was sich geändert hat. */
   const kp = {}; (o && Array.isArray(o.kp) ? o.kp : []).slice(0, 400).forEach(q => { if (!q || !isKey(q.d)) return; const y = normT({ kp: { [q.d]: q } }).kp[q.d], alt = T.kp[q.d] || {};
-    if (y && Object.keys(y).some(k => y[k] !== alt[k])) kp[q.d] = y; });
+    if (y) { delete y.nq; delete y.nqx; }   // v298: Den Ruhewert der Nacht rechnet nur die App (nqAntwort)
+    if (y && Object.keys(y).some(k => y[k] !== alt[k])) { kp[q.d] = y;
+      /* Spanne oder Schnitt der Nacht neu: Der gespeicherte Ruhewert gilt als alt (nqx) und wird neu geholt (nqWeiter); er bleibt bis dahin stehen */
+      if (['na', 'nb', 'nh'].some(k => k in y && y[k] !== alt[k])) { delete NQV[q.d]; if (typeof alt.nq === 'number') y.nqx = 1; } } });
   if (Object.keys(kp).length) p.kp = kp;
   /* v291: Hat sich an einer Nacht etwas geändert (die Uhr liefert nach dem Aufstehen nach), gilt ihre Kurve im Speicher als alt: nHolen holt sie neu */
   Object.keys(kp).forEach(d => { const k = NK[d], alt = T.kp[d] || {}; if (k && ['na', 'nb', 'nh', 'nv', 'nz', 'no', 'nr', 'pw', 'pr', 'pk', 'pt'].some(q => q in kp[d] && kp[d][q] !== alt[q])) { if (k === 'lädt') NKN[d] = 1; else k.wieder = 1; } });   // lädt: die Antwort unterwegs gilt noch der alten Spanne
   const nacht = p.kp && Object.keys(p.kp).some(d => p.kp[d].na);   // v242: Nachtwerte zeigt Gesundheit
   const neu = () => { if (nacht) { renderWeight(); if (!$('#v-heute').hidden && hMode === 'day') renderHome(); svNaechteHolen(); } };   // v243: die Erholung auf Heute hängt an der Nacht
-  if (p.kp && !p.vo && p.rp == null) { tdoc.patch(p); neu(); return; }   // nur Körperwerte: Cardio zeigt sie nicht
-  if (Object.keys(p).length) { tdoc.patch(p); renderTraining(); neu(); }
+  if (p.kp && !p.vo && p.rp == null) { tdoc.patch(p); neu(); }   // nur Körperwerte: Cardio zeigt sie nicht
+  else if (Object.keys(p).length) { tdoc.patch(p); renderTraining(); neu(); }
+  nqWeiter();   // v298: fehlende Ruhewerte der Nächte nachholen
 }
 /* Nacht nachholen (v290, sein Wort 14.12.: „wenn ich aufwache, will ich möglichst schnell, ohne Health zu öffnen, den aktuellen Erholungs- und Schlafwert“).
    Ursache: Die iPhone-App fragt Health genau einmal je Öffnen und Zurückkommen. Die Uhr überträgt die Nacht aber erst nach dem Entsperren ans iPhone; kam die Antwort vorher,
@@ -9927,13 +9983,13 @@ function svLaeufe() {
 }
 /* Körper je Tag: Gewicht (Eintrag), Schlaf in Stunden, HRV in ms, Ruhepuls, VO2max; null, wo nichts gemessen ist */
 const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof x === 'number' ? x : null;
-  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt), n(k.nz), erSv(d), typeof T.wr[d] === 'number' ? T.wr[d] : null, n(k.sc), n(k.ex), n(k.wz), n(k.lt)]; };   // v265: Schritte und Trainingsminuten hinten angehängt
+  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt), n(k.nz), erSv(d), typeof T.wr[d] === 'number' ? T.wr[d] : null, n(k.sc), n(k.ex), n(k.wz), n(k.lt), n(k.nq)]; };   // v265: Schritte und Trainingsminuten hinten angehängt
 /* Erholung je Tag für den Server (v243; seit v255 ohne Abgleich, nur aus Apple-Watch-Daten) */
 const erSv = d => { const t = erTeile(d); return t && t.z != null ? erProz(t.z, ER_K) : null; };
 function svKoerper() {
   const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo, T.wr)).filter(isKey).sort();
-  return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk)',
-    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms', 'erholung_prozent', 'whoop_recovery_prozent', 'schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min'],
+  return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk; nacht_ruhepuls: Ruhewert der Nacht, 10. Perzentil der Pulsmessungen im Hauptschlaf wie in Apples Vitalzeichen, er zählt in der Erholung)',
+    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms', 'erholung_prozent', 'whoop_recovery_prozent', 'schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls'],
     tage: tage.map(svKTag).map(z => istAn('gewicht') ? z : z.slice(0, 1).concat([null], z.slice(2))).filter(z => z.slice(1).some(v => v != null)) };
 }
 /* Kurven der Nacht (v248, sein Wort 9.12.: „Nachtkurven“; „Server und Gedächtnis maximal schnell“): je Nacht ein eigenes kleines Dokument „track-nacht-JJJJ-MM-TT“,

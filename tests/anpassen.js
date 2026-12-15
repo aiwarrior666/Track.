@@ -6,7 +6,7 @@ const { beispiel } = require('./daten');
 const MI = new Date(2026, 11, 10, 10, 0);
 const pad = n => String(n).padStart(2, '0'), key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
-const mitNaechten = d => { d.T.kp = {}; for (let i = 20; i >= 0; i--) d.T.kp[key(new Date(2026, 11, 10 - i))] = { sl: 430, na: new Date(2026, 11, 9 - i, 23, 10).getTime(), nb: new Date(2026, 11, 10 - i, 6, 50).getTime(), nv: 60, no: 95.5, nh: 52, nt: 36.2, nr: 14 }; return d; };
+const mitNaechten = d => { d.T.kp = {}; for (let i = 20; i >= 0; i--) d.T.kp[key(new Date(2026, 11, 10 - i))] = { sl: 430, na: new Date(2026, 11, 9 - i, 23, 10).getTime(), nb: new Date(2026, 11, 10 - i, 6, 50).getTime(), nv: 60, no: 95.5, nh: 52, nq: 49, nt: 36.2, nr: 14 }; return d; };   // nq (v298): Ruhepuls der Nacht
 
 lauf(async () => {
   const p = pruefer('Seiten anpassen'), gleich = (l, ist, soll) => p.ok(l, JSON.stringify(ist) === JSON.stringify(soll), 'ist:  ' + JSON.stringify(ist) + '\n            soll: ' + JSON.stringify(soll));
@@ -107,13 +107,22 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: mitNaechten(beispiel()) });
     await bereich(page, 'gewicht');
     const nw = () => page.$$eval('#v-gewicht .nws > .nw', l => l.map(b => b.dataset.blk + (b.hidden ? '(weg)' : '')));
-    gleich('Zeilen als Blöcke', await nw(), ['nw-nv', 'nw-no', 'nw-nh', 'nw-nt', 'nw-nr']);
+    gleich('Zeilen als Blöcke (v298: die Kachel Ruhepuls zeigt nq und behält den Schlüssel nw-nh)', [await nw(), await page.$eval('#v-gewicht .nw[data-blk="nw-nh"]', b => b.dataset.v + ' ' + b.querySelector('b').textContent)], [['nw-nv', 'nw-no', 'nw-nh', 'nw-nt', 'nw-nr'], 'nq 49/min']);
     await drueck(page, '#v-gewicht .n-hero', 650, 0);
     await page.click('#v-gewicht .nw[data-v="no"] .bb-x'); await page.waitForTimeout(400);
     await page.click('#bb-fertig');
     gleich('SpO₂ ausgeblendet, gespeichert unter nacht', [await nw(), (await gespeichert(page)).E.lay.nacht.h], [['nw-nv', 'nw-no(weg)', 'nw-nh', 'nw-nt', 'nw-nr'], ['nw-no']]);
     await page.click('#v-gewicht [data-g="sub"][data-v="gewicht"]'); await page.waitForTimeout(150);
     gleich('Gewicht hat eine eigene Anordnung', (await reihe(page, '#v-gewicht')).some(k => /weg/.test(k)), false);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
+  /* 4b. v298: Was er vor v298 an der Kachel Ruhepuls umgestellt oder ausgeblendet hat (Schlüssel nw-nh in E.lay), gilt für die Kachel mit dem neuen Wert weiter */
+  {
+    const d = mitNaechten(beispiel()); d.E = Object.assign({}, d.E, { lay: { nacht: { o: ['nw-nh', 'nw-nv', 'nw-no', 'nw-nt', 'nw-nr'], h: ['nw-nh'] } } });
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: d });
+    await bereich(page, 'gewicht');
+    gleich('alte Anordnung gilt weiter: Ruhepuls vorn und ausgeblendet', [await page.$$eval('#v-gewicht .nws > .nw', l => l.map(b => b.dataset.blk + (b.hidden ? '(weg)' : ''))), (await gespeichert(page)).E.lay.nacht], [['nw-nh(weg)', 'nw-nv', 'nw-no', 'nw-nt', 'nw-nr'], { o: ['nw-nh', 'nw-nv', 'nw-no', 'nw-nt', 'nw-nr'], h: ['nw-nh'] }]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
