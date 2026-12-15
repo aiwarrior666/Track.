@@ -1232,5 +1232,55 @@ lauf(async () => {
   P.ok('… später übertroffen: Pokal an der neueren Einheit, nicht an der ersten', pk2 === '10', pk2);
   const [pk3, pf3] = await pk({ '2025-09-01': { b: [[80, 10]] }, '2025-09-08': { b: [[80, 11]] }, '2025-09-15': { b: [[80, 12]] }, '2025-09-22': { b: [[80, 9]] } });
   P.ok('zwei Rekorde nacheinander: Pokal nur am besten 1RM jemals (15.9.), nicht am Rekord vom 8.9. (v227)', pk3 === '0100', pk3);
+  /* v302 (15.12., Bild vom Handy eines Kollegen; sein Wort: „ja bau Schalter“, Wahl A): Das Merkmal „eigener Körper“ (bw) blieb beim Umbenennen an der Übung und ließ sich weder sehen
+     noch ändern: Aus Dips wurde Schrägbankdrücken, und es zählten weiter 90 kg mit. Jetzt Schalter „Körpergewicht zählt mit“ im Blatt der Übung, gespeichert mit „Speichern“.
+     Erhalten bleibt: Name, Gruppe, alle Sätze; Dips und Klimmzüge rechnen ohne Zutun weiter mit 90 kg; Umbenennen allein ändert das Merkmal nicht.
+     50 kg × 6: mit Körpergewicht (50 + 90) × 1,2 = 168,0; ohne 50 × 1,2 = 60,0. Ganzer Weg: schalten, speichern, neu laden, sichern, getrennt einlesen. */
+  {
+    const fs = require('fs'), os = require('os'), path = require('path');
+    const gleichG = (l, ist, soll) => P.ok(l, JSON.stringify(ist) === JSON.stringify(soll), 'ist:  ' + JSON.stringify(ist) + '\n            soll: ' + JSON.stringify(soll));
+    const bwD = { S: { routines: [], running: null }, LY: {}, W: {}, MF: {}, MY: {}, T: {}, N: { folders: {}, tasks: {}, notes: {} },
+      K: { ex: { d: { n: 'Schrägbankdrücken', bw: 1, g: 'brust' }, e: { n: 'Rudern' } }, log: { [tag(-7)]: { d: [[50, 6]], e: [[50, 6]] } }, plans: {}, meta: {}, live: null } };
+    const oB = await oeffnen({ daten: bwD }), bp = oB.page;
+    const blatt = async (pg, name) => { await bereich(pg, 'training'); await pg.click('#v-training .subtabs [data-v="kraft"]'); await pg.waitForTimeout(150); await uebAuf(pg); await pg.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await pg.waitForTimeout(250); };
+    const sch = pg => pg.evaluate(() => { const b = document.querySelector('#x-bw'); return b && !b.closest('[hidden]') ? b.getAttribute('aria-checked') : 'fehlt'; });
+    const rm = async pg => (await text(pg, '#x-stats')).replace(/\s+/g, ' ');
+    await blatt(bp, 'Schrägbankdrücken');
+    gleichG('v302: Übung mit dem Merkmal zeigt den Schalter an, 1RM mit 90 kg (168)', [await sch(bp), (await rm(bp)).includes('168')], ['true', true]);
+    await bp.click('#x-bw'); await bp.waitForTimeout(100);
+    gleichG('v302: Schalter aus, vor „Speichern“ ist nichts gespeichert', [await sch(bp), (await gespeichert(bp)).K.ex.d.bw], ['false', 1]);
+    await bp.click('#x-save'); await bp.waitForTimeout(350);
+    gleichG('v302: gespeichert ohne Merkmal; Name, Gruppe und Sätze bleiben', (k => [k.ex.d.bw || null, k.ex.d.n, k.ex.d.g, JSON.stringify(k.log[tag(-7)].d)])((await gespeichert(bp)).K), [null, 'Schrägbankdrücken', 'brust', '[[50,6]]']);
+    await bp.click('#osheet [data-k="ex"]:has-text("Schrägbankdrücken")'); await bp.waitForTimeout(250);
+    gleichG('v302: das 1RM rechnet sofort ohne Körpergewicht (60)', [await sch(bp), (await rm(bp)).includes('60'), (await rm(bp)).includes('168')], ['false', true, false]);
+    await bp.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    await bp.reload(); await bp.waitForTimeout(400);
+    gleichG('v302: nach dem Neuladen weiter ohne', (await gespeichert(bp)).K.ex.d.bw || null, null);
+    /* Gegenfälle: Umbenennen allein ändert das Merkmal nicht; an einer Übung ohne Merkmal steht der Schalter aus und lässt sich einschalten */
+    await blatt(bp, 'Rudern');
+    gleichG('v302, Gegenfall: Übung ohne Merkmal, Schalter aus, 1RM 60', [await sch(bp), (await rm(bp)).includes('60')], ['false', true]);
+    await bp.fill('#x-name', 'Rudern eng'); await bp.click('#x-save'); await bp.waitForTimeout(350);
+    gleichG('v302, Gegenfall: nur umbenannt, kein Merkmal dazu', (k => [k.ex.e.n, k.ex.e.bw || null])((await gespeichert(bp)).K), ['Rudern eng', null]);
+    await bp.click('#osheet [data-k="ex"]:has-text("Rudern eng")'); await bp.waitForTimeout(250);
+    await bp.click('#x-bw'); await bp.fill('#x-name', 'Klimmzüge'); await bp.click('#x-save'); await bp.waitForTimeout(350);
+    gleichG('v302: eingeschaltet und umbenannt in einem Zug, beides gespeichert', (k => [k.ex.e.n, k.ex.e.bw])((await gespeichert(bp)).K), ['Klimmzüge', 1]);
+    await bp.click('#osheet [data-k="ex"]:has-text("Klimmzüge")'); await bp.waitForTimeout(250);
+    gleichG('v302: Klimmzüge rechnen mit 90 kg (168)', [await sch(bp), (await rm(bp)).includes('168')], ['true', true]);
+    await bp.fill('#x-name', 'Klimmzüge weit'); await bp.click('#x-save'); await bp.waitForTimeout(350);
+    gleichG('v302, Gegenfall: umbenennen behält das eingeschaltete Merkmal', (k => [k.ex.e.n, k.ex.e.bw])((await gespeichert(bp)).K), ['Klimmzüge weit', 1]);
+    await bp.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    /* Sicherung speichern und in eine leere App einlesen */
+    await einstellungen(bp);
+    const laden = bp.waitForEvent('download'); await bp.click('#esheet .act[data-h="export"]');
+    const datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'track-')), 'sicherung.json'); await (await laden).saveAs(datei);
+    const oC = await oeffnen(); await oC.page.setInputFiles('#bk-file', datei); await oC.page.waitForTimeout(400);
+    gleichG('v302: Sicherung getrennt eingelesen, Merkmale wie gespeichert', (k => [k.ex.d.bw || null, k.ex.e.bw])((await gespeichert(oC.page)).K), [null, 1]);
+    /* Tippfläche: Der Schalter liegt frei (nichts darüber) und ist mindestens 44 px hoch */
+    await bp.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    await blatt(bp, 'Klimmzüge weit');
+    P.ok('v302: Schalter frei tippbar, mindestens 44 px hoch', await bp.evaluate(() => { const b = document.querySelector('#x-bw'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), o = document.elementFromPoint(r.left + r.width - 30, r.top + r.height / 2); return r.height >= 44 && !!o && b.contains(o); }));
+    fehler.push(...oB.fehler, ...oC.fehler);
+    await oC.browser.close(); await oB.browser.close();
+  }
   await P.ende(null, fehler.concat(pf1, pf2, pf3, oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });

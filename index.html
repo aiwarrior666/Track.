@@ -2194,6 +2194,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       <span id="lbl-x-grp">Gruppe</span>
       <div class="chips" id="x-grp" role="group" aria-labelledby="lbl-x-grp"></div>
     </div>
+    <ul class="entries" id="x-bw-fld"><li><button type="button" class="two sch" role="switch" aria-checked="false" id="x-bw"><span class="l"><span>Körpergewicht zählt mit</span></span><span class="sw" aria-hidden="true"></span></button></li></ul>
     <p class="err" id="x-err" role="alert" hidden></p>
     <button class="primary" type="submit" id="x-save">Speichern</button>
     <button type="button" class="ghost danger" id="x-del">Übung löschen</button>
@@ -2240,7 +2241,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v301</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v302</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4110,7 +4111,7 @@ const kDates = () => Object.keys(K.log).filter(d => kDay(d).length).sort();
 /* Übungen mit dem eigenen Körper (Dips, Klimmzüge; Merkmal bw an der Übung): Von v89 bis v194 wurde das Körpergewicht aus dem Bereich Gewicht dazugerechnet.
    Von v195 bis v213 nie (sein Wort: „nie mit KG rechnen, wiege zu unregelmäßig“). Seit v214 ein festes Körpergewicht (sein Wort 4.12.: „bei Dips und Klimmzügen 90 kg nehmen“):
    Nur aus dem Zusatzgewicht gerechnet zeigte gleiche Kraft +13 % (+15 × 12 → +17,5 × 11); fest, damit das Wiegen nichts verschiebt. Die Empfehlung (vorgabe, lAnpassen, exKurve) rechnet weiter ohne. */
-const exBw = id => K.ex[id] && K.ex[id].bw ? 90 : 0;
+const exBw = id => K.ex[id] && K.ex[id].bw ? 90 : 0;   // seit v302 im Blatt der Übung zu schalten („Körpergewicht zählt mit“)
 /* Statistik ab (v136 bis v214, K.ab) ist weg (sein Wort 4.12.: „auf alle Einheiten in Track anwenden“): Jede Einheit zählt für den Fortschritt. Ein ab aus alten Sicherungen fällt in normK weg. */
 /* di: Nummer des Dropsatzes in dieser Einheit (−1: keiner), für die Verbesserung, die ihn auslässt. Der letzte Satz, wenn die Übung im Plan der Einheit „Dropsatz“ hat (v191);
    sonst der 4. Satz (v192, sein Wort: „jeder 4. Satz ist immer Drop gewesen“; seine Pläne hatten keinen Dropsatz eingetragen). */
@@ -5368,8 +5369,8 @@ function openX(id, view) {
   xYear = !view && tYear && has(String(tYear)) ? tYear : +lastYM.slice(0, 4);
   $('#xs-title').textContent = ex.n;
   $('#x-name').value = ex.n; $('#x-err').hidden = true; $('#x-del').textContent = 'Übung löschen';
-  $('#x-name-fld').hidden = $('#x-grp-fld').hidden = $('#x-save').hidden = $('#x-del').hidden = !!view;
-  xG = exGruppe(ex); paintXG();
+  $('#x-name-fld').hidden = $('#x-grp-fld').hidden = $('#x-bw-fld').hidden = $('#x-save').hidden = $('#x-del').hidden = !!view;
+  xG = exGruppe(ex); paintXG(); xBw = !!ex.bw; $('#x-bw').setAttribute('aria-checked', xBw);
   paintX();
   openDlg(xdlg);
   xdlg.scrollTop = 0;
@@ -5386,6 +5387,11 @@ $('#x-recap').addEventListener('click', e => {
 /* Gruppe der Übung: vorgewählt ist die gespeicherte, sonst die aus dem Namen geratene; gespeichert wird sie mit „Speichern“ */
 function paintXG() { $('#x-grp').innerHTML = GRUPPEN.map(g => '<button type="button" class="chip" data-g="' + g[0] + '" aria-pressed="' + (g[0] === xG) + '">' + g[1] + '</button>').join(''); }
 $('#x-grp').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { xG = b.dataset.g; paintXG(); } });
+/* Körpergewicht zählt mit (v302, sein Wort 15.12. zu einem Bild vom Handy eines Kollegen: „ja bau Schalter“, seine Wahl A): das Merkmal bw (exBw: 90 kg dazu) sichtbar und änderbar.
+   Bis v301 setzten es nur die eingebauten Pläne und der Import (Dips, Klimmzüge); beim Umbenennen blieb es stehen, aus Dips wurde so Schrägbankdrücken mit 90 kg mehr.
+   Gespeichert wird es wie Name und Gruppe erst mit „Speichern“; 1RM, Rekorde und Empfehlung rechnen danach aus denselben Sätzen neu. */
+let xBw = false;
+$('#x-bw').addEventListener('click', () => { xBw = !xBw; $('#x-bw').setAttribute('aria-checked', xBw); haptik('wahl'); });
 function closeX() { closeDlg(xdlg); }
 $('#xs-close').addEventListener('click', closeX);
 xdlg.addEventListener('click', e => { if (e.target === xdlg) closeX(); });
@@ -5393,7 +5399,7 @@ $('#xform').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('#x-name').value.trim();
   if (!name) { const x = $('#x-err'); x.textContent = 'Gib der Übung einen Namen.'; x.hidden = false; return; }
-  const p = { ex: {} }; p.ex[xId] = Object.assign({ n: name.slice(0, 60) }, xG ? { g: xG } : {}); kdoc.patch(p);
+  const p = { ex: {} }; p.ex[xId] = Object.assign({ n: name.slice(0, 60) }, xG ? { g: xG } : {}, { bw: xBw ? 1 : null }); kdoc.patch(p);   // bw: null löscht das Merkmal (v302)
   closeX(); renderTraining();
 });
 $('#x-del').addEventListener('click', () => {
