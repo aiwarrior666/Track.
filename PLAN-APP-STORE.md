@@ -1,4 +1,6 @@
-# Track. für den App Store
+# Track. für den App Store · früher Entwurf
+
+Stand 15.12.2026 nach der Befragung. Die öffentliche App wird als eigenständiges Projekt geführt. Die folgenden Vorschläge und offenen Fragen dokumentieren den früheren Stand. Der aktuelle Plan liegt im neuen Projekt. An der persönlichen App ändert sich dadurch nichts.
 
 ## Ziel
 Eine Person kann ohne Hilfe ihren bisherigen Plan übernehmen oder einen passenden erstellen, im Gym den nächsten Satz nachvollziehen und nach vier Wochen selbst entscheiden, ob sie bei Track. bleibt. Die persönliche App läuft unabhängig weiter.
