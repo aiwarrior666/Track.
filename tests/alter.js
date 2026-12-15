@@ -95,7 +95,7 @@ lauf(async () => {
     const docs = await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && { h: JSON.parse(m.docs['track-heute']), k: JSON.parse(m.docs['track-koerper']) }; });
     p.ok('Server: track-heute.track_alter mit sieben Teilen und Tempo 1', !!docs && docs.h.track_alter && docs.h.track_alter.teile.length === 7 && docs.h.track_alter.tempo === 1, JSON.stringify(docs && docs.h.track_alter));
     const zl = docs && docs.k.tage.find(x => x[0] === TK);
-    gleich('Server: track-koerper hat Schritte und Trainingsminuten', zl && zl.slice(-4, -2), [9000, 30]);
+    gleich('Server: track-koerper hat Schritte und Trainingsminuten', zl && zl.slice(18, 20), [9000, 30]);   // feste Plätze 18 und 19 (bis v297 von hinten gezählt; seit v298 hängt nacht_ruhepuls dahinter, die alten Spalten bleiben an ihrem Platz)
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }

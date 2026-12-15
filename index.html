@@ -266,6 +266,7 @@ dialog{overscroll-behavior:contain}
 .err[hidden],.ghost[hidden]{display:none}
 
 .figs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.figs.vier{grid-auto-flow:row;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .figs:empty{display:none}
 .fig{display:flex;flex-direction:column;gap:2px;min-width:0}
 .fig b{line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -2237,7 +2238,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v297</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v298</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -8510,7 +8511,7 @@ function hPost(o) { try { HUELLE.postMessage(o); } catch (e) {} }
    RHR, Temp, Durchschnitt über Nacht und Ausreißer markieren, alles schön ästhetisch und mit Funktion drauf zu klicken und dann detaillierte Kurve von der Nacht“, nach einem Bild aus Whoop;
    seine Wahl: dazu Atemfrequenz, Ausreißer gegen die eigenen 30 Nächte). Der Reiter heißt Gesundheit (Kennung bleibt gewicht), oben „Nacht | Gewicht“ wie „Gym | Cardio“;
    ohne Nachtwerte und ohne iPhone-App nur Gewicht wie bisher.
-   Werte je Nacht in T.kp[Tag] (iPhone-App ab 3.8; Tag = Morgen nach der Nacht): na, nb Hauptschlaf in ms, nv HRV (SDNN), nh Ø Puls im Schlaf, no SpO2 in %, nr Atemfrequenz, nt Handgelenk in °C.
+   Werte je Nacht in T.kp[Tag] (iPhone-App ab 3.8; Tag = Morgen nach der Nacht): na, nb Hauptschlaf in ms, nv HRV (SDNN), nh Ø Puls im Schlaf, nq Ruhepuls der Nacht (v298, nRuhe: rechnet die App), no SpO2 in %, nr Atemfrequenz, nt Handgelenk in °C.
    Bereich = Schnitt der eigenen letzten 30 Nächte davor (höchstens 60 Tage zurück, ab 7 Nächten) ± max(2 Standardabweichungen, Mindestbreite); außerhalb = Ausreißer: rot in der
    ungünstigen Richtung, grün in der günstigen. Temperatur als Abweichung vom eigenen Schnitt; die Uhr misst sie einmal je Nacht, deshalb im Blatt nur der Verlauf der Nächte.
    Die Kurve einer Nacht holt die App erst beim Öffnen (Nachricht nacht, Antwort TrackHuelle.nacht) und hält sie nur im Speicher: Health hat sie ohnehin. */
@@ -8640,7 +8641,8 @@ function nqAntwort(tag, hr, veraltet) {
   tdoc.patch({ kp: { [tag]: p } }); nqNeu = true;
   if (tag === nTag || tag === todayKey()) { nqNeu = false; nqZeig(); }   // die Nacht, die zu sehen ist, und die von heute (Erholung) gleich; die übrigen am Ende der Runde
 }
-/* Nachholen: Nächte der letzten 60 Tage (so weit reichen Bereich und Erholung zurück) mit Puls, aber ohne Ruhewert oder mit einem alten, eine nach der anderen von der neuesten her.
+/* Nachholen: alle Nächte mit Puls, aber ohne Ruhewert oder mit einem alten, eine nach der anderen von der neuesten her. Ohne Grenze nach hinten: Bereich und Erholung einer
+   älteren Nacht (Rückblick, Spalte erholung_prozent auf dem Server) brauchen die Ruhewerte der Nächte vor ihr, sonst fiele dort der Teil Ruhepuls weg.
    Je Nacht höchstens zwei Versuche je Start der App (NQV; eine Änderung an der Nacht setzt sie zurück). Kommt eine Antwort leer (iPhone gesperrt), hält die Runde an;
    healthForm stößt sie beim nächsten Mal wieder an. Kurven, die nur dafür geholt wurden (NQH), bleiben nicht im Speicher, außer für die letzten drei Nächte und die gezeigte:
    Sonst ginge für jede ein Dokument track-nacht-… an den Server. */
@@ -8650,8 +8652,7 @@ const nqEnde = () => { if (nqNeu) { nqNeu = false; nqZeig(); } };
 function nqWeiter() {
   const jetzt = Date.now(); if (!HUELLE || (nqLauf && jetzt - nqSeit < 3e4)) return;
   nqLauf = '';
-  const von = keyOf(addDays(parseKey(todayKey()), -60));
-  const l = nNaechte().filter(d => { const x = T.kp[d]; return d >= von && typeof x.nh === 'number' && (typeof x.nq !== 'number' || x.nqx) && (NQV[d] || 0) < 2; }).reverse();
+  const l = nNaechte().filter(d => { const x = T.kp[d]; return typeof x.nh === 'number' && (typeof x.nq !== 'number' || x.nqx) && (NQV[d] || 0) < 2; }).reverse();
   for (const d of l) {
     const k = NK[d];
     if (k !== 'lädt') { if (!nHolen(d)) continue; if (!k) NQH[d] = 1; }   // lädt: schon unterwegs (die Seite der Nacht hat gefragt), auf diese Antwort warten
@@ -8768,10 +8769,11 @@ function paintNacht() {
       const mn = tf ? fig(nZahl(w, tf.v), w.u, 'Tiefster · ' + nUhr(tf.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Min');
       const mx = th ? fig(nZahl(w, th.v), w.u, 'Höchster · ' + nUhr(th.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.max(a, y), -Infinity)), w.u, 'Max');
       h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), bk.m != null ? [bk.lo, bk.hi] : null, aus, w, nAchse(x.na, x.nb), puls ? [hl, hh] : -1, [x.na, x.nb]) + '</div>' +
-        '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : puls ? 'Ruhe' : 'Ø Nacht') + mn + mx + '</div>' +
+        /* v298 (seine Wahl B 15.12.): beim Puls vier Kacheln in zwei Reihen: Ruhe (nq) und der Schnitt der ganzen Nacht (nh), darunter Tiefster und Höchster */
+        (puls && typeof x.nh === 'number' ? '<div class="figs vier">' + fig(z[0], z[1], 'Ruhe') + fig(nZahl(w, x.nh), w.u, 'Ø Nacht') : '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : puls ? 'Ruhe' : 'Ø Nacht')) + mn + mx + '</div>' +
         '';   // v245: ohne Erklärtext; ein Tipp auf einen roten Punkt zeigt Uhrzeit und Wert
     } else h += '<p class="note">' + (!HUELLE ? 'Die Kurve der Nacht kommt aus Health, in der iPhone-App.' : k === 'lädt' ? 'Kurve wird geladen …' : 'Für diese Nacht hat Health keine einzelnen Messungen.') + '</p>' +
-      '<div class="figs">' + fig(z[0], z[1], w.k === 'nq' ? 'Ruhe' : 'Ø Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
+      '<div class="figs">' + fig(z[0], z[1], w.k === 'nq' ? 'Ruhe' : 'Ø Nacht') + (w.k === 'nq' && typeof x.nh === 'number' ? fig(nZahl(w, x.nh), w.u, 'Ø Nacht') : '') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
   } else h += '<div class="figs">' + fig(z[0], z[1], b.m != null ? 'zum Schnitt' : 'diese Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø 30 Nächte') : '') + '</div>';
   /* Verlauf der letzten 30 Tage bis zu dieser Nacht (v256, sein Wort 10.12.: „in der Statistik wenn möglich immer letzte 30 Tage“): feste Achse über 30 Tage, auch wenn erst wenige Nächte da sind; mit dem Bereich dieser Nacht */
   const dn = d => Math.round(parseKey(d) / 864e5), ab = keyOf(addDays(parseKey(tag), -29)), l = nNaechte().filter(d => d <= tag && d >= ab && typeof T.kp[d][w.k] === 'number');
