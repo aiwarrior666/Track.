@@ -8,7 +8,7 @@ const { APP, oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, blaetterZu
 const { beispiel } = require('./daten');
 
 const HTML = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
-const START = JSON.parse(HTML.match(/<script type="application\/json" id="start-gym"[^>]*>([\s\S]*?)<\/script>/)[1]);
+const START = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'start-gym.json'), 'utf8'));   // seine drei Pläne mit 15 Übungen (bis v302 als Block start-gym in index.html)
 const BLOCK = (HTML.match(/<script type="text\/plain" id="katalog"[^>]*>([\s\S]*?)<\/script>/) || [])[1] || '';
 const KMU = { dh: 'druecken_horizontal', dv: 'druecken_vertikal', zh: 'ziehen_horizontal', zv: 'ziehen_vertikal', kb: 'kniebeuge', hb: 'hueftbeuge', as: 'ausfallschritt', r: 'rumpf', t: 'tragen' };
 /* Katalog nach Namen, wie ihn die App liest (12 Felder) */
@@ -308,7 +308,8 @@ lauf(async () => {
   P.ok('… Feld „Name des Plans“ zeigt den neuen Namen', (await p.inputValue('#o-name')) === 'Ober- und Unterkörper', await p.inputValue('#o-name'));
   const pz = await gespeichert(p);
   await kraft();
-  P.ok('… Gym-Seite: „Oberkörper A starten“ (Runde beginnt vorn), keine alte Einheit zum Starten', (await text(p, '#v-training .k-los')) === 'Oberkörper A starten' && !(await p.$('#v-training [data-k="start"][aria-label^="' + namen0[0] + '"]')), await text(p, '#v-training .k-los'));
+  const reihe = () => p.evaluate(() => [...document.querySelectorAll('#v-training .rows.one .row')].map(r => r.querySelector('.name').textContent + ':' + (r.classList.contains('is-done') ? 'done' : 'wait')).join(' | '));
+  P.ok('… Gym-Seite: die vier neuen Einheiten offen (G2: jede startet mit einem Tipp), keine alte Einheit zum Starten', /^Oberkörper A:wait \| [^|]+:wait \| [^|]+:wait \| [^|]+:wait$/.test(await reihe()) && !(await p.$('#v-training [data-k="start"][aria-label^="' + namen0[0] + '"]')), await reihe());
   /* Am 1. des Monats liegt die letzte Einheit (vor zwei Tagen) im Vormonat: dorthin blättern */
   await kraft(); if (tag(2).slice(0, 7) !== tag(0).slice(0, 7)) { await p.click('#v-training .mnav [data-m="prev"]'); await p.waitForTimeout(80); }
   await p.click('#v-training [data-k="ordnen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(60);
@@ -338,7 +339,7 @@ lauf(async () => {
   P.ok('… alle zurück: Blatt zu, keine Zeile „Archiv“, o 5–7 in alter Reihenfolge, alt je ihr letzter Tag', !(await offen('#arsheet')) && !(await p.$('#o-gen [data-og="archiv"]')) && aktiv0.map(id => s.K.plans[id].o).join() === '5,6,7' &&
     s.K.plans[aktiv0[2]].alt === tag(0) && s.K.plans[aktiv0[1]].alt === zuletzt(aktiv0[1]), aktiv0.map(id => s.K.plans[id].o + ' ' + s.K.plans[id].alt).join());
   await kraft();
-  P.ok('… Gym-Seite: „Oberkörper A starten“ (die alten Tage der zurückgeholten zählen nicht für die Runde)', (await text(p, '#v-training .k-los')) === 'Oberkörper A starten', await text(p, '#v-training .k-los'));
+  P.ok('… Gym-Seite: alle sieben Einheiten offen (die alten Tage der zurückgeholten zählen nicht für die Runde)', (await reihe()).split(' | ').length === 7 && !/:done/.test(await reihe()), await reihe());
   P.ok('… die neuen Einheiten noch im Plan: der Name des Plans bleibt der des Splits', s.K.pn === 'Ober- und Unterkörper', s.K.pn);
   /* Die neuen wieder weg: Sind nur noch seine alten im Plan, heißt er wieder wie früher (pn; ohne eigenen Namen fehlt pn wie vorher) */
   await blaetterZu(p); await p.evaluate(ids => { const x = JSON.parse(localStorage.getItem('takt.v1')); ids.slice(1).forEach(id => { x.K.plans[id] = null; }); localStorage.setItem('takt.v1', JSON.stringify(x)); }, neu7);

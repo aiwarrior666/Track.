@@ -91,8 +91,12 @@ lauf(async () => {
     await bereich(page, 'training'); await kurz(page);
     const sub = await page.evaluate(() => (document.querySelector('#v-training .subtabs [aria-pressed="true"]') || {}).dataset.v);
     await page.click('#v-training .subtabs [data-v="kraft"]'); await kurz(page);
-    const kz = await page.evaluate(() => { const b = document.querySelector('#v-training .k-los'), z = document.querySelector('#v-training .k-zul'); return b && z ? Math.round(z.getBoundingClientRect().top - b.getBoundingClientRect().bottom) : -1; });
-    p.ok('Gym: „Zuletzt …“ mit Abstand unter dem Startknopf' + B, kz >= 9, String(kz));
+    /* G2 (16.12.): Den Startknopf gibt es nicht mehr; die Zeile steht mit Abstand zwischen dem, was über ihr liegt, und der Überschrift des Plans */
+    const kz = await page.evaluate(() => { const z = document.querySelector('#v-training .k-zul'), w = z && z.closest('[data-blk]'); if (!w) return null;   // Nachbarn nach der Lage auf der Seite (die Blöcke sind verschiebbar)
+      const r = z.getBoundingClientRect(), ge = [...w.parentElement.children].filter(e => e !== w && e.getBoundingClientRect().height > 0).map(e => e.getBoundingClientRect());
+      const o = Math.max(...ge.filter(g => g.bottom <= r.top + 1).map(g => g.bottom)), u = Math.min(...ge.filter(g => g.top >= r.bottom - 1).map(g => g.top));
+      return [!document.querySelector('#v-training .k-los'), Math.round(r.top - o), Math.round(u - r.bottom)]; });
+    p.ok('Gym: „Zuletzt …“ mit Abstand nach oben und unten, kein Startknopf' + B, !!kz && kz[0] && kz[1] >= 9 && kz[2] >= 9, JSON.stringify(kz));
     if (sub && sub !== 'kraft') { await page.click('#v-training .subtabs [data-v="' + sub + '"]'); await kurz(page); }
     await bereich(page, 'gewicht'); await kurz(page);
 

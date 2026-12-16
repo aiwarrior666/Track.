@@ -230,7 +230,7 @@ lauf(async () => {
   await ehAuf(q);
   P.ok('Einheit von heute zeigt den Pokal (v203, ohne Wort)', (await text(q, '#osheet [data-k="day"][data-d="' + heute + '"]')).includes('Probe') && (await q.$$('#osheet [data-k="day"][data-d="' + heute + '"] .pokal[aria-label="Rekord"]')).length === 1, await text(q, '#osheet [data-k="day"][data-d="' + heute + '"]'));
   await blattZu(q);
-  P.ok('Plan „Probe“ war heute dran: Haken, „1 von 2“, „Zweiter“ ist als Nächstes dran', (await q.$$('#v-training .rows.one .row.is-done')).length === 1 && (await text(q, '#v-training h2.sec')).includes('1 von 2') && (await text(q, '#v-training .rows.one .row.is-idle .name')) === 'Zweiter', await text(q, '#v-training h2.sec'));
+  P.ok('Plan „Probe“ heute trainiert: Haken, „1 von 2“, „Zweiter“ ist offen mit leerem Ring (G2: nichts ist „dran“)', (await q.$$('#v-training .rows.one .row.is-done')).length === 1 && (await text(q, '#v-training h2.sec')).includes('1 von 2') && (await text(q, '#v-training .rows.one .row.is-wait .name')) === 'Zweiter' && (await text(q, '#v-training .rows.one .row.is-wait .glyph')) === '' && !(await q.$('#v-training .is-idle')), await text(q, '#v-training h2.sec'));
   P.ok('seit v141 keine Zeile „Körpergewicht im …“ unter den Kennzahlen (sein Wort: „zu viel“)', !(await q.$('#v-training .kw')) && !(await text(q, '#v-training')).includes('Körpergewicht'));
   // Blatt der Übung: Die Einheit von heute ist der Rekord, Einheitswert 60 − 53,33 = +6,7 kg (v202; bis v201 +12,5 %)
   await uebAuf(q); await q.click('#osheet [data-k="ex"]:has-text("Voll")'); await q.waitForTimeout(150);
@@ -241,17 +241,17 @@ lauf(async () => {
   await g.browser.close();
 
   // --- Reihenfolge der Pläne und Runde, Einlesen nach Namen (v87), Übernahme aus Alpha Progression (v88) ---
-  /* Drei Pläne mit Platz 1 bis 3 (nach Namen stünde „Extremitäten“ vorn). Einheiten: vor 9 Tagen Torso B, vor 6 Tagen Torso A, vor 4 Tagen Extremitäten.
-     Rückwärts gelesen: Extremitäten (Platz 2), Torso A (Platz 1), dann Torso B (Platz 3, steht nicht weiter vorn → gehört zur Runde davor).
-     Laufende Runde: Torso A und Extremitäten erledigt, als Nächstes Torso B → „2 von 3“. */
+  /* Drei Pläne mit Platz 1 bis 3 (nach Namen stünde „Extremitäten“ vorn). Einheiten: vor 9 Tagen Torso B, vor 6 und vor 4 Tagen Torso A.
+     Seit G2 (16.12.) ohne Reihenfolge der Runde: Torso B und Torso A haben ihren Haken (zweimal trainiert bleibt ein Haken), Extremitäten in der Mitte ist offen → „2 von 3“.
+     (v93 bis v302: der Reihe nach, mit „dran“ am blauen Ring und Platznummern.) */
   const K4 = { ex: { x: { n: 'Rudern' }, y: { n: 'Uralt' } }, log: { [tag(60)]: { y: [[30, 10]] } }, meta: {}, live: null,
     plans: { e: { n: 'Extremitäten', items: [{ id: 'x', sets: 1 }], o: 2 }, b: { n: 'Torso B', items: [{ id: 'x', sets: 1 }], o: 3 }, a: { n: 'Torso A', items: [{ id: 'x', sets: 1 }], o: 1 } } };
-  [[9, 'b'], [6, 'a'], [4, 'e']].forEach(([n, pl]) => { K4.log[tag(n)] = { x: [[50, 10]] }; K4.meta[tag(n)] = { dur: 600, plan: pl }; });
+  [[9, 'b'], [6, 'a'], [4, 'a']].forEach(([n, pl]) => { K4.log[tag(n)] = { x: [[50, 10]] }; K4.meta[tag(n)] = { dur: 600, plan: pl }; });
   const r = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: K4 } }), s = r.page;
   await bereich(s, 'training');
   const plaene = () => s.$$eval('#v-training .rows.one .row', l => l.map(z => z.querySelector('.name').textContent + ':' + z.className.replace('row ', '') + ':' + z.querySelector('.glyph').textContent).join(' | '));
   /* Seit v126 steht die Liste fest in seiner Reihenfolge (von v106 bis v125 rückte nach oben, was dran ist), und die Überschrift zählt Einheiten eines Plans */
-  P.ok('feste Reihenfolge (v126): Torso A und Extremitäten erledigt, Torso B ist dran und bleibt auf Platz 3; Überschrift „Plan“ mit „2 von 3 Einheiten“', (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-idle:3' && /^Plan\s*2 von 3 Einheiten/.test(await text(s, '#v-training h2.sec')), (await plaene()) + ' · ' + (await text(s, '#v-training h2.sec')));
+  P.ok('feste Reihenfolge der Liste (v126), Runde ohne Reihenfolge (G2): Torso A und Torso B abgehakt, Extremitäten offen mit leerem Ring; Überschrift „Plan“ mit „2 von 3 Einheiten“', (await plaene()) === 'Torso A:is-done: | Extremitäten:is-wait: | Torso B:is-done:' && /^Plan\s*2 von 3 Einheiten/.test(await text(s, '#v-training h2.sec')), (await plaene()) + ' · ' + (await text(s, '#v-training h2.sec')));
   /* Übungen (v90, v97): „Rudern“ war in den vier Wochen bis zur jüngsten Einheit dran (vor 4 Tagen), „Uralt“ zuletzt vor 60 Tagen → liegt in derselben Liste hinter der letzten Zeile
      „Weitere Übungen“ (bis v96 eine eigene, dritte Klappzeile unter „Einheiten“; seit v99 steht oben, was in einem Plan steht: „Rudern“, und „Uralt“ steht in keinem). Zu sind nur „Übungen“ und „Einheiten“ zu sehen; die Zeilen entstehen erst beim Aufklappen.
      Mit der Liste geht auch ihr älterer Teil wieder zu. Kein Plan trägt mehr ein Play-Zeichen: Jeder Kreis ist ein Ring mit Haken oder Zahl. */
@@ -270,10 +270,10 @@ lauf(async () => {
   P.ok('Kopfzeile deckt den Titel ganz, nur der untere Rand läuft aus', await s.evaluate(() => { const c = getComputedStyle(document.querySelector('.top')); return c.backgroundColor === 'rgb(10, 10, 11)' && /calc\(100% - 18px\)/.test(c.maskImage || c.webkitMaskImage || ''); }));
   P.ok('Pläne ohne Play-Zeichen: Ringe ohne Füllung', await s.evaluate(() => [...document.querySelectorAll('#v-training .rows.one .glyph')].every(g => !g.querySelector('path[d^="M5"]') && getComputedStyle(g).backgroundColor === 'rgba(0, 0, 0, 0)')));
   P.ok('Grund Graphit (seit v181, vorher Nachtblau); Blätter deckend eine Stufe heller ohne Milchglas (seit v277, vorher Glas) und rundum gerundet (v94)', await s.evaluate(() => { const c = getComputedStyle(document.querySelector('#xsheet')); return getComputedStyle(document.body).backgroundColor === 'rgb(10, 10, 11)' && c.backgroundColor === 'rgb(23, 23, 26)' && !/blur/.test(c.backdropFilter || c.webkitBackdropFilter || '') && parseFloat(c.borderBottomLeftRadius) >= 24; }));
-  // Torso B heute trainiert: Der letzte Plan der Reihe war dran → die Runde ist voll. Weil in ihr diese Woche trainiert wurde, bleibt sie mit drei Haken bis Montag stehen (v93)
-  await blattZu(s); await s.click('#v-training [data-k=\"start\"][aria-label^="Torso B"]'); await s.waitForTimeout(250); await s.click('#l-items .chk'); await s.click('#l-save'); await s.waitForTimeout(200); await s.click('#rs-ok');
-  P.ok('Runde voll und diese Woche trainiert: drei Haken bis Montag, „3 von 3“', (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done:' && (await text(s, '#v-training h2.sec')).includes('3 von 3'), await plaene());
-  // Neuer Plan: hängt sich hinten an (Platz 4), obwohl „Arme“ nach Namen vorn stünde. Mit vier Plänen ist die Runde wieder offen: Die drei anderen waren dran, „Arme“ kommt als Nächstes.
+  // Extremitäten heute trainiert: Alle drei waren dran → die Runde ist voll und bleibt mit drei Haken stehen (bis zur nächsten Einheit oder bis Montag)
+  await blattZu(s); await s.click('#v-training [data-k=\"start\"][aria-label^="Extremitäten"]'); await s.waitForTimeout(250); await s.click('#l-items .chk'); await s.click('#l-save'); await s.waitForTimeout(200); await s.click('#rs-ok');
+  P.ok('Runde voll und diese Woche trainiert: drei Haken, „3 von 3“', (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done:' && (await text(s, '#v-training h2.sec')).includes('3 von 3'), await plaene());
+  // Neuer Plan: hängt sich hinten an (Platz 4), obwohl „Arme“ nach Namen vorn stünde. Mit vier Plänen ist die Runde wieder offen: Die drei anderen waren dran, „Arme“ ist offen.
   /* Blatt „Plan“ (v126): „Anpassen“ in der Überschrift öffnet es; es zeigt die Einheiten in ihrer Reihenfolge mit der Zahl ihrer Übungen. „Einheit hinzufügen“ öffnet darüber das Blatt der Einheit. */
   const oListe = () => s.$$eval('#o-items .prow', l => l.map(z => z.querySelector('b').firstChild.textContent + ':' + z.querySelector('small').textContent).join(' | '));
   const platz = async () => Object.values((await gespeichert(s)).K.plans).filter(Boolean).sort((a, b) => a.o - b.o).map(p => p.n + ':' + p.o).join(' ');
@@ -283,18 +283,17 @@ lauf(async () => {
   P.ok('„Einheit hinzufügen“ öffnet das Blatt „Neue Einheit im Plan“ über dem Blatt „Plan“', (await text(s, '#ps-title')) === 'Neue Einheit im Plan' && await s.evaluate(() => document.querySelector('#osheet').open && document.querySelector('#psheet').open));
   await s.fill('#p-name', 'Arme'); await s.click('#p-add'); await s.fill('#uw-q', 'Rudern'); await s.press('#uw-q', 'Enter'); await s.waitForTimeout(80); await s.click('#psheet button[type="submit"]'); await s.waitForTimeout(200);   // Übung wählen (P1): Enter nimmt den genauen Namen
   const neuerPlan = Object.values((await gespeichert(s)).K.plans).find(p => p && p.n === 'Arme');
-  P.ok('neue Einheit trägt Platz 4, ist als Nächstes dran und steht am Ende (auch im Blatt „Plan“, das offen bleibt)', (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done: | Arme:is-idle:4' && neuerPlan.o === 4 && (await oListe()).endsWith('| Arme:1 Übung') && await s.evaluate(() => document.querySelector('#osheet').open && !document.querySelector('#psheet').open), (await plaene()) + ' · ' + (await oListe()));
+  P.ok('neue Einheit trägt Platz 4, ist offen und steht am Ende (auch im Blatt „Plan“, das offen bleibt)', (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done: | Arme:is-wait:' && neuerPlan.o === 4 && (await oListe()).endsWith('| Arme:1 Übung') && await s.evaluate(() => document.querySelector('#osheet').open && !document.querySelector('#psheet').open), (await plaene()) + ' · ' + (await oListe()));
   /* Ziehen am Griff: „Arme“ (Platz 4) über die erste Zeile → Arme 1, Torso A 2, Extremitäten 3, Torso B 4. Gespeichert wird sofort, Name und Übungen bleiben.
-     Runde danach: Ereignisse nach Tag (vor 9 Tagen Torso B, vor 6 Torso A, vor 4 Extremitäten, heute Torso B); von hinten gelesen gehören zur Runde, solange der Platz kleiner wird:
-     Torso B (4), Extremitäten (3), Torso A (2), dann Torso B (4) nicht mehr. Zuletzt war der letzte Platz dran → voll, heute trainiert → drei Haken bleiben, Arme wartet auf Platz 1. */
+     Die Runde hängt seit G2 nicht mehr an den Plätzen: drei Haken bleiben, Arme ist offen, wo immer sie steht. */
   const ziehe = async (von, nach) => { const b = await s.evaluate(([a, z]) => { const l = [...document.querySelectorAll('#o-items .prow')], g = l[a].querySelector('.griff').getBoundingClientRect(), t = l[z].getBoundingClientRect(); return { x: g.left + g.width / 2, y: g.top + g.height / 2, zy: t.top + (z < a ? 4 : t.height - 4) }; }, [von, nach]);
     await s.mouse.move(b.x, b.y); await s.mouse.down(); await s.mouse.move(b.x, (b.y + b.zy) / 2, { steps: 4 }); await s.mouse.move(b.x, b.zy, { steps: 4 }); await s.mouse.up(); await s.waitForTimeout(150); };
   await ziehe(3, 0);
   const armeNach = Object.values((await gespeichert(s)).K.plans).find(p => p && p.n === 'Arme');
   P.ok('Arme an den Anfang gezogen: Plätze 1 bis 4 neu gespeichert, Name und Übungen bleiben, Blatt und Gym zeigen die neue Reihenfolge',
-    (await platz()) === 'Arme:1 Torso A:2 Extremitäten:3 Torso B:4' && armeNach.items.length === 1 && (await oListe()) === 'Arme:1 Übung | Torso A:1 Übung | Extremitäten:1 Übung | Torso B:1 Übung' && (await plaene()) === 'Arme:is-wait:1 | Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done:', (await platz()) + ' · ' + (await oListe()) + ' · ' + (await plaene()));
+    (await platz()) === 'Arme:1 Torso A:2 Extremitäten:3 Torso B:4' && armeNach.items.length === 1 && (await oListe()) === 'Arme:1 Übung | Torso A:1 Übung | Extremitäten:1 Übung | Torso B:1 Übung' && (await plaene()) === 'Arme:is-wait: | Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done:', (await platz()) + ' · ' + (await oListe()) + ' · ' + (await plaene()));
   await ziehe(0, 3);
-  P.ok('und wieder ans Ende gezogen: die alte Reihenfolge, Arme ist wieder dran', (await platz()) === 'Torso A:1 Extremitäten:2 Torso B:3 Arme:4' && (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done: | Arme:is-idle:4', (await platz()) + ' · ' + (await plaene()));
+  P.ok('und wieder ans Ende gezogen: die alte Reihenfolge, Arme bleibt offen', (await platz()) === 'Torso A:1 Extremitäten:2 Torso B:3 Arme:4' && (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done: | Arme:is-wait:', (await platz()) + ' · ' + (await plaene()));
   await s.click('#o-items .o-go[aria-label^="Torso A"]'); await s.waitForTimeout(100);
   P.ok('Tipp auf eine Zeile öffnet die Einheit: „Einheit im Plan“ mit ihrem Namen, löschen heißt „Aus dem Plan löschen“', (await text(s, '#ps-title')) === 'Einheit im Plan' && (await s.inputValue('#p-name')) === 'Torso A' && (await text(s, '#p-del')) === 'Aus dem Plan löschen');
   await s.click('#ps-close'); await s.click('#os-close'); await s.waitForTimeout(100);
@@ -354,20 +353,25 @@ lauf(async () => {
   P.ok('Vorgabe mit der ganzen Last (G1): oben angekommen +5 kg, 123 / 95 → 8 Wdh: 20 × 8; die Spalte 1RM mit 75 kg (95 × 8 = 120,3)', v5 === '20×8×120,3', v5);
   await t.click('#l-del'); await t.click('#l-del'); await b5.browser.close();
 
-  /* Seine Pläne stehen fest in der App (Block start-gym) und kommen beim ersten Start von selbst. Seit v112 ohne die alten Einheiten (sein Neuanfang ab Montag, 23.11.2026):
-     3 Pläne, ihre 15 Übungen, keine Einheit. Der Merker takt.start trägt den Stand: Was er danach löscht, kommt beim nächsten Start nicht zurück. */
-  const h6 = await oeffnen({ historie: true }), u = h6.page, K6 = (await gespeichert(u)).K, stand = await u.evaluate(() => document.querySelector('#start-gym').dataset.stand);
+  /* Fest eingebaute Pläne (Block start-gym, v89 bis v302) gibt es seit G3 (16.12.) nicht mehr: Auch ein echter erster Start (o.historie: der Browser gibt sich nicht als
+     ferngesteuert zu erkennen) beginnt leer, ohne Plan, ohne Übung und ohne den Merker takt.start. Gegenfall sein Gerät: Wer die drei Pläne schon hat (und den Merker), behält sie
+     unverändert, auch über das Neuladen. */
+  const h6 = await oeffnen({ historie: true }), u = h6.page, K6 = (await gespeichert(u)).K || {};
   const merker6 = await u.evaluate(() => [localStorage.getItem('takt.start'), localStorage.getItem('takt.neu'), localStorage.getItem('takt.gymAlt')].join('|'));
-  P.ok('erster Start: 3 Pläne und ihre 15 Übungen sind da, keine Einheit; der Merker des Stands steht, vom ausgebauten „Neu beginnen“ (v112 bis v165) entsteht nichts', Object.keys(K6.log).length === 0 && Object.values(K6.ex).filter(Boolean).length === 15 && Object.values(K6.plans).filter(Boolean).length === 3 && merker6 === '2026-11-20||', Object.keys(K6.log).length + ' · ' + merker6);
-  P.ok('Dips und Klimmzüge sind Übungen mit Körpergewicht, Namen ohne Klammern', Object.values(K6.ex).filter(x => x.bw).map(x => x.n).sort().join() === 'Dips,Klimmzüge weit mit Obergriff' && !Object.values(K6.ex).some(x => /[()]/.test(x.n)));
+  P.ok('G3: echter erster Start ist leer: kein Plan, keine Übung, keine Einheit, kein Merker; im Dokument steht kein Block start-gym mehr', !Object.keys(K6.plans || {}).length && !Object.keys(K6.ex || {}).length && !Object.keys(K6.log || {}).length && merker6 === '||' && !(await u.$('#start-gym')), JSON.stringify(K6).slice(0, 200) + ' · ' + merker6);
+  { const START6 = JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname, 'start-gym.json'), 'utf8'));
+    await u.evaluate(k => { localStorage.setItem('takt.v1', JSON.stringify({ S: { routines: [], running: null }, LY: {}, K: Object.assign({ log: {}, meta: {}, live: null }, k) })); localStorage.setItem('takt.start', '2026-11-20'); }, START6);
+    await u.reload(); await u.waitForTimeout(300);
+    const K6b = (await gespeichert(u)).K;
+    P.ok('G3, Gegenfall sein Gerät: die drei Pläne und 15 Übungen bleiben, wie sie sind; Dips und Klimmzüge mit Körpergewicht', Object.values(K6b.plans).filter(Boolean).length === 3 && Object.values(K6b.ex).filter(Boolean).length === 15 && Object.values(K6b.ex).filter(x => x.bw).map(x => x.n).sort().join() === 'Dips,Klimmzüge weit mit Obergriff' && JSON.stringify(K6b.plans) === JSON.stringify(START6.plans), JSON.stringify(K6b.plans).slice(0, 200)); }
   await bereich(u, 'training');
-  /* Seine Reihenfolge steht in den Plänen (o); die Zahl im Ring nennt den Platz */
+  /* Seine Reihenfolge steht in den Plänen (o); seit G2 sind die Ringe leer, bis die Einheit trainiert ist */
   const reihe6 = Object.values((await gespeichert(u)).K.plans).filter(Boolean).sort((a, b) => a.o - b.o).map(x => x.n).join(' | ');
-  const ringe6 = await u.$$eval('#v-training .rows.one .row', l => l.map(r => r.querySelector('.name').textContent + (r.classList.contains('is-done') ? '' : ':' + r.querySelector('.glyph').textContent)).sort().join(' | '));
-  P.ok('seine drei Pläne in seiner Reihenfolge (Torso A, Extremitäten, Torso B), die Ringe nennen den Platz', reihe6 === 'Torso A | Extremitäten | Torso B' && ['Extremitäten', 'Torso A', 'Torso B'].every(n => ringe6.includes(n)) && !/Torso A:[^1]|Extremitäten:[^2]|Torso B:[^3]/.test(ringe6), reihe6 + ' · ' + ringe6);
+  const ringe6 = await u.$$eval('#v-training .rows.one .row', l => l.map(r => r.querySelector('.name').textContent + ':' + r.querySelector('.glyph').textContent).join(' | '));
+  P.ok('seine drei Pläne in seiner Reihenfolge (Torso A, Extremitäten, Torso B), die Ringe sind leer', reihe6 === 'Torso A | Extremitäten | Torso B' && ringe6 === 'Torso A: | Extremitäten: | Torso B:', reihe6 + ' · ' + ringe6);
   await u.evaluate(() => { const d = JSON.parse(localStorage.getItem('takt.v1')), id = Object.keys(d.K.plans).find(k => d.K.plans[k].n === 'Torso B'); delete d.K.plans[id]; localStorage.setItem('takt.v1', JSON.stringify(d)); });
   await u.reload(); await u.waitForTimeout(300);
-  P.ok('zweiter Start: nichts wird noch einmal eingelesen, ein gelöschter Plan bleibt weg', Object.values((await gespeichert(u)).K.plans).filter(Boolean).length === 2);
+  P.ok('ein gelöschter Plan bleibt nach dem Neuladen weg (nichts wird je wieder eingelesen)', Object.values((await gespeichert(u)).K.plans).filter(Boolean).length === 2);
   /* „Neu beginnen“ (v112 bis v165) löschte einmal je Gerät alle Einheiten vor dem 23.11.2026. Seit v166 ausgebaut: Auch ohne den Merker takt.neu bleibt beim Start alles, wie es gespeichert ist. */
   await u.evaluate(() => { const d = JSON.parse(localStorage.getItem('takt.v1'));
     d.K = { ex: { u: { n: 'Uralt' }, b: { n: 'Bank', z: 10, st: 5 } }, log: { '2026-11-20': { u: [[10, 10]], b: [[40, 10]] }, '2026-11-23': { b: [[40, 11]] } }, plans: {}, meta: { '2026-11-20': { dur: 600, plan: null } }, live: null };
@@ -377,42 +381,48 @@ lauf(async () => {
   P.ok('Start ohne Merker takt.neu: Einheiten vor dem 23.11.2026 und ihre Übungen bleiben, nichts wird gelöscht', Object.keys(K6n.log).join() === '2026-11-20,2026-11-23' && Object.keys(K6n.ex).sort().join() === 'b,u' && K6n.meta['2026-11-20'].dur === 600 && (await u.evaluate(() => localStorage.getItem('takt.neu') + '|' + localStorage.getItem('takt.gymAlt'))) === 'null|null', JSON.stringify(K6n.log));
   await h6.browser.close();
 
-  // --- Plan überspringen und Beginn der neuen Runde (v93) ---
-  /* Sein Fall: Torso A und Extremitäten waren letzte Woche dran (vor 9 und 8 Tagen, also sicher vor dem Montag dieser Woche), Torso B ist offen und als Nächstes dran.
-     Nur dieser Plan trägt den Knopf zum Überspringen. Übersprungen ist die Runde voll, und weil diese Woche noch nichts trainiert wurde, beginnt sofort die neue:
-     nichts erledigt, Torso A ist dran. „Rückgängig“ holt den alten Stand zurück. */
+  // --- Runde ohne Reihenfolge (G2, 16.12.; v93 bis v302: der Reihe nach, mit „dran“ und Überspringen) ---
+  /* Sein Fall (16.12.): „nicht wieder bei Einheit 1 anfangen, wenn 2 übersprungen und 3 gemacht, vielleicht macht man ja dann Einheit 2 später“.
+     Torso A (Platz 1) vor 9 Tagen, Torso B (Platz 3) vor 8 Tagen, also sicher vor dem Montag dieser Woche: Beide haben ihren Haken, Extremitäten (Platz 2) ist offen und bleibt es
+     über die Woche hinaus. Nichts ist „dran“, es gibt keinen Hauptknopf und keinen Knopf zum Überspringen; ein Tipp auf die Zeile startet. */
   const K7 = () => ({ ex: { x: { n: 'Rudern' } }, log: {}, meta: {}, live: null,
     plans: { a: { n: 'Torso A', items: [{ id: 'x', sets: 1 }], o: 1 }, e: { n: 'Extremitäten', items: [{ id: 'x', sets: 1 }], o: 2 }, b: { n: 'Torso B', items: [{ id: 'x', sets: 1 }], o: 3 } } });
   const mit = (k, liste) => { liste.forEach(([n, pl]) => { k.log[tag(n)] = { x: [[50, 10]] }; k.meta[tag(n)] = { dur: 600, plan: pl }; }); return k; };
-  const o7 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: mit(K7(), [[9, 'a'], [8, 'e']]) } }), v = o7.page;
+  const reiheVon = pg => pg.$$eval('#v-training .rows.one .row', l => l.map(z => z.querySelector('.name').textContent + ':' + z.className.replace('row ', '') + (z.querySelector('.glyph').textContent.trim() ? ':Zahl' : '') + (z.querySelector('[data-k="skip"]') ? ':Knopf' : '')).join(' | '));
+  const o7 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: mit(K7(), [[9, 'a'], [8, 'b']]) } }), v = o7.page;
   await bereich(v, 'training');
-  const reihe = () => v.$$eval('#v-training .rows.one .row', l => l.map(z => z.querySelector('.name').textContent + ':' + z.className.replace('row ', '') + (z.querySelector('[data-k="skip"]') ? ':Knopf' : '')).join(' | '));
-  P.ok('letzte Woche zwei von drei: Torso B ist dran und trägt als einziger den Knopf zum Überspringen', (await reihe()) === 'Torso A:is-done | Extremitäten:is-done | Torso B:is-idle:Knopf', await reihe());
-  await v.click('#v-training [data-k="skip"]'); await v.waitForTimeout(150);
-  P.ok('übersprungen ohne Einheit in dieser Woche: sofort neue Runde, Torso A ist dran', (await reihe()) === 'Torso A:is-idle:Knopf | Extremitäten:is-wait | Torso B:is-wait' && !(await text(v, '#v-training h2.sec')).includes(' von ') && (await text(v, '#toast')).includes('Übersprungen'), await reihe() + ' · ' + await text(v, '#toast'));
-  await v.click('#toast button'); await v.waitForTimeout(150);
-  P.ok('„Rückgängig“: Torso B ist wieder offen', (await reihe()) === 'Torso A:is-done | Extremitäten:is-done | Torso B:is-idle:Knopf', await reihe());
+  const K7vor = (await gespeichert(v)).K;
+  P.ok('G2: 1 und 3 gemacht, 2 ausgelassen: Torso A und Torso B abgehakt, Extremitäten offen; kein „dran“, keine Platznummer, kein Knopf zum Überspringen, „2 von 3“', (await reiheVon(v)) === 'Torso A:is-done | Extremitäten:is-wait | Torso B:is-done' && (await text(v, '#v-training h2.sec')).includes('2 von 3 Einheiten'), await reiheVon(v) + ' · ' + await text(v, '#v-training h2.sec'));
+  P.ok('G2: kein Hauptknopf „… starten“, nur die Zeile „Zuletzt“ in ihrer Hülle', !(await v.$('#v-training .k-los')) && !(await v.$('#v-training .primary[data-k="start"]')) && (await text(v, '#v-training [data-blk="k-start"] .k-zul')).startsWith('Zuletzt Torso B'), await text(v, '#v-training [data-blk="k-start"]'));
+  P.ok('G2: die Zeile nennt sich „Extremitäten starten“, die abgehakte „…, in dieser Runde schon trainiert“', (await v.getAttribute('#v-training [data-k="start"][data-id="e"]', 'aria-label')) === 'Extremitäten starten' && (await v.getAttribute('#v-training [data-k="start"][data-id="a"]', 'aria-label')) === 'Torso A starten, in dieser Runde schon trainiert');
+  P.ok('G2: Ansehen ändert nichts am Gespeicherten', JSON.stringify((await gespeichert(v)).K) === JSON.stringify(K7vor));
+  // Tipp auf die offene Zeile startet sie; gespeichert ist die Runde voll: drei Haken, „3 von 3“
+  await v.click('#v-training [data-k="start"][data-id="e"]'); await v.waitForTimeout(250);
+  P.ok('G2: Tipp auf die Zeile startet das Training dieser Einheit', await v.evaluate(() => document.querySelector('#lsheet').open) && (await gespeichert(v)).K.live.plan === 'e');
+  await v.click('#l-items .chk'); await v.click('#l-save'); await v.waitForTimeout(200); await v.click('#rs-ok'); await v.waitForTimeout(100);
+  P.ok('G2: die ausgelassene Einheit später gemacht: Runde voll, drei Haken, „3 von 3“', (await reiheVon(v)) === 'Torso A:is-done | Extremitäten:is-done | Torso B:is-done' && (await text(v, '#v-training h2.sec')).includes('3 von 3'), await reiheVon(v));
+  await v.reload(); await v.waitForTimeout(300); await bereich(v, 'training');
+  P.ok('G2: nach dem Neuladen gleich', (await reiheVon(v)) === 'Torso A:is-done | Extremitäten:is-done | Torso B:is-done', await reiheVon(v));
   await o7.browser.close();
-  /* Diese Woche trainiert: Torso A heute. Extremitäten überspringen → Torso B ist dran. Auch Torso B überspringen → die Runde ist voll, bleibt aber bis Montag stehen,
-     weil in ihr diese Woche trainiert wurde („1 von 3“, kein Knopf mehr). Gespeichert ist je übersprungenem Plan ein Eintrag unter dem heutigen Tag. */
-  const o8 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: mit(K7(), [[0, 'a']]) } }); const y8 = o8.page;
-  await bereich(y8, 'training');
-  const reihe8 = () => y8.$$eval('#v-training .rows.one .row', l => l.map(z => z.querySelector('.name').textContent + ':' + z.className.replace('row ', '') + (z.querySelector('[data-k="skip"]') ? ':Knopf' : '')).join(' | '));
-  await y8.click('#v-training [data-k="skip"]'); await y8.waitForTimeout(100);
-  P.ok('diese Woche trainiert, Extremitäten übersprungen: Torso B ist dran', (await reihe8()) === 'Torso A:is-done | Extremitäten:is-skip | Torso B:is-idle:Knopf' && (await text(y8, '#v-training .is-skip .meta')) === 'übersprungen', await reihe8());
-  await y8.click('#v-training [data-k="skip"]'); await y8.waitForTimeout(100);
-  const aus8 = (await gespeichert(y8)).K.aus;
-  P.ok('auch Torso B übersprungen: Die Runde bleibt bis Montag stehen, „1 von 3“, kein Knopf', (await reihe8()) === 'Torso A:is-done | Extremitäten:is-skip | Torso B:is-skip' && (await text(y8, '#v-training h2.sec')).includes('1 von 3') && JSON.stringify(aus8) === JSON.stringify({ [heute]: { e: 1, b: 1 } }), await reihe8() + ' · ' + JSON.stringify(aus8));
-  // In der vollen Runde einen Plan starten und speichern beginnt die nächste: Torso A heute noch einmal → wieder Torso A erledigt, Extremitäten dran… hier genügt: der übersprungene Plan lässt sich trotzdem starten
-  await blattZu(y8); await y8.click('#v-training [data-k=\"start\"][aria-label^="Extremitäten"]'); await y8.waitForTimeout(250); await y8.click('#l-items .chk'); await y8.click('#l-save'); await y8.waitForTimeout(200); await y8.click('#rs-ok');
-  P.ok('übersprungenen Plan doch trainiert: Der Eintrag „übersprungen“ für ihn ist weg', !(((await gespeichert(y8)).K.aus || {})[heute] || {}).e, JSON.stringify((await gespeichert(y8)).K.aus));
-  await o8.browser.close();
-  /* Montag danach: Dieselbe volle Runde, aber alles liegt vor dieser Woche (Torso A vor 8 Tagen trainiert, die anderen beiden damals übersprungen) → die neue Runde hat begonnen. */
-  const k9 = mit(K7(), [[8, 'a']]); k9.aus = { [tag(8)]: { e: 1, b: 1 } };
-  const o9 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: k9 } }); await bereich(o9.page, 'training');
-  const reihe9 = await o9.page.$$eval('#v-training .rows.one .row', l => l.map(z => z.querySelector('.name').textContent + ':' + z.className.replace('row ', '')).join(' | '));
-  P.ok('volle Runde aus der Vorwoche: neue Runde, Torso A ist dran', reihe9 === 'Torso A:is-idle | Extremitäten:is-wait | Torso B:is-wait', reihe9);
-  await o9.browser.close();
+  /* Alte Daten: Einträge „übersprungen“ (K.aus, v93 bis v302) bleiben gespeichert und zählen nicht mehr. Torso A heute, Extremitäten und Torso B früher heute „übersprungen“:
+     ein Haken, zwei offen, „1 von 3“ (bis v302: Runde voll). */
+  const rf = [];
+  { const k8 = mit(K7(), [[0, 'a']]); k8.aus = { [heute]: { e: 1, b: 1 } };
+    const r8 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: k8 } }), y8 = r8.page; await bereich(y8, 'training');
+    P.ok('G2: alte Einträge „übersprungen“ zählen nicht: ein Haken, zwei offen, „1 von 3“; gespeichert bleiben sie', (await reiheVon(y8)) === 'Torso A:is-done | Extremitäten:is-wait | Torso B:is-wait' && (await text(y8, '#v-training h2.sec')).includes('1 von 3') && JSON.stringify((await gespeichert(y8)).K.aus) === JSON.stringify({ [heute]: { e: 1, b: 1 } }), await reiheVon(y8) + ' · ' + JSON.stringify((await gespeichert(y8)).K.aus));
+    rf.push(...r8.fehler); await r8.browser.close(); }
+  /* Volle Runde aus der Vorwoche (vor 10, 9 und 8 Tagen): Seine Regel vom 24.11. bleibt, montags beginnt die neue → nichts abgehakt, keine Zahl in der Überschrift. */
+  { const r9 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: mit(K7(), [[10, 'a'], [9, 'e'], [8, 'b']]) } }); await bereich(r9.page, 'training');
+    P.ok('G2: volle Runde aus der Vorwoche: neue Runde, nichts abgehakt', (await reiheVon(r9.page)) === 'Torso A:is-wait | Extremitäten:is-wait | Torso B:is-wait' && !(await text(r9.page, '#v-training h2.sec')).includes(' von '), await reiheVon(r9.page));
+    rf.push(...r9.fehler); await r9.browser.close(); }
+  /* Nach einer vollen Runde (vor 12, 11, 10 Tagen) beginnt die nächste Einheit die neue: Extremitäten heute → nur sie ist abgehakt, „1 von 3“.
+     Gegenfall doppelt: Torso A vor 9 und vor 8 Tagen, Torso B vor 7 → zwei Haken, Extremitäten offen (die zweite Einheit Torso A beginnt keine neue Runde). */
+  { const r10 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: mit(K7(), [[12, 'a'], [11, 'e'], [10, 'b'], [0, 'e']]) } }); await bereich(r10.page, 'training');
+    P.ok('G2: nach voller Runde beginnt die nächste Einheit die neue: nur Extremitäten abgehakt, „1 von 3“', (await reiheVon(r10.page)) === 'Torso A:is-wait | Extremitäten:is-done | Torso B:is-wait' && (await text(r10.page, '#v-training h2.sec')).includes('1 von 3'), await reiheVon(r10.page));
+    rf.push(...r10.fehler); await r10.browser.close();
+    const r11 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: mit(K7(), [[9, 'a'], [8, 'a'], [7, 'b']]) } }); await bereich(r11.page, 'training');
+    P.ok('G2, Gegenfall: dieselbe Einheit zweimal beginnt keine neue Runde: Torso A und Torso B abgehakt, Extremitäten offen', (await reiheVon(r11.page)) === 'Torso A:is-done | Extremitäten:is-wait | Torso B:is-done', await reiheVon(r11.page));
+    rf.push(...r11.fehler); await r11.browser.close(); }
   /* Laufendes Training im Vollbild (v96, sein Wunsch: „ganzer Bildschirm … will Fokus darauf“). Ein Plan mit einer Übung und drei Sätzen, ohne frühere Einheit:
      Das Blatt deckt den ganzen Bildschirm (390 × 844), seit v277 deckend #17171A wie jedes Blatt (v101 bis v276 Glas auf ::backdrop, v98 bis v100 deckend #1C1C1E), ohne Rundung und ohne Milchglas; die Knöpfe zum Beenden stehen unten am Bildschirm.
      „+ Satz“, „− Satz“ und „Übung entfernen“ stehen erst nach einem Tipp auf „…“ da. Schließen lässt das Training weiterlaufen; nach einem Neuladen steht es von selbst wieder im Vollbild da,
@@ -542,7 +552,7 @@ lauf(async () => {
     await o13.browser.close();
   }
   /* v106: stärkste und schwächste Übung, Umsortieren im Plan per Ziehen, großer Titel, Zahlen für das Widget, Tippflächen.
-     Uhr: 15. des laufenden Monats, 12 Uhr. Pläne: Torso (Rudern, Curls, Platz 1), Beine (Curls, Platz 2). Torso am 10. trainiert → Beine ist dran, heute noch nichts.
+     Uhr: 15. des laufenden Monats, 12 Uhr. Pläne: Torso (Rudern, Curls, Platz 1), Beine (Curls, Platz 2). Torso am 10. trainiert → Beine ist noch offen (G2: ohne Reihenfolge, die eine offene Einheit steht mit Namen im Widget), heute noch nichts.
      Rudern: Vormonat 40 × 10 (1RM 40 · (1 + 10/30) = 53,33), am 10. 44 × 10 (58,67) → +10,0 %. Curls: 10 × 10 (13,33), dann 10 × 8 (12,67) → −5,0 %. */
   const ym13 = heute.slice(0, 7), mitte13 = new Date(+heute.slice(0, 4), +heute.slice(5, 7) - 1, 15, 12);
   const hStub13 = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
@@ -553,7 +563,7 @@ lauf(async () => {
   // v109 (sein Bildschirmfoto vom 25.11.: „ich will auf heute das nicht sehen mit gym“): Auf Heute steht kein Plan mehr, auch wenn einer dran ist
   P.ok('auf Heute steht kein Plan und kein Knopf zum Starten', await wp.evaluate(() => !document.querySelector('#v-heute .dran, #v-heute [data-k="start"]') && !document.querySelector('#v-heute').textContent.includes('Heute dran')));
   const zahlen = await wp.evaluate(() => { const st = window.__post.filter(m => m.art === 'stand').pop(); return st ? st.zahlen.map(z => z.b + ':' + z.t + ':' + z.w + ':' + z.s).join(' | ') : 'kein Stand'; });
-  P.ok('Widget „Überblick“: Gym mit dem Plan, der heute dran ist (keine Läufe, kein Gewicht, keine Finanzen → nur diese Kachel)', zahlen === 'training:Gym:Beine:heute dran', zahlen);
+  P.ok('Widget „Überblick“: Gym mit der Einheit, die in der Runde noch offen ist (keine Läufe, kein Gewicht, keine Finanzen → nur diese Kachel)', zahlen === 'training:Gym:Beine:noch offen', zahlen);
   await bereich(wp, 'training');
   P.ok('seit v141 keine Karte „Stärkste / Schwächste Übung“ (sein Wort: „unten zu viel“)', !(await wp.$('#v-training .best')) && !(await text(wp, '#v-training')).includes('Stärkste Übung'));
   await blattZu(wp); await wp.click('#v-training [data-k=\"plan\"][data-id="p1"]'); await wp.waitForTimeout(200);
@@ -892,9 +902,9 @@ lauf(async () => {
   const KD = { ex: { a: { n: 'Latzug', st: 5 } }, log: { [tag(3)]: { a: [[90, 12], [90, 10], [90, 8], [65, 6]] } }, plans: { p: { n: 'Probe', items: [{ id: 'a', sets: 4, dr: 1 }], o: 1 } }, meta: {}, live: null };
   const oD = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: KD } }), dp = oD.page;
   await bereich(dp, 'training');
-  P.ok('Gym (v168): ein Hauptknopf „Probe starten“ für die Einheit, die dran ist', (await text(dp, '#v-training .k-los')) === 'Probe starten' && (await dp.$eval('#v-training .k-los', b => b.dataset.id)) === 'p');
-  P.ok('Zuletzt-Zeile (v261): ohne Einheit mit Plan keine Zeile unter dem Hauptknopf', !(await dp.$('#v-training .k-zul')));
-  await dp.click('#v-training .k-los'); await dp.waitForTimeout(300);
+  P.ok('Gym (G2; v168 bis v302 ein Hauptknopf „Probe starten“): kein Hauptknopf mehr, die Zeile der Einheit startet', !(await dp.$('#v-training .k-los')) && (await dp.getAttribute('#v-training .rows.one [data-k="start"]', 'aria-label')) === 'Probe starten');
+  P.ok('Zuletzt-Zeile (v261): ohne Einheit mit Plan keine Zeile und keine leere Hülle', !(await dp.$('#v-training .k-zul')) && !(await dp.$('#v-training [data-blk="k-start"]')));
+  await dp.click('#v-training .rows.one [data-k="start"]'); await dp.waitForTimeout(300);
   const reihenD = () => dp.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
   P.ok('Dropsatz folgt dem Anteil vom letzten Mal (65×6), nicht 8–12', (await reihenD()) === '95×9 95×7 95×6 65×6', await reihenD());
   await dp.click('.lt-r[data-s="3"]');
@@ -907,17 +917,17 @@ lauf(async () => {
   P.ok('… Grund „Dropsatz, 3 Wdh mehr“ steht am Satz', dD.ew === '65' && dD.er === '9' && dD.eg === 'Dropsatz, 3 Wdh mehr', JSON.stringify(dD));
   await oD.browser.close();
 
-  // --- Zuletzt-Zeile unter dem Hauptknopf (v261, sein Wort 10.12.: „gute Anzeige, welche Einheit als letztes dran war, minimalistisch und unauffällig“, seine Wahl A) ---
-  /* Plan mit A und B. A vor drei Tagen, B gestern: „Zuletzt B · gestern“, mit oder ohne Knopf (in derselben Woche ist die Runde geschafft und kein Knopf steht, nach einem Montag dazwischen beginnt eine neue Runde; Grenztag 1.2.2027). Danach B heute: „Zuletzt B · heute“; B vor fünf Tagen (A vor drei): „Zuletzt A · <Tag>“.
-     Knopf und Zeile liegen in einer Hülle mit dem Schlüssel des Knopfs („k-start“), damit eine gespeicherte Anordnung der Seite bleibt. */
+  // --- Zuletzt-Zeile (v261, seit G2 ohne Hauptknopf darüber; sein Wort 10.12.: „gute Anzeige, welche Einheit als letztes dran war, minimalistisch und unauffällig“, seine Wahl A) ---
+  /* Plan mit A und B. A vor drei Tagen, B gestern: „Zuletzt B · gestern“. Danach B heute: „Zuletzt B · heute“; B vor fünf Tagen (A vor drei): „Zuletzt A · <Tag>“.
+     Die Zeile liegt in der Hülle mit dem Schlüssel des früheren Knopfs („k-start“), damit eine gespeicherte Anordnung der Seite bleibt. */
   const KZ = (a, b) => ({ ex: { x: { n: 'Bank' }, y: { n: 'Zug' } }, log: { [tag(a)]: { x: [[50, 10]] }, [tag(b)]: { y: [[40, 10]] } }, plans: { pa: { n: 'A', items: [{ id: 'x', sets: 1 }] }, pb: { n: 'B', items: [{ id: 'y', sets: 1 }] } }, meta: { [tag(a)]: { plan: 'pa' }, [tag(b)]: { plan: 'pb' } }, live: null });
   for (const [a, b, soll, knopf] of [[3, 1, 'Zuletzt B · gestern', null], [3, 0, 'Zuletzt B · heute', null], [3, 9, null, true]]) {
     const oZ = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: KZ(a, b) } }), zp = oZ.page;
     await bereich(zp, 'training'); await zp.click('#v-training .subtabs [data-v="kraft"]'); await zp.waitForTimeout(150);
     const z = await zp.evaluate(() => { const e = document.querySelector('#v-training .k-zul'); return e ? [e.textContent, e.parentElement.dataset.blk, !!document.querySelector('#v-training .k-los')].join(' | ') : ''; });
     /* ohne „heute“ oder „gestern“ steht der Tag wie in der Zeile der Einheit (dRow; über den Jahreswechsel mit Jahr), darum hier nur der Anfang */
-    const ok = soll ? z.startsWith(soll + ' | k-start | ') : /^Zuletzt A · \S.*\d.* \| k-start \| true$/.test(z) && !/heute|gestern/.test(z);
-    P.ok('Zuletzt-Zeile: ' + (soll || 'Zuletzt A · <Tag>') + (knopf ? ' unter dem Hauptknopf' : '') + ', Hülle „k-start“', ok, z);
+    const ok = soll ? z === soll + ' | k-start | false' : /^Zuletzt A · \S.*\d.* \| k-start \| false$/.test(z) && !/heute|gestern/.test(z);
+    P.ok('Zuletzt-Zeile: ' + (soll || 'Zuletzt A · <Tag>') + ', ohne Hauptknopf, Hülle „k-start“', ok, z);
     await oZ.browser.close();
   }
 
@@ -1306,5 +1316,5 @@ lauf(async () => {
     fehler.push(...oB.fehler, ...oC.fehler);
     await oC.browser.close(); await oB.browser.close();
   }
-  await P.ende(null, fehler.concat(pf1, pf2, pf3, oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, o8.fehler, o9.fehler, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
+  await P.ende(null, fehler.concat(pf1, pf2, pf3, oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, rf, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });

@@ -1,4 +1,4 @@
-// Austauschen mit Vorschlägen, Ausstattung und Startgewicht (Nacht 12./13.12., P3). Seine 15 Übungen und drei Einheiten kommen aus dem Block start-gym (sein Ja),
+// Austauschen mit Vorschlägen, Ausstattung und Startgewicht (Nacht 12./13.12., P3). Seine 15 Übungen und drei Einheiten kommen aus tests/start-gym.json (bis v302 der Block start-gym, sein Ja),
 // die Einheiten der letzten Wochen sind ausgedacht. Abnahme nach dem Bauplan: drei Vorschläge (seine trainierte zuerst), „Nur heute“ und „Auch im Plan“, Ausstattung und
 // „Nie vorschlagen“, Startgewicht (Bankdrücken 80 × 8 → Bankdrücken Kurzhantel 24 kg × 12; nur dieselbe Bewegung mit anderem freiem Gewicht, Prüfrunde), Austauschen im Blatt
 // „Einheit im Plan“, normE, Neuladen und Einlesen.
@@ -7,7 +7,7 @@ const { oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, einstSeite, bla
 const { beispiel } = require('./daten');
 
 const HTML = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
-const START = JSON.parse(HTML.match(/<script type="application\/json" id="start-gym"[^>]*>([\s\S]*?)<\/script>/)[1]);
+const START = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'start-gym.json'), 'utf8'));   // seine drei Pläne mit 15 Übungen (bis v302 als Block start-gym in index.html)
 const BLOCK = (HTML.match(/<script type="text\/plain" id="katalog"[^>]*>([\s\S]*?)<\/script>/) || [])[1] || '';
 /* Katalog nach Namen: Gerät und Kennung */
 const KAT = {}; BLOCK.split('\n').map(z => z.trim()).filter(z => z && z[0] !== '#').forEach(z => { const f = z.split('|'); KAT[f[1]] = { id: f[0], ger: f[6] }; });

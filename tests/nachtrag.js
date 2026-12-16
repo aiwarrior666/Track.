@@ -1,13 +1,13 @@
 // Nachträge aus der Abnahme von P1–P3 (Nacht 12./13.12., N1): Dropsatz je Tag (meta[tag].dr), Tastatur nach der Wahl im Austauschen, der verknüpfte Katalogeintrag steht immer
 // in der Liste, Training ohne Übung mit nur einem „Hinzufügen“, „Nie vorschlagen“ über 200 und mit unbekannter Kennung. Runde 1: Einheit auf einen belegten Tag verschieben (Sätze
 // hängen sich an, Dauer zählt zusammen, Dropsatz beider Tage), „1RM max“ oben wieder der Rekord über alle Einheiten, Muskelzeile ohne Punkt am Zeilenanfang (320 px).
-// Seine 15 Übungen und drei Einheiten kommen aus dem Block start-gym (sein Ja), die Einheiten sind ausgedacht. Die Seite läuft mit fester Uhr (28.12.2026 abends), alle Einheiten
+// Seine 15 Übungen und drei Einheiten kommen aus tests/start-gym.json (bis v302 der Block start-gym, sein Ja), die Einheiten sind ausgedacht. Die Seite läuft mit fester Uhr (28.12.2026 abends), alle Einheiten
 // liegen im Dezember: So hängt nichts vom Kalendertag ab (Monatsblätter, Liste „Einheiten“).
 const fs = require('fs'), path = require('path');
 const { oeffnen, text, bereich, gespeichert, pruefer, lauf, pad, einstSeite, blaetterZu } = require('./lib');
 
 const HTML = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
-const START = JSON.parse(HTML.match(/<script type="application\/json" id="start-gym"[^>]*>([\s\S]*?)<\/script>/)[1]);
+const START = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'start-gym.json'), 'utf8'));   // seine drei Pläne mit 15 Übungen (bis v302 als Block start-gym in index.html)
 const ordne = x => Array.isArray(x) ? x.map(ordne) : x && typeof x === 'object' ? Object.keys(x).sort().reduce((o, k) => (o[k] = ordne(x[k]), o), {}) : x;
 const gleich = (a, b) => JSON.stringify(ordne(a)) === JSON.stringify(ordne(b));
 const UHR = new Date(2026, 11, 28, 20, 0);

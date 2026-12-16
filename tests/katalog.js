@@ -1,5 +1,5 @@
 // Übungskatalog und „Übung wählen“ (Nacht 12./13.12., P1): der Block im Code, die Suche, das Anlegen aus dem Katalog, das Blatt der Übung mit Muskeln und Hinweis,
-// „Übung bearbeiten“ (Gruppe, Bereich, Schritt), die geratene Gruppe und der rote Knopf im Fuß. Seine 15 Übungen und drei Einheiten kommen aus dem Block start-gym (sein Ja),
+// „Übung bearbeiten“ (Gruppe, Bereich, Schritt), die geratene Gruppe und der rote Knopf im Fuß. Seine 15 Übungen und drei Einheiten kommen aus tests/start-gym.json (bis v302 der Block start-gym, sein Ja),
 // die Einheiten der letzten Wochen sind ausgedacht.
 // P2 (Ausbau auf über 500): Abschnitt „Abnahme P2“ im Block-Teil (Menge, Muskeln, Geräte, Bausteine je Ort, Plausibilität, die 213 aus P1 eingefroren) und am Ende im Browser.
 const fs = require('fs'), path = require('path');
@@ -7,7 +7,7 @@ const { oeffnen, text, bereich, gespeichert, pruefer, lauf, tag } = require('./l
 
 const HTML = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
 const BLOCK = (HTML.match(/<script type="text\/plain" id="katalog"[^>]*>([\s\S]*?)<\/script>/) || [])[1] || '';
-const START = JSON.parse(HTML.match(/<script type="application\/json" id="start-gym"[^>]*>([\s\S]*?)<\/script>/)[1]);
+const START = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'start-gym.json'), 'utf8'));   // seine drei Pläne mit 15 Übungen (bis v302 als Block start-gym in index.html)
 const SEINE = Object.values(START.ex).map(x => x.n);
 const MUSKELN = ['brust', 'lat', 'ruecken_oben', 'schulter_vorne', 'schulter_seite', 'schulter_hinten', 'bizeps', 'trizeps', 'unterarm', 'quadrizeps', 'beinbeuger', 'gesaess', 'waden', 'adduktoren', 'abduktoren', 'bauch', 'unterer_ruecken', 'nacken'];
 /* Gruppe aus dem Namen bis P1 (Stand v282), zum Vergleich: Seine 15 Übungen müssen dieselbe Gruppe behalten */

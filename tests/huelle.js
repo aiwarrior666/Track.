@@ -359,11 +359,12 @@ async function vonSelbst(p) {
   { const d = leer(); d.K = { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }] } } }; await lade(page, d);
     await ruf(page, 'info', { app: '0.5', sicherung: S0 }); await ruf(page, 'sichern'); await page.clock.runFor(W + 5000);
     p.ok('nur Übungen und Pläne: es geht keine Sicherung hinaus', (await sich(page)).length === 0, String((await sich(page)).length)); }
-  /* Derselbe Fall wie am Gerät: leerer Speicher in einem Browser, der sich nicht als ferngesteuert zu erkennen gibt. Der Start liest die eingebauten Pläne ein, gesichert wird trotzdem nichts. */
+  /* Derselbe Fall wie am Gerät: leerer Speicher in einem Browser, der sich nicht als ferngesteuert zu erkennen gibt. Bis v302 las der Start die eingebauten Pläne ein;
+     seit G3 bleibt er leer. Gesichert wird nichts. */
   { const h = await oeffnen({ historie: true, skript: huelle });
     await ruf(h.page, 'info', { app: '0.5', sicherung: S0 }); await ruf(h.page, 'sichern'); await h.page.waitForTimeout(400);
     const k = (await gespeichert(h.page)).K || {}, n = (await sich(h.page)).length;
-    p.ok('echter erster Start (eingebaute Pläne angelegt): es geht keine Sicherung hinaus', Object.keys(k.plans || {}).length > 0 && n === 0, Object.keys(k.plans || {}).length + ' Pläne · ' + n + ' Sicherungen');
+    p.ok('echter erster Start (seit G3 leer, keine eingebauten Pläne): es geht keine Sicherung hinaus', Object.keys(k.plans || {}).length === 0 && n === 0, Object.keys(k.plans || {}).length + ' Pläne · ' + n + ' Sicherungen');
     fehler.push(...h.fehler); await h.browser.close(); }
 
   /* --- Erinnerung und Mitteilung zählen nur, was außerhalb der App liegt. Die iPhone-App sichert täglich in ihren eigenen Ordner (t von heute), kein Ordner ist gewählt.

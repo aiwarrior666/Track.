@@ -45,7 +45,7 @@ lauf(async () => {
     gleich('heute: Termine der nächsten 90 Tage, mehrtägige einmal mit „bis“', h.termine, [{ tag: TK, bis: '2026-12-11', zeit: 'ganztägig', titel: 'Frei' }, { tag: TK, zeit: '14:00–15:30', titel: 'Vorlesung EBM', ort: 'Hörsaal 3' },
       { tag: '2026-12-10', bis: '2026-12-11', zeit: '20:00–09:00', titel: 'Nachtdienst' }, { tag: '2027-02-26', zeit: '09:00–12:00', titel: 'OP-Woche Ende' }]);   // v249: 90 Tage statt 7 (20.3. liegt außerhalb)
     gleich('heute: Lernuhr mit Text', h.lernuhr, { tag: TK, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }, { fach: 'dr', fertig: false, text: 'Fragebogen' }] });
-    gleich('heute: Gym (nächste Einheit, letzte)', h.gym, { naechste_einheit: 'Beine A', einheiten: ['Torso A', 'Beine A'], diese_woche: 1, heute: false, letzte: [{ tag: '2026-12-07', einheit: 'Torso A', minuten: 60, uebungen: 2, saetze: 3 }] });
+    gleich('heute: Gym (offene Einheiten der Runde, letzte; G2: ohne Reihenfolge)', h.gym, { offen: ['Beine A'], einheiten: ['Torso A', 'Beine A'], diese_woche: 1, heute: false, letzte: [{ tag: '2026-12-07', einheit: 'Torso A', minuten: 60, uebungen: 2, saetze: 3 }] });
     gleich('heute: Laufen', h.laufen, { diese_woche_km: 5, monat_km: 5, letzte: [{ tag: '2026-12-08', km: 5, minuten: 25, tempo: '5:00', puls: 150, art: 'Zone 2' }] });
     gleich('heute: Körper', h.koerper, { spalten: ['tag', 'schlaf_h', 'hrv_ms', 'ruhepuls'], tage: [['2026-12-08', 7.5, 51, 53]], gewicht: { tag: '2026-12-08', kg: 88.1, schnitt_kg: 88.1 }, vo2max: { tag: '2026-12-01', wert: 52.5 }, ruhepuls_7_tage: 54 });
     p.ok('heute: keine Finanzen', !/haushalt|budget|konto/i.test(m.docs['track-heute']));
@@ -70,7 +70,7 @@ lauf(async () => {
     gleich('Verläufe ändern sich nur mit den Daten', [z.m.docs['track-gym'] === m.docs['track-gym'], z.m.docs['track-laeufe'] === m.docs['track-laeufe'], z.m.docs['track-koerper'] === m.docs['track-koerper']], [true, true, false]);
     gleich('heute: Körper mit dem neuen Tag', z.o['track-heute'].koerper.tage, [['2026-12-08', 7.5, 55, 53], ['2026-12-09', 6.8, 60, 50]]);
     /* v248: Gym-Pläne mit Vorgabe fürs nächste Mal */
-    gleich('Gym: Pläne in seiner Reihenfolge mit Sätzen und Bereich', JSON.parse(JSON.stringify(z.o['track-gym'].plaene, (k, v) => k === 'naechstes_mal' ? undefined : v)), { name: 'Plan', naechste_einheit: 'Beine A', einheiten: [
+    gleich('Gym: Pläne in seiner Reihenfolge mit Sätzen und Bereich', JSON.parse(JSON.stringify(z.o['track-gym'].plaene, (k, v) => k === 'naechstes_mal' ? undefined : v)), { name: 'Plan', offen: ['Beine A'], einheiten: [
       { name: 'Torso A', uebungen: [{ name: 'Bankdrücken', saetze: 3, wdh: '8–12' }] }, { name: 'Beine A', uebungen: [{ name: 'Bankdrücken', saetze: 3, wdh: '8–12' }] }] });
     p.ok('Gym: Vorgabe hat drei Sätze kg×Wdh', /^[\d,]+×\d+ [\d,]+×\d+ [\d,]+×\d+$/.test(z.o['track-gym'].plaene.einheiten[0].uebungen[0].naechstes_mal || ''));
     /* v248: Nächte holt die App von selbst (die letzten drei), jede Nacht mit Kurven als eigenes Dokument */
@@ -120,7 +120,7 @@ lauf(async () => {
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     { const g4 = (await docs(page)).o['track-gym'], pe = g4.plan_erstellen;
       gleich('Gym: plan_erstellen mit Wörtern, archiv mit seinen Einheiten (P4)', [pe.tage, pe.minuten, pe.ziel, pe.ort, pe.schwerpunkt, typeof pe.erfahrung, g4.archiv], [2, 60, 'Kraft', 'Studio', ['Arme'], 'string', ['Torso A', 'Beine A']]);
-      gleich('Gym: plaene nur mit den neuen Einheiten (P4)', [g4.plaene.name, g4.plaene.einheiten.map(e => e.name), g4.plaene.naechste_einheit], ['Ganzkörper', ['Ganzkörper A', 'Ganzkörper B'], 'Ganzkörper A']); }
+      gleich('Gym: plaene nur mit den neuen Einheiten (P4)', [g4.plaene.name, g4.plaene.einheiten.map(e => e.name), g4.plaene.offen], ['Ganzkörper', ['Ganzkörper A', 'Ganzkörper B'], ['Ganzkörper A', 'Ganzkörper B']]); }
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     /* Stand in den Einstellungen */
     await einstSeite(page, 'heute');

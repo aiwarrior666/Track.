@@ -1330,11 +1330,7 @@ button.lx-e:active{opacity:.55}
 .rows.one .row{border-radius:0;background:none}
 .rows.one .is-done .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--good);color:var(--good)}
 .rows.one .is-done .glyph svg{width:13px;height:13px}
-.rows.one .is-wait .glyph,.rows.one .is-idle .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--mid);color:var(--muted);font-family:var(--round);font-size:12.5px;font-weight:600}
-.rows.one .is-idle .glyph{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--at)}
-.rows.one .is-skip .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--mid);color:var(--mid)}
-.rows.one .is-skip .glyph svg{width:13px;height:13px}
-.rows.one .is-skip .name{color:var(--muted)}
+.rows.one .is-wait .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--mid);color:var(--muted);font-family:var(--round);font-size:12.5px;font-weight:600}
 .rs{display:flex;flex-direction:column;gap:12px;padding:10px 16px 22px}
 .rs-akt{display:flex;gap:8px}
 .rs-akt .ghost{flex:1;min-width:0}
@@ -2645,7 +2641,6 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 
 <input type="file" id="bk-file" accept="application/json,.json,.csv,text/csv,text/comma-separated-values" hidden>
 
-<script type="application/json" id="start-gym" data-stand="2026-11-20">{"ex":{"ap1":{"n":"Beinbeugen im Sitzen"},"ap2":{"n":"Beinpresse"},"ap3":{"n":"Dips","bw":1},"ap4":{"n":"Curls Langhantel"},"ap5":{"n":"Trizepsdrücken über dem Kopf"},"ap6":{"n":"Hammer Curls"},"ap7":{"n":"Wadenheben im Stehen"},"ap8":{"n":"Klimmzüge weit mit Obergriff","bw":1},"ap9":{"n":"Schräge Brustpresse"},"ap10":{"n":"Rudern mit Brustauflage weit"},"ap11":{"n":"Butterfly weit"},"ap12":{"n":"Rudern von oben mit Brustauflage"},"ap13":{"n":"Latzug weit mit Obergriff"},"ap14":{"n":"Bankdrücken"},"ap15":{"n":"T-Bar Rudern mit Brustauflage weit"}},"log":{},"plans":{"app1":{"n":"Torso A","items":[{"id":"ap8","sets":4},{"id":"ap9","sets":4},{"id":"ap10","sets":3},{"id":"ap11","sets":3},{"id":"ap12","sets":3}],"o":1},"app2":{"n":"Extremitäten","items":[{"id":"ap1","sets":4},{"id":"ap2","sets":4},{"id":"ap3","sets":3},{"id":"ap4","sets":3},{"id":"ap5","sets":3},{"id":"ap6","sets":3},{"id":"ap7","sets":3}],"o":2},"app3":{"n":"Torso B","items":[{"id":"ap13","sets":4},{"id":"ap14","sets":4},{"id":"ap15","sets":3},{"id":"ap11","sets":3},{"id":"ap12","sets":3}],"o":3}},"meta":{}}</script>
 <!-- Übungskatalog (Nacht 12./13.12., P1; P2: Ausbau auf über 500, neue Zeilen unter „# P2 …“ angehängt): fest im Code, nicht in den Daten; Kennungen bleiben für immer (ex.c). Zeilenformat siehe erste Zeile, gelesen von katalog(). -->
 <script type="text/plain" id="katalog" data-stand="2026-12-13">
 # id|Name|englisch|Hauptmuskeln|Nebenmuskeln|Gruppe r/b/a/l/-|Gerät|v Verbund, i Isolation|Muster|Bereich (sek: Sekunden)|Hinweis|bw (ka=Anteil des Körpergewichts in Prozent, fehlt = 100) uni sek top heim s=Schritt alt=Ersatz
@@ -3363,7 +3358,7 @@ function normE(o) {
 }
 function setE(p) { E = normE(Object.assign({}, E, p)); saveLocal(); }
 /* Nur Gym (v222, sein Wort 5.12.: „meinem Bruder in Bilanz als zweite Seite meinen Gym-Teil, ohne Laufen, ohne Plan, er erstellt selbst“): Bilanz. zeigt ../Track./?gym in einem Rahmen.
-   Dann ist nur Gym an (ohne Leiste, ohne Seite „Bereiche“), seine Pläne aus start-gym kommen nicht dazu.
+   Dann ist nur Gym an (ohne Leiste, ohne Seite „Bereiche“).
    shortcut: dieselben Schlüssel (takt.v1 …) wie Track. selbst; getrennt nur, weil die Web-App vom Home-Bildschirm ihren eigenen Speicher hat. Im selben Safari sähe ?gym die Daten von Track. */
 const GYM = new URLSearchParams(location.search).has('gym');
 const istAn = k => GYM ? k === 'kraft' : !E.weg[k];                            // Bereich (oder Gym, Cardio) ist eingeschaltet
@@ -4937,7 +4932,7 @@ function exGruppe(x) {
 }
 /* ---------- Kraft: Katalog ---------- */
 /* Übungskatalog (Nacht 12./13.12., P1, sein Auftrag „Übungsliste … besser als die Konkurrenz“): fest im Code (Block #katalog), nicht in den Daten, damit Sicherung und Server nicht wachsen.
-   Seine Übungen docken ohne Datenänderung an: über den Namen (alle 15 aus start-gym stehen wörtlich darin) oder über c an der Übung, das nur eine aus dem Katalog angelegte Übung trägt
+   Seine Übungen docken ohne Datenänderung an: über den Namen (alle 15 aus seinen Plänen, tests/start-gym.json, stehen wörtlich darin) oder über c an der Übung, das nur eine aus dem Katalog angelegte Übung trägt
    oder eine, die er im Blatt „Übung bearbeiten“ ausdrücklich verknüpft. c = '_' heißt „ausdrücklich ohne Katalog“ (Katalog-Kennungen beginnen mit einem Buchstaben).
    Ein Eintrag: id, n Name, en englischer Name (nur Suchwort), m Hauptmuskeln (der erste zählt am meisten), m2 Nebenmuskeln, g Gruppe wie GRUPPEN ('' = Sonstige), ger Gerät,
    art verbund|isolation, mu Muster, w Bereich [von, bis] (bei sek Sekunden), tip ein Satz, s Schritt in kg (0 = keine Stufen), alt Ersatz, bw/uni/sek/top/heim. q ist der Suchtext.
@@ -5651,26 +5646,23 @@ function setsText(sets) {
 /* Pläne in ihrer Reihenfolge: o = Platz (neue Pläne hängen sich hinten an, v87), Pläne von früher ohne Platz stehen nach Namen davor */
 /* P4: Einheiten im Archiv (a) stehen nicht im Plan, nicht in der Runde und nicht auf der Gym-Seite; ihr Name an vergangenen Einheiten bleibt (planName liest K.plans) */
 const kPlans = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && !K.plans[id].a).map(id => ({ id, n: K.plans[id].n, o: K.plans[id].o || 0, items: K.plans[id].items.filter(it => K.ex[it.id]) })).sort((a, b) => a.o - b.o || a.n.localeCompare(b.n, 'de'));
-/* Runde wie in Alpha Progression: Die Pläne sind in ihrer Reihenfolge dran. Ereignisse sind Einheiten mit Plan und übersprungene Pläne (K.aus), nach Tag geordnet
-   (am selben Tag nach dem Platz des Plans). Von hinten gelesen gehören sie zur laufenden Runde, solange der Plan weiter vorn steht als der danach
-   (… Torso B am 15. | Torso A am 18., Extremitäten am 20. → Torso A und Extremitäten sind erledigt, als Nächstes kommt Torso B).
-   Eine zurückgeholte Einheit (P4) bringt ihre Tage von vor dem Archiv nicht mit (alt): Sonst galt die Runde nach dem Zurückholen einer in dieser Woche trainierten Einheit als voll.
-   War zuletzt der letzte Plan dran (trainiert oder übersprungen), ist die Runde voll. Seine Regel dazu (24.11.): Eine neue Runde beginnt „immer montags, wenn alles abgehakt ist,
-   oder wenn ich ausstehende Einheiten skippe und die Woche noch keine Einheit gemacht habe“. Also: Liegt eine trainierte Einheit der vollen Runde in dieser Woche (ab Montag),
-   bleibt die Runde mit ihren Haken bis Montag stehen (voll, next = -1); sonst beginnt sofort die neue. Wer in einer vollen Runde einen Plan startet, beginnt damit die nächste.
-   done = trainiert in dieser Runde, aus = übersprungen, next = Platz des Plans, der als Nächstes dran ist. */
+/* Runde ohne Reihenfolge (G2, sein Wort 16.12.: „ohne Reihenfolge … nicht markieren, was ansteht, Button entfernen für Einheit starten und nicht wieder bei Einheit 1 anfangen,
+   wenn 2 übersprungen und 3 gemacht, vielleicht macht man ja dann Einheit 2 später“). Von v93 bis v302 lief die Runde wie in Alpha Progression der Reihe nach, mit „dran“ und Überspringen.
+   Jetzt: Jede Einheit des Plans bekommt ihren Haken, sobald sie trainiert ist, gleich in welcher Reihenfolge; eine zweimal trainierte bleibt einfach abgehakt.
+   Waren alle einmal dran, ist die Runde voll: Die Haken bleiben stehen, bis die nächste Einheit trainiert wird (mit ihr beginnt die neue Runde) oder bis Montag
+   (seine Regel vom 24.11. bleibt: neue Runde „immer montags, wenn alles abgehakt ist“). Eine angefangene Runde bleibt über die Woche hinaus offen.
+   Überspringen gibt es nicht mehr: Was er auslässt, bleibt offen. Alte Einträge in K.aus bleiben gespeichert und zählen nicht.
+   Eine zurückgeholte Einheit (P4) bringt ihre Tage von vor dem Archiv nicht mit (alt): Sonst galt sie nach dem Zurückholen gleich als trainiert.
+   done = trainiert in dieser Runde, voll = alle waren dran. */
 function planRunde(plans) {
-  const idx = {}, ev = [], done = {}, aus = {}; plans.forEach((p, i) => { idx[p.id] = i; });
+  const idx = {}, ev = []; let done = {}, letzter = ''; plans.forEach(p => { idx[p.id] = 1; });
   const alt = (id, d) => d <= (K.plans[id].alt || '');   // P4: Einheiten einer zurückgeholten Einheit aus der Zeit vor dem Archiv
-  for (const d in (K.meta || {})) if (K.meta[d].plan in idx && kDay(d).length && !alt(K.meta[d].plan, d)) ev.push([d, idx[K.meta[d].plan], 0]);
-  for (const d in (K.aus || {})) for (const id in K.aus[d]) if (K.aus[d][id] && id in idx && !alt(id, d)) ev.push([d, idx[id], 1]);
-  if (!ev.length) return { done, aus, next: 0, voll: false };
-  ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1] || x[2] - y[2]);
-  const kette = []; for (let i = ev.length - 1, vor = Infinity; i >= 0; i--) { if (ev[i][1] >= vor) break; kette.push(ev[i]); vor = ev[i][1]; }
-  const letzter = ev[ev.length - 1][1], voll = letzter === plans.length - 1, mo = keyOf(monOf(new Date()));
-  if (voll && !kette.some(e => !e[2] && e[0] >= mo)) return { done, aus, next: 0, voll: false };
-  kette.forEach(e => { (e[2] ? aus : done)[plans[e[1]].id] = true; });
-  return { done, aus, next: voll ? -1 : letzter + 1, voll };
+  for (const d in (K.meta || {})) if (K.meta[d].plan in idx && kDay(d).length && !alt(K.meta[d].plan, d)) ev.push([d, K.meta[d].plan]);
+  ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
+  ev.forEach(e => { if (Object.keys(done).length >= plans.length) done = {}; done[e[1]] = true; letzter = e[0]; });
+  let voll = plans.length > 0 && Object.keys(done).length >= plans.length;
+  if (voll && letzter < keyOf(monOf(new Date()))) { done = {}; voll = false; }
+  return { done, voll };
 }
 const planName = id => id && K.plans && K.plans[id] ? K.plans[id].n : '';
 function planLast(id) { let last = null; for (const d in (K.meta || {})) if (K.meta[d].plan === id && kDay(d).length && (!last || d > last)) last = d; return last; }
@@ -5744,7 +5736,6 @@ function kYearHTML(curYM) {
     '<span class="l"><span>' + MONTHS[i] + '</span><small>' + q.n + (q.n === 1 ? ' Einheit' : ' Einheiten') + (q.dur >= 60 ? ' · ' + fmtHM(q.dur) : '') + '</small></span>' + (q.kr ? (k => '<b class="' + k.c + '">' + k.t + '</b>')(kraftD(q.kr.p)) : '') + '</button></li>' : '').reverse().join('')) + '</div>';
 }
 /* Zeichen fürs Überspringen: Dreieck mit Strich wie „nächster Titel“ */
-const SKIP = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.8v10.4l8-5.2z"/><path d="M15.2 4.8v10.4"/></svg>';
 const kLeer = () => !kDates().length && !kExs().length && !kPlans().length && !K.live;
 function kraftHTML(curYM) {
   const dates = kDates(), plans = kPlans();
@@ -5759,31 +5750,26 @@ function kraftHTML(curYM) {
     : kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + ': ' + dates.filter(d => d.slice(0, 7) === prevYM).length));
   /* Im laufenden Monat (seit v177 wie Finanzen, Cardio und Arbeit über vglSub()) der Vormonat bis zum selben Tag: Am Monatsanfang stand sonst „0“ gegen den ganzen Vormonat */
   if (s.n) h += kTiles(s, tYM) + kTempoNote(s) + kKjkNote(tYM);
-  /* Pläne in einer Karte, in ihrer Reihenfolge, jeder mit einem Ring: in der laufenden Runde erledigt grün mit Haken, übersprungen grau mit dem Zeichen dafür, als Nächstes dran blau mit seinem Platz,
-     die übrigen grau mit ihrem Platz. Nur der Plan, der dran ist, trägt rechts den Knopf zum Überspringen (v93): So bleibt die Reihenfolge der Runde eindeutig.
-     Jeder lässt sich antippen und starten. Bis v89 trug der nächste eine voll blaue Scheibe mit Play-Zeichen (ihm zu billig, 24.11.). */
-  /* Sein Wort (25.11., v126): „da steht 1/3 Plänen, aber es ist ja ein Plan mit 3 Einheiten“ und „ich will, dass meine Pläne nicht die Reihenfolge tauschen“.
-     Die Überschrift heißt deshalb „Plan“, gezählt werden Einheiten, und die Liste steht fest in seiner Reihenfolge (von v106 bis v125 rückte nach oben, was dran ist).
-     Die Reihenfolge ändert er im Blatt „Plan“ (openO) durch Ziehen; „Anpassen“ in der Überschrift öffnet es. */
+  /* Pläne in einer Karte, in seiner Reihenfolge, jeder mit einem Ring: in der laufenden Runde trainiert grün mit Haken, sonst leer. Seit G2 (16.12.) ohne Reihenfolge der Runde:
+     kein „dran“, keine Platznummer, kein Überspringen (v93 bis v302). Jeder lässt sich antippen und starten. */
   const runde = planRunde(plans), fertig = Object.keys(runde.done).length;
-  /* Hauptknopf (v167): die Einheit, die als Nächstes dran ist, mit einem Tipp starten; derselbe Weg wie ein Tipp auf ihre Zeile. Nicht, solange ein Training läuft, und nur im laufenden Monat. */
-  const nx = !K.live && tYM === curYM && plans[runde.next];
-  /* Darunter leise, welche Einheit zuletzt dran war (v261, sein Wort 10.12.: „gute Anzeige, welche Einheit als letztes dran war, minimalistisch und unauffällig“, seine Wahl A):
-     die jüngste Einheit mit Plan, „heute“, „gestern“ oder der Tag. Knopf und Zeile liegen in einer Hülle mit dem Schlüssel des Knopfs („k-start“), damit seine gespeicherte Anordnung bleibt.
-     Auch wenn die Runde geschafft ist und kein Knopf steht; wie der Knopf nicht, solange ein Training läuft, und nur im laufenden Monat. */
+  /* Den Hauptknopf „‹Einheit› starten“ (v167 bis v302) gibt es seit G2 nicht mehr (sein Wort 16.12.): Gestartet wird mit einem Tipp auf die Zeile der Einheit. */
+  /* Leise darüber, welche Einheit zuletzt dran war (v261, sein Wort 10.12.: „gute Anzeige, welche Einheit als letztes dran war, minimalistisch und unauffällig“, seine Wahl A):
+     die jüngste Einheit mit Plan, „heute“, „gestern“ oder der Tag. Die Zeile liegt in der Hülle mit dem Schlüssel des früheren Knopfs („k-start“), damit seine gespeicherte Anordnung bleibt.
+     Nicht, solange ein Training läuft, und nur im laufenden Monat. */
   const zd = !K.live && tYM === curYM ? dates.filter(d => K.meta && K.meta[d] && (planName(K.meta[d].plan) || K.meta[d].n)).pop() : null, zn = zd && (planName(K.meta[zd].plan) || K.meta[zd].n),
     zt = zd && (zd === todayKey() ? 'heute' : zd === keyOf(addDays(new Date(), -1)) ? 'gestern' : dRow(zd));
   /* P6 (Tafel A): darunter leise „Leichte Woche ›“, nur wenn Track. sie vorschlägt oder sie läuft; in derselben Hülle, damit seine Anordnung bleibt */
   const dz = !K.live && tYM === curYM ? dlZeileHTML() : '';
-  if (nx || zn || dz) h += '<div class="wrap" data-blk="k-start">' + (nx ? '<button type="button" class="primary k-los" data-k="start" data-id="' + esc(nx.id) + '">' + esc(nx.n) + ' starten</button>' : '') +
+  if (zn || dz) h += '<div class="wrap" data-blk="k-start">' +
     (zn ? '<p class="k-zul">Zuletzt <b>' + esc(zn) + '</b> · ' + zt + '</p>' : '') + dz + '</div>';
   /* „Anpassen“ auch ohne Plan, sobald es Übungen oder Einheiten gibt: Im Blatt stehen seit v152 auch ihre Listen */
   h += secHTML(esc(K.pn || 'Plan'), fertig ? fertig + ' von ' + plans.length + ' Einheiten' : '', plans.length || dates.length || kExs().length ? '<button type="button" class="sec-a" data-k="ordnen">Anpassen</button>' : secAct('data-k="plan"', '', 'Plan anlegen'));
   h += plans.length ? '<ul class="rows one">' + plans.map((pl, i) => {
-    const last = planLast(pl.id), ok = runde.done[pl.id], weg = runde.aus[pl.id], dran = i === runde.next;
-    return '<li class="row ' + (ok ? 'is-done' : weg ? 'is-skip' : dran ? 'is-idle' : 'is-wait') + '"><button type="button" class="go" data-k="start" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' starten' + (ok ? ', in dieser Runde schon trainiert' : weg ? ', in dieser Runde übersprungen' : dran ? ', als Nächstes dran' : '') + '"><span class="glyph">' + (ok ? CHECK : weg ? SKIP : i + 1) + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span>' +
-      '<span class="meta">' + (weg ? 'übersprungen' : pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + dRow(last) : '')) + '</span></span></button>' +
-      '<div class="side">' + (dran ? '<button type="button" class="more" data-k="skip" data-undo data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' in dieser Runde überspringen">' + SKIP + '</button>' : '') +
+    const last = planLast(pl.id), ok = runde.done[pl.id];
+    return '<li class="row ' + (ok ? 'is-done' : 'is-wait') + '"><button type="button" class="go" data-k="start" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' starten' + (ok ? ', in dieser Runde schon trainiert' : '') + '"><span class="glyph">' + (ok ? CHECK : '') + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span>' +
+      '<span class="meta">' + pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + dRow(last) : '') + '</span></span></button>' +
+      '<div class="side">' +
       '<button type="button" class="more" data-k="plan" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' bearbeiten">' + ICON.more + '</button></div></li>';
   }).join('') + '</ul>' : '<p class="note">Lege einen Plan an, zum Beispiel Torso, und starte dein Training von hier.</p>';
   /* Übungen und Einheiten stehen seit v152 im Blatt „Plan“ (sein Wort 28.11.: „Übungen und Einheiten wegmachen, irgendwo anders hin, unter Plan-Einstellungen oder so“; v148 bis v151 eine Leiste hier) */
@@ -5796,7 +5782,6 @@ function kKlick(e) {
   if (a === 'day') openK(t.dataset.d);
   else if (a === 'ex') openX(t.dataset.id);
   else if (a === 'start') startPlan(t.dataset.id);
-  else if (a === 'skip') { const q = { aus: {} }, d = todayKey(); q.aus[d] = {}; q.aus[d][t.dataset.id] = 1; kdoc.patch(q); renderTraining(); }
   else if (a === 'live') openL();
   else if (a === 'eb') { kEb = t.dataset.v; renderTraining(); }   // öffnet das Blatt Kraft (anMalen)
   else if (a === 'plan') openP(t.dataset.id || null);
@@ -9851,7 +9836,7 @@ function eSeiteHTML(k) {
         [['s', 'Schwarz'], ['g', 'Graphit']].map(q => '<button type="button" class="chip" data-h="wg" data-v="' + q[0] + '" aria-pressed="' + ((E.wg === 'g' ? 'g' : 's') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Schwarz verschwindet auf einem schwarzen Hintergrund, nur eine feine Linie zeigt den Rand.</p></div>' +
       secHTML('Überblick' + INFO('wid')) + '<ul class="entries">' + folge.map(x => { const an = w.indexOf(x) >= 0, b = schalter('wid', name(x), an, x); return '<li>' + (!an && w.length >= 4 || an && w.length === 1 ? b.replace('<button', '<button disabled') : b) + '</li>'; }).join('') + '</ul>' +
-      '<p class="note" id="info-wid" hidden>Das Widget „Überblick“ zeigt bis zu vier Zeilen, das kleine die ersten zwei. Eine Zeile erscheint erst, wenn es dafür etwas gibt. Gym zeigt, was heute dran ist.</p>' +
+      '<p class="note" id="info-wid" hidden>Das Widget „Überblick“ zeigt bis zu vier Zeilen, das kleine die ersten zwei. Eine Zeile erscheint erst, wenn es dafür etwas gibt. Gym zeigt, wie weit deine Runde ist.</p>' +
       (w.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-wor">' + w.map(x => '<div class="prow" data-v="' + x + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(x) + '</b></div>').join('') + '</div>');
   }
   if (k === 'ueber') return ueberHTML();
@@ -10045,7 +10030,7 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () 
 /* ---------- Leerer Start ---------- */
 /* Nacht 12./13.12., P9: Ein neuer Mensch sieht auf Heute einen ruhigen Gruß mit „Einrichten“ statt des Empfangs; nichts öffnet von selbst (Tests und iPhone-Start bleiben ruhig).
    Nur auf einem wirklich leeren Gerät: keine Daten (hatDaten), kein unlesbarer Stand (takt.v1.kaputt) und keine Sicherung je gespeichert (takt.backup), sonst überschriebe die erste
-   Eingabe einen Stand, den es noch zurückzuholen gibt; dort bleibt der Empfang. Nie in ?gym. startGym (seine Pläne auf neuen Geräten) bleibt unverändert: Pläne zählen nicht als Daten.
+   Eingabe einen Stand, den es noch zurückzuholen gibt; dort bleibt der Empfang. Nie in ?gym. Fest eingebaute Pläne gibt es seit G3 nicht mehr (startGym, v89 bis v302); Pläne zählen weiter nicht als Daten.
    Das Blatt „Einrichten“ speichert nur, was er wählt (setE): Öffnen und Schließen ohne Wahl legt kein takt.v1 an. */
 const lsDa = k => { try { return localStorage.getItem(k) != null; } catch (e) { return false; } };
 function willkommen() { return !GYM && !hatDaten() && !lsDa(LS + '.kaputt') && !lsDa('takt.backup'); }
@@ -10064,7 +10049,7 @@ function paintEin() {
     (du ? secHTML('Über dich' + INFO('ein-du')) + '<p class="note" id="info-ein-du" hidden>Für dein echtes Alter und die VO2max-Werte, mit denen Track. dich vergleicht. Bleibt auf dem Gerät.</p>' +
       '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="ein-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-ei="sex" data-v="' + q[0] + '" aria-pressed="' + (E.sex === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '') +
-    /* Gym: steht schon ein Plan (seine aus start-gym, oder eben erstellt), führt die Zeile zum Blatt Plan */
+    /* Gym: steht schon ein Plan (eben erstellt oder eingelesen), führt die Zeile zum Blatt Plan */
     (istAn('kraft') ? secHTML('Gym') + '<ul class="entries" id="ein-gym">' + (pl.length ? einZeile('data-ei="plan"', 'Dein Plan', '', pl.length + (pl.length === 1 ? ' Einheit' : ' Einheiten'))
       : einZeile('data-ei="gen"', 'Plan erstellen', 'Aus Tagen, Zeit, Ziel und Ort') + einZeile('data-ei="selbst"', 'Selbst anlegen', 'Übungen nach deiner Wahl')) + '</ul>' : '') +
     '<ul class="entries ein-sich">' + einZeile('data-ei="sich"', 'Sicherung', HUELLE && hInfo.sicherung ? 'Läuft von selbst auf diesem iPhone' : 'Deine Daten liegen nur hier') + '</ul>';
@@ -10185,7 +10170,7 @@ function importData(d) {
   tdoc.patch(tt);
   const kk = stripNull(normK(d.K)); delete kk.live;
   gleicheNamen(kk);
-  /* Was die Sicherung als gelöscht führt (null), bleibt gelöscht, auch wenn der erste Start es aus start-gym schon angelegt hat (Audit 5.12.); nach gleicheNamen, das nur Werte kennt */
+  /* Was die Sicherung als gelöscht führt (null), bleibt gelöscht, auch wenn es auf dem Gerät schon angelegt ist (Audit 5.12.; damals aus start-gym); nach gleicheNamen, das nur Werte kennt */
   /* … aber nur, was hier noch nie benutzt wurde: Übungen ohne Satz, Pläne ohne Einheit (Prüfung 5.12.: sonst verschwänden neue Sätze aus der Anzeige) */
   ['ex', 'plans'].forEach(g => { const q = d.K && d.K[g]; if (q && typeof q === 'object') for (const id in q) if (q[id] === null && (K[g] || {})[id] && !(kk[g] || {})[id] && !(g === 'ex' ? kHist(id).length : planLast(id))) (kk[g] = kk[g] || {})[id] = null; });
   kdoc.patch(kk);
@@ -10338,7 +10323,7 @@ async function kputAct(a) {
 }
 /* Alle Daten löschen: zwei Schritte im Blatt über den Einstellungen. 1) „Vorher sichern?“ mit dem Stand der letzten Sicherung (dieselbe Sicherung wie oben), 2) das Wort „Löschen“
    eintippen. Gelöscht wird alles, was Track. selbst gespeichert hat: takt.v1, die Sicherung-Erinnerung (takt.backup), der alte Stand und Merker der Ansicht.
-   Bleiben: takt.start (sonst legte startGym seine drei Pläne neu an), takt.eingang (sonst kämen erledigte Aufträge aus Widget und Kurzbefehlen wieder), Maße des Geräts (takt.kb, takt.rand)
+   Bleiben: takt.start (bis v302 legte startGym sonst seine drei Pläne neu an; seit G3 ohne Wirkung, bleibt für ältere Fassungen), takt.eingang (sonst kämen erledigte Aufträge aus Widget und Kurzbefehlen wieder), Maße des Geräts (takt.kb, takt.rand)
    und die Verbindung zum Server (takt.lernplan; den Schlüssel hält die iPhone-App). Danach lädt die Seite neu und beginnt wie ein neues Gerät mit dem Gruß.
    Nicht gelöscht werden die Sicherungen: die Dateien der iPhone-App, die Kopie im gewählten Ordner, track-sicherung auf dem Server. takt.sRuh (wird gesetzt) lässt sie ruhen,
    bis er selbst etwas einträgt oder einliest (sDarf): Was aus Health zurückkommt, überschreibt sie nicht. Die Merker des Servers (takt.svs, takt.svn) bleiben aus demselben Grund.
@@ -10708,7 +10693,7 @@ function laySeite(v) {
 }
 const layBox = v => v === 'routinen' ? $('#n-main') : $('#v-' + v);
 const LAY_FEST = '.card-head, .mnav, .subtabs, .seg2, .bb-weg, .empty, .n-q, .reminds, ul.rows:has(> .is-run), script';   // Hinweise (Sicherung) und das laufende Training bleiben immer sichtbar
-const LAY_NAME = { woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Training starten', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', mbar: 'Anteile', duo: 'Ausgabe und Einnahme', pf: 'Pflichten', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
+const LAY_NAME = { woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Zuletzt', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', mbar: 'Anteile', duo: 'Ausgabe und Einnahme', pf: 'Pflichten', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
 function blkKey(el) {
   if (el.dataset.blk) return el.dataset.blk;
   if (el.dataset.cal) return 'woche';
@@ -11731,7 +11716,10 @@ function hZahlen() {
   const r = {}, z = { push: x => { r[x.k] = x; } }, tk = todayKey(), curYM = tk.slice(0, 7), mName = MONTHS[+curYM.slice(5) - 1], plans = kPlans(), m = (K.meta || {})[tk];
   if (K.live) z.push({ k: 'gym', b: 'training', t: 'Gym', w: planName(K.live.plan) || 'Training', s: 'läuft gerade' });
   else if (kDay(tk).length) z.push({ k: 'gym', b: 'training', t: 'Gym', w: (m && (planName(m.plan) || m.n)) || 'Training', s: 'heute erledigt' });
-  else if (plans.length) { const r = planRunde(plans), pl = plans[r.next]; z.push(pl ? { k: 'gym', b: 'training', t: 'Gym', w: pl.n, s: 'heute dran' } : { k: 'gym', b: 'training', t: 'Gym', w: 'Runde geschafft', s: 'neue ab Montag' }); }
+  else if (plans.length) { /* G2: ohne Reihenfolge gibt es kein „heute dran“ mehr. Eine Einheit offen: ihr Name; sonst wie weit die Runde ist */
+    const r = planRunde(plans), offen = plans.filter(p => !r.done[p.id]);
+    z.push(r.voll ? { k: 'gym', b: 'training', t: 'Gym', w: 'Runde geschafft', s: 'neue ab Montag' } : offen.length === 1 && plans.length > 1 ? { k: 'gym', b: 'training', t: 'Gym', w: offen[0].n, s: 'noch offen' }
+      : { k: 'gym', b: 'training', t: 'Gym', w: (plans.length - offen.length) + ' von ' + plans.length, s: plans.length === 1 ? 'Einheit' : 'Einheiten' }); }
   const wl = withTrend(wList());
   if (wl.length) { const rate = weeklyRate(wl, dayNum(tk)); z.push({ k: 'gewicht', b: 'gewicht', t: 'Gewicht', w: kg(wl[wl.length - 1].m) + ' kg', s: rate != null ? signed(rate) + ' kg pro Woche' : '7-Tage-Schnitt' }); }
   const runs = tRuns();
@@ -12150,7 +12138,7 @@ const sOhne = () => !!(hInfo.sicherung && !hInfo.sicherung.ordner);
 /* Tag der Mitteilung „Sicherung fällig“ der iPhone-App. Leer, solange die Kopie in den gewählten Ordner von selbst läuft: Dann gibt es nichts zu tun, auch wenn die App lange nicht geöffnet wird. */
 const hFaellig = () => sSelbst() ? '' : backupDay().due;
 /* Ist in irgendeiner Gruppe etwas eingetragen? Eine leere App sichert nie: Nach einem verlorenen Speicher würde sie sonst die gute Datei des Tages mit nichts überschreiben.
-   Übungen und Pläne allein zählen nicht (v166): startGym legt sie bei jedem ersten Start von selbst an; im Gym zählen erst Einheiten (K.log). */
+   Übungen und Pläne allein zählen nicht (v166; bis v302 legte startGym sie bei jedem ersten Start von selbst an): im Gym zählen erst Einheiten (K.log). */
 const hatDaten = () => S.routines.length > 0 || Object.keys(LY).some(y => live(LY[y] || {})) || wList().length > 0 || W.goal != null
   || ['fixed', 'budgets', 'cats', 'acc', 'goals'].some(k => live(MF[k] || {})) || Object.keys(MY).some(y => live(MY[y].tx)) || live(T.runs)
   || Object.keys(K.log).some(d => live(K.log[d] || {})) || live(N.tasks) || live(N.notes) || live(N.work.e) || live(N.uni.e) || Object.keys(N.wp).some(mo => N.wp[mo] && live(N.wp[mo].a || {}));   // Aufgaben im Wochenplan (P9): sonst sicherte ein Nutzer nur mit der Woche nie von selbst, und Heute zeigte ihm den Gruß
@@ -12498,7 +12486,7 @@ const svGymTage = () => Object.keys(K.log || {}).filter(d => kDay(d).length).sor
 function svPlaene() {
   const plans = kPlans(); if (!plans.length) return null;
   const r = planRunde(plans), an = empAn(), dl = dlAm(todayKey()) ? dlArt() : '';   // P6: in der leichten Woche die Vorgabe der Woche (weniger Sätze, ohne Dropsatz)
-  return { name: K.pn || 'Plan', naechste_einheit: r.next >= 0 && plans[r.next] ? plans[r.next].n : 'Runde geschafft', einheiten: plans.map(pl => ({ name: pl.n,
+  return { name: K.pn || 'Plan', offen: plans.filter(p => !r.done[p.id]).map(p => p.n), einheiten: plans.map(pl => ({ name: pl.n,
     uebungen: pl.items.map(it => Object.assign({ name: K.ex[it.id].n + (K.ex[it.id].bw ? ' (Körpergewicht +)' : ''), saetze: it.sets, wdh: exVon(it.id) + '–' + exBis(it.id) }, it.dr ? { dropsatz: true } : {}, it.su ? { supersatz_mit_naechster: true } : {},
       an && kHist(it.id).length ? { naechstes_mal: liveSets(it.id, dl ? dlZahl(it.sets, dl) : it.sets, dl ? 0 : it.dr, false, dl).map(x => (x.w || '0') + '×' + x.r).join(' ') } : {})) })) };
 }
@@ -12643,7 +12631,7 @@ function svHeute() {
   }
   if (istAn('kraft')) {
     const plans = kPlans(), r = plans.length ? planRunde(plans) : null, tage = svGymTage(), mo = keyOf(monOf(heute));
-    o.gym = Object.assign(r ? { naechste_einheit: r.next >= 0 && plans[r.next] ? plans[r.next].n : 'Runde geschafft', einheiten: plans.map(x => x.n) } : {},
+    o.gym = Object.assign(r ? { offen: plans.filter(x => !r.done[x.id]).map(x => x.n), einheiten: plans.map(x => x.n) } : {},
       { diese_woche: tage.filter(d => d >= mo).length, heute: kDay(tk).length > 0 || !!K.live, letzte: tage.slice(-5).reverse().map(d => { const e = svEinheit(d); return { tag: e[0], einheit: e[1], minuten: e[2], uebungen: e[4].length, saetze: e[4].reduce((a, u) => a + u[1].split(' ').length, 0) }; }) });
   }
   if (istAn('cardio')) {
@@ -12786,20 +12774,9 @@ setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
 /* Was beim Laden bereinigt wurde (norm…), gleich so speichern, ohne als Änderung für die Sicherung zu zählen. Bis v260 tat das nebenbei der Verlauf der Pflichten bei jedem Start;
    nur nach gelungenem Laden, damit ein unlesbarer Stand nicht überschrieben wird. */
 if (loadLocal()) { still = true; try { saveLocal(); } finally { still = false; } }
-/* Seine Pläne und ihre Übungen stehen in der App selbst (Block start-gym, geschrieben von tests/historie.js) und werden einmal je Stand eingelesen:
-   Er wollte nichts von Hand einlesen müssen (24.11.). Von v89 bis v111 standen dort auch seine Einheiten seit 2022; seit v112 nicht mehr.
-   Gleiche Übungen und Pläne werden ergänzt, nicht verdoppelt. Der Merker takt.start trägt den eingelesenen Stand: Löscht oder ändert er danach etwas, kommt es nicht zurück.
-   Der Stand im Block bleibt „2026-11-20“, damit sein iPhone nichts noch einmal einliest. */
-(function startGym() {
-  const el = $('#start-gym'), stand = el && el.dataset.stand;
-  if (!stand || navigator.webdriver || GYM) return;   // nicht im ferngesteuerten Browser: Die Tests beginnen mit einer leeren App (tests/lib.js, o.historie)
-  try {
-    if (localStorage.getItem('takt.start') === stand) return;
-    const kk = stripNull(normK(JSON.parse(el.textContent))); delete kk.live;
-    gleicheNamen(kk); kdoc.patch(kk);
-    localStorage.setItem('takt.start', stand);
-  } catch (e) {}
-})();
+/* Fest eingebaute Pläne (startGym, v89 bis v302): Seine drei Pläne und ihre Übungen standen in der App selbst (Block start-gym) und wurden auf jedem neuen Gerät einmal eingelesen
+   (Merker takt.start = Stand des Blocks). Seit G3 (16.12., sein Ja: für die Veröffentlichung beginnt jedes neue Gerät leer) ausgebaut: Auf seinem Gerät ist es gelaufen, seine Pläne
+   liegen in seinen Daten und in der Sicherung. Der Merker bleibt liegen. Als Testdaten stehen die drei Pläne in tests/start-gym.json. */
 /* Nachsortieren (v131 bis v288): Einmal je Gerät bekamen Zahlungen, die von selbst kamen und unter „Sonstiges“ standen, die Kategorie ihres Händlers (Merker takt.sortiert bleibt liegen).
    Seit v289 ausgebaut (sein Wort 14.12.: „beheben“): Auf seinem Gerät ist es gelaufen; auf einem neuen Gerät lief es nach dem Einlesen der Sicherung noch einmal und sortierte um,
    was er bewusst unter „Sonstiges“ gelassen hatte. Neue Zahlungen sortiert weiter der Eingang (katVon, katRegel). */

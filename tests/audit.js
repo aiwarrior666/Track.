@@ -49,8 +49,9 @@ lauf(async () => {
   P.ok('Lauf nach dem Einlesen einmal, mit Art aus der Sicherung', runs.length === 1 && runs[0].a === 'z2', JSON.stringify(runs));
   await r.browser.close();
 
-  /* 13. Was die Sicherung als gelöscht führt, bleibt gelöscht, auch wenn start-gym es beim ersten Start angelegt hat */
-  const s = await oeffnen({ historie: true }), sp = s.page, g0 = (await gespeichert(sp)).K, ids = Object.keys(g0.ex), pids = Object.keys(g0.plans);
+  /* 13. Was die Sicherung als gelöscht führt, bleibt gelöscht, auch wenn es auf dem Gerät schon angelegt ist (bis v302 legte start-gym seine Pläne beim ersten Start an;
+     seit G3 stehen sie hier als Testdaten aus tests/start-gym.json im Speicher) */
+  const s = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: Object.assign({ log: {}, meta: {}, live: null }, JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname, 'start-gym.json'), 'utf8'))) } }), sp = s.page, g0 = (await gespeichert(sp)).K, ids = Object.keys(g0.ex), pids = Object.keys(g0.plans);
   const K0 = JSON.parse(JSON.stringify(g0)); K0.ex[ids[0]] = null; K0.plans[pids[0]] = null; K0.plans[pids[1]].n = 'Umbenannt';
   await einlesen(sp, { app: 'takt', v: 1, exported: new Date().toISOString(), routines: [], K: K0 });
   const g1 = (await gespeichert(sp)).K;
