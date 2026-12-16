@@ -27,13 +27,13 @@ Track. ist Bereich für Bereich so gut, dass Fremde von ihrer bisherigen App wec
 
 ## Scheiben
 Gym (Nachtsession 16./17.12.):
-- [ ] G0 Grundlage: Das Paket aus v283 (Commit `f10db2f`, entfernt in `3c47c69`) liegt wieder auf dem Stand v302. Fertig, wenn `node tests/alle.js` „Alle Tests stimmen“ meldet.
-- [ ] G1 Rechnungen: jede Gym-Rechnung von Hand nachgerechnet, Körpergewicht auf den Schnitt, Empfehlung bei großen Schritten. Fertig, wenn die Prüfungen mit Handwerten stimmen und der frische Prüfer keinen Fund offen lässt.
-- [ ] G2 Plan ohne Reihenfolge. Fertig, wenn Tests und der Weg „1 und 3 trainiert, 2 bleibt offen“ stimmen.
-- [ ] G3 Leerer Start, „Alle Daten löschen“, seine Pläne nicht mehr im Start. Fertig, wenn ein neues Gerät leer beginnt und sein Gerät unverändert bleibt.
-- [ ] G4 Katalog premium: Texte „Setup“ und „Ausführung“ für alle Übungen, Figur mit Muskeln, Blatt der Übung. Fertig, wenn jede Übung Text hat, ein zweiter Helfer die Texte geprüft hat und die Reihe `katalog` stimmt.
-- [ ] G5 Austauschen mit Ausstattung. Fertig, wenn die Reihe `tausch` stimmt.
-- [ ] G6 Basis des Generators. Fertig, wenn die Reihe `generator` stimmt.
+- [x] G0 Grundlage: Das Paket aus v283 (Commit `f10db2f`, entfernt in `3c47c69`) liegt wieder auf dem Stand v302. Fertig, wenn `node tests/alle.js` „Alle Tests stimmen“ meldet.
+- [x] G1 Rechnungen: jede Gym-Rechnung von Hand nachgerechnet, Körpergewicht auf den Schnitt, Empfehlung bei großen Schritten. Fertig, wenn die Prüfungen mit Handwerten stimmen und der frische Prüfer keinen Fund offen lässt.
+- [x] G2 Plan ohne Reihenfolge. Fertig, wenn Tests und der Weg „1 und 3 trainiert, 2 bleibt offen“ stimmen.
+- [x] G3 Leerer Start, „Alle Daten löschen“, seine Pläne nicht mehr im Start. Fertig, wenn ein neues Gerät leer beginnt und sein Gerät unverändert bleibt.
+- [x] G4 Katalog premium: Texte „Setup“ und „Ausführung“ für alle Übungen, Figur mit Muskeln, Blatt der Übung. Fertig, wenn jede Übung Text hat, ein zweiter Helfer die Texte geprüft hat und die Reihe `katalog` stimmt.
+- [x] G5 Austauschen mit Ausstattung. Fertig, wenn die Reihe `tausch` stimmt.
+- [x] G6 Basis des Generators. Fertig, wenn die Reihe `generator` stimmt.
 - [ ] G7 Abschluss der Nacht: alle Tests, Grenztage, Bilder A/B/C, Vorschau, Bericht in `PROGRESS.md`.
 
 Danach, je eine Sitzung:
@@ -43,6 +43,13 @@ Danach, je eine Sitzung:
 
 ## Für das Abschluss-Audit
 - (sofort eintragen: Zweifel, Messungen, ungeprüfte Annahmen)
+- Nacht 16./17.12., ungeprüfte Annahmen: Anteile des Körpergewichts je Übung (`ka=`; Liegestütze 65 % nach Ebben 2011, Beine aus Segmentmassen geschätzt); 75 kg ohne Wiegung (`BW_OHNE`); Schwelle großer Schritt `GROSS = 2` und Deckel „acht über dem oberen Ende, wenigstens 3 Wdh“.
+- Regeln, die ein Urteil sind: Rekord und Pokal brauchen beide Vergleiche (eigenes Gewicht des Tages und gleiches Gewicht); Stillstand rechnet alle Einheiten mit dem Körpergewicht der letzten; Kraft, Tempo und Kurve mit dem des Tages.
+- Nicht über die Oberfläche prüfbar und darum nur gelesen: Schutz in `exKurve` gegen Rauschen der Waage; Körpergewicht vom Tag des laufenden Trainings über Mitternacht (`bwT`).
+- Offen (sein Wort nötig, Liste in `PROGRESS.md`, „Offene Probleme“): vierter Satz als Dropsatz (`kDi`), Schnitt aller Sätze (`einWert`), Runde nach einer neu angelegten Einheit, Gleichstand im Stillstand.
+- Texte der Anleitung: von Helfern geschrieben und von zwei weiteren gegengelesen, nicht von einem Menschen mit Trainerschein. Die Figur ist eine Skizze, keine Anatomie: 18 Muskelgruppen des Katalogs, keine Unterteilung (z. B. oberer und unterer Brustmuskel).
+- `tests/start-gym.json` enthält seine drei Pläne (wie zuvor der Block `start-gym`, für den er Ja gesagt hatte); ihn fragen, ob das im öffentlichen Repo so bleiben darf.
+- Messung: `index.html` wuchs durch die Texte um rund 160 KB auf 1,5 MB; Ladezeit am iPhone nicht gemessen.
 
 ## Nicht Teil der Aufgabe
 - Ernährung, Freunde, Coach, eigene Watch-App, Videos je Übung, RPE.

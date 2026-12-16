@@ -7468,15 +7468,15 @@ const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke
 /* P6: dl = Art der leichten Woche ('s', 'g', 'b'): Werte aus der letzten normalen Einheit (dlSaetze); die Zahl der Sätze kürzt der Aufrufer (dlZahl). Alle Vorgaben rechnen aus den
    normalen Einheiten (ohneDl), die Pause zählt mit allen (eine leichte Woche ist Training). */
 function liveSets(id, count, dr, tf, dl) {
-  const alle = kHist(id), hist = ohneDlOder(alle), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), pt = last ? pauseTage(alle, tk) : 0;
+  const alle = kHist(id), hist = ohneDlOder(alle), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), bwT = exBw(id, K.live && K.live.date || tk) /* G1b: Körpergewicht vom Tag des laufenden Trainings, wie lAnpassen und die Anzeige (über Mitternacht sonst zwei Werte) */, pt = last ? pauseTage(alle, tk) : 0;
   /* ohne Verlauf (P3): das Startgewicht aus einer verwandten Übung, wo es verantwortbar ist (startLast), sonst leere Sätze wie bisher; Grund „start:“ mit der Kennung des Bezugs */
-  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? last.sets : E.pl !== 0 && pauseNeu(alle, tk) ? pauseSaetze(last.sets, pt, exVon(id), st, exBw(id, tk)) : dl ? dlSaetze(last.sets, dl, exBis(id), st, exBw(id, tk))
-    : vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist), tf === false ? '' : tfNiedrig(tk), exBw(id, tk));
+  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? last.sets : E.pl !== 0 && pauseNeu(alle, tk) ? pauseSaetze(last.sets, pt, exVon(id), st, bwT) : dl ? dlSaetze(last.sets, dl, exBis(id), st, bwT)
+    : vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist), tf === false ? '' : tfNiedrig(tk), bwT);
   for (let j = 0; j < count; j++) {
     let b = base[j] || base[base.length - 1];
     /* Dropsatz: richtet sich nach dem Satz davor und nach dem Dropsatz vom letzten Mal (dropEmp), nie nach dem Bereich der Wiederholungen */
     const vor = base[j - 1] || base[base.length - 1];
-    if (an && dr && !dl && count > 1 && j === count - 1 && vor && vor[0] > 0) b = dropEmp(vor, last, st, exVon(id), exBis(id), exKurve(hist), exBw(id, tk)) || b;
+    if (an && dr && !dl && count > 1 && j === count - 1 && vor && vor[0] > 0) b = dropEmp(vor, last, st, exVon(id), exBis(id), exKurve(hist), bwT) || b;
     const x = { w: b && b[0] ? kgn(b[0]) : '', r: b ? String(b[1]) : '', done: false };
     if (an && b) { x.ew = x.w; x.er = x.r; x.eg = b[2] || ''; }
     sets.push(x);
