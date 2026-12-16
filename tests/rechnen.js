@@ -126,18 +126,19 @@ lauf(async () => {
   { const d = koerper(WIEG()); d.E = { schnitt: 14 }; await neu(d); await starte('Körper');
     const z = await zeile(); P.ok('Schnitt über 14 Tage: 81,1 kg → 1RM-Spalte 121,7', z === '12,5×9×121,7', z); await abbrechen(); }
 
-  /* 5. Ohne jede Wiegung zählt nur das Zusatzgewicht, die Empfehlung geht den alten Weg (unteres Ende): Dips 1RM max 10 × (1 + 11/30) = 13,67 → 13,7; +12,5 × 6.
-     Liegestütze ohne Gewicht: Bestwert 20 Wdh, kein 1RM. Im Blatt „Übung bearbeiten“ steht der Hinweis. */
+  /* 5. Ohne jede Wiegung rechnet die App mit 75 kg (G1b; bis dahin 0: Dips +10 → +20 stand als „+90 %“ da). Dips 1RM max (75 + 10) × (1 + 11/30) = 116,17 → 116,2;
+     Empfehlung 116,17 / 87,5 → 9,8 → +12,5 × 9. Liegestütze: 65 % von 75 = 48,75 → 48,8 × (1 + 20/30) = 81,33 → 81,3. Dips an Ringen nach 20 Tagen Pause: 10 % von 95 = 9,5 → 4 Schritte → +10 × 8.
+     Im Blatt „Übung bearbeiten“ steht der Hinweis. */
   await neu(koerper(null));
   const od = await blatt('d'), ol = await blatt('l');
-  P.ok('ohne Wiegung: Dips nur aus dem Zusatzgewicht (1RM max 13,7), Liegestütze als Wiederholungen (Bestwert 20)', od.figs === '10kg Zusatzgewicht | 13,7kg 1RM max | 2 Einheiten' && ol.figs === '20Wdh Bestwert | 1 Einheit', od.figs + ' · ' + ol.figs);
+  P.ok('ohne Wiegung: Dips mit 75 kg (1RM max 116,2), Liegestütze mit 65 % davon (81,3)', od.figs === '10kg Zusatzgewicht | 116,2kg 1RM max | 2 Einheiten' && ol.figs === '20Wdh Bestwert | 81,3kg 1RM max | 1 Einheit', od.figs + ' · ' + ol.figs);
   await starte('Körper'); const s5 = await saetze();
-  P.ok('ohne Wiegung: Dips +12,5 × 6 (unteres Ende wie bisher), Dips an Ringen nach der Pause +17,5 × 8 (10 % vom Zusatzgewicht)', s5.d === '12,5×6' && s5.r === '17,5×8', s5.d + ' ' + s5.r);
+  P.ok('ohne Wiegung: Dips +12,5 × 9, Dips an Ringen nach der Pause +10 × 8 (10 % der ganzen Last mit 75 kg)', s5.d === '12,5×9' && s5.r === '10×8', s5.d + ' ' + s5.r);
   await abbrechen();
   { await blaetterZu(p); await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(60); await p.click('#osheet [data-k="ex"][data-id="l"]'); await p.waitForTimeout(200);
     await p.click('#xs-mehr'); await p.waitForTimeout(200);
     const t0 = await text(p, '#ub-mehr [data-ub="bw"]');
-    P.ok('„Übung bearbeiten“ ohne Wiegung: Hinweis am Schalter', t0 === 'Körpergewicht zählt mit Ohne Wiegung zählt nur das Zusatzgewicht', t0); }
+    P.ok('„Übung bearbeiten“ ohne Wiegung: Hinweis am Schalter', t0 === 'Körpergewicht zählt mit Ohne Wiegung rechnet Track. mit 75 kg', t0); }
   /* ganzer Weg: eine Wiegung über den Bereich Gewicht eintragen → die Liegestütze rechnen rückwirkend mit 65 % davon; nach Neuladen gleich */
   { const d = koerper({ [tag(0)]: 80 }); await neu(d);
     const a = await blatt('l'); P.ok('eine Wiegung von heute gilt rückwirkend (vor der ersten Wiegung die erste): Liegestütze 52 × (1 + 20/30) = 86,7', a.figs.includes('86,7kg 1RM max'), a.figs);
@@ -186,6 +187,92 @@ lauf(async () => {
   const s8 = await saetze();
   P.ok('Gegenfall Bankdrücken 42,5 × 14 geschafft: Sprung auf 45 × 9 wie bisher', /^42,5×14 45×9 /.test(s8.b), s8.b + ' ' + s8['b:g']);
   await abbrechen();
+
+  /* 7. Funde der beiden Prüfer (G1b, Nacht 16./17.12.). Körpergewicht wie oben: vor 12 Tagen 79, vor 11 Tagen 80, vor 3 Tagen 80, heute 82,2.
+     a) Dropsatz mit eigenem Körper rechnet mit der ganzen Last. Dips letztes Mal +20 × 12, +20 × 10, Drop +10 × 6; heute 82,2 kg:
+        Satz 1: 102,2 × 1,4 = 143,08 / 104,7 → 10,99 → 10; Satz 2: 102,2 × 1,3333 = 136,27 / 104,7 → 9,04 → 9.
+        Drop: Gewicht (104,7 × 92,2 / 102,2 − 82,2) = 12,26 → +10; Maximum 104,7 × 1,3 × (92,2 × 1,2) / (102,2 × 1,3333) = 110,51 / 92,2 → 5,96 → 5 (bis G1: nur Zusatzgewicht → +10 × 9).
+        Gegenfall ohne Körper mit denselben Lasten: Bankdrücken 102,5 × 12, 10, Drop 92,5 × 6 → 105 × 11, 105 × 9, Drop 92,5 × 5 (136,5 × 111 / 136,67 = 110,87 / 92,5 → 5,96 → 5).
+     b) Großer Schritt, Vorgabe genau geschafft: Seitheben 10 × 14, 13, 12 → 10 × 15, 14, 13 (14,67 / 12,5 → 5 < 6). Satz 1 mit 15: bleibt 10 × 14, 10 × 13 (bis G1: 12,5 × 5, 12,5 × 4).
+        „Warum“ am zweiten Satz nennt den ersten: „erst 15 Wdh im 1. Satz“.
+     c) Schritt freigegeben, knapp darunter geblieben: Curls 10 × 15, 13, 12 → 12,5 × 8, 4, 3 (Rechnung 6, 4, 3). Schafft er 7: bleibt 12,5 × 4, 12,5 × 3 (bis G1: zurück auf 10 × 12).
+        Gegenfall 5 (unter der Rechnung): 12,5 × 1,1667 = 14,58 / 10 → 13 − 2 = 11 und 13 − 3 = 10 → 10 × 11, 10 × 10 „weniger Gewicht“.
+     d) Sehr kleines Gewicht: 2 kg × 20, Schritt 2 → mit 4 kg ginge keine Wdh (3,33 < 4): 2 × 21 (bis G1: 4 × 1).
+     e) Dropsatz ohne leichteres Gewicht: 2,5 kg, Schritt 2,5 → der letzte Satz behält 2,5 kg (bis G1: leeres Gewicht).
+     f) Rundung: 81,25 × 12 = 113,75 → „113,8“ (bis G1: 113,7, im Rechner 113,7499…).
+     g) Pokal: Dips +10 × 11 bei 79 kg (121,6), am Tag darauf wieder +10 × 11 bei 80 kg (123,0): nur die Waage hat sich bewegt → „gleich“, kein Pokal an der neuen Einheit.
+        Gegenfall Rudern 40 × 10, dann 40 × 11: Pokal an der neuen.
+     h) Kraft „seit“: Latzug vor 60 Tagen ohne Gewicht, vor 12 und 11 Tagen 50 und 55 × 10 → verglichen wird mit der ersten Einheit mit Gewicht (vor 12 Tagen), dasselbe Datum wie bei Rudern. */
+  { const d = leer(), K = d.K; d.W = { entries: WIEG() };
+    K.ex = { e: { n: 'Dips', c: 'dips', bw: 1, st: 2.5 }, g: { n: 'Bankdrücken', c: 'bankdruecken', st: 2.5 }, w: { n: 'Seitheben', st: 2.5 }, u: { n: 'Curls', st: 2.5 }, m: { n: 'Minihantel', st: 2 }, n: { n: 'Wadenheben', st: 2.5 }, x: { n: 'Schrägbank', st: 1.25 },
+      t: { n: 'Dips eng', bw: 1, st: 2.5 }, v: { n: 'Rudern', st: 2.5 }, z: { n: 'Latzug', st: 2.5 } };
+    K.plans.p1 = { n: 'Funde', o: 1, items: [{ id: 'e', sets: 3, dr: 1 }, { id: 'g', sets: 3, dr: 1 }, { id: 'w', sets: 3 }, { id: 'u', sets: 3 }, { id: 'm', sets: 1 }, { id: 'n', sets: 2, dr: 1 }, { id: 'x', sets: 1 }] };
+    ein(K, 'e', 'p1', [[3, [[20, 12], [20, 10], [10, 6]]]]); ein(K, 'g', 'p1', [[3, [[102.5, 12], [102.5, 10], [92.5, 6]]]]);
+    ein(K, 'w', 'p1', [[3, [[10, 14], [10, 13], [10, 12]]]]); ein(K, 'u', 'p1', [[3, [[10, 15], [10, 13], [10, 12]]]]);
+    ein(K, 'm', 'p1', [[3, [[2, 20]]]]); ein(K, 'n', 'p1', [[3, [[2.5, 10], [2.5, 10]]]]); ein(K, 'x', 'p1', [[3, [[81.25, 12]]]]);
+    ein(K, 't', '', [[12, [[10, 11]]], [11, [[10, 11]]]]); ein(K, 'v', '', [[12, [[40, 10]]], [11, [[40, 11]]]]); ein(K, 'z', '', [[60, [[0, 10]]], [12, [[50, 10]]], [11, [[55, 10]]]]);
+    await neu(d);
+    const bx = await blatt('x'); P.ok('Rundung: 81,25 × 12 = 113,75 steht als „113,8“', /\| 113,8kg 1RM max \|/.test(bx.figs), bx.figs);
+    const bt = await blatt('t'), bv = await blatt('v');
+    P.ok('Pokal: gleiche Leistung bei mehr Körpergewicht → kein Pokal an der neuen Einheit, er bleibt an der ersten (falls im selben Monat zu sehen)', !/Pokal/.test(bt.karten[0]) && (bt.karten.length < 2 || /# Pokal$/.test(bt.karten[1])), bt.karten.join(' || '));
+    P.ok('Gegenfall Rudern 40 × 10 → 40 × 11: Pokal an der neuen Einheit', /# Pokal$/.test(bv.karten[0]), bv.karten.join(' || '));
+    await kraft(); await p.click('#v-training [data-k="eb"][data-v="kraft"]'); await p.waitForTimeout(250);
+    const seit = await p.$$eval('#ansheet .entries li button', l => l.map(b => b.querySelector('.l span').textContent + ':' + b.querySelector('small').textContent));
+    const sz = (seit.find(t => t.startsWith('Latzug:')) || '').slice(7), sv = (seit.find(t => t.startsWith('Rudern:')) || '').slice(7);
+    P.ok('Kraft „seit“: Latzug zählt ab der ersten Einheit mit Gewicht (dasselbe Datum wie Rudern)', !!sz && sz === sv, seit.join(' | '));
+    await starte('Funde'); const s = await saetze();
+    P.ok('Dropsatz mit eigenem Körper: Dips +22,5 × 10, +22,5 × 9, Drop +10 × 5 (ganze Last)', s.e === '22,5×10 22,5×9 10×5', s.e + ' ' + s['e:g']);
+    P.ok('Gegenfall Bankdrücken: 105 × 11, 105 × 9, Drop 92,5 × 5', s.g === '105×11 105×9 92,5×5', s.g);
+    P.ok('Seitheben 10 × 14, 13, 12 → 10 × 15, 14, 13 (großer Schritt)', s.w === '10×15 10×14 10×13' && s['w:g'] === 'gross gross gross', s.w + ' ' + s['w:g']);
+    P.ok('Curls 10 × 15, 13, 12 → 12,5 × 8, 4, 3', s.u === '12,5×8 12,5×4 12,5×3', s.u);
+    P.ok('Minihantel 2 kg × 20, Schritt 2: kein Sprung auf 4 kg × 1, sondern 2 × 21', s.m === '2×21' && s['m:g'] === 'gross', s.m + ' ' + s['m:g']);
+    P.ok('Dropsatz ohne leichteres Gewicht (2,5 kg, Schritt 2,5): der letzte Satz behält sein Gewicht', /^2,5×11 2,5×1[01]$/.test(s.n), s.n);
+    await reiter(2); await p.click('#l-items .chk'); await p.waitForTimeout(150);
+    const s2 = await saetze(), w2 = await warum();
+    P.ok('Seitheben, Vorgabe 15 genau geschafft: die nächsten Sätze bleiben 10 × 14 und 10 × 13', s2.w === '10×15 10×14 10×13', s2.w + ' ' + s2['w:g']);
+    P.ok('„Warum“ am zweiten Satz nennt die Schwelle im ersten', w2 === '+2,5 kg wäre noch zu viel: erst 15 Wdh im 1. Satz', w2);
+    await reiter(3); await zahlWahl(p, '#l-r', 7); await p.click('#l-items .chk'); await p.waitForTimeout(150);
+    const s3 = await saetze();
+    P.ok('Curls nach dem Schritt mit 7 statt 8: Gewicht bleibt (12,5 × 4, 12,5 × 3)', s3.u === '12,5×7 12,5×4 12,5×3', s3.u + ' ' + s3['u:g']);
+    await abbrechen(); await starte('Funde'); await reiter(3); await zahlWahl(p, '#l-r', 5); await p.click('#l-items .chk'); await p.waitForTimeout(150);
+    const s4 = await saetze();
+    P.ok('Gegenfall Curls mit 5 (unter der Rechnung): zurück auf 10 × 11, 10 × 10', s4.u === '12,5×5 10×11 10×10', s4.u + ' ' + s4['u:g']);
+    await abbrechen(); }
+
+  /* i) Pause: Das Zusatzgewicht reicht für die 20 % nicht. Dips +15 × 10, +15 × 8 vor 30 Tagen, heute 82,2 kg: 20 % von 97,2 = 19,44 kg > 15 → ohne Zusatzgewicht,
+        Wdh: unteres Ende 8 × (77,76 / 82,2) = 7,57 → 7 (bis G1: +15 × 8, +15 × 6, schwerer als nach 20 Tagen Pause).
+     j) Leichte Woche „weniger Gewicht“: Klimmzüge +5 × 10: 10 % von 87,2 = 8,72 > 5 → ohne Zusatzgewicht, 10 × (78,48 / 82,2) = 9,55 → 9 (bis G1: +5 × 6). */
+  { const d = leer(), K = d.K; d.W = { entries: WIEG() };
+    K.ex = { a: { n: 'Dips', c: 'dips', bw: 1, st: 2.5 } }; K.plans.p1 = { n: 'Pause', o: 1, items: [{ id: 'a', sets: 2 }] };
+    ein(K, 'a', 'p1', [[30, [[15, 10], [15, 8]]]]);
+    await neu(d); await starte('Pause'); const s = await saetze();
+    P.ok('Pause 30 Tage, Zusatzgewicht reicht nicht: Dips ohne Zusatzgewicht × 7, × 7', s.a === '×7 ×7' && /^pause:30 pause:30$/.test(s['a:g']), s.a + ' ' + s['a:g']);
+    await abbrechen(); }
+  { const d = leer(), K = d.K; d.W = { entries: WIEG() };
+    K.ex = { q: { n: 'Klimmzüge', c: 'klimmzuege', bw: 1, st: 2.5 } }; K.plans.p1 = { n: 'Leicht', o: 1, items: [{ id: 'q', sets: 1 }] };
+    ein(K, 'q', 'p1', [[3, [[5, 10]]]]); K.dl = { [tag(1)]: tag(-5) }; d.E = { dla: 'g' };
+    await neu(d); await starte('Leicht'); const s = await saetze();
+    P.ok('leichte Woche, Zusatzgewicht reicht nicht: Klimmzüge ohne Zusatzgewicht × 9', s.q === '×9' && s['q:g'] === 'dl:g', s.q + ' ' + s['q:g']);
+    await abbrechen(); }
+
+  /* k) Stillstand bei steigender Waage: Klimmzüge sieben Wochen lang 10, 9, 8 ohne Zusatzgewicht, die Waage steigt um 0,2 kg je Woche. Die Leistung steht → „Steht seit …“
+        (bis G1 rechnete jede Einheit mit ihrem Körpergewicht, der Wert stieg und die Zeile fehlte). */
+  { const d = leer(), K = d.K; d.W = { entries: {} };
+    K.ex = { k: { n: 'Klimmzüge', c: 'klimmzuege', bw: 1, st: 2.5 } }; K.plans.p1 = { n: 'Zug', o: 1, items: [{ id: 'k', sets: 3 }] };
+    for (let i = 6; i >= 0; i--) { d.W.entries[tag(i * 7)] = Math.round((80 + (6 - i) * 0.2) * 10) / 10; ein(K, 'k', 'p1', [[i * 7, [[0, 10], [0, 9], [0, 8]]]]); }
+    await neu(d); await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(60);
+    await p.click('#osheet [data-k="ex"][data-id="k"]'); await p.waitForTimeout(200);
+    const st = await p.evaluate(() => { const e = document.querySelector('#x-stats .x-st'); return e ? e.textContent.trim() : ''; });
+    P.ok('Stillstand bei steigender Waage: „Steht seit …“ steht im Blatt der Übung', /^Steht seit \d Einheiten/.test(st), st);
+    await blaetterZu(p); }
+
+  /* l) Am 31. zählt die Einheit vom 1. überall mit (Kachel und Ebene nahmen 30 Tage, Liste und Blatt den Monat). Feste Tage, Uhr auf dem 31.12.2026:
+        Rudern 5.10. 50 × 10 (66,67), 1.12. 60 × 10 (80) → Kraft +20,0 % in der Kachel des Monats. */
+  { const d = leer(), K = d.K; K.ex = { r: { n: 'Rudern', st: 2.5 } }; K.plans.p1 = { n: 'Zug', o: 1, items: [{ id: 'r', sets: 1 }] };
+    K.log = { '2026-10-05': { r: [[50, 10]] }, '2026-12-01': { r: [[60, 10]] } }; K.meta = { '2026-10-05': { dur: 3000, plan: 'p1' }, '2026-12-01': { dur: 3000, plan: 'p1' } };
+    await neu(d, { uhr: new Date(2026, 11, 31, 12) }); await kraft();
+    const fg = await text(p, '#v-training .figs');
+    P.ok('31.12.: die Einheit vom 1.12. zählt in der Kachel „Kraft“ mit (+20,0 %)', /\+20,0\s*%/.test(fg), fg); }
 
   if (o) { fehler.push(...o.fehler); await o.browser.close(); }
   await P.ende(null, fehler);

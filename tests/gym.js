@@ -674,7 +674,9 @@ lauf(async () => {
   await rs.click('#l-tabs .lx-tab:has-text("Curls")');
   P.ok('andere Übung: keine Frage, Vorgabe 22,5×8, 22,5×7', (await frage()) === '' && (await reihen15()) === '22,5×8 22,5×7', (await frage()) + ' # ' + (await reihen15()));
   await zahlWahl(rs, '#l-r', '7'); await rs.click('.lt-r.act .chk'); await rs.waitForTimeout(60);
-  P.ok('unter dem Bereich ohne Angabe: weniger Gewicht (20×11)', (await reihen15()) === '22,5×7 20×11' && (await frage()).startsWith('Satz 1 · '), (await reihen15()) + ' # ' + (await frage()));
+  /* G1b (Prüfer G1, 16.12.): Die Rechnung für 22,5 kg war 7 (28 / 22,5 → 7,3), gezeigt wird das untere Ende 8. Genau 7 geschafft ist darum kein „unter dem Bereich“ mehr:
+     Das Gewicht bleibt, Satz 2 bleibt bei 7 (bis v302: zurück auf 20 × 11, obwohl die Empfehlung den Schritt eben freigegeben hatte). Den Fall darunter prüft tests/rechnen.js (Curls mit 5). */
+  P.ok('eine unter dem Bereich, aber wie gerechnet: Gewicht bleibt (22,5×7), die Frage kommt', (await reihen15()) === '22,5×7 22,5×7' && (await frage()).startsWith('Satz 1 · '), (await reihen15()) + ' # ' + (await frage()));
   await rs.click('#l-resv [data-v="2"]'); await rs.waitForTimeout(60);
   P.ok('mit 2 in Reserve hätte es gereicht: Das Gewicht bleibt (22,5×8)', (await reihen15()) === '22,5×7 22,5×8' && (await emp15()) === 'Empfehlung 22,5 kg × 8', (await reihen15()) + ' # ' + (await emp15()));
   /* Haken zurücknehmen: Die Angabe ist weg; beim neuen Haken kommt die Frage wieder */
@@ -1154,7 +1156,8 @@ lauf(async () => {
   if (await pa.$('#osheet[open] [data-k="planstart"]')) { await pa.click('#osheet[open] [data-k="planstart"]'); await pa.waitForTimeout(300); }
   await zahlWahl(pa, '#l-r', '14'); await pa.click('.lt-r.act .chk'); await pa.waitForTimeout(80);
   const da = await pa.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
-  P.ok('Dips ohne Zusatzgewicht, 14 Wdh: Satz 2 mit einem Schritt Zusatzgewicht und 7 Wdh', /^–?×14 \d+(,\d+)?×7$/.test(da) && !da.endsWith('×1'), da);
+  /* G1b: ohne Wiegung mit 75 kg (bis dahin der Weg „unteres Ende minus Ermüdung“ → × 7): 75 × (1 + 14/30) = 110 / 77,5 → 12,6 → 12, minus Abstand letztes Mal (10 → 9) = 11 */
+  P.ok('Dips ohne Zusatzgewicht, 14 Wdh: Satz 2 mit einem Schritt Zusatzgewicht und 11 Wdh (ganze Last mit 75 kg)', /^–?×14 2,5×11$/.test(da), da);
   await ga.browser.close();
   /* Seine Testwerte vom 4.12. (v214), seit v259 nach Epley, 80 kg: 8 Wdh = 101,33, 10 = 106,67, 12 = 112; Einheit 12/10/8 = 106,67; 12/11/9 = 108,44 (+1,7 %); 13/11/9 = 109,33 (+2,5 % gegen die erste,
      +0,8 % gegen die davor). Stand am 15.9. = Schnitt der drei Einheiten = 108,15. */

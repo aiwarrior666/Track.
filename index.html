@@ -5144,10 +5144,12 @@ const kDates = () => Object.keys(K.log).filter(d => kDay(d).length).sort();
    Von v195 bis v213 nie (sein Wort: „nie mit KG rechnen, wiege zu unregelmäßig“). Seit v214 ein festes Körpergewicht (sein Wort 4.12.: „bei Dips und Klimmzügen 90 kg nehmen“):
    Nur aus dem Zusatzgewicht gerechnet zeigte gleiche Kraft +13 % (+15 × 12 → +17,5 × 11); fest, damit das Wiegen nichts verschiebt.
    Seit G1 (16.12., für alle Menschen statt nur für ihn: „immer gleitenden Schnitt nehmen“, „rückwirkend auch“) das Körpergewicht des Tages (bwAm) mal dem Anteil, den die Übung bewegt
-   (Katalog, Merkmal ka in Prozent: Klimmzüge und Dips 100, Liegestütze 65 …; ohne Angabe und bei eigenen Übungen 100), auf 0,1 kg. Ohne Wiegung 0: Dann zählt nur das Zusatzgewicht.
+   (Katalog, Merkmal ka in Prozent: Klimmzüge und Dips 100, Liegestütze 65 …; ohne Angabe und bei eigenen Übungen 100), auf 0,1 kg. Ohne Wiegung 75 kg als Ersatz (BW_OHNE, G1b), bis er sich wiegt; das steht am Schalter.
    Auch die Empfehlung (vorgabe, lAnpassen, exKurve, pauseSaetze, dlSaetze) rechnet seitdem mit der ganzen Last, sobald es eine Wiegung gibt. */
 const bwAnteil = id => { const k = exKat(id); return k && k.ka ? k.ka / 100 : 1; };
-const exBw = (id, d) => { if (!(K.ex[id] && K.ex[id].bw)) return 0; const g = bwAm(d || todayKey()); return g ? Math.round(g * bwAnteil(id) * 10) / 10 : 0; };   // seit v302 im Blatt der Übung zu schalten („Körpergewicht zählt mit“)
+/* Ohne jede Wiegung (G1b, Rechen-Audit 16.12.): 75 kg als Ersatz, bis er sich wiegt. Mit 0 zählte nur das Zusatzgewicht: Dips +10 × 10 → +20 × 8 stand als „+90 %“ da (mit 75 kg: +5,9 %). */
+const BW_OHNE = 75;
+const exBw = (id, d) => { if (!(K.ex[id] && K.ex[id].bw)) return 0; const g = bwAm(d || todayKey()) || BW_OHNE; return Math.round(g * bwAnteil(id) * 10) / 10; };   // seit v302 im Blatt der Übung zu schalten („Körpergewicht zählt mit“)
 /* Statistik ab (v136 bis v214, K.ab) ist weg (sein Wort 4.12.: „auf alle Einheiten in Track anwenden“): Jede Einheit zählt für den Fortschritt. Ein ab aus alten Sicherungen fällt in normK weg. */
 /* di: Nummer des Dropsatzes in dieser Einheit (−1: keiner), für die Verbesserung, die ihn auslässt. Der letzte Satz, wenn die Übung im Plan der Einheit „Dropsatz“ hat (v191);
    sonst der 4. Satz (v192, sein Wort: „jeder 4. Satz ist immer Drop gewesen“; seine Pläne hatten keinen Dropsatz eingetragen).
@@ -5201,14 +5203,17 @@ function recOf(sets, before, bw) {
 }
 /* Pokal nur am besten Wert jemals (v227, sein Wort 5.12.: „Pokal NUR bei dem besten 1RM jemals anzeigen“; v203–v226 stand er an jedem Rekord seiner Zeit): Stelle der Einheit
    mit dem höchsten Wert derselben Art wie die letzte (mit oder ohne Gewicht), bei Gleichstand die frühere; mit nur einer Einheit keine (−1). Zählt die Kachel „Rekorde“ nicht. */
-const bestIdx = full => { const nf = ohneDl(full); if (nf.length < 2) return -1; const w = kScore(nf[nf.length - 1].sets, nf[nf.length - 1].bw).w; let b = -1, bv = 0;   // P6: leichte Einheiten tragen nie den Pokal
-  full.forEach((x, i) => { if (istDl(x)) return; const o = kScore(x.sets, x.bw); if (o.w === w && (b < 0 || o.v > bv + 1e-9)) { b = i; bv = o.v; } }); return b; };
+/* G1b: wie beim Rekord (recOf) macht die Waage allein keinen neuen Besten: Eine spätere Einheit übernimmt den Pokal nur, wenn sie auch mit ihrem Körpergewicht an der bisher
+   besten gerechnet darüber liegt. Und nur mit zwei Einheiten derselben Art (eine einzige mit Gewicht nach Einheiten ohne hat nichts, womit sie sich vergleicht). */
+const bestIdx = full => { const nf = ohneDl(full); if (nf.length < 2) return -1; const w = kScore(nf[nf.length - 1].sets, nf[nf.length - 1].bw).w; let b = -1, bv = 0, n = 0;   // P6: leichte Einheiten tragen nie den Pokal
+  full.forEach((x, i) => { if (istDl(x)) return; const o = kScore(x.sets, x.bw); if (o.w !== w) return; n++;
+    if (b < 0 || (o.v > bv + 1e-9 && o.v > kScore(full[b].sets, x.bw).v + 1e-9)) { b = i; bv = o.v; } }); return n > 1 ? b : -1; };
 const bestAm = (id, d) => { const h = kHist(id), i = bestIdx(h); return i >= 0 && h[i].d === d; };
 const rm1 = (w, n, k) => w > 0 && n >= 1 ? w * (1 + n / (k || 30)) : 0;   // Epley, seit v214 nur noch für die Empfehlung (k aus exKurve); Anzeige und Rekorde rechnen mit e1
 /* Kennwert der Anzeige (v188, sein Wunsch: „Möglichkeit umstellen in Einstellungen von 1RM vs 10RM“, Einstellungen → Gym): 1RM = geschätztes Maximum für eine Wiederholung,
    10RM = geschätztes Gewicht für zehn (1RM × 0,75: bei zehn Wdh ergibt Epley 4/3). Nur die Anzeige ändert sich; Vergleiche, Rekorde und Empfehlung rechnen weiter mit dem 1RM. */
 const rmZehn = () => E.rm === 10, rmF = v => rmZehn() ? v * 0.75 : v, rmL = () => rmZehn() ? '10RM' : '1RM';
-const rmText = v => v ? kgn(Math.round(rmF(v) * 10) / 10) : '';
+const rmText = v => v ? kgn(Math.round(rmF(v) * 10 + 1e-6) / 10) : '';   // + 1e-6: 81,25 × 1,4 ist im Rechner 113,7499…, gemeint ist 113,75 → 113,8 (Rechen-Audit 16.12.)
 /* Schritt beim Gewicht einer Übung: der kleinste Abstand zwischen zwei Gewichten, die es bei ihr schon gab (Maschine mit 5-kg-Platten: 5), sonst 2,5 kg. Über 5 kg ist es kein Schritt, sondern ein leichterer Satz. */
 function exStep(hist, id) {
   const fest = id && K.ex[id] && K.ex[id].st; if (fest) return fest;   // von ihm festgelegt (v110), sonst aus den bisherigen Gewichten geraten
@@ -5255,7 +5260,7 @@ function exKurve(hist) {
   for (let i = 1; i < h.length; i++) {
     const a = h[i - 1].sets[0], b = h[i].sets[0]; if (!a || !b) continue;
     const wa = a[0] + (h[i - 1].bw || 0), wb = b[0] + (h[i].bw || 0), ra = wdhEff(a), rb = wdhEff(b);   // G1: die ganze Last (v195 bis v302 ohne Körpergewicht: Dips +15 → +17,5 zählte als 17 % mehr)
-    if (!(wa > 0 && wb > 0) || a[0] === b[0] || wa === wb || Math.abs(wa - wb) / Math.min(wa, wb) > 0.2 || ra < 3 || rb < 3 || ra > 25 || rb > 25) continue;
+    if (!(wa > 0 && wb > 0) || a[0] === b[0] || wa === wb || Math.abs(wa - wb) < Math.abs(a[0] - b[0]) / 2 /* G1b: die Waage hat den Schritt fast aufgehoben, der Rest wäre Rauschen */ || Math.abs(wa - wb) / Math.min(wa, wb) > 0.2 || ra < 3 || rb < 3 || ra > 25 || rb > 25) continue;
     const k = (wb * rb - wa * ra) / (wa - wb); if (k >= 8 && k <= 120) ks.push(k);
   }
   if (!ks.length) return 30;
@@ -5278,7 +5283,7 @@ function exKurve(hist) {
    Mit Reserve (wdhEff): 20 kg × 10 mit 3 in Reserve zählt wie 12 → oben angekommen, mehr Gewicht; 40 kg × 9 mit 3 in Reserve → Ziel 11 statt 10.
    „Unter dem Bereich“ heißt mit Reserve: Auch mit dem, was noch gegangen wäre, hätte es nicht für das untere Ende gereicht.
    G1 (16.12.): bw = Körpergewicht, das heute mitbewegt wird (exBw, 0 = keins oder keine Wiegung). Mit bw rechnet eine Übung mit eigenem Körper wie jede andere, nur mit der ganzen Last:
-   Dips +15 × 12 bei 90 kg → 105 × 12 = 147 → mit +17,5 (107,5): 11,02 → 11 (statt 8 am unteren Ende). Ohne Wiegung bleibt der Weg von oben (kb).
+   Dips +15 × 12 bei 90 kg → 105 × 12 = 147 → mit +17,5 (107,5): 11,02 → 11 (statt 8 am unteren Ende). Der Weg von oben (kb) galt bis G1b ohne Wiegung; seitdem rechnet exBw dann mit 75 kg, kb greift nur noch, wenn ein Aufrufer kein Körpergewicht mitgibt.
    Großer Schritt (G1, sein Auftrag „Empfehlung bei großen Gewichtsschritten“): Oben angekommen gibt es den Schritt mehr nur, wenn mit dem neuen Gewicht nach seinem Maximum
    höchstens zwei Wdh zum unteren Ende fehlen (GROSS; so bleibt alles Übliche wie bisher: 20 × 12 → 22,5: 7,3 → 22,5 × 8; 40 × 12 → 42,5: 9,5; Epley ist bei vielen Wdh eher streng,
    nach Brzycki wären es bei 20 → 22,5 fast 9). 10 × 12 → 12,5: 14 / 12,5 → 3,6 → zu wenig (bis v302 stand trotzdem 12,5 × 8 da): Das Gewicht bleibt, der führende Satz bekommt eine
@@ -5300,7 +5305,7 @@ function vorgabe(sets, von, bis, step, kb, davor, abfall, kurve, halten, bw) {
     const bleibt = (ziel, grund) => block.forEach((q, k) => out.push([w, k ? clamp(ziel - k * abfall, q[1], q[1] + 1) : ziel, grund]));
     if (!w && !kb && !bw) block.forEach(q => out.push([0, q[1] + 1, 'wdh']));
     else if (wdhEff(f) >= bis && halten) bleibt(f[1] + 1, halten);
-    else if (wdhEff(f) >= bis && !kb && neu(f, mehr) < von - GROSS) { if (wdhEff(f) >= bis + 8) mit(mehr, 'oben', true); else bleibt(Math.max(f[1] + 1, wdhEff(f)), 'gross'); }
+    else if (wdhEff(f) >= bis && !kb && neu(f, mehr) < von - GROSS) { if (wdhEff(f) >= bis + 8 && neu(f, mehr) >= 3) mit(mehr, 'oben', true); else bleibt(Math.max(f[1] + 1, wdhEff(f)), 'gross'); }   // G1b: der Deckel nur, wenn mit dem Schritt wenigstens 3 Wdh gehen (2 kg × 20 → 4 kg × 1 war keine Empfehlung)
     else if (wdhEff(f) >= bis) mit(mehr, 'oben');
     else if (unter(f) && alt && alt[0] === w && unter(alt) && (weniger > 0 || (kb || bw) && weniger >= 0)) mit(weniger, 'runter');
     else {
@@ -5325,6 +5330,9 @@ function pauseSaetze(sets, tage, von, step, bw) {   // bw (G1): Körpergewicht, 
   return sets.map(q => {
     const w = q[0], n = q[1], g = w + bw, ab = g * (1 - f), k = g > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
     if (g > 0 && (bw ? nw >= 0 : nw > 0) && k * step <= 2 * ab + 1e-9) return [nw, tage >= 28 ? von : n, 'pause:' + tage];
+    /* G1b: Das Zusatzgewicht reicht für die 10 bzw. 20 % nicht (Dips +15 bei 82 kg, 28 Tage: 19,4 kg): ohne Zusatzgewicht, der Rest über die Wiederholungen
+       (bis dahin blieb das Gewicht stehen, und nach 30 Tagen begann er schwerer als nach 20) */
+    if (bw && w > 0 && nw < 0) return [0, Math.max(1, Math.floor((tage >= 28 ? von : n) * g * f / bw + 1e-9)), 'pause:' + tage];
     return [w, tage >= 28 || g > 0 ? Math.max(1, Math.floor(n * f + 1e-9)) : n, 'pause:' + tage];
   });
 }
@@ -5362,7 +5370,7 @@ function exStill(hist, t, sn) {
   const tg = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5), l = hist[hist.length - 1];
   if (!l || tg(l.d, t || todayKey()) >= 14) return null;
   let ab = ''; hist.forEach((x, i) => { if (i && tg(hist[i - 1].d, x.d) >= 14) ab = x.d; });
-  const h0 = ohneDl(hist).filter(x => x.d >= ab && !(sn && x.d <= sn)).map(x => ({ x, q: einWert(x) })).filter(o => o.q), w = h0.length ? h0[h0.length - 1].q.w : false, h = h0.filter(o => o.q.w === w);
+  const h0 = ohneDl(hist).filter(x => x.d >= ab && !(sn && x.d <= sn)).map(x => ({ x, q: einWert(x.bw === l.bw ? x : { sets: x.sets, bw: l.bw, di: x.di }) })).filter(o => o.q) /* G1b: alle mit dem Körpergewicht der letzten Einheit, sonst verdeckt die Waage den Stillstand */, w = h0.length ? h0[h0.length - 1].q.w : false, h = h0.filter(o => o.q.w === w);
   if (h.length < 6) return null;
   const kgS = o => Math.max(0, ...o.x.sets.filter((q, j) => j !== o.x.di && q[1] >= 1).map(q => q[0])), wdh = o => o.x.sets.reduce((s, q, j) => s + (j === o.x.di ? 0 : q[1]), 0);
   const voran = (o, vor) => { const gl = vor.filter(p => Math.abs(kgS(p) - kgS(o)) < 1e-9);
@@ -5421,7 +5429,7 @@ function einWert(x) {   // x = { sets, bw, di }; null ohne gültigen Satz
   return s.length ? { v: schnitt(m.length ? m.map(q => e1(q[0] + (x.bw || 0), q[1])) : s.map(q => q[1])), w: !!m.length } : null;
 }
 function exStand(hist, t, ab) {   // Stand am Tag t: t und die 29 Tage davor (früher ab ab, falls angegeben); hat das Fenster Einheiten mit Gewicht, zählen nur diese
-  const vor = keyOf(addDays(parseKey(t), -29)), von = ab && ab < vor ? ab : vor, e = ohneDl(hist).filter(x => x.d >= von && x.d <= t).map(einWert).filter(Boolean), m = e.filter(q => q.w), a = m.length ? m : e;
+  const v29 = keyOf(addDays(parseKey(t), -29)), m1 = t.slice(0, 8) + '01', vor = m1 < v29 ? m1 : v29 /* G1b: am 31. zählt der 1. immer mit, auch ohne ab (Kachel und Ebene nahmen 30 Tage, Liste und Blatt den Monat) */, von = ab && ab < vor ? ab : vor, e = ohneDl(hist).filter(x => x.d >= von && x.d <= t).map(einWert).filter(Boolean), m = e.filter(q => q.w), a = m.length ? m : e;
   return a.length ? { v: schnitt(a.map(q => q.v)), w: !!m.length } : null;
 }
 /* Tempo (v218, sein Wort 5.12.: „ja einbauen“ auf meinen Vorschlag): Gerade durch die Einheitswerte der letzten sechs Wochen (kleinste Quadrate), Steigung pro Tag × 30
@@ -5613,7 +5621,7 @@ const kKraftLab = q => { const t = parseKey(q.d); return t.getDate() + '. ' + MO
 /* Zweite Ebene „Kraft“ (v272): zurück zu Gym, groß die Kraft heute, die Kurve, darunter jede Übung mit ihrer Kraft (stärkste oben); ein Tipp öffnet die Übung */
 function kEbeneHTML() {
   const tk = todayKey(), r = kKraftReihe(), g = kKraft(tk), erst = kDates()[0];
-  const l = kExs().map(x => { const h = kHist(x.id); return { x, k: exKraft(h, tk), e: h[0] }; }).filter(o => o.k != null).sort((a, b) => b.k - a.k);
+  const l = kExs().map(x => { const h = kHist(x.id); return { x, k: exKraft(h, tk), e: { d: h.length ? exSeit(h, tk) : '' } }; }).filter(o => o.k != null).sort((a, b) => b.k - a.k);
   let h = '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + (g ? kPz(g.p).replace(' %', '') : '–') + '</span>' + (g ? '<span class="unit">%</span>' : '') + '</h1>' +
     (erst ? '<p class="sub">' + (g ? 'Schnitt über ' + g.n + (g.n === 1 ? ' Übung' : ' Übungen') + ' · ' : '') + 'seit ' + DF_LONG.format(parseKey(erst)) + '</p>' : '') + '</section>';
   h += '<div class="a-graph w-graph k-fort-g">' + kKraftSVG(r) + '</div>';
@@ -6766,7 +6774,7 @@ function paintUB() {
   $('#ub-st').innerHTML = ubChips([[0, 'Automatisch']].concat(sl.sort((a, b) => a - b).map(v => [v, kgn(v)])), ub.st, 'st');
   $('#ub-mehr').innerHTML = '<li><button type="button" class="two sch" role="switch" aria-checked="' + ub.bw + '" data-ub="bw"><span class="l"><span>Körpergewicht zählt mit</span>' +
     /* G1: woher die Zahl kommt (Schnitt aus dem Bereich Gewicht, bei Liegestützen und Ähnlichem ein Teil davon); ohne Wiegung der Hinweis, dass nur das Zusatzgewicht zählt */
-    (ub.bw ? '<small>' + (bwAm(todayKey()) ? 'Schnitt deiner Wiegungen' + (ub.k && ub.k.ka ? ', davon ' + ub.k.ka + ' %' : '') : 'Ohne Wiegung zählt nur das Zusatzgewicht') + '</small>' : '') + '</span><span class="sw" aria-hidden="true"></span></button></li>' +
+    (ub.bw ? '<small>' + (bwAm(todayKey()) ? 'Schnitt deiner Wiegungen' + (ub.k && ub.k.ka ? ', davon ' + ub.k.ka + ' %' : '') : 'Ohne Wiegung rechnet Track. mit ' + BW_OHNE + ' kg') + '</small>' : '') + '</span><span class="sw" aria-hidden="true"></span></button></li>' +
     '<li><button type="button" class="two es-wert" data-ub="kat" aria-haspopup="dialog"><span class="l"><span>Katalog</span></span><b class="dim txt"><span>' + (ub.k ? esc(ub.k.n) : 'Keiner') + '</span>' + CHEV(1) + '</b></button></li>';
 }
 ubdlg.addEventListener('click', e => {
@@ -6850,7 +6858,7 @@ function liveSets(id, count, dr, tf, dl) {
     let b = base[j] || base[base.length - 1];
     /* Dropsatz: richtet sich nach dem Satz davor und nach dem Dropsatz vom letzten Mal (dropEmp), nie nach dem Bereich der Wiederholungen */
     const vor = base[j - 1] || base[base.length - 1];
-    if (an && dr && !dl && count > 1 && j === count - 1 && vor && vor[0] > 0) b = dropEmp(vor, last, st, exVon(id), exBis(id), exKurve(hist)) || b;
+    if (an && dr && !dl && count > 1 && j === count - 1 && vor && vor[0] > 0) b = dropEmp(vor, last, st, exVon(id), exBis(id), exKurve(hist), exBw(id, tk)) || b;
     const x = { w: b && b[0] ? kgn(b[0]) : '', r: b ? String(b[1]) : '', done: false };
     if (an && b) { x.ew = x.w; x.er = x.r; x.eg = b[2] || ''; }
     sets.push(x);
@@ -6859,7 +6867,8 @@ function liveSets(id, count, dr, tf, dl) {
 }
 /* Dropsatz (v113, sein Wunsch: „Option für Drop- und Supersätze … man stellt es vorher einmalig im Plan ein und dann passt es“): Der letzte Satz der Übung folgt ohne Pause mit weniger Gewicht.
    Vorschlag: drei Viertel des Gewichts davor, abgerundet auf den Schritt (90 kg, Schritt 5 → 67,5 → 65 kg), mit denselben Wiederholungen. Gilt nur ohne Vorbild vom letzten Mal (sonst dropEmp). */
-const dropVon = (w, n, st) => [Math.max(0, Math.floor(w * 0.75 / st + 1e-9) * st), n, 'Dropsatz: ein Viertel leichter, ohne Pause'];
+const dropVon = (w, n, st, bw) => { bw = bw > 0 ? bw : 0; const nw = Math.max(0, Math.round(Math.floor(((w + bw) * 0.75 - bw) / st + 1e-9) * st * 100) / 100);   // G1b: mit eigenem Körper ein Viertel der ganzen Last
+  return nw > 0 ? [nw, n, 'Dropsatz: ein Viertel leichter, ohne Pause'] : bw ? [0, n, 'Dropsatz: ohne Zusatzgewicht, ohne Pause'] : null; };   // null: Es gibt kein leichteres Gewicht (2,5 kg, Schritt 2,5; bis dahin „× 10“ ohne Gewicht)
 /* Dropsatz mit Vorbild (v157, sein Wort 29.11.: „verstehe die Empfehlung beim Dropsatz nicht … die App weiß, wann einer ist, mache passende Progressions-Empfehlung für den Dropsatz“).
    Bis v156 lief ein Dropsatz mit eigenen Werten durch vorgabe() wie jeder Satz: 65×6 lag unter 8–12 → „−5 kg, zurück in 8–12“, obwohl ein Dropsatz bis zum Versagen geht und nicht in den Bereich gehört.
    Vorbild ist das letzte Mal, wenn dort der letzte Satz leichter war als der davor (ld = Dropsatz, lv = Satz davor); vor = der Satz davor heute [kg, Wdh].
@@ -6868,17 +6877,18 @@ const dropVon = (w, n, st) => [Math.max(0, Math.floor(w * 0.75 / st + 1e-9) * st
      umgerechnet auf das Gewicht: 95×6 = 114 → 78 → bei 65 kg 6 Wdh. Ist der Satz davor wie letztes Mal (gleiches Gewicht, mindestens so viele Wdh): eine Wdh mehr als letztes Mal, das ist die Steigerung.
    - Über dem oberen Ende (12) ein Schritt mehr Gewicht (wie beim normalen Satz, nur für sich), unter 5 (unteres Ende − 3) ein Schritt weniger.
    Ohne Vorbild dropVon(). */
-function dropEmp(vor, last, st, von, bis, ku) {
+function dropEmp(vor, last, st, von, bis, ku, bw) {   // bw (G1b): Körpergewicht, das mitbewegt wird; Anteile und Wiederholungen rechnen dann mit der ganzen Last (T), der Dropsatz darf ohne Zusatzgewicht sein
   if (!(vor && vor[0] > 0 && vor[1] >= 1)) return null;
-  const n = last ? last.sets.length : 0, lv = n > 1 && last.sets[n - 2], ld = n > 1 && last.sets[n - 1];
-  if (!(lv && ld && ld[0] > 0 && ld[0] < lv[0] && ld[1] >= 1)) return dropVon(vor[0], vor[1], st);
-  const W = vor[0], rd = x => Math.round(x * 100) / 100, rm = rm1(W, vor[1], ku) * rm1(ld[0], wdhEff(ld), ku) / rm1(lv[0], wdhEff(lv), ku), unten = Math.max(1, von - 3);
-  let w = W === lv[0] ? ld[0] : rd(Math.floor(W * ld[0] / lv[0] / st + 1e-9) * st), grund = '';
-  if (!(w > 0 && w < W)) return dropVon(W, vor[1], st);
-  let r = wdhBei(rm, w, ku);
+  bw = bw > 0 ? bw : 0;
+  const T = x => x + bw, n = last ? last.sets.length : 0, lv = n > 1 && last.sets[n - 2], ld = n > 1 && last.sets[n - 1];
+  if (!(lv && ld && (ld[0] > 0 || bw && ld[0] === 0) && ld[0] < lv[0] && ld[1] >= 1)) return dropVon(vor[0], vor[1], st, bw);
+  const W = vor[0], rd = x => Math.round(x * 100) / 100, rm = rm1(T(W), vor[1], ku) * rm1(T(ld[0]), wdhEff(ld), ku) / rm1(T(lv[0]), wdhEff(lv), ku), unten = Math.max(1, von - 3);
+  let w = W === lv[0] ? ld[0] : rd(Math.max(0, Math.floor((T(W) * T(ld[0]) / T(lv[0]) - bw) / st + 1e-9) * st)), grund = '';
+  if (!((w > 0 || bw) && w < W)) return dropVon(W, vor[1], st, bw);
+  let r = wdhBei(rm, T(w), ku);
   if (W === lv[0] && vor[1] >= lv[1] && w === ld[0]) r = Math.max(r, ld[1] + 1);
-  for (let m = 0; m < 12 && r > bis && rd(w + st) < W; m++) { w = rd(w + st); r = wdhBei(rm, w, ku); grund = 'über ' + bis + ' Wdh'; }
-  for (let m = 0; m < 12 && r < unten && rd(w - st) > 0; m++) { w = rd(w - st); r = wdhBei(rm, w, ku); grund = 'sonst unter ' + unten + ' Wdh'; }
+  for (let m = 0; m < 12 && r > bis && rd(w + st) < W; m++) { w = rd(w + st); r = wdhBei(rm, T(w), ku); grund = 'über ' + bis + ' Wdh'; }
+  for (let m = 0; m < 12 && r < unten && (bw ? rd(w - st) >= 0 : rd(w - st) > 0); m++) { w = rd(w - st); r = wdhBei(rm, T(w), ku); grund = 'sonst unter ' + unten + ' Wdh'; }
   r = clamp(r, 1, bis);
   const d = rd(w - ld[0]);
   return [w, r, 'Dropsatz' + (d ? ', ' + (d > 0 ? '+' : '−') + schrittText(Math.abs(d)) + (grund ? ', ' + grund : ' mit dem Satz davor')
@@ -6907,12 +6917,16 @@ function lAnpassen(it, j) {
   const res = sj.x || 0, ae = wdhEff([a[0], a[1], res]), plan = sj.er != null && sj.ew === sj.w ? +sj.er : 0, rm = rm1(a[0] + bw, ae, ku), ohne = !a[0] && !bw && !kb;
   /* Großer Schritt (G1, wie in vorgabe): mehr Gewicht mitten im Training nur, wenn einem frischen Satz damit höchstens zwei Wdh zum unteren Ende fehlen, oder ab acht über dem oberen Ende */
   const mehrOk = kb || ae >= bis + 8 || wdhBei(rm, Math.round((a[0] + st) * 100) / 100 + bw, ku) >= von - GROSS;
+  /* G1b (Prüfer G1): 1. Eine Vorgabe über dem oberen Ende (großer Schritt: 10 × 15 bei 8–12) genau geschafft ist kein „zwei drüber“: der Sprung erst zwei über der Vorgabe.
+     2. Nach einem Schritt, bei dem die Rechnung unter dem unteren Ende lag (10 × 15 → 12,5: 6, gezeigt 8), gilt diese Zahl als Grenze für „weniger Gewicht“,
+        sonst nähme lAnpassen den Schritt gleich wieder zurück, den vorgabe() eben freigegeben hat. */
+  const lf = last && last.sets[0], ehr = lf && lf[0] + bw > 0 && a[0] > lf[0] ? wdhBei(rm1(lf[0] + bw, wdhEff(lf), ku), a[0] + bw, ku) : von, unten = clamp(ehr, 1, von);
   it.sets.forEach((s, k) => {
     if (k <= j || s.done) return;
     const drop = it.dr && k === it.sets.length - 1 && a[0] > 0 && (s.w === sj.w || s.w === '' || (s.w === s.ew && String(s.eg || '').indexOf('Dropsatz') === 0));
     if (!drop && !(s.w === sj.w || (s.w === '' && s.r === ''))) return;
     if (drop) {   // Dropsatz: richtet sich nach dem Satz direkt davor (abgehakt: was er geschafft hat, sonst was dort steht) und dem Dropsatz vom letzten Mal
-      const v = it.sets[k - 1], b = lNum(v), q = dropEmp(v.done ? [b[0], wdhEff([b[0], b[1], v.x || 0])] : b, last, st, von, bis, ku), frei = s.r === (s.er != null ? s.er : '');
+      const v = it.sets[k - 1], b = lNum(v), q = dropEmp(v.done ? [b[0], wdhEff([b[0], b[1], v.x || 0])] : b, last, st, von, bis, ku, bw), frei = s.r === (s.er != null ? s.er : '');
       if (!q) return;
       s.ew = q[0] ? kgn(q[0]) : ''; s.er = String(q[1]); s.eg = q[2]; if (frei) { s.w = s.ew; s.r = s.er; }
       return;
@@ -6921,12 +6935,12 @@ function lAnpassen(it, j) {
     const pk = s.er != null && s.ew === sj.w ? +s.er : 0, frei = s.r === (s.er != null ? s.er : '');
     let w = a[0], r, g = 'nach Satz ' + (j + 1) + ' angepasst';
     if (ohne) r = plan && ae < plan ? Math.max(1, Math.min(pk || erw, erw)) : Math.max(pk, erw, 1);
-    else if (fuehrt && a[1] + res < von) {
+    else if (fuehrt && a[1] + res < unten) {
       r = Math.max(1, erw);
       if (kb) { const nw = Math.round((a[0] - st) * 100) / 100; if (nw >= 0) { w = nw; r = von; } }
       else for (let m = 1; m <= 12; m++) { const nw = Math.round((a[0] - m * st) * 100) / 100; if (nw < 0 || nw + bw <= 0) break; w = nw; r = wdhBei(rm, nw + bw, ku); if (r >= von) break; }
       r = w === a[0] ? r : clamp(r - d, 1, bis); g = w === a[0] ? g : 'weniger Gewicht, zurück in ' + von + '–' + bis;
-    } else if (ae >= bis + 2 && mehrOk) { w = Math.round((a[0] + st) * 100) / 100; r = clamp((kb ? von : wdhBei(rm, w + bw, ku)) - d, 1, bis); g = 'mehr Gewicht, ' + (a[1] >= bis + 2 ? 'du lagst über ' + bis : 'du hattest Reserve'); }
+    } else if (ae >= Math.max(bis, plan) + 2 && mehrOk) { w = Math.round((a[0] + st) * 100) / 100; r = clamp((kb ? von : wdhBei(rm, w + bw, ku)) - d, 1, bis); g = 'mehr Gewicht, ' + (a[1] >= bis + 2 ? 'du lagst über ' + bis : 'du hattest Reserve'); }
     else { r = plan && ae < plan ? Math.max(1, Math.min(pk || erw, erw)) : Math.min(Math.max(bis, pk), Math.max(pk, erw, 1)); if (res > 1 && r > pk) g = 'mehr, du hattest Reserve'; }   // G1: eine Vorgabe über dem oberen Ende (großer Schritt) bleibt stehen
     const ws = w ? kgn(w) : '', rs = String(r);
     if (ws === s.ew && rs === s.er) return;                      // nichts Neues: Der Grund vom Anfang bleibt stehen
@@ -7488,11 +7502,12 @@ function warumSatz(it, j, hist) {
   if (/^\+[\d.,]+ kg$/.test(g)) k = 'oben'; else if (/^−.*zurück in/.test(g)) k = 'runter'; else if (g === 'eine Wdh mehr' || /Wdh mehr, du hattest Reserve$/.test(g)) k = 'wdh'; else if (g === 'wie letztes Mal') k = 'gleich';
   const res = q => q && q[2] >= 2 ? ', ' + q[2] + ' in Reserve' : '';
   /* Satz, den es letztes Mal nicht gab (Plan mit mehr Sätzen): liveSets gibt ihm die Vorgabe des letzten Satzes; der Satz vom letzten Mal wäre ein anderer (Prüfer P5 Runde 2) */
-  if (last && j >= ls.length && ['oben', 'runter', 'wdh', 'gleich'].indexOf(k) >= 0) return 'Letztes Mal ' + (ls.length === 1 ? '1 Satz' : ls.length + ' Sätze') + ': wie Satz ' + ls.length;
+  if (last && j >= ls.length && ['oben', 'runter', 'wdh', 'gleich', 'gross'].indexOf(k) >= 0) return 'Letztes Mal ' + (ls.length === 1 ? '1 Satz' : ls.length + ' Sätze') + ': wie Satz ' + ls.length;
   let i = Math.min(j, ls.length - 1); while (i > 0 && ls[i - 1][0] === ls[i][0]) i--;   // führender Satz des Blocks vom letzten Mal (vorgabe rechnet je Block)
   const f = ls[i], d = f ? Math.round(Math.abs(w - f[0]) * 100) / 100 : 0;
   if (k === 'oben') return f ? 'Letztes Mal oben im Bereich (' + wdhN(f[1]) + res(f) + '): +' + kgn(d) + ' kg' : 'Oben im Bereich angekommen: mehr Gewicht';
-  if (k === 'gross') return '+' + schrittText(exStep(hist, it.id)) + ' wäre noch zu viel: erst ' + wdhN(r);
+  if (k === 'gross') { let a = j; while (a > 0 && it.sets[a - 1].ew === s.ew && String(it.sets[a - 1].eg || '').split(':')[0] === 'gross') a--;   // die Schwelle ist der führende Satz (G1b)
+    return '+' + schrittText(exStep(hist, it.id)) + ' wäre noch zu viel: erst ' + wdhN(zahlS(it.sets[a].er)) + (a < j ? ' im ' + (a + 1) + '. Satz' : ''); }
   if (k === 'runter') return 'Zweimal in Folge unter ' + wdhN(von) + (d ? ': −' + kgn(d) + ' kg' : ': weniger Gewicht');
   if (k === 'wdh') return l ? 'Letztes Mal ' + wdhN(l[1]) + (l[2] >= 2 ? ' mit ' + l[2] + ' in Reserve' : '') + ', heute ' + r : 'Eine Wdh mehr als letztes Mal';
   if (k === 'gleich') { const ab = exAbfall(hist); return ab ? 'Wie letztes Mal: Von Satz zu Satz lässt du meist ' + wdhN(ab) + ' nach' : 'Wie letztes Mal'; }
@@ -7592,6 +7607,7 @@ function dlSaetze(sets, art, bis, step, bw) {   // bw (G1) wie in pauseSaetze: 1
     if (art === 's') return [f[0], ruhig4(q), 'dl:s'];
     const w = q[0], g = w + bw, ab = g * 0.1, k = g > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
     if (g > 0 && (bw ? nw >= 0 : nw > 0) && k * step <= 2 * ab + 1e-9) return [nw, Math.min(q[1], bis), 'dl:' + art];
+    if (bw && w > 0 && nw < 0) return [0, Math.max(1, Math.floor(Math.min(q[1], bis) * g * 0.9 / bw + 1e-9)), 'dl:' + art];   // G1b wie in pauseSaetze: ohne Zusatzgewicht, der Rest über die Wdh
     return [w, Math.max(1, Math.min(q[1], wdhEff(q) - 4)), 'dl:' + art];   // ohne Gewicht oder Schritt zu groß (5 kg, Schritt 2,5): Gewicht bleibt, Wdh wie bei „weniger Sätze“
   });
 }
@@ -9769,7 +9785,7 @@ function eSeiteHTML(k) {
         [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf Sperrbildschirm und Watch', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm und auf der Apple Watch.</p>' : '') +
-      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Mit „Nach Pause leichter“ beginnt sie nach 14 Tagen ohne eine Übung mindestens 10\u00a0% leichter, nach 28 Tagen mindestens 20\u00a0% leichter am unteren Ende des Bereichs, in ganzen Schritten; ist ein Schritt dafür zu groß, bleibt das Gewicht und die Wiederholungen sinken; mit eigenem Körper wird nur das Zusatzgewicht leichter.' + (tfKann() ? ' Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht.' : '') + ' Kommt eine Übung drei Einheiten lang nicht über die drei davor hinaus oder wird sie schwächer, steht es in ihrem Blatt, mit Wegen weiter; nach einer Pause, einem neuen Bereich oder einer leichten Woche zählt sie neu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
+      '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Wäre der nächste Schritt dafür zu groß (kleine Gewichte), kommen erst noch mehr Wiederholungen. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Mit „Nach Pause leichter“ beginnt sie nach 14 Tagen ohne eine Übung mindestens 10\u00a0% leichter, nach 28 Tagen mindestens 20\u00a0% leichter am unteren Ende des Bereichs, in ganzen Schritten; ist ein Schritt dafür zu groß, bleibt das Gewicht und die Wiederholungen sinken; mit eigenem Körper zählt dabei die ganze Last, leichter wird das Zusatzgewicht.' + (tfKann() ? ' Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht.' : '') + ' Kommt eine Übung drei Einheiten lang nicht über die drei davor hinaus oder wird sie schwächer, steht es in ihrem Blatt, mit Wegen weiter; nach einer Pause, einem neuen Bereich oder einer leichten Woche zählt sie neu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
   /* Statistik im Gym (v213, seine Wahl „Vorhandenes bündeln“): Kennzahlen, Kennwert und was die Jahresgrafik zeigt */
   if (k === 'gstat') { const w = kzWahl(), voll = w.length >= 3;
@@ -12491,9 +12507,11 @@ function svPlaene() {
       an && kHist(it.id).length ? { naechstes_mal: liveSets(it.id, dl ? dlZahl(it.sets, dl) : it.sets, dl ? 0 : it.dr, false, dl).map(x => (x.w || '0') + '×' + x.r).join(' ') } : {})) })) };
 }
 /* Kraft seit Beginn wie in der Ebene (v272): gesamt und je Übung in Prozent; null ohne Wert */
+/* Erste Einheit derselben Art wie der Stand am Tag t (mit oder ohne Gewicht): Mit ihr vergleicht exKraft, sie steht als „seit“ da (G1b; bis dahin die erste Einheit überhaupt) */
+const exSeit = (hist, t) => { const h = ohneDl(hist).filter(x => x.d <= t), st = exStand(h, t), e = st && h.find(x => { const q = einWert(x); return q && q.w === st.w; }); return e ? e.d : hist[0].d; };
 function svKraft() {
   const tk = todayKey(), g = kKraft(tk); if (!g) return null;
-  const l = kExs().map(x => { const h = kHist(x.id), k = exKraft(h, tk); return k == null ? null : [x.n, svR(k * 100, 1), h[0].d]; }).filter(Boolean).sort((a, b) => b[1] - a[1]);
+  const l = kExs().map(x => { const h = kHist(x.id), k = exKraft(h, tk); return k == null ? null : [x.n, svR(k * 100, 1), exSeit(h, tk)]; }).filter(Boolean).sort((a, b) => b[1] - a[1]);
   return { was: 'Kraft seit Beginn: je Übung der Schnitt der letzten 30 Tage (geschätztes 1RM, ohne Gewicht Wdh) gegen die erste Einheit derselben Art; gesamt der Schnitt der Übungen mit Stand',
     prozent: svR(g.p * 100, 1), spalten: ['uebung', 'prozent', 'seit'], uebungen: l };
 }
