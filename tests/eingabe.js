@@ -6,7 +6,9 @@ lauf(async () => {
   /* Gewicht: zwei Einträge, 76,0 kg vor fünf Tagen und 79,0 kg vor drei Tagen. 7-Tage-Schnitt am letzten Eintrag = (76 + 79) / 2 = 77,5 kg.
      Ziel 75 kg, gesetzt bei 80 kg: noch 77,5 − 75 = 2,5 kg, Fortschritt (80 − 77,5) / (80 − 75) = 50 %. */
   const W = { goal: 75, goalFrom: 80, entries: {} }; W.entries[tag(5)] = 76; W.entries[tag(3)] = 79;
-  const { browser, page, fehler } = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W } });
+  /* Eine feste Einnahme, damit Finanzen das Budget mit „Ausgabe“ und „Einnahme“ zeigt (leer steht seit P9 nur „Ausgabe eintragen“ da) */
+  const MF = { fixed: { i: { name: 'Gehalt', amount: 200000, kind: 'in', every: 1, from: tag(0).slice(0, 7), to: null } } };
+  const { browser, page, fehler } = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W, MF } });
   const kurz = () => page.waitForTimeout(150), wert = sel => page.inputValue(sel);
   /* seit v269 (Design A) ist das Ziel eine Zeile der Liste: rechts der Fortschritt, ohne Fortschritt „noch … kg“ */
   const ziel = () => text(page, '#v-gewicht .a-liste [data-w="goal"]'), gw = async () => (await gespeichert(page)).W;
@@ -126,12 +128,12 @@ lauf(async () => {
     if (knopf) {
       await knopf.click(); await kurz();
       P.ok('Nachtragen: Blatt „Einheit eintragen“ mit dem gewählten Tag', (await q.textContent('#ks-title')) === 'Einheit eintragen' && (await q.inputValue('#k-date')) === gestern);
-      await q.fill('#k-new', 'Test'); await q.click('#k-pick [data-ka="pick"][data-id="a"]'); await q.fill('#k-r-0-0', '9'); await q.click('#k-save'); await kurz();
+      await q.click('#k-add'); await kurz(); await q.fill('#uw-q', 'Test'); await q.click('#uw-list [data-uw="ex"][data-id="a"]'); await kurz(); await q.fill('#k-r-0-0', '9'); await q.click('#k-save'); await kurz();
       let l = await log();
       P.ok('Nachtragen: gespeichert am gewählten Tag, vorgestern unverändert', JSON.stringify(l[gestern]) === '{"a":[[50,9]]}' && JSON.stringify(l[vor]) === '{"a":[[50,8]]}', JSON.stringify(l));
       P.ok('Nachtragen: Der Kalender zeigt die neue Einheit sofort', !!(await q.$('#csheet [data-c="day"]')) && !(await dazu()));
       await wahl(frueher); await (await dazu()).click(); await kurz();
-      await q.fill('#k-new', 'Test'); await q.click('#k-pick [data-ka="pick"][data-id="a"]'); await q.fill('#k-r-0-0', '7'); await q.fill('#k-date', vor); await q.click('#k-save'); await kurz();
+      await q.click('#k-add'); await kurz(); await q.fill('#uw-q', 'Test'); await q.click('#uw-list [data-uw="ex"][data-id="a"]'); await kurz(); await q.fill('#k-r-0-0', '7'); await q.fill('#k-date', vor); await q.click('#k-save'); await kurz();
       l = await log();
       P.ok('Nachtragen auf einen Tag mit Einheit: Sätze hängen sich an, nichts wird ersetzt', JSON.stringify(l[vor].a.map(x => x[1])) === '[8,7]' && !l[frueher], JSON.stringify(l));
       await q.reload(); await q.waitForTimeout(300);

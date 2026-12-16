@@ -566,7 +566,7 @@ lauf(async () => {
     await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(150);
     const zeile = await page.$eval('#v-training [data-t="feb"][data-v="vo"] b', b => b.firstChild.textContent.trim());
     gleich('Fortschritt: VO2max in der Liste = letzte Messung (46,3), kein Schnitt', zeile, '46,3');
-    gleich('… Veränderung in der Liste aus den Messungen wie im Blatt (+1,1, nicht +0,5 aus der Kurve)', await page.$eval('#v-training [data-t="feb"][data-v="vo"] b small', s => s.textContent.trim()), '+1,1');
+    gleich('… Veränderung in der Liste aus den Messungen wie im Blatt (+1,1, nicht +0,5 aus der Kurve; Prüfung P10)', await page.$eval('#v-training [data-t="feb"][data-v="vo"] b small', s => s.textContent.trim()), '+1,1');
     await page.click('#v-training [data-t="feb"][data-v="vo"]'); await page.waitForTimeout(150);
     gleich('Blatt VO2max: große Zahl = letzte Messung', await text(page, '#an-body .hero .num'), '46,3');
     p.ok('… „Bester Wert 47,9“ (beste echte Messung am 1.10., kein Schnitt)', /Bester Wert 47,9 .*1\. Okt/.test(await text(page, '#an-body .a-liste')), await text(page, '#an-body .a-liste'));

@@ -40,13 +40,26 @@ function beispiel() {
   const T = { runs: {} };
   [1, 4, 8, 12, 17, 22, 28, 35].forEach((i, j) => { T.runs['c' + j] = { d: tag(i), m: 5000 + j * 300, s: 1620 + j * 110, hr: 152 - j, k: 'out' }; });
 
-  const K = { ex: { e1: { n: 'Bankdrücken' }, e2: { n: 'Kniebeuge' }, e3: { n: 'Klimmzüge' }, e4: { n: 'Schulterdrücken' } }, log: {},
-    plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }, { id: 'e3', sets: 3 }, { id: 'e4', sets: 3 }] }, p2: { n: 'Beine', items: [{ id: 'e2', sets: 4 }] } }, meta: {}, live: null };
+  /* e5 aus dem Katalog angelegt (c, Schritt des Katalogs), e6 mit ausdrücklich „Sonstige“ (g 'sonst'; der Name allein ergäbe Rücken), beide erst in den letzten Wochen dabei (P1).
+     Progression (P5): e6 zuletzt vor 18 Tagen (Wiedereinstieg: im Training 10 % leichter, Warum „18 Tage Pause …“), e4 seit 10 Einheiten gleich (Blatt der Übung: „Steht seit 7 Einheiten“, gezählt ab der leichten Woche vor 70 Tagen) */
+  const K = { ex: { e1: { n: 'Bankdrücken' }, e2: { n: 'Kniebeuge' }, e3: { n: 'Klimmzüge' }, e4: { n: 'Schulterdrücken' }, e5: { n: 'Seitheben Kurzhantel', c: 'seitheben_kh', st: 2 }, e6: { n: 'Face Pulls', g: 'sonst' } }, log: {},
+    plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }, { id: 'e3', sets: 3 }, { id: 'e4', sets: 3 }, { id: 'e5', sets: 3 }, { id: 'e6', sets: 2 }] }, p2: { n: 'Beine', items: [{ id: 'e2', sets: 4 }] },
+      /* im Archiv (P4): steht weder im Plan noch auf der Gym-Seite, nur im Blatt „Plan“ unter „Archiv 1“ */
+      p0: { n: 'Ganzkörper', items: [{ id: 'e2', sets: 3 }, { id: 'e1', sets: 3 }, { id: 'e3', sets: 2 }], o: 1, a: 1 } }, meta: {}, live: null };
   for (let j = 0; j < 22; j++) {
-    const k = tag(2 + j * 4), w = 72.5 - Math.floor(j / 3) * 2.5;
-    K.log[k] = j % 2 ? { e2: [[100 - j, 8], [100 - j, 8], [100 - j, 6]], e1: [[w, 7], [w, 6]] } : { e1: [[w, 8 + (j % 3)], [w, 7], [w - 2.5, 6]], e3: [[0, 12 - (j >> 2)], [0, 8], [0, 6]], e4: [[40, 8], [40, 7]] };
+    const k = tag(2 + j * 4), w = 72.5 - Math.floor(j / 3) * 2.5, w5 = 12 - Math.floor(j / 4) * 2;
+    K.log[k] = j % 2 ? { e2: [[100 - j, 8], [100 - j, 8], [100 - j, 6]], e1: [[w, 7], [w, 6]] } : Object.assign({ e1: [[w, 8 + (j % 3)], [w, 7], [w - 2.5, 6]], e3: [[0, 12 - (j >> 2)], [0, 8], [0, 6]], e4: [[40, 8], [40, 7]] },
+      j < 12 ? { e5: [[w5, 12], [w5, 11], [w5, 10]] } : {}, j >= 4 && j < 10 ? { e6: [[20 + (10 - j) * 2.5, 15], [20 + (10 - j) * 2.5, 13]] } : {});
     K.meta[k] = { dur: 3300, plan: j % 2 ? 'p2' : 'p1' };
   }
+  /* Dropsatz je Tag (N1): Am ältesten Oberkörper-Tag war der leichtere dritte Satz Bankdrücken ein Dropsatz, festgeschrieben am Tag (meta.dr; der Plan hat heute keinen) */
+  K.meta[tag(2 + 20 * 4)].dr = ['e1'];
+  /* Leichte Woche (P6) vor gut zwei Monaten: die Einheiten vor 66 und 70 Tagen mit halb so vielen Sätzen und 3 Wdh weniger (meta.dl), dazu die Woche in K.dl;
+     weit genug zurück, dass Stillstand (P5, zählt ab ihrem Start neu) und Pausen-Regel der Beispiele bleiben */
+  [16, 17].forEach(j => { const k = tag(2 + j * 4), day = K.log[k];
+    for (const id in day) { const l = day[id]; day[id] = l.slice(0, Math.max(1, Math.round(l.length / 2))).map(q => [l[0][0], Math.max(1, q[1] - 3)]); }
+    K.meta[k].dl = 1; });
+  K.dl = { [tag(70)]: tag(64) };
   /* Aufgaben und Notizen: drei für heute (eine abgehakt, eine von gestern liegen geblieben), zwei demnächst, eine ohne Datum, 14 früher erledigte; sieben kurze Notizen */
   const jetzt = Date.now(), vor = n => jetzt - n * 864e5;
   const N = { folders: {}, tasks: {
@@ -64,7 +77,10 @@ function beispiel() {
     n6: { x: 'Geschenk für Mama: Buch über Gärten', f: 'priv', c: vor(8), m: vor(8) },
     n7: { x: 'Druckerpapier kaufen', f: '', c: vor(12), m: vor(12) } } };
   for (let i = 0; i < 14; i++) N.tasks['d' + i] = { t: 'Erledigte Aufgabe ' + (i + 1), f: i % 2 ? 'uni' : 'prom', d: tag(i + 1), done: vor(i + 1), c: vor(i + 3), n: '' };
-  return { S, LY, W, MF, MY, T, K, N };
+  /* Ausstattung (P3): ohne Kettlebell und Bänder („7 von 9“, zwei Chips hohl), „Bankdrücken Multipresse“ nie vorschlagen (Zeile „Nie vorschlagen 1“).
+     Startgewicht: Oberkörper → Bankdrücken → Austauschen → „Bankdrücken Kurzhantel“ (Katalog, ohne Verlauf) → „Nur heute“ gibt 22 kg × 12 (tests/tausch.js) */
+  const E = { ger: ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'sonst'], nie: ['bank_mp'] };
+  return { S, LY, W, MF, MY, T, K, N, E };
 }
 /* Dieselben Daten in der Form einer Sicherungsdatei */
 const alsSicherung = d => ({ app: 'takt', v: 1, exported: new Date(Date.now() - 5 * 864e5).toISOString(), routines: d.S.routines, LY: d.LY, W: d.W, MF: d.MF, MY: d.MY, T: d.T, K: d.K, N: d.N });

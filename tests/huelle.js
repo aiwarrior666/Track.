@@ -21,6 +21,8 @@ const mittag = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d
    So hängt nichts vom Tag ab, an dem die Reihe läuft. Dort kein tag(): Das folgt der Uhr von Node. um(t, h, m) ist ein Zeitpunkt am Tag t des Monats. */
 const M = monat(0), JM = M.slice(0, 4), am = t => M + '-' + pad(t), um = (t, h, m = 0) => new Date(+JM, +M.slice(5) - 1, t, h, m).getTime();
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+/* Montag der Woche mit dem 15. (wie wpMo() unter der gestellten Uhr); liegt immer im selben Monat */
+const wpMo15 = () => { const d = new Date(+JM, +M.slice(5) - 1, 15, 12); d.setDate(15 - (d.getDay() + 6) % 7); return am(d.getDate()); };
 const hhmm = t => pad(new Date(t).getHours()) + ':' + pad(new Date(t).getMinutes());
 /* Daten dafür: eine tägliche Routine vom 1. (ohne Sicherung ist die am 15. seit 14 Tagen der älteste Eintrag, die Erinnerung steht also da) und eine Notiz.
    konten: [Kennung, Name, Stand in Cent]; der Stand ist am 15. um 10 Uhr eingetragen, Buchungen danach verändern ihn. tx: Buchungen des Jahres. */
@@ -342,11 +344,16 @@ async function vonSelbst(p) {
     'Lauf': d => { d.T = { runs: { a: { d: am(5), m: 5000, s: 1500, hr: null, k: 'out' } } }; },
     'Einheit im Gym': d => { d.K = { ex: { e1: { n: 'Bankdrücken' } }, log: {} }; d.K.log[am(1)] = { e1: [[80, 8]] }; },
     'Aufgabe': d => { d.N = { tasks: { t1: { t: 'Abgeben', f: '', d: null, done: null, c: um(1, 9) } } }; },
-    'Notiz': d => { d.N = { notes: { n1: { x: 'Merken', f: '', c: um(1, 9), m: um(1, 9) } } }; }
+    'Notiz': d => { d.N = { notes: { n1: { x: 'Merken', f: '', c: um(1, 9), m: um(1, 9) } } }; },
+    'Aufgabe im Wochenplan': d => { d.N = { wp: {} }; d.N.wp[wpMo15()] = { a: { w1: { x: 'Kapitel lesen', b: '', t: am(15), o: 1 } } }; }
   };
   const nicht = [];
   for (const name in gruppen) { const d = leer(); gruppen[name](d); await lade(page, d); await ruf(page, 'info', { app: '0.5', sicherung: S0 }); if ((await sich(page)).length !== 1) nicht.push(name); }
   p.ok('jede Gruppe für sich zählt als Daten (' + Object.keys(gruppen).length + ' Fälle)', !nicht.length, 'keine Sicherung bei: ' + nicht.join(', '));
+  /* Eine Woche, deren einzige Aufgabe gelöscht ist (null), ist leer (P9: hatDaten zählt nur Werte im Wochenplan) */
+  { const d = leer(); d.N = { wp: {} }; d.N.wp[wpMo15()] = { a: { w1: null } }; await lade(page, d);
+    await ruf(page, 'info', { app: '0.5', sicherung: S0 }); await ruf(page, 'sichern'); await page.clock.runFor(W + 5000);
+    p.ok('Woche nur mit gelöschter Aufgabe: es geht keine Sicherung hinaus', (await sich(page)).length === 0, String((await sich(page)).length)); }
   /* Übungen und Pläne allein sind keine Daten (v166): Am echten Gerät legt der Start die fest eingebauten Pläne von selbst an (startGym). Nach einem verlorenen Speicher
      überschrieb die sonst leere App damit die gute Datei des Tages. Erst mit einer Einheit (oben) zählt das Gym. */
   { const d = leer(); d.K = { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }] } } }; await lade(page, d);

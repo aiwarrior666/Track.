@@ -441,7 +441,7 @@ lauf(async () => {
   P.ok('Heute: Übersicht zeigt nur Bereiche mit Inhalt (hier Gewicht)', ov === 'gewicht' && !(await text(gwi.page, '#v-heute')).includes('Tippe, um'), ov + ' · ' + await text(gwi.page, '#v-heute .ovs'));
   fehler.push(...gwi.fehler); await gwi.browser.close();
   const le = await oeffnen(); await bereich(le.page, 'heute');
-  P.ok('Heute, leere App: der Empfang wie in den anderen Bereichen (v167)', (await text(le.page, '#v-heute .empty h2')) === 'Dein Tag auf einen Blick');
+  P.ok('Heute, leere App: der Empfang wie in den anderen Bereichen (v167; auf einem neuen Gerät seit P9 der Gruß „Willkommen“)', (await text(le.page, '#v-heute .empty h2')) === 'Willkommen');
   P.ok('Heute, leere App: keine Übersicht und keine leere Fläche dafür', !(await le.page.$('#v-heute .ovs')) && !(await le.page.$('#v-heute .ov')) && !(await text(le.page, '#v-heute')).includes('Tippe, um'), await text(le.page, '#v-heute'));
   fehler.push(...le.fehler); await le.browser.close();
 
