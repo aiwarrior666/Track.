@@ -229,7 +229,9 @@ lauf(async () => {
   /* „i“ zeigt die Katalogübung, „Hinzufügen“ übernimmt sie */
   await p.click('#p-add'); await p.waitForTimeout(100); await p.fill('#uw-q', 'face pull');
   await p.click('#uw-list [data-uw="info"][data-c="face_pulls"]'); await p.waitForTimeout(150);
-  P.ok('„i“: Blatt der Katalogübung mit Muskeln, Gerät und Hinweis, „Hinzufügen“ unten, ohne „…“', await offen('#xsheet') && (await text(p, '#xs-title')) === 'Face Pulls' && (await text(p, '#x-kat .xk-m')).startsWith('Hintere Schulter') && (await text(p, '#x-kat .xk-g')) === 'Kabelzug' && (await text(p, '#x-kat .xk-t')).length > 10 && await p.isVisible('#x-add') && !(await p.isVisible('#xs-mehr')), await text(p, '#x-kat'));
+  /* G4 (16.12.): das Blatt zeigt die Anleitung (Figur, Muskeln, Gerät, Vorbereitung, Ausführung), ohne Umschalter, weil es keinen Verlauf gibt; der kurze Hinweis entfällt neben der Ausführung */
+  P.ok('„i“: Blatt der Katalogübung mit Figur, Muskeln, Gerät, Vorbereitung und Ausführung, „Hinzufügen“ unten, ohne „…“ und ohne Umschalter', await offen('#xsheet') && (await text(p, '#xs-title')) === 'Face Pulls' && (await text(p, '#x-kat .xk-m')).startsWith('Hintere Schulter') && (await text(p, '#x-kat .xk-g')) === 'Kabelzug' &&
+    (await p.$$('#x-kat .xk svg.mf')).length === 2 && (await p.$$('#x-kat ul.xa-l li')).length === 2 && (await p.$$('#x-kat ol.xa-l li')).length === 3 && !(await p.$('#x-kat .xk-t')) && !(await p.$('#x-stats [data-x="tab"]')) && await p.isVisible('#x-add') && !(await p.isVisible('#xs-mehr')), await text(p, '#x-kat'));
   await p.click('#x-add'); await p.waitForTimeout(150);
   P.ok('„Hinzufügen“: beide Blätter zu, Face Pulls steht in der Einheit', !(await offen('#xsheet')) && !(await offen('#uwsheet')) && (await text(p, '#p-items .prow b')).endsWith('Face Pulls'), await text(p, '#p-items .prow b'));
   await p.click('#p-save'); await p.waitForTimeout(150);
@@ -253,13 +255,25 @@ lauf(async () => {
 
   /* 5. Blatt der Übung: seine „Bankdrücken“ (ohne c) zeigt Muskeln und Hinweis aus dem Katalog, ohne etwas zu speichern */
   await zu(); await bereich(p, 'training');
+  const anl = async () => { if (await p.$('#xsheet[open] #x-stats [data-x="tab"][data-v="a"]')) { await p.click('#x-stats [data-x="tab"][data-v="a"]'); await p.waitForTimeout(80); } };   // G4: Muskeln und Gerät stehen in der Anleitung
   const xAuf = async id => { await zu(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(40);
     if (!(await p.isVisible('#osheet [data-k="ex"][data-id="' + id + '"]'))) { await p.click('#osheet [data-fold="uebungenAlt"]'); await p.waitForTimeout(80); }   // nicht in einem Plan: hinter „Weitere Übungen“
     await p.click('#osheet [data-k="ex"][data-id="' + id + '"]'); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector('#osheet').close()); await p.waitForTimeout(50); };
   const st5 = await p.evaluate(() => localStorage.getItem('takt.v1'));
   await xAuf('ap14');
-  P.ok('Bankdrücken: „Brust · Trizeps, vordere Schulter“, Gerät und Hinweis unter Kacheln und Graph', (await text(p, '#x-kat .xk-m')) === 'Brust · Trizeps, vordere Schulter' && (await text(p, '#x-kat .xk-g')) === 'Langhantel' && (await text(p, '#x-kat .xk-t')).length > 20 &&
-    await p.evaluate(() => { const k = document.querySelector('#x-kat'), s = document.querySelector('#x-stats'), r = document.querySelector('#x-recap'); return s.compareDocumentPosition(k) & 4 && k.compareDocumentPosition(r) & 4; }), await text(p, '#x-kat'));
+  /* G4: Mit Verlauf steht oben „Verlauf | Anleitung“; der Verlauf zeigt Kacheln, Kurve und Einheiten ohne die Karte der Muskeln, die Anleitung Figur, Muskeln, Gerät und die Schritte */
+  const tabs = () => p.$$eval('#x-stats .x-tab [data-x="tab"]', l => l.map(b => b.textContent + ':' + b.getAttribute('aria-pressed')).join(' '));
+  P.ok('Bankdrücken: oben „Verlauf | Anleitung“, Verlauf gewählt, keine Karte der Muskeln im Verlauf', (await tabs()) === 'Verlauf:true Anleitung:false' && !(await p.$('#x-kat .xk')) && !!(await p.$('#x-stats .figs')) && !!(await p.$('#x-recap .lastx')), await tabs());
+  await anl();
+  P.ok('Anleitung: „Brust · Trizeps, vordere Schulter“, Langhantel, zwei Figuren, 2 + 3 Schritte; Kacheln und Einheiten sind weg', (await tabs()) === 'Verlauf:false Anleitung:true' && (await text(p, '#x-kat .xk-m')) === 'Brust · Trizeps, vordere Schulter' && (await text(p, '#x-kat .xk-g')) === 'Langhantel' &&
+    (await p.$$('#x-kat svg.mf')).length === 2 && (await p.$$('#x-kat ul.xa-l li')).length === 2 && (await p.$$('#x-kat ol.xa-l li')).length === 3 && !(await p.$('#x-stats .figs')) && !(await p.$('#x-recap .lastx')), await text(p, '#x-kat'));
+  /* Figur: Brust vorn als Hauptmuskel (zwei Flächen, links und rechts), vordere Schulter vorn und Trizeps hinten als Nebenmuskeln; hinten kein Hauptmuskel */
+  const farben = await p.$$eval('#x-kat svg.mf', l => l.map(f => f.querySelectorAll('.m1').length + '/' + f.querySelectorAll('.m2').length).join(' '));
+  P.ok('Figur Bankdrücken: vorn 2 Flächen Hauptmuskel und 2 Nebenmuskel, hinten 0 und 2', farben === '2/2 0/2', farben);
+  const mfF = await p.evaluate(() => { const m = document.querySelector('#x-kat .mf .m1'), n = document.querySelector('#x-kat .mf path:not(.m1):not(.m2):not(.k)'); return getComputedStyle(m).fill !== getComputedStyle(n).fill; });
+  P.ok('… der Hauptmuskel hat eine andere Farbe als der Rest', mfF);
+  await p.click('#x-stats [data-x="tab"][data-v="v"]'); await p.waitForTimeout(80);
+  P.ok('zurück auf „Verlauf“: Kacheln und Einheiten wieder da', (await tabs()) === 'Verlauf:true Anleitung:false' && !!(await p.$('#x-stats .figs')) && !!(await p.$('#x-recap .lastx')), await tabs());
   P.ok('… und es wird nichts gespeichert (takt.v1 unverändert)', (await p.evaluate(() => localStorage.getItem('takt.v1'))) === st5);
   P.ok('Bearbeiten über „…“ oben rechts; unten kein Name, keine Gruppe, kein Löschen mehr', await p.isVisible('#xs-mehr') && !(await p.$('#xsheet input')) && !(await p.isVisible('#x-add')));
   await xAuf('ap8');
@@ -309,6 +323,7 @@ lauf(async () => {
   await ubAuf('ap14'); await p.fill('#ub-name', 'Latzug weit mit Obergriff'); await p.click('#ub-save'); await p.waitForTimeout(100);
   P.ok('Name einer anderen Übung: Hinweis, nichts gespeichert', (await text(p, '#ub-err')) === 'Eine Übung mit diesem Namen gibt es schon.' && (await ex('ap14')).n === 'Bankdrücken');
   await p.fill('#ub-name', 'Bankdrücken schwer'); await p.click('#ub-save'); await p.waitForTimeout(150);
+  await anl();
   P.ok('umbenannt: c hält den Katalog fest, Muskeln bleiben', gleich(await ex('ap14'), { n: 'Bankdrücken schwer', c: 'bankdruecken' }) && (await text(p, '#xs-title')) === 'Bankdrücken schwer' && (await text(p, '#x-kat .xk-m')).startsWith('Brust'), JSON.stringify(await ex('ap14')));
   /* Derselbe Eintrag noch einmal (Runde 2): Beinpresse hängt über den Namen am Katalog; der Eintrag mit Haken ändert nichts, hin und zurück schreibt kein c */
   await ubAuf('ap2'); await p.click('#ub-mehr [data-ub="kat"]'); await p.waitForTimeout(120); await p.fill('#uw-q', 'beinpresse');
@@ -372,8 +387,10 @@ lauf(async () => {
   P.ok('… über „Brust“ zurück zu „Arme“: g bleibt', gleich(await ex('x4'), { n: 'Curls Kabel', g: 'arme' }), JSON.stringify(await ex('x4')));
   /* Umbenennen auf einen Katalognamen: die Zuordnung folgt dem neuen Namen */
   await ubAuf('ap10'); await p.fill('#ub-name', 'Rudern Kabel sitzend'); await p.click('#ub-save'); await p.waitForTimeout(150);
+  await anl();
   P.ok('über den Namen verknüpft, umbenannt in einen Katalognamen: kein c, das Blatt zeigt den neuen Eintrag', gleich(await ex('ap10'), { n: 'Rudern Kabel sitzend' }) && (await text(p, '#x-kat .xk-g')) === 'Kabelzug', JSON.stringify(await ex('ap10')) + ' · ' + await text(p, '#x-kat'));
   await ubAuf(neu[0]); await p.fill('#ub-name', 'Seitheben Kabel'); await p.click('#ub-save'); await p.waitForTimeout(150);
+  await anl();
   P.ok('aus dem Katalog angelegt (c), umbenannt in einen anderen Katalognamen: c fällt weg, der Name verknüpft', gleich(await ex(neu[0]), { n: 'Seitheben Kabel', st: 2 }) && (await text(p, '#x-kat .xk-g')).startsWith('Kabelzug'), JSON.stringify(await ex(neu[0])));
   /* Zeile „Katalog“ bei 320 px mit dem längsten Namen: nichts läuft über, „Katalog“ bleibt ganz lesbar */
   await p.setViewportSize({ width: 320, height: 700 });

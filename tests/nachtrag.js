@@ -254,6 +254,7 @@ lauf(async () => {
     for (const id of ['ap8', 'ap13', 'ap14', 'ap10', 'ap1', 'ap5']) {
       await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(40);
       await p.click('#osheet [data-k="ex"][data-id="' + id + '"]'); await p.waitForTimeout(120);
+      if (await p.$('#x-stats [data-x="tab"][data-v="a"]')) { await p.click('#x-stats [data-x="tab"][data-v="a"]'); await p.waitForTimeout(80); }   // G4: die Muskelzeile steht in der Anleitung
       const z = await muskelZeile(); if (z) erg.push(Object.assign({ id }, z));
     }
     P.ok(breite + ' px: Muskelzeile bündig, Punkt nur zwischen Wörtern einer Zeile (' + erg.filter(z => z.um).length + ' von ' + erg.length + ' umgebrochen)', erg.length >= 4 && erg.every(z => z.ok) && (breite === 390 || erg.some(z => z.um)), JSON.stringify(erg));
