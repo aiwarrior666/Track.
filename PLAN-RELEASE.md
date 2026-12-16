@@ -34,7 +34,7 @@ Gym (Nachtsession 16./17.12.):
 - [x] G4 Katalog premium: Texte „Setup“ und „Ausführung“ für alle Übungen, Figur mit Muskeln, Blatt der Übung. Fertig, wenn jede Übung Text hat, ein zweiter Helfer die Texte geprüft hat und die Reihe `katalog` stimmt.
 - [x] G5 Austauschen mit Ausstattung. Fertig, wenn die Reihe `tausch` stimmt.
 - [x] G6 Basis des Generators. Fertig, wenn die Reihe `generator` stimmt.
-- [x] G7 Abschluss der Nacht: alle Tests, Grenztage, Bilder A/B/C, Vorschau, Bericht in `PROGRESS.md`; dritter Prüfer (frisch, nur Diff und Prüfliste) mit 9 Funden, alle nachgeprüft und behoben oder als Entscheidung notiert.
+- [x] G7 Abschluss der Nacht: alle Tests, Grenztage, Bilder A/B/C, Vorschau, Bericht in `PROGRESS.md`; dritter Prüfer (frisch, nur Diff und Prüfliste) mit 9 Funden und vierter Prüfer zu deren Korrekturen mit 6 Funden, alle nachgeprüft und behoben oder als Entscheidung notiert.
 
 Danach, je eine Sitzung:
 - [ ] Import aus Hevy und Strong; Notiz je Übung; Aufwärmsatz; Übungen auf Zeit.

@@ -6224,9 +6224,13 @@ function planRunde(plans) {
   /* G7 (Abschluss-Prüfer): Eine Runde ist voll, wenn alle Einheiten dran waren, die es an dem Tag im Plan gab (seit = Tag, an dem die Einheit angelegt oder zurückgeholt wurde;
      ohne Angabe schon immer). Bis dahin zählte die ganze Geschichte mit der heutigen Zahl neu: Eine dritte Einheit machte frühere volle Runden unvollständig und hakte Offenes ab.
      vd = die Runde war mit der Zahl von damals voll; dann beginnt mit der nächsten Woche eine neue, auch wenn inzwischen eine Einheit dazukam. */
-  const zahl = d => plans.reduce((n, p) => n + ((K.plans[p.id].seit || '') <= d ? 1 : 0), 0), n = () => Object.keys(done).length, mo = d => keyOf(monOf(parseKey(d)));
+  /* G7b (vierter Prüfer): Liegt eine Einheit vor ihrem seit (nachgetragen oder auf einen früheren Tag verschoben), gab es sie an dem Tag schon, und mit ihr alle, die am selben Tag
+     angelegt wurden (ein Plan entsteht als Ganzes): ab = der frühere Tag aus seit und der ersten gezählten Einheit der Gruppe. Sonst galt die Runde davor zu früh als voll. */
+  const ab = {}, sv = p => K.plans[p].seit || ''; plans.forEach(p => { ab[sv(p.id)] = sv(p.id); });
+  const zahl = d => plans.reduce((n, p) => n + (ab[sv(p.id)] <= d ? 1 : 0), 0), n = () => Object.keys(done).length, mo = d => keyOf(monOf(parseKey(d)));
   for (const d in (K.meta || {})) if (K.meta[d].plan in idx && kDay(d).length && !alt(K.meta[d].plan, d)) ev.push([d, K.meta[d].plan]);
   ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
+  ev.forEach(e => { if (e[0] < ab[sv(e[1])]) ab[sv(e[1])] = e[0]; });
   ev.forEach(e => { if (n() >= zahl(e[0]) || (vd && letzter < mo(e[0]))) done = {}; done[e[1]] = true; vd = n() >= zahl(e[0]); letzter = e[0]; });
   let voll = plans.length > 0 && n() >= plans.length;
   if (vd && letzter < keyOf(monOf(new Date()))) { done = {}; voll = false; }
@@ -7547,7 +7551,7 @@ function lAnpassen(it, j) {
         sonst nähme lAnpassen den Schritt gleich wieder zurück, den vorgabe() eben freigegeben hat. */
   /* G7 (Abschluss-Prüfer): nur für das Gewicht aus der Empfehlung (sj.ew) und gemessen am selben Satz vom letzten Mal, nicht am ersten
      (30 × 12, dann 50 × 9: mit 50 × 4 ging es sonst nicht mehr zurück; selbst 47,5 statt 42,5 gewählt und 5 geschafft ebenso). */
-  const lf = last && last.sets[j], ehr = lf && sj.ew === sj.w && lf[0] + bw > 0 && a[0] > lf[0] ? wdhBei(rm1(lf[0] + bw, wdhEff(lf), ku), a[0] + bw, ku) : von, unten = clamp(ehr, 1, von);
+  const lf = last && last.sets[j], ehr = lf && sj.ew === sj.w && sj.eg === 'oben' /* G7b: nur der Schritt vom Start, nicht „mehr Gewicht“ mitten im Training (dort wäre der Bezug ein ermüdeter Satz) */ && lf[0] + bw > 0 && a[0] > lf[0] ? wdhBei(rm1(lf[0] + bw, wdhEff(lf), ku), a[0] + bw, ku) : von, unten = clamp(ehr, 1, von);
   it.sets.forEach((s, k) => {
     if (k <= j || s.done) return;
     const drop = it.dr && k === it.sets.length - 1 && a[0] > 0 && (s.w === sj.w || s.w === '' || (s.w === s.ew && String(s.eg || '').indexOf('Dropsatz') === 0));
@@ -7859,7 +7863,7 @@ $('#lform').addEventListener('click', e => {
       const j = +t.dataset.s, gr = lGruppe(lI), fragen = empAn() && K.res !== 0 && !gr && !(it.dr && j === it.sets.length - 1);   // Dropsatz geht bis ans Ende, im Supersatz geht es sofort weiter
       if (empAn()) { lVor = { i: lI, j, sets: clone(it.sets) }; lAnpassen(it, j); }
       lR = fragen ? { i: lI, j } : null;
-      it.sets.forEach((n, k) => { if (!n.done) { const dr0 = it.dr && k === it.sets.length - 1 && n.ew === '' && String(n.eg || '').indexOf('Dropsatz') === 0;   // G7: Ein empfohlener Dropsatz „ohne Zusatzgewicht“ ist kein leerer Satz
+      it.sets.forEach((n, k) => { if (!n.done) { const dr0 = n.ew === '' && n.er != null && n.er !== '' && ((it.dr && k === it.sets.length - 1 && String(n.eg || '').indexOf('Dropsatz') === 0) || !!(K.ex[it.id] && K.ex[it.id].bw));   // G7, G7b: Eine Empfehlung „ohne Zusatzgewicht“ (Dropsatz, oder mit eigenem Körper nach „weniger Gewicht“) ist kein leerer Satz
         if (n.w === '' && !dr0) n.w = s.w; if (n.r === '') n.r = s.r; } });   // leere Folgesätze übernehmen die Werte
       if (gr) { let ziel = -1; for (let k = 1; k <= gr[1] - gr[0]; k++) { const q = gr[0] + (lI - gr[0] + k) % (gr[1] - gr[0] + 1); if (undone(Lw.items[q]) >= 0) { ziel = q; break; } }
         if (ziel >= 0) lI = ziel; else if (undone(it) < 0) lWeiter(); }

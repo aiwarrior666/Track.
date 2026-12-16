@@ -364,6 +364,38 @@ lauf(async () => {
     await neu(d); const b = await blatt('a');
     P.ok('Pokal: dritte Einheit mit denselben Sätzen wie die zweite bekommt ihn nicht (nur die Waage stieg)', b.karten.length > 0 && !/# Pokal$/.test(b.karten[0]), b.karten.join(' || ')); }
 
+  /* 9. Funde des vierten Prüfers zu G7 (G7b).
+     a) „Weniger Gewicht“ bis ohne Zusatzgewicht bleibt nach dem Abhaken stehen, auch ohne Dropsatz. Klimmzüge ohne Wiegung (75 kg), letztes Mal +2,5 × 8, 8, 8.
+        Heute Satz 1 nur +2,5 × 4: 77,5 × (1 + 4/30) = 87,83 / 75 → 5,1 → 5 ohne Zusatzgewicht (mehr geht nicht herunter) → Sätze 2 und 3: ohne Zusatzgewicht × 5
+        (bis dahin schrieb das Abhaken die 2,5 kg wieder hinein: +2,5 × 5).
+     b) Die gesenkte Grenze gilt nicht nach „mehr Gewicht“ mitten im Training. Bankdrücken 40 × 12, 8, 6; heute selbst 40 gewählt und 15 geschafft → Satz 2: 42,5 × 9 „mehr Gewicht“
+        (60 / 42,5 → 12 − 3). Satz 2 nur 42,5 × 5: 49,58 / 40 → 7, / 37,5 → 9 ≥ 8 → 37,5; Satz 3: 9 − 2 = 7 (bis dahin maß die Grenze am ermüdeten Satz 2 von letztem Mal: 42,5 × 3). */
+  { const d = leer(), K = d.K; K.res = 0;
+    K.ex = { k: { n: 'Klimmzüge', c: 'klimmzuege', bw: 1, st: 2.5 }, b: { n: 'Bankdrücken', st: 2.5 } };
+    K.plans.p1 = { n: 'Vierter', o: 1, items: [{ id: 'k', sets: 3 }, { id: 'b', sets: 3 }] };
+    ein(K, 'k', 'p1', [[3, [[2.5, 8], [2.5, 8], [2.5, 8]]]]); ein(K, 'b', 'p1', [[3, [[40, 12], [40, 8], [40, 6]]]]);
+    const hak = async () => { await p.click('#l-items .lt-r.act .chk'); await p.waitForTimeout(150); };
+    await neu(d); await starte('Vierter'); await zahlWahl(p, '#l-r', '4'); await hak(); const s1 = await saetze();
+    P.ok('Klimmzüge +2,5 × 4: die nächsten Sätze ohne Zusatzgewicht × 5, auch gespeichert', s1.k === '2,5×4 ×5 ×5' && /weniger Gewicht/.test(s1['k:g']), s1.k + ' ' + s1['k:g']);
+    await reiter(1); await zahlWahl(p, '#l-w', '40'); await zahlWahl(p, '#l-r', '15'); await hak(); const s2 = await saetze();
+    P.ok('Bankdrücken 40 × 15: Satz 2 „mehr Gewicht“ 42,5 × 9', /^40×15 42,5×9 /.test(s2.b), s2.b + ' ' + s2['b:g']);
+    await zahlWahl(p, '#l-r', '5'); await hak(); const s3 = await saetze();
+    P.ok('… Satz 2 nur 42,5 × 5: Satz 3 zurück auf 37,5 × 7', s3.b === '40×15 42,5×5 37,5×7', s3.b + ' ' + s3['b:g']);
+    await abbrechen(); }
+
+  /* c) Runde: Eine Einheit an einem Tag vor ihrem seit (nachgetragen oder verschoben) zählt, und die Runde davor gilt nicht zu früh als voll.
+        A, B von früher, C seit vor 7 Tagen; A vor 9 Tagen, C vor 8 Tagen → A ✓, C ✓, B offen, „2 von 3“ (bis dahin keine Haken: Die Runde galt mit zwei Einheiten als voll).
+        Plan heute angelegt (A, B, C seit heute), A und B auf vor 9 und 8 Tagen gelegt → A ✓, B ✓, C offen (bis dahin keine Haken). */
+  { const bau = (seit, tage) => { const d = leer(), K = d.K; K.ex = { r: { n: 'Rudern', st: 2.5 } };
+      K.plans = { pa: Object.assign({ n: 'A-Tag', o: 1, items: [{ id: 'r', sets: 1 }] }, seit.pa ? { seit: seit.pa } : {}), pb: Object.assign({ n: 'B-Tag', o: 2, items: [{ id: 'r', sets: 1 }] }, seit.pb ? { seit: seit.pb } : {}),
+        pc: Object.assign({ n: 'C-Tag', o: 3, items: [{ id: 'r', sets: 1 }] }, seit.pc ? { seit: seit.pc } : {}) };
+      tage.forEach(([pid, n]) => ein(K, 'r', pid, [[n, [[40, 10]]]])); return d; };
+    const liste = () => p.$$eval('#v-training .rows.one .row', l => l.map(z => z.querySelector('.name').textContent + (z.classList.contains('is-done') ? ' ✓' : ' –')).join(' | '));
+    await neu(bau({ pc: tag(7) }, [['pa', 9], ['pc', 8]])); await kraft();
+    P.ok('Einheit einen Tag vor ihrem seit: A ✓, C ✓, B offen', (await liste()) === 'A-Tag ✓ | B-Tag – | C-Tag ✓', await liste());
+    await neu(bau({ pa: tag(0), pb: tag(0), pc: tag(0) }, [['pa', 9], ['pb', 8]])); await kraft();
+    P.ok('Plan heute angelegt, A und B auf frühere Tage gelegt: A ✓, B ✓, C offen', (await liste()) === 'A-Tag ✓ | B-Tag ✓ | C-Tag –', await liste()); }
+
   if (o) { fehler.push(...o.fehler); await o.browser.close(); }
   await P.ende(null, fehler);
 });
