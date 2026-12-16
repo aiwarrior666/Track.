@@ -138,7 +138,7 @@ lauf(async () => {
   { await blaetterZu(p); await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(60); await p.click('#osheet [data-k="ex"][data-id="l"]'); await p.waitForTimeout(200);
     await p.click('#xs-mehr'); await p.waitForTimeout(200);
     const t0 = await text(p, '#ub-mehr [data-ub="bw"]');
-    P.ok('„Übung bearbeiten“ ohne Wiegung: Hinweis am Schalter', t0 === 'Körpergewicht zählt mit Ohne Wiegung rechnet Track. mit 75 kg', t0); }
+    P.ok('„Übung bearbeiten“ ohne Wiegung: Hinweis am Schalter', t0 === 'Körpergewicht zählt mit Ohne Wiegung rechnet Track. mit 75 kg, davon 65 %', t0); }   // G7: der Anteil steht auch ohne Wiegung da (gerechnet wird mit 48,8 kg)
   /* ganzer Weg: eine Wiegung über den Bereich Gewicht eintragen → die Liegestütze rechnen rückwirkend mit 65 % davon; nach Neuladen gleich */
   { const d = koerper({ [tag(0)]: 80 }); await neu(d);
     const a = await blatt('l'); P.ok('eine Wiegung von heute gilt rückwirkend (vor der ersten Wiegung die erste): Liegestütze 52 × (1 + 20/30) = 86,7', a.figs.includes('86,7kg 1RM max'), a.figs);
@@ -216,10 +216,12 @@ lauf(async () => {
     const bt = await blatt('t'), bv = await blatt('v');
     P.ok('Pokal: gleiche Leistung bei mehr Körpergewicht → kein Pokal an der neuen Einheit, er bleibt an der ersten (falls im selben Monat zu sehen)', !/Pokal/.test(bt.karten[0]) && (bt.karten.length < 2 || /# Pokal$/.test(bt.karten[1])), bt.karten.join(' || '));
     P.ok('Gegenfall Rudern 40 × 10 → 40 × 11: Pokal an der neuen Einheit', /# Pokal$/.test(bv.karten[0]), bv.karten.join(' || '));
-    await kraft(); await p.click('#v-training [data-k="eb"][data-v="kraft"]'); await p.waitForTimeout(250);
-    const seit = await p.$$eval('#ansheet .entries li button', l => l.map(b => b.querySelector('.l span').textContent + ':' + b.querySelector('small').textContent));
-    const sz = (seit.find(t => t.startsWith('Latzug:')) || '').slice(7), sv = (seit.find(t => t.startsWith('Rudern:')) || '').slice(7);
-    P.ok('Kraft „seit“: Latzug zählt ab der ersten Einheit mit Gewicht (dasselbe Datum wie Rudern)', !!sz && sz === sv, seit.join(' | '));
+    await kraft();
+    if (await p.$('#v-training [data-k="eb"][data-v="kraft"]')) { await p.click('#v-training [data-k="eb"][data-v="kraft"]'); await p.waitForTimeout(250);
+      const seit = await p.$$eval('#ansheet .entries li button', l => l.map(b => b.querySelector('.l span').textContent + ':' + b.querySelector('small').textContent));
+      const sz = (seit.find(t => t.startsWith('Latzug:')) || '').slice(7), sv = (seit.find(t => t.startsWith('Rudern:')) || '').slice(7);
+      P.ok('Kraft „seit“: Latzug zählt ab der ersten Einheit mit Gewicht (dasselbe Datum wie Rudern)', !!sz && sz === sv, seit.join(' | '));
+    } else P.ok('Kraft „seit“: keine Kachel „Kraft“, weil im laufenden Monat noch keine Einheit liegt (Monatsanfang)', tag(11).slice(0, 7) !== tag(0).slice(0, 7), tag(0));   // Grenztage 1.1., 1.2., 1.3.: Die Kachel zeigt den Monat
     await starte('Funde'); const s = await saetze();
     P.ok('Dropsatz mit eigenem Körper: Dips +22,5 × 10, +22,5 × 9, Drop +10 × 5 (ganze Last)', s.e === '22,5×10 22,5×9 10×5', s.e + ' ' + s['e:g']);
     P.ok('Gegenfall Bankdrücken: 105 × 11, 105 × 9, Drop 92,5 × 5', s.g === '105×11 105×9 92,5×5', s.g);
@@ -240,19 +242,21 @@ lauf(async () => {
     await abbrechen(); }
 
   /* i) Pause: Das Zusatzgewicht reicht für die 20 % nicht. Dips +15 × 10, +15 × 8 vor 30 Tagen, heute 82,2 kg: 20 % von 97,2 = 19,44 kg > 15 → ohne Zusatzgewicht,
-        Wdh: unteres Ende 8 × (77,76 / 82,2) = 7,57 → 7 (bis G1: +15 × 8, +15 × 6, schwerer als nach 20 Tagen Pause).
-     j) Leichte Woche „weniger Gewicht“: Klimmzüge +5 × 10: 10 % von 87,2 = 8,72 > 5 → ohne Zusatzgewicht, 10 × (78,48 / 82,2) = 9,55 → 9 (bis G1: +5 × 6). */
+        Wdh (seit G7) zwischen „ohne Zusatzgewicht“ (n × 0,8) und „das Gewicht reicht genau“ (unteres Ende 8), je nach Anteil t = 15 / 19,44 = 0,7716:
+        Satz 1: 0,2284 × 8 + 0,7716 × 8 = 8; Satz 2: 0,2284 × 6,4 + 0,7716 × 8 = 7,63 → 7 (bis G1: +15 × 8, +15 × 6, schwerer als nach 20 Tagen Pause).
+     j) Leichte Woche „weniger Gewicht“: Klimmzüge +5 × 10: 10 % von 87,2 = 8,72 > 5 → ohne Zusatzgewicht, Wdh zwischen „vier weniger“ (6) und „wie letztes Mal“ (10),
+        t = 5 / 8,72 = 0,5734: 0,4266 × 6 + 0,5734 × 10 = 8,29 → 8 (bis G1: +5 × 6). */
   { const d = leer(), K = d.K; d.W = { entries: WIEG() };
     K.ex = { a: { n: 'Dips', c: 'dips', bw: 1, st: 2.5 } }; K.plans.p1 = { n: 'Pause', o: 1, items: [{ id: 'a', sets: 2 }] };
     ein(K, 'a', 'p1', [[30, [[15, 10], [15, 8]]]]);
     await neu(d); await starte('Pause'); const s = await saetze();
-    P.ok('Pause 30 Tage, Zusatzgewicht reicht nicht: Dips ohne Zusatzgewicht × 7, × 7', s.a === '×7 ×7' && /^pause:30 pause:30$/.test(s['a:g']), s.a + ' ' + s['a:g']);
+    P.ok('Pause 30 Tage, Zusatzgewicht reicht nicht: Dips ohne Zusatzgewicht × 8, × 7', s.a === '×8 ×7' && /^pause:30 pause:30$/.test(s['a:g']), s.a + ' ' + s['a:g']);
     await abbrechen(); }
   { const d = leer(), K = d.K; d.W = { entries: WIEG() };
     K.ex = { q: { n: 'Klimmzüge', c: 'klimmzuege', bw: 1, st: 2.5 } }; K.plans.p1 = { n: 'Leicht', o: 1, items: [{ id: 'q', sets: 1 }] };
     ein(K, 'q', 'p1', [[3, [[5, 10]]]]); K.dl = { [tag(1)]: tag(-5) }; d.E = { dla: 'g' };
     await neu(d); await starte('Leicht'); const s = await saetze();
-    P.ok('leichte Woche, Zusatzgewicht reicht nicht: Klimmzüge ohne Zusatzgewicht × 9', s.q === '×9' && s['q:g'] === 'dl:g', s.q + ' ' + s['q:g']);
+    P.ok('leichte Woche, Zusatzgewicht reicht nicht: Klimmzüge ohne Zusatzgewicht × 8', s.q === '×8' && s['q:g'] === 'dl:g', s.q + ' ' + s['q:g']);
     await abbrechen(); }
 
   /* k) Stillstand bei steigender Waage: Klimmzüge sieben Wochen lang 10, 9, 8 ohne Zusatzgewicht, die Waage steigt um 0,2 kg je Woche. Die Leistung steht → „Steht seit …“
@@ -273,6 +277,92 @@ lauf(async () => {
     await neu(d, { uhr: new Date(2026, 11, 31, 12) }); await kraft();
     const fg = await text(p, '#v-training .figs');
     P.ok('31.12.: die Einheit vom 1.12. zählt in der Kachel „Kraft“ mit (+20,0 %)', /\+20,0\s*%/.test(fg), fg); }
+
+  /* 8. Funde des Abschluss-Prüfers (Nacht 16./17.12.). Ohne Wiegung: Körpergewicht 75 kg. Die Frage nach der Reserve ist aus (K.res = 0), damit mehrere Sätze nacheinander abgehakt werden können.
+     a) Dropsatz ohne Zusatzgewicht bleibt einer: Klimmzüge letztes Mal +5 × 8, +5 × 6, Drop ohne Zusatz × 6. Heute: +5 × 9, +5 × 7 (9 − 2, höchstens einer mehr als 6),
+        Drop: Maximum 80 × (37/30) × (75 × 1,2) / (80 × 1,2) = 92,5 / 75 → 7,0 → 7 ohne Zusatz. Nach dem Haken an Satz 1 bleibt der Drop ohne Zusatzgewicht
+        (bis dahin füllte das Abhaken jedes leere Gewicht mit dem des Satzes: +5 × 7). Gegenfall: Eine Übung ohne Vorgabe übernimmt die 20 kg weiter in den leeren zweiten Satz.
+     b) Die gesenkte Grenze für „weniger Gewicht“ gilt nur für den Schritt, den die Empfehlung selbst gegeben hat.
+        Kniebeuge 8–12 zweimal 30 × 12, 50 × 9, 50 × 8, 50 × 7. Heute Satz 1 wie empfohlen, Satz 2 nur 50 × 4: 56,67 / 42,5 → 10 ≥ 8 → 42,5; Satz 3: 10 − 1 = 9, Satz 4: 10 − 2 = 8
+        (bis dahin maß die Grenze am ersten Satz mit 30 kg: 50 × 3, 50 × 2).
+        Bankdrücken 40 × 12, 10, 9, heute selbst 47,5 gewählt und 5 geschafft: 55,42 / 45 → 6, / 42,5 → 9 ≥ 8 → 42,5; Satz 2: 9 − 2 = 7, Satz 3: 9 − 3 = 6 (bis dahin 47,5 × 3, 47,5 × 1).
+     c) Kleines Gewicht mitten im Training: Seitheben 2,5 kg × 25, 24 (Schritt 2,5). Start 2,5 × 26 („gross“: mit 5 kg ginge keine Wdh). Schafft er 28: Satz 2 bleibt bei 2,5 kg
+        (bis dahin „5 kg × 1, mehr Gewicht“, der Vorschlag, den der Start gerade nicht macht). */
+  { const d = leer(), K = d.K; K.res = 0;
+    K.ex = { k: { n: 'Klimmzüge', c: 'klimmzuege', bw: 1, st: 2.5 }, n: { n: 'Neue Übung', st: 2.5 }, q: { n: 'Kniebeuge', st: 2.5 }, b: { n: 'Bankdrücken', st: 2.5 }, s: { n: 'Seitheben', st: 2.5 } };
+    K.plans.p1 = { n: 'Abschluss', o: 1, items: [{ id: 'k', sets: 3, dr: 1 }, { id: 'n', sets: 2 }, { id: 'q', sets: 4 }, { id: 'b', sets: 3 }, { id: 's', sets: 2 }] };
+    ein(K, 'k', 'p1', [[3, [[5, 8], [5, 6], [0, 6]]]]);
+    ein(K, 'q', 'p1', [[7, [[30, 12], [50, 9], [50, 8], [50, 7]]], [3, [[30, 12], [50, 9], [50, 8], [50, 7]]]]);
+    ein(K, 'b', 'p1', [[3, [[40, 12], [40, 10], [40, 9]]]]);
+    ein(K, 's', 'p1', [[3, [[2.5, 25], [2.5, 24]]]]);
+    const hak = async () => { await p.click('#l-items .lt-r.act .chk'); await p.waitForTimeout(150); };
+    await neu(d); await starte('Abschluss'); const s0 = await saetze();
+    P.ok('Klimmzüge +5 × 8, +5 × 6, Drop × 6 → +5 × 9, +5 × 7, Drop ohne Zusatzgewicht × 7', s0.k === '5×9 5×7 ×7', s0.k + ' ' + s0['k:g']);
+    await hak(); const s1 = await saetze();
+    P.ok('nach dem Haken an Satz 1 bleibt der Dropsatz ohne Zusatzgewicht', s1.k === '5×9 5×7 ×7', s1.k + ' ' + s1['k:g']);
+    await reiter(1); await zahlWahl(p, '#l-w', '20'); await zahlWahl(p, '#l-r', '10'); await hak(); const s2 = await saetze();
+    P.ok('Gegenfall: ohne Vorgabe übernimmt der leere zweite Satz das Gewicht (20 kg)', /^20×10 20×\d+$/.test(s2.n), s2.n);
+    await reiter(2); await hak(); await zahlWahl(p, '#l-r', '4'); await hak(); const s3 = await saetze();
+    P.ok('Kniebeuge, Satz 2 nur 50 × 4: zurück auf 42,5 × 9, 42,5 × 8', /^32,5×\d+ 50×4 42,5×9 42,5×8$/.test(s3.q) && /weniger Gewicht/.test(s3['q:g']), s3.q + ' ' + s3['q:g']);
+    await reiter(3); await zahlWahl(p, '#l-w', '47,5'); await zahlWahl(p, '#l-r', '5'); await hak(); const s4 = await saetze();
+    P.ok('Bankdrücken selbst 47,5 × 5 gewählt: zurück auf 42,5 × 7, 42,5 × 6', s4.b === '47,5×5 42,5×7 42,5×6', s4.b + ' ' + s4['b:g']);
+    await reiter(4); const s5 = await saetze(); await zahlWahl(p, '#l-r', '28'); await hak(); const s6 = await saetze();
+    P.ok('Seitheben 2,5 × 25 → Start 2,5 × 26 („gross“)', /^2,5×26 2,5×2[45]$/.test(s5.s) && /^gross/.test(s5['s:g']), s5.s + ' ' + s5['s:g']);
+    P.ok('Seitheben 2,5 × 28 geschafft: Satz 2 bleibt bei 2,5 kg, kein „5 kg × 1“', /^2,5×28 2,5×2\d$/.test(s6.s), s6.s + ' ' + s6['s:g']);
+    await abbrechen(); }
+
+  /* d) Runde: Eine neue oder zurückgeholte Einheit hakt nichts rückwirkend ab. Zwei Einheiten: A vor 16 Tagen, B vor 14 (Runde voll), A vor 7 (neue Runde: A ✓, B offen).
+        Dritte Einheit „Neu“ anlegen → weiter A ✓, B offen, Neu offen, „1 von 3“ (bis dahin zählte die ganze Geschichte mit drei Einheiten neu: A ✓, B ✓, „2 von 3“).
+        Der Tag, seit dem sie im Plan ist, steht an der Einheit (seit) und übersteht Neuladen, Sicherung und Einlesen.
+        Dasselbe mit einer Einheit aus dem Archiv (zuletzt vor 40 Tagen trainiert). Gegenfall: nur A vor 7 Tagen, dann „Neu“ → A ✓, „1 von 3“ wie bisher. */
+  { const basis = mit => { const d = leer(), K = d.K; K.ex = { r: { n: 'Rudern', st: 2.5 } };
+      K.plans = { pa: { n: 'A-Tag', o: 1, items: [{ id: 'r', sets: 1 }] }, pb: { n: 'B-Tag', o: 2, items: [{ id: 'r', sets: 1 }] } };
+      if (mit === 'archiv') { K.plans.pc = { n: 'C-Tag', a: 1, items: [{ id: 'r', sets: 1 }] }; ein(K, 'r', 'pc', [[40, [[40, 10]]]]); }
+      ein(K, 'r', 'pa', (mit === 'gegen' ? [] : [[16, [[40, 10]]]]).concat([[7, [[40, 10]]]])); if (mit !== 'gegen') ein(K, 'r', 'pb', [[14, [[40, 10]]]]); return d; };
+    const liste = () => p.$$eval('#v-training .rows.one .row', l => l.map(z => z.querySelector('.name').textContent + (z.classList.contains('is-done') ? ' ✓' : ' –')).join(' | '));
+    const kopf = async () => (await text(p, '#v-training h2.sec')).replace(/\s+/g, ' ');
+    const neueEinheit = async () => { await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(100); await p.click('#o-add'); await p.waitForTimeout(100);
+      await p.fill('#p-name', 'Neu'); await p.click('#p-add'); await p.fill('#uw-q', 'Rudern'); await p.press('#uw-q', 'Enter'); await p.waitForTimeout(80); await p.click('#psheet button[type="submit"]'); await p.waitForTimeout(200); await kraft(); };
+    await neu(basis()); await kraft();
+    P.ok('Runde: A ✓, B offen, „1 von 2“', (await liste()) === 'A-Tag ✓ | B-Tag –' && /1 von 2/.test(await kopf()), (await liste()) + ' ' + (await kopf()));
+    await neueEinheit(); const g1 = await gespeichert(p), nid = Object.keys(g1.K.plans).find(id => g1.K.plans[id].n === 'Neu');
+    P.ok('neue Einheit: B bleibt offen, „1 von 3“', (await liste()) === 'A-Tag ✓ | B-Tag – | Neu –' && /1 von 3/.test(await kopf()), (await liste()) + ' ' + (await kopf()));
+    P.ok('… an der Einheit steht der Tag, seit dem sie im Plan ist', !!nid && g1.K.plans[nid].seit === tag(0), JSON.stringify(nid && g1.K.plans[nid]));
+    await p.reload(); await p.waitForTimeout(300); await kraft(); const g2 = await gespeichert(p);
+    P.ok('… nach dem Neuladen dasselbe (gespeichert und angezeigt)', g2.K.plans[nid].seit === tag(0) && (await liste()) === 'A-Tag ✓ | B-Tag – | Neu –', await liste());
+    const sich = await p.evaluate(() => localStorage.getItem('takt.v1'));
+    await neu(JSON.parse(sich)); await kraft(); const g3 = await gespeichert(p);
+    P.ok('… in einem frischen Browser eingelesen dasselbe', g3.K.plans[nid].seit === tag(0) && (await liste()) === 'A-Tag ✓ | B-Tag – | Neu –' && /1 von 3/.test(await kopf()), await liste());
+    await neu(basis('archiv')); await kraft();
+    await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(100); await p.click('#o-gen [data-og="archiv"]'); await p.waitForTimeout(100); await p.click('#ar-list [data-ar="pc"]'); await p.waitForTimeout(200); await kraft();
+    const g4 = await gespeichert(p);
+    P.ok('aus dem Archiv zurückgeholt: B bleibt offen, „1 von 3“, alt bleibt ihr letzter Tag', (await liste()) === 'A-Tag ✓ | B-Tag – | C-Tag –' && /1 von 3/.test(await kopf()) && g4.K.plans.pc.alt === tag(40) && g4.K.plans.pc.seit === tag(0), (await liste()) + ' ' + JSON.stringify(g4.K.plans.pc));
+    await neu(basis('gegen')); await kraft(); await neueEinheit();
+    P.ok('Gegenfall ohne volle Runde davor: A ✓, „1 von 3“ wie bisher', (await liste()) === 'A-Tag ✓ | B-Tag – | Neu –' && /1 von 3/.test(await kopf()), (await liste()) + ' ' + (await kopf())); }
+
+  /* e) Wer mehr geschafft hat, bekommt nach einer Pause nicht weniger. 30 Tage Pause, heute 82,2 kg, Bereich 8–12:
+        Dips +2,5 × 12: 20 % von 84,7 = 16,94 > 2,5 → ohne Zusatzgewicht, t = 2,5 / 16,94 = 0,1476: 0,8524 × 9,6 + 0,1476 × 8 = 9,36 → 9 (bis dahin 8 × 67,76 / 82,2 = 6,6 → 6).
+        Klimmzüge ohne Zusatzgewicht × 12: 12 × 0,8 = 9,6 → 9 (wie bisher).
+     f) Leichte Woche „weniger Gewicht“: Dips +2,5 × 12: 10 % = 8,47 > 2,5, t = 0,2952: 0,7048 × 8 + 0,2952 × 12 = 9,18 → 9 (bis dahin 12 × 76,23 / 82,2 = 11,1 → 11, kaum leichter).
+        Klimmzüge ohne Zusatzgewicht × 12 → × 8 (vier weniger, wie bisher). */
+  { const bau = n => { const d = leer(), K = d.K; d.W = { entries: WIEG() };
+      K.ex = { a: { n: 'Dips', c: 'dips', bw: 1, st: 2.5 }, k: { n: 'Klimmzüge', c: 'klimmzuege', bw: 1, st: 2.5 } }; K.plans.p1 = { n: 'Stetig', o: 1, items: [{ id: 'a', sets: 1 }, { id: 'k', sets: 1 }] };
+      ein(K, 'a', 'p1', [[n, [[2.5, 12]]]]); ein(K, 'k', 'p1', [[n, [[0, 12]]]]); return d; };
+    await neu(bau(30)); await starte('Stetig'); const s = await saetze();
+    P.ok('Pause 30 Tage: Dips +2,5 × 12 → ohne Zusatzgewicht × 9, Klimmzüge × 12 → × 9 (nicht weniger als ohne Zusatzgewicht)', s.a === '×9' && s.k === '×9', s.a + ' ' + s.k + ' ' + s['a:g']);
+    await abbrechen();
+    const d = bau(3); d.K.dl = { [tag(1)]: tag(-5) }; d.E = { dla: 'g' }; await neu(d); await starte('Stetig'); const t = await saetze();
+    P.ok('leichte Woche: Dips +2,5 × 12 → ohne Zusatzgewicht × 9, Klimmzüge × 12 → × 8', t.a === '×9' && t.k === '×8' && t['a:g'] === 'dl:g', t.a + ' ' + t.k + ' ' + t['a:g']);
+    await abbrechen(); }
+
+  /* g) Pokal über drei Einheiten: Dips +12,5 × 13 bei 79,8 kg (92,3 × 1,4333 = 132,30), +15 × 12 bei 79,4 (94,4 × 1,4 = 132,16), +15 × 12 bei 79,6 (94,6 × 1,4 = 132,44).
+        Die dritte liegt über der ersten, hat aber dieselben Sätze wie die zweite (mit 79,6 kg gerechnet ebenfalls 132,44): Nur die Waage hat sich bewegt → kein Pokal an der dritten.
+        Wiegungen je mehr als sieben Tage auseinander, damit der Schnitt des Tages genau die Wiegung ist. */
+  { const d = leer(), K = d.K; d.W = { entries: { [tag(30)]: 79.8, [tag(20)]: 79.4, [tag(10)]: 79.6 } };
+    K.ex = { a: { n: 'Dips', c: 'dips', bw: 1, st: 2.5 } }; K.plans.p1 = { n: 'Drei', o: 1, items: [{ id: 'a', sets: 1 }] };
+    ein(K, 'a', 'p1', [[30, [[12.5, 13]]], [20, [[15, 12]]], [10, [[15, 12]]]]);
+    await neu(d); const b = await blatt('a');
+    P.ok('Pokal: dritte Einheit mit denselben Sätzen wie die zweite bekommt ihn nicht (nur die Waage stieg)', b.karten.length > 0 && !/# Pokal$/.test(b.karten[0]), b.karten.join(' || ')); }
 
   if (o) { fehler.push(...o.fehler); await o.browser.close(); }
   await P.ende(null, fehler);

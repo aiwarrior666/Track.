@@ -4050,7 +4050,7 @@ function withTrend(list) {
 }
 /* Körpergewicht eines Tages für Übungen mit dem eigenen Körper (G1, sein Wort 16.12.: „immer gleitenden Schnitt nehmen … rückwirkend auch“): der Schnitt (m, 7 oder 14 Tage wie im
    Bereich Gewicht) der letzten Wiegung bis zu diesem Tag, auf 0,1 kg. Vor der ersten Wiegung die erste (sonst wechselte die Übung mitten im Verlauf von „ohne“ zu „mit Gewicht“).
-   Ohne jede Wiegung null: Dann zählt nur das Zusatzgewicht. Gemerkt je Stand von W (patchW und Laden ersetzen W immer ganz) und je Länge des Schnitts. */
+   Ohne jede Wiegung null: exBw nimmt dann BW_OHNE. Gemerkt je Stand von W (patchW und Laden ersetzen W immer ganz) und je Länge des Schnitts. */
 let bwM = null;
 function bwAm(d) {
   if (!bwM || bwM.W !== W || bwM.n !== schnittTage()) bwM = { W, n: schnittTage(), l: withTrend(wList()), c: {} };
@@ -5658,11 +5658,12 @@ function normK(o) {
   if (o && o.plans && typeof o.plans === 'object') for (const id in o.plans) {
     const pl = o.plans[id];
     out.plans[id] = pl && typeof pl === 'object' && pl.n ? Object.assign({ n: String(pl.n).slice(0, 40), items: (Array.isArray(pl.items) ? pl.items : []).filter(it => it && it.id).map(it => Object.assign({ id: String(it.id), sets: clamp(Math.round(Number(it.sets)) || 3, 1, 10) }, it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {})).slice(0, 20) }, pl.o >= 1 && pl.o <= 999 ? { o: Math.round(pl.o) } : {}, Number.isInteger(pl.a) && pl.a >= 1 && pl.a <= 9999 ? { a: pl.a } : {},
-      isKey(pl.alt) ? { alt: pl.alt } : {}, typeof pl.pn === 'string' && pl.pn.trim() ? { pn: pl.pn.trim().slice(0, 40) } : {}) : null;
+      isKey(pl.alt) ? { alt: pl.alt } : {}, isKey(pl.seit) ? { seit: pl.seit } : {}, typeof pl.pn === 'string' && pl.pn.trim() ? { pn: pl.pn.trim().slice(0, 40) } : {}) : null;
   }   /* a (P4): im Archiv, die Zahl ist die Runde (jedes „Als neuen Plan“ eine mehr; Runde 2: Einheiten aus mehreren Runden standen gemischt); nur kPlans() blendet sie aus,
          Name, Verlauf und Dropsatz lesen K.plans weiter direkt. pn: Name des Plans, als die Einheit ins Archiv ging (kPnZurueck).
-         alt: zurückgeholt; Einheiten bis zu diesem Tag gehören zum alten Plan und zählen nicht für die Runde (planRunde) */
-  /* Übersprungene Pläne (v93): aus[Tag][Plan] = 1. Für die Runde zählt ein übersprungener Plan wie einer, der dran war (planRunde). */
+         alt: zurückgeholt; Einheiten bis zu diesem Tag gehören zum alten Plan und zählen nicht für die Runde (planRunde).
+         seit (G7): Tag, an dem die Einheit angelegt oder zurückgeholt wurde; Runden davor zählen ohne sie (planRunde). Fehlt bei Einheiten von früher: schon immer im Plan. */
+  /* Übersprungene Pläne (v93 bis v302): aus[Tag][Plan] = 1. Seit G2 gibt es kein Überspringen mehr; alte Einträge bleiben gespeichert und zählen nicht. */
   out.aus = {};
   if (o && o.aus && typeof o.aus === 'object') for (const d in o.aus) { const a = o.aus[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.aus[d] = out.aus[d] || {})[id] = 1; }
   out.meta = {};
@@ -5757,9 +5758,10 @@ function recOf(sets, before, bw) {
    mit dem höchsten Wert derselben Art wie die letzte (mit oder ohne Gewicht), bei Gleichstand die frühere; mit nur einer Einheit keine (−1). Zählt die Kachel „Rekorde“ nicht. */
 /* G1b: wie beim Rekord (recOf) macht die Waage allein keinen neuen Besten: Eine spätere Einheit übernimmt den Pokal nur, wenn sie auch mit ihrem Körpergewicht an der bisher
    besten gerechnet darüber liegt. Und nur mit zwei Einheiten derselben Art (eine einzige mit Gewicht nach Einheiten ohne hat nichts, womit sie sich vergleicht). */
-const bestIdx = full => { const nf = ohneDl(full); if (nf.length < 2) return -1; const w = kScore(nf[nf.length - 1].sets, nf[nf.length - 1].bw).w; let b = -1, bv = 0, n = 0;   // P6: leichte Einheiten tragen nie den Pokal
+/* G7 (Abschluss-Prüfer): verglichen wird wie in recOf mit jeder früheren Einheit, nicht nur mit der, die den Pokal gerade trägt (sonst gab ihn die Waage über drei Einheiten doch weiter) */
+const bestIdx = full => { const nf = ohneDl(full); if (nf.length < 2) return -1; const w = kScore(nf[nf.length - 1].sets, nf[nf.length - 1].bw).w, vor = []; let b = -1, bv = 0, n = 0;   // P6: leichte Einheiten tragen nie den Pokal
   full.forEach((x, i) => { if (istDl(x)) return; const o = kScore(x.sets, x.bw); if (o.w !== w) return; n++;
-    if (b < 0 || (o.v > bv + 1e-9 && o.v > kScore(full[b].sets, x.bw).v + 1e-9)) { b = i; bv = o.v; } }); return n > 1 ? b : -1; };
+    if (b < 0 || (o.v > bv + 1e-9 && vor.every(y => o.v > kScore(y.sets, x.bw).v + 1e-9))) b = i; bv = Math.max(bv, o.v); vor.push(x); }); return n > 1 ? b : -1; };
 const bestAm = (id, d) => { const h = kHist(id), i = bestIdx(h); return i >= 0 && h[i].d === d; };
 const rm1 = (w, n, k) => w > 0 && n >= 1 ? w * (1 + n / (k || 30)) : 0;   // Epley, seit v214 nur noch für die Empfehlung (k aus exKurve); Anzeige und Rekorde rechnen mit e1
 /* Kennwert der Anzeige (v188, sein Wunsch: „Möglichkeit umstellen in Einstellungen von 1RM vs 10RM“, Einstellungen → Gym): 1RM = geschätztes Maximum für eine Wiederholung,
@@ -5884,7 +5886,9 @@ function pauseSaetze(sets, tage, von, step, bw) {   // bw (G1): Körpergewicht, 
     if (g > 0 && (bw ? nw >= 0 : nw > 0) && k * step <= 2 * ab + 1e-9) return [nw, tage >= 28 ? von : n, 'pause:' + tage];
     /* G1b: Das Zusatzgewicht reicht für die 10 bzw. 20 % nicht (Dips +15 bei 82 kg, 28 Tage: 19,4 kg): ohne Zusatzgewicht, der Rest über die Wiederholungen
        (bis dahin blieb das Gewicht stehen, und nach 30 Tagen begann er schwerer als nach 20) */
-    if (bw && w > 0 && nw < 0) return [0, Math.max(1, Math.floor((tage >= 28 ? von : n) * g * f / bw + 1e-9)), 'pause:' + tage];
+    /* G7 (Abschluss-Prüfer): Wdh zwischen den beiden Enden, je nachdem, wie viel von den 10 bzw. 20 % das Zusatzgewicht schon bringt (t): ohne Zusatzgewicht n × f (Zeile darunter),
+       reicht es genau, wie oben (n bzw. unteres Ende). Bis dahin bekam, wer +2,5 × 12 geschafft hatte, weniger (× 6) als mit 12 ohne Zusatzgewicht (× 9). */
+    if (bw && w > 0 && nw < 0) { const t = Math.min(1, w / ab); return [0, Math.max(1, Math.floor((1 - t) * n * f + t * (tage >= 28 ? von : n) + 1e-9)), 'pause:' + tage]; }
     return [w, tage >= 28 || g > 0 ? Math.max(1, Math.floor(n * f + 1e-9)) : n, 'pause:' + tage];
   });
 }
@@ -5998,7 +6002,7 @@ function exTempo(hist, t = todayKey()) {
    je Übung Stand (exStand, 30 Tage) geteilt durch das Körpergewicht im selben Fenster (kgFenster: Schnitt der Wiegungen), verglichen zwischen zwei Tagen.
    Gesamt = Schnitt über die Übungen mit Gewicht, die an beiden Tagen einen Stand haben (wie die Verbesserung: Prozente, nie kg über Übungen). Übungen mit dem eigenen Körper
    (bw) zählen nicht: In ihnen steckt das Körpergewicht schon (seit G1 das des Tages, exBw). Dazu Kraft allein (dieselben Übungen) und Gewicht, damit klar ist, woher es kommt. */
-function kgFenster(t) { const von = keyOf(addDays(parseKey(t), -29)), a = Object.keys(W.entries).filter(d => d >= von && d <= t && W.entries[d] != null).map(d => W.entries[d]); return a.length ? schnitt(a) : null; }
+function kgFenster(t) { const v29 = keyOf(addDays(parseKey(t), -29)), m1 = t.slice(0, 8) + '01', von = m1 < v29 ? m1 : v29 /* G7: dasselbe Fenster wie exStand (am 31. ab dem 1.) */, a = Object.keys(W.entries).filter(d => d >= von && d <= t && W.entries[d] != null).map(d => W.entries[d]); return a.length ? schnitt(a) : null; }
 function kraftJeKg(t1, t0) {
   if (!istAn('kraft') || !istAn('gewicht')) return null;
   const k1 = kgFenster(t1), k0 = kgFenster(t0), r = [], s = []; if (!k1 || !k0) return null;
@@ -6215,13 +6219,17 @@ const kPlans = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && !K.p
    Eine zurückgeholte Einheit (P4) bringt ihre Tage von vor dem Archiv nicht mit (alt): Sonst galt sie nach dem Zurückholen gleich als trainiert.
    done = trainiert in dieser Runde, voll = alle waren dran. */
 function planRunde(plans) {
-  const idx = {}, ev = []; let done = {}, letzter = ''; plans.forEach(p => { idx[p.id] = 1; });
+  const idx = {}, ev = []; let done = {}, letzter = '', vd = false; plans.forEach(p => { idx[p.id] = 1; });
   const alt = (id, d) => d <= (K.plans[id].alt || '');   // P4: Einheiten einer zurückgeholten Einheit aus der Zeit vor dem Archiv
+  /* G7 (Abschluss-Prüfer): Eine Runde ist voll, wenn alle Einheiten dran waren, die es an dem Tag im Plan gab (seit = Tag, an dem die Einheit angelegt oder zurückgeholt wurde;
+     ohne Angabe schon immer). Bis dahin zählte die ganze Geschichte mit der heutigen Zahl neu: Eine dritte Einheit machte frühere volle Runden unvollständig und hakte Offenes ab.
+     vd = die Runde war mit der Zahl von damals voll; dann beginnt mit der nächsten Woche eine neue, auch wenn inzwischen eine Einheit dazukam. */
+  const zahl = d => plans.reduce((n, p) => n + ((K.plans[p.id].seit || '') <= d ? 1 : 0), 0), n = () => Object.keys(done).length, mo = d => keyOf(monOf(parseKey(d)));
   for (const d in (K.meta || {})) if (K.meta[d].plan in idx && kDay(d).length && !alt(K.meta[d].plan, d)) ev.push([d, K.meta[d].plan]);
   ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
-  ev.forEach(e => { if (Object.keys(done).length >= plans.length) done = {}; done[e[1]] = true; letzter = e[0]; });
-  let voll = plans.length > 0 && Object.keys(done).length >= plans.length;
-  if (voll && letzter < keyOf(monOf(new Date()))) { done = {}; voll = false; }
+  ev.forEach(e => { if (n() >= zahl(e[0]) || (vd && letzter < mo(e[0]))) done = {}; done[e[1]] = true; vd = n() >= zahl(e[0]); letzter = e[0]; });
+  let voll = plans.length > 0 && n() >= plans.length;
+  if (vd && letzter < keyOf(monOf(new Date()))) { done = {}; voll = false; }
   return { done, voll };
 }
 const planName = id => id && K.plans && K.plans[id] ? K.plans[id].n : '';
@@ -6295,7 +6303,6 @@ function kYearHTML(curYM) {
   return h + '<div class="folds">' + foldHTML('gymMonate', 'Monate', '', per.filter(q => q.n).length, per.map((q, i) => q.n ? '<li><button type="button" class="two" data-t="goto" data-ym="' + y + '-' + pad(i + 1) + '" aria-label="' + MONTHS[i] + ' öffnen">' +
     '<span class="l"><span>' + MONTHS[i] + '</span><small>' + q.n + (q.n === 1 ? ' Einheit' : ' Einheiten') + (q.dur >= 60 ? ' · ' + fmtHM(q.dur) : '') + '</small></span>' + (q.kr ? (k => '<b class="' + k.c + '">' + k.t + '</b>')(kraftD(q.kr.p)) : '') + '</button></li>' : '').reverse().join('')) + '</div>';
 }
-/* Zeichen fürs Überspringen: Dreieck mit Strich wie „nächster Titel“ */
 const kLeer = () => !kDates().length && !kExs().length && !kPlans().length && !K.live;
 function kraftHTML(curYM) {
   const dates = kDates(), plans = kPlans();
@@ -7193,7 +7200,7 @@ function exChartHTML(full, all) {
   return '<div class="card chart">' +
     (nd.length > 12 ? '<div class="seg" role="group" aria-label="Zeitraum"><button type="button" class="chip" data-x="last" aria-pressed="' + !all + '">Letzte 12</button><button type="button" class="chip" data-x="all" aria-pressed="' + !!all + '">Alle ' + nd.length + '</button></div>' : '') +
     '<p class="note">' + (i.wt ? (rmZehn() ? 'Geschätztes Gewicht für 10 Wdh (10RM) in kg' : 'Geschätztes Maximum (1RM) in kg') + '' : 'Meiste Wiederholungen in einem Satz') + '</p>' +
-    seriesSVG(pts, i.wt ? v => kgn(Math.round(v * 10) / 10) : v => String(Math.round(v)), i.wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Verlauf der Übung', i.wt ? 'kg' : 'Wdh') + '</div>';
+    seriesSVG(pts, i.wt ? v => kgn(Math.round(v * 10 + 1e-6) / 10) : v => String(Math.round(v)), i.wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Verlauf der Übung', i.wt ? 'kg' : 'Wdh') + '</div>';
 }
 /* Tabelle der Sätze einer Einheit, wie in „Letztes Mal“ */
 /* vor (v200): die Einheit davor; das 1RM jedes Satzes ist grün oder rot gegen denselben Satz dort (satzP, seit v202 nur Farbe, keine Prozente); rj = Rekord-Satz golden mit Pokal (v205); di = Dropsatz dieser Einheit */
@@ -7230,7 +7237,7 @@ function exRecapHTML(full) {
   const v = val(lv), im = mo.filter(q => q.ym.slice(0, 4) === pre), wt = im.length && im[im.length - 1].w, pts = im.filter(q => q.w === wt).map(q => ({ d: q.ym, i: +q.ym.slice(5) - 1, v: q.w ? rmF(q.v) : q.v }));
   h += '<div class="figs">' + fig(tx(drinN(full, pre) ? kraftD(exKraft(full, perEnde(pre), null)) : null), '', 'Kraft') + fig(v[0], v[1], v[2]) + fig(String(inP.length), '', inP.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
   if (pts.length >= 2) h += '<div class="card chart"><p class="note">Monatswert: Schnitt der Einheiten' + (wt ? ', ' + rmL() + ' in kg' : ', Wdh') + '</p>' +
-    seriesSVG(pts, wt ? q => kgn(Math.round(q * 10) / 10) : q => kg(q), wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Monatswerte der Übung', wt ? 'kg' : 'Wdh', ym => MONTHS[+ym.slice(5) - 1], MONTHS.map(n => n.slice(0, 3))) + '</div>';
+    seriesSVG(pts, wt ? q => kgn(Math.round(q * 10 + 1e-6) / 10) : q => kg(q), wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Monatswerte der Übung', wt ? 'kg' : 'Wdh', ym => MONTHS[+ym.slice(5) - 1], MONTHS.map(n => n.slice(0, 3))) + '</div>';
   const yms = inP.map(x => x.d.slice(0, 7)).filter((m, i, a) => a.indexOf(m) === i).reverse();
   return h + '<ul class="entries">' + yms.map(ym => { const m = exRekIn(full, ym) ? { rek: 1 } : null, dm = drinN(full, ym) ? kraftD(exKraft(full, perEnde(ym), ym + '-01')) : null, n = inP.filter(x => x.d.slice(0, 7) === ym).length;
     return '<li><button type="button" class="two" data-xr="goto" data-ym="' + ym + '" aria-label="' + MONTHS[+ym.slice(5) - 1] + ' öffnen"><span class="l"><span>' + MONTHS[+ym.slice(5) - 1] + '</span><small>' + cnt(n) + (rmMax(full, ym) ? ' · ' + maxText(rmMax(full, ym)).slice(0, -3) : '') + '</small></span>' +
@@ -7391,8 +7398,8 @@ function paintUB() {
   const sl = SCHRITTE.slice(); if (ub.st && sl.indexOf(ub.st) < 0) sl.push(ub.st);
   $('#ub-st').innerHTML = ubChips([[0, 'Automatisch']].concat(sl.sort((a, b) => a - b).map(v => [v, kgn(v)])), ub.st, 'st');
   $('#ub-mehr').innerHTML = '<li><button type="button" class="two sch" role="switch" aria-checked="' + ub.bw + '" data-ub="bw"><span class="l"><span>Körpergewicht zählt mit</span>' +
-    /* G1: woher die Zahl kommt (Schnitt aus dem Bereich Gewicht, bei Liegestützen und Ähnlichem ein Teil davon); ohne Wiegung der Hinweis, dass nur das Zusatzgewicht zählt */
-    (ub.bw ? '<small>' + (bwAm(todayKey()) ? 'Schnitt deiner Wiegungen' + (ub.k && ub.k.ka ? ', davon ' + ub.k.ka + ' %' : '') : 'Ohne Wiegung rechnet Track. mit ' + BW_OHNE + ' kg') + '</small>' : '') + '</span><span class="sw" aria-hidden="true"></span></button></li>' +
+    /* G1: woher die Zahl kommt (Schnitt aus dem Bereich Gewicht, bei Liegestützen und Ähnlichem ein Teil davon); ohne Wiegung der Hinweis, mit welchem Gewicht gerechnet wird (BW_OHNE) */
+    (ub.bw ? '<small>' + (bwAm(todayKey()) ? 'Schnitt deiner Wiegungen' + (ub.k && ub.k.ka ? ', davon ' + ub.k.ka + ' %' : '') : 'Ohne Wiegung rechnet Track. mit ' + BW_OHNE + ' kg' + (ub.k && ub.k.ka ? ', davon ' + ub.k.ka + ' %' : '')) + '</small>' : '') + '</span><span class="sw" aria-hidden="true"></span></button></li>' +
     '<li><button type="button" class="two es-wert" data-ub="kat" aria-haspopup="dialog"><span class="l"><span>Katalog</span></span><b class="dim txt"><span>' + (ub.k ? esc(ub.k.n) : 'Keiner') + '</span>' + CHEV(1) + '</b></button></li>';
 }
 ubdlg.addEventListener('click', e => {
@@ -7534,11 +7541,13 @@ function lAnpassen(it, j) {
   /* ae = geschafft, dazu die Reserve ab der zweiten (wdhEff): 10 mit 3 in Reserve zählt wie 12 */
   const res = sj.x || 0, ae = wdhEff([a[0], a[1], res]), plan = sj.er != null && sj.ew === sj.w ? +sj.er : 0, rm = rm1(a[0] + bw, ae, ku), ohne = !a[0] && !bw && !kb;
   /* Großer Schritt (G1, wie in vorgabe): mehr Gewicht mitten im Training nur, wenn einem frischen Satz damit höchstens zwei Wdh zum unteren Ende fehlen, oder ab acht über dem oberen Ende */
-  const mehrOk = kb || ae >= bis + 8 || wdhBei(rm, Math.round((a[0] + st) * 100) / 100 + bw, ku) >= von - GROSS;
+  const nx = wdhBei(rm, Math.round((a[0] + st) * 100) / 100 + bw, ku), mehrOk = kb || nx >= von - GROSS || (ae >= bis + 8 && nx >= 3);   // G7: der Deckel wie in vorgabe() nur, wenn mit dem Schritt wenigstens 3 Wdh gehen (2,5 × 28 → „5 kg × 1“)
   /* G1b (Prüfer G1): 1. Eine Vorgabe über dem oberen Ende (großer Schritt: 10 × 15 bei 8–12) genau geschafft ist kein „zwei drüber“: der Sprung erst zwei über der Vorgabe.
      2. Nach einem Schritt, bei dem die Rechnung unter dem unteren Ende lag (10 × 15 → 12,5: 6, gezeigt 8), gilt diese Zahl als Grenze für „weniger Gewicht“,
         sonst nähme lAnpassen den Schritt gleich wieder zurück, den vorgabe() eben freigegeben hat. */
-  const lf = last && last.sets[0], ehr = lf && lf[0] + bw > 0 && a[0] > lf[0] ? wdhBei(rm1(lf[0] + bw, wdhEff(lf), ku), a[0] + bw, ku) : von, unten = clamp(ehr, 1, von);
+  /* G7 (Abschluss-Prüfer): nur für das Gewicht aus der Empfehlung (sj.ew) und gemessen am selben Satz vom letzten Mal, nicht am ersten
+     (30 × 12, dann 50 × 9: mit 50 × 4 ging es sonst nicht mehr zurück; selbst 47,5 statt 42,5 gewählt und 5 geschafft ebenso). */
+  const lf = last && last.sets[j], ehr = lf && sj.ew === sj.w && lf[0] + bw > 0 && a[0] > lf[0] ? wdhBei(rm1(lf[0] + bw, wdhEff(lf), ku), a[0] + bw, ku) : von, unten = clamp(ehr, 1, von);
   it.sets.forEach((s, k) => {
     if (k <= j || s.done) return;
     const drop = it.dr && k === it.sets.length - 1 && a[0] > 0 && (s.w === sj.w || s.w === '' || (s.w === s.ew && String(s.eg || '').indexOf('Dropsatz') === 0));
@@ -7561,7 +7570,7 @@ function lAnpassen(it, j) {
     } else if (ae >= Math.max(bis, plan) + 2 && mehrOk) { w = Math.round((a[0] + st) * 100) / 100; r = clamp((kb ? von : wdhBei(rm, w + bw, ku)) - d, 1, bis); g = 'mehr Gewicht, ' + (a[1] >= bis + 2 ? 'du lagst über ' + bis : 'du hattest Reserve'); }
     else { r = plan && ae < plan ? Math.max(1, Math.min(pk || erw, erw)) : Math.min(Math.max(bis, pk), Math.max(pk, erw, 1)); if (res > 1 && r > pk) g = 'mehr, du hattest Reserve'; }   // G1: eine Vorgabe über dem oberen Ende (großer Schritt) bleibt stehen
     const ws = w ? kgn(w) : '', rs = String(r);
-    if (ws === s.ew && rs === s.er) return;                      // nichts Neues: Der Grund vom Anfang bleibt stehen
+    if (ws === s.ew && rs === s.er) { if (frei && s.w !== ws) s.w = ws; return; }   // nichts Neues: Der Grund vom Anfang bleibt stehen (G7: ein selbst gewähltes Gewicht geht dabei auf die Empfehlung zurück, wie sonst auch)
     s.ew = ws; s.er = rs; s.eg = g;
     if (frei) { s.w = ws; s.r = rs; }
   });
@@ -7850,7 +7859,8 @@ $('#lform').addEventListener('click', e => {
       const j = +t.dataset.s, gr = lGruppe(lI), fragen = empAn() && K.res !== 0 && !gr && !(it.dr && j === it.sets.length - 1);   // Dropsatz geht bis ans Ende, im Supersatz geht es sofort weiter
       if (empAn()) { lVor = { i: lI, j, sets: clone(it.sets) }; lAnpassen(it, j); }
       lR = fragen ? { i: lI, j } : null;
-      it.sets.forEach(n => { if (!n.done) { if (n.w === '') n.w = s.w; if (n.r === '') n.r = s.r; } });   // leere Folgesätze übernehmen die Werte
+      it.sets.forEach((n, k) => { if (!n.done) { const dr0 = it.dr && k === it.sets.length - 1 && n.ew === '' && String(n.eg || '').indexOf('Dropsatz') === 0;   // G7: Ein empfohlener Dropsatz „ohne Zusatzgewicht“ ist kein leerer Satz
+        if (n.w === '' && !dr0) n.w = s.w; if (n.r === '') n.r = s.r; } });   // leere Folgesätze übernehmen die Werte
       if (gr) { let ziel = -1; for (let k = 1; k <= gr[1] - gr[0]; k++) { const q = gr[0] + (lI - gr[0] + k) % (gr[1] - gr[0] + 1); if (undone(Lw.items[q]) >= 0) { ziel = q; break; } }
         if (ziel >= 0) lI = ziel; else if (undone(it) < 0) lWeiter(); }
       else if (undone(it) < 0 && !fragen) lWeiter();   // mit der Frage nach der Reserve erst nach der Antwort (lReserve)
@@ -7930,7 +7940,6 @@ $('#lform').addEventListener('submit', e => {
   { const mA = (K.meta || {})[Lw.date], fin = Object.assign({}, vor ? K.log[Lw.date] : {}, day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = K.plans[q.meta[Lw.date].plan];
     const neuDr = ids.filter(id => { const it = day[id] && Lw.items.find(o => o.id === id); return it ? !!it.dr : kDrop(Lw.date, id); });
     if ((mA && Array.isArray(mA.dr)) || neuDr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) q.meta[Lw.date].dr = neuDr; }
-  if (Lw.plan && K.aus[Lw.date] && K.aus[Lw.date][Lw.plan]) { q.aus = {}; q.aus[Lw.date] = {}; q.aus[Lw.date][Lw.plan] = null; }   // heute erst übersprungen, dann doch trainiert
   const tagL = Lw.date;
   Lw = null; kdoc.patch(q);
   tSub = 'kraft'; closeL(); liveTick(); openR(tagL);
@@ -8015,7 +8024,7 @@ ziehListe($('#p-items'), () => { if (!pS) return false; if (pMenu >= 0) { pMenu 
   (von, nach) => { if (von !== nach) { const it = pS.items.splice(von, 1)[0]; pS.items.splice(nach, 0, it); } paintP(); });
 /* Blatt „Plan“ (v126, sein Wunsch: „durch Ziehen mit Finger selbst Folge tauschen … meinen Plan mit meinen Einheiten anpassen und da die Reihenfolge ändern, also wie Einstellungen des Plans“):
    die Einheiten des Plans in ihrer Reihenfolge, je Zeile Griff, Name und Zahl der Übungen. Ziehen ordnet um und speichert sofort (o = 1 … n für alle),
-   ein Tipp auf die Zeile öffnet die Einheit darüber (openP), „Einheit hinzufügen“ legt eine neue an. Die Reihenfolge ist auch die der Runde (planRunde). */
+   ein Tipp auf die Zeile öffnet die Einheit darüber (openP), „Einheit hinzufügen“ legt eine neue an. Die Runde selbst hat seit G2 keine Reihenfolge mehr (planRunde). */
 const odlg = $('#osheet');
 function paintO() {
   $('#o-items').innerHTML = kPlans().map(pl => '<div class="prow"><span class="griff" aria-hidden="true">' + GRIFF + '</span><button type="button" class="o-go" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' bearbeiten"><b>' + esc(pl.n) +
@@ -8095,7 +8104,7 @@ $('#pform').addEventListener('submit', e => {
   if (!name) return err('Gib der Einheit einen Namen.');
   if (!pS.items.length) return err('Füge mindestens eine Übung hinzu.');
   const q = { plans: {} }, items = pS.items.map((it, i, l) => Object.assign({ id: it.id, sets: it.sets }, it.dr && it.sets > 1 ? { dr: 1 } : {}, it.su && i < l.length - 1 ? { su: 1 } : {}));
-  q.plans[pS.id || newId()] = Object.assign({ n: name.slice(0, 40), items }, pS.id ? {} : { o: kPlans().reduce((m, p) => Math.max(m, p.o), 0) + 1 });
+  q.plans[pS.id || newId()] = Object.assign({ n: name.slice(0, 40), items }, pS.id ? {} : { o: kPlans().reduce((m, p) => Math.max(m, p.o), 0) + 1, seit: todayKey() });
   if (pS.id) mitDrFest(q, pS.id, items);   // N1: Entfernen, Austauschen, Dropsatz an/aus ändern frühere Tage nicht
   kdoc.patch(q);
   tSub = 'kraft'; closeP(); renderTraining(); paintTop(); if (odlg.open) paintO();
@@ -8225,7 +8234,8 @@ function dlSaetze(sets, art, bis, step, bw) {   // bw (G1) wie in pauseSaetze: 1
     if (art === 's') return [f[0], ruhig4(q), 'dl:s'];
     const w = q[0], g = w + bw, ab = g * 0.1, k = g > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
     if (g > 0 && (bw ? nw >= 0 : nw > 0) && k * step <= 2 * ab + 1e-9) return [nw, Math.min(q[1], bis), 'dl:' + art];
-    if (bw && w > 0 && nw < 0) return [0, Math.max(1, Math.floor(Math.min(q[1], bis) * g * 0.9 / bw + 1e-9)), 'dl:' + art];   // G1b wie in pauseSaetze: ohne Zusatzgewicht, der Rest über die Wdh
+    if (bw && w > 0 && nw < 0) { const t = Math.min(1, w / ab), oben = Math.min(q[1], bis);   // G1b, G7 wie in pauseSaetze: ohne Zusatzgewicht, Wdh zwischen „vier weniger“ (ganz ohne) und „wie letztes Mal“ (das Gewicht reicht genau)
+      return [0, Math.max(1, Math.min(oben, Math.floor((1 - t) * (wdhEff(q) - 4) + t * oben + 1e-9))), 'dl:' + art]; }
     return [w, Math.max(1, Math.min(q[1], wdhEff(q) - 4)), 'dl:' + art];   // ohne Gewicht oder Schritt zu groß (5 kg, Schritt 2,5): Gewicht bleibt, Wdh wie bei „weniger Sätze“
   });
 }
@@ -8825,7 +8835,7 @@ function genUebernehmen(art) {
   p.units.forEach(u => {
     if (!u.items.length) return;
     let n = u.n; if (art === 'dran') { for (let i = 2; namen.has(n.toLowerCase()); i++) n = u.n + ' ' + i; namen.add(n.toLowerCase()); }
-    q.plans[frisch()] = { n, items: u.items.map((it, i, l) => Object.assign({ id: idVon(it), sets: it.sets }, it.su && i < l.length - 1 ? { su: 1 } : {})), o: ++o };
+    q.plans[frisch()] = { n, items: u.items.map((it, i, l) => Object.assign({ id: idVon(it), sets: it.sets }, it.su && i < l.length - 1 ? { su: 1 } : {})), o: ++o, seit: todayKey() };
   });
   if (art !== 'dran') q.pn = p.name;
   if (!('dlr' in E) && p.g.e !== 'a') setE({ dlr: 6 });
@@ -8876,8 +8886,8 @@ $('#ar-close').addEventListener('click', () => closeDlg(ardlg));
 ardlg.addEventListener('click', e => {
   if (e.target === ardlg) return closeDlg(ardlg);
   const b = e.target.closest('[data-ar]'), id = b && b.dataset.ar; if (!id || !K.plans[id] || !K.plans[id].a) return;
-  const tage = Object.keys(K.meta || {}).filter(d => K.meta[d].plan === id && kDay(d).length).concat(Object.keys(K.aus || {}).filter(d => K.aus[d][id])).sort();
-  const q = { plans: { [id]: { a: null, o: kPlans().reduce((m, x) => Math.max(m, x.o), 0) + 1, alt: tage.length ? tage[tage.length - 1] : null } } };
+  const tage = Object.keys(K.meta || {}).filter(d => K.meta[d].plan === id && kDay(d).length).sort();
+  const q = { plans: { [id]: { a: null, o: kPlans().reduce((m, x) => Math.max(m, x.o), 0) + 1, alt: tage.length ? tage[tage.length - 1] : null, seit: todayKey() } } };
   kdoc.patch(Object.assign(q, kPnZurueck(kPlans().map(x => x.id).concat(id))));
   haptik('wahl'); renderTraining(); paintTop(); if (odlg.open) paintO();
   if (kArchiv().length) paintAr(); else closeDlg(ardlg);
@@ -11173,7 +11183,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[id$="-del"], [data-vdel], [data-undo]'); if (!b) return;
   let before = null; try { before = localStorage.getItem(LS); } catch (x) {}
   const dlg = b.closest('dialog');   // jetzt merken: Die Liste wird gleich neu gezeichnet, dann hängt der Knopf nicht mehr im Blatt
-  setTimeout(() => undoAn(before, b.dataset.undo ? b.dataset.undo : b.id === 'l-del' ? 'Training verworfen' : b.dataset.k === 'skip' ? 'Übersprungen' : 'Gelöscht', dlg), 0);   // P4: eigener Text in data-undo („Plan übernommen“)
+  setTimeout(() => undoAn(before, b.dataset.undo ? b.dataset.undo : b.id === 'l-del' ? 'Training verworfen' : 'Gelöscht', dlg), 0);   // P4: eigener Text in data-undo („Plan übernommen“)
 }, true);
 /* „Rückgängig“ für eine Änderung seit before (Stand von takt.v1 davor); auch ohne Knopf mit data-undo, wenn die Änderung erst ein Blatt darüber fertig wird (P5: Ersatzübung aus „Übung wählen“) */
 function undoAn(before, text, dlg) {
@@ -12329,7 +12339,7 @@ let hapT = 0;
 function haptik(w) { if (!HUELLE || E.hapt === 0) return; const t = performance.now(); if (t - hapT < 50) return; hapT = t; hPost({ art: 'haptik', w }); }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('button'); if (!b) return;
-  if (b.matches('.tk, .chk, [data-k="skip"], [data-la="skip"], .rv-b')) haptik('leicht');
+  if (b.matches('.tk, .chk, [data-la="skip"], .rv-b')) haptik('leicht');
   else if (b.matches('[data-k="start"]')) haptik('mittel');
   else if (b.matches('[data-fold], .mnav button, .lx-tab, .lx-m, [data-zv]') || (b.matches('.tab') && !b.hasAttribute('aria-current')) || (b.matches('.seg button, .seg2 button, .subtabs button, .chip[aria-pressed]') && b.getAttribute('aria-pressed') !== 'true')) haptik('wahl');
 }, true);

@@ -34,7 +34,7 @@ Gym (Nachtsession 16./17.12.):
 - [x] G4 Katalog premium: Texte „Setup“ und „Ausführung“ für alle Übungen, Figur mit Muskeln, Blatt der Übung. Fertig, wenn jede Übung Text hat, ein zweiter Helfer die Texte geprüft hat und die Reihe `katalog` stimmt.
 - [x] G5 Austauschen mit Ausstattung. Fertig, wenn die Reihe `tausch` stimmt.
 - [x] G6 Basis des Generators. Fertig, wenn die Reihe `generator` stimmt.
-- [ ] G7 Abschluss der Nacht: alle Tests, Grenztage, Bilder A/B/C, Vorschau, Bericht in `PROGRESS.md`.
+- [x] G7 Abschluss der Nacht: alle Tests, Grenztage, Bilder A/B/C, Vorschau, Bericht in `PROGRESS.md`; dritter Prüfer (frisch, nur Diff und Prüfliste) mit 9 Funden, alle nachgeprüft und behoben oder als Entscheidung notiert.
 
 Danach, je eine Sitzung:
 - [ ] Import aus Hevy und Strong; Notiz je Übung; Aufwärmsatz; Übungen auf Zeit.
@@ -46,7 +46,8 @@ Danach, je eine Sitzung:
 - Nacht 16./17.12., ungeprüfte Annahmen: Anteile des Körpergewichts je Übung (`ka=`; Liegestütze 65 % nach Ebben 2011, Beine aus Segmentmassen geschätzt); 75 kg ohne Wiegung (`BW_OHNE`); Schwelle großer Schritt `GROSS = 2` und Deckel „acht über dem oberen Ende, wenigstens 3 Wdh“.
 - Regeln, die ein Urteil sind: Rekord und Pokal brauchen beide Vergleiche (eigenes Gewicht des Tages und gleiches Gewicht); Stillstand rechnet alle Einheiten mit dem Körpergewicht der letzten; Kraft, Tempo und Kurve mit dem des Tages.
 - Nicht über die Oberfläche prüfbar und darum nur gelesen: Schutz in `exKurve` gegen Rauschen der Waage; Körpergewicht vom Tag des laufenden Trainings über Mitternacht (`bwT`).
-- Offen (sein Wort nötig, Liste in `PROGRESS.md`, „Offene Probleme“): vierter Satz als Dropsatz (`kDi`), Schnitt aller Sätze (`einWert`), Runde nach einer neu angelegten Einheit, Gleichstand im Stillstand.
+- Offen (sein Wort nötig, Liste in `PROGRESS.md`, „Offene Probleme“): vierter Satz als Dropsatz (`kDi`), Schnitt aller Sätze (`einWert`), Gleichstand im Stillstand, sehr kleine Gewichte (Verdopplung), Pokal gegen höchstes angezeigtes 1RM.
+- G7, neue Regeln, die ein Urteil sind: Pause und leichte Woche, wenn das Zusatzgewicht nicht reicht (Wdh zwischen „ohne Zusatzgewicht“ und „Gewicht reicht genau“, geradlinig nach Anteil); eine volle Runde von damals bleibt voll, auch wenn später eine Einheit dazukommt.
 - Texte der Anleitung: von Helfern geschrieben und von zwei weiteren gegengelesen, nicht von einem Menschen mit Trainerschein. Die Figur ist eine Skizze, keine Anatomie: 18 Muskelgruppen des Katalogs, keine Unterteilung (z. B. oberer und unterer Brustmuskel).
 - `tests/start-gym.json` enthält seine drei Pläne (wie zuvor der Block `start-gym`, für den er Ja gesagt hatte); ihn fragen, ob das im öffentlichen Repo so bleiben darf.
 - Messung: `index.html` wuchs durch die Texte um rund 160 KB auf 1,5 MB; Ladezeit am iPhone nicht gemessen.
