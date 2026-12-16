@@ -332,24 +332,26 @@ lauf(async () => {
   await e.browser.close();
 
   // --- Übungen mit dem eigenen Körper, Name der Einheit, fest eingebaute Trainings (v89) ---
-  /* Dips und Klimmzüge tragen bw (Übung mit Körpergewicht). Seit v214 rechnen sie mit Zusatzgewicht plus festen 90 kg (sein Wort 4.12.); das eingetragene Gewicht (hier 70) zählt nicht.
-     Dips: vor 10 Tagen +10 kg × 11 (100 × 11 = 136,67), heute +15 kg × 11 (105 × 11 = 143,5) → +5,0 % und Rekord.
-     Klimmzüge: vor 10 Tagen +10 kg × 9 (100 × 9 = 130), heute ohne Zusatzgewicht × 12 (90 × 12 = 126) → −3,1 %, vergleichbar.
-     Vorgabe Dips (Bereich 6–10 über z: 10, heute 11 geschafft; Schritt 5 kg, weil +10 und +15 vorkamen): +20 kg, Wdh am unteren Ende: 6.
+  /* Dips und Klimmzüge tragen bw (Übung mit Körpergewicht). Von v214 bis v302 rechneten sie mit Zusatzgewicht plus festen 90 kg; seit G1 (16.12.) mit dem Körpergewicht des Tages
+     aus dem gleitenden Schnitt (hier eine Wiegung vor 30 Tagen: 75 kg an jedem Tag; mehr dazu in tests/rechnen.js).
+     Dips: vor 10 Tagen +10 kg × 11 (85 × (1 + 11/30) = 116,17), heute +15 kg × 11 (90 × (1 + 11/30) = 123) → 90 / 85 − 1 = +5,9 % und Rekord.
+     Klimmzüge: vor 10 Tagen +10 kg × 9 (85 × 1,3 = 110,5), heute ohne Zusatzgewicht × 12 (75 × 1,4 = 105) → 105 / 110,5 − 1 = −5,0 %, vergleichbar.
+     Vorgabe Dips (Bereich 6–10 über z: 10, heute 11 geschafft; Schritt 5 kg, weil +10 und +15 vorkamen): +20 kg; Wdh aus der ganzen Last: 123 / 95 = 1,2947 → 8,8 → 8;
+     die Spalte 1RM: 95 × (1 + 8/30) = 120,3.
      Die Einheit von heute hat keinen Plan, aber einen Namen („Pull A“): Er steht in der Liste wie sonst der Plan. */
   const K5 = { ex: { d: { n: 'Dips', bw: 1, z: 10 }, k: { n: 'Klimmzüge', bw: 1 } }, log: { [tag(10)]: { d: [[10, 11]], k: [[10, 9]] }, [heute]: { d: [[15, 11]], k: [[0, 12]] } },
     plans: { p: { n: 'Körper', items: [{ id: 'd', sets: 1 }], o: 1 } }, meta: { [heute]: { dur: 0, plan: null, n: 'Pull A' } }, live: null };
-  const b5 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: K5, W: { entries: { [tag(30)]: 70 } } } }), t = b5.page;
+  const b5 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: K5, W: { entries: { [tag(30)]: 75 } } } }), t = b5.page;
   await bereich(t, 'training'); await ehAuf(t);   // seit v148 in einer Leiste mit „Übungen“: immer nur eines offen
   P.ok('Einheit ohne Plan zeigt ihren Namen und den Pokal', (await text(t, '#osheet [data-k="day"][data-d="' + heute + '"]')).includes('Pull A') && (await t.$$('#osheet [data-k="day"][data-d="' + heute + '"] .pokal[aria-label="Rekord"]')).length === 1, await text(t, '#osheet [data-k="day"][data-d="' + heute + '"]'));
   await uebAuf(t); await t.click('#osheet [data-fold="uebungenAlt"]');   // Klimmzüge stehen in keinem Plan: seit v99 hinter „Weitere Übungen“
   const blattVon = async name => { await t.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await t.waitForTimeout(150); const x = [await text(t, '#x-stats .fig'), await text(t, '#x-recap .lastx:first-child .note'), await text(t, '#x-recap .lastx:first-child .lt-r')].join(' # '); await t.click('#xs-close'); return x; };
   const dipsK = await blattVon('Dips'), klimm = await blattVon('Klimmzüge');
-  P.ok('Dips mit festen 90 kg: Zusatzgewicht 15 kg, 1RM 143,5 nach Epley (105 × 11), „+5,0 %“, „1 Satz besser“', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('143,5kg 1RM max') && dipsK.includes('Pull A +5,0 %') && !dipsK.includes('Satz besser') && dipsK.endsWith('1 15 11 143,5'), dipsK);
-  P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−3,1 %“ (90 × 12 = 126 ÷ 100 × 9 = 130, Epley) (seit v217 ohne „1 Satz schwächer“)', klimm === '10kg Zusatzgewicht | 130kg 1RM max | 2 Einheiten # Heute · Pull A −3,1 % # 1 – 12 126', klimm);
+  P.ok('Dips mit 75 kg Körpergewicht: Zusatzgewicht 15 kg, 1RM 123 nach Epley (90 × 11), „+5,9 %“ (seit v217 ohne „1 Satz besser“)', dipsK.includes('15kg Zusatzgewicht') && dipsK.includes('123kg 1RM max') && dipsK.includes('Pull A +5,9 %') && !dipsK.includes('Satz besser') && dipsK.endsWith('1 15 11 123'), dipsK);
+  P.ok('Klimmzüge: ohne Zusatzgewicht nach einem Satz mit ist vergleichbar: „−5,0 %“ (75 × 12 = 105 ÷ 85 × 9 = 110,5, Epley) (seit v217 ohne „1 Satz schwächer“)', klimm === '10kg Zusatzgewicht | 110,5kg 1RM max | 2 Einheiten # Heute · Pull A −5,0 % # 1 – 12 105', klimm);
   await blattZu(t); await t.click('#v-training [data-k=\"start\"]'); await t.waitForTimeout(300);
   const v5 = await t.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [...z.children].slice(1, 4).map(c => c.textContent).join('×')).join(' '));
-  P.ok('Vorgabe weiter ohne Körpergewicht: oben angekommen +5 kg, Wdh am unteren Ende (6–10): 20 × 6; die Spalte 1RM mit 90 kg (110 × 6 = 132)', v5 === '20×6×132', v5);
+  P.ok('Vorgabe mit der ganzen Last (G1): oben angekommen +5 kg, 123 / 95 → 8 Wdh: 20 × 8; die Spalte 1RM mit 75 kg (95 × 8 = 120,3)', v5 === '20×8×120,3', v5);
   await t.click('#l-del'); await t.click('#l-del'); await b5.browser.close();
 
   /* Seine Pläne stehen fest in der App (Block start-gym) und kommen beim ersten Start von selbst. Seit v112 ohne die alten Einheiten (sein Neuanfang ab Montag, 23.11.2026):
@@ -1250,12 +1252,13 @@ lauf(async () => {
   P.ok('zwei Rekorde nacheinander: Pokal nur am besten 1RM jemals (15.9.), nicht am Rekord vom 8.9. (v227)', pk3 === '0100', pk3);
   /* v302 (15.12., Bild vom Handy eines Kollegen; sein Wort: „ja bau Schalter“, Wahl A): Das Merkmal „eigener Körper“ (bw) blieb beim Umbenennen an der Übung und ließ sich weder sehen
      noch ändern: Aus Dips wurde Schrägbankdrücken, und es zählten weiter 90 kg mit. Jetzt Schalter „Körpergewicht zählt mit“ im Blatt der Übung, gespeichert mit „Speichern“.
-     Erhalten bleibt: Name, Gruppe, alle Sätze; Dips und Klimmzüge rechnen ohne Zutun weiter mit 90 kg; Umbenennen allein ändert das Merkmal nicht.
+     Erhalten bleibt: Name, Gruppe, alle Sätze; Dips und Klimmzüge rechnen ohne Zutun weiter mit dem Körpergewicht (seit G1 dem des Tages, hier eine Wiegung mit 90 kg);
+     Umbenennen allein ändert das Merkmal nicht.
      50 kg × 6: mit Körpergewicht (50 + 90) × 1,2 = 168,0; ohne 50 × 1,2 = 60,0. Ganzer Weg: schalten, speichern, neu laden, sichern, getrennt einlesen. */
   {
     const fs = require('fs'), os = require('os'), path = require('path');
     const gleichG = (l, ist, soll) => P.ok(l, JSON.stringify(ist) === JSON.stringify(soll), 'ist:  ' + JSON.stringify(ist) + '\n            soll: ' + JSON.stringify(soll));
-    const bwD = { S: { routines: [], running: null }, LY: {}, W: {}, MF: {}, MY: {}, T: {}, N: { folders: {}, tasks: {}, notes: {} },
+    const bwD = { S: { routines: [], running: null }, LY: {}, W: { entries: { [tag(0)]: 90 } }, MF: {}, MY: {}, T: {}, N: { folders: {}, tasks: {}, notes: {} },
       K: { ex: { d: { n: 'Schrägbankdrücken', bw: 1, g: 'brust' }, e: { n: 'Rudern' } }, log: { [tag(-7)]: { d: [[50, 6]], e: [[50, 6]] } }, plans: {}, meta: {}, live: null } };
     const oB = await oeffnen({ daten: bwD }), bp = oB.page;
     const blatt = async (pg, name) => { await bereich(pg, 'training'); await pg.click('#v-training .subtabs [data-v="kraft"]'); await pg.waitForTimeout(150); await uebAuf(pg); await pg.click('#osheet [data-k="ex"]:has-text("' + name + '")'); await pg.waitForTimeout(250); };

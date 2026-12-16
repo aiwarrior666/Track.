@@ -2648,7 +2648,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <script type="application/json" id="start-gym" data-stand="2026-11-20">{"ex":{"ap1":{"n":"Beinbeugen im Sitzen"},"ap2":{"n":"Beinpresse"},"ap3":{"n":"Dips","bw":1},"ap4":{"n":"Curls Langhantel"},"ap5":{"n":"Trizepsdrücken über dem Kopf"},"ap6":{"n":"Hammer Curls"},"ap7":{"n":"Wadenheben im Stehen"},"ap8":{"n":"Klimmzüge weit mit Obergriff","bw":1},"ap9":{"n":"Schräge Brustpresse"},"ap10":{"n":"Rudern mit Brustauflage weit"},"ap11":{"n":"Butterfly weit"},"ap12":{"n":"Rudern von oben mit Brustauflage"},"ap13":{"n":"Latzug weit mit Obergriff"},"ap14":{"n":"Bankdrücken"},"ap15":{"n":"T-Bar Rudern mit Brustauflage weit"}},"log":{},"plans":{"app1":{"n":"Torso A","items":[{"id":"ap8","sets":4},{"id":"ap9","sets":4},{"id":"ap10","sets":3},{"id":"ap11","sets":3},{"id":"ap12","sets":3}],"o":1},"app2":{"n":"Extremitäten","items":[{"id":"ap1","sets":4},{"id":"ap2","sets":4},{"id":"ap3","sets":3},{"id":"ap4","sets":3},{"id":"ap5","sets":3},{"id":"ap6","sets":3},{"id":"ap7","sets":3}],"o":2},"app3":{"n":"Torso B","items":[{"id":"ap13","sets":4},{"id":"ap14","sets":4},{"id":"ap15","sets":3},{"id":"ap11","sets":3},{"id":"ap12","sets":3}],"o":3}},"meta":{}}</script>
 <!-- Übungskatalog (Nacht 12./13.12., P1; P2: Ausbau auf über 500, neue Zeilen unter „# P2 …“ angehängt): fest im Code, nicht in den Daten; Kennungen bleiben für immer (ex.c). Zeilenformat siehe erste Zeile, gelesen von katalog(). -->
 <script type="text/plain" id="katalog" data-stand="2026-12-13">
-# id|Name|englisch|Hauptmuskeln|Nebenmuskeln|Gruppe r/b/a/l/-|Gerät|v Verbund, i Isolation|Muster|Bereich (sek: Sekunden)|Hinweis|bw uni sek top heim s=Schritt alt=Ersatz
+# id|Name|englisch|Hauptmuskeln|Nebenmuskeln|Gruppe r/b/a/l/-|Gerät|v Verbund, i Isolation|Muster|Bereich (sek: Sekunden)|Hinweis|bw (ka=Anteil des Körpergewichts in Prozent, fehlt = 100) uni sek top heim s=Schritt alt=Ersatz
 bankdruecken|Bankdrücken|Barbell Bench Press|brust|trizeps,schulter_vorne|b|langhantel|v|dh|6-10|Schulterblätter zusammen, Füße fest; Stange kontrolliert zur unteren Brust.|top s=2.5 alt=bank_kh,brustpresse,bank_mp,liegestuetze
 bank_kh|Bankdrücken Kurzhantel|Dumbbell Bench Press|brust|trizeps,schulter_vorne|b|kurzhantel|v|dh|8-12|Hanteln tief neben die Brust senken, oben nicht zusammenschlagen.|top s=2 alt=bankdruecken,brustpresse,bodendruecken_kh
 bank_mp|Bankdrücken Multipresse|Smith Machine Bench Press|brust|trizeps,schulter_vorne|b|smith|v|dh|8-12|Bank so stellen, dass die Stange die untere Brust trifft.|s=2.5 alt=bankdruecken,bank_kh,brustpresse
@@ -2669,9 +2669,9 @@ fliegende_kh_schraeg|Fliegende Kurzhantel schräg|Incline Dumbbell Fly|brust|sch
 fliegende_kabel|Fliegende Kabel|Cable Fly, Cable Crossover|brust|schulter_vorne|b|kabel|i|i|10-15|Rollen auf Schulterhöhe, Arme im Bogen vor der Brust zusammenführen.|top s=2.5 alt=butterfly,fliegende_kh,fliegende_kabel_oben
 fliegende_kabel_unten|Fliegende Kabel von unten|Low-to-High Cable Fly|brust|schulter_vorne|b|kabel|i|i|10-15|Rollen unten, Hände schräg nach oben vor das Gesicht führen.|s=2.5 alt=fliegende_kh_schraeg,butterfly,fliegende_kabel
 fliegende_kabel_oben|Fliegende Kabel von oben|High-to-Low Cable Fly|brust|schulter_vorne|b|kabel|i|i|10-15|Rollen oben, Hände nach unten vor der Hüfte zusammenführen.|s=2.5 alt=butterfly,fliegende_kabel,fliegende_kh
-liegestuetze|Liegestütze|Push-up|brust|trizeps,schulter_vorne,bauch|b|koerper|v|dh|10-15|Körper eine Linie, Brust bis knapp über den Boden, Ellbogen leicht an.|bw top s=2.5 alt=liegestuetze_haende,liegestuetze_fuesse,bank_kh
-liegestuetze_haende|Liegestütze Hände erhöht|Incline Push-up|brust|trizeps,schulter_vorne|b|koerper|v|dh|12-20|Hände auf Bank oder Kasten; je höher, desto leichter.|bw s=2.5 alt=liegestuetze,brustpresse,bank_kh
-liegestuetze_fuesse|Liegestütze Füße erhöht|Decline Push-up|brust,schulter_vorne|trizeps|b|koerper|v|dh|8-12|Füße auf die Bank, Hüfte nicht durchhängen lassen.|bw s=2.5 alt=liegestuetze,schraegbank_kh,brustpresse_schraeg
+liegestuetze|Liegestütze|Push-up|brust|trizeps,schulter_vorne,bauch|b|koerper|v|dh|10-15|Körper eine Linie, Brust bis knapp über den Boden, Ellbogen leicht an.|bw ka=65 top s=2.5 alt=liegestuetze_haende,liegestuetze_fuesse,bank_kh
+liegestuetze_haende|Liegestütze Hände erhöht|Incline Push-up|brust|trizeps,schulter_vorne|b|koerper|v|dh|12-20|Hände auf Bank oder Kasten; je höher, desto leichter.|bw ka=55 s=2.5 alt=liegestuetze,brustpresse,bank_kh
+liegestuetze_fuesse|Liegestütze Füße erhöht|Decline Push-up|brust,schulter_vorne|trizeps|b|koerper|v|dh|8-12|Füße auf die Bank, Hüfte nicht durchhängen lassen.|bw ka=70 s=2.5 alt=liegestuetze,schraegbank_kh,brustpresse_schraeg
 dips_vor|Dips vorgebeugt|Chest Dip|brust,trizeps|schulter_vorne|b|koerper|v|dh|6-10|Oberkörper nach vorn, Ellbogen leicht aus, unten kurz die Dehnung spüren.|bw s=2.5 alt=dips,negativbank,brustpresse_neg
 pullover_kh|Pullover Kurzhantel|Dumbbell Pullover|lat|brust,trizeps|r|kurzhantel|i|i|10-15|Quer auf der Bank, Hantel mit fast gestreckten Armen hinter den Kopf.|s=2 alt=pullover_kabel,pullover_maschine
 klimmzuege|Klimmzüge|Pull-up|lat|bizeps,ruecken_oben|r|koerper|v|zv|6-10|Schulterbreit im Obergriff, Brust zur Stange, unten ganz aushängen.|bw top s=2.5 alt=klimmzuege_weit,latzug_weit,latzug_maschine
@@ -2703,7 +2703,7 @@ rudern_kabel|Rudern Kabel sitzend|Seated Cable Row|ruecken_oben,lat|bizeps,schul
 rudern_kabel_weit|Rudern Kabel sitzend weit|Wide-Grip Seated Cable Row|ruecken_oben|schulter_hinten,lat|r|kabel|v|zh|8-12|Breite Stange, Ellbogen seitlich, zur unteren Brust ziehen.|s=5 alt=rudern_brust_weit,rudern_lh,rudern_kabel
 rudern_kabel_einarmig|Rudern Kabel einarmig|Single-Arm Cable Row|lat,ruecken_oben|bizeps|r|kabel|v|zh|10-15|Eine Hand, leicht mitdrehen, Ellbogen nah am Körper nach hinten.|uni s=2.5 alt=rudern_kh,rudern_maschine_einarmig,latzug_einarmig
 rudern_mp|Rudern Multipresse|Smith Machine Row|ruecken_oben,lat|bizeps,unterer_ruecken|r|smith|v|zh|8-12|Vorgebeugt mit geradem Rücken, Stange zum Bauchnabel ziehen.|s=2.5 alt=rudern_lh,rudern_kabel,rudern_kh_vor
-rudern_hang|Rudern im Hang|Inverted Row|ruecken_oben,lat|bizeps,schulter_hinten|r|koerper|v|zh|8-12|Unter einer Stange, Körper gerade, Brust zur Stange ziehen.|bw top heim s=2.5 alt=rudern_band,rudern_kh,rudern_kabel
+rudern_hang|Rudern im Hang|Inverted Row|ruecken_oben,lat|bizeps,schulter_hinten|r|koerper|v|zh|8-12|Unter einer Stange, Körper gerade, Brust zur Stange ziehen.|bw ka=60 top heim s=2.5 alt=rudern_band,rudern_kh,rudern_kabel
 rudern_band|Rudern Band|Band Row|ruecken_oben,lat|bizeps|r|band|v|zh|15-20|Band vorn fixieren, Ellbogen nach hinten, Schulterblätter zusammen.|top heim s=0 alt=rudern_hang,rudern_kh,rudern_kabel
 muscle_up|Muscle-up|Muscle-Up|lat,trizeps|brust,bizeps|r|koerper|v|zv|3-6|Aus dem Hang explosiv über die Stange ziehen und oben in den Stütz drücken.|bw s=2.5 alt=klimmzuege,klimmzuege_ug,dips
 rack_pulls|Rack Pulls|Rack Pull|ruecken_oben,unterer_ruecken|gesaess,nacken,unterarm|r|langhantel|v|hb|5-8|Stange auf Kniehöhe ablegen, mit geradem Rücken aufrichten.|s=2.5 alt=kreuzheben,kreuzheben_trap,rudern_lh
@@ -2728,7 +2728,7 @@ schulter_kb|Schulterdrücken Kettlebell|Kettlebell Press|schulter_vorne|trizeps,
 arnold|Arnold Press|Arnold Press|schulter_vorne,schulter_seite|trizeps|-|kurzhantel|v|dv|8-12|Handflächen zu dir starten, beim Drücken nach außen drehen.|s=2 alt=schulter_kh,schulter_maschine,schulter_mp
 push_press|Push Press|Push Press|schulter_vorne|trizeps,quadrizeps,gesaess|-|langhantel|v|dv|5-8|Kurz in die Knie, mit Schwung aus den Beinen über den Kopf drücken.|s=2.5 alt=schulter_lh,schulter_kh,schulter_maschine
 landmine_press|Landmine Press|Landmine Press|schulter_vorne,brust|trizeps|-|langhantel|v|dv|8-12|Stangenende einarmig schräg nach vorn oben drücken; schont die Schulter.|uni s=2.5 alt=schulter_kh,schraegbank_kh,schulter_maschine
-pike_pushups|Pike Push-ups|Pike Push-up|schulter_vorne|trizeps|-|koerper|v|dv|8-12|Hüfte hoch wie ein Dach, Kopf zwischen die Hände senken.|bw top heim s=2.5 alt=handstand_pushups,schulter_kh,liegestuetze_fuesse
+pike_pushups|Pike Push-ups|Pike Push-up|schulter_vorne|trizeps|-|koerper|v|dv|8-12|Hüfte hoch wie ein Dach, Kopf zwischen die Hände senken.|bw ka=65 top heim s=2.5 alt=handstand_pushups,schulter_kh,liegestuetze_fuesse
 handstand_pushups|Handstand Push-ups|Handstand Push-up|schulter_vorne|trizeps,nacken|-|koerper|v|dv|5-8|Im Handstand an der Wand, Kopf kontrolliert zum Boden senken.|bw s=2.5 alt=pike_pushups,schulter_lh,schulter_kh
 seitheben_kh|Seitheben Kurzhantel|Dumbbell Lateral Raise|schulter_seite||-|kurzhantel|i|i|12-20|Arme leicht gebeugt bis Schulterhöhe heben, ohne Schwung.|top s=2 alt=seitheben_kabel,seitheben_maschine,aufrechtes_rudern
 seitheben_kabel|Seitheben Kabel|Cable Lateral Raise|schulter_seite||-|kabel|i|i|12-20|Rolle unten, Arm vor dem Körper vorbei seitlich bis Schulterhöhe.|uni top s=2.5 alt=seitheben_kh,seitheben_maschine,aufrechtes_rudern
@@ -2759,7 +2759,7 @@ dips|Dips|Dips|trizeps,brust|schulter_vorne|a|koerper|v|dh|6-10|Oberkörper eher
 dips_bank|Dips an der Bank|Bench Dip|trizeps|brust,schulter_vorne|a|koerper|v|dh|10-15|Hände hinter dir auf der Bank, Ellbogen gerade nach hinten beugen.|s=2.5 alt=dips,dips_maschine,bank_eng
 dips_maschine|Dips Maschine|Seated Dip Machine|trizeps,brust|schulter_vorne|a|maschine|v|dh|8-12|Griffe seitlich nach unten drücken, Schultern bleiben tief.|s=2.5 alt=dips,bank_eng,liegestuetze_eng
 bank_eng|Bankdrücken eng|Close-Grip Bench Press|trizeps,brust|schulter_vorne|a|langhantel|v|dh|6-10|Griff etwa schulterbreit, Ellbogen nah am Körper zur unteren Brust.|s=2.5 alt=dips,dips_maschine,liegestuetze_eng
-liegestuetze_eng|Liegestütze eng|Close-Grip Push-up, Diamond Push-up|trizeps,brust|schulter_vorne|a|koerper|v|dh|8-12|Hände unter den Schultern, Ellbogen streifen beim Absenken den Körper.|bw s=2.5 alt=dips,dips_maschine,bank_eng
+liegestuetze_eng|Liegestütze eng|Close-Grip Push-up, Diamond Push-up|trizeps,brust|schulter_vorne|a|koerper|v|dh|8-12|Hände unter den Schultern, Ellbogen streifen beim Absenken den Körper.|bw ka=65 s=2.5 alt=dips,dips_maschine,bank_eng
 trizepsdruecken_kabel|Trizepsdrücken Kabel|Triceps Pushdown|trizeps||a|kabel|i|i|10-15|Ellbogen fest an der Seite, Stange bis zur vollen Streckung drücken.|top s=2.5 alt=trizepsdruecken_seil,stirndruecken_sz,trizeps_ueberkopf_kh
 trizepsdruecken_seil|Trizepsdrücken Seil|Rope Pushdown|trizeps||a|kabel|i|i|10-15|Seilenden unten nach außen ziehen, Oberarme bleiben ruhig.|top s=2.5 alt=trizepsdruecken_kabel,stirndruecken_sz,trizeps_ueberkopf_kh
 trizepsdruecken_ug|Trizepsdrücken Kabel Untergriff|Reverse-Grip Pushdown|trizeps||a|kabel|i|i|10-15|Untergriff, Handgelenke gerade, nur der Unterarm bewegt sich.|s=2.5 alt=trizepsdruecken_kabel,stirndruecken_sz,trizeps_ueberkopf_kh
@@ -2791,8 +2791,8 @@ beinpresse_einbeinig|Beinpresse einbeinig|Single-Leg Leg Press|quadrizeps,gesaes
 goblet_squat|Goblet Squat|Goblet Squat|quadrizeps,gesaess|adduktoren,bauch|l|kurzhantel|v|kb|8-12|Hantel vor der Brust, Ellbogen zwischen die Knie, aufrecht bleiben.|top s=2 alt=goblet_squat_kb,kniebeuge,beinpresse
 goblet_squat_kb|Goblet Squat Kettlebell|Kettlebell Goblet Squat|quadrizeps,gesaess|adduktoren,bauch|l|kettlebell|v|kb|8-12|Kugel an den Griffen vor der Brust, tief und aufrecht.|s=4 alt=goblet_squat,kniebeuge,kniebeuge_kg
 sumo_squat|Sumo Kniebeuge Kurzhantel|Dumbbell Sumo Squat|adduktoren,gesaess|quadrizeps|l|kurzhantel|v|kb|10-15|Breiter Stand, Zehen nach außen, Hantel hängt zwischen den Beinen.|s=2 alt=goblet_squat,ausfallschritte_seit,adduktoren_maschine
-kniebeuge_kg|Kniebeuge Körpergewicht|Bodyweight Squat|quadrizeps,gesaess|adduktoren|l|koerper|v|kb|15-20|Arme nach vorn, Hüfte nach hinten unten, Fersen am Boden.|bw top heim s=2.5 alt=goblet_squat,ausfallschritte_kg,kniebeuge_einbeinig
-kniebeuge_einbeinig|Einbeinige Kniebeuge|Pistol Squat|quadrizeps,gesaess|bauch|l|koerper|v|kb|5-8|Ein Bein gestreckt vorn, auf dem anderen langsam tief gehen.|bw uni s=2.5 alt=bulgarische,goblet_squat,ausfallschritte_kg
+kniebeuge_kg|Kniebeuge Körpergewicht|Bodyweight Squat|quadrizeps,gesaess|adduktoren|l|koerper|v|kb|15-20|Arme nach vorn, Hüfte nach hinten unten, Fersen am Boden.|bw ka=85 top heim s=2.5 alt=goblet_squat,ausfallschritte_kg,kniebeuge_einbeinig
+kniebeuge_einbeinig|Einbeinige Kniebeuge|Pistol Squat|quadrizeps,gesaess|bauch|l|koerper|v|kb|5-8|Ein Bein gestreckt vorn, auf dem anderen langsam tief gehen.|bw ka=90 uni s=2.5 alt=bulgarische,goblet_squat,ausfallschritte_kg
 sissy_squat|Sissy Squat|Sissy Squat|quadrizeps||l|koerper|i|i|10-15|Auf den Zehen, Knie nach vorn, Körper von Knie bis Kopf gerade.|top heim s=2.5 alt=beinstrecken,wandsitzen,beinstrecken_einbeinig
 wandsitzen|Wandsitzen|Wall Sit|quadrizeps|gesaess|l|koerper|i|i|30-60|Rücken an der Wand, Oberschenkel waagerecht, halten.|sek s=2.5 alt=sissy_squat,kniebeuge_kg,beinstrecken
 beinstrecken|Beinstrecken|Leg Extension|quadrizeps||l|maschine|i|i|10-15|Polster über dem Sprunggelenk, oben kurz halten, langsam ab.|top s=5 alt=sissy_squat,beinstrecken_einbeinig,wandsitzen
@@ -2802,7 +2802,7 @@ ausfallschritte_lh|Ausfallschritte Langhantel|Barbell Lunge|quadrizeps,gesaess|a
 ausfallschritte_mp|Ausfallschritte Multipresse|Smith Machine Split Squat|quadrizeps,gesaess|adduktoren|l|smith|v|as|8-12|Fester Schrittstand unter der Stange, senkrecht auf und ab.|uni s=2.5 alt=ausfallschritte_kh,ausfallschritte_lh,bulgarische
 ausfallschritte_gehend|Ausfallschritte gehend|Walking Lunge|quadrizeps,gesaess|adduktoren,beinbeuger|l|kurzhantel|v|as|10-15|Schritt für Schritt nach vorn, vorderes Knie über dem Fuß.|uni s=2 alt=ausfallschritte_kh,ausfallschritte_lh,bulgarische
 ausfallschritte_rueck|Ausfallschritte rückwärts|Reverse Lunge|gesaess,quadrizeps|adduktoren|l|kurzhantel|v|as|8-12|Nach hinten treten, Gewicht bleibt vorn; schont die Knie.|uni s=2 alt=ausfallschritte_kh,step_ups,bulgarische
-ausfallschritte_kg|Ausfallschritte Körpergewicht|Bodyweight Lunge|quadrizeps,gesaess|adduktoren|l|koerper|v|as|12-20|Abwechselnd nach vorn, Oberkörper aufrecht, sanft absetzen.|bw uni top heim s=2.5 alt=kniebeuge_kg,ausfallschritte_kh,bulgarische
+ausfallschritte_kg|Ausfallschritte Körpergewicht|Bodyweight Lunge|quadrizeps,gesaess|adduktoren|l|koerper|v|as|12-20|Abwechselnd nach vorn, Oberkörper aufrecht, sanft absetzen.|bw ka=85 uni top heim s=2.5 alt=kniebeuge_kg,ausfallschritte_kh,bulgarische
 bulgarische|Bulgarische Kniebeuge|Bulgarian Split Squat|quadrizeps,gesaess|adduktoren|l|kurzhantel|v|as|8-12|Hinterer Fuß auf der Bank, vorderes Bein trägt, tief absenken.|uni top s=2 alt=ausfallschritte_kh,ausfallschritte_mp,step_ups
 step_ups|Step-ups Kurzhantel|Dumbbell Step-up|quadrizeps,gesaess|beinbeuger|l|kurzhantel|v|as|8-12|Ganzer Fuß auf die Kiste, nur mit dem oberen Bein hochdrücken.|uni s=2 alt=ausfallschritte_kh,bulgarische,ausfallschritte_rueck
 ausfallschritte_seit|Seitliche Ausfallschritte|Lateral Lunge|adduktoren,gesaess|quadrizeps|l|kurzhantel|v|as|8-12|Breit zur Seite treten, Hüfte nach hinten, anderes Bein gestreckt.|uni s=2 alt=sumo_squat,ausfallschritte_kh,adduktion_kabel
@@ -2894,10 +2894,10 @@ svend_press|Svend Press|Svend Press|brust|schulter_vorne,trizeps|b|sonst|i|i|10-
 # P2 Brust: Liegestütze und Dips
 liegestuetze_wand|Liegestütze an der Wand|Wall Push-up|brust|trizeps,schulter_vorne|b|koerper|v|dh|15-20|Hände auf Brusthöhe an der Wand, Körper gerade, Brust zur Wand.|s=2.5 alt=liegestuetze_kniend,liegestuetze_haende,brustpresse
 liegestuetze_kniend|Liegestütze kniend|Knee Push-up|brust|trizeps,schulter_vorne|b|koerper|v|dh|12-20|Auf den Knien, Rumpf gerade von Knie bis Kopf, Brust bis knapp zum Boden.|s=2.5 alt=liegestuetze,bank_kh,bankdruecken
-liegestuetze_weit|Liegestütze weit|Wide Push-up|brust|schulter_vorne,trizeps|b|koerper|v|dh|10-15|Hände deutlich breiter als die Schultern, Körper bleibt eine Linie.|bw s=2.5 alt=liegestuetze,bank_kh,bankdruecken
-liegestuetze_defizit|Liegestütze Defizit|Deficit Push-up|brust|trizeps,schulter_vorne|b|koerper|v|dh|8-12|Hände auf Griffen oder Scheiben, Brust tiefer als die Hände senken.|bw s=2.5 alt=liegestuetze,bank_kh,bankdruecken
-liegestuetze_archer|Archer-Liegestütze|Archer Push-up|brust|trizeps,schulter_vorne,bauch|b|koerper|v|dh|6-10|Weit greifen, abwechselnd zu einer Hand absenken, der andere Arm gestreckt.|bw uni s=2.5 alt=liegestuetze,bank_kh,bankdruecken
-liegestuetze_einarmig|Liegestütze einarmig|One-Arm Push-up|brust,trizeps|schulter_vorne,bauch|b|koerper|v|dh|3-6|Beine breit, eine Hand mittig unter der Brust, Hüfte bleibt gerade.|bw uni s=2.5 alt=liegestuetze_archer,bank_kh_einarmig,brustdr_kabel_einarmig
+liegestuetze_weit|Liegestütze weit|Wide Push-up|brust|schulter_vorne,trizeps|b|koerper|v|dh|10-15|Hände deutlich breiter als die Schultern, Körper bleibt eine Linie.|bw ka=65 s=2.5 alt=liegestuetze,bank_kh,bankdruecken
+liegestuetze_defizit|Liegestütze Defizit|Deficit Push-up|brust|trizeps,schulter_vorne|b|koerper|v|dh|8-12|Hände auf Griffen oder Scheiben, Brust tiefer als die Hände senken.|bw ka=65 s=2.5 alt=liegestuetze,bank_kh,bankdruecken
+liegestuetze_archer|Archer-Liegestütze|Archer Push-up|brust|trizeps,schulter_vorne,bauch|b|koerper|v|dh|6-10|Weit greifen, abwechselnd zu einer Hand absenken, der andere Arm gestreckt.|bw ka=65 uni s=2.5 alt=liegestuetze,bank_kh,bankdruecken
+liegestuetze_einarmig|Liegestütze einarmig|One-Arm Push-up|brust,trizeps|schulter_vorne,bauch|b|koerper|v|dh|3-6|Beine breit, eine Hand mittig unter der Brust, Hüfte bleibt gerade.|bw ka=65 uni s=2.5 alt=liegestuetze_archer,bank_kh_einarmig,brustdr_kabel_einarmig
 liegestuetze_band|Liegestütze mit Band|Banded Push-up|brust|trizeps,schulter_vorne|b|band|v|dh|10-15|Band über den Rücken, Enden unter den Händen; oben wird es schwerer.|s=0 alt=liegestuetze,bank_kh,bankdruecken
 liegestuetze_schlinge|Liegestütze Schlingentrainer|Suspension Push-up|brust|trizeps,schulter_vorne,bauch|b|sonst|v|dh|10-15|Hände in den Schlaufen, Körper gerade; je flacher, desto schwerer.|s=0 alt=liegestuetze,bank_kh,brustpresse
 dips_ringe|Dips an Ringen|Ring Dip|trizeps,brust|schulter_vorne|a|sonst|v|dh|6-10|Ringe nah am Körper halten, tief senken, oben ganz strecken.|bw s=2.5 alt=dips,dips_maschine,bank_eng
@@ -2925,8 +2925,8 @@ rudern_kb|Rudern Kettlebell einarmig|Single-Arm Kettlebell Row|lat,ruecken_oben|
 rudern_kb_vor|Rudern Kettlebell vorgebeugt|Bent-Over Kettlebell Row|ruecken_oben,lat|bizeps,unterer_ruecken|r|kettlebell|v|zh|8-12|Zwei Kugeln, Oberkörper vorgeneigt, Ellbogen nach hinten ziehen.|s=4 alt=rudern_kh_vor,rudern_lh,rudern_kabel
 rudern_band_einarmig|Rudern Band einarmig|Single-Arm Band Row|lat,ruecken_oben|bizeps|r|band|v|zh|15-20|Band auf Brusthöhe fixiert, Ellbogen nah am Körper nach hinten ziehen.|uni s=0 alt=rudern_kh,rudern_kabel_einarmig,rudern_maschine_einarmig
 rudern_schlinge|Rudern Schlingentrainer|Suspension Row|ruecken_oben,lat|bizeps,schulter_hinten|r|sonst|v|zh|10-15|Körper gerade nach hinten lehnen, Brust zu den Griffen ziehen.|s=0 alt=rudern_hang,rudern_band,rudern_kabel
-rudern_hang_fuesse|Rudern im Hang Füße erhöht|Feet-Elevated Inverted Row|ruecken_oben,lat|bizeps,schulter_hinten|r|koerper|v|zh|8-12|Füße auf der Bank, Körper gerade, Brust zur Stange ziehen.|bw s=2.5 alt=rudern_hang,rudern_lh,rudern_band
-rudern_hang_ug|Rudern im Hang Untergriff|Underhand Inverted Row|lat,ruecken_oben|bizeps|r|koerper|v|zh|8-12|Untergriff schulterbreit, Körper gerade, untere Brust zur Stange.|bw s=2.5 alt=rudern_hang,rudern_liegestuetz,rudern_brust_eng
+rudern_hang_fuesse|Rudern im Hang Füße erhöht|Feet-Elevated Inverted Row|ruecken_oben,lat|bizeps,schulter_hinten|r|koerper|v|zh|8-12|Füße auf der Bank, Körper gerade, Brust zur Stange ziehen.|bw ka=70 s=2.5 alt=rudern_hang,rudern_lh,rudern_band
+rudern_hang_ug|Rudern im Hang Untergriff|Underhand Inverted Row|lat,ruecken_oben|bizeps|r|koerper|v|zh|8-12|Untergriff schulterbreit, Körper gerade, untere Brust zur Stange.|bw ka=60 s=2.5 alt=rudern_hang,rudern_liegestuetz,rudern_brust_eng
 rudern_liegestuetz|Rudern im Liegestütz|Renegade Row|lat,ruecken_oben|bauch,bizeps|r|kurzhantel|v|zh|8-12|Im Liegestütz auf zwei Hanteln abwechselnd rudern, Hüfte bleibt ruhig.|uni s=2 alt=rudern_kabel_einarmig,rudern_kh,rudern_maschine_einarmig
 # P2 Rücken: hintere Schulter und oberer Rücken
 seitheben_vor_brust|Seitheben vorgebeugt mit Brustauflage|Chest-Supported Rear Delt Raise|schulter_hinten|ruecken_oben|r|kurzhantel|i|i|12-20|Bauchlage auf der Schrägbank, Arme seitlich bis Schulterhöhe heben.|top heim s=2 alt=seitheben_vor,seitheben_vor_kabel,butterfly_reverse
@@ -2954,7 +2954,7 @@ schulter_masch_einarmig|Schulterdrücken Maschine einarmig|Single-Arm Machine Sh
 schulter_kabel|Schulterdrücken Kabel|Cable Shoulder Press|schulter_vorne|trizeps,schulter_seite|-|kabel|v|dv|10-15|Bank zwischen den unteren Rollen, Griffe von Schulterhöhe nach oben.|s=2.5 alt=schulter_kh,schulter_lh,schulter_maschine
 schulter_band|Schulterdrücken Band|Band Shoulder Press|schulter_vorne|trizeps|-|band|v|dv|15-20|Auf dem Band stehen, Griffe von den Schultern nach oben drücken.|top heim s=0 alt=schulter_kh,schulter_lh,schulter_maschine
 landmine_kniend|Landmine Press kniend|Half-Kneeling Landmine Press|schulter_vorne,brust|trizeps,bauch|-|langhantel|v|dv|8-12|Auf einem Knie, Stangenende von der Schulter schräg nach oben drücken.|uni s=2.5 alt=landmine_press,steilbank_kh,schulter_kabel_einarmig
-pike_fuesse|Pike Push-ups Füße erhöht|Feet-Elevated Pike Push-up|schulter_vorne|trizeps|-|koerper|v|dv|6-10|Füße auf der Bank, Hüfte hoch, Kopf zwischen die Hände senken.|bw s=2.5 alt=pike_pushups,schulter_kh,schulter_lh
+pike_fuesse|Pike Push-ups Füße erhöht|Feet-Elevated Pike Push-up|schulter_vorne|trizeps|-|koerper|v|dv|6-10|Füße auf der Bank, Hüfte hoch, Kopf zwischen die Hände senken.|bw ka=75 s=2.5 alt=pike_pushups,schulter_kh,schulter_lh
 # P2 Schultern: vorn und seitlich
 frontheben_lh|Frontheben Langhantel|Barbell Front Raise|schulter_vorne||-|langhantel|i|i|10-15|Schulterbreit greifen, Stange mit fast gestreckten Armen bis Augenhöhe.|s=2.5 alt=frontheben_kabel,frontheben_kh,frontheben_sz
 frontheben_band|Frontheben Band|Band Front Raise|schulter_vorne||-|band|i|i|15-20|Auf dem Band stehen, Arme gestreckt nach vorn bis Schulterhöhe.|s=0 alt=frontheben_kabel,frontheben_kh,frontheben_lh
@@ -3037,8 +3037,8 @@ goblet_fersen|Goblet Squat Fersen erhöht|Heels-Elevated Goblet Squat|quadrizeps
 hack_umgekehrt|Hackenschmidt umgekehrt|Reverse Hack Squat|gesaess,quadrizeps|beinbeuger,adduktoren|l|maschine|v|kb|8-12|Brust zum Polster, Hüfte weit nach hinten, aus dem Gesäß hochdrücken.|s=5 alt=goblet_squat,kniebeuge,beinpresse
 v_squat|V-Squat|V-Squat Machine|quadrizeps,gesaess|adduktoren|l|maschine|v|kb|8-12|Schultern unter den Polstern, Füße mittig, tief und kontrolliert beugen.|s=5 alt=goblet_squat,kniebeuge,beinpresse
 beinpresse_sitzend|Beinpresse sitzend|Seated Leg Press|quadrizeps,gesaess|adduktoren|l|maschine|v|kb|8-12|Rücken an der Lehne, Füße hüftbreit, Knie folgen den Zehen.|s=5 alt=beinpresse,goblet_squat,kniebeuge
-skater_squat|Skater-Kniebeuge|Skater Squat|quadrizeps,gesaess|bauch|l|koerper|v|kb|6-10|Auf einem Bein, das andere Knie sinkt hinten langsam zum Boden.|bw uni s=2.5 alt=kniebeuge_einbeinig,goblet_squat,beinpresse
-shrimp_squat|Shrimp-Kniebeuge|Shrimp Squat|quadrizeps,gesaess|bauch|l|koerper|v|kb|5-8|Hinteren Fuß in der Hand halten, auf einem Bein tief absenken.|bw uni s=2.5 alt=kniebeuge_einbeinig,goblet_squat,beinpresse
+skater_squat|Skater-Kniebeuge|Skater Squat|quadrizeps,gesaess|bauch|l|koerper|v|kb|6-10|Auf einem Bein, das andere Knie sinkt hinten langsam zum Boden.|bw ka=90 uni s=2.5 alt=kniebeuge_einbeinig,goblet_squat,beinpresse
+shrimp_squat|Shrimp-Kniebeuge|Shrimp Squat|quadrizeps,gesaess|bauch|l|koerper|v|kb|5-8|Hinteren Fuß in der Hand halten, auf einem Bein tief absenken.|bw ka=90 uni s=2.5 alt=kniebeuge_einbeinig,goblet_squat,beinpresse
 sumo_squat_kb|Sumo Kniebeuge Kettlebell|Kettlebell Sumo Squat|adduktoren,gesaess|quadrizeps|l|kettlebell|v|kb|10-15|Breiter Stand, Zehen nach außen, Kugel hängt, tief zwischen die Beine.|s=4 alt=sumo_squat_lh,sumo_squat,ausfallschr_seit_kg
 # P2 Beine: Ausfallschritt
 ausfallschritte_kb|Ausfallschritte Kettlebell|Kettlebell Lunge|quadrizeps,gesaess|adduktoren|l|kettlebell|v|as|8-12|Kugeln seitlich oder vor der Brust, hinteres Knie bis knapp zum Boden.|uni s=4 alt=ausfallschritte_kh,ausfallschritte_lh,ausfallschritte_mp
@@ -3052,11 +3052,11 @@ ausfallschritte_kreuz|Ausfallschritte überkreuzt|Curtsy Lunge|gesaess,quadrizep
 bulgarische_lh|Bulgarische Kniebeuge Langhantel|Barbell Bulgarian Split Squat|quadrizeps,gesaess|adduktoren|l|langhantel|v|as|6-10|Hinterer Fuß auf der Bank, Stange im Nacken, senkrecht absenken.|uni s=2.5 alt=bulgarische,bulgarische_mp,bulgarische_kb
 bulgarische_mp|Bulgarische Kniebeuge Multipresse|Smith Machine Bulgarian Split Squat|quadrizeps,gesaess|adduktoren|l|smith|v|as|8-12|Hinterer Fuß auf der Bank, Stange geführt, vorderes Bein trägt.|uni s=2.5 alt=bulgarische,bulgarische_lh,bulgarische_kb
 bulgarische_kb|Bulgarische Kniebeuge Kettlebell|Kettlebell Bulgarian Split Squat|quadrizeps,gesaess|adduktoren|l|kettlebell|v|as|8-12|Kugel vor der Brust, hinterer Fuß auf der Bank, tief absenken.|uni s=4 alt=bulgarische,bulgarische_lh,bulgarische_mp
-bulgarische_kg|Bulgarische Kniebeuge Körpergewicht|Bodyweight Bulgarian Split Squat|quadrizeps,gesaess|adduktoren|l|koerper|v|as|12-20|Hinterer Fuß auf der Bank, Hände an der Hüfte, langsam tief.|bw uni top heim s=2.5 alt=bulgarische,bulgarische_lh,bulgarische_kb
+bulgarische_kg|Bulgarische Kniebeuge Körpergewicht|Bodyweight Bulgarian Split Squat|quadrizeps,gesaess|adduktoren|l|koerper|v|as|12-20|Hinterer Fuß auf der Bank, Hände an der Hüfte, langsam tief.|bw ka=85 uni top heim s=2.5 alt=bulgarische,bulgarische_lh,bulgarische_kb
 split_squat_kh|Split Squats Kurzhantel|Dumbbell Split Squat|quadrizeps,gesaess|adduktoren|l|kurzhantel|v|as|8-12|Fester Ausfallschritt, ohne Schritt senkrecht ab und auf.|uni s=2 alt=split_squat_lh,ausfallschritte_mp,bulgarische
-split_squat_kg|Split Squats Körpergewicht|Bodyweight Split Squat|quadrizeps,gesaess|adduktoren|l|koerper|v|as|12-20|Fester Ausfallschritt, hinteres Knie bis knapp zum Boden.|bw uni s=2.5 alt=split_squat_kh,split_squat_lh,ausfallschritte_kg
+split_squat_kg|Split Squats Körpergewicht|Bodyweight Split Squat|quadrizeps,gesaess|adduktoren|l|koerper|v|as|12-20|Fester Ausfallschritt, hinteres Knie bis knapp zum Boden.|bw ka=85 uni s=2.5 alt=split_squat_kh,split_squat_lh,ausfallschritte_kg
 step_ups_lh|Step-ups Langhantel|Barbell Step-up|quadrizeps,gesaess|beinbeuger|l|langhantel|v|as|8-12|Stange im Nacken, niedriger Kasten, oben ganz aufrichten.|uni s=2.5 alt=step_ups,ausfallschr_gehend_lh,ausfallschritte_kg
-step_ups_kg|Step-ups Körpergewicht|Bodyweight Step-up|quadrizeps,gesaess|beinbeuger|l|koerper|v|as|12-20|Ganzen Fuß auf den Kasten, nur mit dem oberen Bein hochdrücken.|bw uni s=2.5 alt=step_ups,step_ups_lh,ausfallschritte_kg
+step_ups_kg|Step-ups Körpergewicht|Bodyweight Step-up|quadrizeps,gesaess|beinbeuger|l|koerper|v|as|12-20|Ganzen Fuß auf den Kasten, nur mit dem oberen Bein hochdrücken.|bw ka=90 uni s=2.5 alt=step_ups,step_ups_lh,ausfallschritte_kg
 # P2 Beine: Hüftbeuge
 kreuzheben_defizit|Kreuzheben Defizit|Deficit Deadlift|gesaess,beinbeuger,unterer_ruecken|quadrizeps,ruecken_oben,unterarm|l|langhantel|v|hb|5-8|Auf einer Scheibe stehen, tiefer starten, Rücken bleibt gerade.|s=2.5 alt=kreuzheben,kreuzheben_kh,kreuzheben_kb
 kreuzheben_pause|Kreuzheben mit Pause|Paused Deadlift|gesaess,beinbeuger,unterer_ruecken|quadrizeps,ruecken_oben,unterarm|l|langhantel|v|hb|5-8|Knapp unter dem Knie zwei Sekunden halten, dann ganz aufrichten.|s=2.5 alt=kreuzheben,kreuzheben_kh,kreuzheben_kb
@@ -3110,8 +3110,8 @@ adduktion_band|Adduktion Band|Band Hip Adduction|adduktoren||l|band|i|i|15-20|Ba
 adduktion_liegend|Adduktion liegend|Side-Lying Hip Adduction|adduktoren||l|koerper|i|i|15-20|Seitlich liegen, oberes Bein vorn abstellen, unteres Bein gerade heben.|uni s=2.5 alt=adduktion_band,adduktion_kabel,adduktion_hueftmaschine
 adduktion_hueftmaschine|Adduktion Hüftmaschine|Multi-Hip Machine Adduction|adduktoren||l|maschine|i|i|12-20|Stehend am Polster, das Bein vor dem Standbein nach innen führen.|uni s=2.5 alt=adduktion_kabel,adduktion_liegend,adduktoren_maschine
 copenhagen_adduktion|Copenhagen Adduktion|Copenhagen Adduction|adduktoren|bauch|l|koerper|i|i|6-10|Seitstütz, oberes Bein auf der Bank, unteres Bein zur Bank heben.|uni s=2.5 alt=adduktion_band,adduktion_hueftmaschine,adduktion_kabel
-cossack|Cossack Squat|Cossack Squat|adduktoren,quadrizeps|gesaess|l|koerper|v|as|8-12|Sehr breiter Stand, zu einer Seite tief absitzen, anderes Bein gestreckt.|bw uni s=2.5 alt=ausfallschr_seit_kg,ausfallschritte_seit
-ausfallschr_seit_kg|Seitliche Ausfallschritte Körpergewicht|Bodyweight Lateral Lunge|adduktoren,gesaess|quadrizeps|l|koerper|v|as|12-20|Großer Schritt zur Seite, Hüfte nach hinten, das andere Bein gestreckt.|bw uni s=2.5 alt=ausfallschritte_seit,cossack,sumo_squat_lh
+cossack|Cossack Squat|Cossack Squat|adduktoren,quadrizeps|gesaess|l|koerper|v|as|8-12|Sehr breiter Stand, zu einer Seite tief absitzen, anderes Bein gestreckt.|bw ka=85 uni s=2.5 alt=ausfallschr_seit_kg,ausfallschritte_seit
+ausfallschr_seit_kg|Seitliche Ausfallschritte Körpergewicht|Bodyweight Lateral Lunge|adduktoren,gesaess|quadrizeps|l|koerper|v|as|12-20|Großer Schritt zur Seite, Hüfte nach hinten, das andere Bein gestreckt.|bw ka=85 uni s=2.5 alt=ausfallschritte_seit,cossack,sumo_squat_lh
 abduktion_band_sitzend|Abduktion Band sitzend|Seated Band Hip Abduction|abduktoren|gesaess|l|band|i|i|15-20|Band über den Knien, aufrecht sitzen, Knie kräftig nach außen.|s=0 alt=abduktion_kabel,abduktion_band_stehend,abduktion_hueftmaschine
 abduktion_band_stehend|Abduktion Band stehend|Standing Band Hip Abduction|abduktoren|gesaess|l|band|i|i|15-20|Band um die Knöchel, Bein gestreckt seitlich weg, Oberkörper ruhig.|uni s=0 alt=abduktion_kabel,abduktion_band_sitzend,abduktion_hueftmaschine
 abduktion_hueftmaschine|Abduktion Hüftmaschine|Multi-Hip Machine Abduction|abduktoren|gesaess|l|maschine|i|i|12-20|Stehend, Polster außen am Knie, das Bein seitlich nach außen führen.|uni s=2.5 alt=abduktion_kabel,abduktoren_maschine,fire_hydrants
@@ -3147,7 +3147,7 @@ knieheben_schlinge|Knieheben Schlingentrainer|Suspension Knee Tuck|bauch|schulte
 pike_schlinge|Pike Schlingentrainer|Suspension Pike|bauch|schulter_vorne|-|sonst|i|r|8-12|Füße in den Schlaufen, Hüfte mit gestreckten Beinen hoch ziehen.|s=0 alt=knieheben_schlinge,bauchroller,v_ups
 # P2 Nachtrag: weitere Varianten (Winkel, Gerät, Position)
 fliegende_kh_negativ|Fliegende Kurzhantel negativ|Decline Dumbbell Fly|brust|schulter_vorne|b|kurzhantel|i|i|10-15|Bank leicht abwärts, Arme im Bogen öffnen, unten Spannung halten.|s=2 alt=fliegende_kabel,fliegende_kh,butterfly
-pseudo_planche|Pseudo-Planche-Liegestütze|Pseudo Planche Push-up|schulter_vorne,brust|trizeps,bauch|b|koerper|v|dh|6-10|Hände auf Hüfthöhe, Schultern weit vor den Händen, Körper bleibt gerade.|bw s=2.5 alt=brustpresse_schraeg,liegestuetze_fuesse,schraegbank
+pseudo_planche|Pseudo-Planche-Liegestütze|Pseudo Planche Push-up|schulter_vorne,brust|trizeps,bauch|b|koerper|v|dh|6-10|Hände auf Hüfthöhe, Schultern weit vor den Händen, Körper bleibt gerade.|bw ka=65 s=2.5 alt=brustpresse_schraeg,liegestuetze_fuesse,schraegbank
 klimmzuege_lsitz|Klimmzüge L-Sitz|L-Sit Pull-up|lat|bizeps,bauch,ruecken_oben|r|koerper|v|zv|5-8|Beine waagerecht nach vorn halten, Brust zur Stange ziehen.|bw s=2.5 alt=klimmzuege,latzug_eng,latzug_maschine
 rudern_kabel_stehend|Rudern Kabel stehend|Standing Cable Row|ruecken_oben,lat|bizeps,bauch|r|kabel|v|zh|10-15|Stehend, Knie weich, Griff zum Bauch ziehen, Rumpf bleibt ruhig.|s=5 alt=rudern_lh,rudern_kabel,rudern_kb_vor
 gorilla_rudern|Gorilla Rudern|Gorilla Row|lat,ruecken_oben|bizeps,unterer_ruecken|r|kettlebell|v|zh|8-12|Zwei Kugeln am Boden, breiter Stand, abwechselnd zur Hüfte ziehen.|uni s=4 alt=rudern_kabel_einarmig,rudern_kh,rudern_maschine_einarmig
@@ -3203,7 +3203,7 @@ latzug_nacken|Latzug zum Nacken|Behind-the-Neck Lat Pulldown|lat|ruecken_oben,bi
 rudern_lh_weit|Rudern Langhantel weit|Wide-Grip Barbell Row|ruecken_oben|lat,schulter_hinten,bizeps|r|langhantel|v|zh|8-12|Weit greifen, Ellbogen seitlich ausgestellt, Stange zur unteren Brust.|s=2.5 alt=rudern_brust_weit,rudern_kabel_weit,rudern_lh
 kreuzheben_koffer|Kreuzheben Kurzhantel einarmig|Suitcase Deadlift|gesaess,beinbeuger|bauch,unterer_ruecken,unterarm|l|kurzhantel|v|hb|8-12|Eine Hantel seitlich, gerade hochstehen, ohne zur Seite zu kippen.|uni s=2 alt=kreuzheben_kb,kreuzheben,kreuzheben_kh
 beckenheben_kh|Beckenheben Kurzhantel|Dumbbell Glute Bridge|gesaess|beinbeuger|l|kurzhantel|v|hb|10-15|Rücken am Boden, Hantel auf der Hüfte, Becken hoch, oben kurz halten.|s=2 alt=beckenheben_lh,hip_thrust_maschine,beckenheben
-ausfallschr_rueck_kg|Ausfallschritte rückwärts Körpergewicht|Bodyweight Reverse Lunge|gesaess,quadrizeps|adduktoren|l|koerper|v|as|12-20|Großer Schritt zurück, hinteres Knie bis knapp über den Boden.|bw uni s=2.5 alt=ausfallschritte_rueck,ausfallschritte_kg,bulgarische_kg
+ausfallschr_rueck_kg|Ausfallschritte rückwärts Körpergewicht|Bodyweight Reverse Lunge|gesaess,quadrizeps|adduktoren|l|koerper|v|as|12-20|Großer Schritt zurück, hinteres Knie bis knapp über den Boden.|bw ka=85 uni s=2.5 alt=ausfallschritte_rueck,ausfallschritte_kg,bulgarische_kg
 bergsteiger|Bergsteiger|Mountain Climber|bauch|schulter_vorne|-|koerper|i|r|15-20|Im Liegestütz die Knie abwechselnd zügig zur Brust, Hüfte bleibt tief.|uni s=2.5 alt=reverse_crunches,beinheben_liegend,knieheben_haengend
 schulterantippen|Schulterantippen im Stütz|Plank Shoulder Tap|bauch|schulter_vorne|-|koerper|i|r|10-15|Im hohen Stütz abwechselnd die Gegenschulter antippen, Hüfte bleibt ruhig.|uni s=2.5 alt=dead_bug,pallof_band,pallof
 seitbeugen_hyper|Seitbeugen Hyperextension-Bank|Roman Chair Side Bend|bauch|unterer_ruecken|-|koerper|i|r|10-15|Seitlich auf dem Polster, Oberkörper zur Seite absenken und aufrichten.|uni s=2.5 alt=seitbeugen_kh,seitbeugen_kabel,seitstuetz_hueftheben
@@ -3500,6 +3500,17 @@ function withTrend(list) {
     while (e.t - list[j].t > schnittTage() - 1) { sum -= list[j].w; j++; }
     return { k: e.k, t: e.t, w: e.w, m: sum / (i - j + 1) };
   });
+}
+/* Körpergewicht eines Tages für Übungen mit dem eigenen Körper (G1, sein Wort 16.12.: „immer gleitenden Schnitt nehmen … rückwirkend auch“): der Schnitt (m, 7 oder 14 Tage wie im
+   Bereich Gewicht) der letzten Wiegung bis zu diesem Tag, auf 0,1 kg. Vor der ersten Wiegung die erste (sonst wechselte die Übung mitten im Verlauf von „ohne“ zu „mit Gewicht“).
+   Ohne jede Wiegung null: Dann zählt nur das Zusatzgewicht. Gemerkt je Stand von W (patchW und Laden ersetzen W immer ganz) und je Länge des Schnitts. */
+let bwM = null;
+function bwAm(d) {
+  if (!bwM || bwM.W !== W || bwM.n !== schnittTage()) bwM = { W, n: schnittTage(), l: withTrend(wList()), c: {} };
+  if (d in bwM.c) return bwM.c[d];
+  const l = bwM.l; let v = null;
+  if (l.length) { let i = l.length - 1; while (i > 0 && l[i].k > d) i--; v = Math.round(l[i].m * 10) / 10; }
+  return (bwM.c[d] = v);
 }
 /* Steigung der Ausgleichsgeraden über die Einträge der letzten 28 Tage, in kg pro Woche */
 function weeklyRate(list, t0) {
@@ -4958,7 +4969,7 @@ function katalog() {
     const fl = f[11].split(/\s+/).filter(Boolean), wert = k => { const q = fl.find(x => x.indexOf(k + '=') === 0); return q ? q.slice(k.length + 1) : ''; };
     const m = f[3].split(',').filter(Boolean), w = f[9].split('-').map(Number);
     const x = { id: f[0], n: f[1], en: f[2], m, m2: f[4].split(',').filter(Boolean), g: KAT_G[f[5]] || '', ger: f[6], art: f[7] === 'v' ? 'verbund' : 'isolation',
-      mu: f[8] === 'i' ? 'isolation_' + m[0] : KAT_MU[f[8]] || '', w: [w[0] || 0, w[1] || 0], tip: f[10], s: Number(wert('s')) || 0, alt: wert('alt').split(',').filter(Boolean) };
+      mu: f[8] === 'i' ? 'isolation_' + m[0] : KAT_MU[f[8]] || '', w: [w[0] || 0, w[1] || 0], tip: f[10], s: Number(wert('s')) || 0, ka: Number(wert('ka')) || 0, alt: wert('alt').split(',').filter(Boolean) };
     ['bw', 'uni', 'sek', 'top', 'heim'].forEach(k => { if (fl.indexOf(k) >= 0) x[k] = true; });
     /* Name und englischer Name in allen Formen (suchText), dazu Gerät und Hauptmuskeln; nq/nu für „Name beginnt mit dem Suchwort“, qd ohne den englischen Namen (deutscher Treffer vor englischem) */
     x.nq = suche(x.n); x.nu = sucheU(x.n);
@@ -5136,8 +5147,12 @@ const kDay = d => { const day = K.log[d] || {}, out = []; for (const id in day) 
 const kDates = () => Object.keys(K.log).filter(d => kDay(d).length).sort();
 /* Übungen mit dem eigenen Körper (Dips, Klimmzüge; Merkmal bw an der Übung): Von v89 bis v194 wurde das Körpergewicht aus dem Bereich Gewicht dazugerechnet.
    Von v195 bis v213 nie (sein Wort: „nie mit KG rechnen, wiege zu unregelmäßig“). Seit v214 ein festes Körpergewicht (sein Wort 4.12.: „bei Dips und Klimmzügen 90 kg nehmen“):
-   Nur aus dem Zusatzgewicht gerechnet zeigte gleiche Kraft +13 % (+15 × 12 → +17,5 × 11); fest, damit das Wiegen nichts verschiebt. Die Empfehlung (vorgabe, lAnpassen, exKurve) rechnet weiter ohne. */
-const exBw = id => K.ex[id] && K.ex[id].bw ? 90 : 0;   // seit v302 im Blatt der Übung zu schalten („Körpergewicht zählt mit“)
+   Nur aus dem Zusatzgewicht gerechnet zeigte gleiche Kraft +13 % (+15 × 12 → +17,5 × 11); fest, damit das Wiegen nichts verschiebt.
+   Seit G1 (16.12., für alle Menschen statt nur für ihn: „immer gleitenden Schnitt nehmen“, „rückwirkend auch“) das Körpergewicht des Tages (bwAm) mal dem Anteil, den die Übung bewegt
+   (Katalog, Merkmal ka in Prozent: Klimmzüge und Dips 100, Liegestütze 65 …; ohne Angabe und bei eigenen Übungen 100), auf 0,1 kg. Ohne Wiegung 0: Dann zählt nur das Zusatzgewicht.
+   Auch die Empfehlung (vorgabe, lAnpassen, exKurve, pauseSaetze, dlSaetze) rechnet seitdem mit der ganzen Last, sobald es eine Wiegung gibt. */
+const bwAnteil = id => { const k = exKat(id); return k && k.ka ? k.ka / 100 : 1; };
+const exBw = (id, d) => { if (!(K.ex[id] && K.ex[id].bw)) return 0; const g = bwAm(d || todayKey()); return g ? Math.round(g * bwAnteil(id) * 10) / 10 : 0; };   // seit v302 im Blatt der Übung zu schalten („Körpergewicht zählt mit“)
 /* Statistik ab (v136 bis v214, K.ab) ist weg (sein Wort 4.12.: „auf alle Einheiten in Track anwenden“): Jede Einheit zählt für den Fortschritt. Ein ab aus alten Sicherungen fällt in normK weg. */
 /* di: Nummer des Dropsatzes in dieser Einheit (−1: keiner), für die Verbesserung, die ihn auslässt. Der letzte Satz, wenn die Übung im Plan der Einheit „Dropsatz“ hat (v191);
    sonst der 4. Satz (v192, sein Wort: „jeder 4. Satz ist immer Drop gewesen“; seine Pläne hatten keinen Dropsatz eingetragen).
@@ -5180,11 +5195,13 @@ function kScore(sets, bw) {
   return e > 0 ? { v: e, w: true } : { v: reps, w: false };
 }
 /* Punkt an der Übung (exTrend, v85 bis v215) ist weg, sein Wort 4.12.: „entferne den Punkt, sehe an den Prozenten, ob es besser wird“ */
-/* Rekord: Der Vergleichswert dieser Sätze liegt über dem jeder früheren Einheit derselben Art (mit oder ohne Gewicht). Ohne frühere Einheit gibt es keinen. */
+/* Rekord: Der Vergleichswert dieser Sätze liegt über dem jeder früheren Einheit derselben Art (mit oder ohne Gewicht). Ohne frühere Einheit gibt es keinen.
+   Mit Körpergewicht (G1) zweimal verglichen: jede frühere Einheit mit ihrem eigenen Körpergewicht (x.bw aus kHist; das ist die Zahl, die als 1RM dasteht) und mit dem von heute
+   (dieselbe Last, als hätte sich die Waage nicht bewegt). Rekord nur, wenn beides besser ist: Ein Kilo mehr auf der Waage allein macht keinen. */
 function recOf(sets, before, bw) {
   if (!sets.length) return null;
   const q = kScore(sets, bw); let b = null;
-  ohneDl(before).forEach(x => { const o = kScore(x.sets, bw); if (o.w === q.w && (b == null || o.v > b)) b = o.v; });
+  ohneDl(before).forEach(x => { const o = kScore(x.sets, x.bw == null ? bw : x.bw), g = kScore(x.sets, bw); if (o.w === q.w) b = Math.max(b == null ? 0 : b, o.v, g.w === q.w ? g.v : 0); });
   return b != null && q.v > b + 1e-9 ? q : null;
 }
 /* Pokal nur am besten Wert jemals (v227, sein Wort 5.12.: „Pokal NUR bei dem besten 1RM jemals anzeigen“; v203–v226 stand er an jedem Rekord seiner Zeit): Stelle der Einheit
@@ -5242,8 +5259,8 @@ function exKurve(hist) {
   const ks = [], h = ohneDl(hist).slice(-12);
   for (let i = 1; i < h.length; i++) {
     const a = h[i - 1].sets[0], b = h[i].sets[0]; if (!a || !b) continue;
-    const wa = a[0], wb = b[0], ra = wdhEff(a), rb = wdhEff(b);   // ohne Körpergewicht (wie seit v195)
-    if (!(wa > 0 && wb > 0) || a[0] === b[0] || Math.abs(wa - wb) / Math.min(wa, wb) > 0.2 || ra < 3 || rb < 3 || ra > 25 || rb > 25) continue;
+    const wa = a[0] + (h[i - 1].bw || 0), wb = b[0] + (h[i].bw || 0), ra = wdhEff(a), rb = wdhEff(b);   // G1: die ganze Last (v195 bis v302 ohne Körpergewicht: Dips +15 → +17,5 zählte als 17 % mehr)
+    if (!(wa > 0 && wb > 0) || a[0] === b[0] || wa === wb || Math.abs(wa - wb) / Math.min(wa, wb) > 0.2 || ra < 3 || rb < 3 || ra > 25 || rb > 25) continue;
     const k = (wb * rb - wa * ra) / (wa - wb); if (k >= 8 && k <= 120) ks.push(k);
   }
   if (!ks.length) return 30;
@@ -5261,24 +5278,36 @@ function exKurve(hist) {
       mindestens wie letztes Mal, höchstens eine mehr: 11, 10, 8 → 12, 10, 8 (nach 12 kommen bei ihm 10, nicht 11); 11, 8, 6 → 12, 9, 7.
    Von v111 bis v113 stieg jeder Satz für sich (42,5×9, 40×11, 40×9), bis v110 wartete das Gewicht auf 12, 12, 12; beides entsprach nicht dem, wie er trainiert.
    Ganz ohne Gewicht immer eine Wiederholung mehr; Übungen mit Körpergewicht (kb) bekommen dagegen auch ohne Zusatzgewicht oben angekommen einen Schritt Zusatzgewicht.
-   kb (seit v195, ohne Körpergewicht gerechnet: sein Wort „nie mit KG rechnen“): Wechselt das Zusatzgewicht, beginnt der führende Satz am unteren Ende, die Sätze danach mit dem Abstand von letztem Mal
+   kb (v195 bis v302 immer, seit G1 nur noch ohne Wiegung; ohne Körpergewicht gerechnet): Wechselt das Zusatzgewicht, beginnt der führende Satz am unteren Ende, die Sätze danach mit dem Abstand von letztem Mal
    (Dips +15 × 12, 10 in 8–12 → +17,5 × 8, 6). Über das Maximum aus dem Zusatzgewicht allein wäre es +17,5 × 5.
    Mit Reserve (wdhEff): 20 kg × 10 mit 3 in Reserve zählt wie 12 → oben angekommen, mehr Gewicht; 40 kg × 9 mit 3 in Reserve → Ziel 11 statt 10.
-   „Unter dem Bereich“ heißt mit Reserve: Auch mit dem, was noch gegangen wäre, hätte es nicht für das untere Ende gereicht. */
+   „Unter dem Bereich“ heißt mit Reserve: Auch mit dem, was noch gegangen wäre, hätte es nicht für das untere Ende gereicht.
+   G1 (16.12.): bw = Körpergewicht, das heute mitbewegt wird (exBw, 0 = keins oder keine Wiegung). Mit bw rechnet eine Übung mit eigenem Körper wie jede andere, nur mit der ganzen Last:
+   Dips +15 × 12 bei 90 kg → 105 × 12 = 147 → mit +17,5 (107,5): 11,02 → 11 (statt 8 am unteren Ende). Ohne Wiegung bleibt der Weg von oben (kb).
+   Großer Schritt (G1, sein Auftrag „Empfehlung bei großen Gewichtsschritten“): Oben angekommen gibt es den Schritt mehr nur, wenn mit dem neuen Gewicht nach seinem Maximum
+   höchstens zwei Wdh zum unteren Ende fehlen (GROSS; so bleibt alles Übliche wie bisher: 20 × 12 → 22,5: 7,3 → 22,5 × 8; 40 × 12 → 42,5: 9,5; Epley ist bei vielen Wdh eher streng,
+   nach Brzycki wären es bei 20 → 22,5 fast 9). 10 × 12 → 12,5: 14 / 12,5 → 3,6 → zu wenig (bis v302 stand trotzdem 12,5 × 8 da): Das Gewicht bleibt, der führende Satz bekommt eine
+   Wdh mehr, auch über das obere Ende (Grund „gross“; 13, 14, bei 15 Wdh: 15 / 12,5 → 6,0 → 12,5 × 8). Damit das bei sehr groben Schritten (5 → 7,5 kg) ein Ende hat: ab acht über dem
+   oberen Ende (20 bei 8–12) kommt der Schritt in jedem Fall, mit der ehrlichen Zahl aus dem Maximum (mindestens 1), auch unter dem Bereich. */
+const GROSS = 2;
 /* Grund am Satz (P5): seit der Nacht 12./13.12. Kürzel statt Text (oben, runter, wdh, gleich; dazu pause:Tage, start:Bezug, tf:Erholung, dl), das Blatt „Warum“ macht daraus
    einen Satz (warumSatz). Ältere Texte („+2,5 kg“, „eine Wdh mehr“ …) bleiben lesbar. halten (Tagesform, P5): Wäre der Block schwerer geworden, bleibt das Gewicht,
    der führende Satz bekommt eine Wiederholung mehr (auch über dem oberen Ende), die späteren höchstens eine. */
-function vorgabe(sets, von, bis, step, kb, davor, abfall, kurve, halten) {
+function vorgabe(sets, von, bis, step, kb, davor, abfall, kurve, halten, bw) {
   if (abfall == null) abfall = 2;
+  bw = kb && bw > 0 ? bw : 0; if (bw) kb = false;   // mit Wiegung: ganze Last, der Rest wie bei jeder Übung (Zusatzgewicht 0 ist dann ein Gewicht)
   const unter = q => q[1] + (q[2] || 0) < von, out = [];
   for (let i = 0, e; i < sets.length; i = e + 1) {
     e = i; while (e + 1 < sets.length && sets[e + 1][0] === sets[i][0]) e++;
     const f = sets[i], w = f[0], alt = davor && davor[i], block = sets.slice(i, e + 1), mehr = Math.round((w + step) * 100) / 100, weniger = Math.round((w - step) * 100) / 100;
-    const mit = (nw, grund) => block.forEach((q, k) => out.push([nw, kb ? clamp(von - (f[1] - q[1]), 1, bis) : clamp(wdhBei(rm1(w, wdhEff(q), kurve), nw, kurve), k ? 1 : von, bis), grund]));
-    if (!w && !kb) block.forEach(q => out.push([0, q[1] + 1, 'wdh']));
-    else if (wdhEff(f) >= bis && halten) block.forEach((q, k) => out.push([w, k ? clamp(f[1] + 1 - k * abfall, q[1], q[1] + 1) : f[1] + 1, halten]));
+    const neu = (q, nw) => wdhBei(rm1(w + bw, wdhEff(q), kurve), nw + bw, kurve);
+    const mit = (nw, grund, frei) => block.forEach((q, k) => out.push([nw, kb ? clamp(von - (f[1] - q[1]), 1, bis) : clamp(neu(q, nw), k || frei ? 1 : von, bis), grund]));
+    const bleibt = (ziel, grund) => block.forEach((q, k) => out.push([w, k ? clamp(ziel - k * abfall, q[1], q[1] + 1) : ziel, grund]));
+    if (!w && !kb && !bw) block.forEach(q => out.push([0, q[1] + 1, 'wdh']));
+    else if (wdhEff(f) >= bis && halten) bleibt(f[1] + 1, halten);
+    else if (wdhEff(f) >= bis && !kb && neu(f, mehr) < von - GROSS) { if (wdhEff(f) >= bis + 8) mit(mehr, 'oben', true); else bleibt(Math.max(f[1] + 1, wdhEff(f)), 'gross'); }
     else if (wdhEff(f) >= bis) mit(mehr, 'oben');
-    else if (unter(f) && alt && alt[0] === w && unter(alt) && (weniger > 0 || kb && weniger >= 0)) mit(weniger, 'runter');
+    else if (unter(f) && alt && alt[0] === w && unter(alt) && (weniger > 0 || (kb || bw) && weniger >= 0)) mit(weniger, 'runter');
     else {
       const z0 = Math.min(bis, Math.max(f[1] + 1, wdhEff(f)));
       block.forEach((q, k) => { const n = q[1], z = k ? Math.min(bis, Math.max(clamp(z0 - k * abfall, n, n + 1), wdhEff(q))) : z0;
@@ -5296,12 +5325,12 @@ function vorgabe(sets, von, bis, step, kb, davor, abfall, kurve, halten) {
 const pauseTage = (hist, t) => { const l = hist[hist.length - 1]; return l ? Math.round((parseKey(t) - parseKey(l.d)) / 864e5) : 0; };
 /* Die Pausen-Regel greift nur einmal: Lag schon vor der letzten Einheit eine Pause von 14 Tagen, war die letzte der leichtere Wiedereinstieg, und es geht normal weiter (sonst 60 → 52,5 → 45 … bei Übungen, die nur alle zwei Wochen dran sind). */
 const pauseNeu = (hist, t) => pauseTage(hist, t) >= 14 && !(hist.length > 1 && pauseTage(hist.slice(0, -1), hist[hist.length - 1].d) >= 14);
-function pauseSaetze(sets, tage, von, step) {
-  const f = tage >= 28 ? 0.8 : 0.9, r2 = x => Math.round(x * 100) / 100;
+function pauseSaetze(sets, tage, von, step, bw) {   // bw (G1): Körpergewicht, das mitbewegt wird; 10 bzw. 20 % gelten dann der ganzen Last (Dips +20 bei 90 kg: 11 kg → +7,5), das Zusatzgewicht geht bis 0
+  const f = tage >= 28 ? 0.8 : 0.9, r2 = x => Math.round(x * 100) / 100; bw = bw > 0 ? bw : 0;
   return sets.map(q => {
-    const w = q[0], n = q[1], ab = w * (1 - f), k = w > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
-    if (w > 0 && nw > 0 && k * step <= 2 * ab + 1e-9) return [nw, tage >= 28 ? von : n, 'pause:' + tage];
-    return [w, tage >= 28 || w > 0 ? Math.max(1, Math.floor(n * f + 1e-9)) : n, 'pause:' + tage];
+    const w = q[0], n = q[1], g = w + bw, ab = g * (1 - f), k = g > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
+    if (g > 0 && (bw ? nw >= 0 : nw > 0) && k * step <= 2 * ab + 1e-9) return [nw, tage >= 28 ? von : n, 'pause:' + tage];
+    return [w, tage >= 28 || g > 0 ? Math.max(1, Math.floor(n * f + 1e-9)) : n, 'pause:' + tage];
   });
 }
 /* Tagesform (P5, Schalter in Einstellungen → Gym, fehlt = aus): Nur mit Erholung aus Health (erTag; im ?gym-Modus und ohne Uhr gibt es keine, dann wirkt nichts).
@@ -5413,7 +5442,7 @@ function exTempo(hist, t = todayKey()) {
 /* Kraft je kg (v242, sein Wort 9.12.: „gutes System für Fortschritt bzw. Kraft-zu-Gewicht-Index“; gemerkt seit 5.12.: „zeigt in einer Diät, dass Kraft halten relativ ein Plus ist“):
    je Übung Stand (exStand, 30 Tage) geteilt durch das Körpergewicht im selben Fenster (kgFenster: Schnitt der Wiegungen), verglichen zwischen zwei Tagen.
    Gesamt = Schnitt über die Übungen mit Gewicht, die an beiden Tagen einen Stand haben (wie die Verbesserung: Prozente, nie kg über Übungen). Übungen mit dem eigenen Körper
-   (bw) zählen nicht: In ihnen steckt das Körpergewicht schon (fest 90 kg). Dazu Kraft allein (dieselben Übungen) und Gewicht, damit klar ist, woher es kommt. */
+   (bw) zählen nicht: In ihnen steckt das Körpergewicht schon (seit G1 das des Tages, exBw). Dazu Kraft allein (dieselben Übungen) und Gewicht, damit klar ist, woher es kommt. */
 function kgFenster(t) { const von = keyOf(addDays(parseKey(t), -29)), a = Object.keys(W.entries).filter(d => d >= von && d <= t && W.entries[d] != null).map(d => W.entries[d]); return a.length ? schnitt(a) : null; }
 function kraftJeKg(t1, t0) {
   if (!istAn('kraft') || !istAn('gewicht')) return null;
@@ -5474,9 +5503,11 @@ const jahrMonat = y => { const m = y < +todayKey().slice(0, 4) ? y + '-12' : ymO
 const rmMax = (hist, pre = '') => { let b = 0; const nd = hist.some(x => !istDl(x)); hist.forEach(x => { if (x.d.slice(0, pre.length) === pre && (!nd || !istDl(x))) x.sets.forEach(s => { if (s[0] + (x.bw || 0) > 0) b = Math.max(b, e1(s[0] + (x.bw || 0), s[1])); }); }); return b; };
 const maxText = v => v ? rmL() + ' max ' + rmText(v) + ' kg · ' : '';
 /* Einheitswert gegen die Einheit davor in Prozent (v205, sein Wort: „warum steht + kg? will da Prozent Verbesserung“; bis v204 „+0,4 kg ↑“). Ohne Gewicht die Wdh, ebenfalls in Prozent. */
+/* G1: Der Vergleich mit dem letzten Mal (dieses Prozent, die Farbe am Satz, „n Sätze besser“) rechnet beide Einheiten mit dem Körpergewicht der neueren: gleiche Wiederholungen
+   mit gleichem Zusatzgewicht sind „gleich“, auch wenn die Waage sich bewegt hat. Werte über die Zeit (1RM, Kraft, Stand, Kurve) rechnen jede Einheit mit dem Gewicht ihres Tages. */
 function einDelta(a, b) {
   if (!b) return { t: 'Erste Einheit', c: '' };
-  const x = einWert(a), y = einWert(b);
+  const x = einWert(a), y = einWert(a.bw === b.bw ? b : { sets: b.sets, bw: a.bw, di: b.di });
   return x && y && x.w === y.w && y.v > 0 ? pDelta(x.v / y.v - 1) : null;
 }
 /* Sätze, die besser waren als derselbe Satz beim letzten Mal dieser Übung: mehr Gewicht, oder bei gleichem Gewicht mehr Wiederholungen. n = besser, von = Sätze mit Vergleich.
@@ -5497,9 +5528,9 @@ function setsBesser(a, b) {
    Bis v186 der stärkste Satz allein (+ oder − in Prozent): Ein besserer zweiter Satz zählte nicht. */
 /* Ein Satz gegen denselben Satz der Einheit davor (v200, sein Wunsch 3.12.: „nach jedem Satz direkt sehen, ob besser, in Prozent zum letzten Mal“; seit v202 zeigt die Oberfläche davon nur die Farbe am 1RM, sein Wort: „sieht unsauber aus“):
    Regeln wie satzVerh: gleiche Nummer, kein Dropsatz (di heute, l.di davor), nicht mit gegen ohne Gewicht; das Prozent ist am 1RM und am 10RM dasselbe. null ohne Vergleich. */
-function satzP(q, j, di, l) {
+function satzP(q, j, di, l, bw) {   // bw (G1): Körpergewicht der Einheit von q; beide Sätze rechnen damit, wie in satzVerh und setsBesser
   const v = l && l.sets[j];
-  const bw = l && l.bw || 0;
+  if (bw == null) bw = l && l.bw || 0;
   if (!v || !q[1] || j === di || j === l.di || (q[0] + bw > 0) !== (v[0] + bw > 0)) return null;
   const alt = satzWert(v, bw); return alt > 0 ? satzWert(q, bw) / alt - 1 : null;
 }
@@ -6627,7 +6658,7 @@ const rekJ = (sets, bw) => { const q = kScore(sets, bw); return sets.findIndex(s
    Mit Zusatzgewicht an anderen Tagen bleibt sie überall, damit die Karten untereinander gleich gebaut sind. Ohne Angabe zählt nur diese Einheit. */
 const nieKg = full => !full.some(x => x.sets.some(s => s[0]));
 const setsTable = (sets, bw, vor, di, rj, ohneKg) => { const okg = ohneKg === undefined ? !sets.some(s => s[0]) : ohneKg; return '<div class="lt' + (okg ? ' okg' : '') + '"><div class="lt-h"><span>#</span>' + (okg ? '' : '<span>kg</span>') + '<span>Wdh</span><span>' + (sets.some(s => s[0] + (bw || 0) > 0) ? rmL() : '') + '</span></div>' +
-  sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span>' + (okg ? '' : '<span>' + (s[0] ? kgn(s[0]) : '–') + '</span>') + '<span>' + s[1] + '</span><span class="rm' + (j === rj ? ' rek' : vor ? satzK(satzP(s, j, di, vor)) : '') + '">' + rmText(e1(s[0] + (bw || 0), s[1])) + (j === rj ? POKAL : '') + '</span></div>').join('') + '</div>'; };
+  sets.map((s, j) => '<div class="lt-r"><span class="n">' + (j + 1) + '</span>' + (okg ? '' : '<span>' + (s[0] ? kgn(s[0]) : '–') + '</span>') + '<span>' + s[1] + '</span><span class="rm' + (j === rj ? ' rek' : vor ? satzK(satzP(s, j, di, vor, bw || 0)) : '') + '">' + rmText(e1(s[0] + (bw || 0), s[1])) + (j === rj ? POKAL : '') + '</span></div>').join('') + '</div>'; };
 const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : ''; return dRow(d) + (pn ? ' · ' + esc(pn) : ''); };
 /* Einheiten von neu nach alt, jede als Karte mit der Veränderung zur Einheit davor */
 /* v193 vorne Prozent; seit v202 (seine Vorgabe 3.12.) der Einheitswert gegen die Einheit davor in kg („+0,4 kg ↑“, bei der ersten „Erste Einheit“), klein dahinter weiter die Sätze */
@@ -6748,7 +6779,9 @@ function paintUB() {
   $('#ub-wdh').innerHTML = ubChips([[0, 'Standard']].concat(wl.sort((a, b) => a - b).map(c => [c, wdhT(c)])), ub.wdh, 'wdh');
   const sl = SCHRITTE.slice(); if (ub.st && sl.indexOf(ub.st) < 0) sl.push(ub.st);
   $('#ub-st').innerHTML = ubChips([[0, 'Automatisch']].concat(sl.sort((a, b) => a - b).map(v => [v, kgn(v)])), ub.st, 'st');
-  $('#ub-mehr').innerHTML = '<li><button type="button" class="two sch" role="switch" aria-checked="' + ub.bw + '" data-ub="bw"><span class="l"><span>Körpergewicht zählt mit</span></span><span class="sw" aria-hidden="true"></span></button></li>' +
+  $('#ub-mehr').innerHTML = '<li><button type="button" class="two sch" role="switch" aria-checked="' + ub.bw + '" data-ub="bw"><span class="l"><span>Körpergewicht zählt mit</span>' +
+    /* G1: woher die Zahl kommt (Schnitt aus dem Bereich Gewicht, bei Liegestützen und Ähnlichem ein Teil davon); ohne Wiegung der Hinweis, dass nur das Zusatzgewicht zählt */
+    (ub.bw ? '<small>' + (bwAm(todayKey()) ? 'Schnitt deiner Wiegungen' + (ub.k && ub.k.ka ? ', davon ' + ub.k.ka + ' %' : '') : 'Ohne Wiegung zählt nur das Zusatzgewicht') + '</small>' : '') + '</span><span class="sw" aria-hidden="true"></span></button></li>' +
     '<li><button type="button" class="two es-wert" data-ub="kat" aria-haspopup="dialog"><span class="l"><span>Katalog</span></span><b class="dim txt"><span>' + (ub.k ? esc(ub.k.n) : 'Keiner') + '</span>' + CHEV(1) + '</b></button></li>';
 }
 ubdlg.addEventListener('click', e => {
@@ -6826,8 +6859,8 @@ const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke
 function liveSets(id, count, dr, tf, dl) {
   const alle = kHist(id), hist = ohneDlOder(alle), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), pt = last ? pauseTage(alle, tk) : 0;
   /* ohne Verlauf (P3): das Startgewicht aus einer verwandten Übung, wo es verantwortbar ist (startLast), sonst leere Sätze wie bisher; Grund „start:“ mit der Kennung des Bezugs */
-  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? last.sets : E.pl !== 0 && pauseNeu(alle, tk) ? pauseSaetze(last.sets, pt, exVon(id), st) : dl ? dlSaetze(last.sets, dl, exBis(id), st)
-    : vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist), tf === false ? '' : tfNiedrig(tk));
+  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? last.sets : E.pl !== 0 && pauseNeu(alle, tk) ? pauseSaetze(last.sets, pt, exVon(id), st, exBw(id, tk)) : dl ? dlSaetze(last.sets, dl, exBis(id), st, exBw(id, tk))
+    : vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist), tf === false ? '' : tfNiedrig(tk), exBw(id, tk));
   for (let j = 0; j < count; j++) {
     let b = base[j] || base[base.length - 1];
     /* Dropsatz: richtet sich nach dem Satz davor und nach dem Dropsatz vom letzten Mal (dropEmp), nie nach dem Bereich der Wiederholungen */
@@ -6879,14 +6912,16 @@ function lGruppe(i) {
      Satz 2 dann 8 minus Ermüdung). Spätere Sätze dürfen unter dem Bereich liegen, sie lösen das nicht aus.
    - Zwei oder mehr über dem oberen Ende: ein Schritt mehr Gewicht (40 kg × 14: 1RM 58,67 → 42,5 kg: 11,4 − 1 = 10 → 42,5 kg × 10).
    - Hinter der Empfehlung: die Erwartung, höchstens die bisherige Empfehlung. Sonst bleibt die Empfehlung oder steigt auf die Erwartung, höchstens das obere Ende.
-   Übungen mit Körpergewicht (kb, seit v195 ohne Körpergewicht gerechnet) wie in vorgabe(): auch ohne Zusatzgewicht ein Schritt mehr; wechselt das Gewicht, das untere Ende minus Ermüdung (weniger: ein Schritt).
+   Übungen mit Körpergewicht ohne Wiegung (kb; mit Wiegung rechnet seit G1 die ganze Last wie bei jeder Übung) wie in vorgabe(): auch ohne Zusatzgewicht ein Schritt mehr; wechselt das Gewicht, das untere Ende minus Ermüdung (weniger: ein Schritt).
    Einen Satz, an dem er die Wiederholungen selbst geändert hat, lässt die App stehen; die Zeile „Empfehlung“ zeigt trotzdem, was sie raten würde. */
 function lAnpassen(it, j) {
   if (Lw.dl) return;   // P6: In der leichten Woche bleiben die Zahlen; nachlegen hieße wieder an die Grenze gehen
   const sj = it.sets[j], a = lNum(sj); if (!a[1]) return;
-  const von = exVon(it.id), bis = exBis(it.id), bw = 0 /* die Empfehlung rechnet ohne Körpergewicht (v195), auch seit exBw wieder eines liefert (v214) */, kb = !!(K.ex[it.id] && K.ex[it.id].bw), hist = lHist(it.id), last = hist[hist.length - 1], st = exStep(hist, it.id), ab = exAbfall(hist), ku = exKurve(hist), fuehrt = !it.sets.slice(0, j).some(q => q.w === it.sets[j].w);
+  const von = exVon(it.id), bis = exBis(it.id), bw = exBw(it.id, Lw.date) /* G1: mit Wiegung die ganze Last (v195 bis v302 ohne Körpergewicht) */, kb = !!(K.ex[it.id] && K.ex[it.id].bw) && !bw /* nur noch ohne Wiegung der alte Weg */, hist = lHist(it.id), last = hist[hist.length - 1], st = exStep(hist, it.id), ab = exAbfall(hist), ku = exKurve(hist), fuehrt = !it.sets.slice(0, j).some(q => q.w === it.sets[j].w);
   /* ae = geschafft, dazu die Reserve ab der zweiten (wdhEff): 10 mit 3 in Reserve zählt wie 12 */
   const res = sj.x || 0, ae = wdhEff([a[0], a[1], res]), plan = sj.er != null && sj.ew === sj.w ? +sj.er : 0, rm = rm1(a[0] + bw, ae, ku), ohne = !a[0] && !bw && !kb;
+  /* Großer Schritt (G1, wie in vorgabe): mehr Gewicht mitten im Training nur, wenn einem frischen Satz damit höchstens zwei Wdh zum unteren Ende fehlen, oder ab acht über dem oberen Ende */
+  const mehrOk = kb || ae >= bis + 8 || wdhBei(rm, Math.round((a[0] + st) * 100) / 100 + bw, ku) >= von - GROSS;
   it.sets.forEach((s, k) => {
     if (k <= j || s.done) return;
     const drop = it.dr && k === it.sets.length - 1 && a[0] > 0 && (s.w === sj.w || s.w === '' || (s.w === s.ew && String(s.eg || '').indexOf('Dropsatz') === 0));
@@ -6906,8 +6941,8 @@ function lAnpassen(it, j) {
       if (kb) { const nw = Math.round((a[0] - st) * 100) / 100; if (nw >= 0) { w = nw; r = von; } }
       else for (let m = 1; m <= 12; m++) { const nw = Math.round((a[0] - m * st) * 100) / 100; if (nw < 0 || nw + bw <= 0) break; w = nw; r = wdhBei(rm, nw + bw, ku); if (r >= von) break; }
       r = w === a[0] ? r : clamp(r - d, 1, bis); g = w === a[0] ? g : 'weniger Gewicht, zurück in ' + von + '–' + bis;
-    } else if (ae >= bis + 2) { w = Math.round((a[0] + st) * 100) / 100; r = clamp((kb ? von : wdhBei(rm, w + bw, ku)) - d, 1, bis); g = 'mehr Gewicht, ' + (a[1] >= bis + 2 ? 'du lagst über ' + bis : 'du hattest Reserve'); }
-    else { r = plan && ae < plan ? Math.max(1, Math.min(pk || erw, erw)) : Math.min(bis, Math.max(pk, erw, 1)); if (res > 1 && r > pk) g = 'mehr, du hattest Reserve'; }
+    } else if (ae >= bis + 2 && mehrOk) { w = Math.round((a[0] + st) * 100) / 100; r = clamp((kb ? von : wdhBei(rm, w + bw, ku)) - d, 1, bis); g = 'mehr Gewicht, ' + (a[1] >= bis + 2 ? 'du lagst über ' + bis : 'du hattest Reserve'); }
+    else { r = plan && ae < plan ? Math.max(1, Math.min(pk || erw, erw)) : Math.min(Math.max(bis, pk), Math.max(pk, erw, 1)); if (res > 1 && r > pk) g = 'mehr, du hattest Reserve'; }   // G1: eine Vorgabe über dem oberen Ende (großer Schritt) bleibt stehen
     const ws = w ? kgn(w) : '', rs = String(r);
     if (ws === s.ew && rs === s.er) return;                      // nichts Neues: Der Grund vom Anfang bleibt stehen
     s.ew = ws; s.er = rs; s.eg = g;
@@ -7082,7 +7117,7 @@ function paintL() {
     return !s.done || !l || !q[1] || Lw.dl ? ['', ''] : q[0] > l[0] ? [m((Math.round((q[0] - l[0]) * 100) / 100).toLocaleString('de-DE')), ''] : q[0] === l[0] && q[1] > l[1] ? ['', m(q[1] - l[1])] : ['', '']; };
   /* Spalte 1RM: das geschätzte Maximum des Satzes; grün am Satz, der heute der Rekord ist */
   /* nach dem Abhaken: 1RM grün oder rot gegen denselben Satz beim letzten Mal (v200, seit v202 nur Farbe), Rekord golden mit Pokal (v203) */
-  const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done && !Lw.dl ? satzK(satzP(q, j, diL, last)) : '') + '">' + rmText(e1(q[0] + bwL, q[1])) + (rek && rek.j === j ? POKAL : '') + '</span>'; };
+  const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done && !Lw.dl ? satzK(satzP(q, j, diL, last, bwL)) : '') + '">' + rmText(e1(q[0] + bwL, q[1])) + (rek && rek.j === j ? POKAL : '') + '</span>'; };
   const pv = (s, j, f, was) => '<button type="button" class="pv" id="l-' + f + '" data-la="num" data-f="' + f + '" data-s="' + j + '" aria-label="' + esc(name) + ', Satz ' + (j + 1) + ', ' + was + ' ändern">' + val(s[f]) + '</button>';
   let h = '<div class="lx"><div class="lx-k"><div class="lx-n"><h3><span>' + esc(name) + '</span></h3>' +
     '<button type="button" class="lx-m" data-la="menu" aria-expanded="' + lMenu + '" aria-label="Sätze und Übung ändern">' + DOTS + '</button>' +
@@ -7295,7 +7330,7 @@ function openR(d) {
   const rows = day.map(x => {
     const h = dl ? [] : ohneDl(kHist(x.id)).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id)) }, b = setsBesser(cur, h[h.length - 1]), r = !!recOf(x.sets, h, exBw(x.id, d)), dp = dl ? null : einDelta(cur, h[h.length - 1]), ew = einWert(cur) || { v: 0, w: false };
     bes += b.n; von += b.von; if (r) rec++;
-    { const y = h.length ? einWert(h[h.length - 1]) : null; if (y && ew.v > 0 && y.w === ew.w && y.v > 0) vs.push(ew.v / y.v - 1); }
+    { const y = h.length ? einWert({ sets: h[h.length - 1].sets, bw: cur.bw, di: h[h.length - 1].di }) : null; if (y && ew.v > 0 && y.w === ew.w && y.v > 0) vs.push(ew.v / y.v - 1); }   // G1: gegen letztes Mal bei gleichem Körpergewicht (wie einDelta)
     /* v202: links unter den Sätzen der Einheitswert, rechts der Vergleich mit dem letzten Mal in kg („Erste Einheit“ ohne Vergleich), darunter der Pokal (v203: Rekord als Zeichen ohne Wort) */
     return '<li><button type="button" class="two" data-rs="' + esc(x.id) + '" aria-label="Verlauf von ' + esc(K.ex[x.id].n) + ' öffnen"><span class="l"><span>' + esc(K.ex[x.id].n) + '</span><small>' + setsText(x.sets) + ' · ' + (ew.w ? 'Ø ' + rmL() + ' ' + rmText(ew.v) + ' kg' : 'Ø ' + kg(ew.v) + ' Wdh') + '</small></span>' +
       (dp || b.n || r ? '<span class="r">' + (dp ? '<b class="' + dp.c + '">' + dp.t + '</b>' : '') + (b.n || r ? '<small class="up">' + (b.n ? b.n + ' besser' : '') + (r ? POKAL : '') + '</small>' : '') + '</span>' : '') + '</button></li>';
@@ -7472,6 +7507,7 @@ function warumSatz(it, j, hist) {
   let i = Math.min(j, ls.length - 1); while (i > 0 && ls[i - 1][0] === ls[i][0]) i--;   // führender Satz des Blocks vom letzten Mal (vorgabe rechnet je Block)
   const f = ls[i], d = f ? Math.round(Math.abs(w - f[0]) * 100) / 100 : 0;
   if (k === 'oben') return f ? 'Letztes Mal oben im Bereich (' + wdhN(f[1]) + res(f) + '): +' + kgn(d) + ' kg' : 'Oben im Bereich angekommen: mehr Gewicht';
+  if (k === 'gross') return '+' + schrittText(exStep(hist, it.id)) + ' wäre noch zu viel: erst ' + wdhN(r);
   if (k === 'runter') return 'Zweimal in Folge unter ' + wdhN(von) + (d ? ': −' + kgn(d) + ' kg' : ': weniger Gewicht');
   if (k === 'wdh') return l ? 'Letztes Mal ' + wdhN(l[1]) + (l[2] >= 2 ? ' mit ' + l[2] + ' in Reserve' : '') + ', heute ' + r : 'Eine Wdh mehr als letztes Mal';
   if (k === 'gleich') { const ab = exAbfall(hist); return ab ? 'Wie letztes Mal: Von Satz zu Satz lässt du meist ' + wdhN(ab) + ' nach' : 'Wie letztes Mal'; }
@@ -7565,12 +7601,12 @@ const dlArt = () => E.dla === 'g' || E.dla === 'b' ? E.dla : 's';
 const dlZahl = (n, art) => art === 'g' ? n : Math.max(1, Math.round(n * 0.5));
 const dlTage = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
 /* Werte einer Übung in der leichten Woche aus den Sätzen der letzten normalen Einheit, je Satz [Gewicht, Wdh, Grund] (Beispiel in tests/entlastung.js) */
-function dlSaetze(sets, art, bis, step) {
-  const f = sets[0], r2 = x => Math.round(x * 100) / 100, lead = wdhEff(f) - 4, ruhig4 = q => Math.max(1, Math.min(q[1], lead));
+function dlSaetze(sets, art, bis, step, bw) {   // bw (G1) wie in pauseSaetze: 10 % der ganzen Last
+  const f = sets[0], r2 = x => Math.round(x * 100) / 100, lead = wdhEff(f) - 4, ruhig4 = q => Math.max(1, Math.min(q[1], lead)); bw = bw > 0 ? bw : 0;
   return sets.map(q => {
     if (art === 's') return [f[0], ruhig4(q), 'dl:s'];
-    const w = q[0], ab = w * 0.1, k = w > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
-    if (w > 0 && nw > 0 && k * step <= 2 * ab + 1e-9) return [nw, Math.min(q[1], bis), 'dl:' + art];
+    const w = q[0], g = w + bw, ab = g * 0.1, k = g > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
+    if (g > 0 && (bw ? nw >= 0 : nw > 0) && k * step <= 2 * ab + 1e-9) return [nw, Math.min(q[1], bis), 'dl:' + art];
     return [w, Math.max(1, Math.min(q[1], wdhEff(q) - 4)), 'dl:' + art];   // ohne Gewicht oder Schritt zu groß (5 kg, Schritt 2,5): Gewicht bleibt, Wdh wie bei „weniger Sätze“
   });
 }
