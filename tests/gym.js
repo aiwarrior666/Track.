@@ -447,8 +447,7 @@ lauf(async () => {
   P.ok('Training starten öffnet das Vollbild: ganzer Bildschirm ohne Rundung, deckend in der Farbe der Blätter (v277), dahinter dieselbe Farbe', (await voll()) === 'true 0 0 390 844 rgb(23, 23, 26) 0 false # rgb(23, 23, 26) false', await voll());
   const unten = await f.evaluate(() => Math.round(document.querySelector('#l-del').getBoundingClientRect().bottom));
   P.ok('„Beenden“ und „Verwerfen“ stehen unten am Bildschirm', unten > 844 - 40 && unten <= 844 && await f.isVisible('#l-save'), String(unten));
-  const feldLW = await f.evaluate(() => { const c = getComputedStyle(document.querySelector('#l-w')); return getComputedStyle(document.body).backgroundColor + ' ' + c.backgroundColor + ' ' + /inset/.test(c.boxShadow); });
-  P.ok('die Seite dahinter bleibt Graphit; Felder im Vollbild ohne Fläche, nur mit der Glas-Linie (seit dem Glas; v101 bis v302 Weiß mit 12 % Deckkraft)', feldLW === 'rgb(10, 10, 11) rgba(0, 0, 0, 0) true', feldLW);
+  P.ok('die Seite dahinter bleibt Graphit; Flächen im Vollbild durchscheinend (Weiß mit 12 % Deckkraft im Blatt)', (await f.evaluate(() => getComputedStyle(document.body).backgroundColor + ' ' + getComputedStyle(document.querySelector('#l-w')).backgroundColor)) === 'rgb(10, 10, 11) rgba(255, 255, 255, 0.12)');
   const saetzeF = () => f.$$eval('#l-items .lx > .lt > .lt-r', l => l.length);
   P.ok('ohne Tipp auf „…“: unter dem Namen und unter den Sätzen nichts (v209)', !(await f.$('#l-items [data-la="addset"], #l-items [data-la="schritt"], #l-items [data-la="ziel"], #l-items .lx-pm')) && (await saetzeF()) === 3);
   await f.click('#l-items [data-la="menu"]');

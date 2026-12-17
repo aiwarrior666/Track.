@@ -7,56 +7,13 @@
    Die Fläche ist durchsichtig: das Pixel in der Kapsel ist genau so wie eins daneben.
    Gegenfall: eine nicht gewählte Kapsel behält Fläche und Kante, Lage und Größe aller Kapseln bleiben, die Tippfläche bleibt. */
 const { oeffnen, bereich, pruefer, lauf, blaetterZu, einstSeite } = require('./lib');
+const { BILD, profil, gegenBild, hell3 } = require('./ring');
 
-const BILD = { oben: [48, 117, 75, 59], unten: [45, 109, 71, 57], seite: 50, dunkel: 14 };
 const daten = () => ({ S: { routines: [], running: null }, LY: {}, E: { kz: ['kraft', 'tempo'] }, K: {
   ex: { a: { n: 'Kniebeuge' }, b: { n: 'Bankdrücken' }, c: { n: 'Klimmzüge' } }, live: null, log: {}, meta: {},
   plans: { p: { n: 'Ganzkörper', o: 1, items: [{ id: 'a', sets: 2 }, { id: 'b', sets: 2 }, { id: 'c', sets: 1 }] } } } });
 const gym = async p => { await bereich(p, 'training'); await p.waitForTimeout(150); if (await p.$('#v-training .subtabs [data-v="kraft"]')) { await p.click('#v-training .subtabs [data-v="kraft"]'); await p.waitForTimeout(100); } };
 const start = async p => { await gym(p); await blaetterZu(p); await p.click('#v-training [data-k="start"]'); await p.waitForTimeout(400); };
-
-/* Fotografiert die Kapsel mit 6 px Rand und liest eine Spalte (kurz hinter der linken Rundung, dort steht oben und unten kein Text) und die Zeile in halber Höhe. */
-async function profil(o, hp, sel, s) {
-  const p = o.page;
-  const b = await p.evaluate(q => { const e = document.querySelector(q); e.scrollIntoView({ block: 'center', inline: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, sel);
-  await p.waitForTimeout(250);
-  const r = await p.evaluate(q => { const x = document.querySelector(q).getBoundingClientRect(); return { x: x.x, y: x.y, w: x.width, h: x.height }; }, sel);
-  const clip = { x: Math.round(r.x) - 6, y: Math.round(r.y) - 6, width: Math.round(r.w) + 12, height: Math.round(r.h) + 12 };
-  const buf = await p.screenshot({ clip });
-  const xs = Math.round((6 + r.h / 2 + 1) * s), ys = Math.round((6 + r.h / 2) * s);
-  return hp.evaluate(async ({ b64, xs, ys }) => {
-    const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
-    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-    const d = x.getImageData(0, 0, c.width, c.height).data, at = (px, py) => { const i = (py * c.width + px) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-    return { sp: Array.from({ length: c.height }, (_, y) => at(xs, y)), ze: Array.from({ length: c.width }, (_, k) => at(k, ys)) };
-  }, { b64: buf.toString('base64'), xs, ys });
-}
-const hell3 = v => v[0] + v[1] + v[2];
-/* Prüft ein Profil gegen sein Bild. dunkel = dunkles Aussehen (Linie weiß), sonst Linie in der Tinte. Gibt '' oder den ersten Unterschied zurück. */
-function gegenBild(pr, s, dunkel, tol) {
-  const L = dunkel ? [255, 255, 255] : [11, 18, 32], G = dunkel ? [0, 0, 0] : [255, 255, 255], T = tol || 3;
-  // Grund je Stelle (seit dem Glas tragen Karten einen Verlauf): 4 px über, 4 px unter und in halber Höhe 4 px links neben der Kapsel
-  const sp = pr.sp, ze = pr.ze, g = sp[2 * s], gu = sp[sp.length - 1 - 2 * s], gm = ze[2 * s];
-  const soll = (bild, ziel, gr) => (gr || g).map((v, i) => v + (bild - 25) / 230 * ((ziel || L)[i] - v));
-  const nah = (ist, s2, t) => ist.every((v, i) => Math.abs(v - s2[i]) <= (t || T));
-  const txt = (was, ist, s2, gr) => was + ': ' + ist.join(',') + ' statt ' + s2.map(v => Math.round(v)).join(',') + ' (Grund ' + (gr || g).join(',') + ')';
-  // die Linie: das Pixel mit dem größten Abstand zum Grund im Bereich der oberen und der unteren Kante
-  const weit = (arr, von, bis, gr) => { let k = von; for (let i = von; i < bis; i++) if (Math.abs(hell3(arr[i]) - hell3(gr)) > Math.abs(hell3(arr[k]) - hell3(gr))) k = i; return k; };
-  const o = weit(sp, 3 * s, 9 * s, g), u = weit(sp, sp.length - 9 * s, sp.length - 3 * s, gu), l = weit(ze, 3 * s, 9 * s - 1, gm);
-  const fehler = [];
-  [[o - 1, BILD.oben[0], 'oben außen', g], [o, BILD.oben[1], 'oben Linie', g], [o + 1, BILD.oben[2], 'oben 2. Pixel', g], [o + 2, BILD.oben[3], 'oben 3. Pixel', g],
-   [u + 1, BILD.unten[0], 'unten außen', gu], [u, BILD.unten[1], 'unten Linie', gu], [u - 1, BILD.unten[2], 'unten 2. Pixel', gu], [u - 2, BILD.unten[3], 'unten 3. Pixel', gu]]
-    .forEach(([i, bild, was, gr]) => { if (!nah(sp[i], soll(bild, null, gr))) fehler.push(txt(was, sp[i], soll(bild, null, gr), gr)); });
-  if (!nah(sp[o - 2], g, 1)) fehler.push(txt('zwei Pixel über der Linie', sp[o - 2], g));
-  if (!nah(sp[u + 2], gu, 1)) fehler.push(txt('zwei Pixel unter der Linie', sp[u + 2], gu, gu));
-  // Seite: Linie leise, dahinter sofort der Grund, zwei Pixel davor das dunkle Pixel
-  if (!nah(ze[l], soll(BILD.seite, null, gm), 5)) fehler.push(txt('Seite Linie', ze[l], soll(BILD.seite, null, gm), gm));
-  const dk = gm.map((v, i) => v + .44 * (G[i] - v));
-  if (!nah(ze[l - 2], dk, 4)) fehler.push(txt('Seite außen', ze[l - 2], dk, gm));
-  // Fläche: 5 px hinter der linken Kante in halber Höhe (vor dem Text), genau der Grund
-  if (!nah(ze[l + 5 * s], gm, 1)) fehler.push(txt('Fläche', ze[l + 5 * s], gm, gm));
-  return fehler.join(' · ');
-}
 
 lauf(async () => {
   const P = pruefer('Auswahl: Linie wie Glas'), fehler = [];
@@ -76,7 +33,7 @@ lauf(async () => {
         return { farbe: c.color, tinte: getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(), grund: c.backgroundColor, ring: v.content, zeiger: v.pointerEvents,
           nGrund: cn.backgroundColor, nBild: cn.backgroundImage, nRing: getComputedStyle(n, '::before').content, nKante: cn.boxShadow !== 'none' }; }, SEL);
       P.ok('Schrift in der Tinte, keine Fläche, der Ring fängt keine Tipps', st.farbe === 'rgb(245, 245, 247)' && st.tinte.toUpperCase() === '#F5F5F7' && st.grund === 'rgba(0, 0, 0, 0)' && st.ring !== 'none' && st.zeiger === 'none', JSON.stringify(st));
-      P.ok('Gegenfall: nicht gewählter Reiter ohne Ring, mit der Linie jedes Knopfs (seit dem Glas ohne Fläche)', st.nGrund === 'rgba(0, 0, 0, 0)' && st.nBild === 'none' && st.nRing === 'none' && st.nKante, JSON.stringify(st));
+      P.ok('Gegenfall: nicht gewählter Reiter behält Fläche und Kante, ohne Ring', st.nGrund !== 'rgba(0, 0, 0, 0)' && st.nBild === 'none' && st.nRing === 'none' && st.nKante, JSON.stringify(st));
       // Lage: alle Reiter gleich hoch und auf einer Linie, die Zeile schneidet das äußere Pixel nicht ab, nichts rollt quer mit
       const lage = await p.evaluate(() => { const t = document.querySelector('#l-tabs'), r = t.getBoundingClientRect(), k = [...t.querySelectorAll('.lx-tab')].map(e => e.getBoundingClientRect());
         return { oben: k.map(b => Math.round((b.top - r.top) * 100) / 100).join(','), hoch: k.map(b => b.height).join(','), zeile: r.height, doc: document.documentElement.scrollWidth - innerWidth,
@@ -85,7 +42,7 @@ lauf(async () => {
       // wechseln: der neue Reiter trägt die Linie, der alte hat wieder seine Fläche
       await p.click('#l-tabs .lx-tab:nth-child(1)'); await p.waitForTimeout(300);
       const pr2 = await profil(o, hp, SEL, s), alt = await p.evaluate(() => { const e = document.querySelectorAll('#l-tabs .lx-tab')[1]; return getComputedStyle(e).backgroundColor + ' ' + getComputedStyle(e, '::before').content; });
-      P.ok('nach dem Wechsel: neuer Reiter mit Linie, der alte wieder ohne Ring', gegenBild(pr2, s, true) === '' && / none$/.test(alt), gegenBild(pr2, s, true) + ' / ' + alt);
+      P.ok('nach dem Wechsel: neuer Reiter mit Linie, der alte wieder mit Fläche', gegenBild(pr2, s, true) === '' && /^rgba?\((?!0, 0, 0, 0\)).*none$/.test(alt), gegenBild(pr2, s, true) + ' / ' + alt);
     }
     fehler.push(...o.fehler); await o.browser.close();
   }

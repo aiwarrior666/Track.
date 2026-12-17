@@ -85,7 +85,7 @@ lauf(async () => {
     await zu(page);
     /* 6c. v300 (sein Wort 15.12.): Die Erholung steht auf der Schlaf-Seite wieder im eigenen Kasten (v281 bis v299 ohne), mit Abstand zur großen Zahl darunter */
     const ek = await page.evaluate(() => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .n-hero'); if (!e || !h) return null; const c = getComputedStyle(e);
-      return [/inset/.test(c.boxShadow) /* seit v303 ist der Kasten die Linie oben und unten, ohne Fläche */, parseFloat(c.paddingLeft) >= 14, Math.round(h.getBoundingClientRect().top - e.getBoundingClientRect().bottom) >= 12]; });
+      return [c.boxShadow !== 'none' && !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor), parseFloat(c.paddingLeft) >= 14, Math.round(h.getBoundingClientRect().top - e.getBoundingClientRect().bottom) >= 12]; });
     p.ok('Schlaf: Erholung im eigenen Kasten mit Abstand nach unten' + B, !!ek && ek.every(Boolean), JSON.stringify(ek));
     /* 6d. v300: Gym, die Zeile „Zuletzt …“ steht mit Abstand unter dem Startknopf (vorher 6 px) */
     await bereich(page, 'training'); await kurz(page);
