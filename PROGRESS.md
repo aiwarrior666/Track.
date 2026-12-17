@@ -1,9 +1,15 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
+- **Design-Regeln (17.12. abends, sein Wort: „ich will feste Design-Regeln … für jede Art von Elementen … wie Profi-Entwicklerteam mit Designern“; auf dem Zweig, nichts veröffentlicht):**
+  - Neu: `DESIGN.md` (Entwurf 1: Grundsätze, Ebenen, Glas in drei Fällen, Farben mit Bedeutung, fünf Rundungen, elf Schriftstufen, Maße, eine Regel je Art von Teil, Zustände, Bewegung, Abweichungen). Am Bestand gemessen, nicht geschätzt (`tests/werkzeug/design-bestand.js`, `design-mass.js`, `design-muster.js`). Von ihm noch nicht abgenommen: Er hat das Regelblatt als drei Bilder bekommen (`tests/werkzeug/regelblatt.js` erzeugt sie neu).
+  - Neu: `tests/design.js` (in `REIHEN`, 14 Prüfungen: 19 Seiten und Blätter, 390 px dunkel und 320 px hell). Gegenprobe mit verdorbener Kopie wird rot. Bekannte Abweichungen stehen dort als Listen und in `DESIGN.md`, Abschnitt 11.
+  - Behoben (reiner Fehler, sieht gleich aus): „−“ und „+“ der Pause im Menü der Übung waren 40 breit zu tippen, jetzt 44; `pause` 35, `glas` 60, `auswahl` 18 grün.
+  - Offen bei ihm: die Abweichungen ohne Grund angleichen (Schrift auf elf Stufen, Rundung 14 → 16, Chips, Nebenknopf, Abstände, gedrückt/gesperrt). Ändert das Aussehen leicht, darum erst auf sein Wort; sichtbare Stellen als Tafel mit „Heute“ und A, B, C.
+  - Danach: Abstände und Zustände (gedrückt, gesperrt) in `tests/design.js` aufnehmen; Bilanz. beim Veröffentlichen nachziehen.
 - **Einstieg für eine neue Sitzung (Stand 17.12. gegen 16:30; die Sitzung davor hat er gelöscht, ihr Arbeitsordner mit allen Bildern ist weg):**
   - Die ganze Arbeit seit v302 liegt unveröffentlicht auf dem Zweig `claude/magical-edison-kv4tch`; `main` ist v302. Eine neue Sitzung holt zuerst diesen Zweig und arbeitet auf ihm weiter (oder auf einem neuen Zweig, der von ihm abgeht). Nichts nach `main`, keine neue Version, kein Bau der iPhone-App, bis er es sagt („erst veröffentlichen, wenn alles steht“).
-  - Wie er es mag: `BEREICHE.md`, „So mag er es“ (oben in „Vorlieben mit Herleitung“). Plan und Reihenfolge: `PLAN-RELEASE.md`.
+  - Wie er es mag: `BEREICHE.md`, „So mag er es“ (oben in „Vorlieben mit Herleitung“); feste Design-Regeln: `DESIGN.md`. Plan und Reihenfolge: `PLAN-RELEASE.md`.
   - Von seinen drei Worten vom 17.12. ist alles entschieden und gebaut: Schalter A, Verlauf der Übung C, die Figur bleibt, wie sie ist. Offen bei ihm: ob Farbiges im Menü „…“ weich durchschimmern darf (sonst Menüs deckend), sein Urteil am iPhone (Liste „Am iPhone noch zu prüfen“) und die älteren Punkte weiter unten („…“ je Einheit im Plan, Pokale, Tafeln 1–3 der Nacht, sechs Fragen aus dem Morgenbericht).
   - Werkzeuge der Sitzung (Erzeuger des Glas-Blocks, Entwurf der Figur, Varianten und Tafeln): `tests/werkzeug/`, dort `LIESMICH.md`.
   - Private Vorschau zum Antippen (Stand: Schalter A, Verlauf C): Artifact „Track. Vorschau“, bauen mit `node tests/vorschau.js <ziel>/index.html`, dann als neue Fassung desselben Artifacts veröffentlichen (bleibt privat).

@@ -30,7 +30,7 @@ const AUS = (process.argv[2] || '.').replace(/\/?$/, '/'), HELL = process.argv.i
 
   /* Seite Heute */
   await sub('heute');
-  await teil('kopf', 'Titel der Seite', 'header.top .title, header.top h1, header.top', { fest: true, hoch: 70 });
+  await teil('kopf', 'Titel der Seite', 'header.top .title, header.top h1, header.top', { fest: true, hoch: 58 });
   await teil('wochenleiste', 'Wochenleiste', '.wk', { fest: true });
   await teil('karte-heute', 'Karte auf Heute', '#v-heute .ov', { fest: true });
   await teil('leiste', 'Leiste unten', '.tabs-in', { fest: true, pad: 14 });
@@ -39,7 +39,7 @@ const AUS = (process.argv[2] || '.').replace(/\/?$/, '/'), HELL = process.argv.i
   await sub('gewicht');
   await teil('zahl', 'Große Zahl', '#v-gewicht .hero', { pad: 6 });
   await teil('chips', 'Chips', '#v-gewicht .a-range', { pad: 8 });
-  await teil('karte', 'Karte', '#v-gewicht .card', { pad: 8, hoch: 150 });
+  await teil('karte', 'Karte', '#v-gewicht .card', { pad: 8, hoch: 118 });
   await teil('klapp', 'Klappzeile', '#v-gewicht .folds', { pad: 8 });
   await teil('neben', 'Nebenknopf', '#v-gewicht .ghost', { pad: 10 });
   /* Training: Kachel, Schalter, Überschrift, Zeilen */
@@ -59,7 +59,7 @@ const AUS = (process.argv[2] || '.').replace(/\/?$/, '/'), HELL = process.argv.i
   await teil('liste', 'Liste', '#v-routinen .entries', { pad: 8, hoch: 170 });
   /* Blätter */
   await sub('gewicht'); await p.click('#v-gewicht [data-w="add"]').catch(() => 0); await kurz(500);
-  await teil('blatt', 'Blatt', 'dialog[open]', { fest: true, pad: 8, hoch: 330 });
+  await teil('blatt', 'Blatt', 'dialog[open]', { fest: true, pad: 8, hoch: 142 });
   await teil('feld', 'Eingabefeld', 'dialog[open] input:not([type="hidden"])', { fest: true, pad: 10 });
   await teil('kreuz', 'Schließen', 'dialog[open] .x', { fest: true, pad: 12 });
   await zu();
