@@ -42,7 +42,7 @@ const block = `/* ---------- Glas (v303) ----------
 /* 1. Gewähltes */
 ${WAHL.join(',')}{position:relative;background:var(--g-aus);color:var(--ink);box-shadow:var(--g-pix)}
 .seg2 button[aria-pressed="true"]{background:var(--g-aus);box-shadow:var(--g-pix)}
-.wd.now{background:var(--g-aus);box-shadow:var(--g-pix);--gd:calc(28px*${N})}
+.wd.now{background:var(--g-aus);box-shadow:var(--g-pix);--gd:calc(32px*${N})}
 /* 3. Knöpfe am Rand (aufgeklappt behält „…“ seine Fläche) */
 ${KNOPF.join(',')}{background:var(--g-aus);box-shadow:var(--g-pix)}
 .lx-m[aria-expanded="true"]{background:var(--g-aus),var(--fill)}
@@ -53,7 +53,7 @@ ${KNOPF.join(',')}{background:var(--g-aus);box-shadow:var(--g-pix)}
 #bb-bar{background:var(--g-aus),color-mix(in srgb,var(--schild) 84%,transparent);${BLUR};box-shadow:var(--g-pix)}
 /* der Ring */
 ${WAHL.concat(['.seg2 button[aria-pressed="true"]', '.wd.now'], KNOPF, SCHWEB).map(x => x + '::before').join(',')},.tabs-in::after{${LAGE};${BILD}}
-.wd.now::before{border-radius:calc(14px*${N})}
+.wd.now::before{border-radius:calc(16px*${N})}
 .lx-pm::before,.pull-m::before{border-radius:calc(16px*${N})}
 #bb-bar::before{border-radius:calc(22px*${N})}
 .seg2 button[aria-pressed="true"]::before{z-index:-1;box-shadow:none}

@@ -4,15 +4,13 @@
 const { oeffnen, bereich, pruefer, lauf } = require('./lib'); const { beispiel } = require('./daten');
 
 const REGELN = {
-  STUFEN: [11, 12, 13, 13.5, 15, 16, 17, 20, 30, 32, 46],          // Schriftgrößen (Abschnitt 6)
-  STUFEN_ALT: [11.5, 12.5, 14, 14.5, 16.4, 18, 22],                // heute noch da, Vorschlag folgt als Tafel
-  RUND: [0, 16, 22, 24, 32],                                        // feste Rundungen (Abschnitt 5); dazu Kapsel und Kreis
-  RUND_ALT: { 14: ['chk', 'pv', 'wd', 'n', 'zk'], 9: ['ei'] },      // Kästchen mit 14, Termin-Block
+  STUFEN: [10, 11, 12, 13, 14, 15, 16, 17, 20, 24, 30, 46],        // die zwölf Stufen (DESIGN.md 2.3); in der App nur als Variablen --t-…
+  STUFEN_ALT: [],                                                   // bekannte Abweichungen: seit dem Angleichen vom 17.12. keine
+  RUND: [0, 10, 16, 22, 24, 32],                                    // feste Rundungen (DESIGN.md 2.2; 22 = Feld mit mehreren Zeilen); dazu Kapsel und Kreis
+  RUND_ALT: {},
   MILCH: '.tabs-in,.toast,.lx-pm,.pull-m,#bb-bar,.l-resv',         // Milchglas nur an Schwebendem (Abschnitt 3)
 };
 
-/* STRENG=1 (mit ALT=<kopie aus tests/werkzeug/regeln-anwenden.py>): die Regeln nach dem Angleichen, ohne die bekannten Abweichungen und mit der Leiter in ganzen Zahlen */
-if (process.env.STRENG) Object.assign(REGELN, { STUFEN: [10, 11, 12, 13, 14, 15, 16, 17, 20, 24, 30, 46], STUFEN_ALT: [], RUND: [0, 10, 16, 22, 24, 32], RUND_ALT: {} });
 
 /* läuft in der Seite: misst alles Sichtbare im obersten Blatt oder in der Seite */
 const messen = R => {
@@ -94,8 +92,8 @@ lauf(async () => {
     await auf('#v-training .rows.one .row'); await auf('#l-items [data-la="menu"]'); await zu();
     const zeig = (k, n) => [...alle[k]].slice(0, n || 12).join('\n            ') + (alle[k].size > (n || 12) ? '\n            … und ' + (alle[k].size - (n || 12)) + ' weitere' : '');
     P.ok('gemessen wurde wirklich etwas: ' + orte + ' Seiten und Blätter' + B, orte >= 18 && teile > 800, orte + ' Orte, ' + teile + ' Teile');
-    P.ok('Schrift: nur die Stufen aus DESIGN.md oder bekannte Abweichungen' + B, !alle.schrift.size, zeig('schrift'));
-    P.ok('Rundung: nur 16, 22, 24, 32, Kapsel oder Kreis (oder bekannte Abweichungen)' + B, !alle.rund.size, zeig('rund'));
+    P.ok('Schrift: nur die zwölf Stufen aus DESIGN.md' + B, !alle.schrift.size, zeig('schrift'));
+    P.ok('Rundung: nur 10, 16, 22, 24, 32, Kapsel oder Kreis' + B, !alle.rund.size, zeig('rund'));
     P.ok('Milchglas nur an Schwebendem' + B, !alle.milch.size, zeig('milch'));
     P.ok('Karte, Kachel, Knöpfe, Chip, Schalter, Feld, Blatt, Schwebendes: jedes folgt seiner Regel' + B, !alle.teil.size, zeig('teil', 20));
     P.ok('Tippflächen mindestens 44 × 44' + B, !alle.tipp.size, zeig('tipp', 20));
@@ -104,5 +102,12 @@ lauf(async () => {
     if (process.env.ZEIG) ['schriftAlt', 'rundAlt', 'teilAlt'].forEach(k => console.log('            ' + k + ':\n            ' + zeig(k, 60)));
     await o.browser.close();
   }
+  /* im Code: Größen stehen nur einmal, in :root (seit dem Angleichen vom 17.12.) */
+  { const html = require('fs').readFileSync((process.env.ALT || __dirname + '/..') + '/index.html', 'utf8'), css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+    const fest = css.match(/font(-size)?:\s*[0-9.]+px[^;}]*/g) || [], rund = css.match(/border-radius:(9|1[0-9]|2[0-9]|3[0-9])px[^;}]*/g) || [], erlaubt = /^border-radius:(22|13|14)px$/;   // 22: Feld und Leiste zum Anpassen; 13 und 14: halbe Höhe der beiden Schieber (Kapsel)
+    const r2 = rund.filter(x => !erlaubt.test(x)), stufen = (css.match(/--t-[a-z]+:\s*[0-9.]+px/g) || []).map(x => parseFloat(x.split(':')[1]));
+    P.ok('im Code: keine feste Schriftgröße, nur die Variablen --t-…', !fest.length, fest.slice(0, 8).join(' · '));
+    P.ok('im Code: Rundungen nur über --r-… (außer Kapseln)', !r2.length, r2.slice(0, 8).join(' · '));
+    P.ok('im Code: die Variablen --t-… sind genau die zwölf Stufen', JSON.stringify(stufen) === JSON.stringify(REGELN.STUFEN), stufen.join()); }
   await P.ende(null, []);
 });
