@@ -62,7 +62,6 @@
   --on-accent:#FFFFFF;
   --mid:#5E6881;
   --sel:#DDE2EE;
-  --wahl:#343A47;
   /* --cut und --schild sind deckende Farben für Stellen, an denen nichts durchscheinen darf (Ring um den Punkt im Graphen, Schild beim Ablesen).
      --amb-k ist die Stärke des Lichts hinter der Seite, --licht seine Farbe; --c2-… ist je Bereich die zweite Farbe der Verläufe. */
   --cut:#FFFFFF; --schild:#E2E6F0; --amb-k:38%; --licht:#9DB3FF;   /* hell (v179): ein kühles, ruhiges Licht von oben wie im dunklen Modus; bis v178 weiß und damit unsichtbar */
@@ -95,7 +94,7 @@
   :root{
     --bg:#0A0A0B; --glass:rgba(30,30,32,.62); --glass-sel:rgba(255,255,255,.12); --tab-cut:#1B1B1D; --sheet-fest:#17171A; --ink:#F5F5F7; --muted:#A1A1A6; --line:rgba(255,255,255,.09);
     /* Flächen sind durchscheinend (Weiß mit wenig Deckkraft) */
-    --surface:rgba(255,255,255,.055); --fill:rgba(255,255,255,.1); --sel:rgba(255,255,255,.16); --wahl:#CDCDD0;
+    --surface:rgba(255,255,255,.055); --fill:rgba(255,255,255,.1); --sel:rgba(255,255,255,.16);
     --cut:#151516;
     /* Kante: eine feine Linie rundum und ein heller Strich oben (Licht von oben). Zwei Stufen: --rand-a tragen Leiste, Blätter, Hinweis, runde Knöpfe und Karten; --rand-s (leise) tragen Bedienteile. */
     --rand-a:inset 0 0 0 .68px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.08);
@@ -282,7 +281,7 @@ dialog{overscroll-behavior:contain}
 .uw-fz{display:flex;align-items:center;gap:2px;margin-right:-6px}
 /* Beide Chip-Reihen gleich (Runde 2): links und rechts weich ausgeblendet, am Ende ein Abstand so breit wie die Blende (der letzte Chip steht dann ganz im Bild);
    --uw-cut rückt den rechten Rand ein, bis dort ein Chip angeschnitten steht (uwRand), sonst sieht man nicht, dass Arme bis Bauch folgen */
-.uw-f{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:-15px;padding-left:15px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 24px),transparent)}
+.uw-f{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:-1px 0 -1px -15px;padding:1px 0 1px 15px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 24px),transparent)}
 .uw-f::-webkit-scrollbar{display:none}
 .uw-f::after{content:"";flex:none;width:18px}
 .uw-f[hidden]{display:none}
@@ -973,7 +972,6 @@ button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100
 .prow b small{display:block;margin-top:1px;font-size:12px;font-weight:500;color:var(--muted)}
 .p-akt{flex-basis:100%;padding:2px 0 4px}
 .p-akt button{display:inline-flex;align-items:center;gap:5px}
-.lx-akt button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .x.sm svg[viewBox="0 0 18 5"]{width:15px;height:auto;color:var(--at)}
 /* Griff zum Umsortieren (v106) und die Zeile, die gerade gezogen wird: Sie hebt sich leicht ab, die anderen weichen weich aus */
 .griff{flex:none;display:grid;place-items:center;width:28px;height:40px;margin:-6px -6px -6px -6px;color:var(--mid);touch-action:none;cursor:grab}
@@ -1285,7 +1283,6 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .l-resv .l-resv-in h3{display:block;margin:0 0 15px;color:var(--ink);font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
 .l-resv-c{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .rv-b{aspect-ratio:1;min-height:44px;border:0;border-radius:50%;background:var(--fill);box-shadow:var(--rand-s);color:var(--ink);font-family:var(--round);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-.rv-b.an{background:var(--ink);color:var(--bg)}
 .art-c{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
 .art-b{min-height:52px;border:0;border-radius:999px;background:var(--fill);box-shadow:var(--rand-s);color:var(--ink);font-size:16px;font-weight:600}
 .art-b:active{transform:scale(.97)}
@@ -1410,8 +1407,8 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .es-wert b.txt>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .es-wert:has(b.txt) .l{flex:none}
 #es-body .chip[aria-disabled="true"],.chip:disabled,.sch:disabled,#te-ganz:disabled{opacity:.68}
-/* Ausstattung (P3): Mehrfachwahl, darum nicht da = hohl und leise, da = gefüllt wie jeder gewählte Chip; „Zurücknehmen“ ist eine Aktion, keine Zahl */
-.es-ger .chip[aria-pressed="false"]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+/* Ausstattung (P3): Mehrfachwahl, darum nicht da = nur leise Schrift ohne Kapsel, da = Kapsel mit der Linie jeder Auswahl (bis v302: hohl gegen gefüllt; seit die Auswahl selbst nur noch eine Linie ist, wäre ein Ring um „nicht da“ kaum zu unterscheiden); „Zurücknehmen“ ist eine Aktion, keine Zahl */
+.es-ger .chip[aria-pressed="false"]{background:none;box-shadow:none;color:var(--muted)}
 #es-body .es-ger .chip[aria-pressed="true"][aria-disabled="true"]{opacity:.6}   /* das letzte Gerät: bleibt gefüllt (an), nur gedämpft = gesperrt, wie der letzte Bereich (.sch:disabled); schwächer läse es sich hell wie „aus“ */
 .entries.es-nie b{font-family:inherit;word-spacing:normal;font-weight:500;color:var(--at)}
 .es-reihe{display:flex;flex-direction:column;gap:6px}
@@ -1461,7 +1458,7 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .zk svg{width:22px;height:22px}
 .zk:disabled{visibility:hidden}
 #lsheet .primary{min-height:44px;font-size:14.5px}
-.lx-tabs{position:relative;display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.lx-tabs{position:relative;display:flex;gap:6px;overflow-x:auto;margin:-1px -16px;padding:1px 16px;scrollbar-width:none}   /* 1px oben und unten: sonst schneidet die rollende Zeile das äußere Pixel der Auswahl-Linie ab */
 .lx-tabs::-webkit-scrollbar{display:none}
 .lx-tabs[hidden]{display:none}
 .lx-tab{flex:none;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--muted)}
@@ -1948,8 +1945,17 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .g-grid{stroke-dasharray:2 4}
 /* Fortschritt als feine Linie mit Leuchten */
 .fill{height:2px;box-shadow:0 0 8px color-mix(in srgb,var(--accent) 55%,transparent)}
-/* Auswahl auch ohne Farbe eindeutig, mit derselben Kante wie die übrigen Tasten. */
-.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],.pf-d[aria-pressed="true"]{background:var(--wahl);color:var(--bg);box-shadow:var(--rand-s)}
+/* Auswahl (v303, seine Wahl 17.12.: Linie wie Glas, nach seinem Bildschirmfoto Pixel für Pixel nachgemessen): keine Fläche mehr, die Kapsel ist durchsichtig;
+   eine Linie von einem Gerätepixel, oben und unten hell, an den Seiten fast weg; dahinter zwei Pixel Schein und ein Auslauf von rund 7 pt nach innen;
+   außen an den Seiten ein dunkles Pixel. --hn = Gerätepixel je Punkt, --hp = ein Gerätepixel, --gl = Farbe der Linie, --gk = Gegenkante außen.
+   Der Ring liegt in ::before (::after trägt die Tippfläche): in --hn-facher Größe gebaut und verkleinert, darin ist 1px genau ein Gerätepixel
+   (Rahmen = Linie, Innenabstand = die zwei Pixel dahinter); drei Masken schneiden die Mitte frei. Werte und Messung: BEREICHE.md, „Design im Einzelnen“. */
+:root{--hn:1;--hp:calc(1px/var(--hn));--gl:11,18,32;--gk:255,255,255}
+@media (-webkit-min-device-pixel-ratio:2),(min-resolution:2dppx){:root{--hn:2}}
+@media (-webkit-min-device-pixel-ratio:3),(min-resolution:3dppx){:root{--hn:3}}
+@media (prefers-color-scheme:dark){:root{--gl:255,255,255;--gk:0,0,0}}
+.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],.pf-d[aria-pressed="true"],.lx-akt button[aria-pressed="true"],.rv-b.an{position:relative;background:linear-gradient(180deg,transparent calc(var(--hp)*3),rgba(var(--gl),0.063) calc(var(--hp)*3),rgba(var(--gl),0.063) calc(var(--hp)*3.5),rgba(var(--gl),0.05) calc(var(--hp)*4.5),rgba(var(--gl),0.041) calc(var(--hp)*5.5),rgba(var(--gl),0.037) calc(var(--hp)*6.5),rgba(var(--gl),0.032) calc(var(--hp)*7.5),rgba(var(--gl),0.028) calc(var(--hp)*8.5),rgba(var(--gl),0.024) calc(var(--hp)*9.5),rgba(var(--gl),0.019) calc(var(--hp)*10.5),rgba(var(--gl),0.019) calc(var(--hp)*11.5),rgba(var(--gl),0.015) calc(var(--hp)*12.5),rgba(var(--gl),0.015) calc(var(--hp)*13.5),rgba(var(--gl),0.0105) calc(var(--hp)*14.5),rgba(var(--gl),0.0105) calc(var(--hp)*15.5),rgba(var(--gl),0.0105) calc(var(--hp)*16.5),rgba(var(--gl),0.006) calc(var(--hp)*17.5),rgba(var(--gl),0.006) calc(var(--hp)*18.5),rgba(var(--gl),0.006) calc(var(--hp)*19.5),rgba(var(--gl),0.006) calc(var(--hp)*20.5),rgba(var(--gl),0.006) calc(var(--hp)*21.5),rgba(var(--gl),0) calc(var(--hp)*22.5)),linear-gradient(0deg,transparent calc(var(--hp)*3),rgba(var(--gl),0.054) calc(var(--hp)*3),rgba(var(--gl),0.054) calc(var(--hp)*3.5),rgba(var(--gl),0.041) calc(var(--hp)*4.5),rgba(var(--gl),0.037) calc(var(--hp)*5.5),rgba(var(--gl),0.028) calc(var(--hp)*6.5),rgba(var(--gl),0.024) calc(var(--hp)*7.5),rgba(var(--gl),0.024) calc(var(--hp)*8.5),rgba(var(--gl),0.019) calc(var(--hp)*9.5),rgba(var(--gl),0.015) calc(var(--hp)*10.5),rgba(var(--gl),0.015) calc(var(--hp)*11.5),rgba(var(--gl),0.0105) calc(var(--hp)*12.5),rgba(var(--gl),0.0105) calc(var(--hp)*13.5),rgba(var(--gl),0.0105) calc(var(--hp)*14.5),rgba(var(--gl),0.006) calc(var(--hp)*15.5),rgba(var(--gl),0.006) calc(var(--hp)*16.5),rgba(var(--gl),0.006) calc(var(--hp)*17.5),rgba(var(--gl),0.006) calc(var(--hp)*18.5),rgba(var(--gl),0) calc(var(--hp)*19.5));color:var(--ink);box-shadow:0 calc(var(--hp)*-1) 0 0 rgba(var(--gl),0.1),0 var(--hp) 0 0 rgba(var(--gl),0.087),calc(var(--hp)*-1) 0 0 0 rgba(var(--gl),0.062),var(--hp) 0 0 0 rgba(var(--gl),0.062),calc(var(--hp)*-2) 0 0 0 rgba(var(--gk),0.44),calc(var(--hp)*2) 0 0 0 rgba(var(--gk),0.44)}
+.chip[aria-pressed="true"]::before,.lx-tab[aria-pressed="true"]::before,.pf-d[aria-pressed="true"]::before,.lx-akt button[aria-pressed="true"]::before,.rv-b.an::before{content:"";position:absolute;left:0;top:0;width:calc(100%*var(--hn));height:calc(100%*var(--hn));transform:scale(calc(1/var(--hn)));transform-origin:0 0;box-sizing:border-box;border:1px solid transparent;padding:2px;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(var(--gl),0.4) 3px,rgba(var(--gl),0.36) calc(3px + 1.2%),rgba(var(--gl),0.28) 6.7%,rgba(var(--gl),0.215) 14.6%,rgba(var(--gl),0.19) 25%,rgba(var(--gl),0.135) 37%,rgba(var(--gl),0.125) 50%,rgba(var(--gl),0.135) 63%,rgba(var(--gl),0.18) 75%,rgba(var(--gl),0.2) 85.4%,rgba(var(--gl),0.26) 93.3%,rgba(var(--gl),0.33) calc(100% - 3px - 1.2%),rgba(var(--gl),0.369) calc(100% - 3px)) border-box;-webkit-mask:linear-gradient(#000 0 0) border-box,linear-gradient(180deg,rgba(0,0,0,0.451) 0,rgba(0,0,0,0.451) 1px,rgba(0,0,0,0.629) 1px,rgba(0,0,0,0.629) 2px,rgba(0,0,0,0.53) 2px,rgba(0,0,0,0.53) 7%,rgba(0,0,0,0.62) 15%,rgba(0,0,0,0.74) 25%,rgba(0,0,0,0.9) 37%,rgba(0,0,0,1) 50%,rgba(0,0,0,0.9) 63%,rgba(0,0,0,0.74) 75%,rgba(0,0,0,0.62) 85%,rgba(0,0,0,0.53) 93%,rgba(0,0,0,0.53) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 1px),rgba(0,0,0,0.451) calc(100% - 1px),rgba(0,0,0,0.451) 100%) padding-box,linear-gradient(#000 0 0) content-box;-webkit-mask-composite:source-out,source-over;mask:linear-gradient(#000 0 0) border-box,linear-gradient(180deg,rgba(0,0,0,0.451) 0,rgba(0,0,0,0.451) 1px,rgba(0,0,0,0.629) 1px,rgba(0,0,0,0.629) 2px,rgba(0,0,0,0.53) 2px,rgba(0,0,0,0.53) 7%,rgba(0,0,0,0.62) 15%,rgba(0,0,0,0.74) 25%,rgba(0,0,0,0.9) 37%,rgba(0,0,0,1) 50%,rgba(0,0,0,0.9) 63%,rgba(0,0,0,0.74) 75%,rgba(0,0,0,0.62) 85%,rgba(0,0,0,0.53) 93%,rgba(0,0,0,0.53) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 1px),rgba(0,0,0,0.451) calc(100% - 1px),rgba(0,0,0,0.451) 100%) padding-box,linear-gradient(#000 0 0) content-box;mask-composite:subtract,add}
 @media (prefers-color-scheme:light){.ov-g,#v-heute .ov-w i.an{filter:none;box-shadow:none}.ov-g .of0{stop-opacity:.14}}
 </style>
 <script>
