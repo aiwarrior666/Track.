@@ -20,7 +20,7 @@ So gilt diese Datei:
 ## 2. Ebenen: was liegt worauf
 - **Grund**: `--bg`, ein ruhiges Licht von oben (`--licht`). Sonst nichts.
 - **Karte** (auf dem Grund): Fläche `--surface`, eine Kante `--rand` (eine Linie von 1 px), Rundung 24. Kein Schatten, kein Milchglas.
-- **Kachel und Kästchen** (in einer Karte oder im Raster): Fläche `--surface`, Kante `--rand-s`, Rundung 16.
+- **Kachel** (im Raster neben anderen): Fläche und Kante wie die Karte (`--surface`, `--rand`), Rundung 16.
 - **Bedienteil** (Knopf, Chip, Feld): eigene Regel je Art, Abschnitt 8.
 - **Blatt** (alles, was sich öffnet): deckend `--sheet-fest`, Rundung 32, Umriss `--rand-l`, 8 px vom Rand schwebend, dahinter abgedunkelt und unscharf (`::backdrop`). Vollbild (laufendes Training, Kalender) ohne Rand. Flächen im Blatt sind eine Stufe heller (dunkel 7 % statt 3,5 %).
 - **Schwebendes** (liegt über dem Inhalt und scrollt nicht mit): Glas, Abschnitt 3.
@@ -42,7 +42,7 @@ Farben nur über Variablen (hell `:root`, dunkel, Nachtblau). Jede Farbe hat ein
 - **Text**: `--ink` für Inhalt, `--muted` für Nebentext, `--mid` für das Leiseste (Achsen, nicht gewählte Reiter). Alle ab 4,5 : 1.
 - **Flächen** (dunkel in Weiß mit Deckkraft): `--surface` 3,5 % (Karte, Kachel, Bahn des Schalters), `--fill` 10 % (Bedienteil: Nebenknopf, Zahlenfeld), `--sel` 16 % (gedrückt, markiert). Im Blatt je eine Stufe heller: 7 %, 12 %, 18 %.
 - **Blau `--accent`** = Aktion. Voll blau ist nur der Hauptknopf (einer je Ansicht). Sonst Blau nur als Schrift für Aktionen (`--at`: „Hinzufügen“, „+“) und als Linie des Fortschritts.
-- **Grün `--good`** = besser, erledigt. **Rot `--danger`** = löschen, **`--rot`** = schlechter und „heute“ im Kalender. **Gold `--gold`** = Rekord. **Gelb `--warn`** = „steht“ an einer Übung.
+- **Grün `--good`** = besser, erledigt. **Rot `--danger`** = löschen, **`--rot`** = schlechter und „heute“ im Kalender. **Gold `--gold`** = Rekord.
 - **Kennfarbe des Bereichs** (Planer blau, Gesundheit lila, Finanzen orange, Training grün): am Symbol auf Heute, am Punkt im Titel, am Strich unter dem gewählten Reiter, an Linie und Fläche des Graphen. Nie an Überschriften, Knöpfen oder Gewähltem.
 - **Verläufe** tragen nur: Hauptknopf, Linie und Fläche der Graphen, Licht hinter der Seite.
 - In Listen trägt nur die Veränderung Farbe (grün oder rot), nie der Wert selbst.
@@ -61,9 +61,9 @@ Drei Schriften, jede mit einer Aufgabe:
 - **Text (System)**: alles andere.
 
 Stufen (Größe in px):
-- 46 große Zahl der Seite · 32 große Zahl in einer Karte · 30 Titel der Seite · 20 Titel eines Blatts und große Eingabe
+- 46 große Zahl der Seite (40 bei 320 px Breite) · 32 große Zahl in einer Karte · 30 Titel der Seite · 20 Titel eines Blatts und große Eingabe
 - 17 Reiter und Zahl im Satz · 16 Abschnittstitel und jede Eingabe (nie kleiner, sonst zoomt iOS) · 15 Wert in einer Zeile und Knopf
-- 13,5 Text in Listen · 13 Chip und kleine Zahl · 12 Nebentext · 11 Etikett (Achse, Wochentag, Fuß)
+- 13,5 Text in Listen und Knopf ohne Gewicht · 13 Chip, Schalter, Aktion als Schrift, kleine Zahl · 12 Nebentext · 11 Etikett (Achse, Wochentag, Fuß; in der Leiste unten bei 320 px Breite 10)
 - Gewicht: 400 Text, 500 Bedienteil und Zahl, 600 Gewähltes, Knopf und Wert mit Gewicht, 700 nur Titelschrift.
 
 ## 7. Maße
@@ -81,9 +81,10 @@ Flächen und Inhalt
 - **Liste** `.entries`, `.rows`, `.folds`: eine Karte ohne Innenabstand, Zeilen mit Haarlinie dazwischen. Zeile: Name links (13,5), Wert rechts (15 Mono), Nebentext darunter (12, `--muted`). Ein Tipp auf die Zeile öffnet; kein eigener Knopf dafür.
 - **Klappzeile** (`foldHTML()`): Zeile mit Anzahl rechts und Pfeil; aufgeklappt gehört der Inhalt zur selben Karte.
 - **Kachel** `.fig`: Ebene Kachel. Etikett oben (11, `--muted`), Zahl darunter (15 Mono). Immer im Raster zu zweit oder zu dritt.
+- **Kästchen** im Satz (`.pv`, `.n`, `.chk`): Fläche `--fill`, Kante `--rand-s`, Rundung 16.
 - **Titel der Seite**: 30 Titelschrift, Punkt in der Kennfarbe; rechts die runden Knöpfe.
 - **Abschnittstitel** `.sec`: 16 Titelschrift in `--ink`; rechts höchstens eine Aktion als blaue Schrift (`.sec-a`).
-- **Große Zahl** `.hero`: 46 Titelschrift, Einheit klein daneben; darunter eine Zeile Vergleich (12,5 `--muted`, Veränderung grün oder rot).
+- **Große Zahl** `.hero`: 46 Titelschrift, Einheit klein daneben; darunter eine Zeile Vergleich (12 `--muted`, Veränderung grün oder rot).
 - **Graph**: Linie 1,5 pt mit Verlauf in der Kennfarbe, endet im Punkt; Fläche läuft nach unten aus; Achsenzahlen links 11 Mono `--mid`; Ablesen mit Schild.
 - **Symbol des Bereichs**: Kreis in der Kennfarbe, Zeichen in `--ic-ink`.
 
@@ -91,14 +92,14 @@ Bedienen
 - **Hauptknopf** `.primary`: Kapsel 44, blauer Verlauf, Schrift weiß 15/600. Höchstens einer je Ansicht oder Blatt; im Blatt unten im Fuß.
 - **Nebenknopf** `.ghost`: Kapsel 44, Fläche `--fill`, Kante `--rand-s`, Schrift `--ink` 13,5/500. Rot (`.danger`): dieselbe Kapsel, Schrift `--danger`, mittig, unter dem Hauptknopf.
 - **Runder Knopf** `.x`, `.add`, `#gear`, `.lx-m`: Kreis, Glas-Ring ohne Fläche, Zeichen in `--ink`. Nur am Rand einer Seite oder im Kopf eines Blatts.
-- **Aktion als Schrift** (`.sec-a`, Zeilen im Menü): keine Fläche, Schrift `--at`, 12,5/600; löschend `--danger`.
+- **Aktion als Schrift** (`.sec-a`, Zeilen im Menü): keine Fläche, Schrift `--at`, 13/600; löschend `--danger`.
 - **Chip** `.chip`: Kapsel 32, Fläche wie die Ebene darunter plus eine Stufe (`--fill`), Kante `--rand-s`, Schrift 13/500. Gewählt: Glas-Ring ohne Fläche, Schrift 600.
-- **Schalter** `.seg2` (zwei oder drei Seiten): Bahn als Kapsel mit Fläche `--surface`, ohne Kante; die gewählte Seite ist ein gleitender Glas-Ring; Schrift 12,5/600, nicht gewählt `--muted`.
+- **Schalter** `.seg2` (zwei oder drei Seiten): Bahn als Kapsel mit Fläche `--surface`, ohne Kante; die gewählte Seite ist ein gleitender Glas-Ring; Schrift 13/600, nicht gewählt `--muted`.
 - **Ein/Aus** `.tog` mit `.sw`: Zeile in einer Liste, rechts der Schieber; an = `--good`.
 - **Reiter der Seite** `.subtabs`: Titelschrift 17/700 ohne Fläche; gewählt `--ink` mit kurzem Strich in der Kennfarbe, sonst `--mid`.
 - **Reiter im Blatt** `.lx-tab`: Kapsel 44; gewählt Glas-Ring.
 - **Feld** `input`, `textarea`: Fläche `--surface`, Kante `--rand-s`, Rundung 22, Schrift 16. Beim Tippen eine graue Kante (`--mid`), blau nur bei Bedienung mit Tastatur.
-- **Zahlenfeld** im Satz `.pv`, Nummer `.n`, Haken `.chk`: Kästchen 46 hoch, Fläche `--fill`, Zahl 18 Mono.
+- **Zahlenfeld** im Satz `.pv`, Nummer `.n`, Haken `.chk`: Kästchen 46 hoch, Zahl 17 Mono.
 - **Wochenleiste** `.wd`: jeder Tag 44 breit, Tag als Zahl 17 Mono, Wochentag 11; heute Glas-Ring.
 
 Schwebendes und Blätter
@@ -116,26 +117,31 @@ Schwebendes und Blätter
 - **Besser, schlechter**: nur die Veränderung grün oder rot, mit Vorzeichen.
 
 ## 10. Bewegung
-- Zwei Kurven für alles: `--aus` (kommt an, rollt aus) und `--feder` (federt leicht nach). Dauern: 0,2 s Wechsel, 0,3 bis 0,45 s Blatt und Markierung.
+- Zwei Kurven für alles: `--aus` (kommt an, rollt aus) und `--feder` (federt leicht nach). Dauern: Kommen 0,3 bis 0,45 s, Gehen 0,15 bis 0,2 s, kleine Wechsel 0,15 bis 0,2 s.
 - Bewegung nur mit Bedeutung: Markierung gleitet zur neuen Wahl, Blatt kommt von unten, große Zahl zählt, Linie zeichnet sich. Beim Wechsel des Bereichs nur kurzes Überblenden.
 - Alles fragt `ruhig()` („Bewegung reduzieren“). Milchglas wächst über `backdrop-filter`, nie über Deckkraft.
 - Haptik sparsam: Auswahl, Abhaken, Löschen, Starten, Speichern, Fehler.
 
-## 11. Abweichungen heute (Stand 17.12., gemessen)
+## 11. Abweichungen heute (Stand 17.12., gemessen; dieselben Listen stehen in `tests/design.js`)
 Mit Grund, bleiben:
 - Unschärfe der Menüs mit `saturate(1.2)`, Leiste und Hinweis mit 1.8: Im Menü schlug sonst Grün durch.
-- Termin-Block im Kalender Rundung 9, Griff am Blatt 3: eigene kleine Formen wie in iOS.
-- Aktion in der Überschrift (`.sec-a`) ist nur nach oben 44 hoch: darunter beginnt die Karte.
+- Termin-Block im Kalender Rundung 9: kleine Form wie in iOS.
+- Aktion in der Überschrift (`.sec-a`) ist nur nach oben 44 hoch: Darunter beginnt die Karte.
+- „Training verwerfen“ (`#l-del`) ist rote Schrift ohne Fläche: unter dem Hauptknopf, soll leise sein.
+- Große Zahl 40 statt 46 und Name in der Leiste 10 statt 11 bei 320 px Breite: Platz.
 
 Ohne Grund, Vorschlag folgt als Tafel (ändert das Aussehen, er wählt):
-- Schrift: 18 Größen statt 11 Stufen. Halbe Stufen 11,5 · 12,5 · 14,5 · 16,4 und die Größen 14, 18 und 22 kommen aus älteren Ständen.
-- Rundung 14 an Kästchen (Zahlenfeld, Haken, Wochentag, Nummer) statt 16.
-- Chip nicht gewählt: drei Flächen (3,5 %, 7 %, 10 %) und drei Schriftgrößen (12, 12,5, 13) je nach Ort.
-- Nebenknopf: drei Schriften (13 · 13,5 · 15/600 in `.duo`). Hauptknopf 15 und 14,5.
-- Abstände zwischen Blöcken außerhalb der Stufen: 13, 18, 20, 22, 26, 28, 30 (Gesundheit → Gewicht, Blatt Notiz, Fortschritt).
-- Gedrückt: Deckkraft 50, 55, 60 und 70 %. Gesperrt: 28, 35, 38, 40, 45 und 68 %.
-- Tippfläche: in Cardio fünf Knöpfe 37 hoch und eine Klappzeile, die oben verdeckt ist (27).
+- **Schrift**: sieben Größen außerhalb der Stufen an 38 Arten von Stellen. 12,5 (Schalter, Vergleich unter der großen Zahl, Aktion in der Überschrift, Chips im Blatt Notiz, Veränderung in Listen), 11,5 (kleine Zeile unter einem Namen), 14 (Name der Übung, Einheit, Wiederholungen), 14,5 (Hauptknopf im Training, Zeile im Blatt Plan), 16,4 (Einheit an der großen Zahl), 18 (Zahlenfeld im Satz, Pause), 22 (Plus und Minus im Blatt Wiegen, Titel im Training).
+- **Rundung 14** statt 16: Kästchen im Satz (Zahlenfeld, Nummer, Haken) und Tag in der Wochenleiste.
+- **Chip nicht gewählt**: Fläche `--surface` statt `--fill` in Gesundheit und im Blatt Notiz; Schrift 12, 12,5 und 13 je nach Ort.
+- **Nebenknopf** in Finanzen (`.duo`): Schrift 15/600 statt 13,5/500. Hauptknopf im Training 14,5 statt 15.
+- **Abstände** zwischen Blöcken außerhalb der Stufen: 13, 18, 20, 22, 26, 28, 30 (Gesundheit → Gewicht, Blatt Notiz, Fortschritt). Noch nicht in der Testreihe.
+- **Gedrückt**: Deckkraft 50, 55, 60 und 70 %. **Gesperrt**: 28, 35, 38, 40, 45 und 68 %. Noch nicht in der Testreihe.
+
+Behoben am 17.12.: Plus und Minus an der Pause im Menü der Übung waren 40 breit zu tippen, jetzt 44 (sieht gleich aus).
 
 ## 12. Prüfung
-- `node tests/design.js` misst die Regeln an allen Seiten und Blättern, hell und dunkel: erlaubte Rundungen, Schriftstufen, Flächen, Glas nur an den drei Fällen, Milchglas nur an Schwebendem, Tippflächen. Die Abweichungen aus Abschnitt 11 stehen dort als Liste; alles Neue außerhalb der Regeln fällt auf.
+- `node tests/design.js` misst an 19 Seiten und Blättern (390 px dunkel, 320 px hell): Schriftstufen, Rundungen, Milchglas nur an Schwebendem, Tippflächen ab 44 und je Art von Teil seine Regel (Karte, Kachel, Hauptknopf, Nebenknopf, Chip, Gewähltes, Schalter, runder Knopf, Feld, Abschnittstitel, Schwebendes, Blatt). Die Abweichungen aus Abschnitt 11 stehen dort als Listen (`…_ALT`); alles Neue außerhalb der Regeln fällt auf. `ZEIG=1` nennt jede bekannte Abweichung mit Ort.
+- Gegenprobe: Eine absichtlich verdorbene Kopie (`ALT=<ordner>`) muss rot werden.
+- Den Ring selbst und das Glas im Einzelnen messen weiter `tests/glas.js` und `tests/auswahl.js`.
 - Werkzeuge zum Nachmessen und für Bilder: `tests/werkzeug/LIESMICH.md`.

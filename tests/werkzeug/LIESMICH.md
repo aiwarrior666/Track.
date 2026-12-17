@@ -8,3 +8,4 @@ Kopien aus dem Arbeitsordner der Sitzung vom 17.12.2026, damit sie eine neue Sit
 - `varianten-foto.js <ordner|jetzt> <name> [hell]`: fotografiert jede Kopie im selben Zustand (dreifache echte Schärfe).
 - `tafel.py <nr> <kürzel> <titel> <modus> <foto:y0:y1> …`: setzt „Heute“ und A, B, C nebeneinander, Buchstaben groß darüber.
 - `schalter-foto.js <ordner|jetzt> <name> [hell]`, `schalter-tafel.py <modus>`: jeder Schalter (`.seg2`) in jedem Bereich und Blatt als Streifen, daraus Tafel 20.
+- `design-bestand.js` (`[hell] > datei.json`): Bestand des Designs je Art von Teil (Rundung, Fläche, Kante, Milchglas, Schrift mit Häufigkeit, Knopfhöhe). `design-mass.js` (`[hell] [320]`): Tippflächen, Seitenrand, Luft zwischen Blöcken, Innenabstand, Zeilenhöhe. `design-muster.js <ordner> [hell]`: je Art von Teil ein Foto aus der App und `muster.json` mit den Werten. Grundlage für `DESIGN.md`; laufen vom Repo aus, ändern nichts.
