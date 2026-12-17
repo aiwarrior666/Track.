@@ -277,7 +277,7 @@ lauf(async () => {
   P.ok('… und es wird nichts gespeichert (takt.v1 unverändert)', (await p.evaluate(() => localStorage.getItem('takt.v1'))) === st5);
   P.ok('Bearbeiten über „…“ oben rechts; unten kein Name, keine Gruppe, kein Löschen mehr', await p.isVisible('#xs-mehr') && !(await p.$('#xsheet input')) && !(await p.isVisible('#x-add')));
   await xAuf('ap8');
-  P.ok('Klimmzüge ohne Gewicht: keine Spalte kg, „Kraft“ nicht doppelt (nur im Monat)', !!(await p.$('#x-recap .lt.okg')) && !(await p.$('#x-recap .lt:not(.okg)')) && !(await text(p, '#x-stats .fig')).includes('Kraft') && (await text(p, '#x-recap .figs .fig')).includes('Kraft'), await text(p, '#x-stats .fig'));
+  P.ok('Klimmzüge ohne Gewicht: keine Spalte kg, oben keine „Kraft“, im Verlauf keine Kacheln (17.12.)', !!(await p.$('#x-recap .lt.okg')) && !(await p.$('#x-recap .lt:not(.okg)')) && !(await text(p, '#x-stats .fig')).includes('Kraft') && !(await p.$('#x-recap .figs')), await text(p, '#x-stats .fig'));
   P.ok('Spalten der Karte ohne kg: #, Wdh, 1RM', /^# Wdh/.test((await text(p, '#x-recap .lastx .lt-h')).split(' | ')[0]) && !(await text(p, '#x-recap .lastx .lt-h')).includes('kg'), await text(p, '#x-recap .lastx .lt-h'));
 
   /* 7. Gruppe: „Aufrechtes Rudern“ → Sonstige, „Nordic Curls“ → Beine, seine 15 wie bisher (Liste „Deine Übungen“ in einer neuen Einheit) */

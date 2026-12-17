@@ -53,8 +53,7 @@ lauf(async () => {
     if (!(await p.$('#osheet [data-k="ex"][data-id="' + id + '"]'))) { await p.click('#osheet [data-fold="uebungenAlt"]'); await p.waitForTimeout(40); }   // in keinem Plan: unter „Weitere Übungen“
     await p.click('#osheet [data-k="ex"][data-id="' + id + '"]'); await p.waitForTimeout(150);
     out.push(await p.evaluate(() => document.querySelector('#x-stats').innerHTML), await p.evaluate(() => document.querySelector('#x-recap').innerHTML));
-    await p.click('#x-recap [data-xr="year"]'); await p.waitForTimeout(60); out.push(await p.evaluate(() => document.querySelector('#x-recap').innerHTML));
-    await p.click('#x-recap [data-xr="month"]'); await blaetterZu(p); return out;
+    await blaetterZu(p); return out;
   };
   const gleichesBild = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
   const bildText = (a, b) => b.map((x, i) => x === a[i] ? '=' : '≠' + i).join(' ');
@@ -239,11 +238,9 @@ lauf(async () => {
   await neu(d8);
   await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.click('#osheet [data-k="ex"][data-id="ap14"]'); await p.waitForTimeout(150);
   const labels = await p.$$eval('#xsheet .fig', l => l.map(f => f.innerText.split('\n').pop().trim()));
-  P.ok('Blatt Bankdrücken: oben Höchstgewicht, 1RM max, Einheiten; im Monat Kraft, Tempo, 1RM max', labels.join(' · ') === 'Höchstgewicht · 1RM max · Einheiten · Kraft · Tempo · 1RM max', labels.join(' · '));
-  P.ok('… oben der Rekord aus dem November (133,3), im Dezember dessen Höchstes (80 × 10 = 106,7) ohne Gold und Pokal', (await text(p, '#x-stats .fig')) === '100kg Höchstgewicht | 133,3kg 1RM max | 5 Einheiten' &&
-    (await text(p, '#x-recap .figs .fig')).endsWith('| 106,7kg 1RM max') && !(await p.$('#x-recap .figs .gold')) && !(await p.$('#x-stats .gold, #x-stats .pokal')), (await text(p, '#x-stats .fig')) + ' # ' + (await text(p, '#x-recap .figs .fig')));
-  await p.click('#x-recap [data-xr="year"]'); await p.waitForTimeout(60);
-  P.ok('… im Jahr wie bisher: Kraft, 1RM geschätzt, Einheiten', /Kraft · 1RM geschätzt · Einheiten/.test((await p.$$eval('#x-recap .fig', l => l.map(f => f.innerText.split('\n').pop().trim()))).join(' · ')), (await p.$$eval('#x-recap .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ')))).join(' | '));
+  P.ok('Blatt Bankdrücken: oben Höchstgewicht, 1RM max, Einheiten; darunter keine Kacheln je Monat mehr (17.12.)', labels.join(' · ') === 'Höchstgewicht · 1RM max · Einheiten', labels.join(' · '));
+  /* bis 17.12. hier auch das Höchste des Dezembers (106,7) in der Kachel des Monats und die Jahresansicht */
+  P.ok('… oben der Rekord aus dem November (133,3) ohne Gold und Pokal; alle 5 Einheiten untereinander', (await text(p, '#x-stats .fig')) === '100kg Höchstgewicht | 133,3kg 1RM max | 5 Einheiten' && !(await p.$('#x-stats .gold, #x-stats .pokal')) && (await p.$$('#x-recap .lastx')).length === 5, (await text(p, '#x-stats .fig')) + ' # ' + (await p.$$('#x-recap .lastx')).length);
   P.ok('keine Fehler (Blatt der Übung)', !o.fehler.length, o.fehler.join());
   await o.browser.close();
 

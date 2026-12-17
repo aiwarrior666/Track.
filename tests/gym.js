@@ -92,21 +92,18 @@ lauf(async () => {
   await uebAuf(page); await page.click('#osheet [data-k="ex"]'); await page.waitForTimeout(250);
   /* oben der Rekord über alle Einheiten (v223), im Monat das höchste des Monats (v272); N1 Runde 1: oben wieder da */
   P.ok('Blatt der Übung: Höchstgewicht 44, bestes Maximum 58,7, 6 Einheiten', (await text(page, '#x-stats .fig')) === '44kg Höchstgewicht | 58,7kg 1RM max | 6 Einheiten', await text(page, '#x-stats .fig'));
-  P.ok('Recap der Übung im Vormonat: Kraft ' + vmKr + ', Tempo, höchstes 1RM 53,3 mit Pokal (v272)', new RegExp('^\\' + vmKr + ' Kraft \\| \\+\\d+,\\d % Tempo \\| 53,3kg 1RM max🏆$').test(await textP(page, '#x-recap .figs .fig')), await textP(page, '#x-recap .figs .fig'));
-  P.ok('Einheiten des Monats als Karten', (await page.$$('#x-recap .lastx')).length === 5);
+  /* 17.12. (seine Wahl C): alle Einheiten untereinander, neueste oben; „Monat | Jahr“, Pfeile, Kacheln je Monat und Jahresansicht sind weg (bis dahin: Recap im Vormonat mit Kraft, Tempo, 1RM max; blättern; Jahr mit Monaten) */
+  const xTage = await page.$$eval('#x-recap .lastx .note span:first-child', l => l.map(e => e.textContent.split(' · ')[0]));
+  P.ok('Verlauf der Übung: Überschrift „Einheiten“, alle 6 Einheiten untereinander, die von heute zuerst', (await text(page, '#x-recap h2.sec')) === 'Einheiten' && xTage.length === 6 && xTage[0] === 'Heute', xTage.join(' | '));
+  P.ok('… ohne „Monat | Jahr“, Pfeile, Kacheln je Monat, Monatsliste und „Ältere Einheiten“', !(await page.$('#x-recap .seg2, #x-recap .mnav, #x-recap .figs, #x-recap .entries, #x-recap [data-xr]')));
   P.ok('aus der Liste geöffnet: „…“ oben rechts (Übung bearbeiten, P1) sichtbar', await page.isVisible('#xs-mehr'));
-  await page.click('#x-recap .mnav button:last-child');
-  const recNow = await textP(page, '#x-recap .figs .fig');
-  P.ok('Recap blättert zum laufenden Monat: ' + krT + ', Tempo, 1RM max 58,7 mit Pokal', recNow.startsWith(krT + ' Kraft | +') && recNow.endsWith(' % Tempo | 58,7kg 1RM max🏆'), recNow);
-  await page.click('#x-recap [data-xr="year"]');
-  P.ok('Recap im Jahr zeigt Monate', (await page.$$('#x-recap [data-xr="goto"]')).length >= 1);
   await page.click('#xs-close'); await blattZu(page);   // das Blatt „Plan“ liegt noch darunter
 
   // Laufendes Training: „Letztes Mal“ zählt auch die Einheit von heute
   await page.click('#v-training .row .go'); await page.waitForTimeout(300);
   P.enthaelt('„Letztes Mal“ zeigt die Einheit von heute', await text(page, '#l-items .lastx .note'), ['Letztes Mal', 'Heute', 'Torso']);
   const lFigs = await textP(page, '#l-items .figs .fig');
-  P.ok('unter „Letztes Mal“ dieselben Kacheln wie im Monat der Übung: Kraft, Tempo, 1RM max (v272)', lFigs === recNow, lFigs);
+  P.ok('unter „Letztes Mal“ die Kacheln des laufenden Monats: ' + krT + ', Tempo, 1RM max 58,7 mit Pokal (v272; bis 17.12. auch im Blatt der Übung)', lFigs.startsWith(krT + ' Kraft | +') && lFigs.endsWith(' % Tempo | 58,7kg 1RM max🏆'), lFigs);
   P.ok('Fokus liegt auf dem Blatt, nicht auf einem Knopf', await page.evaluate(() => document.activeElement.tagName === 'DIALOG'));
   const lKarte = await page.evaluate(() => { const k = document.querySelector('#l-items .lastx'); return [k.querySelector('.note b') ? k.querySelector('.note b').textContent : '', k.querySelector('.lt').innerHTML]; });
   await page.click('#l-items .lastx'); await page.waitForTimeout(250);
@@ -1192,8 +1189,8 @@ lauf(async () => {
   P.ok('seine Testwerte: 12/10/8 → 12/11/9 „+1,7 %“ (106,67 → 108,44) → 13/11/9 „+0,8 %“ (109,33), davor „Erste Einheit“; Pokal am Satz mit 13', vKarte === '+0,8 % | +1,7 % | Erste Einheit' && (await fe.$$('#x-recap .lastx:first-child .rm.rek .pokal')).length === 1, vKarte);
   const vRm = await fe.$$eval('#x-recap .lastx .lt-r .rm', l => l.map(e => e.firstChild.textContent).join(' | '));
   P.ok('e1RM je Satz: 80 kg × 13, 12, 11, 10, 9, 8 = 114,7; 112; 109,3; 106,7; 104; 101,3 (Epley)', vRm === '114,7 | 109,3 | 104 | 112 | 109,3 | 104 | 112 | 106,7 | 101,3', vRm);
-  P.ok('Tempo: drei Einheiten in zehn Tagen sind zu kurz, keine Kachel', !(await text(fe, '#x-recap .figs')).includes('Tempo'));
-  P.ok('oben das höchste 1RM eines Satzes: 80 kg × 13 = 114,7 (v223 heißt die Kachel „1RM max“), im Monat dasselbe', (await text(fe, '#x-stats .fig')).includes('114,7kg 1RM max') && (await text(fe, '#x-recap .figs .fig')).includes('114,7kg 1RM max'), await text(fe, '#x-stats .fig'));
+  P.ok('im Verlauf keine Kacheln je Monat mehr (17.12.)', !(await fe.$('#x-recap .figs')));
+  P.ok('oben das höchste 1RM eines Satzes: 80 kg × 13 = 114,7 (v223 heißt die Kachel „1RM max“)', (await text(fe, '#x-stats .fig')).includes('114,7kg 1RM max'), await text(fe, '#x-stats .fig'));
   await fp.browser.close();
   /* Tempo (v218): sechs Einheiten im Abstand einer Woche bis heute (15.9.), 75 bis 82,5 kg × 10 → e1RM = kg × 4/3, je Woche +2 kg: Steigung 2/7 pro Tag × 30 = 8,571,
      Schnitt 105 → +8,2 % pro Monat. Bank (KE) hat drei Einheiten in zehn Tagen: zu kurz, keine Zeile. */
@@ -1207,19 +1204,17 @@ lauf(async () => {
   await re.click('#v-training h2.sec [data-k="ordnen"]'); await re.waitForTimeout(200);
   /* seit 17.12. (seine Wahl B) steht das Tempo nicht mehr in der Liste (v219 bis 16.12. klein unter der Kraft): Die Richtung zeigt die kleine Kurve, grün wie die Kraft daneben; die Zahl bleibt in der Kachel und im Blatt der Übung */
   P.ok('Liste: Rudern ohne „Tempo“, die Kurve grün wie die Kraft', !(await text(re, '#osheet [data-k="ex"]')).includes('Tempo') && !!(await re.$('#osheet [data-k="ex"] svg.spark.up')) && !!(await re.$('#osheet [data-k="ex"] .r b.up')), await text(re, '#osheet [data-k="ex"]'));
-  await re.click('#osheet [data-k="ex"]:has-text("Rudern")'); await re.waitForTimeout(200);
-  P.ok('Blatt der Übung: Kachel Tempo +8,2 %, grün (v223 statt der Zeile oben)', (await textP(re, '#x-recap .figs .fig')).includes('+8,2 % Tempo') && await re.evaluate(() => { const t = [...document.querySelectorAll('#x-recap .figs .fig')].find(f => f.textContent.includes('Tempo')); return !!t && !!t.querySelector('span.up'); }), await textP(re, '#x-recap .figs .fig'));
   await rp.browser.close();
   const mp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KM } }), me = mp.page;
-  await bereich(me, 'training'); await me.click('#v-training .subtabs [data-v="kraft"]'); await me.click('#v-training h2.sec [data-k="ordnen"]'); await me.click('#osheet [data-k="ex"]:has-text("Presse")'); await me.waitForTimeout(200);
-  await me.click('#x-recap [data-xr="year"]'); await me.waitForTimeout(100);
-  /* Kraft am Monatsende gegen die erste Einheit (Januar, 100): Aug 102 (+2,0 %, Rekord), Jul 100 (0,0 %), Jun 85 (−15,0 %), Jan nur eine Einheit (kein Wert) */
-  const vMon = await me.$$eval('#x-recap .entries [data-xr="goto"]', l => l.map(b => ((b.querySelector('.r b') || {}).textContent || '') + (b.querySelector('.pokal') ? '🏆' : '')).join(' | '));
-  P.ok('Monate: Aug +2,0 % mit Pokal · Jul 0,0 % · Jun −15,0 % · Jan ohne Wert', vMon === '+2,0 %🏆 | 0,0 % | −15,0 % | ', vMon);
-  const vGraph = await me.evaluate(() => { const g = document.querySelector('#x-recap .chart svg'); return g ? [g.querySelectorAll('.g-trend').length, (g.querySelector('.g-trend').getAttribute('d').match(/M/g) || []).length, g.querySelectorAll('circle.g-pkt').length].join() : 'kein Graph'; });
-  P.ok('Jahresgraph: Juni bis August eine Linie, Januar ein Punkt, nicht verbunden', vGraph === '1,1,1', vGraph);
-  await me.click('#x-recap [data-xr="month"]'); await me.waitForTimeout(80);   // zurück in den Monat der letzten Einheit (August)
-  P.ok('Monat der Übung (August): Kraft +2,0 %, kein Tempo (in sechs Wochen nur eine Einheit), 1RM max 102 gold mit Pokal', (await textP(me, '#x-recap .figs .fig')) === '+2,0 % Kraft | 102kg 1RM max🏆' && !!(await me.$('#x-recap .figs .gold')), await textP(me, '#x-recap .figs .fig'));
+  await bereich(me, 'training'); await me.click('#v-training .subtabs [data-v="kraft"]'); await me.click('#v-training [data-t="mode"][data-v="year"]'); await me.waitForTimeout(150);
+  if (!(await me.$('#v-training [data-t="goto"]'))) { await me.click('#v-training [data-fold="gymMonate"]'); await me.waitForTimeout(150); }
+  /* Kraft am Monatsende gegen die erste Einheit (Januar, 100): Aug 102 (+2,0 %, Rekord), Jul 100 (0,0 %), Jun 85 (−15,0 %), Jan nur eine Einheit (kein Wert).
+     Bis 17.12. stand das in der Jahresansicht des Blatts der Übung (samt Linie der Monatswerte); mit einer einzigen Übung zeigt die Jahresansicht der Gym-Seite dieselben Werte. */
+  const vMon = await me.$$eval('#v-training [data-t="goto"]', l => l.map(b => (b.querySelector(':scope > b') || {}).textContent || '').join(' | '));
+  P.ok('Monate im Jahr der Gym-Seite: Aug +2,0 % · Jul 0,0 % · Jun −15,0 % · Jan ohne Wert', vMon === '+2,0 % | 0,0 % | −15,0 % | ', vMon);
+  await me.click('#v-training [data-t="mode"][data-v="month"]'); await me.waitForTimeout(150); await me.click('#v-training h2.sec [data-k="ordnen"]'); await me.click('#osheet [data-k="ex"]:has-text("Presse")'); await me.waitForTimeout(200);
+  const vJ = await me.evaluate(() => [...document.querySelector('#x-recap .xh').children].map(e => e.querySelector('.note span').textContent.split(' · ')[0]).join(' | '));
+  P.ok('Verlauf der Übung: vier Einheiten des Jahres untereinander, neueste oben', /^So\., 10\. Aug\. \| Do\., 10\. Juli \| Di\., 10\. Juni \| Fr\., 10\. Jan\.$/.test(vJ), vJ);
   await mp.browser.close();
   const tp = await oeffnen({ uhr: new Date(2025, 8, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KT } }), te = tp.page;
   await bereich(te, 'training'); await te.click('#v-training .subtabs [data-v="kraft"]'); await te.waitForTimeout(150);
@@ -1228,11 +1223,13 @@ lauf(async () => {
   await te.click('#v-training h2.sec [data-k="ordnen"]'); await te.waitForTimeout(100);
   const vListe = await te.$$eval('#osheet [data-k="ex"] .r b', l => l.map(b => b.textContent).sort().join(' | '));
   P.ok('Übungsliste: A +2,0 %, B +11,4 %, C 0,0 %; D und E ohne Einheit im September ohne Prozent', vListe === '+11,4 % | +2,0 % | 0,0 %', vListe);
-  await te.click('#osheet [data-fold="uebungenAlt"]'); await te.click('#osheet [data-k="ex"]:has-text("Übung E")'); await te.waitForTimeout(150); await te.click('#x-recap .mnav button:first-child'); await te.waitForTimeout(80);   // das Blatt öffnet im August, dem Monat der letzten Einheit
-  P.ok('E im Juli (einzige Einheit am 1., Monat mit 31 Tagen): noch keine Kraft, 1RM max 100', (await text(te, '#x-recap .figs .fig')) === '100kg 1RM max', await text(te, '#x-recap .figs .fig'));
-  await te.click('#x-recap .mnav button:last-child'); await te.waitForTimeout(80);
-  P.ok('E im August: Kraft +2,0 % gegen die erste Einheit am 1.7.', (await textP(te, '#x-recap .figs .fig')).startsWith('+2,0 % Kraft'), await textP(te, '#x-recap .figs .fig'));
-  await te.click('#xs-close');
+  /* bis 17.12. über die Pfeile im Blatt der Übung (dort auch „1RM max 100“ im Juli); jetzt zeigt die Liste der Übungen im gewählten Monat der Gym-Seite ihre Kraft */
+  const eIm = async () => { await te.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await te.waitForTimeout(250); await te.click('#v-training .mnav [data-m="prev"]'); await te.waitForTimeout(150); await te.click('#v-training h2.sec [data-k="ordnen"]'); await te.waitForTimeout(150);
+    if (!(await te.$('#osheet [data-k="ex"]:has-text("Übung E")'))) { await te.click('#osheet [data-fold="uebungenAlt"]'); await te.waitForTimeout(100); }
+    return te.evaluate(() => { const b = [...document.querySelectorAll('#osheet [data-k="ex"]')].find(x => x.textContent.includes('Übung E')), r = b && b.querySelector('.r b'); return b ? (r ? r.textContent : 'ohne') : 'fehlt'; }); };
+  const eAug = await eIm(), eJul = await eIm();
+  P.ok('E im August: Kraft +2,0 % gegen die erste Einheit am 1.7.; im Juli (einzige Einheit am 1.) noch keine Kraft', eAug === '+2,0 %' && eJul === 'ohne', eAug + ' / ' + eJul);
+  await te.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await te.waitForTimeout(250); await te.click('#v-training .mnav [data-m="next"]'); await te.click('#v-training .mnav [data-m="next"]'); await te.waitForTimeout(150);
   /* Jahr (v272): Kraft am Ende des Zeitraums, im laufenden Jahr heute → wie im Monat +4,5 % */
   await blattZu(te); await te.click('#v-training [data-t="mode"][data-v="year"]'); await te.waitForTimeout(150);
   const vJahr = await text(te, '#v-training .figs .fig');

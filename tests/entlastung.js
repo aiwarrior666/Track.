@@ -253,7 +253,7 @@ lauf(async () => {
   const x1 = await text(p, '#x-stats .figs'), c1 = await p.evaluate(() => (document.querySelector('#x-stats .chart svg') || {}).outerHTML || '');
   P.ok('Blatt der Übung: Verlauf (Graph) ohne die leichte Einheit, nur die Zahl der Einheiten zählt sie mit', c0 === c1 && x0.replace('9 Einheiten', '') === x1.replace('10 Einheiten', '') && /10 Einheiten/.test(x1), x0 + ' ‖ ' + x1);
   const nach = await p.evaluate(() => { const c = document.querySelector('#x-recap .card.lastx'); return c ? c.innerText.replace(/\s+/g, ' ') : ''; });
-  for (let i = 0; i < 2 && !(await text(p, '#x-recap')).includes('Leichte Woche') && await p.$('#x-recap .mnav [data-m="prev"]'); i++) { await p.click('#x-recap .mnav [data-m="prev"]'); await p.waitForTimeout(150); }   // Grenztage: die leichte Einheit liegt im Vormonat
+  /* seit 17.12. stehen alle Einheiten untereinander: kein Blättern mehr in den Vormonat (Grenztage) */
   const karte = await p.evaluate(d => { const c = [...document.querySelectorAll('#x-recap .card.lastx')].find(k => k.innerText.indexOf('Leichte Woche') >= 0); return c ? { t: c.innerText.replace(/\s+/g, ' '), farbe: !!c.querySelector('.up, .down, .rek, .pokal') } : null; }, tag(3));
   P.ok('Karte der leichten Einheit: „Leichte Woche“ statt Prozent, keine Farben, kein Pokal', karte && !karte.farbe && !/%/.test(karte.t), JSON.stringify(karte));
   P.ok('Karte der Einheit danach: Prozent gegen die normale Einheit davor (77,5 × 11, 9, 8 gegen 77,5 × 10, 9, 8)', /\+[\d,]+ %/.test(nach), nach);
@@ -272,16 +272,14 @@ lauf(async () => {
       await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(80);
       const z = (await text(p, '#osheet [data-k="ex"][data-id="b"]')).replace(/\s+/g, ' ');
       await p.click('#osheet [data-k="ex"][data-id="b"]'); await p.waitForTimeout(200);
-      const x = (await text(p, '#x-recap .figs')).replace(/\s+/g, ' '), leer = await p.evaluate(() => !!document.querySelector('#x-recap .figs:empty'));
-      await p.click('#x-recap [data-xr="year"]'); await p.waitForTimeout(200);
-      const jc = await p.evaluate(() => (document.querySelector('#x-recap .chart svg') || {}).outerHTML || ''), jm = await p.evaluate(ym => { const b = document.querySelector('#x-recap [data-xr="goto"][data-ym="' + ym + '"]'); return b ? b.innerText.replace(/\s+/g, ' ') : ''; }, tag(1).slice(0, 7));
-      return { f, z, x, leer, jc, jm }; };
+      const x = (await text(p, '#x-recap .lastx .note')).replace(/\s+/g, ' '), leer = await p.evaluate(() => !!document.querySelector('#x-recap .figs'));
+      return { f, z, x, leer }; };
     await neu(fremd(false), { skript: huelle }); const v0 = await monat(), gv0 = (await server()).kraft;
     await neu(fremd(true), { skript: huelle }); const v1 = await monat(), gv1 = (await server()).kraft;
     P.ok('Übung im Monat nur leicht: Kacheln Kraft und Tempo des Monats wie ohne die Einheit', v0.f === v1.f && /Tempo/.test(v1.f), v0.f + ' ‖ ' + v1.f);
     P.ok('… ihre Zeile in der Liste der Übungen ohne Kraft des Monats', !/%/.test(v1.z.replace(/Tempo.*$/, '')), v0.z + ' ‖ ' + v1.z);
-    P.ok('… im Blatt der Übung keine Kraft, kein Tempo und kein 1RM des Monats, keine leere Reihe', !/Kraft|Tempo|1RM/.test(v1.x) && !v1.leer, v1.x);
-    P.ok('… im Jahr: Linie der Monatswerte wie ohne, die Zeile des Monats ohne Prozent (Prüfer 2)', v0.jc === v1.jc && !/%/.test(v1.jm) && /1 Einheit/.test(v1.jm), v1.jm + ' ‖ ' + (v0.jc === v1.jc));
+    /* bis 17.12. hier auch die Kacheln des Monats im Blatt der Übung und dessen Jahresansicht (Linie der Monatswerte, Zeile des Monats); beides gibt es nicht mehr */
+    P.ok('… im Blatt der Übung: die leichte Einheit als Karte „Leichte Woche“ ohne Prozent, keine Kacheln je Monat', /Leichte Woche/.test(v1.x.split(' | ')[0]) && !/%/.test(v1.x.split(' | ')[0]) && !v1.leer, v1.x);
     P.ok('… Server: Kraft wie ohne', gleich(gv0, gv1), JSON.stringify([gv0, gv1]));
     await zu();
   }

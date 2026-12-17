@@ -49,8 +49,7 @@ lauf(async () => {
     if (!(await p.$('#osheet [data-k="ex"][data-id="ap10"]'))) { await p.click('#osheet [data-fold="uebungenAlt"]'); await p.waitForTimeout(40); }   // in keinem Plan: unter „Weitere Übungen“
     await p.click('#osheet [data-k="ex"][data-id="ap10"]'); await p.waitForTimeout(150);
     out.push(await p.evaluate(() => document.querySelector('#x-stats').innerHTML));
-    const monate = [...new Set(tageA0.map(d => d.slice(0, 7)))].sort().reverse();
-    for (let i = 0; i < monate.length; i++) { if (i) { await p.click('#x-recap [data-m="prev"]'); await p.waitForTimeout(60); } out.push(await p.evaluate(() => document.querySelector('#x-recap').innerHTML)); }
+    out.push(await p.evaluate(() => document.querySelector('#x-recap').innerHTML));   // seit 17.12. alle Einheiten untereinander (vorher Monat für Monat geblättert)
     await blaetterZu(p); return out;
   };
   const bild0 = await rudernBild();
