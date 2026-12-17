@@ -4311,9 +4311,6 @@ $('#scroll').addEventListener('click', e => {
   if (na) hoehe(na, na.offsetHeight, 0);
   hoehe(ul, h, h - weg, zeichne);
 });
-/* Leere Liste mit Stammdaten (Fixkosten, feste Einnahmen, Budgets): dieselbe Zeile, rechts ein Plus; der Tipp legt gleich den ersten Eintrag an.
-   Leere Verläufe (Ausgaben, Läufe, Einheiten) bekommen keine Zeile: Für sie gibt es den Hauptknopf. */
-const addFoldHTML = (attr, title) => '<ul class="entries"><li><button type="button" class="two fo" ' + attr + ' aria-label="' + title + ' hinzufügen"><span class="l"><span>' + title + '</span></span><b class="fold plus">' + PLUS + '</b></button></li></ul>';
 /* Zeile mit einer Aktion in einer aufgeklappten Liste, z. B. „+ Fixkosten“ als letzte Zeile. Mit info (ein INFO()) steht rechts neben der Aktion ein „i“. */
 const actRow = (attr, text, plus, info) => '<li' + (info ? ' class="irow"' : '') + '><button type="button" class="two act" ' + attr + '><span class="l">' + (plus ? PLUS : '') + '<span>' + text + '</span></span></button>' + (info || '') + '</li>';
 /* Kennzahl-Kachel. Ohne Wert (Strich) gibt es keine Kachel: Eine Reihe aus Strichen wirkt unfertig. Die übrigen Kacheln der Reihe teilen sich die Breite. */
@@ -6075,22 +6072,10 @@ const stillNeu = id => { const h = kHist(id), l = h[h.length - 1]; return l ? { 
    Je Satz das e1RM (e1, seit v259 Epley, v214–v258 Mittel aus Epley und Brzycki, mit exBw bei Dips und Klimmzügen; ohne Gewicht die Wiederholungen), die Verbesserung ist der Schnitt der Veränderung je Satz.
    (v191 bis v213 das 10RM nach Epley ohne Körpergewicht; am Prozent ändert 1RM oder 10RM nichts, der Faktor kürzt sich.)
    Verlauf: bis v188 nur der stärkste Satz; v189 Kette über alle Einheiten; v190 zählte ein Satz mit mehr Gewicht mindestens um dessen Anteil (von ihm verworfen: „nein“).
-   Rekord und „… geschätzt“ bleiben am stärksten Satz. */
+   Rekord und „… geschätzt“ bleiben am stärksten Satz. Seit v272 ersetzt durch Kraft (exKraft); die Rechnung satzVerh ist am 17.12. als ungenutzt entfernt, ihre Regeln leben in satzP weiter. */
 const satzWert = (q, bw) => q[0] + (bw || 0) > 0 ? e1(q[0] + (bw || 0), q[1]) : q[1];
-function satzVerh(a, b) {
-  let sum = 0, n = 0;
-  a.sets.forEach((q, j) => {
-    const l = b.sets[j];
-    if (!l || j === a.di || j === b.di || (q[0] + (a.bw || 0) > 0) !== (l[0] + (a.bw || 0) > 0)) return;
-    const alt = satzWert(l, a.bw); if (alt > 0) { sum += satzWert(q, a.bw) / alt; n++; }
-  });
-  return n ? sum / n : null;
-}
 /* Anteil als Text (0.02 → „+2,0 %“), unter 0,05 % „gleich“; gerundet wird erst hier */
 const pDelta = p => p == null ? null : Math.abs(p) < 0.0005 ? { t: 'gleich', c: '', p: 0 } : { t: (p > 0 ? '+' : '−') + kg(Math.abs(p * 100)) + ' %', c: p > 0 ? 'up' : 'down', p };
-function satzDelta(a, b) {   // Einheit a gegen Einheit b, null ohne Vergleich
-  const r = a && b ? satzVerh(a, b) : null; return r == null ? null : pDelta(r - 1);
-}
 /* Fortschritt je Übung (v214, seine Vorgabe 4.12., vom kleinsten Baustein nach oben; ersetzt v202, dort bester Satz und Schnitt im Kalendermonat):
    Satz = e1RM (e1). Einheitswert = Schnitt der e1RM aller Sätze ohne Dropsatz (er hält die Zahl der Sätze gleich); ohne Gewicht der Schnitt der Wiederholungen.
    Stand = Schnitt der Einheitswerte der letzten 30 Tage (nach Zeit, nicht nach Anzahl); ohne Einheit im Fenster kein Wert.
@@ -6193,8 +6178,8 @@ function setsBesser(a, b) {
 /* Text an einer Einheit im Verlauf der Übung (v187, sein Wort: „da steht gleich, obwohl besser: von Satz zu Satz prüfen, nicht nur stärkster Satz; jeder Satz besser ist Verbesserung“).
    Bis v186 der stärkste Satz allein (+ oder − in Prozent): Ein besserer zweiter Satz zählte nicht. */
 /* Ein Satz gegen denselben Satz der Einheit davor (v200, sein Wunsch 3.12.: „nach jedem Satz direkt sehen, ob besser, in Prozent zum letzten Mal“; seit v202 zeigt die Oberfläche davon nur die Farbe am 1RM, sein Wort: „sieht unsauber aus“):
-   Regeln wie satzVerh: gleiche Nummer, kein Dropsatz (di heute, l.di davor), nicht mit gegen ohne Gewicht; das Prozent ist am 1RM und am 10RM dasselbe. null ohne Vergleich. */
-function satzP(q, j, di, l, bw) {   // bw (G1): Körpergewicht der Einheit von q; beide Sätze rechnen damit, wie in satzVerh und setsBesser
+   Regeln wie die frühere Verbesserung (oben): gleiche Nummer, kein Dropsatz (di heute, l.di davor), nicht mit gegen ohne Gewicht; das Prozent ist am 1RM und am 10RM dasselbe. null ohne Vergleich. */
+function satzP(q, j, di, l, bw) {   // bw (G1): Körpergewicht der Einheit von q; beide Sätze rechnen damit, wie in setsBesser
   const v = l && l.sets[j];
   if (bw == null) bw = l && l.bw || 0;
   if (!v || !q[1] || j === di || j === l.di || (q[0] + bw > 0) !== (v[0] + bw > 0)) return null;
