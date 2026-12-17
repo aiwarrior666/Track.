@@ -14,7 +14,7 @@ const REGELN = {
 
 /* läuft in der Seite: misst alles Sichtbare im obersten Blatt oder in der Seite */
 const messen = R => {
-  const top = [...document.querySelectorAll('dialog[open]')].pop(), root = top || document.body, out = { schrift: [], schriftAlt: [], rund: [], rundAlt: [], milch: [], teil: [], teilAlt: [], tipp: [], n: 0 };
+  const top = [...document.querySelectorAll('dialog[open]')].pop(), root = top || document.body, out = { schrift: [], schriftAlt: [], rund: [], rundAlt: [], milch: [], teil: [], teilAlt: [], tipp: [], luft: [], n: 0 };
   const art = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.classList.length ? '.' + [...e.classList].slice(0, 3).join('.') : '');
   const wo = e => { const v = e.closest('dialog,.view'), el = e.parentElement; return art(e) + (el && !e.classList.length ? ' in ' + art(el) : '') + (v ? ' in ' + (v.id || v.tagName) : ''); };
   const sichtbar = e => (e.offsetParent || getComputedStyle(e).position === 'fixed') && e.getBoundingClientRect().width > 1;
@@ -57,11 +57,17 @@ const messen = R => {
   if (top) { const c = getComputedStyle(top), voll = top.offsetWidth >= innerWidth - 1; if (c.backgroundColor !== F.fest) out.teil.push('Blatt: Fläche ' + c.backgroundColor + ' · ' + art(top)); if (!voll && c.borderTopLeftRadius !== '32px') out.teil.push('Blatt: Rundung ' + c.borderTopLeftRadius + ' · ' + art(top)); }
   /* Tippflächen: jedes Bedienteil in die Mitte holen und nach vier Seiten abtasten */
   const trifft = (e, x, y) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t) || !!(t.closest('label') && t.closest('label').contains(e)) || t.closest('button,a,label') === e.closest('button,a,label')); };
+  /* Luft zwischen den Blöcken der Seite oder des Blatts: nur die Leiter 8 · 12 · 16 · 24 (DESIGN.md 2.1); ab 40 ist es freier Platz, kein Abstand */
+  { const haus = top ? top.querySelector('form') || top : document.querySelector('.view:not([hidden])'), fest = e => /absolute|fixed|sticky/.test(getComputedStyle(e).position), kinder = haus ? [...haus.children].filter(e => sichtbar(e) && e.getBoundingClientRect().height > 2 && !fest(e)) : [];
+    kinder.forEach((e, i) => { if (!i) return; const v = kinder[i - 1], l = Math.round(e.getBoundingClientRect().top - v.getBoundingClientRect().bottom), rand = [e, v].some(x => x.matches('.lx-tabs')) ? 1 : 0;   /* .lx-tabs: 1 px mehr Kasten für das äußere Pixel des Rings */
+      if (l > 0 && l < 40 && ![8, 12, 16, 24].includes(l + rand)) out.luft.push(l + ' zwischen ' + art(v) + ' und ' + wo(e)); }); }
   root.querySelectorAll('button,input:not([type="hidden"]),select,textarea,a[href]').forEach(e => {
     if (!sichtbar(e) || e.disabled || top && !top.contains(e)) return; if (!e.closest('.tabs,header.top,.fuss,.sh-head,.toast')) e.scrollIntoView({ block: 'center' });
     const r = e.getBoundingClientRect(), cx = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), cy = r.top + r.height / 2; if (cy < 0 || cy > innerHeight || !trifft(e, cx, cy)) return;
     const weit = (dx, dy) => { let d = 0; while (d < 44 && trifft(e, cx + dx * (d + 1), cy + dy * (d + 1))) d++; return d; };
     const b = weit(-1, 0) + weit(1, 0) + 1, h = weit(0, -1) + weit(0, 1) + 1;
+    /* liegt ein offenes Menü oder ein Hinweis zum Teil darüber, zählt das Teil nicht: Das Schwebende ist dann das Ziel (17.12., nach den neuen Abständen lag die Kante des Menüs mitten auf „Empfehlung“) */
+    if ([[0, -22], [0, 22], [-22, 0], [22, 0]].some(([dx, dy]) => { const t = document.elementFromPoint(cx + dx, cy + dy), f = t && t.closest('.lx-pm,.pull-m,.toast'); return f && !f.contains(e); })) return;
     if (b < 43 || h < 43) out.tipp.push(Math.min(b, 44) + '×' + Math.min(h, 44) + ' ' + wo(e) + ' „' + (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 14) + '“');
   });
   return out;
@@ -71,7 +77,7 @@ lauf(async () => {
   const P = pruefer('Design-Regeln');
   for (const [breite, hell] of [[390, false], [320, true]]) {
     const B = ' (' + breite + ' px' + (hell ? ', hell' : ', dunkel') + ')';
-    const o = await oeffnen({ daten: beispiel(), breite, hell, url: process.env.ALT ? 'file://' + process.env.ALT + '/index.html' : undefined }), p = o.page, alle = { schrift: new Set(), schriftAlt: new Set(), rund: new Set(), rundAlt: new Set(), milch: new Set(), teil: new Set(), teilAlt: new Set(), tipp: new Set() };
+    const o = await oeffnen({ daten: beispiel(), breite, hell, url: process.env.ALT ? 'file://' + process.env.ALT + '/index.html' : undefined }), p = o.page, alle = { schrift: new Set(), schriftAlt: new Set(), rund: new Set(), rundAlt: new Set(), milch: new Set(), teil: new Set(), teilAlt: new Set(), tipp: new Set(), luft: new Set() };
     let teile = 0, orte = 0;
     const lesen = async () => { const m = await p.evaluate(messen, REGELN); teile += m.n; orte++; Object.keys(alle).forEach(k => m[k].forEach(x => alle[k].add(x))); };
     const zu = async () => { await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await p.waitForTimeout(250); };
@@ -97,6 +103,7 @@ lauf(async () => {
     P.ok('Milchglas nur an Schwebendem' + B, !alle.milch.size, zeig('milch'));
     P.ok('Karte, Kachel, Knöpfe, Chip, Schalter, Feld, Blatt, Schwebendes: jedes folgt seiner Regel' + B, !alle.teil.size, zeig('teil', 20));
     P.ok('Tippflächen mindestens 44 × 44' + B, !alle.tipp.size, zeig('tipp', 20));
+    P.ok('Luft zwischen Blöcken: nur 8, 12, 16 oder 24' + B, !alle.luft.size, zeig('luft', 20));
     P.ok('keine Seitenfehler' + B, !o.fehler.length, o.fehler.join());
     console.log('            bekannte Abweichungen' + B + ': Schrift ' + alle.schriftAlt.size + ' Stellen, Rundung ' + alle.rundAlt.size + ', Teile ' + alle.teilAlt.size);
     if (process.env.ZEIG) ['schriftAlt', 'rundAlt', 'teilAlt'].forEach(k => console.log('            ' + k + ':\n            ' + zeig(k, 60)));
@@ -108,6 +115,12 @@ lauf(async () => {
     const r2 = rund.filter(x => !erlaubt.test(x)), stufen = (css.match(/--t-[a-z]+:\s*[0-9.]+px/g) || []).map(x => parseFloat(x.split(':')[1]));
     P.ok('im Code: keine feste Schriftgröße, nur die Variablen --t-…', !fest.length, fest.slice(0, 8).join(' · '));
     P.ok('im Code: Rundungen nur über --r-… (außer Kapseln)', !r2.length, r2.slice(0, 8).join(' · '));
+    const regeln = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim().split('\n').pop(), m[2]]), frei = [], zust = [];
+    regeln.forEach(([sel, r]) => { (r.match(/(?:^|;|\s)(?:row-|column-)?gap:[^;]+/g) || []).forEach(g => { if (/calc|clamp|var\(/.test(g)) return; (g.match(/[0-9.]+px/g) || []).forEach(v => { if (![0, 1, 2, 3, 4, 8, 12, 16, 24].includes(parseFloat(v))) frei.push(sel.slice(0, 30) + ' ' + g.trim()); }); });
+      if (/:active/.test(sel) && (/opacity:(?!var\(--gedrueckt\))/.test(r) || /scale\((?!var\(--nach)/.test(r))) zust.push(sel.slice(0, 40));
+      if (/:disabled|aria-disabled/.test(sel) && /opacity:(?!var\(--gesperrt)/.test(r)) zust.push(sel.slice(0, 40)); });
+    P.ok('im Code: Abstände in Gruppen (gap) nur 4, 8, 12, 16, 24 (Feinmaß 1 bis 3)', !frei.length, frei.slice(0, 8).join(' · '));
+    P.ok('im Code: gedrückt und gesperrt nur über die Variablen der Zustände', !zust.length, zust.slice(0, 8).join(' · '));
     P.ok('im Code: die Variablen --t-… sind genau die zwölf Stufen', JSON.stringify(stufen) === JSON.stringify(REGELN.STUFEN), stufen.join()); }
   await P.ende(null, []);
 });
