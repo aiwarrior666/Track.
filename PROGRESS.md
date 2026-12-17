@@ -1,6 +1,12 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
+- **Einstieg für eine neue Sitzung (Stand 17.12. nachmittags):**
+  - Die ganze Arbeit seit v302 liegt unveröffentlicht auf dem Zweig `claude/magical-edison-kv4tch`; `main` ist v302. Eine neue Sitzung holt zuerst diesen Zweig und arbeitet auf ihm weiter (oder auf einem neuen Zweig, der von ihm abgeht). Nichts nach `main`, keine neue Version, kein Bau der iPhone-App, bis er es sagt („erst veröffentlichen, wenn alles steht“).
+  - Wie er es mag: `BEREICHE.md`, „So mag er es“ (oben in „Vorlieben mit Herleitung“). Plan und Reihenfolge: `PLAN-RELEASE.md`.
+  - Seine Wahl steht aus: Tafeln 17 (Schalter), 18 (Verlauf der Übung), 19 (Figur), siehe unten; dazu, ob Farbiges im Menü „…“ weich durchschimmern darf. Die Bilder der Tafeln lagen nur im Arbeitsordner und sind in einer neuen Sitzung weg: mit `tests/werkzeug/` neu erzeugen.
+  - Werkzeuge der Sitzung (Erzeuger des Glas-Blocks, Entwurf der Figur, Varianten und Tafeln): `tests/werkzeug/`, dort `LIESMICH.md`.
+  - Private Vorschau zum Antippen: Artifact „Track. Vorschau“, bauen mit `node tests/vorschau.js <ziel>/index.html`, dann als neue Fassung desselben Artifacts veröffentlichen (bleibt privat).
 - **Nachtsession 16./17.12. auf dem Zweig `claude/magical-edison-kv4tch` (nicht veröffentlicht, Stand der App bleibt v302).** Auftrag und Entscheidungen: `PLAN-RELEASE.md` (Release für andere, zuerst Gym). Sein Wort 16.12.: „arbeite bis 08:00 selbständig“, nichts nach `main`, keine Version, kein Bau der iPhone-App. Commits: G0 `ce8b801`, G1 `3d17616`, G2+G3 `82bb913`, G1b `9b6449c`, G4 `774b9a9`.
   - G0: Das Paket aus v283 (Katalog, „Übung wählen“, Austauschen, Generator, Progression, leichte Woche, leerer Start, „Alle Daten löschen“) liegt wieder auf dem Stand v302.
   - G1 Rechnungen: Körpergewicht des Tages aus dem gleitenden Schnitt der Wiegungen (`bwAm`, `exBw`; bis v302 fest 90 kg), rückwirkend für alle Einheiten; Anteil je Übung im Katalog (`ka=`: Liegestütze 65 %, Kniebeuge 85 % …, Schätzwerte); Empfehlung, Pause, leichte Woche, Dropsatz und Kurve rechnen mit der ganzen Last. Vergleich mit dem letzten Mal (Prozent, Farbe am Satz) bei gleichem Körpergewicht; Rekord und Pokal nur, wenn auch ohne die Waage besser. Großer Schritt (`GROSS = 2`): mehr Gewicht erst, wenn mit dem neuen Gewicht höchstens zwei Wdh zum unteren Ende fehlen, sonst Gewicht halten und eine Wdh mehr (Grund `gross`); ab acht über dem oberen Ende der Schritt mit der ehrlichen Zahl, wenn wenigstens 3 Wdh gehen.

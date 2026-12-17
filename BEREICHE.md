@@ -276,7 +276,7 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
   - Wo: Gewähltes (`.chip`, `.lx-tab`, `.pf-d`, `.lx-akt button` mit `aria-pressed="true"`, `.rv-b.an`, Markierung der Schalter `.seg2`, heutiger Tag `.wd.now`, gewählter Bereich der Leiste; alle ohne Fläche und ohne Farbe); Schwebendes (Leiste `.tabs-in`, Hinweis `.toast`, Menüs `.lx-pm`/`.pull-m`, `#bb-bar`; durchscheinend mit Unschärfe, Menüs 84 % von `--schild` und `saturate(1.2)`, sonst schlägt Grün durch); runde Knöpfe und „…“ (`.x`, `.x.sm`, `.add`/`#gear`, `.lx-m`; offenes „…“ mit `--fill`). Alles andere wie vor dem Glas (`--surface`, `--rand`, `--rand-s`); `.kset button`, `.pst button` und Stepper bleiben mit Fläche.
   - Ein Baustein, der Ring (an seinem Bild der Eingabeleiste gemessen, Werte bei „Auswahl als Linie“ unten): Pseudo-Element in `--hn`-facher Größe (`--hn` 1/2/3 = Gerätepixel je Punkt), `scale(1/--hn)`, Rand 1 px + 2 px Schein über drei Masken; Auslauf nach innen `--g-aus` (Hintergrund des Teils), äußere Pixel `--g-pix` (Schatten). Feste Ecken: `border-radius:calc(R*var(--hn))` am Ring und `--gd` = Durchmesser der Ecke in Gerätepixeln (Standard 100 % = Kapsel/Kreis). `max()/min()` in den Stops, damit niedrige Teile unten nicht dunkler werden.
   - Wandernde Markierungen (`.seg2 button[aria-pressed="true"]::before`, `.tabs-in::before`) sind selbst der Ring: ihr `transform` endet mit `scale(1/--hn)`, ebenso `@keyframes gleit`. Leiste über Variablen `--f` (1; 1.13 bei `.breit`; 1.24 bis 350 px) und `--sx/--sy` (1.07/1.12 bei `.zieht`); Auslauf und äußere Pixel liegen an `.tab[aria-current="page"]::before`.
-  - Der Block wird erzeugt (Arbeitsordner der Sitzung, `glas3/bau.js`), nicht von Hand zusammengesetzt; wer ihn ändert, misst danach mit `tests/glas.js` (Hilfen in `tests/ring.js`: Soll je Gerätepixel aus seinem Bild) und im Kern von Safari (`tests/webkit.py`).
+  - Der Block wird erzeugt (`tests/werkzeug/glas-bau.js`, Kopie aus dem Arbeitsordner der Sitzung), nicht von Hand zusammengesetzt; wer ihn ändert, misst danach mit `tests/glas.js` (Hilfen in `tests/ring.js`: Soll je Gerätepixel aus seinem Bild) und im Kern von Safari (`tests/webkit.py`).
   - Hell: Linie dunkel (`--gl` 11,18,32), heller Schein innen; Nachtblau wie dunkel. Grenzen: Seine Ecke ist fast ein Kreis (mittlerer Abstand 0,4 Gerätepixel), bei 20–40° läuft sie bis 1,3 Pixel weiter außen; `corner-shape` verworfen. Milchglas muss überall gleich weich sein (sein Wort 17.12.: „wieso ist die Transparenz ungleichmäßig? iOS macht es nicht so“); am iPhone ungeprüft.
 - **Auswahl als Linie wie Glas (17.12., auf dem Zweig; löst die Fläche `--wahl` aus v288 ab):** sein Wort „gibt's dafür edlere, dezentere Version?“ (weiße Fläche mit schwarzer Schrift war ihm zu laut), dann Richtung Glas, dann ein Bild der Eingabeleiste der Claude-App („genauso die Linien“), Wahl A, „Hintergrund völlig transparent“, „auf den kleinsten Pixel“. Gilt für `.chip`, `.lx-tab`, `.pf-d`, `.lx-akt button` mit `aria-pressed="true"` und `.rv-b.an`; der Kalender-Tag bleibt der weiße Kreis wie in iOS, `.seg2` und die Zahlenliste bleiben.
   - Aufbau (ein Wert je Gerätepixel, Deckkraft der Linienfarbe `--gl`: dunkel Weiß, hell die Tinte): Linie ein Gerätepixel, oben 40 %, unten 37 %, über die Höhe abfallend bis rund 12 % an den Seiten (Verlauf in Prozent der Höhe, darum bei jeder Kapselhöhe gleich); dahinter zwei Pixel Schein (55 % und 37 % der Linie, an den Seiten 0); Auslauf nach innen ab dem vierten Pixel 6 % bis 0 über rund 7 pt (unten etwas schwächer); außen oben 10 %, unten 9 % auf einem Pixel; an den Seiten außen ein Pixel 6 %, davor ein dunkles Pixel 44 % in `--gk` (dunkel Schwarz, hell Weiß). Fläche durchsichtig.
@@ -319,6 +319,27 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
 - Hell, dunkel und 320 px Breite müssen funktionieren; nichts seitlich wischbar oder abgeschnitten.
 
 ## Vorlieben mit Herleitung
+### So mag er es: Aussehen, Bedienung, Zusammenarbeit (gesammelt 17.12.2026 aus seinen Worten; zuerst lesen, bei Neuem hier nachtragen)
+Aussehen
+- Clean vor allem: im Zweifel weglassen; die sauberste Variante ist A und meine Empfehlung. „Cleaner und gleichzeitig mehr wichtige Infos“: eine Zeile, ein Name, eine Zahl, die etwas sagt; keine zweite Zeile, die nichts Neues bringt.
+- Kein zusätzlicher Knopf, wenn ein vorhandenes Teil die Aufgabe tragen kann („ohne neuen Button für mehr Cleanheit, mag sowas“): Tipp auf die Pausenzahl öffnet ihre Einstellung.
+- Gewähltes nie als weiße Fläche mit schwarzer Schrift („edler, dezenter“): durchsichtige Kapsel mit Glas-Ring.
+- Glas wie iOS heißt sparsam: nur an dem, was sich ändert oder schwebt (Gewähltes, Leiste, Hinweis, Menüs, runde Knöpfe). Überall war ihm „zu viel“. Festes sieht aus wie der Hintergrund, Schwebendes scheint durch, überall gleichmäßig.
+- Linien genau wie in seinen Beispielbildern, am Pixel gemessen, mit weichem Auslauf; kein harter Schnitt, nicht zu stark, nicht zu schwach.
+- Keine zwei Linien dicht nebeneinander („diese doppelte, irgendwie unsauber“): Bahn und Markierung eines Schalters tragen zusammen nur eine Kante.
+- Symmetrie und Ruhe: zwei Knöpfe gleich breit übereinander; eine Überschrift sitzt nah an ihrem Inhalt; gleiche Abstände; Hinweise wie „Rückgängig“ weit unten.
+- Verlauf zum Durchscrollen, alles untereinander, statt zwischen Monaten zu blättern.
+- Rückblick einer Einheit wie die Trainingshistorie: je Übung eine Karte mit allen Sätzen, kein Formular.
+- Zeichnungen (Figur, Symbole) aus einem Guss, modern, fertig; einzelne lose Teile wirken „unfertig“.
+- Dunkel zuerst (Graphit, blaue Akzente); hell und 320 px müssen trotzdem stimmen.
+Zusammenarbeit
+- Bei jeder Änderung am Aussehen eine Tafel: links „Heute“, daneben A, B, C mit großen Buchstaben, Beispieldaten; dazu eine Empfehlung in einem Satz. Er antwortet nur mit Buchstaben („A A BB“). Gibt er direkt vor, was er will: bauen und Vorher-Nachher zeigen. Reine Fehler gleich beheben.
+- Beispielbilder meint er wörtlich und eng: vor dem Bauen in einem Satz sagen, was ich daraus übernehme (bei den Glas-Bildern ging es nur um die Linien).
+- „Ordentlich prüfen“ heißt: jede Seite vorher und nachher im selben Zustand, nicht Stichproben; das Ergebnis in wenigen Sätzen.
+- Er sieht jedes Bild, das ich im Chat öffne, und liest es als Entwurf: Prüfbilder mit Kunstmuster vorher ansagen oder nicht im Chat öffnen.
+- Er testet in der privaten Vorschau am iPhone und schickt Bildschirmfotos; nach jedem gebauten Schritt die Vorschau aktualisieren.
+- Veröffentlicht wird erst, wenn alles steht (sein Wort 16.12.): bis dahin bleibt alles auf dem Zweig, nichts nach `main`, die Version bleibt stehen.
+
 ### Kurzform (aus `CLAUDE.md` hierher verschoben, 01.12.2026; Allgemeines über ihn steht im Gedächtnis)
 - Schlaf kommt aus der Apple Watch, nicht aus Whoop (sein Wort 10.12.: „Whoop rechnet Schlaf auch deutlich anders, aber vertraue Apple Watch mehr“; Whoop zeigte in derselben Nacht viel mehr Tiefschlaf und Wachzeit). Seit v255 rechnet die Erholung nur noch mit Watch-Daten, ganz ohne Whoop.
 - Bei drei Varianten (12.12.2026, sein Wort „A, bevorzuge immer am cleansten“): die sauberste Variante als A zeigen und empfehlen, ohne Zusatzzeile, wenn eine bestehende Kachel die Info tragen kann (Beispiel: tiefster Puls mit Uhrzeit statt „Min“).
