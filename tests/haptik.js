@@ -180,12 +180,12 @@ lauf(async () => {
   P.ok('Teil geöffnet: Balken des Ziels wächst („wachs“)', ba.neu && ba.name === 'wachs', JSON.stringify(ba));
   await page.waitForTimeout(900); ba = await bal();
   P.ok('0,9 s später: Klasse „neu“ weg, nichts wächst noch einmal', !ba.neu && ba.name === 'none', JSON.stringify(ba));
-  // Umschalter Monat/Jahr: Die Markierung ist eine eigene Fläche und startet dort, wo sie vorher stand („Monat“ steht links von „Jahr“: Start links, also ein negativer Versatz)
+  // Umschalter Monat/Jahr: Die Markierung ist ein eigenes Teil (seit dem Glas ohne Fläche, nur die Linie) und startet dort, wo sie vorher stand („Monat“ steht links von „Jahr“: Start links, also ein negativer Versatz)
   await bereich(page, 'training'); await page.waitForTimeout(300);
   await page.click('#v-training .seg2.mini button[aria-pressed="false"]');
   const um = await page.evaluate(() => { const b = document.querySelector('#v-training .seg2.mini button[aria-pressed="true"]'), v = getComputedStyle(b, '::before');
-    return { text: b.textContent.trim(), gleit: b.classList.contains('gleit'), von: parseFloat(b.style.getPropertyValue('--von')), name: v.animationName, flaeche: v.backgroundColor, knopf: getComputedStyle(b).backgroundColor }; });
-  P.ok('„Jahr“ gewählt: Markierung gleitet von links herüber', um.text === 'Jahr' && um.gleit && um.von < 0 && um.name === 'gleit' && um.flaeche !== 'rgba(0, 0, 0, 0)' && um.knopf === 'rgba(0, 0, 0, 0)', JSON.stringify(um));
+    return { text: b.textContent.trim(), gleit: b.classList.contains('gleit'), von: parseFloat(b.style.getPropertyValue('--von')), name: v.animationName, flaeche: v.backgroundColor, linie: /inset/.test(v.boxShadow), knopf: getComputedStyle(b).backgroundColor }; });
+  P.ok('„Jahr“ gewählt: Markierung gleitet von links herüber', um.text === 'Jahr' && um.gleit && um.von < 0 && um.name === 'gleit' && um.flaeche === 'rgba(0, 0, 0, 0)' && um.linie && um.knopf === 'rgba(0, 0, 0, 0)', JSON.stringify(um));
   P.ok('mit Bewegung: kein Fehler', !fehler.length, fehler.join(' · '));
   await P.ende(browser, []);
 });

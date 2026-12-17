@@ -76,7 +76,7 @@ lauf(async () => {
         return { farbe: c.color, tinte: getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(), grund: c.backgroundColor, ring: v.content, zeiger: v.pointerEvents,
           nGrund: cn.backgroundColor, nBild: cn.backgroundImage, nRing: getComputedStyle(n, '::before').content, nKante: cn.boxShadow !== 'none' }; }, SEL);
       P.ok('Schrift in der Tinte, keine Fläche, der Ring fängt keine Tipps', st.farbe === 'rgb(245, 245, 247)' && st.tinte.toUpperCase() === '#F5F5F7' && st.grund === 'rgba(0, 0, 0, 0)' && st.ring !== 'none' && st.zeiger === 'none', JSON.stringify(st));
-      P.ok('Gegenfall: nicht gewählter Reiter ohne Ring, mit der leisen Kante (seit dem Glas ohne Fläche)', st.nGrund === 'rgba(0, 0, 0, 0)' && st.nBild === 'none' && st.nRing === 'none' && st.nKante, JSON.stringify(st));
+      P.ok('Gegenfall: nicht gewählter Reiter ohne Ring, mit der Linie jedes Knopfs (seit dem Glas ohne Fläche)', st.nGrund === 'rgba(0, 0, 0, 0)' && st.nBild === 'none' && st.nRing === 'none' && st.nKante, JSON.stringify(st));
       // Lage: alle Reiter gleich hoch und auf einer Linie, die Zeile schneidet das äußere Pixel nicht ab, nichts rollt quer mit
       const lage = await p.evaluate(() => { const t = document.querySelector('#l-tabs'), r = t.getBoundingClientRect(), k = [...t.querySelectorAll('.lx-tab')].map(e => e.getBoundingClientRect());
         return { oben: k.map(b => Math.round((b.top - r.top) * 100) / 100).join(','), hoch: k.map(b => b.height).join(','), zeile: r.height, doc: document.documentElement.scrollWidth - innerWidth,
