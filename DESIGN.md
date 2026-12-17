@@ -118,7 +118,7 @@ Glas gibt es nur in drei Fällen: was **schwebt** (Leiste, Hinweis, Menü, Balke
 ## 8. Zustände (für jedes Teil gleich)
 - **Gewählt**: Glas-Ring, Schrift `--ink` und 600, nie Farbe. Eine Kapsel unter anderen Kapseln (Chip, Reiter im Blatt, Wochentag, Dropsatz, Reserve) trägt dazu Stufe 3; die nicht gewählten daneben sind leise. Eine wandernde Markierung (Schalter, Leiste unten) und der heutige Tag sind nur der Ring: Dort zeigen Bahn und Lage die Wahl.
 - **Gedrückt**: Zeile bekommt Stufe 2 · Teil mit Fläche gibt nach, je kleiner, desto mehr, damit es immer rund 3 px sind (Karte 98 % `--nach-gross`, Knopf und Chip 97 % `--nach`, runder Knopf 94 % `--nach-klein`, Zeichen 86 % `--nach-zeichen`) · Schrift, Zeichen ohne Fläche und Termin im Raster 50 % Deckkraft (`--gedrueckt`).
-- **Gesperrt**: 40 % Deckkraft (`--gesperrt`). Ist das Gesperrte eingeschaltet (der letzte Bereich, das letzte Gerät): 60 % (`--gesperrt-an`), es muss als „an“ lesbar bleiben.
+- **Gesperrt**: 40 % Deckkraft (`--gesperrt`). Ist das Gesperrte eingeschaltet (der letzte Bereich, das letzte Gerät): 60 % (`--gesperrt-an`), es muss als „an“ lesbar bleiben. Ein gesperrter, nicht gewählter Chip rechnet seine 40 % von der Tinte, nicht von der leisen Schrift (sonst ist das Wort nicht mehr zu lesen).
 - **Fokus** (Tastatur): Umriss 2 px in `--at`.
 - **Fehler**: ein Satz in Rot unter dem Feld; nichts wird still gestrichen.
 - **Leer**: siehe Gruppen. **Lädt**: der alte Wert bleibt stehen, bis der neue da ist; keine Platzhalter, die springen.

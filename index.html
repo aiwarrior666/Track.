@@ -1630,6 +1630,7 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 /* Chips: gewählt und nicht gewählt (17.12. abends, seine Wahl B aus Tafel 22): nicht gewählt ist leise (Fläche Stufe 1 mit Kante, Schrift --muted), gewählt trägt Fläche Stufe 3 unter dem Glas-Ring
    (Block „Glas“). Überall gleich, auch in Karten, „Plan erstellen“ und Ausstattung; ein Chip ohne Zustand (Aktion wie „+“) behält Fläche und Schrift. */
 .chip[aria-pressed="false"]{background:var(--surface);color:var(--muted)}
+.chip[aria-pressed="false"][aria-disabled="true"],.chip[aria-pressed="false"]:disabled{color:var(--ink)}   /* gesperrt und nicht gewählt: 40 % von der Tinte wie bis 17.12. (von --muted aus wäre das Wort kaum zu lesen) */
 .stepper button,.mnav button{border:0;background:var(--surface)}
 .mnav button{background:none;color:var(--accent)}
 .mnav button:disabled{color:var(--muted)}

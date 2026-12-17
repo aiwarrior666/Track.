@@ -67,6 +67,9 @@ lauf(async () => {
       await p.click('#es-body .chip[aria-pressed="false"]'); await p.waitForTimeout(250);
       const nach = await p.evaluate(() => ({ kz: JSON.parse(localStorage.getItem('takt.v1')).E.kz.join(','), an: document.querySelector('#es-body .chips').querySelectorAll('.chip[aria-pressed="true"]').length }));
       P.ok('ein dritter Chip gewählt: gespeichert, drei tragen die Linie', vor === 'kraft,tempo' && nach.kz.split(',').length === 3 && nach.an === 3, vor + ' → ' + JSON.stringify(nach));
+      // Gegenfall: Mit drei gewählten sind die übrigen gesperrt und bleiben lesbar wie vorher (40 % von der Tinte, nicht von der leisen Schrift)
+      const zu = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('#es-body .chip[aria-pressed="false"][aria-disabled="true"]')); return c.color + ' ' + c.opacity; });
+      P.ok('Gegenfall: gesperrter, nicht gewählter Chip wie vorher (Tinte, 40 %)', zu === 'rgb(245, 245, 247) 0.4', zu);
       await p.reload(); await p.waitForTimeout(400); await einstSeite(p, 'gstat'); await p.waitForTimeout(400);
       const pr3 = await profil(o, hp, C, 3), an = await p.evaluate(() => document.querySelector('#es-body .chips').querySelectorAll('.chip[aria-pressed="true"]').length);
       P.ok('nach Neuladen: weiter drei gewählt, Linie wie im Bild', an === 3 && gegenBild(pr3, 3, true, 0, true) === '', an + ' ' + gegenBild(pr3, 3, true, 0, true));
