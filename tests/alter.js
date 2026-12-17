@@ -70,6 +70,11 @@ lauf(async () => {
     gleich('ohne Geburtstag: Hinweis mit Knopf', await page.$eval('#v-gewicht .empty', e => e.innerText.includes('Geburtstag') && !!e.querySelector('[data-g="algeb"]')), true);
     await page.click('#v-gewicht [data-g="algeb"]'); await page.waitForTimeout(250);
     gleich('Knopf öffnet Einstellungen → Gesundheit', await page.$eval('#es-title', e => e.textContent), 'Gesundheit');
+    /* Sein Bild 17.12.: Im kurzen Feld rechts in der Zeile stand das Datum links, rechts blieb das Feld leer. Mittig; am iPhone richtet die eigene Regel für den Wert das Datum aus
+       (der Test-Browser kennt sie nicht, darum auch im Code geprüft). Gegenfall: Das breite Datumsfeld im Blatt Gewicht bleibt linksbündig wie ein Textfeld. */
+    gleich('Geburtstag: Datum im kurzen Feld mittig', await page.$eval('#es-geb', e => getComputedStyle(e).textAlign), 'center');
+    p.ok('Geburtstag: mittig auch am iPhone (Regel für den Wert des Datums)', /\.es-geb input::-webkit-date-and-time-value\{text-align:center\}/.test(require('fs').readFileSync(require('path').resolve(__dirname, '..', 'index.html'), 'utf8')));
+    gleich('Gegenfall: breites Datumsfeld bleibt linksbündig', await page.$eval('#w-date', e => getComputedStyle(e).textAlign), 'start');
     await page.fill('#es-geb', '2001-03-15'); await page.dispatchEvent('#es-geb', 'change');
     await page.click('#es-body [data-h="sex"][data-v="w"]');
     gleich('gespeichert: Geburtstag und Geschlecht', await gespeichert(page).then(d => [d.E.geb, d.E.sex]), ['2001-03-15', 'w']);
