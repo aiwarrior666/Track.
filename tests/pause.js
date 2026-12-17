@@ -160,6 +160,23 @@ lauf(async () => {
     fehler.push(...a.fehler); await a.browser.close();
   }
 
+  /* 12a. Zeit gesenkt, während die Pause läuft (Fund des Prüfers 17.12. nachts): Ist das neue Ende schon vorbei, wird die geplante Mitteilung gestrichen (sek 0),
+     sonst meldet das iPhone später noch einmal „Pause vorbei“. Gegenfall: Liegt das neue Ende noch vorn, wird neu geplant, nicht gestrichen. */
+  {
+    const a = await oeffnen({ daten: daten({ pz: 180, pzk: 90 }), uhr: UHR, skript: hStub }), q = a.page;
+    await start(q); await satz(q, 100, 8);
+    await q.clock.fastForward(30000); await q.waitForTimeout(60);
+    await q.click('#l-rest'); await q.waitForTimeout(300);
+    await tipp(q, 'g', '-1', 1); await q.waitForTimeout(100);
+    const vorn = (await pausen(q)).pop();
+    P.ok('Gegenfall: nach 0:30 auf 2:45 gesenkt: neu geplant in rund 135 s, nicht gestrichen', vorn && vorn.sek >= 133 && vorn.sek <= 136, JSON.stringify(vorn));
+    await q.clock.fastForward(90000); await q.waitForTimeout(60);
+    await tipp(q, 'g', '-1', 5); await q.waitForTimeout(100);
+    const ms = (await pausen(q)).map(m => m.sek), wert = await q.evaluate(() => document.querySelector('#pz-body .pz-st>b').textContent);
+    P.ok('nach 2:00 auf 1:30 gesenkt: zuletzt sek 0 (geplante Mitteilung gestrichen), danach kein neuer Termin, nur weiter Streichen', wert === '1:30' && ms[ms.length - 1] === 0 && ms.slice(ms.indexOf(0)).every(s => s === 0), wert + ' ' + JSON.stringify(ms));
+    fehler.push(...a.fehler); await a.browser.close();
+  }
+
   /* 12. Schmal und hell: nichts ragt aus dem Blatt, Knöpfe liegen frei */
   for (const [B, opt] of [[' (320 px, hell)', { breite: 320, hell: true }], [' (320 px)', { breite: 320 }]]) {
     const d = daten({ pz: 600, pzk: 90 }); d.K.ex.a.n = 'Kniebeuge mit der Sicherheitsstange im Rack';

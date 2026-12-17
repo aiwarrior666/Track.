@@ -6400,7 +6400,7 @@ function kExListe() {
   const plan = Object.keys(platz).length > 0, ab = rows[0].last ? keyOf(addDays(parseKey(rows[0].last.d), -28)) : '';
   const jung = plan ? rows.filter(o => o.x.id in platz).sort((a, b) => platz[a.x.id] - platz[b.x.id]) : ab ? rows.filter(o => o.last && o.last.d > ab) : rows, alt = rows.filter(o => jung.indexOf(o) < 0);
   /* Zeile (17.12., seine Wahl B): Name, Pokal bei Rekord im Zeitraum, darunter das höchste 1RM; in der Mitte eine kleine Kurve der letzten Einheiten, rechts die Kraft der Übung
-     am Ende des Zeitraums (v272). Das Tempo (v219 bis 16.12. klein unter der Zahl) steht im Blatt der Übung; die Kurve zeigt die Richtung. */
+     am Ende des Zeitraums (v272). Das Tempo (v219 bis 16.12. klein unter der Zahl) stand bis zum Verlauf als eine Liste (17.12., seine Wahl C) in den Kacheln je Monat im Blatt der Übung; seitdem steht es je Übung nirgends (Frage an ihn offen, PROGRESS.md). Die Kurve zeigt die Richtung. */
   const zeile = o => {
     const drin = drinN(o.hist, pre), d = drin ? kraftD(exKraft(o.hist, perEnde(pre), pre.length === 7 ? pre + '-01' : null)) : null, rek = !!(drin && exRekIn(o.hist, pre));
     return '<li><button type="button" class="two exz" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + (rek ? POKAL : '') + '</span><small>' +
@@ -7310,8 +7310,8 @@ function exInfo(full) {
 function exFigsHTML(full) {
   if (!full.length) return '';
   const i = exInfo(full);
-  /* Kraft steht im Monat darunter (P1, M7: nicht zweimal). „1RM max“ oben ist der Rekord über alle Einheiten (v223, wie das beste e1RM fest bei Hevy und Alpha Progression), im Monat das höchste
-     dieses Monats (v272, gold mit Pokal, wenn darin ein Rekord fiel): zwei Werte, gleich nur im Monat des Rekords. N1 hatte ihn oben kurz weggenommen; dann stand der Rekord nirgends als Zahl. */
+  /* Kraft steht in der Liste der Übungen rechts in der Zeile (P1, M7: nicht zweimal); die Kacheln je Monat (Kraft, Tempo, 1RM des Monats) sind mit dem Verlauf als eine Liste weg (17.12., seine Wahl C).
+     „1RM max“ ist der Rekord über alle Einheiten (v223, wie das beste e1RM fest bei Hevy und Alpha Progression). N1 hatte ihn kurz weggenommen; dann stand der Rekord nirgends als Zahl. */
   return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].kb ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(rmText(rmMax(full)), 'kg', rmL() + ' max') : fig(String(i.best), 'Wdh', 'Bestwert')) +
     fig(String(full.length), '', full.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
 }
@@ -12807,7 +12807,7 @@ function hPause() {
   const L = K.live, pz = L && E.pzm !== 0 ? pauseZiel(pzLiveId(L)) : 0, bis = L && L.last && pz && istAn('kraft') ? L.last + pz * 1000 : 0;   // pzm 0: Die Zahl wird grün, das iPhone meldet sich nicht
   if (String(bis) === hPzAlt) return; hPzAlt = String(bis);
   const sek = bis ? Math.round((bis - Date.now()) / 1000) : 0;
-  if (bis && sek < 1) return;   // schon vorbei
+  if (bis && sek < 1) { hPost({ art: 'pause', sek: 0, text: '' }); return; }   // schon vorbei (Zeit im Blatt „Pause“ gesenkt): die geplante Mitteilung streichen, sonst meldet das iPhone später noch einmal
   let text = '';
   if (bis) { const it = L.items.find(x => undone(x) >= 0), ex = it && K.ex[it.id]; if (it) text = hCut(ex ? ex.n : 'Übung', 40) + ' · Satz ' + (undone(it) + 1) + ' von ' + it.sets.length; }
   hPost({ art: 'pause', sek, text });
