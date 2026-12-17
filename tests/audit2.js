@@ -15,7 +15,8 @@ lauf(async () => {
   {
     const a = await mitEv({ uhr: new Date('2026-12-11T12:00:00'), daten: { S: { routines: [] }, LY: {}, K: { ex: { a: { n: 'Bankdrücken' } }, log: {
       '2026-11-05': { a: [[80, 10], [80, 9], [80, 8]] }, '2026-11-25': { a: [[85, 10], [85, 9], [85, 8]] } } } } });
-    P.ok('Gym: Monate nur mit Einheit (November, kein Dezember)', (await a.ev('exMonate(kHist("a")).map(q => q.ym).join()')) === '2026-11', await a.ev('JSON.stringify(exMonate(kHist("a")))'));
+    /* bis 17.12. über exMonate() (Monatswerte für die Jahresansicht im Blatt der Übung, mit ihr entfernt); dieselbe Regel trägt drinN(): Ein Monat zählt für eine Übung nur mit einer Einheit darin */
+    P.ok('Gym: ein Monat zählt nur mit Einheit (November ja, Dezember nein)', (await a.ev('[drinN(kHist("a"), "2026-11"), drinN(kHist("a"), "2026-12")].join()')) === 'true,false', await a.ev('[drinN(kHist("a"), "2026-11"), drinN(kHist("a"), "2026-12")].join()'));
     const t = await a.ev('(() => { const d = document.createElement("div"); d.innerHTML = exMonFigs(kHist("a"), "2026-12"); return d.textContent; })()');
     P.ok('… Dezember-Kacheln ohne Prozent und ohne Pokal (leer; seit v272 Kraft nur in Monaten mit Einheit)', t.indexOf('%') < 0 && t.indexOf('+') < 0, t);
     await a.browser.close();
