@@ -1051,6 +1051,11 @@ body{font-size:14px}
 .toast[hidden]{display:none}
 .toast button{border:0;background:none;color:var(--accent);font-weight:600;font-size:13.5px;padding:6px 8px;position:relative}
 .toast button::after{content:"";position:absolute;inset:-8px}
+/* In einem Blatt gibt es keine Leiste: Der Hinweis sitzt dort am unteren Rand des Blatts statt mitten im Inhalt (17.12.: „weiter unten auf dem Bildschirm“).
+   Ausnahmen: Blätter mit festem Fuß (er läge auf „Speichern“) und der Kalender („Heute“ unten links) behalten die alte Höhe; das Training füllt den Bildschirm bis zum Rand. */
+dialog:not(:has(.fuss:not([hidden]))) .toast{bottom:calc(var(--kb,0px) + 22px)}
+#lsheet .toast{bottom:calc(var(--kb,0px) + 16px + var(--ru))}
+#csheet .toast{bottom:calc(70px + var(--unten))}
 /* Notizen, Arbeit und Uni im Planer */
 #n-main,#n-list{display:flex;flex-direction:column;gap:12px}
 #n-main>.sec,#n-main>.blk.wrap>.sec{margin:8px 2px -6px}
@@ -1349,7 +1354,9 @@ button.lx-e:active{opacity:.55}
 .rs-kn{flex:none;display:flex;gap:12px}
 .rs-kn .x svg{width:14px;height:14px}
 /* Karte je Übung im Rückblick (17.12.): Kopf = Name, rechts der Vergleich; er öffnet die Übung */
-.rs-ex .rs-kopf{width:100%;min-height:44px;margin:-8px 0 -2px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left}
+/* Der Name steht so weit über der Tabelle wie eine Zeile über der nächsten (17.12.: saß zu tief, weil .lastx .note den Rand überschrieb); getippt wird auf 44 px (::after) */
+.lastx.rs-ex .rs-kopf{position:relative;width:100%;min-height:0;margin:0 0 4px;padding:2px 0;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.lastx.rs-ex .rs-kopf::after{content:"";position:absolute;inset:-10px -12px}
 .rs-ex .rs-kopf>span:first-child{font-size:14.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .rs-ex .rs-kopf:active{opacity:.5}
 .rs-akt .ghost{flex:1;min-width:0}

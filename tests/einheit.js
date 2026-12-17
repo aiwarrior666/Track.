@@ -76,9 +76,13 @@ lauf(async () => {
   P.ok('Rückblick: je Übung eine Karte mit allen Sätzen; 1RM grün, wo der Satz besser war; Pokal am Rekordsatz; ohne Gewicht keine Spalte kg',
     karten === 'Bankdrücken +5,0 % [# kg Wdh 1RM] 1 66 10 88🏆 ; 2 60 10 80 | Klimmzüge +25,0 % [# Wdh] 1 10 🏆 ; 2 10↑', karten);
   P.ok('Rückblick als Ansicht: Stift und Kreuz oben, kein „Fertig“, kein „Weiter trainieren“ (nicht heute)', await p.evaluate(() => !!document.querySelector('#rs-edit[aria-label="Einheit ändern"]') && !!document.querySelector('#rs-zu') && !document.querySelector('#rs-ok') && !document.querySelector('#rs-weiter')));
-  const tipp = await p.evaluate(() => { const m = s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; }, a = m('#rs-edit'), b = m('#rs-zu'), k = m('#rs-body .rs-kopf');
-    return { stift: document.elementFromPoint(a.x, a.y).closest('button').id, kreuz: document.elementFromPoint(b.x, b.y).closest('button').id, abstand: Math.round(b.x - a.x), kopf: Math.round(k.h), kopfFrei: !!document.elementFromPoint(k.x, k.y).closest('.rs-kopf') }; });
-  P.ok('Tippflächen: Stift und Kreuz liegen frei und 44 px auseinander, der Kopf der Karte ist 44 px hoch', tipp.stift === 'rs-edit' && tipp.kreuz === 'rs-zu' && tipp.abstand >= 44 && tipp.kopf >= 44 && tipp.kopfFrei, JSON.stringify(tipp));
+  const tipp = await p.evaluate(() => { const m = s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height, t: r.top }; }, a = m('#rs-edit'), b = m('#rs-zu'), k = m('#rs-body .rs-kopf'),
+      n = m('#rs-body .rs-kopf>span'), c = m('#rs-body .rs-ex'), th = m('#rs-body .rs-ex .lt-h'), z1 = m('#rs-body .rs-ex .lt-r'), z2 = m('#rs-body .rs-ex .lt-r+.lt-r'), trifft = y => !!document.elementFromPoint(k.x, y).closest('.rs-kopf');
+    return { stift: document.elementFromPoint(a.x, a.y).closest('button').id, kreuz: document.elementFromPoint(b.x, b.y).closest('button').id, abstand: Math.round(b.x - a.x),
+      oben: Math.round(n.y - c.t), zurTabelle: Math.round(th.y - n.y), zeile: Math.round(z2.y - z1.y), flaeche: trifft(k.y - 21) && trifft(k.y) && trifft(k.y + 21) }; });
+  P.ok('Tippflächen: Stift und Kreuz liegen frei und 44 px auseinander', tipp.stift === 'rs-edit' && tipp.kreuz === 'rs-zu' && tipp.abstand >= 44, JSON.stringify(tipp));
+  /* 17.12.: Der Name der Übung saß zu tief (32 px unter der Kante, 35 px über der Tabelle bei 25 px je Zeile). Er steht jetzt so weit über der Tabelle wie eine Zeile über der nächsten; getippt wird weiter auf 44 px. */
+  P.ok('Kopf der Karte: Name nah an der Kante, zur Tabelle so weit wie von Zeile zu Zeile, Tippfläche 44 px', tipp.oben >= 18 && tipp.oben <= 24 && Math.abs(tipp.zurTabelle - tipp.zeile) <= 3 && tipp.flaeche, JSON.stringify(tipp));
   await p.click('#rs-body .rs-kopf[data-rs="a"]'); await p.waitForTimeout(250);
   P.ok('Kopf der Karte öffnet die Übung über dem Rückblick', (await offen(p)) === 'osheet rsheet xsheet' && (await text(p, '#xs-title')).startsWith('Bankdrücken'), (await offen(p)) + ' ' + (await text(p, '#xs-title')));
   await p.click('#xs-close'); await p.waitForTimeout(250);
@@ -117,6 +121,32 @@ lauf(async () => {
   await p.click('#v-training .wk .wd[data-d="2026-11-18"]'); await p.waitForTimeout(350);
   await p.click('#csheet [data-c="day"]'); await p.waitForTimeout(300);
   P.ok('Kalender: Tipp auf die Einheit des Tages zeigt den Rückblick, nicht das Formular', await p.evaluate(() => document.querySelector('#rsheet').open && !document.querySelector('#ksheet').open && document.querySelector('#rs-title').textContent === 'Oberkörper' && document.querySelectorAll('#rs-body .rs-ex').length === 2), await offen(p));
+  await blaetterZu(p);
+  /* 9. Hinweis „Rückgängig“ (17.12.: „weiter unten auf dem Bildschirm“): in einem Blatt sitzt er am unteren Rand des Blatts statt 78 px darüber mitten im Inhalt;
+        Gegenfälle: auf der Seite bleibt er über der Leiste, im Kalender über „Heute“ */
+  const hinweis = () => p.evaluate(() => { const t = document.querySelector('#toast'), r = t.getBoundingClientRect(), d = t.closest('dialog'), u = d ? d.getBoundingClientRect().bottom : innerHeight, l = document.querySelector('.tabs>*').getBoundingClientRect(), h = document.querySelector('#csheet .cs-heute'), hr = h && h.getClientRects().length ? h.getBoundingClientRect() : null;
+    return { da: !t.hidden && r.height > 0, text: t.innerText.replace(/\s+/g, ' ').trim(), wo: d ? d.id : 'seite', unten: Math.round(u - r.bottom), hoch: Math.round(r.height), leiste: Math.round(l.top - r.bottom), heute: hr ? r.bottom <= hr.top || r.left >= hr.right || r.right <= hr.left : true }; });
+  await p.click('#v-training .wk .wd[data-d="2026-11-18"]'); await p.waitForTimeout(350);
+  await p.click('#csheet [data-c="day"]'); await p.waitForTimeout(300); await p.click('#rs-edit'); await p.waitForTimeout(300);
+  await p.click('#k-del'); await p.waitForTimeout(350);
+  const hK = await hinweis();
+  P.ok('Hinweis im Kalender: liegt nicht auf „Heute“', hK.da && hK.wo === 'csheet' && hK.heute, JSON.stringify(hK));
+  await blaetterZu(p);
+  await plan(p, 'einheiten'); await p.click('#osheet .o-go'); await p.waitForTimeout(250);
+  await p.click('#p-del'); await p.click('#p-del'); await p.waitForTimeout(350);
+  const hB = await hinweis();
+  P.ok('Hinweis im Blatt: „Gelöscht Rückgängig“ sitzt am unteren Rand des Blatts (10 bis 24 px), nicht mitten im Inhalt', hB.da && hB.text === 'Gelöscht Rückgängig' && hB.wo === 'osheet' && hB.unten >= 10 && hB.unten <= 24, JSON.stringify(hB));
+  const hT = await p.evaluate(() => { const b = document.querySelector('#toast button'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b; });
+  P.ok('Hinweis im Blatt: „Rückgängig“ liegt frei und holt die Einheit zurück', hT, String(hT));
+  await p.click('#toast button'); await p.waitForTimeout(300);
+  P.ok('nach „Rückgängig“: die Einheit des Plans ist wieder da', !!(await gespeichert(p)).K.plans.p, JSON.stringify(Object.keys((await gespeichert(p)).K.plans)));
+  await blaetterZu(p);
+  await p.click(zeile('2026-11-13')).catch(() => {});
+  await plan(p, 'einheiten'); await p.click(zeile('2026-11-13')); await p.waitForTimeout(250); await p.click('#rs-edit'); await p.waitForTimeout(300);
+  await p.evaluate(() => { const o = document.querySelector('#osheet'); if (o.open) o.querySelector('#os-close').click(); }); await p.waitForTimeout(250);
+  await p.click('#k-del'); await p.waitForTimeout(400);
+  const hS = await hinweis();
+  P.ok('Hinweis auf der Seite (Gegenfall): bleibt über der Leiste, 4 bis 14 px', hS.da && hS.wo === 'seite' && hS.leiste >= 4 && hS.leiste <= 14, JSON.stringify(hS));
   await blaetterZu(p);
   /* Im Jahr zeigt die Gym-Seite keinen Plan, das Blatt „Plan“ ist dort nicht erreichbar: Die Kachel mit dem Monat statt des Wochentags lässt sich nicht prüfen. */
   fehler.push(...o.fehler); await o.browser.close();
