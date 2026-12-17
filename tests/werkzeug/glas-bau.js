@@ -1,12 +1,10 @@
-// Baut den Block „Glas“ (Fassung B, seine Wahl 17.12.) in /home/user/Track./index.html ein: node bau.js
+// Baut den Block „Glas“ (Fassung B, seine Wahl 17.12.) in index.html ein: node tests/werkzeug/glas-bau.js
 // Der Ring ist der an seinem Bild der Eingabeleiste gemessene (Werte unverändert aus der Auswahl vom 17.12.); hier nur als ein Baustein für alle Teile.
-const fs = require('fs'); const P = '/home/user/Track./index.html'; let s = fs.readFileSync(P, 'utf8');
+const fs = require('fs'); const P = require('path').join(__dirname, '..', '..', 'index.html'); let s = fs.readFileSync(P, 'utf8');
 const a = Math.max(s.indexOf('/* Auswahl (v303'), s.indexOf('/* ---------- Glas (v303) ----------')), e0 = Math.max(s.indexOf('.tabs-in.zieht .tab[aria-current="page"]::before', a), s.indexOf('/* ---------- Glas (v303)') < 0 ? s.indexOf('.chip[aria-pressed="true"]::before', a) : -1), e = s.indexOf('\n', e0);
 if (a < 0 || e0 < 0) throw new Error('Anker fehlt');
 const alt = s.slice(a, e);
-const m = fs.readFileSync('/tmp/claude-0/s/905674329350/scratchpad/glas2/alt/index.html', 'utf8').match(/\.rv-b\.an\{position:relative;background:(.*?);color:var\(--ink\);box-shadow:(.*?)\}/);   // Auslauf und äußere Pixel: unverändert aus der Auswahl vom 17.12. (Stand edbeb85)
-if (!m) throw new Error('alte Regel nicht gefunden');
-const BG = m[1], BS = m[2];
+const { bg: BG, bs: BS } = require('./glas-auslauf.json');   // Auslauf und äußere Pixel: unverändert aus der Auswahl vom 17.12. (Stand edbeb85); liegt seit 17.12. abends im Repo statt im Arbeitsordner der Sitzung
 const g = x => 'rgba(var(--gl),' + x + ')', k = x => 'rgba(0,0,0,' + x + ')';
 const D = 'var(--gd,100%)', o = p => 'calc(' + D + '*' + p + ')', u = p => 'calc(100% - ' + D + '*' + p + ')', N = 'var(--hn)';
 const LINIE = 'linear-gradient(180deg,' + [g(.4) + ' 3px', g(.36) + ' calc(3px + ' + D + '*.012)', g(.28) + ' max(' + o(.067) + ',calc(3px + ' + D + '*.012))', g(.215) + ' ' + o(.146), g(.19) + ' ' + o(.25), g(.135) + ' ' + o(.37), g(.125) + ' ' + o(.5),
