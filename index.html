@@ -1300,6 +1300,24 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 /* Pausen-Uhr ohne Kasten (v224, sein Wort 5.12.: „ohne Box einfach in dem Feld hochzählen, gleiche Schriftart wie die Zahlen in den Boxen“): Schrift wie .lx .pv */
 .l-rest{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:84px;min-height:44px;padding:0 6px;color:var(--muted);font-family:var(--mono);font-size:18px;font-weight:400;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .l-rest.laeuft{color:var(--ink)}
+button.l-rest{border:0;background:none;box-shadow:none}
+button.l-rest:active{opacity:.5}
+/* Blatt „Pause“ (17.12., seine Wahl C): Zeilen mit − und +, dieselben Zeilen in Einstellungen → Gym */
+.pz-w{display:flex;flex-direction:column;gap:12px}
+.pz-l{padding:0;gap:0;overflow:hidden}
+.pz-z{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 10px 8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.pz-z+.pz-z{box-shadow:inset 0 .5px 0 var(--line)}
+.pz-z .l{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pz-z .l b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.pz-z .l small{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pz-st{flex:none;display:flex;align-items:center;gap:6px}
+.pz-st button{position:relative;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink);font-size:18px;line-height:1}
+.pz-st button::after{content:"";position:absolute;inset:-5px}
+.pz-st button:disabled{opacity:.35}
+.pz-st button:active{transform:scale(.94)}
+.pz-st>b{min-width:52px;text-align:center;font-family:var(--mono);font-weight:400;font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pz-st>b.dim{font-family:inherit;font-size:13.5px;letter-spacing:0;color:var(--muted)}
+.pz-z.sch{padding-right:14px}
 /* Pausen-Timer (v241): Ist die eingestellte Pause um, wird die Zahl grün und zählt weiter */
 .l-rest.laeuft.um{color:var(--good)}
 .ls-t{margin:2px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -2434,7 +2452,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <div class="l-fuss">
       <p class="err" id="l-err" role="alert" hidden></p>
       <div class="l-akt">
-        <span class="l-rest" id="l-rest" role="timer" aria-label="Pause"><span id="l-rest-t">Pause</span></span>
+        <button type="button" class="l-rest" id="l-rest" aria-haspopup="dialog" aria-label="Pause, einstellen"><span id="l-rest-t" role="timer">Pause</span></button>
         <button class="primary" type="submit" id="l-save" aria-label="Training beenden und speichern">Training beenden</button>
       </div>
       <button type="button" class="ghost danger" id="l-del">Training verwerfen</button>
@@ -2459,6 +2477,10 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 
 <dialog tabindex="-1" id="rsheet" aria-labelledby="rs-title">
   <div class="rs" id="rs-body"></div>
+</dialog>
+
+<dialog tabindex="-1" id="pzsheet" aria-labelledby="pz-title">
+  <div class="es" id="pz-body"></div>
 </dialog>
 
 <dialog tabindex="-1" id="zsheet" aria-labelledby="zs-title">
@@ -3867,7 +3889,10 @@ const ovFolge = () => (E.ovReihe || []).map(k => OV.find(q => q[0] === k)).filte
    Ein abgeschalteter Bereich fehlt in der Leiste, in der Wahl des Starts und auf Heute (Zeile, Schnell-Knopf, Woche, Monat, Kalender); seine Daten bleiben und werden weiter gesichert.
    Einer bleibt immer an: Sind alle abgewählt (nur aus einer fremden Datei möglich), gilt die Angabe nicht. */
 const BER = [['heute', 'Heute'], ['routinen', 'Planer'], ['gewicht', 'Gesundheit'], ['haushalt', 'Finanzen'], ['kraft', 'Gym'], ['cardio', 'Cardio']];
-const PZ = [60, 90, 120, 150, 180, 240, 300];   // Wahl beim Pausen-Timer in Sekunden (v241, Einstellungen → Gym)
+/* Pausen-Timer in Sekunden (v241; seit 17.12. frei in Schritten von 15 s statt sieben fester Zeiten, getrennt für große und kleine Übungen und wahlweise je Übung):
+   30 s bis 10 min; PZ_STD ist der Wert, mit dem „+“ aus „Aus“ einsteigt. Die sieben alten Zeiten (60 … 300) liegen alle im Raster. */
+const PZ_MIN = 30, PZ_MAX = 600, PZ_SCHRITT = 15, PZ_STD = { g: 180, k: 90 };
+function pzOk(v) { return Number.isInteger(v) && v >= PZ_MIN && v <= PZ_MAX && v % PZ_SCHRITT === 0; }
 function normE(o) {
   const out = { aus: {}, weg: {} };
   if (o && typeof o === 'object') {
@@ -3920,7 +3945,11 @@ function normE(o) {
     /* v160, iPhone-App ab 2.0: la 0 = Training nicht auf dem Sperrbildschirm, hgw 0 = Gewicht nicht mit Apple Health abgleichen */
     if (o.la === 0) out.la = 0;
     if (o.wg === 'g') out.wg = 'g';   // Grund der Widgets (v266, iPhone-App ab 4.0, sein Wort „ganz schwarz wie der Hintergrund“): g Graphit wie bis 3.9, fehlt = Schwarz mit feiner Linie
-    if (PZ.indexOf(o.pz) >= 0) out.pz = o.pz;   // Pausen-Timer in Sekunden (v241, fehlt = aus)
+    /* Pausen-Timer: pz = große Übungen (v241 für alle, fehlt = aus); pzk = kleine Übungen (17.12.; fehlt = wie pz, so bleibt ein Stand von früher, wie er war; 0 = aus);
+       pzm 0 = die iPhone-App meldet sich nicht (fehlt = meldet sich) */
+    if (pzOk(o.pz)) out.pz = o.pz;
+    if (o.pzk === 0 || pzOk(o.pzk)) out.pzk = o.pzk;
+    if (o.pzm === 0) out.pzm = 0;
     /* Nacht 12./13.12. (P3): ger = Geräte, die es in seinem Studio gibt (Einstellungen → Gym → Ausstattung; fehlt = alle, Körpergewicht zählt immer), in der Reihenfolge wie GERAET
        (ausgeschrieben, GERAET steht beim Laden noch nicht); alle zehn heißt dasselbe wie keine Angabe. nie = Katalog-Kennungen, die Track. nie vorschlägt (Austauschen, später der
        Plan-Generator), höchstens 200; unbekannte bleiben wie ex.c für einen späteren Katalog. */
@@ -5689,7 +5718,7 @@ function startLast(id) {
 }
 function normK(o) {
   const out = { ex: {}, log: {} };
-  if (o && o.ex && typeof o.ex === 'object') for (const id in o.ex) { const x = o.ex[id]; out.ex[id] = x && typeof x === 'object' && x.n ? Object.assign({ n: String(x.n).slice(0, 60) }, x.z >= 1 && x.z <= 30 ? { z: Math.round(x.z) } : {}, x.zu >= 1 && x.zu < 30 ? { zu: Math.round(x.zu) } : {}, x.st >= 0.25 && x.st <= 25 ? { st: Math.round(x.st * 100) / 100 } : {}, x.bw ? { bw: 1 } : {}, GRUPPEN.some(q => q[0] === x.g) || x.g === 'sonst' ? { g: x.g } : {}, typeof x.c === 'string' && /^[a-z0-9_]{1,40}$/.test(x.c) ? { c: x.c } : {}, isKey(x.sn) ? { sn: x.sn } : {}) : null; }   // c: Katalog (P1), g 'sonst' ausdrücklich Sonstige; sn (P5): Stillstand neu gezählt nach diesem Tag (stillNeu)
+  if (o && o.ex && typeof o.ex === 'object') for (const id in o.ex) { const x = o.ex[id]; out.ex[id] = x && typeof x === 'object' && x.n ? Object.assign({ n: String(x.n).slice(0, 60) }, x.z >= 1 && x.z <= 30 ? { z: Math.round(x.z) } : {}, x.zu >= 1 && x.zu < 30 ? { zu: Math.round(x.zu) } : {}, x.st >= 0.25 && x.st <= 25 ? { st: Math.round(x.st * 100) / 100 } : {}, x.bw ? { bw: 1 } : {}, GRUPPEN.some(q => q[0] === x.g) || x.g === 'sonst' ? { g: x.g } : {}, typeof x.c === 'string' && /^[a-z0-9_]{1,40}$/.test(x.c) ? { c: x.c } : {}, isKey(x.sn) ? { sn: x.sn } : {}, pzOk(x.pz) ? { pz: x.pz } : {}) : null; }   // c: Katalog (P1), g 'sonst' ausdrücklich Sonstige; sn (P5): Stillstand neu gezählt nach diesem Tag (stillNeu); pz (17.12.): eigene Pause dieser Übung in Sekunden, fehlt = wie ihre Gruppe
   if (o && o.log && typeof o.log === 'object') for (const d in o.log) {
     const day = o.log[d];
     if (!isKey(d) || !day || typeof day !== 'object') continue;
@@ -5725,7 +5754,7 @@ function normK(o) {
   if (o && typeof o.pn === 'string' && o.pn.trim()) out.pn = o.pn.trim().slice(0, 40);   // Name des ganzen Plans (v148, sein Wunsch: „Name des Gym-Plans änderbar“); fehlt = „Plan“
   if (o && o.res === 0) out.res = 0;
   const lv = o && o.live;
-  out.live = lv && typeof lv === 'object' && Number.isFinite(lv.start) && isKey(lv.date) && Array.isArray(lv.items) ? Object.assign(lv.re ? { re: 1 } : {}, ['s', 'g', 'b'].indexOf(lv.dl) >= 0 ? { dl: lv.dl } : {}, {   // dl (P6): Training einer leichten Woche, Art wie E.dla beim Start
+  out.live = lv && typeof lv === 'object' && Number.isFinite(lv.start) && isKey(lv.date) && Array.isArray(lv.items) ? Object.assign(lv.re ? { re: 1 } : {}, ['s', 'g', 'b'].indexOf(lv.dl) >= 0 ? { dl: lv.dl } : {}, typeof lv.lx === 'string' && lv.lx ? { lx: lv.lx.slice(0, 40) } : {}, {   // lx (17.12.): Übung des zuletzt abgehakten Satzes; nach ihr richtet sich die Pause   // dl (P6): Training einer leichten Woche, Art wie E.dla beim Start
     plan: lv.plan ? String(lv.plan) : null, start: lv.start, last: Number.isFinite(lv.last) ? lv.last : null, date: lv.date,
     items: lv.items.filter(it => it && it.id && Array.isArray(it.sets)).slice(0, 30).map(it => Object.assign(it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {}, it.sk ? { sk: 1 } : {}, { id: String(it.id), sets: it.sets.slice(0, 20).map(s => Object.assign({ w: String(s && s.w != null ? s.w : '').slice(0, 8), r: String(s && s.r != null ? s.r : '').slice(0, 5), done: !!(s && s.done) }, s && s.er != null ? { ew: String(s.ew != null ? s.ew : '').slice(0, 8), er: String(s.er).slice(0, 5), eg: String(s.eg || '').slice(0, 60) } : {}, s && Number.isInteger(s.x) && s.x >= 0 && s.x <= 4 ? { x: s.x } : {})) }))
   }) : null;
@@ -7740,15 +7769,21 @@ function startPlan(id) {
 /* Pausen-Uhr (seit v106 nur ein laufender Timer): Sekunden seit dem letzten abgehakten Satz als „1:05“, vor dem ersten Satz „Pause“. Über Zeitstempel, stimmt also auch nach einem Wechsel in eine andere App. */
 /* Pausen-Timer (v241, sein Wunsch 9.12.: „in Einstellungen, wie lange der Timer geht, und dann Mitteilung, wenn die Zeit erreicht ist“): Die Zahl zählt weiter hoch,
    ist die eingestellte Zeit um, wird sie grün, mit einem Impuls, solange die App offen ist. Gesperrt meldet sich die iPhone-App (hPause). */
-const pauseZiel = () => PZ.indexOf(E.pz) >= 0 ? E.pz : 0;
+/* Seit 17.12. (sein Wort: „Klick auf die Pausenzahl und man kann die einstellen, bei großen / kleinen Übungen wie lange“): Die Zeit hängt an der Übung des zuletzt abgehakten Satzes.
+   Groß ist eine Grundübung des Katalogs und jede Übung ohne Katalog (wie im Generator, genVerbund), klein jede Isolationsübung. Eine eigene Zeit der Übung (K.ex[id].pz) geht vor. */
+const pzGross = id => { const k = exKat(id); return !k || k.art === 'verbund'; };
+const pzGruppe = gross => { const g = pzOk(E.pz) ? E.pz : 0; return gross || E.pzk == null ? g : E.pzk; };
+const pzLiveId = L => !L ? '' : L.lx && L.items.some(x => x.id === L.lx) ? L.lx : (L.items.find(x => undone(x) >= 0) || L.items[0] || { id: '' }).id;   // Training von früher ohne lx: die Übung, die ansteht
+const pauseZiel = id => { const x = id && K.ex[id]; return x && pzOk(x.pz) ? x.pz : pzGruppe(!x || pzGross(id)); };
+const pzText = v => v ? Math.floor(v / 60) + ':' + pad(v % 60) : 'Aus';
 let restUm = null;   // Satz (Zeitstempel last), dessen Pause schon gemeldet ist
 function paintRest(src, now) {
   const k = $('#l-rest'); if (!k) return;
   const sek = src.last ? Math.max(0, Math.round((now - src.last) / 1000)) : null, t = sek == null ? 'Pause' : Math.floor(sek / 60) + ':' + pad(sek % 60);
-  const pz = pauseZiel(), um = !!pz && sek != null && sek >= pz;
+  const pz = pauseZiel(pzLiveId(src)), um = !!pz && sek != null && sek >= pz;
   if (um && restUm !== src.last) { if (sek < pz + 3) haptik('erfolg'); restUm = src.last; }   // Impuls nur, wenn die Zeit gerade erst um ist, nicht beim späteren Öffnen
   $('#l-rest-t').textContent = t; k.classList.toggle('laeuft', sek != null); k.classList.toggle('um', um);
-  k.setAttribute('aria-label', sek == null ? 'Pause' : 'Pause seit ' + t + ' Minuten');
+  k.setAttribute('aria-label', (sek == null ? 'Pause' : 'Pause seit ' + t + ' Minuten') + ', einstellen');
 }
 function liveTick() {
   const L = K.live, tab = $('#tab-t');
@@ -7915,7 +7950,7 @@ $('#lform').addEventListener('click', e => {
     if (!s.done) { delete s.x; if (lR && lR.i === lI && lR.j === +t.dataset.s) lR = lVor = null; }
     if (s.done) {
       if (!vorher && lRek(it)) setTimeout(() => haptik('erfolg'), 120);   // Rekord: nach dem leichten Impuls fürs Abhaken ein zweiter, deutlicher
-      Lw.last = Date.now();
+      Lw.last = Date.now(); Lw.lx = it.id;
       const j = +t.dataset.s, gr = lGruppe(lI), fragen = empAn() && K.res !== 0 && !gr && !(it.dr && j === it.sets.length - 1);   // Dropsatz geht bis ans Ende, im Supersatz geht es sofort weiter
       if (empAn()) { lVor = { i: lI, j, sets: clone(it.sets) }; lAnpassen(it, j); }
       lR = fragen ? { i: lI, j } : null;
@@ -8045,6 +8080,47 @@ function openR(d, sicht) {
   openDlg(rdlg);
   rdlg.scrollTop = 0;
 }
+/* Blatt „Pause“ (17.12., seine Wahl C): Tipp auf die Pausenzahl im Training. Große und kleine Übungen je eine Zeile mit − und + (15 s; unter 0:30 = Aus, „+“ aus „Aus“ = 3:00 bzw. 1:30),
+   darunter die eigene Zeit der Übung, die gerade offen ist („wie groß“ / „wie klein“ = keine eigene; gleich der Gruppe oder unter 0:30 = wieder keine), und in der iPhone-App der
+   Schalter „Melden“. Dieselben Zeilen stehen in Einstellungen → Gym (ohne die Zeile der Übung). Wer eine Gruppe ändert, schreibt beide Zeiten fest (pzk fehlt nur bei Ständen von früher). */
+const pzdlg = $('#pzsheet');
+let pzId = '';
+const pzBeispiele = gross => { const l = []; kPlans().forEach(pl => pl.items.forEach(it => { const n = K.ex[it.id].n; if (pzGross(it.id) === gross && l.indexOf(n) < 0) l.push(n); })); return l.slice(0, 3).join(', '); };
+function pzInhalt(id) {
+  const x = id && K.ex[id], g = pzGruppe(true), k = pzGruppe(false);
+  const st = (was, name, text, minus, plus, dim) => '<span class="pz-st"><button type="button" data-pz="' + was + '" data-v="-1" aria-label="' + esc(name) + ': 15 Sekunden weniger"' + (minus ? '' : ' disabled') + '>−</button><b' + (dim ? ' class="dim"' : '') + '>' + text + '</b>' +
+    '<button type="button" data-pz="' + was + '" data-v="1" aria-label="' + esc(name) + ': 15 Sekunden mehr"' + (plus ? '' : ' disabled') + '>+</button></span>';
+  const z = (name, unter, r) => '<div class="pz-z"><span class="l"><b>' + esc(name) + '</b><small>' + esc(unter) + '</small></span>' + r + '</div>';
+  const zwei = [];
+  if (x) { const gr = pzGruppe(pzGross(id)), own = pzOk(x.pz) ? x.pz : 0; zwei.push(z('Nur ' + x.n, 'eigene Zeit für diese Übung', st('x', x.n, own ? pzText(own) : pzGross(id) ? 'wie groß' : 'wie klein', own ? true : gr > PZ_MIN, (own || gr) < PZ_MAX, !own))); }
+  if (HUELLE) zwei.push('<button type="button" class="pz-z sch" role="switch" aria-checked="' + (E.pzm !== 0) + '" data-pz="m"><span class="l"><b>Melden</b><small>Mitteilung, wenn die Pause um ist</small></span><span class="sw" aria-hidden="true"></span></button>');
+  return '<div class="card pz-l">' + z('Große Übungen', pzBeispiele(true) || 'z. B. Kniebeuge, Bankdrücken', st('g', 'Große Übungen', pzText(g), g > 0, g < PZ_MAX, !g)) +
+    z('Kleine Übungen', pzBeispiele(false) || 'z. B. Curls, Seitheben', st('k', 'Kleine Übungen', pzText(k), k > 0, k < PZ_MAX, !k)) + '</div>' + (zwei.length ? '<div class="card pz-l">' + zwei.join('') + '</div>' : '');
+}
+function pzMal() {
+  if (pzdlg.open) $('#pz-body').innerHTML = '<div class="sh-head"><div><h2 id="pz-title">Pause</h2><p class="ls-t">Die Zahl wird grün, wenn die Zeit um ist.</p></div><button type="button" class="x" id="pz-zu" aria-label="Schließen">' + XSVG + '</button></div><div class="pz-w">' + pzInhalt(pzId) + '</div>';
+  const e = $('#es-pz'); if (e) e.innerHTML = pzInhalt('');
+}
+function openPz(id) { pzId = id && K.ex[id] ? id : ''; openDlg(pzdlg); pzMal(); pzdlg.scrollTop = 0; }
+function pzKlick(e) {
+  const t = e.target.closest('[data-pz]'); if (!t || t.disabled) return;
+  const was = t.dataset.pz, r = +t.dataset.v, wo = t.closest('#es-pz, #pz-body'), id = wo && wo.id === 'pz-body' ? pzId : '', g = pzGruppe(true), k = pzGruppe(false);
+  const schritt = (v, std) => r > 0 ? (v ? Math.min(PZ_MAX, v + PZ_SCHRITT) : std) : v > PZ_MIN ? v - PZ_SCHRITT : 0;
+  if (was === 'g' || was === 'k') { const ng = was === 'g' ? schritt(g, PZ_STD.g) : g, nk = was === 'k' ? schritt(k, PZ_STD.k) : k; setE({ pz: ng || null, pzk: ng || nk ? nk : null }); }
+  else if (was === 'x' && K.ex[id]) {
+    const gr = pzGruppe(pzGross(id)), own = pzOk(K.ex[id].pz) ? K.ex[id].pz : 0;
+    let n = own || gr ? (own || gr) + r * PZ_SCHRITT : r > 0 ? (pzGross(id) ? PZ_STD.g : PZ_STD.k) : 0;
+    if (n > PZ_MAX) n = PZ_MAX; if (n < PZ_MIN || n === gr) n = 0;   // gleich der Gruppe oder unter 0:30: keine eigene Zeit mehr
+    if (n !== own) kdoc.patch({ ex: { [id]: { pz: n || null } } });
+  }
+  else if (was === 'm') setE({ pzm: E.pzm === 0 ? null : 0 });
+  else return;
+  hPause(); liveTick(); pzMal();
+  const n = wo && wo.querySelector('[data-pz="' + was + '"]' + (t.dataset.v ? '[data-v="' + t.dataset.v + '"]' : '')); if (n && !n.disabled) n.focus({ preventScroll: true });   // neu gezeichnet: der Fokus bleibt auf dem Knopf
+}
+pzdlg.addEventListener('click', e => { if (e.target === pzdlg || e.target.closest('#pz-zu')) closeDlg(pzdlg); else pzKlick(e); });
+$('#l-rest').addEventListener('click', () => openPz(Lw && Lw.items[lI] ? Lw.items[lI].id : ''));
+$('#es-body').addEventListener('click', pzKlick);
 /* Tipp auf eine Einheit (Kalender, Liste im Blatt „Plan“): erst ansehen; ein Tag ohne Einheit öffnet wie bisher das Formular */
 const einAuf = d => kDay(d).length ? openR(d, true) : openK(d);
 rdlg.addEventListener('click', e => {
@@ -10501,9 +10577,8 @@ function eSeiteHTML(k) {
       (tfKann() ? '<li id="es-tf"' + (empAn() ? '' : ' hidden') + '>' + schalter('tf', 'Tagesform berücksichtigen', E.tf === 1) + '</li>' : '') + '</ul>' +
       /* Live-Aktivität (v160, iPhone-App ab 2.0): Übung, Satz, Empfehlung und Pause auf dem Sperrbildschirm */
       /* Pausen-Timer (v241): Zeit ab dem letzten abgehakten Satz, dann grün und eine Mitteilung der iPhone-App */
-      secHTML('Pause') + '<div class="card es-start"><div class="chips" role="group" aria-label="Pausen-Timer">' +
-        [[0, 'Aus']].concat(PZ.map(q => [q, Math.floor(q / 60) + ':' + pad(q % 60)])).map(q => '<button type="button" class="chip" data-h="pz" data-v="' + q[0] + '" aria-pressed="' + (pauseZiel() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
-        '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '.</p></div>' +
+      secHTML('Pause') + '<div class="pz-w" id="es-pz">' + pzInhalt('') + '</div>' +   // dieselben Zeilen wie im Blatt „Pause“ (17.12.), vorher sieben feste Zeiten für alle Übungen
+        '<p class="note">Ist die Zeit nach einem Satz um, wird die Pause grün' + (HUELLE ? ' und das iPhone meldet sich, auch gesperrt' : '') + '. Im Training öffnet ein Tipp auf die Pausenzahl dieselbe Einstellung, dort auch für eine einzelne Übung.</p>' +
       (hInfo.live ? '<ul class="entries"><li>' + schalter('la', 'Auf Sperrbildschirm und Watch', E.la !== 0) + '</li></ul><p class="note">Während des Trainings stehen Übung, Satz, Empfehlung und die laufende Pause auf dem Sperrbildschirm und auf der Apple Watch.</p>' : '') +
       '<p class="note" id="info-emp" hidden>Im Training schlägt die App für jeden Satz Gewicht und Wiederholungen vor. Erst mehr Wiederholungen bis ans obere Ende des Bereichs, dann mehr Gewicht, sobald der erste Satz oben ankommt. Wäre der nächste Schritt dafür zu groß (kleine Gewichte), kommen erst noch mehr Wiederholungen. Ein Tipp auf die Empfehlung sagt in einem Satz, warum. Für eine neue Übung schätzt sie das erste Gewicht vorsichtig aus derselben Übung mit einer anderen Hantel oder der Multipresse (Bankdrücken Kurzhantel aus Bankdrücken); sonst bleibt es leer. Bereich und Schritt legst du je Übung im Blatt „Übung bearbeiten“ fest (im Blatt der Übung über „…“), den Schritt auch im Training über „…“. Sie lernt aus deinen Einheiten, um wie viele Wiederholungen du von Satz zu Satz nachlässt, und plant die späteren Sätze danach. Nach jedem abgehakten Satz passt sie den nächsten an das an, was du gerade geschafft hast. Mit „Nach der Reserve fragen“ tippst du dazu an, wie viele Wiederholungen noch gegangen wären: 0 und 1 gelten als hart genug, ab 2 traut sie dir mehr zu. Mit „Nach Pause leichter“ beginnt sie nach 14 Tagen ohne eine Übung mindestens 10\u00a0% leichter, nach 28 Tagen mindestens 20\u00a0% leichter am unteren Ende des Bereichs, in ganzen Schritten; ist ein Schritt dafür zu groß, bleibt das Gewicht und die Wiederholungen sinken; mit eigenem Körper zählt dabei die ganze Last, leichter wird das Zusatzgewicht.' + (tfKann() ? ' Mit „Tagesform berücksichtigen“ steigt das Gewicht an Tagen mit niedriger Erholung nicht.' : '') + ' Kommt eine Übung drei Einheiten lang nicht über die drei davor hinaus oder wird sie schwächer, steht es in ihrem Blatt, mit Wegen weiter; nach einer Pause, einem neuen Bereich oder einer leichten Woche zählt sie neu. Aus: Es stehen nur die Werte vom letzten Mal da.</p>';
   }
@@ -10687,7 +10762,6 @@ function einstAct(t) {
   else if (a === 'hapt') setE({ hapt: an ? null : 0 });
   else if (a === 'la') setE({ la: an ? null : 0 });
   else if (a === 'wg') { setE({ wg: v === 'g' ? 'g' : null }); document.querySelectorAll('#es-body [data-h="wg"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
-  else if (a === 'pz') { setE({ pz: +v || null }); hPause(); liveTick(); document.querySelectorAll('#es-body [data-h="pz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hgw') { setE({ hgw: an ? null : 0 }); if (!an) hgwWach(); const n = $('#es-hgw'); if (n) n.textContent = hgwSatz(); }   // bewusst aus: Wer danach einschaltet, gleicht neu ab (hgwRuht)
   else if (a === 'hVerb') return hPost({ art: 'health' });
   else if (a === 'licht') { setE({ licht: an ? null : 0 }); akzSetzen(); }
@@ -12719,7 +12793,7 @@ function hTr() {
 let hPzAlt = '0';   // aus: Beim Start geht nichts hinaus
 function hPause() {
   if (!HUELLE) return;
-  const L = K.live, pz = pauseZiel(), bis = L && L.last && pz && istAn('kraft') ? L.last + pz * 1000 : 0;
+  const L = K.live, pz = L && E.pzm !== 0 ? pauseZiel(pzLiveId(L)) : 0, bis = L && L.last && pz && istAn('kraft') ? L.last + pz * 1000 : 0;   // pzm 0: Die Zahl wird grün, das iPhone meldet sich nicht
   if (String(bis) === hPzAlt) return; hPzAlt = String(bis);
   const sek = bis ? Math.round((bis - Date.now()) / 1000) : 0;
   if (bis && sek < 1) return;   // schon vorbei

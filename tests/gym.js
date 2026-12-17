@@ -511,7 +511,7 @@ lauf(async () => {
   await z.click('#l-items .chk'); await z.waitForTimeout(80);
   P.ok('nächster Satz abgehakt: die Pause beginnt wieder bei 0:00', (await kapsel()) === '0:00 | ', await kapsel());
   const art = await z.evaluate(() => ({ knopf: document.querySelector('#l-rest').tagName, pause: window.__post.filter(m => m.art === 'pause').length, erfolg: window.__post.filter(m => m.art === 'haptik' && m.w === 'erfolg').length }));
-  P.ok('kein Knopf, kein Signal: keine Nachricht „pause“ an die iPhone-App, kein Impuls am Ende einer Pause', art.knopf === 'SPAN' && art.pause === 0 && art.erfolg === 0, JSON.stringify(art));
+  P.ok('ohne eingestellte Pause kein Signal: keine Nachricht „pause“ an die iPhone-App, kein Impuls; die Zahl ist seit 17.12. ein Knopf (öffnet „Pause“, tests/pause.js)', art.knopf === 'BUTTON' && art.pause === 0 && art.erfolg === 0, JSON.stringify(art));
   await z.click('#l-save'); await z.waitForTimeout(200); await z.click('#rs-ok');
   /* Training von der Apple Watch (v103): Die iPhone-App übergibt es wie einen Lauf über den Eingang. Heute (15., 18 Uhr) 3720 s mit Puls 120, 130, 140 → 62 min, Ø Puls 130.
      Dieselbe Kennung noch einmal mit Puls 140 und 150 bessert nach (145). Ein zweites, kürzeres Training am selben Tag (600 s) verdrängt das erste nicht.
@@ -542,9 +542,11 @@ lauf(async () => {
     const pausen = () => y.evaluate(() => window.__post.filter(m => m.art === 'pause'));
     const zustand = () => y.evaluate(() => document.querySelector('#l-rest-t').textContent + (document.querySelector('#l-rest').classList.contains('um') ? ' grün' : '') + ' · ' + window.__post.filter(m => m.art === 'haptik' && m.w === 'erfolg').length);
     await einstSeite(y, 'gym');
-    P.ok('Einstellungen → Gym: Pause mit Aus und sieben Zeiten, Aus gewählt', (await text(y, '#es-body [data-h="pz"]')) === 'Aus | 1:00 | 1:30 | 2:00 | 2:30 | 3:00 | 4:00 | 5:00' && (await text(y, '#es-body [data-h="pz"][aria-pressed="true"]')) === 'Aus', await text(y, '#es-body [data-h="pz"]'));
-    await y.click('#es-body [data-h="pz"][data-v="90"]'); await y.waitForTimeout(60);
-    P.ok('1:30 gewählt und gespeichert, noch keine Nachricht ohne Training', (await gespeichert(y)).E.pz === 90 && (await text(y, '#es-body [data-h="pz"][aria-pressed="true"]')) === '1:30' && (await pausen()).length === 0);
+    /* Seit 17.12. zwei Zeilen mit − und + statt sieben fester Zeiten (Einzelheiten: tests/pause.js). „+“ aus „Aus“ = 3:00, sechsmal „−“ = 1:30. */
+    const pzW = () => y.evaluate(() => [...document.querySelectorAll('#es-pz .pz-st>b')].map(b => b.textContent).join(' | '));
+    P.ok('Einstellungen → Gym: Pause für große und kleine Übungen, beide Aus', (await pzW()) === 'Aus | Aus', await pzW());
+    await y.click('#es-pz [data-pz="g"][data-v="1"]'); for (let i = 0; i < 6; i++) await y.click('#es-pz [data-pz="g"][data-v="-1"]'); await y.waitForTimeout(60);
+    P.ok('groß auf 1:30 gestellt und gespeichert, noch keine Nachricht ohne Training', (await gespeichert(y)).E.pz === 90 && (await pzW()) === '1:30 | Aus' && (await pausen()).filter(m => m.sek > 0).length === 0, await pzW());
     await blattZu(y); await bereich(y, 'training'); await blattZu(y); await y.click('#v-training [data-k="start"]'); await y.waitForTimeout(200);
     await zahlWahl(y, '#l-w', '40'); await zahlWahl(y, '#l-r', '10');
     await y.click('#l-items .chk'); await y.waitForTimeout(500);
@@ -561,7 +563,7 @@ lauf(async () => {
     await y.evaluate(() => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.E.pz = 77; localStorage.setItem('takt.v1', JSON.stringify(d)); });
     await y.reload(); await y.waitForTimeout(300);
     await einstSeite(y, 'gym');
-    P.ok('unbekannte Zeit wird verworfen: Aus', (await text(y, '#es-body [data-h="pz"][aria-pressed="true"]')) === 'Aus');
+    P.ok('unbekannte Zeit wird verworfen: Aus', (await pzW()) === 'Aus | Aus', await pzW());
     await o13.browser.close();
   }
   /* v106: stärkste und schwächste Übung, Umsortieren im Plan per Ziehen, großer Titel, Zahlen für das Widget, Tippflächen.
