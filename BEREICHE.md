@@ -330,7 +330,7 @@ Aussehen
 - Symmetrie und Ruhe: zwei Knöpfe gleich breit übereinander; eine Überschrift sitzt nah an ihrem Inhalt; gleiche Abstände; Hinweise wie „Rückgängig“ weit unten.
 - Verlauf zum Durchscrollen, alles untereinander, statt zwischen Monaten zu blättern.
 - Rückblick einer Einheit wie die Trainingshistorie: je Übung eine Karte mit allen Sätzen, kein Formular.
-- Zeichnungen (Figur, Symbole) aus einem Guss, modern, fertig; einzelne lose Teile wirken „unfertig“.
+- Muskel-Figur: Er nannte sie „unfertig“, fand nach drei Entwürfen einer glatten Figur aus einem Guss aber die heutige am besten (17.12.): bleibt, nicht wieder vorschlagen.
 - Dunkel zuerst (Graphit, blaue Akzente); hell und 320 px müssen trotzdem stimmen.
 Zusammenarbeit
 - Bei jeder Änderung am Aussehen eine Tafel: links „Heute“, daneben A, B, C mit großen Buchstaben, Beispieldaten; dazu eine Empfehlung in einem Satz. Er antwortet nur mit Buchstaben („A A BB“). Gibt er direkt vor, was er will: bauen und Vorher-Nachher zeigen. Reine Fehler gleich beheben.
