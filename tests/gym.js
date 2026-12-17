@@ -1081,6 +1081,10 @@ lauf(async () => {
   P.ok('Blatt „Plan“: Umschalter „Übungen 1 | Einheiten 1“, Übungen gewählt (Überschrift „Rücken“ und Rudern)', (await teil()) === 'Übungen 1* | Einheiten 1 # 2', await teil());
   await ehAuf(pn);
   P.ok('„Einheiten“: die Einheit des Monats', (await teil()) === 'Übungen 1 | Einheiten 1* # 1' && !!(await pn.$('#osheet [data-k="day"]')), await teil());
+  /* Sein Bild vom 17.12.: Der Umschalter klebte ohne Abstand auf der Liste darunter. Gemessen in beiden Teilen; der Abstand ist der des Blatts */
+  const luft = () => pn.evaluate(() => Math.round(document.querySelector('#o-mehr ul').getBoundingClientRect().top - document.querySelector('#osheet .o-seg').getBoundingClientRect().bottom));
+  const luftE = await luft(); await uebAuf(pn); const luftU = await luft(); await ehAuf(pn);
+  P.ok('Umschalter und Liste darunter: Abstand in „Übungen“ und „Einheiten“', luftE >= 12 && luftE <= 16 && luftU === luftE, luftU + ' / ' + luftE);
   await pn.click('#osheet [data-k="day"]'); await pn.waitForTimeout(150);
   P.ok('Tipp auf die Einheit öffnet „Einheit ändern“ über dem Blatt „Plan“', await pn.evaluate(() => document.querySelector('#ksheet').open && document.querySelector('#osheet').open));
   await o22.browser.close();
