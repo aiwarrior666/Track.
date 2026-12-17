@@ -97,6 +97,10 @@ lauf(async () => {
   const still = await p.evaluate(() => { const b = document.querySelector('#v-training .seg2.mini button[aria-pressed="true"]'), c = getComputedStyle(b, '::before'), m = new DOMMatrix(c.transform), r = b.getBoundingClientRect();
     return [parseFloat(c.width) * m.a - r.width, parseFloat(c.height) * m.d - r.height, m.e, m.f].map(v => Math.round(v * 10) / 10); });
   P.ok('ohne Bewegung: der Ring steht sofort genau auf dem neuen Knopf', still.every(v => Math.abs(v) < .6), JSON.stringify(still));
+  /* Schalter (17.12., seine Wahl A nach Tafeln 17 und 20: „diese doppelte, irgendwie unsauber“): Die Bahn trägt keine Kante mehr, nur die gewählte Seite den Ring. Gegenfall: ein anderes Bedienteil behält seine Kante. */
+  const bahn = await p.evaluate(() => { const s = document.querySelector('#v-training .seg2.mini'), b = s.querySelector('[aria-pressed="true"]'), g = document.createElement('button'); g.className = 'ghost'; document.body.appendChild(g);
+    const r = [getComputedStyle(s).boxShadow, getComputedStyle(b).boxShadow !== 'none', getComputedStyle(g).boxShadow !== 'none', getComputedStyle(s).backgroundColor]; g.remove(); return r; });
+  P.ok('Schalter: die Bahn ohne Kante, die gewählte Seite mit Ring, die Fläche der Bahn bleibt; ein Knopf (.ghost) behält seine Kante', bahn[0] === 'none' && bahn[1] && bahn[2] && bahn[3] !== 'rgba(0, 0, 0, 0)', JSON.stringify(bahn));
   P.ok('kein Fehler in der App', !o.fehler.length, o.fehler.join(' · '));
   await o.browser.close();
 

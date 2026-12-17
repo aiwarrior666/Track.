@@ -1620,7 +1620,8 @@ dialog[open].zu::backdrop{animation:glasAus .15s cubic-bezier(.4,0,.6,1) forward
 /* Glas (v102): Statt eines Rands trägt jede Fläche eine feine helle Kante und Licht von oben, wie die Leiste unten; die Flächen selbst sind durchscheinend (Variablen oben).
    Neue Flächen hier aufnehmen. Eingabefelder tragen die Kante in ihrer eigenen Regel, damit der Rahmen beim Tippen sie ablöst. */
 .row,.card,.entries,.rows.one,.fig,.remind,.kx,.prow{box-shadow:var(--rand)}
-.seg2,.tog,.x,.ghost,.chip,.lx-tab,.lx-m,.lx-akt button,.n-text,.stepper button,.zk,.z-list button,.lt-r.act .n,.lt-r .pv{box-shadow:var(--rand-s)}
+/* Die Bahn der Schalter (.seg2) trägt seit 17.12. keine Kante mehr (seine Wahl A: mit dem Ring der gewählten Seite waren es zwei Linien dicht beieinander, „irgendwie unsauber“) */
+.tog,.x,.ghost,.chip,.lx-tab,.lx-m,.lx-akt button,.n-text,.stepper button,.zk,.z-list button,.lt-r.act .n,.lt-r .pv{box-shadow:var(--rand-s)}
 .rows.one .row,.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],#l-del{box-shadow:none}
 input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border:0}
 .chip,.lx-tab{background:var(--surface)}
