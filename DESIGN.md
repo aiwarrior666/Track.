@@ -128,13 +128,14 @@ Mit Grund, bleiben:
 - Termin-Block im Kalender Rundung 9: kleine Form wie in iOS.
 - Aktion in der Überschrift (`.sec-a`) ist nur nach oben 44 hoch: Darunter beginnt die Karte.
 - „Training verwerfen“ (`#l-del`) ist rote Schrift ohne Fläche: unter dem Hauptknopf, soll leise sein.
+- Nebenknopf direkt neben einem Hauptknopf (Finanzen: „Ausgabe“ und „Einnahme“, `.duo`) trägt dessen Schrift 15/600: Das Paar soll gleich wirken.
 - Große Zahl 40 statt 46 und Name in der Leiste 10 statt 11 bei 320 px Breite: Platz.
 
 Ohne Grund, Vorschlag folgt als Tafel (ändert das Aussehen, er wählt):
 - **Schrift**: sieben Größen außerhalb der Stufen an 38 Arten von Stellen. 12,5 (Schalter, Vergleich unter der großen Zahl, Aktion in der Überschrift, Chips im Blatt Notiz, Veränderung in Listen), 11,5 (kleine Zeile unter einem Namen), 14 (Name der Übung, Einheit, Wiederholungen), 14,5 (Hauptknopf im Training, Zeile im Blatt Plan), 16,4 (Einheit an der großen Zahl), 18 (Zahlenfeld im Satz, Pause), 22 (Plus und Minus im Blatt Wiegen, Titel im Training).
 - **Rundung 14** statt 16: Kästchen im Satz (Zahlenfeld, Nummer, Haken) und Tag in der Wochenleiste.
 - **Chip nicht gewählt**: Fläche `--surface` statt `--fill` in Gesundheit und im Blatt Notiz; Schrift 12, 12,5 und 13 je nach Ort.
-- **Nebenknopf** in Finanzen (`.duo`): Schrift 15/600 statt 13,5/500. Hauptknopf im Training 14,5 statt 15.
+- **Hauptknopf** im laufenden Training: Schrift 14,5 statt 15.
 - **Abstände** zwischen Blöcken außerhalb der Stufen: 13, 18, 20, 22, 26, 28, 30 (Gesundheit → Gewicht, Blatt Notiz, Fortschritt). Noch nicht in der Testreihe.
 - **Gedrückt**: Deckkraft 50, 55, 60 und 70 %. **Gesperrt**: 28, 35, 38, 40, 45 und 68 %. Noch nicht in der Testreihe.
 

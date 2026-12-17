@@ -1,10 +1,10 @@
 # Track. – Fortschritt
 
 ## Aktueller Stand
-- **Design-Regeln (17.12. abends, sein Wort: „ich will feste Design-Regeln … für jede Art von Elementen … wie Profi-Entwicklerteam mit Designern“; auf dem Zweig, nichts veröffentlicht):**
+- **Design-Regeln (17.12. ab 16:20, sein Wort: „ich will feste Design-Regeln … für jede Art von Elementen … wie Profi-Entwicklerteam mit Designern“; auf dem Zweig, nichts veröffentlicht):**
   - Neu: `DESIGN.md` (Entwurf 1: Grundsätze, Ebenen, Glas in drei Fällen, Farben mit Bedeutung, fünf Rundungen, elf Schriftstufen, Maße, eine Regel je Art von Teil, Zustände, Bewegung, Abweichungen). Am Bestand gemessen, nicht geschätzt (`tests/werkzeug/design-bestand.js`, `design-mass.js`, `design-muster.js`). Von ihm noch nicht abgenommen: Er hat das Regelblatt als drei Bilder bekommen (`tests/werkzeug/regelblatt.js` erzeugt sie neu).
   - Neu: `tests/design.js` (in `REIHEN`, 14 Prüfungen: 19 Seiten und Blätter, 390 px dunkel und 320 px hell). Gegenprobe mit verdorbener Kopie wird rot. Bekannte Abweichungen stehen dort als Listen und in `DESIGN.md`, Abschnitt 11.
-  - Behoben (reiner Fehler, sieht gleich aus): „−“ und „+“ der Pause im Menü der Übung waren 40 breit zu tippen, jetzt 44; `pause` 35, `glas` 60, `auswahl` 18 grün.
+  - Behoben (reiner Fehler, sieht gleich aus): „−“ und „+“ der Pause im Menü der Übung waren 40 breit zu tippen, jetzt 44; `pause` 35, `glas` 60, `auswahl` 18 grün. Voller Lauf danach: „Alle Tests stimmen“ (46 Reihen).
   - Offen bei ihm: die Abweichungen ohne Grund angleichen (Schrift auf elf Stufen, Rundung 14 → 16, Chips, Nebenknopf, Abstände, gedrückt/gesperrt). Ändert das Aussehen leicht, darum erst auf sein Wort; sichtbare Stellen als Tafel mit „Heute“ und A, B, C.
   - Danach: Abstände und Zustände (gedrückt, gesperrt) in `tests/design.js` aufnehmen; Bilanz. beim Veröffentlichen nachziehen.
 - **Einstieg für eine neue Sitzung (Stand 17.12. gegen 16:30; die Sitzung davor hat er gelöscht, ihr Arbeitsordner mit allen Bildern ist weg):**
