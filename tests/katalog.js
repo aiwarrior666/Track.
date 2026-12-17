@@ -410,7 +410,7 @@ lauf(async () => {
   /* Die Liste zeigt die Einheiten des Monats, den Gym gerade zeigt; die jüngste liegt vor zwei Tagen, am 1. und 2. also im Vormonat (Grenztage) */
   await zu(); if (tag(2).slice(0, 7) < tag(0).slice(0, 7)) { await p.click('#v-training .mnav [data-m="prev"]'); await p.waitForTimeout(80); }
   await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(40);
-  await p.click('#osheet [data-k="day"]'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#osheet').close());
+  await p.click('#osheet [data-k="day"]'); await p.click('#rs-edit'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#osheet').close());
   P.ok('Einheit ändern: „Einheit löschen“ im Fuß, die Mitte trifft den Knopf', await trifft('#k-del'));
   P.ok('… „Weiter trainieren“ steht im Blatt, nicht im Fuß (der Fuß hat höchstens zwei Knöpfe)', await p.evaluate(() => !document.querySelector('#k-weiter').closest('.fuss') && document.querySelectorAll('#ksheet .fuss button').length === 2));
   /* Gestapelte Blätter hell (N10): das obere trägt die Klasse „oben“ */

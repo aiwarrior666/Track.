@@ -1346,6 +1346,12 @@ button.lx-e:active{opacity:.55}
 .rows.one .is-wait .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--mid);color:var(--muted);font-family:var(--round);font-size:12.5px;font-weight:600}
 .rs{display:flex;flex-direction:column;gap:12px;padding:10px 16px 22px}
 .rs-akt{display:flex;gap:8px}
+.rs-kn{flex:none;display:flex;gap:8px}
+.rs-kn .x svg{width:14px;height:14px}
+/* Karte je Übung im Rückblick (17.12.): Kopf = Name, rechts der Vergleich; er öffnet die Übung */
+.rs-ex .rs-kopf{width:100%;min-height:44px;margin:-8px 0 -2px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.rs-ex .rs-kopf>span:first-child{font-size:14.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.rs-ex .rs-kopf:active{opacity:.5}
 .rs-akt .ghost{flex:1;min-width:0}
 .rs-akt .ghost,#k-weiter{text-align:center;justify-content:center}
 /* Einstellungen (v106): hinter dem Zahnrad auf Heute. Sicherung und Version stehen nur hier, nicht mehr auf jeder Seite. */
@@ -1642,9 +1648,39 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 /* Die Achse nutzt die ganze Karte, der letzte Punkt hat rechts etwas Luft. */
 .card.chart{padding-right:0}
 .card.chart>:not(svg){margin-right:12px}
-.o-seg{margin-top:6px}
 #o-mehr{display:flex;flex-direction:column;gap:14px}   /* Umschalter und Liste darunter mit dem Abstand des Blatts (sein Bild 17.12.: klebte aufeinander) */
 .o-seg .dim{font-weight:500}
+/* Blatt „Plan“ (17.12.): Titel = Name des Plans als Feld; die Spanne dahinter gibt ihm die Breite seines Texts, der Stift steht direkt daneben */
+.o-kopf{flex:1;min-width:0}
+#osheet .sh-head>.x{order:1}
+.o-titel{position:relative;display:inline-grid;grid-template-columns:minmax(0,auto) 15px;align-items:center;gap:8px;max-width:100%;vertical-align:top}
+.o-titel::after{content:"";position:absolute;inset:-10px -6px -12px}
+.o-titel>span,.o-titel>input[type="text"]{grid-area:1/1;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;letter-spacing:inherit;color:inherit}
+.o-titel>span{visibility:hidden;white-space:pre;overflow:hidden}
+.o-titel>input[type="text"]{position:relative;z-index:1;width:0;min-width:100%;outline:0}
+.o-titel>input[type="text"]:focus-visible{box-shadow:none}
+.o-titel>input::placeholder{color:var(--ink);opacity:1}
+.o-titel>svg{grid-area:1/2;width:15px;height:15px;color:var(--muted)}
+.es>.sec,#o-mehr>.sec{margin:8px 2px -4px}
+/* alle Einheiten in einer Fläche, feine Linie dazwischen */
+#o-items{gap:0;background:var(--surface);border-radius:var(--r-karte);box-shadow:var(--rand)}
+#o-items:empty{display:none}
+#o-items .prow{background:none;box-shadow:none;border-radius:0;padding:6px 12px 6px 14px}
+#o-items .prow+.prow{border-top:.5px solid var(--line)}
+#o-items .prow.zieht{border-radius:16px;border-top-color:transparent}
+#o-items .prow.zieht+.prow{border-top-color:transparent}
+.o-zl{flex:none;margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+/* Zeile einer Übung mit kleiner Kurve, Zeile einer Einheit mit dem Tag als Kachel (17.12.) */
+.spark{flex:none;width:56px;height:24px;color:var(--mid)}
+.spark.up{color:var(--good)} .spark.down{color:var(--danger)}
+.entries .exz .l{flex:1}
+.entries .exz .l>span .pokal{margin:0 0 0 .4em}
+.entries .exz .r{flex:none;min-width:62px;text-align:right}
+.entries .ein{justify-content:flex-start}
+.entries .ein .l{flex:1}
+.tagk{flex:none;width:40px;height:40px;border-radius:12px;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+.tagk b{font-family:var(--mono);font-weight:400;font-size:15px;color:var(--ink)}
+.tagk small{font-size:10.5px;color:var(--muted)}
 /* Was unter einer offenen Klappzeile steht und keine Zeile ist (Monate der Einträge, Kategorien): ein eigener Kasten, damit er auf- und zufahren kann; Abstände wie im Behälter darüber */
 .nach{display:flex;flex-direction:column;gap:inherit}
 .entries button.fo{min-height:42px;align-items:center}
@@ -2457,18 +2493,19 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 
 <dialog tabindex="-1" id="osheet" aria-labelledby="os-title">
   <div class="es">
+    <!-- Das Kreuz steht im Code vor dem Namensfeld und rückt per CSS nach rechts: Beim Öffnen bekommt das erste Bedienteil den Fokus, mit dem Feld vorn ginge am iPhone die Tastatur auf -->
     <div class="sh-head">
-      <h2 id="os-title">Plan</h2>
       <button type="button" class="x" id="os-close" aria-label="Schließen">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
       </button>
+      <div class="o-kopf">
+        <h2 id="os-title"><label class="o-titel"><span id="o-sp">Plan</span><input id="o-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Plan" aria-label="Name des Plans"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 3.4l2.2 2.2M3 13l.6-2.8 7.5-7.5a1 1 0 0 1 1.4 0l.8.8a1 1 0 0 1 0 1.4l-7.5 7.5z"/></svg></label></h2>
+        <p class="ls-t" id="o-sub" hidden></p>
+      </div>
     </div>
-    <label class="fld" for="o-name">
-      <span>Name des Plans</span>
-      <input id="o-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Plan">
-    </label>
+    <h3 class="sec has-a">Einheiten<button type="button" class="sec-a" id="o-add" aria-haspopup="dialog"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 7h11M7 1.5v11"/></svg>Einheit</button></h3>
     <div id="o-items"></div>
-    <button type="button" class="ghost center" id="o-add">Einheit hinzufügen</button>
+    <p class="note" id="o-leer" hidden>Noch keine Einheit im Plan.</p>
     <ul class="entries es-navs" id="o-gen"></ul>
     <div id="o-mehr"></div>
   </div>
@@ -6260,13 +6297,25 @@ function monthsHTML(items, key, info) {
     return '<ul class="entries"><li><button type="button" class="two mon" data-fold="' + k + '" aria-expanded="' + on + '"><span class="l"><span>' + MONTHS[+g.ym.slice(5) - 1] + ' ' + g.ym.slice(0, 4) + '</span><small>' + x.s + '</small></span><b class="dim fold">' + x.r + CHEV_D + '</b></button></li>' + (on ? g.h.join('') : '') + '</ul>';
   }).join('') + '</div>';
 }
-/* Zeile einer Einheit: Tag, darunter nur der Name des Plans (v100, sein „da steht viel zu viel Text, einfach nur Name des Plans dahin“; bis v99 standen dort alle Übungen). Die Übungen zeigt ein Tipp. */
-const kUnitRow = d => {
-  const day = kDay(d), m = (K.meta || {})[d], pn = m ? planName(m.plan) || m.n || '' : '', rec = day.filter(x => bestAm(x.id, d)).length;
-  const was = '<b>' + (m && m.dur >= 60 ? Math.round(m.dur / 60) + ' min' : day.length + (day.length === 1 ? ' Übung' : ' Übungen')) + '</b>';
-  return '<li><button type="button" class="two" data-k="day" data-d="' + d + '" aria-label="Einheit vom ' + dRow(d) + ' ändern"><span class="l"><span>' + dRow(d) + '</span>' + (pn ? '<small>' + esc(pn) + '</small>' : '') + '</span>' +
-    (rec ? '<span class="r">' + was + '<small class="up">' + (rec > 1 ? rec + '×' : '') + POKAL + '</small></span>' : was) + '</button></li>';
+/* Zeile einer Einheit (17.12., seine Wahl B aus drei Entwürfen; sein Wort: „übersichtlicher und gleichzeitig mehr wichtigere Infos“): links der Tag als kleine Kachel
+   (im Jahr mit dem Monat statt des Wochentags), daneben der Name der Einheit, darunter Übungen, Sätze und Dauer; rechts Gesamt gegen das letzte Mal (wie im Rückblick) und die Pokale.
+   v100 bis 16.12. stand nur Tag und Name da (damals sein „viel zu viel Text“: alle Übungen ausgeschrieben). Ein Tipp öffnet den Rückblick der Einheit (einAuf). */
+const kUnitRow = (d, merk) => {
+  const B = einBilanz(d, merk), m = B.m, n = B.day.length, rec = B.dl ? 0 : B.day.filter(x => (merk ? merk.best(x.id) === d : bestAm(x.id, d))).length, t = parseKey(d);
+  return '<li><button type="button" class="two ein" data-k="day" data-d="' + d + '" aria-label="Einheit vom ' + dRow(d) + ' ansehen"><span class="tagk" aria-hidden="true"><b>' + t.getDate() + '</b><small>' + (tMode === 'year' ? MONTHS[t.getMonth()].slice(0, 3) : DAYS[wd(t)]) + '</small></span>' +
+    '<span class="l"><span>' + esc((m && (planName(m.plan) || m.n)) || 'Training') + '</span><small>' + n + (n === 1 ? ' Übung' : ' Übungen') + ' · ' + B.saetze + (B.saetze === 1 ? ' Satz' : ' Sätze') + (m && m.dur >= 60 ? ' · ' + Math.round(m.dur / 60) + ' min' : '') + '</small></span>' +
+    (B.dl ? '<span class="r"><small>Leichte Woche</small></span>' : B.ges || rec ? '<span class="r">' + (B.ges ? '<b class="' + B.ges.c + '">' + B.ges.t + '</b>' : '') + (rec ? '<small class="up">' + (rec > 1 ? rec + '×' : '') + POKAL + '</small>' : '') + '</span>' : '') + '</button></li>';
 };
+/* Kleine Kurve in der Zeile einer Übung (17.12.): die Einheitswerte (einWert, jede Einheit mit dem Körpergewicht ihres Tages) der letzten bis zu acht Einheiten bis zum Tag t,
+   ohne leichte Wochen; gibt es darunter Einheiten mit Gewicht, zählen nur sie (wie exStand). Unter zwei Werten keine Kurve, nur der Platz. Farbe wie das Prozent daneben. */
+const SPARK_N = 8;
+const sparkWerte = (hist, t) => { const e = ohneDl(hist).filter(x => x.d <= t).map(einWert).filter(Boolean), m = e.filter(q => q.w); return (m.length ? m : e).slice(-SPARK_N).map(q => q.v); };
+function exSpark(hist, t, c) {
+  const v = sparkWerte(hist, t); if (v.length < 2) return '<span class="spark" aria-hidden="true"></span>';
+  const mi = Math.min.apply(null, v), ma = Math.max.apply(null, v), W = 56, H = 24, P = 3, x = i => P + i * (W - 2 * P) / (v.length - 1), y = q => ma - mi < 1e-9 ? H / 2 : P + (H - 2 * P) * (1 - (q - mi) / (ma - mi));
+  return '<svg class="spark' + (c ? ' ' + c : '') + '" viewBox="0 0 ' + W + ' ' + H + '" fill="none" aria-hidden="true"><polyline points="' + v.map((q, i) => x(i).toFixed(1) + ',' + y(q).toFixed(1)).join(' ') +
+    '" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + x(v.length - 1).toFixed(1) + '" cy="' + y(v[v.length - 1]).toFixed(1) + '" r="2" fill="currentColor"/></svg>';
+}
 /* Übungen: eingeklappt, ein Tipp klappt die Liste auf. Rechts steht die Kraft der Übung am Ende des gewählten Monats oder Jahres (v272; bis v271 die Verbesserung). */
 /* Übungen in einer Klappzeile. Seit v99 (sein Wunsch) zeigt „Übungen“ nur, was in einem seiner Pläne steht, in der Reihenfolge der Pläne und unterteilt nach Muskelgruppe
    (GRUPPEN; Übungen ohne Gruppe am Ende unter „Sonstige“, ohne jede Gruppe gibt es keine Überschriften). Alles andere liegt in derselben Liste hinter ihrer letzten Zeile
@@ -6281,14 +6330,13 @@ function kExListe() {
   const platz = {}; kPlans().forEach(pl => pl.items.forEach(it => { if (!(it.id in platz)) platz[it.id] = Object.keys(platz).length; }));
   const plan = Object.keys(platz).length > 0, ab = rows[0].last ? keyOf(addDays(parseKey(rows[0].last.d), -28)) : '';
   const jung = plan ? rows.filter(o => o.x.id in platz).sort((a, b) => platz[a.x.id] - platz[b.x.id]) : ab ? rows.filter(o => o.last && o.last.d > ab) : rows, alt = rows.filter(o => jung.indexOf(o) < 0);
+  /* Zeile (17.12., seine Wahl B): Name, Pokal bei Rekord im Zeitraum, darunter das höchste 1RM; in der Mitte eine kleine Kurve der letzten Einheiten, rechts die Kraft der Übung
+     am Ende des Zeitraums (v272). Das Tempo (v219 bis 16.12. klein unter der Zahl) steht im Blatt der Übung; die Kurve zeigt die Richtung. */
   const zeile = o => {
-    const drin = drinN(o.hist, pre), d = drin ? kraftD(exKraft(o.hist, perEnde(pre), pre.length === 7 ? pre + '-01' : null)) : null, m = drin && exRekIn(o.hist, pre) ? { rek: 1 } : null,   // v272: Kraft der Übung, Pokal bei Rekord im Zeitraum
-      tp = drin ? tempoD(exTempo(o.hist, perEnde(pre))) : null;   // v219: Tempo klein unter der Zahl rechts (seit v272 Kraft), statt „im Monat“
-
-    return '<li><button type="button" class="two" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + '</span><small>' +
+    const drin = drinN(o.hist, pre), d = drin ? kraftD(exKraft(o.hist, perEnde(pre), pre.length === 7 ? pre + '-01' : null)) : null, rek = !!(drin && exRekIn(o.hist, pre));
+    return '<li><button type="button" class="two exz" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + (rek ? POKAL : '') + '</span><small>' +
       (drin && rmMax(o.hist, pre) ? maxText(rmMax(o.hist, pre)).slice(0, -3) : o.last ? dRow(o.last.d) + ' · ' + setsText(o.last.sets) : 'noch nicht trainiert') + '</small></span>' +
-      (d || tp || m && m.rek ? '<span class="r">' + (d ? '<b class="' + d.c + '">' + d.t + '</b>' : '') + '<small>' + (m && m.rek ? '<span class="up">' + POKAL + '</span>' : '') +
-        (tp ? (m && m.rek ? ' ' : '') + 'Tempo <span class="' + tp.c + '">' + tp.t + '</span>' : m && m.rek ? '' : when) + '</small></span>' : '') + '</button></li>';
+      exSpark(o.hist, perEnde(pre), d ? d.c : '') + '<span class="r">' + (d ? '<b class="' + d.c + '">' + d.t + '</b>' : '') + '</span></button></li>';
   };
   const altAuf = !!fo.uebungenAlt;
   const nach = () => { const mit = jung.some(o => exGruppe(K.ex[o.x.id])); return GRUPPEN.concat([['', 'Sonstige']]).map(g => { const l = jung.filter(o => exGruppe(K.ex[o.x.id]) === g[0]); return l.length ? (mit ? '<li class="grp">' + g[1] + '</li>' : '') + l.map(zeile).join('') : ''; }).join(''); };
@@ -6351,7 +6399,7 @@ $('#v-training').addEventListener('click', kKlick);
 function kKlick(e) {
   const t = e.target.closest('[data-k]'); if (!t) return;
   const a = t.dataset.k;
-  if (a === 'day') openK(t.dataset.d);
+  if (a === 'day') einAuf(t.dataset.d);
   else if (a === 'ex') openX(t.dataset.id);
   else if (a === 'start') startPlan(t.dataset.id);
   else if (a === 'live') openL();
@@ -6816,7 +6864,7 @@ cdlg.addEventListener('click', e => {
   }
   else if (a === 'suche') { cVor = cView; cView = 'such'; paintCal(false); fokus($('#cs-q')); }
   else if (a === 'sucheZu') { cView = cVor || 'monat'; cQ = ''; $('#cs-q').value = ''; $('#cs-q').blur(); paintCal(false); }
-  else if (a === 'day') openK(cSel);
+  else if (a === 'day') einAuf(cSel);
   else if (a === 'run') openT(c.dataset.id);
   else if (a === 'w') openW('entry', cSel);
   else if (a === 'tx') openM('tx', c.dataset.id);
@@ -7954,30 +8002,47 @@ $('#lform').addEventListener('submit', e => {
    nur Übungen mit Vergleich derselben Art); die Dauer steht dafür in der Zeile unter dem Namen. */
 const rdlg = $('#rsheet');
 let rTag = '';
-function openR(d) {
-  const day = kDay(d), m = (K.meta || {})[d]; if (!day.length) return;
-  let bes = 0, von = 0, rec = 0; const vs = [], dl = !!(m && m.dl);
-  /* P6: Einheit einer leichten Woche ohne Vergleich (keine Prozente, keine Farben, kein Pokal); oben dann Sätze und Übungen statt Gesamt, besser, Rekorde, „Leichte Woche“ unter dem Namen */
-  const rows = day.map(x => {
-    const h = dl ? [] : ohneDl(kHist(x.id)).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id)) }, b = setsBesser(cur, h[h.length - 1]), r = !!recOf(x.sets, h, exBw(x.id, d)), dp = dl ? null : einDelta(cur, h[h.length - 1]), ew = einWert(cur) || { v: 0, w: false };
+/* Bilanz einer Einheit gegen das jeweils letzte Mal jeder Übung (bis 17.12. in openR): je Übung Sätze, Einheit davor, Vergleich in Prozent, Rekord; dazu Gesamt, „n von m Sätze besser“, Rekorde.
+   merk = kMerk() einer Liste, damit der Verlauf jeder Übung nur einmal gelesen wird. Eine Einheit der leichten Woche (P6) vergleicht nicht. */
+const kMerk = () => { const h = {}, b = {}; return { H: id => h[id] || (h[id] = kHist(id)), best: id => id in b ? b[id] : (b[id] = (l => { const i = bestIdx(l); return i >= 0 ? l[i].d : ''; })(h[id] || (h[id] = kHist(id)))) }; };
+function einBilanz(d, merk) {
+  const day = kDay(d), m = (K.meta || {})[d], dl = !!(m && m.dl), vs = []; let bes = 0, von = 0, rec = 0;
+  const ue = day.map(x => {
+    const h = dl ? [] : ohneDl(merk ? merk.H(x.id) : kHist(x.id)).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id)) }, vor = h[h.length - 1] || null,
+      b = setsBesser(cur, vor), r = !!recOf(x.sets, h, cur.bw), dp = dl ? null : einDelta(cur, vor), ew = einWert(cur) || { v: 0, w: false };
     bes += b.n; von += b.von; if (r) rec++;
-    { const y = h.length ? einWert({ sets: h[h.length - 1].sets, bw: cur.bw, di: h[h.length - 1].di }) : null; if (y && ew.v > 0 && y.w === ew.w && y.v > 0) vs.push(ew.v / y.v - 1); }   // G1: gegen letztes Mal bei gleichem Körpergewicht (wie einDelta)
-    /* v202: links unter den Sätzen der Einheitswert, rechts der Vergleich mit dem letzten Mal in kg („Erste Einheit“ ohne Vergleich), darunter der Pokal (v203: Rekord als Zeichen ohne Wort) */
-    return '<li><button type="button" class="two" data-rs="' + esc(x.id) + '" aria-label="Verlauf von ' + esc(K.ex[x.id].n) + ' öffnen"><span class="l"><span>' + esc(K.ex[x.id].n) + '</span><small>' + setsText(x.sets) + ' · ' + (ew.w ? 'Ø ' + rmL() + ' ' + rmText(ew.v) + ' kg' : 'Ø ' + kg(ew.v) + ' Wdh') + '</small></span>' +
-      (dp || b.n || r ? '<span class="r">' + (dp ? '<b class="' + dp.c + '">' + dp.t + '</b>' : '') + (b.n || r ? '<small class="up">' + (b.n ? b.n + ' besser' : '') + (r ? POKAL : '') + '</small>' : '') + '</span>' : '') + '</button></li>';
-  }).join('');
-  $('#rs-body').innerHTML = '<div class="sh-head"><div><h2 id="rs-title">' + esc((m && planName(m.plan)) || 'Training') + '</h2><p class="ls-t">' + dRow(d) + (m && m.dur >= 60 ? ' · ' + Math.round(m.dur / 60) + ' min' : '') + (dl ? ' · Leichte Woche' : '') + '</p></div></div>' +
-    (dl ? (n => '<div class="figs">' + fig(String(n), '', n === 1 ? 'Satz' : 'Sätze') + fig(String(day.length), '', day.length === 1 ? 'Übung' : 'Übungen') + '</div>')(day.reduce((a, x) => a + x.sets.length, 0))
-    : '<div class="figs">' + (g => fig(g ? '<span class="' + g.c + '">' + g.t + '</span>' : '–', '', 'Gesamt'))(vs.length ? kraftD(schnitt(vs)) : null) + fig(von ? String(bes) : '–', 'von ' + von, bes === 1 ? 'Satz besser' : 'Sätze besser') + fig(rec ? String(rec) : '–', '', rec === 1 ? 'Rekord' : 'Rekorde') + '</div>') +
-    '<ul class="entries">' + rows + '</ul><button type="button" class="primary" id="rs-ok">Fertig</button>' +
-    '<div class="rs-akt"><button type="button" class="ghost" id="rs-edit">Ändern</button>' + (d === todayKey() && !K.live ? '<button type="button" class="ghost" id="rs-weiter">Weiter trainieren</button>' : '') + '</div>';
+    { const y = vor ? einWert({ sets: vor.sets, bw: cur.bw, di: vor.di }) : null; if (y && ew.v > 0 && y.w === ew.w && y.v > 0) vs.push(ew.v / y.v - 1); }   // G1: gegen letztes Mal bei gleichem Körpergewicht (wie einDelta)
+    return { x, cur, vor, r, dp };
+  });
+  return { day, m, dl, ue, bes, von, rec, saetze: day.reduce((a, x) => a + x.sets.length, 0), ges: vs.length ? kraftD(schnitt(vs)) : null };
+}
+/* Rückblick einer Einheit: nach „Training beenden“ (unten „Fertig“, „Ändern“, „Weiter trainieren“) und seit 17.12. als Ansicht einer vergangenen Einheit (sicht: Tipp im Kalender
+   oder in der Liste; sein Wort: „mehr so wie die Trainingshistorie, pro Übung mit Sätzen“; bis dahin öffnete der Tipp gleich das Formular „Einheit ändern“). Oben Gesamt, Sätze besser,
+   Rekorde; darunter je Übung eine Karte wie im Verlauf der Übung: jeder Satz, das 1RM grün oder rot gegen denselben Satz beim letzten Mal, Pokal am Rekordsatz. Der Kopf der Karte
+   öffnet die Übung. In der Ansicht führt der Stift oben zum Formular. */
+const STIFT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 3.4l2.2 2.2M3 13l.6-2.8 7.5-7.5a1 1 0 0 1 1.4 0l.8.8a1 1 0 0 1 0 1.4l-7.5 7.5z"/></svg>';
+function openR(d, sicht) {
+  const B = einBilanz(d), m = B.m, dl = B.dl; if (!B.day.length) return;
+  const karten = B.ue.map(o => { const n = K.ex[o.x.id].n;
+    return '<div class="card lastx rs-ex"><button type="button" class="note rs-kopf" data-rs="' + esc(o.x.id) + '" aria-label="Verlauf von ' + esc(n) + ' öffnen"><span>' + esc(n) + '</span>' + pSatz(o.dp, null) + CHEV(1) + '</button>' +
+      setsTable(o.x.sets, o.cur.bw, dl ? null : o.vor, o.cur.di, o.r ? rekJ(o.x.sets, o.cur.bw) : -1) + '</div>'; }).join('');
+  $('#rs-body').className = sicht ? 'rs es' : 'rs';
+  $('#rs-body').innerHTML = '<div class="sh-head"><div><h2 id="rs-title">' + esc((m && (planName(m.plan) || m.n)) || 'Training') + '</h2><p class="ls-t">' + dRow(d) + (m && m.dur >= 60 ? ' · ' + Math.round(m.dur / 60) + ' min' : '') + (dl ? ' · Leichte Woche' : '') + '</p></div>' +
+    (sicht ? '<div class="rs-kn"><button type="button" class="x" id="rs-edit" aria-label="Einheit ändern">' + STIFT + '</button><button type="button" class="x" id="rs-zu" aria-label="Schließen">' + XSVG + '</button></div>' : '') + '</div>' +
+    (dl ? '<div class="figs">' + fig(String(B.saetze), '', B.saetze === 1 ? 'Satz' : 'Sätze') + fig(String(B.day.length), '', B.day.length === 1 ? 'Übung' : 'Übungen') + '</div>'
+    : '<div class="figs">' + fig(B.ges ? '<span class="' + B.ges.c + '">' + B.ges.t + '</span>' : '–', '', 'Gesamt') + fig(B.von ? String(B.bes) : '–', 'von ' + B.von, B.bes === 1 ? 'Satz besser' : 'Sätze besser') + fig(B.rec ? String(B.rec) : '–', '', B.rec === 1 ? 'Rekord' : 'Rekorde') + '</div>') +
+    karten + (sicht ? '' : '<button type="button" class="primary" id="rs-ok">Fertig</button>') +
+    (sicht ? (d === todayKey() && !K.live ? '<button type="button" class="ghost center" id="rs-weiter">Weiter trainieren</button>' : '')
+    : '<div class="rs-akt"><button type="button" class="ghost" id="rs-edit">Ändern</button>' + (d === todayKey() && !K.live ? '<button type="button" class="ghost" id="rs-weiter">Weiter trainieren</button>' : '') + '</div>');
   rTag = d;
   openDlg(rdlg);
   rdlg.scrollTop = 0;
 }
+/* Tipp auf eine Einheit (Kalender, Liste im Blatt „Plan“): erst ansehen; ein Tag ohne Einheit öffnet wie bisher das Formular */
+const einAuf = d => kDay(d).length ? openR(d, true) : openK(d);
 rdlg.addEventListener('click', e => {
   const t = e.target.closest('[data-rs]');
-  if (t) openX(t.dataset.rs, true); else if (e.target === rdlg || e.target.closest('#rs-ok')) closeDlg(rdlg);
+  if (t) openX(t.dataset.rs, true); else if (e.target === rdlg || e.target.closest('#rs-ok, #rs-zu')) closeDlg(rdlg);
   else if (e.target.closest('#rs-edit')) { closeDlg(rdlg); openK(rTag); }
   else if (e.target.closest('#rs-weiter')) { closeDlg(rdlg); lWieder(rTag); }
 });
@@ -8031,29 +8096,44 @@ ziehListe($('#p-items'), () => { if (!pS) return false; if (pMenu >= 0) { pMenu 
    die Einheiten des Plans in ihrer Reihenfolge, je Zeile Griff, Name und Zahl der Übungen. Ziehen ordnet um und speichert sofort (o = 1 … n für alle),
    ein Tipp auf die Zeile öffnet die Einheit darüber (openP), „Einheit hinzufügen“ legt eine neue an. Die Runde selbst hat seit G2 keine Reihenfolge mehr (planRunde). */
 const odlg = $('#osheet');
+/* Blatt „Plan“ seit 17.12. (seine Wahl A; sein Wort: „unsauber, muss viel cleaner und übersichtlicher, mehr wichtige Infos“): Der Name des Plans ist der Titel (antippen zum Ändern,
+   daneben ein Stift), darunter eine Zeile mit der Zahl der Einheiten und Übungen. Abschnitt „Einheiten“ mit „+ Einheit“: alle Einheiten in einer Fläche,
+   je Zeile Griff, Name, darunter Übungen, Sätze und übliche Dauer, rechts wann zuletzt. Darunter „Plan erstellen lassen“ und das Archiv, dann der Abschnitt „Verlauf“. */
+/* Übliche Dauer einer Einheit des Plans: Mittel der letzten bis zu fünf Trainings mit ihr, die eine Dauer haben, in ganzen Minuten; 0 ohne */
+function planDauer(id) { const l = Object.keys(K.meta || {}).filter(d => K.meta[d].plan === id && K.meta[d].dur >= 60 && kDay(d).length).sort().slice(-5).map(d => K.meta[d].dur); return l.length ? Math.round(schnitt(l) / 60) : 0; }
+const vorTagen = d => { const n = dayNum(todayKey()) - dayNum(d); return n <= 0 ? 'heute' : n === 1 ? 'gestern' : 'vor ' + n + ' Tagen'; };
+const oTitel = () => { $('#o-sp').textContent = $('#o-name').value || 'Plan'; };
 function paintO() {
-  $('#o-items').innerHTML = kPlans().map(pl => '<div class="prow"><span class="griff" aria-hidden="true">' + GRIFF + '</span><button type="button" class="o-go" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' bearbeiten"><b>' + esc(pl.n) +
-    '<small>' + pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + '</small></b>' + CHEV(1) + '</button></div>').join('');
+  const pls = kPlans(), ue = {}; pls.forEach(pl => pl.items.forEach(it => { ue[it.id] = 1; }));
+  const nu = Object.keys(ue).length;   // „pro Woche“ steht hier nicht: Die Kachel der Gym-Seite rechnet es je Zeitraum, eine zweite Zahl daneben wäre eine andere (Audit 5.12.)
+  $('#o-sub').textContent = [pls.length ? pls.length + (pls.length === 1 ? ' Einheit' : ' Einheiten') : '', nu ? nu + (nu === 1 ? ' Übung' : ' Übungen') : ''].filter(Boolean).join(' · ');
+  $('#o-sub').hidden = !$('#o-sub').textContent;
+  $('#o-items').innerHTML = pls.map(pl => { const n = pl.items.length, sz = pl.items.reduce((a, it) => a + (it.sets || 0), 0), min = planDauer(pl.id), last = planLast(pl.id);
+    return '<div class="prow"><span class="griff" aria-hidden="true">' + GRIFF + '</span><button type="button" class="o-go" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' bearbeiten"><b>' + esc(pl.n) +
+      '<small>' + n + (n === 1 ? ' Übung' : ' Übungen') + ' · ' + sz + (sz === 1 ? ' Satz' : ' Sätze') + (min ? ' · ' + min + ' min' : '') + '</small></b>' + (last ? '<span class="o-zl">' + vorTagen(last) + '</span>' : '') + CHEV(1) + '</button></div>'; }).join('');
+  $('#o-leer').hidden = pls.length > 0;
   /* P4: darunter „Plan erstellen lassen“ und, sobald es eins gibt, das Archiv mit seiner Zahl (data-og, nicht data-o: das ist der Umschalter Übungen/Einheiten) */
   const n = kArchiv().length;
   $('#o-gen').innerHTML = '<li><button type="button" class="two es-nav" data-og="gen" aria-haspopup="dialog"><span class="l"><span>Plan erstellen lassen</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' +
     (n ? '<li><button type="button" class="two es-nav" data-og="archiv" aria-haspopup="dialog"><span class="l"><span>Archiv</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li>' : '');
   /* Name des Plans nachziehen (N4: nach „Übernehmen“, Zurückholen und Löschen stand im Feld noch der alte, Leeren löschte dann den neuen); nicht, während er tippt */
   const nf = $('#o-name'); if (document.activeElement !== nf && nf.value !== (K.pn || '')) nf.value = K.pn || '';
+  oTitel();
 }
-/* Übungen und Einheiten im Blatt „Plan“ (v152): ein Umschalter, darunter die Liste; Einheiten des Zeitraums, den Training gerade zeigt (Monat oder Jahr) */
+/* Übungen und Einheiten im Blatt „Plan“ (v152): ein Umschalter, darunter die Liste; Einheiten des Zeitraums, den Training gerade zeigt (Monat oder Jahr), er steht in der Überschrift */
 let oTeil = 'uebungen';
 function paintOMehr() {
   const ex = kExListe(), pre = tMode === 'year' ? String(tYear) : tYM, rev = kDates().filter(d => d.slice(0, pre.length) === pre).reverse();
   if (!ex && !rev.length) { $('#o-mehr').innerHTML = ''; return; }
   if (!ex) oTeil = 'einheiten';
-  const wann = tMode === 'year' ? pre : 'im ' + MONTHS[+tYM.slice(5) - 1];
-  $('#o-mehr').innerHTML = '<div class="seg2 o-seg" role="group" aria-label="Übungen oder Einheiten">' + [['uebungen', 'Übungen', ex ? ex.n : 0], ['einheiten', 'Einheiten', rev.length]].map(q => '<button type="button" data-o="' + q[0] + '" aria-pressed="' + (oTeil === q[0]) + '">' + q[1] + ' <span class="dim">' + q[2] + '</span></button>').join('') + '</div>' +
-    (oTeil === 'uebungen' ? (ex ? '<ul class="entries">' + ex.rows() + '</ul>' : '') : rev.length ? '<ul class="entries">' + rev.map(kUnitRow).join('') + '</ul>' : '<p class="note">Keine Einheit ' + wann + '.</p>');
+  const wann = tMode === 'year' ? pre : 'im ' + MONTHS[+tYM.slice(5) - 1], merk = kMerk();
+  $('#o-mehr').innerHTML = '<h3 class="sec">Verlauf<small>' + (tMode === 'year' ? pre : MONTHS[+tYM.slice(5) - 1]) + '</small></h3>' +
+    '<div class="seg2 o-seg" role="group" aria-label="Übungen oder Einheiten">' + [['uebungen', 'Übungen', ex ? ex.n : 0], ['einheiten', 'Einheiten', rev.length]].map(q => '<button type="button" data-o="' + q[0] + '" aria-pressed="' + (oTeil === q[0]) + '">' + q[1] + ' <span class="dim">' + q[2] + '</span></button>').join('') + '</div>' +
+    (oTeil === 'uebungen' ? (ex ? '<ul class="entries">' + ex.rows() + '</ul>' : '') : rev.length ? '<ul class="entries">' + rev.map(d => kUnitRow(d, merk)).join('') + '</ul>' : '<p class="note">Keine Einheit ' + wann + '.</p>');
 }
-function openO() { delete fo.uebungenAlt; paintO(); paintOMehr(); $('#o-name').value = K.pn || ''; openDlg(odlg); odlg.scrollTop = 0; }
+function openO() { delete fo.uebungenAlt; $('#o-name').value = K.pn || ''; paintO(); paintOMehr(); openDlg(odlg); odlg.scrollTop = 0; }
 /* Name des ganzen Plans (v148): gilt sofort beim Tippen, leer heißt er wieder „Plan“; Enter schließt die Tastatur */
-$('#o-name').addEventListener('input', () => { const v = $('#o-name').value.trim(); if (v !== (K.pn || '')) { kdoc.patch({ pn: v || null }); renderTraining(); } });
+$('#o-name').addEventListener('input', () => { const v = $('#o-name').value.trim(); oTitel(); if (v !== (K.pn || '')) { kdoc.patch({ pn: v || null }); renderTraining(); } });
 $('#o-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#o-name').blur(); } });
 ziehListe($('#o-items'), () => true, (von, nach) => {
   if (von !== nach) { const l = kPlans(), pl = l.splice(von, 1)[0], q = { plans: {} }; l.splice(nach, 0, pl); l.forEach((x, i) => { q.plans[x.id] = { o: i + 1 }; }); kdoc.patch(q); renderTraining(); }
@@ -8067,7 +8147,7 @@ odlg.addEventListener('click', e => {
   const o = e.target.closest('[data-o]'); if (o) { oTeil = o.dataset.o; haptik('wahl'); return paintOMehr(); }
   const f = e.target.closest('[data-fold="uebungenAlt"]'); if (f) { fo.uebungenAlt = !fo.uebungenAlt; return paintOMehr(); }   // „Weitere Übungen“ klappt in der Liste auf
   const k = e.target.closest('[data-k]'); if (!k) return;
-  if (k.dataset.k === 'ex') openX(k.dataset.id); else if (k.dataset.k === 'day') openK(k.dataset.d);
+  if (k.dataset.k === 'ex') openX(k.dataset.id); else if (k.dataset.k === 'day') einAuf(k.dataset.d);
 });
 function openP(id) {
   const pl = id && K.plans ? K.plans[id] : null;

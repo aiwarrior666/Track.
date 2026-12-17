@@ -260,7 +260,7 @@ lauf(async () => {
   /* „Einheit ändern“ der normalen Einheit nach der Woche: „Letztes Mal“ ist die normale davor (77,5 × 10, 9, 8), nicht die leichte (80 × 4, 4) */
   await monatAuf(tag(1));
   await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(60);
-  await p.click('#osheet [data-k="day"][data-d="' + tag(1) + '"]'); await p.waitForTimeout(250);
+  await p.click('#osheet [data-k="day"][data-d="' + tag(1) + '"]'); await p.click('#rs-edit'); await p.waitForTimeout(250);
   const kl = await p.evaluate(() => [...document.querySelectorAll('#k-items .kx .note')].map(n => n.innerText).join(' | '));
   P.ok('Einheit ändern nach der Woche: „Letztes Mal“ ohne die leichte Einheit', /77,5/.test(kl) && !/80/.test(kl), kl);
   await zu();

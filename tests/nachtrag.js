@@ -75,7 +75,7 @@ lauf(async () => {
   /* Verschieben einer Einheit mit dr (Blatt „Einheit ändern“): dr zieht mit um */
   const dA = tageA[tageA.length - 1], dNeu = tg(1);
   await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(40);
-  await p.click('#osheet [data-k="day"][data-d="' + dA + '"]'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#osheet').close());
+  await p.click('#osheet [data-k="day"][data-d="' + dA + '"]'); await p.click('#rs-edit'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#osheet').close());
   await p.fill('#k-date', dNeu); await p.click('#k-save'); await p.waitForTimeout(200);
   st = await gespeichert(p);
   P.ok('Einheit verschoben: Plan, Dauer und dr ziehen mit, der alte Tag ist leer', !st.K.meta[dA] && gleich(st.K.meta[dNeu], { plan: 'app1', dur: 3600, dr: ['ap10'] }) && !!st.K.log[dNeu].ap10, JSON.stringify(st.K.meta[dNeu]));
@@ -87,7 +87,7 @@ lauf(async () => {
      Torso A: dr wie im Plan, also keins. */
   await neu();
   const verschiebe = async (von, nach) => { await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="einheiten"]'); await p.waitForTimeout(40);
-    await p.click('#osheet [data-k="day"][data-d="' + von + '"]'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#osheet').close());
+    await p.click('#osheet [data-k="day"][data-d="' + von + '"]'); await p.click('#rs-edit'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#osheet').close());
     await p.fill('#k-date', nach); await p.click('#k-save'); await p.waitForTimeout(200); };
   const vA = tageA[1], zB = tageB[1], vA2 = tageA[2], zA = tageA[3];
   await verschiebe(vA, zB);

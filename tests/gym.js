@@ -13,7 +13,7 @@ const planBlatt = async pg => { if (!(await pg.evaluate(() => document.querySele
 const uebAuf = async pg => { await planBlatt(pg); await pg.click('#osheet [data-o="uebungen"]'); await pg.waitForTimeout(40); };
 const ehAuf = async pg => { await planBlatt(pg); await pg.click('#osheet [data-o="einheiten"]'); await pg.waitForTimeout(40); };
 /* Einheit aus der Liste im Blatt „Plan“ öffnen und das Blatt „Plan“ darunter schließen: So ist „Einheit ändern“ wie vor v152 das einzige offene Blatt */
-const einheitAuf = async (pg, d) => { await ehAuf(pg); await pg.click('#osheet [data-k="day"][data-d="' + d + '"]'); await pg.waitForTimeout(250); await pg.evaluate(() => document.querySelector('#osheet').close()); };
+const einheitAuf = async (pg, d) => { await ehAuf(pg); await pg.click('#osheet [data-k="day"][data-d="' + d + '"]'); await pg.click('#rs-edit'); await pg.waitForTimeout(250); await pg.evaluate(() => document.querySelector('#osheet').close()); };
 /* Text wie text(), der Pokal (Rekord, seit v203 ohne Wort) steht als „🏆“ darin; der eingefügte Text wird danach geleert */
 const textP = (pg, sel) => pg.evaluate(q => [...document.querySelectorAll(q)].map(e => { const t = [...e.querySelectorAll('.pokal')].map(p => { const n = document.createTextNode('🏆'); p.before(n); return n; }); const x = e.innerText.replace(/\s+/g, ' ').trim(); t.forEach(n => { n.textContent = ''; }); return x; }).join(' | '), sel);
 const blattZu = pg => pg.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
@@ -49,12 +49,15 @@ lauf(async () => {
   // Pläne: Bei nur einem Plan ist die Runde nach einer Einheit voll. Heute trainiert (also diese Woche): Der Haken bleibt bis Montag stehen (v93), „1 von 1“.
   P.ok('ein einziger Plan, heute trainiert: Haken bis Montag', (await page.$$('#v-training .rows.one .row.is-done')).length === 1 && (await text(page, '#v-training h2.sec')).includes('1 von 1'), await text(page, '#v-training h2.sec'));
   await uebAuf(page);
-  P.ok('Übungsliste: höchstes 1RM, Kraft, Pokal für den Rekord im Monat (v272 ohne Niveau)', (await textP(page, '#osheet [data-k="ex"]')).startsWith('Rudern 1RM max 58,7 kg ' + krT + ' 🏆'), await textP(page, '#osheet [data-k="ex"]'));
+  /* seit 17.12. (seine Wahl B): Pokal am Namen, darunter das höchste 1RM, rechts nur die Kraft; dazwischen die kleine Kurve (ein Punkt je Einheit, sie endet im Punkt) */
+  P.ok('Übungsliste: Pokal am Namen, höchstes 1RM, rechts die Kraft (v272 ohne Niveau)', (await textP(page, '#osheet [data-k="ex"]')) === 'Rudern🏆 1RM max 58,7 kg ' + krT, await textP(page, '#osheet [data-k="ex"]'));
+  const kurve = await page.$eval('#osheet [data-k="ex"]', b => { const v = b.querySelector('svg.spark'), l = v && v.querySelector('polyline'), c = v && v.querySelector('circle'), pts = l ? l.getAttribute('points').split(' ') : []; return { n: pts.length, ende: !!c && pts.length > 0 && pts[pts.length - 1] === c.getAttribute('cx') + ',' + c.getAttribute('cy'), vor: !!v && !!(v.compareDocumentPosition(b.querySelector('.r')) & 4) }; });
+  P.ok('Übungsliste: kleine Kurve zwischen Name und Kraft, die Linie endet im Punkt', kurve.n >= 2 && kurve.n <= 8 && kurve.ende && kurve.vor, JSON.stringify(kurve));
   await ehAuf(page);
   P.ok('Einheiten klappen auf: eine in diesem Monat', (await page.$$('#osheet [data-k="day"]')).length === 1);
-  // Zeile einer Einheit (v100, sein „viel zu viel Text, einfach nur Name des Plans dahin“): Tag, darunter nur der Plan, rechts die Dauer; die Übungen stehen nicht mehr da
-  const zeileH = await page.$eval('#osheet [data-k="day"]', b => [(b.querySelector('.l small') || {}).textContent || '', b.textContent.includes('Rudern')].join(' | '));
-  P.ok('Zeile einer Einheit: unter dem Tag nur der Name des Plans, keine Übungen', zeileH === 'Torso | false', zeileH);
+  // Zeile einer Einheit (seit 17.12., seine Wahl B): links der Tag als Kachel, daneben der Name des Plans, darunter Übungen, Sätze und Dauer; die Namen der Übungen stehen weiter nicht da (v100)
+  const zeileH = await page.$eval('#osheet [data-k="day"]', b => [b.querySelector('.tagk b').textContent, b.querySelector('.l > span').textContent, b.querySelector('.l small').textContent, b.textContent.includes('Rudern')].join(' | '));
+  P.ok('Zeile einer Einheit: Tag als Kachel, Name des Plans, darunter Übungen, Sätze und Dauer', zeileH === new Date().getDate() + ' | Torso | 1 Übung · 3 Sätze · 40 min | false', zeileH);
 
   await blattZu(page); await nachOben(page); await page.click('#v-training .mnav button:first-child');
   P.ok('Vormonat: 5 Einheiten, Kraft am Monatsende ' + vmKr, (await gym()).includes('5 Einheiten') && (await gym()).includes(vmKr + ' Kraft'), await gym());
@@ -65,7 +68,7 @@ lauf(async () => {
 
   // --- Einheit verschieben oder löschen: Dauer und Plan gehen mit ---
   const am = t => vm + '-' + t, zeile = t => text(page, '#osheet [data-k="day"][data-d="' + am(t) + '"]'), meta = async () => (await gespeichert(page)).K.meta;
-  const verschieben = async (von, nach) => { await page.click('#osheet [data-k="day"][data-d="' + am(von) + '"]'); await page.fill('#k-date', am(nach)); await page.click('#k-save'); await page.waitForTimeout(200); };
+  const verschieben = async (von, nach) => { await page.click('#osheet [data-k="day"][data-d="' + am(von) + '"]'); await page.click('#rs-edit'); await page.fill('#k-date', am(nach)); await page.click('#k-save'); await page.waitForTimeout(200); };
   // Trainingszeit im Vormonat: 30 + 25 + 30 + 30 = 115 min = 1:55 h (die Einheit vom 5. hat keine Dauer)
   P.enthaelt('Trainingszeit im Vormonat: 1:55 h', await gym(), ['1:55 h']);
   await verschieben('25', '26');
@@ -74,7 +77,7 @@ lauf(async () => {
   P.enthaelt('Zeile am 26. nennt weiter Plan und Dauer', await zeile('26'), ['Torso', '30 min']);
   P.enthaelt('Trainingszeit bleibt 1:55 h', await gym(), ['5 Einheiten', '1:55 h']);
   // Löschen nimmt die Angaben mit: 115 − 30 = 85 min = 1:25 h. „Rückgängig“ holt beides zurück.
-  await page.click('#osheet [data-k="day"][data-d="' + am('26') + '"]'); await page.click('#k-del'); await page.waitForTimeout(200);
+  await page.click('#osheet [data-k="day"][data-d="' + am('26') + '"]'); await page.click('#rs-edit'); await page.click('#k-del'); await page.waitForTimeout(200);
   m = await meta();
   P.ok('gelöscht: keine Angaben mehr am 26.', !m[am('26')] && !((await gespeichert(page)).K.log[am('26')] || {}).a, JSON.stringify(m));
   P.enthaelt('nach dem Löschen: 4 Einheiten, 1:25 h', await gym(), ['4 Einheiten', '1:25 h']);
@@ -137,7 +140,7 @@ lauf(async () => {
   const saetze15 = (await gespeichert(page)).K.log[am('15')].a;
   P.ok('Beim Verschieben hängen die drei Sätze vom 20. hinter den drei vom 15.', saetze15.map(s => s[1]).join() === '8,8,8,10,10,10', JSON.stringify(saetze15));
   const vorLimit = (await gespeichert(page)).K.log;
-  await page.click('#osheet [data-k="day"][data-d="' + am('10') + '"]');
+  await page.click('#osheet [data-k="day"][data-d="' + am('10') + '"]'); await page.click('#rs-edit');
   await page.evaluate(() => { for (let i = 0; i < 12; i++) document.querySelector('#k-items [data-ka="addset"]').click(); });
   await page.fill('#k-date', am('15')); await page.click('#k-save');
   P.ok('15 plus 6 Sätze: Hinweis statt Abschneiden, beide Tage unverändert', await page.isVisible('#k-err') && JSON.stringify((await gespeichert(page)).K.log) === JSON.stringify(vorLimit));
@@ -221,7 +224,10 @@ lauf(async () => {
   await q.click('#l-save'); await q.waitForTimeout(200);
   // Rückblick: ein Satz gespeichert (45×10), besser als Satz 1 vom letzten Mal (40×10) und ein Rekord; unter einer Minute gibt es keine Kachel „Dauer“
   const rb = [await q.evaluate(() => document.querySelector('#rsheet').open && !document.querySelector('#lsheet').open), await text(q, '#rs-title'), await text(q, '#rs-body .fig'), await text(q, '#rs-body [data-rs]')];
-  P.ok('nach dem Speichern: Rückblick mit „Gesamt +12,5 %“ (v272), „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '+12,5 % Gesamt | 1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll 45 kg × 10 · Ø 1RM 60 kg +12,5 % 1 besser' && (await q.$$('#rs-body [data-rs] .pokal[aria-label="Rekord"]')).length === 1, JSON.stringify(rb));
+  P.ok('nach dem Speichern: Rückblick mit „Gesamt +12,5 %“ (v272), „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '+12,5 % Gesamt | 1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll +12,5 %' && (await q.$$('#rs-body .rs-ex .lt-r .rm.rek .pokal[aria-label="Rekord"]')).length === 1, JSON.stringify(rb));
+  /* seit 17.12.: je Übung eine Karte wie im Verlauf der Übung, jeder Satz mit kg, Wdh und 1RM (45 × 10 → 60), der Rekord golden mit Pokal */
+  const rbK = await textP(q, '#rs-body .rs-ex .lt-r');
+  P.ok('Rückblick: Karte der Übung mit dem Satz „1 45 10 60“ und Pokal am Rekord', rbK === '1 45 10 60🏆', rbK);
   await q.click('#rs-body [data-rs]'); await q.waitForTimeout(150);
   P.ok('Tipp auf die Übung im Rückblick zeigt ihren Verlauf', (await text(q, '#xs-title')) === 'Voll' && !(await q.isVisible('#xs-mehr')));
   await q.click('#xs-close'); await q.click('#rs-ok'); await q.waitForTimeout(100);
@@ -276,14 +282,21 @@ lauf(async () => {
   // Neuer Plan: hängt sich hinten an (Platz 4), obwohl „Arme“ nach Namen vorn stünde. Mit vier Plänen ist die Runde wieder offen: Die drei anderen waren dran, „Arme“ ist offen.
   /* Blatt „Plan“ (v126): „Anpassen“ in der Überschrift öffnet es; es zeigt die Einheiten in ihrer Reihenfolge mit der Zahl ihrer Übungen. „Einheit hinzufügen“ öffnet darüber das Blatt der Einheit. */
   const oListe = () => s.$$eval('#o-items .prow', l => l.map(z => z.querySelector('b').firstChild.textContent + ':' + z.querySelector('small').textContent).join(' | '));
+  const oZuletzt = () => s.$$eval('#o-items .prow', l => l.map(z => (z.querySelector('.o-zl') || {}).textContent || '–').join(' | '));
   const platz = async () => Object.values((await gespeichert(s)).K.plans).filter(Boolean).sort((a, b) => a.o - b.o).map(p => p.n + ':' + p.o).join(' ');
   await s.click('#v-training h2.sec [data-k="ordnen"]'); await s.waitForTimeout(100);
-  P.ok('„Anpassen“ öffnet das Blatt „Plan“ mit den drei Einheiten in ihrer Reihenfolge', await s.evaluate(() => document.querySelector('#osheet').open && document.querySelector('#os-title').textContent === 'Plan') && (await oListe()) === 'Torso A:1 Übung | Extremitäten:1 Übung | Torso B:1 Übung', await oListe());
+  P.ok('„Anpassen“ öffnet das Blatt „Plan“ mit den drei Einheiten in ihrer Reihenfolge', await s.evaluate(() => document.querySelector('#osheet').open && document.querySelector('#os-title').textContent === 'Plan') && (await oListe()) === 'Torso A:1 Übung · 1 Satz · 10 min | Extremitäten:1 Übung · 1 Satz | Torso B:1 Übung · 1 Satz · 10 min', await oListe());
+  /* seit 17.12. (seine Wahl A): je Einheit Übungen, Sätze und die übliche Dauer (Torso A zweimal 600 s = 10 min, Extremitäten eben unter einer Minute = keine), rechts wann zuletzt; oben der Name als Titel, darunter die Zahlen des Plans */
+  P.ok('Blatt „Plan“: rechts „vor 4 Tagen“, „heute“, „vor 9 Tagen“; unter dem Titel „3 Einheiten · 1 Übung“', (await oZuletzt()) === 'vor 4 Tagen | heute | vor 9 Tagen' && (await text(s, '#o-sub')) === '3 Einheiten · 1 Übung', (await oZuletzt()) + ' # ' + (await text(s, '#o-sub')));
+  P.ok('Blatt „Plan“ öffnet ohne Fokus im Namensfeld (am iPhone ginge sonst die Tastatur auf)', await s.evaluate(() => document.activeElement.tagName !== 'INPUT'), await s.evaluate(() => document.activeElement.id || document.activeElement.tagName));
+  const oMass = await s.evaluate(() => { const q = x => document.querySelector(x).getBoundingClientRect(), f = q('#o-name'), st = q('.o-titel svg'), z = [...document.querySelectorAll('#o-items .prow')].map(e => e.getBoundingClientRect()), el = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2);
+    return { stift: Math.round(st.left - f.right), feld: el && el.id, luecke: Math.round(z[1].top - z[0].bottom), hoch: Math.round(Math.min(...z.map(e => e.height))), schrift: parseFloat(getComputedStyle(document.querySelector('#o-name')).fontSize) }; });
+  P.ok('Blatt „Plan“: Stift direkt hinter dem Namen, das Feld liegt frei, Schrift ab 16 px; Einheiten in einer Fläche ohne Lücke, Zeilen ab 44 px', oMass.stift >= 4 && oMass.stift <= 12 && oMass.feld === 'o-name' && oMass.schrift >= 16 && oMass.luecke === 0 && oMass.hoch >= 44, JSON.stringify(oMass));
   await s.click('#o-add'); await s.waitForTimeout(100);
   P.ok('„Einheit hinzufügen“ öffnet das Blatt „Neue Einheit im Plan“ über dem Blatt „Plan“', (await text(s, '#ps-title')) === 'Neue Einheit im Plan' && await s.evaluate(() => document.querySelector('#osheet').open && document.querySelector('#psheet').open));
   await s.fill('#p-name', 'Arme'); await s.click('#p-add'); await s.fill('#uw-q', 'Rudern'); await s.press('#uw-q', 'Enter'); await s.waitForTimeout(80); await s.click('#psheet button[type="submit"]'); await s.waitForTimeout(200);   // Übung wählen (P1): Enter nimmt den genauen Namen
   const neuerPlan = Object.values((await gespeichert(s)).K.plans).find(p => p && p.n === 'Arme');
-  P.ok('neue Einheit trägt Platz 4, ist offen und steht am Ende (auch im Blatt „Plan“, das offen bleibt)', (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done: | Arme:is-wait:' && neuerPlan.o === 4 && (await oListe()).endsWith('| Arme:1 Übung') && await s.evaluate(() => document.querySelector('#osheet').open && !document.querySelector('#psheet').open), (await plaene()) + ' · ' + (await oListe()));
+  P.ok('neue Einheit trägt Platz 4, ist offen und steht am Ende (auch im Blatt „Plan“, das offen bleibt)', (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done: | Arme:is-wait:' && neuerPlan.o === 4 && (await oListe()).endsWith('| Arme:1 Übung · 3 Sätze') && (await oZuletzt()).endsWith('| –') && await s.evaluate(() => document.querySelector('#osheet').open && !document.querySelector('#psheet').open), (await plaene()) + ' · ' + (await oListe()));
   /* Ziehen am Griff: „Arme“ (Platz 4) über die erste Zeile → Arme 1, Torso A 2, Extremitäten 3, Torso B 4. Gespeichert wird sofort, Name und Übungen bleiben.
      Die Runde hängt seit G2 nicht mehr an den Plätzen: drei Haken bleiben, Arme ist offen, wo immer sie steht. */
   const ziehe = async (von, nach) => { const b = await s.evaluate(([a, z]) => { const l = [...document.querySelectorAll('#o-items .prow')], g = l[a].querySelector('.griff').getBoundingClientRect(), t = l[z].getBoundingClientRect(); return { x: g.left + g.width / 2, y: g.top + g.height / 2, zy: t.top + (z < a ? 4 : t.height - 4) }; }, [von, nach]);
@@ -291,7 +304,7 @@ lauf(async () => {
   await ziehe(3, 0);
   const armeNach = Object.values((await gespeichert(s)).K.plans).find(p => p && p.n === 'Arme');
   P.ok('Arme an den Anfang gezogen: Plätze 1 bis 4 neu gespeichert, Name und Übungen bleiben, Blatt und Gym zeigen die neue Reihenfolge',
-    (await platz()) === 'Arme:1 Torso A:2 Extremitäten:3 Torso B:4' && armeNach.items.length === 1 && (await oListe()) === 'Arme:1 Übung | Torso A:1 Übung | Extremitäten:1 Übung | Torso B:1 Übung' && (await plaene()) === 'Arme:is-wait: | Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done:', (await platz()) + ' · ' + (await oListe()) + ' · ' + (await plaene()));
+    (await platz()) === 'Arme:1 Torso A:2 Extremitäten:3 Torso B:4' && armeNach.items.length === 1 && (await oListe()) === 'Arme:1 Übung · 3 Sätze | Torso A:1 Übung · 1 Satz · 10 min | Extremitäten:1 Übung · 1 Satz | Torso B:1 Übung · 1 Satz · 10 min' && (await plaene()) === 'Arme:is-wait: | Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done:', (await platz()) + ' · ' + (await oListe()) + ' · ' + (await plaene()));
   await ziehe(0, 3);
   P.ok('und wieder ans Ende gezogen: die alte Reihenfolge, Arme bleibt offen', (await platz()) === 'Torso A:1 Extremitäten:2 Torso B:3 Arme:4' && (await plaene()) === 'Torso A:is-done: | Extremitäten:is-done: | Torso B:is-done: | Arme:is-wait:', (await platz()) + ' · ' + (await plaene()));
   await s.click('#o-items .o-go[aria-label^="Torso A"]'); await s.waitForTimeout(100);
@@ -1085,7 +1098,7 @@ lauf(async () => {
   const luft = () => pn.evaluate(() => Math.round(document.querySelector('#o-mehr ul').getBoundingClientRect().top - document.querySelector('#osheet .o-seg').getBoundingClientRect().bottom));
   const luftE = await luft(); await uebAuf(pn); const luftU = await luft(); await ehAuf(pn);
   P.ok('Umschalter und Liste darunter: Abstand in „Übungen“ und „Einheiten“', luftE >= 12 && luftE <= 16 && luftU === luftE, luftU + ' / ' + luftE);
-  await pn.click('#osheet [data-k="day"]'); await pn.waitForTimeout(150);
+  await pn.click('#osheet [data-k="day"]'); await pn.click('#rs-edit'); await pn.waitForTimeout(150);
   P.ok('Tipp auf die Einheit öffnet „Einheit ändern“ über dem Blatt „Plan“', await pn.evaluate(() => document.querySelector('#ksheet').open && document.querySelector('#osheet').open));
   await o22.browser.close();
   /* Vergleich unter der großen Zahl (v177): November bis heute (20.) eine Einheit, Oktober bis zum 20. zwei (die am 28. zählt nicht) → „1 Einheit weniger als bis zum 20. Oktober“, rot */
@@ -1190,7 +1203,8 @@ lauf(async () => {
   const rk = await re.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => f.textContent.trim()));
   P.ok('Kachel Tempo +8,2 % neben der Kraft, grün', rk[1] === '+8,2 %Tempo' && !!(await re.$('#v-training .figs .fig span.up')), rk.join(' | '));
   await re.click('#v-training h2.sec [data-k="ordnen"]'); await re.waitForTimeout(200);
-  P.ok('Liste: Rudern mit „Tempo +8,2 %“ statt „im September“', (await text(re, '#osheet [data-k="ex"] .r small')) === 'Tempo +8,2 %' && !!(await re.$('#osheet [data-k="ex"] .r small span.up')), await text(re, '#osheet [data-k="ex"] .r'));
+  /* seit 17.12. (seine Wahl B) steht das Tempo nicht mehr in der Liste (v219 bis 16.12. klein unter der Kraft): Die Richtung zeigt die kleine Kurve, grün wie die Kraft daneben; die Zahl bleibt in der Kachel und im Blatt der Übung */
+  P.ok('Liste: Rudern ohne „Tempo“, die Kurve grün wie die Kraft', !(await text(re, '#osheet [data-k="ex"]')).includes('Tempo') && !!(await re.$('#osheet [data-k="ex"] svg.spark.up')) && !!(await re.$('#osheet [data-k="ex"] .r b.up')), await text(re, '#osheet [data-k="ex"]'));
   await re.click('#osheet [data-k="ex"]:has-text("Rudern")'); await re.waitForTimeout(200);
   P.ok('Blatt der Übung: Kachel Tempo +8,2 %, grün (v223 statt der Zeile oben)', (await textP(re, '#x-recap .figs .fig')).includes('+8,2 % Tempo') && await re.evaluate(() => { const t = [...document.querySelectorAll('#x-recap .figs .fig')].find(f => f.textContent.includes('Tempo')); return !!t && !!t.querySelector('span.up'); }), await textP(re, '#x-recap .figs .fig'));
   await rp.browser.close();

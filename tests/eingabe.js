@@ -104,7 +104,7 @@ lauf(async () => {
 
   const d = tag(), satz = { a: [[1000, 5], [25, 6]] };
   const g = await oeffnen({ daten: { S: { routines: [] }, K: { ex: { a: { n: 'Test' } }, log: { [d]: satz } } } });
-  const einheit = () => g.page.click('#osheet [data-k="day"]');
+  const einheit = async () => { await g.page.click('#osheet [data-k="day"]'); await g.page.click('#rs-edit'); };   // seit 17.12. erst der Rückblick, der Stift öffnet „Einheit ändern“
   await bereich(g.page, 'training'); await g.page.click('#v-training [data-k="ordnen"]'); await g.page.click('#osheet [data-o="einheiten"]');
   await einheit(); await g.page.click('#k-save'); await kurz();
   P.ok('Gym: aus der Anzeige 1.000 wird beim Speichern nicht 1 kg', (await gespeichert(g.page)).K.log[d].a[0][0] === 1000);
