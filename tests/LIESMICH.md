@@ -42,7 +42,7 @@ Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleic
 - `node tests/grenzen.js [reihe …]`: dieselben Reihen an sieben Grenztagen des Kalenders (ohne Angabe: gym).
 - `tests/webkit.py`: zeichnet die App mit WebKit (wie Safari am iPhone) als Bild; Einrichten steht im Kopf der Datei.
 - `node tests/bilder.js <ordner> [2]`: Bildschirmfotos aller Bereiche, der wichtigsten Blätter und einiger aufgeklappter Listen (dunkel, hell, 390 und 320 px) zum Ansehen.
-- `tests/pruefen/` (kein Test): Werkzeug für den Darstellungs-Durchgang. `lauf.js` findet alle Seiten und Blätter durch Antippen, fotografiert und misst sie mit `audit.js`, `bericht.js` fasst die Funde zusammen, `daten.js` liefert reiche Beispieldaten; Aufruf im Kopf von `lauf.js`. Alles entsteht im Ordner `AUS`, nie im Repo.
+- `tests/pruefen/` (kein Test): Werkzeug für den Darstellungs-Durchgang. `lauf.js` findet alle Seiten und Blätter durch Antippen, fotografiert und misst sie mit `audit.js`, `bericht.js` fasst die Funde zusammen, `daten.js` liefert reiche Beispieldaten, `vergleich.py` legt zwei Läufe (alter und neuer Stand) Stelle für Stelle nebeneinander; Aufruf im Kopf von `lauf.js`. Alles entsteht im Ordner `AUS`, nie im Repo.
 - `node tests/live.js`: prüft die veröffentlichte App nach dem Hochladen.
 - `node tests/am.js JJJJ-MM-TT [reihe …]`: dieselben Reihen mit vorgetäuschtem Datum (Uhr von Node und Uhr der Seite), auch für Tage vor heute. Zeigt, ob eine Reihe vom Tag abhängt, an dem sie läuft. Nach Änderungen an Tests mit Datum für einen 1., 2., 15., 28. und 31. laufen lassen.
 - `lib.js`: Helfer und die Liste der Reihen; `oeffnen({ uhr })` stellt die Uhr der Seite, `oeffnen({ zone })` ihre Zeitzone. `daten.js`: Beispieldaten relativ zum heutigen Tag.
