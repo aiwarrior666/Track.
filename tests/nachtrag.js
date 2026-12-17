@@ -158,7 +158,11 @@ lauf(async () => {
   const tb = st.K.log[HEUTE].ap15, ohne = (e1(tb[0][0], tb[0][1]) + e1(tb[1][0], tb[1][1])) / 2, mit = (e1(tb[0][0], tb[0][1]) + e1(tb[1][0], tb[1][1]) + e1(tb[2][0], tb[2][1])) / 3, f1 = v => (Math.round(v * 10) / 10).toLocaleString('de-DE');
   P.ok('… gespeichert: dr = [T-Bar] (der Plan sagt Rudern)', gleich(st.K.meta[HEUTE].dr, ['ap15']) && st.K.meta[HEUTE].plan === 'app1', JSON.stringify(st.K.meta[HEUTE]));
   const rT = await text(p, '#rs-body [data-rs="ap15"]');
-  P.ok('… Rückblick: Ø von T-Bar ohne den Dropsatz (' + f1(ohne) + ' kg statt ' + f1(mit) + ')', f1(ohne) !== f1(mit) && rT.indexOf('Ø 1RM ' + f1(ohne) + ' kg') >= 0, rT);
+  /* Seit 17.12. steht im Rückblick je Übung eine Karte mit den Sätzen, kein „Ø 1RM“ mehr. Dass T-Bar als Dropsatz zählt, zeigt die Karte: Die ersten beiden Sätze sind gegen das letzte Mal
+     verglichen (1RM in Farbe), der dritte ist als Dropsatz ohne Vergleich (keine Farbe), obwohl er anders ist als der dritte vom letzten Mal. */
+  const tage15 = Object.keys(st.K.log).filter(d => d < HEUTE && st.K.log[d].ap15).sort(), vor15 = st.K.log[tage15[tage15.length - 1]].ap15;
+  const farben = await p.$$eval('#rs-body .rs-ex:has([data-rs="ap15"]) .lt-r .rm', l => l.map(e => e.classList.contains('up') || e.classList.contains('rek') ? 'besser' : e.classList.contains('down') ? 'schwächer' : 'ohne').join(' '));
+  P.ok('… Rückblick: Karte von T-Bar, Sätze 1 und 2 verglichen, der Dropsatz ohne Vergleich (Ø ohne ihn ' + f1(ohne) + ' kg statt ' + f1(mit) + ')', f1(ohne) !== f1(mit) && rT.indexOf('T-Bar') === 0 && farben === 'besser besser ohne' && e1(tb[2][0], tb[2][1]) !== e1(vor15[2][0], vor15[2][1]), farben + ' # ' + JSON.stringify(tb) + ' gegen ' + JSON.stringify(vor15));
   /* Weiter trainieren: T-Bar kommt mit Dropsatz zurück, noch einmal beenden ändert dr nicht */
   await p.click('#rs-weiter'); await p.waitForTimeout(300);
   st = await gespeichert(p);

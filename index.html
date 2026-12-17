@@ -1346,7 +1346,7 @@ button.lx-e:active{opacity:.55}
 .rows.one .is-wait .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--mid);color:var(--muted);font-family:var(--round);font-size:12.5px;font-weight:600}
 .rs{display:flex;flex-direction:column;gap:12px;padding:10px 16px 22px}
 .rs-akt{display:flex;gap:8px}
-.rs-kn{flex:none;display:flex;gap:8px}
+.rs-kn{flex:none;display:flex;gap:12px}
 .rs-kn .x svg{width:14px;height:14px}
 /* Karte je Übung im Rückblick (17.12.): Kopf = Name, rechts der Vergleich; er öffnet die Übung */
 .rs-ex .rs-kopf{width:100%;min-height:44px;margin:-8px 0 -2px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left}
@@ -1656,7 +1656,7 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 .o-titel{position:relative;display:inline-grid;grid-template-columns:minmax(0,auto) 15px;align-items:center;gap:8px;max-width:100%;vertical-align:top}
 .o-titel::after{content:"";position:absolute;inset:-10px -6px -12px}
 .o-titel>span,.o-titel>input[type="text"]{grid-area:1/1;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;letter-spacing:inherit;color:inherit}
-.o-titel>span{visibility:hidden;white-space:pre;overflow:hidden}
+.o-titel>span{opacity:0;pointer-events:none;white-space:pre;overflow:hidden}   /* unsichtbar, aber vorhanden: Er ist der Name des Blatts für Bedienungshilfen */
 .o-titel>input[type="text"]{position:relative;z-index:1;width:0;min-width:100%;outline:0}
 .o-titel>input[type="text"]:focus-visible{box-shadow:none}
 .o-titel>input::placeholder{color:var(--ink);opacity:1}
@@ -8127,7 +8127,7 @@ function paintOMehr() {
   if (!ex && !rev.length) { $('#o-mehr').innerHTML = ''; return; }
   if (!ex) oTeil = 'einheiten';
   const wann = tMode === 'year' ? pre : 'im ' + MONTHS[+tYM.slice(5) - 1], merk = kMerk();
-  $('#o-mehr').innerHTML = '<h3 class="sec">Verlauf<small>' + (tMode === 'year' ? pre : MONTHS[+tYM.slice(5) - 1]) + '</small></h3>' +
+  $('#o-mehr').innerHTML = '<h3 class="sec">Verlauf <small>' + (tMode === 'year' ? pre : MONTHS[+tYM.slice(5) - 1]) + '</small></h3>' +
     '<div class="seg2 o-seg" role="group" aria-label="Übungen oder Einheiten">' + [['uebungen', 'Übungen', ex ? ex.n : 0], ['einheiten', 'Einheiten', rev.length]].map(q => '<button type="button" data-o="' + q[0] + '" aria-pressed="' + (oTeil === q[0]) + '">' + q[1] + ' <span class="dim">' + q[2] + '</span></button>').join('') + '</div>' +
     (oTeil === 'uebungen' ? (ex ? '<ul class="entries">' + ex.rows() + '</ul>' : '') : rev.length ? '<ul class="entries">' + rev.map(d => kUnitRow(d, merk)).join('') + '</ul>' : '<p class="note">Keine Einheit ' + wann + '.</p>');
 }

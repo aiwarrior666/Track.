@@ -255,7 +255,7 @@ lauf(async () => {
     neuEx.slice(0, 3).map(id => JSON.stringify(s.K.ex[id])).join() + ' ' + s.K.pn);
   P.ok('… leichte Woche: Rhythmus einmal auf 6 Wochen (Fortgeschritten)', s.E.dlr === 6, JSON.stringify(s.E.dlr));
   P.ok('… Hinweis „Plan übernommen“ mit Rückgängig', /Plan übernommen/.test(await text(p, '#toast')) && /Rückgängig/.test(await text(p, '#toast')), await text(p, '#toast'));
-  P.ok('… im Blatt „Plan“ die vier Einheiten', (await text(p, '#o-items')).replace(/\d+ Übungen/g, '').replace(/\s+/g, ' ').trim() === 'Oberkörper A Unterkörper A Oberkörper B Unterkörper B', await text(p, '#o-items'));
+  P.ok('… im Blatt „Plan“ die vier Einheiten', (await p.$$eval('#o-items .prow b', l => l.map(b => b.firstChild.textContent).join(' '))) === 'Oberkörper A Unterkörper A Oberkörper B Unterkörper B', await text(p, '#o-items'));
   await p.click('#toast button'); await p.waitForTimeout(150);
   s = await gespeichert(p);
   P.ok('Rückgängig: K wie vorher, kein Rhythmus', gleich(s.K, k0) && !('dlr' in s.E), JSON.stringify(s.E));
@@ -326,7 +326,7 @@ lauf(async () => {
   P.ok('Zurückholen: ohne a, hinten an (o 5), alt = sein letzter Tag, Name des Plans bleibt; Liste und Zeile zählen 2, Hinweis „Zurückgeholt“', !('a' in s.K.plans[aktiv0[0]]) && s.K.plans[aktiv0[0]].o === 5 &&
     s.K.plans[aktiv0[0]].alt === zuletzt(aktiv0[0]) && s.K.pn === 'Ober- und Unterkörper' && (await p.$$('#ar-list [data-ar]')).length === aktiv0.length - 1 &&
     (await text(p, '#o-gen [data-og="archiv"]')) === 'Archiv ' + (aktiv0.length - 1) && /Zurückgeholt/.test(await text(p, '#toast')), JSON.stringify(s.K.plans[aktiv0[0]]).slice(0, 120) + ' ' + await text(p, '#toast'));
-  P.ok('… im Plan als letzte Einheit', (await text(p, '#o-items')).replace(/\s+\d+ Übungen/g, '').trim().endsWith(namen0[0]), await text(p, '#o-items'));
+  P.ok('… im Plan als letzte Einheit', (await p.$$eval('#o-items .prow b', l => l.map(b => b.firstChild.textContent))).pop() === namen0[0], await text(p, '#o-items'));
   await p.click('#toast button'); await p.waitForTimeout(150);
   P.ok('… Rückgängig: wieder im Archiv', gleich((await gespeichert(p)).K, pz.K));
   /* Alle zurückholen: die letzte schließt das Blatt, die Zeile „Archiv“ verschwindet (Rückgängig hat die Blätter geschlossen). Die letzte alte Einheit heute trainiert (vor dem
