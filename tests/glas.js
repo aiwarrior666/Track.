@@ -113,5 +113,25 @@ lauf(async () => {
   await bereich(np, 'heute'); await np.waitForTimeout(300); await np.evaluate(TAFEL); await np.waitForTimeout(200);
   { const f = gegenBild(await profil(n, nh, '#g-x', 3), 3, true); P.ok('Nachtblau: runder Knopf trägt denselben Ring', !f, f); }
   { const f = gegenBild(await profil(n, nh, '#g-wd', 3), 3, true); P.ok('Nachtblau: heute trägt denselben Ring, ohne Bereichsfarbe', !f, f); }
-  await P.ende(n.browser, []);
+  await n.browser.close();
+
+  /* Milchglas gleichmäßig (sein Wort 17.12. zu einem Prüfbild: „wieso ist die Transparenz ungleichmäßig? iOS macht es nicht so“): Hinter dem Menü „…“ liegt ein hartes Streifenmuster.
+     Das Menü muss es überall gleich weich zeichnen: Rest-Kontrast am rechten und unteren Rand nicht höher als in der Mitte. Mit echter Schärfe (o.echt), siehe tests/lib.js. */
+  const g = await oeffnen({ daten: beispiel(), schaerfe: 3, echt: !process.env.NACHGEAHMT }), gp = g.page, gh = await g.browser.newPage();
+  await bereich(gp, 'training'); await gp.waitForTimeout(300); await gp.click('#v-training .subtabs [data-v="kraft"]').catch(() => {}); await gp.waitForTimeout(300);
+  { const st = await gp.$$('#v-training [data-k="start"]'); await st[st.length - 1].click(); await gp.waitForTimeout(500); }
+  await gp.click('.lx-m'); await gp.waitForTimeout(400);
+  const kasten = await gp.evaluate(() => { const m = [...document.querySelectorAll('.lx-pm')].find(m => m.offsetWidth), q = m.getBoundingClientRect(), d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:' + (q.left - 30) + 'px;top:' + (q.top - 30) + 'px;width:' + (q.width + 60) + 'px;height:' + (q.height + 60) + 'px;z-index:1;pointer-events:none;background:repeating-linear-gradient(45deg,#fff 0 6px,#000 6px 12px)';
+    m.parentElement.insertBefore(d, m); return { x: q.left, y: q.top, width: q.width, height: q.height, dpr: devicePixelRatio }; });
+  await gp.waitForTimeout(200);
+  const rest = await gh.evaluate(async ({ b64, w, h }) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const f = im.width / w;
+    /* Spanne der Helligkeit in einem Streifen ohne Schrift */
+    const spanne = (x0, y0, x1, y1) => { const d = x.getImageData(Math.round(x0 * f), Math.round(y0 * f), Math.round((x1 - x0) * f), Math.round((y1 - y0) * f)).data; let mn = 255, mx = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] < mn) mn = d[i]; if (d[i] > mx) mx = d[i]; } return mx - mn; };
+    return { mitte: spanne(w * .45, h * .55, w * .75, h * .62), rechts: spanne(w - 14, h * .3, w - 6, h * .8), unten: spanne(w * .5, h - 14, w * .9, h - 6), links: spanne(6, h * .3, 14, h * .8) }; },
+    { b64: (await gp.screenshot({ clip: kasten })).toString('base64'), w: kasten.width, h: kasten.height });
+  P.ok('Menü „…“ über Streifen: dreifache Schärfe', kasten.dpr === 3, String(kasten.dpr));
+  P.ok('Menü „…“ über Streifen: überall gleich weich, an den Rändern nicht mehr Muster als in der Mitte', rest.mitte <= 6 && rest.rechts <= rest.mitte + 6 && rest.unten <= rest.mitte + 6 && rest.links <= rest.mitte + 6, JSON.stringify(rest));
+  await P.ende(g.browser, []);
 });

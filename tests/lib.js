@@ -22,8 +22,12 @@ async function oeffnen(o = {}) {
   /* Bis v302 las die App beim ersten Start die fest eingebauten Pläne des Nutzers ein (Block start-gym), aber nicht in einem ferngesteuerten Browser (navigator.webdriver).
      Seit G3 gibt es sie nicht mehr; o.historie bleibt für Tests, die einen echten ersten Start nachstellen (der Test-Browser gibt sich nicht als ferngesteuert zu erkennen).
      Nicht über ein Start-Skript mit Merker im Speicher lösen: Damit ging im Test-Browser bei jedem zweiten Neuladen der ganze Speicher verloren (v89 ausprobiert). */
-  const browser = await chromium.launch(o.start || (o.historie ? { args: ['--disable-blink-features=AutomationControlled'] } : {}));
-  const ctx = await browser.newContext({ viewport: { width: o.breite || 390, height: o.hoehe || 844 }, deviceScaleFactor: o.schaerfe || 1, colorScheme: o.hell ? 'light' : 'dark', acceptDownloads: true, hasTouch: !!o.finger, reducedMotion: o.bewegung ? 'no-preference' : 'reduce', timezoneId: o.zone });
+  /* o.echt (17.12.): Der Browser läuft wirklich in der Schärfe o.schaerfe (Startschalter), statt sie nur nachzuahmen. Mit nachgeahmter Schärfe über 1 zeichnet der Test-Browser
+     Milchglas (backdrop-filter) am rechten und unteren Rand eines Teils nicht weich: Dahinter Liegendes scheint dort scharf durch, die Fläche wirkt ungleichmäßig. Auf einem echten Gerät
+     und mit o.echt passiert das nicht. Für jedes Foto von Schwebendem (Leiste, Menü, Hinweis) und jede Messung daran o.echt setzen. */
+  const echt = o.echt ? { args: ['--force-device-scale-factor=' + (o.schaerfe || 1), '--window-size=' + (o.breite || 390) + ',' + (o.hoehe || 844)] } : null;
+  const browser = await chromium.launch(o.start || echt || (o.historie ? { args: ['--disable-blink-features=AutomationControlled'] } : {}));
+  const ctx = await browser.newContext({ viewport: echt ? null : { width: o.breite || 390, height: o.hoehe || 844 }, deviceScaleFactor: echt ? undefined : o.schaerfe || 1, colorScheme: o.hell ? 'light' : 'dark', acceptDownloads: true, hasTouch: !!o.finger, reducedMotion: o.bewegung ? 'no-preference' : 'reduce', timezoneId: o.zone });
   if (o.uhr) await ctx.clock.install({ time: o.uhr });
   /* Die Frage nach der Reserve liegt seit v140 als Ebene über dem ganzen Training und fängt jeden Tipp ab. Tests, die nur Sätze abhaken, sehen sie deshalb nicht (wie bis v139 die Reihe unter den Sätzen,
      die nichts verdeckte): Sie bleibt im Aufbau, nur unsichtbar. o.reserve zeigt sie (tests/gym.js, Reserve je Satz). */
