@@ -313,10 +313,9 @@ dialog{overscroll-behavior:contain}
 .uw-nie{align-self:center;display:block;max-width:100%;min-height:44px;margin-top:2px;padding:12px;border:0;background:none;font:inherit;font-size:var(--t-klein);line-height:1.45;color:var(--muted);text-align:center}
 .uw-nie .uw-hk{display:inline-block;vertical-align:-2px;width:14px;height:14px;margin-right:5px;color:var(--muted)}
 #uw-fuss{margin-top:auto}
-/* Plan erstellen (P4): Fragen als Chips wie in den Einstellungen; was nicht gewählt ist, hohl wie die Ausstattung (gefüllt gegen gefüllt war im Bild kaum zu unterscheiden).
+/* Plan erstellen (P4): Fragen als Chips wie in den Einstellungen (seit 17.12. abends ohne eigene Regel für nicht Gewähltes: überall gleich, siehe „Chips: gewählt und nicht gewählt“).
    Vorschau: je Einheit eine Karte, Kopf mit Name und Minuten, Zeilen „Übung … 3 × 8–12“ in Mono. Sätze je Woche: Name, eine 3-px-Linie (Grund --fill, Zielband Akzent zu 35 %,
    Stand --accent), Zahl in Mono; keine Kapseln, kein Text. */
-#g-body .chip[aria-pressed="false"]{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
 #gs-sub .info{margin:-12px -10px -12px 4px;vertical-align:middle}   /* Abstand zum Text wie sonst (mit −4 px lag der Kreis auf dem letzten Buchstaben) */
 #g-zur,#g-los,#g-ok{text-align:center}
 .gv-k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 13px 7px}
@@ -1413,8 +1412,7 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .es-wert:has(b.txt) .l{flex:none}
 #es-body .chip[aria-disabled="true"]{opacity:var(--gesperrt)}
 .chip[aria-pressed="true"]:disabled,.sch[aria-checked="true"]:disabled{opacity:var(--gesperrt-an)}   /* gesperrt und eingeschaltet: muss als „an“ lesbar bleiben (DESIGN.md, Zustände) */
-/* Ausstattung (P3): Mehrfachwahl, darum nicht da = nur leise Schrift ohne Kapsel, da = Kapsel mit der Linie jeder Auswahl (bis v302: hohl gegen gefüllt; seit die Auswahl selbst nur noch eine Linie ist, wäre ein Ring um „nicht da“ kaum zu unterscheiden); „Zurücknehmen“ ist eine Aktion, keine Zahl */
-.es-ger .chip[aria-pressed="false"]{background:none;box-shadow:none;color:var(--muted)}
+/* Ausstattung (P3): Mehrfachwahl; da und nicht da sehen aus wie jede Auswahl (seit 17.12. abends, Tafel 22 B: vorher nicht da = nur Schrift ohne Kapsel); „Zurücknehmen“ ist eine Aktion, keine Zahl */
 #es-body .chip[aria-pressed="true"][aria-disabled="true"]{opacity:var(--gesperrt-an)}   /* das letzte Gerät: bleibt gefüllt (an), nur gedämpft = gesperrt, wie der letzte Bereich (.sch:disabled); schwächer läse es sich hell wie „aus“ */
 .entries.es-nie b{font-family:inherit;word-spacing:normal;font-weight:500;color:var(--at)}
 .es-reihe{display:flex;flex-direction:column;gap:8px}
@@ -1629,6 +1627,9 @@ dialog[open].zu::backdrop{animation:glasAus .15s cubic-bezier(.4,0,.6,1) forward
 input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border:0}
 .chip,.lx-tab{background:var(--surface)}
 .card .chip{background:var(--fill)}
+/* Chips: gewählt und nicht gewählt (17.12. abends, seine Wahl B aus Tafel 22): nicht gewählt ist leise (Fläche Stufe 1 mit Kante, Schrift --muted), gewählt trägt Fläche Stufe 3 unter dem Glas-Ring
+   (Block „Glas“). Überall gleich, auch in Karten, „Plan erstellen“ und Ausstattung; ein Chip ohne Zustand (Aktion wie „+“) behält Fläche und Schrift. */
+.chip[aria-pressed="false"]{background:var(--surface);color:var(--muted)}
 .stepper button,.mnav button{border:0;background:var(--surface)}
 .mnav button{background:none;color:var(--accent)}
 .mnav button:disabled{color:var(--muted)}
@@ -1954,7 +1955,8 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
    Sein Weg 17.12.: Auswahl als Linie wie Glas („genauso die Linien“ nach seinem Bild der Eingabeleiste, Fläche „völlig transparent“, „auf den kleinsten Pixel“), dann Glas auf allem („zu viel“),
    dann seine Wahl B: Glas nur, wo sich etwas ändert oder schwebt, „so wie iOS das macht“. Karten, Kacheln, Felder und nicht gewählte Knöpfe bleiben einfarbige Flächen.
    Glas tragen: 1. Gewähltes (Chips, Reiter der Übung, Tage im Wochenplan, Dropsatz, Reserve, Markierung der Schalter .seg2, heute in der Wochenleiste, gewählter Bereich in der Leiste unten;
-   ohne Fläche und ohne Bereichsfarbe), 2. Schwebendes (Leiste unten, Hinweis, Menüs, Balken beim Anpassen; durchscheinend mit Unschärfe), 3. die Knöpfe am Rand einer Seite oder eines Blatts
+   ohne Bereichsfarbe. Seit 17.12. abends, seine Wahl B aus Tafel 22 („man sieht nicht genug, was ausgewählt ist“): Eine gewählte Kapsel unter anderen Kapseln trägt unter dem Ring die Fläche Stufe 3 (--sel),
+   denn durchsichtig war sie dunkler als die nicht gewählten daneben. Wandernde Markierungen und der heutige Tag bleiben ohne Fläche: Dort gibt es keine gefüllten Nachbarn), 2. Schwebendes (Leiste unten, Hinweis, Menüs, Balken beim Anpassen; durchscheinend mit Unschärfe), 3. die Knöpfe am Rand einer Seite oder eines Blatts
    (rund: Zahnrad, „+“, Schließen; „…“; ohne Fläche).
    Überall derselbe Ring, an seinem Bild Pixel für Pixel gemessen: eine Linie von einem Gerätepixel, oben und unten hell (40 % und 37 %), um die Ecke abfallend bis rund 12 % an den Seiten;
    dahinter zwei Pixel Schein, ein Auslauf von rund 7 pt nach innen (--g-aus), außen ein Pixel und an den Seiten ein dunkles (--g-pix).
@@ -1969,7 +1971,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 @media (-webkit-min-device-pixel-ratio:3),(min-resolution:3dppx){:root{--hn:3}}
 @media (prefers-color-scheme:dark){:root{--gl:255,255,255;--gk:0,0,0}}
 /* 1. Gewähltes */
-.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],.pf-d[aria-pressed="true"],.lx-akt button[aria-pressed="true"],.rv-b.an{position:relative;background:var(--g-aus);color:var(--ink);box-shadow:var(--g-pix)}
+.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],.pf-d[aria-pressed="true"],.lx-akt button[aria-pressed="true"],.rv-b.an{position:relative;background:var(--g-aus),var(--sel);color:var(--ink);box-shadow:var(--g-pix)}
 .seg2 button[aria-pressed="true"]{background:var(--g-aus);box-shadow:var(--g-pix)}
 .wd.now{background:var(--g-aus);box-shadow:var(--g-pix);--gd:calc(32px*var(--hn))}
 /* 3. Knöpfe am Rand (aufgeklappt behält „…“ seine Fläche) */

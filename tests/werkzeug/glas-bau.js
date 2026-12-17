@@ -23,7 +23,8 @@ const block = `/* ---------- Glas (v303) ----------
    Sein Weg 17.12.: Auswahl als Linie wie Glas („genauso die Linien“ nach seinem Bild der Eingabeleiste, Fläche „völlig transparent“, „auf den kleinsten Pixel“), dann Glas auf allem („zu viel“),
    dann seine Wahl B: Glas nur, wo sich etwas ändert oder schwebt, „so wie iOS das macht“. Karten, Kacheln, Felder und nicht gewählte Knöpfe bleiben einfarbige Flächen.
    Glas tragen: 1. Gewähltes (Chips, Reiter der Übung, Tage im Wochenplan, Dropsatz, Reserve, Markierung der Schalter .seg2, heute in der Wochenleiste, gewählter Bereich in der Leiste unten;
-   ohne Fläche und ohne Bereichsfarbe), 2. Schwebendes (Leiste unten, Hinweis, Menüs, Balken beim Anpassen; durchscheinend mit Unschärfe), 3. die Knöpfe am Rand einer Seite oder eines Blatts
+   ohne Bereichsfarbe. Seit 17.12. abends, seine Wahl B aus Tafel 22 („man sieht nicht genug, was ausgewählt ist“): Eine gewählte Kapsel unter anderen Kapseln trägt unter dem Ring die Fläche Stufe 3 (--sel),
+   denn durchsichtig war sie dunkler als die nicht gewählten daneben. Wandernde Markierungen und der heutige Tag bleiben ohne Fläche: Dort gibt es keine gefüllten Nachbarn), 2. Schwebendes (Leiste unten, Hinweis, Menüs, Balken beim Anpassen; durchscheinend mit Unschärfe), 3. die Knöpfe am Rand einer Seite oder eines Blatts
    (rund: Zahnrad, „+“, Schließen; „…“; ohne Fläche).
    Überall derselbe Ring, an seinem Bild Pixel für Pixel gemessen: eine Linie von einem Gerätepixel, oben und unten hell (40 % und 37 %), um die Ecke abfallend bis rund 12 % an den Seiten;
    dahinter zwei Pixel Schein, ein Auslauf von rund 7 pt nach innen (--g-aus), außen ein Pixel und an den Seiten ein dunkles (--g-pix).
@@ -38,7 +39,7 @@ const block = `/* ---------- Glas (v303) ----------
 @media (-webkit-min-device-pixel-ratio:3),(min-resolution:3dppx){:root{--hn:3}}
 @media (prefers-color-scheme:dark){:root{--gl:255,255,255;--gk:0,0,0}}
 /* 1. Gewähltes */
-${WAHL.join(',')}{position:relative;background:var(--g-aus);color:var(--ink);box-shadow:var(--g-pix)}
+${WAHL.join(',')}{position:relative;background:var(--g-aus),var(--sel);color:var(--ink);box-shadow:var(--g-pix)}
 .seg2 button[aria-pressed="true"]{background:var(--g-aus);box-shadow:var(--g-pix)}
 .wd.now{background:var(--g-aus);box-shadow:var(--g-pix);--gd:calc(32px*${N})}
 /* 3. Knöpfe am Rand (aufgeklappt behält „…“ seine Fläche) */

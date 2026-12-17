@@ -29,7 +29,8 @@ async function messen(P, was, { schaerfe, hell, tol }) {
   await bereich(p, 'heute'); await p.waitForTimeout(300); await p.evaluate(TAFEL); await p.waitForTimeout(200);
   // Kreise: Bei zweifacher Schärfe trägt ein kleiner Kreis die Linie nur auf den zwei mittleren Pixeln fast voll (gemessen 100 statt 108), darum dort mehr Spiel
   const rund = sel => /g-x|g-add/.test(sel);
-  for (const [sel, name] of RING.filter(x => schaerfe > 1 || x[0] === '#g-wd')) { const f = gegenBild(await profil(o, hp, sel, schaerfe), schaerfe, !hell, rund(sel) ? (schaerfe === 2 ? 14 : 4) : tol); P.ok(was + ': ' + name + ' trägt den Ring aus seinem Bild, ohne Fläche', !f, f); }
+  for (const [sel, name] of RING.filter(x => schaerfe > 1 || x[0] === '#g-wd')) { const chip = sel === '#g-chip2';   /* gewählter Chip: seit 17.12. abends (Tafel 22 B) Ring auf Fläche Stufe 3, gemessen auf dieser Fläche */
+    const f = gegenBild(await profil(o, hp, sel, schaerfe), schaerfe, !hell, rund(sel) ? (schaerfe === 2 ? 14 : 4) : tol, chip); P.ok(was + ': ' + name + ' trägt den Ring aus seinem Bild, ' + (chip ? 'auf Fläche Stufe 3' : 'ohne Fläche'), !f, f); }
   // Markierung im Schalter: liegt auf der Fläche des Schalters, der Knopf selbst hat keine eigene
   if (schaerfe > 1) { const pr = await profil(o, hp, '#g-seg', schaerfe); pr.sp[2 * schaerfe] = pr.ze[0]; const f = gegenBild(pr, schaerfe, !hell, tol); P.ok(was + ': Markierung im Schalter trägt den Ring, ohne eigene Fläche', !f, f); }
   for (const [sel, name] of SCHWEB) { const f = gegenBild(await profil(o, hp, sel, schaerfe), schaerfe, !hell, tol || 4, true); P.ok(was + ': ' + name + ' trägt den Ring auf durchscheinender Fläche', !f, f); }

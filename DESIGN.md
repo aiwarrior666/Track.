@@ -46,8 +46,9 @@ Sieben Leitern. Alles Weitere setzt sich nur aus ihnen zusammen.
 ### 2.4 Farbe
 Nur über Variablen, je hell, dunkel und Nachtblau.
 - **Text**, drei Stufen: `--ink` Inhalt · `--muted` Nebentext · `--mid` das Leiseste. Alle ab 4,5 : 1.
-- **Flächen**, drei Stufen über dem Grund `--bg`: **1** `--surface` hält Inhalt (Karte, Liste, Kachel, Feld, Bahn des Schalters) · **2** `--fill` ist zum Antippen (Nebenknopf, Kästchen, Plus und Minus) · **3** `--sel` gedrückt oder markiert. Im Blatt (`--sheet-fest`) liegt jede Stufe eine Spur heller.
-- Ein Teil liegt immer mindestens eine Stufe über dem, worauf es steht: Ein Chip auf der Seite hat Stufe 1, in einer Karte Stufe 2.
+- **Flächen**, drei Stufen über dem Grund `--bg`: **1** `--surface` hält Inhalt (Karte, Liste, Kachel, Feld, Bahn des Schalters) · **2** `--fill` ist zum Antippen (Nebenknopf, Kästchen, Plus und Minus) · **3** `--sel` gewählt, gedrückt oder markiert. Im Blatt (`--sheet-fest`) liegt jede Stufe eine Spur heller.
+- Ein Teil liegt immer mindestens eine Stufe über dem, worauf es steht: Ein Knopf oder Chip ohne Zustand hat auf der Seite Stufe 1, in einer Karte Stufe 2.
+- **Heller heißt weiter oben oder aktiver** (hell umgekehrt: dunkler). Darum trägt Gewähltes Stufe 3 und nicht Gewähltes daneben Stufe 1: Der Abstand von zwei Stufen macht die Wahl sichtbar.
 - **Hausfarbe** `--accent` (Blau, in den Einstellungen wählbar) = Aktion. Voll gefüllt trägt sie nur der Hauptknopf. Sonst als Schrift (`--at`) und als Linie des Fortschritts. Heute und Planer tragen die Hausfarbe auch als Kennfarbe: Sie sind das Zuhause der App.
 - **Bedeutung**: Grün `--good` besser, erledigt · Rot `--rot` schlechter, `--danger` löschen · Gold `--gold` Rekord.
 - **Kennfarben**: Gesundheit lila, Finanzen orange, Training grün. Nur an Symbol, Punkt im Titel, Strich am gewählten Reiter und im Graphen. Nie an Überschrift, Knopf oder Gewähltem.
@@ -80,11 +81,11 @@ Nur über Variablen, je hell, dunkel und Nachtblau.
 - **Nebenknopf** `.ghost`: Kapsel 44, Fläche Stufe 2, Kante, Schrift 14/500. Löschend: dieselbe Kapsel mit roter Schrift, unter dem Hauptknopf. Steht er direkt neben einem Hauptknopf, trägt er dessen Schrift (15/600).
 - **Runder Knopf** `.x`, `.add`, `#gear`, `.lx-m`: Kreis 32, Glas-Ring ohne Fläche. Nur am Rand einer Seite oder im Kopf eines Blatts.
 - **Aktion als Schrift** `.sec-a`: keine Fläche, Schrift `--at` 13/600; löschend rot. Für die eine Aktion neben einer Überschrift und in Menüs.
-- **Chip** `.chip`: Kapsel 32, Fläche eine Stufe über dem Grund, Kante, Schrift 13/500. Gewählt: Glas-Ring ohne Fläche, 600. Für eine Wahl aus wenigen, die nebeneinander passen.
+- **Chip** `.chip`: Kapsel 32, Kante, Schrift 13/500. Nicht gewählt: leise, überall Stufe 1 und Schrift `--muted`. Gewählt: Glas-Ring auf Stufe 3, Schrift `--ink` 600. Ohne Zustand (Aktion wie „+“): eine Stufe über dem Grund, Schrift `--ink`. Für eine Wahl aus wenigen, die nebeneinander passen.
 - **Schalter** `.seg2`: Bahn als Kapsel 32 in Stufe 1 ohne Kante; die gewählte Seite ist ein gleitender Glas-Ring; Schrift 13/600, nicht gewählt `--muted`. Für zwei oder drei Ansichten desselben Inhalts.
 - **Ein/Aus** `.tog`: Zeile in einer Liste, rechts der Schieber (Kapsel); an = grün.
 - **Reiter der Seite** `.subtabs`: Titelschrift 17 ohne Fläche; gewählt `--ink` mit kurzem Strich in der Kennfarbe, sonst `--mid`.
-- **Reiter im Blatt** `.lx-tab`: Kapsel 44; gewählt Glas-Ring.
+- **Reiter im Blatt** `.lx-tab`: Kapsel 44, Stufe 1, Schrift `--muted`; gewählt Glas-Ring auf Stufe 3.
 - **Feld** `input`, `textarea`: Stufe 1, Kante, Kapsel (mehrzeilig Rundung 22), Schrift 16. Beim Tippen graue Kante, kein blauer Rahmen.
 - **Kästchen** im Satz `.pv`, `.n`, `.chk`: 46 hoch, Stufe 2, Rundung 16, Zahl 17. **Plus und Minus**: Kreis, Stufe 2.
 
@@ -107,7 +108,7 @@ Nur über Variablen, je hell, dunkel und Nachtblau.
 - **Hinweis** `.toast`: Glas-Kapsel über der Leiste, Text 14, höchstens eine Aktion.
 - **Leiste unten** `.tabs-in`: Glas-Kapsel 58; der gewählte Bereich ist ein wandernder Ring.
 
-Glas gibt es nur in drei Fällen: was **schwebt** (Leiste, Hinweis, Menü, Balken beim Anpassen), was **gewählt** ist (nur der Ring) und **runde Knöpfe am Rand**. Alles andere ist kein Glas.
+Glas gibt es nur in drei Fällen: was **schwebt** (Leiste, Hinweis, Menü, Balken beim Anpassen), was **gewählt** ist (der Ring; die Fläche darunter ist eine gewöhnliche Stufe) und **runde Knöpfe am Rand**. Alles andere ist kein Glas.
 
 ## 7. Seite: der Aufbau
 - Von oben nach unten: Titel mit runden Knöpfen → Reiter → große Zahl → Auswahl (Chips oder Schalter) → Graph → Karten → Listen → die eine Aktion.
@@ -115,7 +116,7 @@ Glas gibt es nur in drei Fällen: was **schwebt** (Leiste, Hinweis, Menü, Balke
 - Hell, dunkel, Nachtblau und 320 px Breite. Nichts seitlich abgeschnitten.
 
 ## 8. Zustände (für jedes Teil gleich)
-- **Gewählt**: Glas-Ring, Schrift `--ink` und 600. Nie Fläche, nie Farbe.
+- **Gewählt**: Glas-Ring, Schrift `--ink` und 600, nie Farbe. Eine Kapsel unter anderen Kapseln (Chip, Reiter im Blatt, Wochentag, Dropsatz, Reserve) trägt dazu Stufe 3; die nicht gewählten daneben sind leise. Eine wandernde Markierung (Schalter, Leiste unten) und der heutige Tag sind nur der Ring: Dort zeigen Bahn und Lage die Wahl.
 - **Gedrückt**: Zeile bekommt Stufe 2 · Teil mit Fläche gibt nach, je kleiner, desto mehr, damit es immer rund 3 px sind (Karte 98 % `--nach-gross`, Knopf und Chip 97 % `--nach`, runder Knopf 94 % `--nach-klein`, Zeichen 86 % `--nach-zeichen`) · Schrift, Zeichen ohne Fläche und Termin im Raster 50 % Deckkraft (`--gedrueckt`).
 - **Gesperrt**: 40 % Deckkraft (`--gesperrt`). Ist das Gesperrte eingeschaltet (der letzte Bereich, das letzte Gerät): 60 % (`--gesperrt-an`), es muss als „an“ lesbar bleiben.
 - **Fokus** (Tastatur): Umriss 2 px in `--at`.
@@ -135,7 +136,7 @@ Danach: Maße, Rundung, Schrift und Farbe aus den Leitern nehmen, nie einen eige
 - Eine Regel ändert sich nur mit seinem Wort. Aussehen immer als Bild: links „Heute“ oder „Vorher“, daneben die Varianten.
 - Reihenfolge: hier ändern → den Grundwert an seiner einen Stelle ändern → `tests/design.js` nachziehen → jede Seite vorher und nachher ansehen (`tests/werkzeug/vorher-nachher.js`).
 - Jede Änderung bekommt eine Zeile im Protokoll unten: Datum, was, warum. Was abgelöst wurde, geht mit Herleitung nach `BEREICHE.md`.
-- Protokoll: 17.12. Fassung 1 (Bestand als Regeln) · 17.12. Fassung 2 (Aufbau von Grund auf; Leitern für Maß, Rundung und Schrift in ganzen Zahlen; Chip-Regel „eine Stufe über dem Grund“; Hausfarbe; Zeichen) · 17.12. abends, sein Ja („alle Regeln festhalten und anwenden“): in der App angewendet; dabei genauer gefasst, wofür die Maß-Leiter gilt, Zeichen 1,7 px statt „rund 2“ (so ist der Bestand), gedrückt in vier Größen, gesperrt und eingeschaltet 60 %; Hauptknopf ohne Schein nach außen.
+- Protokoll: 17.12. Fassung 1 (Bestand als Regeln) · 17.12. Fassung 2 (Aufbau von Grund auf; Leitern für Maß, Rundung und Schrift in ganzen Zahlen; Chip-Regel „eine Stufe über dem Grund“; Hausfarbe; Zeichen) · 17.12. abends, sein Ja („alle Regeln festhalten und anwenden“): in der App angewendet; dabei genauer gefasst, wofür die Maß-Leiter gilt, Zeichen 1,7 px statt „rund 2“ (so ist der Bestand), gedrückt in vier Größen, gesperrt und eingeschaltet 60 %; Hauptknopf ohne Schein nach außen · 17.12. spät, sein Wort „man sieht nicht genug, was ausgewählt ist“ und seine Wahl B aus Tafel 22: Gewähltes trägt Stufe 3 unter dem Ring, nicht Gewähltes ist leise (Stufe 1, `--muted`), überall gleich; die eigenen Regeln für „Plan erstellen“ und Ausstattung sind weg. Vorher war Gewähltes durchsichtig und damit dunkler als die gefüllten Chips daneben.
 
 ## 11. Ausnahmen und Offenes (Stand 17.12. abends, gemessen)
 Seit dem 17.12. erfüllt die App die Regeln; die Grundwerte stehen als Variablen in `:root` (`--t-…` Schrift, `--r-…` Rundung, `--gedrueckt`, `--gesperrt`, `--nach…`), jede Größe nur dort.

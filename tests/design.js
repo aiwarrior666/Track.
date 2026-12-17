@@ -21,7 +21,7 @@ const messen = R => {
   /* Soll-Werte aus den Variablen, im selben Zusammenhang (Seite oder Blatt) */
   const probe = document.createElement('i'); probe.style.cssText = 'position:fixed;left:-99px;top:-99px;width:9px;height:9px'; (top || document.body).appendChild(probe);
   const soll = (eig, wert) => { probe.style[eig] = wert; const w = getComputedStyle(probe)[eig]; probe.style[eig] = ''; return w; };
-  const F = { surface: soll('backgroundColor', 'var(--surface)'), fill: soll('backgroundColor', 'var(--fill)'), fest: soll('backgroundColor', 'var(--sheet-fest)'), ink: soll('color', 'var(--ink)'), on: soll('color', 'var(--on-accent)') };
+  const F = { surface: soll('backgroundColor', 'var(--surface)'), fill: soll('backgroundColor', 'var(--fill)'), fest: soll('backgroundColor', 'var(--sheet-fest)'), ink: soll('color', 'var(--ink)'), sel: soll('backgroundColor', 'var(--sel)'), muted: soll('color', 'var(--muted)'), on: soll('color', 'var(--on-accent)') };
   const K = { karte: soll('boxShadow', 'var(--rand)'), teil: soll('boxShadow', 'var(--rand-s)'), ring: soll('boxShadow', 'var(--g-pix)') };
   probe.remove();
   const kapsel = (e, c) => parseFloat(c.borderTopLeftRadius) >= Math.min(e.offsetWidth, e.offsetHeight) / 2 - 1 || /%/.test(c.borderTopLeftRadius) && parseFloat(c.borderTopLeftRadius) >= 50;
@@ -46,9 +46,13 @@ const messen = R => {
   pruef('Hauptknopf', '.primary', (e, c) => erst(!kapsel(e, c) && 'keine Kapsel', e.offsetHeight < 44 && 'Höhe ' + e.offsetHeight, c.backgroundImage === 'none' && 'ohne Verlauf', c.color !== F.on && 'Schrift ' + c.color, c.fontWeight !== '600' && 'Gewicht ' + c.fontWeight));
   pruef('Nebenknopf', '.ghost', (e, c) => erst(!kapsel(e, c) && 'keine Kapsel', e.offsetHeight < 44 && 'Höhe ' + e.offsetHeight, c.backgroundColor !== F.fill && 'Fläche ' + c.backgroundColor, c.boxShadow !== K.teil && 'Kante anders', c.fontWeight !== '500' && 'Gewicht ' + c.fontWeight),
     (e, c, f) => /^Gewicht 600/.test(f) && !!e.closest('.duo') || e.id === 'l-del');   /* „Training verwerfen“ ist eine rote Schrift ohne Fläche */
-  pruef('Chip', '.chip:not([aria-pressed="true"])', (e, c) => { const soll = e.closest('.card') ? F.fill : F.surface;   /* eine Stufe über dem Grund: auf der Seite Stufe 1, in einer Karte Stufe 2 */
-    return erst(!kapsel(e, c) && 'keine Kapsel', c.backgroundColor !== soll && 'Fläche ' + c.backgroundColor, c.boxShadow !== K.teil && 'Kante anders'); });
-  pruef('Gewählt', '.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],.seg2 button[aria-pressed="true"],.wd.now', (e, c) => erst(c.boxShadow !== K.ring && 'ohne Glas-Ring', c.backgroundColor !== 'rgba(0, 0, 0, 0)' && 'mit Fläche ' + c.backgroundColor, c.color !== F.ink && !e.matches('.wd') && 'Schrift ' + c.color));
+  /* Chip (seit 17.12. abends, seine Wahl B aus Tafel 22): nicht gewählt ist leise, überall Stufe 1 mit Kante und Schrift --muted; ohne Zustand (Aktion wie „+“) eine Stufe über dem Grund
+     (auf der Seite Stufe 1, in einer Karte Stufe 2) */
+  pruef('Chip', '.chip:not([aria-pressed="true"])', (e, c) => { const wahl = e.getAttribute('aria-pressed') === 'false', soll = !wahl && e.closest('.card') ? F.fill : F.surface;
+    return erst(!kapsel(e, c) && 'keine Kapsel', c.backgroundColor !== soll && 'Fläche ' + c.backgroundColor, c.boxShadow !== K.teil && 'Kante anders', wahl && c.color !== F.muted && 'nicht gewählt, Schrift ' + c.color); });
+  /* Gewählt: Kapsel unter anderen Kapseln = Glas-Ring auf Fläche Stufe 3; wandernde Markierung und heutiger Tag = nur der Ring */
+  pruef('Gewählt', '.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"]', (e, c) => erst(c.boxShadow !== K.ring && 'ohne Glas-Ring', c.backgroundColor !== F.sel && 'Fläche ' + c.backgroundColor + ' statt Stufe 3', c.color !== F.ink && 'Schrift ' + c.color));
+  pruef('Gewählt', '.seg2 button[aria-pressed="true"],.wd.now', (e, c) => erst(c.boxShadow !== K.ring && 'ohne Glas-Ring', c.backgroundColor !== 'rgba(0, 0, 0, 0)' && 'mit Fläche ' + c.backgroundColor, c.color !== F.ink && !e.matches('.wd') && 'Schrift ' + c.color));
   pruef('Schalter', '.seg2', (e, c) => erst(!kapsel(e, c) && 'keine Kapsel', c.backgroundColor !== F.surface && 'Fläche ' + c.backgroundColor, c.boxShadow !== 'none' && 'Bahn mit Kante'));
   pruef('Runder Knopf', '.x,.add,.lx-m', (e, c) => erst(!kapsel(e, c) && 'nicht rund', c.boxShadow !== K.ring && 'ohne Glas-Ring'));
   pruef('Feld', 'input[type="text"],input[type="number"],input[type="search"],input:not([type]),textarea', (e, c) => erst(parseFloat(c.fontSize) < 16 && 'Schrift ' + c.fontSize, c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== F.surface && 'Fläche ' + c.backgroundColor, c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.borderTopLeftRadius !== '22px' && 'Rundung ' + c.borderTopLeftRadius));

@@ -325,7 +325,8 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
 Aussehen
 - Clean vor allem: im Zweifel weglassen; die sauberste Variante ist A und meine Empfehlung. „Cleaner und gleichzeitig mehr wichtige Infos“: eine Zeile, ein Name, eine Zahl, die etwas sagt; keine zweite Zeile, die nichts Neues bringt.
 - Kein zusätzlicher Knopf, wenn ein vorhandenes Teil die Aufgabe tragen kann („ohne neuen Button für mehr Cleanheit, mag sowas“): Tipp auf die Pausenzahl öffnet ihre Einstellung.
-- Gewähltes nie als weiße Fläche mit schwarzer Schrift („edler, dezenter“): durchsichtige Kapsel mit Glas-Ring.
+- Gewähltes nie als weiße Fläche mit schwarzer Schrift („edler, dezenter“): Kapsel mit Glas-Ring. Ganz durchsichtig war ihm zu schwach (17.12. abends: „man sieht nicht genug, was ausgewählt ist“): seit seiner Wahl B aus Tafel 22 liegt unter dem Ring die Fläche Stufe 3, nicht Gewähltes ist leise (graue Schrift). Gewählt muss auf den ersten Blick heller sein als der Rest (hell: dunkler). Nicht gewählt hat er A (nur Ring, Rest reine Schrift) und C (Hausfarbe).
+- Ein Wert sitzt in seinem Feld sauber: in einem kurzen Feld rechts in der Zeile mittig (sein Bild 17.12.: Datum stand links im Feld, „wieso wird sowas überhaupt gebaut?“). Vor dem Zeigen jede neue Zeile mit Feld darauf ansehen.
 - Glas wie iOS heißt sparsam: nur an dem, was sich ändert oder schwebt (Gewähltes, Leiste, Hinweis, Menüs, runde Knöpfe). Überall war ihm „zu viel“. Festes sieht aus wie der Hintergrund, Schwebendes scheint durch, überall gleichmäßig.
 - Linien genau wie in seinen Beispielbildern, am Pixel gemessen, mit weichem Auslauf; kein harter Schnitt, nicht zu stark, nicht zu schwach.
 - Keine zwei Linien dicht nebeneinander („diese doppelte, irgendwie unsauber“): Am Schalter trägt nur die gewählte Seite den Glas-Ring, die Bahn hat keine Kante (seine Wahl A, 17.12.; B ohne Ring und C ohne Bahn nicht wieder vorschlagen).
