@@ -54,6 +54,10 @@ if 'komma' not in OHNE:
         if gl is not None:
             g = gl[name]; g.coordinates.translate((-ver, 0)); g.recalcBounds(gl) if hasattr(g, 'recalcBounds') else None
         hm[name] = (nw, lsb - ver); zaehl['Zahlenschrift: %s %d → %d' % (name, w, nw)] += 1
+        if gl is not None:      # Doppelpunkt und Strichpunkt sind aus Punkt und Komma gebaut: dort wieder zurückschieben, sonst rutscht „5:28“ nach links (Fund 17.12.)
+            for z in ('colon', 'semicolon'):
+                for c in (gl[z].components if gl[z].isComposite() else []):
+                    if c.glyphName == name: c.x += ver
     aus = io.BytesIO(); f.flavor = 'woff2'; f.save(aus)
     css = css[:m.start(2)] + base64.b64encode(aus.getvalue()).decode() + css[m.end(2):]
 

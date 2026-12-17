@@ -104,6 +104,10 @@ lauf(async () => {
     P.ok('Karte, Kachel, Knöpfe, Chip, Schalter, Feld, Blatt, Schwebendes: jedes folgt seiner Regel' + B, !alle.teil.size, zeig('teil', 20));
     P.ok('Tippflächen mindestens 44 × 44' + B, !alle.tipp.size, zeig('tipp', 20));
     P.ok('Luft zwischen Blöcken: nur 8, 12, 16 oder 24' + B, !alle.luft.size, zeig('luft', 20));
+    /* Zahlenschrift: Komma und Punkt schmal, Doppelpunkt so breit wie eine Ziffer, jedes Zeichen mittig in seinem Platz (17.12.: der Doppelpunkt war mit dem schmalen Punkt nach links gerutscht) */
+    const mono = await p.evaluate(async () => { await document.fonts.load('100px "Track Mono"'); const c = document.createElement('canvas').getContext('2d'); c.font = '100px "Track Mono"'; const o = {};
+      for (const z of ['0', ',', '.', ':', ';']) { const m = c.measureText(z); o[z] = { b: Math.round(m.width), mitte: Math.round((m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2 - m.width / 2) }; } return o; });
+    P.ok('Zahlenschrift: Komma und Punkt schmal (56 %), Doppelpunkt wie eine Ziffer, alle mittig' + B, mono['0'].b === 60 && mono[','].b === 34 && mono['.'].b === 34 && mono[':'].b === 60 && [',', '.', ':', ';'].every(z => Math.abs(mono[z].mitte) <= 4), JSON.stringify(mono));
     P.ok('keine Seitenfehler' + B, !o.fehler.length, o.fehler.join());
     console.log('            bekannte Abweichungen' + B + ': Schrift ' + alle.schriftAlt.size + ' Stellen, Rundung ' + alle.rundAlt.size + ', Teile ' + alle.teilAlt.size);
     if (process.env.ZEIG) ['schriftAlt', 'rundAlt', 'teilAlt'].forEach(k => console.log('            ' + k + ':\n            ' + zeig(k, 60)));
