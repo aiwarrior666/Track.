@@ -1,148 +1,157 @@
-# Track. – Design-Regeln
+# Track. – Design-System
 
-Sein Wort vom 17.12.2026: „Ich will feste Design-Regeln. Was welche Farbe, was transparent, was Glas usw. Für jede Art von Elementen feste Design-Regeln, damit man ein durchgängiges System hat. Wie Profi-Entwicklerteam mit Designern.“ Das löst „kein festes Regelwerk“ vom 1.12. ab.
+Sein Wort vom 17.12.2026: „Ich will feste Design-Regeln … für jede Art von Elementen … damit man ein durchgängiges System hat. Wie Profi-Entwicklerteam mit Designern.“ Und: „Maximal durchdachtes Regelwerk. Simpel, aber alles abgedeckt. Systeme aufbauen von Grund auf. Soll Sinn machen und geil aussehen, funktionieren.“ Das löst „kein festes Regelwerk“ vom 1.12. ab.
 
-So gilt diese Datei:
-- Jede Art von Teil hat genau eine Regel (Abschnitt 8). Ein neues Teil nimmt eine bestehende Art. Passt keine: erst ihn fragen, dann die Regel hier ergänzen, dann bauen.
-- Was heute von einer Regel abweicht, steht in Abschnitt 11, mit Grund oder mit Vorschlag. Sonst nirgends Ausnahmen.
-- Eine Regel ändert sich nur mit seinem Wort (Tafel mit „Heute“ und A, B, C). Dann zuerst hier ändern, dann im Code, dann in `tests/design.js`.
-- Die Regeln sind am Stand vom 17.12. gemessen (`tests/werkzeug/design-bestand.js`, `design-mass.js`, `design-muster.js`), nicht geschätzt. Stand: Entwurf 1, von ihm noch nicht abgenommen.
-- Herleitung, Zitate und Verworfenes bleiben in `BEREICHE.md` („Design im Einzelnen“) und `ARCHIV.md`. Bilanz. trägt dieselben Regeln.
+Das System baut von unten nach oben. Jede Stufe benutzt nur, was die Stufe darunter festlegt:
 
-## 1. Grundsätze
-1. Ein System. Gleiches sieht überall gleich aus, Ausnahmen nur mit Grund (12.12.: „will nicht verschiedene Systeme und Farben“).
-2. Festes ist ruhig, Bewegliches ist Glas. Was fest auf der Seite steht, ist eine einfarbige Fläche. Was gewählt ist oder schwebt, trägt den Glas-Ring (17.12.: „nur Bereiche, die sich ändern und variabel sind“).
-3. Nie zwei Linien nebeneinander (17.12.: „doppelte irgendwie unsauber“). Ein Teil hat eine Kante oder einen Ring, nie beides, und liegt nie mit eigener Kante in einem Teil mit Ring.
-4. Farbe heißt immer etwas (Abschnitt 4). Schmuck ohne Bedeutung gibt es nicht.
-5. Clean: ein Zeichen statt eines Worts, jede Angabe einmal je Ansicht, keine Fläche ohne Inhalt, kein Knopf, wo ein Tipp auf das Teil selbst reicht.
-6. Größe vor Dichte: die große Zahl zuerst, darunter der Vergleich, dann die Einzelheiten.
+**Grundwerte → Bausteine → Bedienteile → Gruppen → Flächen → Seite**
 
-## 2. Ebenen: was liegt worauf
-- **Grund**: `--bg`, ein ruhiges Licht von oben (`--licht`). Sonst nichts.
-- **Karte** (auf dem Grund): Fläche `--surface`, eine Kante `--rand` (eine Linie von 1 px), Rundung 24. Kein Schatten, kein Milchglas.
-- **Kachel** (im Raster neben anderen): Fläche und Kante wie die Karte (`--surface`, `--rand`), Rundung 16.
-- **Bedienteil** (Knopf, Chip, Feld): eigene Regel je Art, Abschnitt 8.
-- **Blatt** (alles, was sich öffnet): deckend `--sheet-fest`, Rundung 32, Umriss `--rand-l`, 8 px vom Rand schwebend, dahinter abgedunkelt und unscharf (`::backdrop`). Vollbild (laufendes Training, Kalender) ohne Rand. Flächen im Blatt sind eine Stufe heller (dunkel 7 % statt 3,5 %).
-- **Schwebendes** (liegt über dem Inhalt und scrollt nicht mit): Glas, Abschnitt 3.
+- Ein Wert steht an genau einer Stelle (eine Variable). Wer ihn ändert, ändert ihn überall.
+- Jedes Teil gehört zu genau einer Art. Ein neues Teil nimmt eine bestehende Art (Abschnitt 9 führt in fünf Fragen hin). Passt keine: erst ihn fragen, dann die Art hier ergänzen, dann bauen.
+- Diese Datei ist das Soll. Was die App davon noch nicht erfüllt, steht in Abschnitt 11, sonst nirgends.
+- Stand: Fassung 2 (17.12.), von ihm noch nicht abgenommen. Gemessen am Bestand, nicht geschätzt (`tests/werkzeug/design-*.js`). Herleitung und Zitate: `BEREICHE.md`, „Design im Einzelnen“. Bilanz. trägt dasselbe System.
+
+## 1. Leitsätze
+1. **Ein System.** Gleiches sieht überall gleich aus. Eine Ausnahme braucht einen Grund, und der steht hier.
+2. **Festes ist ruhig, Bewegliches ist Glas.** Was fest auf der Seite steht, ist eine einfarbige Fläche. Was gewählt ist oder schwebt, trägt den Glas-Ring.
+3. **Eine Linie je Teil.** Kante oder Ring, nie beides, nie zwei dicht nebeneinander.
+4. **Farbe heißt immer etwas.** Kein Schmuck ohne Bedeutung.
+5. **Clean.** Ein Zeichen statt eines Worts, jede Angabe einmal je Ansicht, kein Knopf, wo ein Tipp auf das Teil selbst reicht.
+6. **Groß vor dicht.** Erst die eine große Zahl, dann der Vergleich, dann die Einzelheiten.
+
+## 2. Grundwerte
+Sieben Leitern. Alles Weitere setzt sich nur aus ihnen zusammen.
+
+### 2.1 Maß (eine Einheit: 4)
+- Leiter: **4 · 8 · 12 · 16 · 24**. Andere Abstände gibt es nicht.
+- 4 zwischen Dingen, die zusammengehören (Zahl und Einheit) · 8 zwischen Teilen einer Gruppe (Chips, Kacheln) · 12 zwischen Blöcken einer Seite und innen in der Karte · 16 Seitenrand · 24 vor einem neuen Abschnitt und Inhalt im Blatt.
+- Tippfläche mindestens **44 × 44**, gemessen. Sieht ein Teil kleiner aus, wächst die unsichtbare Fläche.
+- Höhen: Zeile 44, mit zweiter Zeile 52 · Knopf 44 · Feld 44 · Chip und Schalter 32 · runder Knopf 32 · Leiste 58.
+
+### 2.2 Rundung (innen = außen − Abstand)
+- Leiter: **32 Blatt → 24 Karte → 16 Kachel → 10 Klein**. Jede Stufe liegt 8 in der äußeren; so laufen die Ecken gleich.
+- **Kapsel** (halbe Höhe) für alles Einzeilige, das man antippt: Knopf, Chip, Schalter, Feld, Leiste, Hinweis. **Kreis** für runde Knöpfe, Punkte, Symbole der Bereiche.
+- Dünne Balken und Striche sind immer Kapseln.
+
+### 2.3 Schrift
+- Drei Schriften, jede mit einer Aufgabe: **Titel** (Outfit 700) für Titel, Abschnitte, Reiter und die eine große Zahl · **Zahl** (Track Mono) für jede Zahl in Karten, Listen, Kacheln, Feldern · **Text** (System) für alles andere. Wörter als Einheit stehen in Text.
+- Leiter zum Lesen: **10** nur wo Platz zwingt · **11** Etikett (Achse, Wochentag, Leiste) · **12** Nebentext · **13** kleines Bedienteil und kleine Zahl (Chip, Schalter, Aktion als Schrift) · **14** Text und Listen · **15** Wert in einer Zeile und Knopf · **16** Eingabe und Abschnittstitel · **17** Reiter und Zahl im Satz.
+- Leiter zum Zeigen: **20** Titel im Blatt · **24** mittlere Zahl · **30** Titel der Seite und Zahl in der Karte · **46** die große Zahl der Seite.
+- Gewicht: 400 Text und Zahl · 500 Bedienteil · 600 Gewähltes, Knopf, Wert mit Gewicht · 700 nur Titelschrift.
+- Eingaben nie kleiner als 16 (sonst zoomt das iPhone).
+- Fließend nur, wo eine Zahl an Breite oder Höhe ihres Rahmens hängt (große Zahl der Seite, Zahl in der Heute-Karte): Ihr größter Wert ist eine Stufe; kleiner wird sie nur, wenn der Platz fehlt.
+
+### 2.4 Farbe
+Nur über Variablen, je hell, dunkel und Nachtblau.
+- **Text**, drei Stufen: `--ink` Inhalt · `--muted` Nebentext · `--mid` das Leiseste. Alle ab 4,5 : 1.
+- **Flächen**, drei Stufen über dem Grund `--bg`: **1** `--surface` hält Inhalt (Karte, Liste, Kachel, Feld, Bahn des Schalters) · **2** `--fill` ist zum Antippen (Nebenknopf, Kästchen, Plus und Minus) · **3** `--sel` gedrückt oder markiert. Im Blatt (`--sheet-fest`) liegt jede Stufe eine Spur heller.
+- Ein Teil liegt immer mindestens eine Stufe über dem, worauf es steht: Ein Chip auf der Seite hat Stufe 1, in einer Karte Stufe 2.
+- **Hausfarbe** `--accent` (Blau, in den Einstellungen wählbar) = Aktion. Voll gefüllt trägt sie nur der Hauptknopf. Sonst als Schrift (`--at`) und als Linie des Fortschritts. Heute und Planer tragen die Hausfarbe auch als Kennfarbe: Sie sind das Zuhause der App.
+- **Bedeutung**: Grün `--good` besser, erledigt · Rot `--rot` schlechter, `--danger` löschen · Gold `--gold` Rekord.
+- **Kennfarben**: Gesundheit lila, Finanzen orange, Training grün. Nur an Symbol, Punkt im Titel, Strich am gewählten Reiter und im Graphen. Nie an Überschrift, Knopf oder Gewähltem.
+- **Verläufe** nur an: Hauptknopf, Linie und Fläche der Graphen, Licht hinter der Seite. In Listen trägt nur die Veränderung Farbe.
+
+### 2.5 Linie
+- **Kante** `--rand`: eine Linie von 1 px rund um Karte und Kachel (hell dazu ein kaum sichtbarer Schatten von 1 px, damit Weiß auf Hell hält) · `--rand-s` um Bedienteile.
+- **Haarlinie** `--line`: nur zwischen Zeilen einer Liste.
+- **Glas-Ring**: ein Gerätepixel, oben und unten hell, an den Seiten schwach, weicher Auslauf nach innen. Ein Baustein, erzeugt von `tests/werkzeug/glas-bau.js`.
+
+### 2.6 Tiefe (vier Ebenen)
+- **Grund** → **Fläche** (Karte, Kachel; liegt auf, ohne Schatten) → **Blatt** (deckend, dahinter dunkel und unscharf) → **Schwebendes** (Glas, durchscheinend, Unschärfe 24, weicher Schatten nach unten).
 - Tiefer gehen heißt immer Blatt. Nie eine zweite Seite in der Seite.
 
-## 3. Glas, Transparenz, Deckend
-Glas ist ein Baustein (Block „Glas (v303)“, erzeugt von `tests/werkzeug/glas-bau.js`): ein Ring von einem Gerätepixel, oben und unten hell, an den Seiten schwach, mit weichem Auslauf nach innen. Es gibt genau drei Fälle:
-- **Gewähltes**: Ring ohne Fläche und ohne Farbe. Gewählter Chip, gewählter Reiter der Übung, gewählte Seite eines Schalters, gewählter Wochentag, heute in der Wochenleiste, gewählter Bereich in der Leiste unten.
-- **Schwebendes**: Ring, durchscheinend, Unschärfe 24 px, weicher Schatten nach unten. Leiste unten, Hinweis, Menüs, Balken beim Anpassen. Die Unschärfe ist über das ganze Teil gleich.
-- **Knöpfe am Rand** einer Seite oder eines Blatts: Ring ohne Fläche. Zahnrad, „+“, Schließen, „…“.
-
-Alles andere ist kein Glas:
-- Deckend: Blätter (`--sheet-fest`), der Kopf eines Blatts, Schilder im Graphen (`--schild`), Ringe um Punkte (`--cut`).
-- Einfarbige Fläche mit einer Kante: Karten, Kacheln, Felder, nicht gewählte Knöpfe und Chips.
-- Ohne Fläche: Text, Überschriften, Reiter der Seite, Zeilen in einer Liste (die Liste ist die Karte).
-
-## 4. Farben und ihre Bedeutung
-Farben nur über Variablen (hell `:root`, dunkel, Nachtblau). Jede Farbe hat eine Aufgabe:
-- **Text**: `--ink` für Inhalt, `--muted` für Nebentext, `--mid` für das Leiseste (Achsen, nicht gewählte Reiter). Alle ab 4,5 : 1.
-- **Flächen** (dunkel in Weiß mit Deckkraft): `--surface` 3,5 % (Karte, Kachel, Bahn des Schalters), `--fill` 10 % (Bedienteil: Nebenknopf, Zahlenfeld), `--sel` 16 % (gedrückt, markiert). Im Blatt je eine Stufe heller: 7 %, 12 %, 18 %.
-- **Blau `--accent`** = Aktion. Voll blau ist nur der Hauptknopf (einer je Ansicht). Sonst Blau nur als Schrift für Aktionen (`--at`: „Hinzufügen“, „+“) und als Linie des Fortschritts.
-- **Grün `--good`** = besser, erledigt. **Rot `--danger`** = löschen, **`--rot`** = schlechter und „heute“ im Kalender. **Gold `--gold`** = Rekord.
-- **Kennfarbe des Bereichs** (Planer blau, Gesundheit lila, Finanzen orange, Training grün): am Symbol auf Heute, am Punkt im Titel, am Strich unter dem gewählten Reiter, an Linie und Fläche des Graphen. Nie an Überschriften, Knöpfen oder Gewähltem.
-- **Verläufe** tragen nur: Hauptknopf, Linie und Fläche der Graphen, Licht hinter der Seite.
-- In Listen trägt nur die Veränderung Farbe (grün oder rot), nie der Wert selbst.
-
-## 5. Rundungen
-Fünf Stufen, sonst keine:
-- **Kapsel** (halbe Höhe): Knöpfe, Chips, Schalter, Leiste, Hinweis, einzeilige Felder (22 bei 44 hoch).
-- **Kreis**: runde Knöpfe, Punkte, Symbole der Bereiche.
-- **32**: Blatt. **24**: Karte, Liste. **16**: Kachel, Kästchen, Menü.
-- Mehrzeiliges Textfeld: 22 wie das einzeilige Feld.
-
-## 6. Schrift
-Drei Schriften, jede mit einer Aufgabe:
-- **Titel (Outfit, 700)**: Titel der Seite, Abschnittstitel, Reiter, Titel eines Blatts, die eine große Zahl über den Karten.
-- **Zahl (Track Mono, 400 bis 600)**: jede Zahl in Karten, Listen, Kacheln und Feldern. Wörter als Einheit stehen in der Textschrift.
-- **Text (System)**: alles andere.
-
-Stufen (Größe in px):
-- 46 große Zahl der Seite (40 bei 320 px Breite) · 32 große Zahl in einer Karte · 30 Titel der Seite · 20 Titel eines Blatts und große Eingabe
-- 17 Reiter und Zahl im Satz · 16 Abschnittstitel und jede Eingabe (nie kleiner, sonst zoomt iOS) · 15 Wert in einer Zeile und Knopf
-- 13,5 Text in Listen und Knopf ohne Gewicht · 13 Chip, Schalter, Aktion als Schrift, kleine Zahl · 12 Nebentext · 11 Etikett (Achse, Wochentag, Fuß; in der Leiste unten bei 320 px Breite 10)
-- Gewicht: 400 Text, 500 Bedienteil und Zahl, 600 Gewähltes, Knopf und Wert mit Gewicht, 700 nur Titelschrift.
-
-## 7. Maße
-- **Seitenrand** 16. **Im Blatt**: Inhalt 24, Listen und Karten 8 (das Blatt selbst steht 8 vom Rand).
-- **Abstand** zwischen Blöcken einer Seite 12; vor einem Abschnittstitel 24; Stufen 4 · 8 · 12 · 16 · 24.
-- **Karte innen** 12 (oben 11, unten 9, weil die Schrift oben Luft hat); Karte auf Heute 15/18; Kachel 7/9; Liste ohne Innenabstand (die Zeilen tragen ihn).
-- **Zeile** 44 einzeilig, 52 zweizeilig; Gruppentitel in Listen 32. Trennlinie nur zwischen Zeilen einer Liste, Haarlinie `--line`, nie um Karten.
-- **Tippfläche** mindestens 44 × 44, gemessen mit `elementFromPoint`; wo das Teil kleiner aussieht, vergrößert `::after`. Aktionen in einer Überschrift wachsen nur nach oben.
-- **Höhen**: Knopf 44 · Chip 32 · runder Knopf 30 (Seite) und 32 (Blatt) · Schalter 32 · Feld 44 · Leiste 58.
-- Hell, dunkel, Nachtblau und 320 px Breite. Nichts seitlich abgeschnitten.
-
-## 8. Teile: eine Regel je Art
-Flächen und Inhalt
-- **Karte** `.card`, `.ov`, `.reminds`: Ebene Karte. Oben der Kopf (Titel links, Auswahl oder Aktion rechts), dann der Inhalt.
-- **Liste** `.entries`, `.rows`, `.folds`: eine Karte ohne Innenabstand, Zeilen mit Haarlinie dazwischen. Zeile: Name links (13,5), Wert rechts (15 Mono), Nebentext darunter (12, `--muted`). Ein Tipp auf die Zeile öffnet; kein eigener Knopf dafür.
-- **Klappzeile** (`foldHTML()`): Zeile mit Anzahl rechts und Pfeil; aufgeklappt gehört der Inhalt zur selben Karte.
-- **Kachel** `.fig`: Ebene Kachel. Etikett oben (11, `--muted`), Zahl darunter (15 Mono). Immer im Raster zu zweit oder zu dritt.
-- **Kästchen** im Satz (`.pv`, `.n`, `.chk`): Fläche `--fill`, Kante `--rand-s`, Rundung 16.
-- **Titel der Seite**: 30 Titelschrift, Punkt in der Kennfarbe; rechts die runden Knöpfe.
-- **Abschnittstitel** `.sec`: 16 Titelschrift in `--ink`; rechts höchstens eine Aktion als blaue Schrift (`.sec-a`).
-- **Große Zahl** `.hero`: 46 Titelschrift, Einheit klein daneben; darunter eine Zeile Vergleich (12 `--muted`, Veränderung grün oder rot).
-- **Graph**: Linie 1,5 pt mit Verlauf in der Kennfarbe, endet im Punkt; Fläche läuft nach unten aus; Achsenzahlen links 11 Mono `--mid`; Ablesen mit Schild.
-- **Symbol des Bereichs**: Kreis in der Kennfarbe, Zeichen in `--ic-ink`.
-
-Bedienen
-- **Hauptknopf** `.primary`: Kapsel 44, blauer Verlauf, Schrift weiß 15/600. Höchstens einer je Ansicht oder Blatt; im Blatt unten im Fuß.
-- **Nebenknopf** `.ghost`: Kapsel 44, Fläche `--fill`, Kante `--rand-s`, Schrift `--ink` 13,5/500. Rot (`.danger`): dieselbe Kapsel, Schrift `--danger`, mittig, unter dem Hauptknopf.
-- **Runder Knopf** `.x`, `.add`, `#gear`, `.lx-m`: Kreis, Glas-Ring ohne Fläche, Zeichen in `--ink`. Nur am Rand einer Seite oder im Kopf eines Blatts.
-- **Aktion als Schrift** (`.sec-a`, Zeilen im Menü): keine Fläche, Schrift `--at`, 13/600; löschend `--danger`.
-- **Chip** `.chip`: Kapsel 32, Fläche wie die Ebene darunter plus eine Stufe (`--fill`), Kante `--rand-s`, Schrift 13/500. Gewählt: Glas-Ring ohne Fläche, Schrift 600.
-- **Schalter** `.seg2` (zwei oder drei Seiten): Bahn als Kapsel mit Fläche `--surface`, ohne Kante; die gewählte Seite ist ein gleitender Glas-Ring; Schrift 13/600, nicht gewählt `--muted`.
-- **Ein/Aus** `.tog` mit `.sw`: Zeile in einer Liste, rechts der Schieber; an = `--good`.
-- **Reiter der Seite** `.subtabs`: Titelschrift 17/700 ohne Fläche; gewählt `--ink` mit kurzem Strich in der Kennfarbe, sonst `--mid`.
-- **Reiter im Blatt** `.lx-tab`: Kapsel 44; gewählt Glas-Ring.
-- **Feld** `input`, `textarea`: Fläche `--surface`, Kante `--rand-s`, Rundung 22, Schrift 16. Beim Tippen eine graue Kante (`--mid`), blau nur bei Bedienung mit Tastatur.
-- **Zahlenfeld** im Satz `.pv`, Nummer `.n`, Haken `.chk`: Kästchen 46 hoch, Zahl 17 Mono.
-- **Wochenleiste** `.wd`: jeder Tag 44 breit, Tag als Zahl 17 Mono, Wochentag 11; heute Glas-Ring.
-
-Schwebendes und Blätter
-- **Leiste unten** `.tabs-in`: Glas-Kapsel 58; gewählter Bereich ein wandernder Ring; Zeichen `--ink`, nicht gewählt `--mid`.
-- **Hinweis** `.toast`: Glas-Kapsel über der Leiste, Text 13,5, rechts höchstens eine Aktion („Rückgängig“).
-- **Menü** `.lx-pm`, `.pull-m`: Glas, Rundung 16, Zeilen 44, löschend rot und zuletzt.
-- **Blatt** `dialog`: Ebene Blatt. Kopf deckend mit Titel (20 Titelschrift) links und Schließen rechts; Inhalt; Fuß mit dem Hauptknopf, Löschen darunter. Lange Blätter für Zahlen über `openZ()`.
-
-## 9. Zustände
-- **Gewählt**: Glas-Ring, Schrift `--ink` und 600. Nie Fläche, nie Farbe.
-- **Gedrückt**: Zeile bekommt `--fill`; Teil mit Fläche gibt nach (`scale(.98)`); Schrift oder Zeichen ohne Fläche 50 % Deckkraft.
-- **Gesperrt**: 40 % Deckkraft, kein Zeiger.
-- **Fokus** (Tastatur): Umriss 2 px `--at`; Felder beim Tippen graue Kante.
-- **Leer**: ein Satz in `--muted` und die eine Aktion, die füllt. Keine leere Karte.
-- **Besser, schlechter**: nur die Veränderung grün oder rot, mit Vorzeichen.
-
-## 10. Bewegung
-- Zwei Kurven für alles: `--aus` (kommt an, rollt aus) und `--feder` (federt leicht nach). Dauern: Kommen 0,3 bis 0,45 s, Gehen 0,15 bis 0,2 s, kleine Wechsel 0,15 bis 0,2 s.
-- Bewegung nur mit Bedeutung: Markierung gleitet zur neuen Wahl, Blatt kommt von unten, große Zahl zählt, Linie zeichnet sich. Beim Wechsel des Bereichs nur kurzes Überblenden.
-- Alles fragt `ruhig()` („Bewegung reduzieren“). Milchglas wächst über `backdrop-filter`, nie über Deckkraft.
+### 2.7 Bewegung
+- Zwei Kurven: `--aus` (kommt an, rollt aus) und `--feder` (federt leicht nach). Drei Dauern: kurz 0,15 s (gehen, drücken) · mittel 0,3 s (wechseln, gleiten) · lang 0,45 s (Blatt kommt).
+- Nur mit Bedeutung: Markierung gleitet zur neuen Wahl, Blatt kommt von unten, Zahl zählt, Linie zeichnet sich. Alles fragt `ruhig()`.
 - Haptik sparsam: Auswahl, Abhaken, Löschen, Starten, Speichern, Fehler.
 
-## 11. Abweichungen heute (Stand 17.12., gemessen; dieselben Listen stehen in `tests/design.js`)
-Mit Grund, bleiben:
-- Unschärfe der Menüs mit `saturate(1.2)`, Leiste und Hinweis mit 1.8: Im Menü schlug sonst Grün durch.
-- Termin-Block im Kalender Rundung 9: kleine Form wie in iOS.
-- Aktion in der Überschrift (`.sec-a`) ist nur nach oben 44 hoch: Darunter beginnt die Karte.
-- „Training verwerfen“ (`#l-del`) ist rote Schrift ohne Fläche: unter dem Hauptknopf, soll leise sein.
-- Nebenknopf direkt neben einem Hauptknopf (Finanzen: „Ausgabe“ und „Einnahme“, `.duo`) trägt dessen Schrift 15/600: Das Paar soll gleich wirken.
-- Große Zahl 40 statt 46 und Name in der Leiste 10 statt 11 bei 320 px Breite: Platz.
+## 3. Bausteine (das Kleinste)
+- **Text**: Größe und Farbe aus den Leitern, je nach Aufgabe. Nie fett in der Textschrift über 600.
+- **Zahl**: Zahlenschrift, Ziffern gleich breit, deutsch geschrieben (`kg()`, `eur()`), Einheit mit 4 Abstand in Text.
+- **Zeichen** (Symbol): Linie statt Fläche, Strich am Bildschirm rund 2 px, runde Enden, Farbe wie die Schrift daneben. Größen 16, 20, 24.
+- **Punkt**: Kreis 6 bis 8 in Kennfarbe oder Bedeutungsfarbe. Sagt „gehört zu“ oder „Zustand“.
+- **Etikett und Wert**: Etikett klein und leise (11 oder 12, `--muted`), Wert darunter oder rechts (15 Zahl, `--ink`).
+- **Veränderung**: Vorzeichen und Zahl, grün oder rot. Das Einzige in einer Liste, das Farbe trägt.
 
-Ohne Grund, Vorschlag folgt als Tafel (ändert das Aussehen, er wählt):
-- **Schrift**: sieben Größen außerhalb der Stufen an 38 Arten von Stellen. 12,5 (Schalter, Vergleich unter der großen Zahl, Aktion in der Überschrift, Chips im Blatt Notiz, Veränderung in Listen), 11,5 (kleine Zeile unter einem Namen), 14 (Name der Übung, Einheit, Wiederholungen), 14,5 (Hauptknopf im Training, Zeile im Blatt Plan), 16,4 (Einheit an der großen Zahl), 18 (Zahlenfeld im Satz, Pause), 22 (Plus und Minus im Blatt Wiegen, Titel im Training).
-- **Rundung 14** statt 16: Kästchen im Satz (Zahlenfeld, Nummer, Haken) und Tag in der Wochenleiste.
-- **Chip nicht gewählt**: Fläche `--surface` statt `--fill` in Gesundheit und im Blatt Notiz; Schrift 12, 12,5 und 13 je nach Ort.
-- **Hauptknopf** im laufenden Training: Schrift 14,5 statt 15.
-- **Abstände** zwischen Blöcken außerhalb der Stufen: 13, 18, 20, 22, 26, 28, 30 (Gesundheit → Gewicht, Blatt Notiz, Fortschritt). Noch nicht in der Testreihe.
-- **Gedrückt**: Deckkraft 50, 55, 60 und 70 %. **Gesperrt**: 28, 35, 38, 40, 45 und 68 %. Noch nicht in der Testreihe.
+## 4. Bedienteile
+- **Hauptknopf** `.primary`: Kapsel 44, Hausfarbe voll, Schrift weiß 15/600. Einer je Ansicht oder Blatt; im Blatt unten im Fuß.
+- **Nebenknopf** `.ghost`: Kapsel 44, Fläche Stufe 2, Kante, Schrift 14/500. Löschend: dieselbe Kapsel mit roter Schrift, unter dem Hauptknopf. Steht er direkt neben einem Hauptknopf, trägt er dessen Schrift (15/600).
+- **Runder Knopf** `.x`, `.add`, `#gear`, `.lx-m`: Kreis 32, Glas-Ring ohne Fläche. Nur am Rand einer Seite oder im Kopf eines Blatts.
+- **Aktion als Schrift** `.sec-a`: keine Fläche, Schrift `--at` 13/600; löschend rot. Für die eine Aktion neben einer Überschrift und in Menüs.
+- **Chip** `.chip`: Kapsel 32, Fläche eine Stufe über dem Grund, Kante, Schrift 13/500. Gewählt: Glas-Ring ohne Fläche, 600. Für eine Wahl aus wenigen, die nebeneinander passen.
+- **Schalter** `.seg2`: Bahn als Kapsel 32 in Stufe 1 ohne Kante; die gewählte Seite ist ein gleitender Glas-Ring; Schrift 13/600, nicht gewählt `--muted`. Für zwei oder drei Ansichten desselben Inhalts.
+- **Ein/Aus** `.tog`: Zeile in einer Liste, rechts der Schieber (Kapsel); an = grün.
+- **Reiter der Seite** `.subtabs`: Titelschrift 17 ohne Fläche; gewählt `--ink` mit kurzem Strich in der Kennfarbe, sonst `--mid`.
+- **Reiter im Blatt** `.lx-tab`: Kapsel 44; gewählt Glas-Ring.
+- **Feld** `input`, `textarea`: Stufe 1, Kante, Kapsel (mehrzeilig Rundung 22), Schrift 16. Beim Tippen graue Kante, kein blauer Rahmen.
+- **Kästchen** im Satz `.pv`, `.n`, `.chk`: 46 hoch, Stufe 2, Rundung 16, Zahl 17. **Plus und Minus**: Kreis, Stufe 2.
 
-Behoben am 17.12.: Plus und Minus an der Pause im Menü der Übung waren 40 breit zu tippen, jetzt 44 (sieht gleich aus).
+## 5. Gruppen
+- **Zeile**: links Name (14), darunter Nebentext (12), rechts Wert (15 Zahl) oder Pfeil. Ein Tipp auf die Zeile öffnet. 44 oder 52 hoch.
+- **Liste** `.entries`, `.rows`: eine Karte ohne Innenabstand, Zeilen mit Haarlinie dazwischen. Gruppentitel in der Liste 12/600, 32 hoch.
+- **Klappzeile** (`foldHTML()`): Zeile mit Anzahl und Pfeil; aufgeklappt bleibt der Inhalt in derselben Karte.
+- **Karte** `.card`: Kopf (Titel links, eine Auswahl oder Aktion rechts), dann Inhalt. Innen 12.
+- **Kacheln** `.fig`: im Raster zu zweit oder zu dritt, 8 Abstand. Etikett 11 oben, Zahl 15 darunter.
+- **Große Zahl** `.hero`: 46 Titelschrift, Einheit klein daneben, darunter eine Zeile Vergleich (12, Veränderung farbig).
+- **Graph**: Linie 1,5 pt im Verlauf der Kennfarbe, endet im Punkt; Fläche läuft nach unten aus; Achsen links 11 Zahl `--mid`; Ablesen mit Schild.
+- **Wochenleiste**: sieben Tage je 44 breit, Wochentag 11, Tag 17 Zahl; heute Glas-Ring.
+- **Kopf eines Blatts**: Titel 20 links, Schließen rechts, deckend. **Fuß eines Blatts**: Hauptknopf, Löschen darunter; letztes Kind.
+- **Leer**: ein Satz in `--muted` und die eine Aktion, die füllt. Nie eine leere Karte.
+
+## 6. Flächen
+- **Seite**: Grund mit Licht von oben, eine Spalte, Rand 16.
+- **Blatt** `dialog`: deckend `--sheet-fest`, Rundung 32, Umriss, 8 vom Rand schwebend. Karten darin 8 vom Rand (darum 24). Vollbild (laufendes Training, Kalender) ohne Rand.
+- **Menü** `.lx-pm`, `.pull-m`: Glas, Rundung 16, Zeilen 44 mit Rundung 10, löschend rot und zuletzt.
+- **Hinweis** `.toast`: Glas-Kapsel über der Leiste, Text 14, höchstens eine Aktion.
+- **Leiste unten** `.tabs-in`: Glas-Kapsel 58; der gewählte Bereich ist ein wandernder Ring.
+
+Glas gibt es nur in drei Fällen: was **schwebt** (Leiste, Hinweis, Menü, Balken beim Anpassen), was **gewählt** ist (nur der Ring) und **runde Knöpfe am Rand**. Alles andere ist kein Glas.
+
+## 7. Seite: der Aufbau
+- Von oben nach unten: Titel mit runden Knöpfen → Reiter → große Zahl → Auswahl (Chips oder Schalter) → Graph → Karten → Listen → die eine Aktion.
+- Höchstens ein Hauptknopf. Höchstens eine große Zahl. Was er selbst geordnet hat, ordnet die App nie um.
+- Hell, dunkel, Nachtblau und 320 px Breite. Nichts seitlich abgeschnitten.
+
+## 8. Zustände (für jedes Teil gleich)
+- **Gewählt**: Glas-Ring, Schrift `--ink` und 600. Nie Fläche, nie Farbe.
+- **Gedrückt**: Zeile bekommt Stufe 2 · Teil mit Fläche gibt nach (98 %) · Schrift oder Zeichen ohne Fläche 50 % Deckkraft.
+- **Gesperrt**: 40 % Deckkraft.
+- **Fokus** (Tastatur): Umriss 2 px in `--at`.
+- **Fehler**: ein Satz in Rot unter dem Feld; nichts wird still gestrichen.
+- **Leer**: siehe Gruppen. **Lädt**: der alte Wert bleibt stehen, bis der neue da ist; keine Platzhalter, die springen.
+
+## 9. Neues Teil: in fünf Fragen zur Regel
+1. Liegt es über dem Inhalt und scrollt nicht mit? → Schwebendes (Glas).
+2. Öffnet es sich über die Seite? → Blatt.
+3. Hält es Inhalt? → Karte; mehrere gleiche nebeneinander → Kacheln; untereinander → Liste.
+4. Löst ein Tipp etwas aus? → die wichtigste Aktion der Ansicht: Hauptknopf; sonst Nebenknopf; neben einer Überschrift: Aktion als Schrift; am Rand: runder Knopf.
+5. Wählt man damit etwas aus? → wenige Werte: Chips; zwei oder drei Ansichten: Schalter; an oder aus: Ein/Aus; Bereiche der Seite: Reiter.
+
+Danach: Maße, Rundung, Schrift und Farbe aus den Leitern nehmen, nie einen eigenen Wert.
+
+## 10. Wie sich das System ändert
+- Eine Regel ändert sich nur mit seinem Wort. Aussehen immer als Bild: links „Heute“ oder „Vorher“, daneben die Varianten.
+- Reihenfolge: hier ändern → den Grundwert an seiner einen Stelle ändern → `tests/design.js` nachziehen → jede Seite vorher und nachher ansehen (`tests/werkzeug/vorher-nachher.js`).
+- Jede Änderung bekommt eine Zeile im Protokoll unten: Datum, was, warum. Was abgelöst wurde, geht mit Herleitung nach `BEREICHE.md`.
+- Protokoll: 17.12. Fassung 1 (Bestand als Regeln) · 17.12. Fassung 2 (Aufbau von Grund auf; Leitern für Maß, Rundung und Schrift in ganzen Zahlen; Chip-Regel „eine Stufe über dem Grund“; Hausfarbe; Zeichen).
+
+## 11. Was die App noch nicht erfüllt (Stand 17.12., gemessen)
+Mit Grund, bleibt:
+- Unschärfe der Menüs mit `saturate(1.2)`, Leiste und Hinweis 1.8: Im Menü schlug sonst Grün durch.
+- Aktion in der Überschrift ist nur nach oben 44 hoch: Darunter beginnt die Karte.
+- „Training verwerfen“ ist rote Schrift ohne Fläche: soll leise sein.
+- Große Zahl 40 statt 46 bei 320 px Breite; die Zahl in den Karten auf Heute wächst mit der Höhe der Karte.
+
+Noch offen (ändert das Aussehen leicht; Vorher/Nachher gezeigt am 17.12., wartet auf sein Wort; Vorlage: `tests/werkzeug/regeln-anwenden.py`):
+- **Schrift**: Die App hat 26 Größen (unter anderem 10,5 · 11,5 · 12,5 · 13,5 · 14,5 · 18 · 19 · 22 · 25 · 28 · 34 · 52), keine läuft über eine Variable. Soll: die zwölf Stufen als Variablen `--t-…`.
+- **Rundung**: 14 an Kästchen und Wochentag, 12 und 9 an einzelnen Teilen. Soll: 16 und 10.
+- **Abstände** außerhalb der Leiter: 13, 18, 20, 22, 26, 28, 30 (Gesundheit → Gewicht, Blatt Notiz, Fortschritt).
+- **Gedrückt** mit 50, 55, 60 und 70 %, **gesperrt** mit 28 bis 68 %.
+- **Zeichen**: Strichstärken von 1,1 bis 2,6 im Code; am Bildschirm noch nicht gemessen.
+
+Behoben am 17.12.: Plus und Minus an der Pause im Menü der Übung waren 40 breit zu tippen, jetzt 44.
 
 ## 12. Prüfung
-- `node tests/design.js` misst an 19 Seiten und Blättern (390 px dunkel, 320 px hell): Schriftstufen, Rundungen, Milchglas nur an Schwebendem, Tippflächen ab 44 und je Art von Teil seine Regel (Karte, Kachel, Hauptknopf, Nebenknopf, Chip, Gewähltes, Schalter, runder Knopf, Feld, Abschnittstitel, Schwebendes, Blatt). Die Abweichungen aus Abschnitt 11 stehen dort als Listen (`…_ALT`); alles Neue außerhalb der Regeln fällt auf. `ZEIG=1` nennt jede bekannte Abweichung mit Ort.
+- `node tests/design.js` misst an 19 Seiten und Blättern (390 px dunkel, 320 px hell): Schriftstufen, Rundungen, Milchglas nur an Schwebendem, Tippflächen und je Art von Teil seine Regel. Bis das Angleichen gebaut ist, kennt die Reihe die offenen Punkte aus Abschnitt 11 als Listen (`…_ALT`); alles Neue außerhalb der Regeln fällt auf. `STRENG=1` misst das Soll ohne diese Listen.
 - Gegenprobe: Eine absichtlich verdorbene Kopie (`ALT=<ordner>`) muss rot werden.
-- Den Ring selbst und das Glas im Einzelnen messen weiter `tests/glas.js` und `tests/auswahl.js`.
-- Werkzeuge zum Nachmessen und für Bilder: `tests/werkzeug/LIESMICH.md`.
+- Den Ring und das Glas im Einzelnen messen `tests/glas.js` und `tests/auswahl.js`. Werkzeuge: `tests/werkzeug/LIESMICH.md`.

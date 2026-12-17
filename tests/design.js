@@ -11,6 +11,9 @@ const REGELN = {
   MILCH: '.tabs-in,.toast,.lx-pm,.pull-m,#bb-bar,.l-resv',         // Milchglas nur an Schwebendem (Abschnitt 3)
 };
 
+/* STRENG=1 (mit ALT=<kopie aus tests/werkzeug/regeln-anwenden.py>): die Regeln nach dem Angleichen, ohne die bekannten Abweichungen und mit der Leiter in ganzen Zahlen */
+if (process.env.STRENG) Object.assign(REGELN, { STUFEN: [10, 11, 12, 13, 14, 15, 16, 17, 20, 24, 30, 46], STUFEN_ALT: [], RUND: [0, 10, 16, 22, 24, 32], RUND_ALT: {} });
+
 /* läuft in der Seite: misst alles Sichtbare im obersten Blatt oder in der Seite */
 const messen = R => {
   const top = [...document.querySelectorAll('dialog[open]')].pop(), root = top || document.body, out = { schrift: [], schriftAlt: [], rund: [], rundAlt: [], milch: [], teil: [], teilAlt: [], tipp: [], n: 0 };
@@ -29,7 +32,7 @@ const messen = R => {
     const c = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; out.n++;
     const eigen = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()), feld = /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);
     /* Schrift: nur Stufen */
-    if (eigen || feld) { const g = Math.round(parseFloat(c.fontSize) * 10) / 10; const schmal = g === 10 && innerWidth <= 350 && e.closest('.tab') || g >= 40 && g <= 46 && e.matches('.num');   /* mit Grund: Name „Gesundheit“ in der Leiste bei 320 px, große Zahl 40 bis 46 je nach Breite */
+    if (eigen || feld) { const g = Math.round(parseFloat(c.fontSize) * 10) / 10; const schmal = g === 10 && innerWidth <= 350 && e.closest('.tab') || g >= 40 && g <= 46 && e.matches('.num') || g >= 20 && g <= 30 && e.closest('.ov .v');   /* mit Grund: Name „Gesundheit“ in der Leiste bei 320 px; fließende Zahlen (große Zahl 40 bis 46, Zahl in der Heute-Karte 20 bis 30): größter Wert ist eine Stufe */
       if (!R.STUFEN.includes(g) && !schmal) (R.STUFEN_ALT.includes(g) ? out.schriftAlt : out.schrift).push(g + ' ' + wo(e)); }
     /* Rundung: feste Stufen, Kapsel oder Kreis */
     const flaeche = c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none' || c.boxShadow !== 'none';
@@ -45,7 +48,8 @@ const messen = R => {
   pruef('Hauptknopf', '.primary', (e, c) => erst(!kapsel(e, c) && 'keine Kapsel', e.offsetHeight < 44 && 'Höhe ' + e.offsetHeight, c.backgroundImage === 'none' && 'ohne Verlauf', c.color !== F.on && 'Schrift ' + c.color, c.fontWeight !== '600' && 'Gewicht ' + c.fontWeight));
   pruef('Nebenknopf', '.ghost', (e, c) => erst(!kapsel(e, c) && 'keine Kapsel', e.offsetHeight < 44 && 'Höhe ' + e.offsetHeight, c.backgroundColor !== F.fill && 'Fläche ' + c.backgroundColor, c.boxShadow !== K.teil && 'Kante anders', c.fontWeight !== '500' && 'Gewicht ' + c.fontWeight),
     (e, c, f) => /^Gewicht 600/.test(f) && !!e.closest('.duo') || e.id === 'l-del');   /* „Training verwerfen“ ist eine rote Schrift ohne Fläche */
-  pruef('Chip', '.chip:not([aria-pressed="true"])', (e, c) => erst(!kapsel(e, c) && 'keine Kapsel', c.backgroundColor !== F.fill && 'Fläche ' + c.backgroundColor, c.boxShadow !== K.teil && 'Kante anders'), (e, c, f) => /^Fläche/.test(f) && c.backgroundColor === F.surface);
+  pruef('Chip', '.chip:not([aria-pressed="true"])', (e, c) => { const soll = e.closest('.card') ? F.fill : F.surface;   /* eine Stufe über dem Grund: auf der Seite Stufe 1, in einer Karte Stufe 2 */
+    return erst(!kapsel(e, c) && 'keine Kapsel', c.backgroundColor !== soll && 'Fläche ' + c.backgroundColor, c.boxShadow !== K.teil && 'Kante anders'); });
   pruef('Gewählt', '.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],.seg2 button[aria-pressed="true"],.wd.now', (e, c) => erst(c.boxShadow !== K.ring && 'ohne Glas-Ring', c.backgroundColor !== 'rgba(0, 0, 0, 0)' && 'mit Fläche ' + c.backgroundColor, c.color !== F.ink && !e.matches('.wd') && 'Schrift ' + c.color));
   pruef('Schalter', '.seg2', (e, c) => erst(!kapsel(e, c) && 'keine Kapsel', c.backgroundColor !== F.surface && 'Fläche ' + c.backgroundColor, c.boxShadow !== 'none' && 'Bahn mit Kante'));
   pruef('Runder Knopf', '.x,.add,.lx-m', (e, c) => erst(!kapsel(e, c) && 'nicht rund', c.boxShadow !== K.ring && 'ohne Glas-Ring'));
