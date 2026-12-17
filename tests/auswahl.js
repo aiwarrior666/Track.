@@ -38,7 +38,7 @@ lauf(async () => {
       const lage = await p.evaluate(() => { const t = document.querySelector('#l-tabs'), r = t.getBoundingClientRect(), k = [...t.querySelectorAll('.lx-tab')].map(e => e.getBoundingClientRect());
         return { oben: k.map(b => Math.round((b.top - r.top) * 100) / 100).join(','), hoch: k.map(b => b.height).join(','), zeile: r.height, doc: document.documentElement.scrollWidth - innerWidth,
           vor: Math.round((r.top - t.previousElementSibling.getBoundingClientRect().bottom) * 100) / 100 }; });
-      P.ok('Reiter liegen wie vorher: 44 hoch, 14 unter dem Kopf, 1 Punkt Luft in der Zeile für das äußere Pixel', /^(1,)+1$/.test(lage.oben) && /^(44,)+44$/.test(lage.hoch) && lage.zeile === 46 && lage.doc === 0 && lage.vor === 13, JSON.stringify(lage));
+      P.ok('Reiter liegen wie vorher: 44 hoch, 16 unter dem Kopf (seit 17.12., Leiter aus DESIGN.md; vorher 14), 1 Punkt Luft in der Zeile für das äußere Pixel', /^(1,)+1$/.test(lage.oben) && /^(44,)+44$/.test(lage.hoch) && lage.zeile === 46 && lage.doc === 0 && lage.vor === 15, JSON.stringify(lage));
       // wechseln: der neue Reiter trägt die Linie, der alte hat wieder seine Fläche
       await p.click('#l-tabs .lx-tab:nth-child(1)'); await p.waitForTimeout(300);
       const pr2 = await profil(o, hp, SEL, s), alt = await p.evaluate(() => { const e = document.querySelectorAll('#l-tabs .lx-tab')[1]; return getComputedStyle(e).backgroundColor + ' ' + getComputedStyle(e, '::before').content; });

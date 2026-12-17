@@ -8,7 +8,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - `BEREICHE.md`, Abschnitt je Fall:
   - vor Arbeit an einem Bereich (Heute, Planer, Gewicht, Finanzen, Gym, Cardio, Termine, Einstellungen): „Bereiche“, „Entscheidungen je Bereich“, „Langfassungen aus CLAUDE.md“ und „Vorlieben mit Herleitung“ (dort auch, was ausgebaut ist und nicht wieder vorgeschlagen wird);
   - vor einer neuen Ansicht, Liste oder Klappzeile: „Bausteine und Klappzeilen“;
-  - vor jeder Änderung am Aussehen: `DESIGN.md` (feste Regeln je Art von Teil, sein Wort 17.12.; geprüft von `tests/design.js`), Herleitung in „Design im Einzelnen“;
+  - vor jeder Änderung am Aussehen: `DESIGN.md` (feste Regeln, sein Wort 17.12.; geprüft von `tests/design.js`), Herleitung in „Design im Einzelnen“;
   - vor jeder Änderung an gespeicherten Daten, Sicherung oder Einlesen: „Datenmodell“;
   - vor dem Schreiben eines Tests: „Testen“;
   - vor Arbeit an Blättern, Feldern oder Tastatur: „iPhone-Besonderheiten“;
@@ -36,7 +36,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - Blätter nur über `openDlg()` öffnen und `closeDlg()` schließen; das oberste offene Blatt ist `dialog[open]:not(.zu)`. Fokus ins erste Feld sofort mit `fokus(feld)`, nie nach `setTimeout` (sonst öffnet das iPhone keine Tastatur). Eingabefelder 16 px Schrift. Zahlen in langen Blättern über `openZ()`.
 - Seiten anpassen (v257): Jedes Kind einer Seite wird nach dem Zeichnen von selbst ein verschiebbarer Block (`layAn`, Schlüssel aus der Form, gespeichert in `E.lay`); was immer sichtbar bleiben muss, in `LAY_FEST`. Einzelheiten: `BEREICHE.md`, Gesundheit v257 und „Datenmodell“.
 - Klappzeilen nur über `foldHTML()` mit neuem, eindeutigem Schlüssel; „Hinzufügen“ über `secAct` oder `actRow`. Neue Wahl in den Einstellungen: auf die passende Unterseite, Zustand in `E` (`normE`).
-- Farben nur über CSS-Variablen (hell `:root`, dunkel im Block `prefers-color-scheme:dark`; `::backdrop` mit festen Werten). Neue Flächen nehmen `var(--rand)` oder `var(--rand-s)` und `--surface`/`--fill`, keine eigenen Schatten. Größen in den bestehenden CSS-Blöcken ändern. Eine Klasse mit eigenem `display` braucht `.klasse[hidden]{display:none}`.
+- Farben nur über CSS-Variablen (hell `:root`, dunkel im Block `prefers-color-scheme:dark`; `::backdrop` mit festen Werten). Neue Flächen nehmen `var(--rand)` oder `var(--rand-s)` und `--surface`/`--fill`, keine eigenen Schatten. Größen nur über die Grundwerte in `:root` (seit 17.12., `DESIGN.md`): Schrift `var(--t-…)`, Rundung `var(--r-…)`, `gap` nur 4·8·12·16·24, gedrückt/gesperrt über `--gedrueckt`, `--gesperrt`, `--nach…`; `tests/design.js` wird sonst rot. Eine Klasse mit eigenem `display` braucht `.klasse[hidden]{display:none}`.
 - Prozent aus Cent rechnen. Zahlen deutsch über `eur()`, `eur0()`, `kg()`, `kgn()`, `signed()`.
 - Zahlen aus Feldern nur über `dec()` (prüft die ganze Eingabe), `parseEur()` und im Gym `satzKg()`; ein Fehler wird gemeldet, nichts still gestrichen. Kurven: Die Linie endet im Punkt (`gEnd()`), `G_RAND` vor dem Rand; nur die Fläche (`gFlaeche()`) reicht bis zur Kante.
 - Wortwahl in der Oberfläche: „Gym“, „Finanzen“, „Planer“, „Einheit“ (ein Plan im Code, `K.plans[id]`, heißt „Einheit“ des Plans). Ihm gegenüber: „App“ für den Inhalt, „neue Installation“ für eine neue IPA.

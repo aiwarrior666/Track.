@@ -9,7 +9,7 @@ Das System baut von unten nach oben. Jede Stufe benutzt nur, was die Stufe darun
 - Ein Wert steht an genau einer Stelle (eine Variable). Wer ihn ändert, ändert ihn überall.
 - Jedes Teil gehört zu genau einer Art. Ein neues Teil nimmt eine bestehende Art (Abschnitt 9 führt in fünf Fragen hin). Passt keine: erst ihn fragen, dann die Art hier ergänzen, dann bauen.
 - Diese Datei ist das Soll. Was die App davon noch nicht erfüllt, steht in Abschnitt 11, sonst nirgends.
-- Stand: Fassung 2 (17.12.), von ihm noch nicht abgenommen. Gemessen am Bestand, nicht geschätzt (`tests/werkzeug/design-*.js`). Herleitung und Zitate: `BEREICHE.md`, „Design im Einzelnen“. Bilanz. trägt dasselbe System.
+- Stand: Fassung 2 (17.12.), von ihm abgenommen und in der App angewendet (sein Wort 17.12. abends: „sieht gut aus. Alle Regeln festhalten und anwenden“). Gemessen am Bestand, nicht geschätzt (`tests/werkzeug/design-*.js`). Herleitung und Zitate: `BEREICHE.md`, „Design im Einzelnen“. Bilanz. trägt dasselbe System.
 
 ## 1. Leitsätze
 1. **Ein System.** Gleiches sieht überall gleich aus. Eine Ausnahme braucht einen Grund, und der steht hier.
@@ -23,8 +23,9 @@ Das System baut von unten nach oben. Jede Stufe benutzt nur, was die Stufe darun
 Sieben Leitern. Alles Weitere setzt sich nur aus ihnen zusammen.
 
 ### 2.1 Maß (eine Einheit: 4)
-- Leiter: **4 · 8 · 12 · 16 · 24**. Andere Abstände gibt es nicht.
-- 4 zwischen Dingen, die zusammengehören (Zahl und Einheit) · 8 zwischen Teilen einer Gruppe (Chips, Kacheln) · 12 zwischen Blöcken einer Seite und innen in der Karte · 16 Seitenrand · 24 vor einem neuen Abschnitt und Inhalt im Blatt.
+- Leiter: **4 · 8 · 12 · 16 · 24**. Sie gilt für alles zwischen Teilen: Abstand in einer Gruppe (`gap`), Luft zwischen Blöcken, Seitenrand, Innenabstand von Flächen.
+- 4 zwischen Dingen, die zusammengehören (Zeichen und Wort, Zahl und Einheit) · 8 zwischen Teilen einer Gruppe (Chips, Kacheln, Zeichen und Text in einer Zeile) · 12 zwischen Blöcken einer Seite und innen in der Karte · 16 Seitenrand, zwischen Blöcken im Blatt und innen in der Heute-Karte · 24 vor einem neuen Abschnitt und um einen Graphen ohne Rand.
+- Feinmaß 1 bis 3 nur innerhalb eines Teils (zwei Zeilen in einer Kachel, Striche einer Leiste). Innen in einem Bedienteil gibt es kein eigenes Maß: Es ergibt sich aus seiner Höhe. Innen in Karte und Kachel darf oben und unten 1 abweichen, wo die Schrift optisch ausgeglichen wird.
 - Tippfläche mindestens **44 × 44**, gemessen. Sieht ein Teil kleiner aus, wächst die unsichtbare Fläche.
 - Höhen: Zeile 44, mit zweiter Zeile 52 · Knopf 44 · Feld 44 · Chip und Schalter 32 · runder Knopf 32 · Leiste 58.
 
@@ -37,6 +38,7 @@ Sieben Leitern. Alles Weitere setzt sich nur aus ihnen zusammen.
 - Drei Schriften, jede mit einer Aufgabe: **Titel** (Outfit 700) für Titel, Abschnitte, Reiter und die eine große Zahl · **Zahl** (Track Mono) für jede Zahl in Karten, Listen, Kacheln, Feldern · **Text** (System) für alles andere. Wörter als Einheit stehen in Text.
 - Leiter zum Lesen: **10** nur wo Platz zwingt · **11** Etikett (Achse, Wochentag, Leiste) · **12** Nebentext · **13** kleines Bedienteil und kleine Zahl (Chip, Schalter, Aktion als Schrift) · **14** Text und Listen · **15** Wert in einer Zeile und Knopf · **16** Eingabe und Abschnittstitel · **17** Reiter und Zahl im Satz.
 - Leiter zum Zeigen: **20** Titel im Blatt · **24** mittlere Zahl · **30** Titel der Seite und Zahl in der Karte · **46** die große Zahl der Seite.
+- Im Code heißen die Stufen nach ihrer Aufgabe: `--t-mini` 10 · `--t-etikett` 11 · `--t-neben` 12 · `--t-klein` 13 · `--t-text` 14 · `--t-wert` 15 · `--t-feld` 16 · `--t-reiter` 17 · `--t-blatt` 20 · `--t-mittel` 24 · `--t-titel` 30 · `--t-gross` 46. Rundung: `--r-blatt` 32 · `--r-karte` 24 · `--r-teil` 16 · `--r-klein` 10.
 - Gewicht: 400 Text und Zahl · 500 Bedienteil · 600 Gewähltes, Knopf, Wert mit Gewicht · 700 nur Titelschrift.
 - Eingaben nie kleiner als 16 (sonst zoomt das iPhone).
 - Fließend nur, wo eine Zahl an Breite oder Höhe ihres Rahmens hängt (große Zahl der Seite, Zahl in der Heute-Karte): Ihr größter Wert ist eine Stufe; kleiner wird sie nur, wenn der Platz fehlt.
@@ -68,13 +70,13 @@ Nur über Variablen, je hell, dunkel und Nachtblau.
 ## 3. Bausteine (das Kleinste)
 - **Text**: Größe und Farbe aus den Leitern, je nach Aufgabe. Nie fett in der Textschrift über 600.
 - **Zahl**: Zahlenschrift, Ziffern gleich breit, deutsch geschrieben (`kg()`, `eur()`), Einheit mit 4 Abstand in Text.
-- **Zeichen** (Symbol): Linie statt Fläche, Strich am Bildschirm rund 2 px, runde Enden, Farbe wie die Schrift daneben. Größen 16, 20, 24.
+- **Zeichen** (Symbol): Linie statt Fläche, Strich am Bildschirm **1,7 px** (1,5 bis 1,9 gilt als gleich; gemessen mit `tests/werkzeug/design-zeichen.js`), runde Enden, Farbe wie die Schrift daneben. Drei Größen nach Aufgabe: klein 11 bis 14 (Pfeil in der Zeile, Schließen) · mittel 15 bis 18 (im Knopf, Zahnrad, Griff) · groß 20 (Leiste). Nur das gewählte Zeichen der Leiste ist gefüllt oder kräftiger.
 - **Punkt**: Kreis 6 bis 8 in Kennfarbe oder Bedeutungsfarbe. Sagt „gehört zu“ oder „Zustand“.
 - **Etikett und Wert**: Etikett klein und leise (11 oder 12, `--muted`), Wert darunter oder rechts (15 Zahl, `--ink`).
 - **Veränderung**: Vorzeichen und Zahl, grün oder rot. Das Einzige in einer Liste, das Farbe trägt.
 
 ## 4. Bedienteile
-- **Hauptknopf** `.primary`: Kapsel 44, Hausfarbe voll, Schrift weiß 15/600. Einer je Ansicht oder Blatt; im Blatt unten im Fuß.
+- **Hauptknopf** `.primary`: Kapsel 44, Hausfarbe voll als Verlauf, helle Kante innen, kein Schein nach außen, Schrift weiß 15/600. Einer je Ansicht oder Blatt; im Blatt unten im Fuß.
 - **Nebenknopf** `.ghost`: Kapsel 44, Fläche Stufe 2, Kante, Schrift 14/500. Löschend: dieselbe Kapsel mit roter Schrift, unter dem Hauptknopf. Steht er direkt neben einem Hauptknopf, trägt er dessen Schrift (15/600).
 - **Runder Knopf** `.x`, `.add`, `#gear`, `.lx-m`: Kreis 32, Glas-Ring ohne Fläche. Nur am Rand einer Seite oder im Kopf eines Blatts.
 - **Aktion als Schrift** `.sec-a`: keine Fläche, Schrift `--at` 13/600; löschend rot. Für die eine Aktion neben einer Überschrift und in Menüs.
@@ -114,8 +116,8 @@ Glas gibt es nur in drei Fällen: was **schwebt** (Leiste, Hinweis, Menü, Balke
 
 ## 8. Zustände (für jedes Teil gleich)
 - **Gewählt**: Glas-Ring, Schrift `--ink` und 600. Nie Fläche, nie Farbe.
-- **Gedrückt**: Zeile bekommt Stufe 2 · Teil mit Fläche gibt nach (98 %) · Schrift oder Zeichen ohne Fläche 50 % Deckkraft.
-- **Gesperrt**: 40 % Deckkraft.
+- **Gedrückt**: Zeile bekommt Stufe 2 · Teil mit Fläche gibt nach, je kleiner, desto mehr, damit es immer rund 3 px sind (Karte 98 % `--nach-gross`, Knopf und Chip 97 % `--nach`, runder Knopf 94 % `--nach-klein`, Zeichen 86 % `--nach-zeichen`) · Schrift, Zeichen ohne Fläche und Termin im Raster 50 % Deckkraft (`--gedrueckt`).
+- **Gesperrt**: 40 % Deckkraft (`--gesperrt`). Ist das Gesperrte eingeschaltet (der letzte Bereich, das letzte Gerät): 60 % (`--gesperrt-an`), es muss als „an“ lesbar bleiben.
 - **Fokus** (Tastatur): Umriss 2 px in `--at`.
 - **Fehler**: ein Satz in Rot unter dem Feld; nichts wird still gestrichen.
 - **Leer**: siehe Gruppen. **Lädt**: der alte Wert bleibt stehen, bis der neue da ist; keine Platzhalter, die springen.
@@ -133,25 +135,28 @@ Danach: Maße, Rundung, Schrift und Farbe aus den Leitern nehmen, nie einen eige
 - Eine Regel ändert sich nur mit seinem Wort. Aussehen immer als Bild: links „Heute“ oder „Vorher“, daneben die Varianten.
 - Reihenfolge: hier ändern → den Grundwert an seiner einen Stelle ändern → `tests/design.js` nachziehen → jede Seite vorher und nachher ansehen (`tests/werkzeug/vorher-nachher.js`).
 - Jede Änderung bekommt eine Zeile im Protokoll unten: Datum, was, warum. Was abgelöst wurde, geht mit Herleitung nach `BEREICHE.md`.
-- Protokoll: 17.12. Fassung 1 (Bestand als Regeln) · 17.12. Fassung 2 (Aufbau von Grund auf; Leitern für Maß, Rundung und Schrift in ganzen Zahlen; Chip-Regel „eine Stufe über dem Grund“; Hausfarbe; Zeichen).
+- Protokoll: 17.12. Fassung 1 (Bestand als Regeln) · 17.12. Fassung 2 (Aufbau von Grund auf; Leitern für Maß, Rundung und Schrift in ganzen Zahlen; Chip-Regel „eine Stufe über dem Grund“; Hausfarbe; Zeichen) · 17.12. abends, sein Ja („alle Regeln festhalten und anwenden“): in der App angewendet; dabei genauer gefasst, wofür die Maß-Leiter gilt, Zeichen 1,7 px statt „rund 2“ (so ist der Bestand), gedrückt in vier Größen, gesperrt und eingeschaltet 60 %; Hauptknopf ohne Schein nach außen.
 
-## 11. Was die App noch nicht erfüllt (Stand 17.12., gemessen)
-Mit Grund, bleibt:
+## 11. Ausnahmen und Offenes (Stand 17.12. abends, gemessen)
+Seit dem 17.12. erfüllt die App die Regeln; die Grundwerte stehen als Variablen in `:root` (`--t-…` Schrift, `--r-…` Rundung, `--gedrueckt`, `--gesperrt`, `--nach…`), jede Größe nur dort.
+
+Ausnahmen mit Grund, bleiben:
 - Unschärfe der Menüs mit `saturate(1.2)`, Leiste und Hinweis 1.8: Im Menü schlug sonst Grün durch.
 - Aktion in der Überschrift ist nur nach oben 44 hoch: Darunter beginnt die Karte.
-- „Training verwerfen“ ist rote Schrift ohne Fläche: soll leise sein.
-- Große Zahl 40 statt 46 bei 320 px Breite; die Zahl in den Karten auf Heute wächst mit der Höhe der Karte.
+- „Training verwerfen“ ist rote Schrift ohne Fläche: soll leise sein. Nebenknopf neben dem Hauptknopf (`.duo`) trägt Gewicht 600: beide gleich laut.
+- Große Zahl 40 statt 46 bei 320 px Breite; die Zahl in den Karten auf Heute wächst mit der Höhe der Karte (größter Wert ist eine Stufe).
+- Rundung 22 an Feld mit mehreren Zeilen und an der Leiste „Anpassen“; 13 und 14 sind die halbe Höhe der beiden Schieber (Kapsel).
+- Die Reiter im laufenden Training haben 1 px mehr Kasten: Sonst schneidet die rollende Zeile das äußere Pixel des Rings ab.
 
-Noch offen (ändert das Aussehen leicht; Vorher/Nachher gezeigt am 17.12., wartet auf sein Wort; Vorlage: `tests/werkzeug/regeln-anwenden.py`):
-- **Schrift**: Die App hat 26 Größen (unter anderem 10,5 · 11,5 · 12,5 · 13,5 · 14,5 · 18 · 19 · 22 · 25 · 28 · 34 · 52), keine läuft über eine Variable. Soll: die zwölf Stufen als Variablen `--t-…`.
-- **Rundung**: 14 an Kästchen und Wochentag, 12 und 9 an einzelnen Teilen. Soll: 16 und 10.
-- **Abstände** außerhalb der Leiter: 13, 18, 20, 22, 26, 28, 30 (Gesundheit → Gewicht, Blatt Notiz, Fortschritt).
-- **Gedrückt** mit 50, 55, 60 und 70 %, **gesperrt** mit 28 bis 68 %.
-- **Zeichen**: Strichstärken von 1,1 bis 2,6 im Code; am Bildschirm noch nicht gemessen.
+Offen:
+- Innenabstände und Ränder (`padding`, `margin`) innerhalb von Bedienteilen stehen noch als feste Zahlen im Code (häufig 6, 10, 14); geprüft sind `gap`, die Luft zwischen Blöcken und die Tippflächen.
+- Die Zeichen haben verschiedene Zeichenflächen (`viewBox` 12 bis 24); einheitlich wäre eine Fläche je Größe.
+- „Größerer Text“ von iOS wirkt nicht (Größen in px): vor einem App Store ansehen.
+- Display-P3 für Kennfarben und Graphen: nur am iPhone zu beurteilen, als Tafel vorschlagen.
 
 Behoben am 17.12.: Plus und Minus an der Pause im Menü der Übung waren 40 breit zu tippen, jetzt 44.
 
 ## 12. Prüfung
-- `node tests/design.js` misst an 19 Seiten und Blättern (390 px dunkel, 320 px hell): Schriftstufen, Rundungen, Milchglas nur an Schwebendem, Tippflächen und je Art von Teil seine Regel. Bis das Angleichen gebaut ist, kennt die Reihe die offenen Punkte aus Abschnitt 11 als Listen (`…_ALT`); alles Neue außerhalb der Regeln fällt auf. `STRENG=1` misst das Soll ohne diese Listen.
+- `node tests/design.js` misst an 19 Seiten und Blättern (390 px dunkel, 320 px hell): Schriftstufen, Rundungen, Milchglas nur an Schwebendem, Tippflächen, Luft zwischen Blöcken und je Art von Teil seine Regel. Dazu im Code: keine feste Schriftgröße und keine feste Rundung außerhalb von `:root`, `gap` nur von der Leiter, gedrückt und gesperrt nur über die Variablen. Alles Neue außerhalb der Regeln fällt auf.
 - Gegenprobe: Eine absichtlich verdorbene Kopie (`ALT=<ordner>`) muss rot werden.
 - Den Ring und das Glas im Einzelnen messen `tests/glas.js` und `tests/auswahl.js`. Werkzeuge: `tests/werkzeug/LIESMICH.md`.

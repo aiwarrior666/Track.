@@ -230,6 +230,7 @@ lauf(async () => {
   P.ok('Laufen und Finanzen aus, Arbeit und Uni an: gespeichert (E.wid)', (await gespeichert(q5)).E.wid.join() === 'gym,gewicht,arbeit,uni', JSON.stringify((await gespeichert(q5)).E.wid));
   P.ok('Stand: Gym, Gewicht, Arbeit 100 € / 4 Std im November, Uni 1,5 Punkte / 1 von 18 Terminen', (await wstand()) === 'Gym, Gewicht, Arbeit 100 € / 4 Std im November, Uni 1,5 Punkte / 1 von 18 Terminen', await wstand());
   const wor = () => q5.evaluate(() => [...document.querySelectorAll('#es-wor .prow')].map(x => x.textContent.trim()).join(' '));
+  await q5.evaluate(() => document.querySelector('#es-wor').scrollIntoView({ block: 'center' }));   // seit den Abständen auf der Leiter (17.12.) liegt die letzte Zeile sonst knapp unter dem Rand
   const wz = await q5.evaluate(() => { const r = [...document.querySelectorAll('#es-wor .prow')].map(x => x.getBoundingClientRect()), q = document.querySelectorAll('#es-wor .griff')[3].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });
   await q5.mouse.move(wz.x, wz.y); await q5.mouse.down(); await q5.mouse.move(wz.x, wz.y - wz.d * 3.3, { steps: 10 }); await q5.mouse.up(); await q5.waitForTimeout(80);
   P.ok('Uni nach oben gezogen: Reihenfolge und Stand', (await wor()) === 'Uni Gym Gewicht Arbeit' && (await wstand()).startsWith('Uni 1,5 Punkte'), (await wor()) + ' | ' + await wstand());
