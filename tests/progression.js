@@ -276,6 +276,11 @@ lauf(async () => {
     const w = await warum(); P.ok('… Warum: „Erholung n %: Gewicht gehalten“', /^Erholung \d+ %: Gewicht gehalten$/.test(w), w); }
   { const g = await server(); P.ok('… Server: naechstes_mal ohne Tagesform (der nächste Tag kann ein anderer sein), Feld tagesform: true', /^62,5×/.test(nmal(g)['Bankdrücken']) && g.tagesform === true, nmal(g)['Bankdrücken'] + ' ' + g.tagesform); }
   await zu();
+  /* Deckel 16 auch mit Tagesform (18.12., Prüfer): letztes Mal 60 × 16, 14, 12, Erholung niedrig → Gewicht bleibt, Satz 1 aber nicht 17 (über seinem „nie mehr als 16 im ersten“), sondern 16 */
+  { const d = form(true, true); d.K.log[tag(3)].b = [[60, 16], [60, 14], [60, 12]]; await neu(d, { skript: huelle }); }
+  await starte('Drücken');
+  { const s = await saetze(); P.ok('Tagesform an, niedrig, letztes Mal 60 × 16: Satz 1 bleibt 60 × 16, nicht 17', /^60×16 /.test(s.b) && /^tf:/.test(s['b:g']), s.b + ' / ' + s['b:g']); }
+  await zu();
   await neu(form(false, true));
   await starte('Drücken');
   { const s = await saetze(); P.ok('Tagesform an, Erholung normal: 62,5 kg wie sonst', /^62,5×/.test(s.b) && s['b:g'] === 'oben oben oben', s.b + ' / ' + s['b:g']); }

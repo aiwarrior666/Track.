@@ -332,6 +332,7 @@ lauf(async () => {
   P.ok('Datei mit den Plänen: Hinweis auf die Datei „Workouts“, nichts eingelesen', (await text(e.page, '#bk-msg')).includes('„Workouts“') && !Object.keys(((await gespeichert(e.page)).K || {}).log || {}).length, await text(e.page, '#bk-msg'));
   await wahl('Workouts.csv', csv); await e.page.waitForTimeout(300);
   const aus = (await gespeichert(e.page)).K, an = Object.values(aus.ex).map(x => x.n + (x.z ? ' z' + x.z : '')).sort().join(' | '), dips = Object.keys(aus.ex).find(i => aus.ex[i].n === 'Dips');
+  P.ok('Übernahme aus Alpha Progression auf einem leeren Gerät: drAlt 2000-01-01, ihre Einheiten kennen die alte 4.-Satz-Regel nicht (18.12., Prüfer)', aus.drAlt === '2000-01-01', String(aus.drAlt));
   P.ok('Übernahme: Meldung nennt Einheiten und Pläne', (await text(e.page, '#bk-msg')) === '2 Einheiten aus Alpha Progression übernommen, dazu die Pläne Torso A, Torso B. Du findest alles unter Training → Gym.', await text(e.page, '#bk-msg'));
   P.ok('Übernahme: Übungen mit Namen wie selbst eingetippt und Ziel, ohne Sauna und Laufen; Dips mit Körpergewicht, die Einheit trägt ihren Namen', an === 'Curls Kurzhanteln | Curls Langhantel | Dips z8' && aus.ex[dips].bw === 1 && aus.meta['2026-02-20'].n === 'Alt', an + ' · ' + JSON.stringify(aus.meta['2026-02-20']));
   P.ok('Übernahme: ein Tag, eine Einheit mit 90 min; Zusatzgewicht und Satz ohne Gewicht; 24 Std. zählt nicht', Object.keys(aus.log).sort().join() === '2026-02-20,2026-03-02' && aus.meta['2026-03-02'].dur === 5400 && JSON.stringify(aus.log['2026-03-02'][dips]) === '[[15,9],[0,7]]' && aus.meta['2026-02-20'].dur === 0, JSON.stringify(aus.meta));
@@ -1187,10 +1188,15 @@ lauf(async () => {
   await gt.browser.close();
   const ge = await oeffnen({ uhr: new Date(2026, 10, 27, 12) }); await bereich(ge.page, 'heute');
   await ge.page.setInputFiles('#bk-file', datei(KQ)); await ge.page.waitForTimeout(300);
-  P.ok('leeres Gerät, alte Sicherung ohne drAlt: Tag des Einlesens (2026-11-27), ihre Einheiten zählen wie bisher', ((await gespeichert(ge.page)).K || {}).drAlt === '2026-11-27');
+  /* geändert 18.12. (Prüfer): nicht mehr der Tag des Einlesens, sondern der Tag nach der letzten Einheit der Sicherung (24.11. → 25.11.); ein leeres Gerät hat sonst 2000-01-01 */
+  P.ok('leeres Gerät, alte Sicherung ohne drAlt: Tag nach ihrer letzten Einheit (2026-11-25), ihre Einheiten zählen wie bisher', ((await gespeichert(ge.page)).K || {}).drAlt === '2026-11-25', String(((await gespeichert(ge.page)).K || {}).drAlt));
   await bereich(ge.page, 'training'); await ge.page.click('#v-training .subtabs [data-v="kraft"]'); await ge.page.waitForTimeout(150);
   const ve = await text(ge.page, '#v-training .figs'); P.ok('… und dort kein Minus (4. Satz bleibt Drop)', !ve.includes('−'), ve);
   await ge.browser.close();
+  /* Gerät mit Übungen, aber ohne eine einzige Einheit: nichts zu bewahren → 2000-01-01, die neue Regel gilt für alles (Prüfer 18.12.) */
+  const gl = await oeffnen({ uhr: new Date(2026, 10, 27, 12), daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { a: { n: 'Zug' } }, log: {}, plans: {}, meta: {}, live: null } } });
+  P.ok('ohne Einheit: drAlt 2000-01-01 gespeichert', (await gespeichert(gl.page)).K.drAlt === '2000-01-01', String((await gespeichert(gl.page)).K.drAlt));
+  await gl.browser.close();
   }
   /* Nur gemeinsame Sätze (18.12., sein „ja“ zu Frage 2): Das Prozent an der Einheit vergleicht nur Sätze, die es beide Male gibt. Von Hand (Epley 80 × (1 + Wdh/30)): 12 → 112, 10 → 106,67,
      8 → 101,33, 13 → 114,67. a) 80 × 12, 10 → 80 × 12, 10, 8: bis dahin (112 + 106,67 + 101,33) / 3 = 106,67 gegen 109,33 → „−2,4 %“, jetzt gleich (kein Prozent an der Karte).
@@ -1201,6 +1207,11 @@ lauf(async () => {
     await bereich(g.page, 'training'); await g.page.click('#v-training .subtabs [data-v="kraft"]'); await g.page.click('#v-training h2.sec [data-k="ordnen"]'); await g.page.click('#osheet [data-o="uebungen"]').catch(() => 0); await g.page.click('#osheet [data-k="ex"]:has-text("Zug")'); await g.page.waitForTimeout(250);
     const pz = await g.page.$eval('#x-recap .lastx .note', n => { const b = n.querySelector('b'); return b ? b.textContent : ''; });
     P.ok('nur gemeinsame Sätze: ' + name, pz === soll, JSON.stringify(pz));
+    /* dasselbe in der Liste der Einheiten (Gesamt, einBilanz; Prüfer 18.12.: dort stand bis dahin weiter „−2,4 %“) */
+    await g.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await g.page.waitForTimeout(150);
+    await g.page.click('#v-training h2.sec [data-k="ordnen"]'); await g.page.click('#osheet [data-o="einheiten"]').catch(() => 0); await g.page.waitForTimeout(200);
+    const zeile = await g.page.$eval('#osheet .ein[data-d="2026-11-24"]', b => b.textContent);
+    P.ok('… und in der Liste der Einheiten (Gesamt) ebenso: ' + (soll || '0,0 % wie bei gleichen Einheiten'), zeile.includes(soll || '0,0 %') && !zeile.includes('−2,4'), zeile);
     await g.browser.close();
   }
   { const KG = { ex: { a: { n: 'Zug' } }, log: { '2026-11-20': { a: [[80, 12], [80, 10], [80, 8]] }, '2026-11-24': { a: [[80, 12], [80, 10]] } }, plans: {}, meta: {}, live: null };

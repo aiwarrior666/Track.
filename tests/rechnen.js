@@ -429,6 +429,9 @@ lauf(async () => {
     P.ok('Gegenfall im Training: 2,5 × 15 (unter dem Deckel) → kein Sprung auf 5 kg', /^2,5×15 2,5×\d+ 2,5×\d+$/.test(g1.e), g1.e + ' ' + g1['e:g']);
     await abbrechen(); await neu(d); await starte('Deckel'); await zahlWahl(p, '#l-r', '16'); await hak(); const g2 = await saetze();
     P.ok('im Training 2,5 × 16 (Deckel): Satz 2 und 3 mit 5 kg × 6', g2.e === '2,5×16 5×6 5×6' && /mehr Gewicht/.test(g2['e:g']), g2.e + ' ' + g2['e:g']);
+    /* Satz 2 wie empfohlen 5 × 6 geschafft: Satz 3 bleibt 5 × 6 (Prüfer 18.12.: bis dahin nahm „weniger Gewicht, zurück in 8–12“ den Schritt gleich zurück, weil 6 unter 8 liegt) */
+    await zahlWahl(p, '#l-r', '6'); await hak(); const g3 = await saetze();
+    P.ok('… Satz 2 wie empfohlen 5 × 6: Satz 3 bleibt 5 × 6, kein Zurück auf 2,5', g3.e === '2,5×16 5×6 5×6' && !/weniger Gewicht/.test(g3['e:g']), g3.e + ' ' + g3['e:g']);
     await abbrechen(); }
 
   /* c) Runde: Eine Einheit an einem Tag vor ihrem seit (nachgetragen oder verschoben) zählt, und die Runde davor gilt nicht zu früh als voll.

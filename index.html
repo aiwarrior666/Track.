@@ -5987,7 +5987,7 @@ function vorgabe(sets, von, bis, step, kb, davor, abfall, kurve, halten, bw) {
     const mit = (nw, grund, frei, boden) => block.forEach((q, k) => out.push([nw, kb ? clamp(von - (f[1] - q[1]), 1, bis) : clamp(Math.max(neu(q, nw), boden ? boden - k : 0), k || frei ? 1 : von, bis), grund]));
     const bleibt = (ziel, grund) => block.forEach((q, k) => out.push([w, k ? clamp(ziel - k * abfall, q[1], q[1] + 1) : ziel, grund]));
     if (!w && !kb && !bw) block.forEach(q => out.push([0, q[1] + 1, 'wdh']));
-    else if (wdhEff(f) >= bis && halten) bleibt(f[1] + 1, halten);
+    else if (wdhEff(f) >= bis && halten) bleibt(Math.min(f[1] + 1, Math.max(f[1], deckel(bis))), halten);   // 18.12. (Prüfer): auch mit Tagesform nicht über den Deckel
     else if (wdhEff(f) >= bis && !kb && neu(f, mehr) < von - GROSS) { if (wdhEff(f) >= deckel(bis)) mit(mehr, 'oben', true, von - GROSS); else bleibt(Math.max(f[1] + 1, wdhEff(f)), 'gross'); }   // 18.12.: Deckel bei 16 mit Boden (G1b bis dahin: ab acht drüber und nur, wenn wenigstens 3 Wdh gingen)
     else if (wdhEff(f) >= bis) mit(mehr, 'oben');
     else if (unter(f) && alt && alt[0] === w && unter(alt) && (weniger > 0 || (kb || bw) && weniger >= 0)) mit(weniger, 'runter');
@@ -6012,7 +6012,7 @@ function pauseSaetze(sets, tage, von, step, bw) {   // bw (G1): Körpergewicht, 
   const f = tage >= 28 ? 0.8 : 0.9, r2 = x => Math.round(x * 100) / 100; bw = bw > 0 ? bw : 0;
   return sets.map(q => {
     const w = q[0], n = q[1], g = w + bw, ab = g * (1 - f), k = g > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
-    if (g > 0 && (bw ? nw >= 0 : nw > 0) && k * step <= 2 * ab + 1e-9) return [nw, tage >= 28 ? (bw && !nw ? Math.max(von, Math.floor(n * f + 1e-9)) : von) : n, 'pause:' + tage];   // 18.12. (Frage 5): landet es genau bei 0 kg, nie weniger als ganz ohne Zusatzgewicht (+20 × 20 → × 16 statt × 8)
+    if (g > 0 && (bw ? nw >= 0 : nw > 0) && k * step <= 2 * ab + 1e-9) return [nw, tage >= 28 ? (bw ? Math.max(von, Math.floor(n * f + 1e-9)) : von) : n, 'pause:' + tage];   // 18.12. (Frage 5): mit eigenem Körper nie weniger als ganz ohne Zusatzgewicht (+20 × 20 → × 16 statt × 8; Prüfer: auch mit Rest-Zusatzgewicht, +25 × 16 bei 80 kg → +2,5 × 12 statt × 8)
     /* G1b: Das Zusatzgewicht reicht für die 10 bzw. 20 % nicht (Dips +15 bei 82 kg, 28 Tage: 19,4 kg): ohne Zusatzgewicht, der Rest über die Wiederholungen
        (bis dahin blieb das Gewicht stehen, und nach 30 Tagen begann er schwerer als nach 20) */
     /* G7 (Abschluss-Prüfer): Wdh zwischen den beiden Enden, je nachdem, wie viel von den 10 bzw. 20 % das Zusatzgewicht schon bringt (t): ohne Zusatzgewicht n × f (Zeile darunter),
@@ -6167,10 +6167,16 @@ const maxText = v => v ? rmL() + ' max ' + rmText(v) + ' kg · ' : '';
 /* Nur gemeinsame Sätze (18.12., sein „ja“ zu Frage 2): verglichen wird Satz für Satz mit gleicher Nummer, die es in beiden Einheiten gibt, ohne den Dropsatz der einen oder anderen.
    Ein Satz mehr oder weniger als letztes Mal ändert das Prozent nicht mehr (80 × 12, 10 → 80 × 12, 10, 8 zeigte „−2,4 %“, jetzt „gleich“). Werte über die Zeit (Kraft, Tempo, Kurve) bleiben beim Schnitt aller Sätze. */
 const gemein = (x, y) => { const n = Math.min(x.sets.length, y.sets.length); return { sets: x.sets.slice(0, n).map((q, j) => j === x.di || j === y.di ? [0, 0] : q), bw: x.bw, di: -1 }; };
+/* Verhältnis zur Einheit davor (nur gemeinsame Sätze, beide mit dem Körpergewicht von a), null ohne Vergleich; einDelta zeigt es, einBilanz mittelt es für „Gesamt“ (Prüfer 18.12.:
+   „Gesamt“ und die Liste der Einheiten rechneten noch mit allen Sätzen und zeigten neben „gleich“ weiter „−2,4 %“) */
+function einAnteil(a, b) {
+  if (!b) return null;
+  const bb = a.bw === b.bw ? b : { sets: b.sets, bw: a.bw, di: b.di }, x = einWert(gemein(a, bb)), y = einWert(gemein(bb, a));
+  return x && y && x.w === y.w && y.v > 0 && x.v > 0 ? x.v / y.v - 1 : null;
+}
 function einDelta(a, b) {
   if (!b) return { t: 'Erste Einheit', c: '' };
-  const bb = a.bw === b.bw ? b : { sets: b.sets, bw: a.bw, di: b.di }, x = einWert(gemein(a, bb)), y = einWert(gemein(bb, a));
-  return x && y && x.w === y.w && y.v > 0 ? pDelta(x.v / y.v - 1) : null;
+  const r = einAnteil(a, b); return r == null ? null : pDelta(r);
 }
 /* Sätze, die besser waren als derselbe Satz beim letzten Mal dieser Übung: mehr Gewicht, oder bei gleichem Gewicht mehr Wiederholungen. n = besser, von = Sätze mit Vergleich.
    Sein Wunsch (24.11.) statt des bewegten Gewichts: „lieber Anzahl Sätze, in denen ich besser war“. */
@@ -7652,7 +7658,7 @@ function lAnpassen(it, j) {
         sonst nähme lAnpassen den Schritt gleich wieder zurück, den vorgabe() eben freigegeben hat. */
   /* G7 (Abschluss-Prüfer): nur für das Gewicht aus der Empfehlung (sj.ew) und gemessen am selben Satz vom letzten Mal, nicht am ersten
      (30 × 12, dann 50 × 9: mit 50 × 4 ging es sonst nicht mehr zurück; selbst 47,5 statt 42,5 gewählt und 5 geschafft ebenso). */
-  const lf = last && last.sets[j], ehr = lf && sj.ew === sj.w && sj.eg === 'oben' /* G7b: nur der Schritt vom Start, nicht „mehr Gewicht“ mitten im Training (dort wäre der Bezug ein ermüdeter Satz) */ && lf[0] + bw > 0 && a[0] > lf[0] ? wdhBei(rm1(lf[0] + bw, wdhEff(lf), ku), a[0] + bw, ku) : von, unten = clamp(ehr, 1, von);
+  const lf = last && last.sets[j], ehr = lf && sj.ew === sj.w && sj.eg === 'oben' /* G7b: nur der Schritt vom Start, nicht „mehr Gewicht“ mitten im Training (dort wäre der Bezug ein ermüdeter Satz) */ && lf[0] + bw > 0 && a[0] > lf[0] ? wdhBei(rm1(lf[0] + bw, wdhEff(lf), ku), a[0] + bw, ku) : von, mg = sj.ew === sj.w && String(sj.eg || '').indexOf('mehr Gewicht') === 0 && +sj.er > 0 ? +sj.er : 0 /* 18.12. (Prüfer): nach „mehr Gewicht“ mitten im Training gilt die empfohlene Zahl als Grenze; seit dem Deckel nahm der nächste Satz den Schritt sonst gleich zurück (5 × 4 geschafft → „weniger Gewicht“) */, unten = clamp(mg ? Math.min(ehr, mg) : ehr, 1, von);
   it.sets.forEach((s, k) => {
     if (k <= j || s.done) return;
     const drop = it.dr && k === it.sets.length - 1 && a[0] > 0 && (s.w === sj.w || s.w === '' || (s.w === s.ew && String(s.eg || '').indexOf('Dropsatz') === 0));
@@ -8069,7 +8075,7 @@ function einBilanz(d, merk) {
     const h = dl ? [] : ohneDl(merk ? merk.H(x.id) : kHist(x.id)).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id), d) }, vor = h[h.length - 1] || null,
       b = setsBesser(cur, vor), r = !!recOf(x.sets, h, cur.bw), dp = dl ? null : einDelta(cur, vor), ew = einWert(cur) || { v: 0, w: false };
     bes += b.n; von += b.von; if (r) rec++;
-    { const y = vor ? einWert({ sets: vor.sets, bw: cur.bw, di: vor.di }) : null; if (y && ew.v > 0 && y.w === ew.w && y.v > 0) vs.push(ew.v / y.v - 1); }   // G1: gegen letztes Mal bei gleichem Körpergewicht (wie einDelta)
+    { const a = dl ? null : einAnteil(cur, vor); if (a != null) vs.push(a); }   // G1: gegen letztes Mal bei gleichem Körpergewicht; seit 18.12. nur gemeinsame Sätze, genau wie einDelta
     return { x, cur, vor, r, dp };
   });
   return { day, m, dl, ue, bes, von, rec, saetze: day.reduce((a, x) => a + x.sets.length, 0), ges: vs.length ? kraftD(schnitt(vs)) : null };
@@ -8417,7 +8423,7 @@ function dlSaetze(sets, art, bis, step, bw) {   // bw (G1) wie in pauseSaetze: 1
   return sets.map(q => {
     if (art === 's') return [f[0], ruhig4(q), 'dl:s'];
     const w = q[0], g = w + bw, ab = g * 0.1, k = g > 0 ? Math.ceil(ab / step - 1e-9) : 0, nw = r2(w - k * step);
-    if (g > 0 && (bw ? nw >= 0 : nw > 0) && k * step <= 2 * ab + 1e-9) return [nw, bw && !nw ? Math.max(Math.min(q[1], bis), Math.min(q[1], wdhEff(q) - 4)) : Math.min(q[1], bis), 'dl:' + art];   // 18.12. (Frage 5): bei genau 0 kg nie weniger als ganz ohne
+    if (g > 0 && (bw ? nw >= 0 : nw > 0) && k * step <= 2 * ab + 1e-9) return [nw, bw ? Math.max(Math.min(q[1], bis), Math.min(q[1], wdhEff(q) - 4)) : Math.min(q[1], bis), 'dl:' + art];   // 18.12. (Frage 5): mit eigenem Körper nie weniger als ganz ohne (auch mit Rest-Zusatzgewicht, Prüfer)
     if (bw && w > 0 && nw < 0) { const t = Math.min(1, w / ab), oben = Math.min(q[1], bis);   // G1b, G7 wie in pauseSaetze: ohne Zusatzgewicht, Wdh zwischen „vier weniger“ (ganz ohne) und „wie letztes Mal“ (das Gewicht reicht genau)
       return [0, Math.max(1, Math.min(oben, Math.floor((1 - t) * (wdhEff(q) - 4) + t * oben + 1e-9)), Math.min(q[1], wdhEff(q) - 4)), 'dl:' + art]; }   // 18.12. (Frage 5): nie weniger als ganz ohne Zusatzgewicht (vier weniger)
     return [w, Math.max(1, Math.min(q[1], wdhEff(q) - 4)), 'dl:' + art];   // ohne Gewicht oder Schritt zu groß (5 kg, Schritt 2,5): Gewicht bleibt, Wdh wie bei „weniger Sätze“
@@ -10995,6 +11001,9 @@ function importData(d) {
   tRuns().forEach(r => { if (r.h && tt.hk[r.h] && !(r.id in dr)) tt.runs[r.id] = null; });
   tdoc.patch(tt);
   const kk = stripNull(normK(d.K)); delete kk.live;
+  /* drAlt (18.12., Prüfer): Eine Sicherung von Track. ohne drAlt stammt von vor der Regel, alle ihre Einheiten zählten den 4. Satz als Drop. Dann gilt der Tag nach ihrer letzten Einheit,
+     höchstens der Tag, den das Gerät schon hat, nie früher (sonst kippten neuere Einheiten). Übernahmen aus Alpha Progression bringen keinen Tag mit. */
+  if (!d.alpha && !(d.K && isKey(d.K.drAlt))) { const ls = Object.keys(kk.log || {}).filter(t => kk.log[t] && live(kk.log[t])).sort(), nach = ls.length ? keyOf(addDays(parseKey(ls[ls.length - 1]), 1)) : ''; if (nach && nach > (K.drAlt || '')) kk.drAlt = nach; }
   gleicheNamen(kk);
   /* Was die Sicherung als gelöscht führt (null), bleibt gelöscht, auch wenn es auf dem Gerät schon angelegt ist (Audit 5.12.; damals aus start-gym); nach gleicheNamen, das nur Werte kennt */
   /* … aber nur, was hier noch nie benutzt wurde: Übungen ohne Satz, Pläne ohne Einheit (Prüfung 5.12.: sonst verschwänden neue Sätze aus der Anzeige) */
@@ -11081,7 +11090,7 @@ $('#bk-file').addEventListener('change', e => {
     if (istAlpha(t)) {
       const k = alphaK(t, Date.now().toString(36) + '-'), n = Object.keys(k.log).length, p = Object.keys(k.plans).map(id => k.plans[id].n);
       if (!n) return setBk('In dieser Datei aus Alpha Progression steht kein Training mit Gewicht und Wiederholungen.');
-      importData({ app: 'takt', K: k });
+      importData({ app: 'takt', K: k, alpha: 1 });   // alpha (18.12.): keine Sicherung von Track., ihre Einheiten kennen die alte 4.-Satz-Regel nicht (drAlt bleibt)
       return setBk(n + (n === 1 ? ' Einheit' : ' Einheiten') + ' aus Alpha Progression übernommen' + (p.length ? ', dazu ' + (p.length === 1 ? 'der Plan ' : 'die Pläne ') + p.join(', ') : '') + '. Du findest alles unter Training → Gym.');
     }
     if (/^"[^"\n]*";\d{4}-\d\d-\d\d\s/.test(t)) return setBk('Das ist die Datei mit den Plänen. Wähle die Datei mit „Workouts“ im Namen: Darin stehen deine Einheiten und dein aktueller Plan.');
@@ -13613,11 +13622,11 @@ if (geladen) { still = true; try { saveLocal(); } finally { still = false; } }
    Seit v166 ausgebaut: Auf seinem Gerät ist es gelaufen, und ein Lösch-Schritt soll nicht dauerhaft im Start stehen. Merker und Kopie bleiben liegen. */
 /* Cardio neu beginnen (v231 bis v266, sein Wort 8.12.): Einmal je Gerät gingen alle Läufe vor dem 7.12.2026 (Merker takt.laufNeu, Kopie takt.laufAlt bleiben liegen).
    Seit dem Audit 11.12. ausgebaut: Auf seinem Gerät ist er gelaufen, auf einem neuen Gerät löschte er nach dem Einlesen der Sicherung alle alten Läufe (8 → 2). */
-/* Dropsatz nur, wo er angegeben ist (18.12.): K.drAlt = Tag des ersten Starts mit dieser Regel, einmal je Datenstand. Einheiten davor behalten den 4. Satz als Drop (v192),
-   alles ab dann nur den angegebenen. Auch ohne Einheiten gesetzt, sonst bekäme ein neues Gerät den Tag erst nach dem ersten Training und das zählte nach der alten Regel.
-   Eine eingelesene Sicherung ohne drAlt lässt den Tag stehen (patch), ihre Einheiten liegen davor; eine mit drAlt bringt ihren Tag mit. Gespeichert leise wie das Bereinigen oben,
-   aber nur nach gelungenem Laden: Auf einem leeren Gerät oder bei einem unlesbaren Stand steht der Tag nur im Speicher der App und geht mit der ersten Eingabe mit. */
-if (!K.drAlt) { if (geladen) { still = true; try { kdoc.patch({ drAlt: todayKey() }); } finally { still = false; } } else K.drAlt = todayKey(); }
+/* Dropsatz nur, wo er angegeben ist (18.12.): K.drAlt = Tag, ab dem nur der angegebene Dropsatz zählt; Einheiten davor behalten den 4. Satz als Drop (v192). Einmal je Datenstand gesetzt:
+   mit Einheiten (sein Gerät beim ersten Start mit der Regel) heute, ohne eine einzige Einheit 2000-01-01, also für alles die neue Regel (Prüfer 18.12.: sonst zählten auf einem neuen Gerät
+   Übernahmen aus Alpha Progression und Nachträge den 4. Satz als Drop). Eine alte Sicherung ohne drAlt bringt beim Einlesen den Tag nach ihrer letzten Einheit mit (importData).
+   Gespeichert leise wie das Bereinigen oben, aber nur nach gelungenem Laden: Auf einem leeren Gerät oder bei einem unlesbaren Stand steht der Tag nur im Speicher der App. */
+if (!K.drAlt) { const tag = Object.keys(K.log).some(t => live(K.log[t] || {})) ? todayKey() : '2000-01-01'; if (geladen) { still = true; try { kdoc.patch({ drAlt: tag }); } finally { still = false; } } else K.drAlt = tag; }
 if (tBand) saveLocal();   // Läufe vom Laufband wurden beim Laden verworfen: gleich speichern, damit sie auch im Speicher gelöscht sind
 cleanCats();
 leiste();
