@@ -71,7 +71,7 @@ lauf(async () => {
   /* 16. Lauf ändern ohne die Strecke anzufassen: 10.037 m bleiben 10.037 m (das Feld zeigt 10,04) */
   const c = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, T: { runs: { r1: { d: tag(1), m: 10037, s: 3000, hr: 150, a: 'z2' } } } } }), cp = c.page;
   await bereich(cp, 'training'); await cp.click('#v-training .subtabs [data-v="cardio"]').catch(() => {});
-  await cp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="edit"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="edit"]').click(); }); await cp.waitForTimeout(120);
+  await cp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="lauf"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="lauf"]').click(); }); await cp.waitForTimeout(150); await cp.click('#an-body [data-t="edit"]'); await cp.waitForTimeout(120);
   P.ok('Feld zeigt 10,04', (await cp.inputValue('#t-km')) === '10,04', await cp.inputValue('#t-km'));
   await cp.fill('#t-hr', '151'); await cp.click('#t-save'); await cp.waitForTimeout(150);
   const r1 = (await gespeichert(cp)).T.runs.r1;

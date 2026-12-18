@@ -26,6 +26,10 @@ Stand 18.12.2026. Sein Auftrag (18.12.): „Lauf-Sektion überarbeiten. Ich will
 4. **Lauf-Seite wie Strava**: Karte oben, Strecke, Zeit, Pace groß; km-Abschnitte; Tempo, Puls, Höhe als Kurven; Zonen; Zusatz der Art. Drei Varianten zur Wahl.
 5. **Statistik**: km je Woche, Bestzeiten, Trend je Art (Effizienz, Pace), Verteilung locker und hart. Drei Varianten zur Wahl.
 
+## Stand (18.12. abends)
+- Scheibe 1 fertig und getestet. Scheibe 2: Swift (`ios/App/Karte.swift`, Nachrichten `karte`, `karteVoll` in `TrackApp.swift`) und Gegenstelle in der Seite (`karteHTML`, `karteAntwort`, `karteVoll`) geschrieben; am Mac bauen. Scheibe 4: Seite des Laufs gebaut (`laufSeiteHTML`, im Blatt `#ansheet` über `lEb`), drei Anordnungen über `lStil` (A Karte in der Karte, B randlos, C Zahlen zuerst); Tafel gezeigt, seine Wahl steht aus, danach `lStil` und die anderen Zweige entfernen.
+- Nächstes: Scheibe 3 (Umschalter mit fünf Arten statt zwei, „Nächster Lauf“; braucht Varianten) und Scheibe 5 (Statistik).
+
 ## Offen
 - Seine Wahl zu Aussehen (Scheiben 4 und 5) steht aus.
 - Zeitbudget (sein Projekt: „Zeit vorher festlegen; was dann steht, gilt“).

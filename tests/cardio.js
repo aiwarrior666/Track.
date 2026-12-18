@@ -98,7 +98,7 @@ lauf(async () => {
       (await hp.$$eval('#v-training svg[aria-label^="Kilometer je Woche"] text[text-anchor="middle"]', l => l.map(t => t.textContent).join(' '))) === '28. 5. 12. 19. 26. 2. 9. 16.');
     P.enthaelt('Form: VO2max der Uhr in der Zeile', await text(hp, '#v-training [data-fold="cardioForm"]'), ['Form', 'VO2max 48,2', '10 km']);
     /* Blatt des Laufs: Details oben, Tastatur bleibt zu; nur die Art ändern lässt Kennung und Details stehen, eine andere Strecke nimmt sie weg */
-    await hp.click('#v-training [data-id="b"]'); await hp.waitForTimeout(100);
+    await hp.click('#v-training [data-id="b"]'); await hp.waitForTimeout(100); await hp.click('#an-body [data-t="edit"]'); await hp.waitForTimeout(150);
     P.ok('Blatt: Verlauf (Tempo und Puls) und Belastungen stehen oben, kein Feld hat den Fokus', !!(await hp.$('#t-detail svg[aria-label="Tempo und Puls im Verlauf"] .g-puls')) && !!(await hp.$('#t-detail svg[aria-label="Tempo je Belastung"]')) &&
       (await hp.evaluate(() => document.activeElement.id)) !== 't-km');
     await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp);
@@ -111,7 +111,7 @@ lauf(async () => {
     P.ok('Auswahl im Graphen: nur Messwerte mit zwei Läufen (Schrittwerte hat nur einer)', menue === 'Effizienz|Pace|In Zone 2|Pulsdrift', menue);
     await hp.click('#v-training .pull-k'); await hp.click('#v-training .pull-m [data-v="dr"]'); await hp.waitForTimeout(80);
     P.ok('Pulsdrift gewählt: gemerkt, Kurve mit gedrehter Achse (weniger Drift steht oben)', (await gespeichert(hp)).E.cMet === 'dr' && (await hp.$eval('#v-training svg[aria-label="Pulsdrift der letzten 2 Läufe"]', e => { const q = JSON.parse(e.dataset.pts); return q[0][1] < q[1][1] && q[1][2]; })) === 'Mi., 18. Nov. · 4,1 %');
-    await hp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-id="z"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-id="z"]').click(); }); await hp.waitForTimeout(100);
+    await hp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-id="z"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-id="z"]').click(); }); await hp.waitForTimeout(100); await hp.click('#an-body [data-t="edit"]'); await hp.waitForTimeout(150);
     P.enthaelt('Blatt des Zone-2-Laufs: Zonen und die Laufwerte der Uhr (6600 Schritte in 40 min = 165)', await text(hp, '#t-detail'), ['Z2 20:00', '4,1% Pulsdrift', '165 Schritte/min', '1,10m Schrittlänge', '250ms Bodenkontakt', '9,2cm Vertikal', '230W Leistung', '35 m Anstieg']);
     await hp.fill('#t-km', '6,5'); await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp);
     P.ok('Strecke von Hand geändert: Kennung und Details sind weg, der Lauf bleibt', g.T.runs.z.m === 6500 && !g.T.runs.z.h && !g.T.runs.z.dv && !g.T.runs.z.hz && !g.T.runs.z.sl, JSON.stringify(g.T.runs.z));
@@ -206,6 +206,22 @@ lauf(async () => {
     await hp.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.T.runs.r.rt[1][0] = 200; o.T.runs.r.km[0].push(500); localStorage.setItem('takt.v1', JSON.stringify(o)); });
     await hp.reload(); await hp.waitForTimeout(300); g = await gespeichert(hp);
     P.ok('ungültige Strecke und km fallen weg, der Lauf und seine Bestleistung bleiben', !g.T.runs.r.rt && !g.T.runs.r.km && g.T.runs.r.be[1000] === 480 && g.T.runs.r.m === 3900, JSON.stringify(g.T.runs.r));
+    /* Scheibe 2 und 4: Seite des Laufs. Zeile → Seite mit Zahlen, Abschnitten, Zusatz Zone 2; die Karte wird bei der iPhone-App angefragt, ihre Antwort ersetzt die Linie; „Lauf ändern“ öffnet das Blatt */
+    await hp.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.T.runs.r.rt = [[50.11, 8.68, 0, 100], [50.112, 8.682, 600, 104], [50.115, 8.685, 2520, 98]]; o.T.runs.r.km = [[420, 149], [600, 140], [600, 140], [540, 140, 900]]; localStorage.setItem('takt.v1', JSON.stringify(o)); });
+    await hp.reload(); await hp.waitForTimeout(300); await hp.evaluate(() => { window.__post = []; window.TrackHuelle.info({ app: '4.2', health: 'an', details: true, route: true }); });
+    await bereich(hp, 'training'); await hp.click('#v-training .subtabs [data-v="cardio"]'); await hp.waitForTimeout(100);
+    await hp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="lauf"][data-id="r"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="lauf"][data-id="r"]').click(); }); await hp.waitForTimeout(150);
+    P.enthaelt('Seite des Laufs: Art und Tag, Strecke, Pace, Zeit, Abschnitte mit Rest 0,90 km', await text(hp, '#an-body'), ['Zone 2 · 1. Dezember 2026', 'Strecke 3,9km', 'Pace 10:46/km', 'Zeit 42:00', 'Abschnitte', '1 7:00', '0,90 10:00 140', 'Lauf ändern']);
+    const karte = await hp.evaluate(() => window.__post.filter(q => q.art === 'karte'));
+    P.ok('Karte bei der iPhone-App angefragt, mit Strecke und Größe; bis zur Antwort steht die Linie', karte.length === 1 && karte[0].rt.length === 3 && karte[0].w === 358 && !!(await hp.$('#an-body .k-svg path.k-linie')), JSON.stringify(karte).slice(0, 200));
+    await hp.evaluate(k => window.TrackHuelle.karte({ key: k, bild: 'data:image/jpeg;base64,AAAA' }), karte[0].key); await hp.waitForTimeout(60);
+    P.ok('Antwort: das Bild ersetzt die Linie', !!(await hp.$('#an-body .k-flaeche img.k-bild')) && !(await hp.$('#an-body .k-svg')));
+    await hp.evaluate(k => window.TrackHuelle.karte({ key: k, bild: 'javascript:alert(1)' }), karte[0].key);
+    P.ok('Gegenfall: fremde Inhalte als Bild werden nicht übernommen', (await hp.$eval('#an-body img.k-bild', i => i.getAttribute('src'))) === 'data:image/jpeg;base64,AAAA');
+    await hp.click('#an-body [data-t="karte"]'); await hp.waitForTimeout(60);
+    P.ok('Tipp auf die Karte: Vollbild bei der iPhone-App', (await hp.evaluate(() => window.__post.filter(q => q.art === 'karteVoll').length)) === 1);
+    await hp.click('#an-body [data-t="edit"]'); await hp.waitForTimeout(200);
+    P.ok('„Lauf ändern“: Seite zu, Blatt „Lauf ändern“ offen', await hp.evaluate(() => document.querySelector('#tsheet').open && !document.querySelector('#ansheet').open));
     P.ok('keine Fehler (Strecke)', !h.fehler.length, h.fehler.join());
     await h.browser.close();
   }

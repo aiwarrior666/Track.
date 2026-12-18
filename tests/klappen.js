@@ -319,7 +319,7 @@ lauf(async () => {
      1,333 / 1,218 = 1,094 → +9,4 %, besser, also grün. */
   await tipp('laeufe');
   const eff = await page.evaluate(() => {
-    const sm = document.querySelector('#v-training [data-t="edit"] .r small'), sp = sm.querySelector('span'), f = el => getComputedStyle(el).color, probe = document.createElement('i'); document.body.appendChild(probe);
+    const sm = document.querySelector('#v-training [data-t="lauf"] .r small'), sp = sm.querySelector('span'), f = el => getComputedStyle(el).color, probe = document.createElement('i'); document.body.appendChild(probe);
     probe.style.color = 'var(--good)'; const gut = f(probe); probe.style.color = 'var(--muted)'; const neben = f(probe); document.body.removeChild(probe);
     return { text: sm.textContent, teil: sp ? sp.textContent : '', fTeil: sp ? f(sp) : '', fRest: f(sm), gut, neben };
   });

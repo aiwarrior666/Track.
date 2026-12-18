@@ -646,6 +646,36 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .f-sp{width:64px;height:24px;overflow:visible}
 @media (max-width:360px){.f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 48px 102px;gap:0 8px} .f-sp{width:48px}}   /* v287: bei 320 px lief „Alterungstempo“ in seine Kurve */
 .f-sp line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+/* Seite eines Laufs (Cardio neu, 18.12., PLAN-CARDIO.md): Karte, drei große Zahlen, Zusatz der Art, km-Abschnitte wie bei Strava. Karte als Bild aus der iPhone-App oder als Linie */
+#an-body .l-karte{display:block;width:100%;padding:0;border:0;background:none;border-radius:var(--r-karte);overflow:hidden;margin:0 0 12px}
+.k-flaeche{width:100%;background:var(--surface);box-shadow:var(--rand);border-radius:inherit;overflow:hidden}
+.k-flaeche img,.k-svg{display:block;width:100%;height:100%;object-fit:cover}
+.k-linie{fill:none;stroke:var(--good);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.k-start{fill:var(--good);stroke:#fff;stroke-width:2.5}
+.k-ziel{fill:var(--ink);stroke:var(--surface);stroke-width:2.5}
+#an-body .l-rand{margin:-8px -16px 12px}
+#an-body .l-rand .l-karte{border-radius:0;margin:0}
+#an-body .l-rand .k-flaeche{box-shadow:none}
+.l-art{margin:0 4px 12px;color:var(--muted);font-size:var(--t-klein)}
+.l-art span{color:var(--good);font-weight:600}
+.l-gross,.l-cz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 4px 12px}
+.l-gross span,.l-cz span{display:block;font-size:var(--t-neben);color:var(--muted)}
+.l-gross b,.l-cz b{font-family:var(--mono);font-size:var(--t-mittel);font-weight:400;white-space:nowrap}
+.l-gross small,.l-cz small{font-family:var(--body);font-size:var(--t-neben);color:var(--muted);margin-left:2px}
+.l-c{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;margin-bottom:12px}
+.l-c .l-cz{grid-template-columns:1fr;margin:0 4px}
+#an-body .l-c .l-karte{margin:0;border-radius:var(--r-teil)}
+.l-satz{margin:8px 4px 0}
+.ks{padding:8px 16px}
+.ks-z{display:grid;grid-template-columns:36px 48px minmax(0,1fr) 32px;gap:8px;align-items:center;min-height:28px;font-size:var(--t-text)}
+.ks-z b{font-family:var(--mono);font-weight:400}
+.ks-z>span:last-child{text-align:right;font-family:var(--mono);color:var(--muted)}
+.ks-z i{height:8px;border-radius:999px;background:var(--fill);overflow:hidden}
+.ks-z em{display:block;height:100%;border-radius:999px;background:var(--good);opacity:.5}
+.ks-z.best em{opacity:1}
+.ks-k{min-height:20px;font-size:var(--t-etikett);color:var(--muted)}
+.ks-k>span:last-child{font-family:var(--body)}
+#an-body .l-aendern{width:100%;margin-top:24px;text-align:center}
 .f-sp path:not(.g-end){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
@@ -5341,6 +5371,88 @@ function karteAntwort(o) {
 }
 const karteVoll = r => { if (kKann(r)) hPost({ art: 'karteVoll', id: r.h || '', rt: r.rt || null, stil: 'tempo', titel: DF_LONG.format(parseKey(r.d)) + ' · ' + kmf(r.m) + ' km' }); };
 
+/* ---- Seite eines Laufs (Cardio neu, Scheibe 4; PLAN-CARDIO.md; sein Wort 18.12.: „Anzeige wie in Strava, simpel und effektiv … je nach Art nützliche Zusatzinfos“) ----
+   Ein Tipp auf einen Lauf öffnet ihn als Blatt (#ansheet, lEb): Karte, Strecke, Pace und Zeit groß, darunter Puls, Anstieg, Effizienz; der Zusatz seiner Art; km-Abschnitte;
+   Tempo und Puls, Höhe, Zonen; Bestleistungen in diesem Lauf (Pokal, wenn es die beste je ist); Laufwerte der Uhr. „Ändern“ öffnet das bisherige Blatt (openT). */
+const LART_N = { z2: 'Zone 2', ll: 'Langer Lauf', tp: 'Tempo', is: 'Intervall', wk: 'Wettkampf' };
+const BE_N = { 1000: '1 km', 5000: '5 km', 10000: '10 km', 21097: 'Halbmarathon', 42195: 'Marathon' };
+let lEb = '', lStil = 'A';   // lEb: Kennung des offenen Laufs; lStil: Anordnung (A, B, C), bis er gewählt hat
+const kmPace = k => k[2] ? k[0] / k[2] * 1000 : k[0];
+/* km-Abschnitte wie bei Strava: km, Pace, Balken (schneller = länger), Puls; der schnellste volle km hervorgehoben */
+function ksHTML(km) {
+  const p = km.map(kmPace), voll = km.filter(k => !k[2]).map(kmPace), lo = Math.min(...p), hi = Math.max(...p), best = voll.length > 1 ? Math.min(...voll) : null;
+  return '<div class="card ks"><div class="ks-z ks-k"><span>km</span><span>Pace</span><span></span><span>Puls</span></div>' + km.map((k, i) => {
+    const w = hi > lo ? 30 + 70 * (hi - p[i]) / (hi - lo) : 100;
+    return '<div class="ks-z' + (!k[2] && p[i] === best ? ' best' : '') + '"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b>' + fmtPace(p[i]) + '</b><i><em style="width:' + w.toFixed(0) + '%"></em></i><span>' + (k[1] || '–') + '</span></div>'; }).join('') + '</div>';
+}
+/* Höhenprofil aus der Strecke (Sekunde, Höhe); unter 3 m Unterschied keins */
+function hoeheSVG(rt) {
+  const h = rt.map((p, i) => mittelV(rt.slice(Math.max(0, i - 3), i + 4).map(q => q[3]))), lo = Math.min(...h), hi = Math.max(...h); if (hi - lo < 3) return '';   // geglättet: die Höhe kommt in ganzen Metern
+  const VW = 360, VH = 90, T0 = 10, B = 20, L = 34, R = G_RAND, t1 = Math.max(1, rt[rt.length - 1][2]), X = s => L + s / t1 * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B);
+  const pts = rt.map((p, i) => [X(p[2]), Y(h[i])]), line = kurve(pts);
+  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Höhe im Verlauf"' + scrubAttr(rt.map((p, i) => [pts[i][0], pts[i][1], fmtDauer(p[2]) + ' · ' + n0(h[i]) + ' m'])) + '>' +
+    '<text x="0" y="' + (T0 + 4) + '">' + n0(hi) + ' m</text><text x="0" y="' + (VH - B) + '">' + n0(lo) + ' m</text>' + gFlaeche(line, L, VH - B) + '<path class="g-trend" d="' + line + '"/></svg>';
+}
+/* Zusatz je Art: zwei bis drei Werte mit Vergleich, ein Satz dazu */
+function artZusatz(r, alle) {
+  const vor = alle.filter(q => q.d < r.d || (q.d === r.d && q.id < r.id)), gleich = vor.filter(q => q.a === r.a), z = r.hz ? zonen(r.hz) : null, zs = z ? z.reduce((a, b) => a + b, 0) : 0;
+  const k = [], satz = [];
+  const kmV = (r.km || []).filter(q => !q[2]).map(kmPace);
+  if (r.a === 'z2' || !r.a) {
+    if (zs) k.push(fig(n0(z[1] / zs * 100), '%', 'in Zone 2'));
+    if (r.dr != null) k.push(fig(fDr(r.dr), '%', 'Pulsdrift'));
+    const ref = gleich.filter(q => q.eff).slice(-5), e = ref.length ? mittelV(ref.map(q => q.eff)) : null;
+    if (r.eff && e) satz.push('Effizienz <span class="' + (r.eff >= e ? 'up' : 'down') + '">' + kPz(r.eff / e - 1) + '</span> gegen ' + (ref.length === 1 ? 'den Lauf' : 'die letzten ' + ref.length + ' Läufe') + ' davor');
+    if (r.dr != null) satz.push(r.dr < 5 ? 'Drift unter 5 %: gute Grundlage' : 'Drift über 5 %: zu schnell für Zone 2 oder müde');
+  } else if (r.a === 'll') {
+    const h = kmV.length >> 1;
+    if (kmV.length >= 4) { const a = mittelV(kmV.slice(0, h)), b = mittelV(kmV.slice(-h)), d = b - a; k.push(fig((d > 0 ? '+' : d < 0 ? '−' : '') + fmtPace(Math.abs(d)), '/km', 'Hinten raus')); satz.push(Math.abs(d) < 5 ? 'Gleichmäßig gelaufen' : d < 0 ? 'Zweite Hälfte schneller (negativer Split)' : 'Zweite Hälfte langsamer'); }
+    if (r.dr != null) k.push(fig(fDr(r.dr), '%', 'Pulsdrift'));
+    const lang = vor.reduce((m, q) => Math.max(m, q.m), 0);
+    k.push(fig(kmf(r.m), 'km', r.m > lang ? 'Längster Lauf' : 'Strecke'));
+  } else if (r.a === 'tp') {
+    if (kmV.length >= 2) { const m = mittelV(kmV), s = mittelV(kmV.map(v => Math.abs(v - m))); k.push(fig('±' + n0(s), 's', 'je km')); satz.push(s <= 5 ? 'Sehr gleichmäßig' : s <= 10 ? 'Gleichmäßig' : 'Ungleichmäßig: Tempo schwankt'); }
+    if (zs) k.push(fig(fmtDauer(z[3]), '', 'in Zone 4'));
+    const vd = bestForm(vor); if (vd) { let a = 3000, b = 30000; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (zeitFuer(m, vd) < 3600) a = m; else b = m; } const sw = 3600 / a * 1000; k.push(fig(fmtPace(sw), '/km', 'Schwelle')); satz.push('Schwellentempo aus deiner Form: das Tempo, das du rund eine Stunde halten könntest'); }
+  } else if (r.a === 'is') {
+    if (r.iv) { k.push(fig(ivText(r.iv), '', 'Belastungen')); k.push(fig(kg(ivKmh(r.iv)), 'km/h', 'Ø Belastung')); const d = dIv(r); if (d) satz.push('<span class="' + d.c + '">' + d.t + '</span> gegen das letzte ähnliche Intervall'); }
+  } else if (r.a === 'wk') {
+    const vd = bestForm(vor); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; k.push(fig(fmt(p), '', 'Prognose')); satz.push((Math.abs(d) < 5 ? 'Genau wie vorhergesagt' : '<span class="' + (d < 0 ? 'up' : 'down') + '">' + fmt(Math.abs(d)) + (d < 0 ? ' schneller' : ' langsamer') + '</span> als vorhergesagt')); }
+    k.push(fig(fmtPace(r.pace), '/km', 'Ø Pace'));
+  }
+  const iv = r.a === 'is' && r.iv ? '<div class="card chart">' + ivSVG(r.iv) + '</div>' : '';
+  return k.length || iv ? secHTML(LART_N[r.a] || 'Lauf') + (k.length ? '<div class="figs">' + k.join('') + '</div>' : '') + (satz.length ? '<p class="note l-satz">' + satz.join(' · ') + '</p>' : '') + iv : '';
+}
+/* Bestleistungen in diesem Lauf: Zeit je Strecke, Pokal, wenn es bis dahin die beste war */
+function beHTML(r, alle) {
+  if (!r.be) return '';
+  const z = BE_M.filter(m => r.be[m]).map(m => { const vor = alle.filter(q => q.id !== r.id && q.be && q.be[m] && q.d <= r.d).map(q => q.be[m]), pr = !vor.length || r.be[m] < Math.min(...vor);
+    return aZeile('transparent', BE_N[m], (pr && vor.length ? POKAL + ' ' : '') + fmtDauer(r.be[m]) + ' <small>' + fmtPace(r.be[m] / m * 1000) + ' /km</small>'); });
+  return z.length ? secHTML('Bestleistungen') + '<div class="card a-liste">' + z.join('') + '</div>' : '';
+}
+function laufSeiteHTML(id) {
+  const alle = tRuns(), r = alle.find(q => q.id === id); if (!r) return '';
+  const st = lStil, art = LART_N[r.a] || 'Lauf', kopf = '<p class="l-art"><span>' + art + '</span> · ' + DF_LONG.format(parseKey(r.d)) + '</p>';
+  const gross = [['Strecke', kmf(r.m), 'km'], ['Pace', fmtPace(r.pace), '/km'], ['Zeit', fmtDauer(r.s), '']];
+  const klein = [r.hr ? fig(n0(r.hr), '', 'Ø Puls') : '', r.hm != null ? fig(n0(r.hm), 'm', 'Anstieg') : '', r.eff ? fig(kg(r.eff, 2), '', 'Effizienz') : '', !r.hm && r.sf ? fig(n0(r.sf), '', 'Schritte/min') : ''].filter(Boolean).slice(0, 3);
+  const zahlen = st === 'C' ? '' : '<div class="l-gross">' + gross.map(g => '<div><span>' + g[0] + '</span><b>' + g[1] + (g[2] ? '<small>' + g[2] + '</small>' : '') + '</b></div>').join('') + '</div>' + (klein.length ? '<div class="figs">' + klein.join('') + '</div>' : '');
+  const karte = (w, h) => { const k = karteHTML(r, w, h); return k ? '<button type="button" class="l-karte" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' : ''; };
+  let h = '';
+  if (st === 'A') h = karte(358, 200) + kopf + zahlen;
+  else if (st === 'B') h = '<div class="l-rand">' + karte(390, 260) + '</div>' + kopf + zahlen;
+  else { const k = karte(150, 150);
+    h = kopf + '<div class="l-c">' + '<div class="l-cz">' + gross.map(g => '<div><span>' + g[0] + '</span><b>' + g[1] + (g[2] ? '<small>' + g[2] + '</small>' : '') + '</b></div>').join('') + '</div>' + k + '</div>' + (klein.length ? '<div class="figs">' + klein.join('') + '</div>' : ''); }
+  h += artZusatz(r, alle);
+  if (r.km && r.km.length) h += secHTML('Abschnitte') + ksHTML(r.km);
+  if (r.ku) h += secHTML('Tempo und Puls') + '<div class="card chart"><p class="note">Tempo in km/h' + (r.ku.p.some(x => x) ? ' · <span class="down">Puls</span>' : '') + '</p>' + kurveSVG(r.ku) + '</div>';
+  const hs = r.rt ? hoeheSVG(r.rt) : ''; if (hs) h += secHTML('Höhe') + '<div class="card chart">' + hs + '</div>';
+  if (r.hz) h += secHTML('Pulszonen') + '<div class="card">' + zonenHTML(r.hz) + '</div>';
+  h += beHTML(r, alle);
+  const uhr = [r.sf ? fig(n0(r.sf), '', 'Schritte/min') : '', r.sl ? fig(kg(r.sl, 2), 'm', 'Schrittlänge') : '', r.bk ? fig(n0(r.bk), 'ms', 'Bodenkontakt') : '', r.vo ? fig(kg(r.vo), 'cm', 'Vertikal') : '', r.pw ? fig(n0(r.pw), 'W', 'Leistung') : ''].filter(Boolean);
+  if (uhr.length) { h += secHTML('Laufwerte'); for (let i = 0; i < uhr.length; i += 3) h += '<div class="figs">' + uhr.slice(i, i + 3).join('') + '</div>'; }
+  return h + '<button type="button" class="ghost l-aendern" data-t="edit" data-id="' + esc(r.id) + '">Lauf ändern</button>';
+}
+
 /* Details im Blatt des Laufs (v229): Verlauf (darüber der Anstieg), Belastungen (nur Intervall/Schwelle), Zonen, darunter die Laufwerte der Uhr als Kacheln (je drei).
    Die Pulsdrift steht nur bei lockeren Läufen: Bei Intervallen sagt sie nichts. */
 function detailHTML(r) {
@@ -5425,7 +5537,7 @@ function tMonthHTML(all, curYM, alle) {
   h += '<div class="folds">' + (tYM === curYM && last ? lastFoldHTML(last) : '');
   h += foldHTML('laeufe', 'Läufe', '', rev.length, actRow('data-t="add"', 'Lauf eintragen', true) + rev.map(r => {
     const de = dEff(r), dp = dPace(r), di = r.ivK ? dIv(r) : null;
-    return '<li><button type="button" class="two" data-t="edit" data-id="' + esc(r.id) + '" aria-label="Lauf vom ' + dRow(r.d) + ' ändern"><span class="l"><span>' + kmf(r.m) + ' km · ' + fmt(r.s) + '</span><small>' + dRow(r.d) + (r.hr ? ' · Puls ' + r.hr : '') + '</small></span>' +
+    return '<li><button type="button" class="two" data-t="lauf" data-id="' + esc(r.id) + '" aria-label="Lauf vom ' + dRow(r.d) + ' ansehen"><span class="l"><span>' + kmf(r.m) + ' km · ' + fmt(r.s) + '</span><small>' + dRow(r.d) + (r.hr ? ' · Puls ' + r.hr : '') + '</small></span>' +
       (r.ivK ? '<span class="r"><b>' + kg(r.ivK) + ' km/h</b><small>' + ivText(r.iv) + (di ? ' · ' + (di.c ? '<span class="' + di.c + '">' + di.t + '</span>' : di.t) : '') + '</small></span></button></li>' : '') +
       (r.ivK ? '' : '<span class="r"><b>' + fmtPace(r.pace) + ' /km</b>' + (r.eff != null ? '<small>Effizienz ' + kg(r.eff, 2) + (de ? ' · ' + (de.c ? '<span class="' + de.c + '">' + de.t + '</span>' : de.t) : '') + '</small>' : dp ? '<small class="' + dp.c + '">' + dp.t + '</small>' : '') + '</span></button></li>');
   }).join(''));
@@ -5477,12 +5589,14 @@ function tKlick(e) {
   const nav = e.target.closest('.mnav [data-m]'), t = nav || e.target.closest('[data-t]'); if (!t) return;
   const a = nav ? nav.dataset.m : t.dataset.t;
   if (a === 'add') return openT();
-  if (a === 'edit') return openT(t.dataset.id);
+  if (a === 'edit') { const an = $('#ansheet'); if (an.open && an.contains(t)) closeDlg(an); return openT(t.dataset.id); }   // aus der Seite des Laufs: Blatt zu, dann „Lauf ändern“
+  if (a === 'karte') { const r = tRuns().find(q => q.id === t.dataset.id); return r && karteVoll(r); }
   if (a === 'health') return hPost({ art: 'health' });
   if (a === 'uhr') return t.dataset.id ? openT(t.dataset.id) : openT(null, keyOf(new Date(+t.dataset.von)), Math.round((t.dataset.bis - t.dataset.von) / 1000));
   if (a === 'mode') { tMode = t.dataset.v; if (tMode === 'year') tYear = +tYM.slice(0, 4); }
   else if (a === 'sub') { tSub = t.dataset.v; paintTop(); }
   else if (a === 'feb') fEb = t.dataset.v;   // öffnet das Blatt des Werts (anMalen)
+  else if (a === 'lauf') lEb = t.dataset.id;   // Seite des Laufs (Cardio neu), ebenso über anMalen
   else if (a === 'fzr') fZr = F_ZR.some(q => q[0] === t.dataset.v) ? t.dataset.v : '3m';   // Zeitraum des Fortschritts (18.12.)
   else if (a === 'metric') setE(tArt() === 'is' ? { cMetI: t.dataset.v } : { cMet: t.dataset.v === 'eff' ? null : t.dataset.v });
   else if (a === 'art') setE({ cArt: t.dataset.v === 'is' ? 'is' : null });
@@ -6560,11 +6674,13 @@ function anMalen() {
   if (mEb && mMode !== 'year') { t = EB_NAME[mEb] || ''; h = monthEbene(todayKey().slice(0, 7)); }
   else if (kEb && !kLeer()) { t = 'Kraft'; h = kEbeneHTML(); }
   else if (fEb) { const q = fWerte().find(x => x.k === fEb); if (q) { t = q.n; h = fEbeneHTML(); } }
-  if (!h) { mEb = kEb = fEb = ''; if (d.open) closeDlg(d); return; }
+  else if (lEb) { const r = T.runs[lEb]; if (r) { t = 'Lauf'; h = laufSeiteHTML(lEb); } }
+  if (!h) { mEb = kEb = fEb = lEb = ''; if (d.open) closeDlg(d); return; }
+  d.classList.toggle('l-blatt', !!lEb);
   $('#an-title').textContent = t; $('#an-body').innerHTML = h;
   if (!d.open) { openDlg(d); d.scrollTop = 0; }
 }
-$('#ansheet').addEventListener('close', () => { mEb = kEb = fEb = ''; });
+$('#ansheet').addEventListener('close', () => { mEb = kEb = fEb = lEb = ''; });
 $('#an-close').addEventListener('click', () => closeDlg($('#ansheet')));
 $('#ansheet').addEventListener('click', e => { const d = $('#ansheet'); if (e.target === d) return closeDlg(d); if (mEb) mKlick(e); else { tKlick(e); kKlick(e); } });
 

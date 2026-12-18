@@ -603,7 +603,7 @@ lauf(async () => {
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');
   if (!(await page.$('#v-training [data-fold="laeufe"]'))) await page.click('#v-training .mnav button:first-child');   // am Monatsersten liegen alle Läufe im Vormonat
   await page.click('#v-training [data-fold="laeufe"]');   // Läufe aufklappen
-  const zeile = page.locator('[data-t="edit"]').first(); await zeile.click(); await page.waitForTimeout(150);
+  const zeile = page.locator('#v-training [data-t="lauf"]').first(); await zeile.click(); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]'); await page.waitForTimeout(150);
   const geloescht = await page.evaluate(() => document.querySelector('#t-date').value);
   await page.click('#t-del'); await page.waitForTimeout(150);
   n = await page.evaluate(l => window.TrackHuelle.laeufe(l), liste); g = await gespeichert(page);
