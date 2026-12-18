@@ -4,7 +4,7 @@ import MapKit
 /// Karte eines Laufs mit Apple Karten (ab 4.2, Cardio neu, PLAN-CARDIO.md Scheibe 2). MapKit JS bräuchte ein bezahltes Entwicklerkonto, darum zeichnet die App selbst:
 /// - bild: ein Kartenbild mit der Strecke für die Seite (Nachricht { art: 'karte' }), als JPEG in einer data-Adresse, in Bildpunkten des Geräts.
 /// - zeigen: die Karte im Vollbild zum Verschieben und Zoomen (Nachricht { art: 'karteVoll' }).
-/// Punkte wie in Gesundheit.vereinfacht: [Breite, Länge, Sekunde ab Beginn, Höhe]. Die Strecke ist nach Tempo gefärbt (langsam blau, schnell rot), wenn stil „tempo“ ist, sonst einfarbig.
+/// Punkte wie in Gesundheit.vereinfacht: [Breite, Länge, Sekunde ab Beginn, Höhe]. Die Strecke ist nach Tempo gefärbt wie in Apples Fitness (langsam rot, schnell grün), wenn stil „tempo“ ist, sonst einfarbig.
 enum Karte {
     private static func ort(_ p: [Double]) -> CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: p[0], longitude: p[1]) }
 
@@ -25,10 +25,10 @@ enum Karte {
         }
     }
 
-    /// Farbe für ein Tempo zwischen dem langsamsten und schnellsten Zehntel: blau → grün → gelb → rot
+    /// Farbe für ein Tempo zwischen dem langsamsten und schnellsten Zehntel: rot → gelb → grün
     private static func farbe(_ v: Double, _ lo: Double, _ hi: Double) -> UIColor {
         let t = hi > lo ? max(0, min(1, (v - lo) / (hi - lo))) : 0.5
-        return UIColor(hue: CGFloat(0.62 - 0.62 * t), saturation: 0.85, brightness: 0.95, alpha: 1)
+        return UIColor(hue: CGFloat(0.33 * t), saturation: 0.9, brightness: 0.95, alpha: 1)   // wie in Fitness: langsam rot, über gelb, schnell grün
     }
 
     private static func grenzen(_ v: [Double]) -> (Double, Double) {
@@ -43,7 +43,7 @@ enum Karte {
         o.region = ausschnitt(punkte, rand: 0.12)
         o.size = CGSize(width: breite, height: hoehe)
         o.scale = UIScreen.main.scale
-        o.mapType = .mutedStandard
+        o.mapType = .standard
         o.pointOfInterestFilter = .excludingAll
         o.traitCollection = UITraitCollection(userInterfaceStyle: dunkel ? .dark : .light)
         MKMapSnapshotter(options: o).start(with: .global(qos: .userInitiated)) { schnapp, _ in

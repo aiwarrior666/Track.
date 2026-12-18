@@ -653,28 +653,42 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .k-linie{fill:none;stroke:var(--good);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .k-start{fill:var(--good);stroke:#fff;stroke-width:2.5}
 .k-ziel{fill:var(--ink);stroke:var(--surface);stroke-width:2.5}
-#an-body .l-rand{margin:-8px -16px 12px}
-#an-body .l-rand .l-karte{border-radius:0;margin:0}
-#an-body .l-rand .k-flaeche{box-shadow:none}
-.l-art{margin:0 4px 12px;color:var(--muted);font-size:var(--t-klein)}
-.l-art span{color:var(--good);font-weight:600}
-.l-gross,.l-cz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 4px 12px}
-.l-gross span,.l-cz span{display:block;font-size:var(--t-neben);color:var(--muted)}
-.l-gross b,.l-cz b{font-family:var(--mono);font-size:var(--t-mittel);font-weight:400;white-space:nowrap}
-.l-gross small,.l-cz small{font-family:var(--body);font-size:var(--t-neben);color:var(--muted);margin-left:2px}
-.l-c{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;margin-bottom:12px}
-.l-c .l-cz{grid-template-columns:1fr;margin:0 4px}
-#an-body .l-c .l-karte{margin:0;border-radius:var(--r-teil)}
 .l-satz{margin:8px 4px 0}
-.ks{padding:8px 16px}
-.ks-z{display:grid;grid-template-columns:36px 48px minmax(0,1fr) 32px;gap:8px;align-items:center;min-height:28px;font-size:var(--t-text)}
-.ks-z b{font-family:var(--mono);font-weight:400}
-.ks-z>span:last-child{text-align:right;font-family:var(--mono);color:var(--muted)}
-.ks-z i{height:8px;border-radius:999px;background:var(--fill);overflow:hidden}
-.ks-z em{display:block;height:100%;border-radius:999px;background:var(--good);opacity:.5}
-.ks-z.best em{opacity:1}
-.ks-k{min-height:20px;font-size:var(--t-etikett);color:var(--muted)}
-.ks-k>span:last-child{font-family:var(--body)}
+/* Fitness-Stil (18.12. abends, sein Wort: „so wie in der Fitness-App“): je Wert eine feste Farbe wie in Apples Fitness, Zahlen in runder Schrift, Raster mit Haarlinien.
+   Gilt nur in .fx; .fx-track (Variante C) nimmt Track.-Schrift und weiße Zahlen. Hell dunklere Töne für den Kontrast. */
+.fx{--fx-gelb:#A87F00;--fx-cyan:#0071A4;--fx-rosa:#D30F45;--fx-rot:#D70015;--fx-gruen:#248A3D;--fx-orange:#C93400;--fx-z1:#0060DF;--fx-z2:#0071A4;--fx-z3:#248A3D;--fx-z4:#C93400;--fx-z5:#D30F45}
+@media (prefers-color-scheme:dark){.fx{--fx-gelb:#FFD60A;--fx-cyan:#64D2FF;--fx-rosa:#FF375F;--fx-rot:#FF453A;--fx-gruen:#30D158;--fx-orange:#FF9F0A;--fx-z1:#409CFF;--fx-z2:#64D2FF;--fx-z3:#30D158;--fx-z4:#FF9F0A;--fx-z5:#FF375F}}
+.fx .fx-gelb{color:var(--fx-gelb)} .fx .fx-cyan{color:var(--fx-cyan)} .fx .fx-rosa{color:var(--fx-rosa)} .fx .fx-rot{color:var(--fx-rot)} .fx .fx-gruen{color:var(--fx-gruen)} .fx .fx-orange{color:var(--fx-orange)}
+.fx-kopf{display:flex;align-items:center;gap:12px;margin:0 4px 16px}
+.fx-sym{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--fx-gruen) 22%,transparent);color:var(--fx-gruen)}
+.fx-sym svg{width:30px;height:30px}
+.fx-kopf h3{margin:0;font-family:var(--display);font-size:var(--t-blatt);font-weight:700}
+.fx-kopf p{margin:2px 0 0;font-size:var(--t-klein);color:var(--muted)}
+.fx-raster{display:grid;grid-template-columns:1fr 1fr;padding:0 16px}
+.fx-w{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
+.fx-w:nth-child(-n+2){border-top:0}
+.fx-w>span{font-size:var(--t-klein);color:var(--ink)}
+.fx-w b{font-family:ui-rounded,var(--display);font-size:var(--t-mittel);font-weight:600;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fx-w b small,.fx-tz b small{font-size:var(--t-neben);font-weight:600;margin-left:2px;text-transform:uppercase}
+.fx-w .pokal{width:13px;height:13px;color:var(--gold);vertical-align:-1px}
+.fx-tab{padding:4px 16px}
+.fx-tz{display:grid;grid-template-columns:56px 1fr 1fr;gap:8px;align-items:baseline;min-height:36px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--t-wert)}
+.fx-tz:nth-child(-n+2){border-top:0}
+.fx-tz b{font-family:ui-rounded,var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+.fx-tk{min-height:24px;padding:8px 0 0;font-size:var(--t-etikett);color:var(--muted)}
+.fx-best{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.fx-k text{font-size:var(--t-etikett);fill:var(--muted);font-family:var(--body)}
+.fx-k line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+.fx-k .fx-flaeche{fill:var(--fx);opacity:.16}
+.fx-k .fx-linie{fill:none;stroke:var(--fx);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.fx-zonen{padding:4px 16px}
+.fx-zo{display:grid;grid-template-columns:64px 1fr 56px;grid-template-rows:auto auto;gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.fx-zo:first-child{border-top:0}
+.fx-zo span{font-weight:600;font-size:var(--t-text)} .fx-zo small{grid-row:2;font-size:var(--t-etikett);color:var(--muted)}
+.fx-zo i{grid-row:1/3;grid-column:2;height:8px;border-radius:999px;background:var(--fill);overflow:hidden} .fx-zo em{display:block;height:100%;border-radius:999px}
+.fx-zo b{grid-row:1/3;grid-column:3;text-align:right;font-family:ui-rounded,var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+.fx-track .fx-w b,.fx-track .fx-tz b,.fx-track .fx-zo b{font-family:var(--mono);font-weight:400;color:var(--ink)}
+.fx-track .fx-w b small,.fx-track .fx-tz b small{color:var(--muted);text-transform:none;font-family:var(--body)}
 #an-body .l-aendern{width:100%;margin-top:24px;text-align:center}
 .f-sp path:not(.g-end){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
@@ -5050,6 +5064,10 @@ function normT(o) {
          km Abschnitte [[Sekunden, Ø Puls(, Meter des Rests)], …], be Bestleistungen im Lauf { Meter: Sekunden } */
       if (Array.isArray(x.rt) && x.rt.length >= 2 && x.rt.length <= 300 && x.rt.every(p => Array.isArray(p) && p.length === 4 && num(p[0], -90, 90) && num(p[1], -180, 180) && num(p[2], 0, 360000) && num(p[3], -500, 9000))) q.rt = x.rt.map(p => [p[0], p[1], Math.round(p[2]), Math.round(p[3])]);
       if (Array.isArray(x.km) && x.km.length && x.km.length <= 100 && x.km.every((k, i) => Array.isArray(k) && (k.length === 2 || (k.length === 3 && i === x.km.length - 1 && num(k[2], 100, 999))) && num(k[0], 60, 36000) && num(k[1], 0, 250))) q.km = x.km.map(k => k.map(Math.round));
+      /* Kopf wie in Fitness (iPhone-App ab 4.2): t0, t1 Beginn und Ende in ms, ka aktive kcal, ort Ort des Starts */
+      if (num(x.t0, 1e12, 1e13) && num(x.t1, 1e12, 1e13) && x.t1 > x.t0) { q.t0 = Math.round(x.t0); q.t1 = Math.round(x.t1); }
+      if (num(x.ka, 1, 9999)) q.ka = Math.round(x.ka);
+      if (typeof x.ort === 'string' && x.ort.trim()) q.ort = x.ort.trim().slice(0, 40);
       if (x.be && typeof x.be === 'object') { const b = {}; BE_M.forEach(m => { if (num(x.be[m], m / 12, m / 0.5)) b[m] = Math.round(x.be[m]); }); if (Object.keys(b).length) q.be = b; }
       if (Array.isArray(x.iv) && x.iv.length && x.iv.length <= 40 && x.iv.every(b => Array.isArray(b) && b.length === 4 && num(b[0], 1, 100000) && num(b[1], 10, 36000) && num(b[2], 0, 250) && num(b[3], 0, 36000))) q.iv = x.iv.map(b => b.map(Math.round));
       if (zl(x.hz, 222, 0, 36000) && x.hz[0] >= 30) q.hz = x.hz.map(Math.round);
@@ -5138,13 +5156,14 @@ function kuVon(sp, pu, z) {
   return { z: c * z, v, p };
 }
 /* Alle Felder werden gesetzt (null löscht): So ersetzt eine neue Antwort die alte ganz. Fehlt der Strecke mehr als ein Fünftel (fremde App, Uhr liefert noch), zählt nur der Puls. */
-const DETAIL0 = { dv: null, iv: null, hz: null, dr: null, ku: null, sl: null, bk: null, vo: null, pw: null, st: null, hm: null, rt: null, km: null, be: null };
+const DETAIL0 = { dv: null, iv: null, hz: null, dr: null, ku: null, sl: null, bk: null, vo: null, pw: null, st: null, hm: null, rt: null, km: null, be: null, t0: null, t1: null, ka: null, ort: null };
 function detailVon(x, r) {
   const z = x.z > 0 && x.z <= 60 ? x.z : 10, zl = a => Array.isArray(a) ? a.slice(0, 1080).map(v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0) : [];
   const sp = zl(x.sp), pu = zl(x.pu), ok = sp.length > 2 && sp.reduce((a, b) => a + b, 0) >= r.m * 0.8;
   const d = Object.assign({}, DETAIL0, { dv: x.rv === 1 ? 3 : 2, iv: ok ? ivVon(sp, pu, z) : null, hz: hzVon(pu, z), dr: ok ? driftVon(sp, pu, z) : null, ku: ok ? kuVon(sp, pu, z) : null, km: ok ? kmVon(sp, pu, z) : null, be: ok ? beVon(sp, z) : null });
   if (Array.isArray(x.rt) && x.rt.length >= 2) d.rt = x.rt.slice(0, 300);   // geprüft wird in normT
-  ['sl', 'bk', 'vo', 'pw', 'st', 'hm'].forEach(k => { if (typeof x[k] === 'number') d[k] = x[k]; });
+  ['sl', 'bk', 'vo', 'pw', 'st', 'hm', 't0', 't1', 'ka'].forEach(k => { if (typeof x[k] === 'number') d[k] = x[k]; });
+  if (typeof x.ort === 'string') d.ort = x.ort;
   return d;
 }
 const ivKmh = iv => iv.reduce((a, b) => a + b[0], 0) / iv.reduce((a, b) => a + b[1], 0) * 3.6;
@@ -5378,79 +5397,83 @@ const LART_N = { z2: 'Zone 2', ll: 'Langer Lauf', tp: 'Tempo', is: 'Intervall', 
 const BE_N = { 1000: '1 km', 5000: '5 km', 10000: '10 km', 21097: 'Halbmarathon', 42195: 'Marathon' };
 let lEb = '', lStil = 'A';   // lEb: Kennung des offenen Laufs; lStil: Anordnung (A, B, C), bis er gewählt hat
 const kmPace = k => k[2] ? k[0] / k[2] * 1000 : k[0];
-/* km-Abschnitte wie bei Strava: km, Pace, Balken (schneller = länger), Puls; der schnellste volle km hervorgehoben */
-function ksHTML(km) {
-  const p = km.map(kmPace), voll = km.filter(k => !k[2]).map(kmPace), lo = Math.min(...p), hi = Math.max(...p), best = voll.length > 1 ? Math.min(...voll) : null;
-  return '<div class="card ks"><div class="ks-z ks-k"><span>km</span><span>Pace</span><span></span><span>Puls</span></div>' + km.map((k, i) => {
-    const w = hi > lo ? 30 + 70 * (hi - p[i]) / (hi - lo) : 100;
-    return '<div class="ks-z' + (!k[2] && p[i] === best ? ' best' : '') + '"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b>' + fmtPace(p[i]) + '</b><i><em style="width:' + w.toFixed(0) + '%"></em></i><span>' + (k[1] || '–') + '</span></div>'; }).join('') + '</div>';
+/* Seite eines Laufs wie ein Training in Apples Fitness-App (sein Wort 18.12. abends: „Cardio soll so aussehen wie in der Fitness-App mit Apple Maps“):
+   Kopf mit Symbol, Art, Tag, Uhrzeit und Ort; „Trainingsdetails“ als Raster mit farbigen Zahlen (je Wert eine feste Farbe wie in Fitness); Zusatz der Art im selben Raster;
+   Abschnitte als Tabelle; Herzfrequenz, Tempo, Höhe als Kurven; Pulszonen; Karte (Strecke nach Tempo gefärbt: langsam rot, schnell grün); Bestleistungen. lStil: Varianten zur Wahl
+   (A Karte unten wie in Fitness, B Karte oben, C wie B in Track.-Schrift ohne Farben). Die Farben gelten nur hier (.fx), sie sind die Sprache von Fitness. */
+const LAEUFER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14.5" cy="4" r="2.2" fill="currentColor"/><path d="M8 21l3-6 3 2v5M11 15l1.5-5.5L16 12l3 1M12.5 9.5L9 10l-2.5 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const fxW = (label, wert, einheit, farbe) => '<div class="fx-w"><span>' + label + '</span><b class="' + (farbe || '') + '">' + wert + (einheit ? '<small>' + einheit + '</small>' : '') + '</b></div>';
+const fxRaster = l => { l = l.filter(Boolean); return l.length ? '<div class="card fx-raster">' + l.join('') + '</div>' : ''; };
+/* Kurve wie in Fitness: Fläche in der Farbe des Werts, rechts Höchst- und Tiefstwert; um = oben ist kleiner (Pace) */
+function fxKurve(p, farbe, fmtV, label, um) {
+  p = p.filter(q => q[1] != null && isFinite(q[1])); if (p.length < 3) return '';
+  const VW = 360, VH = 110, T0 = 10, B = 20, R = 40, kurz = v => fmtV(v).replace(/ .*$/, ''), vs = p.map(q => q[1]), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.02, 1e-6), t1 = p[p.length - 1][0] || 1;
+  const X = t => t / t1 * (VW - R), Y = v => T0 + (um ? (v - lo) / sp : (hi - v) / sp) * (VH - T0 - B), pts = p.map(q => [X(q[0]), Y(q[1])]), line = kurve(pts);
+  return '<svg class="fx-k" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + label + '"' + scrubAttr(p.map((q, i) => [pts[i][0], pts[i][1], fmtDauer(q[0]) + ' · ' + fmtV(q[1])])) + ' style="--fx:' + farbe + '">' +
+    '<line x1="0" x2="' + (VW - R) + '" y1="' + Y(um ? lo : hi) + '" y2="' + Y(um ? lo : hi) + '"/><line x1="0" x2="' + (VW - R) + '" y1="' + Y(um ? hi : lo) + '" y2="' + Y(um ? hi : lo) + '"/>' +
+    '<text x="' + VW + '" y="' + (Y(um ? lo : hi) + 4) + '" text-anchor="end">' + kurz(um ? lo : hi) + '</text><text x="' + VW + '" y="' + (Y(um ? hi : lo) + 4) + '" text-anchor="end">' + kurz(um ? hi : lo) + '</text>' +
+    gFlaeche(line, 0, VH - B, '', VW - R, 'fx-flaeche') + '<path class="fx-linie" d="' + line + '"/><text x="0" y="' + (VH - 4) + '">0:00</text><text x="' + (VW - R) + '" y="' + (VH - 4) + '" text-anchor="end">' + fmtDauer(t1) + '</text></svg>';
 }
-/* Höhenprofil aus der Strecke (Sekunde, Höhe); unter 3 m Unterschied keins */
-function hoeheSVG(rt) {
-  const h = rt.map((p, i) => mittelV(rt.slice(Math.max(0, i - 3), i + 4).map(q => q[3]))), lo = Math.min(...h), hi = Math.max(...h); if (hi - lo < 3) return '';   // geglättet: die Höhe kommt in ganzen Metern
-  const VW = 360, VH = 90, T0 = 10, B = 20, L = 34, R = G_RAND, t1 = Math.max(1, rt[rt.length - 1][2]), X = s => L + s / t1 * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B);
-  const pts = rt.map((p, i) => [X(p[2]), Y(h[i])]), line = kurve(pts);
-  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Höhe im Verlauf"' + scrubAttr(rt.map((p, i) => [pts[i][0], pts[i][1], fmtDauer(p[2]) + ' · ' + n0(h[i]) + ' m'])) + '>' +
-    '<text x="0" y="' + (T0 + 4) + '">' + n0(hi) + ' m</text><text x="0" y="' + (VH - B) + '">' + n0(lo) + ' m</text>' + gFlaeche(line, L, VH - B) + '<path class="g-trend" d="' + line + '"/></svg>';
+const FX_Z = ['var(--fx-z1)', 'var(--fx-z2)', 'var(--fx-z3)', 'var(--fx-z4)', 'var(--fx-z5)'];
+function fxZonen(hz) {
+  const z = zonen(hz), s = z.reduce((a, b) => a + b, 0) || 1, g = zGrenzen();
+  return '<div class="card fx-zonen">' + z.map((t, i) => '<div class="fx-zo"><span style="color:' + FX_Z[i] + '">Zone ' + (i + 1) + '</span><small>' + (i ? '≥ ' + Math.round(g[i - 1]) : '< ' + Math.round(g[0])) + ' S/min</small><i><em style="width:' + (t / s * 100).toFixed(1) + '%;background:' + FX_Z[i] + '"></em></i><b>' + fmtDauer(t) + '</b></div>').reverse().join('') + '</div>';
 }
-/* Zusatz je Art: zwei bis drei Werte mit Vergleich, ein Satz dazu */
+function fxAbschnitte(km) {
+  const voll = km.filter(k => !k[2]).map(kmPace), best = voll.length > 1 ? Math.min(...voll) : null;
+  return '<div class="card fx-tab"><div class="fx-tz fx-tk"><span>km</span><span>Pace</span><span>Puls</span></div>' + km.map((k, i) => '<div class="fx-tz"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b class="fx-cyan' + (!k[2] && kmPace(k) === best ? ' fx-best' : '') + '">' + fmtPace(kmPace(k)) + '<small>/km</small></b><b class="fx-rot">' + (k[1] || '–') + '<small>S/min</small></b></div>').join('') + '</div>';
+}
+/* Zusatz je Art: Werte für das Raster und ein Satz dazu (wie vorher, jetzt im Raster von Fitness) */
 function artZusatz(r, alle) {
   const vor = alle.filter(q => q.d < r.d || (q.d === r.d && q.id < r.id)), gleich = vor.filter(q => q.a === r.a), z = r.hz ? zonen(r.hz) : null, zs = z ? z.reduce((a, b) => a + b, 0) : 0;
-  const k = [], satz = [];
-  const kmV = (r.km || []).filter(q => !q[2]).map(kmPace);
+  const w = [], satz = [], kmV = (r.km || []).filter(q => !q[2]).map(kmPace);
   if (r.a === 'z2' || !r.a) {
-    if (zs) k.push(fig(n0(z[1] / zs * 100), '%', 'in Zone 2'));
-    if (r.dr != null) k.push(fig(fDr(r.dr), '%', 'Pulsdrift'));
+    if (zs) w.push(fxW('In Zone 2', n0(z[1] / zs * 100), '%', 'fx-cyan'));
+    if (r.dr != null) w.push(fxW('Pulsdrift', fDr(r.dr), '%', r.dr < 5 ? 'fx-gruen' : 'fx-orange'));
     const ref = gleich.filter(q => q.eff).slice(-5), e = ref.length ? mittelV(ref.map(q => q.eff)) : null;
     if (r.eff && e) satz.push('Effizienz <span class="' + (r.eff >= e ? 'up' : 'down') + '">' + kPz(r.eff / e - 1) + '</span> gegen ' + (ref.length === 1 ? 'den Lauf' : 'die letzten ' + ref.length + ' Läufe') + ' davor');
     if (r.dr != null) satz.push(r.dr < 5 ? 'Drift unter 5 %: gute Grundlage' : 'Drift über 5 %: zu schnell für Zone 2 oder müde');
   } else if (r.a === 'll') {
     const h = kmV.length >> 1;
-    if (kmV.length >= 4) { const a = mittelV(kmV.slice(0, h)), b = mittelV(kmV.slice(-h)), d = b - a; k.push(fig((d > 0 ? '+' : d < 0 ? '−' : '') + fmtPace(Math.abs(d)), '/km', 'Hinten raus')); satz.push(Math.abs(d) < 5 ? 'Gleichmäßig gelaufen' : d < 0 ? 'Zweite Hälfte schneller (negativer Split)' : 'Zweite Hälfte langsamer'); }
-    if (r.dr != null) k.push(fig(fDr(r.dr), '%', 'Pulsdrift'));
-    const lang = vor.reduce((m, q) => Math.max(m, q.m), 0);
-    k.push(fig(kmf(r.m), 'km', r.m > lang ? 'Längster Lauf' : 'Strecke'));
+    if (kmV.length >= 4) { const a = mittelV(kmV.slice(0, h)), b = mittelV(kmV.slice(-h)), d = b - a; w.push(fxW('Hinten raus', (d > 0 ? '+' : d < 0 ? '−' : '') + fmtPace(Math.abs(d)), '/km', d <= 0 ? 'fx-gruen' : 'fx-orange')); satz.push(Math.abs(d) < 5 ? 'Gleichmäßig gelaufen' : d < 0 ? 'Zweite Hälfte schneller (negativer Split)' : 'Zweite Hälfte langsamer'); }
+    if (r.dr != null) w.push(fxW('Pulsdrift', fDr(r.dr), '%', r.dr < 5 ? 'fx-gruen' : 'fx-orange'));
+    if (r.m > vor.reduce((m, q) => Math.max(m, q.m), 0)) satz.push(POKAL + ' Längster Lauf bisher');
   } else if (r.a === 'tp') {
-    if (kmV.length >= 2) { const m = mittelV(kmV), s = mittelV(kmV.map(v => Math.abs(v - m))); k.push(fig('±' + n0(s), 's', 'je km')); satz.push(s <= 5 ? 'Sehr gleichmäßig' : s <= 10 ? 'Gleichmäßig' : 'Ungleichmäßig: Tempo schwankt'); }
-    if (zs) k.push(fig(fmtDauer(z[3]), '', 'in Zone 4'));
-    const vd = bestForm(vor); if (vd) { let a = 3000, b = 30000; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (zeitFuer(m, vd) < 3600) a = m; else b = m; } const sw = 3600 / a * 1000; k.push(fig(fmtPace(sw), '/km', 'Schwelle')); satz.push('Schwellentempo aus deiner Form: das Tempo, das du rund eine Stunde halten könntest'); }
+    if (kmV.length >= 2) { const m = mittelV(kmV), s = mittelV(kmV.map(v => Math.abs(v - m))); w.push(fxW('Schwankung', '±' + n0(s), 's/km', s <= 10 ? 'fx-gruen' : 'fx-orange')); satz.push(s <= 5 ? 'Sehr gleichmäßig' : s <= 10 ? 'Gleichmäßig' : 'Ungleichmäßig: Tempo schwankt'); }
+    if (zs) w.push(fxW('In Zone 4', fmtDauer(z[3]), '', 'fx-orange'));
+    const vd = bestForm(vor); if (vd) { let a = 3000, b = 30000; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (zeitFuer(m, vd) < 3600) a = m; else b = m; } w.push(fxW('Schwelle', fmtPace(3600 / a * 1000), '/km', 'fx-cyan')); }
   } else if (r.a === 'is') {
-    if (r.iv) { k.push(fig(ivText(r.iv), '', 'Belastungen')); k.push(fig(kg(ivKmh(r.iv)), 'km/h', 'Ø Belastung')); const d = dIv(r); if (d) satz.push('<span class="' + d.c + '">' + d.t + '</span> gegen das letzte ähnliche Intervall'); }
+    if (r.iv) { w.push(fxW('Belastungen', ivText(r.iv), '', 'fx-gelb')); w.push(fxW('Ø Belastung', kg(ivKmh(r.iv)), 'km/h', 'fx-cyan')); const d = dIv(r); if (d) satz.push('<span class="' + d.c + '">' + d.t + '</span> gegen das letzte ähnliche Intervall'); }
   } else if (r.a === 'wk') {
-    const vd = bestForm(vor); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; k.push(fig(fmt(p), '', 'Prognose')); satz.push((Math.abs(d) < 5 ? 'Genau wie vorhergesagt' : '<span class="' + (d < 0 ? 'up' : 'down') + '">' + fmt(Math.abs(d)) + (d < 0 ? ' schneller' : ' langsamer') + '</span> als vorhergesagt')); }
-    k.push(fig(fmtPace(r.pace), '/km', 'Ø Pace'));
+    const vd = bestForm(vor); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; w.push(fxW('Prognose', fmtDauer(p), '', 'fx-gelb')); satz.push(Math.abs(d) < 5 ? 'Genau wie vorhergesagt' : '<span class="' + (d < 0 ? 'up' : 'down') + '">' + fmtDauer(Math.abs(d)) + (d < 0 ? ' schneller' : ' langsamer') + '</span> als vorhergesagt'); }
   }
   const iv = r.a === 'is' && r.iv ? '<div class="card chart">' + ivSVG(r.iv) + '</div>' : '';
-  return k.length || iv ? secHTML(LART_N[r.a] || 'Lauf') + (k.length ? '<div class="figs">' + k.join('') + '</div>' : '') + (satz.length ? '<p class="note l-satz">' + satz.join(' · ') + '</p>' : '') + iv : '';
+  return w.length || iv || satz.length ? secHTML(LART_N[r.a] || 'Lauf') + fxRaster(w) + (satz.length ? '<p class="note l-satz">' + satz.join(' · ') + '</p>' : '') + iv : '';
 }
-/* Bestleistungen in diesem Lauf: Zeit je Strecke, Pokal, wenn es bis dahin die beste war */
 function beHTML(r, alle) {
   if (!r.be) return '';
-  const z = BE_M.filter(m => r.be[m]).map(m => { const vor = alle.filter(q => q.id !== r.id && q.be && q.be[m] && q.d <= r.d).map(q => q.be[m]), pr = !vor.length || r.be[m] < Math.min(...vor);
-    return aZeile('transparent', BE_N[m], (pr && vor.length ? POKAL + ' ' : '') + fmtDauer(r.be[m]) + ' <small>' + fmtPace(r.be[m] / m * 1000) + ' /km</small>'); });
-  return z.length ? secHTML('Bestleistungen') + '<div class="card a-liste">' + z.join('') + '</div>' : '';
+  const z = BE_M.filter(m => r.be[m]).map(m => { const vor = alle.filter(q => q.id !== r.id && q.be && q.be[m] && q.d <= r.d).map(q => q.be[m]), pr = vor.length && r.be[m] < Math.min(...vor);
+    return fxW((pr ? POKAL + ' ' : '') + BE_N[m], fmtDauer(r.be[m]), '', 'fx-gelb'); });
+  return z.length ? secHTML('Bestleistungen') + fxRaster(z) : '';
 }
 function laufSeiteHTML(id) {
   const alle = tRuns(), r = alle.find(q => q.id === id); if (!r) return '';
-  const st = lStil, art = LART_N[r.a] || 'Lauf', kopf = '<p class="l-art"><span>' + art + '</span> · ' + DF_LONG.format(parseKey(r.d)) + '</p>';
-  const gross = [['Strecke', kmf(r.m), 'km'], ['Pace', fmtPace(r.pace), '/km'], ['Zeit', fmtDauer(r.s), '']];
-  const klein = [r.hr ? fig(n0(r.hr), '', 'Ø Puls') : '', r.hm != null ? fig(n0(r.hm), 'm', 'Anstieg') : '', r.eff ? fig(kg(r.eff, 2), '', 'Effizienz') : '', !r.hm && r.sf ? fig(n0(r.sf), '', 'Schritte/min') : ''].filter(Boolean).slice(0, 3);
-  const zahlen = st === 'C' ? '' : '<div class="l-gross">' + gross.map(g => '<div><span>' + g[0] + '</span><b>' + g[1] + (g[2] ? '<small>' + g[2] + '</small>' : '') + '</b></div>').join('') + '</div>' + (klein.length ? '<div class="figs">' + klein.join('') + '</div>' : '');
-  const karte = (w, h) => { const k = karteHTML(r, w, h); return k ? '<button type="button" class="l-karte" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' : ''; };
-  let h = '';
-  if (st === 'A') h = karte(358, 200) + kopf + zahlen;
-  else if (st === 'B') h = '<div class="l-rand">' + karte(390, 260) + '</div>' + kopf + zahlen;
-  else { const k = karte(150, 150);
-    h = kopf + '<div class="l-c">' + '<div class="l-cz">' + gross.map(g => '<div><span>' + g[0] + '</span><b>' + g[1] + (g[2] ? '<small>' + g[2] + '</small>' : '') + '</b></div>').join('') + '</div>' + k + '</div>' + (klein.length ? '<div class="figs">' + klein.join('') + '</div>' : ''); }
-  h += artZusatz(r, alle);
-  if (r.km && r.km.length) h += secHTML('Abschnitte') + ksHTML(r.km);
-  if (r.ku) h += secHTML('Tempo und Puls') + '<div class="card chart"><p class="note">Tempo in km/h' + (r.ku.p.some(x => x) ? ' · <span class="down">Puls</span>' : '') + '</p>' + kurveSVG(r.ku) + '</div>';
-  const hs = r.rt ? hoeheSVG(r.rt) : ''; if (hs) h += secHTML('Höhe') + '<div class="card chart">' + hs + '</div>';
-  if (r.hz) h += secHTML('Pulszonen') + '<div class="card">' + zonenHTML(r.hz) + '</div>';
+  const st = lStil, uhr = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const kopf = '<div class="fx-kopf"><i class="fx-sym">' + LAEUFER + '</i><div><h3>' + (LART_N[r.a] || 'Lauf') + '</h3><p>' + DF_LONG.format(parseKey(r.d)) + (r.t0 ? ' · ' + uhr(r.t0) + '–' + uhr(r.t1) : '') + '</p>' + (r.ort ? '<p class="fx-ort">' + esc(r.ort) + '</p>' : '') + '</div></div>';
+  const det = secHTML('Trainingsdetails') + fxRaster([fxW('Trainingszeit', fmt(r.s), '', 'fx-gelb'), fxW('Distanz', kmf(r.m), 'km', 'fx-cyan'), r.ka ? fxW('Aktive kcal', n0(r.ka), 'kcal', 'fx-rosa') : '', r.hr ? fxW('Ø Herzfrequenz', n0(r.hr), 'S/min', 'fx-rot') : '',
+    fxW('Ø Pace', fmtPace(r.pace), '/km', 'fx-cyan'), r.hm != null ? fxW('Höhengewinn', n0(r.hm), 'm', 'fx-gruen') : '', r.sf ? fxW('Ø Trittfrequenz', n0(r.sf), 'SPM', 'fx-cyan') : '', r.pw ? fxW('Ø Leistung', n0(r.pw), 'W', 'fx-gruen') : '', r.eff ? fxW('Meter je Herzschlag', kg(r.eff, 2), '', 'fx-gelb') : '']);
+  const k = karteHTML(r, 358, st === 'A' ? 240 : 220), karte = k ? (st === 'A' ? secHTML('Karte') : '') + '<button type="button" class="l-karte" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' : '';
+  let h = kopf + (st !== 'A' ? karte : '') + det + artZusatz(r, alle);
+  if (r.km && r.km.length) h += secHTML('Abschnitte') + fxAbschnitte(r.km);
+  if (r.ku && r.ku.p.some(x => x)) h += secHTML('Herzfrequenz', 'Ø ' + (r.hr ? n0(r.hr) + ' S/min' : '')) + '<div class="card chart">' + fxKurve(r.ku.p.map((v, i) => [i * r.ku.z, v || null]), 'var(--fx-rot)', v => n0(v) + ' S/min', 'Herzfrequenz im Verlauf') + '</div>';
+  if (r.hz) h += secHTML('Herzfrequenzzonen') + fxZonen(r.hz);
+  if (r.ku) h += secHTML('Pace', 'Ø ' + fmtPace(r.pace) + ' /km') + '<div class="card chart">' + fxKurve(r.ku.v.map((v, i) => [i * r.ku.z, v >= 30 ? 36000 / v : null]), 'var(--fx-cyan)', v => fmtPace(v) + ' /km', 'Pace im Verlauf', true) + '</div>';
+  if (r.rt) { const hh = r.rt.map((p, i) => mittelV(r.rt.slice(Math.max(0, i - 3), i + 4).map(q => q[3]))); if (Math.max(...hh) - Math.min(...hh) >= 3) h += secHTML('Höhe', r.hm != null ? n0(r.hm) + ' m Gewinn' : '') + '<div class="card chart">' + fxKurve(r.rt.map((p, i) => [p[2], hh[i]]), 'var(--fx-gruen)', v => n0(v) + ' m', 'Höhe im Verlauf') + '</div>'; }
+  if (st === 'A') h += karte;
   h += beHTML(r, alle);
-  const uhr = [r.sf ? fig(n0(r.sf), '', 'Schritte/min') : '', r.sl ? fig(kg(r.sl, 2), 'm', 'Schrittlänge') : '', r.bk ? fig(n0(r.bk), 'ms', 'Bodenkontakt') : '', r.vo ? fig(kg(r.vo), 'cm', 'Vertikal') : '', r.pw ? fig(n0(r.pw), 'W', 'Leistung') : ''].filter(Boolean);
-  if (uhr.length) { h += secHTML('Laufwerte'); for (let i = 0; i < uhr.length; i += 3) h += '<div class="figs">' + uhr.slice(i, i + 3).join('') + '</div>'; }
-  return h + '<button type="button" class="ghost l-aendern" data-t="edit" data-id="' + esc(r.id) + '">Lauf ändern</button>';
+  const lw = [r.sl ? fxW('Schrittlänge', kg(r.sl, 2), 'm', 'fx-cyan') : '', r.bk ? fxW('Bodenkontakt', n0(r.bk), 'ms', 'fx-cyan') : '', r.vo ? fxW('Vertikal', kg(r.vo), 'cm', 'fx-cyan') : ''];
+  if (lw.some(Boolean)) h += secHTML('Laufwerte') + fxRaster(lw);
+  return '<div class="fx' + (st === 'C' ? ' fx-track' : '') + '">' + h + '<button type="button" class="ghost l-aendern" data-t="edit" data-id="' + esc(r.id) + '">Lauf ändern</button></div>';
 }
 
 /* Details im Blatt des Laufs (v229): Verlauf (darüber der Anstieg), Belastungen (nur Intervall/Schwelle), Zonen, darunter die Laufwerte der Uhr als Kacheln (je drei).

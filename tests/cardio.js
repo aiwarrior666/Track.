@@ -211,7 +211,7 @@ lauf(async () => {
     await hp.reload(); await hp.waitForTimeout(300); await hp.evaluate(() => { window.__post = []; window.TrackHuelle.info({ app: '4.2', health: 'an', details: true, route: true }); });
     await bereich(hp, 'training'); await hp.click('#v-training .subtabs [data-v="cardio"]'); await hp.waitForTimeout(100);
     await hp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="lauf"][data-id="r"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="lauf"][data-id="r"]').click(); }); await hp.waitForTimeout(150);
-    P.enthaelt('Seite des Laufs: Art und Tag, Strecke, Pace, Zeit, Abschnitte mit Rest 0,90 km', await text(hp, '#an-body'), ['Zone 2 · 1. Dezember 2026', 'Strecke 3,9km', 'Pace 10:46/km', 'Zeit 42:00', 'Abschnitte', '1 7:00', '0,90 10:00 140', 'Lauf ändern']);
+    P.enthaelt('Seite des Laufs wie in Fitness: Art und Tag, Trainingsdetails, Abschnitte mit Rest 0,90 km', await text(hp, '#an-body'), ['Zone 2', '1. Dezember 2026', 'Trainingszeit 42:00', 'Distanz 3,9KM', 'Ø Pace 10:46/KM', 'Abschnitte', '1 7:00/KM 149S/MIN', '0,90 10:00/KM 140S/MIN', 'Lauf ändern']);
     const karte = await hp.evaluate(() => window.__post.filter(q => q.art === 'karte'));
     P.ok('Karte bei der iPhone-App angefragt, mit Strecke und Größe; bis zur Antwort steht die Linie', karte.length === 1 && karte[0].rt.length === 3 && karte[0].w === 358 && !!(await hp.$('#an-body .k-svg path.k-linie')), JSON.stringify(karte).slice(0, 200));
     await hp.evaluate(k => window.TrackHuelle.karte({ key: k, bild: 'data:image/jpeg;base64,AAAA' }), karte[0].key); await hp.waitForTimeout(60);

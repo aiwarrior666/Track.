@@ -63,6 +63,7 @@ final class Gesundheit {
     private let ruhepuls = HKQuantityType(.restingHeartRate)
     private let schlaf = HKCategoryType(.sleepAnalysis)
     private let streckeGPS = HKSeriesType.workoutRoute()                 // ab 4.2: GPS-Punkte eines Trainings (Karte in der Web-App)
+    private let kalorien = HKQuantityType(.activeEnergyBurned)            // ab 4.2: aktive Kilokalorien eines Laufs (Kopf der Lauf-Seite wie in Fitness)
     private let hrv = HKQuantityType(.heartRateVariabilitySDNN)
     private let sauerstoff = HKQuantityType(.oxygenSaturation)            // ab 3.8: SpO2, als Anteil 0–1
     private let atem = HKQuantityType(.respiratoryRate)                   // ab 3.8: Atemzüge pro Minute, misst die Uhr im Schlaf
@@ -72,7 +73,7 @@ final class Gesundheit {
     private let rmssd = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier(rawValue: "HKQuantityTypeIdentifierHeartRateVariabilityRMSSD"))
     private let proMinute = HKUnit.count().unitDivided(by: .minute())
     private var leseArten: Set<HKObjectType> {
-        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur, bewegung, streckeGPS]
+        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur, bewegung, streckeGPS, kalorien]
         if let r = rmssd { arten.insert(r) }
         return arten
     }
@@ -195,6 +196,9 @@ final class Gesundheit {
                 if let v = self.mittel(training, self.leistung, .watt()) { d["pw"] = v }
                 if let v = training.statistics(for: self.schritte)?.sumQuantity()?.doubleValue(for: .count()), v.isFinite, v > 0 { d["st"] = v.rounded() }
                 if let v = (training.metadata?[HKMetadataKeyElevationAscended] as? HKQuantity)?.doubleValue(for: .meter()), v.isFinite, v >= 0 { d["hm"] = v.rounded() }
+                // ab 4.2: Beginn und Ende in ms, aktive kcal (für den Kopf wie in Fitness)
+                d["t0"] = (training.startDate.timeIntervalSince1970 * 1000).rounded(); d["t1"] = (training.endDate.timeIntervalSince1970 * 1000).rounded()
+                if let v = training.statistics(for: self.kalorien)?.sumQuantity()?.doubleValue(for: .kilocalorie()), v.isFinite, v > 0 { d["ka"] = v.rounded() }
                 sperre.lock(); aus[id] = d; sperre.unlock()   // die Antworten früherer Trainings können schon laufen
                 if self.route {
                     // ab 4.2: Strecke (GPS) als rt, dazu rv = 1, damit die Web-App weiß, dass danach gefragt wurde (auch wenn der Lauf keine hat: dann rt leer).
@@ -202,7 +206,12 @@ final class Gesundheit {
                     gruppe.enter()
                     self.streckeVon(training) { rt in
                         sperre.lock(); if let rt = rt { aus[id]?["rt"] = rt; aus[id]?["rv"] = 1 }; sperre.unlock()
-                        gruppe.leave()
+                        // Ort des Starts (Stadt oder Stadtteil) wie im Kopf in Fitness; ohne Antwort fehlt er einfach
+                        guard let p = rt?.first else { return gruppe.leave() }
+                        CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: p[0], longitude: p[1])) { orte, _ in
+                            if let o = orte?.first, let name = o.locality ?? o.subLocality ?? o.name { sperre.lock(); aus[id]?["ort"] = String(name.prefix(40)); sperre.unlock() }
+                            gruppe.leave()
+                        }
                     }
                 }
                 gruppe.enter()
