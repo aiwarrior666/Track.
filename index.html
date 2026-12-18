@@ -5799,6 +5799,7 @@ function normK(o) {
   out.uhr = {};
   if (o && o.uhr && typeof o.uhr === 'object') for (const d in o.uhr) { const u = o.uhr[d]; if (isKey(d) && u && typeof u === 'object' && u.s >= 60 && u.s <= 43200) out.uhr[d] = Object.assign({ s: Math.round(u.s) }, u.hr >= 30 && u.hr <= 250 ? { hr: Math.round(u.hr) } : {}, typeof u.h === 'string' && u.h ? { h: u.h.slice(0, 40) } : {}); }
   if (o && o.emp === 0) out.emp = 0;
+  if (o && isKey(o.drAlt)) out.drAlt = o.drAlt;   // ab diesem Tag ist nur Drop, was so angegeben ist (18.12., kDi, drAltSetzen)
   if (o && typeof o.pn === 'string' && o.pn.trim()) out.pn = o.pn.trim().slice(0, 40);   // Name des ganzen Plans (v148, sein Wunsch: „Name des Gym-Plans änderbar“); fehlt = „Plan“
   if (o && o.res === 0) out.res = 0;
   const lv = o && o.live;
@@ -5827,7 +5828,7 @@ const BW_OHNE = 75;
 const exBw = (id, d) => { if (!(K.ex[id] && K.ex[id].bw)) return 0; const g = bwAm(d || todayKey()) || BW_OHNE; return Math.round(g * bwAnteil(id) * 10) / 10; };   // seit v302 im Blatt der Übung zu schalten („Körpergewicht zählt mit“)
 /* Statistik ab (v136 bis v214, K.ab) ist weg (sein Wort 4.12.: „auf alle Einheiten in Track anwenden“): Jede Einheit zählt für den Fortschritt. Ein ab aus alten Sicherungen fällt in normK weg. */
 /* di: Nummer des Dropsatzes in dieser Einheit (−1: keiner), für die Verbesserung, die ihn auslässt. Der letzte Satz, wenn die Übung im Plan der Einheit „Dropsatz“ hat (v191);
-   sonst der 4. Satz (v192, sein Wort: „jeder 4. Satz ist immer Drop gewesen“; seine Pläne hatten keinen Dropsatz eingetragen).
+   sonst der 4. Satz (v192, sein Wort: „jeder 4. Satz ist immer Drop gewesen“; seine Pläne hatten keinen Dropsatz eingetragen), seit dem 18.12. nur noch an Tagen vor K.drAlt (kDi).
    Dropsatz je Tag (N1, Nacht 12./13.12.): Bis dahin las kDrop den Dropsatz früherer Tage aus dem Plan von heute. Nach „Auch im Plan“, „Entfernen“, Dropsatz aus oder einem gelöschten
    Plan zählte der alte Dropsatz rückwirkend wie ein Satz (Kraft, Rekorde, Satzfarben). Darum steht er, sobald er sich sonst änderte, am Tag selbst: meta[tag].dr. Geschrieben nur bei
    seiner Handlung (Training speichern, Plan ändern oder löschen, kDrFest), nie beim Laden; fehlt dr, gilt wie bisher der Plan der Einheit. */
@@ -5845,9 +5846,11 @@ function kDrFest(pid, neu) {
   return q;
 }
 const mitDrFest = (q, pid, neu) => { const f = kDrFest(pid, neu); if (Object.keys(f).length) q.meta = Object.assign(q.meta || {}, f); return q; };
-const kDi = (sets, dr) => dr && sets.length > 1 ? sets.length - 1 : sets.length >= 4 ? 3 : -1;
+/* Seit dem 18.12. (sein Wort: „Dropsatz ist nur Drop, wenn man ihn auch so angibt“) gilt der 4. Satz nur noch an Tagen vor K.drAlt als Drop (seine Einheiten von früher bleiben,
+   wie sie waren); ab dann ist nur Drop, was im Plan oder im Training als „Dropsatz“ steht. d = Tag der Einheit. */
+const kDi = (sets, dr, d) => dr && sets.length > 1 ? sets.length - 1 : sets.length >= 4 && d && K.drAlt && d < K.drAlt ? 3 : -1;
 /* dl (P6): Einheit einer leichten Woche (meta.dl). Sie zählt als Einheit (Zahl, Zeit, Kalender, Runde, Pause), aber nicht für Empfehlung, Kraft, Tempo, Rekorde und Vergleiche (ohneDl) */
-const kHist = id => Object.keys(K.log).filter(d => K.log[d][id]).sort().map(d => Object.assign({ d, sets: K.log[d][id], bw: exBw(id, d), kb: !!(K.ex[id] && K.ex[id].bw), di: kDi(K.log[d][id], kDrop(d, id)) }, K.meta && K.meta[d] && K.meta[d].dl ? { dl: 1 } : {}));
+const kHist = id => Object.keys(K.log).filter(d => K.log[d][id]).sort().map(d => Object.assign({ d, sets: K.log[d][id], bw: exBw(id, d), kb: !!(K.ex[id] && K.ex[id].bw), di: kDi(K.log[d][id], kDrop(d, id), d) }, K.meta && K.meta[d] && K.meta[d].dl ? { dl: 1 } : {}));
 /* Ohne die Einheiten einer leichten Woche (P6): Empfehlung, Stillstand, Kraft, Tempo, Rekord, Satzfarben und Prozente vergleichen nur normale Einheiten; ohne dl ändert das nichts */
 const ohneDl = hist => hist.some(x => x.dl || ((K.meta || {})[x.d] || {}).dl) ? hist.filter(x => !(x.dl || ((K.meta || {})[x.d] || {}).dl)) : hist;
 const istDl = x => !!(x && (x.dl || ((K.meta || {})[x.d] || {}).dl));
@@ -7842,7 +7845,7 @@ function paintL() {
     return !s.done || !l || !q[1] || Lw.dl ? ['', ''] : q[0] > l[0] ? [m((Math.round((q[0] - l[0]) * 100) / 100).toLocaleString('de-DE')), ''] : q[0] === l[0] && q[1] > l[1] ? ['', m(q[1] - l[1])] : ['', '']; };
   /* Spalte 1RM: das geschätzte Maximum des Satzes; grün am Satz, der heute der Rekord ist */
   /* nach dem Abhaken: 1RM grün oder rot gegen denselben Satz beim letzten Mal (v200, seit v202 nur Farbe), Rekord golden mit Pokal (v203) */
-  const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done && !Lw.dl ? satzK(satzP(q, j, diL, last, bwL)) : '') + '">' + rmText(e1(q[0] + bwL, q[1])) + (rek && rek.j === j ? POKAL : '') + '</span>'; };
+  const bwL = exBw(it.id, Lw.date), diL = kDi(it.sets, it.dr, Lw.date), rm = (s, j) => { const q = lNum(s); return '<span class="rm' + (rek && rek.j === j ? ' rek' : s.done && !Lw.dl ? satzK(satzP(q, j, diL, last, bwL)) : '') + '">' + rmText(e1(q[0] + bwL, q[1])) + (rek && rek.j === j ? POKAL : '') + '</span>'; };
   const pv = (s, j, f, was) => '<button type="button" class="pv" id="l-' + f + '" data-la="num" data-f="' + f + '" data-s="' + j + '" aria-label="' + esc(name) + ', Satz ' + (j + 1) + ', ' + was + ' ändern">' + val(s[f]) + '</button>';
   let h = '<div class="lx"><div class="lx-k"><div class="lx-n"><h3><span>' + esc(name) + '</span></h3>' +
     '<button type="button" class="lx-m" data-la="menu" aria-expanded="' + lMenu + '" aria-label="Sätze und Übung ändern">' + DOTS + '</button>' +
@@ -8054,7 +8057,7 @@ const kMerk = () => { const h = {}, b = {}; return { H: id => h[id] || (h[id] = 
 function einBilanz(d, merk) {
   const day = kDay(d), m = (K.meta || {})[d], dl = !!(m && m.dl), vs = []; let bes = 0, von = 0, rec = 0;
   const ue = day.map(x => {
-    const h = dl ? [] : ohneDl(merk ? merk.H(x.id) : kHist(x.id)).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id)) }, vor = h[h.length - 1] || null,
+    const h = dl ? [] : ohneDl(merk ? merk.H(x.id) : kHist(x.id)).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id), d) }, vor = h[h.length - 1] || null,
       b = setsBesser(cur, vor), r = !!recOf(x.sets, h, cur.bw), dp = dl ? null : einDelta(cur, vor), ew = einWert(cur) || { v: 0, w: false };
     bes += b.n; von += b.von; if (r) rec++;
     { const y = vor ? einWert({ sets: vor.sets, bw: cur.bw, di: vor.di }) : null; if (y && ew.v > 0 && y.w === ew.w && y.v > 0) vs.push(ew.v / y.v - 1); }   // G1: gegen letztes Mal bei gleichem Körpergewicht (wie einDelta)
@@ -13589,7 +13592,8 @@ setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
 
 /* Was beim Laden bereinigt wurde (norm…), gleich so speichern, ohne als Änderung für die Sicherung zu zählen. Bis v260 tat das nebenbei der Verlauf der Pflichten bei jedem Start;
    nur nach gelungenem Laden, damit ein unlesbarer Stand nicht überschrieben wird. */
-if (loadLocal()) { still = true; try { saveLocal(); } finally { still = false; } }
+const geladen = loadLocal();
+if (geladen) { still = true; try { saveLocal(); } finally { still = false; } }
 /* Fest eingebaute Pläne (startGym, v89 bis v302): Seine drei Pläne und ihre Übungen standen in der App selbst (Block start-gym) und wurden auf jedem neuen Gerät einmal eingelesen
    (Merker takt.start = Stand des Blocks). Seit G3 (16.12., sein Ja: für die Veröffentlichung beginnt jedes neue Gerät leer) ausgebaut: Auf seinem Gerät ist es gelaufen, seine Pläne
    liegen in seinen Daten und in der Sicherung. Der Merker bleibt liegen. Als Testdaten stehen die drei Pläne in tests/start-gym.json. */
@@ -13600,6 +13604,11 @@ if (loadLocal()) { still = true; try { saveLocal(); } finally { still = false; }
    Seit v166 ausgebaut: Auf seinem Gerät ist es gelaufen, und ein Lösch-Schritt soll nicht dauerhaft im Start stehen. Merker und Kopie bleiben liegen. */
 /* Cardio neu beginnen (v231 bis v266, sein Wort 8.12.): Einmal je Gerät gingen alle Läufe vor dem 7.12.2026 (Merker takt.laufNeu, Kopie takt.laufAlt bleiben liegen).
    Seit dem Audit 11.12. ausgebaut: Auf seinem Gerät ist er gelaufen, auf einem neuen Gerät löschte er nach dem Einlesen der Sicherung alle alten Läufe (8 → 2). */
+/* Dropsatz nur, wo er angegeben ist (18.12.): K.drAlt = Tag des ersten Starts mit dieser Regel, einmal je Datenstand. Einheiten davor behalten den 4. Satz als Drop (v192),
+   alles ab dann nur den angegebenen. Auch ohne Einheiten gesetzt, sonst bekäme ein neues Gerät den Tag erst nach dem ersten Training und das zählte nach der alten Regel.
+   Eine eingelesene Sicherung ohne drAlt lässt den Tag stehen (patch), ihre Einheiten liegen davor; eine mit drAlt bringt ihren Tag mit. Gespeichert leise wie das Bereinigen oben,
+   aber nur nach gelungenem Laden: Auf einem leeren Gerät oder bei einem unlesbaren Stand steht der Tag nur im Speicher der App und geht mit der ersten Eingabe mit. */
+if (!K.drAlt) { if (geladen) { still = true; try { kdoc.patch({ drAlt: todayKey() }); } finally { still = false; } } else K.drAlt = todayKey(); }
 if (tBand) saveLocal();   // Läufe vom Laufband wurden beim Laden verworfen: gleich speichern, damit sie auch im Speicher gelöscht sind
 cleanCats();
 leiste();

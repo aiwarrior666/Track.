@@ -1156,7 +1156,42 @@ lauf(async () => {
   await bereich(gq.page, 'training'); await gq.page.click('#v-training .subtabs [data-v="kraft"]'); await gq.page.waitForTimeout(150);
   const vq = await text(gq.page, '#v-training .figs');
   P.ok('4. Satz zählt ohne Plan als Dropsatz: kein Minus', !vq.includes('−'), vq);
+  /* Dropsatz nur, wo er angegeben ist (18.12., sein Wort: „Dropsatz ist nur Drop, wenn man ihn auch so angibt“). K.drAlt = Tag, ab dem das gilt; davor bleibt der 4. Satz Drop (v192),
+     damit seine Einheiten von früher gleich bleiben.
+     a) Stand von früher ohne drAlt: Der Start setzt ihn auf heute (25.11.), beide Einheiten liegen davor → oben kein Minus; gespeichert drAlt 2026-11-25.
+     b) drAlt 22.11.: Die Einheit vom 24.11. zählt ihren 4. Satz mit. Von Hand (Epley): 20.11. ohne Satz 4: (80 + 80 + 78) / 3 = 79,33; 24.11. mit 20 × 8 = 25,33:
+        (80 + 80 + 78 + 25,33) / 4 = 65,83. Kraft = Schnitt beider (72,58) gegen die erste (79,33) → −8,5 %.
+     c) Gegenfall zu b: am 24.11. „Dropsatz“ angegeben (meta.dr) → kein Minus.
+     d) Der Tag wandert nicht: einen Tag später neu geöffnet bleibt er; eine Sicherung ohne drAlt lässt ihn stehen, eine mit drAlt bringt ihren mit; ein leeres Gerät mit einer alten Sicherung
+        bekommt den Tag des Einlesens (ihre Einheiten liegen davor). */
+  { const sq = await gespeichert(gq.page);
+  P.ok('Stand von früher: drAlt beim Start auf heute gesetzt und gespeichert (2026-11-25)', sq.K.drAlt === '2026-11-25', String(sq.K.drAlt));
   await gq.browser.close();
+  const kraftVon = async (K, uhr) => { const o = await oeffnen({ uhr: uhr || new Date(2026, 10, 25, 12), daten: { S: { routines: [], running: null }, LY: {}, K } });
+    await bereich(o.page, 'training'); await o.page.click('#v-training .subtabs [data-v="kraft"]'); await o.page.waitForTimeout(150); return o; };
+  const KN = JSON.parse(JSON.stringify(KQ)); KN.drAlt = '2026-11-22';
+  const gn = await kraftVon(KN), vn = await text(gn.page, '#v-training .figs');
+  P.ok('ab drAlt ohne Angabe: der 4. Satz zählt mit → Kraft −8,5 %', vn.includes('−8,5 %'), vn);
+  P.ok('drAlt bleibt beim Start, wie er war (2026-11-22)', (await gespeichert(gn.page)).K.drAlt === '2026-11-22');
+  await gn.browser.close();
+  const KD = JSON.parse(JSON.stringify(KN)); KD.meta = { '2026-11-24': { plan: null, dr: ['a'] } };
+  const gd = await kraftVon(KD), vd = await text(gd.page, '#v-training .figs');
+  P.ok('Gegenfall: ab drAlt mit angegebenem Dropsatz → kein Minus', !vd.includes('−'), vd);
+  await gd.browser.close();
+  const gt = await kraftVon(sq.K, new Date(2026, 10, 26, 12)), datei = (K) => ({ name: 'datei.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'takt', v: 1, K })) });
+  P.ok('einen Tag später neu geöffnet: drAlt bleibt 2026-11-25', (await gespeichert(gt.page)).K.drAlt === '2026-11-25');
+  await bereich(gt.page, 'heute'); await gt.page.setInputFiles('#bk-file', datei({ ex: { z: { n: 'Zieh' } }, log: { '2026-11-10': { z: [[10, 10]] } }, plans: {}, meta: {} })); await gt.page.waitForTimeout(300);
+  P.ok('Sicherung ohne drAlt eingelesen: drAlt bleibt 2026-11-25', (await gespeichert(gt.page)).K.drAlt === '2026-11-25');
+  await gt.page.setInputFiles('#bk-file', datei({ ex: {}, log: {}, plans: {}, meta: {}, drAlt: '2026-11-10' })); await gt.page.waitForTimeout(300);
+  P.ok('Sicherung mit drAlt eingelesen: ihr Tag gilt (2026-11-10)', (await gespeichert(gt.page)).K.drAlt === '2026-11-10');
+  await gt.browser.close();
+  const ge = await oeffnen({ uhr: new Date(2026, 10, 27, 12) }); await bereich(ge.page, 'heute');
+  await ge.page.setInputFiles('#bk-file', datei(KQ)); await ge.page.waitForTimeout(300);
+  P.ok('leeres Gerät, alte Sicherung ohne drAlt: Tag des Einlesens (2026-11-27), ihre Einheiten zählen wie bisher', ((await gespeichert(ge.page)).K || {}).drAlt === '2026-11-27');
+  await bereich(ge.page, 'training'); await ge.page.click('#v-training .subtabs [data-v="kraft"]'); await ge.page.waitForTimeout(150);
+  const ve = await text(ge.page, '#v-training .figs'); P.ok('… und dort kein Minus (4. Satz bleibt Drop)', !ve.includes('−'), ve);
+  await ge.browser.close();
+  }
   /* Körpergewicht schwankt (v194, seine Frage: „warum Rekord +2,6 %, obwohl alles gleich war?“): Klimmzüge ohne Zusatzgewicht, gleiche Wdh, nur die Waage höher → „gleich“, kein Rekord, kein Plus */
   const KW = { ex: { a: { n: 'Klimmzug', bw: 1 } }, log: { '2026-11-18': { a: [[0, 12], [0, 10], [0, 8]] }, '2026-11-24': { a: [[0, 12], [0, 10], [0, 8]] } }, plans: {}, meta: {}, live: null };
   const gw = await oeffnen({ uhr: new Date(2026, 10, 25, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KW, W: { entries: { '2026-11-18': 80, '2026-11-24': 82 } } } });
