@@ -2062,10 +2062,11 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .tabs-in.zieht .tab[aria-current="page"]::before{display:none}
 @media (prefers-color-scheme:light){.ov-g,#v-heute .ov-w i.an{filter:none;box-shadow:none}.ov-g .of0{stop-opacity:.14}}
 
-/* Leiste unten ohne äußere Linie (18.12. abends, seine Wahl Z nach „wie Monat/Jahr“ und „nur Glas“): nur Milchglas, eine Spur getönt (damit die Schrift über Hellem lesbar bleibt), ohne Kante
-   und ohne Schatten. Der einzige Glas-Ring ist der gewählte Bereich: eine Linie je Teil (DESIGN.md). Steht nach dem Block „Glas (v303)“, der sonst Ring und Kante setzt. */
-.tabs-in{background:color-mix(in srgb,var(--bg) 45%,transparent);box-shadow:none}
-.tabs-in::after{display:none}
+/* Leiste unten (18.12. abends, seine Wahl 1 nach „äußere Linien weg“, „nur Glas“ und „fand vorher besser sogar Glas außen, mehr Transparenz und dafür nicht innen Glas, also nicht doppelt“):
+   außen der Glas-Ring wie bisher, die Fläche durchsichtiger (Grund zu 22 %), der gewählte Bereich ohne Linse und ohne Schein: nur hell und fett (.tab[aria-current]).
+   Eine Linie je Teil (DESIGN.md). Steht nach dem Block „Glas (v303)“, der sonst Fläche und Linse setzt. */
+.tabs-in{background:var(--g-aus),color-mix(in srgb,var(--bg) 22%,transparent);box-shadow:var(--g-pix),0 14px 40px -10px rgba(0,0,0,.45)}
+.tabs-in::before,.tabs-in.breit::before,.tabs-in.zieht::before,.tab[aria-current="page"]::before{display:none}
 @media (max-width:350px){.f-kopf .note{display:none}}   /* Fortschritt (seine Wahl A): auf schmalen iPhones nur der Schalter, „Oben ist besser“ bräche sonst in drei Zeilen um */
 </style>
 <script>

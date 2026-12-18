@@ -22,7 +22,7 @@ const TAFEL = `(() => { const t = document.createElement('div'); t.id = 'glas-ta
     '<div class="card" id="g-card" style="width:160px;height:70px;margin:0"></div><button class="ghost" id="g-ghost" style="width:120px"></button><button class="chip" aria-pressed="false" id="g-chip">Chip</button><button class="chip" aria-pressed="true" id="g-chip2">Chip</button><input type="text" id="g-feld" style="width:120px">';
   document.body.appendChild(t); })()`;
 const RING = [['#g-x', 'Schließen (rund, 32)'], ['#g-xs', 'runder Knopf 36'], ['#g-add', 'Zahnrad und „+“ (rund, 30)'], ['#g-m', '„…“'], ['#g-wd', 'heute in der Wochenleiste'], ['#g-chip2', 'gewählter Chip']];
-/* Leiste unten seit 18.12. (seine Wahl Z) ohne Ring außen: nur Milchglas, der Ring sitzt am gewählten Bereich. Sie steht deshalb nicht mehr in SCHWEB, sondern in st.schweb mit „kein Ring“. */
+/* Leiste unten seit 18.12. (seine Wahl 1): Ring außen, die Fläche durchsichtiger als die anderen Schwebenden; geprüft über st.schweb, nicht im Bildvergleich */
 const SCHWEB = [['#g-toast', 'Hinweis'], ['#g-pm', 'Menü']];
 
 async function messen(P, was, { schaerfe, hell, tol }) {
@@ -66,22 +66,14 @@ lauf(async () => {
   P.ok('Flächen der Seite sind nicht mehr durchsichtig (--surface)', st.flaeche && st.flaeche !== 'transparent', st.flaeche);
   P.ok('runde Knöpfe, „…“, heute, Markierung: keine Fläche, Ring in ::before, keine alte Kante', st.rund.split(' | ').every(x => x === 'rgba(0, 0, 0, 0) true false'), st.rund);
   P.ok('heute in der Wochenleiste trägt keine Bereichsfarbe mehr', st.heute);
-  P.ok('Schwebendes: Unschärfe und Ring; die Leiste unten Unschärfe ohne Ring außen (seine Wahl 18.12.)', st.schweb === 'true false | true true | true true', st.schweb);
+  P.ok('Schwebendes: Unschärfe und Ring; die Leiste unten mit Ring außen (seine Wahl 1, 18.12.)', st.schweb === 'true true | true true | true true', st.schweb);
   await p.evaluate(() => document.querySelector('#glas-tafel').remove());
 
-  // Leiste unten: Die Markierung steht genau auf dem Knopf des gewählten Bereichs; sie trägt keine Farbe
-  const lage = () => p.evaluate(() => { const bar = document.querySelector('.tabs-in'), c = getComputedStyle(bar, '::before'), m = new DOMMatrix(c.transform), b = bar.getBoundingClientRect();
-    const t = document.querySelector('.tab[aria-current="page"]').getBoundingClientRect(), w = parseFloat(c.width) * m.a, h = parseFloat(c.height) * m.d, x = b.left + parseFloat(c.left) + m.e, y = b.top + parseFloat(c.top) + m.f;
-    const a = getComputedStyle(document.querySelector('.tab[aria-current="page"]'), '::before');
-    return { ring: [x, y, w, h].map(v => Math.round(v * 10) / 10), knopf: [t.left, t.top, t.width, t.height].map(v => Math.round(v * 10) / 10), f: +getComputedStyle(bar).getPropertyValue('--f'), bg: c.backgroundColor + ' ' + c.boxShadow, aus: [parseFloat(a.width), parseFloat(a.left)] }; });
-  const passt = (l, sx, sy) => { const [x, y, w, h] = l.ring, [tx, ty, tw, th] = l.knopf, f = (sx || l.f); return Math.abs(w - tw * f) < .6 && Math.abs(h - th * (sy || 1)) < .6 && Math.abs(x + w / 2 - (tx + tw / 2)) < .6 && Math.abs(y + h / 2 - (ty + th / 2)) < .6; };
-  for (const b of ['heute', 'routinen', 'gewicht', 'haushalt', 'training']) { await bereich(p, b); await p.waitForTimeout(650); const l = await lage();
-    P.ok('Leiste, Bereich ' + b + ': der Ring steht genau auf dem Knopf' + (l.f > 1 ? ' (' + l.f + '-fach breit)' : ''), passt(l) && l.bg === 'rgba(0, 0, 0, 0) none' && Math.abs(l.aus[0] - l.knopf[2] * l.f) < .6, JSON.stringify(l)); }
-  await bereich(p, 'gewicht'); await p.waitForTimeout(650);
-  P.ok('„Gesundheit“ in voller Leiste: Ring 13 % breiter als der Knopf', (await lage()).f === 1.13, JSON.stringify(await lage()));
-  await p.evaluate(() => document.querySelector('.tabs-in').classList.add('zieht')); await p.waitForTimeout(50);
-  { const l = await lage(); P.ok('unter dem Finger: Ring 7 % breiter und 12 % höher, um die Mitte des Knopfs', passt(l, 1.07, 1.12), JSON.stringify(l)); }
-  await p.evaluate(() => document.querySelector('.tabs-in').classList.remove('zieht'));
+  // Leiste unten (18.12., seine Wahl 1): kein Glas am gewählten Bereich (keine Linse, kein Schein), er ist nur hell und fett; außen der Ring
+  const leiste = () => p.evaluate(() => { const bar = document.querySelector('.tabs-in'), t = document.querySelector('.tab[aria-current="page"]'), n = document.querySelector('.tab:not([aria-current="page"])');
+    return { linse: getComputedStyle(bar, '::before').display, schein: getComputedStyle(t, '::before').display, ring: getComputedStyle(bar, '::after').display, fett: getComputedStyle(t).fontWeight, hell: getComputedStyle(t).color !== getComputedStyle(n).color }; });
+  for (const b of ['heute', 'routinen', 'gewicht', 'haushalt', 'training']) { await bereich(p, b); await p.waitForTimeout(300); const l = await leiste();
+    P.ok('Leiste, Bereich ' + b + ': Ring außen, kein Glas am gewählten Knopf, er ist hell und fett', l.linse === 'none' && l.schein === 'none' && l.ring !== 'none' && l.fett === '600' && l.hell, JSON.stringify(l)); }
 
   // Schalter (mit Bewegung): Markierung gleitet herüber und steht danach auf ihrem Knopf; ohne Bewegung steht sie sofort richtig
   const b2 = await oeffnen({ daten: beispiel(), schaerfe: 3, bewegung: true }), bp = b2.page;
@@ -106,12 +98,10 @@ lauf(async () => {
   P.ok('kein Fehler in der App', !o.fehler.length, o.fehler.join(' · '));
   await o.browser.close();
 
-  // 320 px: Leiste und heute stehen richtig, nichts ragt hinaus
+  // 320 px: nichts ragt hinaus
   const s = await oeffnen({ daten: beispiel(), schaerfe: 3, breite: 320 }), q = s.page;
   await bereich(q, 'gewicht'); await q.waitForTimeout(650);
-  const eng = await q.evaluate(() => { const bar = document.querySelector('.tabs-in'), c = getComputedStyle(bar, '::before'), m = new DOMMatrix(c.transform), b = bar.getBoundingClientRect(), t = document.querySelector('.tab[aria-current="page"]').getBoundingClientRect();
-    const w = parseFloat(c.width) * m.a, x = b.left + parseFloat(c.left) + m.e; return { f: +getComputedStyle(bar).getPropertyValue('--f'), mitte: Math.round((x + w / 2 - t.left - t.width / 2) * 10) / 10, breite: Math.round((w - t.width * 1.24) * 10) / 10, rand: x >= b.left && x + w <= b.right, quer: document.documentElement.scrollWidth <= 320 }; });
-  P.ok('320 px, „Gesundheit“: Ring 24 % breiter, mittig auf dem Knopf, in der Leiste, nichts ragt hinaus', eng.f === 1.24 && Math.abs(eng.mitte) < .6 && Math.abs(eng.breite) < .6 && eng.rand && eng.quer, JSON.stringify(eng));
+  P.ok('320 px: die Leiste passt, nichts ragt hinaus', await q.evaluate(() => { const b = document.querySelector('.tabs-in').getBoundingClientRect(); return b.left >= 0 && b.right <= 320 && document.documentElement.scrollWidth <= 320; }));
   await s.browser.close();
 
   // Nachtblau: dieselben Regeln
