@@ -2062,6 +2062,11 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .tabs-in.zieht .tab[aria-current="page"]::before{display:none}
 @media (prefers-color-scheme:light){.ov-g,#v-heute .ov-w i.an{filter:none;box-shadow:none}.ov-g .of0{stop-opacity:.14}}
 
+/* Leiste unten ohne äußere Linie (18.12. abends, seine Wahl Z nach „wie Monat/Jahr“ und „nur Glas“): nur Milchglas, eine Spur getönt (damit die Schrift über Hellem lesbar bleibt), ohne Kante
+   und ohne Schatten. Der einzige Glas-Ring ist der gewählte Bereich: eine Linie je Teil (DESIGN.md). Steht nach dem Block „Glas (v303)“, der sonst Ring und Kante setzt. */
+.tabs-in{background:color-mix(in srgb,var(--bg) 45%,transparent);box-shadow:none}
+.tabs-in::after{display:none}
+@media (max-width:350px){.f-kopf .note{display:none}}   /* Fortschritt (seine Wahl A): auf schmalen iPhones nur der Schalter, „Oben ist besser“ bräche sonst in drei Zeilen um */
 </style>
 <script>
 /* Ränder für Notch und Home-Balken (v197): Die iPhone-App liefert sie erst, nachdem die Seite geladen ist; bis dahin lag alles 47 px zu hoch und die Karten auf Heute schrumpften sichtbar.

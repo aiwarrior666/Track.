@@ -22,7 +22,8 @@ const TAFEL = `(() => { const t = document.createElement('div'); t.id = 'glas-ta
     '<div class="card" id="g-card" style="width:160px;height:70px;margin:0"></div><button class="ghost" id="g-ghost" style="width:120px"></button><button class="chip" aria-pressed="false" id="g-chip">Chip</button><button class="chip" aria-pressed="true" id="g-chip2">Chip</button><input type="text" id="g-feld" style="width:120px">';
   document.body.appendChild(t); })()`;
 const RING = [['#g-x', 'Schließen (rund, 32)'], ['#g-xs', 'runder Knopf 36'], ['#g-add', 'Zahnrad und „+“ (rund, 30)'], ['#g-m', '„…“'], ['#g-wd', 'heute in der Wochenleiste'], ['#g-chip2', 'gewählter Chip']];
-const SCHWEB = [['#g-bar', 'Leiste unten'], ['#g-toast', 'Hinweis'], ['#g-pm', 'Menü']];
+/* Leiste unten seit 18.12. (seine Wahl Z) ohne Ring außen: nur Milchglas, der Ring sitzt am gewählten Bereich. Sie steht deshalb nicht mehr in SCHWEB, sondern in st.schweb mit „kein Ring“. */
+const SCHWEB = [['#g-toast', 'Hinweis'], ['#g-pm', 'Menü']];
 
 async function messen(P, was, { schaerfe, hell, tol }) {
   const o = await oeffnen({ daten: beispiel(), schaerfe, hell }), p = o.page, hp = await o.browser.newPage();
@@ -55,7 +56,7 @@ lauf(async () => {
       feld: [c('#g-feld').backgroundColor, /inset/.test(c('#g-feld').boxShadow)],
       rund: ['#g-x', '#g-xs', '#g-add', '#g-m', '#g-wd', '#g-seg'].map(q => c(q).backgroundColor + ' ' + (c(q, '::before').content !== 'none') + ' ' + /inset/.test(c(q).boxShadow)).join(' | '),
       heute: c('#g-wd').backgroundImage.indexOf('color-mix') < 0 && !/srgb|rgba?\((?!255, 255, 255|0, 0, 0)/.test(c('#g-wd').boxShadow),
-      schweb: ['#g-bar', '#g-toast', '#g-pm'].map(q => /blur/.test(c(q).backdropFilter || c(q).webkitBackdropFilter || '') + ' ' + (c(q, q === '#g-bar' ? '::after' : '::before').content !== 'none')).join(' | '),
+      schweb: ['#g-bar', '#g-toast', '#g-pm'].map(q => /blur/.test(c(q).backdropFilter || c(q).webkitBackdropFilter || '') + ' ' + (q === '#g-bar' ? c(q, '::after').display !== 'none' : c(q, '::before').content !== 'none')).join(' | '),
       flaeche: v('--surface') };
     probe.remove(); return erg; });
   P.ok('Gegenfall Karte: Fläche und Kante wie vor dem Glas, kein Ring', st.karte[0] !== 'rgba(0, 0, 0, 0)' && st.karte[1] && st.karte[2] === 'none', JSON.stringify(st.karte));
@@ -65,7 +66,7 @@ lauf(async () => {
   P.ok('Flächen der Seite sind nicht mehr durchsichtig (--surface)', st.flaeche && st.flaeche !== 'transparent', st.flaeche);
   P.ok('runde Knöpfe, „…“, heute, Markierung: keine Fläche, Ring in ::before, keine alte Kante', st.rund.split(' | ').every(x => x === 'rgba(0, 0, 0, 0) true false'), st.rund);
   P.ok('heute in der Wochenleiste trägt keine Bereichsfarbe mehr', st.heute);
-  P.ok('Schwebendes: Unschärfe und Ring', st.schweb.split(' | ').every(x => x === 'true true'), st.schweb);
+  P.ok('Schwebendes: Unschärfe und Ring; die Leiste unten Unschärfe ohne Ring außen (seine Wahl 18.12.)', st.schweb === 'true false | true true | true true', st.schweb);
   await p.evaluate(() => document.querySelector('#glas-tafel').remove());
 
   // Leiste unten: Die Markierung steht genau auf dem Knopf des gewählten Bereichs; sie trägt keine Farbe
