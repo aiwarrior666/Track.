@@ -49,7 +49,7 @@ lauf(async () => {
        Belastungen 1 bis 5 mit 42 m je Abschnitt (15,12 km/h, 756 m), die sechste mit 39,9 m (14,36 km/h, 718 m): Ø (5 × 756 + 718) / 1080 s = 15,0 km/h, letzte zur ersten −5,0 %.
      Lauf A (10.11.) genauso mit 40 m je Abschnitt: 14,4 km/h, B ist also 0,6 km/h schneller.
      Lauf Z (18.11., Zone 2): 40 min mit 9 km/h, Puls erst 140, ab der Mitte 147. Ohne die ersten fünf Minuten sind die Hälften je 105 Abschnitte: Schläge 90 × 140 + 15 × 147 = 14805 gegen 105 × 147 = 15435,
-       Drift 15435 / 14805 − 1 = 4,3 %. Lauf Z0 (11.11.): Puls durchgehend 138, Drift 0.
+       Drift seit 18.12. nach Friel (erste − zweite) / erste = 1 − 14805 / 15435 = 4,1 % (bis dahin 15435 / 14805 − 1 = 4,3 %). Lauf Z0 (11.11.): Puls durchgehend 138, Drift 0.
      Zonen mit Ruhepuls 50 und Maximalpuls 185 (gemessen höchstens 170, also die Untergrenze): Grenzen 131, 144,5, 158, 171,5. Z: 20 min in Zone 2 (140), 20 min in Zone 3 (147) = 50 %; Z0: 100 %. */
   {
     const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: q => window.__post.push(JSON.parse(JSON.stringify(q))) } } }; };
@@ -77,8 +77,8 @@ lauf(async () => {
     P.ok('Intervalle erkannt: sechs Belastungen zu 3 Minuten, die erste 756 m mit Puls bis 170 und 2 Minuten Pause, die letzte 718 m ohne Pause danach',
       B.dv === 2 && B.iv.length === 6 && B.iv[0].join() === '756,180,170,120' && B.iv[5].join() === '718,180,170,0', JSON.stringify(B.iv));
     P.ok('Verlauf: 300 Abschnitte werden 75 Punkte zu 40 s; Einlaufen 9,0 km/h, Belastung 15,1 km/h', B.ku.z === 40 && B.ku.v.length === 75 && B.ku.v[0] === 90 && B.ku.v[16] === 151, JSON.stringify(B.ku).slice(0, 160));
-    P.ok('Zone-2-Lauf: keine Belastungen (ein Tempo), Drift 4,3 %, Puls-Verteilung 140 und 147 je 20 Minuten, Laufwerte der Uhr gespeichert',
-      !Z.iv && Z.dr === 4.3 && Z.hz[0] === 140 && Z.hz[1] === 1200 && Z.hz[8] === 1200 && Z.hz.length === 9 && Z.sl === 1.1 && Z.bk === 250 && Z.vo === 9.2 && Z.pw === 230 && Z.st === 6600 && Z.hm === 35, JSON.stringify(Z));
+    P.ok('Zone-2-Lauf: keine Belastungen (ein Tempo), Drift 4,1 %, Puls-Verteilung 140 und 147 je 20 Minuten, Laufwerte der Uhr gespeichert',
+      !Z.iv && Z.dr === 4.1 && Z.hz[0] === 140 && Z.hz[1] === 1200 && Z.hz[8] === 1200 && Z.hz.length === 9 && Z.sl === 1.1 && Z.bk === 250 && Z.vo === 9.2 && Z.pw === 230 && Z.st === 6600 && Z.hm === 35, JSON.stringify(Z));
     P.ok('VO2max je Tag und Ruhepuls gespeichert', g.T.vo['2026-11-15'] === 48.2 && g.T.rp === 50, JSON.stringify([g.T.vo, g.T.rp]));
     /* Seite Intervall/Schwelle */
     await bereich(hp, 'training'); await hp.click('#v-training .subtabs [data-v="cardio"]'); await hp.waitForTimeout(100);
@@ -105,14 +105,14 @@ lauf(async () => {
     P.ok('unverändert gespeichert: Kennung und Details bleiben', g.T.runs.b.h === U(2) && g.T.runs.b.dv === 2 && g.T.runs.b.iv.length === 6, JSON.stringify(g.T.runs.b).slice(0, 120));
     /* Seite Zone 2 */
     await hp.click('#v-training [data-t="art"][data-v="z2"]'); await hp.waitForTimeout(80);
-    P.enthaelt('Zone 2, „Letzter Lauf“ (offen): Anteil in Zone 2 und Pulsdrift je mit Vergleich zum Lauf davor', await text(hp, '#v-training .kvs'), ['In Zone 2 50% −50', 'Pulsdrift 4,3% +4,3', 'Z3 20:00 Z2 20:00 Z1 0:00']);
+    P.enthaelt('Zone 2, „Letzter Lauf“ (offen): Anteil in Zone 2 und Pulsdrift je mit Vergleich zum Lauf davor', await text(hp, '#v-training .kvs'), ['In Zone 2 50% −50', 'Pulsdrift 4,1% +4,1', 'Z3 20:00 Z2 20:00 Z1 0:00']);
     P.ok('… mehr Zone 2 wäre grün, mehr Drift ist rot', (await hp.$$eval('#v-training .kvs .delta.down', l => l.length)) >= 2);
     const menue = await hp.$$eval('#v-training .pull-m [data-t="metric"]', l => l.map(b => b.textContent).join('|'));
     P.ok('Auswahl im Graphen: nur Messwerte mit zwei Läufen (Schrittwerte hat nur einer)', menue === 'Effizienz|Pace|In Zone 2|Pulsdrift', menue);
     await hp.click('#v-training .pull-k'); await hp.click('#v-training .pull-m [data-v="dr"]'); await hp.waitForTimeout(80);
-    P.ok('Pulsdrift gewählt: gemerkt, Kurve mit gedrehter Achse (weniger Drift steht oben)', (await gespeichert(hp)).E.cMet === 'dr' && (await hp.$eval('#v-training svg[aria-label="Pulsdrift der letzten 2 Läufe"]', e => { const q = JSON.parse(e.dataset.pts); return q[0][1] < q[1][1] && q[1][2]; })) === 'Mi., 18. Nov. · 4,3 %');
+    P.ok('Pulsdrift gewählt: gemerkt, Kurve mit gedrehter Achse (weniger Drift steht oben)', (await gespeichert(hp)).E.cMet === 'dr' && (await hp.$eval('#v-training svg[aria-label="Pulsdrift der letzten 2 Läufe"]', e => { const q = JSON.parse(e.dataset.pts); return q[0][1] < q[1][1] && q[1][2]; })) === 'Mi., 18. Nov. · 4,1 %');
     await hp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-id="z"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-id="z"]').click(); }); await hp.waitForTimeout(100);
-    P.enthaelt('Blatt des Zone-2-Laufs: Zonen und die Laufwerte der Uhr (6600 Schritte in 40 min = 165)', await text(hp, '#t-detail'), ['Z2 20:00', '4,3% Pulsdrift', '165 Schritte/min', '1,10m Schrittlänge', '250ms Bodenkontakt', '9,2cm Vertikal', '230W Leistung', '35 m Anstieg']);
+    P.enthaelt('Blatt des Zone-2-Laufs: Zonen und die Laufwerte der Uhr (6600 Schritte in 40 min = 165)', await text(hp, '#t-detail'), ['Z2 20:00', '4,1% Pulsdrift', '165 Schritte/min', '1,10m Schrittlänge', '250ms Bodenkontakt', '9,2cm Vertikal', '230W Leistung', '35 m Anstieg']);
     await hp.fill('#t-km', '6,5'); await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp);
     P.ok('Strecke von Hand geändert: Kennung und Details sind weg, der Lauf bleibt', g.T.runs.z.m === 6500 && !g.T.runs.z.h && !g.T.runs.z.dv && !g.T.runs.z.hz && !g.T.runs.z.sl, JSON.stringify(g.T.runs.z));
     /* Einstellungen: Maximalpuls; mit 200 liegen die Grenzen bei 140 und 155, der Lauf Z0 (Puls 138) fällt aus Zone 2 */
@@ -175,6 +175,39 @@ lauf(async () => {
     P.ok('Läufe vor dem 7.12. bleiben (kein Lösch-Schritt mehr), auch nach dem Neuladen', Object.keys(g.T.runs).filter(k => g.T.runs[k]).sort().join() === 'alt,neu,uralt', JSON.stringify(g.T.runs));
     P.ok('… kein Merker und keine Kopie', await np.evaluate(() => !localStorage.getItem('takt.laufNeu') && !localStorage.getItem('takt.laufAlt')));
     await n.browser.close();
+  }
+  /* ---- Cardio neu, Scheibe 1 (18.12.): Strecke aus Health (iPhone-App ab 4.2 meldet route), km-Abschnitte, Bestleistungen, Drift nach Friel ----
+     Lauf R (1.12., Kennung U1, schon mit Details dv 2): 6 min mit 25 m je 10 s (9 km/h, Puls 150), 1 min Stehen (0 m, Puls 120), dann 30 min mit 50/3 m je 10 s (6 km/h, Puls 140) und 5 min Stehen (Puls 100).
+       Strecke 900 + 3000 = 3900 m. km 1: 900 m in 360 s + Stehen (zählt nicht) + 100 m zu 6 km/h (60 s) = 420 s, Puls (36 × 150 + 6 × 140) / 42 = 148,6; km 2 und 3: je 600 s; Rest 900 m = 540 s, Puls 140 (Stehen zählt nicht).
+       Bestleistung 1 km: ab Beginn 360 + 60 + 60 = 480 s (Stehen zählt hier mit, echte Zeit). Kein 5-km-Wert (3,9 km). Lauf S (2.12., U2): ohne Strecke im Lauf (Laufband): rt leer, rv 1 → dv 3 ohne rt. */
+  {
+    const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: q => window.__post.push(JSON.parse(JSON.stringify(q))) } } }; };
+    const U = n => 'BBBBBBBB-0000-4000-8000-00000000000' + n, wdh = (v, n) => new Array(n).fill(v);
+    const sp = [].concat(wdh(25, 36), wdh(0, 6), wdh(50 / 3, 180), wdh(0, 30)), pu = [].concat(wdh(150, 36), wdh(120, 6), wdh(140, 180), wdh(100, 30));
+    const rt = [[50.11, 8.68, 0, 100], [50.112, 8.682, 600, 104], [50.115, 8.685, 2520, 98]];
+    const runs = { r: { d: '2026-12-01', m: 3900, s: 2520, hr: 140, a: 'z2', h: U(1), dv: 2 }, s: { d: '2026-12-02', m: 3000, s: 1200, hr: 150, a: 'z2', h: U(2), dv: 2 } };
+    const h = await oeffnen({ uhr: new Date('2026-12-05T12:00:00'), skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, T: { runs } } }), hp = h.page;
+    const posts = () => hp.evaluate(() => window.__post.filter(q => q.art === 'laufDetails'));
+    await hp.evaluate(() => window.TrackHuelle.info({ app: '4.1', health: 'an', details: true })); await hp.waitForTimeout(60);
+    P.ok('Gegenfall: iPhone-App ohne Strecke (4.1) fragt Läufe mit Details nicht noch einmal', (await posts()).length === 0, JSON.stringify(await posts()));
+    await hp.evaluate(() => window.TrackHuelle.info({ app: '4.2', health: 'an', details: true, route: true })); await hp.waitForTimeout(60);
+    P.ok('iPhone-App mit Strecke (4.2): beide Läufe werden einmal neu geholt', JSON.stringify((await posts()).map(q => q.ids)) === JSON.stringify([[U(2), U(1)]]), JSON.stringify(await posts()));
+    await hp.evaluate(a => window.TrackHuelle.laufDetails([{ id: a[0], z: 10, sp: a[2], pu: a[3], rt: a[4], rv: 1 }, { id: a[1], z: 10, sp: new Array(120).fill(25), pu: new Array(120).fill(150), rt: [], rv: 1 },
+      { id: 'X', z: 10, sp: [1], rt: [[200, 8, 0, 0], [50, 8, 1, 1]], rv: 1 }]), [U(1), U(2), sp, pu, rt]); await hp.waitForTimeout(80);
+    let g = await gespeichert(hp), R = g.T.runs.r, S = g.T.runs.s;
+    P.ok('Lauf R: dv 3, Strecke mit drei Punkten gespeichert', R.dv === 3 && JSON.stringify(R.rt) === JSON.stringify(rt), JSON.stringify(R));
+    P.ok('km-Abschnitte: 420 (Stehen zählt nicht), 600, 600 s, Rest 900 m in 540 s; Puls je km ohne Stehen', JSON.stringify(R.km) === JSON.stringify([[420, 149], [600, 140], [600, 140], [540, 140, 900]]), JSON.stringify(R.km));
+    P.ok('Bestleistung: 1 km in 480 s, kein 5-km-Wert', JSON.stringify(R.be) === JSON.stringify({ 1000: 480 }), JSON.stringify(R.be));
+    P.ok('Lauf S ohne Strecke (Laufband): dv 3, keine Strecke; danach fragt die App nicht mehr', S.dv === 3 && !S.rt && (await posts()).length === 1, JSON.stringify(S));
+    await hp.reload(); await hp.waitForTimeout(300);
+    g = await gespeichert(hp);
+    P.ok('nach dem Neuladen: Strecke, km und Bestleistung unverändert (normT)', JSON.stringify(g.T.runs.r.rt) === JSON.stringify(rt) && g.T.runs.r.km.length === 4 && g.T.runs.r.be[1000] === 480);
+    /* Ungültiges fällt beim Laden einzeln weg: Strecke mit Breite 200, km mit Rest an falscher Stelle */
+    await hp.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.T.runs.r.rt[1][0] = 200; o.T.runs.r.km[0].push(500); localStorage.setItem('takt.v1', JSON.stringify(o)); });
+    await hp.reload(); await hp.waitForTimeout(300); g = await gespeichert(hp);
+    P.ok('ungültige Strecke und km fallen weg, der Lauf und seine Bestleistung bleiben', !g.T.runs.r.rt && !g.T.runs.r.km && g.T.runs.r.be[1000] === 480 && g.T.runs.r.m === 3900, JSON.stringify(g.T.runs.r));
+    P.ok('keine Fehler (Strecke)', !h.fehler.length, h.fehler.join());
+    await h.browser.close();
   }
   await P.ende(o.browser, o.fehler);
 });

@@ -269,7 +269,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     /// An „sicherung“ erkennt die Web-App, dass sie ihre Sicherung schicken darf (ab 0.5).
     private func auskunft() {
         var info: [String: Any] = ["app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "", "health": Gesundheit.shared.zustand,
-                                   "live": true, "altstore": Profil.ueberAltStore, "hintergrund": Gesundheit.shared.hintergrund, "details": Gesundheit.shared.details,
+                                   "live": true, "altstore": Profil.ueberAltStore, "hintergrund": Gesundheit.shared.hintergrund, "details": Gesundheit.shared.details, "route": Gesundheit.shared.route,
                                    "sicherung": Sicherung.shared.auskunft, "uhr": Laufbuch.auskunft, "gym": Gymbuch.auskunft,
                                    "kalender": Termine.shared.zustand, "server": Hochladen.shared.auskunft]
         if let ablauf = Profil.ablauf { info["ablauf"] = ablauf.timeIntervalSince1970 * 1000 }

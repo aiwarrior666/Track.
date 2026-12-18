@@ -3921,6 +3921,7 @@ let tMode = 'month', tYM = '', tYear = 0, tNow = '';   // tNow (P10): der laufen
    Am Lauf a: 'z2' oder 'is'; ohne a fragt die App (artFrage). Gewählte Seite E.cArt (fehlt = Zone 2). Der Messwert im Graphen gilt je Art: Zone 2 E.cMet (fehlt = Effizienz),
    Intervall/Schwelle E.cMetI (fehlt = Pace: bei harten Läufen zählt das Tempo, die Effizienz sinkt dort von selbst). */
 const LART = [['z2', 'Zone 2'], ['is', 'Intervall/Schwelle']];
+const LART_K = ['z2', 'll', 'tp', 'is', 'wk'];   // Cardio neu (18.12.): alle Arten, die ein Lauf tragen darf (PLAN-CARDIO.md)
 const tArt = () => E.cArt === 'is' ? 'is' : 'z2';
 const tMetricN = () => tArt() === 'is' ? E.cMetI || 'pace' : E.cMet || 'eff';   // seit v154 gemerkt (E.cMet)
 let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} }, wp: {} };   // Planer: Notizen, Arbeit, Uni, Pflichten (bis v260), Wochenplan (v261); Aufbau siehe normN()
@@ -5008,13 +5009,18 @@ function normT(o) {
     if (x && typeof x === 'object' && x.k === 'in') { tBand++; out.runs[id] = null; continue; }
     if (!x || typeof x !== 'object' || !isKey(x.d) || !num(x.m, 50, 1000000) || !num(x.s, 10, 360000)) { out.runs[id] = null; continue; }
     out.runs[id] = { d: x.d, m: Math.round(x.m), s: Math.round(x.s), hr: num(x.hr, 30, 250) ? Math.round(x.hr) : null };
-    if (x.a === 'z2' || x.a === 'is') out.runs[id].a = x.a;   // Art (v159)
+    if (LART_K.indexOf(x.a) >= 0) out.runs[id].a = x.a;   // Art (v159; seit Cardio neu 18.12. fünf: z2 locker, ll langer Lauf, tp Tempo/Schwelle, is Intervall, wk Wettkampf)
     /* h: Kennung eines Laufs aus Health oder aus dem Kurzbefehl, solange ihn niemand von Hand geändert hat. Nur ein solcher Lauf wird nachgebessert, wenn die Uhr Werte nachliefert. */
     if (typeof x.h === 'string' && /^[A-Za-z0-9-]{1,40}$/.test(x.h)) out.runs[id].h = x.h;
     /* Details aus Health (v229), gerechnet in detailVon(): dv = geholt (2; 1 = von v229 geholt, womöglich bevor iOS die Laufwerte freigab: wird einmal neu geholt) · iv = Belastungen [[Meter, Sekunden, Puls bis, Pause danach in s], …] · hz = Puls-Verteilung [tiefster Puls, Sekunden je Schlag …]
        · dr = Pulsdrift in % · ku = Verlauf { z: Sekunden je Punkt, v: km/h × 10, p: Puls } (nur an den 30 jüngsten Läufen) · sl Schrittlänge m, bk Bodenkontakt ms, vo vertikale Bewegung cm, pw Leistung W, st Schritte, hm Anstieg m */
-    if (x.dv === 1 || x.dv === 2) {
+    if (x.dv === 1 || x.dv === 2 || x.dv === 3) {
       const q = out.runs[id]; q.dv = x.dv;
+      /* Cardio neu (18.12., dv 3 = mit iPhone-App ab 4.2 geholt): rt Strecke [[Breite, Länge, Sekunde, Höhe m], …] (höchstens 300 Punkte, nur an den 20 jüngsten Läufen),
+         km Abschnitte [[Sekunden, Ø Puls(, Meter des Rests)], …], be Bestleistungen im Lauf { Meter: Sekunden } */
+      if (Array.isArray(x.rt) && x.rt.length >= 2 && x.rt.length <= 300 && x.rt.every(p => Array.isArray(p) && p.length === 4 && num(p[0], -90, 90) && num(p[1], -180, 180) && num(p[2], 0, 360000) && num(p[3], -500, 9000))) q.rt = x.rt.map(p => [p[0], p[1], Math.round(p[2]), Math.round(p[3])]);
+      if (Array.isArray(x.km) && x.km.length && x.km.length <= 100 && x.km.every((k, i) => Array.isArray(k) && (k.length === 2 || (k.length === 3 && i === x.km.length - 1 && num(k[2], 100, 999))) && num(k[0], 60, 36000) && num(k[1], 0, 250))) q.km = x.km.map(k => k.map(Math.round));
+      if (x.be && typeof x.be === 'object') { const b = {}; BE_M.forEach(m => { if (num(x.be[m], m / 12, m / 0.5)) b[m] = Math.round(x.be[m]); }); if (Object.keys(b).length) q.be = b; }
       if (Array.isArray(x.iv) && x.iv.length && x.iv.length <= 40 && x.iv.every(b => Array.isArray(b) && b.length === 4 && num(b[0], 1, 100000) && num(b[1], 10, 36000) && num(b[2], 0, 250) && num(b[3], 0, 36000))) q.iv = x.iv.map(b => b.map(Math.round));
       if (zl(x.hz, 222, 0, 36000) && x.hz[0] >= 30) q.hz = x.hz.map(Math.round);
       if (num(x.dr, -50, 100)) q.dr = Math.round(x.dr * 10) / 10 || 0;   // || 0: aus −0,04 wird sonst −0, und da stünde „-0,0“
@@ -5065,12 +5071,35 @@ function hzVon(pu, z) {
   w.forEach(v => { a[v - lo] += z; });
   return [lo].concat(a);
 }
-/* Pulsdrift: Meter pro Herzschlag in der ersten gegen die zweite Hälfte, in %. Ohne die ersten fünf Minuten (der Puls kommt erst an) und ohne Stehen; braucht 15 Minuten Lauf. Unter 5 % gilt als gute Grundlage. */
+/* Pulsdrift: Meter pro Herzschlag in der ersten gegen die zweite Hälfte, in %. Ohne die ersten fünf Minuten (der Puls kommt erst an) und ohne Stehen; braucht 15 Minuten Lauf. Unter 5 % gilt als gute Grundlage.
+   Seit Cardio neu (18.12., Audit) nach der üblichen Formel (Friel, TrainingPeaks): (erste − zweite) / erste; bis dahin erste / zweite − 1, rund 5 % mehr. Gespeichertes ändert sich beim nächsten Holen. */
 function driftVon(sp, pu, z) {
   const w = []; for (let i = Math.ceil(300 / z); i < sp.length; i++) if (sp[i] >= z && pu[i] > 0) w.push([sp[i], pu[i]]);
   if (w.length * z < 900) return null;
   const h = w.length >> 1, eff = a => a.reduce((s, q) => s + q[0], 0) / a.reduce((s, q) => s + q[1], 0);
-  return (eff(w.slice(0, h)) / eff(w.slice(h)) - 1) * 100;
+  const e1 = eff(w.slice(0, h)); return (e1 - eff(w.slice(h))) / e1 * 100;
+}
+/* km-Abschnitte (Cardio neu, 18.12.): Zeit in Bewegung und Ø Puls je vollem km, der Rest ab 100 m mit seinen Metern. In einem 10-s-Abschnitt gilt gleichmäßiges Tempo;
+   langsamer als 1 m/s ist Stehen und zählt nicht (wie die Abschnitte bei Strava) */
+function kmVon(sp, pu, z) {
+  const out = []; let m = 0, t = 0, t0 = 0, ps = 0, pn = 0;
+  for (let i = 0; i < sp.length && out.length < 100; i++) {
+    let rest = sp[i], dt = rest >= z ? z : 0;   // 1e-6 unten: Kommazahlen genau an der km-Grenze
+    if (pu[i] > 0 && dt) { ps += pu[i]; pn++; }   // Puls im Stehen zählt wie die Zeit nicht
+    while (rest > 1e-9 && m + rest >= 1000 - 1e-6 && out.length < 100) { const f = Math.min(1, (1000 - m) / rest); t += dt * f; dt -= dt * f; rest -= 1000 - m; m = 0; out.push([Math.round(t - t0), pn ? Math.round(ps / pn) : 0]); t0 = t; ps = pn = 0; }
+    m += rest; t += dt;
+  }
+  if (m >= 100 && out.length < 100 && t - t0 >= 60) out.push([Math.round(t - t0), pn ? Math.round(ps / pn) : 0, Math.round(m)]);
+  return out.length && out.every(k => k[0] >= 60) ? out : null;
+}
+/* Bestleistungen im Lauf (Cardio neu): schnellste Zeit über 1, 5, 10 km, Halbmarathon, Marathon, beginnend an einer Grenze der 10-s-Abschnitte, das Ende eingerechnet; Stehen zählt mit (echte Zeit) */
+const BE_M = [1000, 5000, 10000, 21097, 42195];
+function beVon(sp, z) {
+  const c = [0]; sp.forEach(v => c.push(c[c.length - 1] + v)); const out = {};
+  BE_M.forEach(D => { if (c[c.length - 1] < D) return; let best = Infinity, j = 1;
+    for (let i = 0; i < c.length; i++) { while (j < c.length && c[j] < c[i] + D) j++; if (j >= c.length) break; const seg = c[j] - c[j - 1], ende = j * z - (seg > 0 ? (c[j] - c[i] - D) / seg * z : 0); best = Math.min(best, ende - i * z); }
+    if (isFinite(best)) out[D] = Math.round(best); });
+  return Object.keys(out).length ? out : null;
 }
 /* Verlauf für das Bild im Blatt: höchstens 90 Punkte, Tempo in km/h × 10 und Puls */
 function kuVon(sp, pu, z) {
@@ -5079,11 +5108,12 @@ function kuVon(sp, pu, z) {
   return { z: c * z, v, p };
 }
 /* Alle Felder werden gesetzt (null löscht): So ersetzt eine neue Antwort die alte ganz. Fehlt der Strecke mehr als ein Fünftel (fremde App, Uhr liefert noch), zählt nur der Puls. */
-const DETAIL0 = { dv: null, iv: null, hz: null, dr: null, ku: null, sl: null, bk: null, vo: null, pw: null, st: null, hm: null };
+const DETAIL0 = { dv: null, iv: null, hz: null, dr: null, ku: null, sl: null, bk: null, vo: null, pw: null, st: null, hm: null, rt: null, km: null, be: null };
 function detailVon(x, r) {
   const z = x.z > 0 && x.z <= 60 ? x.z : 10, zl = a => Array.isArray(a) ? a.slice(0, 1080).map(v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0) : [];
   const sp = zl(x.sp), pu = zl(x.pu), ok = sp.length > 2 && sp.reduce((a, b) => a + b, 0) >= r.m * 0.8;
-  const d = Object.assign({}, DETAIL0, { dv: 2, iv: ok ? ivVon(sp, pu, z) : null, hz: hzVon(pu, z), dr: ok ? driftVon(sp, pu, z) : null, ku: ok ? kuVon(sp, pu, z) : null });
+  const d = Object.assign({}, DETAIL0, { dv: x.rv === 1 ? 3 : 2, iv: ok ? ivVon(sp, pu, z) : null, hz: hzVon(pu, z), dr: ok ? driftVon(sp, pu, z) : null, ku: ok ? kuVon(sp, pu, z) : null, km: ok ? kmVon(sp, pu, z) : null, be: ok ? beVon(sp, z) : null });
+  if (Array.isArray(x.rt) && x.rt.length >= 2) d.rt = x.rt.slice(0, 300);   // geprüft wird in normT
   ['sl', 'bk', 'vo', 'pw', 'st', 'hm'].forEach(k => { if (typeof x[k] === 'number') d[k] = x[k]; });
   return d;
 }
@@ -12673,7 +12703,8 @@ let dGefragt = {};
 function detailsFragen(neu) {
   if (!HUELLE || hInfo.health !== 'an' || !hInfo.details) return;
   if (neu) dGefragt = {};
-  const ids = tRuns().filter(r => r.dv !== 2 && /^[0-9A-Fa-f]{8}-[0-9A-Fa-f-]{27}$/.test(r.h) && !dGefragt[r.h]).reverse().slice(0, 6).map(r => r.h);
+  const soll = hInfo.route ? 3 : 2;   // Cardio neu: Meldet die iPhone-App die Strecke (ab 4.2), wird jeder Lauf einmal neu geholt
+  const ids = tRuns().filter(r => !(r.dv >= soll) && /^[0-9A-Fa-f]{8}-[0-9A-Fa-f-]{27}$/.test(r.h) && !dGefragt[r.h]).reverse().slice(0, 6).map(r => r.h);
   if (!ids.length) return;
   ids.forEach(h => { dGefragt[h] = 1; });
   hPost({ art: 'laufDetails', ids });
@@ -12690,6 +12721,8 @@ function laufDetails(list) {
     /* Der Verlauf (ku) bleibt nur an den 30 jüngsten Läufen: Er ist das Größte am Lauf, und die Sicherung soll klein bleiben */
     const mit = tRuns().filter(r => p.runs[r.id] ? p.runs[r.id].ku : r.ku).reverse().slice(30);
     mit.forEach(r => { p.runs[r.id] = Object.assign(p.runs[r.id] || {}, { ku: null }); });
+    /* Die Strecke (Cardio neu) nur an den 20 jüngsten: ältere holt die Karte bei Bedarf neu aus Health */
+    tRuns().filter(r => p.runs[r.id] ? p.runs[r.id].rt : r.rt).reverse().slice(20).forEach(r => { p.runs[r.id] = Object.assign(p.runs[r.id] || {}, { rt: null }); });
     tdoc.patch(p); renderTraining();
   }
   detailsFragen();
