@@ -5966,9 +5966,13 @@ function exKurve(hist) {
    Großer Schritt (G1, sein Auftrag „Empfehlung bei großen Gewichtsschritten“): Oben angekommen gibt es den Schritt mehr nur, wenn mit dem neuen Gewicht nach seinem Maximum
    höchstens zwei Wdh zum unteren Ende fehlen (GROSS; so bleibt alles Übliche wie bisher: 20 × 12 → 22,5: 7,3 → 22,5 × 8; 40 × 12 → 42,5: 9,5; Epley ist bei vielen Wdh eher streng,
    nach Brzycki wären es bei 20 → 22,5 fast 9). 10 × 12 → 12,5: 14 / 12,5 → 3,6 → zu wenig (bis v302 stand trotzdem 12,5 × 8 da): Das Gewicht bleibt, der führende Satz bekommt eine
-   Wdh mehr, auch über das obere Ende (Grund „gross“; 13, 14, bei 15 Wdh: 15 / 12,5 → 6,0 → 12,5 × 8). Damit das bei sehr groben Schritten (5 → 7,5 kg) ein Ende hat: ab acht über dem
-   oberen Ende (20 bei 8–12) kommt der Schritt in jedem Fall, mit der ehrlichen Zahl aus dem Maximum (mindestens 1), auch unter dem Bereich. */
+   Wdh mehr, auch über das obere Ende (Grund „gross“; 13, 14, bei 15 Wdh: 15 / 12,5 → 6,0 → 12,5 × 8). Damit das bei sehr groben Schritten (5 → 7,5 kg) ein Ende hat: ab dem Deckel
+   (DECKEL, 16 Wdh; bis 18.12. acht über dem oberen Ende mit der ehrlichen Zahl) kommt der Schritt in jedem Fall, mit mindestens dem unteren Ende minus GROSS. */
 const GROSS = 2;
+/* Deckel (18.12., sein Wort: „mache nie mehr als 16 Wdh im ersten“): Spätestens wenn der erste Satz 16 schafft (oder das obere Ende, wenn es höher liegt), kommt der Schritt,
+   auch wenn die Rechnung mit dem neuen Gewicht wenig ergibt. Ziel dann mindestens das untere Ende minus GROSS (bei 8–12: 6), jeder weitere Satz eine weniger:
+   Epley taugt über 15 Wdh wenig, 2,5 × 16 → 5 kg ergäbe 0. Bis dahin: acht über dem oberen Ende (20 bei 8–12) und die ehrliche Zahl, aber nur ab 3. */
+const DECKEL = 16, deckel = bis => Math.max(DECKEL, bis);
 /* Grund am Satz (P5): seit der Nacht 12./13.12. Kürzel statt Text (oben, runter, wdh, gleich; dazu pause:Tage, start:Bezug, tf:Erholung, dl), das Blatt „Warum“ macht daraus
    einen Satz (warumSatz). Ältere Texte („+2,5 kg“, „eine Wdh mehr“ …) bleiben lesbar. halten (Tagesform, P5): Wäre der Block schwerer geworden, bleibt das Gewicht,
    der führende Satz bekommt eine Wiederholung mehr (auch über dem oberen Ende), die späteren höchstens eine. */
@@ -5980,11 +5984,11 @@ function vorgabe(sets, von, bis, step, kb, davor, abfall, kurve, halten, bw) {
     e = i; while (e + 1 < sets.length && sets[e + 1][0] === sets[i][0]) e++;
     const f = sets[i], w = f[0], alt = davor && davor[i], block = sets.slice(i, e + 1), mehr = Math.round((w + step) * 100) / 100, weniger = Math.round((w - step) * 100) / 100;
     const neu = (q, nw) => wdhBei(rm1(w + bw, wdhEff(q), kurve), nw + bw, kurve);
-    const mit = (nw, grund, frei) => block.forEach((q, k) => out.push([nw, kb ? clamp(von - (f[1] - q[1]), 1, bis) : clamp(neu(q, nw), k || frei ? 1 : von, bis), grund]));
+    const mit = (nw, grund, frei, boden) => block.forEach((q, k) => out.push([nw, kb ? clamp(von - (f[1] - q[1]), 1, bis) : clamp(Math.max(neu(q, nw), boden ? boden - k : 0), k || frei ? 1 : von, bis), grund]));
     const bleibt = (ziel, grund) => block.forEach((q, k) => out.push([w, k ? clamp(ziel - k * abfall, q[1], q[1] + 1) : ziel, grund]));
     if (!w && !kb && !bw) block.forEach(q => out.push([0, q[1] + 1, 'wdh']));
     else if (wdhEff(f) >= bis && halten) bleibt(f[1] + 1, halten);
-    else if (wdhEff(f) >= bis && !kb && neu(f, mehr) < von - GROSS) { if (wdhEff(f) >= bis + 8 && neu(f, mehr) >= 3) mit(mehr, 'oben', true); else bleibt(Math.max(f[1] + 1, wdhEff(f)), 'gross'); }   // G1b: der Deckel nur, wenn mit dem Schritt wenigstens 3 Wdh gehen (2 kg × 20 → 4 kg × 1 war keine Empfehlung)
+    else if (wdhEff(f) >= bis && !kb && neu(f, mehr) < von - GROSS) { if (wdhEff(f) >= deckel(bis)) mit(mehr, 'oben', true, von - GROSS); else bleibt(Math.max(f[1] + 1, wdhEff(f)), 'gross'); }   // 18.12.: Deckel bei 16 mit Boden (G1b bis dahin: ab acht drüber und nur, wenn wenigstens 3 Wdh gingen)
     else if (wdhEff(f) >= bis) mit(mehr, 'oben');
     else if (unter(f) && alt && alt[0] === w && unter(alt) && (weniger > 0 || (kb || bw) && weniger >= 0)) mit(weniger, 'runter');
     else {
@@ -7636,8 +7640,9 @@ function lAnpassen(it, j) {
   const von = exVon(it.id), bis = exBis(it.id), bw = exBw(it.id, Lw.date) /* G1: mit Wiegung die ganze Last (v195 bis v302 ohne Körpergewicht) */, kb = !!(K.ex[it.id] && K.ex[it.id].bw) && !bw /* nur noch ohne Wiegung der alte Weg */, hist = lHist(it.id), last = hist[hist.length - 1], st = exStep(hist, it.id), ab = exAbfall(hist), ku = exKurve(hist), fuehrt = !it.sets.slice(0, j).some(q => q.w === it.sets[j].w);
   /* ae = geschafft, dazu die Reserve ab der zweiten (wdhEff): 10 mit 3 in Reserve zählt wie 12 */
   const res = sj.x || 0, ae = wdhEff([a[0], a[1], res]), plan = sj.er != null && sj.ew === sj.w ? +sj.er : 0, rm = rm1(a[0] + bw, ae, ku), ohne = !a[0] && !bw && !kb;
-  /* Großer Schritt (G1, wie in vorgabe): mehr Gewicht mitten im Training nur, wenn einem frischen Satz damit höchstens zwei Wdh zum unteren Ende fehlen, oder ab acht über dem oberen Ende */
-  const nx = wdhBei(rm, Math.round((a[0] + st) * 100) / 100 + bw, ku), mehrOk = kb || nx >= von - GROSS || (ae >= bis + 8 && nx >= 3);   // G7: der Deckel wie in vorgabe() nur, wenn mit dem Schritt wenigstens 3 Wdh gehen (2,5 × 28 → „5 kg × 1“)
+  /* Großer Schritt (G1, wie in vorgabe): mehr Gewicht mitten im Training nur, wenn einem frischen Satz damit höchstens zwei Wdh zum unteren Ende fehlen, oder ab dem Deckel (16, 18.12.;
+     bis dahin acht über dem oberen Ende und nur ab 3 Wdh). Über den Deckel geschoben, zählt als Ziel mindestens das untere Ende minus GROSS (boden), wie in vorgabe(). */
+  const nx = wdhBei(rm, Math.round((a[0] + st) * 100) / 100 + bw, ku), mehrOk = kb || nx >= von - GROSS || ae >= deckel(bis), boden = !kb && nx < von - GROSS ? von - GROSS : 0;
   /* G1b (Prüfer G1): 1. Eine Vorgabe über dem oberen Ende (großer Schritt: 10 × 15 bei 8–12) genau geschafft ist kein „zwei drüber“: der Sprung erst zwei über der Vorgabe.
      2. Nach einem Schritt, bei dem die Rechnung unter dem unteren Ende lag (10 × 15 → 12,5: 6, gezeigt 8), gilt diese Zahl als Grenze für „weniger Gewicht“,
         sonst nähme lAnpassen den Schritt gleich wieder zurück, den vorgabe() eben freigegeben hat. */
@@ -7663,7 +7668,7 @@ function lAnpassen(it, j) {
       if (kb) { const nw = Math.round((a[0] - st) * 100) / 100; if (nw >= 0) { w = nw; r = von; } }
       else for (let m = 1; m <= 12; m++) { const nw = Math.round((a[0] - m * st) * 100) / 100; if (nw < 0 || nw + bw <= 0) break; w = nw; r = wdhBei(rm, nw + bw, ku); if (r >= von) break; }
       r = w === a[0] ? r : clamp(r - d, 1, bis); g = w === a[0] ? g : 'weniger Gewicht, zurück in ' + von + '–' + bis;
-    } else if (ae >= Math.max(bis, plan) + 2 && mehrOk) { w = Math.round((a[0] + st) * 100) / 100; r = clamp((kb ? von : wdhBei(rm, w + bw, ku)) - d, 1, bis); g = 'mehr Gewicht, ' + (a[1] >= bis + 2 ? 'du lagst über ' + bis : 'du hattest Reserve'); }
+    } else if (ae >= Math.max(bis, plan) + 2 && mehrOk) { w = Math.round((a[0] + st) * 100) / 100; r = clamp((kb ? von : Math.max(wdhBei(rm, w + bw, ku), boden)) - d, 1, bis); g = 'mehr Gewicht, ' + (a[1] >= bis + 2 ? 'du lagst über ' + bis : 'du hattest Reserve'); }
     else { r = plan && ae < plan ? Math.max(1, Math.min(pk || erw, erw)) : Math.min(Math.max(bis, pk), Math.max(pk, erw, 1)); if (res > 1 && r > pk) g = 'mehr, du hattest Reserve'; }   // G1: eine Vorgabe über dem oberen Ende (großer Schritt) bleibt stehen
     const ws = w ? kgn(w) : '', rs = String(r);
     if (ws === s.ew && rs === s.er) { if (frei && s.w !== ws) s.w = ws; return; }   // nichts Neues: Der Grund vom Anfang bleibt stehen (G7: ein selbst gewähltes Gewicht geht dabei auf die Empfehlung zurück, wie sonst auch)

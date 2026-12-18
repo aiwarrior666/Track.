@@ -40,6 +40,10 @@ function schritte() {
   ein(K, 'f', 'p1', [[3, [[5, 20]]]]);
   ein(K, 't', 'p1', [[3, [[5, 19]]]]);
   ein(K, 'y', 'p1', [[3, [[10, 10, 3]]]]);
+  /* Deckel 16 (18.12.): Mini 2,5 × 16, Mini zwei 2,5 × 15, Mini drei 2,5 × 16, 14, 12 (Schritt 2,5 kg verdoppelt das Gewicht) */
+  K.ex.m = { n: 'Mini', st: 2.5 }; K.ex.n = { n: 'Mini zwei', st: 2.5 }; K.ex.o = { n: 'Mini drei', st: 2.5 };
+  K.plans.p1.items.push({ id: 'm', sets: 1 }, { id: 'n', sets: 1 }, { id: 'o', sets: 3 });
+  ein(K, 'm', 'p1', [[3, [[2.5, 16]]]]); ein(K, 'n', 'p1', [[3, [[2.5, 15]]]]); ein(K, 'o', 'p1', [[3, [[2.5, 16], [2.5, 14], [2.5, 12]]]]);
   return d;
 }
 
@@ -162,8 +166,10 @@ lauf(async () => {
      Hammercurls 20 × 12 (Gegenfall, üblicher Schritt): 28 / 22,5 → 7,3 → 7 ≥ 6 → 22,5 × 8 wie bisher.
      Curls 10 × 15: 15 / 12,5 → 6,0 → 6 → reicht: 12,5 × 8.
      Frontheben 10 × 14: 14,67 / 12,5 → 5,2 → 5 < 6 → 10 × 15.
-     Facepulls 5 × 20 (acht über dem oberen Ende): Schritt in jedem Fall, ehrliche Zahl 8,33 / 7,5 → 3,3 → 7,5 × 3.
-     Trizeps 5 × 19: 8,17 / 7,5 → 2,7 < 6, noch nicht 20 → 5 × 20.
+     Deckel (18.12., sein Wort: „mache nie mehr als 16 Wdh im ersten“): ab 16 im ersten Satz kommt der Schritt in jedem Fall, mit mindestens dem unteren Ende minus 2 (6), je Satz eine weniger.
+     Facepulls 5 × 20: 8,33 / 7,5 → 3,3 → 3 < 6 → 7,5 × 6 (bis 18.12. ab acht über dem oberen Ende mit der ehrlichen Zahl: 7,5 × 3).
+     Trizeps 5 × 19: 19 ≥ 16 → 8,17 / 7,5 → 2,7 → 2 < 6 → 7,5 × 6 (bis 18.12. noch nicht: 5 × 20).
+     Mini 2,5 × 16: 3,83 / 5 → unter 0 → 5 × 6. Mini zwei 2,5 × 15 (Gegenfall, unter 16): noch eine Wdh → 2,5 × 16. Mini drei 2,5 × 16, 14, 12 → 5 × 6, 5, 4.
      Butterfly 10 × 10 mit 3 in Reserve (zählt wie 12): 14 / 12,5 → 3 < 6 → 10 × 12. */
   await neu(schritte());
   await starte('Schritte'); const s6 = await saetze();
@@ -172,8 +178,11 @@ lauf(async () => {
   P.ok('Gegenfall Hammercurls 20 × 12 → 22,5 × 8 wie bisher (7 Wdh nach der Rechnung, zwei dürfen fehlen)', s6.h === '22,5×8' && s6['h:g'] === 'oben', s6.h + ' ' + s6['h:g']);
   P.ok('Curls 10 × 15: jetzt reicht es (6 nach der Rechnung) → 12,5 × 8', s6.c === '12,5×8' && s6['c:g'] === 'oben', s6.c);
   P.ok('Frontheben 10 × 14: noch nicht (5 nach der Rechnung) → 10 × 15', s6.v === '10×15' && s6['v:g'] === 'gross', s6.v + ' ' + s6['v:g']);
-  P.ok('Facepulls 5 × 20 (acht über dem oberen Ende): 7,5 × 3, die ehrliche Zahl', s6.f === '7,5×3' && s6['f:g'] === 'oben', s6.f);
-  P.ok('Trizeps 5 × 19: noch eine Wdh → 5 × 20', s6.t === '5×20' && s6['t:g'] === 'gross', s6.t);
+  P.ok('Facepulls 5 × 20 (über dem Deckel 16): 7,5 × 6, mindestens das untere Ende minus 2', s6.f === '7,5×6' && s6['f:g'] === 'oben', s6.f);
+  P.ok('Trizeps 5 × 19 (über dem Deckel 16): 7,5 × 6', s6.t === '7,5×6' && s6['t:g'] === 'oben', s6.t + ' ' + s6['t:g']);
+  P.ok('Mini 2,5 × 16 (genau der Deckel): 5 × 6', s6.m === '5×6' && s6['m:g'] === 'oben', s6.m + ' ' + s6['m:g']);
+  P.ok('Gegenfall Mini zwei 2,5 × 15 (unter dem Deckel): noch eine Wdh → 2,5 × 16', s6.n === '2,5×16' && s6['n:g'] === 'gross', s6.n + ' ' + s6['n:g']);
+  P.ok('Mini drei 2,5 × 16, 14, 12: 5 × 6, 5, 4', s6.o === '5×6 5×5 5×4' && s6['o:g'] === 'oben oben oben', s6.o + ' ' + s6['o:g']);
   P.ok('Butterfly 10 × 10 mit 3 in Reserve: 10 × 12', s6.y === '10×12' && s6['y:g'] === 'gross', s6.y);
   const w6 = await warum();
   P.ok('„Warum“ beim großen Schritt: ein Satz mit dem Schritt und dem Ziel', w6 === '+2,5 kg wäre noch zu viel: erst 13 Wdh', w6);
@@ -227,7 +236,8 @@ lauf(async () => {
     P.ok('Gegenfall Bankdrücken: 105 × 11, 105 × 9, Drop 92,5 × 5', s.g === '105×11 105×9 92,5×5', s.g);
     P.ok('Seitheben 10 × 14, 13, 12 → 10 × 15, 14, 13 (großer Schritt)', s.w === '10×15 10×14 10×13' && s['w:g'] === 'gross gross gross', s.w + ' ' + s['w:g']);
     P.ok('Curls 10 × 15, 13, 12 → 12,5 × 8, 4, 3', s.u === '12,5×8 12,5×4 12,5×3', s.u);
-    P.ok('Minihantel 2 kg × 20, Schritt 2: kein Sprung auf 4 kg × 1, sondern 2 × 21', s.m === '2×21' && s['m:g'] === 'gross', s.m + ' ' + s['m:g']);
+    /* geändert 18.12. (sein Wort zum Deckel 16): 20 ≥ 16 → Schritt auf 4 kg, Rechnung 3,33 / 4 → unter 0, Boden 8 − 2 = 6 (bis dahin 2 × 21, weil der Sprung „4 kg × 1“ ergeben hätte) */
+    P.ok('Minihantel 2 kg × 20, Schritt 2: über dem Deckel 16 → 4 × 6, kein „4 kg × 1“', s.m === '4×6' && s['m:g'] === 'oben', s.m + ' ' + s['m:g']);
     P.ok('Dropsatz ohne leichteres Gewicht (2,5 kg, Schritt 2,5): der letzte Satz behält sein Gewicht', /^2,5×11 2,5×1[01]$/.test(s.n), s.n);
     await reiter(2); await p.click('#l-items .chk'); await p.waitForTimeout(150);
     const s2 = await saetze(), w2 = await warum();
@@ -306,9 +316,11 @@ lauf(async () => {
     P.ok('Kniebeuge, Satz 2 nur 50 × 4: zurück auf 42,5 × 9, 42,5 × 8', /^32,5×\d+ 50×4 42,5×9 42,5×8$/.test(s3.q) && /weniger Gewicht/.test(s3['q:g']), s3.q + ' ' + s3['q:g']);
     await reiter(3); await zahlWahl(p, '#l-w', '47,5'); await zahlWahl(p, '#l-r', '5'); await hak(); const s4 = await saetze();
     P.ok('Bankdrücken selbst 47,5 × 5 gewählt: zurück auf 42,5 × 7, 42,5 × 6', s4.b === '47,5×5 42,5×7 42,5×6', s4.b + ' ' + s4['b:g']);
-    await reiter(4); const s5 = await saetze(); await zahlWahl(p, '#l-r', '28'); await hak(); const s6 = await saetze();
-    P.ok('Seitheben 2,5 × 25 → Start 2,5 × 26 („gross“)', /^2,5×26 2,5×2[45]$/.test(s5.s) && /^gross/.test(s5['s:g']), s5.s + ' ' + s5['s:g']);
-    P.ok('Seitheben 2,5 × 28 geschafft: Satz 2 bleibt bei 2,5 kg, kein „5 kg × 1“', /^2,5×28 2,5×2\d$/.test(s6.s), s6.s + ' ' + s6['s:g']);
+    /* geändert 18.12. (Deckel 16): 2,5 × 25, 24 → Start 5 × 6, 5 (bis dahin 2,5 × 26, 24 „gross“). Im Training selbst 2,5 gewählt und 28 geschafft: Rechnung für 5 kg unter 0,
+       Boden 6 minus Abstand letztes Mal (25 → 24) = 5 → Satz 2: 5 × 5 (bis dahin blieb er bei 2,5 kg) */
+    await reiter(4); const s5 = await saetze(); await zahlWahl(p, '#l-w', '2,5'); await zahlWahl(p, '#l-r', '28'); await hak(); const s6 = await saetze();
+    P.ok('Seitheben 2,5 × 25, 24 → Start 5 × 6, 5 (über dem Deckel)', s5.s === '5×6 5×5' && s5['s:g'] === 'oben oben', s5.s + ' ' + s5['s:g']);
+    P.ok('Seitheben selbst 2,5 × 28 geschafft: Satz 2 springt auf 5 × 5, kein „5 kg × 1“', s6.s === '2,5×28 5×5', s6.s + ' ' + s6['s:g']);
     await abbrechen(); }
 
   /* d) Runde: Eine neue oder zurückgeholte Einheit hakt nichts rückwirkend ab. Zwei Einheiten: A vor 16 Tagen, B vor 14 (Runde voll), A vor 7 (neue Runde: A ✓, B offen).
@@ -381,6 +393,18 @@ lauf(async () => {
     P.ok('Bankdrücken 40 × 15: Satz 2 „mehr Gewicht“ 42,5 × 9', /^40×15 42,5×9 /.test(s2.b), s2.b + ' ' + s2['b:g']);
     await zahlWahl(p, '#l-r', '5'); await hak(); const s3 = await saetze();
     P.ok('… Satz 2 nur 42,5 × 5: Satz 3 zurück auf 37,5 × 7', s3.b === '40×15 42,5×5 37,5×7', s3.b + ' ' + s3['b:g']);
+    await abbrechen(); }
+
+  /* d) Deckel 16 im Training (18.12.): Mitte 2,5 × 12, 12, 12 letztes Mal (8–12), Vorgabe 2,5 × 13 (großer Schritt: 3,0 / 5 → unter 6). Heute Satz 1 mit 16:
+        16 ≥ 12 + 2 und 16 ≥ Deckel → 5 kg; Rechnung 2,5 × (1 + 16/30) = 3,83 / 5 → unter 0, Boden 8 − 2 = 6; Abstand letztes Mal 12 → 12 = 0 → Satz 2 und 3: 5 × 6.
+        Gegenfall: Satz 1 mit 15 (unter dem Deckel) → kein Sprung, die Sätze bleiben bei 2,5 kg. */
+  { const d = leer(), K = d.K; K.res = 0; K.ex = { e: { n: 'Mitte', st: 2.5 } }; K.plans.p1 = { n: 'Deckel', o: 1, items: [{ id: 'e', sets: 3 }] };
+    ein(K, 'e', 'p1', [[3, [[2.5, 12], [2.5, 12], [2.5, 12]]]]);
+    const hak = async () => { await p.click('#l-items .lt-r.act .chk'); await p.waitForTimeout(150); };
+    await neu(d); await starte('Deckel'); await zahlWahl(p, '#l-r', '15'); await hak(); const g1 = await saetze();
+    P.ok('Gegenfall im Training: 2,5 × 15 (unter dem Deckel) → kein Sprung auf 5 kg', /^2,5×15 2,5×\d+ 2,5×\d+$/.test(g1.e), g1.e + ' ' + g1['e:g']);
+    await abbrechen(); await neu(d); await starte('Deckel'); await zahlWahl(p, '#l-r', '16'); await hak(); const g2 = await saetze();
+    P.ok('im Training 2,5 × 16 (Deckel): Satz 2 und 3 mit 5 kg × 6', g2.e === '2,5×16 5×6 5×6' && /mehr Gewicht/.test(g2['e:g']), g2.e + ' ' + g2['e:g']);
     await abbrechen(); }
 
   /* c) Runde: Eine Einheit an einem Tag vor ihrem seit (nachgetragen oder verschoben) zählt, und die Runde davor gilt nicht zu früh als voll.
