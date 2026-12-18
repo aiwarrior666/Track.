@@ -763,7 +763,7 @@ svg.ph-svg.wahl [data-bx]{opacity:.35} svg.ph-svg.wahl [data-bx].sel{opacity:1;f
 .sl-kopf .note{margin:0;min-width:0;text-wrap:balance}
 .sl-kopf .note span{display:block;color:var(--ink);font:var(--t-text) var(--mono);white-space:nowrap;margin-top:3px}
 .sl-kopf .seg2.mini{grid-template-columns:repeat(4,auto)}
-.sl-kopf.zr .seg2.mini{grid-template-columns:repeat(2,auto)} .sl-kopf.zr .seg2.mini::before{display:none}   /* Zeitraum (v272): 30 Tage oder 6 Monate, ohne „Ø“ davor */
+.sl-kopf.zr .seg2.mini{grid-template-columns:repeat(2,auto)} .sl-kopf.zr .seg2.f-zr{grid-template-columns:repeat(5,auto)} .sl-kopf.zr .seg2.mini::before{display:none}   /* Zeitraum (v272): 30 Tage oder 6 Monate, ohne „Ø“ davor */
 .sl-kopf .seg2.mini::before{content:"Ø";align-self:center;padding:0 2px 0 8px;font-size:var(--t-neben);color:var(--muted);font-family:var(--mono)}
 .sl-kopf .seg2.mini button{min-width:44px;padding:4px 10px}
 .card.slg{padding:14px 0 12px;gap:0;display:grid;grid-template-columns:repeat(3,auto)}   /* Spalten nach Inhalt: „Eingeschlafen“ passt auch auf 320 px */
@@ -4343,7 +4343,7 @@ function gewichtRender() {
         zielDatum = days > 730 ? 'Ziel in über 2 Jahren' : 'Ziel etwa ' + DF_SHORT.format(am) + (am.getFullYear() !== new Date().getFullYear() ? ' ' + am.getFullYear() : '');
       } else wider = true;   // v208, er wählte „A“: Trend in die falsche Richtung färbt die Prozentzahl rot
     }
-    zielZ = reached ? 'erreicht' : Math.round(p * 100) > 0 ? Math.round(p * 100) + ' %' : 'noch ' + kg(Math.abs(need)) + ' kg';
+    zielZ = reached ? 'erreicht' : Math.round(p * 100) > 0 ? Math.min(99, Math.round(p * 100)) + ' %' : 'noch ' + kg(Math.abs(need)) + ' kg';
   }
   const tempo = rate == null ? '' : '<span class="' + (W.goal == null || reached ? '' : wider ? 'down' : 'up') + '">' + signed(rate) + ' kg pro Woche</span>';
   /* Ohne Wochenleiste (v270, sein Wort 12.12.: „bei Finanzen und Gewicht den Kalender rausnehmen“) */
@@ -5027,6 +5027,7 @@ function normT(o) {
 const tdoc = patchDoc(() => T, v => { T = normT(v); });
 
 const fmtPace = sk => { const t = Math.round(sk); return Math.floor(t / 60) + ':' + pad(t % 60); };
+const fmtDauer = s => s >= 3600 ? fmt(s) : fmtPace(s);   // Audit 18.12.: Dauer ab einer Stunde als 1:05:00 statt 65:00
 const fmtHM = s => { const m = Math.round(s / 60); return Math.floor(m / 60) + ':' + pad(m % 60) + ' h'; };
 const kmf = m => (m / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 /* Effizienz = Meter pro Herzschlag = Strecke / (Dauer in Minuten x Puls) */
@@ -5275,14 +5276,14 @@ function kurveSVG(ku) {
   const X = i => L + i / (n - 1) * (VW - L - R), Y = x => T0 + (hi - x) / hi * (VH - T0 - B), YP = q => T0 + (ph - q) / (ph - pl) * (VH - T0 - B), f = x => x.toFixed(1), base = VH - B;
   const zug = (a, y) => { let d = ''; a.forEach((x, i) => { if (y === Y || x) d += (d ? 'L' : 'M') + f(X(i)) + ' ' + f(y(x)); }); return d; };
   const line = zug(v, Y), puls = zug(ku.p, YP);
-  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Tempo und Puls im Verlauf"' + scrubAttr(v.map((x, i) => [X(i), Y(x), fmtPace(i * ku.z) + ' · ' + kg(x) + ' km/h' + (ku.p[i] ? ' · Puls ' + ku.p[i] : '')])) + '>' +
+  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Tempo und Puls im Verlauf"' + scrubAttr(v.map((x, i) => [X(i), Y(x), fmtDauer(i * ku.z) + ' · ' + kg(x) + ' km/h' + (ku.p[i] ? ' · Puls ' + ku.p[i] : '')])) + '>' +
     rasterSVG(0, hi, step, Y, L, VW - R) + gFlaeche(line, f(X(0)), base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + (puls ? '<path class="g-puls" d="' + puls + '"/>' : '') +
-    '<text x="' + L + '" y="' + (VH - 6) + '">0:00</text><text text-anchor="end" x="' + (VW - R) + '" y="' + (VH - 6) + '">' + fmtPace(n * ku.z) + '</text></svg>';
+    '<text x="' + L + '" y="' + (VH - 6) + '">0:00</text><text text-anchor="end" x="' + (VW - R) + '" y="' + (VH - 6) + '">' + fmtDauer((n - 1) * ku.z) + '</text></svg>';   // Audit 18.12.: Zeit des letzten Punkts, wie beim Ablesen
 }
 /* Zeit in den fünf Pulszonen als Balken, Zone 5 oben wie in Apples Fitness; Zone 2 hervorgehoben */
 function zonenHTML(hz) {
   const z = zonen(hz), mx = Math.max.apply(null, z.concat([1]));
-  return '<div class="zos" role="img" aria-label="Zeit in den Pulszonen">' + z.map((t, i) => '<div class="zo' + (i === 1 ? ' z2' : '') + '"><span>Z' + (i + 1) + '</span><i style="width:' + (t / mx * 100).toFixed(1) + '%"></i><b>' + fmtPace(t) + '</b></div>').reverse().join('') + '</div>';
+  return '<div class="zos" role="img" aria-label="Zeit in den Pulszonen">' + z.map((t, i) => '<div class="zo' + (i === 1 ? ' z2' : '') + '"><span>Z' + (i + 1) + '</span><i style="width:' + (t / mx * 100).toFixed(1) + '%"></i><b>' + fmtDauer(t) + '</b></div>').reverse().join('') + '</div>';
 }
 /* Details im Blatt des Laufs (v229): Verlauf (darüber der Anstieg), Belastungen (nur Intervall/Schwelle), Zonen, darunter die Laufwerte der Uhr als Kacheln (je drei).
    Die Pulsdrift steht nur bei lockeren Läufen: Bei Intervallen sagt sie nichts. */
@@ -5426,6 +5427,7 @@ function tKlick(e) {
   if (a === 'mode') { tMode = t.dataset.v; if (tMode === 'year') tYear = +tYM.slice(0, 4); }
   else if (a === 'sub') { tSub = t.dataset.v; paintTop(); }
   else if (a === 'feb') fEb = t.dataset.v;   // öffnet das Blatt des Werts (anMalen)
+  else if (a === 'fzr') fZr = F_ZR.some(q => q[0] === t.dataset.v) ? t.dataset.v : '3m';   // Zeitraum des Fortschritts (18.12.)
   else if (a === 'metric') setE(tArt() === 'is' ? { cMetI: t.dataset.v } : { cMet: t.dataset.v === 'eff' ? null : t.dataset.v });
   else if (a === 'art') setE({ cArt: t.dataset.v === 'is' ? 'is' : null });
   else if (a === 'frage') { artSpaeter = {}; }
@@ -5537,10 +5539,16 @@ $('#t-ov').addEventListener('click', e => {
    Je Wert eine Zeile: Name, kleine Kurve der letzten 91 Tage, heutiger Stand und Veränderung in dieser Zeit. Alle Kurven beginnen am selben Punkt (links, mittlere Höhe) und zeigen
    nach oben, was besser ist (Ruhepuls und biologisches Alter umgedreht); so lassen sie sich nebeneinander lesen. Tipp auf eine Zeile = zweite Ebene mit dem Verlauf seit Beginn.
    Tägliche Werte aus Health als Schnitt über 7 Messungen, Läufe über 3, damit ein einzelner Tag nicht springt. */
-const FT_TAGE = 91;
-let fEb = '';   // zweite Ebene: Kennung des Werts, leer = Liste
+/* Zeitraum (18.12., sein Wort: „bestimmte Zeitdauer angeben können, was eben Sinn macht für Fortschritt und Trendverfolgung“): 4 Wochen, 3 und 6 Monate, 1 Jahr, alles; vorgewählt 3 Monate
+   (bis dahin fest 91 Tage). Liste und Blatt eines Werts rechnen im selben Zeitraum: Kurve, Veränderung, Bester Wert. HRV ist raus (sein Ja 18.12.: schwankt mit Schlaf und Stress des Vortags,
+   gehört zur Erholung, nicht zum Fortschritt); sie bleibt gespeichert und geht weiter an den Server. */
+const F_ZR = [['4w', '4 W', 28], ['3m', '3 M', 91], ['6m', '6 M', 182], ['1j', '1 J', 365], ['alle', 'Alles', 0]];
+let fEb = '', fZr = '3m';   // fEb: Blatt eines Werts (Kennung), leer = Liste; fZr: Zeitraum
+const fZrT = () => (F_ZR.find(q => q[0] === fZr) || F_ZR[1])[2];
 const fGlatt = (l, n) => l.map((p, i) => { const a = l.slice(Math.max(0, i - n + 1), i + 1); return { d: p.d, v: a.reduce((s, q) => s + q.v, 0) / a.length }; });
 const fSigned = (v, n, u) => (Math.abs(v) < Math.pow(10, -n) / 2 ? '' : v > 0 ? '+' : '−') + kg(Math.abs(v), n) + (u || '');
+/* Farbe der Veränderung aus dem, was dasteht (Audit 18.12.: „0“ stand grün, weil die Farbe mit dem ungerundeten Wert rechnete) */
+const fKl = (q, a, b) => { const t = q.dv(a, b); return t[0] === '+' ? (q.r > 0 ? 'up' : 'down') : t[0] === '−' ? (q.r > 0 ? 'down' : 'up') : ''; };
 function fWerte() {
   const kp = T.kp || {}, tage = k => Object.keys(kp).filter(d => kp[d] && typeof kp[d][k] === 'number').sort().map(d => ({ d, v: kp[d][k] }));
   const l = [];
@@ -5550,42 +5558,50 @@ function fWerte() {
   l.push({ k: 'vo', n: 'VO2max', c: 'var(--good)', r: 1, pts: Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] })), w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) });
   if (istAn('cardio')) l.push({ k: 'eff', n: 'Laufeffizienz', c: 'var(--good)', r: 1, pts: fGlatt(tRuns().filter(x => x.eff).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: x.eff })), 3), w: v => kg(v, 2), dv: (a, b) => kPz(b / a - 1) });
   l.push({ k: 'rp', n: 'Ruhepuls', c: 'var(--c-weight)', r: -1, pts: fGlatt(tage('rp'), 7), w: v => kg(v, 0), dv: (a, b) => fSigned(b - a, 0) });
-  l.push({ k: 'hv', n: 'HRV', c: 'var(--c-weight)', r: 1, pts: fGlatt(tage('hv'), 7), w: v => kg(v, 0) + ' ms', dv: (a, b) => fSigned(b - a, 0, ' ms') });
   /* Alterungstempo statt biologischem Alter (v285, sein Wort: „das Alter als Fortschritt macht keinen Sinn, ich werde ja älter; die Alterungsrate macht mehr Sinn“):
-     je volle Woche ein Wert (alTempo am Sonntag), die Zahl ist die letzte volle Woche und ändert sich nur montags. Unten ist besser (1x = wie die Zeit) */
-  if (isKey(E.geb)) { const tp = [], so = parseKey(alWoche()); for (let i = 52; i >= 0; i--) { const t = keyOf(addDays(so, -7 * i)), v = alTempo(t); if (v != null) tp.push({ d: t, v }); }
+     je volle Woche ein Wert (alTempo am Sonntag), die Zahl ist die letzte volle Woche und ändert sich nur montags. Unten ist besser (1x = wie die Zeit). Seit 18.12. so viele Wochen,
+     wie der Zeitraum braucht (Alles: zwei Jahre) */
+  if (isKey(E.geb)) { const tp = [], so = parseKey(alWoche()), nw = fZrT() ? Math.ceil(fZrT() / 7) + 2 : 104; for (let i = nw; i >= 0; i--) { const t = keyOf(addDays(so, -7 * i)), v = alTempo(t); if (v != null) tp.push({ d: t, v }); }
     l.push({ k: 'al', n: 'Alterungstempo', c: 'var(--pf-sport)', r: -1, pts: tp, w: alTx, dv: (a, b) => fSigned(b - a, 1, 'x') }); }
   return l.filter(q => q.pts.length >= 2);
 }
-/* Fenster der letzten 91 Tage, dazu der letzte Wert davor als Anfang (sonst beginnt eine Kurve mit wenigen Werten mitten im Fenster) */
-function fFenster(q) { const von = keyOf(addDays(parseKey(todayKey()), -FT_TAGE)), i = q.pts.findIndex(p => p.d >= von); return i < 0 ? [] : q.pts.slice(Math.max(0, i - 1)); }
-/* Kleine Kurve: erster Punkt immer links in der Mitte, oben = besser; gemeinsamer Maßstab je Kurve nach ihrem größten Ausschlag */
+/* Werte im Zeitraum (heute eingeschlossen), dazu der letzte Wert davor als Anfang, sonst beginnt eine Kurve mit wenigen Werten mitten im Fenster. Audit 18.12.: nur, wenn er höchstens
+   ein Viertel des Zeitraums (mindestens 14 Tage) vor dessen Beginn liegt; nach einer Pause verglich „Letzte 3 Monate“ sonst mit einem Wert von vor Monaten. */
+function fFenster(q) {
+  const n = fZrT(); if (!n) return q.pts;
+  const von = keyOf(addDays(parseKey(todayKey()), -(n - 1))), i = q.pts.findIndex(p => p.d >= von); if (i < 0) return [];
+  const vor = q.pts[i - 1], grenze = keyOf(addDays(parseKey(von), -Math.max(14, Math.round(n / 4))));
+  return q.pts.slice(vor && vor.d >= grenze && q.pts[i].d > von ? i - 1 : i);   // liegt ein Wert genau am Beginn, braucht es keinen davor
+}
+/* Kleine Kurve: erster Punkt immer links in der Mitte, oben = besser; gemeinsamer Maßstab je Kurve nach ihrem größten Ausschlag. Audit 18.12.: Abstand zum Anfang statt Verhältnis,
+   sonst kippte die Richtung beim Alterungstempo, sobald der erste Wert null oder negativ war */
 function fSpark(q) {
   const p = fFenster(q); if (p.length < 2) return '';
-  const W = 64, H = 24, R = 4, a = p[0].v, rel = p.map(x => (x.v / a - 1) * q.r), m = Math.max(0.005, ...rel.map(Math.abs)), von = parseKey(p[0].d).getTime(), bis = Math.max(von + 1, parseKey(todayKey()).getTime());
+  const W = 64, H = 24, R = 4, a = p[0].v, rel = p.map(x => (x.v - a) * q.r), m = Math.max(Math.abs(a) * 0.005, 0.005, ...rel.map(Math.abs)), von = parseKey(p[0].d).getTime(), bis = Math.max(von + 1, parseKey(todayKey()).getTime());
   const pts = p.map((x, i) => [2 + (parseKey(x.d).getTime() - von) / (bis - von) * (W - 2 - R), H / 2 - rel[i] / m * (H / 2 - 2)]);
   const line = kurve(pts);
   return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + (W - R) + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path d="' + line + '" style="stroke:' + q.c + '"/>' + gEnd(line, q.c) + '</svg>';
 }
+const fZrHTML = () => '<div class="seg2 mini f-zr" role="group" aria-label="Zeitraum">' + F_ZR.map(q => '<button type="button" data-t="fzr" data-v="' + q[0] + '" aria-pressed="' + (fZr === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
 function fortHTML() {
   const l = fWerte();
-  if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Hier stehen Gym, VO2max, Laufeffizienz, Ruhepuls, HRV und biologisches Alter nebeneinander, sobald es von jedem zwei Werte gibt.', '');
-  return '<p class="f-zeit">Letzte 3 Monate · oben ist besser</p><div class="card a-liste f-liste">' + l.map(q => {
-    const p = fFenster(q), z = q.pts[q.pts.length - 1].v, gut = p.length >= 2 ? (p[p.length - 1].v - p[0].v) * q.r : 0;
-    return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + q.w(z) + (p.length >= 2 ? '<small class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
+  if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Hier stehen Gym, VO2max, Laufeffizienz, Ruhepuls und Alterungstempo nebeneinander, sobald es von jedem zwei Werte gibt.', '');
+  return '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">Oben ist besser</p>' + fZrHTML() + '</div><div class="card a-liste f-liste">' + l.map(q => {
+    const p = fFenster(q), z = q.pts[q.pts.length - 1].v;
+    return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + q.w(z) + (p.length >= 2 ? '<small class="' + fKl(q, p[0].v, p[p.length - 1].v) + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
 }
-/* Zweite Ebene: groß der Stand, darunter die Veränderung seit Beginn, die Kurve seit Beginn (randlos, Wert beim Ablesen) */
+/* Zweite Ebene: groß der Stand, darunter die Veränderung im Zeitraum, die Kurve des Zeitraums (randlos, Wert beim Ablesen). Hat der Zeitraum keine zwei Werte: seit Beginn */
 function fEbeneHTML() {
   const q = fWerte().find(x => x.k === fEb); if (!q) return '';
-  const p = q.pts, a = p[0], z = p[p.length - 1], gut = (z.v - a.v) * q.r, best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), vor = fFenster(q)[0];
+  const f = fFenster(q), p = f.length >= 2 ? f : q.pts, a = p[0], z = p[p.length - 1], best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), anf = q.pts[0];
   const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6);
   const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
   const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts);
-  const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' seit Beginn"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
+  const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
     gFlaeche(line, 0, VH) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
-  return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + (Math.abs(gut) < 1e-9 ? '' : gut > 0 ? 'up' : 'down') + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
+  return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
     '<div class="a-graph w-graph f-g">' + svg + '</div>' +
-    '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (vor && vor.d !== a.d ? aZeile('transparent', 'Vor 3 Monaten', q.w(vor.v)) : '') + aZeile('transparent', 'Beginn', q.w(a.v) + ' <small>' + dRow(a.d) + '</small>') + '</div>';
+    '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (anf.d !== a.d ? aZeile('transparent', 'Beginn', q.w(anf.v) + ' <small>' + dRow(anf.d) + '</small>') : '') + '</div>';
 }
 
 /* ---------- Training: Kraft ---------- */
@@ -6232,7 +6248,7 @@ const kRek = pre => kDates().filter(d => d.slice(0, pre.length) === pre && !istD
 /* Statistik im Jahr (v152, sein Wort 28.11.: „Möglichkeit geben auf Wechseln der Statistik, z. B. Verbesserung Kurve etc., was Sinn macht“ und „gleiches bei Cardio“):
    je Monat als Balken, was sich zählen lässt, als Kurve, was ein Mittel ist. Die Wahl bleibt (E.kStat, E.cStat). */
 const KSTAT = [['n', 'Einheiten pro Monat', 'b', v => v + (v === 1 ? ' Einheit' : ' Einheiten')], ['dur', 'Trainingszeit pro Monat', 'b', v => kg(v, 1) + ' h'], ['rek', 'Rekorde pro Monat', 'b', v => v + (v === 1 ? ' Rekord' : ' Rekorde')],
-  ['bes', 'Sätze besser pro Monat', 'b', v => v + (v === 1 ? ' Satz besser' : ' Sätze besser')], ['kraft', 'Kraft je Monat', 'k', v => (v > 0 ? '+' : v < 0 ? '−' : '') + kg(Math.abs(v), 1), [0.5, 1, 2, 5, 10, 20, 50], '%']];
+  ['bes', 'Sätze besser pro Monat', 'b', v => v + (v === 1 ? ' Satz besser' : ' Sätze besser')], ['kraft', 'Kraft je Monat', 'k', v => (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '') + kg(Math.abs(v), 1), [0.5, 1, 2, 5, 10, 20, 50], '%']];
 const CSTAT = [['km', 'Kilometer pro Monat', 'b', v => kg(v, 1) + ' km'], ['n', 'Läufe pro Monat', 'b', v => v + (v === 1 ? ' Lauf' : ' Läufe')], ['zeit', 'Laufzeit pro Monat', 'b', v => kg(v, 1) + ' h'],
   ['pace', 'Pace je Monat', 'k', v => fmtPace(v), [5, 10, 15, 30, 60, 120], '/km'], ['eff', 'Effizienz je Monat', 'k', v => kg(v, 2), [0.01, 0.02, 0.05, 0.1, 0.2, 0.5], '']];
 const kStat = () => KSTAT.some(q => q[0] === E.kStat) ? E.kStat : 'n';
@@ -8051,6 +8067,8 @@ $('#lform').addEventListener('submit', e => {
   /* Zweites Training am selben Tag (Audit 5.12.): Sätze hängen sich an die schon gespeicherten derselben Übung, die Dauer zählt zusammen (wie beim Import aus Alpha Progression).
      Ein Tag kennt einen Plan: Der neue gilt, ohne Plan bleibt der alte. Bis dahin ersetzte das zweite Training Sätze, Dauer und Plan des ersten. */
   if (vor) for (const id in day) { const alt = K.log[Lw.date][id]; if (alt) day[id] = alt.concat(day[id]); }
+  /* Audit 18.12.: Mehr als 20 Sätze je Übung und Tag schnitt normK still ab; jetzt eine Meldung wie im Blatt „Einheit eintragen“, das Training bleibt offen */
+  { const zu = Object.keys(day).find(id => day[id] && day[id].length > 20); if (zu) { const x = $('#l-err'); x.textContent = 'Pro Tag sind höchstens 20 Sätze je Übung möglich (' + ((K.ex[zu] || {}).n || 'Übung') + ': mit dem ersten Training heute ' + day[zu].length + '). Nimm Sätze weg.'; x.hidden = false; return; } }
   q.log[Lw.date] = day; q.meta[Lw.date] = Object.assign({ dur: Math.round((Date.now() - Lw.start) / 1000) + (vor ? vor.dur || 0 : 0), plan: Lw.plan || (vor ? vor.plan || null : null) }, Lw.dl || (vor && vor.dl) ? { dl: 1 } : {});   // P6: Einheit einer leichten Woche
   /* Dropsatz je Tag (N1): wie im Training gezeigt (it.dr; nach „Nur heute“ trägt ihn die neue Übung), Übungen nur vom ersten Training des Tages behalten ihren. Festgeschrieben nur,
      wenn der Plan der Einheit etwas anderes sagen würde oder der Tag schon eine Liste hat; sonst bleibt meta, wie es immer war. */
@@ -9314,7 +9332,7 @@ function uniHTML() {
     '<button type="button" class="primary" data-n="newuni">Termin eintragen</button>';
   const row = x => '<li><button type="button" class="two" data-n="uni" data-id="' + esc(x.id) + '" aria-label="Termin ändern"><span class="l"><span>' + (x.n ? esc(x.n) : 'Termin') + '</span><small>' + dRow(x.d) + '</small></span><b>' + pktT(x.p) + ' Pkt.</b></button></li>';
   const fs = FACH.map(f => [f, list.filter(x => x.f === f[0])]).filter(q => q[1].length);
-  if (fs.length) h += '<div class="folds">' + fs.map(q => foldHTML('uni-' + q[0][0], q[0][1], nT(q[1].length), pktT(sum(q[1])) + ' Punkte', q[1].map(row).join(''))).join('') + '</div>';
+  if (fs.length) h += '<div class="folds">' + fs.map(q => foldHTML('uni-' + q[0][0], q[0][1], nT(q[1].length), pktT(sum(q[1])) + (sum(q[1]) === 100 ? ' Punkt' : ' Punkte'), q[1].map(row).join(''))).join('') + '</div>';
   return h;
 }
 function notesHTML() {
@@ -9637,6 +9655,8 @@ function wpErl(mo) {
   if (wpZu(mo)) return erl;
   const frei = wpTage(mo).filter(t => t <= tk && sportAm(t)), sp = l.filter(x => x.b === 'sport' && !x.e && !x.z);
   const nimm = t => { const i = frei.indexOf(t); if (i < 0) return false; frei.splice(i, 1); return true; };
+  /* Audit 18.12.: Von Hand abgehakter Sport verbraucht ein Training am Tag des Abhakens oder seinem geplanten Tag, sonst bekäme eine zweite Aufgabe dasselbe Training */
+  l.forEach(x => { if (x.b === 'sport' && x.e && !x.z && !nimm(x.e)) nimm(x.t); });
   sp.forEach(x => { if (nimm(x.t)) erl[x.id] = x.t; });
   sp.forEach(x => { if (!erl[x.id] && frei.length) erl[x.id] = frei.shift(); });
   return erl;
@@ -12150,7 +12170,9 @@ const slRN = n => n === 30 ? '30 Tage' : '6 Monate', slRK = n => n === 30 ? '30 
 const slTage = n => n > 30 ? Math.ceil(n / 7) * 7 : n;   // Tage des Zeitraums wie die Achse: 6 Monate = 26 volle Wochen (182 Tage), damit Zahl, Linie und Spanne dasselbe meinen (Prüf-Agent v272)
 const slMin = x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); };
 const slAb18 = ms => { const d = new Date(ms); return (d.getHours() * 60 + d.getMinutes() - 900 + 1440) % 1440; };   // Minuten seit 15 Uhr: Mitternacht ist kein Sprung (Name von 18 Uhr geblieben)
-const slBett = x => slAb18(x.na), slAuf = x => slAb18(x.na) + (x.nb - x.na) / 6e4;   // Aufwachen = Einschlafen + Dauer: kein Sprung, wenn die Nacht über 15 Uhr reicht (Prüfung v257)
+/* Aufwachen: Uhrzeit des Aufwachens, um ganze Tage verschoben auf die Seite des Einschlafens (kein Sprung, wenn die Nacht über 15 Uhr reicht, Prüfung v257).
+   Audit 18.12.: bis dahin Einschlafen + Dauer; in den Nächten der Zeitumstellung lag das Aufwachen so eine Stunde neben der Uhr (07:00 als 06:00 oder 08:00). */
+const slBett = x => slAb18(x.na), slAuf = x => { const a = slAb18(x.nb), soll = slBett(x) + (x.nb - x.na) / 6e4; return a + 1440 * Math.round((soll - a) / 1440); };
 const slUhr = m => { m = ((Math.round(m + 900) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
 const slHM = m => { m = Math.round(m); return Math.floor(m / 60) + ':' + pad(m % 60); };
 const slDn = d => Math.round(parseKey(d) / 864e5);
@@ -12556,14 +12578,14 @@ function hZahlen() {
     z.push(r.voll ? { k: 'gym', b: 'training', t: 'Gym', w: 'Runde geschafft', s: 'neue ab Montag' } : offen.length === 1 && plans.length > 1 ? { k: 'gym', b: 'training', t: 'Gym', w: offen[0].n, s: 'noch offen' }
       : { k: 'gym', b: 'training', t: 'Gym', w: (plans.length - offen.length) + ' von ' + plans.length, s: plans.length === 1 ? 'Einheit' : 'Einheiten' }); }
   const wl = withTrend(wList());
-  if (wl.length) { const rate = weeklyRate(wl, dayNum(tk)); z.push({ k: 'gewicht', b: 'gewicht', t: 'Gewicht', w: kg(wl[wl.length - 1].m) + ' kg', s: rate != null ? signed(rate) + ' kg pro Woche' : '7-Tage-Schnitt' }); }
+  if (wl.length) { const rate = weeklyRate(wl, dayNum(tk)); z.push({ k: 'gewicht', b: 'gewicht', t: 'Gewicht', w: kg(wl[wl.length - 1].m) + ' kg', s: rate != null ? signed(rate) + ' kg pro Woche' : schnittT() }); }   // Audit 18.12.: Untertitel wie Heute und Gewicht, auch bei 14 Tagen
   const runs = tRuns();
   if (runs.length) { const g = tAgg(runs.filter(x => x.d.slice(0, 7) === curYM)); z.push({ k: 'laufen', b: 'cardio', t: 'Laufen', w: kg(g.m / 1000) + ' km', s: g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' im ' + mName }); }
   if (hasMoney()) { const b = mSum(curYM).bal; z.push({ k: 'geld', b: 'haushalt', t: 'Budget', w: minus(b) + eur0(b) + ' €', s: (minus(b) ? 'im Minus' : 'übrig') + ' im ' + mName }); }
   const wl2 = workList().filter(x => x.d.slice(0, 7) === curYM);
   if (workList().length) z.push({ k: 'arbeit', b: 'routinen', t: 'Arbeit', w: eur0(workSum(wl2)) + ' €', s: wl2.length ? stdT(wMins(wl2)) + ' im ' + mName : 'noch nichts im ' + mName });
   const ul = uniList();
-  if (ul.length) z.push({ k: 'uni', b: 'routinen', t: 'Uni', w: pktT(ul.reduce((a, x) => a + x.p, 0)) + ' Punkte', s: uniSollT(ul.length) });
+  if (ul.length) z.push({ k: 'uni', b: 'routinen', t: 'Uni', w: pktT(ul.reduce((a, x) => a + x.p, 0)) + (ul.reduce((a, x) => a + x.p, 0) === 100 ? ' Punkt' : ' Punkte'), s: uniSollT(ul.length) });
   return widWahl().map(k => r[k]).filter(Boolean).slice(0, 4).map(x => ({ b: x.b, t: hCut(x.t, 20), w: hCut(x.w, 24), s: hCut(x.s, 32) }));
 }
 /* Für die Schnelleingabe „Termin“ der iPhone-App (ab 1.6, v147): die Kalender zur Wahl (wie im Blatt), der vorbelegte und die zuletzt gewählten Erinnerungen
