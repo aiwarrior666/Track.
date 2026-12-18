@@ -29,12 +29,16 @@ const heuteOhne = page => page.evaluate(() => { const v = document.querySelector
   return !v.querySelector('[data-h="termin"], [data-v="termin"], [data-h="kaltag"], [data-h="kal"], .quick') && !['Zahnarzt', 'Seminar', 'Geburtstag Mama', 'Früh'].some(x => t.includes(x)); });
 /* Tagesansicht des Kalenders: nur die mittlere Seite ist bedienbar (die Nachbarn davor und danach sind inert) */
 const TAG = '#cs-day .tv[data-slot="0"] [data-c="termin"]';
-const kalTag = async (page, d) => { await zu(page); await page.click('#v-heute .wk .wd[data-d="' + (d || '2026-11-26') + '"]'); await page.waitForTimeout(80); };
+/* Seit 18.12. hat Heute keine Wochenleiste mehr (sein Wort: „aus der Übersicht Kalender weg“): ein Tag öffnet über das Kalender-Zeichen und den Tag im Monat */
+const kalTag = async (page, d) => { await zu(page); await page.click('#kalknopf'); await page.waitForTimeout(150); await page.click('#csheet .cd[data-d="' + (d || '2026-11-26') + '"]'); await page.waitForTimeout(120); };
 const tagListe = page => page.evaluate(q => [...document.querySelectorAll(q)].map(b => b.innerText.replace(/\s+/g, ' ').trim()), TAG);
 const termin = async (page, id) => { await page.click(TAG + '[data-id="' + id + '"]'); await page.waitForTimeout(50); };
 const neuTermin = async page => { await ruf(page, 'neu', 'termin'); await page.waitForTimeout(50); };
 /* Wochenleiste: je Tag Kapsel (kap) oder Punkt (pt) in der Farbe des Kalenders */
-const leiste = page => page.evaluate(() => [...document.querySelectorAll('#v-heute .wk .wd')].map(w => w.dataset.d + ':' + [...w.querySelectorAll('.mk .pt, .mk .kap > span')].map(u => (u.classList.contains('pt') ? 'pt ' : 'kap ') + /#[0-9A-F]{6}/i.exec(u.getAttribute('style'))[0]).join('+')));
+/* Seit 18.12.: die Marken stehen im Monat des Kalenders (dieselben wie bis dahin in der Wochenleiste auf Heute); gelesen werden die Tage der Woche ab 23.11. */
+const leiste = async page => { const offen = await page.evaluate(() => document.querySelector('#csheet').open); if (!offen) { await page.click('#kalknopf'); await page.waitForTimeout(150); }
+  const l = await page.evaluate(() => ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'].map(d => document.querySelector('#csheet .cd[data-d="' + d + '"]')).filter(Boolean).map(w => w.dataset.d + ':' + [...w.querySelectorAll('.mk .pt, .mk .kap > span')].map(u => (u.classList.contains('pt') ? 'pt ' : 'kap ') + /#[0-9A-F]{6}/i.exec(u.getAttribute('style'))[0]).join('+')));
+  if (!offen) await page.evaluate(() => document.querySelector('#csheet').close()); return l; };
 const LEISTE = ['2026-11-23:', '2026-11-24:', '2026-11-25:', '2026-11-26:kap #8E8E93+kap #34C759+kap #FF3B30', '2026-11-27:pt #0A84FF', '2026-11-28:', '2026-11-29:'];
 const blatt = page => page.evaluate(() => { const v = q => document.querySelector(q); return { offen: v('#tesheet').open, titel: v('#te-title').textContent, text: v('#te-text').value, tag: v('#te-tag').value, bisTag: v('#te-bis-tag').value,
   von: v('#te-von').value, bis: v('#te-bis').value, ganz: v('#te-ganz').getAttribute('aria-checked') === 'true', les: v('#te-les').hidden ? '' : v('#te-les').textContent, err: v('#te-err').hidden ? '' : v('#te-err').textContent,
@@ -147,7 +151,7 @@ lauf(async () => {
      Do 26.: Geburtstag ganztägig (grau, #8E8E93), Früh (grün) und Zahnarzt (rot) → Kapsel mit drei Abschnitten in dieser Reihenfolge. Fr 27.: Seminar (blau) → ein Punkt. Der Freitag (Zukunft) öffnet seinen eigenen Tag. */
   const wl = await leiste(page);
   p.ok('Wochenleiste: Kapsel und Punkt in den Farben der Kalender, kommende Tage mit eigenem Datum', JSON.stringify(wl) === JSON.stringify(LEISTE), JSON.stringify(wl));
-  await page.click('#v-heute .wk .wd[data-d="2026-11-27"]'); await page.waitForTimeout(80);
+  await kalTag(page, '2026-11-27'); await page.waitForTimeout(80);
   /* Tag: Woche oben, Titel, Seminar 9–11 Uhr als Block (seit v147 36 px je Stunde wie bei Apple, 12 px über 0:00): oben 12 + 9 × 36 + 1 = 337 px, hoch 2 × 36 − 2 = 70 px, in der Farbe seines Kalenders.
      Seit v147 liegen Woche und Tag je dreimal nebeneinander (davor, jetzt, danach): 26., 27., 28.11. und die Wochen ab 16., 23., 30.11.; bedienbar ist nur die mittlere. */
   const tag27 = await page.evaluate(() => { const c = document.querySelector('#csheet'), s = document.querySelector('.tv[data-slot="0"]'), e = s.querySelector('.tl-e[data-id="d"]');
@@ -277,7 +281,7 @@ lauf(async () => {
   await einstSeite(page, 'kal');
   p.ok('Einstellungen: Schalter „Termine zeigen“ ist an', await page.evaluate(() => document.querySelector('#esheet [data-h="kal"]').getAttribute('aria-checked') === 'true' && document.querySelector('#es-kaln').hidden));
   await page.click('#esheet [data-h="kal"]'); await zu(page); await page.waitForTimeout(50);
-  p.ok('Aus: Wochenleiste ohne Punkte, kommende Tage zeigen wieder auf heute', await page.evaluate(() => !document.querySelector('#v-heute .wk u.t') && document.querySelectorAll('#v-heute .wk .wd[data-d="2026-11-26"]').length === 4));
+  p.ok('Aus: Kalender ohne Marken der Termine (seit 18.12. im Monat statt in der Wochenleiste auf Heute)', (await leiste(page)).every(x => x.endsWith(':')), JSON.stringify(await leiste(page)));
   await leeren(page); await neuTermin(page);
   p.ok('Aus: „Termin“ aus dem Widget öffnet nichts, gespeichert als kal 0', !(await blatt(page)).offen && !(await post(page, 'terminAn')).length && (await gespeichert(page)).E.kal === 0);
   await kalTag(page);
@@ -291,7 +295,7 @@ lauf(async () => {
 
   /* 12. iOS hat abgelehnt: keine Liste; der Knopf führt zum Hinweis und in die Einstellungen des iPhones */
   await ruf(page, 'termine', { recht: 'nein' });
-  p.ok('Abgelehnt: Heute ohne Termine und ohne Plus, Wochenleiste ohne Punkte', await heuteOhne(page) && await page.evaluate(() => !document.querySelector('#v-heute .wk .mk span')));
+  p.ok('Abgelehnt: Heute ohne Termine und ohne Plus, Wochenleiste ohne Punkte', await heuteOhne(page) && (await leiste(page)).every(x => x.endsWith(':')));
   await neuTermin(page);
   b = await blatt(page);
   p.ok('Abgelehnt: Blatt erklärt den Weg', b.offen && b.nein && b.titel === 'Termine', JSON.stringify(b));
@@ -309,8 +313,8 @@ lauf(async () => {
   /* v197: Gemerkt ist nur ein Ausschnitt (eine Woche zurück bis drei Monate voraus), die iPhone-App liefert zwei Jahre. Bis v196 galt das als Änderung, und Heute wurde bei jedem Öffnen ein zweites Mal gezeichnet.
      Jetzt bleibt Heute stehen, wenn sich im Ausschnitt nichts geändert hat (seit v236 an der Wochenleiste geprüft: Sie ist danach noch dasselbe Element); der Termin außerhalb (Abgabe am 12.3.2027)
      steht trotzdem im Kalender. Ein neuer Termin im Ausschnitt zeichnet wie bisher. */
-  const merke = () => page.evaluate(() => { document.querySelector('#v-heute .wk').dataset.alt = '1'; });
-  const steht = () => page.evaluate(() => !!document.querySelector('#v-heute .wk[data-alt]'));
+  const merke = () => page.evaluate(() => { document.querySelector('#v-heute .seg2').dataset.alt = '1'; });   // seit 18.12. ohne Wochenleiste: der Umschalter oben ist das Zeichen, dass Heute nicht neu gezeichnet wurde
+  const steht = () => page.evaluate(() => !!document.querySelector('#v-heute .seg2[data-alt]'));
   await merke();
   await an(page);
   const blieb = await steht();
@@ -323,7 +327,7 @@ lauf(async () => {
   p.ok('Neustart (v197): dieselben Termine von der iPhone-App zeichnen Heute nicht neu, der Kalender kennt auch den fernen Termin, ein neuer Termin erscheint', blieb && fern.includes('Abgabe') && neuGemalt, blieb + ' / ' + fern.includes('Abgabe') + ' / ' + neuGemalt + ' ' + JSON.stringify(await leiste(page)));
   /* Die Auskunft sagt: Erlaubnis entzogen → nichts mehr zu sehen, nichts mehr gemerkt */
   await ruf(page, 'info', { app: '1.3', kalender: 'nein' });
-  p.ok('Erlaubnis entzogen: Wochenleiste ohne Termine, auch aus dem Merker', await heuteOhne(page) && await page.evaluate(() => !document.querySelector('#v-heute .wk .mk span')) && (await page.evaluate(() => JSON.parse(localStorage.getItem('takt.termine')).liste.length)) === 0);
+  p.ok('Erlaubnis entzogen: Wochenleiste ohne Termine, auch aus dem Merker', await heuteOhne(page) && (await leiste(page)).every(x => x.endsWith(':')) && (await page.evaluate(() => JSON.parse(localStorage.getItem('takt.termine')).liste.length)) === 0);
   p.ok('Keine Fehler', !fehler.length, fehler.join());
   await browser.close();
 
@@ -331,7 +335,7 @@ lauf(async () => {
   {
     const daten = { S: { routines: [], running: null }, LY: {}, W: {}, MF: {}, MY: {}, T: {}, K: {}, N: { folders: {}, tasks: {}, notes: {}, work: { e: { w1: { d: '2026-11-26', a: 840, b: 990, p: 0, r: 2500 } } } } };
     const { browser, page, fehler } = await oeffnen({ uhr: JETZT, skript: huelle, daten, breite: 320 });
-    await page.click('#v-heute .wk .wd.now'); await page.waitForTimeout(80);
+    await kalTag(page, await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })); await page.waitForTimeout(80);
     p.ok('Kalender auf Heute zeigt keine Arbeitszeit (seit v135 nur Termine aus Apples Kalender)', !(await text(page, '#cs-day')).includes('Arbeit') && (await text(page, '#cs-day')).includes('Keine Termine an diesem Tag.'), await text(page, '#cs-day'));
     await zu(page);
     await ruf(page, 'info', { app: '1.3', kalender: 'an' }); await an(page);
@@ -358,7 +362,7 @@ lauf(async () => {
     await leeren(page); await page.click('#te-save'); await page.waitForTimeout(80);
     let m = await post(page, 'termin');
     p.ok('Neu im Kalender „Familie“: kal k2 im Auftrag, gemerkt als E.kalW', m.length === 1 && m[0].kal === 'k2' && m[0].s === um(2, 15) && (await gespeichert(page)).E.kalW === 'k2', JSON.stringify(m));
-    await page.click('#v-heute .wk .wd[data-d="2026-11-28"]'); await page.waitForTimeout(80);
+    await kalTag(page, '2026-11-28'); await page.waitForTimeout(80);
     p.ok('Der neue Termin trägt sofort die Farbe von „Familie“', await page.evaluate(() => { const b = [...document.querySelectorAll('#cs-day [data-c="termin"]')].find(x => x.innerText.includes('Oma')); return !!b && getComputedStyle(b.querySelector('.kf')).backgroundColor === 'rgb(52, 199, 89)'; }));
     await zu(page);
     await an2(KALS);
@@ -385,7 +389,7 @@ lauf(async () => {
     p.ok('Nur ein Kalender: keine Wahl', (await wahl()).zu);
     await zu(page);
     /* Ganztägig bis 0:00 des Folgetags: nur am 28.11. */
-    await page.click('#v-heute .wk .wd[data-d="2026-11-28"]'); await page.waitForTimeout(80);
+    await kalTag(page, '2026-11-28'); await page.waitForTimeout(80);
     p.enthaelt('Markt am 28.11.', await text(page, '#cs-day'), ['Markt', 'Ganztägig']);
     await page.click('.tv-wk[data-slot="0"] .tw[data-d="2026-11-29"]'); await page.waitForTimeout(50);
     p.ok('Markt nicht am 29.11.', !(await text(page, '.tv[data-slot="0"]')).includes('Markt'), await text(page, '.tv[data-slot="0"]'));
@@ -470,7 +474,7 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ uhr: JETZT, skript: huelle });
     await ruf(page, 'info', { app: '1.7', kalender: 'an' }); await an(page);
     await einstSeite(page, 'kal'); await page.click('#es-body [data-h="kalH"][data-v="48"]'); await zu(page);
-    await page.click('#v-heute .wk .wd[data-d="2026-11-27"]'); await page.waitForTimeout(80);
+    await kalTag(page, '2026-11-27'); await page.waitForTimeout(80);
     const blk = await page.evaluate(() => { const e = document.querySelector('.tv[data-slot="0"] .tl-e[data-id="d"]'); return e.style.top + ' ' + e.style.height + ' ' + getComputedStyle(document.querySelector('#tl .tl-in')).height; });
     p.ok('Stundenhöhe Groß: Seminar 445 px oben, 94 px hoch, Zeitleiste 24 × 48 + 24 = 1176 px', blk === '445px 94px 1176px', blk);
     /* Erinnerung bei neuen Terminen (v151): mit Uhrzeit „1 Tag“ (1440), ganztägig „Am Vortag“ (900) → so vorbelegt im Blatt und im Stand für die Schnelleingabe */
@@ -486,7 +490,7 @@ lauf(async () => {
     await zu(page);
     /* Kalenderwochen (v152): 27.11.2026 liegt in KW 48 (Donnerstag 26.11. ist der 330. Tag, (330 − 1) / 7 = 47 → 48); der 1.12. (Dienstag) beginnt seine Zeile im Monat mit KW 49 */
     await einstSeite(page, 'kal'); await page.click('#es-body [data-h="kw"]'); await zu(page);
-    await page.click('#v-heute .wk .wd[data-d="2026-11-27"]'); await page.waitForTimeout(80);
+    await kalTag(page, '2026-11-27'); await page.waitForTimeout(80);
     p.ok('Kalenderwochen: im Tag „KW 48“', (await text(page, '.tv[data-slot="0"] .tv-t')).includes('KW 48'), await text(page, '.tv[data-slot="0"] .tv-t'));
     await page.click('#cs-close'); await page.waitForTimeout(60);
     p.ok('… im Monat am Anfang jeder Zeile (1.12.: links davor 49, seit v274; 7.12.: 50, 30.11.: 49)', await page.evaluate(() => [document.querySelector('.cm[data-ym="2026-12"] .cd-kw').dataset.kw].concat(['2026-12-07', '2026-11-30'].map(k => document.querySelector('.cd[data-d="' + k + '"]').dataset.kw)).join()) === '49,50,49');
@@ -499,7 +503,7 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: JETZT, skript: huelle, bewegung: true });
     await ruf(page, 'info', { app: '1.6', kalender: 'an' }); await an(page);
-    await page.click('#v-heute .wk .wd[data-d="2026-11-26"]'); await page.waitForTimeout(700);
+    await kalTag(page, '2026-11-26'); await page.waitForTimeout(700);
     await page.click('#cs-close'); await page.waitForTimeout(700);
     const nur = () => page.evaluate(() => document.getAnimations().filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)));
     const halt = t => page.evaluate(t => { const as = document.getAnimations().filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)); as.forEach(a => { a.pause(); a.currentTime = t; }); return as.length; }, t);
@@ -544,7 +548,7 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: JETZT, skript: huelle, daten: { S: { routines: [] }, LY: {}, E: { kw: 1 } } });
     await an(page); await page.waitForTimeout(300);
-    await page.click('#v-heute .wk .wd[data-d="2026-11-27"]'); await page.waitForTimeout(80);
+    await kalTag(page, '2026-11-27'); await page.waitForTimeout(80);
     await page.click('#cs-close'); await page.waitForTimeout(80);
     const kw = await page.evaluate(() => ['2026-12', '2027-01'].map(ym => { const m = document.querySelector('.cm[data-ym="' + ym + '"]'), s = m.querySelector('.cd-kw'), d1 = m.querySelector('.cd[data-d="' + ym + '-01"]'), g = m.querySelector('.cgrid').getBoundingClientRect();
       if (!s) return ym + ':fehlt'; const r = s.getBoundingClientRect(), q = d1.getBoundingClientRect(); return [s.dataset.kw, Math.round(r.left - g.left), Math.round(r.top - q.top), d1.dataset.kw || '-'].join(' '); }));

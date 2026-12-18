@@ -115,6 +115,6 @@ function pruefer(name) {
   };
 }
 /* Fängt Abbrüche ab (z. B. Knopf nicht gefunden), damit der Test eine lesbare Meldung liefert */
-function lauf(fn) { fn().catch(e => { console.log('  ABBRUCH ' + String(e.message).split('\n')[0]); process.exit(1); }); }
+function lauf(fn) { fn().catch(e => { console.log('  ABBRUCH ' + String(e.message).split('\n')[0] + (process.env.STAPEL ? '\n' + e.stack : '')); process.exit(1); }); }
 
 module.exports = { APP, REIHEN, tag, monat, zahl, pad, oeffnen, text, bereich, ebene, gespeichert, blaetterZu, zahlWahl, einstellungen, einstSeite, einstZeilen, nachOben, nachUnten, wischen, pruefer, lauf };

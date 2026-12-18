@@ -570,7 +570,8 @@ lauf(async () => {
     await page.click('#v-training [data-t="feb"][data-v="vo"]'); await page.waitForTimeout(150);
     gleich('Blatt VO2max: große Zahl = letzte Messung', await text(page, '#an-body .hero .num'), '46,3');
     p.ok('… „Bester Wert 47,9“ (beste echte Messung am 1.10., kein Schnitt)', /Bester Wert 47,9 .*1\. Okt/.test(await text(page, '#an-body .a-liste')), await text(page, '#an-body .a-liste'));
-    p.ok('… „Beginn 45,2“ und „seit 10. September 2026“ mit +1,1', /Beginn 45,2/.test(await text(page, '#an-body .a-liste')) && /\+1,1 seit 10\. September 2026/.test(await text(page, '#an-body .hero .sub')), await text(page, '#an-body .hero .sub'));
+    /* Seit 18.12. (Zeitraum im Fortschritt): Fängt der Zeitraum beim ersten Wert an, steht „Beginn“ nicht noch einmal als Zeile, der Beginn steht im „seit“ */
+    p.ok('… „seit 10. September 2026“ mit +1,1 (Beginn 45,2), keine doppelte Zeile „Beginn“', !/Beginn/.test(await text(page, '#an-body .a-liste')) && /\+1,1 seit 10\. September 2026/.test(await text(page, '#an-body .hero .sub')), await text(page, '#an-body .hero .sub'));
     p.ok('v285: keine Messpunkte neben der Linie, Ablesen auf allen sieben Messungen', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'); return !svg.querySelector('.f-mp') && JSON.parse(svg.dataset.pts || '[]').length === 7; }));
     p.ok('VO2max: Linie, Endpunkt und letzter Messwert stimmen überein, rechts bleibt Platz', await page.evaluate(() => {
       const svg = document.querySelector('#an-body .f-g svg'), l = svg.querySelector('.g-trend'), e = svg.querySelector('.g-end').getPointAtLength(0);

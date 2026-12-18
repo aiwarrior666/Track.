@@ -14,7 +14,13 @@ lauf(async () => {
     // Wochenleiste in jedem Bereich (der Planer hat seit v75 keine: Notizen, Arbeit und Uni hatten nie eine); ein Tipp auf einen Tag öffnet den Kalender dieses Bereichs
     // Gewicht und Finanzen seit v270 ohne (sein Wort 12.12.: „bei Finanzen und Gewicht den Kalender rausnehmen“)
     for (const name of ['gewicht', 'haushalt']) { await bereich(page, name); await page.waitForTimeout(200); P.ok((name === 'gewicht' ? 'Gewicht' : 'Finanzen') + ': keine Wochenleiste (v270)' + b, !(await page.$('#v-' + name + ' .wk'))); }
-    const bereiche = [['heute', null, 'Kalender'], ['training', '.subtabs [data-v="cardio"]', 'Läufe'], ['training', '.subtabs [data-v="kraft"]', 'Gym']];
+    /* Heute seit 18.12. ohne Wochenleiste (sein Wort: „aus der Übersicht Kalender weg“); der Kalender öffnet über das Zeichen neben dem Zahnrad */
+    await bereich(page, 'heute'); await page.waitForTimeout(200);
+    P.ok('Heute: keine Wochenleiste, Kalender-Zeichen sichtbar' + b, !(await page.$('#v-heute .wk')) && await page.isVisible('#kalknopf'));
+    await page.click('#kalknopf'); await page.waitForTimeout(250);
+    P.ok('Heute: Zeichen öffnet den Kalender' + b, (await text(page, '#cs-title')) === 'Kalender', await text(page, '#cs-title')); await blaetterZu(page);
+    await bereich(page, 'training'); P.ok('Kalender-Zeichen nur auf Heute' + b, !(await page.isVisible('#kalknopf')));
+    const bereiche = [['training', '.subtabs [data-v="cardio"]', 'Läufe'], ['training', '.subtabs [data-v="kraft"]', 'Gym']];
     for (const [name, sub, titel] of bereiche) {
       await bereich(page, name); if (sub) await page.click('#v-' + name + ' ' + sub); await page.waitForTimeout(200);
       const v = '#v-' + name;
@@ -48,7 +54,8 @@ lauf(async () => {
       /* Die Markierung ist seit v102 eine Linse hinter den Knöpfen (.tabs-in::before), die zum gewählten Bereich gleitet: ihr linker Rand (5 px Rand der Leiste + Verschiebung) liegt auf dem des Knopfs */
       const lin = getComputedStyle(l, '::before'), tx = new DOMMatrixReadOnly(lin.transform).m41;
       return { links: r.left, rechts: innerWidth - r.right, unten: innerHeight - r.bottom, rund: parseFloat(c.borderRadius) >= r.height / 2, fest: getComputedStyle(l.parentElement).position, gewaehlt: lin.backgroundColor, ring: /gradient/.test(lin.maskImage || lin.webkitMaskImage || ''), linse: Math.abs(r.left + 5 + tx - t.getBoundingClientRect().left) < 1.5 && Math.abs(parseFloat(lin.width) * new DOMMatrixReadOnly(lin.transform).a - t.getBoundingClientRect().width) < 1.5, farbe: ct.color, blau: getComputedStyle(document.querySelector('#gear')).color, frei: fuss.bottom <= r.top }; });
-    P.ok('Leiste unten schwebt als Kapsel, der gewählte Bereich ist ein Ring aus Glas darin (ohne Fläche, liegt genau auf seinem Knopf) und nicht blau, das letzte Teil des Bereichs bleibt erreichbar' + b, leiste.links >= 10 && leiste.rechts >= 10 && leiste.unten >= 6 && leiste.rund && leiste.fest === 'fixed' && leiste.gewaehlt === 'rgba(0, 0, 0, 0)' && leiste.ring && leiste.linse && leiste.farbe !== leiste.blau && leiste.frei, JSON.stringify(leiste));
+    /* Seit 18.12. (seine Wahl 1) ohne Linse: der gewählte Bereich ist nur hell und fett, nicht blau */
+    P.ok('Leiste unten schwebt als Kapsel, der gewählte Bereich ohne Glas und nicht blau, das letzte Teil des Bereichs bleibt erreichbar' + b, leiste.links >= 10 && leiste.rechts >= 10 && leiste.unten >= 6 && leiste.rund && leiste.fest === 'fixed' && leiste.farbe !== leiste.blau && leiste.frei, JSON.stringify(leiste));
     /* Glas und Licht (v102): Hinter der Seite liegt ein weiches Licht in der Kennfarbe des Bereichs (body[data-v]); die Kopfzeile zeichnet dasselbe Bild und deckt, was unter ihr durchscrollt
        (schwarzer Grund, unten über eine Maske ausgeblendet). Karten sind durchscheinend und tragen statt eines Rands eine feine Kante. Seit v118 (seine zwei Bilder: Dock von iOS neben einer Kachel der App, „Farbverlauf rausnehmen, 1 zu 1 wie bei dem Apple-Bild“) sind sie einfarbig wie das Dock:
        Weiß mit 6,7 % Deckkraft ergibt auf Schwarz 17 von 255 (0,067 × 255 = 17,1; Dock #111 = 17), kein Verlauf über die Fläche (background-image none). Kein Rand, auch kein durchsichtiger (sonst läge der Streifen zu weit innen).
@@ -87,9 +94,9 @@ lauf(async () => {
     /* Der Punkt im Titel folgt dem Bereich in der Farbe (Gewicht lila, Finanzen orange, Heute blau wie das Plus); der Ring in der Leiste folgt in der Lage (Mitte auf der Mitte des Knopfs) und trägt seit dem Glas keine Bereichsfarbe */
     const folgt = [];
     for (const [v, f] of [['gewicht', '--c-weight'], ['haushalt', '--c-money'], ['heute', '--accent']]) { await bereich(page, v);
-      folgt.push(await page.evaluate(() => { const l = document.querySelector('.tabs-in'), t = document.querySelector('.tab[aria-current="page"]'); return getComputedStyle(document.querySelector('.mark .dot')).color + ' ' + (c => { const m = new DOMMatrixReadOnly(c.transform), w = parseFloat(c.width) * m.a, tr = t.getBoundingClientRect(); return Math.abs(l.getBoundingClientRect().left + 5 + m.m41 + w / 2 - tr.left - tr.width / 2) < 1.5 && !/gradient\(.*(?:srgb|color-mix)/.test(c.backgroundImage) && c.boxShadow === 'none'; })(getComputedStyle(l, '::before')); }) === (await kennfarbe(f)) + ' true'); }
+      folgt.push(await page.evaluate(() => getComputedStyle(document.querySelector('.mark .dot')).color + ' ' + getComputedStyle(document.querySelector('.tabs-in'), '::before').display) === (await kennfarbe(f)) + ' none'); }   // seit 18.12. keine Linse mehr
     await bereich(page, 'training');
-    P.ok('Punkt im Titel folgt dem Bereich in der Farbe (Gewicht lila, Finanzen orange, Heute blau), der Ring der Leiste in der Lage und ohne Farbe' + b, folgt.every(Boolean), folgt.join(' '));
+    P.ok('Punkt im Titel folgt dem Bereich in der Farbe (Gewicht lila, Finanzen orange, Heute blau), keine Linse in der Leiste' + b, folgt.every(Boolean), folgt.join(' '));
     /* Balken je Monat (v92): im laufenden Jahr trägt nur der laufende Monat die volle Farbe; ein Jahr zurück alle */
     await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 0; }); await page.click('#v-training [data-t="mode"][data-v="year"]');
     const balken = () => page.evaluate(() => [...document.querySelectorAll('#v-training path.g-pos')].map(e => e.classList.contains('jetzt') ? 'J' : '-').join(''));
@@ -177,7 +184,7 @@ lauf(async () => {
       'openTe(null,0,todayKey())', 'openEin()', 'openG()', 'openX(kExs()[0].id)', 'openUB(kExs()[0].id)', 'openL()', 'openSchlaf()', 'openZ({titel:"x",wert:1,liste:[1,2]})', 'openE();openWeg()', 'openE();openWeg();wegSchritt=2;paintWeg()',
       /* Ebenen im Blatt ansheet (Prüfung P10): Finanzen je Ebene, Gym Kraft, Fortschritt je Wert; die Blätter aus P6–P8 (andere Spuren) kommen beim Zusammenführen dazu */
       'mMode="month";mEb="aus";renderMoney()', 'mMode="month";mEb="ein";renderMoney()', 'mMode="month";mEb="fix";renderMoney()', 'kEb="kraft";renderTraining()',
-      ...['gym', 'vo', 'eff', 'rp', 'hv'].map(k => 'fEb="' + k + '";renderTraining();if(!$("#ansheet").open)throw new Error("keine Ebene ' + k + '")'),
+      ...['gym', 'vo', 'eff', 'rp'].map(k => 'fEb="' + k + '";renderTraining();if(!$("#ansheet").open)throw new Error("keine Ebene ' + k + '")'),
       'fEb="al";renderTraining()'];   // Alterungstempo (seit v285 je volle Woche): mit diesen Beispieldaten ohne Wert, dann bleibt die Liste stehen
     /* Werte aus Health, damit jede Ebene des Fortschritts da ist (VO2max, Ruhepuls, HRV, biologisches Alter) */
     await q.evaluate(() => window.__ev('{ const vo = {}, kp = {}; for (let i = 0; i < 200; i += 4) { const d = keyOf(addDays(parseKey(todayKey()), -i)); vo[d] = 45 + (i % 7) / 3; kp[d] = { rp: 52 + i % 5, hv: 60 + i % 9 }; } tdoc.patch({ vo, kp }); setE({ geb: "1995-05-01" }); }'));

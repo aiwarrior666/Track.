@@ -76,24 +76,24 @@ lauf(async () => {
     const d3 = beispiel(); d3.N = Object.assign({}, d3.N, { wp: { '2026-12-07': { a: { x1: { x: 'Test', b: 'uni', t: '2026-12-10', o: 0 } } } } });
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: d3 });
     await bereich(page, 'heute');
-    const ov = () => page.$$eval('#v-heute .ovs > .ov', l => l.map(b => b.dataset.blk));
-    gleich('Karten der Übersicht als Blöcke', await ov(), ['ov-gewicht', 'ov-haushalt', 'ov-training']);
-    await drueck(page, '#v-heute .ov-haushalt', 650, 0);
-    await page.click('#v-heute .ov-haushalt .bb-x'); await page.waitForTimeout(400);
-    gleich('„–“ an Finanzen: E.aus, Karte weg, „+ Finanzen“ unten', [await ov(), (await gespeichert(page)).E.aus, await page.$$eval('#v-heute .bb-weg [data-bb="zeig"]', l => l.map(b => b.textContent.trim()))], [['ov-gewicht', 'ov-training'], { haushalt: 1 }, ['Finanzen']]);
-    p.ok('noch im Bearbeiten nach dem Neuzeichnen', (await bearb(page)) && (await page.$$('#v-heute .ov .bb-x')).length === 2);
+    const ov = () => page.$$eval('#v-heute .ovs > .hk', l => l.map(b => b.dataset.blk));   // seit 18.12. Kacheln Erholung, Schlaf, Gewicht, Training (hier ohne Nächte: Gewicht, Training)
+    gleich('Kacheln der Übersicht als Blöcke', await ov(), ['ov-gewicht', 'ov-training']);
+    await drueck(page, '#v-heute .hk-gewicht', 650, 0);
+    await page.click('#v-heute .hk-gewicht .bb-x'); await page.waitForTimeout(400);
+    gleich('„–“ an Gewicht: E.aus, Kachel weg, „+ Gewicht“ unten', [await ov(), (await gespeichert(page)).E.aus, await page.$$eval('#v-heute .bb-weg [data-bb="zeig"]', l => l.map(b => b.textContent.trim()))], [['ov-training'], { gewicht: 1 }, ['Gewicht']]);
+    p.ok('noch im Bearbeiten nach dem Neuzeichnen', (await bearb(page)) && (await page.$$('#v-heute .hk .bb-x')).length === 1);
     await page.click('#v-heute .bb-weg [data-bb="zeig"]'); await page.waitForTimeout(300);
-    gleich('„+“ holt sie zurück', [await ov(), (await gespeichert(page)).E.aus], [['ov-gewicht', 'ov-haushalt', 'ov-training'], {}]);
-    const hoch = await page.evaluate(() => document.querySelector('#v-heute .ov-gewicht').getBoundingClientRect().top - document.querySelector('#v-heute .ov-training').getBoundingClientRect().top - 12);
-    await drueck(page, '#v-heute .ov-training', 250, hoch);
-    gleich('Laufen nach oben gezogen: E.ovReihe', [await ov(), ((await gespeichert(page)).E.ovReihe || []).slice(0, 3)], [['ov-training', 'ov-gewicht', 'ov-haushalt'], ['training', 'gewicht', 'haushalt']]);
+    gleich('„+“ holt sie zurück', [await ov(), (await gespeichert(page)).E.aus], [['ov-gewicht', 'ov-training'], {}]);
+    const hoch = await page.evaluate(() => document.querySelector('#v-heute .hk-gewicht').getBoundingClientRect().top - document.querySelector('#v-heute .hk-training').getBoundingClientRect().top - 12);   // im Bearbeiten stehen die Kacheln untereinander
+    await drueck(page, '#v-heute .hk-training', 250, hoch);
+    gleich('Training vor Gewicht gezogen: E.ovReihe', [await ov(), ((await gespeichert(page)).E.ovReihe || []).slice(0, 2)], [['ov-training', 'ov-gewicht'], ['training', 'gewicht']]);
     p.ok('Hinweis zur Sicherung bleibt fest (kein Block, kein „–“)', await page.evaluate(() => { const r = document.querySelector('#v-heute .reminds'); return !r || (!r.classList.contains('blk') && !r.querySelector('.bb-x')); }));
     p.ok('die ganze Übersicht zählt beim Speichern mit (Prüfung v257)', (L => !L || !L.heute || L.heute.o.indexOf('div-ovs') >= 0)((await gespeichert(page)).E.lay));
-    const tief = await page.evaluate(() => { const o = [...document.querySelectorAll('#v-heute .ov')].pop().getBoundingClientRect(), f = document.querySelector('#v-heute section.pf').getBoundingClientRect(); return Math.min(o.bottom, innerHeight - 30) - f.top - 10; });
+    const tief = await page.evaluate(() => { const o = [...document.querySelectorAll('#v-heute .hk')].pop().getBoundingClientRect(), f = document.querySelector('#v-heute section.pf').getBoundingClientRect(); return Math.min(o.bottom, innerHeight - 30) - f.top - 10; });
     await drueck(page, '#v-heute section.pf', 250, tief);
     p.ok('Pflichten unter die Übersicht gezogen: gespeichert mit der Übersicht, bleibt nach dem Neuzeichnen', (await gespeichert(page)).E.lay.heute.o.indexOf('div-ovs') >= 0 &&
       await (async () => { await page.click('.tab[data-view="haushalt"]'); await page.click('.tab[data-view="heute"]'); await page.waitForTimeout(150); const l = await reihe(page, '#v-heute'); return l.indexOf('section-pf') > l.indexOf('div-ovs'); })());
-    await drueck(page, '#v-heute .ov', 650, 0);
+    await drueck(page, '#v-heute .hk', 650, 0);
     await page.click('#bb-fertig');
     await page.click('#v-heute [data-h="mode"][data-v="week"]'); await page.waitForTimeout(200);
     await drueck(page, '#v-heute .card, #v-heute section', 650, 0);

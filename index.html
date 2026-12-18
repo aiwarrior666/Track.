@@ -164,6 +164,8 @@ dialog:focus,dialog:focus-visible{outline:none}
 .add{border-radius:50%;border:0;background:var(--surface);color:var(--accent);display:grid;place-items:center;box-shadow:var(--rand)}
 .add[hidden]{display:none}
 #gear{margin-left:auto}
+#kalknopf{margin-left:auto}
+#kalknopf:not([hidden])+#gear{margin-left:8px}   /* Kalender auf Heute (18.12. abends): die Wochenleiste ist weg, der Kalender bleibt über das Zeichen neben dem Zahnrad */
 
 .hero{display:flex;flex-direction:column}
 .date{margin:0;color:var(--muted);font-weight:500}
@@ -2069,11 +2071,10 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .tabs-in::before,.tabs-in.breit::before,.tabs-in.zieht::before,.tab[aria-current="page"]::before{display:none}
 @media (max-width:350px){.f-kopf .note{display:none}}   /* Fortschritt (seine Wahl A): auf schmalen iPhones nur der Schalter, „Oben ist besser“ bräche sonst in drei Zeilen um */
 /* Heute: schnelle Übersicht (18.12. abends, PLAN-GESUNDHEIT.md): Erholung, Schlaf, Gewicht, Training als Kacheln; Tipp führt zur Seite */
-.hk-gitter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.hk{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:176px;padding:12px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);text-align:left;color:var(--ink);overflow:hidden}
+.hk{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:0;padding:12px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);text-align:left;color:var(--ink);overflow:hidden}
 .hk-n{display:flex;align-items:center;gap:8px;font-size:var(--t-klein);color:var(--muted)}
 .hk-n i{width:8px;height:8px;border-radius:50%;background:var(--c-weight)}
-.hk-training .hk-n i,.hk-z.hk-training .hk-n i{background:var(--good)}
+.hk-training .hk-n i{background:var(--good)}
 .hk-v{font-family:var(--mono);font-size:var(--t-titel);font-weight:400;line-height:1.05;white-space:nowrap}
 .hk-v small{font-family:var(--body);font-size:var(--t-klein);color:var(--muted);margin-left:4px}
 .hk-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
@@ -2084,21 +2085,15 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .hk-woche{display:flex;gap:8px;margin-top:auto;padding-top:8px}
 .hk-woche i{width:12px;height:12px;border-radius:50%;background:var(--fill)}
 .hk-woche i.an{background:var(--good)} .hk-woche i.zuk{background:none;box-shadow:inset 0 0 0 1px var(--line)} .hk-woche i.heute{box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--muted)}
-.hk-liste{margin-top:12px;padding:4px 16px}
-.hk-z{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;gap:12px;align-items:center;width:100%;min-height:68px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink)}
-.hk-z:first-child{border-top:0}
-.hk-l{display:flex;flex-direction:column;gap:4px}
-.hk-z .hk-v{font-size:var(--t-mittel)}
-.hk-z .hk-sp{width:96px;height:32px}
-.hk-z .hk-woche{padding:0;gap:4px} .hk-z .hk-woche i{width:10px;height:10px}
-.hk-c{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.hk.gross{min-height:0}
+.hk-c{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
+.hk-c>.hk{grid-column:span 2;min-height:112px;padding:12px}
+.hk-c.zwei>.hk:not(.gross){grid-column:span 3} .hk-c.eins>.hk:not(.gross){grid-column:1/-1}
+body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das Verschieben geht senkrecht */
+.hk-c>.hk:not(.gross) .hk-v{font-size:var(--t-mittel)}
+.hk-c>.hk:not(.gross) .hk-woche{gap:4px} .hk-c>.hk:not(.gross) .hk-woche i{width:8px;height:8px}
+.hk-c>.hk.gross{grid-column:1/-1;min-height:0;padding:12px 16px}
 .hk.gross .hk-v{font-size:var(--t-gross)}
-.hk-drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.hk-drei .hk{min-height:112px;padding:12px}
-.hk-drei .hk-v{font-size:var(--t-mittel)}
-.hk-drei .hk-woche{gap:4px} .hk-drei .hk-woche i{width:8px;height:8px}
-.hk:active,.hk-z:active{opacity:var(--gedrueckt)}
+.hk:active{opacity:var(--gedrueckt)}
 </style>
 <script>
 /* Ränder für Notch und Home-Balken (v197): Die iPhone-App liefert sie erst, nachdem die Seite geladen ist; bis dahin lag alles 47 px zu hoch und die Karten auf Heute schrumpften sichtbar.
@@ -2116,6 +2111,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <div class="app">
   <header class="top">
     <span class="mark"><span id="mark">Track</span><span class="dot">.</span></span>
+    <button class="add" id="kalknopf" type="button" aria-label="Kalender" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="3"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></button>
     <button class="add" id="gear" type="button" aria-label="Einstellungen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7.42 3.92 L8.59 3.35 L8.69 1.70 L11.31 1.70 L11.41 3.35 L12.47 3.88 L13.70 4.30 L14.94 3.20 L16.80 5.06 L15.70 6.30 L16.08 7.42 L16.65 8.59 L18.30 8.69 L18.30 11.31 L16.65 11.41 L16.12 12.47 L15.70 13.70 L16.80 14.94 L14.94 16.80 L13.70 15.70 L12.58 16.08 L11.41 16.65 L11.31 18.30 L8.69 18.30 L8.59 16.65 L7.53 16.12 L6.30 15.70 L5.06 16.80 L3.20 14.94 L4.30 13.70 L3.92 12.58 L3.35 11.41 L1.70 11.31 L1.70 8.69 L3.35 8.59 L3.88 7.53 L4.30 6.30 L3.20 5.06 L5.06 3.20 L6.30 4.30Z"/><circle cx="10" cy="10" r="2.6"/></svg></button>
   </header>
 
@@ -4028,7 +4024,10 @@ let tSub = 'kraft', hMode = 'day', hWeek = '', hMonth = '';
 /* Einstellungen der App (v110, sein „übernimm alle Einstellungen-Änderungen“ zu meiner Liste): start = Bereich, mit dem die App öffnet (fehlt = Heute),
    aus = Zeilen der Übersicht auf Heute, die er nicht sehen will ({ gewicht: 1, … }). Was nur das Training betrifft, steht in K (emp, res). */
 let E = { aus: {}, weg: {} };
-const OV = [['gewicht', 'Gewicht'], ['haushalt', 'Finanzen'], ['training', 'Training'], ['arbeit', 'Arbeit'], ['uni', 'Uni']];
+/* Kacheln auf Heute (18.12. abends, PLAN-GESUNDHEIT.md; bis dahin Gewicht, Finanzen, Laufen, Arbeit, Uni): an und aus (E.aus) und Reihenfolge (E.ovReihe) in Einstellungen → Heute.
+   Alte Schlüssel in E.aus (haushalt, arbeit, uni) bleiben stehen und stören nicht. */
+const OV = [['erholung', 'Erholung'], ['schlaf', 'Schlaf'], ['gewicht', 'Gewicht'], ['training', 'Training']];
+const ovDa = k => k === 'training' ? istAn('kraft') || istAn('cardio') : istAn('gewicht');
 /* Zeilen des Widgets „Überblick“ (v155): höchstens vier in seiner Reihenfolge; das kleine Widget zeigt die ersten zwei. Ohne Wahl wie bisher Gym, Gewicht, Laufen, Finanzen. */
 const WID = [['gym', 'Gym'], ['gewicht', 'Gewicht'], ['laufen', 'Laufen'], ['geld', 'Finanzen'], ['arbeit', 'Arbeit'], ['uni', 'Uni']], WID_STD = ['gym', 'gewicht', 'laufen', 'geld'];
 const widWahl = () => { const l = (E.wid || []).filter(k => WID.some(q => q[0] === k)); return l.length ? l : WID_STD; };
@@ -7193,7 +7192,7 @@ function paintCal(keep) {
   kalMonat(keep); $('#cs-day').innerHTML = ios ? '' : calDayHTML();
   if (ios) requestAnimationFrame(kalMonTitel);
 }
-function openCal(mode, sel) {
+function openCal(mode, sel, ansicht) {   // ansicht 'monat': Kalender auf Heute über das Zeichen oben (seit 18.12.) beginnt im Monat
   if (cLauf) cLauf.ende();
   /* v237, sein Wort 9.12.: „Apple Kalender kann ich nicht mehr hinzufügen … mach das, wenn ich auf Kalender bei Heute klicke“. Seit v236 steht „+ Termin“ nicht mehr auf Heute,
      und nur das fragte iOS. Jetzt fragt der Tipp auf die Wochenleiste von Heute, solange iOS noch nie gefragt wurde (schaltet die Termine dabei ein);
@@ -7203,7 +7202,7 @@ function openCal(mode, sel) {
     kalWill = 'cal:' + (isKey(sel) ? sel : todayKey()); hPost({ art: 'terminAn' }); return;
   }
   cMode = CAL[mode] ? mode : 'all'; cSel = isKey(sel) && (sel <= todayKey() || (cMode === 'all' && kalDa())) ? sel : todayKey();
-  cView = kalIos() ? 'tag' : 'monat'; cQ = ''; $('#cs-q').value = '';   // Kalender auf Heute: Ein Tipp auf einen Tag zeigt diesen Tag (wie in iOS); zurück geht es zum Monat
+  cView = kalIos() && ansicht !== 'monat' ? 'tag' : 'monat'; cQ = ''; $('#cs-q').value = '';   // Kalender auf Heute: Ein Tipp auf einen Tag zeigt diesen Tag (wie in iOS); zurück geht es zum Monat
   kalKlassen(kalIos());   // schon vor dem Öffnen: Das Vollbild fährt als Vollbild herein, nicht als Blatt
   $('#cs-title').textContent = CAL[cMode];
   openDlg(cdlg);
@@ -10729,8 +10728,8 @@ function heuteNaechstes() {
 }
 /* ---------- Heute: schnelle Übersicht (PLAN-GESUNDHEIT.md, Scheibe 1) ----------
    Sein Wort 18.12. abends: „aus der Übersicht Kalender weg und Finanzen usw., sondern Erholung, Schlaf, Gewicht und Training für schnelle Übersicht, Klick führt zur jeweiligen Karte“.
-   Je Kachel: Zahl, ein Wort, wie es heute steht (gegen den eigenen Normalbereich), und eine kleine Kurve; Erholung dazu ein Satz, warum. hStil: Variante, bis er gewählt hat. */
-let hStil = 'A';
+   Je Kachel: Zahl, ein Wort, wie es heute steht (gegen den eigenen Normalbereich), und eine kleine Kurve. Anordnung C (meine Empfehlung, er schlief; Tafel mit A, B, C liegt ihm vor):
+   Erholung groß mit dem Satz, warum, und was fürs Training folgt; darunter die übrigen klein. An, aus und Reihenfolge nach Einstellungen → Heute (OV). */
 /* Kleine Kurve mit dem eigenen Normalbereich als leiser Fläche (band [unten, oben]); der letzte Punkt leuchtet */
 function hSpark(pts, band, farbe) {
   if (pts.length < 2) return '';
@@ -10772,17 +10771,18 @@ function hKacheln() {
   if (istAn('kraft') || istAn('cardio')) {
     const mo = keyOf(addDays(heute, -((heute.getDay() + 6) % 7))), woche = [0, 1, 2, 3, 4, 5, 6].map(i => keyOf(addDays(parseKey(mo), i)));
     const gym = istAn('kraft') ? woche.filter(d => d <= tk && kDay(d).length).length : 0, runs = istAn('cardio') ? tRuns().filter(r => r.d >= mo && r.d <= tk) : [], km = runs.reduce((a, r) => a + r.m, 0) / 1000;
-    if (gym || runs.length || K.plans && Object.keys(K.plans).length || T.runs && Object.keys(T.runs).length) {
+    if (gym || runs.length || Object.keys(K.log || {}).some(d => kDay(d).length) || tRuns().length) {   // erst mit echtem Training, Pläne allein zählen nicht (leerer Start)
       const pkt = '<span class="hk-woche">' + woche.map(d => '<i class="' + (d > tk ? 'zuk' : sportAm(d) ? 'an' : '') + (d === tk ? ' heute' : '') + '"></i>').join('') + '</span>';
       l.push({ k: 'training', n: 'Training', v: String(gym + runs.length), u: gym + runs.length === 1 ? 'Einheit' : 'Einheiten', s: [gym ? gym + ' × Gym' : '', km ? kg(km, 1) + ' km' : ''].filter(Boolean).join(' · ') || 'diese Woche noch nichts', c: '', g: pkt, go: 'data-h="go" data-v="training"' });
     }
   }
-  if (!l.length) return '';
-  const k = (q, gross) => '<button type="button" class="hk hk-' + q.k + (gross ? ' gross' : '') + '" ' + q.go + ' aria-label="' + q.n + ' öffnen"><span class="hk-n"><i></i>' + q.n + '</span><b class="hk-v">' + q.v + '<small>' + q.u + '</small></b>' +
+  const reihe = ovFolge().map(q => q[0]), z = l.filter(q => !E.aus[q.k]).sort((a, b) => reihe.indexOf(a.k) - reihe.indexOf(b.k));
+  if (!z.length) return '';
+  const k = (q, gross) => '<button type="button" class="hk hk-' + q.k + (gross ? ' gross' : '') + '" ' + q.go + (/data-v=/.test(q.go) ? '' : ' data-v="' + q.k + '"') + ' aria-label="' + q.n + ' öffnen"><span class="hk-n"><i></i>' + q.n + '</span><b class="hk-v">' + q.v + '<small>' + q.u + '</small></b>' +
     '<span class="hk-s ' + q.c + '">' + esc(q.s) + '</span>' + (gross && q.satz ? '<span class="hk-satz">' + esc(q.satz) + '</span>' : '') + q.g + '</button>';
-  if (hStil === 'B') return '<div class="card hk-liste">' + l.map(q => '<button type="button" class="hk-z hk-' + q.k + '" ' + q.go + ' aria-label="' + q.n + ' öffnen"><span class="hk-l"><span class="hk-n"><i></i>' + q.n + '</span><span class="hk-s ' + q.c + '">' + esc(q.s) + '</span></span><b class="hk-v">' + q.v + '<small>' + q.u + '</small></b>' + q.g + '</button>').join('') + '</div>';
-  if (hStil === 'C' && l[0].k === 'erholung') return '<div class="hk-c">' + k(l[0], true) + '<div class="hk-drei">' + l.slice(1).map(q => k(q)).join('') + '</div></div>';
-  return '<div class="hk-gitter">' + l.map(q => k(q)).join('') + '</div>';
+  /* Alle Kacheln stehen direkt in .ovs, damit „Seite anpassen“ sie wie bisher die Karten ausblenden und verschieben kann (E.aus, E.ovReihe); die erste trägt groß, wenn es die Erholung ist */
+  const gr = z[0].k === 'erholung', klein = z.length - (gr ? 1 : 0);
+  return '<div class="ovs hk-c' + (klein === 2 ? ' zwei' : klein === 1 ? ' eins' : '') + '">' + z.map((q, i) => k(q, gr && !i)).join('') + '</div>';
 }
 
 function renderHome() {
@@ -10809,15 +10809,7 @@ function renderHome() {
   if (rem) h += '<div class="reminds">' + rem + '</div>';
   const { wv, ws, mv, ms, mc, tv, ts, wg, mg, tg } = homeWerte();
   const live = liveCardHTML(); h += live;   // nur ein laufendes Training; „Heute dran“ (v106) wollte er auf Heute nicht sehen (v109)
-  /* Übersicht: nur Bereiche, in denen etwas eingetragen ist. Ein leerer Bereich stünde sonst jeden Tag als Zeile ohne Inhalt da („Tippe, um zu starten“); er bleibt über die Leiste unten erreichbar. */
-  /* Arbeit: Verdienst im laufenden Monat. Uni: Punkte gesamt und wie viele der Termine geschafft sind. */
-  const wk = workList(), wc = wk.filter(x => x.d.slice(0, 7) === curYM), un = uniList(), pkt = un.reduce((n, x) => n + x.p, 0), wTage = new Set(wc.map(x => x.d)).size;
-  const av = wk.length ? eur(workSum(wc)) : '', as = wc.length ? stdT(wc.reduce((n, x) => n + workMin(x), 0)) + ' an ' + wTage + (wTage === 1 ? ' Tag' : ' Tagen') + ' im ' + mName : 'Im ' + mName + ' noch nichts eingetragen';
-  const zeig = k => !E.aus[k] && anV(k === 'arbeit' || k === 'uni' ? 'routinen' : k) && (k !== 'arbeit' && k !== 'uni' || teilAn(k));   // in den Einstellungen abgewählte Zeilen fehlen, ebenso die abgeschalteter Bereiche und Teile des Planers (P9)
-  /* seit v150 in seiner Reihenfolge (Einstellungen → Heute) */
-  const ovZeile = { gewicht: () => wv && zeig('gewicht') ? ovCard('gewicht', 'Gewicht', wv, ws, '', '', wg) : '', haushalt: () => mv && zeig('haushalt') ? ovCard('haushalt', 'Finanzen', mv, ms, mc, '', mg) : '', training: () => tv && zeig('training') ? ovCard('training', 'Laufen', tv, ts, '', '', tg) : '',
-    arbeit: () => av && zeig('arbeit') ? ovCard('routinen', 'Arbeit', av, as, '', 'work', ovSumme('arbeit', ym => wk.reduce((o, x) => { if (x.d.slice(0, 7) === ym) o[+x.d.slice(8)] = (o[+x.d.slice(8)] || 0) + workPay(x); return o; }, {}), 5000)) : '', uni: () => un.length && zeig('uni') ? ovCard('routinen', 'Uni', pktT(pkt) + (pkt === 100 ? ' Punkt' : ' Punkte'), uniSollT(un.length), '', 'uni', ovWoche(new Set(un.map(x => x.d)))) : '' };
-  const ovs = hKacheln();   // 18.12. abends: Erholung, Schlaf, Gewicht, Training statt der Karten der Bereiche (ovZeile bleibt für die Varianten, bis er gewählt hat)
+  const ovs = hKacheln();   // 18.12. abends: Erholung, Schlaf, Gewicht, Training statt der Karten der Bereiche (Gewicht, Finanzen, Laufen, Arbeit, Uni bis v303)
   if (ovs) h += ovs;
   /* Leere App (v167): statt einer leeren Seite derselbe Empfang wie in den anderen Bereichen (seit v236 unter den Pflichten, die auch ohne Daten dastehen) */
   /* P9: auf einem wirklich leeren Gerät statt dessen der Willkommensgruß mit „Einrichten“ (willkommen(), Abschnitt „Leerer Start“).
@@ -10832,7 +10824,7 @@ function renderHome() {
    versteckt (anderer Bereich offen) ist nichts zu messen, dann bleibt es beim letzten Stand. Passt selbst die dichte Form nicht, scrollt die Seite wie jede andere. */
 function heuteFuellen() {
   const el = $('#v-heute'), o = el.querySelector('.ovs'), sc = $('#scroll');
-  if (!o || el.hidden) return;
+  if (!o || el.hidden || o.classList.contains('hk-c')) { el.classList.remove('hoch', 'dicht'); return; }   // Kacheln (18.12.) haben ihre eigene Höhe
   /* Platz = Höhe der Seite ohne den Abstand unten, den jede Seite über der Leiste lässt (padding-bottom von .app): So bleibt genau nichts zu scrollen */
   const n = o.children.length, frei = sc.clientHeight - parseFloat(getComputedStyle(sc.querySelector('.app')).paddingBottom) - (o.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop);
   const h = Math.max(44, Math.min(170, Math.floor((frei - 8 * (n - 1)) / n)));
@@ -10949,7 +10941,7 @@ function eSeiteHTML(k) {
         vs.map(q => '<button type="button" class="chip" data-h="start" data-v="' + q[0] + '" aria-pressed="' + (st === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>');
   }
   if (k === 'heute') {
-    const ov = ovFolge().filter(q => q[0] === 'training' ? istAn('cardio') : anV(q[0] === 'arbeit' || q[0] === 'uni' ? 'routinen' : q[0]) && (q[0] !== 'arbeit' && q[0] !== 'uni' || teilAn(q[0]))), name = q => q[0] === 'training' ? 'Laufen' : q[1];
+    const ov = ovFolge().filter(q => ovDa(q[0])), name = q => q[1];
     return lpEinstHTML() + (ov.length ? secHTML('Auf Heute zeigen') + '<ul class="entries">' + ov.map(q => '<li>' + schalter('ov', name(q), !E.aus[q[0]], q[0]) + '</li>').join('') + '</ul>' +
       (ov.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-ovr">' + ov.map(q => '<div class="prow" data-v="' + q[0] + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(q) + '</b></div>').join('') + '</div>') : '');
   }
@@ -11193,6 +11185,7 @@ function einstAct(t) {
 }
 const bkAct = a => { if (a === 'export') exportData(); else if (a === 'import') $('#bk-file').click(); else if (a === 'ordner') hPost({ art: 'ordner' }); else if (a === 'ordnerweg') hPost({ art: 'ordnerWeg' }); };
 $('#gear').addEventListener('click', openE);
+$('#kalknopf').addEventListener('click', () => openCal('all', null, 'monat'));   // Monat mit den Marken der Termine; ein Tipp auf einen Tag öffnet ihn
 $('#es-close').addEventListener('click', () => closeDlg(edlg));
 edlg.addEventListener('click', e => { if (e.target === edlg) return closeDlg(edlg); const t = e.target.closest('[data-h]'); if (t) einstAct(t); });
 $('#v-heute').addEventListener('click', e => {
@@ -11580,6 +11573,7 @@ function paintTop() {
   if (topEl.classList.contains('klein')) titelMitte();
   /* Zahnrad oben rechts in jedem Bereich (v213, sein Wunsch 4.12.: „Einstellungen der jeweiligen Sektion mit eigenem Zahnrad, das Plus brauche ich nicht“): öffnet dessen Seite der Einstellungen */
   $('#gear').setAttribute('aria-label', view === 'heute' ? 'Einstellungen' : 'Einstellungen ' + VNAME(view));
+  $('#kalknopf').hidden = view !== 'heute';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-info]'), p = b && document.getElementById('info-' + b.dataset.info); if (!p) return;
@@ -11911,6 +11905,7 @@ function blkName(b) {
   const el = b.classList.contains('wrap') ? b.firstElementChild : b;
   if (el.classList.contains('nw')) return el.querySelector('.nw-n').textContent;
   if (el.classList.contains('ov')) return el.querySelector('.k').textContent;
+  if (el.classList.contains('hk')) return el.querySelector('.hk-n').textContent;   // Kacheln auf Heute (18.12.)
   if (el.classList.contains('chart')) { const n = el.querySelector('p.note'), s = el.querySelector('svg[aria-label]'); return n ? n.textContent : s ? s.getAttribute('aria-label') : 'Graph'; }
   for (const c of el.classList) if (LAY_NAME[c]) return LAY_NAME[c];
   return (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 32) || 'Block';
@@ -11953,7 +11948,7 @@ function layAn(v) {
   if ([...box.children].some(c => !c.classList.contains('blk') && !c.hasAttribute('data-fest'))) {
     blkBilden(box); blkOrdnen(box, L.o);
     box.querySelectorAll('.nws').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('nw')) { c.classList.add('blk'); c.dataset.blk = 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v); } }); blkOrdnen(n, L.o); });   // v298: Die Kachel Ruhepuls zeigt jetzt nq, behält aber ihren Schlüssel nw-nh: Seine Reihenfolge und Ausgeblendetes (E.lay) gelten weiter
-    box.querySelectorAll('.ovs > .ov').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + ({ work: 'arbeit', uni: 'uni' }[c.dataset.teil] || c.dataset.v); });
+    box.querySelectorAll('.ovs > .ov, .ovs > .hk').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + ({ work: 'arbeit', uni: 'uni' }[c.dataset.teil] || c.dataset.v); });
     box.querySelectorAll('.blk').forEach(b => { if (!b.parentElement.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
     if (v === 'heute') heuteFuellen();
   }
@@ -11966,7 +11961,7 @@ function layDeko(v, box, s) {
   box.querySelectorAll('.blk:not([hidden])').forEach(b => { if (!b.querySelector(':scope > .bb-x')) b.insertAdjacentHTML('afterbegin', '<span class="bb-x" role="button" aria-label="' + esc(blkName(b)) + ' ausblenden"></span>'); });
   box.querySelectorAll(':scope > .bb-weg').forEach(x => x.remove());
   const weg = [...box.querySelectorAll('.blk[hidden]')].map(b => [b.dataset.blk, blkName(b)]);
-  if (s === 'heute') OV.forEach(q => { if (E.aus[q[0]] && anV(q[0] === 'arbeit' || q[0] === 'uni' ? 'routinen' : q[0])) weg.push(['ov-' + q[0], q[0] === 'training' ? 'Laufen' : q[1]]); });
+  if (s === 'heute') OV.forEach(q => { if (E.aus[q[0]] && ovDa(q[0])) weg.push(['ov-' + q[0], q[1]]); });
   const std = (E.lay && E.lay[s]) || (s === 'heute' && (E.ovReihe || Object.keys(E.aus).length));
   if (!weg.length && !std) return;
   box.insertAdjacentHTML('beforeend', '<div class="bb-weg" data-fest>' + (weg.length ? secHTML('Ausgeblendet') : '') + '<div class="folds"><ul class="entries">' +
@@ -11980,7 +11975,7 @@ $('#bb-fertig').addEventListener('click', () => { haptik('wahl'); bbAus(); });
 /* Reihenfolge nach dem Ziehen: alle Blöcke der Seite in der Folge, wie sie jetzt stehen; auf Heute die Karten der Übersicht in E.ovReihe */
 function layMerken(b) {
   const s = bearb, box = layBox(view);
-  if (b.parentElement.closest('.ovs')) { const l = [...b.parentNode.children].filter(c => c.classList.contains('ov')).map(c => c.dataset.blk.slice(3)); setE({ ovReihe: l.concat(OV.map(q => q[0]).filter(k => l.indexOf(k) < 0)) }); return; }
+  if (b.parentElement.closest('.ovs')) { const l = [...b.parentNode.children].filter(c => c.classList.contains('ov') || c.classList.contains('hk')).map(c => c.dataset.blk.slice(3)); setE({ ovReihe: l.concat(OV.map(q => q[0]).filter(k => l.indexOf(k) < 0)) }); return; }
   const L = (E.lay && E.lay[s]) || { o: [], h: [] };
   laySetze(s, { o: [...box.querySelectorAll('.blk')].filter(x => !x.parentElement.closest('.ovs')).map(x => x.dataset.blk), h: L.h });
 }
@@ -11992,7 +11987,7 @@ document.addEventListener('click', e => {
     /* Der letzte sichtbare Block einer Seite bleibt (Prüfung v257): Sonst gäbe es nichts mehr, was man lange drücken kann, und Ausgeblendetes käme nicht zurück */
     if (!b.parentElement.closest('.ovs, .nws') && ![...layBox(view).children].some(c => c !== b && c.classList.contains('blk') && !c.hidden)) { haptik('fehler'); if (!ruhig()) b.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '6px' }, { translate: '0' }], { duration: 260 }); return; }
     haptik('mittel');
-    const weg = () => { if (b.classList.contains('ov')) { setE({ aus: Object.assign({}, E.aus, { [k.slice(3)]: 1 }) }); layNeu(view); return; }
+    const weg = () => { if (b.classList.contains('ov') || b.classList.contains('hk')) { setE({ aus: Object.assign({}, E.aus, { [k.slice(3)]: 1 }) }); layNeu(view); return; }
       const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.concat([k]) }); b.hidden = true; layAn(view); if (view === 'heute') heuteFuellen(); };
     if (ruhig()) weg(); else b.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.86)' }], { duration: 180, easing: 'ease-in' }).onfinish = weg;
     return; }

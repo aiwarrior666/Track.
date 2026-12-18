@@ -158,7 +158,8 @@ lauf(async () => {
   const eJ = { o1: { d: '2026-10-05', a: 600, b: 840, p: 0, r: 2500 }, o2: { d: '2026-10-12', a: 600, b: 751, p: 0, r: 2500 }, n1: { d: '2026-11-03', a: 1040, b: 1191, p: 0, r: 2500 }, n2: { d: '2026-11-05', a: 897, b: 1225, p: 0, r: 2500 },
     n3: { d: '2026-11-10', a: 1040, b: 1184, p: 0, r: 2500 }, n4: { d: '2026-11-12', a: 884, b: 1101, p: 0, r: 2500 }, alt: { d: '2025-12-10', a: 600, b: 720, p: 0, r: 2000 } };
   const j = await oeffnen({ uhr: new Date(2026, 10, 15, 12), daten: { S: { routines: [], running: null }, LY: {}, N: { folders: {}, tasks: {}, notes: {}, work: { rate: 2500, e: eJ }, uni: { e: {} } } } }), jp = j.page, w = () => jp.waitForTimeout(120);
-  P.ok('Heute: Zeile Arbeit zeigt 350,00 € (Summe aus den Minuten, nicht je Tag gerundet)', (await text(jp, '#v-heute .ov[data-teil="work"] .v')) === '350,00 €', await text(jp, '#v-heute .ov[data-teil="work"] .v'));
+  /* Heute zeigt Arbeit seit 18.12. nicht mehr (Kacheln Erholung, Schlaf, Gewicht, Training); die Summe aus den Minuten prüft der Planer oben */
+  P.ok('Heute: keine Zeile Arbeit mehr (seit 18.12.)', !(await jp.$('#v-heute .ov[data-teil="work"]')));
   await bereich(jp, 'routinen'); await jp.click('#r-subs [data-r="sub"][data-v="work"]'); await w();
   P.ok('Arbeit: Umschalter „Zeiten | Jahr“, Zeiten gewählt, Verdienst im November 350,00', (await text(jp, '#n-main .seg2 button')) === 'Zeiten | Jahr' && (await jp.getAttribute('#n-main [data-n="wmode"][data-v="zeit"]', 'aria-pressed')) === 'true' && (await text(jp, '#n-main .hero .num')) === '350,00', await text(jp, '#n-main .hero'));
   await jp.click('#n-main [data-n="wmode"][data-v="jahr"]'); await w();

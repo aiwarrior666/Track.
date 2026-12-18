@@ -280,7 +280,7 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: Object.assign(leer(), { E: { kal: 0 } }) });
     await page.evaluate(() => window.TrackHuelle.info({ kalender: 'fehlt' })); await kurz(page);
-    await page.click('#v-heute .wk .wd.now'); await kurz(page);
+    await page.click('#kalknopf'); await kurz(page);   // seit 18.12. das Kalender-Zeichen oben statt der Wochenleiste
     p.ok('Tipp fragt iOS (terminAn), Kalender noch zu', await page.evaluate(() => window.__post.some(m => m.art === 'terminAn') && !document.querySelector('#csheet').open));
     p.ok('Termine wieder eingeschaltet', (await gespeichert(page)).E.kal !== 0);
     await page.evaluate(() => window.TrackHuelle.termine({ recht: 'an', liste: [] })); await page.waitForTimeout(400);
