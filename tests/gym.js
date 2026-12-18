@@ -1192,6 +1192,23 @@ lauf(async () => {
   const ve = await text(ge.page, '#v-training .figs'); P.ok('… und dort kein Minus (4. Satz bleibt Drop)', !ve.includes('−'), ve);
   await ge.browser.close();
   }
+  /* Nur gemeinsame Sätze (18.12., sein „ja“ zu Frage 2): Das Prozent an der Einheit vergleicht nur Sätze, die es beide Male gibt. Von Hand (Epley 80 × (1 + Wdh/30)): 12 → 112, 10 → 106,67,
+     8 → 101,33, 13 → 114,67. a) 80 × 12, 10 → 80 × 12, 10, 8: bis dahin (112 + 106,67 + 101,33) / 3 = 106,67 gegen 109,33 → „−2,4 %“, jetzt gleich (kein Prozent an der Karte).
+     b) 80 × 12, 10 → 80 × 13, 10, 8: (114,67 + 106,67) / 2 = 110,67 gegen 109,33 → „+1,2 %“. c) 80 × 12, 10, 8 → 80 × 12, 10: bis dahin „+2,5 %“, jetzt gleich. */
+  for (const [neuS, soll, name] of [[[[80, 12], [80, 10], [80, 8]], '', 'ein Satz mehr, die ersten gleich: kein Prozent (bis dahin −2,4 %)'], [[[80, 13], [80, 10], [80, 8]], '+1,2 %', 'Satz 1 besser, ein Satz mehr → +1,2 % (bis dahin −1,6 %)']]) {
+    const KG = { ex: { a: { n: 'Zug' } }, log: { '2026-11-20': { a: [[80, 12], [80, 10]] }, '2026-11-24': { a: neuS } }, plans: {}, meta: {}, live: null };
+    const g = await oeffnen({ uhr: new Date(2026, 10, 25, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KG } });
+    await bereich(g.page, 'training'); await g.page.click('#v-training .subtabs [data-v="kraft"]'); await g.page.click('#v-training h2.sec [data-k="ordnen"]'); await g.page.click('#osheet [data-o="uebungen"]').catch(() => 0); await g.page.click('#osheet [data-k="ex"]:has-text("Zug")'); await g.page.waitForTimeout(250);
+    const pz = await g.page.$eval('#x-recap .lastx .note', n => { const b = n.querySelector('b'); return b ? b.textContent : ''; });
+    P.ok('nur gemeinsame Sätze: ' + name, pz === soll, JSON.stringify(pz));
+    await g.browser.close();
+  }
+  { const KG = { ex: { a: { n: 'Zug' } }, log: { '2026-11-20': { a: [[80, 12], [80, 10], [80, 8]] }, '2026-11-24': { a: [[80, 12], [80, 10]] } }, plans: {}, meta: {}, live: null };
+    const g = await oeffnen({ uhr: new Date(2026, 10, 25, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KG } });
+    await bereich(g.page, 'training'); await g.page.click('#v-training .subtabs [data-v="kraft"]'); await g.page.click('#v-training h2.sec [data-k="ordnen"]'); await g.page.click('#osheet [data-o="uebungen"]').catch(() => 0); await g.page.click('#osheet [data-k="ex"]:has-text("Zug")'); await g.page.waitForTimeout(250);
+    const pz = await g.page.$eval('#x-recap .lastx .note', n => { const b = n.querySelector('b'); return b ? b.textContent : ''; });
+    P.ok('nur gemeinsame Sätze: ein Satz weniger, die ersten gleich: kein Prozent (bis dahin +2,5 %)', pz === '', JSON.stringify(pz));
+    await g.browser.close(); }
   /* Körpergewicht schwankt (v194, seine Frage: „warum Rekord +2,6 %, obwohl alles gleich war?“): Klimmzüge ohne Zusatzgewicht, gleiche Wdh, nur die Waage höher → „gleich“, kein Rekord, kein Plus */
   const KW = { ex: { a: { n: 'Klimmzug', bw: 1 } }, log: { '2026-11-18': { a: [[0, 12], [0, 10], [0, 8]] }, '2026-11-24': { a: [[0, 12], [0, 10], [0, 8]] } }, plans: {}, meta: {}, live: null };
   const gw = await oeffnen({ uhr: new Date(2026, 10, 25, 12), daten: { S: { routines: [], running: null }, LY: {}, K: KW, W: { entries: { '2026-11-18': 80, '2026-11-24': 82 } } } });

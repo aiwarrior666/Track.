@@ -158,6 +158,30 @@ lauf(async () => {
     P.ok('leichte Woche, weniger Gewicht: Dips ohne Zusatzgewicht × 10 (10 % der ganzen Last), Bankdrücken 35 × 12', s.d === '×10' && s['d:g'] === 'dl:g' && s.b === '35×12', s.d + ' ' + s['d:g'] + ' ' + s.b);
     await abbrechen(); }
 
+  /* 5c. Nie weniger Wdh als ganz ohne Zusatzgewicht (18.12., sein „ja“ zu Frage 5). Dips, ohne Wiegung 75 kg, Bereich 8–12, Schritt 2,5.
+     Pause 30 Tage (20 % der ganzen Last, Wdh: mit Gewicht das untere Ende 8, ohne Gewicht 20 % weniger):
+       +2,5 × 20: Last 77,5, 20 % = 15,5 → 7 Schritte, unter 0 → ohne Zusatzgewicht; Anteil 2,5 / 15,5 = 0,161: 0,839 × 16 + 0,161 × 8 = 14,7 → 14; ganz ohne 20 × 0,8 = 16 → 16 (bis dahin 14).
+       +20 × 20: 95 → 19 → 8 Schritte = 20 kg → genau 0 → bis dahin das untere Ende 8; ganz ohne 16 → 16.
+       Gegenfälle: ohne Zusatzgewicht × 20 → × 16 wie bisher; +40 × 10: 115 → 23 → 10 Schritte → +15 × 8 wie bisher.
+     Leichte Woche „weniger Gewicht“ (10 %; Wdh mit Gewicht höchstens das obere Ende 12, ganz ohne vier weniger):
+       +2,5 × 20: 7,75 → 4 Schritte, unter 0; Anteil 0,323: 0,677 × 16 + 0,323 × 12 = 14,7 → 14, höchstens 12 → bis dahin 12; ganz ohne 16 → 16.
+       +10 × 20: 8,5 → 4 Schritte = 10 → genau 0 → bis dahin 12; ganz ohne 16 → 16.
+       Gegenfälle: ohne × 20 → × 16; +40 × 10: 11,5 → 5 Schritte → +27,5 × 10. */
+  { const bau = (tage, a, b) => { const d = leer(), K = d.K;
+      K.ex = { a: { n: 'Dips A', c: 'dips', bw: 1, st: 2.5 }, b: { n: 'Dips B', c: 'dips', bw: 1, st: 2.5 }, c: { n: 'Dips C', c: 'dips', bw: 1, st: 2.5 }, e: { n: 'Dips E', c: 'dips', bw: 1, st: 2.5 } };
+      K.plans.p1 = { n: 'Eigen', o: 1, items: ['a', 'b', 'c', 'e'].map(id => ({ id, sets: 1 })) };
+      ein(K, 'a', 'p1', [[tage, [[a, 20]]]]); ein(K, 'b', 'p1', [[tage, [[b, 20]]]]); ein(K, 'c', 'p1', [[tage, [[0, 20]]]]); ein(K, 'e', 'p1', [[tage, [[40, 10]]]]); return d; };
+    await neu(bau(30, 2.5, 20)); await starte('Eigen'); const s = await saetze();
+    P.ok('Pause 30 Tage: Dips +2,5 × 20 → ohne Zusatzgewicht × 16 (nicht 14)', s.a === '×16' && /^pause/.test(s['a:g']), s.a + ' ' + s['a:g']);
+    P.ok('Pause 30 Tage: Dips +20 × 20 → genau 0 kg → × 16 (nicht 8)', s.b === '×16', s.b + ' ' + s['b:g']);
+    P.ok('Gegenfälle Pause: ohne × 20 → × 16, +40 × 10 → +15 × 8 wie bisher', s.c === '×16' && s.e === '15×8', s.c + ' / ' + s.e);
+    await abbrechen();
+    const dl = bau(3, 2.5, 10); dl.K.dl = { [tag(1)]: tag(-5) }; dl.E = { dla: 'g' }; await neu(dl); await starte('Eigen'); const t = await saetze();
+    P.ok('leichte Woche: Dips +2,5 × 20 → ohne Zusatzgewicht × 16 (nicht 12)', t.a === '×16' && t['a:g'] === 'dl:g', t.a + ' ' + t['a:g']);
+    P.ok('leichte Woche: Dips +10 × 20 → genau 0 kg → × 16 (nicht 12)', t.b === '×16', t.b + ' ' + t['b:g']);
+    P.ok('Gegenfälle leichte Woche: ohne × 20 → × 16, +40 × 10 → +27,5 × 10 wie bisher', t.c === '×16' && t.e === '27,5×10', t.c + ' / ' + t.e);
+    await abbrechen(); }
+
   /* 6. Großer Schritt (ohne Körpergewicht)
      Regel: Der Schritt kommt, wenn mit dem neuen Gewicht höchstens zwei Wdh zum unteren Ende fehlen (bei 8–12 also ab 6); gezeigt wird dann wie bisher mindestens das untere Ende.
      Seitheben 10 × 12, 10, 9 (8–12, Schritt 2,5): 14 / 12,5 → 3,6 → 3 < 6 → Gewicht bleibt, führender Satz 13; Abfall bei ihm 1 (Unterschiede 2 und 1, der kleinere mittlere)
