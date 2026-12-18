@@ -168,18 +168,20 @@ lauf(async () => {
        +10 × 20: 8,5 → 4 Schritte = 10 → genau 0 → bis dahin 12; ganz ohne 16 → 16.
        Gegenfälle: ohne × 20 → × 16; +40 × 10: 11,5 → 5 Schritte → +27,5 × 10. */
   { const bau = (tage, a, b) => { const d = leer(), K = d.K;
-      K.ex = { a: { n: 'Dips A', c: 'dips', bw: 1, st: 2.5 }, b: { n: 'Dips B', c: 'dips', bw: 1, st: 2.5 }, c: { n: 'Dips C', c: 'dips', bw: 1, st: 2.5 }, e: { n: 'Dips E', c: 'dips', bw: 1, st: 2.5 } };
-      K.plans.p1 = { n: 'Eigen', o: 1, items: ['a', 'b', 'c', 'e'].map(id => ({ id, sets: 1 })) };
+      K.ex = { a: { n: 'Dips A', c: 'dips', bw: 1, st: 2.5 }, b: { n: 'Dips B', c: 'dips', bw: 1, st: 2.5 }, c: { n: 'Dips C', c: 'dips', bw: 1, st: 2.5 }, e: { n: 'Dips E', c: 'dips', bw: 1, st: 2.5 }, f: { n: 'Dips F', c: 'dips', bw: 1, st: 2.5 } };
+      K.plans.p1 = { n: 'Eigen', o: 1, items: ['a', 'b', 'c', 'e', 'f'].map(id => ({ id, sets: 1 })) }; ein(K, 'f', 'p1', [[tage, [[25, 16]]]]);
       ein(K, 'a', 'p1', [[tage, [[a, 20]]]]); ein(K, 'b', 'p1', [[tage, [[b, 20]]]]); ein(K, 'c', 'p1', [[tage, [[0, 20]]]]); ein(K, 'e', 'p1', [[tage, [[40, 10]]]]); return d; };
     await neu(bau(30, 2.5, 20)); await starte('Eigen'); const s = await saetze();
     P.ok('Pause 30 Tage: Dips +2,5 × 20 → ohne Zusatzgewicht × 16 (nicht 14)', s.a === '×16' && /^pause/.test(s['a:g']), s.a + ' ' + s['a:g']);
     P.ok('Pause 30 Tage: Dips +20 × 20 → genau 0 kg → × 16 (nicht 8)', s.b === '×16', s.b + ' ' + s['b:g']);
     P.ok('Gegenfälle Pause: ohne × 20 → × 16, +40 × 10 → +15 × 8 wie bisher', s.c === '×16' && s.e === '15×8', s.c + ' / ' + s.e);
+    /* Prüfer 18.12.: +25 × 16 → Last 100, 20 % → 8 Schritte → +5; Wdh bis dahin das untere Ende 8, ganz ohne Zusatzgewicht wären es 16 × 0,8 = 12 → +5 × 12 (mehr Zusatzgewicht gab sonst die leichtere Empfehlung) */
+    P.ok('Pause 30 Tage: Dips +25 × 16 → +5 × 12, nicht weniger Wdh als ganz ohne', s.f === '5×12', s.f + ' ' + s['f:g']);
     await abbrechen();
     const dl = bau(3, 2.5, 10); dl.K.dl = { [tag(1)]: tag(-5) }; dl.E = { dla: 'g' }; await neu(dl); await starte('Eigen'); const t = await saetze();
     P.ok('leichte Woche: Dips +2,5 × 20 → ohne Zusatzgewicht × 16 (nicht 12)', t.a === '×16' && t['a:g'] === 'dl:g', t.a + ' ' + t['a:g']);
     P.ok('leichte Woche: Dips +10 × 20 → genau 0 kg → × 16 (nicht 12)', t.b === '×16', t.b + ' ' + t['b:g']);
-    P.ok('Gegenfälle leichte Woche: ohne × 20 → × 16, +40 × 10 → +27,5 × 10 wie bisher', t.c === '×16' && t.e === '27,5×10', t.c + ' / ' + t.e);
+    P.ok('Gegenfälle leichte Woche: ohne × 20 → × 16, +40 × 10 → +27,5 × 10 wie bisher, +25 × 16 → +15 × 12 (ganz ohne wären es 12) wie bisher', t.c === '×16' && t.e === '27,5×10' && t.f === '15×12', t.c + ' / ' + t.e + ' / ' + t.f);
     await abbrechen(); }
 
   /* 6. Großer Schritt (ohne Körpergewicht)
