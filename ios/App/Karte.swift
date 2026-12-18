@@ -37,8 +37,10 @@ enum Karte {
         return (s[s.count / 10], s[s.count * 9 / 10])
     }
 
-    static func bild(_ punkte: [[Double]], breite: Double, hoehe: Double, dunkel: Bool, stil: String, _ fertig: @escaping (String?) -> Void) {
-        guard punkte.count >= 2, breite >= 40, hoehe >= 40, breite <= 1200, hoehe <= 1200 else { return fertig(nil) }
+    /// Kartenbild. stil „ohne“ (ab dem eigenen Design 18.12.): nur die Karte, die Seite zeichnet die Strecke selbst darüber (gefärbt nach Tempo, Puls oder Höhe, mit Punkt beim Ablesen);
+    /// dafür kommt xy mit: die Lage jedes Punkts im Bild in Punkten (nicht Bildpunkten). Sonst zeichnet die App die Strecke ins Bild (tempo: nach Tempo gefärbt, sonst grün).
+    static func bild(_ punkte: [[Double]], breite: Double, hoehe: Double, dunkel: Bool, stil: String, _ fertig: @escaping (String?, [[Double]]) -> Void) {
+        guard punkte.count >= 2, breite >= 40, hoehe >= 40, breite <= 1200, hoehe <= 1200 else { return fertig(nil, []) }
         let o = MKMapSnapshotter.Options()
         o.region = ausschnitt(punkte, rand: 0.12)
         o.size = CGSize(width: breite, height: hoehe)
@@ -47,10 +49,12 @@ enum Karte {
         o.pointOfInterestFilter = .excludingAll
         o.traitCollection = UITraitCollection(userInterfaceStyle: dunkel ? .dark : .light)
         MKMapSnapshotter(options: o).start(with: .global(qos: .userInitiated)) { schnapp, _ in
-            guard let schnapp = schnapp else { return fertig(nil) }
+            guard let schnapp = schnapp else { return fertig(nil, []) }
+            let xy = punkte.map { schnapp.point(for: ort($0)) }
             let bild = UIGraphicsImageRenderer(size: o.size, format: { let f = UIGraphicsImageRendererFormat(); f.scale = o.scale; return f }()).image { ctx in
                 schnapp.image.draw(at: .zero)
-                let c = ctx.cgContext, xy = punkte.map { schnapp.point(for: ort($0)) }
+                guard stil != "ohne" else { return }
+                let c = ctx.cgContext
                 c.setLineCap(.round); c.setLineJoin(.round)
                 // Schatten unter der Linie, damit sie auf jeder Karte steht
                 c.setStrokeColor(UIColor.black.withAlphaComponent(dunkel ? 0.55 : 0.25).cgColor); c.setLineWidth(6)
@@ -72,8 +76,8 @@ enum Karte {
                     c.setFillColor(kern.cgColor); c.fillEllipse(in: CGRect(x: p.x - 3.5, y: p.y - 3.5, width: 7, height: 7))
                 }
             }
-            guard let jpg = bild.jpegData(compressionQuality: 0.82) else { return fertig(nil) }
-            fertig("data:image/jpeg;base64," + jpg.base64EncodedString())
+            guard let jpg = bild.jpegData(compressionQuality: 0.82) else { return fertig(nil, []) }
+            fertig("data:image/jpeg;base64," + jpg.base64EncodedString(), xy.map { [($0.x * 10).rounded() / 10, ($0.y * 10).rounded() / 10] })
         }
     }
 

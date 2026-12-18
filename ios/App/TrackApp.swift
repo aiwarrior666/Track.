@@ -228,8 +228,8 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             let weiter: ([[Double]]?) -> Void = { rt in
                 DispatchQueue.main.async {
                     if art == "karteVoll" { Karte.zeigen(rt ?? [], titel: inhalt["titel"] as? String ?? "", stil: stil, von: self.view?.window?.rootViewController); return }
-                    Karte.bild(rt ?? [], breite: (inhalt["w"] as? NSNumber)?.doubleValue ?? 0, hoehe: (inhalt["h"] as? NSNumber)?.doubleValue ?? 0, dunkel: inhalt["dunkel"] as? Bool ?? true, stil: stil) { bild in
-                        DispatchQueue.main.async { var o: [String: Any] = ["nr": nr, "id": id, "key": inhalt["key"] as? String ?? ""]; if let bild = bild { o["bild"] = bild }; self.rufe("karte", o) }
+                    Karte.bild(rt ?? [], breite: (inhalt["w"] as? NSNumber)?.doubleValue ?? 0, hoehe: (inhalt["h"] as? NSNumber)?.doubleValue ?? 0, dunkel: inhalt["dunkel"] as? Bool ?? true, stil: stil) { bild, xy in
+                        DispatchQueue.main.async { var o: [String: Any] = ["nr": nr, "id": id, "key": inhalt["key"] as? String ?? ""]; if let bild = bild { o["bild"] = bild; o["xy"] = xy }; self.rufe("karte", o) }
                     }
                 }
             }

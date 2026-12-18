@@ -654,41 +654,68 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .k-start{fill:var(--good);stroke:#fff;stroke-width:2.5}
 .k-ziel{fill:var(--ink);stroke:var(--surface);stroke-width:2.5}
 .l-satz{margin:8px 4px 0}
-/* Fitness-Stil (18.12. abends, sein Wort: „so wie in der Fitness-App“): je Wert eine feste Farbe wie in Apples Fitness, Zahlen in runder Schrift, Raster mit Haarlinien.
-   Gilt nur in .fx; .fx-track (Variante C) nimmt Track.-Schrift und weiße Zahlen. Hell dunklere Töne für den Kontrast. */
-.fx{--fx-gelb:#A87F00;--fx-cyan:#0071A4;--fx-rosa:#D30F45;--fx-rot:#D70015;--fx-gruen:#248A3D;--fx-orange:#C93400;--fx-z1:#0060DF;--fx-z2:#0071A4;--fx-z3:#248A3D;--fx-z4:#C93400;--fx-z5:#D30F45}
-@media (prefers-color-scheme:dark){.fx{--fx-gelb:#FFD60A;--fx-cyan:#64D2FF;--fx-rosa:#FF375F;--fx-rot:#FF453A;--fx-gruen:#30D158;--fx-orange:#FF9F0A;--fx-z1:#409CFF;--fx-z2:#64D2FF;--fx-z3:#30D158;--fx-z4:#FF9F0A;--fx-z5:#FF375F}}
-.fx .fx-gelb{color:var(--fx-gelb)} .fx .fx-cyan{color:var(--fx-cyan)} .fx .fx-rosa{color:var(--fx-rosa)} .fx .fx-rot{color:var(--fx-rot)} .fx .fx-gruen{color:var(--fx-gruen)} .fx .fx-orange{color:var(--fx-orange)}
-.fx-kopf{display:flex;align-items:center;gap:12px;margin:0 4px 16px}
-.fx-sym{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--fx-gruen) 22%,transparent);color:var(--fx-gruen)}
-.fx-sym svg{width:30px;height:30px}
-.fx-kopf h3{margin:0;font-family:var(--display);font-size:var(--t-blatt);font-weight:700}
-.fx-kopf p{margin:2px 0 0;font-size:var(--t-klein);color:var(--muted)}
-.fx-raster{display:grid;grid-template-columns:1fr 1fr;padding:0 16px}
-.fx-w{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
-.fx-w:nth-child(-n+2){border-top:0}
-.fx-w>span{font-size:var(--t-klein);color:var(--ink)}
-.fx-w b{font-family:ui-rounded,var(--display);font-size:var(--t-mittel);font-weight:600;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fx-w b small,.fx-tz b small{font-size:var(--t-neben);font-weight:600;margin-left:2px;text-transform:uppercase}
-.fx-w .pokal{width:13px;height:13px;color:var(--gold);vertical-align:-1px}
-.fx-tab{padding:4px 16px}
-.fx-tz{display:grid;grid-template-columns:56px 1fr 1fr;gap:8px;align-items:baseline;min-height:36px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--t-wert)}
-.fx-tz:nth-child(-n+2){border-top:0}
-.fx-tz b{font-family:ui-rounded,var(--display);font-weight:600;font-variant-numeric:tabular-nums}
-.fx-tk{min-height:24px;padding:8px 0 0;font-size:var(--t-etikett);color:var(--muted)}
-.fx-best{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.fx-k text{font-size:var(--t-etikett);fill:var(--muted);font-family:var(--body)}
-.fx-k line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
-.fx-k .fx-flaeche{fill:var(--fx);opacity:.16}
-.fx-k .fx-linie{fill:none;stroke:var(--fx);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.fx-zonen{padding:4px 16px}
-.fx-zo{display:grid;grid-template-columns:64px 1fr 56px;grid-template-rows:auto auto;gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.fx-zo:first-child{border-top:0}
-.fx-zo span{font-weight:600;font-size:var(--t-text)} .fx-zo small{grid-row:2;font-size:var(--t-etikett);color:var(--muted)}
-.fx-zo i{grid-row:1/3;grid-column:2;height:8px;border-radius:999px;background:var(--fill);overflow:hidden} .fx-zo em{display:block;height:100%;border-radius:999px}
-.fx-zo b{grid-row:1/3;grid-column:3;text-align:right;font-family:ui-rounded,var(--display);font-weight:600;font-variant-numeric:tabular-nums}
-.fx-track .fx-w b,.fx-track .fx-tz b,.fx-track .fx-zo b{font-family:var(--mono);font-weight:400;color:var(--ink)}
-.fx-track .fx-w b small,.fx-track .fx-tz b small{color:var(--muted);text-transform:none;font-family:var(--body)}
+/* Seite eines Laufs, eigenes Design (18.12. abends, sein Wort: „eigenes innovatives Design, besser als Apple und Strava“): Fazit, Zahlen mit Vergleich, Karte mit Färbung, verbundene Kurve */
+.l-kopf{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 4px 12px;font-size:var(--t-klein);color:var(--muted)}
+.l-chip{padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good);font-weight:600}
+.l-fazit{display:flex;flex-direction:column;gap:4px;padding:16px;margin-bottom:12px}
+.l-fazit b{font-family:var(--display);font-size:var(--t-blatt);font-weight:700;line-height:1.15}
+.l-fazit span{font-size:var(--t-text);color:var(--muted)}
+.l-gross,.l-klein{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 4px 12px}
+.l-z span{display:block;font-size:var(--t-neben);color:var(--muted)}
+.l-z b{display:block;font-family:var(--mono);font-size:var(--t-mittel);font-weight:400;white-space:nowrap}
+.l-klein .l-z b{font-size:var(--t-reiter)}
+.l-z b small{font-family:var(--body);font-size:var(--t-neben);color:var(--muted);margin-left:2px}
+.l-z>small{display:block;font-size:var(--t-neben);font-weight:600;color:var(--muted)} .l-z>small.up{color:var(--good)} .l-z>small.down{color:var(--rot)}
+.l-vgl{margin:-4px 4px 0}
+.l-seite>.figs,.l-seite>.chart{margin-bottom:12px}
+.k-ov{position:absolute;inset:0;width:100%;height:100%}
+.k-flaeche{position:relative}
+.k-ov path{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.k-ov .k-unter{stroke:rgba(0,0,0,.45);stroke-width:7}
+.k-ov .s-1{stroke:var(--mid)}
+.k-tempo .s0{stroke:var(--accent)} .k-tempo .s1{stroke:color-mix(in srgb,var(--good) 25%,var(--accent))} .k-tempo .s2{stroke:color-mix(in srgb,var(--good) 50%,var(--accent))} .k-tempo .s3{stroke:color-mix(in srgb,var(--good) 75%,var(--accent))} .k-tempo .s4{stroke:var(--good)}
+.k-puls .s0{stroke:var(--mid)} .k-puls .s1{stroke:var(--accent)} .k-puls .s2{stroke:var(--good)} .k-puls .s3{stroke:var(--gold)} .k-puls .s4{stroke:var(--rot)}
+.k-hoehe .s0{stroke:color-mix(in srgb,var(--ink) 30%,var(--mid))} .k-hoehe .s1{stroke:color-mix(in srgb,var(--ink) 45%,var(--mid))} .k-hoehe .s2{stroke:color-mix(in srgb,var(--ink) 60%,var(--mid))} .k-hoehe .s3{stroke:color-mix(in srgb,var(--ink) 80%,var(--mid))} .k-hoehe .s4{stroke:var(--ink)}
+.k-ov .k-start{fill:var(--good);stroke:#fff;stroke-width:2.5} .k-ov .k-ziel{fill:#1c1c1e;stroke:#fff;stroke-width:2.5}
+.k-ov .k-mark{fill:#fff;stroke:var(--accent);stroke-width:3;transition:cx .12s,cy .12s}
+.l-fz{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 12px}
+.l-leg{display:flex;align-items:center;gap:8px;font-size:var(--t-etikett);color:var(--muted)}
+.l-leg i{width:56px;height:6px;border-radius:999px}
+.l-leg.k-tempo i{background:linear-gradient(90deg,var(--accent),var(--good))}
+.l-leg.k-puls i{background:linear-gradient(90deg,var(--mid),var(--accent),var(--good),var(--gold),var(--rot))}
+.l-leg.k-hoehe i{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 30%,var(--mid)),var(--ink))}
+.l-kc{margin-bottom:12px} .l-kc .note{margin:4px 0 0}
+.l-k text{font-size:var(--t-etikett);fill:var(--muted);font-family:var(--body)}
+.l-k line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+.l-k .l-flaeche{fill:var(--lk);opacity:.14}
+.l-k .l-linie{fill:none;stroke:var(--lk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.l-tab{padding:4px 16px}
+.l-tz{display:grid;grid-template-columns:40px 48px minmax(0,1fr) 32px;gap:8px;align-items:center;min-height:36px;border-top:1px solid var(--line);font-size:var(--t-text)}
+.l-tz:nth-child(-n+2){border-top:0}
+.l-tz b{font-family:var(--mono);font-weight:400}
+.l-tz>span:last-child{text-align:right;font-family:var(--mono);color:var(--muted)}
+.l-tk{min-height:28px;font-size:var(--t-etikett);color:var(--muted)} .l-tk>span:last-child{font-family:var(--body)}
+.l-dv{position:relative;height:20px}
+.l-dv::before{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:1px;background:var(--line)}
+.l-dv i{position:absolute;top:7px;height:6px;border-radius:999px;background:currentColor}
+.l-dv i.up{color:var(--good)} .l-dv i.down{color:var(--rot)}
+.l-dv small{position:absolute;right:0;top:2px;font-size:var(--t-etikett);font-family:var(--mono);color:var(--muted)}
+.l-dv small.up{color:var(--good)} .l-dv small.down{color:var(--rot)}
+.l-buehne{position:relative;margin:-8px -16px 12px}
+#an-body .l-buehne .l-karte{border-radius:0;margin:0}
+.l-buehne .k-flaeche{box-shadow:none;border-radius:0}
+.l-glas{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px;border-radius:var(--r-teil);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--rand-s)}
+.l-glas span{display:block;font-size:var(--t-etikett);color:var(--muted)} .l-glas b{font-family:var(--mono);font-size:var(--t-reiter);font-weight:400;white-space:nowrap} .l-glas small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px}
+.l-einl{padding:4px 16px;margin-bottom:12px}
+.l-ein{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.l-ein:first-child{border-top:0}
+.l-ein>div:first-child span{display:block;font-size:var(--t-neben);color:var(--muted)} .l-ein>div:first-child b{font-family:var(--mono);font-size:var(--t-wert);font-weight:400}
+.l-ein small{grid-column:2;font-size:var(--t-etikett);color:var(--muted);text-align:right}
+.l-bahn{position:relative;height:16px;border-radius:999px;background:var(--fill)}
+.l-bahn i{position:absolute;top:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--mid)}
+.l-bahn em{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+.l-bahn em.up{background:var(--good)} .l-bahn em.down{background:var(--rot)}
+.l-bahn.um{transform:scaleX(-1)}
 #an-body .l-aendern{width:100%;margin-top:24px;text-align:center}
 .f-sp path:not(.g-end){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
@@ -5364,116 +5391,167 @@ function zonenHTML(hz) {
   const z = zonen(hz), mx = Math.max.apply(null, z.concat([1]));
   return '<div class="zos" role="img" aria-label="Zeit in den Pulszonen">' + z.map((t, i) => '<div class="zo' + (i === 1 ? ' z2' : '') + '"><span>Z' + (i + 1) + '</span><i style="width:' + (t / mx * 100).toFixed(1) + '%"></i><b>' + fmtDauer(t) + '</b></div>').reverse().join('') + '</div>';
 }
-/* Karte eines Laufs (Cardio neu, Scheibe 2; PLAN-CARDIO.md). Mit der iPhone-App ab 4.2 (hInfo.route) zeichnet sie ein Bild mit Apple Karten (Nachricht karte, Antwort TrackHuelle.karte);
-   das Bild bleibt nur im Speicher (je Lauf, Größe und hell/dunkel einmal geholt), nie in den Daten: zu groß. Die Strecke geht mit, solange der Lauf sie hat (die 20 jüngsten),
-   sonst holt die App sie über die Kennung aus Health. Ohne iPhone-App, ohne Antwort und im Test-Browser steht die Linie der Strecke allein (karteSVG). Tipp: Vollbild (karteVoll). */
+/* Karte eines Laufs (Cardio neu, Scheibe 2; PLAN-CARDIO.md). Apple Maps über die iPhone-App ab 4.2 (hInfo.route): Sie zeichnet die Karte ohne Strecke (stil „ohne“) und schickt
+   die Lage jedes Punkts im Bild mit (xy); die Seite zeichnet die Strecke selbst darüber, gefärbt nach Tempo, Puls oder Höhe, und zeigt beim Ablesen einer Kurve die Stelle (lMarker).
+   Ohne gespeicherte Strecke (ältere Läufe) zeichnet die App die Strecke ins Bild. Das Bild bleibt nur im Speicher (je Lauf, Größe, hell/dunkel einmal geholt), nie in den Daten.
+   Ohne iPhone-App und im Test-Browser: die Strecke auf leerer Fläche (karteXY). Tipp: Apple Maps im Vollbild (karteVoll). */
 const kBild = {}; let kNr = 0;
 const kDunkel = () => !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
 const kKey = (r, w, h) => r.id + ':' + w + 'x' + h + (kDunkel() ? 'd' : 'h');
 const kKann = r => !!(HUELLE && hInfo.route && r && (r.rt || (r.dv === 3 && /^[0-9A-Fa-f]{8}-/.test(r.h || ''))));
-function karteSVG(rt, w, h) {
+function karteXY(rt, w, h) {
   const br = rt.map(p => p[0]), la = rt.map(p => p[1]), b0 = Math.min(...br), b1 = Math.max(...br), l0 = Math.min(...la), l1 = Math.max(...la), kx = Math.cos((b0 + b1) / 2 * Math.PI / 180);
-  const sx = (l1 - l0) * kx || 1e-6, sy = (b1 - b0) || 1e-6, f = Math.min((w - 32) / sx, (h - 32) / sy), ox = (w - sx * f) / 2, oy = (h - sy * f) / 2;
-  const xy = rt.map(p => [ox + (p[1] - l0) * kx * f, oy + (b1 - p[0]) * f]), d = xy.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(''), a = xy[0], z = xy[xy.length - 1];
-  return '<svg class="k-svg" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><path class="k-linie" d="' + d + '"/><circle class="k-start" cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="5"/><circle class="k-ziel" cx="' + z[0].toFixed(1) + '" cy="' + z[1].toFixed(1) + '" r="5"/></svg>';
+  const sx = (l1 - l0) * kx || 1e-6, sy = (b1 - b0) || 1e-6, f = Math.min((w - 40) / sx, (h - 40) / sy), ox = (w - sx * f) / 2, oy = (h - sy * f) / 2;
+  return rt.map(p => [ox + (p[1] - l0) * kx * f, oy + (b1 - p[0]) * f]);
 }
-/* Inhalt der Kartenfläche (w × h in Punkten): Bild, wenn da; sonst die Linie, und das Bild wird angefragt. Ohne Strecke und ohne iPhone-App: nichts */
+/* Färbung der Strecke (eigenes Design 18.12.): je Stück zwischen zwei Punkten eine von fünf Stufen. Tempo: nach dem Rang im Lauf (langsamstes Fünftel bis schnellstes), Puls: die Zone,
+   Höhe: fünf gleiche Stufen zwischen tief und hoch. Die Farben stehen in .k-ov (.k-tempo, .k-puls, .k-hoehe). */
+const K_ART = [['tempo', 'Tempo', 'langsam', 'schnell'], ['puls', 'Puls', 'Zone 1', 'Zone 5'], ['hoehe', 'Höhe', 'tief', 'hoch']];
+let lFarbe = 'tempo';
+function kStufen(r, art) {
+  const rt = r.rt, n = rt.length - 1, d = (a, b) => { const p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180; return 6371000 * Math.hypot((b[1] - a[1]) * Math.PI / 180 * Math.cos((p1 + p2) / 2), p2 - p1); };
+  if (art === 'puls') { if (!r.ku || !r.ku.p.some(x => x)) return null; const g = zGrenzen();
+    return rt.slice(1).map((p, i) => { const t = (rt[i][2] + p[2]) / 2, v = r.ku.p[Math.min(r.ku.p.length - 1, Math.floor(t / r.ku.z))]; return v ? g.filter(x => v >= x).length : -1; }); }
+  if (art === 'hoehe') { const h = rt.map(p => p[3]), lo = Math.min(...h), hi = Math.max(...h); if (hi - lo < 3) return null; return rt.slice(1).map((p, i) => Math.min(4, Math.floor(((h[i] + p[3]) / 2 - lo) / (hi - lo) * 5))); }
+  const v = rt.slice(1).map((p, i) => { const dt = p[2] - rt[i][2]; return dt > 0 ? d(rt[i], p) / dt : 0; });
+  const gl = v.map((x, i) => mittelV(v.slice(Math.max(0, i - 2), i + 3))), s = gl.filter(x => x > 0).sort((a, b) => a - b); if (s.length < 5) return null;
+  const q = [0.2, 0.4, 0.6, 0.8].map(f => s[Math.floor(s.length * f)]);
+  return gl.map(x => x > 0 ? q.filter(y => x >= y).length : -1);
+}
 function karteHTML(r, w, h) {
   const k = kKey(r, w, h), b = kBild[k], hin = i => '<div class="k-flaeche" data-karte="' + esc(k) + '" style="aspect-ratio:' + w + '/' + h + '">' + i + '</div>';
-  if (b) return hin('<img class="k-bild" src="' + esc(b) + '" alt="Karte der Strecke">');
-  if (b == null && kKann(r)) { kBild[k] = ''; hPost({ art: 'karte', nr: ++kNr, id: r.h || '', rt: r.rt || null, w, h, dunkel: kDunkel(), stil: 'tempo', key: k }); }
-  return r.rt ? hin(karteSVG(r.rt, w, h)) : kKann(r) ? hin('') : '';
+  if (b == null && kKann(r)) { kBild[k] = ''; hPost({ art: 'karte', nr: ++kNr, id: r.h || '', rt: r.rt || null, w, h, dunkel: kDunkel(), stil: r.rt ? 'ohne' : 'tempo', key: k }); }
+  const bild = b && b.b ? '<img class="k-bild" src="' + esc(b.b) + '" alt="Karte der Strecke">' : '';
+  if (!r.rt) return bild || kKann(r) ? hin(bild) : '';
+  const xy = b && b.xy && b.xy.length === r.rt.length ? b.xy : karteXY(r.rt, w, h), st = kStufen(r, lFarbe) || kStufen(r, 'tempo') || [], f = v => v.toFixed(1);
+  let wege = ''; for (let s = -1; s < 5; s++) { let dd = ''; st.forEach((x, i) => { if (x === s) dd += 'M' + f(xy[i][0]) + ' ' + f(xy[i][1]) + 'L' + f(xy[i + 1][0]) + ' ' + f(xy[i + 1][1]); }); if (dd) wege += '<path class="s' + s + '" d="' + dd + '"/>'; }
+  const a = xy[0], z = xy[xy.length - 1], unter = xy.map((q, i) => (i ? 'L' : 'M') + f(q[0]) + ' ' + f(q[1])).join('');
+  return hin(bild + '<svg class="k-ov k-' + lFarbe + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true" data-xy="' + esc(JSON.stringify(xy.map(q => [Math.round(q[0]), Math.round(q[1])]))) + '"><path class="k-unter" d="' + unter + '"/>' + wege +
+    '<circle class="k-start" cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="5"/><circle class="k-ziel" cx="' + f(z[0]) + '" cy="' + f(z[1]) + '" r="5"/><circle class="k-mark" r="7" cx="-20" cy="-20"/></svg>');
 }
 function karteAntwort(o) {
   if (!o || typeof o.key !== 'string' || !(o.key in kBild)) return;
-  if (typeof o.bild === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.bild)) { kBild[o.key] = o.bild; document.querySelectorAll('[data-karte="' + o.key.replace(/[^\w:.-]/g, '') + '"]').forEach(el => { el.innerHTML = '<img class="k-bild" src="' + o.bild + '" alt="Karte der Strecke">'; }); }
+  if (typeof o.bild !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.bild)) return;
+  const xy = Array.isArray(o.xy) && o.xy.every(q => Array.isArray(q) && q.length === 2 && q.every(v => typeof v === 'number' && isFinite(v))) ? o.xy : null;
+  kBild[o.key] = { b: o.bild, xy };
+  const d = $('#ansheet'); if (lEb && d.open) { const s = d.scrollTop; anMalen(); d.scrollTop = s; }
 }
 const karteVoll = r => { if (kKann(r)) hPost({ art: 'karteVoll', id: r.h || '', rt: r.rt || null, stil: 'tempo', titel: DF_LONG.format(parseKey(r.d)) + ' · ' + kmf(r.m) + ' km' }); };
+/* Beim Ablesen einer verbundenen Kurve (data-lk = Lauf): der Punkt auf der Karte an derselben Stelle der Zeit; scrubHide nimmt ihn weg */
+function lMarker(svg, x) {
+  const r = T.runs[svg.dataset.lk], m = document.querySelector('#an-body .k-ov .k-mark'), ov = m && m.closest('svg'); if (!r || !r.rt || !m) return;
+  let xy; try { xy = ov.xyL || (ov.xyL = JSON.parse(ov.dataset.xy)); } catch (e) { return; }
+  const t = x / +svg.dataset.w * +svg.dataset.t1; let i = 0; r.rt.forEach((p, j) => { if (Math.abs(p[2] - t) < Math.abs(r.rt[i][2] - t)) i = j; });
+  m.setAttribute('cx', xy[i][0]); m.setAttribute('cy', xy[i][1]);
+}
 
-/* ---- Seite eines Laufs (Cardio neu, Scheibe 4; PLAN-CARDIO.md; sein Wort 18.12.: „Anzeige wie in Strava, simpel und effektiv … je nach Art nützliche Zusatzinfos“) ----
-   Ein Tipp auf einen Lauf öffnet ihn als Blatt (#ansheet, lEb): Karte, Strecke, Pace und Zeit groß, darunter Puls, Anstieg, Effizienz; der Zusatz seiner Art; km-Abschnitte;
-   Tempo und Puls, Höhe, Zonen; Bestleistungen in diesem Lauf (Pokal, wenn es die beste je ist); Laufwerte der Uhr. „Ändern“ öffnet das bisherige Blatt (openT). */
+/* ---- Seite eines Laufs, eigenes Design (sein Wort 18.12. abends: „eigenes innovatives Design, besser als Apple und Strava“; PLAN-CARDIO.md) ----
+   Sie sagt, was der Lauf bedeutet, nicht nur was er war: Fazit in einem Satz; jeder Wert gegen deine letzten Läufe derselben Art; Karte mit Färbung nach Tempo, Puls oder Höhe; die Kurve
+   ist mit der Karte verbunden (Finger auf der Kurve = Punkt auf der Karte); gleiche Runde erkannt und verglichen; km-Abschnitte gegen deinen Schnitt im Lauf. Varianten über lStil:
+   A Fazit zuerst, B Karte als Bühne (Zahlen als Glas-Leiste auf der Karte), C Einordnung (jeder Wert als Balken über deine letzten zehn Läufe). */
 const LART_N = { z2: 'Zone 2', ll: 'Langer Lauf', tp: 'Tempo', is: 'Intervall', wk: 'Wettkampf' };
 const BE_N = { 1000: '1 km', 5000: '5 km', 10000: '10 km', 21097: 'Halbmarathon', 42195: 'Marathon' };
-let lEb = '', lStil = 'A';   // lEb: Kennung des offenen Laufs; lStil: Anordnung (A, B, C), bis er gewählt hat
+let lEb = '', lStil = 'A';   // lEb: Kennung des offenen Laufs; lStil: Variante, bis er gewählt hat
 const kmPace = k => k[2] ? k[0] / k[2] * 1000 : k[0];
-/* Seite eines Laufs wie ein Training in Apples Fitness-App (sein Wort 18.12. abends: „Cardio soll so aussehen wie in der Fitness-App mit Apple Maps“):
-   Kopf mit Symbol, Art, Tag, Uhrzeit und Ort; „Trainingsdetails“ als Raster mit farbigen Zahlen (je Wert eine feste Farbe wie in Fitness); Zusatz der Art im selben Raster;
-   Abschnitte als Tabelle; Herzfrequenz, Tempo, Höhe als Kurven; Pulszonen; Karte (Strecke nach Tempo gefärbt: langsam rot, schnell grün); Bestleistungen. lStil: Varianten zur Wahl
-   (A Karte unten wie in Fitness, B Karte oben, C wie B in Track.-Schrift ohne Farben). Die Farben gelten nur hier (.fx), sie sind die Sprache von Fitness. */
-const LAEUFER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14.5" cy="4" r="2.2" fill="currentColor"/><path d="M8 21l3-6 3 2v5M11 15l1.5-5.5L16 12l3 1M12.5 9.5L9 10l-2.5 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const fxW = (label, wert, einheit, farbe) => '<div class="fx-w"><span>' + label + '</span><b class="' + (farbe || '') + '">' + wert + (einheit ? '<small>' + einheit + '</small>' : '') + '</b></div>';
-const fxRaster = l => { l = l.filter(Boolean); return l.length ? '<div class="card fx-raster">' + l.join('') + '</div>' : ''; };
-/* Kurve wie in Fitness: Fläche in der Farbe des Werts, rechts Höchst- und Tiefstwert; um = oben ist kleiner (Pace) */
-function fxKurve(p, farbe, fmtV, label, um) {
-  p = p.filter(q => q[1] != null && isFinite(q[1])); if (p.length < 3) return '';
-  const VW = 360, VH = 110, T0 = 10, B = 20, R = 40, kurz = v => fmtV(v).replace(/ .*$/, ''), vs = p.map(q => q[1]), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.02, 1e-6), t1 = p[p.length - 1][0] || 1;
-  const X = t => t / t1 * (VW - R), Y = v => T0 + (um ? (v - lo) / sp : (hi - v) / sp) * (VH - T0 - B), pts = p.map(q => [X(q[0]), Y(q[1])]), line = kurve(pts);
-  return '<svg class="fx-k" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + label + '"' + scrubAttr(p.map((q, i) => [pts[i][0], pts[i][1], fmtDauer(q[0]) + ' · ' + fmtV(q[1])])) + ' style="--fx:' + farbe + '">' +
-    '<line x1="0" x2="' + (VW - R) + '" y1="' + Y(um ? lo : hi) + '" y2="' + Y(um ? lo : hi) + '"/><line x1="0" x2="' + (VW - R) + '" y1="' + Y(um ? hi : lo) + '" y2="' + Y(um ? hi : lo) + '"/>' +
-    '<text x="' + VW + '" y="' + (Y(um ? lo : hi) + 4) + '" text-anchor="end">' + kurz(um ? lo : hi) + '</text><text x="' + VW + '" y="' + (Y(um ? hi : lo) + 4) + '" text-anchor="end">' + kurz(um ? hi : lo) + '</text>' +
-    gFlaeche(line, 0, VH - B, '', VW - R, 'fx-flaeche') + '<path class="fx-linie" d="' + line + '"/><text x="0" y="' + (VH - 4) + '">0:00</text><text x="' + (VW - R) + '" y="' + (VH - 4) + '" text-anchor="end">' + fmtDauer(t1) + '</text></svg>';
-}
-const FX_Z = ['var(--fx-z1)', 'var(--fx-z2)', 'var(--fx-z3)', 'var(--fx-z4)', 'var(--fx-z5)'];
-function fxZonen(hz) {
-  const z = zonen(hz), s = z.reduce((a, b) => a + b, 0) || 1, g = zGrenzen();
-  return '<div class="card fx-zonen">' + z.map((t, i) => '<div class="fx-zo"><span style="color:' + FX_Z[i] + '">Zone ' + (i + 1) + '</span><small>' + (i ? '≥ ' + Math.round(g[i - 1]) : '< ' + Math.round(g[0])) + ' S/min</small><i><em style="width:' + (t / s * 100).toFixed(1) + '%;background:' + FX_Z[i] + '"></em></i><b>' + fmtDauer(t) + '</b></div>').reverse().join('') + '</div>';
-}
-function fxAbschnitte(km) {
-  const voll = km.filter(k => !k[2]).map(kmPace), best = voll.length > 1 ? Math.min(...voll) : null;
-  return '<div class="card fx-tab"><div class="fx-tz fx-tk"><span>km</span><span>Pace</span><span>Puls</span></div>' + km.map((k, i) => '<div class="fx-tz"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b class="fx-cyan' + (!k[2] && kmPace(k) === best ? ' fx-best' : '') + '">' + fmtPace(kmPace(k)) + '<small>/km</small></b><b class="fx-rot">' + (k[1] || '–') + '<small>S/min</small></b></div>').join('') + '</div>';
-}
-/* Zusatz je Art: Werte für das Raster und ein Satz dazu (wie vorher, jetzt im Raster von Fitness) */
-function artZusatz(r, alle) {
-  const vor = alle.filter(q => q.d < r.d || (q.d === r.d && q.id < r.id)), gleich = vor.filter(q => q.a === r.a), z = r.hz ? zonen(r.hz) : null, zs = z ? z.reduce((a, b) => a + b, 0) : 0;
-  const w = [], satz = [], kmV = (r.km || []).filter(q => !q[2]).map(kmPace);
+const lFrueher = (r, alle) => alle.filter(q => (q.d < r.d || (q.d === r.d && q.id < r.id)) && q.a === r.a);
+/* Fazit in einem Satz: Kopf (fett, in der Farbe der Bewertung) und was dahinter steht */
+function lFazit(r, alle) {
+  const vor = lFrueher(r, alle), z = r.hz ? zonen(r.hz) : null, zs = z ? z.reduce((a, b) => a + b, 0) : 0, kmV = (r.km || []).filter(q => !q[2]).map(kmPace);
+  const ref = vor.filter(q => q.eff).slice(-5), e = ref.length ? mittelV(ref.map(q => q.eff)) : null, effT = r.eff && e ? 'Effizienz ' + kPz(r.eff / e - 1) + ' gegen deine letzten ' + (ref.length === 1 ? 'Lauf' : ref.length + ' Läufe') : '';
   if (r.a === 'z2' || !r.a) {
-    if (zs) w.push(fxW('In Zone 2', n0(z[1] / zs * 100), '%', 'fx-cyan'));
-    if (r.dr != null) w.push(fxW('Pulsdrift', fDr(r.dr), '%', r.dr < 5 ? 'fx-gruen' : 'fx-orange'));
-    const ref = gleich.filter(q => q.eff).slice(-5), e = ref.length ? mittelV(ref.map(q => q.eff)) : null;
-    if (r.eff && e) satz.push('Effizienz <span class="' + (r.eff >= e ? 'up' : 'down') + '">' + kPz(r.eff / e - 1) + '</span> gegen ' + (ref.length === 1 ? 'den Lauf' : 'die letzten ' + ref.length + ' Läufe') + ' davor');
-    if (r.dr != null) satz.push(r.dr < 5 ? 'Drift unter 5 %: gute Grundlage' : 'Drift über 5 %: zu schnell für Zone 2 oder müde');
-  } else if (r.a === 'll') {
-    const h = kmV.length >> 1;
-    if (kmV.length >= 4) { const a = mittelV(kmV.slice(0, h)), b = mittelV(kmV.slice(-h)), d = b - a; w.push(fxW('Hinten raus', (d > 0 ? '+' : d < 0 ? '−' : '') + fmtPace(Math.abs(d)), '/km', d <= 0 ? 'fx-gruen' : 'fx-orange')); satz.push(Math.abs(d) < 5 ? 'Gleichmäßig gelaufen' : d < 0 ? 'Zweite Hälfte schneller (negativer Split)' : 'Zweite Hälfte langsamer'); }
-    if (r.dr != null) w.push(fxW('Pulsdrift', fDr(r.dr), '%', r.dr < 5 ? 'fx-gruen' : 'fx-orange'));
-    if (r.m > vor.reduce((m, q) => Math.max(m, q.m), 0)) satz.push(POKAL + ' Längster Lauf bisher');
-  } else if (r.a === 'tp') {
-    if (kmV.length >= 2) { const m = mittelV(kmV), s = mittelV(kmV.map(v => Math.abs(v - m))); w.push(fxW('Schwankung', '±' + n0(s), 's/km', s <= 10 ? 'fx-gruen' : 'fx-orange')); satz.push(s <= 5 ? 'Sehr gleichmäßig' : s <= 10 ? 'Gleichmäßig' : 'Ungleichmäßig: Tempo schwankt'); }
-    if (zs) w.push(fxW('In Zone 4', fmtDauer(z[3]), '', 'fx-orange'));
-    const vd = bestForm(vor); if (vd) { let a = 3000, b = 30000; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (zeitFuer(m, vd) < 3600) a = m; else b = m; } w.push(fxW('Schwelle', fmtPace(3600 / a * 1000), '/km', 'fx-cyan')); }
-  } else if (r.a === 'is') {
-    if (r.iv) { w.push(fxW('Belastungen', ivText(r.iv), '', 'fx-gelb')); w.push(fxW('Ø Belastung', kg(ivKmh(r.iv)), 'km/h', 'fx-cyan')); const d = dIv(r); if (d) satz.push('<span class="' + d.c + '">' + d.t + '</span> gegen das letzte ähnliche Intervall'); }
-  } else if (r.a === 'wk') {
-    const vd = bestForm(vor); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; w.push(fxW('Prognose', fmtDauer(p), '', 'fx-gelb')); satz.push(Math.abs(d) < 5 ? 'Genau wie vorhergesagt' : '<span class="' + (d < 0 ? 'up' : 'down') + '">' + fmtDauer(Math.abs(d)) + (d < 0 ? ' schneller' : ' langsamer') + '</span> als vorhergesagt'); }
+    const an = zs ? z[1] / zs * 100 : null;
+    if (r.dr != null && r.dr >= 5) return ['down', 'Zu schnell für Grundlage', 'Pulsdrift ' + fDr(r.dr) + ' %: langsamer laufen, bis sie unter 5 % bleibt'];
+    if (an != null && an < 70) return ['down', 'Teils über Zone 2', n0(an) + ' % in Zone 2' + (effT ? ' · ' + effT : '')];
+    return ['up', 'Saubere Grundlage', (an != null ? n0(an) + ' % in Zone 2' : '') + (r.dr != null ? ', Drift ' + fDr(r.dr) + ' %' : '') + (effT ? ' · ' + effT : '')];
   }
-  const iv = r.a === 'is' && r.iv ? '<div class="card chart">' + ivSVG(r.iv) + '</div>' : '';
-  return w.length || iv || satz.length ? secHTML(LART_N[r.a] || 'Lauf') + fxRaster(w) + (satz.length ? '<p class="note l-satz">' + satz.join(' · ') + '</p>' : '') + iv : '';
+  if (r.a === 'll' && kmV.length >= 4) { const h = kmV.length >> 1, d = mittelV(kmV.slice(-h)) - mittelV(kmV.slice(0, h));
+    return d <= 5 ? ['up', d < -5 ? 'Hinten raus schneller' : 'Gleichmäßig durchgezogen', 'Zweite Hälfte ' + (Math.abs(d) < 1 ? 'gleich schnell' : fmtPace(Math.abs(d)) + ' /km ' + (d < 0 ? 'schneller' : 'langsamer'))] : ['down', 'Hinten raus eingebrochen', 'Zweite Hälfte ' + fmtPace(d) + ' /km langsamer']; }
+  if (r.a === 'tp' && kmV.length >= 2) { const m = mittelV(kmV), s = mittelV(kmV.map(v => Math.abs(v - m))); return s <= 8 ? ['up', 'Tempo sauber gehalten', 'km-Zeiten nur ±' + n0(s) + ' s auseinander'] : ['down', 'Tempo schwankt', 'km-Zeiten ±' + n0(s) + ' s auseinander']; }
+  if (r.a === 'is' && r.iv) { const d = dIv(r); return [d ? d.c : '', ivText(r.iv) + ' mit ' + kg(ivKmh(r.iv)) + ' km/h', d ? d.t + ' gegen das letzte ähnliche Intervall' : 'Erstes Intervall dieser Art']; }
+  if (r.a === 'wk') { const vd = bestForm(alle.filter(q => q.d < r.d)); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; return [d <= 0 ? 'up' : 'down', d <= 0 ? 'Schneller als vorhergesagt' : 'Langsamer als vorhergesagt', fmtDauer(Math.abs(d)) + (d <= 0 ? ' unter' : ' über') + ' der Prognose von ' + fmtDauer(p)]; } }
+  return ['', LART_N[r.a] || 'Lauf', effT];
 }
-function beHTML(r, alle) {
-  if (!r.be) return '';
-  const z = BE_M.filter(m => r.be[m]).map(m => { const vor = alle.filter(q => q.id !== r.id && q.be && q.be[m] && q.d <= r.d).map(q => q.be[m]), pr = vor.length && r.be[m] < Math.min(...vor);
-    return fxW((pr ? POKAL + ' ' : '') + BE_N[m], fmtDauer(r.be[m]), '', 'fx-gelb'); });
-  return z.length ? secHTML('Bestleistungen') + fxRaster(z) : '';
+/* Einordnung eines Werts gegen die letzten zehn Läufe derselben Art: Differenz zum Schnitt der letzten fünf und Rang (besser als n von m); r = 1 höher ist besser, −1 tiefer */
+function lEin(wert, liste, rich) {
+  const l = liste.filter(v => v != null && isFinite(v)).slice(-10); if (!l.length || wert == null) return null;
+  const s = mittelV(l.slice(-5)), besser = l.filter(v => (wert - v) * rich > 0).length;
+  return { d: wert - s, gut: (wert - s) * rich, besser, n: l.length, lo: Math.min(...l, wert), hi: Math.max(...l, wert), l };
+}
+/* Gleiche Runde: ein früherer Lauf mit Strecke, Start und Ziel je höchstens 150 m, Mitte höchstens 300 m entfernt, Länge bis 8 % anders; der jüngste davon */
+function lGleich(r, alle) {
+  if (!r.rt) return null;
+  const d = (a, b) => { const p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180; return 6371000 * Math.hypot((b[1] - a[1]) * Math.PI / 180 * Math.cos((p1 + p2) / 2), p2 - p1); }, mi = q => q.rt[q.rt.length >> 1];
+  return alle.filter(q => q.id !== r.id && q.rt && (q.d < r.d || (q.d === r.d && q.id < r.id)) && Math.abs(q.m - r.m) <= r.m * 0.08 && d(q.rt[0], r.rt[0]) <= 150 && d(q.rt[q.rt.length - 1], r.rt[r.rt.length - 1]) <= 150 && d(mi(q), mi(r)) <= 300).pop() || null;
+}
+/* Kurve, mit der Karte verbunden: Tempo (Pace, oben schneller), Puls oder Höhe über der Zeit */
+function lKurve(r, art) {
+  let p = [], fm, farbe, um = false;
+  if (art === 'puls' && r.ku && r.ku.p.some(x => x)) { p = r.ku.p.map((v, i) => [i * r.ku.z, v || null]); fm = v => n0(v); farbe = 'var(--rot)'; }
+  else if (art === 'hoehe' && r.rt) { p = r.rt.map((q, i) => [q[2], mittelV(r.rt.slice(Math.max(0, i - 3), i + 4).map(x => x[3]))]); fm = v => n0(v) + ' m'; farbe = 'var(--ink)'; }
+  else if (r.ku) { p = r.ku.v.map((v, i) => [i * r.ku.z, v >= 30 ? 36000 / v : null]); fm = v => fmtPace(v); farbe = 'var(--good)'; um = true; }
+  p = p.filter(q => q[1] != null && isFinite(q[1])); if (p.length < 3) return '';
+  const VW = 360, VH = 120, T0 = 12, B = 20, R = 40, vs = p.map(q => q[1]), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.02, 1e-6), t1 = p[p.length - 1][0] || 1;
+  const X = t => t / t1 * (VW - R), Y = v => T0 + (um ? (v - lo) / sp : (hi - v) / sp) * (VH - T0 - B), pts = p.map(q => [X(q[0]), Y(q[1])]), line = kurve(pts), oben = um ? lo : hi, unten = um ? hi : lo;
+  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Verlauf"' + scrubAttr(p.map((q, i) => [pts[i][0], pts[i][1], fmtDauer(q[0]) + ' · ' + fm(q[1]) + (art === 'tempo' || !art ? ' /km' : art === 'puls' ? ' S/min' : '')]), 'l-k') + ' data-lk="' + esc(r.id) + '" data-t1="' + t1 + '" data-w="' + (VW - R) + '" style="--lk:' + farbe + '">' +
+    '<line x1="0" x2="' + (VW - R) + '" y1="' + Y(oben) + '" y2="' + Y(oben) + '"/><line x1="0" x2="' + (VW - R) + '" y1="' + Y(unten) + '" y2="' + Y(unten) + '"/>' +
+    '<text x="' + VW + '" y="' + (Y(oben) + 4) + '" text-anchor="end">' + fm(oben) + '</text><text x="' + VW + '" y="' + (Y(unten) + 4) + '" text-anchor="end">' + fm(unten) + '</text>' +
+    gFlaeche(line, 0, VH - B, '', VW - R, 'l-flaeche') + '<path class="l-linie" d="' + line + '"/><text x="0" y="' + (VH - 4) + '">0:00</text><text x="' + (VW - R) + '" y="' + (VH - 4) + '" text-anchor="end">' + fmtDauer(t1) + '</text></svg>';
+}
+/* Karte mit Umschalter der Färbung, Legende und der verbundenen Kurve */
+function lKarteBlock(r, w, h, ohneKarte) {
+  const k = ohneKarte ? '' : karteHTML(r, w, h); if (!k && !r.ku) return '';
+  const arten = K_ART.filter(q => r.rt ? kStufen(r, q[0]) : q[0] !== 'hoehe' && (q[0] !== 'puls' || (r.ku && r.ku.p.some(x => x)))), a = arten.find(q => q[0] === lFarbe) || arten[0];
+  const wahl = arten.length > 1 ? '<div class="seg2 mini l-fw' + (arten.length === 3 ? ' three' : '') + '" role="group" aria-label="Färbung">' + arten.map(q => '<button type="button" data-t="lfarbe" data-v="' + q[0] + '" aria-pressed="' + (q === a) + '">' + q[1] + '</button>').join('') + '</div>' : '';
+  const leg = r.rt && a ? '<span class="l-leg k-' + a[0] + '"><small>' + a[2] + '</small><i></i><small>' + a[3] + '</small></span>' : '';
+  return (k ? '<button type="button" class="l-karte" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' : '') +
+    (wahl || leg ? '<div class="l-fz">' + wahl + leg + '</div>' : '') + (a ? '<div class="card chart l-kc">' + lKurve(r, a[0]) + '<p class="note">Finger auf die Kurve: die Stelle auf der Karte</p></div>' : '');
+}
+function lAbschnitte(r, g) {
+  const km = r.km, m = mittelV(km.map(kmPace)), gl = g && g.km && g.km.length ? g.km : null, mx = Math.max(10, ...km.map(k => Math.abs(kmPace(k) - m)));
+  return '<div class="card l-tab"><div class="l-tz l-tk"><span>km</span><span>Pace</span><span>' + (gl ? 'gegen ' + dRow(g.d) : 'gegen Ø ' + fmtPace(m)) + '</span><span>Puls</span></div>' + km.map((k, i) => {
+    const p = kmPace(k), v = gl && gl[i] && !gl[i][2] === !k[2] ? kmPace(gl[i]) : gl ? null : m, d = v == null ? null : p - v, w = d == null ? 0 : Math.min(50, Math.abs(d) / mx * 50);
+    return '<div class="l-tz"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b>' + fmtPace(p) + '</b><span class="l-dv"><i class="' + (d < 0 ? 'up' : 'down') + '" style="' + (d < 0 ? 'right:50%' : 'left:50%') + ';width:' + w.toFixed(1) + '%"></i><small class="' + (d == null || Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (d == null ? '' : Math.abs(d) < 1 ? '±0' : (d < 0 ? '−' : '+') + n0(Math.abs(d)) + ' s') + '</small></span><span>' + (k[1] || '–') + '</span></div>'; }).join('') + '</div>';
 }
 function laufSeiteHTML(id) {
   const alle = tRuns(), r = alle.find(q => q.id === id); if (!r) return '';
-  const st = lStil, uhr = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-  const kopf = '<div class="fx-kopf"><i class="fx-sym">' + LAEUFER + '</i><div><h3>' + (LART_N[r.a] || 'Lauf') + '</h3><p>' + DF_LONG.format(parseKey(r.d)) + (r.t0 ? ' · ' + uhr(r.t0) + '–' + uhr(r.t1) : '') + '</p>' + (r.ort ? '<p class="fx-ort">' + esc(r.ort) + '</p>' : '') + '</div></div>';
-  const det = secHTML('Trainingsdetails') + fxRaster([fxW('Trainingszeit', fmt(r.s), '', 'fx-gelb'), fxW('Distanz', kmf(r.m), 'km', 'fx-cyan'), r.ka ? fxW('Aktive kcal', n0(r.ka), 'kcal', 'fx-rosa') : '', r.hr ? fxW('Ø Herzfrequenz', n0(r.hr), 'S/min', 'fx-rot') : '',
-    fxW('Ø Pace', fmtPace(r.pace), '/km', 'fx-cyan'), r.hm != null ? fxW('Höhengewinn', n0(r.hm), 'm', 'fx-gruen') : '', r.sf ? fxW('Ø Trittfrequenz', n0(r.sf), 'SPM', 'fx-cyan') : '', r.pw ? fxW('Ø Leistung', n0(r.pw), 'W', 'fx-gruen') : '', r.eff ? fxW('Meter je Herzschlag', kg(r.eff, 2), '', 'fx-gelb') : '']);
-  const k = karteHTML(r, 358, st === 'A' ? 240 : 220), karte = k ? (st === 'A' ? secHTML('Karte') : '') + '<button type="button" class="l-karte" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' : '';
-  let h = kopf + (st !== 'A' ? karte : '') + det + artZusatz(r, alle);
-  if (r.km && r.km.length) h += secHTML('Abschnitte') + fxAbschnitte(r.km);
-  if (r.ku && r.ku.p.some(x => x)) h += secHTML('Herzfrequenz', 'Ø ' + (r.hr ? n0(r.hr) + ' S/min' : '')) + '<div class="card chart">' + fxKurve(r.ku.p.map((v, i) => [i * r.ku.z, v || null]), 'var(--fx-rot)', v => n0(v) + ' S/min', 'Herzfrequenz im Verlauf') + '</div>';
-  if (r.hz) h += secHTML('Herzfrequenzzonen') + fxZonen(r.hz);
-  if (r.ku) h += secHTML('Pace', 'Ø ' + fmtPace(r.pace) + ' /km') + '<div class="card chart">' + fxKurve(r.ku.v.map((v, i) => [i * r.ku.z, v >= 30 ? 36000 / v : null]), 'var(--fx-cyan)', v => fmtPace(v) + ' /km', 'Pace im Verlauf', true) + '</div>';
-  if (r.rt) { const hh = r.rt.map((p, i) => mittelV(r.rt.slice(Math.max(0, i - 3), i + 4).map(q => q[3]))); if (Math.max(...hh) - Math.min(...hh) >= 3) h += secHTML('Höhe', r.hm != null ? n0(r.hm) + ' m Gewinn' : '') + '<div class="card chart">' + fxKurve(r.rt.map((p, i) => [p[2], hh[i]]), 'var(--fx-gruen)', v => n0(v) + ' m', 'Höhe im Verlauf') + '</div>'; }
-  if (st === 'A') h += karte;
-  h += beHTML(r, alle);
-  const lw = [r.sl ? fxW('Schrittlänge', kg(r.sl, 2), 'm', 'fx-cyan') : '', r.bk ? fxW('Bodenkontakt', n0(r.bk), 'ms', 'fx-cyan') : '', r.vo ? fxW('Vertikal', kg(r.vo), 'cm', 'fx-cyan') : ''];
-  if (lw.some(Boolean)) h += secHTML('Laufwerte') + fxRaster(lw);
-  return '<div class="fx' + (st === 'C' ? ' fx-track' : '') + '">' + h + '<button type="button" class="ghost l-aendern" data-t="edit" data-id="' + esc(r.id) + '">Lauf ändern</button></div>';
+  const st = lStil, vor = lFrueher(r, alle), uhr = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }, fz = lFazit(r, alle), g = lGleich(r, alle);
+  const kopf = '<p class="l-kopf"><span class="l-chip">' + (LART_N[r.a] || 'Lauf') + '</span>' + DF_LONG.format(parseKey(r.d)) + (r.t0 ? ' · ' + uhr(r.t0) : '') + (r.ort ? ' · ' + esc(r.ort) : '') + '</p>';
+  const fazit = '<div class="card l-fazit"><b class="' + fz[0] + '">' + fz[1] + '</b>' + (fz[2] ? '<span>' + fz[2] + '</span>' : '') + '</div>';
+  const ein = { pace: lEin(r.pace, vor.map(q => q.pace), -1), m: lEin(r.m, vor.map(q => q.m), 1), hr: lEin(r.hr, vor.map(q => q.hr), -1), eff: lEin(r.eff, vor.map(q => q.eff), 1) };
+  const dT = (e, f) => e && e.n ? '<small class="' + (Math.abs(e.gut) < 1e-9 || f(e.d) === f(0) ? '' : e.gut > 0 ? 'up' : 'down') + '">' + f(e.d) + '</small>' : '';
+  const sg = (v, f) => (v > 0 ? '+' : v < 0 ? '−' : '±') + f(Math.abs(v));
+  const gross = [['Distanz', kmf(r.m), 'km', dT(ein.m, v => sg(v / 1000, x => kg(x, 1)))], ['Pace', fmtPace(r.pace), '/km', dT(ein.pace, v => sg(v, x => n0(x) + ' s'))], ['Zeit', fmtDauer(r.s), '', '']];
+  const klein = [r.hr ? ['Ø Puls', n0(r.hr), '', dT(ein.hr, v => sg(v, n0))] : null, r.eff ? ['m/Schlag', kg(r.eff, 2), '', dT(ein.eff, v => sg(v, x => kg(x, 2)))] : null, r.hm != null ? ['Anstieg', n0(r.hm), 'm', ''] : r.ka ? ['Aktiv', n0(r.ka), 'kcal', ''] : null].filter(Boolean);
+  const zahl = (q, cls) => '<div class="' + cls + '"><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b>' + (q[3] || '') + '</div>';
+  const zahlen = '<div class="l-gross">' + gross.map(q => zahl(q, 'l-z')).join('') + '</div>' + (klein.length ? '<div class="l-klein">' + klein.map(q => zahl(q, 'l-z')).join('') + '</div>' : '');
+  const vglTxt = ein.pace && ein.pace.n ? '<p class="note l-vgl">Klein darunter: gegen den Schnitt deiner letzten ' + Math.min(5, ein.pace.n) + ' ' + (LART_N[r.a] || '').replace(/ /g, '-') + '-Läufe</p>' : '';
+  /* C: Einordnung als Balken: Spanne deiner letzten zehn Läufe dieser Art, Punkte = die Läufe, der große Punkt = dieser */
+  const balken = (label, wert, e, f, rich) => { if (!e) return ''; const pos = v => e.hi > e.lo ? ((v - e.lo) / (e.hi - e.lo) * 100) : 50, links = rich > 0 ? 'weniger' : 'besser';
+    return '<div class="l-ein"><div><span>' + label + '</span><b>' + wert + '</b></div><div class="l-bahn' + (rich < 0 ? ' um' : '') + '">' + e.l.map(v => '<i style="left:' + pos(v).toFixed(1) + '%"></i>').join('') + '<em class="' + (e.besser >= e.n / 2 ? 'up' : 'down') + '" style="left:' + pos(wert).toFixed(1) + '%"></em></div><small>' + (e.n ? 'besser als ' + e.besser + ' von ' + e.n : '') + '</small></div>'; };
+  let h = '';
+  if (st === 'B') {
+    const k = karteHTML(r, 390, 300), leiste = '<div class="l-glas">' + gross.map(q => '<div><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b></div>').join('') + '</div>';
+    h = (k ? '<div class="l-buehne"><button type="button" class="l-karte rand" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' + leiste + '</div>' : '<div class="l-gross">' + gross.map(q => zahl(q, 'l-z')).join('') + '</div>') +
+      kopf + fazit + (klein.length ? '<div class="l-klein">' + klein.map(q => zahl(q, 'l-z')).join('') + '</div>' : '') + lKarteBlock(r, 390, 300, true);
+  } else if (st === 'C') {
+    h = kopf + fazit + '<div class="l-gross">' + gross.map(q => zahl([q[0], q[1], q[2], ''], 'l-z')).join('') + '</div>' + secHTML('Einordnung', 'deine letzten ' + (ein.pace ? ein.pace.n : 0) + ' ' + (LART_N[r.a] || '').replace(/ /g, '-') + '-Läufe') +
+      '<div class="card l-einl">' + balken('Pace', fmtPace(r.pace) + ' /km', ein.pace, fmtPace, -1) + balken('Distanz', kmf(r.m) + ' km', ein.m, kmf, 1) + (r.hr ? balken('Ø Puls', n0(r.hr), ein.hr, n0, -1) : '') + (r.eff ? balken('Meter je Herzschlag', kg(r.eff, 2), ein.eff, v => kg(v, 2), 1) : '') + '</div>' +
+      secHTML('Strecke') + lKarteBlock(r, 358, 220);
+  } else h = kopf + fazit + zahlen + vglTxt + secHTML('Strecke') + lKarteBlock(r, 358, 220);
+  if (g) { const d = r.s - g.s, dh = r.hr && g.hr ? r.hr - g.hr : null;
+    h += secHTML('Gleiche Runde') + '<div class="card l-fazit"><b class="' + (d < 0 ? 'up' : d > 0 ? 'down' : '') + '">' + (Math.abs(d) < 1 ? 'Gleich schnell' : fmtDauer(Math.abs(d)) + (d < 0 ? ' schneller' : ' langsamer')) + '</b><span>als am ' + DF_LONG.format(parseKey(g.d)) + (dh ? ', Puls ' + (dh > 0 ? '+' : '−') + Math.abs(dh) + ' S/min' : '') + '</span></div>'; }
+  if (r.km && r.km.length > 1) h += secHTML('Abschnitte') + lAbschnitte(r, g);
+  const zus = []; const z = r.hz ? zonen(r.hz) : null, zs = z ? z.reduce((a, b) => a + b, 0) : 0;
+  if (zs) zus.push(fig(n0(z[1] / zs * 100), '%', 'in Zone 2')); if (r.dr != null) zus.push(fig(fDr(r.dr), '%', 'Pulsdrift')); if (r.sf) zus.push(fig(n0(r.sf), '', 'Schritte/min'));
+  if (zus.length) h += secHTML('Belastung') + '<div class="figs">' + zus.join('') + '</div>';
+  if (r.a === 'is' && r.iv) h += '<div class="card chart">' + ivSVG(r.iv) + '</div>';
+  if (r.hz) h += '<div class="card">' + zonenHTML(r.hz) + '</div>';
+  if (r.be) { const be = BE_M.filter(m => r.be[m]).map(m => { const v = alle.filter(q => q.id !== r.id && q.be && q.be[m] && q.d <= r.d).map(q => q.be[m]), pr = v.length && r.be[m] < Math.min(...v);
+      return aZeile('transparent', BE_N[m], (pr ? POKAL + ' ' : '') + fmtDauer(r.be[m]) + ' <small>' + fmtPace(r.be[m] / m * 1000) + ' /km</small>'); });
+    if (be.length) h += secHTML('Bestleistungen') + '<div class="card a-liste">' + be.join('') + '</div>'; }
+  const lw = [r.sl ? fig(kg(r.sl, 2), 'm', 'Schrittlänge') : '', r.bk ? fig(n0(r.bk), 'ms', 'Bodenkontakt') : '', r.vo ? fig(kg(r.vo), 'cm', 'Vertikal') : ''].filter(Boolean);
+  if (lw.length) h += secHTML('Laufwerte') + '<div class="figs">' + lw.join('') + '</div>';
+  return '<div class="l-seite l-' + st + '">' + h + '<button type="button" class="ghost l-aendern" data-t="edit" data-id="' + esc(r.id) + '">Lauf ändern</button></div>';
 }
 
 /* Details im Blatt des Laufs (v229): Verlauf (darüber der Anstieg), Belastungen (nur Intervall/Schwelle), Zonen, darunter die Laufwerte der Uhr als Kacheln (je drei).
@@ -5620,6 +5698,7 @@ function tKlick(e) {
   else if (a === 'sub') { tSub = t.dataset.v; paintTop(); }
   else if (a === 'feb') fEb = t.dataset.v;   // öffnet das Blatt des Werts (anMalen)
   else if (a === 'lauf') lEb = t.dataset.id;   // Seite des Laufs (Cardio neu), ebenso über anMalen
+  else if (a === 'lfarbe') lFarbe = K_ART.some(q => q[0] === t.dataset.v) ? t.dataset.v : 'tempo';   // Färbung der Strecke auf der Seite des Laufs
   else if (a === 'fzr') fZr = F_ZR.some(q => q[0] === t.dataset.v) ? t.dataset.v : '3m';   // Zeitraum des Fortschritts (18.12.)
   else if (a === 'metric') setE(tArt() === 'is' ? { cMetI: t.dataset.v } : { cMet: t.dataset.v === 'eff' ? null : t.dataset.v });
   else if (a === 'art') setE({ cArt: t.dataset.v === 'is' ? 'is' : null });
@@ -11656,6 +11735,7 @@ function scrubShow(svg, clientX, tipp) {
   /* Balken: Der gewählte bleibt voll, die übrigen treten zurück (v159) */
   if (svg.classList.contains('balken') || svg.classList.contains('ph-svg')) { svg.classList.add('wahl'); const tol = svg.classList.contains('ph-svg') ? 0.15 : 1; svg.querySelectorAll('[data-bx]').forEach(b => b.classList.toggle('sel', Math.abs(+b.dataset.bx - p[0]) < tol)); }
   /* Jeder neue Wert unter dem Finger tickt einmal */
+  if (svg.dataset.lk) lMarker(svg, p[0]);   // Kurve eines Laufs: dieselbe Stelle auf der Karte
   scrubSel = p[0]; haptik('wahl');
 }
 /* Schlafphasen ablesen (v258, seine Wahl B, sein Wort 10.12.: „sieht noch zu billig aus und unfertig“): das Stück leuchtet, die übrigen treten zurück; darüber ohne Schild Phase, Dauer
@@ -11683,7 +11763,7 @@ function grundUnter(el) {
   for (let i = l.length - 1; i >= 0; i--) { const q = l[i]; c = c.map((v, j) => v * (1 - q[3]) + q[j] * q[3]); }
   return 'rgb(' + c.map(Math.round).join(',') + ')';
 }
-function scrubHide() { document.querySelectorAll('.g-scrub').forEach(g => g.remove()); document.querySelectorAll('svg.wahl').forEach(v => v.classList.remove('wahl')); }
+function scrubHide() { document.querySelectorAll('.g-scrub').forEach(g => g.remove()); document.querySelectorAll('.k-mark').forEach(m => { m.setAttribute('cx', -20); m.setAttribute('cy', -20); }); document.querySelectorAll('svg.wahl').forEach(v => v.classList.remove('wahl')); }
 document.addEventListener('pointerdown', e => {
   const svg = e.target.closest && e.target.closest('svg.scrub');
   scrubHide(); scrubOn = svg || null; scrubSel = null;
