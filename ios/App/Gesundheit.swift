@@ -221,6 +221,15 @@ final class Gesundheit {
         lager.execute(abfrage)
     }
 
+    /// Strecke zu einer Kennung (für die Karte älterer Läufe, deren Strecke die Web-App nicht mehr speichert); nil ohne Erlaubnis oder ohne Training
+    func streckeFuer(_ kennung: String, _ fertig: @escaping ([[Double]]?) -> Void) {
+        guard route, let uuid = UUID(uuidString: kennung) else { return fertig(nil) }
+        lager.execute(HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: HKQuery.predicateForObject(with: uuid), limit: 1, sortDescriptors: nil) { _, proben, _ in
+            guard let training = proben?.first as? HKWorkout else { return fertig(nil) }
+            self.streckeVon(training, fertig)
+        })
+    }
+
     /// Strecke eines Trainings (ab 4.2): GPS-Punkte der Uhr, vereinfacht (siehe vereinfacht). Leer, wenn das Training keine hat; nil, wenn Health ablehnt.
     private func streckeVon(_ training: HKWorkout, _ fertig: @escaping ([[Double]]?) -> Void) {
         let abfrage = HKSampleQuery(sampleType: streckeGPS, predicate: HKQuery.predicateForObjects(from: training), limit: HKObjectQueryNoLimit,

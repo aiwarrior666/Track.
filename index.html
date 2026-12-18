@@ -5315,6 +5315,32 @@ function zonenHTML(hz) {
   const z = zonen(hz), mx = Math.max.apply(null, z.concat([1]));
   return '<div class="zos" role="img" aria-label="Zeit in den Pulszonen">' + z.map((t, i) => '<div class="zo' + (i === 1 ? ' z2' : '') + '"><span>Z' + (i + 1) + '</span><i style="width:' + (t / mx * 100).toFixed(1) + '%"></i><b>' + fmtDauer(t) + '</b></div>').reverse().join('') + '</div>';
 }
+/* Karte eines Laufs (Cardio neu, Scheibe 2; PLAN-CARDIO.md). Mit der iPhone-App ab 4.2 (hInfo.route) zeichnet sie ein Bild mit Apple Karten (Nachricht karte, Antwort TrackHuelle.karte);
+   das Bild bleibt nur im Speicher (je Lauf, Größe und hell/dunkel einmal geholt), nie in den Daten: zu groß. Die Strecke geht mit, solange der Lauf sie hat (die 20 jüngsten),
+   sonst holt die App sie über die Kennung aus Health. Ohne iPhone-App, ohne Antwort und im Test-Browser steht die Linie der Strecke allein (karteSVG). Tipp: Vollbild (karteVoll). */
+const kBild = {}; let kNr = 0;
+const kDunkel = () => !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+const kKey = (r, w, h) => r.id + ':' + w + 'x' + h + (kDunkel() ? 'd' : 'h');
+const kKann = r => !!(HUELLE && hInfo.route && r && (r.rt || (r.dv === 3 && /^[0-9A-Fa-f]{8}-/.test(r.h || ''))));
+function karteSVG(rt, w, h) {
+  const br = rt.map(p => p[0]), la = rt.map(p => p[1]), b0 = Math.min(...br), b1 = Math.max(...br), l0 = Math.min(...la), l1 = Math.max(...la), kx = Math.cos((b0 + b1) / 2 * Math.PI / 180);
+  const sx = (l1 - l0) * kx || 1e-6, sy = (b1 - b0) || 1e-6, f = Math.min((w - 32) / sx, (h - 32) / sy), ox = (w - sx * f) / 2, oy = (h - sy * f) / 2;
+  const xy = rt.map(p => [ox + (p[1] - l0) * kx * f, oy + (b1 - p[0]) * f]), d = xy.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(''), a = xy[0], z = xy[xy.length - 1];
+  return '<svg class="k-svg" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><path class="k-linie" d="' + d + '"/><circle class="k-start" cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="5"/><circle class="k-ziel" cx="' + z[0].toFixed(1) + '" cy="' + z[1].toFixed(1) + '" r="5"/></svg>';
+}
+/* Inhalt der Kartenfläche (w × h in Punkten): Bild, wenn da; sonst die Linie, und das Bild wird angefragt. Ohne Strecke und ohne iPhone-App: nichts */
+function karteHTML(r, w, h) {
+  const k = kKey(r, w, h), b = kBild[k], hin = i => '<div class="k-flaeche" data-karte="' + esc(k) + '" style="aspect-ratio:' + w + '/' + h + '">' + i + '</div>';
+  if (b) return hin('<img class="k-bild" src="' + esc(b) + '" alt="Karte der Strecke">');
+  if (b == null && kKann(r)) { kBild[k] = ''; hPost({ art: 'karte', nr: ++kNr, id: r.h || '', rt: r.rt || null, w, h, dunkel: kDunkel(), stil: 'tempo', key: k }); }
+  return r.rt ? hin(karteSVG(r.rt, w, h)) : kKann(r) ? hin('') : '';
+}
+function karteAntwort(o) {
+  if (!o || typeof o.key !== 'string' || !(o.key in kBild)) return;
+  if (typeof o.bild === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.bild)) { kBild[o.key] = o.bild; document.querySelectorAll('[data-karte="' + o.key.replace(/[^\w:.-]/g, '') + '"]').forEach(el => { el.innerHTML = '<img class="k-bild" src="' + o.bild + '" alt="Karte der Strecke">'; }); }
+}
+const karteVoll = r => { if (kKann(r)) hPost({ art: 'karteVoll', id: r.h || '', rt: r.rt || null, stil: 'tempo', titel: DF_LONG.format(parseKey(r.d)) + ' · ' + kmf(r.m) + ' km' }); };
+
 /* Details im Blatt des Laufs (v229): Verlauf (darüber der Anstieg), Belastungen (nur Intervall/Schwelle), Zonen, darunter die Laufwerte der Uhr als Kacheln (je drei).
    Die Pulsdrift steht nur bei lockeren Läufen: Bei Intervallen sagt sie nichts. */
 function detailHTML(r) {
@@ -13153,6 +13179,7 @@ if (HUELLE) window.TrackHuelle = {
   hochgeladen(o) { if (!o || typeof o !== 'object') return; hInfo.server = o; if (edlg.open && eSeite === 'heute') { const el = $('#es-svs'); if (el) el.textContent = svStatus(); } },
   laeufe(list) { return healthRuns(list); },
   laufDetails(list) { return laufDetails(list); },
+  karte(o) { return karteAntwort(o); },   // Bild der Karte (iPhone-App ab 4.2)
   form(o) { healthForm(o); nwForm(); },   // v290: fehlt die Nacht von heute noch, fragt die App selbst nach
   nacht(o) { nachtKurve(o); },   // ab 3.8: Kurven einer Nacht
   /* Aus Apple Health (iPhone-App ab 2.0): Gym-Einheiten von der Uhr (wie gymUhr) und Gewichte aus anderen Apps */
