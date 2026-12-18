@@ -666,7 +666,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .l-klein .l-z b{font-size:var(--t-reiter)}
 .l-z b small{font-family:var(--body);font-size:var(--t-neben);color:var(--muted);margin-left:2px}
 .l-z>small{display:block;font-size:var(--t-neben);font-weight:600;color:var(--muted)} .l-z>small.up{color:var(--good)} .l-z>small.down{color:var(--rot)}
-.l-vgl{margin:-4px 4px 0}
 .l-seite>.figs,.l-seite>.chart{margin-bottom:12px}
 .k-ov{position:absolute;inset:0;width:100%;height:100%}
 .k-flaeche{position:relative}
@@ -705,17 +704,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 #an-body .l-buehne .l-karte{border-radius:0;margin:0}
 .l-buehne .k-flaeche{box-shadow:none;border-radius:0}
 .l-glas{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px;border-radius:var(--r-teil);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--rand-s)}
-.l-glas span{display:block;font-size:var(--t-etikett);color:var(--muted)} .l-glas b{font-family:var(--mono);font-size:var(--t-reiter);font-weight:400;white-space:nowrap} .l-glas small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px}
-.l-einl{padding:4px 16px;margin-bottom:12px}
-.l-ein{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.l-ein:first-child{border-top:0}
-.l-ein>div:first-child span{display:block;font-size:var(--t-neben);color:var(--muted)} .l-ein>div:first-child b{font-family:var(--mono);font-size:var(--t-wert);font-weight:400}
-.l-ein small{grid-column:2;font-size:var(--t-etikett);color:var(--muted);text-align:right}
-.l-bahn{position:relative;height:16px;border-radius:999px;background:var(--fill)}
-.l-bahn i{position:absolute;top:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--mid)}
-.l-bahn em{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
-.l-bahn em.up{background:var(--good)} .l-bahn em.down{background:var(--rot)}
-.l-bahn.um{transform:scaleX(-1)}
+.l-glas span{display:block;font-size:var(--t-etikett);color:var(--muted)} .l-glas div>small{display:block;font-size:var(--t-etikett);font-weight:600;color:var(--muted)} .l-glas div>small.up{color:var(--good)} .l-glas div>small.down{color:var(--rot)} .l-glas b{font-family:var(--mono);font-size:var(--t-reiter);font-weight:400;white-space:nowrap} .l-glas small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px}
 #an-body .l-aendern{width:100%;margin-top:24px;text-align:center}
 .f-sp path:not(.g-end){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
@@ -5447,11 +5436,11 @@ function lMarker(svg, x) {
 
 /* ---- Seite eines Laufs, eigenes Design (sein Wort 18.12. abends: „eigenes innovatives Design, besser als Apple und Strava“; PLAN-CARDIO.md) ----
    Sie sagt, was der Lauf bedeutet, nicht nur was er war: Fazit in einem Satz; jeder Wert gegen deine letzten Läufe derselben Art; Karte mit Färbung nach Tempo, Puls oder Höhe; die Kurve
-   ist mit der Karte verbunden (Finger auf der Kurve = Punkt auf der Karte); gleiche Runde erkannt und verglichen; km-Abschnitte gegen deinen Schnitt im Lauf. Varianten über lStil:
-   A Fazit zuerst, B Karte als Bühne (Zahlen als Glas-Leiste auf der Karte), C Einordnung (jeder Wert als Balken über deine letzten zehn Läufe). */
+   ist mit der Karte verbunden (Finger auf der Kurve = Punkt auf der Karte); gleiche Runde erkannt und verglichen; km-Abschnitte gegen deinen Schnitt im Lauf.
+   Anordnung: seine Wahl B (18.12. abends) aus A Fazit zuerst, B Karte als Bühne, C Einordnung mit Balken: oben die Karte randlos, die drei Hauptzahlen als Glas-Leiste darauf. */
 const LART_N = { z2: 'Zone 2', ll: 'Langer Lauf', tp: 'Tempo', is: 'Intervall', wk: 'Wettkampf' };
 const BE_N = { 1000: '1 km', 5000: '5 km', 10000: '10 km', 21097: 'Halbmarathon', 42195: 'Marathon' };
-let lEb = '', lStil = 'A';   // lEb: Kennung des offenen Laufs; lStil: Variante, bis er gewählt hat
+let lEb = '';   // Kennung des offenen Laufs
 const kmPace = k => k[2] ? k[0] / k[2] * 1000 : k[0];
 const lFrueher = (r, alle) => alle.filter(q => (q.d < r.d || (q.d === r.d && q.id < r.id)) && q.a === r.a);
 /* Fazit in einem Satz: Kopf (fett, in der Farbe der Bewertung) und was dahinter steht */
@@ -5471,11 +5460,11 @@ function lFazit(r, alle) {
   if (r.a === 'wk') { const vd = bestForm(alle.filter(q => q.d < r.d)); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; return [d <= 0 ? 'up' : 'down', d <= 0 ? 'Schneller als vorhergesagt' : 'Langsamer als vorhergesagt', fmtDauer(Math.abs(d)) + (d <= 0 ? ' unter' : ' über') + ' der Prognose von ' + fmtDauer(p)]; } }
   return ['', LART_N[r.a] || 'Lauf', effT];
 }
-/* Einordnung eines Werts gegen die letzten zehn Läufe derselben Art: Differenz zum Schnitt der letzten fünf und Rang (besser als n von m); r = 1 höher ist besser, −1 tiefer */
+/* Vergleich eines Werts mit dem Schnitt der letzten fünf Läufe derselben Art; rich 1: höher ist besser, −1: tiefer */
 function lEin(wert, liste, rich) {
   const l = liste.filter(v => v != null && isFinite(v)).slice(-10); if (!l.length || wert == null) return null;
-  const s = mittelV(l.slice(-5)), besser = l.filter(v => (wert - v) * rich > 0).length;
-  return { d: wert - s, gut: (wert - s) * rich, besser, n: l.length, lo: Math.min(...l, wert), hi: Math.max(...l, wert), l };
+  const s = mittelV(l.slice(-5));
+  return { d: wert - s, gut: (wert - s) * rich, n: l.length };
 }
 /* Gleiche Runde: ein früherer Lauf mit Strecke, Start und Ziel je höchstens 150 m, Mitte höchstens 300 m entfernt, Länge bis 8 % anders; der jüngste davon */
 function lGleich(r, alle) {
@@ -5514,7 +5503,7 @@ function lAbschnitte(r, g) {
 }
 function laufSeiteHTML(id) {
   const alle = tRuns(), r = alle.find(q => q.id === id); if (!r) return '';
-  const st = lStil, vor = lFrueher(r, alle), uhr = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }, fz = lFazit(r, alle), g = lGleich(r, alle);
+  const vor = lFrueher(r, alle), uhr = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }, fz = lFazit(r, alle), g = lGleich(r, alle);
   const kopf = '<p class="l-kopf"><span class="l-chip">' + (LART_N[r.a] || 'Lauf') + '</span>' + DF_LONG.format(parseKey(r.d)) + (r.t0 ? ' · ' + uhr(r.t0) : '') + (r.ort ? ' · ' + esc(r.ort) : '') + '</p>';
   const fazit = '<div class="card l-fazit"><b class="' + fz[0] + '">' + fz[1] + '</b>' + (fz[2] ? '<span>' + fz[2] + '</span>' : '') + '</div>';
   const ein = { pace: lEin(r.pace, vor.map(q => q.pace), -1), m: lEin(r.m, vor.map(q => q.m), 1), hr: lEin(r.hr, vor.map(q => q.hr), -1), eff: lEin(r.eff, vor.map(q => q.eff), 1) };
@@ -5523,21 +5512,9 @@ function laufSeiteHTML(id) {
   const gross = [['Distanz', kmf(r.m), 'km', dT(ein.m, v => sg(v / 1000, x => kg(x, 1)))], ['Pace', fmtPace(r.pace), '/km', dT(ein.pace, v => sg(v, x => n0(x) + ' s'))], ['Zeit', fmtDauer(r.s), '', '']];
   const klein = [r.hr ? ['Ø Puls', n0(r.hr), '', dT(ein.hr, v => sg(v, n0))] : null, r.eff ? ['m/Schlag', kg(r.eff, 2), '', dT(ein.eff, v => sg(v, x => kg(x, 2)))] : null, r.hm != null ? ['Anstieg', n0(r.hm), 'm', ''] : r.ka ? ['Aktiv', n0(r.ka), 'kcal', ''] : null].filter(Boolean);
   const zahl = (q, cls) => '<div class="' + cls + '"><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b>' + (q[3] || '') + '</div>';
-  const zahlen = '<div class="l-gross">' + gross.map(q => zahl(q, 'l-z')).join('') + '</div>' + (klein.length ? '<div class="l-klein">' + klein.map(q => zahl(q, 'l-z')).join('') + '</div>' : '');
-  const vglTxt = ein.pace && ein.pace.n ? '<p class="note l-vgl">Klein darunter: gegen den Schnitt deiner letzten ' + Math.min(5, ein.pace.n) + ' ' + (LART_N[r.a] || '').replace(/ /g, '-') + '-Läufe</p>' : '';
-  /* C: Einordnung als Balken: Spanne deiner letzten zehn Läufe dieser Art, Punkte = die Läufe, der große Punkt = dieser */
-  const balken = (label, wert, e, f, rich) => { if (!e) return ''; const pos = v => e.hi > e.lo ? ((v - e.lo) / (e.hi - e.lo) * 100) : 50, links = rich > 0 ? 'weniger' : 'besser';
-    return '<div class="l-ein"><div><span>' + label + '</span><b>' + wert + '</b></div><div class="l-bahn' + (rich < 0 ? ' um' : '') + '">' + e.l.map(v => '<i style="left:' + pos(v).toFixed(1) + '%"></i>').join('') + '<em class="' + (e.besser >= e.n / 2 ? 'up' : 'down') + '" style="left:' + pos(wert).toFixed(1) + '%"></em></div><small>' + (e.n ? 'besser als ' + e.besser + ' von ' + e.n : '') + '</small></div>'; };
-  let h = '';
-  if (st === 'B') {
-    const k = karteHTML(r, 390, 300), leiste = '<div class="l-glas">' + gross.map(q => '<div><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b></div>').join('') + '</div>';
-    h = (k ? '<div class="l-buehne"><button type="button" class="l-karte rand" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' + leiste + '</div>' : '<div class="l-gross">' + gross.map(q => zahl(q, 'l-z')).join('') + '</div>') +
-      kopf + fazit + (klein.length ? '<div class="l-klein">' + klein.map(q => zahl(q, 'l-z')).join('') + '</div>' : '') + lKarteBlock(r, 390, 300, true);
-  } else if (st === 'C') {
-    h = kopf + fazit + '<div class="l-gross">' + gross.map(q => zahl([q[0], q[1], q[2], ''], 'l-z')).join('') + '</div>' + secHTML('Einordnung', 'deine letzten ' + (ein.pace ? ein.pace.n : 0) + ' ' + (LART_N[r.a] || '').replace(/ /g, '-') + '-Läufe') +
-      '<div class="card l-einl">' + balken('Pace', fmtPace(r.pace) + ' /km', ein.pace, fmtPace, -1) + balken('Distanz', kmf(r.m) + ' km', ein.m, kmf, 1) + (r.hr ? balken('Ø Puls', n0(r.hr), ein.hr, n0, -1) : '') + (r.eff ? balken('Meter je Herzschlag', kg(r.eff, 2), ein.eff, v => kg(v, 2), 1) : '') + '</div>' +
-      secHTML('Strecke') + lKarteBlock(r, 358, 220);
-  } else h = kopf + fazit + zahlen + vglTxt + secHTML('Strecke') + lKarteBlock(r, 358, 220);
+  const k = karteHTML(r, 390, 300), leiste = '<div class="l-glas">' + gross.map(q => '<div><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b>' + (q[3] || '') + '</div>').join('') + '</div>';
+  let h = (k ? '<div class="l-buehne"><button type="button" class="l-karte" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' + leiste + '</div>' : '<div class="l-gross">' + gross.map(q => zahl(q, 'l-z')).join('') + '</div>') +
+    kopf + fazit + (klein.length ? '<div class="l-klein">' + klein.map(q => zahl(q, 'l-z')).join('') + '</div>' : '') + lKarteBlock(r, 390, 300, true);
   if (g) { const d = r.s - g.s, dh = r.hr && g.hr ? r.hr - g.hr : null;
     h += secHTML('Gleiche Runde') + '<div class="card l-fazit"><b class="' + (d < 0 ? 'up' : d > 0 ? 'down' : '') + '">' + (Math.abs(d) < 1 ? 'Gleich schnell' : fmtDauer(Math.abs(d)) + (d < 0 ? ' schneller' : ' langsamer')) + '</b><span>als am ' + DF_LONG.format(parseKey(g.d)) + (dh ? ', Puls ' + (dh > 0 ? '+' : '−') + Math.abs(dh) + ' S/min' : '') + '</span></div>'; }
   if (r.km && r.km.length > 1) h += secHTML('Abschnitte') + lAbschnitte(r, g);
@@ -5551,7 +5528,7 @@ function laufSeiteHTML(id) {
     if (be.length) h += secHTML('Bestleistungen') + '<div class="card a-liste">' + be.join('') + '</div>'; }
   const lw = [r.sl ? fig(kg(r.sl, 2), 'm', 'Schrittlänge') : '', r.bk ? fig(n0(r.bk), 'ms', 'Bodenkontakt') : '', r.vo ? fig(kg(r.vo), 'cm', 'Vertikal') : ''].filter(Boolean);
   if (lw.length) h += secHTML('Laufwerte') + '<div class="figs">' + lw.join('') + '</div>';
-  return '<div class="l-seite l-' + st + '">' + h + '<button type="button" class="ghost l-aendern" data-t="edit" data-id="' + esc(r.id) + '">Lauf ändern</button></div>';
+  return '<div class="l-seite">' + h + '<button type="button" class="ghost l-aendern" data-t="edit" data-id="' + esc(r.id) + '">Lauf ändern</button></div>';
 }
 
 /* Details im Blatt des Laufs (v229): Verlauf (darüber der Anstieg), Belastungen (nur Intervall/Schwelle), Zonen, darunter die Laufwerte der Uhr als Kacheln (je drei).
