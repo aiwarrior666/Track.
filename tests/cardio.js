@@ -104,12 +104,12 @@ lauf(async () => {
     await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp);
     P.ok('unverändert gespeichert: Kennung und Details bleiben', g.T.runs.b.h === U(2) && g.T.runs.b.dv === 2 && g.T.runs.b.iv.length === 6, JSON.stringify(g.T.runs.b).slice(0, 120));
     /* Seite Zone 2 */
-    await hp.click('#v-training .c-art-w .pull-k'); await hp.click('#v-training .c-art-w [data-t="art"][data-v="z2"]');   // seit 18.12. ein Menü await hp.waitForTimeout(80);
+    await hp.click('#v-training .c-art-w .pull-k'); await hp.click('#v-training .c-art-w [data-t="art"][data-v="z2"]'); await hp.waitForTimeout(80);   // seit 18.12. ein Menü
     P.enthaelt('Zone 2, „Letzter Lauf“ (offen): Anteil in Zone 2 und Pulsdrift je mit Vergleich zum Lauf davor', await text(hp, '#v-training .kvs'), ['In Zone 2 50% −50', 'Pulsdrift 4,1% +4,1', 'Z3 20:00 Z2 20:00 Z1 0:00']);
     P.ok('… mehr Zone 2 wäre grün, mehr Drift ist rot', (await hp.$$eval('#v-training .kvs .delta.down', l => l.length)) >= 2);
     const menue = await hp.$$eval('#v-training .pull-m [data-t="metric"]', l => l.map(b => b.textContent).join('|'));
     P.ok('Auswahl im Graphen: nur Messwerte mit zwei Läufen (Schrittwerte hat nur einer)', menue === 'Effizienz|Pace|In Zone 2|Pulsdrift', menue);
-    await hp.click('#v-training .pull-k'); await hp.click('#v-training .pull-m [data-v="dr"]'); await hp.waitForTimeout(80);
+    await hp.click('#v-training .card.chart .pull-k'); await hp.click('#v-training .card.chart .pull-m [data-v="dr"]'); await hp.waitForTimeout(80);
     P.ok('Pulsdrift gewählt: gemerkt, Kurve mit gedrehter Achse (weniger Drift steht oben)', (await gespeichert(hp)).E.cMet === 'dr' && (await hp.$eval('#v-training svg[aria-label="Pulsdrift der letzten 2 Läufe"]', e => { const q = JSON.parse(e.dataset.pts); return q[0][1] < q[1][1] && q[1][2]; })) === 'Mi., 18. Nov. · 4,1 %');
     await hp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-id="z"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-id="z"]').click(); }); await hp.waitForTimeout(100); await hp.click('#an-body [data-t="edit"]'); await hp.waitForTimeout(150);
     P.enthaelt('Blatt des Zone-2-Laufs: Zonen und die Laufwerte der Uhr (6600 Schritte in 40 min = 165)', await text(hp, '#t-detail'), ['Z2 20:00', '4,1% Pulsdrift', '165 Schritte/min', '1,10m Schrittlänge', '250ms Bodenkontakt', '9,2cm Vertikal', '230W Leistung', '35 m Anstieg']);
@@ -228,6 +228,23 @@ lauf(async () => {
     await hp.click('#an-body [data-t="edit"]'); await hp.waitForTimeout(200);
     P.ok('„Lauf ändern“: Seite zu, Blatt „Lauf ändern“ offen', await hp.evaluate(() => document.querySelector('#tsheet').open && !document.querySelector('#ansheet').open));
     P.ok('keine Fehler (Strecke)', !h.fehler.length, h.fehler.join());
+    await h.browser.close();
+  }
+  /* ---- Cardio neu, Scheibe 3 (18.12.): „Nächster Lauf“. Vorher Langer Lauf gewählt (gespeichert), der Lauf von der Uhr bekommt die Art, die Wahl ist danach wieder offen.
+     Gegenfall: Ein Lauf von vor drei Tagen, der jetzt erst ankommt, bekommt sie nicht (er war nicht gemeint) */
+  {
+    const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: q => window.__post.push(JSON.parse(JSON.stringify(q))) } } }; };
+    const h = await oeffnen({ uhr: new Date('2026-12-05T18:00:00'), skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, T: { runs: { a: { d: '2026-12-01', m: 5000, s: 1800, hr: 140, a: 'z2' } } } } }), hp = h.page;
+    await bereich(hp, 'training'); await hp.click('#v-training .subtabs [data-v="cardio"]'); await hp.waitForTimeout(100);
+    await hp.click('#v-training .c-next .pull-k'); await hp.click('#v-training .c-next [data-t="naechst"][data-v="ll"]'); await hp.waitForTimeout(100);
+    P.ok('Nächster Lauf: Langer Lauf gewählt und gespeichert (E.lNext)', (await gespeichert(hp)).E.lNext === 'll' && (await text(hp, '#v-training .c-next .pull-k')) === 'Langer Lauf');
+    await hp.evaluate(() => window.TrackHuelle.laeufe([{ id: 'CCCCCCCC-0000-4000-8000-000000000009', t: new Date('2026-12-02T08:00:00').getTime(), m: 6000, s: 2100, hr: 140 }])); await hp.waitForTimeout(100);
+    let g = await gespeichert(hp), alt = Object.values(g.T.runs).find(r => r && r.d === '2026-12-02');
+    P.ok('Gegenfall: ein älterer Lauf bekommt die Art nicht, die Wahl bleibt', alt && !alt.a && g.E.lNext === 'll', JSON.stringify([alt, g.E.lNext]));
+    await hp.evaluate(() => window.TrackHuelle.laeufe([{ id: 'CCCCCCCC-0000-4000-8000-000000000010', t: new Date('2026-12-05T17:00:00').getTime(), m: 16000, s: 5700, hr: 142 }])); await hp.waitForTimeout(100);
+    g = await gespeichert(hp); const neu = Object.values(g.T.runs).find(r => r && r.d === '2026-12-05');
+    P.ok('Lauf von heute: als Langer Lauf gespeichert, ohne Frage; die Wahl ist wieder offen', neu && neu.a === 'll' && !g.E.lNext, JSON.stringify([neu, g.E.lNext]));
+    P.ok('keine Fehler (Nächster Lauf)', !h.fehler.length, h.fehler.join());
     await h.browser.close();
   }
   await P.ende(o.browser, o.fehler);
