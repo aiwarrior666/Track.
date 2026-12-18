@@ -2,7 +2,7 @@
 # Baut SideStore mit Health-Patch (ios/sidestore-health.py) am Mac und legt SideStore.ipa nach iCloud Drive in den Ordner „Track.“.
 # Nur nötig, wenn SideStore selbst neu gebraucht wird (neue Fassung, geänderter Patch): Das installierte erneuert sich von selbst.
 # Ersetzt seit 18.12.2026 den Bau bei GitHub (Regel: Apps baut nur sein Mac). Braucht Xcode, sonst nichts (kein Homebrew).
-# Stand 18.12.2026: in der Cloud geschrieben, am Mac noch nie gelaufen. Beim ersten Lauf Schritt für Schritt prüfen (IPHONE.md, „SideStore mit Health“).
+# Am Mac belegt am 18.12.2026 (Xcode 27.3, rund 4,5 Minuten, 27,4 MB; IPHONE.md, „SideStore mit Health“).
 set -eo pipefail
 cd "$(dirname "$0")"
 IOS=$(pwd)
