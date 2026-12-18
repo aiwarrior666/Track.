@@ -27,7 +27,8 @@ Stand 18.12.2026. Sein Auftrag (18.12.): „Lauf-Sektion überarbeiten. Ich will
 5. **Statistik**: km je Woche, Bestzeiten, Trend je Art (Effizienz, Pace), Verteilung locker und hart. Drei Varianten zur Wahl.
 
 ## Stand (18.12. abends)
-- Scheibe 1 fertig und getestet. Scheibe 2: Swift (`ios/App/Karte.swift`, Nachrichten `karte`, `karteVoll` in `TrackApp.swift`) und Gegenstelle in der Seite (`karteHTML`, `karteAntwort`, `karteVoll`) geschrieben; am Mac bauen. Scheibe 4: Seite des Laufs gebaut (`laufSeiteHTML`, im Blatt `#ansheet` über `lEb`), drei Anordnungen über `lStil` (A Karte in der Karte, B randlos, C Zahlen zuerst); Tafel gezeigt, seine Wahl steht aus, danach `lStil` und die anderen Zweige entfernen.
+- Scheibe 1 fertig und getestet. Scheibe 2: Swift (`ios/App/Karte.swift`, Nachrichten `karte`, `karteVoll` in `TrackApp.swift`) und Gegenstelle in der Seite (`karteHTML`, `karteAntwort`, `karteVoll`) geschrieben; am Mac bauen. Scheibe 4: Seite des Laufs gebaut (`laufSeiteHTML`, im Blatt `#ansheet` über `lEb`). Sein Wort 18.12. abends: „Cardio soll so aussehen wie in der Fitness-App mit Apple Maps“: jetzt im Stil eines Trainings in Apples Fitness (Kopf mit Symbol, Uhrzeit, Ort; Trainingsdetails als Raster mit festen Farben je Wert; Abschnitte als Tabelle; Herzfrequenz, Zonen, Pace, Höhe; Strecke rot langsam bis grün schnell). Varianten über `lStil`: A Karte unten wie Fitness, B Karte oben, C wie B in Track.-Schrift ohne Farben. Seine Wahl steht aus, danach `lStil` und die anderen Zweige entfernen. Die Farben je Wert (`.fx`) sind eine Ausnahme von `DESIGN.md` (Farbe nur mit Bedeutung): bei Wahl A oder B dort als neue Art eintragen.
+- Neu in den Daten (iPhone-App 4.2): `t0`, `t1` Beginn und Ende, `ka` aktive kcal, `ort` Ort des Starts.
 - Nächstes: Scheibe 3 (Umschalter mit fünf Arten statt zwei, „Nächster Lauf“; braucht Varianten) und Scheibe 5 (Statistik).
 
 ## Offen
