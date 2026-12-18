@@ -164,8 +164,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 .add{border-radius:50%;border:0;background:var(--surface);color:var(--accent);display:grid;place-items:center;box-shadow:var(--rand)}
 .add[hidden]{display:none}
 #gear{margin-left:auto}
-#kalknopf{margin-left:auto}
-#kalknopf:not([hidden])+#gear{margin-left:8px}   /* Kalender auf Heute (18.12. abends): die Wochenleiste ist weg, der Kalender bleibt über das Zeichen neben dem Zahnrad */
+#kalknopf{margin-left:16px}   /* Kalender auf Heute (18.12. abends): die Wochenleiste ist weg, der Kalender bleibt über das Zeichen rechts neben dem Zahnrad (im Aufbau nach dem Zahnrad: .add ist weiter zuerst das Zahnrad) */
 
 .hero{display:flex;flex-direction:column}
 .date{margin:0;color:var(--muted);font-weight:500}
@@ -2094,6 +2093,19 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .hk-c>.hk.gross{grid-column:1/-1;min-height:0;padding:12px 16px}
 .hk.gross .hk-v{font-size:var(--t-gross)}
 .hk:active{opacity:var(--gedrueckt)}
+/* Gesundheit: Werte als Liste (18.12. abends): Zeile mit Name, Zahl, Stand gegen den eigenen Bereich und den letzten 30 Nächten */
+.er-satz{margin:-4px 4px 12px}
+.gw-liste{padding:0 16px}
+.gw{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;width:100%;min-height:72px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink)}
+.gw:first-child{border-top:0}
+.gw-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gw-n{font-size:var(--t-klein);color:var(--muted)}
+.gw b{font-family:var(--mono);font-size:var(--t-mittel);font-weight:400;white-space:nowrap}
+.gw b small{font-family:var(--body);font-size:var(--t-klein);color:var(--muted);margin-left:4px}
+.gw-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
+.gw-s.gw-gut,.gw-s.gw-er2{color:var(--good)} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{color:var(--accent)}
+.gw .hk-sp{width:112px;height:40px}
+button.gw:active{opacity:var(--gedrueckt)}
 </style>
 <script>
 /* Ränder für Notch und Home-Balken (v197): Die iPhone-App liefert sie erst, nachdem die Seite geladen ist; bis dahin lag alles 47 px zu hoch und die Karten auf Heute schrumpften sichtbar.
@@ -2111,8 +2123,8 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <div class="app">
   <header class="top">
     <span class="mark"><span id="mark">Track</span><span class="dot">.</span></span>
-    <button class="add" id="kalknopf" type="button" aria-label="Kalender" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="3"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></button>
     <button class="add" id="gear" type="button" aria-label="Einstellungen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7.42 3.92 L8.59 3.35 L8.69 1.70 L11.31 1.70 L11.41 3.35 L12.47 3.88 L13.70 4.30 L14.94 3.20 L16.80 5.06 L15.70 6.30 L16.08 7.42 L16.65 8.59 L18.30 8.69 L18.30 11.31 L16.65 11.41 L16.12 12.47 L15.70 13.70 L16.80 14.94 L14.94 16.80 L13.70 15.70 L12.58 16.08 L11.41 16.65 L11.31 18.30 L8.69 18.30 L8.59 16.65 L7.53 16.12 L6.30 15.70 L5.06 16.80 L3.20 14.94 L4.30 13.70 L3.92 12.58 L3.35 11.41 L1.70 11.31 L1.70 8.69 L3.35 8.59 L3.88 7.53 L4.30 6.30 L3.20 5.06 L5.06 3.20 L6.30 4.30Z"/><circle cx="10" cy="10" r="2.6"/></svg></button>
+    <button class="add" id="kalknopf" type="button" aria-label="Kalender" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="3"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg></button>
   </header>
 
   <div id="v-heute" class="view" hidden></div>
@@ -11197,7 +11209,7 @@ $('#v-heute').addEventListener('click', e => {
   const a = t.dataset.h, v = t.dataset.v;
   if (a === 'mode') { hMode = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'recap') { try { localStorage.setItem('takt.recap', v); } catch (err) {} hMode = 'month'; hMonth = v; $('#scroll').scrollTop = 0; renderHome(); }
-  else if (a === 'erh') { gSub = 'nacht'; nTag = todayKey(); show('gewicht', true); }
+  else if (a === 'erh') { gSub = t.dataset.v === 'schlaf' ? 'nacht' : 'erholung'; nTag = todayKey(); show('gewicht', true); }   // Kacheln Erholung und Schlaf auf Heute (18.12.)
   else if (a === 'zuwoche') {
     rSub = 'woche'; wpSicht = ''; show('routinen', true);
     const ziel = $('#n-main [data-wp="auf"][data-id="' + CSS.escape(t.dataset.id) + '"]');
@@ -11881,7 +11893,7 @@ const LAY = ['heute', 'nacht', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit',
 const LAY_V = ['heute', 'gewicht', 'haushalt', 'training', 'routinen'];
 function laySeite(v) {
   if (v === 'heute') return hMode === 'day' ? 'heute' : null;
-  if (v === 'gewicht') return gSub === 'nacht' ? 'nacht' : gSub === 'alter' ? null : 'gewicht';
+  if (v === 'gewicht') return gSub === 'erholung' ? 'nacht' : gSub === 'nacht' ? 'schlaf' : gSub === 'alter' ? null : 'gewicht';   // 18.12.: die Kacheln der Nacht stehen jetzt bei der Erholung und behalten ihre Anordnung (Schlüssel nacht)
   if (v === 'haushalt') return 'finanzen';
   if (v === 'training') return tSub === 'fort' ? null : tSub === 'kraft' ? 'gym' : 'cardio';   // Fortschritt (v271) ohne eigene Anordnung
   if (v === 'routinen') return rSub === 'work' ? 'arbeit' : rSub === 'uni' ? 'uni' : null;
@@ -12229,7 +12241,26 @@ function nHero(x) {
   return '<section class="hero w-hero n-hero" data-g="schlaf"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + (ph && x.pw >= 1 ? ' · ' + Math.round(x.pw) + ' min wach' : '') + '</p></section>';
 }
 const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
-function nachtHTML() {
+/* ---------- Gesundheit: Werte als Liste (18.12. abends, PLAN-GESUNDHEIT.md, Scheiben 2 und 3; Bevel als Vorbild, in unserem Stil) ----------
+   Je Schlaf-Wert eine Zeile: Name, Zahl, wie sonst / mehr / weniger (Farbe nach der guten Richtung), rechts die letzten 30 Nächte mit dem eigenen Bereich als leiser Fläche;
+   ein Tipp öffnet „Schlaf im Einzelnen“ bei diesem Wert. Die Werte der Erholung (HRV, Ruhepuls, Atmung, SpO2, Temperatur) bleiben die Kacheln mit Bereich (nKachel, wie Bevels „Gesundheitsmonitor“). */
+function gwZeile(el, attr, n, z, u, st, stc, pts, band, farbe) {
+  return '<' + el + (el === 'button' ? ' type="button"' : '') + ' class="gw"' + attr + ' aria-label="' + esc(n + ' ' + z + ' ' + u + (st ? ', ' + st : '')) + '"><span class="gw-l"><span class="gw-n">' + n + '</span><b>' + z + '<small>' + u + '</small></b>' +
+    (st ? '<span class="gw-s ' + stc + '">' + st + '</span>' : '') + '</span>' + hSpark(pts, band, farbe) + '</' + el + '>';
+}
+const SL_ZEILEN = ['dauer', 'bett', 'auf', 'pt', 'pr', 'wz', 'eff', 'rhy'];
+function slWerteHTML(tag) {
+  const l = nNaechte().filter(d => d <= tag), z = [];
+  SL_ZEILEN.forEach(k => { const m = slmVon(k), v = slW(k, tag); if (!m || v == null) return;
+    const alle = l.map(d => [d, slW(k, d)]).filter(q => q[1] != null), b = hBand(alle, tag, m.uhr || k === 'dauer' ? 20 : 0), ps = alle.slice(-30).map((q, i) => [i, q[1]]), f = slFmt(m, v);
+    let st = b ? 'wie sonst' : '', c = '';
+    if (b && (v > b[1] || v < b[0])) { const hoch = v > b[1]; st = m.uhr ? (hoch ? 'später als sonst' : 'früher als sonst') : hoch ? 'mehr als sonst' : 'weniger als sonst'; c = m.g ? ((hoch ? 1 : -1) * m.g > 0 ? 'gw-gut' : 'gw-aus') : ''; }
+    z.push(gwZeile('button', ' data-g="slm" data-v="' + k + '"', m.n, f[0], f[1], st, c, ps, b, m.ph != null ? 'var(--ph' + m.ph + ')' : 'var(--c-weight)')); });
+  return z.length ? secHTML('Werte der Nacht') + '<div class="card gw-liste">' + z.join('') + '</div>' : '';
+}
+
+/* teil (18.12. abends): 'erholung' = Erholung mit Satz und den Werten der Nacht; sonst Schlaf mit Dauer, Phasen und den Schlaf-Werten. Beide mit derselben Wahl der Nacht (nTag) */
+function nachtHTML(teil) {
   const l = nNaechte();
   if (!l.length) return emptyHTML('gewicht', 'Noch keine Nacht', 'Mit der iPhone-App ab 3.8 kommen HRV, SpO2, Ruhepuls, Temperatur und Atemfrequenz jeder Nacht aus Health. Trag dazu die Apple Watch im Schlaf.', '');
   /* Health liefert nach dem Öffnen nach. Rückblicke und offene Details bleiben bei ihrer Nacht. */
@@ -12238,8 +12269,7 @@ function nachtHTML() {
   const x = T.kp[nTag], i = l.indexOf(nTag);
   return navHTML(nTitel(nTag), i < l.length - 1, 'Eine Nacht').replace(/data-m="/g, 'data-g="').replace('data-g="prev"', 'data-g="prev"' + (i > 0 ? '' : ' disabled')) +
     /* v245, seine Wahl B 9.12.: oben der Schlaf (Zahl, dann Phasen), darunter die Werte der Nacht, die Whoop-Zeile zuletzt; ohne Hinweistext */
-    erKarte(nTag) + nHero(x) + phasenHTML(nTag) +
-    '<div class="nws">' + NW.map(w => nKachel(w, nTag)).join('') + '</div>';
+    (teil === 'erholung' ? (erKarte(nTag) ? erKarte(nTag) + '<p class="note er-satz">' + esc(erWarum(erTag(nTag))) + '</p>' : '') + '<div class="nws">' + NW.map(w => nKachel(w, nTag)).join('') + '</div>' : nHero(x) + phasenHTML(nTag) + slWerteHTML(nTag));
 }
 /* Schlafphasen (v242, sein Wort 9.12.: „Schlaf-Teil, der genau anzeigt, wann tief, wann welche Phase, im Whoop-Look, aber in meinem App-Look, auf der Seite“):
    Karte unter den Kacheln. Oben der Verlauf der Nacht in vier Reihen (Wach, REM, Kern, Tief; Namen wie in Apple Health), je Stück ein Balken in der Farbe der Phase,
@@ -12289,7 +12319,7 @@ function nRuhe(hr, a, b) {
   const r = s.length >= NQ_MIN ? Math.round(s[Math.ceil(s.length / 10) - 1] * 10) / 10 : null;   // length / 10 statt 0.1 * length: 0.1 * 30 ist als Kommazahl knapp über 3
   return r != null && r >= 25 && r <= 150 ? r : null;   // dieselben Grenzen wie normT, sonst stünde der Wert nur bis zum nächsten Laden da
 }
-const nqZeig = () => { if (gSub === 'nacht' && !$('#v-gewicht').hidden) renderWeight(); if (ngdlg.open) paintNacht(); };   // nur die Seite der Nacht zeigt Ruhepuls und Erholung (Heute seit v271 nicht mehr)
+const nqZeig = () => { if ((gSub === 'nacht' || gSub === 'erholung') && !$('#v-gewicht').hidden) renderWeight(); if (ngdlg.open) paintNacht(); };   // nur die Seite der Nacht zeigt Ruhepuls und Erholung (Heute seit v271 nicht mehr)
 /* Die Antwort der iPhone-App trägt die Pulsmessungen einer Nacht: Ruhewert rechnen und speichern. veraltet: Die Nacht hat sich geändert, während die Antwort unterwegs war;
    der Wert gilt dann der alten Spanne und bleibt als alt markiert (nqx), bis die neue Antwort da ist. Ohne Pulsmessungen in der Antwort (iPhone gesperrt) bleibt alles, wie es ist. */
 function nqAntwort(tag, hr, veraltet) {
@@ -12483,7 +12513,7 @@ function nachtKurve1(o) {   // meldet die Art der Antwort (siehe nachtKurve)
   if (o.tag !== nTag) return art;
   if (ngdlg.open) paintNacht();
   if (sldlg.open) paintSchlaf();
-  if (gSub === 'nacht' && !$('#v-gewicht').hidden) renderWeight();
+  if ((gSub === 'nacht' || gSub === 'erholung') && !$('#v-gewicht').hidden) renderWeight();
   return art;
 }
 $('#ng-close').addEventListener('click', () => closeDlg(ngdlg));
@@ -12495,6 +12525,7 @@ $('#v-gewicht').addEventListener('click', e => {
   else if (a === 'prev' && i > 0) { nTag = l[i - 1]; renderWeight(); }
   else if (a === 'next' && i >= 0 && i < l.length - 1) { nTag = l[i + 1]; renderWeight(); }
   else if (a === 'kurve') { haptik('wahl'); openNacht(b.dataset.v); }
+  else if (a === 'slm') { haptik('wahl'); openSchlaf(); slGeh('m:' + b.dataset.v); }   // Zeile eines Schlaf-Werts: „Schlaf im Einzelnen“ bei diesem Wert
   else if (a === 'alteil') { haptik('wahl'); openAlter(b.dataset.v); }
   else if (a === 'alwie') { haptik('wahl'); openAlter(''); }
   else if (a === 'algeb') openE();
@@ -12877,10 +12908,10 @@ function erKarte(tag) {
 /* ---------- Gesundheit: Seite (Nacht, Gewicht, Alter) ---------- */
 function renderWeight() {
   const el = $('#v-gewicht'), da = nNaechte().length > 0, subs = da || HUELLE;
-  if (!gSub) gSub = da ? 'nacht' : 'gewicht';
+  if (!gSub) gSub = da ? 'erholung' : 'gewicht';
   if (!subs) gSub = 'gewicht';
-  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs" role="group" aria-label="Gesundheit">' + [['alter', 'Alter'], ['nacht', 'Schlaf'], ['gewicht', 'Gewicht']].map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
-  if (gSub === 'nacht') { el.innerHTML = kopf + nachtHTML(); if (nTag) nHolen(nTag); return; }
+  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs" role="group" aria-label="Gesundheit">' + [['alter', 'Alter'], ['erholung', 'Erholung'], ['nacht', 'Schlaf'], ['gewicht', 'Gewicht']].map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
+  if (gSub === 'nacht' || gSub === 'erholung') { el.innerHTML = kopf + nachtHTML(gSub); if (nTag) nHolen(nTag); return; }
   if (gSub === 'alter') { el.innerHTML = kopf + alHTML(); alLos(); return; }
   gewichtRender();
   if (kopf) el.insertAdjacentHTML('afterbegin', kopf);

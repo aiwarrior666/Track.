@@ -72,7 +72,7 @@ lauf(async () => {
     await zu(page);
 
     /* 6. Blatt eines Werts der Nacht, „Letzte 30 Tage“: Der Punkt der letzten Nacht liegt in der Karte (vorher mitten auf ihrem Rand) */
-    await page.click('#v-gewicht .nw[data-v="nv"]'); await kurz(page);
+    { const s = await page.$('#v-gewicht [data-g="sub"][data-v="erholung"]'); if (s) await s.click(); await kurz(page); } await page.click('#v-gewicht .nw[data-v="nv"]'); await kurz(page);
     const pk = await page.evaluate(() => { const s = [...document.querySelectorAll('#ng-body svg.nk')].pop(), c = s.querySelector('.nk-p'), k = s.closest('.card').getBoundingClientRect(), r = c.getBoundingClientRect(); return Math.round((k.right - r.right) * 10) / 10; });
     p.ok('Nacht, letzte 30 Tage: Punkt der letzten Nacht in der Karte' + B, pk >= 2, String(pk));
     /* 6b. v300 (sein Bild 15.12.): Der Hinweis „Dein Bereich …“ steht mit Abstand unter dem Kasten der Kurve (vorher 0 px); Gegenfall: Die Überschrift darüber behält ihren Abstand */
@@ -84,9 +84,10 @@ lauf(async () => {
     p.ok('Nacht, Kurve lädt: Hinweis mit Abstand über den Kacheln' + B, kl >= 8, String(kl));
     await zu(page);
     /* 6c. v300 (sein Wort 15.12.): Die Erholung steht auf der Schlaf-Seite wieder im eigenen Kasten (v281 bis v299 ohne), mit Abstand zur großen Zahl darunter */
-    const ek = await page.evaluate(() => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .n-hero'); if (!e || !h) return null; const c = getComputedStyle(e);
-      return [c.boxShadow !== 'none' && !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor), parseFloat(c.paddingLeft) >= 14, Math.round(h.getBoundingClientRect().top - e.getBoundingClientRect().bottom) >= 12]; });
-    p.ok('Schlaf: Erholung im eigenen Kasten mit Abstand nach unten' + B, !!ek && ek.every(Boolean), JSON.stringify(ek));
+    /* seit 18.12. auf der eigenen Seite „Erholung“: Kasten mit Abstand zum Satz darunter */
+    const ek = await page.evaluate(() => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .er-satz'); if (!e || !h) return null; const c = getComputedStyle(e);
+      return [c.boxShadow !== 'none' && !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor), parseFloat(c.paddingLeft) >= 14, Math.round(h.getBoundingClientRect().top - e.getBoundingClientRect().bottom) >= 8]; });
+    p.ok('Erholung im eigenen Kasten mit Abstand nach unten' + B, !!ek && ek.every(Boolean), JSON.stringify(ek));
     /* 6d. v300: Gym, die Zeile „Zuletzt …“ steht mit Abstand unter dem Startknopf (vorher 6 px) */
     await bereich(page, 'training'); await kurz(page);
     const sub = await page.evaluate(() => (document.querySelector('#v-training .subtabs [aria-pressed="true"]') || {}).dataset.v);
@@ -115,7 +116,9 @@ lauf(async () => {
 
     /* 9. „Seite anpassen“: Das „–“ liegt unter Kopf und Leiste; gescrollt (kleiner Titel in der Mitte) und bei 320 px steht der Titel nicht unter der Leiste „Seite anpassen“ */
     await bereich(page, 'gewicht'); await kurz(page);
-    const b = await page.evaluate(() => { const e = [...document.querySelectorAll('#v-gewicht > *')].filter(x => x.getClientRects().length && x.getBoundingClientRect().top > 160)[0].getBoundingClientRect(); return [e.left + 30, e.top + 12]; });
+    { const s = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (s) { await s.click(); await kurz(page); } }   // seit 18.12. ist die Seite Schlaf die lange (Erholung passt ohne Scrollen)
+    await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 0; }); await kurz(page);
+    const b = await page.evaluate(() => { const e = [...document.querySelectorAll('#v-gewicht > *')].map(x => x.classList.contains('wrap') ? x.firstElementChild : x).filter(x => x && x.getClientRects().length && x.getBoundingClientRect().top > 160)[0].getBoundingClientRect(); return [e.left + 30, e.top + 12]; });   // .blk.wrap ist display: contents
     await page.mouse.move(b[0], b[1]); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up(); await kurz(page);
     await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 200; }); await kurz(page);
     const an = await page.evaluate(() => { const x = document.querySelector('.bb-x'), z = e => +getComputedStyle(e).zIndex; const m = document.querySelector('.top .mark');

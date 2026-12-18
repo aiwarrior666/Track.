@@ -437,7 +437,7 @@ lauf(async () => {
   P.ok('Gewicht: Zielzeile ohne Symbol und ohne Balken', await gwi.page.evaluate(() => { const r = document.querySelector('#v-gewicht .a-liste [data-w="goal"]'); return !!r && !r.querySelector('.glyph') && !r.querySelector('.fill'); }));
   // Heute (18.12., PLAN-GESUNDHEIT.md): Kacheln Erholung, Schlaf, Gewicht, Training, nur mit Inhalt. Nur Gewicht eingetragen → nur die Kachel Gewicht, kein „Tippe, um …“
   await bereich(gwi.page, 'heute');
-  const ov = await gwi.page.$$eval('#v-heute .hk', l => l.map(b => b.className.replace('hk hk-', '')).join());
+  const ov = await gwi.page.$$eval('#v-heute .hk', l => l.map(b => [...b.classList].find(c => c !== 'hk' && c.startsWith('hk-')).slice(3)).join());
   P.ok('Heute: Übersicht zeigt nur Kacheln mit Inhalt (hier Gewicht)', ov === 'gewicht' && !(await text(gwi.page, '#v-heute')).includes('Tippe, um'), ov);
   fehler.push(...gwi.fehler); await gwi.browser.close();
   const le = await oeffnen(); await bereich(le.page, 'heute');

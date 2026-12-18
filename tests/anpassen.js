@@ -108,7 +108,7 @@ lauf(async () => {
     await bereich(page, 'gewicht');
     const nw = () => page.$$eval('#v-gewicht .nws > .nw', l => l.map(b => b.dataset.blk + (b.hidden ? '(weg)' : '')));
     gleich('Zeilen als Blöcke (v298: die Kachel Ruhepuls zeigt nq und behält den Schlüssel nw-nh)', [await nw(), await page.$eval('#v-gewicht .nw[data-blk="nw-nh"]', b => b.dataset.v + ' ' + b.querySelector('b').textContent)], [['nw-nv', 'nw-no', 'nw-nh', 'nw-nt', 'nw-nr'], 'nq 49/min']);
-    await drueck(page, '#v-gewicht .n-hero', 650, 0);
+    await drueck(page, '#v-gewicht .nw[data-v="nv"]', 650, 0);   // seit 18.12. stehen die Kacheln auf der Seite Erholung, ohne die große Schlafzahl
     await page.click('#v-gewicht .nw[data-v="no"] .bb-x'); await page.waitForTimeout(400);
     await page.click('#bb-fertig');
     gleich('SpO₂ ausgeblendet, gespeichert unter nacht', [await nw(), (await gespeichert(page)).E.lay.nacht.h], [['nw-nv', 'nw-no(weg)', 'nw-nh', 'nw-nt', 'nw-nr'], ['nw-no']]);
