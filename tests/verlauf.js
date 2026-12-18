@@ -51,6 +51,16 @@ lauf(async () => {
     await auf('Alt');
     const fa = await folge();
     P.ok('Verlauf nur im Vorjahr: zwei Karten, beide mit „2025“ im Tag' + B, fa.length === 2 && fa.every(t => /2025$/.test(t)), fa.join(' | '));
+    /* Kraft und Tempo unter der Kurve (18.12., seine Wahl C aus Tafel 23). Von Hand: Bank 60 kg, Einheitswert = Schnitt der e1RM beider Sätze (Epley 60 × (1 + Wdh/30)):
+       8 → 76, 9 → 78, 10 → 80; je Einheit (76 + 76)/2 = 76, (78 + 76)/2 = 77, (80 + 76)/2 = 78 im Wechsel, gestern 76.
+       Kraft: Schnitt der letzten 30 Tage (vor 1, 8, 15, 22, 29 Tagen: 76, 77, 78, 76, 77 → 76,8) gegen die erste Einheit (vor 239 Tagen, i = 34 → 77) → −0,26 % → „−0,3 %“, wie rechts in der Liste.
+       Tempo: Gerade durch sechs Wochen (vor 1 … 36 Tagen: 76, 77, 78, 76, 77, 78), Abstände zum Mittel 17,5 … −17,5 und −1, 0, 1, −1, 0, 1: Σxy = −28, Σxx = 857,5
+       → −0,03265 pro Tag × 30 / 77 = −1,27 % → „−1,3 %“. Kurz: drei gleiche Einheiten über 14 Tage → beides 0,0 %, ohne Farbe. Alt (nur 2025): keine Zeile. */
+    await auf('Bank'); const ktB = await p.evaluate(() => { const e = document.querySelector('#x-stats .ex-kt'), c = document.querySelector('#x-stats .chart'); return e ? { t: e.textContent, f: [...e.querySelectorAll('span')].map(x => x.className).join(), unter: !!c && !!(c.compareDocumentPosition(e) & 4) } : null; });
+    P.ok('Bank: „Kraft −0,3 % · Tempo −1,3 % im Monat“ unter der Kurve, beide rot' + B, ktB && ktB.t === 'Kraft −0,3 % · Tempo −1,3 % im Monat' && ktB.f === 'down,down' && ktB.unter, JSON.stringify(ktB));
+    await auf('Kurz'); const ktK = await p.evaluate(() => { const e = document.querySelector('#x-stats .ex-kt'); return e ? e.textContent + '|' + e.querySelectorAll('span').length : null; });
+    P.ok('Kurz: „Kraft 0,0 % · Tempo 0,0 % im Monat“ ohne Farbe' + B, ktK === 'Kraft 0,0 % · Tempo 0,0 % im Monat|0', ktK);
+    await auf('Alt'); P.ok('Gegenfall Alt (nur 2025): keine Zeile' + B, !(await p.$('#x-stats .ex-kt')));
     P.ok('gespeichert wird beim Ansehen nichts' + B, JSON.stringify(await gespeichert(p)) === s0);
     P.ok('keine Seitenfehler' + B, !o.fehler.length, o.fehler.join());
     await o.browser.close();

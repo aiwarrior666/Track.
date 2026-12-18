@@ -7300,6 +7300,14 @@ function exFigsHTML(full) {
   return '<div class="figs">' + (i.wt ? (i.top ? fig(kgn(i.top), 'kg', full[0].kb ? 'Zusatzgewicht' : 'Höchstgewicht') : fig(String(i.reps), 'Wdh', 'Bestwert')) + fig(rmText(rmMax(full)), 'kg', rmL() + ' max') : fig(String(i.best), 'Wdh', 'Bestwert')) +
     fig(String(full.length), '', full.length === 1 ? 'Einheit' : 'Einheiten') + '</div>';
 }
+/* Kraft und Tempo der Übung (18.12., seine Wahl C aus Tafel 23): eine leise Zeile unter der Kurve. Kraft = Stand der letzten 30 Tage gegen die erste Einheit (exKraft, wie rechts in der
+   Liste der Übungen), Tempo = wie schnell gerade, in Prozent pro Monat (exTempo). Seit dem Verlauf als eine Liste (17.12.) gab es beides je Übung nirgends mehr. Fehlt ein Wert, steht nur der andere. */
+function exKtHTML(full) {
+  if (!full.length) return '';
+  const k = kraftD(exKraft(full, todayKey())), t = tempoD(exTempo(full)), sp = v => v.c ? '<span class="' + v.c + '">' + v.t + '</span>' : v.t;
+  if (!k && !t) return '';
+  return '<p class="note ex-kt">' + (k ? 'Kraft ' + sp(k) : '') + (k && t ? ' · ' : '') + (t ? 'Tempo ' + sp(t) + ' im Monat' : '') + '</p>';
+}
 function exChartHTML(full, all) {
   if (!full.length) return '';
   const i = exInfo(full), nd = i.same.filter(q => !q.dl), pts = (all ? nd : nd.slice(-12)).map(q => ({ d: q.d, x: Math.round(parseKey(q.d) / 864e5), v: i.wt ? rmF(q.s.v) : q.s.v }));   // x: nach Datum (v202), Pausen sieht man
@@ -7353,7 +7361,7 @@ function paintX() {
   const k = xKat || exKat(xId), full = xKat ? [] : kHist(xId), anl = !!k && (xTab === 'a' || !full.length);
   const seg = k && full.length ? '<div class="seg2 x-tab" role="group" aria-label="Ansicht"><button type="button" data-x="tab" data-v="v" aria-pressed="' + !anl + '">Verlauf</button><button type="button" data-x="tab" data-v="a" aria-pressed="' + anl + '">Anleitung</button></div>' : '';
   if (anl) { $('#x-stats').innerHTML = seg; $('#x-kat').innerHTML = anlHTML(k); $('#x-recap').innerHTML = ''; return; }
-  $('#x-stats').innerHTML = seg + exFigsHTML(full) + exChartHTML(full, xAll) + (xView ? '' : stillZeile(xId));   // P5: Stillstand nur beim Ansehen aus dem Gym, nicht aus dem laufenden Training
+  $('#x-stats').innerHTML = seg + exFigsHTML(full) + exChartHTML(full, xAll) + exKtHTML(full) + (xView ? '' : stillZeile(xId));   // P5: Stillstand nur beim Ansehen aus dem Gym, nicht aus dem laufenden Training
   $('#x-kat').innerHTML = !full.length ? '<p class="note">Noch keine Einheit.</p>' : '';
   $('#x-recap').innerHTML = full.length ? exRecapHTML(full) : '';
 }
