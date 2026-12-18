@@ -2106,6 +2106,10 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .gw-s.gw-gut,.gw-s.gw-er2{color:var(--good)} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{color:var(--accent)}
 .gw .hk-sp{width:112px;height:40px}
 button.gw:active{opacity:var(--gedrueckt)}
+/* Cardio: Art als Menü, daneben „Nächster Lauf“ (18.12.) */
+.c-art-z{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}
+.c-next{display:flex;align-items:center;gap:8px}
+.c-next small{font-size:var(--t-neben);color:var(--muted)}
 </style>
 <script>
 /* Ränder für Notch und Home-Balken (v197): Die iPhone-App liefert sie erst, nachdem die Seite geladen ist; bis dahin lag alles 47 px zu hoch und die Karten auf Heute schrumpften sichtbar.
@@ -4025,9 +4029,12 @@ let tMode = 'month', tYM = '', tYear = 0, tNow = '';   // tNow (P10): der laufen
 /* Arten der Läufe (v159, sein Wunsch 29.11.: „Option bei Cardio: Intervalle bzw. Schwellenlauf und Zone 2, damit Tracking mehr Sinn macht, immer nur jeweils damit vergleichen, eigene Seite dafür“).
    Am Lauf a: 'z2' oder 'is'; ohne a fragt die App (artFrage). Gewählte Seite E.cArt (fehlt = Zone 2). Der Messwert im Graphen gilt je Art: Zone 2 E.cMet (fehlt = Effizienz),
    Intervall/Schwelle E.cMetI (fehlt = Pace: bei harten Läufen zählt das Tempo, die Effizienz sinkt dort von selbst). */
-const LART = [['z2', 'Zone 2'], ['is', 'Intervall/Schwelle']];
-const LART_K = ['z2', 'll', 'tp', 'is', 'wk'];   // Cardio neu (18.12.): alle Arten, die ein Lauf tragen darf (PLAN-CARDIO.md)
-const tArt = () => E.cArt === 'is' ? 'is' : 'z2';
+/* Fünf Arten (Cardio neu, Scheibe 3, PLAN-CARDIO.md; sein Wort 18.12.: „Intervalle und Zone 2 und dann, was Sinn macht … alles, was es in Strava gibt“); bis dahin Zone 2 und Intervall/Schwelle.
+   Alte Läufe mit is bleiben Intervall. Locker zählen Zone 2 und Langer Lauf, hart Tempo, Intervall und Wettkampf (Wochen, 80/20). */
+const LART = [['z2', 'Zone 2'], ['ll', 'Langer Lauf'], ['tp', 'Tempo'], ['is', 'Intervall'], ['wk', 'Wettkampf']];
+const LART_K = LART.map(q => q[0]), LART_HART = ['tp', 'is', 'wk'];
+const tArt = () => LART_K.indexOf(E.cArt) > 0 ? E.cArt : 'z2';
+const cArtSetz = v => setE({ cArt: LART_K.indexOf(v) > 0 ? v : null });   // Seite in Cardio, fehlt = Zone 2
 const tMetricN = () => tArt() === 'is' ? E.cMetI || 'pace' : E.cMet || 'eff';   // seit v154 gemerkt (E.cMet)
 let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} }, wp: {} };   // Planer: Notizen, Arbeit, Uni, Pflichten (bis v260), Wochenplan (v261); Aufbau siehe normN()
 let K = { ex: {}, log: {}, plans: {}, meta: {}, live: null };               // Kraft: Übungen { id: { n } } und Sätze { Datum: { id: [[kg, Wdh], ...] } }
@@ -4101,7 +4108,8 @@ function normE(o) {
     if (['pace', 'z2', 'dr', 'sf', 'sl', 'bk', 'vo', 'pw'].indexOf(o.cMet) >= 0) out.cMet = o.cMet;
     if (['eff', 'pace', 'iv', 'sf', 'sl', 'bk', 'vo', 'pw'].indexOf(o.cMetI) >= 0) out.cMetI = o.cMetI;
     if (Number.isInteger(o.cMax) && o.cMax >= 120 && o.cMax <= 230) out.cMax = o.cMax;   // Maximalpuls für die Zonen (v229, fehlt = gemessen)
-    if (o.cArt === 'is') out.cArt = 'is';   // Seite in Cardio (v159, fehlt = Zone 2)
+    if (LART_K.indexOf(o.cArt) > 0) out.cArt = o.cArt;   // Seite in Cardio (v159, fehlt = Zone 2; seit 18.12. fünf Arten)
+    if (LART_K.indexOf(o.lNext) >= 0) out.lNext = o.lNext;   // „Nächster Lauf“ (18.12.): Art, die der nächste Lauf von der Uhr bekommt
     /* v160, iPhone-App ab 2.0: la 0 = Training nicht auf dem Sperrbildschirm, hgw 0 = Gewicht nicht mit Apple Health abgleichen */
     if (o.la === 0) out.la = 0;
     if (o.wg === 'g') out.wg = 'g';   // Grund der Widgets (v266, iPhone-App ab 4.0, sein Wort „ganz schwarz wie der Hintergrund“): g Graphit wie bis 3.9, fehlt = Schwarz mit feiner Linie
@@ -5253,10 +5261,10 @@ function bestForm(alle) {
   alle.forEach(r => { if (r.d < ab) return; if (r.s >= 600) best = Math.max(best, vdot(r.m, r.s)); (r.iv || []).forEach(b => { if (b[1] >= 180) best = Math.max(best, vdot(b[0], b[1])); }); });
   return best >= 20 ? best : 0;
 }
-/* Die letzten acht Wochen (Montag bis Sonntag), die laufende zuletzt: Kilometer locker (Zone 2 und Läufe ohne Art) und hart (Intervall/Schwelle) */
+/* Die letzten acht Wochen (Montag bis Sonntag), die laufende zuletzt: Kilometer locker (Zone 2, Langer Lauf, Läufe ohne Art) und hart (Tempo, Intervall, Wettkampf) */
 function wochen(alle) {
   const now = new Date(), mon = addDays(now, -wd(now)), w = [];
-  for (let i = 7; i >= 0; i--) { const d = addDays(mon, -7 * i), a = keyOf(d), b = keyOf(addDays(d, 6)), q = { d, l: 0, h: 0 }; alle.forEach(r => { if (r.d >= a && r.d <= b) q[r.a === 'is' ? 'h' : 'l'] += r.m / 1000; }); w.push(q); }
+  for (let i = 7; i >= 0; i--) { const d = addDays(mon, -7 * i), a = keyOf(d), b = keyOf(addDays(d, 6)), q = { d, l: 0, h: 0 }; alle.forEach(r => { if (r.d >= a && r.d <= b) q[LART_HART.indexOf(r.a) >= 0 ? 'h' : 'l'] += r.m / 1000; }); w.push(q); }
   return w;
 }
 
@@ -5313,7 +5321,7 @@ const CMET = [
   ['pace', 'Pace', r => r.pace, fmtPace, '/km', [5, 10, 15, 30, 60, 120, 300], 1],
   ['iv', 'Intervalle', r => r.ivK, v => kg(v), 'km/h', [0.2, 0.5, 1, 2, 5], 0, 'is'],
   ['z2', 'In Zone 2', z2Anteil, n0, '%', [5, 10, 20, 50], 0, 'z2'],
-  ['dr', 'Pulsdrift', r => r.dr, fDr, '%', [1, 2, 5, 10, 20], 1, 'z2'],
+  ['dr', 'Pulsdrift', r => r.dr, fDr, '%', [1, 2, 5, 10, 20], 1, ['z2', 'll']],   // seit 18.12. auch beim langen Lauf
   ['sf', 'Schrittfrequenz', r => r.sf, n0, 'pro min', [2, 5, 10, 20]],
   ['sl', 'Schrittlänge', r => r.sl, v => kg(v, 2), 'm', [0.02, 0.05, 0.1, 0.2, 0.5]],
   ['bk', 'Bodenkontakt', r => r.bk, n0, 'ms', [5, 10, 20, 50, 100], 1],
@@ -5650,7 +5658,7 @@ function tMonthHTML(all, curYM, alle) {
      Gibt es nur für den anderen Messwert einen Graphen (Läufe ohne Puls), bleibt die Karte, damit man umschalten kann. */
   /* v229: Mit Details aus Health gibt es mehr Messwerte (CMET); dann steht statt der zwei Knöpfe ein Auswahlmenü mit allen, für die es zwei Läufe gibt.
      Intervall/Schwelle zeigt von selbst die Intervalle, solange er nichts anderes gewählt hat. */
-  const art = tArt(), da = CMET.filter(m => (!m[7] || m[7] === art) && all.filter(r => m[2](r) != null).length >= 2), mehr = da.some(m => m[0] !== 'eff' && m[0] !== 'pace');
+  const art = tArt(), da = CMET.filter(m => (!m[7] || [].concat(m[7]).indexOf(art) >= 0) && all.filter(r => m[2](r) != null).length >= 2), mehr = da.some(m => m[0] !== 'eff' && m[0] !== 'pace');
   let tMetric = tMetricN();
   if (art === 'is' && !E.cMetI && da.some(m => m[0] === 'iv')) tMetric = 'iv';
   if (mehr && !da.some(m => m[0] === tMetric)) tMetric = da[0][0];
@@ -5703,7 +5711,8 @@ function renderTraining() {
     return;
   }
   /* Umschalter der Art unter „Gym | Cardio“; Läufe ohne Art stehen auf keiner Seite, eine Zeile darüber holt die Frage zurück */
-  const artSeg = '<div class="seg2 c-art" role="group" aria-label="Art der Läufe">' + LART.map(q => '<button type="button" data-t="art" data-v="' + q[0] + '" aria-pressed="' + (art === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
+  /* Seit 18.12. fünf Arten: Wahl als Menü (fünf Teile passten nicht in einen Umschalter), daneben „Nächster Lauf“: Die Art, die der nächste Lauf von der Uhr von selbst bekommt (dann keine Frage danach) */
+  const artSeg = '<div class="c-art-z"><span class="c-art-w">' + menuHTML('data-t="art"', art, LART) + '</span><span class="c-next"><small>Nächster Lauf</small>' + menuHTML('data-t="naechst"', E.lNext || '', [['', 'offen']].concat(LART)) + '</span></div>' +
     (ohne ? '<button type="button" class="c-ohne" data-t="frage">' + ohne + (ohne === 1 ? ' Lauf ohne Art' : ' Läufe ohne Art') + ' · zuordnen</button>' : '');
   /* Ohne Plus (v213) braucht jede Ansicht ohne Klappzeile „Läufe“ (keine Läufe dieser Art, Jahr) die Zeile „Lauf eintragen“ selbst */
   const neu = '<ul class="entries">' + actRow('data-t="add"', 'Lauf eintragen', true) + '</ul>';
@@ -5726,7 +5735,8 @@ function tKlick(e) {
   else if (a === 'lfarbe') lFarbe = K_ART.some(q => q[0] === t.dataset.v) ? t.dataset.v : 'tempo';   // Färbung der Strecke auf der Seite des Laufs
   else if (a === 'fzr') fZr = F_ZR.some(q => q[0] === t.dataset.v) ? t.dataset.v : '3m';   // Zeitraum des Fortschritts (18.12.)
   else if (a === 'metric') setE(tArt() === 'is' ? { cMetI: t.dataset.v } : { cMet: t.dataset.v === 'eff' ? null : t.dataset.v });
-  else if (a === 'art') setE({ cArt: t.dataset.v === 'is' ? 'is' : null });
+  else if (a === 'art') cArtSetz(t.dataset.v);
+  else if (a === 'naechst') setE({ lNext: LART_K.indexOf(t.dataset.v) >= 0 ? t.dataset.v : null });
   else if (a === 'frage') { artSpaeter = {}; }
   else if (a === 'cstat') setE({ cStat: t.dataset.v === 'km' ? null : t.dataset.v });
   else if (a === 'kstat') setE({ kStat: t.dataset.v === 'n' ? null : t.dataset.v });
@@ -5789,7 +5799,7 @@ $('#tform').addEventListener('submit', e => {
   /* Nur die Art geändert: Der Lauf bleibt der aus Health (Kennung und Details bleiben). Sonst gilt er als von Hand geändert, und die Details passen nicht mehr. */
   p.runs[tEdit || newId()] = Object.assign({ d, m: v.m, s: v.s, hr }, alt && alt.d === d && alt.m === v.m && alt.s === v.s && alt.hr === hr ? {} : Object.assign({ h: null }, DETAIL0), tArtW ? { a: tArtW } : {});
   tdoc.patch(p);
-  if (tArtW && tArtW !== tArt()) setE({ cArt: tArtW === 'is' ? 'is' : null });   // zur Seite des Laufs, damit er den Vergleich sieht
+  if (tArtW && tArtW !== tArt()) cArtSetz(tArtW);   // zur Seite des Laufs, damit er den Vergleich sieht
   tYM = d.slice(0, 7); tMode = 'month';
   closeT(); renderTraining();
 });
@@ -5825,7 +5835,7 @@ $('#t-ov').addEventListener('click', e => {
   if (t.dataset.ta === 'art' && T.runs[id]) {
     haptik('wahl');
     const p = { runs: {} }; p.runs[id] = { a: t.dataset.v }; tdoc.patch(p);
-    setE({ cArt: t.dataset.v === 'is' ? 'is' : null }); renderTraining();   // zur Seite des Laufs: Dort steht er gleich im Vergleich
+    cArtSetz(t.dataset.v); renderTraining();   // zur Seite des Laufs: Dort steht er gleich im Vergleich
     artZu(ov);
   }
 });
@@ -13014,7 +13024,7 @@ const uhrPuls = list => { const v = list.filter(x => typeof x === 'number' && x 
 /* Woher ein Lauf stammt: '' von Hand, 'k' Kurzbefehl (Kennung k + Minute des Beginns), 'h' Health (Kennung von Apple) */
 const laufQuelle = h => !h ? '' : h.charAt(0) === 'k' ? 'k' : 'h';
 function healthRuns(list) {
-  const p = { runs: {}, hk: {} }, have = tRuns(), tk = todayKey(); let n = 0, besser = false;
+  const p = { runs: {}, hk: {} }, have = tRuns(), tk = todayKey(); let n = 0, besser = false, nachArt = false;
   (Array.isArray(list) ? list : []).forEach(x => {
     const id = String((x && x.id) || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
     if (!id || p.hk[id] || !isFinite(x.t)) return;
@@ -13031,9 +13041,10 @@ function healthRuns(list) {
     /* Steht am selben Tag schon ein Lauf aus einer anderen Quelle (von Hand, oder Health gegen Kurzbefehl) mit fast gleicher Strecke oder fast gleicher Dauer (bis 10 %), ist es derselbe:
        Er kommt nicht doppelt. Zwei Läufe aus derselben Quelle sind zwei Läufe. */
     if (have.some(o => o.d === r.d && laufQuelle(o.h) !== laufQuelle(id) && (Math.abs(o.m - r.m) <= r.m * 0.1 || Math.abs(o.s - r.s) <= r.s * 0.1))) return;
+    if (E.lNext && !r.a && r.d >= keyOf(addDays(parseKey(tk), -1))) { r.a = E.lNext; nachArt = true; }   // „Nächster Lauf“ (18.12.): der erste neue Lauf von heute bekommt die vorher gewählte Art
     p.runs[newId()] = r; have.push(r); n++;
   });
-  if (besser || Object.keys(p.hk).length) { tdoc.patch(p); renderTraining(); renderHome(); }
+  if (besser || Object.keys(p.hk).length) { tdoc.patch(p); if (nachArt) setE({ lNext: null }); renderTraining(); renderHome(); }
   detailsFragen();
   return n;
 }
