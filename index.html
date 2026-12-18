@@ -5603,7 +5603,7 @@ function wochenFoldHTML(alle) {
   const w = wochen(alle), v = w.slice(-4), l = v.reduce((a, q) => a + q.l, 0), h = v.reduce((a, q) => a + q.h, 0), j = w[w.length - 1];
   if (!w.some(q => q.l + q.h > 0)) return '';
   return foldHTML('cardioWochen', 'Wochen', 'Diese Woche ' + kg(j.l + j.h) + ' km', l + h > 0 ? Math.round(l / (l + h) * 100) + ' % locker' : '', '',
-    '<div class="chart">' + wochenSVG(w) + '</div><p class="note">Kräftig: Intervall/Schwelle. Anteil locker über 4 Wochen, Faustregel 80 %.</p>');
+    '<div class="chart">' + wochenSVG(w) + '</div><p class="note">Kräftig: Tempo, Intervall, Wettkampf. Anteil locker über 4 Wochen, Faustregel 80 %.</p>');
 }
 /* Klappzeile „Form“ (v229): Prognose für 5 km, 10 km und Halbmarathon aus der besten Leistung der letzten 8 Wochen, darunter die VO2max der Uhr im Verlauf */
 function formFoldHTML(alle) {
@@ -5613,6 +5613,20 @@ function formFoldHTML(alle) {
     (vd ? '<div class="figs">' + [[5000, '5 km'], [10000, '10 km'], [21097.5, '21,1 km' + INFO('form')]].map(q => fig(fmt(zeitFuer(q[0], vd)), '', q[1])).join('') + '</div>' +
       '<p class="note" id="info-form" hidden>Prognose nach Jack Daniels aus deiner besten Leistung der letzten 8 Wochen (ein Lauf ab 10 Minuten oder eine Belastung ab 3 Minuten). Im Rennen bist du eher schneller: Im Training läufst du nie voll.</p>' : '') +
     (vo.length >= 2 ? '<div class="chart"><p class="note">VO2max laut Apple Watch</p>' + seriesSVG(vo.slice(-40), v => kg(v), [0.5, 1, 2, 5, 10], 'VO2max im Verlauf', 'ml/kg/min') + '</div>' : ''));
+}
+
+/* Bestzeiten (Cardio neu, Scheibe 5, 18.12.): die schnellste Zeit je Strecke über alle Läufe, auch als Teil eines längeren Laufs (be aus den 10-s-Werten der Uhr; ganze Läufe
+   von Hand zählen mit ihrer Strecke, wenn sie die Strecke mindestens haben und nicht über 5 % länger sind). Zeile: Strecke, Zeit, Pace, Tag; ein Tipp öffnet den Lauf. */
+function bestzeiten(alle) {
+  return BE_M.map(m => { let b = null;
+    alle.forEach(r => { const t = r.be && r.be[m] ? r.be[m] : !r.be && r.m >= m && r.m <= m * 1.05 ? r.s / r.m * m : null; if (t && (!b || t < b.t)) b = { t, r }; });
+    return b ? Object.assign(b, { m }) : null; }).filter(Boolean);
+}
+function bestFoldHTML(alle) {
+  const l = bestzeiten(alle); if (!l.length) return '';
+  const k = l.find(q => q.m === 5000) || l[0];
+  return foldHTML('cardioBest', 'Bestzeiten', l.length + (l.length === 1 ? ' Strecke' : ' Strecken'), BE_N[k.m] + ' ' + fmtDauer(Math.round(k.t)), '',
+    '<div class="card a-liste">' + l.map(q => '<button type="button" class="kv kv-go" data-t="lauf" data-id="' + esc(q.r.id) + '"><span>' + BE_N[q.m] + '</span><b>' + fmtDauer(Math.round(q.t)) + ' <small>' + fmtPace(q.t / q.m * 1000) + ' /km · ' + dRow(q.r.d) + '</small>' + CHEV(1) + '</b></button>').join('') + '</div>');
 }
 
 /* Letzter Lauf im Vergleich mit dem Lauf davor: eine Klappzeile unter dem Graphen (v66; als offene Karte schob er den Graphen aus dem ersten Blick).
@@ -5676,7 +5690,7 @@ function tMonthHTML(all, curYM, alle) {
       (r.ivK ? '' : '<span class="r"><b>' + fmtPace(r.pace) + ' /km</b>' + (r.eff != null ? '<small>Effizienz ' + kg(r.eff, 2) + (de ? ' · ' + (de.c ? '<span class="' + de.c + '">' + de.t + '</span>' : de.t) : '') + '</small>' : dp ? '<small class="' + dp.c + '">' + dp.t + '</small>' : '') + '</span></button></li>');
   }).join(''));
   /* Wochen und Form gelten für alle Läufe, nicht nur für die Art dieser Seite; wie „Letzter Lauf“ stehen sie nur im laufenden Monat */
-  return h + (tYM === curYM ? wochenFoldHTML(alle) + formFoldHTML(alle) : '') + '</div>';
+  return h + (tYM === curYM ? wochenFoldHTML(alle) + formFoldHTML(alle) + bestFoldHTML(alle) : '') + '</div>';
 }
 function tYearHTML(all, curYM) {
   const y = String(tYear), list = all.filter(r => r.d.slice(0, 4) === y), g = tAgg(list), per = [];
@@ -13764,7 +13778,7 @@ function svGym() {
     tagesform: E.tf === 1 ? true : undefined,
     kraft_je_kg: (j => j && { was: 'Kraft geteilt durch Körpergewicht, heute gegen einen Monat davor (Stand der 30 Tage, ohne Übungen mit eigenem Körper)', prozent: svR(j.p * 100, 1), kraft_prozent: svR(j.kraft * 100, 1), gewicht_prozent: svR(j.kg * 100, 1), uebungen: j.n })((t => kraftJeKg(t, monatVor(t)))(todayKey())) || null };   // v242
 }
-const ART_LAUF = { z2: 'Zone 2', is: 'Intervall/Schwelle' };
+const ART_LAUF = { z2: 'Zone 2', ll: 'Langer Lauf', tp: 'Tempo', is: 'Intervall', wk: 'Wettkampf' };   // seit 18.12. fünf Arten (bis dahin is = „Intervall/Schwelle“)
 const svLauf = r => [r.d, svKm(r.m), svMin(r.s), fmtPace(r.pace), r.hr || null, ART_LAUF[r.a] || '', r.iv && r.iv.length ? ivText(r.iv) + ' mit ' + kg(ivKmh(r.iv)) + ' km/h' : ''];
 function svLaeufe() {
   return { v: 1, was: 'Läufe von Anfang an, je Lauf eine Zeile', spalten: ['tag', 'km', 'minuten', 'tempo_min_pro_km', 'puls', 'art', 'belastungen'], laeufe: tRuns().map(svLauf) };

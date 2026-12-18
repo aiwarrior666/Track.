@@ -244,6 +244,13 @@ lauf(async () => {
     await hp.evaluate(() => window.TrackHuelle.laeufe([{ id: 'CCCCCCCC-0000-4000-8000-000000000010', t: new Date('2026-12-05T17:00:00').getTime(), m: 16000, s: 5700, hr: 142 }])); await hp.waitForTimeout(100);
     g = await gespeichert(hp); const neu = Object.values(g.T.runs).find(r => r && r.d === '2026-12-05');
     P.ok('Lauf von heute: als Langer Lauf gespeichert, ohne Frage; die Wahl ist wieder offen', neu && neu.a === 'll' && !g.E.lNext, JSON.stringify([neu, g.E.lNext]));
+    /* Scheibe 5: Bestzeiten über alle Läufe. Ohne Werte der Uhr zählt ein ganzer Lauf mit seiner Strecke (5 km in 30:00; 6 km sind über 5 % zu lang für 5 km), sonst nichts */
+    await hp.click('#v-training .c-art-w .pull-k'); await hp.click('#v-training .c-art-w [data-t="art"][data-v="z2"]'); await hp.waitForTimeout(100);
+    P.enthaelt('Bestzeiten: Klappzeile mit 5 km in 30:00', await text(hp, '#v-training [data-fold="cardioBest"]'), ['Bestzeiten', '1 Strecke', '5 km 30:00']);
+    await hp.click('#v-training [data-fold="cardioBest"]'); await hp.waitForTimeout(100);
+    P.enthaelt('… aufgeklappt: Pace und Tag, ein Tipp öffnet den Lauf', await text(hp, '#v-training'), ['5 km 30:00 6:00 /km · Di., 1. Dez.']);
+    await hp.click('#v-training [data-t="lauf"][data-id="a"]'); await hp.waitForTimeout(200);
+    P.ok('… Lauf geöffnet', await hp.evaluate(() => document.querySelector('#ansheet').open));
     P.ok('keine Fehler (Nächster Lauf)', !h.fehler.length, h.fehler.join());
     await h.browser.close();
   }
