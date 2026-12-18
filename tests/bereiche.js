@@ -114,7 +114,7 @@ lauf(async () => {
   const kap = await k.page.evaluate(() => { const r = document.querySelector('.tabs-in').getBoundingClientRect(), l = getComputedStyle(document.querySelector('.tabs-in'), '::before'), t = document.querySelector('.tab').getBoundingClientRect(); return { b: Math.round(r.width), links: Math.round(r.left), rechts: Math.round(innerWidth - r.right), linse: Math.round(parseFloat(l.width)), tab: Math.round(t.width) }; });
   /* Kapsel: 2 × 96 + 10 = 202 px, mittig: (390 − 202) / 2 = 94. Knopf und Linse: (202 − 10 − 2) / 2 = 95 px. */
   /* Seit 18.12. (seine Wahl 1) gibt es keine Linse mehr in der Leiste: der gewählte Bereich ist nur hell und fett */
-  P.ok('zwei Bereiche bei 390 px: Kapsel 202 px breit und mittig (94 px), Knopf 95 px, keine Linse', kap.b === 202 && kap.links === 94 && kap.rechts === 94 && kap.linse == null && kap.tab === 95, JSON.stringify(kap));
+  P.ok('zwei Bereiche bei 390 px: Kapsel 202 px breit und mittig (94 px), Knopf 95 px, keine Linse', kap.b === 202 && kap.links === 94 && kap.rechts === 94 && !(kap.linse > 0) && kap.tab === 95, JSON.stringify(kap));
   await k.browser.close();
 
   // --- Nur Gym (v222, ?gym, in Bilanz. eingebettet): nur Gym ohne Leiste und ohne Cardio, keine Seite „Bereiche“, kein Plan beim ersten Start (historie: wie ein echtes Gerät; bis v302 gab es eingebaute Pläne, die hier nicht kamen) ---
