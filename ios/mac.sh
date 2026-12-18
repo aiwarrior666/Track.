@@ -1,11 +1,11 @@
 #!/bin/bash
 # Track. mit deiner Apple-ID über Xcode aufs iPhone bringen (ab 2.0). Nur so geht Apple Health: AltStore lässt die Freigabe beim Signieren weg.
 # Läuft auf deinem Mac im Terminal, das iPhone per Kabel oder im selben WLAN:
-#   bash ~/GitHub/Track./ios/mac.sh           installieren oder erneuern (Daten bleiben)
-#   bash ~/GitHub/Track./ios/mac.sh selbst    der Mac erneuert ab jetzt von selbst (jede Stunde nachsehen; installiert, wenn es eine neue iPhone-App gibt oder die Installation abgelaufen ist, und das iPhone erreichbar ist)
-#   bash ~/GitHub/Track./ios/mac.sh aus       das wieder abschalten
-#   bash ~/GitHub/Track./ios/mac.sh xcode     nur das Projekt erzeugen und in Xcode öffnen (bauen dort mit ▶)
-#   bash ~/GitHub/Track./ios/mac.sh kollege   auf ein anderes iPhone (am Kabel, entsperrt, „Vertrauen“), mit deiner Apple-ID; dein gemerktes iPhone und die Erneuerung bleiben unberührt
+#   bash ~/Claude/GitHub/Track./ios/mac.sh           installieren oder erneuern (Daten bleiben)
+#   bash ~/Claude/GitHub/Track./ios/mac.sh selbst    der Mac erneuert ab jetzt von selbst (jede Stunde nachsehen; installiert, wenn es eine neue iPhone-App gibt oder die Installation abgelaufen ist, und das iPhone erreichbar ist)
+#   bash ~/Claude/GitHub/Track./ios/mac.sh aus       das wieder abschalten
+#   bash ~/Claude/GitHub/Track./ios/mac.sh xcode     nur das Projekt erzeugen und in Xcode öffnen (bauen dort mit ▶)
+#   bash ~/Claude/GitHub/Track./ios/mac.sh kollege   auf ein anderes iPhone (am Kabel, entsperrt, „Vertrauen“), mit deiner Apple-ID; dein gemerktes iPhone und die Erneuerung bleiben unberührt
 # Mit kostenloser Apple-ID läuft Track. nach 7 Tagen ab, mit dem Entwickler-Konto nach einem Jahr; erneuern = dieses Skript noch einmal.
 # Einmal vorher: Xcode aus dem App Store, dort Einstellungen → Accounts → + → deine Apple-ID; iPhone per Kabel anstecken und „Vertrauen“ (Schritte in IPHONE.md, „Mac“).
 set -eo pipefail
