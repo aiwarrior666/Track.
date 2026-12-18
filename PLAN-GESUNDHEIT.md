@@ -22,5 +22,7 @@ Stand 18.12.2026 abends. Sein Auftrag mit Bildschirmvideo aus Bevel: „Das ist 
 4. Blätter der Werte mit Normalband und Zeitraum.
 5. Server und Fortschritt nachziehen, Einstellungen → Heute (Reihenfolge der Kacheln).
 
-## Offen
-- Seine Wahl der Varianten. Cardio (`PLAN-CARDIO.md`, Scheiben 3 und 5) wartet so lange.
+## Stand (Nacht 18./19.12., er schlief: „bau die ganze Nacht durch“)
+- Scheibe 1 gebaut, Variante C (meine Empfehlung; die Tafel mit A, B, C hatte er gesehen, aber nicht gewählt): Erholung groß mit Satz (`erWarum`), darunter Schlaf, Gewicht, Training klein (`hKacheln`). Wochenleiste weg; der Kalender öffnet über das Zeichen rechts neben dem Zahnrad (`#kalknopf`, im Monat). Einstellungen → Heute und „Seite anpassen“ kennen die vier Kacheln (OV, E.aus, E.ovReihe; im Anpassen stehen sie untereinander).
+- Scheiben 2 und 3 gebaut: Unterseiten Alter · Erholung · Schlaf · Gewicht. Erholung: Karte mit Teilen, Satz, die Kacheln der Nacht (sie sind schon Bevels „Gesundheitsmonitor“ mit Bereich, und Anpassen und Prüfungen hängen daran). Schlaf: Dauer, Phasen und die neue Werte-Liste (`slWerteHTML`: Schlaf, Eingeschlafen, Aufgewacht, Tief, REM, Wach gewesen, Effizienz, Rhythmus mit Bereich und 30 Nächten; Tipp öffnet „Schlaf im Einzelnen“ bei dem Wert).
+- Offen: Scheibe 4 (Normalband und Zeitraum in den Blättern), Scheibe 5 (Server, Fortschritt). Seine Rückmeldung zu C und zu den Seiten.
