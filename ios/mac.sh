@@ -53,7 +53,7 @@ fi
 
 # ---------- Werkzeuge ----------
 xcode-select -p 2>/dev/null | grep -q "Xcode" || stopp "Xcode fehlt. Lade es aus dem App Store, öffne es einmal und stimme zu. Danach: sudo xcode-select -s /Applications/Xcode.app"
-# Was Xcode beim Einrichten der Signatur in die Freigaben schreibt (feste App-Gruppe statt $(TRACK_GRUPPE)), verwerfen: Committet bricht es den Bau bei GitHub (8.12.2026),
+# Was Xcode beim Einrichten der Signatur in die Freigaben schreibt (feste App-Gruppe statt $(TRACK_GRUPPE)), verwerfen: Committet bricht es den Bau mit bau.sh (so am 8.12.2026, damals bei GitHub),
 # und dieses Skript setzt die Gruppe beim Bauen ohnehin selbst
 git -C "$HIER" checkout -- Info/Track.entitlements Info/Widget.entitlements 2>/dev/null || true
 # Neuester Stand von GitHub (nur wenn nichts von Hand geändert ist)

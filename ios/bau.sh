@@ -1,6 +1,6 @@
 #!/bin/bash
-# Baut die iPhone-App und prüft sie im Simulator. Läuft auf einem Mac mit Xcode: bei GitHub (.github/workflows/ios.yml) oder bei Codemagic (codemagic.yaml).
-# Ergebnis im Ordner ios/: Track.ipa (unsigniert, zum Installieren mit AltStore), simulator.png, widget.png, schnell-*.png (Notiz, Ausgabe, Termin), pruefung-1…3.json.
+# Baut die iPhone-App und prüft sie im Simulator. Läuft nur auf seinem Mac mit Xcode (Regel seit 18.12.2026: Apps baut nur sein Mac; Aufruf und Ablage: IPHONE.md, „Bau am Mac“).
+# Ergebnis im Ordner ios/: Track.ipa (unsigniert, zum Installieren mit SideStore), simulator.png, widget.png, schnell-*.png (Notiz, Ausgabe, Termin), pruefung-1…3.json.
 # Die IPA entsteht erst, wenn alle Prüfungen bestanden sind.
 set -eo pipefail
 cd "$(dirname "$0")"

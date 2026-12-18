@@ -1,5 +1,5 @@
 # Alle Tests bei GitHub (Audit 3.12.): Bisher liefen sie nur in der Sitzung; wer an ihnen vorbei nach main schob, merkte nichts.
-# Nur bei Änderungen an der App selbst, nicht an Markdown oder ios/ (dafür baut ios.yml).
+# Nur bei Änderungen an der App selbst, nicht an Markdown oder ios/ (die iPhone-App baut nur sein Mac, ios/bau.sh; hier wird nie eine App gebaut).
 name: Tests
 on:
   push:

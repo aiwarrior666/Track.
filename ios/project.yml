@@ -1,4 +1,4 @@
-# iPhone-Hülle um die Web-App, dazu das Widget. Das Xcode-Projekt wird daraus mit XcodeGen erzeugt (auf GitHub, siehe .github/workflows/ios.yml).
+# iPhone-Hülle um die Web-App, dazu das Widget. Das Xcode-Projekt wird daraus mit XcodeGen erzeugt (am Mac, siehe ios/bau.sh und ios/mac.sh).
 # Der Ordner web/ entsteht erst beim Bauen: Er bekommt eine Kopie von index.html, damit es die App nur einmal im Projekt gibt.
 # Die Kennungen (de.trackapp.track, das Widget darunter) dürfen sich nicht ändern: Nur so ersetzt eine neue Fassung die alte, und die Daten bleiben.
 name: Track

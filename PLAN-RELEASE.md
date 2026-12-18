@@ -6,7 +6,7 @@ Für die Arbeit über mehrere Sitzungen. Jede Sitzung an diesem Thema liest dies
 Track. ist Bereich für Bereich so gut, dass Fremde von ihrer bisherigen App wechseln (Gym: Alpha Progression, Hevy), ohne Hilfe starten und bleiben. Veröffentlicht wird erst, wenn alles steht, dann direkt als richtige App im App Store, kostenlos.
 
 ## Entscheidungen
-- 16.12.: Die native Fitness-App ist pausiert (sein Wort: „verbuggt und hässlich, Track. ist viel besser“). Gebaut wird an Track. weiter, Stück für Stück.
+- 16.12.: Die native Fitness-App ist eingestellt, ihr Repo gelöscht (sein Wort: „verbuggt und hässlich, Track. ist viel besser“). Gebaut wird an Track. weiter, Stück für Stück.
 - 16.12.: Eine App, ein Code. Fremde sehen Heute, Training (Gym, Cardio) und Gesundheit (Gewicht, Schlaf, Erholung, Alter); Finanzen und Planer bleiben nur bei ihm.
 - 16.12.: Kein Link vorab. Die heutige iPhone-App (Inhalt `index.html`, Swift für Widgets, Health, Watch) geht in den App Store; kein Neubau in Swift.
 - 16.12.: Kein fester Endpunkt. Erst alles perfektionieren, jedes für sich: Gym, dann Cardio, dann Gesundheit (Alter, Schlaf, Erholung).
