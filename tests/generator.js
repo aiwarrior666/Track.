@@ -396,7 +396,7 @@ lauf(async () => {
   await q.evaluate(d => localStorage.setItem('takt.v1', d), JSON.stringify(alt)); await q.reload(); await q.waitForTimeout(300);
   await q.click('.tab[data-view="training"]'); await q.waitForTimeout(80); await q.click('#v-training [data-k="ordnen"]'); await q.click('#o-gen [data-og="gen"]'); await q.waitForTimeout(60); await q.click('#gs-close'); await q.waitForTimeout(60);
   const s11 = await gespeichert(q);
-  P.ok('alte Daten: Blatt öffnen und schließen ändert nichts, K und E tief gleich (kein gen, kein dlr, kein a)', gleich(s11.K, Object.assign({ aus: {}, uhr: {} }, alt.K)) && gleich(s11.E, Object.assign({ aus: {}, weg: {} }, alt.E)), JSON.stringify(s11.E));
+  P.ok('alte Daten: Blatt öffnen und schließen ändert nichts, K und E tief gleich (kein gen, kein dlr, kein a)', gleich(s11.K, Object.assign({ aus: {}, uhr: {}, drAlt: (await (pg => pg.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }))(q)) /* seit 18.12. vom Start gesetzt */ }, alt.K)) && gleich(s11.E, Object.assign({ aus: {}, weg: {} }, alt.E)), JSON.stringify(s11.E));
   P.ok('keine Fehler (Einlesen, alte Daten)', !o10.fehler.length, o10.fehler.join());
   await o10.browser.close();
 

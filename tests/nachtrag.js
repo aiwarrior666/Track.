@@ -196,6 +196,7 @@ lauf(async () => {
   await neu(JSON.parse(JSON.stringify(alt)));
   await bild('ap10'); await bild('ap15'); await planBlatt('app1'); await p.click('#ps-close'); await p.waitForTimeout(80);
   await einstSeite(p, 'gger'); await p.click('#es-body [data-h="ger"][data-v="kabel"]'); await p.click('#es-body [data-h="ger"][data-v="kabel"]'); await p.waitForTimeout(60);
+  altK.drAlt = (await (pg => pg.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }))(p));   // seit 18.12. setzt der Start drAlt auf heute (Dropsatz nur, wo angegeben; frühere Einheiten bleiben)
   P.ok('alte Daten ohne dr: nach Ansehen und Speichern K tief gleich (kein dr irgendwo)', gleich((await gespeichert(p)).K, altK));
   await p.reload(); await p.waitForTimeout(300);
   P.ok('… auch nach dem Neuladen', gleich((await gespeichert(p)).K, altK));

@@ -287,7 +287,7 @@ lauf(async () => {
 
   /* 6. Alte Daten: E ohne pl und tf lädt tief gleich, K bleibt; Blatt der Übung ansehen ändert nichts */
   { const d = drueck(); d.E = { wdh: 1015, ger: ['langhantel', 'kurzhantel', 'koerper'] }; await neu(d);
-    const s = await gespeichert(p); P.ok('alte Daten ohne pl/tf: E und K tief gleich', gleich(s.E, Object.assign({ aus: {}, weg: {} }, d.E)) && gleich(s.K, Object.assign({ aus: {}, uhr: {} }, d.K)), JSON.stringify(s.E));
+    const s = await gespeichert(p); P.ok('alte Daten ohne pl/tf: E und K tief gleich', gleich(s.E, Object.assign({ aus: {}, weg: {} }, d.E)) && gleich(s.K, Object.assign({ aus: {}, uhr: {}, drAlt: (await (pg => pg.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }))(p)) /* seit 18.12. vom Start gesetzt */ }, d.K)), JSON.stringify(s.E));
     await blattUebung('b'); await blaetterZu(p);
     P.ok('… Blatt der Übung öffnen und schließen: K unverändert', gleich((await gespeichert(p)).K, s.K)); }
   await zu();

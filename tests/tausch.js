@@ -266,7 +266,7 @@ lauf(async () => {
   const altE = Object.assign({ aus: {}, weg: {} }, alt.E), altK = Object.assign({ aus: {}, uhr: {} }, alt.K);   // die leeren aus, weg und uhr legen normE und normK seit jeher an
   const o7 = await oeffnen({ daten: JSON.parse(JSON.stringify(alt)) }), r = o7.page;
   await einstSeite(r, 'gger'); await r.click('#es-body [data-h="ger"][data-v="kabel"]'); await r.click('#es-body [data-h="ger"][data-v="kabel"]'); await r.waitForTimeout(60);
-  let s7 = await gespeichert(r);
+  let s7 = await gespeichert(r); altK.drAlt = (await (pg => pg.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }))(r));   // seit 18.12. setzt der Start drAlt auf heute (Dropsatz nur, wo angegeben; frühere Einheiten bleiben)
   P.ok('alte Daten ohne ger und nie: nach Laden und Speichern K und E tief gleich', gleich(s7.K, altK) && gleich(s7.E, altE), gleich(s7.K, altK) + ' ' + JSON.stringify(s7.E));
   await r.reload(); await r.waitForTimeout(300);
   s7 = await gespeichert(r);
