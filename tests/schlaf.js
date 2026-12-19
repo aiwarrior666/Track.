@@ -261,5 +261,81 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+  /* 10. Live (v311, Auftrag 19.12. nachts: „jeden HRV- und Pulswert, möglichst live“): nach dem ersten vollen Abruf nur noch nachladen (Kennung stressN, ab der jüngsten Pulsmessung
+        − 15 min), einmischen ohne Doppelte, alle 20 s; Anstoß der iPhone-App (TrackHuelle.puls, ab 4.3) sofort, höchstens alle 5 s; voll wieder nach 10 Minuten; Antwort vom Vortag verworfen.
+        Gezählt werden nur Anfragen für den Stress (die Nacht fragt die App mit dem Tag als Kennung). Die Hülle hier stempelt jede Nachricht mit der Uhr der Seite (__t) und antwortet auf Wunsch selbst (__auto: leere Antworten). Am Stand v310 rot. */
+  {
+    const huelleT = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => { const x = JSON.parse(JSON.stringify(o)); x.__t = Date.now(); window.__post.push(x);
+      if (window.__auto && x.art === 'nacht' && /^stress/.test(x.tag)) setTimeout(() => window.TrackHuelle.nacht({ tag: x.tag, hr: [], hv: [], hz: [], st: [] }), 5); } } } }; };
+    const kp = naechte(); kp[TK].nq = 50;
+    const m0 = new Date(2026, 11, 9, 0, 0).getTime(), a8 = new Date(2026, 11, 9, 8, 0).getTime(), M = 6e4;
+    const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelleT, daten: daten(kp) });
+    const anfragen = () => page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && /^stress/.test(o.tag)));
+    const leeren = () => page.evaluate(() => { window.__post = []; });
+    const antwort = o => page.evaluate(o => window.TrackHuelle.nacht(Object.assign({ hv: [], hz: [], st: [] }, o)), o).then(() => page.waitForTimeout(100));
+    const vor = async ms => { await page.clock.runFor(ms); await page.waitForTimeout(50); };
+    const tag = async () => { const x = (await gespeichert(page)).T.kp[TK] || {}; return [x.sz || null, x.sm || null]; };
+    let q = await anfragen();
+    gleich('erster Abruf voll: Kennung stress, ab Mitternacht', q.map(x => [x.tag, x.a]), [['stress', m0]]);
+    const voll0 = q.length ? q[0].__t : 0;
+    /* 8:00–8:55 Puls 60 (je 9, Rechnung wie in 3.): vier Viertelstunden gering */
+    const hr = []; for (let t = a8; t < a8 + 36e5; t += 3e5) hr.push([t, 60]);
+    await antwort({ tag: 'stress', hr });
+    gleich('voller Abruf: Tag Ø 9, gering 60 min', await tag(), [[9, 9, null, 9, 9], [60, 0, 0]]);
+    await leeren(); await vor(20e3); q = await anfragen();
+    /* jüngste Pulsmessung 8:55 − 15 min = 8:40 */
+    gleich('nach 20 s: nur nachladen (stressN) ab jüngster Pulsmessung − 15 min (8:40) bis jetzt', q.map(x => [x.tag, x.a, x.b === x.__t]), [['stressN', a8 + 40 * M, true]]);
+    /* Einmischen: 8:55 schon bekannt (jetzt 95 statt 60: derselbe Zeitpunkt ist dieselbe Messung, der neue Wert gilt), 9:00 und 9:05 neu mit 95.
+       Viertelstunden: 8:00, 8:15, 8:30 je 9; 8:45 aus 60, 60, 95 = (9,21 + 9,21 + 64,76) ÷ 3 = 27,7 → 28 (mit der alten 60 als Doppelter: (3 · 9,21 + 64,76) ÷ 4 = 23);
+       9:00 aus 95, 95 = 65. Ø (9 + 9 + 9 + 28 + 65) ÷ 5 = 24; gering 4 · 15 = 60 min, mittel 15 */
+    await antwort({ tag: 'stressN', hr: [[a8 + 55 * M, 95], [a8 + 60 * M, 95], [a8 + 65 * M, 95]] });
+    gleich('eingemischt ohne Doppelte, der neue Wert gilt: Ø 24, höchster 65; gering 60, mittel 15', await tag(), [[24, 24, null, 65, 9], [60, 15, 0]]);
+    gleich('… die Karte Stress auf Heute zeigt den neuen Wert sofort', await text(page, '#v-heute .st-card .st-z b'), '65');
+    /* Gegenfall: leere Nachlade-Antwort (ab 9:05 − 15 min = 8:50) ändert und löscht nichts */
+    const vorher = JSON.stringify((await gespeichert(page)).T.kp[TK]);
+    await leeren(); await vor(20e3); q = await anfragen();
+    gleich('nächster Takt: nachladen ab 8:50', q.map(x => [x.tag, x.a]), [['stressN', a8 + 50 * M]]);
+    await antwort({ tag: 'stressN', hr: [] });
+    gleich('Gegenfall: leere Nachlade-Antwort ändert und löscht nichts', [JSON.stringify((await gespeichert(page)).T.kp[TK]) === vorher, await text(page, '#v-heute .st-card .st-z b')], [true, '65']);
+    /* Anstoß der iPhone-App auf einer anderen Seite (Gym): dort kein Takt, aber puls() lädt sofort; ein zweiter innerhalb von 5 s erst nach Ablauf der 5 s */
+    await bereich(page, 'training'); await leeren(); await vor(20e3);
+    gleich('Gegenfall: auf Gym kein Takt', (await anfragen()).length, 0);
+    const puls = () => page.evaluate(() => { const h = window.TrackHuelle; if (h && h.puls) h.puls(); }).then(() => page.waitForTimeout(30));
+    await puls(); q = await anfragen();
+    gleich('TrackHuelle.puls(): sofort eine Anfrage (nachladen), auch auf Gym', q.map(x => x.tag), ['stressN']);
+    await antwort({ tag: 'stressN', hr: [] }); await leeren();
+    await vor(1e3); await puls(); await vor(2.5e3);
+    gleich('zweiter Anstoß innerhalb von 5 s: keine Anfrage', (await anfragen()).length, 0);
+    await vor(2e3);
+    gleich('… er kommt nach Ablauf der 5 s dran (geht nicht verloren)', (await anfragen()).map(x => x.tag), ['stressN']);
+    /* voll wieder nach 10 Minuten: Die Hülle antwortet jetzt selbst (leer); dazwischen nachladen alle 20 s */
+    await bereich(page, 'heute'); await page.evaluate(() => { window.__auto = true; }); await leeren();
+    await vor(11 * 60e3); q = await anfragen();
+    const v = q.findIndex(x => x.tag === 'stress'), ab = v >= 0 ? Math.round((q[v].__t - voll0) / 1e3) : -1;
+    p.ok('voller Abruf (stress, ab Mitternacht) erst nach 10 Minuten wieder; davor nur nachladen, rund alle 20 s', v > 0 && ab >= 600 && ab <= 625 && q[v].a === m0 && q.slice(0, v).every(x => x.tag === 'stressN') && v >= 20,
+      'ist: ' + JSON.stringify({ v, ab, tags: q.slice(0, v + 1).map(x => x.tag).join(' ') }));
+    gleich('… nach den leeren Antworten bleibt der Tag, wie er war', await tag(), [[24, 24, null, 65, 9], [60, 15, 0]]);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
+  {
+    /* Tageswechsel unterwegs: Abruf um 23:59:30 (nach 16 Uhr in zwei Stücken), die Antwort kommt nach Mitternacht → gehört zum Vortag und wird verworfen (bis v310 stand sie als Stress des
+       neuen Tags da); der nächste Takt holt den neuen Tag voll ab seiner Mitternacht */
+    const kp = naechte(); kp[TK].nq = 50;
+    const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 23, 59, 30), skript: huelle, daten: daten(kp) });
+    const q0 = await page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && /^stress/.test(o.tag)).map(o => o.tag));
+    gleich('vor Mitternacht: voller Abruf in zwei Stücken', q0, ['stress', 'stress2']);
+    await page.clock.setSystemTime(new Date(2026, 11, 10, 0, 0, 10));
+    const a20 = new Date(2026, 11, 9, 20, 0).getTime(), hr = []; for (let t = a20; t < a20 + 36e5; t += 3e5) hr.push([t, 60]);
+    await page.evaluate(hr => { window.__post = []; window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); window.TrackHuelle.nacht({ tag: 'stress2', hr: [], hv: [], st: [] }); }, hr);
+    await page.waitForTimeout(150);
+    const kp2 = (await gespeichert(page)).T.kp;
+    gleich('Antwort nach Mitternacht verworfen: kein Stress am neuen Tag, keiner am alten', [((kp2['2026-12-10'] || {}).sz) || null, (kp2[TK] || {}).sz || null], [null, null]);
+    await page.clock.runFor(20e3); await page.waitForTimeout(50);
+    const q1 = await page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && /^stress/.test(o.tag)).map(o => [o.tag, o.a]));
+    gleich('… der nächste Takt holt den neuen Tag voll ab Mitternacht', q1, [['stress', new Date(2026, 11, 10, 0, 0).getTime()]]);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
   p.ende();
 });

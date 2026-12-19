@@ -10217,7 +10217,7 @@ function openNacht(k) {
 }
 /* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr, hz (HRV als RMSSD, iOS 27) } je als [[ms, Wert]], höchstens 12000 (Puls der Series 12 alle 5 Sekunden, HRV alle 5 Minuten), ph Schlafphasen; Unsinniges fällt weg */
 function nachtKurve(o) {
-  if (o && (o.tag === 'stress' || o.tag === 'stress2')) { stAntwort(o); return; }   // Stressmonitor (19.12.): Pulsmessungen von heute, nach 16 Uhr in zwei Stücken
+  if (o && (o.tag === 'stress' || o.tag === 'stress2' || o.tag === 'stressN')) { stAntwort(o); return; }   // Stressmonitor (19.12.): Pulsmessungen von heute, nach 16 Uhr in zwei Stücken; v311 stressN: nur das Neue
   if (!o || !isKey(o.tag)) return;
   const art = nachtKurve1(o);   // 0 Antwort mit Inhalt, 1 leer, 2 zur alten Spanne (die Nacht hat sich unterwegs geändert)
   if (NQH[o.tag]) { delete NQH[o.tag]; if (o.tag !== nTag && o.tag < keyOf(addDays(parseKey(todayKey()), -2))) delete NK[o.tag]; }   // nur für den Ruhewert geholt
@@ -10797,44 +10797,80 @@ const BLW = [
 /* ---------- Gesundheit: Stress ---------- */
 /* Stressmonitor (Auftrag 19.12.: „möglichst live wie bei Bevel, aber eigenes Design“; danach mit seinen Bildern aus Bevel: „Stressanzeige in eigenem Stil, aber gleiche Funktionsweise“).
    Live ohne neue Installation: Die Nachricht nacht der iPhone-App liefert die Pulsmessungen jeder Spanne bis 16 Std; Track. fragt den Tag ab Mitternacht (Kennung stress, nach 16 Uhr
-   ein zweites Stück stress2) beim Öffnen und alle 5 Minuten, solange Heute, Belastung oder das Blatt Stress offen ist. Ab iPhone-App 4.2 kommen Schritte (st) mit.
+   ein zweites Stück stress2) beim Öffnen; seit v311 danach nur noch das Neue (Kennung stressN, siehe stHolen). Ab iPhone-App 4.2 kommen Schritte (st) mit.
    Je Viertelstunde mit Messungen: x = (Puls − Ruhepuls der Nacht) ÷ (Pulsmax − Ruhepuls), Stress = (x − 0,03) ÷ 0,45, begrenzt 0–100 (Puls 95 bei Ruhepuls 49 ≈ 60 „mittel“, wie Bevel
    bei ihm am 19.12.); liegt eine HRV-Messung darin und ist sie unter 75 % der HRV der Nacht +10, über 110 % −10. Im Schlaf zählt alles (Schlafstress), wach nur Ruhe:
    Bewegung, Training und die Erholung danach fallen heraus (Regeln bei stViertel).
    Stufen wie Bevel: gering bis 33, mittel bis 66, hoch. Je Tag gespeichert in T.kp[tag].sz = [Ø, Ø wach, Ø im Schlaf, höchster, niedrigster] und sm = Minuten [gering, mittel, hoch]:
    daraus die Trends; Pulsmessungen selbst bleiben nur im Speicher (Health hat sie). */
-const ST = { dat: null, zeit: 0, holt: 0, teil: {}, soll: 0 }, ST_WORT = ['gering', 'mittel', 'hoch'], stStufe = v => v >= 67 ? 2 : v >= 34 ? 1 : 0, ST_F = ['var(--pf-sport2)', '#FFD60A', 'var(--rot)'];
+const ST = { dat: null, zeit: 0, holt: 0, teil: {}, soll: 0, art: '', qTag: '', ab: 0, voll: 0, wunsch: false, plan: 0 }, ST_WORT = ['gering', 'mittel', 'hoch'], stStufe = v => v >= 67 ? 2 : v >= 34 ? 1 : 0, ST_F = ['var(--pf-sport2)', '#FFD60A', 'var(--rot)'];
 let sEb = '', stLos = false;
-/* Möglichst live (sein Wort 19.12. abends: „immer, wenn man Track. öffnet, aktuell, und wenn man das Blatt wechselt, wie ein Live-Anzeiger“): neu holen beim Öffnen der App, bei jedem
-   Wechsel der Seite oder des Blatts (neu = höchstens alle 15 s) und jede Minute, solange Heute, Belastung oder das Blatt Stress zu sehen ist. Neuere Werte gibt es nur, wenn die Uhr
-   sie schon ans iPhone übertragen hat: Das stößt keine App an. */
+/* Möglichst live (sein Wort 19.12. abends: „immer, wenn man Track. öffnet, aktuell, und wenn man das Blatt wechselt, wie ein Live-Anzeiger“; 19.12. nachts: „jeden HRV- und Pulswert,
+   möglichst live“). v311: Der erste Abruf des Tages holt alles ab Mitternacht (stress, nach 16 Uhr dazu stress2); danach holt Track. nur noch die Spanne ab der jüngsten Pulsmessung
+   − 15 min bis jetzt (stressN) und mischt sie ein (stMischen): Die 15 Minuten fangen Messungen ab, die die Uhr verspätet überträgt. Voll wie bisher alle 10 Minuten (dann fällt auch weg,
+   was in Health gelöscht wurde), beim Tageswechsel und wenn die Spanne über 16 Std wäre. Takt: alle 20 s, solange Heute, Belastung oder das Blatt Stress zu sehen ist; beim Zurückkommen
+   in die App, bei jedem Wechsel der Seite oder des Blatts (neu) und auf den Anstoß der iPhone-App (TrackHuelle.puls, ab 4.3) sofort, höchstens alle 5 s. Immer nur eine Anfrage;
+   bleibt die Antwort 30 s aus, gilt sie als verloren. Neuere Werte gibt es nur, wenn die Uhr sie schon ans iPhone übertragen hat (PLAN-BELASTUNG.md, „Live“). */
 function stHolen(neu) {
-  const jetzt = Date.now(); if (!HUELLE || !stLos || (ST.holt && jetzt - ST.holt < 3e4) || (ST.zeit && jetzt - ST.zeit < (neu ? 15e3 : 6e4))) return;
-  const m0 = new Date(jetzt).setHours(0, 0, 0, 0), e1 = Math.min(jetzt, m0 + 16 * 36e5 - 6e4);   // Mitternacht (parseKey steht auf 12 Uhr); die App nimmt höchstens 16 Std
-  ST.holt = jetzt; ST.teil = {}; ST.soll = jetzt > e1 ? 2 : 1;
+  const jetzt = Date.now(), tk = todayKey(); if (!HUELLE || !stLos || (ST.holt && jetzt - ST.holt < 3e4) || (ST.ab && jetzt - ST.ab < (neu ? 5e3 : 15e3))) return;
+  const m0 = new Date(jetzt).setHours(0, 0, 0, 0), d = ST.dat && ST.dat.tag === tk ? ST.dat : null, a = d ? Math.max(m0, d.hr[d.hr.length - 1][0] - 9e5) : 0;   // Mitternacht (parseKey steht auf 12 Uhr)
+  ST.holt = ST.ab = jetzt; ST.qTag = tk; ST.teil = {}; ST.wunsch = false;
+  if (d && jetzt - ST.voll < 6e5 && jetzt - a < 16 * 36e5 - 6e4) { ST.art = 'n'; ST.soll = 1; hPost({ art: 'nacht', tag: 'stressN', a, b: jetzt }); return; }
+  const e1 = Math.min(jetzt, m0 + 16 * 36e5 - 6e4);   // die App nimmt höchstens 16 Std
+  ST.art = 'v'; ST.voll = jetzt; ST.soll = jetzt > e1 ? 2 : 1;
   hPost({ art: 'nacht', tag: 'stress', a: m0, b: e1 });
   if (jetzt > e1) hPost({ art: 'nacht', tag: 'stress2', a: e1, b: jetzt });
 }
+/* Messungen einmischen: gleicher Zeitpunkt = dieselbe Messung, der neue Wert gilt; nach Zeit sortiert. → [Liste, ob sich etwas geändert hat]. Fasst auch die zwei Stücke des vollen
+   Abrufs zusammen (Health liefert eine Messung, die über die Grenze reicht, in beiden). */
+function stMischen(alt, neu) {
+  const m = new Map(alt.map(q => [q[0], q])); let anders = false;
+  neu.forEach(q => { const x = m.get(q[0]); if (!x || x[1] !== q[1]) { m.set(q[0], q); anders = true; } });
+  return [anders ? Array.from(m.values()).sort((a, b) => a[0] - b[0]) : alt, anders];
+}
 function stAntwort(o) {
   const l = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000);
+  /* nur die Antwort auf die laufende Anfrage: Eine Antwort vom Vortag (Tageswechsel unterwegs) wird verworfen, der nächste Takt holt den neuen Tag voll */
+  if (!ST.holt || ST.art !== (o.tag === 'stressN' ? 'n' : 'v')) return;
+  if (ST.qTag !== todayKey()) { ST.holt = 0; return stWeiter(); }
   ST.teil[o.tag] = { hr: l(o.hr), hv: l(o.hv), hz: l(o.hz), st: l(o.st) };
   if (Object.keys(ST.teil).length < ST.soll) return;
-  ST.holt = 0; const t = Object.values(ST.teil), z = k => [].concat(...t.map(x => x[k])).sort((a, b) => a[0] - b[0]);
-  /* leer (Health aus, iPhone gesperrt): „noch keine Messung“, nächster Versuch in 5 Minuten (Prüfer 19.12.) */
-  const hr = z('hr'); ST.zeit = Date.now(); if (!hr.length) { if (!ST.dat) { if (!$('#v-heute').hidden) renderHome(); if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight(); } return; }
-  ST.dat = { hr, hv: z('hv'), hz: z('hz'), st: z('st'), tag: todayKey() };
-  /* Belastung von heute live: Zeit je Pulsstufe wie in der iPhone-App (Zeit bis zur nächsten Messung, höchstens 10 min), nur wach */
-  const auf = (T.kp[ST.dat.tag] || {}).nb || 0, hh = [];
+  ST.holt = 0; const t = Object.values(ST.teil), K = ['hr', 'hv', 'hz', 'st'];
+  if (ST.art === 'n') {
+    /* Nachladen: nur einmischen; leer oder nichts Neues ändert nichts und zeichnet nichts neu */
+    const d = ST.dat, n = t[0]; if (!d || d.tag !== ST.qTag) return stWeiter();
+    const m = {}; let anders = false; K.forEach(k => { const r = stMischen(d[k], n[k]); m[k] = r[0]; anders = anders || r[1]; });
+    if (!anders) return stWeiter();
+    ST.dat = Object.assign({}, d, m);
+  } else {
+    const z = k => stMischen([], [].concat(...t.map(x => x[k])))[0];
+    /* leer (Health aus, iPhone gesperrt): „noch keine Messung“, nächster Versuch mit dem nächsten Takt (Prüfer 19.12.); was schon da ist, bleibt */
+    const hr = z('hr'); ST.zeit = Date.now(); if (!hr.length) { if (!ST.dat) { if (!$('#v-heute').hidden) renderHome(); if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight(); } return stWeiter(); }
+    ST.dat = { hr, hv: z('hv'), hz: z('hz'), st: z('st'), tag: ST.qTag };
+  }
+  /* Belastung von heute live: Zeit je Pulsstufe wie in der iPhone-App (Zeit bis zur nächsten Messung, höchstens 10 min), nur wach; immer aus allen Messungen des Tages */
+  const hr = ST.dat.hr, auf = (T.kp[ST.dat.tag] || {}).nb || 0, hh = [];
   hr.forEach((q, i) => { if (q[0] < auf) return; const dt = i + 1 < hr.length ? Math.min(600, (hr[i + 1][0] - q[0]) / 1000) : 60, s = clamp(Math.floor((q[1] - 40) / 5), 0, 39); hh[s] = (hh[s] || 0) + dt / 60; });
-  BL_LIVE[todayKey()] = Array.from(hh, v => Math.round((v || 0) * 10) / 10);
+  BL_LIVE[ST.dat.tag] = Array.from(hh, v => Math.round((v || 0) * 10) / 10);
   stMerken();
   if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight();
   if (!$('#v-heute').hidden) renderHome();
   if (sEb && $('#ansheet').open) anMalen();
+  stWeiter();
 }
+/* Anstoß der iPhone-App (ab 4.3, TrackHuelle.puls: Health hat neue Messungen): gleich nachladen, auf jeder Seite, solange die App zu sehen ist (Heute stimmt dann schon beim Hinwechseln);
+   höchstens alle 5 s. Ein Anstoß dazwischen oder während einer laufenden Anfrage geht nicht verloren: Er kommt danach dran (stPlan). */
+function stAnstoss() { ST.wunsch = true; stPlan(); }
+function stPlan() {
+  if (!ST.wunsch || ST.plan || document.hidden) return;
+  const jetzt = Date.now(), w = ST.holt && jetzt - ST.holt < 3e4 ? ST.holt + 3e4 - jetzt : ST.ab + 5e3 - jetzt;   // läuft eine Anfrage, meldet sich ihre Antwort (stWeiter), sonst nach 30 s
+  if (w > 0) { ST.plan = setTimeout(() => { ST.plan = 0; stPlan(); }, w); return; }
+  stHolen(true);
+}
+function stWeiter() { if (ST.plan) { clearTimeout(ST.plan); ST.plan = 0; } stPlan(); }
 const stSicht = () => !document.hidden && ((gSub === 'belastung' && !$('#v-gewicht').hidden) || (!$('#v-heute').hidden) || !!sEb);
-setInterval(() => { if (stSicht()) stHolen(); }, 6e4);
-document.addEventListener('visibilitychange', () => { if (stSicht()) stHolen(true); });
+setInterval(() => { if (stSicht()) stHolen(); }, 2e4);
+document.addEventListener('visibilitychange', () => { if (stSicht() || (ST.wunsch && !document.hidden)) stHolen(true); });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tab, [data-g="sub"], [data-h="stress"], [data-g="stress"]')) setTimeout(() => { if (stSicht()) stHolen(true); }, 0); }, true);
 /* Trainingszeiten, die den Tag berühren können: beendete Einheiten (K.meta[tag].zt, auch vom Vortag) und das laufende Training bis jetzt */
 function stTraining(tag) {
@@ -11549,6 +11585,7 @@ if (HUELLE) window.TrackHuelle = {
   karte(o) { return karteAntwort(o); },   // Bild der Karte (iPhone-App ab 4.2)
   form(o) { healthForm(o); nwForm(); },   // v290: fehlt die Nacht von heute noch, fragt die App selbst nach
   nacht(o) { nachtKurve(o); },   // ab 3.8: Kurven einer Nacht
+  puls() { stAnstoss(); },   // ab 4.3: Health hat neue Messungen von Puls, HRV oder Schritten (Stressmonitor live, v311)
   /* Aus Apple Health (iPhone-App ab 2.0): Gym-Einheiten von der Uhr (wie gymUhr) und Gewichte aus anderen Apps */
   gyms(list) { (Array.isArray(list) ? list : []).forEach(gymUhr); },
   gewichte(list) { return healthGewichte(list); },

@@ -14,7 +14,7 @@ Sein Wort 19.12.: Schlaf-Seite mit Schlafscore, Herzfrequenzabfall, Schlafbilanz
 - **Ziel**: Schnitt der Belastung der letzten 28 Tage × Faktor aus der Erholung (sehr gut 1,2 · gut 1,05 · mäßig 0,85 · wenig 0,6). „Belastungsleistung“ = heute gegen Ziel in %.
 - **Belastungsverhältnis** (eigener Zusatz): Schnitt 7 Tage gegen 28 Tage (akut zu chronisch); 0,8–1,3 gut, über 1,5 Gefahr.
 - **Stress 0–100**: nur Messungen in Ruhe (keine dichte Messreihe = kein Training, kein bekanntes Training aus Track., Puls unter 50 % der Reserve). x = (Puls − Ruhepuls der Nacht) ÷ (Pulsmax − Ruhepuls); Stress = (x − 0,05) ÷ 0,30, begrenzt 0–100; liegt eine HRV-Messung in der Viertelstunde und ist sie tiefer als der eigene Tagesschnitt, steigt der Wert. Stufen: ruhig bis 25, normal bis 50, erhöht bis 75, hoch.
-- **Live** ohne neue Installation: Die Nachricht `nacht` liefert Pulsmessungen jeder Spanne bis 16 Std; Track. fragt sie für heute (Kennung `stress` statt eines Tags) beim Öffnen und alle 5 Minuten, solange die Seite offen ist.
+- **Live** ohne neue Installation: Die Nachricht `nacht` liefert Pulsmessungen jeder Spanne bis 16 Std; Track. fragt sie für heute (Kennung `stress` statt eines Tags). Seit v311 nur noch das Neue, alle 20 s, mit Anstoß der iPhone-App 4.3: Abschnitt „Live“ unten.
 
 ## Daten (iPhone-App 4.2, nur am Mac zu bauen)
 - je Kalendertag in `T.kp`: `ht` Tagespuls (Median der Viertelstunden 9–21 Uhr), `hh` Minuten je 5er-Pulsstufe ab 40 (Zeit bis zur nächsten Messung, höchstens 10 min), `ka` aktive kcal, `kb` Ruhe-kcal. Schritte `sc` und Trainingsminuten `ex` gibt es schon.
@@ -55,3 +55,20 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 - Den wahren Schlafbedarf zeigt nur eine Phase ohne Wecker (Kitamura: im Schnitt rund 1 Std über dem Gewohnten). Wer dauernd zu kurz schläft, liegt an der Untergrenze von 7 Std. Offener Vorschlag: Bedarf in den Einstellungen selbst festlegen.
 - Die Apple Watch misst die HRV am Tag nur einige Male; Whoop misst rund um die Uhr. Bevel nutzt dieselben Daten wie Track.
 - Zeiten früherer Einheiten (vor v310) gibt es nicht; betrifft nur den Stress des jeweiligen Tages, der schon gespeichert ist.
+
+## Live (v311, iPhone-App 4.3)
+Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE Daten bekomme, möglichst live, für Stress usw., wie bei Bevel oder besser“. Geprüft von `tests/schlaf.js`, Abschnitt 10 (am Stand v310 rot).
+
+**Gebaut**
+- **Alle Messungen, nur das Neue nachgeladen** (`stHolen`, `stAntwort`, `stMischen`): Der erste Abruf des Tages holt alles ab Mitternacht (Kennung `stress`, nach 16 Uhr dazu `stress2`), wie bisher jede Pulsmessung (bis 12 000 je Stück), HRV als SDNN (`hv`) und RMSSD (`hz`), Schritte (`st`). Danach fragt Track. nur die Spanne ab der jüngsten Pulsmessung − 15 min bis jetzt (Kennung `stressN`) und mischt sie ein: gleicher Zeitstempel = dieselbe Messung (der neue Wert gilt), nach Zeit sortiert; die 15 Minuten fangen Messungen ab, die die Uhr verspätet überträgt. Eine leere Antwort ändert nichts und zeichnet nichts neu. Voll wie bisher alle 10 Minuten (dann fällt auch weg, was in Health gelöscht wurde), beim Tageswechsel und wenn die Spanne über 16 Std wäre. Eine Antwort, die nach Mitternacht zu einer Anfrage vom Vortag kommt, wird verworfen (bis v310 stand sie als Stress des neuen Tags da).
+- **Takt:** alle 20 s, solange Heute, Belastung oder das Blatt Stress zu sehen ist (vorher jede Minute der ganze Tag); beim Zurückkommen in die App und bei jedem Wechsel der Seite oder des Blatts sofort, höchstens alle 5 s. Immer nur eine Anfrage; ohne Antwort nach 30 s gilt sie als verloren.
+- **Anstoß von der iPhone-App (ab 4.3):** Beobachter in Health (`HKObserverQuery`) für Puls, HRV (SDNN, RMSSD wo es die Art gibt) und Schritte; kommt eine neue Messung am iPhone an und ist die App zu sehen, ruft sie `TrackHuelle.puls()`, höchstens einmal alle 5 s. Die Seite lädt dann sofort nach, auf jeder Seite (Heute stimmt schon beim Hinwechseln); ein Anstoß während einer laufenden Anfrage oder innerhalb der 5 s kommt danach dran. Mit 4.2 bleibt es beim Takt.
+- Rechnung (`stViertel`), Aussehen und Texte unverändert; die Belastung von heute rechnet weiter aus allen Pulsmessungen des Tages. Gespeichert wird weiter nur der Tag in Zahlen (`sz`, `sm`); die Einzelmessungen bleiben im Speicher der Seite (Health hält sie).
+- Bewusst ohne Lieferung im Hintergrund für diese vier Arten: Die Seite rechnet nur, solange sie zu sehen ist, und holt beim Öffnen ohnehin alles; ein Wecken der App bei jeder Pulsmessung der Uhr kostete nur Akku.
+
+**Grenzen, ehrlich**
+- Wann die Uhr misst und wann sie überträgt, bestimmt watchOS, keine App auf dem iPhone. Puls: je nach Modell und Lage alle paar Sekunden bis alle paar Minuten (in Ruhe seltener, bei Bewegung öfter, im Training durchgehend). HRV: nur einige Male am Tag im Hintergrund, mehr bei einer Atemübung in der App „Achtsamkeit“ (jede Sitzung ist eine HRV-Messung). Die Übertragung zum iPhone kommt in Schüben, oft erst, wenn das iPhone entsperrt ist; „live“ heißt also: sobald die Messung am iPhone ist, steht sie binnen Sekunden in Track.
+- Bevel liest dieselben Daten aus Health wie Track.; mehr, als Health hat, bekommt keine App auf dem iPhone.
+
+**Offene Entscheidung für ihn (nicht gebaut)**
+- Ganz durchgehend messen ginge nur mit einer eigenen App auf der Uhr, die ein Training (`HKWorkoutSession`) laufen lässt: Dann misst die Uhr den Puls jede Sekunde und schickt ihn sofort. Großer Bau (eigenes Ziel für watchOS, Signieren über SideStore unklar), kostet spürbar Akku (ein Training den ganzen Tag), und die Uhr zeigt dauernd ein laufendes Training. HRV am Stück (Schlag-zu-Schlag) liefert auch das nur als einzelne Messungen. Vorschlag: erst sehen, ob ihm der Takt mit 4.3 reicht.
