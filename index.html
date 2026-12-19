@@ -110,7 +110,7 @@
     color-scheme:dark;
   }
   /* Nachtblau (Aurora, v161 bis v180), wählbar */
-  .ov-work,.ov-uni,.zsf .ov-work{--c:#60A5FA;--c2:#818CF8}   /* gleich hell wie Lila, Orange und Grün (v182) */
+  .ov-work,.ov-uni{--c:#60A5FA;--c2:#818CF8}   /* gleich hell wie Lila, Orange und Grün (v182) */
   :root[data-grund="nacht"]{
     --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet-fest:#0E1322; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
     --surface:rgba(150,165,255,.08); --fill:rgba(150,165,255,.15); --sel:rgba(150,165,255,.24); --cut:#111525;
@@ -164,7 +164,6 @@ dialog:focus,dialog:focus-visible{outline:none}
 .add{border-radius:50%;border:0;background:var(--surface);color:var(--accent);display:grid;place-items:center;box-shadow:var(--rand)}
 .add[hidden]{display:none}
 #gear{margin-left:auto}
-#kalknopf{margin-left:16px}   /* Kalender auf Heute (18.12. abends): die Wochenleiste ist weg, der Kalender bleibt über das Zeichen rechts neben dem Zahnrad (im Aufbau nach dem Zahnrad: .add ist weiter zuerst das Zahnrad) */
 
 .hero{display:flex;flex-direction:column}
 .date{margin:0;color:var(--muted);font-weight:500}
@@ -216,9 +215,8 @@ dialog:focus,dialog:focus-visible{outline:none}
 .empty .e-ic svg{width:28px;height:28px}
 .empty h2{margin:0;font-family:var(--display);font-size:var(--t-blatt);font-weight:700;letter-spacing:-.02em}
 .empty p{margin:0 0 10px;color:var(--muted);font-size:var(--t-text);max-width:32ch}
-.empty .primary,.empty .ghost,.empty .duo{align-self:stretch}
+.empty .primary,.empty .ghost{align-self:stretch}
 .empty .chips{justify-content:center;margin-top:4px}
-.empty .e-leise{margin:4px 0 0;font-size:var(--t-neben);color:var(--mid);max-width:none}   /* P9: leise Zeile unter dem einen Knopf (Finanzen leer) */
 .ein-kopf{margin-top:0}
 #einsheet .l small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;flex-wrap:wrap}
@@ -241,7 +239,7 @@ dialog::backdrop{background:rgba(3,5,12,.5);-webkit-backdrop-filter:blur(16px) s
 /* N10 (P1): ein zweites Blatt darüber legt hell nur noch einen Hauch Dunkel dazu, sonst würde der Grund fast dunkelgrau */
 @media (prefers-color-scheme:light){dialog.oben::backdrop{background:rgba(3,5,12,.16)}}
 @media (min-width:560px){dialog{margin:auto}}
-#form,#wform,#mform,#tform,#kform,#xform,#lform,#pform,#aform,#nform,#bform,#uform,#teform,#wpform,#ubform{display:flex;flex-direction:column;gap:16px;padding:20px 16px 22px}
+#form,#wform,#tform,#kform,#xform,#lform,#pform,#ubform{display:flex;flex-direction:column;gap:16px;padding:20px 16px 22px}
 .sh-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sh-head h2{margin:0;font-family:var(--display);letter-spacing:-.02em}
 .x{border-radius:50%;background:var(--fill);display:grid;place-items:center}
@@ -250,7 +248,7 @@ dialog::backdrop{background:rgba(3,5,12,.5);-webkit-backdrop-filter:blur(16px) s
 input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{font:inherit;font-size:var(--t-feld);color:var(--ink);background:var(--surface);padding:11px 14px;width:100%;min-width:0;box-shadow:var(--rand-s)}
 /* Eingabefelder (v95, mein Vorschlag, sein „überall nachziehen“): fast Kapseln und ohne blauen Rahmen. Beim Tippen zeigt wie in iOS die blaue Einfügemarke, wo man ist;
    das Feld bekommt nur eine feine graue Kante. Markierter Text ist zart blau hinterlegt statt kräftig. */
-input:focus-visible,.n-text:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--mid)}
+input:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--mid)}
 input,textarea{caret-color:var(--accent)}
 ::selection{background:color-mix(in srgb,var(--accent) 34%,transparent)}
 /* iPhone: Datumsfelder sind sonst breiter als ihr Platz, dann ragt das Feld rechts hinaus und das Blatt lässt sich seitlich wischen */
@@ -262,7 +260,6 @@ dialog{overscroll-behavior:contain}
 /* Feld, das ein Blatt zum Wählen öffnet statt der Tastatur (v123: Dauer in „Einheit ändern“). Sieht aus wie ein Eingabefeld. */
 .feldknopf{display:flex;align-items:center;width:100%;min-height:44px;padding:11px 14px;border:0;border-radius:22px;background:var(--surface);color:var(--ink);font:inherit;font-size:var(--t-feld);text-align:left;box-shadow:var(--rand-s)}
 .feldknopf.leer{color:var(--muted)}
-.duo .feldknopf{justify-content:flex-start}   /* wie die Felder daneben linksbündig, nicht mittig wie Knöpfe in .duo */
 .stepper{display:flex;align-items:center;gap:8px}
 .stepper button{flex:none;width:44px;height:44px;font-size:var(--t-blatt);line-height:1}
 .stepper input{text-align:center;font-weight:700;font-size:var(--t-blatt);padding:9px 8px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
@@ -374,10 +371,6 @@ dialog{overscroll-behavior:contain}
 .fig{display:flex;flex-direction:column;gap:2px;min-width:0}
 .fig b{line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig span{color:var(--muted);font-weight:500}
-.legend{display:flex;flex-wrap:wrap;gap:8px 12px;color:var(--muted);margin:0}
-.legend span{display:inline-flex;align-items:center;gap:8px}
-.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
-.legend[hidden]{display:none}
 
 /* Bereiche und Leiste */
 body{display:flex;flex-direction:column;overflow:hidden}
@@ -449,7 +442,6 @@ svg.scrub{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-t
 .pz{padding-right:16px;font-size:var(--t-wert);font-variant-numeric:tabular-nums}
 .goal.ruhig.is-done .pz{color:var(--good)}
 .pz.down{color:var(--danger)}
-.goal.is-idle .glyph{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--at)}
 
 /* Finanzen (im Code „haushalt“) */
 .tabs-in{grid-template-columns:repeat(var(--n,5),minmax(0,1fr));max-width:min(452px,calc(var(--n,5) * 96px + 10px))}   /* --n = Zahl der eingeschalteten Bereiche (leiste()); mit weniger Bereichen wird die Kapsel schmaler, statt die Knöpfe zu strecken */
@@ -473,15 +465,8 @@ body.solo .toast{bottom:calc(16px + var(--ru))}
 .mnav b{font-family:var(--display);font-weight:700;letter-spacing:-.01em}
 .mnav button{border-radius:50%;display:grid;place-items:center}
 .hero h1.neg{color:var(--danger)}
-.mbar{display:flex;overflow:hidden}
-.mbar i{display:block;height:100%}
-.mbar .fx{background:var(--mid)}
 .fig .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
 .cats{display:flex;flex-direction:column}
-.cat{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
-.cat b{font-variant-numeric:tabular-nums}
-.cat .track{grid-column:1/-1;background:var(--fill);overflow:hidden}
-.cat .track i{display:block;height:100%}
 .entries button.two{align-items:center}
 .entries .l{display:flex;flex-direction:column;min-width:0;gap:1px}
 .entries .l small{color:var(--muted)}
@@ -498,7 +483,7 @@ svg.wahl .g-pos,svg.wahl .g-neg{opacity:.28}
 svg.wahl .g-pos.sel,svg.wahl .g-neg.sel{opacity:1}
 svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .g-zero{stroke:var(--muted);stroke-width:1}
-#mform .stepper input,#tform .stepper input{text-align:left;padding-left:16px}
+#tform .stepper input{text-align:left;padding-left:16px}
 
 /* Training */
 .last{gap:0}
@@ -520,11 +505,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .entries .r small.down{color:var(--danger)}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #t-calc{min-height:20px}
-
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.duo button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.duo svg{width:15px;height:15px;flex:none;opacity:.85}
-.duo .ghost{font-size:var(--t-wert);font-weight:600}
 .links{display:flex;flex-wrap:wrap;gap:2px 24px}
 .chip.more{min-height:0;align-self:center;padding:0;display:inline-grid;place-items:center;border-radius:50%}
 .chip.more svg{width:14px;height:14px}
@@ -544,7 +524,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov .ic{grid-area:ic;display:grid;place-items:center}
 .ov .ic svg{width:17px;height:17px}
 .ov .k{grid-area:k;font-size:var(--t-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ov .chev{grid-area:ch;width:12px;height:12px;color:var(--mid)}
 .ov .v{grid-area:v;justify-self:end;font-size:min(clamp(20px,calc(var(--oh,76px)*.26),24px),6.6vw);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ov .v.neg{color:var(--danger)}
 /* Zahl groß, Einheit und Wort klein (v178, wie bei den großen Zahlen der Bereiche): „−12.856 € im Minus“ passte sonst bei 320 px nicht neben den Namen */
@@ -555,14 +534,10 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov{--gw:min(96px,25vw,calc((var(--oh,76px) - 36px) * 3.3))}
 .ov-g{flex:none;width:var(--gw);margin-left:auto;aspect-ratio:120/36;height:auto;overflow:visible}   /* in flachen Karten kleiner, damit sie nicht an die Unterkante stößt */
 .ov-g .g-trend,.ov-g .g-end{stroke:var(--c)}
-.ov-g .g-vor{stroke-dasharray:.1 4.5}
-.ov-g .of0{stop-color:var(--c)}
-.ov-g .of1{stop-color:var(--c);stop-opacity:0}
 /* Woche als sieben Säulen: gefüllt = an dem Tag etwas eingetragen, heute höher, kommende Tage blass */
 .ov-w{flex:none;width:var(--gw);margin-left:auto;display:flex;align-items:flex-end;justify-content:space-between;height:min(20px,calc(var(--oh,76px) - 40px))}
 .ov-w i{width:7px;height:70%;border-radius:4px;background:var(--fill);transform-origin:50% 100%}
 .ov-w i.heute{height:100%}
-.ov-w i.spaet{opacity:.45}
 .ov-w i.an{box-shadow:none}
 #v-heute.dicht .ov{grid-template-areas:"ic k u v ch"}
 #v-heute.dicht .ov-u{justify-content:flex-end;overflow:hidden}
@@ -576,20 +551,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 #v-heute.hoch .ov-u{display:contents}
 #v-heute.hoch .ov .s{grid-area:s}
 /* Termine auf Heute (v185): mehrere Termine eines Kalenders an einem Tag in einer Zeile, ein langer Text endet mit drei Punkten */
-/* Umsatz bei der Arbeit (v169): Tabelle, links die Zeilen, je Spalte ein Zeitraum, Zahlen rechtsbündig */
-.card.u-tab{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px}
-.u-tab .u-l{font-size:var(--t-wert);min-width:0}
-.u-tab .u-l small{display:block;font-size:var(--t-neben);color:var(--muted);margin-top:2px}
-.u-tab b{font-size:var(--t-blatt);text-align:right;white-space:nowrap}
-/* Woche und Monat auf Heute (v173): Zeilen mit Symbol des Bereichs, Werte groß */
-.zsf{padding:4px 16px}
-.zsf .kv{padding:10px 0;row-gap:1px}
-.zsf .zl{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:var(--t-wert);font-weight:500}
-.zsf .ic{flex:none;width:28px;height:28px;display:grid;place-items:center}
-.zsf .ic svg{width:16px;height:16px}
-.zsf .kv b{font-size:var(--t-blatt)}
-.zsf .kv b small{font-size:var(--t-neben)}
-.zsf .kv .delta{font-size:var(--t-neben)}
 /* Hinweise auf Heute (Sicherung, Rückblick) in einer Fläche */
 /* Finanzen im Monat (v269, Form aus seinem Entwurf A): Graph randlos über die ganze Breite, darunter eine ruhige Liste */
 .a-graph{margin:12px -16px 0;height:112px}
@@ -604,12 +565,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-liste button.kv:active{opacity:var(--gedrueckt)}
 .a-liste .kv+.kv{border-top:.5px solid var(--line)}
 .a-liste+.primary,.a-liste+.ghost{margin-top:12px}
-/* Finanzen „übrig“ (v270, seine Wahl C): das Verfügbare als gestrichelte Linie im Graphen, das Übrige als Schild darüber */
-.mlauf .a-graph{position:relative}
-.mlauf .a-graph svg{position:relative;z-index:1}   /* das Schild beim Ablesen liegt über „… € übrig“ */
-.f-grenze{stroke:var(--c-money);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke;opacity:.8}
-.f-gt{position:absolute;right:16px;font-size:var(--t-neben);font-weight:600;color:var(--orange-text);pointer-events:none}
-.f-gt.neg{color:var(--danger)}
 /* Gym (v269, seine Wahl A): drei Werte in einer Karte, durch feine Linien getrennt; Niveau gold am Höchststand, die Kurve darunter mit goldenem Punkt */
 .a-liste .kv{min-height:50px;align-content:center;padding:6px 0}
 .a-liste .kv>span:first-child{color:var(--ink);display:flex;align-items:center;gap:8px}
@@ -620,8 +575,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Ebenen in Finanzen (v271, seit v278 als Blatt ansheet): Zeile mit Pfeil öffnet sie; Sparquote schlicht mit Abstand darunter */
 .a-liste .kv-go b{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .kv-go b svg{width:13px;height:13px;color:var(--muted);opacity:.6;flex:none}
-.a-sq{margin-top:22px}
-.a-sq .kv>span:first-child{color:var(--muted)}
 #an-body .hero .date:empty{display:none}   /* v278: im Blatt einer Ebene sagt der Titel oben, was es ist */
 #an-body .hero+.entries{margin-top:18px}   /* v285 (sein Bildschirmfoto „verbuggt“): Einnahmen und Fixkosten klebten an der großen Zahl */
 #an-body .fuss{margin-top:16px}   /* v285: Fuß der Ebenen in Finanzen schnitt die Unterkante der Liste ab (−8 px), jetzt mit Luft darunter */
@@ -631,13 +584,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .k-kr-note{margin:4px 0 0}
 /* Nächstes auf Heute (v271) */
 .card.hn{margin:0;padding:0 14px;gap:0}
-.hn .kv.hn-z{grid-template-columns:minmax(0,1fr) auto;min-height:44px}
-.hn .kv.hn-z>span:first-child{color:var(--ink);min-width:0}
-.hn .hn-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-size:var(--t-text)}
 .hn .kv-go b small{font-family:var(--body);font-size:var(--t-klein);font-weight:400;color:var(--muted);margin:0}
-.hn .dot.wp-p{background:var(--pg,var(--accent));margin:0;vertical-align:0}
 /* Fortschritt (v271): Zeile mit Name, kleiner Kurve (Strich in der Mitte = Anfang) und Wert mit Veränderung darunter */
-.f-zeit{color:var(--muted);font-size:var(--t-klein);margin:12px 4px 0}
 .f-liste{margin-top:0}
 .f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 64px 106px;align-items:center;gap:0 12px}   /* feste Spalte: alle Kurven beginnen an derselben Stelle (sein Wort) */
 .f-liste .kv.f-z>span:first-child{color:var(--ink)}
@@ -710,24 +658,11 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .f-sp path:not(.g-end){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:url(#g-schein)}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
-.pf-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
-.pf-t{font-size:var(--t-text);color:var(--muted)}
-.pf-z{font-family:var(--mono);font-size:var(--t-text);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em;word-spacing:-.15em}
-.pf-z svg{width:15px;height:15px;display:block;color:var(--good)}
-.pf-r{display:block;width:100%;padding:0 0 13px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pf-r .pf-k{margin-bottom:8px}
-.pf-r .pf-t{font-size:var(--t-wert);font-weight:600;color:var(--ink)}
-.pf-r .pf-z{font-size:var(--t-wert)}
-.pf-r:active .pf-l{opacity:var(--gedrueckt)}
-.pf-l{display:flex;gap:3px;height:6px}
-.pf-s{position:relative;display:block;min-width:0;height:100%;border-radius:3px;background:var(--fill)}   /* ohne overflow:hidden, sonst wäre das Leuchten abgeschnitten */
-.pf-s b{position:absolute;inset:0;border-radius:inherit;background:var(--pc);transform-origin:left center;transform:scaleX(var(--f,0));transition:transform .8s var(--aus),background .4s}
 /* Farben der Bereiche (v242, sein Wunsch „Bereiche kennzeichnen“): fest, nicht die Akzentfarbe, damit sie sich nie mit ihr beißen */
 .c-woche{--pg:var(--accent);--pc:linear-gradient(90deg,var(--accent),var(--accent2))}   /* Woche: eine Leiste im Akzent */
 .c-uni{--pg:var(--pf-uni);--pc:linear-gradient(90deg,var(--pf-uni),var(--pf-uni2))} .c-prom{--pg:var(--pf-prom);--pc:linear-gradient(90deg,var(--pf-prom),var(--pf-prom2))}
 .c-sport{--pg:var(--pf-sport);--pc:linear-gradient(90deg,var(--pf-sport),var(--pf-sport2))} .c-todo{--pg:var(--pf-todo);--pc:linear-gradient(90deg,var(--pf-todo),var(--pf-todo2))}
 .c-eig{--pg:var(--pf-eig);--pc:linear-gradient(90deg,var(--pf-eig),var(--pf-eig2))}
-.pf-r.fertig .pf-s b{background:var(--good);--pg:var(--good)}
 /* Gesundheit → Nacht (v242, sein Wort 9.12.: „high end, smooth und trotzdem definiert und scharf, minimalistisch“): Kacheln wie die Flächen von Fein (Glas, eine Haarkante, keine Linie),
    Zahl in Track Mono 400, Name klein mit Punkt in der Farbe des Werts, darunter eine Haarlinie mit dem eigenen Bereich und dem Wert als scharfem Punkt mit Ring */
 .n-hero{padding:2px 2px 4px}
@@ -760,8 +695,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 #v-gewicht .er{margin-bottom:12px}
 /* v273 (seine Wahl A 12.12.): vier Stufen in klaren Einzelfarben statt Verlauf (seit v277 Rot und Grün aus --rot und --good wie überall; Orange und sein Indigo fest), das Wort oben rechts in der Farbe (zur Schrift hin gemischt, damit es hell lesbar bleibt) */
 .er-s0{--e1:var(--rot);--e2:var(--rot)} .er-s1{--e1:#FF9F0A;--e2:#FF9F0A} .er-s2{--e1:var(--good);--e2:var(--good)} .er-s3{--e1:#6366F1;--e2:#6366F1}
-.er .er-k span:last-child{color:color-mix(in srgb,var(--e1) 82%,var(--ink));font-weight:600}
-@media (prefers-color-scheme:light){.er.er-s1 .er-k span:last-child{color:var(--maessig)}}   /* „mäßig erholt“ hell dunkler (ChatGPT-Prüfung 19.12.: Orange auf Weiß 2,9:1, jetzt rund 5:1); dunkel und der Ring bleiben */
+@media (prefers-color-scheme:light){.er-kopf.er-s1 .er-kt b{color:var(--maessig)}}   /* „mäßig erholt“ hell dunkler (ChatGPT-Prüfung 19.12.: Orange auf Weiß 2,9:1, so rund 5:1). Die Regel galt bis v306 dem alten Kopf (.er-k) und fehlte dem neuen seit v307. */
 /* Track.-Alter (v265): seit v271 Wolke aus Licht (seine Wahl B 12.12., davor Ring aus Licht), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
    (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
 .al{--al:var(--pf-sport);position:relative;display:block;width:100%;height:330px;margin:0 0 10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}   /* v282: ein echter Knopf statt section mit tabindex (sein Bild 12.12.: blauer Rahmen um die Wolke; Safari setzt den Fokus beim Tippen nur auf tabindex, nicht auf Knöpfe) */
@@ -791,8 +725,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:400;font-size:var(--t-mittel);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .er-ring b small{font-family:var(--body);font-size:var(--t-etikett);font-weight:500;color:var(--muted);margin-left:1px}
 .er-t{display:grid;gap:8px;min-width:0}
-.er-k{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:var(--t-neben);color:var(--muted)}
-.er-k span:first-child{color:var(--ink);font-weight:600;font-size:var(--t-text)}
 .er-r{display:grid;grid-template-columns:minmax(0,62px) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:var(--t-neben);color:var(--muted)}
 .er-r > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .er-r .nw-b{grid-area:auto;margin:0}
@@ -828,7 +760,7 @@ svg.ph-svg.wahl [data-bx]{opacity:.35} svg.ph-svg.wahl [data-bx].sel{opacity:1}
 .sl-kopf.zr .seg2.mini{grid-template-columns:repeat(2,auto)} .sl-kopf.zr .seg2.f-zr{grid-template-columns:repeat(5,auto)} .sl-kopf.zr .seg2.mini::before{display:none}   /* Zeitraum (v272): 30 Tage oder 6 Monate, ohne „Ø“ davor */
 .sl-kopf .seg2.mini::before{content:"Ø";align-self:center;padding:0 2px 0 8px;font-size:var(--t-neben);color:var(--muted);font-family:var(--mono)}
 .sl-kopf .seg2.mini button{min-width:44px;padding:4px 10px}
-  .sl-kopf .note{font-size:var(--t-neben)} .sl-kopf .seg2.mini::before{padding:0 0 0 6px} .sl-kopf .seg2.mini button{padding:4px 7px}}
+@media (max-width:360px){.sl-kopf .note{font-size:var(--t-neben)} .sl-kopf .seg2.mini::before{padding:0 0 0 6px} .sl-kopf .seg2.mini button{padding:4px 7px}}
 .sl-b{opacity:.55} .sl-b.hier{opacity:1}
 svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
 .sl-r{fill:var(--pf-uni)}
@@ -912,72 +844,12 @@ body.bearb .top.klein .mark{visibility:hidden}
 .ng-sub{margin:-4px 0 10px}
 .kv b span{font-size:inherit;color:inherit}
 .kv b small{word-spacing:normal}   /* „kg im Schnitt“: erbte sonst die −0,15 em der großen Zahl in Pixeln (−3 px), die Wörter klebten zusammen (Bild 9.12.) */   /* farbiger Wert in der Zeile (Kraft je kg, v242), sonst nähme er die Größe der Beschriftung */   /* Statistik (v242): gleiche Leisten, kein Knopf */
-/* Statistik der Wochen (v263, seine Wahl B): Kacheln zu zweit, großer Anteil in Mono, darunter „n von m Wochen“ */
-.wp-stat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.wp-k{min-width:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);padding:14px 16px}
-.wp-k small{display:flex;align-items:center;gap:8px;font-size:var(--t-klein);color:var(--muted)}
-.wp-k small i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--pc)}
-.wp-k b{display:block;font-family:var(--mono);font-weight:400;font-size:var(--t-titel);line-height:1.15;color:var(--ink);margin:6px 0 2px;font-variant-numeric:tabular-nums}
-.wp-k b em{font-style:normal;font-size:var(--t-reiter);color:var(--muted)}
-.wp-k span{font-size:var(--t-neben);color:var(--muted)}
 /* Blatt „Fällig“ (v242) */
-.fa-l{list-style:none;margin:0 0 6px;padding:0;background:var(--surface);border-radius:var(--r-teil);box-shadow:var(--rand)}
-.fa-e{display:flex;align-items:center;min-height:52px;padding-left:12px}
-.fa-e+.fa-e{border-top:.5px solid var(--line)}
-.fa-e.weg{overflow:hidden;opacity:0;pointer-events:none;transition:height .22s ease .16s,opacity .18s ease .16s}
-.fa-k{position:relative;flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;box-shadow:inset 0 0 0 1.5px var(--mid);cursor:pointer}
-.fa-k::after{content:"";position:absolute;inset:-11px}
-.fa-k.leer{box-shadow:none;background:var(--pc);width:8px;height:8px;margin:0 7px;cursor:default}
-.fa-k.leer::after{display:none}
-.fa-e.weg .fa-k,.fa-k.an{background:var(--good);box-shadow:none;color:var(--bg);display:grid;place-items:center}
-.fa-k.an svg{width:12px;height:12px}
-.fa-e.an .fa-x span{color:var(--muted)}
-.fa-t{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 14px 6px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-span.fa-t{cursor:default}
-.fa-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:var(--t-feld)}
-.fa-x span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fa-x small{font-size:var(--t-neben);color:var(--muted)}
-.fa-w{flex:none;font-size:var(--t-klein);color:var(--muted)}
-.fa-w.rot{color:var(--danger)}
-.fa-w.heu{color:var(--at)}
-.fa-leer{text-align:center;margin:28px 0}
-@media (prefers-reduced-motion:reduce){.pf-s b{transition:none}}
 /* Einstellungen → Heute → Pflichten: je Pflicht Name (oder Art) mit Löschen, darunter die sieben Tage als kleine Kreise; darunter die Zeilen zum Hinzufügen */
-/* Sieben Tage mit je 44 px. Nur die Berührungsfläche reicht bis zum Blattrand. */
-#wpsheet{min-width:308px}
-.pf-w{display:flex;justify-content:space-between;margin-inline:min(0px,50% - 154px)}
-.pf-d{position:relative;width:36px;height:36px;margin:4px;padding:0;border:0;border-radius:50%;background:var(--fill);box-shadow:var(--rand-s);color:var(--muted);font:inherit;font-size:var(--t-klein);font-weight:500;cursor:pointer}
-.pf-d::after{content:"";position:absolute;inset:-4px}
-.pf-d[aria-pressed="true"]{font-weight:600}
-.pf-d:active{opacity:var(--gedrueckt)}
-.pf-ab{display:flex;align-items:center;justify-content:space-between;gap:8px;width:calc(100% + 28px);min-height:44px;margin:0 -14px;padding:0 14px;border:0;border-top:.5px solid var(--line);background:none;color:var(--at);font:inherit;font-size:var(--t-wert);font-weight:600;text-align:left;cursor:pointer}   /* Wochenplan (v261): Abschluss fällig */
-.pf-ab svg{width:13px;height:13px;flex:none}
-.pf-ab:active{background:var(--fill)}
-.wp-p{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--pc);vertical-align:1px}
-.fa-x small .ncl{display:inline-flex;margin-right:5px;color:var(--at);vertical-align:-1px} .fa-x small .ncl svg{width:11px;height:11px}
-.wp-e.z .fa-x span{color:var(--muted);text-decoration:line-through}
-.wp-e .fa-t:focus{color:var(--at);outline-offset:-3px;border-radius:var(--r-teil)}
-.wp-z{flex:none;margin-right:12px}
-.wp-sp{margin:-6px 0 0;text-align:center}
-.wp-st{padding-bottom:0}
-.wp-ab-k small{display:inline-flex;align-items:center} .wp-ab-k small svg{width:13px;height:13px}
-.wp-ab-k small.gut,.wp-er b.gut{color:var(--good)} .wp-ab-k small.rot,.wp-er b.rot{color:var(--danger)}
-.wp-erg{padding:4px 16px 10px}
-.wp-er{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;font-size:var(--t-wert)}
-.wp-er+.wp-er{border-top:.5px solid var(--line)}
-.wp-er small{margin-left:8px;font-size:var(--t-neben);color:var(--muted)}
-.wp-er b{font-family:var(--mono);font-weight:400;font-size:var(--t-text)} .wp-er b svg{width:15px;height:15px;display:block}
-.wp-erg .note{margin:6px 0 0}
-.wp-x{width:100%;font-size:var(--t-feld)}
-#fa-body>.primary{width:100%;margin:18px 0 6px}
-#fa-body .fa-l + .entries{margin-top:10px}   /* v300: „Ganze Woche“ stand 6 px unter der Liste, sonst liegen zwischen zwei Kästen 10 */
 .reminds{display:grid;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
 .reminds .remind{min-height:44px;padding:8px 16px;border-radius:0;background:none;box-shadow:none}
 .reminds .remind+.remind{border-top:.5px solid var(--line)}
 .reminds .remind:active{background:var(--fill)}
-.rv-a{position:relative;border:0;background:none;padding:0;font:inherit;color:var(--at)}   /* Satz der Rentenversicherung im Jahr: antippbar, ohne eigene Zeile */
-.rv-a::after{content:"";position:absolute;inset:-14px -10px}
-.rv-a:active{opacity:var(--gedrueckt)}
 .remind{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:36px;padding:7px 14px;border:0;border-radius:var(--r-teil);font-size:var(--t-klein);color:var(--muted);text-align:left}
 .remind b{flex:none;color:var(--at);font-weight:600}
 .remind:active{background:var(--fill)}
@@ -991,9 +863,6 @@ span.fa-t{cursor:default}
 .ins+.ins{border-top:.5px solid var(--line)}
 .ins b{font-weight:600}
 .ins span{color:var(--muted)}
-button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100%;font:inherit;color:inherit}
-.cat b small{font-weight:500;color:var(--muted)}
-.cat.over b{color:var(--danger)}
 .subtabs{display:flex}
 .subtabs button{border:0;background:none}
 #k-items{display:flex;flex-direction:column;gap:12px}
@@ -1010,7 +879,7 @@ button.cat{background:none;border:0;padding:0;margin:0;text-align:left;width:100
 .kset button::after{content:"";position:absolute;inset:-4px}
 .kset button,.x.sm{width:36px;height:36px;border-radius:50%;font-size:var(--t-blatt);line-height:1;display:grid;place-items:center;padding:0}
 .x.sm svg{width:12px;height:12px}
-#kform .stepper input,#lform .stepper input,#pform .stepper input,#mform #m-catnew{text-align:left;font-family:var(--body);font-weight:400;font-size:var(--t-feld);letter-spacing:0;padding:11px 14px}   /* v287: auch der Name einer neuen Kategorie (stand in der Zahlenschrift, der Platzhalter war abgeschnitten) */
+#kform .stepper input,#lform .stepper input,#pform .stepper input{text-align:left;font-family:var(--body);font-weight:400;font-size:var(--t-feld);letter-spacing:0;padding:11px 14px}
 .entries .xrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .entries b.up{color:var(--good)}
 .entries b.down{color:var(--danger)}
@@ -1110,38 +979,15 @@ dialog:not(:has(.fuss:not([hidden]))) .toast{bottom:calc(var(--kb,0px) + 22px)}
 #lsheet .toast{bottom:calc(var(--kb,0px) + 16px + var(--ru))}
 #csheet .toast{bottom:calc(70px + var(--unten))}
 /* Notizen, Arbeit und Uni im Planer */
-#n-main,#n-list{display:flex;flex-direction:column;gap:12px}
-#n-main>.sec,#n-main>.blk.wrap>.sec{margin:8px 2px -6px}
-.entries .trow{display:flex;align-items:stretch}
 .tk{flex:none;width:44px;min-height:40px;border:0;background:none;display:grid;place-items:center;padding:0}
 .entries .tk{width:44px;padding:0 0 0 8px;justify-content:center;align-items:center}
 .tk i{width:22px;height:22px;border-radius:50%;border:2px solid var(--mid);display:grid;place-items:center;color:#fff}
-.entries .trow .two{padding-left:8px;min-width:0}
-
-.nrow .l{min-width:0}
-.ntxt{white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.n-text{font:inherit;font-size:var(--t-feld);line-height:1.45;color:var(--ink);background:var(--surface);border:0;border-radius:22px;padding:12px 14px;width:100%;min-height:72px;resize:none;overflow:hidden}
-.n-text::placeholder{color:var(--muted)}
 /* Deadline einer Notiz (v237): eine Reihe Chips unter dem Text; „Datum“ trägt ein unsichtbares Datumsfeld, ein Tipp öffnet die Auswahl von iOS */
-.n-dl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}
-.n-dl+.n-dl{margin-top:0}
-.n-dl[hidden]{display:none}
-.n-dl>span{display:flex;color:var(--muted);margin:0 2px 0 4px}
-.n-dl>span svg{width:14px;height:14px}
-.n-dd{display:inline-flex;align-items:center}
-.n-dd::after{content:none}
-.n-dd input{position:absolute;inset:-4px 0;width:100%;height:calc(100% + 8px);min-height:0;opacity:0;padding:0;border:0;font-size:var(--t-feld)}
 .entries .l small.dl{display:inline-flex;align-items:center;gap:4px}
-.nsub{display:flex;gap:8px;align-items:center;margin-top:2px}
-.nsub small{margin:0}
 .entries .l small.nk{color:var(--at);font-weight:600}
 .entries .l small.ncl{display:inline-flex;color:var(--at)}
 .entries .l small.ncl svg{width:11px;height:11px}
 .entries .l small.dl svg{width:11px;height:11px;flex:none}
-.entries .l small.dl-h{color:var(--at);font-weight:600}
-.entries .l small.dl-alt{color:var(--danger);font-weight:600}
-.cat,button.cat{font-size:var(--t-text)}
-.cat .roll{font-size:var(--t-neben)}
 .kv{padding:6px 0}
 .kv b{font-size:var(--t-wert)}
 .kv b small{font-size:var(--t-neben)}
@@ -1151,7 +997,6 @@ dialog:not(:has(.fuss:not([hidden]))) .toast{bottom:calc(var(--kb,0px) + 22px)}
 .note{font-size:var(--t-neben)}
 .ins b{font-size:var(--t-text)}
 .ins span{font-size:var(--t-neben)}
-.mbar{height:8px;margin-bottom:-6px}
 .tab{padding:6px 0 5px}
 .tab svg{width:20px;height:20px}
 /* Fußzeile (v102): eine ruhige Zeile „Gespeichert auf diesem Gerät · v…“, darunter nur in der iPhone-App deren Fassung */
@@ -1160,7 +1005,6 @@ dialog:not(:has(.fuss:not([hidden]))) .toast{bottom:calc(var(--kb,0px) + 22px)}
 #h-line{display:block;margin-top:2px;font-size:var(--t-mini)}
 #h-line::before{content:none}
 .linkbtn{font-size:var(--t-klein)}
-.legend{font-size:var(--t-etikett)}
 #form .fig b{font-size:var(--t-blatt)}
 
 /* Wochenleiste und Kalender, in jedem Bereich. Punkte: g = Training, b = erledigt/eingetragen, p = teilweise */
@@ -1181,11 +1025,7 @@ u.g{background:var(--good)}
 u.b{background:var(--accent)}
 u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 /* Termine (v130): Punkt in der Farbe des Kalenders vor dem Titel; das Blatt zeigt entweder die Felder oder den Hinweis auf die fehlende Erlaubnis */
-#te-kal .kf{margin-right:6px;vertical-align:.5px}
 .kf{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1.5px;background:var(--accent)}
-.te-in{display:flex;flex-direction:column;gap:16px}
-.te-in[hidden],#teform .duo[hidden]{display:none}
-#te-tage.ein{grid-template-columns:1fr}
 .toast.nur{padding-right:16px}
 .toast.nur button{display:none}
 #csheet{height:92%;overflow:hidden}
@@ -1216,10 +1056,6 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
    ich will den iOS-Look oder noch besser“. Wie dort: Vollbild (Glas wie das Training, dunkler), große Überschrift des Monats, Wochentage als Buchstaben, der Name jedes Monats steht
    über seinem ersten Tag (der laufende rot), Striche nur über vorhandenen Tagen, heute ein roter Kreis, je Tag eine Kapsel mit einem Abschnitt je Termin in gedämpfter Farbe
    (ein einzelner Termin mit Uhrzeit: ein Punkt), im Tag die Uhrzeit als rote Kapsel und Termine in satter, dunkler Tönung ihrer Farbe. Die anderen Bereiche behalten ihren Kalender. */
-.cs-akt{justify-self:end;display:flex;border-radius:999px;background:var(--fill);box-shadow:var(--rand-s)}
-.cs-akt[hidden],.cs-sbar[hidden],.cs-such[hidden]{display:none}
-.cs-akt button{position:relative;width:48px;height:44px;border:0;background:none;color:var(--ink);display:grid;place-items:center}
-.cs-akt svg{width:20px;height:20px}
 #cs-today{justify-self:end}
 #csheet.ios{width:100%;max-width:480px;height:100%;max-height:none;margin:0 auto;border-radius:0;background:var(--sheet-fest);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding-top:var(--ro)}
 #csheet.ios::before{display:none}
@@ -1231,29 +1067,13 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #csheet.ios.tag #cs-close{justify-content:flex-start}   /* wächst der Knopf zur Kapsel (knopfMorph), bleibt der Pfeil vorn stehen und der Monat kommt hinten dazu */
 #csheet.ios #cs-close svg{flex:none;width:9px;height:16px}
 #csheet.ios:not(.tag) #cs-close svg{width:17px;height:10px}
-.cs-mon{margin:8px 20px 8px;font-size:var(--t-titel);font-weight:700;letter-spacing:-.02em;line-height:1.15}
-#csheet:not(.ios) .cs-mon,#csheet.tag .cs-mon,#csheet.such .cs-mon{display:none}
 #csheet.ios .cs-wd{padding:2px 0 7px;border-bottom:.5px solid var(--line)}
 #csheet.ios .cs-wd span{font-size:var(--t-etikett);font-weight:600;color:var(--ink)}
 #csheet.ios .cs-wd span.we{color:var(--muted)}
-.cs-sbar{display:flex;align-items:center;gap:8px;padding:8px 14px 6px}
-.cs-sbar .linkbtn{flex:none;font-size:var(--t-reiter)}
-.cs-q{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:var(--fill);box-shadow:var(--rand-s);color:var(--muted)}
-.cs-q svg{flex:none;width:18px;height:18px}
-.cs-q input{flex:1;min-width:0;border:0;background:none;padding:0;color:var(--ink);font-size:var(--t-reiter);-webkit-appearance:none;appearance:none;outline:none;box-shadow:none}
-.cs-q input::-webkit-search-cancel-button{display:none}
-#csheet.such .cs-top,#csheet.such .cs-wd,#csheet.such .cs-body,#csheet.such .cs-day,#csheet.such .cs-heute{display:none}
-.cs-such{flex:1;min-height:0;overflow-y:auto;padding:4px 16px calc(24px + var(--ru))}
-.cs-such h4{margin:16px 4px 6px;font-size:var(--t-klein);font-weight:600;color:var(--muted)}
-.cs-such .note{margin:18px 4px}
-.cs-heute{position:absolute;left:16px;bottom:calc(16px + var(--ru));z-index:3;height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:var(--rand-a);color:var(--ink);font-size:var(--t-feld);font-weight:500}
-#csheet:not(.ios) .cs-heute{display:none}
 #csheet.ios .cs-body{padding:0 0 calc(100px + var(--ru))}
 #csheet.ios .cs-day{display:none}
 #csheet.ios .cm{padding-top:18px}
 #csheet.ios .cgrid{row-gap:0;grid-template-columns:repeat(7,minmax(0,1fr))}
-.cm-l{justify-self:center;width:0;display:flex;justify-content:center;white-space:nowrap;padding:0 0 8px;font-size:var(--t-blatt);font-weight:600;letter-spacing:-.01em}
-.cm-l.jetzt{color:var(--rot)}
 #csheet.ios .cd{border-top:.5px solid var(--line);min-height:70px;padding:6px 0 0;gap:4px}
 #csheet.ios .cd b{width:38px;height:38px;font-size:var(--t-blatt);font-weight:400}
 #csheet.ios .cd.sel b{background:none;color:var(--ink)}
@@ -1261,7 +1081,6 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #csheet.ios .cd.now b{background:var(--rot);color:var(--kg);font-weight:600}
 #csheet.ios .cd[data-kw],#csheet.ios .cd-kw{position:relative}
 #csheet.ios .cd[data-kw]::before,#csheet.ios .cd-kw::before{content:attr(data-kw);position:absolute;left:3px;top:5px;font-size:var(--t-mini);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}   /* Kalenderwoche (v152) */
-.tv-t small{font-size:var(--t-neben);font-weight:500;color:var(--muted)}
 .wk i.mk,.cd i.mk{gap:0;align-items:center}
 .mk .pt{display:block;width:6px;height:6px;border-radius:50%}
 .mk .kap{display:flex;height:5px;border-radius:3px;overflow:hidden}
@@ -1271,9 +1090,6 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #csheet.ios.tag .cs-day{display:flex;flex:1;min-height:0;max-height:none;flex-direction:column;gap:0;padding:0;border-top:0;overflow:hidden}
 /* Tag (v147, sein Video aus Apples Kalender: „genau gleichen smoothen Effekt“): Woche und Tag liegen je dreimal nebeneinander (davor, jetzt, danach) und folgen beim Wischen dem Finger.
    Alle drei liegen im selben Feld eines Rasters übereinander (grid-area 1/1) und stehen nur über transform nebeneinander: So bestimmt der höchste die Höhe, und nichts springt. */
-.tv-k{flex:none;touch-action:pan-y;border-bottom:.5px solid var(--line);-webkit-user-select:none;user-select:none}
-.tv-wb{display:grid}
-.tv-wk{grid-area:1/1;display:grid;grid-template-columns:repeat(7,1fr);padding:4px 0 8px}
 .tw{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink)}
 .tw small{font-size:var(--t-etikett);font-weight:600;line-height:13px;color:var(--ink)}
 .tw.we small{color:var(--muted)}
@@ -1283,36 +1099,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .tw.now b{color:var(--rot);font-weight:600}
 .tw.now.sel b{background:var(--rot);color:var(--kg)}
 .tw:not(.sel):active b{background:var(--fill)}
-.tv-b{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.tv{grid-area:1/1;min-height:0;display:flex;flex-direction:column;touch-action:pan-y;will-change:transform}
-.tv-t{margin:0;padding:10px 16px 8px;text-align:center;font-size:var(--t-wert);font-weight:600;letter-spacing:-.01em}
-.tv-g{display:flex;align-items:flex-start;gap:8px;max-height:33%;overflow-y:auto;padding:0 10px 8px 0;border-bottom:.5px solid var(--line)}
-.tv-g>span{flex:none;width:66px;padding:15px 0 0 12px;font-size:var(--t-etikett);color:var(--muted)}
-.tv-gl{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
-.tv-gp{flex:1 1 calc(50% - 4px);min-width:0;min-height:44px;display:flex;align-items:center;gap:4px;padding:0 8px 0 3px;border:0;border-radius:6px;background:color-mix(in srgb,var(--c) var(--kgp),var(--kg));color:color-mix(in srgb,var(--c) var(--kt),var(--ink));font:inherit;font-size:var(--t-klein);font-weight:600;letter-spacing:-.01em;text-align:left}
-.tv-gp .kf{flex:none;display:grid;place-items:center;width:16px;height:16px;margin:0;border-radius:50%}
-.tv-gp .kf svg{width:10px;height:10px}
-.tv-gp span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-.tl-in{position:relative;height:var(--tlh,888px);margin-bottom:calc(84px + var(--ru))}
-.tl-h{position:absolute;left:62px;right:0;height:0;border-top:.5px solid var(--line)}
-.tl-h span{position:absolute;right:calc(100% + 9px);top:-7.5px;font-size:var(--t-etikett);color:var(--muted);font-variant-numeric:tabular-nums}
-.tl-h.weg span{visibility:hidden}
-.tl-ev{position:absolute;top:0;bottom:0;left:64px;right:8px}
-.tl-e{position:absolute;overflow:hidden;display:flex;flex-direction:column;gap:0;padding:2px 6px 2px 9px;border:0;border-radius:5px;background:color-mix(in srgb,var(--c) var(--kgp),var(--kg));color:color-mix(in srgb,var(--c) var(--kt),var(--ink));font:inherit;font-size:var(--t-neben);line-height:1.25;text-align:left}
-.tl-e .kf{position:absolute;left:0;top:0;bottom:0;width:3px;height:auto;margin:0;border-radius:0}
-.tl-e b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tl-e small{font-size:var(--t-neben);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tl-e.kurz{flex-direction:row;align-items:center;gap:8px;padding-top:0;padding-bottom:0}
-.tl-e:active,.tv-gp:active{opacity:var(--gedrueckt)}
-.tl-now{position:absolute;left:62px;right:0;height:0;border-top:1.5px solid var(--rot);z-index:2;pointer-events:none}
-.tl-now span{position:absolute;right:calc(100% + 2px);top:-9.5px;padding:0 5px;border-radius:6px;background:var(--rot);color:var(--kg);font-family:var(--round);font-size:var(--t-etikett);font-weight:600;line-height:18px;font-variant-numeric:tabular-nums}
-/* Wechsel Monat ↔ Tag (v147, wie in Apples Kalender): Solange er läuft, steht der Monat da und der Tag liegt darüber (position absolute ab der Kopfzeile). Die Bewegung macht kalWandel(). */
-#csheet.ios.wandel .cs-day{display:flex;position:absolute;left:0;right:0;bottom:0;z-index:2;max-height:none;flex-direction:column;gap:0;padding:0;border-top:0;overflow:hidden;pointer-events:none}
-#csheet.ios.tag.wandel .cs-mon{display:block}
-#csheet.ios.tag.wandel .cs-wd{display:grid}
-#csheet.ios.tag.wandel .cs-body{display:block}
-#csheet.ios.wandel .cs-body,#csheet.ios.wandel .cs-akt,#csheet.ios.wandel #cs-close,#csheet.ios.wandel .cs-heute{pointer-events:none}
 
 /* Laufendes Training: eine Übung im Fokus, im Vollbild (v96, sein Wunsch nach einem Bild aus Alpha Progression: „ganzer Bildschirm … will Fokus darauf“).
    Seit v277 deckend in --sheet-fest wie jedes Blatt (sein Wort 12.12.: „mach b überall“, eine Regel für alles, was sich öffnet: eine Stufe über der Seite, ohne Glas).
@@ -1571,20 +1358,6 @@ button.lastx:active{background:var(--fill)}
 .stepper[hidden]{display:none}
 .rows .goal .streak b{font-size:var(--t-blatt)}
 
-/* Budget: Rest mitnehmen */
-.tog{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);cursor:pointer;position:relative}
-.tog[hidden]{display:none}
-.tog input{position:absolute;opacity:0;width:1px;height:1px}
-.tog .tt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.tog .tt b{font-size:var(--t-wert);font-weight:600}
-.tog .tt small{font-size:var(--t-neben);color:var(--muted)}
-.tog .sw{flex:none;width:46px;height:28px;border-radius:14px;border:1px solid var(--line);position:relative;transition:background .15s}
-.tog .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;transition:transform .15s,background .15s}
-.tog input:checked~.sw::after{transform:translateX(18px);background:#fff}
-.tog input:focus-visible~.sw{outline:2px solid var(--at);outline-offset:2px}
-.cat .roll{grid-column:1/-1;color:var(--muted)}
-.cat .ri{width:12px;height:12px;margin-left:6px;vertical-align:-1px;color:var(--muted)}
-
 /* Übungen einklappbar */
 .fold{display:inline-flex;align-items:center;gap:8px}
 .mons{display:flex;flex-direction:column;gap:8px}
@@ -1608,9 +1381,6 @@ button.lastx:active{background:var(--fill)}
 input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border-radius:22px}
 .lx-tab{border-radius:999px}
 .lt-r .pv,.lt-r.act .n,.lt-r .chk{border-radius:var(--r-teil)}
-.cat .track{border-radius:3px}
-.cat .track i{border-radius:3px}
-.mbar{border-radius:4px}
 dialog{border-radius:var(--r-blatt)}
 @media (min-width:560px){dialog{border-radius:var(--r-blatt)}}
 /* Druck: Jede Fläche antwortet sofort auf den Finger und lässt weich wieder los (wie in iOS). Zeilen dunkeln ab, Knöpfe geben nach, kleine Zeichen werden blasser. */
@@ -1620,7 +1390,7 @@ button:active{transition-duration:.04s}
 /* Die ganze Zeile dunkelt ab, auch der Teil neben dem Knopf (Notiz: der Kreis links gehört dazu, antwortet aber selbst nur mit seinem Kreis) */
 .entries li{transition:background-color .15s ease}
 .entries li:has(> button:not(.tk):not(.info):active){background:var(--fill);transition-duration:.04s}
-.x:active,.mnav button:active,.sec-a:active,.linkbtn:active,button.cat:active,.seg2 button:active,.subtabs button:active,.info:active,.l-resv-x:active{opacity:var(--gedrueckt)}
+.x:active,.mnav button:active,.sec-a:active,.linkbtn:active,.seg2 button:active,.subtabs button:active,.info:active,.l-resv-x:active{opacity:var(--gedrueckt)}
 .tab svg,.tk i,.cd b{transition:transform .12s ease,background-color .15s ease}
 .tab:active svg{transform:scale(var(--nach-zeichen))}
 .tk:active i{transform:scale(var(--nach-zeichen))}
@@ -1656,23 +1426,15 @@ dialog[open].zu::backdrop{animation:glasAus .15s cubic-bezier(.4,0,.6,1) forward
 @keyframes wachs{from{transform:scaleX(0)}}
 .view.neu .track i,.view.neu .soll i{transform-origin:left;animation:wachs .5s cubic-bezier(.16,1,.3,1) .08s backwards}
 /* Wischen (v175): Links neben der Zeile, die nach rechts wandert, liegt eine grüne Fläche (::after) mit einem Haken (::before); beide kräftiger, sobald es einrastet */
-.nrow{position:relative}
-.nrow.wischt::after{content:"";position:absolute;top:0;bottom:0;right:100%;width:100vw;background:color-mix(in srgb,var(--good) 20%,transparent);transition:background .2s}
-.nrow.wischt::before{content:"";position:absolute;z-index:1;top:50%;left:-38px;width:22px;height:22px;margin-top:-11px;background:var(--good);opacity:.5;transform:scale(.8);transition:transform .22s var(--feder),opacity .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M3 11.6l5.4 5.4L19.5 5.9l-2.1-2.1-9 9-3.3-3.3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M3 11.6l5.4 5.4L19.5 5.9l-2.1-2.1-9 9-3.3-3.3z'/%3E%3C/svg%3E") center/contain no-repeat}
-.nrow.reif::after{background:color-mix(in srgb,var(--good) 38%,transparent)}
-.nrow.reif::before{opacity:1;transform:scale(1.15)}
-.nrow.weg{overflow:hidden;opacity:0;pointer-events:none;transition:height .22s ease .16s,opacity .18s ease .16s}
-.nrow.weg .two{opacity:.4;transition:opacity .14s ease}
 @keyframes punkt{from{transform:scale(0)}}
-.nrow.weg .tk i::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--mid);animation:punkt .16s cubic-bezier(.3,.7,.3,1)}
 
 /* Apple-Look: Flächen ohne Rand, klare Überschriften, runde Ziffern */
-.row,.card,.entries,.fig,.seg2,.kx,.prow,.tog,.x,.ghost,.chip,.lx-tab{border:0}
+.row,.card,.entries,.fig,.seg2,.kx,.prow,.x,.ghost,.chip,.lx-tab{border:0}
 /* Glas (v102): Statt eines Rands trägt jede Fläche eine feine helle Kante und Licht von oben, wie die Leiste unten; die Flächen selbst sind durchscheinend (Variablen oben).
    Neue Flächen hier aufnehmen. Eingabefelder tragen die Kante in ihrer eigenen Regel, damit der Rahmen beim Tippen sie ablöst. */
 .row,.card,.entries,.rows.one,.fig,.remind,.kx,.prow{box-shadow:var(--rand)}
 /* Die Bahn der Schalter (.seg2) trägt seit 17.12. keine Kante mehr (seine Wahl A: mit dem Ring der gewählten Seite waren es zwei Linien dicht beieinander, „irgendwie unsauber“) */
-.tog,.x,.ghost,.chip,.lx-tab,.lx-m,.lx-akt button,.n-text,.stepper button,.zk,.z-list button,.lt-r.act .n,.lt-r .pv{box-shadow:var(--rand-s)}
+.x,.ghost,.chip,.lx-tab,.lx-m,.lx-akt button,.stepper button,.zk,.z-list button,.lt-r.act .n,.lt-r .pv{box-shadow:var(--rand-s)}
 .rows.one .row,.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],#l-del{box-shadow:none}
 input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border:0}
 .chip,.lx-tab{background:var(--surface)}
@@ -1690,7 +1452,6 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 .kx input[type="text"]{background:var(--fill)}
 .kset button,.x.sm,.pst button{border:0;background:var(--fill)}
 .seg2 button[aria-pressed="true"]::before{box-shadow:var(--rand-s),0 1px 3px rgba(0,0,0,.22)}   /* bis v127 nur ein heller Strich oben; seit v128 dieselbe Kante wie alle Bedienteile, oben und unten gleich */
-.mbar{background:var(--fill)}
 .tab{font-weight:500}
 .primary{font-weight:600;border-radius:999px}
 .ghost{border-radius:999px}
@@ -1777,8 +1538,6 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 /* Zeile „Sicherung“: Meldet die iPhone-App einen Fehler, steht sein Wortlaut in Rot (die Unterzeile trägt dann .neg). Ein langer Ordnername ohne Leerzeichen bricht darin um, statt Heute breiter zu machen. */
 #bk-err{color:var(--danger);overflow-wrap:anywhere}
 /* Heute zeigt die Kurzfassung: eine Zeile je Notiz (das Datum steht im Planer) */
-#v-heute .trow .two{min-height:42px}
-#v-heute .ntxt{-webkit-line-clamp:2}
 .fld>span,.streak span{text-transform:none;letter-spacing:0}
 .fld>span{font-size:var(--t-klein);font-weight:500}
 .streak span{font-size:var(--t-etikett);font-weight:500}
@@ -1793,9 +1552,9 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 
 /* Blätter mit Griff wie in iOS */
 dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-radius:3px;background:var(--fill);margin:8px auto 0}
-#form,#wform,#mform,#tform,#kform,#xform,#pform,#aform,#nform,#bform,#uform,#wpform,#ubform{padding-top:10px}
+#form,#wform,#tform,#kform,#xform,#pform,#ubform{padding-top:10px}
 .cs-top{padding-top:6px}
-@media (min-width:560px){dialog::before{display:none}#form,#wform,#mform,#tform,#kform,#xform,#pform,#aform,#nform,#bform,#uform,#wpform,#ubform{padding-top:20px}}
+@media (min-width:560px){dialog::before{display:none}#form,#wform,#tform,#kform,#xform,#pform,#ubform{padding-top:20px}}
 
 /* ---------- Entwurf „Aurora“: Bausteine ---------- */
 /* Drei Rundungen: Karten 24 px, kleine Kacheln 16 px, Knöpfe, Felder und Chips als Kapsel. Verläufe tragen nur drei Dinge: die Lichter hinter der Seite, die Hauptaktion und die Linien und Balken der Daten. */
@@ -1809,7 +1568,7 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .hero h1 .unit{font-size:clamp(15px,4.2vw,16px)}
 .sub{font-size:var(--t-neben)}
 .sec{font-size:var(--t-feld)}
-.row,.card,.entries,.empty,.kx,.prow,.tog,.rows.one{border-radius:var(--r-karte)}
+.row,.card,.entries,.empty,.kx,.prow,.rows.one{border-radius:var(--r-karte)}
 .fig{border-radius:var(--r-teil)}
 /* Hauptaktion: Verlauf in der Akzentfarbe, Licht von oben, kleiner Schein rundum ohne Versatz */
 .primary{min-height:44px;font-size:var(--t-wert);background:linear-gradient(120deg,var(--accent-deep),var(--accent2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.14)}   /* 17.12.: ohne Schein nach außen (DESIGN.md, Tiefe) */
@@ -1823,12 +1582,11 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 /* Symbole aus Glas (v182, seine Wahl nach Bildern: „B · Glas“; bis v181 eine Fläche im Verlauf der Bereichsfarbe, ihm „bisschen billig“): neutrale Glasfläche wie die Karten, nur das Zeichen trägt die Farbe des Bereichs.
    Gleich auf Heute (.ov .ic), in Woche und Monat (.zsf .ic), in den Einstellungen (.es-nav .ei) und auf den leeren Seiten (.empty .e-ic). */
 /* v195 getönt (seine Wahl B nach Bildern: „sieht bisschen grau dunkel aus“): ein Hauch der Bereichsfarbe statt grauem Glas */
-.ov .ic,.zsf .ic,.es-nav .ei{border-radius:var(--r-klein);color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--fill));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 45%,transparent)}
+.ov .ic,.es-nav .ei{border-radius:var(--r-klein);color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--fill));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 45%,transparent)}
 .es-nav .ei{border-radius:var(--r-klein)}
 /* Daten: Linien und Balken laufen von der Akzentfarbe in ihre zweite Farbe */
 .gl1{stop-color:color-mix(in srgb,var(--accent2) 60%,var(--at))}
-.cat .track i,.mbar .fl,.soll i,.fill{background:linear-gradient(90deg,var(--accent),var(--accent2))}
-.cat.over .track i{background:var(--danger)}
+.soll i,.fill{background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .is-done .fill{background:var(--good)}
 .sh-head h2{font-size:var(--t-blatt)}
 dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
@@ -1842,10 +1600,6 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 .subtabs button[aria-pressed="true"]::before{transform:none}
 /* Symbole der Einstellungen: dieselbe Rundung und dasselbe Licht von oben wie die Symbole auf Heute */
 .sch .sw::after{transition:transform .3s var(--feder)}
-/* Schalter im Blatt Budget wie die Schalter der Einstellungen: weißer Knopf, aus = graue Bahn (das dunklere --mid machte den Knopf sonst dunkel) */
-.tog .sw{background:var(--sel);border-color:transparent}
-.tog .sw::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28)}
-.tog input:checked~.sw{background:var(--good);border-color:transparent}
 /* Outfit setzt das Leerzeichen schmal: zwischen Zahl und Einheit („1.157 €“, „59 %“) etwas Luft */
 .hero h1,.fig b,.streak b,.kv b,.ov .v,.pz,.entries b{word-spacing:.12em}
 /* Symbol der leeren Seite: gefüllt in den Farben des Bereichs, wie die Symbole auf Heute */
@@ -1859,12 +1613,9 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 .seg2.mini button::after{inset:-12px 0}
 .subtabs button::after{inset:-10px -10px -8px}
 .cats{gap:16px}
-button.cat{position:relative}
-button.cat::after{content:"";position:absolute;inset:-8px 0}
 .chips{gap:8px 8px}
 .chip{min-width:44px;min-height:36px}
 .a-range .chip::after{inset:-6px -3px}
-@media(max-width:350px){#m-cat .chip:not(.more),#wp-b .chip{padding-inline:8px}}
 .chip::after{inset:-4px -3px}
 .seg .chip{min-height:34px}
 .seg .chip::after{inset:-5px -3px}
@@ -1891,11 +1642,6 @@ button.cat::after{content:"";position:absolute;inset:-8px 0}
 .g-pos{transform-box:fill-box;transform-origin:50% 100%}
 .g-neg{transform-box:fill-box;transform-origin:50% 0}
 /* Finanzen (v165): Karte des Monats mit Lauf, Kacheln ohne eigene Fläche und Sparquote; gepunktete Linie = Vormonat */
-.g-vor{fill:none;stroke:var(--mid);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:.1 5}
-.g-cap{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 0;color:var(--muted);font-size:var(--t-neben)}
-.g-cap span{display:inline-flex;align-items:center;gap:8px}
-.g-cap i{width:16px;border-top:2px dotted var(--mid)}
-.mlauf{gap:12px}
 .figs.flach{gap:0}
 .figs.flach .fig{background:none;border:0;box-shadow:none;border-radius:0;padding:2px 0 2px 12px}
 .figs.flach .fig:first-child{padding-left:0}
@@ -1951,15 +1697,13 @@ dialog,dialog[open]{box-shadow:0 30px 80px -24px rgba(0,0,0,.8);outline:1px soli
 .lt-r .rm.rek .pokal{position:absolute;top:50%;transform:translateY(-50%);width:13px;height:13px;margin-left:4px}
 small .pokal{margin:0 0 0 .3em}
 /* Zahlen in Karten, Listen und Kacheln: Monospace, normale Stärke */
-.fig b,.streak b,.kv b,.ov .v,.lt-r,.lt-r .pv,.zk,.z-out,.cd b,.entries b,.u-tab b,.cat b,.lastx .note b,.pz{font-family:var(--mono);font-weight:400;letter-spacing:-.01em;word-spacing:-.15em}
+.fig b,.streak b,.kv b,.ov .v,.lt-r,.lt-r .pv,.zk,.z-out,.cd b,.entries b,.lastx .note b,.pz{font-family:var(--mono);font-weight:400;letter-spacing:-.01em;word-spacing:-.15em}
 .hero h1 .num,.w-hero h1 .num{background:none;-webkit-text-fill-color:currentColor;font-family:var(--display);font-weight:400;letter-spacing:0}
 .hero h1 .unit{font-family:var(--mono);font-weight:400;letter-spacing:0}   /* v208, er wählte nach Bild „C“: Outfit 400, Einheit in Mono, sichtbar anders als in den Kästen und doch passend */   /* große Zahl über den Karten bleibt in der Titelschrift (sein Wort v201) */
-.cat .track{height:4px}
 .ov .v small{font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit}
 .chart text{font-family:var(--mono)}
 /* Heute: Punkt statt Symbol, kein Pfeil, Karte flach mit feiner Kante */
 .ov{background:var(--surface);border-radius:var(--r-karte);grid-template-columns:6px minmax(0,auto) minmax(0,1fr) auto}
-.ov .chev{display:none}
 .ov .ic{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:none}
 .ov .ic svg{display:none}
 .ov .k{font-weight:400;color:var(--muted)}
@@ -1975,10 +1719,6 @@ small .pokal{margin:0 0 0 .3em}
 /* Kleine Kartenform: Das Leuchten der ganzen Grafik zog am iPhone einen dunklen Kasten um Linie und Fläche (v201), deshalb leuchtet dort nur die Linie, ohne Fläche */
 #v-heute:not(.hoch) .ov-g{filter:none}
 #v-heute:not(.hoch) .ov-g .g-area{display:none}
-.ov-g .of0{stop-opacity:.16}
-.ov-g .ol0{stop-color:var(--c2)}
-.ov-g .ol1{stop-color:var(--c)}
-.ov-g .g-vor{stroke-width:1.1;opacity:.6}
 #v-heute.hoch .ov-g{grid-area:auto;justify-self:stretch;position:absolute;left:3px;right:auto;bottom:7px;width:calc(100% - 3px);max-width:none;height:30%;margin:0;aspect-ratio:auto}
 /* Woche als sieben feine Striche */
 .ov-w i{background:color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -2022,7 +1762,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 @media (-webkit-min-device-pixel-ratio:3),(min-resolution:3dppx){:root{--hn:3}}
 @media (prefers-color-scheme:dark){:root{--gl:255,255,255;--gk:0,0,0}}
 /* 1. Gewähltes */
-.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],.pf-d[aria-pressed="true"],.lx-akt button[aria-pressed="true"],.rv-b.an{position:relative;background:var(--g-aus),var(--sel);color:var(--ink);box-shadow:var(--g-pix)}
+.chip[aria-pressed="true"],.lx-tab[aria-pressed="true"],.lx-akt button[aria-pressed="true"],.rv-b.an{position:relative;background:var(--g-aus),var(--sel);color:var(--ink);box-shadow:var(--g-pix)}
 .seg2 button[aria-pressed="true"]{background:var(--g-aus);box-shadow:var(--g-pix)}
 .wd.now{background:var(--g-aus);box-shadow:var(--g-pix);--gd:calc(32px*var(--hn))}
 /* 3. Knöpfe am Rand (aufgeklappt behält „…“ seine Fläche) */
@@ -2034,7 +1774,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .lx-pm,.pull-m{background:var(--g-aus),color-mix(in srgb,var(--schild) 84%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);box-shadow:var(--g-pix),0 14px 36px rgba(0,0,0,.4);--gd:calc(32px*var(--hn))}
 #bb-bar{background:var(--g-aus),color-mix(in srgb,var(--schild) 84%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);box-shadow:var(--g-pix)}
 /* der Ring */
-.chip[aria-pressed="true"]::before,.lx-tab[aria-pressed="true"]::before,.pf-d[aria-pressed="true"]::before,.lx-akt button[aria-pressed="true"]::before,.rv-b.an::before,.seg2 button[aria-pressed="true"]::before,.wd.now::before,.x::before,.x.sm::before,.add::before,.lx-m::before,.toast::before,.lx-pm::before,.pull-m::before,#bb-bar::before,.tabs-in::after{position:absolute;left:0;top:0;right:auto;bottom:auto;width:calc(100%*var(--hn));height:calc(100%*var(--hn));transform:scale(calc(1/var(--hn)));transform-origin:0 0;content:"";box-sizing:border-box;border:1px solid transparent;padding:2px;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(var(--gl),0.4) 3px,rgba(var(--gl),0.36) calc(3px + var(--gd,100%)*.012),rgba(var(--gl),0.28) max(calc(var(--gd,100%)*0.067),calc(3px + var(--gd,100%)*.012)),rgba(var(--gl),0.215) calc(var(--gd,100%)*0.146),rgba(var(--gl),0.19) calc(var(--gd,100%)*0.25),rgba(var(--gl),0.135) calc(var(--gd,100%)*0.37),rgba(var(--gl),0.125) calc(var(--gd,100%)*0.5),rgba(var(--gl),0.125) calc(100% - var(--gd,100%)*0.5),rgba(var(--gl),0.135) calc(100% - var(--gd,100%)*0.37),rgba(var(--gl),0.18) calc(100% - var(--gd,100%)*0.25),rgba(var(--gl),0.2) calc(100% - var(--gd,100%)*0.146),rgba(var(--gl),0.26) min(calc(100% - var(--gd,100%)*0.067),calc(100% - 3px - var(--gd,100%)*.012)),rgba(var(--gl),0.33) calc(100% - 3px - var(--gd,100%)*.012),rgba(var(--gl),0.369) calc(100% - 3px)) border-box;-webkit-mask:linear-gradient(#000 0 0) border-box,linear-gradient(180deg,rgba(0,0,0,0.451) 0,rgba(0,0,0,0.451) 1px,rgba(0,0,0,0.629) 1px,rgba(0,0,0,0.629) 2px,rgba(0,0,0,0.53) 2px,rgba(0,0,0,0.53) calc(var(--gd,100%)*0.07),rgba(0,0,0,0.62) calc(var(--gd,100%)*0.15),rgba(0,0,0,0.74) calc(var(--gd,100%)*0.25),rgba(0,0,0,0.9) calc(var(--gd,100%)*0.37),rgba(0,0,0,1) calc(var(--gd,100%)*0.5),rgba(0,0,0,1) calc(100% - var(--gd,100%)*0.5),rgba(0,0,0,0.9) calc(100% - var(--gd,100%)*0.37),rgba(0,0,0,0.74) calc(100% - var(--gd,100%)*0.25),rgba(0,0,0,0.62) calc(100% - var(--gd,100%)*0.15),rgba(0,0,0,0.53) calc(100% - var(--gd,100%)*0.07),rgba(0,0,0,0.53) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 1px),rgba(0,0,0,0.451) calc(100% - 1px),rgba(0,0,0,0.451) 100%) padding-box,linear-gradient(#000 0 0) content-box;-webkit-mask-composite:source-out,source-over;mask:linear-gradient(#000 0 0) border-box,linear-gradient(180deg,rgba(0,0,0,0.451) 0,rgba(0,0,0,0.451) 1px,rgba(0,0,0,0.629) 1px,rgba(0,0,0,0.629) 2px,rgba(0,0,0,0.53) 2px,rgba(0,0,0,0.53) calc(var(--gd,100%)*0.07),rgba(0,0,0,0.62) calc(var(--gd,100%)*0.15),rgba(0,0,0,0.74) calc(var(--gd,100%)*0.25),rgba(0,0,0,0.9) calc(var(--gd,100%)*0.37),rgba(0,0,0,1) calc(var(--gd,100%)*0.5),rgba(0,0,0,1) calc(100% - var(--gd,100%)*0.5),rgba(0,0,0,0.9) calc(100% - var(--gd,100%)*0.37),rgba(0,0,0,0.74) calc(100% - var(--gd,100%)*0.25),rgba(0,0,0,0.62) calc(100% - var(--gd,100%)*0.15),rgba(0,0,0,0.53) calc(100% - var(--gd,100%)*0.07),rgba(0,0,0,0.53) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 1px),rgba(0,0,0,0.451) calc(100% - 1px),rgba(0,0,0,0.451) 100%) padding-box,linear-gradient(#000 0 0) content-box;mask-composite:subtract,add}
+.chip[aria-pressed="true"]::before,.lx-tab[aria-pressed="true"]::before,.lx-akt button[aria-pressed="true"]::before,.rv-b.an::before,.seg2 button[aria-pressed="true"]::before,.wd.now::before,.x::before,.x.sm::before,.add::before,.lx-m::before,.toast::before,.lx-pm::before,.pull-m::before,#bb-bar::before,.tabs-in::after{position:absolute;left:0;top:0;right:auto;bottom:auto;width:calc(100%*var(--hn));height:calc(100%*var(--hn));transform:scale(calc(1/var(--hn)));transform-origin:0 0;content:"";box-sizing:border-box;border:1px solid transparent;padding:2px;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(var(--gl),0.4) 3px,rgba(var(--gl),0.36) calc(3px + var(--gd,100%)*.012),rgba(var(--gl),0.28) max(calc(var(--gd,100%)*0.067),calc(3px + var(--gd,100%)*.012)),rgba(var(--gl),0.215) calc(var(--gd,100%)*0.146),rgba(var(--gl),0.19) calc(var(--gd,100%)*0.25),rgba(var(--gl),0.135) calc(var(--gd,100%)*0.37),rgba(var(--gl),0.125) calc(var(--gd,100%)*0.5),rgba(var(--gl),0.125) calc(100% - var(--gd,100%)*0.5),rgba(var(--gl),0.135) calc(100% - var(--gd,100%)*0.37),rgba(var(--gl),0.18) calc(100% - var(--gd,100%)*0.25),rgba(var(--gl),0.2) calc(100% - var(--gd,100%)*0.146),rgba(var(--gl),0.26) min(calc(100% - var(--gd,100%)*0.067),calc(100% - 3px - var(--gd,100%)*.012)),rgba(var(--gl),0.33) calc(100% - 3px - var(--gd,100%)*.012),rgba(var(--gl),0.369) calc(100% - 3px)) border-box;-webkit-mask:linear-gradient(#000 0 0) border-box,linear-gradient(180deg,rgba(0,0,0,0.451) 0,rgba(0,0,0,0.451) 1px,rgba(0,0,0,0.629) 1px,rgba(0,0,0,0.629) 2px,rgba(0,0,0,0.53) 2px,rgba(0,0,0,0.53) calc(var(--gd,100%)*0.07),rgba(0,0,0,0.62) calc(var(--gd,100%)*0.15),rgba(0,0,0,0.74) calc(var(--gd,100%)*0.25),rgba(0,0,0,0.9) calc(var(--gd,100%)*0.37),rgba(0,0,0,1) calc(var(--gd,100%)*0.5),rgba(0,0,0,1) calc(100% - var(--gd,100%)*0.5),rgba(0,0,0,0.9) calc(100% - var(--gd,100%)*0.37),rgba(0,0,0,0.74) calc(100% - var(--gd,100%)*0.25),rgba(0,0,0,0.62) calc(100% - var(--gd,100%)*0.15),rgba(0,0,0,0.53) calc(100% - var(--gd,100%)*0.07),rgba(0,0,0,0.53) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 1px),rgba(0,0,0,0.451) calc(100% - 1px),rgba(0,0,0,0.451) 100%) padding-box,linear-gradient(#000 0 0) content-box;-webkit-mask-composite:source-out,source-over;mask:linear-gradient(#000 0 0) border-box,linear-gradient(180deg,rgba(0,0,0,0.451) 0,rgba(0,0,0,0.451) 1px,rgba(0,0,0,0.629) 1px,rgba(0,0,0,0.629) 2px,rgba(0,0,0,0.53) 2px,rgba(0,0,0,0.53) calc(var(--gd,100%)*0.07),rgba(0,0,0,0.62) calc(var(--gd,100%)*0.15),rgba(0,0,0,0.74) calc(var(--gd,100%)*0.25),rgba(0,0,0,0.9) calc(var(--gd,100%)*0.37),rgba(0,0,0,1) calc(var(--gd,100%)*0.5),rgba(0,0,0,1) calc(100% - var(--gd,100%)*0.5),rgba(0,0,0,0.9) calc(100% - var(--gd,100%)*0.37),rgba(0,0,0,0.74) calc(100% - var(--gd,100%)*0.25),rgba(0,0,0,0.62) calc(100% - var(--gd,100%)*0.15),rgba(0,0,0,0.53) calc(100% - var(--gd,100%)*0.07),rgba(0,0,0,0.53) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 1px),rgba(0,0,0,0.451) calc(100% - 1px),rgba(0,0,0,0.451) 100%) padding-box,linear-gradient(#000 0 0) content-box;mask-composite:subtract,add}
 .wd.now::before{border-radius:calc(16px*var(--hn))}
 .lx-pm::before,.pull-m::before{border-radius:calc(16px*var(--hn))}
 #bb-bar::before{border-radius:calc(22px*var(--hn))}
@@ -2050,7 +1790,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .tab[aria-current="page"]{position:relative}
 .tab[aria-current="page"]::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50%*var(--f));width:calc(100%*var(--f));border-radius:999px;background:var(--g-aus);box-shadow:var(--g-pix);pointer-events:none}
 .tabs-in.zieht .tab[aria-current="page"]::before{display:none}
-@media (prefers-color-scheme:light){.ov-g,#v-heute .ov-w i.an{filter:none;box-shadow:none}.ov-g .of0{stop-opacity:.14}}
+@media (prefers-color-scheme:light){.ov-g,#v-heute .ov-w i.an{filter:none;box-shadow:none}}
 
 /* Leiste unten (18.12. abends, seine Wahl 1 nach „äußere Linien weg“, „nur Glas“ und „fand vorher besser sogar Glas außen, mehr Transparenz und dafür nicht innen Glas, also nicht doppelt“):
    außen der Glas-Ring wie bisher, die Fläche durchsichtiger (Grund zu 22 %), der gewählte Bereich ohne Linse und ohne Schein: nur hell und fett (.tab[aria-current]).
@@ -2153,8 +1893,6 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .st-l{fill:none;stroke:url(#st-li);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;filter:url(#g-schein)}
 
 /* Auftrag 19.12. nachmittags: Erholung wie Schlaf (große Zahl mit Stufe, Kacheln), größte Baustelle, breite Kacheln */
-.er-hero .er-w{color:color-mix(in srgb,var(--e1) 82%,var(--ink));font-weight:600}
-@media (prefers-color-scheme:light){.er-hero.er-s1 .er-w{color:var(--maessig)}}
 .er-kopf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px;margin-bottom:12px}
 .er-kt{display:grid;gap:4px} .er-kt b{font-size:var(--t-wert);font-weight:600;color:color-mix(in srgb,var(--e1) 82%,var(--ink))} .er-kt span{font-size:var(--t-neben);color:var(--muted);line-height:1.4}
 .sb-zeile{margin:-4px 4px 16px;line-height:1.45} .sb-zeile b{color:var(--ink);font-weight:600}
@@ -3828,12 +3566,11 @@ let LY = {};                               // ihr Tagesprotokoll: Jahr -> { Datu
 let lastDay = '';
 let W = { goal: null, goalFrom: null, entries: {} };   // Gewicht: Ziel + { Datum: kg }
 let view = 'heute', wRange = '28';
-let MF = { fixed: {} };                    // Haushalt: feste Posten { id: {...} }
-let MY = {};                               // Haushalt: Jahr -> { tx: { id: {...} } }
-// mEb: Ebene des Monats im Blatt ansheet ('aus', 'ein', 'fix'; leer = kein Blatt)   // mNow: der laufende Monat beim letzten Zeichnen
+let MF = { fixed: {} };                    // Finanzen (nur noch Daten, siehe unten): feste Posten { id: {...} }
+let MY = {};                               // Finanzen: Jahr -> { tx: { id: {...} } }
 const VIEWS = ['heute', 'gewicht', 'training'];   // Planer und Finanzen ausgebaut (19.12., PLAN-AUSBAU.md); gespeicherte Reihenfolgen und Startseiten mit den alten Namen fallen in tabFolge und show heraus
 let T = { runs: {}, hk: {}, vo: {}, kp: {}, wr: {} };              // Training/Cardio: { id: { d, m (Meter), s (Sekunden), hr } }, hk siehe normT()
-let tMode = 'month', tYM = '', tYear = 0, tNow = '';   // tNow (P10): der laufende Monat beim letzten Zeichnen, wie mNow in Finanzen
+let tMode = 'month', tYM = '', tYear = 0, tNow = '';   // tNow (P10): der laufende Monat beim letzten Zeichnen
 /* Arten der Läufe (v159, sein Wunsch 29.11.: „Option bei Cardio: Intervalle bzw. Schwellenlauf und Zone 2, damit Tracking mehr Sinn macht, immer nur jeweils damit vergleichen, eigene Seite dafür“).
    Am Lauf a: 'z2' oder 'is'; ohne a fragt die App (artFrage). Gewählte Seite E.cArt (fehlt = Zone 2). Der Messwert im Graphen gilt je Art: Zone 2 E.cMet (fehlt = Effizienz),
    Intervall/Schwelle E.cMetI (fehlt = Pace: bei harten Läufen zählt das Tempo, die Effizienz sinkt dort von selbst). */
@@ -3844,7 +3581,7 @@ const LART_K = LART.map(q => q[0]), LART_HART = ['tp', 'is', 'wk'];
 const tArt = () => LART_K.indexOf(E.cArt) > 0 ? E.cArt : 'z2';
 const cArtSetz = v => setE({ cArt: LART_K.indexOf(v) > 0 ? v : null });   // Seite in Cardio, fehlt = Zone 2
 const tMetricN = () => tArt() === 'is' ? E.cMetI || 'pace' : E.cMet || 'eff';   // seit v154 gemerkt (E.cMet)
-let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} }, wp: {} };   // Planer: Notizen, Arbeit, Uni, Pflichten (bis v260), Wochenplan (v261); Aufbau siehe normN()
+let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} }, wp: {} };   // Planer (nur noch Daten): Notizen, Arbeit, Uni, Pflichten, Wochenplan; Aufbau siehe normN()
 let K = { ex: {}, log: {}, plans: {}, meta: {}, live: null };               // Kraft: Übungen { id: { n } } und Sätze { Datum: { id: [[kg, Wdh], ...] } }
 let kEb = '';   // Gym: zweite Ebene 'kraft' (Kraft seit Beginn, v272; v271 'fort'), leer = Gym-Seite
 let tSub = 'kraft';
@@ -4368,7 +4105,11 @@ $('#w-del').addEventListener('click', () => {
   closeW(); renderWeight();
 });
 
-/* ---------- Haushalt (in der Oberfläche „Finanzen“) ---------- */
+/* ---------- Finanzen: nur noch Daten ---------- */
+/* Der Bereich Finanzen ist ausgebaut (v309/v310, sein Wort 19.12.: eigene App „Planer.“). Was er eingetragen hat (MF, MY), bleibt im Speicher und geht mit jeder Sicherung;
+   die installierte iPhone-App legt weiter Zahlungen über den Eingang ab (hEingang) und bekommt Kategorien und Händler im Stand (hStand). Gezeigt wird davon nichts mehr.
+   Vermögen (Konten, Stände, Sparziele, Umbuchungen; bis v155) liegt ebenso nur noch im Speicher: MF.acc, MF.bal, MF.goals, acc und to an Buchungen, k 'tr'.
+   MONTHS, ymIdx und ymOfIdx sowie CHEV, navHTML, segMY und aZeile weiter unten nutzen Gewicht, Gym und Cardio mit. */
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const CATS = [['essen', 'Lebensmittel'], ['drog', 'Drogerie'], ['aus', 'Essen gehen'], ['shop', 'Kleidung'], ['frei', 'Spaß'],
   ['mobil', 'Mobilität'], ['gesund', 'Gesundheit'], ['uni', 'Studium'], ['reise', 'Reisen'], ['gesch', 'Geschenke'], ['sonst', 'Sonstiges']];
@@ -4448,13 +4189,9 @@ const aZeile = (dot, label, val, cls) => '<div class="kv"><span><i class="dot" s
 
 
 
-/* ---------- Finanzen: Haushaltsbuch ----------
-   Vermögen (Konten, Stände, Sparziele, Umbuchungen) ist seit v156 ausgebaut (sein Wort 28.11.: „Abschnitt Vermögen ist mir zu anstrengend und unnötig, mach nur Haushaltsbuch
-   mit Einnahmen, Ausgaben etc. und automatisches Eintragen“). Die Daten bleiben im Speicher und in der Sicherung (MF.acc, MF.bal, MF.goals, acc und to an Buchungen, k 'tr'):
-   normMF und normMY lassen sie stehen, eine Buchung behält beim Ändern ihr Konto. */
-
-
 const findTx = id => { for (const y in MY) if (MY[y].tx[id]) return { y, t: MY[y].tx[id] }; return null; };
+/* Tag der ältesten Buchung (für die Erinnerung an die Sicherung, backupDay) */
+const txErster = () => { let f = ''; for (const y in MY) for (const id in MY[y].tx) { const t = MY[y].tx[id]; if (t && (!f || t.d < f)) f = t.d; } return f; };
 
 /* ---------- Training: Cardio ---------- */
 /* Es gibt nur noch Läufe draußen (v79, Wunsch des Nutzers: „laufe nur noch draußen“, „lösche die Daten von indoor“; auf Nachfrage „Endgültig löschen“).
@@ -6198,7 +5935,7 @@ function kKlick(e) {
 }
 /* Ebenen als Blatt (v278, sein Wort 12.12.: „alles wie Schlaf oder der Rest, nicht alles wie Finanzen“, nach „wieso öffnet sich in Finanzen … ganze neue Seite?“):
    Was bis v277 als zweite Ebene in der Seite stand (Finanzen: Ausgaben, Einnahmen, Fixkosten; Gym: Kraft; Fortschritt: jeder Wert), öffnet wie Schlaf als Blatt mit Titel und Kreuz.
-   mEb, kEb und fEb sagen, welches; renderMoney und renderTraining zeichnen das Blatt mit (anMalen), damit es nach jeder Änderung stimmt. Klicks im Blatt gehen an dieselben Wege wie auf der Seite. */
+   kEb und fEb sagen, welches; renderTraining zeichnet das Blatt mit (anMalen), damit es nach jeder Änderung stimmt. Klicks im Blatt gehen an dieselben Wege wie auf der Seite. */
 function anMalen() {
   const d = $('#ansheet'); let t = '', h = '';
   if (kEb && !kLeer()) { t = 'Kraft'; h = kEbeneHTML(); }
@@ -6300,8 +6037,9 @@ function calDayHTML() {
   const t = withTrend(wList()).find(e => e.k === k);
   return h + '<ul class="entries">' + btn('data-c="w" aria-label="Eintrag ändern"', kg2(w) + ' kg', t ? schnittT() + ' ' + kg(t.m) + ' kg' : '', '') + '</ul>';
 }
-/* ---------- Kalender wie in iOS (v144) ---------- */
-/* Bewegung wie in iOS: eine Feder ohne Nachschwingen (kritisch gedämpft), ausgemessen an seinem Video aus Apples Kalender (60 Bilder je Sekunde, Monat → Tag):
+/* ---------- Kalender ---------- */
+/* Blatt mit dem Monat eines Bereichs (Gym, Läufe, Gewicht); der Kalender mit Terminen wie in iOS (v144 bis v308) gehört zum Planer und ist ausgebaut.
+   KAL_EASE, die Bewegung wie in iOS, nutzen weiter die Unterseiten der Einstellungen und das Anpassen: eine Feder ohne Nachschwingen (kritisch gedämpft), ausgemessen an seinem Video aus Apples Kalender (60 Bilder je Sekunde, Monat → Tag):
    nach 0,1 s die Hälfte des Wegs, nach 0,2 s 85 %, nach 0,33 s 98 %. Das passt zu x(t) = 1 − (1 + ωt)·e^(−ωt) mit ω = 17 je Sekunde. Als linear()-Kurve mit 25 Punkten über 0,45 s,
    wo der Browser sie kennt (Safari ab 17.2), sonst eine ähnliche Bézierkurve. */
 const KAL_D = 450, KAL_EASE = (() => {
@@ -6309,10 +6047,6 @@ const KAL_D = 450, KAL_EASE = (() => {
   for (let i = 0; i <= 24; i++) p.push(+(x(KAL_D / 1000 * i / 24) / ende).toFixed(4));
   return window.CSS && CSS.supports && CSS.supports('animation-timing-function', 'linear(0, 1)') ? 'linear(' + p.join(', ') + ')' : 'cubic-bezier(.3,.75,.2,1)';
 })();
-/* Wischen im Tag (v147, wie in Apples Kalender): Woche oder Tag folgen dem Finger, die Nachbarn kommen von der Seite mit. Losgelassen nach mehr als 40 % der Breite
-   oder mit Schwung geht es weiter (über den Tag ein Tag, über die Woche eine Woche), sonst gleitet alles zurück. Nur deutlich waagerecht, sonst scrollt es wie gewohnt.
-   Bis v146 sprang der Tag erst beim Loslassen und blendete von der Seite ein. */
-
 /* Monat malen; der Monat des gewählten Tags steht oben (ist er der letzte, das Ende der Liste). keep: Scrollstand behalten. */
 function kalMonat(keep) {
   const b = $('#cs-body'), y = b.scrollTop;
@@ -8496,13 +8230,12 @@ ardlg.addEventListener('click', e => {
   if (kArchiv().length) paintAr(); else closeDlg(ardlg);
 });
 
-/* ---------- Planer: Notizen, Arbeit, Uni ---------- */
-/* Liegen im Planer hinter dem Umschalter „Notizen / Arbeit / Uni“ (rSub).
+/* ---------- Planer: nur noch Daten ---------- */
+/* Der Planer (Notizen, Woche, Arbeit, Uni) ist ausgebaut (v309/v310, sein Wort 19.12.: eigene App „Planer.“). Was er eingetragen hat (N), bleibt im Speicher und geht mit jeder Sicherung;
+   die installierte iPhone-App legt weiter Notizen über den Eingang ab und hakt sie ab (hEingang), ihr Widget bekommt die offenen im Stand (hStand). Gezeigt wird davon nichts mehr.
    N = { notes: { id: { x Text, c angelegt, m geändert, f, d Deadline als Tag (v237, fehlt ohne), k gehört zu 'uni' oder 'prom' (v238, fehlt ohne) } },
-         folders und das Feld f der Notizen: Ordner aus v49 bis v76. Seit v77 gibt es keine Ordner mehr (Wunsch des Nutzers); beides bleibt gespeichert und in der Sicherung.
-         tasks: Aufgaben aus v49 bis v73. Die App zeigt sie seit v74 nicht mehr (Wunsch des Nutzers), sie bleiben aber gespeichert und in der Sicherung: So geht nichts verloren.
-         work, uni: siehe unten }
-   Notizen sind für die schnelle Aufnahme: nur Text, jede mit einem Kreis davor, Abhaken löscht sie. */
+         folders und das Feld f der Notizen: Ordner aus v49 bis v76; tasks: Aufgaben aus v49 bis v73; beides nur noch gespeichert.
+         work, uni, pf, wp, cl: siehe unten } */
 function normN(o) {
   const out = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} }, cl: {}, wp: {} }, str = (v, n) => String(v == null ? '' : v).slice(0, n), num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
   const fo = o && o.folders, ta = o && o.tasks, no = o && o.notes;
@@ -8589,24 +8322,17 @@ const FACH = [['kons', 'Kons'], ['paro', 'Paro'], ['proth', 'Prothetik']];
 const noteList = () => Object.keys(N.notes).filter(id => N.notes[id]).map(id => Object.assign({ id }, N.notes[id]));
 const firstLine = s => (String(s).split('\n').map(l => l.trim()).find(Boolean) || '');
 /* Reihenfolge der Notizen (v133, sein Wort 26.11.: „neue Notizen nicht nach oben schieben, sondern runter, älteste immer oben“): nach dem Anlegen, die älteste zuerst.
-   Ändern verschiebt nichts (bis v132: zuletzt geänderte zuerst). Gilt im Planer und im Widget (nz im Stand). */
+   Ändern verschiebt nichts (bis v132: zuletzt geänderte zuerst). Gilt im Widget (nz im Stand). */
 const notesFolge = () => { const l = noteList().sort((a, b) => (a.c || a.m || 0) - (b.c || b.m || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); return E.nNeu === 1 ? l.reverse() : l; };   // seit v149 wahlweise die neueste oben (Einstellungen → Planer)
-/* Arbeit und Uni (Wunsch des Nutzers): zwei eigene Teile des Planers neben den Notizen (rSub 'work' und 'uni', seit v73; in v72 lagen sie im Ordner der Notizen).
-   Arbeit: Arbeitszeiten mit Verdienst, je Monat eine Klappzeile. Uni: behandelte Termine mit Fach und Punkten, je Fach eine Klappzeile. */
+/* Arbeitszeiten und Uni-Termine: nur noch für die Erinnerung an die Sicherung (backupDay) */
 const workList = () => Object.keys(N.work.e).filter(id => N.work.e[id]).map(id => Object.assign({ id }, N.work.e[id])).sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : y.a - x.a);
 const uniList = () => Object.keys(N.uni.e).filter(id => N.uni.e[id]).map(id => Object.assign({ id }, N.uni.e[id])).sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : x.id < y.id ? 1 : -1);
 
 
 
-/* Enter schließt ab: Die Notiz ist für einen schnellen Gedanken, nicht für Absätze. Bei einer neuen Notiz macht Enter das Feld gleich frei
-   für die nächste (die Tastatur bleibt offen); Enter im leeren Feld oder „Fertig“ schließt das Blatt. Bei einer vorhandenen Notiz schließt Enter. */
-
-/* ---------- Pflichten ---------- */
-/* Pflichten des Tages (v236, sein Wort 9.12.: „eine Linie, die zeigt, wie weit ich meine Pflichtaufgaben von dem Tag gemacht habe (Uni, Lernen, Notizen-To-dos, Promotion …),
-   schön ästhetisch und funktional“; dafür die Termine weg von Heute, im Widget bleiben sie). Auf Heute oben eine Linie aus gleich langen Stücken, je Pflicht eines, darunter ihr Name;
-   ein Tipp hakt ab oder nimmt zurück. Zwei füllen sich von selbst: „To-dos“ = heute abgehakte fällige Notizen ÷ (diese + offene mit Deadline heute oder früher; seit v237, vorher alle offenen), „Sport“ = Gym-Einheit oder Lauf heute.
-   Jede Pflicht gilt an ihren Wochentagen; welche und wann: Einstellungen → Heute. Das Widget bekommt den Stand über hStand() (pf). Gespeichert in N.pf, siehe normN(). */
-/* v238: Uni umfasst Lernen (sein Wort 9.12.: „Uni soll Lernen und die Uni-Notizen für den Tag beinhalten“). Uni und Promotion gelten täglich: Ohne Aufgabe an dem Tag fallen sie weg. */
+/* ---------- Planer: Pflichten und To-do-Tracker (nur noch Daten) ---------- */
+/* Pflichten des Tages (v236 bis v308: eine Linie auf Heute, je Pflicht ein Stück) sind mit dem Planer ausgebaut. Ihre Liste (N.pf.l, sonst PF_STD) braucht hStand noch,
+   um die Deadlines der To-dos für das Widget von denen für Uni und Promotion zu trennen. */
 const PF_STD = { uni: { t: 'Uni', w: 127, a: 'uni', o: 0 }, prom: { t: 'Promotion', w: 127, a: 'prom', o: 1 }, todo: { t: 'To-dos', w: 127, a: 'todo', o: 2 } };
 /* Lernuhr (v238, iPhone-App ab 3.3): Die Lernuhr legt ihren Plan von heute auf seinen Server (Dokument „lernuhr-heute“), die iPhone-App holt ihn beim Öffnen
    mit dem Schlüssel aus ihrem Schlüsselbund und gibt ihn über TrackHuelle.lernplan weiter. Gemerkt in takt.lernplan (nur auf dem Gerät, nicht in der Sicherung).
@@ -8632,13 +8358,9 @@ function lpNeu(o) {
   const alt = JSON.stringify(lp.doc); lp = lpNorm(neu);
   try { localStorage.setItem(LP_LS, JSON.stringify(lp)); } catch (e) {}
   if (edlg.open && eSeite === 'heute') paintE();
-  if (JSON.stringify(lp.doc) !== alt) hSoon();   // nur noch für track-heute (Durchreichen an den Server); die Leisten auf Heute sind mit dem Planer ausgebaut
+  if (JSON.stringify(lp.doc) !== alt) hSoon();   // nur noch für track-heute (Durchreichen an den Server)
 }
-/* Aufgaben der Lernuhr für heute, oder null, wenn für heute nichts von ihr da ist (dann hakt er Uni und Promotion von Hand ab) */
-const lpHeute = tk => lp.v && lp.doc && lp.doc.tag === tk && lp.doc.aufgaben.length ? lp.doc.aufgaben : null;   // ein leerer Plan (die Lernuhr meldet auch Tage ohne Plan) heißt: von Hand
 const pfL = () => N.pf.l || PF_STD;
-/* Tage, an denen eine Pflicht in der Woche von t gilt (v251, sein Wort 9.12.: „Sport nicht an allen 7 Tagen, wir planen sonntags immer für die nächste Woche“):
-   aus dem Wochenplan (N.pf.ww, von Claude über track-plan), sonst seine Wochentage aus den Einstellungen */
 const pfListe = () => { const l = pfL(); return Object.keys(l).filter(id => l[id]).map(id => Object.assign({ id }, l[id])).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1)); };
 const sonntag = tk => keyOf(addDays(monOf(parseKey(tk)), 6));
 /* Abhaken einer Notiz (Planer, Widget): merkt Tag und Deadline in N.pf (aus v237–v260, zählt seit v261 nicht mehr, bleibt für track-heute „heute erledigt“) */
@@ -8649,29 +8371,19 @@ function nErlPatch(p, id, t) {
 }
 const sportAm = t => (istAn('kraft') && kDay(t).length > 0) || (istAn('cardio') && tRuns().some(r => r.d === t));
 
-/* ---------- Wochenplan ---------- */
-
-
-
-
-
-
-
-/* Lernuhr verbinden (v238): Der Schlüssel seines Servers geht einmal an die iPhone-App (Schlüsselbund), die Web-App behält ihn nicht. */
+/* Server verbinden (v238, damals für die Lernuhr): Der Schlüssel seines Servers geht einmal an die iPhone-App (Schlüsselbund), die Web-App behält ihn nicht.
+   Der Stand kommt weiter aus der Abfrage der Lernuhr (lpNeu): verbunden, Schlüssel falsch, Server nicht erreichbar. Was sie für heute plant, zeigt Track. seit dem Ausbau des Planers nicht mehr. */
 function lpStatus() {
   if (!lp.v) return 'Nicht verbunden';
   if (lp.s === 401) return 'Schlüssel falsch';
-  if (lp.s === 404) return 'Verbunden · vom To-do-Tracker kam noch nichts';
-  if (lp.s !== 200 && !lp.doc) return 'Verbunden · Server gerade nicht erreichbar';
-  const a = lpHeute(todayKey()), um = lp.t ? ' · ' + new Date(lp.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
-  return a ? 'Verbunden · heute ' + a.filter(x => x.e).length + ' von ' + a.length + ' erledigt' + um : 'Verbunden · heute noch kein Plan' + um;
+  if (lp.s !== 200 && lp.s !== 404 && !lp.doc) return 'Verbunden · Server gerade nicht erreichbar';
+  return 'Verbunden' + (lp.t ? ' · ' + new Date(lp.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '');   // 404 heißt nur: Der To-do-Tracker hat noch nichts abgelegt
 }
 function lpEinstHTML() {
   if (!HUELLE) return '';
-  /* v240: Derselbe Schlüssel lädt ab der iPhone-App 3.5 Track. für Claude hoch und holt seinen Plan; darum heißt die Reihe jetzt „Server“ */
+  /* v240: Derselbe Schlüssel lädt ab der iPhone-App 3.5 Track. für Claude hoch; darum heißt die Reihe „Server“ */
   const sv = svStatus();
-  return secHTML('Server' + INFO('lp')) + '<p class="note" id="info-lp" hidden>Der To-do-Tracker (bisher Lernuhr) legt seinen Plan von heute auf deinen Server. Die App holt ihn bei jedem Öffnen: Uni zählt die Aufgaben aller Fächer außer der Doktorarbeit, Promotion die der Doktorarbeit, dazu jeweils Notizen, die du im Blatt der Notiz Uni oder Promotion zuordnest und deren Deadline erreicht ist. Ohne Plan für heute hakst du sie von Hand ab.' +
-    (hInfo.server ? ' Beim Verlassen der App lädt sie deinen Tag und die Verläufe von Gym, Laufen und Körper für Claude hoch; Finanzen nur in der täglichen Sicherung. Einen Plan, den Claude dir im Chat macht, holt sie als Notizen mit dem Funken.' : '') + '</p>' +
+  return secHTML('Server' + INFO('lp')) + '<p class="note" id="info-lp" hidden>Mit dem Schlüssel deines Servers lädt die App beim Verlassen deinen Tag und die Verläufe von Gym, Laufen und Körper für Claude hoch, dazu einmal am Tag die volle Sicherung.</p>' +
     '<div class="card es-start"><p class="note" id="es-lps">' + esc(lpStatus()) + '</p>' + (sv ? '<p class="note" id="es-svs">' + esc(sv) + '</p>' : '') +
     (lp.v ? '<button type="button" class="ghost danger" data-h="lpaus">Trennen</button>'
       : '<label class="fld" for="es-lpk"><span>Schlüssel deines Servers (aus „Passwörter“)</span><input id="es-lpk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="einfügen"></label>' +
@@ -8684,7 +8396,9 @@ function lpEinstHTML() {
    abonnierte Kalender und vor allem Apples Erinnerungen, die auch kommen, wenn Track. abgelaufen ist. Im Browser und mit einer älteren iPhone-App gibt es von alledem nichts.
    kal: was die iPhone-App zuletzt gemeldet hat. recht: „an“, „fehlt“ (iOS wurde noch nicht gefragt), „nein“. liste: je Termin id, s und e (Beginn und Ende in ms), t Titel,
    g ganztägig, o Ort, w änderbar, r wiederholt sich, er Erinnerung in Minuten vor dem Beginn (negativ = danach), k und f Name und Farbe seines Kalenders.
-   Ein Ausschnitt liegt in takt.termine (nur auf dem Gerät, nicht in der Sicherung: Es sind Apples Daten), damit Heute beim Öffnen sofort stimmt. */
+   Ein Ausschnitt liegt in takt.termine (nur auf dem Gerät, nicht in der Sicherung: Es sind Apples Daten).
+   Seit dem Ausbau des Planers (v309/v310) zeigt Track. keine Termine mehr und trägt keine ein: Sie gehen nur noch als Daten an den Server (svHeute),
+   die Kalender zur Wahl an die Schnelleingabe der iPhone-App (hKal). */
 const KAL_LS = 'takt.termine';
 let kal = { recht: '', liste: [] }, kalMap = null;
 function kalNorm(o) {
@@ -8746,7 +8460,7 @@ const kalWahl = () => { const ks = kal.kals || [], nein = E.kalNein || [], l = k
 const kalStd = () => { const ks = kalWahl(); return (ks.find(k => k.id === E.kalW) || ks.find(k => k.std) || ks[0] || {}).id || ''; };
 function kalNeu() { kalMap = null; }
 
-/* ---------- Heute und Woche ---------- */
+/* ---------- Heute ---------- */
 const monOf = d => addDays(d, -wd(d));
 const PLUS = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 7h11M7 1.5v11"/></svg>';
 /* Symbole der Bereiche, dieselben wie in der Leiste unten */
@@ -8803,7 +8517,9 @@ const BK_DAYS = 7;
 /* from: Tag der letzten Sicherung, ohne Sicherung der Tag des ältesten Eintrags (leer, solange nichts eingetragen ist). due: der Tag, an dem die Sicherung fällig wird. */
 function backupDay() {
   let t = 0; try { t = Number(localStorage.getItem('takt.backup')) || 0; } catch (e) {}
-  const from = t ? keyOf(new Date(t)) : [calFirst('all'), calFirst('weight'), calFirst('money')]
+  /* Gym und Läufe zählten bis v309 nicht: Hier stand calFirst('all'), und diese Art kannte calFirst nicht (leere Antwort). Wer nur trainierte, wurde nie erinnert.
+     Die Daten von Planer und Finanzen zählen weiter: Sie liegen noch auf dem Gerät und in der Sicherung. */
+  const from = t ? keyOf(new Date(t)) : [calFirst('gym'), calFirst('cardio'), calFirst('weight'), txErster()]
     .concat(noteList().map(x => x.c ? keyOf(new Date(x.c)) : ''), workList().concat(uniList()).map(x => x.d)).filter(Boolean).sort()[0] || '';   // Notizen zählen ab dem Tag, an dem sie angelegt wurden
   return { saved: !!t, from, due: from ? keyOf(addDays(parseKey(from), BK_DAYS)) : '' };
 }
@@ -9270,8 +8986,8 @@ function willkHTML() {
   return emptyHTML('heute', 'Willkommen', 'Fortschritt sichtbar machen – alles bleibt auf deinem ' + (HUELLE ? 'iPhone' : 'Gerät') + '.', '<button type="button" class="primary" data-h="ein">Einrichten</button>').replace('class="empty"', 'class="empty willk"');
 }
 const eindlg = $('#einsheet');
-/* Je Bereich in einer Zeile, was darin steckt: Der Name allein sagt einem neuen Menschen nicht, was „Planer“ ist */
-const EIN_BER = { heute: 'Dein Tag auf einen Blick', routinen: 'Notizen, Woche, Arbeit, Uni', gewicht: 'Gewicht, Schlaf, Erholung', haushalt: 'Ausgaben und Budget', kraft: 'Pläne, Sätze, Fortschritt', cardio: 'Läufe und Ausdauer' };
+/* Je Bereich in einer Zeile, was darin steckt: Der Name allein sagt einem neuen Menschen nicht genug */
+const EIN_BER = { heute: 'Dein Tag auf einen Blick', gewicht: 'Gewicht, Schlaf, Erholung', kraft: 'Pläne, Sätze, Fortschritt', cardio: 'Läufe und Ausdauer' };
 const einZeile = (attr, t, klein, rechts) => '<li><button type="button" class="two es-nav" ' + attr + '><span class="l"><span>' + t + '</span>' + (klein ? '<small>' + klein + '</small>' : '') + '</span><b class="dim">' + (rechts || '') + CHEV(1) + '</b></button></li>';
 function paintEin() {
   const pl = istAn('kraft') ? kPlans() : [], du = istAn('gewicht') || istAn('cardio');
@@ -9926,7 +9642,7 @@ function laySeite(v) {
 }
 const layBox = v => $('#v-' + v);
 const LAY_FEST = '.card-head, .mnav, .subtabs, .seg2, .bb-weg, .empty, .n-q, .reminds, ul.rows:has(> .is-run), script';   // Hinweise (Sicherung) und das laufende Training bleiben immer sichtbar
-const LAY_NAME = { woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Zuletzt', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', mbar: 'Anteile', duo: 'Ausgabe und Einnahme', pf: 'Pflichten', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
+const LAY_NAME = { woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Zuletzt', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
 function blkKey(el) {
   if (el.dataset.blk) return el.dataset.blk;
   if (el.dataset.cal) return 'woche';
@@ -11312,7 +11028,7 @@ function hStand() {
   for (let i = 0; i < 8; i++) {
     tage.push({ d: keyOf(addDays(parseKey(tk), i)), rn: 0, rd: 0, an: 0, auf: [] });
   }
-  /* nz: die ersten zehn Notizen in der Reihenfolge des Planers (die älteste zuerst, seit v133) mit Kennung, damit das Widget sie abhaken kann. notizen (nur Text) bleibt für die iPhone-App 0.2. */
+  /* nz: die ersten zehn Notizen (die älteste zuerst, seit v133) mit Kennung, damit das Widget sie abhaken kann. notizen (nur Text) bleibt für die iPhone-App 0.2. */
   const nz = notesFolge().map(x => Object.assign({ id: x.id, x: hCut(firstLine(x.x), 80) }, x.d ? { d: x.d } : {}, x.k ? { k: x.k } : {})).filter(n => n.x).slice(0, 10);
   /* fristen (v237, iPhone-App ab 3.2): die Deadlines aller offenen Notizen, damit das Widget nach Mitternacht die fälligen To-dos selbst zählt */
   const pfA = {}; pfListe().forEach(x => { pfA[x.a] = 1; });
@@ -12016,7 +11732,7 @@ function alLos() {
    Die Web-App baut kleine Dokumente als fertigen Text, die iPhone-App legt sie ab und lädt sie beim Verlassen der App und über die Hintergrund-Aktualisierung von iOS
    auf seinen Server (PUT /daten/<name>, mit dem Schlüssel aus ihrem Schlüsselbund). Einen Text, der sich seit dem letzten gelungenen Hochladen nicht geändert hat, lädt sie nicht noch einmal:
    Darum stehen in den Verläufen keine Uhrzeit und nichts, was sich von selbst ändert. Finanzen bleiben aus den kleinen Dokumenten draußen (sein Wort); seit v250 liegen sie in der vollen Sicherung (track-sicherung).
-   - track-heute: alles für den Tag (Pflichten, offene Notizen, Termine der nächsten 90 Tage, Lernuhr, letzte Trainings, Körperwerte); bei jedem Verlassen neu.
+   - track-heute: alles für den Tag (Termine der nächsten 90 Tage, Lernuhr, letzte Trainings, Körperwerte; Wochenplan und Notizen bis v308); bei jedem Verlassen neu.
    - track-gym (je Einheit eine Zeile), track-laeufe (je Lauf eine Zeile), track-koerper (je Tag Gewicht, Schlaf, HRV, Ruhepuls, VO2max): alles von Anfang an.
    Gibt es nur in der iPhone-App ab 3.5 (info meldet server) und mit verbundenem Schlüssel (lp.v, Einstellungen → Heute → Server). */
 const SV_TAGE = 90;   // Termine in track-heute: so viele Tage ab heute (v249, vorher 7)
