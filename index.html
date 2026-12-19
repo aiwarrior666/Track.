@@ -2633,7 +2633,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v303</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v304</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -11251,7 +11251,7 @@ $('#v-heute').addEventListener('click', e => {
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
   else if (a === 'fa') { if (t.dataset.z === 'w') { rSub = 'woche'; wpSicht = ''; $('#scroll').scrollTop = 0; show('routinen', true); } else openFa('h'); }   // v261: Heute öffnet „Heute“, Woche den Planer → Woche
   else if (a === 'wpab') openFa('k', v);
-  else if (a === 'erneuern') melde(hInfo.altstore ? 'In SideStore auf „Refresh All“ tippen (LocalDevVPN an)' : 'Erst nach dem Ablauf möglich: dann am Mac bash ~/GitHub/Track./ios/mac.sh');
+  else if (a === 'erneuern') melde(hInfo.altstore ? 'In SideStore auf „Refresh All“ tippen (LocalDevVPN an)' : 'Erst nach dem Ablauf möglich: dann am Mac bash ~/Claude/GitHub/Track./ios/mac.sh');
   else bkAct(a);   // die Erinnerung oben: Jetzt sichern, Ordner wählen
 });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => { renderHome(); if (d !== cdlg && cdlg.open) paintCal(true); if (d !== odlg && odlg.open) { paintO(); paintOMehr(); } }));   // offenes Blatt „Plan“ zeigt die Listen neu (v152)
