@@ -73,7 +73,7 @@
   --pf-uni:#3B82F6; --pf-uni2:#4F46E5; --pf-prom:#FB923C; --pf-prom2:#FBBF24; --pf-sport:#34D399; --pf-sport2:#22D3EE; --pf-todo:#C084FC; --pf-todo2:#F472B6; --pf-eig:#22D3EE; --pf-eig2:#3B82F6;
   --pf-uni3:#22D3EE; --pf-prom3:#FB7185; --pf-sport3:#A3E635; --pf-todo3:#818CF8; --pf-eig3:#4ADE80;   /* v256: dritte Farbe je Paar für Ausreißer nach unten (Kurven der Nacht) */
   --c-weight:#9333EA; --c2-weight:#EC4899;
-  --c-money:#EA580C; --orange-text:#A13C08; --c2-money:#E11D48;
+  --c-money:#EA580C; --orange-text:#A13C08; --maessig:#B45309; --c2-money:#E11D48;
   --c2-good:#0891B2;
   --display:"Outfit",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
@@ -761,6 +761,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* v273 (seine Wahl A 12.12.): vier Stufen in klaren Einzelfarben statt Verlauf (seit v277 Rot und Grün aus --rot und --good wie überall; Orange und sein Indigo fest), das Wort oben rechts in der Farbe (zur Schrift hin gemischt, damit es hell lesbar bleibt) */
 .er-s0{--e1:var(--rot);--e2:var(--rot)} .er-s1{--e1:#FF9F0A;--e2:#FF9F0A} .er-s2{--e1:var(--good);--e2:var(--good)} .er-s3{--e1:#6366F1;--e2:#6366F1}
 .er .er-k span:last-child{color:color-mix(in srgb,var(--e1) 82%,var(--ink));font-weight:600}
+@media (prefers-color-scheme:light){.er.er-s1 .er-k span:last-child{color:var(--maessig)}}   /* „mäßig erholt“ hell dunkler (ChatGPT-Prüfung 19.12.: Orange auf Weiß 2,9:1, jetzt rund 5:1); dunkel und der Ring bleiben */
 /* Track.-Alter (v265): seit v271 Wolke aus Licht (seine Wahl B 12.12., davor Ring aus Licht), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
    (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
 .al{--al:var(--pf-sport);position:relative;display:block;width:100%;height:330px;margin:0 0 10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}   /* v282: ein echter Knopf statt section mit tabindex (sein Bild 12.12.: blauer Rahmen um die Wolke; Safari setzt den Fokus beim Tippen nur auf tabindex, nicht auf Knöpfe) */
@@ -2641,7 +2642,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v305</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v306</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4189,7 +4190,9 @@ function loadLocal() {
 /* leise (v299): Die App speichert von selbst etwas Abgeleitetes (Ruhepuls der Nacht, nqAntwort), während ein Hinweis steht: „Gelöscht · Rückgängig“ bleibt dann stehen */
 let still = false, leise = false;
 let geleert = false;   // P10: nach „Alle Daten löschen“ schreibt nichts mehr, bis die Seite neu geladen ist
-function saveLocal() { if (geleert) return; let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; } if (!leise) toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
+let speicherFehl = 0;   // ChatGPT-Prüfung 19.12.: wie oft das Speichern scheiterte; Eingang und Einlesen bestätigen nur, was wirklich gespeichert ist
+let sammeln = false;   // Einlesen: alle Gruppen erst im Speicher der Seite, dann ein einziges Speichern
+function saveLocal() { if (geleert || sammeln) return; let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; speicherFehl++; } if (!leise) toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
 
 /* Routinen (v1 bis v74) zeigt die App seit v75 nicht mehr (Wunsch des Nutzers). S und LY werden nur noch geladen, gespeichert und gesichert,
    damit nichts verloren geht; ein Timer, der beim Umstieg lief, endet dabei. */
@@ -4545,7 +4548,7 @@ function closeW() { closeDlg(wdlg); }
 $('#ws-close').addEventListener('click', closeW);
 wdlg.addEventListener('click', e => { if (e.target === wdlg) closeW(); });
 $('#w-date').addEventListener('change', () => { const k = $('#w-date').value; if (isKey(k)) fillEntry(k, $('#w-val').value !== wAuto); });
-const stepKg = d => { const n = parseKg($('#w-val').value); if (isFinite(n)) $('#w-val').value = kg(Math.round((n + d) * 10) / 10); };
+const stepKg = d => { const n = parseKg($('#w-val').value); if (isFinite(n)) $('#w-val').value = kg2(Math.round((n + d) * 100) / 100); };   // zwei Stellen wie die Waage (ChatGPT-Prüfung 19.12.: 80,94 → 81,0 → 80,9)
 $('#w-dec').addEventListener('click', () => stepKg(-0.1));
 $('#w-inc').addEventListener('click', () => stepKg(0.1));
 $('#wform').addEventListener('submit', e => {
@@ -5885,7 +5888,7 @@ const fKl = (q, a, b) => { const t = q.dv(a, b); return t[0] === '+' ? (q.r > 0 
 function fWerte() {
   const kp = T.kp || {}, tage = k => Object.keys(kp).filter(d => kp[d] && typeof kp[d][k] === 'number').sort().map(d => ({ d, v: kp[d][k] }));
   const l = [];
-  if (istAn('kraft')) l.push({ k: 'gym', n: 'Kraft', c: 'var(--good)', r: 1, pts: kKraftReihe().map(q => ({ d: q.d, v: 100 + q.v * 100 })), w: v => fSigned(v - 100, 1, ' %'), dv: (a, b) => fSigned(b - a, 1, ' %'), u: '%' });   // v272: Kraft, Veränderung in Prozentpunkten
+  if (istAn('kraft')) l.push({ k: 'gym', n: 'Kraft', c: 'var(--good)', r: 1, pts: kKraftReihe().map(q => ({ d: q.d, v: 100 + q.v * 100 })), w: v => fSigned(v - 100, 1, ' %'), dv: (a, b) => fSigned((b / a - 1) * 100, 1, ' %'), u: '%' });   // Veränderung des Kraftstands in Prozent (bis v305 Prozentpunkte mit „%“, ChatGPT-Prüfung 19.12.)
   /* VO2max (v285, sein Wort: „hat nicht den Punkt bei der Linie am Ende“): Die Linie läuft durch die echten Messungen der Uhr, Zahl, Veränderung, „Bester Wert“ und der Punkt am Ende
      sind dieselben Werte (v284 hatte eine geglättete Linie mit Messpunkten darunter, der Punkt am Ende saß neben der Linie). Die Uhr misst selten, die weiche Kurve reicht. Das Alter rechnet weiter mit dem Schnitt */
   l.push({ k: 'vo', n: 'VO2max', c: 'var(--good)', r: 1, pts: Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] })), w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) });
@@ -10788,7 +10791,7 @@ function hSpark(pts, band, farbe) {
 }
 /* Satz zur Erholung: welche Teile sie tragen (mehr als eine Spanne über oder unter dem eigenen Schnitt) und was daraus fürs Training folgt */
 function erWarum(e) {
-  const gut = e.teile.filter(t => t.roh * t.q.r > 1).map(t => t.q.n), schlecht = e.teile.filter(t => t.roh * t.q.r < -1).map(t => t.q.n), s = erStufe(e.p);
+  const gut = e.teile.filter(t => t.roh * t.q.r > 2).map(t => t.q.n), schlecht = e.teile.filter(t => t.roh * t.q.r < -2).map(t => t.q.n), s = erStufe(e.p);   // Grenze 2 Breiten wie Punkt und Farbe der Zeile (ChatGPT-Prüfung 19.12.; bis v305 schon ab 1)
   const was = (gut.length ? gut.join(' und ') + ' besser als sonst' : '') + (gut.length && schlecht.length ? ', ' : '') + (schlecht.length ? schlecht.join(' und ') + ' schlechter als sonst' : '') || 'Alles wie sonst';
   return was + ' · ' + (s >= 2 ? 'bereit für hartes Training' : s === 1 ? 'normal trainieren' : 'heute locker oder Pause');
 }
@@ -10827,8 +10830,11 @@ function hKacheln() {
     const mo = keyOf(addDays(heute, -((heute.getDay() + 6) % 7))), woche = [0, 1, 2, 3, 4, 5, 6].map(i => keyOf(addDays(parseKey(mo), i)));
     const gym = istAn('kraft') ? woche.filter(d => d <= tk && kDay(d).length).length : 0, runs = istAn('cardio') ? tRuns().filter(r => r.d >= mo && r.d <= tk) : [], km = runs.reduce((a, r) => a + r.m, 0) / 1000;
     if (gym || runs.length || Object.keys(K.log || {}).some(d => kDay(d).length) || tRuns().length) {   // erst mit echtem Training, Pläne allein zählen nicht (leerer Start)
+      /* Tipp öffnet die Art, die zuletzt lief (ChatGPT-Prüfung 19.12.: nach einer Woche nur Gym stand sonst „Noch kein Lauf“ da) */
+      const lg = istAn('kraft') ? Object.keys(K.log || {}).filter(d => d <= tk && kDay(d).length).sort().pop() || '' : '', lr = istAn('cardio') ? tRuns().filter(r => r.d <= tk).map(r => r.d).sort().pop() || '' : '';
+      const ts = !istAn('cardio') ? 'kraft' : !istAn('kraft') ? 'cardio' : lg && lg >= lr ? 'kraft' : 'cardio';
       const pkt = '<span class="hk-woche">' + woche.map(d => '<i class="' + (d > tk ? 'zuk' : sportAm(d) ? 'an' : '') + (d === tk ? ' heute' : '') + '"></i>').join('') + '</span>';
-      l.push({ k: 'training', n: 'Training', v: String(gym + runs.length), u: gym + runs.length === 1 ? 'Einheit' : 'Einheiten', s: [gym ? gym + ' × Gym' : '', km ? kg(km, 1) + ' km' : ''].filter(Boolean).join(' · ') || 'diese Woche noch nichts', c: '', g: pkt, go: 'data-h="go" data-v="training"' });
+      l.push({ k: 'training', n: 'Training', v: String(gym + runs.length), u: gym + runs.length === 1 ? 'Einheit' : 'Einheiten', s: [gym ? gym + ' × Gym' : '', km ? kg(km, 1) + ' km' : ''].filter(Boolean).join(' · ') || 'diese Woche noch nichts', c: '', g: pkt, go: 'data-h="go" data-v="training" data-ts="' + ts + '"' });
     }
   }
   const reihe = ovFolge().map(q => q[0]), z = l.filter(q => !E.aus[q.k]).sort((a, b) => reihe.indexOf(a.k) - reihe.indexOf(b.k));
@@ -11263,7 +11269,7 @@ $('#v-heute').addEventListener('click', e => {
     }
   }
   else if (a === 'ein') openEin();   // P9: Willkommensgruß
-  else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
+  else if (a === 'go') { if (t.dataset.teil) rSub = t.dataset.teil; if (v === 'training') tSub = t.dataset.ts || 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
   else if (a === 'q') quickOpen(v);
   else if (a === 'termin') openTe(t.dataset.id, +t.dataset.s);
   else if (a === 'fa') { if (t.dataset.z === 'w') { rSub = 'woche'; wpSicht = ''; $('#scroll').scrollTop = 0; show('routinen', true); } else openFa('h'); }   // v261: Heute öffnet „Heute“, Woche den Planer → Woche
@@ -11377,8 +11383,17 @@ function gleicheNamen(kk) {
   for (const id in kk.plans) kk.plans[id].items.forEach(it => { if (ux[it.id]) it.id = ux[it.id]; });
   for (const d in kk.meta) { if (up[kk.meta[d].plan]) kk.meta[d].plan = up[kk.meta[d].plan]; if (Array.isArray(kk.meta[d].dr)) kk.meta[d].dr = kk.meta[d].dr.map(id => ux[id] || id); }   // N1: Dropsatz je Tag zieht mit um
 }
+/* Einlesen gilt ganz oder gar nicht (ChatGPT-Prüfung 19.12.): Bis v305 speicherte jede Gruppe für sich; wurde der Speicher mittendrin voll, lag nach dem Neustart ein halber Stand da,
+   gemeldet war „eingelesen“. Jetzt sammeln alle Gruppen im Speicher der Seite und am Ende geht ein einziges Speichern; scheitert es, bleibt der gespeicherte Stand unberührt,
+   die Seite lädt ihn wieder und es heißt „speicher“ statt „eingelesen“ */
 function importData(d) {
   if (!d || d.app !== 'takt') throw new Error('format');
+  const fehl0 = speicherFehl;
+  sammeln = true; try { importRoh(d); } catch (e) { sammeln = false; loadLocal(); render(); throw e; } sammeln = false;   // ein Fehler mittendrin: nichts Halbes im Speicher der Seite lassen
+  saveLocal();
+  if (speicherFehl > fehl0) { loadLocal(); render(); hSoon(); throw new Error('speicher'); }
+}
+function importRoh(d) {
   (Array.isArray(d.routines) ? d.routines : []).map(normRoutine).filter(Boolean).forEach(r => { if (!S.routines.some(x => x.id === r.id)) S.routines.push(r); });
   if (d.LY && typeof d.LY === 'object') for (const y in d.LY) {
     if (!/^\d{4}$/.test(y) || !d.LY[y] || typeof d.LY[y] !== 'object') continue;
@@ -11511,7 +11526,7 @@ $('#bk-file').addEventListener('change', e => {
     /* Die Meldung sagt, was das Einlesen tut (v166): Bis v165 hieß es „Vorhandene Einträge bleiben erhalten“, obwohl die Datei gleiche Einträge ersetzt und dort noch Vorhandenes zurückbringt.
        Ein unlesbares Datum in der Datei bleibt weg: DF_LONG.format() warf damit einen Fehler, und nach gelungenem Einlesen stand „keine Sicherung dieser App“ da. */
     try { const d = alsSicherung(JSON.parse(t)); importData(d); const ex = d.exported ? new Date(d.exported) : NaN; setBk('Sicherung eingelesen' + (isNaN(ex) ? '' : ', Stand ' + DF_LONG.format(ex)) + '. Was in der Datei steht, gilt: Geändertes ist ersetzt, Gelöschtes wieder da. Alles andere bleibt.'); }
-    catch (err) { setBk('Diese Datei ist keine Sicherung dieser App.'); }
+    catch (err) { setBk(err && err.message === 'speicher' ? 'Einlesen ging nicht: Der Speicher ist voll. Es bleibt der Stand von vorher.' : 'Diese Datei ist keine Sicherung dieser App.'); }
   };
   rd.onerror = () => setBk('Die Datei konnte nicht gelesen werden.');
   rd.readAsText(f);
@@ -13353,14 +13368,16 @@ function katRegel(name) {
 }
 const katMuster = () => [].concat(...Object.values(KAT_MUSTER));
 function hEingang(list) {
+  const fehl0 = speicherFehl;
   let seen = []; try { seen = JSON.parse(localStorage.getItem('takt.eingang') || '[]'); } catch (e) {}
   if (!Array.isArray(seen)) seen = [];
   const all = (Array.isArray(list) ? list : []).filter(c => c && typeof c.id === 'string'), neu = all.filter(c => !seen.includes(c.id));
   neu.forEach(c => {
     const t = isFinite(c.t) && c.t > 0 && c.t <= Date.now() ? c.t : Date.now();
     if (c.art === 'notiz') {
-      const x = String(c.x || '').trim().slice(0, 20000), p = { notes: {} };
-      if (x) { p.notes[newId()] = { x, f: '', c: t, m: t }; ndoc.patch(p); }
+      /* Kennung des Auftrags als Kennung der Notiz (ChatGPT-Prüfung 19.12.): Kommt derselbe Auftrag noch einmal (Speichern scheiterte, Merker fehlt), entsteht keine Kopie; eine gelöschte bleibt gelöscht */
+      const x = String(c.x || '').trim().slice(0, 20000), p = { notes: {} }, nid = /^[\w-]{1,64}$/.test(c.id) ? 'ein-' + c.id : newId();   // eigene Vorsilbe: nie dieselbe Kennung wie eine schon vorhandene Notiz
+      if (x && !(nid in N.notes)) { p.notes[nid] = { x, f: '', c: t, m: t }; ndoc.patch(p); }
     } else if (c.art === 'ausgabe') {
       /* Kategorie: das Wort passt auf die Kennung oder den Anfang des Namens; ohne Wort die, unter der derselbe Händler (Notiz) zuletzt einsortiert wurde (katVon); sonst „Sonstiges“.
          Eine Einnahme (k 'in') hat keine Kategorie.
@@ -13390,6 +13407,9 @@ function hEingang(list) {
   let before = null; try { before = localStorage.getItem(LS); } catch (e) {}
   const weg = neu.filter(c => c.art === 'notizWeg' && N.notes[c.nid]), p = { notes: {}, pf: { nd: {}, nk: {}, nf: {} } };
   if (weg.length) { weg.forEach(c => nErlPatch(p, c.nid, keyOf(new Date(c.t > 0 ? c.t : Date.now())))); ndoc.patch(p); }   // zählen am Tag des Abhakens im Widget (v237; seit v242 auch vor der Deadline für die Woche)
+  /* Scheiterte das Speichern, ist nichts übernommen: kein Merker, keine Bestätigung, die iPhone-App behält die Aufträge und schickt sie wieder (ChatGPT-Prüfung 19.12.) */
+  if (neu.length) saveLocal();   // auch wenn nichts neu dazukam (Notiz schon von einem gescheiterten Versuch im Speicher der Seite): dann geht dieser Stand jetzt hinaus
+  if (speicherFehl > fehl0) { if (neu.length) render(); return []; }
   try { localStorage.setItem('takt.eingang', JSON.stringify(seen.concat(neu.map(c => c.id)).slice(-100))); } catch (e) {}
   if (neu.length) render();
   if (weg.length && before != null) {
