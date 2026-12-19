@@ -2095,6 +2095,34 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .hk-c>.hk:not(.gross) .hk-woche{width:100%} .hk-c>.hk:not(.gross) .hk-woche i{flex:0 1 8px;width:auto;height:auto;aspect-ratio:1}
 @media (max-width:340px){.hk-training .hk-v small{display:none}}
 .gw-raster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Auftrag 19.12. nachmittags: Erholung wie Schlaf (große Zahl mit Stufe, Kacheln), größte Baustelle, breite Kacheln */
+.er-hero .er-w{color:color-mix(in srgb,var(--e1) 82%,var(--ink));font-weight:600}
+@media (prefers-color-scheme:light){.er-hero.er-s1 .er-w{color:var(--maessig)}}
+.er-kopf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px;margin-bottom:12px}
+.er-kt{display:grid;gap:4px} .er-kt b{font-size:var(--t-wert);font-weight:600;color:color-mix(in srgb,var(--e1) 82%,var(--ink))} .er-kt span{font-size:var(--t-neben);color:var(--muted);line-height:1.4}
+.gw-raster.eins{grid-template-columns:1fr}
+.gwk.gwl{display:grid;grid-template-columns:minmax(0,1fr) 120px;grid-template-areas:"n sp" "w sp" "s sp";column-gap:12px;row-gap:4px;align-items:center}
+.gwl .nw-n{grid-area:n} .gwl > b{grid-area:w} .gwl .gw-s{grid-area:s} .gwl .gw-sp{grid-area:sp;width:120px;height:40px;overflow:visible}
+.gw-band{fill:color-mix(in srgb,var(--pg) 14%,transparent)}
+.gw-l{fill:none;stroke:var(--pg);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;filter:url(#g-schein)}
+.sb-tipp{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin:0 0 12px;padding:12px 16px 16px;border:0;text-align:left;color:var(--ink);font:inherit}
+.sb-tipp b{font-size:var(--t-wert);font-weight:600} .sb-tipp > span:last-child{font-size:var(--t-neben);color:var(--muted);line-height:1.4}
+.sb-tipp:active{transform:scale(var(--nach-gross))}
+.sb-zeile{margin:-4px 4px 16px;line-height:1.45} .sb-zeile b{color:var(--ink);font-weight:600}
+.sb-breit{grid-column:1/-1;gap:8px}
+.sb-woche{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:140px;padding:12px 16px}
+.sb-woche span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-height:0}
+.sb-woche b{flex:1;display:flex;align-items:flex-end;width:60%;min-height:0} .sb-woche i{display:block;width:100%;border-radius:4px 4px 2px 2px;background:var(--pf-uni)} .sb-woche span.zu i{background:color-mix(in srgb,var(--pf-uni) 45%,transparent)}
+.sb-woche small{font-size:var(--t-etikett);color:var(--muted);height:16px}
+.sb-woche em{position:absolute;left:12px;right:12px;border-top:1px dashed var(--muted)}
+
+.sb-bz{display:flex;align-items:baseline;gap:8px} .sb-bz b{font-family:var(--mono);font-size:var(--t-mittel);font-weight:400}
+.sb-teile{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;width:100%}
+.sb-t{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:var(--t-etikett);color:var(--muted)} .sb-t > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-t i{height:3px;border-radius:1.5px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden} .sb-t em{display:block;height:100%;border-radius:1.5px;background:var(--pg)}
+.sb-t.an{color:var(--ink);font-weight:600} .sb-t.an em{background:var(--orange-text)}
+.sb-satz{font-size:var(--t-neben);color:var(--muted);line-height:1.4} .gwk .sb-satz b{font-family:var(--body);font-size:inherit;color:var(--ink);font-weight:600;white-space:normal}
+
 .gwk{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:12px 16px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand-a);text-align:left;color:var(--ink)}
 .gwk b{font-family:var(--mono);font-size:var(--t-mittel);font-weight:400;white-space:nowrap}
 .gwk b small{font-family:var(--body);font-size:var(--t-klein);color:var(--muted);margin-left:4px}
@@ -12005,6 +12033,8 @@ function layAn(v) {
   if ([...box.children].some(c => !c.classList.contains('blk') && !c.hasAttribute('data-fest'))) {
     blkBilden(box); blkOrdnen(box, L.o);
     box.querySelectorAll('.nws').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('nw')) { c.classList.add('blk'); c.dataset.blk = 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v); } }); blkOrdnen(n, L.o); });   // v298: Die Kachel Ruhepuls zeigt jetzt nq, behält aber ihren Schlüssel nw-nh: Seine Reihenfolge und Ausgeblendetes (E.lay) gelten weiter
+    /* Auftrag 19.12.: Kacheln der Werte (Schlaf, Erholung) je ein Block; Erholung behält die Schlüssel der früheren Liste (nw-…), damit seine Anordnung bleibt */
+    box.querySelectorAll('.gw-raster').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('gwk')) { c.classList.add('blk'); c.dataset.blk = c.dataset.g === 'kurve' ? 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v) : 'gw-' + c.dataset.v; } }); blkOrdnen(n, L.o); });
     box.querySelectorAll('.ovs > .ov, .ovs > .hk').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + ({ work: 'arbeit', uni: 'uni' }[c.dataset.teil] || c.dataset.v); });
     box.querySelectorAll('.blk').forEach(b => { if (!b.parentElement.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
     if (v === 'heute') heuteFuellen();
@@ -12042,7 +12072,7 @@ document.addEventListener('click', e => {
   const t = e.target, x = t.closest && t.closest('.bb-x'), a = t.closest && t.closest('.bb-weg [data-bb]');
   if (x) { e.stopPropagation(); const b = x.closest('.blk'), k = b.dataset.blk, s = bearb;
     /* Der letzte sichtbare Block einer Seite bleibt (Prüfung v257): Sonst gäbe es nichts mehr, was man lange drücken kann, und Ausgeblendetes käme nicht zurück */
-    if (!b.parentElement.closest('.ovs, .nws') && ![...layBox(view).children].some(c => c !== b && c.classList.contains('blk') && !c.hidden)) { haptik('fehler'); if (!ruhig()) b.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '6px' }, { translate: '0' }], { duration: 260 }); return; }
+    if (!b.parentElement.closest('.ovs, .nws, .gw-raster') && ![...layBox(view).children].some(c => c !== b && c.classList.contains('blk') && !c.hidden)) { haptik('fehler'); if (!ruhig()) b.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '6px' }, { translate: '0' }], { duration: 260 }); return; }
     haptik('mittel');
     const weg = () => { if (b.classList.contains('ov') || b.classList.contains('hk')) { setE({ aus: Object.assign({}, E.aus, { [k.slice(3)]: 1 }) }); layNeu(view); return; }
       const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.concat([k]) }); b.hidden = true; layAn(view); if (view === 'heute') heuteFuellen(); };
@@ -12066,6 +12096,20 @@ function zugZiehen() {
   const z = zug; if (!z) return;
   /* Gemessen am Platz im Layout (offsetTop, ohne transform): Ein Nachbar, der gerade in seine neue Lage gleitet, zählt dort, wo er landet */
   const sc = $('#scroll'), t = z.cy + sc.scrollTop - z.y0, mi = x => x.offsetTop + x.offsetHeight / 2;
+  /* Kacheln zu zweit (Auftrag 19.12.: „alles verschiebbar, wie man will“): in beide Richtungen; die Kachel nimmt den Platz der Kachel, über deren Mitte sie liegt */
+  if (z.b.parentElement.matches('.gw-raster')) {
+    const tx = z.cx - z.x0, mx = z.b.offsetLeft + z.b.offsetWidth / 2 + tx, my = mi(z.b) + t;
+    z.b.style.transform = 'translate(' + tx + 'px,' + t + 'px) scale(1.02)';
+    const n = [...z.b.parentElement.children].find(c => c !== z.b && c.classList.contains('blk') && !c.hidden && Math.abs(c.offsetLeft + c.offsetWidth / 2 - mx) < c.offsetWidth / 2 && Math.abs(mi(c) - my) < c.offsetHeight / 2);
+    if (!n) return;
+    const l0 = z.b.offsetLeft, t0 = z.b.offsetTop, vor = [...z.b.parentElement.children].map(c => [c, c.offsetLeft, c.offsetTop]);
+    const nach = [...z.b.parentElement.children].indexOf(n) > [...z.b.parentElement.children].indexOf(z.b);
+    z.b.parentElement.insertBefore(z.b, nach ? n.nextSibling : n);
+    z.x0 += z.b.offsetLeft - l0; z.y0 += z.b.offsetTop - t0;
+    z.b.style.transform = 'translate(' + (z.cx - z.x0) + 'px,' + (z.cy + sc.scrollTop - z.y0) + 'px) scale(1.02)';
+    if (!ruhig()) vor.forEach(([c, x, y]) => { if (c !== z.b && (c.offsetLeft !== x || c.offsetTop !== y)) c.animate([{ transform: 'translate(' + (x - c.offsetLeft) + 'px,' + (y - c.offsetTop) + 'px)' }, { transform: 'none' }], { duration: 180, easing: KAL_EASE }); });
+    haptik('wahl'); return;
+  }
   z.b.style.transform = 'translateY(' + t + 'px) scale(1.02)';
   const m = mi(z.b) + t;
   for (const d of [-1, 1]) {
@@ -12084,8 +12128,8 @@ function zugLauf() {
   if (d) { sc.scrollTop += d; zugZiehen(); }
   requestAnimationFrame(zugLauf);
 }
-function zugStart(b, y) {
-  zug = { b, cy: y, y0: y + $('#scroll').scrollTop }; b.classList.add('zieht'); zSchluck = true; requestAnimationFrame(zugLauf);
+function zugStart(b, y, x) {
+  zug = { b, cy: y, y0: y + $('#scroll').scrollTop, cx: x, x0: x }; b.classList.add('zieht'); zSchluck = true; requestAnimationFrame(zugLauf);
 }
 function zugEnde() {
   if (zLang) { clearTimeout(zLang.t); zLang = null; }
@@ -12100,11 +12144,11 @@ document.addEventListener('pointerdown', e => {
   const t = e.target, b = t.closest && t.closest('.view .blk');
   if (!b || t.closest('.bb-x, svg.scrub, input, textarea, select, .griff, [contenteditable]') || !layBox(view).contains(b) || !laySeite(view)) return;
   if (zLang) clearTimeout(zLang.t);
-  zLang = { x: e.clientX, y: e.clientY, t: setTimeout(() => { const z = zLang; zLang = null; if (!bearb) { if (!bbAn()) return; haptik('mittel'); } else haptik('wahl'); zugStart(b, z.y); }, bearb ? 150 : 500) };
+  zLang = { x: e.clientX, y: e.clientY, t: setTimeout(() => { const z = zLang; zLang = null; if (!bearb) { if (!bbAn()) return; haptik('mittel'); } else haptik('wahl'); zugStart(b, z.y, z.x); }, bearb ? 150 : 500) };
 }, true);
 document.addEventListener('pointermove', e => {
   if (zLang && Math.hypot(e.clientX - zLang.x, e.clientY - zLang.y) > 8) { clearTimeout(zLang.t); zLang = null; }
-  if (zug) { zug.cy = e.clientY; zugZiehen(); }
+  if (zug) { zug.cy = e.clientY; zug.cx = e.clientX; zugZiehen(); }
 }, true);
 document.addEventListener('pointerup', zugEnde, true);
 document.addEventListener('pointercancel', zugEnde, true);
@@ -12296,6 +12340,7 @@ const SL_ZEILEN = ['score', 'bil', 'bedarf', 'hfa', 'bett', 'auf', 'pt', 'pr', '
 function slWerteHTML(tag) {
   const l = nNaechte().filter(d => d <= tag).slice(-31), z = [], letzte = tag === nNaechte().slice(-1)[0];   // hBand nimmt nur die 30 Nächte davor
   SL_ZEILEN.forEach(k => { const m = slmVon(k), v = slW(k, tag); if (!m || v == null) return;
+    if (k === 'score' && (VAR.em || 'A') === 'B') { z.push(sbBreitHTML(tag)); return; }
     const f = slFmt(m, v);
     let st = '', c = '', bb = null;
     if (k === 'score') { const sf = sbStufe(v); st = SB_STUFE[sf]; c = 'gw-er' + sf; }
@@ -12311,6 +12356,55 @@ function slWerteHTML(tag) {
   return z.length ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + z.join('') + '</div>' : '';
 }
 
+/* VARIANTEN (nur bis zu seiner Wahl, dann raus): localStorage takt.var = { er: 'A'|'B'|'C', em: 'A'|'B'|'C' } */
+const VAR = (() => { try { return JSON.parse(localStorage.getItem('takt.var') || '{}') || {}; } catch (e) { return {}; } })();
+/* Kleine Kurve der letzten 30 Nächte mit dem eigenen Bereich als Band (Bevel-Stil, Variante C der Erholung) */
+function nSpark(w, tag) {
+  const l = nNaechte().filter(d => d <= tag).slice(-30).map(d => [d, (T.kp[d] || {})[w.k]]).filter(q => typeof q[1] === 'number'); if (l.length < 3) return '';
+  const b = nBasis(w.k, tag), vs = l.map(q => q[1]).concat(b.m != null ? [b.lo, b.hi] : []), lo = Math.min(...vs), hi = Math.max(...vs), sp = hi - lo || 1, W = 120, H = 40;
+  const X = i => 2 + i / (l.length - 1) * (W - 6), Y = v => 3 + (hi - v) / sp * (H - 6), line = kurve(l.map((q, i) => [X(i), Y(q[1])]));
+  return '<svg class="gw-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + (b.m != null ? '<rect class="gw-band" x="0" width="' + W + '" y="' + Y(b.hi).toFixed(1) + '" height="' + (Y(b.lo) - Y(b.hi)).toFixed(1) + '" rx="4"/>' : '') +
+    '<path class="gw-l" d="' + line + '"/>' + gEnd(line, 'var(--pg)') + '</svg>';
+}
+/* Kachel eines Werts der Nacht im Stil der Schlaf-Kacheln (Auftrag 19.12.: „Erholung so wie Schlaf, nur die passenden Werte“); Tipp öffnet wie bisher das Blatt mit der Kurve der Nacht */
+function nGwk(w0, tag, breit) {
+  const w = nW(w0, tag), v = (T.kp[tag] || {})[w.k]; if (typeof v !== 'number') return '';
+  const b = nBasis(w.k, tag), st = nStatus(w, v, b), z = nWert(w, v, b), c = st.c === 'gut' ? 'gut' : st.c === 'aus' ? 'aus' : '';
+  return '<button type="button" class="gwk' + (c ? ' ' + c : '') + (breit ? ' gwl' : '') + '" style="--pg:var(--pf-' + w.f + ')" data-g="kurve" data-v="' + w0.k + '" aria-label="' + esc(w.n + ' ' + z[0] + ' ' + z[1] + ', ' + st.t) + '">' +
+    '<span class="nw-n">' + w.n + '</span><b>' + z[0] + '<small>' + z[1] + '</small></b>' + (breit ? nSpark(w, tag) : nLeiste(v, b)) + '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st.t + '</span></button>';
+}
+/* Seite Erholung: oben groß die Zahl mit Stufe und Satz, darunter die Werte (bis v306 Ring mit vier Zeilen und darunter dieselben Werte noch einmal: sein Wort „das ist doppelt“) */
+function erSeiteHTML(tag) {
+  const e = erTag(tag), v = VAR.er || 'A', s = e ? erStufe(e.p) : 0, sc = slW('score', tag), sm = slmVon('score');
+  const satz = e ? esc(erWarum(e)) : '';
+  let h = '';
+  if (e && v === 'B') {
+    const r = 33, u = 2 * Math.PI * r;
+    h = '<div class="card er-kopf er-s' + s + '"><span class="er-ring"><svg viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="er-g-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="er-g1"/><stop offset="1" class="er-g2"/></linearGradient></defs>' +
+      '<circle class="er-bg" cx="38" cy="38" r="' + r + '"/><circle class="er-fg" cx="38" cy="38" r="' + r + '" stroke-dasharray="' + (u * e.p / 100).toFixed(1) + ' ' + u.toFixed(1) + '"/></svg><b>' + e.p + '<small>%</small></b></span>' +
+      '<span class="er-kt"><b>' + ER_WORT[s] + '</b><span>' + satz + '</span></span></div>';
+  } else if (e) h = '<section class="hero w-hero er-hero er-s' + s + '"><p class="date">Erholung</p><h1><span class="num">' + e.p + '</span><span class="unit">%</span></h1><p class="sub"><span class="er-w">' + ER_WORT[s] + '</span> · ' + satz + '</p></section>';
+  const k = NW.map(w => nGwk(w, tag, v === 'C')).join('') + (sc != null ? '<button type="button" class="gwk' + (v === 'C' ? ' gwl' : '') + '" style="--pg:var(--pf-uni)" data-g="sub" data-v="nacht" aria-label="Schlafscore ' + sc + ', Schlaf zeigen"><span class="nw-n">Schlafscore</span><b>' + sc + '</b>' +
+    (v === 'C' ? '' : '<span class="nw-b"></span>') + '<span class="gw-s gw-er' + sbStufe(sc) + '">' + SB_STUFE[sbStufe(sc)] + '</span></button>' : '');
+  return h + (k ? secHTML('Werte der Nacht') + '<div class="gw-raster' + (v === 'C' ? ' eins' : '') + '">' + k + '</div>' : '');
+}
+/* Größte Baustelle (Auftrag 19.12.: „immer das größte Schlafproblem sinnvoll sichtbar, damit ich weiß, was ich angehen soll“) */
+function sbTippHTML(tag) {
+  const t = sbTipp(tag); if (!t) return '';
+  const v = VAR.em || 'A', farbe = t.k ? slFarbe(SC.find(q => q.k === t.k).ph != null ? { ph: SC.find(q => q.k === t.k).ph } : { f: SC.find(q => q.k === t.k).f }) : 'var(--good)';
+  if (v === 'C') return '<p class="note sb-zeile" style="--pg:' + farbe + '"><b>' + esc(t.t) + '</b> · ' + esc(t.s) + '</p>';
+  if (v === 'B') return '';   // B: steht in der breiten Kachel Schlafscore
+  return '<button type="button" class="card sb-tipp" style="--pg:' + farbe + '" data-g="slm" data-v="score"><span class="nw-n">' + (t.k ? 'Größte Baustelle' : 'Schlaf') + '</span><b>' + esc(t.t) + '</b><span>' + esc(t.s) + '</span></button>';
+}
+/* Variante B der Baustelle: Schlafscore als breite Kachel mit den Teilen als Leisten und dem Satz */
+function sbBreitHTML(tag) {
+  const q = sbScore(tag), t = sbTipp(tag); if (!q) return '';
+  const sf = sbStufe(q.p);
+  return '<button type="button" class="gwk sb-breit" style="--pg:var(--pf-uni)" data-g="slm" data-v="score"><span class="nw-n">Schlafscore</span><span class="sb-bz"><b>' + q.p + '</b><span class="gw-s gw-er' + sf + '">' + SB_STUFE[sf] + '</span></span>' +
+    '<span class="sb-teile">' + q.teile.map(x => '<span class="sb-t' + (t && t.k === x.q.k ? ' an' : '') + '"><span>' + (x.q.k === 'hfa' ? 'Pulsabfall' : x.q.n) + '</span><i><em style="width:' + Math.round(x.a * 100) + '%"></em></i></span>').join('') + '</span>' +
+    (t ? '<span class="sb-satz"><b>' + esc(t.t) + '</b> ' + esc(t.s) + '</span>' : '') + '</button>';
+}
+
 /* teil (18.12. abends): 'erholung' = Erholung mit Satz und den Werten der Nacht; sonst Schlaf mit Dauer, Phasen und den Schlaf-Werten. Beide mit derselben Wahl der Nacht (nTag) */
 function nachtHTML(teil) {
   const l = nNaechte();
@@ -12321,7 +12415,7 @@ function nachtHTML(teil) {
   const x = T.kp[nTag], i = l.indexOf(nTag);
   return navHTML(nTitel(nTag), i < l.length - 1, 'Eine Nacht').replace(/data-m="/g, 'data-g="').replace('data-g="prev"', 'data-g="prev"' + (i > 0 ? '' : ' disabled')) +
     /* v245, seine Wahl B 9.12.: oben der Schlaf (Zahl, dann Phasen), darunter die Werte der Nacht, die Whoop-Zeile zuletzt; ohne Hinweistext */
-    (teil === 'erholung' ? (erKarte(nTag) ? erKarte(nTag) + '<p class="note er-satz">' + esc(erWarum(erTag(nTag))) + '</p>' : '') + '<div class="nws">' + NW.map(w => nKachel(w, nTag)).join('') + '</div>' : nHero(x) + phasenHTML(nTag) + slWerteHTML(nTag));
+    (teil === 'erholung' ? erSeiteHTML(nTag) : nHero(x) + sbTippHTML(nTag) + phasenHTML(nTag) + slWerteHTML(nTag));
 }
 /* Schlafphasen (v242, sein Wort 9.12.: „Schlaf-Teil, der genau anzeigt, wann tief, wann welche Phase, im Whoop-Look, aber in meinem App-Look, auf der Seite“):
    Karte unter den Kacheln. Oben der Verlauf der Nacht in vier Reihen (Wach, REM, Kern, Tief; Namen wie in Apple Health), je Stück ein Balken in der Farbe der Phase,
@@ -12831,6 +12925,30 @@ function slVergleich(tag) {
   return '<div class="card sl-vg">' + ps.map(p => { const v = m[p], q = sn.p ? sn.p[p] : null, rek = slRekord(PK[p], tag);
     return '<button type="button" class="sl-v" data-slm="' + PK[p] + '" style="--c:var(--ph' + p + ')"><span>' + PH[p] + (rek ? POKAL : '') + '</span><span class="sl-vb"><i style="width:' + (v / max * 100).toFixed(1) + '%"></i>' + (q != null ? '<em style="left:' + (q / max * 100).toFixed(1) + '%"></em>' : '') + '</span><b>' + (q != null ? ab(v - q) : '') + '</b><small>' + (q != null ? 'Ø ' + slHM(q) : '') + '</small></button>'; }).join('') + '</div>';
 }
+/* Score im Blatt: je Teil die Punkte dieser Nacht, die Baustelle der Woche, wie gerechnet */
+function sbTeileHTML(tag) {
+  const q = sbScore(tag), t = sbTipp(tag); if (!q) return '';
+  const pz = x => Math.round(x.a * x.q.w * 100 / q.w), mx = x => Math.round(x.q.w * 100 / q.w);
+  const wert = x => x.q.k === 'dauer' ? slHM(x.v) + ' von ' + slHM(q.bed) + ' Std' : x.q.k === 'rhy' ? '±' + Math.round(x.v) + ' min' : x.q.k === 'wach' ? Math.round(x.v) + ' min' : Math.round(x.v) + ' %';
+  return secHTML('Diese Nacht') + '<div class="card sl-best">' + q.teile.map(x => '<div class="sl-bz"><span class="l"><span>' + x.q.n + '</span><small>' + wert(x) + '</small></span><b>' + pz(x) + '<small> / ' + mx(x) + '</small></b></div>').join('') + '</div>' +
+    (t ? secHTML('Größte Baustelle der Woche') + '<p class="note sb-zeile"><b>' + esc(t.t) + '</b> · ' + esc(t.s) + '</p>' : '') +
+    '<p class="note">Wie gerechnet: Dauer gegen deinen Bedarf, Tief- und REM-Anteil am Schlaf, Herzfrequenzabfall gegen den Tag davor, Effizienz, Zeit wach und Rhythmus. Fehlt ein Teil, zählen die übrigen anteilig. Ab 85 sehr gut, ab 70 gut, ab 50 mäßig.</p>';
+}
+/* Schlafbedarf im Blatt: wie er sich zusammensetzt, wann ins Bett, die letzten 7 Nächte gegen den Bedarf */
+function sbBedarfHTML(tag) {
+  const h = sbHeute(tag), letzte = tag === nNaechte().slice(-1)[0], b = h.bil;
+  let r = '<section class="hero w-hero"><p class="date">' + (letzte ? 'Heute Nacht' : 'Nacht danach') + '</p><h1><span class="num">' + slHM(h.soll) + '</span><span class="unit">Std</span></h1>' +
+    (letzte && h.bett != null ? '<p class="sub">ins Bett um ' + slUhr(h.bett) + ' · Aufwachen ' + (h.we ? 'am Wochenende' : 'werktags') + ' Ø ' + slUhr(h.auf) + '</p>' : '') + '</section>';
+  r += '<div class="card sl-best"><div class="sl-bz"><span class="l"><span>Dein Bedarf</span><small>Median deiner Nächte, 7–9 Std</small></span><b>' + slHM(h.bed) + '</b></div>' +
+    '<div class="sl-bz"><span class="l"><span>Ausgleich</span><small>ein Viertel der Schlafschuld</small></span><b>+' + slHM(h.plus) + '</b></div>' +
+    (h.eff != null ? '<div class="sl-bz"><span class="l"><span>Effizienz</span><small>Zeit im Bett, die du schläfst</small></span><b>' + Math.round(h.eff) + '<small> %</small></b></div>' : '') + '</div>';
+  if (b) {
+    const l = slFenster(tag, 7), mx = Math.max(h.bed, ...l.map(d => slMin(T.kp[d]))) * 1.05;
+    r += secHTML('Bilanz', slFmtT(slmVon('bil'), b.v)) + '<div class="card sb-woche">' + l.map(d => { const m = slMin(T.kp[d]); return '<span class="' + (m < h.bed ? 'zu' : '') + '"><b><i style="height:' + (m / mx * 100).toFixed(1) + '%"></i></b><small>' + DF_SHORT.format(parseKey(d)).slice(0, 2) + '</small></span>'; }).join('') +
+      '<em style="bottom:' + (32 + h.bed / mx * 96).toFixed(1) + 'px"></em></div>';
+  }
+  return r;
+}
 /* Seiten (sein Wort 10.12.: „A, Phasen im Vergleich dazu, letzte 30 Tage als extra Knopf oder beim Tipp auf Schlafphasen“): die Nacht, dahinter „Letzte 30 Tage“ oder „Letzte 6 Monate“ (v272)
    und je Wert eine Ebene („m:pt“ usw., v272); beide mit „‹ Schlaf“ zurück */
 const SL30 = () => '<button type="button" class="sec-a" data-sl="30">' + slRN(slR()) + CHEV(1).replace('<svg ', '<svg style="width:9px;height:9px;margin-left:-1px" ') + '</button>';
@@ -12839,7 +12957,8 @@ function paintSchlaf() {
   const tag = nTag, x = T.kp[tag]; if (!x) return;
   const fs = (a, b, c) => '<div class="figs">' + a + b + c + '</div>', o = (v, f) => v != null ? f(v) : '–', em = slSeite.slice(0, 2) === 'm:' ? slmVon(slSeite.slice(2)) : null;
   let h = '';
-  if (em) h = slEbeneHTML(em.k, tag);
+  if (em && em.k === 'bedarf') h = sbBedarfHTML(tag);
+  else if (em) h = slEbeneHTML(em.k, tag) + (em.k === 'score' ? sbTeileHTML(tag) : '');
   else if (slSeite) {
     const n = slR(), N = slTage(n), s = slStat(tag, N), p = s.p, oT = 'Ø ' + slRN(n);
     h = slKopf(slSpanne(tag, n), n, SLR, 'slr');
