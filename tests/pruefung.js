@@ -108,4 +108,5 @@ lauf(async () => {
     const L = 0.2126 * lum(rgb[0]) + 0.7152 * lum(rgb[1]) + 0.0722 * lum(rgb[2]), kontrast = hell ? 1.05 / (L + 0.05) : (L + 0.05) / 0.05;
     P.ok('„mäßig erholt“ ' + (hell ? 'hell auf Weiß mindestens 4,5:1 (bis v305 rund 2,9:1)' : 'Gegenfall dunkel: unverändert hell (gegen Schwarz über 7:1)'), hell ? kontrast >= 4.5 : kontrast >= 7, farbe + ' · ' + kontrast.toFixed(2) + ':1');
     await o.browser.close(); }
+  await P.ende();
 });

@@ -11389,7 +11389,7 @@ function gleicheNamen(kk) {
 function importData(d) {
   if (!d || d.app !== 'takt') throw new Error('format');
   const fehl0 = speicherFehl;
-  sammeln = true; try { importRoh(d); } finally { sammeln = false; }
+  sammeln = true; try { importRoh(d); } catch (e) { sammeln = false; loadLocal(); render(); throw e; } sammeln = false;   // ein Fehler mittendrin: nichts Halbes im Speicher der Seite lassen
   saveLocal();
   if (speicherFehl > fehl0) { loadLocal(); render(); hSoon(); throw new Error('speicher'); }
 }
@@ -13376,7 +13376,7 @@ function hEingang(list) {
     const t = isFinite(c.t) && c.t > 0 && c.t <= Date.now() ? c.t : Date.now();
     if (c.art === 'notiz') {
       /* Kennung des Auftrags als Kennung der Notiz (ChatGPT-Prüfung 19.12.): Kommt derselbe Auftrag noch einmal (Speichern scheiterte, Merker fehlt), entsteht keine Kopie; eine gelöschte bleibt gelöscht */
-      const x = String(c.x || '').trim().slice(0, 20000), p = { notes: {} }, nid = /^[\w-]{1,64}$/.test(c.id) ? c.id : newId();
+      const x = String(c.x || '').trim().slice(0, 20000), p = { notes: {} }, nid = /^[\w-]{1,64}$/.test(c.id) ? 'ein-' + c.id : newId();   // eigene Vorsilbe: nie dieselbe Kennung wie eine schon vorhandene Notiz
       if (x && !(nid in N.notes)) { p.notes[nid] = { x, f: '', c: t, m: t }; ndoc.patch(p); }
     } else if (c.art === 'ausgabe') {
       /* Kategorie: das Wort passt auf die Kennung oder den Anfang des Namens; ohne Wort die, unter der derselbe Händler (Notiz) zuletzt einsortiert wurde (katVon); sonst „Sonstiges“.
