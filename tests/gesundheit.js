@@ -46,7 +46,7 @@ lauf(async () => {
     gleich('Titel der Nacht', await text(page, '#v-gewicht .mnav b'), 'Letzte Nacht');
     await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(80);
     gleich('Schlaf: oben groß die geschlafene Zeit (REM + Kern + Tief = 410 min, nicht sl), darunter Spanne und wach', [await text(page, '#v-gewicht .n-hero .date'), await text(page, '#v-gewicht .n-hero .num'), await text(page, '#v-gewicht .n-hero .sub')], ['Geschlafen', '6:50', '23:30 – 07:00 · 20 min wach']);
-    gleich('Schlaf: Werte als Zeilen (Schlaf, Eingeschlafen, Aufgewacht …), Tipp öffnet „Schlaf im Einzelnen“', await page.$$eval('#v-gewicht .gw .gw-n', l => l.slice(0, 3).map(b => b.textContent)), ['Schlaf', 'Eingeschlafen', 'Aufgewacht']);
+    gleich('Schlaf: Werte als Kacheln (Schlaf, Eingeschlafen, Aufgewacht …), Tipp öffnet „Schlaf im Einzelnen“', await page.$$eval('#v-gewicht .gwk .nw-n', l => l.slice(0, 3).map(b => b.textContent)), ['Schlaf', 'Eingeschlafen', 'Aufgewacht']);
     gleich('Schlafphasen ohne App: nur die Anteile aus den gespeicherten Minuten (Reihenfolge wie die Reihen: Wach, REM, Kern, Tief)', [await legende(page), !!(await page.$('#v-gewicht .ph-svg')), await page.$$eval('#v-gewicht .ph-bar i', l => l.length)],
       [['Wach 5 % 20min', 'REM 22 % 1h 35min', 'Kern 53 % 3h 50min', 'Tief 20 % 1h 25min'], false, 4]);
     await page.click('#v-gewicht [data-g="sub"][data-v="erholung"]'); await page.waitForTimeout(80);
@@ -55,7 +55,12 @@ lauf(async () => {
     gleich('Erholung: kein Hinweistext, „wie sonst“ steht nicht da, keine Phasen (die stehen beim Schlaf)', await page.evaluate(() => { const v = document.querySelector('#v-gewicht'); return [v.innerText.includes('wie sonst'), !!v.querySelector('.ph-card')]; }), [false, false]);
     gleich('Wortlaut unten in der Kachel', await text(page, '#v-gewicht .nw[data-v="nv"] .nw-s'), 'tiefer als sonst');
     /* Prüfer 19.12., Fund 1: die Kachel Schlaf auf Heute zeigt dieselbe Dauer wie die Seite (REM + Kern + Tief = 6:50, nicht sl 430 = 7:10) */
-    await bereich(page, 'heute'); gleich('Heute: Kachel Schlaf wie die große Zahl beim Schlaf', await text(page, '#v-heute .hk-schlaf .hk-v'), '6:50h'); await bereich(page, 'gewicht');
+    await bereich(page, 'heute'); gleich('Heute: Kachel Schlaf wie die große Zahl beim Schlaf', await text(page, '#v-heute .hk-schlaf .hk-v'), '6:50h');
+    /* Seine Wahl B 19.12.: Schlaf zeigt die Phasen der Nacht (vier Stücke, darunter Tief 1:25 und REM 1:35) statt einer Kurve; Erholung, wo es sie gibt, ihre Teile statt Kurve und Satz; Linien leuchten (#g-schein) */
+    gleich('Heute B: Kachel Schlaf mit Phasen, keine Kurve', await page.evaluate(() => { const k = document.querySelector('#v-heute .hk-schlaf'); return [k.querySelectorAll('.hk-ph i').length, [...k.querySelectorAll('.hk-pl>span')].map(s => s.textContent).join(' '), !!k.querySelector('.hk-sp')]; }), [4, '1:25 1:35', false]);
+    gleich('Heute B: Erholung ohne Satz und ohne Kurve, Teile mit Bereich; Linie beim Gewicht mit Schein', await page.evaluate(() => { const e = document.querySelector('#v-heute .hk-erholung'), g = document.querySelector('#v-heute .hk-gewicht .hk-sp path:not(.g-end)');
+      return [!e || (!e.querySelector('.hk-satz, .hk-sp') && e.querySelectorAll('.er-r .nw-b').length >= 3), !g || getComputedStyle(g).filter.includes('g-schein')]; }), [true, true]);
+    await bereich(page, 'gewicht');
     /* Fund 3: die Anordnung der Seite Schlaf bleibt gespeichert (E.lay.schlaf) */
     await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.E = Object.assign({}, o.E, { lay: { schlaf: { o: [], h: ['div-ph-card'] } } }); localStorage.setItem('takt.v1', JSON.stringify(o)); });
     await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');
