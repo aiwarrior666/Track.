@@ -2199,7 +2199,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v310</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v311</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -8596,7 +8596,7 @@ function hKacheln() {
   /* Kopf von Heute (sein Wort 19.12. zu Bevels drei Ringen: „eigenes Design, neue Idee, selbst und eigen, Wiedererkennungszeichen“): Belastung, Erholung, Schlaf nebeneinander */
   const tri = hTrio(tk, e, bq);
   if (tri) z = z.filter(q => ['erholung', 'belastung', 'schlaf'].indexOf(q.k) < 0);
-  const zus = stKarteHTML() + vwHTML(letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '');   // Stress und Vitalwerte (19.12.), Stress holt die App alle 5 Minuten
+  const zus = stKarteHTML() + vwHTML(letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '');   // Stress und Vitalwerte (19.12.); den Stress lädt die App von selbst nach (stHolen)
   if (HUELLE) stHolen();
   if (!z.length) return tri + zus;
   const k = (q, gross) => '<button type="button" class="hk hk-' + q.k + (gross ? ' gross' : '') + '" ' + q.go + (/data-v=/.test(q.go) ? '' : ' data-v="' + q.k + '"') + ' aria-label="' + q.n + ' öffnen"><span class="hk-n"><i></i>' + q.n + '</span><b class="hk-v">' + q.v + '<small>' + q.u + '</small></b>' +
