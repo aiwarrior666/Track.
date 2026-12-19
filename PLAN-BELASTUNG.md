@@ -29,4 +29,4 @@ Sein Wort 19.12.: Schlaf-Seite mit Schlafscore, Herzfrequenzabfall, Schlafbilanz
 6. Swift 4.2 (`ht`, `hh`, `ka`, `kb`), Server, Tests, Fortschritt.
 
 ## Stand
-- 19.12. nachmittags: Scheibe 1 als Rechnung und Kacheln gebaut (Zwischenstand auf dem Zweig).
+- 19.12. nachmittags: Scheiben 1 bis 5 gebaut mit je drei Varianten (`VAR`, Tafeln 1–6 im Chat); Swift für 4.2 geschrieben. Wartet auf seine Wahl; danach Tests, Server, Paket. Abweichung vom Plan: Stress ohne Filter nach Dichte der Messungen (die Series 12 misst den Puls dicht).

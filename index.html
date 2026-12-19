@@ -12076,7 +12076,7 @@ function layAn(v) {
     blkBilden(box); blkOrdnen(box, L.o);
     box.querySelectorAll('.nws').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('nw')) { c.classList.add('blk'); c.dataset.blk = 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v); } }); blkOrdnen(n, L.o); });   // v298: Die Kachel Ruhepuls zeigt jetzt nq, behält aber ihren Schlüssel nw-nh: Seine Reihenfolge und Ausgeblendetes (E.lay) gelten weiter
     /* Auftrag 19.12.: Kacheln der Werte (Schlaf, Erholung) je ein Block; Erholung behält die Schlüssel der früheren Liste (nw-…), damit seine Anordnung bleibt */
-    box.querySelectorAll('.gw-raster').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('gwk')) { c.classList.add('blk'); c.dataset.blk = c.dataset.g === 'kurve' ? 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v) : 'gw-' + c.dataset.v; } }); blkOrdnen(n, L.o); });
+    box.querySelectorAll('.gw-raster').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('gwk')) { c.classList.add('blk'); c.dataset.blk = c.dataset.g === 'kurve' ? 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v) : c.dataset.g === 'zuschlaf' ? 'nw-score' : 'gw-' + c.dataset.v; } }); blkOrdnen(n, L.o); });
     box.querySelectorAll('.ovs > .ov, .ovs > .hk').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + ({ work: 'arbeit', uni: 'uni' }[c.dataset.teil] || c.dataset.v); });
     box.querySelectorAll('.blk').forEach(b => { if (!b.parentElement.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
     if (v === 'heute') heuteFuellen();
@@ -12427,7 +12427,7 @@ function erSeiteHTML(tag) {
       '<circle class="er-bg" cx="38" cy="38" r="' + r + '"/><circle class="er-fg" cx="38" cy="38" r="' + r + '" stroke-dasharray="' + (u * e.p / 100).toFixed(1) + ' ' + u.toFixed(1) + '"/></svg><b>' + e.p + '<small>%</small></b></span>' +
       '<span class="er-kt"><b>' + ER_WORT[s] + '</b><span>' + satz + '</span></span></div>';
   } else if (e) h = '<section class="hero w-hero er-hero er-s' + s + '"><p class="date">Erholung</p><h1><span class="num">' + e.p + '</span><span class="unit">%</span></h1><p class="sub"><span class="er-w">' + ER_WORT[s] + '</span> · ' + satz + '</p></section>';
-  const k = NW.map(w => nGwk(w, tag, v === 'C')).join('') + (sc != null ? '<button type="button" class="gwk' + (v === 'C' ? ' gwl' : '') + '" style="--pg:var(--pf-uni)" data-g="sub" data-v="nacht" aria-label="Schlafscore ' + sc + ', Schlaf zeigen"><span class="nw-n">Schlafscore</span><b>' + sc + '</b>' +
+  const k = NW.map(w => nGwk(w, tag, v === 'C')).join('') + (sc != null ? '<button type="button" class="gwk' + (v === 'C' ? ' gwl' : '') + '" style="--pg:var(--pf-uni)" data-g="zuschlaf" data-v="score" aria-label="Schlafscore ' + sc + ', Schlaf zeigen"><span class="nw-n">Schlafscore</span><b>' + sc + '</b>' +
     (v === 'C' ? '' : '<span class="nw-b"></span>') + '<span class="gw-s gw-er' + sbStufe(sc) + '">' + SB_STUFE[sbStufe(sc)] + '</span></button>' : '');
   return h + (k ? secHTML('Werte der Nacht') + '<div class="gw-raster' + (v === 'C' ? ' eins' : '') + '">' + k + '</div>' : '');
 }
@@ -12712,6 +12712,7 @@ $('#v-gewicht').addEventListener('click', e => {
   const b = e.target.closest('[data-g]'); if (!b) return;
   const a = b.dataset.g, l = nNaechte(), i = l.indexOf(nTag);
   if (a === 'sub') { if (gSub !== b.dataset.v) { gSub = b.dataset.v; haptik('wahl'); renderWeight(); } }
+  else if (a === 'zuschlaf') { haptik('wahl'); gSub = 'nacht'; renderWeight(); $('#scroll').scrollTop = 0; }   // Kachel Schlafscore auf der Seite Erholung
   else if (a === 'prev' && i > 0) { nTag = l[i - 1]; renderWeight(); }
   else if (a === 'next' && i >= 0 && i < l.length - 1) { nTag = l[i + 1]; renderWeight(); }
   else if (a === 'kurve') { haptik('wahl'); openNacht(b.dataset.v); }
