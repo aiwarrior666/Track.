@@ -5218,6 +5218,8 @@ function normT(o) {
     if (num(x.lt, 0, 960)) y.lt = Math.round(x.lt);   // längstes Tief am Stück in Minuten (ab 4.1)
     if (num(x.ht, 25, 200)) y.ht = Math.round(x.ht * 10) / 10;
     if (num(x.ka, 0, 20000)) y.ka = Math.round(x.ka); if (num(x.kb, 0, 10000)) y.kb = Math.round(x.kb);   // aktive und Ruheenergie des Tages in kcal (ab 4.2, Belastung)
+    if (Array.isArray(x.sz) && x.sz.length === 5 && x.sz.every(v => v === null || num(v, 0, 100))) y.sz = x.sz.map(v => v === null ? null : Math.round(v));   // Stress des Tages: Ø, Ø wach, Ø im Schlaf, höchster, niedrigster (19.12.)
+    if (Array.isArray(x.sm) && x.sm.length === 3 && x.sm.every(v => num(v, 0, 1440))) y.sm = x.sm.map(Math.round);   // Minuten je Stufe: gering, mittel, hoch (19.12.)
     if (Array.isArray(x.hh) && x.hh.length <= 40 && x.hh.every(v => num(v, 0, 1440))) y.hh = x.hh.map(v => Math.round(v * 10) / 10);   // Minuten je 5er-Pulsstufe ab 40 (ab 4.2, Belastung)   // Tagespuls: Median der Viertelstunden 9–21 Uhr (ab 4.2; Herzfrequenzabfall, Belastung)
     if (Object.keys(y).length) out.kp[d] = y; }
   if (r && typeof r === 'object') for (const id in r) {
