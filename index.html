@@ -2095,6 +2095,47 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .hk-c>.hk:not(.gross) .hk-woche{width:100%} .hk-c>.hk:not(.gross) .hk-woche i{flex:0 1 8px;width:auto;height:auto;aspect-ratio:1}
 @media (max-width:340px){.hk-training .hk-v small{display:none}}
 .gw-raster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st-card{width:100%;border:0;text-align:left;color:var(--ink);font:inherit}
+button.st-card:active{transform:scale(var(--nach-gross))}
+.st-kA{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:12px}
+.st-kl{display:grid;gap:4px;min-width:0} .st-kt{font-size:var(--t-wert);font-weight:600} .st-zt{font-size:var(--t-neben);color:var(--muted)}
+.st-zr{display:flex;gap:16px;margin-top:8px} .st-zl{display:grid;gap:2px} .st-zl b{font-family:var(--mono);font-weight:400;font-size:var(--t-mittel);color:var(--st)} .st-zl small{font-size:var(--t-etikett);color:var(--muted)}
+.st-bogen{position:relative;width:96px;aspect-ratio:1;display:block} .st-bogen.gross{width:200px} .st-bogen svg{width:100%;height:100%;overflow:visible}
+.st-bogen b{position:absolute;left:0;right:0;top:34%;text-align:center;font-family:var(--mono);font-weight:400;font-size:var(--t-mittel)} .st-bogen.gross b{font-size:var(--t-gross);top:30%}
+.st-bogen .st-wo{position:absolute;left:0;right:0;top:60%;text-align:center;font-size:var(--t-etikett);font-weight:600;color:var(--st)} .st-bogen.gross .st-wo{font-size:var(--t-text);top:62%}
+.st-fg{fill:none;stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--st) 50%,transparent))}
+.st-tick{stroke:var(--bg);stroke-width:2}
+.st-z span.st0,.st-z span.st1,.st-z span.st2{color:color-mix(in srgb,var(--st) 82%,var(--ink))}
+.st0{--st:var(--pf-sport2)} .st1{--st:#FFD60A} .st2{--st:var(--rot)}
+@media (prefers-color-scheme:light){.st1{--st:#B8860B}}
+.st-kB{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:8px 12px} .st-kB .st-zr{grid-column:1/-1;margin-top:0}
+.st-mini{width:140px;height:44px;overflow:visible}
+.st-kC .st-spur{position:relative;display:block;height:8px;margin:12px 0 4px;border-radius:4px;background:linear-gradient(90deg,var(--pf-sport2),#FFD60A 50%,var(--rot))}
+.st-spur em{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--surface),0 0 12px var(--ink)}
+.st-spur u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);opacity:.5}
+.st-kopfg{display:flex;justify-content:center;margin:4px 0 8px}
+.st-satz{margin:12px 4px 4px;line-height:1.45}
+.st-tag svg{width:100%;height:auto;overflow:visible} .st-tag text{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--mid)}
+.st-nacht{fill:color-mix(in srgb,var(--pf-uni) 12%,transparent)} .st-tag text.st-nt{fill:var(--pf-uni);font-family:var(--body)}
+.st-zeit{display:grid;gap:12px;padding:16px}
+.st-zz{display:grid;grid-template-columns:64px minmax(0,1fr) 44px 44px;align-items:center;gap:8px;font-size:var(--t-text)}
+.st-zz i{height:6px;border-radius:3px;background:color-mix(in srgb,var(--st) 18%,transparent)} .st-zz em{display:block;height:100%;border-radius:3px;background:var(--st);box-shadow:0 0 8px color-mix(in srgb,var(--st) 50%,transparent)}
+.st-zz b{font-family:var(--mono);font-weight:400;text-align:right} .st-zz b small{font-size:var(--t-etikett);color:var(--muted)} .st-zz > small{font-family:var(--mono);color:var(--muted);text-align:right}
+.vw{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.gwk.vw-k{display:grid;grid-template-columns:minmax(0,1fr) 12px;align-items:stretch;gap:8px}
+.vw-t{display:grid;gap:4px;min-width:0;align-content:start} .vw-t .nw-n{grid-area:auto}
+.vw-s{position:relative;display:block;width:8px;margin:4px 2px;border-radius:4px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.vw-s i{position:absolute;left:0;right:0;border-radius:4px;background:var(--pg);opacity:.7}
+.vw-s em{position:absolute;left:50%;width:10px;height:10px;margin:0 0 -5px -5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface),0 0 8px color-mix(in srgb,var(--ink) 50%,transparent)}
+.vw-k.aus .vw-s em{background:var(--danger)} .vw-k.gut .vw-s em{background:var(--good)}
+.vw-liste{display:grid;gap:12px;padding:16px}
+.vw-liste .er-r{grid-template-columns:minmax(0,80px) minmax(0,1fr) 72px} .vw-liste .er-r b{text-align:right;font-family:var(--mono);font-weight:400;color:var(--ink)} .vw-liste .er-r b small{font-family:var(--body);color:var(--muted);margin-left:2px}
+.vw-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vw-c{display:grid;gap:4px;padding:12px;border-radius:var(--r-teil);background:var(--surface);box-shadow:var(--rand-a)}
+.vw-c b{font-family:var(--mono);font-weight:400;font-size:var(--t-wert);white-space:nowrap} .vw-c b small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px}
+.vw-c > span{display:flex;align-items:center;gap:4px;font-size:var(--t-etikett);color:var(--muted)} .vw-c > span i{width:6px;height:6px;border-radius:50%;background:var(--good)}
+.vw-c.aus > span i{background:var(--danger)} .vw-c.gut > span i{background:var(--accent)}
+
 /* Kopf von Heute: drei Zeichen (19.12., Varianten) */
 .tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .tr-k{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--ink);font:inherit}
@@ -2107,15 +2148,7 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .tr-fg{fill:none;stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--t2) 55%,transparent))}
 .tr-pkt{stroke:var(--bg);stroke-width:1.5;filter:drop-shadow(0 0 5px var(--t2))}
 .tr-ziel{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
-.tr-saeule{position:relative;width:64px;height:112px;border-radius:32px;background:var(--surface);box-shadow:var(--rand-a);overflow:hidden}
-.tr-saeule i{position:absolute;left:4px;right:4px;bottom:4px;max-height:calc(100% - 8px);border-radius:12px 12px 28px 28px;background:linear-gradient(0deg,var(--t1),var(--t2));box-shadow:0 0 16px color-mix(in srgb,var(--t2) 50%,transparent)}
-.tr-saeule em{position:absolute;left:10px;right:10px;height:2px;border-radius:1px;background:var(--ink);opacity:.8}
-.tr-saeule b{position:absolute;left:0;right:0;top:8px;text-align:center;mix-blend-mode:normal;text-shadow:0 1px 6px rgba(0,0,0,.45)}
-.tr-licht{position:relative;width:100%;max-width:112px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
-.tr-licht i{position:absolute;inset:calc(34% - 30% * var(--p));border-radius:50%;background:radial-gradient(circle,var(--t2) 0%,color-mix(in srgb,var(--t1) 70%,transparent) 38%,transparent 70%);opacity:calc(.35 + .65 * var(--p));filter:blur(6px)}
-.tr-licht b{position:relative}
 
-.f-best{margin:4px 4px 0}
 .subtabs.fuenf{gap:8px}   /* fünf Reiter in Gesundheit (Belastung, 19.12.): sonst zu breit */
 @media (max-width:360px){.subtabs.fuenf{gap:4px} .subtabs.fuenf button{font-size:var(--t-wert)}}
 
@@ -2125,13 +2158,8 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .hk-belastung .hk-n i{background:var(--pf-sport)}
 
 /* Belastung und Stress (Auftrag 19.12.) */
-.st-card{padding:12px 16px 12px;display:grid;gap:12px}
-.st-kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .st-z{display:flex;align-items:baseline;gap:8px} .st-z b{font-family:var(--mono);font-size:var(--t-titel);font-weight:400;line-height:1}
 .st-z span{font-size:var(--t-neben);font-weight:600}
-.st-n{display:grid;justify-items:end;gap:2px;font-size:var(--t-neben);color:var(--muted);font-family:var(--mono)}
-.st0{--st:var(--good)} .st1{--st:#5AC8FA} .st2{--st:#FF9F0A} .st3{--st:var(--rot)}
-.st-z.st0 span,.st-z.st1 span,.st-z.st2 span,.st-z.st3 span{color:color-mix(in srgb,var(--st) 82%,var(--ink))}
 .st-svg{width:100%;height:auto;overflow:visible}
 .st-svg text{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--mid)}
 .st-l{fill:none;stroke:url(#st-li);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;filter:url(#g-schein)}
@@ -5993,12 +6021,10 @@ function fEbeneHTML() {
   const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts);
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
     gFlaeche(line, 0, VH) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
-  /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert leiser; Varianten bis zu seiner Wahl */
-  const v = VAR.kr || 'A', zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + DF_SHORT.format(parseKey(a.d)) + ' – ' + DF_SHORT.format(parseKey(z.d)) + '</p>' + fZrHTML() + '</div>',
-    hero = sub => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + (sub || '') + '</p></section>',
+  /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert als kleine Kachel (Variante A, seine Wahl offen gelassen, mein Vorschlag) */
+  const zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + DF_SHORT.format(parseKey(a.d)) + ' – ' + DF_SHORT.format(parseKey(z.d)) + '</p>' + fZrHTML() + '</div>',
+    hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
     gr = '<div class="a-graph w-graph f-g">' + svg + '</div>', bw = q.w(best.v), bd = DF_SHORT.format(parseKey(best.d));
-  if (v === 'B') return hero() + zr + gr + '<p class="note f-best">Bester Wert ' + bw + ' am ' + bd + (anf.d !== a.d ? ' · Beginn ' + q.w(anf.v) + ' am ' + DF_SHORT.format(parseKey(anf.d)) : '') + '</p>';
-  if (v === 'C') return zr + hero('<br>Bester Wert ' + bw + ' · ' + bd) + gr;
   return zr + hero() + gr + '<div class="figs">' + fig(bw, '', 'Bester Wert · ' + bd) + (anf.d !== a.d ? fig(q.w(anf.v), '', 'Beginn · ' + DF_SHORT.format(parseKey(anf.d))) : '') + '</div>';
 }
 
@@ -6903,12 +6929,13 @@ function anMalen() {
   else if (kEb && !kLeer()) { t = 'Kraft'; h = kEbeneHTML(); }
   else if (fEb) { const q = fWerte().find(x => x.k === fEb); if (q) { t = q.n; h = fEbeneHTML(); } }
   else if (lEb) { const r = T.runs[lEb]; if (r) { t = 'Lauf'; h = laufSeiteHTML(lEb); } }
-  if (!h) { mEb = kEb = fEb = lEb = ''; if (d.open) closeDlg(d); return; }
+  else if (sEb) { t = 'Stress'; h = stBlattHTML(); }   // Blatt Stress (19.12.)
+  if (!h) { mEb = kEb = fEb = lEb = sEb = ''; if (d.open) closeDlg(d); return; }
   d.classList.toggle('l-blatt', !!lEb);
   $('#an-title').textContent = t; $('#an-body').innerHTML = h;
   if (!d.open) { openDlg(d); d.scrollTop = 0; }
 }
-$('#ansheet').addEventListener('close', () => { mEb = kEb = fEb = lEb = ''; });
+$('#ansheet').addEventListener('close', () => { mEb = kEb = fEb = lEb = sEb = ''; });
 $('#an-close').addEventListener('click', () => closeDlg($('#ansheet')));
 $('#ansheet').addEventListener('click', e => { const d = $('#ansheet'); if (e.target === d) return closeDlg(d); if (mEb) mKlick(e); else { tKlick(e); kKlick(e); } });
 
@@ -10869,18 +10896,16 @@ function hPhasen(x) {
   const m = ['pw', 'pr', 'pk', 'pt'].map(q => x[q]); if (m.some(v => typeof v !== 'number') || !(m[0] + m[1] + m[2] + m[3] > 0)) return '';
   return '<span class="ph-bar hk-ph">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';--c:var(--ph' + p + ')"></i>' : '').join('') + '</span><span class="hk-pl"><span><i style="--c:var(--ph3)"></i>' + slHM(x.pt) + '</span><span><i style="--c:var(--ph1)"></i>' + slHM(x.pr) + '</span></span>';
 }
-/* Drei Zeichen nebeneinander (Varianten bis zu seiner Wahl, VAR.hb): A Bogen, der im Lichtpunkt endet (die Linie endet im Punkt wie jede Kurve in Track.),
-   B Glas-Säule mit Füllung (Glas ist das Zeichen der Leiste und der Auswahl), C Licht (wie das Track.-Alter: je mehr, desto heller). Belastung zeigt ihr Ziel als Strich. */
+/* Drei Zeichen nebeneinander (sein Wort 19.12. zu Bevels drei Ringen: „eigenes Design, Wiedererkennungszeichen“; seine Wahl A aus Tafel 4 neu): je ein Bogen über drei Viertel,
+   der im Lichtpunkt endet wie jede Kurve in Track.; Belastung zeigt ihr Ziel als Strich. Belastung rosa (Orange trägt schon „mäßig erholt“), Erholung in der Farbe ihrer Stufe, Schlaf blau. */
 function hTrio(tk, e, bq) {
-  const v = VAR.hb; if (!v || !istAn('gewicht')) return '';
+  if (!istAn('gewicht')) return '';
   const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1], sc = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? slW('score', letzte) : null, z = bq ? blZiel(tk) : null;
   const l = [bq ? { k: 'belastung', n: 'Belastung', p: bq.p, s: z ? 'Ziel ' + z : '', z, f1: '#E11D48', f2: '#F472B6' } : null,
     e ? { k: 'erholung', n: 'Erholung', p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), f1: ['var(--rot)', '#FF9F0A', 'var(--good)', '#6366F1'][erStufe(e.p)], f2: ['var(--rot)', '#FFB340', 'var(--pf-sport2)', '#818CF8'][erStufe(e.p)] } : null,
     sc != null ? { k: 'schlaf', n: 'Schlaf', p: sc, s: SB_STUFE[sbStufe(sc)], f1: 'var(--pf-uni2)', f2: '#93C5FD' } : null].filter(Boolean);
   if (l.length < 2) return '';
   const zeichen = q => {
-    if (v === 'B') return '<span class="tr-saeule"><i style="height:' + q.p + '%"></i>' + (q.z ? '<em style="bottom:' + q.z + '%"></em>' : '') + '<b>' + q.p + '<small>%</small></b></span>';
-    if (v === 'C') return '<span class="tr-licht" style="--p:' + (q.p / 100).toFixed(2) + '"><i></i><b>' + q.p + '<small>%</small></b></span>';
     const r = 40, U = 2 * Math.PI * r, bog = U * 0.75, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; }, pe = an(q.p / 100), pz = q.z ? [an(q.z / 100), (135 + 270 * q.z / 100) * Math.PI / 180] : null;
     return '<span class="tr-bogen"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="tr-' + q.k + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="' + q.f1 + '"/><stop offset="1" stop-color="' + q.f2 + '"/></linearGradient></defs>' +
       '<circle class="tr-bg" cx="50" cy="50" r="' + r + '" stroke-dasharray="' + bog.toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(135 50 50)"/>' +
@@ -10888,7 +10913,7 @@ function hTrio(tk, e, bq) {
       (pz ? '<line class="tr-ziel" x1="' + (50 + (r - 6) * Math.cos(pz[1])).toFixed(1) + '" y1="' + (50 + (r - 6) * Math.sin(pz[1])).toFixed(1) + '" x2="' + (50 + (r + 6) * Math.cos(pz[1])).toFixed(1) + '" y2="' + (50 + (r + 6) * Math.sin(pz[1])).toFixed(1) + '"/>' : '') +
       '<circle class="tr-pkt" cx="' + pe[0].toFixed(1) + '" cy="' + pe[1].toFixed(1) + '" r="3.2" style="fill:' + q.f2 + '"/></svg><b>' + q.p + '<small>%</small></b></span>';
   };
-  return '<div class="tr tr-' + v + '">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + q.f1 + ';--t2:' + q.f2 + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + ' ' + q.p + ' %">' + zeichen(q) +
+  return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + q.f1 + ';--t2:' + q.f2 + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + ' ' + q.p + ' %">' + zeichen(q) +
     '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
 }
 function hKacheln() {
@@ -10930,12 +10955,14 @@ function hKacheln() {
   /* Kopf von Heute (sein Wort 19.12. zu Bevels drei Ringen: „eigenes Design, neue Idee, selbst und eigen, Wiedererkennungszeichen“): Belastung, Erholung, Schlaf nebeneinander */
   const tri = hTrio(tk, e, bq);
   if (tri) z = z.filter(q => ['erholung', 'belastung', 'schlaf'].indexOf(q.k) < 0);
-  if (!z.length) return tri;
+  const zus = stKarteHTML() + vwHTML(letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '');   // Stress und Vitalwerte (19.12.), Stress holt die App alle 5 Minuten
+  if (HUELLE) stHolen();
+  if (!z.length) return tri + zus;
   const k = (q, gross) => '<button type="button" class="hk hk-' + q.k + (gross ? ' gross' : '') + '" ' + q.go + (/data-v=/.test(q.go) ? '' : ' data-v="' + q.k + '"') + ' aria-label="' + q.n + ' öffnen"><span class="hk-n"><i></i>' + q.n + '</span><b class="hk-v">' + q.v + '<small>' + q.u + '</small></b>' +
     '<span class="hk-s ' + q.c + '">' + esc(q.s) + '</span>' + q.g + '</button>';
   /* Alle Kacheln stehen direkt in .ovs, damit „Seite anpassen“ sie wie bisher die Karten ausblenden und verschieben kann (E.aus, E.ovReihe); die erste trägt groß, wenn es die Erholung ist */
   const gr = z[0].k === 'erholung', klein = z.length - (gr ? 1 : 0);
-  return tri + '<div class="ovs hk-c' + (klein === 2 ? ' zwei' : klein === 1 ? ' eins' : klein === 4 ? ' vier' : '') + '">' + z.map((q, i) => k(q, gr && !i)).join('') + '</div>';
+  return tri + zus + '<div class="ovs hk-c' + (klein === 2 ? ' zwei' : klein === 1 ? ' eins' : klein === 4 ? ' vier' : '') + '">' + z.map((q, i) => k(q, gr && !i)).join('') + '</div>';
 }
 
 function renderHome() {
@@ -11350,6 +11377,7 @@ $('#v-heute').addEventListener('click', e => {
   const a = t.dataset.h, v = t.dataset.v;
   if (a === 'mode') { hMode = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'recap') { try { localStorage.setItem('takt.recap', v); } catch (err) {} hMode = 'month'; hMonth = v; $('#scroll').scrollTop = 0; renderHome(); }
+  else if (a === 'stress') { haptik('wahl'); sEb = '1'; anMalen(); stHolen(true); }   // Blatt Stress (19.12.)
   else if (a === 'erh') { gSub = t.dataset.v === 'schlaf' ? 'nacht' : t.dataset.v === 'belastung' ? 'belastung' : 'erholung'; nTag = todayKey(); show('gewicht', true); }   // Kacheln Erholung und Schlaf auf Heute (18.12.)
   else if (a === 'zuwoche') {
     rSub = 'woche'; wpSicht = ''; show('routinen', true);
@@ -12433,8 +12461,6 @@ function slWerteHTML(tag) {
   return z.length ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + z.join('') + '</div>' : '';
 }
 
-/* VARIANTEN (nur bis zu seiner Wahl, dann raus): localStorage takt.var = { hb: Heute, kr: Blatt Kraft } */
-const VAR = (() => { try { return JSON.parse(localStorage.getItem('takt.var') || '{}') || {}; } catch (e) { return {}; } })();
 /* Kachel eines Werts der Nacht im Stil der Schlaf-Kacheln (Auftrag 19.12.: „Erholung so wie Schlaf, nur die passenden Werte“); Tipp öffnet wie bisher das Blatt mit der Kurve der Nacht */
 function nGwk(w0, tag) {
   const w = nW(w0, tag), v = (T.kp[tag] || {})[w.k]; if (typeof v !== 'number') return '';
@@ -12695,7 +12721,7 @@ function openNacht(k) {
 }
 /* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr, hz (HRV als RMSSD, iOS 27) } je als [[ms, Wert]], höchstens 12000 (Puls der Series 12 alle 5 Sekunden, HRV alle 5 Minuten), ph Schlafphasen; Unsinniges fällt weg */
 function nachtKurve(o) {
-  if (o && o.tag === 'stress') { stAntwort(o); return; }   // Stressmonitor (19.12.): Pulsmessungen von heute
+  if (o && (o.tag === 'stress' || o.tag === 'stress2')) { stAntwort(o); return; }   // Stressmonitor (19.12.): Pulsmessungen von heute, nach 16 Uhr in zwei Stücken
   if (!o || !isKey(o.tag)) return;
   const art = nachtKurve1(o);   // 0 Antwort mit Inhalt, 1 leer, 2 zur alten Spanne (die Nacht hat sich unterwegs geändert)
   if (NQH[o.tag]) { delete NQH[o.tag]; if (o.tag !== nTag && o.tag < keyOf(addDays(parseKey(todayKey()), -2))) delete NK[o.tag]; }   // nur für den Ruhewert geholt
@@ -13262,43 +13288,75 @@ const BLW = [
   { k: 'lz', n: 'Gegen Ziel', u: '%', f: 'uni', v: d => { const q = blTag(d), z = blZiel(d); return q && z ? Math.round((q.p / z - 1) * 100) : null; }, neg: 1 },
   { k: 'vh', n: 'Verhältnis', u: '', f: 'uni', v: blVerh }];
 /* ---------- Gesundheit: Stress ---------- */
-/* Stressmonitor (Auftrag 19.12.: „möglichst live wie bei Bevel, aber eigenes Design“). Live ohne neue Installation: Die Nachricht nacht der iPhone-App liefert die Pulsmessungen
-   jeder Spanne bis 16 Std; Track. fragt heute (Kennung stress statt eines Tags) beim Öffnen der Seite und alle 5 Minuten, solange sie offen ist. Ab 4.2 kommen Schritte (st) mit.
-   Je Viertelstunde der Schnitt der Messungen in Ruhe: x = (Puls − Ruhepuls der Nacht) ÷ (Pulsmax − Ruhepuls), Stress = (x − 0,05) ÷ 0,30, begrenzt 0–100.
-   Nicht in Ruhe (fällt heraus): x über 0,45 (Bewegung, kein Stress), Schritte über 100 in der Viertelstunde (ab 4.2; die Series 12 misst den Puls dicht, die Dichte taugt nicht als Zeichen für Training),
-   die Zeit vor dem Aufwachen. Liegt eine HRV-Messung in der Viertelstunde: unter 75 % der HRV der Nacht +10, über 110 % −10 (der Körper zeigt Anspannung auch dort).
-   Stufen wie Bevel: ruhig bis 25, normal bis 50, erhöht bis 75, hoch. Nichts wird gespeichert; nur der Tag geht in die Belastung (BL_LIVE), bis die iPhone-App ihn liefert. */
-const ST = { dat: null, zeit: 0, holt: 0 }, ST_WORT = ['ruhig', 'normal', 'erhöht', 'hoch'], stStufe = v => v >= 75 ? 3 : v >= 50 ? 2 : v >= 25 ? 1 : 0;
+/* Stressmonitor (Auftrag 19.12.: „möglichst live wie bei Bevel, aber eigenes Design“; danach mit seinen Bildern aus Bevel: „Stressanzeige in eigenem Stil, aber gleiche Funktionsweise“).
+   Live ohne neue Installation: Die Nachricht nacht der iPhone-App liefert die Pulsmessungen jeder Spanne bis 16 Std; Track. fragt den Tag ab Mitternacht (Kennung stress, nach 16 Uhr
+   ein zweites Stück stress2) beim Öffnen und alle 5 Minuten, solange Heute, Belastung oder das Blatt Stress offen ist. Ab iPhone-App 4.2 kommen Schritte (st) mit.
+   Je Viertelstunde mit Messungen: x = (Puls − Ruhepuls der Nacht) ÷ (Pulsmax − Ruhepuls), Stress = (x − 0,03) ÷ 0,45, begrenzt 0–100 (Puls 95 bei Ruhepuls 49 ≈ 60 „mittel“, wie Bevel
+   bei ihm am 19.12.); liegt eine HRV-Messung darin und ist sie unter 75 % der HRV der Nacht +10, über 110 % −10. Im Schlaf zählt alles (Schlafstress), wach nur Ruhe: x über 0,45
+   (Bewegung) und Viertelstunden mit über 100 Schritten (ab 4.2) fallen heraus.
+   Stufen wie Bevel: gering bis 33, mittel bis 66, hoch. Je Tag gespeichert in T.kp[tag].sz = [Ø, Ø wach, Ø im Schlaf, höchster, niedrigster] und sm = Minuten [gering, mittel, hoch]:
+   daraus die Trends; Pulsmessungen selbst bleiben nur im Speicher (Health hat sie). */
+const ST = { dat: null, zeit: 0, holt: 0, teil: {}, soll: 0 }, ST_WORT = ['gering', 'mittel', 'hoch'], stStufe = v => v >= 67 ? 2 : v >= 34 ? 1 : 0, ST_F = ['var(--pf-sport2)', '#FFD60A', 'var(--rot)'];
+let sEb = '';
 function stHolen(neu) {
   const jetzt = Date.now(); if (!HUELLE || (ST.holt && jetzt - ST.holt < 3e4) || (!neu && ST.zeit && jetzt - ST.zeit < 3e5)) return;
-  const a0 = new Date(jetzt).setHours(0, 0, 0, 0); ST.holt = jetzt;   // Mitternacht (parseKey steht auf 12 Uhr)
-  hPost({ art: 'nacht', tag: 'stress', a: Math.max(a0, jetzt - 16 * 36e5 + 6e4), b: jetzt });
+  const m0 = new Date(jetzt).setHours(0, 0, 0, 0), e1 = Math.min(jetzt, m0 + 16 * 36e5 - 6e4);   // Mitternacht (parseKey steht auf 12 Uhr); die App nimmt höchstens 16 Std
+  ST.holt = jetzt; ST.teil = {}; ST.soll = jetzt > e1 ? 2 : 1;
+  hPost({ art: 'nacht', tag: 'stress', a: m0, b: e1 });
+  if (jetzt > e1) hPost({ art: 'nacht', tag: 'stress2', a: e1, b: jetzt });
 }
 function stAntwort(o) {
-  const l = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000).sort((x, y) => x[0] - y[0]);
-  ST.holt = 0; const hr = l(o.hr); if (!hr.length) return;
-  ST.zeit = Date.now(); ST.dat = { hr, hv: l(o.hv), st: l(o.st), tag: todayKey() };
-  /* Belastung von heute live: Zeit je Pulsstufe wie in der iPhone-App (Zeit bis zur nächsten Messung, höchstens 10 min) */
-  const hh = []; hr.forEach((q, i) => { const dt = i + 1 < hr.length ? Math.min(600, (hr[i + 1][0] - q[0]) / 1000) : 60, s = clamp(Math.floor((q[1] - 40) / 5), 0, 39); hh[s] = (hh[s] || 0) + dt / 60; });
+  const l = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000);
+  ST.teil[o.tag] = { hr: l(o.hr), hv: l(o.hv), st: l(o.st) };
+  if (Object.keys(ST.teil).length < ST.soll) return;
+  ST.holt = 0; const t = Object.values(ST.teil), z = k => [].concat(...t.map(x => x[k])).sort((a, b) => a[0] - b[0]);
+  const hr = z('hr'); if (!hr.length) return;
+  ST.zeit = Date.now(); ST.dat = { hr, hv: z('hv'), st: z('st'), tag: todayKey() };
+  /* Belastung von heute live: Zeit je Pulsstufe wie in der iPhone-App (Zeit bis zur nächsten Messung, höchstens 10 min), nur wach */
+  const auf = (T.kp[ST.dat.tag] || {}).nb || 0, hh = [];
+  hr.forEach((q, i) => { if (q[0] < auf) return; const dt = i + 1 < hr.length ? Math.min(600, (hr[i + 1][0] - q[0]) / 1000) : 60, s = clamp(Math.floor((q[1] - 40) / 5), 0, 39); hh[s] = (hh[s] || 0) + dt / 60; });
   BL_LIVE[todayKey()] = Array.from(hh, v => Math.round((v || 0) * 10) / 10);
+  stMerken();
   if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight();
   if (!$('#v-heute').hidden && hMode === 'day') renderHome();
+  if (sEb && $('#ansheet').open) anMalen();
 }
-setInterval(() => { if (gSub === 'belastung' && !$('#v-gewicht').hidden && !document.hidden) stHolen(); }, 6e4);
-/* → [{ t Beginn ms, v 0–100 }] je Viertelstunde mit Messungen in Ruhe */
+setInterval(() => { if (!document.hidden && ((gSub === 'belastung' && !$('#v-gewicht').hidden) || (!$('#v-heute').hidden && hMode === 'day') || sEb)) stHolen(); }, 6e4);
+/* → [{ t Beginn ms, v 0–100, n im Schlaf }] je Viertelstunde */
 function stViertel() {
   const d = ST.dat; if (!d || d.tag !== todayKey()) return [];
-  const tag = d.tag, x = T.kp[tag] || {}, ruhe = typeof x.nq === 'number' ? x.nq : blRuhe(tag), mx = blMax(tag), auf = x.nb || 0, hv0 = x.nz || x.nv || null, hr = d.hr, o = {};
-  hr.forEach((q, i) => {
-    if (q[0] < auf + 15 * 6e4) return;
-    const r = (q[1] - ruhe) / (mx - ruhe); if (r > 0.45) return;
-    const k = Math.floor(q[0] / 9e5) * 9e5; (o[k] = o[k] || []).push(clamp((r - 0.05) / 0.3, 0, 1) * 100);
+  const x = T.kp[d.tag] || {}, ruhe = typeof x.nq === 'number' ? x.nq : blRuhe(d.tag), mx = blMax(d.tag), hv0 = x.nz || x.nv || null, o = {};
+  const schlaf = t => x.na && t >= x.na && t < x.nb;
+  d.hr.forEach(q => { const r = (q[1] - ruhe) / (mx - ruhe), n = schlaf(q[0]); if (!n && r > 0.45) return;
+    const k = Math.floor(q[0] / 9e5) * 9e5; (o[k] = o[k] || { v: [], n }).v.push(clamp((r - 0.03) / 0.45, 0, 1) * 100); });
+  return Object.keys(o).map(Number).sort((a, b) => a - b).filter(k => o[k].n || d.st.filter(q => q[0] >= k && q[0] < k + 9e5).reduce((a, q) => a + q[1], 0) <= 100).map(k => {
+    let v = schnitt(o[k].v); const h = d.hv.filter(q => q[0] >= k && q[0] < k + 9e5).map(q => q[1]);
+    if (hv0 && h.length && !o[k].n) { const m = schnitt(h); v += m < 0.75 * hv0 ? 10 : m > 1.1 * hv0 ? -10 : 0; }
+    return { t: k, v: Math.round(clamp(v, 0, 100)), n: o[k].n };
   });
-  return Object.keys(o).map(Number).sort((a, b) => a - b).filter(k => d.st.filter(q => q[0] >= k - 3e5 && q[0] < k + 12e5).reduce((a, q) => a + q[1], 0) <= 100).map(k => {
-    let v = schnitt(o[k]); const h = d.hv.filter(q => q[0] >= k && q[0] < k + 9e5).map(q => q[1]);
-    if (hv0 && h.length) { const m = schnitt(h); v += m < 0.75 * hv0 ? 10 : m > 1.1 * hv0 ? -10 : 0; }
-    return { t: k, v: Math.round(clamp(v, 0, 100)) };
-  });
+}
+/* Tag in Zahlen: jetzt (letzte Viertelstunde), höchster, niedrigster, Ø, Ø wach, Ø im Schlaf, Minuten je Stufe */
+function stTag(q) {
+  if (!q.length) return null;
+  const w = q.filter(x => !x.n), s = q.filter(x => x.n), m = [0, 0, 0], r = l => l.length ? Math.round(schnitt(l.map(x => x.v))) : null;
+  q.forEach(x => { m[stStufe(x.v)] += 15; });
+  return { jetzt: q[q.length - 1], hi: Math.max(...q.map(x => x.v)), lo: Math.min(...q.map(x => x.v)), av: r(q), wach: r(w), schlaf: r(s), m };
+}
+/* Den Tag speichern (für die Trends), nur wenn sich etwas geändert hat; leise wie der Ruhepuls der Nacht */
+function stMerken() {
+  const s = stTag(stViertel()); if (!s) return;
+  const tag = ST.dat.tag, sz = [s.av, s.wach, s.schlaf, s.hi, s.lo], alt = T.kp[tag] || {};
+  if (JSON.stringify(alt.sz) === JSON.stringify(sz) && JSON.stringify(alt.sm) === JSON.stringify(s.m)) return;
+  leise = true; try { tdoc.patch({ kp: { [tag]: { sz, sm: s.m } } }); } finally { leise = false; }
+}
+/* Bogen wie oben auf Heute (das Zeichen von Track.: endet im Lichtpunkt), hier von grün über gelb nach rot, Stufen als feine Striche */
+function stBogen(v, gr) {
+  const r = 40, U = 2 * Math.PI * r, bog = U * 0.75, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; }, p = an(v / 100), s = stStufe(v);
+  const strich = a => { const w = (135 + 270 * a) * Math.PI / 180; return '<line class="st-tick" x1="' + (50 + (r - 5) * Math.cos(w)).toFixed(1) + '" y1="' + (50 + (r - 5) * Math.sin(w)).toFixed(1) + '" x2="' + (50 + (r + 5) * Math.cos(w)).toFixed(1) + '" y2="' + (50 + (r + 5) * Math.sin(w)).toFixed(1) + '"/>'; };
+  return '<span class="st-bogen' + (gr ? ' gross' : '') + '"><svg viewBox="0 0 100 100" aria-hidden="true">' +
+    '<circle class="tr-bg" cx="50" cy="50" r="' + r + '" stroke-dasharray="' + bog.toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(135 50 50)"/>' +
+    '<circle class="st-fg" cx="50" cy="50" r="' + r + '" style="stroke:' + ST_F[s] + ';--st:' + ST_F[s] + '" stroke-dasharray="' + (bog * v / 100).toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(135 50 50)"/>' + strich(1 / 3) + strich(2 / 3) +
+    '<circle class="tr-pkt" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.2" style="fill:' + ST_F[s] + ';--t2:' + ST_F[s] + '"/></svg><b>' + v + '</b><span class="st-wo st' + s + '">' + ST_WORT[s] + '</span></span>';
 }
 /* Seite Belastung (Gesundheit → Belastung, wie Bevel neben Erholung): oben groß der Tag mit Ziel, Stress, dann die Werte des Tages als Kacheln */
 function blKachel(w, tag) {
@@ -13314,20 +13372,67 @@ function blKachel(w, tag) {
   return '<div class="gwk" role="group" style="--pg:var(--pf-' + w.f + ')" data-v="' + w.k + '" aria-label="' + esc(w.n + ' ' + z + ' ' + w.u + (st ? ', ' + st : '')) + '"><span class="nw-n">' + w.n + '</span><b>' + z + (w.u ? '<small>' + w.u + '</small>' : '') + '</b>' +
     (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</div>';
 }
-/* Stress heute (seine Wahl B aus Tafel 3): Linie mit Fläche, die Farbe geht von grün (ruhig) über orange zu rot (hoch); Linien bei 25, 50, 75 */
-function stHTML() {
-  const q = stViertel();
-  if (!q.length) return HUELLE ? secHTML('Stress') + '<div class="card st-card"><p class="note">' + (ST.zeit ? 'Heute noch keine Messung in Ruhe.' : 'Stress wird geladen …') + '</p></div>' : '';
-  const jetzt = q[q.length - 1], alt = Date.now() - jetzt.t > 36e5, s = stStufe(jetzt.v), av = Math.round(schnitt(q.map(x => x.v))), hoch = q.filter(x => x.v >= 50).length * 15;
-  const kopf = '<div class="st-kopf"><span class="st-z st' + s + '"><b>' + jetzt.v + '</b><span>' + ST_WORT[s] + (alt ? ' · ' + nUhr(jetzt.t) : '') + '</span></span><span class="st-n"><span>Ø ' + av + '</span><span>' + (hoch >= 60 ? slHM(hoch) + ' Std' : hoch + ' min') + ' erhöht</span></span></div>';
-  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), a = Math.min(m0 + 6 * 36e5, q[0].t), e = Math.max(Date.now(), a + 36e5), W = 360, H = 90, X = t => (t - a) / (e - a) * W, Y = v => H - 4 - v / 100 * (H - 8);
-  const pts = q.map(x => [X(x.t + 45e4), Y(x.v)]), line = kurve(pts);
-  const g = [25, 50, 75].map(y => '<line class="g-grid" x1="0" x2="' + W + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '"/>').join('') +
-    '<defs><linearGradient id="st-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rot)" stop-opacity=".35"/><stop offset=".5" stop-color="#FF9F0A" stop-opacity=".18"/><stop offset="1" stop-color="var(--good)" stop-opacity="0"/></linearGradient>' +
-    '<linearGradient id="st-li" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".45" stop-color="#FF9F0A"/><stop offset="1" stop-color="var(--good)"/></linearGradient></defs>' +
-    gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, 'var(--ink)');
-  const ach = [6, 12, 18].map(h => { const t = m0 + h * 36e5; return t > a && t < e ? '<text x="' + X(t).toFixed(1) + '" y="' + (H + 14) + '" text-anchor="middle">' + pad(h) + ':00</text>' : ''; }).join('');
-  return secHTML('Stress') + '<div class="card st-card">' + kopf + '<svg class="st-svg" viewBox="0 0 ' + W + ' ' + (H + 18) + '" role="img" aria-label="Stress heute">' + g + ach + '</svg></div>';
+/* VARIANTEN (nur bis zu seiner Wahl, dann raus): localStorage takt.var = { sk: Stress-Karte, vw: Vitalwerte } */
+const VAR = (() => { try { return JSON.parse(localStorage.getItem('takt.var') || '{}') || {}; } catch (e) { return {}; } })();
+/* Karte Stress (Heute und Seite Belastung): jetzt, höchster, niedrigster, Ø; Tipp öffnet das Blatt Stress */
+function stKarteHTML() {
+  const s = stTag(stViertel()), v = VAR.sk || 'A';
+  if (!s) return HUELLE ? secHTML('Stress') + '<div class="card st-card"><p class="note">' + (ST.zeit ? 'Heute noch keine Messung.' : 'Stress wird geladen …') + '</p></div>' : '';
+  const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
+  const reihe = '<span class="st-zr">' + zahl(s.hi, 'Höchster') + zahl(s.lo, 'Niedrigster') + zahl(s.av, 'Ø') + '</span>', zt = '<span class="st-zt">zuletzt ' + nUhr(j.t + 9e5 > Date.now() ? Date.now() : j.t + 9e5) + '</span>';
+  let h;
+  if (v === 'B') { const q = stViertel(), m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / 864e5 * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(q.map(x => [X(x.t + 45e4), Y(x.v)]));
+    h = '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span>' + zt + '</span><svg class="st-mini" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="st-mi" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs><path class="st-l" style="stroke:url(#st-mi)" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg>' + reihe; }
+  else if (v === 'C') h = '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span>' + zt + '</span>' +
+    '<span class="st-spur"><i></i><em style="left:' + j.v + '%"></em><u style="left:' + s.av + '%"></u></span>' + reihe;
+  else h = '<span class="st-kl"><span class="st-kt">Heute</span>' + zt + reihe + '</span>' + stBogen(j.v);
+  return secHTML('Stress') + '<button type="button" class="card st-card st-k' + v + '" data-h="stress" aria-label="Stress ' + j.v + ', ' + ST_WORT[w] + ', Blatt öffnen">' + h + '</button>';
+}
+/* Vitalwerte auf Heute (sein Wort 19.12. zu Bevels „Gesundheitsmonitor“: „anders betiteln, mit den gleichen Daten oder sinnvollen“): Werte der letzten Nacht gegen den eigenen Bereich */
+function vwHTML(tag) {
+  const x = T.kp[tag]; if (!x || !x.na || !istAn('gewicht')) return '';
+  const v = VAR.vw || 'A', l = [];
+  [['nr', 'Atmung'], ['nq', 'Ruhepuls'], ['nv', 'HRV'], ['no', 'SpO₂'], ['nt', 'Temperatur']].forEach(([k, n]) => { const w = nW(NW.find(q => q.k === k), tag), y = x[w.k]; if (typeof y !== 'number') return;
+    const b = nBasis(w.k, tag), st = nStatus(w, y, b), z = nWert(w, y, b); l.push({ n, f: w.f, z, st, y, b }); });
+  const sm = slMin(x), sb = hBand(nNaechte().filter(d => d <= tag).slice(-31).map(d => [d, slMin(T.kp[d])]), tag, 20);
+  l.push({ n: 'Schlaf', f: 'uni', z: [slHM(sm), 'Std'], st: !sb ? { t: '', c: '' } : sm < sb[0] ? { t: 'weniger als sonst', c: 'aus' } : sm > sb[1] ? { t: 'mehr als sonst', c: 'gut' } : { t: 'wie sonst', c: '' }, y: sm, b: sb ? { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] } : { m: null } });
+  if (l.length < 3) return '';
+  const wort = q => q.st.t === 'wie sonst' ? 'normal' : q.st.t.replace(' als sonst', '');
+  const kl = q => q.st.c === 'aus' ? ' aus' : q.st.c === 'gut' ? ' gut' : '';
+  const senk = q => { if (q.b.m == null) return '<span class="vw-s"></span>'; const h = (q.b.hi - q.b.lo) / 2, a = q.b.lo - h, e = q.b.hi + h, p = x => clamp((x - a) / (e - a), 0, 1) * 100;
+    return '<span class="vw-s"><i style="bottom:' + p(q.b.lo).toFixed(1) + '%;height:' + (p(q.b.hi) - p(q.b.lo)).toFixed(1) + '%"></i><em style="bottom:' + p(q.y).toFixed(1) + '%"></em></span>'; };
+  let h;
+  if (v === 'B') h = '<div class="card vw-liste">' + l.map(q => '<span class="er-r c-' + q.f + kl(q) + '"><span>' + q.n + '</span>' + (q.b.m != null ? nLeiste(q.y, q.b) : '<span></span>') + '<b>' + q.z[0] + (q.z[1] ? '<small>' + q.z[1] + '</small>' : '') + '</b></span>').join('') + '</div>';
+  else if (v === 'C') h = '<div class="vw-chips">' + l.map(q => '<span class="vw-c c-' + q.f + kl(q) + '"><b>' + q.z[0] + '<small>' + q.z[1] + '</small></b><span><i></i>' + q.n + '</span></span>').join('') + '</div>';
+  else h = '<div class="gw-raster">' + l.map(q => '<span class="gwk vw-k' + kl(q) + '" style="--pg:var(--pf-' + q.f + ')"><span class="vw-t"><span class="nw-n">' + q.n + '</span><b>' + q.z[0] + '<small>' + q.z[1] + '</small></b><span class="gw-s' + (kl(q) ? ' gw-' + kl(q).trim() : '') + '">' + wort(q) + '</span></span>' + senk(q) + '</span>').join('') + '</div>';
+  return secHTML('Vitalwerte') + '<button type="button" class="vw" data-h="erh" data-v="erholung" aria-label="Vitalwerte, Erholung öffnen">' + h + '</button>';
+}
+/* Blatt Stress (wie Bevels Seite, eigener Stil): Bogen, letzte HRV und letzter Puls, ein Satz, der Tag als Linie mit der Nacht, Zeit je Stufe, Trends */
+function stBlattHTML() {
+  const q = stViertel(), s = stTag(q), d = ST.dat; if (!s) return '<p class="note">' + (HUELLE ? 'Stress wird geladen …' : 'Stress kommt aus der iPhone-App.') + '</p>';
+  const tag = d.tag, x = T.kp[tag] || {}, lh = d.hr[d.hr.length - 1], lv = d.hv[d.hv.length - 1];
+  const alle = []; for (let i = 30; i >= 0; i--) { const k = keyOf(addDays(parseKey(tag), -i)), y = (T.kp[k] || {}).sz; if (y && y[0] != null) alle.push([k, y[0]]); }
+  const b = hBand(alle, tag, 6), satz = !b ? 'Dein üblicher Bereich steht nach 7 Tagen mit Messungen.' : s.av > b[1] ? 'Dein Stress liegt heute über deinem üblichen Bereich. Ein paar ruhige Minuten, ein Spaziergang oder langsames Atmen holen ihn herunter.' : s.av < b[0] ? 'Ein ruhiger Tag: Dein Stress liegt unter deinem üblichen Bereich.' : 'Ein typischer Tag: Dein Stress liegt in deinem üblichen Bereich. Im Moment musst du nichts tun.';
+  const sv = VAR.sb || 'A', w = stStufe(s.jetzt.v), kopf = sv === 'B' ? '<section class="hero w-hero"><p class="date">Jetzt</p><h1><span class="num">' + s.jetzt.v + '</span><span class="unit st' + w + '" style="color:var(--st)">' + ST_WORT[w] + '</span></h1></section><span class="st-kC" style="display:block"><span class="st-spur"><i></i><em style="left:' + s.jetzt.v + '%"></em><u style="left:' + s.av + '%"></u></span></span>'
+    : sv === 'C' ? '<section class="hero w-hero"><p class="date">Jetzt · Ø ' + s.av + ' · höchster ' + s.hi + '</p><h1><span class="num">' + s.jetzt.v + '</span><span class="unit st' + w + '" style="color:var(--st)">' + ST_WORT[w] + '</span></h1></section>'
+    : '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div>';
+  let h = kopf + '<div class="figs">' + (lv ? fig(kg(lv[1], 0), 'ms', 'Letzte HRV · ' + nUhr(lv[0])) : '') + fig(kg(lh[1], 0), '/min', 'Letzter Puls · ' + nUhr(lh[0])) + '</div><p class="note st-satz">' + satz + '</p>';
+  /* der Tag: 0 bis 24 Uhr, der Schlaf grau hinterlegt, Linien an den Stufen */
+  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 360, H = 120, L = 0, X = t => L + (t - m0) / 864e5 * (W - L), Y = v => H - 4 - v / 100 * (H - 8);
+  let g = '<defs><linearGradient id="st-li" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".4" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient>' +
+    '<linearGradient id="st-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD60A" stop-opacity=".22"/><stop offset="1" stop-color="var(--pf-sport2)" stop-opacity="0"/></linearGradient></defs>';
+  if (x.na && x.nb > m0) g += '<rect class="st-nacht" x="' + X(Math.max(m0, x.na)).toFixed(1) + '" y="0" width="' + (X(x.nb) - X(Math.max(m0, x.na))).toFixed(1) + '" height="' + H + '" rx="6"/><text class="st-nt" x="' + ((X(Math.max(m0, x.na)) + X(x.nb)) / 2).toFixed(1) + '" y="12" text-anchor="middle">Schlaf</text>';
+  g += [33, 67].map(v => '<line class="g-grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>').join('');
+  const pts = q.map(v => [X(v.t + 45e4), Y(v.v)]), line = kurve(pts);
+  g += gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, ST_F[stStufe(s.jetzt.v)]);
+  g += [0, 6, 12, 18].map(hh => '<text x="' + X(m0 + hh * 36e5).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="' + (hh ? 'middle' : 'start') + '">' + pad(hh) + ':00</text>').join('');
+  h += secHTML('Heute') + '<div class="card chart st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(q.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (v.n ? ' · Schlaf' : '')]), 'st-svg') + '>' + g + '</svg></div>';
+  const sum = s.m[0] + s.m[1] + s.m[2];
+  h += '<div class="card st-zeit">' + [2, 1, 0].map(i => '<div class="st-zz st' + i + '"><span>' + ST_WORT[i].replace(/^./, c => c.toUpperCase()) + '</span><i><em style="width:' + (s.m[i] / sum * 100).toFixed(1) + '%"></em></i><b>' + Math.round(s.m[i] / sum * 100) + '<small>%</small></b><small>' + slHM(s.m[i]) + '</small></div>').join('') + '</div>';
+  const tr = [['Stresswert', 0], ['Wach', 1], ['Im Schlaf', 2]].map(([n, i]) => { const l = []; for (let k = 30; k >= 0; k--) { const t = keyOf(addDays(parseKey(tag), -k)), y = (T.kp[t] || {}).sz; if (y && y[i] != null) l.push([t, y[i]]); }
+    const v = (x.sz || [])[i]; if (v == null) return ''; const bb = hBand(l, tag, 6), st = !bb ? '' : v > bb[1] ? 'höher als sonst' : v < bb[0] ? 'tiefer als sonst' : 'wie sonst', c = st === 'höher als sonst' ? ' aus' : st === 'tiefer als sonst' ? ' gut' : '';
+    return '<div class="gwk' + c + '" role="group" style="--pg:' + ST_F[stStufe(v)] + '"><span class="nw-n">' + n + '</span><b>' + v + '</b>' + (bb ? nLeiste(v, { m: (bb[0] + bb[1]) / 2, lo: bb[0], hi: bb[1] }) : '') + (st ? '<span class="gw-s' + (c ? ' gw-' + c.trim() : '') + '">' + st + '</span>' : '') + '</div>'; }).join('');
+  return h + (tr ? secHTML('Trends') + '<div class="gw-raster">' + tr + '</div>' : '');
 }
 function blSeiteHTML() {
   const tag = todayKey(), q = blTag(tag), z = blZiel(tag);
@@ -13336,7 +13441,7 @@ function blSeiteHTML() {
     (z ? 'Ziel ' + z + ' %' + (q.p < z ? ' · noch ' + (z - q.p) + ' bis zum Ziel' : ' · erreicht') : 'Ziel ab 7 Tagen mit Werten') + '</p></section>';
   else h = '<section class="hero w-hero bl-hero"><p class="date">Belastung heute</p><h1><span class="num">–</span></h1><p class="sub">' + (HUELLE ? 'Puls von heute wird geladen …' : 'Belastung kommt aus der iPhone-App.') + '</p></section>';
   const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).join('');   // die Belastung selbst steht groß oben
-  return h + stHTML() + (k ? secHTML('Werte des Tages') + '<div class="gw-raster">' + k + '</div>' : '');
+  return h + stKarteHTML() + (k ? secHTML('Werte des Tages') + '<div class="gw-raster">' + k + '</div>' : '');
 }
 /* ---------- Gesundheit: Seite (Nacht, Gewicht, Alter) ---------- */
 function renderWeight() {
