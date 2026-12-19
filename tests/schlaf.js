@@ -105,10 +105,12 @@ lauf(async () => {
     const zeig = async ab => { const { browser, page, fehler } = await oeffnen({ url, uhr: MI, daten: daten(woche(ab)) }); await bereich(page, 'gewicht');
       const b = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b) { await b.click(); await page.waitForTimeout(100); }
       const r = [await kachel(page, 'bil'), await kachel(page, 'bedarf')]; await page.click('#v-gewicht .gwk[data-v="bedarf"]'); await page.waitForTimeout(300);
-      r.push(await page.$$eval('#sl-body .sl-bz', l => l.slice(0, 1).map(z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent)[0])); r.push(fehler.length); await browser.close(); return r; };
-    gleich('Bedarf aus Werktagen und freien Tagen: 7:13, Bilanz −1:35, Bedarf heute 7:37', await zeig('2026-11-01'), ['−1:35Std', '7:37Std', '7:13 aus deinen Nächten, 7–9 Std', 0]);
+      r.push(await page.$$eval('#sl-body .sl-bz', l => l.slice(0, 1).map(z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent)[0])); r.push(fehler.length);
+      /* Durchgang 20.12.: Die große Zahl stand ohne Luft auf der Karte (0 px); jetzt 12 wie in allen anderen Ebenen des Blatts (Regel v287, `.sl-hero + .card`) */
+      r.push(await page.$eval('#sl-body > .hero', h => Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom))); await browser.close(); return r; };
+    gleich('Bedarf aus Werktagen und freien Tagen: 7:13, Bilanz −1:35, Bedarf heute 7:37; im Blatt 12 Luft unter der großen Zahl', await zeig('2026-11-01'), ['−1:35Std', '7:37Std', '7:13 aus deinen Nächten, 7–9 Std', 0, 12]);
     /* Gegenfall: nur die 8 Nächte ab 1.12. davor, darunter zwei vor freien Tagen (zu wenige): Median aller = 390 → Untergrenze 420; Bilanz 5 · −30 + 2 · 60 = −30; Bedarf heute 420 + 7,5 → 428 */
-    gleich('Gegenfall: weniger als drei Nächte vor freien Tagen → Median aller Nächte wie bisher (7:00), Bilanz −0:30, Bedarf heute 7:08', await zeig('2026-12-01'), ['−0:30Std', '7:08Std', '7:00 aus deinen Nächten, 7–9 Std', 0]);
+    gleich('Gegenfall: weniger als drei Nächte vor freien Tagen → Median aller Nächte wie bisher (7:00), Bilanz −0:30, Bedarf heute 7:08', await zeig('2026-12-01'), ['−0:30Std', '7:08Std', '7:00 aus deinen Nächten, 7–9 Std', 0, 12]);
   }
 
   /* 5. Stress ohne Bewegung, Training und die Erholung danach (v310, Scheibe 7). Ruhepuls der Nacht 50, Pulsmax 190 (ohne Geburtstag), eine Messung alle 5 Minuten, jetzt 13:00.

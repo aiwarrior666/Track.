@@ -784,7 +784,7 @@ button.sl-v:active{opacity:var(--gedrueckt)}
 .sl-bz small{color:var(--muted);font-size:var(--t-neben)}
 .sl-bz b{font-family:var(--mono);font-weight:500;font-size:var(--t-wert);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sl-hero{padding-top:2px}
-#sl-body .sl-hero + .card{margin-top:12px}   /* v287: Graph klebte an der großen Zahl (wie v285 in den Finanzen) */
+#sl-body .sl-hero + .card{margin-top:12px}   /* v287: Graph klebte an der großen Zahl (wie v285 in den Finanzen); seit 20.12. auch im Blatt Schlafbedarf (dort 0 px) */
 /* Seiten anpassen (v257): Blöcke, Wackeln, „–“ zum Ausblenden, Leiste mit „Fertig“ */
 .blk.wrap{display:contents}
 .k-zul{margin:-2px 0 2px;text-align:center;font-size:var(--t-neben);color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}
@@ -10522,7 +10522,7 @@ function sbTeileHTML(tag) {
 /* Schlafbedarf im Blatt: wie er sich zusammensetzt, wann ins Bett, die letzten 7 Nächte gegen den Bedarf */
 function sbBedarfHTML(tag) {
   const h = sbHeute(tag), letzte = tag === nNaechte().slice(-1)[0], b = h.bil;
-  let r = '<section class="hero w-hero"><p class="date">' + (letzte ? 'Heute Nacht' : 'Nacht danach') + '</p><h1><span class="num">' + slHM(h.soll) + '</span><span class="unit">Std</span></h1>' +
+  let r = '<section class="hero w-hero sl-hero"><p class="date">' + (letzte ? 'Heute Nacht' : 'Nacht danach') + '</p><h1><span class="num">' + slHM(h.soll) + '</span><span class="unit">Std</span></h1>' +
     (letzte && h.bett != null ? '<p class="sub">ins Bett um ' + slUhr(h.bett) + ' · Aufwachen ' + (h.we ? 'am Wochenende' : 'werktags') + ' Ø ' + slUhr(h.auf) + '</p>' : '') + '</section>';
   r += '<div class="card sl-best"><div class="sl-bz"><span class="l"><span>Dein Bedarf</span><small>' + (slFenster(keyOf(addDays(parseKey(tag), -1)), 60).filter(d => slMin(T.kp[d]) > 0).length >= 7 ? 'aus deinen Nächten, 7–9 Std' : 'Richtwert, bis 7 Nächte da sind') + '</small></span><b>' + slHM(h.bed) + '</b></div>' +
     '<div class="sl-bz"><span class="l"><span>Ausgleich</span><small>ein Viertel der Schlafschuld</small></span><b>+' + slHM(h.plus) + '</b></div>' +
