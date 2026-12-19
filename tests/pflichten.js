@@ -87,6 +87,17 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 3b. Audit 18.12.: Von Hand abgehakter Sport verbraucht das Training seines Tags. Gym-Aufgabe Do von Hand abgehakt, Gym am Do gespeichert (die Uhr liefert nach):
+     das Laufen am Samstag bleibt offen (vorher bekam es dasselbe Training, Woche 57 statt 43 %). Gegenfall: Training an einem anderen Tag (Mi) zählt weiter für das Laufen. */
+  for (const [tag, soll, l] of [[TK, 'Heute 67% | Woche 43%', 'von Hand abgehakt, Training am selben Tag: Laufen bleibt offen'], ['2026-12-09', 'Heute 67% | Woche 57%', 'Gegenfall: Training am Mittwoch zählt für das Laufen']]) {
+    const a = JSON.parse(JSON.stringify(A)); a.cl3.e = TK;
+    const d = Object.assign(mitPlan(a), { K: { ex: { b: { n: 'Bank' } }, log: { [tag]: { b: [[80, 8]] } }, meta: {}, plans: {} } });
+    const { browser, page, fehler } = await oeffnen({ uhr: DO, daten: d });
+    gleich(l, await leisten(page), soll);
+    p.ok('keine Fehler (' + tag + ')', !fehler.length, fehler.join());
+    await browser.close();
+  }
+
   /* 4. Blatt „Aufgabe“: neu mit Text, Bereich, Tag; ändern macht Claudes Aufgabe zu seiner (c 2); Löschen nur eigene oder vor Beginn der Woche; leer legt nichts an */
   {
     const { browser, page, fehler } = await oeffnen({ uhr: DO, daten: mitPlan(A, { wp: { [MO]: { a: JSON.parse(JSON.stringify(A)) }, [NMO]: { a: { cl9: { x: 'Kons', b: 'uni', t: NMO, o: 0, c: 1 } } } } }) });
@@ -269,7 +280,7 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: Object.assign(leer(), { E: { kal: 0 } }) });
     await page.evaluate(() => window.TrackHuelle.info({ kalender: 'fehlt' })); await kurz(page);
-    await page.click('#v-heute .wk .wd.now'); await kurz(page);
+    await page.click('#kalknopf'); await kurz(page);   // seit 18.12. das Kalender-Zeichen oben statt der Wochenleiste
     p.ok('Tipp fragt iOS (terminAn), Kalender noch zu', await page.evaluate(() => window.__post.some(m => m.art === 'terminAn') && !document.querySelector('#csheet').open));
     p.ok('Termine wieder eingeschaltet', (await gespeichert(page)).E.kal !== 0);
     await page.evaluate(() => window.TrackHuelle.termine({ recht: 'an', liste: [] })); await page.waitForTimeout(400);

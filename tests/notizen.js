@@ -127,7 +127,7 @@ lauf(async () => {
   P.ok('gespeicherte Routinen und ihr Protokoll bleiben beim Speichern erhalten', gs.S.routines.length === 3 && d.S.routines.length === 3 && tage(gs.LY) === tage(d.LY) && tage(d.LY) > 0 && gs.S.running === null, gs.S.routines.length + ' Routinen, ' + tage(gs.LY) + ' von ' + tage(d.LY) + ' Einträgen');
   await bereich(q, 'heute'); await q.click('#v-heute [data-h="mode"][data-v="week"]'); await warte();
   P.ok('Woche auf Heute: keine Zeile „Routinen“, kein Zusammenhang mit Routinen', !(await text(q, '#v-heute')).includes('Routinen'), await text(q, '#v-heute'));
-  await q.click('#v-heute [data-h="mode"][data-v="day"]'); await q.click('#v-heute .wk .wd.now'); await warte();
+  await q.click('#v-heute [data-h="mode"][data-v="day"]'); await q.click('#kalknopf'); await warte();
   P.ok('Kalender „Übersicht“: keine Routinen, keine Legende', !(await text(q, '#csheet')).includes('Routinen') && !(await q.$('#cs-leg')), await text(q, '#csheet'));
   await q.evaluate(() => document.querySelector('#csheet').close());
   /* Wischen (v175): Eine Notiz kurz nach rechts gezogen federt zurück und bleibt; weit genug gezogen ist sie abgehakt, wie mit dem Kreis, und „Rückgängig“ holt sie zurück */

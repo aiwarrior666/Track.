@@ -18,7 +18,7 @@ lauf(async () => {
   const stand = () => p.evaluate(() => { const l = document.querySelector('.tabs-in'), vis = e => !!e && getComputedStyle(e).display !== 'none' && !e.hidden; return {
     tabs: [...document.querySelectorAll('.tab')].filter(vis).map(b => b.textContent.trim()).join(' '), n: l.style.getPropertyValue('--n'), i: l.style.getPropertyValue('--i'),
     titel: document.querySelector('.mark').textContent, gear: vis(document.querySelector('#gear')), plus: vis(document.querySelector('#add')), leiste: vis(document.querySelector('.tabs')), v: document.body.dataset.v }; });
-  const heuteStand = () => p.evaluate(() => ({ quick: [...document.querySelectorAll('#v-heute [data-h="q"]')].map(b => b.dataset.v).join(' '), ovs: [...document.querySelectorAll('#v-heute .ovs .ov .k')].map(b => b.textContent).join(' '),
+  const heuteStand = () => p.evaluate(() => ({ quick: [...document.querySelectorAll('#v-heute [data-h="q"]')].map(b => b.dataset.v).join(' '), ovs: [...document.querySelectorAll('#v-heute .hk .hk-n')].map(b => b.textContent).join(' '),   // seit 18.12. Kacheln Erholung, Schlaf, Gewicht, Training
     notiz: document.querySelector('#v-heute').textContent.includes('Milch kaufen'), punkte: [...document.querySelectorAll('#v-heute .wd.now i u')].map(u => u.className).join('') }));
   /* Seit v149 liegen die Schalter auf der Seite „Bereiche“ der Einstellungen */
   const schalter = async k => { await einstSeite(p, 'ber'); await p.click('#esheet [data-h="ber"][data-v="' + k + '"]'); };
@@ -26,7 +26,7 @@ lauf(async () => {
 
   let s = await stand(), h = await heuteStand();
   P.ok('am Anfang: fünf Bereiche in der Leiste, Zahnrad auf Heute, kein Plus', s.tabs === 'Heute Planer Gesundheit Finanzen Training' && s.n === '5' && s.i === '0' && s.gear && !s.plus && s.leiste, JSON.stringify(s));
-  P.ok('Heute am Anfang: keine Schnell-Knöpfe und keine Notizen (seit v131/v132), fünf Zeilen, keine Punkte für Wiegen und Training (seit v135 nur Termine)', h.quick === '' && !h.notiz && h.ovs === 'Gewicht Finanzen Laufen Arbeit Uni' && h.punkte === '', JSON.stringify(h));
+  P.ok('Heute am Anfang: keine Schnell-Knöpfe und keine Notizen (seit v131/v132), Kacheln Gewicht und Training (ohne Nächte keine Erholung, kein Schlaf; seit 18.12.)', h.quick === '' && !h.notiz && h.ovs === 'Gewicht Training' && h.punkte === '', JSON.stringify(h));
 
   await einstellungen(p);
   /* Stand der Einstellungen über alle Seiten (seit v149 wie iOS): titel = Zeilen der ersten Seite, ber und start von „Bereiche“, ov von „Heute“ (fehlt die Seite: leer).
@@ -45,11 +45,11 @@ lauf(async () => {
   // --- Cardio aus: Training heißt Gym, kein Umschalter ---
   await schalter('cardio');
   e = await es(); s = await stand();
-  P.ok('Cardio aus: gespeichert (E.weg.cardio), Leiste hat weiter fünf Knöpfe, der letzte heißt Gym; Start nennt Gym, „Auf Heute zeigen“ ohne Laufen (seit v234 nur Läufe auf Heute)',
-    (await gespeichert(p)).E.weg.cardio === 1 && s.tabs === 'Heute Planer Gesundheit Finanzen Gym' && s.n === '5' && e.start === 'Heute* Planer Gesundheit Finanzen Gym' && e.ov === 'Gewicht Finanzen Arbeit Uni', JSON.stringify([s, e]));
+  P.ok('Cardio aus: gespeichert (E.weg.cardio), Leiste hat weiter fünf Knöpfe, der letzte heißt Gym; Start nennt Gym, „Auf Heute zeigen“ mit allen vier Kacheln (Training bleibt mit Gym)',
+    (await gespeichert(p)).E.weg.cardio === 1 && s.tabs === 'Heute Planer Gesundheit Finanzen Gym' && s.n === '5' && e.start === 'Heute* Planer Gesundheit Finanzen Gym' && e.ov === 'Erholung Schlaf Gewicht Training', JSON.stringify([s, e]));
   await zu(); h = await heuteStand();
   /* Übersicht: eine Einheit in diesem Monat → „1 Einheit“; in der Wochenleiste auf Heute stehen seit v135 nur Termine */
-  P.ok('Heute ohne Cardio: keine Zeile Laufen und keine für Gym (seit v234 nur Läufe auf Heute)', h.ovs === 'Gewicht Finanzen Arbeit Uni' && h.punkte === '', JSON.stringify(h));
+  P.ok('Heute ohne Cardio: Kachel Training bleibt (Gym), Gewicht', h.ovs === 'Gewicht Training' && h.punkte === '', JSON.stringify(h));
   await bereich(p, 'training'); s = await stand();
   P.ok('Training ohne Cardio: Titel „Gym.“, Umschalter nur Gym/Fortschritt (v271), der Gym-Teil ist zu sehen', s.titel === 'Gym.' && await p.evaluate(() => [...document.querySelectorAll('#v-training .subtabs button')].map(b => b.textContent).join() === 'Gym,Fortschritt' && document.querySelector('#v-training').textContent.includes('Bankdrücken') === false && !!document.querySelector('#v-training [data-k]')), JSON.stringify(s));
 
@@ -57,9 +57,9 @@ lauf(async () => {
   await einstellungen(p); await schalter('gewicht'); await schalter('haushalt'); await schalter('routinen');
   e = await es(); s = await stand();
   /* Linse: Heute ist der erste von zwei Knöpfen → Platz 0 */
-  P.ok('drei weitere aus: Leiste zeigt Heute und Gym (--n 2), Start bietet nur diese, „Auf Heute zeigen“ leer', s.tabs === 'Heute Gym' && s.n === '2' && s.i === '0' && e.start === 'Heute* Gym' && e.ov === '' && e.ber === 'Heute:an Planer:aus Gesundheit:aus Finanzen:aus Gym:an Cardio:aus', JSON.stringify([s, e]));
+  P.ok('drei weitere aus: Leiste zeigt Heute und Gym (--n 2), Start bietet nur diese, „Auf Heute zeigen“ nur Training', s.tabs === 'Heute Gym' && s.n === '2' && s.i === '0' && e.start === 'Heute* Gym' && e.ov === 'Training' && e.ber === 'Heute:an Planer:aus Gesundheit:aus Finanzen:aus Gym:an Cardio:aus', JSON.stringify([s, e]));
   await zu(); h = await heuteStand();
-  P.ok('Heute: kein Plus, keine Notiz, keine Zeile (Gym steht seit v234 nicht auf Heute), kein Punkt', h.quick === '' && !h.notiz && h.ovs === '' && h.punkte === '', JSON.stringify(h));
+  P.ok('Heute: kein Plus, keine Notiz, nur die Kachel Training (seit 18.12.), kein Punkt', h.quick === '' && !h.notiz && h.ovs === 'Training' && h.punkte === '', JSON.stringify(h));
   await p.click('#v-heute [data-h="mode"][data-v="week"]');
   const woche = await text(p, '#v-heute .kv > span:first-child');
   P.ok('Woche auf Heute: nur die Zeile Gym', woche === 'Gym', woche);
@@ -113,7 +113,8 @@ lauf(async () => {
   const k = await oeffnen({ breite: 390, daten: Object.assign(daten(), { E: { weg: { routinen: 1, gewicht: 1, haushalt: 1 } } }) });
   const kap = await k.page.evaluate(() => { const r = document.querySelector('.tabs-in').getBoundingClientRect(), l = getComputedStyle(document.querySelector('.tabs-in'), '::before'), t = document.querySelector('.tab').getBoundingClientRect(); return { b: Math.round(r.width), links: Math.round(r.left), rechts: Math.round(innerWidth - r.right), linse: Math.round(parseFloat(l.width)), tab: Math.round(t.width) }; });
   /* Kapsel: 2 × 96 + 10 = 202 px, mittig: (390 − 202) / 2 = 94. Knopf und Linse: (202 − 10 − 2) / 2 = 95 px. */
-  P.ok('zwei Bereiche bei 390 px: Kapsel 202 px breit und mittig (94 px), Knopf und Linse 95 px', kap.b === 202 && kap.links === 94 && kap.rechts === 94 && kap.linse === 95 && kap.tab === 95, JSON.stringify(kap));
+  /* Seit 18.12. (seine Wahl 1) gibt es keine Linse mehr in der Leiste: der gewählte Bereich ist nur hell und fett */
+  P.ok('zwei Bereiche bei 390 px: Kapsel 202 px breit und mittig (94 px), Knopf 95 px, keine Linse', kap.b === 202 && kap.links === 94 && kap.rechts === 94 && !(kap.linse > 0) && kap.tab === 95, JSON.stringify(kap));
   await k.browser.close();
 
   // --- Nur Gym (v222, ?gym, in Bilanz. eingebettet): nur Gym ohne Leiste und ohne Cardio, keine Seite „Bereiche“, kein Plan beim ersten Start (historie: wie ein echtes Gerät; bis v302 gab es eingebaute Pläne, die hier nicht kamen) ---

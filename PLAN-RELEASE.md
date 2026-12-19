@@ -21,6 +21,7 @@ Track. ist Bereich für Bereich so gut, dass Fremde von ihrer bisherigen App wec
 
 ## Offen
 - [ ] Apple-Prüfung: Geht die Bauart durch (Web-Inhalt in einer Swift-Hülle, neue Fassungen von selbst von Pages)? Vor dem Einreichen klären.
+- [ ] Aussehen wie Apple (seine Frage 18.12. zur Lauf-Seite im Stil von Fitness): Vor dem Einreichen prüfen gegen App-Store-Richtlinie 5.2.5 (keine App, die einer Apple-App zum Verwechseln ähnlich sieht) und 4.1 (Nachahmung). Aufbau (Raster, Tabelle, Kurven, Karte) ist üblich und erlaubt; zum Verwechseln wären feste Fitness-Farben je Wert zusammen mit Läufer-Symbol, Wörtern und Reihenfolge wie dort. Für die öffentliche Fassung eigene Farben und Track.-Schrift (wie Variante C), keine Apple-Symbole oder Ringe, „Apple“ nie im Namen oder in der Werbung. Bei der Karte (MapKit-Bild) prüfen, ob Apple-Karten-Logo und Hinweis „Rechtliches“ dazu müssen.
 - [ ] Entwicklerkonto bei Apple (99 € im Jahr): sein Knopf, erst wenn alles steht.
 - [ ] Vorbilder für den Generator: wartet auf seine Beispiele.
 - [ ] Stillstand, „Nach Pause leichter“ und leichte Woche (aus v283): sein Wort war „später“; siehe Scheibe G0.

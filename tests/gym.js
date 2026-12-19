@@ -716,20 +716,20 @@ lauf(async () => {
   const o16 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: K16, W: { entries: { [heute]: 80 } } } }), ei = o16.page;
   const reihen16 = () => ei.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×')).join(' '));
   const sw = h => ei.evaluate(q => { const b = document.querySelector('#esheet ' + q); return b ? b.getAttribute('aria-checked') : 'fehlt'; }, h);
-  P.ok('Heute zeigt die Zeile Gewicht', (await text(ei, '#v-heute .ovs')).includes('Gewicht'), await text(ei, '#v-heute .ovs'));
+  P.ok('Heute zeigt die Zeile Gewicht', (await text(ei, '#v-heute .hk-c')).includes('Gewicht'), await text(ei, '#v-heute .hk-c'));
   /* Seit v149 wie iOS: erste Seite mit Zeilen je Thema, „Auf Heute zeigen“ auf „Heute“, Start auf „Bereiche“, das Training auf „Gym“ */
   await einstellungen(ei);
   const es16 = { titel: await einstZeilen(ei) };
   await einstSeite(ei, 'heute'); es16.ov = await ei.evaluate(() => [...document.querySelectorAll('#es-body [data-h="ov"]')].map(b => b.textContent + ':' + b.getAttribute('aria-checked')).join(' | '));
   await einstSeite(ei, 'ber'); es16.start = await ei.evaluate(() => [...document.querySelectorAll('#es-body [data-h="start"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
   await einstSeite(ei, 'gym'); es16.res = await ei.evaluate(() => !document.querySelector('#es-res').hidden);
-  P.ok('Einstellungen: Seiten Darstellung, Bereiche, Heute (Bereiche hinter ihrem Zahnrad); alle fünf Zeilen an, Start ist Heute, „Nach der Reserve fragen“ ist da',
-    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Gewicht:true | Finanzen:true | Laufen:true | Arbeit:true | Uni:true' && es16.start === 'Heute* Planer Gesundheit Finanzen Training' && es16.res, JSON.stringify(es16));
+  P.ok('Einstellungen: Seiten Darstellung, Bereiche, Heute (Bereiche hinter ihrem Zahnrad); alle vier Kacheln an (seit 18.12.), Start ist Heute, „Nach der Reserve fragen“ ist da',
+    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Erholung:true | Schlaf:true | Gewicht:true | Training:true' && es16.start === 'Heute* Planer Gesundheit Finanzen Training' && es16.res, JSON.stringify(es16));
   await einstSeite(ei, 'heute');
   await ei.click('#esheet [data-h="ov"][data-v="gewicht"]');
-  P.ok('Gewicht abgewählt: Schalter aus, gespeichert (E.aus.gewicht), die Zeile fehlt auf Heute', (await sw('[data-h="ov"][data-v="gewicht"]')) === 'false' && (await gespeichert(ei)).E.aus.gewicht === 1 && await ei.evaluate(() => !(document.querySelector('#v-heute .ovs') || { textContent: '' }).textContent.includes('Gewicht')));
+  P.ok('Gewicht abgewählt: Schalter aus, gespeichert (E.aus.gewicht), die Zeile fehlt auf Heute', (await sw('[data-h="ov"][data-v="gewicht"]')) === 'false' && (await gespeichert(ei)).E.aus.gewicht === 1 && await ei.evaluate(() => !(document.querySelector('#v-heute .hk-c') || { textContent: '' }).textContent.includes('Gewicht')));
   await ei.click('#esheet [data-h="ov"][data-v="gewicht"]');
-  P.ok('wieder angewählt: Die Zeile ist zurück, der Merker ist weg', (await text(ei, '#v-heute .ovs')).includes('Gewicht') && !(await gespeichert(ei)).E.aus.gewicht);
+  P.ok('wieder angewählt: Die Zeile ist zurück, der Merker ist weg', (await text(ei, '#v-heute .hk-c')).includes('Gewicht') && !(await gespeichert(ei)).E.aus.gewicht);
   await einstSeite(ei, 'gym'); await ei.click('#esheet [data-h="emp"]');
   P.ok('Empfehlung aus: „Nach der Reserve fragen“ verschwindet', (await ei.evaluate(() => { const l = document.querySelector('#es-res'); return l.hidden && l.getBoundingClientRect().height === 0; })));
   await ei.click('#esheet [data-h="emp"]');

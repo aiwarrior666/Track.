@@ -106,7 +106,7 @@ Nur über Variablen, je hell, dunkel und Nachtblau.
 - **Blatt** `dialog`: deckend `--sheet-fest`, Rundung 32, Umriss, 8 vom Rand schwebend. Karten darin 8 vom Rand (darum 24). Vollbild (laufendes Training, Kalender) ohne Rand.
 - **Menü** `.lx-pm`, `.pull-m`: Glas, Rundung 16, Zeilen 44 mit Rundung 10, löschend rot und zuletzt.
 - **Hinweis** `.toast`: Glas-Kapsel über der Leiste, Text 14, höchstens eine Aktion.
-- **Leiste unten** `.tabs-in`: Glas-Kapsel 58; der gewählte Bereich ist ein wandernder Ring.
+- **Leiste unten** `.tabs-in`: Glas-Kapsel 58 mit Ring außen, die Fläche durchsichtig (Grund zu 22 %); der gewählte Bereich trägt kein Glas, er ist nur hell und fett (seine Wahl 18.12.: „Glas außen, mehr Transparenz und dafür nicht innen Glas, also nicht doppelt“).
 
 Glas gibt es nur in drei Fällen: was **schwebt** (Leiste, Hinweis, Menü, Balken beim Anpassen), was **gewählt** ist (der Ring; die Fläche darunter ist eine gewöhnliche Stufe) und **runde Knöpfe am Rand**. Alles andere ist kein Glas.
 

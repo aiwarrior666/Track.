@@ -26,7 +26,7 @@ final class AppDelegat: NSObject, UIApplicationDelegate, UNUserNotificationCente
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive antwort: UNNotificationResponse, withCompletionHandler fertig: @escaping () -> Void) {
         let info = antwort.notification.request.content.userInfo
         if antwort.notification.request.content.categoryIdentifier == Mitteilungen.laufArt, let h = info["h"] as? String {
-            if antwort.actionIdentifier == "z2" || antwort.actionIdentifier == "is" {
+            if ["z2", "ll", "tp", "is"].contains(antwort.actionIdentifier) {   // ab 4.2 vier Arten in der Mitteilung (Wettkampf in der App)
                 Ablage.vormerken(["art": "laufArt", "h": h, "a": antwort.actionIdentifier])
                 NotificationCenter.default.post(name: Halter.eingangDa, object: nil)
             } else if antwort.actionIdentifier == UNNotificationDefaultActionIdentifier {

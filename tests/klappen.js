@@ -169,7 +169,7 @@ lauf(async () => {
   const zu = await stand('eintraege'); await tipp('eintraege');
   P.ok('Gewicht: nach dem Wechsel des Bereichs zu, beim Aufklappen ist der jüngste Monat wieder offen', !zu.auf && (await page.getAttribute(juengster, 'aria-expanded')) === 'true');
   /* Auch der Weg über die Übersicht auf Heute ist ein Wechsel des Bereichs: Einträge aufklappen, über Heute zurück ins Gewicht, dann ist die Zeile zu */
-  await tipp('eintraege'); await bereich(page, 'heute'); await page.click('#v-heute .ov[data-v="gewicht"]'); await kurz();
+  await tipp('eintraege'); await bereich(page, 'heute'); await page.click('#v-heute .hk-gewicht'); await kurz();
   P.ok('Gewicht: „Einträge“ ist nach dem Weg über die Übersicht auf Heute zu', (await stand('eintraege')).auf === false);
 
   // --- Teil 3: die verlegten Aktionen öffnen das richtige Blatt ---
@@ -319,7 +319,7 @@ lauf(async () => {
      1,333 / 1,218 = 1,094 → +9,4 %, besser, also grün. */
   await tipp('laeufe');
   const eff = await page.evaluate(() => {
-    const sm = document.querySelector('#v-training [data-t="edit"] .r small'), sp = sm.querySelector('span'), f = el => getComputedStyle(el).color, probe = document.createElement('i'); document.body.appendChild(probe);
+    const sm = document.querySelector('#v-training [data-t="lauf"] .r small'), sp = sm.querySelector('span'), f = el => getComputedStyle(el).color, probe = document.createElement('i'); document.body.appendChild(probe);
     probe.style.color = 'var(--good)'; const gut = f(probe); probe.style.color = 'var(--muted)'; const neben = f(probe); document.body.removeChild(probe);
     return { text: sm.textContent, teil: sp ? sp.textContent : '', fTeil: sp ? f(sp) : '', fRest: f(sm), gut, neben };
   });
@@ -435,69 +435,28 @@ lauf(async () => {
   P.ok('Gewicht: Zeile „Seit … 0,0 kg“ ohne Vorzeichen', zeilen.some(z => /^Seit .* 0,0 kg$/.test(z)) && !zeilen.some(z => /[−+]0,0/.test(z)), JSON.stringify(zeilen));
   P.ok('Gewicht: das Ziel steht einmal, als Zeile „Ziel 83,0 kg · noch 3,0 kg“ (bei 0 % keine Prozentzahl)', zeilen.filter(z => z.includes('Ziel')).length === 1 && zeilen.some(z => z === 'Ziel 83,0 kg noch 3,0 kg') && !(await text(gwi.page, '#v-gewicht')).includes('0 %'), JSON.stringify(zeilen));
   P.ok('Gewicht: Zielzeile ohne Symbol und ohne Balken', await gwi.page.evaluate(() => { const r = document.querySelector('#v-gewicht .a-liste [data-w="goal"]'); return !!r && !r.querySelector('.glyph') && !r.querySelector('.fill'); }));
-  // Heute: Nur Gewicht ist eingetragen → eine Zeile in der Übersicht, keine für Finanzen und Training, kein „Tippe, um …“
+  // Heute (18.12., PLAN-GESUNDHEIT.md): Kacheln Erholung, Schlaf, Gewicht, Training, nur mit Inhalt. Nur Gewicht eingetragen → nur die Kachel Gewicht, kein „Tippe, um …“
   await bereich(gwi.page, 'heute');
-  const ov = await gwi.page.$$eval('#v-heute .ov', l => l.map(b => b.dataset.v).join());
-  P.ok('Heute: Übersicht zeigt nur Bereiche mit Inhalt (hier Gewicht)', ov === 'gewicht' && !(await text(gwi.page, '#v-heute')).includes('Tippe, um'), ov + ' · ' + await text(gwi.page, '#v-heute .ovs'));
+  const ov = await gwi.page.$$eval('#v-heute .hk', l => l.map(b => [...b.classList].find(c => c !== 'hk' && c.startsWith('hk-')).slice(3)).join());
+  P.ok('Heute: Übersicht zeigt nur Kacheln mit Inhalt (hier Gewicht)', ov === 'gewicht' && !(await text(gwi.page, '#v-heute')).includes('Tippe, um'), ov);
   fehler.push(...gwi.fehler); await gwi.browser.close();
   const le = await oeffnen(); await bereich(le.page, 'heute');
   P.ok('Heute, leere App: der Empfang wie in den anderen Bereichen (v167; auf einem neuen Gerät seit P9 der Gruß „Willkommen“)', (await text(le.page, '#v-heute .empty h2')) === 'Willkommen');
-  P.ok('Heute, leere App: keine Übersicht und keine leere Fläche dafür', !(await le.page.$('#v-heute .ovs')) && !(await le.page.$('#v-heute .ov')) && !(await text(le.page, '#v-heute')).includes('Tippe, um'), await text(le.page, '#v-heute'));
+  P.ok('Heute, leere App: keine Kacheln und keine leere Fläche dafür', !(await le.page.$('#v-heute .hk')) && !(await text(le.page, '#v-heute')).includes('Tippe, um'), await text(le.page, '#v-heute'));
   fehler.push(...le.fehler); await le.browser.close();
 
-  // --- v80: Punkt fürs Wiegen in der Wochenleiste auf Heute, Zeilen für Arbeit und Uni, Überblenden, Satz-Vergleich im Gym ---
-  // Feste Uhr (Sonntag, 15.11.2026, 12 Uhr), damit „dieser Monat“ und die Woche feststehen. Gewogen am 14. und 15., Lauf am 15.
-  // Arbeit im November: 14.11. 14:00–20:30 mit 30 min Pause = 6 Std × 14,50 € = 87,00 €; 10.11. 10:00–16:00 = 6 Std × 14,50 € = 87,00 € → 174,00 €, 12 Std an 2 Tagen.
-  // Uni: 4 + 2,5 + 3 = 9,5 Punkte bei 3 Terminen → „3 von 18 Terminen“.
-  // Gym, letztes Mal (12.11.): Bankdrücken 70 × 8 und 60 × 7.
+  // Feste Uhr (Sonntag, 15.11.2026, 12 Uhr): gewogen am 14. und 15., Lauf am 15. (5 km), Gym am 12.11. (Woche ab 9.11.); Arbeit und Uni stehen nicht mehr auf Heute
   const hd = { S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: { '2026-11-14': 80, '2026-11-15': 80.2 } }, T: { runs: { a: { d: '2026-11-15', m: 5000, s: 1500, hr: 150 } } },
-    N: { folders: {}, tasks: {}, notes: {}, work: { rate: 1450, e: { a1: { d: '2026-11-14', a: 840, b: 1230, p: 30, r: 1450 }, a2: { d: '2026-11-10', a: 600, b: 960, p: 0, r: 1450 } } },
-      uni: { e: { u1: { d: '2026-11-12', f: 'kons', p: 400, n: '' }, u2: { d: '2026-11-05', f: 'kons', p: 250, n: '' }, u3: { d: '2026-11-03', f: 'paro', p: 300, n: '' } } } },
+    N: { folders: {}, tasks: {}, notes: {}, work: { rate: 1450, e: { a1: { d: '2026-11-14', a: 840, b: 1230, p: 30, r: 1450 } } }, uni: { e: { u1: { d: '2026-11-12', f: 'kons', p: 400, n: '' } } } },
     K: { ex: { e1: { n: 'Bankdrücken' } }, log: { '2026-11-12': { e1: [[70, 8], [60, 7]] } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }] } }, meta: {}, live: null } };
   const h8 = await oeffnen({ daten: hd, uhr: new Date(2026, 10, 15, 12) }), q8 = h8.page, w8 = () => q8.waitForTimeout(200);
   await bereich(q8, 'heute');
-  const punkte = await q8.evaluate(() => [...document.querySelectorAll('#v-heute .wk .wd')].map(b => [...b.querySelectorAll('u')].map(u => u.className).join('')).join('|'));
-  P.ok('Heute, Wochenleiste: keine Punkte für Gym, Wiegen und Laufen (seit v135 nur Termine aus Apples Kalender)', punkte === '||||||', punkte);
-  const ov8 = await q8.$$eval('#v-heute .ov', l => l.map(b => b.innerText.replace(/\s+/g, ' ').trim()));
-  P.ok('Heute, Übersicht: Gewicht, Training, Arbeit (174,00 €, 12 Std an 2 Tagen im November), Uni (9,5 Punkte, 3 von 18 Terminen)', ov8.length === 4 && ov8[2] === 'Arbeit 174,00 € 12 Std an 2 Tagen im November' && ov8[3] === 'Uni 9,5 Punkte 3 von 18 Terminen', JSON.stringify(ov8));
-  const g8 = await q8.evaluate(() => [...document.querySelectorAll('#v-heute .ov')].map(b => (b.querySelector('.ov-g .g-trend') ? 'linie' : '') + (b.querySelector('.ov-w') ? b.querySelectorAll('.ov-w i').length + 'tage' + b.querySelectorAll('.ov-w i.heute').length : '')).join(' '));
-  /* Seit v234 Laufen und Arbeit als Linie der Monatssumme (ohne Vormonat ohne gepunktete Linie), Uni weiter die Woche */
-  P.ok('Heute, Kacheln: Gewicht, Laufen und Arbeit mit Linie, Uni mit den sieben Tagen der Woche', g8 === 'linie linie linie 7tage1', g8);
-  P.ok('Heute, Laufen: nur Läufe, kein Gym', ov8[1] === 'Laufen 5,0 km 1 Lauf im November', ov8[1]);
-  /* Heute füllt den Bildschirm ohne Scrollen (v171): Die Karten teilen sich den Platz bis zum Ende der Seite. Mit den vier Karten hier: bei 900 px Höhe die hohe Form (ab 124 px je Karte, seit v178), bei 700 px zwei Reihen (87 px), bei 560 px eine Reihe (unter 56 px, seit v180; bis v179 schon unter 72);
-     in jeder Höhe ist nichts zu scrollen, und die letzte Karte endet genau am Ende der Seite (höchstens 8 px Rest durch das Abrunden je Karte). */
-  /* wie hd, aber heute (15.11.) noch nicht gewogen: Die Unterzeile der Gewichts-Karte trägt dann den Hinweis dazu */
-  const hdOffen = JSON.parse(JSON.stringify(hd)); hdOffen.W.entries = { '2026-10-31': 80.4, '2026-11-07': 80.2, '2026-11-14': 80 };
-  const fuell = async (hoehe, rand) => { const o = await oeffnen({ daten: rand ? hdOffen : hd, uhr: new Date(2026, 10, 15, 12), hoehe }); await bereich(o.page, 'heute'); await o.page.waitForTimeout(200);
-    if (rand) { await o.page.evaluate(() => { const t = document.querySelector('.top'); t.style.paddingTop = parseFloat(getComputedStyle(t).paddingTop) + 47 + 'px'; document.documentElement.style.setProperty('--unten', '20px'); }); await o.page.waitForTimeout(100); }
-    const r = await o.page.evaluate(() => { const v = document.querySelector('#v-heute'), sc = document.querySelector('#scroll'), app = sc.querySelector('.app');
-      return { form: v.classList.contains('hoch') ? 'hoch' : v.classList.contains('dicht') ? 'dicht' : 'zwei', scroll: sc.scrollHeight - sc.clientHeight,
-        raus: [...v.querySelectorAll('.ov')].filter(k => [...k.querySelectorAll('.k,.v,.s')].some(t => t.getBoundingClientRect().right > k.getBoundingClientRect().right + .5)).length,
-        gew: (v.querySelector('.ov-gewicht .s') || {}).textContent || '',
-        kurz: [...v.querySelectorAll('.ov .s')].filter(t => t.scrollWidth > t.clientWidth).map(t => t.textContent).join(),
-        rest: Math.round(app.getBoundingClientRect().bottom - parseFloat(getComputedStyle(app).paddingBottom) - v.querySelector('.ovs').getBoundingClientRect().bottom) }; }); await o.browser.close(); return r; };
-  /* Von v236 bis v260 stand darüber immer die Karte der Pflichten (Höhen damals je 160 px größer); seit v261 nur mit Wochenplan, den es hier nicht gibt: wieder die Höhen bis v235 */
-  const f1 = await fuell(900), f2 = await fuell(700), f3 = await fuell(560);
-  P.ok('Heute (v171): Karten füllen den Platz in drei Formen (hoch, zwei Reihen, eine Reihe), nichts zu scrollen, nichts ragt aus einer Karte', f1.form === 'hoch' && f2.form === 'zwei' && f3.form === 'dicht' && [f1, f2, f3].every(f => f.scroll === 0 && !f.raus && f.rest >= 0 && f.rest <= 8), JSON.stringify([f1, f2, f3]));
-  /* v196, sein Video vom 3.12.: In der iPhone-App stehen die Ränder für Notch und Home-Balken erst nach dem ersten Messen fest (47 px oben, 12 px unten); die Karten waren dann 59 px zu hoch, bis etwas neu zeichnete.
-     Nachgestellt: Kopfzeile und Leiste wachsen nach dem Zeichnen um diese Ränder. Die Karten teilen sich den Platz von selbst neu auf. */
-  const f4 = await fuell(844, true);
-  P.ok('Heute (v196): kommen die Ränder des iPhones erst nach dem Zeichnen, passen sich die Karten von selbst an (nichts zu scrollen)', f4.scroll === 0 && f4.rest >= 0 && f4.rest <= 8, JSON.stringify(f4));
-  /* v197, sein Wort am 3.12. („besteht immer noch“): Mit echten Rändern (env(safe-area-inset-…), über den Test-Browser gestellt) und in der iPhone-App: Ein Start mit Rändern merkt sie;
-     beim nächsten Start liefert iOS sie erst nach dem Laden (erst 0, dann 47 und 34 px). Kartenhöhe, Kopfzeile und Lage der Karten ändern sich dabei nicht mehr. Bis v196: Karten schrumpften, Seite rutschte 47 px. */
-  { const o = await oeffnen({ daten: hdOffen, uhr: new Date(2026, 10, 15, 12), hoehe: 844, skript: () => { window.webkit = { messageHandlers: { track: { postMessage() {} } } }; } });
-    const cdp = await o.ctx.newCDPSession(o.page), rand = (top, bottom) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } });
-    const mass = () => o.page.evaluate(() => { const v = document.querySelector('#v-heute'); return [v.style.getPropertyValue('--oh'), Math.round(document.querySelector('.top').getBoundingClientRect().height), Math.round(v.querySelector('.ovs').getBoundingClientRect().top), localStorage.getItem('takt.rand')].join(' '); });
-    await rand(47, 34); await o.page.reload(); await o.page.waitForTimeout(300);
-    await rand(0, 0); await o.page.reload(); await o.page.waitForTimeout(300);
-    const vor = await mass(); await rand(47, 34); await o.page.waitForTimeout(200); const nach = await mass(); await o.browser.close();
-    P.ok('Heute (v197): kommen die echten Ränder des iPhones erst nach dem Laden, steht schon alles richtig (gemerkt vom letzten Start), nichts springt', vor === nach && vor.endsWith(' 47,34'), vor + ' → ' + nach); }
-  P.ok('Heute (v196): bei 390 px ist keine Unterzeile einer Karte abgeschnitten („heute offen“ statt „heute noch nicht gewogen“)', !f4.kurz && f4.gew.endsWith('· heute offen'), f4.gew + ' / ' + f4.kurz);
-  await q8.click('#v-heute .ov[data-teil="uni"]'); const neu8 = await q8.evaluate(() => document.querySelector('#v-routinen').classList.contains('neu')); await w8();
-  P.ok('Tipp auf „Uni“ öffnet den Planer im Teil Uni; oben steht „Planer.“', (await q8.isVisible('#v-routinen')) && (await text(q8, '#r-subs [aria-pressed="true"]')) === 'Uni' && (await text(q8, '.mark')) === 'Planer.' && (await text(q8, '#n-main .hero')).includes('3 von 18 Terminen'));
-  P.ok('nach dem Wechsel trägt die neue Ansicht die Klasse zum Einblenden (neu, 0,7 s lang: ihre Teile steigen nacheinander auf)', neu8);
-  await bereich(q8, 'heute'); await q8.click('#v-heute .ov[data-teil="work"]'); await w8();
-  P.ok('Tipp auf „Arbeit“ öffnet den Planer im Teil Arbeit', (await text(q8, '#r-subs [aria-pressed="true"]')) === 'Arbeit' && (await text(q8, '#n-main .hero')).includes('174,00'));
+  P.ok('Heute: keine Wochenleiste mehr (sein Wort 18.12.), Kalender über das Zeichen oben', !(await q8.$('#v-heute .wk')) && await q8.isVisible('#kalknopf'));
+  const ov8 = await q8.$$eval('#v-heute .hk', l => l.map(b => b.innerText.replace(/\s+/g, ' ').trim()));
+  P.ok('Heute, Kacheln: Gewicht und Training (2 Einheiten: 1 × Gym, 5,0 km); keine Arbeit, keine Uni, keine Finanzen', ov8.length === 2 && ov8[0].startsWith('Gewicht 80,1kg') && ov8[1] === 'Training 2Einheiten 1 × Gym · 5,0 km', JSON.stringify(ov8));
+  { const pk = await q8.$$eval('#v-heute .hk-woche i', l => l.map(i => i.className.trim() || '-').join(' ')); P.ok('Heute, Training: je Wochentag ein Punkt, Donnerstag (12.11.) und Sonntag trainiert, Sonntag ist heute', pk === '- - - an - - an heute', pk); }
+  await q8.click('#v-heute .hk-training'); await w8();
+  P.ok('Tipp auf „Training“ öffnet Training', await q8.isVisible('#v-training'));
   // Gym: Satz 1 mit 72,5 × 8 (letztes Mal 70 × 8) → „+2,5“ am Gewicht. Satz 2 mit 60 × 9 (letztes Mal 60 × 7) → „+2“ an den Wiederholungen. Satz 3 gab es letztes Mal nicht → nichts.
   await bereich(q8, 'training'); await q8.click('#v-training .subtabs [data-v="kraft"]'); await w8(); await q8.click('#v-training [data-k="start"]'); await q8.waitForTimeout(300);
   const satz = async (kg, wdh) => { await zahlWahl(q8, '#l-w', kg); await zahlWahl(q8, '#l-r', wdh); await q8.click('#l-items .chk'); await w8(); };

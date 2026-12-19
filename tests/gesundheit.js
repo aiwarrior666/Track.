@@ -18,7 +18,10 @@ function naechte() {
 }
 const daten = kp => ({ S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: { '2026-12-08': 80.4, '2026-12-09': 80.1 } }, T: { runs: {}, hk: {}, vo: {}, kp } });
 const legende = page => page.$$eval('#v-gewicht .ph-l > div', l => l.map(d => d.innerText.replace(/\s+/g, ' ').trim()));
-const kacheln = page => page.evaluate(() => [...document.querySelectorAll('#v-gewicht .nw')].map(b => b.dataset.v + ':' + (b.classList.contains('aus') ? 'aus' : b.classList.contains('gut') ? 'gut' : b.classList.contains('kal') ? 'kal' : 'ok')).join(' '));
+/* Seit 18.12. (PLAN-GESUNDHEIT.md): Kacheln der Nacht stehen bei „Erholung“, Dauer, Phasen und Schlaf-Werte bei „Schlaf“; die Hilfen wechseln vorher dorthin */
+const seite = async (page, v) => { const b = await page.$('#v-gewicht [data-g="sub"][data-v="' + v + '"]'); if (b && (await b.getAttribute('aria-pressed')) !== 'true') { await b.click(); await page.waitForTimeout(80); } };
+const nwKlick = async (page, v) => { await seite(page, 'erholung'); await page.click('#v-gewicht .nw[data-v="' + v + '"]'); };
+const kacheln = async page => { await seite(page, 'erholung'); return page.evaluate(() => [...document.querySelectorAll('#v-gewicht .nw')].map(b => b.dataset.v + ':' + (b.classList.contains('aus') ? 'aus' : b.classList.contains('gut') ? 'gut' : b.classList.contains('kal') ? 'kal' : 'ok')).join(' ')) };
 
 lauf(async () => {
   const p = pruefer('Gesundheit'), gleich = (l, ist, soll) => p.ok(l, JSON.stringify(ist) === JSON.stringify(soll), 'ist:  ' + JSON.stringify(ist) + '\n            soll: ' + JSON.stringify(soll));
@@ -38,23 +41,37 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: daten(naechte()) });
     await bereich(page, 'gewicht');
-    gleich('Umschalter Alter | Schlaf | Gewicht, Schlaf gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Alter', 'Schlaf*', 'Gewicht']);
+    /* Seit 18.12. (PLAN-GESUNDHEIT.md): Erholung und Schlaf als eigene Seiten; vorne die Erholung mit den Kacheln der Nacht, der Schlaf mit Dauer, Phasen und den Schlaf-Werten */
+    gleich('Umschalter Alter | Erholung | Schlaf | Gewicht, Erholung gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Alter', 'Erholung*', 'Schlaf', 'Gewicht']);
     gleich('Titel der Nacht', await text(page, '#v-gewicht .mnav b'), 'Letzte Nacht');
-    gleich('Oben groß die geschlafene Zeit (REM + Kern + Tief = 410 min, nicht sl), darunter Spanne und wach', [await text(page, '#v-gewicht .n-hero .date'), await text(page, '#v-gewicht .n-hero .num'), await text(page, '#v-gewicht .n-hero .sub')], ['Geschlafen', '6:50', '23:30 – 07:00 · 20 min wach']);
-    gleich('Kacheln: HRV tief rot, SpO2 im Bereich, Puls hoch rot, Temperatur rot, Atemfrequenz tief grün', await kacheln(page), 'nv:aus no:ok nq:aus nt:aus nr:gut');
-    gleich('Werte: Schnitt der Nacht, Temperatur als Abweichung', await page.$$eval('#v-gewicht .nw b', l => l.map(b => b.textContent)), ['38ms', '96,2%', '60/min', '+0,7°C', '12,0/min']);
-    gleich('Seite B (v245): Phasen vor den Werten, „wie sonst“ steht nicht da, kein Hinweistext', await page.evaluate(() => { const v = document.querySelector('#v-gewicht'), ph = v.querySelector('.ph-card'), n = v.querySelector('.nws'); return [!!(ph.compareDocumentPosition(n) & 4), v.innerText.includes('wie sonst'), !!v.querySelector('.note')]; }), [true, false, false]);
-    gleich('Wortlaut unten in der Kachel', await text(page, '#v-gewicht .nw[data-v="nv"] .nw-s'), 'tiefer als sonst');
-    p.ok('vor ist zu, zurück offen', await page.evaluate(() => document.querySelector('#v-gewicht [data-g="next"]').disabled && !document.querySelector('#v-gewicht [data-g="prev"]').disabled));
+    await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(80);
+    gleich('Schlaf: oben groß die geschlafene Zeit (REM + Kern + Tief = 410 min, nicht sl), darunter Spanne und wach', [await text(page, '#v-gewicht .n-hero .date'), await text(page, '#v-gewicht .n-hero .num'), await text(page, '#v-gewicht .n-hero .sub')], ['Geschlafen', '6:50', '23:30 – 07:00 · 20 min wach']);
+    gleich('Schlaf: Werte als Zeilen (Schlaf, Eingeschlafen, Aufgewacht …), Tipp öffnet „Schlaf im Einzelnen“', await page.$$eval('#v-gewicht .gw .gw-n', l => l.slice(0, 3).map(b => b.textContent)), ['Schlaf', 'Eingeschlafen', 'Aufgewacht']);
     gleich('Schlafphasen ohne App: nur die Anteile aus den gespeicherten Minuten (Reihenfolge wie die Reihen: Wach, REM, Kern, Tief)', [await legende(page), !!(await page.$('#v-gewicht .ph-svg')), await page.$$eval('#v-gewicht .ph-bar i', l => l.length)],
       [['Wach 5 % 20min', 'REM 22 % 1h 35min', 'Kern 53 % 3h 50min', 'Tief 20 % 1h 25min'], false, 4]);
+    await page.click('#v-gewicht [data-g="sub"][data-v="erholung"]'); await page.waitForTimeout(80);
+    gleich('Kacheln: HRV tief rot, SpO2 im Bereich, Puls hoch rot, Temperatur rot, Atemfrequenz tief grün', await kacheln(page), 'nv:aus no:ok nq:aus nt:aus nr:gut');
+    gleich('Werte: Schnitt der Nacht, Temperatur als Abweichung', await page.$$eval('#v-gewicht .nw b', l => l.map(b => b.textContent)), ['38ms', '96,2%', '60/min', '+0,7°C', '12,0/min']);
+    gleich('Erholung: kein Hinweistext, „wie sonst“ steht nicht da, keine Phasen (die stehen beim Schlaf)', await page.evaluate(() => { const v = document.querySelector('#v-gewicht'); return [v.innerText.includes('wie sonst'), !!v.querySelector('.ph-card')]; }), [false, false]);
+    gleich('Wortlaut unten in der Kachel', await text(page, '#v-gewicht .nw[data-v="nv"] .nw-s'), 'tiefer als sonst');
+    /* Prüfer 19.12., Fund 1: die Kachel Schlaf auf Heute zeigt dieselbe Dauer wie die Seite (REM + Kern + Tief = 6:50, nicht sl 430 = 7:10) */
+    await bereich(page, 'heute'); gleich('Heute: Kachel Schlaf wie die große Zahl beim Schlaf', await text(page, '#v-heute .hk-schlaf .hk-v'), '6:50h'); await bereich(page, 'gewicht');
+    /* Fund 3: die Anordnung der Seite Schlaf bleibt gespeichert (E.lay.schlaf) */
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.E = Object.assign({}, o.E, { lay: { schlaf: { o: [], h: ['div-ph-card'] } } }); localStorage.setItem('takt.v1', JSON.stringify(o)); });
+    await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');
+    gleich('E.lay.schlaf übersteht das Neuladen', JSON.stringify((await gespeichert(page)).E.lay), JSON.stringify({ schlaf: { o: [], h: ['div-ph-card'] } }));
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); delete o.E.lay; localStorage.setItem('takt.v1', JSON.stringify(o)); }); await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');
+    p.ok('vor ist zu, zurück offen', await page.evaluate(() => document.querySelector('#v-gewicht [data-g="next"]').disabled && !document.querySelector('#v-gewicht [data-g="prev"]').disabled));
     await page.click('#v-gewicht [data-g="prev"]'); await page.waitForTimeout(80);
-    gleich('zurück: die Nacht davor, alles im Bereich, ohne Phasen keine Karte', [await text(page, '#v-gewicht .mnav b'), await kacheln(page), !!(await page.$('#v-gewicht .ph-card'))], ['Nacht zum Di., 8. Dez.', 'nv:ok no:ok nq:ok nt:ok nr:ok', false]);
+    gleich('zurück: die Nacht davor, alles im Bereich', [await text(page, '#v-gewicht .mnav b'), await kacheln(page)], ['Nacht zum Di., 8. Dez.', 'nv:ok no:ok nq:ok nt:ok nr:ok']);
+    await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(80);
+    p.ok('… beim Schlaf dieselbe Nacht, ohne Phasen keine Karte', (await text(page, '#v-gewicht .mnav b')) === 'Nacht zum Di., 8. Dez.' && !(await page.$('#v-gewicht .ph-card')));
+    await page.click('#v-gewicht [data-g="sub"][data-v="erholung"]'); await page.waitForTimeout(80);
     for (let i = 0; i < 40; i++) { const zu = await page.evaluate(() => document.querySelector('#v-gewicht [data-g="prev"]').disabled); if (zu) break; await page.click('#v-gewicht [data-g="prev"]'); }
     gleich('erste Nacht: noch kein Bereich (ab 7 Nächten)', [await kacheln(page), await text(page, '#v-gewicht .nw[data-v="nv"] .nw-s')], ['nv:kal no:kal nq:kal nt:kal nr:kal', 'Bereich in 7 Nächten']);
     gleich('erste Nacht: zurück ist zu, die Nacht nur mit Tageswerten zählt nicht', await text(page, '#v-gewicht .mnav b'), 'Nacht zum Mi., 4. Nov.');
     for (let i = 0; i < 40; i++) { const zu = await page.evaluate(() => document.querySelector('#v-gewicht [data-g="next"]').disabled); if (zu) break; await page.click('#v-gewicht [data-g="next"]'); }
-    await page.click('#v-gewicht .nw[data-v="nv"]'); await page.waitForTimeout(120);
+    await nwKlick(page, 'nv'); await page.waitForTimeout(120);
     p.ok('Tipp auf HRV öffnet das Blatt', await page.evaluate(() => document.querySelector('#ngsheet').open) && (await text(page, '#ng-title')) === 'HRV');
     p.ok('ohne App: Hinweis statt Kurve, dazu Schnitt der 30 Nächte', (await text(page, '#ng-body')).includes('kommt aus Health') && (await text(page, '#ng-body')).includes('Ø 30 Nächte'));
     gleich('Verlauf der letzten 30 Nächte: Linie, die letzte hervorgehoben und rot', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); return [!!s.querySelector('.g-trend'), s.querySelectorAll('.nk-bd').length === 2, s.querySelectorAll('.nk-a').length, !!s.querySelector('.nk-p')]; }), [true, true, 1, true]);
@@ -70,8 +87,8 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: daten({}) });
     await bereich(page, 'gewicht');
-    gleich('mit App auch ohne Nächte: Umschalter, Gewicht gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Alter', 'Schlaf', 'Gewicht*']);
-    await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(80);
+    gleich('mit App auch ohne Nächte: Umschalter, Gewicht gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Alter', 'Erholung', 'Schlaf', 'Gewicht*']);
+    await page.click('#v-gewicht [data-g="sub"][data-v="erholung"]'); await page.waitForTimeout(80);
     p.ok('Nacht ohne Daten: Hinweis', (await text(page, '#v-gewicht')).includes('Noch keine Nacht'));
     const kp = naechte(), liste = Object.keys(kp).map(d => Object.assign({ d }, kp[d]));
     liste.push({ d: '2026-10-01', na: 5, nb: 9, nv: 900, no: 120, nh: 10, nr: 2, nt: 99 });   // alles Unsinn: nichts davon kommt an
@@ -84,7 +101,7 @@ lauf(async () => {
     p.ok('v298: Ein Ruhewert aus der iPhone-App wird nicht übernommen (ihn rechnet nur Track.)', Object.keys(g).every(d => !('nq' in g[d])));
     gleich('Ansicht zeichnet sich neu; Ruhepuls erst, wenn die Messungen der Nacht da sind', await kacheln(page), 'nv:aus no:ok nt:aus nr:gut');
     await page.evaluate(() => { window.__post = []; });
-    await page.click('#v-gewicht .nw[data-v="nv"]'); await page.waitForTimeout(120);
+    await nwKlick(page, 'nv'); await page.waitForTimeout(120);
     gleich('Tipp auf eine Kachel fragt nicht noch einmal', await page.evaluate(() => window.__post.filter(o => o.art === 'nacht').length), 0);
     p.ok('lädt', (await text(page, '#ng-body')).includes('Kurve wird geladen'));
     const t0 = kp[TK].na, hr = []; for (let i = 0; i < 60; i++) hr.push([t0 + i * 450000, 58 + (i % 5) * 0.5]);
@@ -97,7 +114,7 @@ lauf(async () => {
     /* v298: 60 Messungen, die sechste von unten ist 58 (12-mal 58, dann 58,5 …): Ruhepuls 58, nicht der Schnitt der Nacht (60) */
     gleich('v298: mit den Messungen kommt der Ruhepuls (58), gespeichert neben dem Schnitt (60)', [await text(page, '#v-gewicht .nw[data-v="nq"] b'), (z => [z.nq, z.nh])((await gespeichert(page)).T.kp[TK])], ['58/min', [58, 60]]);
     await page.click('#ng-close'); await page.waitForTimeout(400);
-    await page.click('#v-gewicht .nw[data-v="nq"]'); await page.waitForTimeout(300);
+    await nwKlick(page, 'nq'); await page.waitForTimeout(300);
     gleich('Kurve der Nacht: Linie, ein roter Punkt (der Ausreißer um 05:45; der höchste trägt den Ring, nicht beides), zwei Ringe (Tiefster, Höchster), Beginn und Ende als Uhrzeit', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); const t = [...s.querySelectorAll('text')].filter(x => x.getAttribute('y') === '162').map(x => x.textContent); return [!!s.querySelector('.g-trend'), s.querySelectorAll('.nk-a').length, s.querySelectorAll('.nk-p').length, t[0], t[t.length - 1]]; }), [true, 1, 2, '23:30', '07:00']);
     gleich('Nacht: Kurve und Raster enden knapp vor dem Rand, nur die Füllung reicht ganz bis zur Kante', await page.evaluate(() => {
       const s = document.querySelector('#ng-body .nk'), l = s.querySelector('.g-trend'), a = s.querySelector('.g-area');
@@ -120,24 +137,26 @@ lauf(async () => {
     /* v291: beim Puls steht der Tiefste mit Uhrzeit in jeder Nacht (bis v290 „Min“, solange nirgends drei Messungen in 5 Minuten lagen) */
     gleich('Zahlen (v298, seine Wahl B): Ruhe und Ø Nacht, darunter Tiefster und Höchster mit Uhrzeit', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['58/min Ruhe', '60/min Ø Nacht', '58/min Tiefster · 23:30', '95/min Höchster · 03:15']);
     await page.click('#ng-close'); await page.waitForTimeout(400);
+    await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(100);   // Phasen stehen seit 18.12. beim Schlaf
     p.ok('Schlafphasen ohne Schein (v244)', await page.evaluate(() => !document.querySelector('#v-gewicht .ph-svg [filter]') && getComputedStyle(document.querySelector('#v-gewicht .ph-bar i')).boxShadow === 'none'));
     gleich('Schlafphasen mit App: Verlauf in vier Reihen (Kern 2, Tief 1, Wach 1, REM 1 Balken), Striche an den Wechseln, Anteile aus den Stücken',
       [await page.evaluate(() => [0, 1, 2, 3].map(p => document.querySelectorAll('#v-gewicht .ph-g' + p + ' rect').length).join(' ')), await page.$$eval('#v-gewicht .ph-v', l => l.length), await legende(page),
         await page.$$eval('#v-gewicht .ph-svg text', l => l.map(t => t.textContent).join(' '))],
       ['1 1 2 1', 4, ['Wach 2 % 10min', 'REM 13 % 1h 00min', 'Kern 71 % 5h 20min', 'Tief 13 % 1h 00min'], 'Wach REM Kern Tief 23:30 02:00 04:00 07:00']);
     await page.evaluate(() => { window.__post = []; });
-    await page.click('#v-gewicht .nw[data-v="nq"]'); await page.waitForTimeout(80);
+    await nwKlick(page, 'nq'); await page.waitForTimeout(80);
     gleich('zweites Öffnen: keine neue Nachricht', await page.evaluate(() => window.__post.filter(o => o.art === 'nacht').length), 0);
     await page.click('#ng-close'); await page.waitForTimeout(400);
-    await page.click('#v-gewicht .nw[data-v="nt"]'); await page.waitForTimeout(80);
+    await nwKlick(page, 'nt'); await page.waitForTimeout(80);
     gleich('Temperatur: keine Kurve, keine Nachricht, Abweichung zum Schnitt', [await page.evaluate(() => window.__post.filter(o => o.art === 'nacht').length), (await text(page, '#ng-body')).includes('zum Schnitt')], [0, true]);
     await page.click('#ng-close'); await page.waitForTimeout(400);
     /* v257: Ablesen in den Phasen wie bei Apple (Phase in ihrer Farbe, Zeit daneben), ohne das Blatt zu öffnen; Tipp auf den Schlaf öffnet „Schlaf“, dahinter „Letzte 30 Tage“ */
+    await seite(page, 'nacht');
     { const bb = await (await page.$('#v-gewicht svg.ph-svg')).boundingBox();
       await page.mouse.click(bb.x + (40 + 120 / 450 * 308) / 360 * bb.width, bb.y + bb.height / 2); await page.waitForTimeout(80);
       gleich('Ablesen in den Phasen: Tief 01:00–02:00, das Stück hervorgehoben, kein Blatt', await page.evaluate(() => { const s = document.querySelector('#v-gewicht svg.ph-svg');
         return [[...s.querySelectorAll('.g-scrub text tspan')].map(x => x.textContent).join('|'), s.classList.contains('wahl') && !!s.querySelector('.ph-g3 rect.sel'), document.querySelector('#slsheet').open]; }), ['Tief|1 h|01:00–02:00', true, false]); }
-    await page.click('#v-gewicht .n-hero'); await page.waitForTimeout(400);
+    await seite(page, 'nacht'); await page.click('#v-gewicht .n-hero'); await page.waitForTimeout(400);
     const slH = () => page.evaluate(() => [document.querySelector('#sl-title').textContent].concat([...document.querySelectorAll('#sl-body h2')].map(h => h.firstChild.textContent)));
     gleich('Blatt Schlaf: Phasen, Vergleich mit vier Reihen, Zeiten und Qualität (v258)', [await slH(), await page.$$eval('#sl-body .sl-v', l => l.length), await page.$$eval('#sl-body .slz b', l => l.slice(0, 2).map(b => b.textContent))],
       [['Schlaf', 'Schlafphasen', 'Phasen im Vergleich', 'Zeiten', 'Qualität'], 4, ['23:30', '07:00']]);
@@ -168,7 +187,7 @@ lauf(async () => {
     for (let i = 0; i < 5760; i++) hr.push([t0 + i * 5000, 55 + Math.sin(i / 300) * 3 + (i % 7 === 0 ? 12 : 0)]);   // regelmäßige Zacken einzelner Messungen
     for (let i = 0; i < 40; i++) hz.push([t0 + i * 600000, 68 + (i % 5)]);
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr, hv: [[t0, 40]], o2: [], rr: [], hz }); await page.waitForTimeout(80);
-    await page.click('#v-gewicht .nw[data-v="nq"]'); await page.waitForTimeout(120);
+    await nwKlick(page, 'nq'); await page.waitForTimeout(120);
     gleich('5760 Messungen: höchstens 300 Punkte in der Linie (dazu Anfang und Ende), keine roten Punkte durch die Zacken', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); return [s.querySelector('.g-trend').getAttribute('d').split(/[MC]/).length - 1 <= 302, s.querySelectorAll('.nk-a').length]; }), [true, 0]);
     /* Seit v276 (seine Wahl A) beim Puls statt „Min“ der Tiefste mit Uhrzeit; seit v291 die niedrigste Messung selbst (52, bis v290 der 5-Minuten-Schnitt 54), Max weiter aus allen Messungen.
        Auch in der zusammengefassten Kurve steht der Punkt auf dieser Messung: Er ist der tiefste Punkt der Linie */
@@ -177,7 +196,7 @@ lauf(async () => {
     p.ok('dichte Kurve: die Punkte liegen am tiefsten und am höchsten Punkt der Linie', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), cy = [...s.querySelectorAll('.nk-p')].map(c => +c.getAttribute('cy'));
       const ys = s.querySelector('.g-trend').getAttribute('d').match(/-?[\d.]+/g).map(Number).filter((v, i) => i % 2 === 1); return Math.abs(Math.max.apply(null, ys) - Math.max.apply(null, cy)) < 0.11 && Math.abs(Math.min.apply(null, ys) - Math.min.apply(null, cy)) < 0.11; }));
     await page.click('#ng-close'); await page.waitForTimeout(400);
-    await page.click('#v-gewicht .nw[data-v="nv"]'); await page.waitForTimeout(120);
+    await nwKlick(page, 'nv'); await page.waitForTimeout(120);
     gleich('HRV-Blatt: Kurve aus den RMSSD-Messungen (Min 68, Max 72)', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['70ms Ø Nacht', '68ms Min', '72ms Max']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
@@ -201,7 +220,7 @@ lauf(async () => {
     const nachtPosts = () => page.evaluate(() => window.__post.filter(x => x.art === 'nacht').map(x => [x.tag, x.b]));
     const figs = () => page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ')));
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: kurve(), hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
-    await page.click('#v-gewicht .nw[data-v="nq"]'); await page.waitForTimeout(450);
+    await nwKlick(page, 'nq'); await page.waitForTimeout(450);
     /* v298: 78 Messungen, die achte von unten (47, 47, 48, 49, 51, 52, 53 …) ist 53 */
     gleich('v298: Ruhepuls der Nacht aus den Messungen gespeichert (53), der Schnitt bleibt daneben', (z => [z.nq, z.nqx, z.nh])((await gespeichert(page)).T.kp[TK]), [53, undefined, 60]);
     gleich('seltene Messungen: Tiefster ist die niedrigste Messung (47, zuerst um 01:02, noch einmal um 03:14), nicht die drei dichten Messungen um 2:00', await figs(), ['53/min Ruhe', '60/min Ø Nacht', '47/min Tiefster · 01:02', '60/min Höchster · 02:01']);
@@ -237,7 +256,7 @@ lauf(async () => {
     gleich('gleich danach keine neue Abfrage', (await nachtPosts()).length, n1);
     await page.clock.fastForward(61000);
     await page.evaluate(() => { document.querySelector('#ng-close').click(); }); await page.waitForTimeout(400);
-    await page.click('#v-gewicht [data-g="sub"][data-v="gewicht"]'); await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(80);
+    await page.click('#v-gewicht [data-g="sub"][data-v="gewicht"]'); await page.click('#v-gewicht [data-g="sub"][data-v="erholung"]'); await page.waitForTimeout(80);
     gleich('nach einer Minute fragt die Seite der Nacht noch einmal', (await nachtPosts()).slice(n1), [[TK, nb2]]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
@@ -257,7 +276,7 @@ lauf(async () => {
     await page.evaluate(o => window.TrackHuelle.nacht(o), { tag: TK, hr: hr2, hv: [], o2: [], rr: [], ph: [] }); await page.waitForTimeout(80);
     gleich('danach Ruhe', (await posts()).length, 2);
     /* v292: 55 um 23:31, 54 um 23:32, danach 54,4: der Höchste ist die erste Messung, der Tiefste die zweite */
-    await page.click('#v-gewicht .nw[data-v="nq"]'); await page.waitForTimeout(300);
+    await nwKlick(page, 'nq'); await page.waitForTimeout(300);
     gleich('Tiefster die zweite Messung, Höchster die erste, zwei Ringe', [await page.$$eval('#ng-body .figs .fig', l => l.slice(2).map(f => f.innerText.replace(/\s+/g, ' '))), (await page.$$('#ng-body > div.nk-card:first-of-type .nk-p')).length], [['54/min Tiefster · 23:32', '55/min Höchster · 23:31'], 2]);
     await page.evaluate(() => { document.querySelector('#ng-close').click(); }); await page.waitForTimeout(400);
     /* Zwei Änderungen hintereinander, während die neue Kurve unterwegs ist: Die zweite geht nicht verloren (Prüf-Agent v291) */
@@ -297,7 +316,7 @@ lauf(async () => {
     gleich('ohne Auskunft aus Health noch kein Nachholen', await posts(), [TK]);
     /* v299 (Prüf-Agent): Die gestrichelten Linien der Kurve sind der Bereich, den der Text nennt. Hier haben 35 Nächte einen Schnitt, aber erst eine den Ruhewert:
        kein Bereich, also keine Linien (bis v298 zwei Linien aus den Schnitten über dem Satz „ab 7 Nächten“) */
-    await page.click('#v-gewicht .nw[data-v="nq"]'); await page.waitForTimeout(350);
+    await nwKlick(page, 'nq'); await page.waitForTimeout(350);
     gleich('Blatt ohne Bereich: keine gestrichelten Linien in der Kurve, Text „ab 7 Nächten“', [(await page.$$('#ng-body > div.nk-card:first-of-type .nk-bd')).length, (await text(page, '#ng-body')).includes('Den Bereich gibt es ab 7 Nächten.')], [0, true]);
     await page.click('#ng-close'); await page.waitForTimeout(400);
     /* Nachholen: eine Nacht nach der anderen, von der neuesten her */
@@ -330,7 +349,7 @@ lauf(async () => {
     gleich('Kachel mit Bereich aus den nachgeholten Nächten: 52 liegt weit über den 41 davor', await kacheln(page), 'nv:aus no:ok nq:aus nt:aus nr:gut');
     gleich('Erholung rechnet mit dem Ruhepuls der Nacht (52), nicht mit dem Schnitt (60)', await teile(), ['HRV 38ms', 'Ruhepuls 52', 'Atmung 12,0', 'Schlaf 6:50']);
     /* Blatt: der Ruhewert vorn, der Verlauf aus den Ruhewerten */
-    await page.click('#v-gewicht .nw[data-v="nq"]'); await page.waitForTimeout(350);
+    await nwKlick(page, 'nq'); await page.waitForTimeout(350);
     gleich('Blatt Ruhepuls (Wahl B): Ruhe 52, Ø Nacht 60, Tiefster 50, Höchster 74', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ').replace(/ · \d\d:\d\d/, ''))), ['52/min Ruhe', '60/min Ø Nacht', '50/min Tiefster', '74/min Höchster']);
     gleich('Blatt: zwei Reihen mit je zwei Kacheln, nichts abgeschnitten', await page.$$eval('#ng-body .figs.vier .fig', l => { const r = l.map(f => f.getBoundingClientRect()); return [r.length, r[0].top === r[1].top, r[2].top === r[3].top, r[2].top > r[0].bottom, l.every(f => f.scrollWidth <= f.clientWidth + 1)]; }), [4, true, true, true, true]);
     gleich('Blatt (v299): die gestrichelten Linien sind der Bereich der Ruhewerte (38–44) und liegen unter dem tiefsten Punkt der Kurve (50)', await page.evaluate(() => { const k = document.querySelector('#ng-body > div.nk-card:first-of-type'), l = [...k.querySelectorAll('.nk-bd')].map(x => +x.getAttribute('y1')), pu = [...k.querySelectorAll('.nk-p')].map(c => +c.getAttribute('cy')); return [l.length, l.every(y => y > Math.max(...pu))]; }), [2, true]);
@@ -374,7 +393,7 @@ lauf(async () => {
       const g = (await gespeichert(b.page)).T.kp;
       gleich('Sicherung eingelesen: Ruhewert, Schnitt und die Nacht ohne Wert wie gespeichert', [g[TK] && [g[TK].nq, g[TK].nh], g['2026-12-08'] && g['2026-12-08'].nq, g['2026-12-07'] && g['2026-12-07'].nq], [[52, 60], 41, undefined]);
       await bereich(b.page, 'gewicht'); await b.page.waitForTimeout(100);
-      await b.page.click('#v-gewicht [data-g="sub"][data-v="nacht"]').catch(() => {}); await b.page.waitForTimeout(100);
+      await b.page.click('#v-gewicht [data-g="sub"][data-v="erholung"]').catch(() => {}); await b.page.waitForTimeout(100);
       gleich('ohne iPhone-App: die Kachel zeigt den gespeicherten Ruhewert', await text(b.page, '#v-gewicht .nw[data-v="nq"] b'), '52/min');
       gleich('keine Fehler', b.fehler, []);
       await b.browser.close(); }
@@ -465,11 +484,11 @@ lauf(async () => {
       [soll >= 67 ? 'gut erholt' : soll >= 34 ? 'mäßig erholt' : 'wenig erholt', ['HRV:aus', 'Ruhepuls:aus', 'Atmung:gut', 'Schlaf']]);
     /* v291: Die Erholung nimmt als Schlaf die geschlafene Zeit der Nacht (REM + Kern + Tief = 410 min) wie die große Zahl darunter, nicht sl (430, alle Schlafzeiten des Tages);
        Gegenfall: Eine Nacht ohne Phasen zählt weiter mit sl (420) */
-    gleich('Schlaf in der Erholung = „Geschlafen“ darunter (6:50); Nacht ohne Phasen weiter mit sl', [await text(q, '#v-gewicht .er-r:last-child b'), await text(q, '#v-gewicht .n-hero .num'), rech.erTeile('2026-12-08').teile.find(t => t.q.k === 'sl').v], ['6:50', '6:50', 420]);
+    gleich('Schlaf in der Erholung = „Geschlafen“ darunter (6:50); Nacht ohne Phasen weiter mit sl', [await text(q, '#v-gewicht .er-r:last-child b'), await (async () => { await seite(q, 'nacht'); const t = await text(q, '#v-gewicht .n-hero .num'); await seite(q, 'erholung'); return t; })(), rech.erTeile('2026-12-08').teile.find(t => t.q.k === 'sl').v], ['6:50', '6:50', 420]);
     p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-gewicht .er').classList.contains('er-s' + s), soll >= 67 ? 2 : soll >= 34 ? 1 : 0));
     p.ok('v257: der Ring auf der Nacht-Seite hat einen eigenen Verlauf (zwei gleiche ids ließen ihn leer)', await q.evaluate(() => document.querySelectorAll('#er-g-n').length === 1 && getComputedStyle(document.querySelector('#v-gewicht .er-fg')).stroke.indexOf('er-g-n') >= 0));
-    p.ok('v257: Erholung auch oben auf der Nacht-Seite, über dem Schlaf, mit derselben Zahl, ohne Tipp', await q.evaluate(z => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .n-hero');
-      return !!e && e.tagName === 'DIV' && !!(e.compareDocumentPosition(h) & 4) && parseInt(e.querySelector('.er-ring b').textContent) === z; }, soll));
+    p.ok('v257 (seit 18.12. auf der eigenen Seite „Erholung“): mit derselben Zahl, ohne Tipp, mit dem Satz darunter', await q.evaluate(z => { const e = document.querySelector('#v-gewicht .er');
+      return !!e && e.tagName === 'DIV' && parseInt(e.querySelector('.er-ring b').textContent) === z && !!document.querySelector('#v-gewicht .er-satz'); }, soll));
     p.ok('keine Whoop-Zeile mehr auf der Nacht-Seite', !(await q.$('#v-gewicht [data-g="whoop"]')) && !(await text(q, '#v-gewicht')).includes('Whoop'));
     /* Server: je Tag die eigene Zahl, die alte Whoop-Zahl bleibt daneben */
     await q.evaluate(() => { window.TrackHuelle.info({ app: '3.8', server: { t: 0, s: 0 }, kalender: 'an' }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09', stand: 1, aufgaben: [] } } }); });
@@ -493,7 +512,7 @@ lauf(async () => {
   /* 6. v256 (sein Wort 10.12.: „in der Statistik immer letzte 30 Tage“, „für Minus-Ausbrecher andere passende Farbe“, „Punkt die Farbe wie die Kurve“, seine Wahl A) */
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: daten(naechte()) });
-    await bereich(page, 'gewicht'); await page.click('#v-gewicht .nw[data-v="nv"]'); await page.waitForTimeout(150);
+    await bereich(page, 'gewicht'); await nwKlick(page, 'nv'); await page.waitForTimeout(150);
     const r = await page.evaluate(() => { const c = [...document.querySelectorAll('#ng-body .nk-card')].pop(), s = c.querySelector('svg'), t = [...s.querySelectorAll('text')].filter(x => x.getAttribute('y') === '162').map(x => x.textContent);
       const a = [...s.querySelectorAll('.nk-a')], d = s.querySelector('.g-trend').getAttribute('d');
       return { titel: [...document.querySelectorAll('#ng-body h2')].map(h => h.textContent).pop(), achse: t, tief: a.map(x => x.style.fill).pop(), start: +d.trim().split(/[ ,]+/)[0].replace('M', '') }; });
@@ -514,7 +533,7 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: daten(kp) });
     const st = await gespeichert(page);
     gleich('wz und lt gespeichert (0 zählt), gerundet, Unsinn fällt weg', [st.T.kp[TK].wz, st.T.kp[TK].lt, st.T.kp['2026-12-01'].wz, 'lt' in st.T.kp['2026-12-02']], [0, 50, 1, false]);
-    await bereich(page, 'gewicht'); await page.click('#v-gewicht .n-hero'); await page.waitForTimeout(400);
+    await bereich(page, 'gewicht'); await seite(page, 'nacht'); await page.click('#v-gewicht .n-hero'); await page.waitForTimeout(400);
     const titel = () => page.evaluate(() => [document.querySelector('#sl-title').textContent, !document.querySelector('#sl-zur').hidden]);
     gleich('Schalter oben: 7 T, 14 T, 30 T', await page.$$eval('#sl-body [data-slt]', l => l.map(b => b.textContent)), ['7 T', '14 T', '30 T']);
     await page.click('#sl-body [data-slt="30"]'); await page.waitForTimeout(150);
@@ -570,7 +589,8 @@ lauf(async () => {
     await page.click('#v-training [data-t="feb"][data-v="vo"]'); await page.waitForTimeout(150);
     gleich('Blatt VO2max: große Zahl = letzte Messung', await text(page, '#an-body .hero .num'), '46,3');
     p.ok('… „Bester Wert 47,9“ (beste echte Messung am 1.10., kein Schnitt)', /Bester Wert 47,9 .*1\. Okt/.test(await text(page, '#an-body .a-liste')), await text(page, '#an-body .a-liste'));
-    p.ok('… „Beginn 45,2“ und „seit 10. September 2026“ mit +1,1', /Beginn 45,2/.test(await text(page, '#an-body .a-liste')) && /\+1,1 seit 10\. September 2026/.test(await text(page, '#an-body .hero .sub')), await text(page, '#an-body .hero .sub'));
+    /* Seit 18.12. (Zeitraum im Fortschritt): Fängt der Zeitraum beim ersten Wert an, steht „Beginn“ nicht noch einmal als Zeile, der Beginn steht im „seit“ */
+    p.ok('… „seit 10. September 2026“ mit +1,1 (Beginn 45,2), keine doppelte Zeile „Beginn“', !/Beginn/.test(await text(page, '#an-body .a-liste')) && /\+1,1 seit 10\. September 2026/.test(await text(page, '#an-body .hero .sub')), await text(page, '#an-body .hero .sub'));
     p.ok('v285: keine Messpunkte neben der Linie, Ablesen auf allen sieben Messungen', await page.evaluate(() => { const svg = document.querySelector('#an-body .f-g svg'); return !svg.querySelector('.f-mp') && JSON.parse(svg.dataset.pts || '[]').length === 7; }));
     p.ok('VO2max: Linie, Endpunkt und letzter Messwert stimmen überein, rechts bleibt Platz', await page.evaluate(() => {
       const svg = document.querySelector('#an-body .f-g svg'), l = svg.querySelector('.g-trend'), e = svg.querySelector('.g-end').getPointAtLength(0);

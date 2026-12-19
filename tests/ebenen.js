@@ -54,15 +54,36 @@ lauf(async () => {
     await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(150);
     const z = await page.$$eval('#v-training .f-z', l => l.map(b => { const p = b.querySelector('.f-sp path').getAttribute('d'), m = /^M([\d.]+) ([\d.]+)/.exec(p), e = p.trim().split(/[ A-Z]+/).filter(Boolean).map(Number).slice(-1)[0];
       return { n: b.querySelector('span').textContent, start: m ? m[1] + ' ' + m[2] : '', endeY: e, klasse: (b.querySelector('b small') || {}).className }; }));
-    P.ok('drei Werte mit Daten: VO2max, Ruhepuls, HRV (Gym und Laufeffizienz ohne Daten fehlen)', z.map(q => q.n).join() === 'VO2max,Ruhepuls,HRV', JSON.stringify(z));
+    P.ok('zwei Werte mit Daten: VO2max, Ruhepuls; HRV ist seit 18.12. raus, obwohl Daten da sind (Gym und Laufeffizienz ohne Daten fehlen)', z.map(q => q.n).join() === 'VO2max,Ruhepuls', JSON.stringify(z));
     P.ok('alle Kurven beginnen am selben Punkt (links, Mitte)', z.every(q => q.start === '2.0 12.0'), JSON.stringify(z.map(q => q.start)));
-    P.ok('oben ist besser: alle drei enden oben und sind grün, auch der sinkende Ruhepuls', z.every(q => q.endeY < 12 && q.klasse === 'up'), JSON.stringify(z));
+    P.ok('oben ist besser: beide enden oben und sind grün, auch der sinkende Ruhepuls', z.every(q => q.endeY < 12 && q.klasse === 'up'), JSON.stringify(z));
     await page.click('#v-training [data-t="feb"][data-v="rp"]'); await page.waitForTimeout(150);
     const h = await text(page, '#an-body .hero');
     P.ok('Blatt Ruhepuls (v278): Titel Ruhepuls, Stand 50, Veränderung seit Beginn grün', (await text(page, '#an-title')) === 'Ruhepuls' && /50/.test(h) && !!(await page.$('#an-body .hero .up')), h);
     P.ok('… Kurve seit Beginn und Zeile „Bester Wert 50“', !!(await page.$('#an-body svg[data-pts]')) && /Bester Wert.*50/.test(await text(page, '#an-body .a-liste')), await text(page, '#an-body .a-liste'));
     await page.click('#an-close'); await page.waitForTimeout(200); await page.waitForTimeout(150);
-    P.ok('Kreuz schließt das Blatt, die Liste steht', (await page.$$('#v-training .f-z')).length === 3);
+    P.ok('Kreuz schließt das Blatt, die Liste steht', (await page.$$('#v-training .f-z')).length === 2);
+    /* Zeitraum (18.12.): VO2max 50 − 0,02 je Tag zurück, Uhr am letzten Tag. 4 W: ab vor 27 Tagen 49,46 → +0,5; 3 M (vorgewählt): vor 90 Tagen 48,2 → +1,8; Alles: vor 119 Tagen 47,62 → +2,4 */
+    const vo = async () => (await text(page, '#v-training .f-z[data-v="vo"] b small'));
+    const zr = [await page.$eval('#v-training .f-zr [aria-pressed="true"]', b => b.textContent), await vo()];
+    for (const v of ['4w', 'alle']) { await page.click('#v-training .f-zr [data-v="' + v + '"]'); await page.waitForTimeout(120); zr.push(await vo()); }
+    P.ok('Zeitraum: vorgewählt 3 M (+1,8), 4 W +0,5, Alles +2,4', JSON.stringify(zr) === JSON.stringify(['3 M', '+1,8', '+0,5', '+2,4']), JSON.stringify(zr));
+    await page.click('#v-training [data-t="feb"][data-v="vo"]'); await page.waitForTimeout(150);
+    P.ok('… das Blatt rechnet im gewählten Zeitraum (Alles: seit Beginn +2,4)', /\+2,4 seit/.test(await text(page, '#an-body .hero')), await text(page, '#an-body .hero'));
+    await page.click('#an-close'); await page.waitForTimeout(200);
+    P.ok('keine Fehler', fehler.length === 0, fehler.join(' | '));
+    await browser.close();
+  }
+
+  /* 2b. Audit 18.12.: nach einer Pause vergleicht der Zeitraum nur in sich (VO2max vor 300 und 250 Tagen 40 und 41, dann vor 20 und 2 Tagen 45 und 46: 3 M = +1,0, bis dahin +5,0 gegen April);
+     eine Veränderung, die als „0“ dasteht, ist nicht grün (Ruhepuls 55 jeden Tag, gestern 54: Schnitt über 7 Tage 54,86, bis dahin grüne „0“) */
+  {
+    const d = leer(), vt = n => { const x = new Date(2026, 11, 12 - n, 12); return x.toLocaleDateString('sv-SE'); };
+    d.T = { runs: {}, vo: { [vt(300)]: 40, [vt(250)]: 41, [vt(20)]: 45, [vt(2)]: 46 }, kp: tage('2026-12-12', 60, i => ({ rp: i === 0 ? 54 : 55 })) };
+    const { browser, page, fehler } = await oeffnen({ uhr: UHR, daten: d });
+    await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(150);
+    const z = await page.$$eval('#v-training .f-z', l => l.map(b => b.dataset.v + ' ' + b.querySelector('b small').textContent + ' ' + b.querySelector('b small').className));
+    P.ok('nach der Pause: VO2max +1,0 grün; Ruhepuls „0“ ohne Farbe', JSON.stringify(z) === JSON.stringify(['vo +1,0 up', 'rp 0 ']), JSON.stringify(z));
     P.ok('keine Fehler', fehler.length === 0, fehler.join(' | '));
     await browser.close();
   }

@@ -221,6 +221,19 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         } else if art == "laufDetails" {
             // Details zu Läufen (ab 2.8): Die Web-App nennt die Kennungen, die Antwort kommt immer, auch leer (dann weiß sie, dass Health nichts dazu hat)
             Gesundheit.shared.laufDetails(inhalt["ids"] as? [String] ?? []) { self.rufe("laufDetails", $0) }
+        } else if art == "karte" || art == "karteVoll" {
+            // Karte eines Laufs (ab 4.2): die Strecke schickt die Web-App mit (rt), sonst holt die App sie über die Kennung (id) aus Health.
+            // karte: Bild für die Seite, die Antwort kommt immer (bild fehlt, wenn es keins gibt); karteVoll: Vollbild zum Zoomen
+            let nr = inhalt["nr"] as? Int ?? 0, id = inhalt["id"] as? String ?? "", stil = inhalt["stil"] as? String ?? ""
+            let weiter: ([[Double]]?) -> Void = { rt in
+                DispatchQueue.main.async {
+                    if art == "karteVoll" { Karte.zeigen(rt ?? [], titel: inhalt["titel"] as? String ?? "", stil: stil, von: self.view?.window?.rootViewController); return }
+                    Karte.bild(rt ?? [], breite: (inhalt["w"] as? NSNumber)?.doubleValue ?? 0, hoehe: (inhalt["h"] as? NSNumber)?.doubleValue ?? 0, dunkel: inhalt["dunkel"] as? Bool ?? true, stil: stil) { bild, xy in
+                        DispatchQueue.main.async { var o: [String: Any] = ["nr": nr, "id": id, "key": inhalt["key"] as? String ?? ""]; if let bild = bild { o["bild"] = bild; o["xy"] = xy }; self.rufe("karte", o) }
+                    }
+                }
+            }
+            if let rt = inhalt["rt"] as? [[Double]], rt.count >= 2 { weiter(rt) } else { Gesundheit.shared.streckeFuer(id, weiter) }
         } else if art == "nacht" {
             // Kurven einer Nacht (ab 3.8): Die Web-App nennt Tag, Beginn und Ende des Hauptschlafs; die Antwort kommt immer, auch leer
             let tag = inhalt["tag"] as? String ?? ""
@@ -269,7 +282,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     /// An „sicherung“ erkennt die Web-App, dass sie ihre Sicherung schicken darf (ab 0.5).
     private func auskunft() {
         var info: [String: Any] = ["app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "", "health": Gesundheit.shared.zustand,
-                                   "live": true, "altstore": Profil.ueberAltStore, "hintergrund": Gesundheit.shared.hintergrund, "details": Gesundheit.shared.details,
+                                   "live": true, "altstore": Profil.ueberAltStore, "hintergrund": Gesundheit.shared.hintergrund, "details": Gesundheit.shared.details, "route": Gesundheit.shared.route,
                                    "sicherung": Sicherung.shared.auskunft, "uhr": Laufbuch.auskunft, "gym": Gymbuch.auskunft,
                                    "kalender": Termine.shared.zustand, "server": Hochladen.shared.auskunft]
         if let ablauf = Profil.ablauf { info["ablauf"] = ablauf.timeIntervalSince1970 * 1000 }

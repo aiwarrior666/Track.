@@ -54,9 +54,9 @@ enum Mitteilungen {
     /// Nach einem Lauf aus Health (ab 2.0): Mitteilung mit den Knöpfen für die Art des Laufs, wie die Frage in der App (LART in der Web-App)
     static let laufArt = "lauf"
     static func kategorien() {
-        let z2 = UNNotificationAction(identifier: "z2", title: "Zone 2", options: [])
-        let iv = UNNotificationAction(identifier: "is", title: "Intervall/Schwelle", options: [])
-        UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: laufArt, actions: [z2, iv], intentIdentifiers: [], options: [])])
+        // ab 4.2 (Cardio neu, fünf Arten): vier Knöpfe, mehr zeigt iOS nicht; „Wettkampf“ wählt er in der App
+        let knoepfe = [("z2", "Zone 2"), ("ll", "Langer Lauf"), ("tp", "Tempo"), ("is", "Intervall")].map { UNNotificationAction(identifier: $0.0, title: $0.1, options: []) }
+        UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: laufArt, actions: knoepfe, intentIdentifiers: [], options: [])])
     }
 
     /// Kennungen, die beim Neuplanen gestrichen werden: die des Plans und eine noch geplante „Pause vorbei“ aus 1.0 oder 1.1

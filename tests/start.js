@@ -110,7 +110,7 @@ lauf(async () => {
   /* ---------- 4. Teile des Planers ---------- */
   const q = d.page, vorN = (await gespeichert(q)).N;
   const subs = () => text(q, '#r-subs .subtabs button');
-  P.ok('4 Heute mit Arbeit, Uni und Fortschritt der Woche', !!(await q.$('#v-heute .ov-work')) && !!(await q.$('#v-heute .ov-uni')) && !!(await q.$('#v-heute .pf')) && !!(await q.$('#v-heute [data-h="zuwoche"]')));
+  P.ok('4 Heute mit Fortschritt der Woche (Arbeit und Uni stehen seit 18.12. nicht mehr auf Heute)', !(await q.$('#v-heute .ov-work')) && !!(await q.$('#v-heute .pf')) && !!(await q.$('#v-heute [data-h="zuwoche"]')));
   await einstSeite(q, 'planer');
   P.ok('4 Einstellungen → Planer: oben je Teil ein Schalter', (await q.$$('#es-pteil .sch')).length === 4 && (await text(q, '#es-pteil .sch')) === 'Notizen | Woche | Arbeit | Uni');
   await q.click('#es-pteil [data-v="arbeit"]'); await q.waitForTimeout(300);
@@ -118,7 +118,7 @@ lauf(async () => {
   await blaetterZu(q); await bereich(q, 'routinen'); await q.waitForTimeout(150);
   P.ok('4 Arbeit fehlt im Umschalter des Planers', (await subs()) === 'Notizen | Woche | Uni', await subs());
   await bereich(q, 'heute'); await q.waitForTimeout(150);
-  P.ok('4 Arbeit fehlt auf Heute, Uni bleibt', !(await q.$('#v-heute .ov-work')) && !!(await q.$('#v-heute .ov-uni')));
+  P.ok('4 Arbeit fehlt auf Heute', !(await q.$('#v-heute .ov-work')));
   await einstSeite(q, 'heute');
   P.ok('4 Einstellungen → Heute: keine Zeile „Arbeit“ zur Wahl', !(await text(q, '#es-body')).includes('Arbeit'));
   P.ok('4 Daten des Planers bleiben unverändert', gleich((await gespeichert(q)).N, vorN));
@@ -141,7 +141,7 @@ lauf(async () => {
   await einstSeite(q, 'planer'); await q.click('#es-pteil [data-v="arbeit"]'); await q.waitForTimeout(300); await blaetterZu(q);
   { const e = (await gespeichert(q)).E; P.ok('4 alle wieder an ⇒ pAus fehlt', !('pAus' in e), JSON.stringify(e)); }
   await bereich(q, 'heute'); await q.waitForTimeout(150);
-  P.ok('4 wieder an ⇒ Arbeit und Fortschritt auf Heute da', !!(await q.$('#v-heute .ov-work')) && !!(await q.$('#v-heute .pf')));
+  P.ok('4 wieder an ⇒ Fortschritt auf Heute da', !!(await q.$('#v-heute .pf')));
 
   /* ---------- Einlesen, alte Daten, Weißliste ---------- */
   const einlesen = async E => { await q.setInputFiles('#bk-file', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'takt', v: 1, routines: [], E })) }); await q.waitForTimeout(400); };

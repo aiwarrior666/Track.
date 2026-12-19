@@ -122,14 +122,14 @@ lauf(async () => {
   P.ok('Licht wieder an', (await licht()) === an && !('licht' in (await gespeichert(p)).E));
   await einstSeite(p, 'heute');
   const ovr = () => p.evaluate(() => [...document.querySelectorAll('#es-ovr .prow')].map(x => x.textContent.trim()).join(' '));
-  P.ok('Heute: Reihenfolge der Übersicht wie gewohnt (nur Bereiche, die an sind)', (await ovr()) === 'Gewicht Finanzen Laufen Arbeit Uni', await ovr());
+  P.ok('Heute: Reihenfolge der Übersicht wie gewohnt (nur Bereiche, die an sind)', (await ovr()) === 'Erholung Schlaf Gewicht Training', await ovr());   // seit 18.12. die Kacheln Erholung, Schlaf, Gewicht, Training
   await p.evaluate(() => document.querySelector('#es-ovr').scrollIntoView({ block: 'center' }));   // seit v236 stehen die Pflichten darüber, die Liste liegt weiter unten im Blatt
-  const z = await p.evaluate(() => { const r = [...document.querySelectorAll('#es-ovr .prow')].map(x => x.getBoundingClientRect()), q = document.querySelectorAll('#es-ovr .griff')[4].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });
-  await p.mouse.move(z.x, z.y); await p.mouse.down(); await p.mouse.move(z.x, z.y - z.d * 4.3, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(80);
-  P.ok('Uni nach oben gezogen: gespeichert (E.ovReihe) und so in der Liste', (await ovr()) === 'Uni Gewicht Finanzen Laufen Arbeit' && (await gespeichert(p)).E.ovReihe[0] === 'uni', await ovr());
+  const z = await p.evaluate(() => { const r = [...document.querySelectorAll('#es-ovr .prow')].map(x => x.getBoundingClientRect()), q = document.querySelectorAll('#es-ovr .griff')[3].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });
+  await p.mouse.move(z.x, z.y); await p.mouse.down(); await p.mouse.move(z.x, z.y - z.d * 3.3, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(80);
+  P.ok('Training nach oben gezogen: gespeichert (E.ovReihe) und so in der Liste', (await ovr()) === 'Training Erholung Schlaf Gewicht' && (await gespeichert(p)).E.ovReihe[0] === 'training', await ovr());
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-  const zeilen = await p.evaluate(() => [...document.querySelectorAll('#v-heute .ovs .ov .k')].map(x => x.textContent).join(' '));
-  P.ok('Auf Heute: Uni steht oben (Gewicht ohne Einträge fehlt)', zeilen.startsWith('Uni'), zeilen);
+  const zeilen = await p.evaluate(() => [...document.querySelectorAll('#v-heute .hk .hk-n')].map(x => x.textContent).join(' '));
+  P.ok('Auf Heute: die Kacheln in dieser Reihenfolge (nur die mit Inhalt)', zeilen !== '' && 'Training Erholung Schlaf Gewicht'.split(' ').filter(n => zeilen.split(' ').includes(n)).join(' ') === zeilen, zeilen);
   /* 10. v150: Standardbereich der Wiederholungen 10–15 für Übungen ohne eigenen Bereich (Rudern hat keinen) */
   await einstSeite(p, 'gym'); await p.click('#es-body [data-h="wdh"]'); await p.waitForTimeout(80);
   await p.click('#z-list [data-v="1015"], #z-list button:has-text("10–15")'); await p.waitForTimeout(80);
@@ -181,7 +181,7 @@ lauf(async () => {
   P.ok('Tipp daneben schließt das Menü', (await grafik()).split(' | ')[1] === 'zu', await grafik());
   await q4.click('#v-training .subtabs [data-v="cardio"]'); await q4.waitForTimeout(60);
   P.ok('Cardio im Jahr: „Kilometer pro Monat“', (await grafik()).startsWith('Kilometer pro Monat | zu'), await grafik());
-  await q4.click('#v-training .pull-k'); await q4.click('#v-training .pull-m [data-v="pace"]'); await q4.waitForTimeout(60);
+  await q4.click('#v-training .card .pull-k'); await q4.click('#v-training .card .pull-m [data-v="pace"]');   // seit 18.12. steht oben das Menü der Art await q4.waitForTimeout(60);
   P.ok('Pace als Kurve über Oktober und November, gemerkt (E.cStat)', (await grafik()) === 'Pace je Monat | zu | Pace je Monat' && (await gespeichert(q4)).E.cStat === 'pace' && !!(await q4.$('#v-training .card.chart .g-trend')), await grafik());
   /* 13. v153: Ziele je Monat, nur da, wenn eingestellt. Cardio: im November ein Lauf mit 6 km, Ziel 20 km → Linie 30 % (6 / 20), „noch 14 km“ (20 − 6);
      im Oktober 5 km → 25 % (5 / 20, Monat vorbei, also der Anteil). Ziel 5 km → „erreicht“. Arbeit: eine Schicht 10:00–14:00 ohne Pause zu 25 € = 4 × 25 = 100 €; Ziel 600 € → „noch 500 €“ (16,7 %). */

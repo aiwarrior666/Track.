@@ -1,5 +1,6 @@
 import Foundation
 import HealthKit
+import CoreLocation
 import UIKit
 import UserNotifications
 
@@ -19,7 +20,9 @@ final class Gesundheit {
     /// Welche Arten zuletzt erfragt wurden (2 = ab 2.0 mit Gewicht, 3 = ab 2.8 mit Laufwerten, VO2max und Ruhepuls, 4 = ab 3.5 mit Schlaf und HRV,
     /// 5 = ab 3.8 mit SpO2, Atemfrequenz und Handgelenktemperatur, 7 = ab 3.9 mit Trainingsminuten). Kommen neue dazu, fragt iOS einmal nach genau diesen.
     private let gefragt = "health.gefragt"
-    private var artenStand: Int { rmssd == nil ? 7 : 8 }   // je eins mehr, sobald iOS die HRV als RMSSD kennt (iOS 27); 3.8 merkte 5 oder 6, also fragt iOS nach 3.9 einmal neu
+    private var artenStand: Int { rmssd == nil ? 8 : 9 }   // je eins mehr, sobald iOS die HRV als RMSSD kennt (iOS 27); 3.8 merkte 5 oder 6, also fragt iOS nach 3.9 einmal neu; ab 4.2 eins mehr für die Strecke (GPS)
+    /// Ab diesem Stand kennt iOS die Strecke der Läufe (ab 4.2, für route)
+    private var routeStand: Int { rmssd == nil ? 8 : 9 }
     /// Ab diesem Stand kennt iOS die Laufwerte (für details)
     private let detailsStand = 3
     /// Körperwerte je Tag (ab 3.5): einmal das ganze letzte Jahr, danach nur noch die letzten 14 Tage. Ab 3.8 ein neuer Merker: Mit den Werten der Nacht kommt das Jahr noch einmal;
@@ -42,6 +45,9 @@ final class Gesundheit {
     /// und die Web-App hielte den Lauf für fertig (Prüfung 8.12.).
     var details: Bool { zustand == "an" && UserDefaults.standard.integer(forKey: gefragt) >= detailsStand }
 
+    /// Strecke der Läufe (ab 4.2 in info()): erst wenn iOS nach der Strecke gefragt hat. Dann holt die Web-App die Details aller Läufe einmal neu, jetzt mit Strecke.
+    var route: Bool { details && UserDefaults.standard.integer(forKey: gefragt) >= routeStand }
+
     /// Darf iOS die App wecken, sobald die Uhr ein Training liefert? Nur mit dieser Freigabe im Profil.
     var hintergrund: Bool { zustand == "an" && Profil.darf("com.apple.developer.healthkit.background-delivery") }
 
@@ -56,6 +62,8 @@ final class Gesundheit {
     private let vo2max = HKQuantityType(.vo2Max)
     private let ruhepuls = HKQuantityType(.restingHeartRate)
     private let schlaf = HKCategoryType(.sleepAnalysis)
+    private let streckeGPS = HKSeriesType.workoutRoute()                 // ab 4.2: GPS-Punkte eines Trainings (Karte in der Web-App)
+    private let kalorien = HKQuantityType(.activeEnergyBurned)            // ab 4.2: aktive Kilokalorien eines Laufs (Kopf der Lauf-Seite wie in Fitness)
     private let hrv = HKQuantityType(.heartRateVariabilitySDNN)
     private let sauerstoff = HKQuantityType(.oxygenSaturation)            // ab 3.8: SpO2, als Anteil 0–1
     private let atem = HKQuantityType(.respiratoryRate)                   // ab 3.8: Atemzüge pro Minute, misst die Uhr im Schlaf
@@ -65,7 +73,7 @@ final class Gesundheit {
     private let rmssd = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier(rawValue: "HKQuantityTypeIdentifierHeartRateVariabilityRMSSD"))
     private let proMinute = HKUnit.count().unitDivided(by: .minute())
     private var leseArten: Set<HKObjectType> {
-        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur, bewegung]
+        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur, bewegung, streckeGPS, kalorien]
         if let r = rmssd { arten.insert(r) }
         return arten
     }
@@ -188,7 +196,24 @@ final class Gesundheit {
                 if let v = self.mittel(training, self.leistung, .watt()) { d["pw"] = v }
                 if let v = training.statistics(for: self.schritte)?.sumQuantity()?.doubleValue(for: .count()), v.isFinite, v > 0 { d["st"] = v.rounded() }
                 if let v = (training.metadata?[HKMetadataKeyElevationAscended] as? HKQuantity)?.doubleValue(for: .meter()), v.isFinite, v >= 0 { d["hm"] = v.rounded() }
+                // ab 4.2: Beginn und Ende in ms, aktive kcal (für den Kopf wie in Fitness)
+                d["t0"] = (training.startDate.timeIntervalSince1970 * 1000).rounded(); d["t1"] = (training.endDate.timeIntervalSince1970 * 1000).rounded()
+                if let v = training.statistics(for: self.kalorien)?.sumQuantity()?.doubleValue(for: .kilocalorie()), v.isFinite, v > 0 { d["ka"] = v.rounded() }
                 sperre.lock(); aus[id] = d; sperre.unlock()   // die Antworten früherer Trainings können schon laufen
+                if self.route {
+                    // ab 4.2: Strecke (GPS) als rt, dazu rv = 1, damit die Web-App weiß, dass danach gefragt wurde (auch wenn der Lauf keine hat: dann rt leer).
+                    // Lehnt Health ab, fehlt rv: Die Web-App fragt später wieder.
+                    gruppe.enter()
+                    self.streckeVon(training) { rt in
+                        sperre.lock(); if let rt = rt { aus[id]?["rt"] = rt; aus[id]?["rv"] = 1 }; sperre.unlock()
+                        // Ort des Starts (Stadt oder Stadtteil) wie im Kopf in Fitness; ohne Antwort fehlt er einfach
+                        guard let p = rt?.first else { return gruppe.leave() }
+                        CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: p[0], longitude: p[1])) { orte, _ in
+                            if let o = orte?.first, let name = o.locality ?? o.subLocality ?? o.name { sperre.lock(); aus[id]?["ort"] = String(name.prefix(40)); sperre.unlock() }
+                            gruppe.leave()
+                        }
+                    }
+                }
                 gruppe.enter()
                 self.abschnitte(training, self.strecke, .meter(), summe: true) { werte in
                     sperre.lock(); if let werte = werte { aus[id]?["sp"] = werte } else { aus[id] = nil }; sperre.unlock()
@@ -203,6 +228,80 @@ final class Gesundheit {
             gruppe.notify(queue: .main) { fertig(Array(aus.values)) }
         }
         lager.execute(abfrage)
+    }
+
+    /// Strecke zu einer Kennung (für die Karte älterer Läufe, deren Strecke die Web-App nicht mehr speichert); nil ohne Erlaubnis oder ohne Training
+    func streckeFuer(_ kennung: String, _ fertig: @escaping ([[Double]]?) -> Void) {
+        guard route, let uuid = UUID(uuidString: kennung) else { return fertig(nil) }
+        lager.execute(HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: HKQuery.predicateForObject(with: uuid), limit: 1, sortDescriptors: nil) { _, proben, _ in
+            guard let training = proben?.first as? HKWorkout else { return fertig(nil) }
+            self.streckeVon(training, fertig)
+        })
+    }
+
+    /// Strecke eines Trainings (ab 4.2): GPS-Punkte der Uhr, vereinfacht (siehe vereinfacht). Leer, wenn das Training keine hat; nil, wenn Health ablehnt.
+    private func streckeVon(_ training: HKWorkout, _ fertig: @escaping ([[Double]]?) -> Void) {
+        let abfrage = HKSampleQuery(sampleType: streckeGPS, predicate: HKQuery.predicateForObjects(from: training), limit: HKObjectQueryNoLimit,
+                                    sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, fehler in
+            let routen = (proben ?? []).compactMap { $0 as? HKWorkoutRoute }
+            if routen.isEmpty { return fertig(fehler == nil ? [] : nil) }
+            var orte: [CLLocation] = [], offen = routen.count, kaputt = false, gemeldet = false
+            let sperre = NSLock()
+            // Zeitgrenze (Prüfer 19.12.): meldet Health nach 20 s kein Ende, gilt die Strecke als nicht geliefert (nil: die Web-App fragt später wieder), damit laufDetails antwortet
+            DispatchQueue.global().asyncAfter(deadline: .now() + 20) {
+                sperre.lock(); let schon = gemeldet; gemeldet = true; sperre.unlock()
+                if !schon { fertig(nil) }
+            }
+            for r in routen {
+                // Health liefert die Punkte in Paketen; zuletzt mit fertig = true (oder einem Fehler)
+                self.lager.execute(HKWorkoutRouteQuery(route: r) { _, neu, ende, f in
+                    sperre.lock()
+                    orte += neu ?? []
+                    if f != nil { kaputt = true }
+                    if ende || f != nil { offen -= 1 }
+                    let alle = offen == 0 && !gemeldet
+                    if alle { gemeldet = true }
+                    sperre.unlock()
+                    if alle { fertig(kaputt ? nil : Gesundheit.vereinfacht(orte.sorted { $0.timestamp < $1.timestamp }, beginn: training.startDate)) }
+                })
+            }
+        }
+        lager.execute(abfrage)
+    }
+
+    /// Reine Rechnung: GPS-Punkte → höchstens 300 Punkte [Breite, Länge, Sekunde ab Beginn, Höhe in m]. Ungenaue Punkte (über 50 m) fallen weg, dann Douglas-Peucker:
+    /// Erst bei 3 m Abweichung, so lange um die Hälfte gröber, bis es passt. Breite und Länge auf fünf Stellen (rund 1 m), die Höhe ganz; ohne gültige Höhe die letzte gültige.
+    static func vereinfacht(_ orte: [CLLocation], beginn: Date) -> [[Double]] {
+        let gut = orte.filter { $0.horizontalAccuracy >= 0 && $0.horizontalAccuracy <= 50 }
+        guard gut.count >= 2 else { return [] }
+        let b0 = gut[0].coordinate.latitude * .pi / 180, mx = 111_320 * cos(b0), my = 110_540.0
+        let xy = gut.map { ($0.coordinate.longitude * mx, $0.coordinate.latitude * my) }
+        func abstand(_ p: (Double, Double), _ a: (Double, Double), _ b: (Double, Double)) -> Double {
+            let dx = b.0 - a.0, dy = b.1 - a.1, l = dx * dx + dy * dy
+            if l == 0 { return hypot(p.0 - a.0, p.1 - a.1) }
+            let t = max(0, min(1, ((p.0 - a.0) * dx + (p.1 - a.1) * dy) / l))
+            return hypot(p.0 - a.0 - t * dx, p.1 - a.1 - t * dy)
+        }
+        func behalten(_ grenze: Double) -> [Int] {
+            var drin = [Bool](repeating: false, count: xy.count); drin[0] = true; drin[xy.count - 1] = true
+            var stapel = [(0, xy.count - 1)]
+            while let teil = stapel.popLast() {
+                let (a, b) = teil
+                guard b > a + 1 else { continue }
+                var weit = 0.0, wo = a
+                for i in (a + 1)..<b { let d = abstand(xy[i], xy[a], xy[b]); if d > weit { weit = d; wo = i } }
+                if weit > grenze { drin[wo] = true; stapel.append((a, wo)); stapel.append((wo, b)) }
+            }
+            return drin.indices.filter { drin[$0] }
+        }
+        var grenze = 3.0, wahl = behalten(grenze)
+        while wahl.count > 300 { grenze *= 1.5; wahl = behalten(grenze) }
+        var hoehe = gut.first(where: { $0.verticalAccuracy >= 0 })?.altitude ?? 0
+        return wahl.map { i in
+            let o = gut[i]
+            if o.verticalAccuracy >= 0 { hoehe = o.altitude }
+            return [(o.coordinate.latitude * 1e5).rounded() / 1e5, (o.coordinate.longitude * 1e5).rounded() / 1e5, max(0, o.timestamp.timeIntervalSince(beginn)).rounded(), hoehe.rounded()]
+        }
     }
 
     /// Für die Klappzeile „Form“ und die Zonen: VO2max der letzten 365 Tage (je Tag der letzte Wert) und der Ruhepuls im Mittel der letzten 7 Tage: { vo: [[Tag, Wert]], rp };

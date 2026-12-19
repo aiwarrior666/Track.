@@ -41,7 +41,7 @@ lauf(async () => {
   /* 4. Von Hand geändert (Anzeige des Laufbands: 6,00 km): Danach bessert nichts mehr nach. */
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await artZ2();
   await page.click('#v-training [data-fold="laeufe"]');
-  await page.click('#v-training [data-t="edit"][data-id="' + r.id + '"]');
+  await page.click('#v-training [data-t="lauf"][data-id="' + r.id + '"]'); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]');
   await page.fill('#t-km', '6,00'); await page.click('#t-save'); await page.waitForTimeout(150);
   let g = await gespeichert(page), hand = g.T.runs[r.id];
   p.ok('von Hand gespeichert: 6000 m, die Kennung ist weg', hand.m === 6000 && !hand.h, JSON.stringify(hand));
@@ -73,7 +73,7 @@ lauf(async () => {
   p.ok('ohne Strecke: kein Lauf', !(await einer(id5)) && (await runs()).length === 5);
 
   /* 9. Gelöscht kommt nicht wieder, auch nicht über Nachliefern */
-  await artZ2(); await page.click('#v-training [data-t="edit"][data-id="' + (await einer(id3)).id + '"]');
+  await artZ2(); await page.click('#v-training [data-t="lauf"][data-id="' + (await einer(id3)).id + '"]'); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]');
   await page.click('#t-del'); await page.waitForTimeout(150);
   await ruf(page, 'eingang', auftrag('u9', { id: id3, t: v3, s: 1560, km: [4.4], pu: [149] }));
   p.ok('gelöschter Lauf kommt nicht wieder', !(await einer(id3)) && (await runs()).length === 4);
