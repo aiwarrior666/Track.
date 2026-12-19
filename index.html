@@ -3830,7 +3830,6 @@ let W = { goal: null, goalFrom: null, entries: {} };   // Gewicht: Ziel + { Datu
 let view = 'heute', wRange = '28';
 let MF = { fixed: {} };                    // Haushalt: feste Posten { id: {...} }
 let MY = {};                               // Haushalt: Jahr -> { tx: { id: {...} } }
-let mMode = 'month', mYM = '', mYear = 0, mNow = '', mEb = '';
 // mEb: Ebene des Monats im Blatt ansheet ('aus', 'ein', 'fix'; leer = kein Blatt)   // mNow: der laufende Monat beim letzten Zeichnen
 const VIEWS = ['heute', 'gewicht', 'training'];   // Planer und Finanzen ausgebaut (19.12., PLAN-AUSBAU.md); gespeicherte Reihenfolgen und Startseiten mit den alten Namen fallen in tabFolge und show heraus
 let T = { runs: {}, hk: {}, vo: {}, kp: {}, wr: {} };              // Training/Cardio: { id: { d, m (Meter), s (Sekunden), hr } }, hk siehe normT()
@@ -4043,14 +4042,6 @@ function mergeInto(base, over) {
   return base;
 }
 /* ---------- render ---------- */
-/* Planer: Notizen, Arbeit und Uni teilen sich einen Bereich. Im Code heißt er weiter 'routinen' (bis v74 begann er mit den Routinen): An der Kennung hängen die Adresse (#routinen) und die Tests. */
-function renderPlaner() {
-  rSub = rSubAn();
-  paintTop();
-  $('#r-subs').innerHTML = subsRHTML();
-  $('#n-main').innerHTML = rSub === 'work' ? workHTML() : rSub === 'uni' ? uniHTML() : rSub === 'woche' ? wpPlanerHTML() : notesHTML();
-  if (rSub === 'woche') pfLos($('#n-main'));
-}
 
 /* ---------- Gewicht ---------- */
 function normW(o) {
@@ -4381,19 +4372,8 @@ $('#w-del').addEventListener('click', () => {
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const CATS = [['essen', 'Lebensmittel'], ['drog', 'Drogerie'], ['aus', 'Essen gehen'], ['shop', 'Kleidung'], ['frei', 'Spaß'],
   ['mobil', 'Mobilität'], ['gesund', 'Gesundheit'], ['uni', 'Studium'], ['reise', 'Reisen'], ['gesch', 'Geschenke'], ['sonst', 'Sonstiges']];
-const QUICK = 5;                            // so viele Kategorien stehen sofort im Formular
 /* Eigene Kategorien stehen in MF.cats und folgen auf die festen. Ihre Namen sind Nutzertext: allCats() liefert sie schon sicher für HTML. */
 const allCats = () => CATS.concat(Object.keys(MF.cats || {}).filter(id => MF.cats[id]).map(id => [id, esc(MF.cats[id].n)]).sort((a, b) => a[1].localeCompare(b[1], 'de')));
-const catName = c => { const f = allCats().find(x => x[0] === c); return f ? f[1] : 'Sonstiges'; };
-/* Eigene Kategorien ohne Buchung und ohne Budget verschwinden beim Start von selbst: So braucht es keine Verwaltung zum Löschen. */
-function cleanCats() {
-  const used = {}, p = { cats: {} }; let n = 0;
-  for (const y in MY) for (const id in MY[y].tx) if (MY[y].tx[id]) used[MY[y].tx[id].c] = 1;
-  for (const id in MF.cats || {}) if (MF.cats[id] && !used[id] && !(MF.budgets || {})[id]) { p.cats[id] = null; n++; }
-  if (n) mfdoc.patch(p);
-}
-const EVERY = [[1, 'monatlich'], [3, 'alle 3 Monate'], [6, 'alle 6 Monate'], [12, 'jährlich']];
-const everyName = n => { const f = EVERY.find(x => x[0] === n); return f ? f[1] : 'monatlich'; };
 const isYM = s => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 const ymIdx = ym => (+ym.slice(0, 4)) * 12 + (+ym.slice(5)) - 1;
 const ymOfIdx = i => Math.floor(i / 12) + '-' + pad(i % 12 + 1);
@@ -4456,94 +4436,23 @@ const mdoc = y => mdocs[y] || (mdocs[y] = patchDoc(() => MY[y] || { tx: {} }, v 
 
 /* Beträge verbergen (v152, Einstellungen → Darstellung): Schaut jemand mit, stehen statt der Euro-Beträge Punkte da, überall, auch im Widget. Eingaben bleiben lesbar. */
 const verdeckt = () => E.diskret === 1;
-const eur0 = c => verdeckt() ? '•••' : Math.round(Math.abs(c) / 100).toLocaleString('de-DE');
-/* Betrag für ein Eingabefeld: nie verdeckt, sonst stünde „•••“ im Feld und Speichern schlüge fehl (Audit 5.12.) */
-const eurF = c => (Math.abs(c) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const eur = c => verdeckt() ? '••• €' : (Math.abs(c) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const minus = c => c < 0 && Math.round(-c / 100) ? '−' : '';   // Zeichen nach dem, was eur0() zeigt: −0,50 € steht als „−1“, −0,49 € als „0“ (Audit 5.12.; Math.round(−0,5) ist −0)
-/* Streng (Audit 11.12.: bis v266 wurde „1,2,3“ still zu 1,20 € und „−5“ zu 5 €): nur Ziffern, höchstens zwei Nachkommastellen, Tausenderpunkte deutsch
-   (1.234,56) oder englisch (1,234.56); Leerzeichen und „€“ stören nicht. Alles andere ist NaN, das Blatt sagt dann, was es erwartet. */
-function parseEur(v) {
-  let s = String(v).replace(/[\s€\u00a0]/g, '').replace(/[.,][-–]*$|[-–]+$/, '');   // „5,“ oder „12,–“ wie vom Ziffernblock: ganze Euro
-  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
-  else if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s)) s = s.replace(/,/g, '');
-  else if (/^(\d+([.,]\d{1,2})?|[.,]\d{1,2})$/.test(s)) s = s.replace(',', '.');
-  else return NaN;
-  const n = parseFloat(s);
-  return isFinite(n) ? Math.round(n * 100) : NaN;
-}
 
 /* Vor E.finAb (v180) gibt es keine Finanzen: weder feste Posten noch Buchungen; die festen Posten selbst bleiben und zählen ab dann wie bisher */
 const fixedIn = ym => Object.keys(MF.fixed).map(id => ({ id, f: MF.fixed[id] })).filter(x => x.f && x.f.from <= ym && (!x.f.to || x.f.to >= ym) && !(E.finAb && ym < E.finAb))
   .map(x => ({ id: x.id, f: x.f, due: (ymIdx(ym) - ymIdx(x.f.from)) % x.f.every === 0 }));
-/* Buchungen eines Monats, neueste zuerst. Umbuchungen zwischen Konten (k 'tr', aus der Zeit mit Vermögen) sind weder Einnahme noch Ausgabe und zählen nicht */
-/* Buchung vor E.finAb (Audit 11.12.): zählt nirgends, auch nicht in Woche, Kalender und Zusammenhängen, die MY direkt lesen */
-const vorFinAb = d => !!E.finAb && String(d).slice(0, 7) < E.finAb;
 function txIn(ym) {
   const y = E.finAb && ym < E.finAb ? null : MY[ym.slice(0, 4)], out = [];
   if (y) for (const id in y.tx) { const t = y.tx[id]; if (t && t.d.slice(0, 7) === ym && t.k !== 'tr') out.push({ id, t }); }
   /* Neueste oben: nach Tag, am selben Tag nach dem Zeitpunkt des Eintragens (t; sein Wort 12.12.: „immer nach Datum und Zeitpunkt, neuste ganz oben“) */
   return out.sort((a, b) => a.t.d < b.t.d ? 1 : a.t.d > b.t.d ? -1 : (b.t.t || 0) - (a.t.t || 0) || (a.id < b.id ? 1 : -1));
 }
-function mSum(ym) {
-  let inc = 0, fix = 0, flex = 0; const cats = {};
-  fixedIn(ym).forEach(x => { if (!x.due) return; if (x.f.kind === 'in') inc += x.f.amount; else fix += x.f.amount; });
-  txIn(ym).forEach(x => { if (x.t.k === 'in') inc += x.t.a; else { flex += x.t.a; cats[x.t.c] = (cats[x.t.c] || 0) + x.t.a; } });
-  return { inc, fix, flex, bal: inc - fix - flex, cats };
-}
-/* Rest mitnehmen: was vom Budget einer Kategorie übrig bleibt, wandert in den nächsten Monat. Mehr als der Topf kann nicht fehlen, ein Minus wird nicht mitgenommen. */
-function spentIn(ym, c) {
-  const y = MY[ym.slice(0, 4)]; let n = 0;
-  if (y) for (const id in y.tx) { const t = y.tx[id]; if (t && t.k === 'out' && t.c === c && t.d.slice(0, 7) === ym) n += t.a; }
-  return n;
-}
-function carryIn(c, ym) {
-  const b = (MF.budgets || {})[c], r = (MF.roll || {})[c];
-  /* Vor dem Finanz-Start (E.finAb, v180) zählt nichts, auch kein Übertrag (Audit 3.12.: der gelöschte November floss sonst in den Topf) */
-  const ab = E.finAb && E.finAb > (r ? r.from : '') ? E.finAb : r && r.from;
-  if (!b || !r || ym < ab) return 0;
-  let carry = ab === r.from ? r.base || 0 : 0;
-  for (let i = Math.max(ymIdx(ab), ymIdx(ym) - 240); i < ymIdx(ym); i++) carry = Math.max(0, b + carry - spentIn(ymOfIdx(i), c));
-  return carry;
-}
-const ROLL = '<svg class="ri" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7a5 5 0 0 1 8.6-3.4L12 5M12 2v3H9M12 7a5 5 0 0 1-8.6 3.4L2 9M2 12V9h3"/></svg>';
-const hasMoney = () => live(MF.fixed) || Object.keys(MY).some(y => live(MY[y].tx));
 
-const CIRC = plus => '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M6.6 10h6.8' + (plus ? 'M10 6.6v6.8' : '') + '"/></svg>';
-const DUO = '<div class="duo"><button type="button" class="primary" data-m="add">Ausgabe' + CIRC(false) + '</button><button type="button" class="ghost center" data-m="income">Einnahme' + CIRC(true) + '</button></div>';
 const CHEV = d => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5') + '"/></svg>';
 const navHTML = (label, canNext, what) => '<div class="mnav"><button type="button" data-m="prev" aria-label="' + what + ' zurück">' + CHEV(-1) + '</button><b>' + label + '</b>' +
   '<button type="button" data-m="next" aria-label="' + what + ' vor"' + (canNext ? '' : ' disabled') + '>' + CHEV(1) + '</button></div>';
 /* Umschalter Monat/Jahr als eigene Reihe über den Pfeilen. m und y sind die Attribute der beiden Knöpfe. */
 const segMY = (year, m, y, mini) => '<div class="seg2' + (mini ? ' mini' : '') + '" role="group" aria-label="Zeitraum"><button type="button" ' + m + ' aria-pressed="' + !year + '">Monat</button><button type="button" ' + y + ' aria-pressed="' + year + '">Jahr</button></div>';
-/* Kategorien eines Zeitraums; mit Budgets (nur Monat) zeigt der Balken den verbrauchten Anteil */
-function catsHTML(cats, budgets, ym) {
-  const b = budgets || {}, ids = Object.keys(cats);
-  Object.keys(b).forEach(c => { if (b[c] && ids.indexOf(c) < 0) ids.push(c); });
-  const rows = ids.map(c => [c, cats[c] || 0]).sort((x, y) => y[1] - x[1]), max = rows.length && rows[0][1] ? rows[0][1] : 1;
-  return '<div class="card"><div class="cats">' + rows.map(r => {
-    const own = b[r[0]] || 0, rollOn = !!(ym && own && (MF.roll || {})[r[0]]), carry = rollOn ? carryIn(r[0], ym) : 0;
-    const bud = own + carry, over = bud && r[1] > bud, w = bud ? Math.min(1, r[1] / bud) : r[1] / max;
-    const inner = '<span>' + catName(r[0]) + (rollOn ? ROLL : '') + '</span><b>' + eur(r[1]) + (bud ? '<small> von ' + eur0(bud) + ' €</small>' : '') + '</b><div class="track"><i style="width:' + (w * 100).toFixed(1) + '%"></i></div>' +
-      (carry > 0 ? '<small class="roll">' + eur0(own) + ' € Budget + ' + eur0(carry) + ' € aus Vormonaten</small>' : '');
-    return budgets ? '<button type="button" class="cat' + (over ? ' over' : '') + '" data-m="budget" data-c="' + esc(r[0]) + '" aria-label="Budget für ' + catName(r[0]) + ' ändern">' + inner + '</button>' : '<div class="cat">' + inner + '</div>';
-  }).join('') + '</div></div>';
-}
-const sumTiles = (s, flach) => '<div class="figs ' + (flach ? 'flach' : 'on-bg') + '">' + fig(eur0(s.inc), '€', '<i class="dot" style="background:var(--good)"></i>Einnahmen') +
-  fig(eur0(s.fix), '€', '<i class="dot" style="background:var(--mid)"></i>Fixkosten') +
-  fig(eur0(s.flex), '€', '<i class="dot" style="background:var(--accent)"></i>Flexibel') + '</div>';
-function barHTML(s) {
-  const den = Math.max(s.inc, s.fix + s.flex) || 1;
-  return '<div class="mbar" role="img" aria-label="Anteil der Fixkosten und der flexiblen Kosten an den Einnahmen"><i class="fx" style="width:' + (s.fix / den * 100).toFixed(1) + '%"></i><i class="fl" style="width:' + (s.flex / den * 100).toFixed(1) + '%"></i></div>';
-}
-/* Sparquote: Anteil der Einnahmen, der übrig bleibt, mit Plus oder Minus zum Zeitraum davor (p). Im laufenden Monat ohne Vergleich, weil er noch nicht fertig ist. */
-function rateRow(s, p, label) {
-  if (!(s.inc > 0)) return '';
-  const q = Math.round(s.bal / s.inc * 100); let d = '', cls = '';
-  if (p && p.inc > 0) { const df = q - Math.round(p.bal / p.inc * 100); d = df === 0 ? 'gleich' : (df > 0 ? '+' : '−') + Math.abs(df) + ' Prozentpunkte'; cls = df > 0 ? 'up' : df < 0 ? 'down' : ''; }
-  return kvRow(label, (q < 0 ? '−' : '') + Math.abs(q) + ' %', '', d, cls);
-}
-const rateHTML = (s, p, label) => { const r = rateRow(s, p, label); return r && '<div class="card last" style="padding-top:2px">' + r + '</div>'; };
 /* Übrig im Lauf des Monats (v165, sein Wort: „geileren Graph bei Ausgaben/Einnahmen, der was Sinnvolles widerspiegelt“). lauf(): Wert je Tag, Tag 0 = Monatsanfang mit den festen Einnahmen
    minus Fixkosten dieses Monats; jeder Tag nimmt seine Ausgaben weg und legt einmalige Einnahmen dazu. Der letzte Wert ist die große Zahl darüber (mSum().bal).
    laufSVG(): die Linie des Monats bis heute bzw. bis zum Monatsende, gepunktet dahinter derselbe Lauf im Vormonat: Liegt die Linie darüber, ist mehr übrig als am selben Tag im Vormonat.
@@ -4554,293 +4463,20 @@ function lauf(ym, bis) {
   const w = [v]; for (let d = 1; d <= bis; d++) { v += tag[d] || 0; w.push(v); }
   return w;
 }
-function laufSVG(ym, curYM) {
-  if (!txIn(ym).length) return '';
-  const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(ym) - 1), n = tage(ym), name = MONTHS[+ym.slice(5) - 1];
-  const a = lauf(ym, ym === curYM ? +todayKey().slice(8) : n), b = txIn(vm).length ? lauf(vm, tage(vm)) : null;
-  const VW = 360, VH = 150, L = 46, R = G_RAND, T0 = 12, B = 24, max = Math.max(n, b ? b.length - 1 : 0), f = x => x.toFixed(1);
-  let lo = Math.min(0, ...a, ...(b || [])), hi = Math.max(0, ...a, ...(b || []));
-  if (hi - lo < 10000) hi = lo + 10000;
-  const step = [2500, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000].find(x => x >= (hi - lo) / 3) || 10000000;
-  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
-  const X = d => L + d / max * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B), geld = v => minus(v) + eur0(v);
-  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Übrig im Lauf des Monats"' + scrubAttr(a.map((v, d) => [X(d), Y(v), (d ? d + '. ' + name : 'Anfang ' + name) + ' · ' + geld(v) + ' €'])) + '>';
-  for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + geld(v) + '</text>';
-  if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
-  const line = kurve(a.map((v, d) => [X(d), Y(v)]));
-  /* Die Fläche erst ab vier Tagen: Am Monatsanfang wäre sie nur ein schmaler, heller Streifen am linken Rand (v167) */
-  s += (a.length > 3 ? gFlaeche(line, f(X(0)), VH - B, null, a.length - 1 === max ? VW : 0) : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
-  s += '<text x="' + L + '" y="' + (VH - 6) + '">1.</text><text text-anchor="middle" x="' + f(X(15)) + '" y="' + (VH - 6) + '">15.</text><text text-anchor="end" x="' + f(Math.min(X(max), VW - 14)) + '" y="' + (VH - 6) + '">' + max + '.</text>';
-  return s + '</svg><p class="g-cap">Übrig im Lauf des Monats' + (b ? '<span><i></i>' + MONTHS[+vm.slice(5) - 1] + '</span>' : '') + '</p>';
-}
-const heroM = (label, bal, sub) => '<section class="hero w-hero"><p class="date">' + label + '</p><h1' + (minus(bal) ? ' class="neg"' : '') + '><span class="num">' + minus(bal) + eur0(bal) + '</span><span class="unit">€</span></h1>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</section>';
 
-const fixedRow = x => '<li><button type="button" class="two" data-m="fixed" data-id="' + esc(x.id) + '" aria-label="' + esc(x.f.name) + ' ändern">' +
-  '<span class="l"><span>' + esc(x.f.name) + '</span><small>' + everyName(x.f.every) + (x.f.kind === 'fix' ? ' · ' + eur0(x.f.amount * 12 / x.f.every) + ' € im Jahr' : '') + (x.due ? '' : ' · nicht in diesem Monat') + '</small></span>' +
-  '<b' + (x.due ? '' : ' class="dim"') + '>' + eur(x.f.amount) + '</b></button></li>';
-function txRow(x, ohneKat) {
-  const t = x.t, title = ohneKat ? (t.n ? esc(t.n) : catName(t.c)) : (t.k === 'in' ? 'Einnahme' : catName(t.c)) + (t.n ? ' · ' + esc(t.n) : '');
-  return '<li><button type="button" class="two" data-m="tx" data-id="' + esc(x.id) + '" aria-label="' + title + ' ändern"><span class="l"><span>' + title + '</span><small>' + dRow(t.d) + '</small></span><b>' + (t.k === 'in' ? '+' : '−') + eur(t.a) + '</b></button></li>';
-}
-/* Einmalige Einnahme des Monats; die festen Einnahmen stehen als fixedRow in derselben Liste */
-const incomeRow = x => '<li><button type="button" class="two" data-m="tx" data-id="' + esc(x.id) + '" aria-label="Einnahme ändern">' +
-  '<span class="l"><span>' + (x.t.n ? esc(x.t.n) : 'Einnahme') + '</span><small>' + dRow(x.t.d) + ' · einmalig</small></span><b>' + eur(x.t.a) + '</b></button></li>';
 
-/* Monat in der Form aus seinem Entwurf A (v269, sein Wort 11.12.: „Finanzen deutlich besser, übersichtlicher und sieht sehr modern aus; als große Zahl Flexausgaben anzeigen immer“, auf Rückfrage: „ausgegeben“):
-   groß, was im Monat flexibel ausgegeben ist; darunter, was übrig ist und wie viel pro Tag; dann der Lauf der Ausgaben randlos (gepunktet der Vormonat), dann eine ruhige Liste
-   mit Einnahmen, Fixkosten, Übrig und Sparquote. Bis v268 stand „Übrig“ groß, der Lauf des Übrigen mit Achsen und drei Kacheln in einer Karte. */
-function flexLauf(ym, bis) {
-  const tag = {}; txIn(ym).forEach(x => { if (x.t.k !== 'in') { const d = +x.t.d.slice(8); tag[d] = (tag[d] || 0) + x.t.a; } });
-  let v = 0; const w = [0]; for (let d = 1; d <= bis; d++) { v += tag[d] || 0; w.push(v); }
-  return w;
-}
-/* grenze (v270, sein Wort 11.12.: „bei Finanzen, wie viel übrig ist, anzeigen“, seine Wahl C): Summe des Monats; mit Einnahmen über den Fixkosten steht das Verfügbare
-   (Einnahmen − Fixkosten) als gestrichelte Linie im Graphen, rechts darüber „… € übrig“ bzw. „… € im Minus“. Das Schild steht vor dem Graphen, damit das Ablesen darüber liegt */
-function flexSVG(ym, curYM, grenze) {
-  if (!txIn(ym).some(x => x.t.k !== 'in')) return '';
-  const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(ym) - 1), n = tage(ym), name = MONTHS[+ym.slice(5) - 1];
-  const a = flexLauf(ym, ym === curYM ? +todayKey().slice(8) : n), b = txIn(vm).some(x => x.t.k !== 'in') ? flexLauf(vm, tage(vm)) : null;
-  const da = grenze && grenze.inc - grenze.fix > 0 ? grenze.inc - grenze.fix : 0;
-  const VW = 360, VH = 112, T0 = da ? 22 : 10, B = 6, max = Math.max(n, b ? b.length - 1 : 0), hi = Math.max(1000, da, ...a, ...(b || [])), f = x => x.toFixed(1);
-  const X = d => d / max * (VW - G_RAND), Y = v => T0 + (hi - v) / hi * (VH - T0 - B);
-  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none" role="img" aria-label="Ausgegeben im Lauf des Monats"' + scrubAttr(a.map((v, d) => [X(d), Y(v), (d ? d + '. ' + name : 'Anfang ' + name) + ' · ' + eur0(v) + ' €'])) + '>';
-  if (b) s += '<path class="g-vor" d="' + kurve(b.map((v, d) => [X(d), Y(v)])) + '"/>';
-  const line = kurve(a.map((v, d) => [X(d), Y(v)]));
-  s += (a.length > 3 ? gFlaeche(line, 0, VH, null, a.length - 1 === max ? VW : 0) : '') + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
-  if (da) s += '<path class="f-grenze" d="M0 ' + f(Y(da)) + 'H' + (VW - G_RAND) + '"/>';
-  s += '</svg>';
-  return da ? '<span class="f-gt' + (grenze.bal < 0 ? ' neg' : '') + '" style="top:' + f(Y(da) - 20) + 'px">' + (grenze.bal < 0 ? eur0(-grenze.bal) + ' € im Minus' : eur0(grenze.bal) + ' € übrig') + '</span>' + s : s;
-}
 const aZeile = (dot, label, val, cls) => '<div class="kv"><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
-function monthHTML(curYM) {
-  const s = mSum(mYM), isCur = mYM === curYM, name = MONTHS[+mYM.slice(5) - 1];
-  const rest = s.bal < 0 ? '<span class="down">' + eur0(-s.bal) + ' € im Minus</span>' : eur0(s.bal) + ' € übrig';
-  let sub = s.inc || s.fix || s.flex ? rest : '', vgl = '';
-  if (isCur) {
-    const now = new Date(), left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
-    if (s.bal > 0) sub += ' · ' + eur(Math.floor(s.bal / left)) + ' pro Tag';
-    /* Vergleich mit dem Vormonat am selben Tag: weniger ausgegeben ist gut (grün), mehr ist rot */
-    const vm = ymOfIdx(ymIdx(mYM) - 1), tag = vglTag(vm);
-    if (txIn(vm).length) { const b = flexLauf(vm, tag), d = s.flex - b[b.length - 1], am = 'am ' + tag + '. ' + MONTHS[+vm.slice(5) - 1];
-      vgl = '<p class="sub">' + (Math.abs(d) < 100 ? 'So viel wie ' + am : '<span class="' + (d < 0 ? 'up' : 'down') + '">' + eur0(Math.abs(d)) + ' € ' + (d > 0 ? 'mehr' : 'weniger') + '</span> als ' + am) + '</p>'; }
-  }
-  let h = navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
-  h += heroM('Ausgegeben im ' + name, s.flex, sub).replace('</section>', vgl + '</section>');
-  /* Ebenen (v271, sein Wort 12.12.: „Einnahmen, Ausgaben, Fixkosten, Absatz, darunter minimalistisch Sparquote; Fixkosten, Einnahmen, Ausgaben erst beim Tipp darauf (2. Layer)“;
-     dazu „die Ansicht wie jetzt mit dem grünen Punkt“ und „die Ausgabenliste mit Budget genauso erstmal als 2. Ebene“): die erste Seite zeigt nur noch die drei Summen,
-     jede Zeile öffnet ihre Ebene (monthEbene). Klappzeilen und „Flexible Kosten“ stehen seitdem dort. */
-  const geh = (dot, label, val, v) => '<button type="button" class="kv kv-go" data-m="eb" data-v="' + v + '" aria-label="' + label + ' ' + val + ', öffnen"><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b>' + val + CHEV(1) + '</b></button>';
-  h += '<div class="mlauf"><div class="a-graph">' + flexSVG(mYM, curYM, s) + '</div><div class="card a-liste">' +
-    geh('var(--good)', 'Einnahmen', eur0(s.inc) + ' €', 'ein') + geh('var(--c-money)', 'Ausgaben', eur0(s.flex) + ' €', 'aus') + geh('var(--mid)', 'Fixkosten', eur0(s.fix) + ' €', 'fix') + '</div>' +
-    (s.inc > 0 ? '<div class="a-liste a-sq">' + rateRow(s, isCur ? null : mSum(ymOfIdx(ymIdx(mYM) - 1)), isCur ? 'Sparquote bisher' : 'Sparquote') + '</div>' : '') + '</div>';
-  h += DUO;
-  return h;
-}
 
-/* Zweite Ebene eines Monats (v271): oben zurück, darunter der Monat zum Blättern und die Summe; dann, was bis v270 unten eingeklappt stand.
-   Ausgaben: Kategorien mit Budget wie bisher („genauso erstmal“), darunter alle Ausgaben, neueste oben. Einnahmen: einmalige und feste. Fixkosten: Liste mit Jahressumme. */
-const EB_NAME = { aus: 'Ausgaben', ein: 'Einnahmen', fix: 'Fixkosten' };
-function monthEbene(curYM) {
-  const s = mSum(mYM), name = MONTHS[+mYM.slice(5) - 1];
-  let h = navHTML(name + ' ' + mYM.slice(0, 4), mYM < curYM, 'Einen Monat');
-  if (mEb === 'aus') {
-    const tx = txIn(mYM).filter(x => x.t.k !== 'in'), bud = MF.budgets || {};
-    h += heroM('', s.flex, '');
-    h += secHTML('Budget', '', secAct('data-m="budget"', 'Budget')) + (s.flex > 0 || live(bud) ? catsHTML(s.cats, bud, mYM) : '<p class="note">Noch kein Budget. Mit „Budget“ legst du fest, wie viel du je Kategorie im Monat ausgeben willst.</p>');
-    h += secHTML('Alle Ausgaben', tx.length ? String(tx.length) : '') + (tx.length ? '<ul class="entries">' + ausListe(tx) + '</ul>' : '<p class="note">Im ' + name + ' noch keine Ausgaben.</p>');
-  } else if (mEb === 'ein') {
-    const one = txIn(mYM).filter(x => x.t.k === 'in'), fxIn = fixedIn(mYM).filter(x => x.f.kind === 'in').sort((a, b) => b.f.amount - a.f.amount);
-    h += heroM('', s.inc, '');
-    h += '<ul class="entries">' + one.map(incomeRow).join('') + fxIn.map(fixedRow).join('') + actRow('data-m="newin"', 'Feste Einnahme', true) + '</ul>';
-  } else {
-    const fx = fixedIn(mYM).filter(x => x.f.kind === 'fix').sort((a, b) => b.f.amount - a.f.amount), fixYear = fx.reduce((t, x) => t + x.f.amount * 12 / x.f.every, 0);
-    h += heroM('', s.fix, fx.length ? eur0(fixYear) + ' € im Jahr' : '');
-    h += '<ul class="entries">' + fx.map(fixedRow).join('') + actRow('data-m="newfix"', 'Fixkosten', true) + '</ul>';
-  }
-  return h + '<div class="fuss">' + DUO + '</div>';
-}
-/* Ausgaben nach Kategorie, in der Reihenfolge der Budgetkarte darüber (größte Summe zuerst), in der Kategorie die neueste oben (v279, sein Wort 12.12.: „auch die Ausgaben sortieren“) */
-function ausListe(tx) {
-  const sum = {}; tx.forEach(x => { sum[x.t.c] = (sum[x.t.c] || 0) + x.t.a; });
-  return Object.keys(sum).sort((a, b) => sum[b] - sum[a]).map(c => { const t = tx.filter(x => String(x.t.c) === c); return t.length ? '<li class="grp">' + catName(c) + '</li>' + t.map(x => txRow(x, true)).join('') : ''; }).join('');
-}
 
-function yearSVG(ms, hl) {
-  const VW = 360, VH = 170, L = 46, R = 14, T = 10, B = 22;
-  let lo = 0, hi = 0;
-  ms.forEach(s => { if (s) { lo = Math.min(lo, s.bal); hi = Math.max(hi, s.bal); } });
-  if (hi - lo < 10000) hi = lo + 10000;
-  const step = [2500, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000].find(x => x >= (hi - lo) / 3) || 10000000;
-  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
-  const Y = v => T + (hi - v) / (hi - lo) * (VH - T - B), slot = (VW - L - R) / 12, bw = slot * 0.56, f = n => n.toFixed(1);
-  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Bilanz pro Monat"' + scrubAttr(ms.map((m, i) => m ? [L + slot * (i + 0.5), Math.min(Y(m.bal), Y(0)), MONTHS[i] + ' · ' + (minus(m.bal) || '+') + eur0(m.bal) + ' €'] : null).filter(Boolean), 'balken') + '>';
-  for (let v = lo; v <= hi; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + (v < 0 ? '−' : '') + eur0(v) + '</text>';
-  ms.forEach((m, i) => {
-    const cx = L + slot * (i + 0.5);
-    if (m) { const y = Y(m.bal), y0 = Y(0), hgt = Math.max(1.5, Math.abs(y - y0)); s += balken((m.bal < 0 ? 'g-neg' : 'g-pos') + (hl < 0 || i === hl ? ' jetzt' : ''), cx - bw / 2, m.bal < 0 ? y0 : y0 - hgt, bw, hgt, m.bal < 0); }
-    s += '<text text-anchor="middle" x="' + f(cx) + '" y="' + (VH - 6) + '">' + MONTHS[i].charAt(0) + '</text>';
-  });
-  return s + '</svg>';
-}
 
-/* Summen eines Jahres bis einschließlich Monat lastM: ms = Monate mit Einträgen (sonst null), tot = Jahressumme */
-function ySum(y, lastM) {
-  const ms = [], tot = { inc: 0, fix: 0, flex: 0, bal: 0, cats: {} };
-  let first = 0, last = 0;
-  for (let m = 1; m <= 12; m++) {
-    const s = m <= lastM ? mSum(y + '-' + pad(m)) : null, has = !!s && (s.inc || s.fix || s.flex);
-    ms.push(has ? s : null);
-    if (!has) continue;
-    tot.inc += s.inc; tot.fix += s.fix; tot.flex += s.flex; tot.bal += s.bal;
-    for (const c in s.cats) tot.cats[c] = (tot.cats[c] || 0) + s.cats[c];
-    if (!first) first = m; last = m;
-  }
-  return { ms, tot, first, last };
-}
-function yearHTML(curYM) {
-  const y = mYear, curY = +curYM.slice(0, 4), lastM = y < curY ? 12 : y > curY ? 0 : +curYM.slice(5);
-  const Y = ySum(y, lastM), ms = Y.ms, tot = Y.tot, first = Y.first, last = Y.last;
-  let h = navHTML(String(y), y < curY, 'Ein Jahr');
-  const span = !first ? '' : first === last ? MONTHS[first - 1] : MONTHS[first - 1] + ' bis ' + MONTHS[last - 1];
-  h += heroM('Bilanz ' + y, tot.bal, first ? span : 'Keine Einträge in diesem Jahr.');
-  if (!first) return h;
-  h += barHTML(tot) + sumTiles(tot) + rateHTML(tot, ySum(y - 1, 12).tot, 'Sparquote');
-  h += '<div class="card chart"><p class="note">Bilanz pro Monat in €</p>' + yearSVG(ms, y === curY ? +curYM.slice(5) - 1 : -1) + '</div>';
-  /* Der Graph zeigt die Monate schon; die Liste dazu (Sprung in den Monat) und die Kategorien sind je eine eingeklappte Zeile */
-  h += '<div class="folds">' + foldHTML('budgetMonate', 'Monate', '', ms.filter(Boolean).length, ms.map((s, i) => s ? '<li><button type="button" class="two" data-m="goto" data-ym="' + y + '-' + pad(i + 1) + '" aria-label="' + MONTHS[i] + ' öffnen">' +
-    '<span class="l"><span>' + MONTHS[i] + '</span><small>' + eur0(s.inc) + ' € ein · ' + eur0(s.fix + s.flex) + ' € aus</small></span>' +
-    '<b' + (minus(s.bal) ? ' class="neg"' : '') + '>' + (minus(s.bal) || '+') + eur0(s.bal) + ' €</b></button></li>' : '').reverse().join('')) +
-    (tot.flex > 0 ? foldHTML('kategorien', 'Flexible Kosten nach Kategorie', '', Object.keys(tot.cats).length, '', catsHTML(tot.cats)) : '') + '</div>';
-  return h;
-}
 
 /* ---------- Finanzen: Haushaltsbuch ----------
    Vermögen (Konten, Stände, Sparziele, Umbuchungen) ist seit v156 ausgebaut (sein Wort 28.11.: „Abschnitt Vermögen ist mir zu anstrengend und unnötig, mach nur Haushaltsbuch
    mit Einnahmen, Ausgaben etc. und automatisches Eintragen“). Die Daten bleiben im Speicher und in der Sicherung (MF.acc, MF.bal, MF.goals, acc und to an Buchungen, k 'tr'):
    normMF und normMY lassen sie stehen, eine Buchung behält beim Ändern ihr Konto. */
-function renderMoney() {
-  const el = $('#v-haushalt'), curYM = todayKey().slice(0, 7), moved = !!mNow && mNow !== curYM;
-  /* Monatswechsel, während die App offen ist: Stand die Wahl auf dem bisher laufenden Monat oder Jahr, geht sie mit.
-     Sonst bekämen neue Buchungen den letzten Tag des alten Monats. */
-  if (!isYM(mYM) || (moved && mYM === mNow)) mYM = curYM;
-  if (!mYear || (moved && mYear === +mNow.slice(0, 4))) mYear = +curYM.slice(0, 4);
-  mNow = curYM;
-  /* Kopf: rechts klein Monat/Jahr (nur wenn es etwas zu blättern gibt) */
-  const kopf = seg => seg ? '<div class="card-head">' + seg + '</div>' : '';
-  const seg = segMY(mMode === 'year', 'data-m="mode" data-v="month"', 'data-m="mode" data-v="year"', true);
-  if (!hasMoney()) {
-    /* P9 (Sichtung N8): ein Hauptknopf statt vier; Einnahme wählt man im Blatt selbst (Chips), feste Posten und Budget stehen danach im Monat */
-    el.innerHTML = kopf('') + emptyHTML('haushalt', 'Noch nichts eingetragen', 'Trag ein, was du ausgibst und einnimmst. Dann siehst du, was im Monat übrig bleibt.',
-      '<button type="button" class="primary" data-m="add">Ausgabe eintragen</button><p class="e-leise">Feste Kosten und Budget danach im Monat</p>');
-    return;
-  }
-  if (mMode === 'year') mEb = '';
-  el.innerHTML = kopf(seg) + (mMode === 'year' ? yearHTML(curYM) : monthHTML(curYM));
-  anMalen();
-}
 
-/* Klicks in Finanzen, auf der Seite und im Blatt einer Ebene (ansheet) */
-function mKlick(e) {
-  const t = e.target.closest('[data-m]'); if (!t) return;
-  const a = t.dataset.m;
-  if (a === 'add') return openM('tx');
-  if (a === 'tx') return openM('tx', t.dataset.id);
-  if (a === 'newfix') return openM('fixed', null, 'fix');
-  if (a === 'newin') return openM('fixed', null, 'in');
-  if (a === 'income') return openM('tx', null, 'in');
-  if (a === 'budget') return openM('budget', t.dataset.c || null);
-  if (a === 'fixed') return openM('fixed', t.dataset.id);
-  if (a === 'eb') mEb = t.dataset.v;   // öffnet das Blatt der Ebene (anMalen)
-  else if (a === 'mode') { mMode = t.dataset.v; if (mMode === 'year') mYear = +mYM.slice(0, 4); }
-  else if (a === 'goto') { mYM = t.dataset.ym; mMode = 'month'; $('#scroll').scrollTop = 0; }
-  else if (a === 'prev' || a === 'next') {
-    const d = a === 'prev' ? -1 : 1;
-    if (mMode === 'year') mYear += d;
-    else mYM = ymOfIdx(ymIdx(mYM) + d);
-  }
-  renderMoney();
-}
 
-const mdlg = $('#msheet');
-let mE = { mode: 'tx', id: null, kind: 'out', cat: 'essen', every: 1 };
 const findTx = id => { for (const y in MY) if (MY[y].tx[id]) return { y, t: MY[y].tx[id] }; return null; };
-function paintM() {
-  const tx = mE.mode === 'tx', fx = mE.mode === 'fixed', bg = mE.mode === 'budget';
-  $('#m-note-fld').hidden = !tx; $('#m-date-fld').hidden = !tx;
-  /* Ausgabe oder Einnahme wählt man im Blatt; es öffnet als Ausgabe, weil das der häufige Fall ist */
-  $('#m-kind').hidden = !tx;
-  mdlg.querySelectorAll('#m-kind .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === mE.kind)));
-  $('#m-cat-fld').hidden = !(bg || (tx && mE.kind === 'out'));
-  $('#m-name-fld').hidden = !fx; $('#m-every-fld').hidden = !fx; $('#m-from-fld').hidden = !fx;
-  $('#m-roll-fld').hidden = !bg;
-  if (bg) { const cy = carryIn(mE.cat, todayKey().slice(0, 7)); $('#m-roll-s').textContent = cy > 0 ? 'Aus den Vormonaten angespart: ' + eur0(cy) + ' €.' : 'Was am Monatsende übrig ist, kommt im nächsten Monat dazu.'; }
-  const all = allCats(), extraSel = all.findIndex(c => c[0] === mE.cat) >= QUICK, showAll = bg || mE.more || extraSel;
-  $('#m-catnew-row').hidden = !(mE.newCat && showAll);
-  $('#m-cat').innerHTML = (showAll ? all : all.slice(0, QUICK)).map(c => '<button type="button" class="chip" data-c="' + esc(c[0]) + '" aria-pressed="' + (c[0] === mE.cat) + '">' + c[1] + '</button>').join('') +
-    (showAll ? '<button type="button" class="chip" data-c="__new" aria-expanded="' + !!mE.newCat + '">' + (mE.newCat ? 'Abbrechen' : '+ Kategorie') + '</button>' : '') +
-    (extraSel || bg ? '' : '<button type="button" class="chip more" data-c="__more" aria-expanded="' + showAll + '" aria-label="' + (showAll ? 'Weniger Kategorien zeigen' : 'Mehr Kategorien zeigen') + '"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 7h10' + (showAll ? '' : 'M7 2v10') + '"/></svg></button>');
-  $('#m-note').placeholder = mE.kind === 'in' ? 'optional, z. B. Gehalt' : 'optional, z. B. Rewe';
-  mdlg.querySelectorAll('#m-every .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.e === mE.every)));
-  $('#lbl-m-amt').textContent = bg ? 'Budget pro Monat' : 'Betrag';
-  if (bg) {
-    const cur = (MF.budgets || {})[mE.cat];
-    $('#ms-title').textContent = 'Budget';
-    $('#m-del').hidden = !cur; $('#m-del').textContent = 'Budget entfernen';
-  } else if (tx) $('#ms-title').textContent = (mE.kind === 'in' ? 'Einnahme' : 'Ausgabe') + (mE.id ? ' ändern' : ' eintragen');
-  else $('#ms-title').textContent = (mE.kind === 'in' ? 'Feste Einnahme' : 'Fixkosten') + (mE.id ? ' ändern' : '');
-}
-function openM(mode, id, kind, date) {
-  const tk = todayKey(), curYM = tk.slice(0, 7);
-  if (!isYM(mYM)) mYM = curYM;
-  $('#m-err').hidden = true; $('#m-end').hidden = true; $('#m-del').hidden = true;
-  if (mode === 'budget') {
-    const c = id && allCats().some(x => x[0] === id) ? id : CATS[0][0], cur = (MF.budgets || {})[c];
-    mE = { mode: 'budget', id: null, kind: 'out', cat: c, every: 1 };
-    $('#m-amt').value = cur ? eurF(cur) : '';
-    $('#m-roll').checked = !!(cur && (MF.roll || {})[c]);
-    paintM();
-    openDlg(mdlg);
-    mdlg.scrollTop = 0;
-    fokus($('#m-amt'));
-    return;
-  }
-  if (mode === 'tx') {
-    const hit = id ? findTx(id) : null;
-    /* Eine Buchung mit Konto (aus der Zeit mit Vermögen) behält es beim Ändern */
-    const k = hit ? hit.t.k : kind === 'in' ? 'in' : 'out';
-    mE = { mode: 'tx', id: hit ? id : null, oldY: hit ? hit.y : null, kind: k, cat: hit && hit.t.c ? hit.t.c : 'essen', every: 1, more: false, t: hit ? hit.t.t || 0 : 0, acc: hit ? hit.t.acc || null : null };
-    $('#m-amt').value = hit ? eurF(hit.t.a) : '';
-    $('#m-note').value = hit ? hit.t.n : '';
-    $('#m-date').max = tk;
-    $('#m-date').value = hit ? hit.t.d : isKey(date) ? date : mYM === curYM ? tk : keyOf(new Date(+mYM.slice(0, 4), +mYM.slice(5), 0, 12));
-    $('#m-del').hidden = !hit; $('#m-del').textContent = 'Eintrag löschen';
-  } else {
-    const f = id ? MF.fixed[id] : null;
-    mE = { mode: 'fixed', id: f ? id : null, kind: f ? f.kind : kind === 'in' ? 'in' : 'fix', cat: 'essen', every: f ? f.every : 1, to: f ? f.to : null, acc: f ? f.acc || null : null, day: f ? f.day || null : null };
-    $('#m-name').value = f ? f.name : '';
-    $('#m-name').placeholder = mE.kind === 'in' ? 'z. B. Gehalt' : 'z. B. Miete';
-    $('#m-amt').value = f ? eurF(f.amount) : '';
-    $('#m-from').value = f ? f.from : mYM;
-    if (f) {
-      $('#m-del').hidden = false; $('#m-del').textContent = 'Ganz löschen, auch aus früheren Monaten';
-      if (mYM > f.from && (!f.to || f.to >= mYM)) { $('#m-end').hidden = false; $('#m-end').textContent = 'Ab ' + MONTHS[+mYM.slice(5) - 1] + ' ' + mYM.slice(0, 4) + ' beenden'; }
-    }
-  }
-  paintM();
-  openDlg(mdlg);
-  mdlg.scrollTop = 0;
-  fokus(mode === 'fixed' && !mE.id ? $('#m-name') : $('#m-amt'));
-}
-function closeM() { closeDlg(mdlg); }
-/* Eigene Kategorie anlegen und gleich auswählen */
-function addCatM() {
-  const i = $('#m-catnew'), name = i.value.trim().slice(0, 24), x = $('#m-err'); if (!name) return i.focus();
-  if (allCats().some(c => c[1].toLowerCase() === esc(name).toLowerCase())) { x.textContent = 'Diese Kategorie gibt es schon.'; x.hidden = false; return; }
-  const id = 'c' + Date.now().toString(36).slice(-7) + Math.random().toString(36).slice(2, 5), p = { cats: {} }; p.cats[id] = { n: name }; mfdoc.patch(p);
-  x.hidden = true; i.value = ''; mE.cat = id; mE.newCat = false;
-  if (mE.mode === 'budget') { $('#m-amt').value = ''; $('#m-roll').checked = false; }
-  paintM();
-}
 
 /* ---------- Training: Cardio ---------- */
 /* Es gibt nur noch Läufe draußen (v79, Wunsch des Nutzers: „laufe nur noch draußen“, „lösche die Daten von indoor“; auf Nachfrage „Endgültig löschen“).
@@ -6687,13 +6323,6 @@ function calDayHTML() {
   return h + '<ul class="entries">' + btn('data-c="w" aria-label="Eintrag ändern"', kg2(w) + ' kg', t ? schnittT() + ' ' + kg(t.m) + ' kg' : '', '') + '</ul>';
 }
 /* ---------- Kalender wie in iOS (v144) ---------- */
-/* Sein Auftrag vom 27.11. mit zwei Bildern aus Apples Kalender: „passe den Kalender noch an; will auch so drauf klicken können auf Tag, dann gleiche Ansicht, und auch die Farben übernehmen,
-   also basically wie Kalender-App von iOS, damit ich die nicht mehr nutzen muss, mit allen Features“. Gilt nur für den Kalender auf Heute mit Terminen (kalIos), die Bereiche behalten ihren.
-   Monat: Striche zwischen den Wochen, je Tag bis zu drei Zeichen in der Farbe des Kalenders (ganztägig und über mehrere Tage ein Strich, sonst ein Punkt), Wochenende grau.
-   Tag: oben die Woche (wischen = andere Woche), Titel, „Ganztägig“ mit Kapseln, darunter die Stunden mit den Terminen als Blöcken (überlappende nebeneinander), heute die rote Linie der Uhrzeit.
-   Wischen über die Stunden = Tag davor oder danach; Tipp auf eine freie Stelle = neuer Termin zu dieser halben Stunde; Tipp auf einen Termin = ansehen und ändern. Suche über Titel und Ort. */
-let cView = 'monat', cVor = 'monat', cQ = '', cJetztT = null, cWisch = false, cLauf = null, cZieht = false, cSpaeter = false;   // cLauf: laufende Bewegung (Blättern, Monat ↔ Tag), cZieht: der Finger zieht gerade; solange wird nicht neu gezeichnet (cSpaeter: danach)
-let TL_H = 36; const TL_OBEN = 12;   // Höhe einer Stunde (wie bei Apple rund 35 pt), Abstand über 0:00 (Hälfte der Zeile mit der Uhrzeit)
 /* Bewegung wie in iOS: eine Feder ohne Nachschwingen (kritisch gedämpft), ausgemessen an seinem Video aus Apples Kalender (60 Bilder je Sekunde, Monat → Tag):
    nach 0,1 s die Hälfte des Wegs, nach 0,2 s 85 %, nach 0,33 s 98 %. Das passt zu x(t) = 1 − (1 + ωt)·e^(−ωt) mit ω = 17 je Sekunde. Als linear()-Kurve mit 25 Punkten über 0,45 s,
    wo der Browser sie kennt (Safari ab 17.2), sonst eine ähnliche Bézierkurve. */
@@ -6702,215 +6331,6 @@ const KAL_D = 450, KAL_EASE = (() => {
   for (let i = 0; i <= 24; i++) p.push(+(x(KAL_D / 1000 * i / 24) / ende).toFixed(4));
   return window.CSS && CSS.supports && CSS.supports('animation-timing-function', 'linear(0, 1)') ? 'linear(' + p.join(', ') + ')' : 'cubic-bezier(.3,.75,.2,1)';
 })();
-const RUNTER = '<svg viewBox="0 0 17 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l7 7 7-7"/></svg>';
-const ZURUECK = '<svg viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>';
-const kalIos = () => cMode === 'all' && kalDa();
-/* Kalenderwoche nach ISO 8601 (v152, Einstellungen → Kalender): Die Woche gehört zu dem Jahr, in dem ihr Donnerstag liegt; Woche 1 enthält den 4. Januar */
-const kwVon = k => { const d = parseKey(k), t = addDays(d, 3 - wd(d)), n = Math.round((t - new Date(t.getFullYear(), 0, 1, 12)) / 864e5); return 1 + Math.floor(n / 7); };
-const KAL_ICON = '<svg viewBox="0 0 11 11" fill="none" aria-hidden="true"><rect x="1" y="1.6" width="9" height="8.4" rx="1.6" stroke="rgba(0,0,0,.62)" stroke-width="1.1"/><path d="M1 4h9" stroke="rgba(0,0,0,.62)" stroke-width="1.1"/><path d="M3.2 5.9h.9M5.05 5.9h.9M6.9 5.9h.9M3.2 7.8h.9M5.05 7.8h.9" stroke="rgba(0,0,0,.62)" stroke-width="1"/></svg>';
-const kalF = x => x.f || 'var(--accent)';   // x.f ist in kalNorm geprüft (#RRGGBB)
-const kalLang = x => !!x.g || kalVon(x) !== kalBis(x);
-const DF_TT = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
-/* Zeichen eines Tags im Monat und in der Wochenleiste auf Heute, wie in Apples Kalender: eine Kapsel mit einem Abschnitt je Termin (höchstens sechs, ganztägige zuerst),
-   ein einzelner Termin mit Uhrzeit nur ein Punkt. Die Farbe ist die seines Kalenders, dunkel gedämpft (--mk), wie Apple sie im Monat zeigt. */
-const kalMk = x => 'color-mix(in srgb,' + kalF(x) + ' var(--mk),#000)';
-function kalMarken(k) {
-  const ts = kalAm(k); if (!ts.length) return '<i class="mk"></i>';
-  if (ts.length === 1 && !kalLang(ts[0])) return '<i class="mk"><span class="pt" style="background:' + kalMk(ts[0]) + '"></span></i>';
-  return '<i class="mk"><span class="kap">' + ts.slice(0, 6).map(x => '<span style="background:' + kalMk(x) + '"></span>').join('') + '</span></i>';
-}
-const minVon = t => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
-/* Teil eines Termins mit Uhrzeit an Tag k in Minuten: über Mitternacht von 0:00 bzw. bis 24:00 */
-const kalStrecke = (x, k) => { const a = kalVon(x) === k ? minVon(x.s) : 0, b = keyOf(new Date(x.e)) === k ? minVon(x.e) : 1440; return [a, Math.max(b, a + 15)]; };
-/* Überlappende Termine nebeneinander: Gruppen, die sich zeitlich berühren, in Spalten; jeder nimmt die erste freie Spalte */
-function kalSpalten(liste) {
-  const out = []; let grp = [], ende = -1;
-  const fertig = () => { const sp = []; grp.forEach(o => { let c = sp.findIndex(e => e <= o.a); if (c < 0) { c = sp.length; sp.push(0); } sp[c] = o.b; o.c = c; }); grp.forEach(o => { o.n = sp.length; out.push(o); }); grp = []; };
-  liste.forEach(o => { if (grp.length && o.a >= ende) fertig(); grp.push(o); ende = Math.max(ende, o.b); });
-  if (grp.length) fertig();
-  return out;
-}
-function kalKlassen(ios) { cdlg.classList.toggle('ios', ios); cdlg.classList.toggle('tag', ios && cView === 'tag'); cdlg.classList.toggle('such', ios && cView === 'such'); }
-/* Große Überschrift im Monat: der Monat, der oben im Blick ist (mit Jahr, wenn es nicht das laufende ist) */
-function kalMonTitel() {
-  const b = $('#cs-body'), oben = b.getBoundingClientRect().top + 24, ms = b.querySelectorAll('.cm'); if (!kalIos() || cView !== 'monat' || !ms.length) return;
-  let m = ms[0]; for (const x of ms) { if (x.getBoundingClientRect().top <= oben) m = x; else break; }
-  const ym = m.dataset.ym, t = MONTHS[+ym.slice(5) - 1] + (ym.slice(0, 4) !== todayKey().slice(0, 4) ? ' ' + ym.slice(0, 4) : '');
-  if ($('#cs-mon').textContent !== t) $('#cs-mon').textContent = t;
-}
-let kalMonT = 0;
-/* Tag (v147, sein Video aus Apples Kalender): Die Woche und der Tag liegen je dreimal nebeneinander (davor, jetzt, danach; data-slot -1, 0, 1) und folgen beim Wischen dem Finger.
-   Nur die mittleren sind bedienbar, die beiden daneben sind inert. Die Zeitleiste des mittleren trägt die id tl. */
-const monVon = k => keyOf(addDays(parseKey(k), -wd(parseKey(k))));
-function kalWocheHTML(mon) {
-  const tk = todayKey(), m0 = parseKey(mon);
-  let h = '';
-  for (let i = 0; i < 7; i++) {
-    const d = addDays(m0, i), kk = keyOf(d);
-    h += '<button type="button" class="tw' + (kk === cSel ? ' sel' : '') + (kk === tk ? ' now' : '') + (i > 4 ? ' we' : '') + '" data-c="tag" data-d="' + kk + '" aria-label="' + DAYS_LONG[i] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + '"' + (kk === cSel ? ' aria-current="date"' : '') + '><small>' + DAYS[i].charAt(0) + '</small><b>' + d.getDate() + '</b></button>';
-  }
-  return '<div class="tv-wk" data-w="' + mon + '" role="group" aria-label="Woche">' + h + '</div>';
-}
-function kalSeiteHTML(k) {
-  const tk = todayKey(), d0 = parseKey(k);
-  const ts = kalAm(k), ganz = ts.filter(x => x.g || (kalVon(x) < k && kalBis(x) > k)), zeit = kalSpalten(ts.filter(x => ganz.indexOf(x) < 0).map(x => { const s = kalStrecke(x, k); return { x, a: s[0], b: s[1] }; }).sort((p, q) => p.a - q.a || q.b - p.b));
-  let tl = '';
-  for (let h = 0; h <= 24; h++) tl += '<div class="tl-h" style="top:' + (TL_OBEN + h * TL_H) + 'px"><span>' + pad(h % 24) + ':00</span></div>';
-  tl += '<div class="tl-ev">' + zeit.map(o => {
-    const x = o.x, hoch = Math.max(18, (o.b - o.a) * TL_H / 60 - 2), kurz = hoch < 31, w = 100 / o.n;
-    return '<button type="button" class="tl-e' + (kurz ? ' kurz' : '') + '" data-c="termin" ' + kalAttr(x) + ' style="--c:' + kalF(x) + ';top:' + (TL_OBEN + o.a * TL_H / 60 + 1) + 'px;height:' + hoch + 'px;left:calc(' + (o.c * w) + '% + 1px);width:calc(' + w + '% - 2px)" aria-label="' + esc(x.t || 'Ohne Titel') + ', ' + kalZeit(x, k) + '">' +
-      '<i class="kf" style="background:' + kalF(x) + '"></i><b>' + esc(x.t || 'Ohne Titel') + '</b><small>' + kalZeit(x, k) + (x.o && !kurz ? ' · ' + esc(x.o) : '') + '</small></button>';
-  }).join('') + '</div>';
-  if (k === tk) tl += '<div class="tl-now"></div>';
-  return '<div class="tv" data-d="' + k + '" style="--tlh:' + (24 * TL_H + 24) + 'px"><h3 class="tv-t">' + DAYS_LONG[wd(d0)] + ' – ' + DF_TT.format(d0) + (E.kw === 1 ? '<small> · KW ' + kwVon(k) + '</small>' : '') + '</h3>' +
-    (ganz.length ? '<div class="tv-g"><span>Ganztägig</span><div class="tv-gl">' + ganz.map(x => '<button type="button" class="tv-gp" data-c="termin" ' + kalAttr(x) + ' style="--c:' + kalF(x) + '" aria-label="' + esc(x.t || 'Ohne Titel') + ', ganztägig"><i class="kf" style="background:' + kalF(x) + '">' + KAL_ICON + '</i><span>' + esc(x.t || 'Ohne Titel') + '</span></button>').join('') + '</div></div>' : '') +
-    '<div class="tl"><div class="tl-in">' + tl + '</div></div></div>';
-}
-/* Rote Linie der Uhrzeit (auf jeder Seite, die heute zeigt), jede halbe Minute nachgezogen, solange der Tag offen ist */
-function kalJetzt() {
-  const m = minVon(Date.now());
-  document.querySelectorAll('#cs-day .tl-now').forEach(n => {
-    n.style.top = (TL_OBEN + m * TL_H / 60) + 'px'; n.innerHTML = '<span>' + uhrT(m) + '</span>';
-    n.parentNode.querySelectorAll('.tl-h').forEach((h, i) => h.classList.toggle('weg', Math.abs(m - i * 60) < 24));   // die volle Stunde gleich daneben weicht der Uhrzeit wie in iOS
-  });
-}
-/* Woche und Tag ordnen: Für den gewählten Tag stehen davor, jetzt und danach bereit. Was schon da ist, bleibt (mit seinem Scrollstand), Fehlendes kommt dazu, Übriges geht.
-   Neue Seiten stehen auf derselben Höhe wie die mittlere: So liegen die Stunden beim Blättern auf einer Linie. */
-function kalReihe(box, sel, attr, keys, html) {
-  const da = [];
-  box.querySelectorAll(sel).forEach(el => { const i = keys.indexOf(el.dataset[attr]); if (i < 0 || da[i]) el.remove(); else da[i] = el; });
-  const neu = [];
-  keys.forEach((k, i) => {
-    if (!da[i]) { box.insertAdjacentHTML('beforeend', html(k)); da[i] = box.lastElementChild; neu.push(da[i]); }
-    const el = da[i]; el.dataset.slot = i - 1; el.style.transform = i === 1 ? '' : 'translate3d(' + (i - 1) * 100 + '%,0,0)';
-    if (i === 1) el.removeAttribute('inert'); else el.setAttribute('inert', '');
-  });
-  return neu;
-}
-function kalOrdnen() {
-  const box = $('#cs-day'), wb = box.querySelector('.tv-wb'), tb = box.querySelector('.tv-b'); if (!wb || !tb) return;
-  const mitte = tb.querySelector('.tv[data-d="' + cSel + '"] .tl') || $('#tl'), y = mitte ? mitte.scrollTop : 0, mon = monVon(cSel);
-  kalReihe(wb, '.tv-wk', 'w', [-7, 0, 7].map(n => keyOf(addDays(parseKey(mon), n))), kalWocheHTML);
-  kalReihe(tb, '.tv', 'd', [-1, 0, 1].map(n => keyOf(addDays(parseKey(cSel), n))), kalSeiteHTML).forEach(el => { el.querySelector('.tl').scrollTop = y; });
-  tb.querySelectorAll('.tl').forEach(t => { t.id = t.parentNode.dataset.slot === '0' ? 'tl' : ''; if (!t.id) t.removeAttribute('id'); });
-  kalAuswahl(); kalJetzt();
-}
-/* Der gewählte Tag in allen drei Wochen */
-function kalAuswahl() {
-  document.querySelectorAll('#cs-day .tw').forEach(b => { const s = b.dataset.d === cSel; b.classList.toggle('sel', s); if (s) b.setAttribute('aria-current', 'date'); else b.removeAttribute('aria-current'); });
-}
-/* Tag neu malen. keep: Scrollstand behalten (neu gemeldete Termine). Sonst steht der Blick eine Stunde vor jetzt (heute), vor dem ersten Termin oder bei 7:30. */
-function kalTagMalen(keep) {
-  const box = $('#cs-day'), alt = $('#tl'), y = alt ? alt.scrollTop : 0, h0 = TL_H;
-  TL_H = [28, 36, 48].indexOf(E.kalH) >= 0 ? E.kalH : 36;   // Stundenhöhe aus den Einstellungen (v150): kompakt, normal, groß
-  box.innerHTML = '<div class="tv-k"><div class="tv-wb"></div></div><div class="tv-b"></div>';
-  kalOrdnen();
-  clearInterval(cJetztT); cJetztT = setInterval(() => { if (!cdlg.open) { clearInterval(cJetztT); cJetztT = null; } else kalJetzt(); }, 30000);
-  const erst = kalAm(cSel).filter(x => !x.g && !(kalVon(x) < cSel && kalBis(x) > cSel)).map(x => kalStrecke(x, cSel)[0]).sort((a, b) => a - b)[0];
-  const ziel = cSel === todayKey() ? minVon(Date.now()) - 90 : erst != null ? erst - 30 : 450, top = keep ? y : Math.max(0, TL_OBEN + ziel * TL_H / 60);
-  box.querySelectorAll('.tl').forEach(t => { t.scrollTop = keep ? Math.round(top * TL_H / h0) : top; });
-}
-/* Der Knopf oben links wechselt seinen Inhalt (Pfeil nach unten ↔ „‹ Monat“): Er wächst oder schrumpft dabei weich und kommt aus der Unschärfe, wie in Apples Kalender.
-   w0: Breite vorher (gemessen, bevor sich die Klassen geändert haben). */
-function knopfMorph(html, w0) {
-  const el = $('#cs-close'); if (el.dataset.k === html) return;   // verglichen wird mit dem gemerkten Text: innerHTML schreibt das SVG anders zurück
-  w0 = w0 || el.offsetWidth; el.innerHTML = html; el.dataset.k = html;
-  if (ruhig() || !w0 || !el.offsetWidth) return;
-  el.animate([{ width: w0 + 'px' }, { width: el.offsetWidth + 'px' }], { duration: 420, easing: KAL_EASE });
-  el.animate([{ filter: 'blur(5px)', opacity: .5 }, { filter: 'blur(0px)', opacity: 1 }], { duration: 300, easing: 'ease-out' });
-}
-const kalKnopf = () => ZURUECK + esc(MONTHS[+cSel.slice(5, 7) - 1]);
-/* Eine Bewegung beginnt: Sie endet, wenn alle ihre Animationen durch sind, oder sofort mit cLauf.ende() (der Kalender wird geschlossen oder neu geöffnet).
-   Hat sich in der Zwischenzeit etwas geändert (neue Termine), wird danach neu gezeichnet. */
-function kalLauf(anims, ende) {
-  const lauf = { anims, nachher: false, ende: () => { if (cLauf !== lauf) return; cLauf = null; ende(); anims.forEach(a => a.cancel()); if ((lauf.nachher || cSpaeter) && cdlg.open) { cSpaeter = false; paintCal(true); } } };
-  cLauf = lauf;
-  Promise.all(anims.map(a => a.finished)).then(lauf.ende, () => {});
-  if (!anims.length) lauf.ende();
-}
-/* Zum Tag k blättern. Woche und Tag gleiten von dx0 (wo der Finger losließ, in px) an ihren Platz, mit dem Schwung v (px je ms). Liegt k weiter weg als ein Tag
-   (Tipp in der Woche, Wischen über die Woche, „Heute“), zeigt die Seite daneben vorher schon k; ebenso die Woche daneben, wenn die Woche wechselt.
-   art: 'tag' (über den Tag gewischt) oder 'woche' (über die Woche); k gleich dem gewählten Tag: zurück an den Platz. */
-function kalBlaettern(k, art, dx0, v) {
-  const box = $('#cs-day'), tb = box.querySelector('.tv-b'), wb = box.querySelector('.tv-wb'); if (!tb || !wb || cLauf) return;
-  const alt = cSel, W = tb.clientWidth || 1, dir = k > alt ? 1 : k < alt ? -1 : 0, wAlt = monVon(alt), wNeu = monVon(k), wdir = wNeu > wAlt ? 1 : wNeu < wAlt ? -1 : 0;
-  const ersetze = (rahmen, sel, slot, html, attr, key) => {
-    const nb = rahmen.querySelector(sel + '[data-slot="' + slot + '"]'); if (!nb || nb.dataset[attr] === key) return;
-    nb.insertAdjacentHTML('afterend', html(key)); const neu = nb.nextElementSibling; nb.remove();
-    neu.dataset.slot = slot; neu.style.transform = 'translate3d(' + slot * 100 + '%,0,0)'; neu.setAttribute('inert', '');
-    const tl = neu.querySelector('.tl'), mitte = $('#tl'); if (tl && mitte) tl.scrollTop = mitte.scrollTop;
-  };
-  if (dir) ersetze(tb, '.tv', dir, kalSeiteHTML, 'd', k);
-  if (wdir) ersetze(wb, '.tv-wk', wdir, kalWocheHTML, 'w', wNeu);
-  cSel = k; kalAuswahl(); kalJetzt();
-  if (dir) knopfMorph(kalKnopf());
-  const anims = [];
-  if (!ruhig()) {
-    /* Aus dem Wischen: Die Kurve beginnt mit dem Schwung des Fingers (Steigung am Anfang = Schwung × Dauer / Weg) und läuft weich aus; ohne Schwung (Tipp, „Heute“) die Feder */
-    const weg = -dir * W - (art === 'tag' ? dx0 : 0), rest = Math.abs(weg), dauer = v ? Math.round(Math.max(220, Math.min(380, rest / Math.max(Math.abs(v), .8) * 1.6))) : KAL_D;
-    const steil = v && rest > 1 ? Math.max(.3, Math.min(.9, Math.abs(v) * dauer / rest * .25)) : 0, kurve = v ? 'cubic-bezier(.25,' + steil.toFixed(2) + ',.3,1)' : KAL_EASE;
-    const zug = (els, von, bis) => els.forEach(el => { const s = +el.dataset.slot * 100;
-      anims.push(el.animate([{ transform: 'translate3d(calc(' + s + '% + ' + von + 'px),0,0)' }, { transform: 'translate3d(calc(' + s + '% + ' + bis + 'px),0,0)' }], { duration: dauer, easing: kurve, fill: 'forwards' })); });
-    if (art === 'tag' || dir) zug([...tb.querySelectorAll('.tv')], art === 'tag' ? dx0 : 0, -dir * W);
-    if (art === 'woche' || wdir) zug([...wb.querySelectorAll('.tv-wk')], art === 'woche' ? dx0 : 0, -wdir * W);
-  }
-  kalLauf(anims, kalOrdnen);
-}
-/* Monat → Tag wie in Apples Kalender: Die Woche des Tags wandert hinauf an den Platz der Wochenleiste, unter ihr klappt der Tag auf und blendet ein. Was im Monat darüber steht,
-   gleitet mit hinauf und blendet aus, was darunter steht, gleitet hinab. Die Wochentage gleiten von ihrer Zeile im Monat in die Leiste, die Überschrift des Monats verschwimmt.
-   Der Tag steht dabei schon fertig an seinem Platz (über dem Monat, Klasse wandel) und fährt nur von der Woche im Monat dorthin. zurueck: dasselbe rückwärts (Tag → Monat). */
-function kalWandel(zurueck) {
-  const b = $('#cs-body'), tag = $('#cs-day'), kopf = cdlg.querySelector('.cs-top'), wdEl = cdlg.querySelector('.cs-wd'), w0 = $('#cs-close').offsetWidth;
-  const top = kopf.offsetTop + kopf.offsetHeight + 'px';
-  cdlg.classList.add('wandel'); tag.style.top = top;
-  if (zurueck) { cView = 'monat'; kalKlassen(true); kalMonat(false); kalMonTitel(); }
-  else { cView = 'tag'; kalKlassen(true); kalTagMalen(false); }
-  knopfMorph(zurueck ? RUNTER : kalKnopf(), w0);
-  $('#cs-close').setAttribute('aria-label', zurueck ? 'Schließen' : 'Zurück zum Monat');
-  const d = b.querySelector('.cd[data-d="' + cSel + '"]'), tw = tag.querySelector('.tv-wk[data-slot="0"] .tw[data-d="' + cSel + '"]');
-  const ende = () => { cdlg.classList.remove('wandel'); tag.style.top = ''; if (zurueck) { tag.innerHTML = ''; clearInterval(cJetztT); cJetztT = null; } };
-  if (!d || !tw) return kalLauf([], ende);
-  const mitte = r => r.top + r.height / 2, nb = d.querySelector('b').getBoundingClientRect(), zb = tw.querySelector('b').getBoundingClientRect();
-  const dn = mitte(nb) - mitte(zb), dl = wdEl.firstElementChild.getBoundingClientRect().top - tw.querySelector('small').getBoundingClientRect().top;
-  const reihe = d.getBoundingClientRect().top, bb = b.getBoundingClientRect(), unten = Math.max(120, (bb.bottom - reihe) * .85), D = KAL_D, anims = [];
-  const an = (el, kf, o) => anims.push(el.animate(zurueck ? kf.slice().reverse().map(f => Object.assign({}, f, f.offset != null ? { offset: 1 - f.offset } : {})) : kf, Object.assign({ duration: D, easing: KAL_EASE, fill: 'both' }, o)));
-  const ty = y => 'translateY(' + y + 'px)';
-  /* Leiste und Tag: von der Woche im Monat an ihren Platz; die Buchstaben der Wochentage von ihrer Zeile im Monat */
-  an(tag.querySelector('.tv-k'), [{ transform: ty(dn) }, { transform: 'none' }]);
-  tag.querySelectorAll('.tv-wk[data-slot="0"] small').forEach(s => an(s, [{ transform: ty(dl - dn) }, { transform: 'none' }]));
-  /* Der Kreis um den gewählten Tag kommt erst unterwegs dazu (im Monat hat er keinen, außer heute) */
-  const sb = tw.querySelector('b'), sc = getComputedStyle(sb);
-  if (!tw.classList.contains('now')) an(sb, [{ backgroundColor: 'rgba(0,0,0,0)', color: getComputedStyle(d.querySelector('b')).color }, { backgroundColor: sc.backgroundColor, color: sc.color }], { duration: 260, easing: 'ease-out' });
-  /* Tage der Leiste, die in der Woche des Monats nicht stehen (Ende des Vormonats, Anfang des nächsten), kommen aus dem Nichts */
-  tag.querySelectorAll('.tv-wk[data-slot="0"] .tw').forEach(t => { const x = b.querySelector('.cd[data-d="' + t.dataset.d + '"]');
-    if (!x || Math.abs(x.getBoundingClientRect().top - reihe) > 2) an(t.querySelector('b'), [{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }]); });
-  an(tag.querySelector('.tv-b'), [{ transform: ty(dn) }, { transform: 'none' }]);
-  an(tag.querySelector('.tv[data-slot="0"]'), [{ opacity: 0 }, { opacity: 1 }], { duration: zurueck ? 260 : 360, easing: 'ease-out' });
-  /* Der Monat: über der Woche hinauf und aus, die Woche selbst verdeckt die Leiste, darunter hinab und aus */
-  b.querySelectorAll('.cd, .cm-l').forEach(el => {
-    const r = el.getBoundingClientRect(); if (r.bottom < bb.top - 80 || r.top > bb.bottom + 80) return;
-    if (Math.abs(r.top - reihe) < 2 && el.classList.contains('cd')) an(el, [{ opacity: 0 }, { opacity: 0 }]);
-    else if (r.top < reihe) an(el, [{ transform: 'none', opacity: 1 }, { transform: ty(-dn * .5), opacity: 0, offset: .5 }, { transform: ty(-dn), opacity: 0 }]);
-    else an(el, [{ transform: 'none', opacity: 1 }, { transform: ty(unten), opacity: 0 }]);
-  });
-  an(wdEl, [{ opacity: 0 }, { opacity: 0 }]);
-  an($('#cs-mon'), [{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)' }], { duration: 320, easing: 'ease-out' });
-  kalLauf(anims, ende);
-}
-/* Suche über Titel und Ort: erst was noch kommt (ab heute, aufsteigend), dann was war (absteigend), je Tag eine Überschrift. Höchstens 150 Treffer. */
-function kalSuchHTML() {
-  const q = cQ.trim().toLowerCase(); if (!q) return '';
-  const now = Date.now(), alle = kalListe().filter(x => ((x.t || '') + ' ' + (x.o || '')).toLowerCase().indexOf(q) >= 0);
-  if (!alle.length) return '<p class="note">Keine Termine mit „' + esc(cQ.trim()) + '“.</p>';
-  const kommt = alle.filter(x => x.e >= now).sort((a, b) => a.s - b.s), war = alle.filter(x => x.e < now).sort((a, b) => b.s - a.s), liste = kommt.concat(war).slice(0, 150);
-  let h = '', tag = '';
-  liste.forEach((x, i) => {
-    const k = kalVon(x);
-    if (k !== tag || i === kommt.length) { h += (h ? '</ul>' : '') + (i === kommt.length && i ? '<h4>Früher</h4>' : '') + '<h4>' + DAYS_LONG[wd(parseKey(k))] + ', ' + DF_TT.format(parseKey(k)) + '</h4><ul class="entries">'; tag = k; }
-    h += '<li><button type="button" class="two" data-c="termin" ' + kalAttr(x) + '><span class="l"><span>' + kalName(x) + '</span>' + (x.o ? '<small>' + esc(x.o) + '</small>' : '') + '</span><b>' + kalZeit(x, k) + '</b></button></li>';
-  });
-  return h + '</ul>';
-}
 /* Wischen im Tag (v147, wie in Apples Kalender): Woche oder Tag folgen dem Finger, die Nachbarn kommen von der Seite mit. Losgelassen nach mehr als 40 % der Breite
    oder mit Schwung geht es weiter (über den Tag ein Tag, über die Woche eine Woche), sonst gleitet alles zurück. Nur deutlich waagerecht, sonst scrollt es wie gewohnt.
    Bis v146 sprang der Tag erst beim Loslassen und blendete von der Seite ein. */
@@ -8551,7 +7971,6 @@ const GEN_FM = { brust: ['brust'], ruecken: ['ruecken'], schultern: ['schulter_s
 const GEN_REIHE = ['brust', 'ruecken', 'quadrizeps', 'beinbeuger', 'gesaess', 'schulter_seite', 'bizeps', 'trizeps', 'waden', 'schulter_hinten', 'bauch'];   // Auffüllen: große zuerst, Schwerpunkt davor
 /* Anteil je Muskel einer Übung (P4; P7 zählt damit die Woche): Hauptmuskeln 1, Nebenmuskeln 0,5 [Pel25]. Aus dem Katalog (c oder gleicher Name); ohne Katalog leer. */
 const katAnteil = k => { const a = {}; if (k) { k.m2.forEach(m => { a[m] = 0.5; }); k.m.forEach(m => { a[m] = 1; }); } return a; };
-const muskelAnteil = id => katAnteil(exKat(id));
 const genGA = a => { const o = {}; GEN_MUS.forEach(q => { const v = Math.max.apply(null, q[2].map(m => a[m] || 0)); if (v) o[q[0]] = v; }); return o; };
 const genGruppe = m => { const q = GEN_MUS.find(x => x[2].indexOf(m) >= 0); return q ? q[0] : ''; };
 const genCmp = (a, b) => { for (let i = 0; i < a.length; i++) { if (a[i] < b[i]) return -1; if (a[i] > b[i]) return 1; } return 0; };
@@ -9190,307 +8609,17 @@ const ndoc = patchDoc(() => N, v => { N = normN(v); });
 /* Fächer, in denen der Nutzer Punkte sammelt */
 const FACH = [['kons', 'Kons'], ['paro', 'Paro'], ['proth', 'Prothetik']];
 const noteList = () => Object.keys(N.notes).filter(id => N.notes[id]).map(id => Object.assign({ id }, N.notes[id]));
-let rSub = 'note', nQuery = '', arbMode = 'zeit', arbJahr = 0;   // gewählter Teil des Planers, Suchtext der Notizen, Ansicht (zeit, jahr) und Jahr im Teil Arbeit
-/* Teile des Planers (Nacht 12./13.12., P9): je Teil rSub, Schlüssel in E.pAus (1 = aus, Einstellungen → Planer) und Name. Ein ausgeschalteter Teil fehlt im Umschalter und auf Heute,
-   seine Daten bleiben. Mindestens einer bleibt an (normE verwirft „alle aus“); steht rSub auf einem ausgeschalteten, zeigt der Planer den ersten eingeschalteten. */
-const P_TEILE = [['note', 'notiz', 'Notizen'], ['woche', 'woche', 'Woche'], ['work', 'arbeit', 'Arbeit'], ['uni', 'uni', 'Uni']];
-const teilAn = k => !(E.pAus && E.pAus[k]);
-const rTeile = () => P_TEILE.filter(q => teilAn(q[1]));
-const rSubAn = () => { const l = rTeile(); return l.some(q => q[0] === rSub) ? rSub : (l[0] || P_TEILE[0])[0]; };
-/* Mit nur einem Teil steht kein Umschalter da (ein einzelner Knopf sagte nichts) */
-const subsRHTML = () => rTeile().length < 2 ? '' : '<div class="card-head"><div class="subtabs" role="group" aria-label="Bereich">' + rTeile().map(q => [q[0], q[2]]).map(s => '<button type="button" data-r="sub" data-v="' + s[0] + '" aria-pressed="' + (rSub === s[0]) + '">' + s[1] + '</button>').join('') + '</div></div>';
 const firstLine = s => (String(s).split('\n').map(l => l.trim()).find(Boolean) || '');
 /* Reihenfolge der Notizen (v133, sein Wort 26.11.: „neue Notizen nicht nach oben schieben, sondern runter, älteste immer oben“): nach dem Anlegen, die älteste zuerst.
    Ändern verschiebt nichts (bis v132: zuletzt geänderte zuerst). Gilt im Planer und im Widget (nz im Stand). */
 const notesFolge = () => { const l = noteList().sort((a, b) => (a.c || a.m || 0) - (b.c || b.m || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); return E.nNeu === 1 ? l.reverse() : l; };   // seit v149 wahlweise die neueste oben (Einstellungen → Planer)
-/* Zeile einer Notiz: Der Kreis hakt ab und löscht (mit „Rückgängig“, deshalb data-undo), ein Tipp auf den Text öffnet sie */
-/* Abgehakt: Gelöscht ist sofort (auch „Rückgängig“ steht sofort da). Die Zeile füllt noch kurz ihren Kreis, wird blass und gibt dann ihren Platz frei, erst danach wird gezeichnet. */
-function raus(li, dann) {
-  if (!li || ruhig()) return dann();
-  li.style.height = li.offsetHeight + 'px'; li.classList.add('weg'); void li.offsetHeight; li.style.height = '0px';
-  setTimeout(dann, 380);
-}
-/* Deadline (v237): Fähnchen mit Heute, Morgen oder dem Tag; heute in der Akzentfarbe, vorbei in Rot. Ohne Deadline wie bisher der Tag der letzten Änderung. */
-const FAHNE = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1h1v10h-1zM4 1.5h5.5l-1.4 2.25L9.5 6H4z"/></svg>';
-const dlText = k => { const tk = todayKey(); return k === tk ? 'Heute' : k === keyOf(addDays(new Date(), 1)) ? 'Morgen' : dRow(k); };
-const dlHTML = k => { const tk = todayKey(); return '<small class="dl' + (k < tk ? ' dl-alt' : k === tk ? ' dl-h' : '') + '" aria-label="Deadline ' + esc(dlText(k)) + '">' + FAHNE + esc(dlText(k)) + '</small>'; };
-/* Zeichen für eine Notiz aus dem Plan von Claude (v240): ein kleiner Funke vor Zuordnung und Deadline */
-const FUNKE = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 1c.35 2.6 1.4 3.65 4 4-2.6.35-3.65 1.4-4 4-.35-2.6-1.4-3.65-4-4 2.6-.35 3.65-1.4 4-4z"/></svg>';
-function noteRow(x) {
-  const zu = (x.cl ? '<small class="ncl" aria-label="von Claude">' + FUNKE + '</small>' : '') + (x.k ? '<small class="nk">' + esc((pfL()[x.k] && pfL()[x.k].t) || PF_ART[x.k]) + '</small>' : '');
-  if (x.d) return noteRowMit(x, '<span class="nsub">' + zu + dlHTML(x.d) + '</span>');
-  const sub = dRow(keyOf(new Date(x.m || x.c || Date.now())));
-  return noteRowMit(x, zu ? '<span class="nsub">' + zu + (sub ? '<small>' + sub + '</small>' : '') + '</span>' : sub ? '<small>' + sub + '</small>' : '');
-}
-function noteRowMit(x, sub) {
-  return '<li class="trow nrow"><button type="button" class="tk" data-n="notedone" data-undo data-id="' + esc(x.id) + '" aria-label="Notiz abhaken und löschen"><i></i></button>' +
-    '<button type="button" class="two" data-n="note" data-id="' + esc(x.id) + '" aria-label="Notiz ändern"><span class="l"><span class="ntxt">' + esc(x.x) + '</span>' + sub + '</span></button></li>';
-}
-/* Liste der Notizen, gefiltert nach dem Suchtext. Steht in #n-list, damit beim Tippen nur die Liste neu gezeichnet wird und das Suchfeld seinen Fokus behält. */
-function noteListHTML() {
-  const q = nQuery.trim().toLowerCase(), list = notesFolge().filter(x => !q || x.x.toLowerCase().indexOf(q) >= 0);
-  return list.length ? '<ul class="entries">' + list.map(x => noteRow(x)).join('') + '</ul>' : '<p class="note">Keine Notiz gefunden.</p>';
-}
 /* Arbeit und Uni (Wunsch des Nutzers): zwei eigene Teile des Planers neben den Notizen (rSub 'work' und 'uni', seit v73; in v72 lagen sie im Ordner der Notizen).
    Arbeit: Arbeitszeiten mit Verdienst, je Monat eine Klappzeile. Uni: behandelte Termine mit Fach und Punkten, je Fach eine Klappzeile. */
 const workList = () => Object.keys(N.work.e).filter(id => N.work.e[id]).map(id => Object.assign({ id }, N.work.e[id])).sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : y.a - x.a);
 const uniList = () => Object.keys(N.uni.e).filter(id => N.uni.e[id]).map(id => Object.assign({ id }, N.uni.e[id])).sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : x.id < y.id ? 1 : -1);
-/* Bezahlte Minuten: Ende minus Beginn (über Mitternacht plus ein Tag) minus Pause. Verdienst in Cent, je Eintrag gerundet.
-   Summen (Monat, Jahr) rechnet workSum aus den Minuten und rundet erst am Ende (v129): 14 Std zu 25 € sind 350,00 €, je Tag gerundet wären es 350,01 €. */
-const workMin = x => Math.max(0, (x.b - x.a + 1440) % 1440 - x.p);
-const workPay = x => Math.round(workMin(x) * x.r / 60);
-const workSum = l => Math.round(l.reduce((s, x) => s + workMin(x) * x.r / 60, 0));
-/* Abrechnung (v129, sein Wort: „Gesamtverdienst pro Jahr … minus Rentenversicherung, was effektiv auf dem Konto landen sollte, und ich trage ein, was gelandet ist, du berechnest dann Bilanz“):
-   Soll = Verdienst des Monats minus sein Anteil an der Rentenversicherung (rvSatz, Vorgabe 9,3 %, je Monat auf Cent gerundet); Bilanz = angekommen minus Soll. Steuern rechnet die App nicht. */
-const rvSatz = () => N.work.rv == null ? 930 : N.work.rv;
-const rvAb = c => Math.round(c * rvSatz() / 10000);
-const rvT = () => kgn(rvSatz() / 100) + ' %';
-const eurV = c => (c > 0 ? '+' : c < 0 ? '−' : '') + eur(c);
-const workMon = m => workList().filter(x => x.d.slice(0, 7) === m);
-const stdT = m => (m / 60).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' Std';
-const uhrT = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
-const pktT = p => (p / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 });
-const wMins = l => l.reduce((s, x) => s + workMin(x), 0);
-/* Umsatz (v136, sein Wort 26.11.: „Umsatz hinzufügen, daraus Stundenumsatz ausrechnen und immer schlau dazuschreiben, ohne dass es zu viel wird; will meinen Durchschnitt Umsatz pro Stunde mit tracken“):
-   je Eintrag optional u (Cent). Umsatz pro Stunde einer Liste = Summe der Umsätze / Stunden genau der Einträge mit Umsatz (Schichten ohne Angabe zählen nicht mit), in Cent. */
-/* Seit v183 nur Einträge ab E.umsAb (sein Wort am 2.12.: „lösche Umsatz von Arbeit von November, auch nur ab Dezember messen“) */
-const mitU = l => l.filter(x => x.u > 0 && !(E.umsAb && x.d.slice(0, 7) < E.umsAb));
-const uSum = l => mitU(l).reduce((s, x) => s + x.u, 0);
-/* Seit v217 (sein Wort 4.12.: „ich will immer nur Umsatz pro Stunde sehen“; v208 hatte ihn auf sein Wort überall entfernt): Umsatz pro Stunde in Cent, nur Einträge mit Umsatz zählen */
-const uStd = l => { const m = wMins(mitU(l)); return m ? Math.round(uSum(l) * 60 / m) : 0; }, uStdT = l => eur0(uStd(l)) + ' € Ø Umsatz';
-const wTage = l => { const n = new Set(l.map(x => x.d)).size; return n + (n === 1 ? ' Tag' : ' Tage'); };
-/* Jahr im Teil „Arbeit“ (v129): Verdienst des Jahres, darunter Soll aufs Konto, Erhalten und Bilanz (die zwei erst, wenn etwas eingetragen ist; die Bilanz zählt nur Monate mit Eintrag),
-   dann je Monat eine Zeile (Soll, rechts was ankam und der Unterschied; ein Tipp öffnet das Blatt „Abrechnung“) und der Satz der Rentenversicherung (Tipp: Zahl wählen). */
-/* Monate der Abrechnung (v137, sein Wort 26.11.: „bei Jahr-Ansicht auch die Monate einklappen außer aktuellen“): der laufende Monat als Zeile, alle übrigen des Jahres in „Frühere Monate“. */
-function abrHTML(ms, soll, got) {
-  const cur = todayKey().slice(0, 7), zeile = m => { const d = got(m) != null ? got(m) - soll(m) : 0, name = MONTHS[+m.slice(5) - 1];
-    return '<li><button type="button" class="two" data-n="abr" data-id="' + m + '" aria-label="Abrechnung ' + name + '"><span class="l"><span>' + name + '</span><small>Soll ' + eur(soll(m)) + '</small></span>' +
-      (got(m) != null ? '<span class="r"><b>' + eur(got(m)) + '</b><small' + (d < 0 ? ' class="down"' : d > 0 ? ' class="up"' : '') + '>' + (d === 0 ? 'passt' : eurV(d)) + '</small></span>' : '<b class="dim">offen</b>') + '</button></li>'; };
-  const alt = ms.filter(m => m !== cur), offen = alt.filter(m => got(m) == null).length;
-  return (ms.indexOf(cur) >= 0 ? '<ul class="entries">' + zeile(cur) + '</ul>' : '') +
-    (alt.length ? '<div class="folds">' + foldHTML('abrAlt', 'Frühere Monate', alt.length + (alt.length === 1 ? ' Monat' : ' Monate') + (offen ? ' · ' + offen + ' offen' : ''), '', alt.map(zeile).join('')) + '</div>' : '');
-}
-function workJahrHTML(list) {
-  const curY = +todayKey().slice(0, 4);
-  if (!arbJahr || arbJahr > curY) arbJahr = Math.min(curY, +list[0].d.slice(0, 4));
-  const l = list.filter(x => +x.d.slice(0, 4) === arbJahr), by = {};
-  l.forEach(x => { const m = x.d.slice(0, 7); (by[m] = by[m] || []).push(x); });
-  const ms = Object.keys(by).sort().reverse(), brutto = m => workSum(by[m]), soll = m => brutto(m) - rvAb(brutto(m)), got = m => N.work.got[m], da = ms.filter(m => got(m) != null);
-  const sB = ms.reduce((s, m) => s + brutto(m), 0), sS = ms.reduce((s, m) => s + soll(m), 0), sG = da.reduce((s, m) => s + got(m), 0), bil = da.reduce((s, m) => s + got(m) - soll(m), 0), z = c => eur(c).replace(' €', '');
-  let h = navHTML(String(arbJahr), arbJahr < curY, 'Ein Jahr') + '<section class="hero w-hero"><p class="date">Verdienst ' + arbJahr + '</p><h1><span class="num">' + z(sB) + '</span><span class="unit">€</span></h1><p class="sub">' +
-    (l.length ? stdT(wMins(l)) + ' an ' + wTage(l).replace('Tage', 'Tagen') : 'In diesem Jahr nichts eingetragen') + '</p></section>';
-  if (!ms.length) return h;
-  /* Der Satz steht nur hier und ist hier zu ändern (v138, sein Wort 27.11.: „9,3 unten kann weg, steht da oben schon“; bis v137 eine eigene Zeile unter der Abrechnung) */
-  h += '<div class="card last" style="padding-top:2px">' + kvRow('Soll aufs Konto', z(sS), '€', 'nach <button type="button" class="rv-a" data-n="rv" aria-label="Satz der Rentenversicherung ändern">' + rvT() + '</button> Rentenversicherung') +
-    (mitU(l).length ? kvRow('Ø Umsatz pro Stunde', eur0(uStd(l)), '€') : '') +
-    (da.length ? kvRow('Erhalten', z(sG), '€', da.length + ' von ' + ms.length + (ms.length === 1 ? ' Monat' : ' Monaten')) +
-      kvRow('Bilanz', '<span class="' + (bil < 0 ? 'down' : bil > 0 ? 'up' : '') + '">' + (bil > 0 ? '+' : bil < 0 ? '−' : '') + z(bil) + '</span>', '€') : '') + '</div>';
-  h += secHTML('Abrechnung' + INFO('rv')) + '<p class="note" id="info-rv" hidden>Vom Verdienst geht dein Anteil an der Rentenversicherung ab, der Rest sollte auf dem Konto ankommen. Üblich sind 9,3 %, im Minijob 3,6 %; bei wenig Verdienst kann es weniger sein. Steuern rechnet die App nicht. Weicht die Bilanz jeden Monat gleich ab, passe den Satz unten an deine Abrechnung an.</p>' +
-    abrHTML(ms, soll, got);
-  return h;
-}
-function workHTML() {
-  const list = workList(), cur = todayKey().slice(0, 7), by = {};
-  list.forEach(x => { const m = x.d.slice(0, 7); (by[m] = by[m] || []).push(x); });
-  const pay = workSum, mins = wMins, tage = wTage, c = by[cur] || [];
-  /* Umschalter „Zeiten | Jahr“ (v129, sein „Reiter im Arbeits-Tab“): erst, wenn etwas eingetragen ist */
-  const seg = list.length ? '<div class="seg2" role="group" aria-label="Ansicht">' + [['zeit', 'Zeiten'], ['jahr', 'Jahr']].map(q => '<button type="button" data-n="wmode" data-v="' + q[0] + '" aria-pressed="' + (arbMode === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' : '';
-  if (seg && arbMode === 'jahr') return seg + workJahrHTML(list);
-  let h = seg + '<section class="hero w-hero"><p class="date">Verdienst im ' + MONTHS[+cur.slice(5) - 1] + '</p><h1><span class="num">' + eur(pay(c)).replace(' €', '') + '</span><span class="unit">€</span></h1><p class="sub">' +
-    (c.length ? stdT(mins(c)) + ' an ' + tage(c).replace('Tage', 'Tagen') : list.length ? 'In diesem Monat noch nichts eingetragen' : 'Noch keine Arbeitszeit eingetragen') + '</p>' +
-    /* Vergleich mit dem Vormonat bis zum selben Tag (v176), nur wenn dort gearbeitet wurde */
-    ((vm, tag) => by[vm] ? vglSub(pay(c) - pay(by[vm].filter(x => +x.d.slice(8) <= tag)), 1, v => eur(v), 'bis zum ' + tag + '. ' + MONTHS[+vm.slice(5) - 1]) : '')(ymOfIdx(ymIdx(cur) - 1), vglTag(ymOfIdx(ymIdx(cur) - 1))) + '</section>' +
-    (E.wZiel ? zielHTML(pay(c), E.wZiel, v => eur0(v) + ' €', true, 100) : '') +
-    '<button type="button" class="primary" data-n="newwork">Arbeitszeit eintragen</button>';
-  /* Umsatz pro Stunde (v137, sein Wort 26.11.: „immer den durchschnittlichen Stundenumsatz ausrechnen von den letzten Monaten gesamt und diesen Monat aktuell“): zwei Zeilen in einer Karte,
-     der laufende Monat (darunter Summe und Abstand zum Schnitt, nur der Abstand farbig) und der Schnitt aller früheren Monate. Jede Zeile nur, wenn es dafür einen Umsatz gibt. */
-  /* Seit v169 (sein Wort am Gerät: „bei Arbeit will ich Schnitt pro Monat Umsatz sehen … alles ordentlich verpacken“) eine kleine Tabelle: der laufende Monat neben dem Schnitt der früheren Monate,
-     je Umsatz und Umsatz pro Stunde; darunter nur der Abstand pro Stunde in Farbe. Schnitt pro Monat = Umsatz der früheren Monate / Zahl der früheren Monate mit Umsatz. */
-  /* Seit v217 (sein Wort 4.12.: „immer nur Umsatz pro Stunde“, „oben Schnitt pro Monat aktuell“): nur der laufende Monat, Umsatz pro Stunde; frühere Monate stehen in ihrer Zeile */
-  const rest = list.filter(x => x.d.slice(0, 7) !== cur);
-  /* Seit v232 (sein Wort 8.12.: „unförmig, der Balken so breit, links Dezember, darüber so viel leerer Balken“): eine Zeile, der Monat klein unter der Beschriftung, der Wert rechts mittig */
-  if (uSum(c)) h += '<div class="card u-tab"><span class="u-l">Ø Umsatz pro Stunde<small>im ' + MONTHS[+cur.slice(5) - 1] + '</small></span><b>' + eur0(uStd(c)) + ' €</b></div>';
-  const row = x => '<li><button type="button" class="two" data-n="work" data-id="' + esc(x.id) + '" aria-label="Arbeitszeit ändern"><span class="l"><span>' + dRow(x.d) + '</span><small>' + uhrT(x.a) + '–' + uhrT(x.b) + (x.p ? ' · ' + x.p + ' min Pause' : '') + ' · ' + stdT(workMin(x)) + '</small></span>' + (mitU([x]).length ? '<span class="r"><b>' + eur(workPay(x)) + '</b><small>' + uStdT([x]) + '</small>' + '</span>' : '<b>' + eur(workPay(x)) + '</b>') + '</button></li>';
-  /* Monate (v136, sein Wort: „immer aktuellen Monat zeigen wie jetzt und die anderen einklappen zum Ausklappen, damit immer nur 2 Zeilen da sind“): der laufende Monat offen,
-     alle früheren in einer Zeile „Frühere Monate“, darin je Monat eine Klappzeile wie bisher. Mit Umsatz steht der Schnitt pro Stunde in der Zeile eines früheren Monats (im laufenden steht er schon oben). */
-  const mon = m => foldHTML('arbeit-' + m, MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4), tage(by[m]) + ' · ' + stdT(mins(by[m])) + (m !== cur && mitU(by[m]).length ? ' · ' + uStdT(by[m]) : ''), eur(pay(by[m])), by[m].map(row).join(''), '', m === cur);
-  const alt = Object.keys(by).sort().reverse().filter(m => m !== cur);
-  if (by[cur] || alt.length) h += '<div class="folds">' + (by[cur] ? mon(cur) : '') +
-    (alt.length ? foldHTML('arbeitAlt', 'Frühere Monate', alt.length + (alt.length === 1 ? ' Monat' : ' Monate'), eur(pay(rest)), '', '<div class="folds">' + alt.map(mon).join('') + '</div>') : '') + '</div>';
-  return h;
-}
-/* Soll im Studium: 18 behandelte Termine (seine Angabe, 23.11.2026). Für Punkte gibt es kein Soll. */
-const UNI_SOLL = 18;
-const uniSollT = n => n + ' von ' + uniSoll() + ' Terminen';
-function uniHTML() {
-  const list = uniList(), sum = l => l.reduce((s, x) => s + x.p, 0), nT = n => n + (n === 1 ? ' Termin' : ' Termine');
-  let h = '<section class="hero w-hero"><p class="date">Punkte gesamt</p><h1><span class="num">' + pktT(sum(list)) + '</span></h1><p class="sub">' + (list.length ? uniSollT(list.length) : 'Noch kein Termin eingetragen') + '</p></section>' +
-    (list.length ? '<div class="soll" role="img" aria-label="' + uniSollT(list.length) + '"><i style="width:' + Math.min(100, list.length / uniSoll() * 100).toFixed(1) + '%"></i></div>' : '') +
-    '<div class="figs on-bg">' + FACH.map(f => fig(pktT(sum(list.filter(x => x.f === f[0]))), '', f[1])).join('') + '</div>' +
-    '<button type="button" class="primary" data-n="newuni">Termin eintragen</button>';
-  const row = x => '<li><button type="button" class="two" data-n="uni" data-id="' + esc(x.id) + '" aria-label="Termin ändern"><span class="l"><span>' + (x.n ? esc(x.n) : 'Termin') + '</span><small>' + dRow(x.d) + '</small></span><b>' + pktT(x.p) + ' Pkt.</b></button></li>';
-  const fs = FACH.map(f => [f, list.filter(x => x.f === f[0])]).filter(q => q[1].length);
-  if (fs.length) h += '<div class="folds">' + fs.map(q => foldHTML('uni-' + q[0][0], q[0][1], nT(q[1].length), pktT(sum(q[1])) + (sum(q[1]) === 100 ? ' Punkt' : ' Punkte'), q[1].map(row).join(''))).join('') + '</div>';
-  return h;
-}
-function notesHTML() {
-  const n = noteList().length;
-  if (!n) { nQuery = ''; return emptyHTML('notizen', 'Noch keine Notiz', 'Halte in Sekunden fest, was du nicht vergessen willst. Abhaken löscht die Notiz.', '<button type="button" class="primary" data-n="newnote">Notiz schreiben</button>'); }
-  /* Das Suchfeld erscheint erst, wenn die Liste länger wird */
-  if (n <= 5) nQuery = '';
-  return (n > 5 ? '<input type="text" id="n-q" class="n-q" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Notizen durchsuchen" aria-label="Notizen durchsuchen" value="' + esc(nQuery) + '">' : '') +
-    '<ul class="entries">' + actRow('data-n="newnote"', 'Notiz schreiben', true) + '</ul><div id="n-list">' + noteListHTML() + '</div>';   // seit v213 ohne Plus oben: die erste Zeile schreibt eine Notiz
-}
-/* Tipp in einer Liste im Planer. Liefert true, wenn er hierher gehörte. */
-function nAct(e) {
-  const b = e.target.closest('[data-n]'); if (!b) return false;
-  const a = b.dataset.n, id = b.dataset.id;
-  if (a === 'note') openN(id);
-  else if (a === 'newnote') openN(null);
-  else if (a === 'newwork') openB(null);
-  else if (a === 'work') openB(id);
-  else if (a === 'wmode') { arbMode = b.dataset.v; $('#scroll').scrollTop = 0; renderPlaner(); }
-  else if (a === 'abr') openA(id);
-  else if (a === 'rv') openZ({ titel: 'Rentenversicherung', wert: rvSatz() / 100, einheit: '%', komma: true, liste: [0, 3.6, 9.3], dann: v => { if (v >= 0 && v <= 100) { ndoc.patch({ work: { rv: Math.round(v * 100) } }); renderPlaner(); } } });
-  else if (a === 'newuni') openU(null);
-  else if (a === 'uni') openU(id);
-  else if (a === 'notedone') { if (N.notes[id]) { noteErledigt(id); raus(b.closest('.nrow'), render); } }
-  return true;
-}
 
-/* Blatt „Arbeitszeit“ (v72). Neu: Beginn, Ende, Pause und Lohn stehen wie beim letzten Eintrag da, eine gleiche Schicht ist so ein Tipp auf „Speichern“.
-   Unter den Feldern steht schon vor dem Speichern, was herauskommt (Stunden und Verdienst). */
-const bdlg = $('#bsheet'); let bE = null;
-const minOf = v => { const m = /^(\d\d):(\d\d)/.exec(v || ''); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : -1; };
-/* Liest das Blatt: der Eintrag oder, wenn etwas fehlt, der Text der Meldung */
-/* Umsatz, Pause und Lohn (v138, seine Meldung 27.11. mit Bild: Beim Tipp auf „Umsatz“ öffnete sich das Blatt „sehr unsauber“, es sprang über die Tastatur bis unter die Uhrzeit):
-   keine Felder mit der Tastatur des iPhones mehr, sondern Knöpfe, die „Zahl wählen“ öffnen, wie seit v123 die Dauer in „Einheit ändern“ (Regel aus CLAUDE.md für längere Blätter).
-   Die Werte stehen in bE (u Umsatz in Cent, 0 = keiner; p Pause in Minuten; r Lohn in Cent). Tag und Zeiten bleiben die Räder des iPhones. */
-function paintB() {
-  const k = (id, t, leer) => { const b = $(id); b.textContent = t; b.classList.toggle('leer', !!leer); };
-  k('#b-ums', bE.u ? eur(bE.u) : 'Keiner', !bE.u); k('#b-pause', bE.p ? bE.p + ' min' : 'Keine', !bE.p); k('#b-rate', eur(bE.r));
-}
-const bZahl = o => openZ(Object.assign(o, { dann: v => { o.setze(v); $('#b-err').hidden = true; paintB(); bCalc(); } }));
-function bRead() {
-  const d = $('#b-date').value, a = minOf($('#b-von').value), b = minOf($('#b-bis').value), p = bE.p, r = bE.r;
-  if (!isKey(d)) return 'Wähle einen Tag.';
-  if (a < 0 || b < 0) return 'Trag Beginn und Ende ein.';
-  if (a === b) return 'Beginn und Ende sind gleich.';
-  if (!(p >= 0)) return 'Die Pause in Minuten, z. B. 30.';
-  if (p >= (b - a + 1440) % 1440) return 'Die Pause ist so lang wie die Arbeitszeit.';
-  if (!okCents(r)) return 'Trag deinen Stundenlohn ein.';
-  return Object.assign({ d, a, b, p, r }, bE.u > 0 ? { u: bE.u } : {});
-}
-function bCalc() { const x = bRead(), c = $('#b-calc'); c.hidden = typeof x === 'string'; if (!c.hidden) c.textContent = stdT(workMin(x)) + ' · ' + eur(workPay(x)); }
-/* Neuer Eintrag (v134, sein Wort 26.11.: „wenn ich tracke, ist Beginn die Zeit gerade, aber will Endzeit die Zeit gerade (trage ja am Ende ein) und die Beginnzeit einfach 2,5 h vor der jetzigen Endzeit“):
-   Ende = jetzt, Beginn = zweieinhalb Stunden davor, keine Pause, Lohn nach Vorgabe (LOHN). Ein Tipp auf „Speichern“ genügt. Vor 2:30 Uhr begann die Schicht am Vortag: Dann steht der Vortag da
-   (der Tag eines Eintrags ist der seines Beginns, über Mitternacht rechnet workMin). Von v128 bis v133 war es umgekehrt: Beginn jetzt, Ende 2,5 Stunden später.
-   Trägt er bei einem neuen Eintrag einen anderen Lohn ein, gilt der ab dann (work.rate); das Ändern eines alten Eintrags mit altem Lohn merkt sich nichts.
-   Bis v127 standen Zeiten, Pause und Lohn wie beim jüngsten Eintrag da. */
-const LOHN = 2500, SCHICHT = 150;
-function openB(id) {
-  const x = id ? N.work.e[id] : null, jetzt = new Date(), b0 = jetzt.getHours() * 60 + jetzt.getMinutes(), v = x || { a: (b0 - schicht() + 1440) % 1440, b: b0, p: 0 }, r = x ? x.r : N.work.rate || LOHN;
-  bE = { id: x ? id : null, u: x && x.u ? x.u : 0, p: v.p || 0, r };
-  $('#bs-title').textContent = x ? 'Arbeitszeit ändern' : 'Arbeitszeit eintragen';
-  $('#b-date').value = x ? x.d : b0 < schicht() ? keyOf(addDays(jetzt, -1)) : todayKey();
-  $('#b-von').value = uhrT(v.a); $('#b-bis').value = uhrT(v.b);
-  $('#b-err').hidden = true; $('#b-del').hidden = !x;
-  paintB(); bCalc(); openDlg(bdlg); bdlg.scrollTop = 0;
-}
-function closeB() { closeDlg(bdlg); }
-/* Blatt „Abrechnung“ eines Monats: oben die Rechnung (Verdienst, Rentenversicherung, Soll), darunter das eine Feld für das, was ankam; die Bilanz rechnet beim Tippen mit. */
-const adlg = $('#asheet'); let aM = '';
-const aRead = () => { const s = $('#a-got').value.trim(); return s === '' ? NaN : parseEur(s); };
-function aCalc() { const g = aRead(), c = $('#a-calc'), b = workSum(workMon(aM)), d = g - (b - rvAb(b)); c.hidden = !isFinite(g); if (!c.hidden) { c.textContent = 'Bilanz: ' + (d === 0 ? 'passt genau' : eurV(d)); c.className = 'note' + (d < 0 ? ' down' : d > 0 ? ' up' : ''); } }
-function openA(m) {
-  aM = m; const b = workSum(workMon(m)), ab = rvAb(b), g = N.work.got[m], z = c => eur(c).replace(' €', '');
-  $('#as-title').textContent = 'Abrechnung ' + MONTHS[+m.slice(5) - 1];
-  $('#a-soll').innerHTML = kvRow('Verdienst', z(b), '€') + kvRow('Rentenversicherung', '−' + z(ab), '€', rvT()) + kvRow('Soll aufs Konto', z(b - ab), '€');
-  $('#a-got').value = g != null ? eurF(g) : ''; $('#a-got').placeholder = verdeckt() ? '' : eurF(b - ab);
-  $('#a-err').hidden = true; $('#a-del').hidden = g == null;
-  aCalc(); openDlg(adlg); fokus($('#a-got'));
-}
 
-/* Blatt „Termin“ der Uni (v72): Fach, Punkte, was gemacht wurde, Tag. Das Fach steht wie beim letzten Termin da. Ohne Punkte zählt der Termin mit 0. */
-const udlg = $('#usheet'); let uE = null;
-function paintU() { $('#u-fach').innerHTML = FACH.map(f => '<button type="button" class="chip" data-f="' + f[0] + '" aria-pressed="' + (uE.f === f[0]) + '">' + f[1] + '</button>').join(''); }
-function openU(id) {
-  const x = id ? N.uni.e[id] : null, last = uniList()[0];
-  uE = { id: x ? id : null, f: x ? x.f : last ? last.f : '' };
-  $('#us-title').textContent = x ? 'Termin ändern' : 'Termin eintragen';
-  $('#u-date').value = x ? x.d : todayKey(); $('#u-date').max = todayKey();
-  $('#u-pts').value = x ? String(x.p / 100).replace('.', ',') : ''; $('#u-note').value = x ? x.n : '';
-  $('#u-err').hidden = true; $('#u-del').hidden = !x;
-  paintU(); openDlg(udlg); udlg.scrollTop = 0;
-  if (!x) fokus($('#u-pts'));
-}
-function closeU() { closeDlg(udlg); }
 
-/* Blatt „Notiz“: schnelle Aufnahme. Neu: nur das Textfeld; Enter, „Fertig“ oder jedes Schließen legt die Notiz an. Vorhandene: dazu Löschen.
-   Gespeichert wird von selbst (kurz nach jeder Eingabe, beim Verlassen des Feldes, beim Schließen), damit nichts verloren geht, auch wenn das Blatt weggezogen wird.
-   Eine leere Notiz wird nicht angelegt, eine geleerte gelöscht. nE = null heißt: nichts zu speichern (z. B. nach dem Löschen). */
-const ndlg = $('#nsheet');
-let nE = null, nTimer = 0, nZiel = null;   // nZiel: die zuletzt in diesem Blatt angelegte Notiz (v235)
-const growN = () => { const t = $('#n-text'); t.style.height = 'auto'; t.style.height = Math.max(72, t.scrollHeight) + 'px'; };
-function openN(id) {
-  const x = id ? N.notes[id] : null;
-  nZiel = null;
-  nE = { id: x ? id : null, c: x ? x.c : 0, f: x ? x.f : '', d: x && x.d ? x.d : '', k: x && x.k ? x.k : '', p: x && x.p ? x.p : 0, fresh: !x };   // f: Ordner aus der Zeit bis v76, bleibt an einer alten Notiz gespeichert
-  $('#ns-title').textContent = x ? 'Notiz' : 'Neue Notiz'; $('#n-text').placeholder = 'Was willst du festhalten?';
-  $('#n-text').value = x ? x.x : '';
-  /* Neu: nur das Textfeld. Was hier verborgen ist, bleibt es, solange das Blatt offen ist: So verschiebt sich beim Speichern nichts unter dem Finger. */
-  $('#n-del').hidden = !x; nDlMalen(); nKMalen(); nPMalen();
-  openDlg(ndlg); ndlg.scrollTop = 0; growN();
-  /* Sofort und ohne Verzögerung ins Feld: Das iPhone öffnet die Tastatur nur, wenn der Fokus direkt aus dem Tipp heraus gesetzt wird */
-  if (!x) $('#n-text').focus();
-}
-function noteSave() {
-  clearTimeout(nTimer); if (!nE) return;
-  const x = $('#n-text').value.replace(/\s+$/, '').slice(0, 20000), old = nE.id ? N.notes[nE.id] : null, p = { notes: {} };
-  if (!x.trim()) { if (old) { p.notes[nE.id] = null; ndoc.patch(p); } return; }
-  if (old && old.x === x && (old.d || '') === nE.d && (old.k || '') === nE.k && (old.p || 0) === (nE.p || 0)) return;
-  if (!nE.id) { nE.id = newId(); nE.c = Date.now(); nZiel = nE.id; }
-  /* Eine Notiz von Claude, die er ändert, bleibt seine (cl 2): Ein neuer Plan ändert oder entfernt sie nicht mehr (v240) */
-  p.notes[nE.id] = { x, f: nE.f, c: nE.c, m: old && old.x === x ? old.m : Date.now(), d: nE.d || null, k: nE.k || null, p: nE.p || null, cl: old && old.cl ? 2 : null }; ndoc.patch(p);
-}
-const noteSoon = () => { clearTimeout(nTimer); nTimer = setTimeout(noteSave, 400); };
-/* Deadline im Blatt (v237, sein Wort 9.12.: „füge bei Notizen Deadline hinzu, damit das berücksichtigt werden kann beim Fortschritt“): Fähnchen, dann Heute, Morgen oder ein Tag.
-   Ein zweiter Tipp auf den gewählten Chip nimmt die Deadline weg (im Datum: „Zurücksetzen“ von iOS). Eine Reihe auch bei 320 px, deshalb kein Wort davor und kein Chip „Ohne“.
-   Seit v261 zählt die Deadline in keiner Leiste mehr (dort zählt der Wochenplan); sie ordnet nur. Gespeichert wird mit dem Text (eine leere Notiz bleibt ungespeichert). */
-function nDlMalen() {
-  const d = nE ? nE.d : '', tk = todayKey(), mo = keyOf(addDays(new Date(), 1)), anders = !!d && d !== tk && d !== mo, dt = anders ? parseKey(d) : null;
-  const chip = (v, t) => '<button type="button" class="chip" data-dl="' + (d === v ? '' : v) + '" aria-pressed="' + (d === v) + '">' + t + '</button>';
-  $('#n-dl').innerHTML = '<span aria-hidden="true">' + FAHNE + '</span>' + chip(tk, 'Heute') + chip(mo, 'Morgen') +
-    '<label class="chip n-dd"' + (anders ? ' aria-pressed="true"' : '') + '><span>' + (anders ? DAYS[wd(dt)] + ' ' + dt.getDate() + '.' + (dt.getMonth() + 1) + '.' + (d.slice(0, 4) !== tk.slice(0, 4) ? d.slice(2, 4) : '') : 'Datum') + '</span><input type="date" id="n-d" aria-label="Deadline wählen" value="' + (anders ? d : '') + '"></label>';
-}
-function nDlSetzen(v) { if (!nE) return; nE.d = isKey(v) ? v : ''; nDlMalen(); nPMalen(); noteSave(); }
-/* Zu Uni oder Promotion (v238, sein Wort 9.12.: „Uni soll Lernen und die Uni-Notizen für den Tag beinhalten“): Mit erreichter Deadline zählt die Notiz dann dort statt bei den To-dos.
-   Angeboten wird, was es als Pflicht gibt; ein zweiter Tipp nimmt die Zuordnung weg. Hutsymbol als Zeichen statt eines Worts. */
-const HUT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6 8 3l6.5 3L8 9z"/><path d="M4.5 7.5V11c1 .9 2.2 1.3 3.5 1.3s2.5-.4 3.5-1.3V7.5M14.5 6v3.5"/></svg>';
-function nKMalen() {
-  const k = nE ? nE.k : '', da = pfListe().filter(x => x.a === 'uni' || x.a === 'prom');
-  if (k && !da.some(x => x.a === k)) da.push({ a: k, t: PF_ART[k] });   // Pflicht gelöscht: die Zuordnung bleibt sichtbar, damit er sie wegnehmen kann
-  $('#n-k').hidden = !da.length && !k;
-  $('#n-k').innerHTML = '<span aria-hidden="true">' + HUT + '</span>' + da.map(x => '<button type="button" class="chip" data-nk="' + (k === x.a ? '' : x.a) + '" aria-pressed="' + (k === x.a) + '">' + esc(x.t) + '</button>').join('');
-}
-/* Prio (v242, sein Wort 9.12.: „Uni Prio 1, Sport und Promotion Prio 2, Rest Prio 3, oder wenn anders von mir gelabelt“): nur mit Deadline (nur dann steht die Notiz in „Fällig“).
-   Vorgewählt ist die Prio ihres Bereichs; eine andere Wahl wird gespeichert (p), die des Bereichs nimmt sie wieder weg. */
-const NPRIO = false;   // v261: Die Prio ordnete die Leisten der Pflichten; die zählen jetzt den Wochenplan, deshalb ist die Reihe aus (gespeicherte p bleiben für Claude)
-function nPMalen() {
-  const el = $('#n-p'); if (!nE || !nE.d || !NPRIO) { el.hidden = true; return; }
-  const ist = nE.p || notePrio({ k: nE.k });
-  el.hidden = false;
-  el.innerHTML = '<span class="n-pw" aria-hidden="true">Prio</span>' + [1, 2, 3].map(q => '<button type="button" class="chip" data-np="' + q + '" aria-pressed="' + (ist === q) + '" aria-label="Prio ' + q + '">' + q + '</button>').join('');
-}
-function closeN() { closeDlg(ndlg); }
-/* Jeder Weg, das Blatt zu schließen, endet hier */
-/* Nach dem Anlegen zur neuen Notiz scrollen (v235, Wunsch zu v133): Bei einer langen Liste läge sie sonst unter dem Rand.
-   Bei mehreren mit Enter die letzte. Nur wenn sie im offenen Planer zu sehen ist (nicht gefiltert, Bereich sichtbar). */
-function zeigNeu() {
-  const id = nZiel; nZiel = null;
-  const b = id && $('#n-list [data-n="note"][data-id="' + CSS.escape(id) + '"]'), li = b && b.closest('li');
-  if (li && li.offsetParent) li.scrollIntoView({ block: 'center', behavior: ruhig() ? 'auto' : 'smooth' });
-}
 /* Enter schließt ab: Die Notiz ist für einen schnellen Gedanken, nicht für Absätze. Bei einer neuen Notiz macht Enter das Feld gleich frei
    für die nächste (die Tastatur bleibt offen); Enter im leeren Feld oder „Fertig“ schließt das Blatt. Bei einer vorhandenen Notiz schließt Enter. */
 
@@ -9501,7 +8630,6 @@ function zeigNeu() {
    Jede Pflicht gilt an ihren Wochentagen; welche und wann: Einstellungen → Heute. Das Widget bekommt den Stand über hStand() (pf). Gespeichert in N.pf, siehe normN(). */
 /* v238: Uni umfasst Lernen (sein Wort 9.12.: „Uni soll Lernen und die Uni-Notizen für den Tag beinhalten“). Uni und Promotion gelten täglich: Ohne Aufgabe an dem Tag fallen sie weg. */
 const PF_STD = { uni: { t: 'Uni', w: 127, a: 'uni', o: 0 }, prom: { t: 'Promotion', w: 127, a: 'prom', o: 1 }, todo: { t: 'To-dos', w: 127, a: 'todo', o: 2 } };
-const PF_ART = { uni: 'Uni', prom: 'Promotion', todo: 'To-dos', sport: 'Sport' };
 /* Lernuhr (v238, iPhone-App ab 3.3): Die Lernuhr legt ihren Plan von heute auf seinen Server (Dokument „lernuhr-heute“), die iPhone-App holt ihn beim Öffnen
    mit dem Schlüssel aus ihrem Schlüsselbund und gibt ihn über TrackHuelle.lernplan weiter. Gemerkt in takt.lernplan (nur auf dem Gerät, nicht in der Sicherung).
    lp: { v verbunden (Schlüssel da), s Status der letzten Abfrage (200, 401, 404, 0 = Server nicht erreicht), t wann geholt, doc { tag, stand, aufgaben [{ f Fach oder '', e erledigt, x Text (v240) }], m Plan für morgen (v264) { tag, aufgaben [{ f, x }] } } } */
@@ -9534,8 +8662,6 @@ const pfL = () => N.pf.l || PF_STD;
 /* Tage, an denen eine Pflicht in der Woche von t gilt (v251, sein Wort 9.12.: „Sport nicht an allen 7 Tagen, wir planen sonntags immer für die nächste Woche“):
    aus dem Wochenplan (N.pf.ww, von Claude über track-plan), sonst seine Wochentage aus den Einstellungen */
 const pfListe = () => { const l = pfL(); return Object.keys(l).filter(id => l[id]).map(id => Object.assign({ id }, l[id])).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1)); };
-/* Prio einer Notiz (v242): eigene p, sonst nach Zuordnung (Uni 1, Promotion 2, sonst 3). Seit v261 zählt sie nirgends mehr, Claude sieht sie in track-heute und im Tagesplan. */
-const notePrio = n => n.p || (n.k === 'uni' ? 1 : n.k === 'prom' ? 2 : 3);
 const sonntag = tk => keyOf(addDays(monOf(parseKey(tk)), 6));
 /* Abhaken einer Notiz (Planer, Widget): merkt Tag und Deadline in N.pf (aus v237–v260, zählt seit v261 nicht mehr, bleibt für track-heute „heute erledigt“) */
 function nErlPatch(p, id, t) {
@@ -9543,251 +8669,15 @@ function nErlPatch(p, id, t) {
   p.notes[id] = null;
   if (n.d && n.d <= sonntag(t)) { p.pf.nd[id] = t; p.pf.nf[id] = n.d; if (n.k) p.pf.nk[id] = n.k; }
 }
-function noteErledigt(id) { const p = { notes: {}, pf: { nd: {}, nk: {}, nf: {} } }; nErlPatch(p, id, todayKey()); ndoc.patch(p); }
 const sportAm = t => (istAn('kraft') && kDay(t).length > 0) || (istAn('cardio') && tRuns().some(r => r.d === t));
 
 /* ---------- Wochenplan ---------- */
-/* Wochenplan (v261, sein Wort 10.12.: „immer am Wochenende, Sonntagabend oder Montag früh spätestens den Plan für die Woche machen: Uni, Lernen, Promotion, Sport, an welchen Tagen;
-   kann sich nach Bedarf ändern. Fortschritt Tag und Woche von 0 auf 100 %, nicht gegliedert. Sonntagabend abhaken, ob ich alles geschafft habe, festhalten, was aus welchem Bereich nicht.
-   Statistik je Bereich, nur Wochen: wie viel Prozent der Wochen ich mein Pensum geschafft habe“; dazu seine Antworten auf meine sieben Fragen: „fang an“ = alle Empfehlungen).
-   Ersetzt die Pflichten (v236–v260) samt Prio-Gewichten, Lernuhr-Zählung und Verlauf N.pf.wo: alles auf 0, Test ab 10.12., die Statistik zählt ab Montag 14.12. (WP_AB).
-   N.wp[Montag] = { a: { Kennung: { x Text, b Bereich ('uni', 'prom', 'sport', '' = Sonstiges), t Tag in der Woche, o Reihenfolge, e Tag des Erledigens (fehlt = offen),
-     z 1 = entfällt (nur im Abschluss), c 1 = aus Claudes Plan und unberührt, 2 = danach von ihm geändert } }, k Abschluss { d Tag, r je Bereich [erledigt, geplant, entfallen], a 1 = von selbst } }.
-   Regeln (meine Empfehlungen, sein „fang an“):
-   - Jede Aufgabe zählt gleich viel. Tag = erledigt ÷ geplant an diesem Tag; Woche = erledigt ÷ geplant Mo–So; Entfallenes zählt nicht mit.
-   - Was am Tag liegen bleibt, bleibt dort stehen (der Tag behält seinen Wert), ist in der Woche aber noch offen: Bis Sonntag nachgeholt zählt es für die Woche.
-   - Sport füllt sich von selbst: eine Einheit oder ein Lauf am geplanten Tag, sonst an einem anderen Tag der Woche, der noch keiner Sport-Aufgabe zugeordnet ist (verschoben zählt).
-   - Verschieben geht immer. Löschen nur eigene Aufgaben oder vor Beginn der Woche; Claudes Aufgaben fallen während der Woche nur im Abschluss als „entfällt“ weg, und das bleibt sichtbar.
-   - Abschluss Sonntag (ab 0 Uhr) bis Dienstag (Montag früh spätestens, ein Tag Luft); ab Mittwoch schließt die Woche von selbst mit dem, was steht. Abgeschlossen ist sie fest.
-   - Statistik: je Bereich der Anteil der abgeschlossenen Wochen ab WP_AB, in denen alles Geplante dieses Bereichs erledigt war; Wochen ohne Plan im Bereich zählen nicht. „Alles“ = alle Bereiche einer Woche geschafft.
-     Sonstiges hat keine eigene Zeile (sein Ja zu Frage 5), zählt aber in „Alles“, Tag und Woche. */
-const WP_AB = '2026-12-14';
-const WP_B = ['uni', 'prom', 'sport', ''];
-const WP_NAME = { uni: 'Uni', prom: 'Promotion', sport: 'Sport', '': 'Sonstiges' };
-const WP_FARBE = b => b === 'uni' || b === 'prom' || b === 'sport' ? b : 'eig';
-const wpMo = t => keyOf(monOf(parseKey(t || todayKey())));
-const wpW = mo => N.wp[mo] || null;
-const wpZu = mo => !!(N.wp[mo] && N.wp[mo].k);
-const wpTage = mo => [0, 1, 2, 3, 4, 5, 6].map(i => keyOf(addDays(parseKey(mo), i)));
-const wpPlus = (mo, n) => keyOf(addDays(parseKey(mo), n));
-function wpListe(mo) {
-  const w = wpW(mo); if (!w) return [];
-  return Object.keys(w.a).filter(id => w.a[id]).map(id => Object.assign({ id }, w.a[id])).sort((x, y) => (x.t < y.t ? -1 : x.t > y.t ? 1 : 0) || x.o - y.o || (x.id < y.id ? -1 : 1));
-}
-/* Erledigt je Aufgabe: Tag des Erledigens. Sport von selbst (siehe oben); eine abgeschlossene Woche zählt nur noch, was beim Abschluss festgehalten wurde. */
-function wpErl(mo) {
-  const l = wpListe(mo), erl = {}, tk = todayKey(); if (!l.length) return erl;
-  l.forEach(x => { if (x.e) erl[x.id] = x.e; });
-  if (wpZu(mo)) return erl;
-  const frei = wpTage(mo).filter(t => t <= tk && sportAm(t)), sp = l.filter(x => x.b === 'sport' && !x.e && !x.z);
-  const nimm = t => { const i = frei.indexOf(t); if (i < 0) return false; frei.splice(i, 1); return true; };
-  /* Audit 18.12.: Von Hand abgehakter Sport verbraucht ein Training am Tag des Abhakens oder seinem geplanten Tag, sonst bekäme eine zweite Aufgabe dasselbe Training */
-  l.forEach(x => { if (x.b === 'sport' && x.e && !x.z && !nimm(x.e)) nimm(x.t); });
-  sp.forEach(x => { if (nimm(x.t)) erl[x.id] = x.t; });
-  sp.forEach(x => { if (!erl[x.id] && frei.length) erl[x.id] = frei.shift(); });
-  return erl;
-}
-/* Stand: n erledigt von g geplant (ohne Entfallenes), am Tag tag oder in der ganzen Woche */
-function wpStand(mo, tag) {
-  const erl = wpErl(mo), l = wpListe(mo).filter(x => !x.z && (!tag || x.t === tag)), n = l.filter(x => erl[x.id]).length;
-  return { n, g: l.length, wert: l.length ? n / l.length : 0, fertig: l.length > 0 && n === l.length };
-}
-/* Je Bereich [erledigt, geplant, entfallen]; Sonstiges unter „so“ */
-function wpBereiche(mo) {
-  const erl = wpErl(mo), r = {};
-  wpListe(mo).forEach(x => { const q = r[x.b || 'so'] = r[x.b || 'so'] || [0, 0, 0]; if (x.z) q[2]++; else { q[1]++; if (erl[x.id]) q[0]++; } });
-  return r;
-}
-const wpGeschafft = q => q[1] > 0 && q[0] >= q[1];
-/* Tag des Erledigens beim Abhaken: heute, aber nie außerhalb der Woche (nachträglich am Montag: Sonntag) */
-const wpETag = mo => { const tk = todayKey(), so = sonntag(mo); return tk < mo ? mo : tk > so ? so : tk; };
-function wpPatch(mo, id, x) { const p = { wp: {} }; p.wp[mo] = { a: {} }; p.wp[mo].a[id] = x; ndoc.patch(p); }
-function wpErlUm(mo, id) {
-  const w = wpW(mo), x = w && w.a[id]; if (!x || w.k) return false;
-  if (!x.e && wpErl(mo)[id]) { haptik('wahl'); return false; }   // Sport, der von selbst zählt: Die Einheit oder der Lauf steht im Training
-  wpPatch(mo, id, Object.assign({}, x, { e: x.e ? null : wpETag(mo), z: null })); haptik(x.e ? 'wahl' : 'leicht');
-  return true;
-}
-function wpZUm(mo, id) {
-  const w = wpW(mo), x = w && w.a[id]; if (!x || w.k) return;
-  wpPatch(mo, id, Object.assign({}, x, { z: x.z ? null : 1, e: null })); haptik('wahl');
-}
-const wpDarfWeg = (mo, x) => !wpZu(mo) && (!x.c || mo > wpMo());
-function wpAbschliessen(mo, auto) {
-  const w = wpW(mo); if (!w || w.k || !wpListe(mo).length) return;
-  const erl = wpErl(mo), p = { wp: {} };
-  p.wp[mo] = { a: {}, k: Object.assign({ d: todayKey(), r: wpBereiche(mo) }, auto ? { a: 1 } : {}) };
-  wpListe(mo).forEach(x => { if (erl[x.id] && !x.e) p.wp[mo].a[x.id] = Object.assign({}, w.a[x.id], { e: erl[x.id] }); });   // Sport von selbst festhalten
-  if (auto) { still = true; try { ndoc.patch(p); } finally { still = false; } } else ndoc.patch(p);
-}
-/* Ab Mittwoch nach dem Sonntag schließt eine Woche von selbst (er hatte bis Dienstag Zeit) */
-function wpAuto() { const tk = todayKey(); Object.keys(N.wp).forEach(mo => { if (N.wp[mo] && !N.wp[mo].k && wpPlus(mo, 9) <= tk) wpAbschliessen(mo, true); }); }
-/* Welche Woche gerade abzuschließen ist: am Sonntag diese, am Montag und Dienstag die vergangene; sonst '' */
-function wpFaellig() {
-  const tk = todayKey(), mo = wpMo(), w = wd(parseKey(tk)), vor = wpPlus(mo, -7);
-  if (w === 6 && wpListe(mo).length && !wpZu(mo)) return mo;
-  if (w <= 1 && wpListe(vor).length && !wpZu(vor)) return vor;
-  return '';
-}
-/* Abschluss zurücknehmen geht bis Dienstag danach, solange er ihn selbst gesetzt hat */
-const wpDarfAuf = mo => { const w = wpW(mo); return !!(w && w.k && !w.k.a && todayKey() <= wpPlus(mo, 8)); };
-function wpStat() {
-  const mos = Object.keys(N.wp).filter(mo => mo >= WP_AB && wpZu(mo)).sort(), s = { mos, alles: [0, 0], uni: [0, 0], prom: [0, 0], sport: [0, 0] };
-  mos.forEach(mo => {
-    const r = N.wp[mo].k.r; let alle = true, eine = false;
-    for (const b in r) { if (!r[b][1]) continue; const ok = wpGeschafft(r[b]); eine = true; if (!ok) alle = false; if (s[b]) { s[b][1]++; if (ok) s[b][0]++; } }
-    if (eine) { s.alles[1]++; if (alle) s.alles[0]++; }
-  });
-  return s;
-}
-const wpSpanne = mo => { const a = parseKey(mo), b = addDays(a, 6), m = d => MONTHS[d.getMonth()];
-  return a.getMonth() === b.getMonth() ? a.getDate() + '.–' + b.getDate() + '. ' + m(b) : a.getDate() + '. ' + m(a).slice(0, 3) + '. – ' + b.getDate() + '. ' + m(b).slice(0, 3) + '.'; };
-const wpTagName = t => { const d = parseKey(t); return DAYS_LONG[wd(d)] + ', ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
 
-/* Karte auf Heute: zwei Leisten ohne Abschnitte (sein Wort: „muss gar nicht gegliedert sein, einfach Fortschritt Tag und Woche von 0 auf 100 %“).
-   Heute nur mit Aufgaben heute, Woche nur mit Plan; darunter, wenn fällig, „Woche abschließen“. Tipp auf Heute öffnet „Heute“ (abhaken), auf Woche den Planer → Woche.
-   Die Leisten wachsen beim Zeichnen vom letzten Stand (pfAlt; beim ersten Mal von null), mit „Bewegung reduzieren“ stehen sie gleich da. */
-let pfAlt = {};
-function pfLeiste(name, st, k, alt, statisch) {
-  const pz = Math.round(st.wert * 100), f = alt ? (alt[k] != null ? alt[k] : 0) : st.wert; pfAlt[k] = st.wert;
-  const tag = statisch ? 'div' : 'button type="button"', zu = statisch ? 'div' : 'button';
-  return '<' + tag + ' class="pf-r' + (st.fertig ? ' fertig' : '') + '"' + (statisch ? '' : ' data-h="fa" data-z="' + k + '" aria-label="' + name + ' ' + (st.fertig ? 'alles erledigt' : pz + ' Prozent') + (k === 'h' ? ', Aufgaben von heute' : ', Plan der Woche') + '"') + '>' +
-    '<span class="pf-k"><span class="pf-t">' + name + '</span><span class="pf-z">' + (st.fertig ? CHECK : pz + ' %') + '</span></span>' +
-    '<span class="pf-l"><i class="pf-s c-woche' + (st.fertig ? ' an' : '') + '" style="flex:1"><b data-f="' + st.wert + '" style="--f:' + f + '"></b></i></span></' + zu + '>';
-}
-function pfHTML() {
-  wpAuto();
-  const mo = wpMo(), h = wpStand(mo, todayKey()), w = wpStand(mo), ab = wpFaellig();
-  const alt = ruhig() ? null : pfAlt; pfAlt = {};
-  const l = (h.g ? pfLeiste('Heute', h, 'h', alt) : '') + (w.g ? pfLeiste('Woche', w, 'w', alt) : '') +
-    (ab ? '<button type="button" class="pf-ab" data-h="wpab" data-v="' + ab + '"><span>' + (ab === mo ? 'Woche abschließen' : 'Letzte Woche abschließen') + '</span>' + CHEV(1) + '</button>' : '');
-  return l ? '<section class="pf' + (h.fertig ? ' fertig' : '') + '" aria-label="Fortschritt">' + l + '</section>' : '';
-}
-function pfLos(el) {
-  const s = el.querySelectorAll('.pf-s b'); if (!s.length || ruhig()) return;
-  requestAnimationFrame(() => requestAnimationFrame(() => s.forEach(b => b.style.setProperty('--f', b.dataset.f))));
-}
 
-/* Zeile einer Aufgabe (Planer → Woche, Blatt „Heute“, Abschluss): Kreis hakt ab, Tipp auf den Text öffnet sie; darunter Bereich (Punkt in seiner Farbe) und, wenn sie von Claude ist, der Funke.
-   wann: rechts der Tag für Liegengebliebenes („gestern“, „seit Di“). ab: im Abschluss rechts „entfällt“ statt Öffnen. Eine abgeschlossene Woche zeigt nur. */
-function wpZeile(mo, x, erl, wann, ab) {
-  const an = !!erl[x.id], zu = wpZu(mo), auto = an && !x.e, da = 'data-mo="' + mo + '" data-id="' + esc(x.id) + '"';
-  const kreis = zu ? '<span class="fa-k' + (an ? ' an' : '') + '" aria-hidden="true">' + (an ? CHECK : '') + '</span>'
-    : '<button type="button" class="fa-k' + (an ? ' an' : '') + '" data-wp="erl" ' + da + ' aria-pressed="' + an + '" aria-label="' + esc(x.x) + (auto ? ' zählt von selbst' : ' erledigt') + '">' + (an ? CHECK : '') + '</button>';
-  const unter = (x.c ? '<i class="ncl" aria-label="von Claude">' + FUNKE + '</i>' : '') + '<i class="wp-p c-' + WP_FARBE(x.b) + '" aria-hidden="true"></i>' + WP_NAME[x.b] + (auto && x.b === 'sport' ? ' · von selbst' : '') + (x.z ? ' · entfällt' : '');
-  const w = wann ? faWann(x.t) : null;
-  const text = '<span class="fa-x"><span>' + esc(x.x) + '</span><small>' + unter + '</small></span>' + (w ? '<span class="fa-w ' + w[1] + '">' + w[0] + '</span>' : '');
-  const rechts = ab ? '<button type="button" class="chip wp-z" data-wp="z" ' + da + ' aria-pressed="' + !!x.z + '">entfällt</button>' : '';
-  return '<li class="fa-e wp-e' + (an ? ' an' : '') + (x.z ? ' z' : '') + '">' + kreis + (zu || ab ? '<span class="fa-t">' + text + '</span>' : '<button type="button" class="fa-t" data-wp="auf" ' + da + '>' + text + '</button>') + rechts + '</li>';
-}
-const wpUl = (mo, l, erl, wann, ab) => '<ul class="fa-l">' + l.map(x => wpZeile(mo, x, erl, wann, ab)).join('') + '</ul>';
 
-/* Blatt „Heute“ (Tipp auf die Leiste Heute): was heute geplant ist, darüber Liegengebliebenes der Woche; Erledigtes unten zum Zurücknehmen.
-   Dasselbe Blatt trägt den Abschluss (faZ 'k'): je Bereich geschafft oder „n von g“, darunter das Offene zum Nachholen oder als „entfällt“, unten „Abschließen“. */
-const fadlg = $('#fasheet');
-let faZ = 'h', faMo = '';
-function faWann(d) {
-  const tk = todayKey(), n = Math.round((parseKey(d) - parseKey(tk)) / 864e5);
-  if (n < -1) return ['seit ' + DAYS[wd(parseKey(d))], 'rot']; if (n === -1) return ['gestern', 'rot'];
-  if (n === 0) return ['heute', 'heu']; if (n === 1) return ['morgen', '']; return [DAYS[wd(parseKey(d))], ''];
-}
-function paintFa() {
-  if (faZ === 'k') return paintAb();
-  const tk = todayKey(), mo = wpMo(), erl = wpErl(mo), l = wpListe(mo).filter(x => !x.z);
-  const vorher = l.filter(x => x.t < tk && !erl[x.id]), heute = l.filter(x => x.t === tk).sort((a, b) => (erl[a.id] ? 1 : 0) - (erl[b.id] ? 1 : 0));
-  $('#fa-title').textContent = 'Heute';
-  $('#fa-body').innerHTML = (!vorher.length && !heute.length ? '<p class="note fa-leer">Heute ist nichts geplant.</p>'
-    : (heute.length ? wpUl(mo, heute, erl) : '') + (vorher.length ? secHTML('Noch offen') + wpUl(mo, vorher, erl, true) : '')) +
-    '<ul class="entries">' + actRow('data-wp="woche"', 'Ganze Woche') + '</ul>';
-}
-function paintAb() {
-  const mo = faMo, l = wpListe(mo), erl = wpErl(mo), r = wpBereiche(mo);
-  $('#fa-title').textContent = mo === wpMo() ? 'Woche abschließen' : 'Letzte Woche abschließen';
-  let h = '<p class="note">' + wpSpanne(mo) + '. Was offen bleibt, zählt als nicht geschafft. „Entfällt“ nur, wenn es wirklich weggefallen ist.</p>';
-  WP_B.forEach(b => {
-    const q = r[b || 'so']; if (!q) return;
-    const offen = l.filter(x => x.b === b && !erl[x.id]), ok = wpGeschafft(q);
-    h += '<h2 class="sec wp-ab-k">' + WP_NAME[b] + '<small class="' + (ok ? 'gut' : q[1] ? 'rot' : '') + '">' + (ok ? CHECK : q[1] ? q[0] + ' von ' + q[1] : 'entfällt') + '</small></h2>' + (offen.length ? wpUl(mo, offen, erl, false, true) : '');
-  });
-  $('#fa-body').innerHTML = h + '<button type="button" class="primary" data-wp="ab">Abschließen</button>';
-}
-function openFa(z, mo) { faZ = z === 'k' ? 'k' : 'h'; faMo = mo || ''; paintFa(); openDlg(fadlg); fadlg.scrollTop = 0; }
 
-/* Tipp auf etwas mit data-wp (Planer → Woche, Blatt „Heute“, Abschluss) */
-function wpAct(b) {
-  const a = b.dataset.wp, mo = b.dataset.mo, id = b.dataset.id;
-  if (a === 'auf') return openWp(mo, id);
-  if (a === 'neu') return openWp(mo, null);
-  if (a === 'abschluss') return openFa('k', mo);
-  if (a === 'woche') { closeDlg(fadlg); rSub = 'woche'; wpSicht = ''; $('#scroll').scrollTop = 0; return show('routinen', true); }
-  if (a === 'erl') wpErlUm(mo, id);
-  else if (a === 'z') wpZUm(mo, id);
-  else if (a === 'ab') { const m = faMo; wpAbschliessen(m); haptik('mittel'); closeDlg(fadlg); render(); return melde(m === wpMo() ? 'Woche abgeschlossen' : 'Letzte Woche abgeschlossen'); }
-  else if (a === 'wieder') { const p = { wp: {} }; p.wp[mo] = { k: null }; ndoc.patch(p); haptik('wahl'); }
-  render(); if (fadlg.open) paintFa();
-}
 
-/* Planer → Woche (v261): Pfeile durch die Wochen (bis zwei voraus), je Tag die Aufgaben, „Aufgabe hinzufügen“, wenn fällig „Woche abschließen“, unten die Statistik.
-   Eine abgeschlossene Woche zeigt oben ihr Ergebnis je Bereich und lässt sich nicht mehr ändern (bis Dienstag zurücknehmen, wenn er sie selbst abgeschlossen hat). */
-let wpSicht = '';   // Montag der gezeigten Woche ('' = diese)
-function wpPlanerHTML() {
-  wpAuto();
-  const jetzt = wpMo(), mo = wpSicht || jetzt, tk = todayKey(), l = wpListe(mo), zu = wpZu(mo), erl = wpErl(mo), vorbei = sonntag(mo) < tk;
-  const rel = mo === jetzt ? 'Diese Woche' : mo === wpPlus(jetzt, 7) ? 'Nächste Woche' : mo === wpPlus(jetzt, -7) ? 'Letzte Woche' : '';
-  let h = navHTML(rel || wpSpanne(mo), mo < wpPlus(jetzt, 14), 'Eine Woche') + (rel ? '<p class="note wp-sp">' + wpSpanne(mo) + '</p>' : '');
-  if (zu) h += wpErgebnisHTML(mo);
-  else if (l.length && !vorbei) h += '<section class="pf wp-st">' + pfLeiste(mo === jetzt ? 'Woche' : 'Geplant', wpStand(mo), 'p', null, true) + '</section>';
-  if (wpFaellig() === mo) h += '<ul class="entries">' + actRow('data-wp="abschluss" data-mo="' + mo + '"', 'Woche abschließen') + '</ul>';
-  if (!l.length) h += '<p class="note">' + (vorbei ? 'In dieser Woche gab es keinen Plan.' : 'Noch kein Plan. Sonntags planen wir die Woche zusammen, dann steht er hier von selbst. Du kannst auch selbst eintragen.') + '</p>';
-  wpTage(mo).forEach(t => { const tl = l.filter(x => x.t === t); if (tl.length) h += secHTML(wpTagName(t), t === tk ? 'Heute' : '') + wpUl(mo, tl, erl); });
-  if (!zu) h += '<ul class="entries">' + actRow('data-wp="neu" data-mo="' + mo + '"', 'Aufgabe hinzufügen', true) + '</ul>';
-  if (wpDarfAuf(mo)) h += '<ul class="entries">' + actRow('data-wp="wieder" data-mo="' + mo + '"', 'Abschluss zurücknehmen') + '</ul>';
-  return h + wpStatHTML();
-}
-/* Ergebnis einer abgeschlossenen Woche: je Bereich Haken oder „n von g“ in Rot, Entfallenes klein */
-function wpErgebnisHTML(mo) {
-  const k = wpW(mo).k, z = WP_B.filter(b => k.r[b || 'so']).map(b => { const q = k.r[b || 'so'], ok = wpGeschafft(q);
-    return '<div class="wp-er"><span>' + WP_NAME[b] + (q[2] ? '<small>' + q[2] + ' entfällt</small>' : '') + '</span><b class="' + (ok ? 'gut' : q[1] ? 'rot' : '') + '">' + (ok ? CHECK : q[1] ? q[0] + ' von ' + q[1] : '–') + '</b></div>'; }).join('');
-  const d = parseKey(k.d);
-  return '<div class="card wp-erg">' + z + '<p class="note">' + (k.a ? 'Von selbst abgeschlossen' : 'Abgeschlossen am ' + DAYS[wd(d)] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.') + '</p></div>';
-}
-/* Statistik (sein Wort: „wie viel Prozent der Wochen ich in welchem Bereich mein Pensum schaffe“): je Bereich Anteil der Wochen als Kachel (v263, seine Wahl B), Punkt in seiner Farbe, darunter „n von m Wochen“ */
-function wpStatHTML() {
-  const s = wpStat(), d = parseKey(WP_AB);
-  if (!s.mos.length) return secHTML('Statistik') + '<p class="note">Ab Montag, ' + d.getDate() + '.' + (d.getMonth() + 1) + '., zählt jede abgeschlossene Woche: Pensum geschafft oder nicht, je Bereich.</p>';
-  const kachel = (name, q, f) => '<div class="wp-k c-' + f + '"><small><i></i>' + name + '</small><b>' + Math.round(q[0] / q[1] * 100) + '<em>%</em></b><span>' + q[0] + ' von ' + q[1] + (q[1] === 1 ? ' Woche' : ' Wochen') + '</span></div>';
-  return secHTML('Statistik', 'seit ' + d.getDate() + '.' + (d.getMonth() + 1) + '.') + '<div class="wp-stat">' +
-    [['alles', 'Alles', 'woche'], ['uni', 'Uni', 'uni'], ['prom', 'Promotion', 'prom'], ['sport', 'Sport', 'sport']].filter(q => s[q[0]][1]).map(q => kachel(q[1], s[q[0]], q[2])).join('') + '</div>';
-}
 
-/* Blatt „Aufgabe“: Text, Bereich, Tag der Woche; Löschen nur, wo es erlaubt ist (wpDarfWeg). Gespeichert wird beim Schließen, mit „Fertig“ und Enter; leer wird nichts angelegt. */
-const wpdlg = $('#wpsheet');
-let wE = null, wpLetzt = 'uni';
-function openWp(mo, id) {
-  const w = wpW(mo), x = id && w ? w.a[id] : null, tk = todayKey();
-  if (!isKey(mo) || wpZu(mo)) return;
-  wE = { mo, id: x ? id : null, b: x ? x.b : wpLetzt, t: x ? x.t : (tk >= mo && tk <= sonntag(mo) ? tk : mo) };
-  $('#wp-title').textContent = x ? 'Aufgabe' : 'Neue Aufgabe';
-  $('#wp-x').value = x ? x.x : '';
-  $('#wp-del').hidden = !x || !wpDarfWeg(mo, x);
-  wpMalen(); openDlg(wpdlg); wpdlg.scrollTop = 0;
-  if (!x) fokus($('#wp-x'));
-}
-function wpMalen() {
-  $('#wp-b').innerHTML = WP_B.map(b => '<button type="button" class="chip" data-b="' + b + '" aria-pressed="' + (wE.b === b) + '">' + WP_NAME[b] + '</button>').join('');
-  $('#wp-t').innerHTML = wpTage(wE.mo).map((t, i) => '<button type="button" class="pf-d" data-t="' + t + '" aria-pressed="' + (wE.t === t) + '" aria-label="' + wpTagName(t) + '">' + DAYS[i] + '</button>').join('');
-}
-function wpSave() {
-  if (!wE) return;
-  const x = $('#wp-x').value.replace(/\s+/g, ' ').trim().slice(0, 160), w = wpW(wE.mo), alt = wE.id && w ? w.a[wE.id] : null;
-  if (!x || wpZu(wE.mo)) return;
-  if (alt && alt.x === x && alt.b === wE.b && alt.t === wE.t) return;
-  if (!wE.id) wE.id = newId();
-  const o = alt ? alt.o : wpListe(wE.mo).reduce((m, y) => Math.max(m, y.o + 1), 0);
-  wpPatch(wE.mo, wE.id, Object.assign({}, alt || {}, { x, b: wE.b, t: wE.t, o }, alt && alt.c ? { c: 2 } : {}));   // von ihm geändert: Claudes nächster Plan rührt sie nicht mehr an
-  wpLetzt = wE.b;
-}
-function closeWp() { wpSave(); wE = null; closeDlg(wpdlg); render(); if (fadlg.open) paintFa(); }
 
 /* Lernuhr verbinden (v238): Der Schlüssel seines Servers geht einmal an die iPhone-App (Schlüsselbund), die Web-App behält ihn nicht. */
 function lpStatus() {
@@ -9853,13 +8743,6 @@ function kalMerk() { try { localStorage.setItem(KAL_LS, JSON.stringify({ recht: 
    seit der iPhone-App 1.7 auch im großen Widget) und sie stehen beim Eintragen nicht zur Wahl. In Apples Kalender bleibt alles, wie es ist. */
 const kalAus = x => !!x.ki && (E.kalNein || []).indexOf(x.ki) >= 0;
 const kalListe = () => kal.liste.filter(x => !kalAus(x));
-/* Alle Kalender, die Track. kennt: die beschreibbaren (kals, mit Farbe und Vorwahl) und die übrigen, aus denen Termine kommen (Geburtstage, Feiertage, abonnierte) */
-function kalAlle() {
-  const l = (kal.kals || []).map(k => Object.assign({ w: 1 }, k)), da = {};
-  l.forEach(k => { da[k.id] = 1; });
-  kal.liste.forEach(x => { if (x.ki && !da[x.ki]) { da[x.ki] = 1; l.push(Object.assign({ id: x.ki, n: x.k || 'Kalender' }, x.f ? { f: x.f } : {})); } });
-  return l;
-}
 const kalVon = x => keyOf(new Date(x.s));
 const kalBis = x => keyOf(new Date(x.e > x.s ? x.e - 1 : x.e));   // endet ein Termin um Mitternacht, gehört der neue Tag nicht mehr dazu (auch ganztägige: Je nach Kalender enden sie um 23:59:59 oder um 0:00 des Folgetags)
 /* Termine je Tag (ein Termin über mehrere Tage steht an jedem davon, höchstens 62), ganztägige zuerst */
@@ -9878,291 +8761,16 @@ function kalZeit(x, k) {
   const a = kalVon(x) === k, b = kalBis(x) === k;
   return a && b ? (x.e > x.s ? hm(x.s) + '–' + hm(x.e) : hm(x.s)) : a ? 'ab ' + hm(x.s) : b ? 'bis ' + hm(x.e) : 'ganztägig';
 }
-/* Der Punkt vor dem Titel trägt die Farbe, die der Kalender in iOS hat (geprüft in kalNorm: nur #RRGGBB) */
-const kalName = x => '<i class="kf"' + (x.f ? ' style="background:' + x.f + '"' : '') + '></i>' + esc(x.t || 'Ohne Titel');
-const kalAttr = x => (x.neu ? 'disabled ' : '') + 'data-id="' + esc(x.id) + '" data-s="' + x.s + '"';
-/* Termine auf Heute (homeTermineHTML, v130 bis v235: bis zu drei Zeilen der kommenden 14 Tage) gibt es seit v236 nicht mehr: Dort stehen die Pflichten des Tages. Die Termine zeigen die Wochenleiste, der Kalender und das Widget.
-   v269 brachte sie als Liste des Tages mit Datum zurück (heuteTermine), v270 nahm das wieder heraus (sein Wort 12.12.: „Heute wieder machen wie vorher, war besser“). */
-/* Liest Tag und Zeit aus einem Satz wie „Zahnarzt morgen 15 Uhr“ (nur bei einem neuen Termin): So ist er in einem Feld eingetragen.
-   Erkannt wird, was eindeutig ist; der Rest bleibt der Titel. Beispiele mit heute = Donnerstag, 26.11.2026:
-   „Zahnarzt morgen 15 Uhr“ → Zahnarzt, 27.11., 15:00–16:00 · „Lernen Mo 9-11 Uhr“ → Lernen, 30.11., 9:00–11:00 · „Abgabe 12.3.“ → Abgabe, 12.3.2027, ganztägig (der 12.3.2026 ist vorbei)
-   „Kino Freitag 20:15“ → Kino, 27.11., 20:15–21:15 · „Essen am 3. Dezember um 19“ → Essen, 3.12., 19:00–20:00 · „Party Sa 22-2 Uhr“ → 28.11., 22:00 bis 2:00 am Tag darauf.
-   Bewusst nicht erkannt: eine nackte Zahl („2 Pizzen“), „12.3“ ohne Punkt dahinter (könnte ein Preis sein), „Fr.“ mit Punkt (Frau), „Do“ und „So“ ohne „am“, „2h“ (eine Dauer).
-   Ohne Uhrzeit ist der Termin ganztägig, ohne Ende dauert er eine Stunde. Liefert { t Titel, d Tag oder null, a und b Beginn und Ende in Minuten oder null }. */
-const WTAG = { montag: 0, dienstag: 1, mittwoch: 2, donnerstag: 3, freitag: 4, samstag: 5, sonnabend: 5, sonntag: 6, mo: 0, di: 1, mi: 2, do: 3, fr: 4, sa: 5, so: 6 };
-const MON_K = ['jan', 'feb', 'mär', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
-function terminLesen(text, jetzt) {
-  const roh = String(text).replace(/\s+/g, ' ').trim();
-  let s = ' ' + roh + ' ', d = null, a = null, b = null;
-  const y0 = jetzt.getFullYear(), m0 = jetzt.getMonth(), heute = new Date(y0, m0, jetzt.getDate(), 12), tk = keyOf(heute);
-  /* nimm(re, f): Der erste Treffer, den f annimmt, verschwindet aus dem Satz. Jedes Muster beginnt hinter einem Leer- oder Satzzeichen (m[1], bleibt stehen) und endet vor einem (E). */
-  const nimm = (re, f) => { let da = false; s = s.replace(re, (...m) => { if (da || f(m) === false) return m[0]; da = true; return m[1] + ' '; }); return da; };
-  const A = '([ ,(])', E0 = '(?=[ ,;:!?)])', E = '(?=[ ,;:!?)]|\\.(?: |$))', T = '([01]?\\d|2[0-4])(?:[:.]([0-5]\\d))?', BIS = ' ?(?:-|–|bis) ?';
-  const min = (h, m) => { h = +h; m = +(m || 0); return h === 24 ? (m ? null : 0) : h * 60 + m; };
-  const zeit = (h1, m1, h2, m2) => { const x = min(h1, m1), y = h2 == null ? null : min(h2, m2); if (x == null || (h2 != null && y == null)) return false; a = x; b = y == null ? (x + 60) % 1440 : y; };
-  nimm(new RegExp(A + '(?:von |ab )?' + T + '(?: ?uhr)?' + BIS + T + ' ?uhr' + E, 'gi'), m => zeit(m[2], m[3], m[4], m[5])) ||       // 9-11 Uhr · 9 bis 11 Uhr · von 9.30 bis 11 Uhr
-  nimm(new RegExp(A + '(?:von |ab )?(\\d{1,2}):(\\d\\d)' + BIS + '(\\d{1,2})(?::(\\d\\d))?' + E, 'gi'), m => +m[2] < 25 && +m[3] < 60 && +m[4] < 25 && +(m[5] || 0) < 60 && zeit(m[2], m[3], m[4], m[5])) ||   // 9:30-11
-  nimm(new RegExp(A + '(?:von |ab )?(\\d{1,2})' + BIS + '(\\d{1,2}):(\\d\\d)' + E, 'gi'), m => +m[2] < 25 && +m[3] < 25 && +m[4] < 60 && zeit(m[2], 0, m[3], m[4])) ||   // 9-11:30
-  nimm(new RegExp(A + 'von ' + T + ' bis ' + T + E, 'gi'), m => zeit(m[2], m[3], m[4], m[5])) ||                                           // von 9 bis 11
-  nimm(new RegExp(A + '(?:um |ab |gegen )?' + T + ' ?uhr' + E, 'gi'), m => zeit(m[2], m[3])) ||                                             // 15 Uhr · um 15.30 Uhr
-  nimm(new RegExp(A + '(?:um |ab |gegen )?(\\d{1,2}):(\\d\\d)' + E, 'gi'), m => +m[2] < 25 && +m[3] < 60 && zeit(m[2], m[3])) ||            // 15:30
-  nimm(new RegExp(A + '(?:um|gegen) ' + T + E, 'gi'), m => zeit(m[2], m[3]));                                                               // um 15
-  /* Ein Datum ohne Jahr meint das nächste Mal: Liegt es in diesem Jahr schon zurück, gilt das kommende */
-  const datum = (tag, mon, jahr) => {
-    tag = +tag; mon = +mon;
-    let y = jahr == null ? y0 : +jahr < 100 ? 2000 + +jahr : +jahr;
-    const pass = () => mon >= 1 && mon <= 12 && tag >= 1 && tag <= new Date(y, mon, 0).getDate();
-    if (jahr == null && pass() && y + '-' + pad(mon) + '-' + pad(tag) < tk) y++;
-    if (!pass() || y < y0 - 1 || y > y0 + 5) return false;
-    d = y + '-' + pad(mon) + '-' + pad(tag);
-  };
-  const wtag = name => { const n = (WTAG[name.toLowerCase()] - wd(heute) + 7) % 7; d = keyOf(addDays(heute, n || 7)); };
-  nimm(new RegExp(A + '(?:am |den |ab )?(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4}|\\d{2})?' + E, 'gi'), m => datum(m[2], m[3], m[4])) ||          // 12.3. · 12.03.2027
-  nimm(new RegExp(A + 'am (\\d{1,2})\\.(\\d{1,2})' + E, 'gi'), m => datum(m[2], m[3])) ||                                                   // am 12.3
-  nimm(new RegExp(A + '(?:am |den )?(\\d{1,2})\\.? ?(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|jan|feb|mär|apr|jun|jul|aug|sept|sep|okt|nov|dez)\\.?(?: (\\d{4}))?' + E, 'gi'),
-    m => { const k = m[3].toLowerCase().slice(0, 3); return datum(m[2], (k === 'mae' ? 2 : MON_K.indexOf(k)) + 1, m[4]); }) ||                // 3. Dezember · 3 dez 2027
-  nimm(new RegExp(A + 'am (\\d{1,2})\\.' + E, 'gi'), m => { const t = +m[2], x = new Date(y0, m0 + (t < heute.getDate() ? 1 : 0), 1); return datum(t, x.getMonth() + 1, x.getFullYear()); }) ||   // am 12.
-  nimm(new RegExp(A + '(heute(?: morgen| früh)?|übermorgen|uebermorgen|morgen)' + E, 'gi'), m => {                                          // „am Morgen“ und „guten Morgen“ sind kein Tag
-    const w = m[2].toLowerCase(), davor = m[m.length - 1].slice(0, m[m.length - 2] + 1);
-    if (w === 'morgen' && /(^| )(am|guten|jeden|früh) $/i.test(davor)) return false;
-    d = keyOf(addDays(heute, w === 'morgen' ? 1 : w[0] === 'h' ? 0 : 2));
-  }) ||
-  nimm(new RegExp(A + '(?:am |(?:nächste[nrs]?|kommende[nr]?) )?(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag)' + E, 'gi'), m => wtag(m[2])) ||
-  nimm(new RegExp(A + '(?:am )?(mo|di|mi|fr|sa)' + E0, 'gi'), m => wtag(m[2])) ||                                                           // Kürzel nur ohne Punkt: „Fr.“ ist Frau
-  nimm(new RegExp(A + 'am (do|so)' + E0, 'gi'), m => wtag(m[2]));
-  if (d == null && a == null) return { t: roh, d: null, a: null, b: null };
-  const t = s.replace(/\s+/g, ' ').replace(/ ([,.;:!?])/g, '$1').trim().replace(/^[,;:–-]+ ?| ?[,;:–-]+$/g, '').replace(/ (am|um|ab|von|bis|den|gegen)$/i, '').trim();
-  return { t, d, a, b };
-}
-/* Blatt „Termin“. Neu: ein Feld, das Tag und Zeit aus dem Satz liest (terminLesen), darunter dieselben Angaben zum Nachstellen; was er von Hand stellt (teE.hand), überschreibt der Satz nicht mehr.
-   Vorhanden: Titel, Tag, Zeit und Erinnerung ändern oder löschen. Nur ansehen lässt sich ein Termin aus einem Kalender ohne Schreibrecht (Geburtstage, abonnierte Kalender).
-   Ein Termin mit Uhrzeit über mehr als einen Tag behält Tag und Zeit (lang): Dafür hat das Blatt keine Felder. Bei einem, der sich wiederholt, gilt alles nur für dieses eine Mal.
-   Erinnerung: Minuten vor dem Beginn; ganztägig „Am Tag“ = 9 Uhr (−540) und „Am Vortag“ = 9 Uhr davor (900), wie in Apples Kalender. Die letzte Wahl gilt beim nächsten neuen Termin (E.erZ, E.erG). */
-const tedlg = $('#tesheet'); let teE = null;
-const ER_Z = [[15, '15 min'], [60, '1 Std'], [1440, '1 Tag']], ER_G = [[-540, 'Am Tag'], [900, 'Am Vortag']];
 /* Kalender, in den der Termin kommt (v131, sein Wunsch: „beim Eintragen für geteilten Kalender auswählen oder meinen eigenen privaten“): nur mit mindestens zwei, in die er schreiben darf.
    Neu: der zuletzt hier gewählte (E.kalW), sonst der, den iOS für neue Termine nimmt. Vorhanden: sein Kalender; bei einem, der sich wiederholt, keine Wahl (iOS verschiebt ein einzelnes Vorkommen nicht). */
 /* Zur Wahl beim Eintragen (v147): die beschreibbaren Kalender, die in den Einstellungen an sind. Sind alle aus oder gibt es keinen davon mehr, alle. Vorbelegt: zuletzt gewählt, sonst der von iOS, sonst der erste. */
 const kalWahl = () => { const ks = kal.kals || [], nein = E.kalNein || [], l = ks.filter(k => nein.indexOf(k.id) < 0); return l.length ? l : ks; };
 const kalStd = () => { const ks = kalWahl(); return (ks.find(k => k.id === E.kalW) || ks.find(k => k.std) || ks[0] || {}).id || ''; };
-function teKals() {
-  const ks = kalWahl().slice(), eig = teE.ev && (kal.kals || []).find(k => k.id === teE.ev.ki);
-  if (eig && ks.indexOf(eig) < 0) ks.unshift(eig);   // ein Termin aus einem abgeschalteten Kalender zeigt seinen eigenen trotzdem
-  const zeig = ks.length > 1 && !teE.fest && !(teE.ev && teE.ev.r);
-  $('#te-kalf').hidden = !zeig; if (!zeig) return;
-  $('#te-kal').innerHTML = ks.map(k => '<button type="button" class="chip" data-kal="' + esc(k.id) + '" aria-pressed="' + (teE.kal === k.id) + '"><i class="kf"' + (k.f ? ' style="background:' + k.f + '"' : '') + '></i>' + esc(k.n) + '</button>').join('');
-}
-function teMal() {
-  const g = teE.g, liste = (g ? ER_G : ER_Z).slice(), er = g ? teE.erG : teE.erZ;
-  if (typeof er === 'number' && !liste.some(q => q[0] === er)) liste.push([er, 'Wie bisher']);
-  $('#te-er').innerHTML = [['aus', 'Keine']].concat(liste).map(q => '<button type="button" class="chip" data-er="' + q[0] + '" aria-pressed="' + (er === q[0]) + '"' + (teE.fest ? ' disabled' : '') + '>' + q[1] + '</button>').join('');
-  $('#te-ganz').setAttribute('aria-checked', !!g);
-  $('#te-zeit').hidden = !!g; $('#te-bisf').hidden = !g; $('#te-tage').classList.toggle('ein', !g);
-}
-function openTe(id, s, tag, min) {
-  if (!kalAn()) return;
-  if (kal.recht !== 'an' && kal.recht !== 'nein') { kalWill = isKey(tag) ? tag : todayKey(); hPost({ art: 'terminAn' }); return; }   // iOS fragt jetzt; mit der Erlaubnis öffnet sich das Blatt (TrackHuelle.termine)
-  const nein = kal.recht !== 'an', x = id && !nein ? kalListe().find(y => y.id === id && y.s === s) : null;
-  if (id && !nein && (!x || x.neu)) return;
-  const tag0 = x ? kalVon(x) : isKey(tag) ? tag : todayKey(), er = x && typeof x.er === 'number' ? x.er : 'aus';
-  teE = { id: x ? x.id : null, s0: x ? x.s : 0, ev: x, tag0, g: x ? !!x.g : true, fest: !!x && !x.w, lang: !!x && !x.g && x.e - x.s > 864e5, er0: er, dauer: x && !x.g ? Math.round((x.e - x.s) / 6e4) : 60, hand: { tag: false, zeit: false, bis: false },
-    erZ: x && !x.g ? er : E.erZ != null ? E.erZ : 60, erG: x && x.g ? er : E.erG != null ? E.erG : 'aus' };
-  teE.kal = teE.kal0 = x ? x.ki || '' : kalStd();
-  $('#te-lab').textContent = x ? 'Titel' : 'Was und wann';
-  $('#te-title').textContent = nein ? 'Termine' : x ? (teE.fest ? 'Termin' : 'Termin ändern') : 'Termin eintragen';
-  $('#te-nein').hidden = !nein; $('#te-in').hidden = nein;
-  $('#te-text').value = x ? x.t : ''; $('#te-tag').value = tag0; $('#te-bis-tag').value = x && x.g ? kalBis(x) : tag0;
-  $('#te-von').value = x && !x.g ? hm(x.s) : ''; $('#te-bis').value = x && !x.g ? hm(x.e) : '';
-  const zu = teE.fest || teE.lang;
-  $('#te-text').disabled = teE.fest; ['#te-tag', '#te-bis-tag', '#te-von', '#te-bis', '#te-ganz'].forEach(q => { $(q).disabled = zu; });
-  const info = !x ? [] : [teE.fest ? 'Aus dem Kalender „' + (x.k || 'ohne Namen') + '“. Er lässt sich hier nicht ändern.' : '', x.r && !teE.fest ? 'Wiederholt sich: Ändern und Löschen gilt nur für dieses eine Mal.' : '',
-    teE.lang && !teE.fest ? 'Geht über mehrere Tage: Tag und Zeit änderst du im Kalender von Apple.' : '', x.o ? 'Ort: ' + x.o : ''].filter(Boolean);
-  $('#te-info').textContent = info.join(' '); $('#te-info').hidden = !info.length;
-  $('#te-les').hidden = true; $('#te-err').hidden = true; $('#te-save').hidden = teE.fest; $('#te-weg').hidden = !x || teE.fest;
-  teE.slot = !x && !nein && typeof min === 'number';   // aus der Zeitleiste (v144): Zeit steht schon, ein Satz ohne Uhrzeit macht den Termin nicht ganztägig
-  if (teE.slot) { teE.g = false; teE.dauer = 60; $('#te-von').value = uhrT(min); $('#te-bis').value = uhrT((min + 60) % 1440); }
-  teMal(); teKals(); openDlg(tedlg); tedlg.scrollTop = 0;
-  if (!x && !nein) fokus($('#te-text'));
-}
-/* Beim Tippen (nur neuer Termin): Was der Satz hergibt, steht sofort in den Feldern darunter; der Titel ohne die erkannten Wörter steht als Zeile unter dem Feld. */
-function teLes() {
-  if (teE.id) return;
-  const p = terminLesen($('#te-text').value, new Date()), les = $('#te-les'), zeigen = (p.d != null || p.a != null) && !!p.t;
-  if (!teE.hand.tag) { $('#te-tag').value = p.d || teE.tag0; if (!teE.hand.bis) $('#te-bis-tag').value = $('#te-tag').value; }
-  if (!teE.hand.zeit) {
-    const g = p.a == null && !teE.slot;
-    if (p.a != null) { $('#te-von').value = uhrT(p.a); $('#te-bis').value = uhrT(p.b); teE.dauer = (p.b - p.a + 1440) % 1440; }
-    if (g !== teE.g) { teE.g = g; teMal(); }
-  }
-  les.hidden = !zeigen; if (zeigen) les.textContent = 'Wird eingetragen als „' + p.t + '“';
-}
-function teRead() {
-  const roh = $('#te-text').value.trim(), t = teE.id ? roh : terminLesen(roh, new Date()).t, d = $('#te-tag').value;
-  if (!t) return 'Wie heißt der Termin?';
-  if (teE.lang) return { t, s: teE.ev.s, e: teE.ev.e, g: 0 };
-  if (!isKey(d)) return 'Wähle einen Tag.';
-  const p = d.split('-').map(Number);
-  if (teE.g) {
-    const bt = $('#te-bis-tag').value || d, q = bt.split('-').map(Number);
-    if (!isKey(bt) || bt < d) return 'Das Ende liegt vor dem Beginn.';
-    return { t, s: new Date(p[0], p[1] - 1, p[2]).getTime(), e: new Date(q[0], q[1] - 1, q[2], 23, 59).getTime(), g: 1 };
-  }
-  const a = minOf($('#te-von').value), b0 = minOf($('#te-bis').value);
-  if (!(a >= 0)) return 'Wann beginnt der Termin?';
-  const b = b0 >= 0 ? b0 : (a + 60) % 1440;   // ohne Ende eine Stunde; liegt das Ende vor dem Beginn, ist es am Tag darauf
-  return { t, s: new Date(p[0], p[1] - 1, p[2], 0, a).getTime(), e: new Date(p[0], p[1] - 1, p[2] + (b < a ? 1 : 0), 0, b).getTime(), g: 0 };
-}
-/* Wird der Beginn verschoben, wandert das Ende mit (die Dauer bleibt), wie in Apples Kalender */
-/* Ganztägig aus: Steht noch keine Zeit da, beginnt der Termin zur nächsten vollen Stunde und dauert eine */
-/* Speichern: Der Auftrag geht an die iPhone-App, die den Kalender schreibt und die Liste neu schickt. Bis dahin steht der Termin schon hier (ein neuer mit „neu“: noch nicht antippbar,
-   weil er seine Kennung erst vom Kalender bekommt). er geht nur mit, wenn sie neu ist oder geändert wurde: Sonst bleiben die Erinnerungen des Termins, wie sie sind. */
-/* Löschen: Der Termin verschwindet sofort aus der Anzeige, im Kalender wird er erst gelöscht, wenn „Rückgängig“ verstrichen ist (7 s) oder die App verlassen wird.
-   So kommt er mit allem zurück, was Track. nicht kennt (Notizen, Gäste). Der eigene Weg statt des allgemeinen „Rückgängig“: Jenes spielt den Speicher der App zurück, der Termin liegt aber bei Apple. */
-function kalRaus() {
-  if (!kalWeg) return;
-  const x = kalWeg.x; clearTimeout(kalWeg.timer); kalWeg = null;
-  kal.liste = kal.liste.filter(y => !(y.id === x.id && y.s === x.s)); kalMap = null;
-  hPost({ art: 'terminWeg', id: x.id, s0: x.s });
-  if (!undo) toastOff();
-}
 function kalNeu() { kalMap = null; }
 
 /* ---------- Heute und Woche ---------- */
-const kvRow = (label, val, unit, delta, cls) => '<div class="kv"><span>' + label + '</span><b>' + val + (unit ? '<small>' + unit + '</small>' : '') + '</b>' + (delta ? '<span class="delta ' + (cls || '') + '">' + delta + '</span>' : '') + '</div>';
 const monOf = d => addDays(d, -wd(d));
 const PLUS = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 7h11M7 1.5v11"/></svg>';
-function weekCtx() {
-  const runs = istAn('cardio') ? tRuns() : []; let firstTx = null;
-  if (istAn('haushalt')) for (const y in MY) for (const id in MY[y].tx) { const t = MY[y].tx[id]; if (t && t.k === 'out' && !vorFinAb(t.d) && (!firstTx || t.d < firstTx)) firstTx = t.d; }
-  return { wl: istAn('gewicht') ? withTrend(wList()) : [], runs, kd: istAn('kraft') ? kDates() : [], firstRun: runs.length ? runs[0].d : null, firstTx };
-}
-/* Kennzahlen einer Woche (Montag bis Sonntag), mk = Datum des Montags */
-function weekStats(mk, c) {
-  const mon = parseKey(mk), end = keyOf(addDays(mon, 6)), prevMk = keyOf(addDays(mon, -7));
-  let wEnd = null, wPrev = null;
-  c.wl.forEach(e => { if (e.k >= mk && e.k <= end) wEnd = e.m; else if (e.k >= prevMk && e.k < mk) wPrev = e.m; });
-  let flex = 0, eat = 0;
-  for (const y in MY) for (const id in MY[y].tx) { const t = MY[y].tx[id]; if (t && t.k === 'out' && t.d >= mk && t.d <= end && !vorFinAb(t.d)) { flex += t.a; if (t.c === 'aus') eat += t.a; } }
-  const g = tAgg(c.runs.filter(r => r.d >= mk && r.d <= end));
-  return { mk, end, wEnd, wDelta: wEnd != null && wPrev != null ? wEnd - wPrev : null, flex, eat, km: g.m / 1000, runs: g.n,
-    kraft: c.kd.filter(d => d >= mk && d <= end).length, money: !!c.firstTx && c.firstTx <= end, cardio: !!c.firstRun && c.firstRun <= end, gym: !!c.kd.length && c.kd[0] <= end };
-}
-/* Zusammenhänge: die letzten 12 abgeschlossenen Wochen am Median einer Größe teilen und die andere Größe vergleichen */
-function insightsHTML(c) {
-  const mon0 = monOf(new Date()), weeks = [];
-  for (let i = 1; i <= 12; i++) weeks.push(weekStats(keyOf(addDays(mon0, -7 * i)), c));
-  const cmp = (A, B) => {
-    const pts = weeks.map(w => [A(w), B(w)]).filter(p => p[0] != null && p[1] != null), n = pts.length;
-    if (n < 6) return { n };
-    const s = pts.map(p => p[0]).sort((x, y) => x - y), med = (s[Math.floor((n - 1) / 2)] + s[Math.ceil((n - 1) / 2)]) / 2;
-    const hi = pts.filter(p => p[0] > med), lo = pts.filter(p => p[0] <= med), avg = a => a.reduce((t, p) => t + p[1], 0) / a.length;
-    return hi.length >= 3 && lo.length >= 3 ? { n, hi: avg(hi), lo: avg(lo) } : { n, flat: true };
-  };
-  const kgw = v => signed(v) + ' kg pro Woche';
-  const defs = [
-    ['Laufen und Gewicht', w => w.cardio ? w.km : null, w => w.wDelta, 'mehr Laufkilometern', kgw],
-    ['Essen gehen und Gewicht', w => w.money ? w.eat : null, w => w.wDelta, 'höheren Ausgaben für Essen gehen', kgw]
-  ];
-  let h = '', maxN = 0;
-  defs.forEach(d => {
-    const r = cmp(d[1], d[2]); maxN = Math.max(maxN, r.n);
-    if (r.hi != null) h += '<div class="ins"><b>' + d[0] + '</b><span>Wochen mit ' + d[3] + ': ' + d[4](r.hi) + '. Die anderen Wochen: ' + d[4](r.lo) + '. Grundlage: ' + r.n + ' Wochen.</span></div>';
-    else if (r.flat) h += '<div class="ins"><b>' + d[0] + '</b><span>Die Wochen sind sich zu ähnlich für einen Vergleich.</span></div>';
-  });
-  if (!h) return '<p class="note">Zusammenhänge erscheinen, sobald es 6 abgeschlossene Wochen mit Daten aus zwei Bereichen gibt. Bisher: ' + maxN + '.</p>';
-  return '<p class="note" id="info-ins" hidden>Das sind Auffälligkeiten aus wenigen Wochen, kein Beweis für Ursache und Wirkung.</p><div class="card" style="gap:0;padding-top:4px;padding-bottom:4px">' + h + '</div>';
-}
-function weekHTML() {
-  const c = weekCtx(), cur = keyOf(monOf(new Date()));
-  if (!isKey(hWeek) || hWeek > cur) hWeek = cur;
-  const w = weekStats(hWeek, c), p = weekStats(keyOf(addDays(parseKey(hWeek), -7)), c), isCur = hWeek === cur;
-  const label = DF_SHORT.format(parseKey(hWeek)) + ' bis ' + DF_SHORT.format(parseKey(w.end));
-  let h = navHTML(isCur ? 'Diese Woche' : label, !isCur, 'Eine Woche');
-  h += '<p class="note">' + (isCur ? label + ' · ' : '') + 'Vergleich mit der Woche davor</p>';
-  let rows = '';
-  if (w.wEnd != null) {
-    let cls = '';
-    if (w.wDelta != null && W.goal != null && Math.abs(w.wDelta) >= 0.05) cls = Math.sign(W.goal - (w.wEnd - w.wDelta)) === Math.sign(w.wDelta) ? 'up' : 'down';
-    rows += kvRow('Gewicht', kg(w.wEnd), 'kg im Schnitt', w.wDelta != null ? signed(w.wDelta) + ' kg' : '', cls);
-  }
-  if (w.money) {
-    const df = w.flex - p.flex;
-    rows += kvRow('Flexible Ausgaben', eur0(w.flex), '€', p.money ? (Math.abs(df) < 50 ? 'gleich' : eur0(df) + ' € ' + (df < 0 ? 'weniger' : 'mehr')) : '', p.money ? (df <= -50 ? 'up' : df >= 50 ? 'down' : '') : '');
-  }
-  if (w.cardio) {
-    const df = w.km - p.km;
-    rows += kvRow('Laufen', kg(w.km), 'km · ' + w.runs + (w.runs === 1 ? ' Lauf' : ' Läufe'), p.cardio ? (Math.abs(df) < 0.05 ? 'gleich' : signed(df) + ' km') : '', df >= 0.05 ? 'up' : df <= -0.05 ? 'down' : '');
-  }
-  if (w.gym) {
-    const df = w.kraft - p.kraft;
-    rows += kvRow('Gym', String(w.kraft), w.kraft === 1 ? 'Einheit' : 'Einheiten', p.gym ? (df === 0 ? 'gleich' : (df > 0 ? '+' : '−') + Math.abs(df)) : '', p.gym ? (df > 0 ? 'up' : df < 0 ? 'down' : '') : '');
-  }
-  { const t1 = w.end < todayKey() ? w.end : todayKey(), kj = kraftJeKg(t1, keyOf(addDays(parseKey(t1), -7)));   // Kraft je kg (v242): Stand der 30 Tage am Wochenende gegen eine Woche davor
-    if (kj) rows += kvRow('Kraft je kg', kjkText(kj), '', 'Kraft ' + pDelta(kj.kraft).t + ' · Gewicht ' + pDelta(kj.kg).t, ''); }
-  h += rows ? zsf(rows) : '<p class="note">Für diese Woche gibt es noch keine Einträge.</p>';
-  const ins = insightsHTML(c);
-  return h + '<h2 class="sec">Zusammenhänge' + (ins.indexOf('info-ins') >= 0 ? INFO('ins') : '') + '</h2>' + ins;
-}
-/* Monatsabschluss: dieselben Größen wie in der Woche, für einen Monat. cut = nur bis zu diesem Tag zählen:
-   Der laufende Monat wird mit dem Vormonat bis zum selben Tag verglichen, sonst stünde bis zum Monatsende überall „weniger“. */
-function monthStats(ym, c, cut) {
-  const tk = todayKey(), last = new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate(), to = ym + '-' + pad(Math.min(cut || 31, last)), inM = d => d.slice(0, 7) === ym && d <= to && d <= tk;
-  let wEnd = null, flex = 0;
-  c.wl.forEach(e => { if (e.k.slice(0, 7) === ym) wEnd = e.m; });
-  txIn(ym).forEach(x => { if (x.t.k !== 'in' && inM(x.t.d)) flex += x.t.a; });
-  const g = tAgg(c.runs.filter(r => inM(r.d)));
-  return { wEnd, flex, km: g.m / 1000, runs: g.n, kraft: c.kd.filter(inM).length,
-    money: !!c.firstTx && c.firstTx.slice(0, 7) <= ym, cardio: !!c.firstRun && c.firstRun.slice(0, 7) <= ym, gym: !!c.kd.length && c.kd[0].slice(0, 7) <= ym };
-}
-/* Zeilen des Monatsabschlusses; leer, wenn es für den Monat nichts gibt */
-function monthRowsHTML(ym, c) {
-  const tk = todayKey(), isCur = ym === tk.slice(0, 7), prevYM = ymOfIdx(ymIdx(ym) - 1), w = monthStats(ym, c), p = monthStats(prevYM, c, isCur ? +tk.slice(8) : 0);
-  const count = df => df === 0 ? 'gleich' : (df > 0 ? '+' : '−') + Math.abs(df), dir = df => df > 0 ? 'up' : df < 0 ? 'down' : '';
-  let rows = '';
-  if (w.wEnd != null) {
-    const df = p.wEnd != null ? w.wEnd - p.wEnd : null;
-    rows += kvRow('Gewicht', kg(w.wEnd), 'kg im Schnitt', df != null ? signed(df) + ' kg' : '', df != null && W.goal != null && Math.abs(df) >= 0.05 ? (Math.sign(W.goal - p.wEnd) === Math.sign(df) ? 'up' : 'down') : '');
-  }
-  /* Sparquote erst, wenn der Monat vorbei ist: Vorher fehlen Einnahmen oder Ausgaben, und die Zahl sagt nichts */
-  if (!isCur && istAn('haushalt') && hasMoney()) {
-    const s = mSum(ym), ps = mSum(prevYM);
-    if (s.inc > 0) {
-      const q = Math.round(s.bal / s.inc * 100), df = ps.inc > 0 ? q - Math.round(ps.bal / ps.inc * 100) : null;
-      rows += kvRow('Sparquote', (q < 0 ? '−' : '') + Math.abs(q) + ' %', '', df == null ? '' : df === 0 ? 'gleich' : (df > 0 ? '+' : '−') + Math.abs(df) + ' Prozentpunkte', df == null ? '' : dir(df));
-    }
-  }
-  if (w.money) {
-    const df = w.flex - p.flex;
-    rows += kvRow('Flexible Ausgaben', eur0(w.flex), '€', p.money ? (Math.abs(df) < 50 ? 'gleich' : eur0(df) + ' € ' + (df < 0 ? 'weniger' : 'mehr')) : '', p.money ? (df <= -50 ? 'up' : df >= 50 ? 'down' : '') : '');
-  }
-  if (w.cardio) {
-    const df = w.km - p.km;
-    rows += kvRow('Laufen', kg(w.km), 'km · ' + w.runs + (w.runs === 1 ? ' Lauf' : ' Läufe'), p.cardio ? (Math.abs(df) < 0.05 ? 'gleich' : signed(df) + ' km') : '', df >= 0.05 ? 'up' : df <= -0.05 ? 'down' : '');
-  }
-  if (w.gym) rows += kvRow('Gym', String(w.kraft), w.kraft === 1 ? 'Einheit' : 'Einheiten', p.gym ? count(w.kraft - p.kraft) : '', p.gym ? dir(w.kraft - p.kraft) : '');
-  { const t1 = perEnde(ym), kj = kraftJeKg(t1, monatVor(t1));   // Kraft je kg (v242): Ende des Monats (oder heute) gegen einen Monat davor
-    if (kj) rows += kvRow('Kraft je kg', kjkText(kj), '', 'Kraft ' + pDelta(kj.kraft).t + ' · Gewicht ' + pDelta(kj.kg).t, ''); }
-  return rows;
-}
-/* Woche und Monat auf Heute (v173): dieselbe Sprache wie die Karten von Heute: vor jeder Zeile das Symbol ihres Bereichs im Verlauf der Bereichsfarbe, die Werte größer.
-   Die Zeilen bleiben kvRow(); zsf() setzt nur das Symbol davor (Bereich nach der Beschriftung). */
-const ZSF = { Gewicht: 'gewicht', Sparquote: 'haushalt', 'Flexible Ausgaben': 'haushalt', Laufen: 'training', Gym: 'training', 'Kraft je kg': 'training' }, ZSF_SYM = { Gym: 'gym', 'Kraft je kg': 'gym' };
-const zsf = rows => '<div class="card zsf">' + rows.replace(/<div class="kv"><span>([^<]+)<\/span>/g, (m, l) => ZSF[l] ? '<div class="kv ov-' + ZSF[l] + '"><span class="zl"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[ZSF_SYM[l] || ZSF[l]] + '</svg></i>' + l + '</span>' : m) + '</div>';
-function homeMonthHTML() {
-  const c = weekCtx(), tk = todayKey(), cur = tk.slice(0, 7), name = ym => MONTHS[+ym.slice(5) - 1];
-  if (!isYM(hMonth) || hMonth > cur) hMonth = cur;
-  const isCur = hMonth === cur, rows = monthRowsHTML(hMonth, c);
-  return navHTML(name(hMonth) + ' ' + hMonth.slice(0, 4), !isCur, 'Einen Monat') + '<p class="note">Vergleich mit ' + name(ymOfIdx(ymIdx(hMonth) - 1)) + (isCur ? ' bis zum ' + (+tk.slice(8)) + '.' : '') + '</p>' +
-    (rows ? zsf(rows) : '<p class="note">Für diesen Monat gibt es noch keine Einträge.</p>');
-}
-/* Hinweis auf Heute in den ersten sieben Tagen des Monats: Der Vormonat ist abgeschlossen. Liefert dessen Monat, solange der Rückblick
-   noch nicht geöffnet wurde (gemerkt in takt.recap) und es etwas zu zeigen gibt, sonst leer. */
-function recapDue() {
-  const tk = todayKey(); if (+tk.slice(8) > 7) return '';
-  const ym = ymOfIdx(ymIdx(tk.slice(0, 7)) - 1); let seen = '';
-  try { seen = localStorage.getItem('takt.recap') || ''; } catch (e) {}
-  return seen >= ym || !monthRowsHTML(ym, weekCtx()) ? '' : ym;
-}
 /* Symbole der Bereiche, dieselben wie in der Leiste unten */
 const AREA = {
   gym: '<path d="M7 7.5v9M17 7.5v9M4.3 9.8v4.4M19.7 9.8v4.4M7 12h10"/>',
@@ -10174,39 +8782,7 @@ const AREA = {
   uni: '<path d="M3 9.5l9-4.5 9 4.5-9 4.5z"/><path d="M7 12v4.2c1.4 1.2 3.1 1.8 5 1.8s3.6-.6 5-1.8V12"/>',
   notizen: '<path d="M6.5 3.5h8l4 4V19a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8.5 11.5h7M8.5 15h7M8.5 8h3"/>'
 };
-/* teil: Zeile für einen Teil des Planers (work, uni); der Tipp öffnet den Planer gleich dort */
-/* Seit v167 je Bereich eine eigene Kachel: oben Symbol und Name, darunter groß der Wert, rechts daneben eine kleine Grafik (g), darunter die Unterzeile. */
-const ovCard = (to, label, v, s, cls, teil, g) => '<button type="button" class="ov ov-' + (teil || to) + '" data-h="go" data-v="' + to + '"' + (teil ? ' data-teil="' + teil + '"' : '') + '><span class="ov-k"><span class="ic ' + (teil || to) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[teil || to] + '</svg></span><span class="k">' + label + '</span>' + CHEV(1).replace('<svg ', '<svg class="chev" ') + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v.replace(/^([−+-]?[\d.,]+) (.+)$/, '$1<small> $2</small>') + '</span><span class="ov-u"><span class="s">' + s + '</span>' + (g || '') + '</span></button>';
-/* Kleine Grafik der Kachel (v167): a = Punkte [x, Wert] als Linie in der Farbe des Bereichs, b = gepunkteter Vergleich (Finanzen: Vormonat), x0 bis x1 = Breite der Achse.
-   Die Klassen der großen Graphen (g-trend usw.) lassen die Linie beim Wechsel nach Heute sich zeichnen (auftritt()). Unter vier Punkten keine Fläche: Sie wäre nur ein schmaler Streifen. */
-/* spanne (v184): kleinste Höhe der Achse in der Einheit der Werte; sonst wird eine Schwankung von Zehnteln auf die volle Höhe gestreckt und sieht aus wie ein großer Sprung (sein Bild vom 2.12.) */
-function ovLinie(id, a, x0, x1, b, spanne) {
-  if (a.length < 2 && !b) return '';
-  const VW = 120, VH = 36, P = 4, all = a.concat(b || []), f = n => n.toFixed(1);
-  let lo = Math.min(...all.map(q => q[1])), hi = Math.max(...all.map(q => q[1]));
-  if (spanne && hi - lo < spanne) { const m = (hi + lo) / 2; lo = m - spanne / 2; hi = m + spanne / 2; }
-  const X = x => (x - x0) / (x1 - x0 || 1) * (VW - P), Y = v => hi === lo ? VH / 2 : P + (hi - v) / (hi - lo) * (VH - 2 * P), pt = l => l.map(q => [X(q[0]), Y(q[1])]);
-  const line = kurve(pt(a));
-  return '<svg class="ov-g" viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ovf-' + id + '" x1="0" y1="0" x2="0" y2="1"><stop class="of0" offset="0"/><stop class="of1" offset="1"/></linearGradient><linearGradient id="ovl-' + id + '"><stop class="ol0" offset="0"/><stop class="ol1" offset="1"/></linearGradient></defs>' +
-    (b ? '<path class="g-vor" d="' + kurve(pt(b)) + '"/>' : '') + (a.length > 3 ? gFlaeche(line, f(X(a[0][0])), VH, 'ovf-' + id, a[a.length - 1][0] === x1 ? VW : 0) : '') +
-    (a.length > 1 ? '<path class="g-trend" style="stroke:url(#ovl-' + id + ')" d="' + line + '"/>' + gEnd(line) : '') + '</svg>';
-}
-/* Die sieben Tage dieser Woche (v167) als Säulen: gefüllt, wenn an dem Tag etwas war (tage: Menge von Tagen), umrandet heute, blass, was noch kommt. Am Monatsanfang zeigt sie so noch die letzten Tage. */
-function ovWoche(tage) {
-  const tk = todayKey(), t = parseKey(tk), mo = addDays(t, -((t.getDay() + 6) % 7));
-  let h = '<span class="ov-w" aria-hidden="true">';
-  for (let i = 0; i < 7; i++) { const k = keyOf(addDays(mo, i)); h += '<i class="' + (tage.has(k) ? 'an' : k > tk ? 'spaet' : '') + (k === tk ? ' heute' : '') + '"></i>'; }
-  return h + '</span>';
-}
 
-/* Laufen und Arbeit auf Heute (v234, sein Wort 8.12.: Säulen „sehen scheiße aus“, „denk dir was Besseres aus“): wie Finanzen eine Linie, hier die Summe des Monats bis heute
-   (Kilometer, Verdienst), gepunktet der ganze Vormonat zum Vergleich. werte(ym) liefert Tag (1–31) → Wert; ohne Vormonat läuft die Achse nur bis heute. */
-function ovSumme(id, werte, spanne) {
-  const tk = todayKey(), cur = tk.slice(0, 7), vm = ymOfIdx(ymIdx(cur) - 1), tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
-  const summe = (w, bis) => { const l = [0]; for (let d = 1; d <= bis; d++) l.push(l[d - 1] + (w[d] || 0)); return l; };
-  const wb = werte(vm), a = summe(werte(cur), +tk.slice(8)), b = Object.keys(wb).length ? summe(wb, tage(vm)) : null;
-  return ovLinie(id, a.map((v, d) => [d, v]), 0, b ? Math.max(tage(cur), b.length - 1) : a.length - 1, b && b.map((v, d) => [d, v]), spanne);
-}
 
 /* Notiz, Ausgabe, Termin, Kalender, Notizen gehören zum Planer (ausgebaut 19.12.): Schickt die installierte iPhone-App sie noch, passiert nichts */
 const quickOpen = v => { if (v === 'gewicht') openW('entry'); else if (v === 'heute' && istAn('heute')) { show('heute', true); renderHome(); }
@@ -10269,50 +8845,6 @@ function ablaufDue() {
   if (!HUELLE || !(rest > 0) || rest > 48 * 3600e3) return '';
   const d = dayNum(keyOf(new Date(t))) - dayNum(todayKey());
   return 'Läuft ' + (d < 1 ? 'heute' : d === 1 ? 'morgen' : 'übermorgen') + ' um ' + hm(t) + ' ab';
-}
-/* Kurzform je Bereich für die Übersicht auf Heute: Wert (v) und Unterzeile (s), mc = Farbe des Werts bei Finanzen */
-function homeWerte() {
-  const tk = todayKey(), curYM = tk.slice(0, 7), mName = MONTHS[+curYM.slice(5) - 1];
-  const wl = withTrend(wList()); let wv = '', ws = '';
-  if (wl.length) {
-    const rate = weeklyRate(wl, dayNum(tk));
-    wv = kg(wl[wl.length - 1].m) + ' kg';
-    ws = (rate != null ? signed(rate) + ' kg pro Woche' : schnittT()) + (typeof W.entries[tk] === 'number' ? '' : ' · heute offen');   // v196: „heute noch nicht gewogen“ wurde neben der Grafik bei 390 px abgeschnitten (sein Video vom 3.12.)
-  }
-  let mv = '', ms = '', mc = '';
-  if (hasMoney()) {
-    const s = mSum(curYM), now = new Date(), left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
-    mv = minus(s.bal) + eur0(s.bal) + ' €'; mc = minus(s.bal) ? 'neg' : '';   /* seit v199 die Einheit groß wie die Zahl, das Wort in der Unterzeile */
-    ms = (minus(s.bal) ? 'im Minus · ' : 'übrig · ') + (s.bal > 0 ? eur(Math.floor(s.bal / left)) + ' pro Tag' : eur0(s.flex) + ' € flexibel im ' + mName);
-  }
-  /* Seit v234 nur Läufe (sein Wort 8.12.: „will Gym nicht tracken auf Heute, nur Läufe“): Karte „Laufen“, ohne Cardio keine Karte */
-  const runsAll = istAn('cardio') ? tRuns() : [], g = tAgg(runsAll.filter(x => x.d.slice(0, 7) === curYM));
-  let tv = '', ts = '';
-  if (runsAll.length) { tv = kg(g.m / 1000) + ' km'; ts = g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' im ' + mName; }
-  /* Grafiken der Kacheln (v167): Gewicht der Schnitt der letzten 28 Tage, Finanzen der Lauf des Monats (wie im Graphen dort, mit dem Vormonat gepunktet), Laufen seit v234 die Summe des Monats (ovSumme) */
-  const t0 = dayNum(tk), wg = wl.length ? ovLinie('gewicht', wl.filter(e => t0 - e.t <= 27).map(e => [e.t, e.m]), Math.max(wl[0].t, t0 - 27), t0, null, 2) : '';
-  let mg = '';
-  if (hasMoney()) {
-    const tage = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), vm = ymOfIdx(ymIdx(curYM) - 1), a = lauf(curYM, +tk.slice(8)), b = txIn(vm).length ? lauf(vm, tage(vm)) : null;
-    /* Ohne Vormonat (v182) läuft die Achse nur bis heute: Am Monatsanfang war der Lauf sonst ein senkrechter Strich ganz links (sein Bild vom 2.12.) */
-    if (txIn(curYM).length || b) mg = ovLinie('haushalt', a.map((v, d) => [d, v]), 0, b ? Math.max(tage(curYM), b.length - 1) : a.length - 1, b && b.map((v, d) => [d, v]), 20000);
-  }
-  const tg = tv ? ovSumme('laufen', ym => runsAll.reduce((o, x) => { if (x.d.slice(0, 7) === ym) o[+x.d.slice(8)] = (o[+x.d.slice(8)] || 0) + x.m / 1000; return o; }, {}), 5) : '';
-  return { wv, ws, mv, ms, mc, tv, ts, wg, mg, tg };
-}
-/* Nächstes auf Heute (v271, seine Wahl C 12.12. aus drei Bildern): der nächste Termin mit Uhrzeit (aus Apples Kalender, die nächsten sieben Tage, ohne ganztägige) und die nächste offene
-   Aufgabe der Woche (heute zuerst, dann Liegengebliebenes, dann die kommenden Tage). Rechts, wann: „in 40 min“, „in 5 h“, „morgen“, Wochentag; bei Aufgaben „heute“, „seit Di“.
-   Tipp öffnet den Termin bzw. Planer → Woche. Fehlt beides, steht nichts da. */
-function heuteNaechstes() {
-  const jetzt = Date.now(), tk = todayKey(), z = [];
-  let te = null;
-  for (let i = 0; i < 7 && !te && kalDa(); i++) te = kalAm(keyOf(addDays(parseKey(tk), i))).filter(x => !x.g && x.s > jetzt && kalVon(x) === keyOf(addDays(parseKey(tk), i))).sort((a, b) => a.s - b.s)[0] || null;
-  if (te) { const m = Math.round((te.s - jetzt) / 6e4), k = kalVon(te), wann = k === tk ? (m < 60 ? 'in ' + Math.max(1, m) + ' min' : 'in ' + Math.round(m / 60) + ' h') : k === keyOf(addDays(parseKey(tk), 1)) ? 'morgen' : DAYS[wd(parseKey(k))];
-    z.push('<button type="button" class="kv kv-go hn-z" data-h="termin" ' + kalAttr(te) + '><span><i class="dot" style="background:' + kalF(te) + '"></i><span class="hn-t">' + hm(te.s) + ' ' + esc(te.t || 'Ohne Titel') + '</span></span><b><small>' + wann + '</small>' + CHEV(1) + '</b></button>'); }
-  const mo = wpMo(), erl = wpErl(mo), auf = !teilAn('woche') ? null : wpListe(mo).filter(x => !x.z && !erl[x.id]).sort((a, b) => { const g = x => x.t === tk ? 0 : x.t < tk ? 1 : 2; return g(a) - g(b) || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0) || a.o - b.o; })[0];
-  if (auf) { const wann = auf.t === tk ? 'heute' : auf.t < tk ? 'seit ' + DAYS[wd(parseKey(auf.t))] : DAYS[wd(parseKey(auf.t))];
-    z.push('<button type="button" class="kv kv-go hn-z" data-h="zuwoche" data-id="' + esc(auf.id) + '"><span><i class="dot wp-p c-' + WP_FARBE(auf.b) + '"></i><span class="hn-t">' + (auf.b ? WP_NAME[auf.b] + ': ' : '') + esc(auf.x) + '</span></span><b><small>' + wann + '</small>' + CHEV(1) + '</b></button>'); }
-  return z.length ? '<div class="card a-liste hn">' + z.join('') + '</div>' : '';
 }
 /* ---------- Heute: schnelle Übersicht (PLAN-GESUNDHEIT.md, Scheibe 1) ----------
    Sein Wort 18.12. abends: „aus der Übersicht Kalender weg und Finanzen usw., sondern Erholung, Schlaf, Gewicht und Training für schnelle Übersicht, Klick führt zur jeweiligen Karte“.
@@ -10504,8 +9036,6 @@ const kzWahl = () => { const l = (E.kz || []).filter(k => KZ.some(q => q[0] === 
 /* Reihenfolge der Leiste (v149): E.reihe nennt die fünf Bereiche in seiner Folge; fehlt einer, steht er am Ende wie bisher */
 const tabFolge = () => (E.reihe || []).filter(v => VIEWS.indexOf(v) >= 0).concat(VIEWS.filter(v => (E.reihe || []).indexOf(v) < 0));
 const VNAME = v => ({ heute: 'Heute', gewicht: 'Gesundheit', training: tName() })[v];
-const schicht = () => E.schicht >= 30 && E.schicht <= 720 ? E.schicht : SCHICHT;
-const uniSoll = () => E.uniSoll >= 1 && E.uniSoll <= 99 ? E.uniSoll : UNI_SOLL;
 /* Wert rechts in der Zeile jeder Unterseite (wie „Aus“ oder „Blau“ in iOS) */
 function eWert(k) {
   if (k === 'darst') return AKZ.find(a => a[0] === akz())[1];
@@ -10660,8 +9190,6 @@ function eGeh(k, zur) {
 }
 /* Der letzte eingeschaltete Bereich lässt sich nicht abschalten: Sein Schalter ist gesperrt, bis ein zweiter an ist. */
 function berEinzig() { const b = [...document.querySelectorAll('#es-ber .sch')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
-/* P9: ebenso der letzte Teil des Planers, der an ist */
-function pteilEinzig() { const b = [...document.querySelectorAll('#es-pteil .sch')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
 function openE() { eBereich = istAn('heute') ? eVon(view) : ''; eSeite = eBereich; paintE(); openDlg(edlg); edlg.scrollTop = 0; }
 /* zurück: aus einer Unterseite eine Ebene hoch (E_UNTER: Statistik und Ausstattung zum Gym, Nie vorschlagen zur Ausstattung), sonst zur Liste (aus einem Bereich nur, wenn Heute aus ist; sonst gibt es dort kein Zurück) */
 $('#es-zur').addEventListener('click', () => eGeh(E_UNTER[eSeite] || '', true));
@@ -11412,13 +9940,6 @@ document.addEventListener('focusin', e => { const t = e.target; if (t && t.match
 document.addEventListener('click', e => { if (e.isTrusted && e.target.tagName === 'DIALOG' && performance.now() - feldT < 800) e.stopImmediatePropagation(); }, true);
 
 /* ---------- Anpassen ---------- */
-/* Seiten anpassen (v257, sein Wort 10.12.: „Einstellungsmöglichkeiten für ALLES … App-Feeling, Positionierung, hoch verstellbar und individualisierbar“; seine Wahl: auf der Seite bearbeiten wie den Home-Bildschirm des iPhones).
-   Lange auf eine Karte drücken: Die Seite wackelt, die Karte hängt am Finger und lässt sich ziehen; „–“ blendet aus, unten „Ausgeblendet“ mit „+“ holt zurück, oben „Fertig“ beendet.
-   Blöcke entstehen nach jedem Zeichnen aus den Kindern der Seite (ein MutationObserver ruft layAn, bevor das Bild steht): Kopf, Monatspfeile, Umschalter und leere Seiten bleiben fest,
-   eine Überschrift gehört zum Inhalt darunter, Erklärungen („i“) zum Block davor. Die Werte der Nacht sind je Zeile ein Block in ihrer Karte.
-   Gespeichert in E.lay[seite] = { o: Reihenfolge, h: ausgeblendet }, Schlüssel aus der Form des Blocks (blkKey). Verschoben wird nur zwischen Blöcken: Feste Teile behalten ihren Platz.
-   Die Karten der Übersicht auf Heute nehmen dafür E.ovReihe und E.aus, dieselben wie in den Einstellungen → Heute. */
-const LAY = ['heute', 'nacht', 'schlaf', 'belastung', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'];   // schlaf: Seite Schlaf seit 18.12. (nacht ist die Erholung mit den Kacheln)
 const LAY_V = ['heute', 'gewicht', 'training'];
 function laySeite(v) {
   if (v === 'heute') return 'heute';
@@ -11743,13 +10264,6 @@ function nDicht(p) {
   const a = p[0][0], e = p[p.length - 1][0], n = 300, st = (e - a) / n || 1, b = [];
   p.forEach(q => { const i = Math.min(n - 1, Math.floor((q[0] - a) / st)); (b[i] = b[i] || [0, 0, 0]); b[i][0] += q[0]; b[i][1] += q[1]; b[i][2]++; });
   return b.filter(Boolean).map(x => [x[0] / x[2], Math.round(x[1] / x[2] * 10) / 10]);
-}
-function nKachel(w0, tag) {
-  const w = nW(w0, tag);
-  const v = (T.kp[tag] || {})[w.k]; if (typeof v !== 'number') return '';
-  const b = nBasis(w.k, tag), st = nStatus(w, v, b), z = nWert(w, v, b);
-  return '<button type="button" class="nw c-' + w.f + (st.c ? ' ' + st.c : '') + (st.t === 'wie sonst' ? ' still' : '') + '" data-g="kurve" data-v="' + w0.k + '" aria-label="' + w.n + ' ' + z[0] + ' ' + z[1] + ', ' + st.t + ', Kurve zeigen">' +
-    '<span class="nw-n">' + w.n + '</span><b>' + z[0] + '<small>' + z[1] + '</small></b>' + nLeiste(v, b) + (st.t === 'wie sonst' ? '' : '<span class="nw-s">' + st.t + '</span>') + '</button>';   // v245: „wie sonst“ zeigt der Punkt schon
 }
 /* Oben groß die Schlafdauer wie die große Zahl der übrigen Bereiche (Titelschrift), darunter die Spanne des Hauptschlafs */
 function nHero(x) {
@@ -12320,7 +10834,6 @@ function slRhy(tag) {
 }
 /* Schnitt eines Werts je Nacht über die letzten n Tage samt der gezeigten Nacht, ab 2 Werten (slMittel1 mit einer Stelle) */
 function slMittel(f, tag, n) { const v = slFenster(tag, n).map(f).filter(v => v != null); return v.length >= 2 ? Math.round(schnitt(v)) : null; }
-function slMittel1(f, tag, n) { const v = slFenster(tag, n).map(f).filter(v => v != null); return v.length >= 2 ? Math.round(schnitt(v) * 10) / 10 : null; }
 /* Statistik des Zeitraums samt der gezeigten Nacht: Schnitt, kürzeste und längste Nacht */
 function slStat(tag, n) {
   const l = slFenster(tag, n || 30).map(d => T.kp[d]), z = (f, l2) => { const v = (l2 || l).map(f).filter(v => typeof v === 'number' && isFinite(v)); return v.length ? v : null; };
@@ -12549,19 +11062,6 @@ function erTag(tag) {
 }
 const erHeute = () => erTag(todayKey());
 const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nq: v => kg(v, 0), nr: v => kg(v, 1), sl: v => { v = Math.round(v); return Math.floor(v / 60) + ':' + pad(v % 60); } };
-/* Karte auf Heute (Variante B): Ring mit der Zahl, daneben die vier Teile mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Tipp öffnet die Nacht. */
-/* tag (v257, sein Wort 10.12.: „die Tages-Erholungszahl auch auf der Gesundheit-Seite“, seine Wahl: oben auf Nacht): dieselbe Karte für die gezeigte Nacht, dort ohne Tipp */
-function erKarte(tag) {
-  const e = tag ? erTag(tag) : erHeute(); if (!e) return '';
-  const s = erStufe(e.p), r = 33, u = 2 * Math.PI * r, el = tag ? 'div' : 'button';
-  return '<' + el + (tag ? ' role="group"' : ' type="button" data-h="erh"') + ' class="er er-s' + s + '" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + (tag ? '' : ', Nacht zeigen') + '">' +
-    '<span class="er-ring"><svg viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="er-g' + (tag ? '-n' : '') + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="er-g1"/><stop offset="1" class="er-g2"/></linearGradient></defs>' +
-    '<circle class="er-bg" cx="38" cy="38" r="' + r + '"/><circle class="er-fg" cx="38" cy="38" r="' + r + '" stroke-dasharray="' + (u * e.p / 100).toFixed(1) + ' ' + u.toFixed(1) + '"/></svg><b>' + e.p + '<small>%</small></b></span>' +
-    '<span class="er-t"><span class="er-k"><span>Erholung</span><span>' + ER_WORT[s] + '</span></span>' +
-    e.teile.map(t => { const a = Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? ' gut' : ' aus') : '';
-      return '<span class="er-r c-' + t.q.f + a + '"><span>' + t.q.n + '</span>' + nLeiste(t.q.k === 'hrv' ? Math.log(t.v) : t.v, t.b) + '<b>' + ER_W[t.q.k](t.v) + '</b></span>'; }).join('') +
-    '</span></' + el + '>';
-}
 /* ---------- Gesundheit: Belastung ---------- */
 /* Auftrag 19.12. nachmittags (sein Wort: „auf Heute Belastung mit schlauem System und den Werten wie von Bevel in unserem Design“; PLAN-BELASTUNG.md).
    Belastung eines Tages 0–100 %: TRIMP nach Banister aus der Zeit je Pulsstufe (T.kp[tag].hh, iPhone-App ab 4.2; heute auch live aus der Abfrage des Stressmonitors):
@@ -13362,7 +11862,6 @@ if (HUELLE) window.addEventListener('pagehide', sJetzt);
    (wie Whoop rund ein halbes Jahr, damit eine Woche es nicht umwirft), das Tempo vergleicht die letzten 30 Tage damit.
    Spanne: aus den Konfidenzintervallen der Studien, als unabhängig angenommen (Wurzel der Quadratsumme). Studien sind Beobachtungen: Zusammenhang, kein Beweis für Ursache. */
 const AL_B = Math.LN2 / 8;   // Gompertz: Verdopplung alle 8 Jahre (Steigung ≈ 0,087 je Jahr)
-const alJ = hr => Math.log(hr) / AL_B;
 /* Lineare Stützstellen: x aufsteigend, außerhalb flach (nie über die Daten der Studie hinaus) */
 const alStuetz = (p, x) => { if (x <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (x <= p[i][0]) { const a = p[i - 1], b = p[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return p[p.length - 1][1]; };
 /* VO2max-Median (FRIEND-Register, Laufband, Kaminsky 2015; Mitte jedes Jahrzehnts), ml/kg/min */
@@ -13660,25 +12159,6 @@ function mdDichte(l, a, b) {
   o.je_stunde = je;
   return o;
 }
-/* Wochenplan für Claude (v261): diese Woche mit Stand, die nächste, wenn es sie gibt, die letzte mit Ergebnis und dem, was nicht geschafft wurde, dazu die Statistik und der Verlauf.
-   id ohne „cl“ bei Aufgaben von Claude: dieselbe id, die er in track-plan.woche schreibt. */
-function svWochenplan() {
-  const tk = todayKey(), mo = wpMo(), nmo = wpPlus(mo, 7), vmo = wpPlus(mo, -7), B = b => b || 'sonstiges';
-  const auf = m => { const erl = wpErl(m); return wpListe(m).map(x => Object.assign({ id: x.c ? x.id.slice(2) : x.id, text: x.x, bereich: B(x.b), tag: x.t, erledigt: !!erl[x.id] },
-    x.z ? { entfaellt: true } : {}, x.c ? { von_claude: true } : {}, x.c === 2 ? { von_aaron_geaendert: true } : {})); };
-  const erg = m => { const k = wpW(m) && wpW(m).k, r = k ? k.r : wpBereiche(m), o = {};
-    for (const b in r) o[b === 'so' ? 'sonstiges' : b] = { geschafft: wpGeschafft(r[b]), erledigt: r[b][0], geplant: r[b][1], entfallen: r[b][2] };
-    return o; };
-  const h = wpStand(mo, tk), w = wpStand(mo), s = wpStat(), q = v => ({ geschafft: v[0], wochen: v[1] });
-  const out = { regeln: 'Jede Aufgabe zählt gleich. Woche je Bereich geschafft = alles Geplante erledigt (entfallen zählt nicht). Abschluss So bis Di, ab Mi von selbst. Statistik ab ' + WP_AB + '.',
-    montag: mo, heute_prozent: h.g ? Math.round(h.wert * 100) : null, woche_prozent: w.g ? Math.round(w.wert * 100) : null, aufgaben: auf(mo) };
-  if (wpZu(mo)) out.abgeschlossen = true;
-  if (wpListe(nmo).length) out.naechste_woche = { montag: nmo, aufgaben: auf(nmo) };
-  if (wpListe(vmo).length) out.letzte_woche = { montag: vmo, abgeschlossen: wpZu(vmo), bereiche: erg(vmo), nicht_geschafft: (e => wpListe(vmo).filter(x => !x.z && !e[x.id]).map(x => ({ text: x.x, bereich: B(x.b), tag: x.t })))(wpErl(vmo)) };
-  out.statistik = { ab: WP_AB, wochen: s.mos.length, alles: q(s.alles), uni: q(s.uni), prom: q(s.prom), sport: q(s.sport) };
-  out.verlauf = s.mos.slice(-12).map(m => ({ montag: m, bereiche: erg(m) }));
-  return out;
-}
 function svHeute() {
   const tk = todayKey(), heute = parseKey(tk), o = { v: 1, tag: tk, wochentag: DAYS_LONG[wd(heute)], stand: svZeit(Date.now()), app: $('.ver').textContent };
   /* wochenplan und notizen (bis v308) fehlen seit dem Ausbau des Planers: Sie gehören der App Planer. Termine und Lernuhr gehen weiter mit, bis Planer. selbst hochlädt. */
@@ -13774,77 +12254,6 @@ function svStatus() {
   if (gr) return 'Für Claude: Sicherung zu groß (' + kg(Math.ceil(gr / 1e5) / 10) + ' MB, höchstens 1 MB)' + (t ? '; der Rest ging hoch: ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ', ') + hm(t) : '');
   if (sRuht() && !hatEigenes()) return 'Für Claude: ruht bis zum ersten Eintrag, auf dem Server bleibt der letzte Stand';   // nach „Alle Daten löschen“ (sRuht)
   return t ? 'Für Claude hochgeladen: ' + (keyOf(new Date(t)) === todayKey() ? 'heute ' : dRow(keyOf(new Date(t))) + ', ') + hm(t) : 'Für Claude: lädt beim Verlassen der App hoch';
-}
-/* Rückweg (v240): Claude legt seinen Tagesplan als Dokument „track-plan“ ab: { tag, aufgaben: [{ id, text, k ('uni', 'prom' oder leer), zeit (wahlweise, z. B. „9:00“) }] }.
-   Die iPhone-App holt es bei jedem Öffnen und Zurückkommen (wie lernuhr-heute) und ruft TrackHuelle.plan({ verbunden, status, doc }). Daraus werden Notizen mit Deadline am Tag des Plans,
-   mit dem Funken als Zeichen; Lernaufgaben gleich Uni oder Promotion zugeordnet. Regeln (meine Entscheidung, Aufgabe 9.12.: „entscheide selbst“; seine Hand geht immer vor):
-   - Kennung der Notiz „cl“ + id der Aufgabe. N.cl merkt sich jede angelegte mit ihrem Text: Abgehakt oder von ihm gelöscht kommt dieselbe Aufgabe (gleiche id, gleicher Text) nicht wieder;
-     eine andere Aufgabe unter einer schon benutzten id (Claude zählt je Plan neu, Aufgaben ohne id hängen an ihrer Stelle) wird neu angelegt (Prüf-Agent 9.12.).
-   - Steht sie noch so da, wie Claude sie schrieb (cl 1), übernimmt sie Text, Tag und Zuordnung eines neuen Plans; fehlt sie darin, verschwindet sie (der neue Plan ersetzt den alten,
-     Claude übernimmt Offenes mit derselben id, so steht es in der Anleitung „Tag planen“).
-   - Hat er sie geändert (cl 2, noteSave), rührt kein Plan sie mehr an. Eine gerade offene Notiz bleibt auch unberührt.
-   - Ein Plan für einen vergangenen Tag legt nichts mehr an; ohne den Bereich Planer auch nicht. */
-/* Wochenplan (v261, ersetzt die Tage je Pflicht aus v251): Claude schreibt sonntags in track-plan ein Feld woche (oder wochen als Liste, z. B. diese und nächste):
-   { montag: 'JJJJ-MM-TT', aufgaben: [{ id, text, bereich ('uni', 'prom', 'sport' oder leer), tag ('Mo' … 'So' oder 'JJJJ-MM-TT') }] }. Regeln wie bei den Notizen (v240), seine Hand geht vor:
-   - Kennung „cl“ + id. Unberührte (c 1) übernehmen Text, Bereich, Tag und Reihenfolge eines neuen Plans (Erledigte behalten ihren Tag); von ihm geänderte (c 2) und gelöschte (null) bleiben, wie sie sind.
-   - Unberührt, offen und nicht mehr im Plan: weg. Erledigtes und Entfallenes bleibt immer. Deshalb: für eine zurückgenommene Aufgabe später eine neue id.
-   - Nur diese Woche bis zwei Wochen voraus, nie eine abgeschlossene. Das alte Format { tage: { sport: [...] } } ändert nichts mehr. */
-function wocheNeu(w) {
-  if (!w || typeof w !== 'object' || !isKey(w.montag) || wd(parseKey(w.montag)) !== 0 || !Array.isArray(w.aufgaben)) return false;
-  const jetzt = wpMo(), mo = w.montag, tage = wpTage(mo);
-  if (mo < jetzt || mo > wpPlus(jetzt, 14) || wpZu(mo)) return false;
-  const alt = (wpW(mo) || { a: {} }).a, a = {}, ids = {};
-  w.aufgaben.slice(0, 80).forEach((q, n) => {
-    if (!q || typeof q !== 'object') return;
-    const x = String(q.text == null ? '' : q.text).replace(/\s+/g, ' ').trim().slice(0, 160); if (!x) return;
-    const pid = String(q.id == null ? '' : q.id).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'a' + (n + 1), id = 'cl' + pid;
-    if (ids[id]) return;
-    const tg = String(q.tag == null ? '' : q.tag).trim(), t = isKey(tg) ? tg : tage[DAYS.findIndex(d => d.toLowerCase() === tg.slice(0, 2).toLowerCase())];
-    if (!t || t < mo || t > tage[6]) return;
-    ids[id] = 1;
-    const bq = String(q.bereich == null ? '' : q.bereich).toLowerCase(), b = bq === 'uni' || bq === 'sport' ? bq : bq === 'prom' || bq === 'promotion' ? 'prom' : '';
-    if (id in alt) {
-      const y = alt[id]; if (!y || y.c !== 1) return;
-      const neu = Object.assign({}, y, { x, b, o: n }, y.e ? {} : { t });
-      if (JSON.stringify(neu) !== JSON.stringify(y)) a[id] = neu;
-      return;
-    }
-    a[id] = { x, b, t, o: n, c: 1 };
-  });
-  for (const id in alt) { const y = alt[id]; if (y && y.c === 1 && !ids[id] && !y.e && !y.z) a[id] = null; }
-  if (!Object.keys(a).length) return false;
-  const p = { wp: {} }; p.wp[mo] = { a }; ndoc.patch(p);
-  return true;
-}
-function planNeu(o) {
-  if (!o || o.status !== 200 || !o.doc) return;
-  const iw = o.doc.inhalt;
-  if (iw && typeof iw === 'object' && [].concat(iw.woche || [], Array.isArray(iw.wochen) ? iw.wochen : []).map(wocheNeu).some(Boolean)) { if (document.querySelector('dialog[open]:not(.zu)')) renderHome(); else render(); }   // unter einem offenen Blatt nur Heute
-  if (!istAn('routinen')) return;
-  const i = o.doc.inhalt, tk = todayKey();
-  if (!i || typeof i !== 'object' || !isKey(i.tag) || i.tag < tk || !Array.isArray(i.aufgaben)) return;
-  const p = { notes: {}, cl: {} }, ids = {}, jetzt = Date.now(), offen = nE && nE.id;
-  i.aufgaben.slice(0, 40).forEach((a, n) => {
-    if (!a || typeof a !== 'object') return;
-    const text = String(a.text == null ? '' : a.text).replace(/\s+/g, ' ').trim().slice(0, 300); if (!text) return;
-    const pid = String(a.id == null ? '' : a.id).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || i.tag + '-' + (n + 1), id = 'cl' + pid;
-    if (ids[id]) return;
-    ids[id] = 1;
-    const zeit = String(a.zeit == null ? '' : a.zeit).trim().slice(0, 20), x = (zeit ? zeit + ' ' : '') + text, k = a.k === 'uni' || a.k === 'prom' ? a.k : null, alt = N.notes[id];
-    const pr = (a.prio === 1 || a.prio === 2 || a.prio === 3) && a.prio !== notePrio({ k }) ? a.prio : null;   // v242: Prio aus dem Plan, nur wenn sie von der des Bereichs abweicht
-    if (id === offen) return;
-    if (alt) {   // steht noch: nur unberührt übernimmt sie den neuen Plan; eine geänderte (cl 2) oder eine eigene mit dieser Kennung bleibt
-      if (alt.cl === 1 && (alt.x !== x || alt.d !== i.tag || (alt.k || null) !== k || (alt.p || null) !== pr)) { p.notes[id] = { x, m: jetzt, d: i.tag, k, p: pr }; p.cl[id] = { d: i.tag, x }; }
-      return;
-    }
-    if (N.cl[id] && N.cl[id].x === x) return;   // abgehakt oder gelöscht: dieselbe Aufgabe kommt nicht wieder
-    p.notes[id] = { x, f: '', c: jetzt + n, m: jetzt, d: i.tag, k, p: pr, cl: 1 }; p.cl[id] = { d: i.tag, x };
-  });
-  /* Nicht mehr im Plan und unberührt: weg, und vergessen, damit ein späterer Plan sie wieder bringen kann */
-  noteList().forEach(x => { if (x.cl === 1 && N.cl[x.id] && !ids[x.id] && x.id !== offen) { p.notes[x.id] = null; p.cl[x.id] = null; } });
-  if (!Object.keys(p.notes).length) return;
-  ndoc.patch(p);
-  if (!document.querySelector('dialog[open]:not(.zu)')) render();
 }
 
 /* ---------- boot ---------- */
