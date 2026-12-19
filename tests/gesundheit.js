@@ -504,7 +504,8 @@ lauf(async () => {
     await q.evaluate(() => window.TrackHuelle.hochladen()); await q.waitForTimeout(400);
     const kd = await q.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && JSON.parse(m.docs['track-koerper']); });
     const zl = kd && kd.tage.find(z => z[0] === TK);
-    gleich('Server: Spalten am Ende (v298: der Ruhepuls der Nacht angehängt, die alten bleiben an ihrem Platz)', kd && [kd.spalten.slice(-5), kd.spalten.indexOf('nacht_puls')], [['schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls'], 8]);
+    gleich('Server: Spalten am Ende (v298: der Ruhepuls der Nacht angehängt, die alten bleiben an ihrem Platz)', kd && [kd.spalten.slice(-13, -8), kd.spalten.indexOf('nacht_puls'), kd.spalten.slice(-8)], [['schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls'], 8,
+      ['schlafscore', 'schlafbilanz_min_7_tage', 'herzfrequenzabfall_prozent', 'tagespuls', 'belastung_prozent', 'energie_kcal', 'stress_schnitt', 'stress_im_schlaf']]);   // 19.12.: acht weitere hinten
     gleich('Server: letzte Nacht mit Schnitt und Ruhepuls', zl && [zl[8], zl[22]], [60, 60]);
     p.ok('Server: letzte Nacht mit eigener Zahl und alter Whoop-Zahl', !!zl && zl[16] === soll && zl[17] === 64, JSON.stringify(zl));
     gleich('keine Fehler', b1.fehler, []);

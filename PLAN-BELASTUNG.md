@@ -29,4 +29,4 @@ Sein Wort 19.12.: Schlaf-Seite mit Schlafscore, Herzfrequenzabfall, Schlafbilanz
 6. Swift 4.2 (`ht`, `hh`, `ka`, `kb`), Server, Tests, Fortschritt.
 
 ## Stand
-- 19.12. nachmittags: Scheiben 1 bis 5 gebaut mit je drei Varianten (`VAR`, Tafeln 1–6 im Chat); Swift für 4.2 geschrieben. Wartet auf seine Wahl; danach Tests, Server, Paket. Abweichung vom Plan: Stress ohne Filter nach Dichte der Messungen (die Series 12 misst den Puls dicht).
+- 19.12. abends: alles gebaut nach seiner Wahl (1B, 2B, 3B → Stress neu, 4A, 5A, 6A, 7B mit Vitalwerten wie Werte der Nacht, 8A); Stress mit drei Stufen wie Bevel, Tag samt Nacht (zweites Stück `stress2` nach 16 Uhr), Tag gespeichert in `sz`/`sm`; Abfrage erst nach „bereit“. Neue Testreihe `tests/schlaf.js` (am Stand v306 rot). Server: `track-heute` → `koerper.schlaf`, `belastung`, `stress`; `track-koerper` acht Spalten hinten. Swift für 4.2 geschrieben, nicht übersetzt. Abweichung vom Plan: Stress ohne Filter nach Dichte der Messungen (die Series 12 misst dicht), Skala (x − 0,03) ÷ 0,45 nach seinem Bevel-Wert.
