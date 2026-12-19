@@ -50,7 +50,7 @@ lauf(async () => {
       return s.textContent + ':' + Math.round(g.getBoundingClientRect().left - r.getBoundingClientRect().right); }));
     p.ok('Fortschritt: Namen frei von den Kurven' + B, fz.length >= 3 && fz.every(x => +x.split(':')[1] >= 4), fz.join(' '));
     p.ok('Fortschritt: kleine Kurven enden im Punkt mit Platz rechts' + B, await page.$$eval('#v-training svg.f-sp', bilder => bilder.length >= 3 && bilder.every(s => {
-      const l = s.querySelector('path:not(.g-end)'), e = s.querySelector('.g-end'), z = l.getPointAtLength(l.getTotalLength()), punkt = e.getPointAtLength(0);
+      const l = s.querySelector('path:not(.g-end):not(.g-fk)'), e = s.querySelector('.g-end'), z = l.getPointAtLength(l.getTotalLength()), punkt = e.getPointAtLength(0);
       const rechts = punkt.matrixTransform(e.getScreenCTM()).x + parseFloat(getComputedStyle(e).strokeWidth) / 2;
       return Math.hypot(z.x - punkt.x, z.y - punkt.y) < .1 && rechts < s.getBoundingClientRect().right;
     })));
@@ -72,7 +72,7 @@ lauf(async () => {
     await zu(page);
 
     /* 6. Blatt eines Werts der Nacht, „Letzte 30 Tage“: Der Punkt der letzten Nacht liegt in der Karte (vorher mitten auf ihrem Rand) */
-    { const s = await page.$('#v-gewicht [data-g="sub"][data-v="erholung"]'); if (s) await s.click(); await kurz(page); } await page.click('#v-gewicht .nw[data-v="nv"]'); await kurz(page);
+    { const s = await page.$('#v-gewicht [data-g="sub"][data-v="erholung"]'); if (s) await s.click(); await kurz(page); } await page.click('#v-gewicht .gwk[data-g="kurve"][data-v="nv"]'); await kurz(page);
     const pk = await page.evaluate(() => { const s = [...document.querySelectorAll('#ng-body svg.nk')].pop(), c = s.querySelector('.nk-p'), k = s.closest('.card').getBoundingClientRect(), r = c.getBoundingClientRect(); return Math.round((k.right - r.right) * 10) / 10; });
     p.ok('Nacht, letzte 30 Tage: Punkt der letzten Nacht in der Karte' + B, pk >= 2, String(pk));
     /* 6b. v300 (sein Bild 15.12.): Der Hinweis „Dein Bereich …“ steht mit Abstand unter dem Kasten der Kurve (vorher 0 px); Gegenfall: Die Überschrift darüber behält ihren Abstand */
@@ -85,7 +85,8 @@ lauf(async () => {
     await zu(page);
     /* 6c. v300 (sein Wort 15.12.): Die Erholung steht auf der Schlaf-Seite wieder im eigenen Kasten (v281 bis v299 ohne), mit Abstand zur großen Zahl darunter */
     /* seit 18.12. auf der eigenen Seite „Erholung“: Kasten mit Abstand zum Satz darunter */
-    const ek = await page.evaluate(() => { const e = document.querySelector('#v-gewicht .er'), h = document.querySelector('#v-gewicht .er-satz'); if (!e || !h) return null; const c = getComputedStyle(e);
+    /* seit 19.12. (seine Wahl 2B): Ring als Kopf im eigenen Kasten, darunter mit Abstand die Werte der Nacht */
+    const ek = await page.evaluate(() => { const e = document.querySelector('#v-gewicht .er-kopf'), h = document.querySelector('#v-gewicht h2.sec'); if (!e || !h) return null; const c = getComputedStyle(e);
       return [c.boxShadow !== 'none' && !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor), parseFloat(c.paddingLeft) >= 14, Math.round(h.getBoundingClientRect().top - e.getBoundingClientRect().bottom) >= 8]; });
     p.ok('Erholung im eigenen Kasten mit Abstand nach unten' + B, !!ek && ek.every(Boolean), JSON.stringify(ek));
     /* 6d. v300: Gym, die Zeile „Zuletzt …“ steht mit Abstand unter dem Startknopf (vorher 6 px) */

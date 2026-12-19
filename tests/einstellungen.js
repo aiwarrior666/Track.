@@ -122,11 +122,11 @@ lauf(async () => {
   P.ok('Licht wieder an', (await licht()) === an && !('licht' in (await gespeichert(p)).E));
   await einstSeite(p, 'heute');
   const ovr = () => p.evaluate(() => [...document.querySelectorAll('#es-ovr .prow')].map(x => x.textContent.trim()).join(' '));
-  P.ok('Heute: Reihenfolge der Übersicht wie gewohnt (nur Bereiche, die an sind)', (await ovr()) === 'Erholung Schlaf Gewicht Training', await ovr());   // seit 18.12. die Kacheln Erholung, Schlaf, Gewicht, Training
+  P.ok('Heute: Reihenfolge der Übersicht wie gewohnt (nur Bereiche, die an sind)', (await ovr()) === 'Erholung Belastung Schlaf Gewicht Training', await ovr());   // seit 19.12. mit Belastung   // seit 18.12. die Kacheln Erholung, Schlaf, Gewicht, Training
   await p.evaluate(() => document.querySelector('#es-ovr').scrollIntoView({ block: 'center' }));   // seit v236 stehen die Pflichten darüber, die Liste liegt weiter unten im Blatt
-  const z = await p.evaluate(() => { const r = [...document.querySelectorAll('#es-ovr .prow')].map(x => x.getBoundingClientRect()), q = document.querySelectorAll('#es-ovr .griff')[3].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });
-  await p.mouse.move(z.x, z.y); await p.mouse.down(); await p.mouse.move(z.x, z.y - z.d * 3.3, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(80);
-  P.ok('Training nach oben gezogen: gespeichert (E.ovReihe) und so in der Liste', (await ovr()) === 'Training Erholung Schlaf Gewicht' && (await gespeichert(p)).E.ovReihe[0] === 'training', await ovr());
+  const z = await p.evaluate(() => { const r = [...document.querySelectorAll('#es-ovr .prow')].map(x => x.getBoundingClientRect()), q = document.querySelectorAll('#es-ovr .griff')[4].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });   // seit 19.12. mit Belastung: Training ist die fünfte
+  await p.mouse.move(z.x, z.y); await p.mouse.down(); await p.mouse.move(z.x, z.y - z.d * 4.3, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(80);
+  P.ok('Training nach oben gezogen: gespeichert (E.ovReihe) und so in der Liste', (await ovr()) === 'Training Erholung Belastung Schlaf Gewicht' && (await gespeichert(p)).E.ovReihe[0] === 'training', await ovr());
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   const zeilen = await p.evaluate(() => [...document.querySelectorAll('#v-heute .hk .hk-n')].map(x => x.textContent).join(' '));
   P.ok('Auf Heute: die Kacheln in dieser Reihenfolge (nur die mit Inhalt)', zeilen !== '' && 'Training Erholung Schlaf Gewicht'.split(' ').filter(n => zeilen.split(' ').includes(n)).join(' ') === zeilen, zeilen);

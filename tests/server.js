@@ -51,7 +51,7 @@ lauf(async () => {
     p.ok('heute: keine Finanzen', !/haushalt|budget|konto/i.test(m.docs['track-heute']));
     gleich('Gym: je Einheit eine Zeile, Körpergewicht kenntlich, Puls der Uhr', o['track-gym'].einheiten, [['2026-12-07', 'Torso A', 60, 128, [['Bankdrücken', '80×8 82,5×7'], ['Dips (Körpergewicht +)', '10×9']]]]);
     gleich('Läufe: je Lauf eine Zeile', o['track-laeufe'].laeufe, [['2026-12-08', 5, 25, '5:00', 150, 'Zone 2', '']]);
-    gleich('Körper: je Tag eine Zeile von Anfang an', o['track-koerper'].tage, [['2026-12-01', 88.5, null, null, null, 52.5, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], ['2026-12-08', 88.1, 7.5, 51, 53, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]]);   // v298: hinten die Spalte nacht_ruhepuls
+    gleich('Körper: je Tag eine Zeile von Anfang an', o['track-koerper'].tage, [['2026-12-01', 88.5, null, null, null, 52.5, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], ['2026-12-08', 88.1, 7.5, 51, 53, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]]);   // v298: hinten die Spalte nacht_ruhepuls; 19.12.: acht weitere (Schlafscore … Stress)
     /* Schlaf, HRV, Ruhepuls aus Health (3.5): ergänzen, ohne Gespeichertes zu löschen */
     await page.evaluate(() => window.TrackHuelle.form({ kp: [{ d: '2026-12-09', sl: 405, hv: 60.4, rp: 50 }, { d: '2026-12-08', hv: 55 }, { d: 'kaputt', sl: 3 }, { d: '2026-12-07', sl: 99999 }] })); await kurz(page);
     gleich('Körper aus Health gespeichert, ergänzt statt ersetzt', (await gespeichert(page)).T.kp, { '2026-12-08': { sl: 450, hv: 55, rp: 53 }, '2026-12-09': { sl: 405, hv: 60, rp: 50 } });
@@ -78,7 +78,7 @@ lauf(async () => {
     await page.evaluate(o => window.TrackHuelle.form({ kp: [{ d: '2026-12-09', na: o.na, nb: o.nb, nh: 52, no: 96 }, { d: '2026-12-07', na: o.na - 1728e5, nb: o.nb - 1728e5, nh: 54 },
       { d: '2026-12-02', na: o.na - 6048e5, nb: o.nb - 6048e5, nh: 55 }, { d: '2026-12-01', na: o.na - 6912e5, nb: o.nb - 6912e5, nh: 56 }] }), { na, nb }); await kurz(page);
     /* v297: wieder nur die letzten drei Nächte (v296 holte für die Nachrechnung der Vitalzeichen-Zahl vorübergehend acht); die Nächte vor sieben und acht Tagen bleiben ungefragt */
-    gleich('Nächte von selbst geholt: heute und vorgestern (gestern ohne Nacht, ältere nicht)', await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') < 0).map(x => x.tag)), ['2026-12-09', '2026-12-07']);
+    gleich('Nächte von selbst geholt: heute und vorgestern (gestern ohne Nacht, ältere nicht)', await page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && String(x.tag).indexOf('tag:') < 0 && !/^stress/.test(x.tag)).map(x => x.tag)), ['2026-12-09', '2026-12-07']);
     const hr = []; for (let t = na; t <= nb; t += 6e4) hr.push([t, 50 + (t - na < 6e5 ? 10 : 0)]);
     hr[100][1] = 50.4; hr[200][1] = 49.7; hr[300][1] = 50;   // zwei Werte mit Komma, der Rest ganze Zahlen
     await page.evaluate(o => window.TrackHuelle.nacht({ tag: '2026-12-09', hr: o.hr, o2: [[o.na + 6e4, 95.5], [o.na + 1.2e5, 96.5]], ph: [[o.na, o.na + 18e5, 2], [o.na + 18e5, o.na + 36e5, 2], [o.na + 36e5, o.nb, 3]] }), { hr, na, nb });

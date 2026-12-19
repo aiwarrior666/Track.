@@ -10888,7 +10888,7 @@ function hTrio(tk, e, bq) {
   const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1], sc = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? slW('score', letzte) : null, z = bq ? blZiel(tk) : null;
   const l = [bq ? { k: 'belastung', n: 'Belastung', p: bq.p, s: z ? 'Ziel ' + z : '', z, f1: '#E11D48', f2: '#F472B6' } : null,
     e ? { k: 'erholung', n: 'Erholung', p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), f1: ['var(--rot)', '#FF9F0A', 'var(--good)', '#6366F1'][erStufe(e.p)], f2: ['var(--rot)', '#FFB340', 'var(--pf-sport2)', '#818CF8'][erStufe(e.p)] } : null,
-    sc != null ? { k: 'schlaf', n: 'Schlaf', p: sc, s: SB_STUFE[sbStufe(sc)], f1: 'var(--pf-uni2)', f2: '#93C5FD' } : null].filter(Boolean);
+    sc != null ? { k: 'schlaf', n: 'Schlaf', p: sc, s: SB_STUFE[sbStufe(sc)], f1: 'var(--pf-uni2)', f2: '#93C5FD' } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
   if (l.length < 2) return '';
   const zeichen = q => {
     const r = 40, U = 2 * Math.PI * r, bog = U * 0.75, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; }, pe = an(q.p / 100), pz = q.z ? [an(q.z / 100), (135 + 270 * q.z / 100) * Math.PI / 180] : null;
@@ -12450,7 +12450,7 @@ function slWerteHTML(tag) {
 function nGwk(w0, tag) {
   const w = nW(w0, tag), v = (T.kp[tag] || {})[w.k]; if (typeof v !== 'number') return '';
   const b = nBasis(w.k, tag), st = nStatus(w, v, b), z = nWert(w, v, b), c = st.c === 'gut' ? 'gut' : st.c === 'aus' ? 'aus' : '';
-  return '<button type="button" class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-' + w.f + ')" data-g="kurve" data-v="' + w0.k + '" aria-label="' + esc(w.n + ' ' + z[0] + ' ' + z[1] + ', ' + st.t) + '">' +
+  return '<button type="button" class="gwk' + (c ? ' ' + c : '') + (st.c === 'kal' ? ' kal' : '') + '" style="--pg:var(--pf-' + w.f + ')" data-g="kurve" data-v="' + w0.k + '" aria-label="' + esc(w.n + ' ' + z[0] + ' ' + z[1] + ', ' + st.t) + '">' +
     '<span class="nw-n">' + w.n + '</span><b>' + z[0] + '<small>' + z[1] + '</small></b>' + nLeiste(v, b) + '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st.t + '</span></button>';
 }
 /* Seite Erholung (Auftrag 19.12., seine Wahl B aus Tafel 2): oben der Ring mit Stufe und Satz, darunter die Werte als Kacheln wie beim Schlaf (bis v306 Ring mit vier Zeilen
@@ -12459,7 +12459,8 @@ function erSeiteHTML(tag) {
   const e = erTag(tag), s = e ? erStufe(e.p) : 0, sc = slW('score', tag);
   let h = '';
   if (e) { const r = 33, u = 2 * Math.PI * r;
-    h = '<div class="card er-kopf er-s' + s + '" role="group" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + '"><span class="er-ring"><svg viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="er-g-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="er-g1"/><stop offset="1" class="er-g2"/></linearGradient></defs>' +
+    const tl = e.teile.map(t => [t.q.n, ER_W[t.q.k](t.v).replace(/<[^>]+>/g, ''), Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? 'gut' : 'aus') : '']);   // die Teile stehen nicht mehr als Zeilen da (sein Wort „doppelt“), als Daten aber für Prüfungen
+    h = '<div class="card er-kopf er-s' + s + '" role="group" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + '" data-teile="' + esc(tl.map(t => t[0] + ' ' + t[1]).join('|')) + '" data-farbe="' + esc(tl.map(t => t[0] + (t[2] ? ':' + t[2] : '')).join('|')) + '"><span class="er-ring"><svg viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="er-g-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="er-g1"/><stop offset="1" class="er-g2"/></linearGradient></defs>' +
       '<circle class="er-bg" cx="38" cy="38" r="' + r + '"/><circle class="er-fg" cx="38" cy="38" r="' + r + '" stroke-dasharray="' + (u * e.p / 100).toFixed(1) + ' ' + u.toFixed(1) + '"/></svg><b>' + e.p + '<small>%</small></b></span>' +
       '<span class="er-kt"><b>' + ER_WORT[s] + '</b><span>' + esc(erWarum(e)) + '</span></span></div>'; }
   const k = NW.map(w => nGwk(w, tag)).join('') + (sc != null ? '<button type="button" class="gwk" style="--pg:var(--pf-uni)" data-g="zuschlaf" data-v="score" aria-label="Schlafscore ' + sc + ', Schlaf zeigen"><span class="nw-n">Schlafscore</span><b>' + sc + '</b>' +
@@ -13245,10 +13246,11 @@ function blRuhe(tag) {
   return l.length ? erMed(l) : 60;
 }
 function blTrimp(tag) {
-  const h = blHH(tag), kr = istAn('kraft') ? kDay(tag).reduce((a, q) => a + q.sets.length, 0) : 0; if (!h && !kr) return null;
+  const h = blHH(tag); if (!h) return null;   // ohne Puls des Tages keine Belastung (Kraft allein wäre nur ein Teil)
+  const kr = istAn('kraft') ? kDay(tag).reduce((a, q) => a + q.sets.length, 0) : 0;
   let t = 0;
-  if (h) { const mx = blMax(tag), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92;
-    h.forEach((m, s) => { const x = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); if (x >= 0.3 && m > 0) t += m * x * 0.64 * Math.exp(b * x); }); }
+  const mx = blMax(tag), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92;
+  h.forEach((m, s) => { const x = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); if (x >= 0.3 && m > 0) t += m * x * 0.64 * Math.exp(b * x); });
   return { t: t + 2 * kr, kr };
 }
 const blProz = t => Math.round(100 * (1 - Math.exp(-t / BL_K)));
@@ -13282,9 +13284,9 @@ const BLW = [
    Stufen wie Bevel: gering bis 33, mittel bis 66, hoch. Je Tag gespeichert in T.kp[tag].sz = [Ø, Ø wach, Ø im Schlaf, höchster, niedrigster] und sm = Minuten [gering, mittel, hoch]:
    daraus die Trends; Pulsmessungen selbst bleiben nur im Speicher (Health hat sie). */
 const ST = { dat: null, zeit: 0, holt: 0, teil: {}, soll: 0 }, ST_WORT = ['gering', 'mittel', 'hoch'], stStufe = v => v >= 67 ? 2 : v >= 34 ? 1 : 0, ST_F = ['var(--pf-sport2)', '#FFD60A', 'var(--rot)'];
-let sEb = '';
+let sEb = '', stLos = false;
 function stHolen(neu) {
-  const jetzt = Date.now(); if (!HUELLE || (ST.holt && jetzt - ST.holt < 3e4) || (!neu && ST.zeit && jetzt - ST.zeit < 3e5)) return;
+  const jetzt = Date.now(); if (!HUELLE || !stLos || (ST.holt && jetzt - ST.holt < 3e4) || (!neu && ST.zeit && jetzt - ST.zeit < 3e5)) return;
   const m0 = new Date(jetzt).setHours(0, 0, 0, 0), e1 = Math.min(jetzt, m0 + 16 * 36e5 - 6e4);   // Mitternacht (parseKey steht auf 12 Uhr); die App nimmt höchstens 16 Std
   ST.holt = jetzt; ST.teil = {}; ST.soll = jetzt > e1 ? 2 : 1;
   hPost({ art: 'nacht', tag: 'stress', a: m0, b: e1 });
@@ -13360,7 +13362,7 @@ function blKachel(w, tag) {
 /* Karte Stress (Heute und Seite Belastung; seine Wahl B aus Tafel 7): jetzt mit Stufe, die Linie des Tages, darunter höchster, niedrigster, Ø; Tipp öffnet das Blatt Stress */
 function stKarteHTML() {
   const q = stViertel(), s = stTag(q);
-  if (!s) return HUELLE ? secHTML('Stress') + '<div class="card st-card"><p class="note">' + (ST.zeit ? 'Heute noch keine Messung.' : 'Stress wird geladen …') + '</p></div>' : '';
+  if (!s) return HUELLE && nNaechte().length ? secHTML('Stress') + '<div class="card st-card"><p class="note">' + (ST.zeit ? 'Heute noch keine Messung.' : 'Stress wird geladen …') + '</p></div>' : '';   // ohne Uhr-Daten (leerer Start) nichts
   const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
   const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / 864e5 * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(q.map(x => [X(x.t + 45e4), Y(x.v)]));
   return secHTML('Stress') + '<button type="button" class="card st-card st-kB" data-h="stress" aria-label="Stress ' + j.v + ', ' + ST_WORT[w] + ', Blatt öffnen">' +
@@ -14276,13 +14278,17 @@ function svLaeufe() {
 }
 /* Körper je Tag: Gewicht (Eintrag), Schlaf in Stunden, HRV in ms, Ruhepuls, VO2max; null, wo nichts gemessen ist */
 const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof x === 'number' ? x : null;
-  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt), n(k.nz), erSv(d), typeof T.wr[d] === 'number' ? T.wr[d] : null, n(k.sc), n(k.ex), n(k.wz), n(k.lt), n(k.nq)]; };   // v265: Schritte und Trainingsminuten hinten angehängt
+  return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt), n(k.nz), erSv(d), typeof T.wr[d] === 'number' ? T.wr[d] : null, n(k.sc), n(k.ex), n(k.wz), n(k.lt), n(k.nq),
+    /* 19.12. hinten angehängt: Schlafscore, Bilanz, Abfall, Tagespuls, Belastung, Energie, Stress */
+    (q => q ? q.p : null)(k.na ? sbScore(d) : null), (q => q ? q.v : null)(k.na ? sbBilanz(d) : null), sbAbfall(d), n(k.ht), (q => q ? q.p : null)(blTag(d)),
+    typeof k.ka === 'number' || typeof k.kb === 'number' ? Math.round((k.ka || 0) + (k.kb || 0)) : null, k.sz ? k.sz[0] : null, k.sz ? k.sz[2] : null]; };   // v265: Schritte und Trainingsminuten hinten angehängt
 /* Erholung je Tag für den Server (v243; seit v255 ohne Abgleich, nur aus Apple-Watch-Daten) */
 const erSv = d => { const t = erTeile(d); return t && t.z != null ? erProz(t.z, ER_K) : null; };
 function svKoerper() {
   const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo, T.wr)).filter(isKey).sort();
   return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk; nacht_ruhepuls: Ruhewert der Nacht, 10. Perzentil der Pulsmessungen im Hauptschlaf wie in Apples Vitalzeichen, er zählt in der Erholung)',
-    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms', 'erholung_prozent', 'whoop_recovery_prozent', 'schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls'],
+    spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms', 'erholung_prozent', 'whoop_recovery_prozent', 'schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls',
+      'schlafscore', 'schlafbilanz_min_7_tage', 'herzfrequenzabfall_prozent', 'tagespuls', 'belastung_prozent', 'energie_kcal', 'stress_schnitt', 'stress_im_schlaf'],
     tage: tage.map(svKTag).map(z => istAn('gewicht') ? z : z.slice(0, 1).concat([null], z.slice(2))).filter(z => z.slice(1).some(v => v != null)) };
 }
 /* Kurven der Nacht (v248, sein Wort 9.12.: „Nachtkurven“; „Server und Gedächtnis maximal schnell“): je Nacht ein eigenes kleines Dokument „track-nacht-JJJJ-MM-TT“,
@@ -14397,6 +14403,13 @@ function svHeute() {
   if (wl.length) { const e = wl[wl.length - 1], rate = weeklyRate(wl, dayNum(tk)); k.gewicht = Object.assign({ tag: e.k, kg: e.w, schnitt_kg: svR(e.m, 1) }, rate != null ? { kg_pro_woche: svR(rate, 2) } : {}, W.goal != null ? { ziel_kg: W.goal } : {}); }
   const vo = Object.keys(T.vo).sort().pop(); if (vo) k.vo2max = { tag: vo, wert: T.vo[vo] };
   if (T.rp) k.ruhepuls_7_tage = T.rp;
+  /* Schlaf, Belastung, Stress (Auftrag 19.12.): was Track. heute daraus macht, damit Claude den Tag planen kann (Schlafenszeit, Belastung gegen Ziel) */
+  const ln = nNaechte().filter(d => d <= tk).pop();
+  if (ln && keyOf(addDays(parseKey(ln), 1)) >= tk) { const q = sbScore(ln), b = sbBilanz(ln), h = sbHeute(ln), t = sbTipp(ln);
+    k.schlaf = Object.assign({ nacht: ln }, q ? { score: q.p, stufe: SB_STUFE[sbStufe(q.p)] } : {}, b ? { bilanz_min_7_tage: b.v } : {}, { bedarf_heute_h: svR(h.soll / 60, 2) }, h.bett != null ? { ins_bett: slUhr(h.bett) } : {},
+      t ? { baustelle: t.t, rat: t.s } : {}, sbAbfall(ln) != null ? { herzfrequenzabfall_prozent: sbAbfall(ln) } : {}); }
+  const bq = blTag(tk); if (bq) k.belastung = Object.assign({ prozent: bq.p }, blZiel(tk) != null ? { ziel_prozent: blZiel(tk) } : {}, blVerh(tk) != null ? { verhaeltnis_7_zu_28: blVerh(tk) } : {});
+  const sx = (T.kp[tk] || {}).sz; if (sx) k.stress = { schnitt: sx[0], wach: sx[1], im_schlaf: sx[2], hoechster: sx[3], niedrigster: sx[4], minuten_gering_mittel_hoch: (T.kp[tk] || {}).sm || null };
   o.koerper = k;
   /* Track.-Alter (v265): Zahl, Unterschied zum echten Alter, Spanne, Tempo und je Teil Wert und Jahre (180 Tage); ohne Geburtstag oder Daten fehlt es */
   const al = alRechne(tk);
@@ -14556,7 +14569,7 @@ else if (K.live) { show('training'); tSub = 'kraft'; renderTraining(); openL(); 
 /* Start der App (v211, sein Wunsch 4.12.: „Zahlen direkt hochzählen und Linien einblenden wie beim Wechsel“): derselbe Auftritt wie beim Tipp unten in der Leiste */
 else frisch($('#v-' + view));
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-if (HUELLE) { hPost({ art: 'bereit' }); hSoon(); }
+if (HUELLE) { hPost({ art: 'bereit' }); hSoon(); stLos = true; stHolen(); }   // Stress erst nach „bereit“ fragen (19.12.)
 /* Neue Version: Beim Öffnen wird nach einem neuen Service Worker gesucht. Sobald er übernimmt, lädt die App einmal neu, aber nie, solange ein Blatt offen ist. */
 if ('serviceWorker' in navigator) {
   const sw = navigator.serviceWorker, hadSW = !!sw.controller;

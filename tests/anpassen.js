@@ -106,10 +106,10 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: mitNaechten(beispiel()) });
     await bereich(page, 'gewicht');
-    const nw = () => page.$$eval('#v-gewicht .nws > .nw', l => l.map(b => b.dataset.blk + (b.hidden ? '(weg)' : '')));
-    gleich('Zeilen als Blöcke (v298: die Kachel Ruhepuls zeigt nq und behält den Schlüssel nw-nh)', [await nw(), await page.$eval('#v-gewicht .nw[data-blk="nw-nh"]', b => b.dataset.v + ' ' + b.querySelector('b').textContent)], [['nw-nv', 'nw-no', 'nw-nh', 'nw-nt', 'nw-nr'], 'nq 49/min']);
-    await drueck(page, '#v-gewicht .nw[data-v="nv"]', 650, 0);   // seit 18.12. stehen die Kacheln auf der Seite Erholung, ohne die große Schlafzahl
-    await page.click('#v-gewicht .nw[data-v="no"] .bb-x'); await page.waitForTimeout(400);
+    const nw = () => page.$$eval('#v-gewicht .gw-raster > .gwk[data-g="kurve"]', l => l.map(b => b.dataset.blk + (b.hidden ? '(weg)' : '')));
+    gleich('Zeilen als Blöcke (v298: die Kachel Ruhepuls zeigt nq und behält den Schlüssel nw-nh)', [await nw(), await page.$eval('#v-gewicht .gwk[data-g="kurve"][data-blk="nw-nh"]', b => b.dataset.v + ' ' + b.querySelector('b').textContent)], [['nw-nv', 'nw-no', 'nw-nh', 'nw-nt', 'nw-nr'], 'nq 49/min']);
+    await drueck(page, '#v-gewicht .gwk[data-g="kurve"][data-v="nv"]', 650, 0);   // seit 18.12. stehen die Kacheln auf der Seite Erholung, ohne die große Schlafzahl
+    await page.click('#v-gewicht .gwk[data-g="kurve"][data-v="no"] .bb-x'); await page.waitForTimeout(400);
     await page.click('#bb-fertig');
     gleich('SpO₂ ausgeblendet, gespeichert unter nacht', [await nw(), (await gespeichert(page)).E.lay.nacht.h], [['nw-nv', 'nw-no(weg)', 'nw-nh', 'nw-nt', 'nw-nr'], ['nw-no']]);
     await page.click('#v-gewicht [data-g="sub"][data-v="gewicht"]'); await page.waitForTimeout(150);
@@ -122,7 +122,7 @@ lauf(async () => {
     const d = mitNaechten(beispiel()); d.E = Object.assign({}, d.E, { lay: { nacht: { o: ['nw-nh', 'nw-nv', 'nw-no', 'nw-nt', 'nw-nr'], h: ['nw-nh'] } } });
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: d });
     await bereich(page, 'gewicht');
-    gleich('alte Anordnung gilt weiter: Ruhepuls vorn und ausgeblendet', [await page.$$eval('#v-gewicht .nws > .nw', l => l.map(b => b.dataset.blk + (b.hidden ? '(weg)' : ''))), (await gespeichert(page)).E.lay.nacht], [['nw-nh(weg)', 'nw-nv', 'nw-no', 'nw-nt', 'nw-nr'], { o: ['nw-nh', 'nw-nv', 'nw-no', 'nw-nt', 'nw-nr'], h: ['nw-nh'] }]);
+    gleich('alte Anordnung gilt weiter: Ruhepuls vorn und ausgeblendet', [await page.$$eval('#v-gewicht .gw-raster > .gwk[data-g="kurve"]', l => l.map(b => b.dataset.blk + (b.hidden ? '(weg)' : ''))), (await gespeichert(page)).E.lay.nacht], [['nw-nh(weg)', 'nw-nv', 'nw-no', 'nw-nt', 'nw-nr'], { o: ['nw-nh', 'nw-nv', 'nw-no', 'nw-nt', 'nw-nr'], h: ['nw-nh'] }]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }

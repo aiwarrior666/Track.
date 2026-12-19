@@ -52,7 +52,7 @@ lauf(async () => {
     const reiter = await page.$$eval('#v-training .subtabs button', l => l.map(b => b.textContent));
     P.ok('Training: Reiter Gym, Cardio, Fortschritt', reiter.join() === 'Gym,Cardio,Fortschritt', reiter.join());
     await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(150);
-    const z = await page.$$eval('#v-training .f-z', l => l.map(b => { const p = b.querySelector('.f-sp path').getAttribute('d'), m = /^M([\d.]+) ([\d.]+)/.exec(p), e = p.trim().split(/[ A-Z]+/).filter(Boolean).map(Number).slice(-1)[0];
+    const z = await page.$$eval('#v-training .f-z', l => l.map(b => { const p = b.querySelector('.f-sp path:not(.g-fk)').getAttribute('d'), m = /^M([\d.]+) ([\d.]+)/.exec(p), e = p.trim().split(/[ A-Z]+/).filter(Boolean).map(Number).slice(-1)[0];
       return { n: b.querySelector('span').textContent, start: m ? m[1] + ' ' + m[2] : '', endeY: e, klasse: (b.querySelector('b small') || {}).className }; }));
     P.ok('zwei Werte mit Daten: VO2max, Ruhepuls; HRV ist seit 18.12. raus, obwohl Daten da sind (Gym und Laufeffizienz ohne Daten fehlen)', z.map(q => q.n).join() === 'VO2max,Ruhepuls', JSON.stringify(z));
     P.ok('alle Kurven beginnen am selben Punkt (links, Mitte)', z.every(q => q.start === '2.0 12.0'), JSON.stringify(z.map(q => q.start)));
@@ -60,7 +60,7 @@ lauf(async () => {
     await page.click('#v-training [data-t="feb"][data-v="rp"]'); await page.waitForTimeout(150);
     const h = await text(page, '#an-body .hero');
     P.ok('Blatt Ruhepuls (v278): Titel Ruhepuls, Stand 50, Veränderung seit Beginn grün', (await text(page, '#an-title')) === 'Ruhepuls' && /50/.test(h) && !!(await page.$('#an-body .hero .up')), h);
-    P.ok('… Kurve seit Beginn und Zeile „Bester Wert 50“', !!(await page.$('#an-body svg[data-pts]')) && /Bester Wert.*50/.test(await text(page, '#an-body .a-liste')), await text(page, '#an-body .a-liste'));
+    P.ok('… Kurve seit Beginn und Zeile „Bester Wert 50“', !!(await page.$('#an-body svg[data-pts]')) && /50 Bester Wert/.test(await text(page, '#an-body .figs')), await text(page, '#an-body .figs'));   // seit 19.12. als kleine Kachel
     await page.click('#an-close'); await page.waitForTimeout(200); await page.waitForTimeout(150);
     P.ok('Kreuz schließt das Blatt, die Liste steht', (await page.$$('#v-training .f-z')).length === 2);
     /* Zeitraum (18.12.): VO2max 50 − 0,02 je Tag zurück, Uhr am letzten Tag. 4 W: ab vor 27 Tagen 49,46 → +0,5; 3 M (vorgewählt): vor 90 Tagen 48,2 → +1,8; Alles: vor 119 Tagen 47,62 → +2,4 */
