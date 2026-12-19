@@ -14,13 +14,8 @@ const WO = process.argv[2], NAME = process.argv[3], AUS = (process.argv[4] || '.
   await sub('training', 'cardio'); await foto('cardio', 'Training · Cardio');
   await sub('training', 'fort'); await foto('fort', 'Training · Fortschritt');
   await sub('gewicht'); await foto('gesundheit', 'Gesundheit'); await runter(420); await foto('gesundheit2', 'Gesundheit, weiter unten');
-  await sub('haushalt'); await foto('finanzen', 'Finanzen'); await runter(480); await foto('finanzen2', 'Finanzen, weiter unten');
-  await sub('routinen'); await foto('planer', 'Planer');
-  for (const v of ['woche', 'work', 'uni']) { await p.click('#v-routinen .subtabs button[data-v="' + v + '"]').catch(() => 0); await kurz(); await foto('planer-' + v, 'Planer · ' + v); }
   await sub('heute'); await p.click('#gear'); await kurz(500); await foto('einstellungen', 'Blatt Einstellungen'); await zu();
   await sub('gewicht'); await p.click('#v-gewicht [data-w="add"]').catch(() => 0); await kurz(500); await foto('wiegen', 'Blatt Wiegen'); await zu();
-  await sub('haushalt'); await p.click('.add'); await kurz(500); await foto('ausgabe', 'Blatt Ausgabe'); await zu();
-  await sub('routinen'); await p.click('#v-routinen .subtabs button').catch(() => 0); await kurz(); await p.click('#v-routinen [data-n="newnote"]').catch(() => 0); await kurz(500); await foto('notiz', 'Blatt Notiz'); await zu();
   await sub('training', 'kraft'); await p.click('#v-training h2.sec [data-k="ordnen"]'); await kurz(500); await foto('plan', 'Blatt Plan');
   await p.click('#osheet [data-o="uebungen"]').catch(() => 0); await kurz(250); await p.click('#osheet [data-k="ex"]'); await kurz(500); await foto('uebung', 'Blatt der Übung'); await zu();
   await p.click('#v-training .rows.one .row'); await kurz(600); await foto('laeuft', 'Training läuft');

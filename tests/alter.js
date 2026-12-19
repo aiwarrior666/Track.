@@ -26,10 +26,11 @@ lauf(async () => {
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
     const st = src.slice(src.indexOf('/* ---------- Gesundheit: Track.-Alter'), src.indexOf('/* Ansicht „Alter“'));
-    const mk = (E, t) => new Function('E', 'T', 'K', 'kDay', 'svGymTage', 'isKey', 'keyOf', 'addDays', 'parseKey', 'dayNum', st + '; return { alRechne, alTempo, alSri, AL_TEILE, alJ, AL_B };')(
+    const mk = (E, t) => new Function('E', 'T', 'K', 'kDay', 'svGymTage', 'isKey', 'keyOf', 'addDays', 'parseKey', 'dayNum', st + '; return { alRechne, alTempo, alSri, AL_TEILE, AL_B };')(
       E, { kp: t.kp, vo: t.vo }, { log: t.log, meta: t.meta, uhr: {} }, d => Object.keys(t.log[d] || {}), () => Object.keys(t.log).sort(), isKey, keyOf, addDays, parseKey, dayNum);
     const r = mk({ geb: '2001-03-15', sex: 'm' }, tage()), q = k => r.AL_TEILE.find(x => x.k === k), a25 = { j: 25, sex: 'm' };
-    nah('Gompertz: doppeltes Risiko sind 8 Jahre', r.alJ(2), 8);
+    /* v310: alJ (Risiko → Jahre, ln(hr) ÷ AL_B) rief die App nie auf und ist mit dem toten Code gelöscht; die Prüfung rechnet dieselbe Formel an der Konstante */
+    nah('Gompertz: doppeltes Risiko sind 8 Jahre', Math.log(2) / r.AL_B, 8);
     nah('VO2max am Median (25 Jahre: 48) zählt 0', q('vo').j(48, a25)[0], 0);
     nah('VO2max 1 MET darüber: ln(0,87) / (ln 2 / 8)', q('vo').j(51.5, a25)[0], Math.log(0.87) / r.AL_B);
     nah('VO2max über 4 MET hinaus zählt nicht weiter', q('vo').j(48 + 3.5 * 6, a25)[0], 4 * Math.log(0.87) / r.AL_B);
