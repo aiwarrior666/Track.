@@ -72,8 +72,8 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* 3. Heute: die Karten der Übersicht teilen Reihenfolge und Ausblenden mit den Einstellungen (E.ovReihe, E.aus). Seit dem Ausbau von Planer und Finanzen (19.12.) ist die Übersicht
-        der einzige Block auf Heute: Pflichten unter die Übersicht ziehen und die Ansicht „Woche“ gibt es nicht mehr. */
+  /* 3. Heute: die Karten der Übersicht teilen Reihenfolge und Ausblenden mit den Einstellungen (E.ovReihe, E.aus). Seit dem Ausbau von Planer und Finanzen (19.12.) gibt es
+        Pflichten und die Ansicht „Woche“ nicht mehr; ohne Health ist die Übersicht der einzige Block (mit Health siehe 3b). */
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: beispiel() });
     await bereich(page, 'heute');
@@ -90,6 +90,30 @@ lauf(async () => {
     gleich('Training vor Gewicht gezogen: E.ovReihe', [await ov(), ((await gespeichert(page)).E.ovReihe || []).slice(0, 2)], [['ov-training', 'ov-gewicht'], ['training', 'gewicht']]);
     p.ok('Hinweis zur Sicherung bleibt fest (kein Block, kein „–“)', await page.evaluate(() => { const r = document.querySelector('#v-heute .reminds'); return !r || (!r.classList.contains('blk') && !r.querySelector('.bb-x')); }));
     p.ok('die ganze Übersicht zählt beim Speichern mit (Prüfung v257)', (L => !L || !L.heute || L.heute.o.indexOf('div-ovs') >= 0)((await gespeichert(page)).E.lay));
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
+
+  /* 3b. Heute mit Health (20.12., Ersatz für „Pflichten unter die Übersicht ziehen“ aus der Zeit vor dem Ausbau): Die Bögen oben und die Übersicht sind eigene Blöcke.
+         Bögen unter die Übersicht ziehen: gespeichert in E.lay.heute, bleibt nach Wechsel und Neuladen, „Ursprüngliche Anordnung“ stellt zurück. */
+  {
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: mitNaechten(beispiel()), hoehe: 1200 });
+    await bereich(page, 'heute');
+    const zu = () => page.$$eval('#v-heute > .blk', l => l.filter(b => !b.hidden && b.getBoundingClientRect().height > 0).map(b => b.dataset.blk));
+    gleich('Heute: Bögen oben, Übersicht darunter (sichtbare Blöcke)', await zu(), ['div-tr', 'div-ovs']);
+    const tief = await page.evaluate(() => { const o = document.querySelector('#v-heute .ovs').getBoundingClientRect(), t = document.querySelector('#v-heute .tr').getBoundingClientRect(); return o.bottom - t.top - 10; });
+    await drueck(page, '#v-heute .tr', 650, tief);
+    await page.click('#bb-fertig'); await page.waitForTimeout(200);
+    const L = (await gespeichert(page)).E.lay;
+    p.ok('Bögen unter die Übersicht gezogen: gespeichert', !!(L && L.heute) && L.heute.o.indexOf('div-tr') > L.heute.o.indexOf('div-ovs'), JSON.stringify(L));
+    await page.click('.tab[data-view="training"]'); await page.click('.tab[data-view="heute"]'); await page.waitForTimeout(150);
+    gleich('… bleibt nach dem Wechsel des Bereichs', await zu(), ['div-ovs', 'div-tr']);
+    await page.reload(); await page.waitForTimeout(400); await bereich(page, 'heute');
+    gleich('… und nach dem Neuladen', await zu(), ['div-ovs', 'div-tr']);
+    await drueck(page, '#v-heute .ovs', 650, 0);
+    await page.click('#v-heute .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
+    await page.click('#bb-fertig'); await page.waitForTimeout(200);
+    gleich('„Ursprüngliche Anordnung“: Bögen wieder oben', await zu(), ['div-tr', 'div-ovs']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
