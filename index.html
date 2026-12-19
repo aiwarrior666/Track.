@@ -2106,6 +2106,32 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .gw-s.gw-gut,.gw-s.gw-er2{color:var(--good)} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{color:var(--accent)}
 .gw .hk-sp{width:112px;height:40px}
 button.gw:active{opacity:var(--gedrueckt)}
+/* Varianten 19.12. (sein Bild: Kurven ohne Sinn und ohne Schein): Linien mit dem Schein der übrigen Graphen, sieben Balken, Phasen, eigener Bereich */
+.hk-sp path:not(.g-end){filter:url(#g-schein)}
+.hk-bal{display:flex;align-items:flex-end;gap:4px;width:100%;height:44px;margin-top:auto;padding-top:8px}
+.hk.gross .hk-bal{height:64px;gap:8px}
+.hk-b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
+.hk-b i{display:block;width:100%;max-width:28px;border-radius:3px;background:var(--bc,var(--c-weight));opacity:.38}
+.hk-b[class*="er-s"]{--bc:var(--e1)}
+.hk-b.heute i{opacity:1}
+.hk-b.leer i{background:var(--fill);opacity:1}
+.hk-b em{font-style:normal;font-size:var(--t-etikett);color:var(--muted);line-height:1}
+.hk-b.heute em{color:var(--ink)}
+.hk .ph-bar.hk-ph{width:100%;margin:auto 0 0;height:6px}
+.hk .ph-bar.hk-ph i{border-radius:3px}
+.hk-pl{display:flex;align-items:center;gap:4px;margin-top:4px;font-family:var(--mono);font-size:var(--t-neben);color:var(--muted)}
+.hk-pl i{width:6px;height:6px;border-radius:50%;background:var(--c);margin-left:4px} .hk-pl i:first-child{margin-left:0}
+.hk>.nw-b{width:100%;margin:auto 0 8px;--pg:var(--c-weight)}
+.hk-schlaf:has(.hk-aus) .nw-b em{background:var(--danger)}
+.hk-er.er-t{width:100%;margin-top:8px}
+.gw .hk-bal{width:112px;height:40px;margin:0;padding:0}
+.gw-raster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gwk{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:12px 16px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand-a);text-align:left;color:var(--ink)}
+.gwk b{font-family:var(--mono);font-size:var(--t-mittel);font-weight:400;white-space:nowrap}
+.gwk b small{font-family:var(--body);font-size:var(--t-klein);color:var(--muted);margin-left:4px}
+.gwk .nw-b{width:100%;margin:8px 0 4px}
+.gwk.aus .nw-b em{background:var(--danger)} .gwk.gut .nw-b em{background:var(--good)}
+.gwk:active{opacity:var(--gedrueckt)}
 /* Cardio: Art als Menü, daneben „Nächster Lauf“ (18.12.) */
 .c-art-z{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}
 .c-next{display:flex;align-items:center;gap:8px}
@@ -10790,18 +10816,34 @@ function hBand(werte, tag, min) {
   const m = schnitt(v), sd = Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1)), h = Math.max(2 * sd, min || 0);
   return [m - h, m + h];
 }
+let hStil = 'A';   // Varianten bis zu seiner Wahl (19.12., sein Bild: „was bringt die Kurve bei Erholung, Schlaf? nichts“)
+const TAG1 = ['S', 'M', 'D', 'M', 'D', 'F', 'S'];
+/* Sieben Balken bis heute: Höhe nach Wert zwischen lo und hi, je Balken eine Klasse (Farbe der Stufe), der letzte hell; mitTag: Buchstabe des Tages darunter */
+function hBalken(l, lo, hi, mitTag) {
+  const sp = Math.max(hi - lo, 1e-6);
+  return '<span class="hk-bal">' + l.map((q, i) => '<span class="hk-b' + (q[2] ? ' ' + q[2] : '') + (i === l.length - 1 ? ' heute' : '') + (q[1] == null ? ' leer' : '') + '"><i style="height:' + (q[1] == null ? 4 : Math.round(14 + 86 * clamp((q[1] - lo) / sp, 0, 1))) + '%"></i>' + (mitTag ? '<em>' + TAG1[parseKey(q[0]).getDay()] + '</em>' : '') + '</span>').join('') + '</span>';
+}
+/* Phasen der letzten Nacht als eine Leiste (Wach, REM, Kern, Tief) */
+function hPhasen(x) {
+  const m = ['pw', 'pr', 'pk', 'pt'].map(q => x[q]); if (m.some(v => typeof v !== 'number') || !(m[0] + m[1] + m[2] + m[3] > 0)) return '';
+  return '<span class="ph-bar hk-ph">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';--c:var(--ph' + p + ')"></i>' : '').join('') + '</span><span class="hk-pl"><i style="--c:var(--ph3)"></i>' + slHM(x.pt) + '<i style="--c:var(--ph1)"></i>' + slHM(x.pr) + '</span>';
+}
 function hKacheln() {
   const tk = todayKey(), heute = parseKey(tk), l = [], tage = n => { const a = []; for (let i = n - 1; i >= 0; i--) a.push(keyOf(addDays(heute, -i))); return a; };
   /* Erholung: die Zahl von heute, Kurve der letzten 14 Tage */
   const e = erHeute();
   if (e) { const s = erStufe(e.p), ps = tage(14).map((d, i) => { const x = d === tk ? e : erTag(d); return x ? [i, x.p] : null; }).filter(Boolean);
-    l.push({ k: 'erholung', n: 'Erholung', v: String(e.p), u: '%', s: ER_WORT[s], c: 'hk-er' + s, satz: erWarum(e), g: hSpark(ps, null, 'var(--c-weight)'), go: 'data-h="erh"' }); }
+    l.push({ k: 'erholung', n: 'Erholung', v: String(e.p), u: '%', s: ER_WORT[s], c: 'hk-er' + s, satz: hStil === 'B' ? '' : erWarum(e), go: 'data-h="erh"',
+      g: hStil === 'A' ? hBalken(tage(7).map(d => { const x = d === tk ? e : erTag(d); return [d, x ? x.p : null, x ? 'er-s' + erStufe(x.p) : '']; }), 0, 100, true)
+        : hStil === 'B' ? '<span class="er-t hk-er">' + e.teile.map(t => { const a = Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? ' gut' : ' aus') : ''; return '<span class="er-r c-' + t.q.f + a + '"><span>' + t.q.n + '</span>' + nLeiste(t.q.k === 'hrv' ? Math.log(t.v) : t.v, t.b) + '<b>' + ER_W[t.q.k](t.v) + '</b></span>'; }).join('') + '</span>' : '' }); }
   /* Schlaf: die letzte Nacht (bis heute), gegen den eigenen Bereich der Schlafdauer */
   const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1];
   if (istAn('gewicht') && letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk) {
     const dauer = d => slMin(T.kp[d]), alle = nn.map(d => [d, dauer(d)]), b = hBand(alle, letzte, 30), v = dauer(letzte);   // Prüfer 19.12.: wie die große Zahl beim Schlaf (ohne Nickerchen, ganze Minuten; vorher bis „7:60“)
     const st = !b ? '' : v < b[0] ? 'kürzer als sonst' : v > b[1] ? 'länger als sonst' : 'wie sonst', ps = alle.slice(-14).map((p, i) => [i, p[1]]), x = T.kp[letzte];
-    l.push({ k: 'schlaf', n: 'Schlaf', v: Math.floor(v / 60) + ':' + pad(v % 60), u: 'h', s: st || nUhr(x.na) + '–' + nUhr(x.nb), c: v < (b ? b[0] : 0) ? 'hk-aus' : '', sub: nUhr(x.na) + '–' + nUhr(x.nb), g: hSpark(ps, b, 'var(--c-weight)'), go: 'data-h="erh"' });
+    l.push({ k: 'schlaf', n: 'Schlaf', v: Math.floor(v / 60) + ':' + pad(v % 60), u: 'h', s: st || nUhr(x.na) + '–' + nUhr(x.nb), c: v < (b ? b[0] : 0) ? 'hk-aus' : '', sub: nUhr(x.na) + '–' + nUhr(x.nb), go: 'data-h="erh"',
+      g: hStil === 'A' ? hBalken(alle.slice(-7).map(p => [p[0], p[1], '']), Math.min(...alle.slice(-7).map(p => p[1])) - 30, Math.max(...alle.slice(-7).map(p => p[1])), false)
+        : hStil === 'B' ? hPhasen(x) : b ? nLeiste(v, { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] }) : '' });
   }
   /* Gewicht: Schnitt und Tempo je Woche wie bisher, Kurve der letzten 28 Tage */
   const wl = withTrend(wList());
@@ -12283,8 +12325,12 @@ function slWerteHTML(tag) {
     const alle = l.map(d => [d, slW(k, d)]).filter(q => q[1] != null), b = hBand(alle, tag, m.uhr || k === 'dauer' ? 20 : 0), ps = alle.slice(-30).map((q, i) => [i, q[1]]), f = slFmt(m, v);
     let st = b ? 'wie sonst' : '', c = '';
     if (b && (v > b[1] || v < b[0])) { const hoch = v > b[1]; st = m.uhr ? (hoch ? 'später als sonst' : 'früher als sonst') : hoch ? 'mehr als sonst' : 'weniger als sonst'; c = m.g ? ((hoch ? 1 : -1) * m.g > 0 ? 'gw-gut' : 'gw-aus') : ''; }
-    z.push(gwZeile('button', ' data-g="slm" data-v="' + k + '"', m.n, f[0], f[1], st, c, ps, b, m.ph != null ? 'var(--ph' + m.ph + ')' : 'var(--c-weight)')); });
-  return z.length ? secHTML('Werte der Nacht') + '<div class="card gw-liste">' + z.join('') + '</div>' : '';
+    const farbe = m.ph != null ? 'var(--ph' + m.ph + ')' : m.f ? 'var(--pf-' + m.f + ')' : 'var(--c-weight)', bb = b ? (b[1] - b[0] > 1e-6 ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : { m: b[0], lo: b[0] - 0.5, hi: b[0] + 0.5 }) : null, ac = c === 'gw-gut' ? ' gut' : c === 'gw-aus' ? ' aus' : '';
+    if (hStil === 'A') { const l7 = alle.slice(-7), w7 = l7.map(q => q[1]);
+      z.push('<button type="button" class="gw" data-g="slm" data-v="' + k + '" aria-label="' + esc(m.n + ' ' + f[0] + ' ' + f[1] + (st ? ', ' + st : '')) + '"><span class="gw-l"><span class="gw-n">' + m.n + '</span><b>' + f[0] + '<small>' + f[1] + '</small></b>' + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</span><span style="--bc:' + farbe + '">' + hBalken(l7.map(q => [q[0], q[1], '']), Math.min(...w7) - (Math.max(...w7) - Math.min(...w7)) * 0.4 - 1e-3, Math.max(...w7), false) + '</span></button>'); }
+    else if (hStil === 'B') z.push('<button type="button" class="gwk' + ac + '" style="--pg:' + farbe + '" data-g="slm" data-v="' + k + '" aria-label="' + esc(m.n + ' ' + f[0] + ' ' + f[1] + (st ? ', ' + st : '')) + '"><span class="nw-n">' + m.n + '</span><b>' + f[0] + '<small>' + f[1] + '</small></b>' + (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</button>');
+    else z.push('<button type="button" class="nw' + ac + (st === 'wie sonst' ? ' still' : '') + '" style="--pg:' + farbe + '" data-g="slm" data-v="' + k + '" aria-label="' + esc(m.n + ' ' + f[0] + ' ' + f[1] + (st ? ', ' + st : '')) + '"><span class="nw-n">' + m.n + '</span><b>' + f[0] + '<small>' + f[1] + '</small></b>' + (bb ? nLeiste(v, bb) : '<span class="nw-b"></span>') + (st && st !== 'wie sonst' ? '<span class="nw-s">' + st + '</span>' : '') + '</button>'); });
+  return z.length ? secHTML('Werte der Nacht') + (hStil === 'A' ? '<div class="card gw-liste">' : hStil === 'B' ? '<div class="gw-raster">' : '<div class="nws">') + z.join('') + '</div>' : '';
 }
 
 /* teil (18.12. abends): 'erholung' = Erholung mit Satz und den Werten der Nacht; sonst Schlaf mit Dauer, Phasen und den Schlaf-Werten. Beide mit derselben Wahl der Nacht (nTag) */
