@@ -144,7 +144,7 @@ body[data-v="gewicht"]{--amb-c:var(--c-weight);--amb-c2:var(--c2-weight)}
 body[data-v="haushalt"]{--amb-c:var(--c-money);--amb-c2:var(--c2-money)}
 body[data-v="training"]{--amb-c:var(--good);--amb-c2:var(--c2-good)}
 body{margin:0;background:var(--amb),var(--bg);color:var(--ink);font-family:var(--body);line-height:1.4;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior-y:none}
-button,.row,.hero,.top,.tabs,.sec,.chart,.a-graph,.figs,.sl-kopf,.slg,.sl-vg,.sl-best{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* v272 (sein Bild 12.12.): beim Ablesen markierte iOS sonst die Überschrift darüber */
+button,.row,.hero,.top,.tabs,.sec,.chart,.a-graph,.figs,.sl-kopf,.sl-vg,.sl-best{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* v272 (sein Bild 12.12.): beim Ablesen markierte iOS sonst die Überschrift darüber */
 button{font:inherit;color:inherit;cursor:pointer}
 button:disabled{cursor:default;opacity:var(--gesperrt)}
 :focus-visible{outline:2px solid var(--at);outline-offset:2px}
@@ -828,20 +828,6 @@ svg.ph-svg.wahl [data-bx]{opacity:.35} svg.ph-svg.wahl [data-bx].sel{opacity:1;f
 .sl-kopf.zr .seg2.mini{grid-template-columns:repeat(2,auto)} .sl-kopf.zr .seg2.f-zr{grid-template-columns:repeat(5,auto)} .sl-kopf.zr .seg2.mini::before{display:none}   /* Zeitraum (v272): 30 Tage oder 6 Monate, ohne „Ø“ davor */
 .sl-kopf .seg2.mini::before{content:"Ø";align-self:center;padding:0 2px 0 8px;font-size:var(--t-neben);color:var(--muted);font-family:var(--mono)}
 .sl-kopf .seg2.mini button{min-width:44px;padding:4px 10px}
-.card.slg{padding:14px 0 12px;gap:0;display:grid;grid-template-columns:repeat(3,auto)}   /* Spalten nach Inhalt: „Eingeschlafen“ passt auch auf 320 px */
-.slg .slz{padding:0 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.slg .slz + .slz{border-left:.5px solid var(--line)}
-.card.slg.zwei{grid-template-columns:1fr 1fr;grid-auto-rows:1fr;padding:0;position:relative}
-.slg.zwei .slz{padding:13px 14px 11px;border:0}
-.slg.zwei::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:.5px solid var(--line)}
-.slg.zwei:has(> :nth-child(3))::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:.5px solid var(--line)}
-.slg.zwei:not(:has(> :nth-child(2)))::before{display:none}
-.slg.zwei > .slz:nth-child(3):last-child{grid-column:1/3} .slg.zwei:has(> :nth-child(3):last-child)::before{bottom:50%}   /* drei Felder: das dritte über die ganze Breite, kein leeres Feld (Prüfung v259) */
-.slz span{font-size:var(--t-neben);color:var(--muted);font-weight:500;white-space:nowrap}
-.slz b{font-family:var(--mono);font-weight:400;font-size:var(--t-blatt);letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.slz b small{font-family:var(--body);font-size:var(--t-neben);color:var(--muted);margin-left:2px}
-.slz em{font-style:normal;font-family:var(--mono);font-size:var(--t-neben);color:var(--muted);white-space:nowrap;min-height:1.2em}
-@media (max-width:360px){.slg .slz{padding:0 8px} .slg .slz:first-child{padding-left:12px} .slg.zwei .slz{padding:12px 12px 10px} .slz b{font-size:var(--t-reiter)} .slz span{font-size:var(--t-etikett)} .slz em{font-size:var(--t-etikett)}
   .sl-kopf .note{font-size:var(--t-neben)} .sl-kopf .seg2.mini::before{padding:0 0 0 6px} .sl-kopf .seg2.mini button{padding:4px 7px}}
 .sl-b{opacity:.55} .sl-b.hier{opacity:1}
 svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
@@ -856,10 +842,10 @@ svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
 .sl-v b{font-family:var(--mono);font-weight:500;font-size:var(--t-klein);font-variant-numeric:tabular-nums;text-align:right}
 .sl-v small{color:var(--muted);font-family:var(--mono);font-size:var(--t-neben);text-align:right}
 /* Ebenen des Schlafs (v272): Reihen und Felder sind Knöpfe; die Ebene mit Kurve und Bestwerten */
-button.sl-v,button.slz{font:inherit;color:inherit;background:none;border:0;text-align:left;width:100%;-webkit-tap-highlight-color:transparent}
+button.sl-v{font:inherit;color:inherit;background:none;border:0;text-align:left;width:100%;-webkit-tap-highlight-color:transparent}
 button.sl-v{padding:0}
-button.sl-v:active,button.slz:active{opacity:var(--gedrueckt)}
-.sl-v .pokal,.slz b .pokal,.sl-bz b .pokal{margin:0 0 0 .3em}
+button.sl-v:active{opacity:var(--gedrueckt)}
+.sl-v .pokal,.sl-bz b .pokal{margin:0 0 0 .3em}
 .sl-pt{opacity:.38}
 .sl-gl{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .sl-fl{fill:url(#sl-fade)}
@@ -5133,6 +5119,7 @@ function normT(o) {
     if (num(x.ex, 1, 1440)) y.ex = Math.round(x.ex);   // Trainingsminuten des Tages (grüner Ring, ab 3.9)
     if (num(x.wz, 0, 99)) y.wz = Math.round(x.wz);   // wie oft wach zwischen Schlaf (iPhone-App ab 4.1, wie slStuecke)
     if (num(x.lt, 0, 960)) y.lt = Math.round(x.lt);   // längstes Tief am Stück in Minuten (ab 4.1)
+    if (num(x.ht, 25, 200)) y.ht = Math.round(x.ht * 10) / 10;   // Tagespuls: Median der Viertelstunden 9–21 Uhr (ab 4.2; Herzfrequenzabfall, Belastung)
     if (Object.keys(y).length) out.kp[d] = y; }
   if (r && typeof r === 'object') for (const id in r) {
     const x = r[id];
@@ -12296,21 +12283,30 @@ function nKachel(w0, tag) {
 function nHero(x) {
   /* v244: Die Zahl ist die geschlafene Zeit im Hauptschlaf (REM + Kern + Tief), damit sie zu Spanne und Phasen darunter passt; sl zählt auch Schlaf außerhalb (Mittagsschlaf) und gilt nur ohne Phasen */
   const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0, m = Math.round(ph || x.sl || (x.nb - x.na) / 6e4);
-  return '<section class="hero w-hero n-hero" data-g="schlaf"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + (ph && x.pw >= 1 ? ' · ' + Math.round(x.pw) + ' min wach' : '') + '</p></section>';
+  return '<section class="hero w-hero n-hero" data-g="schlaf"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + '</p></section>';   // ohne „· x min wach“ (Auftrag 19.12.: steht in den Phasen darunter)
 }
 const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
 /* ---------- Gesundheit: Werte als Liste (18.12. abends, PLAN-GESUNDHEIT.md, Scheiben 2 und 3; Bevel als Vorbild, in unserem Stil) ----------
    Je Schlaf-Wert eine Kachel, zwei nebeneinander (seine Wahl B 19.12.; bis dahin Zeilen mit der Kurve der letzten 30 Nächte, sein Wort: „sieht scheiße aus“): Name, Zahl,
    der eigene Bereich als Leiste mit der Nacht als Punkt, wie sonst / mehr / weniger (Farbe nach der guten Richtung);
    ein Tipp öffnet „Schlaf im Einzelnen“ bei diesem Wert. Die Werte der Erholung (HRV, Ruhepuls, Atmung, SpO2, Temperatur) bleiben die Kacheln mit Bereich (nKachel, wie Bevels „Gesundheitsmonitor“). */
-const SL_ZEILEN = ['dauer', 'bett', 'auf', 'pt', 'pr', 'wz', 'eff', 'rhy'];
+/* Auftrag 19.12. nachmittags: „Schlaf“ raus (steht groß oben), Kern rein; neu Schlafscore (mit Stufe statt Vergleich), Schlafbilanz, Schlafbedarf (Tipp öffnet die Rechnung
+   mit der Schlafenszeit) und Herzfrequenzabfall (erst mit dem Tagespuls ht, iPhone-App ab 4.2). Jede Kachel ein eigener Block (layAn: gw-<k>), verschieb- und ausblendbar. */
+const SL_ZEILEN = ['score', 'bil', 'bedarf', 'hfa', 'bett', 'auf', 'pt', 'pr', 'pk', 'wz', 'eff', 'rhy'];
 function slWerteHTML(tag) {
-  const l = nNaechte().filter(d => d <= tag), z = [];
+  const l = nNaechte().filter(d => d <= tag).slice(-31), z = [], letzte = tag === nNaechte().slice(-1)[0];   // hBand nimmt nur die 30 Nächte davor
   SL_ZEILEN.forEach(k => { const m = slmVon(k), v = slW(k, tag); if (!m || v == null) return;
-    const alle = l.map(d => [d, slW(k, d)]).filter(q => q[1] != null), b = hBand(alle, tag, m.uhr || k === 'dauer' ? 20 : 0), f = slFmt(m, v);
-    let st = b ? 'wie sonst' : '', c = '';
-    if (b && (v > b[1] || v < b[0])) { const hoch = v > b[1]; st = m.uhr ? (hoch ? 'später als sonst' : 'früher als sonst') : hoch ? 'mehr als sonst' : 'weniger als sonst'; c = m.g ? ((hoch ? 1 : -1) * m.g > 0 ? 'gw-gut' : 'gw-aus') : ''; }
-    const farbe = m.ph != null ? 'var(--ph' + m.ph + ')' : m.f ? 'var(--pf-' + m.f + ')' : 'var(--c-weight)', bb = b ? (b[1] - b[0] > 1e-6 ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : { m: b[0], lo: b[0] - 0.5, hi: b[0] + 0.5 }) : null, ac = c === 'gw-gut' ? ' gut' : c === 'gw-aus' ? ' aus' : '';
+    const f = slFmt(m, v);
+    let st = '', c = '', bb = null;
+    if (k === 'score') { const sf = sbStufe(v); st = SB_STUFE[sf]; c = 'gw-er' + sf; }
+    else if (k === 'bedarf') { const h = sbHeute(tag); st = letzte && h.bett != null ? 'ins Bett ' + slUhr(h.bett) : ''; }
+    else {
+      const alle = l.map(d => [d, slW(k, d)]).filter(q => q[1] != null), b = hBand(alle, tag, m.uhr || k === 'bil' ? 20 : k === 'hfa' ? 2 : 0);
+      st = b ? 'wie sonst' : '';
+      if (b && (v > b[1] || v < b[0])) { const hoch = v > b[1]; st = m.uhr ? (hoch ? 'später als sonst' : 'früher als sonst') : hoch ? 'mehr als sonst' : 'weniger als sonst'; c = m.g ? ((hoch ? 1 : -1) * m.g > 0 ? 'gw-gut' : 'gw-aus') : ''; }
+      bb = b ? (b[1] - b[0] > 1e-6 ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : { m: b[0], lo: b[0] - 0.5, hi: b[0] + 0.5 }) : null;
+    }
+    const farbe = m.ph != null ? 'var(--ph' + m.ph + ')' : m.f ? 'var(--pf-' + m.f + ')' : 'var(--c-weight)', ac = c === 'gw-gut' ? ' gut' : c === 'gw-aus' ? ' aus' : '';
     z.push('<button type="button" class="gwk' + ac + '" style="--pg:' + farbe + '" data-g="slm" data-v="' + k + '" aria-label="' + esc(m.n + ' ' + f[0] + ' ' + f[1] + (st ? ', ' + st : '')) + '"><span class="nw-n">' + m.n + '</span><b>' + f[0] + '<small>' + f[1] + '</small></b>' + (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</button>'); });
   return z.length ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + z.join('') + '</div>' : '';
 }
@@ -12666,11 +12662,14 @@ function slDauer(tag, n) {
    ph: Farbe der Phase, uhr: Uhrzeit (Minuten seit 15 Uhr), f: Farbe sonst. Wach gewesen und längstes Tief aus den Stücken der Nacht, sonst aus T.kp (iPhone-App ab 4.1: wz, lt). */
 const SLM = [{ k: 'pt', n: 'Tief', ph: 3, g: 1 }, { k: 'pr', n: 'REM', ph: 1, g: 1 }, { k: 'pk', n: 'Kern', ph: 2, g: 0 }, { k: 'pw', n: 'Wach', ph: 0, g: -1 },
   { k: 'bett', n: 'Eingeschlafen', uhr: 1, g: 0 }, { k: 'auf', n: 'Aufgewacht', uhr: 1, g: 0 }, { k: 'dauer', n: 'Schlaf', g: 1, f: 'uni' },
-  { k: 'eff', n: 'Effizienz', g: 1, f: 'sport' }, { k: 'rhy', n: 'Rhythmus', g: -1, f: 'todo' }, { k: 'wz', n: 'Wach gewesen', g: -1, ph: 0 }, { k: 'lt', n: 'Längstes Tief', ph: 3, g: 1 }];
+  { k: 'eff', n: 'Effizienz', g: 1, f: 'sport' }, { k: 'rhy', n: 'Rhythmus', g: -1, f: 'todo' }, { k: 'wz', n: 'Wach gewesen', g: -1, ph: 0 }, { k: 'lt', n: 'Längstes Tief', ph: 3, g: 1 },
+  /* Auftrag 19.12. nachmittags (Abschnitt Schlafscore): neg = der Wert kann unter null liegen (Achse nicht verschieben) */
+  { k: 'score', n: 'Schlafscore', g: 1, f: 'uni' }, { k: 'bil', n: 'Schlafbilanz', g: 1, f: 'eig', neg: 1 }, { k: 'hfa', n: 'Herzfrequenzabfall', g: 1, f: 'todo', neg: 1 }, { k: 'bedarf', n: 'Schlafbedarf', g: 0, f: 'uni' }];
 const slmVon = k => SLM.find(q => q.k === k);
 function slW(k, d) {
   const x = T.kp[d]; if (!x || !x.na) return null;
   if (k === 'bett') return slBett(x); if (k === 'auf') return slAuf(x); if (k === 'dauer') return slMin(x); if (k === 'eff') return slEff(d); if (k === 'rhy') return slRhy(d);
+  if (k === 'score') { const q = sbScore(d); return q ? q.p : null; } if (k === 'bil') { const q = sbBilanz(d); return q ? q.v : null; } if (k === 'hfa') return sbAbfall(d); if (k === 'bedarf') return sbHeute(d).soll;
   if (k === 'wz' || k === 'lt') { const st = slStuecke(d); return st ? (k === 'wz' ? st.wach : Math.round(st.tief)) : typeof x[k] === 'number' ? x[k] : null; }
   return typeof x[k] === 'number' ? x[k] : null;
 }
@@ -12678,24 +12677,26 @@ function slW(k, d) {
 function slFmt(m, v, s) {
   if (v == null) return ['–', ''];
   if (m.uhr) return [slUhr(v), '']; if (m.k === 'eff') return [String(Math.round(v)), '%']; if (m.k === 'rhy') return ['±' + Math.round(v), 'min'];
-  if (m.k === 'wz') return [s ? kgn(Math.round(v * 10) / 10) : String(Math.round(v)), 'mal']; return [slHM(v), 'Std'];
+  if (m.k === 'wz') return [s ? kgn(Math.round(v * 10) / 10) : String(Math.round(v)), 'mal']; if (m.k === 'score') return [String(Math.round(v)), ''];
+  if (m.k === 'hfa') return [(v < 0 ? '−' : '') + kgn(Math.round(Math.abs(v))), '%']; if (m.k === 'bil') return [(Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '±') + slHM(Math.abs(v)), 'Std'];
+  return [slHM(v), 'Std'];
 }
 const slFmtT = (m, v, s) => { const f = slFmt(m, v, s); return f[0] + (f[1] ? (f[1] === '%' ? '\u202f' : ' ') + f[1] : ''); };
 /* Unterschied zweier Schnitte, mit Farbe nach der guten Richtung */
 function slDelta(m, d) {
   if (d == null) return null; const a = Math.abs(d), r = Math.round(a);
   const t = m.uhr ? (r < 1 ? 'gleich' : (r >= 60 ? slHM(r) + ' Std' : r + ' min') + (d > 0 ? ' später' : ' früher'))
-    : m.k === 'eff' ? (r < 1 ? '±0 %' : (d > 0 ? '+' : '−') + r + ' %') : m.k === 'wz' ? (a < 0.05 ? '±0 mal' : (d > 0 ? '+' : '−') + kgn(Math.round(a * 10) / 10) + ' mal')
+    : m.k === 'eff' || m.k === 'hfa' ? (r < 1 ? '±0 %' : (d > 0 ? '+' : '−') + r + ' %') : m.k === 'score' ? (r < 1 ? '±0' : (d > 0 ? '+' : '−') + r) : m.k === 'wz' ? (a < 0.05 ? '±0 mal' : (d > 0 ? '+' : '−') + kgn(Math.round(a * 10) / 10) + ' mal')
     : (r < 1 ? '±0 min' : (d > 0 ? '+' : '−') + (r >= 60 ? slHM(r) + ' Std' : r + ' min'));
   const k = m.k === 'wz' ? a >= 0.05 : r >= 1;
   return { t, c: m.g && k ? (d * m.g > 0 ? 'up' : 'down') : '' };
 }
 /* Achse: Schritt je Art, höchstens rund vier Linien */
 function slStep(m, sp) {
-  const l = m.uhr ? [30, 60, 120, 180, 240] : m.k === 'eff' ? [1, 2, 5, 10, 20] : m.k === 'wz' ? [1, 2, 5, 10] : [5, 10, 15, 30, 60, 120, 180];
+  const l = m.uhr ? [30, 60, 120, 180, 240] : m.k === 'eff' || m.k === 'score' || m.k === 'hfa' ? [1, 2, 5, 10, 20, 25] : m.k === 'wz' ? [1, 2, 5, 10] : [5, 10, 15, 30, 60, 120, 180];
   return l.find(q => sp / q <= 4) || l[l.length - 1];
 }
-const slAx = (m, v) => m.uhr ? slUhr(v) : m.k === 'eff' ? v + '%' : m.k === 'wz' ? String(v) : m.k === 'rhy' ? String(v) : slHM(v);
+const slAx = (m, v) => m.uhr ? slUhr(v) : m.k === 'eff' || m.k === 'hfa' ? v + '%' : m.k === 'wz' || m.k === 'rhy' || m.k === 'score' ? String(v) : m.k === 'bil' ? (v < 0 ? '−' : '') + slHM(Math.abs(v)) : slHM(v);
 const slFarbe = m => m.ph != null ? 'var(--ph' + m.ph + ')' : 'var(--pf-' + (m.f || 'uni') + ')';
 /* Kurve der Ebene (v272, seine Wahl 12.12.: „A oder C, aber nur 30 Tage und 6 Monate wie bei Apple“): 30 Tage als Punkte je Nacht mit gleitendem Schnitt über 7 Nächte (A),
    6 Monate als Fläche unter dem Schnitt je Woche (C, wie Apple Health beim halben Jahr; bei Uhrzeiten nur die Linie, die Fläche hinge sonst von oben); gestrichelt der Schnitt des Zeitraums. */
@@ -12712,7 +12713,7 @@ function slTrendSVG(m, tag, n) {
   if (gl.length < 2) return '';
   const ys = woche ? gl.map(q => q.v) : pv.map(q => q[1]);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys); if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
-  if (!m.uhr && lo < 0) { hi -= lo; lo = 0; } if (m.k === 'eff' && hi > 100) { lo -= hi - 100; hi = 100; }   // keine „−1“ oder „101 %“ an der Achse, wenn alle Werte gleich sind (Prüf-Agent v272)
+  if (!m.uhr && !m.neg && lo < 0) { hi -= lo; lo = 0; } if ((m.k === 'eff' || m.k === 'score') && hi > 100) { lo -= hi - 100; hi = 100; }   // keine „−1“ oder „101 %“ an der Achse, wenn alle Werte gleich sind (Prüf-Agent v272)
   const step = slStep(m, hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const X = i => L + i / (z.k - 1) * (VW - L - R), Y = v => m.uhr ? OB + (v - lo) / (hi - lo) * (VH - OB - B) : OB + (hi - v) / (hi - lo) * (VH - OB - B);
   let g = '<line class="sl-avg" style="stroke:' + c + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(av)) + '" y2="' + f(Y(av)) + '"/>';
@@ -12764,6 +12765,10 @@ function slFakten(m, tag, n) {
   } else if (m.k === 'rhy') {
     const s = slSerie(al, v => v <= 30); if (s.n >= 2) o.push({ l: 'Längste Serie bis ±30 min', v: s.n + ' Nächte', d: s.bis });
     zahl('Nächte bis ±30 min', im.filter(q => q[1] <= 30).length, im.length); rek('Unruhigste Nacht', mx(al));
+  } else if (m.k === 'score') {
+    rek('Beste Nacht', mx(al), true); zahl('Nächte ab 85', im.filter(q => q[1] >= 85).length, im.length);
+  } else if (m.k === 'hfa') {
+    rek('Stärkster Abfall', mx(al), true); zahl('Nächte ab 10 %', im.filter(q => q[1] >= 10).length, im.length);
   } else if (m.k === 'wz') {
     zahl('Nächte ohne Aufwachen', im.filter(q => q[1] === 0).length, im.length);
     const s = slSerie(al, v => v === 0); if (s.n >= 2) o.push({ l: 'Längste Serie ohne Aufwachen', v: s.n + ' Nächte', d: s.bis });
@@ -12794,18 +12799,7 @@ function slEbeneHTML(k, tag) {
     (q.gold ? ' class="gold"' : '') + '>' + q.v + (q.gold ? POKAL : '') + '</b></div>').join('') + '</div>';
   return h;
 }
-/* Unten im Blatt (v258, seine Wahl C, sein Wort 10.12.: „ruhiger machen, sieht chaotisch aus“): zwei Karten statt sieben Kästen. „Zeiten“ mit drei Spalten, „Qualität“ mit bis zu vier Feldern;
-   der Ø steht leise unter dem Wert, sein Fenster (7, 14 oder 30 Tage) wählt der Schalter oben im Blatt. Seit v272 öffnet jedes Feld seine Ebene. */
-function slFeld(v, u, n, o, k, rek) { return '<button type="button" class="slz" data-slm="' + k + '"><span>' + n + '</span><b' + (rek ? ' class="gold"' : '') + '>' + v + (u ? '<small>' + u + '</small>' : '') + (rek ? POKAL : '') + '</b><em>' + (o != null ? 'Ø ' + o : '') + '</em></button>'; }
-function slKacheln(tag) {
-  const x = T.kp[tag], n = slT(), sn = slSchnitt(tag, n), o = (v, f) => v != null ? f(v) : null, e = slEff(tag), r = slRhy(tag), wz = slW('wz', tag), lt = slW('lt', tag);
-  const q = [e != null ? slFeld(String(e), '%', 'Effizienz', o(slMittel(slEff, tag, n), v => v + ' %'), 'eff', slRekord('eff', tag)) : '', r != null ? slFeld('±' + r, 'min', 'Rhythmus', o(slMittel(slRhy, tag, n), v => '±' + v + ' min'), 'rhy') : '',
-    wz != null ? slFeld(String(wz), 'mal', 'Wach gewesen', o(slMittel1(d => slW('wz', d), tag, n), v => kgn(v) + ' mal'), 'wz') : '',
-    lt != null ? slFeld(slHM(lt), 'Std', 'Längstes Tief', o(slMittel(d => slW('lt', d), tag, n), slHM), 'lt', slRekord('lt', tag)) : ''].filter(Boolean);
-  return secHTML('Zeiten') + '<div class="card slg">' + slFeld(nUhr(x.na), '', 'Eingeschlafen', o(sn.bett, slUhr), 'bett') + slFeld(nUhr(x.nb), '', 'Aufgewacht', o(sn.auf, slUhr), 'auf') +
-    slFeld(slHM(slMin(x)), 'Std', 'Schlaf', o(sn.dauer, slHM), 'dauer', slRekord('dauer', tag)) + '</div>' +
-    (q.length ? secHTML('Qualität') + '<div class="card slg zwei">' + q.join('') + '</div>' : '');
-}
+/* Unten im Blatt standen bis v306 „Zeiten“ und „Qualität“ (v258, seine Wahl C); seit dem Auftrag 19.12. nachmittags weg: Sie stehen als Kacheln auf der Seite. */
 /* Effizienz (v257, sein Wort 10.12.: „Regelmäßigkeit und Effizienz mit Schnitt und Tageswert“) = geschlafen / Zeit von Einschlafen bis Aufwachen, nur mit Phasen (ohne sie wäre es 100 %, Prüfung v257).
    Rhythmus (v258, sein Wort 10.12.: „gibt's nicht bessere, einfachere und sinnvollere Berechnung und Anzeige?“; ersetzt die Punktzahl Regelmäßigkeit): wie viele Minuten Einschlafen und Aufwachen
    im Mittel neben deinen üblichen Zeiten lagen, üblich = Schnitt der 7 Nächte davor (ab 3 Nächten). Kleiner ist besser, keine Umrechnung. */
@@ -12856,8 +12850,8 @@ function paintSchlaf() {
   } else {
     h = slKopf(nTitel(tag) + '<span>' + nUhr(x.na) + '–' + nUhr(x.nb) + '</span>', slT(), [7, 14, 30], 'slt', true);
     const ph = phasenHTML(tag, true), vg = slVergleich(tag);
-    h += ph + (vg ? secHTML('Phasen im Vergleich') + vg : '') + slKacheln(tag);
-    if (!ph) h = h.replace(secHTML('Zeiten'), secHTML('Zeiten', '', SL30()));
+    h += ph + (vg ? secHTML('Phasen im Vergleich') + vg : '');
+    if (!ph) h += '<div class="folds"><ul class="entries">' + actRow('data-sl="30"', 'Letzte ' + slRN(slR())) + '</ul></div>';   // ohne Phasen fehlt die Überschrift mit dem Weg zum Zeitraum
   }
   $('#sl-body').innerHTML = h;
   $('#sl-title').textContent = em ? em.n : slSeite ? 'Letzte ' + slRN(slR()) : 'Schlaf'; $('#sl-zur').hidden = !slSeite; sldlg.classList.toggle('unter', !!slSeite);
@@ -12875,6 +12869,80 @@ $('#sl-body').addEventListener('click', e => {
   const b = e.target.closest('[data-sl]'); if (!b || e.target.closest('svg.scrub') || slSeite) return; haptik('wahl'); slGeh('30'); });
 $('#sl-close').addEventListener('click', () => closeDlg(sldlg));
 sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); });
+/* ---------- Gesundheit: Schlafscore ---------- */
+/* Auftrag 19.12. nachmittags (sein Wort zu seinen Bildern von v306): Schlafscore, Schlafbilanz, Schlafbedarf, Herzfrequenzabfall und die größte Baustelle, „damit ich weiß,
+   was ich angehen soll“. Alles rechnet aus T.kp frisch, gespeichert wird nur der Tagespuls hd (iPhone-App ab 4.2).
+   Bedarf: Median der geschlafenen Zeit (slMin) aus den Nächten der 60 Tage davor, ab 7 Nächten, zwischen 7 und 9 Std (ER_SL, derselbe Bedarf wie in der Erholung); vorher 8 Std.
+   Bilanz: die Nächte der letzten 7 Tage samt der gezeigten, je Nacht geschlafen minus Bedarf; mehr als der Bedarf zählt höchstens +1 Std je Nacht (vorschlafen geht nicht, wie ER_SL).
+   Ab 3 Nächten. Bedarf heute: Bedarf + ein Viertel der Schuld, höchstens 1 Std mehr (Schuld baut man über mehrere Nächte ab; Bevel verteilt sie ebenso auf 4 Tage).
+   Ins Bett: Aufwachen im Schnitt der Nächte derselben Art (Werktag oder Wochenende, wie der Morgen danach; 28 Tage, ab 3 Nächten, sonst alle der 14 Tage)
+   minus Bedarf heute geteilt durch die Ø Effizienz (wach im Bett zählt nicht als Schlaf).
+   Score 0–100 aus sieben Teilen, je linear zwischen zwei Ankern (SC): die sechs von Bevel (Dauer gegen Bedarf 30 Punkte, Tief-Anteil 15, REM-Anteil 15, Herzfrequenzabfall 10,
+   Effizienz 10, Wach 10) und der Rhythmus 10 (regelmäßige Zeiten; besser als Bevel, das ihn nicht zählt).
+   Anteile von der geschlafenen Zeit, Anker an der üblichen Spanne (Tief 13–23 %, REM 20–25 %: volle Punkte ab dem unteren Ende, null bei der Hälfte). Fehlt ein Teil
+   (keine Phasen, weniger als 3 Nächte für den Rhythmus), zählen die übrigen anteilig. Größte Baustelle: der Teil mit den meisten verlorenen Punkten im Schnitt der letzten
+   7 Tage (ab 3 Nächten); unter 4 Punkten gibt es keine.
+   Herzfrequenzabfall: (Tagespuls des Tages davor ht − Ø Puls im Schlaf nh) ÷ ht in Prozent; ab 10 % gut (übliche Grenze, „Dipper“). ht: Median der Viertelstunden von 9 bis 21 Uhr
+   (Gesundheit.swift, iPhone-App ab 4.2; gespeichert am Kalendertag, wie Schritte). */
+const SB_STD = 480;
+const SC = [   // k Schlüssel, n Name, w Punkte, a/b Anker (a = null Punkte, b = volle), f Farbe
+  { k: 'dauer', n: 'Dauer', w: 30, f: 'uni' }, { k: 'eff', n: 'Effizienz', w: 10, a: 70, b: 85, f: 'sport' }, { k: 'tief', n: 'Tiefschlaf', w: 15, a: 6.5, b: 13, ph: 3 },
+  { k: 'rem', n: 'REM', w: 15, a: 10, b: 20, ph: 1 }, { k: 'rhy', n: 'Rhythmus', w: 10, a: 75, b: 15, f: 'todo' }, { k: 'wach', n: 'Wach', w: 10, a: 80, b: 20, ph: 0 },
+  { k: 'hfa', n: 'Herzfrequenzabfall', w: 10, a: 0, b: 10, f: 'eig' }];
+const SB_STUFE = ['schwach', 'mäßig', 'gut', 'sehr gut'], sbStufe = p => p >= 85 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0;
+function sbBedarf(tag) {
+  const von = keyOf(addDays(parseKey(tag), -60)), l = nNaechte().filter(d => d < tag && d >= von).map(d => slMin(T.kp[d])).filter(v => v > 0);
+  return l.length >= 7 ? Math.round(clamp(erMed(l), ER_SL.lo, ER_SL.hi)) : SB_STD;
+}
+function sbBilanz(tag) {
+  const bed = sbBedarf(tag), l = slFenster(tag, 7).map(d => slMin(T.kp[d])).filter(v => v > 0);
+  return l.length < 3 ? null : { n: l.length, bed, v: Math.round(l.reduce((a, v) => a + Math.min(60, v - bed), 0)) };
+}
+function sbHeute(tag) {
+  const bed = sbBedarf(tag), b = sbBilanz(tag), plus = b ? Math.round(clamp(-b.v / 4, 0, 60)) : 0, soll = bed + plus;
+  const we = t => [0, 6].indexOf(t.getDay()) >= 0, art = we(addDays(parseKey(tag), 1));
+  let l = slFenster(tag, 28).filter(d => we(parseKey(d)) === art); if (l.length < 3) l = slFenster(tag, 14);
+  const auf = slMw(l, d => slAuf(T.kp[d])), eff = slMw(slFenster(tag, 14), slEff);
+  return { bed, plus, soll, bil: b, auf, eff, bett: auf == null ? null : auf - soll / ((eff || 100) / 100), we: art };
+}
+/* → { p, teile: [{ q, a Anteil der Punkte 0–1, v Wert }], w Summe der Gewichte } oder null */
+function sbScore(tag) {
+  const x = T.kp[tag]; if (!x || !x.na) return null;
+  const bed = sbBedarf(tag), m = slMin(x), ph = ['pw', 'pr', 'pk', 'pt'].every(k => typeof x[k] === 'number'), s = ph ? x.pr + x.pk + x.pt : 0, t = [];
+  const lin = (q, v) => clamp((v - q.a) / (q.b - q.a), 0, 1), add = (k, v, a) => t.push({ q: SC.find(q => q.k === k), v, a });
+  add('dauer', m, clamp((m / bed - 0.5) / 0.5, 0, 1));
+  const e = slEff(tag); if (e != null) add('eff', e, lin(SC[1], e));
+  if (s > 0) { add('tief', x.pt / s * 100, lin(SC[2], x.pt / s * 100)); add('rem', x.pr / s * 100, lin(SC[3], x.pr / s * 100)); }
+  const r = slRhy(tag); if (r != null) add('rhy', r, lin(SC[4], r));
+  if (s > 0) add('wach', x.pw, lin(SC[5], x.pw));
+  const hf = sbAbfall(tag); if (hf != null) add('hfa', hf, lin(SC[6], hf));
+  const w = t.reduce((a, q) => a + q.q.w, 0);
+  return { p: Math.round(t.reduce((a, q) => a + q.a * q.q.w, 0) / w * 100), teile: t, w, bed };
+}
+/* Größte Baustelle der letzten 7 Tage: { k, sc (Schnitt verlorener Punkte), v (Ø Wert), n } oder { k: '' } (nichts Großes) oder null (zu wenige Nächte) */
+function sbBaustelle(tag) {
+  const l = slFenster(tag, 7).map(sbScore).filter(Boolean); if (l.length < 3) return null;
+  let b = null;
+  SC.forEach(q => { const z = l.map(s => s.teile.find(t => t.q === q) && [s, s.teile.find(t => t.q === q)]).filter(Boolean); if (z.length < 3) return;
+    const sc = schnitt(z.map(y => (1 - y[1].a) * y[1].q.w * 100 / y[0].w)); if (!b || sc > b.sc) b = { k: q.k, sc, v: schnitt(z.map(y => y[1].v)), n: z.length }; });
+  return b && b.sc >= 4 ? b : { k: '' };
+}
+const SB_TIPP = {
+  dauer: (b, h) => ['Zu wenig Schlaf', 'Ø ' + slHM(b.v) + ' Std, dein Bedarf ist ' + slHM(h.bed) + ' Std.' + (h.bett != null ? ' Heute um ' + slUhr(h.bett) + ' ins Bett.' : '')],
+  eff: b => ['Lange wach im Bett', 'Effizienz Ø ' + Math.round(b.v) + ' %. Erst ins Bett, wenn du müde bist, und morgens gleich aufstehen.'],
+  tief: b => ['Wenig Tiefschlaf', 'Ø ' + Math.round(b.v) + ' % deines Schlafs, üblich 13–23 %. Kein Alkohol und kein schweres Essen 3 Std vor dem Schlaf, Zimmer kühl.'],
+  rem: b => ['Wenig REM', 'Ø ' + Math.round(b.v) + ' % deines Schlafs, üblich 20–25 %. REM kommt gegen Morgen: Länger schlafen hilft am meisten, Alkohol drückt ihn.'],
+  rhy: b => ['Unregelmäßige Zeiten', 'Ø ±' + Math.round(b.v) + ' min neben deinem Rhythmus. Jeden Tag zur selben Zeit aufstehen, auch am Wochenende.'],
+  hfa: b => ['Puls sinkt nachts kaum', 'Nur Ø ' + Math.round(b.v) + ' % unter deinem Tagespuls, gut ab 10 %. Spätes Training, Essen und Alkohol halten ihn oben.'],
+  wach: b => ['Oft wach', 'Ø ' + Math.round(b.v) + ' min je Nacht. Zimmer dunkel, ruhig und kühl; 2 Std vor dem Schlaf wenig trinken.'],
+  '': () => ['Kein großer Hebel', 'Dein Schlaf passt, nichts Großes anzugehen.'] };
+/* Satz zur Baustelle: [Titel, Satz]; die Schlafenszeit nur zur letzten Nacht (sie gilt für heute Abend) */
+function sbTipp(tag) {
+  const b = sbBaustelle(tag); if (!b) return null;
+  const h = sbHeute(tag); if (tag !== nNaechte().slice(-1)[0]) h.bett = null;
+  const [t, s] = SB_TIPP[b.k](b, h); return { k: b.k, sc: b.sc, t, s };
+}
+function sbAbfall(tag) { const x = T.kp[tag], t = T.kp[keyOf(addDays(parseKey(tag), -1))]; return x && t && typeof t.ht === 'number' && typeof x.nh === 'number' ? Math.round((t.ht - x.nh) / t.ht * 1000) / 10 : null; }
 /* ---------- Gesundheit: Erholung ---------- */
 /* Erholung (v243, sein Wort 9.12.: „auf Heute“, aber „erst wenn ausgereift, mit Whoop verglichen“; Aussehen: seine Wahl B aus drei Varianten, Ring mit vier Teilen).
    Rechnung bis v300 nach dem, was Whoop über Recovery sagt (Formel und Gewichte veröffentlicht Whoop nicht): HRV als Hauptteil, dazu Ruhepuls, Atemfrequenz und Schlaf, je als
