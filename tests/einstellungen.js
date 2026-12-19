@@ -181,7 +181,7 @@ lauf(async () => {
   P.ok('Tipp daneben schließt das Menü', (await grafik()).split(' | ')[1] === 'zu', await grafik());
   await q4.click('#v-training .subtabs [data-v="cardio"]'); await q4.waitForTimeout(60);
   P.ok('Cardio im Jahr: „Kilometer pro Monat“', (await grafik()).startsWith('Kilometer pro Monat | zu'), await grafik());
-  await q4.click('#v-training .pull-k'); await q4.click('#v-training .pull-m [data-v="pace"]'); await q4.waitForTimeout(60);
+  await q4.click('#v-training .card .pull-k'); await q4.click('#v-training .card .pull-m [data-v="pace"]');   // seit 18.12. steht oben das Menü der Art await q4.waitForTimeout(60);
   P.ok('Pace als Kurve über Oktober und November, gemerkt (E.cStat)', (await grafik()) === 'Pace je Monat | zu | Pace je Monat' && (await gespeichert(q4)).E.cStat === 'pace' && !!(await q4.$('#v-training .card.chart .g-trend')), await grafik());
   /* 13. v153: Ziele je Monat, nur da, wenn eingestellt. Cardio: im November ein Lauf mit 6 km, Ziel 20 km → Linie 30 % (6 / 20), „noch 14 km“ (20 − 6);
      im Oktober 5 km → 25 % (5 / 20, Monat vorbei, also der Anteil). Ziel 5 km → „erreicht“. Arbeit: eine Schicht 10:00–14:00 ohne Pause zu 25 € = 4 × 25 = 100 €; Ziel 600 € → „noch 500 €“ (16,7 %). */
