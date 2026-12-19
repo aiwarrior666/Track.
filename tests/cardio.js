@@ -244,6 +244,20 @@ lauf(async () => {
     P.ok('keine Fehler (Strecke)', !h.fehler.length, h.fehler.join());
     await h.browser.close();
   }
+  /* ---- Durchgang 20.12.: Das Menü „Nächster Lauf“ (rechts im Kopf) klappte nach rechts auf und ragte bei 390 px um 155 px über den Bildschirmrand („Zone…“, „Lange…“).
+     Es klappt jetzt nach links auf wie das Menü im Kopf einer Karte (v287). Gegenfall: Das Menü der Art links bleibt, wie es war (klappt nach rechts, linke Kante am Knopf). */
+  for (const breite of [390, 320]) {
+    const h = await oeffnen({ uhr: new Date('2026-12-05T18:00:00'), breite, daten: { S: { routines: [], running: null }, LY: {}, T: { runs: { a: { d: '2026-12-01', m: 5000, s: 1800, hr: 140, a: 'z2' } } } } }), hp = h.page;
+    await bereich(hp, 'training'); await hp.click('#v-training .subtabs [data-v="cardio"]'); await hp.waitForTimeout(100);
+    const im = sel => hp.$$eval(sel + ' .pull-m button', l => l.map(b => b.getBoundingClientRect()).every(r => r.left >= 0 && r.right <= innerWidth));
+    await hp.click('#v-training .c-next .pull-k'); await hp.waitForTimeout(80);
+    P.ok(breite + ' px: Menü „Nächster Lauf“ ganz im Bild (alle sechs Einträge)', (await hp.$$('#v-training .c-next .pull-m button')).length === 6 && await im('#v-training .c-next'));
+    await hp.click('#v-training .c-next .pull-k'); await hp.waitForTimeout(80);
+    await hp.click('#v-training .c-art-w .pull-k'); await hp.waitForTimeout(80);
+    P.ok(breite + ' px, Gegenfall: Menü der Art im Bild, linke Kante 6 px vor dem Knopf wie bisher', await im('#v-training .c-art-w') && await hp.evaluate(() => Math.round(document.querySelector('#v-training .c-art-w .pull-m').getBoundingClientRect().left - document.querySelector('#v-training .c-art-w .pull').getBoundingClientRect().left)) === -6);
+    P.ok('keine Fehler (Menüs)', !h.fehler.length, h.fehler.join());
+    await h.browser.close();
+  }
   /* ---- Cardio neu, Scheibe 3 (18.12.): „Nächster Lauf“. Vorher Langer Lauf gewählt (gespeichert), der Lauf von der Uhr bekommt die Art, die Wahl ist danach wieder offen.
      Gegenfall: Ein Lauf von vor drei Tagen, der jetzt erst ankommt, bekommt sie nicht (er war nicht gemeint) */
   {
