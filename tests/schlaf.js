@@ -78,6 +78,8 @@ lauf(async () => {
     const sz = (await gespeichert(page)).T.kp[TK];
     gleich('Tag gespeichert: Ø 37, wach 37, im Schlaf keiner, höchster 65, niedrigster 9; Minuten gering 60, mittel 60, hoch 0', [sz.sz, sz.sm], [[37, 37, null, 65, 9], [60, 60, 0]]);
     await bereich(page, 'heute');
+    /* sein Wort 19.12. abends: Vitalwerte einzeln verschiebbar, eigene Schlüssel (Prüfer 19.12.: vorher alle „gw-undefined“) */
+    gleich('Vitalwerte: je Kachel ein eigener Block', await page.$$eval('#v-heute .vw .gwk', l => l.map(b => b.dataset.blk)), ['vw-nq', 'vw-nv', 'vw-sl']);
     gleich('Heute: Karte Stress mit 65 mittel, höchster 65, niedrigster 9, Ø 37', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['65', 'mittel', ['65', '9', '37']]);
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
     gleich('Blatt Stress: Bogen mit 65, Zeit je Stufe 0 % hoch, 50 % mittel, 50 % gering', [await text(page, '#an-title'), await text(page, '#an-body .st-bogen b'), await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent))], ['Stress', '65', ['0%', '50%', '50%']]);

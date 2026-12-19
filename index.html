@@ -877,13 +877,15 @@ body.bearb .view .blk{-webkit-user-select:none;user-select:none;position:relativ
 body.bearb .blk.wrap{display:block}
 body.bearb .view .blk *{pointer-events:none}
 body.bearb .view .blk .blk,body.bearb .view .blk .bb-x{pointer-events:auto}
-@keyframes wackel{0%{rotate:-.35deg}50%{rotate:.35deg}100%{rotate:-.35deg}}
-@media (prefers-reduced-motion:no-preference){body.bearb .view .blk:not(.zieht):not(.nw){animation:wackel .32s ease-in-out infinite}body.bearb .view .blk:nth-child(2n){animation-delay:-.16s}}
-.blk.zieht{z-index:6;opacity:.92}
+@keyframes wackel{0%{rotate:-.35deg}50%{rotate:.35deg}100%{rotate:-.35deg}} @keyframes wackel-k{0%{rotate:-1deg}50%{rotate:1deg}100%{rotate:-1deg}}
+@media (prefers-reduced-motion:no-preference){body.bearb .view .blk:not(.zieht):not(.nw){animation:wackel .32s ease-in-out infinite}body.bearb .view .blk:nth-child(2n){animation-delay:-.16s} body.bearb .view .gwk.blk:not(.zieht){animation-name:wackel-k;animation-duration:.26s}}   /* Kacheln wackeln wie Symbole etwas stärker */
+.blk.zieht{z-index:6;opacity:.92;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
 /* seine Wahl B (10.12.): rotes „–“ oben rechts, jeder Block gestrichelt umrandet */
-body.bearb .view .blk:not(.nw){outline:1.5px dashed var(--mid);outline-offset:2px;border-radius:var(--r-teil)}
-.bb-x{position:absolute;top:-9px;right:-4px;z-index:4;width:22px;height:22px;border-radius:50%;background:var(--danger);box-shadow:var(--rand-s);display:grid;place-items:center;cursor:pointer}
-.a-graph > .bb-x{right:12px}
+/* wie der Home-Bildschirm von iOS (sein Video 19.12. abends): grauer Kreis mit „–“ oben links, keine gestrichelten Rahmen */
+.bb-x{position:absolute;top:-8px;left:-6px;z-index:4;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--ink) 55%,var(--bg));display:grid;place-items:center;cursor:pointer}
+.a-graph > .bb-x{left:24px}   /* randloser Graph: das „–“ samt Tippfläche (44) bleibt im Bild */
+.blk.wrap > .bb-x,body.bearb .view .ovs.blk > .bb-x{left:auto;right:0;top:-2px}   /* ganzer Abschnitt mit Überschrift: „–“ rechts an der Überschrift, damit es nicht auf dem „–“ der ersten Kachel liegt */
+body.bearb .view .gw-raster{padding-top:12px}   /* Platz für das „–“ der Kacheln unter der Überschrift */
 .bb-x::after{content:"";position:absolute;inset:-11px}
 .bb-x::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--bg)}
 body.bearb .nw{padding-left:34px}
@@ -12130,8 +12132,8 @@ function layAn(v) {
     blkBilden(box); blkOrdnen(box, L.o);
     box.querySelectorAll('.nws').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('nw')) { c.classList.add('blk'); c.dataset.blk = 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v); } }); blkOrdnen(n, L.o); });   // v298: Die Kachel Ruhepuls zeigt jetzt nq, behält aber ihren Schlüssel nw-nh: Seine Reihenfolge und Ausgeblendetes (E.lay) gelten weiter
     /* Auftrag 19.12.: Kacheln der Werte (Schlaf, Erholung) je ein Block; Erholung behält die Schlüssel der früheren Liste (nw-…), damit seine Anordnung bleibt */
-    /* die Vitalwerte auf Heute sind ein Block als Ganzes (Prüfer 19.12.) */
-    box.querySelectorAll('.gw-raster:not(.vw .gw-raster)').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('gwk')) { c.classList.add('blk'); c.dataset.blk = c.dataset.g === 'kurve' ? 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v) : c.dataset.g === 'zuschlaf' ? 'nw-score' : 'gw-' + c.dataset.v; } }); blkOrdnen(n, L.o); });
+    /* auch die Vitalwerte auf Heute je Kachel (sein Wort 19.12. abends: Reihenfolge selbst bearbeiten), Schlüssel aus data-v */
+    box.querySelectorAll('.gw-raster').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('gwk')) { c.classList.add('blk'); c.dataset.blk = c.dataset.g === 'kurve' ? 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v) : c.dataset.g === 'zuschlaf' ? 'nw-score' : (c.closest('.vw') ? 'vw-' : 'gw-') + c.dataset.v; } }); blkOrdnen(n, L.o); });
     box.querySelectorAll('.ovs > .ov, .ovs > .hk').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + ({ work: 'arbeit', uni: 'uni' }[c.dataset.teil] || c.dataset.v); });
     box.querySelectorAll('.blk').forEach(b => { if (!b.parentElement.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
     if (v === 'heute') heuteFuellen();
@@ -13398,9 +13400,9 @@ function vwHTML(tag) {
   const l = ['nr', 'nq', 'nv', 'no', 'nt'].map(k => nGwk(NW.find(q => q.k === k), tag)).filter(Boolean);
   const sm = slMin(x), sb = hBand(nNaechte().filter(d => d <= tag).slice(-31).map(d => [d, slMin(T.kp[d])]), tag, 20);
   const st = !sb ? '' : sm < sb[0] ? 'weniger als sonst' : sm > sb[1] ? 'mehr als sonst' : 'wie sonst', c = st === 'weniger als sonst' ? 'aus' : st === 'mehr als sonst' ? 'gut' : '';
-  l.push('<span class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-uni)"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</span>');
+  l.push('<span class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-uni)" data-v="sl"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</span>');
   if (l.length < 3) return '';
-  const h = l.join('').replace(/<button type="button"/g, '<span').replace(/<\/button>/g, '</span>').replace(/ data-g="kurve" data-v="[a-z]+"/g, '');
+  const h = l.join('').replace(/<button type="button"/g, '<span').replace(/<\/button>/g, '</span>').replace(/ data-g="kurve"/g, '');   // data-v bleibt: Schlüssel zum Verschieben
   return secHTML('Vitalwerte') + '<button type="button" class="vw" data-h="erh" data-v="erholung" aria-label="Vitalwerte, Erholung öffnen"><span class="gw-raster">' + h + '</span></button>';
 }
 /* Blatt Stress (wie Bevels Seite, eigener Stil): Bogen, letzte HRV und letzter Puls, ein Satz, der Tag als Linie mit der Nacht, Zeit je Stufe, Trends */
