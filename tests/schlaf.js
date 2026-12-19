@@ -81,6 +81,14 @@ lauf(async () => {
     gleich('Heute: Karte Stress mit 65 mittel, höchster 65, niedrigster 9, Ø 37', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['65', 'mittel', ['65', '9', '37']]);
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
     gleich('Blatt Stress: Bogen mit 65, Zeit je Stufe 0 % hoch, 50 % mittel, 50 % gering', [await text(page, '#an-title'), await text(page, '#an-body .st-bogen b'), await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent))], ['Stress', '65', ['0%', '50%', '50%']]);
+    /* Prüfer 19.12.: Ein Kommentar verschluckte die halbe Zeile (letzter Puls, Satz fehlten, alles stand in einem Raster); die Karte auf der Seite Belastung tat nichts */
+    gleich('Blatt Stress: letzter Puls, Satz, Linie des Tages und Zeit je Stufe untereinander (nicht im Raster der Kacheln)', await page.evaluate(() => { const f = document.querySelector('#an-body .figs');
+      return [!!f && /Letzter Puls · 10:55/.test(f.textContent), !!document.querySelector('#an-body > .st-satz'), !!document.querySelector('#an-body > .st-tag'), !!document.querySelector('#an-body > .st-zeit')]; }), [true, true, true, true]);
+    await page.evaluate(() => document.querySelector('#ansheet').close()); await page.waitForTimeout(100);
+    await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="belastung"]'); await page.waitForTimeout(150);
+    await page.click('#v-gewicht .st-card'); await page.waitForTimeout(300);
+    gleich('Seite Belastung: Tipp auf die Karte Stress öffnet das Blatt', [await page.evaluate(() => document.querySelector('#ansheet').open), await text(page, '#an-title')], [true, 'Stress']);
+    await page.evaluate(() => document.querySelector('#ansheet').close());
     await page.reload(); await page.waitForTimeout(300);
     gleich('nach dem Neuladen: der Tag bleibt gespeichert', (await gespeichert(page)).T.kp[TK].sz, [37, 37, null, 65, 9]);
     gleich('keine Fehler', fehler, []);

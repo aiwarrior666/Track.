@@ -420,34 +420,37 @@ final class Gesundheit {
             }
             lager.execute(abfrage)
         }
-        /* Ab 4.2 (Auftrag 19.12.: Belastung und Herzfrequenzabfall wie Bevel): je Tag der letzten 60 Tage aus allen Pulsmessungen
-           ht Tagespuls = Median der Viertelstunden-Schnitte zwischen 9 und 21 Uhr (ab 8 Viertelstunden). Der Median der Viertel statt des Schnitts aller Messungen: Im Training misst
-              die Uhr alle paar Sekunden, sonst alle paar Minuten; ein Schnitt aller Messungen hinge fast nur am Training.
-           hh Minuten je Pulsstufe (5er-Stufen ab 40, Stelle i = 40 + 5 i bis 39 = 235+): je Messung die Zeit bis zur nächsten, höchstens 10 Minuten. Daraus rechnet die Web-App die
-              Belastung (TRIMP nach Banister) mit Ruhe- und Maximalpuls, ohne neue Installation änderbar. Nur 60 Tage: Ein Jahr Pulsmessungen wäre zu viel Speicher. */
+        /* Ab 4.2 (Auftrag 19.12.: Belastung und Herzfrequenzabfall wie Bevel): je Tag der letzten 60 Tage aus dem Puls, als Schnitt je Minute (HKStatisticsCollectionQuery):
+           Die Series 12 misst alle 5 Sekunden, 60 Tage einzeln wären bis zu einer Million Messungen (Prüfer 19.12.); je Minute sind es höchstens 86 400 Werte.
+           ht Tagespuls = Median der Viertelstunden-Schnitte zwischen 9 und 21 Uhr (ab 8 Viertelstunden): Training (dichte, hohe Werte) verschiebt den Median kaum.
+           hh Minuten je Pulsstufe (5er-Stufen ab 40, Stelle i = 40 + 5 i bis 39 = 235+): jede Minute mit Messung zählt eine Minute. Daraus rechnet die Web-App die Belastung
+              (TRIMP nach Banister) mit Ruhe- und Maximalpuls, ohne neue Installation änderbar. */
         let pulsAb = max(erster, kal.date(byAdding: .day, value: -59, to: kal.startOfDay(for: Date())) ?? erster)
         final class Puls { var hh: [String: [Double]] = [:] }
         let pu = Puls()
         gruppe.enter()
-        lager.execute(HKSampleQuery(sampleType: puls, predicate: HKQuery.predicateForSamples(withStart: pulsAb, end: nil, options: []), limit: HKObjectQueryNoLimit,
-                                    sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in
-            let m = (proben ?? []).compactMap { $0 as? HKQuantitySample }.map { ($0.startDate, $0.quantity.doubleValue(for: self.proMinute)) }.filter { $0.1.isFinite && $0.1 >= 25 && $0.1 <= 240 }
-            var viertel: [String: [Int: (Double, Int)]] = [:], hh: [String: [Double]] = [:]
-            for (i, p) in m.enumerated() {
-                let tag = Ablage.tag(p.0), h = kal.component(.hour, from: p.0)
-                let dt = i + 1 < m.count ? min(600, m[i + 1].0.timeIntervalSince(p.0)) : 60
-                let st = min(39, max(0, Int((p.1 - 40) / 5)))
-                var l = hh[tag] ?? Array(repeating: 0, count: 40); l[st] += max(0, dt) / 60; hh[tag] = l
-                if h >= 9 && h < 21 { let q = h * 4 + kal.component(.minute, from: p.0) / 15, a = viertel[tag, default: [:]][q] ?? (0, 0); viertel[tag, default: [:]][q] = (a.0 + p.1, a.1 + 1) }
+        let minuten = HKStatisticsCollectionQuery(quantityType: puls, quantitySamplePredicate: HKQuery.predicateForSamples(withStart: pulsAb, end: nil, options: []),
+                                                  options: .discreteAverage, anchorDate: pulsAb, intervalComponents: DateComponents(minute: 1))
+        minuten.initialResultsHandler = { _, ergebnis, _ in
+            var viertel: [String: [Int: (Double, Int)]] = [:], hh: [String: [Double]] = [:], tagBeginn = Date.distantPast, tagEnde = Date.distantPast, tag = ""
+            ergebnis?.enumerateStatistics(from: pulsAb, to: Date()) { st, _ in
+                guard let v = st.averageQuantity()?.doubleValue(for: self.proMinute), v.isFinite, v >= 25, v <= 240 else { return }
+                let t = st.startDate
+                if t >= tagEnde || t < tagBeginn { tagBeginn = kal.startOfDay(for: t); tagEnde = kal.date(byAdding: .day, value: 1, to: tagBeginn) ?? t.addingTimeInterval(86400); tag = Ablage.tag(t) }   // Tag nur beim Wechsel neu
+                let sek = Int(t.timeIntervalSince(tagBeginn)), h = sek / 3600
+                let stufe = min(39, max(0, Int((v - 40) / 5)))
+                var l = hh[tag] ?? Array(repeating: 0, count: 40); l[stufe] += 1; hh[tag] = l
+                if h >= 9 && h < 21 { let q = sek / 900, a = viertel[tag, default: [:]][q] ?? (0, 0); viertel[tag, default: [:]][q] = (a.0 + v, a.1 + 1) }
             }
             for (tag, v) in viertel {
                 let w = v.values.map { $0.0 / Double($0.1) }.sorted(); guard w.count >= 8 else { continue }
                 let med = w.count % 2 == 1 ? w[w.count / 2] : (w[w.count / 2 - 1] + w[w.count / 2]) / 2
                 setze(tag, "ht", (med * 10).rounded() / 10)
             }
-            sperre.lock(); for (tag, l) in hh { var z = l; while let x = z.last, x < 0.05 { z.removeLast() }; pu.hh[tag] = z.map { ($0 * 10).rounded() / 10 } }; sperre.unlock()
+            sperre.lock(); for (tag, l) in hh { var z = l; while let x = z.last, x < 0.5 { z.removeLast() }; pu.hh[tag] = z }; sperre.unlock()
             gruppe.leave()
-        })
+        }
+        lager.execute(minuten)
         gruppe.notify(queue: .main) {
             if s.abgelehnt { return fertig(nil) }
             let erste = Ablage.tag(erster), naechte = s.naechte.filter { $0.key >= erste }

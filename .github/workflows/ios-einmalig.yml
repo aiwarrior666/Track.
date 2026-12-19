@@ -1,6 +1,6 @@
 # EINMALIG (sein Wort 19.12.2026: „bau über github einmalig“): Ausnahme von der Regel „Apps baut nur der Mac“ (18.12.).
 # Baut die iPhone-App 4.2 unsigniert auf einem Mac von GitHub (kostenlos, das Repository ist öffentlich) und legt Track.ipa unter „Releases“ ab.
-# Nach dem Bau wird diese Datei wieder gelöscht; künftige Bauten wieder am Mac (ios/bau.sh).
+# Nach dem Bau wird diese Datei wieder gelöscht; künftige Bauten wieder am Mac (ios/bau.sh). Zweiter Lauf: mit den Funden des Prüfers (Puls je Minute statt jeder Messung).
 name: iPhone-App einmalig bauen
 on:
   workflow_dispatch:

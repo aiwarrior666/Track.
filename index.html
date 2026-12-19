@@ -12124,7 +12124,8 @@ function layAn(v) {
     blkBilden(box); blkOrdnen(box, L.o);
     box.querySelectorAll('.nws').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('nw')) { c.classList.add('blk'); c.dataset.blk = 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v); } }); blkOrdnen(n, L.o); });   // v298: Die Kachel Ruhepuls zeigt jetzt nq, behält aber ihren Schlüssel nw-nh: Seine Reihenfolge und Ausgeblendetes (E.lay) gelten weiter
     /* Auftrag 19.12.: Kacheln der Werte (Schlaf, Erholung) je ein Block; Erholung behält die Schlüssel der früheren Liste (nw-…), damit seine Anordnung bleibt */
-    box.querySelectorAll('.gw-raster').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('gwk')) { c.classList.add('blk'); c.dataset.blk = c.dataset.g === 'kurve' ? 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v) : c.dataset.g === 'zuschlaf' ? 'nw-score' : 'gw-' + c.dataset.v; } }); blkOrdnen(n, L.o); });
+    /* die Vitalwerte auf Heute sind ein Block als Ganzes (Prüfer 19.12.) */
+    box.querySelectorAll('.gw-raster:not(.vw .gw-raster)').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('gwk')) { c.classList.add('blk'); c.dataset.blk = c.dataset.g === 'kurve' ? 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v) : c.dataset.g === 'zuschlaf' ? 'nw-score' : 'gw-' + c.dataset.v; } }); blkOrdnen(n, L.o); });
     box.querySelectorAll('.ovs > .ov, .ovs > .hk').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + ({ work: 'arbeit', uni: 'uni' }[c.dataset.teil] || c.dataset.v); });
     box.querySelectorAll('.blk').forEach(b => { if (!b.parentElement.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
     if (v === 'heute') heuteFuellen();
@@ -12741,6 +12742,7 @@ $('#v-gewicht').addEventListener('click', e => {
   const b = e.target.closest('[data-g]'); if (!b) return;
   const a = b.dataset.g, l = nNaechte(), i = l.indexOf(nTag);
   if (a === 'sub') { if (gSub !== b.dataset.v) { gSub = b.dataset.v; haptik('wahl'); renderWeight(); } }
+  else if (a === 'stress') { haptik('wahl'); sEb = '1'; anMalen(); stHolen(true); }   // Karte Stress auf der Seite Belastung (Prüfer 19.12.: der Tipp tat dort nichts)
   else if (a === 'zuschlaf') { haptik('wahl'); gSub = 'nacht'; renderWeight(); $('#scroll').scrollTop = 0; }   // Kachel Schlafscore auf der Seite Erholung
   else if (a === 'prev' && i > 0) { nTag = l[i - 1]; renderWeight(); }
   else if (a === 'next' && i >= 0 && i < l.length - 1) { nTag = l[i + 1]; renderWeight(); }
@@ -13234,10 +13236,13 @@ function erKarte(tag) {
    Ziel: Schnitt der Belastung der 28 Tage davor × Faktor aus der Erholung von heute (sehr gut 1,2 · gut 1,05 · mäßig 0,85 · wenig 0,6), zwischen 20 und 90 %.
    Verhältnis: Schnitt TRIMP der letzten 7 Tage ÷ Schnitt der 28 Tage (akut zu chronisch, Gabbett 2016): 0,8–1,3 gut, darüber steigt das Risiko, unter 0,8 baut die Form ab. */
 const BL_K = 110, BL_LIVE = {};   // BL_LIVE[tag] = hh aus der Live-Abfrage (nur im Speicher, bis die iPhone-App den Tag liefert)
-const blHH = tag => { const x = T.kp[tag]; return x && Array.isArray(x.hh) && x.hh.length ? x.hh : BL_LIVE[tag] || null; };
+/* Pulsstufen eines Tages: gespeichert (iPhone-App ab 4.2) oder live; heute der Stand mit mehr Minuten, sonst bliebe die Belastung beim letzten Abgleich stehen (Prüfer 19.12.) */
+const blSum = h => h ? h.reduce((a, v) => a + (v || 0), 0) : -1;
+const blHH = tag => { const x = T.kp[tag], h = x && Array.isArray(x.hh) && x.hh.length ? x.hh : null, l = BL_LIVE[tag] || null; return blSum(l) > blSum(h) ? l : h; };
 function blMax(tag) {
   const j = alJahre(tag); let m = j != null ? 208 - 0.7 * j : 190;
-  for (let i = 0; i < 90; i++) { const h = blHH(keyOf(addDays(parseKey(tag), -i))); if (h) for (let s = h.length - 1; s >= 0; s--) if (h[s] >= 1) { m = Math.max(m, 40 + 5 * s + 5); break; } }
+  /* gemessener Höchstwert nur, wo die Stufe 2 Minuten hat und die darunter auch belegt ist: eine einzelne Fehlmessung vor einer Lücke zählt bis 10 Minuten (Prüfer 19.12.) */
+  for (let i = 0; i < 90; i++) { const h = blHH(keyOf(addDays(parseKey(tag), -i))); if (h) for (let s = h.length - 1; s >= 1; s--) if (h[s] >= 2 && h[s - 1] >= 1) { m = Math.max(m, 40 + 5 * s + 5); break; } }
   return m;
 }
 function blRuhe(tag) {
@@ -13297,8 +13302,9 @@ function stAntwort(o) {
   ST.teil[o.tag] = { hr: l(o.hr), hv: l(o.hv), st: l(o.st) };
   if (Object.keys(ST.teil).length < ST.soll) return;
   ST.holt = 0; const t = Object.values(ST.teil), z = k => [].concat(...t.map(x => x[k])).sort((a, b) => a[0] - b[0]);
-  const hr = z('hr'); if (!hr.length) return;
-  ST.zeit = Date.now(); ST.dat = { hr, hv: z('hv'), st: z('st'), tag: todayKey() };
+  /* leer (Health aus, iPhone gesperrt): „noch keine Messung“, nächster Versuch in 5 Minuten (Prüfer 19.12.) */
+  const hr = z('hr'); ST.zeit = Date.now(); if (!hr.length) { if (!ST.dat) { if (!$('#v-heute').hidden && hMode === 'day') renderHome(); if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight(); } return; }
+  ST.dat = { hr, hv: z('hv'), st: z('st'), tag: todayKey() };
   /* Belastung von heute live: Zeit je Pulsstufe wie in der iPhone-App (Zeit bis zur nächsten Messung, höchstens 10 min), nur wach */
   const auf = (T.kp[ST.dat.tag] || {}).nb || 0, hh = [];
   hr.forEach((q, i) => { if (q[0] < auf) return; const dt = i + 1 < hr.length ? Math.min(600, (hr[i + 1][0] - q[0]) / 1000) : 60, s = clamp(Math.floor((q[1] - 40) / 5), 0, 39); hh[s] = (hh[s] || 0) + dt / 60; });
@@ -13312,7 +13318,7 @@ setInterval(() => { if (!document.hidden && ((gSub === 'belastung' && !$('#v-gew
 /* → [{ t Beginn ms, v 0–100, n im Schlaf }] je Viertelstunde */
 function stViertel() {
   const d = ST.dat; if (!d || d.tag !== todayKey()) return [];
-  const x = T.kp[d.tag] || {}, ruhe = typeof x.nq === 'number' ? x.nq : blRuhe(d.tag), mx = blMax(d.tag), hv0 = x.nz || x.nv || null, o = {};
+  const x = T.kp[d.tag] || {}, ruhe = typeof x.nq === 'number' ? x.nq : blRuhe(d.tag), mx = blMax(d.tag), hv0 = x.nv || null, o = {};   // hv der Antwort ist SDNN: mit der SDNN der Nacht vergleichen (Prüfer 19.12.)
   const schlaf = t => x.na && t >= x.na && t < x.nb;
   d.hr.forEach(q => { const r = (q[1] - ruhe) / (mx - ruhe), n = schlaf(q[0]); if (!n && r > 0.45) return;
     const k = Math.floor(q[0] / 9e5) * 9e5; (o[k] = o[k] || { v: [], n }).v.push(clamp((r - 0.03) / 0.45, 0, 1) * 100); });
@@ -13334,7 +13340,10 @@ function stMerken() {
   const s = stTag(stViertel()); if (!s) return;
   const tag = ST.dat.tag, sz = [s.av, s.wach, s.schlaf, s.hi, s.lo], alt = T.kp[tag] || {};
   if (JSON.stringify(alt.sz) === JSON.stringify(sz) && JSON.stringify(alt.sm) === JSON.stringify(s.m)) return;
+  /* wie nqAntwort (v299): ein stehendes „Rückgängig“ bleibt gültig, der gemerkte Stand davor und danach bekommt den Stress des Tages auch (Prüfer 19.12.) */
+  let passt = false; try { passt = !!undo && localStorage.getItem(LS) === undo.after; } catch (e) {}
   leise = true; try { tdoc.patch({ kp: { [tag]: { sz, sm: s.m } } }); } finally { leise = false; }
+  if (undo) { try { if (passt) { const o = JSON.parse(undo.before), y = o.T && o.T.kp && o.T.kp[tag]; if (y) { y.sz = sz; y.sm = s.m; undo.before = JSON.stringify(o); } } undo.after = localStorage.getItem(LS); } catch (e) {} }
 }
 /* Bogen wie oben auf Heute (das Zeichen von Track.: endet im Lichtpunkt), hier von grün über gelb nach rot, Stufen als feine Striche */
 function stBogen(v, gr) {
@@ -13364,10 +13373,10 @@ function stKarteHTML() {
   const q = stViertel(), s = stTag(q);
   if (!s) return HUELLE && nNaechte().length ? secHTML('Stress') + '<div class="card st-card"><p class="note">' + (ST.zeit ? 'Heute noch keine Messung.' : 'Stress wird geladen …') + '</p></div>' : '';   // ohne Uhr-Daten (leerer Start) nichts
   const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
-  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / 864e5 * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(q.map(x => [X(x.t + 45e4), Y(x.v)]));
-  return secHTML('Stress') + '<button type="button" class="card st-card st-kB" data-h="stress" aria-label="Stress ' + j.v + ', ' + ST_WORT[w] + ', Blatt öffnen">' +
+  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / 864e5 * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(q.map(x => [X(x.t + 45e4), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
+  return secHTML('Stress') + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="Stress ' + j.v + ', ' + ST_WORT[w] + ', Blatt öffnen">' +
     '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">zuletzt ' + nUhr(Math.min(Date.now(), j.t + 9e5)) + '</span></span>' +
-    '<svg class="st-mini" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="st-mi" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs><path class="st-l" style="stroke:url(#st-mi)" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg>' +
+    '<svg class="st-mini" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs><path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg>' +
     '<span class="st-zr">' + zahl(s.hi, 'Höchster') + zahl(s.lo, 'Niedrigster') + zahl(s.av, 'Ø') + '</span></button>';
 }
 /* Vitalwerte auf Heute (sein Wort 19.12. zu Bevels „Gesundheitsmonitor“: „anders betiteln, mit den gleichen Daten oder sinnvollen“, dann „wie Werte der Nacht darstellen,
@@ -13383,12 +13392,13 @@ function vwHTML(tag) {
   return secHTML('Vitalwerte') + '<button type="button" class="vw" data-h="erh" data-v="erholung" aria-label="Vitalwerte, Erholung öffnen"><span class="gw-raster">' + h + '</span></button>';
 }
 /* Blatt Stress (wie Bevels Seite, eigener Stil): Bogen, letzte HRV und letzter Puls, ein Satz, der Tag als Linie mit der Nacht, Zeit je Stufe, Trends */
+/* Blatt Stress: seine Wahl A aus Tafel 8 (großer Bogen) */
 function stBlattHTML() {
   const q = stViertel(), s = stTag(q), d = ST.dat; if (!s) return '<p class="note">' + (HUELLE ? 'Stress wird geladen …' : 'Stress kommt aus der iPhone-App.') + '</p>';
   const tag = d.tag, x = T.kp[tag] || {}, lh = d.hr[d.hr.length - 1], lv = d.hv[d.hv.length - 1];
   const alle = []; for (let i = 30; i >= 0; i--) { const k = keyOf(addDays(parseKey(tag), -i)), y = (T.kp[k] || {}).sz; if (y && y[0] != null) alle.push([k, y[0]]); }
   const b = hBand(alle, tag, 6), satz = !b ? 'Dein üblicher Bereich steht nach 7 Tagen mit Messungen.' : s.av > b[1] ? 'Dein Stress liegt heute über deinem üblichen Bereich. Ein paar ruhige Minuten, ein Spaziergang oder langsames Atmen holen ihn herunter.' : s.av < b[0] ? 'Ein ruhiger Tag: Dein Stress liegt unter deinem üblichen Bereich.' : 'Ein typischer Tag: Dein Stress liegt in deinem üblichen Bereich. Im Moment musst du nichts tun.';
-  let h = '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div><div class="figs">'   // seine Wahl A aus Tafel 8: großer Bogen + (lv ? fig(kg(lv[1], 0), 'ms', 'Letzte HRV · ' + nUhr(lv[0])) : '') + fig(kg(lh[1], 0), '/min', 'Letzter Puls · ' + nUhr(lh[0])) + '</div><p class="note st-satz">' + satz + '</p>';
+  let h = '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div><div class="figs">' + (lv ? fig(kg(lv[1], 0), 'ms', 'Letzte HRV · ' + nUhr(lv[0])) : '') + fig(kg(lh[1], 0), '/min', 'Letzter Puls · ' + nUhr(lh[0])) + '</div><p class="note st-satz">' + satz + '</p>';
   /* der Tag: 0 bis 24 Uhr, der Schlaf grau hinterlegt, Linien an den Stufen */
   const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 360, H = 120, L = 0, X = t => L + (t - m0) / 864e5 * (W - L), Y = v => H - 4 - v / 100 * (H - 8);
   let g = '<defs><linearGradient id="st-li" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".4" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient>' +
