@@ -175,6 +175,8 @@ struct WebView: UIViewRepresentable {
         Termine.shared.melden = { [weak halter] in halter?.termineSenden() }
         // Server (ab 3.5): Ergebnis des Hochladens an die Web-App (Einstellungen → Heute → Server)
         Hochladen.shared.melden = { [weak halter] in halter?.hochgeladen() }
+        // Stressmonitor live (ab 4.3): Health hat neue Messungen von Puls, HRV oder Schritten, die Web-App lädt das Neue nach
+        Gesundheit.shared.neuePulsdaten = { [weak halter] in halter?.pulsMelden() }
         return view
     }
 
@@ -284,7 +286,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         var info: [String: Any] = ["app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "", "health": Gesundheit.shared.zustand,
                                    "live": true, "altstore": Profil.ueberAltStore, "hintergrund": Gesundheit.shared.hintergrund, "details": Gesundheit.shared.details, "route": Gesundheit.shared.route,
                                    "sicherung": Sicherung.shared.auskunft, "uhr": Laufbuch.auskunft, "gym": Gymbuch.auskunft,
-                                   "kalender": Termine.shared.zustand, "server": Hochladen.shared.auskunft]
+                                   "kalender": Termine.shared.zustand, "server": Hochladen.shared.auskunft, "puls": true]   // puls ab 4.3: die App meldet neue Messungen (TrackHuelle.puls)
         if let ablauf = Profil.ablauf { info["ablauf"] = ablauf.timeIntervalSince1970 * 1000 }
         rufe("info", info)
     }
@@ -362,6 +364,13 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         zeigen()
         auskunft(); eingangHolen(); healthHolen(); termineSenden(); lernplanHolen()
         Sicherung.shared.nachholen()
+        rufe("puls")   // ab 4.3: Stressmonitor gleich nachladen (die Web-App lädt höchstens alle 5 Sekunden)
+    }
+
+    /// Neue Messungen in Health (ab 4.3, Gesundheit.neuePulsdaten): nur, wenn die App zu sehen ist und die Web-App bereit; sonst holt sie beim Zurückkommen ohnehin nach
+    func pulsMelden() {
+        guard bereit, UIApplication.shared.applicationState == .active else { return }
+        rufe("puls")
     }
 
     /// Plan der Lernuhr vom Server an die Web-App (ab 3.3); ab 3.5 dazu der Plan von Claude („track-plan“, TrackHuelle.plan)

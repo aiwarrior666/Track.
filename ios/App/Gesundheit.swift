@@ -34,6 +34,11 @@ final class Gesundheit {
     private let geschrieben = "health.gewichte"
     private var beobachtet = false
     private let reihe = DispatchQueue(label: "track.health")
+    /// Ab 4.3 (Stressmonitor live, v311): Health hat neue Messungen von Puls, HRV oder Schritten. Die App sagt es der Web-App (TrackHuelle.puls), die dann nur das Neue nachlädt.
+    /// Höchstens ein Anstoß alle 5 Sekunden; was dazwischen kommt, löst genau einen Anstoß nach Ablauf der 5 Sekunden aus. Wird auf dem Hauptthread gerufen.
+    var neuePulsdaten: (() -> Void)?
+    private var pulsZuletzt = Date.distantPast
+    private var pulsGeplant = false
 
     /// „fehlt“: in dieser Installation nicht freigegeben · „kann“: freigegeben, noch nicht verbunden · „an“: verbunden
     var zustand: String {
@@ -654,6 +659,36 @@ final class Gesundheit {
             self.neueTrainings(fertig)
         })
         if hintergrund { lager.enableBackgroundDelivery(for: art, frequency: .immediate) { _, _ in } }
+        /* Ab 4.3: Puls, HRV (SDNN und, wo es sie gibt, RMSSD) und Schritte, damit der Stressmonitor neue Messungen in der Sekunde nachlädt, in der sie am iPhone ankommen.
+           Ohne Lieferung im Hintergrund: Die Web-App rechnet nur, solange sie zu sehen ist, und holt beim Öffnen ohnehin alles. Ein Wecken bei jeder Pulsmessung der Uhr
+           kostete nur Akku (siehe PLAN-BELASTUNG.md, „Live“). fertig() immer, auch bei einem Fehler. */
+        var messungen: [HKSampleType] = [puls, hrv, schritte]
+        if let r = rmssd { messungen.append(r) }
+        for messung in messungen {
+            lager.execute(HKObserverQuery(sampleType: messung, predicate: nil) { [weak self] _, fertig, fehler in
+                if fehler == nil { self?.pulsAnstoss() }
+                fertig()
+            })
+        }
+    }
+
+    /// Anstoß an die App (neuePulsdaten), gedrosselt auf einen alle 5 Sekunden
+    private func pulsAnstoss() {
+        DispatchQueue.main.async {
+            guard !self.pulsGeplant else { return }
+            let warten = 5 - Date().timeIntervalSince(self.pulsZuletzt)
+            if warten <= 0 {
+                self.pulsZuletzt = Date()
+                self.neuePulsdaten?()
+                return
+            }
+            self.pulsGeplant = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + warten) {
+                self.pulsGeplant = false
+                self.pulsZuletzt = Date()
+                self.neuePulsdaten?()
+            }
+        }
     }
 
     /// Neue Trainings der letzten 12 Stunden vormerken (die Web-App übernimmt sie beim nächsten Öffnen) und nach einem Lauf eine Mitteilung schicken.
