@@ -563,7 +563,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov-w i{width:7px;height:70%;border-radius:4px;background:var(--fill);transform-origin:50% 100%}
 .ov-w i.heute{height:100%}
 .ov-w i.spaet{opacity:.45}
-.ov-w i.an{box-shadow:0 0 8px -2px color-mix(in srgb,var(--c) 75%,transparent)}
+.ov-w i.an{box-shadow:none}
 #v-heute.dicht .ov{grid-template-areas:"ic k u v ch"}
 #v-heute.dicht .ov-u{justify-content:flex-end;overflow:hidden}
 #v-heute.dicht .ov .s{display:none}
@@ -707,7 +707,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .l-glas{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px;border-radius:var(--r-teil);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--rand-s)}
 .l-glas span{display:block;font-size:var(--t-etikett);color:var(--muted)} .l-glas div>small{display:block;font-size:var(--t-etikett);font-weight:600;color:var(--muted)} .l-glas div>small.up{color:var(--good)} .l-glas div>small.down{color:var(--rot)} .l-glas b{font-family:var(--mono);font-size:var(--t-reiter);font-weight:400;white-space:nowrap} .l-glas small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px}
 #an-body .l-aendern{width:100%;margin-top:24px;text-align:center}
-.f-sp path:not(.g-end):not(.g-fk){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:url(#g-schein)}
+.f-sp path:not(.g-end){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:url(#g-schein)}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 .pf-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
@@ -721,7 +721,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .pf-r:active .pf-l{opacity:var(--gedrueckt)}
 .pf-l{display:flex;gap:3px;height:6px}
 .pf-s{position:relative;display:block;min-width:0;height:100%;border-radius:3px;background:var(--fill)}   /* ohne overflow:hidden, sonst wäre das Leuchten abgeschnitten */
-.pf-s b{position:absolute;inset:0;border-radius:inherit;background:var(--pc);box-shadow:0 0 8px color-mix(in srgb,var(--pg) 55%,transparent);transform-origin:left center;transform:scaleX(var(--f,0));transition:transform .8s var(--aus),background .4s}
+.pf-s b{position:absolute;inset:0;border-radius:inherit;background:var(--pc);transform-origin:left center;transform:scaleX(var(--f,0));transition:transform .8s var(--aus),background .4s}
 /* Farben der Bereiche (v242, sein Wunsch „Bereiche kennzeichnen“): fest, nicht die Akzentfarbe, damit sie sich nie mit ihr beißen */
 .c-woche{--pg:var(--accent);--pc:linear-gradient(90deg,var(--accent),var(--accent2))}   /* Woche: eine Leiste im Akzent */
 .c-uni{--pg:var(--pf-uni);--pc:linear-gradient(90deg,var(--pf-uni),var(--pf-uni2))} .c-prom{--pg:var(--pf-prom);--pc:linear-gradient(90deg,var(--pf-prom),var(--pf-prom2))}
@@ -745,9 +745,9 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw b small{font-family:var(--body);font-size:var(--t-neben);font-weight:500;color:var(--muted);margin-left:5px;letter-spacing:0;word-spacing:normal}
 .nw-b{position:relative;display:block;height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:9px 0 2px}
 .nw-b i{position:absolute;top:-1px;height:3px;border-radius:1.5px;background:var(--pg)}   /* v247 (sein Wort 9.12.: „wie vorher, aber mit gleichen Farben und Intensität wie sonst in der App“): volle Farbe wie die Phasen-Leiste, Zahlen bleiben weiß */
-.nw-b em{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--ink) 35%,transparent)}
-.nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--danger) 60%,transparent)}
-.nw.gut .nw-b em{background:var(--good);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg)),0 0 10px color-mix(in srgb,var(--good) 60%,transparent)}
+.nw-b em{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg))}
+.nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg))}
+.nw.gut .nw-b em{background:var(--good);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg))}
 .nw-s{font-size:var(--t-neben);color:var(--muted)}
 .nw.aus .nw-s{color:var(--danger)} .nw.aus b{color:var(--danger)} .nw.gut .nw-s{color:var(--good)}
 .c-uni{--pc2:var(--pf-uni2)} .c-prom{--pc2:var(--pf-prom2)} .c-sport{--pc2:var(--pf-sport2)} .c-todo{--pc2:var(--pf-todo2)} .c-eig{--pc2:var(--pf-eig2)}
@@ -776,7 +776,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .al-tk{display:flex;align-items:baseline;justify-content:space-between}
 .al-tk small{font-size:var(--t-klein);color:var(--muted)} .al-tk b{font-family:var(--mono);font-weight:400;font-size:var(--t-blatt);color:var(--ink)}
 .al-sk{position:relative;height:18px;background:repeating-linear-gradient(90deg,var(--line) 0 1.5px,transparent 1.5px 6px);border-radius:3px}
-.al-sk i{position:absolute;top:-3px;bottom:-3px;left:calc(var(--p) * 100% - 1.5px);width:3px;border-radius:2px;background:var(--ink);box-shadow:0 0 8px var(--ink)}
+.al-sk i{position:absolute;top:-3px;bottom:-3px;left:calc(var(--p) * 100% - 1.5px);width:3px;border-radius:2px;background:var(--ink)}
 .al-sl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:var(--t-etikett);color:var(--muted)}
 .al-l b{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:400;white-space:nowrap} .al-l b svg{width:13px;height:13px}
 .al-l b.gut{color:var(--good)} .al-l b.aus{color:var(--danger)}
@@ -786,7 +786,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er-ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .er-g1{stop-color:var(--e1)} .er-g2{stop-color:var(--e2)}
 .er-bg{fill:none;stroke:var(--fill);stroke-width:5}
-.er-fg{fill:none;stroke:url(#er-g);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--e1) 50%,transparent))}
+.er-fg{fill:none;stroke:url(#er-g);stroke-width:5;stroke-linecap:round}   /* ohne Schein (sein Wort 19.12.: Schein nur an Linien von Graphen) */
 #v-gewicht .er-fg{stroke:url(#er-g-n)}   /* eigener Verlauf auf der Nacht-Seite (v257): Mit zwei gleichen ids nahm der Ring den aus dem verborgenen Heute */
 .er-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:400;font-size:var(--t-mittel);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .er-ring b small{font-family:var(--body);font-size:var(--t-etikett);font-weight:500;color:var(--muted);margin-left:1px}
@@ -809,14 +809,14 @@ circle.nk-p{fill:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
 .nk-a{stroke:var(--surface-solid,var(--bg));stroke-width:2;vector-effect:non-scaling-stroke}   /* Farbe am Punkt: die zweite des Werts (v246) */
 /* Schlafphasen (v242): Farben je Phase wie Apple Health und Whoop sie ordnen (wach warm, REM hell, Kern blau, Tief violett). Stücke als scharfe Blöcke (Rundung 2) mit dem Schein der Graphen,
    keine Kapseln (die mag er nicht); Wechsel als Haarlinie; Anteile als eine 3-px-Linie aus Stücken wie der Fortschritt */
-:root{--fl:.22;--ph-schein:6px;--ph0:#FB923C;--ph1:#22D3EE;--ph2:#3B82F6;--ph3:#8B5CF6}
+:root{--fl:.22;--ph0:#FB923C;--ph1:#22D3EE;--ph2:#3B82F6;--ph3:#8B5CF6}
 .ph-card{padding-top:12px;padding-bottom:14px;margin-bottom:12px}
 .ph-svg .ph-h{stroke:var(--line);stroke-width:.5}
 .ph-svg .ph-v{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
 .g-ph .ph-lin{stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
 .chart .g-ph text{font-family:var(--body);font-size:var(--t-etikett);letter-spacing:0;font-weight:600}
 .g-ph .pn{fill:var(--sf)} .g-ph .pd{fill:var(--ink);font-weight:500} .g-ph .pz{fill:var(--muted);font-family:var(--mono);font-size:var(--t-etikett);font-weight:400}
-svg.ph-svg.wahl [data-bx]{opacity:.35} svg.ph-svg.wahl [data-bx].sel{opacity:1;filter:drop-shadow(0 0 3px var(--sf))}
+svg.ph-svg.wahl [data-bx]{opacity:.35} svg.ph-svg.wahl [data-bx].sel{opacity:1}
 /* Blatt Schlaf (v257) */
 #sl-body .card + .figs,#sl-body .figs + .figs{margin-top:8px}
 #sl-body .ph-card[data-sl]{cursor:pointer}
@@ -837,7 +837,7 @@ svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
 .sl-v{display:grid;grid-template-columns:48px minmax(0,1fr) 65px 54px;align-items:center;gap:8px;min-height:44px}
 .sl-v span:first-child{font-size:var(--t-text);font-weight:600}
 .sl-vb{position:relative;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.sl-vb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 50%,transparent)}
+.sl-vb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c)}
 .sl-vb em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
 .sl-v b{font-family:var(--mono);font-weight:500;font-size:var(--t-klein);font-variant-numeric:tabular-nums;text-align:right}
 .sl-v small{color:var(--muted);font-family:var(--mono);font-size:var(--t-neben);text-align:right}
@@ -899,7 +899,7 @@ body.bearb .top.klein .mark{visibility:hidden}
 .bb-weg .entries{margin:0}
 .ph-g0{fill:var(--ph0)} .ph-g1{fill:var(--ph1)} .ph-g2{fill:var(--ph2)} .ph-g3{fill:var(--ph3)}
 .ph-bar{display:flex;gap:2px;height:3px;margin:12px 12px 14px 0}
-.ph-bar i{border-radius:1.5px;min-width:2px;background:var(--c);box-shadow:0 0 var(--ph-schein) color-mix(in srgb,var(--c) 70%,transparent)}   /* mit Schein seit dem Auftrag 19.12. („auch die dünne Phasenleiste“; v244 „Schlaf ohne Glow“ damit aufgehoben) */
+.ph-bar i{border-radius:1.5px;min-width:2px;background:var(--c)}   /* mit Schein seit dem Auftrag 19.12. („auch die dünne Phasenleiste“; v244 „Schlaf ohne Glow“ damit aufgehoben) */
 .ph-l{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding-right:12px}
 .ph-l div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ph-l span{display:flex;align-items:center;gap:8px;font-size:var(--t-neben);font-weight:500;color:var(--muted)}
@@ -1798,7 +1798,7 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 /* ---------- Entwurf „Aurora“: Bausteine ---------- */
 /* Drei Rundungen: Karten 24 px, kleine Kacheln 16 px, Knöpfe, Felder und Chips als Kapsel. Verläufe tragen nur drei Dinge: die Lichter hinter der Seite, die Hauptaktion und die Linien und Balken der Daten. */
 .mark{font-size:var(--t-titel);letter-spacing:-.035em}
-.mark .dot{text-shadow:0 0 16px color-mix(in srgb,var(--amb-c) 85%,transparent)}
+.mark .dot{text-shadow:none}
 .hero{gap:2px}
 .hero h1{column-gap:8px}
 .date{font-size:var(--t-klein)}
@@ -1980,7 +1980,7 @@ small .pokal{margin:0 0 0 .3em}
 #v-heute.hoch .ov-g{grid-area:auto;justify-self:stretch;position:absolute;left:3px;right:auto;bottom:7px;width:calc(100% - 3px);max-width:none;height:30%;margin:0;aspect-ratio:auto}
 /* Woche als sieben feine Striche */
 .ov-w i{background:color-mix(in srgb,var(--ink) 10%,transparent)}
-.ov-w i.an{background:linear-gradient(90deg,var(--c),var(--c2));box-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent)}
+.ov-w i.an{background:linear-gradient(90deg,var(--c),var(--c2))}
 #v-heute.hoch .ov-w{width:auto;justify-self:stretch;grid-area:auto;position:absolute;left:16px;right:16px;bottom:16px;height:3px;margin:0;gap:4px;align-items:stretch}
 #v-heute.hoch .ov-w i,#v-heute.hoch .ov-w i.heute{flex:1;width:auto;height:auto;border-radius:2px}
 #v-heute.hoch .ov-w i.heute:not(.an){background:color-mix(in srgb,var(--ink) 28%,transparent)}
@@ -1989,7 +1989,7 @@ small .pokal{margin:0 0 0 .3em}
 .gl1{stop-color:var(--amb-c)}
 .gf0{stop-color:var(--amb-c);stop-opacity:.18}
 .gf1{stop-color:var(--amb-c)}
-.g-scrub circle{fill:var(--amb-c);filter:url(#g-schein)}
+.g-scrub circle{fill:var(--amb-c)}
 /* Ablesen (v257, sein Wort 10.12.: „minimalistischer, einfach kleine Zahl mit gleichem Hintergrund wie die Box und Uhrzeit, clean“): kein sichtbares Schild, der Grund deckt nur das Gitter ab;
    Wert klein und kräftig, Zeit leise dahinter; Punkt in der Farbe der Linie an der Stelle (--sf, Kurven der Nacht), sonst in der Farbe des Bereichs */
 svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
@@ -1999,7 +1999,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .g-pkt{fill:var(--amb-c)}   /* ein einzelner Monat zwischen Lücken (v204): Die Linie hat seit v202 keinen Endpunkt */
 .g-grid{stroke-dasharray:2 4}
 /* Fortschritt als feine Linie mit Leuchten */
-.fill{height:2px;box-shadow:0 0 8px color-mix(in srgb,var(--accent) 55%,transparent)}
+.fill{height:2px}
 /* ---------- Glas (v303) ----------
    Sein Weg 17.12.: Auswahl als Linie wie Glas („genauso die Linien“ nach seinem Bild der Eingabeleiste, Fläche „völlig transparent“, „auf den kleinsten Pixel“), dann Glas auf allem („zu viel“),
    dann seine Wahl B: Glas nur, wo sich etwas ändert oder schwebt, „so wie iOS das macht“. Karten, Kacheln, Felder und nicht gewählte Knöpfe bleiben einfarbige Flächen.
@@ -2066,7 +2066,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .hk-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
 .hk-s.hk-er3{color:var(--accent)} .hk-s.hk-er2{color:var(--good)} .hk-s.hk-er0,.hk-s.hk-aus{color:var(--rot)}
 .hk .hk-sp{width:100%;height:36px;margin-top:auto}
-.hk-sp rect{fill:var(--hk);opacity:.14} .hk-sp path:not(.g-end):not(.g-fk){fill:none;stroke:var(--hk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hk-sp rect{fill:var(--hk);opacity:.14} .hk-sp path:not(.g-end){fill:none;stroke:var(--hk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .hk-woche{display:flex;gap:8px;margin-top:auto;padding-top:8px}
 .hk-woche i{width:12px;height:12px;border-radius:50%;background:var(--fill)}
 .hk-woche i.an{background:var(--good)} .hk-woche i.zuk{background:none;box-shadow:inset 0 0 0 1px var(--line)} .hk-woche i.heute{box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--muted)}
@@ -2084,7 +2084,7 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .gw-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
 .gw-s.gw-gut,.gw-s.gw-er2{color:var(--good)} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{color:var(--accent)}
 /* Heute (seine Wahl B 19.12., sein Bild: Kurven ohne Aussage und ohne Schein): Linien mit dem Schein der übrigen Graphen, Teile der Erholung, Phasen der Nacht */
-.hk-sp path:not(.g-end):not(.g-fk){filter:url(#g-schein)} .hk-sp path.g-fk{stroke:none;filter:none}
+.hk-sp path:not(.g-end){filter:url(#g-schein)}
 .hk .ph-bar.hk-ph{width:100%;margin:auto 0 0;height:6px}
 .hk .ph-bar.hk-ph i{border-radius:3px}
 .hk-pl{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:4px;font-family:var(--mono);font-size:var(--t-neben);color:var(--muted)}
@@ -2095,6 +2095,9 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .hk-c>.hk:not(.gross) .hk-woche{width:100%} .hk-c>.hk:not(.gross) .hk-woche i{flex:0 1 8px;width:auto;height:auto;aspect-ratio:1}
 @media (max-width:340px){.hk-training .hk-v small{display:none}}
 .gw-raster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st-zt{display:flex;align-items:center;gap:4px} .st-live{width:6px;height:6px;border-radius:50%;background:var(--good);animation:st-puls 2s var(--aus) infinite}   /* Live: letzte Pulsmessung jünger als 10 Minuten */
+@keyframes st-puls{0%,100%{opacity:1}50%{opacity:.25}} @media (prefers-reduced-motion:reduce){.st-live{animation:none}}
+
 .st-card{width:100%;border:0;text-align:left;color:var(--ink);font:inherit}
 button.st-card:active{transform:scale(var(--nach-gross))}
 .st-kl{display:grid;gap:4px;min-width:0} .st-zt{font-size:var(--t-neben);color:var(--muted)}
@@ -2102,7 +2105,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .st-bogen{position:relative;width:96px;aspect-ratio:1;display:block} .st-bogen.gross{width:200px} .st-bogen svg{width:100%;height:100%;overflow:visible}
 .st-bogen b{position:absolute;left:0;right:0;top:34%;text-align:center;font-family:var(--mono);font-weight:400;font-size:var(--t-mittel)} .st-bogen.gross b{font-size:var(--t-gross);top:30%}
 .st-bogen .st-wo{position:absolute;left:0;right:0;top:60%;text-align:center;font-size:var(--t-etikett);font-weight:600;color:var(--st)} .st-bogen.gross .st-wo{font-size:var(--t-text);top:62%}
-.st-fg{fill:none;stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--st) 50%,transparent))}
+.st-fg{fill:none;stroke-width:6;stroke-linecap:round}
 .st-tick{stroke:var(--bg);stroke-width:2}
 .st-z span.st0,.st-z span.st1,.st-z span.st2{color:color-mix(in srgb,var(--st) 82%,var(--ink))}
 .st0{--st:var(--pf-sport2)} .st1{--st:#FFD60A} .st2{--st:var(--rot)}
@@ -2115,7 +2118,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .st-nacht{fill:color-mix(in srgb,var(--pf-uni) 12%,transparent)} .st-tag text.st-nt{fill:var(--pf-uni);font-family:var(--body)}
 .st-zeit{display:grid;gap:12px;padding:16px}
 .st-zz{display:grid;grid-template-columns:64px minmax(0,1fr) 44px 44px;align-items:center;gap:8px;font-size:var(--t-text)}
-.st-zz i{height:6px;border-radius:3px;background:color-mix(in srgb,var(--st) 18%,transparent)} .st-zz em{display:block;height:100%;border-radius:3px;background:var(--st);box-shadow:0 0 8px color-mix(in srgb,var(--st) 50%,transparent)}
+.st-zz i{height:6px;border-radius:3px;background:color-mix(in srgb,var(--st) 18%,transparent)} .st-zz em{display:block;height:100%;border-radius:3px;background:var(--st)}
 .st-zz b{font-family:var(--mono);font-weight:400;text-align:right} .st-zz b small{font-size:var(--t-etikett);color:var(--muted)} .st-zz > small{font-family:var(--mono);color:var(--muted);text-align:right}
 .vw{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 
@@ -2128,15 +2131,15 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .tr-bogen{position:relative;width:100%;max-width:112px;aspect-ratio:1} .tr-bogen svg{width:100%;height:100%;overflow:visible}
 .tr-bogen b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .tr-bg{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:6;stroke-linecap:round}
-.tr-fg{fill:none;stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--t2) 55%,transparent))}
-.tr-pkt{stroke:var(--bg);stroke-width:1.5;filter:drop-shadow(0 0 5px var(--t2))}
+.tr-fg{fill:none;stroke-width:6;stroke-linecap:round}
+.tr-pkt{stroke:var(--bg);stroke-width:1.5}
 .tr-ziel{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
 
 .subtabs.fuenf{gap:8px}   /* fünf Reiter in Gesundheit (Belastung, 19.12.): sonst zu breit */
 @media (max-width:360px){.subtabs.fuenf{gap:4px} .subtabs.fuenf button{font-size:var(--t-wert)}}
 
 .hk-bl{position:relative;display:block;width:100%;height:6px;margin-top:auto;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
-.hk-bl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--pf-sport),var(--pf-sport2));box-shadow:0 0 8px color-mix(in srgb,var(--pf-sport) 50%,transparent)}
+.hk-bl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--pf-sport),var(--pf-sport2))}
 .hk-bl em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
 .hk-belastung .hk-n i{background:var(--pf-sport)}
 
@@ -4400,14 +4403,7 @@ function gEnd(d, farbe, klasse) {
   const m = /(-?[\d.]+) (-?[\d.]+)\s*$/.exec(d || '');
   return m ? '<path class="g-end' + (klasse ? ' ' + klasse : '') + '"' + (farbe ? ' style="stroke:' + farbe + '"' : '') + ' d="M' + m[1] + ' ' + m[2] + 'h0"/>' : '';
 }
-/* Fläche unter kleinen Linien (Auftrag 19.12. nachmittags: „alle Linien in Statistiken mit Schein und Farbfläche darunter“): Verlauf in der Farbe der Linie nach unten aus,
-   oben so kräftig wie --fl (eine Stelle für alle). id muss je Seite eindeutig sein. */
-let gFlN = 0;
-function gFlKlein(line, x0, x1, base, farbe) {
-  const id = 'gfk' + (++gFlN);
-  return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:var(--fl)"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>' +
-    '<path class="g-fk" fill="url(#' + id + ')" d="' + line + ' L' + x1.toFixed(1) + ' ' + base + ' L' + x0.toFixed(1) + ' ' + base + ' Z"/>';
-}
+let gFlN = 0;   // Zähler für eindeutige Kennungen von Verläufen in kleinen Kurven (Stress)
 function kurve(p) {
   const n = p.length, f = v => v.toFixed(1);
   if (n < 3) return p.map((q, i) => (i ? 'L' : 'M') + f(q[0]) + ' ' + f(q[1])).join(' ');
@@ -5987,7 +5983,7 @@ function fSpark(q) {
   const W = 64, H = 24, R = 4, a = p[0].v, rel = p.map(x => (x.v - a) * q.r), m = Math.max(Math.abs(a) * 0.005, 0.005, ...rel.map(Math.abs)), von = parseKey(p[0].d).getTime(), bis = Math.max(von + 1, parseKey(todayKey()).getTime());
   const pts = p.map((x, i) => [2 + (parseKey(x.d).getTime() - von) / (bis - von) * (W - 2 - R), H / 2 - rel[i] / m * (H / 2 - 2)]);
   const line = kurve(pts);
-  return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + (W - R) + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/>' + gFlKlein(line, pts[0][0], pts[pts.length - 1][0], H, q.c) + '<path d="' + line + '" style="stroke:' + q.c + '"/>' + gEnd(line, q.c) + '</svg>';
+  return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + (W - R) + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path d="' + line + '" style="stroke:' + q.c + '"/>' + gEnd(line, q.c) + '</svg>';
 }
 const fZrHTML = () => '<div class="seg2 mini f-zr" role="group" aria-label="Zeitraum">' + F_ZR.map(q => '<button type="button" data-t="fzr" data-v="' + q[0] + '" aria-pressed="' + (fZr === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
 function fortHTML() {
@@ -8296,7 +8292,10 @@ function paintL() {
        Unter dem Namen und unter den Sätzen steht nichts mehr; die Reihenfolge ändert langes Drücken und Ziehen am Reiter (v208). Ein Tipp daneben schließt es. */
     (lMenu ? '<div class="lx-pm" role="menu">' +
       '<div class="lx-pz"><span>Sätze</span><button type="button" data-la="rmset" aria-label="Satz weniger"' + (it.sets.length > 1 ? '' : ' disabled') + '>−</button><b>' + it.sets.length + '</b><button type="button" data-la="addset" aria-label="Satz mehr">+</button></div>' +
-      '<button type="button" data-la="schritt">Schritt ' + schrittText(exStep(hist, it.id)) + '<span>ändern</span></button><i></i>' +
+      '<button type="button" data-la="schritt">Schritt ' + schrittText(exStep(hist, it.id)) + '<span>ändern</span></button>' +
+      /* Drop- und Supersatz im Training ein- und ausschalten (sein Wort 19.12. abends); gilt für dieses Training, der Plan bleibt */
+      (it.sets.length > 1 && !Lw.dl ? '<button type="button" data-la="drop" role="menuitemcheckbox" aria-checked="' + !!it.dr + '">Dropsatz<span>' + (it.dr ? 'an' : 'aus') + '</span></button>' : '') +
+      (lI < Lw.items.length - 1 ? '<button type="button" data-la="super" role="menuitemcheckbox" aria-checked="' + !!it.su + '">Supersatz mit der nächsten<span>' + (it.su ? 'an' : 'aus') + '</span></button>' : '') + '<i></i>' +
       (it.sk ? '' : '<button type="button" data-la="skip">Überspringen</button>') +
       (it.sets.some(x => x.done) ? '' : '<button type="button" data-la="tausch">Austauschen</button>') +
       '<i></i><button type="button" class="danger" data-la="rm">' + (lRm ? 'Wirklich entfernen?' : 'Übung entfernen') + '</button></div>' : '') + '</div>' +
@@ -8414,6 +8413,13 @@ $('#lform').addEventListener('click', e => {
   else if (a === 'skip' && it) { lMenu = false; lJ = null; if (it.sk) delete it.sk; else { it.sk = 1; if (lR && lR.i === lI) lR = lVor = null; lWeiter(); } }
   else if (a === 'rm' && it) { if (wasRm) { Lw.items.splice(lI, 1); lJ = null; lMenu = false; lR = lVor = null; } else lRm = true; }
   else if (a === 'addset' && it) { const s = it.sets, l = s[s.length - 1]; s.push({ w: l.w, r: l.r, done: false }); }
+  else if (a === 'drop' && it && it.sets.length > 1 && !Lw.dl) {   // der letzte Satz wird Dropsatz oder wieder ein normaler; offene Sätze bekommen die passende Vorgabe
+    if (it.dr) delete it.dr; else it.dr = 1; haptik('wahl');
+    const j = it.sets.map(x => !!x.done).lastIndexOf(true);
+    if (j >= 0) lAnpassen(it, j);
+    else { const neu = liveSets(it.id, it.sets.length, it.dr ? 1 : 0); it.sets = it.sets.map((x, k) => x.done || !neu[k] ? x : Object.assign({}, neu[k], { done: false })); }
+  }
+  else if (a === 'super' && it && lI < Lw.items.length - 1) { if (it.su) delete it.su; else it.su = 1; haptik('wahl'); }
   else if (a === 'rmset' && it) { if (it.sets.length > 1) it.sets.pop(); lJ = null; if (lR && lR.i === lI && !it.sets[lR.j]) lR = lVor = null; }
   const y = ldlg.scrollTop;
   paintL(); ldlg.scrollTop = y;
@@ -10861,7 +10867,7 @@ function hSpark(pts, band, farbe) {
   const W = 120, H = 36, R = 4, vs = pts.map(p => p[1]).concat(band || []), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, 1e-6), x0 = pts[0][0], x1 = Math.max(x0 + 1, pts[pts.length - 1][0]);
   const X = x => 2 + (x - x0) / (x1 - x0) * (W - 2 - R), Y = v => 3 + (hi - v) / sp * (H - 6), line = kurve(pts.map(p => [X(p[0]), Y(p[1])]));
   return '<svg class="hk-sp" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" style="--hk:' + farbe + '">' + (band ? '<rect x="0" width="' + W + '" y="' + Y(band[1]).toFixed(1) + '" height="' + Math.max(1, Y(band[0]) - Y(band[1])).toFixed(1) + '" rx="3"/>' : '') +
-    gFlKlein(line, X(x0), X(x1), H, farbe) + '<path d="' + line + '"/>' + gEnd(line, farbe) + '</svg>';
+    '<path d="' + line + '"/>' + gEnd(line, farbe) + '</svg>';   // kleine Kurven ohne Fläche: nur der weiche Schein um die Linie (sein Wort 19.12. abends: „ohne Kanten“)
 }
 /* Satz zur Erholung: welche Teile sie tragen (mehr als eine Spanne über oder unter dem eigenen Schnitt) und was daraus fürs Training folgt */
 function erWarum(e) {
@@ -13290,8 +13296,11 @@ const BLW = [
    daraus die Trends; Pulsmessungen selbst bleiben nur im Speicher (Health hat sie). */
 const ST = { dat: null, zeit: 0, holt: 0, teil: {}, soll: 0 }, ST_WORT = ['gering', 'mittel', 'hoch'], stStufe = v => v >= 67 ? 2 : v >= 34 ? 1 : 0, ST_F = ['var(--pf-sport2)', '#FFD60A', 'var(--rot)'];
 let sEb = '', stLos = false;
+/* Möglichst live (sein Wort 19.12. abends: „immer, wenn man Track. öffnet, aktuell, und wenn man das Blatt wechselt, wie ein Live-Anzeiger“): neu holen beim Öffnen der App, bei jedem
+   Wechsel der Seite oder des Blatts (neu = höchstens alle 15 s) und jede Minute, solange Heute, Belastung oder das Blatt Stress zu sehen ist. Neuere Werte gibt es nur, wenn die Uhr
+   sie schon ans iPhone übertragen hat: Das stößt keine App an. */
 function stHolen(neu) {
-  const jetzt = Date.now(); if (!HUELLE || !stLos || (ST.holt && jetzt - ST.holt < 3e4) || (!neu && ST.zeit && jetzt - ST.zeit < 3e5)) return;
+  const jetzt = Date.now(); if (!HUELLE || !stLos || (ST.holt && jetzt - ST.holt < 3e4) || (ST.zeit && jetzt - ST.zeit < (neu ? 15e3 : 6e4))) return;
   const m0 = new Date(jetzt).setHours(0, 0, 0, 0), e1 = Math.min(jetzt, m0 + 16 * 36e5 - 6e4);   // Mitternacht (parseKey steht auf 12 Uhr); die App nimmt höchstens 16 Std
   ST.holt = jetzt; ST.teil = {}; ST.soll = jetzt > e1 ? 2 : 1;
   hPost({ art: 'nacht', tag: 'stress', a: m0, b: e1 });
@@ -13314,7 +13323,10 @@ function stAntwort(o) {
   if (!$('#v-heute').hidden && hMode === 'day') renderHome();
   if (sEb && $('#ansheet').open) anMalen();
 }
-setInterval(() => { if (!document.hidden && ((gSub === 'belastung' && !$('#v-gewicht').hidden) || (!$('#v-heute').hidden && hMode === 'day') || sEb)) stHolen(); }, 6e4);
+const stSicht = () => !document.hidden && ((gSub === 'belastung' && !$('#v-gewicht').hidden) || (!$('#v-heute').hidden && hMode === 'day') || !!sEb);
+setInterval(() => { if (stSicht()) stHolen(); }, 6e4);
+document.addEventListener('visibilitychange', () => { if (stSicht()) stHolen(true); });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tab, [data-g="sub"], [data-h="stress"], [data-g="stress"]')) setTimeout(() => { if (stSicht()) stHolen(true); }, 0); }, true);
 /* → [{ t Beginn ms, v 0–100, n im Schlaf }] je Viertelstunde */
 function stViertel() {
   const d = ST.dat; if (!d || d.tag !== todayKey()) return [];
@@ -13375,7 +13387,7 @@ function stKarteHTML() {
   const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
   const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / 864e5 * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(q.map(x => [X(x.t + 45e4), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
   return secHTML('Stress') + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="Stress ' + j.v + ', ' + ST_WORT[w] + ', Blatt öffnen">' +
-    '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">zuletzt ' + nUhr(Math.min(Date.now(), j.t + 9e5)) + '</span></span>' +
+    '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">' + (ST.dat && Date.now() - ST.dat.hr[ST.dat.hr.length - 1][0] < 6e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' : 'zuletzt ') + nUhr(ST.dat ? ST.dat.hr[ST.dat.hr.length - 1][0] : j.t) + '</span></span>' +
     '<svg class="st-mini" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs><path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg>' +
     '<span class="st-zr">' + zahl(s.hi, 'Höchster') + zahl(s.lo, 'Niedrigster') + zahl(s.av, 'Ø') + '</span></button>';
 }

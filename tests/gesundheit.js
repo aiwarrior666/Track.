@@ -61,7 +61,7 @@ lauf(async () => {
       [['Atemfrequenz', 'Ruhepuls', 'HRV', 'SpO₂', 'Temperatur', 'Schlaf'], '6:50Std']);
     /* Seine Wahl B 19.12.: Schlaf zeigt die Phasen der Nacht (vier Stücke, darunter Tief 1:25 und REM 1:35) statt einer Kurve; Erholung, wo es sie gibt, ihre Teile statt Kurve und Satz; Linien leuchten (#g-schein) */
     /* Seine Wahl 4A 19.12.: oben Erholung und Schlaf(-score) als Bögen, die im Lichtpunkt enden; ohne Puls des Tages keine Belastung; Linie beim Gewicht mit Schein */
-    gleich('Heute: Bögen Erholung und Schlaf, keine Belastung ohne Puls, Gewicht mit Schein', await page.evaluate(() => { const g = document.querySelector('#v-heute .hk-gewicht .hk-sp path:not(.g-end):not(.g-fk)');
+    gleich('Heute: Bögen Erholung und Schlaf, keine Belastung ohne Puls, Gewicht mit Schein', await page.evaluate(() => { const g = document.querySelector('#v-heute .hk-gewicht .hk-sp path:not(.g-end)');
       return [[...document.querySelectorAll('#v-heute .tr-k')].map(k => k.dataset.v), document.querySelectorAll('#v-heute .tr-pkt').length, !document.querySelector('#v-heute .hk-schlaf, #v-heute .hk-erholung'), !g || getComputedStyle(g).filter.includes('g-schein')]; }), [['erholung', 'schlaf'], 2, true, true]);
     await bereich(page, 'gewicht');
     /* Fund 3: die Anordnung der Seite Schlaf bleibt gespeichert (E.lay.schlaf) */
@@ -146,7 +146,7 @@ lauf(async () => {
     gleich('Zahlen (v298, seine Wahl B): Ruhe und Ø Nacht, darunter Tiefster und Höchster mit Uhrzeit', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['58/min Ruhe', '60/min Ø Nacht', '58/min Tiefster · 23:30', '95/min Höchster · 03:15']);
     await page.click('#ng-close'); await page.waitForTimeout(400);
     await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(100);   // Phasen stehen seit 18.12. beim Schlaf
-    p.ok('Phasenleiste mit Schein (Auftrag 19.12.: „auch die dünne Phasenleiste“; v244 „ohne Glow“ damit aufgehoben)', await page.evaluate(() => getComputedStyle(document.querySelector('#v-gewicht .ph-bar i')).boxShadow !== 'none'));
+    p.ok('Phasenleiste ohne Schein (sein Wort 19.12. abends: Schein nur an Linien von Graphen, auch nicht an Balken)', await page.evaluate(() => getComputedStyle(document.querySelector('#v-gewicht .ph-bar i')).boxShadow === 'none'));
     gleich('Schlafphasen mit App: Verlauf in vier Reihen (Kern 2, Tief 1, Wach 1, REM 1 Balken), Striche an den Wechseln, Anteile aus den Stücken',
       [await page.evaluate(() => [0, 1, 2, 3].map(p => document.querySelectorAll('#v-gewicht .ph-g' + p + ' rect').length).join(' ')), await page.$$eval('#v-gewicht .ph-v', l => l.length), await legende(page),
         await page.$$eval('#v-gewicht .ph-svg text', l => l.map(t => t.textContent).join(' '))],

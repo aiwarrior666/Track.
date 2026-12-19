@@ -50,7 +50,7 @@ lauf(async () => {
       return s.textContent + ':' + Math.round(g.getBoundingClientRect().left - r.getBoundingClientRect().right); }));
     p.ok('Fortschritt: Namen frei von den Kurven' + B, fz.length >= 3 && fz.every(x => +x.split(':')[1] >= 4), fz.join(' '));
     p.ok('Fortschritt: kleine Kurven enden im Punkt mit Platz rechts' + B, await page.$$eval('#v-training svg.f-sp', bilder => bilder.length >= 3 && bilder.every(s => {
-      const l = s.querySelector('path:not(.g-end):not(.g-fk)'), e = s.querySelector('.g-end'), z = l.getPointAtLength(l.getTotalLength()), punkt = e.getPointAtLength(0);
+      const l = s.querySelector('path:not(.g-end)'), e = s.querySelector('.g-end'), z = l.getPointAtLength(l.getTotalLength()), punkt = e.getPointAtLength(0);
       const rechts = punkt.matrixTransform(e.getScreenCTM()).x + parseFloat(getComputedStyle(e).strokeWidth) / 2;
       return Math.hypot(z.x - punkt.x, z.y - punkt.y) < .1 && rechts < s.getBoundingClientRect().right;
     })));
