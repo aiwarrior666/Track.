@@ -707,7 +707,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .l-glas{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px;border-radius:var(--r-teil);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--rand-s)}
 .l-glas span{display:block;font-size:var(--t-etikett);color:var(--muted)} .l-glas div>small{display:block;font-size:var(--t-etikett);font-weight:600;color:var(--muted)} .l-glas div>small.up{color:var(--good)} .l-glas div>small.down{color:var(--rot)} .l-glas b{font-family:var(--mono);font-size:var(--t-reiter);font-weight:400;white-space:nowrap} .l-glas small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px}
 #an-body .l-aendern{width:100%;margin-top:24px;text-align:center}
-.f-sp path:not(.g-end){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.f-sp path:not(.g-end):not(.g-fk){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:url(#g-schein)}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 .pf-k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
@@ -809,7 +809,7 @@ circle.nk-p{fill:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
 .nk-a{stroke:var(--surface-solid,var(--bg));stroke-width:2;vector-effect:non-scaling-stroke}   /* Farbe am Punkt: die zweite des Werts (v246) */
 /* Schlafphasen (v242): Farben je Phase wie Apple Health und Whoop sie ordnen (wach warm, REM hell, Kern blau, Tief violett). Stücke als scharfe Blöcke (Rundung 2) mit dem Schein der Graphen,
    keine Kapseln (die mag er nicht); Wechsel als Haarlinie; Anteile als eine 3-px-Linie aus Stücken wie der Fortschritt */
-:root{--ph0:#FB923C;--ph1:#22D3EE;--ph2:#3B82F6;--ph3:#8B5CF6}
+:root{--fl:.22;--ph-schein:6px;--ph0:#FB923C;--ph1:#22D3EE;--ph2:#3B82F6;--ph3:#8B5CF6}
 .ph-card{padding-top:12px;padding-bottom:14px;margin-bottom:12px}
 .ph-svg .ph-h{stroke:var(--line);stroke-width:.5}
 .ph-svg .ph-v{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -847,7 +847,7 @@ button.sl-v{padding:0}
 button.sl-v:active{opacity:var(--gedrueckt)}
 .sl-v .pokal,.sl-bz b .pokal{margin:0 0 0 .3em}
 .sl-pt{opacity:.38}
-.sl-gl{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sl-gl{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:url(#g-schein)}
 .sl-fl{fill:url(#sl-fade)}
 .sl-tr .sl-avg{stroke-width:1;opacity:.7}
 .card.sl-best{padding:0;gap:0}
@@ -899,7 +899,7 @@ body.bearb .top.klein .mark{visibility:hidden}
 .bb-weg .entries{margin:0}
 .ph-g0{fill:var(--ph0)} .ph-g1{fill:var(--ph1)} .ph-g2{fill:var(--ph2)} .ph-g3{fill:var(--ph3)}
 .ph-bar{display:flex;gap:2px;height:3px;margin:12px 12px 14px 0}
-.ph-bar i{border-radius:1.5px;min-width:2px;background:var(--c)}   /* ohne Schein (v244, sein Wort 9.12.: „Schlaf ohne Glow, immer nur Linien von Graphen“) */
+.ph-bar i{border-radius:1.5px;min-width:2px;background:var(--c);box-shadow:0 0 var(--ph-schein) color-mix(in srgb,var(--c) 70%,transparent)}   /* mit Schein seit dem Auftrag 19.12. („auch die dünne Phasenleiste“; v244 „Schlaf ohne Glow“ damit aufgehoben) */
 .ph-l{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding-right:12px}
 .ph-l div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ph-l span{display:flex;align-items:center;gap:8px;font-size:var(--t-neben);font-weight:500;color:var(--muted)}
@@ -2066,7 +2066,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .hk-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
 .hk-s.hk-er3{color:var(--accent)} .hk-s.hk-er2{color:var(--good)} .hk-s.hk-er0,.hk-s.hk-aus{color:var(--rot)}
 .hk .hk-sp{width:100%;height:36px;margin-top:auto}
-.hk-sp rect{fill:var(--hk);opacity:.14} .hk-sp path:not(.g-end){fill:none;stroke:var(--hk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hk-sp rect{fill:var(--hk);opacity:.14} .hk-sp path:not(.g-end):not(.g-fk){fill:none;stroke:var(--hk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .hk-woche{display:flex;gap:8px;margin-top:auto;padding-top:8px}
 .hk-woche i{width:12px;height:12px;border-radius:50%;background:var(--fill)}
 .hk-woche i.an{background:var(--good)} .hk-woche i.zuk{background:none;box-shadow:inset 0 0 0 1px var(--line)} .hk-woche i.heute{box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--muted)}
@@ -2084,7 +2084,7 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .gw-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
 .gw-s.gw-gut,.gw-s.gw-er2{color:var(--good)} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{color:var(--accent)}
 /* Heute (seine Wahl B 19.12., sein Bild: Kurven ohne Aussage und ohne Schein): Linien mit dem Schein der übrigen Graphen, Teile der Erholung, Phasen der Nacht */
-.hk-sp path:not(.g-end){filter:url(#g-schein)}
+.hk-sp path:not(.g-end):not(.g-fk){filter:url(#g-schein)} .hk-sp path.g-fk{stroke:none;filter:none}
 .hk .ph-bar.hk-ph{width:100%;margin:auto 0 0;height:6px}
 .hk .ph-bar.hk-ph i{border-radius:3px}
 .hk-pl{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:4px;font-family:var(--mono);font-size:var(--t-neben);color:var(--muted)}
@@ -2095,6 +2095,7 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .hk-c>.hk:not(.gross) .hk-woche{width:100%} .hk-c>.hk:not(.gross) .hk-woche i{flex:0 1 8px;width:auto;height:auto;aspect-ratio:1}
 @media (max-width:340px){.hk-training .hk-v small{display:none}}
 .gw-raster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f-best{margin:4px 4px 0}
 .subtabs.fuenf{gap:8px}   /* fünf Reiter in Gesundheit (Belastung, 19.12.): sonst zu breit */
 @media (max-width:360px){.subtabs.fuenf{gap:4px} .subtabs.fuenf button{font-size:var(--t-wert)}}
 
@@ -4379,6 +4380,14 @@ function gEnd(d, farbe, klasse) {
   const m = /(-?[\d.]+) (-?[\d.]+)\s*$/.exec(d || '');
   return m ? '<path class="g-end' + (klasse ? ' ' + klasse : '') + '"' + (farbe ? ' style="stroke:' + farbe + '"' : '') + ' d="M' + m[1] + ' ' + m[2] + 'h0"/>' : '';
 }
+/* Fläche unter kleinen Linien (Auftrag 19.12. nachmittags: „alle Linien in Statistiken mit Schein und Farbfläche darunter“): Verlauf in der Farbe der Linie nach unten aus,
+   oben so kräftig wie --fl (eine Stelle für alle). id muss je Seite eindeutig sein. */
+let gFlN = 0;
+function gFlKlein(line, x0, x1, base, farbe) {
+  const id = 'gfk' + (++gFlN);
+  return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:var(--fl)"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>' +
+    '<path class="g-fk" fill="url(#' + id + ')" d="' + line + ' L' + x1.toFixed(1) + ' ' + base + ' L' + x0.toFixed(1) + ' ' + base + ' Z"/>';
+}
 function kurve(p) {
   const n = p.length, f = v => v.toFixed(1);
   if (n < 3) return p.map((q, i) => (i ? 'L' : 'M') + f(q[0]) + ' ' + f(q[1])).join(' ');
@@ -5956,7 +5965,7 @@ function fSpark(q) {
   const W = 64, H = 24, R = 4, a = p[0].v, rel = p.map(x => (x.v - a) * q.r), m = Math.max(Math.abs(a) * 0.005, 0.005, ...rel.map(Math.abs)), von = parseKey(p[0].d).getTime(), bis = Math.max(von + 1, parseKey(todayKey()).getTime());
   const pts = p.map((x, i) => [2 + (parseKey(x.d).getTime() - von) / (bis - von) * (W - 2 - R), H / 2 - rel[i] / m * (H / 2 - 2)]);
   const line = kurve(pts);
-  return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + (W - R) + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path d="' + line + '" style="stroke:' + q.c + '"/>' + gEnd(line, q.c) + '</svg>';
+  return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + (W - R) + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/>' + gFlKlein(line, pts[0][0], pts[pts.length - 1][0], H, q.c) + '<path d="' + line + '" style="stroke:' + q.c + '"/>' + gEnd(line, q.c) + '</svg>';
 }
 const fZrHTML = () => '<div class="seg2 mini f-zr" role="group" aria-label="Zeitraum">' + F_ZR.map(q => '<button type="button" data-t="fzr" data-v="' + q[0] + '" aria-pressed="' + (fZr === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
 function fortHTML() {
@@ -5975,9 +5984,13 @@ function fEbeneHTML() {
   const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts);
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
     gFlaeche(line, 0, VH) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
-  return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>' +
-    '<div class="a-graph w-graph f-g">' + svg + '</div>' +
-    '<div class="card a-liste">' + aZeile('transparent', 'Bester Wert', q.w(best.v) + ' <small>' + dRow(best.d) + '</small>') + (anf.d !== a.d ? aZeile('transparent', 'Beginn', q.w(anf.v) + ' <small>' + dRow(anf.d) + '</small>') : '') + '</div>';
+  /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert leiser; Varianten bis zu seiner Wahl */
+  const v = VAR.kr || 'A', zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + DF_SHORT.format(parseKey(a.d)) + ' – ' + DF_SHORT.format(parseKey(z.d)) + '</p>' + fZrHTML() + '</div>',
+    hero = sub => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + (sub || '') + '</p></section>',
+    gr = '<div class="a-graph w-graph f-g">' + svg + '</div>', bw = q.w(best.v), bd = DF_SHORT.format(parseKey(best.d));
+  if (v === 'B') return hero() + zr + gr + '<p class="note f-best">Bester Wert ' + bw + ' am ' + bd + (anf.d !== a.d ? ' · Beginn ' + q.w(anf.v) + ' am ' + DF_SHORT.format(parseKey(anf.d)) : '') + '</p>';
+  if (v === 'C') return zr + hero('<br>Bester Wert ' + bw + ' · ' + bd) + gr;
+  return zr + hero() + gr + '<div class="figs">' + fig(bw, '', 'Bester Wert · ' + bd) + (anf.d !== a.d ? fig(q.w(anf.v), '', 'Beginn · ' + DF_SHORT.format(parseKey(anf.d))) : '') + '</div>';
 }
 
 /* ---------- Training: Kraft ---------- */
@@ -10827,7 +10840,7 @@ function hSpark(pts, band, farbe) {
   const W = 120, H = 36, R = 4, vs = pts.map(p => p[1]).concat(band || []), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, 1e-6), x0 = pts[0][0], x1 = Math.max(x0 + 1, pts[pts.length - 1][0]);
   const X = x => 2 + (x - x0) / (x1 - x0) * (W - 2 - R), Y = v => 3 + (hi - v) / sp * (H - 6), line = kurve(pts.map(p => [X(p[0]), Y(p[1])]));
   return '<svg class="hk-sp" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" style="--hk:' + farbe + '">' + (band ? '<rect x="0" width="' + W + '" y="' + Y(band[1]).toFixed(1) + '" height="' + Math.max(1, Y(band[0]) - Y(band[1])).toFixed(1) + '" rx="3"/>' : '') +
-    '<path d="' + line + '"/>' + gEnd(line, farbe) + '</svg>';
+    gFlKlein(line, X(x0), X(x1), H, farbe) + '<path d="' + line + '"/>' + gEnd(line, farbe) + '</svg>';
 }
 /* Satz zur Erholung: welche Teile sie tragen (mehr als eine Spanne über oder unter dem eigenen Schnitt) und was daraus fürs Training folgt */
 function erWarum(e) {
@@ -12387,13 +12400,14 @@ function slWerteHTML(tag) {
 
 /* VARIANTEN (nur bis zu seiner Wahl, dann raus): localStorage takt.var = { er: 'A'|'B'|'C', em: 'A'|'B'|'C' } */
 const VAR = (() => { try { return JSON.parse(localStorage.getItem('takt.var') || '{}') || {}; } catch (e) { return {}; } })();
+if (VAR.ln) document.documentElement.style.cssText += ({ A: '--fl:.22;--ph-schein:6px', B: '--fl:.4;--ph-schein:10px', C: '--fl:.12;--ph-schein:3px' })[VAR.ln] || '';
 /* Kleine Kurve der letzten 30 Nächte mit dem eigenen Bereich als Band (Bevel-Stil, Variante C der Erholung) */
 function nSpark(w, tag) {
   const l = nNaechte().filter(d => d <= tag).slice(-30).map(d => [d, (T.kp[d] || {})[w.k]]).filter(q => typeof q[1] === 'number'); if (l.length < 3) return '';
   const b = nBasis(w.k, tag), vs = l.map(q => q[1]).concat(b.m != null ? [b.lo, b.hi] : []), lo = Math.min(...vs), hi = Math.max(...vs), sp = hi - lo || 1, W = 120, H = 40;
   const X = i => 2 + i / (l.length - 1) * (W - 6), Y = v => 3 + (hi - v) / sp * (H - 6), line = kurve(l.map((q, i) => [X(i), Y(q[1])]));
   return '<svg class="gw-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + (b.m != null ? '<rect class="gw-band" x="0" width="' + W + '" y="' + Y(b.hi).toFixed(1) + '" height="' + (Y(b.lo) - Y(b.hi)).toFixed(1) + '" rx="4"/>' : '') +
-    '<path class="gw-l" d="' + line + '"/>' + gEnd(line, 'var(--pg)') + '</svg>';
+    gFlKlein(line, X(0), X(l.length - 1), H, 'var(--pg)') + '<path class="gw-l" d="' + line + '"/>' + gEnd(line, 'var(--pg)') + '</svg>';
 }
 /* Kachel eines Werts der Nacht im Stil der Schlaf-Kacheln (Auftrag 19.12.: „Erholung so wie Schlaf, nur die passenden Werte“); Tipp öffnet wie bisher das Blatt mit der Kurve der Nacht */
 function nGwk(w0, tag, breit) {
@@ -12843,9 +12857,10 @@ function slTrendSVG(m, tag, n) {
   let g = '<line class="sl-avg" style="stroke:' + c + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(av)) + '" y2="' + f(Y(av)) + '"/>';
   for (let v = lo; v <= hi + 1e-9; v += step) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + slAx(m, v) + '</text>';
   const xy = gl.map(q => [X(q.x), Y(q.v)]), line = kurve(xy), base = m.uhr ? OB : VH - B, pts = [];
+  /* Fläche seit dem Auftrag 19.12. auch bei 30 Tagen (bis dahin nur 6 Monate) */
+  if (!m.uhr) g += '<defs><linearGradient id="sl-fade" x2="0" y2="1"><stop offset="0" style="stop-color:' + c + ';stop-opacity:var(--fl)"/><stop offset="1" style="stop-color:' + c + ';stop-opacity:0"/></linearGradient></defs>' +
+    gFlaeche(line, f(xy[0][0]), base, 'sl-fade', gl[gl.length - 1].x === z.k - 1 ? VW : 0, 'sl-fl');
   if (woche) {
-    if (!m.uhr) g += '<defs><linearGradient id="sl-fade" x2="0" y2="1"><stop offset="0" style="stop-color:' + c + ';stop-opacity:.18"/><stop offset="1" style="stop-color:' + c + ';stop-opacity:0"/></linearGradient></defs>' +
-      gFlaeche(line, f(xy[0][0]), base, 'sl-fade', gl[gl.length - 1].x === z.k - 1 ? VW : 0, 'sl-fl');
     gl.forEach((q, i) => pts.push([xy[i][0], xy[i][1], lab(q.t, q.v, true)]));
   }
   else pv.forEach(q => { const x = X(slDn(q[0]) - z.a0), y = Y(q[1]); g += '<circle class="sl-pt" style="fill:' + c + '" cx="' + f(x) + '" cy="' + f(y) + '" r="2.6"/>'; pts.push([x, y, lab(DF_SHORT.format(parseKey(q[0])), q[1])]); });
