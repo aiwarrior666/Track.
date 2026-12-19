@@ -32,8 +32,6 @@ async function oeffnen(o = {}) {
   /* Die Frage nach der Reserve liegt seit v140 als Ebene über dem ganzen Training und fängt jeden Tipp ab. Tests, die nur Sätze abhaken, sehen sie deshalb nicht (wie bis v139 die Reihe unter den Sätzen,
      die nichts verdeckte): Sie bleibt im Aufbau, nur unsichtbar. o.reserve zeigt sie (tests/gym.js, Reserve je Satz). */
   if (!o.reserve) await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.l-resv{display:none!important}'; document.head.appendChild(st); }));
-  /* Planer und Finanzen sind seit 19.12. aus Track. ausgebaut (AUSGEBAUT in index.html). Die Reihen von davor prüfen mit diesem Schalter weiter alles Übrige; tests/ausbau.js setzt o.ausbau und prüft den Ausbau selbst. */
-  if (!o.ausbau && !process.env.AUSBAU) await ctx.addInitScript(() => { window.__alleBereiche = 1; });   // AUSBAU=1: ein ganzer Lauf im Ausbau-Modus (Vergleichsbilder vor dem Löschen des Codes)
   if (o.skript) await ctx.addInitScript(o.skript);   // läuft vor jedem Laden der Seite, z. B. um die iPhone-Hülle nachzustellen
   const page = await ctx.newPage(), fehler = [];
   page.on('pageerror', e => fehler.push('Seitenfehler: ' + e.message + (process.env.STAPEL ? e.stack : '')));
