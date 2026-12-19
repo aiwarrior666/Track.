@@ -4052,7 +4052,8 @@ const ovDa = k => k === 'training' ? istAn('kraft') || istAn('cardio') : istAn('
 /* Zeilen des Widgets „Überblick“ (v155): höchstens vier in seiner Reihenfolge; das kleine Widget zeigt die ersten zwei. Ohne Wahl wie bisher Gym, Gewicht, Laufen, Finanzen. */
 const WID = [['gym', 'Gym'], ['gewicht', 'Gewicht'], ['laufen', 'Laufen'], ['geld', 'Finanzen'], ['arbeit', 'Arbeit'], ['uni', 'Uni']], WID_STD = ['gym', 'gewicht', 'laufen', 'geld'];
 const widWahl = () => { const l = (E.wid || []).filter(k => WID.some(q => q[0] === k)); return l.length ? l : WID_STD; };
-const ovFolge = () => (E.ovReihe || []).map(k => OV.find(q => q[0] === k)).filter(Boolean).concat(OV.filter(q => (E.ovReihe || []).indexOf(q[0]) < 0));   // Reihenfolge der Übersicht auf Heute (v150)
+const ovReiheNeu = () => E.ovReihe && E.ovReihe.indexOf('erholung') >= 0 ? E.ovReihe : [];   // Prüfer 19.12.: eine Reihenfolge der alten Karten (vor 18.12., ohne Erholung) gilt nicht für die Kacheln
+const ovFolge = () => ovReiheNeu().map(k => OV.find(q => q[0] === k)).filter(Boolean).concat(OV.filter(q => ovReiheNeu().indexOf(q[0]) < 0));   // Reihenfolge der Übersicht auf Heute (v150)
 /* Bereiche zum Abschalten (v125, sein Wunsch: „selbst wählen, welche Bereiche unten überhaupt angezeigt werden … theoretisch zu einer Gym-App (auch ohne Cardio) alleine machen“).
    weg = abgeschaltete Bereiche ({ gewicht: 1, … }); Gym (kraft) und Cardio zählen einzeln, „Training“ steht in der Leiste, solange eines von beiden an ist.
    Ein abgeschalteter Bereich fehlt in der Leiste, in der Wahl des Starts und auf Heute (Zeile, Schnell-Knopf, Woche, Monat, Kalender); seine Daten bleiben und werden weiter gesichert.
@@ -4144,7 +4145,7 @@ function normE(o) {
     if (o.hgw === 0) out.hgw = 0;
     /* Anordnung der Seiten (v257): je Seite Reihenfolge o und ausgeblendet h als Schlüssel der Blöcke; die Seiten stehen hier ausgeschrieben wie oben (LAY steht beim Laden noch nicht) */
     if (o.lay && typeof o.lay === 'object') { const l = {}, f = a => Array.isArray(a) ? a.filter((k, i) => typeof k === 'string' && /^[a-z0-9-]{1,48}$/.test(k) && a.indexOf(k) === i).slice(0, 60) : [];
-      ['heute', 'nacht', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'].forEach(q => { const x = o.lay[q]; if (!x || typeof x !== 'object') return; const y = { o: f(x.o), h: f(x.h) }; if (y.o.length || y.h.length) l[q] = y; });
+      ['heute', 'nacht', 'schlaf', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'].forEach(q => { const x = o.lay[q]; if (!x || typeof x !== 'object') return; const y = { o: f(x.o), h: f(x.h) }; if (y.o.length || y.h.length) l[q] = y; });
       if (Object.keys(l).length) out.lay = l; }
     if (o.slt === 14 || o.slt === 30) out.slt = o.slt;   // Ø im Blatt Schlaf über 14 oder 30 statt 7 Tage (v258, 30 seit v272); fehlt = 7
     if (o.slr === 180) out.slr = 180;   // Zeitraum auf „Letzte …“ und in den Ebenen des Schlafs: 6 Monate (v272); fehlt = 30 Tage
@@ -5211,7 +5212,7 @@ function kmVon(sp, pu, z) {
     while (rest > 1e-9 && m + rest >= 1000 - 1e-6 && out.length < 100) { const f = Math.min(1, (1000 - m) / rest); t += dt * f; dt -= dt * f; rest -= 1000 - m; m = 0; out.push([Math.round(t - t0), pn ? Math.round(ps / pn) : 0]); t0 = t; ps = pn = 0; }
     m += rest; t += dt;
   }
-  if (m >= 100 && out.length < 100 && t - t0 >= 60) out.push([Math.round(t - t0), pn ? Math.round(ps / pn) : 0, Math.round(m)]);
+  if (m >= 100 && out.length < 100 && t - t0 >= 60) out.push([Math.round(t - t0), pn ? Math.round(ps / pn) : 0, Math.min(999, Math.round(m))]);   // Prüfer 19.12.: 999,6 m gerundet auf 1000 ließ normT alle Abschnitte verwerfen
   return out.length && out.every(k => k[0] >= 60) ? out : null;
 }
 /* Bestleistungen im Lauf (Cardio neu): schnellste Zeit über 1, 5, 10 km, Halbmarathon, Marathon, beginnend an einer Grenze der 10-s-Abschnitte, das Ende eingerechnet; Stehen zählt mit (echte Zeit) */
@@ -5258,9 +5259,9 @@ const z2Anteil = r => { if (!r.hz) return null; const z = zonen(r.hz), s = z.red
    die Prognose bleibt damit vorsichtig). */
 const vdot = (m, s) => { const v = m / s * 60, t = s / 60; return (-4.6 + 0.182258 * v + 0.000104 * v * v) / (0.8 + 0.1894393 * Math.exp(-0.012778 * t) + 0.2989558 * Math.exp(-0.1932605 * t)); };
 function zeitFuer(m, vd) { let a = m / 8, b = m / 1.2; for (let i = 0; i < 40; i++) { const t = (a + b) / 2; if (vdot(m, t) > vd) a = t; else b = t; } return (a + b) / 2; }
-function bestForm(alle) {
-  const ab = keyOf(addDays(new Date(), -55)); let best = 0;   // 56 Tage mit heute
-  alle.forEach(r => { if (r.d < ab) return; if (r.s >= 600) best = Math.max(best, vdot(r.m, r.s)); (r.iv || []).forEach(b => { if (b[1] >= 180) best = Math.max(best, vdot(b[0], b[1])); }); });
+function bestForm(alle, bis) {   // bis (Prüfer 19.12.): die 56 Tage bis zu diesem Tag statt bis heute (Prognose eines Wettkampfs)
+  const ab = keyOf(addDays(isKey(bis) ? parseKey(bis) : new Date(), -55)); let best = 0;   // 56 Tage mit heute
+  alle.forEach(r => { if (r.d < ab || (isKey(bis) && r.d > bis)) return; if (r.s >= 600) best = Math.max(best, vdot(r.m, r.s)); (r.iv || []).forEach(b => { if (b[1] >= 180) best = Math.max(best, vdot(b[0], b[1])); }); });
   return best >= 20 ? best : 0;
 }
 /* Die letzten acht Wochen (Montag bis Sonntag), die laufende zuletzt: Kilometer locker (Zone 2, Langer Lauf, Läufe ohne Art) und hart (Tempo, Intervall, Wettkampf) */
@@ -5469,7 +5470,7 @@ function karteHTML(r, w, h) {
   const k = kKey(r, w, h), b = kBild[k], hin = i => '<div class="k-flaeche" data-karte="' + esc(k) + '" style="aspect-ratio:' + w + '/' + h + '">' + i + '</div>';
   if (b == null && kKann(r)) { kBild[k] = ''; hPost({ art: 'karte', nr: ++kNr, id: r.h || '', rt: r.rt || null, w, h, dunkel: kDunkel(), stil: r.rt ? 'ohne' : 'tempo', key: k }); }
   const bild = b && b.b ? '<img class="k-bild" src="' + esc(b.b) + '" alt="Karte der Strecke">' : '';
-  if (!r.rt) return bild || kKann(r) ? hin(bild) : '';
+  if (!r.rt) return bild ? hin(bild) : b === '' ? hin('') : '';   // ohne Strecke: das Bild der App, während es lädt die Fläche, ohne Antwort nichts
   const xy = b && b.xy && b.xy.length === r.rt.length ? b.xy : karteXY(r.rt, w, h), st = kStufen(r, lFarbe) || kStufen(r, 'tempo') || [], f = v => v.toFixed(1);
   let wege = ''; for (let s = -1; s < 5; s++) { let dd = ''; st.forEach((x, i) => { if (x === s) dd += 'M' + f(xy[i][0]) + ' ' + f(xy[i][1]) + 'L' + f(xy[i + 1][0]) + ' ' + f(xy[i + 1][1]); }); if (dd) wege += '<path class="s' + s + '" d="' + dd + '"/>'; }
   const a = xy[0], z = xy[xy.length - 1], unter = xy.map((q, i) => (i ? 'L' : 'M') + f(q[0]) + ' ' + f(q[1])).join('');
@@ -5478,7 +5479,7 @@ function karteHTML(r, w, h) {
 }
 function karteAntwort(o) {
   if (!o || typeof o.key !== 'string' || !(o.key in kBild)) return;
-  if (typeof o.bild !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.bild)) return;
+  if (typeof o.bild !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.bild)) { if (kBild[o.key] === '') { kBild[o.key] = { b: null }; const d = $('#ansheet'); if (lEb && d.open) { const s = d.scrollTop; anMalen(); d.scrollTop = s; } } return; }   // keine Karte (Lauf ohne GPS): keine leere Fläche
   const xy = Array.isArray(o.xy) && o.xy.every(q => Array.isArray(q) && q.length === 2 && q.every(v => typeof v === 'number' && isFinite(v))) ? o.xy : null;
   kBild[o.key] = { b: o.bild, xy };
   const d = $('#ansheet'); if (lEb && d.open) { const s = d.scrollTop; anMalen(); d.scrollTop = s; }
@@ -5504,18 +5505,19 @@ const lFrueher = (r, alle) => alle.filter(q => (q.d < r.d || (q.d === r.d && q.i
 /* Fazit in einem Satz: Kopf (fett, in der Farbe der Bewertung) und was dahinter steht */
 function lFazit(r, alle) {
   const vor = lFrueher(r, alle), z = r.hz ? zonen(r.hz) : null, zs = z ? z.reduce((a, b) => a + b, 0) : 0, kmV = (r.km || []).filter(q => !q[2]).map(kmPace);
-  const ref = vor.filter(q => q.eff).slice(-5), e = ref.length ? mittelV(ref.map(q => q.eff)) : null, effT = r.eff && e ? 'Effizienz ' + kPz(r.eff / e - 1) + ' gegen deine letzten ' + (ref.length === 1 ? 'Lauf' : ref.length + ' Läufe') : '';
+  const ref = vor.filter(q => q.eff).slice(-5), e = ref.length ? mittelV(ref.map(q => q.eff)) : null, effT = r.eff && e ? 'Effizienz ' + kPz(r.eff / e - 1) + ' gegen ' + (ref.length === 1 ? 'deinen letzten Lauf' : 'deine letzten ' + ref.length + ' Läufe') : '';
   if (r.a === 'z2' || !r.a) {
     const an = zs ? z[1] / zs * 100 : null;
     if (r.dr != null && r.dr >= 5) return ['down', 'Zu schnell für Grundlage', 'Pulsdrift ' + fDr(r.dr) + ' %: langsamer laufen, bis sie unter 5 % bleibt'];
     if (an != null && an < 70) return ['down', 'Teils über Zone 2', n0(an) + ' % in Zone 2' + (effT ? ' · ' + effT : '')];
-    return ['up', 'Saubere Grundlage', (an != null ? n0(an) + ' % in Zone 2' : '') + (r.dr != null ? ', Drift ' + fDr(r.dr) + ' %' : '') + (effT ? ' · ' + effT : '')];
+    if (an == null && r.dr == null) return ['', LART_N[r.a] || 'Lauf', effT];   // Prüfer 19.12.: ohne Zonen und Drift kein Urteil
+    return ['up', 'Saubere Grundlage', (an != null ? n0(an) + ' % in Zone 2' : '') + (r.dr != null ? (an != null ? ', ' : '') + 'Drift ' + fDr(r.dr) + ' %' : '') + (effT ? ' · ' + effT : '')];
   }
   if (r.a === 'll' && kmV.length >= 4) { const h = kmV.length >> 1, d = mittelV(kmV.slice(-h)) - mittelV(kmV.slice(0, h));
     return d <= 5 ? ['up', d < -5 ? 'Hinten raus schneller' : 'Gleichmäßig durchgezogen', 'Zweite Hälfte ' + (Math.abs(d) < 1 ? 'gleich schnell' : fmtPace(Math.abs(d)) + ' /km ' + (d < 0 ? 'schneller' : 'langsamer'))] : ['down', 'Hinten raus eingebrochen', 'Zweite Hälfte ' + fmtPace(d) + ' /km langsamer']; }
   if (r.a === 'tp' && kmV.length >= 2) { const m = mittelV(kmV), s = mittelV(kmV.map(v => Math.abs(v - m))); return s <= 8 ? ['up', 'Tempo sauber gehalten', 'km-Zeiten nur ±' + n0(s) + ' s auseinander'] : ['down', 'Tempo schwankt', 'km-Zeiten ±' + n0(s) + ' s auseinander']; }
   if (r.a === 'is' && r.iv) { const d = dIv(r); return [d ? d.c : '', ivText(r.iv) + ' mit ' + kg(ivKmh(r.iv)) + ' km/h', d ? d.t + ' gegen das letzte ähnliche Intervall' : 'Erstes Intervall dieser Art']; }
-  if (r.a === 'wk') { const vd = bestForm(alle.filter(q => q.d < r.d)); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; return [d <= 0 ? 'up' : 'down', d <= 0 ? 'Schneller als vorhergesagt' : 'Langsamer als vorhergesagt', fmtDauer(Math.abs(d)) + (d <= 0 ? ' unter' : ' über') + ' der Prognose von ' + fmtDauer(p)]; } }
+  if (r.a === 'wk') { const vd = bestForm(alle.filter(q => q.d < r.d), r.d); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; return [d <= 0 ? 'up' : 'down', d <= 0 ? 'Schneller als vorhergesagt' : 'Langsamer als vorhergesagt', fmtDauer(Math.abs(d)) + (d <= 0 ? ' unter' : ' über') + ' der Prognose von ' + fmtDauer(p)]; } }
   return ['', LART_N[r.a] || 'Lauf', effT];
 }
 /* Vergleich eines Werts mit dem Schnitt der letzten fünf Läufe derselben Art; rich 1: höher ist besser, −1: tiefer */
@@ -7237,7 +7239,7 @@ function openCal(mode, sel, ansicht) {   // ansicht 'monat': Kalender auf Heute 
      der Kalender öffnet sich mit der Antwort (TrackHuelle.termine, kalWill „cal:Tag“). */
   if (mode === 'all' && kalKann() && kal.recht !== 'an' && kal.recht !== 'nein') {
     if (E.kal === 0) setE({ kal: null });
-    kalWill = 'cal:' + (isKey(sel) ? sel : todayKey()); hPost({ art: 'terminAn' }); return;
+    kalWill = 'cal:' + (isKey(sel) ? sel : todayKey()) + (ansicht === 'monat' ? ':monat' : ''); hPost({ art: 'terminAn' }); return;
   }
   cMode = CAL[mode] ? mode : 'all'; cSel = isKey(sel) && (sel <= todayKey() || (cMode === 'all' && kalDa())) ? sel : todayKey();
   cView = kalIos() && ansicht !== 'monat' ? 'tag' : 'monat'; cQ = ''; $('#cs-q').value = '';   // Kalender auf Heute: Ein Tipp auf einen Tag zeigt diesen Tag (wie in iOS); zurück geht es zum Monat
@@ -10797,9 +10799,9 @@ function hKacheln() {
   /* Schlaf: die letzte Nacht (bis heute), gegen den eigenen Bereich der Schlafdauer */
   const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1];
   if (istAn('gewicht') && letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk) {
-    const dauer = d => { const x = T.kp[d]; return x.sl || (x.nb - x.na) / 6e4; }, alle = nn.map(d => [d, dauer(d)]), b = hBand(alle, letzte, 30), v = dauer(letzte);
+    const dauer = d => slMin(T.kp[d]), alle = nn.map(d => [d, dauer(d)]), b = hBand(alle, letzte, 30), v = dauer(letzte);   // Prüfer 19.12.: wie die große Zahl beim Schlaf (ohne Nickerchen, ganze Minuten; vorher bis „7:60“)
     const st = !b ? '' : v < b[0] ? 'kürzer als sonst' : v > b[1] ? 'länger als sonst' : 'wie sonst', ps = alle.slice(-14).map((p, i) => [i, p[1]]), x = T.kp[letzte];
-    l.push({ k: 'schlaf', n: 'Schlaf', v: Math.floor(v / 60) + ':' + pad(Math.round(v % 60)), u: 'h', s: st || nUhr(x.na) + '–' + nUhr(x.nb), c: v < (b ? b[0] : 0) ? 'hk-aus' : '', sub: nUhr(x.na) + '–' + nUhr(x.nb), g: hSpark(ps, b, 'var(--c-weight)'), go: 'data-h="erh"' });
+    l.push({ k: 'schlaf', n: 'Schlaf', v: Math.floor(v / 60) + ':' + pad(v % 60), u: 'h', s: st || nUhr(x.na) + '–' + nUhr(x.nb), c: v < (b ? b[0] : 0) ? 'hk-aus' : '', sub: nUhr(x.na) + '–' + nUhr(x.nb), g: hSpark(ps, b, 'var(--c-weight)'), go: 'data-h="erh"' });
   }
   /* Gewicht: Schnitt und Tempo je Woche wie bisher, Kurve der letzten 28 Tage */
   const wl = withTrend(wList());
@@ -11915,7 +11917,7 @@ document.addEventListener('click', e => { if (e.isTrusted && e.target.tagName ==
    eine Überschrift gehört zum Inhalt darunter, Erklärungen („i“) zum Block davor. Die Werte der Nacht sind je Zeile ein Block in ihrer Karte.
    Gespeichert in E.lay[seite] = { o: Reihenfolge, h: ausgeblendet }, Schlüssel aus der Form des Blocks (blkKey). Verschoben wird nur zwischen Blöcken: Feste Teile behalten ihren Platz.
    Die Karten der Übersicht auf Heute nehmen dafür E.ovReihe und E.aus, dieselben wie in den Einstellungen → Heute. */
-const LAY = ['heute', 'nacht', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'];
+const LAY = ['heute', 'nacht', 'schlaf', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'];   // schlaf: Seite Schlaf seit 18.12. (nacht ist die Erholung mit den Kacheln)
 const LAY_V = ['heute', 'gewicht', 'haushalt', 'training', 'routinen'];
 function laySeite(v) {
   if (v === 'heute') return hMode === 'day' ? 'heute' : null;
@@ -12345,7 +12347,7 @@ function nRuhe(hr, a, b) {
   const r = s.length >= NQ_MIN ? Math.round(s[Math.ceil(s.length / 10) - 1] * 10) / 10 : null;   // length / 10 statt 0.1 * length: 0.1 * 30 ist als Kommazahl knapp über 3
   return r != null && r >= 25 && r <= 150 ? r : null;   // dieselben Grenzen wie normT, sonst stünde der Wert nur bis zum nächsten Laden da
 }
-const nqZeig = () => { if ((gSub === 'nacht' || gSub === 'erholung') && !$('#v-gewicht').hidden) renderWeight(); if (ngdlg.open) paintNacht(); };   // nur die Seite der Nacht zeigt Ruhepuls und Erholung (Heute seit v271 nicht mehr)
+const nqZeig = () => { if ((gSub === 'nacht' || gSub === 'erholung') && !$('#v-gewicht').hidden) renderWeight(); if (!$('#v-heute').hidden && hMode === 'day') renderHome(); if (ngdlg.open) paintNacht(); };   // Prüfer 19.12.: auch die Kachel Erholung auf Heute   // nur die Seite der Nacht zeigt Ruhepuls und Erholung (Heute seit v271 nicht mehr)
 /* Die Antwort der iPhone-App trägt die Pulsmessungen einer Nacht: Ruhewert rechnen und speichern. veraltet: Die Nacht hat sich geändert, während die Antwort unterwegs war;
    der Wert gilt dann der alten Spanne und bleibt als alt markiert (nqx), bis die neue Antwort da ist. Ohne Pulsmessungen in der Antwort (iPhone gesperrt) bleibt alles, wie es ist. */
 function nqAntwort(tag, hr, veraltet) {
@@ -13040,7 +13042,7 @@ const uhrPuls = list => { const v = list.filter(x => typeof x === 'number' && x 
 /* Woher ein Lauf stammt: '' von Hand, 'k' Kurzbefehl (Kennung k + Minute des Beginns), 'h' Health (Kennung von Apple) */
 const laufQuelle = h => !h ? '' : h.charAt(0) === 'k' ? 'k' : 'h';
 function healthRuns(list) {
-  const p = { runs: {}, hk: {} }, have = tRuns(), tk = todayKey(); let n = 0, besser = false, nachArt = false;
+  const p = { runs: {}, hk: {} }, have = tRuns(), tk = todayKey(); let n = 0, besser = false, kand = null;
   (Array.isArray(list) ? list : []).forEach(x => {
     const id = String((x && x.id) || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
     if (!id || p.hk[id] || !isFinite(x.t)) return;
@@ -13057,10 +13059,11 @@ function healthRuns(list) {
     /* Steht am selben Tag schon ein Lauf aus einer anderen Quelle (von Hand, oder Health gegen Kurzbefehl) mit fast gleicher Strecke oder fast gleicher Dauer (bis 10 %), ist es derselbe:
        Er kommt nicht doppelt. Zwei Läufe aus derselben Quelle sind zwei Läufe. */
     if (have.some(o => o.d === r.d && laufQuelle(o.h) !== laufQuelle(id) && (Math.abs(o.m - r.m) <= r.m * 0.1 || Math.abs(o.s - r.s) <= r.s * 0.1))) return;
-    if (E.lNext && !r.a && r.d >= keyOf(addDays(parseKey(tk), -1))) { r.a = E.lNext; nachArt = true; }   // „Nächster Lauf“ (18.12.): der erste neue Lauf von heute bekommt die vorher gewählte Art
+    if (E.lNext && !r.a && r.d >= keyOf(addDays(parseKey(tk), -1)) && (!kand || x.t > kand.t)) kand = { r, t: x.t };   // „Nächster Lauf“ (18.12.): Kandidat ist der jüngste neue Lauf von heute oder gestern
     p.runs[newId()] = r; have.push(r); n++;
   });
-  if (besser || Object.keys(p.hk).length) { tdoc.patch(p); if (nachArt) setE({ lNext: null }); renderTraining(); renderHome(); }
+  if (kand) kand.r.a = E.lNext;   // Prüfer 19.12.: nur ein Lauf bekommt die Art (vorher jeder neue Lauf der Lieferung, auch der von gestern Abend neben dem von heute)
+  if (besser || Object.keys(p.hk).length) { tdoc.patch(p); if (kand) setE({ lNext: null }); renderTraining(); renderHome(); }
   detailsFragen();
   return n;
 }
@@ -13512,7 +13515,7 @@ if (HUELLE) window.TrackHuelle = {
     if (heuteGleich && !cdlg.open) kalMap = null; else if (!gleich) kalNeu();
     if (JSON.stringify(neu.kals) !== JSON.stringify(alt.kals)) hSoon();   // die Kalender zur Wahl gehen an die Schnelleingabe der iPhone-App
     const t = kalWill; kalWill = '';
-    if (t && neu.recht !== 'fehlt' && !document.querySelector('dialog[open]')) { if (t.indexOf('cal:') === 0) openCal('all', t.slice(4)); else openTe(null, 0, t); }
+    if (t && neu.recht !== 'fehlt' && !document.querySelector('dialog[open]')) { if (t.indexOf('cal:') === 0) openCal('all', t.slice(4, 14), t.slice(15) || undefined); else openTe(null, 0, t); }
   },
   /* Der Kalender hat einen Termin nicht angenommen: Grund im Wortlaut, einige Sekunden lang */
   terminFehler(t) { melde('Termin nicht gespeichert: ' + String(t).slice(0, 140)); },

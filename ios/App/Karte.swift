@@ -6,6 +6,9 @@ import MapKit
 /// - zeigen: die Karte im Vollbild zum Verschieben und Zoomen (Nachricht { art: 'karteVoll' }).
 /// Punkte wie in Gesundheit.vereinfacht: [Breite, Länge, Sekunde ab Beginn, Höhe]. Die Strecke ist nach Tempo gefärbt wie in Apples Fitness (langsam rot, schnell grün), wenn stil „tempo“ ist, sonst einfarbig.
 enum Karte {
+    /// Kartenbilder in Arbeit (nur auf dem Hauptfaden angefasst)
+    private static var laufend: [UUID: MKMapSnapshotter] = [:]
+
     private static func ort(_ p: [Double]) -> CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: p[0], longitude: p[1]) }
 
     /// Ausschnitt um alle Punkte, mit Rand (rand als Anteil der Spanne, mindestens 150 m)
@@ -48,7 +51,11 @@ enum Karte {
         o.mapType = .standard
         o.pointOfInterestFilter = .excludingAll
         o.traitCollection = UITraitCollection(userInterfaceStyle: dunkel ? .dark : .light)
-        MKMapSnapshotter(options: o).start(with: .global(qos: .userInitiated)) { schnapp, _ in
+        // Das Werkzeug festhalten, bis es geantwortet hat (Prüfer 19.12.: ohne Halt kann iOS es vorher freigeben, dann käme nie eine Antwort)
+        let werkzeug = MKMapSnapshotter(options: o), kennung = UUID()
+        laufend[kennung] = werkzeug
+        werkzeug.start(with: .global(qos: .userInitiated)) { schnapp, _ in
+            DispatchQueue.main.async { laufend[kennung] = nil }
             guard let schnapp = schnapp else { return fertig(nil, []) }
             let xy = punkte.map { schnapp.point(for: ort($0)) }
             let bild = UIGraphicsImageRenderer(size: o.size, format: { let f = UIGraphicsImageRendererFormat(); f.scale = o.scale; return f }()).image { ctx in
@@ -77,7 +84,7 @@ enum Karte {
                 }
             }
             guard let jpg = bild.jpegData(compressionQuality: 0.82) else { return fertig(nil, []) }
-            fertig("data:image/jpeg;base64," + jpg.base64EncodedString(), xy.map { [($0.x * 10).rounded() / 10, ($0.y * 10).rounded() / 10] })
+            fertig("data:image/jpeg;base64," + jpg.base64EncodedString(), xy.map { p -> [Double] in [(Double(p.x) * 10).rounded() / 10, (Double(p.y) * 10).rounded() / 10] })
         }
     }
 

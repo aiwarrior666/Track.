@@ -245,8 +245,13 @@ final class Gesundheit {
                                     sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, fehler in
             let routen = (proben ?? []).compactMap { $0 as? HKWorkoutRoute }
             if routen.isEmpty { return fertig(fehler == nil ? [] : nil) }
-            var orte: [CLLocation] = [], offen = routen.count, kaputt = false
+            var orte: [CLLocation] = [], offen = routen.count, kaputt = false, gemeldet = false
             let sperre = NSLock()
+            // Zeitgrenze (Prüfer 19.12.): meldet Health nach 20 s kein Ende, gilt die Strecke als nicht geliefert (nil: die Web-App fragt später wieder), damit laufDetails antwortet
+            DispatchQueue.global().asyncAfter(deadline: .now() + 20) {
+                sperre.lock(); let schon = gemeldet; gemeldet = true; sperre.unlock()
+                if !schon { fertig(nil) }
+            }
             for r in routen {
                 // Health liefert die Punkte in Paketen; zuletzt mit fertig = true (oder einem Fehler)
                 self.lager.execute(HKWorkoutRouteQuery(route: r) { _, neu, ende, f in
@@ -254,7 +259,8 @@ final class Gesundheit {
                     orte += neu ?? []
                     if f != nil { kaputt = true }
                     if ende || f != nil { offen -= 1 }
-                    let alle = offen == 0
+                    let alle = offen == 0 && !gemeldet
+                    if alle { gemeldet = true }
                     sperre.unlock()
                     if alle { fertig(kaputt ? nil : Gesundheit.vereinfacht(orte.sorted { $0.timestamp < $1.timestamp }, beginn: training.startDate)) }
                 })

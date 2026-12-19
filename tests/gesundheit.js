@@ -54,6 +54,13 @@ lauf(async () => {
     gleich('Werte: Schnitt der Nacht, Temperatur als Abweichung', await page.$$eval('#v-gewicht .nw b', l => l.map(b => b.textContent)), ['38ms', '96,2%', '60/min', '+0,7°C', '12,0/min']);
     gleich('Erholung: kein Hinweistext, „wie sonst“ steht nicht da, keine Phasen (die stehen beim Schlaf)', await page.evaluate(() => { const v = document.querySelector('#v-gewicht'); return [v.innerText.includes('wie sonst'), !!v.querySelector('.ph-card')]; }), [false, false]);
     gleich('Wortlaut unten in der Kachel', await text(page, '#v-gewicht .nw[data-v="nv"] .nw-s'), 'tiefer als sonst');
+    /* Prüfer 19.12., Fund 1: die Kachel Schlaf auf Heute zeigt dieselbe Dauer wie die Seite (REM + Kern + Tief = 6:50, nicht sl 430 = 7:10) */
+    await bereich(page, 'heute'); gleich('Heute: Kachel Schlaf wie die große Zahl beim Schlaf', await text(page, '#v-heute .hk-schlaf .hk-v'), '6:50h'); await bereich(page, 'gewicht');
+    /* Fund 3: die Anordnung der Seite Schlaf bleibt gespeichert (E.lay.schlaf) */
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.E = Object.assign({}, o.E, { lay: { schlaf: { o: [], h: ['div-ph-card'] } } }); localStorage.setItem('takt.v1', JSON.stringify(o)); });
+    await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');
+    gleich('E.lay.schlaf übersteht das Neuladen', JSON.stringify((await gespeichert(page)).E.lay), JSON.stringify({ schlaf: { o: [], h: ['div-ph-card'] } }));
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); delete o.E.lay; localStorage.setItem('takt.v1', JSON.stringify(o)); }); await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');
     p.ok('vor ist zu, zurück offen', await page.evaluate(() => document.querySelector('#v-gewicht [data-g="next"]').disabled && !document.querySelector('#v-gewicht [data-g="prev"]').disabled));
     await page.click('#v-gewicht [data-g="prev"]'); await page.waitForTimeout(80);
     gleich('zurück: die Nacht davor, alles im Bereich', [await text(page, '#v-gewicht .mnav b'), await kacheln(page)], ['Nacht zum Di., 8. Dez.', 'nv:ok no:ok nq:ok nt:ok nr:ok']);

@@ -205,6 +205,20 @@ lauf(async () => {
     /* Ungültiges fällt beim Laden einzeln weg: Strecke mit Breite 200, km mit Rest an falscher Stelle */
     await hp.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.T.runs.r.rt[1][0] = 200; o.T.runs.r.km[0].push(500); localStorage.setItem('takt.v1', JSON.stringify(o)); });
     await hp.reload(); await hp.waitForTimeout(300); g = await gespeichert(hp);
+    /* Prüfer 19.12., Fund 5: ein Rest von 999,6 m wird nicht zu 1000 m (sonst verwarf normT alle Abschnitte) */
+    await hp.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.T.runs.k = { d: '2026-12-03', m: 3000, s: 1000, hr: 150, a: 'z2', h: 'BBBBBBBB-0000-4000-8000-000000000003', dv: 2 }; localStorage.setItem('takt.v1', JSON.stringify(o)); });
+    await hp.reload(); await hp.waitForTimeout(300); await hp.evaluate(() => window.TrackHuelle.info({ app: '4.2', health: 'an', details: true, route: true })); await hp.waitForTimeout(80);
+    await hp.evaluate(() => window.TrackHuelle.laufDetails([{ id: 'BBBBBBBB-0000-4000-8000-000000000003', z: 10, sp: new Array(100).fill(29.996), pu: new Array(100).fill(150), rv: 1 }])); await hp.waitForTimeout(100);
+    { const k = (await gespeichert(hp)).T.runs.k; P.ok('Rest 999,6 m: als 999 m gespeichert, die zwei vollen km bleiben', k.km && k.km.length === 3 && k.km[2][2] === 999, JSON.stringify(k.km)); }
+    /* Fund 6: ein Lauf ohne Strecke, für den die iPhone-App kein Bild hat, zeigt keine leere Kartenfläche */
+    await bereich(hp, 'training'); await hp.click('#v-training .subtabs [data-v="cardio"]'); await hp.waitForTimeout(100);
+    await hp.evaluate(() => { window.__post = []; });
+    { const z = await hp.$('#v-training [data-t="lauf"][data-id="k"]'); if (!z) { await hp.click('#v-training [data-fold="laeufe"]'); await hp.waitForTimeout(80); } }
+    await hp.click('#v-training [data-t="lauf"][data-id="k"]'); await hp.waitForTimeout(150);
+    const kk = await hp.evaluate(() => window.__post.filter(q => q.art === 'karte').map(q => q.key));
+    await hp.evaluate(k => window.TrackHuelle.karte({ key: k }), kk[0]); await hp.waitForTimeout(100);
+    P.ok('Lauf ohne Strecke, App ohne Bild: keine leere Kartenfläche, die Zahlen stehen groß', kk.length === 1 && !(await hp.$('#an-body .k-flaeche')) && !!(await hp.$('#an-body .l-gross')), JSON.stringify(kk));
+    await hp.click('#an-close'); await hp.waitForTimeout(300);
     P.ok('ungültige Strecke und km fallen weg, der Lauf und seine Bestleistung bleiben', !g.T.runs.r.rt && !g.T.runs.r.km && g.T.runs.r.be[1000] === 480 && g.T.runs.r.m === 3900, JSON.stringify(g.T.runs.r));
     /* Scheibe 2 und 4: Seite des Laufs. Zeile → Seite mit Zahlen, Abschnitten, Zusatz Zone 2; die Karte wird bei der iPhone-App angefragt, ihre Antwort ersetzt die Linie; „Lauf ändern“ öffnet das Blatt */
     await hp.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.T.runs.r.rt = [[50.11, 8.68, 0, 100], [50.112, 8.682, 600, 104], [50.115, 8.685, 2520, 98]]; o.T.runs.r.km = [[420, 149], [600, 140], [600, 140], [540, 140, 900]]; localStorage.setItem('takt.v1', JSON.stringify(o)); });
@@ -244,6 +258,17 @@ lauf(async () => {
     await hp.evaluate(() => window.TrackHuelle.laeufe([{ id: 'CCCCCCCC-0000-4000-8000-000000000010', t: new Date('2026-12-05T17:00:00').getTime(), m: 16000, s: 5700, hr: 142 }])); await hp.waitForTimeout(100);
     g = await gespeichert(hp); const neu = Object.values(g.T.runs).find(r => r && r.d === '2026-12-05');
     P.ok('Lauf von heute: als Langer Lauf gespeichert, ohne Frage; die Wahl ist wieder offen', neu && neu.a === 'll' && !g.E.lNext, JSON.stringify([neu, g.E.lNext]));
+    /* Prüfer 19.12., Fund 2: kommen zwei neue Läufe in einer Lieferung (gestern Abend und heute), bekommt nur der jüngste die Art */
+    await hp.click('#v-training .c-next .pull-k'); await hp.click('#v-training .c-next [data-t="naechst"][data-v="tp"]'); await hp.waitForTimeout(100);
+    await hp.evaluate(() => window.TrackHuelle.laeufe([{ id: 'CCCCCCCC-0000-4000-8000-000000000011', t: new Date('2026-12-04T19:00:00').getTime(), m: 7000, s: 2400, hr: 141 }, { id: 'CCCCCCCC-0000-4000-8000-000000000012', t: new Date('2026-12-05T07:00:00').getTime(), m: 8000, s: 2400, hr: 160 }])); await hp.waitForTimeout(100);
+    g = await gespeichert(hp); { const g4 = Object.values(g.T.runs).find(r => r && r.d === '2026-12-04'), g5 = Object.values(g.T.runs).find(r => r && r.m === 8000);
+      P.ok('zwei Läufe in einer Lieferung: nur der jüngste wird Tempo, der von gestern bleibt ohne Art', g5 && g5.a === 'tp' && g4 && !g4.a && !g.E.lNext, JSON.stringify([g4, g5, g.E.lNext])); }
+    /* Fund 7: ein Zone-2-Lauf ohne Werte der Uhr bekommt kein grünes Urteil („Saubere Grundlage“) */
+    await hp.evaluate(() => { window.__l = 1; }); await hp.click('#v-training .c-art-w .pull-k'); await hp.click('#v-training .c-art-w [data-t="art"][data-v="z2"]'); await hp.waitForTimeout(80);
+    { const z = await hp.$('#v-training [data-t="lauf"][data-id="a"]'); if (!z) { await hp.click('#v-training [data-fold="laeufe"]'); await hp.waitForTimeout(80); } }
+    await hp.click('#v-training [data-t="lauf"][data-id="a"]'); await hp.waitForTimeout(150);
+    P.ok('Zone 2 ohne Zonen und Drift: kein Urteil, nur die Art', (await text(hp, '#an-body .l-fazit b')) === 'Zone 2', await text(hp, '#an-body .l-fazit b'));
+    await hp.click('#an-close'); await hp.waitForTimeout(300);
     /* Scheibe 5: Bestzeiten über alle Läufe. Ohne Werte der Uhr zählt ein ganzer Lauf mit seiner Strecke (5 km in 30:00; 6 km sind über 5 % zu lang für 5 km), sonst nichts */
     await hp.click('#v-training .c-art-w .pull-k'); await hp.click('#v-training .c-art-w [data-t="art"][data-v="z2"]'); await hp.waitForTimeout(100);
     P.enthaelt('Bestzeiten: Klappzeile mit 5 km in 30:00', await text(hp, '#v-training [data-fold="cardioBest"]'), ['Bestzeiten', '1 Strecke', '5 km 30:00']);
