@@ -10798,7 +10798,7 @@ const BLW = [
 /* Stressmonitor (Auftrag 19.12.: „möglichst live wie bei Bevel, aber eigenes Design“; danach mit seinen Bildern aus Bevel: „Stressanzeige in eigenem Stil, aber gleiche Funktionsweise“).
    Live ohne neue Installation: Die Nachricht nacht der iPhone-App liefert die Pulsmessungen jeder Spanne bis 16 Std; Track. fragt den Tag ab Mitternacht (Kennung stress, nach 16 Uhr
    ein zweites Stück stress2) beim Öffnen; seit v311 danach nur noch das Neue (Kennung stressN, siehe stHolen). Ab iPhone-App 4.2 kommen Schritte (st) mit.
-   Je Viertelstunde mit Messungen: x = (Puls − Ruhepuls der Nacht) ÷ (Pulsmax − Ruhepuls), Stress = (x − 0,03) ÷ 0,45, begrenzt 0–100 (Puls 95 bei Ruhepuls 49 ≈ 60 „mittel“, wie Bevel
+   Je Viertelstunde mit Messungen: x = (Puls − Ruhepuls) ÷ (Pulsmax − Ruhepuls), Ruhepuls und HRV aus der eigenen Basis (stBasis, v312; bis v311 der letzten Nacht), Stress = (x − 0,03) ÷ 0,45, begrenzt 0–100 (Puls 95 bei Ruhepuls 49 ≈ 60 „mittel“, wie Bevel
    bei ihm am 19.12.); liegt eine HRV-Messung darin und ist sie unter 75 % der HRV der Nacht +10, über 110 % −10. Im Schlaf zählt alles (Schlafstress), wach nur Ruhe:
    Bewegung, Training und die Erholung danach fallen heraus (Regeln bei stViertel).
    Stufen wie Bevel: gering bis 33, mittel bis 66, hoch. Je Tag gespeichert in T.kp[tag].sz = [Ø, Ø wach, Ø im Schlaf, höchster, niedrigster] und sm = Minuten [gering, mittel, hoch]:
@@ -10896,9 +10896,19 @@ function stTraining(tag) {
    Viertelstunde), genügt eine erhöhte: Sie steht dann für mehrere Minuten.
    HRV je Viertelstunde: liegt eine RMSSD-Messung darin (hz, Maß für den Vagus: Task Force 1996, Shaffer und Ginsberg 2017) und ist die RMSSD der Nacht bekannt (nz), zählt sie
    gegen nz; sonst SDNN gegen SDNN (hv, nv). Je Viertelstunde entschieden, nicht je Tag: Eine einzelne RMSSD-Messung schaltet die SDNN-Messungen des Tages nicht ab (Gegenprüfer 19.12.). */
+/* Eigene Basis des Stress (v312): Median von Ruhepuls und HRV der Nächte der letzten 60 Tage samt heute (ab 7 Nächten mit dem Wert), wie Bevel es für Stress und Erholung
+   beschreibt (Hilfe von Bevel: „60-day running averages of your HRV/RHR data“); Median statt Schnitt wie in der Erholung, damit einzelne Ausreißer die Basis nicht verschieben.
+   Bis v311 die Werte nur der letzten Nacht: Nach einer schlechten Nacht (Ruhepuls hoch, HRV tief: krank, Alkohol, zu wenig Schlaf) galt derselbe Puls am Tag als weniger
+   Stress, gerade dann, wenn der Körper mehr davon hat. Mit weniger als 7 Nächten weiter die letzte Nacht. → { ruhe, nz, nv } */
+function stBasis(tag) {
+  const x = T.kp[tag] || {}, von = keyOf(addDays(parseKey(tag), -60)), tage = Object.keys(T.kp).filter(d => d >= von && d <= tag);
+  const med = k => { const l = tage.map(d => (T.kp[d] || {})[k]).filter(v => typeof v === 'number' && v > 0); return l.length >= 7 ? erMed(l) : typeof x[k] === 'number' ? x[k] : null; };
+  const r = med('nq');
+  return { ruhe: r != null ? r : blRuhe(tag), nz: med('nz'), nv: med('nv') };
+}
 function stViertel() {
   const d = ST.dat; if (!d || d.tag !== todayKey()) return [];
-  const x = T.kp[d.tag] || {}, ruhe = typeof x.nq === 'number' ? x.nq : blRuhe(d.tag), mx = blMax(d.tag), o = {}, V = 9e5;
+  const x = T.kp[d.tag] || {}, bs = stBasis(d.tag), ruhe = bs.ruhe, mx = blMax(d.tag), o = {}, V = 9e5;
   const in15 = (l, k) => (l || []).filter(q => q[0] >= k && q[0] < k + 9e5).map(q => q[1]);
   const schlaf = t => x.na && t >= x.na && t < x.nb;
   d.hr.forEach(q => { const r = (q[1] - ruhe) / (mx - ruhe), n = schlaf(q[0]), k = Math.floor(q[0] / V) * V, z = o[k] = o[k] || { v: [], n, alle: 0, hoch: 0 };
@@ -10910,7 +10920,7 @@ function stViertel() {
   const lang = k => belastet(k) && (belastet(k - V) || belastet(k + V));
   const raus = k => belastet(k) || schritte(k) > 100 || belastet(k - V) || belastet(k - 2 * V) || lang(k - 3 * V) || lang(k - 4 * V);
   return Object.keys(o).map(Number).sort((a, b) => a - b).filter(k => o[k].v.length && (o[k].n || !raus(k))).map(k => {
-    let v = schnitt(o[k].v); const hz = typeof x.nz === 'number' ? in15(d.hz, k) : [], h = hz.length ? hz : in15(d.hv, k), hv0 = hz.length ? x.nz : x.nv || null;
+    let v = schnitt(o[k].v); const hz = bs.nz != null ? in15(d.hz, k) : [], h = hz.length ? hz : in15(d.hv, k), hv0 = hz.length ? bs.nz : bs.nv || null;
     if (hv0 && h.length && !o[k].n) { const m = schnitt(h); v += m < 0.75 * hv0 ? 10 : m > 1.1 * hv0 ? -10 : 0; }
     return { t: k, v: Math.round(clamp(v, 0, 100)), n: o[k].n };
   });
@@ -10985,7 +10995,7 @@ function vwHTML(tag) {
 /* Blatt Stress: seine Wahl A aus Tafel 8 (großer Bogen) */
 function stBlattHTML() {
   const q = stViertel(), s = stTag(q), d = ST.dat; if (!s) return '<p class="note">' + (HUELLE ? 'Stress wird geladen …' : 'Stress kommt aus der iPhone-App.') + '</p>';
-  const tag = d.tag, x = T.kp[tag] || {}, lh = d.hr[d.hr.length - 1], hl = (typeof x.nz === 'number' ? d.hz || [] : []).concat(d.hv).sort((a, b) => a[0] - b[0]), lv = hl[hl.length - 1];   // die jüngste HRV-Messung, RMSSD oder SDNN (stViertel rechnet mit beiden)
+  const tag = d.tag, x = T.kp[tag] || {}, lh = d.hr[d.hr.length - 1], hl = (stBasis(tag).nz != null ? d.hz || [] : []).concat(d.hv).sort((a, b) => a[0] - b[0]), lv = hl[hl.length - 1];   // die jüngste HRV-Messung, RMSSD oder SDNN (stViertel rechnet mit beiden)
   const alle = []; for (let i = 30; i >= 0; i--) { const k = keyOf(addDays(parseKey(tag), -i)), y = (T.kp[k] || {}).sz; if (y && y[0] != null) alle.push([k, y[0]]); }
   const b = hBand(alle, tag, 6), satz = !b ? 'Dein üblicher Bereich steht nach 7 Tagen mit Messungen.' : s.av > b[1] ? 'Dein Stress liegt heute über deinem üblichen Bereich. Ein paar ruhige Minuten, ein Spaziergang oder langsames Atmen holen ihn herunter.' : s.av < b[0] ? 'Ein ruhiger Tag: Dein Stress liegt unter deinem üblichen Bereich.' : 'Ein typischer Tag: Dein Stress liegt in deinem üblichen Bereich. Im Moment musst du nichts tun.';
   let h = '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div><div class="figs">' + (lv ? fig(kg(lv[1], 0), 'ms', 'Letzte HRV · ' + nUhr(lv[0])) : '') + fig(kg(lh[1], 0), '/min', 'Letzter Puls · ' + nUhr(lh[0])) + '</div><p class="note st-satz">' + satz + '</p>';

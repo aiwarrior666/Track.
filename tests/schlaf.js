@@ -360,5 +360,18 @@ lauf(async () => {
     const g = await lauf11(11999);
     gleich('Gegenfall: 11 999 Messungen → keine Nachfrage, gleich gerechnet (alles 9)', [g.mehr.length, g.sz, g.fehler], [0, [9, 9, null, 9, 9], 0]);
   }
+  /* 12. Eigene Basis (v312, wie Bevel: Ruhepuls und HRV über 60 Tage): 20 Nächte mit Ruhepuls 50 und RMSSD 60, heute nach einer schlechten Nacht Ruhepuls 60 und RMSSD 40.
+         8:00–8:15 Puls 74, eine RMSSD-Messung 40. Basis 50 und 60: x = 24 ÷ 140 → 31, RMSSD 40 unter 75 % von 60 → +10 = 41.
+         Bis v311 gegen die letzte Nacht: x = 14 ÷ 130 → 17, RMSSD 40 gegen 40 → 0 = 17.
+         Gegenfall: nur 6 Nächte mit den Werten → weiter die letzte Nacht (17). */
+  {
+    const a8 = new Date(2026, 11, 9, 8, 0).getTime();
+    const basis = async n => { const kp = naechte(); Object.keys(kp).sort().slice(-1 - n, -1).forEach(d => { kp[d].nq = 50; kp[d].nz = 60; }); kp[TK].nq = 60; kp[TK].nz = 40;
+      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: daten(kp) });
+      await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stress', hr: [[a, 74], [a + 3e5, 74], [a + 6e5, 74]], hz: [[a + 3e5, 40]], hv: [], st: [] }), a8); await page.waitForTimeout(150);
+      const r = [((await gespeichert(page)).T.kp[TK] || {}).sz, fehler.length]; await browser.close(); return r; };
+    gleich('Stress gegen die eigene Basis (Median von 21 Nächten: Ruhepuls 50, RMSSD 60), nicht gegen die schlechte letzte Nacht: 41', await basis(20), [[41, 41, null, 41, 41], 0]);
+    gleich('Gegenfall: weniger als 7 Nächte mit Ruhepuls und HRV → wie bisher gegen die letzte Nacht: 17', await basis(5), [[17, 17, null, 17, 17], 0]);
+  }
   p.ende();
 });
