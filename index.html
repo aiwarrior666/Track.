@@ -2078,7 +2078,6 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .hk-v small{font-family:var(--body);font-size:var(--t-klein);color:var(--muted);margin-left:4px}
 .hk-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
 .hk-s.hk-er3{color:var(--accent)} .hk-s.hk-er2{color:var(--good)} .hk-s.hk-er0,.hk-s.hk-aus{color:var(--rot)}
-.hk-satz{font-size:var(--t-neben);color:var(--muted);line-height:1.35}
 .hk .hk-sp{width:100%;height:36px;margin-top:auto}
 .hk-sp rect{fill:var(--hk);opacity:.14} .hk-sp path:not(.g-end){fill:none;stroke:var(--hk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .hk-woche{display:flex;gap:8px;margin-top:auto;padding-top:8px}
@@ -2093,38 +2092,21 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .hk-c>.hk.gross{grid-column:1/-1;min-height:0;padding:12px 16px}
 .hk.gross .hk-v{font-size:var(--t-gross)}
 .hk:active{opacity:var(--gedrueckt)}
-/* Gesundheit: Werte als Liste (18.12. abends): Zeile mit Name, Zahl, Stand gegen den eigenen Bereich und den letzten 30 Nächten */
+/* Gesundheit: Werte der Nacht als Kacheln zu zweit (seine Wahl B 19.12.): Name, Zahl, eigener Bereich mit Punkt, Stand */
 .er-satz{margin:-4px 4px 12px}
-.gw-liste{padding:0 16px}
-.gw{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;width:100%;min-height:72px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink)}
-.gw:first-child{border-top:0}
-.gw-l{display:flex;flex-direction:column;gap:2px;min-width:0}
-.gw-n{font-size:var(--t-klein);color:var(--muted)}
-.gw b{font-family:var(--mono);font-size:var(--t-mittel);font-weight:400;white-space:nowrap}
-.gw b small{font-family:var(--body);font-size:var(--t-klein);color:var(--muted);margin-left:4px}
 .gw-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
 .gw-s.gw-gut,.gw-s.gw-er2{color:var(--good)} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{color:var(--accent)}
-.gw .hk-sp{width:112px;height:40px}
-button.gw:active{opacity:var(--gedrueckt)}
-/* Varianten 19.12. (sein Bild: Kurven ohne Sinn und ohne Schein): Linien mit dem Schein der übrigen Graphen, sieben Balken, Phasen, eigener Bereich */
+/* Heute (seine Wahl B 19.12., sein Bild: Kurven ohne Aussage und ohne Schein): Linien mit dem Schein der übrigen Graphen, Teile der Erholung, Phasen der Nacht */
 .hk-sp path:not(.g-end){filter:url(#g-schein)}
-.hk-bal{display:flex;align-items:flex-end;gap:4px;width:100%;height:44px;margin-top:auto;padding-top:8px}
-.hk.gross .hk-bal{height:64px;gap:8px}
-.hk-b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
-.hk-b i{display:block;width:100%;max-width:28px;border-radius:3px;background:var(--bc,var(--c-weight));opacity:.38}
-.hk-b[class*="er-s"]{--bc:var(--e1)}
-.hk-b.heute i{opacity:1}
-.hk-b.leer i{background:var(--fill);opacity:1}
-.hk-b em{font-style:normal;font-size:var(--t-etikett);color:var(--muted);line-height:1}
-.hk-b.heute em{color:var(--ink)}
 .hk .ph-bar.hk-ph{width:100%;margin:auto 0 0;height:6px}
 .hk .ph-bar.hk-ph i{border-radius:3px}
-.hk-pl{display:flex;align-items:center;gap:4px;margin-top:4px;font-family:var(--mono);font-size:var(--t-neben);color:var(--muted)}
-.hk-pl i{width:6px;height:6px;border-radius:50%;background:var(--c);margin-left:4px} .hk-pl i:first-child{margin-left:0}
-.hk>.nw-b{width:100%;margin:auto 0 8px;--pg:var(--c-weight)}
-.hk-schlaf:has(.hk-aus) .nw-b em{background:var(--danger)}
+.hk-pl{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:4px;font-family:var(--mono);font-size:var(--t-neben);color:var(--muted)}
+.hk-pl>span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.hk-pl i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 .hk-er.er-t{width:100%;margin-top:8px}
-.gw .hk-bal{width:112px;height:40px;margin:0;padding:0}
+/* 320 pt: Punkte der Woche werden schmaler statt abgeschnitten, „Einheiten“ fällt weg (die Zeile darunter sagt Gym und km) */
+.hk-c>.hk:not(.gross) .hk-woche{width:100%} .hk-c>.hk:not(.gross) .hk-woche i{flex:0 1 8px;width:auto;height:auto;aspect-ratio:1}
+@media (max-width:340px){.hk-training .hk-v small{display:none}}
 .gw-raster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gwk{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:12px 16px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand-a);text-align:left;color:var(--ink)}
 .gwk b{font-family:var(--mono);font-size:var(--t-mittel);font-weight:400;white-space:nowrap}
@@ -2659,7 +2641,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v304</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v305</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -10816,34 +10798,25 @@ function hBand(werte, tag, min) {
   const m = schnitt(v), sd = Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1)), h = Math.max(2 * sd, min || 0);
   return [m - h, m + h];
 }
-let hStil = 'A';   // Varianten bis zu seiner Wahl (19.12., sein Bild: „was bringt die Kurve bei Erholung, Schlaf? nichts“)
-const TAG1 = ['S', 'M', 'D', 'M', 'D', 'F', 'S'];
-/* Sieben Balken bis heute: Höhe nach Wert zwischen lo und hi, je Balken eine Klasse (Farbe der Stufe), der letzte hell; mitTag: Buchstabe des Tages darunter */
-function hBalken(l, lo, hi, mitTag) {
-  const sp = Math.max(hi - lo, 1e-6);
-  return '<span class="hk-bal">' + l.map((q, i) => '<span class="hk-b' + (q[2] ? ' ' + q[2] : '') + (i === l.length - 1 ? ' heute' : '') + (q[1] == null ? ' leer' : '') + '"><i style="height:' + (q[1] == null ? 4 : Math.round(14 + 86 * clamp((q[1] - lo) / sp, 0, 1))) + '%"></i>' + (mitTag ? '<em>' + TAG1[parseKey(q[0]).getDay()] + '</em>' : '') + '</span>').join('') + '</span>';
-}
-/* Phasen der letzten Nacht als eine Leiste (Wach, REM, Kern, Tief) */
+/* Seine Wahl B 19.12. (sein Bild von v304: „was bringt die Kurve bei Erholung, Schlaf? nichts“; „überall B“): Erholung zeigt ihre Teile im eigenen Bereich, Schlaf die Phasen der letzten Nacht.
+   Phasen der letzten Nacht als eine Leiste (Wach, REM, Kern, Tief), darunter Tief und REM */
 function hPhasen(x) {
   const m = ['pw', 'pr', 'pk', 'pt'].map(q => x[q]); if (m.some(v => typeof v !== 'number') || !(m[0] + m[1] + m[2] + m[3] > 0)) return '';
-  return '<span class="ph-bar hk-ph">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';--c:var(--ph' + p + ')"></i>' : '').join('') + '</span><span class="hk-pl"><i style="--c:var(--ph3)"></i>' + slHM(x.pt) + '<i style="--c:var(--ph1)"></i>' + slHM(x.pr) + '</span>';
+  return '<span class="ph-bar hk-ph">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';--c:var(--ph' + p + ')"></i>' : '').join('') + '</span><span class="hk-pl"><span><i style="--c:var(--ph3)"></i>' + slHM(x.pt) + '</span><span><i style="--c:var(--ph1)"></i>' + slHM(x.pr) + '</span></span>';
 }
 function hKacheln() {
   const tk = todayKey(), heute = parseKey(tk), l = [], tage = n => { const a = []; for (let i = n - 1; i >= 0; i--) a.push(keyOf(addDays(heute, -i))); return a; };
-  /* Erholung: die Zahl von heute, Kurve der letzten 14 Tage */
+  /* Erholung: die Zahl von heute, darunter ihre Teile (HRV, Ruhepuls, Atmung, Schlaf) als Punkt im eigenen Bereich wie auf der Seite Erholung */
   const e = erHeute();
-  if (e) { const s = erStufe(e.p), ps = tage(14).map((d, i) => { const x = d === tk ? e : erTag(d); return x ? [i, x.p] : null; }).filter(Boolean);
-    l.push({ k: 'erholung', n: 'Erholung', v: String(e.p), u: '%', s: ER_WORT[s], c: 'hk-er' + s, satz: hStil === 'B' ? '' : erWarum(e), go: 'data-h="erh"',
-      g: hStil === 'A' ? hBalken(tage(7).map(d => { const x = d === tk ? e : erTag(d); return [d, x ? x.p : null, x ? 'er-s' + erStufe(x.p) : '']; }), 0, 100, true)
-        : hStil === 'B' ? '<span class="er-t hk-er">' + e.teile.map(t => { const a = Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? ' gut' : ' aus') : ''; return '<span class="er-r c-' + t.q.f + a + '"><span>' + t.q.n + '</span>' + nLeiste(t.q.k === 'hrv' ? Math.log(t.v) : t.v, t.b) + '<b>' + ER_W[t.q.k](t.v) + '</b></span>'; }).join('') + '</span>' : '' }); }
+  if (e) { const s = erStufe(e.p);
+    l.push({ k: 'erholung', n: 'Erholung', v: String(e.p), u: '%', s: ER_WORT[s], c: 'hk-er' + s, go: 'data-h="erh"',
+      g: '<span class="er-t hk-er">' + e.teile.map(t => { const a = Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? ' gut' : ' aus') : ''; return '<span class="er-r c-' + t.q.f + a + '"><span>' + t.q.n + '</span>' + nLeiste(t.q.k === 'hrv' ? Math.log(t.v) : t.v, t.b) + '<b>' + ER_W[t.q.k](t.v) + '</b></span>'; }).join('') + '</span>' }); }
   /* Schlaf: die letzte Nacht (bis heute), gegen den eigenen Bereich der Schlafdauer */
   const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1];
   if (istAn('gewicht') && letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk) {
     const dauer = d => slMin(T.kp[d]), alle = nn.map(d => [d, dauer(d)]), b = hBand(alle, letzte, 30), v = dauer(letzte);   // Prüfer 19.12.: wie die große Zahl beim Schlaf (ohne Nickerchen, ganze Minuten; vorher bis „7:60“)
-    const st = !b ? '' : v < b[0] ? 'kürzer als sonst' : v > b[1] ? 'länger als sonst' : 'wie sonst', ps = alle.slice(-14).map((p, i) => [i, p[1]]), x = T.kp[letzte];
-    l.push({ k: 'schlaf', n: 'Schlaf', v: Math.floor(v / 60) + ':' + pad(v % 60), u: 'h', s: st || nUhr(x.na) + '–' + nUhr(x.nb), c: v < (b ? b[0] : 0) ? 'hk-aus' : '', sub: nUhr(x.na) + '–' + nUhr(x.nb), go: 'data-h="erh"',
-      g: hStil === 'A' ? hBalken(alle.slice(-7).map(p => [p[0], p[1], '']), Math.min(...alle.slice(-7).map(p => p[1])) - 30, Math.max(...alle.slice(-7).map(p => p[1])), false)
-        : hStil === 'B' ? hPhasen(x) : b ? nLeiste(v, { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] }) : '' });
+    const st = !b ? '' : v < b[0] ? 'kürzer als sonst' : v > b[1] ? 'länger als sonst' : 'wie sonst', x = T.kp[letzte];
+    l.push({ k: 'schlaf', n: 'Schlaf', v: Math.floor(v / 60) + ':' + pad(v % 60), u: 'h', s: st || nUhr(x.na) + '–' + nUhr(x.nb), c: v < (b ? b[0] : 0) ? 'hk-aus' : '', sub: nUhr(x.na) + '–' + nUhr(x.nb), go: 'data-h="erh"', g: hPhasen(x) });
   }
   /* Gewicht: Schnitt und Tempo je Woche wie bisher, Kurve der letzten 28 Tage */
   const wl = withTrend(wList());
@@ -10861,7 +10834,7 @@ function hKacheln() {
   const reihe = ovFolge().map(q => q[0]), z = l.filter(q => !E.aus[q.k]).sort((a, b) => reihe.indexOf(a.k) - reihe.indexOf(b.k));
   if (!z.length) return '';
   const k = (q, gross) => '<button type="button" class="hk hk-' + q.k + (gross ? ' gross' : '') + '" ' + q.go + (/data-v=/.test(q.go) ? '' : ' data-v="' + q.k + '"') + ' aria-label="' + q.n + ' öffnen"><span class="hk-n"><i></i>' + q.n + '</span><b class="hk-v">' + q.v + '<small>' + q.u + '</small></b>' +
-    '<span class="hk-s ' + q.c + '">' + esc(q.s) + '</span>' + (gross && q.satz ? '<span class="hk-satz">' + esc(q.satz) + '</span>' : '') + q.g + '</button>';
+    '<span class="hk-s ' + q.c + '">' + esc(q.s) + '</span>' + q.g + '</button>';
   /* Alle Kacheln stehen direkt in .ovs, damit „Seite anpassen“ sie wie bisher die Karten ausblenden und verschieben kann (E.aus, E.ovReihe); die erste trägt groß, wenn es die Erholung ist */
   const gr = z[0].k === 'erholung', klein = z.length - (gr ? 1 : 0);
   return '<div class="ovs hk-c' + (klein === 2 ? ' zwei' : klein === 1 ? ' eins' : '') + '">' + z.map((q, i) => k(q, gr && !i)).join('') + '</div>';
@@ -12312,25 +12285,19 @@ function nHero(x) {
 }
 const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
 /* ---------- Gesundheit: Werte als Liste (18.12. abends, PLAN-GESUNDHEIT.md, Scheiben 2 und 3; Bevel als Vorbild, in unserem Stil) ----------
-   Je Schlaf-Wert eine Zeile: Name, Zahl, wie sonst / mehr / weniger (Farbe nach der guten Richtung), rechts die letzten 30 Nächte mit dem eigenen Bereich als leiser Fläche;
+   Je Schlaf-Wert eine Kachel, zwei nebeneinander (seine Wahl B 19.12.; bis dahin Zeilen mit der Kurve der letzten 30 Nächte, sein Wort: „sieht scheiße aus“): Name, Zahl,
+   der eigene Bereich als Leiste mit der Nacht als Punkt, wie sonst / mehr / weniger (Farbe nach der guten Richtung);
    ein Tipp öffnet „Schlaf im Einzelnen“ bei diesem Wert. Die Werte der Erholung (HRV, Ruhepuls, Atmung, SpO2, Temperatur) bleiben die Kacheln mit Bereich (nKachel, wie Bevels „Gesundheitsmonitor“). */
-function gwZeile(el, attr, n, z, u, st, stc, pts, band, farbe) {
-  return '<' + el + (el === 'button' ? ' type="button"' : '') + ' class="gw"' + attr + ' aria-label="' + esc(n + ' ' + z + ' ' + u + (st ? ', ' + st : '')) + '"><span class="gw-l"><span class="gw-n">' + n + '</span><b>' + z + '<small>' + u + '</small></b>' +
-    (st ? '<span class="gw-s ' + stc + '">' + st + '</span>' : '') + '</span>' + hSpark(pts, band, farbe) + '</' + el + '>';
-}
 const SL_ZEILEN = ['dauer', 'bett', 'auf', 'pt', 'pr', 'wz', 'eff', 'rhy'];
 function slWerteHTML(tag) {
   const l = nNaechte().filter(d => d <= tag), z = [];
   SL_ZEILEN.forEach(k => { const m = slmVon(k), v = slW(k, tag); if (!m || v == null) return;
-    const alle = l.map(d => [d, slW(k, d)]).filter(q => q[1] != null), b = hBand(alle, tag, m.uhr || k === 'dauer' ? 20 : 0), ps = alle.slice(-30).map((q, i) => [i, q[1]]), f = slFmt(m, v);
+    const alle = l.map(d => [d, slW(k, d)]).filter(q => q[1] != null), b = hBand(alle, tag, m.uhr || k === 'dauer' ? 20 : 0), f = slFmt(m, v);
     let st = b ? 'wie sonst' : '', c = '';
     if (b && (v > b[1] || v < b[0])) { const hoch = v > b[1]; st = m.uhr ? (hoch ? 'später als sonst' : 'früher als sonst') : hoch ? 'mehr als sonst' : 'weniger als sonst'; c = m.g ? ((hoch ? 1 : -1) * m.g > 0 ? 'gw-gut' : 'gw-aus') : ''; }
     const farbe = m.ph != null ? 'var(--ph' + m.ph + ')' : m.f ? 'var(--pf-' + m.f + ')' : 'var(--c-weight)', bb = b ? (b[1] - b[0] > 1e-6 ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : { m: b[0], lo: b[0] - 0.5, hi: b[0] + 0.5 }) : null, ac = c === 'gw-gut' ? ' gut' : c === 'gw-aus' ? ' aus' : '';
-    if (hStil === 'A') { const l7 = alle.slice(-7), w7 = l7.map(q => q[1]);
-      z.push('<button type="button" class="gw" data-g="slm" data-v="' + k + '" aria-label="' + esc(m.n + ' ' + f[0] + ' ' + f[1] + (st ? ', ' + st : '')) + '"><span class="gw-l"><span class="gw-n">' + m.n + '</span><b>' + f[0] + '<small>' + f[1] + '</small></b>' + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</span><span style="--bc:' + farbe + '">' + hBalken(l7.map(q => [q[0], q[1], '']), Math.min(...w7) - (Math.max(...w7) - Math.min(...w7)) * 0.4 - 1e-3, Math.max(...w7), false) + '</span></button>'); }
-    else if (hStil === 'B') z.push('<button type="button" class="gwk' + ac + '" style="--pg:' + farbe + '" data-g="slm" data-v="' + k + '" aria-label="' + esc(m.n + ' ' + f[0] + ' ' + f[1] + (st ? ', ' + st : '')) + '"><span class="nw-n">' + m.n + '</span><b>' + f[0] + '<small>' + f[1] + '</small></b>' + (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</button>');
-    else z.push('<button type="button" class="nw' + ac + (st === 'wie sonst' ? ' still' : '') + '" style="--pg:' + farbe + '" data-g="slm" data-v="' + k + '" aria-label="' + esc(m.n + ' ' + f[0] + ' ' + f[1] + (st ? ', ' + st : '')) + '"><span class="nw-n">' + m.n + '</span><b>' + f[0] + '<small>' + f[1] + '</small></b>' + (bb ? nLeiste(v, bb) : '<span class="nw-b"></span>') + (st && st !== 'wie sonst' ? '<span class="nw-s">' + st + '</span>' : '') + '</button>'); });
-  return z.length ? secHTML('Werte der Nacht') + (hStil === 'A' ? '<div class="card gw-liste">' : hStil === 'B' ? '<div class="gw-raster">' : '<div class="nws">') + z.join('') + '</div>' : '';
+    z.push('<button type="button" class="gwk' + ac + '" style="--pg:' + farbe + '" data-g="slm" data-v="' + k + '" aria-label="' + esc(m.n + ' ' + f[0] + ' ' + f[1] + (st ? ', ' + st : '')) + '"><span class="nw-n">' + m.n + '</span><b>' + f[0] + '<small>' + f[1] + '</small></b>' + (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</button>'); });
+  return z.length ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + z.join('') + '</div>' : '';
 }
 
 /* teil (18.12. abends): 'erholung' = Erholung mit Satz und den Werten der Nacht; sonst Schlaf mit Dauer, Phasen und den Schlaf-Werten. Beide mit derselben Wahl der Nacht (nTag) */
