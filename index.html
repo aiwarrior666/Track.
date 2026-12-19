@@ -5244,7 +5244,10 @@ function normK(o) {
   out.meta = {};
   /* dr (N1): Übungen mit Dropsatz an diesem Tag, festgeschrieben bei seiner Handlung (kDrop); nur Kennungen mit Sätzen an diesem Tag, ohne Doppelte. Eine leere Liste sagt „keiner“. */
   if (o && o.meta && typeof o.meta === 'object') for (const d in o.meta) { const m = o.meta[d]; if (isKey(d) && m && typeof m === 'object') out.meta[d] = Object.assign({ dur: Math.max(0, Math.round(Number(m.dur) || 0)), plan: m.plan ? String(m.plan) : null }, m.n ? { n: String(m.n).slice(0, 40) } : {},
-    Array.isArray(m.dr) ? { dr: m.dr.filter((id, i) => typeof id === 'string' && out.log[d] && out.log[d][id] && m.dr.indexOf(id) === i) } : {}, m.dl ? { dl: 1 } : {}); }   // dl (P6): Einheit einer leichten Woche
+    Array.isArray(m.dr) ? { dr: m.dr.filter((id, i) => typeof id === 'string' && out.log[d] && out.log[d][id] && m.dr.indexOf(id) === i) } : {}, m.dl ? { dl: 1 } : {},
+    Array.isArray(m.zt) ? { zt: m.zt.filter(q => Array.isArray(q) && q.length === 2 && Number.isFinite(q[0]) && Number.isFinite(q[1]) && q[1] > q[0] && q[1] - q[0] <= 432e5).slice(-4).map(q => [Math.round(q[0]), Math.round(q[1])]) } : {}); }
+  /* dl (P6): Einheit einer leichten Woche. zt (v310): wann an diesem Tag trainiert wurde, je Training [Beginn, Ende] in ms (höchstens 4, je höchstens 12 Std); schreibt nur „Training beenden“.
+     Der Stressmonitor lässt diese Zeiten und die Erholung danach aus (stViertel): Beim Krafttraining bleibt der Puls zwischen den Sätzen unter der Schwelle für Bewegung. */
   /* Leichte Wochen (P6): Starttag → Endtag, Ende ≥ Start, höchstens 13 Tage dazwischen; null bleibt als gelöscht stehen (wie bei Übungen), höchstens 60 mit Wert (die jüngsten) */
   if (o && o.dl && typeof o.dl === 'object') { const ks = Object.keys(o.dl).filter(isKey).sort(), gut = ks.filter(d => { const e = o.dl[d]; return isKey(e) && e >= d && e <= keyOf(addDays(parseKey(d), 13)); }).slice(-60);
     ks.forEach(d => { if (gut.indexOf(d) >= 0) (out.dl = out.dl || {})[d] = o.dl[d]; else if (o.dl[d] === null) (out.dl = out.dl || {})[d] = null; }); }
@@ -5800,6 +5803,8 @@ function planRunde(plans) {
 }
 const planName = id => id && K.plans && K.plans[id] ? K.plans[id].n : '';
 function planLast(id) { let last = null; for (const d in (K.meta || {})) if (K.meta[d].plan === id && kDay(d).length && (!last || d > last)) last = d; return last; }
+/* Wann das laufende Training wirklich begann: Beim Weitertrainieren (re) ist start um die schon gespeicherte Dauer zurückgestellt, damit die Uhr weiterläuft */
+const liveAb = lv => lv.re ? lv.start + (((K.meta || {})[lv.date] || {}).dur || 0) * 1000 : lv.start;
 function liveCardHTML() {
   const L = K.live; if (!L) return '';
   const done = L.items.reduce((n, it) => n + it.sets.filter(s => s.done).length, 0), tot = L.items.reduce((n, it) => n + (it.sk ? it.sets.filter(s => s.done).length : it.sets.length), 0);   // Übersprungenes zählt nur mit dem, was abgehakt ist
@@ -6397,7 +6402,7 @@ $('#kform').addEventListener('submit', e => {
     p.meta[d] = m;
   } else {
     /* Dauer und Plan (K.meta) ziehen mit auf den leeren Tag; was dort von gelöschten Übungen noch stand (Name, Dropsatz), nicht */
-    if (kS.orig && kS.orig !== d) p.meta[d] = mV ? Object.assign({ n: null, dr: null, dl: null }, mV) : null;   // dl (P6) zieht mit
+    if (kS.orig && kS.orig !== d) p.meta[d] = mV ? Object.assign({ n: null, dr: null, dl: null }, mV, { zt: null }) : null;   // dl (P6) zieht mit; die Uhrzeiten des Trainings (zt) nicht: Sie gehören zum alten Tag
     if (dt !== kS.dur) { const m = d in p.meta ? p.meta[d] : zu; p.meta[d] = Object.assign({ plan: null }, m || {}, { dur: dmin * 60 }); }
   }
   if (Object.values(day).some(s => s && s.length > 20)) return err('Pro Tag sind höchstens 20 Sätze je Übung möglich. Ändere das Datum oder die Anzahl der Sätze.');
@@ -7200,6 +7205,7 @@ $('#lform').addEventListener('submit', e => {
   /* Audit 18.12.: Mehr als 20 Sätze je Übung und Tag schnitt normK still ab; jetzt eine Meldung wie im Blatt „Einheit eintragen“, das Training bleibt offen */
   { const zu = Object.keys(day).find(id => day[id] && day[id].length > 20); if (zu) { const x = $('#l-err'); x.textContent = 'Pro Tag sind höchstens 20 Sätze je Übung möglich (' + ((K.ex[zu] || {}).n || 'Übung') + ': mit dem ersten Training heute ' + day[zu].length + '). Nimm Sätze weg.'; x.hidden = false; return; } }
   q.log[Lw.date] = day; q.meta[Lw.date] = Object.assign({ dur: Math.round((Date.now() - Lw.start) / 1000) + (vor ? vor.dur || 0 : 0), plan: Lw.plan || (vor ? vor.plan || null : null) }, Lw.dl || (vor && vor.dl) ? { dl: 1 } : {});   // P6: Einheit einer leichten Woche
+  q.meta[Lw.date].zt = (((K.meta || {})[Lw.date] || {}).zt || []).concat([[liveAb(Lw), Date.now()]]).slice(-4);   // v310: Zeiten des Trainings für den Stressmonitor
   /* Dropsatz je Tag (N1): wie im Training gezeigt (it.dr; nach „Nur heute“ trägt ihn die neue Übung), Übungen nur vom ersten Training des Tages behalten ihren. Festgeschrieben nur,
      wenn der Plan der Einheit etwas anderes sagen würde oder der Tag schon eine Liste hat; sonst bleibt meta, wie es immer war. */
   { const mA = (K.meta || {})[Lw.date], fin = Object.assign({}, vor ? K.log[Lw.date] : {}, day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = K.plans[q.meta[Lw.date].plan];
@@ -10559,7 +10565,7 @@ function sbBedarfHTML(tag) {
   const h = sbHeute(tag), letzte = tag === nNaechte().slice(-1)[0], b = h.bil;
   let r = '<section class="hero w-hero"><p class="date">' + (letzte ? 'Heute Nacht' : 'Nacht danach') + '</p><h1><span class="num">' + slHM(h.soll) + '</span><span class="unit">Std</span></h1>' +
     (letzte && h.bett != null ? '<p class="sub">ins Bett um ' + slUhr(h.bett) + ' · Aufwachen ' + (h.we ? 'am Wochenende' : 'werktags') + ' Ø ' + slUhr(h.auf) + '</p>' : '') + '</section>';
-  r += '<div class="card sl-best"><div class="sl-bz"><span class="l"><span>Dein Bedarf</span><small>Median deiner Nächte, 7–9 Std</small></span><b>' + slHM(h.bed) + '</b></div>' +
+  r += '<div class="card sl-best"><div class="sl-bz"><span class="l"><span>Dein Bedarf</span><small>Schnitt deiner Woche, 7–9 Std</small></span><b>' + slHM(h.bed) + '</b></div>' +
     '<div class="sl-bz"><span class="l"><span>Ausgleich</span><small>ein Viertel der Schlafschuld</small></span><b>+' + slHM(h.plus) + '</b></div>' +
     (h.eff != null ? '<div class="sl-bz"><span class="l"><span>Effizienz</span><small>Zeit im Bett, die du schläfst</small></span><b>' + Math.round(h.eff) + '<small> %</small></b></div>' : '') + '</div>';
   if (b) {
@@ -10611,13 +10617,19 @@ sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); 
 /* ---------- Gesundheit: Schlafscore ---------- */
 /* Auftrag 19.12. nachmittags (sein Wort zu seinen Bildern von v306): Schlafscore, Schlafbilanz, Schlafbedarf, Herzfrequenzabfall und die größte Baustelle, „damit ich weiß,
    was ich angehen soll“. Alles rechnet aus T.kp frisch, gespeichert wird nur der Tagespuls hd (iPhone-App ab 4.2).
-   Bedarf: Median der geschlafenen Zeit (slMin) aus den Nächten der 60 Tage davor, ab 7 Nächten, zwischen 7 und 9 Std (ER_SL, derselbe Bedarf wie in der Erholung); vorher 8 Std.
+   Bedarf: aus der geschlafenen Zeit (slMin) der Nächte der 60 Tage davor, ab 7 Nächten, zwischen 7 und 9 Std (sbBedarf, dieselben Grenzen ER_SL wie in der Erholung); vorher 8 Std.
    Bilanz: die Nächte der letzten 7 Tage samt der gezeigten, je Nacht geschlafen minus Bedarf; mehr als der Bedarf zählt höchstens +1 Std je Nacht (vorschlafen geht nicht, wie ER_SL).
-   Ab 3 Nächten. Bedarf heute: Bedarf + ein Viertel der Schuld, höchstens 1 Std mehr (Schuld baut man über mehrere Nächte ab; Bevel verteilt sie ebenso auf 4 Tage).
+   Ab 3 Nächten. Bedarf heute: Bedarf + ein Viertel der Schuld, höchstens 1 Std mehr (Schuld baut man über mehrere Nächte ab: Kitamura 2016, eine Stunde Schuld braucht
+   rund vier Tage; Bevel verteilt sie ebenso auf 4 Tage).
    Ins Bett: Aufwachen im Schnitt der Nächte derselben Art (Werktag oder Wochenende, wie der Morgen danach; 28 Tage, ab 3 Nächten, sonst alle der 14 Tage)
    minus Bedarf heute geteilt durch die Ø Effizienz (wach im Bett zählt nicht als Schlaf).
    Score 0–100 aus sieben Teilen, je linear zwischen zwei Ankern (SC): die sechs von Bevel (Dauer gegen Bedarf 30 Punkte, Tief-Anteil 15, REM-Anteil 15, Herzfrequenzabfall 10,
    Effizienz 10, Wach 10) und der Rhythmus 10 (regelmäßige Zeiten; besser als Bevel, das ihn nicht zählt).
+   Rhythmus (v310, Scheibe 7): Anker nach der MESA-Studie (Huang, Mariani und Redline 2020, JACC: Streuung des Einschlafens über 7 Tage bis 30 min = kleinstes Risiko für Herz und
+   Kreislauf, über 90 min gut doppelt so hoch, HR 2,11). slRhy misst die mittlere Abweichung, bei Normalverteilung das 0,8-Fache der Streuung: volle Punkte bis 24 min, null ab 72
+   (bis v309 15 und 75, gesetzt ohne Quelle). Bewusst kein Sleep Regularity Index (Phillips 2017): Er braucht Schlaf und Wach rund um die Uhr; aus einem Schlaffenster je Nacht
+   sagt er dasselbe wie die Minuten, und eine Punktzahl für Regelmäßigkeit hat er am 10.12. durch die Minuten ersetzt („einfacher und sinnvoller“).
+   Effizienz und Wach: volle Punkte ab 85 % und bis 20 min, die Grenzen der National Sleep Foundation für guten Schlaf (Ohayon 2017).
    Anteile von der geschlafenen Zeit, Anker an der üblichen Spanne (Tief 13–23 %, REM 20–25 %: volle Punkte ab dem unteren Ende, null bei der Hälfte). Fehlt ein Teil
    (keine Phasen, weniger als 3 Nächte für den Rhythmus), zählen die übrigen anteilig. Größte Baustelle: der Teil mit den meisten verlorenen Punkten im Schnitt der letzten
    7 Tage (ab 3 Nächten); unter 4 Punkten gibt es keine.
@@ -10626,12 +10638,19 @@ sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); 
 const SB_STD = 480;
 const SC = [   // k Schlüssel, n Name, w Punkte, a/b Anker (a = null Punkte, b = volle), f Farbe
   { k: 'dauer', n: 'Dauer', w: 30, f: 'uni' }, { k: 'eff', n: 'Effizienz', w: 10, a: 70, b: 85, f: 'sport' }, { k: 'tief', n: 'Tiefschlaf', w: 15, a: 6.5, b: 13, ph: 3 },
-  { k: 'rem', n: 'REM', w: 15, a: 10, b: 20, ph: 1 }, { k: 'rhy', n: 'Rhythmus', w: 10, a: 75, b: 15, f: 'todo' }, { k: 'wach', n: 'Wach', w: 10, a: 80, b: 20, ph: 0 },
+  { k: 'rem', n: 'REM', w: 15, a: 10, b: 20, ph: 1 }, { k: 'rhy', n: 'Rhythmus', w: 10, a: 72, b: 24, f: 'todo' }, { k: 'wach', n: 'Wach', w: 10, a: 80, b: 20, ph: 0 },
   { k: 'hfa', n: 'Herzfrequenzabfall', w: 10, a: 0, b: 10, f: 'eig' }];
 const SB_STUFE = ['schwach', 'mäßig', 'gut', 'sehr gut'], sbStufe = p => p >= 85 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0;
+/* v310 (Scheibe 7): der Schnitt der Woche wie im Münchner Chronotyp-Fragebogen (Roenneberg 2003/2012: Schlafbedarf = (5 × Schlaf vor Arbeitstagen + 2 × Schlaf vor freien Tagen) ÷ 7),
+   je Art der Median der Nächte (robust gegen einzelne Ausreißer), freie Tage = Aufwachen am Samstag oder Sonntag wie in sbHeute; ab je 3 Nächten, sonst der Median aller.
+   Bis v309 der Median aller Nächte: Wer werktags zu kurz schläft und am Wochenende nachholt, bekam so nur den zu kurzen Werktag als Bedarf.
+   Grenzen 7–9 Std (Empfehlung für Erwachsene: Watson 2015, Hirshkowitz 2015). Ehrlich: Den wahren Bedarf zeigt nur eine Phase ohne Wecker (Kitamura 2016: im Schnitt
+   rund 1 Std über dem Gewohnten); wer dauernd zu kurz schläft, liegt deshalb eher an der Untergrenze, als dass die Zahl stimmt. */
 function sbBedarf(tag) {
-  const von = keyOf(addDays(parseKey(tag), -60)), l = nNaechte().filter(d => d < tag && d >= von).map(d => slMin(T.kp[d])).filter(v => v > 0);
-  return l.length >= 7 ? Math.round(clamp(erMed(l), ER_SL.lo, ER_SL.hi)) : SB_STD;
+  const von = keyOf(addDays(parseKey(tag), -60)), l = nNaechte().filter(d => d < tag && d >= von && slMin(T.kp[d]) > 0), m = q => erMed(q.map(d => slMin(T.kp[d])));
+  if (l.length < 7) return SB_STD;
+  const frei = l.filter(d => [0, 6].indexOf(parseKey(d).getDay()) >= 0), werk = l.filter(d => frei.indexOf(d) < 0);
+  return Math.round(clamp(frei.length >= 3 && werk.length >= 3 ? (5 * m(werk) + 2 * m(frei)) / 7 : m(l), ER_SL.lo, ER_SL.hi));
 }
 function sbBilanz(tag) {
   const bed = sbBedarf(tag), l = slFenster(tag, 7).map(d => slMin(T.kp[d])).filter(v => v > 0);
@@ -10698,11 +10717,15 @@ function sbAbfall(tag) { const x = T.kp[tag], t = T.kp[keyOf(addDays(parseKey(ta
       lohnenden Änderung von 0,5 Breiten (Plews). Der Trend zeigt, ob sich Belastung über Tage aufstaut; eine gute Nacht nach einer schwachen Woche ist noch keine volle Erholung.
    3. Ruhepuls der Nacht wie bisher.
    4. Schlaf als Bilanz statt „diese Nacht gegen den Schnitt“: die letzte Nacht (halb) und die sechs davor (halb) gegen den Bedarf = eigener Median, mindestens 7 und höchstens
-      9 Stunden (ER_SL; Empfehlung für Erwachsene). Schlafmangel staut sich über Nächte; mehr als der Bedarf zählt höchstens +1. Kleines Gewicht: Schlechter Schlaf steckt schon in HRV und Puls.
+      9 Stunden (ER_SL; Empfehlung für Erwachsene). Die Seite Schlaf rechnet ihren Bedarf seit v310 als Schnitt der Woche (sbBedarf); hier bleibt der Median: Er gilt auch für Tage
+      ohne aufgezeichnete Nacht (nur sl), und der Schlaf zählt in der Erholung nur mit kleinem Gewicht. Schlafmangel staut sich über Nächte; mehr als der Bedarf zählt höchstens +1. Kleines Gewicht: Schlechter Schlaf steckt schon in HRV und Puls.
    5. Atmung nur als Warnzeichen (ab: 1): Sie ist sehr stabil und steigt bei Krankheit und Überlastung. Erst mehr als eine Breite über dem eigenen Median zieht ab
       (Gewicht je weitere Breite, höchstens 3); ruhiger als sonst bringt nichts.
    Z = gewichteter Schnitt aus HRV, Trend, Ruhepuls und Schlaf (was fehlt, fällt heraus) minus Abzug der Atmung. Die Karte zeigt weiter vier Zeilen; der Trend steht in tr.
-   Bewusst nicht dabei: Training des Vortags (Verhalten, keine Antwort des Körpers; die Antwort steckt in HRV und Puls), Temperatur am Handgelenk (hängt stark an Raum und Decke). */
+   Bewusst nicht dabei: Training des Vortags (Verhalten, keine Antwort des Körpers; die Antwort steckt in HRV und Puls), Temperatur am Handgelenk (hängt stark an Raum und Decke).
+   Scheibe 7 (19.12.) hat das gegen die Quellen geprüft und so gelassen: HRV der Nacht als ln RMSSD, wo die Uhr sie liefert (nz), gegen den eigenen Bereich und als 7-Tage-Trend
+   ist der Stand der Forschung (Plews 2013, Buchheit 2014); Temperatur und SpO₂ zeigen Krankheit an (Smarr 2020), sind am Handgelenk aber zu unruhig für eine Punktzahl
+   und stehen bei den Vitalwerten mit ihrem eigenen Bereich. */
 const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s Mindestbreite, r Richtung, o Obergrenze von z, f Farbe, ab nur Abzug
   { k: 'hrv', n: 'HRV', w: 0.4, s: 0.05, r: 1, o: 3, f: 'uni' },
   { k: 'nq', n: 'Ruhepuls', w: 0.25, s: 1.5, r: -1, o: 3, f: 'todo' },   // v298: der Ruhewert der Nacht (nRuhe), bis v297 nh (Schnitt der ganzen Nacht)
@@ -10764,7 +10787,10 @@ const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nq: v => kg(v, 0), nr: 
    Pulsmax: 208 − 0,7 · Alter (Tanaka 2001), höher, wenn die Uhr in den letzten 90 Tagen mehr gemessen hat (mindestens 1 Minute in der Stufe); ohne Geburtstag 190.
    Ruhepuls: der Ruhepuls des Tages aus Health (rp), sonst der Median der 7 Tage davor, sonst 60.
    Ziel: Schnitt der Belastung der 28 Tage davor × Faktor aus der Erholung von heute (sehr gut 1,2 · gut 1,05 · mäßig 0,85 · wenig 0,6), zwischen 20 und 90 %.
-   Verhältnis: Schnitt TRIMP der letzten 7 Tage ÷ Schnitt der 28 Tage (akut zu chronisch, Gabbett 2016): 0,8–1,3 gut, darüber steigt das Risiko, unter 0,8 baut die Form ab. */
+   Verhältnis: Schnitt TRIMP der letzten 7 Tage ÷ Schnitt der 28 Tage (akut zu chronisch, Gabbett 2016): 0,8–1,3 heißt „wie gewohnt“, darüber steigt die Belastung schneller,
+   als der Körper sie kennt. Ehrlich (Scheibe 7): Dass die Zahl Verletzungen vorhersagt, ist nicht belegt (Impellizzeri 2021: „Time to dismiss ACWR“; Lolli 2019 zur Kopplung);
+   Track. zeigt sie nur als Anhaltspunkt, wie schnell die Belastung steigt. Gekoppelt gerechnet wie bei Gabbett, weil seine Grenzen dafür gelten (entkoppelt wäre es dieselbe
+   Aussage mit anderen Zahlen: 1,3 gekoppelt = 1,44 entkoppelt). Unter 0,8 heißt nur „weniger als gewohnt“: Eine leichte Woche baut keine Form ab (Mujika und Padilla 2000). */
 const BL_K = 110, BL_LIVE = {};   // BL_LIVE[tag] = hh aus der Live-Abfrage (nur im Speicher, bis die iPhone-App den Tag liefert)
 /* Pulsstufen eines Tages: gespeichert (iPhone-App ab 4.2) oder live; heute der Stand mit mehr Minuten, sonst bliebe die Belastung beim letzten Abgleich stehen (Prüfer 19.12.) */
 const blSum = h => h ? h.reduce((a, v) => a + (v || 0), 0) : -1;
@@ -10814,8 +10840,8 @@ const BLW = [
    Live ohne neue Installation: Die Nachricht nacht der iPhone-App liefert die Pulsmessungen jeder Spanne bis 16 Std; Track. fragt den Tag ab Mitternacht (Kennung stress, nach 16 Uhr
    ein zweites Stück stress2) beim Öffnen und alle 5 Minuten, solange Heute, Belastung oder das Blatt Stress offen ist. Ab iPhone-App 4.2 kommen Schritte (st) mit.
    Je Viertelstunde mit Messungen: x = (Puls − Ruhepuls der Nacht) ÷ (Pulsmax − Ruhepuls), Stress = (x − 0,03) ÷ 0,45, begrenzt 0–100 (Puls 95 bei Ruhepuls 49 ≈ 60 „mittel“, wie Bevel
-   bei ihm am 19.12.); liegt eine HRV-Messung darin und ist sie unter 75 % der HRV der Nacht +10, über 110 % −10. Im Schlaf zählt alles (Schlafstress), wach nur Ruhe: x über 0,45
-   (Bewegung) und Viertelstunden mit über 100 Schritten (ab 4.2) fallen heraus.
+   bei ihm am 19.12.); liegt eine HRV-Messung darin und ist sie unter 75 % der HRV der Nacht +10, über 110 % −10. Im Schlaf zählt alles (Schlafstress), wach nur Ruhe:
+   Bewegung, Training und die Erholung danach fallen heraus (Regeln bei stViertel).
    Stufen wie Bevel: gering bis 33, mittel bis 66, hoch. Je Tag gespeichert in T.kp[tag].sz = [Ø, Ø wach, Ø im Schlaf, höchster, niedrigster] und sm = Minuten [gering, mittel, hoch]:
    daraus die Trends; Pulsmessungen selbst bleiben nur im Speicher (Health hat sie). */
 const ST = { dat: null, zeit: 0, holt: 0, teil: {}, soll: 0 }, ST_WORT = ['gering', 'mittel', 'hoch'], stStufe = v => v >= 67 ? 2 : v >= 34 ? 1 : 0, ST_F = ['var(--pf-sport2)', '#FFD60A', 'var(--rot)'];
@@ -10832,12 +10858,12 @@ function stHolen(neu) {
 }
 function stAntwort(o) {
   const l = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000);
-  ST.teil[o.tag] = { hr: l(o.hr), hv: l(o.hv), st: l(o.st) };
+  ST.teil[o.tag] = { hr: l(o.hr), hv: l(o.hv), hz: l(o.hz), st: l(o.st) };
   if (Object.keys(ST.teil).length < ST.soll) return;
   ST.holt = 0; const t = Object.values(ST.teil), z = k => [].concat(...t.map(x => x[k])).sort((a, b) => a[0] - b[0]);
   /* leer (Health aus, iPhone gesperrt): „noch keine Messung“, nächster Versuch in 5 Minuten (Prüfer 19.12.) */
   const hr = z('hr'); ST.zeit = Date.now(); if (!hr.length) { if (!ST.dat) { if (!$('#v-heute').hidden) renderHome(); if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight(); } return; }
-  ST.dat = { hr, hv: z('hv'), st: z('st'), tag: todayKey() };
+  ST.dat = { hr, hv: z('hv'), hz: z('hz'), st: z('st'), tag: todayKey() };
   /* Belastung von heute live: Zeit je Pulsstufe wie in der iPhone-App (Zeit bis zur nächsten Messung, höchstens 10 min), nur wach */
   const auf = (T.kp[ST.dat.tag] || {}).nb || 0, hh = [];
   hr.forEach((q, i) => { if (q[0] < auf) return; const dt = i + 1 < hr.length ? Math.min(600, (hr[i + 1][0] - q[0]) / 1000) : 60, s = clamp(Math.floor((q[1] - 40) / 5), 0, 39); hh[s] = (hh[s] || 0) + dt / 60; });
@@ -10851,15 +10877,36 @@ const stSicht = () => !document.hidden && ((gSub === 'belastung' && !$('#v-gewic
 setInterval(() => { if (stSicht()) stHolen(); }, 6e4);
 document.addEventListener('visibilitychange', () => { if (stSicht()) stHolen(true); });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tab, [data-g="sub"], [data-h="stress"], [data-g="stress"]')) setTimeout(() => { if (stSicht()) stHolen(true); }, 0); }, true);
-/* → [{ t Beginn ms, v 0–100, n im Schlaf }] je Viertelstunde */
+/* Trainingszeiten eines Tages: beendete Einheiten (K.meta[tag].zt) und das laufende Training bis jetzt */
+function stTraining(tag) {
+  const l = (((K.meta || {})[tag] || {}).zt || []).slice();
+  if (K.live) l.push([liveAb(K.live), Date.now()]);
+  return l;
+}
+/* → [{ t Beginn ms, v 0–100, n im Schlaf }] je Viertelstunde.
+   v310 (Scheibe 7, sein Bild vom 19.12.: 81 „hoch“ mitten im Krafttraining): Stress heißt Erregung in Ruhe; Belastung und die Erholung danach sind etwas anderes und zählen nicht
+   (so trennt es auch die Stress-Analyse von Firstbeat: Bewegung und Erholung nach Training sind eigene Zustände). Wach fällt eine Viertelstunde heraus, wenn
+   - sie bewegt war: mehr als 100 Schritte, mindestens jede fünfte Pulsmessung über 45 % der Pulsreserve, oder ein Training aus Track. lief darin (auch Kraft: Dort bleibt der Puls
+     zwischen den Sätzen unter der Schwelle, und Schritte gibt es kaum);
+   - sie in die Erholung danach fällt: 30 Minuten nach erhöhtem Puls oder Training, 60 Minuten, wenn die Belastung mindestens zwei Viertelstunden in Folge dauerte (der Puls bleibt nach
+     Belastung erhöht und die HRV gedrückt: Stanley, Peake und Buchheit 2013). Schritte allein lösen keine Erholung aus.
+   Einzelne Messungen über 45 % zählen wie bisher nicht mit. HRV: wo die Uhr RMSSD liefert (hz, Maß für den Vagus: Task Force 1996, Shaffer und Ginsberg 2017), gegen die RMSSD
+   der Nacht (nz); sonst SDNN gegen SDNN (hv, nv). */
 function stViertel() {
   const d = ST.dat; if (!d || d.tag !== todayKey()) return [];
-  const x = T.kp[d.tag] || {}, ruhe = typeof x.nq === 'number' ? x.nq : blRuhe(d.tag), mx = blMax(d.tag), hv0 = x.nv || null, o = {};   // hv der Antwort ist SDNN: mit der SDNN der Nacht vergleichen (Prüfer 19.12.)
+  const x = T.kp[d.tag] || {}, ruhe = typeof x.nq === 'number' ? x.nq : blRuhe(d.tag), mx = blMax(d.tag), o = {}, V = 9e5;
+  const rm = !!(d.hz && d.hz.length) && typeof x.nz === 'number', hvL = rm ? d.hz : d.hv, hv0 = rm ? x.nz : x.nv || null;
   const schlaf = t => x.na && t >= x.na && t < x.nb;
-  d.hr.forEach(q => { const r = (q[1] - ruhe) / (mx - ruhe), n = schlaf(q[0]); if (!n && r > 0.45) return;
-    const k = Math.floor(q[0] / 9e5) * 9e5; (o[k] = o[k] || { v: [], n }).v.push(clamp((r - 0.03) / 0.45, 0, 1) * 100); });
-  return Object.keys(o).map(Number).sort((a, b) => a - b).filter(k => o[k].n || d.st.filter(q => q[0] >= k && q[0] < k + 9e5).reduce((a, q) => a + q[1], 0) <= 100).map(k => {
-    let v = schnitt(o[k].v); const h = d.hv.filter(q => q[0] >= k && q[0] < k + 9e5).map(q => q[1]);
+  d.hr.forEach(q => { const r = (q[1] - ruhe) / (mx - ruhe), n = schlaf(q[0]), k = Math.floor(q[0] / V) * V, z = o[k] = o[k] || { v: [], n, alle: 0, hoch: 0 };
+    z.alle++; if (!n && r > 0.45) { z.hoch++; return; }
+    z.v.push(clamp((r - 0.03) / 0.45, 0, 1) * 100); });
+  const tr = stTraining(d.tag), schritte = k => d.st.filter(q => q[0] >= k && q[0] < k + V).reduce((a, q) => a + q[1], 0);
+  /* belastet: erhöhter Puls oder Training in der Viertelstunde (auch ohne eigene Messung, damit die Erholung danach stimmt) */
+  const belastet = k => tr.some(w => w[0] < k + V && w[1] > k) || !!(o[k] && !o[k].n && o[k].hoch / o[k].alle >= 0.2);
+  const lang = k => belastet(k) && (belastet(k - V) || belastet(k + V));
+  const raus = k => belastet(k) || schritte(k) > 100 || belastet(k - V) || belastet(k - 2 * V) || lang(k - 3 * V) || lang(k - 4 * V);
+  return Object.keys(o).map(Number).sort((a, b) => a - b).filter(k => o[k].v.length && (o[k].n || !raus(k))).map(k => {
+    let v = schnitt(o[k].v); const h = hvL.filter(q => q[0] >= k && q[0] < k + V).map(q => q[1]);
     if (hv0 && h.length && !o[k].n) { const m = schnitt(h); v += m < 0.75 * hv0 ? 10 : m > 1.1 * hv0 ? -10 : 0; }
     return { t: k, v: Math.round(clamp(v, 0, 100)), n: o[k].n };
   });
@@ -10896,7 +10943,7 @@ function blKachel(w, tag) {
   const l = []; for (let i = 30; i >= 0; i--) { const d = keyOf(addDays(parseKey(tag), -i)), y = w.v(d); if (y != null) l.push([d, y]); }
   const b = w.k === 'vh' ? [0.8, 1.3] : w.k === 'lz' ? null : hBand(l, tag, w.k === 'sc' ? 500 : w.k === 'en' ? 100 : 1);
   let st = '', c = '';
-  if (w.k === 'vh') { st = v > 1.5 ? 'zu viel auf einmal' : v > 1.3 ? 'steigt schnell' : v < 0.8 ? 'Form baut ab' : 'im grünen Bereich'; c = v > 1.3 ? 'gw-aus' : v < 0.8 ? '' : 'gw-gut'; }
+  if (w.k === 'vh') { st = v > 1.5 ? 'zu viel auf einmal' : v > 1.3 ? 'steigt schnell' : v < 0.8 ? 'weniger als gewohnt' : 'im grünen Bereich'; c = v > 1.3 ? 'gw-aus' : v < 0.8 ? '' : 'gw-gut'; }
   else if (w.k === 'lz') { st = v >= 0 ? 'über dem Ziel' : 'unter dem Ziel'; c = v >= 10 ? 'gw-er3' : ''; }
   else if (b) { st = v > b[1] ? 'über normal' : v < b[0] ? 'unter normal' : 'normal'; c = st === 'normal' ? '' : (v > b[1] ? 1 : -1) * (w.r || 1) > 0 ? 'gw-gut' : 'gw-aus'; }
   const z = w.k === 'vh' ? kg(v, 2) : w.k === 'lz' ? (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) : w.k === 'sc' || w.k === 'en' ? Math.round(v).toLocaleString('de-DE') : String(Math.round(v));

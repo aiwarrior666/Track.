@@ -36,15 +36,15 @@ lauf(async () => {
     /* Herzfrequenzabfall: (70 − 56) ÷ 70 = 20 % */
     gleich('Herzfrequenzabfall 20 % (Tagespuls 70 am Tag davor, 56 im Schlaf)', await kachel(page, 'hfa'), '20%');
     /* Score: Dauer 330/420 → (0,786 − 0,5) ÷ 0,5 · 30 = 17,1; Effizienz 330/350 = 94 % → 10; Tief 20 % → 15; REM 20 % → 15; Wach 20 min → 10; Abfall 20 % → 10;
-       Rhythmus: Aufwachen 05:20 gegen Ø 06:24 der 7 Nächte davor (fünfmal 06:50, zweimal 05:20) = 64 min, Einschlafen gleich → Ø 32 → (32 − 75) ÷ (15 − 75) · 10 = 7,2. Summe 84,3 */
-    gleich('Schlafscore 84, gut', [await text(page, '#v-gewicht .sb-breit .sb-bz b'), await text(page, '#v-gewicht .sb-breit .gw-s')], ['84', 'gut']);
+       Rhythmus: Aufwachen 05:20 gegen Ø 06:24 der 7 Nächte davor (fünfmal 06:50, zweimal 05:20) = 64 min, Einschlafen gleich → Ø 32 → (72 − 32) ÷ (72 − 24) · 10 = 8,3 (Anker seit v310 nach der MESA-Studie, vorher 75 und 15: 7,2). Summe 85,5 */
+    gleich('Schlafscore 85, sehr gut', [await text(page, '#v-gewicht .sb-breit .sb-bz b'), await text(page, '#v-gewicht .sb-breit .gw-s')], ['85', 'sehr gut']);
     gleich('Größte Baustelle der Woche: zu wenig Schlaf (die meisten verlorenen Punkte), Teil Dauer hervorgehoben', [await text(page, '#v-gewicht .sb-satz b'), await text(page, '#v-gewicht .sb-t.an > span')], ['Zu wenig Schlaf', 'Dauer']);
     /* Gegenfall: ohne Tagespuls kein Herzfrequenzabfall, der Score rechnet mit den übrigen Teilen */
     await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); delete o.T.kp['2026-12-08'].ht; localStorage.setItem('takt.v1', JSON.stringify(o)); });
     await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');
     { const b2 = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b2) { await b2.click(); await page.waitForTimeout(100); } }
-    /* ohne Abfall: 74,3 von 90 = 82,6 → 83 */
-    gleich('ohne Tagespuls: keine Kachel Herzfrequenzabfall, Score 83 aus den übrigen Teilen', [!!(await page.$('#v-gewicht .gwk[data-v="hfa"]')), await text(page, '#v-gewicht .sb-breit .sb-bz b')], [false, '83']);
+    /* ohne Abfall: 75,5 von 90 = 83,9 → 84 */
+    gleich('ohne Tagespuls: keine Kachel Herzfrequenzabfall, Score 84 aus den übrigen Teilen', [!!(await page.$('#v-gewicht .gwk[data-v="hfa"]')), await text(page, '#v-gewicht .sb-breit .sb-bz b')], [false, '84']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -93,6 +93,96 @@ lauf(async () => {
     await page.evaluate(() => document.querySelector('#ansheet').close());
     await page.reload(); await page.waitForTimeout(300);
     gleich('nach dem Neuladen: der Tag bleibt gespeichert', (await gespeichert(page)).T.kp[TK].sz, [37, 37, null, 65, 9]);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
+  /* 4. Schlafbedarf als Schnitt der Woche (v310, Scheibe 7; Münchner Chronotyp-Fragebogen: (5 × Werktag + 2 × freier Tag) ÷ 7). 20 Nächte vor heute: 14 vor Werktagen mit 390 min,
+        6 vor freien Tagen (Aufwachen Sa oder So: 21., 22., 28., 29.11., 5., 6.12.) mit 540. Bedarf (5 · 390 + 2 · 540) ÷ 7 = 432,9 → 433 (7:13); bis v309 Median aller = 390 → Untergrenze 420.
+        Bilanz der 7 Nächte bis heute: fünfmal 390 − 433 = −43, zweimal 540 − 433 = +107, gezählt höchstens +60 → −215 + 120 = −95 = −1:35. Bedarf heute 433 + 95 ÷ 4 (23,75 → 24) = 457 = 7:37. */
+  {
+    const woche = ab => { const kp = {}; for (let i = 20; i >= 0; i--) { const t = new Date(2026, 11, 9 - i); if (key(t) < ab) continue; const frei = [0, 6].indexOf(t.getDay()) >= 0, m = frei ? 540 : 390, a = new Date(2026, 11, 8 - i, 23, 0).getTime();
+      kp[key(t)] = { sl: m, na: a, nb: a + (m + 20) * 6e4, pw: 20, pr: m / 5, pk: m * 3 / 5, pt: m / 5, nh: 54, nv: 50 }; } return kp; };
+    const zeig = async ab => { const { browser, page, fehler } = await oeffnen({ url, uhr: MI, daten: daten(woche(ab)) }); await bereich(page, 'gewicht');
+      const b = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b) { await b.click(); await page.waitForTimeout(100); }
+      const r = [await kachel(page, 'bil'), await kachel(page, 'bedarf')]; await page.click('#v-gewicht .gwk[data-v="bedarf"]'); await page.waitForTimeout(300);
+      r.push(await page.$$eval('#sl-body .sl-bz', l => l.slice(0, 1).map(z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent)[0])); r.push(fehler.length); await browser.close(); return r; };
+    gleich('Bedarf aus Werktagen und freien Tagen: 7:13, Bilanz −1:35, Bedarf heute 7:37', await zeig('2026-11-01'), ['−1:35Std', '7:37Std', '7:13 Schnitt deiner Woche, 7–9 Std', 0]);
+    /* Gegenfall: nur die 8 Nächte ab 1.12. davor, darunter zwei vor freien Tagen (zu wenige): Median aller = 390 → Untergrenze 420; Bilanz 5 · −30 + 2 · 60 = −30; Bedarf heute 420 + 7,5 → 428 */
+    gleich('Gegenfall: weniger als drei Nächte vor freien Tagen → Median aller Nächte wie bisher (7:00), Bilanz −0:30, Bedarf heute 7:08', await zeig('2026-12-01'), ['−0:30Std', '7:08Std', '7:00 Schnitt deiner Woche, 7–9 Std', 0]);
+  }
+
+  /* 5. Stress ohne Bewegung, Training und die Erholung danach (v310, Scheibe 7). Ruhepuls der Nacht 50, Pulsmax 190 (ohne Geburtstag), eine Messung alle 5 Minuten, jetzt 13:00.
+        8:00–9:00 Puls 60 → 9 (vier Viertelstunden). 9:00–9:30 Puls 130 (57 % der Reserve): belastet, zwei Viertelstunden in Folge = 60 min Erholung danach:
+        9:30–10:30 Puls 95 zählt nicht. 10:30–11:00 Puls 95 → 65 (zwei). 11:00–11:15: eine von drei Messungen 130 (ein Drittel, ab einem Fünftel belastet): fällt ganz weg,
+        danach 30 min Erholung (11:15–11:45, Puls 95) auch. 11:45–12:00 Puls 74 → (24 ÷ 140 − 0,03) ÷ 0,45 = 31.
+        Gezählt: 9, 9, 9, 9, 65, 65, 31 → Ø 197 ÷ 7 = 28; höchster 65, niedrigster 9; gering 5 × 15 = 75 min, mittel 30, hoch 0.
+        Bis v309 fielen nur die einzelnen Messungen über 45 % weg: Die Erholung nach der Belastung zählte als Stress (Ø 45). */
+  {
+    const kp = naechte(); kp[TK].nq = 50;
+    const puls = t => { const m = (t - new Date(2026, 11, 9, 8, 0).getTime()) / 6e4; return m < 60 ? 60 : m < 90 ? 130 : m < 180 ? 95 : m === 185 ? 130 : m < 225 ? 95 : 74; };
+    const reihe = () => { const a = new Date(2026, 11, 9, 8, 0).getTime(), hr = []; for (let t = a; t < a + 4 * 36e5; t += 3e5) hr.push([t, 0]); return hr; };
+    {
+      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: daten(kp) });
+      const hr = reihe().map(q => [q[0], puls(q[0])]);
+      await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), hr); await page.waitForTimeout(150);
+      const sz = (await gespeichert(page)).T.kp[TK];
+      gleich('Belastung und die Erholung danach zählen nicht als Stress: Ø 28, höchster 65, niedrigster 9; gering 75 min, mittel 30', [sz.sz, sz.sm], [[28, 28, null, 65, 9], [75, 30, 0]]);
+      gleich('keine Fehler', fehler, []);
+      await browser.close();
+    }
+    /* Krafttraining 10:00–11:00 (gespeicherte Zeiten K.meta[Tag].zt), Puls darin 95 (32 % der Reserve, unter der Schwelle für Bewegung), sonst 60, auch 11:00–12:00 (Erholung, 60 min).
+       Gezählt: 8:00–10:00 und 12:00–12:30 mit 60 → alle 9. Bis v309 zählte das Training als „mittel“ (sein Bild 19.12.: 81 „hoch“ mitten im Training). */
+    const a8 = new Date(2026, 11, 9, 8, 0).getTime(), gym = []; for (let t = a8; t < a8 + 4.5 * 36e5; t += 3e5) gym.push([t, t >= a8 + 2 * 36e5 && t < a8 + 3 * 36e5 ? 95 : 60]);
+    const mitK = zt => Object.assign(daten(kp), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { [TK]: { a: [[60, 8]] } }, plans: {}, meta: { [TK]: Object.assign({ dur: 3600, plan: null }, zt ? { zt } : {}) }, live: null } });
+    {
+      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: mitK([[a8 + 2 * 36e5, a8 + 3 * 36e5]]) });
+      await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), gym); await page.waitForTimeout(150);
+      const sz = (await gespeichert(page)).T.kp[TK];
+      gleich('Krafttraining mit Puls unter der Schwelle und die Stunde danach zählen nicht: alles gering (Ø 9, 150 min)', [sz.sz, sz.sm], [[9, 9, null, 9, 9], [150, 0, 0]]);
+      gleich('keine Fehler', fehler, []);
+      await browser.close();
+    }
+    {
+      /* Gegenfall: dieselben Messungen ohne gespeicherte Trainingszeit → die Stunde mit Puls 95 zählt (vier Viertelstunden mit 65), sonst 14 mit 9: Ø (4 · 65 + 14 · 9) ÷ 18 = 21 */
+      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: mitK(null) });
+      await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), gym); await page.waitForTimeout(150);
+      const sz = (await gespeichert(page)).T.kp[TK];
+      gleich('Gegenfall ohne Trainingszeit: die Stunde mit Puls 95 zählt als mittel (Ø 21, höchster 65)', [sz.sz, sz.sm], [[21, 21, null, 65, 9], [210, 60, 0]]);
+      gleich('keine Fehler', fehler, []);
+      await browser.close();
+    }
+    /* HRV am Tag: mit RMSSD-Messungen (hz) gegen die RMSSD der Nacht (nz 60), nicht mehr SDNN gegen SDNN. 8:00–8:15 Puls 60 → 9; RMSSD 40 (unter 75 % von 60) → +10 = 19.
+       Die SDNN-Messung derselben Viertelstunde (hv 60 gegen nv 50, über 110 %) hätte −10 gegeben (9 − 10 → 0): so rechnete v309. Gegenfall: ohne hz gilt weiter SDNN → 0. */
+    for (const mit of [true, false]) {
+      const k2 = naechte(); k2[TK].nq = 50; k2[TK].nz = 60;
+      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: daten(k2) });
+      await page.evaluate(([a, mit]) => window.TrackHuelle.nacht(Object.assign({ tag: 'stress', hr: [[a, 60], [a + 3e5, 60], [a + 6e5, 60]], hv: [[a + 3e5, 60]], st: [] }, mit ? { hz: [[a + 3e5, 40]] } : {})), [a8, mit]); await page.waitForTimeout(150);
+      const sz = (await gespeichert(page)).T.kp[TK];
+      gleich(mit ? 'HRV am Tag: RMSSD (hz) gegen die RMSSD der Nacht → 19' : 'Gegenfall ohne RMSSD-Messungen: SDNN gegen SDNN wie bisher → 0', [sz.sz[0], fehler.length], [mit ? 19 : 0, 0]);
+      await browser.close();
+    }
+  }
+
+  /* 6. „Training beenden“ merkt die Zeiten (K.meta[Tag].zt), sie überstehen Neuladen und Einlesen; Unsinn fällt weg; beim Verschieben auf einen anderen Tag bleiben sie nicht hängen */
+  {
+    const start = new Date(2026, 11, 9, 10, 0).getTime(), jetzt = new Date(2026, 11, 9, 10, 40);
+    const d = Object.assign(daten(naechte()), { K: { ex: { a: { n: 'Bankdrücken' } }, log: {}, plans: {}, meta: {}, live: { plan: null, start, last: null, date: TK, items: [{ id: 'a', sets: [{ w: '60', r: '8', done: true }] }] } } });
+    const { browser, page, fehler } = await oeffnen({ url, uhr: jetzt, daten: d });
+    /* ein laufendes Training öffnet sich beim Start von selbst; sonst über die Karte */
+    if (!(await page.evaluate(() => !!document.querySelector('#l-save') && !!document.querySelector('#l-save').closest('dialog').open))) { await bereich(page, 'training'); await page.click('#v-training [data-k="live"]'); await page.waitForTimeout(300); }
+    await page.click('#l-save'); await page.waitForTimeout(400);
+    let m = (await gespeichert(page)).K.meta[TK];
+    gleich('Training beenden: Zeiten gespeichert (Beginn 10:00, Ende 10:40), Dauer 40 min', [Array.isArray(m.zt) && m.zt.length, m.zt && m.zt[0][0], m.zt && Math.round((m.zt[0][1] - jetzt.getTime()) / 6e4), Math.round(m.dur / 60)], [1, start, 0, 40]);
+    await page.reload(); await page.waitForTimeout(300);
+    gleich('nach dem Neuladen noch da', ((await gespeichert(page)).K.meta[TK].zt || []).length, 1);
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(x => x.close()));
+    await bereich(page, 'heute');
+    await page.setInputFiles('#bk-file', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'takt', v: 1, K: { ex: { a: { n: 'Bankdrücken' } }, log: { '2026-12-01': { a: [[60, 8]] } },
+      meta: { '2026-12-01': { dur: 1800, plan: null, zt: [[5, 1], [1, 'x'], [1000, 2000], [0, 1e12], 'kaputt'] } } } })) });
+    await page.waitForTimeout(500);
+    { const b = await page.$('dialog[open] [data-bk="ok"], dialog[open] .primary'); if (b && await b.isVisible()) { await b.click(); await page.waitForTimeout(400); } }
+    const k = (await gespeichert(page)).K.meta;
+    gleich('eingelesen: nur gültige Zeiten bleiben (Ende nach Beginn, höchstens 12 Std, Zahlen); die von heute bleiben', [k['2026-12-01'] && k['2026-12-01'].zt, (k[TK].zt || []).length], [[[1000, 2000]], 1]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
