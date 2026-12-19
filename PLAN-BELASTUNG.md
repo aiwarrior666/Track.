@@ -31,10 +31,26 @@ Sein Wort 19.12.: Schlaf-Seite mit Schlafscore, Herzfrequenzabfall, Schlafbilanz
 ## Stand
 - 19.12. abends: alles gebaut nach seiner Wahl (1B, 2B, 3B → Stress neu, 4A, 5A, 6A, 7B mit Vitalwerten wie Werte der Nacht, 8A); Stress mit drei Stufen wie Bevel, Tag samt Nacht (zweites Stück `stress2` nach 16 Uhr), Tag gespeichert in `sz`/`sm`; Abfrage erst nach „bereit“. Neue Testreihe `tests/schlaf.js` (am Stand v306 rot). Server: `track-heute` → `koerper.schlaf`, `belastung`, `stress`; `track-koerper` acht Spalten hinten. Swift für 4.2 geschrieben, nicht übersetzt. Abweichung vom Plan: Stress ohne Filter nach Dichte der Messungen (die Series 12 misst dicht), Skala (x − 0,03) ÷ 0,45 nach seinem Bevel-Wert.
 
-## Scheibe 7: auf Goldstandard nachschärfen (sein Wort 19.12. abends: „wissenschaftlich auf Goldstandard und neuestem Stand, mindestens so gut wie Whoop und Bevel“)
-- Schlafbedarf: Grundbedarf nicht mehr Median der eigenen Nächte (unterschätzt bei Dauer-Schuld), sondern Dauer der Nächte, nach denen die Erholung gut war (HRV über dem eigenen Median), sonst 8 Std; dazu Belastung des Vortags (bis +45 min; Sportler 8–10 Std, Walsh 2021, BJSM), minus Nickerchen; Schuld der 7 Nächte gewichtet (jüngere schwerer, Abbau über 4 Tage wie Bevel; Kitamura 2016).
-- Regelmäßigkeit: Sleep Regularity Index statt ±Minuten (Phillips 2017; Windred 2024: sagt Sterblichkeit stärker voraus als Dauer) aus den Schlafzeiten von 7 Tagen, im Score und als Kachel.
-- Erholung: Handgelenk-Temperatur als Warnzeichen (ab +0,5 °C über dem eigenen Median zieht ab, wie die Atmung; Krankheit, Smarr 2020), SpO₂ unter 93 % als Warnzeichen.
-- HRV genauer: iPhone-App liest die Herzschlag-Reihen (`HKHeartbeatSeriesSample`, Abstand Schlag zu Schlag) und rechnet RMSSD selbst (Goldstandard für kurzfristige Vagus-Aktivität, Task Force 1996); für Erholung (Nacht) und Stress (Tag). Neue Installation nötig.
-- Stress: eigene Basis statt fester Skala (Puls in Ruhe gegen die eigene Verteilung ruhiger Viertelstunden der letzten 14 Tage), HRV aus den Herzschlag-Reihen, Bewegung über Schritte (4.2) und Trainings.
-- Grenzen ehrlich: Die Apple Watch misst den Puls im Alltag alle paar Minuten (Series 12 dichter), HRV nur einige Male am Tag; Whoop misst rund um die Uhr. Ganz live ginge nur mit einer eigenen App auf der Uhr (großer Bau). Bevel nutzt dieselben Daten wie Track.: dort ist „mindestens so gut“ erreichbar.
+## Scheibe 7: auf Goldstandard nachgeschärft (sein Wort 19.12. abends: „wissenschaftlich auf Goldstandard und neuestem Stand, mindestens so gut wie Whoop und Bevel“; gebaut in v310)
+Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. Geprüft von `tests/schlaf.js` (Handrechnungen, am Stand v309 rot, je ein Gegenfall).
+
+**Gebaut**
+- **Stress zählt nur Ruhe.** Wach fällt eine Viertelstunde heraus, wenn sie bewegt war (über 100 Schritte, mindestens jede fünfte Pulsmessung über 45 % der Pulsreserve oder ein Training aus Track. lief) oder in die Erholung danach fällt (30 min; 60 min, wenn die Belastung mindestens zwei Viertelstunden dauerte). Grund: sein Bild vom 19.12. (81 „hoch“ mitten im Krafttraining; dort bleibt der Puls zwischen den Sätzen unter der Schwelle). Quellen: Firstbeat trennt Bewegung und Erholung nach Training als eigene Zustände vom Stress; Stanley, Peake, Buchheit 2013 (Puls und HRV nach Belastung).
+- **Zeiten der Einheit gespeichert:** „Training beenden“ schreibt `K.meta[Tag].zt = [[Beginn, Ende], …]` (ms, höchstens 4); das laufende Training zählt ab Beginn. Läufe erkennt die Rechnung am Puls.
+- **HRV am Tag als RMSSD**, wo die Uhr sie liefert (`hz` der Antwort `nacht`, gegen `nz` der Nacht); sonst SDNN gegen SDNN wie bisher. RMSSD ist das Maß für den Vagus bei kurzen Messungen (Task Force 1996; Shaffer und Ginsberg 2017). Keine neue Installation nötig: Die iPhone-App liefert `hz` schon.
+- **Schlafbedarf als Schnitt der Woche** (Münchner Chronotyp-Fragebogen, Roenneberg: (5 × Werktag + 2 × freier Tag) ÷ 7, je Art der Median, ab je 3 Nächten, sonst der Median aller; 7–9 Std nach Watson 2015 und Hirshkowitz 2015). Vorher der Median aller Nächte: Wer werktags zu kurz schläft und am Wochenende nachholt, bekam nur den zu kurzen Werktag.
+- **Rhythmus:** Anker nach der MESA-Studie (Huang, Mariani, Redline 2020: Streuung des Einschlafens bis 30 min kleinstes Risiko, über 90 min HR 2,11): volle Punkte bis ±24 min, null ab ±72 (vorher 15 und 75 ohne Quelle).
+- **Belastungsverhältnis ehrlich:** unter 0,8 heißt „weniger als gewohnt“ statt „Form baut ab“ (eine leichte Woche baut keine Form ab, Mujika und Padilla 2000); im Code steht, dass die Zahl Verletzungen nicht belegt vorhersagt (Impellizzeri 2021, Lolli 2019). Gekoppelt gerechnet wie bei Gabbett, weil seine Grenzen dafür gelten.
+- **Lesbarkeit:** „mäßig erholt“ im hellen Modus wieder dunkel genug (seit v307 verloren).
+
+**Geprüft und bewusst gelassen**
+- Erholung: ln HRV der Nacht gegen den eigenen Bereich plus 7-Tage-Trend ist der Stand der Forschung (Plews 2013, Buchheit 2014). Temperatur und SpO₂ bleiben draußen (am Handgelenk zu unruhig für eine Punktzahl; sie stehen bei den Vitalwerten mit eigenem Bereich). Der Schlaf-Teil der Erholung rechnet weiter mit dem eigenen Median.
+- Schlafschuld: Bedarf + ein Viertel der Schuld passt zu Kitamura 2016 (eine Stunde Schuld braucht rund vier Tage). Kein Zuschlag für Training: Sportler brauchen mehr (Walsh 2021), aber keine Quelle sagt, wie viele Minuten je Belastung; eine erfundene Zahl wäre nicht besser als keine.
+- Kein Sleep Regularity Index: Er braucht Schlaf und Wach rund um die Uhr; aus einem Schlaffenster je Nacht sagt er dasselbe wie ±Minuten, und die Punktzahl für Regelmäßigkeit hat er am 10.12. durch Minuten ersetzt.
+- Effizienz und Wach: Die oberen Anker (85 %, 20 min) sind die Grenzen der National Sleep Foundation (Ohayon 2017); die unteren ließen sich nicht belegen und bleiben.
+- Verhältnis entkoppelt: dieselbe Aussage mit anderen Zahlen (1,3 gekoppelt = 1,44 entkoppelt), deshalb nicht umgestellt.
+
+**Grenzen, ehrlich**
+- Den wahren Schlafbedarf zeigt nur eine Phase ohne Wecker (Kitamura: im Schnitt rund 1 Std über dem Gewohnten). Wer dauernd zu kurz schläft, liegt an der Untergrenze von 7 Std. Offener Vorschlag: Bedarf in den Einstellungen selbst festlegen.
+- Die Apple Watch misst die HRV am Tag nur einige Male; Whoop misst rund um die Uhr. Bevel nutzt dieselben Daten wie Track.
+- Zeiten früherer Einheiten (vor v310) gibt es nicht; betrifft nur den Stress des jeweiligen Tages, der schon gespeichert ist.

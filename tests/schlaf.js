@@ -186,5 +186,21 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+  /* 7. „mäßig erholt“ im hellen Modus lesbar: Das Wort im Kopf der Erholung stand seit v307 in Orange auf Weiß (rund 2,6:1); die dunklere Farbe aus der Prüfung vom 19.12. galt nur dem
+        alten Kopf. Jetzt mindestens 4,5:1. Gegenfall dunkel: die Farbe der Stufe bleibt. 21 Nächte mit gleicher HRV = 58 % = mäßig. */
+  {
+    const kontrast = async hell => { const { browser, page, fehler } = await oeffnen({ url, uhr: MI, hell, daten: daten(naechte()) }); await bereich(page, 'gewicht');
+      const b = await page.$('#v-gewicht [data-g="sub"][data-v="erholung"]'); if (b) { await b.click(); await page.waitForTimeout(150); }
+      const r = await page.evaluate(() => { const w = document.querySelector('#v-gewicht .er-kopf .er-kt b'); if (!w) return null;
+        const zahl = c => { const m = c.match(/[\d.]+/g).map(Number); return c.indexOf('color(srgb') === 0 ? m.slice(0, 3).map(v => v * 255) : m.slice(0, 3); };
+        const L = c => { const [r, g, b] = zahl(c).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        let k = w.closest('.card'), bg = getComputedStyle(k).backgroundColor; while (k && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { k = k.parentElement; bg = getComputedStyle(k).backgroundColor; }
+        const a = L(getComputedStyle(w).color), c = L(bg); return [w.textContent, Math.round((Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05) * 10) / 10, Math.round(a * 100) / 100]; });
+      await browser.close(); return [r, fehler.length]; };
+    const h = await kontrast(true), du = await kontrast(false);
+    p.ok('hell: „mäßig erholt“ mit mindestens 4,5:1 auf der Karte', !!h[0] && h[0][0] === 'mäßig erholt' && h[0][1] >= 4.5 && h[1] === 0, 'ist: ' + JSON.stringify(h));
+    /* dunkel liegt die Karte halb durchsichtig auf dem Grund: Statt des Kontrasts zählt die Helligkeit der Schrift (Orange der Stufe, rund 0,4; die dunklere Farbe für hell hätte 0,13) */
+    p.ok('Gegenfall dunkel: das Wort bleibt im hellen Orange der Stufe', !!du[0] && du[0][0] === 'mäßig erholt' && du[0][2] >= 0.35 && du[1] === 0, 'ist: ' + JSON.stringify(du));
+  }
   p.ende();
 });

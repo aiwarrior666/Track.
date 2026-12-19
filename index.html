@@ -391,8 +391,6 @@ body{display:flex;flex-direction:column;overflow:hidden}
    Sie liegt hinter den Knöpfen (z-index -1 im eigenen Stapel der Leiste). Bis v101 eine dunklere Kapsel, die sprang. */
 .tabs-in::before{content:"";position:absolute;z-index:-1;top:5px;bottom:5px;left:5px;width:calc((100% - 8px - var(--n,5) * 2px) / var(--n,5));border-radius:999px;background:var(--glass-sel);box-shadow:var(--rand-s);transform:translateX(calc(var(--i,0) * (100% + 2px)));transition:transform .36s cubic-bezier(.3,1.3,.45,1)}
 /* „Gesundheit“ ist fast so breit wie seine Spalte: Steht der Bereich innen in einer vollen Leiste, wird die Linse etwas breiter, damit das Wort mit Luft darin steht (v269, sein Wort 11.12.). */
-.tabs-in.breit::before{transform:translateX(calc(var(--i,0) * (100% + 2px))) scaleX(1.13)}
-@media (max-width:350px){.tabs-in.breit::before{transform:translateX(calc(var(--i,0) * (100% + 2px))) scaleX(1.24)}}
 /* Aktiver Bereich: Flächen (.f) gefüllt, Details (.k, .d) in der Farbe der Leiste ausgespart, reine Linien (.b) kräftiger */
 .tab .d{display:none}
 .tab[aria-current="page"] .f{fill:currentColor}
@@ -1781,12 +1779,9 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .seg2 button[aria-pressed="true"]::before{z-index:-1;box-shadow:none}
 /* Leiste unten: Der gewählte Bereich ist ein Ring, der wandert (--i), bei „Gesundheit“ breiter ist (--f) und unter dem Finger größer wird (--sx, --sy);
    Auslauf und äußere Pixel liegen am Knopf des Bereichs, in derselben Breite */
-.tabs-in.breit{--f:1.13}
-@media (max-width:350px){.tabs-in.breit{--f:1.24}}
 .tabs-in.zieht{--f:1;--sx:1.07;--sy:1.12}
-.tabs-in::before,.tabs-in.breit::before,.tabs-in.zieht::before{content:"";box-sizing:border-box;border:1px solid transparent;padding:2px;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(var(--gl),0.4) 3px,rgba(var(--gl),0.36) calc(3px + var(--gd,100%)*.012),rgba(var(--gl),0.28) max(calc(var(--gd,100%)*0.067),calc(3px + var(--gd,100%)*.012)),rgba(var(--gl),0.215) calc(var(--gd,100%)*0.146),rgba(var(--gl),0.19) calc(var(--gd,100%)*0.25),rgba(var(--gl),0.135) calc(var(--gd,100%)*0.37),rgba(var(--gl),0.125) calc(var(--gd,100%)*0.5),rgba(var(--gl),0.125) calc(100% - var(--gd,100%)*0.5),rgba(var(--gl),0.135) calc(100% - var(--gd,100%)*0.37),rgba(var(--gl),0.18) calc(100% - var(--gd,100%)*0.25),rgba(var(--gl),0.2) calc(100% - var(--gd,100%)*0.146),rgba(var(--gl),0.26) min(calc(100% - var(--gd,100%)*0.067),calc(100% - 3px - var(--gd,100%)*.012)),rgba(var(--gl),0.33) calc(100% - 3px - var(--gd,100%)*.012),rgba(var(--gl),0.369) calc(100% - 3px)) border-box;-webkit-mask:linear-gradient(#000 0 0) border-box,linear-gradient(180deg,rgba(0,0,0,0.451) 0,rgba(0,0,0,0.451) 1px,rgba(0,0,0,0.629) 1px,rgba(0,0,0,0.629) 2px,rgba(0,0,0,0.53) 2px,rgba(0,0,0,0.53) calc(var(--gd,100%)*0.07),rgba(0,0,0,0.62) calc(var(--gd,100%)*0.15),rgba(0,0,0,0.74) calc(var(--gd,100%)*0.25),rgba(0,0,0,0.9) calc(var(--gd,100%)*0.37),rgba(0,0,0,1) calc(var(--gd,100%)*0.5),rgba(0,0,0,1) calc(100% - var(--gd,100%)*0.5),rgba(0,0,0,0.9) calc(100% - var(--gd,100%)*0.37),rgba(0,0,0,0.74) calc(100% - var(--gd,100%)*0.25),rgba(0,0,0,0.62) calc(100% - var(--gd,100%)*0.15),rgba(0,0,0,0.53) calc(100% - var(--gd,100%)*0.07),rgba(0,0,0,0.53) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 1px),rgba(0,0,0,0.451) calc(100% - 1px),rgba(0,0,0,0.451) 100%) padding-box,linear-gradient(#000 0 0) content-box;-webkit-mask-composite:source-out,source-over;mask:linear-gradient(#000 0 0) border-box,linear-gradient(180deg,rgba(0,0,0,0.451) 0,rgba(0,0,0,0.451) 1px,rgba(0,0,0,0.629) 1px,rgba(0,0,0,0.629) 2px,rgba(0,0,0,0.53) 2px,rgba(0,0,0,0.53) calc(var(--gd,100%)*0.07),rgba(0,0,0,0.62) calc(var(--gd,100%)*0.15),rgba(0,0,0,0.74) calc(var(--gd,100%)*0.25),rgba(0,0,0,0.9) calc(var(--gd,100%)*0.37),rgba(0,0,0,1) calc(var(--gd,100%)*0.5),rgba(0,0,0,1) calc(100% - var(--gd,100%)*0.5),rgba(0,0,0,0.9) calc(100% - var(--gd,100%)*0.37),rgba(0,0,0,0.74) calc(100% - var(--gd,100%)*0.25),rgba(0,0,0,0.62) calc(100% - var(--gd,100%)*0.15),rgba(0,0,0,0.53) calc(100% - var(--gd,100%)*0.07),rgba(0,0,0,0.53) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 1px),rgba(0,0,0,0.451) calc(100% - 1px),rgba(0,0,0,0.451) 100%) padding-box,linear-gradient(#000 0 0) content-box;mask-composite:subtract,add;background-color:transparent;box-shadow:none;bottom:auto;width:calc((100% - 8px - var(--n,5)*2px)/var(--n,5)*var(--f)*var(--hn));height:calc((100% - 10px)*var(--hn));transform-origin:0 0;
+.tabs-in::before,.tabs-in.zieht::before{content:"";box-sizing:border-box;border:1px solid transparent;padding:2px;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(var(--gl),0.4) 3px,rgba(var(--gl),0.36) calc(3px + var(--gd,100%)*.012),rgba(var(--gl),0.28) max(calc(var(--gd,100%)*0.067),calc(3px + var(--gd,100%)*.012)),rgba(var(--gl),0.215) calc(var(--gd,100%)*0.146),rgba(var(--gl),0.19) calc(var(--gd,100%)*0.25),rgba(var(--gl),0.135) calc(var(--gd,100%)*0.37),rgba(var(--gl),0.125) calc(var(--gd,100%)*0.5),rgba(var(--gl),0.125) calc(100% - var(--gd,100%)*0.5),rgba(var(--gl),0.135) calc(100% - var(--gd,100%)*0.37),rgba(var(--gl),0.18) calc(100% - var(--gd,100%)*0.25),rgba(var(--gl),0.2) calc(100% - var(--gd,100%)*0.146),rgba(var(--gl),0.26) min(calc(100% - var(--gd,100%)*0.067),calc(100% - 3px - var(--gd,100%)*.012)),rgba(var(--gl),0.33) calc(100% - 3px - var(--gd,100%)*.012),rgba(var(--gl),0.369) calc(100% - 3px)) border-box;-webkit-mask:linear-gradient(#000 0 0) border-box,linear-gradient(180deg,rgba(0,0,0,0.451) 0,rgba(0,0,0,0.451) 1px,rgba(0,0,0,0.629) 1px,rgba(0,0,0,0.629) 2px,rgba(0,0,0,0.53) 2px,rgba(0,0,0,0.53) calc(var(--gd,100%)*0.07),rgba(0,0,0,0.62) calc(var(--gd,100%)*0.15),rgba(0,0,0,0.74) calc(var(--gd,100%)*0.25),rgba(0,0,0,0.9) calc(var(--gd,100%)*0.37),rgba(0,0,0,1) calc(var(--gd,100%)*0.5),rgba(0,0,0,1) calc(100% - var(--gd,100%)*0.5),rgba(0,0,0,0.9) calc(100% - var(--gd,100%)*0.37),rgba(0,0,0,0.74) calc(100% - var(--gd,100%)*0.25),rgba(0,0,0,0.62) calc(100% - var(--gd,100%)*0.15),rgba(0,0,0,0.53) calc(100% - var(--gd,100%)*0.07),rgba(0,0,0,0.53) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 1px),rgba(0,0,0,0.451) calc(100% - 1px),rgba(0,0,0,0.451) 100%) padding-box,linear-gradient(#000 0 0) content-box;-webkit-mask-composite:source-out,source-over;mask:linear-gradient(#000 0 0) border-box,linear-gradient(180deg,rgba(0,0,0,0.451) 0,rgba(0,0,0,0.451) 1px,rgba(0,0,0,0.629) 1px,rgba(0,0,0,0.629) 2px,rgba(0,0,0,0.53) 2px,rgba(0,0,0,0.53) calc(var(--gd,100%)*0.07),rgba(0,0,0,0.62) calc(var(--gd,100%)*0.15),rgba(0,0,0,0.74) calc(var(--gd,100%)*0.25),rgba(0,0,0,0.9) calc(var(--gd,100%)*0.37),rgba(0,0,0,1) calc(var(--gd,100%)*0.5),rgba(0,0,0,1) calc(100% - var(--gd,100%)*0.5),rgba(0,0,0,0.9) calc(100% - var(--gd,100%)*0.37),rgba(0,0,0,0.74) calc(100% - var(--gd,100%)*0.25),rgba(0,0,0,0.62) calc(100% - var(--gd,100%)*0.15),rgba(0,0,0,0.53) calc(100% - var(--gd,100%)*0.07),rgba(0,0,0,0.53) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 2px),rgba(0,0,0,0.614) calc(100% - 1px),rgba(0,0,0,0.451) calc(100% - 1px),rgba(0,0,0,0.451) 100%) padding-box,linear-gradient(#000 0 0) content-box;mask-composite:subtract,add;background-color:transparent;box-shadow:none;bottom:auto;width:calc((100% - 8px - var(--n,5)*2px)/var(--n,5)*var(--f)*var(--hn));height:calc((100% - 10px)*var(--hn));transform-origin:0 0;
   transform:translate(calc(var(--i,0)*(100%/var(--hn)/var(--f) + 2px) - 100%/var(--hn)*(var(--f) - 1)/(2*var(--f)) - 100%/var(--hn)*(var(--sx) - 1)/2),calc(-100%/var(--hn)*(var(--sy) - 1)/2)) scale(calc(var(--sx)/var(--hn)),calc(var(--sy)/var(--hn)))}
-@media (max-width:350px){.tabs-in.breit::before{transform:translate(calc(var(--i,0)*(100%/var(--hn)/var(--f) + 2px) - 100%/var(--hn)*(var(--f) - 1)/(2*var(--f)) - 100%/var(--hn)*(var(--sx) - 1)/2),calc(-100%/var(--hn)*(var(--sy) - 1)/2)) scale(calc(var(--sx)/var(--hn)),calc(var(--sy)/var(--hn)))}}
 .tab[aria-current="page"]{position:relative}
 .tab[aria-current="page"]::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50%*var(--f));width:calc(100%*var(--f));border-radius:999px;background:var(--g-aus);box-shadow:var(--g-pix);pointer-events:none}
 .tabs-in.zieht .tab[aria-current="page"]::before{display:none}
@@ -1796,7 +1791,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
    außen der Glas-Ring wie bisher, die Fläche durchsichtiger (Grund zu 22 %), der gewählte Bereich ohne Linse und ohne Schein: nur hell und fett (.tab[aria-current]).
    Eine Linie je Teil (DESIGN.md). Steht nach dem Block „Glas (v303)“, der sonst Fläche und Linse setzt. */
 .tabs-in{background:var(--g-aus),color-mix(in srgb,var(--bg) 22%,transparent);box-shadow:var(--g-pix),0 14px 40px -10px rgba(0,0,0,.45)}
-.tabs-in::before,.tabs-in.breit::before,.tabs-in.zieht::before,.tab[aria-current="page"]::before{display:none}
+.tabs-in::before,.tabs-in.zieht::before,.tab[aria-current="page"]::before{display:none}
 @media (max-width:350px){.f-kopf .note{display:none}}   /* Fortschritt (seine Wahl A): auf schmalen iPhones nur der Schalter, „Oben ist besser“ bräche sonst in drei Zeilen um */
 /* Heute: schnelle Übersicht (18.12. abends, PLAN-GESUNDHEIT.md): Erholung, Schlaf, Gewicht, Training als Kacheln; Tipp führt zur Seite */
 .hk{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:0;padding:12px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);text-align:left;color:var(--ink);overflow:hidden}
@@ -8733,7 +8728,7 @@ const akzSetzen = () => { const r = document.documentElement.dataset; if (akz() 
 /* Kennzahlen im Gym (v149): bis zu drei Kacheln unter der großen Zahl, frei wählbar */
 const KZ = [['kraft', 'Kraft'], ['tempo', 'Tempo'], ['kjk', 'Kraft je kg'], ['bes', 'Sätze besser'], ['dur', 'Trainingszeit'], ['rek', 'Rekorde'], ['avg', 'Ø Dauer'], ['woche', 'Pro Woche'], ['saetze', 'Sätze']];
 const kzWahl = () => { const l = (E.kz || []).filter(k => KZ.some(q => q[0] === k)); return l.length ? l : ['kraft', 'tempo', 'bes']; };   // v272: Kraft, Tempo, Sätze besser (sein Ja 12.12.)   // v219: Tempo neben der Verbesserung statt „Sätze besser“ (sein Wort 5.12.); davor seit v202 die beiden Gesamtwerte oben (Verbesserung, Niveau), dazu Sätze besser
-/* Reihenfolge der Leiste (v149): E.reihe nennt die fünf Bereiche in seiner Folge; fehlt einer, steht er am Ende wie bisher */
+/* Reihenfolge der Leiste (v149): E.reihe nennt die Bereiche in seiner Folge; fehlt einer, steht er am Ende wie bisher */
 const tabFolge = () => (E.reihe || []).filter(v => VIEWS.indexOf(v) >= 0).concat(VIEWS.filter(v => (E.reihe || []).indexOf(v) < 0));
 const VNAME = v => ({ heute: 'Heute', gewicht: 'Gesundheit', training: tName() })[v];
 /* Wert rechts in der Zeile jeder Unterseite (wie „Aus“ oder „Blau“ in iOS) */
@@ -8848,8 +8843,8 @@ function eSeiteHTML(k) {
     return secHTML('Grund') + '<div class="card es-start"><div class="chips" role="group" aria-label="Grund der Widgets">' +
         [['s', 'Schwarz'], ['g', 'Graphit']].map(q => '<button type="button" class="chip" data-h="wg" data-v="' + q[0] + '" aria-pressed="' + ((E.wg === 'g' ? 'g' : 's') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Schwarz verschwindet auf einem schwarzen Hintergrund, nur eine feine Linie zeigt den Rand.</p></div>' +
-      secHTML('Überblick' + INFO('wid')) + '<ul class="entries">' + folge.map(x => { const an = w.indexOf(x) >= 0, b = schalter('wid', name(x), an, x); return '<li>' + (!an && w.length >= 4 || an && w.length === 1 ? b.replace('<button', '<button disabled') : b) + '</li>'; }).join('') + '</ul>' +
-      '<p class="note" id="info-wid" hidden>Das Widget „Überblick“ zeigt bis zu vier Zeilen, das kleine die ersten zwei. Eine Zeile erscheint erst, wenn es dafür etwas gibt. Gym zeigt, wie weit deine Runde ist.</p>' +
+      secHTML('Überblick' + INFO('wid')) + '<ul class="entries">' + folge.map(x => { const an = w.indexOf(x) >= 0, b = schalter('wid', name(x), an, x); return '<li>' + (an && w.length === 1 ? b.replace('<button', '<button disabled') : b) + '</li>'; }).join('') + '</ul>' +
+      '<p class="note" id="info-wid" hidden>Das Widget „Überblick“ zeigt diese Zeilen, das kleine die ersten zwei. Eine Zeile erscheint erst, wenn es dafür etwas gibt. Gym zeigt, wie weit deine Runde ist.</p>' +
       (w.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-wor">' + w.map(x => '<div class="prow" data-v="' + x + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(x) + '</b></div>').join('') + '</div>');
   }
   if (k === 'ueber') return ueberHTML();
@@ -8865,7 +8860,7 @@ function paintE() {
   $('#foot').hidden = eSeite === 'ueber';   // P10: Über Track. nennt Version und „auf diesem Gerät“ selbst, jede Angabe nur einmal
   /* wie iOS: Bricht der Titel neben einem langen Zurück um (320 px, „Ausstattung“ neben „Nie vorschlagen“), heißt der Knopf nur „Zurück“ */
   if (!$('#es-zur').hidden && edlg.open) { const r = document.createRange(); r.selectNodeContents($('#es-title')); if (r.getClientRects().length > 1) $('#es-zur').lastChild.textContent = 'Zurück'; }
-  berEinzig(); kalEinzig();
+  berEinzig();
   const ovr = $('#es-ovr');
   if (ovr) ziehListe(ovr, () => true, (von, nach) => {
     if (von !== nach) { const l = [...ovr.children].map(x => x.dataset.v), v = l.splice(von, 1)[0]; l.splice(nach, 0, v); setE({ ovReihe: l.concat(OV.map(q => q[0]).filter(k => l.indexOf(k) < 0)) }); renderHome(); }
@@ -8899,7 +8894,6 @@ edlg.addEventListener('input', e => {
   if (e.target.id !== 'es-pn') return; const v = e.target.value.trim(); if (v !== (K.pn || '')) { kdoc.patch({ pn: v || null }); renderTraining(); } });
 edlg.addEventListener('keydown', e => { if (e.target.id === 'es-lpk' && e.key === 'Enter') { e.preventDefault(); const b = edlg.querySelector('[data-h="lpan"]'); if (b) einstAct(b); return; } if (e.target.id === 'es-pn' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 /* Wie berEinzig: Der letzte beschreibbare Kalender, der an ist, lässt sich nicht abschalten (sonst gäbe es keinen zum Eintragen) */
-function kalEinzig() { const b = [...document.querySelectorAll('#es-body [data-h="kalNein"][data-w="1"]')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
 /* Schalter und Wahl in den Einstellungen. Der Schalter wird an Ort und Stelle umgelegt (kein neues Zeichnen: So gleitet er).
    emp: Empfehlung im Training; läuft gerade ein Training, verschwinden Zeile und Bereich sofort, vorbelegt wird ab der nächsten Übung anders. res: die Frage nach der Reserve.
    ov: eine Zeile der Übersicht auf Heute. start: der Bereich, mit dem die App öffnet.
@@ -9244,7 +9238,7 @@ function alsSicherung(d) {
 }
 /* Über Track.: kurze Absätze statt Rechtstext (Impressum und Datenschutz-Adresse: seine Entscheidung für die Store-Fassung). Gesagt wird nur, was im Code stimmt:
    Health und Server nur in der iPhone-App, der Server nur mit Schlüssel (lp.v), der gewählte Sicherungsordner nur, wenn die iPhone-App ihn meldet, der Kalender nur mit Termin-Zugriff
-   (kalKann; Track. trägt dort auch ein und ändert), das Gewicht geht nach Health, solange E.hgw nicht 0 ist (von Haus aus an). Die Version kommt aus .ver, damit sie nie veraltet. */
+   (kalKann; seit dem Ausbau des Planers liest Track. die Termine nur noch für den Server), das Gewicht geht nach Health, solange E.hgw nicht 0 ist (von Haus aus an). Die Version kommt aus .ver, damit sie nie veraltet. */
 function ueberHTML() {
   const ver = ($('.ver') || {}).textContent || '', app = HUELLE && hInfo.app ? ' · iPhone-App ' + esc(String(hInfo.app)) : '';
   const p = t => '<p>' + t + '</p>', or = HUELLE && hInfo.sicherung && hInfo.sicherung.ordner, wohin = [];
@@ -9253,7 +9247,7 @@ function ueberHTML() {
   const daten = [p('Kein Konto, keine Werbung, keine Analyse. Deine Daten liegen auf ' + (HUELLE ? 'deinem iPhone' : 'diesem Gerät') +
     (wohin.length ? '; Kopien gehen nur ' + wohin.join(' und ') + '.' : ' und gehen nirgendwohin, außer du ' + (HUELLE ? 'teilst' : 'speicherst') + ' eine Sicherung.'))];
   if (HUELLE) daten.push(p('Track. liest aus Apple Health deine Trainings und die Messwerte deiner Uhr. Dein Gewicht schreibt es nach Health, solange „Mit Apple Health abgleichen“ an ist.'));
-  if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender; was du in Track. anlegst oder änderst, steht dort.'));
+  if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender. Track. zeigt sie nicht mehr; ist dein Server verbunden, gehen die der nächsten Wochen mit deinem Tag dorthin.'));
   return '<div class="ue-kopf"><b>Track<i>.</i></b><span>Version ' + esc(ver.replace(/^v/, '')) + app + '</span></div>' +
     secHTML('Deine Daten') + '<div class="card es-start ue-text">' + daten.join('') + '</div>' +
     secHTML('Gesundheit') + '<div class="card es-start ue-text">' + p('Erholung, Schlaf, biologisches Alter und VO2max-Vergleiche sind Schätzungen aus den Werten deiner Uhr. Sie sind keine medizinische Beratung und keine Diagnose.') + '</div>' +
@@ -9427,7 +9421,6 @@ function show(v, user) {
   document.body.dataset.v = view;   // Kennfarbe des Bereichs für das Licht hinter der Seite
   const sicht = [...document.querySelectorAll('.tab:not([hidden])')], platzI = sicht.findIndex(b => b.dataset.view === view);
   $('.tabs-in').style.setProperty('--i', platzI);   // die Linse in der Leiste gleitet dorthin
-  $('.tabs-in').classList.toggle('breit', view === 'gewicht' && sicht.length >= 5 && platzI > 0 && platzI < sicht.length - 1);
   VIEWS.forEach(n => { $('#v-' + n).hidden = view !== n; });
   if (view === 'heute') heuteFuellen();   // gezeichnet, während Heute verborgen war: erst jetzt messbar
   document.querySelectorAll('.tab').forEach(b => { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -10978,7 +10971,7 @@ function vwHTML(tag) {
 /* Blatt Stress: seine Wahl A aus Tafel 8 (großer Bogen) */
 function stBlattHTML() {
   const q = stViertel(), s = stTag(q), d = ST.dat; if (!s) return '<p class="note">' + (HUELLE ? 'Stress wird geladen …' : 'Stress kommt aus der iPhone-App.') + '</p>';
-  const tag = d.tag, x = T.kp[tag] || {}, lh = d.hr[d.hr.length - 1], lv = d.hv[d.hv.length - 1];
+  const tag = d.tag, x = T.kp[tag] || {}, lh = d.hr[d.hr.length - 1], hl = d.hz && d.hz.length && typeof x.nz === 'number' ? d.hz : d.hv, lv = hl[hl.length - 1];   // dieselbe HRV, mit der stViertel rechnet (RMSSD, wo es sie gibt)
   const alle = []; for (let i = 30; i >= 0; i--) { const k = keyOf(addDays(parseKey(tag), -i)), y = (T.kp[k] || {}).sz; if (y && y[0] != null) alle.push([k, y[0]]); }
   const b = hBand(alle, tag, 6), satz = !b ? 'Dein üblicher Bereich steht nach 7 Tagen mit Messungen.' : s.av > b[1] ? 'Dein Stress liegt heute über deinem üblichen Bereich. Ein paar ruhige Minuten, ein Spaziergang oder langsames Atmen holen ihn herunter.' : s.av < b[0] ? 'Ein ruhiger Tag: Dein Stress liegt unter deinem üblichen Bereich.' : 'Ein typischer Tag: Dein Stress liegt in deinem üblichen Bereich. Im Moment musst du nichts tun.';
   let h = '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div><div class="figs">' + (lv ? fig(kg(lv[1], 0), 'ms', 'Letzte HRV · ' + nUhr(lv[0])) : '') + fig(kg(lh[1], 0), '/min', 'Letzter Puls · ' + nUhr(lh[0])) + '</div><p class="note st-satz">' + satz + '</p>';
@@ -12021,7 +12014,9 @@ if (geladen) { still = true; try { saveLocal(); } finally { still = false; } }
 if (!K.drAlt) { const tag = Object.keys(K.log).some(t => live(K.log[t] || {})) ? todayKey() : '2000-01-01'; if (geladen) { still = true; try { kdoc.patch({ drAlt: tag }); } finally { still = false; } } else K.drAlt = tag; }
 if (tBand) saveLocal();   // Läufe vom Laufband wurden beim Laden verworfen: gleich speichern, damit sie auch im Speicher gelöscht sind
 leiste();
-show(location.hash.slice(1) || E.start);   // ohne Zusatz in der Adresse: der gewählte Start-Bereich, sonst Heute
+show(location.hash.slice(1) || E.start || 'heute');   // ohne Zusatz in der Adresse: der gewählte Start-Bereich, sonst Heute (ist Heute aus: der erste, show).
+/* Bis v309 stand hier nur E.start: „Heute“ als Start wird ohne Feld gespeichert (normE), und show(undefined) nahm den ersten Reiter der Leiste. Wer die Leiste umgestellt hatte,
+   startete so nicht auf Heute, obwohl Einstellungen → Bereiche „Heute“ als Start zeigte (Fund beim Aufräumen der Tests, 19.12.). */
 render();
 /* Kurzbefehl: Die Adresse mit ?neu=ausgabe (oder notiz, gewicht) öffnet die App gleich mit diesem Blatt.
    Der Zusatz kommt danach aus der Adresse, damit ein Neuladen das Blatt nicht noch einmal öffnet. */
