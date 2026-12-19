@@ -158,6 +158,26 @@ lauf(async () => {
     await p.click('#sl-body .sl-v'); await p.waitForTimeout(300);
     const inEbene = [await polster(390), await polster(361), await polster(360), await polster(320)];
     P.ok('Blatt Schlaf: Zeitraum-Knöpfe im Kopf haben bei 390 px Breite das volle Polster (10 px), erst ab 360 px Breite 7 px', JSON.stringify([imBlatt, inEbene]) === JSON.stringify([['10px,10px,10px', '7px,7px,7px'], ['10px,10px', '10px,10px', '7px,7px', '7px,7px']]) && !o.fehler.length, JSON.stringify([imBlatt, inEbene]) + ' ' + o.fehler.join());
+    /* Balken der Nächte (Gegenprüfer 19.12.: ohne Prüfung): in „Letzte 30 Tage“ ist nur die gewählte Nacht voll deckend, die anderen 55 %. In v307 bis v309 fiel die Regel
+       durch die überzählige Klammer aus (alle 100 %). */
+    await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await p.waitForTimeout(150);
+    await p.click('#v-gewicht .gwk[data-g="slm"]'); await p.waitForTimeout(300); await p.click('#sl-zur'); await p.waitForTimeout(400); await p.click('#sl-body [data-sl="30"]'); await p.waitForTimeout(500);
+    const deck = await p.evaluate(() => { const z = {}; document.querySelectorAll('#sl-body .sl-b').forEach(e => { z[(e.classList.contains('hier') ? 'hier ' : 'sonst ') + getComputedStyle(e).opacity] = 1; }); return Object.keys(z).sort().join(); });
+    P.ok('Schlaf, letzte 30 Tage: die gewählte Nacht deckt voll, die anderen Balken 55 %', deck === 'hier 1,sonst 0.55', deck);
+    await o.browser.close(); }
+  /* Kopf von Training → Fortschritt: so eng, wie er ihn seit v308 kennt (7 px Polster bei jeder Breite); nur die Blätter im Schlaf haben über 360 px wieder 10 px */
+  { const o = await oeffnen({ daten: beispiel(), url: process.env.ALT ? 'file://' + process.env.ALT + '/index.html' : undefined }), p = o.page;
+    await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="fort"]'); await p.waitForTimeout(300);
+    const f = await p.$$eval('#v-training .seg2.f-zr button', l => [l.length, [...new Set(l.map(b => getComputedStyle(b).paddingLeft))].join()]);
+    P.ok('Fortschritt: fünf Zeitraum-Knöpfe mit 7 px Polster bei 390 px Breite (wie seit v308 zu sehen)', JSON.stringify(f) === JSON.stringify([5, '7px']), JSON.stringify(f));
+    await o.browser.close(); }
+  /* Zahlenschrift mit Hinting (so zeichnet Linux und der Testrechner von GitHub; iPhone und Mac nicht): Doppelpunkt und Strichpunkt sind zusammengesetzt und waren bis v309 dort
+     so schmal wie der Punkt und saßen links („12:34“ 274 statt 300 px bei 100 px Schrift). Seit v303 war der Lauf bei GitHub deshalb rot, hier grün. */
+  { const o = await oeffnen({ start: { args: ['--font-render-hinting=full'] }, url: process.env.ALT ? 'file://' + process.env.ALT + '/index.html' : undefined }), p = o.page;
+    const m = await p.evaluate(async () => { await document.fonts.load('100px "Track Mono"'); const c = document.createElement('canvas').getContext('2d'); c.font = '100px "Track Mono"'; const r = {};
+      for (const z of ['0', ':', ';']) { const q = c.measureText(z); r[z] = [Math.round(q.width), Math.round((q.actualBoundingBoxRight - q.actualBoundingBoxLeft) / 2 - q.width / 2)]; }
+      const s = document.createElement('span'); s.style.cssText = 'font:100px "Track Mono";position:absolute;white-space:pre'; s.textContent = '12:34'; document.body.appendChild(s); r.dom = Math.round(s.getBoundingClientRect().width); s.remove(); return r; });
+    P.ok('Zahlenschrift mit Hinting: Doppelpunkt und Strichpunkt so breit wie eine Ziffer und mittig, „12:34“ 300 px breit', m['0'][0] === 60 && m[':'][0] === 60 && m[';'][0] === 60 && Math.abs(m[':'][1]) <= 4 && Math.abs(m[';'][1]) <= 4 && m.dom === 300, JSON.stringify(m));
     await o.browser.close(); }
   await P.ende(null, []);
 });

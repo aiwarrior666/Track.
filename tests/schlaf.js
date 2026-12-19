@@ -106,9 +106,9 @@ lauf(async () => {
       const b = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b) { await b.click(); await page.waitForTimeout(100); }
       const r = [await kachel(page, 'bil'), await kachel(page, 'bedarf')]; await page.click('#v-gewicht .gwk[data-v="bedarf"]'); await page.waitForTimeout(300);
       r.push(await page.$$eval('#sl-body .sl-bz', l => l.slice(0, 1).map(z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent)[0])); r.push(fehler.length); await browser.close(); return r; };
-    gleich('Bedarf aus Werktagen und freien Tagen: 7:13, Bilanz −1:35, Bedarf heute 7:37', await zeig('2026-11-01'), ['−1:35Std', '7:37Std', '7:13 Schnitt deiner Woche, 7–9 Std', 0]);
+    gleich('Bedarf aus Werktagen und freien Tagen: 7:13, Bilanz −1:35, Bedarf heute 7:37', await zeig('2026-11-01'), ['−1:35Std', '7:37Std', '7:13 aus deinen Nächten, 7–9 Std', 0]);
     /* Gegenfall: nur die 8 Nächte ab 1.12. davor, darunter zwei vor freien Tagen (zu wenige): Median aller = 390 → Untergrenze 420; Bilanz 5 · −30 + 2 · 60 = −30; Bedarf heute 420 + 7,5 → 428 */
-    gleich('Gegenfall: weniger als drei Nächte vor freien Tagen → Median aller Nächte wie bisher (7:00), Bilanz −0:30, Bedarf heute 7:08', await zeig('2026-12-01'), ['−0:30Std', '7:08Std', '7:00 Schnitt deiner Woche, 7–9 Std', 0]);
+    gleich('Gegenfall: weniger als drei Nächte vor freien Tagen → Median aller Nächte wie bisher (7:00), Bilanz −0:30, Bedarf heute 7:08', await zeig('2026-12-01'), ['−0:30Std', '7:08Std', '7:00 aus deinen Nächten, 7–9 Std', 0]);
   }
 
   /* 5. Stress ohne Bewegung, Training und die Erholung danach (v310, Scheibe 7). Ruhepuls der Nacht 50, Pulsmax 190 (ohne Geburtstag), eine Messung alle 5 Minuten, jetzt 13:00.
@@ -116,7 +116,7 @@ lauf(async () => {
         9:30–10:30 Puls 95 zählt nicht. 10:30–11:00 Puls 95 → 65 (zwei). 11:00–11:15: eine von drei Messungen 130 (ein Drittel, ab einem Fünftel belastet): fällt ganz weg,
         danach 30 min Erholung (11:15–11:45, Puls 95) auch. 11:45–12:00 Puls 74 → (24 ÷ 140 − 0,03) ÷ 0,45 = 31.
         Gezählt: 9, 9, 9, 9, 65, 65, 31 → Ø 197 ÷ 7 = 28; höchster 65, niedrigster 9; gering 5 × 15 = 75 min, mittel 30, hoch 0.
-        Bis v309 fielen nur die einzelnen Messungen über 45 % weg: Die Erholung nach der Belastung zählte als Stress (Ø 45). */
+        Bis v309 fielen nur die einzelnen Messungen über 45 % weg: Die Erholung nach der Belastung zählte als Stress (Ø 47). */
   {
     const kp = naechte(); kp[TK].nq = 50;
     const puls = t => { const m = (t - new Date(2026, 11, 9, 8, 0).getTime()) / 6e4; return m < 60 ? 60 : m < 90 ? 130 : m < 180 ? 95 : m === 185 ? 130 : m < 225 ? 95 : 74; };
@@ -201,6 +201,65 @@ lauf(async () => {
     p.ok('hell: „mäßig erholt“ mit mindestens 4,5:1 auf der Karte', !!h[0] && h[0][0] === 'mäßig erholt' && h[0][1] >= 4.5 && h[1] === 0, 'ist: ' + JSON.stringify(h));
     /* dunkel liegt die Karte halb durchsichtig auf dem Grund: Statt des Kontrasts zählt die Helligkeit der Schrift (Orange der Stufe, rund 0,4; die dunklere Farbe für hell hätte 0,13) */
     p.ok('Gegenfall dunkel: das Wort bleibt im hellen Orange der Stufe', !!du[0] && du[0][0] === 'mäßig erholt' && du[0][2] >= 0.35 && du[1] === 0, 'ist: ' + JSON.stringify(du));
+  }
+  /* 8. Randfälle aus der Gegenprüfung (19.12.) */
+  {
+    const kp = naechte(); kp[TK].nq = 50;
+    const a8 = new Date(2026, 11, 9, 8, 0).getTime(), a0 = new Date(2026, 11, 9, 0, 0).getTime();
+    const mitK = K => Object.assign(daten(kp), { K: Object.assign({ ex: { a: { n: 'Bankdrücken' } }, log: {}, plans: {}, meta: {}, live: null }, K) });
+    const stress = async (uhr, d, antwort) => { const { browser, page, fehler } = await oeffnen({ url, uhr, skript: huelle, daten: d });
+      await page.evaluate(o => window.TrackHuelle.nacht(Object.assign({ tag: 'stress', hv: [], st: [] }, o)), antwort); await page.waitForTimeout(150);
+      await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(x => x.close()));   // ein laufendes Training öffnet sich beim Start von selbst
+      await bereich(page, 'heute'); await page.waitForTimeout(100);
+      const r = [((await gespeichert(page)).T.kp[TK] || {}).sz || null, await text(page, '#v-heute .st-card .st-zt'), fehler.length]; await browser.close(); return r; };
+    const ruhe = (von, bis, p) => { const l = []; for (let t = von; t < bis; t += 3e5) l.push([t, p]); return l; };
+    /* „live“ gehört zur jüngsten Messung: Training 10:00–11:00 (zt), Puls bis 10:00 60, danach 95, jetzt 11:42, letzte Messung 11:40. Gezählt wird zuletzt 9:45–10:00 (9):
+       Die Karte sagt „zuletzt 10:00“, nicht „live · 11:40“. Gegenfall ohne Training: die letzte Viertelstunde zählt (65), „live · 11:40“. */
+    const hrA = ruhe(a8, a8 + 2 * 36e5, 60).concat(ruhe(a8 + 2 * 36e5, a8 + 3.7 * 36e5, 95));
+    gleich('nach dem Training steht der letzte Ruhewert mit seiner Zeit da, nicht „live“', await stress(new Date(2026, 11, 9, 11, 42), mitK({ log: { [TK]: { a: [[60, 8]] } }, meta: { [TK]: { dur: 3600, plan: null, zt: [[a8 + 2 * 36e5, a8 + 3 * 36e5]] } } }), { hr: hrA }), [[9, 9, null, 9, 9], 'zuletzt 10:00', 0]);
+    gleich('Gegenfall ohne Training: der jüngste Wert ist „live“', (await stress(new Date(2026, 11, 9, 11, 42), mitK({}), { hr: hrA })).slice(1), ['live · 11:40', 0]);
+    /* Ein vergessenes Training von gestern 18:00 (noch offen, über 12 Std) leert den Tag nicht: 8:00–12:00 Puls 60 zählt (Ø 9). Gegenfall: seit 11:00 offen, jetzt 12:00 →
+       ab 11:00 zählt nichts, davor 12 Viertelstunden mit 9 */
+    const offen = start => mitK({ live: { plan: null, start, last: null, date: start < a0 ? '2026-12-08' : TK, items: [{ id: 'a', sets: [{ w: '60', r: '8', done: true }] }] } });
+    const hrB = ruhe(a8, a8 + 4 * 36e5, 60);
+    gleich('ein seit gestern offenes Training (über 12 Std) nimmt dem Tag nichts', (await stress(new Date(2026, 11, 9, 12, 0), offen(a0 - 6 * 36e5), { hr: hrB }))[0], [9, 9, null, 9, 9]);
+    { const { browser, page } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: offen(a8 + 3 * 36e5) });
+      await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), hrB); await page.waitForTimeout(150);
+      gleich('Gegenfall: das seit 11:00 laufende Training zählt nicht, davor 180 min gering', ((await gespeichert(page)).T.kp[TK] || {}).sm, [180, 0, 0]); await browser.close(); }
+    /* Training über Mitternacht (gestern 23:30 bis heute 0:30, zt am Starttag): 0:00–0:30 und die Stunde danach zählen nicht; 1:30–2:00 Puls 60 zählt. Puls 0:00–1:30 95.
+       Die Nacht beginnt in diesem Fall erst um 2:00 (na), damit alles davor wach ist. */
+    { const k2 = naechte(); k2[TK].nq = 50; k2[TK].na = a0 + 2 * 36e5; k2[TK].nb = a0 + 7 * 36e5;
+      const d = Object.assign(daten(k2), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { '2026-12-08': { a: [[60, 8]] } }, plans: {}, meta: { '2026-12-08': { dur: 3600, plan: null, zt: [[a0 - 18e5, a0 + 18e5]] } }, live: null } });
+      const hr = ruhe(a0, a0 + 1.5 * 36e5, 95).concat(ruhe(a0 + 1.5 * 36e5, a0 + 2 * 36e5, 60));
+      const { browser, page } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 0), skript: huelle, daten: d });
+      await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), hr); await page.waitForTimeout(150);
+      gleich('Training über Mitternacht: der Rest nach 0:00 und die Stunde danach zählen nicht (nur 1:30–2:00 mit 9)', ((await gespeichert(page)).T.kp[TK] || {}).sz, [9, 9, null, 9, 9]); await browser.close(); }
+    /* HRV je Viertelstunde: eine RMSSD-Messung um 8:05 (40 gegen nz 60 → +10) schaltet die SDNN-Messung um 9:05 (30 gegen nv 50 → +10) nicht ab: 8:00 → 19, 9:00 → 19, Ø 19.
+       So wie zuerst gebaut zählte um 9:05 nichts (9), Ø 14. */
+    { const k3 = naechte(); k3[TK].nq = 50; k3[TK].nz = 60;
+      const hr = ruhe(a8, a8 + 9e5, 60).concat(ruhe(a8 + 36e5, a8 + 36e5 + 9e5, 60));
+      const { browser, page } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: daten(k3) });
+      await page.evaluate(([hr, a]) => window.TrackHuelle.nacht({ tag: 'stress', hr, hz: [[a + 3e5, 40]], hv: [[a + 36e5 + 3e5, 30]], st: [] }), [hr, a8]); await page.waitForTimeout(150);
+      gleich('HRV je Viertelstunde: RMSSD um 8:05 und SDNN um 9:05 zählen beide (19 und 19)', ((await gespeichert(page)).T.kp[TK] || {}).sz, [19, 19, null, 19, 19]); await browser.close(); }
+  }
+
+  /* 9. Einheit auf einen anderen Tag verschoben: die Uhrzeiten des Trainings (zt) bleiben nicht hängen, weder am alten noch am neuen Tag; Dauer und Sätze ziehen mit.
+        Weitertrainieren hängt ein zweites Fenster an (Beginn = Zeitpunkt des Weitertrainierens, nicht der zurückgestellte Start der Uhr). */
+  {
+    const a10 = new Date(2026, 11, 9, 10, 0).getTime();
+    const d = Object.assign(daten(naechte()), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { [TK]: { a: [[60, 8]] } }, plans: {}, meta: { [TK]: { dur: 2400, plan: null, zt: [[a10, a10 + 24e5]] } }, live: null } });
+    const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), daten: d });
+    /* Weitertrainieren um 12:00, beenden gleich danach: zweites Fenster ab 12:00 */
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.K.live = { re: 1, plan: null, start: Date.now() - 2400e3, last: null, date: '2026-12-09', items: [{ id: 'a', sets: [{ w: '60', r: '8', done: true }, { w: '60', r: '8', done: true }] }] }; localStorage.setItem('takt.v1', JSON.stringify(o)); });
+    await page.reload(); await page.waitForTimeout(400);
+    if (!(await page.evaluate(() => document.querySelector('#lsheet').open))) { await bereich(page, 'training'); await page.click('#v-training [data-k="live"]'); await page.waitForTimeout(300); }
+    await page.click('#l-save'); await page.waitForTimeout(400);
+    const m = (await gespeichert(page)).K.meta[TK], zw = new Date(2026, 11, 9, 12, 0).getTime();
+    gleich('Weitertrainieren: zweites Fenster ab dem Weitertrainieren (12:00), das erste bleibt', [m.zt.length, m.zt[0], Math.round((m.zt[1][0] - zw) / 6e4), Math.round((m.zt[1][1] - zw) / 6e4)], [2, [a10, a10 + 24e5], 0, 0]);
+    /* verschieben: über die Daten wie das Blatt „Einheit“ es schreibt, ist hier nicht nötig: das Blatt selbst */
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(x => x.close())); await page.waitForTimeout(100);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
   }
   p.ende();
 });

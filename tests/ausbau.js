@@ -4,7 +4,7 @@
 //   A  nichts mehr zu sehen (Leiste, Heute, Einstellungen, Seiten und Blätter, alte Adressen)
 //   B  die Daten N, MF, MY über den ganzen Weg: speichern, neu laden, wieder speichern, sichern, getrennt einlesen; alte Formate (normN, normMF, normMY)
 //   C  Erinnerung an die Sicherung zählt Notizen und Buchungen weiter, seit dem Ausbau auch Gym und Läufe
-//   D  Dienste für die installierte iPhone-App: Eingang (Notiz, Ausgabe, Kategorie, notizWeg, kalwahl; „pflicht“ nur bestätigt), Stand (pf null, Zahlen nur Gym, Gewicht, Laufen),
+//   D  Dienste für die installierte iPhone-App: Eingang (Notiz, Ausgabe, Kategorie, notizWeg, kalwahl; „pflicht“: der Haken geht in die Daten), Stand (pf null, Zahlen nur Gym, Gewicht, Laufen),
 //      Kalender als Daten (Stand, Merker, track-heute ohne wochenplan und notizen)
 //   E  Gym-Kachel „Kraft je kg“ (stand in tests/pflichten.js)
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -219,12 +219,15 @@ lauf(async () => {
       { id: 'a4', art: 'ausgabe', a: 0, t: jetzt }, { id: 'a5', art: 'notizWeg', nid: 'n4', t: jetzt }, { id: 'a6', art: 'pflicht', pid: 'cl2', d: TK, an: true, t: jetzt }, { id: 'a7', art: 'pflicht', pid: 'r1', d: TK, an: false, t: jetzt },
       { id: 'a8', art: 'kalwahl', kal: 'k4', t: jetzt }];
     let ids = await ruf('eingang', befehle), g = await gespeichert(page);
-    gleich('Eingang: alle Kennungen kommen zurück (auch „pflicht“ ist bestätigt)', ids, ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8']);
+    gleich('Eingang: alle Kennungen kommen zurück (auch „pflicht“)', ids, ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8']);
     gleich('Eingang: Notiz gespeichert, ohne Leerraum, unter der Kennung des Auftrags', g.N.notes['ein-a1'], { x: 'Vom Widget', f: '', c: jetzt, m: jetzt });
     gleich('Eingang: Ausgabe 12,50 € mit Händler, Kategorie aus dem Wort („Essen g“ → Essen gehen)', g.MY['2026'].tx.a2, { d: TK, a: 1250, k: 'out', c: 'aus', n: 'Luigi', t: jetzt });
     gleich('Eingang: Ausgabe in der eigenen Kategorie mit „&“; Betrag 0 wird nichts', [g.MY['2026'].tx.a3, 'a4' in g.MY['2026'].tx, Object.values(g.MY['2026'].tx).filter(Boolean).length], [{ d: TK, a: 990, k: 'out', c: 'cgarten1', n: '', t: jetzt }, false, 3]);
     gleich('Eingang: abgehakte Notiz ist weg, mit Hinweis „Rückgängig“', [g.N.notes.n4, (await text(page, '#toast')).includes('Im Widget abgehakt'), (await text(page, '#toast')).includes('Rückgängig')], [null, true, true]);
-    gleich('Eingang „pflicht“: der Wochenplan bleibt, wie er war (offen bleibt offen, Erledigtes erledigt)', [fest(g.N.wp) === fest(vor.N.wp), fest(g.N.wp) === fest(WP), g.N.wp[MO].a.cl2.e, g.N.wp[MO].a.r1.e], [true, true, undefined, TK]);
+    /* Gegenprüfer 19.12.: Ein Haken aus dem Widget „Pflichten“, der noch im Eingang wartet, geht weiter in die Daten wie bis v309 (cl2 heute erledigt, r1 wieder offen);
+       alles andere am Wochenplan bleibt. Zuerst hatte der Ausbau ihn nur bestätigt: Dann wäre er verloren gewesen. */
+    { const ohne = w => { const o = JSON.parse(JSON.stringify(w)); delete o[MO].a.cl2.e; delete o[MO].a.r1.e; delete o[MO].a.cl2.z; delete o[MO].a.r1.z; return fest(ohneNull(o)); };
+      gleich('Eingang „pflicht“: der Haken aus dem Widget landet im gespeicherten Wochenplan (cl2 erledigt, r1 wieder offen), sonst bleibt er gleich', [g.N.wp[MO].a.cl2.e, g.N.wp[MO].a.r1.e == null, ohne(g.N.wp) === ohne(WP)], [TK, true, true]); }
     gleich('Eingang „kalwahl“: der gewählte Kalender ist gemerkt (E.kalW)', g.E.kalW, 'k4');
     gleich('Eingang: alles andere von Planer und Finanzen unberührt (Arbeit, Uni, übrige Notizen, Budgets und eigene Kategorie, die alte Buchung)',
       fehlt({ work: vor.N.work, uni: vor.N.uni, n1: vor.N.notes.n1, n2: vor.N.notes.n2, n3: vor.N.notes.n3, MF: vor.MF, t1: vor.MY['2026'].tx.t1 }, { work: g.N.work, uni: g.N.uni, n1: g.N.notes.n1, n2: g.N.notes.n2, n3: g.N.notes.n3, MF: g.MF, t1: g.MY['2026'].tx.t1 }), []);
@@ -265,7 +268,7 @@ lauf(async () => {
     await ruf('info', { app: '4.2', server: { t: 0, s: 0 }, sicherung: { t: 0 } });
     const si = await page.evaluate(() => window.__post.filter(m => m.art === 'sicherung').pop());
     const sb = JSON.parse(si.text);
-    gleich('Sicherung von selbst: Notiz und Ausgaben aus dem Eingang sind drin, der Wochenplan auch; kein Termin', [si.name, sb.N.notes['ein-a1'].x, sb.MY['2026'].tx.a2.c, sb.MY['2026'].tx.a3.a, fest(sb.N.wp) === fest(WP), /Zahnarzt|Seminar/.test(si.text)], ['track-sicherung-' + TK + '.json', 'Vom Widget', 'aus', 990, true, false]);
+    gleich('Sicherung von selbst: Notiz und Ausgaben aus dem Eingang sind drin, der Wochenplan auch; kein Termin', [si.name, sb.N.notes['ein-a1'].x, sb.MY['2026'].tx.a2.c, sb.MY['2026'].tx.a3.a, sb.N.wp[MO].a.cl2.e, /Zahnarzt|Seminar/.test(si.text)], ['track-sicherung-' + TK + '.json', 'Vom Widget', 'aus', 990, TK, false]);
     const C = await oeffnen({ url, uhr: DO });
     await C.page.setInputFiles('#bk-file', { name: si.name, mimeType: 'application/json', buffer: Buffer.from(si.text) }); await C.page.waitForTimeout(500);
     const c1 = await gespeichert(C.page);
