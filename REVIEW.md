@@ -18,6 +18,12 @@ Gilt für jeden Review: den eigenen nach dem Bauen, `/code-review` und den frisc
 - Daten, die eine fremde Stelle später liefert (Uhr → Health, Kalender, Server): Merkt die App, wenn sie nach dem Öffnen ankommen, oder zeigt sie den Stand der ersten Antwort, bis er sie verlässt und wiederkommt (v290)?
 - App bleibt offen (Tageswechsel, nachgereichte Daten aus Health): Mit geht nur, was auf „aktuell“ stand; ein gewählter Rückblick und ein offenes Blatt bleiben, wo sie sind. Beide Fälle prüfen.
 
+## Speichern und Bestätigen (Prüfung von außen, 19.12.)
+- Bestätigt die App etwas nach außen (Eingang an die iPhone-App, „eingelesen“, Erfolgsmeldung), erst nachdem `saveLocal` gelang (`speicherFehl` vorher und nachher vergleichen). Scheitert es, nichts bestätigen und keinen Merker setzen.
+- Aufträge, die wiederkommen können, legen ihren Eintrag unter der Kennung des Auftrags an (keine Kopie bei Wiederholung; Gelöschtes bleibt gelöscht).
+- Viele Gruppen auf einmal (Einlesen): im Speicher der Seite sammeln (`sammeln`), ein einziges Speichern; nie ein halber Stand nach dem Neustart.
+- Prüfen mit gescheitertem Schreiben (`Storage.prototype.setItem` wirft, wie in `tests/pruefung.js`).
+
 ## Zahlen und Text
 - Passt die Beschriftung zur Zahl (Schnitt mit „Ø“, bester Satz ohne)? Gleiche Größe überall gleich benannt?
 - Gesamtwerte: Vergleichen alle Teile denselben Zeitraum? Gehen nur Teile ein, die im Zeitraum Daten haben?
