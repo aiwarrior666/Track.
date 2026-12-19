@@ -119,14 +119,18 @@ lauf(async () => {
   await gp.click('.lx-m'); await gp.waitForTimeout(400);
   const kasten = await gp.evaluate(() => { const m = [...document.querySelectorAll('.lx-pm')].find(m => m.offsetWidth), q = m.getBoundingClientRect(), d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:' + (q.left - 30) + 'px;top:' + (q.top - 30) + 'px;width:' + (q.width + 60) + 'px;height:' + (q.height + 60) + 'px;z-index:1;pointer-events:none;background:repeating-linear-gradient(45deg,#fff 0 6px,#000 6px 12px)';
-    m.parentElement.insertBefore(d, m); return { x: q.left, y: q.top, width: q.width, height: q.height, dpr: devicePixelRatio }; });
+    m.parentElement.insertBefore(d, m);
+    /* Mitte: ein Streifen von 14 px ohne Schrift und ohne Trennlinie (seit 19.12. abends hat das Menü eine Zeile mehr; vorher fest bei 55–62 % der Höhe) */
+    const belegt = [...m.querySelectorAll('button, b, span, i')].map(e => e.getBoundingClientRect()).filter(r => r.height && r.height < 60).map(r => [r.top - q.top - 2, r.bottom - q.top + 2]);
+    let frei = 0.55 * q.height; for (let y = 0.35 * q.height; y < 0.8 * q.height; y += 1) { const t = m.querySelectorAll('*'); if (![...m.querySelectorAll('span, b, i')].some(e => { const r = e.getBoundingClientRect(); return r.height && r.bottom - q.top > y - 1 && r.top - q.top < y + 15; }) && ![...m.querySelectorAll('button')].some(b => { const r = b.getBoundingClientRect(), tx = b.firstChild && b.firstChild.nodeType === 3 ? (() => { const g = document.createRange(); g.selectNodeContents(b.firstChild); return g.getBoundingClientRect(); })() : null; return tx && tx.bottom - q.top > y - 1 && tx.top - q.top < y + 15; })) { frei = y; break; } }
+    return { x: q.left, y: q.top, width: q.width, height: q.height, dpr: devicePixelRatio, frei }; });
   await gp.waitForTimeout(200);
-  const rest = await gh.evaluate(async ({ b64, w, h }) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+  const rest = await gh.evaluate(async ({ b64, w, h, frei }) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const f = im.width / w;
     /* Spanne der Helligkeit in einem Streifen ohne Schrift */
     const spanne = (x0, y0, x1, y1) => { const d = x.getImageData(Math.round(x0 * f), Math.round(y0 * f), Math.round((x1 - x0) * f), Math.round((y1 - y0) * f)).data; let mn = 255, mx = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] < mn) mn = d[i]; if (d[i] > mx) mx = d[i]; } return mx - mn; };
-    return { mitte: spanne(w * .45, h * .55, w * .75, h * .62), rechts: spanne(w - 14, h * .3, w - 6, h * .8), unten: spanne(w * .5, h - 14, w * .9, h - 6), links: spanne(6, h * .3, 14, h * .8) }; },
-    { b64: (await gp.screenshot({ clip: kasten })).toString('base64'), w: kasten.width, h: kasten.height });
+    return { mitte: spanne(w * .45, frei, w * .75, frei + 14), rechts: spanne(w - 14, h * .3, w - 6, h * .8), unten: spanne(w * .5, h - 14, w * .9, h - 6), links: spanne(6, h * .3, 14, h * .8) }; },
+    { b64: (await gp.screenshot({ clip: { x: kasten.x, y: kasten.y, width: kasten.width, height: kasten.height } })).toString('base64'), w: kasten.width, h: kasten.height, frei: kasten.frei });
   P.ok('Menü „…“ über Streifen: dreifache Schärfe', kasten.dpr === 3, String(kasten.dpr));
   P.ok('Menü „…“ über Streifen: überall gleich weich, an den Rändern nicht mehr Muster als in der Mitte', rest.mitte <= 6 && rest.rechts <= rest.mitte + 6 && rest.unten <= rest.mitte + 6 && rest.links <= rest.mitte + 6, JSON.stringify(rest));
   await P.ende(g.browser, []);

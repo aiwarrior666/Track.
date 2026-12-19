@@ -449,7 +449,7 @@ lauf(async () => {
   const saetzeF = () => f.$$eval('#l-items .lx > .lt > .lt-r', l => l.length);
   P.ok('ohne Tipp auf „…“: unter dem Namen und unter den Sätzen nichts (v209)', !(await f.$('#l-items [data-la="addset"], #l-items [data-la="schritt"], #l-items [data-la="ziel"], #l-items .lx-pm')) && (await saetzeF()) === 3);
   await f.click('#l-items [data-la="menu"]');
-  P.ok('Tipp auf „…“: Sätze − 3 +, Schritt, Überspringen, Austauschen, Übung entfernen (v209)', (await f.$$eval('#l-items .lx-pm > *', l => l.map(e => e.tagName === 'I' ? '|' : e.textContent).join(' '))) === 'Sätze−3+ Schritt 2,5 kgändern | Überspringen Austauschen | Übung entfernen', await f.$$eval('#l-items .lx-pm > *', l => l.map(e => e.tagName === 'I' ? '|' : e.textContent).join(' ')));
+  P.ok('Tipp auf „…“: Sätze − 3 +, Schritt, Überspringen, Austauschen, Übung entfernen (v209)', (await f.$$eval('#l-items .lx-pm > *', l => l.map(e => e.tagName === 'I' ? '|' : e.textContent).join(' '))) === 'Sätze−3+ Schritt 2,5 kgändern Dropsatzaus | Überspringen Austauschen | Übung entfernen', await f.$$eval('#l-items .lx-pm > *', l => l.map(e => e.tagName === 'I' ? '|' : e.textContent).join(' ')));
   await f.click('#l-items [data-la="addset"]');
   P.ok('„+“: vier Sätze, das Menü bleibt offen und zeigt 4', (await saetzeF()) === 4 && (await text(f, '#l-items .lx-pz b')) === '4');
   await f.click('#l-items [data-la="rmset"]'); await f.click('#l-items [data-la="rm"]');
