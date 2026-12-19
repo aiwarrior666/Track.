@@ -1,7 +1,7 @@
 // Design-Regeln (DESIGN.md, sein Wort 17.12.: „feste Design-Regeln … für jede Art von Elementen“): misst an allen Seiten und Blättern, ob jedes Teil seiner Regel folgt.
 // Was heute bekannt abweicht (DESIGN.md, Abschnitt 11), steht hier in den Listen …_ALT; alles Neue außerhalb der Regeln fällt auf. Nur Beispieldaten.
 // ZEIG=1 node tests/design.js   nennt zusätzlich, wo die bekannten Abweichungen sitzen.   ALT=<ordner> prüft eine andere index.html (Gegenprobe mit verdorbener Kopie).
-const { oeffnen, bereich, pruefer, lauf } = require('./lib'); const { beispiel } = require('./daten');
+const { tag, oeffnen, bereich, pruefer, lauf } = require('./lib'); const { beispiel } = require('./daten');
 
 const REGELN = {
   STUFEN: [10, 11, 12, 13, 14, 15, 16, 17, 20, 24, 30, 46],        // die zwölf Stufen (DESIGN.md 2.3); in der App nur als Variablen --t-…
@@ -88,7 +88,7 @@ lauf(async () => {
     const lesen = async () => { const m = await p.evaluate(messen, REGELN); teile += m.n; orte++; Object.keys(alle).forEach(k => m[k].forEach(x => alle[k].add(x))); };
     const zu = async () => { await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await p.waitForTimeout(250); };
     const auf = async sel => { await p.click(sel); await p.waitForTimeout(400); await lesen(); };
-    for (const b of ['heute', 'training', 'gewicht', 'haushalt', 'routinen']) {
+    for (const b of ['heute', 'training', 'gewicht']) {
       await bereich(p, b); await p.waitForTimeout(400); await lesen();
       const subs = await p.evaluate(b => [...document.querySelectorAll('#v-' + b + ' .subtabs button')].map(x => x.dataset.v), b);
       for (const v of subs.slice(1)) { await p.click('#v-' + b + ' .subtabs button[data-v="' + v + '"]'); await p.waitForTimeout(400); await lesen(); }
@@ -96,14 +96,18 @@ lauf(async () => {
     }
     await bereich(p, 'heute'); await p.waitForTimeout(300); await auf('#gear'); await zu();
     await bereich(p, 'gewicht'); await p.waitForTimeout(300); await auf('#v-gewicht [data-w="add"]'); await zu();
-    await bereich(p, 'haushalt'); await p.waitForTimeout(300); await auf('.add'); await zu();
-    await bereich(p, 'routinen'); await p.waitForTimeout(300); await auf('#v-routinen [data-n="newnote"]'); await zu();
     await bereich(p, 'training'); await p.waitForTimeout(300); await p.click('#v-training .subtabs [data-v="kraft"]'); await p.waitForTimeout(300);
     await auf('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(200); await auf('#osheet [data-k="ex"]');
     await auf('#xsheet [data-x="tab"][data-v="a"]'); await zu();
+    /* Bis zum Ausbau von Planer und Finanzen (19.12.) hier: Einstellungen der Finanzen (Zahnrad im Bereich) und das Blatt einer Notiz. Seitdem die Gegenstücke, die bleiben:
+       Einstellungen des Gym (Zahnrad im Bereich) und zwei Blätter mit Eingabefeldern, „Einheit im Plan“ und „Lauf eintragen“. */
+    await auf('#gear'); await zu();
+    await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(300); await auf('#o-items .o-go'); await zu();
+    await p.click('#v-training .subtabs [data-v="cardio"]'); await p.waitForTimeout(300); await p.click('#v-training [data-fold="laeufe"]'); await p.waitForTimeout(300); await auf('#v-training [data-t="add"]'); await zu();
+    await p.click('#v-training .subtabs [data-v="kraft"]'); await p.waitForTimeout(300);
     await auf('#v-training .rows.one .row'); await auf('#l-items [data-la="menu"]'); await zu();
     const zeig = (k, n) => [...alle[k]].slice(0, n || 12).join('\n            ') + (alle[k].size > (n || 12) ? '\n            … und ' + (alle[k].size - (n || 12)) + ' weitere' : '');
-    P.ok('gemessen wurde wirklich etwas: ' + orte + ' Seiten und Blätter' + B, orte >= 18 && teile > 800, orte + ' Orte, ' + teile + ' Teile');
+    P.ok('gemessen wurde wirklich etwas: ' + orte + ' Seiten und Blätter' + B, orte >= 15 && teile > 800, orte + ' Orte, ' + teile + ' Teile');   // bis zum Ausbau von Planer und Finanzen (19.12.) 19 Orte, seitdem 15
     P.ok('Schrift: nur die zwölf Stufen aus DESIGN.md' + B, !alle.schrift.size, zeig('schrift'));
     P.ok('Rundung: nur 10, 16, 22, 24, 32, Kapsel oder Kreis' + B, !alle.rund.size, zeig('rund'));
     P.ok('Milchglas nur an Schwebendem' + B, !alle.milch.size, zeig('milch'));
@@ -131,6 +135,29 @@ lauf(async () => {
       if (/:disabled|aria-disabled/.test(sel) && /opacity:(?!var\(--gesperrt)/.test(r)) zust.push(sel.slice(0, 40)); });
     P.ok('im Code: Abstände in Gruppen (gap) nur 4, 8, 12, 16, 24 (Feinmaß 1 bis 3)', !frei.length, frei.slice(0, 8).join(' · '));
     P.ok('im Code: gedrückt und gesperrt nur über die Variablen der Zustände', !zust.length, zust.slice(0, 8).join(' · '));
-    P.ok('im Code: die Variablen --t-… sind genau die zwölf Stufen', JSON.stringify(stufen) === JSON.stringify(REGELN.STUFEN), stufen.join()); }
+    P.ok('im Code: die Variablen --t-… sind genau die zwölf Stufen', JSON.stringify(stufen) === JSON.stringify(REGELN.STUFEN), stufen.join());
+    /* Geschweifte Klammern im Stil (19.12.): In v307 bis v309 fehlte vor einer Zeile das „@media (max-width:360px){“; ihre schließende Klammer war überzählig, der Browser verwarf dadurch
+       die folgende Regel .sl-b{opacity:.55}, und die schmale Fassung der Zeile galt bei jeder Breite. Gezählt wird von vorn, ohne Kommentare, Zeichenketten und den Inhalt von url(…):
+       Die Tiefe fällt nie unter 0 und endet bei 0. */
+    const stil = css.slice(css.indexOf('>') + 1), z0 = html.slice(0, html.indexOf('<style>')).split('\n').length; let tief = 0, zeile = z0, unter = 0;
+    for (let i = 0; i < stil.length; i++) { const c = stil[i];
+      if (c === '\n') zeile++;
+      else if (c === '/' && stil[i + 1] === '*') { const e = stil.indexOf('*/', i + 2), bis = e < 0 ? stil.length : e + 1; zeile += stil.slice(i, bis).split('\n').length - 1; i = bis; }
+      else if (c === '"' || c === "'") { let j = i + 1; while (j < stil.length && stil[j] !== c && stil[j] !== '\n') j += stil[j] === '\\' ? 2 : 1; i = stil[j] === '\n' ? j - 1 : j; }
+      else if (/^url\($/i.test(stil.substr(i, 4))) { let j = i + 4; while (/\s/.test(stil[j] || 'x')) j++; if (stil[j] === '"' || stil[j] === "'") i = j - 1; else { const e = stil.indexOf(')', j); i = e < 0 ? stil.length : e; } }
+      else if (c === '{') tief++;
+      else if (c === '}') { tief--; if (tief < 0 && !unter) unter = zeile; } }
+    P.ok('Stil: geschweifte Klammern ausgeglichen', !unter && tief === 0, unter ? 'überzählige „}“ in Zeile ' + unter + ' von index.html' : 'am Ende noch ' + tief + ' offen'); }
+  /* Blatt Schlaf (19.12., derselbe Fehler): Die Knöpfe im Kopf (Ø 7 T | 14 T | 30 T und in einer Ebene 30 T | 6 M) haben 10 px Polster; nur bis 360 px Breite 7 px.
+     In v307 bis v309 galten die 7 px bei jeder Breite. Zehn Nächte mit Phasen aus Health, damit es die Seite Schlaf gibt. */
+  { const kp = {}; for (let i = 0; i < 10; i++) { const k = tag(i), m = new Date(k + 'T00:00:00').getTime(); kp[k] = { sl: 420 + i, na: m - 36e5, nb: m + 6.5 * 36e5, pw: 15, pr: 90, pk: 240, pt: 75 }; }
+    const o = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, T: { runs: {}, kp } }, url: process.env.ALT ? 'file://' + process.env.ALT + '/index.html' : undefined }), p = o.page;
+    const polster = async breite => { await p.setViewportSize({ width: breite, height: 844 }); await p.waitForTimeout(120); return p.$$eval('#slsheet .sl-kopf .seg2.mini button', l => l.map(b => getComputedStyle(b).paddingLeft).join()); };
+    await bereich(p, 'gewicht'); await p.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await p.waitForTimeout(200); await p.click('#v-gewicht [data-g="schlaf"]'); await p.waitForTimeout(300);
+    const imBlatt = [await polster(390), await polster(360)];
+    await p.click('#sl-body .sl-v'); await p.waitForTimeout(300);
+    const inEbene = [await polster(390), await polster(361), await polster(360), await polster(320)];
+    P.ok('Blatt Schlaf: Zeitraum-Knöpfe im Kopf haben bei 390 px Breite das volle Polster (10 px), erst ab 360 px Breite 7 px', JSON.stringify([imBlatt, inEbene]) === JSON.stringify([['10px,10px,10px', '7px,7px,7px'], ['10px,10px', '10px,10px', '7px,7px', '7px,7px']]) && !o.fehler.length, JSON.stringify([imBlatt, inEbene]) + ' ' + o.fehler.join());
+    await o.browser.close(); }
   await P.ende(null, []);
 });

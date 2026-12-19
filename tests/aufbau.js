@@ -11,15 +11,12 @@ lauf(async () => {
     const passt = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
     const b = ' (' + breite + ' px)';
 
-    // Wochenleiste in jedem Bereich (der Planer hat seit v75 keine: Notizen, Arbeit und Uni hatten nie eine); ein Tipp auf einen Tag öffnet den Kalender dieses Bereichs
-    // Gewicht und Finanzen seit v270 ohne (sein Wort 12.12.: „bei Finanzen und Gewicht den Kalender rausnehmen“)
-    for (const name of ['gewicht', 'haushalt']) { await bereich(page, name); await page.waitForTimeout(200); P.ok((name === 'gewicht' ? 'Gewicht' : 'Finanzen') + ': keine Wochenleiste (v270)' + b, !(await page.$('#v-' + name + ' .wk'))); }
-    /* Heute seit 18.12. ohne Wochenleiste (sein Wort: „aus der Übersicht Kalender weg“); der Kalender öffnet über das Zeichen neben dem Zahnrad */
+    // Wochenleiste in Gym und Cardio; ein Tipp auf einen Tag öffnet den Kalender dieses Bereichs
+    // Gewicht seit v270 ohne (sein Wort 12.12.: „bei Finanzen und Gewicht den Kalender rausnehmen“); Planer und Finanzen sind ausgebaut (19.12.)
+    await bereich(page, 'gewicht'); await page.waitForTimeout(200); P.ok('Gewicht: keine Wochenleiste (v270)' + b, !(await page.$('#v-gewicht .wk')));
+    /* Heute seit 18.12. ohne Wochenleiste (sein Wort: „aus der Übersicht Kalender weg“); das Kalender-Zeichen neben dem Zahnrad ist mit den Terminen ausgebaut (19.12.) */
     await bereich(page, 'heute'); await page.waitForTimeout(200);
-    P.ok('Heute: keine Wochenleiste, Kalender-Zeichen sichtbar' + b, !(await page.$('#v-heute .wk')) && await page.isVisible('#kalknopf'));
-    await page.click('#kalknopf'); await page.waitForTimeout(250);
-    P.ok('Heute: Zeichen öffnet den Kalender' + b, (await text(page, '#cs-title')) === 'Kalender', await text(page, '#cs-title')); await blaetterZu(page);
-    await bereich(page, 'training'); P.ok('Kalender-Zeichen nur auf Heute' + b, !(await page.isVisible('#kalknopf')));
+    P.ok('Heute: keine Wochenleiste, kein Kalender-Zeichen mehr' + b, !(await page.$('#v-heute .wk')) && !(await page.$('#kalknopf')));
     const bereiche = [['training', '.subtabs [data-v="cardio"]', 'Läufe'], ['training', '.subtabs [data-v="kraft"]', 'Gym']];
     for (const [name, sub, titel] of bereiche) {
       await bereich(page, name); if (sub) await page.click('#v-' + name + ' ' + sub); await page.waitForTimeout(200);
@@ -32,9 +29,9 @@ lauf(async () => {
     }
 
     // Zeitraum: Monat/Jahr als eigene Reihe über den Pfeilen; der Titel steht frei zwischen den Pfeilen
-    for (const [name, sub] of [['haushalt', null], ['training', '.subtabs [data-v="cardio"]'], ['training', '.subtabs [data-v="kraft"]']]) {
-      await bereich(page, name); if (sub) await page.click('#v-' + name + ' ' + sub); await page.waitForTimeout(200);
-      const v = '#v-' + name, titel = (sub ? await text(page, v + ' .subtabs [aria-pressed="true"]') : 'Finanzen') + b;   // Finanzen seit v156 ohne Umschalter
+    for (const [name, sub] of [['training', '.subtabs [data-v="cardio"]'], ['training', '.subtabs [data-v="kraft"]']]) {
+      await bereich(page, name); await page.click('#v-' + name + ' ' + sub); await page.waitForTimeout(200);
+      const v = '#v-' + name, titel = (await text(page, v + ' .subtabs [aria-pressed="true"]')) + b;
       const seg = await lage(v + ' .seg2'), nav = await lage(v + ' .mnav'), t = await lage(v + ' .mnav b'), l = await lage(v + ' .mnav button:first-child'), r = await lage(v + ' .mnav button:last-child');
       P.ok(titel + ': Monat/Jahr steht über den Pfeilen', !!seg && !!nav && seg.unten <= nav.oben, JSON.stringify({ seg, nav }));
       P.ok(titel + ': Titel hat Luft zu beiden Pfeilen', !!t && t.links - l.rechts >= 12 && r.links - t.rechts >= 12, JSON.stringify({ l, t, r }));
@@ -91,27 +88,27 @@ lauf(async () => {
     /* Wochenleiste (v103): „heute“ liegt in einer kleinen Linse aus Glas (Fläche und feine Kante), die anderen Tage nicht */
     const linse = await page.evaluate(() => [...document.querySelectorAll('#v-training .wk .wd')].map(w => { const c = getComputedStyle(w); return (w.classList.contains('now') ? 'H' : 'x') + (getComputedStyle(w, '::before').content !== 'none' && c.backgroundColor === 'rgba(0, 0, 0, 0)' ? '1' : '0'); }).join(' '));   // seit dem Glas: der Ring in ::before, keine Fläche
     P.ok('Wochenleiste: nur „heute“ trägt den Ring' + b, (linse.match(/H1/g) || []).length === 1 && !/x1|H0/.test(linse), linse);
-    /* Der Punkt im Titel folgt dem Bereich in der Farbe (Gewicht lila, Finanzen orange, Heute blau wie das Plus); der Ring in der Leiste folgt in der Lage (Mitte auf der Mitte des Knopfs) und trägt seit dem Glas keine Bereichsfarbe */
+    /* Der Punkt im Titel folgt dem Bereich in der Farbe (Gewicht lila, Heute blau wie das Plus; Training grün steht oben); der Ring in der Leiste folgt in der Lage (Mitte auf der Mitte des Knopfs) und trägt seit dem Glas keine Bereichsfarbe */
     const folgt = [];
-    for (const [v, f] of [['gewicht', '--c-weight'], ['haushalt', '--c-money'], ['heute', '--accent']]) { await bereich(page, v);
+    for (const [v, f] of [['gewicht', '--c-weight'], ['heute', '--accent']]) { await bereich(page, v);
       folgt.push(await page.evaluate(() => getComputedStyle(document.querySelector('.mark .dot')).color + ' ' + getComputedStyle(document.querySelector('.tabs-in'), '::before').display) === (await kennfarbe(f)) + ' none'); }   // seit 18.12. keine Linse mehr
     await bereich(page, 'training');
-    P.ok('Punkt im Titel folgt dem Bereich in der Farbe (Gewicht lila, Finanzen orange, Heute blau), keine Linse in der Leiste' + b, folgt.every(Boolean), folgt.join(' '));
+    P.ok('Punkt im Titel folgt dem Bereich in der Farbe (Gewicht lila, Heute blau), keine Linse in der Leiste' + b, folgt.length === 2 && folgt.every(Boolean), folgt.join(' '));
     /* Balken je Monat (v92): im laufenden Jahr trägt nur der laufende Monat die volle Farbe; ein Jahr zurück alle */
     await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 0; }); await page.click('#v-training [data-t="mode"][data-v="year"]');
     const balken = () => page.evaluate(() => [...document.querySelectorAll('#v-training path.g-pos')].map(e => e.classList.contains('jetzt') ? 'J' : '-').join(''));
     const heuer = await balken(); await page.click('#v-training .mnav [data-m="prev"]'); const davor = await balken(); await page.click('#v-training .mnav [data-m="next"]'); await page.click('#v-training [data-t="mode"][data-v="month"]');
     P.ok('Balken: im laufenden Jahr höchstens einer hervorgehoben (der laufende Monat, wenn er einen Wert hat), im Jahr davor alle' + b, (heuer.match(/J/g) || []).length <= 1 && /^-*J?$/.test(heuer) && !/-/.test(davor), heuer + ' · ' + davor);
-    /* Achsenzahlen aller Grafiken (v166): gedämpfte Farbe und 11 px, wie die Regel „.chart text“ sie setzt. Die Grafik „Übrig im Lauf des Monats“ lag bis v165 nicht in .chart:
+    /* Achsenzahlen aller Grafiken (v166): gedämpfte Farbe und 11 px, wie die Regel „.chart text“ sie setzt. Eine Grafik der Finanzen lag bis v165 nicht in .chart:
        Ihre Zahlen waren schwarz (im dunklen Modus unsichtbar) und 14 px groß. Eine Grafik außerhalb von .chart fällt hier auf. */
     const titel = [], achsen = []; let achsenZahl = 0;
-    for (const v of ['heute', 'routinen', 'gewicht', 'haushalt', 'training']) { await bereich(page, v); titel.push(await text(page, '.mark'));
+    for (const v of ['heute', 'gewicht', 'training']) { await bereich(page, v); titel.push(await text(page, '.mark'));
       const a = await page.evaluate(v => { const m = document.createElement('i'); m.style.color = 'var(--muted)'; document.body.appendChild(m); const soll = getComputedStyle(m).color; m.remove();
         const t = [...document.querySelectorAll('#v-' + v + ' svg text')].filter(x => !x.closest('.g-scrub'));
         return { n: t.length, falsch: [...new Set(t.map(x => getComputedStyle(x)).filter(c => c.fill !== soll || c.fontSize !== '11px').map(c => v + ' ' + c.fill + ' ' + c.fontSize))] }; }, v);
       achsenZahl += a.n; achsen.push(...a.falsch); }
-    P.ok('Achsenzahlen aller Grafiken (Gewicht, Finanzen, Training): gedämpfte Farbe, 11 px' + b, achsenZahl > 0 && !achsen.length, achsenZahl + ' Texte · ' + achsen.join(' | '));
-    P.ok('Titel je Bereich: Track., Planer., Gesundheit., Finanzen., Training.' + b, titel.join(' ') === 'Track. Planer. Gesundheit. Finanzen. Training.', titel.join(' '));
+    P.ok('Achsenzahlen aller Grafiken (Gewicht, Training): gedämpfte Farbe, 11 px' + b, achsenZahl > 0 && !achsen.length, achsenZahl + ' Texte · ' + achsen.join(' | '));
+    P.ok('Titel je Bereich: Track., Gesundheit., Training.' + b, titel.join(' ') === 'Track. Gesundheit. Training.', titel.join(' '));
     // Monat/Jahr steht klein in der Reihe der Umschalter, rechts von „Gym / Cardio / Fortschritt“ (bei 320 px seit v271 rechtsbündig darunter: drei Reiter passen nicht daneben) und über der Wochenleiste; die Tippfläche ist mindestens 28 px hoch (wie die übrigen Umschalter)
     const mj = await page.evaluate(() => { const v = document.querySelector('#v-training'), s = v.querySelector('.seg2.mini'), t = v.querySelector('.subtabs'), w = v.querySelector('.wk'), b = s && s.querySelector('button'); if (!s || !t || !w) return null;
       const r = s.getBoundingClientRect(), tr = t.getBoundingClientRect(), nach = getComputedStyle(b, '::after'), h = b.getBoundingClientRect().height - parseFloat(nach.top) - parseFloat(nach.bottom);
@@ -134,11 +131,11 @@ lauf(async () => {
     P.ok('zweiter Tipp verbirgt sie wieder' + b, !(await page.isVisible('#info-k-tempo')));
     await browser.close();
     fehler.forEach(f => P.ok(f + b, false));
-    // Leere Seiten: Symbol in der Kennfarbe des Bereichs (Planer blau wie der Plus-Knopf, die anderen jeweils eigen)
+    // Leere Seiten: Symbol in der Kennfarbe des Bereichs (Heute blau wie das Zahnrad, die anderen jeweils eigen)
     const leer = await oeffnen({ breite });
     const farbe = async v => { await bereich(leer.page, v); await leer.page.waitForTimeout(150); return leer.page.evaluate(q => getComputedStyle(document.querySelector(q + ' .empty .e-ic')).color, '#v-' + v); };   // seit v182 trägt das Zeichen die Farbe (Glas), nicht mehr die Fläche   // Entwurf „Aurora“: Das Symbol ist gefüllt, die Kennfarbe ist die erste Farbe seines Verlaufs (bis v160 die Farbe des Zeichens)
-    const lf = { planer: await farbe('routinen'), gewicht: await farbe('gewicht'), finanzen: await farbe('haushalt'), training: await farbe('training'), plus: await leer.page.evaluate(() => getComputedStyle(document.querySelector('#gear')).color) };
-    P.ok('leere Seiten tragen die Farbe ihres Bereichs' + b, lf.planer === lf.plus && new Set([lf.planer, lf.gewicht, lf.finanzen, lf.training]).size === 4, JSON.stringify(lf));
+    const lf = { heute: await farbe('heute'), gewicht: await farbe('gewicht'), training: await farbe('training'), plus: await leer.page.evaluate(() => getComputedStyle(document.querySelector('#gear')).color) };
+    P.ok('leere Seiten tragen die Farbe ihres Bereichs' + b, lf.heute === lf.plus && new Set([lf.heute, lf.gewicht, lf.training]).size === 3, JSON.stringify(lf));
     await leer.browser.close();
     leer.fehler.forEach(f => P.ok(f + b, false));
   }
@@ -162,7 +159,7 @@ lauf(async () => {
     g.fehler.forEach(f => P.ok(f, false));
   }
   /* P10 (VoiceOver-Durchgang): kein Knopf, Schalter, Verweis oder Feld ohne Namen (Text, aria-label, Beschriftung); ein Name nur aus Zeichen („+“, „…“) zählt nicht.
-     Geprüft in allen Bereichen und Reitern, in den Blättern (auch P1–P10: Übung wählen, Plan erstellen, Einrichten, Alle Daten löschen), in jeder Ebene des Blatts ansheet
+     Geprüft in allen Bereichen und Reitern, in den Blättern (auch P1–P10: Übung wählen, Plan erstellen, Einrichten, Alle Daten löschen; der Kalender je Art), in jeder Ebene des Blatts ansheet
      und auf jeder Seite der Einstellungen, mit nachgestellter iPhone-App. */
   {
     const fs = require('fs'), os = require('os'), path = require('path'), { APP } = require('./lib');
@@ -176,21 +173,22 @@ lauf(async () => {
         return !/[A-Za-zÄÖÜäöü0-9]/.test(n); }).map(b => (b.closest('dialog') ? '#' + b.closest('dialog').id + ' ' : '') + b.outerHTML.slice(0, 140)));
     const funde = new Set(); let n = 0;
     const sieh = async w => { n += await q.evaluate(() => document.querySelectorAll('button').length); (await ohne()).forEach(x => funde.add(w + ': ' + x)); };
-    for (const v of ['heute', 'routinen', 'gewicht', 'haushalt', 'training']) {
+    for (const v of ['heute', 'gewicht', 'training']) {
       await bereich(q, v); await q.waitForTimeout(120); await sieh(v);
       for (const r of await q.$$eval('#v-' + v + ' .subtabs button', l => l.map(b => b.dataset.v))) { await q.click('#v-' + v + ' .subtabs [data-v="' + r + '"]'); await q.waitForTimeout(120); await sieh(v + '/' + r); }
     }
-    const blaetter = ['openW("entry")', 'openM("tx",null,null,todayKey())', 'openT(null)', 'openCal("all",todayKey())', 'openUW({})', 'openK(todayKey())', 'openO()', 'openP(kPlans()[0].id)', 'openN(null)', 'openFa("h")', 'openWp()',
-      'openTe(null,0,todayKey())', 'openEin()', 'openG()', 'openX(kExs()[0].id)', 'openUB(kExs()[0].id)', 'openL()', 'openSchlaf()', 'openZ({titel:"x",wert:1,liste:[1,2]})', 'openE();openWeg()', 'openE();openWeg();wegSchritt=2;paintWeg()',
-      /* Ebenen im Blatt ansheet (Prüfung P10): Finanzen je Ebene, Gym Kraft, Fortschritt je Wert; die Blätter aus P6–P8 (andere Spuren) kommen beim Zusammenführen dazu */
-      'mMode="month";mEb="aus";renderMoney()', 'mMode="month";mEb="ein";renderMoney()', 'mMode="month";mEb="fix";renderMoney()', 'kEb="kraft";renderTraining()',
+    /* Der Kalender zeigt seit dem Ausbau (19.12.) je Art nur noch Gym, Läufe oder Gewicht eines Monats; die Blätter von Planer und Finanzen (Ausgabe, Notiz, Fällig, Wochenplan, Termin) gibt es nicht mehr */
+    const blaetter = ['openW("entry")', 'openT(null)', 'openCal("gym",todayKey())', 'openCal("cardio",todayKey())', 'openCal("weight",todayKey())', 'openUW({})', 'openK(todayKey())', 'openO()', 'openP(kPlans()[0].id)',
+      'openEin()', 'openG()', 'openX(kExs()[0].id)', 'openUB(kExs()[0].id)', 'openL()', 'openSchlaf()', 'openZ({titel:"x",wert:1,liste:[1,2]})', 'openE();openWeg()', 'openE();openWeg();wegSchritt=2;paintWeg()',
+      /* Ebenen im Blatt ansheet (Prüfung P10): Gym Kraft, Fortschritt je Wert; die Blätter aus P6–P8 (andere Spuren) kommen beim Zusammenführen dazu */
+      'kEb="kraft";renderTraining()',
       ...['gym', 'vo', 'eff', 'rp'].map(k => 'fEb="' + k + '";renderTraining();if(!$("#ansheet").open)throw new Error("keine Ebene ' + k + '")'),
       'fEb="al";renderTraining()'];   // Alterungstempo (seit v285 je volle Woche): mit diesen Beispieldaten ohne Wert, dann bleibt die Liste stehen
     /* Werte aus Health, damit jede Ebene des Fortschritts da ist (VO2max, Ruhepuls, HRV, biologisches Alter) */
     await q.evaluate(() => window.__ev('{ const vo = {}, kp = {}; for (let i = 0; i < 200; i += 4) { const d = keyOf(addDays(parseKey(todayKey()), -i)); vo[d] = 45 + (i % 7) / 3; kp[d] = { rp: 52 + i % 5, hv: 60 + i % 9 }; } tdoc.patch({ vo, kp }); setE({ geb: "1995-05-01" }); }'));
     for (const b of blaetter) { await blaetterZu(q); try { await q.evaluate(b => window.__ev(b), b); await q.waitForTimeout(120); await sieh(b); } catch (e) { funde.add(b + ': ' + String(e.message).split('\n')[0]); } }
     await blaetterZu(q);
-    for (const k of ['', 'darst', 'ber', 'heute', 'gym', 'gstat', 'gger', 'cardio', 'gewicht', 'fin', 'kal', 'planer', 'widget', 'ueber', 'kaputt']) {
+    for (const k of ['', 'darst', 'ber', 'heute', 'gym', 'gstat', 'gger', 'cardio', 'gewicht', 'widget', 'ueber', 'kaputt']) {
       await q.evaluate(k => window.__ev('eBereich="";eSeite=' + JSON.stringify(k) + ';paintE();if(!edlg.open)openDlg(edlg)'), k); await q.waitForTimeout(60); await sieh('Einstellungen ' + (k || 'erste Seite'));
     }
     P.ok('VoiceOver: kein Bedienteil ohne Namen (' + n + ' Knöpfe angesehen)', funde.size === 0 && n > 800, [...funde].join('\n            '));

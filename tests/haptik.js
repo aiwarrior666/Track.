@@ -5,12 +5,12 @@ const { monat, pad, oeffnen, bereich, gespeichert, pruefer, lauf } = require('./
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 const M = monat(0), am = t => M + '-' + pad(t), UHR = new Date(+M.slice(0, 4), +M.slice(5) - 1, 15, 12);
-/* Daten: fünf Gewichte (Graph und Einträge), zwei Läufe (damit Cardio den Umschalter Monat/Jahr zeigt), zwei Notizen, ein Plan mit einer Übung */
+/* Daten: fünf Gewichte (Graph und Einträge), zwei Läufe (damit Cardio den Umschalter Monat/Jahr zeigt), ein Plan mit einer Übung */
 const daten = () => {
   const W = { goal: 85, goalFrom: 79, entries: {} }; [[3, 80], [6, 79.6], [9, 79.8], [12, 79.2], [14, 79]].forEach(e => { W.entries[am(e[0])] = e[1]; });
   return { S: { routines: [], running: null }, LY: {}, W, MF: {}, MY: {}, E: { cZiel: 30 }, T: { runs: { r1: { d: am(5), m: 5000, s: 1500, hr: 150 }, r2: { d: am(10), m: 6000, s: 1860, hr: 152 } } },
     K: { ex: { a: { n: 'Rudern' } }, log: {}, plans: { p: { n: 'Torso', items: [{ id: 'a', sets: 2 }] } }, meta: {}, live: null },
-    N: { folders: {}, tasks: {}, notes: { n1: { x: 'Erste Notiz', f: '', c: UHR.getTime() - 5e3, m: UHR.getTime() - 5e3 }, n2: { x: 'Zweite Notiz', f: '', c: UHR.getTime() - 4e3, m: UHR.getTime() - 4e3 } } } };
+    N: { folders: {}, tasks: {}, notes: {} } };
 };
 
 lauf(async () => {
@@ -78,10 +78,7 @@ lauf(async () => {
   await page.click('#v-training .mnav [data-m="prev"]');
   await soll('Pfeil zum Jahr davor: „wahl“', 'wahl');
 
-  // Notiz abhaken: ein leichter Impuls, nicht zusätzlich der fürs Löschen
-  await bereich(page, 'routinen'); await hap();
-  await page.click('#v-routinen .tk');
-  await soll('Notiz abhaken: nur „leicht“', 'leicht');
+
 
   // Gym: Plan starten und Satz abhaken
   await bereich(page, 'training'); await page.click('#v-training [data-t="sub"][data-v="cardio"]'); await hap();   // Gym ist seit v86 schon gewählt: erst zu Cardio, dann zurück
@@ -136,29 +133,24 @@ lauf(async () => {
   const gedrueckt = await farbe();
   await page.mouse.up(); await page.waitForTimeout(250);
   P.ok('Klappzeile gedrückt: Fläche wird dunkler, losgelassen wieder wie vorher', gedrueckt !== ruhig && /rgba?\(/.test(gedrueckt), ruhig + ' → ' + gedrueckt);
-  // Notiz: Ein Druck auf den Text dunkelt die ganze Zeile ab, ein Druck auf den Kreis nicht (er antwortet nur selbst)
-  await bereich(page, 'routinen'); await page.waitForTimeout(400);
-  const nz = () => page.evaluate(() => getComputedStyle(document.querySelector('#v-routinen .nrow')).backgroundColor);
+  // Zeile mit eigenem Knopf: Ein Druck auf den Text dunkelt die ganze Zeile ab, ein Druck auf den Knopf darin nicht (er antwortet nur selbst).
+  // Bis v309 an einer Notiz mit ihrem Kreis; seit dem Ausbau des Planers an der Zeile zum Ordner der Sicherung mit ihrem „i“ (Einstellungen, nur in der iPhone-App).
+  // Losgelassen wird über der Überschrift des Blatts: weder ein Tipp auf die Zeile noch einer neben das Blatt.
+  await page.evaluate(() => window.TrackHuelle.info({ app: '0.8', sicherung: { t: 0 } }));
+  await bereich(page, 'heute'); await page.click('#gear'); await page.waitForTimeout(400);
+  await page.locator('#esheet .irow').scrollIntoViewIfNeeded();
+  const nz = () => page.evaluate(() => getComputedStyle(document.querySelector('#esheet .irow')).backgroundColor);
   const mitte = async sel => { const k = await (await page.$(sel)).boundingBox(); return [k.x + k.width / 2, k.y + k.height / 2]; };
   const nRuhig = await nz();
-  await page.mouse.move(...await mitte('#v-routinen .nrow .two')); await page.mouse.down(); await page.waitForTimeout(150);
+  await page.mouse.move(...await mitte('#esheet .irow .act .l')); await page.mouse.down(); await page.waitForTimeout(150);
   const nText = await nz();
-  await page.mouse.move(5, 5); await page.mouse.up(); await page.waitForTimeout(250);
-  await page.mouse.move(...await mitte('#v-routinen .nrow .tk')); await page.mouse.down(); await page.waitForTimeout(150);
+  await page.mouse.move(...await mitte('#es-title')); await page.mouse.up(); await page.waitForTimeout(250);
+  await page.mouse.move(...await mitte('#esheet .irow .info')); await page.mouse.down(); await page.waitForTimeout(150);
   const nKreis = await nz();
-  await page.mouse.move(5, 5); await page.mouse.up(); await page.waitForTimeout(250);
-  P.ok('Notiz gedrückt: Zeile dunkler; Kreis gedrückt: Zeile bleibt', nText !== nRuhig && nKreis === nRuhig, nRuhig + ' · Text ' + nText + ' · Kreis ' + nKreis);
+  await page.mouse.move(...await mitte('#es-title')); await page.mouse.up(); await page.waitForTimeout(250);
+  P.ok('Zeile mit „i“ gedrückt: Zeile dunkler; „i“ gedrückt: Zeile bleibt', nText !== nRuhig && nKreis === nRuhig && await page.evaluate(() => document.querySelector('#esheet').open), nRuhig + ' · Text ' + nText + ' · „i“ ' + nKreis);
+  await page.click('#es-close'); await page.waitForTimeout(400);
   // --- Bewegung im Kleinen (v83) ---
-  // Notiz abhaken: sofort gelöscht (2 − 1 = 1 Notiz im Speicher) und „Rückgängig“ da; die Zeile zeigt noch den gefüllten Kreis (seit v84 grau und rund, kein blauer Haken: Der Kreis selbst bleibt leer, der Punkt darin ist so breit wie hoch) und ist 0,5 s später weg
-  const notizen = async () => Object.values((await gespeichert(page)).N.notes).filter(Boolean).length;
-  await page.click('#v-routinen .nrow .tk'); await page.waitForTimeout(60);
-  const ab = await page.evaluate(() => { const z = document.querySelectorAll('#v-routinen .nrow'), w = document.querySelector('#v-routinen .nrow.weg'), i = w && w.querySelector('.tk i');
-    const c = i && getComputedStyle(i, '::after'), blau = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-    const probe = document.createElement('i'); probe.style.color = blau; document.body.appendChild(probe); const blauRGB = getComputedStyle(probe).color; probe.remove();
-    return { zeilen: z.length, weg: !!w, punkt: !!c && c.content !== 'none' && c.width === c.height && c.borderLeftWidth === '0px', ohneBlau: !!c && c.backgroundColor !== blauRGB && getComputedStyle(i).backgroundColor !== blauRGB && getComputedStyle(i).borderColor !== blauRGB, hinweis: !document.querySelector('#toast').hidden }; });
-  P.ok('abgehakt, gleich danach: gelöscht, Zeile steht noch da, im Kreis ein grauer Punkt (kein Haken, kein Blau), „Rückgängig“ ist zu sehen', (await notizen()) === 1 && ab.zeilen === 2 && ab.weg && ab.punkt && ab.ohneBlau && ab.hinweis, JSON.stringify(ab) + ' · ' + await notizen());
-  await page.waitForTimeout(500);
-  P.ok('0,5 s später: nur noch eine Zeile', await page.evaluate(() => document.querySelectorAll('#v-routinen .nrow').length === 1 && !document.querySelector('.nrow.weg')));
   // Klappzeile: auf = sofort gezeichnet, die Liste wächst über ihre Höhe; zu = erst schrumpfen, dann zeichnen
   await bereich(page, 'gewicht'); await page.waitForTimeout(400);
   const klapp = () => page.evaluate(() => { const b = document.querySelector('#v-gewicht [data-fold="eintraege"]'), u = b.closest('ul'); const n = u.nextElementSibling; return { auf: b.getAttribute('aria-expanded'), zeilen: document.querySelectorAll('#v-gewicht [data-w="edit"]').length, hoehe: u.style.height !== '' || !!(n && n.classList.contains('nach') && n.style.height !== '') }; });

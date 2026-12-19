@@ -1,6 +1,6 @@
 // Darstellungs-Durchgang (kein Test, v287): findet alle Zustände (Seiten, Unterseiten, Blätter) durch Antippen, fotografiert und misst sie (audit.js).
 // Alles entsteht im Ordner AUS (Umgebungsvariable, sonst der Arbeitsordner): nie ins Repo, Bilder gehören in den Arbeitsordner der Sitzung.
-// AUS=<ordner> node tests/pruefen/lauf.js finden 5 <bereich>            → zustaende-<bereich>.json (je Bereich einen Lauf gleichzeitig starten: heute, routinen, gewicht, haushalt, training; „… leer“ als dritte Angabe für die leere App)
+// AUS=<ordner> node tests/pruefen/lauf.js finden 5 <bereich>            → zustaende-<bereich>.json (je Bereich einen Lauf gleichzeitig starten: heute, gewicht, training; „… leer“ als dritte Angabe für die leere App)
 // AUS=<ordner> node tests/pruefen/lauf.js messen <hell 0|1> <breite> <zustaende.json>  → bilder/<cfg>/… und funde-<cfg>.json; VAR=lang (lange Namen), KURVE=1 (Kurven der Nacht), ENG=4 (Abstände an Kästen 4 px strenger messen)
 // node tests/pruefen/bericht.js <funde.json> [typ]  → Funde gruppiert. Erfahrungen: BEREICHE.md, „Testen“.
 const fs = require('fs'), path = require('path');
@@ -29,7 +29,7 @@ const KAND = () => {
   const sel = el => { const a = []; let e = el; while (e && e !== document.body) { if (e.id) { a.unshift('#' + CSS.escape(e.id)); break; } const p = e.parentElement; const i = [...p.children].indexOf(e) + 1; a.unshift(e.tagName.toLowerCase() + ':nth-child(' + i + ')'); e = p; } return a.join(' > '); };
   const idArt = v => /^\d{4}-\d\d/.test(v) || v.length > 16 || /^[a-z]{0,3}\d+$/i.test(v) || /^[a-z0-9]{8,}$/i.test(v) && /\d/.test(v);
   const out = [], seen = new Set();
-  roots.filter(Boolean).forEach(r => r.querySelectorAll('button, [role="button"], [data-h], [data-m], [data-t], [data-k], [data-w], [data-g], [data-n], [data-r], [data-x], [data-xr], [data-fold], [data-la], [data-c], [data-e], [data-s], [data-a], [data-p], [data-f], summary, label.sw, input[type="checkbox"]').forEach(el => {
+  roots.filter(Boolean).forEach(r => r.querySelectorAll('button, [role="button"], [data-h], [data-m], [data-t], [data-k], [data-w], [data-g], [data-r], [data-x], [data-xr], [data-fold], [data-la], [data-c], [data-s], [data-a], [data-p], [data-f], summary, label.sw, input[type="checkbox"]').forEach(el => {
     if (!vis(el) || el.disabled || el.closest('[inert]')) return;
     if (el.matches('.x, [aria-label="Schließen"]')) return;
     const ds = Object.keys(el.dataset).sort().map(k => k + '=' + (idArt(el.dataset[k]) ? '' : el.dataset[k])).join('&');
@@ -96,7 +96,7 @@ async function aufnehmen(page, dir, nr, merk) {
     const o = { hell: false, breite: 390, leer: a3 === 'leer' };
     const { browser, page, fehler } = await start(o);
     const zust = [], gesehen = new Set(), geklickt = new Set();
-    const WURZEL = a2 ? a2.split(',') : ['heute', 'routinen', 'gewicht', 'haushalt', 'training'], ZD = path.join(HIER, a3 === 'leer' ? 'zustaende-leer.json' : 'zustaende' + (a2 ? '-' + a2.replace(/,/g, '_') : '') + '.json');
+    const WURZEL = a2 ? a2.split(',') : ['heute', 'gewicht', 'training'], ZD = path.join(HIER, a3 === 'leer' ? 'zustaende-leer.json' : 'zustaende' + (a2 ? '-' + a2.replace(/,/g, '_') : '') + '.json');
     const queue = WURZEL.map(v => ({ pfad: ['.tab[data-view="' + v + '"]'], name: [v] }));
     const TIEFE = +a1 || 5;
     while (queue.length) {

@@ -4,7 +4,7 @@ const path = require('path');
 
 const APP = 'file://' + path.resolve(__dirname, '..', 'index.html');
 /* Alle Testreihen in der Reihenfolge, in der alle.js (und am.js mit vorgetäuschtem Datum) sie laufen lässt */
-const REIHEN = ['ablauf', 'pruefung', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'notizen', 'arbeit', 'finanzen', 'gym', 'einheit', 'pause', 'auswahl', 'glas', 'design', 'rechnen', 'katalog', 'anleitung', 'verlauf', 'bereiche', 'einstellungen', 'termine', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio', 'iphone2', 'audit', 'audit2', 'pflichten', 'server', 'gesundheit', 'schlaf', 'dropsuper', 'ausbau', 'anpassen', 'alter', 'ebenen', 'darstellung', 'tausch', 'nachtrag', 'generator', 'progression', 'start', 'entlastung'];
+const REIHEN = ['ablauf', 'pruefung', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'gym', 'einheit', 'pause', 'auswahl', 'glas', 'design', 'rechnen', 'katalog', 'anleitung', 'verlauf', 'bereiche', 'einstellungen', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio', 'iphone2', 'audit', 'audit2', 'server', 'gesundheit', 'schlaf', 'dropsuper', 'ausbau', 'anpassen', 'alter', 'ebenen', 'darstellung', 'tausch', 'nachtrag', 'generator', 'progression', 'start', 'entlastung'];
 const pad = n => String(n).padStart(2, '0');
 /* Datum als YYYY-MM-DD, n Tage zurück */
 const tag = (n = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -45,23 +45,15 @@ async function oeffnen(o = {}) {
 const text = (page, sel) => page.evaluate(q => [...document.querySelectorAll(q)].map(e => e.innerText.replace(/\s+/g, ' ').trim()).join(' | '), sel);
 /* Ein offenes Blatt einer Ebene (ansheet, v278) deckt die Leiste wie jedes Blatt; zum Wechseln des Bereichs schließen die Tests es vorher */
 const bereich = async (page, name) => { await page.evaluate(() => { const d = document.querySelector('#ansheet'); if (d && d.open) d.close(); }); return page.click('.tab[data-view="' + name + '"]'); };
-/* Finanzen in Ebenen (v271, seit v278 als Blatt ansheet): zurück auf die Seite ('', Blatt zu) oder das Blatt 'aus', 'ein', 'fix' öffnen */
-const EBN = { Ausgaben: 'aus', Einnahmen: 'ein', Fixkosten: 'fix' };
-const ebene = async (page, v) => {
-  const ist = await page.evaluate(n => { const d = document.querySelector('#ansheet'); return d.open && !d.classList.contains('zu') ? n[document.querySelector('#an-title').textContent] || '?' : ''; }, EBN);
-  if (ist === v) return;
-  if (ist) { await page.evaluate(() => document.querySelector('#ansheet').close()); await page.waitForTimeout(50); }
-  if (v) { await page.click('#v-haushalt [data-m="eb"][data-v="' + v + '"]'); await page.waitForTimeout(80); }
-};
 const gespeichert = page => page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1') || '{}'));
 const blaetterZu = page => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
 /* Zahl im Blatt „Zahl wählen“ (Gewicht, Wiederholungen, Ziel im laufenden Training): Knopf antippen, Ziffern über die Tastatur des Rechners, Enter übernimmt */
 async function zahlWahl(page, sel, wert) { await page.click(sel); await page.keyboard.type(String(wert)); await page.keyboard.press('Enter'); await page.waitForTimeout(80); }
 /* Einstellungen öffnen (v106): Sicherung und Version liegen hinter dem Zahnrad oben auf Heute. Ist das Blatt schon offen, bleibt es so. */
 async function einstellungen(page) { if (await page.evaluate(() => document.querySelector('#esheet').open)) return; await page.click('.tab[data-view="heute"]'); await page.click('#gear'); await page.waitForTimeout(80); }
-/* Einstellungen wie iOS (v149): Unterseite öffnen (darst, ber, heute, gym, kal, planer) oder mit '' zurück zur ersten Seite. Öffnet die Einstellungen, wenn nötig. */
-/* Seit v213 öffnet das Zahnrad eines Bereichs dessen Seite (gym, gstat, cardio, gewicht, fin, planer); auf Heute stehen nur die allgemeinen. */
-const E_BER = { gym: ['training', 'kraft'], gstat: ['training', 'kraft'], gger: ['training', 'kraft'], gnie: ['training', 'kraft'], cardio: ['training', 'cardio'], gewicht: ['gewicht'], fin: ['haushalt'], planer: ['routinen'] };
+/* Einstellungen wie iOS (v149): Unterseite öffnen (darst, ber, heute, gym) oder mit '' zurück zur ersten Seite. Öffnet die Einstellungen, wenn nötig. */
+/* Seit v213 öffnet das Zahnrad eines Bereichs dessen Seite (gym, gstat, cardio, gewicht); auf Heute stehen nur die allgemeinen. */
+const E_BER = { gym: ['training', 'kraft'], gstat: ['training', 'kraft'], gger: ['training', 'kraft'], gnie: ['training', 'kraft'], cardio: ['training', 'cardio'], gewicht: ['gewicht'] };
 /* Unterseiten der Seite Gym: der Weg dorthin (Nie vorschlagen liegt unter Ausstattung) */
 const E_WEG = { gstat: ['gstat'], gger: ['gger'], gnie: ['gger', 'gnie'] };
 async function einstSeite(page, seite) {
@@ -117,4 +109,4 @@ function pruefer(name) {
 /* Fängt Abbrüche ab (z. B. Knopf nicht gefunden), damit der Test eine lesbare Meldung liefert */
 function lauf(fn) { fn().catch(e => { console.log('  ABBRUCH ' + String(e.message).split('\n')[0] + (process.env.STAPEL ? '\n' + e.stack : '')); process.exit(1); }); }
 
-module.exports = { APP, REIHEN, tag, monat, zahl, pad, oeffnen, text, bereich, ebene, gespeichert, blaetterZu, zahlWahl, einstellungen, einstSeite, einstZeilen, nachOben, nachUnten, wischen, pruefer, lauf };
+module.exports = { APP, REIHEN, tag, monat, zahl, pad, oeffnen, text, bereich, gespeichert, blaetterZu, zahlWahl, einstellungen, einstSeite, einstZeilen, nachOben, nachUnten, wischen, pruefer, lauf };

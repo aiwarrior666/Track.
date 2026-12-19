@@ -1,5 +1,7 @@
-// Track. → Server (v240, iPhone-App ab 3.5): Dokumente für Claude (track-heute und die Verläufe Gym, Laufen, Körper), Körperwerte aus Health je Tag (Schlaf, HRV, Ruhepuls),
-// Rückweg „track-plan“ als Notizen mit dem Funken (keine Doppelten, seine Änderungen gehen vor). Die Uhr steht fest: Mittwoch, 9.12.2026, 10:00. Die iPhone-Hülle wird nachgestellt.
+// Track. → Server (v240, iPhone-App ab 3.5): Dokumente für Claude (track-heute und die Verläufe Gym, Laufen, Körper), Körperwerte aus Health je Tag (Schlaf, HRV, Ruhepuls).
+// Die Uhr steht fest: Mittwoch, 9.12.2026, 10:00. Die iPhone-Hülle wird nachgestellt.
+// Seit dem Ausbau des Planers (19.12.) fehlen in track-heute wochenplan und notizen, und der Rückweg „track-plan“ (Claudes Plan als Notizen, TrackHuelle.plan) ist weg;
+// was davon an gespeicherten Daten bleibt (Zeichen cl, Merker N.cl), prüft tests/ausbau.js.
 const { oeffnen, text, bereich, gespeichert, einstSeite, pruefer, lauf } = require('./lib');
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
@@ -12,7 +14,6 @@ const DATEN = {
   T: { runs: { r1: { d: '2026-12-08', m: 5000, s: 1500, hr: 150, a: 'z2' } }, hk: {}, vo: { '2026-12-01': 52.5 }, rp: 54, kp: { '2026-12-08': { sl: 450, hv: 51, rp: 53 } } },
   W: { entries: { '2026-12-01': 88.5, '2026-12-08': 88.1 } }
 };
-const PLAN = (tag, auf, status = 200) => ({ verbunden: true, status, doc: { name: 'track-plan', geaendert: 1, inhalt: { tag, aufgaben: auf } } });
 const kurz = page => page.waitForTimeout(120);
 const docs = async page => { const m = await page.evaluate(() => window.__post.filter(x => x.art === 'server').pop()); const o = {}; if (m) for (const n in m.docs) o[n] = JSON.parse(m.docs[n]); return { m, o }; };
 const zahlPosts = page => page.evaluate(() => window.__post.filter(x => x.art === 'server').length);
@@ -40,8 +41,9 @@ lauf(async () => {
     { const b = JSON.parse(m.docs['track-sicherung']); gleich('Sicherung: dieselbe Datei wie „Sicherung speichern“ (mit Finanzen)', [b.app, 'MF' in b, b.K.log['2026-12-07'].b], ['takt', true, [[80, 8], [82.5, 7]]]); }
     const h = o['track-heute'];
     gleich('heute: Tag, Wochentag, Stand', [h.tag, h.wochentag, h.stand], [TK, 'Mittwoch', '2026-12-09 10:00']);
-    gleich('heute: wochenplan statt pflichten (v261), ohne Plan leer', [h.pflichten, h.wochenplan.montag, h.wochenplan.aufgaben, h.wochenplan.heute_prozent], [undefined, '2026-12-07', [], null]);
-    gleich('heute: Notizen, mit Deadline zuerst, Text in einer Zeile', h.notizen, { heute_erledigt: 0, offen: 3, liste: [{ text: 'Mail an Prof', deadline: '2026-12-08', prio: 3 }, { text: 'Folien mit zweiter Zeile', deadline: TK, prio: 3 }, { text: 'Irgendwann' }] });
+    /* Seit dem Ausbau des Planers (19.12.) gehören Wochenplan und Notizen der App Planer.: Die Felder fehlen, auch mit drei gespeicherten Notizen (bis v309: wochenplan mit Montag, notizen mit Liste) */
+    gleich('heute: kein wochenplan und keine pflichten mehr', [h.pflichten, 'wochenplan' in h], [undefined, false]);
+    gleich('heute: keine notizen mehr, auch mit drei gespeicherten; kein Text einer Notiz im Dokument', ['notizen' in h, /Mail an Prof|Folien|Irgendwann/.test(m.docs['track-heute']), Object.keys((await gespeichert(page)).N.notes).sort()], [false, false, ['a', 'b', 'e']]);
     gleich('heute: Termine der nächsten 90 Tage, mehrtägige einmal mit „bis“', h.termine, [{ tag: TK, bis: '2026-12-11', zeit: 'ganztägig', titel: 'Frei' }, { tag: TK, zeit: '14:00–15:30', titel: 'Vorlesung EBM', ort: 'Hörsaal 3' },
       { tag: '2026-12-10', bis: '2026-12-11', zeit: '20:00–09:00', titel: 'Nachtdienst' }, { tag: '2027-02-26', zeit: '09:00–12:00', titel: 'OP-Woche Ende' }]);   // v249: 90 Tage statt 7 (20.3. liegt außerhalb)
     gleich('heute: Lernuhr mit Text', h.lernuhr, { tag: TK, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }, { fach: 'dr', fertig: false, text: 'Fragebogen' }] });
@@ -130,76 +132,24 @@ lauf(async () => {
     gleich('Einstellungen: hochgeladen', await text(page, '#es-svs'), 'Für Claude hochgeladen: heute 10:00');
     await page.evaluate(() => window.TrackHuelle.hochgeladen({ t: 0, s: 401 })); await kurz(page);
     gleich('Einstellungen: Schlüssel falsch', await text(page, '#es-svs'), 'Für Claude: Schlüssel falsch');
+    /* Verbindung zum Server (Zeile darüber, lpStatus): seit dem Ausbau des Planers nur noch der Stand der Verbindung, nichts mehr von der Lernuhr
+       (bis v309: „heute 1 von 2 erledigt“, „heute noch kein Plan“, „vom To-do-Tracker kam noch nichts“). uhr: Uhrzeit der Seite als HH:MM */
+    const uhr = async () => { const d = new Date(await page.evaluate(() => Date.now())), z = n => String(n).padStart(2, '0'); return z(d.getHours()) + ':' + z(d.getMinutes()); };
+    const lpAntwort = async o => { await page.evaluate(o => window.TrackHuelle.lernplan(o), o); const u = await uhr(); await kurz(page); return u; };
+    let lu = await lpAntwort({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 4, inhalt: { tag: '2026-12-09', stand: 4, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }, { fach: 'dr', fertig: false }] } } });
+    gleich('Einstellungen: Verbindung steht, mit Uhrzeit, ohne Zahlen der Lernuhr', await text(page, '#es-lps'), 'Verbunden · ' + lu);
+    await lpAntwort({ verbunden: true, status: 401 });
+    gleich('Einstellungen: Verbindung mit falschem Schlüssel', await text(page, '#es-lps'), 'Schlüssel falsch');
+    await lpAntwort({ verbunden: true, status: 0 });
+    gleich('Einstellungen: Server nicht erreicht (kein gemerkter Plan mehr)', await text(page, '#es-lps'), 'Verbunden · Server gerade nicht erreichbar');
+    lu = await lpAntwort({ verbunden: true, status: 404 });
+    gleich('Einstellungen: 404 (die Lernuhr hat nichts abgelegt) gilt als verbunden', await text(page, '#es-lps'), 'Verbunden · ' + lu);
     await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: false })); await kurz(page);
+    gleich('Einstellungen: getrennt', [await text(page, '#es-lps'), await page.evaluate(() => !!document.querySelector('#es-body [data-h="lpan"]') && !document.querySelector('#es-body [data-h="lpaus"]'))], ['Nicht verbunden', true]);
     const vor = await zahlPosts(page);
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     p.ok('getrennt: nichts mehr hinaus', await zahlPosts(page) === vor);
     p.ok('keine Fehler (Dokumente)', !fehler.length, fehler.join());
-    await browser.close();
-  }
-
-  /* 2. Rückweg: Plan von Claude als Notizen */
-  {
-    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, N: { folders: {}, tasks: {}, notes: { e: { x: 'Eigene', c: 1, m: 1 } } } } });
-    const plan = (tag, auf, st) => page.evaluate(o => window.TrackHuelle.plan(o), PLAN(tag, auf, st)).then(() => kurz(page));
-    const notes = async () => { const n = (await gespeichert(page)).N.notes, o = {}; for (const id in n) if (n[id]) o[id] = [n[id].x, n[id].d || '', n[id].k || '', n[id].cl || 0]; return o; };
-    await plan(TK, [{ id: 'A1', text: 'EBM Kapitel 2', k: 'uni', zeit: '9:00' }, { id: 'a2', text: 'Mail an Betreuerin', k: 'prom' }, { id: 'a3', text: '  Einkaufen  ' }, { id: 'a3', text: 'doppelt' }, { text: '' }, { text: 'Ohne Kennung', k: 'quatsch' }]);
-    gleich('Plan: Notizen mit Deadline, Zuordnung und Zeichen; doppelte und leere fallen weg', await notes(), { e: ['Eigene', '', '', 0], cla1: ['9:00 EBM Kapitel 2', TK, 'uni', 1], cla2: ['Mail an Betreuerin', TK, 'prom', 1], cla3: ['Einkaufen', TK, '', 1], 'cl2026-12-09-6': ['Ohne Kennung', TK, '', 1] });
-    gleich('Plan: gemerkt', Object.keys((await gespeichert(page)).N.cl).sort(), ['cl2026-12-09-6', 'cla1', 'cla2', 'cla3']);
-    await bereich(page, 'routinen'); await kurz(page);
-    gleich('Planer: Funke an den vier Notizen von Claude, in der Reihenfolge des Plans', await page.evaluate(() => [...document.querySelectorAll('#v-routinen .nrow')].map(li => (li.querySelector('.ncl') ? '*' : '') + li.querySelector('.ntxt').textContent)), ['Eigene', '*9:00 EBM Kapitel 2', '*Mail an Betreuerin', '*Einkaufen', '*Ohne Kennung']);
-    await bereich(page, 'heute'); await kurz(page);
-    p.ok('Notizen aus dem Tagesplan zählen in keiner Leiste (v261: nur der Wochenplan)', !(await page.$('#v-heute .pf')));
-    const n1 = await notes();
-    await plan(TK, [{ id: 'A1', text: 'EBM Kapitel 2', k: 'uni', zeit: '9:00' }, { id: 'a2', text: 'Mail an Betreuerin', k: 'prom' }, { id: 'a3', text: '  Einkaufen  ' }, { id: 'a3', text: 'doppelt' }, { text: '' }, { text: 'Ohne Kennung', k: 'quatsch' }]);
-    gleich('derselbe Plan noch einmal: nichts doppelt, nichts geändert', await notes(), n1);
-    await bereich(page, 'routinen'); await kurz(page);
-    await page.click('#v-routinen [data-n="notedone"][data-id="cla3"]'); await page.waitForTimeout(500);
-    await page.click('#v-routinen [data-n="note"][data-id="cla2"]'); await kurz(page);
-    await page.fill('#n-text', 'Mail an Betreuerin mit Fragebogen'); await page.click('#n-done'); await page.waitForTimeout(500);
-    gleich('geändert: bleibt seine (cl 2)', (await notes()).cla2, ['Mail an Betreuerin mit Fragebogen', TK, 'prom', 2]);
-    await plan(TK, [{ id: 'a1', text: 'EBM Kapitel 3', k: 'uni' }, { id: 'a2', text: 'Mail neu', k: 'prom' }, { id: 'a3', text: 'Einkaufen' }, { id: 'a4', text: 'Neu dazu' }]);
-    const n2 = await notes();
-    gleich('neuer Plan: Unberührte übernehmen ihn, Geänderte bleiben, Abgehakte kommen nicht wieder, Fehlende verschwinden', n2, { e: ['Eigene', '', '', 0], cla1: ['EBM Kapitel 3', TK, 'uni', 1], cla2: ['Mail an Betreuerin mit Fragebogen', TK, 'prom', 2], cla4: ['Neu dazu', TK, '', 1] });
-    gleich('verschwundene vergessen, abgehakte gemerkt', Object.keys((await gespeichert(page)).N.cl).sort(), ['cla1', 'cla2', 'cla3', 'cla4']);
-    await plan('2026-12-10', [{ id: 'a1', text: 'EBM Kapitel 3', k: 'uni' }]);
-    gleich('Plan für morgen: Offenes mit derselben id zieht auf morgen um', (await notes()).cla1, ['EBM Kapitel 3', '2026-12-10', 'uni', 1]);
-    p.ok('Plan für morgen: was fehlt, verschwindet (cla4), seine bleibt', !(await notes()).cla4 && !!(await notes()).cla2);
-    const n3 = JSON.stringify(await notes());
-    await plan('2026-12-08', [{ id: 'z1', text: 'Gestern' }]);
-    await plan(TK, [{ id: 'z2', text: 'Fehler' }], 404);
-    await page.evaluate(() => window.TrackHuelle.plan({ verbunden: true, status: 200, doc: { inhalt: { tag: 'quatsch', aufgaben: [] } } })); await kurz(page);
-    await page.evaluate(() => window.TrackHuelle.plan(null)); await kurz(page);
-    p.ok('vergangener Tag, Fehler, kaputter Plan: nichts ändert sich', JSON.stringify(await notes()) === n3);
-    /* Neu laden: Zeichen und Merker bleiben (normN), die Notiz von Claude zählt im Stand fürs Widget */
-    await page.reload(); await page.waitForTimeout(400);
-    const g = await gespeichert(page);
-    p.ok('nach dem Neuladen: cl und N.cl erhalten', g.N.notes.cla1.cl === 1 && g.N.notes.cla2.cl === 2 && g.N.cl.cla3.x === 'Einkaufen');
-    /* Gerade offene Notiz: bleibt unberührt */
-    await bereich(page, 'routinen'); await kurz(page);
-    await page.click('#v-routinen [data-n="note"][data-id="cla1"]'); await kurz(page);
-    await plan('2026-12-10', [{ id: 'a9', text: 'Anderes' }]);
-    p.ok('offene Notiz bleibt, während das Blatt offen ist', !!(await notes()).cla1);
-    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await kurz(page);
-    /* Dieselbe id mit anderem Text (Claude zählt je Plan neu): eine neue Aufgabe, auch wenn die alte abgehakt ist */
-    await plan('2026-12-10', [{ id: 'a1', text: 'EBM Kapitel 3', k: 'uni' }, { id: 'a3', text: 'Wäsche' }]);
-    gleich('abgehakte id mit neuem Text: neu angelegt', (await notes()).cla3, ['Wäsche', '2026-12-10', '', 1]);
-    p.ok('keine Fehler (Plan)', !fehler.length, fehler.join());
-    await browser.close();
-  }
-
-  /* 3. Merker: alt und ohne Notiz fällt weg, alt mit noch stehender Notiz bleibt (sonst überschriebe ein späterer Plan seine geänderte Notiz) */
-  {
-    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, N: { folders: {}, tasks: {}, notes: { clb: { x: 'Seine Fassung', c: 1, m: 1, cl: 2 } },
-      cl: { cla: { d: '2026-10-01', x: 'weg' }, clb: { d: '2026-10-01', x: 'Claudes Fassung' }, clc: { d: '2026-12-01', x: 'frisch' }, kaputt: '2026-12-01' } } } });
-    await page.evaluate(o => window.TrackHuelle.plan(o), PLAN(TK, [{ id: 'b', text: 'Claudes Fassung' }, { id: 'n', text: 'Neu' }])); await kurz(page);   // speichert (neue Notiz), also normN
-    gleich('Merker nach dem Laden', (await gespeichert(page)).N.cl, { clb: { d: '2026-10-01', x: 'Claudes Fassung' }, clc: { d: '2026-12-01', x: 'frisch' }, cln: { d: TK, x: 'Neu' } });
-    gleich('seine geänderte Notiz bleibt seine', (await gespeichert(page)).N.notes.clb, { x: 'Seine Fassung', f: '', c: 1, m: 1, cl: 2 });
-    /* Prio aus dem Plan (v242): gespeichert nur, wenn sie von der des Bereichs abweicht (Uni 1, Promotion 2, sonst 3) */
-    await page.evaluate(o => window.TrackHuelle.plan(o), PLAN(TK, [{ id: 'b', text: 'Claudes Fassung' }, { id: 'n', text: 'Neu' }, { id: 'p1', text: 'Wichtig', prio: 1 }, { id: 'p2', text: 'Uni normal', k: 'uni', prio: 1 }, { id: 'p3', text: 'Unsinn', prio: 7 }])); await kurz(page);
-    const nn = (await gespeichert(page)).N.notes;
-    gleich('Prio aus dem Plan', [nn.clp1.p, nn.clp2.p, nn.clp3.p], [1, undefined, undefined]);
-    p.ok('keine Fehler (Merker)', !fehler.length, fehler.join());
     await browser.close();
   }
 

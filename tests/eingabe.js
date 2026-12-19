@@ -6,9 +6,7 @@ lauf(async () => {
   /* Gewicht: zwei Einträge, 76,0 kg vor fünf Tagen und 79,0 kg vor drei Tagen. 7-Tage-Schnitt am letzten Eintrag = (76 + 79) / 2 = 77,5 kg.
      Ziel 75 kg, gesetzt bei 80 kg: noch 77,5 − 75 = 2,5 kg, Fortschritt (80 − 77,5) / (80 − 75) = 50 %. */
   const W = { goal: 75, goalFrom: 80, entries: {} }; W.entries[tag(5)] = 76; W.entries[tag(3)] = 79;
-  /* Eine feste Einnahme, damit Finanzen das Budget mit „Ausgabe“ und „Einnahme“ zeigt (leer steht seit P9 nur „Ausgabe eintragen“ da) */
-  const MF = { fixed: { i: { name: 'Gehalt', amount: 200000, kind: 'in', every: 1, from: tag(0).slice(0, 7), to: null } } };
-  const { browser, page, fehler } = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W, MF } });
+  const { browser, page, fehler } = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W } });
   const kurz = () => page.waitForTimeout(150), wert = sel => page.inputValue(sel);
   /* seit v269 (Design A) ist das Ziel eine Zeile der Liste: rechts der Fortschritt, ohne Fortschritt „noch … kg“ */
   const ziel = () => text(page, '#v-gewicht .a-liste [data-w="goal"]'), gw = async () => (await gespeichert(page)).W;
@@ -55,26 +53,27 @@ lauf(async () => {
   // --- Tastatur: Das erste Feld hat den Fokus schon im selben Schritt wie der Tipp ---
   /* Das iPhone öffnet die Tastatur nur, wenn der Fokus direkt aus dem Tipp kommt. Bis v70 kam er 60 ms später: In der iPhone-App hatte das Feld
      dann den blauen Rand, aber keine Tastatur (Bildschirmfoto des Nutzers, 18.11.). Geprüft wird deshalb ohne Warten, gleich nach dem Klick. */
+  const tipp = knopf => page.evaluate(sel => {
+    const b = [...document.querySelectorAll(sel)].find(x => x.offsetParent);
+    if (!b) return 'kein Knopf';
+    b.click();
+    const a = document.activeElement;
+    return a && a.id + (a.closest('dialog[open]') ? '' : ' (nicht im Blatt)');
+  }, knopf);
   const sofort = async (knopf, wo) => {
     await page.keyboard.press('Escape'); await kurz();
     if (wo) { await bereich(page, wo); await kurz(); }
-    return page.evaluate(sel => {
-      const b = [...document.querySelectorAll(sel)].find(x => x.offsetParent);
-      if (!b) return 'kein Knopf';
-      b.click();
-      const a = document.activeElement;
-      return a && a.id + (a.closest('dialog[open]') ? '' : ' (nicht im Blatt)');
-    }, knopf);
+    return tipp(knopf);
   };
-  P.ok('Plus im Planer (Notizen): Textfeld hat sofort den Fokus', (await sofort('#v-routinen [data-n="newnote"]', 'routinen')) === 'n-text');
+  /* Bis zum Ausbau von Planer und Finanzen (19.12.) an den Blättern für Notiz, Ausgabe und Einnahme geprüft; jetzt an „Selbst anlegen“ (leeres Gym), „Übung hinzufügen“ darin und am Ziel */
+  P.ok('Gym, „Selbst anlegen“: Der Name der Einheit hat sofort den Fokus', (await sofort('#v-training [data-k="plan"]', 'training')) === 'p-name');
+  P.ok('… „Übung hinzufügen“ darin: Die Suche hat sofort den Fokus', (await tipp('#p-add')) === 'uw-q');
+  await page.keyboard.press('Escape'); await kurz();
   P.ok('Gewicht eintragen: Feld hat sofort den Fokus', (await sofort('#v-gewicht [data-w="add"]', 'gewicht')) === 'w-val');
-  await page.keyboard.press('Escape'); await kurz(); await bereich(page, 'haushalt'); await kurz();
-  await kurz();
-  P.ok('Budget, Knopf „Ausgabe“: Betrag hat sofort den Fokus', (await sofort(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="add"]')) === 'm-amt');
   // Feld beim Tippen (v95): kein blauer Rahmen mehr, nur eine feine graue Kante; die Einfügemarke ist blau; das Feld ist stark gerundet
   const feld = await page.evaluate(() => { const c = getComputedStyle(document.activeElement); return { umriss: c.outlineStyle, kante: c.boxShadow, rund: parseFloat(c.borderRadius), marke: c.caretColor, blau: getComputedStyle(document.querySelector('#gear')).color }; });   // Blau wie das Plus oben (der Punkt im Titel trägt seit v102 die Farbe des Bereichs)
   P.ok('Feld beim Tippen: kein blauer Rahmen, feine graue Kante, blaue Einfügemarke, stark gerundet', feld.umriss === 'none' && feld.kante !== 'none' && !feld.kante.includes(feld.blau.slice(4, -1)) && feld.rund >= 20 && feld.marke === feld.blau, JSON.stringify(feld));
-  P.ok('Budget, Knopf „Einnahme“: Betrag hat sofort den Fokus', (await sofort(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-m="income"]')) === 'm-amt');
+  P.ok('Ziel ändern: Feld hat sofort den Fokus', (await sofort('#v-gewicht [data-w="goal"]')) === 'w-val');
   await page.keyboard.press('Escape'); await kurz(); await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');   // seit v86 öffnet das Training mit Gym
   P.ok('Lauf eintragen: Strecke hat sofort den Fokus', (await sofort('#v-training [data-t="add"]', 'training')) === 't-km');
   await page.fill('#t-min', '24'); await page.fill('#t-km', '4,2,7'); await page.click('#t-save');
@@ -84,7 +83,6 @@ lauf(async () => {
   P.ok('Negative Sekunden werden nicht als null übernommen', await page.isVisible('#t-err') && !Object.keys((await gespeichert(page)).T.runs).length);
   await page.fill('#t-sec', '30'); await page.click('#t-save'); await kurz();
   P.ok('Dezimalpunkt bei Strecken bleibt erlaubt', Object.values((await gespeichert(page)).T.runs).some(r => r.m === 4275 && r.s === 1470));
-  P.ok('Planer, Plus oben: Der Text der neuen Notiz hat sofort den Fokus', (await sofort('#v-routinen [data-n="newnote"]', 'routinen')) === 'n-text');
   await page.keyboard.press('Escape'); await kurz();
 
   await bereich(page, 'gewicht');
@@ -93,14 +91,6 @@ lauf(async () => {
     P.ok('Fehler statt falschem Gewicht bei ' + falsch, await page.isVisible('#w-err') && (await gw()).entries[tag()] == null);
     await page.keyboard.press('Escape'); await kurz();
   }
-  await bereich(page, 'routinen'); await page.click('#r-subs [data-v="uni"]'); await page.click('#n-main [data-n="newuni"]');
-  await page.click('#u-fach [data-f="kons"]'); await page.fill('#u-pts', '-3'); await page.click('#u-save');
-  P.ok('Negative Punkte werden nicht positiv gespeichert', await page.isVisible('#u-err') && !Object.keys((await gespeichert(page)).N.uni.e).length);
-  await page.keyboard.press('Escape'); await kurz();
-  await page.click('#n-main [data-n="newuni"]'); await page.click('#u-fach [data-f="kons"]');
-  await page.fill('#u-pts', '1234,56'); await page.fill('#u-note', 'Große Zahl'); await page.click('#u-save'); await kurz();
-  await page.click('#n-main [data-fold="uni-kons"]'); await page.click('#n-main [data-n="uni"]:has-text("Große Zahl")'); await page.click('#u-save'); await kurz();
-  P.ok('Auch vierstellige Punkte bleiben beim erneuten Speichern gleich', Object.values((await gespeichert(page)).N.uni.e).some(x => x.p === 123456));
 
   const d = tag(), satz = { a: [[1000, 5], [25, 6]] };
   const g = await oeffnen({ daten: { S: { routines: [] }, K: { ex: { a: { n: 'Test' } }, log: { [d]: satz } } } });

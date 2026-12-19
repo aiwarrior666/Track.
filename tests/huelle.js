@@ -76,7 +76,6 @@ async function schnelleingabe(p) {
 
   /* Aufträge aus der Schnelleingabe, einer nach dem anderen (der Zeitpunkt ist jeweils „jetzt“ nach der Uhr der Seite, also nach dem Stand von 10 Uhr).
      Ein mitgeschicktes Konto zählt seit v156 nicht mehr: Jede Buchung ist ohne Konto. */
-  await bereich(page, 'haushalt');
   /* schickt einen Auftrag und liefert die Buchung, die daraus entstanden ist (die jüngste seit 12 Uhr) */
   const auftrag = async c => { await ruf(page, 'eingang', [c]); await page.waitForTimeout(40); return Object.values((await gespeichert(page)).MY[JM].tx).filter(t => t && t.t >= um(15, 12)).sort((a, b) => a.t - b.t).pop() || {}; };
   const z = t => JSON.stringify(t);
@@ -130,7 +129,7 @@ async function schnelleingabe(p) {
   p.ok('Stand: Kategorien nach Benutzung, „Sonstiges“ zuletzt, Namen im Klartext', (stn.kats || []).map(k => k.id).join() === 'essen,frei,drog,aus,shop,mobil,gesund,uni,reise,gesch,sonst' && stn.kats[0].n === 'Lebensmittel' && stn.kats[10].n === 'Sonstiges', JSON.stringify(stn.kats));
   p.ok('Stand: einsortierte Händler klein geschrieben, jüngster zuerst, ohne „Kiosk“', (stn.haendler || []).join() === 'bäcker,rewe', JSON.stringify(stn.haendler));
   /* 11. Eigene Kategorie: Ihr Name geht als reiner Text hinaus (nicht für HTML umgeschrieben), und der Nachtrag mit ihrer Kennung greift. */
-  const eigen = zweiKonten(); eigen.MF.cats = { c1: { n: 'Katze & Hund' } }; eigen.MF.budgets = { c1: 5000 };   // mit Budget, sonst räumt die App eine unbenutzte Kategorie weg
+  const eigen = zweiKonten(); eigen.MF.cats = { c1: { n: 'Katze & Hund' } }; eigen.MF.budgets = { c1: 5000 };   // mit Budget: bis v309 räumte der Start eine unbenutzte Kategorie weg
   await lade(page, eigen);
   const ste = await letzter(page);
   p.ok('eigene Kategorie im Stand: „Katze & Hund“ im Klartext, vor „Sonstiges“', (ste.kats || []).some(k => k.id === 'c1' && k.n === 'Katze & Hund') && ste.kats[ste.kats.length - 1].id === 'sonst' && ste.kats[0].id === 'essen', JSON.stringify(ste.kats));
@@ -427,22 +426,24 @@ async function vonSelbst(p) {
   await ruf(page, 'gesichert', S(um(15, 11), um(15, 11))); zl = await zeile(page);
   p.ok('danach: wieder „Ordner in iCloud wählen“, die Zeile zum Abwählen ist weg, nichts mehr rot', zl.akt === 'Sicherung speichern | Sicherung einlesen | Ordner in iCloud wählen' && zl.fehler === '' && !zl.rot.sub, JSON.stringify(zl));
   p.ok('es ging bei alldem keine Sicherung hinaus', (await sich(page)).length === 0, String((await sich(page)).length));
-  /* In der Ansicht „Woche“ gibt es die Zeile nicht: Eine Meldung der iPhone-App ändert dort nichts und stört nicht; zurück auf „Heute“ steht der neue Stand da. */
-  await tipp(page, '#v-heute [data-h="mode"][data-v="week"]'); await ruf(page, 'gesichert', S(um(15, 11, 30), um(15, 11, 30), 'iCloud')); await ruf(page, 'gesichert', S(um(15, 11, 30), um(15, 11, 30), 'iCloud', 'Kein Platz.', true));
-  await tipp(page, '#v-heute [data-h="mode"][data-v="day"]'); zl = await zeile(page);
-  p.ok('Meldung in der Ansicht „Woche“: kein Fehler, auf „Heute“ steht danach der neue Stand', zl.sub === 'Sichern ging nicht · zuletzt heute, 11:30' && zl.akt.includes('| Ordner: iCloud |'), JSON.stringify(zl));
+  /* Ein anderer Bereich ist zu sehen (bis v309 stand hier die Ansicht „Woche“ von Heute; die gibt es seit dem Ausbau des Planers nicht mehr): Eine Meldung der iPhone-App stört dort nicht;
+     zurück auf „Heute“ steht der neue Stand da. */
+  await tipp(page, '.tab[data-view="gewicht"]'); const drueben = await page.evaluate(() => document.querySelector('#v-heute').hidden && !document.querySelector('#v-gewicht').hidden);
+  await ruf(page, 'gesichert', S(um(15, 11, 30), um(15, 11, 30), 'iCloud')); await ruf(page, 'gesichert', S(um(15, 11, 30), um(15, 11, 30), 'iCloud', 'Kein Platz.', true));
+  await tipp(page, '.tab[data-view="heute"]'); zl = await zeile(page);
+  p.ok('Meldung, während „Gesundheit“ zu sehen ist: kein Fehler, auf „Heute“ steht danach der neue Stand', drueben && zl.sub === 'Sichern ging nicht · zuletzt heute, 11:30' && zl.akt.includes('| Ordner: iCloud |'), drueben + ' · ' + JSON.stringify(zl));
 
   /* --- Blatt offen: Die Meldung zeichnet Heute nicht neu (der Nutzer tippt gerade). Die Erinnerung verschwindet, sobald das Blatt zugeht;
          dann steht auch die Zeile zum Abwählen des Ordners da. --- */
   await lade(page, D);
   await ruf(page, 'info', { app: '0.5', sicherung: S0 });
-  await ruf(page, 'neu', 'notiz'); await page.waitForTimeout(150); await marke(page);
+  await ruf(page, 'neu', 'gewicht'); await page.waitForTimeout(150); await marke(page);   // bis v309 das Blatt „Notiz“; seit dem Ausbau des Planers das Blatt „Gewicht eintragen“
   const T4 = await page.evaluate(() => Date.now());
   await ruf(page, 'gesichert', S(T4, T4, 'iCloud'));
-  const offen = await page.evaluate(() => ({ blatt: document.querySelector('#nsheet').open, oben: !!document.querySelector('#bk-due') }));
+  const offen = await page.evaluate(() => ({ blatt: document.querySelector('#wsheet').open, oben: !!document.querySelector('#bk-due') }));
   p.ok('Blatt offen: Heute wird nicht neu gezeichnet (die Erinnerung bleibt bis zum Schließen)', offen.blatt && offen.oben && await gleich(page), JSON.stringify(offen));
-  await page.keyboard.press('Enter'); await page.waitForTimeout(200); await einst(page); zl = await zeile(page);
-  p.ok('Blatt zu: die Erinnerung ist weg, die Einstellungen nennen den Ordner und den Stand', await page.evaluate(() => !document.querySelector('#nsheet').open) && zl.oben === '' && zl.akt === 'Sicherung speichern | Sicherung einlesen | Ordner: iCloud | Ordner nicht mehr benutzen' && zl.sub === 'Von selbst gesichert · heute, ' + hhmm(T4), JSON.stringify(zl));
+  await page.click('#ws-close'); await page.waitForTimeout(200); await einst(page); zl = await zeile(page);
+  p.ok('Blatt zu: die Erinnerung ist weg, die Einstellungen nennen den Ordner und den Stand', await page.evaluate(() => !document.querySelector('#wsheet').open) && zl.oben === '' && zl.akt === 'Sicherung speichern | Sicherung einlesen | Ordner: iCloud | Ordner nicht mehr benutzen' && zl.sub === 'Von selbst gesichert · heute, ' + hhmm(T4), JSON.stringify(zl));
 
   /* --- Halbes Zeichen: Die App kürzt Texte nach Einheiten und teilt dabei gelegentlich ein Emoji (hier: Auftrag aus der Schnelleingabe mit 59 Buchstaben und einem Emoji im Feld
          „Wofür?“, gekürzt auf 60 Einheiten). In der Sicherung steht kein halbes Zeichen: Mit ihm ist die Datei für andere Leser kein gültiges JSON, die iPhone-App lehnte sie ab.
@@ -535,7 +536,7 @@ async function vonSelbst(p) {
 /* Beispieldaten: zwei tägliche Routinen (eine heute erledigt), eine nur am morgigen Wochentag, alle vor 20 Tagen angelegt.
    Aufgaben aus der Zeit vor v74 (vor 3 Tagen angelegt): eine seit zwei Tagen fällig, eine in drei Tagen, eine ohne Datum, eine erledigte. Sie dürfen nirgends mehr auftauchen.
    Zwei Notizen, die ältere vor 25 Tagen angelegt: Sie ist der älteste Eintrag überhaupt. Ein Lauf von Hand vor zwei Tagen (5 km).
-   Eine eigene Kategorie „Haus & Garten“ (mit Budget, sonst räumt die App sie beim Start als unbenutzt weg). */
+   Eine eigene Kategorie „Haus & Garten“ (mit Budget: bis v309 räumte der Start sie sonst als unbenutzt weg). */
 const jahr = tag(0).slice(0, 4), LY = {}; LY[jahr] = {}; LY[jahr][tag(0)] = { r1: { s: 1800, d: 1 } };
 const daten = {
   S: { routines: [{ id: 'r1', name: 'Lesen', minutes: 30, days: Array(7).fill(true), created: tag(20) }, { id: 'r2', name: 'Dehnen', minutes: 10, days: Array(7).fill(true), created: tag(20) }, { id: 'r3', name: 'Putzen', minutes: 20, days: nur(wi(1)), created: tag(20) }], running: null },
@@ -573,11 +574,16 @@ lauf(async () => {
   /* Kein Konto angelegt: Die Schnelleingabe der iPhone-App bekommt eine leere Liste und keine Vorbelegung */
   p.ok('Stand ohne Konten: leere Liste, keine Vorbelegung', Array.isArray(st.konten) && st.konten.length === 0 && st.konto === '', JSON.stringify([st.konten, st.konto]));
 
-  /* Sicherung vor 2 Tagen gespeichert: fällig in 5 Tagen. Der neue Stand geht nach dem nächsten Speichern raus. */
-  await page.evaluate(() => { localStorage.setItem('takt.backup', String(Date.now() - 2 * 86400000)); window.TrackHuelle.neu('notiz'); });
+  /* Sicherung vor 2 Tagen gespeichert: fällig in 5 Tagen. Der neue Stand geht nach dem nächsten Speichern raus.
+     Die Schnelleingaben des Planers (Notiz, Ausgabe, Termin, Kalender, Notizen) gibt es seit dem Ausbau (19.12.) nicht mehr: Schickt die installierte iPhone-App sie noch, passiert nichts.
+     „gewicht“ öffnet weiter sein Blatt. Die Notiz kommt über den Eingang (so legen Widget und Kurzbefehl sie an). */
+  await page.evaluate(() => { localStorage.setItem('takt.backup', String(Date.now() - 2 * 86400000)); ['notiz', 'ausgabe', 'termin', 'kalender', 'notizen'].forEach(w => window.TrackHuelle.neu(w)); });
   await page.waitForTimeout(200);
-  p.ok('Kurzbefehl „notiz“ öffnet das Blatt', await page.evaluate(() => document.querySelector('#nsheet').open));
-  await page.keyboard.type('Aus dem Kurzbefehl'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+  p.ok('Kurzbefehle des ausgebauten Planers (notiz, ausgabe, termin, kalender, notizen): kein Blatt, Heute bleibt, kein Fehler', await page.evaluate(() => !document.querySelector('dialog[open]') && !document.querySelector('#v-heute').hidden) && !o.fehler.length, o.fehler.join(' | '));
+  await page.evaluate(() => window.TrackHuelle.neu('gewicht')); await page.waitForTimeout(200);
+  p.ok('Kurzbefehl „gewicht“ öffnet das Blatt', await page.evaluate(() => document.querySelector('#wsheet').open));
+  await page.click('#ws-close'); await page.waitForTimeout(100);
+  await page.evaluate(t => window.TrackHuelle.eingang([{ id: 'kb1', art: 'notiz', x: 'Aus dem Kurzbefehl', t }]), Date.now() - 1000);
   await page.waitForTimeout(700);
   st = await letzter(page);
   p.ok('nach dem Speichern: neuer Stand mit der Notiz (seit v133 unten, die älteste steht oben)', st.notizen[st.notizen.length - 1] === 'Aus dem Kurzbefehl', st.notizen.join('|'));
@@ -601,8 +607,10 @@ lauf(async () => {
 
   /* Löschen: Der Lauf aus Health kommt nicht wieder */
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');
-  if (!(await page.$('#v-training [data-fold="laeufe"]'))) await page.click('#v-training .mnav button:first-child');   // am Monatsersten liegen alle Läufe im Vormonat
   await page.click('#v-training [data-fold="laeufe"]');   // Läufe aufklappen
+  /* Am Monatsersten liegen alle Läufe im Vormonat. Die Klappzeile steht seit „Cardio neu“ auch über einem Monat ohne Lauf, deshalb zählt die Liste (bis dahin: die Klappzeile fehlte;
+     die Reihe brach am 1. schon am Stand v309 hier ab). */
+  if (!(await page.$('#v-training [data-t="lauf"]'))) { await page.click('#v-training .mnav button:first-child'); await page.waitForTimeout(150); }
   const zeile = page.locator('#v-training [data-t="lauf"]').first(); await zeile.click(); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]'); await page.waitForTimeout(150);
   const geloescht = await page.evaluate(() => document.querySelector('#t-date').value);
   await page.click('#t-del'); await page.waitForTimeout(150);
@@ -642,22 +650,28 @@ lauf(async () => {
   p.ok('Eingang: zweites Mal wird nichts doppelt angewendet', ids.length === 7 && Object.values(g.MY[jahr].tx).filter(Boolean).length === 2 && !!g.N.notes.n2 && Object.values(g.N.notes).filter(n => n && n.x === 'Vom Home-Bildschirm').length === 1);
 
   /* Tastatur in der iPhone-App: 844 hoch, die Tastatur verdeckt unten 336 → das Blatt endet bei 844 − 336 = 508 und ist höchstens 92 % von 844 − 336 = 440 hoch */
-  await page.evaluate(() => window.TrackHuelle.neu('notiz')); await page.waitForTimeout(200);
-  const unten = () => page.evaluate(() => { const r = document.querySelector('#nsheet').getBoundingClientRect(); return [Math.round(r.bottom), Math.round(r.height)]; });
+  await page.evaluate(() => window.TrackHuelle.neu('gewicht')); await page.waitForTimeout(200);   // bis v309 am Blatt „Notiz“ (337 px hoch), seit dem Ausbau am Blatt „Gewicht eintragen“ (314 px)
+  const unten = () => page.evaluate(() => { const r = document.querySelector('#wsheet').getBoundingClientRect(); return [Math.round(r.bottom), Math.round(r.height)]; });
   p.ok('ohne Tastatur: Blatt schwebt 8 px über dem unteren Rand (v94)', (await unten())[0] === 836, String(await unten()));
   await page.evaluate(() => { window.__vv.height = 844 - 336; window.__vv.dispatchEvent(new Event('resize')); }); await page.waitForTimeout(500);
   let u = await unten();
   p.ok('mit Tastatur: Blatt rückt 8 px über die Tastatur', u[0] === 500 && u[1] <= 441, String(u));
   await page.evaluate(() => { window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await page.waitForTimeout(500);
   p.ok('Tastatur weg: Blatt sitzt wieder unten', (await unten())[0] === 836, String(await unten()));
-  await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  await page.click('#ws-close'); await page.waitForTimeout(200);
   /* Beim nächsten Mal ist die Höhe bekannt (336): Das Blatt sitzt sofort oben, noch bevor die Tastatur sich meldet. Bleibt sie aus, fällt es nach gut einer Sekunde zurück. */
   p.ok('Blatt zu: nichts bleibt angehoben', await page.evaluate(() => document.documentElement.style.getPropertyValue('--kb') === '0px' && localStorage.getItem('takt.kb') === '336'));
-  await page.evaluate(() => window.TrackHuelle.neu('notiz')); await page.waitForTimeout(450);
+  await page.evaluate(() => window.TrackHuelle.neu('gewicht')); await page.waitForTimeout(450);
   p.ok('zweites Mal: Blatt sitzt sofort über der Tastatur', (await unten())[0] === 500, String(await unten()));
   await page.waitForTimeout(1200);
   p.ok('Tastatur kommt nicht: Blatt fällt zurück', (await unten())[0] === 836, String(await unten()));
-  await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  /* Ein Tipp in ein Feld schließt das Blatt nicht (v137, vermutete Ursache: Der Fokus hebt das Blatt über die Tastatur, und iOS schickt den Klick an die alte Stelle des Feldes, jetzt neben dem Blatt).
+     Bis v309 am Blatt „Arbeitszeit“ geprüft (tests/arbeit.js), seit dem Ausbau des Planers hier am Blatt „Gewicht eintragen“, das seit gut einer Sekunde offen ist:
+     Fokus ins Feld „Datum“, gleich danach ein echter Tipp neben das Blatt → bleibt offen. Nach einer Sekunde ist ein Tipp daneben wieder ein Tipp daneben → zu. */
+  await page.focus('#w-date'); await page.mouse.click(8, 8); await page.waitForTimeout(50);
+  p.ok('Fokus ins Feld, gleich danach Tipp daneben: Blatt bleibt offen', await page.evaluate(() => document.querySelector('#wsheet').open));
+  await page.waitForTimeout(900); await page.mouse.click(8, 8); await page.waitForTimeout(200);
+  p.ok('… eine Sekunde später schließt ein Tipp daneben wie gewohnt', !(await page.evaluate(() => document.querySelector('#wsheet').open)));
 
   /* Kategorie aus dem Kurzbefehl bei einer eigenen Kategorie mit „&“ im Namen: Der volle Name trifft sie, ebenso ein Anfang, der über das Zeichen reicht.
      „Haus & Hof“ ist kein Anfang von „Haus & Garten“ → Sonstiges. */

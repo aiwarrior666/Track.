@@ -1,4 +1,5 @@
 // Reiche Beispieldaten für den Darstellungs-Durchgang (erfundene Werte): tests/daten.js, dazu Nächte, VO2max, Läufe mit Details, Wochenplan, Arbeit, Uni, Termine.
+// Planer und Finanzen sind seit 19.12. aus der App ausgebaut: Ihre Daten (N, MF, MY) bleiben hier stehen, sie werden weiter gespeichert und gesichert, nur nicht mehr gezeigt.
 // VAR=lang: lange Namen und große Zahlen.
 const { beispiel } = require('../daten');
 const { tag } = require('../lib');

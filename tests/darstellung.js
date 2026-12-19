@@ -1,10 +1,10 @@
 // Darstellung (v287, Durchgang durch die ganze App): je behobenem Fehler seine Messung. Keine Rechnung, nur Lage und Aussehen:
 // Fuß der Blätter mit Löschen-Knopf, Auswahlmenü im Bild, Abstände in den Blättern Alter und Schlaf, Punkt im 30-Tage-Verlauf in der Karte,
-// Feld für den Schlüssel des Servers, Name einer neuen Kategorie, „Seite anpassen“, Fortschritt bei 320 px.
+// Feld für den Schlüssel des Servers, „Seite anpassen“, Fortschritt bei 320 px. (Der Name einer neuen Kategorie gehörte zu den Finanzen, ausgebaut 19.12.)
 const { tag, oeffnen, bereich, pruefer, lauf } = require('./lib');
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
-/* 60 Tage aus Health mit Nacht und Phasen, VO2max je Woche, acht Läufe mit Details (dann steht in Cardio das Auswahlmenü), ein Plan mit zwei Einheiten (dann steht im Gym der Startknopf mit „Zuletzt …“ darunter), eine Ausgabe */
+/* 60 Tage aus Health mit Nacht und Phasen, VO2max je Woche, acht Läufe mit Details (dann steht in Cardio das Auswahlmenü), ein Plan mit zwei Einheiten (dann steht im Gym der Startknopf mit „Zuletzt …“ darunter) */
 function daten() {
   const kp = {}, vo = {}, runs = {}, log = {}, meta = {};
   for (let i = 0; i < 60; i++) { const k = tag(i), m = new Date(k + 'T00:00:00').getTime();
@@ -13,8 +13,7 @@ function daten() {
     if (i % 7 === 2) { runs['r' + i] = { d: k, m: 5000 + i * 10, s: 1650 + i, hr: 150, a: 'z2', h: 'H-' + i, dv: 2, dr: 3, sl: 1.1, bk: 240, vo: 8.4, pw: 260, st: 4800 }; }
     if (i % 4 === 1) { log[k] = { e1: [[70, 8], [70, 7]] }; meta[k] = { dur: 3000, plan: 'p1' }; } }
   return { S: { routines: [], running: null }, LY: {}, W: { entries: {} }, T: { runs, kp, vo, rp: 54 }, E: { geb: '2001-03-15', sex: 'm' },
-    K: { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 2 }] }, p2: { n: 'Unterkörper', items: [{ id: 'e1', sets: 2 }] } }, log, meta, live: null },
-    MF: { fixed: { f1: { name: 'Gehalt', amount: 180000, kind: 'in', every: 1, from: tag(0).slice(0, 7), to: null } }, budgets: {} }, MY: { [tag(0).slice(0, 4)]: { tx: { t1: { d: tag(0), a: 1200, k: 'out', c: 'essen', n: 'Rewe' } } } } };
+    K: { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 2 }] }, p2: { n: 'Unterkörper', items: [{ id: 'e1', sets: 2 }] } }, log, meta, live: null } };
 }
 const kurz = page => page.waitForTimeout(200);
 const zu = page => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
@@ -101,13 +100,6 @@ lauf(async () => {
     p.ok('Gym: „Zuletzt …“ mit Abstand nach oben und unten, kein Startknopf' + B, !!kz && kz[0] && kz[1] >= 9 && kz[2] >= 9, JSON.stringify(kz));
     if (sub && sub !== 'kraft') { await page.click('#v-training .subtabs [data-v="' + sub + '"]'); await kurz(page); }
     await bereich(page, 'gewicht'); await kurz(page);
-
-    /* 7. Finanzen → Ausgabe → neue Kategorie: das Feld in der Textschrift, der Platzhalter passt hinein */
-    await bereich(page, 'haushalt'); await kurz(page);
-    await page.click('#v-haushalt [data-m="add"]'); await kurz(page); await page.click('#m-cat [data-c="__more"]'); await kurz(page); await page.click('#m-cat [data-c="__new"]'); await kurz(page);
-    const kat = await page.evaluate(() => { const i = document.querySelector('#m-catnew'), c = getComputedStyle(i); return { mono: /mono/i.test(c.fontFamily), fs: c.fontSize, passt: i.scrollWidth <= i.clientWidth + 1 || innerWidth < 360 }; });
-    p.ok('Neue Kategorie: Textschrift, 16 px, Platzhalter nicht abgeschnitten' + B, !kat.mono && kat.fs === '16px' && kat.passt, JSON.stringify(kat));
-    await zu(page);
 
     /* 8. Einstellungen → Heute → Server: das Feld für den Schlüssel sieht aus wie jedes Feld (16 px, rund, ohne Rahmen des Browsers) */
     await bereich(page, 'heute'); await page.click('#gear'); await kurz(page); await page.click('#es-body [data-h="seite"][data-v="heute"]'); await kurz(page);

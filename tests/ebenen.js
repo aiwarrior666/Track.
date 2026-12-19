@@ -1,4 +1,4 @@
-// Ebenen und Fortschritt (v271, sein Wort 12.12.): Gym „Kraft“ (v272) mit Ebene und Gesamt im Rückblick, Training → Fortschritt, Heute „Nächstes“ statt Erholung.
+// Ebenen und Fortschritt (v271, sein Wort 12.12.): Gym „Kraft“ (v272) mit Ebene und Gesamt im Rückblick, Training → Fortschritt. Heute „Nächstes“ ist mit dem Planer ausgebaut (19.12.).
 const fs = require('fs'), os = require('os'), path = require('path');
 const { APP, oeffnen, text, bereich, pruefer, lauf } = require('./lib');
 /* Kopie der App mit window.__ev (eval im Script) wie in tests/audit2.js, für den Rückblick nach einer Einheit */
@@ -88,30 +88,14 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* 3. Heute: statt Erholung die nächste offene Aufgabe der Woche (heute zuerst, dann Liegengebliebenes); Tipp öffnet Planer → Woche */
+  /* 3. Heute: Die Zeile „Nächstes“ (nächste offene Aufgabe der Woche, Tipp öffnete Planer → Woche) gehörte zum Planer und ist mit ihm ausgebaut (19.12.).
+        Auch mit offenen Aufgaben im gespeicherten Wochenplan steht sie nicht mehr da, und die Seite zeichnet ohne Fehler. */
   {
     const d = leer(); d.N = { wp: { '2026-12-07': { a: { a1: { x: 'Kapitel 4', b: 'uni', t: '2026-12-12', o: 1 }, a2: { x: 'Mails', b: '', t: '2026-12-09', o: 1 }, a3: { x: 'Erledigt', b: 'prom', t: '2026-12-12', o: 0, e: '2026-12-12' } } } } };
     const { browser, page, fehler } = await oeffnen({ uhr: UHR, daten: d });
     await bereich(page, 'heute');
-    P.ok('Heute: nächste Aufgabe „Uni: Kapitel 4 heute“, nichts Erledigtes, keine Erholung', (await text(page, '#v-heute .hn')) === 'Uni: Kapitel 4 heute' && !(await page.$('#v-heute .er')), await text(page, '#v-heute .hn'));
-    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.N.wp['2026-12-07'].a.a1.e = '2026-12-12'; localStorage.setItem('takt.v1', JSON.stringify(o)); });
-    await page.reload(); await page.waitForTimeout(300); await bereich(page, 'heute');
-    P.ok('… erledigt: dann das Liegengebliebene „Mails seit Mi“', (await text(page, '#v-heute .hn')) === 'Mails seit Mi', await text(page, '#v-heute .hn'));
-    await page.click('#v-heute [data-h="zuwoche"]'); await page.waitForTimeout(200);
-    P.ok('Tipp öffnet Planer → Woche', await page.evaluate(() => !document.querySelector('#v-routinen').hidden && (document.querySelector('#v-routinen .subtabs [aria-pressed="true"]') || {}).dataset.v === 'woche'));
-    await page.click('#n-main [data-m="prev"]');
-    await bereich(page, 'heute'); await page.click('#v-heute [data-h="zuwoche"]');
-    P.enthaelt('Nächste Aufgabe führt auch nach dem Zurückblättern in die richtige Woche', await text(page, '#n-main'), ['Diese Woche', 'Mails']);
-    P.ok('Die angetippte Aufgabe hat den Fokus im Wochenplan', await page.evaluate(() => document.activeElement.matches('#n-main [data-wp="auf"][data-id="a2"]')));
-    P.ok('Die nächste Aufgabe ist oberhalb der Leiste sichtbar', await page.evaluate(() => document.activeElement.getBoundingClientRect().bottom <= document.querySelector('.tabs').getBoundingClientRect().top));
+    P.ok('Heute: keine Zeile „Nächstes“ mehr, auch mit offenen Aufgaben im gespeicherten Wochenplan', !(await page.$('#v-heute .hn')) && !(await page.$('#v-heute [data-h="zuwoche"]')) && !(await text(page, '#v-heute')).includes('Kapitel 4'), await text(page, '#v-heute'));
     P.ok('keine Fehler', fehler.length === 0, fehler.join(' | '));
-    await browser.close();
-  }
-  /* ohne Aufgaben und ohne Kalender: nichts */
-  {
-    const { browser, page } = await oeffnen({ uhr: UHR, daten: leer() });
-    await bereich(page, 'heute');
-    P.ok('ohne Aufgaben und Termine: keine Zeile', !(await page.$('#v-heute .hn')));
     await browser.close();
   }
   await P.ende(null, []);

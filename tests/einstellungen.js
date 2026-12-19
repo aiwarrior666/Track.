@@ -1,5 +1,7 @@
 // Einstellungen wie iOS (v149): erste Seite mit Zeilen je Thema, Unterseiten mit „‹ Einstellungen“, und die neuen Wahlmöglichkeiten:
-// Akzentfarbe, Haptik, Name des Plans, Kennzahlen im Gym, Reihenfolge der Leiste, neue Notizen oben, Länge der Schicht, Stundenlohn, Ziel der Uni.
+// Akzentfarbe, Haptik, Name des Plans, Kennzahlen im Gym, Reihenfolge der Leiste.
+// Planer und Finanzen sind ausgebaut (19.12.): keine Seiten Kalender, Planer, Finanzen, kein „Beträge verbergen“, im Widget nur Gym, Gewicht, Laufen. Die Notizen, Arbeit und Uni
+// in den Beispieldaten bleiben als gespeicherte Daten dabei.
 // Die Uhr steht auf Donnerstag, 26.11.2026, 18:00: So hängt nichts vom Tag ab, an dem die Reihe läuft.
 const { oeffnen, text, bereich, gespeichert, pruefer, lauf, einstSeite, einstZeilen, zahlWahl } = require('./lib');
 
@@ -25,6 +27,8 @@ lauf(async () => {
   P.ok('Unterseite „Darstellung“: Titel, „‹ Einstellungen“ sichtbar, die Sicherung ist weg', (await text(p, '#es-title')) === 'Darstellung' && await p.evaluate(() => !document.querySelector('#es-zur').hidden && !document.querySelector('#es-body .act[data-h="export"]')));
   await p.click('#es-zur'); await p.waitForTimeout(40);
   P.ok('„‹ Einstellungen“ führt zurück', (await text(p, '#es-title')) === 'Einstellungen' && await p.evaluate(() => document.querySelector('#es-zur').hidden));
+  await einstSeite(p, 'darst');
+  P.ok('Darstellung ohne „Beträge verbergen“ (mit den Finanzen ausgebaut)', !(await p.$('#es-body [data-h="diskret"]')) && !(await text(p, '#es-body')).includes('Beträge'), await text(p, '#es-body'));
 
   /* 2. Akzentfarbe: Indigo färbt Knöpfe (--accent), bleibt nach dem Neuladen, Blau nimmt sie zurück */
   const farbe = () => p.evaluate(() => [document.documentElement.dataset.akz || '', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()].join(' '));
@@ -85,34 +89,18 @@ lauf(async () => {
   await einstSeite(p, 'gym'); await p.fill('#es-pn', 'Oberkörper');
   P.ok('Name des Plans aus den Einstellungen: steht über den Einheiten', (await text(p, '#v-training h2.sec')).startsWith('Oberkörper') && (await gespeichert(p)).K.pn === 'Oberkörper');
 
-  /* 6. Reihenfolge der Leiste: Heute am Griff um zwei Plätze nach unten ziehen → Planer, Gesundheit, Heute, Finanzen, Training */
+  /* 6. Reihenfolge der Leiste (drei Bereiche): Heute am Griff um zwei Plätze nach unten ziehen → Gesundheit, Training, Heute */
   await einstSeite(p, 'ber');
   const g = await p.evaluate(() => { const r = [...document.querySelectorAll('#es-reihe .prow')].map(x => x.getBoundingClientRect()), q = document.querySelector('#es-reihe .prow .griff').getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });
   await p.mouse.move(g.x, g.y); await p.mouse.down(); await p.mouse.move(g.x, g.y + g.d * 2.2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(80);
   const tabs = () => p.evaluate(() => [...document.querySelectorAll('.tabs-in .tab')].map(b => b.textContent.trim()).join(' '));
-  P.ok('Leiste in neuer Folge, gespeichert (E.reihe)', (await tabs()) === 'Planer Gesundheit Heute Finanzen Training' && (await gespeichert(p)).E.reihe.join() === 'routinen,gewicht,heute,haushalt,training', await tabs());
-  P.ok('… auch in der Liste der Einstellungen', (await text(p, '#es-reihe')).replace(/\s+/g, ' ').trim() === 'Planer Gesundheit Heute Finanzen Training');
+  P.ok('Leiste in neuer Folge, gespeichert (E.reihe)', (await tabs()) === 'Gesundheit Training Heute' && (await gespeichert(p)).E.reihe.join() === 'gewicht,training,heute', await tabs());
+  P.ok('… auch in der Liste der Einstellungen', (await text(p, '#es-reihe')).replace(/\s+/g, ' ').trim() === 'Gesundheit Training Heute');
   P.ok('… und die Linse sitzt auf dem offenen Bereich (Heute, jetzt Platz 2)', await p.evaluate(() => document.body.dataset.v === 'heute' && document.querySelector('.tabs-in').style.getPropertyValue('--i') === '2'));
 
-  /* 7. Planer: neue Notizen oben, Schicht 3 Stunden (Beginn 15:00 bei jetzt 18:00), Stundenlohn 27,50 €, Ziel der Uni 20 */
-  await einstSeite(p, 'planer'); await p.click('#es-body [data-h="nNeu"]');
-  await zahlWahl(p, '#es-body [data-h="schicht"]', '3');
-  await zahlWahl(p, '#es-body [data-h="lohn"]', '27,5');
-  await zahlWahl(p, '#es-body [data-h="uniSoll"]', '20');
-  P.ok('Planer-Seite zeigt 3 Std, 27,50 € und 20', /3 Std.*27,50 €.*20/.test((await text(p, '#es-body')).replace(/\s+/g, ' ')), await text(p, '#es-body'));
-  const e = (await gespeichert(p));
-  P.ok('gespeichert: E.nNeu 1, E.schicht 180, E.uniSoll 20, N.work.rate 2750', e.E.nNeu === 1 && e.E.schicht === 180 && e.E.uniSoll === 20 && e.N.work.rate === 2750, JSON.stringify([e.E, e.N.work.rate]));
-  await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-  await bereich(p, 'routinen');
-  const notizen = () => p.evaluate(() => [...document.querySelectorAll('#n-main [data-n="note"] .ntxt')].map(x => x.textContent.trim()).join(','));
-  P.ok('Notizen: die neueste oben', (await notizen()) === 'Dritte,Zweite,Erste', await notizen());
-  await p.click('#r-subs [data-r="sub"][data-v="work"]'); await p.waitForTimeout(100); await p.click('#v-routinen [data-n="newwork"]'); await p.waitForTimeout(100);
-  P.ok('Arbeitszeit eintragen: Beginn 15:00, Ende 18:00 (Schicht 3 Stunden)', (await p.inputValue('#b-von')) === '15:00' && (await p.inputValue('#b-bis')) === '18:00', (await p.inputValue('#b-von')) + '–' + (await p.inputValue('#b-bis')));
-  await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-  await p.click('#r-subs [data-r="sub"][data-v="uni"]'); await p.waitForTimeout(100);
-  P.enthaelt('Uni: „1 von 20 Terminen“', await text(p, '#n-main .hero'), ['1 von 20 Terminen']);
+  /* 7. (Einstellungen → Planer: mit dem Planer ausgebaut) */
 
-  /* 9. v150: Licht hinter der Seite aus (--amb-k 0 %), Reihenfolge der Übersicht auf Heute (Uni ganz nach oben gezogen) */
+  /* 9. v150: Licht hinter der Seite aus (--amb-k 0 %), Reihenfolge der Übersicht auf Heute (Training ganz nach oben gezogen) */
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   const licht = () => p.evaluate(() => getComputedStyle(document.body).getPropertyValue('--amb-k').trim());
   const an = await licht();
@@ -123,7 +111,7 @@ lauf(async () => {
   await einstSeite(p, 'heute');
   const ovr = () => p.evaluate(() => [...document.querySelectorAll('#es-ovr .prow')].map(x => x.textContent.trim()).join(' '));
   P.ok('Heute: Reihenfolge der Übersicht wie gewohnt (nur Bereiche, die an sind)', (await ovr()) === 'Erholung Belastung Schlaf Gewicht Training', await ovr());   // seit 19.12. mit Belastung   // seit 18.12. die Kacheln Erholung, Schlaf, Gewicht, Training
-  await p.evaluate(() => document.querySelector('#es-ovr').scrollIntoView({ block: 'center' }));   // seit v236 stehen die Pflichten darüber, die Liste liegt weiter unten im Blatt
+  await p.evaluate(() => document.querySelector('#es-ovr').scrollIntoView({ block: 'center' }));   // die Liste liegt weiter unten im Blatt
   const z = await p.evaluate(() => { const r = [...document.querySelectorAll('#es-ovr .prow')].map(x => x.getBoundingClientRect()), q = document.querySelectorAll('#es-ovr .griff')[4].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });   // seit 19.12. mit Belastung: Training ist die fünfte
   await p.mouse.move(z.x, z.y); await p.mouse.down(); await p.mouse.move(z.x, z.y - z.d * 4.3, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(80);
   P.ok('Training nach oben gezogen: gespeichert (E.ovReihe) und so in der Liste', (await ovr()) === 'Training Erholung Belastung Schlaf Gewicht' && (await gespeichert(p)).E.ovReihe[0] === 'training', await ovr());
@@ -134,7 +122,7 @@ lauf(async () => {
   await einstSeite(p, 'gym'); await p.click('#es-body [data-h="wdh"]'); await p.waitForTimeout(80);
   await p.click('#z-list [data-v="1015"], #z-list button:has-text("10–15")'); await p.waitForTimeout(80);
   P.ok('Standardbereich 10–15: gespeichert (E.wdh 1015) und auf der Seite', (await gespeichert(p)).E.wdh === 1015 && (await text(p, '#es-body')).includes('10–15'), await text(p, '#es-body [data-h="wdh"]'));
-  /* 11. v152: Beträge verbergen (Arbeit: Stundenlohn 27,50 € steht als Punkte da), Schnitt im Gewicht über 14 Tage */
+  /* 11. v152: Schnitt im Gewicht über 14 Tage (Beträge verbergen: mit den Finanzen ausgebaut) */
   /* v154: Sätze je neuer Übung (fehlt = 3). Mit 4: Eine Übung, die im Plan dazukommt, hat 4 Sätze. */
   await einstSeite(p, 'gym'); await p.click('#es-body [data-h="saetze"]'); await p.click('#z-list [data-zv="4"]'); await p.waitForTimeout(60);
   P.ok('Sätze je neuer Übung 4: gespeichert (E.saetze 4) und auf der Seite', (await gespeichert(p)).E.saetze === 4 && (await text(p, '#es-body [data-h="saetze"]')).includes('4'), await text(p, '#es-body [data-h="saetze"]'));
@@ -146,11 +134,6 @@ lauf(async () => {
   const arme = Object.values((await gespeichert(p)).K.plans).find(x => x && x.n === 'Arme');
   P.ok('Neue Einheit im Plan: Rudern beginnt mit 4 Sätzen', !!arme && arme.items.length === 1 && arme.items[0].sets === 4, JSON.stringify(arme));
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-  await einstSeite(p, 'darst'); await p.click('#es-body [data-h="diskret"]');
-  await einstSeite(p, 'planer');
-  P.ok('Beträge verbergen: Stundenlohn als „••• €“, gespeichert (E.diskret 1)', (await text(p, '#es-body [data-h="lohn"]')).includes('••• €') && (await gespeichert(p)).E.diskret === 1, await text(p, '#es-body [data-h="lohn"]'));
-  await einstSeite(p, 'darst'); await p.click('#es-body [data-h="diskret"]'); await einstSeite(p, 'planer');
-  P.ok('… wieder an: 27,50 €', (await text(p, '#es-body [data-h="lohn"]')).includes('27,50 €'));
   await o.browser.close();
   /* Schnitt: Wiegen am 12., 19. und 26.11. (80, 82, 84 kg). Über 7 Tage zählt am 26. nur der 26. → 84,0; über 14 Tage der 19. und 26. → 83,0 */
   const o3 = await oeffnen({ uhr: JETZT, daten: { S: { routines: [], running: null }, LY: {}, W: { entries: { '2026-11-12': 80, '2026-11-19': 82, '2026-11-26': 84 } } } }), r = o3.page;
@@ -164,7 +147,7 @@ lauf(async () => {
   /* 8. Beim Start gilt die gespeicherte Akzentfarbe (Pink), die Leiste steht in der gespeicherten Folge und die App öffnet mit dem ersten Bereich darin, wenn Heute aus ist */
   const o2 = await oeffnen({ uhr: JETZT, daten: { S: { routines: [], running: null }, LY: {}, K, N, E: { akz: 'pink', reihe: ['training', 'gewicht'], weg: { heute: 1 } } } }), q = o2.page;
   const start = await q.evaluate(() => [document.documentElement.dataset.akz, [...document.querySelectorAll('.tabs-in .tab:not([hidden])')].map(b => b.textContent.trim()).join(' '), document.body.dataset.v].join(' | '));
-  P.ok('Start mit Pink, Leiste Training, Gesundheit, Planer, Finanzen; ohne Heute öffnet Training (der erste)', start === 'pink | Training Gesundheit Planer Finanzen | training', start);
+  P.ok('Start mit Pink, Leiste Training, Gesundheit; ohne Heute öffnet Training (der erste)', start === 'pink | Training Gesundheit | training', start);
   /* 12. v152: Statistik im Jahr wählbar (sein Wort: „Möglichkeit geben auf Wechseln der Statistik, z. B. Verbesserung Kurve … gleiches bei Cardio“).
      Gym: alle drei Einheiten im November → Rekorde 3 (siehe 4.); Verbesserung braucht zwei Monate für eine Kurve. Cardio: je ein Lauf im Oktober und November → Pace als Kurve. */
   const o4 = await oeffnen({ uhr: JETZT, daten: { S: { routines: [], running: null }, LY: {}, K, N, T: { runs: { r1: { d: '2026-10-05', m: 5000, s: 1500, hr: 150 }, r2: { d: '2026-11-10', m: 6000, s: 1740, hr: 148 } } } } }), q4 = o4.page;
@@ -184,7 +167,7 @@ lauf(async () => {
   await q4.click('#v-training .card .pull-k'); await q4.click('#v-training .card .pull-m [data-v="pace"]');   // seit 18.12. steht oben das Menü der Art await q4.waitForTimeout(60);
   P.ok('Pace als Kurve über Oktober und November, gemerkt (E.cStat)', (await grafik()) === 'Pace je Monat | zu | Pace je Monat' && (await gespeichert(q4)).E.cStat === 'pace' && !!(await q4.$('#v-training .card.chart .g-trend')), await grafik());
   /* 13. v153: Ziele je Monat, nur da, wenn eingestellt. Cardio: im November ein Lauf mit 6 km, Ziel 20 km → Linie 30 % (6 / 20), „noch 14 km“ (20 − 6);
-     im Oktober 5 km → 25 % (5 / 20, Monat vorbei, also der Anteil). Ziel 5 km → „erreicht“. Arbeit: eine Schicht 10:00–14:00 ohne Pause zu 25 € = 4 × 25 = 100 €; Ziel 600 € → „noch 500 €“ (16,7 %). */
+     im Oktober 5 km → 25 % (5 / 20, Monat vorbei, also der Anteil). Ziel 5 km → „erreicht“. (Das Ziel beim Verdienst ist mit dem Planer ausgebaut.) */
   const ziel = sel => q4.evaluate(s => { const l = document.querySelector(s + ' .soll'), t = document.querySelector(s + ' .soll-t'); return l ? [l.firstChild.style.width].concat([...t.children].map(x => x.textContent)).join(' | ') : 'keine'; }, sel);
   await q4.click('#v-training [data-t="mode"][data-v="month"]'); await q4.waitForTimeout(60);
   P.ok('Cardio ohne Ziel: keine Linie', (await ziel('#v-training')) === 'keine', await ziel('#v-training'));
@@ -208,34 +191,34 @@ lauf(async () => {
   await q4.click('#v-training [data-t="metric"][data-v="pace"] >> visible=true'); await q4.waitForTimeout(60);
   await q4.reload(); await q4.waitForTimeout(150); await bereich(q4, 'training'); await q4.click('#v-training .subtabs [data-v="cardio"]'); await q4.waitForTimeout(60);
   P.ok('Pace gewählt: nach dem Neuladen noch Pace (E.cMet)', (await met()) === 'Effizienz,Pace*' && (await gespeichert(q4)).E.cMet === 'pace', await met());
-  await q4.evaluate(() => { const st = JSON.parse(localStorage.getItem('takt.v1')); st.N.work.e = { w1: { d: '2026-11-20', a: 600, b: 840, p: 0, r: 2500 } }; localStorage.setItem('takt.v1', JSON.stringify(st)); });
-  await q4.reload(); await q4.waitForTimeout(150);
-  await einstSeite(q4, 'planer'); await zahlWahl(q4, '#es-body [data-h="wZiel"]', '600');
-  P.ok('Ziel beim Verdienst 600 €: gespeichert in Cent (E.wZiel 60000)', (await gespeichert(q4)).E.wZiel === 60000 && (await text(q4, '#es-body [data-h="wZiel"]')).includes('600 €'), await text(q4, '#es-body [data-h="wZiel"]'));
-  await q4.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(q4, 'training'); await q4.waitForTimeout(40);
-  await bereich(q4, 'routinen'); await q4.click('#r-subs [data-r="sub"][data-v="work"]'); await q4.waitForTimeout(60);
-  P.ok('Arbeit: Linie 16,7 %, „Ziel 600 € | noch 500 €“', (await ziel('#v-routinen')) === '16.7% | Ziel 600 € | noch 500 €', await ziel('#v-routinen'));
   await o4.browser.close();
-  /* 14. v155: Zeilen im Widget „Überblick“ (nur in der iPhone-App). Daten: Plan (Gym), Gewicht, eine Schicht am 20.11. 10:00–14:00 zu 25 € (4 Std × 25 € = 100 €),
-     ein Uni-Termin mit 1,5 Punkten; keine Läufe, keine Finanzen. Ohne Wahl: Gym, Gewicht, Laufen, Finanzen → im Stand nur Gym und Gewicht. Höchstens vier an, mindestens eine. */
+  /* 14. v155: Zeilen im Widget „Überblick“ (nur in der iPhone-App). Daten: Plan (Gym), Gewicht; keine Läufe. Die Schicht und der Uni-Termin sind nur noch gespeicherte Daten:
+     Finanzen, Arbeit und Uni stehen seit dem Ausbau (19.12.) nicht mehr zur Wahl. Ohne Wahl: Gym, Gewicht, Laufen → im Stand nur Gym und Gewicht. Mindestens eine bleibt an. */
   const o5 = await oeffnen({ uhr: JETZT, skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, K, W: { entries: { '2026-11-26': 84 } },
     N: Object.assign({}, N, { work: { rate: 2500, e: { w1: { d: '2026-11-20', a: 600, b: 840, p: 0, r: 2500 } } } }) } }), q5 = o5.page;
   await q5.evaluate(() => window.TrackHuelle.info({ app: '1.7' }));
-  const wstand = async () => { await q5.waitForTimeout(400); return q5.evaluate(() => { const s = window.__post.filter(m => m.art === 'stand').pop(); return s ? s.zahlen.map(z => z.t + (z.t === 'Arbeit' || z.t === 'Uni' ? ' ' + z.w + ' / ' + z.s : '')).join(', ') : 'kein Stand'; }); };
-  P.ok('Widget ohne Wahl: Gym, Gewicht (Laufen und Finanzen ohne Daten)', (await wstand()) === 'Gym, Gewicht', await wstand());
+  const wstand = async () => { await q5.waitForTimeout(400); return q5.evaluate(() => { const s = window.__post.filter(m => m.art === 'stand').pop(); return s ? s.zahlen.map(z => z.t).join(', ') : 'kein Stand'; }); };
+  P.ok('Widget ohne Wahl: Gym, Gewicht (Laufen ohne Daten; Arbeit und Uni trotz Daten nicht mehr)', (await wstand()) === 'Gym, Gewicht', await wstand());
   await einstSeite(q5, 'widget');
   const wsch = () => q5.evaluate(() => [...document.querySelectorAll('#es-body [data-h="wid"]')].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '+' : '-') + (b.disabled ? '!' : '')).join(' '));
-  P.ok('Seite Widget: vier an, Arbeit und Uni gesperrt', (await wsch()) === 'Gym+ Gewicht+ Laufen+ Finanzen+ Arbeit-! Uni-!', await wsch());
-  for (const k of ['laufen', 'geld', 'arbeit', 'uni']) await q5.click('#es-body [data-h="wid"][data-v="' + k + '"]');
-  P.ok('Laufen und Finanzen aus, Arbeit und Uni an: gespeichert (E.wid)', (await gespeichert(q5)).E.wid.join() === 'gym,gewicht,arbeit,uni', JSON.stringify((await gespeichert(q5)).E.wid));
-  P.ok('Stand: Gym, Gewicht, Arbeit 100 € / 4 Std im November, Uni 1,5 Punkte / 1 von 18 Terminen', (await wstand()) === 'Gym, Gewicht, Arbeit 100 € / 4 Std im November, Uni 1,5 Punkte / 1 von 18 Terminen', await wstand());
+  P.ok('Seite Widget: drei Zeilen (Gym, Gewicht, Laufen), alle an, keine gesperrt', (await wsch()) === 'Gym+ Gewicht+ Laufen+', await wsch());
+  await q5.click('#es-body [data-h="wid"][data-v="gewicht"]');
+  P.ok('Gewicht aus: gespeichert (E.wid)', (await gespeichert(q5)).E.wid.join() === 'gym,laufen', JSON.stringify((await gespeichert(q5)).E.wid));
+  P.ok('Stand: nur noch Gym', (await wstand()) === 'Gym', await wstand());
+  await q5.click('#es-body [data-h="wid"][data-v="gewicht"]');
+  P.ok('Gewicht wieder an: hinten angehängt (E.wid), im Stand hinter Gym', (await gespeichert(q5)).E.wid.join() === 'gym,laufen,gewicht' && (await wstand()) === 'Gym, Gewicht', JSON.stringify((await gespeichert(q5)).E.wid) + ' | ' + await wstand());
   const wor = () => q5.evaluate(() => [...document.querySelectorAll('#es-wor .prow')].map(x => x.textContent.trim()).join(' '));
   await q5.evaluate(() => document.querySelector('#es-wor').scrollIntoView({ block: 'center' }));   // seit den Abständen auf der Leiter (17.12.) liegt die letzte Zeile sonst knapp unter dem Rand
-  const wz = await q5.evaluate(() => { const r = [...document.querySelectorAll('#es-wor .prow')].map(x => x.getBoundingClientRect()), q = document.querySelectorAll('#es-wor .griff')[3].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });
-  await q5.mouse.move(wz.x, wz.y); await q5.mouse.down(); await q5.mouse.move(wz.x, wz.y - wz.d * 3.3, { steps: 10 }); await q5.mouse.up(); await q5.waitForTimeout(80);
-  P.ok('Uni nach oben gezogen: Reihenfolge und Stand', (await wor()) === 'Uni Gym Gewicht Arbeit' && (await wstand()).startsWith('Uni 1,5 Punkte'), (await wor()) + ' | ' + await wstand());
-  for (const k of ['gym', 'gewicht', 'arbeit']) await q5.click('#es-body [data-h="wid"][data-v="' + k + '"]');
-  P.ok('Die letzte Zeile bleibt gesperrt an', (await wsch()).includes('Uni+!'), await wsch());
+  const wz = await q5.evaluate(() => { const r = [...document.querySelectorAll('#es-wor .prow')].map(x => x.getBoundingClientRect()), q = document.querySelectorAll('#es-wor .griff')[2].getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, d: r[1].top - r[0].top }; });
+  await q5.mouse.move(wz.x, wz.y); await q5.mouse.down(); await q5.mouse.move(wz.x, wz.y - wz.d * 2.3, { steps: 10 }); await q5.mouse.up(); await q5.waitForTimeout(80);
+  P.ok('Gewicht nach oben gezogen: Reihenfolge und Stand', (await wor()) === 'Gewicht Gym Laufen' && (await wstand()) === 'Gewicht, Gym', (await wor()) + ' | ' + await wstand());
+  for (const k of ['gym', 'laufen']) await q5.click('#es-body [data-h="wid"][data-v="' + k + '"]');
+  P.ok('Die letzte Zeile bleibt gesperrt an', (await wsch()).includes('Gewicht+!'), await wsch());
+  /* Eine Wahl von vor dem Ausbau (Uni, Gewicht, Arbeit, Gym): Arbeit und Uni fallen heraus, die übrigen bleiben in seiner Reihenfolge */
+  await q5.evaluate(() => { const st = JSON.parse(localStorage.getItem('takt.v1')); st.E.wid = ['uni', 'gewicht', 'arbeit', 'gym']; localStorage.setItem('takt.v1', JSON.stringify(st)); });
+  await q5.reload(); await q5.waitForTimeout(300); await q5.evaluate(() => window.TrackHuelle.info({ app: '1.7' }));
+  { const st = await wstand(); await einstSeite(q5, 'widget');
+    P.ok('Alte Wahl mit Arbeit und Uni: es bleiben Gewicht und Gym in seiner Reihenfolge (Stand und Seite)', st === 'Gewicht, Gym' && (await wsch()) === 'Gewicht+ Gym+ Laufen-', st + ' | ' + await wsch()); }
   await o5.browser.close();
 
   /* 15. P10 (Release-Grundlagen): „Über Track.“ unten auf der ersten Seite; „Alle Daten löschen“ mit „Vorher sichern?“ und dem Wort „Löschen“; takt.start und

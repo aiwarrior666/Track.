@@ -72,7 +72,7 @@ lauf(async () => {
   // Leiste unten (18.12., seine Wahl 1): kein Glas am gewählten Bereich (keine Linse, kein Schein), er ist nur hell und fett; außen der Ring
   const leiste = () => p.evaluate(() => { const bar = document.querySelector('.tabs-in'), t = document.querySelector('.tab[aria-current="page"]'), n = document.querySelector('.tab:not([aria-current="page"])');
     return { linse: getComputedStyle(bar, '::before').display, schein: getComputedStyle(t, '::before').display, ring: getComputedStyle(bar, '::after').display, fett: getComputedStyle(t).fontWeight, hell: getComputedStyle(t).color !== getComputedStyle(n).color }; });
-  for (const b of ['heute', 'routinen', 'gewicht', 'haushalt', 'training']) { await bereich(p, b); await p.waitForTimeout(300); const l = await leiste();
+  for (const b of ['heute', 'gewicht', 'training']) { await bereich(p, b); await p.waitForTimeout(300); const l = await leiste();
     P.ok('Leiste, Bereich ' + b + ': Ring außen, kein Glas am gewählten Knopf, er ist hell und fett', l.linse === 'none' && l.schein === 'none' && l.ring !== 'none' && l.fett === '600' && l.hell, JSON.stringify(l)); }
 
   // Schalter (mit Bewegung): Markierung gleitet herüber und steht danach auf ihrem Knopf; ohne Bewegung steht sie sofort richtig

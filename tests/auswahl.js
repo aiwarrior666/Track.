@@ -93,17 +93,17 @@ lauf(async () => {
     fehler.push(...o.fehler); await o.browser.close();
   }
 
-  // 4 · die übrigen gewählten Knöpfe (Tag im Wochenplan, Dropsatz im Plan, Reserve): dieselbe Regel
+  // 4 · die übrigen gewählten Knöpfe (Dropsatz im Plan, Reserve): dieselbe Regel. Der Tag im Wochenplan (.pf-d) ist mit dem Planer ausgebaut (19.12.); der Gegenfall „nicht gewählt“ liegt seitdem an denselben beiden Knöpfen.
   {
     const o = await oeffnen({ daten: daten(), schaerfe: 3 }), p = o.page;
     const r = await p.evaluate(() => {
       const wirt = document.querySelector('#es-body') || document.body, kiste = document.createElement('div');
-      kiste.innerHTML = '<button class="pf-d" aria-pressed="true">Mo</button><div class="lx-akt"><button aria-pressed="true">Dropsatz</button></div><button class="rv-b an">2</button><button class="pf-d" aria-pressed="false">Di</button>';
+      kiste.innerHTML = '<div class="lx-akt"><button aria-pressed="true">Dropsatz</button><button aria-pressed="false">Supersatz</button></div><button class="rv-b an">2</button><button class="rv-b">3</button>';
       document.body.appendChild(kiste);
       const aus = [...kiste.querySelectorAll('button')].map(e => { const c = getComputedStyle(e), v = getComputedStyle(e, '::before'); return [c.backgroundColor, c.color, v.content !== 'none', v.pointerEvents, c.position].join(' '); });
       kiste.remove(); return aus; });
     const gut = 'rgba(255, 255, 255, 0.16) rgb(245, 245, 247) true none relative';
-    P.ok('Tag im Wochenplan, Dropsatz und Reserve: gewählt mit Fläche Stufe 3, Schrift in der Tinte, mit Ring; nicht gewählt ohne Ring', r[0] === gut && r[1] === gut && r[2] === gut && / false /.test(r[3]), r.join(' | '));
+    P.ok('Dropsatz und Reserve: gewählt mit Fläche Stufe 3, Schrift in der Tinte, mit Ring; nicht gewählt ohne Ring', r[0] === gut && r[2] === gut && / false /.test(r[1]) && / false /.test(r[3]), r.join(' | '));
     fehler.push(...o.fehler); await o.browser.close();
   }
 

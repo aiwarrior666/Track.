@@ -110,7 +110,6 @@
     color-scheme:dark;
   }
   /* Nachtblau (Aurora, v161 bis v180), wählbar */
-  .ov-work,.ov-uni{--c:#60A5FA;--c2:#818CF8}   /* gleich hell wie Lila, Orange und Grün (v182) */
   :root[data-grund="nacht"]{
     --bg:#04060C; --glass:rgba(20,25,44,.6); --glass-sel:rgba(160,175,255,.13); --tab-cut:#161B2E; --sheet-fest:#0E1322; --ink:#F4F6FB; --muted:#94A3B8; --line:rgba(190,200,255,.11);
     --surface:rgba(150,165,255,.08); --fill:rgba(150,165,255,.15); --sel:rgba(150,165,255,.24); --cut:#111525;
@@ -516,7 +515,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov{--c:var(--accent);--c2:var(--accent2);position:relative;display:grid;grid-template-areas:"ic k . v ch" "ic u u u ch";column-gap:8px;row-gap:clamp(4px,calc((var(--oh,76px) - 72px)*.4),14px);align-items:center;align-content:center;width:100%;height:var(--oh,auto);text-align:left;padding:7px 12px;border:0;background:radial-gradient(130% 120% at 0 0,color-mix(in srgb,var(--c) 11%,transparent),transparent 60%),var(--surface);box-shadow:var(--rand);transition:transform .25s var(--feder)}
 .ov:active{transform:scale(var(--nach-gross))}
 .ov-gewicht{--c:var(--c-weight);--c2:var(--c2-weight)}
-.ov-haushalt{--c:var(--c-money);--c2:var(--c2-money)}
 .ov-training{--c:var(--good);--c2:var(--c2-good)}
 .ov-k{display:contents}
 .ov .ic{grid-area:ic;display:grid;place-items:center}
@@ -581,8 +579,6 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .k-null{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
 .k-kr-note{margin:4px 0 0}
 /* Nächstes auf Heute (v271) */
-.card.hn{margin:0;padding:0 14px;gap:0}
-.hn .kv-go b small{font-family:var(--body);font-size:var(--t-klein);font-weight:400;color:var(--muted);margin:0}
 /* Fortschritt (v271): Zeile mit Name, kleiner Kurve (Strich in der Mitte = Anfang) und Wert mit Veränderung darunter */
 .f-liste{margin-top:0}
 .f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 64px 106px;align-items:center;gap:0 12px}   /* feste Spalte: alle Kurven beginnen an derselben Stelle (sein Wort) */
@@ -977,14 +973,9 @@ dialog:not(:has(.fuss:not([hidden]))) .toast{bottom:calc(var(--kb,0px) + 22px)}
 #lsheet .toast{bottom:calc(var(--kb,0px) + 16px + var(--ru))}
 #csheet .toast{bottom:calc(70px + var(--unten))}
 /* Notizen, Arbeit und Uni im Planer */
-.tk{flex:none;width:44px;min-height:40px;border:0;background:none;display:grid;place-items:center;padding:0}
-.entries .tk{width:44px;padding:0 0 0 8px;justify-content:center;align-items:center}
-.tk i{width:22px;height:22px;border-radius:50%;border:2px solid var(--mid);display:grid;place-items:center;color:#fff}
 /* Deadline einer Notiz (v237): eine Reihe Chips unter dem Text; „Datum“ trägt ein unsichtbares Datumsfeld, ein Tipp öffnet die Auswahl von iOS */
 .entries .l small.dl{display:inline-flex;align-items:center;gap:4px}
 .entries .l small.nk{color:var(--at);font-weight:600}
-.entries .l small.ncl{display:inline-flex;color:var(--at)}
-.entries .l small.ncl svg{width:11px;height:11px}
 .entries .l small.dl svg{width:11px;height:11px;flex:none}
 .kv{padding:6px 0}
 .kv b{font-size:var(--t-wert)}
@@ -1055,37 +1046,11 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
    über seinem ersten Tag (der laufende rot), Striche nur über vorhandenen Tagen, heute ein roter Kreis, je Tag eine Kapsel mit einem Abschnitt je Termin in gedämpfter Farbe
    (ein einzelner Termin mit Uhrzeit: ein Punkt), im Tag die Uhrzeit als rote Kapsel und Termine in satter, dunkler Tönung ihrer Farbe. Die anderen Bereiche behalten ihren Kalender. */
 #cs-today{justify-self:end}
-#csheet.ios{width:100%;max-width:480px;height:100%;max-height:none;margin:0 auto;border-radius:0;background:var(--sheet-fest);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding-top:var(--ro)}
-#csheet.ios::before{display:none}
-#csheet.ios .cs-top{grid-template-columns:auto 1fr auto;gap:8px;padding:8px 14px 2px}
-#csheet.ios #cs-today{display:none}
-#csheet.ios #cs-title{visibility:hidden}
-#csheet.ios #cs-close{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0 18px 0 14px;border-radius:999px;background:var(--fill);box-shadow:var(--rand-s);color:var(--ink);font-size:var(--t-reiter);font-weight:500;white-space:nowrap;overflow:hidden}
-#csheet.ios:not(.tag) #cs-close{padding:0}
-#csheet.ios.tag #cs-close{justify-content:flex-start}   /* wächst der Knopf zur Kapsel (knopfMorph), bleibt der Pfeil vorn stehen und der Monat kommt hinten dazu */
-#csheet.ios #cs-close svg{flex:none;width:9px;height:16px}
-#csheet.ios:not(.tag) #cs-close svg{width:17px;height:10px}
-#csheet.ios .cs-wd{padding:2px 0 7px;border-bottom:.5px solid var(--line)}
-#csheet.ios .cs-wd span{font-size:var(--t-etikett);font-weight:600;color:var(--ink)}
-#csheet.ios .cs-wd span.we{color:var(--muted)}
-#csheet.ios .cs-body{padding:0 0 calc(100px + var(--ru))}
-#csheet.ios .cs-day{display:none}
-#csheet.ios .cm{padding-top:18px}
-#csheet.ios .cgrid{row-gap:0;grid-template-columns:repeat(7,minmax(0,1fr))}
-#csheet.ios .cd{border-top:.5px solid var(--line);min-height:70px;padding:6px 0 0;gap:4px}
-#csheet.ios .cd b{width:38px;height:38px;font-size:var(--t-blatt);font-weight:400}
-#csheet.ios .cd.sel b{background:none;color:var(--ink)}
-#csheet.ios .cd.we b{color:var(--muted)}
-#csheet.ios .cd.now b{background:var(--rot);color:var(--kg);font-weight:600}
-#csheet.ios .cd[data-kw],#csheet.ios .cd-kw{position:relative}
-#csheet.ios .cd[data-kw]::before,#csheet.ios .cd-kw::before{content:attr(data-kw);position:absolute;left:3px;top:5px;font-size:var(--t-mini);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}   /* Kalenderwoche (v152) */
 .wk i.mk,.cd i.mk{gap:0;align-items:center}
 .mk .pt{display:block;width:6px;height:6px;border-radius:50%}
 .mk .kap{display:flex;height:5px;border-radius:3px;overflow:hidden}
 .mk .kap span{display:block;width:7px;height:100%}
 .mk .kap span:only-child{width:18px}
-#csheet.ios.tag .cs-wd,#csheet.ios.tag .cs-body{display:none}
-#csheet.ios.tag .cs-day{display:flex;flex:1;min-height:0;max-height:none;flex-direction:column;gap:0;padding:0;border-top:0;overflow:hidden}
 /* Tag (v147, sein Video aus Apples Kalender: „genau gleichen smoothen Effekt“): Woche und Tag liegen je dreimal nebeneinander (davor, jetzt, danach) und folgen beim Wischen dem Finger.
    Alle drei liegen im selben Feld eines Rasters übereinander (grid-area 1/1) und stehen nur über transform nebeneinander: So bestimmt der höchste die Höhe, und nichts springt. */
 .tw{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink)}
@@ -1107,8 +1072,8 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
    Die Knöpfe zum Beenden stehen unten am Bildschirm (.l-fuss). */
 #lsheet{width:100%;max-width:480px;height:calc(100% - var(--kb,0px));max-height:none;margin:0 auto var(--kb,0px);border-radius:0;background:var(--sheet-fest);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 #lsheet::before{display:none}
-#lsheet::backdrop,#csheet.ios::backdrop{background:#F0F3FA;-webkit-backdrop-filter:none;backdrop-filter:none}
-@media (prefers-color-scheme:dark){#lsheet::backdrop,#csheet.ios::backdrop{background:#17171A}:root[data-grund="nacht"] #lsheet::backdrop,:root[data-grund="nacht"] #csheet.ios::backdrop{background:#0E1322}}
+#lsheet::backdrop{background:#F0F3FA;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-color-scheme:dark){#lsheet::backdrop{background:#17171A}:root[data-grund="nacht"] #lsheet::backdrop{background:#0E1322}}
 #lform{gap:16px;min-height:100%;padding:calc(8px + var(--ro)) 16px calc(16px + var(--ru))}
 .l-grab{flex:none;align-self:center;width:36px;height:5px;border-radius:3px;background:var(--fill)}
 #lsheet .sh-head h2{font-size:var(--t-wert)}
@@ -1389,11 +1354,9 @@ button:active{transition-duration:.04s}
 .entries li{transition:background-color .15s ease}
 .entries li:has(> button:not(.tk):not(.info):active){background:var(--fill);transition-duration:.04s}
 .x:active,.mnav button:active,.sec-a:active,.linkbtn:active,.seg2 button:active,.subtabs button:active,.info:active,.l-resv-x:active{opacity:var(--gedrueckt)}
-.tab svg,.tk i,.cd b{transition:transform .12s ease,background-color .15s ease}
+.tab svg,.cd b{transition:transform .12s ease,background-color .15s ease}
 .tab:active svg{transform:scale(var(--nach-zeichen))}
-.tk:active i{transform:scale(var(--nach-zeichen))}
 .cd:not(.sel):active b{background:var(--fill)}
-#csheet.ios .cd.sel:not(.now):active b{background:var(--fill)}   /* im Kalender wie iOS: auch der gewählte Tag wird beim Antippen grau */
 /* Milchglas kommt und geht überall gleich (v143 an der Ebene RIR, sein Wort: „der Übergang beim Rein- und Rauskommen ist noch etwas unsmooth“; seit v145 überall, sein Wort:
    „GENAU diesen Unschärfe-Modus will ich überall in gleicher Qualität, wo das noch gebraucht wird“): Die Unschärfe selbst wächst von blur(0) auf und nimmt wieder ab, die Tönung mit ihr,
    statt dass eine Fläche samt fertiger Unschärfe ein- und ausblendet (WebKit zeichnet Milchglas unter wechselnder Deckkraft unruhig). Gilt hinter jedem Blatt (::backdrop),
@@ -1687,7 +1650,7 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
 :root{--rand-l:rgba(15,23,42,.075)}
 @media (prefers-color-scheme:dark){:root{--rand-l:rgba(255,255,255,.075)} :root[data-grund="nacht"]{--rand-l:rgba(190,200,255,.09)}}
 dialog,dialog[open]{box-shadow:0 30px 80px -24px rgba(0,0,0,.8);outline:1px solid var(--rand-l);outline-offset:-1px}
-#lsheet,#csheet.ios{outline:none}
+#lsheet{outline:none}
 /* Rekord als goldener Pokal ohne Wort (v203, sein Wort: „Pokal, aber ohne die Schrift, ich weiß dann schon, was es heißt“); am 1RM hängt er rechts daneben, ohne die Zahl zu verschieben */
 .pokal{width:1em;height:1em;flex:none;vertical-align:-.14em;color:var(--gold);margin:0 .3em 0 0}
 .lt-r .rm.rek,.gold,.fig b .gold{font-weight:inherit;color:var(--gold)}
@@ -8477,7 +8440,6 @@ const AREA = {
 };
 
 
-/* Notiz, Ausgabe, Termin, Kalender, Notizen gehören zum Planer (ausgebaut 19.12.): Schickt die installierte iPhone-App sie noch, passiert nichts */
 const quickOpen = v => { if (v === 'gewicht') openW('entry'); else if (v === 'heute' && istAn('heute')) { show('heute', true); renderHome(); }
   /* Ab 2.0: Tipp auf das Training auf dem Sperrbildschirm, Tipp auf die Mitteilung nach einem Lauf */
   else if (v === 'training' && K.live) { tSub = 'kraft'; show('training', true); openL(); }
@@ -9703,7 +9665,7 @@ function layAn(v) {
     /* Auftrag 19.12.: Kacheln der Werte (Schlaf, Erholung) je ein Block; Erholung behält die Schlüssel der früheren Liste (nw-…), damit seine Anordnung bleibt */
     /* auch die Vitalwerte auf Heute je Kachel (sein Wort 19.12. abends: Reihenfolge selbst bearbeiten), Schlüssel aus data-v */
     box.querySelectorAll('.gw-raster').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('gwk')) { c.classList.add('blk'); c.dataset.blk = c.dataset.g === 'kurve' ? 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v) : c.dataset.g === 'zuschlaf' ? 'nw-score' : (c.closest('.vw') ? 'vw-' : 'gw-') + c.dataset.v; } }); blkOrdnen(n, L.o); });
-    box.querySelectorAll('.ovs > .ov, .ovs > .hk').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + ({ work: 'arbeit', uni: 'uni' }[c.dataset.teil] || c.dataset.v); });
+    box.querySelectorAll('.ovs > .ov, .ovs > .hk').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + c.dataset.v; });
     box.querySelectorAll('.blk').forEach(b => { if (!b.parentElement.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
     if (v === 'heute') heuteFuellen();
   }
@@ -11022,7 +10984,7 @@ let hapT = 0;
 function haptik(w) { if (!HUELLE || E.hapt === 0) return; const t = performance.now(); if (t - hapT < 50) return; hapT = t; hPost({ art: 'haptik', w }); }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('button'); if (!b) return;
-  if (b.matches('.tk, .chk, [data-la="skip"], .rv-b')) haptik('leicht');
+  if (b.matches('.chk, [data-la="skip"], .rv-b')) haptik('leicht');
   else if (b.matches('[data-k="start"]')) haptik('mittel');
   else if (b.matches('[data-fold], .mnav button, .lx-tab, .lx-m, [data-zv]') || (b.matches('.tab') && !b.hasAttribute('aria-current')) || (b.matches('.seg button, .seg2 button, .subtabs button, .chip[aria-pressed]') && b.getAttribute('aria-pressed') !== 'true')) haptik('wahl');
 }, true);
@@ -11038,7 +11000,7 @@ function hSoon() { if (!HUELLE) return; clearTimeout(hTimer); hTimer = setTimeou
    Halbe Zeichen, die schon im Text stehen, fallen dabei weg. */
 const hCut = (s, n) => Array.from(s).filter(c => c.length > 1 || c < '\uD800' || c > '\uDFFF').slice(0, n).join('');
 /* Zahlen für das Widget „Überblick“ der iPhone-App (v106, iPhone-App ab 1.2; ältere überlesen das Feld): höchstens vier, fertig formatiert, kurz genug für eine Kachel.
-   Je { b: Bereich (gibt die Farbe; unbekannt = blau), t: Titel, w: Wert, s: Unterzeile }. Seit v155 in der Wahl aus den Einstellungen (widWahl), ohne Wahl Gym, Gewicht, Laufen, Finanzen; nur Zeilen mit Daten. */
+   Je { b: Bereich (gibt die Farbe; unbekannt = blau), t: Titel, w: Wert, s: Unterzeile }. Seit v155 in der Wahl aus den Einstellungen (widWahl), ohne Wahl Gym, Gewicht, Laufen; nur Zeilen mit Daten. */
 function hZahlen() {
   const r = {}, z = { push: x => { r[x.k] = x; } }, tk = todayKey(), curYM = tk.slice(0, 7), mName = MONTHS[+curYM.slice(5) - 1], plans = kPlans(), m = (K.meta || {})[tk];
   if (K.live) z.push({ k: 'gym', b: 'training', t: 'Gym', w: planName(K.live.plan) || 'Training', s: 'läuft gerade' });
@@ -11579,6 +11541,9 @@ if (HUELLE) window.TrackHuelle = {
   neu(was) {
     /* Tipp auf das Training auf dem Sperrbildschirm (ab 2.0): Ist es schon offen, bleibt alles, wie es ist */
     if (was === 'training' && ldlg.open) return;
+    /* Notiz, Ausgabe, Termin, Kalender, Notizen gehören zum Planer (ausgebaut): Schickt die installierte iPhone-App sie noch (Widget, Kurzbefehl), bleibt alles, wie es ist;
+       auch ein laufendes Training bleibt offen (bis v309 schloss es sich und Heute kam nach vorn, ohne dass sich etwas öffnete) */
+    if (['notiz', 'ausgabe', 'termin', 'kalender', 'notizen'].indexOf(was) >= 0) return;
     if (ldlg.open && document.querySelectorAll('dialog[open]').length === 1) ldlg.close(); if (!document.querySelector('dialog[open]')) { show('heute'); quickOpen(String(was)); }
   }
 };

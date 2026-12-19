@@ -18,6 +18,7 @@ lauf(async () => {
     await page.mouse.up(); await page.waitForTimeout(250); };
 
   /* 1. Gewicht: kurz tippen öffnet nichts, lange drücken das Bearbeiten; ziehen, ausblenden, zurückholen, fertig */
+  let ohneT = null;   // Blöcke der Seite Gym ohne gespeicherte Anordnung (Vergleich in 2.)
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: beispiel() });
     await bereich(page, 'gewicht');
@@ -39,7 +40,7 @@ lauf(async () => {
       [['w-add(weg)'], ['Eintragen', 'Ursprüngliche Anordnung'], ['w-add']]);
     await page.click('#bb-fertig'); await page.waitForTimeout(200);
     p.ok('„Fertig“: kein „–“ mehr, Ausgeblendetes bleibt weg', !(await bearb(page)) && !(await page.$('.bb-x, .bb-weg')) && !(await page.isVisible('#v-gewicht .blk[data-blk="w-add"]')));
-    await page.click('#v-gewicht .w-hero'); await page.click('.tab[data-view="haushalt"]'); await page.click('.tab[data-view="gewicht"]'); await page.waitForTimeout(200);
+    await page.click('#v-gewicht .w-hero'); await page.click('.tab[data-view="training"]'); ohneT = await reihe(page, '#v-training'); await page.click('.tab[data-view="gewicht"]'); await page.waitForTimeout(200);
     gleich('neu gezeichnet: Reihenfolge und Ausgeblendetes bleiben', await reihe(page, '#v-gewicht'), ['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add(weg)', 'div-folds']);
     await drueck(page, '#v-gewicht .w-hero', 650, 0);
     await page.click('#v-gewicht .bb-weg [data-bb="zeig"]'); await page.waitForTimeout(300);
@@ -50,7 +51,7 @@ lauf(async () => {
     await page.click('#v-gewicht .blk[data-blk="div-folds"] .bb-x'); await page.waitForTimeout(300);
     p.ok('der letzte sichtbare Block lässt sich nicht ausblenden (sonst käme nichts zurück)', await page.isVisible('#v-gewicht .blk[data-blk="div-folds"]') && (await gespeichert(page)).E.lay.gewicht.h.length === 5);
     await page.click('#v-gewicht .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
-    await page.click('.tab[data-view="haushalt"]'); await page.waitForTimeout(150);
+    await page.click('.tab[data-view="training"]'); await page.waitForTimeout(150);
     p.ok('Wechsel des Bereichs beendet das Bearbeiten', !(await bearb(page)) && (await page.$$('.bb-x')).length === 0);
     await page.click('.tab[data-view="gewicht"]'); await page.click('#v-gewicht .blk[data-blk="w-add"]'); await page.waitForTimeout(250);
     p.ok('danach öffnet ein Tipp wieder das Blatt', !!(await page.$('dialog[open]')));
@@ -65,16 +66,16 @@ lauf(async () => {
     await bereich(page, 'gewicht');
     gleich('Listen oben, „Eintragen“ (nicht gespeichert) an seinem Platz nach der Liste, Liste weg', await reihe(page, '#v-gewicht'), ['div-folds', 'section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste(weg)', 'w-add']);
     gleich('normE: nur bekannte Seiten, gültige Schlüssel, ohne Doppelte', (await gespeichert(page)).E.lay, { gewicht: { o: ['div-folds', 'woche', 'section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste'], h: ['div-card-a-liste', 'nichts'] } });
-    await bereich(page, 'haushalt');
-    p.ok('Finanzen ohne Anordnung: unverändert (seit v270 ohne Wochenleiste: zuerst die große Zahl)', (await reihe(page, '#v-haushalt'))[0] === 'section-hero', JSON.stringify(await reihe(page, '#v-haushalt')));
+    await bereich(page, 'training');   // bis zum Ausbau (19.12.) an den Finanzen geprüft
+    p.ok('Gym ohne Anordnung: unverändert (dieselben Blöcke in derselben Reihenfolge wie ohne jede gespeicherte Anordnung, keiner ausgeblendet)', ohneT.length > 1 && !ohneT.some(k => /weg/.test(k)) && JSON.stringify(await reihe(page, '#v-training')) === JSON.stringify(ohneT), JSON.stringify([ohneT, await reihe(page, '#v-training')]));
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
 
-  /* 3. Heute: die Karten der Übersicht teilen Reihenfolge und Ausblenden mit den Einstellungen (E.ovReihe, E.aus); seit v261 steht die Karte Fortschritt nur mit Wochenplan da */
+  /* 3. Heute: die Karten der Übersicht teilen Reihenfolge und Ausblenden mit den Einstellungen (E.ovReihe, E.aus). Seit dem Ausbau von Planer und Finanzen (19.12.) ist die Übersicht
+        der einzige Block auf Heute: Pflichten unter die Übersicht ziehen und die Ansicht „Woche“ gibt es nicht mehr. */
   {
-    const d3 = beispiel(); d3.N = Object.assign({}, d3.N, { wp: { '2026-12-07': { a: { x1: { x: 'Test', b: 'uni', t: '2026-12-10', o: 0 } } } } });
-    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: d3 });
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: beispiel() });
     await bereich(page, 'heute');
     const ov = () => page.$$eval('#v-heute .ovs > .hk', l => l.map(b => b.dataset.blk));   // seit 18.12. Kacheln Erholung, Schlaf, Gewicht, Training (hier ohne Nächte: Gewicht, Training)
     gleich('Kacheln der Übersicht als Blöcke', await ov(), ['ov-gewicht', 'ov-training']);
@@ -89,15 +90,6 @@ lauf(async () => {
     gleich('Training vor Gewicht gezogen: E.ovReihe', [await ov(), ((await gespeichert(page)).E.ovReihe || []).slice(0, 2)], [['ov-training', 'ov-gewicht'], ['training', 'gewicht']]);
     p.ok('Hinweis zur Sicherung bleibt fest (kein Block, kein „–“)', await page.evaluate(() => { const r = document.querySelector('#v-heute .reminds'); return !r || (!r.classList.contains('blk') && !r.querySelector('.bb-x')); }));
     p.ok('die ganze Übersicht zählt beim Speichern mit (Prüfung v257)', (L => !L || !L.heute || L.heute.o.indexOf('div-ovs') >= 0)((await gespeichert(page)).E.lay));
-    const tief = await page.evaluate(() => { const o = [...document.querySelectorAll('#v-heute .hk')].pop().getBoundingClientRect(), f = document.querySelector('#v-heute section.pf').getBoundingClientRect(); return Math.min(o.bottom, innerHeight - 30) - f.top - 10; });
-    await drueck(page, '#v-heute section.pf', 250, tief);
-    p.ok('Pflichten unter die Übersicht gezogen: gespeichert mit der Übersicht, bleibt nach dem Neuzeichnen', (await gespeichert(page)).E.lay.heute.o.indexOf('div-ovs') >= 0 &&
-      await (async () => { await page.click('.tab[data-view="haushalt"]'); await page.click('.tab[data-view="heute"]'); await page.waitForTimeout(150); const l = await reihe(page, '#v-heute'); return l.indexOf('section-pf') > l.indexOf('div-ovs'); })());
-    await drueck(page, '#v-heute .hk', 650, 0);
-    await page.click('#bb-fertig');
-    await page.click('#v-heute [data-h="mode"][data-v="week"]'); await page.waitForTimeout(200);
-    await drueck(page, '#v-heute .card, #v-heute section', 650, 0);
-    p.ok('Woche: kein Bearbeiten', !(await bearb(page)));
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }

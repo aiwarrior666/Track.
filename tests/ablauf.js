@@ -1,4 +1,5 @@
 // Ablauf über die Oberfläche: Sicherung einlesen, in jedem Bereich etwas eintragen, prüfen was gespeichert ist.
+// Planer und Finanzen sind ausgebaut (19.12.): Dort wird nichts mehr eingetragen; ihre Daten aus der Sicherung (Konten, Buchungen, Notizen) müssen alle Einträge und das Neuladen überstehen.
 const fs = require('fs'), os = require('os'), path = require('path');
 const { oeffnen, bereich, gespeichert, pruefer, lauf, tag } = require('./lib');
 const { beispiel, alsSicherung } = require('./daten');
@@ -7,26 +8,16 @@ lauf(async () => {
   const P = pruefer('Ablauf'), { browser, page, fehler } = await oeffnen(), heute = tag();
   const txAlle = d => Object.values(d.MY || {}).flatMap(y => Object.values(y.tx)).filter(Boolean);
 
-  await bereich(page, 'routinen'); await page.click('#v-routinen [data-n="newnote"]'); await page.keyboard.type('Testnotiz'); await page.click('#n-done'); await page.waitForTimeout(150);
-  P.ok('Notiz angelegt', Object.values((await gespeichert(page)).N.notes).some(n => n && n.x === 'Testnotiz'));
-
   const datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'track-')), 'sicherung.json');
   fs.writeFileSync(datei, JSON.stringify(alsSicherung(beispiel())));
   await bereich(page, 'heute'); await page.setInputFiles('#bk-file', datei); await page.waitForTimeout(400);
   let d = await gespeichert(page);
   P.ok('Sicherung eingelesen: Gewicht, Läufe, Gym, Konten; die drei Routinen der Sicherung bleiben gespeichert (gezeigt werden sie seit v75 nicht mehr)', d.S.routines.length === 3 && Object.keys(d.W.entries).length > 50 && Object.keys(d.T.runs).length === 8 && Object.keys(d.K.log).length === 22 && Object.keys(d.MF.acc).length === 3);
-  const vorher = txAlle(d).length;
+  const vorher = txAlle(d).length, notizenVorher = JSON.stringify(d.N.notes);
+  P.ok('… auch die Buchungen und Notizen der Sicherung (Daten von Finanzen und Planer)', vorher === Object.values(beispiel().MY).flatMap(y => Object.keys(y.tx)).length && vorher > 40 && Object.keys(d.N.notes).length === 7, vorher + ' Buchungen, ' + Object.keys(d.N.notes).length + ' Notizen');
 
   await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', '79,9'); await page.click('#w-save'); await page.waitForTimeout(150);
   P.ok('Gewicht 79,9 kg gespeichert', (await gespeichert(page)).W.entries[heute] === 79.9);
-
-  await bereich(page, 'haushalt');
-  await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="add"]'); await page.fill('#m-amt', '12,34'); await page.fill('#m-note', 'Testkauf'); await page.click('#m-save'); await page.waitForTimeout(150);
-  await page.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await page.click('#v-haushalt [data-m="income"]'); await page.fill('#m-amt', '50'); await page.click('#m-save'); await page.waitForTimeout(150);
-  d = await gespeichert(page);
-  P.ok('Ausgabe 12,34 € gespeichert', txAlle(d).some(t => t.a === 1234 && t.k === 'out' && t.n === 'Testkauf' && t.d === heute));
-  P.ok('Einnahme 50 € gespeichert', txAlle(d).some(t => t.a === 5000 && t.k === 'in' && t.d === heute));
-  P.ok('genau zwei neue Buchungen', txAlle(d).length === vorher + 2, 'vorher ' + vorher + ', jetzt ' + txAlle(d).length);
 
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="add"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="add"]').click(); });
   await page.fill('#t-km', '5,2'); await page.fill('#t-min', '28'); await page.fill('#t-sec', '30'); await page.click('#t-save'); await page.waitForTimeout(150);
@@ -37,6 +28,7 @@ lauf(async () => {
   await page.click('.lt-r .chk'); await page.click('#l-save'); await page.waitForTimeout(200); await page.click('#rs-ok');
   d = await gespeichert(page);
   P.ok('Training gespeichert: ein Satz Kniebeuge, nichts läuft mehr', !d.K.live && d.K.log[heute] && d.K.log[heute].e2 && d.K.log[heute].e2.length === 1, JSON.stringify(d.K.log[heute]));
+  P.ok('nach allen Einträgen: keine Buchung dazu, keine verloren, die Notizen unverändert', txAlle(d).length === vorher && JSON.stringify(d.N.notes) === notizenVorher && Object.keys(d.MF.acc).length === 3, 'vorher ' + vorher + ', jetzt ' + txAlle(d).length);
 
   const vor = JSON.stringify(await gespeichert(page));
   await page.reload(); await page.waitForTimeout(400);

@@ -1,15 +1,19 @@
 // Wischgesten und Graphen: Blatt nach unten wegziehen, zwischen Monaten wischen, Wert im Graphen ablesen.
 // Die Berührungen sind echte Touch-Ereignisse des Test-Browsers. Ob es sich auf dem iPhone gut anfühlt, zeigt das nicht.
-const { oeffnen, text, bereich, wischen, pruefer, lauf, monat } = require('./lib');
+const { oeffnen, text, bereich, wischen, pruefer, lauf, monat, tag, gespeichert } = require('./lib');
 const { beispiel } = require('./daten');
 
 const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const name = ym => MON[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4);
 
 lauf(async () => {
-  const P = pruefer('Gesten'), { browser, ctx, page, fehler } = await oeffnen({ finger: true, bewegung: true, daten: beispiel() });
-  const titel = () => text(page, '#v-haushalt .mnav b');
+  /* Seit dem Ausbau von Planer und Finanzen (19.12.) laufen die Prüfungen zur großen Zahl und zum Wischen zwischen Monaten an Gewicht und Cardio (bis dahin an den Finanzen).
+     Ein Lauf von heute: So hat der laufende Monat an jedem Tag Kilometer, auch am Monatsersten und am 1. Januar (vorher sorgte die Buchung von heute dafür). */
+  const daten = beispiel(); daten.T.runs.heute = { d: tag(0), m: 4000, s: 1380, hr: 150, k: 'out' };
+  const P = pruefer('Gesten'), { browser, ctx, page, fehler } = await oeffnen({ finger: true, bewegung: true, daten });
+  const titel = () => text(page, '#v-training .mnav b');
   const offen = sel => page.evaluate(q => document.querySelector(q).open, sel);
+  const de1 = n => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), wert = t => +t.replace(/\./g, '').replace(',', '.');
 
   // --- Wechsel des Bereichs (v105, sein „ganz kurzer Mikro-Reset, als würde es neu laden“): nichts blendet ein, weder beim Tipp noch 0,7 s später, wenn die Klasse neu geht.
   //     Gemessen wird Bild für Bild eine Sekunde lang: Der Bereich und sein erstes Teil bleiben die ganze Zeit voll sichtbar. Bis v104 fiel der Bereich nach 0,7 s auf rund 0,4.
@@ -19,69 +23,70 @@ lauf(async () => {
     const lies = () => { const t = performance.now() - t0; min = Math.min(min, t < ab ? 1 : +getComputedStyle(v).opacity, +getComputedStyle(v.firstElementChild).opacity); if (t < ab + 1000) requestAnimationFrame(lies); else fertig(min); };
     lies(); }), [sel, ab]);
   await page.click('.tab[data-view="gewicht"]'); const minG = await ruhig('#v-gewicht', 300);
-  await page.click('.tab[data-view="routinen"]'); const minP = await ruhig('#v-routinen', 300);
+  await page.click('.tab[data-view="training"]'); const minP = await ruhig('#v-training', 300);
   P.ok('Bereich wechseln: der Bereich blendet einmal kurz über, seine Teile nie für sich, und danach blendet nichts ein zweites Mal ein, auch nicht 0,7 s später', minG === 1 && minP === 1, minG + ' · ' + minP);
 
   // --- Linse in der Leiste ziehen (Entwurf „Aurora“): vom gewählten Bereich seitlich über die Leiste ziehen, beim Loslassen öffnet der Bereich unter dem Finger.
-  //     Die Leiste ist 390 − 2 × 14 = 362 px breit, fünf Bereiche zu je (362 − 8) ÷ 5 = 70,8 px: Planer liegt um x = 124, Gewicht um 195, Finanzen um 266. y = 800 liegt in der Leiste.
+  //     Seit dem Ausbau drei Bereiche (Heute, Gesundheit, Training): Die Mitte jedes Knopfs wird gemessen (bis dahin fünf Bereiche mit festen Plätzen).
   const sicht = () => page.evaluate(() => document.body.dataset.v);
-  await wischen(ctx, page, 124, 800, 266, 800);
-  P.ok('Linse von Planer nach Finanzen gezogen: Finanzen ist offen, die Linse liegt wieder genau unter dem Knopf', (await sicht()) === 'haushalt' && await page.evaluate(() => { const l = document.querySelector('.tabs-in'); return !l.classList.contains('zieht') && l.style.getPropertyValue('--i') === '3'; }), await sicht());
-  await wischen(ctx, page, 266, 800, 262, 800);
-  P.ok('4 px Zug bleibt ein Tipp: Es wechselt nichts', (await sicht()) === 'haushalt');
-  await wischen(ctx, page, 266, 800, 195, 660);
-  P.ok('nach oben aus der Leiste gezogen (mehr als 60 px über ihr): Es wechselt nichts, die Linse geht zurück', (await sicht()) === 'haushalt' && await page.evaluate(() => document.querySelector('.tabs-in').style.getPropertyValue('--i') === '3'));
-  await page.click('.tab[data-view="routinen"]');
+  const tm = await page.evaluate(() => { const o = {}; document.querySelectorAll('.tab').forEach(b => { const r = b.getBoundingClientRect(); o[b.dataset.view] = { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; }); return o; });
+  await page.click('.tab[data-view="gewicht"]');
+  await wischen(ctx, page, tm.gewicht.x, tm.gewicht.y, tm.training.x, tm.training.y);
+  P.ok('Linse von Gesundheit nach Training gezogen: Training ist offen, die Linse liegt wieder genau unter dem Knopf', (await sicht()) === 'training' && await page.evaluate(() => { const l = document.querySelector('.tabs-in'); return !l.classList.contains('zieht') && l.style.getPropertyValue('--i') === '2'; }), await sicht());
+  await wischen(ctx, page, tm.training.x, tm.training.y, tm.training.x - 4, tm.training.y);
+  P.ok('4 px Zug bleibt ein Tipp: Es wechselt nichts', (await sicht()) === 'training');
+  await wischen(ctx, page, tm.training.x, tm.training.y, tm.gewicht.x, tm.training.y - 140);
+  P.ok('nach oben aus der Leiste gezogen (mehr als 60 px über ihr): Es wechselt nichts, die Linse geht zurück', (await sicht()) === 'training' && await page.evaluate(() => document.querySelector('.tabs-in').style.getPropertyValue('--i') === '2'));
 
-  // --- Große Zahl zählt beim Wechsel des Bereichs hoch (Entwurf „Aurora“, zaehl()): Bild für Bild mitgelesen. Sie beginnt bei 70 % ihres Werts, steigt nur und endet genau bei dem Wert,
-  //     der im laufenden Monat ausgegeben ist (seit v269, sein Wort: „als große Zahl immer die flexiblen Ausgaben“): hier unabhängig aus den gespeicherten Buchungen gerechnet,
-  //     alle Buchungen des Monats außer Einnahmen und Umbuchungen, auf ganze Euro gerundet.
+  // --- Große Zahl zählt beim Wechsel des Bereichs hoch (Entwurf „Aurora“, zaehl()): Bild für Bild mitgelesen. Sie beginnt bei 70 % ihres Werts, steigt nur und endet genau beim
+  //     Schnitt der letzten sieben Tage: hier unabhängig aus den gespeicherten Einträgen gerechnet (Mittel der Einträge von heute bis vor sechs Tagen, auf 0,1 kg).
   await page.click('.tab[data-view="heute"]'); await page.waitForTimeout(800);
-  const ausgegeben = () => page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')), d = new Date(), ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-    let c = 0; Object.values((o.MY[ym.slice(0, 4)] || {}).tx || {}).forEach(t => { if (t && t.d.slice(0, 7) === ym && t.k !== 'in' && t.k !== 'tr') c += t.a; });
-    return Math.round(c / 100).toLocaleString('de-DE'); });
-  const uebrig = await ausgegeben();   // Name aus der Zeit vor v269 belassen: der Sollwert der großen Zahl
-  const lesen = tipp => page.evaluate(q => new Promise(fertig => {
-    const wert = t => +t.replace(/\./g, '').replace(',', '.').replace('−', '-'), alt = wert(document.querySelector('#v-haushalt .hero h1 .num').textContent);
+  const schnitt = async () => { const e = (await gespeichert(page)).W.entries, w = [0, 1, 2, 3, 4, 5, 6].map(i => e[tag(i)]).filter(x => typeof x === 'number'); return de1(w.reduce((a, b) => a + b, 0) / w.length); };
+  const sollG = await schnitt();
+  const lesen = (v, tipp) => page.evaluate(([v, q]) => new Promise(fertig => {
+    const wert = t => +t.replace(/\./g, '').replace(',', '.').replace('−', '-'), alt = wert(document.querySelector(v + ' .hero h1 .num').textContent);
     document.querySelector(q).click();
-    const n = document.querySelector('#v-haushalt .hero h1 .num'), texte = [], t0 = performance.now();   // gelesen wird ab dem ersten Bild nach dem Tipp
+    const n = document.querySelector(v + ' .hero h1 .num'), texte = [], t0 = performance.now();   // gelesen wird ab dem ersten Bild nach dem Tipp
     const lies = () => { if (texte[texte.length - 1] !== n.textContent) texte.push(n.textContent); if (performance.now() - t0 < 900) requestAnimationFrame(lies); else fertig({ alt, texte, w: texte.map(wert), ende: texte[texte.length - 1] }); };
-    requestAnimationFrame(lies); }), tipp);
-  const zaehlt = await lesen('.tab[data-view="haushalt"]'), zEnde = zaehlt.w[zaehlt.w.length - 1];
-  P.ok('große Zahl zählt hoch: beginnt bei 70 % ihres Werts, steigt nur, endet genau bei den Ausgaben des Monats', zaehlt.texte.length > 3 && zaehlt.w[0] >= 0.7 * zEnde - 1 && zaehlt.w[0] < 0.85 * zEnde &&   /* das erste gelesene Bild liegt kurz nach dem Start bei 70 % */ zaehlt.w.every((w, i) => i === 0 || w >= zaehlt.w[i - 1]) && zaehlt.ende === uebrig && /^[\d.]+$/.test(uebrig) && +uebrig.replace(/\./g, '') > 0,
-    JSON.stringify([uebrig, zaehlt.texte.slice(0, 3), zaehlt.texte.length]));
-  // --- Große Zahl rollt vom alten auf den neuen Wert, wenn sich die Ansicht ändert (hier: Tipp auf „Monat davor“ im Budget, dann zurück). Sie beginnt beim alten Wert (kein Aufblitzen des neuen),
-  //     bewegt sich Bild für Bild nur in eine Richtung und endet beim neuen; zurückgeblättert endet sie wieder genau beim Wert aus der Übersicht auf Heute.
-  const hin = await lesen('#v-haushalt .mnav [data-m="prev"]'), hEnde = hin.w[hin.w.length - 1], ri = Math.sign(hEnde - hin.alt);
-  P.ok('große Zahl rollt beim Monatswechsel: beginnt beim alten Wert, läuft nur in eine Richtung zum neuen', hin.alt === zEnde && hEnde !== hin.alt && hin.w.length > 3 && hin.w[0] === hin.alt && hin.w.every((w, i) => i === 0 || (w - hin.w[i - 1]) * ri >= 0), JSON.stringify([hin.alt, hin.w.slice(0, 4), hEnde, hin.w.length]));
-  const her = await lesen('#v-haushalt .mnav [data-m="next"]');
-  P.ok('zurückgeblättert: beginnt beim Wert des Vormonats und endet genau bei den Ausgaben des Monats', her.w[0] === hEnde && her.ende === uebrig, JSON.stringify([her.w[0], her.ende]));
-  // --- … und nach einem Eintrag: eine Ausgabe von 12,00 € hebt „Ausgegeben“ um genau 12 (gerechnet wird mit dem Wert, der vorher dastand).
-  //     Die Zahl beginnt beim alten Wert, steigt nur und endet 12 darüber.
+    requestAnimationFrame(lies); }), [v, tipp]);
+  const zaehlt = await lesen('#v-gewicht', '.tab[data-view="gewicht"]'), zEnde = zaehlt.w[zaehlt.w.length - 1];
+  P.ok('große Zahl zählt hoch: beginnt bei 70 % ihres Werts, steigt nur, endet genau beim Schnitt der letzten sieben Tage', zaehlt.texte.length > 3 && zaehlt.w[0] >= 0.7 * zEnde - 0.1 && zaehlt.w[0] < 0.85 * zEnde &&   /* das erste gelesene Bild liegt kurz nach dem Start bei 70 % */ zaehlt.w.every((w, i) => i === 0 || w >= zaehlt.w[i - 1]) && zaehlt.ende === sollG && /^\d+,\d$/.test(sollG) && wert(sollG) > 0,
+    JSON.stringify([sollG, zaehlt.texte.slice(0, 3), zaehlt.texte.length]));
+  // --- … und nach einem Eintrag: Das Gewicht von heute 6 kg höher hebt den Schnitt um genau 1,0 (sechs Einträge in den sieben Tagen; gerechnet wird mit dem Wert, der vorher dastand).
+  //     Die Zahl beginnt beim alten Wert, steigt nur und endet 1,0 darüber, beim neu gerechneten Schnitt.
   await page.waitForTimeout(300);
-  const vorEintrag = +uebrig.replace(/\./g, '');
-  await page.click('#v-haushalt [data-m="add"]'); await page.fill('#m-amt', '12'); 
+  const vorEintrag = wert(sollG), heuteKg = (await gespeichert(page)).W.entries[tag(0)];
+  await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', de1(heuteKg + 6));
   const nachEintrag = await page.evaluate(() => new Promise(fertig => {
     const wert = t => +t.replace(/\./g, '').replace(',', '.').replace('−', '-');
-    document.querySelector('#m-save').click();
+    document.querySelector('#w-save').click();
     const w = [], t0 = performance.now();
-    const lies = () => { const x = wert(document.querySelector('#v-haushalt .hero h1 .num').textContent); if (w[w.length - 1] !== x) w.push(x); if (performance.now() - t0 < 900) requestAnimationFrame(lies); else fertig(w); };
+    const lies = () => { const x = wert(document.querySelector('#v-gewicht .hero h1 .num').textContent); if (w[w.length - 1] !== x) w.push(x); if (performance.now() - t0 < 900) requestAnimationFrame(lies); else fertig(w); };
     requestAnimationFrame(lies); }));
-  P.ok('nach einer Ausgabe von 12 € rollt „Ausgegeben“ vom alten Wert auf genau 12 mehr', nachEintrag.length > 3 && nachEintrag[0] === vorEintrag && nachEintrag.every((w, i) => i === 0 || w >= nachEintrag[i - 1]) && nachEintrag[nachEintrag.length - 1] === vorEintrag + 12 && (await ausgegeben()) === (vorEintrag + 12).toLocaleString('de-DE'), JSON.stringify([vorEintrag, nachEintrag.slice(0, 3), nachEintrag[nachEintrag.length - 1]]));
-  await page.click('.tab[data-view="routinen"]');
+  P.ok('nach einem 6 kg höheren Gewicht für heute rollt der Schnitt vom alten Wert auf genau 1,0 mehr', nachEintrag.length > 3 && nachEintrag[0] === vorEintrag && nachEintrag.every((w, i) => i === 0 || w >= nachEintrag[i - 1]) && nachEintrag[nachEintrag.length - 1] === vorEintrag + 1 && (await schnitt()) === de1(vorEintrag + 1), JSON.stringify([vorEintrag, nachEintrag.slice(0, 3), nachEintrag[nachEintrag.length - 1]]));
 
-  // --- Zwischen Monaten wischen (Budget) ---
-  await bereich(page, 'haushalt');
+  // --- Große Zahl rollt vom alten auf den neuen Wert, wenn sich die Ansicht ändert (hier: Tipp auf „Monat davor“ in Cardio, dann zurück). Sie beginnt beim alten Wert (kein Aufblitzen des neuen),
+  //     bewegt sich Bild für Bild nur in eine Richtung und endet beim neuen; zurückgeblättert endet sie wieder genau bei den Kilometern des laufenden Monats
+  //     (unabhängig aus den gespeicherten Läufen gerechnet, auf 0,1 km).
+  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.waitForTimeout(800);
+  const gelaufen = async n => de1(Object.values((await gespeichert(page)).T.runs).filter(r => r && r.d.slice(0, 7) === monat(n)).reduce((a, r) => a + r.m, 0) / 1000);
+  const kmM = await gelaufen(0), kmV = await gelaufen(1);
+  const hin = await lesen('#v-training', '#v-training .mnav [data-m="prev"]'), hEnde = hin.w[hin.w.length - 1], ri = Math.sign(hEnde - hin.alt);
+  P.ok('große Zahl rollt beim Monatswechsel: beginnt beim alten Wert, läuft nur in eine Richtung zum neuen', hin.alt === wert(kmM) && wert(kmM) > 0 && hEnde !== hin.alt && hin.w.length > 3 && hin.w[0] === hin.alt && hin.w.every((w, i) => i === 0 || (w - hin.w[i - 1]) * ri >= 0) && hin.ende === kmV, JSON.stringify([kmM, kmV, hin.alt, hin.w.slice(0, 4), hEnde, hin.w.length]));
+  const her = await lesen('#v-training', '#v-training .mnav [data-m="next"]');
+  P.ok('zurückgeblättert: beginnt beim Wert des Vormonats und endet genau bei den Kilometern des Monats', her.w[0] === hEnde && her.ende === kmM, JSON.stringify([her.w[0], her.ende]));
+
+  // --- Zwischen Monaten wischen (Cardio) ---
+  await page.waitForTimeout(300);
   P.ok('Start: laufender Monat', (await titel()) === name(monat(0)));
-  // gewischt wird auf Höhe der großen Zahl: Seit v165 liegt in der Mitte der Seite der Graph des Monats, und auf einem Graphen liest ein Zug Werte ab statt zu blättern (wie im Gewicht).
-  // Die Höhe wird gemessen (seit v270 ohne Wochenleiste darüber; vorher fest 330 px)
-  const zy = await page.evaluate(() => { const r = document.querySelector('#v-haushalt .hero h1').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
+  // gewischt wird auf Höhe der großen Zahl: Auf einem Graphen liest ein Zug Werte ab statt zu blättern (wie im Gewicht). Die Höhe wird gemessen.
+  const zy = await page.evaluate(() => { const r = document.querySelector('#v-training .hero h1').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
   await wischen(ctx, page, 300, zy, 80, zy + 5);
   P.ok('nach links im laufenden Monat: bleibt (kein Monat in der Zukunft)', (await titel()) === name(monat(0)));
   await wischen(ctx, page, 80, zy, 300, zy + 5);
   P.ok('nach rechts: Vormonat', (await titel()) === name(monat(1)));
   // Nach dem Schieben des Monats (0,28 s) geht die Klasse go-p wieder: Danach darf nichts ein zweites Mal einblenden (bis v104 tat es das, wie nach dem Wechsel des Bereichs)
-  const minM = await ruhig('#v-haushalt');
+  const minM = await ruhig('#v-training');
   P.ok('nach dem Wischen blendet der Bereich nicht ein zweites Mal ein', minM === 1, String(minM));
   await wischen(ctx, page, 300, zy, 80, zy + 5);
   P.ok('nach links: wieder der laufende Monat', (await titel()) === name(monat(0)));
@@ -92,10 +97,10 @@ lauf(async () => {
   await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 0; });
 
   // --- Die große Zahl zählt beim Blättern kurz hoch (Vormonat und laufender Monat haben verschiedene Werte) ---
-  const zahl = () => text(page, '#v-haushalt .hero .num');
+  const zahl = () => text(page, '#v-training .hero .num');
   const ziel = await zahl();
-  await page.click('#v-haushalt .mnav [data-m="prev"]'); await page.waitForTimeout(700); const vor = await zahl();
-  await page.click('#v-haushalt .mnav [data-m="next"]'); await page.waitForTimeout(110); const mitten = await zahl();
+  await page.click('#v-training .mnav [data-m="prev"]'); await page.waitForTimeout(700); const vor = await zahl();
+  await page.click('#v-training .mnav [data-m="next"]'); await page.waitForTimeout(110); const mitten = await zahl();
   await page.waitForTimeout(600);
   P.ok('beim Blättern läuft die Zahl: unterwegs ein Zwischenwert', vor !== ziel && mitten !== ziel && mitten !== vor, JSON.stringify({ vor, mitten, ziel }));
   P.ok('am Ende steht genau der richtige Wert', (await zahl()) === ziel);
@@ -104,19 +109,20 @@ lauf(async () => {
   P.ok('Kopfzeile läuft weich aus und fängt keine Tipps ab', await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.top')); return /gradient/.test(c.backgroundImage) && c.pointerEvents === 'none' && getComputedStyle(document.querySelector('#gear')).pointerEvents === 'auto'; }));
   await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 0; }); await page.waitForTimeout(350);
 
-  // --- Blatt nach unten wegziehen ---
-  await page.click('#v-haushalt [data-m="add"]'); await page.waitForTimeout(400);
-  const oben = await page.evaluate(() => Math.round(document.querySelector('#msheet').getBoundingClientRect().top));
+  // --- Blatt nach unten wegziehen (Blatt „Gewicht eintragen“; bis zum Ausbau am Blatt der Ausgabe) ---
+  await bereich(page, 'gewicht'); await page.waitForTimeout(300);
+  await page.click('#v-gewicht [data-w="add"]'); await page.waitForTimeout(400);
+  const oben = await page.evaluate(() => Math.round(document.querySelector('#wsheet').getBoundingClientRect().top));
   await wischen(ctx, page, 195, oben + 30, 197, oben + 70, 400);
-  P.ok('kurzer, langsamer Zug: Blatt bleibt offen', await offen('#msheet'));
-  P.ok('und steht wieder an seinem Platz', (await page.evaluate(() => Math.round(document.querySelector('#msheet').getBoundingClientRect().top))) === oben);
+  P.ok('kurzer, langsamer Zug: Blatt bleibt offen', await offen('#wsheet'));
+  P.ok('und steht wieder an seinem Platz', (await page.evaluate(() => Math.round(document.querySelector('#wsheet').getBoundingClientRect().top))) === oben);
   await wischen(ctx, page, 195, oben + 30, 197, oben + 330, 200);
-  P.ok('langer Zug nach unten: Blatt ist zu', !(await offen('#msheet')));
-  await page.click('#v-haushalt [data-m="add"]'); await page.waitForTimeout(400);
-  P.ok('Blatt öffnet danach wieder normal', (await offen('#msheet')) && (await page.evaluate(() => Math.round(document.querySelector('#msheet').getBoundingClientRect().top))) === oben);
+  P.ok('langer Zug nach unten: Blatt ist zu', !(await offen('#wsheet')));
+  await page.click('#v-gewicht [data-w="add"]'); await page.waitForTimeout(400);
+  P.ok('Blatt öffnet danach wieder normal', (await offen('#wsheet')) && (await page.evaluate(() => Math.round(document.querySelector('#wsheet').getBoundingClientRect().top))) === oben);
   await wischen(ctx, page, 195, oben + 300, 197, oben + 100, 200);
-  P.ok('Zug nach oben schließt nicht', await offen('#msheet'));
-  await page.click('#ms-close');
+  P.ok('Zug nach oben schließt nicht', await offen('#wsheet'));
+  await page.click('#ws-close');
 
   // Im gescrollten Blatt scrollt der Zug nach unten, er schließt nicht (Blatt der Übung ist lang)
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]'); await page.click('#v-training h2.sec [data-k="ordnen"]'); await page.click('#osheet [data-k="ex"]'); await page.waitForTimeout(400);
@@ -158,15 +164,15 @@ lauf(async () => {
   await page.touchscreen.tap(195, g.y - 60); await page.waitForTimeout(150);
   P.ok('Tipp daneben blendet es aus', !(await page.$('.g-scrub')));
 
-  // Balken (Finanzen, Jahr)
-  await bereich(page, 'haushalt'); await page.click('#v-haushalt [data-m="mode"][data-v="year"]'); await page.waitForTimeout(200);
-  const balken = await page.evaluate(() => JSON.parse(document.querySelector('#v-haushalt svg.scrub').dataset.pts).map(p => p[2]).join(' | '));
-  P.ok('Balken tragen Monat und Betrag', /[A-Z][a-zä]+ · [+−][\d.]+ €/.test(balken), balken);
-  await page.click('#v-haushalt [data-m="mode"][data-v="month"]');
+  // Balken (Cardio, Jahr; bis zum Ausbau an den Finanzen)
+  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.click('#v-training [data-t="mode"][data-v="year"]'); await page.waitForTimeout(200);
+  const balken = await page.evaluate(() => JSON.parse(document.querySelector('#v-training svg.scrub.balken').dataset.pts).map(p => p[2]).join(' | '));
+  P.ok('Balken tragen Monat und Kilometer', /[A-Z][a-zä]+ · [\d.]+,\d km/.test(balken), balken);
+  await page.click('#v-training [data-t="mode"][data-v="month"]');
   /* Blatt „Plan“ (v126): eine Einheit mit dem Finger am Griff über die andere ziehen. Die Beispieldaten haben zwei Einheiten (Oberkörper, Beine);
      die zweite Zeile wird über die Mitte der ersten gezogen → Reihenfolge getauscht und gespeichert, das Blatt bleibt offen (der Griff zieht es nicht weg). */
   await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-  await bereich(page, 'training'); await page.waitForTimeout(200);
+  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]'); await page.waitForTimeout(200);
   const oVor = await page.$$eval('#v-training .rows.one .name', l => l.map(x => x.textContent).join(' | '));
   await page.click('#v-training h2.sec [data-k="ordnen"]'); await page.waitForTimeout(500);
   const og = await page.evaluate(() => { const l = [...document.querySelectorAll('#o-items .prow')], a = l[1].querySelector('.griff').getBoundingClientRect(), z = l[0].getBoundingClientRect(); return { x: a.left + a.width / 2, y: a.top + a.height / 2, zy: z.top + 6 }; });

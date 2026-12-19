@@ -1,21 +1,19 @@
 // Klappzeilen: Verläufe und Stammdaten sind je eine eingeklappte Zeile mit Anzahl, „Hinzufügen“ sitzt als Plus in der Überschrift
 // oder als letzte Zeile der aufgeklappten Liste, Heute zeigt die Kurzfassung. Auf und zu liegt in einem Zustand (fo) mit einem Weg (data-fold).
-const { oeffnen, text, bereich, ebene, pruefer, lauf, blaetterZu, zahlWahl, tag, monat } = require('./lib');
+const { oeffnen, text, bereich, pruefer, lauf, blaetterZu, zahlWahl, tag, monat } = require('./lib');
 const { beispiel } = require('./daten');
 
 /* Beispieldaten, ergänzt um das, was sonst vom Kalendertag abhinge oder fehlt: ein Lauf und eine Einheit von heute (am Monatsersten gäbe es
-   sonst keine Zeile „Läufe“ und „Einheiten“) und eine Umbuchung von heute. */
+   sonst keine Zeile „Läufe“ und „Einheiten“). Finanzen und Planer sind ausgebaut (19.12.): Ihre Beispieldaten bleiben gespeichert, zu sehen ist davon nichts. */
 function daten() {
-  const d = beispiel(), y = tag(0).slice(0, 4);
+  const d = beispiel();
   d.T.runs.heute = { d: tag(0), m: 5000, s: 1500, hr: 150, k: 'out' };
   d.K.log[tag(0)] = { e1: [[70, 8], [70, 7]] }; d.K.meta[tag(0)] = { dur: 1800, plan: 'p1' };
   /* Einheiten im Vormonat und vor 13 Monaten (bis v271 für die Verbesserung im Jahr; seit v272 hat das „i“ im Gym das Tempo) */
   d.K.log[monat(1) + '-15'] = { e1: [[65, 8]] }; d.K.log[monat(13) + '-15'] = { e1: [[60, 8]] };
-  d.MY[y].tx.um = { d: tag(0), a: 5000, k: 'tr', acc: 'giro', to: 'spar', c: '', n: '', t: Date.now() };
   return d;
 }
 const leer = () => ({ S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: {} }, MF: { fixed: {} }, MY: {}, T: { runs: {} }, K: { ex: {}, log: {}, plans: {}, meta: {}, live: null }, N: { folders: {}, tasks: {}, notes: {} } });
-const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
 /* Läuft in der Seite. Misst für jede Aktion in einer Überschrift, wie weit ein Tipp von der Mitte des Knopfs aus noch den Knopf trifft
    (elementFromPoint, in ganzen Pixeln), und den Abstand dieser Fläche zur Liste darunter und zu dem, was darüber steht. */
@@ -57,10 +55,10 @@ lauf(async () => {
   let { browser, page, fehler } = await oeffnen({ daten: d });
   const kurz = () => page.waitForTimeout(120);
   const z = sel => page.$$eval(sel, l => l.length);
-  const zeit = async (wo, v) => { await page.click('#v-' + wo + ' [data-' + (wo === 'haushalt' ? 'm' : 't') + '="mode"][data-v="' + v + '"]'); await kurz(); };
+  const zeit = async (wo, v) => { await page.click('#v-' + wo + ' [data-t="mode"][data-v="' + v + '"]'); await kurz(); };
   const tipp = async key => { await page.click('.view:not([hidden]) [data-fold="' + key + '"]'); await page.waitForTimeout(60); };
   /* Stand einer Klappzeile im sichtbaren Bereich: offen?, Angabe rechts, Zahl der Zeilen darunter. Gezählt werden die Zeilen derselben Liste
-     ohne die Klappzeile und ohne Aktionszeilen („+ Fixkosten“); steht der Inhalt unter der Liste, zählen dort die Einträge (Gewicht) oder Kategorien. */
+     ohne die Klappzeile und ohne Aktionszeilen; steht der Inhalt unter der Liste, zählen dort die Einträge (Gewicht). */
   const stand = key => page.evaluate(k => {
     const v = document.querySelector('.view:not([hidden])'), b = v.querySelector('[data-fold="' + k + '"]'); if (!b) return null;
     const ul = b.closest('ul'), kasten = ul.nextElementSibling, nach = kasten && kasten.classList.contains('nach') ? kasten.firstElementChild : kasten, auf = b.getAttribute('aria-expanded') === 'true';   // seit v83 liegt der Inhalt unter der Liste in einem Kasten (.nach)
@@ -82,10 +80,10 @@ lauf(async () => {
     P.ok(name + ': ein zweiter Tipp klappt zu', !a2.auf && a2.zeilen === 0 && a2.rechts === String(soll), JSON.stringify(a2));
   };
   const imMonat = k => k.slice(0, 7) === ym, imJahr = k => k.slice(0, 4) === jahr;
-  const tx = Object.values(d.MY[jahr].tx), monate = l => new Set(l.filter(imJahr).map(k => k.slice(0, 7))).size;
+  const monate = l => new Set(l.filter(imJahr).map(k => k.slice(0, 7))).size;
 
   // --- Teil 1: jede Klappzeile ist zu, geht auf und wieder zu; die Zahl rechts stimmt ---
-  /* Gezeichnet sind nach dem Start mindestens: Einträge (Gewicht) und Ausgaben (Finanzen; Vermögen mit „Umbuchungen“ ist seit v156 ausgebaut). Die Sicherung ist seit v106 keine Klappzeile mehr (Einstellungen). */
+  /* Gezeichnet sind nach dem Start mindestens: Einträge (Gewicht). Die Sicherung ist seit v106 keine Klappzeile mehr (Einstellungen), die Ausgaben sind mit den Finanzen ausgebaut. */
   const start = await page.$$eval('[data-fold]', l => l.map(b => b.dataset.fold + (b.getAttribute('aria-expanded') === 'true' ? ' offen' : '')));
   P.ok('nach dem Start ist in keinem Bereich etwas aufgeklappt', ['eintraege'].every(k => start.includes(k)) && !start.includes('ausgaben') && !start.includes('sicherung') && !start.some(k => k.includes('offen')), start.join(', '));
 
@@ -103,28 +101,6 @@ lauf(async () => {
     P.ok('Gewicht: ein Tipp auf den Monat klappt ihn zu', (await z(imJuengsten)) === 0 && (await page.getAttribute(juengster, 'aria-expanded')) === 'false');
     for (let i = 0; i < 12 && await z('#v-gewicht .mon[aria-expanded="false"]'); i++) { await page.click('#v-gewicht .mon[aria-expanded="false"]'); await page.waitForTimeout(40); }
   });
-
-  /* Budget im laufenden Monat. Ausgaben: die Buchungen der Beispieldaten im laufenden Monat ohne Einnahmen und Umbuchungen (am 18.: vor 0, 1, 2, 3, 5, 6, 8, 9, 11 Tagen → 9).
-     Einnahmen: Gehalt (fest) und der Flohmarkt vor 12 Tagen, wenn er im laufenden Monat liegt (am 18.: 2). Fixkosten: Miete, Handy, Fitnessstudio → 3. */
-  /* Seit v271 (Ebenen) keine Klappzeilen mehr im Monat: jede Summe öffnet ihre Ebene mit der ganzen Liste */
-  await bereich(page, 'haushalt');
-  const ebZ = async v => { await ebene(page, v); await kurz(); return page.evaluate(() => { const v = document.querySelector(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt)'), ul = v.querySelector('.entries');
-    return { tx: v.querySelectorAll('[data-m="tx"]').length, zeilen: ul ? [...ul.children].filter(li => !li.querySelector('.act')).length : 0, letzte: ul ? ul.lastElementChild.textContent.trim() : '', zur: !!document.querySelector('#ansheet[open] #an-close') }; }); };
-  const sAus = tx.filter(t => t.k === 'out' && imMonat(t.d)).length, e1 = await ebZ('aus');
-  P.ok('Blatt „Ausgaben“: alle ' + sAus + ' Ausgaben des Monats, Kreuz da', e1.tx === sAus && e1.zur, JSON.stringify(e1));
-  const sEin = 1 + (imMonat(tag(12)) ? 1 : 0), e2 = await ebZ('ein');
-  P.ok('Ebene „Einnahmen“: ' + sEin + ' Zeilen, zuletzt „+ Feste Einnahme“', e2.zeilen === sEin && e2.letzte === 'Feste Einnahme', JSON.stringify(e2));
-  const e3 = await ebZ('fix');
-  P.ok('Ebene „Fixkosten“: 3 Zeilen, zuletzt „+ Fixkosten“', e3.zeilen === 3 && e3.letzte === 'Fixkosten', JSON.stringify(e3));
-  await ebene(page, '');
-  P.ok('erste Seite ohne Klappzeilen', !(await page.$(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-fold]')));
-  /* Budget im Jahr. Monate: Die festen Posten laufen seit zehn Monaten, also hat jeder Monat des Jahres bis heute Einträge, höchstens aber elf (im November: 11).
-     Kategorien: so viele verschiedene, wie die Ausgaben des Jahres tragen (im November: Lebensmittel, Essen gehen, Spaß, Drogerie, Kleidung → 5). */
-  await zeit('haushalt', 'year');
-  await klappe('Budget im Jahr „Monate“', 'budgetMonate', Math.min(+ym.slice(5), 11));
-  await klappe('Budget im Jahr „Flexible Kosten nach Kategorie“', 'kategorien', new Set(tx.filter(t => t.k === 'out' && imJahr(t.d)).map(t => t.c)).size);
-  await zeit('haushalt', 'month');
-
 
   /* Cardio: die Läufe der Beispieldaten im laufenden Monat (am 18.: vor 1, 4, 8, 12, 17 Tagen) und der von heute → 6. Im Jahr: so viele Monate, wie Läufe haben. */
   const laeufe = Object.values(d.T.runs).map(r => r.d);
@@ -145,19 +121,17 @@ lauf(async () => {
 
 
   // --- Teil 2: Aufgeklapptes bleibt im Bereich offen und klappt beim Wechsel des Bereichs zu ---
-  // Blatt „Fixkosten“ (v278, bis v277 Ebene in der Seite) bleibt beim Blättern und nach einem Blatt darüber; das Kreuz schließt es, dann steht die erste Seite
-  await bereich(page, 'haushalt'); await ebene(page, 'fix'); await kurz();
-  const fix = async () => page.evaluate(() => document.querySelector('#ansheet').open && document.querySelector('#an-title').textContent === 'Fixkosten' && document.querySelectorAll('#an-body [data-m="fixed"]').length === 3);
-  await page.click('#an-body .mnav button:first-child'); await kurz();
-  P.ok('Blatt „Fixkosten“ bleibt beim Blättern zum Vormonat', await fix() && (await text(page, '#an-body .mnav b')).indexOf(MON[+monat(1).slice(5) - 1]) === 0, await text(page, '#an-body .mnav b'));
-  await page.click('#an-body .mnav button:last-child'); await kurz();
-  P.ok('… und beim Blättern zurück', await fix() && (await text(page, '#an-body .mnav b')).indexOf(MON[+ym.slice(5) - 1]) === 0);
-  await page.click('#an-body [data-m="fixed"]'); await kurz();
-  const blattAuf = await page.isVisible('#msheet[open]');
-  await page.click('#ms-close'); await kurz();
-  P.ok('… und nach dem Öffnen und Schließen eines Blatts darüber', blattAuf && await fix());
+  // Blatt einer Ebene (ansheet, v278; bis zum Ausbau am Blatt „Fixkosten“ der Finanzen geprüft, jetzt an „Kraft“ im Gym): bleibt nach einem Blatt darüber; das Kreuz schließt es, dann steht die Gym-Seite
+  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]'); await kurz(); await page.click('#v-training .fig-go[data-k="eb"]'); await kurz();
+  const kraftEb = async () => page.evaluate(() => document.querySelector('#ansheet').open && !document.querySelector('#ansheet').classList.contains('zu') && document.querySelector('#an-title').textContent === 'Kraft' ? document.querySelectorAll('#an-body [data-k="ex"]').length : -1);
+  const uebungen = Object.keys(d.K.ex).length;
+  P.ok('Blatt „Kraft“: offen, mit allen ' + uebungen + ' Übungen der Beispieldaten', (await kraftEb()) === uebungen, String(await kraftEb()));
+  await page.click('#an-body [data-k="ex"]'); await kurz();
+  const blattAuf = await page.isVisible('#xsheet[open]');
+  await page.click('#xs-close'); await kurz();
+  P.ok('… und bleibt nach dem Öffnen und Schließen eines Blatts darüber (Blatt der Übung)', blattAuf && (await kraftEb()) === uebungen);
   await page.click('#an-close'); await kurz(); await kurz();
-  P.ok('das Kreuz schließt das Blatt, die erste Seite steht', !(await page.evaluate(() => document.querySelector('#ansheet').open)) && !!(await page.$('#v-haushalt .kv-go')));
+  P.ok('das Kreuz schließt das Blatt, die Gym-Seite steht', !(await page.evaluate(() => document.querySelector('#ansheet').open)) && !!(await page.$('#v-training .fig-go')));
 
 
   /* Gewicht: Der jüngste Monat ist ohne Merker offen. Klappt man ihn zu und wechselt den Bereich, gilt wieder der erste Blick: Einträge zu, darin der jüngste Monat offen. */
@@ -181,14 +155,6 @@ lauf(async () => {
     P.ok(name, offen && t === titel && (!kopf || h.indexOf(kopf) === 0), JSON.stringify({ offen, t, h }));
     await blaetterZu(page); await kurz();
   };
-  await bereich(page, 'haushalt'); await ebene(page, 'aus');
-  await blatt('„+ Budget“ steht in der Überschrift „Budget“ der Ebene „Ausgaben“ und öffnet das Blatt „Budget“', '.sec-a[data-m="budget"]', '#msheet', '#ms-title', 'Budget', 'Budget');
-  await ebene(page, 'ein');
-  await blatt('„+ Feste Einnahme“ in der Ebene „Einnahmen“ öffnet das Blatt „Feste Einnahme“', '.act[data-m="newin"]', '#msheet', '#ms-title', 'Feste Einnahme');
-  await ebene(page, 'fix');
-  await blatt('„+ Fixkosten“ in der Ebene „Fixkosten“ öffnet das Blatt „Fixkosten“', '.act[data-m="newfix"]', '#msheet', '#ms-title', 'Fixkosten');
-  await ebene(page, '');
-  P.ok('auf der ersten Seite gibt es die Aktionszeilen nicht', (await z(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .act')) === 0);
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]'); await kurz();
   await blatt('„Anpassen“ bei „Plan“ öffnet das Blatt „Plan“ (v126)', '.sec-a[data-k="ordnen"]', '#osheet', '#os-title', 'Plan', 'Plan');
   await browser.close(); fehler.forEach(f => P.ok(f, false));
@@ -202,7 +168,6 @@ lauf(async () => {
   };
   for (const breite of [390, 320]) {
     const o = await oeffnen({ daten: d, breite }), p = o.page, b = ' (' + breite + ' px)', k = () => p.waitForTimeout(100);
-    await bereich(p, 'haushalt'); await ebene(p, 'aus'); await k(); await tippTest(p, 'Budget', 'Budget', b); await ebene(p, '');
     await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="kraft"]'); await k(); await tippTest(p, 'Gym', 'Anpassen', b);
 
     if (breite === 320) {
@@ -218,12 +183,7 @@ lauf(async () => {
         }
       };
       await bereich(p, 'heute'); await passt('Heute', 0);   // seit v106 ohne Klappzeile (die Sicherung liegt in den Einstellungen)
-      await bereich(p, 'routinen'); await passt('Notizen', 0);
       await bereich(p, 'gewicht'); await passt('Gewicht', 3);
-      await bereich(p, 'haushalt'); await p.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await p.click('#v-haushalt [data-m="mode"][data-v="year"]'); await k(); await passt('Budget im Jahr', 2);
-      await p.evaluate(() => { const d = document.querySelector("#ansheet"); if (d.open) d.close(); }); await p.click('#v-haushalt [data-m="mode"][data-v="month"]'); await k(); await passt('Budget', 0);
-      for (const v of ['aus', 'ein', 'fix']) { await ebene(p, v); await k(); await passt('Budget, Ebene ' + v, 0); }   // v271
-      await ebene(p, '');
       await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="cardio"]'); await k(); await passt('Cardio', 1);
       await p.click('#v-training [data-t="mode"][data-v="year"]'); await k(); await passt('Cardio im Jahr', 1);
       await p.click('#v-training .subtabs [data-v="kraft"]'); await k(); await passt('Gym im Jahr', 1);   // seit v148 „Monate | Übungen“ in einer Leiste: je Teil eine offene Liste
@@ -235,10 +195,8 @@ lauf(async () => {
   // --- Teil 5: Heute ist die Kurzfassung ---
   ({ browser, page, fehler } = await oeffnen({ daten: d }));
   await bereich(page, 'heute');
-  /* Seit v132 stehen auf Heute keine Notizen mehr (sein Wunsch): Die sieben stehen im Planer, je mit dem Tag darunter */
-  P.ok('Heute: keine Notizen, keine Aufgaben aus dem Speicher', (await z('#v-heute .nrow')) === 0 && (await z('#v-heute .trow')) === 0);
-  await bereich(page, 'routinen'); await kurz();
-  P.ok('Planer: alle sieben Notizen, mit zweiter Zeile', (await z('#n-main .nrow')) === 7 && (await z('#n-main .nrow .l small')) === 7, (await z('#n-main .nrow')) + ' / ' + (await z('#n-main .nrow .l small')));
+  /* Seit v132 stehen auf Heute keine Notizen mehr (sein Wunsch); die sieben der Beispieldaten sind seit dem Ausbau des Planers nur noch gespeichert */
+  P.ok('Heute: keine Notizen, keine Aufgaben aus dem Speicher', (await z('#v-heute .nrow')) === 0 && (await z('#v-heute .trow')) === 0 && !/Gliederung|Druckerpapier|Kapitel 3|Folien für das Seminar/.test(await text(page, '#v-heute')), await text(page, '#v-heute'));
 
   // --- Teil 6: Sicherung (seit v106 hinter dem Zahnrad auf Heute, sein Wunsch: „diesen Button Sicherung ausblenden, nur einblenden, wenn lange keine Sicherung“) ---
   /* Ohne gespeicherte Sicherung und mit Einträgen, die älter als 7 Tage sind, ist die Sicherung fällig: Dann steht die Erinnerung oben auf Heute. Sonst steht auf Heute nichts zur Sicherung.
@@ -264,6 +222,14 @@ lauf(async () => {
   await page.evaluate(() => { const t = new Date(); t.setHours(12, 0, 0, 0); t.setDate(t.getDate() - 8); localStorage.setItem('takt.backup', String(t.getTime())); });
   await page.reload(); await page.waitForTimeout(300); await bereich(page, 'heute'); s = await sich();
   P.ok('Sicherung 8 Tage alt: Erinnerung oben', s.oben === 'Letzte Sicherung vor 8 Tagen Jetzt sichern', JSON.stringify(s));
+  /* Ohne Sicherung zählt der älteste Eintrag, seit dem Ausbau (19.12.) auch eine Gym-Einheit oder ein Lauf (bis v309 nicht: Wer nur trainierte, wurde nie erinnert).
+     8 Tage alt: 8 ≥ 7, fällig. Gegenfall: Lauf und Einheit vor 6 Tagen, keine Erinnerung. */
+  { const nur = x => Object.assign({ S: { routines: [], running: null }, LY: {} }, x), lf = i => ({ runs: { a: { d: tag(i), m: 5000, s: 1500, hr: 150 } } }), gym = i => ({ ex: { e1: { n: 'Bankdrücken' } }, log: { [tag(i)]: { e1: [[60, 8]] } }, plans: {}, meta: {}, live: null });
+    for (const [was, dat, soll] of [['nur ein Lauf vor 8 Tagen: Erinnerung oben', nur({ T: lf(8) }), 'Noch keine Sicherung gespeichert Jetzt sichern'], ['nur eine Gym-Einheit vor 8 Tagen: Erinnerung oben', nur({ K: gym(8) }), 'Noch keine Sicherung gespeichert Jetzt sichern'],
+      ['Gegenfall, Lauf und Gym-Einheit vor 6 Tagen: keine Erinnerung', nur({ T: lf(6), K: gym(6) }), '']]) {
+      const o = await oeffnen({ daten: dat }), oben = await text(o.page, '#v-heute .remind[data-h="export"]');
+      P.ok('Sicherung, ' + was, oben === soll, oben);
+      await o.browser.close(); fehler.push(...o.fehler); } }
 
   // --- Teil 7: Erklärungen erst nach Tipp auf das „i“; Farbe nur an der Veränderung ---
   /* Eine offene Erklärung bleibt stehen, wenn man die Klappzeile darunter antippt: Vorher verschwand sie beim Zeichnen, und die angetippte Zeile sprang um ihre Höhe nach oben.
@@ -280,10 +246,7 @@ lauf(async () => {
      Vorher zog der Text selbst noch einmal 8 px hoch und saß 2 px in der Überschrift. */
   const unterKopf = kopf => page.evaluate(t => { const h = [...document.querySelectorAll('.view:not([hidden]) > h2.sec, .view:not([hidden]) > .blk.wrap > h2.sec')].find(x => x.textContent.indexOf(t) === 0), a = h.nextElementSibling, n = a.nextElementSibling || (a.parentNode.classList.contains('wrap') ? a.parentNode.nextElementSibling : null), r = e => e.getBoundingClientRect();
     return { was: a.tagName + '.' + a.className, oben: Math.round((r(a).top - r(h).bottom) * 10) / 10, unten: n ? Math.round((r(n).top - r(a).bottom) * 10) / 10 : null }; }, kopf);
-  await bereich(page, 'heute'); await page.click('#v-heute [data-h="mode"][data-v="week"]'); await kurz(); await page.click('#v-heute [data-info="ins"]');
-  let uk = await unterKopf('Zusammenhänge');
-  P.ok('Heute, Woche: die Erklärung unter „Zusammenhänge“ hat 6 px Abstand zur Überschrift und 12 px zur Karte darunter', (await infoAuf('ins')) && uk.was === 'P.note' && uk.oben === 6 && uk.unten === 12, JSON.stringify(uk));
-  await page.click('#v-heute [data-h="mode"][data-v="day"]'); await kurz();
+  let uk;   // „Zusammenhänge“ (Heute, Woche) ist mit dem Umschalter ausgebaut; unterKopf prüft unten noch den Satz unter „Plan“
   await bereich(page, 'gewicht');
   /* Die Legende am Gewicht-Graphen (w-leg) ist mit v269 (Design A, randloser Graph) weggefallen; das Stehenbleiben einer offenen Erklärung prüft „Gym im Jahr“ unten */
   await tipp('eintraege');
@@ -373,19 +336,6 @@ lauf(async () => {
   P.ok('Gewicht: mit 300 Einträgen mehr formatiert ein Tipp auf eine Klappzeile nicht mehr Zahlen (zugeklappt entsteht die Liste nicht)',
     f56.offen === 'true' && f356.offen === 'true' && f56.eintr === '56' && f356.eintr === '356' && f56.n > 0 && f356.n - f56.n < 300, JSON.stringify({ f56, f356 }));
 
-  /* Leere Stammdaten: nur eine Ausgabe im Vormonat. Im laufenden Monat gibt es dann keine Budgets, keine Einnahmen und keine Fixkosten:
-     je eine Zeile mit Plus, die gleich das Blatt zum Anlegen öffnet. Leere Verläufe (Ausgaben) bekommen keine Zeile. */
-  const e = leer(), vm = monat(1) + '-10';
-  e.MY[vm.slice(0, 4)] = { tx: { a: { d: vm, a: 1000, k: 'out', c: 'essen', n: '' } } };
-  ({ browser, page, fehler } = await oeffnen({ daten: e }));
-  await bereich(page, 'haushalt'); await kurz();
-  /* Seit v271 (Ebenen): erste Seite ohne Klappzeilen; anlegen in der jeweiligen Ebene */
-  P.ok('ohne Stammdaten: keine Klappzeilen, die drei Summen mit Pfeil', (await z(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) [data-fold]')) === 0 && (await z(':is(#ansheet[open] #an-body, body:not(:has(#ansheet[open])) #v-haushalt) .kv-go')) === 3);
-  await ebene(page, 'aus'); await blatt('Ebene „Ausgaben“: „+ Budget“ öffnet das Blatt „Budget“', '.sec-a[data-m="budget"]', '#msheet', '#ms-title', 'Budget');
-  await ebene(page, 'ein'); await blatt('Ebene „Einnahmen“: „+ Feste Einnahme“ öffnet das Blatt „Feste Einnahme“', '.act[data-m="newin"]', '#msheet', '#ms-title', 'Feste Einnahme');
-  await ebene(page, 'fix'); await blatt('Ebene „Fixkosten“: „+ Fixkosten“ öffnet das Blatt „Fixkosten“', '.act[data-m="newfix"]', '#msheet', '#ms-title', 'Fixkosten');
-  await browser.close();
-
   /* Cardio, Kachel „Effizienz“: Das Plus oder Minus zum Vormonat steht klein neben dem Wert (v66, vorher ein loser Satz unter den Kacheln). Uhr der Seite auf dem 15., je ein Lauf am 10. dieses und des letzten Monats.
      Dieser Monat: 5000 m in 1500 s mit Puls 150 → 5000 / (25 × 150) = 1,333. Vormonat 5000 m in 1620 s mit Puls 152 → 5000 / (27 × 152) = 1,218. 1,333 / 1,218 = 1,094 → „+9,4 %“, grün.
      Zweiter Fall, Vormonat 5000 m in 1800 s mit Puls 160 → 5000 / (30 × 160) = 1,042. 1,333 / 1,042 = 1,280 → ab 10 % ohne Nachkommastelle „+28 %“ (sonst wird die Kachel bei 320 px zu eng). */
@@ -451,7 +401,7 @@ lauf(async () => {
     K: { ex: { e1: { n: 'Bankdrücken' } }, log: { '2026-11-12': { e1: [[70, 8], [60, 7]] } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }] } }, meta: {}, live: null } };
   const h8 = await oeffnen({ daten: hd, uhr: new Date(2026, 10, 15, 12) }), q8 = h8.page, w8 = () => q8.waitForTimeout(200);
   await bereich(q8, 'heute');
-  P.ok('Heute: keine Wochenleiste mehr (sein Wort 18.12.), Kalender über das Zeichen oben', !(await q8.$('#v-heute .wk')) && await q8.isVisible('#kalknopf'));
+  P.ok('Heute: keine Wochenleiste mehr (sein Wort 18.12.), auch kein Kalender-Zeichen oben (mit den Terminen ausgebaut, 19.12.)', !(await q8.$('#v-heute .wk')) && !(await q8.$('#kalknopf')));
   const ov8 = await q8.$$eval('#v-heute .hk', l => l.map(b => b.innerText.replace(/\s+/g, ' ').trim()));
   P.ok('Heute, Kacheln: Gewicht und Training (2 Einheiten: 1 × Gym, 5,0 km); keine Arbeit, keine Uni, keine Finanzen', ov8.length === 2 && ov8[0].startsWith('Gewicht 80,1kg') && ov8[1] === 'Training 2Einheiten 1 × Gym · 5,0 km', JSON.stringify(ov8));
   { const pk = await q8.$$eval('#v-heute .hk-woche i', l => l.map(i => i.className.trim() || '-').join(' ')); P.ok('Heute, Training: je Wochentag ein Punkt, Donnerstag (12.11.) und Sonntag trainiert, Sonntag ist heute', pk === '- - - an - - an heute', pk); }

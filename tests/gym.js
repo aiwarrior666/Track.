@@ -143,25 +143,6 @@ lauf(async () => {
   P.ok('15 plus 6 Sätze: Hinweis statt Abschneiden, beide Tage unverändert', await page.isVisible('#k-err') && JSON.stringify((await gespeichert(page)).K.log) === JSON.stringify(vorLimit));
   await browser.close();
 
-  // --- Woche auf Heute: Gym wird erst ab der ersten Einheit gezeigt und verglichen ---
-  // Einheiten heute, vor 14 und vor 21 Tagen (die erste überhaupt). Wochen von heute zurück: 1, 0, 1, 1 Einheiten, davor gab es kein Gym.
-  const K2 = { ex: { a: { n: 'Rudern' } }, log: {}, plans: {}, meta: {}, live: null };
-  [0, 14, 21].forEach(n => { K2.log[tag(n)] = { a: [[40, 10]] }; });
-  const w = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: K2 } });
-  const woche = async () => (await text(w.page, '#v-heute .kv')) || (await text(w.page, '#v-heute .note'));
-  const zurueck = async () => { await w.page.click('#v-heute .mnav [data-m="prev"]'); await w.page.waitForTimeout(150); };
-  await w.page.click('#v-heute [data-h="mode"][data-v="week"]'); await w.page.waitForTimeout(150);
-  P.ok('diese Woche: 1 Einheit, +1 (die Woche davor hatte keine)', (await woche()) === 'Gym 1Einheit +1', await woche());
-  await zurueck();
-  P.ok('Woche davor: 0 Einheiten, −1', (await woche()) === 'Gym 0Einheiten −1', await woche());
-  await zurueck();
-  P.ok('zwei Wochen zurück: 1 Einheit, gleich', (await woche()) === 'Gym 1Einheit gleich', await woche());
-  await zurueck();
-  P.ok('Woche der ersten Einheit: 1 Einheit, kein Vergleich', (await woche()) === 'Gym 1Einheit', await woche());
-  await zurueck();
-  P.ok('vor der ersten Einheit: keine Zeile „Gym“', !(await woche()).includes('Gym') && (await woche()).includes('Für diese Woche gibt es noch keine Einträge.'), await woche());
-  await w.browser.close();
-
   // --- Vorgabe, Rekord und „Zahl wählen“ (v85; der Punkt an der Übung ist seit v216 weg) ---
   /* Sechs Einheiten je Übung, vor 20, 17, 14, 11, 8 und 5 Tagen, je ein Satz mit 10 Wiederholungen. (Die Reihen Steht, Fällt, Steigt prüften bis v215 den Punkt an der Übung.)
      Vorgabe (Bereich 6–10 Wdh, an beiden Übungen als z: 10 gesetzt; ohne Angabe gälte seit v107 8–12): „Voll“ zuletzt 40×10, 40×10, 40×10 → alle am Ziel, Schritt 2,5 kg: 42,5 kg mit (53,33 / 42,5 − 1) × 30 = 7,6 → 7 Wdh; 1RM 42,5 × (1 + 7/30) = 52,4.
@@ -576,7 +557,7 @@ lauf(async () => {
   // v109 (sein Bildschirmfoto vom 25.11.: „ich will auf heute das nicht sehen mit gym“): Auf Heute steht kein Plan mehr, auch wenn einer dran ist
   P.ok('auf Heute steht kein Plan und kein Knopf zum Starten', await wp.evaluate(() => !document.querySelector('#v-heute .dran, #v-heute [data-k="start"]') && !document.querySelector('#v-heute').textContent.includes('Heute dran')));
   const zahlen = await wp.evaluate(() => { const st = window.__post.filter(m => m.art === 'stand').pop(); return st ? st.zahlen.map(z => z.b + ':' + z.t + ':' + z.w + ':' + z.s).join(' | ') : 'kein Stand'; });
-  P.ok('Widget „Überblick“: Gym mit der Einheit, die in der Runde noch offen ist (keine Läufe, kein Gewicht, keine Finanzen → nur diese Kachel)', zahlen === 'training:Gym:Beine:noch offen', zahlen);
+  P.ok('Widget „Überblick“: Gym mit der Einheit, die in der Runde noch offen ist (keine Läufe, kein Gewicht → nur diese Kachel)', zahlen === 'training:Gym:Beine:noch offen', zahlen);
   await bereich(wp, 'training');
   P.ok('seit v141 keine Karte „Stärkste / Schwächste Übung“ (sein Wort: „unten zu viel“)', !(await wp.$('#v-training .best')) && !(await text(wp, '#v-training')).includes('Stärkste Übung'));
   await blattZu(wp); await wp.click('#v-training [data-k=\"plan\"][data-id="p1"]'); await wp.waitForTimeout(200);
@@ -724,7 +705,7 @@ lauf(async () => {
   await einstSeite(ei, 'ber'); es16.start = await ei.evaluate(() => [...document.querySelectorAll('#es-body [data-h="start"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
   await einstSeite(ei, 'gym'); es16.res = await ei.evaluate(() => !document.querySelector('#es-res').hidden);
   P.ok('Einstellungen: Seiten Darstellung, Bereiche, Heute (Bereiche hinter ihrem Zahnrad); alle vier Kacheln an (seit 18.12.), Start ist Heute, „Nach der Reserve fragen“ ist da',
-    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Erholung:true | Belastung:true | Schlaf:true | Gewicht:true | Training:true' && es16.start === 'Heute* Planer Gesundheit Finanzen Training' && es16.res, JSON.stringify(es16));
+    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Erholung:true | Belastung:true | Schlaf:true | Gewicht:true | Training:true' && es16.start === 'Heute* Gesundheit Training' && es16.res, JSON.stringify(es16));
   await einstSeite(ei, 'heute');
   await ei.click('#esheet [data-h="ov"][data-v="gewicht"]');
   P.ok('Gewicht abgewählt: Schalter aus, gespeichert (E.aus.gewicht), die Zeile fehlt auf Heute', (await sw('[data-h="ov"][data-v="gewicht"]')) === 'false' && (await gespeichert(ei)).E.aus.gewicht === 1 && await ei.evaluate(() => !(document.querySelector('#v-heute .hk-c') || { textContent: '' }).textContent.includes('Gewicht')));
@@ -1399,5 +1380,5 @@ lauf(async () => {
     fehler.push(...oB.fehler, ...oC.fehler);
     await oC.browser.close(); await oB.browser.close();
   }
-  await P.ende(null, fehler.concat(pf1, pf2, pf3, oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, w.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, rf, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
+  await P.ende(null, fehler.concat(pf1, pf2, pf3, oMv.fehler, fp.fehler, mp.fehler, tp.fehler, o22.fehler, gg.fehler, gr.fehler, gq.fehler, gw.fehler, ga.fehler, o20.fehler, o17.fehler, o18.fehler, oKu.fehler, oSk.fehler, oUe.fehler, o19.fehler, o14.fehler, o15.fehler, o16.fehler, g.fehler, r.fehler, e.fehler, b5.fehler, h6.fehler, o7.fehler, rf, o10.fehler, o11.fehler, o12.fehler, o13.fehler));
 });
