@@ -3847,7 +3847,7 @@ const tMetricN = () => tArt() === 'is' ? E.cMetI || 'pace' : E.cMet || 'eff';   
 let N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: {}, nk: {}, nf: {}, lu: {}, wo: {}, ww: {} }, wp: {} };   // Planer: Notizen, Arbeit, Uni, Pflichten (bis v260), Wochenplan (v261); Aufbau siehe normN()
 let K = { ex: {}, log: {}, plans: {}, meta: {}, live: null };               // Kraft: Übungen { id: { n } } und Sätze { Datum: { id: [[kg, Wdh], ...] } }
 let kEb = '';   // Gym: zweite Ebene 'kraft' (Kraft seit Beginn, v272; v271 'fort'), leer = Gym-Seite
-let tSub = 'kraft', hMode = 'day', hWeek = '', hMonth = '';
+let tSub = 'kraft';
 /* Einstellungen der App (v110, sein „übernimm alle Einstellungen-Änderungen“ zu meiner Liste): start = Bereich, mit dem die App öffnet (fehlt = Heute),
    aus = Zeilen der Übersicht auf Heute, die er nicht sehen will ({ gewicht: 1, … }). Was nur das Training betrifft, steht in K (emp, res). */
 let E = { aus: {}, weg: {} };
@@ -4434,35 +4434,13 @@ const mfdoc = patchDoc(() => MF, v => { MF = normMF(v); });
 const mdocs = {};
 const mdoc = y => mdocs[y] || (mdocs[y] = patchDoc(() => MY[y] || { tx: {} }, v => { MY[y] = normMY(v); }));
 
-/* Beträge verbergen (v152, Einstellungen → Darstellung): Schaut jemand mit, stehen statt der Euro-Beträge Punkte da, überall, auch im Widget. Eingaben bleiben lesbar. */
-const verdeckt = () => E.diskret === 1;
-const minus = c => c < 0 && Math.round(-c / 100) ? '−' : '';   // Zeichen nach dem, was eur0() zeigt: −0,50 € steht als „−1“, −0,49 € als „0“ (Audit 5.12.; Math.round(−0,5) ist −0)
 
-/* Vor E.finAb (v180) gibt es keine Finanzen: weder feste Posten noch Buchungen; die festen Posten selbst bleiben und zählen ab dann wie bisher */
-const fixedIn = ym => Object.keys(MF.fixed).map(id => ({ id, f: MF.fixed[id] })).filter(x => x.f && x.f.from <= ym && (!x.f.to || x.f.to >= ym) && !(E.finAb && ym < E.finAb))
-  .map(x => ({ id: x.id, f: x.f, due: (ymIdx(ym) - ymIdx(x.f.from)) % x.f.every === 0 }));
-function txIn(ym) {
-  const y = E.finAb && ym < E.finAb ? null : MY[ym.slice(0, 4)], out = [];
-  if (y) for (const id in y.tx) { const t = y.tx[id]; if (t && t.d.slice(0, 7) === ym && t.k !== 'tr') out.push({ id, t }); }
-  /* Neueste oben: nach Tag, am selben Tag nach dem Zeitpunkt des Eintragens (t; sein Wort 12.12.: „immer nach Datum und Zeitpunkt, neuste ganz oben“) */
-  return out.sort((a, b) => a.t.d < b.t.d ? 1 : a.t.d > b.t.d ? -1 : (b.t.t || 0) - (a.t.t || 0) || (a.id < b.id ? 1 : -1));
-}
 
 const CHEV = d => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5') + '"/></svg>';
 const navHTML = (label, canNext, what) => '<div class="mnav"><button type="button" data-m="prev" aria-label="' + what + ' zurück">' + CHEV(-1) + '</button><b>' + label + '</b>' +
   '<button type="button" data-m="next" aria-label="' + what + ' vor"' + (canNext ? '' : ' disabled') + '>' + CHEV(1) + '</button></div>';
 /* Umschalter Monat/Jahr als eigene Reihe über den Pfeilen. m und y sind die Attribute der beiden Knöpfe. */
 const segMY = (year, m, y, mini) => '<div class="seg2' + (mini ? ' mini' : '') + '" role="group" aria-label="Zeitraum"><button type="button" ' + m + ' aria-pressed="' + !year + '">Monat</button><button type="button" ' + y + ' aria-pressed="' + year + '">Jahr</button></div>';
-/* Übrig im Lauf des Monats (v165, sein Wort: „geileren Graph bei Ausgaben/Einnahmen, der was Sinnvolles widerspiegelt“). lauf(): Wert je Tag, Tag 0 = Monatsanfang mit den festen Einnahmen
-   minus Fixkosten dieses Monats; jeder Tag nimmt seine Ausgaben weg und legt einmalige Einnahmen dazu. Der letzte Wert ist die große Zahl darüber (mSum().bal).
-   laufSVG(): die Linie des Monats bis heute bzw. bis zum Monatsende, gepunktet dahinter derselbe Lauf im Vormonat: Liegt die Linie darüber, ist mehr übrig als am selben Tag im Vormonat.
-   Ohne Buchung im Monat wäre es ein waagerechter Strich: dann kein Graph. */
-function lauf(ym, bis) {
-  let v = 0; fixedIn(ym).forEach(x => { if (x.due) v += x.f.kind === 'in' ? x.f.amount : -x.f.amount; });
-  const tag = {}; txIn(ym).forEach(x => { const d = +x.t.d.slice(8); tag[d] = (tag[d] || 0) + (x.t.k === 'in' ? x.t.a : -x.t.a); });
-  const w = [v]; for (let d = 1; d <= bis; d++) { v += tag[d] || 0; w.push(v); }
-  return w;
-}
 
 
 const aZeile = (dot, label, val, cls) => '<div class="kv"><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
@@ -8813,7 +8791,7 @@ const bkOrd = () => hInfo.sicherung.ordner ? 'Ordner: ' + hInfo.sicherung.ordner
    Neu gezeichnet wird Heute nur, wenn die Erinnerung oben kommt, geht oder ihren Satz wechselt, und nicht bei offenem Blatt (dessen Schließen zeichnet Heute ohnehin neu). */
 function bkPaint() {
   const s = hInfo.sicherung, due = backupDue(), alt = $('#bk-due'), er = $('#bk-err'), ms = $('#bk-msg'), set = (id, t) => { const el = $(id); if (el) el.textContent = t; };
-  if (hMode === 'day' && (alt ? alt.firstElementChild.textContent : '') !== due && !document.querySelector('dialog[open]:not(#esheet)')) renderHome();
+  if ((alt ? alt.firstElementChild.textContent : '') !== due && !document.querySelector('dialog[open]:not(#esheet)')) renderHome();
   set('#bk-msg', bkSub('')); if (ms) ms.classList.toggle('neg', bkBad());   // der Stand steht seit v106 in den Einstellungen, dort immer (auch wenn die Erinnerung oben steht)
   set('#bk-ord', bkOrd());
   if (er) { er.textContent = s.fehler; er.hidden = !s.fehler; }
@@ -9070,7 +9048,6 @@ function eSeiteHTML(k) {
       AKZ.map(a => '<button type="button" class="chip" data-h="akz" data-v="' + a[0] + '" aria-pressed="' + (akz() === a[0]) + '"><i class="kf" style="background:' + a[2] + '"></i>' + a[1] + '</button>').join('') + '</div>' +
       '<p class="note">Färbt Knöpfe, Verweise, Ringe und die Auswahl, dazu das Licht auf Heute.</p></div>' +
     '<ul class="entries"><li>' + schalter('licht', 'Licht hinter der Seite', E.licht !== 0) + '</li></ul>' +
-    secHTML('Datenschutz') + '<ul class="entries"><li>' + schalter('diskret', 'Beträge verbergen', verdeckt()) + '</li></ul><p class="note">Statt der Euro-Beträge stehen Punkte da, auf Heute, in Finanzen, bei der Arbeit und im Widget.</p>' +
     (HUELLE ? secHTML('Bedienung') + '<ul class="entries"><li>' + schalter('hapt', 'Haptik', E.hapt !== 0) + '</li></ul>' : '');
   if (k === 'ber') {
     const vs = [['heute', 'Heute'], ['gewicht', 'Gesundheit'], ['training', tName()]].filter(q => anV(q[0])), st = anV(E.start || 'heute') ? E.start || 'heute' : erster();
@@ -10389,7 +10366,7 @@ function nRuhe(hr, a, b) {
   const r = s.length >= NQ_MIN ? Math.round(s[Math.ceil(s.length / 10) - 1] * 10) / 10 : null;   // length / 10 statt 0.1 * length: 0.1 * 30 ist als Kommazahl knapp über 3
   return r != null && r >= 25 && r <= 150 ? r : null;   // dieselben Grenzen wie normT, sonst stünde der Wert nur bis zum nächsten Laden da
 }
-const nqZeig = () => { if ((gSub === 'nacht' || gSub === 'erholung') && !$('#v-gewicht').hidden) renderWeight(); if (!$('#v-heute').hidden && hMode === 'day') renderHome(); if (ngdlg.open) paintNacht(); };   // Prüfer 19.12.: auch die Kachel Erholung auf Heute   // nur die Seite der Nacht zeigt Ruhepuls und Erholung (Heute seit v271 nicht mehr)
+const nqZeig = () => { if ((gSub === 'nacht' || gSub === 'erholung') && !$('#v-gewicht').hidden) renderWeight(); if (!$('#v-heute').hidden) renderHome(); if (ngdlg.open) paintNacht(); };   // Prüfer 19.12.: auch die Kachel Erholung auf Heute   // nur die Seite der Nacht zeigt Ruhepuls und Erholung (Heute seit v271 nicht mehr)
 /* Die Antwort der iPhone-App trägt die Pulsmessungen einer Nacht: Ruhewert rechnen und speichern. veraltet: Die Nacht hat sich geändert, während die Antwort unterwegs war;
    der Wert gilt dann der alten Spanne und bleibt als alt markiert (nqx), bis die neue Antwort da ist. Ohne Pulsmessungen in der Antwort (iPhone gesperrt) bleibt alles, wie es ist. */
 function nqAntwort(tag, hr, veraltet) {
@@ -11143,7 +11120,7 @@ function stAntwort(o) {
   if (Object.keys(ST.teil).length < ST.soll) return;
   ST.holt = 0; const t = Object.values(ST.teil), z = k => [].concat(...t.map(x => x[k])).sort((a, b) => a[0] - b[0]);
   /* leer (Health aus, iPhone gesperrt): „noch keine Messung“, nächster Versuch in 5 Minuten (Prüfer 19.12.) */
-  const hr = z('hr'); ST.zeit = Date.now(); if (!hr.length) { if (!ST.dat) { if (!$('#v-heute').hidden && hMode === 'day') renderHome(); if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight(); } return; }
+  const hr = z('hr'); ST.zeit = Date.now(); if (!hr.length) { if (!ST.dat) { if (!$('#v-heute').hidden) renderHome(); if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight(); } return; }
   ST.dat = { hr, hv: z('hv'), st: z('st'), tag: todayKey() };
   /* Belastung von heute live: Zeit je Pulsstufe wie in der iPhone-App (Zeit bis zur nächsten Messung, höchstens 10 min), nur wach */
   const auf = (T.kp[ST.dat.tag] || {}).nb || 0, hh = [];
@@ -11151,10 +11128,10 @@ function stAntwort(o) {
   BL_LIVE[todayKey()] = Array.from(hh, v => Math.round((v || 0) * 10) / 10);
   stMerken();
   if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight();
-  if (!$('#v-heute').hidden && hMode === 'day') renderHome();
+  if (!$('#v-heute').hidden) renderHome();
   if (sEb && $('#ansheet').open) anMalen();
 }
-const stSicht = () => !document.hidden && ((gSub === 'belastung' && !$('#v-gewicht').hidden) || (!$('#v-heute').hidden && hMode === 'day') || !!sEb);
+const stSicht = () => !document.hidden && ((gSub === 'belastung' && !$('#v-gewicht').hidden) || (!$('#v-heute').hidden) || !!sEb);
 setInterval(() => { if (stSicht()) stHolen(); }, 6e4);
 document.addEventListener('visibilitychange', () => { if (stSicht()) stHolen(true); });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tab, [data-g="sub"], [data-h="stress"], [data-g="stress"]')) setTimeout(() => { if (stSicht()) stHolen(true); }, 0); }, true);
@@ -11434,7 +11411,7 @@ function healthForm(o) {
   /* v291: Hat sich an einer Nacht etwas geändert (die Uhr liefert nach dem Aufstehen nach), gilt ihre Kurve im Speicher als alt: nHolen holt sie neu */
   Object.keys(kp).forEach(d => { const k = NK[d], alt = T.kp[d] || {}; if (k && ['na', 'nb', 'nh', 'nv', 'nz', 'no', 'nr', 'pw', 'pr', 'pk', 'pt'].some(q => q in kp[d] && kp[d][q] !== alt[q])) { if (k === 'lädt') NKN[d] = 1; else k.wieder = 1; } });   // lädt: die Antwort unterwegs gilt noch der alten Spanne
   const nacht = p.kp && Object.keys(p.kp).some(d => p.kp[d].na);   // v242: Nachtwerte zeigt Gesundheit
-  const neu = () => { if (nacht) { renderWeight(); if (!$('#v-heute').hidden && hMode === 'day') renderHome(); svNaechteHolen(); } };   // v243: die Erholung auf Heute hängt an der Nacht
+  const neu = () => { if (nacht) { renderWeight(); if (!$('#v-heute').hidden) renderHome(); svNaechteHolen(); } };   // v243: die Erholung auf Heute hängt an der Nacht
   if (p.kp && !p.vo && p.rp == null) { tdoc.patch(p); neu(); }   // nur Körperwerte: Cardio zeigt sie nicht
   else if (Object.keys(p).length) { tdoc.patch(p); renderTraining(); neu(); }
   nqWeiter();   // v298: fehlende Ruhewerte der Nächte nachholen
