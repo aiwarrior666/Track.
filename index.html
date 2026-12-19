@@ -2682,15 +2682,10 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 
 
 <dialog tabindex="-1" id="csheet" aria-labelledby="cs-title">
-  <div class="cs-top"><button type="button" class="linkbtn" id="cs-close">Schließen</button><b id="cs-title"></b><button type="button" class="linkbtn" id="cs-today">Heute</button>
-    <span class="cs-akt" id="cs-akt" hidden><button type="button" data-c="suche" aria-label="Termine suchen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6"/><path d="M12.8 12.8l4.2 4.2"/></svg></button><button type="button" id="cs-plus" data-c="add" data-v="termin" aria-label="Termin eintragen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13"/></svg></button></span></div>
-  <div class="cs-sbar" id="cs-sbar" hidden><label class="cs-q"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6"/><path d="M12.8 12.8l4.2 4.2"/></svg><input id="cs-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Suchen" aria-label="Termine suchen"></label><button type="button" class="linkbtn" data-c="sucheZu">Abbrechen</button></div>
-  <h2 class="cs-mon" id="cs-mon"></h2>
+  <div class="cs-top"><button type="button" class="linkbtn" id="cs-close">Schließen</button><b id="cs-title"></b><button type="button" class="linkbtn" id="cs-today">Heute</button></div>
   <div class="cs-wd" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
   <div class="cs-body" id="cs-body"></div>
   <div class="cs-day" id="cs-day"></div>
-  <div class="cs-such" id="cs-such" hidden></div>
-  <button type="button" class="cs-heute" data-c="heute">Heute</button>
 </dialog>
 
 <input type="file" id="bk-file" accept="application/json,.json,.csv,text/csv,text/comma-separated-values" hidden>
@@ -3862,7 +3857,7 @@ let E = { aus: {}, weg: {} };
 const OV = [['erholung', 'Erholung'], ['belastung', 'Belastung'], ['schlaf', 'Schlaf'], ['gewicht', 'Gewicht'], ['training', 'Training']];
 const ovDa = k => k === 'training' ? istAn('kraft') || istAn('cardio') : istAn('gewicht');
 /* Zeilen des Widgets „Überblick“ (v155): höchstens vier in seiner Reihenfolge; das kleine Widget zeigt die ersten zwei. Ohne Wahl wie bisher Gym, Gewicht, Laufen, Finanzen. */
-const WID = [['gym', 'Gym'], ['gewicht', 'Gewicht'], ['laufen', 'Laufen'], ['geld', 'Finanzen'], ['arbeit', 'Arbeit'], ['uni', 'Uni']], WID_STD = ['gym', 'gewicht', 'laufen', 'geld'];
+const WID = [['gym', 'Gym'], ['gewicht', 'Gewicht'], ['laufen', 'Laufen']], WID_STD = ['gym', 'gewicht', 'laufen'];   // Finanzen, Arbeit, Uni ausgebaut (19.12.); eine gespeicherte Wahl mit ihnen fällt in widWahl heraus
 const widWahl = () => { const l = (E.wid || []).filter(k => WID.some(q => q[0] === k)); return l.length ? l : WID_STD; };
 const ovReiheNeu = () => E.ovReihe && E.ovReihe.indexOf('erholung') >= 0 ? E.ovReihe : [];   // Prüfer 19.12.: eine Reihenfolge der alten Karten (vor 18.12., ohne Erholung) gilt nicht für die Kacheln
 const ovFolge = () => ovReiheNeu().map(k => OV.find(q => q[0] === k)).filter(Boolean).concat(OV.filter(q => ovReiheNeu().indexOf(q[0]) < 0));   // Reihenfolge der Übersicht auf Heute (v150)
@@ -4837,7 +4832,6 @@ function openM(mode, id, kind, date) {
   fokus(mode === 'fixed' && !mE.id ? $('#m-name') : $('#m-amt'));
 }
 function closeM() { closeDlg(mdlg); }
-mdlg.addEventListener('click', e => { if (e.target === mdlg) closeM(); });
 /* Eigene Kategorie anlegen und gleich auswählen */
 function addCatM() {
   const i = $('#m-catnew'), name = i.value.trim().slice(0, 24), x = $('#m-err'); if (!name) return i.focus();
@@ -6606,34 +6600,30 @@ $('#ansheet').addEventListener('close', () => { kEb = fEb = lEb = sEb = ''; });
 $('#an-close').addEventListener('click', () => closeDlg($('#ansheet')));
 $('#ansheet').addEventListener('click', e => { const d = $('#ansheet'); if (e.target === d) return closeDlg(d); tKlick(e); kKlick(e); });
 
-/* Wochenleiste und Kalender gibt es in jedem Bereich, jeweils mit den Einträgen dieses Bereichs. Auf Heute: das Training (Läufe und Gym). */
-const CAL = { all: 'Kalender', weight: 'Gewicht', money: 'Ausgaben', cardio: 'Läufe', gym: 'Gym' };
+/* Wochenleiste und Kalender der Bereiche, jeweils mit den Einträgen dieses Bereichs. Der Kalender mit Terminen (wie in iOS, v144) und der der Ausgaben sind mit Planer und Finanzen ausgebaut (19.12.). */
+const CAL = { weight: 'Gewicht', cardio: 'Läufe', gym: 'Gym' };
 const cdlg = $('#csheet');
 const DF_DAY = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-let cSel = '', cMode = 'all';
-/* Punkte pro Tag als Buchstabenfolge: g = Training, b = eingetragen, w = gewogen (nur in der Übersicht auf Heute, in der Farbe des Bereichs Gewicht) */
+let cSel = '', cMode = 'gym';
+/* Punkte pro Tag als Buchstabenfolge: g = Training, b = eingetragen */
 function calMarks(mode) {
-  const gym = {}, run = {}, tx = {}, liveD = K.live ? K.live.date : '';
+  const gym = {}, run = {}, liveD = K.live ? K.live.date : '';
   if (mode === 'gym') kDates().forEach(d => { gym[d] = 1; });
   if (mode === 'cardio') for (const id in T.runs) { const r = T.runs[id]; if (r) run[r.d] = 1; }
-  if (mode === 'money') for (const y in MY) for (const id in MY[y].tx) { const t = MY[y].tx[id]; if (t && t.k === 'out' && !vorFinAb(t.d)) tx[t.d] = 1; }
   return k => {
     if (mode === 'gym') return gym[k] ? 'g' : liveD === k ? 'b' : '';
     if (mode === 'cardio') return run[k] ? 'g' : '';
     if (mode === 'weight') return typeof W.entries[k] === 'number' ? 'b' : '';
-    if (mode === 'money') return tx[k] ? 'b' : '';
-    /* Auf Heute nur noch Termine aus Apples Kalender (v135, sein Wort 26.11.: „nimm bei Heute alles aus dem Kalender, nur noch Apple-Kalender. Gym und Cardio bei Gym und Cardio,
-       Gewicht bei Gewicht“). Gym, Läufe und Wiegen zeigen ihre Punkte in der Wochenleiste ihres Bereichs. */
-    return kalAm(k).length ? 't' : '';
+    return '';
   };
 }
 const dotsHTML = m => '<i>' + m.split('').map(c => '<u class="' + c + '"></u>').join('') + '</i>';
 function weekStripHTML(mode) {
-  const tk = todayKey(), now = new Date(), mon = addDays(now, -wd(now)), mark = calMarks(mode), vor = mode === 'all' && kalDa();   // mit Terminen zählen auch die kommenden Tage
+  const tk = todayKey(), now = new Date(), mon = addDays(now, -wd(now)), mark = calMarks(mode);
   let h = '';
   for (let i = 0; i < 7; i++) {
     const d = addDays(mon, i), k = keyOf(d);
-    h += '<button type="button" class="wd' + (k === tk ? ' now' : '') + '" data-d="' + (k > tk && !vor ? tk : k) + '" aria-label="' + DAYS_LONG[i] + ', ' + d.getDate() + '., Kalender öffnen"><small>' + DAYS[i] + '</small><b>' + d.getDate() + '</b>' + (vor ? kalMarken(k) : dotsHTML(k > tk && !vor ? '' : mark(k))) + '</button>';
+    h += '<button type="button" class="wd' + (k === tk ? ' now' : '') + '" data-d="' + (k > tk ? tk : k) + '" aria-label="' + DAYS_LONG[i] + ', ' + d.getDate() + '., Kalender öffnen"><small>' + DAYS[i] + '</small><b>' + d.getDate() + '</b>' + dotsHTML(k > tk ? '' : mark(k)) + '</button>';
   }
   return '<div class="wk" data-cal="' + mode + '" role="group" aria-label="Diese Woche, ' + CAL[mode] + '">' + h + '</div>';
 }
@@ -6643,42 +6633,34 @@ function calFirst(mode) {
   if (mode === 'gym') take(kDates()[0]);
   if (mode === 'cardio') for (const id in T.runs) if (T.runs[id]) take(T.runs[id].d);
   if (mode === 'weight') for (const k in W.entries) if (typeof W.entries[k] === 'number') take(k);
-  if (mode === 'money') for (const y in MY) for (const id in MY[y].tx) if (MY[y].tx[id] && !vorFinAb(MY[y].tx[id].d)) take(MY[y].tx[id].d);
   return f;
 }
 /* Einheiten pro Woche, gleich in Kachel und Kalender (Audit 5.12.: dort 2 gegen 2,8): die erste Woche zählt ganz, sonst hieße eine Einheit am 1. „7 pro Woche“ */
 const proWoche = (n, tage) => (n / Math.max(1, tage / 7)).toLocaleString('de-DE', { maximumFractionDigits: 1 });
-function calSum(mode, ym, g, b, span, t) {
+function calSum(mode, ym, g, b, span) {
   const n = (c, one, many) => c + ' ' + (c === 1 ? one : many);
   if (mode === 'gym') return n(g, 'Einheit', 'Einheiten') + (g ? ' · ' + proWoche(g, span) + ' pro Woche' : '');
   if (mode === 'cardio') { const rs = tRuns().filter(r => r.d.slice(0, 7) === ym), a = tAgg(rs); return n(a.n, 'Lauf', 'Läufe') + (a.n ? ' · ' + kg(a.m / 1000) + ' km' : ''); }
-  if (mode === 'weight') return n(b, 'Eintrag', 'Einträge');
-  if (mode === 'money') return eur0(mSum(ym).flex) + ' € flexible Ausgaben';
-  return t ? t + (t === 1 ? ' Termin' : ' Termine') : 'Keine Termine';
+  return n(b, 'Eintrag', 'Einträge');
 }
 function calHTML() {
-  const tk = todayKey(), curI = ymIdx(tk.slice(0, 7)), mark = calMarks(cMode), first = calFirst(cMode), vor = cMode === 'all' && kalDa() ? 12 : 0, ios = kalIos();   // mit Terminen reicht die Übersicht zwölf Monate voraus
-  let i0 = ios ? curI - 12 : curI - 2;   // wie die Liste aus Apples Kalender: zwölf Monate zurück
+  const tk = todayKey(), curI = ymIdx(tk.slice(0, 7)), mark = calMarks(cMode), first = calFirst(cMode);
+  let i0 = curI - 2;
   if (first) i0 = Math.min(i0, ymIdx(first.slice(0, 7)));
   i0 = Math.max(i0, curI - 47);
   let h = '';
-  for (let i = i0; i <= curI + vor; i++) {
+  for (let i = i0; i <= curI; i++) {
     const ym = ymOfIdx(i), y = +ym.slice(0, 4), m = +ym.slice(5), len = new Date(y, m, 0).getDate(), off = wd(new Date(y, m - 1, 1, 12)), span = i === curI ? +tk.slice(8) : len;
-    let cells = '', g = 0, b = 0, t = 0;
-    if (ios) { const kurz = off === 0 || off > 4; cells += '<span class="cm-l' + (ym === tk.slice(0, 7) ? ' jetzt' : '') + '" style="grid-column:' + (off + 1) + '">' + (kurz ? MONTHS[m - 1].slice(0, 3) : MONTHS[m - 1]) + '</span>'; }   // wie bei Apple über dem ersten Tag, am Rand kurz
-    else for (let j = 0; j < off; j++) cells += '<span></span>';
-    /* Kalenderwoche immer ganz links (v274, sein Wort 12.12.: „auch wenn die Woche nicht 7 Tage hat, die Kalenderwochen alle ganz links“): beginnt der Monat nicht am Montag,
-       steht die Nummer der ersten Woche in einem leeren Feld in Spalte 1 derselben Reihe; bis v273 hing sie am Tag 1 mitten in der Reihe */
-    if (ios && E.kw === 1 && off > 0) cells += '<span class="cd-kw" style="grid-column:1" data-kw="' + kwVon(ym + '-01') + '" aria-hidden="true"></span>';
+    let cells = '', g = 0, b = 0;
+    for (let j = 0; j < off; j++) cells += '<span></span>';
     for (let d = 1; d <= len; d++) {
-      const k = ym + '-' + pad(d), mk = k > tk && !vor ? '' : mark(k);
-      if (mk.indexOf('t') >= 0) t += kalAm(k).filter(x => kalVon(x) === k).length;   // ein Termin über mehrere Tage zählt einmal
+      const k = ym + '-' + pad(d), mk = k > tk ? '' : mark(k);
       if (mk.indexOf('g') >= 0) g++;
       if (mk.indexOf('b') >= 0 && cMode !== 'gym') b++;
-      cells += '<button type="button" class="cd' + (k === tk ? ' now' : '') + (k === cSel ? ' sel' : '') + ((off + d - 1) % 7 > 4 ? ' we' : '') + '" data-d="' + k + '"' + (k > tk && !vor ? ' disabled' : '') + (ios && d === 1 ? ' style="grid-column-start:' + (off + 1) + '"' : '') + (ios && E.kw === 1 && (off + d - 1) % 7 === 0 ? ' data-kw="' + kwVon(k) + '"' : '') +
-        ' aria-label="' + d + '. ' + MONTHS[m - 1] + (mk ? ', mit Eintrag' : '') + '"' + (k === cSel ? ' aria-current="date"' : '') + '><b>' + d + '</b>' + (ios ? kalMarken(k) : dotsHTML(mk)) + '</button>';
+      cells += '<button type="button" class="cd' + (k === tk ? ' now' : '') + (k === cSel ? ' sel' : '') + ((off + d - 1) % 7 > 4 ? ' we' : '') + '" data-d="' + k + '"' + (k > tk ? ' disabled' : '') +
+        ' aria-label="' + d + '. ' + MONTHS[m - 1] + (mk ? ', mit Eintrag' : '') + '"' + (k === cSel ? ' aria-current="date"' : '') + '><b>' + d + '</b>' + dotsHTML(mk) + '</button>';
     }
-    h += '<section class="cm" data-ym="' + ym + '">' + (ios ? '' : '<h3>' + MONTHS[m - 1] + (y !== +tk.slice(0, 4) ? ' ' + y : '') + '</h3><p>' + calSum(cMode, ym, g, b, span, t) + '</p>') + '<div class="cgrid">' + cells + '</div></section>';
+    h += '<section class="cm" data-ym="' + ym + '"><h3>' + MONTHS[m - 1] + (y !== +tk.slice(0, 4) ? ' ' + y : '') + '</h3><p>' + calSum(cMode, ym, g, b, span) + '</p><div class="cgrid">' + cells + '</div></section>';
   }
   return h;
 }
@@ -6689,7 +6671,6 @@ function calDayHTML() {
   const add = (v, label) => '<button type="button" class="linkbtn" data-c="add" data-v="' + v + '">+ ' + label + '</button>';
   const gymOf = () => { const day = kDay(k), m = (K.meta || {})[k]; return day.length ? { day, name: (m && (planName(m.plan) || m.n)) || 'Training', dur: m && m.dur >= 60 ? Math.round(m.dur / 60) + ' min' : day.length + (day.length === 1 ? ' Übung' : ' Übungen') } : null; };
   const runsOf = () => tRuns().filter(r => r.d === k);
-  const txOf = () => txIn(k.slice(0, 7)).filter(x => x.t.d === k);
   if (cMode === 'gym') {
     const s = gymOf();
     /* v289 (sein Wort 14.12.: „gib Möglichkeit dafür“): vergessenes Training nachtragen, wie „Lauf eintragen“ und „Gewicht eintragen“ */
@@ -6700,19 +6681,10 @@ function calDayHTML() {
     const rs = runsOf();
     return h + (rs.length ? '<ul class="entries">' + rs.map(r => btn('data-c="run" data-id="' + esc(r.id) + '" aria-label="Lauf ändern"', kmf(r.m) + ' km · ' + fmt(r.s), r.hr ? 'Puls ' + r.hr : '', fmtPace(r.pace) + ' /km')).join('') + '</ul>' : note('Kein Lauf an diesem Tag.')) + add('run', 'Lauf eintragen');
   }
-  if (cMode === 'weight') {
-    const w = W.entries[k];
-    if (typeof w !== 'number') return h + note('Kein Eintrag an diesem Tag.') + add('w', 'Gewicht eintragen');
-    const t = withTrend(wList()).find(e => e.k === k);
-    return h + '<ul class="entries">' + btn('data-c="w" aria-label="Eintrag ändern"', kg2(w) + ' kg', t ? schnittT() + ' ' + kg(t.m) + ' kg' : '', '') + '</ul>';
-  }
-  if (cMode === 'money') {
-    const tx = txOf();
-    return h + (tx.length ? '<ul class="entries">' + tx.map(x => btn('data-c="tx" data-id="' + esc(x.id) + '" aria-label="Eintrag ändern"', (x.t.k === 'in' ? 'Einnahme' : catName(x.t.c)) + (x.t.n ? ' · ' + esc(x.t.n) : ''), '', (x.t.k === 'in' ? '+' : '−') + eur(x.t.a))).join('') + '</ul>' : note('Keine Ausgabe an diesem Tag.')) + add('tx', 'Ausgabe eintragen');
-  }
-  /* Kalender auf Heute (seit v135): nur die Termine des Tages aus Apples Kalender */
-  const ts = kalAm(k);
-  return h + (ts.length ? '<ul class="entries">' + ts.map(x => btn('data-c="termin" ' + kalAttr(x), kalName(x), x.o ? esc(x.o) : '', kalZeit(x, k))).join('') + '</ul>' : note('Keine Termine an diesem Tag.')) + (kalDa() ? add('termin', 'Termin') : '');
+  const w = W.entries[k];
+  if (typeof w !== 'number') return h + note('Kein Eintrag an diesem Tag.') + add('w', 'Gewicht eintragen');
+  const t = withTrend(wList()).find(e => e.k === k);
+  return h + '<ul class="entries">' + btn('data-c="w" aria-label="Eintrag ändern"', kg2(w) + ' kg', t ? schnittT() + ' ' + kg(t.m) + ' kg' : '', '') + '</ul>';
 }
 /* ---------- Kalender wie in iOS (v144) ---------- */
 /* Sein Auftrag vom 27.11. mit zwei Bildern aus Apples Kalender: „passe den Kalender noch an; will auch so drauf klicken können auf Tag, dann gleiche Ansicht, und auch die Farben übernehmen,
@@ -6767,7 +6739,6 @@ function kalMonTitel() {
   if ($('#cs-mon').textContent !== t) $('#cs-mon').textContent = t;
 }
 let kalMonT = 0;
-$('#cs-body').addEventListener('scroll', () => { if (!kalMonT) kalMonT = requestAnimationFrame(() => { kalMonT = 0; kalMonTitel(); }); }, { passive: true });
 /* Tag (v147, sein Video aus Apples Kalender): Die Woche und der Tag liegen je dreimal nebeneinander (davor, jetzt, danach; data-slot -1, 0, 1) und folgen beim Wischen dem Finger.
    Nur die mittleren sind bedienbar, die beiden daneben sind inert. Die Zeitleiste des mittleren trägt die id tl. */
 const monVon = k => keyOf(addDays(parseKey(k), -wd(parseKey(k))));
@@ -6943,41 +6914,8 @@ function kalSuchHTML() {
 /* Wischen im Tag (v147, wie in Apples Kalender): Woche oder Tag folgen dem Finger, die Nachbarn kommen von der Seite mit. Losgelassen nach mehr als 40 % der Breite
    oder mit Schwung geht es weiter (über den Tag ein Tag, über die Woche eine Woche), sonst gleitet alles zurück. Nur deutlich waagerecht, sonst scrollt es wie gewohnt.
    Bis v146 sprang der Tag erst beim Loslassen und blendete von der Seite ein. */
-(function () {
-  const box = $('#cs-day');
-  let z = null;
-  cdlg.addEventListener('pointerdown', () => { cWisch = false; }, true);
-  box.addEventListener('pointerdown', e => {
-    if (!kalIos() || cView !== 'tag' || cLauf || e.button > 0) return;
-    const art = e.target.closest('.tv-k') ? 'woche' : e.target.closest('.tv-b') ? 'tag' : null;
-    z = art ? { art, x0: e.clientX, y0: e.clientY, dx: 0, zieht: false, id: e.pointerId, spur: [] } : null;
-  });
-  box.addEventListener('pointermove', e => {
-    if (!z || e.pointerId !== z.id) return;
-    if (!z.zieht) {
-      const dx = e.clientX - z.x0, dy = e.clientY - z.y0;
-      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { z = null; return; }
-      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      z.zieht = true; cZieht = true; z.x0 = e.clientX;
-      try { box.setPointerCapture(e.pointerId); } catch (f) {}
-      z.els = [...box.querySelectorAll(z.art === 'tag' ? '.tv' : '.tv-wk')];
-      if (z.art === 'tag') { const y = $('#tl') ? $('#tl').scrollTop : 0; box.querySelectorAll('.tl').forEach(t => { t.scrollTop = y; }); }   // Nachbarn auf dieselbe Stunde
-    }
-    z.dx = e.clientX - z.x0; z.spur.push([e.timeStamp, e.clientX]); if (z.spur.length > 5) z.spur.shift();
-    z.els.forEach(el => { el.style.transform = 'translate3d(calc(' + (+el.dataset.slot * 100) + '% + ' + z.dx + 'px),0,0)'; });
-  });
-  const los = e => {
-    if (!z || e.pointerId !== z.id) return;
-    const q = z; z = null; if (!q.zieht) return;
-    cWisch = true; cZieht = false;
-    const s = q.spur, a = s[0], b = s[s.length - 1], v = a && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0, W = box.clientWidth || 1;   // Schwung in px je ms
-    const dir = q.dx < -W * .4 || (v < -.3 && q.dx < -16) ? 1 : q.dx > W * .4 || (v > .3 && q.dx > 16) ? -1 : 0;
-    kalBlaettern(keyOf(addDays(parseKey(cSel), dir * (q.art === 'woche' ? 7 : 1))), q.art, q.dx, v);
-  };
-  box.addEventListener('pointerup', los);
-  box.addEventListener('pointercancel', los);
-})();
-/* Monat malen; der Monat des gewählten Tags steht oben (ist er der letzte, ohne Termine immer der laufende, das Ende der Liste wie bisher). keep: Scrollstand behalten. */
+
+/* Monat malen; der Monat des gewählten Tags steht oben (ist er der letzte, das Ende der Liste). keep: Scrollstand behalten. */
 function kalMonat(keep) {
   const b = $('#cs-body'), y = b.scrollTop;
   b.innerHTML = calHTML();
@@ -6985,72 +6923,28 @@ function kalMonat(keep) {
   b.scrollTop = keep ? y : m && m.nextElementSibling ? m.offsetTop - b.firstElementChild.offsetTop : b.scrollHeight;
 }
 function paintCal(keep) {
-  if (cLauf) { cLauf.nachher = true; return; }
-  if (cZieht) { cSpaeter = true; return; }   // neue Termine während des Ziehens: gezeichnet wird nach dem Loslassen
-  const ios = kalIos();
-  kalKlassen(ios);
-  $('#cs-akt').hidden = !ios; $('#cs-sbar').hidden = !(ios && cView === 'such'); $('#cs-such').hidden = !(ios && cView === 'such');
-  $('#cs-close').innerHTML = $('#cs-close').dataset.k = ios ? (cView === 'tag' ? kalKnopf() : RUNTER) : 'Schließen';
-  $('#cs-close').setAttribute('aria-label', ios && cView === 'tag' ? 'Zurück zum Monat' : 'Schließen');
-  document.querySelector('.cs-wd').innerHTML = DAYS.map((d, i) => '<span' + (i > 4 ? ' class="we"' : '') + '>' + (ios ? d.charAt(0) : d) + '</span>').join('');
-  clearInterval(cJetztT); cJetztT = null;
-  if (ios && cView === 'such') { $('#cs-such').innerHTML = kalSuchHTML(); return; }
-  if (ios && cView === 'tag') { kalTagMalen(keep); return; }
-  kalMonat(keep); $('#cs-day').innerHTML = ios ? '' : calDayHTML();
-  if (ios) requestAnimationFrame(kalMonTitel);
+  document.querySelector('.cs-wd').innerHTML = DAYS.map((d, i) => '<span' + (i > 4 ? ' class="we"' : '') + '>' + d + '</span>').join('');
+  kalMonat(keep); $('#cs-day').innerHTML = calDayHTML();
 }
-function openCal(mode, sel, ansicht) {   // ansicht 'monat': Kalender auf Heute über das Zeichen oben (seit 18.12.) beginnt im Monat
-  if (cLauf) cLauf.ende();
-  /* v237, sein Wort 9.12.: „Apple Kalender kann ich nicht mehr hinzufügen … mach das, wenn ich auf Kalender bei Heute klicke“. Seit v236 steht „+ Termin“ nicht mehr auf Heute,
-     und nur das fragte iOS. Jetzt fragt der Tipp auf die Wochenleiste von Heute, solange iOS noch nie gefragt wurde (schaltet die Termine dabei ein);
-     der Kalender öffnet sich mit der Antwort (TrackHuelle.termine, kalWill „cal:Tag“). */
-  if (mode === 'all' && kalKann() && kal.recht !== 'an' && kal.recht !== 'nein') {
-    if (E.kal === 0) setE({ kal: null });
-    kalWill = 'cal:' + (isKey(sel) ? sel : todayKey()) + (ansicht === 'monat' ? ':monat' : ''); hPost({ art: 'terminAn' }); return;
-  }
-  cMode = CAL[mode] ? mode : 'all'; cSel = isKey(sel) && (sel <= todayKey() || (cMode === 'all' && kalDa())) ? sel : todayKey();
-  cView = kalIos() && ansicht !== 'monat' ? 'tag' : 'monat'; cQ = ''; $('#cs-q').value = '';   // Kalender auf Heute: Ein Tipp auf einen Tag zeigt diesen Tag (wie in iOS); zurück geht es zum Monat
-  kalKlassen(kalIos());   // schon vor dem Öffnen: Das Vollbild fährt als Vollbild herein, nicht als Blatt
+function openCal(mode, sel) {
+  cMode = CAL[mode] ? mode : 'gym'; cSel = isKey(sel) && sel <= todayKey() ? sel : todayKey();
   $('#cs-title').textContent = CAL[cMode];
   openDlg(cdlg);
   paintCal(false);
 }
 document.querySelector('.app').addEventListener('click', e => { const b = e.target.closest('.wk .wd'); if (b) openCal(b.parentNode.dataset.cal, b.dataset.d); });
-cdlg.addEventListener('close', () => { cZieht = false; if (cLauf) cLauf.ende(); });
-$('#cs-close').addEventListener('click', () => { if (cLauf) return; if (kalIos() && cView === 'tag') { if (ruhig()) { cView = 'monat'; paintCal(false); } else kalWandel(true); } else closeDlg(cdlg); });
+$('#cs-close').addEventListener('click', () => closeDlg(cdlg));
 $('#cs-today').addEventListener('click', () => { cSel = todayKey(); paintCal(false); });
-$('#cs-q').addEventListener('input', () => { cQ = $('#cs-q').value; $('#cs-such').innerHTML = kalSuchHTML(); });
 cdlg.addEventListener('click', e => {
   if (e.target === cdlg) return closeDlg(cdlg);
-  if (cWisch) { cWisch = false; return; }   // der Klick, den die Maus nach dem Wischen schickt, ist kein Tipp (der Finger schickt keinen)
   const d = e.target.closest('.cd');
-  if (cLauf) return;   // während einer Bewegung zählt kein Tipp
-  if (d) { if (!d.disabled) { if (kalIos() && !ruhig()) { cSel = d.dataset.d; kalWandel(false); } else { cSel = d.dataset.d; if (kalIos()) cView = 'tag'; paintCal(!kalIos()); } } return; }
-  const leer = e.target.closest('.tl-in');
-  if (leer && !e.target.closest('.tl-e')) {   // Tipp auf eine freie Stelle der Zeitleiste: neuer Termin zu dieser halben Stunde
-    const min = Math.max(0, Math.min(1410, Math.floor((e.clientY - leer.getBoundingClientRect().top - TL_OBEN) / TL_H * 2) * 30));
-    return openTe(null, 0, cSel, min);
-  }
+  if (d) { if (!d.disabled) { cSel = d.dataset.d; paintCal(true); } return; }
   const c = e.target.closest('[data-c]'); if (!c) return;
   const a = c.dataset.c, v = c.dataset.v;
-  if (a === 'tag') { if (c.dataset.d !== cSel) kalBlaettern(c.dataset.d, 'tag', 0, 0); }
-  else if (a === 'heute') {
-    if (cView === 'tag') { if (cSel !== todayKey()) kalBlaettern(todayKey(), 'tag', 0, 0); }
-    else {   // im Monat gleitet die Liste zum laufenden Monat, wie in iOS
-      cSel = todayKey(); const b = $('#cs-body'), m = b.querySelector('.cm[data-ym="' + cSel.slice(0, 7) + '"]');
-      b.querySelectorAll('.cd.sel').forEach(x => { x.classList.remove('sel'); x.removeAttribute('aria-current'); });
-      const n = b.querySelector('.cd[data-d="' + cSel + '"]'); if (n) { n.classList.add('sel'); n.setAttribute('aria-current', 'date'); }
-      if (m) b.scrollTo({ top: m.offsetTop - b.firstElementChild.offsetTop, behavior: ruhig() ? 'auto' : 'smooth' });
-    }
-  }
-  else if (a === 'suche') { cVor = cView; cView = 'such'; paintCal(false); fokus($('#cs-q')); }
-  else if (a === 'sucheZu') { cView = cVor || 'monat'; cQ = ''; $('#cs-q').value = ''; $('#cs-q').blur(); paintCal(false); }
-  else if (a === 'day') einAuf(cSel);
+  if (a === 'day') einAuf(cSel);
   else if (a === 'run') openT(c.dataset.id);
   else if (a === 'w') openW('entry', cSel);
-  else if (a === 'tx') openM('tx', c.dataset.id);
-  else if (a === 'termin') openTe(c.dataset.id, +c.dataset.s);
-  else if (a === 'add') { if (v === 'termin') openTe(null, 0, cSel); else if (v === 'gym') openK(cSel); else if (v === 'run') openT(null, cSel); else if (v === 'w') openW('entry', cSel); else openM('tx', null, null, cSel); }
+  else if (a === 'add') { if (v === 'gym') openK(cSel); else if (v === 'run') openT(null, cSel); else if (v === 'w') openW('entry', cSel); }
 });
 
 /* ---------- Kraft: Übung wählen ---------- */
@@ -9504,7 +9398,6 @@ function openB(id) {
   paintB(); bCalc(); openDlg(bdlg); bdlg.scrollTop = 0;
 }
 function closeB() { closeDlg(bdlg); }
-bdlg.addEventListener('click', e => { if (e.target === bdlg) closeB(); });
 /* Blatt „Abrechnung“ eines Monats: oben die Rechnung (Verdienst, Rentenversicherung, Soll), darunter das eine Feld für das, was ankam; die Bilanz rechnet beim Tippen mit. */
 const adlg = $('#asheet'); let aM = '';
 const aRead = () => { const s = $('#a-got').value.trim(); return s === '' ? NaN : parseEur(s); };
@@ -9517,7 +9410,6 @@ function openA(m) {
   $('#a-err').hidden = true; $('#a-del').hidden = g == null;
   aCalc(); openDlg(adlg); fokus($('#a-got'));
 }
-adlg.addEventListener('click', e => { if (e.target === adlg) closeDlg(adlg); });
 
 /* Blatt „Termin“ der Uni (v72): Fach, Punkte, was gemacht wurde, Tag. Das Fach steht wie beim letzten Termin da. Ohne Punkte zählt der Termin mit 0. */
 const udlg = $('#usheet'); let uE = null;
@@ -9533,7 +9425,6 @@ function openU(id) {
   if (!x) fokus($('#u-pts'));
 }
 function closeU() { closeDlg(udlg); }
-udlg.addEventListener('click', e => { if (e.target === udlg) closeU(); });
 
 /* Blatt „Notiz“: schnelle Aufnahme. Neu: nur das Textfeld; Enter, „Fertig“ oder jedes Schließen legt die Notiz an. Vorhandene: dazu Löschen.
    Gespeichert wird von selbst (kurz nach jeder Eingabe, beim Verlassen des Feldes, beim Schließen), damit nichts verloren geht, auch wenn das Blatt weggezogen wird.
@@ -9593,7 +9484,6 @@ function nPMalen() {
 }
 function closeN() { closeDlg(ndlg); }
 /* Jeder Weg, das Blatt zu schließen, endet hier */
-ndlg.addEventListener('close', () => { noteSave(); nE = null; render(); zeigNeu(); if (fadlg.open) paintFa(); });
 /* Nach dem Anlegen zur neuen Notiz scrollen (v235, Wunsch zu v133): Bei einer langen Liste läge sie sonst unter dem Rand.
    Bei mehreren mit Enter die letzte. Nur wenn sie im offenen Planer zu sehen ist (nicht gefiltert, Bereich sichtbar). */
 function zeigNeu() {
@@ -9601,7 +9491,6 @@ function zeigNeu() {
   const b = id && $('#n-list [data-n="note"][data-id="' + CSS.escape(id) + '"]'), li = b && b.closest('li');
   if (li && li.offsetParent) li.scrollIntoView({ block: 'center', behavior: ruhig() ? 'auto' : 'smooth' });
 }
-ndlg.addEventListener('click', e => { if (e.target === ndlg) closeN(); });
 /* Enter schließt ab: Die Notiz ist für einen schnellen Gedanken, nicht für Absätze. Bei einer neuen Notiz macht Enter das Feld gleich frei
    für die nächste (die Tastatur bleibt offen); Enter im leeren Feld oder „Fertig“ schließt das Blatt. Bei einer vorhandenen Notiz schließt Enter. */
 
@@ -9823,7 +9712,6 @@ function paintAb() {
   $('#fa-body').innerHTML = h + '<button type="button" class="primary" data-wp="ab">Abschließen</button>';
 }
 function openFa(z, mo) { faZ = z === 'k' ? 'k' : 'h'; faMo = mo || ''; paintFa(); openDlg(fadlg); fadlg.scrollTop = 0; }
-fadlg.addEventListener('click', e => { if (e.target === fadlg) return closeDlg(fadlg); const b = e.target.closest('[data-wp]'); if (b) wpAct(b); });
 
 /* Tipp auf etwas mit data-wp (Planer → Woche, Blatt „Heute“, Abschluss) */
 function wpAct(b) {
@@ -9900,8 +9788,6 @@ function wpSave() {
   wpLetzt = wE.b;
 }
 function closeWp() { wpSave(); wE = null; closeDlg(wpdlg); render(); if (fadlg.open) paintFa(); }
-wpdlg.addEventListener('click', e => { if (e.target === wpdlg) closeWp(); });
-wpdlg.addEventListener('cancel', e => { e.preventDefault(); closeWp(); });
 
 /* Lernuhr verbinden (v238): Der Schlüssel seines Servers geht einmal an die iPhone-App (Schlüsselbund), die Web-App behält ihn nicht. */
 function lpStatus() {
@@ -9932,7 +9818,7 @@ function lpEinstHTML() {
    g ganztägig, o Ort, w änderbar, r wiederholt sich, er Erinnerung in Minuten vor dem Beginn (negativ = danach), k und f Name und Farbe seines Kalenders.
    Ein Ausschnitt liegt in takt.termine (nur auf dem Gerät, nicht in der Sicherung: Es sind Apples Daten), damit Heute beim Öffnen sofort stimmt. */
 const KAL_LS = 'takt.termine';
-let kal = { recht: '', liste: [] }, kalMap = null, kalWeg = null, kalWill = '';
+let kal = { recht: '', liste: [] }, kalMap = null;
 function kalNorm(o) {
   const out = { recht: '', liste: [] };
   if (!o || typeof o !== 'object') return out;
@@ -9963,11 +9849,10 @@ const kalDa = () => kalAn() && kal.recht === 'an';                    // und iOS
 /* Gemerkt wird nur, was Heute beim Öffnen braucht: eine Woche zurück bis gut drei Monate voraus */
 const kalKurz = l => { const von = Date.now() - 7 * 864e5, bis = Date.now() + 92 * 864e5; return l.filter(x => !x.neu && x.e >= von && x.s <= bis).slice(0, 600); };
 function kalMerk() { try { localStorage.setItem(KAL_LS, JSON.stringify({ recht: kal.recht, kals: kal.kals, liste: kalKurz(kal.liste) })); } catch (e) {} }
-/* Ein gerade gelöschter Termin steht noch im Kalender, solange „Rückgängig“ angeboten wird (kalWeg); gezeigt wird er schon nicht mehr */
 /* Ausgeschaltete Kalender (v148, sein Wort 28.11.: „entferne alle Kalender bis auf [seine drei]“): ihre Termine fehlen überall in Track. (Heute, Kalender, Suche,
    seit der iPhone-App 1.7 auch im großen Widget) und sie stehen beim Eintragen nicht zur Wahl. In Apples Kalender bleibt alles, wie es ist. */
 const kalAus = x => !!x.ki && (E.kalNein || []).indexOf(x.ki) >= 0;
-const kalListe = () => kal.liste.filter(x => !kalAus(x) && !(kalWeg && x.id === kalWeg.x.id && x.s === kalWeg.x.s));
+const kalListe = () => kal.liste.filter(x => !kalAus(x));
 /* Alle Kalender, die Track. kennt: die beschreibbaren (kals, mit Farbe und Vorwahl) und die übrigen, aus denen Termine kommen (Geburtstage, Feiertage, abonnierte) */
 function kalAlle() {
   const l = (kal.kals || []).map(k => Object.assign({ w: 1 }, k)), da = {};
@@ -10127,7 +10012,6 @@ function teRead() {
   const b = b0 >= 0 ? b0 : (a + 60) % 1440;   // ohne Ende eine Stunde; liegt das Ende vor dem Beginn, ist es am Tag darauf
   return { t, s: new Date(p[0], p[1] - 1, p[2], 0, a).getTime(), e: new Date(p[0], p[1] - 1, p[2] + (b < a ? 1 : 0), 0, b).getTime(), g: 0 };
 }
-tedlg.addEventListener('click', e => { if (e.target === tedlg) closeDlg(tedlg); });
 /* Wird der Beginn verschoben, wandert das Ende mit (die Dauer bleibt), wie in Apples Kalender */
 /* Ganztägig aus: Steht noch keine Zeit da, beginnt der Termin zur nächsten vollen Stunde und dauert eine */
 /* Speichern: Der Auftrag geht an die iPhone-App, die den Kalender schreibt und die Liste neu schickt. Bis dahin steht der Termin schon hier (ein neuer mit „neu“: noch nicht antippbar,
@@ -10141,9 +10025,7 @@ function kalRaus() {
   hPost({ art: 'terminWeg', id: x.id, s0: x.s });
   if (!undo) toastOff();
 }
-function kalNeu() { kalMap = null; if (!document.querySelector('dialog[open]:not(.zu)')) renderHome(); if (cdlg.open) paintCal(true); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) kalRaus(); });
-window.addEventListener('pagehide', kalRaus);
+function kalNeu() { kalMap = null; }
 
 /* ---------- Heute und Woche ---------- */
 const kvRow = (label, val, unit, delta, cls) => '<div class="kv"><span>' + label + '</span><b>' + val + (unit ? '<small>' + unit + '</small>' : '') + '</b>' + (delta ? '<span class="delta ' + (cls || '') + '">' + delta + '</span>' : '') + '</div>';
@@ -10601,16 +10483,16 @@ const ES_SYM = {
   planer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>',
   ueber: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M10 9.2v4.4"/><circle cx="10" cy="6.6" r=".4" fill="currentColor"/></svg>'
 };
-const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], gdl: ['Leichte Woche', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], fin: ['Finanzen', '#FF9F0A'], kal: ['Kalender', '#FF453A'], planer: ['Planer', '#FF9F0A'], widget: ['Widget', '#64D2FF'], ueber: ['Über Track.', '#8E8E93'], kaputt: ['Alter Stand', '#FF453A'] };
+const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], gdl: ['Leichte Woche', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], widget: ['Widget', '#64D2FF'], ueber: ['Über Track.', '#8E8E93'], kaputt: ['Alter Stand', '#FF453A'] };
 /* P10: Über Track. und der unlesbare alte Stand sind Unterseiten der ersten Seite, stehen aber nicht in der Liste der Themen (eigene Zeilen oben und unten) */
 const E_EXTRA = ['ueber', 'kaputt'];
 /* Seiten der Bereiche (v213): Sie öffnet das Zahnrad im Bereich selbst; auf Heute stehen nur noch die allgemeinen. Ist Heute aus, stehen alle in der Liste (sonst wäre Allgemeines nicht erreichbar). */
-const E_BER = ['gym', 'gstat', 'gger', 'gnie', 'gdl', 'cardio', 'gewicht', 'fin', 'planer'];
+const E_BER = ['gym', 'gstat', 'gger', 'gnie', 'gdl', 'cardio', 'gewicht'];
 /* Unterseiten und ihre Seite darüber (bis P3 nur Statistik unter Gym): „‹ Gym“ führt dorthin zurück, in der Liste der ersten Seite stehen sie nicht */
 const E_UNTER = { gstat: 'gym', gger: 'gym', gnie: 'gger', gdl: 'gym' };
 /* Ausstattung (P3): die Geräte zur Wahl, Körpergewicht geht immer und steht deshalb nicht dabei. Namen aus GERAET, damit Ausstattung, Gerätfilter und Blatt der Übung gleich heißen (Prüfrunde 2) */
 const GER_WAHL = ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band', 'sonst'].map(g => [g, GERAET[g]]);
-const eVon = v => v === 'training' ? (tSub === 'cardio' ? 'cardio' : 'gym') : ({ gewicht: 'gewicht', haushalt: 'fin', routinen: 'planer' })[v] || '';
+const eVon = v => v === 'training' ? (tSub === 'cardio' ? 'cardio' : 'gym') : ({ gewicht: 'gewicht' })[v] || '';
 let eBereich = '';   // Seite, mit der das Zahnrad eines Bereichs die Einstellungen geöffnet hat
 /* Akzentfarbe (v149): wie die Hervorhebung in iOS; sie färbt Knöpfe, Verweise, Ringe und Umschalter. Die Farben je hell und dunkel stehen im CSS an :root[data-akz]. */
 const AKZ = [['blau', 'Blau', '#3B82F6'], ['indigo', 'Indigo', '#6366F1'], ['tuerkis', 'Türkis', '#06B6D4'], ['pink', 'Pink', '#EC4899'], ['graphit', 'Graphit', '#8E8E93']];
@@ -10630,15 +10512,13 @@ function eWert(k) {
   if (k === 'ber') { const n = BER.filter(q => istAn(q[0])).length; return n === BER.length ? 'Alle an' : n + ' von ' + BER.length; }
   if (k === 'heute') return '';
   if (k === 'gym') return esc(K.pn || '');
-  if (k === 'kal') { if (!kalAn()) return 'Aus'; const a = kalAlle(); return a.length > 1 ? a.filter(x => (E.kalNein || []).indexOf(x.id) < 0).length + ' von ' + a.length : ''; }
   if (k === 'gewicht') return schnittTage() + ' Tage';
   if (k === 'cardio') return E.cZiel ? kmZ(E.cZiel) : '';
-  if (k === 'planer') { const n = rTeile().length; return n === P_TEILE.length ? '' : n + ' von ' + P_TEILE.length; }   // P9: wie „4 von 6“ bei den Bereichen
   return '';
 }
 function eStartHTML() {
   const au = hInfo.sicherung;
-  const seiten = Object.keys(E_SEITEN).filter(k => !E_UNTER[k] && E_EXTRA.indexOf(k) < 0 && k !== 'fin' && !(GYM && k === 'ber') && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : k === 'kal' ? kalKann() : k === 'planer' ? istAn('routinen') : true);
+  const seiten = Object.keys(E_SEITEN).filter(k => !E_UNTER[k] && E_EXTRA.indexOf(k) < 0 && !(GYM && k === 'ber') && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : true);
   /* P10: Liegt ein unlesbarer alter Stand (takt.v1.kaputt, v166), steht er als erste Zeile der Sicherung; der Weg führt zu „Als Datei sichern“ und „Einlesen versuchen“ */
   const kaputt = lsDa(LS + '.kaputt') ? '<li><button type="button" class="two es-nav es-kaputt" data-h="kaputt"><span class="l"><span>Alter Stand nicht lesbar</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' : '';
   return secHTML('Sicherung') + '<ul class="entries">' + kaputt + '<li><div class="xrow"><span class="l"><span>Stand</span><small id="bk-msg"' + (bkBad() ? ' class="neg"' : '') + '>' + esc(bkSub('')) + '</small></span></div></li>' +
@@ -10663,7 +10543,7 @@ function eSeiteHTML(k) {
     secHTML('Datenschutz') + '<ul class="entries"><li>' + schalter('diskret', 'Beträge verbergen', verdeckt()) + '</li></ul><p class="note">Statt der Euro-Beträge stehen Punkte da, auf Heute, in Finanzen, bei der Arbeit und im Widget.</p>' +
     (HUELLE ? secHTML('Bedienung') + '<ul class="entries"><li>' + schalter('hapt', 'Haptik', E.hapt !== 0) + '</li></ul>' : '');
   if (k === 'ber') {
-    const vs = [['heute', 'Heute'], ['routinen', 'Planer'], ['gewicht', 'Gesundheit'], ['haushalt', 'Finanzen'], ['training', tName()]].filter(q => anV(q[0])), st = anV(E.start || 'heute') ? E.start || 'heute' : erster();
+    const vs = [['heute', 'Heute'], ['gewicht', 'Gesundheit'], ['training', tName()]].filter(q => anV(q[0])), st = anV(E.start || 'heute') ? E.start || 'heute' : erster();
     const on = tabFolge().filter(anV);
     return secHTML('Bereiche' + INFO('ber')) + '<ul class="entries" id="es-ber">' + BER.map(q => '<li>' + schalter('ber', q[1], istAn(q[0]), q[0]) + '</li>').join('') + '</ul>' +
       '<p class="note" id="info-ber" hidden>Was aus ist, verschwindet aus der Leiste unten und von Heute. Die Daten bleiben gespeichert und sind wieder da, sobald du den Bereich einschaltest. Ist Heute aus, steht das Zahnrad im ersten Bereich.</p>' +
@@ -10722,24 +10602,6 @@ function eSeiteHTML(k) {
     return l.length ? '<ul class="entries es-nie">' + l.map(c => { const n = nieName(c); return '<li><button type="button" class="two" data-h="nieweg" data-v="' + esc(c) + '" aria-label="' + esc(n) + ' wieder vorschlagen"><span class="l"><span>' + esc(n) + '</span></span><b>Zurücknehmen</b></button></li>'; }).join('') + '</ul>' +
       '<p class="note">Diese Übungen schlägt Track. beim Austauschen und beim Plan erstellen nicht vor.</p>' : '<p class="note">Keine Übung.</p>';
   }
-  if (k === 'fin') return '<ul class="entries"><li>' + schalter('diskret', 'Beträge verbergen', verdeckt()) + '</li></ul><p class="note">Statt der Euro-Beträge stehen Punkte da, auf Heute, in Finanzen, bei der Arbeit und im Widget.</p>';
-  if (k === 'kal') return '<ul class="entries"><li>' + schalter('kal', 'Termine zeigen', kalAn()) + '</li>' +
-      actRow('data-h="kalEinst"', 'In den iPhone-Einstellungen erlauben').replace('<li', '<li id="es-kaln"' + (kalAn() && kal.recht === 'nein' ? '' : ' hidden')) + '</ul>' +
-      /* Kalender ein und aus (v147 nur fürs Eintragen, seit v148 überall): je Kalender ein Schalter mit seiner Farbe; der letzte beschreibbare, der an ist, ist gesperrt */
-      /* Erinnerung bei neuen Terminen (v151): dieselbe, die das Blatt vorbelegt und die Schnelleingabe der iPhone-App nimmt; eine andere Wahl im Blatt gilt ab dann wie bisher */
-      (kalAn() && kal.recht === 'an' ? secHTML('Erinnerung bei neuen Terminen') + '<div class="card es-start"><p class="note">Mit Uhrzeit</p><div class="chips" role="group" aria-label="Erinnerung mit Uhrzeit">' +
-        [['aus', 'Keine']].concat(ER_Z).map(q => '<button type="button" class="chip" data-h="erZ" data-v="' + q[0] + '" aria-pressed="' + (String(E.erZ != null ? E.erZ : 60) === String(q[0])) + '">' + q[1] + '</button>').join('') +
-        '</div><p class="note">Ganztägig</p><div class="chips" role="group" aria-label="Erinnerung ganztägig">' +
-        [['aus', 'Keine']].concat(ER_G).map(q => '<button type="button" class="chip" data-h="erG" data-v="' + q[0] + '" aria-pressed="' + (String(E.erG != null ? E.erG : 'aus') === String(q[0])) + '">' + q[1] + '</button>').join('') + '</div></div>' : '') +
-      (kalAn() && kal.recht === 'an' ? '<ul class="entries">' + '<li>' + schalter('kw', 'Kalenderwochen', E.kw === 1) + '</li></ul>' : '') +
-      /* Standard-Kalender (v154, wie „Standardkalender“ in iOS): derselbe Merker wie die letzte Wahl im Blatt (E.kalW); ihn nimmt auch die Schnelleingabe der iPhone-App */
-      (kalAn() && kal.recht === 'an' && kalWahl().length > 1 ? secHTML('Neue Termine in') + '<div class="card es-start"><div class="chips" role="group" aria-label="Standard-Kalender">' +
-        kalWahl().map(q => '<button type="button" class="chip" data-h="kalW" data-v="' + esc(q.id) + '" aria-pressed="' + (kalStd() === q.id) + '"><i class="kf"' + (q.f ? ' style="background:' + q.f + '"' : '') + '></i>' + esc(q.n) + '</button>').join('') +
-        '</div><p class="note">Wählst du beim Eintragen einen anderen, gilt der ab dann.</p></div>' : '') +
-      (kalAn() && kal.recht === 'an' ? secHTML('Stundenhöhe') + '<div class="card es-start"><div class="chips" role="group" aria-label="Stundenhöhe">' +
-        [[28, 'Kompakt'], [36, 'Normal'], [48, 'Groß']].map(q => '<button type="button" class="chip" data-h="kalH" data-v="' + q[0] + '" aria-pressed="' + ((E.kalH || 36) === q[0]) + '">' + q[1] + '</button>').join('') + '</div><p class="note">So viel Platz hat eine Stunde im Tag des Kalenders.</p></div>' : '') +
-      (kalAn() && kal.recht === 'an' && kalAlle().length > 1 ? secHTML('Kalender' + INFO('kal')) + '<ul class="entries">' + kalAlle().map(q => '<li>' + schalter('kalNein', '<i class="kf"' + (q.f ? ' style="background:' + q.f + '"' : '') + '></i>' + esc(q.n), (E.kalNein || []).indexOf(q.id) < 0, esc(q.id)).replace('<button', '<button data-w="' + (q.w ? 1 : 0) + '"') + '</li>').join('') + '</ul>' : '') +
-      '<p class="note" id="info-kal"' + (kalAn() && kal.recht === 'an' && kalAlle().length > 1 ? ' hidden' : '') + '>Track. zeigt die Termine aus dem Kalender deines iPhones auf Heute und in der Übersicht (ein Tipp auf einen Tag der Wochenleiste) und trägt neue dort ein. Gespeichert werden sie nur im Kalender von Apple: iCloud, Einladungen und Erinnerungen laufen weiter wie bisher, auch wenn Track. einmal nicht läuft. Ein Kalender, den du hier ausschaltest, verschwindet aus Track.: seine Termine stehen nicht mehr auf Heute, im Kalender und in der Suche, und beim Eintragen steht er nicht zur Wahl. In Apples Kalender bleibt alles, wie es ist.</p>';
   if (k === 'gewicht') return secHTML('Biologisches Alter') + '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="es-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-h="sex" data-v="' + q[0] + '" aria-pressed="' + ((E.sex || 'm') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
       '<p class="note">Für dein echtes Alter und die VO2max-Werte, mit denen Track. dich vergleicht. Bleibt auf dem Gerät.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
@@ -10763,12 +10625,6 @@ function eSeiteHTML(k) {
   }
   if (k === 'ueber') return ueberHTML();
   if (k === 'kaputt') return kaputtHTML();
-  /* P9: oben je Teil ein Schalter (der letzte, der an ist, gesperrt wie bei den Bereichen); die Wahl eines Teils steht nur da, solange er an ist */
-  if (k === 'planer') return secHTML('Teile' + INFO('pteil')) + '<ul class="entries" id="es-pteil">' + P_TEILE.map(q => '<li>' + schalter('pteil', q[2], teilAn(q[1]), q[1]) + '</li>').join('') + '</ul>' +
-      '<p class="note" id="info-pteil" hidden>Was aus ist, fehlt im Umschalter des Planers und auf Heute. Die Einträge bleiben gespeichert und sind wieder da, sobald du den Teil einschaltest.</p>' +
-      (teilAn('notiz') ? secHTML('Notizen') + '<ul class="entries"><li>' + schalter('nNeu', 'Neue Notizen oben', E.nNeu === 1) + '</li></ul>' : '') +
-      (teilAn('arbeit') ? secHTML('Arbeit') + '<ul class="entries">' + wertRow('schicht', 'Schicht beim Eintragen', stdT(schicht())) + wertRow('lohn', 'Stundenlohn', eur(N.work.rate || LOHN)) + wertRow('wZiel', 'Ziel je Monat', E.wZiel ? eur0(E.wZiel) + ' €' : 'Aus') + '</ul>' : '') +
-      (teilAn('uni') ? secHTML('Uni') + '<ul class="entries">' + wertRow('uniSoll', 'Ziel an Terminen', String(uniSoll())) + '</ul>' : '');
   return '';
 }
 function paintE() {
@@ -10803,7 +10659,7 @@ function eGeh(k, zur) {
   if (!ruhig()) $('#es-body').animate([{ transform: 'translateX(' + (vor ? 28 : -28) + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: KAL_EASE });
 }
 /* Der letzte eingeschaltete Bereich lässt sich nicht abschalten: Sein Schalter ist gesperrt, bis ein zweiter an ist. */
-function berEinzig() { pteilEinzig(); const b = [...document.querySelectorAll('#es-ber .sch')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
+function berEinzig() { const b = [...document.querySelectorAll('#es-ber .sch')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
 /* P9: ebenso der letzte Teil des Planers, der an ist */
 function pteilEinzig() { const b = [...document.querySelectorAll('#es-pteil .sch')], on = b.filter(x => x.getAttribute('aria-checked') === 'true'); b.forEach(x => { x.disabled = on.length === 1 && x === on[0]; }); }
 function openE() { eBereich = istAn('heute') ? eVon(view) : ''; eSeite = eBereich; paintE(); openDlg(edlg); edlg.scrollTop = 0; }
@@ -10845,23 +10701,7 @@ function einstAct(t) {
     if (ruhig()) paintE(); else setTimeout(() => { if (edlg.open && eSeite === 'ber') paintE(); }, 230);
     return;
   }
-  /* P9: Teil des Planers an oder aus; Planer und Heute sofort, die Seite (Wahl je Teil) erst, wenn der Schalter geglitten ist */
-  else if (a === 'pteil') {
-    const p = Object.assign({}, E.pAus); if (an) delete p[v]; else p[v] = 1;
-    if (Object.keys(p).length >= P_TEILE.length) return;
-    setE({ pAus: Object.keys(p).length ? p : null }); t.setAttribute('aria-checked', an); pteilEinzig(); renderPlaner(); renderHome();
-    if (ruhig()) paintE(); else setTimeout(() => { if (edlg.open && eSeite === 'planer') paintE(); }, 230);
-    return;
-  }
   else if (a === 'ov') { const aus = Object.assign({}, E.aus); if (an) delete aus[v]; else aus[v] = 1; setE({ aus }); renderHome(); }
-  else if (a === 'kal') { setE({ kal: an ? null : 0 }); if (an) hPost({ art: kal.recht === 'an' || kal.recht === 'nein' ? 'termine' : 'terminAn' }); $('#es-kaln').hidden = !(an && kal.recht === 'nein'); renderHome(); }
-  else if (a === 'kalEinst') return hPost({ art: 'einstellungen' });
-  else if (a === 'kalNein') {
-    const alle = kalAlle(), nein = (E.kalNein || []).filter(id => id !== v && alle.some(k => k.id === id));   // Kennungen von Kalendern, die es nicht mehr gibt, fallen dabei weg
-    if (!an) nein.push(v);
-    if (!(kal.kals || []).some(k => nein.indexOf(k.id) < 0)) return;
-    setE({ kalNein: nein }); t.setAttribute('aria-checked', an); kalEinzig(); kalNeu(); return;
-  }
   else if (a === 'start') { setE({ start: v }); document.querySelectorAll('#es-body [data-h="start"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'rm') { setE({ rm: +v === 10 ? 10 : null }); paintE(); render(); return; }
   /* Ausstattung (P3): ein Gerät an oder aus; mindestens eins bleibt an, alle an = nichts gespeichert. Körpergewicht steht immer mit drin. */
@@ -10876,15 +10716,8 @@ function einstAct(t) {
   else if (a === 'hgw') { setE({ hgw: an ? null : 0 }); if (!an) hgwWach(); const n = $('#es-hgw'); if (n) n.textContent = hgwSatz(); }   // bewusst aus: Wer danach einschaltet, gleicht neu ab (hgwRuht)
   else if (a === 'hVerb') return hPost({ art: 'health' });
   else if (a === 'licht') { setE({ licht: an ? null : 0 }); akzSetzen(); }
-  else if (a === 'diskret') { setE({ diskret: an ? 1 : null }); render(); }
-  else if (a === 'kw') setE({ kw: an ? 1 : null });
   else if (a === 'sex') { setE({ sex: v === 'w' ? 'w' : 'm' }); document.querySelectorAll('#es-body [data-h="sex"]').forEach(b => b.setAttribute('aria-pressed', b === t)); renderWeight(); }
   else if (a === 'schnitt') { setE({ schnitt: +v === 14 ? 14 : null }); document.querySelectorAll('#es-body [data-h="schnitt"]').forEach(b => b.setAttribute('aria-pressed', b === t)); renderWeight(); renderHome(); return; }
-  else if (a === 'erZ' || a === 'erG') {
-    setE(a === 'erZ' ? { erZ: v === 'aus' ? 'aus' : +v === 60 ? null : +v } : { erG: v === 'aus' ? null : +v });
-    document.querySelectorAll('#es-body [data-h="' + a + '"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return;
-  }
-  else if (a === 'kalH') { setE({ kalH: +v === 36 ? null : +v }); document.querySelectorAll('#es-body [data-h="kalH"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'kz') {
     /* Kennzahlen: höchstens drei, mindestens eine; sie stehen in der Reihenfolge der Liste */
     const w = kzWahl(), drin = w.indexOf(v) >= 0;
@@ -10896,21 +10729,11 @@ function einstAct(t) {
   else if (a === 'saetze') return openZ({ titel: 'Sätze je neuer Übung', wert: stdSaetze(), nurListe: true, liste: [1, 2, 3, 4, 5, 6], text: n => n + (n === 1 ? ' Satz' : ' Sätze'),
     dann: n => { if (n >= 1 && n <= 6) { setE({ saetze: n === 3 ? null : n }); paintE(); } } });
   else if (a === 'wid') { const w = widWahl().slice(), i = w.indexOf(v); if (i >= 0 && w.length > 1) w.splice(i, 1); else if (i < 0 && w.length < 4) w.push(v); setE({ wid: w.join() === WID_STD.join() ? null : w }); paintE(); return; }
-  else if (a === 'kalW') { if (kalWahl().some(q => q.id === t.dataset.v)) { setE({ kalW: t.dataset.v }); paintE(); } return; }
-  else if (a === 'nNeu') { setE({ nNeu: an ? 1 : null }); renderPlaner(); renderHome(); }
-  else if (a === 'schicht') return openZ({ titel: 'Schicht in Stunden', wert: schicht() / 60, einheit: 'h', komma: true, liste: reihe(1, 10, 0.5),
-    dann: n => { const m = Math.round(n * 60); if (m >= 30 && m <= 720) { setE({ schicht: m === SCHICHT ? null : m }); paintE(); } } });
-  else if (a === 'lohn') return openZ({ titel: 'Stundenlohn', wert: (N.work.rate || LOHN) / 100, einheit: '€', komma: true, liste: reihe(12, 40, 0.5),
-    dann: n => { const c = Math.round(n * 100); if (okCents(c) && c > 0) { ndoc.patch({ work: { rate: c } }); paintE(); renderPlaner(); } } });
   /* Ziele je Monat (v153): 0 = kein Ziel; eigene Werte über die Tasten */
   else if (a === 'cZiel') return openZ({ titel: 'Ziel je Monat', wert: E.cZiel || 0, einheit: 'km', komma: false, stellen: 4, liste: [0].concat(reihe(10, 300, 10)), text: v => v ? v + ' km' : 'Kein Ziel',
     dann: n => { const m = Math.round(n); if (m >= 0 && m <= 2000) { setE({ cZiel: m || null }); paintE(); renderTraining(); } } });
   else if (a === 'cMax') return openZ({ titel: 'Maximalpuls', wert: E.cMax || 0, einheit: '', komma: false, stellen: 3, liste: [0].concat(reihe(170, 210, 5)), text: v => v ? String(v) : 'Gemessen',
     dann: n => { const m = Math.round(n); if (m === 0 || m >= 120 && m <= 230) { setE({ cMax: m || null }); paintE(); renderTraining(); } } });
-  else if (a === 'wZiel') return openZ({ titel: 'Ziel je Monat', wert: E.wZiel ? E.wZiel / 100 : 0, einheit: '€', komma: false, stellen: 5, liste: [0].concat(reihe(100, 2000, 50)), text: v => v ? v.toLocaleString('de-DE') + ' €' : 'Kein Ziel',
-    dann: n => { const c = Math.round(n) * 100; if (c === 0 || (c >= 100 && c <= 10000000)) { setE({ wZiel: c || null }); paintE(); renderPlaner(); } } });
-  else if (a === 'uniSoll') return openZ({ titel: 'Ziel an Terminen', wert: uniSoll(), einheit: 'Termine', komma: false, liste: reihe(5, 40, 1),
-    dann: n => { const m = Math.round(n); if (m >= 1 && m <= 99) { setE({ uniSoll: m === UNI_SOLL ? null : m }); paintE(); renderPlaner(); } } });
   else return bkAct(a);
   t.setAttribute('aria-checked', an);
 }
@@ -11468,7 +11291,6 @@ function undoAn(before, text, dlg) {
   haptik('mittel');
 }
 toastEl.lastElementChild.addEventListener('click', () => {
-  if (kalWeg && !undo) { clearTimeout(kalWeg.timer); kalWeg = null; toastOff(); kalNeu(); return; }   // gelöschter Termin: Er wurde im Kalender noch gar nicht gelöscht
   const u = undo; toastOff(); if (!u) return;
   try { if (localStorage.getItem(LS) !== u.after) return; localStorage.setItem(LS, u.before); } catch (x) { return; }
   document.querySelectorAll('dialog[open]:not(#ansheet)').forEach(d => d.close());   // das Blatt einer Ebene bleibt offen und zeigt den alten Stand (v278)
@@ -12996,11 +12818,6 @@ function hZahlen() {
   if (wl.length) { const rate = weeklyRate(wl, dayNum(tk)); z.push({ k: 'gewicht', b: 'gewicht', t: 'Gewicht', w: kg(wl[wl.length - 1].m) + ' kg', s: rate != null ? signed(rate) + ' kg pro Woche' : schnittT() }); }   // Audit 18.12.: Untertitel wie Heute und Gewicht, auch bei 14 Tagen
   const runs = tRuns();
   if (runs.length) { const g = tAgg(runs.filter(x => x.d.slice(0, 7) === curYM)); z.push({ k: 'laufen', b: 'cardio', t: 'Laufen', w: kg(g.m / 1000) + ' km', s: g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' im ' + mName }); }
-  if (hasMoney()) { const b = mSum(curYM).bal; z.push({ k: 'geld', b: 'haushalt', t: 'Budget', w: minus(b) + eur0(b) + ' €', s: (minus(b) ? 'im Minus' : 'übrig') + ' im ' + mName }); }
-  const wl2 = workList().filter(x => x.d.slice(0, 7) === curYM);
-  if (workList().length) z.push({ k: 'arbeit', b: 'routinen', t: 'Arbeit', w: eur0(workSum(wl2)) + ' €', s: wl2.length ? stdT(wMins(wl2)) + ' im ' + mName : 'noch nichts im ' + mName });
-  const ul = uniList();
-  if (ul.length) z.push({ k: 'uni', b: 'routinen', t: 'Uni', w: pktT(ul.reduce((a, x) => a + x.p, 0)) + (ul.reduce((a, x) => a + x.p, 0) === 100 ? ' Punkt' : ' Punkte'), s: uniSollT(ul.length) });
   return widWahl().map(k => r[k]).filter(Boolean).slice(0, 4).map(x => ({ b: x.b, t: hCut(x.t, 20), w: hCut(x.w, 24), s: hCut(x.s, 32) }));
 }
 /* Für die Schnelleingabe „Termin“ der iPhone-App (ab 1.6, v147): die Kalender zur Wahl (wie im Blatt), der vorbelegte und die zuletzt gewählten Erinnerungen
@@ -13012,21 +12829,7 @@ function hKal() {
   if (typeof g === 'number') o.erG = g;
   return o;
 }
-/* Pflichten fürs Widget (v236, iPhone-App ab 3.1; seit v261 die Aufgaben des Wochenplans, ohne neue Installation): d der Tag des Stands, w der Stand von heute (0 bis 1),
-   l die Aufgaben von heute bis in sechs Tagen, je mit dem Bit ihres Wochentags (w), damit das Widget nach Mitternacht die des neuen Tages leer zeigt, bis die App wieder offen war;
-   v nur bei denen von heute. a '' = im Widget abhakbar (Eingang „pflicht“ mit pid = Kennung der Aufgabe), 'sport' = zählt von selbst. p 3 für alle: Jede Aufgabe zählt gleich viel.
-   Ohne Heute: null (das Widget zeigt dann keine Linie). */
-function hPf() {
-  if (!istAn('heute') || !teilAn('woche')) return null;   // P9: Woche im Planer aus wie Heute aus
-  const tk = todayKey(), l = [], erl = {};
-  for (let i = 0; i < 7; i++) {
-    const t = keyOf(addDays(parseKey(tk), i)), mo = wpMo(t), e = erl[mo] || (erl[mo] = wpErl(mo));
-    if (wpZu(mo)) continue;
-    wpListe(mo).filter(x => x.t === t && !x.z).forEach(x => { const an = !!e[x.id];
-      l.push(Object.assign({ id: x.id, t: hCut(x.x, 30), a: an && !x.e ? 'sport' : '', w: 1 << wd(parseKey(t)), p: 3, c: WP_FARBE(x.b) }, i === 0 ? { v: an ? 1 : 0 } : {})); });
-  }
-  return { d: tk, w: Math.round(wpStand(wpMo(), tk).wert * 1000) / 1000, l: l.slice(0, 60) };
-}
+/* pf (Pflichten fürs Widget, v236 bis v309) ist seit dem Ausbau des Planers immer null: Das Widget „Pflichten“ zeigt dann keine Linie. Der Wochenplan lebt in der App Planer. */
 function hStand() {
   const tk = todayKey(), tage = [];
   for (let i = 0; i < 8; i++) {
@@ -13045,7 +12848,7 @@ function hStand() {
   for (const y in MY) { const tx = (MY[y] || {}).tx || {}; for (const id in tx) { const t = tx[id]; if (t && t.k === 'out' && t.c) zahl[t.c] = (zahl[t.c] || 0) + 1; } }
   const kats = allCats().map((k, i) => ({ id: k[0], n: hCut(MF.cats && MF.cats[k[0]] ? MF.cats[k[0]].n : k[1], 40), i })).sort((a, b) => (a.id === 'sonst') - (b.id === 'sonst') || (zahl[b.id] || 0) - (zahl[a.id] || 0) || a.i - b.i).map(k => ({ id: k.id, n: k.n }));
   const haendler = [...hk.keys()].sort((a, b) => (hk.get(b).d > hk.get(a).d) - (hk.get(b).d < hk.get(a).d) || (hk.get(b).t || 0) - (hk.get(a).t || 0)).slice(0, 300);
-  return { art: 'stand', sicherung: (hFaelligAlt = hFaellig()), tage, notizen: nz.slice(0, 4).map(n => n.x), nz, nn: notesFolge().length, fristen, konten: [], konto: '', kats, haendler, muster: katMuster(), zahlen: hZahlen(), pf: hPf(), wg: E.wg === 'g' ? 'g' : 's', ...hKal(), ...hGw() };
+  return { art: 'stand', sicherung: (hFaelligAlt = hFaellig()), tage, notizen: nz.slice(0, 4).map(n => n.x), nz, nn: notesFolge().length, fristen, konten: [], konto: '', kats, haendler, muster: katMuster(), zahlen: hZahlen(), pf: null, wg: E.wg === 'g' ? 'g' : 's', ...hKal(), ...hGw() };
 }
 /* Läufe aus Health oder aus dem Kurzbefehl: [{ id, t (Beginn in ms), s, dazu entweder m und hr (Health) oder km und pu (Kurzbefehl) }]. Jede Kennung wird nur einmal übernommen.
    km und pu sind Listen von Zahlen, so wie „Health-Messungen suchen“ sie liefert: die Strecke in der Einheit der Aktion (bei uns km), ein Wert je Tag oder viele Einzelwerte, zusammen die Strecke.
@@ -13384,10 +13187,7 @@ function hEingang(list) {
     } else if (c.art === 'lauf') healthRuns([c.lauf]);
     else if (c.art === 'gym') gymUhr(c.gym);
     else if (c.art === 'laufArt') laufArtVon(c.h, c.a);
-    else if (c.art === 'pflicht' && isKey(c.d) && typeof c.pid === 'string') {   // im Widget abgehakt (v236, ab 3.1; seit v261 eine Aufgabe des Wochenplans)
-      const mo = wpMo(c.d), w = wpW(mo), x = w && !w.k ? w.a[c.pid] : null;
-      if (x && x.t === c.d && !!x.e !== !!c.an) wpPatch(mo, c.pid, Object.assign({}, x, { e: c.an ? c.d : null, z: null }));
-    }
+    /* „pflicht“ (im Widget abgehakte Aufgabe des Wochenplans, v236 bis v309): seit dem Ausbau des Planers nur noch bestätigt, nichts wird geändert */
   });
   /* Abgehaktes zuletzt und mit „Rückgängig“: Ein Fehltipp im Widget soll nichts kosten */
   let before = null; try { before = localStorage.getItem(LS); } catch (e) {}
@@ -13521,26 +13321,16 @@ if (HUELLE) window.TrackHuelle = {
     if (edlg.open && (!alt || !alt.ordner !== !s.ordner)) paintE();   // Ordner kam dazu oder fiel weg: Die Zeilen der Einstellungen ändern sich
   },
   sichern() { sJetzt(); },
-  /* Termine aus dem Kalender (iPhone-App ab 1.3): beim Start, beim Zurückkommen und nach jeder Änderung dort. Gezeichnet wird nur, wenn sich etwas geändert hat.
-     Hat er „Termin“ angetippt, bevor iOS gefragt wurde (kalWill), öffnet sich das Blatt jetzt: mit der Erlaubnis zum Eintragen, ohne sie mit dem Weg in die Einstellungen. */
+  /* Termine aus dem Kalender (iPhone-App ab 1.3): beim Start, beim Zurückkommen und nach jeder Änderung dort. Seit dem Ausbau des Planers (19.12.) nur noch als Daten:
+     für track-heute (svHeute) und die Kalender zur Wahl in der Schnelleingabe der iPhone-App (hKal). Gezeigt werden sie in Track. nicht mehr. */
   termine(o) {
     const neu = kalNorm(o), alt = kal; if (!neu.recht) return;
-    let gleich = neu.recht === kal.recht && JSON.stringify(neu.liste) === JSON.stringify(kal.liste);
-    /* Beim Start ist nur der gemerkte Ausschnitt da, die iPhone-App liefert zwei Jahre: Die Listen waren nie gleich, Heute wurde bei jedem Öffnen ein zweites Mal gezeichnet.
-       Heute zeigt nur, was im Ausschnitt liegt (v197): Ist der gleich, genügt es, die Tage neu zu sortieren. */
-    const heuteGleich = neu.recht === kal.recht && JSON.stringify(kalKurz(neu.liste)) === JSON.stringify(kalKurz(kal.liste));
-    kal = neu; kalMerk();
-    if (!gleich && edlg.open && (eSeite === 'kal' || !eSeite)) paintE();   // Kalender zur Wahl und Zahl auf der ersten Seite
-    if (heuteGleich && !cdlg.open) kalMap = null; else if (!gleich) kalNeu();
+    kal = neu; kalMerk(); kalMap = null;
     if (JSON.stringify(neu.kals) !== JSON.stringify(alt.kals)) hSoon();   // die Kalender zur Wahl gehen an die Schnelleingabe der iPhone-App
-    const t = kalWill; kalWill = '';
-    if (t && neu.recht !== 'fehlt' && !document.querySelector('dialog[open]')) { if (t.indexOf('cal:') === 0) openCal('all', t.slice(4, 14), t.slice(15) || undefined); else openTe(null, 0, t); }
   },
-  /* Der Kalender hat einen Termin nicht angenommen: Grund im Wortlaut, einige Sekunden lang */
-  terminFehler(t) { melde('Termin nicht gespeichert: ' + String(t).slice(0, 140)); },
   lernplan(o) { lpNeu(o); svNaechteHolen(); },   // v248: erst mit verbundenem Schlüssel holt die App die Nächte für den Server
-  /* Server (v240, iPhone-App ab 3.5): plan = „track-plan“ von Claude (wie lernplan); hochladen = die App wird verlassen, die Dokumente gehen hinaus; hochgeladen = Ergebnis des Hochladens */
-  plan(o) { planNeu(o); },
+  /* Server (v240, iPhone-App ab 3.5): hochladen = die App wird verlassen, die Dokumente gehen hinaus; hochgeladen = Ergebnis des Hochladens.
+     plan („track-plan“ von Claude: Notizen und Wochenplan) nimmt Track. seit dem Ausbau des Planers nicht mehr an; das übernimmt die App Planer. */
   hochladen() { svSenden(); },
   hochgeladen(o) { if (!o || typeof o !== 'object') return; hInfo.server = o; if (edlg.open && eSeite === 'heute') { const el = $('#es-svs'); if (el) el.textContent = svStatus(); } },
   laeufe(list) { return healthRuns(list); },
@@ -13891,13 +13681,7 @@ function svWochenplan() {
 }
 function svHeute() {
   const tk = todayKey(), heute = parseKey(tk), o = { v: 1, tag: tk, wochentag: DAYS_LONG[wd(heute)], stand: svZeit(Date.now()), app: $('.ver').textContent };
-  if (istAn('heute')) o.wochenplan = svWochenplan();   // v261 statt pflichten
-  if (istAn('routinen')) {
-    const l = noteList().sort((a, b) => (a.d ? 0 : 1) - (b.d ? 0 : 1) || (a.d || '').localeCompare(b.d || '') || (a.c || 0) - (b.c || 0)), nd = N.pf.nd;
-    o.notizen = { heute_erledigt: Object.keys(nd).filter(id => nd[id] === tk && !N.notes[id]).length, offen: l.length,
-      liste: l.slice(0, 120).map(x => Object.assign({ text: hCut(x.x.replace(/\s+/g, ' ').trim(), 300) }, x.d ? { deadline: x.d, prio: notePrio(x) } : {}, x.k ? { zu: x.k === 'uni' ? 'Uni' : 'Promotion' } : {},
-        x.cl ? { von_claude: x.id.slice(2) } : {}, x.cl === 2 ? { von_aaron_geaendert: true } : {})) };
-  }
+  /* wochenplan und notizen (bis v308) fehlen seit dem Ausbau des Planers: Sie gehören der App Planer. Termine und Lernuhr gehen weiter mit, bis Planer. selbst hochlädt. */
   if (kalDa()) {
     /* v249: 90 Tage statt 7, damit Claude Engpässe (Klausuren, Blockwochen) früh sieht. Kostet nichts: Die iPhone-App liefert ohnehin 13 Monate voraus, hier wird nur nachgeschlagen.
        Ein Termin über mehrere Tage steht einmal da, am ersten Tag im Fenster, mit „bis“ (letzter Tag) statt an jedem Tag. */
@@ -14087,7 +13871,6 @@ if (geladen) { still = true; try { saveLocal(); } finally { still = false; } }
    Gespeichert leise wie das Bereinigen oben, aber nur nach gelungenem Laden: Auf einem leeren Gerät oder bei einem unlesbaren Stand steht der Tag nur im Speicher der App. */
 if (!K.drAlt) { const tag = Object.keys(K.log).some(t => live(K.log[t] || {})) ? todayKey() : '2000-01-01'; if (geladen) { still = true; try { kdoc.patch({ drAlt: tag }); } finally { still = false; } } else K.drAlt = tag; }
 if (tBand) saveLocal();   // Läufe vom Laufband wurden beim Laden verworfen: gleich speichern, damit sie auch im Speicher gelöscht sind
-cleanCats();
 leiste();
 show(location.hash.slice(1) || E.start);   // ohne Zusatz in der Adresse: der gewählte Start-Bereich, sonst Heute
 render();
