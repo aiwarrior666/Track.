@@ -28,6 +28,8 @@ Sein Auftrag 19.12. nachts: „Den abgeschalteten Code von Planer und Finanzen e
 - Eigene Kategorien ohne Buchung räumt Track. beim Start nicht mehr auf (`cleanCats` ist weg): Track. ändert an den Daten von Finanzen nichts mehr von sich aus; aufräumen ist Sache der App Planer.
 - `E.kal === 0` („Termine zeigen“ aus, Schalter gibt es nicht mehr) gilt weiter: Dann gehen keine Termine an den Server, wie bisher. Seine frühere Wahl bleibt so erhalten.
 - Tippt er im Widget oder Kurzbefehl der installierten iPhone-App auf Notiz, Ausgabe, Termin oder Kalender, öffnet sich Track. und bleibt, wo es war (auch ein laufendes Training bleibt offen).
+- Ein Haken aus dem Widget „Pflichten“ (Eingang `pflicht`) geht weiter in `N.wp` (Gegenprüfer: sonst verloren); gezeigt und gemeldet wird der Wochenplan nicht mehr.
+- Einstellungen des Kalenders (`E.kal`, `E.kalNein`, `E.kalW`, `E.erZ`, `E.erG`) wirken weiter (Termine an den Server, Vorbelegung der nativen Schnelleingabe), sind in Track. aber nicht mehr änderbar; `terminAn` schickt Track. nie mehr.
 - Was wegfällt: Wochenplan-Leisten und „Fällig“ auf Heute, Widget „Pflichten“ leer, Widget „Überblick“ ohne Finanzen, Arbeit, Uni; Claudes `track-plan` kommt nicht mehr in Track. an; Notizen und Wochenplan stehen nicht mehr in `track-heute`.
 - Was als Dienst bleibt, bis die iPhone-App neu gebaut ist: Notiz und Zahlung aus Widget, Kurzbefehl und Apple Pay landen weiter im Speicher (Eingang), das Widget zeigt die offenen Notizen (Stand), Termine und Lernuhr gehen an den Server.
 - Offen, seine Entscheidung am Mac: Widgets und Aktionen von Planer und Finanzen aus der iPhone-App von Track. nehmen (dann auch `hEingang` für Notiz und Ausgabe und die Felder im Stand).
