@@ -4130,7 +4130,14 @@ const ovFolge = () => ovReiheNeu().map(k => OV.find(q => q[0] === k)).filter(Boo
    weg = abgeschaltete Bereiche ({ gewicht: 1, … }); Gym (kraft) und Cardio zählen einzeln, „Training“ steht in der Leiste, solange eines von beiden an ist.
    Ein abgeschalteter Bereich fehlt in der Leiste, in der Wahl des Starts und auf Heute (Zeile, Schnell-Knopf, Woche, Monat, Kalender); seine Daten bleiben und werden weiter gesichert.
    Einer bleibt immer an: Sind alle abgewählt (nur aus einer fremden Datei möglich), gilt die Angabe nicht. */
-const BER = [['heute', 'Heute'], ['gewicht', 'Gesundheit'], ['kraft', 'Gym'], ['cardio', 'Cardio']];   // Planer und Finanzen ausgebaut (19.12., AUSGEBAUT)
+/* Ausgebaut (19.12.2026, sein Wort: „Planer mit allem und Finanzen entfernen, für eigene App … 1 zu 1 kopieren und direkt aus Track. löschen“): Planer und Finanzen leben in der
+   App „Planer.“ (Repository aiwarrior666/Planer., 1:1-Kopie von v308) weiter. Hier gelten sie überall als aus; ihre Daten bleiben gespeichert (normN, normMF, normMY unverändert)
+   und gehen mit der Sicherung, damit die neue App sie einlesen kann. Was ein Widget oder Kurzbefehl noch an Notizen und Ausgaben schickt, wird weiter gespeichert, nur nicht gezeigt. */
+const AUSGEBAUT = { routinen: 1, haushalt: 1 };
+/* Die Testreihen von vor dem Ausbau setzen window.__alleBereiche (tests/lib.js) und prüfen so weiter alles Übrige; den Ausbau selbst prüft tests/ausbau.js.
+   Wird der Code von Planer und Finanzen ganz gelöscht, fällt der Schalter mit den alten Prüfungen weg. */
+const ausbau = () => !window.__alleBereiche;
+const BER = [['heute', 'Heute'], ['routinen', 'Planer'], ['gewicht', 'Gesundheit'], ['haushalt', 'Finanzen'], ['kraft', 'Gym'], ['cardio', 'Cardio']].filter(q => !AUSGEBAUT[q[0]] || !ausbau());   // Planer und Finanzen ausgebaut (19.12., AUSGEBAUT)
 /* Pausen-Timer in Sekunden (v241; seit 17.12. frei in Schritten von 15 s statt sieben fester Zeiten, getrennt für große und kleine Übungen und wahlweise je Übung):
    30 s bis 10 min; PZ_STD ist der Wert, mit dem „+“ aus „Aus“ einsteigt. Die sieben alten Zeiten (60 … 300) liegen alle im Raster. */
 const PZ_MIN = 30, PZ_MAX = 600, PZ_SCHRITT = 15, PZ_STD = { g: 180, k: 90 };
@@ -4230,11 +4237,7 @@ function setE(p) { E = normE(Object.assign({}, E, p)); saveLocal(); }
    Dann ist nur Gym an (ohne Leiste, ohne Seite „Bereiche“).
    shortcut: dieselben Schlüssel (takt.v1 …) wie Track. selbst; getrennt nur, weil die Web-App vom Home-Bildschirm ihren eigenen Speicher hat. Im selben Safari sähe ?gym die Daten von Track. */
 const GYM = new URLSearchParams(location.search).has('gym');
-/* Ausgebaut (19.12.2026, sein Wort: „Planer mit allem und Finanzen entfernen, für eigene App … 1 zu 1 kopieren und direkt aus Track. löschen“): Planer und Finanzen leben in der
-   App „Planer.“ (Repository aiwarrior666/Planer., 1:1-Kopie von v308) weiter. Hier gelten sie überall als aus; ihre Daten bleiben gespeichert (normN, normMF, normMY unverändert)
-   und gehen mit der Sicherung, damit die neue App sie einlesen kann. Was ein Widget oder Kurzbefehl noch an Notizen und Ausgaben schickt, wird weiter gespeichert, nur nicht gezeigt. */
-const AUSGEBAUT = { routinen: 1, haushalt: 1 };
-const istAn = k => AUSGEBAUT[k] ? false : GYM ? k === 'kraft' : !E.weg[k];          // Bereich (oder Gym, Cardio) ist eingeschaltet
+const istAn = k => AUSGEBAUT[k] && ausbau() ? false : GYM ? k === 'kraft' : !E.weg[k];          // Bereich (oder Gym, Cardio) ist eingeschaltet
 const anV = v => v === 'training' ? istAn('kraft') || istAn('cardio') : istAn(v);        // dasselbe für einen Bereich der Leiste
 const erster = () => tabFolge().find(anV);                                           // der erste eingeschaltete Bereich: Dort steht das Zahnrad, wenn Heute aus ist
 const tName = () => !istAn('cardio') ? 'Gym' : !istAn('kraft') ? 'Cardio' : 'Training';   // Name des Trainings in Leiste, Titel und Einstellungen
@@ -10966,9 +10969,11 @@ function renderHome() {
   const el = $('#v-heute');
   /* Klein rechts wie „Monat | Jahr“ in Finanzen und Gym (v172): so bleibt den Karten mehr Platz */
   /* bis v308 hier der Umschalter „Heute | Woche | Monat“ (seit v172) */
-  hMode = 'day';   // „Heute | Woche | Monat“ ist weg (19.12., mit dem Planer ausgebaut)
+  const seg = ausbau() ? '' : '<div class="seg2 mini three" role="group" aria-label="Zeitraum">' + [['day', 'Heute'], ['week', 'Woche'], ['month', 'Monat']].map(m => '<button type="button" data-h="mode" data-v="' + m[0] + '" aria-pressed="' + (hMode === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
+  if (ausbau()) hMode = 'day';   // „Heute | Woche | Monat“ ist weg (19.12., mit dem Planer ausgebaut)
+  if (hMode !== 'day') { el.innerHTML = seg + (hMode === 'week' ? weekHTML() : homeMonthHTML()); return; }
   const tk = todayKey(), curYM = tk.slice(0, 7), mName = MONTHS[+curYM.slice(5) - 1];
-  let h = '';   // ohne Umschalter und ohne „Nächstes“ (Termin, Aufgabe): beides gehört zum Planer (19.12.)   // ohne Wochenleiste (18.12. abends, sein Wort: „aus der Übersicht Kalender weg“; der Kalender bleibt über Einstellungen und Widget)   // statt der Erholung (v243–v270, sein Wort 12.12.: „bei Heute kann Erholung weg“; seine Wahl C); die Karte steht weiter auf Gesundheit → Schlaf
+  let h = ausbau() ? '' : seg + heuteNaechstes();   // ohne Umschalter und ohne „Nächstes“ (Termin, Aufgabe): beides gehört zum Planer (19.12.)   // ohne Wochenleiste (18.12. abends, sein Wort: „aus der Übersicht Kalender weg“; der Kalender bleibt über Einstellungen und Widget)   // statt der Erholung (v243–v270, sein Wort 12.12.: „bei Heute kann Erholung weg“; seine Wahl C); die Karte steht weiter auf Gesundheit → Schlaf
   /* Keine Reihe mit Schnell-Knöpfen mehr (v131, sein Wort 26.11.: „die Leiste kann weg, mach einfach bei Heute hinter Termin und Notiz kleines Plus … rest brauche ich nicht,
      nur im Widget dann Notiz, Ausgabe und Termin schnell hinzufügen“): Notiz und Termin tragen ihr Plus in der Überschrift, Gewicht und Ausgabe gehen über das Widget, die Kurzbefehle und ihren Bereich. */
   const bkDue = backupDue();
@@ -11760,7 +11765,7 @@ function paintTop() {
   if (topEl.classList.contains('klein')) titelMitte();
   /* Zahnrad oben rechts in jedem Bereich (v213, sein Wunsch 4.12.: „Einstellungen der jeweiligen Sektion mit eigenem Zahnrad, das Plus brauche ich nicht“): öffnet dessen Seite der Einstellungen */
   $('#gear').setAttribute('aria-label', view === 'heute' ? 'Einstellungen' : 'Einstellungen ' + VNAME(view));
-  $('#kalknopf').hidden = true;   // Kalender gehört zum Planer (19.12.); die Termine gehen weiter an den Server
+  $('#kalknopf').hidden = ausbau() || view !== 'heute';   // Kalender gehört zum Planer (19.12.); die Termine gehen weiter an den Server
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-info]'), p = b && document.getElementById('info-' + b.dataset.info); if (!p) return;

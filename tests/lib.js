@@ -4,7 +4,7 @@ const path = require('path');
 
 const APP = 'file://' + path.resolve(__dirname, '..', 'index.html');
 /* Alle Testreihen in der Reihenfolge, in der alle.js (und am.js mit vorgetäuschtem Datum) sie laufen lässt */
-const REIHEN = ['ablauf', 'pruefung', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'notizen', 'arbeit', 'finanzen', 'gym', 'einheit', 'pause', 'auswahl', 'glas', 'design', 'rechnen', 'katalog', 'anleitung', 'verlauf', 'bereiche', 'einstellungen', 'termine', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio', 'iphone2', 'audit', 'audit2', 'pflichten', 'server', 'gesundheit', 'schlaf', 'dropsuper', 'anpassen', 'alter', 'ebenen', 'darstellung', 'tausch', 'nachtrag', 'generator', 'progression', 'start', 'entlastung'];
+const REIHEN = ['ablauf', 'pruefung', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'notizen', 'arbeit', 'finanzen', 'gym', 'einheit', 'pause', 'auswahl', 'glas', 'design', 'rechnen', 'katalog', 'anleitung', 'verlauf', 'bereiche', 'einstellungen', 'termine', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio', 'iphone2', 'audit', 'audit2', 'pflichten', 'server', 'gesundheit', 'schlaf', 'dropsuper', 'ausbau', 'anpassen', 'alter', 'ebenen', 'darstellung', 'tausch', 'nachtrag', 'generator', 'progression', 'start', 'entlastung'];
 const pad = n => String(n).padStart(2, '0');
 /* Datum als YYYY-MM-DD, n Tage zurück */
 const tag = (n = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -32,6 +32,8 @@ async function oeffnen(o = {}) {
   /* Die Frage nach der Reserve liegt seit v140 als Ebene über dem ganzen Training und fängt jeden Tipp ab. Tests, die nur Sätze abhaken, sehen sie deshalb nicht (wie bis v139 die Reihe unter den Sätzen,
      die nichts verdeckte): Sie bleibt im Aufbau, nur unsichtbar. o.reserve zeigt sie (tests/gym.js, Reserve je Satz). */
   if (!o.reserve) await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.l-resv{display:none!important}'; document.head.appendChild(st); }));
+  /* Planer und Finanzen sind seit 19.12. aus Track. ausgebaut (AUSGEBAUT in index.html). Die Reihen von davor prüfen mit diesem Schalter weiter alles Übrige; tests/ausbau.js setzt o.ausbau und prüft den Ausbau selbst. */
+  if (!o.ausbau) await ctx.addInitScript(() => { window.__alleBereiche = 1; });
   if (o.skript) await ctx.addInitScript(o.skript);   // läuft vor jedem Laden der Seite, z. B. um die iPhone-Hülle nachzustellen
   const page = await ctx.newPage(), fehler = [];
   page.on('pageerror', e => fehler.push('Seitenfehler: ' + e.message + (process.env.STAPEL ? e.stack : '')));
