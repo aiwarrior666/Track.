@@ -27,7 +27,7 @@ final class Gesundheit {
     private let detailsStand = 3
     /// Körperwerte je Tag (ab 3.5): einmal das ganze letzte Jahr, danach nur noch die letzten 14 Tage. Ab 3.8 ein neuer Merker: Mit den Werten der Nacht kommt das Jahr noch einmal;
     /// ab 3.9 wieder, damit Schritte und Trainingsminuten des Jahres kommen (für das Track.-Alter); ab 4.1 wieder, damit Wachphasen und längstes Tief je Nacht für das Jahr kommen.
-    private let koerperVoll = "health.koerperVoll.4.1"
+    private let koerperVoll = "health.koerperVoll.4.2"   // ab 4.2 wieder: aktive und Ruheenergie je Tag (ka, kb) für das Jahr
     /// Kennungen der Trainings, die schon über den Hintergrund vorgemerkt wurden (die letzten 100)
     private let gemeldet = "health.gemeldet"
     /// Gewichte, die Track. selbst nach Health geschrieben hat: Tag → kg
@@ -63,7 +63,8 @@ final class Gesundheit {
     private let ruhepuls = HKQuantityType(.restingHeartRate)
     private let schlaf = HKCategoryType(.sleepAnalysis)
     private let streckeGPS = HKSeriesType.workoutRoute()                 // ab 4.2: GPS-Punkte eines Trainings (Karte in der Web-App)
-    private let kalorien = HKQuantityType(.activeEnergyBurned)            // ab 4.2: aktive Kilokalorien eines Laufs (Kopf der Lauf-Seite wie in Fitness)
+    private let kalorien = HKQuantityType(.activeEnergyBurned)            // ab 4.2: aktive Kilokalorien eines Laufs (Kopf der Lauf-Seite wie in Fitness) und je Tag (ka, Belastung)
+    private let ruheEnergie = HKQuantityType(.basalEnergyBurned)          // ab 4.2: Ruheenergie je Tag (kb; Gesamtenergie = ka + kb, wie in Bevel)
     private let hrv = HKQuantityType(.heartRateVariabilitySDNN)
     private let sauerstoff = HKQuantityType(.oxygenSaturation)            // ab 3.8: SpO2, als Anteil 0–1
     private let atem = HKQuantityType(.respiratoryRate)                   // ab 3.8: Atemzüge pro Minute, misst die Uhr im Schlaf
@@ -73,7 +74,7 @@ final class Gesundheit {
     private let rmssd = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier(rawValue: "HKQuantityTypeIdentifierHeartRateVariabilityRMSSD"))
     private let proMinute = HKUnit.count().unitDivided(by: .minute())
     private var leseArten: Set<HKObjectType> {
-        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur, bewegung, streckeGPS, kalorien]
+        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur, bewegung, streckeGPS, kalorien, ruheEnergie]
         if let r = rmssd { arten.insert(r) }
         return arten
     }
@@ -407,7 +408,7 @@ final class Gesundheit {
         }
         /* Ab 3.9: Schritte (sc) und Trainingsminuten (ex) je Tag als Summe, wie die Health-App sie zeigt: Health zählt Uhr und iPhone nicht doppelt (Vorrang der Quellen).
            Fehlt die Erlaubnis oder scheitert die Abfrage, fehlen nur diese Werte; Schlaf und Puls kommen trotzdem. */
-        for (art, einheit, schluessel) in [(schritte, HKUnit.count(), "sc"), (bewegung, HKUnit.minute(), "ex")] {
+        for (art, einheit, schluessel) in [(schritte, HKUnit.count(), "sc"), (bewegung, HKUnit.minute(), "ex"), (kalorien, HKUnit.kilocalorie(), "ka"), (ruheEnergie, HKUnit.kilocalorie(), "kb")] {   // ka, kb ab 4.2
             gruppe.enter()
             let abfrage = HKStatisticsCollectionQuery(quantityType: art, quantitySamplePredicate: HKQuery.predicateForSamples(withStart: erster, end: nil, options: []),
                                                       options: .cumulativeSum, anchorDate: erster, intervalComponents: DateComponents(day: 1))
@@ -419,6 +420,34 @@ final class Gesundheit {
             }
             lager.execute(abfrage)
         }
+        /* Ab 4.2 (Auftrag 19.12.: Belastung und Herzfrequenzabfall wie Bevel): je Tag der letzten 60 Tage aus allen Pulsmessungen
+           ht Tagespuls = Median der Viertelstunden-Schnitte zwischen 9 und 21 Uhr (ab 8 Viertelstunden). Der Median der Viertel statt des Schnitts aller Messungen: Im Training misst
+              die Uhr alle paar Sekunden, sonst alle paar Minuten; ein Schnitt aller Messungen hinge fast nur am Training.
+           hh Minuten je Pulsstufe (5er-Stufen ab 40, Stelle i = 40 + 5 i bis 39 = 235+): je Messung die Zeit bis zur nächsten, höchstens 10 Minuten. Daraus rechnet die Web-App die
+              Belastung (TRIMP nach Banister) mit Ruhe- und Maximalpuls, ohne neue Installation änderbar. Nur 60 Tage: Ein Jahr Pulsmessungen wäre zu viel Speicher. */
+        let pulsAb = max(erster, kal.date(byAdding: .day, value: -59, to: kal.startOfDay(for: Date())) ?? erster)
+        final class Puls { var hh: [String: [Double]] = [:] }
+        let pu = Puls()
+        gruppe.enter()
+        lager.execute(HKSampleQuery(sampleType: puls, predicate: HKQuery.predicateForSamples(withStart: pulsAb, end: nil, options: []), limit: HKObjectQueryNoLimit,
+                                    sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in
+            let m = (proben ?? []).compactMap { $0 as? HKQuantitySample }.map { ($0.startDate, $0.quantity.doubleValue(for: self.proMinute)) }.filter { $0.1.isFinite && $0.1 >= 25 && $0.1 <= 240 }
+            var viertel: [String: [Int: (Double, Int)]] = [:], hh: [String: [Double]] = [:]
+            for (i, p) in m.enumerated() {
+                let tag = Ablage.tag(p.0), h = kal.component(.hour, from: p.0)
+                let dt = i + 1 < m.count ? min(600, m[i + 1].0.timeIntervalSince(p.0)) : 60
+                let st = min(39, max(0, Int((p.1 - 40) / 5)))
+                var l = hh[tag] ?? Array(repeating: 0, count: 40); l[st] += max(0, dt) / 60; hh[tag] = l
+                if h >= 9 && h < 21 { let q = h * 4 + kal.component(.minute, from: p.0) / 15, a = viertel[tag, default: [:]][q] ?? (0, 0); viertel[tag, default: [:]][q] = (a.0 + p.1, a.1 + 1) }
+            }
+            for (tag, v) in viertel {
+                let w = v.values.map { $0.0 / Double($0.1) }.sorted(); guard w.count >= 8 else { continue }
+                let med = w.count % 2 == 1 ? w[w.count / 2] : (w[w.count / 2 - 1] + w[w.count / 2]) / 2
+                setze(tag, "ht", (med * 10).rounded() / 10)
+            }
+            sperre.lock(); for (tag, l) in hh { var z = l; while let x = z.last, x < 0.05 { z.removeLast() }; pu.hh[tag] = z.map { ($0 * 10).rounded() / 10 } }; sperre.unlock()
+            gruppe.leave()
+        })
         gruppe.notify(queue: .main) {
             if s.abgelehnt { return fertig(nil) }
             let erste = Ablage.tag(erster), naechte = s.naechte.filter { $0.key >= erste }
@@ -429,7 +458,8 @@ final class Gesundheit {
                 for (tag, m) in s.phasen where naechte[tag] != nil { for (i, k) in ["pw", "pr", "pk", "pt"].enumerated() { werte[tag, default: [:]][k] = m[i] } }   // Minuten je Phase: wach, REM, Kern, Tief
                 for (tag, m) in s.stuecke where naechte[tag] != nil { werte[tag, default: [:]]["wz"] = m[0]; werte[tag, default: [:]]["lt"] = m[1] }   // ab 4.1: wie oft wach, längstes Tief am Stück
                 for (tag, w) in nacht { for (k, v) in w { werte[tag, default: [:]][k] = v } }
-                fertig(werte.keys.filter { $0 >= erste }.sorted().map { tag -> [String: Any] in var t: [String: Any] = ["d": tag]; for (k, v) in werte[tag] ?? [:] { t[k] = v }; return t })
+                for tag in pu.hh.keys where werte[tag] == nil { werte[tag] = [:] }
+                fertig(werte.keys.filter { $0 >= erste }.sorted().map { tag -> [String: Any] in var t: [String: Any] = ["d": tag]; for (k, v) in werte[tag] ?? [:] { t[k] = v }; if let h = pu.hh[tag], !h.isEmpty { t["hh"] = h }; return t })
             }
         }
     }
@@ -582,6 +612,7 @@ final class Gesundheit {
            HRV misst sie alle 5 Minuten: rund 100 je Nacht, eine echte Kurve */
         var reihen: [(HKQuantityType, HKUnit, String, Double, Int)] = [(puls, proMinute, "hr", 1, 12000), (hrv, .secondUnit(with: .milli), "hv", 1, 3000), (sauerstoff, .percent(), "o2", 100, 3000), (atem, proMinute, "rr", 1, 3000)]
         if let r = rmssd { reihen.append((r, .secondUnit(with: .milli), "hz", 1, 3000)) }
+        reihen.append((schritte, .count(), "st", 1, 3000))   // ab 4.2: Schritte der Spanne (Stressmonitor: Bewegung herausfiltern)
         final class Sammlung { var aus: [String: Any] = [:] }
         let s = Sammlung(), gruppe = DispatchGroup(), sperre = NSLock()
         /* ab 3.8: Schlafphasen der Nacht als ph [[Beginn ms, Ende ms, Phase 0 wach, 1 REM, 2 Kern, 3 Tief]] */

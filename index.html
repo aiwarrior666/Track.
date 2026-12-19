@@ -2072,7 +2072,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .hk-woche i.an{background:var(--good)} .hk-woche i.zuk{background:none;box-shadow:inset 0 0 0 1px var(--line)} .hk-woche i.heute{box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--muted)}
 .hk-c{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
 .hk-c>.hk{grid-column:span 2;min-height:112px;padding:12px}
-.hk-c.zwei>.hk:not(.gross){grid-column:span 3} .hk-c.eins>.hk:not(.gross){grid-column:1/-1}
+.hk-c.zwei>.hk:not(.gross),.hk-c.vier>.hk:not(.gross){grid-column:span 3} .hk-c.eins>.hk:not(.gross){grid-column:1/-1}
 body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das Verschieben geht senkrecht */
 .hk-c>.hk:not(.gross) .hk-v{font-size:var(--t-mittel)}
 .hk-c>.hk:not(.gross) .hk-woche{gap:4px} .hk-c>.hk:not(.gross) .hk-woche i{width:8px;height:8px}
@@ -2095,6 +2095,29 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .hk-c>.hk:not(.gross) .hk-woche{width:100%} .hk-c>.hk:not(.gross) .hk-woche i{flex:0 1 8px;width:auto;height:auto;aspect-ratio:1}
 @media (max-width:340px){.hk-training .hk-v small{display:none}}
 .gw-raster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.subtabs.fuenf{gap:8px}   /* fünf Reiter in Gesundheit (Belastung, 19.12.): sonst zu breit */
+@media (max-width:360px){.subtabs.fuenf{gap:4px} .subtabs.fuenf button{font-size:var(--t-wert)}}
+
+.hk-bl{position:relative;display:block;width:100%;height:6px;margin-top:auto;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.hk-bl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--pf-sport),var(--pf-sport2));box-shadow:0 0 8px color-mix(in srgb,var(--pf-sport) 50%,transparent)}
+.hk-bl em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.hk-belastung .hk-n i{background:var(--pf-sport)}
+.hk-c.hb-c>.hk-erholung.gross,.hk-c.hb-c>.hk-belastung.gross{grid-column:span 3;min-height:150px}
+
+/* Belastung und Stress (Auftrag 19.12.) */
+.st-card{padding:12px 16px 12px;display:grid;gap:12px}
+.st-kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.st-z{display:flex;align-items:baseline;gap:8px} .st-z b{font-family:var(--mono);font-size:var(--t-titel);font-weight:400;line-height:1}
+.st-z span{font-size:var(--t-neben);font-weight:600}
+.st-n{display:grid;justify-items:end;gap:2px;font-size:var(--t-neben);color:var(--muted);font-family:var(--mono)}
+.st0{--st:var(--good)} .st1{--st:#5AC8FA} .st2{--st:#FF9F0A} .st3{--st:var(--rot)}
+.st-z.st0 span,.st-z.st1 span,.st-z.st2 span,.st-z.st3 span{color:color-mix(in srgb,var(--st) 82%,var(--ink))}
+.st-svg{width:100%;height:auto;overflow:visible} .st-svg rect{fill:var(--st);filter:drop-shadow(0 0 3px color-mix(in srgb,var(--st) 45%,transparent))}
+.st-svg text{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--mid)}
+.st-l{fill:none;stroke:url(#st-li);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;filter:url(#g-schein)}
+.st-anteil{display:flex;gap:4px;height:8px} .st-anteil i{border-radius:4px;background:var(--st)}
+.st-leg{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:var(--t-neben);color:var(--muted)} .st-leg span{display:flex;align-items:center;gap:8px} .st-leg em{width:6px;height:6px;border-radius:50%;background:var(--st)} .st-leg b{margin-left:auto;font-family:var(--mono);font-weight:400;color:var(--ink)}
+
 /* Auftrag 19.12. nachmittags: Erholung wie Schlaf (große Zahl mit Stufe, Kacheln), größte Baustelle, breite Kacheln */
 .er-hero .er-w{color:color-mix(in srgb,var(--e1) 82%,var(--ink));font-weight:600}
 @media (prefers-color-scheme:light){.er-hero.er-s1 .er-w{color:var(--maessig)}}
@@ -4070,7 +4093,7 @@ let tSub = 'kraft', hMode = 'day', hWeek = '', hMonth = '';
 let E = { aus: {}, weg: {} };
 /* Kacheln auf Heute (18.12. abends, PLAN-GESUNDHEIT.md; bis dahin Gewicht, Finanzen, Laufen, Arbeit, Uni): an und aus (E.aus) und Reihenfolge (E.ovReihe) in Einstellungen → Heute.
    Alte Schlüssel in E.aus (haushalt, arbeit, uni) bleiben stehen und stören nicht. */
-const OV = [['erholung', 'Erholung'], ['schlaf', 'Schlaf'], ['gewicht', 'Gewicht'], ['training', 'Training']];
+const OV = [['erholung', 'Erholung'], ['belastung', 'Belastung'], ['schlaf', 'Schlaf'], ['gewicht', 'Gewicht'], ['training', 'Training']];
 const ovDa = k => k === 'training' ? istAn('kraft') || istAn('cardio') : istAn('gewicht');
 /* Zeilen des Widgets „Überblick“ (v155): höchstens vier in seiner Reihenfolge; das kleine Widget zeigt die ersten zwei. Ohne Wahl wie bisher Gym, Gewicht, Laufen, Finanzen. */
 const WID = [['gym', 'Gym'], ['gewicht', 'Gewicht'], ['laufen', 'Laufen'], ['geld', 'Finanzen'], ['arbeit', 'Arbeit'], ['uni', 'Uni']], WID_STD = ['gym', 'gewicht', 'laufen', 'geld'];
@@ -5147,7 +5170,9 @@ function normT(o) {
     if (num(x.ex, 1, 1440)) y.ex = Math.round(x.ex);   // Trainingsminuten des Tages (grüner Ring, ab 3.9)
     if (num(x.wz, 0, 99)) y.wz = Math.round(x.wz);   // wie oft wach zwischen Schlaf (iPhone-App ab 4.1, wie slStuecke)
     if (num(x.lt, 0, 960)) y.lt = Math.round(x.lt);   // längstes Tief am Stück in Minuten (ab 4.1)
-    if (num(x.ht, 25, 200)) y.ht = Math.round(x.ht * 10) / 10;   // Tagespuls: Median der Viertelstunden 9–21 Uhr (ab 4.2; Herzfrequenzabfall, Belastung)
+    if (num(x.ht, 25, 200)) y.ht = Math.round(x.ht * 10) / 10;
+    if (num(x.ka, 0, 20000)) y.ka = Math.round(x.ka); if (num(x.kb, 0, 10000)) y.kb = Math.round(x.kb);   // aktive und Ruheenergie des Tages in kcal (ab 4.2, Belastung)
+    if (Array.isArray(x.hh) && x.hh.length <= 40 && x.hh.every(v => num(v, 0, 1440))) y.hh = x.hh.map(v => Math.round(v * 10) / 10);   // Minuten je 5er-Pulsstufe ab 40 (ab 4.2, Belastung)   // Tagespuls: Median der Viertelstunden 9–21 Uhr (ab 4.2; Herzfrequenzabfall, Belastung)
     if (Object.keys(y).length) out.kp[d] = y; }
   if (r && typeof r === 'object') for (const id in r) {
     const x = r[id];
@@ -10829,6 +10854,10 @@ function hKacheln() {
   if (e) { const s = erStufe(e.p);
     l.push({ k: 'erholung', n: 'Erholung', v: String(e.p), u: '%', s: ER_WORT[s], c: 'hk-er' + s, go: 'data-h="erh"',
       g: '<span class="er-t hk-er">' + e.teile.map(t => { const a = Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? ' gut' : ' aus') : ''; return '<span class="er-r c-' + t.q.f + a + '"><span>' + t.q.n + '</span>' + nLeiste(t.q.k === 'hrv' ? Math.log(t.v) : t.v, t.b) + '<b>' + ER_W[t.q.k](t.v) + '</b></span>'; }).join('') + '</span>' }); }
+  /* Belastung (Auftrag 19.12.): heute gegen das Ziel, als Leiste mit dem Ziel als Strich */
+  const bq = istAn('gewicht') ? blTag(tk) : null;
+  if (bq) { const z = blZiel(tk); l.push({ k: 'belastung', n: 'Belastung', v: String(bq.p), u: '%', s: z ? 'Ziel ' + z + ' %' : 'heute', c: '', go: 'data-h="erh" data-v="belastung"',
+    g: '<span class="hk-bl"><i style="width:' + bq.p + '%"></i>' + (z ? '<em style="left:' + z + '%"></em>' : '') + '</span>' }); }
   /* Schlaf: die letzte Nacht (bis heute), gegen den eigenen Bereich der Schlafdauer */
   const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1];
   if (istAn('gewicht') && letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk) {
@@ -10857,8 +10886,8 @@ function hKacheln() {
   const k = (q, gross) => '<button type="button" class="hk hk-' + q.k + (gross ? ' gross' : '') + '" ' + q.go + (/data-v=/.test(q.go) ? '' : ' data-v="' + q.k + '"') + ' aria-label="' + q.n + ' öffnen"><span class="hk-n"><i></i>' + q.n + '</span><b class="hk-v">' + q.v + '<small>' + q.u + '</small></b>' +
     '<span class="hk-s ' + q.c + '">' + esc(q.s) + '</span>' + q.g + '</button>';
   /* Alle Kacheln stehen direkt in .ovs, damit „Seite anpassen“ sie wie bisher die Karten ausblenden und verschieben kann (E.aus, E.ovReihe); die erste trägt groß, wenn es die Erholung ist */
-  const gr = z[0].k === 'erholung', klein = z.length - (gr ? 1 : 0);
-  return '<div class="ovs hk-c' + (klein === 2 ? ' zwei' : klein === 1 ? ' eins' : '') + '">' + z.map((q, i) => k(q, gr && !i)).join('') + '</div>';
+  const hv = VAR.hb || 'A', gr = z[0].k === 'erholung', gb = hv !== 'A' && z.some(q => q.k === 'belastung'), klein = z.length - (gr ? 1 : 0) - (gb ? 1 : 0);
+  return '<div class="ovs hk-c' + (klein === 2 ? ' zwei' : klein === 1 ? ' eins' : klein === 4 ? ' vier' : '') + (hv === 'C' ? ' hb-c' : '') + '">' + z.map((q, i) => k(q, (gr && !i) || (gb && q.k === 'belastung'))).join('') + '</div>';
 }
 
 function renderHome() {
@@ -11273,7 +11302,7 @@ $('#v-heute').addEventListener('click', e => {
   const a = t.dataset.h, v = t.dataset.v;
   if (a === 'mode') { hMode = v; $('#scroll').scrollTop = 0; renderHome(); }
   else if (a === 'recap') { try { localStorage.setItem('takt.recap', v); } catch (err) {} hMode = 'month'; hMonth = v; $('#scroll').scrollTop = 0; renderHome(); }
-  else if (a === 'erh') { gSub = t.dataset.v === 'schlaf' ? 'nacht' : 'erholung'; nTag = todayKey(); show('gewicht', true); }   // Kacheln Erholung und Schlaf auf Heute (18.12.)
+  else if (a === 'erh') { gSub = t.dataset.v === 'schlaf' ? 'nacht' : t.dataset.v === 'belastung' ? 'belastung' : 'erholung'; nTag = todayKey(); show('gewicht', true); }   // Kacheln Erholung und Schlaf auf Heute (18.12.)
   else if (a === 'zuwoche') {
     rSub = 'woche'; wpSicht = ''; show('routinen', true);
     const ziel = $('#n-main [data-wp="auf"][data-id="' + CSS.escape(t.dataset.id) + '"]');
@@ -11962,11 +11991,11 @@ document.addEventListener('click', e => { if (e.isTrusted && e.target.tagName ==
    eine Überschrift gehört zum Inhalt darunter, Erklärungen („i“) zum Block davor. Die Werte der Nacht sind je Zeile ein Block in ihrer Karte.
    Gespeichert in E.lay[seite] = { o: Reihenfolge, h: ausgeblendet }, Schlüssel aus der Form des Blocks (blkKey). Verschoben wird nur zwischen Blöcken: Feste Teile behalten ihren Platz.
    Die Karten der Übersicht auf Heute nehmen dafür E.ovReihe und E.aus, dieselben wie in den Einstellungen → Heute. */
-const LAY = ['heute', 'nacht', 'schlaf', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'];   // schlaf: Seite Schlaf seit 18.12. (nacht ist die Erholung mit den Kacheln)
+const LAY = ['heute', 'nacht', 'schlaf', 'belastung', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'];   // schlaf: Seite Schlaf seit 18.12. (nacht ist die Erholung mit den Kacheln)
 const LAY_V = ['heute', 'gewicht', 'haushalt', 'training', 'routinen'];
 function laySeite(v) {
   if (v === 'heute') return hMode === 'day' ? 'heute' : null;
-  if (v === 'gewicht') return gSub === 'erholung' ? 'nacht' : gSub === 'nacht' ? 'schlaf' : gSub === 'alter' ? null : 'gewicht';   // 18.12.: die Kacheln der Nacht stehen jetzt bei der Erholung und behalten ihre Anordnung (Schlüssel nacht)
+  if (v === 'gewicht') return gSub === 'erholung' ? 'nacht' : gSub === 'nacht' ? 'schlaf' : gSub === 'belastung' ? 'belastung' : gSub === 'alter' ? null : 'gewicht';   // 18.12.: die Kacheln der Nacht stehen jetzt bei der Erholung und behalten ihre Anordnung (Schlüssel nacht)
   if (v === 'haushalt') return 'finanzen';
   if (v === 'training') return tSub === 'fort' ? null : tSub === 'kraft' ? 'gym' : 'cardio';   // Fortschritt (v271) ohne eigene Anordnung
   if (v === 'routinen') return rSub === 'work' ? 'arbeit' : rSub === 'uni' ? 'uni' : null;
@@ -12635,6 +12664,7 @@ function openNacht(k) {
 }
 /* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr, hz (HRV als RMSSD, iOS 27) } je als [[ms, Wert]], höchstens 12000 (Puls der Series 12 alle 5 Sekunden, HRV alle 5 Minuten), ph Schlafphasen; Unsinniges fällt weg */
 function nachtKurve(o) {
+  if (o && o.tag === 'stress') { stAntwort(o); return; }   // Stressmonitor (19.12.): Pulsmessungen von heute
   if (!o || !isKey(o.tag)) return;
   const art = nachtKurve1(o);   // 0 Antwort mit Inhalt, 1 leer, 2 zur alten Spanne (die Nacht hat sich unterwegs geändert)
   if (NQH[o.tag]) { delete NQH[o.tag]; if (o.tag !== nTag && o.tag < keyOf(addDays(parseKey(todayKey()), -2))) delete NK[o.tag]; }   // nur für den Ruhewert geholt
@@ -13148,14 +13178,145 @@ function erKarte(tag) {
       return '<span class="er-r c-' + t.q.f + a + '"><span>' + t.q.n + '</span>' + nLeiste(t.q.k === 'hrv' ? Math.log(t.v) : t.v, t.b) + '<b>' + ER_W[t.q.k](t.v) + '</b></span>'; }).join('') +
     '</span></' + el + '>';
 }
+/* ---------- Gesundheit: Belastung ---------- */
+/* Auftrag 19.12. nachmittags (sein Wort: „auf Heute Belastung mit schlauem System und den Werten wie von Bevel in unserem Design“; PLAN-BELASTUNG.md).
+   Belastung eines Tages 0–100 %: TRIMP nach Banister aus der Zeit je Pulsstufe (T.kp[tag].hh, iPhone-App ab 4.2; heute auch live aus der Abfrage des Stressmonitors):
+   je Minute x · 0,64 · e^(b · x), x = Anteil an der Pulsreserve (Puls − Ruhepuls) ÷ (Pulsmax − Ruhepuls), erst ab x = 0,3 (darunter Alltag im Sitzen), b = 1,92 Mann, 1,67 Frau.
+   Dazu Krafttraining: je Satz 2 (die Uhr unterschätzt Kraft, weil der Puls in den Sätzen nur kurz steigt). Belastung = 100 · (1 − e^(−TRIMP / 110)): Der Zuwachs wird kleiner,
+   je mehr schon war (wie Bevel). Richtwerte: 60 min locker ≈ 55 %, 60 min hart ≈ 78 %, ein Tag nur Alltag 15–30 %.
+   Pulsmax: 208 − 0,7 · Alter (Tanaka 2001), höher, wenn die Uhr in den letzten 90 Tagen mehr gemessen hat (mindestens 1 Minute in der Stufe); ohne Geburtstag 190.
+   Ruhepuls: der Ruhepuls des Tages aus Health (rp), sonst der Median der 7 Tage davor, sonst 60.
+   Ziel: Schnitt der Belastung der 28 Tage davor × Faktor aus der Erholung von heute (sehr gut 1,2 · gut 1,05 · mäßig 0,85 · wenig 0,6), zwischen 20 und 90 %.
+   Verhältnis: Schnitt TRIMP der letzten 7 Tage ÷ Schnitt der 28 Tage (akut zu chronisch, Gabbett 2016): 0,8–1,3 gut, darüber steigt das Risiko, unter 0,8 baut die Form ab. */
+const BL_K = 110, BL_LIVE = {};   // BL_LIVE[tag] = hh aus der Live-Abfrage (nur im Speicher, bis die iPhone-App den Tag liefert)
+const blHH = tag => { const x = T.kp[tag]; return x && Array.isArray(x.hh) && x.hh.length ? x.hh : BL_LIVE[tag] || null; };
+function blMax(tag) {
+  const j = alJahre(tag); let m = j != null ? 208 - 0.7 * j : 190;
+  for (let i = 0; i < 90; i++) { const h = blHH(keyOf(addDays(parseKey(tag), -i))); if (h) for (let s = h.length - 1; s >= 0; s--) if (h[s] >= 1) { m = Math.max(m, 40 + 5 * s + 5); break; } }
+  return m;
+}
+function blRuhe(tag) {
+  const x = T.kp[tag]; if (x && typeof x.rp === 'number') return x.rp;
+  const l = []; for (let i = 1; i <= 7; i++) { const y = T.kp[keyOf(addDays(parseKey(tag), -i))]; if (y && typeof y.rp === 'number') l.push(y.rp); }
+  return l.length ? erMed(l) : 60;
+}
+function blTrimp(tag) {
+  const h = blHH(tag), kr = istAn('kraft') ? kDay(tag).reduce((a, q) => a + q.sets.length, 0) : 0; if (!h && !kr) return null;
+  let t = 0;
+  if (h) { const mx = blMax(tag), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92;
+    h.forEach((m, s) => { const x = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); if (x >= 0.3 && m > 0) t += m * x * 0.64 * Math.exp(b * x); }); }
+  return { t: t + 2 * kr, kr };
+}
+const blProz = t => Math.round(100 * (1 - Math.exp(-t / BL_K)));
+function blTag(tag) { const q = blTrimp(tag); return q ? Object.assign(q, { p: blProz(q.t) }) : null; }
+function blSchnitt(tag, n, f) { const l = []; for (let i = 1; i <= n; i++) { const v = f(keyOf(addDays(parseKey(tag), -i))); if (v != null) l.push(v); } return l.length >= Math.min(7, n) ? schnitt(l) : null; }
+function blZiel(tag) {
+  const m = blSchnitt(tag, 28, d => { const q = blTag(d); return q ? q.p : null; }); if (m == null) return null;
+  const e = erTag(tag), f = e ? [0.6, 0.85, 1.05, 1.2][erStufe(e.p)] : 1;
+  return Math.round(clamp(m * f, 20, 90));
+}
+function blVerh(tag) {
+  const tr = d => { const q = blTag(d); return q ? q.t : null; }, a = blSchnitt(keyOf(addDays(parseKey(tag), 1)), 7, tr), c = blSchnitt(keyOf(addDays(parseKey(tag), 1)), 28, tr);
+  return a != null && c ? Math.round(a / c * 100) / 100 : null;
+}
+/* Werte der Seite Belastung (Bevel: Belastungswert, Trainingsdauer, Tages-Herzfrequenz, Gesamtenergie, Schritte, Belastungsleistung; dazu das Verhältnis) */
+const BLW = [
+  { k: 'bl', n: 'Belastung', u: '%', f: 'sport', v: d => { const q = blTag(d); return q ? q.p : null; } },
+  { k: 'ex', n: 'Trainingsdauer', u: 'min', f: 'sport', v: d => (T.kp[d] || {}).ex || (d === todayKey() ? 0 : null) },
+  { k: 'ht', n: 'Tagespuls', u: '/min', f: 'todo', v: d => (T.kp[d] || {}).ht, r: -1 },
+  { k: 'en', n: 'Gesamtenergie', u: 'kcal', f: 'prom', v: d => { const x = T.kp[d] || {}; return typeof x.ka === 'number' || typeof x.kb === 'number' ? Math.round((x.ka || 0) + (x.kb || 0)) : null; } },
+  { k: 'sc', n: 'Schritte', u: '', f: 'eig', v: d => (T.kp[d] || {}).sc },
+  { k: 'lz', n: 'Gegen Ziel', u: '%', f: 'uni', v: d => { const q = blTag(d), z = blZiel(d); return q && z ? Math.round((q.p / z - 1) * 100) : null; }, neg: 1 },
+  { k: 'vh', n: 'Verhältnis', u: '', f: 'uni', v: blVerh }];
+/* ---------- Gesundheit: Stress ---------- */
+/* Stressmonitor (Auftrag 19.12.: „möglichst live wie bei Bevel, aber eigenes Design“). Live ohne neue Installation: Die Nachricht nacht der iPhone-App liefert die Pulsmessungen
+   jeder Spanne bis 16 Std; Track. fragt heute (Kennung stress statt eines Tags) beim Öffnen der Seite und alle 5 Minuten, solange sie offen ist. Ab 4.2 kommen Schritte (st) mit.
+   Je Viertelstunde der Schnitt der Messungen in Ruhe: x = (Puls − Ruhepuls der Nacht) ÷ (Pulsmax − Ruhepuls), Stress = (x − 0,05) ÷ 0,30, begrenzt 0–100.
+   Nicht in Ruhe (fällt heraus): x über 0,45 (Bewegung, kein Stress), Schritte über 100 in der Viertelstunde (ab 4.2; die Series 12 misst den Puls dicht, die Dichte taugt nicht als Zeichen für Training),
+   die Zeit vor dem Aufwachen. Liegt eine HRV-Messung in der Viertelstunde: unter 75 % der HRV der Nacht +10, über 110 % −10 (der Körper zeigt Anspannung auch dort).
+   Stufen wie Bevel: ruhig bis 25, normal bis 50, erhöht bis 75, hoch. Nichts wird gespeichert; nur der Tag geht in die Belastung (BL_LIVE), bis die iPhone-App ihn liefert. */
+const ST = { dat: null, zeit: 0, holt: 0 }, ST_WORT = ['ruhig', 'normal', 'erhöht', 'hoch'], stStufe = v => v >= 75 ? 3 : v >= 50 ? 2 : v >= 25 ? 1 : 0;
+function stHolen(neu) {
+  const jetzt = Date.now(); if (!HUELLE || (ST.holt && jetzt - ST.holt < 3e4) || (!neu && ST.zeit && jetzt - ST.zeit < 3e5)) return;
+  const a0 = new Date(jetzt).setHours(0, 0, 0, 0); ST.holt = jetzt;   // Mitternacht (parseKey steht auf 12 Uhr)
+  hPost({ art: 'nacht', tag: 'stress', a: Math.max(a0, jetzt - 16 * 36e5 + 6e4), b: jetzt });
+}
+function stAntwort(o) {
+  const l = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000).sort((x, y) => x[0] - y[0]);
+  ST.holt = 0; const hr = l(o.hr); if (!hr.length) return;
+  ST.zeit = Date.now(); ST.dat = { hr, hv: l(o.hv), st: l(o.st), tag: todayKey() };
+  /* Belastung von heute live: Zeit je Pulsstufe wie in der iPhone-App (Zeit bis zur nächsten Messung, höchstens 10 min) */
+  const hh = []; hr.forEach((q, i) => { const dt = i + 1 < hr.length ? Math.min(600, (hr[i + 1][0] - q[0]) / 1000) : 60, s = clamp(Math.floor((q[1] - 40) / 5), 0, 39); hh[s] = (hh[s] || 0) + dt / 60; });
+  BL_LIVE[todayKey()] = Array.from(hh, v => Math.round((v || 0) * 10) / 10);
+  if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight();
+  if (!$('#v-heute').hidden && hMode === 'day') renderHome();
+}
+setInterval(() => { if (gSub === 'belastung' && !$('#v-gewicht').hidden && !document.hidden) stHolen(); }, 6e4);
+/* → [{ t Beginn ms, v 0–100 }] je Viertelstunde mit Messungen in Ruhe */
+function stViertel() {
+  const d = ST.dat; if (!d || d.tag !== todayKey()) return [];
+  const tag = d.tag, x = T.kp[tag] || {}, ruhe = typeof x.nq === 'number' ? x.nq : blRuhe(tag), mx = blMax(tag), auf = x.nb || 0, hv0 = x.nz || x.nv || null, hr = d.hr, o = {};
+  hr.forEach((q, i) => {
+    if (q[0] < auf + 15 * 6e4) return;
+    const r = (q[1] - ruhe) / (mx - ruhe); if (r > 0.45) return;
+    const k = Math.floor(q[0] / 9e5) * 9e5; (o[k] = o[k] || []).push(clamp((r - 0.05) / 0.3, 0, 1) * 100);
+  });
+  return Object.keys(o).map(Number).sort((a, b) => a - b).filter(k => d.st.filter(q => q[0] >= k - 3e5 && q[0] < k + 12e5).reduce((a, q) => a + q[1], 0) <= 100).map(k => {
+    let v = schnitt(o[k]); const h = d.hv.filter(q => q[0] >= k && q[0] < k + 9e5).map(q => q[1]);
+    if (hv0 && h.length) { const m = schnitt(h); v += m < 0.75 * hv0 ? 10 : m > 1.1 * hv0 ? -10 : 0; }
+    return { t: k, v: Math.round(clamp(v, 0, 100)) };
+  });
+}
+/* Seite Belastung (Gesundheit → Belastung, wie Bevel neben Erholung): oben groß der Tag mit Ziel, Stress, dann die Werte des Tages als Kacheln */
+function blKachel(w, tag) {
+  const v = w.v(tag); if (v == null) return '';
+  const l = []; for (let i = 30; i >= 0; i--) { const d = keyOf(addDays(parseKey(tag), -i)), y = w.v(d); if (y != null) l.push([d, y]); }
+  const b = w.k === 'vh' ? [0.8, 1.3] : w.k === 'lz' ? null : hBand(l, tag, w.k === 'sc' ? 500 : w.k === 'en' ? 100 : 1);
+  let st = '', c = '';
+  if (w.k === 'vh') { st = v > 1.5 ? 'zu viel auf einmal' : v > 1.3 ? 'steigt schnell' : v < 0.8 ? 'Form baut ab' : 'im grünen Bereich'; c = v > 1.3 ? 'gw-aus' : v < 0.8 ? '' : 'gw-gut'; }
+  else if (w.k === 'lz') { st = v >= 0 ? 'über dem Ziel' : 'unter dem Ziel'; c = v >= 10 ? 'gw-er3' : ''; }
+  else if (b) { st = v > b[1] ? 'über normal' : v < b[0] ? 'unter normal' : 'normal'; c = st === 'normal' ? '' : (v > b[1] ? 1 : -1) * (w.r || 1) > 0 ? 'gw-gut' : 'gw-aus'; }
+  const z = w.k === 'vh' ? kg(v, 2) : w.k === 'lz' ? (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) : w.k === 'sc' || w.k === 'en' ? Math.round(v).toLocaleString('de-DE') : String(Math.round(v));
+  const bb = b ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : null;
+  return '<div class="gwk" role="group" style="--pg:var(--pf-' + w.f + ')" data-v="' + w.k + '" aria-label="' + esc(w.n + ' ' + z + ' ' + w.u + (st ? ', ' + st : '')) + '"><span class="nw-n">' + w.n + '</span><b>' + z + (w.u ? '<small>' + w.u + '</small>' : '') + '</b>' +
+    (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</div>';
+}
+function stHTML() {
+  const q = stViertel(), v = VAR.st || 'A';
+  if (!q.length) return HUELLE ? secHTML('Stress') + '<div class="card st-card"><p class="note">' + (ST.zeit ? 'Heute noch keine Messung in Ruhe.' : 'Stress wird geladen …') + '</p></div>' : '';
+  const jetzt = q[q.length - 1], alt = Date.now() - jetzt.t > 36e5, s = stStufe(jetzt.v), av = Math.round(schnitt(q.map(x => x.v))), hoch = q.filter(x => x.v >= 50).length * 15;
+  const kopf = '<div class="st-kopf"><span class="st-z st' + s + '"><b>' + jetzt.v + '</b><span>' + ST_WORT[s] + (alt ? ' · ' + nUhr(jetzt.t) : '') + '</span></span><span class="st-n"><span>Ø ' + av + '</span><span>' + (hoch >= 60 ? slHM(hoch) + ' Std' : hoch + ' min') + ' erhöht</span></span></div>';
+  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), a0 = m0 + 6 * 36e5, a = Math.min(a0, q[0].t), e = Math.max(Date.now(), a + 36e5), W = 360, H = 90, X = t => (t - a) / (e - a) * W;
+  if (v === 'C') { const m = [0, 0, 0, 0]; q.forEach(x => { m[stStufe(x.v)] += 15; });
+    return secHTML('Stress') + '<div class="card st-card">' + kopf + '<div class="st-anteil">' + m.map((x, i) => x ? '<i class="st' + i + '" style="flex:' + x + '"></i>' : '').join('') + '</div><div class="st-leg">' + m.map((x, i) => '<span class="st' + i + '"><em></em>' + ST_WORT[i] + ' <b>' + (x >= 60 ? slHM(x) + ' h' : x + ' min') + '</b></span>').join('') + '</div></div>'; }
+  let g = '';
+  if (v === 'B') { const pts = q.map(x => [X(x.t + 45e4), H - 4 - x.v / 100 * (H - 8)]), line = kurve(pts);
+    g = [25, 50, 75].map(y => '<line class="g-grid" x1="0" x2="' + W + '" y1="' + (H - 4 - y / 100 * (H - 8)).toFixed(1) + '" y2="' + (H - 4 - y / 100 * (H - 8)).toFixed(1) + '"/>').join('') +
+      '<defs><linearGradient id="st-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rot)" stop-opacity=".35"/><stop offset=".5" stop-color="#FF9F0A" stop-opacity=".18"/><stop offset="1" stop-color="var(--good)" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="st-li" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".45" stop-color="#FF9F0A"/><stop offset="1" stop-color="var(--good)"/></linearGradient></defs>' +
+      gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, 'var(--ink)'); }
+  else g = q.map(x => '<rect class="st' + stStufe(x.v) + '" x="' + (X(x.t) + 0.6).toFixed(1) + '" width="' + Math.max(1.5, X(x.t + 9e5) - X(x.t) - 1.2).toFixed(1) + '" y="' + (H - 4 - Math.max(3, x.v / 100 * (H - 8))).toFixed(1) + '" height="' + Math.max(3, x.v / 100 * (H - 8)).toFixed(1) + '" rx="1.5"/>').join('');
+  const ach = [6, 12, 18].map(h => { const t = m0 + h * 36e5; return t > a && t < e ? '<text x="' + X(t).toFixed(1) + '" y="' + (H + 14) + '" text-anchor="middle">' + pad(h) + ':00</text>' : ''; }).join('');
+  return secHTML('Stress') + '<div class="card st-card">' + kopf + '<svg class="st-svg" viewBox="0 0 ' + W + ' ' + (H + 18) + '" role="img" aria-label="Stress heute">' + g + ach + '</svg></div>';
+}
+function blSeiteHTML() {
+  const tag = todayKey(), q = blTag(tag), z = blZiel(tag);
+  let h = '';
+  if (q) h = '<section class="hero w-hero bl-hero"><p class="date">Belastung heute</p><h1><span class="num">' + q.p + '</span><span class="unit">%</span></h1><p class="sub">' +
+    (z ? 'Ziel ' + z + ' %' + (q.p < z ? ' · noch ' + (z - q.p) + ' bis zum Ziel' : ' · erreicht') : 'Ziel ab 7 Tagen mit Werten') + '</p></section>';
+  else h = '<section class="hero w-hero bl-hero"><p class="date">Belastung heute</p><h1><span class="num">–</span></h1><p class="sub">' + (HUELLE ? 'Puls von heute wird geladen …' : 'Belastung kommt aus der iPhone-App.') + '</p></section>';
+  const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).join('');   // die Belastung selbst steht groß oben
+  return h + stHTML() + (k ? secHTML('Werte des Tages') + '<div class="gw-raster">' + k + '</div>' : '');
+}
 /* ---------- Gesundheit: Seite (Nacht, Gewicht, Alter) ---------- */
 function renderWeight() {
   const el = $('#v-gewicht'), da = nNaechte().length > 0, subs = da || HUELLE;
   if (!gSub) gSub = da ? 'erholung' : 'gewicht';
   if (!subs) gSub = 'gewicht';
-  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs" role="group" aria-label="Gesundheit">' + [['alter', 'Alter'], ['erholung', 'Erholung'], ['nacht', 'Schlaf'], ['gewicht', 'Gewicht']].map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
+  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs' + (HUELLE || blTag(todayKey()) ? ' fuenf' : '') + '" role="group" aria-label="Gesundheit">' + [['alter', 'Alter'], ['erholung', 'Erholung'], ['belastung', 'Belastung'], ['nacht', 'Schlaf'], ['gewicht', 'Gewicht']].filter(q => q[0] !== 'belastung' || HUELLE || blTag(todayKey())).map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
   if (gSub === 'nacht' || gSub === 'erholung') { el.innerHTML = kopf + nachtHTML(gSub); if (nTag) nHolen(nTag); return; }
   if (gSub === 'alter') { el.innerHTML = kopf + alHTML(); alLos(); return; }
+  if (gSub === 'belastung') { el.innerHTML = kopf + blSeiteHTML(); stHolen(); return; }
   gewichtRender();
   if (kopf) el.insertAdjacentHTML('afterbegin', kopf);
 }
@@ -13325,7 +13486,7 @@ function healthForm(o) {
   /* Schlaf, HRV und Ruhepuls je Tag (v240, iPhone-App ab 3.5): [{ d, sl, hv, rp }]. Ergänzt nur (ein fehlender Wert löscht keinen gespeicherten), und nur, was sich geändert hat. */
   const kp = {}; (o && Array.isArray(o.kp) ? o.kp : []).slice(0, 400).forEach(q => { if (!q || !isKey(q.d)) return; const y = normT({ kp: { [q.d]: q } }).kp[q.d], alt = T.kp[q.d] || {};
     if (y) { delete y.nq; delete y.nqx; }   // v298: Den Ruhewert der Nacht rechnet nur die App (nqAntwort)
-    if (y && Object.keys(y).some(k => y[k] !== alt[k])) { kp[q.d] = y;
+    if (y && Object.keys(y).some(k => k === 'hh' ? JSON.stringify(y.hh) !== JSON.stringify(alt.hh) : y[k] !== alt[k])) { kp[q.d] = y;   // hh (ab 4.2) ist eine Liste: Inhalt vergleichen, sonst gälte jedes Öffnen als Änderung
       /* Spanne oder Schnitt der Nacht neu: Der gespeicherte Ruhewert gilt als alt (nqx) und wird neu geholt (nqWeiter); er bleibt bis dahin stehen */
       if (['na', 'nb', 'nh'].some(k => k in y && y[k] !== alt[k])) { delete NQV[q.d]; if (typeof alt.nq === 'number') y.nqx = 1; } } });
   if (Object.keys(kp).length) p.kp = kp;
