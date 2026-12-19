@@ -2199,7 +2199,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v311</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v312</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -10217,7 +10217,7 @@ function openNacht(k) {
 }
 /* Antwort der iPhone-App (ab 3.8): { tag, hr, hv, o2, rr, hz (HRV als RMSSD, iOS 27) } je als [[ms, Wert]], höchstens 12000 (Puls der Series 12 alle 5 Sekunden, HRV alle 5 Minuten), ph Schlafphasen; Unsinniges fällt weg */
 function nachtKurve(o) {
-  if (o && (o.tag === 'stress' || o.tag === 'stress2' || o.tag === 'stressN')) { stAntwort(o); return; }   // Stressmonitor (19.12.): Pulsmessungen von heute, nach 16 Uhr in zwei Stücken; v311 stressN: nur das Neue
+  if (o && typeof o.tag === 'string' && /^stress/.test(o.tag)) { stAntwort(o); return; }   // Stressmonitor (19.12.): Pulsmessungen von heute, nach 16 Uhr in zwei Stücken; v311 stressN: nur das Neue
   if (!o || !isKey(o.tag)) return;
   const art = nachtKurve1(o);   // 0 Antwort mit Inhalt, 1 leer, 2 zur alten Spanne (die Nacht hat sich unterwegs geändert)
   if (NQH[o.tag]) { delete NQH[o.tag]; if (o.tag !== nTag && o.tag < keyOf(addDays(parseKey(todayKey()), -2))) delete NK[o.tag]; }   // nur für den Ruhewert geholt
@@ -10803,7 +10803,7 @@ const BLW = [
    Bewegung, Training und die Erholung danach fallen heraus (Regeln bei stViertel).
    Stufen wie Bevel: gering bis 33, mittel bis 66, hoch. Je Tag gespeichert in T.kp[tag].sz = [Ø, Ø wach, Ø im Schlaf, höchster, niedrigster] und sm = Minuten [gering, mittel, hoch]:
    daraus die Trends; Pulsmessungen selbst bleiben nur im Speicher (Health hat sie). */
-const ST = { dat: null, zeit: 0, holt: 0, teil: {}, soll: 0, art: '', qTag: '', ab: 0, voll: 0, wunsch: false, plan: 0 }, ST_WORT = ['gering', 'mittel', 'hoch'], stStufe = v => v >= 67 ? 2 : v >= 34 ? 1 : 0, ST_F = ['var(--pf-sport2)', '#FFD60A', 'var(--rot)'];
+const ST = { dat: null, zeit: 0, holt: 0, teil: {}, soll: 0, art: '', qTag: '', ab: 0, voll: 0, wunsch: false, plan: 0, bis: {} }, ST_WORT = ['gering', 'mittel', 'hoch'], stStufe = v => v >= 67 ? 2 : v >= 34 ? 1 : 0, ST_F = ['var(--pf-sport2)', '#FFD60A', 'var(--rot)'];
 let sEb = '', stLos = false;
 /* Möglichst live (sein Wort 19.12. abends: „immer, wenn man Track. öffnet, aktuell, und wenn man das Blatt wechselt, wie ein Live-Anzeiger“; 19.12. nachts: „jeden HRV- und Pulswert,
    möglichst live“). v311: Der erste Abruf des Tages holt alles ab Mitternacht (stress, nach 16 Uhr dazu stress2); danach holt Track. nur noch die Spanne ab der jüngsten Pulsmessung
@@ -10814,12 +10814,12 @@ let sEb = '', stLos = false;
 function stHolen(neu) {
   const jetzt = Date.now(), tk = todayKey(); if (!HUELLE || !stLos || (ST.holt && jetzt - ST.holt < 3e4) || (ST.ab && jetzt - ST.ab < (neu ? 5e3 : 15e3))) return;
   const m0 = new Date(jetzt).setHours(0, 0, 0, 0), d = ST.dat && ST.dat.tag === tk ? ST.dat : null, a = d ? Math.max(m0, d.hr[d.hr.length - 1][0] - 9e5) : 0;   // Mitternacht (parseKey steht auf 12 Uhr)
-  ST.holt = ST.ab = jetzt; ST.qTag = tk; ST.teil = {}; ST.wunsch = false;
-  if (d && jetzt - ST.voll < 6e5 && jetzt - a < 16 * 36e5 - 6e4) { ST.art = 'n'; ST.soll = 1; hPost({ art: 'nacht', tag: 'stressN', a, b: jetzt }); return; }
+  ST.holt = ST.ab = jetzt; ST.qTag = tk; ST.teil = {}; ST.wunsch = false; ST.bis = {};
+  if (d && jetzt - ST.voll < 6e5 && jetzt - a < 16 * 36e5 - 6e4) { ST.art = 'n'; ST.soll = 1; ST.bis.stressN = jetzt; hPost({ art: 'nacht', tag: 'stressN', a, b: jetzt }); return; }
   const e1 = Math.min(jetzt, m0 + 16 * 36e5 - 6e4);   // die App nimmt höchstens 16 Std
-  ST.art = 'v'; ST.voll = jetzt; ST.soll = jetzt > e1 ? 2 : 1;
+  ST.art = 'v'; ST.voll = jetzt; ST.soll = jetzt > e1 ? 2 : 1; ST.bis.stress = e1;
   hPost({ art: 'nacht', tag: 'stress', a: m0, b: e1 });
-  if (jetzt > e1) hPost({ art: 'nacht', tag: 'stress2', a: e1, b: jetzt });
+  if (jetzt > e1) { ST.bis.stress2 = jetzt; hPost({ art: 'nacht', tag: 'stress2', a: e1, b: jetzt }); }
 }
 /* Messungen einmischen: gleicher Zeitpunkt = dieselbe Messung, der neue Wert gilt; nach Zeit sortiert. → [Liste, ob sich etwas geändert hat]. Fasst auch die zwei Stücke des vollen
    Abrufs zusammen (Health liefert eine Messung, die über die Grenze reicht, in beiden). */
@@ -10831,14 +10831,19 @@ function stMischen(alt, neu) {
 function stAntwort(o) {
   const l = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000);
   /* nur die Antwort auf die laufende Anfrage: Eine Antwort vom Vortag (Tageswechsel unterwegs) wird verworfen, der nächste Takt holt den neuen Tag voll */
-  if (!ST.holt || ST.art !== (o.tag === 'stressN' ? 'n' : 'v')) return;
+  if (!ST.holt || ST.art !== (/^stressN/.test(o.tag) ? 'n' : 'v') || !(o.tag in ST.bis) || ST.teil[o.tag]) return;
   if (ST.qTag !== todayKey()) { ST.holt = 0; return stWeiter(); }
-  ST.teil[o.tag] = { hr: l(o.hr), hv: l(o.hv), hz: l(o.hz), st: l(o.st) };
+  const teil = ST.teil[o.tag] = { hr: l(o.hr), hv: l(o.hv), hz: l(o.hz), st: l(o.st) };
+  /* Wirklich jede Messung (v312): Die iPhone-App liefert je Anfrage höchstens 12 000 Pulsmessungen und je 3000 der anderen Reihen, die frühesten zuerst. An einem Tag mit langem
+     Training (die Uhr misst dann jede Sekunde) schnitt das den Rest des Stücks ab: Die späteren Stunden fehlten im Stress und in der Belastung von heute. Ist eine Reihe genau
+     voll, fragt Track. den Rest des Stücks nach (ab der letzten gelieferten Messung dieser Reihe) und wartet darauf; so oft wie nötig. */
+  { const voll = [['hr', 12000], ['hv', 3000], ['hz', 3000], ['st', 3000]].filter(q => teil[q[0]].length >= q[1]).map(q => teil[q[0]][teil[q[0]].length - 1][0] + 1), a = voll.length ? Math.min.apply(null, voll) : 0, b = ST.bis[o.tag];
+    if (a && a < b && Object.keys(ST.teil).length < 40) { const tag = o.tag + 'w'; ST.bis[tag] = b; ST.soll++; ST.holt = Date.now(); hPost({ art: 'nacht', tag, a, b }); } }
   if (Object.keys(ST.teil).length < ST.soll) return;
   ST.holt = 0; const t = Object.values(ST.teil), K = ['hr', 'hv', 'hz', 'st'];
   if (ST.art === 'n') {
     /* Nachladen: nur einmischen; leer oder nichts Neues ändert nichts und zeichnet nichts neu */
-    const d = ST.dat, n = t[0]; if (!d || d.tag !== ST.qTag) return stWeiter();
+    const d = ST.dat, n = {}; K.forEach(k => { n[k] = [].concat(...t.map(x => x[k])); }); if (!d || d.tag !== ST.qTag) return stWeiter();
     const m = {}; let anders = false; K.forEach(k => { const r = stMischen(d[k], n[k]); m[k] = r[0]; anders = anders || r[1]; });
     if (!anders) return stWeiter();
     ST.dat = Object.assign({}, d, m);

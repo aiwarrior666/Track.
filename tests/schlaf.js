@@ -337,5 +337,28 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+  /* 11. Wirklich jede Messung (v312): Die iPhone-App liefert je Anfrage höchstens 12 000 Pulsmessungen, die frühesten zuerst. Ist die Antwort genau voll, fragt Track. den Rest
+         des Stücks nach und rechnet erst mit allem. Jetzt 12:00; 8:00:00 bis 11:19:59 jede Sekunde Puls 60 (12 000 Messungen, wie in einem langen Training gemessen, nur ruhig),
+         der Rest kommt in der Nachfrage: 11:30, 11:35, 11:40 mit Puls 95 → Viertelstunde 11:30 = 65. Bis v311 fehlte der Rest: höchster Wert 9.
+         Gegenfall: 11 999 Messungen → keine Nachfrage. */
+  {
+    const a8 = new Date(2026, 11, 9, 8, 0).getTime(), kp = naechte(); kp[TK].nq = 50;
+    const lauf11 = async n => { const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: daten(kp) });
+      await page.waitForTimeout(200);
+      const vor = await page.evaluate(() => window.__post.filter(m => m.art === 'nacht' && /^stress/.test(m.tag)).map(m => [m.tag, m.a, m.b]));
+      await page.evaluate(([a, n]) => { const hr = []; for (let i = 0; i < n; i++) hr.push([a + i * 1000, 60]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, [a8, n]);
+      await page.waitForTimeout(200);
+      const nach = await page.evaluate(() => window.__post.filter(m => m.art === 'nacht' && /^stress/.test(m.tag)).map(m => [m.tag, m.a, m.b]));
+      const zwischen = ((await gespeichert(page)).T.kp[TK] || {}).sz || null;
+      const mehr = nach.slice(vor.length);
+      if (mehr.length) { await page.evaluate(([tag, a]) => window.TrackHuelle.nacht({ tag, hr: [[a + 210 * 6e4, 95], [a + 215 * 6e4, 95], [a + 220 * 6e4, 95]], hv: [], st: [] }), [mehr[0][0], a8]); await page.waitForTimeout(200); }
+      const r = { vor, mehr, zwischen, sz: ((await gespeichert(page)).T.kp[TK] || {}).sz || null, fehler: fehler.length }; await browser.close(); return r; };
+    const v = await lauf11(12000);
+    gleich('volle Antwort (12 000 Pulsmessungen): Track. fragt den Rest des Stücks nach, ab der letzten Messung + 1 ms bis zum selben Ende, und wartet darauf',
+      [v.vor.length, v.mehr.length, v.mehr[0] && v.mehr[0][1] === a8 + 11999 * 1000 + 1, v.mehr[0] && v.mehr[0][2] === v.vor[0][2], v.zwischen], [1, 1, true, true, null]);
+    gleich('… und rechnet dann mit allem: höchster Wert 65 aus der nachgeholten Viertelstunde, keine Fehler', [v.sz && v.sz[3], v.sz && v.sz[4], v.fehler], [65, 9, 0]);
+    const g = await lauf11(11999);
+    gleich('Gegenfall: 11 999 Messungen → keine Nachfrage, gleich gerechnet (alles 9)', [g.mehr.length, g.sz, g.fehler], [0, [9, 9, null, 9, 9], 0]);
+  }
   p.ende();
 });
