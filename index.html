@@ -10881,8 +10881,10 @@ function dpNeu(alt, neu) {
 function dpTag(d, erster) {
   const x = T.kp[d.tag] || {}, tr = stTraining(d.tag).concat(Object.keys(T.runs).map(id => T.runs[id]).filter(r => r && r.d === d.tag && r.t0 && r.t1).map(r => [r.t0, r.t1]));
   const zu = t => x.na && t >= x.na && t < x.nb ? 's' : tr.some(w => t >= w[0] && t <= w[1]) ? 't' : 'r', m0 = parseKey(d.tag).setHours(0, 0, 0, 0), k = {}, h = {};
+  /* Audit 21.12. (T10-3): Ein Abstand „im Alltag“ zählt nur, wenn zwischen beiden Messungen weder Training noch Schlaf lag; sonst stand das ganze Training als längste Lücke in Ruhe da */
+  const frei = (a, b) => !tr.some(w => w[0] < b && w[1] > a) && !(x.na && x.na < b && x.nb > a);
   DP_R.forEach(r => { const l = d[r] || [], g = { s: [], t: [], r: [] }, n = { s: 0, t: 0, r: 0 }, st = Array(24).fill(0);
-    l.forEach((q, i) => { const a = zu(q[0]); n[a]++; const hh = Math.floor((q[0] - m0) / 36e5); if (hh >= 0 && hh < 24) st[hh]++; if (i && zu(l[i - 1][0]) === a) g[a].push((q[0] - l[i - 1][0]) / 1000); });
+    l.forEach((q, i) => { const a = zu(q[0]); n[a]++; const hh = Math.floor((q[0] - m0) / 36e5); if (hh >= 0 && hh < 24) st[hh]++; if (i && zu(l[i - 1][0]) === a && (a !== 'r' || frei(l[i - 1][0], q[0]))) g[a].push((q[0] - l[i - 1][0]) / 1000); });
     k[r] = {}; for (const a in g) { const s = g[a].sort((p, q) => p - q); k[r][a] = [n[a], s.length ? Math.round(s[Math.floor(s.length / 2)]) : null, s.length ? Math.round(s[Math.floor(s.length * 0.9)]) : null, s.length ? Math.round(s[s.length - 1]) : null]; }
     h[r] = st; });
   const juengste = l => l && l.length ? Math.round((Date.now() - l[l.length - 1][0]) / 1000) : null, hv = (d.hv || []).concat(d.hz || []).sort((a, b) => a[0] - b[0]);

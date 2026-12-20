@@ -550,5 +550,22 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+  /* 15b. [DIAG-st01], Audit 20./21.12. (Fund T10-3): Eine Lücke über ein Training hinweg ist keine Lücke „im Alltag“. Nacht bis 5:20, Training 6:00–7:00, jetzt 8:42.
+          RMSSD in Ruhe 5:30–5:55 alle 5 min (6), im Training keine, dann 7:05–7:30 alle 5 min (6), dann 7:50 (Lücke 20 min ohne Training), 7:55, 8:00.
+          Abstände in Ruhe: 5 × 300 + 5 × 300 + 1200 + 300 + 300 = 13 Abstände; die 70 min von 5:55 bis 7:05 liegen über dem Training und zählen nicht.
+          Sortiert: 12 × 300, 1200 → üblich 300, 90 % (Platz 11 von 13) 300, längster 1200. Am Stand v320: 14 Abstände, längster 4200.
+          Gegenfall: die echte Lücke von 20 min ohne Training (7:30 → 7:50) bleibt gezählt (längster 1200). */
+  {
+    const kp = naechte(); kp[TK].nq = 50; const m0 = new Date(2026, 11, 9, 0, 0).getTime(), H = 36e5, M = 6e4;
+    const d = Object.assign(daten(kp), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { [TK]: { a: [[60, 8]] } }, plans: {}, meta: { [TK]: { dur: 3600, plan: null, zt: [[m0 + 6 * H, m0 + 7 * H]] } }, live: null } });
+    const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 42), skript: huelle, daten: d });
+    await page.evaluate(([m0, H, M]) => { const hz = [], hr = []; for (let t = m0 + 5 * H + 30 * M; t <= m0 + 5 * H + 55 * M; t += 5 * M) hz.push([t, 60]); for (let t = m0 + 7 * H + 5 * M; t <= m0 + 7 * H + 30 * M; t += 5 * M) hz.push([t, 60]);
+      [50, 55, 60].forEach(m => hz.push([m0 + 7 * H + m * M, 60])); for (let t = m0 + 8 * H; t <= m0 + 8 * H + 40 * M; t += M) hr.push([t, 60]);
+      window.TrackHuelle.nacht({ tag: 'stress', hr, hz, hv: [], st: [] }); }, [m0, H, M]); await page.waitForTimeout(150);
+    const x = await page.evaluate(k => (JSON.parse(localStorage.getItem('takt.diagp') || '{}'))[k] || null, TK);
+    gleich('Messpunkt: Lücke über ein Training zählt nicht als Lücke in Ruhe (15 Messungen, üblich 300 s, längster 1200 s statt 4200)', x && x.k.hz.r, [15, 300, 300, 1200]);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
   p.ende();
 });
