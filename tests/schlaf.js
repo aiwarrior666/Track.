@@ -54,10 +54,12 @@ lauf(async () => {
   {
     const kp = naechte(); kp[TK] = Object.assign(kp[TK], { rp: 50, hh: Array.from({ length: 21 }, (_, i) => i === 20 ? 30 : 0), ka: 512.4, kb: 1800, ht: 71.26 });
     kp['2026-12-01'].hh = 'kaputt'; kp['2026-12-01'].ka = -5;
+    kp['2026-12-02'].sm = [1500, 0, 0]; kp['2026-12-03'].sm = [1501, 0, 0];   // Audit T1b-12: 25-Stunden-Tag (1500 min) bleibt, mehr ist Unsinn
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten(kp) });
     const st = (await gespeichert(page)).T.kp;
     gleich('gespeichert: Pulsstufen, Energie, Tagespuls (gerundet); Unsinn fällt weg', [st[TK].hh.length, st[TK].hh[20], st[TK].ka, st[TK].kb, st[TK].ht, 'hh' in st['2026-12-01'], 'ka' in st['2026-12-01']], [21, 30, 512, 1800, 71.3, false, false]);
     await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="belastung"]'); await page.waitForTimeout(150);
+    gleich('Minuten je Stufe: 1500 (Tag mit 25 Stunden) bleibt beim Laden, 1501 fällt weg', [st['2026-12-02'].sm, 'sm' in st['2026-12-03']], [[1500, 0, 0], false]);
     gleich('Belastung heute 34 %, Ziel erst ab 7 Tagen mit Werten', [await text(page, '#v-gewicht .bl-hero .num'), await text(page, '#v-gewicht .bl-hero .sub')], ['34', 'Ziel ab 7 Tagen mit Werten']);
     gleich('Gesamtenergie 2.312 kcal (aktiv + Ruhe), Tagespuls 71', [await text(page, '#v-gewicht .gwk[data-v="en"] b'), await text(page, '#v-gewicht .gwk[data-v="ht"] b')], ['2.312kcal', '71/min']);
     await bereich(page, 'heute');
@@ -538,6 +540,37 @@ lauf(async () => {
     p.ok('30 Minuten Gehen mit ruhigem Puls: Fläche „Bewegung“ von 8:55 bis 9:30 mit dem Gehenden', g2[0].bew.length === 1 && nah(g2[0].bew[0], [133.8, 8.8]) && JSON.stringify(g2[0].sym) === '["mond","bew"]' && !g2[0].ohne.length, JSON.stringify(g2));
     const g3 = await blatt({ zt: [[a8 + 2.5 * H, a8 + 3 * H]], jetzt: 14 });
     p.ok('Training seit 3 Std vorbei, nichts mehr gemessen: die Fläche endet 75 min nach dem Training (10:25–12:15: x 156,3; Breite 27,5), nicht erst jetzt', g3[0].tr.length === 1 && nah(g3[0].tr[0], [156.3, 27.5]), JSON.stringify(g3));
+  }
+  /* 14d. Schlaf je Messung, nicht je Viertelstunde, Audit 20./21.12. (Fund T1b-10). Ruhepuls 50, Pulsmax 190, Aufwachen 05:20 (naechte), jetzt 05:40.
+          Viertelstunde 05:15: 05:16 Puls 56 (schläft noch: (6 ÷ 140 − 0,03) ÷ 0,45 = 2,9 → 3), 05:22 und 05:27 Puls 95 (wach: 65). Richtig: sz = [Ø (3 + 65 + 65) ÷ 3 = 44,
+          wach 65, im Schlaf 3, höchster 65, niedrigster 3], Minuten [5 gering, 10 mittel, 0]. Am Stand v320 galt die ganze Viertelstunde als Schlaf (wach fehlte, im Schlaf 44),
+          und die wachen Messungen bekamen weder die HRV noch den Bewegungsfilter.
+          Dazu die HRV: RMSSD 40 um 05:21 (nz 60: +10) wirkt auf die wachen 05:22 und 05:27 (75), nicht auf 05:16 im Schlaf.
+          Gegenfall: eine Viertelstunde ganz im Schlaf (05:00, Puls 120 → 100, kein Filter) und eine ganz wach (05:30, Puls 60 → 9) bleiben wie bisher. */
+  {
+    const kp = naechte(); kp[TK].nq = 50; kp[TK].nz = 60; const U = (h, m) => new Date(2026, 11, 9, h, m).getTime();
+    const oeff = async (hr, hz) => { const o = await oeffnen({ url, uhr: new Date(2026, 11, 9, 5, 40), skript: huelle, daten: daten(kp) });
+      await o.page.evaluate(d => window.TrackHuelle.nacht({ tag: 'stress', hr: d.hr, hz: d.hz, hv: [], st: [] }), { hr, hz }); await o.page.waitForTimeout(150);
+      const x = (await gespeichert(o.page)).T.kp[TK]; await o.browser.close(); return [x.sz, x.sm, o.fehler]; };
+    gleich('Messungen nach dem Aufwachen zählen als wach: Ø 44, wach 65, im Schlaf 3', await oeff([[U(5, 16), 56], [U(5, 22), 95], [U(5, 27), 95]], []), [[44, 65, 3, 65, 3], [5, 10, 0], []]);
+    gleich('HRV wirkt auf die wachen Messungen der Viertelstunde (75), nicht auf die im Schlaf (3): Ø 51', await oeff([[U(5, 16), 56], [U(5, 22), 95], [U(5, 27), 95]], [[U(5, 21), 40]]), [[51, 75, 3, 75, 3], [5, 0, 10], []]);
+    gleich('Gegenfall: ganz im Schlaf (120 → 100) und ganz wach (60 → 9) wie bisher', await oeff([[U(5, 1), 120], [U(5, 31), 60]], []), [[55, 9, 100, 100, 9], [15, 0, 15], []]);
+  }
+  /* 14e. Lücke vor dem Einschlafen, Audit 20./21.12. (Fund T1b-11): Bett erst nach Mitternacht (Schlaf 01:00–07:00), jetzt 08:00. Puls 00:00, 00:05, 00:10 (wach), dann die Uhr
+          50 Minuten am Ladegerät, ab 01:05 wieder alle 5 min. Die Zeit ohne Uhr vor dem Schlaf bekommt ihre Fläche: 00:10 bis 01:00 → x = 10 ÷ 1440 · 360 = 2,5, Breite 12,5.
+          Am Stand v320 fiel jede Lücke, die den Schlaf berührt, bis zum Aufwachen weg (keine Fläche).
+          Gegenfall: Uhr durchgehend am Arm (00:00–00:55 alle 5 min) → keine Fläche, nur der Mond. */
+  {
+    const U = (h, m) => new Date(2026, 11, 9, h, m).getTime(), kp = naechte(); kp[TK] = Object.assign(kp[TK], { nq: 50, na: U(1, 0), nb: U(7, 0), sl: 340 });
+    const blatt = async durch => {
+      const hr = []; for (let m = 0; m <= (durch ? 55 : 10); m += 5) hr.push([U(0, m), 60]); for (let t = U(1, 5); t < U(7, 0); t += 3e5) hr.push([t, 52]); for (let t = U(7, 5); t < U(8, 0); t += 3e5) hr.push([t, 60]);
+      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 0), skript: huelle, daten: daten(kp) });
+      await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hz: [], hv: [], st: [] }), hr); await page.waitForTimeout(150);
+      await bereich(page, 'heute'); await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => { const sv = document.querySelector('#an-body .st-tag svg'); return [[...sv.querySelectorAll('rect.st-bd')].map(e => [e.classList[1], Math.round(+e.getAttribute('x') * 10) / 10, Math.round(+e.getAttribute('width') * 10) / 10]), [...sv.querySelectorAll('g.st-sy')].map(e => e.classList[1])]; });
+      await browser.close(); return r.concat([fehler]); };
+    gleich('Uhr 50 Minuten vor dem Einschlafen abgelegt: Fläche „ohne Uhr“ von 00:10 bis 01:00, davor die durchgestrichene Uhr, dann der Mond', await blatt(false), [[['ohne', 2.5, 12.5]], ['ohne', 'mond'], []]);
+    gleich('Gegenfall: Uhr durchgehend am Arm → keine Fläche, nur der Mond', await blatt(true), [[], ['mond'], []]);
   }
   /* 14c. Tageslinie am Tag der Zeitumstellung, Audit 20./21.12. (Fund T1b-5), Zone Europe/Berlin. So 25.10.2026 hat 25 Stunden: Messungen in Ruhe 17:00–23:45 Winterzeit
           alle 5 min, jetzt 23:50. Die Linie teilt den Tag durch seine wahre Länge: 18:00 Uhr liegt 19 Stunden nach Mitternacht → X = 19 ÷ 25 × 360 = 273,6, genau über der
