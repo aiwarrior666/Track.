@@ -86,6 +86,18 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 2a. Belastung für Frauen, Audit 20./21.12. (Funde T8-1, T1b-9): Banister rechnet mit zwei Faktoren je Geschlecht, Männer 0,64 · e^(1,92 x), Frauen 0,86 · e^(1,67 x)
+         (Shaw 2020, Front. Physiol. 11:480: „A = 0.64 for men and 0.86 for women, B = 1.92 for men and 1.67 for women“). Bis v320 wechselte nur der Exponent.
+         Daten wie in 2 (30 min bei 140–145, Ruhepuls 50, Pulsmax 190 → x = 0,6607): je Minute 0,6607 · 0,86 · e^(1,67 · 0,6607) = 0,5682 · 3,0144 = 1,7128,
+         TRIMP 51,38, Belastung 100 · (1 − e^(−51,38/110)) = 37,3 → 37 % (v320: 0,64 → TRIMP 38,24 → 29 %). Gegenfall Mann: 34 % wie in 2. */
+  {
+    const zeig = async sex => { const kp = naechte(); kp[TK] = Object.assign(kp[TK], { rp: 50, hh: Array.from({ length: 21 }, (_, i) => i === 20 ? 30 : 0) });
+      const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: Object.assign(daten(kp), { E: { sex } }) });
+      await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="belastung"]'); await page.waitForTimeout(150);
+      const r = [await text(page, '#v-gewicht .bl-hero .num'), fehler.length]; await browser.close(); return r; };
+    gleich('Belastung Frau: 0,86 · e^(1,67 x) → 37 %', await zeig('w'), ['37', 0]);
+    gleich('Gegenfall Mann: 0,64 · e^(1,92 x) → 34 %', await zeig('m'), ['34', 0]);
+  }
   /* 2b. Belastung von heute, Audit 20./21.12. (Fund T1b-1): Der neuere Stand gilt, nicht der mit mehr Minuten. Die iPhone-App zählt in hh jede Minute mit Messung, auch die Nacht
          (ios/App/Gesundheit.swift), der Live-Stand der Seite nur die wache Zeit: Am Vormittag hatte der gespeicherte Stand deshalb immer mehr Minuten und die Belastung blieb stehen.
          Gespeichert von heute früh: 115 min Nacht bei 50–55, 10 min wach bei 60–65 → TRIMP 0. Danach live (Aufwachen 05:20): 09:00, 09:05, 09:20 Puls 142, 09:21 Puls 60:

@@ -10798,7 +10798,7 @@ const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nq: v => kg(v, 0), nr: 
 /* ---------- Gesundheit: Belastung ---------- */
 /* Auftrag 19.12. nachmittags (sein Wort: „auf Heute Belastung mit schlauem System und den Werten wie von Bevel in unserem Design“; PLAN-BELASTUNG.md).
    Belastung eines Tages 0–100 %: TRIMP nach Banister aus der Zeit je Pulsstufe (T.kp[tag].hh, iPhone-App ab 4.2; heute auch live aus der Abfrage des Stressmonitors):
-   je Minute x · 0,64 · e^(b · x), x = Anteil an der Pulsreserve (Puls − Ruhepuls) ÷ (Pulsmax − Ruhepuls), erst ab x = 0,3 (darunter Alltag im Sitzen), b = 1,92 Mann, 1,67 Frau.
+   je Minute x · a · e^(b · x), x = Anteil an der Pulsreserve (Puls − Ruhepuls) ÷ (Pulsmax − Ruhepuls), erst ab x = 0,3 (darunter Alltag im Sitzen), Mann a = 0,64 und b = 1,92, Frau a = 0,86 und b = 1,67.
    Dazu Krafttraining: je Satz 2 (die Uhr unterschätzt Kraft, weil der Puls in den Sätzen nur kurz steigt). Belastung = 100 · (1 − e^(−TRIMP / 110)): Der Zuwachs wird kleiner,
    je mehr schon war (wie Bevel). Richtwerte: 60 min locker ≈ 55 %, 60 min hart ≈ 78 %, ein Tag nur Alltag 15–30 %.
    Pulsmax: 208 − 0,7 · Alter (Tanaka 2001), höher, wenn die Uhr in den letzten 90 Tagen mehr gemessen hat (mindestens 2 Minuten in der Stufe und 1 Minute in der Stufe darunter); ohne Geburtstag 190.
@@ -10829,8 +10829,8 @@ function blTrimp(tag) {
   const h = blHH(tag); if (!h) return null;   // ohne Puls des Tages keine Belastung (Kraft allein wäre nur ein Teil)
   const kr = istAn('kraft') ? kDay(tag).reduce((a, q) => a + q.sets.length, 0) : 0;
   let t = 0;
-  const mx = blMax(tag), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92;
-  h.forEach((m, s) => { const x = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); if (x >= 0.3 && m > 0) t += m * x * 0.64 * Math.exp(b * x); });
+  const mx = blMax(tag), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92, a = E.sex === 'w' ? 0.86 : 0.64;   /* beide Faktoren je Geschlecht (Audit 21.12., T8-1: bis v320 für Frauen 0,64 statt 0,86) */
+  h.forEach((m, s) => { const x = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); if (x >= 0.3 && m > 0) t += m * x * a * Math.exp(b * x); });
   return { t: t + 2 * kr, kr };
 }
 const blProz = t => Math.round(100 * (1 - Math.exp(-t / BL_K)));

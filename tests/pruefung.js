@@ -102,8 +102,10 @@ lauf(async () => {
   /* 7. „mäßig erholt“: hell mindestens 4,5:1 auf Weiß, dunkel bleibt das helle Orange */
   for (const hell of [true, false]) {
     const o = await oeffnen({ hell }), p = o.page;
-    const farbe = await p.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div class="er er-s1" id="__er"><span class="er-k"><span>Erholung</span><span>mäßig erholt</span></span></div>');
-      const c = getComputedStyle(document.querySelector('#__er .er-k span:last-child')).color; document.querySelector('#__er').remove(); return c; });
+    const farbe = await p.evaluate(() => { /* Audit 21.12. (T9-1): der Aufbau der App von heute (.card.er-kopf.er-s1 > .er-kt > b, index.html, Seite Erholung). Bis dahin baute die Prüfung den alten Kopf (.er/.er-k) nach,
+         für den es seit v307 keine Regel mehr gibt: Sie maß nur die Schriftfarbe der Seite und blieb grün, auch wenn die Korrektur fehlte. */
+      document.body.insertAdjacentHTML('beforeend', '<div class="card er-kopf er-s1" id="__er"><span class="er-kt"><b>mäßig erholt</b><span>x</span></span></div>');
+      const c = getComputedStyle(document.querySelector('#__er .er-kt b')).color; document.querySelector('#__er').remove(); return c; });
     const rgb = (farbe.match(/[\d.]+/g) || []).slice(0, 3).map(Number).map(v => /^color\(/.test(farbe) ? v * 255 : v), lum = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
     const L = 0.2126 * lum(rgb[0]) + 0.7152 * lum(rgb[1]) + 0.0722 * lum(rgb[2]), kontrast = hell ? 1.05 / (L + 0.05) : (L + 0.05) / 0.05;
     P.ok('„mäßig erholt“ ' + (hell ? 'hell auf Weiß mindestens 4,5:1 (bis v305 rund 2,9:1)' : 'Gegenfall dunkel: unverändert hell (gegen Schwarz über 7:1)'), hell ? kontrast >= 4.5 : kontrast >= 7, farbe + ' · ' + kontrast.toFixed(2) + ':1');

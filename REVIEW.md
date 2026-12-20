@@ -29,7 +29,7 @@ Gilt für jeden Review: den eigenen nach dem Bauen, `/code-review` und den frisc
 - Gesamtwerte: Vergleichen alle Teile denselben Zeitraum? Gehen nur Teile ein, die im Zeitraum Daten haben?
 - Leere Fälle: keine Eintragung, eine einzige, nur Dropsatz, nur ohne Gewicht. Kein „0,0“, kein „NaN“, kein „–“ dort, wo ein Wert sein müsste.
 - Geld in Cent, Prozent aus Cent; Rundung erst in der Anzeige.
-- Eingaben: die ganze Eingabe prüfen, nicht ihren gültigen Anfang (`dec()`, `parseEur()`; „4,2,7“, „6x“, „−3“ sind Fehler). Bei einem Fehler bleibt die Eingabe sichtbar und der gespeicherte Wert erhalten; nichts wird still gestrichen oder auf 0 gesetzt.
+- Eingaben: die ganze Eingabe prüfen, nicht ihren gültigen Anfang (`dec()`, im Gym `satzKg()`; „4,2,7“, „6x“, „−3“ sind Fehler). Bei einem Fehler bleibt die Eingabe sichtbar und der gespeicherte Wert erhalten; nichts wird still gestrichen oder auf 0 gesetzt.
 - Rundreise: Grenzwert anlegen, wieder öffnen, unverändert speichern. Die gespeicherte Zahl ist dieselbe (Anzeige mit Tausenderpunkt „1.000“, gerundete Strecke, Punkte mit Komma).
 
 ## Daten
