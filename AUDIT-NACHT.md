@@ -348,6 +348,8 @@ Der Helfer verfälschte in einer Kopie gezielt 82 Rechnungen (Gewichte, Grenzen,
 
 ## Zweiter Durchgang (auf Opus 5.5, Stufe hoch)
 
+**Veröffentlicht als v322** (Commit `a399e6c` auf `main`, 21.12. kurz vor 1 Uhr): `node tests/alle.js` „Alle Tests stimmen“ mit 2748 Prüfungen; Grenztage für `gym rechnen eingabe pruefung darstellung einstellungen` grün; `node tests/live.js` grün.
+
 Vier frische Prüfer auf dem Stand v321, je mit anderem Blick als im ersten Durchgang, dazu ein Helfer für die Testlücken. Jeden Fund habe ich selbst nachgestellt; jede Korrektur hat eine Prüfung, die am Stand davor rot war.
 
 **Was sie prüften und fanden, ohne Fehler:**
