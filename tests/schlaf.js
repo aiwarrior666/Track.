@@ -539,6 +539,33 @@ lauf(async () => {
     const g3 = await blatt({ zt: [[a8 + 2.5 * H, a8 + 3 * H]], jetzt: 14 });
     p.ok('Training seit 3 Std vorbei, nichts mehr gemessen: die Fläche endet 75 min nach dem Training (10:25–12:15: x 156,3; Breite 27,5), nicht erst jetzt', g3[0].tr.length === 1 && nah(g3[0].tr[0], [156.3, 27.5]), JSON.stringify(g3));
   }
+  /* 14c. Tageslinie am Tag der Zeitumstellung, Audit 20./21.12. (Fund T1b-5), Zone Europe/Berlin. So 25.10.2026 hat 25 Stunden: Messungen in Ruhe 17:00–23:45 Winterzeit
+          alle 5 min, jetzt 23:50. Die Linie teilt den Tag durch seine wahre Länge: 18:00 Uhr liegt 19 Stunden nach Mitternacht → X = 19 ÷ 25 × 360 = 273,6, genau über der
+          Beschriftung „18:00“; der letzte Punkt (23:45, 24,75 Std) bei 356,4, also im Bild; auf der Karte von Heute (140 breit) bei 138,6. Am Stand v320 (feste 24 Stunden):
+          Punkt bei 285, Beschriftung bei 270, letzter Punkt bei 371,3 (rechts aus der Karte), auf Heute 144,4.
+          So 28.3.2027 hat 23 Stunden: 12:00 Uhr liegt 11 Stunden nach Mitternacht → X = 11 ÷ 23 × 360 = 172,2 (v320: Punkt 165, Beschriftung 180).
+          Gegenfall: ein gewöhnlicher Tag (9.12.2026): 12:00 Uhr bei 180,0 und über „12:00“, wie bisher. */
+  {
+    const zeig = async (jetzt, tk, na, hr) => {
+      const kp = { [tk]: { sl: 420, na, nb: na + 440 * 6e4, pw: 20, pr: 84, pk: 252, pt: 84, nh: 54, nv: 50, nq: 50 } };
+      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(jetzt), zone: 'Europe/Berlin', skript: huelle, daten: daten(kp) });
+      const fragen = await page.evaluate(() => window.__post.filter(m => m.art === 'nacht' && /^stress/.test(m.tag)).map(m => m.tag));
+      for (const tag of fragen) await page.evaluate(o => window.TrackHuelle.nacht(o), { tag, hr: tag === 'stress2' ? [] : hr, hz: [], hv: [], st: [] });
+      await page.waitForTimeout(200);
+      const mini = await page.evaluate(() => { const e = document.querySelector('#v-heute .st-card svg .g-end'), m = e && /^M(-?[\d.]+)/.exec(e.getAttribute('d')); return m ? Math.round(+m[1] * 10) / 10 : null; });   // Endpunkt der kleinen Linie
+      await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
+      const z = await page.evaluate(() => { const sv = document.querySelector('#an-body .st-tag svg'), pts = JSON.parse(sv.dataset.pts || '[]'), r1 = v => Math.round(v * 10) / 10;
+        return { p: Object.fromEntries(pts.map(q => [String(q[2]).slice(0, 5), r1(q[0])])), t: Object.fromEntries([...sv.querySelectorAll('text')].map(e => [e.textContent, r1(+e.getAttribute('x'))])), letzter: r1(pts[pts.length - 1][0]) }; });
+      await browser.close(); return { z, mini, fehler };
+    };
+    const reihe = (a, b) => { const l = []; for (let t = a; t <= b; t += 3e5) l.push([t, 60]); return l; };
+    let r = await zeig(Date.UTC(2026, 9, 25, 22, 50), '2026-10-25', Date.UTC(2026, 9, 24, 21, 30), reihe(Date.UTC(2026, 9, 25, 16, 0), Date.UTC(2026, 9, 25, 22, 45)));
+    gleich('25-Stunden-Tag: Punkt von 18:00 über der Beschriftung „18:00“ (273,6), letzter Punkt im Bild (356,4), auf Heute 138,6', [r.z.p['18:00'], r.z.t['18:00'], r.z.letzter, r.mini, r.fehler], [273.6, 273.6, 356.4, 138.6, []]);
+    r = await zeig(Date.UTC(2027, 2, 28, 10, 5), '2027-03-28', Date.UTC(2027, 2, 27, 22, 30), reihe(Date.UTC(2027, 2, 28, 6, 0), Date.UTC(2027, 2, 28, 10, 0)));
+    gleich('23-Stunden-Tag: Punkt von 12:00 über der Beschriftung „12:00“ (172,2)', [r.z.p['12:00'], r.z.t['12:00'], r.fehler], [172.2, 172.2, []]);
+    r = await zeig(Date.UTC(2026, 11, 9, 11, 5), '2026-12-09', Date.UTC(2026, 11, 8, 22, 30), reihe(Date.UTC(2026, 11, 9, 7, 0), Date.UTC(2026, 11, 9, 11, 0)));
+    gleich('Gegenfall, gewöhnlicher Tag: 12:00 bei 180 und über „12:00“, 06:00 bei 90, 18:00 bei 270', [r.z.p['12:00'], r.z.t['12:00'], r.z.t['06:00'], r.z.t['18:00'], r.fehler], [180, 180, 90, 270, []]);
+  }
   /* 15. [DIAG-st01] Messpunkt Puls (20.12.): nur Zeiten und Zähler. Nacht bis 5:20, Training 6:00–7:00 (zt), jetzt 8:12.
          Puls im Schlaf 4:00–4:55 alle 5 min (12, Abstand 300 s), im Training 6:00–6:10 alle 5 s (121, Abstand 5), danach 8:00–8:10 alle 30 s (21, Abstand 30); RMSSD 8:00, 8:05, 8:10.
          Erster Abruf: Abstände je Zustand, Messungen je Stunde, Alter der jüngsten Messung beim Öffnen (8:10 → rund 120 s).

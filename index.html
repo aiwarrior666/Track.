@@ -11002,10 +11002,13 @@ function stViertel() {
 }
 /* Nur fürs Zeichnen (v317): Misst die Uhr dichter als die Linie Platz hat, bleiben je Spalte (Breite b, Spalten von je einem Punkt im Bild) der höchste und der niedrigste Punkt
    in ihrer Reihenfolge, der jüngste immer: kein Ausschlag geht verloren, und das Blatt zeichnet alle 5 s nicht Tausende Punkte neu. Die Zahlen rechnen mit jeder Messung. */
+/* Länge des Tages ab Mitternacht m0 in ms: 24 Stunden, an den Tagen der Zeitumstellung 23 oder 25 (Audit 21.12., T1b-5: Mit festen 24 Stunden stand die Linie eine Stunde neben
+   der Beschriftung, im Oktober lief die letzte Stunde rechts aus der Karte) */
+const stLang = m0 => new Date(m0).setHours(24, 0, 0, 0) - m0;
 function stDuenn(q, b) {
   if (q.length <= 2 * b || !q.length) return q;
-  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), sp = {}, aus = [];
-  q.forEach(x => { const k = Math.floor((x.t - m0) / 864e5 * b), z = sp[k]; if (!z) { sp[k] = { hi: x, lo: x }; aus.push(k); } else { if (x.v > z.hi.v) z.hi = x; if (x.v < z.lo.v) z.lo = x; } });
+  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), tl = stLang(m0), sp = {}, aus = [];
+  q.forEach(x => { const k = Math.floor((x.t - m0) / tl * b), z = sp[k]; if (!z) { sp[k] = { hi: x, lo: x }; aus.push(k); } else { if (x.v > z.hi.v) z.hi = x; if (x.v < z.lo.v) z.lo = x; } });
   const l = []; aus.forEach(k => { const z = sp[k]; if (z.hi === z.lo) l.push(z.hi); else l.push(...(z.hi.t < z.lo.t ? [z.hi, z.lo] : [z.lo, z.hi])); });
   const j = q[q.length - 1]; if (l[l.length - 1] !== j) l.push(j);
   return l;
@@ -11061,7 +11064,7 @@ function stKarteHTML() {
   /* Seine Wahl 1C (20.12.): Läuft ein Training (bis 12 Std wie stTraining), bleibt die Zahl der letzte Ruhewert; die Zeile sagt „Training seit HH:MM“, die Linie trägt ein Band vom Beginn bis jetzt */
   const tr = K.live && Date.now() - liveAb(K.live) <= 432e5 ? liveAb(K.live) : null;
   const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
-  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / 864e5 * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(stDuenn(q, W).map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
+  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / stLang(m0) * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(stDuenn(q, W).map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
   return secHTML('Stress') + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="Stress ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
     '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 9e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(j.t)) + '</span></span>' +
     '<svg class="st-mini" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(2, X(Date.now()) - x0).toFixed(1) + '" height="' + H + '" rx="2"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg>' +
@@ -11094,7 +11097,7 @@ function stBlattHTML() {
   const b = hBand(alle, tag, 6), satz = !b ? 'Dein üblicher Bereich steht nach 7 Tagen mit Messungen.' : s.av > b[1] ? 'Dein Stress liegt heute über deinem üblichen Bereich. Ein paar ruhige Minuten, ein Spaziergang oder langsames Atmen holen ihn herunter.' : s.av < b[0] ? 'Ein ruhiger Tag: Dein Stress liegt unter deinem üblichen Bereich.' : 'Ein typischer Tag: Dein Stress liegt in deinem üblichen Bereich. Im Moment musst du nichts tun.';
   let h = '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div><div class="figs">' + (lv ? fig(kg(lv[1], 0), 'ms', 'Letzte HRV · ' + nUhr(lv[0])) : '') + fig(kg(lh[1], 0), '/min', 'Letzter Puls · ' + nUhr(lh[0])) + '</div><p class="note st-satz">' + satz + '</p>';
   /* der Tag: 0 bis 24 Uhr, der Schlaf grau hinterlegt, Linien an den Stufen */
-  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 360, H = 120, L = 0, X = t => L + (t - m0) / 864e5 * (W - L), Y = v => H - 4 - v / 100 * (H - 8);
+  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 360, H = 120, L = 0, TL = stLang(m0), X = t => L + (t - m0) / TL * (W - L), Y = v => H - 4 - v / 100 * (H - 8);
   let g = '<defs><linearGradient id="st-li" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".4" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient>' +
     '<linearGradient id="st-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD60A" stop-opacity=".22"/><stop offset="1" stop-color="var(--pf-sport2)" stop-opacity="0"/></linearGradient></defs>';
   if (x.na && x.nb > m0) g += '<rect class="st-nacht" x="' + X(Math.max(m0, x.na)).toFixed(1) + '" y="0" width="' + (X(x.nb) - X(Math.max(m0, x.na))).toFixed(1) + '" height="' + H + '" rx="6"/>';
@@ -11105,7 +11108,7 @@ function stBlattHTML() {
      bei ihm 10), also ein Training samt der Erholung danach, die Track. auslässt. Art: berührt sie ein Training (Zeiten aus Track., Läufe des Tages) → Training; fehlen darin über
      20 Minuten lang auch die Pulsmessungen → ohne Uhr; sonst Bewegung. Wo Schlaf aufgezeichnet ist, war die Uhr am Arm: Eine Lücke zählt erst ab dem Aufwachen.
      Nach dem letzten Punkt nichts (dort fehlt vielleicht nur der Abgleich mit der Uhr), außer ein Training reicht darüber hinaus (dann bis höchstens 75 min nach seinem Ende). Stehen zwei Symbole zu dicht, fällt das spätere weg. */
-  { const ende = Math.min(Date.now(), m0 + 864e5), LG = 12e5, sy = [];
+  { const ende = Math.min(Date.now(), m0 + TL), LG = 12e5, sy = [];
     const tr = stTraining(tag).concat(Object.keys(T.runs).map(id => T.runs[id]).filter(r => r && r.d === tag && r.t0 && r.t1).map(r => [r.t0, r.t1])).filter(w => w[1] > m0 && w[0] < ende);
     const ts = q.map(v => v.t), sp = [], zu = (a, b) => { if (x.na && a < x.nb && b > x.na) a = Math.max(a, Math.min(x.nb, b)); if (b - a > LG) sp.push([a, b]); };
     zu(m0, ts[0]); for (let i = 1; i < ts.length; i++) zu(ts[i - 1], ts[i]);
@@ -11121,7 +11124,7 @@ function stBlattHTML() {
   g += [33, 67].map(v => '<line class="g-grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>').join('');
   const qz = stDuenn(q, W), pts = qz.map(v => [X(v.t), Y(v.v)]), line = kurve(pts);
   g += gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, ST_F[stStufe(s.jetzt.v)]);
-  g += [0, 6, 12, 18].map(hh => '<text x="' + X(m0 + hh * 36e5).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="' + (hh ? 'middle' : 'start') + '">' + pad(hh) + ':00</text>').join('');
+  g += [0, 6, 12, 18].map(hh => '<text x="' + X(new Date(m0).setHours(hh, 0, 0, 0)).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="' + (hh ? 'middle' : 'start') + '">' + pad(hh) + ':00</text>').join('');
   h += secHTML('Heute') + '<div class="card chart st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(qz.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (v.n ? ' · Schlaf' : '')]), 'st-svg') + '>' + g + '</svg></div>';
   const sum = s.m[0] + s.m[1] + s.m[2];
   h += '<div class="card st-zeit">' + [2, 1, 0].map(i => '<div class="st-zz st' + i + '"><span>' + ST_WORT[i].replace(/^./, c => c.toUpperCase()) + '</span><i><em style="width:' + (s.m[i] / sum * 100).toFixed(1) + '%"></em></i><b>' + Math.round(s.m[i] / sum * 100) + '<small>%</small></b><small>' + slHM(s.m[i]) + '</small></div>').join('') + '</div>';
