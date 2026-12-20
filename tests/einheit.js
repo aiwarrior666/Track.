@@ -162,6 +162,13 @@ lauf(async () => {
         kreuz: (x => document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2).closest('button').id)(document.querySelector('#os-close').getBoundingClientRect()) }; });
       P.ok('Blatt „Plan“, ' + teil + ': nichts ragt hinaus, das Kreuz liegt frei' + B, r.quer <= 0 && r.raus === 0 && r.kreuz === 'os-close', JSON.stringify(r));
     }
+    /* Seine Wahl 3C (20.12.): Im Blatt „Einheit im Plan“ steht ein langer Name in höchstens zwei Zeilen (Rest mit „…“), zwischen − und + nur die Zahl der Sätze */
+    await q.click('#o-items .o-go'); await q.waitForTimeout(250);
+    const pz = await q.evaluate(() => { const row = document.querySelector('#p-items .prow'), n = row.querySelector('b .pn') || row.querySelector('b'), x = n.cloneNode(false);
+      x.textContent = 'X'; x.style.display = 'block'; n.parentNode.appendChild(x); const h1 = x.getBoundingClientRect().height; x.remove();
+      return { zeilen: Math.round(n.getBoundingClientRect().height / h1), zahl: row.querySelector('.pst span').innerText.trim(), ganz: (row.querySelector('[data-pa="dec"]').getAttribute('aria-label') || '').indexOf('Schrägbankdrücken mit Kurzhanteln im Obergriff') === 0 }; });
+    P.ok('Einheit im Plan: langer Name höchstens zwei Zeilen, nur die Zahl, voller Name bleibt im Knopf für VoiceOver' + B, pz.zeilen <= 2 && /^\d+$/.test(pz.zahl) && pz.ganz, JSON.stringify(pz));
+    await q.click('#ps-close'); await q.waitForTimeout(150);
     await q.click(zeile('2026-11-18')); await q.waitForTimeout(250);
     const r = await q.evaluate(() => { const dl = document.querySelector('#rsheet'), b = dl.getBoundingClientRect(); return { quer: dl.scrollWidth - dl.clientWidth, raus: [...dl.querySelectorAll('.rs-ex, .rs-kopf, .lt-r, .fig, .x')].filter(e => { const x = e.getBoundingClientRect(); return x.left < b.left - 0.5 || x.right > b.right + 0.5; }).length,
       kn: ['#rs-edit', '#rs-zu'].map(k => (x => document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2).closest('button').id)(document.querySelector(k).getBoundingClientRect())).join() }; });

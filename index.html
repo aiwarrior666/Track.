@@ -882,6 +882,7 @@ body.bearb .top.klein .mark{visibility:hidden}
 /* Trainingsplan und laufendes Training */
 #l-items,#p-items,#o-items{display:flex;flex-direction:column;gap:12px}
 #l-items:empty,#p-items:empty{display:none}
+#p-items .prow b .pn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;-webkit-hyphens:manual;hyphens:manual} #p-items .pst i{display:none}   /* Einheit im Plan (seine Wahl 3C, 20.12.): langer Name höchstens zwei Zeilen, zwischen − und + nur die Zahl */
 .prow{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px}
 .prow b{flex:1;min-width:0;font-size:var(--t-wert);overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
 .pst i{font-style:normal}
@@ -7280,7 +7281,7 @@ let pMenu = -1;
 function paintP() {
   $('#p-items').innerHTML = pS.items.map((it, i) => { const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', nach = pS.items[i + 1], nn = nach && K.ex[nach.id] ? K.ex[nach.id].n : '';
     const art = [it.dr && it.sets > 1 ? 'Dropsatz' : '', it.su && nach ? KETTE + 'Supersatz mit ' + esc(nn) : ''].filter(Boolean).join(' · ');
-    return '<div class="prow" data-i="' + i + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + esc(name) + (art ? '<small>' + art + '</small>' : '') + '</b><div class="pst"><button type="button" data-pa="dec" aria-label="' + esc(name) + ', ein Satz weniger">−</button><span>' + it.sets + '<i>' + (it.sets === 1 ? ' Satz' : ' Sätze') + '</i></span><button type="button" data-pa="inc" aria-label="' + esc(name) + ', ein Satz mehr">+</button></div>' +
+    return '<div class="prow" data-i="' + i + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b><span class="pn">' + esc(name) + '</span>' + (art ? '<small>' + art + '</small>' : '') + '</b><div class="pst"><button type="button" data-pa="dec" aria-label="' + esc(name) + ', ein Satz weniger">−</button><span>' + it.sets + '<i>' + (it.sets === 1 ? ' Satz' : ' Sätze') + '</i></span><button type="button" data-pa="inc" aria-label="' + esc(name) + ', ein Satz mehr">+</button></div>' +
       '<button type="button" class="x sm" data-pa="menu" aria-expanded="' + (pMenu === i) + '" aria-label="' + esc(name) + ': Dropsatz, Supersatz, entfernen">' + DOTS + '</button>' +
       (pMenu === i ? '<div class="lx-akt p-akt">' + (it.sets > 1 ? '<button type="button" data-pa="dr" aria-pressed="' + !!it.dr + '">Dropsatz</button>' : '') + (nach ? '<button type="button" data-pa="su" aria-pressed="' + !!it.su + '" aria-label="Supersatz mit der nächsten Übung, ' + esc(nn) + '">' + KETTE + 'Supersatz</button>' : '') +
         '<button type="button" data-pa="tausch" aria-haspopup="dialog">Austauschen</button><button type="button" class="danger" data-pa="rm">Entfernen</button></div>' : '') + '</div>'; }).join('');   // Austauschen (P3): dieselbe Stelle, gleiche Sätze, Drop- und Supersatz
