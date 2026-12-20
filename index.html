@@ -8544,13 +8544,13 @@ function hSpark(pts, band, farbe) {
   return '<svg class="hk-sp" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" style="--hk:' + farbe + '">' + (band ? '<rect x="0" width="' + W + '" y="' + Y(band[1]).toFixed(1) + '" height="' + Math.max(1, Y(band[0]) - Y(band[1])).toFixed(1) + '" rx="3"/>' : '') +
     '<path d="' + line + '"/>' + gEnd(line, farbe) + '</svg>';   // kleine Kurven ohne Fläche: nur der weiche Schein um die Linie (sein Wort 19.12. abends: „ohne Kanten“)
 }
-/* Satz zur Erholung: welche Teile sie tragen (mehr als eine Spanne über oder unter dem eigenen Schnitt) und was daraus fürs Training folgt */
+/* Satz zur Erholung: welche Teile sie tragen (mehr als zwei Breiten über oder unter dem eigenen Median) und was daraus fürs Training folgt */
 function erWarum(e) {
   const gut = e.teile.filter(t => t.roh * t.q.r > 2).map(t => t.q.n), schlecht = e.teile.filter(t => t.roh * t.q.r < -2).map(t => t.q.n), s = erStufe(e.p);   // Grenze 2 Breiten wie Punkt und Farbe der Zeile (ChatGPT-Prüfung 19.12.; bis v305 schon ab 1)
   const was = (gut.length ? gut.join(' und ') + ' besser als sonst' : '') + (gut.length && schlecht.length ? ', ' : '') + (schlecht.length ? schlecht.join(' und ') + ' schlechter als sonst' : '') || 'Alles wie sonst';
   return was + ' · ' + (s >= 2 ? 'bereit für hartes Training' : s === 1 ? 'normal trainieren' : 'heute locker oder Pause');
 }
-/* Eigener Normalbereich eines Werts je Tag (wie nBasis: Schnitt ± 2 Spannen der letzten 30 Tage davor, mindestens 7) */
+/* Eigener Normalbereich eines Werts je Tag (Schnitt ± 2 Spannen der letzten 30 Einträge davor, mindestens 7; anders als nBasis ohne Grenze von 60 Tagen: Audit 21.12., T1a-8, offen) */
 function hBand(werte, tag, min) {
   const v = werte.filter(p => p[0] < tag).slice(-30).map(p => p[1]); if (v.length < 7) return null;
   const m = schnitt(v), sd = Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1)), h = Math.max(2 * sd, min || 0);
@@ -10603,7 +10603,7 @@ $('#sl-close').addEventListener('click', () => closeDlg(sldlg));
 sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); });
 /* ---------- Gesundheit: Schlafscore ---------- */
 /* Auftrag 19.12. nachmittags (sein Wort zu seinen Bildern von v306): Schlafscore, Schlafbilanz, Schlafbedarf, Herzfrequenzabfall und die größte Baustelle, „damit ich weiß,
-   was ich angehen soll“. Alles rechnet aus T.kp frisch, gespeichert wird nur der Tagespuls hd (iPhone-App ab 4.2).
+   was ich angehen soll“. Alles rechnet aus T.kp frisch, gespeichert wird nur der Tagespuls ht (iPhone-App ab 4.2).
    Bedarf: aus der geschlafenen Zeit (slMin) der Nächte der 60 Tage davor, ab 7 Nächten, zwischen 7 und 9 Std (sbBedarf, dieselben Grenzen ER_SL wie in der Erholung); vorher 8 Std.
    Bilanz: die Nächte der letzten 7 Tage samt der gezeigten, je Nacht geschlafen minus Bedarf; mehr als der Bedarf zählt höchstens +1 Std je Nacht (vorschlafen geht nicht, wie ER_SL).
    Ab 3 Nächten. Bedarf heute: Bedarf + ein Viertel der Schuld, höchstens 1 Std mehr (Schuld baut man über mehrere Nächte ab: Kitamura 2016, eine Stunde Schuld braucht
@@ -12000,7 +12000,7 @@ const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof
 const erSv = d => { const t = erTeile(d); return t && t.z != null ? erProz(t.z, ER_K) : null; };
 function svKoerper() {
   const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo, T.wr)).filter(isKey).sort();
-  return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (Schlaf: die Nacht zu diesem Tag hin; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk; nacht_ruhepuls: Ruhewert der Nacht, 10. Perzentil der Pulsmessungen im Hauptschlaf wie in Apples Vitalzeichen, er zählt in der Erholung)',
+  return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (schlaf_h: aller Schlaf des Tages wie in Health, samt Mittagsschlaf; die App zeigt und wertet den Hauptschlaf = nacht_rem_min + nacht_kern_min + nacht_tief_min; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk; nacht_ruhepuls: Ruhewert der Nacht, 10. Perzentil der Pulsmessungen im Hauptschlaf wie in Apples Vitalzeichen, er zählt in der Erholung)',
     spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms', 'erholung_prozent', 'whoop_recovery_prozent', 'schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls',
       'schlafscore', 'schlafbilanz_min_7_tage', 'herzfrequenzabfall_prozent', 'tagespuls', 'belastung_prozent', 'energie_kcal', 'stress_schnitt', 'stress_im_schlaf'],
     tage: tage.map(svKTag).map(z => istAn('gewicht') ? z : z.slice(0, 1).concat([null], z.slice(2))).filter(z => z.slice(1).some(v => v != null)) };
