@@ -273,7 +273,7 @@ dialog{overscroll-behavior:none}
 .fuss{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:12px;margin:-8px -16px -22px;padding:12px 15px 27px;background:var(--sheet-fest);border:1px solid var(--rand-l);border-top:0;border-radius:0 0 var(--r-blatt) var(--r-blatt)}   /* v273: scharfe Kante, Blatt deckend wie bei festem Kopf; v275: bis an die Unterkante, trägt dort den Rand selbst wie der Kopf */
 .fuss[hidden]{display:none}
 .fuss .ghost{text-align:center}   /* Knöpfe im Fuß untereinander, alle mittig (P1: der rote unter „Speichern“; „Weiter trainieren“ steht im Blatt über dem Fuß, damit der Fuß bei zwei Knöpfen bleibt) */
-.sh-knoepfe{flex:none;display:flex;align-items:center;gap:8px}
+.sh-knoepfe{flex:none;display:flex;align-items:center;gap:12px}   /* 12 statt 8: zwei runde Knöpfe von 32 mit je 44 Tippfläche überlagern sich sonst um 4 px (Audit 21.12., T2b-5) */
 .sh-knoepfe .x[hidden]{display:none}
 /* Übung wählen (P1): Kopf mit Suche und Filtern bleibt stehen, darunter die Liste; feste Höhe, damit das Blatt beim Tippen nicht springt */
 #uwsheet{height:calc(92% - var(--kb,0px) - 8px)}
@@ -625,6 +625,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .k-ov .k-start{fill:var(--good);stroke:#fff;stroke-width:2.5} .k-ov .k-ziel{fill:#1c1c1e;stroke:#fff;stroke-width:2.5}
 .k-ov .k-mark{fill:#fff;stroke:var(--accent);stroke-width:3;transition:cx .12s,cy .12s}
 .l-fz{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 12px}
+@media (max-width:360px){.l-fz{flex-wrap:wrap}}   /* schmal: Legende in die zweite Zeile (Audit 21.12., T2b-3: Sie ragte bei 320 px 48 px aus dem Bild) */
 .l-leg{display:flex;align-items:center;gap:8px;font-size:var(--t-etikett);color:var(--muted)}
 .l-leg i{width:56px;height:6px;border-radius:999px}
 .l-leg.k-tempo i{background:linear-gradient(90deg,var(--accent),var(--good))}
@@ -642,7 +643,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .l-tz>span:last-child{text-align:right;font-family:var(--mono);color:var(--muted)}
 .l-tk{min-height:28px;font-size:var(--t-etikett);color:var(--muted)} .l-tk>span:last-child{font-family:var(--body)}
 .l-dv{position:relative;height:20px}
-.l-dv::before{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:1px;background:var(--line)}
+.l-dv::before{content:"";position:absolute;left:calc(50% - 22px);top:2px;bottom:2px;width:1px;background:var(--line)}   /* Balken und Mittellinie lassen rechts 44 px für die Zahl frei (Audit 21.12., T2b-1: Der rote Balken lag über „+25 s“) */
 .l-dv i{position:absolute;top:7px;height:6px;border-radius:999px;background:currentColor}
 .l-dv i.up{color:var(--good)} .l-dv i.down{color:var(--rot)}
 .l-dv small{position:absolute;right:0;top:2px;font-size:var(--t-etikett);font-family:var(--mono);color:var(--muted)}
@@ -909,7 +910,7 @@ body.bearb .top.klein .mark{visibility:hidden}
 .o-go:active{opacity:var(--gedrueckt)}
 #p-items .prow.zieht,#o-items .prow.zieht{transition:none;position:relative;z-index:2;background:var(--sel);box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
 .pst{display:flex;align-items:center;gap:8px;font-size:var(--t-text);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pst button{width:32px;height:32px;border-radius:50%;font-size:var(--t-reiter);line-height:1;padding:0}
+.pst button{width:32px;height:32px;border-radius:50%;font-size:var(--t-reiter);line-height:1;padding:0;position:relative} .pst button::after{content:"";position:absolute;inset:-6px} .prow .pst{margin-right:4px}   /* Tippfläche 44 (Audit 21.12., T2b-5) */
 #x-stats,#x-recap,#t-detail{display:flex;flex-direction:column;gap:12px}
 #x-recap>.sec:first-child{margin-top:18px}
 #x-stats:empty,#x-kat:empty,#x-recap:empty,#t-detail:empty{display:none}   /* #x-kat leer (eigene Übung ohne Katalog): sonst doppelter Abstand über „Monat | Jahr“ (Prüfer P5) */
@@ -1453,12 +1454,14 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 .pull{position:relative}
 .pull-k{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;color:var(--muted);font:inherit;font-size:var(--t-klein);font-weight:600}
 .pull-k svg{width:12px;height:12px;transition:transform .2s ease}
+.pull-k{position:relative} .pull-k::after{content:"";position:absolute;inset:-8px 0}   /* Tippfläche 44 hoch, auch im Kopf einer Karte (Audit 21.12., T2b-5; bis v320 nur in .c-art-z) */
 .pull-k[aria-expanded="true"] svg{transform:rotate(180deg)}
 .pull-m{position:absolute;left:-6px;top:calc(100% + 6px);z-index:6;min-width:230px;display:flex;flex-direction:column;padding:6px;border-radius:var(--r-teil);background:var(--schild);box-shadow:var(--rand-a),0 14px 36px rgba(0,0,0,.4)}
 .pull-m[hidden]{display:none}
+.pull-m.hoch{top:auto;bottom:calc(100% + 6px)}
 .card-head>*+.pull .pull-m{left:auto;right:-6px}   /* v287: Menü rechts im Kopf einer Karte (Cardio „Letzte Läufe“) klappt nach links auf, sonst ragte es über den Bildschirmrand */
 .c-next .pull-m{left:auto;right:-6px}   /* Durchgang 20.12.: „Nächster Lauf“ rechts im Kopf von Cardio ebenso (ragte bei 390 px 155 px hinaus) */
-.pull-m button{display:flex;align-items:center;gap:8px;min-height:42px;border:0;background:none;padding:0 12px 0 10px;border-radius:var(--r-klein);color:var(--ink);font:inherit;font-size:var(--t-wert);text-align:left}
+.pull-m button{display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;padding:0 12px 0 10px;border-radius:var(--r-klein);color:var(--ink);font:inherit;font-size:var(--t-wert);text-align:left}
 .pull-m button:active{background:var(--fill)}
 .pull-m svg{flex:none;width:14px;height:14px;color:var(--at);visibility:hidden}
 .pull-m [aria-checked="true"] svg{visibility:visible}
@@ -4465,7 +4468,10 @@ const menuHTML = (attr, wahl, opts) => '<div class="pull"><button type="button" 
 document.addEventListener('click', e => {
   const k = e.target.closest('.pull-k');
   document.querySelectorAll('.pull-m:not([hidden])').forEach(m => { if (!k || m !== k.nextElementSibling) { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); } });
-  if (k) { const m = k.nextElementSibling; m.hidden = !m.hidden; k.setAttribute('aria-expanded', String(!m.hidden)); haptik('wahl'); }
+  if (k) { const m = k.nextElementSibling; m.hidden = !m.hidden; m.classList.remove('hoch'); k.setAttribute('aria-expanded', String(!m.hidden)); haptik('wahl');
+    /* Kein Platz nach unten (Leiste, Bildrand): nach oben klappen, sonst so weit rollen, dass jede Zeile zu treffen ist (Audit 21.12., T2b-2: „Letzte Läufe“ zeigte 5 von 9 Zeilen) */
+    if (!m.hidden) { const dlg = k.closest('dialog'), bar = dlg ? null : document.querySelector('.tabs-in'), unten = (bar && bar.getClientRects().length ? bar.getBoundingClientRect().top : innerHeight) - 8, r = m.getBoundingClientRect();
+      if (r.bottom > unten) { const oben = dlg ? dlg.getBoundingClientRect().top : 0; if (k.getBoundingClientRect().top - r.height - 6 >= oben + 56) m.classList.add('hoch'); else { const sc = dlg || $('#scroll'); if (sc) sc.scrollTop += r.bottom - unten; } } } }
 }, true);
 /* Balken je Monat; fmtV (seit v152) beschriftet den Wert beim Ablesen, sonst Einheiten (mit label) oder km */
 /* Balken wie in iOS (v159, sein Wort 29.11.: „der Balken sieht total alt aus vom Design, in allen Statistiken anpassen“; bis v158 Kapseln mit Verlauf, beim Ablesen eine Linie mitten durch):
@@ -4646,7 +4652,7 @@ function lKurve(r, art) {
   const X = t => t / t1 * (VW - R), Y = v => T0 + (um ? (v - lo) / sp : (hi - v) / sp) * (VH - T0 - B), pts = p.map(q => [X(q[0]), Y(q[1])]), line = kurve(pts), oben = um ? lo : hi, unten = um ? hi : lo;
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Verlauf"' + scrubAttr(p.map((q, i) => [pts[i][0], pts[i][1], fmtDauer(q[0]) + ' · ' + fm(q[1]) + (art === 'tempo' || !art ? ' /km' : art === 'puls' ? ' S/min' : '')]), 'l-k') + ' data-lk="' + esc(r.id) + '" data-t1="' + t1 + '" data-w="' + (VW - R) + '" style="--lk:' + farbe + '">' +
     '<line x1="0" x2="' + (VW - R) + '" y1="' + Y(oben) + '" y2="' + Y(oben) + '"/><line x1="0" x2="' + (VW - R) + '" y1="' + Y(unten) + '" y2="' + Y(unten) + '"/>' +
-    '<text x="' + VW + '" y="' + (Y(oben) + 4) + '" text-anchor="end">' + fm(oben) + '</text><text x="' + VW + '" y="' + (Y(unten) + 4) + '" text-anchor="end">' + fm(unten) + '</text>' +
+    '<text x="' + (VW - 12) + '" y="' + (Y(oben) + 4) + '" text-anchor="end">' + fm(oben) + '</text><text x="' + (VW - 12) + '" y="' + (Y(unten) + 4) + '" text-anchor="end">' + fm(unten) + '</text>' +
     gFlaeche(line, 0, VH - B, '', VW - R, 'l-flaeche') + '<path class="l-linie" d="' + line + '"/><text x="0" y="' + (VH - 4) + '">0:00</text><text x="' + (VW - R) + '" y="' + (VH - 4) + '" text-anchor="end">' + fmtDauer(t1) + '</text></svg>';
 }
 /* Karte mit Umschalter der Färbung, Legende und der verbundenen Kurve */
@@ -4662,7 +4668,7 @@ function lAbschnitte(r, g) {
   const km = r.km, m = mittelV(km.map(kmPace)), gl = g && g.km && g.km.length ? g.km : null, mx = Math.max(10, ...km.map(k => Math.abs(kmPace(k) - m)));
   return '<div class="card l-tab"><div class="l-tz l-tk"><span>km</span><span>Pace</span><span>' + (gl ? 'gegen ' + dRow(g.d) : 'gegen Ø ' + fmtPace(m)) + '</span><span>Puls</span></div>' + km.map((k, i) => {
     const p = kmPace(k), v = gl && gl[i] && !gl[i][2] === !k[2] ? kmPace(gl[i]) : gl ? null : m, d = v == null ? null : p - v, w = d == null ? 0 : Math.min(50, Math.abs(d) / mx * 50);
-    return '<div class="l-tz"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b>' + fmtPace(p) + '</b><span class="l-dv"><i class="' + (d < 0 ? 'up' : 'down') + '" style="' + (d < 0 ? 'right:50%' : 'left:50%') + ';width:' + w.toFixed(1) + '%"></i><small class="' + (d == null || Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (d == null ? '' : Math.abs(d) < 1 ? '±0' : (d < 0 ? '−' : '+') + n0(Math.abs(d)) + ' s') + '</small></span><span>' + (k[1] || '–') + '</span></div>'; }).join('') + '</div>';
+    return '<div class="l-tz"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b>' + fmtPace(p) + '</b><span class="l-dv"><i class="' + (d < 0 ? 'up' : 'down') + '" style="' + (d < 0 ? 'right:calc(50% + 22px)' : 'left:calc(50% - 22px)') + ';width:calc(' + (w / 50).toFixed(3) + ' * (50% - 22px))"></i><small class="' + (d == null || Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (d == null ? '' : Math.abs(d) < 1 ? '±0' : (d < 0 ? '−' : '+') + n0(Math.abs(d)) + ' s') + '</small></span><span>' + (k[1] || '–') + '</span></div>'; }).join('') + '</div>';
 }
 function laufSeiteHTML(id) {
   const alle = tRuns(), r = alle.find(q => q.id === id); if (!r) return '';

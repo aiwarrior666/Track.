@@ -14,7 +14,9 @@ const REGELN = {
 
 /* läuft in der Seite: misst alles Sichtbare im obersten Blatt oder in der Seite */
 const messen = R => {
-  const top = [...document.querySelectorAll('dialog[open]')].pop(), root = top || document.body, out = { schrift: [], schriftAlt: [], rund: [], rundAlt: [], milch: [], teil: [], teilAlt: [], tipp: [], luft: [], n: 0 };
+  /* oberstes Blatt: das, das in der Mitte des Bildschirms wirklich oben liegt (Audit 21.12., T2b-4: Bis dahin das letzte dialog[open] im Aufbau; bei zwei offenen Blättern wurde so
+     dreimal „Plan“ gemessen statt „Blatt der Übung“, „Anleitung“ und „Einheit im Plan“) */
+  const mitte = document.elementFromPoint(innerWidth / 2, innerHeight / 2), top = (mitte && mitte.closest('dialog[open]')) || [...document.querySelectorAll('dialog[open]')].pop(), root = top || document.body, out = { schrift: [], schriftAlt: [], rund: [], rundAlt: [], milch: [], teil: [], teilAlt: [], tipp: [], luft: [], n: 0 };
   const art = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.classList.length ? '.' + [...e.classList].slice(0, 3).join('.') : '');
   const wo = e => { const v = e.closest('dialog,.view'), el = e.parentElement; return art(e) + (el && !e.classList.length ? ' in ' + art(el) : '') + (v ? ' in ' + (v.id || v.tagName) : ''); };
   const sichtbar = e => (e.offsetParent || getComputedStyle(e).position === 'fixed') && e.getBoundingClientRect().width > 1;
