@@ -11067,7 +11067,9 @@ function stMerken() {
   if (JSON.stringify(alt.sz) === JSON.stringify(sz) && JSON.stringify(alt.sm) === JSON.stringify(s.m)) return;
   /* wie nqAntwort (v299): ein stehendes „Rückgängig“ bleibt gültig, der gemerkte Stand davor und danach bekommt den Stress des Tages auch (Prüfer 19.12.) */
   let passt = false; try { passt = !!undo && localStorage.getItem(LS) === undo.after; } catch (e) {}
-  leise = true; try { tdoc.patch({ kp: { [tag]: { sz, sm: s.m } } }); } finally { leise = false; }
+  /* still (Audit 21.12., T6-2): Der Stress des Tages ist aus Health gerechnet, kein Eintrag von ihm. Ohne „still“ löste jeder neue Wert die Sicherung von selbst aus
+     (beim Zusehen auf Heute vier Sicherungen in 30 Minuten); er geht mit der nächsten echten Änderung mit hinaus */
+  leise = true; still = true; try { tdoc.patch({ kp: { [tag]: { sz, sm: s.m } } }); } finally { leise = false; still = false; }
   if (undo) { try { if (passt) { const o = JSON.parse(undo.before), y = o.T && o.T.kp && o.T.kp[tag]; if (y) { y.sz = sz; y.sm = s.m; undo.before = JSON.stringify(o); } } undo.after = localStorage.getItem(LS); } catch (e) {} }
 }
 /* Bogen wie oben auf Heute (das Zeichen von Track.: endet im Lichtpunkt), hier von grün über gelb nach rot, Stufen als feine Striche */
