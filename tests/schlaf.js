@@ -66,6 +66,28 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 2b. Belastung von heute, Audit 20./21.12. (Fund T1b-1): Der neuere Stand gilt, nicht der mit mehr Minuten. Die iPhone-App zählt in hh jede Minute mit Messung, auch die Nacht
+         (ios/App/Gesundheit.swift), der Live-Stand der Seite nur die wache Zeit: Am Vormittag hatte der gespeicherte Stand deshalb immer mehr Minuten und die Belastung blieb stehen.
+         Gespeichert von heute früh: 115 min Nacht bei 50–55, 10 min wach bei 60–65 → TRIMP 0. Danach live (Aufwachen 05:20): 09:00, 09:05, 09:20 Puls 142, 09:21 Puls 60:
+         Stufe 140–145 = 5 + 10 (höchstens 10 statt 15) + 1 = 16 min, je Minute 1,504 (wie in 2) → TRIMP 24,06 → 100 · (1 − e^(−24,06/110)) = 19,6 → 20 %. Am Stand v320: 0 %.
+         Gegenfall 1: Liefert die iPhone-App danach einen neueren Tag (dazu 30 min bei 140–145 → 34 % wie in 2) und der Live-Stand ist über 30 s alt, gilt der gespeicherte.
+         Gegenfall 2: Kommt danach wieder eine Live-Messung (09:30 Puls 142: 09:21 → 9 min bei 60–65, 09:30 → 1 min; 17 min → TRIMP 25,56 → 20,7 → 21 %), gilt wieder live. */
+  {
+    const kp = naechte(); kp[TK] = Object.assign(kp[TK], { rp: 50, hh: [0, 0, 115, 0, 10] });
+    const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten(kp) });
+    const U = (h, m) => new Date(2026, 11, 9, h, m).getTime(), zahl = async () => { await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="belastung"]'); await page.waitForTimeout(150); return text(page, '#v-gewicht .bl-hero .num'); };
+    gleich('vor der ersten Live-Antwort: gespeicherter Stand (0 %)', await zahl(), '0');
+    await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hz: [], hv: [], st: [] }), [[U(9, 0), 142], [U(9, 5), 142], [U(9, 20), 142], [U(9, 21), 60]]); await page.waitForTimeout(150);
+    gleich('Belastung heute aus den Live-Messungen (20 %), obwohl der gespeicherte Stand mehr Minuten hat', await zahl(), '20');
+    await bereich(page, 'training'); await page.clock.runFor(40e3);   // Live-Stand wird älter als 30 s (auf Training fragt die Seite nicht nach)
+    await page.evaluate(d => window.TrackHuelle.form({ kp: [{ d, rp: 50, hh: [0, 0, 115, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30] }] }), TK); await page.waitForTimeout(100);
+    gleich('Gegenfall: die iPhone-App liefert den Tag neu und der Live-Stand ist alt → gespeichert gilt (34 %)', await zahl(), '34');
+    await page.clock.runFor(6e3); await page.waitForTimeout(50);
+    await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stressN', hr, hz: [], hv: [], st: [] }), [[U(9, 30), 142]]); await page.waitForTimeout(150);
+    gleich('Gegenfall: danach eine neue Live-Messung → wieder live (21 %)', await text(page, '#v-gewicht .bl-hero .num'), '21');
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
   /* 3. Stress: Pulsmessungen von heute über die Nachricht nacht (Kennung stress), je Viertelstunde (Puls − Ruhepuls der Nacht) ÷ (Pulsmax − Ruhepuls), Stufen wie Bevel;
         der Tag wird gespeichert (sz, sm) und übersteht das Neuladen */
   {

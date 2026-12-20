@@ -10779,10 +10779,12 @@ const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nq: v => kg(v, 0), nr: 
    als der Körper sie kennt. Ehrlich (Scheibe 7): Dass die Zahl Verletzungen vorhersagt, ist nicht belegt (Impellizzeri 2021: „Time to dismiss ACWR“; Lolli 2019 zur Kopplung);
    Track. zeigt sie nur als Anhaltspunkt, wie schnell die Belastung steigt. Gekoppelt gerechnet wie bei Gabbett, weil seine Grenzen dafür gelten (entkoppelt wäre es dieselbe
    Aussage mit anderen Zahlen: 1,3 gekoppelt = 1,44 entkoppelt). Unter 0,8 heißt nur „weniger als gewohnt“: Eine leichte Woche baut keine Form ab (Mujika und Padilla 2000). */
-const BL_K = 110, BL_LIVE = {};   // BL_LIVE[tag] = hh aus der Live-Abfrage (nur im Speicher, bis die iPhone-App den Tag liefert)
-/* Pulsstufen eines Tages: gespeichert (iPhone-App ab 4.2) oder live; heute der Stand mit mehr Minuten, sonst bliebe die Belastung beim letzten Abgleich stehen (Prüfer 19.12.) */
-const blSum = h => h ? h.reduce((a, v) => a + (v || 0), 0) : -1;
-const blHH = tag => { const x = T.kp[tag], h = x && Array.isArray(x.hh) && x.hh.length ? x.hh : null, l = BL_LIVE[tag] || null; return blSum(l) > blSum(h) ? l : h; };
+const BL_K = 110, BL_LIVE = {}, BL_AB = {};   // BL_LIVE[tag] = hh aus der Live-Abfrage (nur im Speicher, bis die iPhone-App den Tag liefert); BL_AB[tag] = { l, h }: wann der Live-Stand und wann der Stand der iPhone-App zuletzt kam
+/* Pulsstufen eines Tages: gespeichert (iPhone-App ab 4.2) oder live. Es gilt der neuere Stand, sonst bliebe die Belastung beim letzten Abgleich stehen (Prüfer 19.12.).
+   Bis v320 „der Stand mit mehr Minuten“ (Audit 21.12., T1b-1): Die iPhone-App zählt jede Minute mit Messung, auch die Nacht, der Live-Stand nur die wache Zeit; am Vormittag hatte
+   der gespeicherte deshalb immer mehr Minuten, und ein Training bei offener App hob die Belastung nicht. Live gilt, solange er höchstens 30 s vor dem Stand der iPhone-App kam
+   (zu sehen wird er alle 5 s erneuert; so springt die Zahl nicht bei jeder Antwort von Health zwischen beiden Rechnungen). */
+const blHH = tag => { const x = T.kp[tag], h = x && Array.isArray(x.hh) && x.hh.length ? x.hh : null, l = BL_LIVE[tag] || null, z = BL_AB[tag] || {}; return l && h ? ((z.l || 0) + 3e4 >= (z.h || 0) ? l : h) : l || h; };
 function blMax(tag) {
   const j = alJahre(tag); let m = j != null ? 208 - 0.7 * j : 190;
   /* gemessener Höchstwert nur, wo die Stufe 2 Minuten hat und die darunter auch belegt ist: eine einzelne Fehlmessung vor einer Lücke zählt bis 10 Minuten (Prüfer 19.12.) */
@@ -10921,7 +10923,7 @@ function stAntwort(o) {
   /* Belastung von heute live: Zeit je Pulsstufe wie in der iPhone-App (Zeit bis zur nächsten Messung, höchstens 10 min), nur wach; immer aus allen Messungen des Tages */
   const hr = ST.dat.hr, auf = (T.kp[ST.dat.tag] || {}).nb || 0, hh = [];
   hr.forEach((q, i) => { if (q[0] < auf) return; const dt = i + 1 < hr.length ? Math.min(600, (hr[i + 1][0] - q[0]) / 1000) : 60, s = clamp(Math.floor((q[1] - 40) / 5), 0, 39); hh[s] = (hh[s] || 0) + dt / 60; });
-  BL_LIVE[ST.dat.tag] = Array.from(hh, v => Math.round((v || 0) * 10) / 10);
+  BL_LIVE[ST.dat.tag] = Array.from(hh, v => Math.round((v || 0) * 10) / 10); (BL_AB[ST.dat.tag] = BL_AB[ST.dat.tag] || {}).l = Date.now();
   stMerken();
   if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight();
   if (!$('#v-heute').hidden) renderHome();
@@ -11295,6 +11297,7 @@ function healthForm(o) {
   if (o && typeof o.rp === 'number' && o.rp >= 25 && o.rp <= 120 && Math.round(o.rp) !== T.rp) p.rp = o.rp;
   /* Schlaf, HRV und Ruhepuls je Tag (v240, iPhone-App ab 3.5): [{ d, sl, hv, rp }]. Ergänzt nur (ein fehlender Wert löscht keinen gespeicherten), und nur, was sich geändert hat. */
   const kp = {}; (o && Array.isArray(o.kp) ? o.kp : []).slice(0, 400).forEach(q => { if (!q || !isKey(q.d)) return; const y = normT({ kp: { [q.d]: q } }).kp[q.d], alt = T.kp[q.d] || {};
+    if (y && y.hh) (BL_AB[q.d] = BL_AB[q.d] || {}).h = Date.now();   // Stand der Pulsstufen von jetzt, auch wenn er gleich geblieben ist (blHH: der neuere gilt)
     if (y) { delete y.nq; delete y.nqx; }   // v298: Den Ruhewert der Nacht rechnet nur die App (nqAntwort)
     if (y && Object.keys(y).some(k => k === 'hh' ? JSON.stringify(y.hh) !== JSON.stringify(alt.hh) : y[k] !== alt[k])) { kp[q.d] = y;   // hh (ab 4.2) ist eine Liste: Inhalt vergleichen, sonst gälte jedes Öffnen als Änderung
       /* Spanne oder Schnitt der Nacht neu: Der gespeicherte Ruhewert gilt als alt (nqx) und wird neu geholt (nqWeiter); er bleibt bis dahin stehen */
