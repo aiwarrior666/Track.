@@ -7443,6 +7443,7 @@ $('#pform').addEventListener('submit', e => {
   const name = $('#p-name').value.trim();
   if (!name) return err('Gib der Einheit einen Namen.');
   if (!pS.items.length) return err('Füge mindestens eine Übung hinzu.');
+  if (pS.items.length > 20) return err('Eine Einheit fasst höchstens 20 Übungen. Nimm eine heraus oder lege eine zweite Einheit an.');   /* melden statt abschneiden (Audit 21.12., T3-6: normK kürzt auf 20, die 21. fiel still weg) */
   const q = { plans: {} }, items = pS.items.map((it, i, l) => Object.assign({ id: it.id, sets: it.sets }, it.dr && it.sets > 1 ? { dr: 1 } : {}, it.su && i < l.length - 1 ? { su: 1 } : {}));
   q.plans[pS.id || newId()] = Object.assign({ n: name.slice(0, 40), items }, pS.id ? {} : { o: kPlans().reduce((m, p) => Math.max(m, p.o), 0) + 1, seit: todayKey() });
   if (pS.id) mitDrFest(q, pS.id, items);   // N1: Entfernen, Austauschen, Dropsatz an/aus ändern frühere Tage nicht
@@ -9088,6 +9089,12 @@ function importData(d) {
   sammeln = true; try { importRoh(d); } catch (e) { sammeln = false; loadLocal(); render(); throw e; } sammeln = false;   // ein Fehler mittendrin: nichts Halbes im Speicher der Seite lassen
   saveLocal();
   if (speicherFehl > fehl0) { loadLocal(); render(); hSoon(); throw new Error('speicher'); }
+  /* Merker erst nach dem gelungenen Speichern (Audit 21.12., T3-3; bis v320 am Ende von importRoh, also davor: Scheiterte das Einlesen, galt die Datei trotzdem als letzte
+     Sicherung und die Ruhe endete). Die eingelesene Datei ist selbst eine Sicherung: ihr Stand zählt für die Erinnerung */
+  const ex = Date.parse(d.exported);
+  try { if (ex && ex <= Date.now() && ex > (Number(localStorage.getItem('takt.backup')) || 0)) localStorage.setItem('takt.backup', String(ex)); } catch (e) {}
+  sWach();   // eingelesen: die Sicherung von selbst darf wieder (sRuht)
+  if (d.W && typeof d.W === 'object') hgwWach();   // eine Sicherung mit Gewichten: Health darf ihr wieder folgen (hgwRuht); nicht bei Alpha Progression (nur K)
 }
 function importRoh(d) {
   (Array.isArray(d.routines) ? d.routines : []).map(normRoutine).filter(Boolean).forEach(r => { if (!S.routines.some(x => x.id === r.id)) S.routines.push(r); });
@@ -9137,11 +9144,6 @@ function importRoh(d) {
   const nn = stripNull(normN(d.N)); gleicheZeiten(nn);
   ndoc.patch(nn);
   if (d.E && typeof d.E === 'object') setE(d.E);   // Einstellungen aus der Sicherung gelten, wo sie etwas sagen
-  /* Die eingelesene Datei ist selbst eine Sicherung: ihr Stand zählt für die Erinnerung */
-  const ex = Date.parse(d.exported);
-  try { if (ex && ex <= Date.now() && ex > (Number(localStorage.getItem('takt.backup')) || 0)) localStorage.setItem('takt.backup', String(ex)); } catch (e) {}
-  sWach();   // eingelesen: die Sicherung von selbst darf wieder (sRuht)
-  if (d.W && typeof d.W === 'object') hgwWach();   // eine Sicherung mit Gewichten: Health darf ihr wieder folgen (hgwRuht); nicht bei Alpha Progression (nur K)
   saveLocal(); bereiche();
 }
 /* Übernahme aus Alpha Progression (v88): „Sicherung einlesen“ nimmt auch dessen Export „Workouts“ (CSV) und macht daraus Einheiten, Übungen und Pläne.
@@ -9288,7 +9290,7 @@ async function kputAct(a) {
    Nicht gelöscht werden die Sicherungen: die Dateien der iPhone-App, die Kopie im gewählten Ordner, track-sicherung auf dem Server. takt.sRuh (wird gesetzt) lässt sie ruhen,
    bis er selbst etwas einträgt oder einliest (sDarf): Was aus Health zurückkommt, überschreibt sie nicht. Die Merker des Servers (takt.svs, takt.svn) bleiben aus demselben Grund.
    takt.hgwRuh (bleibt, wird gesetzt): Die iPhone-App löschte sonst seine früheren Gewichte in Health (hgwRuht). */
-const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svg'];
+const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svg', 'takt.diag', 'takt.diagp'];   /* dazu die Messpunkte (Zeiten seines Schlafs und seiner Messungen; Audit 21.12., T3-7) */
 const wegdlg = $('#wegsheet');
 let wegSchritt = 1;
 const wegWort = () => /^löschen$/i.test((($('#weg-wort') || {}).value || '').trim());
@@ -11416,9 +11418,11 @@ function healthGewichte(list) {
     if (typeof W.entries[x.d] === 'number' || p.entries[x.d]) return;
     p.entries[x.d] = kgW; n++;
   });
-  try { localStorage.setItem('takt.hgw', JSON.stringify(seen.slice(-300))); } catch (e) {}
   if (n || neuT) { Object.assign(tage, p.entries); try { localStorage.setItem('takt.hgwTag', JSON.stringify(tage)); } catch (e) {} if (!n) hSoon(); }   // nur neue Tage der Waage: Stand trotzdem schicken, damit die iPhone-App ihr Doppel in Health löscht
-  if (n) { patchW(p); renderWeight(); renderHome(); }
+  /* Die Kennungen gelten erst als übernommen, wenn das Gewicht wirklich gespeichert ist (Audit 21.12., T3-2): Bis v320 stand der Merker auch nach einem gescheiterten Speichern,
+     das Gewicht kam danach nie wieder */
+  if (n) { const fehl0 = speicherFehl; patchW(p); renderWeight(); renderHome(); if (speicherFehl > fehl0) return 0; }
+  try { localStorage.setItem('takt.hgw', JSON.stringify(seen.slice(-300))); } catch (e) {}
   return n;
 }
 /* Gewichte für Apple Health (im Stand als gw: Tag → kg, die letzten 90 Tage). Die iPhone-App schreibt, was sich geändert hat, und löscht dort, was hier gelöscht wurde. */

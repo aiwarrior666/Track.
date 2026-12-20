@@ -108,5 +108,41 @@ lauf(async () => {
     const L = 0.2126 * lum(rgb[0]) + 0.7152 * lum(rgb[1]) + 0.0722 * lum(rgb[2]), kontrast = hell ? 1.05 / (L + 0.05) : (L + 0.05) / 0.05;
     P.ok('„mäßig erholt“ ' + (hell ? 'hell auf Weiß mindestens 4,5:1 (bis v305 rund 2,9:1)' : 'Gegenfall dunkel: unverändert hell (gegen Schwarz über 7:1)'), hell ? kontrast >= 4.5 : kontrast >= 7, farbe + ' · ' + kontrast.toFixed(2) + ':1');
     await o.browser.close(); }
+  /* Audit 20./21.12., Teil 3 (Daten). Scheitert ein Speichern, wird kein Merker gesetzt (REVIEW.md, „Speichern und Bestätigen“).
+     T3-2: Gewicht der Waage aus Health bei vollem Speicher: Die Kennung darf nicht als übernommen gemerkt werden, sonst kommt das Gewicht nie wieder.
+           Gegenfall: Geht das Speichern, bleibt es bei „jede Kennung nur einmal“ (gelöscht kommt es nicht wieder: tests/huelle.js).
+     T3-3: Einlesen scheitert: „letzte Sicherung“ (takt.backup) und die Ruhe von Sicherung und Health-Abgleich (takt.sRuh, takt.hgwRuh) bleiben, wie sie waren.
+           Gegenfall: Gelingt das Einlesen, gilt der Stand der Datei als letzte Sicherung und die Ruhe endet (wie bisher). */
+  { const o = await oeffnen({ skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: { [tag(3)]: 80 } } } }), p = o.page;
+    const waage = () => p.evaluate(d => window.TrackHuelle.gewichte([{ id: 'WAAGE-1', d, kg: 79.4 }]), tag(1)).then(() => p.waitForTimeout(250));
+    await p.evaluate(() => { window.__voll = true; }); await waage();
+    const m1 = await p.evaluate(() => localStorage.getItem('takt.hgw') || '');
+    await p.evaluate(() => { window.__voll = false; }); await p.reload(); await p.waitForTimeout(300); await waage();
+    const w = (await gespeichert(p)).W.entries[tag(1)], m2 = await p.evaluate(() => localStorage.getItem('takt.hgw') || '');
+    P.ok('Gewicht der Waage, Speichern scheitert: Kennung nicht gemerkt; nach dem Neustart wird das Gewicht übernommen', !/WAAGE-1/.test(m1) && w === 79.4 && /WAAGE-1/.test(m2), JSON.stringify([m1, w, m2]));
+    await o.browser.close(); }
+  { const o = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: { [tag(3)]: 80 } } } }), p = o.page;
+    const lies = async kg => { await p.setInputFiles('#bk-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'takt', v: 1, exported: new Date(Date.now() - 3600e3).toISOString(), W: { entries: { [tag(1)]: kg } } })) }); await p.waitForTimeout(400);
+      return p.evaluate(() => [localStorage.getItem('takt.backup'), localStorage.getItem('takt.sRuh'), localStorage.getItem('takt.hgwRuh')]); };
+    await p.evaluate(() => { localStorage.setItem('takt.backup', '1000'); localStorage.setItem('takt.sRuh', '1'); localStorage.setItem('takt.hgwRuh', '1'); }); await p.reload(); await p.waitForTimeout(300);
+    await p.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'takt.v1' && window.__voll) throw new Error('QuotaExceededError'); return set.call(this, k, v); }; window.__voll = true; });
+    const m = await lies(77.7);
+    P.ok('Einlesen scheitert: takt.backup, takt.sRuh und takt.hgwRuh bleiben', JSON.stringify(m) === '["1000","1","1"]', JSON.stringify(m));
+    await p.evaluate(() => { window.__voll = false; }); const g = await lies(77.7);
+    P.ok('Gegenfall: Einlesen gelingt → Stand der Datei gilt als letzte Sicherung, die Ruhe endet', +g[0] > 1000 && g[1] === null && g[2] === null && (await gespeichert(p)).W.entries[tag(1)] === 77.7, JSON.stringify(g));
+    await o.browser.close(); }
+  /* T3-6: Eine Einheit des Plans fasst 20 Übungen (normK). Die 21. fiel beim Speichern still weg; jetzt sagt das Blatt es, und nichts wird gespeichert. Gegenfall: 20 Übungen speichern wie bisher. */
+  { const K = { ex: {}, log: {}, plans: { p1: { n: 'Riesig', items: [], o: 1 } }, meta: {}, live: null };
+    for (let i = 1; i <= 22; i++) K.ex['x' + i] = { n: 'Uebung ' + String(i).padStart(2, '0') }; for (let i = 1; i <= 19; i++) K.plans.p1.items.push({ id: 'x' + i, sets: 3 });
+    const o = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K } }), p = o.page;
+    await bereich(p, 'training'); await p.waitForTimeout(250); await p.click('#v-training [data-k="plan"]'); await p.waitForTimeout(250);
+    const dazu = async n => { await p.click('dialog[open] [data-pa="add"]'); await p.waitForTimeout(250); const z = await p.evaluateHandle(n => [...document.querySelectorAll('dialog[open] button')].find(b => new RegExp('Uebung ' + n).test(b.innerText)), n); await z.asElement().click(); await p.waitForTimeout(250); };
+    const sichern = async () => { await p.click('#pform button[type="submit"]'); await p.waitForTimeout(250); return [await p.evaluate(() => { const e = document.querySelector('#p-err'); return e && !e.hidden ? e.textContent : ''; }), (await gespeichert(p)).K.plans.p1.items.length]; };
+    await dazu(20); const g = await sichern();
+    P.ok('Gegenfall: 20 Übungen in einer Einheit werden gespeichert, keine Meldung', g[0] === '' && g[1] === 20, JSON.stringify(g));
+    await p.click('#v-training [data-k="plan"]'); await p.waitForTimeout(250); await dazu(21); const f = await sichern();
+    P.ok('21 Übungen: das Blatt meldet es, gespeichert bleiben die 20 von vorher', /höchstens 20/.test(f[0]) && f[1] === 20 && (await p.evaluate(() => document.querySelector('#psheet').open)), JSON.stringify(f));
+    P.ok('keine Fehler (Einheit mit 21 Übungen)', !o.fehler.length, o.fehler.join());
+    await o.browser.close(); }
   await P.ende();
 });
