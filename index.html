@@ -2215,7 +2215,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v318</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v319</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -12065,6 +12065,13 @@ function svDocs(sicherung) {
   if (!ruht && istAn('cardio')) d['track-laeufe'] = svLaeufe();
   Object.keys(NK).filter(isKey).forEach(t => { const n = svNacht(t); if (n) d['track-nacht-' + t] = n; });
   const dg = dgLesen(); if (Object.keys(dg).length) d['track-diagnose-schlaf'] = { v: 1, was: '[DIAG-sl01] Messpunkt: wie schnell die Nacht morgens in Track. ankommt (Zeiten in ms, Zähler); Felder im Code bei dgMerk', tage: dg };
+  /* [DIAG-st02] Rohwerte des Tages (vorübergehend, sein Wort 20.12.: „das Maximum an Werten und die schlauste Version“): jede Messung von heute, wie Track. sie aus Health hat,
+     damit sich die Stress-Rechnung an seinen echten Tagen abstimmen und mit Bevels Kurve vergleichen lässt. Zeiten in Sekunden seit Mitternacht. Nur am Server, nie im Repository;
+     nach dem Abstimmen wieder ausbauen (oder er entscheidet, dass es bleibt). */
+  { const sd = ST.dat; if (!ruht && sd && sd.tag === todayKey() && sd.hr.length) { const m0 = parseKey(sd.tag).setHours(0, 0, 0, 0), sek = t => Math.round((t - m0) / 1000), r = l => (l || []).map(q => [sek(q[0]), q[1]]), x = T.kp[sd.tag] || {}, bs = stBasis(sd.tag);
+    d['track-tag-' + sd.tag] = { v: 1, was: '[DIAG-st02] Rohwerte des Tages aus Apple Health für den Stressmonitor: je Messung [Sekunde seit Mitternacht, Wert]; stress = was Track. daraus rechnet', tag: sd.tag, stand: sek(Date.now()),
+      puls: r(sd.hr), hrv_sdnn: r(sd.hv), hrv_rmssd: r(sd.hz), schritte: r(sd.st), schlaf: x.na ? [sek(x.na), sek(x.nb)] : null, training: stTraining(sd.tag).map(w => [sek(w[0]), sek(w[1])]),
+      basis: { ruhepuls: bs.ruhe, rmssd: bs.nz, sdnn: bs.nv, pulsmax: blMax(sd.tag) }, stress: stViertel().map(q => [sek(q.t), q.v]) }; } }
   const dq = dpLesen(); if (Object.keys(dq).length) d['track-diagnose-puls'] = { v: 1, was: '[DIAG-st01] Messpunkt: wie oft die Uhr Puls (hr), HRV als SDNN (hv) und RMSSD (hz) misst und wie schnell die Messungen in Track. ankommen (nur Zeiten und Zähler); Felder im Code bei DP', faecher_s: DP_F, tage: dq };
   const out = {}, te = new TextEncoder();
   for (const n in d) { const t = JSON.stringify(d[n]); if (te.encode(t).length < 1000000) out[n] = t; }

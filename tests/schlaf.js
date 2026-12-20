@@ -508,6 +508,9 @@ lauf(async () => {
     await page.evaluate(() => { window.TrackHuelle.info({ app: '4.4', health: 'an', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09' } } }); window.TrackHuelle.hochladen(); });
     await page.waitForTimeout(300);
     gleich('Messpunkt geht an den Server, nur mit Zählern und Zeiten; nichts davon in den gespeicherten Daten', [await page.evaluate(k => { const m = window.__post.filter(x => x.art === 'server').pop(), o = m && JSON.parse(m.docs['track-diagnose-puls'] || '{}'); return o && o.tage && Object.keys(o.tage[k] || {}).sort().join(); }, TK), /diag|"k":\{"hr"/.test(JSON.stringify(await gespeichert(page)))], ['a,c,h,k,o', false]);
+    /* [DIAG-st02] Rohwerte des Tages: alle 155 Pulsmessungen (12 + 121 + 21 + die nachgeladene von 8:12:50), Zeiten in Sekunden seit Mitternacht, Training 6–7 Uhr, Schlaf bis 5:20 */
+    gleich('Rohwerte des Tages gehen an den Server (Puls, RMSSD, Training, Schlaf, Basis, gerechneter Stress)', await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(), o = m && JSON.parse(m.docs['track-tag-2026-12-09'] || 'null');
+      return o && [o.puls.length >= 155, o.puls[0], o.hrv_rmssd.map(q => q[0]), o.training, o.schlaf && o.schlaf[1], o.basis.ruhepuls, o.stress.length > 0]; }), [true, [14400, 52], [28800, 29100, 29400], [[21600, 25200]], 19200, 50, true]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }

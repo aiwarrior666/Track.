@@ -82,6 +82,18 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 2. Linie im festen Raster mit Lücken (wie Bevel, aber nach seinen Messraten; Vorschlag 5 min am Tag): jedes Fach aus allen Messungen darin, kein Wert = Lücke (Uhr nicht getragen oder leer); die große Zahl bleibt die jüngste Messung. Aussehen: drei Varianten zur Wahl.
 3. Uhr-App nur, wenn der Messpunkt zeigt, dass der Abgleich von Health bei offener App Minuten braucht; dann als „Live-Messung“ auf Zeit (Training auf der Uhr, gespiegelt), und nur mit bezahltem Konto sinnvoll (das braucht die spätere Veröffentlichung ohnehin).
 
+## Stress 2.0: das Maximum an Werten, die schlauste Fassung (Plan 20.12. abends, sein Wort: „wie kriegen wir jetzt das Maximum an Werten raus und die schlauste Version, die geht?“)
+Grundsatz: an seinen echten Tagen abstimmen, nicht an Annahmen; jede Scheibe läuft für sich.
+1. **Messen (läuft, v318/v319):** `[DIAG-st01]` `track-diagnose-puls` (Messraten je Zustand, Verzug bis in Track.) und `[DIAG-st02]` `track-tag-JJJJ-MM-TT` (Rohwerte des Tages: Puls, SDNN, RMSSD, Schritte, Schlaf, Training, Basis, gerechneter Stress; nur am Server). Fertig, wenn zwei bis drei Tage am Server liegen, davon einer mit Training, und er Bevels Stress-Bild derselben Tage geschickt hat.
+2. **Linie im festen Raster mit Lücken** (wie Bevel, Takt nach seinen Messraten, Vorschlag 5 min; Lücke = keine Messung = Uhr nicht getragen oder leer; die große Zahl bleibt die jüngste Messung, dazu ihr Alter). Aussehen: drei Varianten mit „Heute“. Fertig, wenn seine Wahl gebaut ist und der Test eine Lücke zeigt.
+3. **Rechnung 2.0, an den Rohtagen abgestimmt** (in Node gegen `track-tag-…` nachgerechnet, neben Bevels Kurve gelegt):
+   - eigene Basis für den Tag: Puls und HRV in wacher Ruhe über 60 Tage (heute zählt die HRV am Tag gegen die HRV der Nacht; am Tag liegt sie von Natur aus tiefer, das schiebt den Wert Richtung Stress), wenn die Daten es tragen nach Tageszeit;
+   - HRV stufenlos statt ±10 und als eigener Hauptteil, wenn sie wirklich alle 5 min kommt (so rechnen Firstbeat/Garmin und Whoop: Puls und HRV gegen die eigene Basis, Bewegung heraus);
+   - Nachholen der 60 Tage ohne neue Installation: Die Nachricht `nacht` liefert jede Spanne bis 16 Std, gespeichert werden nur Tageswerte (neue Felder in `T.kp`, `normT`).
+   Fertig, wenn an mindestens drei Rohtagen nachgerechnet, Handrechnungen in `tests/schlaf.js`, Grenztage, frischer Prüfer (sein Ja).
+4. **iPhone-App 4.5 (nur am Mac zu bauen), mehr Quellen:** alle Trainings aus Health mit Beginn und Ende (auch Apples Trainings-App; Erlaubnis gibt es schon) zum Ausblenden; die Herzschläge hinter jeder HRV-Messung (`HKHeartbeatSeriesQuery`, neue Lese-Art: Health fragt einmal; eigene RMSSD auf jeder Uhr, Messfehler filtern; ob die Series 12 sie zu jeder 5-Minuten-Messung ablegt, zeigt erst der Bau); aktive Energie je Minute als Bewegung (Kraft und Rad haben keine Schritte). Fertig, wenn am Mac gebaut und am iPhone gesehen.
+5. **Wahlweise Live-Messung auf Zeit** (Uhr-App mit Training, gespiegelt; nur mit bezahltem Entwicklerkonto): Entscheidung nach Scheibe 1.
+
 ## Live (v311, iPhone-App 4.3)
 Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE Daten bekomme, möglichst live, für Stress usw., wie bei Bevel oder besser“. Geprüft von `tests/schlaf.js`, Abschnitt 10 (am Stand v310 rot).
 
