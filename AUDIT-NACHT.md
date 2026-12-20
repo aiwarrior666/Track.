@@ -2,7 +2,7 @@
 
 Auftrag: vollständiges System-Audit, elf Teile, danach ein zweiter Durchgang für die Teile 1, 2 und 3. Diese Datei wird nach jedem fertigen Teil fortgeschrieben. Keine privaten Zahlen.
 
-Beginn: 20.12., 20:27 Uhr. Ende spätestens 21.12., 7:00 Uhr.
+Beginn: 20.12., 20:27 Uhr. Ende: 20.12., rund 23:50 Uhr (früher als geplant: das Fable-Kontingent für Helfer war erschöpft; was danach noch ginge, steht unter „Was geprüft wurde, was nicht“).
 
 ## Stand der elf Teile
 
@@ -23,12 +23,13 @@ Beginn: 20.12., 20:27 Uhr. Ende spätestens 21.12., 7:00 Uhr.
 
 ## Ausgangslage
 
-- `node tests/alle.js` am Stand v320 (Commit f5e68b9), 20.12. 20:37 Uhr: „Alle Tests stimmen“, 2583 Prüfungen in 36 Reihen, keine Abweichung.
+- `node tests/alle.js` am Stand v320 (Commit f5e68b9), 20.12. 20:37 Uhr: „Alle Tests stimmen“, 2583 Prüfungen, keine Abweichung.
+- Am Ende, Stand v321: „Alle Tests stimmen“, 2650 Prüfungen. Grenztage: Beim ersten Lauf brach `darstellung` an drei Monatsersten ab; Ursache war meine neue Prüfung (ihr Lauf lag zwei Tage zurück und stand dann im Vormonat), nicht die App. Den Lauf auf heute gelegt, danach an allen drei Tagen grün und am Stand v320 weiter rot.
 - Helfer: je Teil ein frischer Prüfer auf einer eingefrorenen Kopie von v320 (Teil 1 in fünf, Teil 2 in zwei, Teil 11 in fünf Stücken), danach je ein zweiter, der jeden Fund zu widerlegen versucht. Kein Fund kommt in diesen Bericht, bevor ich ihn selbst nachgestellt habe.
 
 ## Kurz: was zuerst zählt
 
-**Behoben und mit v321 veröffentlicht (je mit Prüfung, die am Stand v320 rot war):**
+**Behoben und mit v321 veröffentlicht** (Commit `e5f3693` auf `main`, 21.12. 23:46 Uhr; `node tests/alle.js` „Alle Tests stimmen“ mit 2650 Prüfungen, 67 mehr als zu Beginn; Grenztage für `gym rechnen eingabe pruefung darstellung` grün; `node tests/live.js` grün). Je Korrektur eine Prüfung, die am Stand v320 rot war:
 1. Belastung von heute blieb bei offener App stehen, während du trainiert hast (im Beispiel 0 % statt 20 %) (T1b-1).
 2. Schlafenszeit „Heute Nacht“: Fehlte die Nacht von heute, rechnete die App mit dem falschen Morgen (Sonntagabend: 01:08 statt 23:08), auch am Server (T1a-1).
 3. Track.-Alter zählte Mittagsschlaf als Nachtschlaf (bis +1,6 Jahre) (T1c-6).
@@ -446,4 +447,4 @@ Bewusst so lassen: Basis aus 60 Tagen, Stufen und Pause beim Stress; Gewichte, T
 - **Verzug von der Uhr bis in Track. und Rohwerte des Tages:** noch keine Daten am Server (Teil 10).
 - **Whoops eigene Hilfeseiten:** gesperrt (403); was Whoop dort schreibt, ist als „nicht belegt“ geführt.
 
-**Hinweis zum Modell:** Die Helfer liefen auf Fable 5.2, Stufe hoch, wie gewünscht. Gegen Ende der Nacht (ab rund 23:15 Uhr) wechselte das System diese Sitzung selbst auf Opus 5.5, weil das Fable-Kontingent erschöpft war; Hochzählen, Testlauf, Veröffentlichung und dieser Abschluss liefen darauf.
+**Hinweis zum Modell:** Die Helfer liefen auf Fable 5.2, Stufe hoch, wie gewünscht. Gegen Ende (ab rund 23:15 Uhr) wechselte das System diese Sitzung selbst auf Opus 5.5, weil das Fable-Kontingent erschöpft war; Hochzählen, Testlauf, Veröffentlichung und dieser Abschluss liefen darauf.
