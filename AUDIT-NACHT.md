@@ -19,7 +19,7 @@ Beginn: 20.12., 20:27 Uhr. Ende: 20.12., rund 23:50 Uhr (früher als geplant: da
 | 9 | Aufräumen | aufgelistet (nichts ausgebaut) |
 | 10 | Offene Punkte und Messpunkte am Server | geprüft; ein Fehler im Messpunkt behoben |
 | 11 | Ist es der beste Weg? | geprüft (fünf Stücke, Quellen nachgeprüft); nur Vorschläge, nichts geändert |
-| – | Zweiter Durchgang (Teile 1, 2, 3) | nicht gelaufen: Kontingent für Helfer erschöpft (siehe unten) |
+| – | Zweiter Durchgang (Teile 1, 2, 3) | läuft seit 23:50 Uhr auf Opus 5.5, Stufe hoch (dein Wort nach dem Fable-Limit), auf dem Stand v321 |
 
 ## Ausgangslage
 
@@ -446,5 +446,7 @@ Bewusst so lassen: Basis aus 60 Tagen, Stufen und Pause beim Stress; Gewichte, T
 - **Swift unter `ios/`:** nur gelesen, nichts gebaut (nur dein Mac baut).
 - **Verzug von der Uhr bis in Track. und Rohwerte des Tages:** noch keine Daten am Server (Teil 10).
 - **Whoops eigene Hilfeseiten:** gesperrt (403); was Whoop dort schreibt, ist als „nicht belegt“ geführt.
+
+**Nachtrag 23:50 Uhr, dein Wort: „falls das Fable-Limit kommt, mache ALLES genauso weiter mit Opus 5.5 auf hoch“.** Deshalb laufen der zweite Durchgang, der Prüfer des Diffs und die Testlücken jetzt mit Helfern auf Opus 5.5, Stufe hoch; ihre Ergebnisse stehen unten, sobald sie da und von mir nachgestellt sind. Die Punkte oben, die „Kontingent“ als Grund nennen, gelten bis dahin.
 
 **Hinweis zum Modell:** Die Helfer liefen auf Fable 5.2, Stufe hoch, wie gewünscht. Gegen Ende (ab rund 23:15 Uhr) wechselte das System diese Sitzung selbst auf Opus 5.5, weil das Fable-Kontingent erschöpft war; Hochzählen, Testlauf, Veröffentlichung und dieser Abschluss liefen darauf.
