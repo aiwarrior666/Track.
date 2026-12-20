@@ -4255,7 +4255,7 @@ function normT(o) {
 const tdoc = patchDoc(() => T, v => { T = normT(v); });
 
 const fmtPace = sk => { const t = Math.round(sk); return Math.floor(t / 60) + ':' + pad(t % 60); };
-const fmtDauer = s => s >= 3600 ? fmt(s) : fmtPace(s);   // Audit 18.12.: Dauer ab einer Stunde als 1:05:00 statt 65:00
+const fmtDauer = s => Math.round(s) >= 3600 ? fmt(Math.round(s)) : fmtPace(s);   /* erst runden, dann entscheiden: 59:59,7 ist „1:00:00“, nicht „60:00“ (Audit 21.12., T1e-9) */   // Audit 18.12.: Dauer ab einer Stunde als 1:05:00 statt 65:00
 const fmtHM = s => { const m = Math.round(s / 60); return Math.floor(m / 60) + ':' + pad(m % 60) + ' h'; };
 const kmf = m => (m / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 /* Effizienz = Meter pro Herzschlag = Strecke / (Dauer in Minuten x Puls) */
@@ -4370,11 +4370,14 @@ function wochen(alle) {
   return w;
 }
 
+/* Reihenfolge der Läufe: nach Tag, am selben Tag nach der Uhrzeit, wo beide eine haben, sonst nach Kennung (Audit 21.12., T1e-7: Die Kennung ist Millisekunde + Zufall; zwei Läufe
+   eines Tages aus einer Lieferung standen in zufälliger Reihenfolge) */
+const laufVor = (x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : x.t0 && y.t0 && x.t0 !== y.t0 ? x.t0 - y.t0 : x.id < y.id ? -1 : x.id > y.id ? 1 : 0;
 function tRuns() {
   const a = Object.keys(T.runs).filter(id => T.runs[id]).map(id => {
     const r = T.runs[id];
     return Object.assign({}, r, { id, h: r.h || '', a: r.a || '', pace: r.s / r.m * 1000, eff: effOf(r.m, r.s, r.hr), sf: r.st ? r.st / (r.s / 60) : r.sl ? r.m / r.sl / (r.s / 60) : null });
-  }).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : x.id < y.id ? -1 : 1);
+  }).sort(laufVor);
   /* Intervalle (v229): Tempo der Belastungen; verglichen wird mit dem letzten Intervall-Lauf, dessen Belastungen ähnlich lang waren (sonst stünde 6 × 400 m gegen 3 × 10 Minuten) */
   const ivs = [];
   a.forEach(r => { if (r.a !== 'is' || !r.iv) return; r.ivK = ivKmh(r.iv); const t = ivTyp(r.iv); r.prevIv = ivs.slice().reverse().find(o => { const q = ivTyp(o.iv) / t; return q > 0.67 && q < 1.5; }) || null; ivs.push(r); });
@@ -4600,7 +4603,7 @@ const LART_N = { z2: 'Zone 2', ll: 'Langer Lauf', tp: 'Tempo', is: 'Intervall', 
 const BE_N = { 1000: '1 km', 5000: '5 km', 10000: '10 km', 21097: 'Halbmarathon', 42195: 'Marathon' };
 let lEb = '';   // Kennung des offenen Laufs
 const kmPace = k => k[2] ? k[0] / k[2] * 1000 : k[0];
-const lFrueher = (r, alle) => alle.filter(q => (q.d < r.d || (q.d === r.d && q.id < r.id)) && q.a === r.a);
+const lFrueher = (r, alle) => alle.filter(q => laufVor(q, r) < 0 && q.a === r.a);
 /* Fazit in einem Satz: Kopf (fett, in der Farbe der Bewertung) und was dahinter steht */
 function lFazit(r, alle) {
   const vor = lFrueher(r, alle), z = r.hz ? zonen(r.hz) : null, zs = z ? z.reduce((a, b) => a + b, 0) : 0, kmV = (r.km || []).filter(q => !q[2]).map(kmPace);
@@ -4608,7 +4611,7 @@ function lFazit(r, alle) {
   if (r.a === 'z2' || !r.a) {
     const an = zs ? z[1] / zs * 100 : null;
     if (r.dr != null && r.dr >= 5) return ['down', 'Zu schnell für Grundlage', 'Pulsdrift ' + fDr(r.dr) + ' %: langsamer laufen, bis sie unter 5 % bleibt'];
-    if (an != null && an < 70) return ['down', 'Teils über Zone 2', n0(an) + ' % in Zone 2' + (effT ? ' · ' + effT : '')];
+    if (an != null && an < 70) return ['down', z[0] > z[2] + z[3] + z[4] ? 'Teils unter Zone 2' : 'Teils über Zone 2', n0(an) + ' % in Zone 2' + (effT ? ' · ' + effT : '')];   /* unter oder über, je nachdem, wo der Rest lag (Audit 21.12., T1e-1: ein Lauf ganz unter Zone 2 hieß „Teils über Zone 2“) */
     if (an == null && r.dr == null) return ['', LART_N[r.a] || 'Lauf', effT];   // Prüfer 19.12.: ohne Zonen und Drift kein Urteil
     return ['up', 'Saubere Grundlage', (an != null ? n0(an) + ' % in Zone 2' : '') + (r.dr != null ? (an != null ? ', ' : '') + 'Drift ' + fDr(r.dr) + ' %' : '') + (effT ? ' · ' + effT : '')];
   }
@@ -4666,7 +4669,8 @@ function laufSeiteHTML(id) {
   const kopf = '<p class="l-kopf"><span class="l-chip">' + (LART_N[r.a] || 'Lauf') + '</span>' + DF_LONG.format(parseKey(r.d)) + (r.t0 ? ' · ' + uhr(r.t0) : '') + (r.ort ? ' · ' + esc(r.ort) : '') + '</p>';
   const fazit = '<div class="card l-fazit"><b class="' + fz[0] + '">' + fz[1] + '</b>' + (fz[2] ? '<span>' + fz[2] + '</span>' : '') + '</div>';
   const ein = { pace: lEin(r.pace, vor.map(q => q.pace), -1), m: lEin(r.m, vor.map(q => q.m), 1), hr: lEin(r.hr, vor.map(q => q.hr), -1), eff: lEin(r.eff, vor.map(q => q.eff), 1) };
-  const dT = (e, f) => e && e.n ? '<small class="' + (Math.abs(e.gut) < 1e-9 || f(e.d) === f(0) ? '' : e.gut > 0 ? 'up' : 'down') + '">' + f(e.d) + '</small>' : '';
+  /* Gerundete Null ohne Vorzeichen und Farbe (Audit 21.12., T1e-6): f(0) schreibt „±…“, f(kleiner Wert) „+“ oder „−“; verglichen wird deshalb ohne das Vorzeichen */
+  const dT = (e, f) => { if (!e || !e.n) return ''; const nul = f(e.d).slice(1) === f(0).slice(1); return '<small class="' + (Math.abs(e.gut) < 1e-9 || nul ? '' : e.gut > 0 ? 'up' : 'down') + '">' + (nul ? f(0) : f(e.d)) + '</small>'; };
   const sg = (v, f) => (v > 0 ? '+' : v < 0 ? '−' : '±') + f(Math.abs(v));
   const gross = [['Distanz', kmf(r.m), 'km', dT(ein.m, v => sg(v / 1000, x => kg(x, 1)))], ['Pace', fmtPace(r.pace), '/km', dT(ein.pace, v => sg(v, x => n0(x) + ' s'))], ['Zeit', fmtDauer(r.s), '', '']];
   const klein = [r.hr ? ['Ø Puls', n0(r.hr), '', dT(ein.hr, v => sg(v, n0))] : null, r.eff ? ['m/Schlag', kg(r.eff, 2), '', dT(ein.eff, v => sg(v, x => kg(x, 2)))] : null, r.hm != null ? ['Anstieg', n0(r.hm), 'm', ''] : r.ka ? ['Aktiv', n0(r.ka), 'kcal', ''] : null].filter(Boolean);

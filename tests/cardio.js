@@ -293,5 +293,29 @@ lauf(async () => {
     P.ok('keine Fehler (Nächster Lauf)', !h.fehler.length, h.fehler.join());
     await h.browser.close();
   }
+  /* Audit 20./21.12., Teil 1e. Uhr So 20.12.2026. Ohne Ruhepuls (60) und mit Maximalpuls 185 beginnt Zone 2 bei 135 und endet unter 147,5.
+     T1e-1: Lauf mit Puls durchweg 128 (ganz unter Zone 2) hieß „Teils über Zone 2“; richtig „Teils unter Zone 2“. Gegenfall: Puls durchweg 150 (Zone 3) bleibt „Teils über Zone 2“.
+     T1e-6: Unterschied, der gerundet null ist (5 m kürzer, 0,33 s je km langsamer, Effizienz −0,0009 gegen den Lauf davor): „±0,0“, „±0 s“, „±0,00“ ohne Farbe (bisher „−0,0“ rot).
+     T1e-7: zwei Läufe am selben Tag stehen nach ihrer Uhrzeit (der Abendlauf oben, weil die Liste den neuesten zuerst zeigt), nicht nach ihrer zufälligen Kennung. */
+  {
+    const U = (t, h) => new Date(2026, 11, t, h, 0).getTime();
+    const runs = { near1: { d: '2026-12-01', m: 6005, s: 2400, hr: 140, a: 'z2' }, near2: { d: '2026-12-02', m: 6000, s: 2400, hr: 140, a: 'z2' },
+      unter: { d: '2026-12-10', m: 6000, s: 2400, hr: 128, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000001', dv: 2, hz: [128, 2400] }, ueber: { d: '2026-12-12', m: 6000, s: 2400, hr: 150, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000002', dv: 2, hz: [150, 2400] },
+      a_abend: { d: '2026-12-15', m: 5000, s: 1800, hr: 140, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000003', dv: 3, t0: U(15, 19), t1: U(15, 19) + 18e5 }, b_morgen: { d: '2026-12-15', m: 5000, s: 1800, hr: 140, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000004', dv: 3, t0: U(15, 7), t1: U(15, 7) + 18e5 } };   // Uhrzeiten bleiben nur an Läufen aus Health (dv)
+    const q = await oeffnen({ uhr: new Date(2026, 11, 20, 12, 0), daten: { S: { routines: [], running: null }, LY: {}, T: { runs } } }), pg = q.page;
+    await bereich(pg, 'training'); await pg.click('#v-training .subtabs [data-v="cardio"]'); await pg.waitForTimeout(100);
+    if (!(await pg.$('#v-training [data-t="lauf"][data-id="near2"]'))) { await pg.click('#v-training [data-fold="laeufe"]'); await pg.waitForTimeout(80); }
+    const reihe = await pg.$$eval('#v-training [data-t="lauf"]', l => l.map(e => e.dataset.id).filter(id => /abend|morgen/.test(id)));
+    P.ok('zwei Läufe am selben Tag nach der Uhrzeit: Abend vor Morgen (neuester zuerst)', reihe.join() === 'a_abend,b_morgen', reihe.join());
+    const seite = async id => { await pg.evaluate(() => { const d = document.querySelector('#ansheet'); if (d.open) d.close(); }); await pg.waitForTimeout(60); await pg.click('#v-training [data-t="lauf"][data-id="' + id + '"]'); await pg.waitForTimeout(150); };
+    await seite('near2');
+    const kl = await pg.evaluate(() => [...document.querySelectorAll('#an-body .l-gross .l-z, #an-body .l-klein .l-z, #an-body .l-glas > div')].map(e => { const sm = e.querySelector(':scope > small'); return sm ? e.querySelector('span').textContent + ' ' + sm.textContent + ' [' + sm.className + ']' : ''; }).filter(Boolean).join(' | '));
+    P.ok('gerundete Null im Vergleich: „±“ und ohne Farbe', kl === 'Distanz ±0,0 [] | Pace ±0 s [] | Ø Puls ±0 [] | m/Schlag ±0,00 []', kl);
+    await seite('unter'); const f1 = (await text(pg, '#an-body .l-fazit b'));
+    await seite('ueber'); const f2 = (await text(pg, '#an-body .l-fazit b'));
+    P.ok('Lauf ganz unter Zone 2: „Teils unter Zone 2“; Gegenfall darüber: „Teils über Zone 2“', f1 === 'Teils unter Zone 2' && f2 === 'Teils über Zone 2', f1 + ' / ' + f2);
+    P.ok('keine Fehler (Audit 1e)', !q.fehler.length, q.fehler.join());
+    await q.browser.close();
+  }
   await P.ende(o.browser, o.fehler);
 });

@@ -32,6 +32,7 @@ Stand 18.12.2026. Sein Auftrag (18.12.): „Lauf-Sektion überarbeiten. Ich will
 - Scheibe 3 gebaut (Nacht 18./19.12., er schlief; ohne Varianten, meine Wahl): Art als Menü statt Umschalter (fünf Teile passten nicht), daneben „Nächster Lauf“ (`E.lNext`, der erste neue Lauf von heute oder gestern bekommt die Art, danach wieder offen). Mitteilung der iPhone-App mit vier Knöpfen (Zone 2, Langer Lauf, Tempo, Intervall). Locker = Zone 2, Langer Lauf; hart = Tempo, Intervall, Wettkampf.
 - Scheibe 5 gebaut: Klappzeile „Bestzeiten“ (1, 5, 10 km, Halbmarathon, Marathon über alle Läufe, auch als Teil eines längeren Laufs; Tipp öffnet den Lauf). Kilometer je Woche, Form und Trend je Art gab es schon.
 - Offen: seine Rückmeldung zu Menü und Bestzeiten; die Karte erst nach dem Bau 4.2.
+- Nicht gebaut (Audit 21.12., T1e-14): aus „Zusatz je Art“ fehlen beim langen Lauf „längster Lauf“ und beim Tempolauf „Tempo gegen das Schwellentempo aus der Form“; „Zeit in Zone 4“ gibt es nur als Zeile der Zonen-Balken.
 
 ## Offen
 - Seine Wahl zu Aussehen (Scheiben 4 und 5) steht aus.
