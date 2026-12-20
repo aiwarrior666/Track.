@@ -8,18 +8,18 @@ Beginn: 20.12., 20:27 Uhr. Ende: 20.12., rund 23:50 Uhr (früher als geplant: da
 
 | Nr. | Teil | Stand |
 |---|---|---|
-| 1 | Rechnungen | geprüft (fünf Stücke), eindeutige Fehler behoben; zweiter Durchgang offen |
-| 2 | Aussehen und Designfehler | geprüft (zwei Stücke), eindeutige Fehler behoben; zweiter Durchgang offen |
-| 3 | Daten | geprüft, vier Fehler behoben; zweiter Durchgang offen |
+| 1 | Rechnungen | geprüft (fünf Stücke), eindeutige Fehler behoben; zweiter Durchgang gelaufen |
+| 2 | Aussehen und Designfehler | geprüft (zwei Stücke), eindeutige Fehler behoben; zweiter Durchgang gelaufen |
+| 3 | Daten | geprüft, vier Fehler behoben; zweiter Durchgang gelaufen |
 | 4 | Bedienung | geprüft, vier Fehler behoben |
 | 5 | iPhone-Hülle und Server | geprüft; Doku behoben, Swift-Funde als Vorschlag für den Mac |
 | 6 | Sicherheit und Robustheit | geprüft, kein Sicherheitsfund; zwei Leistungs-Funde behoben |
-| 7 | Tests selbst | geprüft (82 Mutationen); Lücken offen, eine Prüfung berichtigt |
+| 7 | Tests selbst | geprüft (82 Mutationen); Lücken mit der neuen Reihe `tests/nachrechnen.js` geschlossen (46 Verfälschungen jetzt rot) |
 | 8 | Doku gegen Wirklichkeit | geprüft; zwei Rechenfehler gegen die Quelle behoben, Doku nachgezogen |
 | 9 | Aufräumen | aufgelistet (nichts ausgebaut) |
 | 10 | Offene Punkte und Messpunkte am Server | geprüft; ein Fehler im Messpunkt behoben |
 | 11 | Ist es der beste Weg? | geprüft (fünf Stücke, Quellen nachgeprüft); nur Vorschläge, nichts geändert |
-| – | Zweiter Durchgang (Teile 1, 2, 3) | läuft seit 23:50 Uhr auf Opus 5.5, Stufe hoch (dein Wort nach dem Fable-Limit), auf dem Stand v321 |
+| – | Zweiter Durchgang (Teile 1, 2, 3) und Prüfer des Diffs | gelaufen auf Opus 5.5, Stufe hoch (dein Wort nach dem Fable-Limit); neun Funde behoben, davon sechs in meinen eigenen Korrekturen |
 
 ## Ausgangslage
 
@@ -346,6 +346,32 @@ Der Helfer verfälschte in einer Kopie gezielt 82 Rechnungen (Gewichte, Grenzen,
 
 **Nicht geprüft:** die Mutationen gegen den Stand nach den Korrekturen dieser Nacht (das Kontingent für Helfer war erschöpft).
 
+## Zweiter Durchgang (auf Opus 5.5, Stufe hoch)
+
+Vier frische Prüfer auf dem Stand v321, je mit anderem Blick als im ersten Durchgang, dazu ein Helfer für die Testlücken. Jeden Fund habe ich selbst nachgestellt; jede Korrektur hat eine Prüfung, die am Stand davor rot war.
+
+**Was sie prüften und fanden, ohne Fehler:**
+- Rechnungen, unabhängig nur nach der Beschreibung nachgebaut und gegen die App gelaufen: 440 Zufallstage in fünf Zeitzonen (Berlin, Los Angeles, Auckland, London, Kolkata), Tage der Zeitumstellung, Jahreswechsel, 29.2.2028, Uhrzeiten 00:05 bis 23:55, ohne Geburtstag, 16 und 80 Jahre, Ruhepuls 38 und 95; dazu 3 000 Satzpaare im Gym und 12 Stress-Tage. **0 Abweichungen** bei Schlaf (Bedarf, Bilanz, Score mit allen sieben Teilen), Belastung, Gym und Stress. Jeder Unterschied zu v320 ist einer gewollten Korrektur dieser Nacht zuzuordnen.
+- Aussehen in WebKit (derselbe Kern wie Safari am iPhone, hier eingerichtet): 14 Zustände wie in Chromium, nur 1–5 px Höhenunterschied; dazu 375 × 667, 393 × 852, 430 × 932 mit nachgestellten Rändern des iPhones, Nachtblau, lange Namen: nichts ragt aus dem Bild.
+- Daten über 400 simulierte Tage (57-mal neu geladen, Waage, Läufe, Gym, Rückgängig): 0 Abweichungen Feld für Feld, 40 von 40 Rückgängig richtig, Stand am Ende 160 KB. Zwei Geräte mit wechselseitigem Einlesen: nichts doppelt. Neuladen mitten im Training: alles bleibt.
+
+**Funde und Status:**
+- **Z-1 · wichtig · behoben:** Schlafenszeit ohne die Nacht von heute stimmte vormittags noch nicht (meine Korrektur T1a-1 griff erst ab 12 Uhr; Sonntag 09:30 zeigte noch den Wochenend-Morgen). Grenze jetzt 5 Uhr. Prüfung `tests/schlaf.js` 4b.
+- **Z-2 · wichtig · behoben:** Meine neue Reihenfolge der Läufe (T1e-7) war nicht widerspruchsfrei, wenn an einem Tag nur manche Läufe eine Uhrzeit haben (drei Läufe ergaben je nach Eingabe drei Reihenfolgen). Jetzt erst die mit Uhrzeit, dann die ohne. Prüfung `tests/cardio.js`.
+- **Z-3 · wichtig · behoben:** „Gleiche Runde“ verglich zwei Läufe eines Tages weiter nach der zufälligen Kennung (der Morgenlauf mit dem Abendlauf). Prüfung `tests/cardio.js`.
+- **Z-4 · wichtig · behoben:** Meine Korrektur T3-2 (Gewicht der Waage) war nur halb: Bei einer zweiten Lieferung derselben Waage bei vollem Speicher ging das Gewicht doch verloren. Jetzt kehrt die Seite nach dem gescheiterten Speichern zum gespeicherten Stand zurück. Prüfung `tests/pruefung.js`.
+- **Z-5 · wichtig · behoben:** Meine Korrektur T2a-2 (abgelesener Wert bleibt im Blatt Stress) schickte bei jeder neuen Messung einen Haptik-Impuls ans iPhone, ohne Berührung. Prüfung `tests/schlaf.js` 14f.
+- **Z-6 · klein · behoben:** Meine neuen Farben für „gering“ und „mittel“ im hellen Modus färbten auch die Balken im Blatt Stress und standen als feste Werte im Stil. Jetzt als Variablen (`--st0-t`, `--st1-t`) nur für die Schrift; Balken und Linie wie bis v320. Prüfung `tests/schlaf.js` 14f.
+- **Z-7 · klein · behoben:** Die Regel „jede fünfte Messung über 45 %“ teilte in der Viertelstunde des Aufwachens auch durch Messungen im Schlaf (Folge meiner Korrektur T1b-10). Jetzt nur wache. Prüfung `tests/schlaf.js` 14d.
+- **Z-8 · klein · behoben:** Auf der Seite eines Laufs ohne Karte ragte eine Zeit ab einer Stunde („1:05:00“) bei 320 px aus ihrer Spalte (schon in v320). Jetzt eine Stufe kleiner auf schmalen Bildschirmen. Nur nachgemessen, keine bleibende Prüfung.
+- **Z-9 · klein · behoben:** Fünf Korrekturen der Nacht hatten keine bleibende Prüfung. Nachgetragen für T3-7 (`tests/einstellungen.js`) und T6-2 (`tests/schlaf.js` 14g); T2b-5 deckt `tests/design.js` (Tippflächen). Ohne eigene Prüfung bleiben T1e-9 (Dauer knapp unter einer Stunde) und T2a-5 (Abstand „Fehlt noch“), beide nur nachgemessen.
+- **Z-10 · klein · offen:** Mit Fehlertext steht der Titel von „Zahl wählen“ bei 320 px 20 px rechts der Mitte (der Mechanismus besteht seit v320 für jeden langen Titel). Erledigt sich, wenn du in Tafel 2 Variante A wählst (Text unter der Zahl statt im Titel).
+- **Z-11 · klein · deine Entscheidung:** Auf der Seite des Laufs sind die Balken der Abschnitte bei 320 px nur noch gut halb so lang (Folge von T2b-1, damit sie nicht über der Zahl liegen). Bei 390 px gut lesbar.
+- **Z-12 · klein · bekannt:** Track. kürzt beim Öffnen Wochenplan-Aufgaben des ausgebauten Planers, die älter als 26 Wochen sind (Regel aus der Zeit des Planers, `BEREICHE.md`). Deine Entscheidung, ob das nach dem Ausbau so bleiben soll.
+- **Z-13 · klein · bekannt, nicht reproduzierbar:** Der Gegenfall in `tests/gesten.js` (Wischen bei offenem Blatt) kann ohne die neue Bedingung nicht rot werden, weil ein offenes Blatt die Berührung ohnehin abfängt; die Bedingung ist nur eine Absicherung.
+
+**Testlücken (Teil 7):** neue Reihe `tests/nachrechnen.js`, 91 Prüfungen mit festen, von Hand gerechneten Erwartungen (eine davon habe ich selbst nachgerechnet), läuft in rund 55 s. Alle 46 gezielten Verfälschungen aus der Mutationsprobe (Gewichte der Erholung, Ziel und Verhältnis der Belastung, Felder in `track-heute`, Urteile und Prognose im Cardio, Grenzen im Schlafscore und Stress) werden jetzt rot. Zwei Erwartungen der halben Vorfassung waren durch Korrekturen dieser Nacht überholt und wurden neu von Hand gerechnet (Belastung Frau 45 %, „Teils unter Zone 2“).
+
 ## Bester Weg
 
 Kurzfassung je Kennzahl. Die ausführliche Fassung mit allen Quellen (rund 250, je mit Adresse und dem Ergebnis der Quellenprüfung) steht in `AUDIT-BESTER-WEG.md`. An den Formeln ist in diesem Teil nichts geändert. Kennzeichen: [Hersteller] sagt Whoop, Bevel oder Apple selbst, [Dritte] vermuten andere, [Studie] zeigt eine begutachtete Arbeit.
@@ -439,9 +465,9 @@ Bewusst so lassen: Basis aus 60 Tagen, Stufen und Pause beim Stress; Gewichte, T
 **Geprüft (mit Beleg):** alle elf Teile, je von einem frischen Helfer (Teil 1 in fünf, Teil 2 in zwei, Teil 11 in fünf Stücken) und einer unabhängigen Gegenprobe; jeder Fund, der hier als Fehler steht, ist von mir selbst nachgestellt (Skript des Helfers ausgeführt, Code gelesen, oft eine eigene Prüfung am alten Stand rot gesehen). Die Quellen hinter den wichtigsten Vorschlägen in „Bester Weg“ habe ich selbst gegengelesen. Behoben wurden nur eindeutige Fehler; jede Korrektur hat eine Prüfung, die am Stand v320 rot ist (Ausnahme: T6-2, belegt mit dem Messskript des Helfers, und reine Texte).
 
 **Nicht geprüft, und warum:**
-- **Zweiter Durchgang für die Teile 1, 2 und 3 (anderer Blick, andere Daten, andere Breiten, WebKit):** Vier frische Helfer waren gestartet; sie brachen nach rund 15 Minuten ab, weil das Fable-Kontingent für Helfer bis 26.12. erschöpft war. Dein Wunsch war: Helfer nur auf Fable 5.2, kein kleineres Modell. Deshalb kein Ersatz. Was es als Ersatz gibt: die Gegenproben aller Teile, die volle Testreihe nach allen Korrekturen und die Vorher-nachher-Messungen je Korrektur. Empfehlung: den zweiten Durchgang nach dem 26.12. nachholen, mit dem Diff dieser Nacht (`git diff f5e68b9`) als Schwerpunkt.
-- **Unabhängiger Prüfer des Diffs dieser Nacht:** aus demselben Grund nicht gelaufen. Die Korrekturen sind klein und je mit Prüfung belegt, aber niemand außer mir hat sie gelesen.
-- **Testlücken aus Teil 7:** nicht geschlossen (Helfer abgebrochen).
+- **Zweiter Durchgang:** zuerst am Fable-Limit abgebrochen, dann auf dein Wort mit Opus 5.5, Stufe hoch, nachgeholt (Abschnitt „Zweiter Durchgang“). Nicht nachgeholt: ein Durchgang mit Fable selbst; wenn du ihn willst, nach dem 26.12.
+- **Unabhängiger Prüfer des Diffs:** gelaufen (Opus 5.5); er fand vier Lücken in meinen Korrekturen, alle behoben.
+- **Testlücken aus Teil 7:** geschlossen mit `tests/nachrechnen.js` (Opus 5.5).
 - **Alles, was nur am iPhone sichtbar ist:** WebKit statt Chromium (Schrift, Umbrüche, Glas), Tastatur, Haptik, Health mit echten Daten, Widgets, Hochladen im Hintergrund, echter Server.
 - **Swift unter `ios/`:** nur gelesen, nichts gebaut (nur dein Mac baut).
 - **Verzug von der Uhr bis in Track. und Rohwerte des Tages:** noch keine Daten am Server (Teil 10).
