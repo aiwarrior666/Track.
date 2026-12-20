@@ -10906,7 +10906,7 @@ function stTraining(tag) {
   if (K.live && Date.now() - liveAb(K.live) <= 432e5) l.push([liveAb(K.live), Date.now()]);
   return l;
 }
-/* → [{ t Beginn ms, v 0–100, n im Schlaf }] je Viertelstunde.
+/* → [{ t Zeit der Messung ms, v 0–100, n im Schlaf, g Anteil an der Zeit ms }] je Pulsmessung in Ruhe (bis v316 je Viertelstunde).
    v310 (Scheibe 7, sein Bild vom 19.12.: 81 „hoch“ mitten im Krafttraining): Stress heißt Erregung in Ruhe; Belastung und die Erholung danach sind etwas anderes und zählen nicht
    (so trennt es auch die Stress-Analyse von Firstbeat: Bewegung und Erholung nach Training sind eigene Zustände). Wach fällt eine Viertelstunde heraus, wenn
    - sie bewegt war: mehr als 100 Schritte, mindestens jede fünfte Pulsmessung über 45 % der Pulsreserve, oder ein Training aus Track. lief darin (auch Kraft: Dort bleibt der Puls
@@ -10930,28 +10930,37 @@ function stBasis(tag) {
 function stViertel() {
   const d = ST.dat; if (!d || d.tag !== todayKey()) return [];
   const x = T.kp[d.tag] || {}, bs = stBasis(d.tag), ruhe = bs.ruhe, mx = blMax(d.tag), o = {}, V = 9e5;
-  const in15 = (l, k) => (l || []).filter(q => q[0] >= k && q[0] < k + 9e5).map(q => q[1]);
   const schlaf = t => x.na && t >= x.na && t < x.nb;
-  d.hr.forEach(q => { const r = (q[1] - ruhe) / (mx - ruhe), n = schlaf(q[0]), k = Math.floor(q[0] / V) * V, z = o[k] = o[k] || { v: [], n, alle: 0, hoch: 0 };
+  d.hr.forEach(q => { const r = (q[1] - ruhe) / (mx - ruhe), n = schlaf(q[0]), k = Math.floor(q[0] / V) * V, z = o[k] = o[k] || { v: [], p: [], n, alle: 0, hoch: 0 };
     z.alle++; if (!n && r > 0.45) { z.hoch++; return; }
-    z.v.push(clamp((r - 0.03) / 0.45, 0, 1) * 100); });
+    const v = clamp((r - 0.03) / 0.45, 0, 1) * 100; z.v.push(v); z.p.push([q[0], v]); });
   const tr = stTraining(d.tag), schritte = k => d.st.filter(q => q[0] >= k && q[0] < k + V).reduce((a, q) => a + q[1], 0);
   /* belastet: erhöhter Puls oder Training in der Viertelstunde (auch ohne eigene Messung, damit die Erholung danach stimmt) */
   const belastet = k => tr.some(w => w[0] < k + V && w[1] > k) || !!(o[k] && !o[k].n && o[k].hoch / o[k].alle >= 0.2);
   const lang = k => belastet(k) && (belastet(k - V) || belastet(k + V));
   const raus = k => belastet(k) || schritte(k) > 100 || belastet(k - V) || belastet(k - 2 * V) || lang(k - 3 * V) || lang(k - 4 * V);
-  return Object.keys(o).map(Number).sort((a, b) => a - b).filter(k => o[k].v.length && (o[k].n || !raus(k))).map(k => {
-    let v = schnitt(o[k].v); const hz = bs.nz != null ? in15(d.hz, k) : [], h = hz.length ? hz : in15(d.hv, k), hv0 = hz.length ? bs.nz : bs.nv || null;
-    if (hv0 && h.length && !o[k].n) { const m = schnitt(h); v += m < 0.75 * hv0 ? 10 : m > 1.1 * hv0 ? -10 : 0; }
-    return { t: k, v: Math.round(clamp(v, 0, 100)), n: o[k].n };
+  /* v317 (sein Wort 20.12.: „JEDER Puls- und HRV-Wert, der genommen wird, so live und direkt wie es nur geht“): ein Punkt je Pulsmessung statt eines Mittels je Viertelstunde.
+     Ob eine Messung zählt, entscheidet weiter ihre Viertelstunde (Bewegung, Training, Erholung danach; nur mit Vergangenem und der laufenden Viertelstunde, also schon live).
+     HRV: die jüngste Messung der 15 Minuten bis zu diesem Punkt, RMSSD vor SDNN wie bisher; sie wirkt ab dem Augenblick, in dem sie gemessen wurde, nicht rückwirkend.
+     g: Anteil an der Zeit (die Viertelstunde, gleich verteilt auf ihre Punkte): So bleiben Ø und Minuten je Stufe wie bis v316, auch wenn die Uhr mal dichter misst. */
+  const hrvVor = (l, t) => { let w = null; for (const q of l || []) { if (q[0] > t) break; if (q[0] > t - V) w = q[1]; } return w; };
+  const hzS = bs.nz != null ? (d.hz || []).slice().sort((a, b) => a[0] - b[0]) : [], hvS = (d.hv || []).slice().sort((a, b) => a[0] - b[0]), aus = [];
+  Object.keys(o).map(Number).sort((a, b) => a - b).filter(k => o[k].v.length && (o[k].n || !raus(k))).forEach(k => {
+    const g = 9e5 / o[k].v.length;
+    o[k].p.forEach(q => {
+      let v = q[1]; if (!o[k].n) { const z = hrvVor(hzS, q[0]), h = z != null ? z : hrvVor(hvS, q[0]), h0 = z != null ? bs.nz : bs.nv || null; if (h0 && h != null) v += h < 0.75 * h0 ? 10 : h > 1.1 * h0 ? -10 : 0; }
+      aus.push({ t: q[0], v: Math.round(clamp(v, 0, 100)), n: o[k].n, g });
+    });
   });
+  return aus;
 }
-/* Tag in Zahlen: jetzt (letzte Viertelstunde), höchster, niedrigster, Ø, Ø wach, Ø im Schlaf, Minuten je Stufe */
+/* Tag in Zahlen: jetzt (jüngste Messung in Ruhe), höchster, niedrigster, Ø, Ø wach, Ø im Schlaf, Minuten je Stufe. Ø und Minuten nach Zeit gewichtet (g): eine Viertelstunde zählt
+   15 Minuten, gleich wie viele Messungen darin liegen (wie bis v316); höchster und niedrigster sind seit v317 einzelne Messungen statt Mittel einer Viertelstunde. */
 function stTag(q) {
   if (!q.length) return null;
-  const w = q.filter(x => !x.n), s = q.filter(x => x.n), m = [0, 0, 0], r = l => l.length ? Math.round(schnitt(l.map(x => x.v))) : null;
-  q.forEach(x => { m[stStufe(x.v)] += 15; });
-  return { jetzt: q[q.length - 1], hi: Math.max(...q.map(x => x.v)), lo: Math.min(...q.map(x => x.v)), av: r(q), wach: r(w), schlaf: r(s), m };
+  const w = q.filter(x => !x.n), s = q.filter(x => x.n), m = [0, 0, 0], r = l => { const g = l.reduce((a, x) => a + x.g, 0); return g ? Math.round(l.reduce((a, x) => a + x.v * x.g, 0) / g) : null; };
+  q.forEach(x => { m[stStufe(x.v)] += x.g / 6e4; });
+  return { jetzt: q[q.length - 1], hi: Math.max(...q.map(x => x.v)), lo: Math.min(...q.map(x => x.v)), av: r(q), wach: r(w), schlaf: r(s), m: m.map(Math.round) };
 }
 /* Den Tag speichern (für die Trends), nur wenn sich etwas geändert hat; leise wie der Ruhepuls der Nacht */
 function stMerken() {
@@ -10990,15 +10999,15 @@ function blKachel(w, tag) {
 function stKarteHTML() {
   const q = stViertel(), s = stTag(q);
   if (!s) return HUELLE && nNaechte().length ? secHTML('Stress') + '<div class="card st-card"><p class="note">' + (ST.zeit ? 'Heute noch keine Messung.' : 'Stress wird geladen …') + '</p></div>' : '';   // ohne Uhr-Daten (leerer Start) nichts
-  /* „live“ nur, wenn der gezeigte Wert zur jüngsten Messung gehört (ihre oder die Viertelstunde davor); sonst die Zeit, zu der zuletzt in Ruhe gemessen wurde:
+  /* „live“ nur, wenn der gezeigte Wert zur jüngsten Messung gehört (seit v317 ein Punkt je Messung: höchstens 15 min vor ihr); sonst die Zeit der letzten Messung in Ruhe:
      Nach Bewegung oder Training steht der letzte Ruhewert da, nicht der Augenblick (Gegenprüfer 19.12.: „9 · live · 11:40“ für einen Wert von 9:45) */
   const lh = ST.dat.hr[ST.dat.hr.length - 1][0];
   /* Seine Wahl 1C (20.12.): Läuft ein Training (bis 12 Std wie stTraining), bleibt die Zahl der letzte Ruhewert; die Zeile sagt „Training seit HH:MM“, die Linie trägt ein Band vom Beginn bis jetzt */
   const tr = K.live && Date.now() - liveAb(K.live) <= 432e5 ? liveAb(K.live) : null;
   const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
-  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / 864e5 * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(q.map(x => [X(x.t + 45e4), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
+  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / 864e5 * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(q.map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
   return secHTML('Stress') + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="Stress ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
-    '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 18e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(lh ? Math.min(lh, j.t + 9e5) : j.t)) + '</span></span>' +
+    '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 9e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(j.t)) + '</span></span>' +
     '<svg class="st-mini" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(2, X(Date.now()) - x0).toFixed(1) + '" height="' + H + '" rx="2"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg>' +
     '<span class="st-zr">' + zahl(s.hi, 'Höchster') + zahl(s.lo, 'Niedrigster') + zahl(s.av, 'Ø') + '</span></button>';
 }
@@ -11028,7 +11037,7 @@ function stBlattHTML() {
     '<linearGradient id="st-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD60A" stop-opacity=".22"/><stop offset="1" stop-color="var(--pf-sport2)" stop-opacity="0"/></linearGradient></defs>';
   if (x.na && x.nb > m0) g += '<rect class="st-nacht" x="' + X(Math.max(m0, x.na)).toFixed(1) + '" y="0" width="' + (X(x.nb) - X(Math.max(m0, x.na))).toFixed(1) + '" height="' + H + '" rx="6"/><text class="st-nt" x="' + ((X(Math.max(m0, x.na)) + X(x.nb)) / 2).toFixed(1) + '" y="12" text-anchor="middle">Schlaf</text>';
   g += [33, 67].map(v => '<line class="g-grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>').join('');
-  const pts = q.map(v => [X(v.t + 45e4), Y(v.v)]), line = kurve(pts);
+  const pts = q.map(v => [X(v.t), Y(v.v)]), line = kurve(pts);
   g += gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, ST_F[stStufe(s.jetzt.v)]);
   g += [0, 6, 12, 18].map(hh => '<text x="' + X(m0 + hh * 36e5).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="' + (hh ? 'middle' : 'start') + '">' + pad(hh) + ':00</text>').join('');
   h += secHTML('Heute') + '<div class="card chart st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(q.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (v.n ? ' · Schlaf' : '')]), 'st-svg') + '>' + g + '</svg></div>';
