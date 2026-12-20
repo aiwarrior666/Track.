@@ -142,5 +142,14 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+  /* Audit 20./21.12. (T4-3): Die Anordnung der Seite Gesundheit → Belastung überlebt das Laden (normE kannte „belastung“ nicht: Ausgeblendetes und Reihenfolge waren nach dem
+     nächsten Zeichnen wieder weg). Geprüft am gespeicherten Stand nach dem Laden. Gegenfall: ein unbekannter Name fällt weiter weg. */
+  {
+    const d = beispiel(); d.E = Object.assign({}, d.E, { lay: { belastung: { o: ['section-hero', 'sec-div-gw-raster', 'sec-div-card-st-card'], h: ['sec-div-card-st-card'] }, unsinn: { o: ['x'], h: [] } } });
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: d });
+    const lay = (await gespeichert(page)).E.lay || {};
+    p.ok('Seite anpassen: Anordnung der Seite Belastung bleibt beim Laden gespeichert', JSON.stringify(lay.belastung) === JSON.stringify({ o: ['section-hero', 'sec-div-gw-raster', 'sec-div-card-st-card'], h: ['sec-div-card-st-card'] }) && !('unsinn' in lay) && !fehler.length, JSON.stringify(lay));
+    await browser.close();
+  }
   p.ende();
 });

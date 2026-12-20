@@ -1,5 +1,5 @@
 // Eingaben in den Blättern: Gewicht mit geändertem Datum, Zielgewicht unverändert speichern.
-const { oeffnen, text, bereich, gespeichert, pruefer, lauf, tag } = require('./lib');
+const { oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, einstSeite } = require('./lib');
 
 lauf(async () => {
   const P = pruefer('Eingaben in den Blättern');
@@ -130,6 +130,33 @@ lauf(async () => {
       P.ok('Nachtragen: nach dem Neuladen derselbe Stand', JSON.stringify(await log()) === JSON.stringify(l));
     }
     await n.browser.close(); fehler.push(...n.fehler);
+  }
+  /* Audit 20./21.12. (T4-1, T4-5): „Zahl wählen“ meldet einen Wert außerhalb der Grenze, statt ihn still zu verwerfen.
+     Laufendes Training: „1025“ statt „102,5“ → das Blatt bleibt offen, im Titel steht „Höchstens 1.000 kg“, kein Satz verliert sein Gewicht (bis v320 wurden dieser und alle
+     folgenden offenen Sätze geleert und abgehakt mit 0 kg gespeichert). Danach „102,5“ → übernommen. Gegenfall: Weitertippen stellt den Titel wieder her.
+     Einstellungen → Cardio → Ziel je Monat: „2500“ → „Höchstens 2.000 km“, nichts gespeichert; „150“ → gespeichert. */
+  {
+    const K = { ex: { a: { n: 'Kniebeuge', st: 2.5 } }, log: { [tag(7)]: { a: [[99, 9], [99, 9], [99, 7]] } }, plans: { p1: { n: 'Beine', items: [{ id: 'a', sets: 3 }], o: 1 } }, meta: { [tag(7)]: { dur: 3000, plan: 'p1' } }, live: null };
+    const n = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K } }), pg = n.page;
+    await bereich(pg, 'training'); await pg.click('#v-training [data-k="start"][data-id="p1"]'); await pg.waitForTimeout(300);
+    const saetze = async () => (await gespeichert(pg)).K.live.items[0].sets.map(q => q.w).join(' '), vor = await saetze();
+    await pg.click('#l-w'); await pg.waitForTimeout(80); await pg.keyboard.type('1025'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
+    const z1 = await pg.evaluate(() => [document.querySelector('#zsheet, dialog[open]:last-of-type') && document.querySelector('#z-out').textContent, document.querySelector('#zs-title').textContent, !!document.querySelector('#z-ok').closest('dialog').open]);
+    P.ok('Gewicht 1025 im Training: Blatt bleibt offen, Eingabe sichtbar, Titel nennt die Grenze, Sätze unverändert', z1[0] === '1025' && z1[1] === 'Höchstens 1.000 kg' && z1[2] === true && (await saetze()) === vor && vor !== '', JSON.stringify(z1) + ' | ' + vor + ' → ' + await saetze());
+    await pg.keyboard.press('Backspace'); await pg.waitForTimeout(60);
+    P.ok('… Weitertippen stellt den Titel wieder her', /^Gewicht · Satz 1$/.test(await text(pg, '#zs-title')), await text(pg, '#zs-title'));
+    for (let i = 0; i < 3; i++) await pg.keyboard.press('Backspace'); await pg.keyboard.type('102,5'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
+    P.ok('… danach 102,5: übernommen, Blatt zu', /^102,5/.test(await saetze()) && !(await pg.evaluate(() => document.querySelector('#z-ok').closest('dialog').open)), await saetze());
+    await pg.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    await n.browser.close(); fehler.push(...n.fehler);
+    const m = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, T: { runs: { r1: { d: tag(2), m: 5000, s: 1500, hr: 150, a: 'z2' } } } } }), mp = m.page;
+    await einstSeite(mp, 'cardio'); await mp.waitForTimeout(100);
+    await mp.click('#es-body [data-h="cZiel"]'); await mp.waitForTimeout(100); await mp.keyboard.type('2500'); await mp.keyboard.press('Enter'); await mp.waitForTimeout(150);
+    const z2 = [await text(mp, '#zs-title'), await mp.evaluate(() => document.querySelector('#z-ok').closest('dialog').open), (await gespeichert(mp)).E.cZiel];
+    P.ok('Ziel je Monat 2500: Blatt bleibt offen, Titel „Höchstens 2.000 km“, nichts gespeichert', z2[0] === 'Höchstens 2.000 km' && z2[1] === true && z2[2] == null, JSON.stringify(z2));
+    for (let i = 0; i < 4; i++) await mp.keyboard.press('Backspace'); await mp.keyboard.type('150'); await mp.keyboard.press('Enter'); await mp.waitForTimeout(150);
+    P.ok('… danach 150: gespeichert', (await gespeichert(mp)).E.cZiel === 150, String((await gespeichert(mp)).E.cZiel));
+    await m.browser.close(); fehler.push(...m.fehler);
   }
   await P.ende(browser, fehler);
 });

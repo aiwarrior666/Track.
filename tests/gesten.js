@@ -196,5 +196,22 @@ lauf(async () => {
   P.ok('„Bewegung reduzieren“: am Inhalt des Blatts läuft nichts', still === '', still);
   await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  /* Audit 20./21.12. (T4-2): Wischen zwischen den Zeiträumen wirkt auch auf der freien Fläche unter kurzem Inhalt (Gym, Jahr ohne Einheiten: Dort liegt nicht die Ansicht unter dem
+     Finger, sondern der Rahmen der Seite; bis v320 geschah nichts). Gegenfall: Ist ein Blatt offen, wechselt das Wischen auf dieser Fläche nichts. */
+  {
+    const n = await oeffnen({ daten: beispiel(), finger: true, bewegung: true }), pg = n.page;
+    await bereich(pg, 'training'); if (await pg.$('#v-training [data-t="sub"][data-v="kraft"]')) await pg.click('#v-training [data-t="sub"][data-v="kraft"]'); await pg.waitForTimeout(300);
+    await pg.click('#v-training [data-t="mode"][data-v="year"]'); await pg.waitForTimeout(400); await pg.click('.view:not([hidden]) .mnav [data-m="prev"]'); await pg.waitForTimeout(450);
+    await pg.evaluate(() => { document.querySelector('#scroll').scrollTop = 0; });
+    const nav = () => pg.evaluate(() => (document.querySelector('.view:not([hidden]) .mnav') || {}).innerText.replace(/\s+/g, ' ').trim());
+    const m = await pg.evaluate(() => { const v = document.querySelector('.view:not([hidden])'), l = document.querySelector('.tabs-in'); return [Math.round(v.getBoundingClientRect().bottom), Math.round(l.getBoundingClientRect().top)]; });
+    const y = Math.round((m[0] + m[1]) / 2), frei = await pg.evaluate(y => !document.elementFromPoint(300, y).closest('.view'), y), a = await nav();
+    await wischen(n.ctx, pg, 300, y, 110, y + 5); await pg.waitForTimeout(600); const b = await nav();
+    P.ok('Wischen auf der freien Fläche unter kurzem Inhalt wechselt das Jahr', m[1] - m[0] > 80 && frei && a !== b, JSON.stringify([m, frei, a, b]));
+    await pg.click('#gear'); await pg.waitForTimeout(300); await wischen(n.ctx, pg, 300, 60, 110, 65); await pg.waitForTimeout(500);
+    await pg.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await pg.waitForTimeout(200);
+    P.ok('Gegenfall: mit offenem Blatt wechselt das Wischen nichts', (await nav()) === b, await nav());
+    await n.browser.close(); fehler.push(...n.fehler);
+  }
   await P.ende(browser, fehler);
 });
