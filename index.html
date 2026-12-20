@@ -10858,8 +10858,8 @@ const BLW = [
 /* Stressmonitor (Auftrag 19.12.: „möglichst live wie bei Bevel, aber eigenes Design“; danach mit seinen Bildern aus Bevel: „Stressanzeige in eigenem Stil, aber gleiche Funktionsweise“).
    Live ohne neue Installation: Die Nachricht nacht der iPhone-App liefert die Pulsmessungen jeder Spanne bis 16 Std; Track. fragt den Tag ab Mitternacht (Kennung stress, nach 16 Uhr
    ein zweites Stück stress2) beim Öffnen; seit v311 danach nur noch das Neue (Kennung stressN, siehe stHolen). Ab iPhone-App 4.2 kommen Schritte (st) mit.
-   Je Pulsmessung (seit v317; bis v316 je Viertelstunde): x = (Puls − Ruhepuls) ÷ (Pulsmax − Ruhepuls), Ruhepuls und HRV aus der eigenen Basis (stBasis, v312: Median der Nächte aus 60 Tagen; bis v311 der letzten Nacht), Stress = (x − 0,03) ÷ 0,45, begrenzt 0–100 (Puls 95 bei Ruhepuls 49 ≈ 60 „mittel“, wie Bevel
-   bei ihm am 19.12.); die jüngste HRV-Messung der 15 Minuten davor gibt unter 75 % der Basis +10, über 110 % −10. Im Schlaf zählt alles (Schlafstress), wach nur Ruhe:
+   Je Pulsmessung (seit v317; bis v316 je Viertelstunde): x = (Puls − Ruhepuls) ÷ (Pulsmax − Ruhepuls), Ruhepuls und HRV aus der eigenen Basis (stBasis, v312: Median der Nächte aus 60 Tagen; bis v311 der letzten Nacht), Stress = (x − 0,03) ÷ 0,45, begrenzt 0–100 (Beispiel: Puls 95 bei Ruhepuls 50 und Pulsmax 190 = 65 „mittel“; die Skala ist an seinem Bild aus Bevel
+   vom 19.12. abgestimmt); die jüngste HRV-Messung der 15 Minuten davor gibt unter 75 % der Basis +10, über 110 % −10. Im Schlaf zählt alles (Schlafstress), wach nur Ruhe:
    Bewegung, Training und die Erholung danach fallen heraus; darüber entscheidet die Viertelstunde der Messung (Regeln bei stViertel).
    Stufen wie Bevel: gering bis 33, mittel bis 66, hoch. Je Tag gespeichert in T.kp[tag].sz = [Ø, Ø wach, Ø im Schlaf, höchster, niedrigster] und sm = Minuten [gering, mittel, hoch]:
    daraus die Trends; Pulsmessungen selbst bleiben nur im Speicher (Health hat sie). */
