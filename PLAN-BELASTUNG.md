@@ -84,5 +84,6 @@ Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE
 
 **Eigene App auf der Uhr: geprüft, nicht gebaut**
 - Sie brächte bei seiner Uhr keine dichteren Messungen (siehe oben), nur schnellere Übertragung, kostet Akku (ein Training läuft den ganzen Tag) und zeigt dauernd ein laufendes Training. HRV Schlag für Schlag gibt watchOS auch einer eigenen App nicht live.
-- Ob SideStore mit kostenloser Apple-ID überhaupt eine App auf die Uhr bringt, ist nirgends belegt (SideStore und AltStore beschreiben nur iOS). Erst nach dem Bau von 4.3 am iPhone ansehen, wie schnell die Werte ankommen; reicht das nicht, ist die Uhr-App der nächste Schritt und seine Entscheidung.
+- Mit seinem Weg der Installation geht sie nach heutigem Stand nicht: Ein Fehlerbericht bei GitHub (pookjw/HermesEnabler, Issue 54) beschreibt, dass SideStore eine App für die Uhr nicht installiert (Fehler 0xe8008015: die Kennung der Uhr fehlt im Profil, das SideStore erzeugt); SideStore und AltStore beschreiben selbst nur iOS. Eine einzelne Quelle, aber die einzige zum Thema. Eine Uhr-App bräuchte also einen anderen Weg der Installation (bezahltes Entwicklerkonto).
+- v313: Takt 5 s statt 20 s. Die Uhr misst den Puls alle 5 s; öfter zu fragen brächte nichts. Damit steht ein Wert, der am iPhone angekommen ist, auch ohne iPhone-App 4.3 binnen 5 s in Track.; 4.3 spart nur das Fragen.
 - Sofort ohne Bau möglich: eine Atemübung in „Achtsamkeit“ erzwingt eine HRV-Messung; ein auf der Uhr gestartetes Training überträgt den Puls sofort.
