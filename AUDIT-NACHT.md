@@ -23,7 +23,8 @@ Beginn: 20.12., 20:27 Uhr. Ende spätestens 21.12., 7:00 Uhr.
 
 ## Ausgangslage
 
-- `node tests/alle.js` am Stand v320 (Commit f5e68b9): läuft.
+- `node tests/alle.js` am Stand v320 (Commit f5e68b9), 20.12. 20:37 Uhr: „Alle Tests stimmen“, 2583 Prüfungen in 36 Reihen, keine Abweichung.
+- Helfer: je Teil ein frischer Prüfer auf einer eingefrorenen Kopie von v320 (Teil 1 in fünf, Teil 2 in zwei, Teil 11 in fünf Stücken), danach je ein zweiter, der jeden Fund zu widerlegen versucht. Kein Fund kommt in diesen Bericht, bevor ich ihn selbst nachgestellt habe.
 
 ## Funde
 
