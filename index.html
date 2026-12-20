@@ -612,6 +612,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .l-gross,.l-klein{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 4px 12px}
 .l-z span{display:block;font-size:var(--t-neben);color:var(--muted)}
 .l-z b{display:block;font-family:var(--mono);font-size:var(--t-mittel);font-weight:400;white-space:nowrap}
+@media (max-width:360px){.l-gross .l-z b{font-size:var(--t-reiter)}}   /* schmal: „1:05:00“ ragte bei 320 px 18 px aus seiner Spalte (zweiter Durchgang, zweit2-4) */
 .l-klein .l-z b{font-size:var(--t-reiter)}
 .l-z b small{font-family:var(--body);font-size:var(--t-neben);color:var(--muted);margin-left:2px}
 .l-z>small{display:block;font-size:var(--t-neben);font-weight:600;color:var(--muted)} .l-z>small.up{color:var(--good)} .l-z>small.down{color:var(--rot)}
