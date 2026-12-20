@@ -884,7 +884,8 @@ body.bearb .top.klein .mark{visibility:hidden}
 /* Trainingsplan und laufendes Training */
 #l-items,#p-items,#o-items{display:flex;flex-direction:column;gap:12px}
 #l-items:empty,#p-items:empty{display:none}
-#p-items .prow b .pn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;-webkit-hyphens:manual;hyphens:manual} #p-items .pst i{display:none}   /* Einheit im Plan (seine Wahl 3C, 20.12.): langer Name höchstens zwei Zeilen, zwischen − und + nur die Zahl */
+#p-items .prow b .pn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} #p-items .pst i{display:none}   /* Einheit im Plan (seine Wahl 3C, 20.12.): langer Name höchstens zwei Zeilen, zwischen − und + nur die Zahl; Trennung wie .prow b (mit Strich) */
+@media (max-width:359px){#p-items .prow b .pn{display:inline;-webkit-line-clamp:none;overflow:visible}}   /* schmal ungekürzt wie bis v314 (Prüfer 20.12.: in 85 px blieb von „Schrägbankdrücken Kurzhantel“ nur „Schrägbank…“, zwei Übungen sahen gleich aus) */
 .prow{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px}
 .prow b{flex:1;min-width:0;font-size:var(--t-wert);overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
 .pst i{font-style:normal}
@@ -2205,7 +2206,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v315</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v316</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 

@@ -167,12 +167,32 @@ lauf(async () => {
     const pz = await q.evaluate(() => { const row = document.querySelector('#p-items .prow'), n = row.querySelector('b .pn') || row.querySelector('b'), x = n.cloneNode(false);
       x.textContent = 'X'; x.style.display = 'block'; n.parentNode.appendChild(x); const h1 = x.getBoundingClientRect().height; x.remove();
       return { zeilen: Math.round(n.getBoundingClientRect().height / h1), zahl: row.querySelector('.pst span').innerText.trim(), ganz: (row.querySelector('[data-pa="dec"]').getAttribute('aria-label') || '').indexOf('Schrägbankdrücken mit Kurzhanteln im Obergriff') === 0 }; });
-    P.ok('Einheit im Plan: langer Name höchstens zwei Zeilen, nur die Zahl, voller Name bleibt im Knopf für VoiceOver' + B, pz.zeilen <= 2 && /^\d+$/.test(pz.zahl) && pz.ganz, JSON.stringify(pz));
+    /* Prüfer 20.12.: Bei 320 px brach der Name mitten im Wort ohne Trennstrich um („Schrägban / kdrücken…“), zwei Übungen sahen gleich aus. Schmal (unter 360 px) wird nicht gekürzt
+       (dem Namen bleiben dort nur 85 px), mit Silbentrennung; die zwei Zeilen seiner Wahl 3C gelten ab 360 px (Prüfung unten bei 390 px) */
+    P.ok('Einheit im Plan, schmal: Name ganz, nur die Zahl, voller Name auch im Knopf für VoiceOver' + B, pz.zeilen >= 3 && /^\d+$/.test(pz.zahl) && pz.ganz, JSON.stringify(pz));
+    await q.evaluate(() => { const n = document.querySelector('#p-items .prow b .pn'); if (n) n.textContent = 'Schrägbankdrücken Kurzhantel'; });
+    const typ = await q.evaluate(() => { const n = document.querySelector('#p-items .prow b .pn'); return n ? { ganz: n.scrollHeight <= n.clientHeight + 1, trennung: getComputedStyle(n).hyphens } : null; });
+    P.ok('… ein typischer Name („Schrägbankdrücken Kurzhantel“) steht ganz da, mit Silbentrennung' + B, !!typ && typ.ganz && typ.trennung === 'auto', JSON.stringify(typ));
     await q.click('#ps-close'); await q.waitForTimeout(150);
     await q.click(zeile('2026-11-18')); await q.waitForTimeout(250);
     const r = await q.evaluate(() => { const dl = document.querySelector('#rsheet'), b = dl.getBoundingClientRect(); return { quer: dl.scrollWidth - dl.clientWidth, raus: [...dl.querySelectorAll('.rs-ex, .rs-kopf, .lt-r, .fig, .x')].filter(e => { const x = e.getBoundingClientRect(); return x.left < b.left - 0.5 || x.right > b.right + 0.5; }).length,
       kn: ['#rs-edit', '#rs-zu'].map(k => (x => document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2).closest('button').id)(document.querySelector(k).getBoundingClientRect())).join() }; });
     P.ok('Rückblick: nichts ragt hinaus, Stift und Kreuz liegen frei' + B, r.quer <= 0 && r.raus === 0 && r.kn === 'rs-edit,rs-zu', JSON.stringify(r));
+    fehler.push(...s.fehler); await s.browser.close();
+  }
+  /* 11. Seine Wahl 3C bei 390 px (seine Breite): ein sehr langer Name höchstens zwei Zeilen mit „…“, ein typischer ganz; zwischen − und + nur die Zahl */
+  {
+    const d = daten(); d.K.ex.a.n = 'Bankdrücken mit Kurzhanteln (Schrägbank 30°) im Obergriff';
+    const s = await oeffnen({ daten: d, uhr: UHR, breite: 390 }), q = s.page;
+    await gym(q); await plan(q, 'einheiten'); await q.click('#o-items .o-go'); await q.waitForTimeout(250);
+    const mess = () => q.evaluate(() => { const row = document.querySelector('#p-items .prow'), n = row.querySelector('b .pn'), x = n.cloneNode(false);
+      x.textContent = 'X'; x.style.display = 'block'; n.parentNode.appendChild(x); const h1 = x.getBoundingClientRect().height; x.remove();
+      return { zeilen: Math.round(n.getBoundingClientRect().height / h1), gekuerzt: n.scrollHeight > n.clientHeight + 1, zahl: row.querySelector('.pst span').innerText.trim() }; });
+    const lang = await mess();
+    P.ok('390 px: sehr langer Name zwei Zeilen und gekürzt, nur die Zahl', lang.zeilen === 2 && lang.gekuerzt && /^\d+$/.test(lang.zahl), JSON.stringify(lang));
+    await q.evaluate(() => { document.querySelector('#p-items .prow b .pn').textContent = 'Schrägbankdrücken Kurzhantel'; });
+    const typ = await mess();
+    P.ok('390 px, Gegenfall: typischer Name ganz', !typ.gekuerzt && typ.zeilen <= 2, JSON.stringify(typ));
     fehler.push(...s.fehler); await s.browser.close();
   }
   await P.ende(null, fehler);
