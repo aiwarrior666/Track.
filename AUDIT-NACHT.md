@@ -11,7 +11,7 @@ Beginn: 20.12., 20:27 Uhr. Ende spätestens 21.12., 7:00 Uhr.
 | 1 | Rechnungen | geprüft (fünf Stücke), eindeutige Fehler behoben; zweiter Durchgang offen |
 | 2 | Aussehen und Designfehler | geprüft (zwei Stücke), eindeutige Fehler behoben; zweiter Durchgang offen |
 | 3 | Daten | geprüft, vier Fehler behoben; zweiter Durchgang offen |
-| 4 | Bedienung | offen |
+| 4 | Bedienung | geprüft, vier Fehler behoben |
 | 5 | iPhone-Hülle und Server | offen |
 | 6 | Sicherheit und Robustheit | offen |
 | 7 | Tests selbst | offen |
@@ -213,6 +213,19 @@ Selbst nachgestellt: die Messskripte zu Abschnitten, Menü und Kurve vor und nac
 - **T2b-11 · klein · Doku · behoben**: BEREICHE.md beschreibt „Seite anpassen“ noch mit rotem „–“ oben rechts und gestrichelten Blöcken; gebaut ist seit dem 19.12. grau, oben links, ohne Rahmen. `BEREICHE.md` beschrieb „Seite anpassen“ noch mit rotem „–“ oben rechts und gestrichelten Blöcken; nachgezogen (grau, oben links, ohne Rahmen seit v308).
 
 **Nicht geprüft:** echtes iPhone (Schrift San Francisco statt Inter: Umbrüche können dort anders fallen), Karte des Laufs (kommt erst mit der iPhone-App vom Mac), Nachtblau.
+
+## Teil 4: Bedienung
+
+Selbst nachgestellt: die vier Skripte mit Funden vor und nach der Korrektur ausgeführt. Der Helfer tippte in sechs Läufen jedes Bedienteil an (252 Zustände, 1 761 Tipps: kein totes Bedienteil außer T4-4), prüfte alle 26 Blätter (schließen, Fokus sofort im ersten Feld, Felder ab 16 px, Blätter übereinander), Zahlenwahl, Wischen und Wegziehen mit echten Berührungen, Seiten anpassen, doppeltes Tippen, Abbrechen ohne Speichern, Tageswechsel bei offener App, laufendes Training über Neuladen. Kein Absturz, kein Datenverlust. Gegenprobe: alle sechs bestätigt. Neue Prüfungen in `tests/eingabe.js`, `tests/gesten.js`, `tests/anpassen.js`: am Stand v320 sechs rot.
+
+- **T4-1 · wichtig · Fehler · behoben**: Laufendes Training, „Zahl wählen“: ein Gewicht über 1.000 löscht das Gewicht still, auch in den folgenden offenen Sätzen; abgehakt wird der Satz mit 0 kg gespeichert. Ort: `index.html`, „Zahl wählen“ im laufenden Training. Wer „1025“ statt „102,5“ tippte, verlor das Gewicht still, auch in den folgenden offenen Sätzen; abgehakt wurde mit 0 kg gespeichert. Jetzt bleibt das Blatt offen, im Titel steht „Höchstens 1.000 kg“, kein Satz ändert sich.
+- **T4-2 · wichtig · Fehler · behoben**: Wischen zwischen Monaten/Jahren reagiert nicht auf der freien Fläche unter kurzem Inhalt. Ort: `index.html`, Wischgesten. Auf der freien Fläche unter kurzem Inhalt reagierte das Wischen zwischen Monaten und Jahren nicht (im leeren Jahr auf 59 % des Bildschirms). Jetzt überall zwischen Kopf und Leiste.
+- **T4-3 · wichtig · Fehler · behoben**: Seite anpassen auf Gesundheit → Belastung speichert nichts: Ausgeblendetes und neue Reihenfolge sind nach dem nächsten Zeichnen wieder weg. Ort: `index.html` `normE`. „Seite anpassen“ auf Gesundheit → Belastung speicherte nichts: Ausgeblendetes und neue Reihenfolge waren nach dem nächsten Zeichnen wieder weg. Die Seite fehlte in der Liste; ergänzt.
+- **T4-4 · wichtig · Doku · Doku behoben, toter Zweig offen**: BEREICHE.md nennt eine Wochenleiste auf Heute und Gewicht, die es nicht mehr gibt; der Kalender „Gewicht“ ist dadurch unerreichbar (toter Zweig im Lauscher). `BEREICHE.md` nannte eine Wochenleiste auf Heute und Gewicht, die es seit v270 nicht mehr gibt; nachgezogen. Der Kalender „Gewicht“ ist dadurch unerreichbar (toter Zweig in `openCal`): beim nächsten Aufräumen entfernen.
+- **T4-5 · klein · Fehler · behoben**: „Zahl wählen“ verwirft Werte außerhalb der Grenze ohne Meldung (Maximalpuls, Ziel je Monat, Dauer, Wdh 0). Ort: `index.html`, „Zahl wählen“. Werte außerhalb der Grenze (Ziel je Monat über 2.000 km, Maximalpuls unter 120 oder über 230) schlossen das Blatt ohne Hinweis. Jetzt steht die Grenze im Titel, die Eingabe bleibt sichtbar. Aussehen der Meldung: rote Schrift im Titel des Blatts; am iPhone ansehen.
+- **T4-6 · klein · deine Entscheidung · offen**: Heute → Kachel „Training“ (Zahlen dieser Woche) landet im zuletzt angesehenen Monat oder Jahr statt im laufenden. Ort: `index.html:8963`. So sieht man es: Training → Cardio → zweimal „Monat zurück“ (Oktober) → Heute → Kachel „Training 4 Einheiten …“ antippen: Es öffnet sich Cardio im Oktober; war „Jahr“ gewählt und zurückgeblättert, das Vorjahr. Die Kacheln Erholung und Schlaf springen dagegen immer zur letzten Nacht (nTag = todayKey()). Erwartet: Der Sprung von einer Kachel mit den Zahlen dieser Woche landet im laufenden Monat (REVIEW.md „Sprung in eine andere Ansicht: … richtiger Zeitraum“). Tatsächlich: laufend „Dezember 2026“, nach dem Zurückblättern und dem Tipp auf die Kachel „Oktober 2026“ (bzw. „2025“). Gilt nur innerhalb einer Sitzung: Nach einem Neustart steht wieder der laufende Monat. Vorschlag: Im Zweig „go“ für Training tYM auf den laufenden Monat und tMode auf „month“ setzen. Braucht sein Wort, falls der gewählte Rückblick auch hier bleiben soll.
+
+**Nicht geprüft:** alles, was nur ein echtes iPhone zeigt: Tastatur von iOS, Haptik, Rollen und Wegziehen in WebKit.
 
 ## Bester Weg
 
