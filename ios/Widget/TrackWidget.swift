@@ -23,40 +23,6 @@ struct Quelle: TimelineProvider {
     }
 }
 
-struct NotizenWidgetAnsicht: View {
-    @Environment(\.widgetFamily) private var groesse
-    let eintrag: Eintrag
-
-    var body: some View {
-        let f = widgetFarben(eintrag.stand)   // ab 3.6 immer dunkel, ab 4.0 Grund nach seiner Wahl (Schwarz oder Graphit)
-        Group {
-            if groesse == .accessoryRectangular || groesse == .accessoryCircular {
-                // Sperrbildschirm (ab 2.0)
-                NotizenSperr(notizen: eintrag.stand?.nz ?? [], zahl: eintrag.stand?.nn ?? eintrag.stand?.nz?.count ?? 0, rund: groesse == .accessoryCircular)
-                    .widgetURL(URL(string: "trackpunkt://neu/notizen"))
-            } else if let stand = eintrag.stand {
-                // Zeilen je Größe: klein und mittel 3, groß 9
-                NotizenAnsicht(notizen: stand.nz ?? [], zeilen: groesse == .systemLarge ? 9 : 3, knoepfe: groesse != .systemSmall, f: f)
-                    // Ab 1.5: Ein Tipp neben Kreis und Knöpfe öffnet den Planer bei den Notizen (auf Heute stehen seit v132 keine mehr)
-                    .widgetURL(URL(string: "trackpunkt://neu/notizen"))
-                    .environment(\.colorScheme, .dark)
-            } else {
-                Leer(f: f)
-            }
-        }
-        .containerBackground(for: .widget) { WidgetGrund(f: f) }
-    }
-}
-
-struct NotizenWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "notizen", provider: Quelle()) { NotizenWidgetAnsicht(eintrag: $0) }
-            .configurationDisplayName("Notizen")
-            .description("Deine neuesten Notizen. Der Kreis hakt ab, ohne die App zu öffnen.")
-            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular])
-    }
-}
-
 struct UeberblickWidgetAnsicht: View {
     @Environment(\.widgetFamily) private var groesse
     let eintrag: Eintrag
@@ -80,98 +46,6 @@ struct UeberblickWidget: Widget {
             .configurationDisplayName("Überblick")
             .description("Gym, Gewicht, Laufen und mehr auf einen Blick.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
-    }
-}
-
-struct TagEintrag: TimelineEntry {
-    let date: Date
-    let stand: Stand?
-    let termine: [WidgetTermin]?
-}
-
-/// Großes Widget „Notizen & Kalender“ (ab 1.4). Die Termine liest es selbst aus dem Kalender (Tagesblick), sonst aus der Ablage der App.
-/// Neu gezeichnet wird, sobald ein Termin von heute beginnt oder endet (dann rückt die Liste weiter), spätestens nach einer Stunde (Änderungen im Kalender
-/// von außen) und um Mitternacht; dazu, sobald die App einen neuen Stand oder neue Termine ablegt und wenn im Widget eine Notiz abgehakt wird.
-struct TagQuelle: TimelineProvider {
-    func placeholder(in context: Context) -> TagEintrag { TagEintrag(date: Date(), stand: .beispiel, termine: Tagesblick.beispiel(Date())) }
-
-    func getSnapshot(in context: Context, completion: @escaping (TagEintrag) -> Void) {
-        completion(context.isPreview ? placeholder(in: context) : TagEintrag(date: Date(), stand: Ablage.lesen(), termine: Tagesblick.lesen()))
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<TagEintrag>) -> Void) {
-        let jetzt = Date(), stand = Ablage.lesen(), termine = Tagesblick.lesen(jetzt)
-        let morgen = Calendar.current.startOfDay(for: jetzt.addingTimeInterval(86400))
-        let neu = min(morgen, jetzt.addingTimeInterval(3600))
-        var zeiten = Set<Double>()
-        for t in termine ?? [] where !t.g {
-            for z in [t.s, t.e] where z > jetzt.timeIntervalSince1970 && z < neu.timeIntervalSince1970 { zeiten.insert(z) }
-        }
-        let spaeter = zeiten.sorted().map { TagEintrag(date: Date(timeIntervalSince1970: $0), stand: stand, termine: termine) }
-        completion(Timeline(entries: [TagEintrag(date: jetzt, stand: stand, termine: termine)] + spaeter, policy: .after(neu)))
-    }
-}
-
-struct TagWidgetAnsicht: View {
-    let eintrag: TagEintrag
-
-    var body: some View {
-        let f = widgetFarben(eintrag.stand)   // ab 3.6 immer dunkel, ab 4.0 Grund nach seiner Wahl (Schwarz oder Graphit)
-        TagAnsicht(notizen: eintrag.stand?.nz ?? [], termine: eintrag.termine, jetzt: eintrag.date, f: f, pflichten: eintrag.stand.flatMap { Ablage.heutig($0, eintrag.date) })
-            .environment(\.colorScheme, .dark)
-            .containerBackground(for: .widget) { WidgetGrund(f: f) }
-    }
-}
-
-struct TagWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "tag", provider: TagQuelle()) { TagWidgetAnsicht(eintrag: $0) }
-            .configurationDisplayName("Notizen & Kalender")
-            .description("Oben deine neuesten Notizen, darunter deine Termine von heute bis übermorgen.")
-            .supportedFamilies([.systemLarge])
-    }
-}
-
-/// Widget „Pflichten“ (ab 3.1, v236): Stand der Pflichten des Tages, abhaken ohne die App. Dieselbe Quelle wie „Notizen“ (neu um Mitternacht und nach jedem Stand).
-struct PflichtenWidgetAnsicht: View {
-    let eintrag: Eintrag
-
-    var body: some View {
-        let f = widgetFarben(eintrag.stand)   // ab 3.6 immer dunkel, ab 4.0 Grund nach seiner Wahl (Schwarz oder Graphit)
-        PflichtenAnsicht(stand: eintrag.stand, jetzt: eintrag.date, f: f)
-            .widgetURL(URL(string: "trackpunkt://neu/heute"))
-            .environment(\.colorScheme, .dark)
-            .containerBackground(for: .widget) { WidgetGrund(f: f) }
-    }
-}
-
-struct PflichtenWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "pflichten", provider: Quelle()) { PflichtenWidgetAnsicht(eintrag: $0) }
-            .configurationDisplayName("Pflichten")
-            .description("Wie weit deine Pflichten von heute erledigt sind. Der Kreis hakt ab, ohne die App zu öffnen.")
-            .supportedFamilies([.systemSmall, .systemMedium])
-    }
-}
-
-/// Nächster Termin auf dem Sperrbildschirm (ab 2.0): rechteckig mit Titel und Uhrzeit, als Zeile über der Uhr kurz. Dieselbe Quelle wie das große Widget.
-struct TerminSperrAnsicht: View {
-    @Environment(\.widgetFamily) private var groesse
-    let eintrag: TagEintrag
-
-    var body: some View {
-        TerminSperr(termine: eintrag.termine, jetzt: eintrag.date, zeile: groesse == .accessoryInline)
-            .widgetURL(URL(string: "trackpunkt://neu/kalender"))
-            .containerBackground(for: .widget) { Color.clear }
-    }
-}
-
-struct TerminSperrWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "termine", provider: TagQuelle()) { TerminSperrAnsicht(eintrag: $0) }
-            .configurationDisplayName("Nächster Termin")
-            .description("Dein nächster Termin aus dem Kalender.")
-            .supportedFamilies([.accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -213,39 +87,12 @@ struct TrainingAktivitaet: Widget {
     }
 }
 
-/// Knöpfe im Kontrollzentrum, auf dem Sperrbildschirm und (wo es ihn gibt) für die Aktionstaste (ab 2.0, iOS 18):
-/// Notiz, Ausgabe und Termin öffnen die Schnelleingabe wie die Knöpfe im Widget.
-func schnellKnopf(_ art: String, _ titel: String, _ bild: String) -> some ControlWidgetConfiguration {
-    StaticControlConfiguration(kind: "de.trackapp.track.schnell." + art) {
-        ControlWidgetButton(action: SchnellOeffnen(art)) { Label(titel, systemImage: bild) }
-    }
-    .displayName(LocalizedStringResource(stringLiteral: titel))
-    .description(LocalizedStringResource(stringLiteral: titel + " in Track. eintragen"))
-}
-
-struct NotizKnopf: ControlWidget {
-    var body: some ControlWidgetConfiguration { schnellKnopf("notiz", "Notiz", "square.and.pencil") }
-}
-
-struct AusgabeKnopf: ControlWidget {
-    var body: some ControlWidgetConfiguration { schnellKnopf("ausgabe", "Ausgabe", "eurosign.circle") }
-}
-
-struct TerminKnopf: ControlWidget {
-    var body: some ControlWidgetConfiguration { schnellKnopf("termin", "Termin", "calendar.badge.plus") }
-}
-
+/// Ab 4.4 (sein Wort 20.12.2026: „Planer-Widgets aus der Track.-App nehmen“): Notizen, Notizen & Kalender, Pflichten, Nächster Termin und die Knöpfe Notiz, Ausgabe, Termin
+/// im Kontrollzentrum gehören zur App Planer. und sind hier entfernt. Es bleiben Überblick (Gym, Gewicht, Laufen) und das laufende Training.
 @main
 struct TrackWidgets: WidgetBundle {
     var body: some Widget {
-        NotizenWidget()
         UeberblickWidget()
-        TagWidget()
-        PflichtenWidget()
-        TerminSperrWidget()
         TrainingAktivitaet()
-        NotizKnopf()
-        AusgabeKnopf()
-        TerminKnopf()
     }
 }
