@@ -111,6 +111,45 @@ lauf(async () => {
     gleich('Bedarf aus Werktagen und freien Tagen: 7:13, Bilanz −1:35, Bedarf heute 7:37; im Blatt 12 Luft unter der großen Zahl', await zeig('2026-11-01'), ['−1:35Std', '7:37Std', '7:13 aus deinen Nächten, 7–9 Std', 0, 12]);
     /* Gegenfall: nur die 8 Nächte ab 1.12. davor, darunter zwei vor freien Tagen (zu wenige): Median aller = 390 → Untergrenze 420; Bilanz 5 · −30 + 2 · 60 = −30; Bedarf heute 420 + 7,5 → 428 */
     gleich('Gegenfall: weniger als drei Nächte vor freien Tagen → Median aller Nächte wie bisher (7:00), Bilanz −0:30, Bedarf heute 7:08', await zeig('2026-12-01'), ['−0:30Std', '7:08Std', '7:00 aus deinen Nächten, 7–9 Std', 0, 12]);
+
+    /* 4b. Seine Wahl 2A (20.12.): Bedarf selbst festlegen über die Zeile „Dein Bedarf“ im Blatt (E.slb in Minuten, 6–10 Std in Schritten von 15 min; fehlt = aus den Nächten).
+           Dieselben Nächte (Bedarf aus den Nächten 7:13). Festgelegt 8:00: Bilanz 5 · (390 − 480) + 2 · 60 = −330 = −5:30, Bedarf heute 480 + min(60, 330 ÷ 4) = 540 = 9:00.
+           Ganzer Weg: wählen, gespeichert, neu laden, sichern, getrennt einlesen; zurück auf „Aus deinen Nächten“ = wie vorher. Gegenfall: ein unbrauchbarer Wert (7:07) fällt beim Laden weg. */
+    {
+      const fs = require('fs'), os = require('os'), path = require('path'), { einstellungen } = require('./lib');
+      const { browser, page, fehler } = await oeffnen({ url, uhr: MI, daten: daten(woche('2026-11-01')) });
+      const nacht = async pg => { await bereich(pg, 'gewicht'); const b = await pg.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b) { await b.click(); await pg.waitForTimeout(100); } };
+      const blatt = async pg => { await pg.click('#v-gewicht .gwk[data-v="bedarf"]'); await pg.waitForTimeout(300);
+        return pg.$eval('#sl-body .sl-bz', z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent); };
+      const zu = pg => pg.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+      await nacht(page);
+      gleich('vorher: Bedarf aus den Nächten', await blatt(page), '7:13 aus deinen Nächten, 7–9 Std');
+      p.ok('die Zeile „Dein Bedarf“ ist ein Knopf und mindestens 44 hoch', await page.$eval('#sl-body .sl-bz', z => z.tagName === 'BUTTON' && z.getBoundingClientRect().height >= 44).catch(() => false));
+      await page.click('#sl-body [data-slb]').catch(() => {}); await page.waitForTimeout(250);
+      gleich('Tipp öffnet „Zahl wählen“: zuerst „Aus deinen Nächten“ (gewählt), dann 6:00 bis 10:00 in Schritten von 15 min',
+        await page.evaluate(() => { const l = [...document.querySelectorAll('#z-list button')]; return document.querySelector('#zsheet').open ? [l.length, l[0].textContent, l[0].getAttribute('aria-pressed'), l[1].textContent, l[l.length - 1].textContent] : null; }),
+        [18, 'Aus deinen Nächten', 'true', '6:00 Std', '10:00 Std']);
+      await page.click('#z-list [data-zv="480"]').catch(() => {}); await page.waitForTimeout(250);
+      gleich('8:00 gewählt: gespeichert, im Blatt „selbst festgelegt“', [(await gespeichert(page)).E.slb, await page.$eval('#sl-body .sl-bz', z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent).catch(() => null)], [480, '8:00 selbst festgelegt']);
+      await zu(page);
+      gleich('Seite: Bilanz −5:30, Bedarf heute 9:00', [await kachel(page, 'bil'), await kachel(page, 'bedarf')], ['−5:30Std', '9:00Std']);
+      await page.reload(); await page.waitForTimeout(300); await nacht(page);
+      gleich('nach dem Neuladen unverändert', [(await gespeichert(page)).E.slb, await kachel(page, 'bedarf')], [480, '9:00Std']);
+      await einstellungen(page);
+      const laden = page.waitForEvent('download'); await page.click('#esheet .act[data-h="export"]');
+      const datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'track-')), 'sicherung.json'); await (await laden).saveAs(datei);
+      gleich('Sicherung trägt den Bedarf', JSON.parse(fs.readFileSync(datei, 'utf8')).E.slb, 480);
+      const B = await oeffnen({ url, uhr: MI }); await B.page.setInputFiles('#bk-file', datei); await B.page.waitForTimeout(500);
+      gleich('getrennt eingelesen: Bedarf kommt mit', (await gespeichert(B.page)).E.slb, 480); await B.browser.close();
+      await zu(page); await nacht(page); await blatt(page);
+      await page.click('#sl-body [data-slb]').catch(() => {}); await page.click('#z-list [data-zv="0"]').catch(() => {}); await page.waitForTimeout(250); await zu(page);
+      gleich('zurück auf „Aus deinen Nächten“: kein Wert gespeichert, Bedarf heute wieder 7:37', [(await gespeichert(page)).E.slb === undefined || (await gespeichert(page)).E.slb === null, await kachel(page, 'bedarf')], [true, '7:37Std']);
+      gleich('keine Fehler', fehler, []);
+      await browser.close();
+      const d = daten(woche('2026-11-01')); d.E = { slb: 427 };
+      const C = await oeffnen({ url, uhr: MI, daten: d }); await nacht(C.page);
+      gleich('Gegenfall: unbrauchbarer Wert (7:07) fällt beim Laden weg, Bedarf heute aus den Nächten', await kachel(C.page, 'bedarf'), '7:37Std'); await C.browser.close();
+    }
   }
 
   /* 5. Stress ohne Bewegung, Training und die Erholung danach (v310, Scheibe 7). Ruhepuls der Nacht 50, Pulsmax 190 (ohne Geburtstag), eine Messung alle 5 Minuten, jetzt 13:00.

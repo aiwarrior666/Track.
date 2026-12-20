@@ -782,6 +782,8 @@ button.sl-v:active{opacity:var(--gedrueckt)}
 .sl-bz+.sl-bz{border-top:.5px solid var(--line)}
 .sl-bz .l{display:flex;flex-direction:column;gap:1px;min-width:0}
 .sl-bz small{color:var(--muted);font-size:var(--t-neben)}
+button.sl-bz{width:100%;min-height:44px;font:inherit;color:inherit;background:none;border:0;text-align:left;-webkit-tap-highlight-color:transparent} button.sl-bz:active{opacity:var(--gedrueckt)}
+.sl-gw{display:flex;align-items:center;gap:8px} .sl-gw svg{width:14px;height:14px;flex:none;color:var(--muted)}   /* Bedarf festlegen (seine Wahl 2A, 20.12.) */
 .sl-bz b{font-family:var(--mono);font-weight:500;font-size:var(--t-wert);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sl-hero{padding-top:2px}
 #sl-body .sl-hero + .card{margin-top:12px}   /* v287: Graph klebte an der großen Zahl (wie v285 in den Finanzen); seit 20.12. auch im Blatt Schlafbedarf (dort 0 px) */
@@ -1251,6 +1253,7 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .z-list{flex:1 1 auto;min-height:100px;max-height:300px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 16px}
 .z-list::-webkit-scrollbar{display:none}
 .z-list button{flex:none;width:176px;height:44px;border:0;border-radius:var(--r-teil);background:var(--surface);color:var(--ink);font-size:var(--t-reiter);font-weight:700}
+.z-list button.z-wort{font-family:var(--body);font-size:var(--t-wert);font-weight:600}   /* ein Wort statt einer Zahl (Schlafbedarf „Aus deinen Nächten“, 20.12.) */
 .z-list button[aria-pressed="true"]{background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--mid)}
 .z-pad[hidden]{display:none}
 .z-pad{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 10px max(14px,env(safe-area-inset-bottom))}
@@ -3659,6 +3662,7 @@ function normE(o) {
       ['heute', 'nacht', 'schlaf', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'].forEach(q => { const x = o.lay[q]; if (!x || typeof x !== 'object') return; const y = { o: f(x.o), h: f(x.h) }; if (y.o.length || y.h.length) l[q] = y; });
       if (Object.keys(l).length) out.lay = l; }
     if (o.slt === 14 || o.slt === 30) out.slt = o.slt;   // Ø im Blatt Schlaf über 14 oder 30 statt 7 Tage (v258, 30 seit v272); fehlt = 7
+    if (Number.isInteger(o.slb) && o.slb >= 360 && o.slb <= 600 && o.slb % 15 === 0) out.slb = o.slb;   // Schlafbedarf selbst festgelegt in Minuten, 6–10 Std in Schritten von 15 (seine Wahl 2A, 20.12.); fehlt = aus den Nächten
     if (o.slr === 180) out.slr = 180;   // Zeitraum auf „Letzte …“ und in den Ebenen des Schlafs: 6 Monate (v272); fehlt = 30 Tage
     if (Array.isArray(o.wid)) { const l = o.wid.filter((k, i) => WID.some(q => q[0] === k) && o.wid.indexOf(k) === i).slice(0, 4); if (l.length) out.wid = l; }   // Zeilen im Widget (v155)   // Messwert im Graphen „Letzte Läufe“ (v154, fehlt = Effizienz)
   }
@@ -6840,7 +6844,7 @@ function openZ(o) {
   $('#zs-title').textContent = o.titel; $('#z-komma').disabled = !o.komma;
   const box = $('#z-list');
   box.hidden = !o.liste.length;   // ohne Werte in der Nähe (Umsatz) nur die Tasten
-  box.innerHTML = o.liste.map(v => '<button type="button" data-zv="' + v + '" aria-pressed="' + (v === o.wert) + '">' + (o.text ? o.text(v) : kgn(v) + ' ' + o.einheit) + '</button>').join('');
+  box.innerHTML = o.liste.map(v => '<button type="button" data-zv="' + v + '"' + (o.wort && o.wort.indexOf(v) >= 0 ? ' class="z-wort"' : '') + ' aria-pressed="' + (v === o.wert) + '">' + (o.text ? o.text(v) : kgn(v) + ' ' + o.einheit) + '</button>').join('');
   $('#z-pad').hidden = !!o.nurListe;
   paintZ(); openDlg(zdlg);
   const cur = box.querySelector('[aria-pressed="true"]');
@@ -10527,7 +10531,8 @@ function sbBedarfHTML(tag) {
   const h = sbHeute(tag), letzte = tag === nNaechte().slice(-1)[0], b = h.bil;
   let r = '<section class="hero w-hero sl-hero"><p class="date">' + (letzte ? 'Heute Nacht' : 'Nacht danach') + '</p><h1><span class="num">' + slHM(h.soll) + '</span><span class="unit">Std</span></h1>' +
     (letzte && h.bett != null ? '<p class="sub">ins Bett um ' + slUhr(h.bett) + ' · Aufwachen ' + (h.we ? 'am Wochenende' : 'werktags') + ' Ø ' + slUhr(h.auf) + '</p>' : '') + '</section>';
-  r += '<div class="card sl-best"><div class="sl-bz"><span class="l"><span>Dein Bedarf</span><small>' + (slFenster(keyOf(addDays(parseKey(tag), -1)), 60).filter(d => slMin(T.kp[d]) > 0).length >= 7 ? 'aus deinen Nächten, 7–9 Std' : 'Richtwert, bis 7 Nächte da sind') + '</small></span><b>' + slHM(h.bed) + '</b></div>' +
+  /* Seine Wahl 2A (20.12.): Die Zeile „Dein Bedarf“ ist ein Knopf; ein Tipp öffnet „Zahl wählen“ (Aus deinen Nächten oder 6–10 Std) */
+  r += '<div class="card sl-best"><button type="button" class="sl-bz sl-go" data-slb="1" aria-label="Dein Bedarf ' + slHM(h.bed) + ' Stunden, ' + (E.slb ? 'selbst festgelegt' : 'aus deinen Nächten') + ', ändern"><span class="l"><span>Dein Bedarf</span><small>' + (E.slb ? 'selbst festgelegt' : slFenster(keyOf(addDays(parseKey(tag), -1)), 60).filter(d => slMin(T.kp[d]) > 0).length >= 7 ? 'aus deinen Nächten, 7–9 Std' : 'Richtwert, bis 7 Nächte da sind') + '</small></span><span class="sl-gw"><b>' + slHM(h.bed) + '</b>' + CHEV(1) + '</span></button>' +
     '<div class="sl-bz"><span class="l"><span>Ausgleich</span><small>ein Viertel der Schlafschuld</small></span><b>+' + slHM(h.plus) + '</b></div>' +
     (h.eff != null ? '<div class="sl-bz"><span class="l"><span>Effizienz</span><small>Zeit im Bett, die du schläfst</small></span><b>' + Math.round(h.eff) + '<small> %</small></b></div>' : '') + '</div>';
   if (b) {
@@ -10570,6 +10575,8 @@ function slGeh(k) {
 function openSchlaf() { slSeite = ''; nHolen(nTag); paintSchlaf(); openDlg(sldlg); sldlg.scrollTop = 0; }
 $('#sl-zur').addEventListener('click', () => slGeh(''));
 $('#sl-body').addEventListener('click', e => {
+  const sb = e.target.closest('[data-slb]'); if (sb) { haptik('wahl'); const l = [0]; for (let m = 360; m <= 600; m += 15) l.push(m);
+    openZ({ titel: 'Schlafbedarf', wert: E.slb || 0, nurListe: true, liste: l, wort: [0], text: m => m ? slHM(m) + ' Std' : 'Aus deinen Nächten', dann: m => { setE({ slb: m || null }); paintSchlaf(); renderWeight(); } }); return; }
   const t = e.target.closest('[data-slt]'); if (t) { if (+t.dataset.slt !== slT()) { haptik('wahl'); setE({ slt: +t.dataset.slt }); paintSchlaf(); } return; }
   const z = e.target.closest('[data-slr]'); if (z) { if (+z.dataset.slr !== slR()) { haptik('wahl'); setE({ slr: +z.dataset.slr }); paintSchlaf(); } return; }
   const m = e.target.closest('[data-slm]'); if (m) { if (slSeite) return; haptik('wahl'); slGeh('m:' + m.dataset.slm); return; }
@@ -10609,6 +10616,7 @@ const SB_STUFE = ['schwach', 'mäßig', 'gut', 'sehr gut'], sbStufe = p => p >= 
    Grenzen 7–9 Std (Empfehlung für Erwachsene: Watson 2015, Hirshkowitz 2015). Ehrlich: Den wahren Bedarf zeigt nur eine Phase ohne Wecker (Kitamura 2016: im Schnitt
    rund 1 Std über dem Gewohnten); wer dauernd zu kurz schläft, liegt deshalb eher an der Untergrenze, als dass die Zahl stimmt. */
 function sbBedarf(tag) {
+  if (E.slb) return E.slb;   // selbst festgelegt (seine Wahl 2A, 20.12.): gilt für jeden Tag, also auch Score und Bilanz früherer Nächte
   const von = keyOf(addDays(parseKey(tag), -60)), l = nNaechte().filter(d => d < tag && d >= von && slMin(T.kp[d]) > 0), m = q => erMed(q.map(d => slMin(T.kp[d])));
   if (l.length < 7) return SB_STD;
   const frei = l.filter(d => [0, 6].indexOf(parseKey(d).getDay()) >= 0), werk = l.filter(d => frei.indexOf(d) < 0);
@@ -11972,7 +11980,7 @@ function svHeute() {
   /* Schlaf, Belastung, Stress (Auftrag 19.12.): was Track. heute daraus macht, damit Claude den Tag planen kann (Schlafenszeit, Belastung gegen Ziel) */
   const ln = nNaechte().filter(d => d <= tk).pop();
   if (ln && keyOf(addDays(parseKey(ln), 1)) >= tk) { const q = sbScore(ln), b = sbBilanz(ln), h = sbHeute(ln), t = sbTipp(ln);
-    k.schlaf = Object.assign({ nacht: ln }, q ? { score: q.p, stufe: SB_STUFE[sbStufe(q.p)] } : {}, b ? { bilanz_min_7_tage: b.v } : {}, { bedarf_heute_h: svR(h.soll / 60, 2) }, h.bett != null ? { ins_bett: slUhr(h.bett) } : {},
+    k.schlaf = Object.assign({ nacht: ln }, q ? { score: q.p, stufe: SB_STUFE[sbStufe(q.p)] } : {}, b ? { bilanz_min_7_tage: b.v } : {}, { bedarf_heute_h: svR(h.soll / 60, 2) }, E.slb ? { bedarf_selbst_h: svR(E.slb / 60, 2) } : {}, h.bett != null ? { ins_bett: slUhr(h.bett) } : {},
       t ? { baustelle: t.t, rat: t.s } : {}, sbAbfall(ln) != null ? { herzfrequenzabfall_prozent: sbAbfall(ln) } : {}); }
   const bq = blTag(tk); if (bq) k.belastung = Object.assign({ prozent: bq.p }, blZiel(tk) != null ? { ziel_prozent: blZiel(tk) } : {}, blVerh(tk) != null ? { verhaeltnis_7_zu_28: blVerh(tk) } : {});
   const sx = (T.kp[tk] || {}).sz; if (sx) k.stress = { schnitt: sx[0], wach: sx[1], im_schlaf: sx[2], hoechster: sx[3], niedrigster: sx[4], minuten_gering_mittel_hoch: (T.kp[tk] || {}).sm || null };

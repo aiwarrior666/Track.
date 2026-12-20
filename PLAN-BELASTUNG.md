@@ -52,7 +52,7 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 - Verhältnis entkoppelt: dieselbe Aussage mit anderen Zahlen (1,3 gekoppelt = 1,44 entkoppelt), deshalb nicht umgestellt.
 
 **Grenzen, ehrlich**
-- Den wahren Schlafbedarf zeigt nur eine Phase ohne Wecker (Kitamura: im Schnitt rund 1 Std über dem Gewohnten). Wer dauernd zu kurz schläft, liegt an der Untergrenze von 7 Std. Offener Vorschlag: Bedarf in den Einstellungen selbst festlegen.
+- Den wahren Schlafbedarf zeigt nur eine Phase ohne Wecker (Kitamura: im Schnitt rund 1 Std über dem Gewohnten). Wer dauernd zu kurz schläft, liegt an der Untergrenze von 7 Std. Seit 20.12. (seine Wahl 2A) selbst festlegbar: Zeile „Dein Bedarf“ im Blatt Schlafbedarf (`E.slb`).
 - Die Apple Watch misst die HRV am Tag nur einige Male; Whoop misst rund um die Uhr. Bevel nutzt dieselben Daten wie Track.
 - Zeiten früherer Einheiten (vor v310) gibt es nicht; betrifft nur den Stress des jeweiligen Tages, der schon gespeichert ist.
 
