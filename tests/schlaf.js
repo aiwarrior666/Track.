@@ -464,5 +464,22 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+  /* Dichte Messungen (alle 10 s, 8:00–12:00 = 1440) mit einem einzelnen Ausschlag (10:00:00 Puls 95 → 65, sonst 60 → 9): Die Linie zeichnet höchstens zwei Punkte je Spalte
+     (Karte 140, Blatt 360 breit), der Ausschlag bleibt sichtbar; Zahl, Höchster und Niedrigster rechnen mit jeder Messung. Gegenfall: wenige Messungen werden nicht ausgedünnt (oben, drei Punkte). */
+  {
+    const kp = naechte(); kp[TK].nq = 50; const a8 = new Date(2026, 11, 9, 8, 0).getTime();
+    const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: daten(kp) });
+    await page.evaluate(a => { const hr = []; for (let t = a; t < a + 4 * 36e5; t += 1e4) hr.push([t, t === a + 2 * 36e5 ? 95 : 60]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, a8); await page.waitForTimeout(200);
+    await bereich(page, 'heute'); await page.waitForTimeout(100);
+    const zaehl = sel => page.evaluate(q => { const d = document.querySelector(q).getAttribute('d'), n = (d.match(/[MLC]/g) || []).length, ys = (d.match(/-?[\d.]+ -?[\d.]+/g) || []).map(x => +x.split(' ')[1]); return [n, Math.min(...ys)]; }, sel);
+    const k = await zaehl('#v-heute .st-card .st-mini .st-l'), zl = await text(page, '#v-heute .st-card .st-zl b');
+    await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
+    const b = await zaehl('#an-body .st-tag .st-l');
+    /* Y in der Karte: 44 − 2 − 65 ÷ 100 · 40 = 16; im Blatt 120 − 4 − 65 ÷ 100 · 112 = 43,2 */
+    gleich('1440 Messungen: Karte höchstens 281, Blatt höchstens 721 Punkte; der Ausschlag 65 ist in beiden Linien (oberster Punkt)', [k[0] <= 281, k[1] <= 16.1, b[0] <= 721, b[1] <= 43.3], [true, true, true, true]);
+    gleich('… Höchster 65 und Niedrigster 9 aus allen Messungen', zl.split(' | ').slice(0, 2), ['65', '9']);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
   p.ende();
 });

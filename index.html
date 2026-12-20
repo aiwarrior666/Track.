@@ -10954,6 +10954,16 @@ function stViertel() {
   });
   return aus;
 }
+/* Nur fürs Zeichnen (v317): Misst die Uhr dichter als die Linie Platz hat, bleiben je Spalte (Breite b, Spalten von je einem Punkt im Bild) der höchste und der niedrigste Punkt
+   in ihrer Reihenfolge, der jüngste immer: kein Ausschlag geht verloren, und das Blatt zeichnet alle 5 s nicht Tausende Punkte neu. Die Zahlen rechnen mit jeder Messung. */
+function stDuenn(q, b) {
+  if (q.length <= 2 * b || !q.length) return q;
+  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), sp = {}, aus = [];
+  q.forEach(x => { const k = Math.floor((x.t - m0) / 864e5 * b), z = sp[k]; if (!z) { sp[k] = { hi: x, lo: x }; aus.push(k); } else { if (x.v > z.hi.v) z.hi = x; if (x.v < z.lo.v) z.lo = x; } });
+  const l = []; aus.forEach(k => { const z = sp[k]; if (z.hi === z.lo) l.push(z.hi); else l.push(...(z.hi.t < z.lo.t ? [z.hi, z.lo] : [z.lo, z.hi])); });
+  const j = q[q.length - 1]; if (l[l.length - 1] !== j) l.push(j);
+  return l;
+}
 /* Tag in Zahlen: jetzt (jüngste Messung in Ruhe), höchster, niedrigster, Ø, Ø wach, Ø im Schlaf, Minuten je Stufe. Ø und Minuten nach Zeit gewichtet (g): eine Viertelstunde zählt
    15 Minuten, gleich wie viele Messungen darin liegen (wie bis v316); höchster und niedrigster sind seit v317 einzelne Messungen statt Mittel einer Viertelstunde. */
 function stTag(q) {
@@ -11005,7 +11015,7 @@ function stKarteHTML() {
   /* Seine Wahl 1C (20.12.): Läuft ein Training (bis 12 Std wie stTraining), bleibt die Zahl der letzte Ruhewert; die Zeile sagt „Training seit HH:MM“, die Linie trägt ein Band vom Beginn bis jetzt */
   const tr = K.live && Date.now() - liveAb(K.live) <= 432e5 ? liveAb(K.live) : null;
   const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
-  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / 864e5 * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(q.map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
+  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / 864e5 * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(stDuenn(q, W).map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
   return secHTML('Stress') + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="Stress ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
     '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 9e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(j.t)) + '</span></span>' +
     '<svg class="st-mini" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(2, X(Date.now()) - x0).toFixed(1) + '" height="' + H + '" rx="2"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg>' +
@@ -11037,10 +11047,10 @@ function stBlattHTML() {
     '<linearGradient id="st-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD60A" stop-opacity=".22"/><stop offset="1" stop-color="var(--pf-sport2)" stop-opacity="0"/></linearGradient></defs>';
   if (x.na && x.nb > m0) g += '<rect class="st-nacht" x="' + X(Math.max(m0, x.na)).toFixed(1) + '" y="0" width="' + (X(x.nb) - X(Math.max(m0, x.na))).toFixed(1) + '" height="' + H + '" rx="6"/><text class="st-nt" x="' + ((X(Math.max(m0, x.na)) + X(x.nb)) / 2).toFixed(1) + '" y="12" text-anchor="middle">Schlaf</text>';
   g += [33, 67].map(v => '<line class="g-grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>').join('');
-  const pts = q.map(v => [X(v.t), Y(v.v)]), line = kurve(pts);
+  const qz = stDuenn(q, W), pts = qz.map(v => [X(v.t), Y(v.v)]), line = kurve(pts);
   g += gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, ST_F[stStufe(s.jetzt.v)]);
   g += [0, 6, 12, 18].map(hh => '<text x="' + X(m0 + hh * 36e5).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="' + (hh ? 'middle' : 'start') + '">' + pad(hh) + ':00</text>').join('');
-  h += secHTML('Heute') + '<div class="card chart st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(q.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (v.n ? ' · Schlaf' : '')]), 'st-svg') + '>' + g + '</svg></div>';
+  h += secHTML('Heute') + '<div class="card chart st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(qz.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (v.n ? ' · Schlaf' : '')]), 'st-svg') + '>' + g + '</svg></div>';
   const sum = s.m[0] + s.m[1] + s.m[2];
   h += '<div class="card st-zeit">' + [2, 1, 0].map(i => '<div class="st-zz st' + i + '"><span>' + ST_WORT[i].replace(/^./, c => c.toUpperCase()) + '</span><i><em style="width:' + (s.m[i] / sum * 100).toFixed(1) + '%"></em></i><b>' + Math.round(s.m[i] / sum * 100) + '<small>%</small></b><small>' + slHM(s.m[i]) + '</small></div>').join('') + '</div>';
   const tr = [['Stresswert', 0], ['Wach', 1], ['Im Schlaf', 2]].map(([n, i]) => { const l = []; for (let k = 30; k >= 0; k--) { const t = keyOf(addDays(parseKey(tag), -k)), y = (T.kp[t] || {}).sz; if (y && y[i] != null) l.push([t, y[i]]); }
