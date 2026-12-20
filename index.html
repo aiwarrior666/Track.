@@ -1836,6 +1836,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .st-satz{margin:12px 4px 4px;line-height:1.45}
 .st-tag svg{width:100%;height:auto;overflow:visible} .st-tag text{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--mid)}
 .st-nacht{fill:color-mix(in srgb,var(--pf-uni) 12%,transparent)} .st-tag text.st-nt{fill:var(--pf-uni);font-family:var(--body)}
+.st-bd.tr{fill:color-mix(in srgb,var(--pf-sport2) 14%,transparent)} .st-bd.ohne{fill:color-mix(in srgb,var(--mid) 14%,transparent)} .st-tag text.st-bt{font-family:var(--body)} .st-tag text.st-bt.tr{fill:var(--pf-sport2)} .st-tag text.st-bt.ohne{fill:var(--mid)}   /* Flächen wie der Schlaf: Training und Uhr nicht getragen (seine Wahl 20.12.) */
 .st-zeit{display:grid;gap:12px;padding:16px}
 .st-zz{display:grid;grid-template-columns:64px minmax(0,1fr) 44px 44px;align-items:center;gap:8px;font-size:var(--t-text)}
 .st-zz i{height:6px;border-radius:3px;background:color-mix(in srgb,var(--st) 18%,transparent)} .st-zz em{display:block;height:100%;border-radius:3px;background:var(--st)}
@@ -11080,6 +11081,14 @@ function stBlattHTML() {
   let g = '<defs><linearGradient id="st-li" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".4" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient>' +
     '<linearGradient id="st-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD60A" stop-opacity=".22"/><stop offset="1" stop-color="var(--pf-sport2)" stop-opacity="0"/></linearGradient></defs>';
   if (x.na && x.nb > m0) g += '<rect class="st-nacht" x="' + X(Math.max(m0, x.na)).toFixed(1) + '" y="0" width="' + (X(x.nb) - X(Math.max(m0, x.na))).toFixed(1) + '" height="' + H + '" rx="6"/><text class="st-nt" x="' + ((X(Math.max(m0, x.na)) + X(x.nb)) / 2).toFixed(1) + '" y="12" text-anchor="middle">Schlaf</text>';
+  /* Seine Wahl 20.12. (Tafel Raster: „gut, dass die Linie über Lücken hinwegläuft, aber markiert wie bei Schlaf, wenn z. B. Training oder Uhr nicht getragen“):
+     Flächen wie der Schlaf mit Wort darüber. Training: die Zeiten aus Track. (stTraining) und die Läufe des Tages. Ohne Uhr: über 20 Minuten ohne jede Pulsmessung
+     (nachts misst die Uhr rund alle 4 Minuten, längste Lücke bei ihm 10); nach der letzten Messung nichts (dort fehlt vielleicht nur der Abgleich mit der Uhr). */
+  { const ende = Math.min(Date.now(), m0 + 864e5), band = (a, b, kl, wort) => { const x0 = X(Math.max(m0, a)), x1 = X(Math.min(b, ende)); return x1 - x0 < 0.5 ? '' : '<rect class="st-bd ' + kl + '" x="' + x0.toFixed(1) + '" y="0" width="' + (x1 - x0).toFixed(1) + '" height="' + H + '" rx="6"/><text class="st-bt ' + kl + '" x="' + clamp((x0 + x1) / 2, 22, W - 22).toFixed(1) + '" y="12" text-anchor="middle">' + wort + '</text>'; };
+    const tr = stTraining(tag).concat(Object.keys(T.runs).map(id => T.runs[id]).filter(r => r && r.d === tag && r.t0 && r.t1).map(r => [r.t0, r.t1])).filter(w => w[1] > m0 && w[0] < ende);
+    /* wo Schlaf aufgezeichnet ist, war die Uhr am Arm: Eine Lücke zählt erst ab dem Aufwachen */
+    let vor = m0; d.hr.forEach(m => { const a = x.na && vor < x.nb && m[0] > x.na ? Math.max(vor, Math.min(x.nb, m[0])) : vor; if (m[0] - a > 12e5 && !tr.some(w => w[0] < m[0] && w[1] > a)) g += band(a, m[0], 'ohne', 'Ohne Uhr'); vor = Math.max(vor, m[0]); });
+    tr.forEach(w => { g += band(w[0], w[1], 'tr', 'Training'); }); }
   g += [33, 67].map(v => '<line class="g-grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>').join('');
   const qz = stDuenn(q, W), pts = qz.map(v => [X(v.t), Y(v.v)]), line = kurve(pts);
   g += gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, ST_F[stStufe(s.jetzt.v)]);

@@ -481,6 +481,30 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+  /* 14b. Flächen im Blatt Stress wie der Schlaf (seine Wahl 20.12.: Linie läuft über Lücken, aber „markiert wie bei Schlaf, wenn z. B. Training oder Uhr nicht getragen“).
+          Puls 5:30–8:55 und 10:00–11:55 alle 5 min (die Nacht endet 5:20: die Zeit im Schlaf und die 10 Minuten danach sind keine Lücke), dazwischen 65 min ohne Messung → Fläche „Ohne Uhr“ von 8:55 bis 10:00 (x = 535 ÷ 1440 · 360 = 133,8; Breite 16,3).
+          Training 10:30–11:00 (zt) → Fläche „Training“ (x 157,5; Breite 7,5). Die Linie bleibt eine einzige. Jetzt 12:00: nach der letzten Messung keine Fläche.
+          Gegenfall: durchgehend gemessen, kein Training → keine Fläche außer dem Schlaf. */
+  {
+    const kp = naechte(); kp[TK].nq = 50; const a8 = new Date(2026, 11, 9, 8, 0).getTime(), H = 36e5;
+    const blatt = async (luecke, zt) => {
+      const d = Object.assign(daten(kp), { K: { ex: { a: { n: 'Bankdrücken' } }, log: zt ? { [TK]: { a: [[60, 8]] } } : {}, plans: {}, meta: zt ? { [TK]: { dur: 1800, plan: null, zt } } : {}, live: null } });
+      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: d });
+      await page.evaluate(([a, H, luecke]) => { const hr = []; for (let t = a - 2.5 * H; t < a + 4 * H; t += 3e5) if (!luecke || t < a + H || t >= a + 2 * H) hr.push([t, 60]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, [a8, H, luecke]); await page.waitForTimeout(150);
+      await bereich(page, 'heute'); await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => { const s = document.querySelector('#an-body .st-tag svg'), z = q => [...s.querySelectorAll(q)].map(e => e.tagName === 'text' ? e.textContent : [Math.round(+e.getAttribute('x') * 10) / 10, Math.round(+e.getAttribute('width') * 10) / 10]);
+        return { ohne: z('rect.st-bd.ohne'), tr: z('rect.st-bd.tr'), worte: z('text.st-bt'), linien: s.querySelectorAll('path.st-l').length, schlaf: s.querySelectorAll('rect.st-nacht').length }; });
+      await browser.close(); return [r, fehler.length]; };
+    const m = await blatt(true, [[a8 + 2.5 * H, a8 + 3 * H]]), g0 = await blatt(false, null);
+    const nah = (ist, soll) => !!ist && Math.abs(ist[0] - soll[0]) <= 0.11 && Math.abs(ist[1] - soll[1]) <= 0.11;
+    p.ok('Blatt Stress: Fläche „Ohne Uhr“ über die 65 Minuten ohne Messung, Fläche „Training“ über die Einheit, je mit Wort; die Linie bleibt eine', m[0].ohne.length === 1 && nah(m[0].ohne[0], [133.8, 16.3]) && m[0].tr.length === 1 && nah(m[0].tr[0], [157.5, 7.5]) && JSON.stringify(m[0].worte) === '["Ohne Uhr","Training"]' && m[0].linien === 1 && m[1] === 0, JSON.stringify(m));
+    /* Uhr nach dem Aufwachen abgelegt: Nacht bis 5:20, erste Messung 8:00 → „Ohne Uhr“ von 5:20 (x 80) bis 8:00 (Breite 40), nicht schon ab Mitternacht über den Schlaf */
+    { const d = daten(kp), o = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: d });
+      await o.page.evaluate(([a, H]) => { const hr = []; for (let t = a; t < a + 4 * H; t += 3e5) hr.push([t, 60]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, [a8, H]); await o.page.waitForTimeout(150);
+      await bereich(o.page, 'heute'); await o.page.click('#v-heute .st-card'); await o.page.waitForTimeout(300);
+      gleich('Uhr nach dem Aufwachen abgelegt: „Ohne Uhr“ erst ab dem Ende des Schlafs (5:20–8:00), nicht über den Schlaf', await o.page.$$eval('#an-body .st-tag rect.st-bd.ohne', l => l.map(e => [+e.getAttribute('x'), +e.getAttribute('width')])), [[80, 40]]); await o.browser.close(); }
+    gleich('Gegenfall: durchgehend gemessen, kein Training → nur der Schlaf als Fläche', [g0[0].ohne, g0[0].tr, g0[0].worte, g0[0].linien, g0[0].schlaf, g0[1]], [[], [], [], 1, 1, 0]);
+  }
   /* 15. [DIAG-st01] Messpunkt Puls (20.12.): nur Zeiten und Zähler. Nacht bis 5:20, Training 6:00–7:00 (zt), jetzt 8:12.
          Puls im Schlaf 4:00–4:55 alle 5 min (12, Abstand 300 s), im Training 6:00–6:10 alle 5 s (121, Abstand 5), danach 8:00–8:10 alle 30 s (21, Abstand 30); RMSSD 8:00, 8:05, 8:10.
          Erster Abruf: Abstände je Zustand, Messungen je Stunde, Alter der jüngsten Messung beim Öffnen (8:10 → rund 120 s).
