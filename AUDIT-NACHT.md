@@ -18,7 +18,7 @@ Beginn: 20.12., 20:27 Uhr. Ende spätestens 21.12., 7:00 Uhr.
 | 8 | Doku gegen Wirklichkeit | geprüft; zwei Rechenfehler gegen die Quelle behoben, Doku nachgezogen |
 | 9 | Aufräumen | aufgelistet (nichts ausgebaut) |
 | 10 | Offene Punkte und Messpunkte am Server | geprüft (Gegenprobe läuft) |
-| 11 | Ist es der beste Weg? | offen |
+| 11 | Ist es der beste Weg? | geprüft (fünf Stücke, Quellen nachgeprüft); nur Vorschläge, nichts geändert |
 | – | Zweiter Durchgang (Teile 1, 2, 3) | offen |
 
 ## Ausgangslage
@@ -302,7 +302,91 @@ Nur aufgelistet, nichts ausgebaut (bis auf die Prüfung T9-1). Selbst nachgestel
 
 ## Bester Weg
 
-(offen)
+Kurzfassung je Kennzahl. Die ausführliche Fassung mit allen Quellen (rund 250, je mit Adresse und dem Ergebnis der Quellenprüfung) steht in `AUDIT-BESTER-WEG.md`. An den Formeln ist in diesem Teil nichts geändert. Kennzeichen: [Hersteller] sagt Whoop, Bevel oder Apple selbst, [Dritte] vermuten andere, [Studie] zeigt eine begutachtete Arbeit.
+
+**Vorweg, ehrlich:** Whoops eigene Seiten (whoop.com, support.whoop.com) ließen sich nicht öffnen (403 oder leer). Von Whoop selbst gelesen sind: das Papier zum Healthspan, die Entwickler-Doku, ein Patent und ein Podcast. Gewichte und Formeln von Recovery, Strain, Sleep Performance und Stress veröffentlicht Whoop nicht, Bevel ebenso wenig. Ein „genau wie Whoop“ ist deshalb nirgends möglich, nur „gleiche Bauart“.
+
+**Messraten, die alles Weitere bestimmen (Teil 10, ein Tag):** Puls im Alltag üblich alle 72 s (nicht alle 30 s), nachts rund alle 4 Minuten, im Training alle 5 s. HRV nachts lückenlos alle 5 Minuten, am Tag nur in gut der Hälfte der 5-Minuten-Fenster, im Training gar nicht. Deine Uhr schreibt RMSSD und SDNN fast gleich oft.
+
+### Stress
+- **Track.:** je Pulsmessung in Ruhe der Abstand zum Ruhepuls der eigenen Basis (60 Tage), als Anteil der Pulsreserve; eine einzelne HRV-Messung schaltet ±10; Bewegung, Training und 30 bis 60 Minuten danach fallen heraus; Stufen 33 und 66.
+- **Whoop:** Puls und HRV gegen die eigene Basis (HRV aus 14 Tagen), Bewegung berücksichtigt, Skala 0 bis 3. Nur aus Suchauszügen und Drittquellen, Seiten gesperrt: nicht belegt.
+- **Bevel:** „aus Puls und HRV, mit Aktivität als Zusammenhang“, 0 bis 100; Basis von HRV und Ruhepuls als Schnitt aus 60 Tagen; im Training angehalten, rund 12 Minuten Pause danach [Hersteller, selbst gelesen]. Formel nicht veröffentlicht.
+- **Geht Whoops Weg?** In Ruhe grob ja, in Bewegung nein (die Uhr misst die HRV nur in Ruhe). Bevel löst es wie Track.
+- **Urteil:** Basis aus 60 Tagen und das Herausnehmen von Bewegung sind gleich gut oder besser belegt als bei Bevel (nach Belastung bleiben Puls und HRV länger als 12 Minuten verändert [Studie]). Schlechter belegt ist der Schalter ±10 aus einer einzelnen HRV-Messung: Einzelwerte streuen stark. Die Skala ist an einem einzigen Wert aus Bevel abgeglichen.
+- **Vorschlag:** (1) HRV stufenlos und geglättet (mehrere Messungen statt einer), auch im Schlaf; klein, keine neue Installation. (2) Erst sieben volle Rohtage sammeln (dafür den Vortag beim ersten Öffnen nachladen), dann HRV-Basis aus wacher Ruhe und die Skala an echten Tagen prüfen. (3) Läufe fest aus dem Stress nehmen (Beginn und Ende hat Track. schon). So lassen: 60 Tage, Stufen, Pause nach Belastung, RMSSD vor SDNN, Takt 5 s.
+- **Plan „Stress 2.0“:** Scheibe 1 (Messen) ändern: sieben Tage statt zwei bis drei, Vortag nachladen; den Verzug misst der Messpunkt nur, wenn die App über eine Minute offen ist. Scheibe 2 (Darstellung) fertig. Scheibe 3 (Rechnung): in der Reihenfolge HRV stufenlos, HRV-Basis aus wacher Ruhe, Skala, Bewegung; **streichen** „HRV als eigener Hauptteil“ (am Tag zu selten) und „nach Tageszeit“. Scheibe 4 (iPhone-App 4.5): zuerst alle Trainings aus Health, dann Energie je Minute, Herzschläge zuletzt und nur als Versuch. Scheibe 5 (Uhr-App) streichen: kein Gewinn für einen Ruhewert.
+
+### Schlafscore
+- **Track.:** sieben Teile mit festen Punkten: Dauer 30, Tief 15, REM 15, Rhythmus 10, Effizienz 10, Wach 10, Herzfrequenzabfall 10.
+- **Whoop:** seit 2025 vier Teile: Stunden gegen Bedarf, Regelmäßigkeit, Effizienz, Schlafstress; keine Schlafphasen; Gewichte nicht veröffentlicht. Whoops Forscherin im eigenen Podcast: Die Regelmäßigkeit ist das Wichtigste, was dazukam [Hersteller].
+- **Bevel:** sechs Teile (Dauer, Tief, REM, Herzfrequenzabfall, Effizienz, Kontinuität), Gewichte nicht veröffentlicht. Apple selbst auf derselben Uhr: Dauer 50, Regelmäßigkeit 30, Unterbrechungen 20, keine Phasen [Hersteller].
+- **Urteil:** Dauer, Zeiten und Rhythmus sind gut belegt und die Uhr misst sie gut. Die Phasen sind der schwächste Teil: Ein Fachgremium fand keine Einigkeit, dass sie guten Schlaf ausmachen, und die Apple Watch misst sie am ungenauesten [Studie]. Die Regelmäßigkeit hat bei Track. das kleinste Gewicht, obwohl sie am besten belegt ist. Effizienz und Wach hängen an derselben Messung.
+- **Vorschlag (deine Entscheidung, du hast die Teile am 19.12. gewählt):** Rhythmus höher gewichten, Tief und REM niedriger (zum Beispiel 20, 10, 10; die Zahlen sind eine Setzung); Effizienz und Wach zusammenlegen. Klein bis mittel, keine neue Installation. So lassen: Stufen, Fenster des Rhythmus, Herzfrequenzabfall, Schlafstress nicht in den Score.
+
+### Schlafbedarf, Schlafschuld, Schlafenszeit
+- **Track.:** Bedarf als Schnitt der Woche aus den eigenen Nächten (7 bis 9 Std) oder selbst festgelegt; Bilanz über 7 Tage; Bedarf heute = Bedarf plus ein Viertel der Schuld; Schlafenszeit aus Aufwachen, Bedarf und Effizienz.
+- **Whoop:** Basis plus Zuschlag für Belastung plus Zuschlag für Schuld minus Nickerchen [Hersteller, Patent und Entwickler-Doku]; Zahlen nicht veröffentlicht.
+- **Bevel:** selbst gesetztes Schlafziel, dazu Belastung, Schuld (7 Tage, auf 4 Tage verteilt) und Effizienz [Hersteller].
+- **Urteil:** Das Viertel der Schuld ist belegt [Studie] und gleich wie Bevel. Der Verzicht auf einen Zuschlag für Training ist ehrlich (keine Studie nennt Minuten), aber weiter weg von beiden Vorbildern. Nickerchen sieht Track. nicht. Die Schlafenszeit ist der Moment des Einschlafens, die Oberfläche schreibt „ins Bett“.
+- **Vorschlag:** Schlafenszeit um die Einschlafdauer ergänzen oder „einschlafen bis“ schreiben (klein; drei Varianten). Nickerchen und Zuschlag für Belastung nur auf deinen Wunsch (der Zuschlag widerspricht deiner Entscheidung aus Scheibe 7). Sonst so lassen.
+
+### Erholung
+- **Track.:** HRV der Nacht 40 %, HRV-Trend über 7 Nächte 20 %, Ruhepuls 25 %, Schlafbilanz 15 %, Abzug bei erhöhter Atmung; Basis 60 Tage (Median), feste Skala; Stufen 34, 67, 85.
+- **Whoop:** Ruhepuls, HRV (RMSSD), Atemfrequenz, Schlaf, dazu SpO₂ und Hauttemperatur; HRV und Puls aus der letzten Tiefschlaf-Phase [Studie und Patent]; Gewichte nicht veröffentlicht; Stufen 34 und 67.
+- **Bevel:** Schlafscore, Ruhepuls, HRV, Atemfrequenz, SpO₂, Temperatur; HRV als RMSSD aus dem Schlaf, hohe Fehlmessungen der Uhr werden herausgefiltert; Basis 60 Tage [Hersteller, selbst gelesen]. Gewichte nicht veröffentlicht.
+- **Urteil:** HRV und Ruhepuls gegen die eigene Basis: gleich gut wie beide, und offen gelegt. Der Trend zusätzlich zur einzelnen Nacht ist besser belegt als die einzelne Nacht allein (die schwankt um 10 bis 20 % [Studie]). Schlechter als Bevel: Track. mittelt die HRV der Nacht ohne Filter gegen Ausreißer. Die Gewichte sind bei niemandem belegt. Die offene Frage „näher an Bevel?“ lässt sich aus Quellen nicht entscheiden.
+- **Vorschlag:** HRV der Nacht mit Filter gegen hohe Ausreißer rechnen wie Bevel (mittel, keine neue Installation). Beim Übergang zu RMSSD mit SDNN weiterrechnen, statt 14 Nächte ohne Erholung (klein). Whoops Weg „nur Tiefschlaf“ höchstens als Versuch an deinen Nächten (rund ein Dutzend Messungen je Nacht). Temperatur und SpO₂: kein neuer Beleg gegen deine Entscheidung, bleiben draußen. So lassen: Gewichte, Trend, Skala, Stufen.
+
+### Belastung und Ziel
+- **Track.:** TRIMP nach Banister aus der Zeit je Pulsstufe, dazu 2 je Kraftsatz, 100 × (1 − e^(−TRIMP/110)); Ziel = Schnitt der 28 Tage × Faktor aus der Stufe der Erholung, eine Zahl; Verhältnis 7 zu 28 Tage.
+- **Whoop:** 0 bis 21, nicht linear; laut Patent Puls als Anteil der Pulsreserve, je Stufe gewichtet und summiert [Hersteller]; heutige Gewichte nicht veröffentlicht.
+- **Bevel:** Prozent, logarithmisch, aktiv plus passiv, „vor allem Zeit in den eigenen Pulszonen“; Kraft aus Sätzen, Wiederholungen, Gewicht; das Ziel ist ein **Bereich** (Beispiel 40 bis 80) aus Erholung und den letzten rund 14 Tagen [Hersteller, selbst gelesen].
+- **Urteil:** Die Herzlast ist gleiche Bauart wie bei beiden und offen gelegt: gleich gut. Der Zuschlag „2 je Satz“ ist nicht belegt; Bevels Weg nutzt mehr von dem, was Track. schon weiß. Das Ziel als einzelne Zahl täuscht eine Genauigkeit vor, die keine Quelle trägt, und springt an den Stufen der Erholung (ein Punkt Erholung ändert es um ein Fünftel): hier ist Track. schlechter als Bevel. Das Verhältnis sagt Verletzungen nicht belegt vorher [Studie]; Track. sagt das schon.
+- **Vorschlag:** Ziel als Bereich ohne Sprünge, aus rund 14 Tagen wie Bevel (mittel; Aussehen als drei Varianten). Kraft nach Wiederholungen und Gewicht statt pauschal (mittel; die Gewichtung bleibt eine Setzung). Ein gemeinsamer Maximalpuls und Ruhepuls für Zonen und Belastung (klein; heute zwei verschiedene, Fund T9-6). Mit der nächsten iPhone-App die Zählung der Pulsstufen angleichen (T1b-6). So lassen: Banister, Prozent, 7 gegen 28 Tage.
+
+### Track.-Alter und Tempo
+- **Track.:** je Teil ein Sterberisiko aus einer Metaanalyse, umgerechnet in Jahre (Verdopplung alle 8 Jahre), sieben Teile, 180 Tage, Vergleich mit einem typischen Menschen; Tempo = letzte 30 Tage gegen 180.
+- **Whoop:** dasselbe Verfahren mit 10 % Risiko je Lebensjahr; neun Teile aus 6 Monaten; Vergleich mit Empfehlungen für gute Gesundheit; Schlaf von 7 bis 9 Std verjüngt leicht, über 9 Std ohne Wirkung; Tempo aus 30 Tagen gegen 6 Monate, Skala −1 bis 3 [Hersteller, im Papier selbst gelesen]. Keine HRV.
+- **Bevel:** gleiche Bauart, dieselben Teile, vier Wochen; 7,5 bis 9 Std Schlaf machen jünger, außerhalb älter [Hersteller, selbst gelesen].
+- **Urteil:** Verfahren und Tempo sind so nah an Whoop, wie es veröffentlicht ist. Ein klarer Mangel: **Bei Track. macht jede gemessene Minute Schlaf über 6,5 Std älter** (gemessene 8 Std zählen rund +1,6 Jahre, 6 Std nur +0,25). Das widerspricht Whoop, Bevel und Track.s eigenem Schlafbedarf von 7 bis 9 Std. Die Spanne ± ist zu klein: Der Messfehler der Uhr bei der VO2max (laut Apple ± 4,4 bis 5,6, rund ± 2 Jahre) fehlt darin.
+- **Vorschlag:** Schlafdauer wie Whoop: 7 bis 9 Std nie älter, darunter älter; über 9 Std ohne Wirkung (Whoop) oder leicht älter (Bevel, Studien): deine Wahl. Klein, keine neue Installation; die Zahl ändert sich um bis zu rund 1,5 Jahre. Spanne um den Messfehler erweitern (klein). Trainingsminuten nach Pulszonen, kräftige doppelt (mittel). Offen als Frage an dich: Vergleich mit „typisch“ (heute) oder „gesund“ (Whoop, Bevel); und 10 % je Jahr wie Whoop statt Verdopplung alle 8 Jahre (beides vertretbar, Whoops Zahl macht alle Teile rund 13 % kleiner). So lassen: 180 Tage, Tempo, Summe, ohne HRV.
+
+### VO2max
+- **Track.:** Apples Wert aus Health, Zahl = letzte Messung, Linie durch die Messungen, keine Einordnung.
+- **Whoop:** eigene Schätzung, nicht veröffentlicht. **Bevel:** nimmt Apples Wert und ordnet nach Alter und Geschlecht ein [Hersteller].
+- **Urteil:** gleich wie Bevel und besser belegt als eine eigene Schätzung. Schwach ist nur die Veränderung im Fortschritt aus zwei einzelnen Messungen: Eine Messung streut laut Apple um 1,2 bis 1,3; „+1,0“ ist oft Rauschen.
+- **Vorschlag:** Veränderung aus Schnitten über rund vier Wochen oder kleine Unterschiede als „gleich“ zeigen (klein; berührt deine Wahl v285, vorher fragen). Einordnung nach Alter nur auf Wunsch (steht gegen „möglichst clean“).
+
+### Gym
+- **Track.:** 1RM nach Epley mit 30, doppelte Progression mit gelerntem Abfall, leichte Woche als Vorschlag.
+- **Whoop:** nichts Belegtes zu 1RM oder Progression. **Bevel:** dieselbe Epley-Formel; dazu bei 1 bis 12 Wiederholungen eine Formel, die die Nähe zum Versagen einrechnet [Hersteller].
+- **Urteil:** gleich gut oder weiter als beide. Wiederholungen steigern und Gewicht steigern bringen ähnlich viel [Studie]; kein Beleg, dass Brzycki oder Lombardi besser wären; weniger Sätze bei gleichem Gewicht in der leichten Woche deckt sich mit einer Expertenrunde.
+- **Vorschlag:** so lassen. Die Reserve im angezeigten 1RM zu zählen (wie Bevel) ist nicht gut belegt und änderte alle alten Werte: nur auf deinen Wunsch.
+
+### Cardio
+- **Track.:** Zonen nach Pulsreserve, Drift aus den Hälften, Prognose nach Daniels bis Halbmarathon, eigene Erkennung der Intervalle.
+- **Whoop, Bevel:** weder Drift noch Rennprognose noch Erkennung von Intervallen belegt. Bevel: Zonen wählbar, dieselben Zonen für alles.
+- **Urteil:** Track. rechnet hier mehr als beide Vorbilder; die Grenze beim Halbmarathon ist richtig (Riegel und ähnliche laufen beim Marathon zu schnell [Studie]). Die 5 % bei der Drift sind eine Trainer-Faustregel für lange, gleichmäßige Läufe; Track. urteilt schon ab 15 Minuten.
+- **Vorschlag:** Urteil zur Drift erst bei längeren, gleichmäßigen Läufen zeigen, kürzere bekommen nur die Zahl (klein). Die schnellsten 5 und 10 km innerhalb längerer Läufe in die Prognose nehmen (klein, kleiner Nutzen). Abschnitte des Intervall-Trainings aus Health erst mit einer neuen iPhone-App und nach einer Probe am Gerät.
+
+### Rangliste: was am meisten bringt
+
+| Rang | Änderung | Nutzen | Aufwand | Neue Installation |
+|---|---|---|---|---|
+| 1 | Track.-Alter: Schlaf von 7 bis 9 Std macht nicht mehr älter | hoch, klarer Fehlanreiz | klein | nein |
+| 2 | Stress: HRV stufenlos und geglättet statt ±10 aus einer Messung; „HRV als Hauptteil“ aus dem Plan streichen | hoch | klein | nein |
+| 3 | Erholung: HRV der Nacht mit Filter gegen Ausreißer (wie Bevel) | mittel bis hoch | mittel | nein |
+| 4 | Belastung: Ziel als Bereich ohne Sprünge (wie Bevel) | mittel | mittel | nein |
+| 5 | Stress: sieben volle Rohtage sammeln (Vortag nachladen), dann Basis und Skala an echten Tagen prüfen | Voraussetzung für mehr | klein | nein |
+| 6 | Schlafscore: Rhythmus höher, Phasen niedriger gewichten; Effizienz und Wach zusammenlegen | mittel | klein bis mittel | nein |
+| 7 | Ein Maximalpuls und ein Ruhepuls für Zonen, Belastung und Stress | mittel | klein | nein |
+| 8 | Belastung: Kraft nach Wiederholungen und Gewicht statt 2 je Satz | mittel | mittel | nein |
+| 9 | Track.-Alter: Spanne um den Messfehler der Uhr erweitern; Trainingsminuten nach Zonen | mittel | klein bis mittel | nein |
+| 10 | Schlafenszeit mit Einschlafdauer; VO2max-Veränderung aus Schnitten; Drift-Urteil erst bei langen Läufen | klein bis mittel | klein | nein |
+| 11 | Nächste iPhone-App: Pulsstufen wie die Seite zählen, Schritte ohne Doppelzählung, alle Trainings aus Health, Farbe des Widgets | mittel | mittel | **ja** |
+
+Bewusst so lassen: Basis aus 60 Tagen, Stufen und Pause beim Stress; Gewichte, Trend und Skala der Erholung; Banister und Prozent bei der Belastung; Tempo und Fenster des Track.-Alters; Epley, Progression und leichte Woche im Gym; Daniels bis Halbmarathon. Gestrichen aus früheren Plänen: Uhr-App für Live-Stress, Stress nach Tageszeit.
 
 ## Was geprüft wurde, was nicht
 
