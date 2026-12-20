@@ -176,6 +176,26 @@ lauf(async () => {
     }
   }
 
+  /* 4b. Schlafenszeit „Heute Nacht“ nach dem richtigen Morgen, Audit 20./21.12. (Fund T1a-1). 28 Nächte (8.11. bis Sa 5.12.), alle 420 min geschlafen in 440 min Spanne
+         (Effizienz 420 ÷ 440 = 95 %): werktags Aufwachen 06:30, am Wochenende (Sa, So) 08:30. Bedarf 420, Bilanz 0, also ins Bett = Aufwachen − 420 ÷ 0,95 (442 min).
+         Sonntag 6.12., 20:00, die Nacht zum Sonntag fehlt (Uhr nicht getragen): Heute Nacht endet am Montag → werktags 06:30 − 7:22 = 23:08.
+         Am Stand v320 nahm die App den Morgen nach der letzten vorhandenen Nacht (Sonntag): „am Wochenende Ø 08:30“, ins Bett 01:08, zwei Stunden zu spät; so auch am Server.
+         Gegenfall 1: Sonntag 00:30, noch nicht geschlafen: die kommende Nacht endet heute, am Sonntag → Wochenende, 01:08 (wie bisher).
+         Gegenfall 2: mit der Nacht zum Sonntag (bis 08:30), Sonntag 20:00 → werktags 23:08 (wie bisher). */
+  {
+    const naechte4 = bis => { const kp = {}; for (let t = new Date(2026, 10, 8); key(t) <= bis; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) { const frei = [0, 6].indexOf(t.getDay()) >= 0, b = new Date(t.getFullYear(), t.getMonth(), t.getDate(), frei ? 8 : 6, 30).getTime();
+      kp[key(t)] = { sl: 420, na: b - 440 * 6e4, nb: b, pw: 20, pr: 84, pk: 252, pt: 84, nh: 54, nv: 50 }; } return kp; };
+    const zeig = async (bis, uhr) => { const { browser, page, fehler } = await oeffnen({ url, uhr, skript: huelle, daten: daten(naechte4(bis)) }); await bereich(page, 'gewicht');
+      const b = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b) { await b.click(); await page.waitForTimeout(100); }
+      await page.click('#v-gewicht .gwk[data-v="bedarf"]'); await page.waitForTimeout(300);
+      const r = [await text(page, '#sl-body .sl-hero .date'), await text(page, '#sl-body .sl-hero .sub')];
+      await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); window.TrackHuelle.info({ app: '4.4', health: 'an', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-06' } } }); window.TrackHuelle.hochladen(); }); await page.waitForTimeout(300);
+      r.push(await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(), o = m && JSON.parse(m.docs['track-heute'] || 'null'); return o && o.koerper && o.koerper.schlaf ? o.koerper.schlaf.ins_bett : null; }), fehler.length);
+      await browser.close(); return r; };
+    gleich('Sonntagabend ohne die Nacht von heute: Heute Nacht endet am Montag → werktags, ins Bett 23:08 (Blatt und Server)', await zeig('2026-12-05', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'ins Bett um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
+    gleich('Gegenfall: Sonntag 00:30, noch nicht geschlafen → Aufwachen am Sonntag (Wochenende), ins Bett 01:08', await zeig('2026-12-05', new Date(2026, 11, 6, 0, 30)), ['Heute Nacht', 'ins Bett um 01:08 · Aufwachen am Wochenende Ø 08:30', '01:08', 0]);
+    gleich('Gegenfall: mit der Nacht zum Sonntag, Sonntagabend → werktags, ins Bett 23:08', await zeig('2026-12-06', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'ins Bett um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
+  }
   /* 5. Stress ohne Bewegung, Training und die Erholung danach (v310, Scheibe 7). Ruhepuls der Nacht 50, Pulsmax 190 (ohne Geburtstag), eine Messung alle 5 Minuten, jetzt 13:00.
         8:00–9:00 Puls 60 → 9 (vier Viertelstunden). 9:00–9:30 Puls 130 (57 % der Reserve): belastet, zwei Viertelstunden in Folge = 60 min Erholung danach:
         9:30–10:30 Puls 95 zählt nicht. 10:30–11:00 Puls 95 → 65 (zwei). 11:00–11:15: eine von drei Messungen 130 (ein Drittel, ab einem Fünftel belastet): fällt ganz weg,

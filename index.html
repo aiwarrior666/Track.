@@ -10646,7 +10646,11 @@ function sbBilanz(tag) {
 }
 function sbHeute(tag) {
   const bed = sbBedarf(tag), b = sbBilanz(tag), plus = b ? Math.round(clamp(-b.v / 4, 0, 60)) : 0, soll = bed + plus;
-  const we = t => [0, 6].indexOf(t.getDay()) >= 0, art = we(addDays(parseKey(tag), 1));
+  /* Der Morgen, an dem die Nacht danach endet (Audit 21.12., T1a-1): für eine frühere Nacht der Tag danach. Für die jüngste Nacht („Heute Nacht“) der wirkliche nächste Morgen:
+     Ist sie von heute, morgen. Fehlt die Nacht von heute (Uhr nicht getragen), ab 12 Uhr ebenfalls morgen, davor heute (kurz nach Mitternacht, noch nicht geschlafen).
+     Bis v320 immer der Tag nach der letzten vorhandenen Nacht: Am Sonntagabend ohne die Nacht zum Sonntag rechnete die App mit dem Aufwachen am Wochenende statt am Montag. */
+  const we = t => [0, 6].indexOf(t.getDay()) >= 0, tk = todayKey(), jung = tag < tk && tag === nNaechte().slice(-1)[0];
+  const art = we(jung ? addDays(parseKey(tk), new Date().getHours() < 12 ? 0 : 1) : addDays(parseKey(tag), 1));
   let l = slFenster(tag, 28).filter(d => we(parseKey(d)) === art); if (l.length < 3) l = slFenster(tag, 14);
   const auf = slMw(l, d => slAuf(T.kp[d])), eff = slMw(slFenster(tag, 14), slEff);
   return { bed, plus, soll, bil: b, auf, eff, bett: auf == null ? null : auf - soll / ((eff || 100) / 100), we: art };
