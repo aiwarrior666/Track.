@@ -452,6 +452,23 @@ lauf(async () => {
   await f.goto(f.url().split('#')[0].split('?')[0] + '?neu=notiz'); await f.waitForTimeout(300);
   P.ok('mit Schnelleingabe in der Adresse bleibt das Vollbild zu, das Training läuft weiter', !(await f.evaluate(() => document.querySelector('#lsheet').open)) && !!(await gespeichert(f)).K.live);
   await o10.browser.close();
+  /* Rollen nur, wenn der Inhalt nicht passt (sein Video 20.12.: „Gym-Ansicht … scrollen, obwohl alles auf eine Seite passt“). Mit den Rändern seines iPhones (oben 47, unten 34 px)
+     war das Blatt bei einer Übung mit vier Sätzen, „Letztes Mal“ und den Kacheln darunter 66 px höher als der Bildschirm (Rand unten und die leere Lücke von #l-ov).
+     Jetzt: sein Fall rollt nicht, „Verwerfen“ steht in Ruhe wie bisher; Gegenfälle: kurzer Inhalt steht unverändert über dem Rand, zu langer Inhalt (acht Sätze) rollt weiter.
+     Dazu federn Blätter nicht mehr über den Anfang hinaus (Blatt Stress: die Kopfzeile rutschte ab, es sah aus wie zwei Blätter übereinander). */
+  { const lauf = async (items, log) => {
+      const q = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { k: { n: 'Klimmzüge weit mit Obergriff', bw: 1 }, b: { n: 'Schräge Brustpresse' } }, log, meta: {}, live: null, plans: { p: { n: 'Torso A', items, o: 1 } } } } }), pg = q.page;
+      await pg.evaluate(() => { const r = document.documentElement.style; r.setProperty('--ro-m', '47px'); r.setProperty('--ru-m', '34px'); });
+      await bereich(pg, 'training'); await blattZu(pg); await pg.click('#v-training [data-k="start"]'); await pg.waitForTimeout(300);
+      const m = await pg.evaluate(() => { const d = document.querySelector('#lsheet'), u = () => Math.round(document.querySelector('#l-del').getBoundingClientRect().bottom); d.scrollTop = 0; const a = u();
+        return { ueber: d.scrollHeight - d.clientHeight, ruhe: a, feder: getComputedStyle(d).overscrollBehaviorY, an: getComputedStyle(document.querySelector('#ansheet')).overscrollBehaviorY }; });
+      rf.push(...q.fehler); await q.browser.close(); return m; };
+    const L = { [tag(4)]: { k: [[2.5, 11], [2.5, 9], [2.5, 8], [0, 3]], b: [[40, 10]] } };
+    const sein = await lauf([{ id: 'k', sets: 4 }, { id: 'b', sets: 3 }], L), kurz = await lauf([{ id: 'k', sets: 3 }], {}), lang = await lauf([{ id: 'k', sets: 8 }, { id: 'b', sets: 3 }], L);
+    P.ok('Training mit vier Sätzen und „Letztes Mal“ (Ränder wie am iPhone): passt, rollt nicht; „Verwerfen“ unten am Bildschirm wie bisher', sein.ueber === 0 && sein.ruhe === 844, JSON.stringify(sein));
+    P.ok('Gegenfall kurz: „Verwerfen“ steht unverändert über dem Rand unten (16 px + 34 px), nichts rollt', kurz.ueber === 0 && kurz.ruhe === 844 - 50, JSON.stringify(kurz));
+    P.ok('Gegenfall lang (acht Sätze): das Blatt rollt weiter', lang.ueber > 100, JSON.stringify(lang));
+    P.ok('Blätter federn nicht über den Anfang hinaus (Training und Ebene)', sein.feder === 'none' && sein.an === 'none', JSON.stringify(sein)); }
   /* Übungen nach Muskelgruppe (v99, sein Wunsch: „nur die Übungen aktuell aus meinem Plan und unterteilt in Rücken, Brust, Arme, Beine“).
      Plan 1: Bankdrücken, Latzug, Seitheben, Beinpresse. Plan 2: Curls, Rudern mit Brustauflage, Dips, Latzug (steht nur einmal). „Kniebeuge“ steht in keinem Plan.
      Platz in den Plänen: Bankdrücken 0, Latzug 1, Seitheben 2, Beinpresse 3, Curls 4, Rudern 5, Dips 6. Gruppen aus dem Namen: Latzug und Rudern → Rücken („Brustauflage“ macht

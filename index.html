@@ -254,7 +254,10 @@ input,textarea{caret-color:var(--accent)}
 input[type="date"],input[type="month"],input[type="time"]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:46px}
 input::-webkit-date-and-time-value{text-align:left;margin:0;min-width:0}
 dialog,.scroll{overflow-x:hidden}
-dialog{overscroll-behavior:contain}
+/* Blätter federn nicht über den Anfang oder das Ende hinaus (sein Bild 20.12., Blatt Stress). Bis v316 „contain“: Beim Zurückrollen federte der Inhalt am iPhone über den Anfang hinaus,
+   die klebende Kopfzeile (.es>.sh-head, mit eigenem Rand und runden Ecken) rutschte mit nach unten, darüber blieb das leere Blatt stehen: Es sah aus wie zwei Blätter übereinander.
+   „none“ hält wie „contain“ das Rollen im Blatt (die Seite dahinter rollt nicht mit) und nimmt das Federn weg. Wegziehen nach unten (Wischgesten) ist eigener Code und bleibt. */
+dialog{overscroll-behavior:none}
 .fld{min-width:0}
 /* Feld, das ein Blatt zum Wählen öffnet statt der Tastatur (v123: Dauer in „Einheit ändern“). Sieht aus wie ein Eingabefeld. */
 .feldknopf{display:flex;align-items:center;width:100%;min-height:44px;padding:11px 14px;border:0;border-radius:22px;background:var(--surface);color:var(--ink);font:inherit;font-size:var(--t-feld);text-align:left;box-shadow:var(--rand-s)}
@@ -1079,7 +1082,13 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #lsheet::before{display:none}
 #lsheet::backdrop{background:#F0F3FA;-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (prefers-color-scheme:dark){#lsheet::backdrop{background:#17171A}:root[data-grund="nacht"] #lsheet::backdrop{background:#0E1322}}
-#lform{gap:16px;min-height:100%;padding:calc(8px + var(--ro)) 16px calc(16px + var(--ru))}
+/* Rollen nur, wenn der Inhalt wirklich nicht passt (sein Wort 20.12.: „wenn alles auf eine Seite passt, nicht scrollen“). Bis v316 machten der Rand unten (16 px + Home-Leiste)
+   und das leere #l-ov (eine Lücke von 16 px) das Blatt bei einer Übung mit vier Sätzen und „Letztes Mal“ 66 px höher als den Bildschirm. Jetzt ist der Rand unten ein Abstand,
+   der zuerst schrumpft (::after, bis 0); erst danach rollt das Blatt. In Ruhe steht alles wie bisher. #l-ov hält nur die feste Ebene der Reserve und nimmt keinen Platz. */
+#lform{gap:16px;height:100%;padding:calc(8px + var(--ro)) 16px 0}
+#lform>*{flex-shrink:0}
+#lform::after{content:"";flex:0 1 calc(32px + var(--ru));margin-top:-16px}
+#l-ov{display:contents}
 .l-grab{flex:none;align-self:center;width:36px;height:5px;border-radius:3px;background:var(--fill)}
 #lsheet .sh-head h2{font-size:var(--t-wert)}
 .l-fuss{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:4px}
