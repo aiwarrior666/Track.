@@ -11,7 +11,7 @@ function daten() {
     kp[k] = { sl: 420 + i % 7, na: m - 36e5, nb: m + 6.5 * 36e5, nv: 48 + i % 5 - (i ? 0 : 12), nh: 51 + i % 3, no: 96, nr: 14, nt: 34.5, pw: 15, pr: 90, pk: 240, pt: 75 - i % 9, rp: 53 + i % 3, hv: 50 + i % 4, sc: 9000, ex: 30, wz: 2, lt: 30 };
     if (i % 7 === 0) vo[k] = 47 - i * 0.02;
     if (i % 7 === 2) { runs['r' + i] = { d: k, m: 5000 + i * 10, s: 1650 + i, hr: 150, a: 'z2', h: 'H-' + i, dv: 2, dr: 3, sl: 1.1, bk: 240, vo: 8.4, pw: 260, st: 4800 }; }
-    if (i === 2) Object.assign(runs.r2, { dv: 3, h: 'ABCDEF12-0000-4000-8000-000000000001', m: 6000, s: 2040, km: [[320, 140], [325, 142], [340, 145], [350, 147], [365, 150], [340, 151]] });   // Audit T2b-1: Abschnitte mit einem langsamen km 5 (+25 s gegen den Schnitt)
+    if (i === 0) runs.rk = { d: k, m: 6000, s: 2040, hr: 146, a: 'z2', h: 'ABCDEF12-0000-4000-8000-000000000001', dv: 3, km: [[320, 140], [325, 142], [340, 145], [350, 147], [365, 150], [340, 151]] };   // Audit T2b-1: heute (steht an jedem Tag im laufenden Monat), Abschnitte mit einem langsamen km 5 (+25 s gegen den Schnitt)
     if (i % 4 === 1) { log[k] = { e1: [[70, 8], [70, 7]] }; meta[k] = { dur: 3000, plan: 'p1' }; } }
   return { S: { routines: [], running: null }, LY: {}, W: { entries: {} }, T: { runs, kp, vo, rp: 54 }, E: { geb: '2001-03-15', sex: 'm' },
     K: { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 2 }] }, p2: { n: 'Unterkörper', items: [{ id: 'e1', sets: 2 }] } }, log, meta, live: null } };
@@ -49,8 +49,8 @@ lauf(async () => {
     await page.click('#v-training .card.chart .pull-k'); await kurz(page);
     /* Audit 20./21.12. (T2b-1, T2b-3): Seite des Laufs, „Abschnitte“: Kein Balken liegt über seiner Zahl (bis v320 deckte der rote Balken von km 5 „+25 s“ um 33 px zu);
        die Legende der Färbung bleibt im Blatt (bis v320 ragte sie bei 320 px 48 px hinaus). */
-    { if (!(await page.$('#v-training [data-t="lauf"][data-id="r2"]'))) { await page.click('#v-training [data-fold="laeufe"]'); await kurz(page); }
-      await page.click('#v-training [data-t="lauf"][data-id="r2"]'); await page.waitForTimeout(350);
+    { if (!(await page.$('#v-training [data-t="lauf"][data-id="rk"]'))) { await page.click('#v-training [data-fold="laeufe"]'); await kurz(page); }
+      await page.click('#v-training [data-t="lauf"][data-id="rk"]'); await page.waitForTimeout(350);
       const ab = await page.evaluate(() => { const z = [...document.querySelectorAll('#ansheet .l-tab .l-tz:not(.l-tk)')].map(row => { const i = row.querySelector('.l-dv i').getBoundingClientRect(), sm = row.querySelector('.l-dv small'), rg = document.createRange(); rg.selectNodeContents(sm); const t = rg.getBoundingClientRect(); return Math.max(0, Math.min(i.right, t.right) - Math.max(i.left, t.left)); });
         const l = document.querySelector('#ansheet .l-leg'), d = document.querySelector('#ansheet').getBoundingClientRect(); return [z.length, z.filter(v => v > 0.5).length, l ? Math.round(l.getBoundingClientRect().right) <= Math.round(d.right) : true]; });
       p.ok('Lauf: sechs Abschnitte, kein Balken über seiner Zahl, Legende im Blatt' + B, ab[0] === 6 && ab[1] === 0 && ab[2] === true, ab.join(' '));
