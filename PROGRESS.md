@@ -10,6 +10,7 @@ Regel seit 18.12.2026 (sein Wort): Apps baut nur sein Mac, nie ein Rechner von G
 - SideStore: nichts offen. `ios/sidestore-bau.sh` lief am 18.12. am Mac durch (Xcode 27.3, 27,4 MB, Patch im Programm; `IPHONE.md`, „SideStore mit Health“). `SideStore.ipa` liegt in iCloud Drive im Ordner „Track.“ nur als Vorrat: nicht installieren, das installierte SideStore läuft.
 
 ## Aktueller Stand
+- **v313 (Nacht 19./20.12.):** Stress lädt alle 5 s nach statt alle 20 s (die Uhr misst den Puls alle 5 s); damit ist die Anzeige auch ohne iPhone-App 4.3 binnen Sekunden aktuell, sobald die Messung am iPhone ist. Prüfung `tests/schlaf.js` Abschnitt 13 (am Stand v312 rot, Gegenfall grün). Eine eigene App auf der Uhr ließe sich über SideStore nach einem Fehlerbericht gar nicht installieren (`PLAN-BELASTUNG.md`, „Live“).
 - **v312 (Nacht 19./20.12., weiter am Ziel „jeden HRV- und Pulswert möglichst live, wie Bevel oder besser“):**
   - Lücke geschlossen: An Tagen mit langem Training schnitt die Obergrenze von 12 000 Pulsmessungen je Anfrage den Rest ab; Track. fragt ihn jetzt nach (wirkt sofort, ohne neue Installation).
   - Stress gegen die eigene Basis aus 60 Tagen (Median von Ruhepuls und HRV der Nächte, ab 7 Nächten) statt nur gegen die letzte Nacht: so beschreibt es Bevel in seiner eigenen Hilfe; nach einer schlechten Nacht zeigte Track. bisher zu wenig Stress. Seine Stress-Zahlen können sich dadurch etwas verschieben.

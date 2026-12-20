@@ -262,7 +262,7 @@ lauf(async () => {
     await browser.close();
   }
   /* 10. Live (v311, Auftrag 19.12. nachts: „jeden HRV- und Pulswert, möglichst live“): nach dem ersten vollen Abruf nur noch nachladen (Kennung stressN, ab der jüngsten Pulsmessung
-        − 15 min), einmischen ohne Doppelte, alle 20 s; Anstoß der iPhone-App (TrackHuelle.puls, ab 4.3) sofort, höchstens alle 5 s; voll wieder nach 10 Minuten; Antwort vom Vortag verworfen.
+        − 15 min), einmischen ohne Doppelte, im Takt (v311 alle 20 s, v313 alle 5 s); Anstoß der iPhone-App (TrackHuelle.puls, ab 4.3) sofort, höchstens alle 5 s; voll wieder nach 10 Minuten; Antwort vom Vortag verworfen.
         Gezählt werden nur Anfragen für den Stress (die Nacht fragt die App mit dem Tag als Kennung). Die Hülle hier stempelt jede Nachricht mit der Uhr der Seite (__t) und antwortet auf Wunsch selbst (__auto: leere Antworten). Am Stand v310 rot. */
   {
     const huelleT = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => { const x = JSON.parse(JSON.stringify(o)); x.__t = Date.now(); window.__post.push(x);
@@ -293,7 +293,8 @@ lauf(async () => {
     gleich('… die Karte Stress auf Heute zeigt den neuen Wert sofort', await text(page, '#v-heute .st-card .st-z b'), '65');
     /* Gegenfall: leere Nachlade-Antwort (ab 9:05 − 15 min = 8:50) ändert und löscht nichts */
     const vorher = JSON.stringify((await gespeichert(page)).T.kp[TK]);
-    await leeren(); await vor(20e3); q = await anfragen();
+    /* seit dem Takt von 5 s (v313) kann die nächste Anfrage schon hinausgegangen sein, bevor der Test die Liste leert: Es zählt die jüngste Anfrage */
+    await vor(20e3); q = (await anfragen()).slice(-1);
     gleich('nächster Takt: nachladen ab 8:50', q.map(x => [x.tag, x.a]), [['stressN', a8 + 50 * M]]);
     await antwort({ tag: 'stressN', hr: [] });
     gleich('Gegenfall: leere Nachlade-Antwort ändert und löscht nichts', [JSON.stringify((await gespeichert(page)).T.kp[TK]) === vorher, await text(page, '#v-heute .st-card .st-z b')], [true, '65']);
@@ -308,11 +309,11 @@ lauf(async () => {
     gleich('zweiter Anstoß innerhalb von 5 s: keine Anfrage', (await anfragen()).length, 0);
     await vor(2e3);
     gleich('… er kommt nach Ablauf der 5 s dran (geht nicht verloren)', (await anfragen()).map(x => x.tag), ['stressN']);
-    /* voll wieder nach 10 Minuten: Die Hülle antwortet jetzt selbst (leer); dazwischen nachladen alle 20 s */
+    /* voll wieder nach 10 Minuten: Die Hülle antwortet jetzt selbst (leer); dazwischen nachladen im Takt */
     await bereich(page, 'heute'); await page.evaluate(() => { window.__auto = true; }); await leeren();
     await vor(11 * 60e3); q = await anfragen();
     const v = q.findIndex(x => x.tag === 'stress'), ab = v >= 0 ? Math.round((q[v].__t - voll0) / 1e3) : -1;
-    p.ok('voller Abruf (stress, ab Mitternacht) erst nach 10 Minuten wieder; davor nur nachladen, rund alle 20 s', v > 0 && ab >= 600 && ab <= 625 && q[v].a === m0 && q.slice(0, v).every(x => x.tag === 'stressN') && v >= 20,
+    p.ok('voller Abruf (stress, ab Mitternacht) erst nach 10 Minuten wieder; davor nur nachladen, mindestens alle 20 s', v > 0 && ab >= 600 && ab <= 625 && q[v].a === m0 && q.slice(0, v).every(x => x.tag === 'stressN') && v >= 20,
       'ist: ' + JSON.stringify({ v, ab, tags: q.slice(0, v + 1).map(x => x.tag).join(' ') }));
     gleich('… nach den leeren Antworten bleibt der Tag, wie er war', await tag(), [[24, 24, null, 65, 9], [60, 15, 0]]);
     gleich('keine Fehler', fehler, []);
@@ -372,6 +373,19 @@ lauf(async () => {
       const r = [((await gespeichert(page)).T.kp[TK] || {}).sz, fehler.length]; await browser.close(); return r; };
     gleich('Stress gegen die eigene Basis (Median von 21 Nächten: Ruhepuls 50, RMSSD 60), nicht gegen die schlechte letzte Nacht: 41', await basis(20), [[41, 41, null, 41, 41], 0]);
     gleich('Gegenfall: weniger als 7 Nächte mit Ruhepuls und HRV → wie bisher gegen die letzte Nacht: 17', await basis(5), [[17, 17, null, 17, 17], 0]);
+  }
+  /* 13. Takt 5 s (v313): Auch ohne die neue iPhone-App steht ein neuer Wert binnen Sekunden da. Nach dem vollen Abruf folgt innerhalb von 6 s die erste Nachlade-Anfrage
+         (bis v312 frühestens nach 15 s). Gegenfall: Auf Gym (kein Stress zu sehen) fragt der Takt nicht. */
+  {
+    const kp = naechte(); kp[TK].nq = 50; const a8 = new Date(2026, 11, 9, 8, 0).getTime();
+    const takt = async woanders => { const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: daten(kp) });
+      await page.waitForTimeout(150);
+      await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stress', hr: [[a, 60], [a + 3e5, 60], [a + 6e5, 60]], hv: [], st: [] }), a8); await page.waitForTimeout(100);
+      if (woanders) { await bereich(page, 'training'); await page.waitForTimeout(100); }
+      await page.evaluate(() => { window.__post = []; }); await page.clock.runFor(6e3); await page.waitForTimeout(50);
+      const r = [await page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && /^stress/.test(o.tag)).map(o => o.tag).join()), fehler.length]; await browser.close(); return r; };
+    gleich('Heute offen: innerhalb von 6 s nach dem vollen Abruf lädt Track. nach', await takt(false), ['stressN', 0]);
+    gleich('Gegenfall: auf Gym fragt der Takt nicht', await takt(true), ['', 0]);
   }
   p.ende();
 });

@@ -2199,7 +2199,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v312</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v313</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -10808,11 +10808,11 @@ let sEb = '', stLos = false;
 /* Möglichst live (sein Wort 19.12. abends: „immer, wenn man Track. öffnet, aktuell, und wenn man das Blatt wechselt, wie ein Live-Anzeiger“; 19.12. nachts: „jeden HRV- und Pulswert,
    möglichst live“). v311: Der erste Abruf des Tages holt alles ab Mitternacht (stress, nach 16 Uhr dazu stress2); danach holt Track. nur noch die Spanne ab der jüngsten Pulsmessung
    − 15 min bis jetzt (stressN) und mischt sie ein (stMischen): Die 15 Minuten fangen Messungen ab, die die Uhr verspätet überträgt. Voll wie bisher alle 10 Minuten (dann fällt auch weg,
-   was in Health gelöscht wurde), beim Tageswechsel und wenn die Spanne über 16 Std wäre. Takt: alle 20 s, solange Heute, Belastung oder das Blatt Stress zu sehen ist; beim Zurückkommen
+   was in Health gelöscht wurde), beim Tageswechsel und wenn die Spanne über 16 Std wäre. Takt: alle 5 s (v313; die Series 12 misst den Puls alle 5 s, öfter gäbe es nichts Neues; v311: 20 s), solange Heute, Belastung oder das Blatt Stress zu sehen ist; beim Zurückkommen
    in die App, bei jedem Wechsel der Seite oder des Blatts (neu) und auf den Anstoß der iPhone-App (TrackHuelle.puls, ab 4.3) sofort, höchstens alle 5 s. Immer nur eine Anfrage;
    bleibt die Antwort 30 s aus, gilt sie als verloren. Neuere Werte gibt es nur, wenn die Uhr sie schon ans iPhone übertragen hat (PLAN-BELASTUNG.md, „Live“). */
 function stHolen(neu) {
-  const jetzt = Date.now(), tk = todayKey(); if (!HUELLE || !stLos || (ST.holt && jetzt - ST.holt < 3e4) || (ST.ab && jetzt - ST.ab < (neu ? 5e3 : 15e3))) return;
+  const jetzt = Date.now(), tk = todayKey(); if (!HUELLE || !stLos || (ST.holt && jetzt - ST.holt < 3e4) || (ST.ab && jetzt - ST.ab < (neu ? 5e3 : 4e3))) return;   /* der Takt (5 s) mit etwas Luft, sonst fiele jeder zweite Schlag knapp aus */
   const m0 = new Date(jetzt).setHours(0, 0, 0, 0), d = ST.dat && ST.dat.tag === tk ? ST.dat : null, a = d ? Math.max(m0, d.hr[d.hr.length - 1][0] - 9e5) : 0;   // Mitternacht (parseKey steht auf 12 Uhr)
   ST.holt = ST.ab = jetzt; ST.qTag = tk; ST.teil = {}; ST.wunsch = false; ST.bis = {};
   if (d && jetzt - ST.voll < 6e5 && jetzt - a < 16 * 36e5 - 6e4) { ST.art = 'n'; ST.soll = 1; ST.bis.stressN = jetzt; hPost({ art: 'nacht', tag: 'stressN', a, b: jetzt }); return; }
@@ -10874,7 +10874,7 @@ function stPlan() {
 }
 function stWeiter() { if (ST.plan) { clearTimeout(ST.plan); ST.plan = 0; } stPlan(); }
 const stSicht = () => !document.hidden && ((gSub === 'belastung' && !$('#v-gewicht').hidden) || (!$('#v-heute').hidden) || !!sEb);
-setInterval(() => { if (stSicht()) stHolen(); }, 2e4);
+setInterval(() => { if (stSicht()) stHolen(); }, 5e3);
 document.addEventListener('visibilitychange', () => { if (stSicht() || (ST.wunsch && !document.hidden)) stHolen(true); });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tab, [data-g="sub"], [data-h="stress"], [data-g="stress"]')) setTimeout(() => { if (stSicht()) stHolen(true); }, 0); }, true);
 /* Trainingszeiten, die den Tag berühren können: beendete Einheiten (K.meta[tag].zt, auch vom Vortag) und das laufende Training bis jetzt */
