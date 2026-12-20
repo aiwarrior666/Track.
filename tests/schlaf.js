@@ -610,6 +610,34 @@ lauf(async () => {
     gleich('Uhr 50 Minuten vor dem Einschlafen abgelegt: Fläche „ohne Uhr“ von 00:10 bis 01:00, davor die durchgestrichene Uhr, dann der Mond', await blatt(false), [[['ohne', 2.5, 12.5]], ['ohne', 'mond'], []]);
     gleich('Gegenfall: Uhr durchgehend am Arm → keine Fläche, nur der Mond', await blatt(true), [[], ['mond'], []]);
   }
+  /* 14f. Blatt Stress, Audit 20./21.12. (Funde T2a-2, T2a-1). Daten wie in 14 (8:00 Puls 60, 8:05 Puls 95, 8:10 Puls 60), jetzt 8:12.
+          Ablesen: Tipp auf die Kurve zeigt das Schild; kommt danach eine neue Messung (8:11), zeichnet das Blatt neu und das Schild bleibt stehen (bis v320 war es weg).
+          Gegenfall: ohne abgelesenen Wert kommt durch die neue Messung kein Schild dazu.
+          Hell: die Wörter „gering“ und „mittel“ und die Zahlen der Karte haben mindestens 4,5 : 1 gegen Weiß (v320: „gering“ #22D3EE = 1,8 : 1, „mittel“ #B8860B = 3,2 : 1).
+          Gegenfall dunkel: „gering“ bleibt das helle Türkis (über 7 : 1 gegen Schwarz). */
+  {
+    const kp = naechte(); kp[TK].nq = 50; const a8 = new Date(2026, 11, 9, 8, 0).getTime();
+    const blatt = async (hell, lesen) => {
+      const { browser, page, fehler } = await oeffnen({ url, hell, uhr: new Date(2026, 11, 9, 8, 12), skript: huelle, daten: daten(kp) });
+      await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stress', hr: [[a, 60], [a + 3e5, 95], [a + 6e5, 60]], hz: [], hv: [], st: [] }), a8); await page.waitForTimeout(150);
+      await bereich(page, 'heute'); await page.waitForTimeout(100);
+      const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+      const farben = await page.evaluate(() => { const rgb = e => { const c = getComputedStyle(e).color, m = c.match(/[\d.]+/g).slice(0, 3).map(Number); return /^color\(/.test(c) ? m.map(v => v * 255) : m; };
+        document.body.insertAdjacentHTML('beforeend', '<span id="__st"><b class="st-zl"><b class="st0">1</b><b class="st1">1</b></b></span>'); const r = [...document.querySelectorAll('#__st b b')].map(rgb); document.querySelector('#__st').remove(); return r; });
+      const kontrast = farben.map(c => hell ? 1.05 / (lum(c) + 0.05) : (lum(c) + 0.05) / 0.05);
+      await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
+      const schild = () => page.evaluate(() => [...document.querySelectorAll('#an-body .g-scrub text')].map(t => t.textContent).join(' '));
+      if (lesen) { const b = await page.evaluate(() => { const r = document.querySelector('#an-body .st-tag svg').getBoundingClientRect(); return { x: r.left + r.width * 0.337, y: r.top + r.height * 0.5 }; }); await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(80); }
+      const vor = await schild();
+      await page.clock.runFor(6e3); await page.waitForTimeout(50);
+      await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stressN', hr: [[a + 66e4, 95]], hz: [], hv: [], st: [] }), a8); await page.waitForTimeout(150);
+      const r = [vor, await schild(), await page.evaluate(() => JSON.parse(document.querySelector('#an-body .st-tag svg').dataset.pts).length), fehler.length]; await browser.close(); return [r, kontrast]; };
+    const m = await blatt(true, true), g = await blatt(false, false);
+    p.ok('abgelesener Wert bleibt nach einer neuen Messung stehen (Blatt hat danach vier Punkte)', m[0][0] !== '' && m[0][1] === m[0][0] && m[0][2] === 4 && m[0][3] === 0, JSON.stringify(m[0]));
+    gleich('Gegenfall: nichts abgelesen → kein Schild, Blatt zeichnet neu', g[0], ['', '', 4, 0]);
+    p.ok('hell: „gering“ und „mittel“ als Schrift mindestens 4,5 : 1 gegen Weiß', m[1].every(k => k >= 4.5), m[1].map(k => k.toFixed(2)).join(' · '));
+    p.ok('Gegenfall dunkel: „gering“ und „mittel“ bleiben hell (über 7 : 1 gegen Schwarz)', g[1].every(k => k >= 7), g[1].map(k => k.toFixed(2)).join(' · '));
+  }
   /* 14c. Tageslinie am Tag der Zeitumstellung, Audit 20./21.12. (Fund T1b-5), Zone Europe/Berlin. So 25.10.2026 hat 25 Stunden: Messungen in Ruhe 17:00–23:45 Winterzeit
           alle 5 min, jetzt 23:50. Die Linie teilt den Tag durch seine wahre Länge: 18:00 Uhr liegt 19 Stunden nach Mitternacht → X = 19 ÷ 25 × 360 = 273,6, genau über der
           Beschriftung „18:00“; der letzte Punkt (23:45, 24,75 Std) bei 356,4, also im Bild; auf der Karte von Heute (140 breit) bei 138,6. Am Stand v320 (feste 24 Stunden):
