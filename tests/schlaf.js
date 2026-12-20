@@ -607,6 +607,10 @@ lauf(async () => {
     gleich('Messungen nach dem Aufwachen zählen als wach: Ø 44, wach 65, im Schlaf 3', await oeff([[U(5, 16), 56], [U(5, 22), 95], [U(5, 27), 95]], []), [[44, 65, 3, 65, 3], [5, 10, 0], []]);
     gleich('HRV wirkt auf die wachen Messungen der Viertelstunde (75), nicht auf die im Schlaf (3): Ø 51', await oeff([[U(5, 16), 56], [U(5, 22), 95], [U(5, 27), 95]], [[U(5, 21), 40]]), [[51, 75, 3, 75, 3], [5, 0, 10], []]);
     gleich('Gegenfall: ganz im Schlaf (120 → 100) und ganz wach (60 → 9) wie bisher', await oeff([[U(5, 1), 120], [U(5, 31), 60]], []), [[55, 9, 100, 100, 9], [15, 0, 15], []]);
+    /* Zweiter Durchgang (zweit1-3): „jede fünfte Messung über 45 %“ zählt nur wache Messungen. Viertelstunde 05:15: vier im Schlaf (56 → 3), dann wach 05:21, 05:23, 05:25 (60) und
+       05:27 (130: (130 − 50) ÷ 140 = 0,57 > 0,45). Wach erhöht 1 von 4 = jede vierte → die Viertelstunde ist bewegt, ihre wachen Messungen und die Viertelstunde danach (05:31) fallen
+       heraus; es bleiben die vier im Schlaf: sz = [3, –, 3, 3, 3]. Vorher teilte der Nenner durch alle 8 (1 von 8) und die wachen Messungen zählten (Ø wach 9). */
+    gleich('gemischte Viertelstunde: jede fünfte zählt nur unter den wachen Messungen', (await oeff([[U(5, 16), 56], [U(5, 17), 56], [U(5, 18), 56], [U(5, 19), 56], [U(5, 21), 60], [U(5, 23), 60], [U(5, 25), 60], [U(5, 27), 130], [U(5, 31), 60]], []))[0], [3, null, 3, 3, 3]);
   }
   /* 14e. Lücke vor dem Einschlafen, Audit 20./21.12. (Fund T1b-11): Bett erst nach Mitternacht (Schlaf 01:00–07:00), jetzt 08:00. Puls 00:00, 00:05, 00:10 (wach), dann die Uhr
           50 Minuten am Ladegerät, ab 01:05 wieder alle 5 min. Die Zeit ohne Uhr vor dem Schlaf bekommt ihre Fläche: 00:10 bis 01:00 → x = 10 ÷ 1440 · 360 = 2,5, Breite 12,5.

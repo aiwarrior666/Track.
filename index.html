@@ -11016,7 +11016,7 @@ function stViertel() {
   const x = T.kp[d.tag] || {}, bs = stBasis(d.tag), ruhe = bs.ruhe, mx = blMax(d.tag), o = {}, V = 9e5;
   const schlaf = t => x.na && t >= x.na && t < x.nb;
   d.hr.forEach(q => { const r = (q[1] - ruhe) / (mx - ruhe), n = schlaf(q[0]), k = Math.floor(q[0] / V) * V, z = o[k] = o[k] || { v: [], p: [], alle: 0, hoch: 0 };
-    z.alle++; if (!n && r > 0.45) { z.hoch++; return; }
+    if (!n) z.alle++; if (!n && r > 0.45) { z.hoch++; return; }   // alle und hoch zählen nur wache Messungen (Regel „jede fünfte“; zweiter Durchgang, zweit1-3)
     const v = clamp((r - 0.03) / 0.45, 0, 1) * 100; z.v.push(v); z.p.push([q[0], v, !!n]); });
   const tr = stTraining(d.tag), schritte = k => d.st.filter(q => q[0] >= k && q[0] < k + V).reduce((a, q) => a + q[1], 0);
   /* belastet: erhöhter Puls oder Training in der Viertelstunde (auch ohne eigene Messung, damit die Erholung danach stimmt) */
