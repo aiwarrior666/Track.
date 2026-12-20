@@ -117,11 +117,11 @@ lauf(async () => {
            Gegenfall: Gelingt das Einlesen, gilt der Stand der Datei als letzte Sicherung und die Ruhe endet (wie bisher). */
   { const o = await oeffnen({ skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: { [tag(3)]: 80 } } } }), p = o.page;
     const waage = () => p.evaluate(d => window.TrackHuelle.gewichte([{ id: 'WAAGE-1', d, kg: 79.4 }]), tag(1)).then(() => p.waitForTimeout(250));
-    await p.evaluate(() => { window.__voll = true; }); await waage();
+    await p.evaluate(() => { window.__voll = true; }); await waage(); await waage();   // zweimal (zweiter Durchgang, zweit4-2: die zweite Lieferung setzte den Merker doch)
     const m1 = await p.evaluate(() => localStorage.getItem('takt.hgw') || '');
     await p.evaluate(() => { window.__voll = false; }); await p.reload(); await p.waitForTimeout(300); await waage();
     const w = (await gespeichert(p)).W.entries[tag(1)], m2 = await p.evaluate(() => localStorage.getItem('takt.hgw') || '');
-    P.ok('Gewicht der Waage, Speichern scheitert: Kennung nicht gemerkt; nach dem Neustart wird das Gewicht übernommen', !/WAAGE-1/.test(m1) && w === 79.4 && /WAAGE-1/.test(m2), JSON.stringify([m1, w, m2]));
+    P.ok('Gewicht der Waage, Speichern scheitert (zweimal geliefert): Kennung nicht gemerkt; nach dem Neustart wird das Gewicht übernommen', !/WAAGE-1/.test(m1) && w === 79.4 && /WAAGE-1/.test(m2), JSON.stringify([m1, w, m2]));
     await o.browser.close(); }
   { const o = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: { [tag(3)]: 80 } } } }), p = o.page;
     const lies = async kg => { await p.setInputFiles('#bk-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'takt', v: 1, exported: new Date(Date.now() - 3600e3).toISOString(), W: { entries: { [tag(1)]: kg } } })) }); await p.waitForTimeout(400);

@@ -66,6 +66,7 @@
      --amb-k ist die Stärke des Lichts hinter der Seite, --licht seine Farbe; --c2-… ist je Bereich die zweite Farbe der Verläufe. */
   --cut:#FFFFFF; --schild:#E2E6F0; --amb-k:38%; --licht:#9DB3FF;   /* hell (v179): ein kühles, ruhiges Licht von oben wie im dunklen Modus; bis v178 weiß und damit unsichtbar */
   --danger:#C8001A;
+  --st0-t:#0E7490; --st1-t:#8A6400;   /* Stress „gering“ und „mittel“ als Schrift, hell ab 4,5 : 1 (Audit 21.12., T2a-1; zweiter Durchgang: als Variablen, nur für Schrift) */
   --rot:#C82A26; --mk:100%; --kt:38%; --kg:#FFFFFF; --kgp:20%;   /* Kalender wie iOS: heute rot; Zeichen im Monat (--mk) und Blöcke im Tag (--kgp Anteil der Kalenderfarbe auf --kg, Schrift --kt) */
   --good:#047857;
   /* Bereiche im Fortschritt (v242, sein Wort: „gleiche Farben wie in der Lernuhr, Uni blau wie EBM, Promotion orange, Rest überlegst du dir, dann alles einheitlich“):
@@ -97,6 +98,7 @@
   /* Graphit (v181, seine Wahl am 2.12. nach Bildern: „ich mag Graphit sehr“, Knöpfe blau): fast schwarzer, neutraler Grund ohne Blaustich, Flächen aus neutralem Glas, ruhiges weißes Licht von oben.
      Das Nachtblau von „Aurora“ (v161 bis v180) bleibt wählbar (Einstellungen → Darstellung, E.grund 'nacht', Block :root[data-grund="nacht"] darunter). */
   :root{
+    --st0-t:var(--pf-sport2); --st1-t:#FFD60A;   /* Stress-Schrift dunkel wie bis v320 */
     --bg:#0A0A0B; --glass:rgba(30,30,32,.62); --glass-sel:rgba(255,255,255,.12); --tab-cut:#1B1B1D; --sheet-fest:#17171A; --ink:#F5F5F7; --muted:#A1A1A6; --line:rgba(255,255,255,.09);
     /* Flächen sind durchscheinend (Weiß mit wenig Deckkraft) */
     --surface:rgba(255,255,255,.055); --fill:rgba(255,255,255,.1); --sel:rgba(255,255,255,.16);
@@ -1826,15 +1828,15 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 button.st-card:active{transform:scale(var(--nach-gross))}
 .st-tr{fill:var(--pf-sport2);opacity:.28}   /* Band „Training läuft“ in der Linie der Karte (seine Wahl 1C, 20.12.) */
 .st-kl{display:grid;gap:4px;min-width:0} .st-zt{font-size:var(--t-neben);color:var(--muted)}
-.st-zr{display:flex;gap:16px;margin-top:8px} .st-zl{display:grid;gap:2px} .st-zl b{font-family:var(--mono);font-weight:400;font-size:var(--t-mittel);color:var(--st)} .st-zl small{font-size:var(--t-etikett);color:var(--muted)}
+.st-zr{display:flex;gap:16px;margin-top:8px} .st-zl{display:grid;gap:2px} .st-zl b{font-family:var(--mono);font-weight:400;font-size:var(--t-mittel);color:var(--st-t)} .st-zl small{font-size:var(--t-etikett);color:var(--muted)}
 .st-bogen{position:relative;width:96px;aspect-ratio:1;display:block} .st-bogen.gross{width:200px} .st-bogen svg{width:100%;height:100%;overflow:visible}
 .st-bogen b{position:absolute;left:0;right:0;top:34%;text-align:center;font-family:var(--mono);font-weight:400;font-size:var(--t-mittel)} .st-bogen.gross b{font-size:var(--t-gross);top:30%}
-.st-bogen .st-wo{position:absolute;left:0;right:0;top:60%;text-align:center;font-size:var(--t-etikett);font-weight:600;color:var(--st)} .st-bogen.gross .st-wo{font-size:var(--t-text);top:62%}
+.st-bogen .st-wo{position:absolute;left:0;right:0;top:60%;text-align:center;font-size:var(--t-etikett);font-weight:600;color:var(--st-t)} .st-bogen.gross .st-wo{font-size:var(--t-text);top:62%}
 .st-fg{fill:none;stroke-width:6;stroke-linecap:round}
 .st-tick{stroke:var(--bg);stroke-width:2}
-.st-z span.st0,.st-z span.st1,.st-z span.st2{color:color-mix(in srgb,var(--st) 82%,var(--ink))}
-.st0{--st:var(--pf-sport2)} .st1{--st:#FFD60A} .st2{--st:var(--rot)}
-@media (prefers-color-scheme:light){.st0{--st:#0E7490} .st1{--st:#8A6400}}   /* hell: Schrift ab 4,5 : 1 (Audit 21.12., T2a-1: „gering“ stand mit 1,6 : 1 da, „mittel“ mit 2,9 : 1); Linie und Bogen behalten ihre Farben */
+.st-z span.st0,.st-z span.st1,.st-z span.st2{color:color-mix(in srgb,var(--st-t) 82%,var(--ink))}
+.st0{--st:var(--pf-sport2);--st-t:var(--st0-t)} .st1{--st:#FFD60A;--st-t:var(--st1-t)} .st2{--st:var(--rot);--st-t:var(--rot)}
+@media (prefers-color-scheme:light){.st1{--st:#B8860B}}   /* Linie und Balken hell wie bis v320; die Schrift nimmt --st-t (zweiter Durchgang, zweit4-5) */
 .st-kB{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:8px 12px} .st-kB .st-zr{grid-column:1/-1;margin-top:0}
 .st-mini{width:140px;height:44px;overflow:visible}
 .st-kopfg{display:flex;justify-content:center;margin:4px 0 8px}
@@ -4642,7 +4644,7 @@ function lEin(wert, liste, rich) {
 function lGleich(r, alle) {
   if (!r.rt) return null;
   const d = (a, b) => { const p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180; return 6371000 * Math.hypot((b[1] - a[1]) * Math.PI / 180 * Math.cos((p1 + p2) / 2), p2 - p1); }, mi = q => q.rt[q.rt.length >> 1];
-  return alle.filter(q => q.id !== r.id && q.rt && (q.d < r.d || (q.d === r.d && q.id < r.id)) && Math.abs(q.m - r.m) <= r.m * 0.08 && d(q.rt[0], r.rt[0]) <= 150 && d(q.rt[q.rt.length - 1], r.rt[r.rt.length - 1]) <= 150 && d(mi(q), mi(r)) <= 300).pop() || null;
+  return alle.filter(q => q.id !== r.id && q.rt && laufVor(q, r) < 0 && Math.abs(q.m - r.m) <= r.m * 0.08 && d(q.rt[0], r.rt[0]) <= 150 && d(q.rt[q.rt.length - 1], r.rt[r.rt.length - 1]) <= 150 && d(mi(q), mi(r)) <= 300).pop() || null;
 }
 /* Kurve, mit der Karte verbunden: Tempo (Pace, oben schneller), Puls oder Höhe über der Zeit */
 function lKurve(r, art) {
@@ -9539,7 +9541,7 @@ function scrubAttr(a, cls) { return ' class="scrub' + (cls ? ' ' + cls : '') + '
 let scrubOn = null;
 let scrubSel = null;   // Punkt, der zuletzt unter dem Finger lag (für den Tick der Haptik)
 let scrubX = 0;   // wo zuletzt abgelesen wurde (stAntwort stellt das Schild nach dem Neuzeichnen des Blatts wieder hin)
-function scrubShow(svg, clientX, tipp) {
+function scrubShow(svg, clientX, tipp, still) {   // still: ohne Haptik (Schild nach dem Neuzeichnen wieder hinstellen; zweiter Durchgang, zweit4-1)
   scrubX = clientX;
   let pts = svg.scrubPts;
   if (!pts) { try { pts = svg.scrubPts = JSON.parse(svg.dataset.pts); } catch (e) { return; } }
@@ -9551,7 +9553,7 @@ function scrubShow(svg, clientX, tipp) {
     if (sx != null) pts.forEach(q => { if (Math.abs(q[0] - sx) < Math.abs(p[0] - sx)) p = q; }); }
   let g = svg.querySelector('.g-scrub');
   if (g && scrubSel === p[0]) return;   // derselbe Wert wie eben: nichts zu tun
-  if (svg.classList.contains('ph-svg')) { phScrub(svg, g, p, vb); scrubSel = p[0]; haptik('wahl'); return; }
+  if (svg.classList.contains('ph-svg')) { phScrub(svg, g, p, vb); scrubSel = p[0]; if (!still) haptik('wahl'); return; }
   /* Der Marker wird einmal gebaut und danach nur verschoben (bis v90 bei jeder Bewegung neu): Linie über die ganze Höhe, Punkt auf dem Wert, Schild oben.
      Er gleitet zum nächsten Wert (CSS), bleibt aber immer auf einem echten Wert stehen: Zwischen zwei Werten gibt es nichts abzulesen. */
   const neu = !g;
@@ -9579,7 +9581,7 @@ function scrubShow(svg, clientX, tipp) {
   if (svg.classList.contains('balken') || svg.classList.contains('ph-svg')) { svg.classList.add('wahl'); const tol = svg.classList.contains('ph-svg') ? 0.15 : 1; svg.querySelectorAll('[data-bx]').forEach(b => b.classList.toggle('sel', Math.abs(+b.dataset.bx - p[0]) < tol)); }
   /* Jeder neue Wert unter dem Finger tickt einmal */
   if (svg.dataset.lk) lMarker(svg, p[0]);   // Kurve eines Laufs: dieselbe Stelle auf der Karte
-  scrubSel = p[0]; haptik('wahl');
+  scrubSel = p[0]; if (!still) haptik('wahl');
 }
 /* Schlafphasen ablesen (v258, seine Wahl B, sein Wort 10.12.: „sieht noch zu billig aus und unfertig“): das Stück leuchtet, die übrigen treten zurück; darüber ohne Schild Phase, Dauer
    und leise die Uhrzeit. Seit v273 (sein Wort 12.12.: „Abtrennung haarscharf“, „mach es doch so wie bei Apple“) statt der Spalte hinter dem Stück eine Haarlinie durch seine Mitte wie in Health */
@@ -10964,7 +10966,7 @@ function stAntwort(o) {
   if (sEb && $('#ansheet').open) {
     const svs = () => Array.from(document.querySelectorAll('#an-body svg.scrub')), i = svs().findIndex(v => v.querySelector('.g-scrub')), x = scrubX, finger = !!scrubOn && i >= 0 && svs()[i] === scrubOn;
     anMalen();
-    if (i >= 0 && svs()[i]) { scrubShow(svs()[i], x); const g = svs()[i].querySelector('.g-scrub'); if (g) g.classList.add('sofort'); if (finger) scrubOn = svs()[i]; }
+    if (i >= 0 && svs()[i]) { scrubShow(svs()[i], x, false, true); const g = svs()[i].querySelector('.g-scrub'); if (g) g.classList.add('sofort'); if (finger) scrubOn = svs()[i]; }
   }
   stWeiter();
 }
@@ -11445,7 +11447,7 @@ function healthGewichte(list) {
   if (n || neuT) { Object.assign(tage, p.entries); try { localStorage.setItem('takt.hgwTag', JSON.stringify(tage)); } catch (e) {} if (!n) hSoon(); }   // nur neue Tage der Waage: Stand trotzdem schicken, damit die iPhone-App ihr Doppel in Health löscht
   /* Die Kennungen gelten erst als übernommen, wenn das Gewicht wirklich gespeichert ist (Audit 21.12., T3-2): Bis v320 stand der Merker auch nach einem gescheiterten Speichern,
      das Gewicht kam danach nie wieder */
-  if (n) { const fehl0 = speicherFehl; patchW(p); renderWeight(); renderHome(); if (speicherFehl > fehl0) return 0; }
+  if (n) { const fehl0 = speicherFehl; patchW(p); renderWeight(); renderHome(); if (speicherFehl > fehl0) { loadLocal(); renderWeight(); renderHome(); return 0; } }   /* Speicher der Seite auf den gespeicherten Stand zurück: Sonst stünde das Gewicht beim nächsten Mal schon da und der Merker käme doch (zweiter Durchgang, zweit4-2) */
   try { localStorage.setItem('takt.hgw', JSON.stringify(seen.slice(-300))); } catch (e) {}
   return n;
 }

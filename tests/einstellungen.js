@@ -236,7 +236,7 @@ lauf(async () => {
     && ue.includes('Kein Konto') && ue.includes('liest aus Apple Health') && ue.includes('schreibt es nach Health, solange „Mit Apple Health abgleichen“ an ist') && !ue.includes('einschaltest') && !ue.includes('Alles bleibt') && ue.includes('keine medizinische Beratung') && ue.includes('Outfit und IBM Plex Mono') && ue.includes('SIL Open Font License'), ue);
   P.ok('… der Fuß mit der Version steht dort nicht noch einmal; „‹ Einstellungen“ führt zurück und zeigt ihn wieder', await q6.evaluate(() => document.querySelector('#foot').hidden) && await (async () => { await q6.click('#es-zur'); await q6.waitForTimeout(40); return q6.evaluate(() => !document.querySelector('#foot').hidden && document.querySelector('#es-title').textContent === 'Einstellungen'); })());
   /* Löschen: erst Abbrechen (nichts passiert), dann ohne Sicherung weiter, das Wort entsperrt den Knopf */
-  await q6.evaluate(() => { localStorage.setItem('takt.start', '2026-11-20'); localStorage.setItem('takt.eingang', '["e1"]'); localStorage.setItem('takt.backup', String(Date.now() - 864e5)); localStorage.setItem('takt.recap', '2026-10'); localStorage.setItem('takt.hgw', '["h1"]');
+  await q6.evaluate(() => { localStorage.setItem('takt.start', '2026-11-20'); localStorage.setItem('takt.eingang', '["e1"]'); localStorage.setItem('takt.backup', String(Date.now() - 864e5)); localStorage.setItem('takt.recap', '2026-10'); localStorage.setItem('takt.hgw', '["h1"]'); localStorage.setItem('takt.diag', '{}'); localStorage.setItem('takt.diagp', '{}');
     const d = new Date(); localStorage.setItem('takt.svs', d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); });   // track-sicherung ging heute schon hoch
   await q6.click('#es-body [data-h="weg"]'); await q6.waitForTimeout(60);
   const w1 = await text(q6, '#weg-body');
@@ -253,7 +253,7 @@ lauf(async () => {
   P.ok('… „Löschen“ (auch mit Leerzeichen, groß oder klein) entsperrt', await q6.evaluate(() => !document.querySelector('[data-weg="los"]').disabled));
   await Promise.all([q6.waitForNavigation(), q6.click('#weg-body [data-weg="los"]')]); await q6.waitForTimeout(300);
   const ls6 = await q6.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
-  P.ok('Gelöscht: takt.v1, Sicherung-Erinnerung, Rückblick, Health-Merker', !('takt.backup' in ls6) && !('takt.recap' in ls6) && !('takt.hgw' in ls6) && !ls6['takt.v1'], Object.keys(ls6).join());
+  P.ok('Gelöscht: takt.v1, Sicherung-Erinnerung, Rückblick, Health-Merker, Messpunkte (Audit T3-7: takt.diag, takt.diagp)', !('takt.backup' in ls6) && !('takt.recap' in ls6) && !('takt.hgw' in ls6) && !('takt.diag' in ls6) && !('takt.diagp' in ls6) && !ls6['takt.v1'], Object.keys(ls6).join());
   P.ok('Bleiben: takt.start (sonst kämen seine Pläne zurück) und takt.eingang', ls6['takt.start'] === '2026-11-20' && ls6['takt.eingang'] === '["e1"]', Object.keys(ls6).join());
   P.ok('Gesetzt: takt.hgwRuh (Gewichte in Health bleiben)', ls6['takt.hgwRuh'] === '1', Object.keys(ls6).join());
   await q6.evaluate(() => window.TrackHuelle.info({ app: '4.1' })); await q6.waitForTimeout(100);

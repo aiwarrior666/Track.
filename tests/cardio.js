@@ -325,6 +325,16 @@ lauf(async () => {
       await bereich(g, 'training'); await g.click('#v-training .subtabs [data-v="cardio"]'); await g.waitForTimeout(100);
       if (!(await g.$('#v-training [data-t="lauf"][data-id="b"]'))) { await g.click('#v-training [data-fold="laeufe"]'); await g.waitForTimeout(80); }
       const z = await g.$$eval('#v-training [data-t="lauf"]', l => l.map(e => e.dataset.id).join('')); await o.browser.close(); return z; };
+    /* Zweiter Durchgang (zweit4-3): „Gleiche Runde“ vergleicht mit dem früheren Lauf nach der Uhrzeit, nicht nach der Kennung. Morgens 07:00 (30:00) und abends 19:00 (28:20)
+       dieselbe Runde; die Kennung des Abendlaufs ist kleiner. Erwartet: Morgenlauf ohne Vergleich, Abendlauf „1:40 schneller als …“. Bis dahin umgekehrt. */
+    { const rt = [[52.5, 13.4, 0, 40], [52.51, 13.41, 900, 42], [52.5, 13.4, 1800, 40]], run = (h, sek, t0) => ({ d: '2026-12-15', m: 5000, s: sek, hr: 140, a: 'z2', h, dv: 3, rt, t0, t1: t0 + sek * 1000 });
+      const o = await oeffnen({ uhr: new Date(2026, 11, 20, 12, 0), daten: { S: { routines: [], running: null }, LY: {}, T: { runs: { a_abend: run('AAAAAAAA-0000-4000-8000-000000000007', 1700, U(15, 19)), b_morgen: run('AAAAAAAA-0000-4000-8000-000000000008', 1800, U(15, 7)) } } } }), g = o.page;
+      await bereich(g, 'training'); await g.click('#v-training .subtabs [data-v="cardio"]'); await g.waitForTimeout(100);
+      if (!(await g.$('#v-training [data-t="lauf"][data-id="b_morgen"]'))) { await g.click('#v-training [data-fold="laeufe"]'); await g.waitForTimeout(80); }
+      const seite = async id => { await g.evaluate(() => { const d = document.querySelector('#ansheet'); if (d.open) d.close(); }); await g.waitForTimeout(60); await g.click('#v-training [data-t="lauf"][data-id="' + id + '"]'); await g.waitForTimeout(200);
+        return g.evaluate(() => { const h = [...document.querySelectorAll('#an-body h2.sec, #an-body .sec')].find(e => /Gleiche Runde/.test(e.textContent)); return h ? h.nextElementSibling.innerText.replace(/\s+/g, ' ') : 'keine'; }); };
+      const mo = await seite('b_morgen'), ab = await seite('a_abend'); await o.browser.close();
+      P.ok('gleiche Runde: Morgenlauf ohne Vergleich, Abendlauf 1:40 schneller als der Morgen', mo === 'keine' && /1:40 schneller/.test(ab), mo + ' | ' + ab); }
     const r1 = await liste(['a', 'b', 'c']), r2 = await liste(['c', 'b', 'a']), r3 = await liste(['b', 'c', 'a']);
     P.ok('drei Läufe eines Tages, nur zwei mit Uhrzeit: immer b, a, c (neuester zuerst), gleich bei jeder Reihenfolge', r1 === 'bac' && r2 === 'bac' && r3 === 'bac', [r1, r2, r3].join(' '));
     P.ok('keine Fehler (Audit 1e)', !q.fehler.length, q.fehler.join());

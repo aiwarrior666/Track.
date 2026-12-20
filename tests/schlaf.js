@@ -646,15 +646,31 @@ lauf(async () => {
       await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
       const schild = () => page.evaluate(() => [...document.querySelectorAll('#an-body .g-scrub text')].map(t => t.textContent).join(' '));
       if (lesen) { const b = await page.evaluate(() => { const r = document.querySelector('#an-body .st-tag svg').getBoundingClientRect(); return { x: r.left + r.width * 0.337, y: r.top + r.height * 0.5 }; }); await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(80); }
-      const vor = await schild();
+      const vor = await schild(), hap0 = await page.evaluate(() => window.__post.filter(m => m.art === 'haptik').length);
       await page.clock.runFor(6e3); await page.waitForTimeout(50);
       await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stressN', hr: [[a + 66e4, 95]], hz: [], hv: [], st: [] }), a8); await page.waitForTimeout(150);
-      const r = [vor, await schild(), await page.evaluate(() => JSON.parse(document.querySelector('#an-body .st-tag svg').dataset.pts).length), fehler.length]; await browser.close(); return [r, kontrast]; };
+      const hap = await page.evaluate(() => window.__post.filter(m => m.art === 'haptik').length) - hap0, balken = await page.evaluate(() => [...document.querySelectorAll('#an-body .st-zz em')].map(e => getComputedStyle(e).backgroundColor));
+      const r = [vor, await schild(), await page.evaluate(() => JSON.parse(document.querySelector('#an-body .st-tag svg').dataset.pts).length), fehler.length]; await browser.close(); return [r, kontrast, hap, balken]; };
     const m = await blatt(true, true), g = await blatt(false, false);
     p.ok('abgelesener Wert bleibt nach einer neuen Messung stehen (Blatt hat danach vier Punkte)', m[0][0] !== '' && m[0][1] === m[0][0] && m[0][2] === 4 && m[0][3] === 0, JSON.stringify(m[0]));
     gleich('Gegenfall: nichts abgelesen → kein Schild, Blatt zeichnet neu', g[0], ['', '', 4, 0]);
     p.ok('hell: „gering“ und „mittel“ als Schrift mindestens 4,5 : 1 gegen Weiß', m[1].every(k => k >= 4.5), m[1].map(k => k.toFixed(2)).join(' · '));
+    gleich('zweiter Durchgang (zweit4-1): das wieder hingestellte Schild schickt keinen Haptik-Impuls', m[2], 0);
+    gleich('zweiter Durchgang (zweit4-5): hell bleiben die Balken in ihren Farben wie bis v320 (hoch, mittel, gering); nur die Schrift ist dunkler', m[3], ['rgb(200, 42, 38)', 'rgb(184, 134, 11)', 'rgb(34, 211, 238)']);
     p.ok('Gegenfall dunkel: „gering“ und „mittel“ bleiben hell (über 7 : 1 gegen Schwarz)', g[1].every(k => k >= 7), g[1].map(k => k.toFixed(2)).join(' · '));
+  }
+  /* 14g. Stress des Tages löst die Sicherung von selbst nicht aus (Audit 21.12., T6-2). iPhone-App mit Sicherung (info mit sicherung), nichts eingetragen; dann kommt der Stress
+          des Tages und wird gespeichert (sz). Nach 305 s (die App wartet fünf Minuten nach einer Änderung): keine Sicherung. Am Stand v320 ging eine hinaus. Gegenfall: sz steht im Speicher. */
+  {
+    const kp = naechte(); kp[TK].nq = 50; const a8 = new Date(2026, 11, 9, 8, 0).getTime();
+    const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 12), skript: huelle, daten: daten(kp) });
+    await page.evaluate(() => window.TrackHuelle.info({ app: '4.4', health: 'an', sicherung: { t: Date.now(), aussen: 0, ordner: '', fehler: '', nochmal: false } })); await page.waitForTimeout(100);
+    const s0 = await page.evaluate(() => window.__post.filter(m => m.art === 'sicherung').length);
+    await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stress', hr: [[a, 60], [a + 3e5, 95], [a + 6e5, 60]], hz: [], hv: [], st: [] }), a8); await page.waitForTimeout(150);
+    await page.clock.runFor(305e3); await page.waitForTimeout(100);
+    const s1 = await page.evaluate(() => window.__post.filter(m => m.art === 'sicherung').length), sz = (await gespeichert(page)).T.kp[TK].sz;
+    gleich('Stress gespeichert, aber keine Sicherung von selbst ausgelöst', [s1 - s0, Array.isArray(sz), fehler.length], [0, true, 0]);
+    await browser.close();
   }
   /* 14c. Tageslinie am Tag der Zeitumstellung, Audit 20./21.12. (Fund T1b-5), Zone Europe/Berlin. So 25.10.2026 hat 25 Stunden: Messungen in Ruhe 17:00–23:45 Winterzeit
           alle 5 min, jetzt 23:50. Die Linie teilt den Tag durch seine wahre Länge: 18:00 Uhr liegt 19 Stunden nach Mitternacht → X = 19 ÷ 25 × 360 = 273,6, genau über der
