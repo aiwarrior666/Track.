@@ -49,6 +49,7 @@ Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleic
 - `start.js`: leerer Start (Gruß, Einrichten, leere Seite Gym).
 - `dropsuper.js`: Drop- und Supersatz im laufenden Training ein- und ausschalten.
 - `ebenen.js`: Ebenen und Fortschritt (Gym „Kraft“, Training → Fortschritt).
+- `nachrechnen.js`: schließt die Lücken aus der Mutationsprobe des Audits (Teil 7): Erholung (Gewichte, Bereich, Trend), Belastung (Ziel, Verhältnis, Höchstpuls, Ruhepuls, Kraft, Frau), Stress-Grenzen, Felder in `track-heute`, Urteile und Prognose im Cardio, Schlafscore-Grenzen, Bedarf, Schlafenszeit, Aufgabe mit Wiederholung. Jede Erwartung fest und von Hand gerechnet; 46 gezielte Verfälschungen werden rot. `NUR=erholung,…` für einzelne Abschnitte.
 - `vorschau.js` (kein Test): baut eine Vorschau des Arbeitsstands mit Beispieldaten als eine Seite.
 - Grenztage und `am.js` wirken nur auf Reihen, die ihre Uhr nicht selbst stellen: `schlaf`, `gesundheit`, `cardio`, `alter` und `server` laufen immer an ihren festen Tagen (Audit 21.12., T7-9); ihre Datumsgrenzen prüfen sie in eigenen Fällen.
 - `node tests/grenzen.js [reihe …]`: dieselben Reihen an sieben Grenztagen des Kalenders (ohne Angabe: gym).
