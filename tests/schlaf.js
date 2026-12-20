@@ -481,29 +481,41 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
-  /* 14b. Flächen im Blatt Stress wie der Schlaf (seine Wahl 20.12.: Linie läuft über Lücken, aber „markiert wie bei Schlaf, wenn z. B. Training oder Uhr nicht getragen“).
-          Puls 5:30–8:55 und 10:00–11:55 alle 5 min (die Nacht endet 5:20: die Zeit im Schlaf und die 10 Minuten danach sind keine Lücke), dazwischen 65 min ohne Messung → Fläche „Ohne Uhr“ von 8:55 bis 10:00 (x = 535 ÷ 1440 · 360 = 133,8; Breite 16,3).
-          Training 10:30–11:00 (zt) → Fläche „Training“ (x 157,5; Breite 7,5). Die Linie bleibt eine einzige. Jetzt 12:00: nach der letzten Messung keine Fläche.
-          Gegenfall: durchgehend gemessen, kein Training → keine Fläche außer dem Schlaf. */
+  /* 14b. Zeiträume im Blatt Stress (seine Wahl 20.12.: Linie läuft über Lücken; statt der Wörter von v319 „für alles Symbole … genau die Zeit abdecken“, Wahl C):
+          zarte Fläche über die ganze Zeit ohne gezählte Werte, farbige Kante oben, Symbol über dem Feld. Die Nacht endet 5:20, jetzt 12:00, Breite 360 = 24 Std.
+          Puls 5:30–8:55 und 10:00–11:55 alle 5 min: 65 min ohne Messung → „ohne Uhr“ von 8:55 bis 10:00 (x = 535 ÷ 1440 · 360 = 133,8; Breite 16,3).
+          Training 10:30–11:00 (zt): gezählt wird zuletzt 10:25, danach Training und 60 min Erholung → Fläche „Training“ von 10:25 bis jetzt (x 156,3; Breite 23,8),
+          nicht nur über dem Training selbst (v319: 157,5 und 7,5; die Linie lief daneben ohne Werte weiter). Symbole in der Reihenfolge Mond, Uhr, Hantel; keine Wörter; eine Linie.
+          Gegenfälle: durchgehend gemessen ohne Training → nur der Mond; Uhr nach dem Aufwachen abgelegt → „ohne Uhr“ erst ab 5:20; 30 min Gehen mit ruhigem Puls
+          (Schritte 9:00–9:30, zwei Viertelstunden fallen heraus) → Fläche „Bewegung“ 8:55–9:30 (x 133,8; Breite 8,8); Training seit 3 Std vorbei und nichts mehr gemessen
+          → die Fläche endet 75 min nach dem Training (11:00 + 75 min = 12:15), nicht erst jetzt (14:00). Abstand zur Karte „Hoch, Mittel, Gering“ 12 px (bis v319 0). */
   {
     const kp = naechte(); kp[TK].nq = 50; const a8 = new Date(2026, 11, 9, 8, 0).getTime(), H = 36e5;
-    const blatt = async (luecke, zt) => {
-      const d = Object.assign(daten(kp), { K: { ex: { a: { n: 'Bankdrücken' } }, log: zt ? { [TK]: { a: [[60, 8]] } } : {}, plans: {}, meta: zt ? { [TK]: { dur: 1800, plan: null, zt } } : {}, live: null } });
-      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: d });
-      await page.evaluate(([a, H, luecke]) => { const hr = []; for (let t = a - 2.5 * H; t < a + 4 * H; t += 3e5) if (!luecke || t < a + H || t >= a + 2 * H) hr.push([t, 60]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, [a8, H, luecke]); await page.waitForTimeout(150);
+    const blatt = async (o = {}) => {
+      const zt = o.zt, d = Object.assign(daten(kp), { K: { ex: { a: { n: 'Bankdrücken' } }, log: zt ? { [TK]: { a: [[60, 8]] } } : {}, plans: {}, meta: zt ? { [TK]: { dur: 1800, plan: null, zt } } : {}, live: null } });
+      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, o.jetzt || 12, 0), skript: huelle, daten: d });
+      await page.evaluate(([a, H, o]) => { const hr = [], st = []; for (let t = a - (o.ab8 ? 0 : 2.5) * H; t < a + 4 * H; t += 3e5) if (!o.luecke || t < a + H || t >= a + 2 * H) hr.push([t, 60]);
+        if (o.gehen) for (let t = a + H; t < a + 1.5 * H; t += 6e4) st.push([t, 20]);
+        window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st }); }, [a8, H, o]); await page.waitForTimeout(150);
       await bereich(page, 'heute'); await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
-      const r = await page.evaluate(() => { const s = document.querySelector('#an-body .st-tag svg'), z = q => [...s.querySelectorAll(q)].map(e => e.tagName === 'text' ? e.textContent : [Math.round(+e.getAttribute('x') * 10) / 10, Math.round(+e.getAttribute('width') * 10) / 10]);
-        return { ohne: z('rect.st-bd.ohne'), tr: z('rect.st-bd.tr'), worte: z('text.st-bt'), linien: s.querySelectorAll('path.st-l').length, schlaf: s.querySelectorAll('rect.st-nacht').length }; });
+      const r = await page.evaluate(() => { const s = document.querySelector('#an-body .st-tag svg'), z = q => [...s.querySelectorAll(q)].map(e => [Math.round(+e.getAttribute('x') * 10) / 10, Math.round(+e.getAttribute('width') * 10) / 10]);
+        const k = document.querySelector('#an-body .st-tag').getBoundingClientRect(), zt = document.querySelector('#an-body .st-zeit').getBoundingClientRect(), sy = [...s.querySelectorAll('g.st-sy')];
+        return { ohne: z('rect.st-bd.ohne'), tr: z('rect.st-bd.tr'), bew: z('rect.st-bd.bew'), sym: sy.map(e => e.classList[1]), kanten: s.querySelectorAll('rect.st-bk').length, worte: s.querySelectorAll('text.st-bt, text.st-nt').length,
+          linien: s.querySelectorAll('path.st-l').length, abstand: Math.round(zt.top - k.bottom), imBild: sy.every(e => { const b = e.getBoundingClientRect(); return b.top >= k.top && b.bottom <= k.bottom && b.left >= k.left && b.right <= k.right; }) }; });
       await browser.close(); return [r, fehler.length]; };
-    const m = await blatt(true, [[a8 + 2.5 * H, a8 + 3 * H]]), g0 = await blatt(false, null);
     const nah = (ist, soll) => !!ist && Math.abs(ist[0] - soll[0]) <= 0.11 && Math.abs(ist[1] - soll[1]) <= 0.11;
-    p.ok('Blatt Stress: Fläche „Ohne Uhr“ über die 65 Minuten ohne Messung, Fläche „Training“ über die Einheit, je mit Wort; die Linie bleibt eine', m[0].ohne.length === 1 && nah(m[0].ohne[0], [133.8, 16.3]) && m[0].tr.length === 1 && nah(m[0].tr[0], [157.5, 7.5]) && JSON.stringify(m[0].worte) === '["Ohne Uhr","Training"]' && m[0].linien === 1 && m[1] === 0, JSON.stringify(m));
-    /* Uhr nach dem Aufwachen abgelegt: Nacht bis 5:20, erste Messung 8:00 → „Ohne Uhr“ von 5:20 (x 80) bis 8:00 (Breite 40), nicht schon ab Mitternacht über den Schlaf */
-    { const d = daten(kp), o = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: d });
-      await o.page.evaluate(([a, H]) => { const hr = []; for (let t = a; t < a + 4 * H; t += 3e5) hr.push([t, 60]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, [a8, H]); await o.page.waitForTimeout(150);
-      await bereich(o.page, 'heute'); await o.page.click('#v-heute .st-card'); await o.page.waitForTimeout(300);
-      gleich('Uhr nach dem Aufwachen abgelegt: „Ohne Uhr“ erst ab dem Ende des Schlafs (5:20–8:00), nicht über den Schlaf', await o.page.$$eval('#an-body .st-tag rect.st-bd.ohne', l => l.map(e => [+e.getAttribute('x'), +e.getAttribute('width')])), [[80, 40]]); await o.browser.close(); }
-    gleich('Gegenfall: durchgehend gemessen, kein Training → nur der Schlaf als Fläche', [g0[0].ohne, g0[0].tr, g0[0].worte, g0[0].linien, g0[0].schlaf, g0[1]], [[], [], [], 1, 1, 0]);
+    const m = await blatt({ luecke: true, zt: [[a8 + 2.5 * H, a8 + 3 * H]] });
+    p.ok('Blatt Stress: Fläche „ohne Uhr“ über die 65 Minuten ohne Messung; Fläche „Training“ über die ganze Zeit ohne Werte (Training und Erholung danach)', m[0].ohne.length === 1 && nah(m[0].ohne[0], [133.8, 16.3]) && m[0].tr.length === 1 && nah(m[0].tr[0], [156.3, 23.8]) && m[1] === 0, JSON.stringify(m));
+    gleich('… Symbole Mond, Uhr, Hantel über dem Feld und in der Karte, je Zeitraum eine Kante, keine Wörter, eine Linie', [m[0].sym, m[0].kanten, m[0].worte, m[0].linien, m[0].imBild], [['mond', 'ohne', 'tr'], 3, 0, 1, true]);
+    gleich('… 12 px zwischen Tageslinie und der Karte „Hoch, Mittel, Gering“', m[0].abstand, 12);
+    const g0 = await blatt();
+    gleich('Gegenfall: durchgehend gemessen, kein Training → nur der Mond über dem Schlaf, keine Fläche', [g0[0].ohne, g0[0].tr, g0[0].bew, g0[0].sym, g0[0].linien, g0[1]], [[], [], [], ['mond'], 1, 0]);
+    const g1 = await blatt({ ab8: true });
+    gleich('Uhr nach dem Aufwachen abgelegt: „ohne Uhr“ erst ab dem Ende des Schlafs (5:20–8:00), nicht über den Schlaf', g1[0].ohne, [[80, 40]]);
+    const g2 = await blatt({ gehen: true });
+    p.ok('30 Minuten Gehen mit ruhigem Puls: Fläche „Bewegung“ von 8:55 bis 9:30 mit dem Gehenden', g2[0].bew.length === 1 && nah(g2[0].bew[0], [133.8, 8.8]) && JSON.stringify(g2[0].sym) === '["mond","bew"]' && !g2[0].ohne.length, JSON.stringify(g2));
+    const g3 = await blatt({ zt: [[a8 + 2.5 * H, a8 + 3 * H]], jetzt: 14 });
+    p.ok('Training seit 3 Std vorbei, nichts mehr gemessen: die Fläche endet 75 min nach dem Training (10:25–12:15: x 156,3; Breite 27,5), nicht erst jetzt', g3[0].tr.length === 1 && nah(g3[0].tr[0], [156.3, 27.5]), JSON.stringify(g3));
   }
   /* 15. [DIAG-st01] Messpunkt Puls (20.12.): nur Zeiten und Zähler. Nacht bis 5:20, Training 6:00–7:00 (zt), jetzt 8:12.
          Puls im Schlaf 4:00–4:55 alle 5 min (12, Abstand 300 s), im Training 6:00–6:10 alle 5 s (121, Abstand 5), danach 8:00–8:10 alle 30 s (21, Abstand 30); RMSSD 8:00, 8:05, 8:10.
