@@ -3799,6 +3799,8 @@ const DF_SHORT = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'shor
 const DF_ROW = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
 const DF_YEAR = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 const DF_LONG = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+/* Kurzes Datum, mit Jahr, sobald es nicht das laufende ist (Audit 21.12., T1c-2: „Beginn · 15. Nov.“ für einen Wert vom Vorjahr) */
+const dKurzJ = k => { const d = parseKey(k); return DF_SHORT.format(d) + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); };
 function dRow(k) {
   const tk = todayKey();
   if (k === tk) return 'Heute';
@@ -3993,7 +3995,7 @@ function gewichtRender() {
     }
     zielZ = reached ? 'erreicht' : Math.round(p * 100) > 0 ? Math.min(99, Math.round(p * 100)) + ' %' : 'noch ' + kg(Math.abs(need)) + ' kg';
   }
-  const tempo = rate == null ? '' : '<span class="' + (W.goal == null || reached ? '' : wider ? 'down' : 'up') + '">' + signed(rate) + ' kg pro Woche</span>';
+  const tempo = rate == null ? '' : '<span class="' + (W.goal == null || reached || kg(Math.abs(rate)) === '0,0' ? '' : wider ? 'down' : 'up') + '">' + signed(rate) + ' kg pro Woche</span>';
   /* Ohne Wochenleiste (v270, sein Wort 12.12.: „bei Finanzen und Gewicht den Kalender rausnehmen“) */
   let h = '<section class="hero w-hero"><p class="date">Gewicht · ' + schnittT() + '</p>' +
     '<h1><span class="num">' + kg(last.m) + '</span><span class="unit">kg</span></h1>' +
@@ -4006,7 +4008,7 @@ function gewichtRender() {
   const knopf = (dot, label, val, attr, cls) => '<button type="button" class="kv" ' + attr + '><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></button>';
   h += '<div class="card a-liste">' +
     (W.goal != null ? knopf('var(--c-weight)', 'Ziel ' + kg(W.goal) + ' kg', zielZ, 'data-w="goal" aria-label="Ziel ändern"', wider ? 'neg' : '') : knopf('var(--mid)', 'Ziel festlegen', '', 'data-w="goal"')) +
-    (all.length > 1 ? aZeile('var(--mid)', 'Seit ' + DF_SHORT.format(parseKey(first.k)), signed(last.m - first.w) + ' kg') : '') +   // erst ab zwei Einträgen, sonst „0,0 kg seit heute“ (Audit 5.12.)
+    (all.length > 1 ? aZeile('var(--mid)', 'Seit ' + dKurzJ(first.k), signed(last.m - first.w) + ' kg') : '') +   // erst ab zwei Einträgen, sonst „0,0 kg seit heute“ (Audit 5.12.)
     knopf('var(--mid)', when.charAt(0).toUpperCase() + when.slice(1) + ' gewogen', kg2(last.w) + ' kg', 'data-w="add" aria-label="' + (hasToday ? 'Heutigen Eintrag ändern' : 'Heute eintragen') + '"') + '</div>';
   h += '<button type="button" class="' + (hasToday ? 'ghost center' : 'primary') + '" data-w="add">' + (hasToday ? 'Heutigen Eintrag ändern' : 'Heute eintragen') + '</button>';
 
@@ -4984,7 +4986,7 @@ function fWerte() {
      je volle Woche ein Wert (alTempo am Sonntag), die Zahl ist die letzte volle Woche und ändert sich nur montags. Unten ist besser (1x = wie die Zeit). Seit 18.12. so viele Wochen,
      wie der Zeitraum braucht (Alles: zwei Jahre) */
   if (isKey(E.geb)) { const tp = [], so = parseKey(alWoche()), nw = fZrT() ? Math.ceil(fZrT() / 7) + 2 : 104; for (let i = nw; i >= 0; i--) { const t = keyOf(addDays(so, -7 * i)), v = alTempo(t); if (v != null) tp.push({ d: t, v }); }
-    l.push({ k: 'al', n: 'Alterungstempo', c: 'var(--pf-sport)', r: -1, pts: tp, w: alTx, dv: (a, b) => fSigned(b - a, 1, 'x') }); }
+    l.push({ k: 'al', n: 'Alterungstempo', c: 'var(--pf-sport)', r: -1, pts: tp, w: alTx, dv: (a, b) => fSigned(b - a, 1, 'x'), ob: 1 }); }   /* ob: ohne Kachel „Beginn“, die Wochen reichen nur so weit zurück wie der Zeitraum (Audit 21.12., T1c-1) */
   return l.filter(q => q.pts.length >= 2);
 }
 /* Werte im Zeitraum (heute eingeschlossen), dazu der letzte Wert davor als Anfang, sonst beginnt eine Kurve mit wenigen Werten mitten im Fenster. Audit 18.12.: nur, wenn er höchstens
@@ -5022,10 +5024,10 @@ function fEbeneHTML() {
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
     gFlaeche(line, 0, VH) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
   /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert als kleine Kachel (Variante A, seine Wahl offen gelassen, mein Vorschlag) */
-  const zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + DF_SHORT.format(parseKey(a.d)) + ' – ' + DF_SHORT.format(parseKey(z.d)) + '</p>' + fZrHTML() + '</div>',
+  const zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + dKurzJ(a.d) + ' – ' + dKurzJ(z.d) + '</p>' + fZrHTML() + '</div>',
     hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
-    gr = '<div class="a-graph w-graph f-g">' + svg + '</div>', bw = q.w(best.v), bd = DF_SHORT.format(parseKey(best.d));
-  return zr + hero() + gr + '<div class="figs">' + fig(bw, '', 'Bester Wert · ' + bd) + (anf.d !== a.d ? fig(q.w(anf.v), '', 'Beginn · ' + DF_SHORT.format(parseKey(anf.d))) : '') + '</div>';
+    gr = '<div class="a-graph w-graph f-g">' + svg + '</div>', bw = q.w(best.v), bd = dKurzJ(best.d);
+  return zr + hero() + gr + '<div class="figs">' + fig(bw, '', 'Bester Wert · ' + bd) + (anf.d !== a.d && !q.ob ? fig(q.w(anf.v), '', 'Beginn · ' + dKurzJ(anf.d)) : '') + '</div>';
 }
 
 /* ---------- Training: Kraft ---------- */
@@ -11759,7 +11761,7 @@ const AL_B = Math.LN2 / 8;   // Gompertz: Verdopplung alle 8 Jahre (Steigung ≈
 /* Lineare Stützstellen: x aufsteigend, außerhalb flach (nie über die Daten der Studie hinaus) */
 const alStuetz = (p, x) => { if (x <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (x <= p[i][0]) { const a = p[i - 1], b = p[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return p[p.length - 1][1]; };
 /* VO2max-Median (FRIEND-Register, Laufband, Kaminsky 2015; Mitte jedes Jahrzehnts), ml/kg/min */
-const AL_VO = { m: [[25, 48.0], [35, 42.4], [45, 37.8], [55, 32.6], [65, 28.2], [75, 24.4]], w: [[25, 37.6], [35, 30.9], [45, 27.0], [55, 22.8], [65, 20.1], [75, 18.3]] };
+const AL_VO = { m: [[25, 48.0], [35, 42.4], [45, 37.8], [55, 32.6], [65, 28.2], [75, 24.4]], w: [[25, 37.6], [35, 30.2], [45, 26.7], [55, 23.4], [65, 20.0], [75, 18.3]] };   /* Frauen 30–69 nach Tabelle 3 der Quelle berichtigt (Audit 21.12., T1c-11; bis v320 30,9 · 27,0 · 22,8 · 20,1) */
 /* Gewichte gegen Überschneidung: VO2max misst Fitness am besten; Ruhepuls, Schritte und Trainingsminuten hängen an ihr. Schlafdauer und Regelmäßigkeit überschneiden sich etwas. */
 const AL_G = { vo: 1, rp: 0.5, sc: 0.5, ex: 0.5, kr: 0.75, sl: 0.75, sri: 0.5 };   // Schlafrhythmus halb: aus der Uhr nur der Hauptschlaf, nicht wie in der Studie
 /* Die Teile: k Schlüssel, n Name, u Einheit, q Quelle; j(x, alter) → [Jahre, unten, oben] ungewichtet */
@@ -11803,7 +11805,8 @@ function alWerte(t, n) {
   const sc = mit('sc'); if (sc.length >= 14) o.sc = schnitt(sc);
   if (sc.length >= 14) { const ex = tage.filter(d => T.kp[d] && T.kp[d].sc).map(d => T.kp[d].ex || 0); o.ex = schnitt(ex) * 7; }   // Tage mit Schritten = Uhr oder iPhone dabei; ohne Minuten 0
   const gym = svGymTage(); if (gym.length && gym[0] <= t) { const ab = tage.filter(d => d >= gym[0]); if (ab.length >= 14) o.kr = ab.reduce((a, d) => a + alKraft(d), 0) * 7 / ab.length; }   // erst ab der ersten Gym-Einheit (davor weiß Track. nichts)   // erst, wenn es Gym-Einheiten gibt (davor weiß Track. nichts)
-  const sl = mit('sl'); if (sl.length >= 14) o.sl = schnitt(sl);
+  /* Schlafdauer wie überall der Hauptschlaf (slMin: REM + Kern + Tief, sonst sl), nicht aller Schlaf des Tages samt Mittagsschlaf (Audit 21.12., T1c-6; BEREICHE.md, „Erholung, Teil Schlaf“) */
+  const sl = tage.map(d => T.kp[d] ? slMin(T.kp[d]) : 0).filter(v => typeof v === 'number' && v > 0); if (sl.length >= 14) o.sl = schnitt(sl);
   const sri = alSri(tage); if (sri != null) o.sri = sri;
   return o;
 }
@@ -11831,11 +11834,11 @@ function alTempo(t) {
 /* v285 (sein Wort: „nicht jeden Tag ändern, sondern z. B. jede Woche, wie bei Whoop“): Das Tempo gilt für die letzte volle Woche (Montag bis Sonntag) und steht die ganze
    folgende Woche gleich; am Montag kommt die neue. So wirft eine schlechte Nacht oder ein Tag ohne Uhr nichts um. Tag = der Sonntag vor heute (am Sonntag selbst der davor) */
 const alWoche = () => { const t = parseKey(todayKey()), w = t.getDay(); return keyOf(addDays(t, -(w === 0 ? 7 : w))); };
-const alTx = v => (v < 0 ? '−' : '') + kg(Math.abs(v)) + 'x';
+const alTx = v => { const t = kg(Math.abs(v)); return (v < 0 && t !== '0,0' ? '−' : '') + t + 'x'; };   /* Vorzeichen erst nach dem Runden: kein „−0,0x“ (Audit 21.12., T1c-5) */
 
 /* Ansicht „Alter“ unter Gesundheit (v265, sein Wort: „in Gesundheit eigener Abschnitt“). Oben die lebendige Kugel mit dem Track.-Alter, darunter das Tempo,
    dann je Teil sein Wert und seine Jahre (Tipp: Quelle), zuletzt „Wie gerechnet“. Ohne Geburtstag ein Knopf in die Einstellungen. */
-const alJ1 = j => (j < 0 ? '−' : j > 0 ? '+' : '') + kg(Math.abs(j));
+const alJ1 = j => signed(j);   /* wie beim Gewicht: kein Vorzeichen vor „0,0“ (Audit 21.12., T1c-5) */
 const AL_W = { vo: x => kg(x) + ' ml/kg/min', rp: x => Math.round(x) + ' bpm', sc: x => Math.round(x).toLocaleString('de-DE') + ' am Tag', ex: x => Math.round(x) + ' min/Woche',
   kr: x => Math.round(x) + ' min/Woche', sl: x => fmtHM(x * 60), sri: x => Math.round(x) + ' von 100' };
 function alHTML() {
@@ -11843,10 +11846,10 @@ function alHTML() {
   if (!isKey(E.geb)) return emptyHTML('gewicht', 'Biologisches Alter', 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Track. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
   const a = alRechne(tk);
   if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', 'Das biologische Alter braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '');
-  const tp = alTempo(alWoche()), jung = a.jahre < 0, d = Math.abs(a.jahre);
-  return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="Biologisches Alter ' + kg(a.alter) + ', ' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '">' +
-      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>Biologisches Alter</small><span class="al-d">' + kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter') + '</span></span></button>' +
-    (tp == null ? '' : '<div class="card al-tp"><span class="al-tk"><small>Tempo</small><b>' + (tp < 0 ? '−' : '') + kg(Math.abs(tp)) + 'x</b></span>' +
+  const tp = alTempo(alWoche()), jung = a.jahre < 0, d = Math.abs(a.jahre), dt = kg(d) === '0,0' ? 'genau dein Alter' : kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter');   /* bei 0,0 weder jünger noch älter (Audit 21.12., T1c-5) */
+  return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="Biologisches Alter ' + kg(a.alter) + ', ' + dt + '">' +
+      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>Biologisches Alter</small><span class="al-d">' + dt + '</span></span></button>' +
+    (tp == null ? '' : '<div class="card al-tp"><span class="al-tk"><small>Tempo</small><b>' + alTx(tp) + '</b></span>' +
       '<span class="al-sk" style="--p:' + ((tp + 1) / 4).toFixed(3) + '"><i></i></span><span class="al-sl"><span>−1x</span><span>1x</span><span>3x</span></span></div>') +
     '<ul class="entries al-l">' + a.teile.slice().sort((x, y) => x.j - y.j).map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '"><span class="l"><span>' + t.n + '</span><small>' + AL_W[t.k](t.x) + '</small></span><b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + ' J' + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
     (a.fehlt.length ? '<p class="note">Fehlt noch: ' + a.fehlt.map(k => AL_TEILE.find(q => q.k === k).n).join(', ') + '.</p>' : '') +

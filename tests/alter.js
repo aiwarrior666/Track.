@@ -26,8 +26,9 @@ lauf(async () => {
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
     const st = src.slice(src.indexOf('/* ---------- Gesundheit: Track.-Alter'), src.indexOf('/* Ansicht „Alter“'));
-    const mk = (E, t) => new Function('E', 'T', 'K', 'kDay', 'svGymTage', 'isKey', 'keyOf', 'addDays', 'parseKey', 'dayNum', st + '; return { alRechne, alTempo, alSri, AL_TEILE, AL_B };')(
-      E, { kp: t.kp, vo: t.vo }, { log: t.log, meta: t.meta, uhr: {} }, d => Object.keys(t.log[d] || {}), () => Object.keys(t.log).sort(), isKey, keyOf, addDays, parseKey, dayNum);
+    const mk = (E, t) => new Function('E', 'T', 'K', 'kDay', 'svGymTage', 'isKey', 'keyOf', 'addDays', 'parseKey', 'dayNum', 'slMin', st + '; return { alRechne, alTempo, alSri, AL_TEILE, AL_B };')(
+      E, { kp: t.kp, vo: t.vo }, { log: t.log, meta: t.meta, uhr: {} }, d => Object.keys(t.log[d] || {}), () => Object.keys(t.log).sort(), isKey, keyOf, addDays, parseKey, dayNum,
+      x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); });   // slMin wie in der App (seit dem Audit 21.12. rechnet das Alter mit dem Hauptschlaf)
     const r = mk({ geb: '2001-03-15', sex: 'm' }, tage()), q = k => r.AL_TEILE.find(x => x.k === k), a25 = { j: 25, sex: 'm' };
     /* v310: alJ (Risiko → Jahre, ln(hr) ÷ AL_B) rief die App nie auf und ist mit dem toten Code gelöscht; die Prüfung rechnet dieselbe Formel an der Konstante */
     nah('Gompertz: doppeltes Risiko sind 8 Jahre', Math.log(2) / r.AL_B, 8);
@@ -35,6 +36,9 @@ lauf(async () => {
     nah('VO2max 1 MET darüber: ln(0,87) / (ln 2 / 8)', q('vo').j(51.5, a25)[0], Math.log(0.87) / r.AL_B);
     nah('VO2max über 4 MET hinaus zählt nicht weiter', q('vo').j(48 + 3.5 * 6, a25)[0], 4 * Math.log(0.87) / r.AL_B);
     nah('VO2max Frau: Median 37,6 mit 25', q('vo').j(37.6, { j: 25, sex: 'w' })[0], 0);
+    /* Audit 21.12. (T1c-11): Frauen nach Kaminsky 2015, Tabelle 3, 50. Perzentil (FRIEND, Laufband): 37,6 · 30,2 · 26,7 · 23,4 · 20,0 · 18,3. Bis v320 standen 30,9 · 27,0 · 22,8 · 20,1. */
+    [[35, 30.2], [45, 26.7], [55, 23.4], [65, 20.0], [75, 18.3]].forEach(([j, v]) => nah('VO2max Frau: Median ' + v + ' mit ' + j, q('vo').j(v, { j, sex: 'w' })[0], 0, 0.001));
+    [[35, 42.4], [45, 37.8], [55, 32.6], [65, 28.2], [75, 24.4]].forEach(([j, v]) => nah('Gegenfall Mann: Median ' + v + ' mit ' + j, q('vo').j(v, { j, sex: 'm' })[0], 0, 0.001));
     nah('Ruhepuls 70 zählt 0, 60 rund −1 Jahr', q('rp').j(60)[0], -Math.log(1.09) / r.AL_B);
     nah('Schritte 7.000 zählen 0', q('sc').j(7000, a25)[0], 0);
     nah('Schritte 2.000: HR 1 / 0,53 (Ding 2025)', q('sc').j(2000, a25)[0], -Math.log(0.53) / r.AL_B);
@@ -136,6 +140,40 @@ lauf(async () => {
     gleich('… Mittwoch und Sonntag derselben Woche: dieselbe Zahl (letzte volle Woche)', so.z, mi.z);
     p.ok('… Montag: die neue Woche zählt (Zahl anders, weil die schlechten Tage weiterlaufen)', mo.z !== so.z, mi.z + ' / ' + so.z + ' / ' + mo.z);
     gleich('keine Fehler', [].concat(mi.fehler, so.fehler, mo.fehler), []);
+  }
+
+  /* Audit 20./21.12., Teil 1c. Uhr wie oben (Do 10.12.2026, 20 Uhr).
+     T1c-1: Fortschritt → Alterungstempo: Die Wochen werden nur für den gewählten Zeitraum gerechnet (Zeitraum ÷ 7 + 2); die Kachel „Beginn“ zeigte deshalb je Zeitraum eine andere
+            Woche als „Beginn“. Sie entfällt beim Alterungstempo. Gegenfall: Ruhepuls behält „Beginn“ (der allererste Wert, in jedem Zeitraum derselbe).
+     T1c-5: Vorzeichen erst nach dem Runden. Ruhepuls an 2 von 5 Tagen 69, sonst 70 → Schnitt 69,6: (69,6 − 70) ÷ 10 · ln 1,09 ÷ (ln 2 ÷ 8) = −0,040 → „0,0 J“ (bisher „−0,0 J“);
+            21 Trainingsminuten am Tag = 147 je Woche → +0,017 → „0,0 J“ (bisher „+0,0 J“); Summe −0,023 → „genau dein Alter“ (bisher „0,0 Jahre jünger“).
+            Gegenfall: Ruhepuls 55 (Prüfungen oben) behält sein Minus.
+     T1c-6: Schlafdauer im Alter = Hauptschlaf wie auf Heute und der Schlaf-Seite (REM 90 + Kern 250 + Tief 80 = 7:00 h), nicht aller Schlaf des Tages samt Mittagsschlaf (sl 480 = 8:00 h). */
+  {
+    const auf = async (t, E) => { const o = await oeffnen({ uhr: UHR, daten: daten(t, E || { geb: '1990-06-15', sex: 'm' }) }); return o; };
+    const blatt = async (page, k, z) => { await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await page.waitForTimeout(100);
+      await page.click('#v-training [data-t="fzr"][data-v="' + z + '"]'); await page.waitForTimeout(100); await page.click('#v-training [data-t="feb"][data-v="' + k + '"]'); await page.waitForTimeout(250);
+      return page.evaluate(() => [...document.querySelectorAll('#an-body .figs .fig')].map(f => f.innerText.replace(/\s+/g, ' ')).filter(f => /Beginn/.test(f)).length); };
+    let o = await auf(tage(i => i < 40 ? { rp: 50 } : {}));
+    await bereich(o.page, 'training'); await o.page.click('#v-training .subtabs [data-v="fort"]'); await o.page.waitForTimeout(150);
+    gleich('Alterungstempo: keine Kachel „Beginn“ (4 W, 3 M, 6 M); Gegenfall Ruhepuls: „Beginn“ bleibt', [await blatt(o.page, 'al', '4w'), await blatt(o.page, 'al', '3m'), await blatt(o.page, 'al', '6m'), await blatt(o.page, 'rp', '4w'), o.fehler], [0, 0, 0, 1, []]);
+    await o.browser.close();
+    { const t = tage(i => Object.assign({ rp: i % 5 < 2 ? 69 : 70, sc: 7000, ex: 21, sl: 390 }, i >= 5 ? { na: null, nb: null } : {})); t.vo = {}; t.log = {}; t.meta = {}; o = await auf(t); }   // ohne VO2max und Gym: nur die vier Teile
+    await bereich(o.page, 'gewicht'); await o.page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await o.page.waitForTimeout(200);
+    const t5 = await o.page.evaluate(() => ({ kopf: document.querySelector('#v-gewicht .al-d').textContent, teile: [...document.querySelectorAll('#v-gewicht [data-g="alteil"]')].map(b => b.dataset.v + ' ' + b.querySelector('b').textContent.trim()).filter(x => /^(rp|ex) /.test(x)).sort() }));
+    gleich('kein Vorzeichen vor „0,0“ (Ruhepuls −0,04, Trainingsminuten +0,02) und bei 0,0 Jahren „genau dein Alter“', [t5.teile, t5.kopf, o.fehler], [['ex 0,0 J', 'rp 0,0 J'], 'genau dein Alter', []]);
+    await o.browser.close();
+    o = await auf(tage(() => ({ sl: 480, pr: 90, pk: 250, pt: 80, pw: 20 })));
+    await bereich(o.page, 'gewicht'); await o.page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await o.page.waitForTimeout(200);
+    /* T1c-3 und T1c-2 (Gewicht): Wiegungen vor 21, 14, 7, 0 Tagen 81,0 · 81,1 · 81,0 · 81,1 → +0,02 kg je Woche, angezeigt „0,0 kg pro Woche“: ohne Farbe, auch mit Ziel (bisher grün).
+       Gegenfall: 82,0 · 81,6 · 81,2 · 80,8 zum Ziel 78 hin → grün (Klasse up). Erste Wiegung am 5.3.2025 → „Seit 5. März 2025“ (bisher ohne Jahr). */
+    { const gew = async w => { const d = daten(tage()); d.W = { goal: 78, goalFrom: 86, entries: Object.assign({ '2025-03-05': 86 }, Object.fromEntries(w.map((v, i) => [keyOf(addDays(parseKey(TK), -21 + 7 * i)), v]))) };
+        const q = await oeffnen({ uhr: UHR, daten: d }); await bereich(q.page, 'gewicht'); const sub = await q.page.$('#v-gewicht [data-g="sub"][data-v="gewicht"]'); if (sub) { await sub.click(); await q.page.waitForTimeout(150); }
+        const r = await q.page.evaluate(() => { const sp = document.querySelector('#v-gewicht .w-hero .sub span'); return [sp.textContent, sp.className, /Seit 5\. März 2025/.test(document.querySelector('#v-gewicht').innerText)]; }); await q.browser.close(); return r.concat([q.fehler.length]); };
+      gleich('Gewicht: „0,0 kg pro Woche“ ohne Farbe trotz Ziel; „Seit 5. März 2025“ mit Jahr', await gew([81, 81.1, 81, 81.1]), ['0,0 kg pro Woche', '', true, 0]);
+      gleich('Gegenfall: −0,4 kg pro Woche zum Ziel hin bleibt grün', await gew([82, 81.6, 81.2, 80.8]), ['−0,4 kg pro Woche', 'up', true, 0]); }
+    gleich('Schlafdauer im Alter = Hauptschlaf 7:00 h, nicht 8:00 h samt Mittagsschlaf', [await o.page.evaluate(() => document.querySelector('#v-gewicht [data-g="alteil"][data-v="sl"] small').textContent), o.fehler], ['7:00 h', []]);
+    await o.browser.close();
   }
 
   p.ende();
