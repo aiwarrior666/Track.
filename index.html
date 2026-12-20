@@ -5611,7 +5611,10 @@ const maxText = v => v ? rmL() + ' max ' + rmText(v) + ' kg · ' : '';
    mit gleichem Zusatzgewicht sind „gleich“, auch wenn die Waage sich bewegt hat. Werte über die Zeit (1RM, Kraft, Stand, Kurve) rechnen jede Einheit mit dem Gewicht ihres Tages. */
 /* Nur gemeinsame Sätze (18.12., sein „ja“ zu Frage 2): verglichen wird Satz für Satz mit gleicher Nummer, die es in beiden Einheiten gibt, ohne den Dropsatz der einen oder anderen.
    Ein Satz mehr oder weniger als letztes Mal ändert das Prozent nicht mehr (80 × 12, 10 → 80 × 12, 10, 8 zeigte „−2,4 %“, jetzt „gleich“). Werte über die Zeit (Kraft, Tempo, Kurve) bleiben beim Schnitt aller Sätze. */
-const gemein = (x, y) => { const n = Math.min(x.sets.length, y.sets.length); return { sets: x.sets.slice(0, n).map((q, j) => j === x.di || j === y.di ? [0, 0] : q), bw: x.bw, di: -1 }; };
+/* Audit 21.12. (T1d-2): Ein Paar zählt nur, wenn beide Sätze gleichartig sind (beide mit oder beide ohne Last). Bis v320 fiel der Satz ohne Gewicht nur auf seiner Seite aus dem Schnitt:
+   80 × 12, 0 × 10 gegen 80 × 12, 80 × 10 zeigte „+2,4 %“, obwohl kein vergleichbarer Satz besser war (setsBesser und satzP ließen das Paar schon aus). */
+const gemein = (x, y) => { const n = Math.min(x.sets.length, y.sets.length), last = (q, o) => q[0] + (o.bw || 0) > 0;
+  return { sets: x.sets.slice(0, n).map((q, j) => j === x.di || j === y.di || last(q, x) !== last(y.sets[j], y) ? [0, 0] : q), bw: x.bw, di: -1 }; };
 /* Verhältnis zur Einheit davor (nur gemeinsame Sätze, beide mit dem Körpergewicht von a), null ohne Vergleich; einDelta zeigt es, einBilanz mittelt es für „Gesamt“ (Prüfer 18.12.:
    „Gesamt“ und die Liste der Einheiten rechneten noch mit allen Sätzen und zeigten neben „gleich“ weiter „−2,4 %“) */
 function einAnteil(a, b) {

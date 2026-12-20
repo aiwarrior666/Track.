@@ -449,6 +449,21 @@ lauf(async () => {
     await neu(bau({ pa: tag(0), pb: tag(0), pc: tag(0) }, [['pa', 9], ['pb', 8]])); await kraft();
     P.ok('Plan heute angelegt, A und B auf frühere Tage gelegt: A ✓, B ✓, C offen', (await liste()) === 'A-Tag ✓ | B-Tag ✓ | C-Tag –', await liste()); }
 
+  /* Audit 20./21.12. (Fund T1d-2): „gegen letztes Mal“ rechnet Satz für Satz (Regel vom 18.12.: nur gemeinsame Sätze), auch wenn ein Satz ohne Gewicht eingetragen ist.
+     Bankdrücken vor 19 Tagen 80 × 12, 80 × 10; vor 5 Tagen 80 × 12, dann 0 × 10 (ohne Gewicht). Satz 1: 112 gegen 112 = gleich; Satz 2 mit gegen ohne Gewicht ist nicht vergleichbar
+     und fällt als Paar heraus → kein Prozent. Am Stand v320: neu nur Satz 1 (112), alt der Schnitt aus beiden (112 + 106,67) ÷ 2 = 109,33 → „+2,4 %“, obwohl nichts besser war.
+     Gegenfall: Satz 2 mit 82,5 × 10 (110 statt 106,67): (112 + 110) ÷ 2 = 111 gegen 109,33 → +1,5 %. */
+  { const karte = async zweiter => { const d = leer(); d.K.ex = { b: { n: 'Bankdrücken', st: 2.5 } }; d.K.log[tag(19)] = { b: [[80, 12], [80, 10]] }; d.K.log[tag(5)] = { b: [[80, 12], zweiter] };
+      const q = await oeffnen({ daten: d }), pg = q.page; await pg.click('.tab[data-view="training"]'); await pg.waitForTimeout(150);
+      if (await pg.$('#v-training .subtabs [data-v="kraft"]')) await pg.click('#v-training .subtabs [data-v="kraft"]');
+      await pg.click('#v-training h2.sec [data-k="ordnen"]'); await pg.waitForTimeout(200); await pg.click('#osheet [data-o="uebungen"]').catch(() => {}); await pg.waitForTimeout(100);
+      if (!(await pg.$('#osheet [data-k="ex"][data-id="b"]')) && await pg.$('#osheet [data-fold="uebungenAlt"]')) await pg.click('#osheet [data-fold="uebungenAlt"]');
+      await pg.click('#osheet [data-k="ex"][data-id="b"]'); await pg.waitForTimeout(300);
+      const k = await pg.$eval('#x-recap .lastx .note', c => c.innerText.replace(/\s+/g, ' ').trim()); fehler.push(...q.fehler); await q.browser.close(); return (k.match(/[+−]\d+,\d %/) || ['kein Prozent'])[0]; };
+    const a = await karte([0, 10]), b = await karte([82.5, 10]);
+    P.ok('Satz ohne Gewicht gegen Satz mit Gewicht: das Paar zählt nicht, kein Prozent (bisher +2,4 %)', a === 'kein Prozent', a);
+    P.ok('Gegenfall: zweiter Satz 82,5 × 10 statt 80 × 10 → +1,5 %', b === '+1,5 %', b); }
+
   if (o) { fehler.push(...o.fehler); await o.browser.close(); }
   await P.ende(null, fehler);
 });
