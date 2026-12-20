@@ -4377,7 +4377,9 @@ function wochen(alle) {
 
 /* Reihenfolge der Läufe: nach Tag, am selben Tag nach der Uhrzeit, wo beide eine haben, sonst nach Kennung (Audit 21.12., T1e-7: Die Kennung ist Millisekunde + Zufall; zwei Läufe
    eines Tages aus einer Lieferung standen in zufälliger Reihenfolge) */
-const laufVor = (x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : x.t0 && y.t0 && x.t0 !== y.t0 ? x.t0 - y.t0 : x.id < y.id ? -1 : x.id > y.id ? 1 : 0;
+/* Zweiter Durchgang (zweit1-2): transitiv. Am selben Tag erst die Läufe mit Uhrzeit nach der Uhrzeit, dann die ohne Uhrzeit nach Kennung (vorher „Uhrzeit, wo beide eine haben,
+   sonst Kennung“: Das bildete bei gemischten Tagen einen Kreis, die Reihenfolge hing von der Eingabe ab) */
+const laufVor = (x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : !!x.t0 !== !!y.t0 ? (x.t0 ? -1 : 1) : x.t0 && x.t0 !== y.t0 ? x.t0 - y.t0 : x.id < y.id ? -1 : x.id > y.id ? 1 : 0;
 function tRuns() {
   const a = Object.keys(T.runs).filter(id => T.runs[id]).map(id => {
     const r = T.runs[id];
@@ -10672,10 +10674,10 @@ function sbBilanz(tag) {
 function sbHeute(tag) {
   const bed = sbBedarf(tag), b = sbBilanz(tag), plus = b ? Math.round(clamp(-b.v / 4, 0, 60)) : 0, soll = bed + plus;
   /* Der Morgen, an dem die Nacht danach endet (Audit 21.12., T1a-1): für eine frühere Nacht der Tag danach. Für die jüngste Nacht („Heute Nacht“) der wirkliche nächste Morgen:
-     Ist sie von heute, morgen. Fehlt die Nacht von heute (Uhr nicht getragen), ab 12 Uhr ebenfalls morgen, davor heute (kurz nach Mitternacht, noch nicht geschlafen).
+     Ist sie von heute, morgen. Fehlt die Nacht von heute (Uhr nicht getragen), ab 5 Uhr ebenfalls morgen, davor heute (kurz nach Mitternacht, noch nicht geschlafen).
      Bis v320 immer der Tag nach der letzten vorhandenen Nacht: Am Sonntagabend ohne die Nacht zum Sonntag rechnete die App mit dem Aufwachen am Wochenende statt am Montag. */
   const we = t => [0, 6].indexOf(t.getDay()) >= 0, tk = todayKey(), jung = tag < tk && tag === nNaechte().slice(-1)[0];
-  const art = we(jung ? addDays(parseKey(tk), new Date().getHours() < 12 ? 0 : 1) : addDays(parseKey(tag), 1));
+  const art = we(jung ? addDays(parseKey(tk), new Date().getHours() < 5 ? 0 : 1) : addDays(parseKey(tag), 1));   /* vor 5 Uhr: noch nicht geschlafen; danach ist er wach, die kommende Nacht endet morgen (zweiter Durchgang, zweit1-1: bis dahin 12 Uhr) */
   let l = slFenster(tag, 28).filter(d => we(parseKey(d)) === art); if (l.length < 3) l = slFenster(tag, 14);
   const auf = slMw(l, d => slAuf(T.kp[d])), eff = slMw(slFenster(tag, 14), slEff);
   return { bed, plus, soll, bil: b, auf, eff, bett: auf == null ? null : auf - soll / ((eff || 100) / 100), we: art };

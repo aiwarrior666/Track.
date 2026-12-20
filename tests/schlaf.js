@@ -210,7 +210,7 @@ lauf(async () => {
          (Effizienz 420 ÷ 440 = 95 %): werktags Aufwachen 06:30, am Wochenende (Sa, So) 08:30. Bedarf 420, Bilanz 0, also ins Bett = Aufwachen − 420 ÷ 0,95 (442 min).
          Sonntag 6.12., 20:00, die Nacht zum Sonntag fehlt (Uhr nicht getragen): Heute Nacht endet am Montag → werktags 06:30 − 7:22 = 23:08.
          Am Stand v320 nahm die App den Morgen nach der letzten vorhandenen Nacht (Sonntag): „am Wochenende Ø 08:30“, ins Bett 01:08, zwei Stunden zu spät; so auch am Server.
-         Gegenfall 1: Sonntag 00:30, noch nicht geschlafen: die kommende Nacht endet heute, am Sonntag → Wochenende, 01:08 (wie bisher).
+         Gegenfall 1: Sonntag 00:30, noch nicht geschlafen: die kommende Nacht endet heute, am Sonntag → Wochenende, 01:08 (wie bisher). Sonntag 09:30: schon wach, also Montag → 23:08.
          Gegenfall 2: mit der Nacht zum Sonntag (bis 08:30), Sonntag 20:00 → werktags 23:08 (wie bisher). */
   {
     const naechte4 = bis => { const kp = {}; for (let t = new Date(2026, 10, 8); key(t) <= bis; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) { const frei = [0, 6].indexOf(t.getDay()) >= 0, b = new Date(t.getFullYear(), t.getMonth(), t.getDate(), frei ? 8 : 6, 30).getTime();
@@ -224,6 +224,8 @@ lauf(async () => {
       await browser.close(); return r; };
     gleich('Sonntagabend ohne die Nacht von heute: Heute Nacht endet am Montag → werktags, ins Bett 23:08 (Blatt und Server)', await zeig('2026-12-05', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'ins Bett um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
     gleich('Gegenfall: Sonntag 00:30, noch nicht geschlafen → Aufwachen am Sonntag (Wochenende), ins Bett 01:08', await zeig('2026-12-05', new Date(2026, 11, 6, 0, 30)), ['Heute Nacht', 'ins Bett um 01:08 · Aufwachen am Wochenende Ø 08:30', '01:08', 0]);
+    /* Zweiter Durchgang (zweit1-1): Bis 12 Uhr galt noch der Morgen von heute; um 09:30 ist er aber schon wach, die kommende Nacht endet am Montag. Grenze jetzt 5 Uhr. */
+    gleich('Sonntag 09:30 ohne die Nacht von heute: kommende Nacht endet am Montag → werktags, ins Bett 23:08', await zeig('2026-12-05', new Date(2026, 11, 6, 9, 30)), ['Heute Nacht', 'ins Bett um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
     gleich('Gegenfall: mit der Nacht zum Sonntag, Sonntagabend → werktags, ins Bett 23:08', await zeig('2026-12-06', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'ins Bett um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
   }
   /* 5. Stress ohne Bewegung, Training und die Erholung danach (v310, Scheibe 7). Ruhepuls der Nacht 50, Pulsmax 190 (ohne Geburtstag), eine Messung alle 5 Minuten, jetzt 13:00.

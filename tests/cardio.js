@@ -314,8 +314,20 @@ lauf(async () => {
     await seite('unter'); const f1 = (await text(pg, '#an-body .l-fazit b'));
     await seite('ueber'); const f2 = (await text(pg, '#an-body .l-fazit b'));
     P.ok('Lauf ganz unter Zone 2: „Teils unter Zone 2“; Gegenfall darüber: „Teils über Zone 2“', f1 === 'Teils unter Zone 2' && f2 === 'Teils über Zone 2', f1 + ' / ' + f2);
-    P.ok('keine Fehler (Audit 1e)', !q.fehler.length, q.fehler.join());
     await q.browser.close();
+    /* Zweiter Durchgang (zweit1-2): Reihenfolge widerspruchsfrei, auch wenn nur manche Läufe eines Tages eine Uhrzeit haben. Drei Läufe am 15.12.: a 10:00, c 08:00 (aus Health),
+       b ohne Uhrzeit (von Hand). Sortiert: mit Uhrzeit nach der Uhrzeit, ohne Uhrzeit danach: c, a, b; die Liste zeigt den neuesten zuerst: b, a, c. Gleich bei jeder Reihenfolge
+       der gespeicherten Läufe. Bis dahin war der Vergleich nicht transitiv (c < a nach Uhrzeit, a < b < c nach Kennung) und die Liste hing von der Reihenfolge ab. */
+    const liste = async keys => { const L = { a: { d: '2026-12-15', m: 5000, s: 1800, hr: 140, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000005', dv: 3, t0: U(15, 10), t1: U(15, 10) + 18e5 },
+        b: { d: '2026-12-15', m: 4000, s: 1500, hr: 140, a: 'z2' }, c: { d: '2026-12-15', m: 6000, s: 2100, hr: 140, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000006', dv: 3, t0: U(15, 8), t1: U(15, 8) + 18e5 } };
+      const r = {}; keys.forEach(k => { r[k] = L[k]; });
+      const o = await oeffnen({ uhr: new Date(2026, 11, 20, 12, 0), daten: { S: { routines: [], running: null }, LY: {}, T: { runs: r } } }), g = o.page;
+      await bereich(g, 'training'); await g.click('#v-training .subtabs [data-v="cardio"]'); await g.waitForTimeout(100);
+      if (!(await g.$('#v-training [data-t="lauf"][data-id="b"]'))) { await g.click('#v-training [data-fold="laeufe"]'); await g.waitForTimeout(80); }
+      const z = await g.$$eval('#v-training [data-t="lauf"]', l => l.map(e => e.dataset.id).join('')); await o.browser.close(); return z; };
+    const r1 = await liste(['a', 'b', 'c']), r2 = await liste(['c', 'b', 'a']), r3 = await liste(['b', 'c', 'a']);
+    P.ok('drei Läufe eines Tages, nur zwei mit Uhrzeit: immer b, a, c (neuester zuerst), gleich bei jeder Reihenfolge', r1 === 'bac' && r2 === 'bac' && r3 === 'bac', [r1, r2, r3].join(' '));
+    P.ok('keine Fehler (Audit 1e)', !q.fehler.length, q.fehler.join());
   }
   await P.ende(o.browser, o.fehler);
 });
