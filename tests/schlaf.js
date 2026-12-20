@@ -49,6 +49,24 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 1b. Drei Textfehler, Audit 20./21.12. (Funde T1a-5, T1a-6, T1a-10). 21 gute Nächte (420 von 440 min, Tief und REM je 20 %, 20 min wach), Tagespuls jeden Tag 64, Puls im Schlaf 66:
+         Herzfrequenzabfall (64 − 66) ÷ 64 = −3,1 % → einzige Baustelle. Der Satz sagte „Nur Ø -3 % unter deinem Tagespuls“; richtig: nachts Ø 3 % über dem Tagespuls.
+         Kachel: Tagespuls 60, Puls im Schlaf 60,2 → −0,3 % → gerundet „0 %“, nicht „−0 %“. Gegenfall: −3,1 % bleibt „−3 %“, +10 % bleibt „10 %“ (Prüfung 1).
+         Blatt HRV: der Schnitt aus den 20 Nächten davor heißt „Ø 20 Nächte“, nicht „Ø 30 Nächte“. */
+  {
+    const gut = (ht, nh) => { const kp = {}; for (let i = 20; i >= 0; i--) { const t = new Date(2026, 11, 9 - i), a = new Date(2026, 11, 8 - i, 23, 30).getTime(); kp[key(t)] = { sl: 420, na: a, nb: a + 440 * 6e4, pw: 20, pr: 84, pk: 252, pt: 84, nh, nv: 50, ht }; } return kp; };
+    const seite = async kp => { const o = await oeffnen({ url, uhr: MI, daten: daten(kp) }); await bereich(o.page, 'gewicht'); const b = await o.page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b) { await b.click(); await o.page.waitForTimeout(100); } return o; };
+    let o = await seite(gut(64, 66));
+    gleich('Baustelle Herzfrequenzabfall mit Puls über dem Tagespuls: Satz stimmt, Kachel „−3 %“', [await text(o.page, '#v-gewicht .sb-satz'), await kachel(o.page, 'hfa')], ['Puls sinkt nachts kaum Nachts Ø 3 % über deinem Tagespuls, gut ab 10 % darunter. Spätes Training, Essen und Alkohol halten ihn oben.', '−3%']);
+    const sub = await o.page.$('#v-gewicht [data-g="sub"][data-v="erholung"]'); if (sub) { await sub.click(); await o.page.waitForTimeout(100); }
+    await o.page.click('#v-gewicht .gwk[data-v="nv"]'); await o.page.waitForTimeout(250);
+    const t = await text(o.page, '#ng-body');
+    gleich('Blatt HRV: Schnitt aus 20 Nächten heißt „Ø 20 Nächte“', [/Ø 20 Nächte/.test(t), /Ø 30 Nächte/.test(t), o.fehler], [true, false, []]);
+    await o.browser.close();
+    const kp = gut(60, 60.2); o = await seite(kp);
+    gleich('Herzfrequenzabfall −0,3 % steht als „0 %“ da', [await kachel(o.page, 'hfa'), o.fehler], ['0%', []]);
+    await o.browser.close();
+  }
   /* 2. Belastung: 30 min bei 140–145 (Mitte 142,5), Ruhepuls 50, ohne Geburtstag Pulsmax 190 → x = 0,661, je Minute 0,661 · 0,64 · e^(1,92 · 0,661) = 1,504, TRIMP 45,1,
         Belastung 100 · (1 − e^(−45,1 / 110)) = 34 %. Gespeichert bleiben hh, ka, kb, ht; Unsinn fällt weg. */
   {
