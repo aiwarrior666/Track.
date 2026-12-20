@@ -481,5 +481,35 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+  /* 15. [DIAG-st01] Messpunkt Puls (20.12.): nur Zeiten und Zähler. Nacht bis 5:20, Training 6:00–7:00 (zt), jetzt 8:12.
+         Puls im Schlaf 4:00–4:55 alle 5 min (12, Abstand 300 s), im Training 6:00–6:10 alle 5 s (121, Abstand 5), danach 8:00–8:10 alle 30 s (21, Abstand 30); RMSSD 8:00, 8:05, 8:10.
+         Erster Abruf: Abstände je Zustand, Messungen je Stunde, Alter der jüngsten Messung beim Öffnen (8:10 → rund 120 s).
+         Nach 70 s kommt eine Messung, die 20 s alt ist → Fach 15–30 s (a, App schon lange offen). Gegenfall: dieselbe Antwort noch einmal zählt nichts.
+         Nach dem Zurückkommen (visibilitychange) zählt eine 3 s alte Messung im Aufholen (c). Das Dokument geht an den Server und trägt nur diese Zähler. */
+  {
+    const kp = naechte(); kp[TK].nq = 50; const m0 = new Date(2026, 11, 9, 0, 0).getTime(), H = 36e5;
+    const d = Object.assign(daten(kp), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { [TK]: { a: [[60, 8]] } }, plans: {}, meta: { [TK]: { dur: 3600, plan: null, zt: [[m0 + 6 * H, m0 + 7 * H]] } }, live: null } });
+    const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 12), skript: huelle, daten: d });
+    await page.evaluate(([m0, H]) => { const hr = []; for (let t = m0 + 4 * H; t < m0 + 5 * H; t += 3e5) hr.push([t, 52]); for (let t = m0 + 6 * H; t <= m0 + 6 * H + 6e5; t += 5e3) hr.push([t, 120]); for (let t = m0 + 8 * H; t <= m0 + 8 * H + 6e5; t += 3e4) hr.push([t, 60]);
+      window.TrackHuelle.nacht({ tag: 'stress', hr, hz: [[m0 + 8 * H, 60], [m0 + 8 * H + 3e5, 60], [m0 + 8 * H + 6e5, 60]], hv: [], st: [] }); }, [m0, H]); await page.waitForTimeout(150);
+    const dp = () => page.evaluate(k => (JSON.parse(localStorage.getItem('takt.diagp') || '{}'))[k] || null, TK);
+    let x = await dp();
+    gleich('Messpunkt: Abstände je Zustand (Schlaf 12 × 300 s, Training 121 × 5 s, sonst 21 × 30 s; RMSSD 3 × 300 s; SDNN keine)', x && [x.k.hr.s, x.k.hr.t, x.k.hr.r, x.k.hz.r, x.k.hv.r], [[12, 300, 300, 300], [121, 5, 5, 5], [21, 30, 30, 30], [3, 300, 300, 300], [0, null, null, null]]);
+    gleich('Messpunkt: Messungen je Stunde (4 Uhr 12, 6 Uhr 121, 8 Uhr 21) und Alter der jüngsten beim Öffnen (8:12, rund 120 s)', x && [x.h.hr[4], x.h.hr[6], x.h.hr[8], x.o.length, x.o[0][0], x.o[0][1] >= 120 && x.o[0][1] <= 126, x.o[0][2] >= 120 && x.o[0][2] <= 126], [12, 121, 21, 1, 492, true, true]);
+    await page.clock.runFor(70e3); await page.waitForTimeout(50);
+    const neu = alter => page.evaluate(al => { const t = Math.round((Date.now() - al) / 1000) * 1000; window.__t = window.__t || t; window.TrackHuelle.nacht({ tag: 'stressN', hr: [[al === 20000 ? window.__t : t, 60]], hz: [], hv: [], st: [] }); }, alter).then(() => page.waitForTimeout(120));
+    await neu(20000); x = await dp();
+    gleich('Messpunkt: neue Messung, 20 s alt, App lange offen → Fach 15–30 s (a)', [x.a && x.a.hr, x.c || null], [[0, 0, 1, 0, 0, 0, 0, 0, 0, 0], null]);
+    await page.clock.runFor(6e3); await page.waitForTimeout(50); await neu(20000); x = await dp();
+    gleich('Gegenfall: dieselbe Messung noch einmal zählt nicht', x.a.hr, [0, 0, 1, 0, 0, 0, 0, 0, 0, 0]);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.clock.runFor(6e3); await page.waitForTimeout(50);
+    await neu(3000); x = await dp();
+    gleich('nach dem Zurückkommen: eine 3 s alte Messung zählt im Aufholen (c), a bleibt', [x.c && x.c.hr, x.a.hr], [[1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0, 0, 0, 0, 0]]);
+    await page.evaluate(() => { window.TrackHuelle.info({ app: '4.4', health: 'an', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09' } } }); window.TrackHuelle.hochladen(); });
+    await page.waitForTimeout(300);
+    gleich('Messpunkt geht an den Server, nur mit Zählern und Zeiten; nichts davon in den gespeicherten Daten', [await page.evaluate(k => { const m = window.__post.filter(x => x.art === 'server').pop(), o = m && JSON.parse(m.docs['track-diagnose-puls'] || '{}'); return o && o.tage && Object.keys(o.tage[k] || {}).sort().join(); }, TK), /diag|"k":\{"hr"/.test(JSON.stringify(await gespeichert(page)))], ['a,c,h,k,o', false]);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
   p.ende();
 });

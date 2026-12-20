@@ -2215,7 +2215,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v317</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v318</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -10849,6 +10849,37 @@ function stMischen(alt, neu) {
   neu.forEach(q => { const x = m.get(q[0]); if (!x || x[1] !== q[1]) { m.set(q[0], q); anders = true; } });
   return [anders ? Array.from(m.values()).sort((a, b) => a[0] - b[0]) : alt, anders];
 }
+/* [DIAG-st01] Messpunkt (Skill fehler-diagnose; vorübergehend, nach der Auswertung wieder ausbauen; sein Auftrag 20.12.: „finde heraus, wie oft misst die Apple Watch HRV und Puls
+   während Training, tagsüber und im Schlaf“ und der beste Weg zum Live-Stress). Nur Zeiten und Zähler, keine Messwerte. Je Tag:
+   a Verzug neuer Messungen (jetzt − Zeit der Messung), wenn die App schon über 60 s zu sehen war, je Reihe (hr Puls, hv SDNN, hz RMSSD) gezählt in den Fächern DP_F (Sekunden);
+   c dasselbe in den ersten 60 s nach dem Öffnen (Aufholen); o beim ersten vollen Abruf nach dem Öffnen [Minute des Tages, Alter der jüngsten Pulsmessung s, der jüngsten HRV s] (höchstens 40);
+   k Abstände je Reihe und Zustand (s Schlaf, t Training aus Track. oder Lauf, r Rest): [Anzahl, üblicher Abstand s, 90 % darunter s, längster s]; h Messungen je Stunde.
+   Liegt in takt.diagp (14 Tage, nicht in der Sicherung) und geht als track-diagnose-puls an den Server. */
+const DP = 'takt.diagp', DP_F = [5, 15, 30, 60, 120, 300, 600, 1800, 3600], DP_R = ['hr', 'hv', 'hz'];
+let dpSicht = Date.now();
+function dpLesen() { try { const o = JSON.parse(localStorage.getItem(DP) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+function dpMerk(f) {
+  const o = dpLesen(), tk = todayKey(), x = o[tk] && typeof o[tk] === 'object' ? o[tk] : {};
+  f(x); o[tk] = x; Object.keys(o).sort().slice(0, -14).forEach(k => delete o[k]);
+  try { localStorage.setItem(DP, JSON.stringify(o)); } catch (e) {}
+}
+/* Verzug der Messungen, die in neu stehen und in alt noch nicht */
+function dpNeu(alt, neu) {
+  const jetzt = Date.now(), wo = jetzt - dpSicht < 6e4 ? 'c' : 'a', z = {}; let n = 0;
+  DP_R.forEach(k => { const da = new Set((alt[k] || []).map(q => q[0])); (neu[k] || []).forEach(q => { if (da.has(q[0])) return; da.add(q[0]); const v = (jetzt - q[0]) / 1000; let i = DP_F.findIndex(g => v < g); if (i < 0) i = DP_F.length; (z[k] = z[k] || [])[i] = ((z[k] || [])[i] || 0) + 1; n++; }); });
+  if (n) dpMerk(x => { const y = x[wo] = x[wo] || {}; for (const k in z) { const l = y[k] = Array.from({ length: DP_F.length + 1 }, (_, i) => (y[k] || [])[i] || 0); z[k].forEach((v, i) => { l[i] += v || 0; }); } });
+}
+/* Abstände je Zustand und Messungen je Stunde aus allen Messungen des Tages; beim ersten Abruf nach dem Öffnen dazu das Alter der jüngsten Messungen */
+function dpTag(d, erster) {
+  const x = T.kp[d.tag] || {}, tr = stTraining(d.tag).concat(Object.keys(T.runs).map(id => T.runs[id]).filter(r => r && r.d === d.tag && r.t0 && r.t1).map(r => [r.t0, r.t1]));
+  const zu = t => x.na && t >= x.na && t < x.nb ? 's' : tr.some(w => t >= w[0] && t <= w[1]) ? 't' : 'r', m0 = parseKey(d.tag).setHours(0, 0, 0, 0), k = {}, h = {};
+  DP_R.forEach(r => { const l = d[r] || [], g = { s: [], t: [], r: [] }, n = { s: 0, t: 0, r: 0 }, st = Array(24).fill(0);
+    l.forEach((q, i) => { const a = zu(q[0]); n[a]++; const hh = Math.floor((q[0] - m0) / 36e5); if (hh >= 0 && hh < 24) st[hh]++; if (i && zu(l[i - 1][0]) === a) g[a].push((q[0] - l[i - 1][0]) / 1000); });
+    k[r] = {}; for (const a in g) { const s = g[a].sort((p, q) => p - q); k[r][a] = [n[a], s.length ? Math.round(s[Math.floor(s.length / 2)]) : null, s.length ? Math.round(s[Math.floor(s.length * 0.9)]) : null, s.length ? Math.round(s[s.length - 1]) : null]; }
+    h[r] = st; });
+  const juengste = l => l && l.length ? Math.round((Date.now() - l[l.length - 1][0]) / 1000) : null, hv = (d.hv || []).concat(d.hz || []).sort((a, b) => a[0] - b[0]);
+  dpMerk(y => { y.k = k; y.h = h; if (erster) { y.o = (y.o || []).concat([[new Date().getHours() * 60 + new Date().getMinutes(), juengste(d.hr), juengste(hv)]]).slice(-40); } });
+}
 function stAntwort(o) {
   const l = a => (Array.isArray(a) ? a : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1])).slice(0, 12000);
   /* nur die Antwort auf die laufende Anfrage: Eine Antwort vom Vortag (Tageswechsel unterwegs) wird verworfen, der nächste Takt holt den neuen Tag voll */
@@ -10867,12 +10898,15 @@ function stAntwort(o) {
     const d = ST.dat, n = {}; K.forEach(k => { n[k] = [].concat(...t.map(x => x[k])); }); if (!d || d.tag !== ST.qTag) return stWeiter();
     const m = {}; let anders = false; K.forEach(k => { const r = stMischen(d[k], n[k]); m[k] = r[0]; anders = anders || r[1]; });
     if (!anders) return stWeiter();
+    dpNeu(d, n);   // [DIAG-st01]
     ST.dat = Object.assign({}, d, m);
   } else {
     const z = k => stMischen([], [].concat(...t.map(x => x[k])))[0];
     /* leer (Health aus, iPhone gesperrt): „noch keine Messung“, nächster Versuch mit dem nächsten Takt (Prüfer 19.12.); was schon da ist, bleibt */
     const hr = z('hr'); ST.zeit = Date.now(); if (!hr.length) { if (!ST.dat) { if (!$('#v-heute').hidden) renderHome(); if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight(); } return stWeiter(); }
-    ST.dat = { hr, hv: z('hv'), hz: z('hz'), st: z('st'), tag: ST.qTag };
+    const neuD = { hr, hv: z('hv'), hz: z('hz'), st: z('st'), tag: ST.qTag }, altD = ST.dat && ST.dat.tag === ST.qTag ? ST.dat : null;
+    if (altD) dpNeu(altD, neuD); dpTag(neuD, !altD || ST.dpErst);   // [DIAG-st01]
+    ST.dpErst = false; ST.dat = neuD;
   }
   /* Belastung von heute live: Zeit je Pulsstufe wie in der iPhone-App (Zeit bis zur nächsten Messung, höchstens 10 min), nur wach; immer aus allen Messungen des Tages */
   const hr = ST.dat.hr, auf = (T.kp[ST.dat.tag] || {}).nb || 0, hh = [];
@@ -11280,6 +11314,7 @@ function nwForm() {
   });
   nwWarten();
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { dpSicht = Date.now(); ST.dpErst = true; } });   // [DIAG-st01]
 if (HUELLE) document.addEventListener('visibilitychange', () => { if (document.hidden) return; dgMerk(x => { if (x.o) x.w = (x.w || 0) + 1; }); nwWarten(); });
 /* Läufe von der Apple Watch über zwei Kurzbefehle (die iPhone-App meldet dazu uhr in info(), ab 0.5): Klappzeile am Ende von Cardio.
    Sie zeigt, was zuletzt erkannt wurde und ob Strecke ankam: Am Bildschirmfoto lässt sich ablesen, welcher Schritt fehlt. Fehlt die Strecke, öffnet ein Tipp das Blatt mit Tag und Dauer.
@@ -12030,6 +12065,7 @@ function svDocs(sicherung) {
   if (!ruht && istAn('cardio')) d['track-laeufe'] = svLaeufe();
   Object.keys(NK).filter(isKey).forEach(t => { const n = svNacht(t); if (n) d['track-nacht-' + t] = n; });
   const dg = dgLesen(); if (Object.keys(dg).length) d['track-diagnose-schlaf'] = { v: 1, was: '[DIAG-sl01] Messpunkt: wie schnell die Nacht morgens in Track. ankommt (Zeiten in ms, Zähler); Felder im Code bei dgMerk', tage: dg };
+  const dq = dpLesen(); if (Object.keys(dq).length) d['track-diagnose-puls'] = { v: 1, was: '[DIAG-st01] Messpunkt: wie oft die Uhr Puls (hr), HRV als SDNN (hv) und RMSSD (hz) misst und wie schnell die Messungen in Track. ankommen (nur Zeiten und Zähler); Felder im Code bei DP', faecher_s: DP_F, tage: dq };
   const out = {}, te = new TextEncoder();
   for (const n in d) { const t = JSON.stringify(d[n]); if (te.encode(t).length < 1000000) out[n] = t; }
   /* Volle Sicherung (v250, sein Wort 9.12.: „einfach offen“): dieselbe Datei wie „Sicherung speichern“, mit Finanzen, als Kopie außer Haus für den Notfall (Handy weg, Speicher leer).
