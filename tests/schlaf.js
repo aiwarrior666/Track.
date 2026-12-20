@@ -228,6 +228,20 @@ lauf(async () => {
     { const { browser, page } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: offen(a8 + 3 * 36e5) });
       await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), hrB); await page.waitForTimeout(150);
       gleich('Gegenfall: das seit 11:00 laufende Training zählt nicht, davor 180 min gering', ((await gespeichert(page)).T.kp[TK] || {}).sm, [180, 0, 0]); await browser.close(); }
+    /* Seine Wahl 1C (20.12.): Während ein Training läuft, bleibt die Zahl (letzter Ruhewert), die Zeile darunter sagt „Training seit HH:MM“ und die Linie des Tages
+       trägt ein Band vom Beginn bis jetzt (11:00–12:00 = 1/24 der Breite 140). Gegenfälle: ohne Training kein Band und „live“; ein seit gestern offenes Training (über 12 Std) zeigt nichts davon */
+    {
+      const karte = async d => { const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: d });
+        await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), hrB); await page.waitForTimeout(150);
+        await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(x => x.close()));
+        await bereich(page, 'heute'); await page.waitForTimeout(100);
+        const r = await page.evaluate(() => { const c = document.querySelector('#v-heute .st-card'), b = c && c.querySelector('.st-mini .st-tr');
+          return [c ? c.querySelector('.st-zt').textContent : null, c ? /^\d+$/.test(c.querySelector('.st-z b').textContent) : null, b ? [Math.round(+b.getAttribute('x') * 10) / 10, Math.round(+b.getAttribute('width') * 10) / 10] : null]; });
+        await browser.close(); return r.concat(fehler.length); };
+      gleich('Training läuft seit 11:00: Zahl bleibt, „Training seit 11:00“, Band 11–12 Uhr in der Linie', await karte(offen(a8 + 3 * 36e5)), ['Training seit 11:00', true, [64.2, 5.8], 0]);
+      gleich('Gegenfall ohne Training: kein Band, „live“', await karte(mitK({})), ['live · 11:55', true, null, 0]);
+      gleich('Gegenfall: seit gestern offen (über 12 Std): kein Band, kein „Training seit“', (await karte(offen(a0 - 6 * 36e5))).slice(2), [null, 0]);
+    }
     /* Training über Mitternacht (gestern 23:30 bis heute 0:30, zt am Starttag): 0:00–0:30 und die Stunde danach zählen nicht; 1:30–2:00 Puls 60 zählt. Puls 0:00–1:30 95.
        Die Nacht beginnt in diesem Fall erst um 2:00 (na), damit alles davor wach ist. */
     { const k2 = naechte(); k2[TK].nq = 50; k2[TK].na = a0 + 2 * 36e5; k2[TK].nb = a0 + 7 * 36e5;
