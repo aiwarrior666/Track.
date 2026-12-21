@@ -828,6 +828,11 @@ body.bearb .view .gw-raster{padding-top:12px}   /* Platz für das „–“ der 
 body.bearb .nw{padding-left:34px}
 .nw > .bb-x{top:50%;margin-top:-12px;left:0;right:auto}
 body.bearb .view .ovs.blk{padding-top:44px}   /* Platz für das „–“ der ganzen Übersicht über dem der ersten Karte */
+/* Seine Wahl 1A (21.12., Audit Tafel 1): Das „–“ der Blöcke einer Seite verdeckte Buchstaben. Jetzt kleiner (18 statt 22) und ganz im Seitenrand, halb über der Ecke des Blocks,
+   überall oben links (auch an „Plan“, wo es bis v322 rechts auf „Anpassen“ lag); nichts rückt. Die Tippfläche bleibt 44 × 44 (nach rechts verlängert). Randlose Graphen wie bisher. */
+.view > .blk:not(.a-graph) > .bb-x,.view > .blk.wrap > .bb-x,body.bearb .view > .ovs.blk > .bb-x{width:18px;height:18px;left:-14px;right:auto;top:-13px}
+.view > .blk:not(.a-graph) > .bb-x::before,.view > .blk.wrap > .bb-x::before,body.bearb .view > .ovs.blk > .bb-x::before{width:8px}
+.view > .blk:not(.a-graph) > .bb-x::after,.view > .blk.wrap > .bb-x::after,body.bearb .view > .ovs.blk > .bb-x::after{inset:-13px -24px -13px -2px}
 #bb-bar{position:fixed;z-index:40;right:12px;top:calc(env(safe-area-inset-top) + 8px);display:flex;align-items:center;gap:12px;padding:5px 5px 5px 14px;border-radius:22px;background:var(--schild);box-shadow:var(--rand-a);font-size:var(--t-text);font-weight:600;white-space:nowrap}
 #bb-bar[hidden]{display:none}
 /* v287: Beim Anpassen lag der kleine Titel (gescrollt) unter der Leiste „Seite anpassen“, bei 320 px auch der große; das „–“ lag über Kopf und Leiste unten (z 7, jetzt 4); die Leiste deckt */

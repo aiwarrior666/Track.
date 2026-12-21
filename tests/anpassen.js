@@ -32,6 +32,12 @@ lauf(async () => {
       return r.right <= innerWidth && [-21, 21].every(d => document.elementFromPoint(x + d, y) === b && document.elementFromPoint(x, y + d) === b);
     }));
     p.ok('lange drücken: Bearbeiten, Leiste „Fertig“ oben, je Block ein „–“', (await bearb(page)) && await page.isVisible('#bb-bar') && (await page.$$('#v-gewicht .bb-x')).length === 6);   // seit v270 ohne Wochenleiste
+    /* Seine Wahl 1A (21.12., Audit Tafel 1): Das „–“ der Blöcke (außer am randlosen Graphen) ist 18 px groß, liegt im Seitenrand links oben, ragt höchstens 4 px in den Block
+       (bis v322 22 px und bis 16 px hinein, über Buchstaben; an „Plan“ rechts) und ist rundum 44 px breit treffbar */
+    gleich('„–“ klein im Seitenrand links oben, verdeckt nichts, 44 px treffbar', await page.$$eval('#v-gewicht > .blk:not(.a-graph) > .bb-x', l => [...new Set(l.map(b => {
+      const r = b.getBoundingClientRect(), k = b.parentElement.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      return [Math.round(r.width), r.left >= 0, r.right <= k.left + 4.5, [[-11, 0], [30, 0], [0, -20], [0, 20]].every(d => document.elementFromPoint(x + d[0], y + d[1]) === b)].join();
+    }))]), ['18,true,true,true']);
     gleich('gezogen: Zeitraum unter den Graphen, gespeichert', [await reihe(page, '#v-gewicht'), (await gespeichert(page)).E.lay], [['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add', 'div-folds'], { gewicht: { o: ['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add', 'div-folds'], h: [] } }]);
     await page.click('#v-gewicht .blk[data-blk="w-add"]', { force: true }); await page.waitForTimeout(250);
     p.ok('im Bearbeiten öffnet ein Tipp auf eine Karte nichts', !(await page.$('dialog[open]')));
