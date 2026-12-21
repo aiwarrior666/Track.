@@ -58,5 +58,22 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 4. Vitalwerte auf Heute (6B, Punkt 2 des Auftrags): Gewicht und Training im selben Raster; jede Kachel öffnet sofort ihr Blatt (bis v328: Sprung zur Seite Erholung);
+        Punkt mit Schein, ohne Ring */
+  {
+    const { browser, page, fehler } = await auf();
+    p.ok('4. Gewicht und Training im Raster der Vitalwerte', await page.evaluate(() => !!document.querySelector('#v-heute .vw .gw-raster .hk-gewicht') && !!document.querySelector('#v-heute .vw .gw-raster .hk-training') && !document.querySelector('#v-heute .ovs')));
+    await page.click('#v-heute .vw .gwk[data-v="nv"]'); await kurz(page, 600);
+    p.ok('4. Tipp auf HRV öffnet sofort das Blatt HRV, Heute bleibt', await page.evaluate(() => { const d = document.querySelector('dialog[open]'); return !!d && d.id === 'ngsheet' && /HRV/.test(d.querySelector('h2').textContent) && document.body.dataset.v === 'heute'; }));
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await kurz(page);
+    await page.click('#v-heute .vw .gwk[data-v="sl"]'); await kurz(page, 600);
+    p.ok('4. Tipp auf Schlaf öffnet das Blatt Schlaf', await page.evaluate(() => (document.querySelector('dialog[open]') || {}).id === 'slsheet'));
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await kurz(page);
+    const pk = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('#v-heute .vw .gwk[data-v="nv"] .nw-n'), '::before'); return [s.boxShadow, s.filter]; });
+    p.ok('4. Punkt mit Schein, ohne Ring', pk[0] === 'none' && /drop-shadow/.test(pk[1]), pk.join(' | '));
+    if (fehler.length) p.ok('4. ohne Seitenfehler', false, fehler.join(' | '));
+    await browser.close();
+  }
+
   await p.ende();
 });

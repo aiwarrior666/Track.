@@ -658,7 +658,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw:active{opacity:var(--gedrueckt)}
 .nw-n{grid-area:n} .nw-s{grid-area:s} .nw-b{grid-area:l}
 .nw-n{font-size:var(--t-neben);font-weight:500;color:var(--muted);display:flex;align-items:center;gap:8px;letter-spacing:.01em}
-.nw-n::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pg);box-shadow:0 0 0 3px color-mix(in srgb,var(--pg) 16%,transparent)}
+.nw-n::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--pg);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--pg) 70%,transparent))}   /* Bausitzung 2, seine Wahl 6B: Punkt mit Schein, ohne Ring, an jeder Kachel (bis v328 mit Ring) */
 .nw b{grid-area:b;align-self:center;font-family:var(--mono);font-weight:400;font-size:var(--t-titel);letter-spacing:-.02em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.05}
 .nw b small{font-family:var(--body);font-size:var(--t-neben);font-weight:500;color:var(--muted);margin-left:5px;letter-spacing:0;word-spacing:normal}
 .nw-b{position:relative;display:block;height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:9px 0 2px}
@@ -1846,6 +1846,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .st-zz i{height:6px;border-radius:3px;background:color-mix(in srgb,var(--st) 18%,transparent)} .st-zz em{display:block;height:100%;border-radius:3px;background:var(--st)}
 .st-zz b{font-family:var(--mono);font-weight:400;text-align:right} .st-zz b small{font-size:var(--t-etikett);color:var(--muted)} .st-zz > small{font-family:var(--mono);color:var(--muted);text-align:right}
 .vw{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.vw-hk .hk-sp{width:100%;height:28px;margin-top:auto} .vw-hk .hk-woche{margin-top:auto;padding-top:8px;gap:4px} .vw-hk .hk-woche i{width:8px;height:8px} .vw-hk .gw-s{font-weight:500}   /* Gewicht und Training im Raster der Vitalwerte (6B) */
 
 /* Kopf von Heute: drei Zeichen (19.12., Varianten) */
 .tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px;padding:20px 16px 16px;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand)}   /* seine Wahl C 21.12.: die drei Bögen in einer Karte wie der Rest, mehr Rand innen */
@@ -8774,7 +8775,11 @@ function hKacheln() {
   /* Kopf von Heute (sein Wort 19.12. zu Bevels drei Ringen: „eigenes Design, neue Idee, selbst und eigen, Wiedererkennungszeichen“): Belastung, Erholung, Schlaf nebeneinander */
   const tri = hTrio(tk, e, bq);
   if (tri) z = z.filter(q => ['erholung', 'belastung', 'schlaf'].indexOf(q.k) < 0);
-  const zus = stKarteHTML() + vwHTML(letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '');   // Stress und Vitalwerte (19.12.); den Stress lädt die App von selbst nach (stHolen)
+  /* Bausitzung 2 (seine Wahl 6B): Gewicht und Training stehen als Kacheln im Raster der Vitalwerte, mit demselben Punkt; ohne Vitalwerte wie bisher für sich */
+  const vt = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '', vwk = q => '<button type="button" class="gwk vw-hk hk-' + q.k + '" style="--pg:var(--pf-' + (q.k === 'gewicht' ? 'koerper' : 'training') + ')" ' + q.go + ' aria-label="' + q.n + ' öffnen"><span class="nw-n">' + q.n + '</span><b>' + q.v + '<small>' + q.u + '</small></b><span class="gw-s">' + esc(q.s) + '</span>' + q.g + '</button>';
+  const vwDazu = z.filter(q => q.k === 'gewicht' || q.k === 'training'), vwH = vwHTML(vt, vwDazu.map(vwk).join(''));
+  if (vwH) z = z.filter(q => vwDazu.indexOf(q) < 0);
+  const zus = stKarteHTML() + vwH;   // Stress und Vitalwerte (19.12.); den Stress lädt die App von selbst nach (stHolen)
   if (HUELLE) stHolen();
   if (!z.length) return tri + zus;
   const k = (q, gross) => '<button type="button" class="hk hk-' + q.k + (gross ? ' gross' : '') + '" ' + q.go + (/data-v=/.test(q.go) ? '' : ' data-v="' + q.k + '"') + ' aria-label="' + q.n + ' öffnen"><span class="hk-n"><i></i>' + q.n + '</span><b class="hk-v">' + q.v + '<small>' + q.u + '</small></b>' +
@@ -9108,6 +9113,7 @@ $('#v-heute').addEventListener('click', e => {
   const t = e.target.closest('[data-h]'); if (!t) return;
   const a = t.dataset.h, v = t.dataset.v;
   if (a === 'stress') { haptik('wahl'); sEb = '1'; anMalen(); stHolen(true); }   // Blatt Stress (19.12.)
+  else if (a === 'vwk') { haptik('wahl'); nTag = t.dataset.d || nTag; if (v === 'sl') { openSchlaf(); slGeh('m:dauer'); } else openNacht(v); }   // Bausitzung 2: Kachel der Vitalwerte öffnet sofort ihr Blatt
   else if (a === 'erh') { gSub = t.dataset.v === 'schlaf' ? 'nacht' : t.dataset.v === 'belastung' ? 'belastung' : 'erholung'; nTag = todayKey(); show('gewicht', true); }   // Kacheln Erholung und Schlaf auf Heute (18.12.)
   else if (a === 'ein') openEin();   // P9: Willkommensgruß
   else if (a === 'go') { if (v === 'training') tSub = t.dataset.ts || 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
@@ -11311,15 +11317,18 @@ function stKarteHTML() {
 }
 /* Vitalwerte auf Heute (sein Wort 19.12. zu Bevels „Gesundheitsmonitor“: „anders betiteln, mit den gleichen Daten oder sinnvollen“, dann „wie Werte der Nacht darstellen,
    gleiches System überall“): die Kacheln der Seite Erholung (nGwk) für die letzte Nacht und der Schlaf in derselben Form; ein Tipp öffnet die Seite Erholung */
-function vwHTML(tag) {
+function vwHTML(tag, dazu) {
   const x = T.kp[tag]; if (!x || !x.na || !istAn('gewicht')) return '';
   const l = ['nr', 'nq', 'nv', 'no', 'nt'].map(k => nGwk(NW.find(q => q.k === k), tag)).filter(Boolean);
   const sm = slMin(x), sb = hBand(nNaechte().filter(d => d <= tag).slice(-31).map(d => [d, slMin(T.kp[d])]), tag, 20);
   const st = !sb ? '' : sm < sb[0] ? 'weniger als sonst' : sm > sb[1] ? 'mehr als sonst' : 'wie sonst', c = st === 'weniger als sonst' ? 'aus' : st === 'mehr als sonst' ? 'gut' : '';
-  l.push('<span class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-schlaf)" data-v="sl"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</span>');
+  l.push('<button type="button" class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-schlaf)" data-v="sl"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</button>');
   if (l.length < 3) return '';
-  const h = l.join('').replace(/<button type="button"/g, '<span').replace(/<\/button>/g, '</span>').replace(/ data-g="kurve"/g, '');   // data-v bleibt: Schlüssel zum Verschieben
-  return secHTML('Vitalwerte') + '<button type="button" class="vw" data-h="erh" data-v="erholung" aria-label="Vitalwerte, Erholung öffnen"><span class="gw-raster">' + h + '</span></button>';
+  /* Bausitzung 2 (sein Wort 21.12.: „beim Klick auf die Vitalwerte werde ich erst zur Gesundheit geleitet, dann muss ich nochmal draufklicken; immer sofort die Info mit Statistik“):
+     jede Kachel ist ein eigener Knopf und öffnet ihr Blatt (data-h="vwk"); bis v328 war das ganze Raster ein Knopf zur Seite Erholung. data-v bleibt der Schlüssel zum Verschieben. */
+  const h = l.join('').replace(/ data-g="kurve"/g, ' data-h="vwk" data-d="' + tag + '"').replace(/data-v="sl">/, 'data-v="sl" data-h="vwk" data-d="' + tag + '">');
+  /* Gewicht und Training (seine Wahl 6B): im selben Raster wie die Vitalwerte, nicht mehr abgesetzt darunter */
+  return secHTML('Vitalwerte') + '<div class="vw"><span class="gw-raster">' + h + (dazu || '') + '</span></div>';
 }
 /* Blatt Stress (wie Bevels Seite, eigener Stil): Bogen, letzte HRV und letzter Puls, ein Satz, der Tag als Linie mit der Nacht, Zeit je Stufe, Trends */
 /* Blatt Stress: seine Wahl A aus Tafel 8 (großer Bogen) */

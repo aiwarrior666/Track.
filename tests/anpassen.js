@@ -100,26 +100,29 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* 3b. Heute mit Health (20.12., Ersatz für „Pflichten unter die Übersicht ziehen“ aus der Zeit vor dem Ausbau): Die Bögen oben und die Übersicht sind eigene Blöcke.
-         Bögen unter die Übersicht ziehen: gespeichert in E.lay.heute, bleibt nach Wechsel und Neuladen, „Ursprüngliche Anordnung“ stellt zurück. */
+  /* 3b. Heute mit Health (20.12., Ersatz für „Pflichten unter die Übersicht ziehen“ aus der Zeit vor dem Ausbau): Die Bögen oben und die Vitalwerte sind eigene Blöcke.
+         Seit Bausitzung 2 (seine Wahl 6B) stehen Gewicht und Training im Raster der Vitalwerte; eine eigene Übersicht (div-ovs) gibt es dann nicht mehr.
+         Bögen unter die Vitalwerte ziehen: gespeichert in E.lay.heute, bleibt nach Wechsel und Neuladen, „Ursprüngliche Anordnung“ stellt zurück.
+         Blöcke aus Überschrift und Inhalt haben display:contents (keine eigene Höhe): Sie zählen als sichtbar, wenn sie nicht ausgeblendet sind. */
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: mitNaechten(beispiel()), hoehe: 1200 });
     await bereich(page, 'heute');
-    const zu = () => page.$$eval('#v-heute > .blk', l => l.filter(b => !b.hidden && b.getBoundingClientRect().height > 0).map(b => b.dataset.blk));
-    gleich('Heute: Bögen oben, Übersicht darunter (sichtbare Blöcke)', await zu(), ['div-tr', 'div-ovs']);
-    const tief = await page.evaluate(() => { const o = document.querySelector('#v-heute .ovs').getBoundingClientRect(), t = document.querySelector('#v-heute .tr').getBoundingClientRect(); return o.bottom - t.top - 10; });
+    const zu = () => page.$$eval('#v-heute > .blk', l => l.filter(b => !b.hidden && (b.getBoundingClientRect().height > 0 || getComputedStyle(b).display === 'contents')).map(b => b.dataset.blk).filter(k => k === 'div-tr' || k === 'sec-div-vw'));
+    gleich('Heute: Bögen oben, Vitalwerte darunter (sichtbare Blöcke)', await zu(), ['div-tr', 'sec-div-vw']);
+    p.ok('Gewicht und Training im Raster der Vitalwerte, keine eigene Übersicht', await page.evaluate(() => !document.querySelector('#v-heute .ovs') && !!document.querySelector('#v-heute .vw .gw-raster .hk-gewicht')));
+    const tief = await page.evaluate(() => { const o = document.querySelector('#v-heute .vw').getBoundingClientRect(), t = document.querySelector('#v-heute .tr').getBoundingClientRect(); return o.bottom - t.top - 10; });
     await drueck(page, '#v-heute .tr', 650, tief);
     await page.click('#bb-fertig'); await page.waitForTimeout(200);
     const L = (await gespeichert(page)).E.lay;
-    p.ok('Bögen unter die Übersicht gezogen: gespeichert', !!(L && L.heute) && L.heute.o.indexOf('div-tr') > L.heute.o.indexOf('div-ovs'), JSON.stringify(L));
+    p.ok('Bögen unter die Vitalwerte gezogen: gespeichert', !!(L && L.heute) && L.heute.o.indexOf('div-tr') > L.heute.o.indexOf('sec-div-vw'), JSON.stringify(L));
     await page.click('.tab[data-view="training"]'); await page.click('.tab[data-view="heute"]'); await page.waitForTimeout(150);
-    gleich('… bleibt nach dem Wechsel des Bereichs', await zu(), ['div-ovs', 'div-tr']);
+    gleich('… bleibt nach dem Wechsel des Bereichs', await zu(), ['sec-div-vw', 'div-tr']);
     await page.reload(); await page.waitForTimeout(400); await bereich(page, 'heute');
-    gleich('… und nach dem Neuladen', await zu(), ['div-ovs', 'div-tr']);
-    await drueck(page, '#v-heute .ovs', 650, 0);
+    gleich('… und nach dem Neuladen', await zu(), ['sec-div-vw', 'div-tr']);
+    await drueck(page, '#v-heute .tr', 650, 0);
     await page.click('#v-heute .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
     await page.click('#bb-fertig'); await page.waitForTimeout(200);
-    gleich('„Ursprüngliche Anordnung“: Bögen wieder oben', await zu(), ['div-tr', 'div-ovs']);
+    gleich('„Ursprüngliche Anordnung“: Bögen wieder oben', await zu(), ['div-tr', 'sec-div-vw']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }

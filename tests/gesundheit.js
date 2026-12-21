@@ -57,8 +57,8 @@ lauf(async () => {
     gleich('Erholung: keine Phasen (die stehen beim Schlaf), kein zweiter Kasten mit denselben Werten (Auftrag 19.12.: „das ist doppelt“)', await page.evaluate(() => { const v = document.querySelector('#v-gewicht'); return [!!v.querySelector('.ph-card'), v.querySelectorAll('.er-r').length]; }), [false, 0]);
     gleich('Wortlaut unten in der Kachel', await text(page, '#v-gewicht .gwk[data-g="kurve"][data-v="nv"] .gw-s'), 'tiefer als sonst');
     /* Prüfer 19.12., Fund 1: die Kachel Schlaf auf Heute zeigt dieselbe Dauer wie die Seite (REM + Kern + Tief = 6:50, nicht sl 430 = 7:10) */
-    await bereich(page, 'heute'); gleich('Heute: Vitalwerte, Schlaf wie die große Zahl beim Schlaf', [await page.$$eval('#v-heute .vw .gwk > .nw-n', l => l.map(b => b.textContent)), await text(page, '#v-heute .vw .gwk:last-child b')],
-      [['Atemfrequenz', 'Ruhepuls', 'HRV', 'SpO₂', 'Temperatur', 'Schlaf'], '6:50Std']);
+    await bereich(page, 'heute'); gleich('Heute: Vitalwerte, Schlaf wie die große Zahl beim Schlaf', [await page.$$eval('#v-heute .vw .gwk > .nw-n', l => l.map(b => b.textContent)), await text(page, '#v-heute .vw .gwk[data-v="sl"] b')],
+      [['Atemfrequenz', 'Ruhepuls', 'HRV', 'SpO₂', 'Temperatur', 'Schlaf', 'Gewicht'], '6:50Std']);   // seit Bausitzung 2 (6B) steht Gewicht im selben Raster
     /* Seine Wahl B 19.12.: Schlaf zeigt die Phasen der Nacht (vier Stücke, darunter Tief 1:25 und REM 1:35) statt einer Kurve; Erholung, wo es sie gibt, ihre Teile statt Kurve und Satz; Linien leuchten (#g-schein) */
     /* Seine Wahl 4A 19.12.: oben Erholung und Schlaf(-score) als Bögen, die im Lichtpunkt enden; ohne Puls des Tages keine Belastung; Linie beim Gewicht mit Schein */
     gleich('Heute: Bögen Erholung und Schlaf, keine Belastung ohne Puls, Gewicht mit Schein', await page.evaluate(() => { const g = document.querySelector('#v-heute .hk-gewicht .hk-sp path:not(.g-end)');
