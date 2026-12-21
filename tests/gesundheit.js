@@ -528,7 +528,7 @@ lauf(async () => {
       return { titel: [...document.querySelectorAll('#ng-body h2')].map(h => h.textContent).pop(), achse: t, tief: a.map(x => x.style.fill).pop(), start: +d.trim().split(/[ ,]+/)[0].replace('M', '') }; });
     gleich('Verlauf heißt „Letzte 30 Tage“, Achse vom 10.11. bis heute', [r.titel, r.achse.length, /10/.test(r.achse[0])], ['Letzte 30 Tage', 2, true]);
     p.ok('Linie beginnt bei der ersten Nacht im Fenster (seit dem großen Bau 21.12. ohne Spalte für die Werte: links bei 0)', Math.abs(r.start) < 0.5, String(r.start));
-    p.ok('Ausreißer nach unten (HRV tief) in der dritten Farbe, wie die Linie dort', /--pf-uni3/.test(r.tief), r.tief);
+    p.ok('Ausreißer nach unten (HRV tief) in der dritten Farbe (Familie Herz, Bausitzung 2), wie die Linie dort', /--pf-herz3/.test(r.tief), r.tief);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }

@@ -61,6 +61,8 @@
   --pf-uni:#3B82F6; --pf-uni2:#4F46E5; --pf-prom:#FB923C; --pf-prom2:#FBBF24; --pf-sport:#34D399; --pf-sport2:#22D3EE; --pf-todo:#C084FC; --pf-todo2:#F472B6; --pf-eig:#22D3EE; --pf-eig2:#3B82F6;
   --pf-uni3:#22D3EE; --pf-prom3:#FB7185; --pf-sport3:#A3E635; --pf-todo3:#818CF8; --pf-eig3:#4ADE80;   /* v256: dritte Farbe je Paar für Ausreißer nach unten (Kurven der Nacht) */
   --c-weight:#9333EA; --c2-weight:#EC4899;
+  /* Familien (Bausitzung 2, seine Wahl 21.12.: Tafeln 5A, 8, 9, 10; je Familie eine Farbe an Punkt, Leiste, Linie und Fläche; 2 = kräftiger (Ausreißer nach oben), 3 = heller (nach unten), Regel 7) */
+  --pf-herz:#FF375F; --pf-herz2:#FF0436; --pf-herz3:#F691A6; --pf-atmung:#22D3EE; --pf-atmung2:#00C0DD; --pf-atmung3:#7AD9E8; --pf-schlaf:#8B5CF6; --pf-schlaf2:#6420FF; --pf-schlaf3:#C5B0F3; --pf-belastung:#0A84FF; --pf-belastung2:#006BD6; --pf-belastung3:#68ADF3; --pf-koerper:#F97316; --pf-koerper2:#DC5A00; --pf-koerper3:#EFA571; --pf-erholung:#30D158; --pf-erholung2:#11BD3C; --pf-erholung3:#80D394; --pf-training:#A3E635; --pf-training2:#90E602; --pf-training3:#C1E489; --pf-alter:#6366F1; --pf-alter2:#2227FF; --pf-alter3:#B5B6F1;
   --c-money:#EA580C; --orange-text:#A13C08; --maessig:#B45309; --c2-money:#E11D48;
   --c2-good:#0891B2;
   --display:"Outfit",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;
@@ -120,7 +122,7 @@ body.ohne-licht{--amb-k:0%}   /* Licht hinter der Seite aus (v150, Einstellungen
 body{--amb-c:var(--accent);--amb-c2:var(--accent2);--amb:radial-gradient(170vw 520px at 50% -240px,color-mix(in srgb,var(--licht) var(--amb-k),transparent),transparent 70%);transition:--amb-c .7s ease,--amb-c2 .7s ease}
 body[data-v="gewicht"]{--amb-c:var(--c-weight);--amb-c2:var(--c2-weight)}
 body[data-v="haushalt"]{--amb-c:var(--c-money);--amb-c2:var(--c2-money)}
-body[data-v="training"]{--amb-c:var(--good);--amb-c2:var(--c2-good)}
+body[data-v="training"]{--amb-c:var(--pf-training);--amb-c2:var(--pf-training)}   /* Bausitzung 2: Familie Training Limette, eine Farbe (5A) */
 body{margin:0;background:var(--amb),var(--bg);color:var(--ink);font-family:var(--body);line-height:1.4;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior-y:none}
 button,.row,.hero,.top,.tabs,.sec,.chart,.a-graph,.figs,.sl-kopf,.sl-vg,.sl-best{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* v272 (sein Bild 12.12.): beim Ablesen markierte iOS sonst die Überschrift darüber */
 button{font:inherit;color:inherit;cursor:pointer}
@@ -138,7 +140,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 /* Großer Titel (v106): Scrollt die Seite, wird er klein und gleitet in die Mitte der Kopfzeile, wie in iOS (titelKlein()). Die Kopfzeile behält ihre Höhe: Nichts darunter verschiebt sich. */
 .mark{transform-origin:left center;transition:transform .32s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 .top.klein .mark{transform:translateX(var(--mx,0)) scale(.62)}
-.mark .dot{color:var(--accent)} body[data-v="gewicht"] .mark .dot{color:var(--c-weight)} body[data-v="training"] .mark .dot{color:var(--good)}   /* sofort in der Farbe des Bereichs (sein Wort 21.12.: „der Punkt zieht mit der Farbe nach“; --amb-c gleitet 0,7 s, der Titel wechselt sofort) */   /* Erkennungszeichen, wie der Punkt im App-Symbol: die eine Stelle, an der Blau nicht „antippbar“ heißt */
+.mark .dot{background:linear-gradient(135deg,#3B82F6,#6366F1 50%,#8B5CF6);-webkit-background-clip:text;background-clip:text;color:transparent}   /* Bausitzung 2 (sein Wort 21.12.: „bei den Überblättern immer den Farbpunkt von dem Logo“): Titelpunkt jeder Seite = Punkt des Logos im Signatur-Verlauf; bis v328 je Bereich eigene Farbe */   /* sofort in der Farbe des Bereichs (sein Wort 21.12.: „der Punkt zieht mit der Farbe nach“; --amb-c gleitet 0,7 s, der Titel wechselt sofort) */   /* Erkennungszeichen, wie der Punkt im App-Symbol: die eine Stelle, an der Blau nicht „antippbar“ heißt */
 .add{border-radius:50%;border:0;background:var(--surface);color:var(--accent);display:grid;place-items:center;box-shadow:var(--rand)}
 .add[hidden]{display:none}
 #gear{margin-left:auto}
@@ -499,7 +501,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ovs{display:grid;gap:8px}
 .ov{--c:var(--accent);--c2:var(--accent2);position:relative;display:grid;grid-template-areas:"ic k . v ch" "ic u u u ch";column-gap:8px;row-gap:clamp(4px,calc((var(--oh,76px) - 72px)*.4),14px);align-items:center;align-content:center;width:100%;height:var(--oh,auto);text-align:left;padding:7px 12px;border:0;background:radial-gradient(130% 120% at 0 0,color-mix(in srgb,var(--c) 11%,transparent),transparent 60%),var(--surface);box-shadow:var(--rand);transition:transform .25s var(--feder)}
 .ov:active{transform:scale(var(--nach-gross))}
-.ov-gewicht{--c:var(--c-weight);--c2:var(--c2-weight)}
+.ov-gewicht{--c:var(--pf-koerper);--c2:var(--pf-koerper)}
 .ov-training{--c:var(--good);--c2:var(--c2-good)}
 .ov-k{display:contents}
 .ov .ic{grid-area:ic;display:grid;place-items:center}
@@ -1571,6 +1573,8 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 .subtabs button{padding-bottom:7px}
 .subtabs button::before{content:"";position:absolute;left:0;bottom:0;width:18px;height:3px;border-radius:2px;background:var(--amb-c);transform:scaleX(0);transform-origin:left;transition:transform .32s var(--feder)}
 .subtabs button[aria-pressed="true"]::before{transform:none}
+/* Bausitzung 2 (sein Wort 21.12.: „jedes Unterthema einen eigenen Farbpunkt“): Strich des gewählten Reiters in der Farbe seiner Familie; Alter und Fortschritt im Signatur-Verlauf */
+.subtabs button[data-v="erholung"]::before{background:var(--pf-erholung)} .subtabs button[data-v="belastung"]::before{background:var(--pf-belastung)} .subtabs button[data-v="nacht"]::before{background:var(--pf-schlaf)} .subtabs button[data-v="gewicht"]::before{background:var(--pf-koerper)} .subtabs button[data-v="kraft"]::before,.subtabs button[data-v="cardio"]::before{background:var(--pf-training)} .subtabs button[data-v="alter"]::before,.subtabs button[data-v="fort"]::before{background:linear-gradient(90deg,#3B82F6,#6366F1,#8B5CF6)}
 /* Symbole der Einstellungen: dieselbe Rundung und dasselbe Licht von oben wie die Symbole auf Heute */
 .sch .sw::after{transition:transform .3s var(--feder)}
 /* Outfit setzt das Leerzeichen schmal: zwischen Zahl und Einheit („1.157 €“, „59 %“) etwas Luft */
@@ -1772,8 +1776,8 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 /* Heute: schnelle Übersicht (18.12. abends, PLAN-GESUNDHEIT.md): Erholung, Schlaf, Gewicht, Training als Kacheln; Tipp führt zur Seite */
 .hk{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:0;padding:12px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);text-align:left;color:var(--ink);overflow:hidden}
 .hk-n{display:flex;align-items:center;gap:8px;font-size:var(--t-klein);color:var(--muted)}
-.hk-n i{width:8px;height:8px;border-radius:50%;background:var(--c-weight)}
-.hk-training .hk-n i{background:var(--good)}
+.hk-n i{width:8px;height:8px;border-radius:50%;background:var(--pf-koerper)}
+.hk-training .hk-n i{background:var(--pf-training)}
 .hk-v{font-family:var(--mono);font-size:var(--t-titel);font-weight:400;line-height:1.05;white-space:nowrap}
 .hk-v small{font-family:var(--body);font-size:var(--t-klein);color:var(--muted);margin-left:4px}
 .hk-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
@@ -1782,7 +1786,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .hk-sp rect{fill:var(--hk);opacity:.14} .hk-sp path:not(.g-end){fill:none;stroke:var(--hk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .hk-woche{display:flex;gap:8px;margin-top:auto;padding-top:8px}
 .hk-woche i{width:12px;height:12px;border-radius:50%;background:var(--fill)}
-.hk-woche i.an{background:var(--good)} .hk-woche i.zuk{background:none;box-shadow:inset 0 0 0 1px var(--line)} .hk-woche i.heute{box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--muted)}
+.hk-woche i.an{background:var(--pf-training)} .hk-woche i.zuk{background:none;box-shadow:inset 0 0 0 1px var(--line)} .hk-woche i.heute{box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--muted)}
 .hk-c{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
 .hk-c>.hk{grid-column:span 2;min-height:112px;padding:12px}
 .hk-c.zwei>.hk:not(.gross),.hk-c.vier>.hk:not(.gross){grid-column:span 3} .hk-c.eins>.hk:not(.gross){grid-column:1/-1}
@@ -1795,7 +1799,7 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 /* Gesundheit: Werte der Nacht als Kacheln zu zweit (seine Wahl B 19.12.): Name, Zahl, eigener Bereich mit Punkt, Stand */
 .er-satz{margin:-4px 4px 12px}
 .gw-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
-.gw-s.gw-gut{color:var(--good)} .gw-s.gw-er2{color:#30D158} .gw-s.gw-er1{color:#FFD60A} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600} .gw-s.gw-blh{color:#F2461E}
+.gw-s.gw-gut{color:var(--good)} .gw-s.gw-er2{color:#30D158} .gw-s.gw-er1{color:#FFD60A} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600} .gw-s.gw-blh{color:var(--pf-belastung)}
 /* Heute (seine Wahl B 19.12., sein Bild: Kurven ohne Aussage und ohne Schein): Linien mit dem Schein der übrigen Graphen, Teile der Erholung, Phasen der Nacht */
 .hk-sp path:not(.g-end){filter:url(#g-schein-k)}
 .hk .ph-bar.hk-ph{width:100%;margin:auto 0 0;height:6px}
@@ -1865,13 +1869,13 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .bl-ls{position:relative;height:6px;margin:16px 0 24px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .bl-ls i{position:absolute;top:0;height:6px;border-radius:3px}
 .bl-ls .bl-zb{background:color-mix(in srgb,var(--ink) 26%,transparent)}
-.bl-ls .bl-fg{left:0;background:linear-gradient(90deg,#FFC490,var(--blf,#EA5A0C))}   /* großer Bau 21.12.: Orange wie der Bogen, Ende in der Farbe des Werts */
+.bl-ls .bl-fg{left:0;background:linear-gradient(90deg,#68ADF3,var(--blf,#0A84FF))}   /* großer Bau 21.12.: Orange wie der Bogen, Ende in der Farbe des Werts */
 .bl-ls em{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#FFFFFF}   /* weißer Punkt im Ende wie an den Bögen */
 .bl-ls span{position:absolute;top:12px;transform:translateX(-50%);font-family:var(--mono);font-size:var(--t-etikett);color:var(--mid)}
 .bl-hero .bl-ls + .sub{margin-top:0}
-.hk-bl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--pf-sport),var(--pf-sport2))}
+.hk-bl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--pf-belastung3),var(--pf-belastung))}
 .hk-bl em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
-.hk-belastung .hk-n i{background:var(--pf-sport)}
+.hk-belastung .hk-n i{background:var(--pf-belastung)}
 
 /* Belastung und Stress (Auftrag 19.12.) */
 .st-z{display:flex;align-items:baseline;gap:8px} .st-z b{font-family:var(--mono);font-size:var(--t-titel);font-weight:400;line-height:1}
@@ -1887,7 +1891,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .sb-breit{grid-column:1/-1;gap:8px}
 .sb-woche{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:140px;padding:12px 16px}
 .sb-woche span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-height:0}
-.sb-woche b{flex:1;display:flex;align-items:flex-end;width:60%;min-height:0} .sb-woche i{display:block;width:100%;border-radius:4px 4px 2px 2px;background:var(--pf-uni)} .sb-woche span.zu i{background:color-mix(in srgb,var(--pf-uni) 45%,transparent)}
+.sb-woche b{flex:1;display:flex;align-items:flex-end;width:60%;min-height:0} .sb-woche i{display:block;width:100%;border-radius:4px 4px 2px 2px;background:var(--pf-schlaf)} .sb-woche span.zu i{background:color-mix(in srgb,var(--pf-uni) 45%,transparent)}
 .sb-woche small{font-size:var(--t-etikett);color:var(--muted);height:16px}
 .sb-woche em{position:absolute;left:12px;right:12px;border-top:1px dashed var(--muted)}
 
@@ -1914,7 +1918,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 /* Test (sein Wort 21.12. nach v326: „ich will mal testen, ALLES, was Farbe hat, 2 % Glow geben“): derselbe Schein wie an den Kurven (2 % der Größe, Deckkraft 70 %) an allen Bögen und Ringen
    (#g-schein-b, Maß 100 → 2) und an farbigen Leisten und Punkten (drop-shadow mit Radius 4 px = Abweichung 2). Schrift und Knöpfe bleiben ohne. Nach seinem Urteil bleiben oder zurück. */
 .tr-vl,.tr-ein,.st-fg,.er-fg{filter:url(#g-schein-b)}
-.ph-bar i{--gs-c:var(--c)} .bl-ls .bl-fg{--gs-c:var(--blf,#EA5A0C)} .hk-bl i{--gs-c:var(--pf-sport)} .hk-n i{--gs-c:var(--c-weight)} .hk-training .hk-n i,.hk-woche i.an{--gs-c:var(--good)} .hk-belastung .hk-n i{--gs-c:var(--pf-sport)}
+.ph-bar i{--gs-c:var(--c)} .bl-ls .bl-fg{--gs-c:var(--blf,#0A84FF)} .hk-bl i{--gs-c:var(--pf-belastung)} .hk-n i{--gs-c:var(--pf-koerper)} .hk-training .hk-n i,.hk-woche i.an{--gs-c:var(--pf-training)} .hk-belastung .hk-n i{--gs-c:var(--pf-sport)}
 .ph-bar i,.bl-ls .bl-fg,.hk-bl i,.hk-n i,.hk-woche i.an{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--gs-c) 70%,transparent))}
 </style>
 <script>
@@ -3893,6 +3897,20 @@ function gDaten(von, bis, X) {
    dazwischen nicht über, sie zeigt also kein Hoch oder Tief, das es nicht gab. Bei einem Wendepunkt ist die Steigung 0, sonst das harmonische Mittel der beiden Nachbarsteigungen. */
 /* Kleiner Punkt am Ende der Linie (v207, sein Wort: „mini Punkt am Ende der Linie, aber edel und klein“): ein Pfad ohne Länge mit runder Kappe.
    Bleibt rund, auch wo der Graph mit preserveAspectRatio="none" gestreckt wird (Kacheln auf Heute); ein <circle> würde dort zum Oval. */
+/* Farbe einer Familie für die Linie eines großen Graphen (Bausitzung 2, seine Wahl 5A: je Familie eine Farbe an Linie und Fläche; Alter im Signatur-Verlauf).
+   yb = [oben, unten] des normalen Bereichs in Punkten des Graphen (nur Vital- und Nachtwerte, Regel 7, sein Wort 21.12.: „normal die Farbe der Familie, Ausreißer nach oben
+   kräftiger, nach unten heller“, wie nSVG seit v246), H = Höhe des Graphen. → { defs, linie (Attribut für den Pfad), flaeche (Kennung für gFlaeche), ende (Farbe des Endpunkts) } */
+let gfN = 0;
+function gFam(f, yb, H) {
+  const id = 'gf' + (++gfN), c = 'var(--pf-' + f + ')', st = (o, k) => '<stop offset="' + clamp(o, 0, 1).toFixed(3) + '" style="stop-color:' + k + '"/>';
+  const lin = f === 'alter' ? '<linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="360" y2="0">' + st(0, SIG[0]) + st(0.5, SIG[1]) + st(1, SIG[2]) + '</linearGradient>'
+    : '<linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + H + '">' + (yb ? st((yb[0] - 10) / H, 'var(--pf-' + f + '2)') + st((yb[0] + 2) / H, c) + st((yb[1] - 2) / H, c) + st((yb[1] + 10) / H, 'var(--pf-' + f + '3)') : st(0, c) + st(1, c)) + '</linearGradient>';
+  const cf = f === 'alter' ? SIG[1] : c;
+  return { defs: '<defs>' + lin + '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + cf + ';stop-opacity:.18"/><stop offset="1" style="stop-color:' + cf + ';stop-opacity:0"/></linearGradient></defs>',
+    linie: ' style="stroke:url(#' + id + 'l)"', flaeche: id + 'f', ende: 'url(#' + id + 'l)' };
+}
+/* Normaler Bereich aus den gezeigten Punkten (Regel 7, wo es keinen eigenen Bereich gibt): die mittleren 60 % der Höhen → [oben, unten] */
+const gMitte = ys => { const l = ys.slice().sort((a, b) => a - b); return l.length < 5 ? null : [l[Math.floor(l.length * 0.2)], l[Math.ceil(l.length * 0.8) - 1]]; };
 function gEnd(d, farbe, klasse) {
   const m = /(-?[\d.]+) (-?[\d.]+)\s*$/.exec(d || '');
   return m ? '<path class="g-end' + (klasse ? ' ' + klasse : '') + '"' + (farbe ? ' style="stroke:' + farbe + '"' : '') + ' d="M' + m[1] + ' ' + m[2] + 'h0"/>' : '';
@@ -3937,9 +3955,10 @@ function chartSVG(pts, t0, ohne) {
   if (showGoal) s += '<line class="g-goal" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(W.goal)) + '" y2="' + f(Y(W.goal)) + '"/>' +
     (ohne ? '<text text-anchor="end" x="' + (VW - 12) + '" y="' + f(Y(W.goal) - 5) + '">Ziel ' + kg(W.goal) + '</text>' : '<text x="' + (L + 2) + '" y="' + f(Y(W.goal) - 5) + '">Ziel</text>');
   const line = kurve(pts.map(e => [X(e.t), Y(e.m)]));
-  s += gFlaeche(line, f(X(pts[0].t)), base);
+  const fm = gFam('koerper', null, VH);   // Bausitzung 2: Familie Körper (Orange), nicht die Farbe des Bereichs
+  s += fm.defs + gFlaeche(line, f(X(pts[0].t)), base, fm.flaeche);
   s += pts.map(e => '<circle class="g-raw" cx="' + f(X(e.t)) + '" cy="' + f(Y(e.w)) + '" r="1.8"/>').join('');
-  s += '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
+  s += '<path class="g-trend" d="' + line + '"' + fm.linie + '/>' + gEnd(line, fm.ende);
   if (ohne) return s + gAchseX(gDaten(keyOf(dayDate(tMin)), keyOf(dayDate(tMax)), d => X(dayNum(d))), base, VW) + '</svg>';
   const lab = t => t === t0 ? 'heute' : DF_SHORT.format(dayDate(t));
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + lab(tMin) + '</text>';
@@ -4046,7 +4065,7 @@ function gewichtRender() {
   h += pts.length >= 2 ? '<div class="a-graph w-graph">' + chartSVG(pts, t0, true) + '</div>' : '<p class="note">' + (all.length < 2 ? 'Ab dem zweiten Eintrag siehst du hier deinen Verlauf.' : 'In diesem Zeitraum gibt es zu wenige Einträge.') + '</p>';
   const knopf = (dot, label, val, attr, cls) => '<button type="button" class="kv" ' + attr + '><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></button>';
   h += '<div class="card a-liste">' +
-    (W.goal != null ? knopf('var(--c-weight)', 'Ziel ' + kg(W.goal) + ' kg', zielZ, 'data-w="goal" aria-label="Ziel ändern"', wider ? 'neg' : '') : knopf('var(--mid)', 'Ziel festlegen', '', 'data-w="goal"')) +
+    (W.goal != null ? knopf('var(--pf-koerper)', 'Ziel ' + kg(W.goal) + ' kg', zielZ, 'data-w="goal" aria-label="Ziel ändern"', wider ? 'neg' : '') : knopf('var(--mid)', 'Ziel festlegen', '', 'data-w="goal"')) +
     (all.length > 1 ? aZeile('var(--mid)', 'Seit ' + dKurzJ(first.k), signed(last.m - first.w) + ' kg') : '') +   // erst ab zwei Einträgen, sonst „0,0 kg seit heute“ (Audit 5.12.)
     knopf('var(--mid)', when.charAt(0).toUpperCase() + when.slice(1) + ' gewogen', kg2(last.w) + ' kg', 'data-w="add" aria-label="' + (hasToday ? 'Heutigen Eintrag ändern' : 'Heute eintragen') + '"') + '</div>';
   h += '<button type="button" class="' + (hasToday ? 'ghost center' : 'primary') + '" data-w="add">' + (hasToday ? 'Heutigen Eintrag ändern' : 'Heute eintragen') + '</button>';
@@ -5045,17 +5064,17 @@ const fKl = (q, a, b) => { const t = q.dv(a, b); return t[0] === '+' ? (q.r > 0 
 function fWerte() {
   const kp = T.kp || {}, tage = k => Object.keys(kp).filter(d => kp[d] && typeof kp[d][k] === 'number').sort().map(d => ({ d, v: kp[d][k] }));
   const l = [];
-  if (istAn('kraft')) l.push({ k: 'gym', n: 'Kraft', c: 'var(--good)', r: 1, pts: kKraftReihe().map(q => ({ d: q.d, v: 100 + q.v * 100 })), w: v => fSigned(v - 100, 1, ' %'), dv: (a, b) => fSigned((b / a - 1) * 100, 1, ' %'), u: '%' });   // Veränderung des Kraftstands in Prozent (bis v305 Prozentpunkte mit „%“, ChatGPT-Prüfung 19.12.)
+  if (istAn('kraft')) l.push({ k: 'gym', n: 'Kraft', c: 'var(--pf-training)', r: 1, pts: kKraftReihe().map(q => ({ d: q.d, v: 100 + q.v * 100 })), w: v => fSigned(v - 100, 1, ' %'), dv: (a, b) => fSigned((b / a - 1) * 100, 1, ' %'), u: '%' });   // Veränderung des Kraftstands in Prozent (bis v305 Prozentpunkte mit „%“, ChatGPT-Prüfung 19.12.)
   /* VO2max (v285, sein Wort: „hat nicht den Punkt bei der Linie am Ende“): Die Linie läuft durch die echten Messungen der Uhr, Zahl, Veränderung, „Bester Wert“ und der Punkt am Ende
      sind dieselben Werte (v284 hatte eine geglättete Linie mit Messpunkten darunter, der Punkt am Ende saß neben der Linie). Die Uhr misst selten, die weiche Kurve reicht. Das Alter rechnet weiter mit dem Schnitt */
-  l.push({ k: 'vo', n: 'VO2max', c: 'var(--good)', r: 1, pts: Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] })), w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) });
-  if (istAn('cardio')) l.push({ k: 'eff', n: 'Laufeffizienz', c: 'var(--good)', r: 1, pts: fGlatt(tRuns().filter(x => x.eff).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: x.eff })), 3), w: v => kg(v, 2), dv: (a, b) => kPz(b / a - 1) });
-  l.push({ k: 'rp', n: 'Ruhepuls', c: 'var(--c-weight)', r: -1, pts: fGlatt(tage('rp'), 7), w: v => kg(v, 0), dv: (a, b) => fSigned(b - a, 0) });
+  l.push({ k: 'vo', n: 'VO2max', c: 'var(--pf-training)', r: 1, pts: Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] })), w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) });
+  if (istAn('cardio')) l.push({ k: 'eff', n: 'Laufeffizienz', c: 'var(--pf-training)', r: 1, pts: fGlatt(tRuns().filter(x => x.eff).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: x.eff })), 3), w: v => kg(v, 2), dv: (a, b) => kPz(b / a - 1) });
+  l.push({ k: 'rp', n: 'Ruhepuls', c: 'var(--pf-herz)', fam: 'herz', r: -1, pts: fGlatt(tage('rp'), 7), w: v => kg(v, 0), dv: (a, b) => fSigned(b - a, 0) });
   /* Alterungstempo statt biologischem Alter (v285, sein Wort: „das Alter als Fortschritt macht keinen Sinn, ich werde ja älter; die Alterungsrate macht mehr Sinn“):
      je volle Woche ein Wert (alTempo am Sonntag), die Zahl ist die letzte volle Woche und ändert sich nur montags. Unten ist besser (1x = wie die Zeit). Seit 18.12. so viele Wochen,
      wie der Zeitraum braucht (Alles: zwei Jahre) */
   if (isKey(E.geb)) { const tp = [], so = parseKey(alWoche()), nw = fZrT() ? Math.ceil(fZrT() / 7) + 2 : 104; for (let i = nw; i >= 0; i--) { const t = keyOf(addDays(so, -7 * i)), v = alTempo(t); if (v != null) tp.push({ d: t, v }); }
-    l.push({ k: 'al', n: 'Alterungstempo', c: 'var(--pf-sport)', r: -1, pts: tp, w: alTx, dv: (a, b) => fSigned(b - a, 1, 'x'), ob: 1 }); }   /* ob: ohne Kachel „Beginn“, die Wochen reichen nur so weit zurück wie der Zeitraum (Audit 21.12., T1c-1) */
+    l.push({ k: 'al', n: 'Alterungstempo', c: 'var(--pf-alter)', fam: 'alter', r: -1, pts: tp, w: alTx, dv: (a, b) => fSigned(b - a, 1, 'x'), ob: 1 }); }   /* ob: ohne Kachel „Beginn“, die Wochen reichen nur so weit zurück wie der Zeitraum (Audit 21.12., T1c-1) */
   return l.filter(q => q.pts.length >= 2);
 }
 /* Werte im Zeitraum (heute eingeschlossen), dazu der letzte Wert davor als Anfang, sonst beginnt eine Kurve mit wenigen Werten mitten im Fenster. Audit 18.12.: nur, wenn er höchstens
@@ -5091,8 +5110,10 @@ function fEbeneHTML() {
   const VW = 360, VH = 168, T0 = 18, B = 26, vs = p.map(x => x.v), sk = gSkala(Math.min(...vs), Math.max(...vs));
   const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B);
   const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts), base = VH - B;
+  /* Bausitzung 2: Familie des Werts (Training über die Farbe des Bereichs, Ruhepuls Herz mit Regel 7, Alterungstempo Signatur) */
+  const fm = q.fam ? gFam(q.fam, q.fam === 'herz' ? gMitte(pts.map(x => x[1])) : null, VH) : null;
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
-    gAchseY(sk, Y, VW, v => q.w(v)) + gFlaeche(line, 0, base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + gAchseX(gDaten(a.d, z.d, X), base, VW) + '</svg>';
+    (fm ? fm.defs : '') + gAchseY(sk, Y, VW, v => q.w(v)) + gFlaeche(line, 0, base, fm && fm.flaeche) + '<path class="g-trend" d="' + line + '"' + (fm ? fm.linie : '') + '/>' + gEnd(line, fm && fm.ende) + gAchseX(gDaten(a.d, z.d, X), base, VW) + '</svg>';
   /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert als kleine Kachel (Variante A, seine Wahl offen gelassen, mein Vorschlag) */
   const zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + dKurzJ(a.d) + ' – ' + dKurzJ(z.d) + '</p>' + fZrHTML() + '</div>',
     hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
@@ -8671,7 +8692,7 @@ function hPhasen(x) {
 /* Farbsystem der Bewertung (großer Bau 21.12., seine Wahl): Erholung und Schlaf gleich, 0–29 rot, 30–59 gelb, 60–89 grün, je einfarbig; ab 90 „optimal“ im Signatur-Verlauf
    Blau → Indigo → Violett, der entlang des Bogens läuft. Belastung nie Indigo: immer ein Orange-Verlauf den Bogen entlang nach fester Skala (wenig mild, an der Obergrenze des Ziels
    Dunkelorange, darüber Rot-Orange), das Ziel als feine Linie außen am Bogen. Jeder Bogen endet in einem kleinen weißen Punkt ohne Rand. Herleitung: PROGRESS.md, Paket großer Bau. */
-const SIG = ['#3B82F6', '#6366F1', '#8B5CF6'], BEW_F = ['#FF453A', '#FFD60A', '#30D158'], BL_HELL = '#FFC490', BL_TIEF = '#EA5A0C', BL_ROT = '#D42A14';
+const SIG = ['#3B82F6', '#6366F1', '#8B5CF6'], BEW_F = ['#FF453A', '#FFD60A', '#30D158'], BL_HELL = '#68ADF3', BL_TIEF = '#0A84FF', BL_ROT = '#0047C2';   /* Bausitzung 2: Familie Belastung Blau (seine Wahl C, Tafel 10): hell → Familienfarbe an der Obergrenze des Ziels → kräftiger darüber; bis v328 Orange */
 const fMix = (a, b, t) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join(''); };
 const sigF = t => t < .55 ? fMix(SIG[0], SIG[1], t / .55) : fMix(SIG[1], SIG[2], (t - .55) / .45);
 /* Farbe der Belastung an der Stelle v (0–100) bei der Obergrenze hi des Ziels (ohne Ziel 35) */
@@ -8735,7 +8756,7 @@ function hKacheln() {
   /* Gewicht: Schnitt und Tempo je Woche wie bisher, Kurve der letzten 28 Tage */
   const wl = withTrend(wList());
   if (istAn('gewicht') && wl.length) { const rate = weeklyRate(wl, dayNum(tk)), t0 = dayNum(tk), ps = wl.filter(x => t0 - x.t <= 27).map(x => [x.t, x.m]);
-    l.push({ k: 'gewicht', n: 'Gewicht', v: kg(wl[wl.length - 1].m), u: 'kg', s: rate != null ? signed(rate) + ' kg/Woche' : schnittT(), c: '', g: hSpark(ps, null, 'var(--c-weight)'), go: 'data-h="go" data-v="gewicht"' }); }
+    l.push({ k: 'gewicht', n: 'Gewicht', v: kg(wl[wl.length - 1].m), u: 'kg', s: rate != null ? signed(rate) + ' kg/Woche' : schnittT(), c: '', g: hSpark(ps, null, 'var(--pf-koerper)'), go: 'data-h="go" data-v="gewicht"' }); }
   /* Training: diese Woche (ab Montag) Gym-Einheiten und Lauf-Kilometer; je Tag ein Punkt, gefüllt an Tagen mit Training */
   if (istAn('kraft') || istAn('cardio')) {
     const mo = keyOf(addDays(heute, -((heute.getDay() + 6) % 7))), woche = [0, 1, 2, 3, 4, 5, 6].map(i => keyOf(addDays(parseKey(mo), i)));
@@ -10056,11 +10077,11 @@ function hPost(o) { try { HUELLE.postMessage(o); } catch (e) {} }
    ungünstigen Richtung, grün in der günstigen. Temperatur als Abweichung vom eigenen Schnitt; die Uhr misst sie einmal je Nacht, deshalb im Blatt nur der Verlauf der Nächte.
    Die Kurve einer Nacht holt die App erst beim Öffnen (Nachricht nacht, Antwort TrackHuelle.nacht) und hält sie nur im Speicher: Health hat sie ohnehin. */
 const NW = [   // k Schlüssel in T.kp, n Name, u Einheit, d Nachkommastellen, r Richtung (1 höher gut, −1 tiefer gut, 0 beides auffällig), min halbe Mindestbreite des Bereichs, c Kurve in der Antwort, f Farbe
-  { k: 'nv', n: 'HRV', u: 'ms', d: 0, r: 1, min: 6, c: 'hv', f: 'uni' },
-  { k: 'no', n: 'SpO₂', u: '%', d: 1, r: 1, min: 1, c: 'o2', f: 'eig' },
-  { k: 'nq', n: 'Ruhepuls', u: '/min', d: 0, r: -1, min: 3, c: 'hr', f: 'todo' },   // v298: nq (Ruhewert, nRuhe) statt nh (Schnitt der ganzen Nacht)
-  { k: 'nt', n: 'Temperatur', u: '°C', d: 1, r: 0, min: 0.3, c: '', f: 'prom' },
-  { k: 'nr', n: 'Atemfrequenz', u: '/min', d: 1, r: -1, min: 0.8, c: 'rr', f: 'sport' }];
+  { k: 'nv', n: 'HRV', u: 'ms', d: 0, r: 1, min: 6, c: 'hv', f: 'herz' },
+  { k: 'no', n: 'SpO₂', u: '%', d: 1, r: 1, min: 1, c: 'o2', f: 'atmung' },
+  { k: 'nq', n: 'Ruhepuls', u: '/min', d: 0, r: -1, min: 3, c: 'hr', f: 'herz' },   // v298: nq (Ruhewert, nRuhe) statt nh (Schnitt der ganzen Nacht)
+  { k: 'nt', n: 'Temperatur', u: '°C', d: 1, r: 0, min: 0.3, c: '', f: 'koerper' },
+  { k: 'nr', n: 'Atemfrequenz', u: '/min', d: 1, r: -1, min: 0.8, c: 'rr', f: 'atmung' }];
 let gSub = '', nTag = '', nLetzte = '', nOffen = '';
 const NK = {}, NKN = {};   // Kurven je Nacht aus Health: Tag → { hr, hv, o2, rr, hz, ph, wieder (ab wann neu holen, nHolen) } oder 'lädt'; NKN: Nächte, die sich geändert haben, während ihre Kurve unterwegs war
 const nNaechte = () => Object.keys(T.kp).filter(d => T.kp[d] && T.kp[d].na).sort();
@@ -10146,7 +10167,7 @@ function erSeiteHTML(tag) {
     h = '<div class="card er-kopf er-s' + s + '" role="group" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + '" data-teile="' + esc(tl.map(t => t[0] + ' ' + t[1]).join('|')) + '" data-farbe="' + esc(tl.map(t => t[0] + (t[2] ? ':' + t[2] : '')).join('|')) + '"><span class="er-ring"><svg viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="er-g-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="er-g1"/><stop offset="1" class="er-g2"/></linearGradient></defs>' +
       '<circle class="er-bg" cx="38" cy="38" r="' + r + '"/><circle class="er-fg" cx="38" cy="38" r="' + r + '" stroke-dasharray="' + (u * e.p / 100).toFixed(1) + ' ' + u.toFixed(1) + '"/></svg><b>' + e.p + '<small>%</small></b></span>' +
       '<span class="er-kt"><b>' + ER_WORT[s] + '</b><span>' + esc(erWarum(e)) + '</span></span></div>'; }
-  const k = NW.map(w => nGwk(w, tag)).join('') + (sc != null ? '<button type="button" class="gwk" style="--pg:var(--pf-uni)" data-g="zuschlaf" data-v="score" aria-label="Schlafscore ' + sc + ', Schlaf zeigen"><span class="nw-n">Schlafscore</span><b>' + sc + '</b>' +
+  const k = NW.map(w => nGwk(w, tag)).join('') + (sc != null ? '<button type="button" class="gwk" style="--pg:var(--pf-schlaf)" data-g="zuschlaf" data-v="score" aria-label="Schlafscore ' + sc + ', Schlaf zeigen"><span class="nw-n">Schlafscore</span><b>' + sc + '</b>' +
     '<span class="nw-b"></span><span class="gw-s gw-er' + sbStufe(sc) + '">' + SB_STUFE[sbStufe(sc)] + '</span></button>' : '');
   return h + (k ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + k + '</div>' : '');
 }
@@ -10155,7 +10176,7 @@ function erSeiteHTML(tag) {
 function sbBreitHTML(tag) {
   const q = sbScore(tag), t = sbTipp(tag); if (!q) return '';
   const sf = sbStufe(q.p);
-  return '<button type="button" class="gwk sb-breit" style="--pg:var(--pf-uni)" data-g="slm" data-v="score"><span class="nw-n">Schlafscore</span><span class="sb-bz"><b>' + q.p + '</b><span class="gw-s gw-er' + sf + '">' + SB_STUFE[sf] + '</span></span>' +
+  return '<button type="button" class="gwk sb-breit" style="--pg:var(--pf-schlaf)" data-g="slm" data-v="score"><span class="nw-n">Schlafscore</span><span class="sb-bz"><b>' + q.p + '</b><span class="gw-s gw-er' + sf + '">' + SB_STUFE[sf] + '</span></span>' +
     '<span class="sb-teile">' + q.teile.map(x => '<span class="sb-t' + (t && t.k === x.q.k ? ' an' : '') + '"><span>' + (x.q.k === 'hfa' ? 'Pulsabfall' : x.q.n) + '</span><i><em style="width:' + Math.round(x.a * 100) + '%"></em></i></span>').join('') + '</span>' +
     (t ? '<span class="sb-satz"><b>' + esc(t.t) + '</b> ' + esc(t.s) + '</span>' : '') + '</button>';
 }
@@ -10507,17 +10528,17 @@ function slRhythmus(tag, n) {
 function slDauer(tag, n) {
   n = n || 30; const l = slFenster(tag, slTage(n)); if (l.length < 2) return '';
   const z = slTeile(tag, n), v = l.filter(d => d < tag).map(d => slMin(T.kp[d]) / 60), m = n === 30 && v.length >= 7 ? schnitt(v) : null, sd = m != null ? Math.max(0.5, Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1))) : 0;
-  const w = { k: 'sl', n: 'Schlaf', u: 'Std', d: 1, f: 'uni' }, pts = z.o.map(q => { const h = slMw(q.l, d => slMin(T.kp[d])); return [q.i, h / 60, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + slHM(h) + ' Std']; });
+  const w = { k: 'sl', n: 'Schlaf', u: 'Std', d: 1, f: 'schlaf' }, pts = z.o.map(q => { const h = slMw(q.l, d => slMin(T.kp[d])); return [q.i, h / 60, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + slHM(h) + ' Std']; });
   return '<div class="card chart nk-card">' + nSVG(pts, m != null ? [m - sd, m + sd] : null, [], w, [[0, DF_SHORT.format(z.ab)], [z.k - 1, DF_SHORT.format(parseKey(tag))]],
     z.w === 1 && l[l.length - 1] === tag ? pts.length - 1 : -1, [0, z.k - 1], true) + '</div>';
 }
 /* Werte je Nacht für die Ebenen (v272, sein Wort 12.12.: „Trends, wenn ich auf die Phasen klicke … bei Zeiten das gleiche, Qualität auch“). g: welche Richtung gut ist (1 mehr, −1 weniger, 0 keine),
    ph: Farbe der Phase, uhr: Uhrzeit (Minuten seit 15 Uhr), f: Farbe sonst. Wach gewesen und längstes Tief aus den Stücken der Nacht, sonst aus T.kp (iPhone-App ab 4.1: wz, lt). */
 const SLM = [{ k: 'pt', n: 'Tief', ph: 3, g: 1 }, { k: 'pr', n: 'REM', ph: 1, g: 1 }, { k: 'pk', n: 'Kern', ph: 2, g: 0 }, { k: 'pw', n: 'Wach', ph: 0, g: -1 },
-  { k: 'bett', n: 'Eingeschlafen', uhr: 1, g: 0 }, { k: 'auf', n: 'Aufgewacht', uhr: 1, g: 0 }, { k: 'dauer', n: 'Schlaf', g: 1, f: 'uni' },
-  { k: 'eff', n: 'Effizienz', g: 1, f: 'sport' }, { k: 'rhy', n: 'Rhythmus', g: -1, f: 'todo' }, { k: 'wz', n: 'Wach gewesen', g: -1, ph: 0 }, { k: 'lt', n: 'Längstes Tief', ph: 3, g: 1 },
+  { k: 'bett', n: 'Eingeschlafen', uhr: 1, g: 0 }, { k: 'auf', n: 'Aufgewacht', uhr: 1, g: 0 }, { k: 'dauer', n: 'Schlaf', g: 1, f: 'schlaf' },
+  { k: 'eff', n: 'Effizienz', g: 1, f: 'schlaf' }, { k: 'rhy', n: 'Rhythmus', g: -1, f: 'schlaf' }, { k: 'wz', n: 'Wach gewesen', g: -1, ph: 0 }, { k: 'lt', n: 'Längstes Tief', ph: 3, g: 1 },
   /* Auftrag 19.12. nachmittags (Abschnitt Schlafscore): neg = der Wert kann unter null liegen (Achse nicht verschieben) */
-  { k: 'score', n: 'Schlafscore', g: 1, f: 'uni' }, { k: 'bil', n: 'Schlafbilanz', g: 1, f: 'eig', neg: 1 }, { k: 'hfa', n: 'Herzfrequenzabfall', g: 1, f: 'todo', neg: 1 }, { k: 'bedarf', n: 'Schlafbedarf', g: 0, f: 'uni' }];
+  { k: 'score', n: 'Schlafscore', g: 1, f: 'schlaf' }, { k: 'bil', n: 'Schlafbilanz', g: 1, f: 'schlaf', neg: 1 }, { k: 'hfa', n: 'Herzfrequenzabfall', g: 1, f: 'herz', neg: 1 }, { k: 'bedarf', n: 'Schlafbedarf', g: 0, f: 'schlaf' }];
 const slmVon = k => SLM.find(q => q.k === k);
 function slW(k, d) {
   const x = T.kp[d]; if (!x || !x.na) return null;
@@ -10550,7 +10571,7 @@ function slStep(m, sp) {
   return l.find(q => sp / q <= 4) || l[l.length - 1];
 }
 const slAx = (m, v) => m.uhr ? slUhr(v) : m.k === 'eff' || m.k === 'hfa' ? v + '%' : m.k === 'wz' || m.k === 'rhy' || m.k === 'score' ? String(v) : m.k === 'bil' ? (v < 0 ? '−' : '') + slHM(Math.abs(v)) : slHM(v);
-const slFarbe = m => m.ph != null ? 'var(--ph' + m.ph + ')' : 'var(--pf-' + (m.f || 'uni') + ')';
+const slFarbe = m => m.ph != null ? 'var(--ph' + m.ph + ')' : 'var(--pf-' + (m.f || 'schlaf') + ')';
 /* Kurve der Ebene (v272, seine Wahl 12.12.: „A oder C, aber nur 30 Tage und 6 Monate wie bei Apple“): 30 Tage als Punkte je Nacht mit gleitendem Schnitt über 7 Nächte (A),
    6 Monate als Fläche unter dem Schnitt je Woche (C, wie Apple Health beim halben Jahr; bei Uhrzeiten nur die Linie, die Fläche hinge sonst von oben); gestrichelt der Schnitt des Zeitraums. */
 function slTrendSVG(m, tag, n) {
@@ -10870,10 +10891,10 @@ function sbAbfall(tag) { const x = T.kp[tag], t = T.kp[keyOf(addDays(parseKey(ta
    ist der Stand der Forschung (Plews 2013, Buchheit 2014); Temperatur und SpO₂ zeigen Krankheit an (Smarr 2020), sind am Handgelenk aber zu unruhig für eine Punktzahl
    und stehen bei den Vitalwerten mit ihrem eigenen Bereich. */
 const ER = [   // k Schlüssel in T.kp (hrv: nz, sonst nv), n Name, w Gewicht, s Mindestbreite, r Richtung, o Obergrenze von z, f Farbe, ab nur Abzug
-  { k: 'hrv', n: 'HRV', w: 0.4, s: 0.05, r: 1, o: 3, f: 'uni' },
-  { k: 'nq', n: 'Ruhepuls', w: 0.25, s: 1.5, r: -1, o: 3, f: 'todo' },   // v298: der Ruhewert der Nacht (nRuhe), bis v297 nh (Schnitt der ganzen Nacht)
-  { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 0, f: 'sport', ab: 1 },
-  { k: 'sl', n: 'Schlaf', w: 0.15, s: 30, r: 1, o: 1, f: 'eig' }];
+  { k: 'hrv', n: 'HRV', w: 0.4, s: 0.05, r: 1, o: 3, f: 'herz' },
+  { k: 'nq', n: 'Ruhepuls', w: 0.25, s: 1.5, r: -1, o: 3, f: 'herz' },   // v298: der Ruhewert der Nacht (nRuhe), bis v297 nh (Schnitt der ganzen Nacht)
+  { k: 'nr', n: 'Atmung', w: 0.1, s: 0.4, r: -1, o: 0, f: 'atmung', ab: 1 },
+  { k: 'sl', n: 'Schlaf', w: 0.15, s: 30, r: 1, o: 1, f: 'schlaf' }];
 const ER_TR = { w: 0.2, n: 7, min: 4 }, ER_SL = { lo: 420, hi: 540, n: 6 };
 /* Skala (v300, sein Wort 15.12. zu einer sehr niedrigen Zahl nach einer Nacht mit über 7 Stunden Schlaf: so eine Zahl „wäre, wenn ich so gut wie gar nicht geschlafen hätte,
    mit ganz schlimmen Werten … eine repräsentative Erholungszahl“). Bis v299 ER_B = 1.2: Z streut um knapp 1, damit war die Zahl fast genau der Rang unter den eigenen Nächten
@@ -11014,13 +11035,13 @@ function blVerh(tag) {
 }
 /* Werte der Seite Belastung (Bevel: Belastungswert, Trainingsdauer, Tages-Herzfrequenz, Gesamtenergie, Schritte, Belastungsleistung; dazu das Verhältnis) */
 const BLW = [
-  { k: 'bl', n: 'Belastung', u: '%', f: 'sport', v: d => { const q = blTag(d); return q ? q.p : null; } },
-  { k: 'ex', n: 'Trainingsdauer', u: 'min', f: 'sport', v: d => (T.kp[d] || {}).ex || (d === todayKey() ? 0 : null) },
-  { k: 'ht', n: 'Tagespuls', u: '/min', f: 'todo', v: d => (T.kp[d] || {}).ht, r: -1 },
-  { k: 'en', n: 'Gesamtenergie', u: 'kcal', f: 'prom', v: d => { const x = T.kp[d] || {}; return typeof x.ka === 'number' || typeof x.kb === 'number' ? Math.round((x.ka || 0) + (x.kb || 0)) : null; } },
-  { k: 'sc', n: 'Schritte', u: '', f: 'eig', v: d => (T.kp[d] || {}).sc },
-  { k: 'lz', n: 'Gegen Ziel', u: '%', f: 'uni', v: d => { const q = blTag(d), b = blZielB(d); return q && b ? blAbst(q.p, b) : null; }, neg: 1 },   // seit 21.12. Abstand zum Bereich in Punkten (bis v322 in Prozent vom Ziel)
-  { k: 'vh', n: 'Verhältnis', u: '', f: 'uni', v: blVerh }];
+  { k: 'bl', n: 'Belastung', u: '%', f: 'belastung', v: d => { const q = blTag(d); return q ? q.p : null; } },
+  { k: 'ex', n: 'Trainingsdauer', u: 'min', f: 'belastung', v: d => (T.kp[d] || {}).ex || (d === todayKey() ? 0 : null) },
+  { k: 'ht', n: 'Tagespuls', u: '/min', f: 'herz', v: d => (T.kp[d] || {}).ht, r: -1 },
+  { k: 'en', n: 'Gesamtenergie', u: 'kcal', f: 'belastung', v: d => { const x = T.kp[d] || {}; return typeof x.ka === 'number' || typeof x.kb === 'number' ? Math.round((x.ka || 0) + (x.kb || 0)) : null; } },
+  { k: 'sc', n: 'Schritte', u: '', f: 'belastung', v: d => (T.kp[d] || {}).sc },
+  { k: 'lz', n: 'Gegen Ziel', u: '%', f: 'belastung', v: d => { const q = blTag(d), b = blZielB(d); return q && b ? blAbst(q.p, b) : null; }, neg: 1 },   // seit 21.12. Abstand zum Bereich in Punkten (bis v322 in Prozent vom Ziel)
+  { k: 'vh', n: 'Verhältnis', u: '', f: 'belastung', v: blVerh }];
 /* ---------- Gesundheit: Stress ---------- */
 /* Stressmonitor (Auftrag 19.12.: „möglichst live wie bei Bevel, aber eigenes Design“; danach mit seinen Bildern aus Bevel: „Stressanzeige in eigenem Stil, aber gleiche Funktionsweise“).
    Live ohne neue Installation: Die Nachricht nacht der iPhone-App liefert die Pulsmessungen jeder Spanne bis 16 Std; Track. fragt den Tag ab Mitternacht (Kennung stress, nach 16 Uhr
@@ -11295,7 +11316,7 @@ function vwHTML(tag) {
   const l = ['nr', 'nq', 'nv', 'no', 'nt'].map(k => nGwk(NW.find(q => q.k === k), tag)).filter(Boolean);
   const sm = slMin(x), sb = hBand(nNaechte().filter(d => d <= tag).slice(-31).map(d => [d, slMin(T.kp[d])]), tag, 20);
   const st = !sb ? '' : sm < sb[0] ? 'weniger als sonst' : sm > sb[1] ? 'mehr als sonst' : 'wie sonst', c = st === 'weniger als sonst' ? 'aus' : st === 'mehr als sonst' ? 'gut' : '';
-  l.push('<span class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-uni)" data-v="sl"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</span>');
+  l.push('<span class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-schlaf)" data-v="sl"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</span>');
   if (l.length < 3) return '';
   const h = l.join('').replace(/<button type="button"/g, '<span').replace(/<\/button>/g, '</span>').replace(/ data-g="kurve"/g, '');   // data-v bleibt: Schlüssel zum Verschieben
   return secHTML('Vitalwerte') + '<button type="button" class="vw" data-h="erh" data-v="erholung" aria-label="Vitalwerte, Erholung öffnen"><span class="gw-raster">' + h + '</span></button>';
