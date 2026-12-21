@@ -50,7 +50,12 @@ lauf(async () => {
     nah('Krafttraining 0 zählt 0, ab 40 min ln(0,85)', q('kr').j(120)[0], Math.log(0.85) / r.AL_B);
     nah('Schlaf: 6,5 h gemessen = 7 h erfragt, zählt 0', q('sl').j(390)[0], 0);
     nah('Schlaf: 5,5 h gemessen: 1 h zu wenig', q('sl').j(330)[0], Math.log(1.06) / r.AL_B);
-    nah('Schlaf: 8,5 h gemessen: 2 h zu viel', q('sl').j(510)[0], 2 * Math.log(1.13) / r.AL_B);
+    /* sein Wort 21.12. (Audit, Rang 1): 7 bis 9 h (erfragt) machen nicht älter, wie Whoop und der eigene Schlafbedarf; darüber leicht älter (Yin 2017) */
+    nah('Schlaf: 8 h gemessen = 8,5 h erfragt, zählt 0', q('sl').j(480)[0], 0);
+    nah('Schlaf: 8,5 h gemessen = 9 h erfragt, zählt 0', q('sl').j(510)[0], 0);
+    nah('Schlaf: 9,5 h gemessen: 1 h über 9', q('sl').j(570)[0], Math.log(1.13) / r.AL_B);
+    nah('Schlaf: Spanne über 9 h unten 1,11', q('sl').j(570)[1], Math.log(1.11) / r.AL_B);
+    nah('Schlaf: Spanne über 9 h oben 1,15', q('sl').j(570)[2], Math.log(1.15) / r.AL_B);
     nah('Schlafrhythmus 81 zählt 0', q('sri').j(81)[0], 0);
     nah('Schlafrhythmus 66 und tiefer: HR 1,53 (Cribb 2023)', q('sri').j(50)[0], Math.log(1.53) / r.AL_B);
     p.ok('Spanne: jeder Teil hat untere und obere Grenze um den Wert', r.AL_TEILE.every(x => { const v = x.j(x.k === 'vo' ? 55 : x.k === 'rp' ? 62 : x.k === 'sc' ? 5000 : x.k === 'sri' ? 70 : x.k === 'sl' ? 330 : 60, a25); return v.length === 3 && Math.min(v[1], v[2]) <= v[0] + 1e-9 && Math.max(v[1], v[2]) >= v[0] - 1e-9; }));
@@ -129,8 +134,8 @@ lauf(async () => {
   }
   /* v285: Fortschritt zeigt das Alterungstempo statt des Alters, je volle Woche (Mo–So); die Zahl ändert sich erst montags */
   {
-    /* die letzten 20 Tage weniger Schlaf und Schritte: Tempo über 1x, und es ändert sich von Tag zu Tag */
-    const t = tage(i => i < 20 ? { sc: 4000, sl: 330 } : {}), wert = async uhr => { const { browser, page, fehler } = await oeffnen({ uhr, skript: huelle, daten: daten(t, { geb: '2001-03-15', sex: 'm' }) });
+    /* die letzten 20 Tage etwas weniger Schlaf und Schritte (seit Schlaf 7–9 h neutral zählt, 21.12., mild genug, dass das Tempo nicht an 3x stößt): Tempo über 1x, und es ändert sich von Tag zu Tag */
+    const t = tage(i => i < 20 ? { sc: 5000, sl: 380 } : {}), wert = async uhr => { const { browser, page, fehler } = await oeffnen({ uhr, skript: huelle, daten: daten(t, { geb: '2001-03-15', sex: 'm' }) });
       await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(150);
       const r = await page.evaluate(() => { const b = document.querySelector('#v-training [data-t="feb"][data-v="al"]'); return b ? { n: b.querySelector('span').textContent, z: b.querySelector('b').firstChild.textContent.trim(), alt: !!document.querySelector('#v-training').innerText.match(/Biologisches Alter/) } : null; });
       await browser.close(); return Object.assign({ fehler }, r); };
