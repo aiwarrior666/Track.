@@ -270,13 +270,13 @@ lauf(async () => {
     }
     /* HRV am Tag: mit RMSSD-Messungen (hz) gegen die RMSSD der Nacht (nz 60), nicht mehr SDNN gegen SDNN. 8:00–8:15 Puls 60 → 9; RMSSD 40 (unter 75 % von 60) → +10 = 19.
        Die HRV-Messungen liegen um 8:00: Seit v317 wirkt eine HRV erst ab ihrer Zeit (Abschnitt 14), so gilt sie für alle drei Pulsmessungen.
-       Die SDNN-Messung derselben Viertelstunde (hv 60 gegen nv 50, über 110 %) hätte −10 gegeben (9 − 10 → 0): so rechnete v309. Gegenfall: ohne hz gilt weiter SDNN → 0. */
+       Die SDNN-Messung derselben Viertelstunde (hv 60 gegen nv 50, über 110 %) hätte −10 gegeben (9 − 10 → 0): so rechnete v309. Gegenfall: ohne hz gilt weiter SDNN; seit 21.12. stufenlos: 120 % → −6,3 → 3 (bis v322 der Schalter −10 → 0). */
     for (const mit of [true, false]) {
       const k2 = naechte(); k2[TK].nq = 50; k2[TK].nz = 60;
       const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: daten(k2) });
       await page.evaluate(([a, mit]) => window.TrackHuelle.nacht(Object.assign({ tag: 'stress', hr: [[a, 60], [a + 3e5, 60], [a + 6e5, 60]], hv: [[a, 60]], st: [] }, mit ? { hz: [[a, 40]] } : {})), [a8, mit]); await page.waitForTimeout(150);
       const sz = (await gespeichert(page)).T.kp[TK];
-      gleich(mit ? 'HRV am Tag: RMSSD (hz) gegen die RMSSD der Nacht → 19' : 'Gegenfall ohne RMSSD-Messungen: SDNN gegen SDNN wie bisher → 0', [sz.sz[0], fehler.length], [mit ? 19 : 0, 0]);
+      gleich(mit ? 'HRV am Tag: RMSSD (hz) gegen die RMSSD der Nacht → 19' : 'Gegenfall ohne RMSSD-Messungen: SDNN gegen SDNN, stufenlos → 3', [sz.sz[0], fehler.length], [mit ? 19 : 3, 0]);
       await browser.close();
     }
   }
@@ -698,6 +698,25 @@ lauf(async () => {
     gleich('23-Stunden-Tag: Punkt von 12:00 über der Beschriftung „12:00“ (172,2)', [r.z.p['12:00'], r.z.t['12:00'], r.fehler], [172.2, 172.2, []]);
     r = await zeig(Date.UTC(2026, 11, 9, 11, 5), '2026-12-09', Date.UTC(2026, 11, 8, 22, 30), reihe(Date.UTC(2026, 11, 9, 7, 0), Date.UTC(2026, 11, 9, 11, 0)));
     gleich('Gegenfall, gewöhnlicher Tag: 12:00 bei 180 und über „12:00“, 06:00 bei 90, 18:00 bei 270', [r.z.p['12:00'], r.z.t['12:00'], r.z.t['06:00'], r.z.t['18:00'], r.fehler], [180, 180, 90, 270, []]);
+  }
+  /* 14h. HRV stufenlos und geglättet (sein Wort 21.12., Audit „Bester Weg“ Rang 2). Ruhepuls 50, Pulsmax 190, nz 60, jetzt 8:12; eine Pulsmessung um 8:00 (60 → 9,2) oder 95 (→ 64,6).
+          Neu: HRV = Median der letzten drei Messungen der 15 Minuten davor, auf der ln-Skala gegen die Basis, ±10 bei einem Viertel weniger oder einem Drittel mehr (ln 4/3), dazwischen
+          stufenlos; auch im Schlaf. Bis v322: nur die jüngste Messung, unter 75 % +10, über 110 % −10, dazwischen 0, im Schlaf gar nicht.
+          (a) RMSSD 54 (90 %): +3,7 → 13 (bis v322: 9). (b) 60, 60, 30: Median 60 → 0 → 9 (bis v322: die jüngste 30 → 19). (c) Puls 95, RMSSD 66 (110 %): −3,3 → 61 (bis v322: 55).
+          (d) im Schlaf um 3:00 Puls 56 (2,9), RMSSD 40 um 2:58: +10 → 13 (bis v322: 3). Gegenfälle: (e) RMSSD 30 um 7:40, über 15 min alt: zählt nicht → 9.
+          (f) RMSSD 40 (67 %) und 90 (150 %) bleiben begrenzt: 19 und 0 wie bisher. */
+  {
+    const kp = naechte(); kp[TK].nq = 50; kp[TK].nz = 60; const U = (h, m) => new Date(2026, 11, 9, h, m).getTime();
+    const oeff = async (hr, hz) => { const o = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 12), skript: huelle, daten: daten(kp) });
+      await o.page.evaluate(d => window.TrackHuelle.nacht({ tag: 'stress', hr: d.hr, hz: d.hz, hv: [], st: [] }), { hr, hz }); await o.page.waitForTimeout(150);
+      const x = (await gespeichert(o.page)).T.kp[TK]; await o.browser.close(); return [x.sz, o.fehler]; };
+    const w = v => [[v, v, null, v, v], []];
+    gleich('(a) stufenlos: RMSSD 90 % der Basis → +3,7 → 13', await oeff([[U(8, 0), 60]], [[U(7, 58), 54]]), w(13));
+    gleich('(b) geglättet: 60, 60, 30 → Median 60 → 9, nicht 19', await oeff([[U(8, 0), 60]], [[U(7, 50), 60], [U(7, 54), 60], [U(7, 58), 30]]), w(9));
+    gleich('(c) nach oben gleich stufenlos: Puls 95, RMSSD 110 % → −3,3 → 61', await oeff([[U(8, 0), 95]], [[U(7, 58), 66]]), w(61));
+    gleich('(d) auch im Schlaf: 3:00 Puls 56, RMSSD 40 → 13', await oeff([[U(3, 0), 56]], [[U(2, 58), 40]]), [[13, null, 13, 13, 13], []]);
+    gleich('Gegenfall (e): HRV über 15 min alt zählt nicht → 9', await oeff([[U(8, 0), 60]], [[U(7, 40), 30]]), w(9));
+    gleich('Gegenfall (f): weit darunter und darüber begrenzt wie bisher: 19 und 0', [(await oeff([[U(8, 0), 60]], [[U(7, 58), 40]]))[0][0], (await oeff([[U(8, 0), 60]], [[U(7, 58), 90]]))[0][0]], [19, 0]);
   }
   /* 15. [DIAG-st01] Messpunkt Puls (20.12.): nur Zeiten und Zähler. Nacht bis 5:20, Training 6:00–7:00 (zt), jetzt 8:12.
          Puls im Schlaf 4:00–4:55 alle 5 min (12, Abstand 300 s), im Training 6:00–6:10 alle 5 s (121, Abstand 5), danach 8:00–8:10 alle 30 s (21, Abstand 30); RMSSD 8:00, 8:05, 8:10.

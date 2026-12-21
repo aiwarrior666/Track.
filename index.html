@@ -10864,7 +10864,7 @@ const BLW = [
    Live ohne neue Installation: Die Nachricht nacht der iPhone-App liefert die Pulsmessungen jeder Spanne bis 16 Std; Track. fragt den Tag ab Mitternacht (Kennung stress, nach 16 Uhr
    ein zweites Stück stress2) beim Öffnen; seit v311 danach nur noch das Neue (Kennung stressN, siehe stHolen). Ab iPhone-App 4.2 kommen Schritte (st) mit.
    Je Pulsmessung (seit v317; bis v316 je Viertelstunde): x = (Puls − Ruhepuls) ÷ (Pulsmax − Ruhepuls), Ruhepuls und HRV aus der eigenen Basis (stBasis, v312: Median der Nächte aus 60 Tagen; bis v311 der letzten Nacht), Stress = (x − 0,03) ÷ 0,45, begrenzt 0–100 (Beispiel: Puls 95 bei Ruhepuls 50 und Pulsmax 190 = 65 „mittel“; die Skala ist an seinem Bild aus Bevel
-   vom 19.12. abgestimmt); die jüngste HRV-Messung der 15 Minuten davor gibt unter 75 % der Basis +10, über 110 % −10. Im Schlaf zählt alles (Schlafstress), wach nur Ruhe:
+   vom 19.12. abgestimmt); die HRV (Median der letzten drei Messungen der 15 Minuten davor) gibt stufenlos bis +10 bei 75 % der Basis und bis −10 bei 133 % (seit 21.12.; bis v322 die jüngste allein, ±10 als Schalter). Im Schlaf zählt alles (Schlafstress, auch die HRV), wach nur Ruhe:
    Bewegung, Training und die Erholung danach fallen heraus; darüber entscheidet die Viertelstunde der Messung (Regeln bei stViertel).
    Stufen wie Bevel: gering bis 33, mittel bis 66, hoch. Je Tag gespeichert in T.kp[tag].sz = [Ø, Ø wach, Ø im Schlaf, höchster, niedrigster] und sm = Minuten [gering, mittel, hoch]:
    daraus die Trends; Pulsmessungen selbst bleiben nur im Speicher (Health hat sie). */
@@ -11030,7 +11030,12 @@ function stViertel() {
      Ob eine Messung zählt, entscheidet weiter ihre Viertelstunde (Bewegung, Training, Erholung danach; nur mit Vergangenem und der laufenden Viertelstunde, also schon live).
      HRV: die jüngste Messung der 15 Minuten bis zu diesem Punkt, RMSSD vor SDNN wie bisher; sie wirkt ab dem Augenblick, in dem sie gemessen wurde, nicht rückwirkend.
      g: Anteil an der Zeit (die Viertelstunde, gleich verteilt auf ihre Punkte): So bleiben Ø und Minuten je Stufe wie bis v316, auch wenn die Uhr mal dichter misst. */
-  const hrvVor = (l, t) => { let w = null; for (const q of l || []) { if (q[0] > t) break; if (q[0] > t - V) w = q[1]; } return w; };
+  /* HRV stufenlos und geglättet (sein Wort 21.12., Audit „Bester Weg“ Rang 2): der Median der letzten drei Messungen der 15 Minuten bis zu diesem Punkt (eine einzelne Messung
+     streut stark: in zwei ruhigen Nächten wechselte die Stufe zwischen Nachbarn in rund 40 % der Fälle, mit dem Median aus drei in rund 20 %), auf der ln-Skala gegen die Basis:
+     ein Viertel darunter +10, ein Drittel darüber −10 (nach oben und unten gleich breit), dazwischen stufenlos; auch im Schlaf. Bis v322 die jüngste Messung allein,
+     unter 75 % +10, über 110 % −10, dazwischen 0, im Schlaf nichts. */
+  const hrvVor = (l, t) => { const w = []; for (const q of l || []) { if (q[0] > t) break; if (q[0] > t - V) w.push(q[1]); } return w.length ? erMed(w.slice(-3)) : null; };
+  const hrvPlus = (h, h0) => -10 * clamp(Math.log(h / h0) / Math.log(4 / 3), -1, 1);
   const hzS = bs.nz != null ? (d.hz || []).slice().sort((a, b) => a[0] - b[0]) : [], hvS = (d.hv || []).slice().sort((a, b) => a[0] - b[0]), aus = [];
   /* Schlaf oder wach entscheidet jede Messung für sich (Audit 21.12., T1b-10): Bis v320 galt für die ganze Viertelstunde, was ihre erste Messung war; nach dem Aufwachen
      zählten die Messungen bis zum Ende der Viertelstunde als Schlaf (ohne HRV und ohne Bewegungsfilter), beim Einschlafen nach Mitternacht umgekehrt. */
@@ -11038,7 +11043,7 @@ function stViertel() {
     const g = 9e5 / o[k].v.length, weg = o[k].p.some(q => !q[2]) && raus(k);
     o[k].p.forEach(q => {
       if (!q[2] && weg) return;
-      let v = q[1]; if (!q[2]) { const z = hrvVor(hzS, q[0]), h = z != null ? z : hrvVor(hvS, q[0]), h0 = z != null ? bs.nz : bs.nv || null; if (h0 && h != null) v += h < 0.75 * h0 ? 10 : h > 1.1 * h0 ? -10 : 0; }
+      let v = q[1]; { const z = hrvVor(hzS, q[0]), h = z != null ? z : hrvVor(hvS, q[0]), h0 = z != null ? bs.nz : bs.nv || null; if (h0 && h > 0) v += hrvPlus(h, h0); }
       aus.push({ t: q[0], v: Math.round(clamp(v, 0, 100)), n: q[2], g });
     });
   });
