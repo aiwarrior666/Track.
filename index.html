@@ -1910,6 +1910,12 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .c-next small{font-size:var(--t-neben);color:var(--muted)}
 .c-art-z .pull-k{position:relative}
 .c-art-z .pull-k::after{content:"";position:absolute;inset:-8px 0}   /* Tippfläche 44 hoch */
+
+/* Test (sein Wort 21.12. nach v326: „ich will mal testen, ALLES, was Farbe hat, 2 % Glow geben“): derselbe Schein wie an den Kurven (2 % der Größe, Deckkraft 70 %) an allen Bögen und Ringen
+   (#g-schein-b, Maß 100 → 2) und an farbigen Leisten und Punkten (drop-shadow mit Radius 4 px = Abweichung 2). Schrift und Knöpfe bleiben ohne. Nach seinem Urteil bleiben oder zurück. */
+.tr-fg,.st-fg,.er-fg{filter:url(#g-schein-b)}
+.ph-bar i{--gs-c:var(--c)} .bl-ls .bl-fg{--gs-c:var(--blf,#EA5A0C)} .hk-bl i{--gs-c:var(--pf-sport)} .hk-n i{--gs-c:var(--c-weight)} .hk-training .hk-n i,.hk-woche i.an{--gs-c:var(--good)} .hk-belastung .hk-n i{--gs-c:var(--pf-sport)}
+.ph-bar i,.bl-ls .bl-fg,.hk-bl i,.hk-n i,.hk-woche i.an{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--gs-c) 70%,transparent))}
 </style>
 <script>
 /* Ränder für Notch und Home-Balken (v197): Die iPhone-App liefert sie erst, nachdem die Seite geladen ist; bis dahin lag alles 47 px zu hoch und die Karten auf Heute schrumpften sichtbar.
@@ -1921,7 +1927,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="g-rechts" x1=".85" x2="1"><stop offset="0"/><stop offset=".25" stop-opacity=".85"/><stop offset=".75" stop-opacity=".15"/><stop offset="1" stop-opacity="0"/></linearGradient>
 <mask id="g-auslauf" mask-type="alpha" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#g-rechts)"/></mask>
-<linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="280"><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="g-schein-k" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="80"><feGaussianBlur in="SourceGraphic" stdDeviation=".5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
+<linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="280"><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="g-schein-b" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><feGaussianBlur in="SourceGraphic" stdDeviation="2" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="g-schein-k" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="80"><feGaussianBlur in="SourceGraphic" stdDeviation=".5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
 <div id="bb-bar" hidden><span>Seite anpassen</span><button type="button" id="bb-fertig">Fertig</button></div>
 <div class="scroll" id="scroll">
 <div class="app">
@@ -2225,7 +2231,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v326</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v327</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
