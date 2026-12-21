@@ -40,5 +40,23 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 2. Farbsystem (Tafeln 5A, 8, 9, 10): je Familie eine Farbe; Titelpunkt = Logo-Punkt (Signatur-Verlauf) auf jeder Seite; Belastung Blau, nicht mehr Orange */
+  {
+    const { browser, page, fehler } = await auf();
+    const pg = sel => page.evaluate(q => { const e = document.querySelector(q); return e ? getComputedStyle(e).getPropertyValue('--pg').trim() : null; }, sel);
+    const fam = { nv: '#FF375F', no: '#22D3EE', nr: '#22D3EE', nt: '#F97316', sl: '#8B5CF6' };
+    for (const k in fam) p.ok('2. Kachel ' + k + ' auf Heute in ihrer Familie ' + fam[k], (await pg('#v-heute .gwk[data-v="' + k + '"]')) === fam[k], await pg('#v-heute .gwk[data-v="' + k + '"]'));
+    for (const b of ['heute', 'gewicht', 'training']) { await bereich(page, b); await kurz(page);
+      const d = await page.evaluate(() => getComputedStyle(document.querySelector('.mark .dot')).backgroundImage);
+      p.ok('2. Titelpunkt im Signatur-Verlauf (' + b + ')', /linear-gradient/.test(d) && /59, 130, 246/.test(d) && /139, 92, 246/.test(d), d); }
+    await bereich(page, 'heute'); await kurz(page);
+    /* Farbe des Werts am Bogen (--t1, auch bei 0 % gesetzt) und das Blau der Leiste auf der Seite Belastung */
+    const bel = await page.evaluate(() => getComputedStyle(document.querySelector('#v-heute .tr-k[data-v="belastung"]')).getPropertyValue('--t1').trim());
+    const blau = c => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c || ''); return !!m && parseInt(m[3], 16) > parseInt(m[1], 16) + 60; };
+    p.ok('2. Bogen der Belastung blau (kein Orange mehr)', blau(bel), bel);
+    if (fehler.length) p.ok('2. ohne Seitenfehler', false, fehler.join(' | '));
+    await browser.close();
+  }
+
   await p.ende();
 });
