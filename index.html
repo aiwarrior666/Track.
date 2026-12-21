@@ -5287,8 +5287,8 @@ function normK(o) {
   out.aus = {};
   if (o && o.aus && typeof o.aus === 'object') for (const d in o.aus) { const a = o.aus[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.aus[d] = out.aus[d] || {})[id] = 1; }
   /* Übersprungen seit 21.12. (sein Wort: „Trainings überspringen“): sk[Tag][Plan] = 1, zählt für die Runde wie trainiert (planRunde). Eigenes Feld, damit die alten aus nicht wieder zählen. */
-  out.sk = {};
-  if (o && o.sk && typeof o.sk === 'object') for (const d in o.sk) { const a = o.sk[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.sk[d] = out.sk[d] || {})[id] = 1; }
+  /* nur mit Einträgen: alte Daten bleiben beim Laden und Speichern Zeichen für Zeichen gleich (tests/gym.js, „alte Daten … tief gleich“) */
+  if (o && o.sk && typeof o.sk === 'object') for (const d in o.sk) { const a = o.sk[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) ((out.sk = out.sk || {})[d] = out.sk[d] || {})[id] = 1; }
   out.meta = {};
   /* dr (N1): Übungen mit Dropsatz an diesem Tag, festgeschrieben bei seiner Handlung (kDrop); nur Kennungen mit Sätzen an diesem Tag, ohne Doppelte. Eine leere Liste sagt „keiner“. */
   if (o && o.meta && typeof o.meta === 'object') for (const d in o.meta) { const m = o.meta[d]; if (isKey(d) && m && typeof m === 'object') out.meta[d] = Object.assign({ dur: Math.max(0, Math.round(Number(m.dur) || 0)), plan: m.plan ? String(m.plan) : null }, m.n ? { n: String(m.n).slice(0, 40) } : {},
