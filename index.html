@@ -4354,12 +4354,32 @@ const ivTyp = iv => iv.map(b => b[1]).sort((x, y) => x - y)[iv.length >> 1];
 /* „6 × 3:00“, wenn alle Belastungen etwa gleich lang sind, sonst nur die Anzahl */
 const ivText = iv => { const t = ivTyp(iv); return iv.every(b => Math.abs(b[1] - t) <= t * 0.25) ? iv.length + ' × ' + fmtPace(t) : iv.length + ' Belastungen'; };
 const dIv = r => { if (!r.prevIv) return null; const d = r.ivK - r.prevIv.ivK; return Math.abs(d) < 0.05 ? { t: 'gleich', c: '' } : { t: (d > 0 ? '+' : '−') + kg(Math.abs(d)) + ' km/h', c: d > 0 ? 'up' : 'down' }; };
-/* Zonen nach der Pulsreserve (Karvonen): Grenzen bei 60, 70, 80 und 90 % zwischen Ruhepuls (aus Health, sonst 60) und Maximalpuls; Zone 2 = 60 bis 70 %.
-   Maximalpuls: eingestellt (Einstellungen → Cardio), sonst der höchste gemessene (hzSpitze), mindestens 185. */
+/* Zonen nach der Pulsreserve (Karvonen): Grenzen bei 60, 70, 80 und 90 % zwischen Ruhepuls und Maximalpuls; Zone 2 = 60 bis 70 %.
+   Seit 21.12. (sein Wort, Audit T9-6) ein Maximal- und ein Ruhepuls für Zonen, Belastung und Stress (pMax, pRuhe; bis v322 drei verschiedene: hier T.rp und mindestens 185). */
 /* Höchster Puls eines Laufs, der mindestens 30 s gehalten wurde: Ein einzelner Messfehler (215 für 10 s) soll nicht die Zonen aller Läufe verschieben */
 const hzSpitze = hz => { let s = 0; for (let i = hz.length - 1; i > 0; i--) { s += hz[i]; if (s >= 30) return hz[0] + i - 1; } return 0; };
-const pulsMax = () => E.cMax || Object.keys(T.runs).reduce((m, id) => { const r = T.runs[id]; return r && r.hz ? Math.max(m, hzSpitze(r.hz)) : m; }, 185);
-const zGrenzen = () => { const mx = pulsMax(), ru = T.rp || 60; return [0.6, 0.7, 0.8, 0.9].map(p => ru + (mx - ru) * p); };
+/* Maximalpuls am Tag t (21.12.: einer für alles): eingestellt (Einstellungen → Cardio), sonst der höchste aus Formel (208 − 0,7 · Alter, Tanaka 2001; ohne Geburtstag 190),
+   gemessenem Höchstpuls der Läufe bis t (hzSpitze) und dem Puls der Tage (blHH, 90 Tage; nur wo die Stufe 2 Minuten hat und die darunter auch belegt ist: eine einzelne Fehlmessung
+   vor einer Lücke zählt nicht, Prüfer 19.12.). → { m, art: 'fest' | 'gemessen' | 'Formel' } */
+function pMaxQ(t) {
+  if (E.cMax) return { m: E.cMax, art: 'fest' };
+  const j = alJahre(t), f = j != null ? 208 - 0.7 * j : 190;
+  let m = Object.keys(T.runs).reduce((a, id) => { const r = T.runs[id]; return r && r.hz && r.d <= t ? Math.max(a, hzSpitze(r.hz)) : a; }, 0);
+  for (let i = 0; i < 90; i++) { const h = blHH(keyOf(addDays(parseKey(t), -i))); if (h) for (let s = h.length - 1; s >= 1; s--) if (h[s] >= 2 && h[s - 1] >= 1) { m = Math.max(m, 40 + 5 * s + 5); break; } }
+  return m > f ? { m, art: 'gemessen' } : { m: f, art: 'Formel' };
+}
+const pMax = t => pMaxQ(t).m;
+/* Ruhepuls am Tag t (21.12.: einer für alles): Median der Ruhewerte der Nächte (nq) der letzten 60 Tage samt t, ab 7 Nächten (wie Bevel für Stress und Erholung: „60-day running
+   averages“; Median, damit einzelne Ausreißer die Basis nicht verschieben); sonst der Ruhewert dieser Nacht, sonst der Ruhepuls aus Health an t, sonst der Median der 7 Tage davor,
+   sonst der aus Health über 7 Tage (T.rp), sonst 60. Bis v322: Zonen T.rp, Belastung rp des Tages, Stress die Nächte. */
+function pRuhe(t) {
+  const von = keyOf(addDays(parseKey(t), -60)), l = Object.keys(T.kp).filter(d => d >= von && d <= t).map(d => (T.kp[d] || {}).nq).filter(v => typeof v === 'number' && v > 0);
+  if (l.length >= 7) return erMed(l);
+  const x = T.kp[t] || {}; if (typeof x.nq === 'number') return x.nq; if (typeof x.rp === 'number') return x.rp;
+  const r = []; for (let i = 1; i <= 7; i++) { const y = T.kp[keyOf(addDays(parseKey(t), -i))]; if (y && typeof y.rp === 'number') r.push(y.rp); }
+  return r.length ? erMed(r) : T.rp || 60;
+}
+const zGrenzen = () => { const tk = todayKey(), mx = pMax(tk), ru = pRuhe(tk); return [0.6, 0.7, 0.8, 0.9].map(p => ru + (mx - ru) * p); };
 function zonen(hz) { const g = zGrenzen(), z = [0, 0, 0, 0, 0]; for (let i = 1; i < hz.length; i++) { const p = hz[0] + i - 1; z[g.filter(x => p >= x).length] += hz[i]; } return z; }
 const z2Anteil = r => { if (!r.hz) return null; const z = zonen(r.hz), s = z.reduce((a, b) => a + b, 0); return s ? z[1] / s * 100 : null; };
 /* Prognose nach Jack Daniels (VDOT): Sauerstoffbedarf des Tempos geteilt durch den Anteil, der sich über die Dauer halten lässt. Probe: VDOT 50 sind 5 km in 19:57 und 10 km in 41:21.
@@ -8852,8 +8872,8 @@ function eSeiteHTML(k) {
   if (k === 'cardio') { const zg = zGrenzen(); return '<ul class="entries">' + wertRow('cZiel', 'Ziel je Monat', E.cZiel ? kmZ(E.cZiel) : 'Aus') + '</ul>' +
       '<p class="note">Unter den Kilometern des Monats steht eine Linie bis zum Ziel und was noch fehlt.</p>' +
       /* Maximalpuls (v229): nur wenn es Läufe mit Puls-Verteilung gibt, sonst rechnet nichts damit */
-      (Object.keys(T.runs).some(id => T.runs[id] && T.runs[id].hz) ? '<ul class="entries">' + wertRow('cMax', 'Maximalpuls', E.cMax ? String(E.cMax) : pulsMax() + ' · gemessen') + '</ul>' +
-        '<p class="note">Daraus und aus dem Ruhepuls' + (T.rp ? ' (' + T.rp + ')' : '') + ' rechnet Track. die Zonen. Zone 2 liegt damit bei ' + Math.round(zg[0]) + ' bis ' + Math.round(zg[1]) + '.</p>' : '') + uhrEinstHTML(); }
+      (Object.keys(T.runs).some(id => T.runs[id] && T.runs[id].hz) ? '<ul class="entries">' + wertRow('cMax', 'Maximalpuls', E.cMax ? String(E.cMax) : (q => Math.round(q.m) + ' · ' + (q.art === 'gemessen' ? 'gemessen' : 'geschätzt'))(pMaxQ(todayKey()))) + '</ul>' +
+        '<p class="note">Daraus und aus dem Ruhepuls (' + Math.round(pRuhe(todayKey())) + ') rechnet Track. die Zonen, die Belastung und den Stress. Zone 2 liegt damit bei ' + Math.round(zg[0]) + ' bis ' + Math.round(zg[1]) + '.</p>' : '') + uhrEinstHTML(); }
   if (k === 'widget') {
     const w = widWahl(), name = k2 => WID.find(q => q[0] === k2)[1], folge = w.concat(WID.map(q => q[0]).filter(x => w.indexOf(x) < 0));
     /* Grund der Widgets (v266, iPhone-App ab 4.0, seine Wahl A): Schwarz mit feiner Linie ringsum, Graphit wie bis 3.9 */
@@ -8970,7 +8990,7 @@ function einstAct(t) {
   /* Ziele je Monat (v153): 0 = kein Ziel; eigene Werte über die Tasten */
   else if (a === 'cZiel') return openZ({ titel: 'Ziel je Monat', wert: E.cZiel || 0, einheit: 'km', komma: false, stellen: 4, liste: [0].concat(reihe(10, 300, 10)), text: v => v ? v + ' km' : 'Kein Ziel', pruef: v => Math.round(v) > 2000 ? 'Höchstens 2.000 km' : '',
     dann: n => { const m = Math.round(n); if (m >= 0 && m <= 2000) { setE({ cZiel: m || null }); paintE(); renderTraining(); } } });
-  else if (a === 'cMax') return openZ({ titel: 'Maximalpuls', wert: E.cMax || 0, einheit: '', komma: false, stellen: 3, liste: [0].concat(reihe(170, 210, 5)), text: v => v ? String(v) : 'Gemessen', pruef: v => { const m = Math.round(v); return m !== 0 && (m < 120 || m > 230) ? '120 bis 230' : ''; },
+  else if (a === 'cMax') return openZ({ titel: 'Maximalpuls', wert: E.cMax || 0, einheit: '', komma: false, stellen: 3, liste: [0].concat(reihe(170, 210, 5)), text: v => v ? String(v) : 'Automatisch', pruef: v => { const m = Math.round(v); return m !== 0 && (m < 120 || m > 230) ? '120 bis 230' : ''; },
     dann: n => { const m = Math.round(n); if (m === 0 || m >= 120 && m <= 230) { setE({ cMax: m || null }); paintE(); renderTraining(); } } });
   else return bkAct(a);
   t.setAttribute('aria-checked', an);
@@ -10853,17 +10873,7 @@ const BL_K = 110, BL_LIVE = {}, BL_AB = {};   // BL_LIVE[tag] = hh aus der Live-
    der gespeicherte deshalb immer mehr Minuten, und ein Training bei offener App hob die Belastung nicht. Live gilt, solange er höchstens 30 s vor dem Stand der iPhone-App kam
    (zu sehen wird er alle 5 s erneuert; so springt die Zahl nicht bei jeder Antwort von Health zwischen beiden Rechnungen). */
 const blHH = tag => { const x = T.kp[tag], h = x && Array.isArray(x.hh) && x.hh.length ? x.hh : null, l = BL_LIVE[tag] || null, z = BL_AB[tag] || {}; return l && h ? ((z.l || 0) + 3e4 >= (z.h || 0) ? l : h) : l || h; };
-function blMax(tag) {
-  const j = alJahre(tag); let m = j != null ? 208 - 0.7 * j : 190;
-  /* gemessener Höchstwert nur, wo die Stufe 2 Minuten hat und die darunter auch belegt ist: eine einzelne Fehlmessung vor einer Lücke zählt bis 10 Minuten (Prüfer 19.12.) */
-  for (let i = 0; i < 90; i++) { const h = blHH(keyOf(addDays(parseKey(tag), -i))); if (h) for (let s = h.length - 1; s >= 1; s--) if (h[s] >= 2 && h[s - 1] >= 1) { m = Math.max(m, 40 + 5 * s + 5); break; } }
-  return m;
-}
-function blRuhe(tag) {
-  const x = T.kp[tag]; if (x && typeof x.rp === 'number') return x.rp;
-  const l = []; for (let i = 1; i <= 7; i++) { const y = T.kp[keyOf(addDays(parseKey(tag), -i))]; if (y && typeof y.rp === 'number') l.push(y.rp); }
-  return l.length ? erMed(l) : 60;
-}
+const blMax = pMax, blRuhe = pRuhe;   // seit 21.12. dieselben wie Zonen und Stress (pMax, pRuhe unter Cardio)
 function blTrimp(tag) {
   const h = blHH(tag); if (!h) return null;   // ohne Puls des Tages keine Belastung (Kraft allein wäre nur ein Teil)
   const kr = istAn('kraft') ? kDay(tag).reduce((a, q) => a + q.sets.length, 0) : 0;
@@ -11045,8 +11055,7 @@ function stTraining(tag) {
 function stBasis(tag) {
   const x = T.kp[tag] || {}, von = keyOf(addDays(parseKey(tag), -60)), tage = Object.keys(T.kp).filter(d => d >= von && d <= tag);
   const med = k => { const l = tage.map(d => (T.kp[d] || {})[k]).filter(v => typeof v === 'number' && v > 0); return l.length >= 7 ? erMed(l) : typeof x[k] === 'number' ? x[k] : null; };
-  const r = med('nq');
-  return { ruhe: r != null ? r : blRuhe(tag), nz: med('nz'), nv: med('nv') };
+  return { ruhe: pRuhe(tag), nz: med('nz'), nv: med('nv') };
 }
 function stViertel() {
   const d = ST.dat; if (!d || d.tag !== todayKey()) return [];

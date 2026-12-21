@@ -2,7 +2,7 @@
 // Felder im Dokument track-heute, Urteil zum Lauf, Grenzen im Schlafscore und im Stress). Hier steht je Regel ein Fall mit FESTER Erwartung, von Hand gerechnet (die Rechnung steht
 // über dem Fall), geprüft an der Anzeige, am gespeicherten Stand und am Dokument für den Server; wo ein Datum die Grenze zieht, ein Fall an der Grenze und einer daneben.
 // Die Uhr steht fest: Mittwoch, 9.12.2026, 10:00. Alle Werte sind erfunden. Jede Zahl ist von Hand nachgerechnet (unabhängiger Rechner mit eigener Φ, nicht mit Funktionen der App).
-// Aufruf: node tests/nachrechnen.js · NUR=erholung,belastung,stress,server,cardio,schlaf,ausbau für einzelne Abschnitte. Regeln: PLAN-BELASTUNG.md, PLAN-CARDIO.md und die Kommentare in index.html.
+// Aufruf: node tests/nachrechnen.js · NUR=erholung,belastung,stress,puls,server,cardio,schlaf,ausbau für einzelne Abschnitte. Regeln: PLAN-BELASTUNG.md, PLAN-CARDIO.md und die Kommentare in index.html.
 const { oeffnen, text, bereich, gespeichert, blaetterZu, pruefer, lauf } = require('./lib');
 
 const url = process.env.ALT ? 'file://' + require('path').resolve(process.env.ALT, 'index.html') : undefined;
@@ -295,6 +295,31 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* ================= 3b. Ein Maximal- und ein Ruhepuls für Zonen, Belastung und Stress (sein Wort 21.12., Audit T9-6) =================
+     Sieben Nächte mit Ruhewert 50 (nq), Ruhepuls aus Health (T.rp) 60, Maximalpuls eingestellt 200, kein Geburtstag.
+     Stress um 8:00, Puls 86: r = 36 ÷ 150 = 0,24 → 0,21 ÷ 0,45 = 46,7 → 47 (bis v322 galt für den Stress die Formel 190: 50).
+     Belastung und Stress nehmen dieselben Werte (Dokument track-tag: Basis Ruhepuls 50, Pulsmax 200; bis v322 190).
+     Zonen: Ruhe 50, Max 200 → Zone 2 von 50 + 0,6 · 150 = 140 bis 50 + 0,7 · 150 = 155 (bis v322 mit T.rp 60: 144 bis 158).
+     Ohne eingestellten Maximalpuls und ohne Geburtstag: 190 für alle, auch die Zonen (bis v322 dort mindestens 185) → Zone 2 von 134 bis 148. */
+  if (will('puls')) {
+    const kp = {}; for (let i = 0; i <= 6; i++) kp[vor(i)] = { nq: 50 };
+    const runs = { r1: { d: vor(1), m: 5000, s: 1800, hr: 140, a: 'z2', dv: 3, hz: [130].concat(Array(20).fill(60)) } };
+    const mit = cmax => daten(kp, { T: { runs, hk: {}, vo: {}, kp, rp: 60 }, E: cmax ? { cMax: cmax } : {} });
+    const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: mit(200) });
+    await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stress', hr: [[a, 86]], hv: [], st: [] }), new Date(2026, 11, 9, 8, 0).getTime()); await page.waitForTimeout(200);
+    gleich('Stress mit dem eingestellten Maximalpuls 200 und dem Ruhepuls der Nächte 50 → 47', (await gespeichert(page)).T.kp[TK].sz, [47, 47, null, 47, 47]);
+    await page.evaluate(() => { window.TrackHuelle.info({ app: '4.4', server: { t: 0, s: 0 }, kalender: 'aus' }); window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); window.__post.length = 0; window.TrackHuelle.hochladen(); });
+    await page.waitForTimeout(150);
+    gleich('Belastung und Stress: dieselbe Basis (Ruhepuls 50, Pulsmax 200)', await page.evaluate(k => { const m = window.__post.filter(x => x.art === 'server').pop(), d = m && m.docs['track-tag-' + k]; return d ? (({ ruhepuls, pulsmax }) => [ruhepuls, pulsmax])(JSON.parse(d).basis) : null; }, TK), [50, 200]);
+    const zonenText = async () => { await bereich(page, 'training'); const b = await page.$('#v-training .subtabs [data-v="cardio"]'); if (b) await b.click(); await page.waitForTimeout(100);
+      await page.click('#gear'); await page.waitForTimeout(150); const t = await text(page, '#es-body'); await blaetterZu(page); return [(t.match(/Ruhepuls \((\d+)\)/) || [])[1], (t.match(/Zone 2 liegt damit bei (\d+) bis (\d+)/) || []).slice(1).join('–')]; };
+    gleich('Zonen: derselbe Ruhepuls (50), Zone 2 von 140 bis 155', await zonenText(), ['50', '140–155']);
+    await laden(page, mit(0));
+    gleich('ohne eingestellten Maximalpuls und ohne Geburtstag: 190 auch für die Zonen, Zone 2 von 134 bis 148', await zonenText(), ['50', '134–148']);
+    gleich('Puls: keine Fehler', fehler, []);
+    await browser.close();
+  }
+
   /* ================= 4. Server track-heute: „diese Woche ab Montag“, „7 Tage“ =================
      Heute ist Mittwoch, der 9.12.2026; die Woche beginnt am Montag, 7.12.
      Läufe: Montag 7.12. 5,0 km in 25:00, Sonntag 6.12. 3,0 km in 15:00 → diese Woche 5 km (der Sonntag gehört zur Vorwoche), im Dezember 8 km.
@@ -315,10 +340,11 @@ lauf(async () => {
 
   /* ================= 5. Cardio: Urteil zum Lauf, Prognose, gleiche Runde, Vergleich, Höchstpuls =================
      Regeln (PLAN-CARDIO.md, Kommentare über lFazit, zGrenzen, hzSpitze, vdot, bestForm, lGleich, lEin, bestzeiten, driftVon).
-     Zonen nach der Pulsreserve: Ruhepuls 60 (keiner aus Health), Höchstpuls 185 (Mindestwert) → Zone 2 von 60 + 125 · 0,6 = 135 bis unter 60 + 125 · 0,7 = 147,5.
-     hz = [tiefster Puls, Sekunden je Schlag …]: hz140(a, b) = a Sekunden bei Puls 140 (Zone 2) und b Sekunden bei Puls 150 (Zone 3). */
+     Zonen nach der Pulsreserve: Ruhepuls 60 (keiner aus Health), Höchstpuls 190 (ohne Geburtstag, seit 21.12. derselbe wie für Belastung und Stress; bis v322 mindestens 185)
+     → Zone 2 von 60 + 130 · 0,6 = 138 bis unter 60 + 130 · 0,7 = 151.
+     hz = [tiefster Puls, Sekunden je Schlag …]: hz140(a, b) = a Sekunden bei Puls 140 (Zone 2) und b Sekunden bei Puls 152 (Zone 3; bis v322 150, das liegt jetzt in Zone 2). */
   if (will('cardio')) {
-    const hz140 = (a, b, oben) => [140, a, 0, 0, 0, 0, 0, 0, 0, 0, 0, b].concat(oben ? Array(49).fill(0).concat([oben]) : []);   // oben: Sekunden bei Puls 200
+    const hz140 = (a, b, oben) => [140, a].concat(Array(11).fill(0), [b]).concat(oben ? Array(47).fill(0).concat([oben]) : []);   // b bei Puls 152, oben: Sekunden bei Puls 200
     /* E.cArt: Die Seite Cardio zeigt die Läufe der gewählten Art; gewählt ist die Art des Laufs a */
     const cd = runs => ({ S: { routines: [], running: null }, LY: {}, T: { runs, hk: {}, vo: {}, kp: {} }, E: { cArt: (runs.a && runs.a.a) || 'z2' } });
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: cd({ a: { d: '2026-12-08', m: 5000, s: 1800, hr: 142, a: 'z2', dv: 3, dr: 5, hz: hz140(900, 100) } }) });
@@ -336,8 +362,8 @@ lauf(async () => {
     /* Grenze 70 % in Zone 2: 700 von 1000 s = 70 % → sauber; 690 von 1000 = 69 % → „Teils über Zone 2“ */
     gleich('Zone 2 mit genau 70 % der Zeit in Zone 2: saubere Grundlage', await fazitMit(z2({ hz: hz140(700, 300) })), ['up', 'Saubere Grundlage', '70 % in Zone 2']);
     gleich('… daneben 69 %: teils über Zone 2', await fazitMit(z2({ hz: hz140(690, 310) })), ['down', 'Teils über Zone 2', '69 % in Zone 2']);
-    /* Höchstpuls: der höchste Puls, der mindestens 30 s gehalten wurde, mindestens 185. 20 s bei Puls 200 zählen nicht: Zonen wie oben, 700 von 1020 s = 68,6 → 69 % in Zone 2.
-       30 s bei 200 zählen: Höchstpuls 200 → Zone 2 von 60 + 140 · 0,6 = 144 bis unter 158 → nur die 300 s bei Puls 150: 300 ÷ 1030 = 29,1 → 29 %.
+    /* Höchstpuls: der höchste Puls, der mindestens 30 s gehalten wurde, mindestens die Formel (190). 20 s bei Puls 200 zählen nicht: Zonen wie oben, 700 von 1020 s = 68,6 → 69 % in Zone 2.
+       30 s bei 200 zählen: Höchstpuls 200 → Zone 2 von 60 + 140 · 0,6 = 144 bis unter 158 → nur die 300 s bei Puls 152: 300 ÷ 1030 = 29,1 → 29 %.
        Der Rest liegt jetzt vor allem darunter (700 s bei 140 gegen 30 s bei 200) → „Teils unter Zone 2“ (seit dem Audit 21.12., T1e-1). */
     gleich('Höchstpuls: 20 s bei 200 verschieben die Zonen nicht (69 % in Zone 2)', await fazitMit(z2({ hz: hz140(700, 300, 20) })), ['down', 'Teils über Zone 2', '69 % in Zone 2']);
     gleich('… 30 s bei 200 gelten als Höchstpuls: Zone 2 liegt höher, nur noch 29 %, der Rest vor allem darunter', await fazitMit(z2({ hz: hz140(700, 300, 30) })), ['down', 'Teils unter Zone 2', '29 % in Zone 2']);

@@ -50,7 +50,8 @@ lauf(async () => {
      Lauf A (10.11.) genauso mit 40 m je Abschnitt: 14,4 km/h, B ist also 0,6 km/h schneller.
      Lauf Z (18.11., Zone 2): 40 min mit 9 km/h, Puls erst 140, ab der Mitte 147. Ohne die ersten fünf Minuten sind die Hälften je 105 Abschnitte: Schläge 90 × 140 + 15 × 147 = 14805 gegen 105 × 147 = 15435,
        Drift seit 18.12. nach Friel (erste − zweite) / erste = 1 − 14805 / 15435 = 4,1 % (bis dahin 15435 / 14805 − 1 = 4,3 %). Lauf Z0 (11.11.): Puls durchgehend 138, Drift 0.
-     Zonen mit Ruhepuls 50 und Maximalpuls 185 (gemessen höchstens 170, also die Untergrenze): Grenzen 131, 144,5, 158, 171,5. Z: 20 min in Zone 2 (140), 20 min in Zone 3 (147) = 50 %; Z0: 100 %. */
+     Zonen mit Ruhepuls 46 und Maximalpuls 190 (gemessen höchstens 170, ohne Geburtstag gilt 190; seit 21.12. derselbe für Belastung und Stress, bis v322 hier mindestens 185
+     mit Ruhepuls 50): Grenzen 132,4, 146,8, 161,2, 175,6. Z: 20 min in Zone 2 (140), 20 min in Zone 3 (147) = 50 %; Z0: 100 %. */
   {
     const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: q => window.__post.push(JSON.parse(JSON.stringify(q))) } } }; };
     const U = n => 'AAAAAAAA-0000-4000-8000-00000000000' + n, wdh = (v, n) => new Array(n).fill(v);
@@ -71,7 +72,7 @@ lauf(async () => {
     const n = await hp.evaluate(l => window.TrackHuelle.laufDetails(l), [
       { id: U(2), z: 10, sp: spB, pu: ivPuls }, { id: U(1), z: 10, sp: spA, pu: ivPuls },
       { id: U(3), z: 10, sp: wdh(25, 240), pu: wdh(140, 120).concat(wdh(147, 120)), sl: 1.1, bk: 250, vo: 9.2, pw: 230, st: 6600, hm: 35 }, { id: U(4), z: 10, sp: wdh(25, 240), pu: wdh(138, 240) }, { id: 'FREMD', z: 10, sp: [1] }]);
-    await hp.evaluate(() => window.TrackHuelle.form({ vo: [['2026-10-01', 47.5], ['2026-11-15', 48.2]], rp: 50 })); await hp.waitForTimeout(80);
+    await hp.evaluate(() => window.TrackHuelle.form({ vo: [['2026-10-01', 47.5], ['2026-11-15', 48.2]], rp: 46 })); await hp.waitForTimeout(80);
     let g = await gespeichert(hp); const B = g.T.runs.b, Z = g.T.runs.z;
     P.ok('Antwort: vier Läufe bekommen Details, die fremde Kennung nichts; danach fragt die App nicht noch einmal', n === 4 && (await posts()).length === 1 && Object.keys(g.T.runs).length === 5, n + ' ' + JSON.stringify(await posts()));
     P.ok('Intervalle erkannt: sechs Belastungen zu 3 Minuten, die erste 756 m mit Puls bis 170 und 2 Minuten Pause, die letzte 718 m ohne Pause danach',
@@ -79,7 +80,7 @@ lauf(async () => {
     P.ok('Verlauf: 300 Abschnitte werden 75 Punkte zu 40 s; Einlaufen 9,0 km/h, Belastung 15,1 km/h', B.ku.z === 40 && B.ku.v.length === 75 && B.ku.v[0] === 90 && B.ku.v[16] === 151, JSON.stringify(B.ku).slice(0, 160));
     P.ok('Zone-2-Lauf: keine Belastungen (ein Tempo), Drift 4,1 %, Puls-Verteilung 140 und 147 je 20 Minuten, Laufwerte der Uhr gespeichert',
       !Z.iv && Z.dr === 4.1 && Z.hz[0] === 140 && Z.hz[1] === 1200 && Z.hz[8] === 1200 && Z.hz.length === 9 && Z.sl === 1.1 && Z.bk === 250 && Z.vo === 9.2 && Z.pw === 230 && Z.st === 6600 && Z.hm === 35, JSON.stringify(Z));
-    P.ok('VO2max je Tag und Ruhepuls gespeichert', g.T.vo['2026-11-15'] === 48.2 && g.T.rp === 50, JSON.stringify([g.T.vo, g.T.rp]));
+    P.ok('VO2max je Tag und Ruhepuls gespeichert', g.T.vo['2026-11-15'] === 48.2 && g.T.rp === 46, JSON.stringify([g.T.vo, g.T.rp]));
     /* Seite Intervall/Schwelle */
     await bereich(hp, 'training'); await hp.click('#v-training .subtabs [data-v="cardio"]'); await hp.waitForTimeout(100);
     const tv = () => text(hp, '#v-training');
@@ -115,11 +116,11 @@ lauf(async () => {
     P.enthaelt('Blatt des Zone-2-Laufs: Zonen und die Laufwerte der Uhr (6600 Schritte in 40 min = 165)', await text(hp, '#t-detail'), ['Z2 20:00', '4,1% Pulsdrift', '165 Schritte/min', '1,10m Schrittlänge', '250ms Bodenkontakt', '9,2cm Vertikal', '230W Leistung', '35 m Anstieg']);
     await hp.fill('#t-km', '6,5'); await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp);
     P.ok('Strecke von Hand geändert: Kennung und Details sind weg, der Lauf bleibt', g.T.runs.z.m === 6500 && !g.T.runs.z.h && !g.T.runs.z.dv && !g.T.runs.z.hz && !g.T.runs.z.sl, JSON.stringify(g.T.runs.z));
-    /* Einstellungen: Maximalpuls; mit 200 liegen die Grenzen bei 140 und 155, der Lauf Z0 (Puls 138) fällt aus Zone 2 */
+    /* Einstellungen: Maximalpuls; mit 200 liegen die Grenzen bei 138,4 und 153,8, der Lauf Z0 (Puls 138) fällt aus Zone 2 */
     await hp.click('#gear'); await hp.waitForTimeout(80);
-    P.enthaelt('Einstellungen → Cardio: Maximalpuls gemessen (mindestens 185), Zone 2 von 131 bis 145', await text(hp, '#es-body'), ['Maximalpuls 185 · gemessen', 'Ruhepuls (50)', 'Zone 2 liegt damit bei 131 bis 145']);
+    P.enthaelt('Einstellungen → Cardio: Maximalpuls geschätzt (ohne Geburtstag 190, gemessen nur 170), Zone 2 von 132 bis 147', await text(hp, '#es-body'), ['Maximalpuls 190 · geschätzt', 'Ruhepuls (46)', 'Zone 2 liegt damit bei 132 bis 147']);
     await hp.click('#es-body [data-h="cMax"]'); await hp.keyboard.type('200'); await hp.keyboard.press('Enter'); await hp.waitForTimeout(100);
-    P.enthaelt('Maximalpuls 200 gewählt: gespeichert, Zone 2 von 140 bis 155', await text(hp, '#es-body'), ['Maximalpuls 200', 'Zone 2 liegt damit bei 140 bis 155']);
+    P.enthaelt('Maximalpuls 200 gewählt: gespeichert, Zone 2 von 138 bis 154', await text(hp, '#es-body'), ['Maximalpuls 200', 'Zone 2 liegt damit bei 138 bis 154']);
     P.ok('… E.cMax', (await gespeichert(hp)).E.cMax === 200);
     /* Neu laden: Die Details überstehen normT(); nach einer zweiten Auskunft wird nur nach dem geänderten Lauf nicht mehr gefragt (er ist jetzt von Hand) */
     const vor = JSON.stringify((await gespeichert(hp)).T); await hp.reload(); await hp.waitForTimeout(300);
@@ -186,7 +187,8 @@ lauf(async () => {
     const sp = [].concat(wdh(25, 36), wdh(0, 6), wdh(50 / 3, 180), wdh(0, 30)), pu = [].concat(wdh(150, 36), wdh(120, 6), wdh(140, 180), wdh(100, 30));
     const rt = [[50.11, 8.68, 0, 100], [50.112, 8.682, 600, 104], [50.115, 8.685, 2520, 98]];
     const runs = { r: { d: '2026-12-01', m: 3900, s: 2520, hr: 140, a: 'z2', h: U(1), dv: 2 }, s: { d: '2026-12-02', m: 3000, s: 1200, hr: 150, a: 'z2', h: U(2), dv: 2 } };
-    const h = await oeffnen({ uhr: new Date('2026-12-05T12:00:00'), skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, T: { runs } } }), hp = h.page;
+    /* Ruhepuls 55: Mit dem Maximalpuls 190 (seit 21.12., bis dahin 185) liegt Zone 2 bei 136 bis 149,5; Puls 150 bleibt wie bisher knapp darüber (6 von 42 min: 71 % in Zone 2) */
+    const h = await oeffnen({ uhr: new Date('2026-12-05T12:00:00'), skript: huelle, daten: { S: { routines: [], running: null }, LY: {}, T: { runs, rp: 55 } } }), hp = h.page;
     const posts = () => hp.evaluate(() => window.__post.filter(q => q.art === 'laufDetails'));
     await hp.evaluate(() => window.TrackHuelle.info({ app: '4.1', health: 'an', details: true })); await hp.waitForTimeout(60);
     P.ok('Gegenfall: iPhone-App ohne Strecke (4.1) fragt Läufe mit Details nicht noch einmal', (await posts()).length === 0, JSON.stringify(await posts()));
@@ -293,14 +295,14 @@ lauf(async () => {
     P.ok('keine Fehler (Nächster Lauf)', !h.fehler.length, h.fehler.join());
     await h.browser.close();
   }
-  /* Audit 20./21.12., Teil 1e. Uhr So 20.12.2026. Ohne Ruhepuls (60) und mit Maximalpuls 185 beginnt Zone 2 bei 135 und endet unter 147,5.
-     T1e-1: Lauf mit Puls durchweg 128 (ganz unter Zone 2) hieß „Teils über Zone 2“; richtig „Teils unter Zone 2“. Gegenfall: Puls durchweg 150 (Zone 3) bleibt „Teils über Zone 2“.
+  /* Audit 20./21.12., Teil 1e. Uhr So 20.12.2026. Ohne Ruhepuls (60) und mit Maximalpuls 190 (seit 21.12.; bis dahin 185) beginnt Zone 2 bei 138 und endet unter 151.
+     T1e-1: Lauf mit Puls durchweg 128 (ganz unter Zone 2) hieß „Teils über Zone 2“; richtig „Teils unter Zone 2“. Gegenfall: Puls durchweg 152 (Zone 3) bleibt „Teils über Zone 2“.
      T1e-6: Unterschied, der gerundet null ist (5 m kürzer, 0,33 s je km langsamer, Effizienz −0,0009 gegen den Lauf davor): „±0,0“, „±0 s“, „±0,00“ ohne Farbe (bisher „−0,0“ rot).
      T1e-7: zwei Läufe am selben Tag stehen nach ihrer Uhrzeit (der Abendlauf oben, weil die Liste den neuesten zuerst zeigt), nicht nach ihrer zufälligen Kennung. */
   {
     const U = (t, h) => new Date(2026, 11, t, h, 0).getTime();
     const runs = { near1: { d: '2026-12-01', m: 6005, s: 2400, hr: 140, a: 'z2' }, near2: { d: '2026-12-02', m: 6000, s: 2400, hr: 140, a: 'z2' },
-      unter: { d: '2026-12-10', m: 6000, s: 2400, hr: 128, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000001', dv: 2, hz: [128, 2400] }, ueber: { d: '2026-12-12', m: 6000, s: 2400, hr: 150, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000002', dv: 2, hz: [150, 2400] },
+      unter: { d: '2026-12-10', m: 6000, s: 2400, hr: 128, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000001', dv: 2, hz: [128, 2400] }, ueber: { d: '2026-12-12', m: 6000, s: 2400, hr: 152, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000002', dv: 2, hz: [152, 2400] },
       a_abend: { d: '2026-12-15', m: 5000, s: 1800, hr: 140, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000003', dv: 3, t0: U(15, 19), t1: U(15, 19) + 18e5 }, b_morgen: { d: '2026-12-15', m: 5000, s: 1800, hr: 140, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000004', dv: 3, t0: U(15, 7), t1: U(15, 7) + 18e5 } };   // Uhrzeiten bleiben nur an Läufen aus Health (dv)
     const q = await oeffnen({ uhr: new Date(2026, 11, 20, 12, 0), daten: { S: { routines: [], running: null }, LY: {}, T: { runs } } }), pg = q.page;
     await bereich(pg, 'training'); await pg.click('#v-training .subtabs [data-v="cardio"]'); await pg.waitForTimeout(100);
