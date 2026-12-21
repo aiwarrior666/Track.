@@ -146,6 +146,17 @@ Regel seit 18.12.2026 (sein Wort): Apps baut nur sein Mac, nie ein Rechner von G
 - Umgebung: seit 25.11. abends „Meine-App“ (persönlich, für dieses Repository; erlaubt zusätzlich gainsfire.app, gainsfire.com, gainsfire.help, apps.apple.com), vorher „Default“. `node tests/live.js` geht dort nicht (Pages-Adresse nicht erlaubt); Ersatz: der Lauf „pages build and deployment“ bei GitHub (`actions_list`). Die Suche im Netz (WebSearch) geht.
 
 ## Gesammelte Wünsche (nur gemerkt, nichts gebaut; auf sein Zeichen alles in einem Zug)
+- **Paket „große Bausitzung 2“ (sein Wort 21.12. abends, Video und 7 Bilder): erst sammeln, Tafeln 1, 2, 3 … mit A, B, C zeigen, gebaut wird erst auf sein Wort „bauen“.**
+  1. Ruckeln beim Öffnen: Ursache im Video gefunden: Auf Heute steht kurz „Stress wird geladen …“ (eine Zeile), 0,1 s später die volle Stress-Karte; alles darunter springt nach unten (`index.html`, Stress auf Heute, `if (!s) return …`). Lösung: letzten Stress des Tages zwischenspeichern und sofort zeigen, sonst Platzhalter in voller Höhe (Regel `DESIGN.md` 8: „keine Platzhalter, die springen“). Kein Aussehen, keine Tafel.
+  2. Vitalwerte auf Heute: Tipp öffnet sofort das Blatt mit Statistik (heute: erst Sprung zu Gesundheit, dann noch ein Tipp). Jede Kachel bekommt ein Blatt (auch Stress, Schritte, Trainingsdauer, Tagespuls, Gesamtenergie, Schlafscore …), gleiches Aussehen und gleiche Regeln wie die bestehenden.
+  3. Bögen einheitlich: Erholung voller Kreis, Heute ¾-Bögen, Belastung als Linie: ein System (Tafel).
+  4. Stress überarbeiten, Vorbild Bevel (Tafel; Bild von Bevels Stress-Seite erbeten).
+  5. Schlafscore zu gnädig (100 bei ihm, bei Whoop nie): strenger rechnen, Parameter guter Apps ansehen (Vorschlag mit seinen Nächten).
+  6. Große Graphen: Ecke links unten (Datum und Werte der Achsen zu nah, Laufeffizienz, Kraft, alle Blätter) aufräumen (Tafel).
+  7. Ein Wahl-System für Zeiträume überall (Gewicht: Chips „4 Wochen | 3 Monate | Alles“; Fortschritt und Blätter: Schalter „4 W … Alles“) (Tafel).
+  8. Reiter in Gesundheit (Alter, Erholung, Belastung, Schlaf, Gewicht) zu gedrängt; vielleicht Symbole (Tafel).
+  9. Farbsystem: Punkt im Titel jeder Seite = Punkt des Logos (Signatur), auch hinter „Stride.“ auf Heute (dort noch nicht richtig); jedes Unterthema eine feste eigene Farbe (Schlaf = Lila des Tiefschlafs, Belastung = Orange/Verlauf der Belastung …), jeder Vitalwert eine passende feste Farbe; alle Farben prüfen und überall gleich anwenden (Tafel mit Farbtabelle).
+  10. Vitalwerte auf Heute: Gewicht und Training stehen abgesetzt mit Abstand und haben andere Punkte (mit Schein) als die übrigen (Punkt mit Ring ohne Schein): einreihen und eine edle Mitte für die Punkte finden (Tafel).
 - **Paket „großer Bau“ (sein Wort 21.12.: „sammeln wie bisher, damit es schnell geht, dann auf einen Schlag riesigen Bau“): gebaut in v325 (siehe „Aktueller Stand“), außer 7 (Schein in der App gemeinsam) und dem iPhone-Teil von 6 und 8 (Am Mac). Liste zum Nachlesen:**
   1. Hellen Modus ausbauen (Nächste Schritte; offen nur: Nachtblau bleibt?).
   2. Farbsystem: Erholung und Schlaf 0–29 rot, 30–59 gelb, 60–89 grün (echtes Grün), ab 90 Signatur-Verlauf mit Wort „optimal“; Stufen in `erStufe`, `sbStufe` und den Wörtern anpassen.
