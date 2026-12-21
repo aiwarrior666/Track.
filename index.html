@@ -6042,12 +6042,13 @@ function anMalen() {
   else if (fEb) { const q = fWerte().find(x => x.k === fEb); if (q) { t = q.n; h = fEbeneHTML(); } }
   else if (lEb) { const r = T.runs[lEb]; if (r) { t = 'Lauf'; h = laufSeiteHTML(lEb); } }
   else if (sEb) { t = 'Stress'; h = stBlattHTML(); }   // Blatt Stress (19.12.)
-  if (!h) { kEb = fEb = lEb = sEb = ''; if (d.open) closeDlg(d); return; }
+  else if (bEb) { const w = BLW.find(q => q.k === bEb); if (w) { t = w.n; h = blEbeneHTML(bEb); } }   // Blatt eines Werts des Tages (Bausitzung 2)
+  if (!h) { kEb = fEb = lEb = sEb = bEb = ''; if (d.open) closeDlg(d); return; }
   d.classList.toggle('l-blatt', !!lEb);
   $('#an-title').textContent = t; $('#an-body').innerHTML = h;
   if (!d.open) { openDlg(d); d.scrollTop = 0; }
 }
-$('#ansheet').addEventListener('close', () => { kEb = fEb = lEb = sEb = ''; });
+$('#ansheet').addEventListener('close', () => { kEb = fEb = lEb = sEb = bEb = ''; });
 $('#an-close').addEventListener('click', () => closeDlg($('#ansheet')));
 $('#ansheet').addEventListener('click', e => { const d = $('#ansheet'); if (e.target === d) return closeDlg(d); tKlick(e); kKlick(e); });
 
@@ -10313,7 +10314,7 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen, linien) {   // linien (v
   const li = linien === undefined ? band : linien, ys = pts.map(q => q[1]).concat(band || [], li || []);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
-  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find(q => q >= (hi - lo) / 3) || 100;
+  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find(q => q >= (hi - lo) / 3) || 20000;   // bis 50 reichte für Werte der Nacht; Schritte und Energie (Bausitzung 2) brauchen größere
   lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
   const L = gSpalte({ lo, hi, step }, v => kg(v, step < 1 ? 1 : 0));
   /* dom (v244): Die Kurve einer Nacht liegt auf der Achse des Schlafs (Beginn bis Ende), jede Messung an ihrer Uhrzeit; vor der ersten und nach der letzten Messung läuft die Linie waagerecht
@@ -10464,10 +10465,11 @@ $('#v-gewicht').addEventListener('click', e => {
   const a = b.dataset.g, l = nNaechte(), i = l.indexOf(nTag);
   if (a === 'sub') { if (gSub !== b.dataset.v) { gSub = b.dataset.v; haptik('wahl'); renderWeight(); } }
   else if (a === 'stress') { haptik('wahl'); sEb = '1'; anMalen(); stHolen(true); }   // Karte Stress auf der Seite Belastung (Prüfer 19.12.: der Tipp tat dort nichts)
-  else if (a === 'zuschlaf') { haptik('wahl'); gSub = 'nacht'; renderWeight(); $('#scroll').scrollTop = 0; }   // Kachel Schlafscore auf der Seite Erholung
+  else if (a === 'zuschlaf') { haptik('wahl'); openSchlaf(); slGeh('m:score'); }   // Kachel Schlafscore auf der Seite Erholung: seit Bausitzung 2 sofort ihr Blatt (bis v328 Wechsel zur Seite Schlaf)
   else if (a === 'prev' && i > 0) { nTag = l[i - 1]; renderWeight(); }
   else if (a === 'next' && i >= 0 && i < l.length - 1) { nTag = l[i + 1]; renderWeight(); }
   else if (a === 'kurve') { haptik('wahl'); openNacht(b.dataset.v); }
+  else if (a === 'blw') { haptik('wahl'); bEb = b.dataset.v; anMalen(); }   // Bausitzung 2: Wert des Tages öffnet sein Blatt
   else if (a === 'slm') { haptik('wahl'); openSchlaf(); slGeh('m:' + b.dataset.v); }   // Zeile eines Schlaf-Werts: „Schlaf im Einzelnen“ bei diesem Wert
   else if (a === 'alteil') { haptik('wahl'); openAlter(b.dataset.v); }
   else if (a === 'alwie') { haptik('wahl'); openAlter(''); }
@@ -11291,6 +11293,23 @@ function stBogen(v, gr) {
     '<circle class="tr-pkt" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.9" style="--t2:' + ST_F[s] + '"/></svg><b>' + v + '</b><span class="st-wo st' + s + '">' + ST_WORT[s] + '</span></span>';
 }
 /* Seite Belastung (Gesundheit → Belastung, wie Bevel neben Erholung): oben groß der Tag mit Ziel, Stress, dann die Werte des Tages als Kacheln */
+const blZahl = (w, v) => w.k === 'vh' ? kg(v, 2) : w.k === 'lz' ? (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '±') + Math.abs(Math.round(v)) : w.k === 'sc' || w.k === 'en' ? Math.round(v).toLocaleString('de-DE') : String(Math.round(v));
+/* Blatt eines Werts der Seite Belastung (Bausitzung 2, Punkt 2 des Auftrags): oben der Wert von heute, darunter die letzten 30 Tage als Kurve wie die Werte der Nacht,
+   Ø, höchster und tiefster Tag. Die Farbe folgt dem Wert (Regel 7) nur beim Tagespuls (ein Vitalwert, sein Wort 21.12.); sonst steht der eigene Bereich gestrichelt. */
+let bEb = '';
+function blEbeneHTML(k) {
+  const w = BLW.find(q => q.k === k), tag = todayKey(); if (!w) return '';
+  const l = []; for (let i = 29; i >= 0; i--) { const d = keyOf(addDays(parseKey(tag), -i)), y = w.v(d); if (y != null) l.push([29 - i, y, d]); }
+  if (!l.length) return '<p class="note">Noch keine Werte.</p>';
+  const v = l[l.length - 1][2] === tag ? l[l.length - 1][1] : null, u = w.u ? ' ' + w.u : '', vs = l.map(q => q[1]), m = schnitt(vs);
+  const hi = l.reduce((a, q) => q[1] > a[1] ? q : a), lo = l.reduce((a, q) => q[1] < a[1] ? q : a);
+  const b = w.k === 'vh' ? [0.8, 1.3] : w.k === 'lz' ? null : hBand(l.map(q => [q[2], q[1]]), tag, w.k === 'sc' ? 500 : w.k === 'en' ? 100 : 1);
+  const pts = l.map(q => [q[0], q[1], DF_SHORT.format(parseKey(q[2])) + ' · ' + blZahl(w, q[1]) + u]);
+  const g = l.length >= 2 ? '<div class="card chart nk-card">' + nSVG(pts, w.k === 'ht' ? b : null, [], w, [[0, DF_SHORT.format(addDays(parseKey(tag), -29))], [29, DF_SHORT.format(parseKey(tag))]], pts.length - 1, [0, 29], true, w.k === 'ht' ? undefined : b) + '</div>' : '';
+  return '<section class="hero w-hero"><p class="date">' + (v != null ? 'Heute' : 'Zuletzt · ' + dKurzJ(l[l.length - 1][2])) + '</p><h1><span class="num">' + blZahl(w, v != null ? v : l[l.length - 1][1]) + '</span>' + (w.u ? '<span class="unit">' + w.u + '</span>' : '') + '</h1>' +
+    '<p class="sub">Ø 30 Tage ' + blZahl(w, m) + u + (b ? ' · üblich ' + blZahl(w, b[0]) + '–' + blZahl(w, b[1]) + u : '') + '</p></section>' + secHTML('Letzte 30 Tage') + g +
+    '<div class="figs">' + fig(blZahl(w, hi[1]) + u, '', 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]) + u, '', 'Tiefster · ' + dKurzJ(lo[2])) + '</div>';
+}
 function blKachel(w, tag) {
   const v = w.v(tag); if (v == null) return '';
   /* Verlauf der 30 Tage nur, wo ein eigener Bereich daraus entsteht: „Gegen Ziel“ und „Verhältnis“ haben keinen, und ihre 31 Tage kosteten bei jedem Zeichnen rund 0,2 s (Audit 21.12., T1b-8) */
@@ -11300,10 +11319,11 @@ function blKachel(w, tag) {
   if (w.k === 'vh') { st = v > 1.5 ? 'zu viel auf einmal' : v > 1.3 ? 'steigt schnell' : v < 0.8 ? 'weniger als gewohnt' : 'im grünen Bereich'; c = v > 1.3 ? 'gw-aus' : v < 0.8 ? '' : 'gw-gut'; }
   else if (w.k === 'lz') { st = v > 0 ? 'über dem Ziel' : v < 0 ? 'unter dem Ziel' : 'im Ziel'; c = v > 0 ? 'gw-blh' : v === 0 ? 'gw-gut' : ''; }   // über dem Ziel Rot-Orange (großer Bau 21.12.: Belastung nie Indigo)
   else if (b) { st = v > b[1] ? 'über normal' : v < b[0] ? 'unter normal' : 'normal'; c = st === 'normal' ? '' : (v > b[1] ? 1 : -1) * (w.r || 1) > 0 ? 'gw-gut' : 'gw-aus'; }
-  const z = w.k === 'vh' ? kg(v, 2) : w.k === 'lz' ? (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) : w.k === 'sc' || w.k === 'en' ? Math.round(v).toLocaleString('de-DE') : String(Math.round(v));
+  const z = blZahl(w, v);
   const bb = b ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : null;
-  return '<div class="gwk" role="group" style="--pg:var(--pf-' + w.f + ')" data-v="' + w.k + '" aria-label="' + esc(w.n + ' ' + z + ' ' + w.u + (st ? ', ' + st : '')) + '"><span class="nw-n">' + w.n + '</span><b>' + z + (w.u ? '<small>' + w.u + '</small>' : '') + '</b>' +
-    (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</div>';
+  /* Bausitzung 2 (sein Wort 21.12.: „von jeder dieser Kacheln eine tiefer liegende Ebene“): ein Tipp öffnet das Blatt des Werts (blEbeneHTML); bis v328 ohne Tipp */
+  return '<button type="button" class="gwk" style="--pg:var(--pf-' + w.f + ')" data-g="blw" data-v="' + w.k + '" aria-label="' + esc(w.n + ' ' + z + ' ' + w.u + (st ? ', ' + st : '') + ', Verlauf öffnen') + '"><span class="nw-n">' + w.n + '</span><b>' + z + (w.u ? '<small>' + w.u + '</small>' : '') + '</b>' +
+    (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</button>';
 }
 /* Karte Stress (Heute und Seite Belastung; seine Wahl B aus Tafel 7): jetzt mit Stufe, die Linie des Tages, darunter höchster, niedrigster, Ø; Tipp öffnet das Blatt Stress */
 function stKarteHTML() {
