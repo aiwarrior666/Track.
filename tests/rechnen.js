@@ -142,7 +142,7 @@ lauf(async () => {
   { await blaetterZu(p); await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(60); await p.click('#osheet [data-k="ex"][data-id="l"]'); await p.waitForTimeout(200);
     await p.click('#xs-mehr'); await p.waitForTimeout(200);
     const t0 = await text(p, '#ub-mehr [data-ub="bw"]');
-    P.ok('„Übung bearbeiten“ ohne Wiegung: Hinweis am Schalter', t0 === 'Körpergewicht zählt mit Ohne Wiegung rechnet Track. mit 75 kg, davon 65 %', t0); }   // G7: der Anteil steht auch ohne Wiegung da (gerechnet wird mit 48,8 kg)
+    P.ok('„Übung bearbeiten“ ohne Wiegung: Hinweis am Schalter', t0 === 'Körpergewicht zählt mit Ohne Wiegung rechnet Stride. mit 75 kg, davon 65 %', t0); }   // G7: der Anteil steht auch ohne Wiegung da (gerechnet wird mit 48,8 kg)
   /* ganzer Weg: eine Wiegung über den Bereich Gewicht eintragen → die Liegestütze rechnen rückwirkend mit 65 % davon; nach Neuladen gleich */
   { const d = koerper({ [tag(0)]: 80 }); await neu(d);
     const a = await blatt('l'); P.ok('eine Wiegung von heute gilt rückwirkend (vor der ersten Wiegung die erste): Liegestütze 52 × (1 + 20/30) = 86,7', a.figs.includes('86,7kg 1RM max'), a.figs);
