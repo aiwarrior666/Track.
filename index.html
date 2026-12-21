@@ -10571,10 +10571,10 @@ function slVergleich(tag) {
 function sbTeileHTML(tag) {
   const q = sbScore(tag), t = sbTipp(tag); if (!q) return '';
   const pz = x => Math.round(x.a * x.q.w * 100 / q.w), mx = x => Math.round(x.q.w * 100 / q.w);
-  const wert = x => x.q.k === 'dauer' ? slHM(x.v) + ' von ' + slHM(q.bed) + ' Std' : x.q.k === 'rhy' ? '±' + Math.round(x.v) + ' min' : x.q.k === 'wach' ? Math.round(x.v) + ' min' : Math.round(x.v) + ' %';
+  const wert = x => x.q.k === 'dauer' ? slHM(x.v) + ' von ' + slHM(q.bed) + ' Std' : x.q.k === 'rhy' ? '±' + Math.round(x.v) + ' min' : Math.round(x.v) + ' %' + (x.w != null ? ' · ' + Math.round(x.w) + ' min wach' : '');
   return secHTML('Diese Nacht') + '<div class="card sl-best">' + q.teile.map(x => '<div class="sl-bz"><span class="l"><span>' + x.q.n + '</span><small>' + wert(x) + '</small></span><b>' + pz(x) + '<small> / ' + mx(x) + '</small></b></div>').join('') + '</div>' +
     (t ? secHTML('Größte Baustelle der Woche') + '<p class="note sb-zeile"><b>' + esc(t.t) + '</b> · ' + esc(t.s) + '</p>' : '') +
-    '<p class="note">Wie gerechnet: Dauer gegen deinen Bedarf, Tief- und REM-Anteil am Schlaf, Herzfrequenzabfall gegen den Tag davor, Effizienz, Zeit wach und Rhythmus. Fehlt ein Teil, zählen die übrigen anteilig. Ab 85 sehr gut, ab 70 gut, ab 50 mäßig.</p>';
+    '<p class="note">Wie gerechnet: Dauer gegen deinen Bedarf (30), Rhythmus (20), Effizienz samt Zeit wach (20), Tief- und REM-Anteil am Schlaf (je 10), Herzfrequenzabfall gegen den Tag davor (10). Fehlt ein Teil, zählen die übrigen anteilig. Ab 85 sehr gut, ab 70 gut, ab 50 mäßig.</p>';
 }
 /* Schlafbedarf im Blatt: wie er sich zusammensetzt, wann ins Bett, die letzten 7 Nächte gegen den Bedarf */
 function sbBedarfHTML(tag) {
@@ -10642,8 +10642,8 @@ sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); 
    rund vier Tage; Bevel verteilt sie ebenso auf 4 Tage).
    Ins Bett: Aufwachen im Schnitt der Nächte derselben Art (Werktag oder Wochenende, wie der Morgen danach; 28 Tage, ab 3 Nächten, sonst alle der 14 Tage)
    minus Bedarf heute geteilt durch die Ø Effizienz (wach im Bett zählt nicht als Schlaf).
-   Score 0–100 aus sieben Teilen, je linear zwischen zwei Ankern (SC): die sechs von Bevel (Dauer gegen Bedarf 30 Punkte, Tief-Anteil 15, REM-Anteil 15, Herzfrequenzabfall 10,
-   Effizienz 10, Wach 10) und der Rhythmus 10 (regelmäßige Zeiten; besser als Bevel, das ihn nicht zählt).
+   Score 0–100 aus sechs Teilen, je linear zwischen zwei Ankern (SC): Dauer gegen Bedarf 30 Punkte, Rhythmus 20 (regelmäßige Zeiten; Bevel zählt ihn nicht), Effizienz samt
+   Zeit wach 20, Tief-Anteil 10, REM-Anteil 10, Herzfrequenzabfall 10 (seit 21.12.; bis v322 sieben Teile mit Tief und REM je 15, Rhythmus 10, Effizienz und Wach je 10).
    Rhythmus (v310, Scheibe 7): Anker nach der MESA-Studie (Huang, Mariani und Redline 2020, JACC: Streuung des Einschlafens über 7 Tage bis 30 min = kleinstes Risiko für Herz und
    Kreislauf, über 90 min gut doppelt so hoch, HR 2,11). slRhy misst die mittlere Abweichung, bei Normalverteilung das 0,8-Fache der Streuung: volle Punkte bis 24 min, null ab 72
    (bis v309 15 und 75, gesetzt ohne Quelle). Bewusst kein Sleep Regularity Index (Phillips 2017): Er braucht Schlaf und Wach rund um die Uhr; aus einem Schlaffenster je Nacht
@@ -10655,10 +10655,13 @@ sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); 
    Herzfrequenzabfall: (Tagespuls des Tages davor ht − Ø Puls im Schlaf nh) ÷ ht in Prozent; ab 10 % gut (übliche Grenze, „Dipper“). ht: Median der Viertelstunden von 9 bis 21 Uhr
    (Gesundheit.swift, iPhone-App ab 4.2; gespeichert am Kalendertag, wie Schritte). */
 const SB_STD = 480;
-const SC = [   // k Schlüssel, n Name, w Punkte, a/b Anker (a = null Punkte, b = volle), f Farbe
-  { k: 'dauer', n: 'Dauer', w: 30, f: 'uni' }, { k: 'eff', n: 'Effizienz', w: 10, a: 70, b: 85, f: 'sport' }, { k: 'tief', n: 'Tiefschlaf', w: 15, a: 6.5, b: 13, ph: 3 },
-  { k: 'rem', n: 'REM', w: 15, a: 10, b: 20, ph: 1 }, { k: 'rhy', n: 'Rhythmus', w: 10, a: 72, b: 24, f: 'todo' }, { k: 'wach', n: 'Wach', w: 10, a: 80, b: 20, ph: 0 },
-  { k: 'hfa', n: 'Herzfrequenzabfall', w: 10, a: 0, b: 10, f: 'eig' }];
+/* Gewichte seit 21.12. (sein Wort, Audit „Bester Weg“ Rang 6): Rhythmus 20 statt 10 (am besten belegt: Whoop nennt ihn das Wichtigste, Apple zählt ihn mit 30 %), Tief und REM je 10
+   statt 15 (die Uhr misst die Phasen am ungenauesten, ein Fachgremium fand keine Einigkeit, dass sie guten Schlaf ausmachen), Effizienz und Wach ein Teil mit 20 (beide aus derselben
+   Messung: die Zeit wach im Bett). Bis v322: Dauer 30, Effizienz 10, Tief 15, REM 15, Rhythmus 10, Wach 10, Herzfrequenzabfall 10. Die Zahlen sind eine Setzung. */
+const SC = [   // k Schlüssel, n Name, w Punkte, a/b Anker (a = null Punkte, b = volle)
+  { k: 'dauer', n: 'Dauer', w: 30 }, { k: 'eff', n: 'Effizienz', w: 20, a: 70, b: 85 }, { k: 'tief', n: 'Tiefschlaf', w: 10, a: 6.5, b: 13 },
+  { k: 'rem', n: 'REM', w: 10, a: 10, b: 20 }, { k: 'rhy', n: 'Rhythmus', w: 20, a: 72, b: 24 }, { k: 'hfa', n: 'Herzfrequenzabfall', w: 10, a: 0, b: 10 }],
+  SC_WACH = { a: 80, b: 20 };   // Minuten wach im Hauptschlaf: null Punkte ab 80, volle bis 20; zählt halb im Teil Effizienz
 const SB_STUFE = ['schwach', 'mäßig', 'gut', 'sehr gut'], sbStufe = p => p >= 85 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0;
 /* v310 (Scheibe 7): der Schnitt der Woche wie im Münchner Chronotyp-Fragebogen (Roenneberg 2003/2012: Schlafbedarf = (5 × Schlaf vor Arbeitstagen + 2 × Schlaf vor freien Tagen) ÷ 7),
    je Art der Median der Nächte (robust gegen einzelne Ausreißer), freie Tage = Aufwachen am Samstag oder Sonntag wie in sbHeute; ab je 3 Nächten, sonst der Median aller.
@@ -10691,13 +10694,12 @@ function sbHeute(tag) {
 function sbScore(tag) {
   const x = T.kp[tag]; if (!x || !x.na) return null;
   const bed = sbBedarf(tag), m = slMin(x), ph = ['pw', 'pr', 'pk', 'pt'].every(k => typeof x[k] === 'number'), s = ph ? x.pr + x.pk + x.pt : 0, t = [];
-  const lin = (q, v) => clamp((v - q.a) / (q.b - q.a), 0, 1), add = (k, v, a) => t.push({ q: SC.find(q => q.k === k), v, a });
+  const lin = (q, v) => clamp((v - q.a) / (q.b - q.a), 0, 1), add = (k, v, a, w) => t.push(Object.assign({ q: SC.find(q => q.k === k), v, a }, w != null ? { w } : {}));
   add('dauer', m, clamp((m / bed - 0.5) / 0.5, 0, 1));
-  const e = slEff(tag); if (e != null) add('eff', e, lin(SC[1], e));
+  const e = slEff(tag); if (e != null) add('eff', e, s > 0 ? (lin(SC[1], e) + lin(SC_WACH, x.pw)) / 2 : lin(SC[1], e), s > 0 ? x.pw : null);   // w: Minuten wach
   if (s > 0) { add('tief', x.pt / s * 100, lin(SC[2], x.pt / s * 100)); add('rem', x.pr / s * 100, lin(SC[3], x.pr / s * 100)); }
   const r = slRhy(tag); if (r != null) add('rhy', r, lin(SC[4], r));
-  if (s > 0) add('wach', x.pw, lin(SC[5], x.pw));
-  const hf = sbAbfall(tag); if (hf != null) add('hfa', hf, lin(SC[6], hf));
+  const hf = sbAbfall(tag); if (hf != null) add('hfa', hf, lin(SC[5], hf));
   const w = t.reduce((a, q) => a + q.q.w, 0);
   return { p: Math.round(t.reduce((a, q) => a + q.a * q.q.w, 0) / w * 100), teile: t, w, bed };
 }
@@ -10706,17 +10708,17 @@ function sbBaustelle(tag) {
   const l = slFenster(tag, 7).map(sbScore).filter(Boolean); if (l.length < 3) return null;
   let b = null;
   SC.forEach(q => { const z = l.map(s => s.teile.find(t => t.q === q) && [s, s.teile.find(t => t.q === q)]).filter(Boolean); if (z.length < 3) return;
-    const sc = schnitt(z.map(y => (1 - y[1].a) * y[1].q.w * 100 / y[0].w)); if (!b || sc > b.sc) b = { k: q.k, sc, v: schnitt(z.map(y => y[1].v)), n: z.length }; });
+    const sc = schnitt(z.map(y => (1 - y[1].a) * y[1].q.w * 100 / y[0].w)), ws = z.map(y => y[1].w).filter(v => v != null);
+    if (!b || sc > b.sc) b = Object.assign({ k: q.k, sc, v: schnitt(z.map(y => y[1].v)), n: z.length }, ws.length ? { w: schnitt(ws) } : {}); });
   return b && b.sc >= 4 ? b : { k: '' };
 }
 const SB_TIPP = {
   dauer: (b, h) => ['Zu wenig Schlaf', 'Ø ' + slHM(b.v) + ' Std, dein Bedarf ist ' + slHM(h.bed) + ' Std.' + (h.bett != null ? ' Heute um ' + slUhr(h.bett) + ' ins Bett.' : '')],
-  eff: b => ['Lange wach im Bett', 'Effizienz Ø ' + Math.round(b.v) + ' %. Erst ins Bett, wenn du müde bist, und morgens gleich aufstehen.'],
+  eff: b => ['Lange wach in der Nacht', 'Effizienz Ø ' + Math.round(b.v) + ' %' + (b.w != null ? ', Ø ' + Math.round(b.w) + ' min wach' : '') + '. Erst ins Bett, wenn du müde bist, und morgens gleich aufstehen; Zimmer dunkel, ruhig und kühl.'],
   tief: b => ['Wenig Tiefschlaf', 'Ø ' + Math.round(b.v) + ' % deines Schlafs, üblich 13–23 %. Kein Alkohol und kein schweres Essen 3 Std vor dem Schlaf, Zimmer kühl.'],
   rem: b => ['Wenig REM', 'Ø ' + Math.round(b.v) + ' % deines Schlafs, üblich 20–25 %. REM kommt gegen Morgen: Länger schlafen hilft am meisten, Alkohol drückt ihn.'],
   rhy: b => ['Unregelmäßige Zeiten', 'Ø ±' + Math.round(b.v) + ' min neben deinem Rhythmus. Jeden Tag zur selben Zeit aufstehen, auch am Wochenende.'],
   hfa: b => ['Puls sinkt nachts kaum', (Math.round(b.v) < 0 ? 'Nachts Ø ' + Math.abs(Math.round(b.v)) + ' % über deinem Tagespuls, gut ab 10 % darunter.' : 'Nur Ø ' + Math.round(b.v) + ' % unter deinem Tagespuls, gut ab 10 %.') + ' Spätes Training, Essen und Alkohol halten ihn oben.'],   /* liegt der Puls nachts über dem Tagespuls, sagt der Satz das (Audit 21.12., T1a-6) */
-  wach: b => ['Oft wach', 'Ø ' + Math.round(b.v) + ' min je Nacht. Zimmer dunkel, ruhig und kühl; 2 Std vor dem Schlaf wenig trinken.'],
   '': () => ['Kein großer Hebel', 'Dein Schlaf passt, nichts Großes anzugehen.'] };
 /* Satz zur Baustelle: [Titel, Satz]; die Schlafenszeit nur zur letzten Nacht (sie gilt für heute Abend) */
 function sbTipp(tag) {

@@ -418,26 +418,37 @@ lauf(async () => {
     const ph = (i, h, mi, w) => { const a = new Date(2026, 11, (h < 12 ? 9 : 8) - i, h, mi).getTime(); return Object.assign({ na: a, nb: a + (w.pr + w.pk + w.pt + w.pw) * 6e4, sl: w.pr + w.pk + w.pt }, w); };
     /* a) Elf Nächte, alle 23:30 bis 06:30 mit 6:40 Schlaf (REM 64, Kern 300, Tief 36) und 20 min wach. Tagespuls gestern 60, Puls im Schlaf heute 56.
           Bedarf: zehn Nächte davor (3 vor freien Tagen: 29.11., 5.12., 6.12.; 7 vor Werktagen), alle 400 → 400 → Untergrenze 420 (7:00).
-          Dauer 400 ÷ 420 = 0,95238 → 0,90476 · 30 = 27,14 · Effizienz 400 ÷ 420 = 95 % → 10 · Tief 36 ÷ 400 = 9 % → (9 − 6,5) ÷ 6,5 = 0,38462 · 15 = 5,77
-          REM 64 ÷ 400 = 16 % → 0,6 · 15 = 9 · Rhythmus ±0 → 10 · Wach 20 min → 10 · Abfall (60 − 56) ÷ 60 = 6,7 % → 6,7
-          Summe 78,61 → 79, „gut“. (Tief voll erst ab 18 %: 76; REM null bei 15 %: 73; Abfall voll erst ab 15 %: 76.)
+          Gewichte seit 21.12. (sein Wort, Audit „Bester Weg“ Rang 6): Dauer 30, Effizienz samt Wach 20, Tief 10, REM 10, Rhythmus 20, Herzfrequenzabfall 10.
+          Dauer 400 ÷ 420 = 0,95238 → 0,90476 · 30 = 27,14 · Effizienz 400 ÷ 420 = 95 % → 1, Wach 20 min → 1, zusammen (1 + 1) ÷ 2 · 20 = 20
+          Tief 36 ÷ 400 = 9 % → (9 − 6,5) ÷ 6,5 = 0,38462 · 10 = 3,85 · REM 64 ÷ 400 = 16 % → 0,6 · 10 = 6 · Rhythmus ±0 → 20 · Abfall (60 − 56) ÷ 60 = 6,7 % → 6,67
+          Summe 83,66 → 84, „gut“. (Bis v322 mit 30/10/15/15/10/10/10: 79. Tief voll erst ab 18 %: 82; REM null bei 15 %: 78; Abfall voll erst ab 15 %: 82.)
           Bilanz: 7 Nächte je −20 → −2:20. Bedarf heute 420 + 140 ÷ 4 = 455 → 7:35. */
     const elf = heute => { const kp = {}; for (let i = 10; i >= 1; i--) kp[vor(i)] = ph(i, 23, 30, { pw: 20, pr: 64, pk: 300, pt: 36 }); kp[TK] = Object.assign(ph(0, 23, 30, heute), { nh: 56 }); kp[vor(1)].ht = 60; return kp; };
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten(elf({ pw: 20, pr: 64, pk: 300, pt: 36 })) });
     const score = async () => { await unter(page, 'nacht'); return [await text(page, '#v-gewicht .sb-breit .sb-bz b'), await text(page, '#v-gewicht .sb-breit .gw-s')]; };
-    gleich('Schlafscore 79, gut (Tief 9 %, REM 16 %, Abfall 6,7 %: je zwischen den Ankern)', await score(), ['79', 'gut']);
+    gleich('Schlafscore 84, gut (Tief 9 %, REM 16 %, Abfall 6,7 %: je zwischen den Ankern)', await score(), ['84', 'gut']);
     gleich('Kacheln: Bilanz −2:20, Bedarf heute 7:35, Herzfrequenzabfall 7 % (6,7, die Kachel zeigt ganze Prozent)', [await kachel(page, 'bil'), await kachel(page, 'bedarf'), await kachel(page, 'hfa')], ['−2:20Std', '7:35Std', '7%']);
     await page.click('#v-gewicht .gwk[data-v="score"]'); await page.waitForTimeout(350);
-    gleich('Blatt Schlafscore, „Diese Nacht“: Punkte je Teil', await page.evaluate(() => [...document.querySelectorAll('#sl-body .sl-best .sl-bz')].map(z => z.innerText.replace(/\s+/g, ' ').trim()).slice(-7)),
-      ['Dauer 6:40 von 7:00 Std 27 / 30', 'Effizienz 95 % 10 / 10', 'Tiefschlaf 9 % 6 / 15', 'REM 16 % 9 / 15', 'Rhythmus ±0 min 10 / 10', 'Wach 20 min 10 / 10', 'Herzfrequenzabfall 7 % 7 / 10']);
-    gleich('… größte Baustelle der Woche: wenig Tiefschlaf (im Schnitt rund 10 von 100 Punkten verloren)', await text(page, '#sl-body .sb-zeile b'), 'Wenig Tiefschlaf');
+    gleich('Blatt Schlafscore, „Diese Nacht“: Punkte je Teil', await page.evaluate(() => [...document.querySelectorAll('#sl-body .sl-best .sl-bz')].map(z => z.innerText.replace(/\s+/g, ' ').trim()).slice(-6)),
+      ['Dauer 6:40 von 7:00 Std 27 / 30', 'Effizienz 95 % · 20 min wach 20 / 20', 'Tiefschlaf 9 % 4 / 10', 'REM 16 % 6 / 10', 'Rhythmus ±0 min 20 / 20', 'Herzfrequenzabfall 7 % 7 / 10']);
+    gleich('… größte Baustelle der Woche: wenig Tiefschlaf (im Schnitt rund 6 von 100 Punkten verloren)', await text(page, '#sl-body .sb-zeile b'), 'Wenig Tiefschlaf');
     await blaetterZu(page);
-    /* Stufe an der Grenze: REM 40 von 400 = 10 % → 0 Punkte: 78,61 − 9 = 69,61 → 70, noch „gut“.
-       Daneben: dazu Tief 35 von 400 = 8,75 % → 0,34615 · 15 = 5,19 statt 5,77 → 69,04 → 69, „mäßig“. */
-    await laden(page, daten(elf({ pw: 20, pr: 40, pk: 324, pt: 36 })));
-    gleich('Schlafscore 70 ist noch „gut“', await score(), ['70', 'gut']);
-    await laden(page, daten(elf({ pw: 20, pr: 40, pk: 325, pt: 35 })));
-    gleich('… daneben 69 ist „mäßig“', await score(), ['69', 'mäßig']);
+    /* Stufe an der Grenze: REM 69 von 400 = 17,25 % → 0,725 · 10 = 7,25: 83,66 − 6 + 7,25 = 84,91 → 85, „sehr gut“.
+       Daneben: REM 67 = 16,75 % → 6,75 → 84,41 → 84, „gut“. Und die Grenze 70: REM 40 (10 % → 0) und Tief 26 (6,5 % → 0) → 83,66 − 6 − 3,85 = 73,81 → 74, „gut“. */
+    await laden(page, daten(elf({ pw: 20, pr: 69, pk: 295, pt: 36 })));
+    gleich('Schlafscore 85 ist „sehr gut“', await score(), ['85', 'sehr gut']);
+    await laden(page, daten(elf({ pw: 20, pr: 67, pk: 297, pt: 36 })));
+    gleich('… daneben 84 ist „gut“', await score(), ['84', 'gut']);
+    /* Effizienz und Wach als ein Teil: 50 min wach (Wach (80 − 50) ÷ 60 = 0,5), Spanne 450, Schlaf 400 → Effizienz 88,9 % → 1; (1 + 0,5) ÷ 2 · 20 = 15 statt 20 → 78,66 → 79
+       (bis v322: 74). Beide kommen aus den Phasen, also immer zusammen: in Punkten dasselbe wie zwei Teile je 10, aber eine Zeile und eine Baustelle statt zwei. */
+    await laden(page, daten(elf({ pw: 50, pr: 64, pk: 300, pt: 36 })));
+    gleich('Effizienz und Wach zusammen: 50 min wach kosten 5 von 20 → 79', await score(), ['79', 'gut']);
+    /* Baustelle: alle elf Nächte 100 min wach (Spanne 500, Effizienz 80 % → (80 − 70) ÷ 15 = 0,667; Wach (80 − 100) → 0) → (0,667 + 0) ÷ 2 = 0,333 → 13,3 von 20 verloren:
+       größer als Tief (6,2) → eine Zeile „Lange wach“ mit Effizienz und Minuten (bis v322 zwei Teile, Wach allein 10 verloren: „Oft wach“). */
+    { const kp = {}; for (let i = 10; i >= 0; i--) kp[vor(i)] = ph(i, 23, 30, { pw: 100, pr: 64, pk: 300, pt: 36 }); kp[TK].nh = 56; kp[vor(1)].ht = 60; await laden(page, daten(kp)); await unter(page, 'nacht');
+      await page.click('#v-gewicht .gwk[data-v="score"]'); await page.waitForTimeout(350);
+      gleich('Baustelle Effizienz und Wach: ein Satz mit beiden', await page.evaluate(() => document.querySelector('#sl-body .sb-zeile').innerText), 'Lange wach in der Nacht · Effizienz Ø 80 %, Ø 100 min wach. Erst ins Bett, wenn du müde bist, und morgens gleich aufstehen; Zimmer dunkel, ruhig und kühl.');
+      await blaetterZu(page); }
 
     /* b) Bedarf, Fenster und Mindestzahl: heute 7:30 Schlaf (keine Phasen), dazu sieben Nächte mit 7:30 an den Tagen 54–60 zurück (nur zwei vor freien Tagen → Median aller = 450).
           Der 60. Tag zurück zählt → sieben Nächte → Bedarf 7:30 (keine Bilanz mit einer Nacht in 7 Tagen, also auch Bedarf heute 7:30).
@@ -479,16 +490,17 @@ lauf(async () => {
       gleich('Server track-heute: schlaf mit Score, Bilanz, Bedarf heute und Schlafenszeit', sl && [sl.nacht, sl.score, sl.stufe, sl.bilanz_min_7_tage, sl.bedarf_heute_h, sl.ins_bett], [TK, 79, 'gut', -156, 7.65, '21:26']); }
 
     /* e) Baustelle. Drei Nächte (heute und zwei davor), alle 23:30 bis 07:50: Schlaf 8:00 (REM 110, Kern 315, Tief 55), wach 20. Unter 7 Nächten gilt der Richtwert 8:00.
-          Teile: Dauer 30, Effizienz 96 % → 10, REM 22,9 % → 15, Wach → 10, Tief 55 ÷ 480 = 11,458 % → (11,458 − 6,5) ÷ 6,5 = 0,76282 → 11,44; kein Rhythmus (unter 3 Nächten davor), kein Abfall.
-          Score 76,44 von 80 → 95,6 → 96, „sehr gut“. Verloren beim Tiefschlaf: (1 − 0,76282) · 15 · 100 ÷ 80 = 4,45 Punkte ≥ 4 → Baustelle „Wenig Tiefschlaf“.
-          Daneben: Tief 58 min = 12,083 % → verloren 2,64 < 4 → „Kein großer Hebel“. Daneben: nur zwei Nächte → keine Baustelle. */
+          Gewichte seit 21.12.: Dauer 30, Effizienz samt Wach 20 (96 % und 20 min → 20), REM 22,9 % → 10, Tief 53 ÷ 480 = 11,042 % → (11,042 − 6,5) ÷ 6,5 = 0,69872 → 6,99;
+          kein Rhythmus (unter 3 Nächten davor), kein Abfall. Score 66,99 von 70 → 95,7 → 96, „sehr gut“. Verloren beim Tiefschlaf: (1 − 0,69872) · 10 · 100 ÷ 70 = 4,30 Punkte ≥ 4
+          → Baustelle „Wenig Tiefschlaf“. Daneben: Tief 54 min = 11,25 % → verloren 3,85 < 4 → „Kein großer Hebel“. Daneben: nur zwei Nächte → keine Baustelle.
+          (Bis v322 mit Tief 15 von 80: Tief 55 verlor 4,45, Tief 58 noch 2,64.) */
     const bau = (n, pt) => { const kp = {}; for (let i = n - 1; i >= 0; i--) kp[vor(i)] = ph(i, 23, 30, { pw: 20, pr: 110, pk: 370 - pt, pt }); return kp; };
     const baustelle = async () => { await unter(page, 'nacht'); return [await text(page, '#v-gewicht .sb-breit .sb-bz b'), await text(page, '#v-gewicht .sb-satz b')]; };
-    await laden(page, daten(bau(3, 55)));
-    gleich('Baustelle ab drei Nächten und ab 4 verlorenen Punkten: wenig Tiefschlaf (4,4 Punkte), Score 96', await baustelle(), ['96', 'Wenig Tiefschlaf']);
-    await laden(page, daten(bau(3, 58)));
-    gleich('… daneben 2,6 verlorene Punkte: kein großer Hebel', (await baustelle())[1], 'Kein großer Hebel');
-    await laden(page, daten(bau(2, 55)));
+    await laden(page, daten(bau(3, 53)));
+    gleich('Baustelle ab drei Nächten und ab 4 verlorenen Punkten: wenig Tiefschlaf (4,3 Punkte), Score 96', await baustelle(), ['96', 'Wenig Tiefschlaf']);
+    await laden(page, daten(bau(3, 54)));
+    gleich('… daneben 3,8 verlorene Punkte: kein großer Hebel', (await baustelle())[1], 'Kein großer Hebel');
+    await laden(page, daten(bau(2, 53)));
     gleich('… daneben nur zwei Nächte: keine Baustelle', (await baustelle())[1], '');
     gleich('Schlaf: keine Fehler', fehler, []);
     await browser.close();

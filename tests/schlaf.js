@@ -35,16 +35,18 @@ lauf(async () => {
     gleich('… mit Schlafenszeit für heute Abend', /^ins Bett \d\d:\d\d$/.test(await text(page, '#v-gewicht .gwk[data-v="bedarf"] .gw-s')), true);
     /* Herzfrequenzabfall: (70 − 56) ÷ 70 = 20 % */
     gleich('Herzfrequenzabfall 20 % (Tagespuls 70 am Tag davor, 56 im Schlaf)', await kachel(page, 'hfa'), '20%');
-    /* Score: Dauer 330/420 → (0,786 − 0,5) ÷ 0,5 · 30 = 17,1; Effizienz 330/350 = 94 % → 10; Tief 20 % → 15; REM 20 % → 15; Wach 20 min → 10; Abfall 20 % → 10;
-       Rhythmus: Aufwachen 05:20 gegen Ø 06:24 der 7 Nächte davor (fünfmal 06:50, zweimal 05:20) = 64 min, Einschlafen gleich → Ø 32 → (72 − 32) ÷ (72 − 24) · 10 = 8,3 (Anker seit v310 nach der MESA-Studie, vorher 75 und 15: 7,2). Summe 85,5 */
-    gleich('Schlafscore 85, sehr gut', [await text(page, '#v-gewicht .sb-breit .sb-bz b'), await text(page, '#v-gewicht .sb-breit .gw-s')], ['85', 'sehr gut']);
+    /* Score (Gewichte seit 21.12.: Dauer 30, Effizienz samt Wach 20, Tief 10, REM 10, Rhythmus 20, Abfall 10): Dauer 330/420 → (0,786 − 0,5) ÷ 0,5 · 30 = 17,1;
+       Effizienz 330/350 = 94 % und Wach 20 min → 20; Tief 20 % → 10; REM 20 % → 10; Abfall 20 % → 10;
+       Rhythmus: Aufwachen 05:20 gegen Ø 06:24 der 7 Nächte davor (fünfmal 06:50, zweimal 05:20) = 64 min, Einschlafen gleich → Ø 32 → (72 − 32) ÷ (72 − 24) · 20 = 16,7. Summe 83,8
+       (bis v322 mit Tief und REM je 15, Rhythmus 10: 85,5) */
+    gleich('Schlafscore 84, gut', [await text(page, '#v-gewicht .sb-breit .sb-bz b'), await text(page, '#v-gewicht .sb-breit .gw-s')], ['84', 'gut']);
     gleich('Größte Baustelle der Woche: zu wenig Schlaf (die meisten verlorenen Punkte), Teil Dauer hervorgehoben', [await text(page, '#v-gewicht .sb-satz b'), await text(page, '#v-gewicht .sb-t.an > span')], ['Zu wenig Schlaf', 'Dauer']);
     /* Gegenfall: ohne Tagespuls kein Herzfrequenzabfall, der Score rechnet mit den übrigen Teilen */
     await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); delete o.T.kp['2026-12-08'].ht; localStorage.setItem('takt.v1', JSON.stringify(o)); });
     await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');
     { const b2 = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b2) { await b2.click(); await page.waitForTimeout(100); } }
-    /* ohne Abfall: 75,5 von 90 = 83,9 → 84 */
-    gleich('ohne Tagespuls: keine Kachel Herzfrequenzabfall, Score 84 aus den übrigen Teilen', [!!(await page.$('#v-gewicht .gwk[data-v="hfa"]')), await text(page, '#v-gewicht .sb-breit .sb-bz b')], [false, '84']);
+    /* ohne Abfall: 73,8 von 90 = 82,0 → 82 */
+    gleich('ohne Tagespuls: keine Kachel Herzfrequenzabfall, Score 82 aus den übrigen Teilen', [!!(await page.$('#v-gewicht .gwk[data-v="hfa"]')), await text(page, '#v-gewicht .sb-breit .sb-bz b')], [false, '82']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
