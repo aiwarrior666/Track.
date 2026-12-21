@@ -1279,7 +1279,10 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .z-pad{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 10px max(14px,env(safe-area-inset-bottom))}
 .z-out{grid-column:1/3;display:grid;place-items:center;height:46px;font-size:var(--t-mittel);color:var(--ink)}
 .z-out.leer{color:var(--mid)}
-#zs-title.z-fehl{color:var(--rot)}
+.z-out:has(.z-hin){grid-auto-flow:row;align-content:center;gap:4px;line-height:1}
+.z-out.z-rot{color:var(--rot)}
+.z-hin{font-family:var(--body);font-size:var(--t-neben);font-weight:500;letter-spacing:0;word-spacing:0;color:var(--muted)}
+.zk.ok.z-zu{color:var(--muted)} .zk.ok.z-zu svg{opacity:var(--gesperrt)}
 .zk{height:46px;border:0;border-radius:var(--r-teil);background:var(--surface);color:var(--ink);font-size:var(--t-blatt);display:grid;place-items:center}
 .zk.ok{color:var(--at)}
 .zk.pl{background:none;color:var(--muted)}
@@ -6912,7 +6915,15 @@ function lWeiter() { const n = Lw.items.length; for (let k = 1; k < n; k++) { co
    getippt wird unten, der Haken übernimmt (ohne Eingabe bleibt alles, wie es war). Am Rechner gehen auch die Tasten der Tastatur. */
 const zdlg = $('#zsheet');
 let zO = null, zS = '';
-function paintZ() { const o = $('#z-out'), leer = zS === '', t = $('#zs-title'); o.textContent = leer ? (zO.wert != null ? kgn(zO.wert) : '0') : zS; o.classList.toggle('leer', leer); t.textContent = zO.titel; t.classList.remove('z-fehl'); }
+/* Seine Wahl 2C (21.12., Audit Tafel 2): Gilt die getippte Zahl nicht (o.pruef), steht sie schon beim Tippen rot da, darunter die Grenze kurz und grau („max. 1.000 kg“),
+   und der Haken ist gesperrt; der Titel bleibt. Bis v322 prüfte erst der Haken und schrieb die Grenze rot in den Titel. */
+const zFehl = () => { if (zS === '' || !zO || !zO.pruef) return ''; const v = dec(zS); return isFinite(v) ? zO.pruef(v) || '' : ''; };
+function paintZ() {
+  const o = $('#z-out'), leer = zS === '', m = zFehl(), k = $('#z-ok');
+  o.innerHTML = '<span class="z-zahl">' + esc(leer ? (zO.wert != null ? kgn(zO.wert) : '0') : zS) + '</span>' + (m ? '<small class="z-hin">' + esc(m.replace(/^Höchstens /, 'max. ')) + '</small>' : '');
+  o.classList.toggle('leer', leer); o.classList.toggle('z-rot', !!m); k.classList.toggle('z-zu', !!m); k.setAttribute('aria-disabled', m ? 'true' : 'false');
+  $('#zs-title').textContent = zO.titel;
+}
 function openZ(o) {
   zO = o; zS = '';
   $('#zs-title').textContent = o.titel; $('#z-komma').disabled = !o.komma;
@@ -6934,9 +6945,9 @@ function zTaste(c) {
   paintZ();
 }
 $('#z-pad').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (b) zTaste(b.dataset.z); });
-/* o.pruef(v) → Text, wenn der Wert nicht gilt (Audit 21.12., T4-1 und T4-5): Das Blatt bleibt offen, die Eingabe sichtbar, im Titel steht die Grenze, bis er weitertippt.
+/* o.pruef(v) → Text, wenn der Wert nicht gilt (Audit 21.12., T4-1 und T4-5): Das Blatt bleibt offen, die Eingabe sichtbar, der Haken tut nichts (Grenze unter der Zahl, paintZ).
    Bis v320 schloss das Blatt und verwarf den Wert still; beim Gewicht im Training leerte ein Wert über 1.000 sogar die folgenden offenen Sätze. */
-$('#z-ok').addEventListener('click', () => { if (zS === '') return zDone(null); const v = dec(zS), m = zO && zO.pruef && isFinite(v) ? zO.pruef(v) : ''; if (m) { const t = $('#zs-title'); t.textContent = m; t.classList.add('z-fehl'); haptik('fehler'); return; } zDone(v); });
+$('#z-ok').addEventListener('click', () => { if (zS === '') return zDone(null); if (zFehl()) { haptik('fehler'); return; } zDone(dec(zS)); });
 $('#z-list').addEventListener('click', e => { const b = e.target.closest('[data-zv]'); if (b) zDone(+b.dataset.zv); });
 $('#z-x').addEventListener('click', () => closeDlg(zdlg));
 zdlg.addEventListener('click', e => { if (e.target === zdlg) closeDlg(zdlg); });

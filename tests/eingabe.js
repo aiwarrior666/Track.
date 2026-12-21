@@ -140,11 +140,16 @@ lauf(async () => {
     const n = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K } }), pg = n.page;
     await bereich(pg, 'training'); await pg.click('#v-training [data-k="start"][data-id="p1"]'); await pg.waitForTimeout(300);
     const saetze = async () => (await gespeichert(pg)).K.live.items[0].sets.map(q => q.w).join(' '), vor = await saetze();
-    await pg.click('#l-w'); await pg.waitForTimeout(80); await pg.keyboard.type('1025'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
-    const z1 = await pg.evaluate(() => [document.querySelector('#zsheet, dialog[open]:last-of-type') && document.querySelector('#z-out').textContent, document.querySelector('#zs-title').textContent, !!document.querySelector('#z-ok').closest('dialog').open]);
-    P.ok('Gewicht 1025 im Training: Blatt bleibt offen, Eingabe sichtbar, Titel nennt die Grenze, Sätze unverändert', z1[0] === '1025' && z1[1] === 'Höchstens 1.000 kg' && z1[2] === true && (await saetze()) === vor && vor !== '', JSON.stringify(z1) + ' | ' + vor + ' → ' + await saetze());
+    /* Seine Wahl 2C (21.12., Audit Tafel 2): schon beim Tippen die Zahl rot, darunter die Grenze kurz und grau („max. 1.000 kg“), der Haken gesperrt; der Titel bleibt.
+       Bis v322 erst beim Haken, dann stand die Grenze rot im Titel. */
+    const gleich = (l, ist, soll) => P.ok(l, JSON.stringify(ist) === JSON.stringify(soll), 'ist:  ' + JSON.stringify(ist) + ' soll: ' + JSON.stringify(soll));
+    const zz = () => pg.evaluate(() => { const o = document.querySelector('#z-out'), k = document.querySelector('#z-ok'); return [(o.querySelector('.z-zahl') || o).textContent, o.classList.contains('z-rot'), (o.querySelector('.z-hin') || {}).textContent || '', k.getAttribute('aria-disabled') === 'true', document.querySelector('#zs-title').textContent, k.closest('dialog').open]; });
+    await pg.click('#l-w'); await pg.waitForTimeout(80); await pg.keyboard.type('1025'); await pg.waitForTimeout(60);
+    gleich('Gewicht 1025 getippt: Zahl rot, „max. 1.000 kg“ darunter, Haken gesperrt, Titel bleibt', await zz(), ['1025', true, 'max. 1.000 kg', true, 'Gewicht · Satz 1', true]);
+    await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
+    P.ok('… Haken (Enter): Blatt bleibt offen, Sätze unverändert', (await zz())[5] === true && (await saetze()) === vor && vor !== '', vor + ' → ' + await saetze());
     await pg.keyboard.press('Backspace'); await pg.waitForTimeout(60);
-    P.ok('… Weitertippen stellt den Titel wieder her', /^Gewicht · Satz 1$/.test(await text(pg, '#zs-title')), await text(pg, '#zs-title'));
+    gleich('… Weitertippen (102): wieder normal, Haken frei', await zz(), ['102', false, '', false, 'Gewicht · Satz 1', true]);
     for (let i = 0; i < 3; i++) await pg.keyboard.press('Backspace'); await pg.keyboard.type('102,5'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
     P.ok('… danach 102,5: übernommen, Blatt zu', /^102,5/.test(await saetze()) && !(await pg.evaluate(() => document.querySelector('#z-ok').closest('dialog').open)), await saetze());
     await pg.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
@@ -152,8 +157,8 @@ lauf(async () => {
     const m = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, T: { runs: { r1: { d: tag(2), m: 5000, s: 1500, hr: 150, a: 'z2' } } } } }), mp = m.page;
     await einstSeite(mp, 'cardio'); await mp.waitForTimeout(100);
     await mp.click('#es-body [data-h="cZiel"]'); await mp.waitForTimeout(100); await mp.keyboard.type('2500'); await mp.keyboard.press('Enter'); await mp.waitForTimeout(150);
-    const z2 = [await text(mp, '#zs-title'), await mp.evaluate(() => document.querySelector('#z-ok').closest('dialog').open), (await gespeichert(mp)).E.cZiel];
-    P.ok('Ziel je Monat 2500: Blatt bleibt offen, Titel „Höchstens 2.000 km“, nichts gespeichert', z2[0] === 'Höchstens 2.000 km' && z2[1] === true && z2[2] == null, JSON.stringify(z2));
+    const z2 = [await text(mp, '#z-out .z-hin'), await mp.evaluate(() => document.querySelector('#z-ok').closest('dialog').open), (await gespeichert(mp)).E.cZiel];
+    P.ok('Ziel je Monat 2500: Blatt bleibt offen, „max. 2.000 km“ unter der Zahl, nichts gespeichert', z2[0] === 'max. 2.000 km' && z2[1] === true && z2[2] == null, JSON.stringify(z2));
     for (let i = 0; i < 4; i++) await mp.keyboard.press('Backspace'); await mp.keyboard.type('150'); await mp.keyboard.press('Enter'); await mp.waitForTimeout(150);
     P.ok('… danach 150: gespeichert', (await gespeichert(mp)).E.cZiel === 150, String((await gespeichert(mp)).E.cZiel));
     await m.browser.close(); fehler.push(...m.fehler);
