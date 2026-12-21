@@ -1,0 +1,44 @@
+// Bausitzung 2 (Auftrag 21.12. abends, sein Video und seine Bilder; Tafeln 1–10): je gebautem Punkt seine Prüfung.
+// Mit ALT=<ordner mit index.html> läuft dieselbe Reihe gegen einen älteren Stand (muss dort rot sein).
+const { tag, oeffnen, bereich, pruefer, lauf } = require('./lib');
+const URL = process.env.ALT ? 'file://' + process.env.ALT.replace(/\/$/, '') + '/index.html' : undefined;
+
+/* Hülle wie die iPhone-App; Stress antwortet erst nach o.warte ms (so lange „lädt“ die Karte) */
+const huelle = warte => '(' + (w => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => { const x = JSON.parse(JSON.stringify(o)); window.__post.push(x);
+  if (x.art === 'nacht' && /^stress/.test(x.tag)) setTimeout(() => { const m0 = new Date(); m0.setHours(0, 0, 0, 0); const hr = []; for (let t = m0.getTime() + 8 * 36e5; t < Date.now(); t += 3e5) hr.push([t, 60 + (t / 3e5) % 9]);
+    window.TrackHuelle.nacht({ tag: x.tag, hr, hv: [], hz: [], st: [] }); }, w); } } } }; }) + ')(' + warte + ')';
+
+/* 90 Tage aus Health (Nacht, Phasen, Puls je Stufe für die Belastung), Gewicht, VO2max, Läufe, Gym */
+function daten() {
+  const kp = {}, vo = {}, runs = {}, log = {}, meta = {}, we = {};
+  for (let i = 0; i < 90; i++) { const k = tag(i), m = new Date(k + 'T00:00:00').getTime();
+    kp[k] = { sl: i % 6 === 3 ? 335 : 470 + (i * 37) % 60, na: m - 15 * 6e4, nb: m + 7.6 * 36e5, nv: Math.round(62 + 8 * Math.sin(i / 5) + (i % 13 === 4 ? -34 : 0)), nh: 50 + i % 4, no: 95 + (i % 3) * 0.6, nr: 14 + (i % 3) * 0.3, nt: 34.5 + (i % 5) * 0.1,
+      pw: i % 6 === 3 ? 48 : 15, pr: 90, pk: 240, pt: 75 - i % 9, rp: 53 + Math.round(1.6 * Math.sin(i / 8)) + (i % 19 === 3 ? 6 : 0), hv: 55 + i % 6, sc: 8000 + (i * 911) % 4000, ex: 30 + i % 40, wz: 2, lt: 30, en: 2700 + (i * 53) % 400,
+      hh: Array.from({ length: 30 }, (_, j) => j < 3 ? 0 : j < 9 ? 120 : j < 14 ? 40 : j < 20 ? (i % 3 === 1 ? 6 + (i % 4) * 3 : 1) : j < 24 ? (i % 3 === 1 ? 4 + i % 5 : 0) : 0) };
+    if (i % 7 === 0) vo[k] = 47 + i * 0.01;
+    if (i % 7 === 2) runs['r' + i] = { d: k, m: 5000 + i * 10, s: 1650 + i, hr: 150, a: 'z2', h: 'H-' + i, dv: 2, dr: 3, sl: 1.1, bk: 240, vo: 8.4, pw: 260, st: 4800 };
+    if (i % 3 === 1) { log[k] = { e1: [[70 + Math.floor((90 - i) / 15) * 2.5, 8], [70, 7]] }; meta[k] = { dur: 3600, plan: 'p1' }; }
+    if (i % 2 === 0) we[k] = Math.round((90.2 + i * 0.012 + ((i * 13) % 7) * 0.08) * 10) / 10; }
+  return { S: { routines: [], running: null }, LY: {}, W: { entries: we, goal: 92, goalFrom: 91 }, T: { runs, kp, vo, rp: 54 }, E: { geb: '2001-03-15', sex: 'm' },
+    K: { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 2 }] } }, log, meta, live: null } };
+}
+const kurz = (page, ms) => page.waitForTimeout(ms || 250);
+const auf = async (o = {}) => { const x = await oeffnen(Object.assign({ daten: daten(), skript: huelle(o.warte || 5), url: URL }, o)); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(x.page, 300); return x; };
+
+lauf(async () => {
+  const p = pruefer('Bausitzung 2' + (URL ? ' (ALT)' : ''));
+
+  /* 1. Ruckeln beim Öffnen (sein Video 21.12.): Solange der Stress lädt, steht die Karte schon in voller Höhe; die Vitalwerte darunter springen nicht, wenn er da ist.
+        Bis v328 stand eine Zeile „Stress wird geladen …“, die Vitalwerte sprangen beim Laden um rund 94 px nach unten. */
+  {
+    const { browser, page, fehler } = await auf({ warte: 1500 });
+    const y = () => page.evaluate(() => { const v = document.querySelector('#v-heute .vw'); return v ? Math.round(v.getBoundingClientRect().top) : null; });
+    const a = await y(); await kurz(page, 2200); const b = await y();
+    p.ok('1. Vitalwerte springen nicht, wenn der Stress geladen ist', a != null && a === b, 'beim Laden ' + a + ', danach ' + b);
+    p.ok('1. danach steht der Stress in der Karte', await page.evaluate(() => !!document.querySelector('#v-heute .st-card.st-kB svg path.st-l')));
+    if (fehler.length) p.ok('1. ohne Seitenfehler', false, fehler.join(' | '));
+    await browser.close();
+  }
+
+  await p.ende();
+});

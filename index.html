@@ -1875,7 +1875,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 
 /* Belastung und Stress (Auftrag 19.12.) */
 .st-z{display:flex;align-items:baseline;gap:8px} .st-z b{font-family:var(--mono);font-size:var(--t-titel);font-weight:400;line-height:1}
-.st-z span{font-size:var(--t-neben);font-weight:600}
+.st-z span{font-size:var(--t-neben);font-weight:600} .st-card .st-leer{color:var(--mid)}
 .st-svg{width:100%;height:auto;overflow:visible}
 .st-svg text{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--mid)}
 .st-l{fill:none;stroke:url(#st-li);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;filter:url(#g-schein)}
@@ -11270,7 +11270,12 @@ function blKachel(w, tag) {
 /* Karte Stress (Heute und Seite Belastung; seine Wahl B aus Tafel 7): jetzt mit Stufe, die Linie des Tages, darunter höchster, niedrigster, Ø; Tipp öffnet das Blatt Stress */
 function stKarteHTML() {
   const q = stViertel(), s = stTag(q);
-  if (!s) return HUELLE && nNaechte().length ? secHTML('Stress') + '<div class="card st-card"><p class="note">' + (ST.zeit ? 'Heute noch keine Messung.' : 'Stress wird geladen …') + '</p></div>' : '';   // ohne Uhr-Daten (leerer Start) nichts
+  /* Bausitzung 2 (sein Video 21.12.: „beim Öffnen ruckt sich da was zurecht“): Bis v328 stand hier beim Start eine Zeile „Stress wird geladen …“, 0,1 s später die volle Karte,
+     und alles darunter sprang nach unten. Jetzt dieselbe Karte in voller Höhe; höchster, niedrigster und Ø des Tages aus dem gespeicherten sz bleiben stehen (DESIGN.md 8: „der alte Wert bleibt“). */
+  if (!s) { if (!(HUELLE && nNaechte().length)) return '';   // ohne Uhr-Daten (leerer Start) nichts
+    const z = (T.kp[todayKey()] || {}).sz || [], zl = (v, n) => '<span class="st-zl"><b' + (v == null ? ' class="st-leer"' : ' class="st' + stStufe(v) + '"') + '>' + (v == null ? '–' : v) + '</b><small>' + n + '</small></span>';
+    return secHTML('Stress') + '<div class="card st-card st-kB" aria-label="' + (ST.zeit ? 'Stress: heute noch keine Messung' : 'Stress wird geladen') + '"><span class="st-kl"><span class="st-z"><b class="st-leer">–</b><span>&nbsp;</span></span><span class="st-zt">' + (ST.zeit ? 'Heute noch keine Messung' : 'lädt …') + '</span></span>' +
+      '<svg class="st-mini" viewBox="0 0 140 44" aria-hidden="true"></svg><span class="st-zr">' + zl(z[3], 'Höchster') + zl(z[4], 'Niedrigster') + zl(z[0], 'Ø') + '</span></div>'; }
   /* „live“ nur, wenn der gezeigte Wert zur jüngsten Messung gehört (seit v317 ein Punkt je Messung: höchstens 15 min vor ihr); sonst die Zeit der letzten Messung in Ruhe:
      Nach Bewegung oder Training steht der letzte Ruhewert da, nicht der Augenblick (Gegenprüfer 19.12.: „9 · live · 11:40“ für einen Wert von 9:45) */
   const lh = ST.dat.hr[ST.dat.hr.length - 1][0];
