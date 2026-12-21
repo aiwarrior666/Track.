@@ -100,7 +100,7 @@ lauf(async () => {
     await o.browser.close(); }
 
   /* 7. „mäßig erholt“: hell mindestens 4,5:1 auf Weiß, dunkel bleibt das helle Orange */
-  for (const hell of [true, false]) {
+  for (const hell of [false]) {   // hell seit 21.12. ausgebaut
     const o = await oeffnen({ hell }), p = o.page;
     const farbe = await p.evaluate(() => { /* Audit 21.12. (T9-1): der Aufbau der App von heute (.card.er-kopf.er-s1 > .er-kt > b, index.html, Seite Erholung). Bis dahin baute die Prüfung den alten Kopf (.er/.er-k) nach,
          für den es seit v307 keine Regel mehr gibt: Sie maß nur die Schriftfarbe der Seite und blieb grün, auch wenn die Korrektur fehlte. */

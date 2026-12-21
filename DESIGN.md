@@ -1,6 +1,15 @@
 # Track. – Design-System
 
-**Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“).** Regeln zu „hell“ unten gelten nur noch, bis der helle Modus ausgebaut ist; nichts Neues dafür bauen oder prüfen. **Signatur-Verlauf (sein Wort 21.12.):** Blau `#3B82F6` → Indigo `#6366F1` → Violett `#8B5CF6`, nur für Logo, optimale Werte und Fortschritt, sparsam; kleiner Text und Punkte in `#6366F1` (Schrift `#818CF8`). Nicht für Knöpfe.
+**Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“; ausgebaut in v325, Nachtblau auch).** Regeln zu „hell“ unten sind Geschichte.
+
+**Feste Regeln aus dem großen Bau (v325, 21.12., seine Wahl je Tafel, „überall anwenden“):**
+- **Bewertung** (Erholung, Schlaf): 0–29 rot `#FF453A`, 30–59 gelb `#FFD60A`, 60–89 grün `#30D158` (kein Türkis), je einfarbig; ab 90 „optimal“ im Signatur-Verlauf, auch das Wort (`.sig-t`). Stufen über `bewStufe`/`erStufe`/`sbStufe`.
+- **Belastung**: nie Indigo; immer Orange-Verlauf den Bogen entlang nach fester Skala (`blF`: `#FFC490` mild → `#EA5A0C` an der Obergrenze des Ziels → `#D42A14` darüber); Ziel als feine Linie außen am Bogen (`.tr-zl`).
+- **Bögen**: Verlauf läuft entlang des Bogens (Teilstücke, `bgVerlauf`), jeder Bogen endet in einem weißen Punkt r 1,9 ohne Rand (`.tr-pkt`).
+- **Große Graphen** (2B, 5B): randlos, Werte klein über leisen Linien links (`gAchseY`, Schrift mit Rand `--cut`), Datum unten mit kurzen Strichen (`gAchseX`, `gDaten`); der Endpunkt sitzt wie bisher am Rand (`G_RAND`, `gEnd`).
+- **Schein** (3A): nur an Linien von Graphen, 2 % der Diagrammhöhe, Deckkraft 70 %: groß `#g-schein` (2,8), klein `#g-schein-k` (0,5). Logo ohne Schein. Fläche unter Linien 18 % → 0.
+- **Blätter mit Fuß** (1A): Knöpfe ganz unten, Abstand Home-Leiste + 8.
+- **Schalter** (4D): Bahn ohne Innenabstand, so hoch wie das Glas des Gewählten, nur ein Rand. **Signatur-Verlauf (sein Wort 21.12.):** Blau `#3B82F6` → Indigo `#6366F1` → Violett `#8B5CF6`, nur für Logo, optimale Werte und Fortschritt, sparsam; kleiner Text und Punkte in `#6366F1` (Schrift `#818CF8`). Nicht für Knöpfe.
 
 Sein Wort vom 17.12.2026: „Ich will feste Design-Regeln … für jede Art von Elementen … damit man ein durchgängiges System hat. Wie Profi-Entwicklerteam mit Designern.“ Und: „Maximal durchdachtes Regelwerk. Simpel, aber alles abgedeckt. Systeme aufbauen von Grund auf. Soll Sinn machen und geil aussehen, funktionieren.“ Das löst „kein festes Regelwerk“ vom 1.12. ab.
 

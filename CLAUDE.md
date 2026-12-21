@@ -1,4 +1,4 @@
-# Track. – Projektwissen (App-Stand v324)
+# Track. – Projektwissen (App-Stand v325)
 
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand und Log dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
 
@@ -38,11 +38,11 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - Blätter nur über `openDlg()` öffnen und `closeDlg()` schließen; das oberste offene Blatt ist `dialog[open]:not(.zu)`. Fokus ins erste Feld sofort mit `fokus(feld)`, nie nach `setTimeout` (sonst öffnet das iPhone keine Tastatur). Eingabefelder 16 px Schrift. Zahlen in langen Blättern über `openZ()`.
 - Seiten anpassen (v257): Jedes Kind einer Seite wird nach dem Zeichnen von selbst ein verschiebbarer Block (`layAn`, Schlüssel aus der Form, gespeichert in `E.lay`); was immer sichtbar bleiben muss, in `LAY_FEST`. Einzelheiten: `BEREICHE.md`, Gesundheit v257 und „Datenmodell“.
 - Klappzeilen nur über `foldHTML()` mit neuem, eindeutigem Schlüssel; „Hinzufügen“ über `secAct` oder `actRow`. Neue Wahl in den Einstellungen: auf die passende Unterseite, Zustand in `E` (`normE`).
-- Farben nur über CSS-Variablen (bis zum Ausbau des hellen Modus: hell `:root`, dunkel im Block `prefers-color-scheme:dark`; `::backdrop` mit festen Werten). Neue Flächen nehmen `var(--rand)` oder `var(--rand-s)` und `--surface`/`--fill`, keine eigenen Schatten. Größen nur über die Grundwerte in `:root` (seit 17.12., `DESIGN.md`): Schrift `var(--t-…)`, Rundung `var(--r-…)`, `gap` nur 4·8·12·16·24, gedrückt/gesperrt über `--gedrueckt`, `--gesperrt`, `--nach…`; `tests/design.js` wird sonst rot. Eine Klasse mit eigenem `display` braucht `.klasse[hidden]{display:none}`.
+- Farben nur über CSS-Variablen (nur noch dunkel, ohne `prefers-color-scheme`; `::backdrop` mit festen Werten). Feste Regeln für Bewertung, Belastung, Bögen, Graphen, Schein, Fuß und Schalter: `DESIGN.md` oben. Neue Flächen nehmen `var(--rand)` oder `var(--rand-s)` und `--surface`/`--fill`, keine eigenen Schatten. Größen nur über die Grundwerte in `:root` (seit 17.12., `DESIGN.md`): Schrift `var(--t-…)`, Rundung `var(--r-…)`, `gap` nur 4·8·12·16·24, gedrückt/gesperrt über `--gedrueckt`, `--gesperrt`, `--nach…`; `tests/design.js` wird sonst rot. Eine Klasse mit eigenem `display` braucht `.klasse[hidden]{display:none}`.
 - Zahlen deutsch über `kg()`, `kgn()`, `signed()`.
 - Zahlen aus Feldern nur über `dec()` (prüft die ganze Eingabe) und im Gym `satzKg()`; ein Fehler wird gemeldet, nichts still gestrichen. Kurven: Die Linie endet im Punkt (`gEnd()`), `G_RAND` vor dem Rand; nur die Fläche (`gFlaeche()`) reicht bis zur Kante.
 - Wortwahl in der Oberfläche: „Gym“, „Gesundheit“, „Einheit“ (ein Plan im Code, `K.plans[id]`, heißt „Einheit“ des Plans). Ihm gegenüber: „App“ für den Inhalt, „neue Installation“ für eine neue IPA.
-- Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“): Neues nur für dunkel bauen und prüfen; der helle Modus wird ausgebaut (`PROGRESS.md`, Nächste Schritte). 320 px Breite muss funktionieren; Bewegung fragt `ruhig()`.
+- Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“): seit v325 ausgebaut, Nachtblau auch; Tests mit `hell: true` laufen dunkel. 320 px Breite muss funktionieren; Bewegung fragt `ruhig()`.
 
 ## iPhone-App: harte Grenzen
 - Nie ändern, sonst sind seine Daten oder Kurzbefehle weg: die Adresse `trackapp://lokal/index.html`, die Kennungen `de.trackapp.track` und `de.trackapp.track.Widget`, die App-Gruppe mit `stand.json` und `eingang.json`, Namen und Felder der Aktionen und Nachrichten (Liste in `IPHONE.md`, „Kern“). Felder nur ergänzen, nie umdeuten.

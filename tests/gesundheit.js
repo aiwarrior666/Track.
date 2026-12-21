@@ -128,9 +128,9 @@ lauf(async () => {
       const s = document.querySelector('#ng-body .nk'), l = s.querySelector('.g-trend'), a = s.querySelector('.g-area');
       const raster = [...s.querySelectorAll('.g-grid, .nk-bd')];
       return [l.getPointAtLength(0).x, l.getPointAtLength(l.getTotalLength()).x, a.getBBox().x + a.getBBox().width,
-        /H360 V144 H30(\.0)? Z$/.test(a.getAttribute('d')), getComputedStyle(a).maskImage === 'none',
+        /H360 V144 H0(\.0)? Z$/.test(a.getAttribute('d')), getComputedStyle(a).maskImage === 'none',
         raster.length > 0 && raster.every(g => +g.getAttribute('x2') === 357)];
-    }), [30, 357, 360, true, true, true]);
+    }), [0, 357, 360, true, true, true]);   // seit dem großen Bau 21.12. (2B) ohne Spalte für die Werte: die Kurve beginnt links bei 0 statt 30
     gleich('Verlauf mit Sinn (v246): senkrecht, im Bereich die Farbe des Werts, darüber die zweite, darunter die dritte (v256); Ausreißer nach oben in der zweiten Farbe', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), g = s.querySelector('linearGradient[id$="l"]'), st = [...g.querySelectorAll('stop')].map(x => x.getAttribute('style').replace('stop-color:', '')); return [g.getAttribute('x1') === g.getAttribute('x2'), st.length, /2\)$/.test(st[0]) && /3\)$/.test(st[3]), st[1] === st[2] && !/2\)$/.test(st[1]), /2\)$/.test(s.querySelector('.nk-a').style.fill)]; }), [true, 4, true, true, true]);
     { const r = await page.evaluate(() => { const c = document.querySelector('#ng-body .nk .nk-a').getBoundingClientRect(); return [c.left + c.width / 2, c.top]; });
       await page.mouse.click(r[0] + 6, r[1] + 40); await page.waitForTimeout(60);
@@ -527,7 +527,7 @@ lauf(async () => {
       const a = [...s.querySelectorAll('.nk-a')], d = s.querySelector('.g-trend').getAttribute('d');
       return { titel: [...document.querySelectorAll('#ng-body h2')].map(h => h.textContent).pop(), achse: t, tief: a.map(x => x.style.fill).pop(), start: +d.trim().split(/[ ,]+/)[0].replace('M', '') }; });
     gleich('Verlauf heißt „Letzte 30 Tage“, Achse vom 10.11. bis heute', [r.titel, r.achse.length, /10/.test(r.achse[0])], ['Letzte 30 Tage', 2, true]);
-    p.ok('Linie beginnt bei der ersten Nacht im Fenster, nicht am Rand', r.start >= 30, String(r.start));
+    p.ok('Linie beginnt bei der ersten Nacht im Fenster (seit dem großen Bau 21.12. ohne Spalte für die Werte: links bei 0)', Math.abs(r.start) < 0.5, String(r.start));
     p.ok('Ausreißer nach unten (HRV tief) in der dritten Farbe, wie die Linie dort', /--pf-uni3/.test(r.tief), r.tief);
     gleich('keine Fehler', fehler, []);
     await browser.close();
