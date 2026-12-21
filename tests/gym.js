@@ -497,7 +497,7 @@ lauf(async () => {
     const L = { [tag(4)]: { k: [[2.5, 11], [2.5, 9], [2.5, 8], [0, 3]], b: [[40, 10]] } };
     const sein = await lauf([{ id: 'k', sets: 4 }, { id: 'b', sets: 3 }], L), kurz = await lauf([{ id: 'k', sets: 3 }], {}), lang = await lauf([{ id: 'k', sets: 8 }, { id: 'b', sets: 3 }], L);
     P.ok('Training mit vier Sätzen und „Letztes Mal“ (Ränder wie am iPhone): passt, rollt nicht; „Verwerfen“ unten am Bildschirm wie bisher', sein.ueber === 0 && sein.ruhe === 844, JSON.stringify(sein));
-    P.ok('Gegenfall kurz: „Verwerfen“ steht unverändert bei 778 px wie bis v316 (über Rand und Home-Leiste), nichts rollt', kurz.ueber === 0 && kurz.ruhe === 778, JSON.stringify(kurz));
+    P.ok('Gegenfall kurz: „Verwerfen“ steht ganz unten bei 802 px (seit dem großen Bau 21.12., seine Wahl 1A: Home-Leiste + 8 statt + 32, bis dahin 778), nichts rollt', kurz.ueber === 0 && kurz.ruhe === 802, JSON.stringify(kurz));
     P.ok('Gegenfall lang (acht Sätze): das Blatt rollt weiter', lang.ueber > 100, JSON.stringify(lang));
     P.ok('Blätter federn nicht über den Anfang hinaus (Training und Ebene)', sein.feder === 'none' && sein.an === 'none', JSON.stringify(sein)); }
   /* Übungen nach Muskelgruppe (v99, sein Wunsch: „nur die Übungen aktuell aus meinem Plan und unterteilt in Rücken, Brust, Arme, Beine“).

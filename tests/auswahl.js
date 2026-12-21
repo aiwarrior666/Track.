@@ -51,7 +51,7 @@ lauf(async () => {
   }
 
   // 2 · Einstellungen → Statistik (Chips auf einer Karte), dunkel und hell, auch 320 breit
-  for (const [hell, breite] of [[false, 390], [true, 390], [false, 320]]) {
+  for (const [hell, breite] of [[false, 390], [false, 320]]) {   // hell seit 21.12. ausgebaut
     const o = await oeffnen({ daten: daten(), schaerfe: 3, hell, breite }), p = o.page, hp = await o.ctx.newPage(), B = (hell ? ', hell' : ', dunkel') + ', ' + breite;
     await p.bringToFront(); await einstSeite(p, 'gstat'); await p.waitForTimeout(400);
     const C = '#es-body .chip[aria-pressed="true"]';
@@ -108,7 +108,7 @@ lauf(async () => {
   }
 
   // 5 · Sein Bild vom 17.12. abends: Einstellungen → Gesundheit (Mann | Frau, 7 | 14 Tage) und „Plan erstellen“. Gewähltes ist klar zu sehen, nicht Gewähltes überall gleich leise.
-  for (const hell of [false, true]) {
+  for (const hell of [false]) {   // hell seit 21.12. ausgebaut
     const o = await oeffnen({ daten: daten(), schaerfe: 1, hell }), p = o.page, hp = await o.ctx.newPage(), B = hell ? ', hell' : ', dunkel';
     await p.bringToFront(); await einstSeite(p, 'gewicht'); await p.waitForTimeout(400);
     const J = '#es-body .chip[data-h="sex"][aria-pressed="true"]', N = '#es-body .chip[data-h="sex"][aria-pressed="false"]';

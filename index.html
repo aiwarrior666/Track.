@@ -435,7 +435,7 @@ body.solo .toast{bottom:calc(16px + var(--ru))}
 .seg2 button[aria-pressed="true"]{color:var(--ink)}
 .seg2 button[aria-pressed="true"]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sel)}
 /* Monat/Jahr klein rechts neben den Umschaltern eines Bereichs (v80): so steht es in derselben Reihe und kostet keine eigene. Die Tippfläche reicht über das sichtbare Feld hinaus. */
-.seg2.mini{flex:none;margin-left:auto;grid-template-columns:auto auto;padding:3px;border-radius:999px}
+.seg2.mini{flex:none;margin-left:auto;grid-template-columns:auto auto;padding:0;border-radius:999px}
 .seg2.mini button{position:relative;padding:4px 12px;font-size:var(--t-klein);border-radius:999px}
 .seg2.mini button::after{content:"";position:absolute}
 .seg2.mini.three{grid-template-columns:repeat(3,auto)}
@@ -1073,7 +1073,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
    der zuerst schrumpft (::after, bis 0); erst danach rollt das Blatt. In Ruhe steht alles wie bisher. #l-ov hält nur die feste Ebene der Reserve und nimmt keinen Platz. */
 #lform{gap:16px;height:100%;padding:calc(8px + var(--ro)) 16px 0}
 #lform>*{flex-shrink:0}
-#lform::after{content:"";flex:0 1 calc(32px + var(--ru));margin-top:-16px}
+#lform::after{content:"";flex:0 1 calc(8px + var(--ru));margin-top:-16px}   /* großer Bau 21.12. (seine Wahl 1A): Fuß ganz unten, Abstand Home-Leiste + 8 (bis dahin + 32: „unten total viel Grau übrig“) */
 #l-ov{display:contents}
 .l-grab{flex:none;align-self:center;width:36px;height:5px;border-radius:3px;background:var(--fill)}
 #lsheet .sh-head h2{font-size:var(--t-wert)}
@@ -1345,7 +1345,7 @@ button.lastx:active{background:var(--fill)}
 
 /* Weicher: rundere Formen, sanfte Übergänge */
 .stepper button{border-radius:50%}
-.seg2{border-radius:999px;padding:3px}
+.seg2{border-radius:999px;padding:0}   /* großer Bau 21.12. (seine Wahl 4D): Bahn so hoch wie das Glas des Gewählten, nur ein Rand statt zwei */
 .seg2 button{border-radius:999px}
 input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="month"],input[type="time"]{border-radius:22px}
 .lx-tab{border-radius:999px}

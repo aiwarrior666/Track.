@@ -10,7 +10,7 @@ lauf(async () => {
   if (!ordner) { console.log('Aufruf: node tests/bilder.js <ordner> [schaerfe]'); process.exit(1); }
   fs.mkdirSync(ordner, { recursive: true });
   const alle = [];
-  for (const hell of [false, true]) for (const breite of [390, 320]) for (const voll of [true, false]) {
+  for (const hell of [false]) for (const breite of [390, 320]) for (const voll of [true, false]) {
     if (!voll && (hell || breite === 320)) continue;   // leerer Zustand nur einmal: dunkel, 390
     const { browser, page, fehler } = await oeffnen({ hell, breite, schaerfe: +(schaerfe || 1), daten: voll ? beispiel() : null });
     const vor = (hell ? 'hell' : 'dunkel') + '-' + breite + '-' + (voll ? 'daten' : 'leer') + '-';
