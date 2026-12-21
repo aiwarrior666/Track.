@@ -149,6 +149,9 @@ Regel seit 18.12.2026 (sein Wort): Apps baut nur sein Mac, nie ein Rechner von G
   5. Punkt am Ende aller Bögen: weiß, r 1,9, ohne Rand.
   6. Logo Stride.: weißes S, Punkt im Signatur-Verlauf, ohne Schein, radialer Grund (App-Symbol nur mit neuer Installation am Mac).
   7. Schein in der App: unverändert (gemeinsam später).
+  8. Name auf seinem iPhone „Stride.“ mit dem nächsten Bau (sein Wort 21.12.: „nächster Bau“): nur der angezeigte Name, Kennungen bleiben (`IPHONE.md`, „Kern“); braucht neue Installation am Mac.
+  9. Heller Modus raus, Nachtblau auch (sein Wort 21.12.); „Design machen wir später noch etwas anders“.
+  Reihenfolge danach (sein Wort 21.12.): Erster Tag für neue Nutzer als Letztes; Englisch auf der deutschen Grundlage, wenn alles fertig ist; Stress muss ohnehin noch einmal bearbeitet werden („da stimmt was nicht“, Fehler noch nicht benannt); Watch-App gemeinsam überlegen.
   Prüfen beim Bau: `tests/design.js`, alle Reihen, Bilder vorher/nachher im selben Zustand.
 - **Logo (sein Wort 21.12., Wahl A aus Tafel `tafel-weiss.png`):** S weiß, Punkt im Signatur-Verlauf, ohne Schein, radialer Grund bleibt; Bauplan in `PLAN-RELEASE.md`. Passt zum Schriftzug „Stride.“ (weißes Wort, farbiger Punkt).
 - **Punkt am Ende der Bögen edler (sein Wunsch 21.12.):** Tafel `tafel-punkt.png` (`abc/punkt.js`): Heute farbiger Punkt r 3,2 mit dunklem Rand; A Ring (hohl, dunkle Mitte, Rand 1,6 in der Farbe, r 3,4); B Lichtkern (farbiger Punkt r 3,4, weißer Kern r 1,3); C weißer Punkt r 1,9 im Ende des Bogens, ohne Rand (wie im Logo). **Seine Wahl C (21.12.: „ja c“):** weißer Punkt `#FFFFFF`, Radius 1,9 (Bogen-Strich 6, viewBox 100), ohne Rand, sitzt mittig im Ende des Bogens; gilt für alle Bögen (Belastung, Erholung, Schlaf, Stress). Beim Bau `.tr-pkt` und die Punkte der übrigen Bögen anpassen.
