@@ -541,8 +541,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-graph svg{display:block;width:100%;height:112px;overflow:visible}
 .w-graph{height:auto}.w-graph svg{height:auto}
 .w-graph text{font-size:var(--t-etikett);fill:var(--muted)}
-.a-range{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-.a-range .chip{min-height:32px;padding:0 12px;font-size:var(--t-klein)}
+.a-range{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px} .a-range .note{font-size:var(--t-neben)} .a-range .seg2.f-zr{grid-template-columns:repeat(5,auto)} .a-range .seg2.f-zr button{padding:4px 7px;min-width:44px}
 .a-liste{margin-top:12px;padding:0 16px}
 .a-liste button.kv{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .a-liste button.kv:active{opacity:var(--gedrueckt)}
@@ -1588,7 +1587,6 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 .cats{gap:16px}
 .chips{gap:8px 8px}
 .chip{min-width:44px;min-height:36px}
-.a-range .chip::after{inset:-6px -3px}
 .chip::after{inset:-4px -3px}
 .seg .chip{min-height:34px}
 .seg .chip::after{inset:-5px -3px}
@@ -1858,8 +1856,13 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .tr-fg.tr-st{stroke-linecap:butt}
 .tr-zl{fill:none;stroke:rgba(255,255,255,.45);stroke-width:1.6;stroke-linecap:round}   /* Ziel der Belastung als feine Linie außen am Bogen (seine Wahl C) */
 
-.subtabs.fuenf{gap:8px}   /* fünf Reiter in Gesundheit (Belastung, 19.12.): sonst zu breit */
-@media (max-width:360px){.subtabs.fuenf{gap:4px} .subtabs.fuenf button{font-size:var(--t-wert)}}
+/* Reiter mit Symbol und Wort (Bausitzung 2, 4B): gleich breite Felder über die ganze Breite, Zeichen 20, Wort 11; gewählt hell und fett, darunter der Strich in der Farbe der Familie */
+.subtabs.sym{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;width:100%}
+.subtabs.sym button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 9px;font-family:var(--body);font-size:var(--t-etikett);font-weight:600;letter-spacing:0;min-height:44px}
+.subtabs.sym .rt-sy{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.subtabs.sym button::before{left:50%;margin-left:-9px}
+.subtabs.sym .rt-w{white-space:nowrap}
+.card-head:has(> .seg2) .subtabs.sym{width:auto;grid-auto-columns:minmax(56px,auto);gap:8px}   /* Training: Monat | Jahr bleibt rechts neben den Reitern */
 
 .hk-bl{position:relative;display:block;width:100%;height:6px;margin-top:auto;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
 /* Ziel als Bereich (seine Wahl 3B, 21.12.): Leiste 0–100 unter der großen Zahl der Belastung, der Bereich als helleres Stück mit seinen zwei Zahlen, heute endet im Punkt */
@@ -3863,14 +3866,22 @@ function gSkala(lo, hi, n = 3) {
   const roh = (hi - lo) / n, e = Math.pow(10, Math.floor(Math.log10(roh))), step = [1, 2, 2.5, 5, 10].map(k => k * e).find(q => q >= roh) || 10 * e;
   return { lo: Math.floor(lo / step + 1e-9) * step, hi: Math.ceil(hi / step - 1e-9) * step, step };
 }
-function gAchseY(sk, Y, VW, w, x = 16) {
+/* Bausitzung 2 (sein Wort 21.12. zur Laufeffizienz: „links unten Datum und Zahlen zu nah, zu chaotisch“, seine Wahl 3C): die Werte stehen links in einer eigenen Spalte,
+   mittig auf ihrer Linie; die Kurve, ihre Fläche und das Datum beginnen erst rechts davon. gSpalte gibt die Breite der Spalte (Rand 16, Text in Zahlenschrift 11 ≈ 6,7 je Zeichen, 8 Luft). */
+function gSpalte(sk, w) { let n = 0; for (let v = sk.lo, i = 0; v <= sk.hi + sk.step * 1e-6 && i < 8; v += sk.step, i++) n = Math.max(n, String(w(Math.abs(v) < sk.step * 1e-6 ? 0 : v)).length); return Math.round(clamp(16 + n * 6.7 + 8, 44, 96)); }
+function gAchseY(sk, Y, VW, w, G = 0) {
   let g = ''; const f = v => v.toFixed(1);
   for (let v = sk.lo, i = 0; v <= sk.hi + sk.step * 1e-6 && i < 8; v += sk.step, i++) {
-    const y = Y(v); g += '<line class="g-grid" x1="0" x2="' + VW + '" y1="' + f(y) + '" y2="' + f(y) + '"/><text class="g-ax" x="' + x + '" y="' + f(y - 5) + '">' + w(Math.abs(v) < sk.step * 1e-6 ? 0 : v) + '</text>';
+    const y = Y(v); g += '<line class="g-grid" x1="' + G + '" x2="' + VW + '" y1="' + f(y) + '" y2="' + f(y) + '"/><text class="g-ax" x="16" y="' + f(y + 3.6) + '">' + w(Math.abs(v) < sk.step * 1e-6 ? 0 : v) + '</text>';
   }
   return g;
 }
 function gAchseX(l, base, VW, x0 = 16) {
+  /* Bausitzung 2 (3C): Mit der Spalte links ist die Achse schmaler; ein Datum, das seinen Nachbarn berühren würde, fällt weg (Anfang und Ende bleiben immer). Breite: 6,7 je Zeichen, 12 Luft */
+  const bx = (q, i, n) => { const w = String(q[1]).length * 6.7, x = clamp(q[0], x0, VW - x0); return i === 0 ? [x, x + w] : i === n - 1 ? [x - w, x] : [x - w / 2, x + w / 2]; };
+  if (l.length > 2) { const n = l.length, ende = bx(l[n - 1], n - 1, n), bleibt = [l[0]]; let r = bx(l[0], 0, n)[1];
+    for (let i = 1; i < n - 1; i++) { const b = bx(l[i], i, n); if (b[0] > r + 12 && b[1] < ende[0] - 12) { bleibt.push(l[i]); r = b[1]; } }
+    bleibt.push(l[n - 1]); l = bleibt; }
   return l.map((q, i) => { const x = clamp(q[0], x0, VW - x0), a = i === 0 ? 'start' : i === l.length - 1 ? 'end' : 'middle';
     return '<line class="g-tick" x1="' + q[0].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y1="' + base + '" y2="' + (base + 4) + '"/><text class="g-ax" text-anchor="' + a + '" x="' + x.toFixed(1) + '" y="' + (base + 17) + '">' + q[1] + '</text>'; }).join('');
 }
@@ -3919,7 +3930,7 @@ function kurve(p) {
 }
 /* ohne (v269): Form aus Entwurf A, randlos ohne Achsen und Daten; die Werte zeigt das Ablesen */
 function chartSVG(pts, t0, ohne) {
-  const VW = 360, VH = ohne ? 168 : 200, L = ohne ? 0 : 34, R = G_RAND, T = ohne ? 18 : 12, B = 26;   // ohne: randlos mit Achsen innen (großer Bau 21.12., 2B und 5B)
+  const VW = 360, VH = ohne ? 168 : 200, R = G_RAND, T = ohne ? 18 : 12, B = 26;   // ohne: randlos mit Achsen innen (großer Bau 21.12., 2B und 5B); seit Bausitzung 2 (3C) Werte in eigener Spalte links (L)
   const tMax = pts[pts.length - 1].t;   // Die Achse endet beim letzten Wiegen.
   let tMin = pts[0].t;
   if (tMax - tMin < 6) tMin = tMax - 6;
@@ -3931,12 +3942,13 @@ function chartSVG(pts, t0, ohne) {
   const step = [0.2, 0.5, 1, 2, 5, 10, 20, 50].find(s => s >= (hi - lo) / 3) || 100;
   const sk = ohne ? gSkala(lo, hi) : null;
   if (ohne) { lo = sk.lo; hi = sk.hi; } else { lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step; }
+  const wAx = v => kg(v, sk && sk.step < 1 ? 1 : 0) + ' kg', L = ohne ? gSpalte(sk, wAx) : 34;
   const X = t => L + (t - tMin) / (tMax - tMin) * (VW - L - R), Y = v => T + (hi - v) / (hi - lo) * (VH - T - B);
   const f = n => n.toFixed(1), base = VH - B;
   const tip = e => (e.t === t0 ? 'Heute' : DF_SHORT.format(dayDate(e.t))) + ' · ' + kg(e.w, 1) + ' kg · Schnitt ' + kg(e.m, 1);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Gewichtsverlauf mit ' + schnittT() + '"' + scrubAttr(pts.map(e => [X(e.t), Y(e.m), tip(e)])) + '>';
   const steps = Math.round((hi - lo) / step);
-  if (ohne) s += gAchseY(sk, Y, VW, v => kg(v, sk.step < 1 ? 1 : 0) + ' kg');
+  if (ohne) s += gAchseY(sk, Y, VW, wAx, L);
   for (let i = 0; i <= (ohne ? -1 : steps); i++) {
     const v = lo + i * step;
     s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
@@ -3949,7 +3961,7 @@ function chartSVG(pts, t0, ohne) {
   s += fm.defs + gFlaeche(line, f(X(pts[0].t)), base, fm.flaeche);
   s += pts.map(e => '<circle class="g-raw" cx="' + f(X(e.t)) + '" cy="' + f(Y(e.w)) + '" r="1.8"/>').join('');
   s += '<path class="g-trend" d="' + line + '"' + fm.linie + '/>' + gEnd(line, fm.ende);
-  if (ohne) return s + gAchseX(gDaten(keyOf(dayDate(tMin)), keyOf(dayDate(tMax)), d => X(dayNum(d))), base, VW) + '</svg>';
+  if (ohne) return s + gAchseX(gDaten(keyOf(dayDate(tMin)), keyOf(dayDate(tMax)), d => X(dayNum(d))), base, VW, L) + '</svg>';
   const lab = t => t === t0 ? 'heute' : DF_SHORT.format(dayDate(t));
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + lab(tMin) + '</text>';
   if (tMax - tMin >= 14) { const tm = Math.round((tMin + tMax) / 2); s += '<text text-anchor="middle" x="' + f(X(tm)) + '" y="' + (VH - 6) + '">' + lab(tm) + '</text>'; }
@@ -4051,7 +4063,9 @@ function gewichtRender() {
 
   const from = wRange === 'all' ? -Infinity : t0 - (Number(wRange) - 1);
   const pts = all.filter(e => e.t >= from);
-  h += '<div class="a-range" role="group" aria-label="Zeitraum">' + [['28', '4 Wochen'], ['90', '3 Monate'], ['all', 'Alles']].map(r => '<button type="button" class="chip" data-w="range" data-r="' + r[0] + '" aria-pressed="' + (wRange === r[0]) + '">' + r[1] + '</button>').join('') + '</div>';
+  /* Bausitzung 2 (sein Wort 21.12.: „ein einheitliches System für alles, was man einstellen kann“, seine Wahl 2A): derselbe Schalter wie im Fortschritt und in den Blättern,
+     dieselben Stufen, links der gezeigte Zeitraum; bis v328 Chips „4 Wochen | 3 Monate | Alles“ */
+  h += '<div class="a-range" role="group" aria-label="Zeitraum"><p class="note ng-sub">' + (pts.length ? dKurzJ(keyOf(dayDate(pts[0].t))) + ' – heute' : '') + '</p><span class="seg2 mini f-zr">' + [['28', '4 W'], ['90', '3 M'], ['182', '6 M'], ['365', '1 J'], ['all', 'Alles']].map(r => '<button type="button" data-w="range" data-r="' + r[0] + '" aria-pressed="' + (wRange === r[0]) + '">' + r[1] + '</button>').join('') + '</span></div>';
   h += pts.length >= 2 ? '<div class="a-graph w-graph">' + chartSVG(pts, t0, true) + '</div>' : '<p class="note">' + (all.length < 2 ? 'Ab dem zweiten Eintrag siehst du hier deinen Verlauf.' : 'In diesem Zeitraum gibt es zu wenige Einträge.') + '</p>';
   const knopf = (dot, label, val, attr, cls) => '<button type="button" class="kv" ' + attr + '><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></button>';
   h += '<div class="card a-liste">' +
@@ -4895,7 +4909,7 @@ function renderTraining() {
   paintArt();
   /* Reiter: Gym, Cardio (je wenn an) und seit v271 Fortschritt */
   const reiter = [['kraft', 'Gym'], ['cardio', 'Cardio']].filter(q => istAn(q[0])).concat(GYM ? [] : [['fort', 'Fortschritt']]);
-  const subs = reiter.length < 2 ? '' : '<div class="subtabs" role="group" aria-label="Trainingsart">' + reiter.map(s => '<button type="button" data-t="sub" data-v="' + s[0] + '" aria-pressed="' + (tSub === s[0]) + '">' + s[1] + '</button>').join('') + '</div>';
+  const subs = reiter.length < 2 ? '' : '<div class="subtabs sym" role="group" aria-label="Trainingsart">' + reiter.map(s => '<button type="button" data-t="sub" data-v="' + s[0] + '" aria-pressed="' + (tSub === s[0]) + '" aria-label="' + s[1] + '">' + rtHTML(s[0], s[1]) + '</button>').join('') + '</div>';
   anMalen();
   if (tSub === 'fort') { el.innerHTML = '<div class="card-head">' + subs + '</div>' + fortHTML(); return; }
   if (tSub === 'kraft') { el.innerHTML = '<div class="card-head">' + subs + (kLeer() ? '' : segT()) + '</div>' + kraftHTML(curYM); return; }
@@ -5098,12 +5112,12 @@ function fEbeneHTML() {
   const f = fFenster(q), p = f.length >= 2 ? f : q.pts, a = p[0], z = p[p.length - 1], best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), anf = q.pts[0];
   /* großer Bau 21.12. (2B, 5B): Werte links über leisen Linien, Datum unten; randlos, der Punkt am Ende wie bisher am Rand */
   const VW = 360, VH = 168, T0 = 18, B = 26, vs = p.map(x => x.v), sk = gSkala(Math.min(...vs), Math.max(...vs));
-  const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B);
+  const G = gSpalte(sk, v => q.w(v)), von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => G + (parseKey(d).getTime() - von) / (bis - von) * (VW - G - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B);
   const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts), base = VH - B;
   /* Bausitzung 2: Familie des Werts (Training über die Farbe des Bereichs, Ruhepuls Herz mit Regel 7, Alterungstempo Signatur) */
   const fm = q.fam ? gFam(q.fam, q.fam === 'herz' ? gMitte(pts.map(x => x[1])) : null, VH) : null;
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
-    (fm ? fm.defs : '') + gAchseY(sk, Y, VW, v => q.w(v)) + gFlaeche(line, 0, base, fm && fm.flaeche) + '<path class="g-trend" d="' + line + '"' + (fm ? fm.linie : '') + '/>' + gEnd(line, fm && fm.ende) + gAchseX(gDaten(a.d, z.d, X), base, VW) + '</svg>';
+    (fm ? fm.defs : '') + gAchseY(sk, Y, VW, v => q.w(v), G) + gFlaeche(line, G, base, fm && fm.flaeche) + '<path class="g-trend" d="' + line + '"' + (fm ? fm.linie : '') + '/>' + gEnd(line, fm && fm.ende) + gAchseX(gDaten(a.d, z.d, X), base, VW, G) + '</svg>';
   /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert als kleine Kachel (Variante A, seine Wahl offen gelassen, mein Vorschlag) */
   const zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + dKurzJ(a.d) + ' – ' + dKurzJ(z.d) + '</p>' + fZrHTML() + '</div>',
     hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
@@ -5808,10 +5822,10 @@ function kKraftSVG(r) {
   /* großer Bau 21.12. (2B, 5B): Werte links über leisen Linien (0 % immer dabei), Datum unten; randlos */
   const VW = 360, VH = 160, T0 = 18, B = 26, vs = r.map(q => q.v), sk = gSkala(Math.min(0, ...vs), Math.max(0, ...vs));
   const von = parseKey(r[0].d).getTime(), bis = Math.max(von + 1, parseKey(r[r.length - 1].d).getTime());
-  const X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B), base = VH - B;
+  const G = gSpalte(sk, kPz), X = d => G + (parseKey(d).getTime() - von) / (bis - von) * (VW - G - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B), base = VH - B;   // 3C: Werte in eigener Spalte
   const pts = r.map(q => [X(q.d), Y(q.v)]), line = kurve(pts);
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Kraft seit Beginn"' + scrubAttr(r.map((q, i) => [pts[i][0], pts[i][1], kKraftLab(q)])) + '>' +
-    gAchseY(sk, Y, VW, v => kPz(v)) + gFlaeche(line, 0, base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + gAchseX(gDaten(r[0].d, r[r.length - 1].d, X), base, VW) + '</svg>';
+    gAchseY(sk, Y, VW, v => kPz(v), G) + gFlaeche(line, G, base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + gAchseX(gDaten(r[0].d, r[r.length - 1].d, X), base, VW, G) + '</svg>';
 }
 const kPz = f => Math.abs(f) < 0.0005 ? '0,0 %' : (f > 0 ? '+' : '−') + kg(Math.abs(f * 100), 1) + ' %';   // Veränderung, ohne „−0,0 %“
 const kKraftLab = q => { const t = parseKey(q.d); return t.getDate() + '. ' + MONTHS[t.getMonth()].slice(0, 3) + (q.d.slice(0, 4) !== todayKey().slice(0, 4) ? ' ' + q.d.slice(0, 4) : '') + ' · ' + kPz(q.v); };
@@ -8706,6 +8720,13 @@ function bgFuell(k, p, zb) {
 }
 const bgPunkt = (pe, r = 1.9) => '<circle class="tr-pkt" cx="' + pe[0].toFixed(2) + '" cy="' + pe[1].toFixed(2) + '" r="' + r + '"/>';
 const bgZiel = zb => zb ? bgStueck(zb.lo, zb.hi, 47.5, 'class="tr-zl"') : '';
+/* Reiter der Seite mit Symbol und kleinem Wort (Bausitzung 2, sein Wort 21.12.: „Alter, Belastung, Erholung … viel zu verpackt, vielleicht mit Symbolen“, seine Wahl 4B),
+   gleich in Gesundheit und Training (ein System). Zeichen 24 × 24, Strich wie die übrigen Zeichen, Farbe wie die Schrift. */
+const RT_SY = { alter: '<path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"/>', erholung: '<rect x="3" y="7" width="16" height="10" rx="3"/><path d="M22 10.5v3M11.5 9l-2 3h3l-2 3"/>',
+  belastung: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-6 1-9z"/>', nacht: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  gewicht: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 10a3 3 0 0 1 6 0M12 10l1.4-1.6"/>', kraft: '<path d="M7 12h10M5 8v8M2.5 10v4M19 8v8M21.5 10v4"/>',
+  cardio: '<circle cx="14" cy="4.5" r="1.6"/><path d="M13 8l-2 5 3 2.5V21M11 13l-2.5 7M13.4 8.6l3 2.4 2.6.3M12.8 8.8L9.5 10.5l-1 3"/>', fort: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>' };
+const rtHTML = (k, n) => '<svg class="rt-sy" viewBox="0 0 24 24" aria-hidden="true">' + (RT_SY[k] || '') + '</svg><span class="rt-w">' + n + '</span>';
 /* Ein Bogen über drei Viertel als SVG (Bausitzung 2, seine Wahl 1A: dieselbe Form überall, auf Heute, im Kopf der Seiten Erholung und Belastung): k 'belastung' (mit Ziel zb) oder eine Bewertung */
 function bgSVG(k, p, zb) {
   const r = 40, U = 2 * Math.PI * r, bog = U * 0.75, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; };
@@ -10288,12 +10309,13 @@ function stopsFarbe(stops, o) {
   return t <= 0.01 ? a[1] : t >= 0.99 ? b[1] : 'color-mix(in srgb,' + a[1] + ' ' + Math.round((1 - t) * 100) + '%,' + b[1] + ')';
 }
 function nSVG(pts, band, aus, w, achse, hl, dom, offen, linien) {   // linien (v299): gestrichelter Bereich, wenn er ein anderer ist als der, nach dem sich die Farbe richtet (band)   // offen (v256): feste Achse ohne Linie bis an die Ränder (Verlauf über 30 Tage)
-  const VW = 360, VH = 168, L = 0, R = G_RAND, T = 18, B = 24,   /* großer Bau 21.12. (2B): Werte über den Linien statt in einer Spalte, die Kurve nutzt die ganze Breite */ f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)', farbe3 = 'var(--pf-' + w.f + '3)';
+  const VW = 360, VH = 168, R = G_RAND, T = 18, B = 24,   /* großer Bau 21.12. (2B); seit Bausitzung 2 (3C) Werte links in eigener Spalte (L, unten), die Kurve beginnt rechts davon */ f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)', farbe3 = 'var(--pf-' + w.f + '3)';
   const li = linien === undefined ? band : linien, ys = pts.map(q => q[1]).concat(band || [], li || []);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
   const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find(q => q >= (hi - lo) / 3) || 100;
   lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
+  const L = gSpalte({ lo, hi, step }, v => kg(v, step < 1 ? 1 : 0));
   /* dom (v244): Die Kurve einer Nacht liegt auf der Achse des Schlafs (Beginn bis Ende), jede Messung an ihrer Uhrzeit; vor der ersten und nach der letzten Messung läuft die Linie waagerecht
      bis an den Rand (sein Wort 9.12.: „bis Ende ziehen die Linie“). Ohne dom (Verlauf der Nächte) von der ersten bis zur letzten Nacht, der Punkt der Nacht bleibt in der Karte. */
   const x0 = dom ? dom[0] : pts[0][0], x1 = dom ? dom[1] : pts.length > 1 && pts[pts.length - 1][0] > x0 ? pts[pts.length - 1][0] : x0 + 1;
@@ -10308,7 +10330,7 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen, linien) {   // linien (v
   const farbeBei = y => stopsFarbe(stops, off(y));
   let g = '<defs><linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="' + T + '" x2="0" y2="' + base + '">' + stops.map(q => '<stop offset="' + q[0].toFixed(3) + '" style="stop-color:' + q[1] + '"/>').join('') + '</linearGradient>' +
     '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.18"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
-  for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text class="g-ax" x="0" y="' + f(Y(v) - 5) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
+  for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text class="g-ax" x="16" y="' + f(Y(v) + 3.6) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   /* v245, seine Wahl B 9.12.: der eigene Bereich als zwei feine gestrichelte Linien in der Farbe des Werts statt einer Fläche */
   if (li) [li[0], li[1]].forEach(v => { g += '<line class="nk-bd" style="stroke:' + farbe + '" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>'; });
   /* hl: eine Stelle (Verlauf: die gewählte Nacht) oder eine Liste (v292, Nacht: tiefster und höchster Puls, seine Wahl A 14.12.: zwei gleiche Ringe). Bei einer Liste zeigt ein Tipp
@@ -11389,7 +11411,7 @@ function renderWeight() {
   const el = $('#v-gewicht'), da = nNaechte().length > 0, subs = da || HUELLE;
   if (!gSub) gSub = da ? 'erholung' : 'gewicht';
   if (!subs) gSub = 'gewicht';
-  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs' + (HUELLE || blTag(todayKey()) ? ' fuenf' : '') + '" role="group" aria-label="Gesundheit">' + [['alter', 'Alter'], ['erholung', 'Erholung'], ['belastung', 'Belastung'], ['nacht', 'Schlaf'], ['gewicht', 'Gewicht']].filter(q => q[0] !== 'belastung' || HUELLE || blTag(todayKey())).map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '';
+  const kopf = subs ? '<div class="card-head">' + '<div class="subtabs sym' + (HUELLE || blTag(todayKey()) ? ' fuenf' : '') + '" role="group" aria-label="Gesundheit">' + [['alter', 'Alter'], ['erholung', 'Erholung'], ['belastung', 'Belastung'], ['nacht', 'Schlaf'], ['gewicht', 'Gewicht']].filter(q => q[0] !== 'belastung' || HUELLE || blTag(todayKey())).map(q => '<button type="button" data-g="sub" data-v="' + q[0] + '" aria-pressed="' + (gSub === q[0]) + '" aria-label="' + q[1] + '">' + rtHTML(q[0], q[1]) + '</button>').join('') + '</div></div>' : '';
   if (gSub === 'nacht' || gSub === 'erholung') { el.innerHTML = kopf + nachtHTML(gSub); if (nTag) nHolen(nTag); return; }
   if (gSub === 'alter') { el.innerHTML = kopf + alHTML(); alLos(); return; }
   if (gSub === 'belastung') { el.innerHTML = kopf + blSeiteHTML(); stHolen(); return; }

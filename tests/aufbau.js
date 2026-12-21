@@ -42,8 +42,9 @@ lauf(async () => {
 
     // Oben steht der Name des Bereichs (v80), hier „Training“; sein Punkt trägt seit v102 die Kennfarbe des Bereichs (Training grün), der Name selbst nicht. Auf Heute steht „Track.“ mit blauem Punkt.
     const kennfarbe = v => page.evaluate(n => { const t = document.createElement('i'); t.style.color = 'var(' + n + ')'; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; }, v);
-    const farben = await page.evaluate(() => ({ punkt: getComputedStyle(document.querySelector('.mark .dot')).color, name: getComputedStyle(document.querySelector('.mark')).color, plus: getComputedStyle(document.querySelector('#gear')).color }));
-    P.ok('Titel oben: „Training.“, der Punkt in der Kennfarbe des Bereichs (grün)' + b, farben.punkt === await kennfarbe('--good') && farben.name !== farben.punkt && (await text(page, '.mark')) === 'Training.', JSON.stringify(farben) + ' ' + await text(page, '.mark'));
+    /* Seit Bausitzung 2 (sein Wort 21.12.: „bei den Überblättern immer den Farbpunkt von dem Logo“): der Punkt in jedem Bereich im Signatur-Verlauf des Logos, der Name weiß */
+    const farben = await page.evaluate(() => ({ punkt: getComputedStyle(document.querySelector('.mark .dot')).backgroundImage, name: getComputedStyle(document.querySelector('.mark')).color }));
+    P.ok('Titel oben: „Training.“, der Punkt im Signatur-Verlauf des Logos' + b, /59, 130, 246/.test(farben.punkt) && /139, 92, 246/.test(farben.punkt) && (await text(page, '.mark')) === 'Training.', JSON.stringify(farben) + ' ' + await text(page, '.mark'));
     /* Leiste unten (v92): eine Kapsel, die schwebt (Abstand links, rechts und unten, voll gerundet). Der gewählte Bereich liegt als Kapsel darin und ist nicht blau.
        Ganz nach unten gescrollt steht die Fußzeile über der Leiste, nichts bleibt dahinter verborgen. */
     const leiste = await page.evaluate(() => { const l = document.querySelector('.tabs-in'), r = l.getBoundingClientRect(), c = getComputedStyle(l), t = document.querySelector('.tab[aria-current="page"]'), ct = getComputedStyle(t);
@@ -90,10 +91,10 @@ lauf(async () => {
     P.ok('Wochenleiste: nur „heute“ trägt den Ring' + b, (linse.match(/H1/g) || []).length === 1 && !/x1|H0/.test(linse), linse);
     /* Der Punkt im Titel folgt dem Bereich in der Farbe (Gewicht lila, Heute blau wie das Plus; Training grün steht oben); der Ring in der Leiste folgt in der Lage (Mitte auf der Mitte des Knopfs) und trägt seit dem Glas keine Bereichsfarbe */
     const folgt = [];
-    for (const [v, f] of [['gewicht', '--c-weight'], ['heute', '--accent']]) { await bereich(page, v);
-      folgt.push(await page.evaluate(() => getComputedStyle(document.querySelector('.mark .dot')).color + ' ' + getComputedStyle(document.querySelector('.tabs-in'), '::before').display) === (await kennfarbe(f)) + ' none'); }   // seit 18.12. keine Linse mehr
+    for (const v of ['gewicht', 'heute']) { await bereich(page, v);   // seit Bausitzung 2 in jedem Bereich derselbe Punkt des Logos
+      folgt.push(await page.evaluate(() => /59, 130, 246/.test(getComputedStyle(document.querySelector('.mark .dot')).backgroundImage) && getComputedStyle(document.querySelector('.tabs-in'), '::before').display === 'none')); }   // seit 18.12. keine Linse mehr
     await bereich(page, 'training');
-    P.ok('Punkt im Titel folgt dem Bereich in der Farbe (Gewicht lila, Heute blau), keine Linse in der Leiste' + b, folgt.length === 2 && folgt.every(Boolean), folgt.join(' '));
+    P.ok('Punkt im Titel in jedem Bereich der Punkt des Logos, keine Linse in der Leiste' + b, folgt.length === 2 && folgt.every(Boolean), folgt.join(' '));
     /* Balken je Monat (v92): im laufenden Jahr trägt nur der laufende Monat die volle Farbe; ein Jahr zurück alle */
     await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 0; }); await page.click('#v-training [data-t="mode"][data-v="year"]');
     const balken = () => page.evaluate(() => [...document.querySelectorAll('#v-training path.g-pos')].map(e => e.classList.contains('jetzt') ? 'J' : '-').join(''));
