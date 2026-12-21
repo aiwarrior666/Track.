@@ -141,6 +141,15 @@ Regel seit 18.12.2026 (sein Wort): Apps baut nur sein Mac, nie ein Rechner von G
 - Umgebung: seit 25.11. abends „Meine-App“ (persönlich, für dieses Repository; erlaubt zusätzlich gainsfire.app, gainsfire.com, gainsfire.help, apps.apple.com), vorher „Default“. `node tests/live.js` geht dort nicht (Pages-Adresse nicht erlaubt); Ersatz: der Lauf „pages build and deployment“ bei GitHub (`actions_list`). Die Suche im Netz (WebSearch) geht.
 
 ## Gesammelte Wünsche (nur gemerkt, nichts gebaut; auf sein Zeichen alles in einem Zug)
+- **Paket „großer Bau“ (sein Wort 21.12.: „sammeln wie bisher, damit es schnell geht, dann auf einen Schlag riesigen Bau“). Stand der Liste, alles entschieden, Einzelheiten in den Punkten darunter:**
+  1. Hellen Modus ausbauen (Nächste Schritte; offen nur: Nachtblau bleibt?).
+  2. Farbsystem: Erholung und Schlaf 0–29 rot, 30–59 gelb, 60–89 grün (echtes Grün), ab 90 Signatur-Verlauf mit Wort „optimal“; Stufen in `erStufe`, `sbStufe` und den Wörtern anpassen.
+  3. Belastung: Orange-Verlauf entlang des Bogens nach fester Skala, nie Indigo; Ziel als feine Linie außen am Bogen statt Strich.
+  4. Verlauf entlang des Bogens (Teilstücke statt linearem SVG-Verlauf).
+  5. Punkt am Ende aller Bögen: weiß, r 1,9, ohne Rand.
+  6. Logo Stride.: weißes S, Punkt im Signatur-Verlauf, ohne Schein, radialer Grund (App-Symbol nur mit neuer Installation am Mac).
+  7. Schein in der App: unverändert (gemeinsam später).
+  Prüfen beim Bau: `tests/design.js`, alle Reihen, Bilder vorher/nachher im selben Zustand.
 - **Logo (sein Wort 21.12., Wahl A aus Tafel `tafel-weiss.png`):** S weiß, Punkt im Signatur-Verlauf, ohne Schein, radialer Grund bleibt; Bauplan in `PLAN-RELEASE.md`. Passt zum Schriftzug „Stride.“ (weißes Wort, farbiger Punkt).
 - **Punkt am Ende der Bögen edler (sein Wunsch 21.12.):** Tafel `tafel-punkt.png` (`abc/punkt.js`): Heute farbiger Punkt r 3,2 mit dunklem Rand; A Ring (hohl, dunkle Mitte, Rand 1,6 in der Farbe, r 3,4); B Lichtkern (farbiger Punkt r 3,4, weißer Kern r 1,3); C weißer Punkt r 1,9 im Ende des Bogens, ohne Rand (wie im Logo). **Seine Wahl C (21.12.: „ja c“):** weißer Punkt `#FFFFFF`, Radius 1,9 (Bogen-Strich 6, viewBox 100), ohne Rand, sitzt mittig im Ende des Bogens; gilt für alle Bögen (Belastung, Erholung, Schlaf, Stress). Beim Bau `.tr-pkt` und die Punkte der übrigen Bögen anpassen.
 - **Schein in der App: erst einmal nichts ändern (sein Wort 21.12.: „Glow sonst in der App erstmal nicht ändern, machen wir zusammen“):** Kurven, Phasenleiste, Bögen bleiben wie sie sind, bis er es mit Claude zusammen entscheidet. Fest steht nur: Logo ohne Schein. Zwischenstände dazu (nur zum Nachlesen): Tafeln `tafel-glow.png`, `tafel-glow2.png`; seine Aussagen „zu viel Glow bei allen“, „Anzeigen leuchten generell nicht“, „NUR Linien-Diagramme erstmal“.
