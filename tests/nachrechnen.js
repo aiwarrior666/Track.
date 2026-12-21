@@ -222,22 +222,23 @@ lauf(async () => {
   /* ================= 3. Stress: Grenzen je Messung, Basis aus 60 Tagen, Dokument für den Server =================
      Regel (Kommentare über stBasis und stViertel): je Pulsmessung r = (Puls − Ruhe) ÷ (Pulsmax − Ruhe), Wert = (r − 0,03) ÷ 0,45 · 100, zwischen 0 und 100, gerundet.
      Ruhe = Median des Ruhepulses der Nächte der letzten 60 Tage samt heute (ab 7 Nächten). Wach: Eine Messung über 45 % der Pulsreserve ist Bewegung; ist mindestens jede fünfte
-     einer Viertelstunde so hoch, fällt die Viertelstunde heraus und die 30 Minuten danach. HRV (SDNN) der letzten 15 Minuten gegen den Median der Nächte: unter 75 % +10,
-     über 110 % −10. Stufen: ab 67 hoch, ab 34 mittel. Ø und Minuten nach Zeit (jede Viertelstunde 15 min, gleich verteilt auf ihre Messungen).
+     einer Viertelstunde so hoch, fällt die Viertelstunde heraus und die 30 Minuten danach. HRV: seit 21.12. stufenlos (eigener Fall unten); der Tag hier ohne HRV, damit nur
+     die Grenzen des Pulses zählen (bis v322 lagen hier vier HRV-Messungen an den Grenzen des alten Schalters). Stufen: ab 67 hoch, ab 34 mittel. Ø und Minuten nach Zeit (jede Viertelstunde 15 min, gleich verteilt auf ihre Messungen).
      Nächte: heute und die 6 Tage davor Ruhepuls 50 und HRV 50; an den Tagen 53–60 zurück Ruhepuls 60; am 61. Tag zurück 40 (zählt nicht).
        Im Fenster 7 × 50 und 8 × 60 → Median (8. von 15) = 60. Pulsmax 190 (kein Geburtstag) → Reserve 130. HRV-Basis 50 → Grenzen 37,5 und 55.
      Messungen alle 5 min (drei je Viertelstunde):
        8:00  Puls 86 → r = 26 ÷ 130 = 0,2 → 0,17 ÷ 0,45 = 37,8 → 38 (mittel)
-       8:15  Puls 86, HRV 56 um 8:14 (über 55) → 37,8 − 10 = 27,8 → 28 (gering)
-       8:30  Puls 86, HRV 55 um 8:29 (nicht über 55) → 38
+       8:15  Puls 86 → 38
+       8:30  Puls 86 → 38
        8:45  Puls 104 → r = 0,338462 → 0,308462 ÷ 0,45 = 68,5 → 69 (hoch)
        9:00  Puls 103, 103, 102 → r = 0,330769 → 66,8 → 67 (hoch, genau die Grenze); r = 0,323077 → 65,1 → 65 (mittel)
        9:15  Puls 118 → r = 0,446154 (knapp unter 0,45) → 0,416154 ÷ 0,45 = 92,5 → 92 (hoch)
        9:30  Puls 86, 86, 119 → 119: r = 0,453846 > 0,45 = Bewegung, eine von drei → die Viertelstunde fällt heraus, 9:45 und 10:00 (Puls 70) als Erholung danach auch
-       10:15 Puls 70, HRV 37 um 10:14 (unter 37,5) → r = 0,076923 → 0,046923 ÷ 0,45 = 10,4 + 10 = 20,4 → 20 (gering)
-       10:30 Puls 83, 83, 84, HRV 38 um 10:29 (nicht unter 37,5) → r = 0,176923 → 32,6 → 33 (gering); r = 0,184615 → 34,4 → 34 (mittel, genau die Grenze)
-     Ø: (38 + 28 + 38 + 69 + (67 + 67 + 65) ÷ 3 + 92 + 20 + (33 + 33 + 34) ÷ 3) ÷ 8 = 384,67 ÷ 8 = 48,1 → 48; höchster 92, niedrigster 20.
-     Minuten: gering 8:15, 10:15 und zwei Messungen mit 33 = 40; mittel 8:00, 8:30 und die Messungen mit 65 und 34 = 40; hoch 8:45, zwei Messungen mit 67, 9:15 = 40. Anteile je 33 %. */
+       10:15 Puls 70 → r = 0,076923 → 0,046923 ÷ 0,45 = 10,4 → 10 (gering)
+       10:30 Puls 83, 83, 84 → r = 0,176923 → 32,6 → 33 (gering); r = 0,184615 → 34,4 → 34 (mittel, genau die Grenze)
+     Ø: (38 + 38 + 38 + 69 + (67 + 67 + 65) ÷ 3 + 92 + 10 + (33 + 33 + 34) ÷ 3) ÷ 8 = 384,67 ÷ 8 = 48,1 → 48; höchster 92, niedrigster 10.
+     Minuten: gering 10:15 und zwei Messungen mit 33 = 25; mittel 8:00, 8:15, 8:30 und die Messungen mit 65 und 34 = 55; hoch 8:45, zwei Messungen mit 67, 9:15 = 40.
+     Anteile hoch 40 ÷ 120 = 33 %, mittel 55 ÷ 120 = 46 %, gering 25 ÷ 120 = 21 %. */
   if (will('stress')) {
     const basis = ab => { const kp = {}; for (let i = 0; i <= 6; i++) kp[vor(i)] = { nq: 50, nv: 50 }; for (let i = ab; i < ab + 8; i++) kp[vor(i)] = { nq: 60 }; if (ab === 53) kp[vor(61)] = { nq: 40 }; return kp; };
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: daten(basis(53)) });
@@ -246,16 +247,24 @@ lauf(async () => {
       v(8, 0, [86, 86, 86]); v(8, 15, [86, 86, 86]); v(8, 30, [86, 86, 86]); v(8, 45, [104, 104, 104]); v(9, 0, [103, 103, 102]); v(9, 15, [118, 118, 118]); v(9, 30, [86, 86, 119]);
       v(9, 45, [70, 70, 70]); v(10, 0, [70, 70, 70]); v(10, 15, [70, 70, 70]); v(10, 30, [83, 83, 84]); return hr; };
     const antwort = async (hr, hv) => { await page.evaluate(o => window.TrackHuelle.nacht({ tag: 'stress', hr: o.hr, hv: o.hv, st: [] }), { hr, hv }); await page.waitForTimeout(200); };
-    await antwort(tagHr(), [[um(8, 14), 56], [um(8, 29), 55], [um(10, 14), 37], [um(10, 29), 38]]);
+    await antwort(tagHr(), []);
     const sz = (await gespeichert(page)).T.kp[TK];
-    gleich('Stress gespeichert: Ø 48, wach 48, im Schlaf keiner, höchster 92, niedrigster 20; Minuten gering 40, mittel 40, hoch 40', [sz.sz, sz.sm], [[48, 48, null, 92, 20], [40, 40, 40]]);
+    gleich('Stress gespeichert: Ø 48, wach 48, im Schlaf keiner, höchster 92, niedrigster 10; Minuten gering 25, mittel 55, hoch 40', [sz.sz, sz.sm], [[48, 48, null, 92, 10], [25, 55, 40]]);
     await bereich(page, 'heute'); await page.waitForTimeout(100);
-    gleich('Heute, Karte Stress: jetzt 34 mittel; höchster 92, niedrigster 20, Ø 48', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['34', 'mittel', ['92', '20', '48']]);
+    gleich('Heute, Karte Stress: jetzt 34 mittel; höchster 92, niedrigster 10, Ø 48', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['34', 'mittel', ['92', '10', '48']]);
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
-    gleich('Blatt Stress: Zeit je Stufe 33 % hoch, 33 % mittel, 33 % gering', await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent)), ['33%', '33%', '33%']);
+    gleich('Blatt Stress: Zeit je Stufe 33 % hoch, 46 % mittel, 21 % gering', await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent)), ['33%', '46%', '21%']);
     await blaetterZu(page);
     { const d = await heuteDoc(page);
-      gleich('Server track-heute: stress mit höchstem 92 und niedrigstem 20', d && d.koerper.stress, { schnitt: 48, wach: 48, im_schlaf: null, hoechster: 92, niedrigster: 20, minuten_gering_mittel_hoch: [40, 40, 40] }); }
+      gleich('Server track-heute: stress mit höchstem 92 und niedrigstem 10', d && d.koerper.stress, { schnitt: 48, wach: 48, im_schlaf: null, hoechster: 92, niedrigster: 10, minuten_gering_mittel_hoch: [25, 55, 40] }); }
+    /* HRV stufenlos und geglättet (21.12.): Puls 86 um 8:00 (37,8); SDNN 40 um 7:50, 60 um 7:55, 45 um 7:58 → Median 45; ln(45 ÷ 50) = −0,105361; ÷ ln(4/3) = 0,287682 → −0,366236
+       → +3,662 → 41,4 → 41 (bis v322: nur die jüngste, 45 = 90 % → 0 → 38). Daneben: eine HRV um 7:44 ist über 15 min alt → 38. */
+    await laden(page, daten(basis(53))); await bereich(page, 'heute'); await page.waitForTimeout(100);
+    await antwort([[um(8, 0), 86]], [[um(7, 50), 40], [um(7, 55), 60], [um(7, 58), 45]]);
+    gleich('Stress, HRV: Median der letzten drei (45 = 90 % der Basis) → +3,7 → 41', (await gespeichert(page)).T.kp[TK].sz, [41, 41, null, 41, 41]);
+    await laden(page, daten(basis(53))); await bereich(page, 'heute'); await page.waitForTimeout(100);
+    await antwort([[um(8, 0), 86]], [[um(7, 44), 30]]);
+    gleich('… daneben: HRV über 15 min alt zählt nicht → 38', (await gespeichert(page)).T.kp[TK].sz, [38, 38, null, 38, 38]);
     /* Grenze der Basis: nur die drei Messungen um 8:00 (Puls 86). Mit dem 60. Tag zurück im Fenster: Ruhe 60 → 38 (wie oben).
        Daneben: die acht Nächte mit Ruhepuls 60 einen Tag früher (54–61 zurück) → im Fenster 7 × 50 und 7 × 60 → Median 55 → r = 31 ÷ 135 = 0,229630 → 0,199630 ÷ 0,45 = 44,4 → 44.
        (Basis nur aus 30 Tagen: Ruhe 50 → r = 36 ÷ 140 → 50.) */
