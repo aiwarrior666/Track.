@@ -415,6 +415,37 @@ lauf(async () => {
     const r11 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: mit(K7(), [[9, 'a'], [8, 'a'], [7, 'b']]) } }); await bereich(r11.page, 'training');
     P.ok('G2, Gegenfall: dieselbe Einheit zweimal beginnt keine neue Runde: Torso A und Torso B abgehakt, Extremitäten offen', (await reiheVon(r11.page)) === 'Torso A:is-done | Extremitäten:is-wait | Torso B:is-done', await reiheVon(r11.page));
     rf.push(...r11.fehler); await r11.browser.close(); }
+  /* Überspringen wieder da (sein Wort 21.12.: „füge schnell hinzu, Trainings überspringen zu können“), passend zur Runde ohne Reihenfolge: Im Blatt einer offenen Einheit
+     „In dieser Runde überspringen“; sie zählt dann für die Runde wie trainiert (grauer Ring mit Zeichen, „übersprungen“), die Runde kann voll werden. Gespeichert in K.sk[Tag][Plan]
+     (neu; die alten Einträge in K.aus zählen weiter nicht, Gegenfall oben). „Rückgängig“ wie beim Löschen; im Blatt einer übersprungenen „Nicht mehr überspringen“.
+     Torso A vor 9, Torso B vor 8 Tagen, Extremitäten offen. Gegenfall: Abgehakte und neue Einheiten haben keinen Knopf. Danach trainiert: Haken statt „übersprungen“. */
+  { const r12 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: mit(K7(), [[9, 'a'], [8, 'b']]) } }), y = r12.page;
+    const blatt = async id => { await y.click('#v-training .more[data-k="plan"][data-id="' + id + '"]'); await y.waitForTimeout(200); return y.evaluate(() => { const b = document.querySelector('#p-skip'); return b && !b.hidden ? b.textContent : ''; }); };
+    const zu = () => y.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).then(() => y.waitForTimeout(80));
+    await bereich(y, 'training');
+    { const ba = await blatt('a'); P.ok('Überspringen: abgehakte Einheit ohne Knopf', ba === '', ba); } await zu();
+    P.ok('… offene Einheit: „In dieser Runde überspringen“', (await blatt('e')) === 'In dieser Runde überspringen');
+    await y.click('#p-skip'); await y.waitForTimeout(250);
+    const g1 = await gespeichert(y);
+    P.ok('… getippt: Blatt zu, Extremitäten übersprungen (grauer Ring), Runde voll „3 von 3“, gespeichert in K.sk, Hinweis „Übersprungen · Rückgängig“',
+      !(await y.evaluate(() => document.querySelector('#psheet').open)) && (await reiheVon(y)) === 'Torso A:is-done | Extremitäten:is-skip | Torso B:is-done' && (await text(y, '#v-training h2.sec')).includes('3 von 3') &&
+      g1.K.sk && g1.K.sk[heute] && g1.K.sk[heute].e === 1 && (await text(y, '#toast span')) === 'Übersprungen' && /übersprungen/.test(await text(y, '#v-training .row.is-skip .meta')), (await reiheVon(y)) + ' ' + JSON.stringify(g1.K.sk));
+    await y.click('#toast button'); await y.waitForTimeout(250);
+    P.ok('… Rückgängig: wieder offen, nichts mehr in K.sk', (await reiheVon(y)) === 'Torso A:is-done | Extremitäten:is-wait | Torso B:is-done' && !Object.keys((await gespeichert(y)).K.sk || {}).length, await reiheVon(y));
+    await blatt('e'); await y.click('#p-skip'); await y.waitForTimeout(250); await y.reload(); await y.waitForTimeout(300); await bereich(y, 'training');
+    P.ok('… nach dem Neuladen weiter übersprungen', (await reiheVon(y)) === 'Torso A:is-done | Extremitäten:is-skip | Torso B:is-done', await reiheVon(y));
+    P.ok('… im Blatt der übersprungenen: „Nicht mehr überspringen“', (await blatt('e')) === 'Nicht mehr überspringen');
+    await y.click('#p-skip'); await y.waitForTimeout(250);
+    P.ok('… getippt: wieder offen', (await reiheVon(y)) === 'Torso A:is-done | Extremitäten:is-wait | Torso B:is-done' && !Object.keys((await gespeichert(y)).K.sk || {}).length, await reiheVon(y) + ' ' + JSON.stringify((await gespeichert(y)).K.sk));
+    await blatt('e'); await y.click('#p-skip'); await y.waitForTimeout(250);
+    await y.click('#v-training [data-k="start"][data-id="e"]'); await y.waitForTimeout(250); await y.click('#l-items .chk'); await y.click('#l-save'); await y.waitForTimeout(200); await y.click('#rs-ok'); await y.waitForTimeout(100);
+    P.ok('… übersprungen und doch trainiert: Haken statt „übersprungen“', (await reiheVon(y)) === 'Torso A:is-done | Extremitäten:is-done | Torso B:is-done', await reiheVon(y));
+    rf.push(...r12.fehler); await r12.browser.close(); }
+  { const r13 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: K7() } }), y = r13.page; await bereich(y, 'training');
+    /* Gegenfall: Ein Blatt mit ungespeicherten Änderungen überspringt nicht still (sonst gingen sie verloren): Es sagt, erst zu speichern */
+    await y.click('#v-training .more[data-k="plan"][data-id="e"]'); await y.waitForTimeout(200); await y.fill('#p-name', 'Beine'); await y.click('#p-skip'); await y.waitForTimeout(150);
+    P.ok('Überspringen mit ungespeicherter Änderung: Blatt bleibt, Satz „Erst speichern“, nichts übersprungen', await y.evaluate(() => document.querySelector('#psheet').open) && /speichern/i.test(await text(y, '#p-err')) && !Object.keys((await gespeichert(y)).K.sk || {}).length, await text(y, '#p-err'));
+    rf.push(...r13.fehler); await r13.browser.close(); }
   /* Laufendes Training im Vollbild (v96, sein Wunsch: „ganzer Bildschirm … will Fokus darauf“). Ein Plan mit einer Übung und drei Sätzen, ohne frühere Einheit:
      Das Blatt deckt den ganzen Bildschirm (390 × 844), seit v277 deckend #17171A wie jedes Blatt (v101 bis v276 Glas auf ::backdrop, v98 bis v100 deckend #1C1C1E), ohne Rundung und ohne Milchglas; die Knöpfe zum Beenden stehen unten am Bildschirm.
      „+ Satz“, „− Satz“ und „Übung entfernen“ stehen erst nach einem Tipp auf „…“ da. Schließen lässt das Training weiterlaufen; nach einem Neuladen steht es von selbst wieder im Vollbild da,

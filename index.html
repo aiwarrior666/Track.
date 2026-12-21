@@ -1191,6 +1191,7 @@ button.lx-e:active{opacity:var(--gedrueckt)}
 .rows.one .row{border-radius:0;background:none}
 .rows.one .is-done .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--good);color:var(--good)}
 .rows.one .is-done .glyph svg{width:13px;height:13px}
+.rows.one .is-skip .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--mid);color:var(--mid)} .rows.one .is-skip .glyph svg{width:12px;height:12px}   /* übersprungen (21.12.): grauer Ring mit Zeichen */
 .rows.one .is-wait .glyph{background:none;box-shadow:inset 0 0 0 1.5px var(--mid);color:var(--muted);font-family:var(--round);font-size:var(--t-klein);font-weight:600}
 .rs{display:flex;flex-direction:column;gap:12px;padding:10px 16px 22px}
 .rs-akt{display:flex;gap:8px}
@@ -2247,7 +2248,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v323</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v324</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -2291,6 +2292,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <div class="fuss">
       <p class="err" id="p-err" role="alert" hidden></p>
       <button class="primary" type="submit" id="p-save">Speichern</button>
+      <button type="button" class="ghost" id="p-skip" hidden></button>
       <button type="button" class="ghost danger" id="p-del" hidden>Aus dem Plan löschen</button>
     </div>
   </form>
@@ -5284,6 +5286,9 @@ function normK(o) {
   /* Übersprungene Pläne (v93 bis v302): aus[Tag][Plan] = 1. Seit G2 gibt es kein Überspringen mehr; alte Einträge bleiben gespeichert und zählen nicht. */
   out.aus = {};
   if (o && o.aus && typeof o.aus === 'object') for (const d in o.aus) { const a = o.aus[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.aus[d] = out.aus[d] || {})[id] = 1; }
+  /* Übersprungen seit 21.12. (sein Wort: „Trainings überspringen“): sk[Tag][Plan] = 1, zählt für die Runde wie trainiert (planRunde). Eigenes Feld, damit die alten aus nicht wieder zählen. */
+  out.sk = {};
+  if (o && o.sk && typeof o.sk === 'object') for (const d in o.sk) { const a = o.sk[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.sk[d] = out.sk[d] || {})[id] = 1; }
   out.meta = {};
   /* dr (N1): Übungen mit Dropsatz an diesem Tag, festgeschrieben bei seiner Handlung (kDrop); nur Kennungen mit Sätzen an diesem Tag, ohne Doppelte. Eine leere Liste sagt „keiner“. */
   if (o && o.meta && typeof o.meta === 'object') for (const d in o.meta) { const m = o.meta[d]; if (isKey(d) && m && typeof m === 'object') out.meta[d] = Object.assign({ dur: Math.max(0, Math.round(Number(m.dur) || 0)), plan: m.plan ? String(m.plan) : null }, m.n ? { n: String(m.n).slice(0, 40) } : {},
@@ -5826,7 +5831,8 @@ const kPlans = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && !K.p
    Jetzt: Jede Einheit des Plans bekommt ihren Haken, sobald sie trainiert ist, gleich in welcher Reihenfolge; eine zweimal trainierte bleibt einfach abgehakt.
    Waren alle einmal dran, ist die Runde voll: Die Haken bleiben stehen, bis die nächste Einheit trainiert wird (mit ihr beginnt die neue Runde) oder bis Montag
    (seine Regel vom 24.11. bleibt: neue Runde „immer montags, wenn alles abgehakt ist“). Eine angefangene Runde bleibt über die Woche hinaus offen.
-   Überspringen gibt es nicht mehr: Was er auslässt, bleibt offen. Alte Einträge in K.aus bleiben gespeichert und zählen nicht.
+   Überspringen (v93 bis v302 in K.aus, die alten Einträge zählen nicht) gibt es seit 21.12. wieder, passend zur Runde ohne Reihenfolge (sein Wort: „Trainings überspringen“):
+   Eine übersprungene Einheit (K.sk) zählt für die Runde wie trainiert, done[id] = 'sk' statt true; trainiert er sie danach doch, gilt der Haken.
    Eine zurückgeholte Einheit (P4) bringt ihre Tage von vor dem Archiv nicht mit (alt): Sonst galt sie nach dem Zurückholen gleich als trainiert.
    done = trainiert in dieser Runde, voll = alle waren dran. */
 function planRunde(plans) {
@@ -5840,9 +5846,11 @@ function planRunde(plans) {
   const ab = {}, sv = p => K.plans[p].seit || ''; plans.forEach(p => { ab[sv(p.id)] = sv(p.id); });
   const zahl = d => plans.reduce((n, p) => n + (ab[sv(p.id)] <= d ? 1 : 0), 0), n = () => Object.keys(done).length, mo = d => keyOf(monOf(parseKey(d)));
   for (const d in (K.meta || {})) if (K.meta[d].plan in idx && kDay(d).length && !alt(K.meta[d].plan, d)) ev.push([d, K.meta[d].plan]);
+  const tr = new Set(ev.map(e => e[0] + '|' + e[1]));   // am selben Tag trainiert: Das Training gilt, das Überspringen nicht
+  for (const d in (K.sk || {})) for (const id in K.sk[d]) if (K.sk[d][id] && id in idx && !alt(id, d) && !tr.has(d + '|' + id)) ev.push([d, id, 1]);
   ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
   ev.forEach(e => { if (e[0] < ab[sv(e[1])]) ab[sv(e[1])] = e[0]; });
-  ev.forEach(e => { if (n() >= zahl(e[0]) || (vd && letzter < mo(e[0]))) done = {}; done[e[1]] = true; vd = n() >= zahl(e[0]); letzter = e[0]; });
+  ev.forEach(e => { if (n() >= zahl(e[0]) || (vd && letzter < mo(e[0]))) done = {}; done[e[1]] = e[2] && done[e[1]] !== true ? 'sk' : true; vd = n() >= zahl(e[0]); letzter = e[0]; });
   let voll = plans.length > 0 && n() >= plans.length;
   if (vd && letzter < keyOf(monOf(new Date()))) { done = {}; voll = false; }
   return { done, voll };
@@ -5858,6 +5866,8 @@ function liveCardHTML() {
     '<button type="button" class="go" data-k="live" aria-label="Laufendes Training öffnen"><span class="glyph"><i></i></span><span class="txt"><span class="name">' + esc(planName(L.plan) || 'Freies Training') + ' läuft</span><span class="meta">' + done + ' von ' + tot + ' Sätzen erledigt</span></span></button>' +
     '<div class="side"><span class="streak" style="padding-right:14px"><b class="lv-card-t">' + fmt((Date.now() - L.start) / 1000) + '</b><span>Gesamt</span></span></div></li></ul>';
 }
+/* Zeichen „übersprungen“ (wie v93 bis v302): Pfeil, der über einen Punkt springt */
+const SKIP_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10.5a5.5 5.5 0 0 1 10.6-2M13.5 4.5v4h-4"/></svg>';
 const CHEV_D = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';
 /* Lange Listen nach Monaten: items = [{ d: Datum, html }] von neu nach alt. Jeder Monat ist eine Klappzeile mit dem Schlüssel key-YYYY-MM (Weg siehe foldHTML).
    Ohne Merker sind so viele der jüngsten Monate offen, dass die letzten drei Einträge zu sehen sind: Am Monatsersten läge der von gestern sonst im zugeklappten Vormonat.
@@ -5961,9 +5971,9 @@ function kraftHTML(curYM) {
   /* „Anpassen“ auch ohne Plan, sobald es Übungen oder Einheiten gibt: Im Blatt stehen seit v152 auch ihre Listen */
   h += secHTML(esc(K.pn || 'Plan'), fertig ? fertig + ' von ' + plans.length + ' Einheiten' : '', plans.length || dates.length || kExs().length ? '<button type="button" class="sec-a" data-k="ordnen">Anpassen</button>' : secAct('data-k="plan"', '', 'Plan anlegen'));
   h += plans.length ? '<ul class="rows one">' + plans.map((pl, i) => {
-    const last = planLast(pl.id), ok = runde.done[pl.id];
-    return '<li class="row ' + (ok ? 'is-done' : 'is-wait') + '"><button type="button" class="go" data-k="start" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' starten' + (ok ? ', in dieser Runde schon trainiert' : '') + '"><span class="glyph">' + (ok ? CHECK : '') + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span>' +
-      '<span class="meta">' + pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + dRow(last) : '') + '</span></span></button>' +
+    const last = planLast(pl.id), ok = runde.done[pl.id], sk = ok === 'sk';
+    return '<li class="row ' + (sk ? 'is-skip' : ok ? 'is-done' : 'is-wait') + '"><button type="button" class="go" data-k="start" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' starten' + (sk ? ', in dieser Runde übersprungen' : ok ? ', in dieser Runde schon trainiert' : '') + '"><span class="glyph">' + (sk ? SKIP_ICON : ok ? CHECK : '') + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span>' +
+      '<span class="meta">' + (sk ? 'übersprungen' : pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + dRow(last) : '')) + '</span></span></button>' +
       '<div class="side">' +
       '<button type="button" class="more" data-k="plan" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' bearbeiten">' + ICON.more + '</button></div></li>';
   }).join('') + '</ul>' : '<p class="note">Lege einen Plan an, zum Beispiel Torso, und starte dein Training von hier.</p>';
@@ -7470,6 +7480,9 @@ function openP(id) {
   $('#ps-title').textContent = pl ? 'Einheit im Plan' : 'Neue Einheit im Plan';   // „Einheit ändern“ heißt das Blatt eines Trainings, das schon war
   $('#p-name').value = pl ? pl.n : ''; $('#p-err').hidden = true;
   $('#p-del').hidden = !pl; $('#p-del').textContent = 'Aus dem Plan löschen';
+  /* Überspringen (21.12.): nur an einer Einheit des Plans, die in dieser Runde offen oder übersprungen ist; „Rückgängig“ über data-undo wie beim Löschen */
+  { const r = pl && !pl.a ? planRunde(kPlans()).done[id] : true, b = $('#p-skip');
+    b.hidden = !(pl && !pl.a && r !== true); b.textContent = r === 'sk' ? 'Nicht mehr überspringen' : 'In dieser Runde überspringen'; b.dataset.undo = r === 'sk' ? 'Wieder offen' : 'Übersprungen'; }
   paintP();
   pS.snap = pStand();
   openDlg(pdlg);
@@ -7509,6 +7522,15 @@ $('#pform').addEventListener('submit', e => {
   if (pS.id) mitDrFest(q, pS.id, items);   // N1: Entfernen, Austauschen, Dropsatz an/aus ändern frühere Tage nicht
   kdoc.patch(q);
   tSub = 'kraft'; closeP(); renderTraining(); paintTop(); if (odlg.open) paintO();
+});
+$('#p-skip').addEventListener('click', e => {
+  if (!pS || !pS.id) return;
+  /* ungespeicherte Änderungen im Blatt gingen sonst still verloren */
+  if (pStand() !== pS.snap) { e.stopImmediatePropagation(); const er = $('#p-err'); er.textContent = 'Erst speichern oder die Änderung zurücknehmen.'; er.hidden = false; return; }
+  const id = pS.id, sk = K.sk || {}, tk = todayKey();
+  if (planRunde(kPlans()).done[id] === 'sk') { const d = Object.keys(sk).filter(t => sk[t] && sk[t][id]).sort().pop(); if (d) kdoc.patch({ sk: { [d]: { [id]: null } } }); }
+  else kdoc.patch({ sk: { [tk]: { [id]: 1 } } });
+  haptik('leicht'); closeP(); renderTraining(); paintTop();
 });
 $('#p-del').addEventListener('click', () => {
   if (!pArm) { pArm = true; $('#p-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
