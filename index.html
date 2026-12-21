@@ -2247,7 +2247,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v322</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v323</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9210,7 +9210,9 @@ function importRoh(d) {
   /* Was die Sicherung als gelöscht führt (null), bleibt gelöscht, auch wenn es auf dem Gerät schon angelegt ist (Audit 5.12.; damals aus start-gym); nach gleicheNamen, das nur Werte kennt */
   /* … aber nur, was hier noch nie benutzt wurde: Übungen ohne Satz, Pläne ohne Einheit (Prüfung 5.12.: sonst verschwänden neue Sätze aus der Anzeige) */
   ['ex', 'plans'].forEach(g => { const q = d.K && d.K[g]; if (q && typeof q === 'object') for (const id in q) if (q[id] === null && (K[g] || {})[id] && !(kk[g] || {})[id] && !(g === 'ex' ? kHist(id).length : planLast(id))) (kk[g] = kk[g] || {})[id] = null; });
-  if (!d.alpha) { const g = ganzErsetzen(K, kk, ['ex', 'plans', 'log', 'meta']); if (g) kdoc.patch(g); }   // eine Übernahme aus Alpha Progression ergänzt nur (eigene Kennungen, keine Sicherung)
+  /* Pläne nicht: Ihre Übungsliste (items) ersetzt das Einlesen ohnehin ganz (Listen werden nie gemischt), und das Archiv (a) ist am Gerät neuer als jede ältere Sicherung
+     (tests/generator.js, Abschnitt 10: „Archiv übersteht eine alte Sicherung“). Eine Übernahme aus Alpha Progression ergänzt nur (eigene Kennungen, keine Sicherung). */
+  if (!d.alpha) { const g = ganzErsetzen(K, kk, ['ex', 'log', 'meta']); if (g) kdoc.patch(g); }
   kdoc.patch(kk);
   const nn = stripNull(normN(d.N)); gleicheZeiten(nn);
   { const g = ganzErsetzen(N, nn, ['folders', 'tasks', 'notes']); if (g) ndoc.patch(g); }

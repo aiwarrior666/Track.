@@ -148,7 +148,7 @@ lauf(async () => {
     const g = await gespeichert(p), r1 = g.T.runs.r1, x = g.T.kp[d];
     P.ok('Lauf aus der Datei ersetzt den des Geräts ganz: ohne Kennung und Puls, Strecke der Datei', r1 && r1.m === 6100 && !r1.h && !r1.hz && !r1.dv && r1.hr == null, JSON.stringify(r1));
     P.ok('Tag im Gym ganz aus der Datei: nur Bankdrücken 62 × 8, keine Curls', JSON.stringify(g.K.log[d]) === JSON.stringify({ a: [[62, 8]] }), JSON.stringify(g.K.log[d]));
-    P.ok('Einheit und Plan ganz aus der Datei: 40 min ohne Plan, Plan nur noch Bankdrücken × 4', g.K.meta[d].dur === 2400 && !g.K.meta[d].plan && JSON.stringify(g.K.plans.p1.items) === JSON.stringify([{ id: 'a', sets: 4 }]), JSON.stringify([g.K.meta[d], g.K.plans.p1]));
+    P.ok('Einheit ganz aus der Datei (40 min ohne Plan); Übungsliste des Plans aus der Datei (nur Bankdrücken × 4)', g.K.meta[d].dur === 2400 && !g.K.meta[d].plan && JSON.stringify(g.K.plans.p1.items) === JSON.stringify([{ id: 'a', sets: 4 }]), JSON.stringify([g.K.meta[d], g.K.plans.p1]));
     P.ok('Gegenfall: Tageswerte aus Health gemischt (Ruhepuls der Datei, Stress und Pulsstufen vom Gerät); Lauf nur auf dem Gerät bleibt', x.rp === 52 && JSON.stringify(x.sz) === JSON.stringify([30, 30, null, 60, 10]) && JSON.stringify(x.hh) === JSON.stringify([0, 0, 10]) && g.T.runs.r2 && g.T.runs.r2.m === 3000, JSON.stringify([x, g.T.runs.r2]));
     P.ok('keine Seitenfehler (Einlesen ersetzt)', !o.fehler.length, o.fehler.join(' | '));
     await o.browser.close(); }
