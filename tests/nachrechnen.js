@@ -119,13 +119,16 @@ lauf(async () => {
      Regel (Kommentar über BL_K): je Minute x · 0,64 · e^(b·x), x = (Mitte der Stufe − Ruhepuls) ÷ (Pulsmax − Ruhepuls), nur ab x = 0,3; b = 1,92 (Frau 1,67); Kraft je Satz nach Arbeit (seit 21.12.: 2 · Wdh · Gewicht ÷ bestes 1RM der Übung bis zu diesem Tag ÷ 7,5, zwischen 0,5 und 4; ohne Gewicht 2; bis v322 2 je Satz);
      Belastung = 100 · (1 − e^(−TRIMP ÷ 110)). Pulsmax 208 − 0,7 · Alter (ohne Geburtstag 190), höher, wenn die Uhr in den letzten 90 Tagen mehr gemessen hat (2 min in der Stufe
      und 1 min in der darunter: obere Kante der Stufe). Ruhepuls: rp des Tages, sonst Median der 7 Tage davor, sonst 60.
-     Ziel = Schnitt der Belastung der 28 Tage davor (ab 7 Tagen mit Werten) × Faktor der Erholung (sehr gut 1,2 · gut 1,05 · mäßig 0,85 · wenig 0,6; ohne Erholung 1), 20 bis 90.
+     Ziel (seit 21.12. ein Bereich, seine Wahl 3B): Mitte = Schnitt der Belastung der 14 Tage davor (ab 7 Tagen mit Werten) × Faktor der Erholung, stufenlos durch 17 → 0,6,
+     50 → 0,85, 75 → 1,05, 92 → 1,2 (ohne Erholung 1), 20 bis 90; Bereich = Mitte ± 10, auf 5 gerundet. Gegen Ziel = Abstand zum Rand des Bereichs in Punkten.
+     (Bis v322: 28 Tage, ein fester Faktor je Stufe, Gegen Ziel in Prozent vom Ziel.)
      Verhältnis = Schnitt TRIMP der letzten 7 Tage (mit heute) ÷ Schnitt der letzten 28 (mit heute), zwei Stellen; über 1,3 „steigt schnell“, über 1,5 „zu viel auf einmal“,
      unter 0,8 „weniger als gewohnt“, sonst „im grünen Bereich“. */
   if (will('belastung')) {
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, { E: { geb: '1996-12-09', sex: 'm' } }) });
     const held = async () => { await unter(page, 'belastung'); await page.waitForTimeout(80); return [await text(page, '#v-gewicht .bl-hero .num'), await text(page, '#v-gewicht .bl-hero .sub')]; };
     const zahl = async () => (await held())[0];
+    const leiste = () => page.$$eval('#v-gewicht .bl-hero .bl-ls span', l => l.map(e => e.textContent));
     /* a) Alter: geboren 9.12.1996, heute 9.12.2026 = 10 957 Tage ÷ 365,2425 = 29,99925 Jahre → Pulsmax 208 − 0,7 · 29,99925 = 187,0005. Ruhepuls 50 → Reserve 137,0005.
           30 min bei 142,5: x = 92,5 ÷ 137,0005 = 0,67518 → 0,67518 · 0,64 · e^(1,29635) = 0,43212 · 3,65592 = 1,57979 je min → 47,39
           20 min bei 102,5: x = 52,5 ÷ 137,0005 = 0,38321 → 0,38321 · 0,64 · e^(0,73577) = 0,24526 · 2,08709 = 0,51187 je min → 10,24
@@ -174,18 +177,24 @@ lauf(async () => {
     /* e) Ziel und Verhältnis. Ohne Geburtstag (Pulsmax 190), jeden Tag Ruhepuls 50 → bei 142,5: x = 92,5 ÷ 140 = 0,660714 → 0,660714 · 0,64 · e^(1,268571) = 0,422857 · 3,555770 = 1,503582 je min.
           60 min → TRIMP 90,215 → 100 · (1 − e^(−0,820136)) = 55,96 → 56 %;  90 min → TRIMP 135,322 → 100 · (1 − e^(−1,230204)) = 70,78 → 71 %.
           Heute und die 7 Tage davor je 90 min, Tage 8–28 zurück je 60 min, Tag 29 zurück 180 min (91 %: zählt nicht mehr).
-          Ziel: (7 · 71 + 21 · 56) ÷ 28 = 1673 ÷ 28 = 59,75 → ohne Erholung × 1 = 60 (zählte der 29. Tag mit: 61). Heute 71 ≥ 60 → „erreicht“. Gegen Ziel 71 ÷ 60 − 1 = +18 %.
+          Ziel: 14 Tage davor (7 · 71 + 7 · 56) ÷ 14 = 63,5 → 64, Bereich (64 − 10) ÷ 5 = 10,8 → 11 · 5 = 55 bis 75. Heute 71 → „im Ziel“, Gegen Ziel ±0.
+          (Bis v322 aus 28 Tagen: Ziel 60, „erreicht“, Gegen Ziel +18 %.)
           Verhältnis: 7 Tage (heute bis 6 zurück) 135,322; 28 Tage (heute bis 27 zurück): (8 · 135,322 + 20 · 90,215) ÷ 28 = 103,103 → 1,3125 → 1,31 → „steigt schnell“. */
     const last = (lang, mehr) => { const kp = {}; for (let i = 28; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: i <= lang ? 90 : 60 }) }; kp[vor(29)] = { rp: 50, hh: HH({ 20: 180 }) }; return Object.assign(kp, mehr || {}); };
     await laden(page, daten(last(7)));
-    gleich('Belastung 71 %, Ziel 60 % (Schnitt der 28 Tage davor, der 29. zählt nicht), erreicht', await held(), ['71', 'Ziel 60 % · erreicht']);
-    gleich('Kachel Verhältnis 1,31 „steigt schnell“ (7 Tage ÷ 28 Tage), Gegen Ziel +18 %', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz'), await text(page, '#v-gewicht .gwk[data-v="lz"] .gw-s')], ['1,31', 'steigt schnell', '+18%', 'über dem Ziel']);
+    gleich('Belastung 71 %, Ziel 55–75 (Schnitt der 14 Tage davor 63,5 → 64), im Ziel', [await held(), await leiste()], [['71', 'im Ziel'], ['55', '75']]);
+    gleich('Kachel Verhältnis 1,31 „steigt schnell“ (7 Tage ÷ 28 Tage), Gegen Ziel ±0 im Ziel', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz'), await text(page, '#v-gewicht .gwk[data-v="lz"] .gw-s')], ['1,31', 'steigt schnell', '±0%', 'im Ziel']);
     { const d = await heuteDoc(page);
-      gleich('Server track-heute: belastung mit Prozent, Ziel und Verhältnis', d && d.koerper.belastung, { prozent: 71, ziel_prozent: 60, verhaeltnis_7_zu_28: 1.31 }); }
+      gleich('Server track-heute: belastung mit Prozent, Ziel, Bereich und Verhältnis', d && d.koerper.belastung, { prozent: 71, ziel_prozent: 64, ziel_bereich: [55, 75], verhaeltnis_7_zu_28: 1.31 }); }
+    /* Grenze des Fensters: Tage 1–14 zurück je 60 min (56 %), Tag 15 zurück 180 min (91 %), heute 90 min. Mitte 56 → 45–65, heute 71 → 6 über dem Ziel.
+       Zählte der 15. Tag mit: (14 · 56 + 91) ÷ 15 = 58,3 → 58 (so rechnete v322 mit 28 Tagen). */
+    { const kp = {}; for (let i = 14; i >= 1; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: 60 }) }; kp[vor(15)] = { rp: 50, hh: HH({ 20: 180 }) }; kp[TK] = { rp: 50, hh: HH({ 20: 90 }) };
+      await laden(page, daten(kp)); const d = await heuteDoc(page);
+      gleich('Ziel nur aus den 14 Tagen davor: der 15. zählt nicht (Mitte 56, nicht 58), 6 über dem Ziel', [await held(), d && d.koerper.belastung.ziel_prozent], [['71', '6 über dem Ziel'], 56]); }
     /* Daneben: nur heute und 4 Tage davor 90 min → 7 Tage: (5 · 135,322 + 2 · 90,215) ÷ 7 = 122,434; 28 Tage: (5 · 135,322 + 23 · 90,215) ÷ 28 = 98,270 → 1,2459 → 1,25 → „im grünen Bereich“.
-       Ziel: (4 · 71 + 24 · 56) ÷ 28 = 58,14 → 58. */
+       Ziel: (4 · 71 + 10 · 56) ÷ 14 = 60,29 → 60 → 50–70; heute 71 → 1 über dem Ziel, Gegen Ziel +1. */
     await laden(page, daten(last(4)));
-    gleich('… Verhältnis 1,25 liegt noch „im grünen Bereich“ (Grenze 1,3), Ziel 58 %', [await held(), await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s')], [['71', 'Ziel 58 % · erreicht'], '1,25', 'im grünen Bereich']);
+    gleich('… Verhältnis 1,25 liegt noch „im grünen Bereich“ (Grenze 1,3), Ziel 50–70, 1 darüber', [await held(), await leiste(), await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz')], [['71', '1 über dem Ziel'], ['50', '70'], '1,25', 'im grünen Bereich', '+1%']);
     /* Wortlaut an den Enden: 60 min = x, dann sind 180 min = 3x und 30 min = x ÷ 2 (gleiche Stufe). Heute und sechs Tage davor 180 min, Tage 7–27 zurück 60 min:
        7 Tage 3x; 28 Tage (7 · 3x + 21 · x) ÷ 28 = 1,5x → 2,00 → „zu viel auf einmal“. Mit 30 min: 0,5x ÷ ((3,5x + 21x) ÷ 28) = 0,5 ÷ 0,875 = 0,571 → 0,57 → „weniger als gewohnt“. */
     { const woche = min => { const kp = {}; for (let i = 27; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: i <= 6 ? min : 60 }) }; return kp; };
@@ -195,27 +204,29 @@ lauf(async () => {
       gleich('Verhältnis 0,57: „weniger als gewohnt“', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s')], ['0,57', 'weniger als gewohnt']); }
     /* Mit Erholung: 20 Nächte HRV immer 50 (Abweichung 0 → Mindestbreite 0,05), heute 48: HRV (ln 48 − ln 50) ÷ 0,05 = −0,040822 ÷ 0,05 = −0,8164;
        Trend (−0,040822 ÷ 7) ÷ 0,025 = −0,2333; Z = (0,4 · (−0,8164) + 0,2 · (−0,2333)) ÷ 0,6 = −0,6221 → Φ(0,2 − 0,3732) = Φ(−0,1732) = 0,4312 → 43 %, mäßig erholt → Faktor 0,85.
-       Ziel 59,75 · 0,85 = 50,79 → 51 (mit Faktor 1,85: 110 → Grenze 90). */
+       Faktor stufenlos: 0,6 + (43 − 17) ÷ (50 − 17) · 0,25 = 0,79697; Ziel 63,5 · 0,79697 = 50,61 → 51 → 40–60; heute 71 → 11 über dem Ziel.
+       (Bis v322 fester Faktor 0,85 der Stufe „mäßig“: Ziel 54.) */
     { const kp = last(7); for (let i = 20; i >= 0; i--) kp[vor(i)].nv = i ? 50 : 48;
       await laden(page, daten(kp));
-      gleich('Ziel mit Erholung 43 % (mäßig, Faktor 0,85): 51 %', await held(), ['71', 'Ziel 51 % · erreicht']);
+      const d = await heuteDoc(page);
+      gleich('Ziel mit Erholung 43 % (Faktor stufenlos 0,797): Mitte 51, 40–60, 11 darüber', [await held(), await leiste(), d && d.koerper.belastung.ziel_prozent], [['71', '11 über dem Ziel'], ['40', '60'], 51]);
       await bereich(page, 'heute'); await page.waitForTimeout(100);
       gleich('… die Erholung dazu zeigt auf Heute 43 %', await page.$$eval('#v-heute .tr-k', l => l.map(k => k.dataset.v + ' ' + k.querySelector('b').textContent).filter(x => /^erholung/.test(x))), ['erholung 43%']); }
-    /* Grenzen des Ziels: 28 Tage je 180 min → TRIMP 270,64 → 100 · (1 − e^(−2,4604)) = 91,5 → 91 %; Schnitt 91 → Ziel höchstens 90.
-       28 Tage je 10 min bei 102,5: x = 52,5 ÷ 140 = 0,375 → 0,375 · 0,64 · e^(0,72) = 0,24 · 2,054433 = 0,493064 je min → 4,93 → 4,4 → 4 %; Schnitt 4 → Ziel mindestens 20. */
+    /* Grenzen des Ziels: 28 Tage je 180 min → TRIMP 270,64 → 100 · (1 − e^(−2,4604)) = 91,5 → 91 %; Schnitt 91 → Ziel höchstens 90 → 80–100, im Ziel.
+       28 Tage je 10 min bei 102,5: x = 52,5 ÷ 140 = 0,375 → 0,375 · 0,64 · e^(0,72) = 0,24 · 2,054433 = 0,493064 je min → 4,93 → 4,4 → 4 %; Schnitt 4 → Ziel mindestens 20 → 10–30, noch 6. */
     { const kp = {}; for (let i = 28; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: 180 }) };
       await laden(page, daten(kp));
-      gleich('Ziel höchstens 90 % (Schnitt 91)', await held(), ['91', 'Ziel 90 % · erreicht']);
+      gleich('Ziel höchstens 90 (Schnitt 91): 80–100, im Ziel', [await held(), await leiste()], [['91', 'im Ziel'], ['80', '100']]);
       for (let i = 28; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 12: 10 }) };
       await laden(page, daten(kp));
-      gleich('Ziel mindestens 20 % (Schnitt 4)', await held(), ['4', 'Ziel 20 % · noch 16 bis zum Ziel']); }
-    /* Ab 7 Tagen mit Werten: sechs Tage davor → kein Ziel; sieben → Ziel 56 (Schnitt aus sieben Tagen mit 56 %) */
+      gleich('Ziel mindestens 20 (Schnitt 4): 10–30, noch 6 bis zum Ziel', [await held(), await leiste()], [['4', 'noch 6 bis zum Ziel'], ['10', '30']]); }
+    /* Ab 7 Tagen mit Werten: sechs Tage davor → kein Ziel, keine Leiste; sieben → Mitte 56 (Schnitt aus sieben Tagen mit 56 %) → 45–65, heute 71 → 6 über dem Ziel */
     { const kp = {}; for (let i = 6; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: i ? 60 : 90 }) };
       await laden(page, daten(kp));
-      gleich('Ziel: mit sechs Tagen davor noch keins', await held(), ['71', 'Ziel ab 7 Tagen mit Werten']);
+      gleich('Ziel: mit sechs Tagen davor noch keins', [await held(), await leiste()], [['71', 'Ziel ab 7 Tagen mit Werten'], []]);
       kp[vor(7)] = { rp: 50, hh: HH({ 20: 60 }) };
       await laden(page, daten(kp));
-      gleich('… mit sieben Tagen davor: Ziel 56 %', await held(), ['71', 'Ziel 56 % · erreicht']); }
+      gleich('… mit sieben Tagen davor: 45–65, 6 über dem Ziel', [await held(), await leiste()], [['71', '6 über dem Ziel'], ['45', '65']]); }
 
     /* f) Belastung von heute live aus den Pulsmessungen (Antwort der iPhone-App auf die Anfrage „stress“): Zeit je Stufe = Zeit bis zur nächsten Messung, höchstens 10 min;
           die letzte Messung zählt 1 min. 8:00 Puls 142, 8:30 Puls 60: 10 min (nicht 30) bei 140–145, 1 min bei 60–65 (unter der Schwelle).

@@ -1875,6 +1875,14 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 @media (max-width:360px){.subtabs.fuenf{gap:4px} .subtabs.fuenf button{font-size:var(--t-wert)}}
 
 .hk-bl{position:relative;display:block;width:100%;height:6px;margin-top:auto;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+/* Ziel als Bereich (seine Wahl 3B, 21.12.): Leiste 0–100 unter der großen Zahl der Belastung, der Bereich als helleres Stück mit seinen zwei Zahlen, heute endet im Punkt */
+.bl-ls{position:relative;height:6px;margin:16px 0 24px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.bl-ls i{position:absolute;top:0;height:6px;border-radius:3px}
+.bl-ls .bl-zb{background:color-mix(in srgb,var(--ink) 26%,transparent)}
+.bl-ls .bl-fg{left:0;background:linear-gradient(90deg,#E11D48,#F472B6)}
+.bl-ls em{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#F472B6;box-shadow:0 0 0 2px var(--bg)}
+.bl-ls span{position:absolute;top:12px;transform:translateX(-50%);font-family:var(--mono);font-size:var(--t-etikett);color:var(--mid)}
+.bl-hero .bl-ls + .sub{margin-top:0}
 .hk-bl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--pf-sport),var(--pf-sport2))}
 .hk-bl em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
 .hk-belastung .hk-n i{background:var(--pf-sport)}
@@ -8613,7 +8621,7 @@ function hPhasen(x) {
 function hTrio(tk, e, bq) {
   if (!istAn('gewicht')) return '';
   const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1], sc = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? slW('score', letzte) : null, z = bq ? blZiel(tk) : null;
-  const l = [bq ? { k: 'belastung', n: 'Belastung', p: bq.p, s: z ? 'Ziel ' + z : '', z, f1: '#E11D48', f2: '#F472B6' } : null,
+  const l = [bq ? { k: 'belastung', n: 'Belastung', p: bq.p, s: z ? (b => 'Ziel ' + b.lo + '–' + b.hi)(blZielB(tk)) : '', z, f1: '#E11D48', f2: '#F472B6' } : null,
     e ? { k: 'erholung', n: 'Erholung', p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), f1: ['var(--rot)', '#FF9F0A', 'var(--good)', '#6366F1'][erStufe(e.p)], f2: ['var(--rot)', '#FFB340', 'var(--pf-sport2)', '#818CF8'][erStufe(e.p)] } : null,
     sc != null ? { k: 'schlaf', n: 'Schlaf', p: sc, s: SB_STUFE[sbStufe(sc)], f1: 'var(--pf-uni2)', f2: '#93C5FD' } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
   if (l.length < 2) return '';
@@ -8637,7 +8645,7 @@ function hKacheln() {
       g: '<span class="er-t hk-er">' + e.teile.map(t => { const a = Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? ' gut' : ' aus') : ''; return '<span class="er-r c-' + t.q.f + a + '"><span>' + t.q.n + '</span>' + nLeiste(t.q.k === 'hrv' ? Math.log(t.v) : t.v, t.b) + '<b>' + ER_W[t.q.k](t.v) + '</b></span>'; }).join('') + '</span>' }); }
   /* Belastung (Auftrag 19.12.): heute gegen das Ziel, als Leiste mit dem Ziel als Strich */
   const bq = istAn('gewicht') ? blTag(tk) : null;
-  if (bq) { const z = blZiel(tk); l.push({ k: 'belastung', n: 'Belastung', v: String(bq.p), u: '%', s: z ? 'Ziel ' + z + ' %' : 'heute', c: '', go: 'data-h="erh" data-v="belastung"',
+  if (bq) { const zb = blZielB(tk), z = zb ? zb.z : null; l.push({ k: 'belastung', n: 'Belastung', v: String(bq.p), u: '%', s: zb ? 'Ziel ' + zb.lo + '–' + zb.hi + ' %' : 'heute', c: '', go: 'data-h="erh" data-v="belastung"',
     g: '<span class="hk-bl"><i style="width:' + bq.p + '%"></i>' + (z ? '<em style="left:' + z + '%"></em>' : '') + '</span>' }); }
   /* Schlaf: die letzte Nacht (bis heute), gegen den eigenen Bereich der Schlafdauer */
   const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1];
@@ -10862,7 +10870,7 @@ const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nq: v => kg(v, 0), nr: 
    je mehr schon war (wie Bevel). Richtwerte: 60 min locker ≈ 55 %, 60 min hart ≈ 78 %, ein Tag nur Alltag 15–30 %.
    Pulsmax: 208 − 0,7 · Alter (Tanaka 2001), höher, wenn die Uhr in den letzten 90 Tagen mehr gemessen hat (mindestens 2 Minuten in der Stufe und 1 Minute in der Stufe darunter); ohne Geburtstag 190.
    Pulsmax und Ruhepuls seit 21.12. dieselben wie für Zonen und Stress (pMax, pRuhe unter Cardio); bis v322 Ruhepuls des Tages aus Health, sonst Median der 7 Tage davor, sonst 60.
-   Ziel: Schnitt der Belastung der 28 Tage davor × Faktor aus der Erholung von heute (sehr gut 1,2 · gut 1,05 · mäßig 0,85 · wenig 0,6), zwischen 20 und 90 %.
+   Ziel: seit 21.12. ein Bereich (blZielB); bis v322 Schnitt der Belastung der 28 Tage davor × Faktor je Stufe der Erholung (1,2 · 1,05 · 0,85 · 0,6), zwischen 20 und 90 %.
    Verhältnis: Schnitt TRIMP der letzten 7 Tage ÷ Schnitt der 28 Tage (akut zu chronisch, Gabbett 2016): 0,8–1,3 heißt „wie gewohnt“, darüber steigt die Belastung schneller,
    als der Körper sie kennt. Ehrlich (Scheibe 7): Dass die Zahl Verletzungen vorhersagt, ist nicht belegt (Impellizzeri 2021: „Time to dismiss ACWR“; Lolli 2019 zur Kopplung);
    Track. zeigt sie nur als Anhaltspunkt, wie schnell die Belastung steigt. Gekoppelt gerechnet wie bei Gabbett, weil seine Grenzen dafür gelten (entkoppelt wäre es dieselbe
@@ -10898,11 +10906,19 @@ function blTrimp(tag) {
 const blProz = t => Math.round(100 * (1 - Math.exp(-t / BL_K)));
 function blTag(tag) { const q = blTrimp(tag); return q ? Object.assign(q, { p: blProz(q.t) }) : null; }
 function blSchnitt(tag, n, f) { const l = []; for (let i = 1; i <= n; i++) { const v = f(keyOf(addDays(parseKey(tag), -i))); if (v != null) l.push(v); } return l.length >= Math.min(7, n) ? schnitt(l) : null; }
-function blZiel(tag) {
-  const m = blSchnitt(tag, 28, d => { const q = blTag(d); return q ? q.p : null; }); if (m == null) return null;
-  const e = erTag(tag), f = e ? [0.6, 0.85, 1.05, 1.2][erStufe(e.p)] : 1;
-  return Math.round(clamp(m * f, 20, 90));
+/* Ziel als Bereich (sein Wort 21.12., Audit „Bester Weg“ Rang 4, wie Bevel: ein Bereich aus Erholung und den letzten rund 14 Tagen; Aussehen seine Wahl 3B): Mitte = Schnitt der
+   Belastung der 14 Tage davor (ab 7 Tagen mit Werten; bis v322 28 Tage) × Faktor aus der Erholung von heute, stufenlos durch die Mitten der Stufen (17 % → 0,6, 50 → 0,85,
+   75 → 1,05, 92 → 1,2; bis v322 je Stufe ein fester Faktor, so sprang das Ziel an der Grenze einer Stufe), zwischen 20 und 90; Bereich = Mitte ± 10, auf 5 gerundet.
+   → { z Mitte, lo, hi } oder null */
+const BL_F = [[17, 0.6], [50, 0.85], [75, 1.05], [92, 1.2]];
+function blZielB(tag) {
+  const m = blSchnitt(tag, 14, d => { const q = blTag(d); return q ? q.p : null; }); if (m == null) return null;
+  const e = erTag(tag), z = Math.round(clamp(m * (e ? alStuetz(BL_F, e.p) : 1), 20, 90)), lo = Math.round((z - 10) / 5) * 5;
+  return { z, lo, hi: lo + 20 };
 }
+const blZiel = tag => { const b = blZielB(tag); return b ? b.z : null; };
+/* Abstand zum Bereich in Prozentpunkten: darunter negativ, darüber positiv, im Bereich 0 */
+const blAbst = (p, b) => p < b.lo ? p - b.lo : p > b.hi ? p - b.hi : 0;
 function blVerh(tag) {
   const tr = d => { const q = blTag(d); return q ? q.t : null; }, a = blSchnitt(keyOf(addDays(parseKey(tag), 1)), 7, tr), c = blSchnitt(keyOf(addDays(parseKey(tag), 1)), 28, tr);
   return a != null && c ? Math.round(a / c * 100) / 100 : null;
@@ -10914,7 +10930,7 @@ const BLW = [
   { k: 'ht', n: 'Tagespuls', u: '/min', f: 'todo', v: d => (T.kp[d] || {}).ht, r: -1 },
   { k: 'en', n: 'Gesamtenergie', u: 'kcal', f: 'prom', v: d => { const x = T.kp[d] || {}; return typeof x.ka === 'number' || typeof x.kb === 'number' ? Math.round((x.ka || 0) + (x.kb || 0)) : null; } },
   { k: 'sc', n: 'Schritte', u: '', f: 'eig', v: d => (T.kp[d] || {}).sc },
-  { k: 'lz', n: 'Gegen Ziel', u: '%', f: 'uni', v: d => { const q = blTag(d), z = blZiel(d); return q && z ? Math.round((q.p / z - 1) * 100) : null; }, neg: 1 },
+  { k: 'lz', n: 'Gegen Ziel', u: '%', f: 'uni', v: d => { const q = blTag(d), b = blZielB(d); return q && b ? blAbst(q.p, b) : null; }, neg: 1 },   // seit 21.12. Abstand zum Bereich in Punkten (bis v322 in Prozent vom Ziel)
   { k: 'vh', n: 'Verhältnis', u: '', f: 'uni', v: blVerh }];
 /* ---------- Gesundheit: Stress ---------- */
 /* Stressmonitor (Auftrag 19.12.: „möglichst live wie bei Bevel, aber eigenes Design“; danach mit seinen Bildern aus Bevel: „Stressanzeige in eigenem Stil, aber gleiche Funktionsweise“).
@@ -11155,7 +11171,7 @@ function blKachel(w, tag) {
   const b = w.k === 'vh' ? [0.8, 1.3] : w.k === 'lz' ? null : band();
   let st = '', c = '';
   if (w.k === 'vh') { st = v > 1.5 ? 'zu viel auf einmal' : v > 1.3 ? 'steigt schnell' : v < 0.8 ? 'weniger als gewohnt' : 'im grünen Bereich'; c = v > 1.3 ? 'gw-aus' : v < 0.8 ? '' : 'gw-gut'; }
-  else if (w.k === 'lz') { st = v >= 0 ? 'über dem Ziel' : 'unter dem Ziel'; c = v >= 10 ? 'gw-er3' : ''; }
+  else if (w.k === 'lz') { st = v > 0 ? 'über dem Ziel' : v < 0 ? 'unter dem Ziel' : 'im Ziel'; c = v > 0 ? 'gw-er3' : v === 0 ? 'gw-gut' : ''; }
   else if (b) { st = v > b[1] ? 'über normal' : v < b[0] ? 'unter normal' : 'normal'; c = st === 'normal' ? '' : (v > b[1] ? 1 : -1) * (w.r || 1) > 0 ? 'gw-gut' : 'gw-aus'; }
   const z = w.k === 'vh' ? kg(v, 2) : w.k === 'lz' ? (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) : w.k === 'sc' || w.k === 'en' ? Math.round(v).toLocaleString('de-DE') : String(Math.round(v));
   const bb = b ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : null;
@@ -11242,10 +11258,13 @@ function stBlattHTML() {
   return h + (tr ? secHTML('Trends') + '<div class="gw-raster">' + tr + '</div>' : '');
 }
 function blSeiteHTML() {
-  const tag = todayKey(), q = blTag(tag), z = blZiel(tag);
+  const tag = todayKey(), q = blTag(tag), zb = blZielB(tag);
   let h = '';
-  if (q) h = '<section class="hero w-hero bl-hero"><p class="date">Belastung heute</p><h1><span class="num">' + q.p + '</span><span class="unit">%</span></h1><p class="sub">' +
-    (z ? 'Ziel ' + z + ' %' + (q.p < z ? ' · noch ' + (z - q.p) + ' bis zum Ziel' : ' · erreicht') : 'Ziel ab 7 Tagen mit Werten') + '</p></section>';
+  /* Seine Wahl 3B (21.12.): unter der großen Zahl eine Leiste 0–100, der Bereich als helleres Stück mit seinen zwei Zahlen, die Linie von heute endet im Lichtpunkt */
+  if (q) { const d = zb ? blAbst(q.p, zb) : 0;
+    h = '<section class="hero w-hero bl-hero"><p class="date">Belastung heute</p><h1><span class="num">' + q.p + '</span><span class="unit">%</span></h1>' +
+      (zb ? '<div class="bl-ls" aria-hidden="true"><i class="bl-zb" style="left:' + zb.lo + '%;width:' + (zb.hi - zb.lo) + '%"></i><i class="bl-fg" style="width:' + q.p + '%"></i><em style="left:' + q.p + '%"></em><span style="left:' + zb.lo + '%">' + zb.lo + '</span><span style="left:' + zb.hi + '%">' + zb.hi + '</span></div>' : '') +
+      '<p class="sub">' + (!zb ? 'Ziel ab 7 Tagen mit Werten' : d < 0 ? 'noch ' + -d + ' bis zum Ziel' : d > 0 ? d + ' über dem Ziel' : 'im Ziel') + '</p></section>'; }
   else h = '<section class="hero w-hero bl-hero"><p class="date">Belastung heute</p><h1><span class="num">–</span></h1><p class="sub">' + (HUELLE ? 'Puls von heute wird geladen …' : 'Belastung kommt aus der iPhone-App.') + '</p></section>';
   const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).join('');   // die Belastung selbst steht groß oben
   return h + stKarteHTML() + (k ? secHTML('Werte des Tages') + '<div class="gw-raster">' + k + '</div>' : '');
@@ -12183,7 +12202,7 @@ function svHeute() {
   if (ln && keyOf(addDays(parseKey(ln), 1)) >= tk) { const q = sbScore(ln), b = sbBilanz(ln), h = sbHeute(ln), t = sbTipp(ln);
     k.schlaf = Object.assign({ nacht: ln }, q ? { score: q.p, stufe: SB_STUFE[sbStufe(q.p)] } : {}, b ? { bilanz_min_7_tage: b.v } : {}, { bedarf_heute_h: svR(h.soll / 60, 2) }, E.slb ? { bedarf_selbst_h: svR(E.slb / 60, 2) } : {}, h.bett != null ? { ins_bett: slUhr(h.bett) } : {},
       t ? { baustelle: t.t, rat: t.s } : {}, sbAbfall(ln) != null ? { herzfrequenzabfall_prozent: sbAbfall(ln) } : {}); }
-  const bq = blTag(tk); if (bq) k.belastung = Object.assign({ prozent: bq.p }, blZiel(tk) != null ? { ziel_prozent: blZiel(tk) } : {}, blVerh(tk) != null ? { verhaeltnis_7_zu_28: blVerh(tk) } : {});
+  const bq = blTag(tk); if (bq) { const zb = blZielB(tk); k.belastung = Object.assign({ prozent: bq.p }, zb ? { ziel_prozent: zb.z, ziel_bereich: [zb.lo, zb.hi] } : {}, blVerh(tk) != null ? { verhaeltnis_7_zu_28: blVerh(tk) } : {}); }
   const sx = (T.kp[tk] || {}).sz; if (sx) k.stress = { schnitt: sx[0], wach: sx[1], im_schlaf: sx[2], hoechster: sx[3], niedrigster: sx[4], minuten_gering_mittel_hoch: (T.kp[tk] || {}).sm || null };
   o.koerper = k;
   /* Track.-Alter (v265): Zahl, Unterschied zum echten Alter, Spanne, Tempo und je Teil Wert und Jahre (180 Tage); ohne Geburtstag oder Daten fehlt es */
