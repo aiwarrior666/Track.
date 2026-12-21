@@ -75,5 +75,18 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 5. Bögen (seine Wahl 1A): überall der Dreiviertel-Bogen; die Seite Belastung bekommt oben die Kopf-Karte wie die Erholung (Bogen links, Wort und Satz rechts) */
+  {
+    const { browser, page, fehler } = await auf();
+    const dreiviertel = sel => page.evaluate(q => { const b = document.querySelector(q); return !!b && /^188\.5 /.test(b.getAttribute('stroke-dasharray') || ''); }, sel);
+    await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs [data-v="erholung"]'); await kurz(page, 400);
+    p.ok('5. Kopf der Erholung: Dreiviertel-Bogen (kein voller Ring)', await dreiviertel('#v-gewicht .er-kopf .er-ring .tr-bg'));
+    await page.click('#v-gewicht .subtabs [data-v="belastung"]'); await kurz(page, 400);
+    p.ok('5. Kopf der Belastung: Karte mit Dreiviertel-Bogen, Wort und Satz', await dreiviertel('#v-gewicht .bl-hero.er-kopf .er-ring .tr-bg') && await page.evaluate(() => { const k = document.querySelector('#v-gewicht .bl-hero .er-kt'); return !!k && !!k.querySelector('b').textContent && !!k.querySelector('.sub').textContent; }));
+    p.ok('5. keine Leiste mehr auf der Seite Belastung', await page.evaluate(() => !document.querySelector('#v-gewicht .bl-ls')));
+    if (fehler.length) p.ok('5. ohne Seitenfehler', false, fehler.join(' | '));
+    await browser.close();
+  }
+
   await p.ende();
 });

@@ -699,12 +699,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .al-l b.gut{color:var(--good)} .al-l b.aus{color:var(--danger)}
 .al-q{line-height:1.45}
 .es-geb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px} .es-geb span{font-size:var(--t-wert)} .es-geb input{width:auto;min-width:150px;text-align:center} .es-geb input::-webkit-date-and-time-value{text-align:center}   /* kurzes Feld rechts in der Zeile: Datum mittig (sein Bild 17.12.: stand links im Feld, rechts leer); breite Felder bleiben linksbündig wie Textfelder */
-.er-ring{position:relative;width:76px;height:76px}
-.er-ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.er-g1{stop-color:var(--e1)} .er-g2{stop-color:var(--e2)}
-.er-bg{fill:none;stroke:var(--fill);stroke-width:5}
-.er-fg{fill:none;stroke:url(#er-g);stroke-width:5;stroke-linecap:round}   /* ohne Schein (sein Wort 19.12.: Schein nur an Linien von Graphen) */
-#v-gewicht .er-fg{stroke:url(#er-g-n)}   /* eigener Verlauf auf der Nacht-Seite (v257): Mit zwei gleichen ids nahm der Ring den aus dem verborgenen Heute */
+.er-ring{position:relative;width:84px;height:84px}
+.er-ring svg{width:100%;height:100%;overflow:visible}   /* seit Bausitzung 2 ein Dreiviertel-Bogen (bgSVG), nicht mehr gedreht */
 .er-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:400;font-size:var(--t-mittel);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .er-ring b small{font-family:var(--body);font-size:var(--t-etikett);font-weight:500;color:var(--muted);margin-left:1px}
 .er-t{display:grid;gap:8px;min-width:0}
@@ -1867,13 +1863,6 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 
 .hk-bl{position:relative;display:block;width:100%;height:6px;margin-top:auto;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
 /* Ziel als Bereich (seine Wahl 3B, 21.12.): Leiste 0–100 unter der großen Zahl der Belastung, der Bereich als helleres Stück mit seinen zwei Zahlen, heute endet im Punkt */
-.bl-ls{position:relative;height:6px;margin:16px 0 24px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
-.bl-ls i{position:absolute;top:0;height:6px;border-radius:3px}
-.bl-ls .bl-zb{background:color-mix(in srgb,var(--ink) 26%,transparent)}
-.bl-ls .bl-fg{left:0;background:linear-gradient(90deg,#68ADF3,var(--blf,#0A84FF))}   /* großer Bau 21.12.: Orange wie der Bogen, Ende in der Farbe des Werts */
-.bl-ls em{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#FFFFFF}   /* weißer Punkt im Ende wie an den Bögen */
-.bl-ls span{position:absolute;top:12px;transform:translateX(-50%);font-family:var(--mono);font-size:var(--t-etikett);color:var(--mid)}
-.bl-hero .bl-ls + .sub{margin-top:0}
 .hk-bl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--pf-belastung3),var(--pf-belastung))}
 .hk-bl em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
 .hk-belastung .hk-n i{background:var(--pf-belastung)}
@@ -1918,9 +1907,9 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 
 /* Test (sein Wort 21.12. nach v326: „ich will mal testen, ALLES, was Farbe hat, 2 % Glow geben“): derselbe Schein wie an den Kurven (2 % der Größe, Deckkraft 70 %) an allen Bögen und Ringen
    (#g-schein-b, Maß 100 → 2) und an farbigen Leisten und Punkten (drop-shadow mit Radius 4 px = Abweichung 2). Schrift und Knöpfe bleiben ohne. Nach seinem Urteil bleiben oder zurück. */
-.tr-vl,.tr-ein,.st-fg,.er-fg{filter:url(#g-schein-b)}
-.ph-bar i{--gs-c:var(--c)} .bl-ls .bl-fg{--gs-c:var(--blf,#0A84FF)} .hk-bl i{--gs-c:var(--pf-belastung)} .hk-n i{--gs-c:var(--pf-koerper)} .hk-training .hk-n i,.hk-woche i.an{--gs-c:var(--pf-training)} .hk-belastung .hk-n i{--gs-c:var(--pf-sport)}
-.ph-bar i,.bl-ls .bl-fg,.hk-bl i,.hk-n i,.hk-woche i.an{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--gs-c) 70%,transparent))}
+.tr-vl,.tr-ein,.st-fg{filter:url(#g-schein-b)}
+.ph-bar i{--gs-c:var(--c)} .hk-bl i{--gs-c:var(--pf-belastung)} .hk-n i{--gs-c:var(--pf-koerper)} .hk-training .hk-n i,.hk-woche i.an{--gs-c:var(--pf-training)} .hk-belastung .hk-n i{--gs-c:var(--pf-sport)}
+.ph-bar i,.hk-bl i,.hk-n i,.hk-woche i.an{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--gs-c) 70%,transparent))}
 </style>
 <script>
 /* Ränder für Notch und Home-Balken (v197): Die iPhone-App liefert sie erst, nachdem die Seite geladen ist; bis dahin lag alles 47 px zu hoch und die Karten auf Heute schrumpften sichtbar.
@@ -8717,6 +8706,12 @@ function bgFuell(k, p, zb) {
 }
 const bgPunkt = (pe, r = 1.9) => '<circle class="tr-pkt" cx="' + pe[0].toFixed(2) + '" cy="' + pe[1].toFixed(2) + '" r="' + r + '"/>';
 const bgZiel = zb => zb ? bgStueck(zb.lo, zb.hi, 47.5, 'class="tr-zl"') : '';
+/* Ein Bogen über drei Viertel als SVG (Bausitzung 2, seine Wahl 1A: dieselbe Form überall, auf Heute, im Kopf der Seiten Erholung und Belastung): k 'belastung' (mit Ziel zb) oder eine Bewertung */
+function bgSVG(k, p, zb) {
+  const r = 40, U = 2 * Math.PI * r, bog = U * 0.75, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; };
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr-bg" cx="50" cy="50" r="' + r + '" stroke-dasharray="' + bog.toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(135 50 50)"/>' +
+    bgFuell(k, p, zb) + bgZiel(zb) + bgPunkt(an(clamp(p, 0, 100) / 100)) + '</svg>';
+}
 /* Drei Zeichen nebeneinander (sein Wort 19.12. zu Bevels drei Ringen: „eigenes Design, Wiedererkennungszeichen“; seine Wahl A aus Tafel 4 neu): je ein Bogen über drei Viertel,
    der im Lichtpunkt endet wie jede Kurve in Track. Farben seit dem großen Bau 21.12. wie oben. */
 function hTrio(tk, e, bq) {
@@ -8726,12 +8721,7 @@ function hTrio(tk, e, bq) {
     e ? { k: 'erholung', n: 'Erholung', p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), st: erStufe(e.p) } : null,
     sc != null ? { k: 'schlaf', n: 'Schlaf', p: sc, s: SB_STUFE[sbStufe(sc)], st: sbStufe(sc) } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
   if (l.length < 2) return '';
-  const zeichen = q => {
-    const r = 40, U = 2 * Math.PI * r, bog = U * 0.75, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; }, pe = an(q.p / 100);
-    return '<span class="tr-bogen"><svg viewBox="0 0 100 100" aria-hidden="true">' +
-      '<circle class="tr-bg" cx="50" cy="50" r="' + r + '" stroke-dasharray="' + bog.toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(135 50 50)"/>' +
-      bgFuell(q.k, q.p, q.zb) + bgZiel(q.zb) + bgPunkt(pe) + '</svg><b>' + q.p + '<small>%</small></b></span>';
-  };
+  const zeichen = q => '<span class="tr-bogen">' + bgSVG(q.k, q.p, q.zb) + '<b>' + q.p + '<small>%</small></b></span>';
   const farbe = q => q.k === 'belastung' ? q.f : q.st === 3 ? SIG[1] : BEW_F[q.st];
   return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + farbe(q) + ';--t2:' + farbe(q) + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + ' ' + q.p + ' %">' + zeichen(q) +
     '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
@@ -10168,10 +10158,9 @@ function nGwk(w0, tag) {
 function erSeiteHTML(tag) {
   const e = erTag(tag), s = e ? erStufe(e.p) : 0, sc = slW('score', tag);
   let h = '';
-  if (e) { const r = 33, u = 2 * Math.PI * r;
+  if (e) {
     const tl = e.teile.map(t => [t.q.n, ER_W[t.q.k](t.v).replace(/<[^>]+>/g, ''), Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? 'gut' : 'aus') : '']);   // die Teile stehen nicht mehr als Zeilen da (sein Wort „doppelt“), als Daten aber für Prüfungen
-    h = '<div class="card er-kopf er-s' + s + '" role="group" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + '" data-teile="' + esc(tl.map(t => t[0] + ' ' + t[1]).join('|')) + '" data-farbe="' + esc(tl.map(t => t[0] + (t[2] ? ':' + t[2] : '')).join('|')) + '"><span class="er-ring"><svg viewBox="0 0 76 76" aria-hidden="true"><defs><linearGradient id="er-g-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="er-g1"/><stop offset="1" class="er-g2"/></linearGradient></defs>' +
-      '<circle class="er-bg" cx="38" cy="38" r="' + r + '"/><circle class="er-fg" cx="38" cy="38" r="' + r + '" stroke-dasharray="' + (u * e.p / 100).toFixed(1) + ' ' + u.toFixed(1) + '"/></svg><b>' + e.p + '<small>%</small></b></span>' +
+    h = '<div class="card er-kopf er-s' + s + '" role="group" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + '" data-teile="' + esc(tl.map(t => t[0] + ' ' + t[1]).join('|')) + '" data-farbe="' + esc(tl.map(t => t[0] + (t[2] ? ':' + t[2] : '')).join('|')) + '"><span class="er-ring">' + bgSVG('erholung', e.p) + '<b>' + e.p + '<small>%</small></b></span>' +   // seine Wahl 1A: Dreiviertel-Bogen wie auf Heute (bis v328 voller Ring)
       '<span class="er-kt"><b>' + ER_WORT[s] + '</b><span>' + esc(erWarum(e)) + '</span></span></div>'; }
   const k = NW.map(w => nGwk(w, tag)).join('') + (sc != null ? '<button type="button" class="gwk" style="--pg:var(--pf-schlaf)" data-g="zuschlaf" data-v="score" aria-label="Schlafscore ' + sc + ', Schlaf zeigen"><span class="nw-n">Schlafscore</span><b>' + sc + '</b>' +
     '<span class="nw-b"></span><span class="gw-s gw-er' + sbStufe(sc) + '">' + SB_STUFE[sbStufe(sc)] + '</span></button>' : '');
@@ -11386,10 +11375,12 @@ function blSeiteHTML() {
   let h = '';
   /* Seine Wahl 3B (21.12.): unter der großen Zahl eine Leiste 0–100, der Bereich als helleres Stück mit seinen zwei Zahlen, die Linie von heute endet im Lichtpunkt */
   if (q) { const d = zb ? blAbst(q.p, zb) : 0;
-    h = '<section class="hero w-hero bl-hero"><p class="date">Belastung heute</p><h1><span class="num">' + q.p + '</span><span class="unit">%</span></h1>' +
-      (zb ? '<div class="bl-ls" aria-hidden="true"><i class="bl-zb" style="left:' + zb.lo + '%;width:' + (zb.hi - zb.lo) + '%"></i><i class="bl-fg" style="width:' + q.p + '%;--blf:' + blF(q.p, zb.hi) + '"></i><em style="left:' + q.p + '%"></em><span style="left:' + zb.lo + '%">' + zb.lo + '</span><span style="left:' + zb.hi + '%">' + zb.hi + '</span></div>' : '') +
-      '<p class="sub">' + (!zb ? 'Ziel ab 7 Tagen mit Werten' : d < 0 ? 'noch ' + -d + ' bis zum Ziel' : d > 0 ? d + ' über dem Ziel' : 'im Ziel') + '</p></section>'; }
-  else h = '<section class="hero w-hero bl-hero"><p class="date">Belastung heute</p><h1><span class="num">–</span></h1><p class="sub">' + (HUELLE ? 'Puls von heute wird geladen …' : 'Belastung kommt aus der iPhone-App.') + '</p></section>';
+    /* Seine Wahl 1A (Bausitzung 2): oben dieselbe Karte wie bei der Erholung, Bogen links (Ziel als feine Linie außen), Wort und Satz rechts; bis v328 große Zahl mit Leiste */
+    const wort = !zb ? 'heute' : d < 0 ? 'wenig belastet' : d > 0 ? 'stark belastet' : 'im Ziel';
+    h = '<div class="card er-kopf bl-hero" role="group" aria-label="Belastung ' + q.p + ' %, ' + wort + '"><span class="er-ring">' + bgSVG('belastung', q.p, zb) + '<b><span class="num">' + q.p + '</span><small>%</small></b></span>' +
+      '<span class="er-kt"><b style="color:' + blF(q.p, zb && zb.hi) + '">' + wort + '</b><span><span class="sub">' + (!zb ? 'Ziel ab 7 Tagen mit Werten' : d < 0 ? 'noch ' + -d + ' bis zum Ziel' : d > 0 ? d + ' über dem Ziel' : 'im Ziel') + '</span>' +
+      (zb ? ' · Ziel <span class="bl-z">' + zb.lo + '</span>–<span class="bl-z">' + zb.hi + '</span>' : '') + '</span></span></div>'; }
+  else h = '<div class="card er-kopf bl-hero" role="group"><span class="er-ring">' + bgSVG('belastung', 0) + '<b><span class="num">–</span></b></span><span class="er-kt"><b>Belastung</b><span class="sub">' + (HUELLE ? 'Puls von heute wird geladen …' : 'Belastung kommt aus der iPhone-App.') + '</span></span></div>';
   const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).join('');   // die Belastung selbst steht groß oben
   return h + stKarteHTML() + (k ? secHTML('Werte des Tages') + '<div class="gw-raster">' + k + '</div>' : '');
 }

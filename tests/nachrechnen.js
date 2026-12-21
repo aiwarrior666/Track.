@@ -128,7 +128,7 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, { E: { geb: '1996-12-09', sex: 'm' } }) });
     const held = async () => { await unter(page, 'belastung'); await page.waitForTimeout(80); return [await text(page, '#v-gewicht .bl-hero .num'), await text(page, '#v-gewicht .bl-hero .sub')]; };
     const zahl = async () => (await held())[0];
-    const leiste = () => page.$$eval('#v-gewicht .bl-hero .bl-ls span', l => l.map(e => e.textContent));
+    const leiste = () => page.$$eval('#v-gewicht .bl-hero .bl-z', l => l.map(e => e.textContent));   // seit Bausitzung 2 (1A) stehen die Grenzen des Ziels im Satz der Kopf-Karte, die Leiste ist ein Bogen
     /* a) Alter: geboren 9.12.1996, heute 9.12.2026 = 10 957 Tage ÷ 365,2425 = 29,99925 Jahre → Pulsmax 208 − 0,7 · 29,99925 = 187,0005. Ruhepuls 50 → Reserve 137,0005.
           30 min bei 142,5: x = 92,5 ÷ 137,0005 = 0,67518 → 0,67518 · 0,64 · e^(1,29635) = 0,43212 · 3,65592 = 1,57979 je min → 47,39
           20 min bei 102,5: x = 52,5 ÷ 137,0005 = 0,38321 → 0,38321 · 0,64 · e^(0,73577) = 0,24526 · 2,08709 = 0,51187 je min → 10,24
