@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Track.</title>
+<title>Stride.</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Track.">
+<meta name="apple-mobile-web-app-title" content="Stride.">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0A0A0B">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -385,11 +385,14 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
 .chart text{font-size:var(--t-etikett);fill:var(--muted);font-variant-numeric:tabular-nums}
 .g-grid{stroke:var(--line);stroke-width:.5}
+.g-ax{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--muted);paint-order:stroke;stroke:var(--cut);stroke-width:3px;stroke-linejoin:round}   /* großer Bau 21.12. (2B): Werte und Daten an den Graphen */
+.g-tick{stroke:var(--line);stroke-width:1}
 /* Graphen (v91, sein Wunsch: moderner, „weiche Linie statt feste Punkte“): Die Linie läuft als Kurve durch alle echten Werte (kurve()), die Fläche darunter läuft nach unten aus
    (Verlauf #g-fade, steht einmal am Anfang der Seite), auf der Linie sitzt nur noch der letzte Wert mit einem leichten Schein. */
 .g-area{fill:url(#g-fade)}
 .gf1{stop-opacity:0}
-/* Linie wie in seinem Vorbild (v202, „eins zu eins“): überall genau 1,5 pt, egal wie breit der Graph gezeichnet wird, mit weichem Schein (#g-schein; v207 etwas kräftiger und leicht nach oben); v206 hier zusammengefasst statt in drei Schichten.
+/* Schein seit dem großen Bau 21.12. (seine Wahl 3A): 2 % der Diagrammhöhe, groß #g-schein (2,8), klein #g-schein-k (0,5), Deckkraft 70 %, ohne Versatz.
+   Linie wie in seinem Vorbild (v202, „eins zu eins“): überall genau 1,5 pt, egal wie breit der Graph gezeichnet wird, mit weichem Schein (#g-schein; v207 etwas kräftiger und leicht nach oben); v206 hier zusammengefasst statt in drei Schichten.
    Am Ende seit v207 wieder ein Punkt, aber klein (4 pt, bis v201 9 pt mit Hof) */
 .g-trend{fill:none;stroke:url(#g-linie) var(--at);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:url(#g-schein)}
 .g-end{fill:none;stroke:url(#g-linie) var(--at);stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}   /* ohne Filter: Bei einem Element ohne Fläche zeichnet ein Filter nichts */
@@ -633,7 +636,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .l-glas{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px;border-radius:var(--r-teil);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--rand-s)}
 .l-glas span{display:block;font-size:var(--t-etikett);color:var(--muted)} .l-glas div>small{display:block;font-size:var(--t-etikett);font-weight:600;color:var(--muted)} .l-glas div>small.up{color:var(--good)} .l-glas div>small.down{color:var(--rot)} .l-glas b{font-family:var(--mono);font-size:var(--t-reiter);font-weight:400;white-space:nowrap} .l-glas small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px}
 #an-body .l-aendern{width:100%;margin-top:24px;text-align:center}
-.f-sp path:not(.g-end){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:url(#g-schein)}
+.f-sp path:not(.g-end){fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:url(#g-schein-k)}   /* großer Bau 21.12. (3A): Schein 2 % der Höhe, hier 24 pt → 0,5 */
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 /* Farben der Bereiche (v242, sein Wunsch „Bereiche kennzeichnen“): fest, nicht die Akzentfarbe, damit sie sich nie mit ihr beißen */
@@ -719,7 +722,7 @@ circle.nk-p{fill:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
 .nk-a{stroke:var(--surface-solid,var(--bg));stroke-width:2;vector-effect:non-scaling-stroke}   /* Farbe am Punkt: die zweite des Werts (v246) */
 /* Schlafphasen (v242): Farben je Phase wie Apple Health und Whoop sie ordnen (wach warm, REM hell, Kern blau, Tief violett). Stücke als scharfe Blöcke (Rundung 2) mit dem Schein der Graphen,
    keine Kapseln (die mag er nicht); Wechsel als Haarlinie; Anteile als eine 3-px-Linie aus Stücken wie der Fortschritt */
-:root{--fl:.22;--ph0:#FB923C;--ph1:#22D3EE;--ph2:#3B82F6;--ph3:#8B5CF6}
+:root{--fl:.18;--ph0:#FB923C;--ph1:#22D3EE;--ph2:#3B82F6;--ph3:#8B5CF6}
 .ph-card{padding-top:12px;padding-bottom:14px;margin-bottom:12px}
 .ph-svg .ph-h{stroke:var(--line);stroke-width:.5}
 .ph-svg .ph-v{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -1794,7 +1797,7 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .gw-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
 .gw-s.gw-gut{color:var(--good)} .gw-s.gw-er2{color:#30D158} .gw-s.gw-er1{color:#FFD60A} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600} .gw-s.gw-blh{color:#F2461E}
 /* Heute (seine Wahl B 19.12., sein Bild: Kurven ohne Aussage und ohne Schein): Linien mit dem Schein der übrigen Graphen, Teile der Erholung, Phasen der Nacht */
-.hk-sp path:not(.g-end){filter:url(#g-schein)}
+.hk-sp path:not(.g-end){filter:url(#g-schein-k)}
 .hk .ph-bar.hk-ph{width:100%;margin:auto 0 0;height:6px}
 .hk .ph-bar.hk-ph i{border-radius:3px}
 .hk-pl{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:4px;font-family:var(--mono);font-size:var(--t-neben);color:var(--muted)}
@@ -1918,7 +1921,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="g-rechts" x1=".85" x2="1"><stop offset="0"/><stop offset=".25" stop-opacity=".85"/><stop offset=".75" stop-opacity=".15"/><stop offset="1" stop-opacity="0"/></linearGradient>
 <mask id="g-auslauf" mask-type="alpha" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#g-rechts)"/></mask>
-<linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="280"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".8"/></feComponentTransfer><feOffset in="s" dy="-1" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
+<linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="280"><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="g-schein-k" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="80"><feGaussianBlur in="SourceGraphic" stdDeviation=".5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
 <div id="bb-bar" hidden><span>Seite anpassen</span><button type="button" id="bb-fertig">Fertig</button></div>
 <div class="scroll" id="scroll">
 <div class="app">
@@ -3852,6 +3855,34 @@ function gFlaeche(line, start, base, farbe, rand = 360, klasse = 'g-area') {
     ' d="' + line + (rand ? ' H' + rand : '') + ' V' + base + ' H' + start + ' Z"/>';
 }
 
+/* Achsen der großen Graphen (großer Bau 21.12., seine Wahl 2B und 5B): Werte klein über leisen Linien links, Datum unten mit kurzen Strichen; der Graph bleibt randlos,
+   der Endpunkt sitzt wie bisher am Rand (G_RAND). Die Schrift hat einen Rand in der Farbe der Fläche (--cut), damit sie die Kurve nicht verdeckt.
+   gSkala: runde Schritte über den Bereich; gAchseY: Linien und Werte; gAchseX: Daten (x in Einheiten des Graphen) */
+function gSkala(lo, hi, n = 3) {
+  if (!(hi - lo > 1e-9)) { const m = (hi + lo) / 2, d = Math.max(Math.abs(m) * 0.02, 0.5); lo = m - d; hi = m + d; }
+  const roh = (hi - lo) / n, e = Math.pow(10, Math.floor(Math.log10(roh))), step = [1, 2, 2.5, 5, 10].map(k => k * e).find(q => q >= roh) || 10 * e;
+  return { lo: Math.floor(lo / step + 1e-9) * step, hi: Math.ceil(hi / step - 1e-9) * step, step };
+}
+function gAchseY(sk, Y, VW, w, x = 16) {
+  let g = ''; const f = v => v.toFixed(1);
+  for (let v = sk.lo, i = 0; v <= sk.hi + sk.step * 1e-6 && i < 8; v += sk.step, i++) {
+    const y = Y(v); g += '<line class="g-grid" x1="0" x2="' + VW + '" y1="' + f(y) + '" y2="' + f(y) + '"/><text class="g-ax" x="' + x + '" y="' + f(y - 5) + '">' + w(Math.abs(v) < sk.step * 1e-6 ? 0 : v) + '</text>';
+  }
+  return g;
+}
+function gAchseX(l, base, VW, x0 = 16) {
+  return l.map((q, i) => { const x = clamp(q[0], x0, VW - x0), a = i === 0 ? 'start' : i === l.length - 1 ? 'end' : 'middle';
+    return '<line class="g-tick" x1="' + q[0].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y1="' + base + '" y2="' + (base + 4) + '"/><text class="g-ax" text-anchor="' + a + '" x="' + x.toFixed(1) + '" y="' + (base + 17) + '">' + q[1] + '</text>'; }).join('');
+}
+/* Daten für die Achse unten: Anfang, zwei Zwischenstellen, Ende („heute“, wenn es heute ist); X wandelt einen Tag in die Stelle */
+function gDaten(von, bis, X) {
+  const a = parseKey(von).getTime(), b = parseKey(bis).getTime(), tage = Math.round((b - a) / 864e5), lab = d => d === todayKey() ? 'heute' : DF_SHORT.format(parseKey(d)).replace('.', '');
+  if (tage < 2) return [[X(bis), lab(bis)]];
+  const n = tage >= 9 ? 3 : 2, l = [];
+  for (let i = 0; i <= n; i++) { const d = i === n ? bis : keyOf(addDays(parseKey(von), Math.round(tage * i / n))); l.push([X(d), lab(d)]); }
+  return l;
+}
+
 /* Weiche Linie durch alle Punkte [x, y] (x steigend), als Pfad. Monotone kubische Interpolation (Fritsch und Carlson): Die Kurve geht durch jeden echten Wert und schwingt
    dazwischen nicht über, sie zeigt also kein Hoch oder Tief, das es nicht gab. Bei einem Wendepunkt ist die Steigung 0, sonst das harmonische Mittel der beiden Nachbarsteigungen. */
 /* Kleiner Punkt am Ende der Linie (v207, sein Wort: „mini Punkt am Ende der Linie, aber edel und klein“): ein Pfad ohne Länge mit runder Kappe.
@@ -3874,7 +3905,7 @@ function kurve(p) {
 }
 /* ohne (v269): Form aus Entwurf A, randlos ohne Achsen und Daten; die Werte zeigt das Ablesen */
 function chartSVG(pts, t0, ohne) {
-  const VW = 360, VH = ohne ? 140 : 200, L = ohne ? 0 : 34, R = G_RAND, T = 12, B = ohne ? 8 : 26;
+  const VW = 360, VH = ohne ? 168 : 200, L = ohne ? 0 : 34, R = G_RAND, T = ohne ? 18 : 12, B = 26;   // ohne: randlos mit Achsen innen (großer Bau 21.12., 2B und 5B)
   const tMax = pts[pts.length - 1].t;   // Die Achse endet beim letzten Wiegen.
   let tMin = pts[0].t;
   if (tMax - tMin < 6) tMin = tMax - 6;
@@ -3884,12 +3915,14 @@ function chartSVG(pts, t0, ohne) {
   if (showGoal) { lo = Math.min(lo, W.goal); hi = Math.max(hi, W.goal); }
   if (hi - lo < 1) { const mid = (hi + lo) / 2; lo = mid - 0.5; hi = mid + 0.5; }
   const step = [0.2, 0.5, 1, 2, 5, 10, 20, 50].find(s => s >= (hi - lo) / 3) || 100;
-  if (ohne) { const rand = (hi - lo) * .08; lo -= rand; hi += rand; } else { lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step; }
+  const sk = ohne ? gSkala(lo, hi) : null;
+  if (ohne) { lo = sk.lo; hi = sk.hi; } else { lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step; }
   const X = t => L + (t - tMin) / (tMax - tMin) * (VW - L - R), Y = v => T + (hi - v) / (hi - lo) * (VH - T - B);
   const f = n => n.toFixed(1), base = VH - B;
   const tip = e => (e.t === t0 ? 'Heute' : DF_SHORT.format(dayDate(e.t))) + ' · ' + kg(e.w, 1) + ' kg · Schnitt ' + kg(e.m, 1);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Gewichtsverlauf mit ' + schnittT() + '"' + scrubAttr(pts.map(e => [X(e.t), Y(e.m), tip(e)])) + '>';
   const steps = Math.round((hi - lo) / step);
+  if (ohne) s += gAchseY(sk, Y, VW, v => kg(v, sk.step < 1 ? 1 : 0) + ' kg');
   for (let i = 0; i <= (ohne ? -1 : steps); i++) {
     const v = lo + i * step;
     s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
@@ -3901,7 +3934,7 @@ function chartSVG(pts, t0, ohne) {
   s += gFlaeche(line, f(X(pts[0].t)), base);
   s += pts.map(e => '<circle class="g-raw" cx="' + f(X(e.t)) + '" cy="' + f(Y(e.w)) + '" r="1.8"/>').join('');
   s += '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
-  if (ohne) return s + '</svg>';
+  if (ohne) return s + gAchseX(gDaten(keyOf(dayDate(tMin)), keyOf(dayDate(tMax)), d => X(dayNum(d))), base, VW) + '</svg>';
   const lab = t => t === t0 ? 'heute' : DF_SHORT.format(dayDate(t));
   s += '<text x="' + L + '" y="' + (VH - 6) + '">' + lab(tMin) + '</text>';
   if (tMax - tMin >= 14) { const tm = Math.round((tMin + tMax) / 2); s += '<text text-anchor="middle" x="' + f(X(tm)) + '" y="' + (VH - 6) + '">' + lab(tm) + '</text>'; }
@@ -5048,11 +5081,12 @@ function fortHTML() {
 function fEbeneHTML() {
   const q = fWerte().find(x => x.k === fEb); if (!q) return '';
   const f = fFenster(q), p = f.length >= 2 ? f : q.pts, a = p[0], z = p[p.length - 1], best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), anf = q.pts[0];
-  const VW = 360, VH = 140, T0 = 10, B = 8, vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(hi - lo, Math.abs(hi) * 0.01, 1e-6);
-  const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
-  const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts);
+  /* großer Bau 21.12. (2B, 5B): Werte links über leisen Linien, Datum unten; randlos, der Punkt am Ende wie bisher am Rand */
+  const VW = 360, VH = 168, T0 = 18, B = 26, vs = p.map(x => x.v), sk = gSkala(Math.min(...vs), Math.max(...vs));
+  const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B);
+  const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts), base = VH - B;
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
-    gFlaeche(line, 0, VH) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
+    gAchseY(sk, Y, VW, v => q.w(v)) + gFlaeche(line, 0, base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + gAchseX(gDaten(a.d, z.d, X), base, VW) + '</svg>';
   /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert als kleine Kachel (Variante A, seine Wahl offen gelassen, mein Vorschlag) */
   const zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + dKurzJ(a.d) + ' – ' + dKurzJ(z.d) + '</p>' + fZrHTML() + '</div>',
     hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
@@ -5754,13 +5788,13 @@ function kTiles(s, pre) {
 /* Kurve der Kraft (v272; v271 hieß sie „Fortschritt seit Beginn“ und reihte jede Einheit an die davor), randlos wie Gewicht und Finanzen, auf der Zeitachse; Wert nur beim Ablesen */
 function kKraftSVG(r) {
   if (r.length < 2) return '';
-  const VW = 360, VH = 120, T0 = 10, B = 8, vs = r.map(q => q.v), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), sp = Math.max(hi - lo, 0.02), f = x => x.toFixed(1);
+  /* großer Bau 21.12. (2B, 5B): Werte links über leisen Linien (0 % immer dabei), Datum unten; randlos */
+  const VW = 360, VH = 160, T0 = 18, B = 26, vs = r.map(q => q.v), sk = gSkala(Math.min(0, ...vs), Math.max(0, ...vs));
   const von = parseKey(r[0].d).getTime(), bis = Math.max(von + 1, parseKey(r[r.length - 1].d).getTime());
-  const X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (hi + sp * 0.06 - v) / (sp * 1.12) * (VH - T0 - B);
+  const X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B), base = VH - B;
   const pts = r.map(q => [X(q.d), Y(q.v)]), line = kurve(pts);
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Kraft seit Beginn"' + scrubAttr(r.map((q, i) => [pts[i][0], pts[i][1], kKraftLab(q)])) + '>' +
-    '<line class="k-null" x1="0" x2="' + (VW - G_RAND) + '" y1="' + f(Y(0)) + '" y2="' + f(Y(0)) + '"/>' +
-    gFlaeche(line, 0, VH) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + '</svg>';
+    gAchseY(sk, Y, VW, v => kPz(v)) + gFlaeche(line, 0, base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line) + gAchseX(gDaten(r[0].d, r[r.length - 1].d, X), base, VW) + '</svg>';
 }
 const kPz = f => Math.abs(f) < 0.0005 ? '0,0 %' : (f > 0 ? '+' : '−') + kg(Math.abs(f * 100), 1) + ' %';   // Veränderung, ohne „−0,0 %“
 const kKraftLab = q => { const t = parseKey(q.d); return t.getDate() + '. ' + MONTHS[t.getMonth()].slice(0, 3) + (q.d.slice(0, 4) !== todayKey().slice(0, 4) ? ' ' + q.d.slice(0, 4) : '') + ' · ' + kPz(q.v); };
@@ -10232,7 +10266,7 @@ function stopsFarbe(stops, o) {
   return t <= 0.01 ? a[1] : t >= 0.99 ? b[1] : 'color-mix(in srgb,' + a[1] + ' ' + Math.round((1 - t) * 100) + '%,' + b[1] + ')';
 }
 function nSVG(pts, band, aus, w, achse, hl, dom, offen, linien) {   // linien (v299): gestrichelter Bereich, wenn er ein anderer ist als der, nach dem sich die Farbe richtet (band)   // offen (v256): feste Achse ohne Linie bis an die Ränder (Verlauf über 30 Tage)
-  const VW = 360, VH = 168, L = 30, R = G_RAND, T = 12, B = 24, f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)', farbe3 = 'var(--pf-' + w.f + '3)';
+  const VW = 360, VH = 168, L = 0, R = G_RAND, T = 18, B = 24,   /* großer Bau 21.12. (2B): Werte über den Linien statt in einer Spalte, die Kurve nutzt die ganze Breite */ f = v => v.toFixed(1), id = 'nk' + (++nkN), farbe = 'var(--pf-' + w.f + ')', farbe2 = 'var(--pf-' + w.f + '2)', farbe3 = 'var(--pf-' + w.f + '3)';
   const li = linien === undefined ? band : linien, ys = pts.map(q => q[1]).concat(band || [], li || []);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
@@ -10251,8 +10285,8 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen, linien) {   // linien (v
   /* Farbe der Linie an der Höhe y, genau wie der Verlauf sie mischt: Ein Ausreißer-Punkt hat dieselbe Farbe wie die Linie an seiner Stelle (sein Wort 10.12.: „Punkt die Farbe wie die Kurve“) */
   const farbeBei = y => stopsFarbe(stops, off(y));
   let g = '<defs><linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="' + T + '" x2="0" y2="' + base + '">' + stops.map(q => '<stop offset="' + q[0].toFixed(3) + '" style="stop-color:' + q[1] + '"/>').join('') + '</linearGradient>' +
-    '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.2"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
-  for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
+    '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.18"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
+  for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text class="g-ax" x="0" y="' + f(Y(v) - 5) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
   /* v245, seine Wahl B 9.12.: der eigene Bereich als zwei feine gestrichelte Linien in der Farbe des Werts statt einer Fläche */
   if (li) [li[0], li[1]].forEach(v => { g += '<line class="nk-bd" style="stroke:' + farbe + '" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>'; });
   /* hl: eine Stelle (Verlauf: die gewählte Nacht) oder eine Liste (v292, Nacht: tiefster und höchster Puls, seine Wahl A 14.12.: zwei gleiche Ringe). Bei einer Liste zeigt ein Tipp

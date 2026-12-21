@@ -21,7 +21,7 @@ lauf(async () => {
   const html = await page.evaluate(async () => (await fetch(location.href, { cache: 'no-store' })).text());
   P.ok('index.html ist identisch mit dem Repository', html === fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
   const m = await page.evaluate(async () => (await fetch(document.querySelector('link[rel=manifest]').href)).json());
-  P.ok('Manifest: Name „Track.“, eigenständige App, zwei Icons', m.name === 'Track.' && m.display === 'standalone' && m.icons.length === 2, JSON.stringify(m).slice(0, 120));
+  P.ok('Manifest: Name „Stride.“ (seit dem großen Bau 21.12.), eigenständige App, zwei Icons', m.name === 'Stride.' && m.display === 'standalone' && m.icons.length === 2, JSON.stringify(m).slice(0, 120));
   P.ok('Fußzeile zeigt dieselbe Version', (await page.innerText('.ver')) === soll.replace('takt-', ''));
   await ctx.setOffline(true); let offline = true; try { await page.reload({ waitUntil: 'load' }); } catch (e) { offline = false; }
   P.ok('ohne Netz startet die App', offline && (await page.innerText('.mark')) === 'Track.');
