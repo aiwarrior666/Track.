@@ -672,7 +672,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
    (seine Wahl C vom 12.12.). Etwas mehr Luft nach unten: Darunter steht die große Zahl „Geschlafen“ ohne Kasten. */
 #v-gewicht .er{margin-bottom:12px}
 /* v273 (seine Wahl A 12.12.): vier Stufen in klaren Einzelfarben statt Verlauf (seit v277 Rot und Grün aus --rot und --good wie überall; Orange und sein Indigo fest), das Wort oben rechts in der Farbe (zur Schrift hin gemischt, damit es hell lesbar bleibt) */
-.er-s0{--e1:var(--rot);--e2:var(--rot)} .er-s1{--e1:#FF9F0A;--e2:#FF9F0A} .er-s2{--e1:var(--good);--e2:var(--good)} .er-s3{--e1:#6366F1;--e2:#6366F1}
+.er-s0{--e1:#FF453A;--e2:#FF453A} .er-s1{--e1:#FFD60A;--e2:#FFD60A} .er-s2{--e1:#30D158;--e2:#30D158} .er-s3{--e1:#3B82F6;--e2:#8B5CF6}   /* großer Bau 21.12.: rot, gelb, echtes Grün, optimal im Signatur-Verlauf */
+.er-s3 .er-kt b,.sig-t{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
 /* Track.-Alter (v265): seit v271 Wolke aus Licht (seine Wahl B 12.12., davor Ring aus Licht), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
    (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
 .al{--al:var(--pf-sport);position:relative;display:block;width:100%;height:330px;margin:0 0 10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}   /* v282: ein echter Knopf statt section mit tabindex (sein Bild 12.12.: blauer Rahmen um die Wolke; Safari setzt den Fokus beim Tippen nur auf tabindex, nicht auf Knöpfe) */
@@ -1773,7 +1774,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .hk-v{font-family:var(--mono);font-size:var(--t-titel);font-weight:400;line-height:1.05;white-space:nowrap}
 .hk-v small{font-family:var(--body);font-size:var(--t-klein);color:var(--muted);margin-left:4px}
 .hk-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
-.hk-s.hk-er3{color:var(--accent)} .hk-s.hk-er2{color:var(--good)} .hk-s.hk-er0,.hk-s.hk-aus{color:var(--rot)}
+.hk-s.hk-er3{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600} .hk-s.hk-er2{color:#30D158} .hk-s.hk-er1{color:#FFD60A} .hk-s.hk-er0,.hk-s.hk-aus{color:var(--rot)}
 .hk .hk-sp{width:100%;height:36px;margin-top:auto}
 .hk-sp rect{fill:var(--hk);opacity:.14} .hk-sp path:not(.g-end){fill:none;stroke:var(--hk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .hk-woche{display:flex;gap:8px;margin-top:auto;padding-top:8px}
@@ -1791,7 +1792,7 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 /* Gesundheit: Werte der Nacht als Kacheln zu zweit (seine Wahl B 19.12.): Name, Zahl, eigener Bereich mit Punkt, Stand */
 .er-satz{margin:-4px 4px 12px}
 .gw-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
-.gw-s.gw-gut,.gw-s.gw-er2{color:var(--good)} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{color:var(--accent)}
+.gw-s.gw-gut{color:var(--good)} .gw-s.gw-er2{color:#30D158} .gw-s.gw-er1{color:#FFD60A} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600} .gw-s.gw-blh{color:#F2461E}
 /* Heute (seine Wahl B 19.12., sein Bild: Kurven ohne Aussage und ohne Schein): Linien mit dem Schein der übrigen Graphen, Teile der Erholung, Phasen der Nacht */
 .hk-sp path:not(.g-end){filter:url(#g-schein)}
 .hk .ph-bar.hk-ph{width:100%;margin:auto 0 0;height:6px}
@@ -1849,8 +1850,9 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .tr-bogen b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .tr-bg{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:6;stroke-linecap:round}
 .tr-fg{fill:none;stroke-width:6;stroke-linecap:round}
-.tr-pkt{stroke:var(--bg);stroke-width:1.5}
-.tr-ziel{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.tr-pkt{fill:#FFFFFF;stroke:none}   /* großer Bau 21.12. (seine Wahl C): weißer Punkt ohne Rand im Ende jedes Bogens */
+.tr-fg.tr-st{stroke-linecap:butt}
+.tr-zl{fill:none;stroke:rgba(255,255,255,.45);stroke-width:1.6;stroke-linecap:round}   /* Ziel der Belastung als feine Linie außen am Bogen (seine Wahl C) */
 
 .subtabs.fuenf{gap:8px}   /* fünf Reiter in Gesundheit (Belastung, 19.12.): sonst zu breit */
 @media (max-width:360px){.subtabs.fuenf{gap:4px} .subtabs.fuenf button{font-size:var(--t-wert)}}
@@ -1860,8 +1862,8 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .bl-ls{position:relative;height:6px;margin:16px 0 24px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .bl-ls i{position:absolute;top:0;height:6px;border-radius:3px}
 .bl-ls .bl-zb{background:color-mix(in srgb,var(--ink) 26%,transparent)}
-.bl-ls .bl-fg{left:0;background:linear-gradient(90deg,#E11D48,#F472B6)}
-.bl-ls em{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#F472B6;box-shadow:0 0 0 2px var(--bg)}
+.bl-ls .bl-fg{left:0;background:linear-gradient(90deg,#FFC490,var(--blf,#EA5A0C))}   /* großer Bau 21.12.: Orange wie der Bogen, Ende in der Farbe des Werts */
+.bl-ls em{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#FFFFFF}   /* weißer Punkt im Ende wie an den Bögen */
 .bl-ls span{position:absolute;top:12px;transform:translateX(-50%);font-family:var(--mono);font-size:var(--t-etikett);color:var(--mid)}
 .bl-hero .bl-ls + .sub{margin-top:0}
 .hk-bl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--pf-sport),var(--pf-sport2))}
@@ -8626,25 +8628,51 @@ function hPhasen(x) {
   const m = ['pw', 'pr', 'pk', 'pt'].map(q => x[q]); if (m.some(v => typeof v !== 'number') || !(m[0] + m[1] + m[2] + m[3] > 0)) return '';
   return '<span class="ph-bar hk-ph">' + m.map((v, p) => v > 0 ? '<i style="flex:' + v.toFixed(1) + ';--c:var(--ph' + p + ')"></i>' : '').join('') + '</span><span class="hk-pl"><span><i style="--c:var(--ph3)"></i>' + slHM(x.pt) + '</span><span><i style="--c:var(--ph1)"></i>' + slHM(x.pr) + '</span></span>';
 }
+/* Farbsystem der Bewertung (großer Bau 21.12., seine Wahl): Erholung und Schlaf gleich, 0–29 rot, 30–59 gelb, 60–89 grün, je einfarbig; ab 90 „optimal“ im Signatur-Verlauf
+   Blau → Indigo → Violett, der entlang des Bogens läuft. Belastung nie Indigo: immer ein Orange-Verlauf den Bogen entlang nach fester Skala (wenig mild, an der Obergrenze des Ziels
+   Dunkelorange, darüber Rot-Orange), das Ziel als feine Linie außen am Bogen. Jeder Bogen endet in einem kleinen weißen Punkt ohne Rand. Herleitung: PROGRESS.md, Paket großer Bau. */
+const SIG = ['#3B82F6', '#6366F1', '#8B5CF6'], BEW_F = ['#FF453A', '#FFD60A', '#30D158'], BL_HELL = '#FFC490', BL_TIEF = '#EA5A0C', BL_ROT = '#D42A14';
+const fMix = (a, b, t) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join(''); };
+const sigF = t => t < .55 ? fMix(SIG[0], SIG[1], t / .55) : fMix(SIG[1], SIG[2], (t - .55) / .45);
+/* Farbe der Belastung an der Stelle v (0–100) bei der Obergrenze hi des Ziels (ohne Ziel 35) */
+const blF = (v, hi) => { const H = hi || 35; return v <= H ? fMix(BL_HELL, BL_TIEF, Math.sqrt(Math.max(0, v) / H)) : fMix(BL_TIEF, BL_ROT, (v - H) / 35); };
+/* Stück eines Bogens über drei Viertel (Kreis um 50/50, gedreht um 135°) von a bis b Prozent */
+function bgStueck(a, b, r, attr) { const U = 2 * Math.PI * r, l = U * 0.75 * (b - a) / 100, off = U * 0.75 * a / 100; return '<circle cx="50" cy="50" r="' + r + '" ' + attr + ' stroke-dasharray="' + l.toFixed(2) + ' ' + U.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(135 50 50)"/>'; }
+/* Bogen von 0 bis p in Teilstücken, jede mit der Farbe f(Stelle): So läuft ein Verlauf wirklich den Bogen entlang (ein SVG-Verlauf liefe quer über den Kreis) */
+function bgVerlauf(p, f, r = 40) {
+  if (p <= 0) return '';
+  const n = Math.max(8, Math.round(p * 1.5)); let h = bgStueck(0, Math.min(p, .6), r, 'class="tr-fg" stroke="' + f(0) + '"');
+  for (let i = 0; i < n; i++) { const a = p * i / n, b = Math.min(p, p * (i + 1) / n + .25); h += bgStueck(a, b, r, 'class="tr-fg tr-st" stroke="' + f((a + b) / 2) + '"'); }
+  return h + bgStueck(Math.max(0, p - .6), p, r, 'class="tr-fg" stroke="' + f(p) + '"');
+}
+/* Stufe 0–3 (schlecht, mittel, gut, optimal) für Erholung und Schlaf: eine Regel für beide */
+const bewStufe = p => p >= 90 ? 3 : p >= 60 ? 2 : p >= 30 ? 1 : 0;
+/* Füllung eines Bogens: k 'belastung' (mit Ziel zb) oder eine Bewertung */
+function bgFuell(k, p, zb) {
+  if (k === 'belastung') return bgVerlauf(p, v => blF(v, zb && zb.hi));
+  const s = bewStufe(p);
+  return s === 3 ? bgVerlauf(p, v => sigF(v / p)) : bgStueck(0, p, 40, 'class="tr-fg" stroke="' + BEW_F[s] + '"');
+}
+const bgPunkt = (pe, r = 1.9) => '<circle class="tr-pkt" cx="' + pe[0].toFixed(2) + '" cy="' + pe[1].toFixed(2) + '" r="' + r + '"/>';
+const bgZiel = zb => zb ? bgStueck(zb.lo, zb.hi, 47.5, 'class="tr-zl"') : '';
 /* Drei Zeichen nebeneinander (sein Wort 19.12. zu Bevels drei Ringen: „eigenes Design, Wiedererkennungszeichen“; seine Wahl A aus Tafel 4 neu): je ein Bogen über drei Viertel,
-   der im Lichtpunkt endet wie jede Kurve in Track.; Belastung zeigt ihr Ziel als Strich. Belastung rosa (Orange trägt schon „mäßig erholt“), Erholung in der Farbe ihrer Stufe, Schlaf blau. */
+   der im Lichtpunkt endet wie jede Kurve in Track. Farben seit dem großen Bau 21.12. wie oben. */
 function hTrio(tk, e, bq) {
   if (!istAn('gewicht')) return '';
-  const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1], sc = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? slW('score', letzte) : null, z = bq ? blZiel(tk) : null;
-  const l = [bq ? { k: 'belastung', n: 'Belastung', p: bq.p, s: z ? (b => 'Ziel ' + b.lo + '–' + b.hi)(blZielB(tk)) : '', z, f1: '#E11D48', f2: '#F472B6' } : null,
-    e ? { k: 'erholung', n: 'Erholung', p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), f1: ['var(--rot)', '#FF9F0A', 'var(--good)', '#6366F1'][erStufe(e.p)], f2: ['var(--rot)', '#FFB340', 'var(--pf-sport2)', '#818CF8'][erStufe(e.p)] } : null,
-    sc != null ? { k: 'schlaf', n: 'Schlaf', p: sc, s: SB_STUFE[sbStufe(sc)], f1: 'var(--pf-uni2)', f2: '#93C5FD' } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
+  const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1], sc = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? slW('score', letzte) : null, zb = bq ? blZielB(tk) : null;
+  const l = [bq ? { k: 'belastung', n: 'Belastung', p: bq.p, s: zb ? 'Ziel ' + zb.lo + '–' + zb.hi : '', zb, f: blF(bq.p, zb && zb.hi) } : null,
+    e ? { k: 'erholung', n: 'Erholung', p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), st: erStufe(e.p) } : null,
+    sc != null ? { k: 'schlaf', n: 'Schlaf', p: sc, s: SB_STUFE[sbStufe(sc)], st: sbStufe(sc) } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
   if (l.length < 2) return '';
   const zeichen = q => {
-    const r = 40, U = 2 * Math.PI * r, bog = U * 0.75, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; }, pe = an(q.p / 100), pz = q.z ? [an(q.z / 100), (135 + 270 * q.z / 100) * Math.PI / 180] : null;
-    return '<span class="tr-bogen"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="tr-' + q.k + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="' + q.f1 + '"/><stop offset="1" stop-color="' + q.f2 + '"/></linearGradient></defs>' +
+    const r = 40, U = 2 * Math.PI * r, bog = U * 0.75, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; }, pe = an(q.p / 100);
+    return '<span class="tr-bogen"><svg viewBox="0 0 100 100" aria-hidden="true">' +
       '<circle class="tr-bg" cx="50" cy="50" r="' + r + '" stroke-dasharray="' + bog.toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(135 50 50)"/>' +
-      '<circle class="tr-fg" cx="50" cy="50" r="' + r + '" stroke="url(#tr-' + q.k + ')" stroke-dasharray="' + (bog * q.p / 100).toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(135 50 50)"/>' +
-      (pz ? '<line class="tr-ziel" x1="' + (50 + (r - 6) * Math.cos(pz[1])).toFixed(1) + '" y1="' + (50 + (r - 6) * Math.sin(pz[1])).toFixed(1) + '" x2="' + (50 + (r + 6) * Math.cos(pz[1])).toFixed(1) + '" y2="' + (50 + (r + 6) * Math.sin(pz[1])).toFixed(1) + '"/>' : '') +
-      '<circle class="tr-pkt" cx="' + pe[0].toFixed(1) + '" cy="' + pe[1].toFixed(1) + '" r="3.2" style="fill:' + q.f2 + '"/></svg><b>' + q.p + '<small>%</small></b></span>';
+      bgFuell(q.k, q.p, q.zb) + bgZiel(q.zb) + bgPunkt(pe) + '</svg><b>' + q.p + '<small>%</small></b></span>';
   };
-  return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + q.f1 + ';--t2:' + q.f2 + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + ' ' + q.p + ' %">' + zeichen(q) +
-    '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
+  const farbe = q => q.k === 'belastung' ? q.f : q.st === 3 ? SIG[1] : BEW_F[q.st];
+  return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + farbe(q) + ';--t2:' + farbe(q) + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + ' ' + q.p + ' %">' + zeichen(q) +
+    '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
 }
 function hKacheln() {
   const tk = todayKey(), heute = parseKey(tk), l = [], tage = n => { const a = []; for (let i = n - 1; i >= 0; i--) a.push(keyOf(addDays(heute, -i))); return a; };
@@ -10711,7 +10739,7 @@ const SC = [   // k Schlüssel, n Name, w Punkte, a/b Anker (a = null Punkte, b 
   { k: 'dauer', n: 'Dauer', w: 30 }, { k: 'eff', n: 'Effizienz', w: 20, a: 70, b: 85 }, { k: 'tief', n: 'Tiefschlaf', w: 10, a: 6.5, b: 13 },
   { k: 'rem', n: 'REM', w: 10, a: 10, b: 20 }, { k: 'rhy', n: 'Rhythmus', w: 20, a: 72, b: 24 }, { k: 'hfa', n: 'Herzfrequenzabfall', w: 10, a: 0, b: 10 }],
   SC_WACH = { a: 80, b: 20 };   // Minuten wach im Hauptschlaf: null Punkte ab 80, volle bis 20; zählt halb im Teil Effizienz
-const SB_STUFE = ['schwach', 'mäßig', 'gut', 'sehr gut'], sbStufe = p => p >= 85 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0;
+const SB_STUFE = ['schwach', 'mäßig', 'gut', 'optimal'], sbStufe = p => bewStufe(p);   // seit dem großen Bau 21.12. wie die Erholung: 30 / 60 / 90 (bis dahin 50 / 70 / 85, „sehr gut“)
 /* v310 (Scheibe 7): der Schnitt der Woche wie im Münchner Chronotyp-Fragebogen (Roenneberg 2003/2012: Schlafbedarf = (5 × Schlaf vor Arbeitstagen + 2 × Schlaf vor freien Tagen) ÷ 7),
    je Art der Median der Nächte (robust gegen einzelne Ausreißer), freie Tage = Aufwachen am Samstag oder Sonntag wie in sbHeute; ab je 3 Nächten, sonst der Median aller.
    Bis v309 der Median aller Nächte: Wer werktags zu kurz schläft und am Wochenende nachholt, bekam so nur den zu kurzen Werktag als Bedarf.
@@ -10875,7 +10903,7 @@ function erPhi(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), y 
 const erProz = (z, k) => clamp(Math.round(100 * erPhi(k.a + k.b * z)), 1, 99);
 /* Stufen (v273, sein Wort 12.12.: „drei Farben gut, mittel, schlecht und noch eine für sehr gut oder außerordentlich, unser Indigoblau“): ab 85 % sehr gut
    (seit v300 mit der flacheren Skala; mit 90 käme die Stufe so gut wie nie, 85 heißt Z ab rund 1,4: außerordentlich, alle paar Wochen), ab 67 gut, ab 34 mittel, darunter wenig */
-const erStufe = p => p >= 85 ? 3 : p >= 67 ? 2 : p >= 34 ? 1 : 0, ER_WORT = ['wenig erholt', 'mäßig erholt', 'gut erholt', 'sehr gut erholt'];
+const erStufe = p => p >= 90 ? 3 : p >= 60 ? 2 : p >= 30 ? 1 : 0,   /* gleich bewStufe (steht hier ausgeschrieben, die Prüfung in tests/gesundheit.js rechnet mit diesem Stück allein) */ ER_WORT = ['wenig erholt', 'mäßig erholt', 'gut erholt', 'optimal erholt'];   // seit dem großen Bau 21.12. 30 / 60 / 90 (bis dahin 34 / 67 / 85, „sehr gut“)
 function erTag(tag) {
   if (!istAn('gewicht')) return null;
   const t = erTeile(tag); if (!t || t.z == null) return null;
@@ -11182,7 +11210,7 @@ function stBogen(v, gr) {
   return '<span class="st-bogen' + (gr ? ' gross' : '') + '"><svg viewBox="0 0 100 100" aria-hidden="true">' +
     '<circle class="tr-bg" cx="50" cy="50" r="' + r + '" stroke-dasharray="' + bog.toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(135 50 50)"/>' +
     '<circle class="st-fg" cx="50" cy="50" r="' + r + '" style="stroke:' + ST_F[s] + ';--st:' + ST_F[s] + '" stroke-dasharray="' + (bog * v / 100).toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(135 50 50)"/>' + strich(1 / 3) + strich(2 / 3) +
-    '<circle class="tr-pkt" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.2" style="fill:' + ST_F[s] + ';--t2:' + ST_F[s] + '"/></svg><b>' + v + '</b><span class="st-wo st' + s + '">' + ST_WORT[s] + '</span></span>';
+    '<circle class="tr-pkt" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.9" style="--t2:' + ST_F[s] + '"/></svg><b>' + v + '</b><span class="st-wo st' + s + '">' + ST_WORT[s] + '</span></span>';
 }
 /* Seite Belastung (Gesundheit → Belastung, wie Bevel neben Erholung): oben groß der Tag mit Ziel, Stress, dann die Werte des Tages als Kacheln */
 function blKachel(w, tag) {
@@ -11192,7 +11220,7 @@ function blKachel(w, tag) {
   const b = w.k === 'vh' ? [0.8, 1.3] : w.k === 'lz' ? null : band();
   let st = '', c = '';
   if (w.k === 'vh') { st = v > 1.5 ? 'zu viel auf einmal' : v > 1.3 ? 'steigt schnell' : v < 0.8 ? 'weniger als gewohnt' : 'im grünen Bereich'; c = v > 1.3 ? 'gw-aus' : v < 0.8 ? '' : 'gw-gut'; }
-  else if (w.k === 'lz') { st = v > 0 ? 'über dem Ziel' : v < 0 ? 'unter dem Ziel' : 'im Ziel'; c = v > 0 ? 'gw-er3' : v === 0 ? 'gw-gut' : ''; }
+  else if (w.k === 'lz') { st = v > 0 ? 'über dem Ziel' : v < 0 ? 'unter dem Ziel' : 'im Ziel'; c = v > 0 ? 'gw-blh' : v === 0 ? 'gw-gut' : ''; }   // über dem Ziel Rot-Orange (großer Bau 21.12.: Belastung nie Indigo)
   else if (b) { st = v > b[1] ? 'über normal' : v < b[0] ? 'unter normal' : 'normal'; c = st === 'normal' ? '' : (v > b[1] ? 1 : -1) * (w.r || 1) > 0 ? 'gw-gut' : 'gw-aus'; }
   const z = w.k === 'vh' ? kg(v, 2) : w.k === 'lz' ? (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) : w.k === 'sc' || w.k === 'en' ? Math.round(v).toLocaleString('de-DE') : String(Math.round(v));
   const bb = b ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : null;
@@ -11284,7 +11312,7 @@ function blSeiteHTML() {
   /* Seine Wahl 3B (21.12.): unter der großen Zahl eine Leiste 0–100, der Bereich als helleres Stück mit seinen zwei Zahlen, die Linie von heute endet im Lichtpunkt */
   if (q) { const d = zb ? blAbst(q.p, zb) : 0;
     h = '<section class="hero w-hero bl-hero"><p class="date">Belastung heute</p><h1><span class="num">' + q.p + '</span><span class="unit">%</span></h1>' +
-      (zb ? '<div class="bl-ls" aria-hidden="true"><i class="bl-zb" style="left:' + zb.lo + '%;width:' + (zb.hi - zb.lo) + '%"></i><i class="bl-fg" style="width:' + q.p + '%"></i><em style="left:' + q.p + '%"></em><span style="left:' + zb.lo + '%">' + zb.lo + '</span><span style="left:' + zb.hi + '%">' + zb.hi + '</span></div>' : '') +
+      (zb ? '<div class="bl-ls" aria-hidden="true"><i class="bl-zb" style="left:' + zb.lo + '%;width:' + (zb.hi - zb.lo) + '%"></i><i class="bl-fg" style="width:' + q.p + '%;--blf:' + blF(q.p, zb.hi) + '"></i><em style="left:' + q.p + '%"></em><span style="left:' + zb.lo + '%">' + zb.lo + '</span><span style="left:' + zb.hi + '%">' + zb.hi + '</span></div>' : '') +
       '<p class="sub">' + (!zb ? 'Ziel ab 7 Tagen mit Werten' : d < 0 ? 'noch ' + -d + ' bis zum Ziel' : d > 0 ? d + ' über dem Ziel' : 'im Ziel') + '</p></section>'; }
   else h = '<section class="hero w-hero bl-hero"><p class="date">Belastung heute</p><h1><span class="num">–</span></h1><p class="sub">' + (HUELLE ? 'Puls von heute wird geladen …' : 'Belastung kommt aus der iPhone-App.') + '</p></section>';
   const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).join('');   // die Belastung selbst steht groß oben

@@ -43,7 +43,7 @@ lauf(async () => {
      Mindestbreite (HRV 0,05 im Logarithmus, Ruhepuls 1,5 Schläge, Schlaf 30 min); HRV als ln, Ruhepuls umgedreht (tiefer = besser).
      Trend: Schnitt ln HRV der letzten 7 Nächte (heute und sechs davor) gegen den Median, geteilt durch eine halbe Breite, Grenzen ±3.
      Schlaf: ((heute − Bedarf) + Schnitt der sechs Nächte davor gegen den Bedarf) ÷ 2 ÷ Breite, höchstens +1; Bedarf = Median, mindestens 7, höchstens 9 Std.
-     Z = (0,4·HRV + 0,25·Ruhepuls + 0,15·Schlaf + 0,2·Trend) ÷ Summe der Gewichte; Prozent = Φ(0,2 + 0,6·Z), Φ = Normalverteilung. Stufen: ab 85 sehr gut, ab 67 gut, ab 34 mäßig.
+     Z = (0,4·HRV + 0,25·Ruhepuls + 0,15·Schlaf + 0,2·Trend) ÷ Summe der Gewichte; Prozent = Φ(0,2 + 0,6·Z), Φ = Normalverteilung. Stufen (seit dem großen Bau 21.12.): ab 90 optimal, ab 60 gut, ab 30 mäßig.
      Verlauf „Wechsel“ (30 Nächte, je 15): ln 40 = 3,688879, ln 60 = 4,094345 → Median 3,891612, Abweichung je 0,202733 → Breite 1,2533 · 0,202733 = 0,254085.
        Ruhepuls 50/54 → Median 52, Abweichung 2 → Breite 2,5066. Schlaf 420/480 → Median 450 = Bedarf, Abweichung 30 → Breite 37,599. */
   if (will('erholung')) {
@@ -62,7 +62,7 @@ lauf(async () => {
        Z = 0,4 · 0,0008 + 0,25 · 2 + 0,15 · (−1,1968) + 0,2 · 0,0002 = 0,3208 → Φ(0,2 + 0,1925) = Φ(0,3925) = 0,6527 → 65 %, „mäßig erholt“.
        (Mit Mindestbreite 3 statt 1,5: Ruhepuls +1 → 60 %; mit Gewicht Ruhepuls 0,45: 71; mit Schlaf 0,3: 61; mit HRV 0,2 oder Trend 0,05: 67.) */
     await laden(page, daten(wechsel(30, { nv: 49, nq: 49, sl: 360 }, (i, w) => { w.nq = 52; })));
-    gleich('Erholung Nacht B (Ruhepuls 3 unter dem Median bei Mindestbreite 1,5; Schlaf 1:30 unter dem Bedarf): 65 %, mäßig erholt', await ring(), ['65%', 'mäßig erholt']);
+    gleich('Erholung Nacht B (Ruhepuls 3 unter dem Median bei Mindestbreite 1,5; Schlaf 1:30 unter dem Bedarf): 65 %, gut erholt (Stufen seit dem großen Bau 21.12.: gut ab 60)', await ring(), ['65%', 'gut erholt']);
     /* Nacht C: 60 Nächte. Tage 1–6 zurück HRV 30, Tage 7–30 im Wechsel 40/60 (je 12), Tage 31–60 HRV 80; Ruhepuls immer 52, Schlaf immer 7:30 (beide heute gleich → 0).
        Sortiert: 6 × ln 30 (3,401197), 12 × ln 40, 12 × ln 60, 30 × ln 80 (4,382027) → Median = (30. + 31. Wert) ÷ 2 = (4,094345 + 4,382027) ÷ 2 = 4,238186.
        Mittlere Abweichung: (6 · 0,836988 + 12 · 0,549306 + 12 · 0,143841 + 30 · 0,143841) ÷ 60 = 0,294249 → Breite 0,368782.
@@ -455,7 +455,7 @@ lauf(async () => {
   /* ================= 6. Schlaf: Score je Teil, Stufen, Bedarf, Bilanz, Baustelle, Schlafenszeit =================
      Regeln (Kommentare über SC und sbBedarf): Score = Summe der Punkte ÷ Summe der Gewichte der Teile, die es gibt. Dauer 30: (Schlaf ÷ Bedarf − 0,5) ÷ 0,5. Effizienz 10: 70 bis 85 %.
      Tiefschlaf 15: 6,5 bis 13 % des Schlafs. REM 15: 10 bis 20 %. Rhythmus 10: 72 bis 24 min neben den 7 Tagen davor (ab 3 Nächten). Wach 10: 80 bis 20 min.
-     Herzfrequenzabfall 10: 0 bis 10 % unter dem Tagespuls des Vortags. Stufen: ab 85 sehr gut, ab 70 gut, ab 50 mäßig.
+     Herzfrequenzabfall 10: 0 bis 10 % unter dem Tagespuls des Vortags. Stufen (seit dem großen Bau 21.12. wie die Erholung): ab 90 optimal, ab 60 gut, ab 30 mäßig.
      Bedarf: aus den Nächten der 60 Tage davor (ab 7 Nächten, sonst 8:00): (5 × Median vor Werktagen + 2 × Median vor freien Tagen) ÷ 7 bei je 3 Nächten, sonst der Median aller; 7 bis 9 Std.
      Bilanz: Summe (Schlaf − Bedarf, höchstens +60) der Nächte der letzten 7 Tage, ab 3 Nächten. Bedarf heute = Bedarf + ein Viertel der Schuld (höchstens 60 min).
      Schlafenszeit = Ø Aufwachen der Nächte gleicher Art (Werktag oder frei, 28 Tage, ab 3) − Bedarf heute ÷ Effizienz (Ø 14 Tage).
@@ -480,10 +480,10 @@ lauf(async () => {
       ['Dauer 6:40 von 7:00 Std 27 / 30', 'Effizienz 95 % · 20 min wach 20 / 20', 'Tiefschlaf 9 % 4 / 10', 'REM 16 % 6 / 10', 'Rhythmus ±0 min 20 / 20', 'Herzfrequenzabfall 7 % 7 / 10']);
     gleich('… größte Baustelle der Woche: wenig Tiefschlaf (im Schnitt rund 6 von 100 Punkten verloren)', await text(page, '#sl-body .sb-zeile b'), 'Wenig Tiefschlaf');
     await blaetterZu(page);
-    /* Stufe an der Grenze: REM 69 von 400 = 17,25 % → 0,725 · 10 = 7,25: 83,66 − 6 + 7,25 = 84,91 → 85, „sehr gut“.
+    /* Stufe an der Grenze: REM 69 von 400 = 17,25 % → 0,725 · 10 = 7,25: 83,66 − 6 + 7,25 = 84,91 → 85, bis 21.12. „sehr gut“, seitdem „gut“.
        Daneben: REM 67 = 16,75 % → 6,75 → 84,41 → 84, „gut“. Und die Grenze 70: REM 40 (10 % → 0) und Tief 26 (6,5 % → 0) → 83,66 − 6 − 3,85 = 73,81 → 74, „gut“. */
     await laden(page, daten(elf({ pw: 20, pr: 69, pk: 295, pt: 36 })));
-    gleich('Schlafscore 85 ist „sehr gut“', await score(), ['85', 'sehr gut']);
+    gleich('Schlafscore 85 ist „gut“ (seit dem großen Bau 21.12. „optimal“ erst ab 90)', await score(), ['85', 'gut']);
     await laden(page, daten(elf({ pw: 20, pr: 67, pk: 297, pt: 36 })));
     gleich('… daneben 84 ist „gut“', await score(), ['84', 'gut']);
     /* Effizienz und Wach als ein Teil: 50 min wach (Wach (80 − 50) ÷ 60 = 0,5), Spanne 450, Schlaf 400 → Effizienz 88,9 % → 1; (1 + 0,5) ÷ 2 · 20 = 15 statt 20 → 78,66 → 79
@@ -538,7 +538,7 @@ lauf(async () => {
 
     /* e) Baustelle. Drei Nächte (heute und zwei davor), alle 23:30 bis 07:50: Schlaf 8:00 (REM 110, Kern 315, Tief 55), wach 20. Unter 7 Nächten gilt der Richtwert 8:00.
           Gewichte seit 21.12.: Dauer 30, Effizienz samt Wach 20 (96 % und 20 min → 20), REM 22,9 % → 10, Tief 53 ÷ 480 = 11,042 % → (11,042 − 6,5) ÷ 6,5 = 0,69872 → 6,99;
-          kein Rhythmus (unter 3 Nächten davor), kein Abfall. Score 66,99 von 70 → 95,7 → 96, „sehr gut“. Verloren beim Tiefschlaf: (1 − 0,69872) · 10 · 100 ÷ 70 = 4,30 Punkte ≥ 4
+          kein Rhythmus (unter 3 Nächten davor), kein Abfall. Score 66,99 von 70 → 95,7 → 96, „optimal“. Verloren beim Tiefschlaf: (1 − 0,69872) · 10 · 100 ÷ 70 = 4,30 Punkte ≥ 4
           → Baustelle „Wenig Tiefschlaf“. Daneben: Tief 54 min = 11,25 % → verloren 3,85 < 4 → „Kein großer Hebel“. Daneben: nur zwei Nächte → keine Baustelle.
           (Bis v322 mit Tief 15 von 80: Tief 55 verlor 4,45, Tief 58 noch 2,64.) */
     const bau = (n, pt) => { const kp = {}; for (let i = n - 1; i >= 0; i--) kp[vor(i)] = ph(i, 23, 30, { pw: 20, pr: 110, pk: 370 - pt, pt }); return kp; };

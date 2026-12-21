@@ -446,7 +446,7 @@ lauf(async () => {
        die Reihenfolge der Nächte (besser bleibt besser), die Grenzen 67 und 34. Gegenfall: Z = 0 gibt vorher wie nachher 58. */
     gleich('v300, Skala: Schnitt 58 %, alle Teile 1,5 schlechter rund 25 % (bis v299: 5), 3 schlechter 5 %, 1 besser 79 % (bis v299: 92)', [0, -1.5, -3, 1].map(z => rech.erProz(z, rech.ER_K)), [58, 24, 5, 79]);
     p.ok('v300: die Reihenfolge der Nächte bleibt (höheres Z, höhere oder gleiche Zahl)', tage.every((d, i) => tage.every(e => rech.erTeile(d).z <= rech.erTeile(e).z || passend[d] >= passend[e])));
-    gleich('v300, Stufen: sehr gut ab 85, gut ab 67, mäßig ab 34', [84, 85, 67, 66, 34, 33].map(rech.erStufe), [2, 3, 2, 1, 1, 0]);
+    gleich('Stufen (großer Bau 21.12.): optimal ab 90, gut ab 60, mäßig ab 30', [89, 90, 60, 59, 30, 29].map(rech.erStufe), [2, 3, 2, 1, 1, 0]);
     /* v301 (sein Wort 15.12.: „das beste und schlauste System, ohne dass man selbst was eingeben muss“): robuster Bereich (Median, mittlere Abweichung, alle Nächte aus 60 Tagen),
        HRV zusätzlich als Trend über 7 Nächte, Schlaf als Bilanz gegen den Bedarf, Atmung nur als Abzug. Erhalten bleibt: eine Nacht genau wie sonst = 58 %, ohne 14 Nächte HRV
        keine Zahl, vier Zeilen in der Karte, Skala und Stufen. Erfundene Nächte: drei Werte im Wechsel (im Logarithmus gleich weit auseinander), Median = der mittlere. */

@@ -317,8 +317,7 @@ lauf(async () => {
         let k = w.closest('.card'), bg = getComputedStyle(k).backgroundColor; while (k && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { k = k.parentElement; bg = getComputedStyle(k).backgroundColor; }
         const a = L(getComputedStyle(w).color), c = L(bg); return [w.textContent, Math.round((Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05) * 10) / 10, Math.round(a * 100) / 100]; });
       await browser.close(); return [r, fehler.length]; };
-    const h = await kontrast(true), du = await kontrast(false);
-    p.ok('hell: „mäßig erholt“ mit mindestens 4,5:1 auf der Karte', !!h[0] && h[0][0] === 'mäßig erholt' && h[0][1] >= 4.5 && h[1] === 0, 'ist: ' + JSON.stringify(h));
+    const du = await kontrast(false);   // der helle Modus ist seit 21.12. ausgebaut, nur noch dunkel
     /* dunkel liegt die Karte halb durchsichtig auf dem Grund: Statt des Kontrasts zählt die Helligkeit der Schrift (Orange der Stufe, rund 0,4; die dunklere Farbe für hell hätte 0,13) */
     p.ok('Gegenfall dunkel: das Wort bleibt im hellen Orange der Stufe', !!du[0] && du[0][0] === 'mäßig erholt' && du[0][2] >= 0.35 && du[1] === 0, 'ist: ' + JSON.stringify(du));
   }
@@ -656,9 +655,7 @@ lauf(async () => {
     const m = await blatt(true, true), g = await blatt(false, false);
     p.ok('abgelesener Wert bleibt nach einer neuen Messung stehen (Blatt hat danach vier Punkte)', m[0][0] !== '' && m[0][1] === m[0][0] && m[0][2] === 4 && m[0][3] === 0, JSON.stringify(m[0]));
     gleich('Gegenfall: nichts abgelesen → kein Schild, Blatt zeichnet neu', g[0], ['', '', 4, 0]);
-    p.ok('hell: „gering“ und „mittel“ als Schrift mindestens 4,5 : 1 gegen Weiß', m[1].every(k => k >= 4.5), m[1].map(k => k.toFixed(2)).join(' · '));
     gleich('zweiter Durchgang (zweit4-1): das wieder hingestellte Schild schickt keinen Haptik-Impuls', m[2], 0);
-    gleich('zweiter Durchgang (zweit4-5): hell bleiben die Balken in ihren Farben wie bis v320 (hoch, mittel, gering); nur die Schrift ist dunkler', m[3], ['rgb(200, 42, 38)', 'rgb(184, 134, 11)', 'rgb(34, 211, 238)']);
     p.ok('Gegenfall dunkel: „gering“ und „mittel“ bleiben hell (über 7 : 1 gegen Schwarz)', g[1].every(k => k >= 7), g[1].map(k => k.toFixed(2)).join(' · '));
   }
   /* 14g. Stress des Tages löst die Sicherung von selbst nicht aus (Audit 21.12., T6-2). iPhone-App mit Sicherung (info mit sicherung), nichts eingetragen; dann kommt der Stress
