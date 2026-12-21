@@ -42,6 +42,8 @@ Beginn: 20.12., 20:27 Uhr. Ende: 20.12., rund 23:50 Uhr (früher als geplant: da
 **Nicht belegt oder nicht geprüft:** siehe ganz unten. Der zweite Durchgang fehlt (Kontingent).
 
 ## Was du entscheiden musst (je mit meiner Empfehlung)
+**Entschieden am 21.12.:** Tafeln 1 A, 2 C, 3 B; Punkte 4 bis 8 alle wie empfohlen; dazu Erholung mit Filter gegen Ausreißer (Rang 3), Schlafscore Dauer 30 · Rhythmus 20 · Tief 10 · REM 10 · Effizienz+Wach 20 · Herzfrequenzabfall 10 (Rang 6), ein Maximal-/Ruhepuls, Ziel als Bereich und Kraft nach Arbeit (Ränge 4, 7, 8). Noch nicht gebaut; Liste in `PROGRESS.md`, „Gesammelte Wünsche“.
+
 1. **Tafel 1, „Seite anpassen“:** das „–“ verdeckt Buchstaben. Empfehlung A (kleiner, ganz in den Rand).
 2. **Tafel 2, „Zahl wählen“ bei zu großem Wert:** Empfehlung A (roter Satz unter der Zahl, Titel bleibt).
 3. **Tafel 3, Ziel der Belastung als Bereich:** Empfehlung A (nur Worte und Leiste in der Kachel); vorher entscheiden, ob du den Bereich überhaupt willst (Rang 4 unten).
