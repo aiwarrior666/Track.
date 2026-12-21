@@ -87,6 +87,34 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* Erholung mit Filter gegen hohe Ausreißer (sein Wort 21.12., Audit „Bester Weg“ Rang 3, wie Bevel). Die Nacht von heute wie Nacht A (nv 90 aus Health, Ruhepuls 52, Schlaf 7:30),
+     ihre Kurve aber 7 × 49 und ein Ausreißer 377: (7 · 49 + 377) ÷ 8 = 90. Gefiltert (auf der ln-Skala über Q3 + max(1,5 · IQR, ln 1,5)) bleibt 49: HRV (ln 49 − 3,891612) ÷ 0,254085
+     = 0,0008, Trend (3,891820 + 3 · 3,688879 + 3 · 4,094345) ÷ 7 = 3,891642 → 0,0002; Z = 0,4 · 0,0008 + 0,2 · 0,0002 = 0,0004 → Φ(0,2002) = 0,5793 → 58 %, „mäßig erholt“ (bis v322: 80 %).
+     Gegenfälle: eine Kurve ohne Ausreißer (85 bis 95, Schnitt 90) ändert nichts (80 %); ein Wert nur 40 % über den übrigen (49 und 69) ist kein Ausreißer.
+     Dazu der Wechsel auf RMSSD: Heute und drei Nächte davor mit nz (zu wenig Verlauf), 30 Nächte mit nv: Die Erholung rechnet mit SDNN weiter (wie Nacht A: 80 %) statt 14 Nächte
+     ohne Zahl (bis v322 keine). */
+  if (will('erholung')) {
+    const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten(wechsel(30, { nv: 90, nq: 52, sl: 450 })) });
+    const ring = async () => { await unter(page, 'erholung'); return [(await text(page, '#v-gewicht .er-ring b')).replace(/\s/g, ''), await text(page, '#v-gewicht .er-kt b')]; };
+    const kurve = async hv => { await page.evaluate(([tag, hv]) => { const x = JSON.parse(localStorage.getItem('takt.v1')).T.kp[tag]; window.TrackHuelle.nacht({ tag, hr: [], hv: hv.map((v, i) => [x.na + (i + 1) * 30 * 6e4, v]), hz: [], o2: [], rr: [], ph: [] }); }, [TK, hv]); await page.waitForTimeout(200); };
+    await kurve([49, 49, 49, 377, 49, 49, 49, 49]);
+    gleich('Filter: der Ausreißer 377 fällt heraus, die Nacht zählt mit 49: 58 %, mäßig erholt', await ring(), ['58%', 'mäßig erholt']);
+    gleich('… gespeichert: gefilterte HRV, Art, Wert aus Health (nv bleibt, wie Health ihn schickt)', (({ nf, nv }) => [nf, nv])((await gespeichert(page)).T.kp[TK]), [[49, 'nv', 90], 90]);
+    await page.reload(); await page.waitForTimeout(250);
+    gleich('… nach dem Neuladen ohne Kurve weiter 58 %', await ring(), ['58%', 'mäßig erholt']);
+    await page.evaluate(tag => { const x = JSON.parse(localStorage.getItem('takt.v1')).T.kp[tag]; window.TrackHuelle.form({ kp: [{ d: tag, na: x.na, nb: x.nb, nv: 91 }] }); }, TK); await page.waitForTimeout(200);
+    gleich('… Health schickt einen neuen Schnitt (91): der alte Filterwert gilt nicht mehr, bis die neue Kurve da ist', (await ring())[0] !== '58%', true);
+    await laden(page, daten(wechsel(30, { nv: 90, nq: 52, sl: 450 })));
+    await kurve([85, 95, 88, 92, 90, 90, 87, 93]);
+    gleich('Gegenfall: Kurve ohne Ausreißer: 80 % wie bisher, nichts gespeichert', [await ring(), (await gespeichert(page)).T.kp[TK].nf || null], [['80%', 'gut erholt'], null]);
+    await kurve([49, 49, 49, 69, 49, 49, 49, 49]);
+    gleich('Gegenfall: 69 neben 49 (40 % darüber) ist kein Ausreißer', (await gespeichert(page)).T.kp[TK].nf || null, null);
+    await laden(page, daten(wechsel(30, { nv: 90, nq: 52, sl: 450, nz: 70 }, (i, w) => { if (i <= 3) w.nz = 60; })));
+    gleich('Wechsel auf RMSSD mit zu wenig Verlauf: weiter mit SDNN, 80 %', await ring(), ['80%', 'gut erholt']);
+    gleich('Filter: keine Fehler', fehler, []);
+    await browser.close();
+  }
+
   /* ================= 2. Belastung =================
      Regel (Kommentar über BL_K): je Minute x · 0,64 · e^(b·x), x = (Mitte der Stufe − Ruhepuls) ÷ (Pulsmax − Ruhepuls), nur ab x = 0,3; b = 1,92 (Frau 1,67); Kraft + 2 je Satz;
      Belastung = 100 · (1 − e^(−TRIMP ÷ 110)). Pulsmax 208 − 0,7 · Alter (ohne Geburtstag 190), höher, wenn die Uhr in den letzten 90 Tagen mehr gemessen hat (2 min in der Stufe

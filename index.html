@@ -4214,6 +4214,7 @@ function normT(o) {
     const z1 = v => Math.round(v * 10) / 10;
     if (num(x.nv, 1, 400)) y.nv = z1(x.nv);
     if (num(x.nz, 1, 400)) y.nz = z1(x.nz);   // HRV als RMSSD (iOS 27, Series 12)
+    if (Array.isArray(x.nf) && x.nf.length === 3 && num(x.nf[0], 1, 400) && (x.nf[1] === 'nz' || x.nf[1] === 'nv') && num(x.nf[2], 1, 400)) y.nf = [z1(x.nf[0]), x.nf[1], z1(x.nf[2])];   // HRV der Nacht ohne hohe Ausreißer (erFilter, 21.12.): [Wert, Art, Schnitt aus Health, aus dem er gerechnet ist]
     if (num(x.nh, 25, 150)) y.nh = z1(x.nh);
     if (num(x.nq, 25, 150)) { y.nq = z1(x.nq); if (x.nqx) y.nqx = 1; }   // v298: Ruhepuls der Nacht, in der App aus den Messungen gerechnet (nRuhe); nqx: älter als die Nachtwerte, wird neu geholt
     if (num(x.no, 70, 100)) y.no = z1(x.no);
@@ -10294,6 +10295,7 @@ function nachtKurve1(o) {   // meldet die Art der Antwort (siehe nachtKurve)
   if (!neu.wieder && (halb || nFehlt(o.tag, neu))) neu.wieder = Date.now() + 6e4;
   NK[o.tag] = neu;
   if (NKN[o.tag] || (alt && alt !== 'lädt' && alt.wieder === 1)) { delete NKN[o.tag]; neu.wieder = 1; }   // die Nacht hat sich geändert, während diese Antwort unterwegs war
+  nfMerk(o.tag, neu, veraltet || neu.wieder === 1);
   if (o.tag !== nTag) return art;
   if (ngdlg.open) paintNacht();
   if (sldlg.open) paintSchlaf();
@@ -10762,13 +10764,43 @@ const ER_TR = { w: 0.2, n: 7, min: 4 }, ER_SL = { lo: 420, hi: 540, n: 6 };
 const ER_A = 0.2, ER_B = 0.6, ER_K = { a: ER_A, b: ER_B };   // ohne Abgleich (v255): eine Nacht wie sonst (Z = 0) = 58 %
 /* Schlaf (v291): die geschlafene Zeit im Hauptschlaf wie die große Zahl der Nacht (slMin). Bis v290 sl (alle Schlafzeiten des Tages samt Mittagsschlaf): Auf derselben Seite standen
    zwei Zahlen für denselben Schlaf, und ein Mittagsschlaf hob die Erholung des Morgens nachträglich. Tage ohne Nacht (nur sl) zählen wie bisher mit sl. */
-const erRoh = (d, k) => { const x = T.kp[d]; if (!x) return null; const v = k === 'sl' ? (x.na ? slMin(x) : x.sl || null) : x[k]; return typeof v === 'number' && v > 0 ? v : null; };
+/* HRV der Nacht (sein Wort 21.12., Audit „Bester Weg“ Rang 3, wie Bevel): ohne hohe Ausreißer, wenn Track. sie aus der Kurve der Nacht gefiltert hat (nf) und Health seither
+   keinen anderen Schnitt geschickt hat; sonst der Schnitt aus Health. */
+const erRoh = (d, k) => { const x = T.kp[d]; if (!x) return null; const v = k === 'sl' ? (x.na ? slMin(x) : x.sl || null) : (k === 'nz' || k === 'nv') && x.nf && x.nf[1] === k && x.nf[2] === x[k] ? x.nf[0] : x[k]; return typeof v === 'number' && v > 0 ? v : null; };
+/* Filter gegen hohe Ausreißer (21.12.): Die Uhr misst nachts gelegentlich viel zu hohe HRV (Bewegung, schlechter Sitz); Bevel filtert sie heraus. Auf der ln-Skala fällt weg, was
+   über Q3 + 1,5 · IQR liegt (Tukey), mindestens aber 50 % über Q3 (sonst fiele bei sehr gleichmäßigen Nächten schon ein normaler Wert); erst ab 5 Messungen.
+   → Schnitt der übrigen, oder null, wenn nichts wegfällt (dann gilt der Schnitt aus Health) */
+function erFilter(l) {
+  if (l.length < 5) return null;
+  const s = l.map(Math.log).sort((a, b) => a - b), q = p => { const i = (s.length - 1) * p, u = Math.floor(i); return s[u] + (s[Math.min(u + 1, s.length - 1)] - s[u]) * (i - u); };
+  const q1 = q(0.25), q3 = q(0.75), grenze = q3 + Math.max(1.5 * (q3 - q1), Math.log(1.5)), bleibt = l.filter(v => Math.log(v) <= grenze);
+  return bleibt.length < l.length ? Math.round(schnitt(bleibt) * 10) / 10 : null;
+}
+/* Nach jeder Kurve einer Nacht: die gefilterte HRV merken (leise und still wie der Ruhewert der Nacht; aus Health gerechnet, kein Eintrag von ihm). Nur für die Spanne, die gilt. */
+function nfMerk(tag, k, veraltet) {
+  const x = T.kp[tag]; if (!x || !x.na || veraltet || !k || k === 'lädt') return;
+  const hk = typeof x.nz === 'number' ? 'nz' : typeof x.nv === 'number' ? 'nv' : null; if (!hk) return;
+  const f = erFilter((k[hk === 'nz' ? 'hz' : 'hv'] || []).filter(q => q[0] >= x.na && q[0] <= x.nb && q[1] > 0).map(q => q[1])), nf = f != null ? [f, hk, x[hk]] : null;
+  if (JSON.stringify(x.nf || null) === JSON.stringify(nf)) return;
+  kpLeise(tag, { nf });
+  if (tag === nTag || tag === todayKey()) nqZeig();
+}
+/* Einen Tageswert aus Health leise speichern: ohne Hinweis, ohne Sicherung von selbst; ein stehendes „Rückgängig“ bleibt gültig (wie nqAntwort, stMerken) */
+function kpLeise(tag, p) {
+  let passt = false; try { passt = !!undo && localStorage.getItem(LS) === undo.after; } catch (e) {}
+  leise = true; still = true; try { tdoc.patch({ kp: { [tag]: p } }); } finally { leise = false; still = false; }
+  if (undo) { try { if (passt) { const o = JSON.parse(undo.before), y = o.T && o.T.kp && o.T.kp[tag]; if (y) { for (const k in p) { if (p[k] == null) delete y[k]; else y[k] = p[k]; } undo.before = JSON.stringify(o); } } undo.after = localStorage.getItem(LS); } catch (e) {} }
+}
 const erMed = l => { const s = l.slice().sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 /* → { teile: je Zeile { q, v Wert, roh Abstand der Nacht vom Median in Breiten (für Bereich und Farbe der Zeile), z was zählt, b Bereich }, tr Trend { n, m, z } oder null, z } · { n } bei zu wenigen Nächten */
 function erTeile(tag) {
   const x = T.kp[tag]; if (!x) return null;
-  const hk = typeof x.nz === 'number' ? 'nz' : typeof x.nv === 'number' ? 'nv' : null; if (!hk) return null;
+  let hk = typeof x.nz === 'number' ? 'nz' : typeof x.nv === 'number' ? 'nv' : null; if (!hk) return null;
   const von = keyOf(addDays(parseKey(tag), -60)), tage = Object.keys(T.kp).filter(d => d < tag && d >= von).sort(), teile = [];
+  /* Wechsel auf RMSSD (21.12., Audit „Bester Weg“ Rang 3): Reicht der Verlauf mit RMSSD noch nicht (14 Nächte), rechnet die Erholung mit SDNN weiter, wenn die Nacht sie hat;
+     bis v322 stand nach dem Wechsel 14 Nächte lang keine Erholung da */
+  const verlauf = k => tage.filter(d => erRoh(d, k) != null).length;
+  if (hk === 'nz' && typeof x.nv === 'number' && verlauf('nz') < 14 && verlauf('nv') >= 14) hk = 'nv';
   const davor = (k, n) => { const l = []; for (let i = 1; i <= n; i++) { const v = erRoh(keyOf(addDays(parseKey(tag), -i)), k); if (v != null) l.push(v); } return l; };
   let tr = null;
   for (const q of ER) {
