@@ -143,6 +143,7 @@ Regel seit 18.12.2026 (sein Wort): Apps baut nur sein Mac, nie ein Rechner von G
 - Umgebung: seit 25.11. abends „Meine-App“ (persönlich, für dieses Repository; erlaubt zusätzlich gainsfire.app, gainsfire.com, gainsfire.help, apps.apple.com), vorher „Default“. `node tests/live.js` geht dort nicht (Pages-Adresse nicht erlaubt); Ersatz: der Lauf „pages build and deployment“ bei GitHub (`actions_list`). Die Suche im Netz (WebSearch) geht.
 
 ## Gesammelte Wünsche (nur gemerkt, nichts gebaut; auf sein Zeichen alles in einem Zug)
+- **Kasten um die drei Bögen auf Heute (sein Wunsch 21.12. nach v325: „gemeinsamen Hintergrund-Kasten wie der Rest“):** Tafel `abc/t/tafel-kasten.png` (`abc/kasten.js`): A eine Karte wie die Kacheln (`.tr` mit `--surface`, `--rand`, `--r-karte`, Innenrand 16/12/14), B wie A mit feinen Trennlinien, C wie A mit mehr Innenrand und Bögen bis 96 pt. Wahl steht aus. Dazu sein Wunsch „neue App bauen für neues Logo“: geht nur am Mac (kein Rechner verbunden), Punkt steht unter „Am Mac zu bauen“.
 - **Paket „großer Bau“ (sein Wort 21.12.: „sammeln wie bisher, damit es schnell geht, dann auf einen Schlag riesigen Bau“): gebaut in v325 (siehe „Aktueller Stand“), außer 7 (Schein in der App gemeinsam) und dem iPhone-Teil von 6 und 8 (Am Mac). Liste zum Nachlesen:**
   1. Hellen Modus ausbauen (Nächste Schritte; offen nur: Nachtblau bleibt?).
   2. Farbsystem: Erholung und Schlaf 0–29 rot, 30–59 gelb, 60–89 grün (echtes Grün), ab 90 Signatur-Verlauf mit Wort „optimal“; Stufen in `erStufe`, `sbStufe` und den Wörtern anpassen.
