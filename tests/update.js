@@ -39,7 +39,7 @@ lauf(async () => {
   P.ok('Service Worker hat alle sechs Dateien gespeichert', drin === 6, drin + ' Dateien');
   await page.reload(); await page.waitForTimeout(400);
   await ctx.setOffline(true); let offline = true; try { await page.reload(); } catch (e) { offline = false; }
-  P.ok('ohne Netz startet die App', offline && (await marke()) === 'Track.');
+  P.ok('ohne Netz startet die App', offline && (await marke()) === 'Stride.');
   // Kurzbefehl ohne Netz: Die Adresse mit Zusatz findet die gespeicherte Seite, das Blatt geht auf, gespeichert bleibt nur die Seite ohne Zusatz
   // (bis v309 mit ?neu=ausgabe und dem Blatt „Ausgabe“; seit dem Ausbau der Finanzen mit ?neu=gewicht)
   let kb = true; try { await page.goto(url + '?neu=gewicht'); } catch (e) { kb = false; }

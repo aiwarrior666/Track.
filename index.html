@@ -138,7 +138,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 /* Großer Titel (v106): Scrollt die Seite, wird er klein und gleitet in die Mitte der Kopfzeile, wie in iOS (titelKlein()). Die Kopfzeile behält ihre Höhe: Nichts darunter verschiebt sich. */
 .mark{transform-origin:left center;transition:transform .32s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 .top.klein .mark{transform:translateX(var(--mx,0)) scale(.62)}
-.mark .dot{color:var(--amb-c)}   /* Erkennungszeichen, wie der Punkt im App-Symbol: die eine Stelle, an der Blau nicht „antippbar“ heißt */
+.mark .dot{color:var(--accent)} body[data-v="gewicht"] .mark .dot{color:var(--c-weight)} body[data-v="training"] .mark .dot{color:var(--good)}   /* sofort in der Farbe des Bereichs (sein Wort 21.12.: „der Punkt zieht mit der Farbe nach“; --amb-c gleitet 0,7 s, der Titel wechselt sofort) */   /* Erkennungszeichen, wie der Punkt im App-Symbol: die eine Stelle, an der Blau nicht „antippbar“ heißt */
 .add{border-radius:50%;border:0;background:var(--surface);color:var(--accent);display:grid;place-items:center;box-shadow:var(--rand)}
 .add[hidden]{display:none}
 #gear{margin-left:auto}
@@ -1913,7 +1913,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 
 /* Test (sein Wort 21.12. nach v326: „ich will mal testen, ALLES, was Farbe hat, 2 % Glow geben“): derselbe Schein wie an den Kurven (2 % der Größe, Deckkraft 70 %) an allen Bögen und Ringen
    (#g-schein-b, Maß 100 → 2) und an farbigen Leisten und Punkten (drop-shadow mit Radius 4 px = Abweichung 2). Schrift und Knöpfe bleiben ohne. Nach seinem Urteil bleiben oder zurück. */
-.tr-fg,.st-fg,.er-fg{filter:url(#g-schein-b)}
+.tr-vl,.tr-ein,.st-fg,.er-fg{filter:url(#g-schein-b)}
 .ph-bar i{--gs-c:var(--c)} .bl-ls .bl-fg{--gs-c:var(--blf,#EA5A0C)} .hk-bl i{--gs-c:var(--pf-sport)} .hk-n i{--gs-c:var(--c-weight)} .hk-training .hk-n i,.hk-woche i.an{--gs-c:var(--good)} .hk-belastung .hk-n i{--gs-c:var(--pf-sport)}
 .ph-bar i,.bl-ls .bl-fg,.hk-bl i,.hk-n i,.hk-woche i.an{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--gs-c) 70%,transparent))}
 </style>
@@ -1932,7 +1932,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <div class="scroll" id="scroll">
 <div class="app">
   <header class="top">
-    <span class="mark"><span id="mark">Track</span><span class="dot">.</span></span>
+    <span class="mark"><span id="mark">Stride</span><span class="dot">.</span></span>
     <button class="add" id="gear" type="button" aria-label="Einstellungen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7.42 3.92 L8.59 3.35 L8.69 1.70 L11.31 1.70 L11.41 3.35 L12.47 3.88 L13.70 4.30 L14.94 3.20 L16.80 5.06 L15.70 6.30 L16.08 7.42 L16.65 8.59 L18.30 8.69 L18.30 11.31 L16.65 11.41 L16.12 12.47 L15.70 13.70 L16.80 14.94 L14.94 16.80 L13.70 15.70 L12.58 16.08 L11.41 16.65 L11.31 18.30 L8.69 18.30 L8.59 16.65 L7.53 16.12 L6.30 15.70 L5.06 16.80 L3.20 14.94 L4.30 13.70 L3.92 12.58 L3.35 11.41 L1.70 11.31 L1.70 8.69 L3.35 8.59 L3.88 7.53 L4.30 6.30 L3.20 5.06 L5.06 3.20 L6.30 4.30Z"/><circle cx="10" cy="10" r="2.6"/></svg></button>
   </header>
 
@@ -2231,7 +2231,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v327</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v328</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5959,7 +5959,7 @@ const kLeer = () => !kDates().length && !kExs().length && !kPlans().length && !K
 function kraftHTML(curYM) {
   const dates = kDates(), plans = kPlans();
   /* P9: Hauptknopf „Plan erstellen“ (der Generator, P4), daneben leise „Selbst anlegen“ (Blatt Einheit wie bis P8) */
-  if (kLeer()) return emptyHTML('training', 'Noch kein Training', 'Track. stellt dir einen Plan zusammen, oder du legst ihn selbst an. Dann hakst du jeden Satz ab und siehst, ob du stärker wirst.',
+  if (kLeer()) return emptyHTML('training', 'Noch kein Training', 'Stride. stellt dir einen Plan zusammen, oder du legst ihn selbst an. Dann hakst du jeden Satz ab und siehst, ob du stärker wirst.',
     '<button type="button" class="primary" data-k="gen">Plan erstellen</button><button type="button" class="ghost center" data-k="plan">Selbst anlegen</button>');
   let h = weekStripHTML('gym') + liveCardHTML();
   if (tMode === 'year') return h + kYearHTML(curYM);
@@ -6720,7 +6720,7 @@ function paintUB() {
   $('#ub-st').innerHTML = ubChips([[0, 'Automatisch']].concat(sl.sort((a, b) => a - b).map(v => [v, kgn(v)])), ub.st, 'st');
   $('#ub-mehr').innerHTML = '<li><button type="button" class="two sch" role="switch" aria-checked="' + ub.bw + '" data-ub="bw"><span class="l"><span>Körpergewicht zählt mit</span>' +
     /* G1: woher die Zahl kommt (Schnitt aus dem Bereich Gewicht, bei Liegestützen und Ähnlichem ein Teil davon); ohne Wiegung der Hinweis, mit welchem Gewicht gerechnet wird (BW_OHNE) */
-    (ub.bw ? '<small>' + (bwAm(todayKey()) ? 'Schnitt deiner Wiegungen' + (ub.k && ub.k.ka ? ', davon ' + ub.k.ka + ' %' : '') : 'Ohne Wiegung rechnet Track. mit ' + BW_OHNE + ' kg' + (ub.k && ub.k.ka ? ', davon ' + ub.k.ka + ' %' : '')) + '</small>' : '') + '</span><span class="sw" aria-hidden="true"></span></button></li>' +
+    (ub.bw ? '<small>' + (bwAm(todayKey()) ? 'Schnitt deiner Wiegungen' + (ub.k && ub.k.ka ? ', davon ' + ub.k.ka + ' %' : '') : 'Ohne Wiegung rechnet Stride. mit ' + BW_OHNE + ' kg' + (ub.k && ub.k.ka ? ', davon ' + ub.k.ka + ' %' : '')) + '</small>' : '') + '</span><span class="sw" aria-hidden="true"></span></button></li>' +
     '<li><button type="button" class="two es-wert" data-ub="kat" aria-haspopup="dialog"><span class="l"><span>Katalog</span></span><b class="dim txt"><span>' + (ub.k ? esc(ub.k.n) : 'Keiner') + '</span>' + CHEV(1) + '</b></button></li>';
 }
 ubdlg.addEventListener('click', e => {
@@ -8681,9 +8681,9 @@ function bgStueck(a, b, r, attr) { const U = 2 * Math.PI * r, l = U * 0.75 * (b 
 /* Bogen von 0 bis p in Teilstücken, jede mit der Farbe f(Stelle): So läuft ein Verlauf wirklich den Bogen entlang (ein SVG-Verlauf liefe quer über den Kreis) */
 function bgVerlauf(p, f, r = 40) {
   if (p <= 0) return '';
-  const n = Math.max(8, Math.round(p * 1.5)); let h = bgStueck(0, Math.min(p, .6), r, 'class="tr-fg" stroke="' + f(0) + '"');
+  const n = Math.max(8, Math.round(p * .8)); let h = '<g class="tr-vl">' + bgStueck(0, Math.min(p, .6), r, 'class="tr-fg" stroke="' + f(0) + '"');   // eine Gruppe: der Schein liegt einmal darüber, nicht auf jedem Stück (sein Video 21.12.: Wechsel ruckelte)
   for (let i = 0; i < n; i++) { const a = p * i / n, b = Math.min(p, p * (i + 1) / n + .25); h += bgStueck(a, b, r, 'class="tr-fg tr-st" stroke="' + f((a + b) / 2) + '"'); }
-  return h + bgStueck(Math.max(0, p - .6), p, r, 'class="tr-fg" stroke="' + f(p) + '"');
+  return h + bgStueck(Math.max(0, p - .6), p, r, 'class="tr-fg" stroke="' + f(p) + '"') + '</g>';
 }
 /* Stufe 0–3 (schlecht, mittel, gut, optimal) für Erholung und Schlaf: eine Regel für beide */
 const bewStufe = p => p >= 90 ? 3 : p >= 60 ? 2 : p >= 30 ? 1 : 0;
@@ -8691,7 +8691,7 @@ const bewStufe = p => p >= 90 ? 3 : p >= 60 ? 2 : p >= 30 ? 1 : 0;
 function bgFuell(k, p, zb) {
   if (k === 'belastung') return bgVerlauf(p, v => blF(v, zb && zb.hi));
   const s = bewStufe(p);
-  return s === 3 ? bgVerlauf(p, v => sigF(v / p)) : bgStueck(0, p, 40, 'class="tr-fg" stroke="' + BEW_F[s] + '"');
+  return s === 3 ? bgVerlauf(p, v => sigF(v / p)) : bgStueck(0, p, 40, 'class="tr-fg tr-ein" stroke="' + BEW_F[s] + '"');
 }
 const bgPunkt = (pe, r = 1.9) => '<circle class="tr-pkt" cx="' + pe[0].toFixed(2) + '" cy="' + pe[1].toFixed(2) + '" r="' + r + '"/>';
 const bgZiel = zb => zb ? bgStueck(zb.lo, zb.hi, 47.5, 'class="tr-zl"') : '';
@@ -8833,7 +8833,7 @@ const ES_SYM = {
   planer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>',
   ueber: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M10 9.2v4.4"/><circle cx="10" cy="6.6" r=".4" fill="currentColor"/></svg>'
 };
-const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], gdl: ['Leichte Woche', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], widget: ['Widget', '#64D2FF'], ueber: ['Über Track.', '#8E8E93'], kaputt: ['Alter Stand', '#FF453A'] };
+const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], gdl: ['Leichte Woche', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], widget: ['Widget', '#64D2FF'], ueber: ['Über Stride.', '#8E8E93'], kaputt: ['Alter Stand', '#FF453A'] };
 /* P10: Über Track. und der unlesbare alte Stand sind Unterseiten der ersten Seite, stehen aber nicht in der Liste der Themen (eigene Zeilen oben und unten) */
 const E_EXTRA = ['ueber', 'kaputt'];
 /* Seiten der Bereiche (v213): Sie öffnet das Zahnrad im Bereich selbst; auf Heute stehen nur noch die allgemeinen. Ist Heute aus, stehen alle in der Liste (sonst wäre Allgemeines nicht erreichbar). */
@@ -8875,7 +8875,7 @@ function eStartHTML() {
     (au ? '<p class="note" id="bk-err"' + (au.fehler ? '' : ' hidden') + '>' + esc(au.fehler) + '</p><p class="note" id="info-bk" hidden>Die App legt bei jeder Änderung von selbst eine Sicherung ab: in „Dateien“ unter „Auf meinem iPhone › Track.“, je Tag eine Datei, die neuesten 14 bleiben. Wird die App gelöscht, sind auch diese Dateien weg. Mit einem Ordner in iCloud Drive liegt dort zusätzlich immer eine Kopie, und die Erinnerung an die Sicherung entfällt. Was sonst in dem Ordner liegt, bleibt unberührt. Zurückholen geht über „Sicherung einlesen“.</p>' : '') +
     '<ul class="entries es-navs">' + seiten.map(k => '<li><button type="button" class="two es-nav" data-h="seite" data-v="' + k + '"><span class="ei" style="--c:' + E_SEITEN[k][1] + '">' + ES_SYM[k] + '</span><span class="l"><span>' + E_SEITEN[k][0] + '</span></span><b class="dim">' + eWert(k) + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
     /* P10: unten „Über Track.“ und, rot und mittig, „Alle Daten löschen“; beides nicht in ?gym (Bilanz. zeigt Gym im Rahmen und teilt im selben Browser den Speicher mit Track.) */
-    (GYM ? '' : '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="ueber"><span class="ei" style="--c:' + E_SEITEN.ueber[1] + '">' + ES_SYM.ueber + '</span><span class="l"><span>Über Track.</span></span><b class="dim">' + CHEV(1) + '</b></button></li></ul>' +
+    (GYM ? '' : '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="ueber"><span class="ei" style="--c:' + E_SEITEN.ueber[1] + '">' + ES_SYM.ueber + '</span><span class="l"><span>Über Stride.</span></span><b class="dim">' + CHEV(1) + '</b></button></li></ul>' +
       '<button type="button" class="ghost danger es-weg" data-h="weg">Alle Daten löschen</button>');
 }
 const schalter = (was, text, an, v) => '<button type="button" class="two sch" role="switch" aria-checked="' + !!an + '" data-h="' + was + '"' + (v ? ' data-v="' + v + '"' : '') + '><span class="l"><span>' + text + '</span></span><span class="sw" aria-hidden="true"></span></button>';
@@ -8931,13 +8931,13 @@ function eSeiteHTML(k) {
   if (k === 'gger') { const n = (E.nie || []).length, an = GER_WAHL.filter(q => gerAn(q[0])).length;   // das letzte, das an ist, sichtbar gesperrt (wie berEinzig)
     return secHTML('Geräte') + '<div class="card es-start"><div class="chips es-ger" role="group" aria-label="Geräte">' +
       GER_WAHL.map(q => '<button type="button" class="chip" data-h="ger" data-v="' + q[0] + '" aria-pressed="' + gerAn(q[0]) + '"' + (an === 1 && gerAn(q[0]) ? ' aria-disabled="true"' : '') + '>' + q[1] + '</button>').join('') + '</div>' +
-      '<p class="note">Beim Austauschen und im Studio beim Plan erstellen schlägt Track. nur vor, was es hier gibt. Übungen mit dem eigenen Körper gehen immer.</p></div>' +
+      '<p class="note">Beim Austauschen und im Studio beim Plan erstellen schlägt Stride. nur vor, was es hier gibt. Übungen mit dem eigenen Körper gehen immer.</p></div>' +
       (n ? '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gnie"><span class="l"><span>Nie vorschlagen</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li></ul>' : '');
   }
   /* Leichte Woche (P6): vorschlagen an/aus, Rhythmus, Art; darunter der Weg ins Blatt (starten oder beenden), auch ohne Vorschlag */
   if (k === 'gdl') { const a = dlAm(todayKey()), r = [4, 5, 6, 8].indexOf(E.dlr) >= 0 ? E.dlr : 0, chips = (h, l, cur, lbl) => '<div class="chips" role="group" aria-label="' + lbl + '">' + l.map(q => '<button type="button" class="chip" data-h="' + h + '" data-v="' + q[0] + '" aria-pressed="' + (cur === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
     return secHTML('Vorschlag' + INFO('dl')) + '<ul class="entries"><li>' + schalter('dlv', 'Leichte Woche vorschlagen', E.dlv !== 0) + '</li></ul>' +
-      '<p class="note" id="info-dl" hidden>Track. schlägt eine leichte Woche vor, wenn deine Kraft in mehreren Übungen sinkt, du lange am Stück trainiert hast' + (tfKann() ? ', dir weniger Reserve bleibt als sonst oder deine Erholung niedrig ist' : ' oder dir weniger Reserve bleibt als sonst') + '; sie startet nie von selbst. Eine Woche lang ist alles leichter, die Übungen bleiben. Ihre Einheiten zählen als Training, aber nicht für Empfehlung, Kraft, Tempo und Rekorde; danach geht es dort weiter, wo du warst. Mit festem Rhythmus fragt Track. spätestens nach so vielen Wochen.</p>' +
+      '<p class="note" id="info-dl" hidden>Stride. schlägt eine leichte Woche vor, wenn deine Kraft in mehreren Übungen sinkt, du lange am Stück trainiert hast' + (tfKann() ? ', dir weniger Reserve bleibt als sonst oder deine Erholung niedrig ist' : ' oder dir weniger Reserve bleibt als sonst') + '; sie startet nie von selbst. Eine Woche lang ist alles leichter, die Übungen bleiben. Ihre Einheiten zählen als Training, aber nicht für Empfehlung, Kraft, Tempo und Rekorde; danach geht es dort weiter, wo du warst. Mit festem Rhythmus fragt Stride. spätestens nach so vielen Wochen.</p>' +
       secHTML('Rhythmus in Wochen') + '<div class="card es-start">' + chips('dlr', [[4, '4'], [5, '5'], [6, '6'], [8, '8'], [0, 'Nach Bedarf']], r, 'Rhythmus in Wochen') + '</div>' +
       secHTML('Weniger') + '<div class="card es-start">' + chips('dla', [['s', 'Sätze'], ['g', 'Gewicht'], ['b', 'Beides']], dlArt(), 'Weniger') + '<p class="note">' + gross(DL_WAS[dlArt()]) + '.</p></div>' +
       '<ul class="entries">' + actRow('data-h="dlblatt" aria-haspopup="dialog"', a ? 'Läuft bis ' + DF_ROW.format(parseKey(a.bis)) : 'Jetzt starten') + '</ul>';
@@ -8945,11 +8945,11 @@ function eSeiteHTML(k) {
   /* Nie vorschlagen (P3): in der Reihenfolge, in der er sie ausgeschlossen hat; ein Tipp nimmt zurück (die letzte führt zurück zur Ausstattung) */
   if (k === 'gnie') { const l = E.nie || [];
     return l.length ? '<ul class="entries es-nie">' + l.map(c => { const n = nieName(c); return '<li><button type="button" class="two" data-h="nieweg" data-v="' + esc(c) + '" aria-label="' + esc(n) + ' wieder vorschlagen"><span class="l"><span>' + esc(n) + '</span></span><b>Zurücknehmen</b></button></li>'; }).join('') + '</ul>' +
-      '<p class="note">Diese Übungen schlägt Track. beim Austauschen und beim Plan erstellen nicht vor.</p>' : '<p class="note">Keine Übung.</p>';
+      '<p class="note">Diese Übungen schlägt Stride. beim Austauschen und beim Plan erstellen nicht vor.</p>' : '<p class="note">Keine Übung.</p>';
   }
   if (k === 'gewicht') return secHTML('Biologisches Alter') + '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="es-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-h="sex" data-v="' + q[0] + '" aria-pressed="' + ((E.sex || 'm') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
-      '<p class="note">Für dein echtes Alter und die VO2max-Werte, mit denen Track. dich vergleicht. Bleibt auf dem Gerät.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
+      '<p class="note">Für dein echtes Alter und die VO2max-Werte, mit denen Stride. dich vergleicht. Bleibt auf dem Gerät.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
       [[7, '7 Tage'], [14, '14 Tage']].map(q => '<button type="button" class="chip" data-h="schnitt" data-v="' + q[0] + '" aria-pressed="' + (schnittTage() === q[0]) + '">' + q[1] + '</button>').join('') +
       '</div><p class="note">Die große Zahl, die Linie im Graphen und die Prognose rechnen mit dem Mittel der letzten 7 oder 14 Tage. Über 14 Tage wirkt ein einzelner Ausreißer weniger.</p></div>' +
       (hInfo.health === 'an' ? '<ul class="entries"><li>' + schalter('hgw', 'Mit Apple Health abgleichen', E.hgw !== 0) + '</li></ul><p class="note" id="es-hgw">' + hgwSatz() + '</p>' : '');
@@ -8957,7 +8957,7 @@ function eSeiteHTML(k) {
       '<p class="note">Unter den Kilometern des Monats steht eine Linie bis zum Ziel und was noch fehlt.</p>' +
       /* Maximalpuls (v229): nur wenn es Läufe mit Puls-Verteilung gibt, sonst rechnet nichts damit */
       (Object.keys(T.runs).some(id => T.runs[id] && T.runs[id].hz) ? '<ul class="entries">' + wertRow('cMax', 'Maximalpuls', E.cMax ? String(E.cMax) : (q => Math.round(q.m) + ' · ' + (q.art === 'gemessen' ? 'gemessen' : 'geschätzt'))(pMaxQ(todayKey()))) + '</ul>' +
-        '<p class="note">Daraus und aus dem Ruhepuls (' + Math.round(pRuhe(todayKey())) + ') rechnet Track. die Zonen, die Belastung und den Stress. Zone 2 liegt damit bei ' + Math.round(zg[0]) + ' bis ' + Math.round(zg[1]) + '.</p>' : '') + uhrEinstHTML(); }
+        '<p class="note">Daraus und aus dem Ruhepuls (' + Math.round(pRuhe(todayKey())) + ') rechnet Stride. die Zonen, die Belastung und den Stress. Zone 2 liegt damit bei ' + Math.round(zg[0]) + ' bis ' + Math.round(zg[1]) + '.</p>' : '') + uhrEinstHTML(); }
   if (k === 'widget') {
     const w = widWahl(), name = k2 => WID.find(q => q[0] === k2)[1], folge = w.concat(WID.map(q => q[0]).filter(x => w.indexOf(x) < 0));
     /* Grund der Widgets (v266, iPhone-App ab 4.0, seine Wahl A): Schwarz mit feiner Linie ringsum, Graphit wie bis 3.9 */
@@ -9114,7 +9114,7 @@ function paintEin() {
   $('#ein-body').innerHTML = '<p class="note ein-kopf">Alles freiwillig und später in den Einstellungen änderbar.</p>' +
     secHTML('Bereiche') + '<ul class="entries" id="ein-ber">' + BER.map(q => '<li><button type="button" class="two sch" role="switch" aria-checked="' + istAn(q[0]) + '" data-ei="ber" data-v="' + q[0] + '"><span class="l"><span>' + q[1] + '</span><small>' + EIN_BER[q[0]] + '</small></span><span class="sw" aria-hidden="true"></span></button></li>').join('') + '</ul>' +
     /* Geburtstag und Geschlecht wie in Einstellungen → Gesundheit; ohne Vorwahl, solange er nichts gewählt hat (dort steht „Mann“ als Rechenvorgabe) */
-    (du ? secHTML('Über dich' + INFO('ein-du')) + '<p class="note" id="info-ein-du" hidden>Für dein echtes Alter und die VO2max-Werte, mit denen Track. dich vergleicht. Bleibt auf dem Gerät.</p>' +
+    (du ? secHTML('Über dich' + INFO('ein-du')) + '<p class="note" id="info-ein-du" hidden>Für dein echtes Alter und die VO2max-Werte, mit denen Stride. dich vergleicht. Bleibt auf dem Gerät.</p>' +
       '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="ein-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-ei="sex" data-v="' + q[0] + '" aria-pressed="' + (E.sex === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '') +
     /* Gym: steht schon ein Plan (eben erstellt oder eingelesen), führt die Zeile zum Blatt Plan */
@@ -9172,7 +9172,7 @@ async function dateiRaus(text, name, titel) {
 }
 /* Ergebnis true, wenn die Sicherung hinausging (P10: „Alle Daten löschen“ geht danach weiter) */
 async function exportData() {
-  const name = backupName(), r = await dateiRaus(backupText(), name, 'Sicherung von Track.');
+  const name = backupName(), r = await dateiRaus(backupText(), name, 'Sicherung von Stride.');
   if (r === 'ab') { setBk('Sicherung abgebrochen.'); return false; }
   if (r !== 'ok') { setBk('Die Sicherung konnte nicht gespeichert werden.'); return false; }   // dann auch keine Erfolgsmeldung
   try { localStorage.setItem('takt.backup', String(Date.now())); } catch (e) {} setBk('Sicherung gespeichert: ' + name, true); renderHome(); hSoon();
@@ -9381,9 +9381,9 @@ function ueberHTML() {
   if (HUELLE && lp.v) wohin.push('an deinen eigenen Server');
   const daten = [p('Kein Konto, keine Werbung, keine Analyse. Deine Daten liegen auf ' + (HUELLE ? 'deinem iPhone' : 'diesem Gerät') +
     (wohin.length ? '; Kopien gehen nur ' + wohin.join(' und ') + '.' : ' und gehen nirgendwohin, außer du ' + (HUELLE ? 'teilst' : 'speicherst') + ' eine Sicherung.'))];
-  if (HUELLE) daten.push(p('Track. liest aus Apple Health deine Trainings und die Messwerte deiner Uhr. Dein Gewicht schreibt es nach Health, solange „Mit Apple Health abgleichen“ an ist.'));
-  if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender. Track. zeigt sie nicht mehr; ist dein Server verbunden, gehen die der nächsten Wochen mit deinem Tag dorthin.'));
-  return '<div class="ue-kopf"><b>Track<i>.</i></b><span>Version ' + esc(ver.replace(/^v/, '')) + app + '</span></div>' +
+  if (HUELLE) daten.push(p('Stride. liest aus Apple Health deine Trainings und die Messwerte deiner Uhr. Dein Gewicht schreibt es nach Health, solange „Mit Apple Health abgleichen“ an ist.'));
+  if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender. Stride. zeigt sie nicht mehr; ist dein Server verbunden, gehen die der nächsten Wochen mit deinem Tag dorthin.'));
+  return '<div class="ue-kopf"><b>Stride<i>.</i></b><span>Version ' + esc(ver.replace(/^v/, '')) + app + '</span></div>' +
     secHTML('Deine Daten') + '<div class="card es-start ue-text">' + daten.join('') + '</div>' +
     secHTML('Gesundheit') + '<div class="card es-start ue-text">' + p('Erholung, Schlaf, biologisches Alter und VO2max-Vergleiche sind Schätzungen aus den Werten deiner Uhr. Sie sind keine medizinische Beratung und keine Diagnose.') + '</div>' +
     secHTML('Schriften') + '<div class="card es-start ue-text">' + p('Outfit und IBM Plex Mono, beide unter der SIL Open Font License 1.1.') + '</div>';
@@ -9394,7 +9394,7 @@ let kputMsg = '', kputArm = false;
 const kputRoh = () => { try { return localStorage.getItem(LS + '.kaputt') || ''; } catch (e) { return ''; } };
 function kaputtHTML() {
   const n = kputRoh().length;
-  return '<p class="note">Beim Start ließ sich dein gespeicherter Stand nicht lesen. Track. hat neu begonnen und den alten Stand (' + (n < 1e6 ? Math.max(1, Math.round(n / 1024)) + ' KB' : kg(n / 1048576, 1) + ' MB') + ') unverändert aufbewahrt.</p>' +
+  return '<p class="note">Beim Start ließ sich dein gespeicherter Stand nicht lesen. Stride. hat neu begonnen und den alten Stand (' + (n < 1e6 ? Math.max(1, Math.round(n / 1024)) + ' KB' : kg(n / 1048576, 1) + ' MB') + ') unverändert aufbewahrt.</p>' +
     '<ul class="entries">' + actRow('data-h="kputSich"', 'Als Datei sichern') + actRow('data-h="kputEin"', 'Einlesen versuchen') + '</ul>' +
     '<p class="note" id="kput-msg"' + (kputMsg ? '' : ' hidden') + '>' + esc(kputMsg) + '</p>' +
     '<p class="note">Lässt er sich nicht einlesen, bleibt die Datei dein Weg zurück: Repariert kommt sie über „Sicherung einlesen“ wieder herein.</p>' +
@@ -9403,7 +9403,7 @@ function kaputtHTML() {
 async function kputAct(a) {
   const roh = kputRoh(), msg = t => { kputMsg = t; const el = $('#kput-msg'); if (el) { el.textContent = t; el.hidden = !t; } };
   if (!roh) { kputMsg = ''; return eGeh('', true); }
-  if (a === 'kputSich') { const r = await dateiRaus(roh, 'track-alter-stand-' + todayKey() + '.json', 'Alter Stand von Track.'); msg(r === 'ok' ? 'Als Datei gesichert.' : r === 'ab' ? 'Abgebrochen.' : 'Die Datei konnte nicht gespeichert werden.'); return; }
+  if (a === 'kputSich') { const r = await dateiRaus(roh, 'track-alter-stand-' + todayKey() + '.json', 'Alter Stand von Stride.'); msg(r === 'ok' ? 'Als Datei gesichert.' : r === 'ab' ? 'Abgebrochen.' : 'Die Datei konnte nicht gespeichert werden.'); return; }
   if (a === 'kputEin') {
     try { importData(alsSicherung(JSON.parse(roh))); } catch (e) { msg('Lässt sich nicht lesen. Sichere ihn als Datei.'); return; }
     try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
@@ -9430,8 +9430,8 @@ const wegWort = () => /^löschen$/i.test((($('#weg-wort') || {}).value || '').tr
 function paintWeg() {
   const b = $('#weg-body');
   if (wegSchritt === 1) {
-    b.innerHTML = '<p class="weg-satz">Was Track. auf ' + (HUELLE ? 'diesem iPhone' : 'diesem Gerät') + ' gespeichert hat, ist danach weg: Einträge, Pläne und Einstellungen. Deine Sicherungen bleiben, wie sie sind, bis du wieder etwas einträgst; mit einer holst du alles zurück.</p>' +
-      (HUELLE ? '<p class="note">Apple Health und Apples Kalender bleiben, wie sie sind. Was Track. von dort liest, kommt wieder.</p>' : '') +
+    b.innerHTML = '<p class="weg-satz">Was Stride. auf ' + (HUELLE ? 'diesem iPhone' : 'diesem Gerät') + ' gespeichert hat, ist danach weg: Einträge, Pläne und Einstellungen. Deine Sicherungen bleiben, wie sie sind, bis du wieder etwas einträgst; mit einer holst du alles zurück.</p>' +
+      (HUELLE ? '<p class="note">Apple Health und Apples Kalender bleiben, wie sie sind. Was Stride. von dort liest, kommt wieder.</p>' : '') +
       secHTML('Vorher sichern?') + '<ul class="entries"><li><div class="xrow"><span class="l"><span>Stand</span><small id="weg-bk">' + esc(bkSub('')) + '</small></span></div></li></ul>' +
       '<div class="fuss"><button type="button" class="primary" data-weg="sichern">Erst sichern</button><button type="button" class="ghost" data-weg="weiter">Ohne Sicherung weiter</button></div>';
   } else {
@@ -9463,14 +9463,14 @@ $('#weg-close').addEventListener('click', () => closeDlg(wegdlg));
 
 /* ---------- Bereiche ---------- */
 /* Oben steht der Name des Bereichs mit dem blauen Punkt der Marke (v80); auf Heute bleibt es „Track.“ */
-const TITEL = { heute: 'Track', gewicht: 'Gesundheit', training: 'Training' };
+const TITEL = { heute: 'Stride', gewicht: 'Gesundheit', training: 'Training' };   // Name seit dem großen Bau 21.12. (bis dahin Track)
 /* Großer Titel: ab 24 px Scrollweg klein in der Mitte der Kopfzeile. --mx ist der Weg dorthin, gemessen ohne Verkleinerung (offsetLeft, offsetWidth). */
 const topEl = $('.top'), markEl = $('.mark');
 const titelMitte = () => markEl.style.setProperty('--mx', (topEl.clientWidth / 2 - markEl.offsetLeft - markEl.offsetWidth * .62 / 2).toFixed(1) + 'px');
 function titelKlein() { const k = $('#scroll').scrollTop > 24; if (k === topEl.classList.contains('klein')) return; if (k) titelMitte(); topEl.classList.toggle('klein', k); }
 $('#scroll').addEventListener('scroll', titelKlein, { passive: true });
 function paintTop() {
-  $('#mark').textContent = view === 'training' ? tName() : TITEL[view] || 'Track';
+  $('#mark').textContent = view === 'training' ? tName() : TITEL[view] || 'Stride';
   if (topEl.classList.contains('klein')) titelMitte();
   /* Zahnrad oben rechts in jedem Bereich (v213, sein Wunsch 4.12.: „Einstellungen der jeweiligen Sektion mit eigenem Zahnrad, das Plus brauche ich nicht“): öffnet dessen Seite der Einstellungen */
   $('#gear').setAttribute('aria-label', view === 'heute' ? 'Einstellungen' : 'Einstellungen ' + VNAME(view));
@@ -12034,7 +12034,7 @@ const AL_W = { vo: x => kg(x) + ' ml/kg/min', rp: x => Math.round(x) + ' bpm', s
   kr: x => Math.round(x) + ' min/Woche', sl: x => fmtHM(x * 60), sri: x => Math.round(x) + ' von 100' };
 function alHTML() {
   const tk = todayKey();
-  if (!isKey(E.geb)) return emptyHTML('gewicht', 'Biologisches Alter', 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Track. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
+  if (!isKey(E.geb)) return emptyHTML('gewicht', 'Biologisches Alter', 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Stride. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
   const a = alRechne(tk);
   if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', 'Das biologische Alter braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '');
   const tp = alTempo(alWoche()), jung = a.jahre < 0, d = Math.abs(a.jahre), dt = kg(d) === '0,0' ? 'genau dein Alter' : kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter');   /* bei 0,0 weder jünger noch älter (Audit 21.12., T1c-5) */
@@ -12054,7 +12054,7 @@ function openAlter(k) {
   $('#al-title').textContent = t ? t.n : 'Wie gerechnet';
   $('#al-body').innerHTML = t ? '<div class="figs"><div class="fig"><b>' + AL_W[k](t.x) + '</b><small>Schnitt</small></div><div class="fig"><b>' + alJ1(t.j) + ' J</b><small>Alter</small></div></div><p class="note al-q">' + esc(q.q) + '</p>' +
       (AL_G[k] < 1 && !(k === 'rp' && a.teile.every(x => x.k !== 'vo')) ? '<p class="note">Zählt ' + (AL_G[k] === 0.5 ? 'halb' : 'zu drei Vierteln') + ', weil es sich mit anderen Teilen überschneidet.</p>' : '')
-    : '<p class="note al-q">Für jeden Teil zeigen große Studien, wie stark er das Sterberisiko verändert (Hazard Ratio). Track. vergleicht deinen Schnitt der letzten 180 Tage mit einem typischen Menschen ' +
+    : '<p class="note al-q">Für jeden Teil zeigen große Studien, wie stark er das Sterberisiko verändert (Hazard Ratio). Stride. vergleicht deinen Schnitt der letzten 180 Tage mit einem typischen Menschen ' +
       'und rechnet das Risiko in Jahre um: Bei Erwachsenen verdoppelt es sich rund alle 8 Jahre (Gompertz-Gesetz), doppeltes Risiko sind also 8 Jahre. Die Summe kommt auf dein echtes Alter (' + kg(a.echt) + ').</p>' +
       '<p class="note al-q">Teile, die dasselbe messen (VO2max, Ruhepuls, Schritte, Training), zählen gedämpft; das ist eine Schätzung. Die Spanne ± ' + kg(a.spanne) + ' Jahre kommt aus den Konfidenzintervallen der Studien.</p>' +
       '<p class="note al-q">Das Tempo vergleicht die letzten 30 Tage mit den 180, gerechnet für die letzte volle Woche, neu jeden Montag: 1x heißt, du alterst wie die Zeit; unter 1x langsamer, unter 0 wirst du jünger.</p>' +
@@ -12313,10 +12313,10 @@ function svDocs(sicherung) {
      damit sich die Stress-Rechnung an seinen echten Tagen abstimmen und mit Bevels Kurve vergleichen lässt. Zeiten in Sekunden seit Mitternacht. Nur am Server, nie im Repository;
      nach dem Abstimmen wieder ausbauen (oder er entscheidet, dass es bleibt). */
   { const sd = ST.dat; if (!ruht && sd && sd.tag === todayKey() && sd.hr.length) { const m0 = parseKey(sd.tag).setHours(0, 0, 0, 0), sek = t => Math.round((t - m0) / 1000), r = l => (l || []).map(q => [sek(q[0]), q[1]]), x = T.kp[sd.tag] || {}, bs = stBasis(sd.tag);
-    d['track-tag-' + sd.tag] = { v: 1, was: '[DIAG-st02] Rohwerte des Tages aus Apple Health für den Stressmonitor: je Messung [Sekunde seit Mitternacht, Wert]; stress = was Track. daraus rechnet', tag: sd.tag, stand: sek(Date.now()),
+    d['track-tag-' + sd.tag] = { v: 1, was: '[DIAG-st02] Rohwerte des Tages aus Apple Health für den Stressmonitor: je Messung [Sekunde seit Mitternacht, Wert]; stress = was Stride. daraus rechnet', tag: sd.tag, stand: sek(Date.now()),
       puls: r(sd.hr), hrv_sdnn: r(sd.hv), hrv_rmssd: r(sd.hz), schritte: r(sd.st), schlaf: x.na ? [sek(x.na), sek(x.nb)] : null, training: stTraining(sd.tag).map(w => [sek(w[0]), sek(w[1])]),
       basis: { ruhepuls: bs.ruhe, rmssd: bs.nz, sdnn: bs.nv, pulsmax: blMax(sd.tag) }, stress: stViertel().map(q => [sek(q.t), q.v]) }; } }
-  const dq = dpLesen(); if (Object.keys(dq).length) d['track-diagnose-puls'] = { v: 1, was: '[DIAG-st01] Messpunkt: wie oft die Uhr Puls (hr), HRV als SDNN (hv) und RMSSD (hz) misst und wie schnell die Messungen in Track. ankommen (nur Zeiten und Zähler); Felder im Code bei DP', faecher_s: DP_F, tage: dq };
+  const dq = dpLesen(); if (Object.keys(dq).length) d['track-diagnose-puls'] = { v: 1, was: '[DIAG-st01] Messpunkt: wie oft die Uhr Puls (hr), HRV als SDNN (hv) und RMSSD (hz) misst und wie schnell die Messungen in Stride. ankommen (nur Zeiten und Zähler); Felder im Code bei DP', faecher_s: DP_F, tage: dq };
   const out = {}, te = new TextEncoder();
   for (const n in d) { const t = JSON.stringify(d[n]); if (te.encode(t).length < 1000000) out[n] = t; }
   /* Volle Sicherung (v250, sein Wort 9.12.: „einfach offen“): dieselbe Datei wie „Sicherung speichern“, mit Finanzen, als Kopie außer Haus für den Notfall (Handy weg, Speicher leer).

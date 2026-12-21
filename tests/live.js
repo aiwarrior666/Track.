@@ -24,7 +24,7 @@ lauf(async () => {
   P.ok('Manifest: Name „Stride.“ (seit dem großen Bau 21.12.), eigenständige App, zwei Icons', m.name === 'Stride.' && m.display === 'standalone' && m.icons.length === 2, JSON.stringify(m).slice(0, 120));
   P.ok('Fußzeile zeigt dieselbe Version', (await page.innerText('.ver')) === soll.replace('takt-', ''));
   await ctx.setOffline(true); let offline = true; try { await page.reload({ waitUntil: 'load' }); } catch (e) { offline = false; }
-  P.ok('ohne Netz startet die App', offline && (await page.innerText('.mark')) === 'Track.');
+  P.ok('ohne Netz startet die App', offline && (await page.innerText('.mark')) === 'Stride.');
   P.ok('keine Anfragen an fremde Server', fremd.size === 0, [...fremd].join(', '));
   await P.ende(browser, fehler);
 });

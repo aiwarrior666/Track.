@@ -108,7 +108,7 @@ lauf(async () => {
         return { n: t.length, falsch: [...new Set(t.map(x => getComputedStyle(x)).filter(c => c.fill !== soll || c.fontSize !== '11px').map(c => v + ' ' + c.fill + ' ' + c.fontSize))] }; }, v);
       achsenZahl += a.n; achsen.push(...a.falsch); }
     P.ok('Achsenzahlen aller Grafiken (Gewicht, Training): gedämpfte Farbe, 11 px' + b, achsenZahl > 0 && !achsen.length, achsenZahl + ' Texte · ' + achsen.join(' | '));
-    P.ok('Titel je Bereich: Track., Gesundheit., Training.' + b, titel.join(' ') === 'Track. Gesundheit. Training.', titel.join(' '));
+    P.ok('Titel je Bereich: Stride., Gesundheit., Training. (Name seit 21.12.)' + b, titel.join(' ') === 'Stride. Gesundheit. Training.', titel.join(' '));
     // Monat/Jahr steht klein in der Reihe der Umschalter, rechts von „Gym / Cardio / Fortschritt“ (bei 320 px seit v271 rechtsbündig darunter: drei Reiter passen nicht daneben) und über der Wochenleiste; die Tippfläche ist mindestens 28 px hoch (wie die übrigen Umschalter)
     const mj = await page.evaluate(() => { const v = document.querySelector('#v-training'), s = v.querySelector('.seg2.mini'), t = v.querySelector('.subtabs'), w = v.querySelector('.wk'), b = s && s.querySelector('button'); if (!s || !t || !w) return null;
       const r = s.getBoundingClientRect(), tr = t.getBoundingClientRect(), nach = getComputedStyle(b, '::after'), h = b.getBoundingClientRect().height - parseFloat(nach.top) - parseFloat(nach.bottom);
