@@ -116,7 +116,7 @@ lauf(async () => {
   }
 
   /* ================= 2. Belastung =================
-     Regel (Kommentar über BL_K): je Minute x · 0,64 · e^(b·x), x = (Mitte der Stufe − Ruhepuls) ÷ (Pulsmax − Ruhepuls), nur ab x = 0,3; b = 1,92 (Frau 1,67); Kraft + 2 je Satz;
+     Regel (Kommentar über BL_K): je Minute x · 0,64 · e^(b·x), x = (Mitte der Stufe − Ruhepuls) ÷ (Pulsmax − Ruhepuls), nur ab x = 0,3; b = 1,92 (Frau 1,67); Kraft je Satz nach Arbeit (seit 21.12.: 2 · Wdh · Gewicht ÷ bestes 1RM der Übung bis zu diesem Tag ÷ 7,5, zwischen 0,5 und 4; ohne Gewicht 2; bis v322 2 je Satz);
      Belastung = 100 · (1 − e^(−TRIMP ÷ 110)). Pulsmax 208 − 0,7 · Alter (ohne Geburtstag 190), höher, wenn die Uhr in den letzten 90 Tagen mehr gemessen hat (2 min in der Stufe
      und 1 min in der darunter: obere Kante der Stufe). Ruhepuls: rp des Tages, sonst Median der 7 Tage davor, sonst 60.
      Ziel = Schnitt der Belastung der 28 Tage davor (ab 7 Tagen mit Werten) × Faktor der Erholung (sehr gut 1,2 · gut 1,05 · mäßig 0,85 · wenig 0,6; ohne Erholung 1), 20 bis 90.
@@ -139,10 +139,20 @@ lauf(async () => {
           TRIMP 66,29 → 100 · (1 − e^(−0,602663)) = 45,3 → 45 %.  (b wie beim Mann 1,92 bei a = 0,86: 51 %; Faktoren wie beim Mann: 41 %) */
     await laden(page, daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, { E: { geb: '1996-12-09', sex: 'w' } }));
     gleich('Belastung Frau (a = 0,86, b = 1,67), sonst gleich: 45 %', await zahl(), '45');
-    /* c) Kraft: drei Sätze heute → + 3 · 2 = 6 → TRIMP 63,63 → 100 · (1 − e^(−0,57846)) = 43,9 → 44 % (mit 5 je Satz: 48 %) */
-    await laden(page, daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, { E: { geb: '1996-12-09', sex: 'm' },
-      K: { ex: { a: { n: 'Bankdrücken' } }, log: { [TK]: { a: [[60, 8], [60, 8], [60, 8]] } }, plans: {}, meta: { [TK]: { dur: 1800, plan: null } }, live: null } }));
-    gleich('Belastung mit drei Sätzen Kraft (je 2): 44 %', await zahl(), '44');
+    /* c) Kraft nach Arbeit (sein Wort 21.12., Audit „Bester Weg“ Rang 8): drei Sätze 60 × 8 heute, keine frühere Einheit → bestes 1RM 60 · (1 + 8/30) = 76.
+          Je Satz 2 · 8 · 60 ÷ 76 ÷ 7,5 = 1,6842 → 5,0526 → TRIMP 62,68 → 100 · (1 − e^(−0,56984)) = 43,4 → 43 % (bis v322 je Satz 2: 44 %) */
+    const kr = log => ({ E: { geb: '1996-12-09', sex: 'm' }, K: { ex: { a: { n: 'Bankdrücken' } }, log, plans: {}, meta: { [TK]: { dur: 1800, plan: null } }, live: null } });
+    await laden(page, daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, kr({ [TK]: { a: [[60, 8], [60, 8], [60, 8]] } })));
+    gleich('Belastung mit drei Sätzen Kraft nach Arbeit (je 1,68): 43 %', await zahl(), '43');
+    /* Schwer und wenig: vier Sätze 100 × 5 (1RM 116,67, die beste Einheit ist diese): je 2 · 5 · 100 ÷ 116,67 ÷ 7,5 = 1,1429 → 4,571 → TRIMP 62,20 → 43,2 → 43 % (bis v322: 8 → 44,9 → 45 %).
+       Leicht und viel nach einer schweren Einheit vor 10 Tagen (100 × 5, 1RM 116,67): drei Sätze 60 × 15 → je 2 · 15 · 60 ÷ 116,67 ÷ 7,5 = 2,0571 → 6,171 → TRIMP 63,80 → 44,0 → 44 %.
+       Gegenfall: Sätze ohne Gewicht (Wdh allein) zählen wie bisher 2: drei Sätze 0 × 20 → 6 → 43,9 → 44 %. */
+    await laden(page, daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, kr({ [TK]: { a: [[100, 5], [100, 5], [100, 5], [100, 5]] } })));
+    gleich('… vier schwere Sätze 100 × 5: 43 %', await zahl(), '43');
+    await laden(page, daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, kr({ [vor(10)]: { a: [[100, 5]] }, [TK]: { a: [[60, 15], [60, 15], [60, 15]] } })));
+    gleich('… drei leichte Sätze 60 × 15 nach einer schweren Einheit: 44 %', await zahl(), '44');
+    await laden(page, daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, kr({ [TK]: { a: [[0, 20], [0, 20], [0, 20]] } })));
+    gleich('Gegenfall: Sätze ohne Gewicht zählen je 2: 44 %', await zahl(), '44');
 
     /* d) Ruhepuls und gemessener Höchstpuls. Ohne Geburtstag Pulsmax 190. Heute kein Ruhepuls; davor 48 (1 Tag zurück), 52 (3), 58 (7), 40 (8: zählt nicht mehr) → Median 52.
           Vor 89 Tagen 2 min bei 190–195 und 1 min bei 185–190 → Pulsmax 195 (obere Kante).

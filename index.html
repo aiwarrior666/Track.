@@ -10858,10 +10858,10 @@ const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nq: v => kg(v, 0), nr: 
 /* Auftrag 19.12. nachmittags (sein Wort: „auf Heute Belastung mit schlauem System und den Werten wie von Bevel in unserem Design“; PLAN-BELASTUNG.md).
    Belastung eines Tages 0–100 %: TRIMP nach Banister aus der Zeit je Pulsstufe (T.kp[tag].hh, iPhone-App ab 4.2; heute auch live aus der Abfrage des Stressmonitors):
    je Minute x · a · e^(b · x), x = Anteil an der Pulsreserve (Puls − Ruhepuls) ÷ (Pulsmax − Ruhepuls), erst ab x = 0,3 (darunter Alltag im Sitzen), Mann a = 0,64 und b = 1,92, Frau a = 0,86 und b = 1,67.
-   Dazu Krafttraining: je Satz 2 (die Uhr unterschätzt Kraft, weil der Puls in den Sätzen nur kurz steigt). Belastung = 100 · (1 − e^(−TRIMP / 110)): Der Zuwachs wird kleiner,
+   Dazu Krafttraining nach Arbeit (blKraft, seit 21.12.; bis v322 je Satz 2): die Uhr unterschätzt Kraft, weil der Puls in den Sätzen nur kurz steigt. Belastung = 100 · (1 − e^(−TRIMP / 110)): Der Zuwachs wird kleiner,
    je mehr schon war (wie Bevel). Richtwerte: 60 min locker ≈ 55 %, 60 min hart ≈ 78 %, ein Tag nur Alltag 15–30 %.
    Pulsmax: 208 − 0,7 · Alter (Tanaka 2001), höher, wenn die Uhr in den letzten 90 Tagen mehr gemessen hat (mindestens 2 Minuten in der Stufe und 1 Minute in der Stufe darunter); ohne Geburtstag 190.
-   Ruhepuls: der Ruhepuls des Tages aus Health (rp), sonst der Median der 7 Tage davor, sonst 60.
+   Pulsmax und Ruhepuls seit 21.12. dieselben wie für Zonen und Stress (pMax, pRuhe unter Cardio); bis v322 Ruhepuls des Tages aus Health, sonst Median der 7 Tage davor, sonst 60.
    Ziel: Schnitt der Belastung der 28 Tage davor × Faktor aus der Erholung von heute (sehr gut 1,2 · gut 1,05 · mäßig 0,85 · wenig 0,6), zwischen 20 und 90 %.
    Verhältnis: Schnitt TRIMP der letzten 7 Tage ÷ Schnitt der 28 Tage (akut zu chronisch, Gabbett 2016): 0,8–1,3 heißt „wie gewohnt“, darüber steigt die Belastung schneller,
    als der Körper sie kennt. Ehrlich (Scheibe 7): Dass die Zahl Verletzungen vorhersagt, ist nicht belegt (Impellizzeri 2021: „Time to dismiss ACWR“; Lolli 2019 zur Kopplung);
@@ -10874,13 +10874,26 @@ const BL_K = 110, BL_LIVE = {}, BL_AB = {};   // BL_LIVE[tag] = hh aus der Live-
    (zu sehen wird er alle 5 s erneuert; so springt die Zahl nicht bei jeder Antwort von Health zwischen beiden Rechnungen). */
 const blHH = tag => { const x = T.kp[tag], h = x && Array.isArray(x.hh) && x.hh.length ? x.hh : null, l = BL_LIVE[tag] || null, z = BL_AB[tag] || {}; return l && h ? ((z.l || 0) + 3e4 >= (z.h || 0) ? l : h) : l || h; };
 const blMax = pMax, blRuhe = pRuhe;   // seit 21.12. dieselben wie Zonen und Stress (pMax, pRuhe unter Cardio)
+/* Kraft nach Arbeit (sein Wort 21.12., Audit „Bester Weg“ Rang 8; Bevel rechnet Kraft aus Sätzen, Wiederholungen und Gewicht): je Satz 2 · Wdh · Last ÷ bestes 1RM der Übung
+   bis zu diesem Tag (Epley, mit Körpergewicht wie im Gym) ÷ 7,5, zwischen 0,5 und 4. 10 Wdh bei 75 % des besten 1RM = 2 wie bis v322 jeder Satz; ein Satz 5 × 86 % zählt 1,1,
+   15 × 67 % 2,7, ein leichtes Aufwärmen 10 × 50 % 1,3. Sätze ohne Gewicht zählen 2. Die Umrechnung ist eine Setzung (keine Quelle gibt eine Belastung je Kraftsatz an). */
+function blKraft(tag) {
+  if (!istAn('kraft')) return { n: 0, p: 0 };
+  let n = 0, p = 0;
+  kDay(tag).forEach(q => {
+    const bw = exBw(q.id, tag);
+    let best = 0; for (const d in K.log) if (d <= tag && K.log[d] && Array.isArray(K.log[d][q.id])) K.log[d][q.id].forEach(x => { best = Math.max(best, e1(x[0] + exBw(q.id, d), x[1])); });
+    q.sets.forEach(x => { const w = x[0] + bw; n++; p += best > 0 && w > 0 && x[1] >= 1 ? clamp(2 * x[1] * w / best / 7.5, 0.5, 4) : 2; });
+  });
+  return { n, p };
+}
 function blTrimp(tag) {
   const h = blHH(tag); if (!h) return null;   // ohne Puls des Tages keine Belastung (Kraft allein wäre nur ein Teil)
-  const kr = istAn('kraft') ? kDay(tag).reduce((a, q) => a + q.sets.length, 0) : 0;
+  const kq = blKraft(tag), kr = kq.n;
   let t = 0;
   const mx = blMax(tag), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92, a = E.sex === 'w' ? 0.86 : 0.64;   /* beide Faktoren je Geschlecht (Audit 21.12., T8-1: bis v320 für Frauen 0,64 statt 0,86) */
   h.forEach((m, s) => { const x = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); if (x >= 0.3 && m > 0) t += m * x * a * Math.exp(b * x); });
-  return { t: t + 2 * kr, kr };
+  return { t: t + kq.p, kr };
 }
 const blProz = t => Math.round(100 * (1 - Math.exp(-t / BL_K)));
 function blTag(tag) { const q = blTrimp(tag); return q ? Object.assign(q, { p: blProz(q.t) }) : null; }
