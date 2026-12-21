@@ -663,12 +663,11 @@ lauf(async () => {
       gleich('Nacht da: noch zweimal nachgefragt (die Uhr liefert nach)', (await fragen(page)) - n, 2);
       await vor(page, 600);
       gleich('danach Ruhe', (await fragen(page)) - n, 2);
-      /* [DIAG-sl01] Messpunkt: nur Zeiten und Zähler, und sie gehen als eigenes Dokument an den Server */
-      const dg = await page.evaluate(() => JSON.parse(localStorage.getItem('takt.diag') || '{}'));
-      gleich('Messpunkt: erste Antwort ohne Nacht, zwei Nachfragen bis zur Nacht, nie verlassen', dg[TK] && [dg[TK].v, dg[TK].n, dg[TK].w, dg[TK].k > dg[TK].o, dg[TK].nb], [0, 2, 0, true, kp[TK].nb]);
+      /* [DIAG-sl01] ausgebaut (sein Wort 21.12.): nichts mehr in takt.diag, kein Dokument am Server */
+      gleich('Messpunkt ausgebaut: nichts gemerkt', await page.evaluate(() => localStorage.getItem('takt.diag')), null);
       await page.evaluate(() => { window.TrackHuelle.info({ app: '4.1', health: 'an', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09' } } }); window.TrackHuelle.hochladen(); });
       await page.waitForTimeout(300);
-      gleich('Messpunkt geht an den Server', await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && Object.keys(JSON.parse(m.docs['track-diagnose-schlaf'] || '{}').tage || {}); }), [TK]);
+      gleich('kein Messpunkt am Server, der Tag geht weiter hoch', await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && ['track-diagnose-schlaf' in m.docs, 'track-heute' in m.docs]; }), [false, true]);
       gleich('keine Fehler', fehler, []);
       await browser.close();
     }
@@ -690,7 +689,6 @@ lauf(async () => {
       gleich('Nacht schon bei der ersten Antwort da: 19 s lang nichts', await fragen(e.page), 0);
       await vor(e.page, 600);
       gleich('dann zweimal, nicht öfter', await fragen(e.page), 2);
-      gleich('Messpunkt: Nacht war gleich da', await e.page.evaluate(k => { const x = JSON.parse(localStorage.getItem('takt.diag') || '{}')[k]; return x && [x.v, x.n]; }, TK), [1, 0]);
       await e.browser.close();
       const f = await auf({}, ohneHeute);
       await f.page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })); await vor(f.page, 120);
