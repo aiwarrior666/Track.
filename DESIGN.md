@@ -1,5 +1,7 @@
 # Track. – Design-System
 
+**Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“).** Regeln zu „hell“ unten gelten nur noch, bis der helle Modus ausgebaut ist; nichts Neues dafür bauen oder prüfen. **Signatur-Verlauf (sein Wort 21.12.):** Blau `#3B82F6` → Indigo `#6366F1` → Violett `#8B5CF6`, nur für Logo, optimale Werte und Fortschritt, sparsam; kleiner Text und Punkte in `#6366F1` (Schrift `#818CF8`). Nicht für Knöpfe.
+
 Sein Wort vom 17.12.2026: „Ich will feste Design-Regeln … für jede Art von Elementen … damit man ein durchgängiges System hat. Wie Profi-Entwicklerteam mit Designern.“ Und: „Maximal durchdachtes Regelwerk. Simpel, aber alles abgedeckt. Systeme aufbauen von Grund auf. Soll Sinn machen und geil aussehen, funktionieren.“ Das löst „kein festes Regelwerk“ vom 1.12. ab.
 
 Das System baut von unten nach oben. Jede Stufe benutzt nur, was die Stufe darunter festlegt:
