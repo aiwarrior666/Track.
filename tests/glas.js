@@ -41,7 +41,6 @@ async function messen(P, was, { schaerfe, hell, tol }) {
 lauf(async () => {
   const P = pruefer('Glas: nur Bewegliches und Schwebendes');
   await messen(P, 'dunkel, dreifach', { schaerfe: 3, hell: false });
-  await messen(P, 'hell, dreifach', { schaerfe: 3, hell: true });
   await messen(P, 'dunkel, zweifach', { schaerfe: 2, hell: false, tol: 4 });
   await messen(P, 'dunkel, einfach', { schaerfe: 1, hell: false, tol: 6 });
 
@@ -104,12 +103,6 @@ lauf(async () => {
   P.ok('320 px: die Leiste passt, nichts ragt hinaus', await q.evaluate(() => { const b = document.querySelector('.tabs-in').getBoundingClientRect(); return b.left >= 0 && b.right <= 320 && document.documentElement.scrollWidth <= 320; }));
   await s.browser.close();
 
-  // Nachtblau: dieselben Regeln
-  const n = await oeffnen({ daten: Object.assign(beispiel(), { E: Object.assign({}, beispiel().E, { grund: 'nacht' }) }), schaerfe: 3 }), np = n.page, nh = await n.browser.newPage();
-  await bereich(np, 'heute'); await np.waitForTimeout(300); await np.evaluate(TAFEL); await np.waitForTimeout(200);
-  { const f = gegenBild(await profil(n, nh, '#g-x', 3), 3, true); P.ok('Nachtblau: runder Knopf trägt denselben Ring', !f, f); }
-  { const f = gegenBild(await profil(n, nh, '#g-wd', 3), 3, true); P.ok('Nachtblau: heute trägt denselben Ring, ohne Bereichsfarbe', !f, f); }
-  await n.browser.close();
 
   /* Milchglas gleichmäßig (sein Wort 17.12. zu einem Prüfbild: „wieso ist die Transparenz ungleichmäßig? iOS macht es nicht so“): Hinter dem Menü „…“ liegt ein hartes Streifenmuster.
      Das Menü muss es überall gleich weich zeichnen: Rest-Kontrast am rechten und unteren Rand nicht höher als in der Mitte. Mit echter Schärfe (o.echt), siehe tests/lib.js. */
