@@ -133,6 +133,25 @@ lauf(async () => {
     await p.evaluate(() => { window.__voll = false; }); const g = await lies(77.7);
     P.ok('Gegenfall: Einlesen gelingt → Stand der Datei gilt als letzte Sicherung, die Ruhe endet', +g[0] > 1000 && g[1] === null && g[2] === null && (await gespeichert(p)).W.entries[tag(1)] === 77.7, JSON.stringify(g));
     await o.browser.close(); }
+  /* T3-1, seine Entscheidung 21.12.: Einlesen ersetzt eigene Einträge, die in der Datei stehen, ganz (Lauf, Tag im Gym, Dauer der Einheit, Übung, Plan); Tageswerte aus Health mischt es weiter.
+     Gerät: Lauf r1 aus Health (Kennung, Puls je Schlag), Tag mit Bankdrücken und Curls, Einheit mit Plan; Tageswerte Ruhepuls 50, Stress und Pulsstufen.
+     Datei: Lauf r1 von Hand berichtigt (ohne Kennung und Puls), am Tag nur Bankdrücken 62 × 8, Dauer 40 min ohne Plan; Ruhepuls 52.
+     Bis v322 blieben Kennung, Puls und die Curls vom Gerät stehen (Felder gemischt). Gegenfall: Stress und Pulsstufen des Tages bleiben; ein Lauf nur auf dem Gerät bleibt. */
+  { const d = tag(2), T0 = { runs: { r1: { d, m: 6000, s: 2400, hr: 140, a: 'z2', h: 'AAAAAAAA-0000-4000-8000-000000000001', dv: 3, hz: [130, 600, 600] }, r2: { d: tag(3), m: 3000, s: 1200, hr: 150, a: 'z2' } },
+      hk: {}, vo: {}, kp: { [d]: { rp: 50, sz: [30, 30, null, 60, 10], sm: [600, 300, 0], hh: [0, 0, 10] } } };
+    const K0 = { ex: { a: { n: 'Bankdrücken' }, b: { n: 'Curls' } }, log: { [d]: { a: [[60, 8]], b: [[20, 10]] } }, plans: { p1: { n: 'Push', items: [{ id: 'a', sets: 3 }, { id: 'b', sets: 2 }], o: 1 } }, meta: { [d]: { dur: 1800, plan: 'p1' } }, live: null };
+    const o = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, T: T0, K: K0 } }), p = o.page;
+    const datei = { app: 'takt', v: 1, exported: new Date(Date.now() - 3600e3).toISOString(), T: { runs: { r1: { d, m: 6100, s: 2400, hr: null, a: 'z2' } }, kp: { [d]: { rp: 52 } } },
+      K: { ex: { a: { n: 'Bankdrücken' } }, log: { [d]: { a: [[62, 8]] } }, plans: { p1: { n: 'Push', items: [{ id: 'a', sets: 4 }], o: 1 } }, meta: { [d]: { dur: 2400 } } } };
+    await p.setInputFiles('#bk-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(datei)) }); await p.waitForTimeout(400);
+    await p.reload(); await p.waitForTimeout(300);
+    const g = await gespeichert(p), r1 = g.T.runs.r1, x = g.T.kp[d];
+    P.ok('Lauf aus der Datei ersetzt den des Geräts ganz: ohne Kennung und Puls, Strecke der Datei', r1 && r1.m === 6100 && !r1.h && !r1.hz && !r1.dv && r1.hr == null, JSON.stringify(r1));
+    P.ok('Tag im Gym ganz aus der Datei: nur Bankdrücken 62 × 8, keine Curls', JSON.stringify(g.K.log[d]) === JSON.stringify({ a: [[62, 8]] }), JSON.stringify(g.K.log[d]));
+    P.ok('Einheit und Plan ganz aus der Datei: 40 min ohne Plan, Plan nur noch Bankdrücken × 4', g.K.meta[d].dur === 2400 && !g.K.meta[d].plan && JSON.stringify(g.K.plans.p1.items) === JSON.stringify([{ id: 'a', sets: 4 }]), JSON.stringify([g.K.meta[d], g.K.plans.p1]));
+    P.ok('Gegenfall: Tageswerte aus Health gemischt (Ruhepuls der Datei, Stress und Pulsstufen vom Gerät); Lauf nur auf dem Gerät bleibt', x.rp === 52 && JSON.stringify(x.sz) === JSON.stringify([30, 30, null, 60, 10]) && JSON.stringify(x.hh) === JSON.stringify([0, 0, 10]) && g.T.runs.r2 && g.T.runs.r2.m === 3000, JSON.stringify([x, g.T.runs.r2]));
+    P.ok('keine Seitenfehler (Einlesen ersetzt)', !o.fehler.length, o.fehler.join(' | '));
+    await o.browser.close(); }
   /* T3-6: Eine Einheit des Plans fasst 20 Übungen (normK). Die 21. fiel beim Speichern still weg; jetzt sagt das Blatt es, und nichts wird gespeichert. Gegenfall: 20 Übungen speichern wie bisher. */
   { const K = { ex: {}, log: {}, plans: { p1: { n: 'Riesig', items: [], o: 1 } }, meta: {}, live: null };
     for (let i = 1; i <= 22; i++) K.ex['x' + i] = { n: 'Uebung ' + String(i).padStart(2, '0') }; for (let i = 1; i <= 19; i++) K.plans.p1.items.push({ id: 'x' + i, sets: 3 });

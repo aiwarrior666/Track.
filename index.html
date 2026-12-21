@@ -9140,6 +9140,15 @@ function importData(d) {
   sWach();   // eingelesen: die Sicherung von selbst darf wieder (sRuht)
   if (d.W && typeof d.W === 'object') hgwWach();   // eine Sicherung mit Gewichten: Health darf ihr wieder folgen (hgwRuht); nicht bei Alpha Progression (nur K)
 }
+/* Einträge, die in der Datei UND auf dem Gerät stehen, als gelöscht (null) vormerken, damit der folgende Patch sie ganz ersetzt statt Feld für Feld zu mischen (T3-1, seine Entscheidung
+   21.12.: „eigene Einträge ganz ersetzen“; bis v322 blieb, was der Eintrag der Datei nicht mehr hatte, vom Gerät stehen, etwa Kennung und Puls an einem von Hand berichtigten Lauf
+   oder eine Übung an einem Tag, die er inzwischen gelöscht hatte). Nur für eigene Einträge; Tageswerte aus Health (T.kp, T.vo, K.uhr) mischen weiter, sonst löschte eine ältere
+   Sicherung Stress und Pulsstufen der Uhr. → Patch mit null je ersetztem Eintrag oder null */
+function ganzErsetzen(alt, neu, gruppen) {
+  const v = {};
+  gruppen.forEach(g => { const a = alt && alt[g], n = neu && neu[g]; if (!a || !n) return; for (const id in n) if (n[id] && typeof n[id] === 'object' && a[id] && typeof a[id] === 'object') (v[g] = v[g] || {})[id] = null; });
+  return Object.keys(v).length ? v : null;
+}
 function importRoh(d) {
   (Array.isArray(d.routines) ? d.routines : []).map(normRoutine).filter(Boolean).forEach(r => { if (!S.routines.some(x => x.id === r.id)) S.routines.push(r); });
   if (d.LY && typeof d.LY === 'object') for (const y in d.LY) {
@@ -9175,6 +9184,7 @@ function importRoh(d) {
      (hk) und hat ihn nicht unter derselben Kennung, gilt ihre Fassung (mit Art, geändert oder gelöscht): Der frisch geholte geht weg, sonst stünde er doppelt da. */
   const tt = stripNull(normT(d.T)), dr = d.T && d.T.runs && typeof d.T.runs === 'object' ? d.T.runs : {};
   tRuns().forEach(r => { if (r.h && tt.hk[r.h] && !(r.id in dr)) tt.runs[r.id] = null; });
+  { const g = ganzErsetzen(T, tt, ['runs']); if (g) tdoc.patch(g); }
   tdoc.patch(tt);
   const kk = stripNull(normK(d.K)); delete kk.live;
   /* drAlt (18.12., Prüfer): Eine Sicherung von Track. ohne drAlt stammt von vor der Regel, alle ihre Einheiten zählten den 4. Satz als Drop. Dann gilt der Tag nach ihrer letzten Einheit,
@@ -9184,8 +9194,10 @@ function importRoh(d) {
   /* Was die Sicherung als gelöscht führt (null), bleibt gelöscht, auch wenn es auf dem Gerät schon angelegt ist (Audit 5.12.; damals aus start-gym); nach gleicheNamen, das nur Werte kennt */
   /* … aber nur, was hier noch nie benutzt wurde: Übungen ohne Satz, Pläne ohne Einheit (Prüfung 5.12.: sonst verschwänden neue Sätze aus der Anzeige) */
   ['ex', 'plans'].forEach(g => { const q = d.K && d.K[g]; if (q && typeof q === 'object') for (const id in q) if (q[id] === null && (K[g] || {})[id] && !(kk[g] || {})[id] && !(g === 'ex' ? kHist(id).length : planLast(id))) (kk[g] = kk[g] || {})[id] = null; });
+  if (!d.alpha) { const g = ganzErsetzen(K, kk, ['ex', 'plans', 'log', 'meta']); if (g) kdoc.patch(g); }   // eine Übernahme aus Alpha Progression ergänzt nur (eigene Kennungen, keine Sicherung)
   kdoc.patch(kk);
   const nn = stripNull(normN(d.N)); gleicheZeiten(nn);
+  { const g = ganzErsetzen(N, nn, ['folders', 'tasks', 'notes']); if (g) ndoc.patch(g); }
   ndoc.patch(nn);
   if (d.E && typeof d.E === 'object') setE(d.E);   // Einstellungen aus der Sicherung gelten, wo sie etwas sagen
   saveLocal(); bereiche();
