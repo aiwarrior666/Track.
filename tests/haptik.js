@@ -19,8 +19,8 @@ lauf(async () => {
   // --- Ohne iPhone-Hülle (Browser, Home-Bildschirm): Nichts geht hinaus, nichts bricht ---
   let o = await oeffnen({ daten: daten(), uhr: UHR });
   let { browser, page, fehler } = o;
-  await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-fold="eintraege"]'); await page.waitForTimeout(100);
-  P.ok('ohne Hülle: Bereich wechseln und Klappzeile gehen wie immer', await page.evaluate(() => !document.querySelector('#v-gewicht').hidden && !window.webkit));
+  await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-w="liste"]'); await page.waitForTimeout(100);
+  P.ok('ohne Hülle: Bereich wechseln und Blatt „Einträge“ gehen wie immer', await page.evaluate(() => !document.querySelector('#v-gewicht').hidden && !window.webkit));
   P.ok('ohne Hülle: kein Fehler', !fehler.length, fehler.join(' · '));
   await browser.close();
 
@@ -37,17 +37,19 @@ lauf(async () => {
   await soll('Bereich wechseln: „wahl“', 'wahl');
   await bereich(page, 'gewicht');
   await soll('derselbe Bereich noch einmal: nichts', '');
-  await page.click('#v-gewicht [data-fold="eintraege"]');
-  await soll('Klappzeile: „wahl“', 'wahl');
+  await page.click('#v-gewicht [data-w="liste"]');
+  await soll('„Seit …“ öffnet alle Einträge: „wahl“', 'wahl');
+  await page.click('#an-body [data-fold]'); await page.waitForTimeout(80); await page.click('#an-body [data-fold]');
+  await soll('Klappzeile (Monat): je Tipp „wahl“', 'wahl,wahl');
   // Ein Blatt öffnen und schließen bleibt still (wie in iOS)
-  await page.click('#v-gewicht [data-w="edit"]'); await kurz();
+  await page.click('#an-body [data-w="edit"]'); await kurz();
   await page.click('#ws-close');
   await soll('Blatt öffnen und mit dem Kreuz schließen: nichts', '');
   // Speichern: 79,4 kg am jüngsten Eintrag
-  await page.click('#v-gewicht [data-w="edit"]'); await kurz(); await page.fill('#w-val', '79,4'); await page.click('#w-save');
+  await page.click('#an-body [data-w="edit"]'); await kurz(); await page.fill('#w-val', '79,4'); await page.click('#w-save');
   await soll('Gewicht gespeichert: „erfolg“', 'erfolg');
   // Eingabe passt nicht: 5 kg liegt unter 20 kg, das Blatt bleibt mit Meldung offen
-  await page.click('#v-gewicht [data-w="edit"]'); await kurz(); await page.fill('#w-val', '5'); await page.click('#w-save');
+  await page.click('#an-body [data-w="edit"]'); await kurz(); await page.fill('#w-val', '5'); await page.click('#w-save');
   P.ok('5 kg: Blatt bleibt offen, Meldung steht da', await page.evaluate(() => document.querySelector('#wdlg, dialog[open]').open && !document.querySelector('#w-err').hidden));
   await soll('Eingabe passt nicht: „fehler“', 'fehler');
   // Löschen (im Gewicht ohne Nachfrage, dafür mit „Rückgängig“): ein kräftigerer Impuls
@@ -58,6 +60,7 @@ lauf(async () => {
   await page.click('#toast button');
   await soll('„Rückgängig“: nichts', '');
 
+  await page.click('#an-close'); await kurz(); await hap();
   // Graph ablesen: Jeder neue Punkt tickt einmal, derselbe Punkt nicht noch einmal
   const g = await page.evaluate(() => { const s = document.querySelector('#v-gewicht svg.scrub'), r = s.getBoundingClientRect(), p = JSON.parse(s.dataset.pts), f = r.width / s.viewBox.baseVal.width;
     return { y: r.top + r.height / 2, x: p.map(q => r.left + q[0] * f) }; });
@@ -98,8 +101,8 @@ lauf(async () => {
   ({ browser, page, fehler } = o);
   const blatt = () => page.evaluate(() => { const d = document.querySelector('#v-gewicht') && [...document.querySelectorAll('dialog')].find(x => x.contains(document.querySelector('#w-val'))); return { offen: d.open, zu: d.classList.contains('zu'), name: getComputedStyle(d).animationName }; });
   await bereich(page, 'gewicht'); await page.waitForTimeout(400);
-  await page.click('#v-gewicht [data-fold="eintraege"]'); await page.waitForTimeout(100);
-  await page.click('#v-gewicht [data-w="edit"]'); await page.waitForTimeout(350);
+  await page.click('#v-gewicht [data-w="liste"]'); await page.waitForTimeout(350);
+  await page.click('#an-body [data-w="edit"]'); await page.waitForTimeout(350);
   await page.click('#ws-close');
   let b = await blatt();
   P.ok('gleich nach dem Kreuz: noch offen, fährt weg (Klasse „zu“, Bewegung „sheetZu“)', b.offen && b.zu && b.name === 'sheetZu', JSON.stringify(b));
@@ -107,27 +110,30 @@ lauf(async () => {
   b = await blatt();
   P.ok('0,3 s später: zu, Klasse wieder weg', !b.offen && !b.zu, JSON.stringify(b));
   // Wieder öffnen geht, auch mitten im Wegfahren bliebe es offen
-  await page.click('#v-gewicht [data-w="edit"]'); await page.waitForTimeout(350);
+  await page.click('#an-body [data-w="edit"]'); await page.waitForTimeout(350);
   b = await blatt();
   P.ok('wieder geöffnet: offen ohne „zu“', b.offen && !b.zu, JSON.stringify(b));
   // Speichern: „erfolg“ kommt sofort, obwohl das Blatt noch wegfährt; die Liste dahinter zeigt den neuen Wert sofort
   await page.evaluate(() => { window.__post = []; });
   await page.fill('#w-val', '79,3'); await page.click('#w-save');
-  const gleich = await page.evaluate(() => ({ h: window.__post.filter(m => m.art === 'haptik').map(m => m.w).join(','), liste: document.querySelector('#v-gewicht [data-w="edit"]').innerText }));
+  const gleich = await page.evaluate(() => ({ h: window.__post.filter(m => m.art === 'haptik').map(m => m.w).join(','), liste: document.querySelector('#an-body [data-w="edit"]').innerText }));
   P.ok('Speichern: „erfolg“ sofort, der Eintrag dahinter zeigt schon 79,3', gleich.h === 'erfolg' && gleich.liste.includes('79,3'), JSON.stringify(gleich));
   await page.waitForTimeout(300);
-  // Löschen: Das Blatt fährt weg, der Hinweis „Gelöscht · Rückgängig“ liegt nicht im wegfahrenden Blatt, sondern auf der Seite
-  await page.click('#v-gewicht [data-w="edit"]'); await page.waitForTimeout(350);
+  // Löschen: Das Blatt fährt weg, der Hinweis „Gelöscht · Rückgängig“ liegt nicht im wegfahrenden Blatt, sondern im Blatt „Einträge“ dahinter
+  await page.click('#an-body [data-w="edit"]'); await page.waitForTimeout(350);
   await page.click('#w-del'); await page.waitForTimeout(60);
-  const hin = await page.evaluate(() => { const t = document.querySelector('#toast'); return { da: !t.hidden, ort: t.parentElement.tagName }; });
-  P.ok('Hinweis nach dem Löschen liegt auf der Seite (nicht im Blatt, das gerade wegfährt)', hin.da && hin.ort === 'BODY', JSON.stringify(hin));
+  const hin = await page.evaluate(() => { const t = document.querySelector('#toast'); return { da: !t.hidden, ort: t.parentElement.tagName + '#' + t.parentElement.id }; });
+  P.ok('Hinweis nach dem Löschen liegt im Blatt „Einträge“ (nicht in dem, das gerade wegfährt)', hin.da && hin.ort === 'DIALOG#ansheet', JSON.stringify(hin));
   await page.waitForTimeout(300);
   await page.click('#toast button'); await page.waitForTimeout(100);
   P.ok('„Rückgängig“ holt den Eintrag zurück (wieder 5)', Object.values((await gespeichert(page)).W.entries).filter(v => typeof v === 'number').length === 5);
 
+  await page.click('#an-close'); await page.waitForTimeout(350);
+  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.waitForTimeout(350);   // Klappzeile „Läufe“ (bis v332 „Einträge“ im Gewicht)
+
   // --- Druck: Zeilen dunkeln ab, das Kreuz wird blasser (gedrückt gehalten, im Test mit der Maus) ---
-  const zeile = await page.$('#v-gewicht [data-fold="eintraege"]'), kasten = await zeile.boundingBox();
-  const farbe = () => page.evaluate(() => getComputedStyle(document.querySelector('#v-gewicht [data-fold="eintraege"]').parentElement).backgroundColor);
+  const zeile = await page.$('#v-training [data-fold="laeufe"]'); await page.evaluate(() => document.querySelector('#v-training [data-fold="laeufe"]').scrollIntoView({ block: 'center' })); await page.waitForTimeout(150); const kasten = await zeile.boundingBox();
+  const farbe = () => page.evaluate(() => getComputedStyle(document.querySelector('#v-training [data-fold="laeufe"]').parentElement).backgroundColor);
   const ruhig = await farbe();
   await page.mouse.move(kasten.x + 40, kasten.y + kasten.height / 2); await page.mouse.down(); await page.waitForTimeout(150);
   const gedrueckt = await farbe();
@@ -152,21 +158,21 @@ lauf(async () => {
   await page.click('#es-close'); await page.waitForTimeout(400);
   // --- Bewegung im Kleinen (v83) ---
   // Klappzeile: auf = sofort gezeichnet, die Liste wächst über ihre Höhe; zu = erst schrumpfen, dann zeichnen
-  await bereich(page, 'gewicht'); await page.waitForTimeout(400);
-  const klapp = () => page.evaluate(() => { const b = document.querySelector('#v-gewicht [data-fold="eintraege"]'), u = b.closest('ul'); const n = u.nextElementSibling; return { auf: b.getAttribute('aria-expanded'), zeilen: document.querySelectorAll('#v-gewicht [data-w="edit"]').length, hoehe: u.style.height !== '' || !!(n && n.classList.contains('nach') && n.style.height !== '') }; });
-  await page.click('#v-gewicht [data-fold="eintraege"]');
+  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.waitForTimeout(400);
+  const klapp = () => page.evaluate(() => { const b = document.querySelector('#v-training [data-fold="laeufe"]'), u = b.closest('ul'); const n = u.nextElementSibling; return { auf: b.getAttribute('aria-expanded'), zeilen: document.querySelectorAll('#v-training [data-t="lauf"]').length, hoehe: u.style.height !== '' || !!(n && n.classList.contains('nach') && n.style.height !== '') }; });
+  await page.click('#v-training [data-fold="laeufe"]');
   let k = await klapp();
   P.ok('aufklappen, gleich danach: Zeilen sind da, die Liste fährt noch (feste Höhe)', k.auf === 'true' && k.zeilen > 0 && k.hoehe, JSON.stringify(k));
   await page.waitForTimeout(320); k = await klapp();
   P.ok('0,3 s später: Höhe wieder frei', k.auf === 'true' && k.zeilen > 0 && !k.hoehe, JSON.stringify(k));
-  await page.click('#v-gewicht [data-fold="eintraege"]');
+  await page.click('#v-training [data-fold="laeufe"]');
   k = await klapp();
   P.ok('zuklappen, gleich danach: Pfeil schon zu, Zeilen noch da, die Liste fährt', k.auf === 'false' && k.zeilen > 0 && k.hoehe, JSON.stringify(k));
   await page.waitForTimeout(320); k = await klapp();
   P.ok('0,3 s später: Zeilen weg, Höhe frei', k.auf === 'false' && k.zeilen === 0 && !k.hoehe, JSON.stringify(k));
   // Balken: Nach dem Wechsel des Teils trägt die Ansicht 0,7 s lang „neu“, der Balken des Ziels wächst; danach ist die Klasse weg.
   // Seit v269 am Monatsziel von Cardio (die Zielkarte im Gewicht mit Balken gibt es in Design A nicht mehr)
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');
+  await bereich(page, 'gewicht'); await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');
   const bal = () => page.evaluate(() => ({ neu: document.querySelector('#v-training').classList.contains('neu'), name: getComputedStyle(document.querySelector('#v-training .soll i')).animationName }));
   let ba = await bal();
   P.ok('Teil geöffnet: Balken des Ziels wächst („wachs“)', ba.neu && ba.name === 'wachs', JSON.stringify(ba));

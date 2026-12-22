@@ -83,24 +83,31 @@ lauf(async () => {
   const monate = l => new Set(l.filter(imJahr).map(k => k.slice(0, 7))).size;
 
   // --- Teil 1: jede Klappzeile ist zu, geht auf und wieder zu; die Zahl rechts stimmt ---
-  /* Gezeichnet sind nach dem Start mindestens: Einträge (Gewicht). Die Sicherung ist seit v106 keine Klappzeile mehr (Einstellungen), die Ausgaben sind mit den Finanzen ausgebaut. */
+  /* Die Einträge vom Gewicht liegen seit 22.12. in einem Blatt hinter „Seit …“. Die Sicherung ist seit v106 keine Klappzeile mehr (Einstellungen), die Ausgaben sind mit den Finanzen ausgebaut. */
   const start = await page.$$eval('[data-fold]', l => l.map(b => b.dataset.fold + (b.getAttribute('aria-expanded') === 'true' ? ' offen' : '')));
-  P.ok('nach dem Start ist in keinem Bereich etwas aufgeklappt', ['eintraege'].every(k => start.includes(k)) && !start.includes('ausgaben') && !start.includes('sicherung') && !start.some(k => k.includes('offen')), start.join(', '));
+  P.ok('nach dem Start ist in keinem Bereich etwas aufgeklappt', !start.includes('eintraege') && !start.includes('ausgaben') && !start.includes('sicherung') && !start.some(k => k.includes('offen')), start.join(', '));
 
   /* Gewicht: 70 Tage (i = 0 … 69), ohne die 14 Tage mit i % 5 = 4 → 56 Einträge. Aufgeklappt sind so viele der jüngsten Monate offen, dass die letzten drei Einträge zu sehen sind. */
   await bereich(page, 'gewicht');
-  const juengster = '#v-gewicht .mons .entries:first-child .mon', imJuengsten = '#v-gewicht .mons .entries:first-child [data-w="edit"]';
-  await klappe('Gewicht „Einträge“', 'eintraege', 56, async () => {
+  const juengster = '#an-body .mons .entries:first-child .mon', imJuengsten = '#an-body .mons .entries:first-child [data-w="edit"]';
+  /* Seit 22.12. (sein Wort: „die Einträge kannst du verstecken, einfach auf ‚Seit 18. September‘ klicken“): auf der Seite keine Klappzeile, ein Tipp auf „Seit …“ öffnet das Blatt „Einträge“ */
+  const listeAuf = async p => { await p.click('#v-gewicht [data-w="liste"]'); await p.waitForTimeout(80); };
+  P.ok('Gewicht: auf der Seite steht keine Liste der Einträge mehr', !(await page.$('#v-gewicht [data-fold], #v-gewicht [data-w="edit"]')));
+  await listeAuf(page);
+  P.ok('Gewicht: Tipp auf „Seit …“ öffnet das Blatt „Einträge“', (await page.isVisible('#ansheet[open]')) && (await text(page, '#an-title')) === 'Einträge', await text(page, '#an-title'));
+  {
     /* Im jüngsten Monat liegen die Tage 0 … (Tag im Monat − 1) zurück, ohne die mit i % 5 = 4 (am 18.: 18 − 3 = 15; am 1.: 1; am 2.: 2).
        Ab drei Einträgen ist nur er offen; am 1. und 2. sind es weniger, dann ist auch der Vormonat offen. */
     const tage = +tag(0).slice(8), inM = tage - Math.floor(tage / 5), offen = inM >= 3 ? 1 : 2;
-    const m = await page.$$eval('#v-gewicht .mon', l => l.map(b => b.getAttribute('aria-expanded')));
+    const m = await page.$$eval('#an-body .mon', l => l.map(b => b.getAttribute('aria-expanded')));
     P.ok('Gewicht: aufgeklappt ' + (offen === 1 ? 'ist der jüngste Monat offen' : 'sind die zwei jüngsten Monate offen') + ', die älteren sind zu', m.length > offen && m.slice(0, offen).every(x => x === 'true') && m.slice(offen).every(x => x === 'false'), m.join(' '));
     P.ok('Gewicht: der jüngste Monat zeigt, was in ihm eingetragen ist (' + inM + ')', (await z(imJuengsten)) === inM && (await text(page, juengster)).includes('Schnitt aus ' + inM + ' Eintr'), await text(page, juengster));
     await page.click(juengster); await page.waitForTimeout(40);
     P.ok('Gewicht: ein Tipp auf den Monat klappt ihn zu', (await z(imJuengsten)) === 0 && (await page.getAttribute(juengster, 'aria-expanded')) === 'false');
-    for (let i = 0; i < 12 && await z('#v-gewicht .mon[aria-expanded="false"]'); i++) { await page.click('#v-gewicht .mon[aria-expanded="false"]'); await page.waitForTimeout(40); }
-  });
+    for (let i = 0; i < 12 && await z('#an-body .mon[aria-expanded="false"]'); i++) { await page.click('#an-body .mon[aria-expanded="false"]'); await page.waitForTimeout(40); }
+    P.ok('Gewicht: alle Monate offen, 56 Einträge', (await z('#an-body [data-w="edit"]')) === 56, String(await z('#an-body [data-w="edit"]')));
+  }
+  await page.click('#an-close'); await kurz();
 
   /* Cardio: die Läufe der Beispieldaten im laufenden Monat (am 18.: vor 1, 4, 8, 12, 17 Tagen) und der von heute → 6. Im Jahr: so viele Monate, wie Läufe haben. */
   const laeufe = Object.values(d.T.runs).map(r => r.d);
@@ -134,17 +141,15 @@ lauf(async () => {
   P.ok('das Kreuz schließt das Blatt, die Gym-Seite steht', !(await page.evaluate(() => document.querySelector('#ansheet').open)) && !!(await page.$('#v-training .fig-go')));
 
 
-  /* Gewicht: Der jüngste Monat ist ohne Merker offen. Klappt man ihn zu und wechselt den Bereich, gilt wieder der erste Blick: Einträge zu, darin der jüngste Monat offen. */
-  await bereich(page, 'gewicht'); await tipp('eintraege'); await page.click(juengster); await page.waitForTimeout(40);
+  /* Gewicht: Der jüngste Monat ist ohne Merker offen. Klappt man ihn zu und schließt das Blatt, gilt wieder der erste Blick: der jüngste Monat offen. */
+  await bereich(page, 'gewicht'); await listeAuf(page); await page.click(juengster); await page.waitForTimeout(40);
   P.ok('Gewicht: jüngster Monat zugeklappt, keiner seiner Einträge zu sehen', (await page.getAttribute(juengster, 'aria-expanded')) === 'false' && (await z(imJuengsten)) === 0);
-  await page.click('#v-gewicht [data-w="add"]'); await kurz(); await page.click('#ws-close'); await kurz();
-  P.ok('Gewicht: bleibt nach einem Blatt so', (await stand('eintraege')).auf && (await page.getAttribute(juengster, 'aria-expanded')) === 'false');
-  await bereich(page, 'training'); await bereich(page, 'gewicht'); await kurz();
-  const zu = await stand('eintraege'); await tipp('eintraege');
-  P.ok('Gewicht: nach dem Wechsel des Bereichs zu, beim Aufklappen ist der jüngste Monat wieder offen', !zu.auf && (await page.getAttribute(juengster, 'aria-expanded')) === 'true');
-  /* Auch der Weg über die Übersicht auf Heute ist ein Wechsel des Bereichs: Einträge aufklappen, über Heute zurück ins Gewicht, dann ist die Zeile zu */
-  await tipp('eintraege'); await bereich(page, 'heute'); await page.click('#v-heute .hk-gewicht'); await kurz();
-  P.ok('Gewicht: „Einträge“ ist nach dem Weg über die Übersicht auf Heute zu', (await stand('eintraege')).auf === false);
+  await page.click('#an-close'); await kurz(); await kurz(); await listeAuf(page);
+  P.ok('Gewicht: nach dem Schließen ist der jüngste Monat wieder offen', (await page.getAttribute(juengster, 'aria-expanded')) === 'true');
+  /* Ein Eintrag aus dem Blatt: ändern, speichern, das Blatt dahinter bleibt offen und zeigt den neuen Wert */
+  await page.click(imJuengsten); await kurz(); const wTag = await page.inputValue('#w-date'); await page.fill('#w-val', '77,75'); await page.click('#w-save'); await kurz(); await kurz();
+  P.ok('Gewicht: Eintrag aus dem Blatt geändert, die Liste dahinter steht noch und zeigt ihn', (await page.isVisible('#ansheet[open]')) && (await text(page, '#an-body [data-k="' + wTag + '"]')).includes('77,75'), await text(page, '#an-body [data-k="' + wTag + '"]'));
+  await page.click('#an-close'); await kurz(); await kurz();
 
   // --- Teil 3: die verlegten Aktionen öffnen das richtige Blatt ---
   const blatt = async (name, sel, dlg, titelSel, titel, kopf) => {
@@ -183,7 +188,7 @@ lauf(async () => {
         }
       };
       await bereich(p, 'heute'); await passt('Heute', 0);   // seit v106 ohne Klappzeile (die Sicherung liegt in den Einstellungen)
-      await bereich(p, 'gewicht'); await passt('Gewicht', 3);
+      await bereich(p, 'gewicht'); await passt('Gewicht', 0);   // Einträge seit 22.12. im Blatt
       await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="cardio"]'); await k(); await passt('Cardio', 1);
       await p.click('#v-training [data-t="mode"][data-v="year"]'); await k(); await passt('Cardio im Jahr', 1);
       await p.click('#v-training .subtabs [data-v="kraft"]'); await k(); await passt('Gym im Jahr', 1);   // seit v148 „Monate | Übungen“ in einer Leiste: je Teil eine offene Liste
@@ -249,7 +254,6 @@ lauf(async () => {
   let uk;   // „Zusammenhänge“ (Heute, Woche) ist mit dem Umschalter ausgebaut; unterKopf prüft unten noch den Satz unter „Plan“
   await bereich(page, 'gewicht');
   /* Die Legende am Gewicht-Graphen (w-leg) ist mit v269 (Design A, randloser Graph) weggefallen; das Stehenbleiben einer offenen Erklärung prüft „Gym im Jahr“ unten */
-  await tipp('eintraege');
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz();
   /* Cardio „Letzter Lauf“ ist seit v66 eine Klappzeile unter dem Graphen. Zu: Tag, Art, Strecke und Zeit, rechts der Vergleich der Effizienz (v67). Aufgeklappt: Pace, Effizienz, Puls und womit verglichen wird.
      Lauf von heute: 5000 m in 1500 s mit Puls 150 → „5,0 km in 25:00“, 5:00 /km, Effizienz 5000 / (25 × 150) = 1,333. Der Lauf davor ist der von gestern: 5000 m in 1620 s
@@ -275,7 +279,6 @@ lauf(async () => {
   await page.click('#v-training [data-t="mode"][data-v="month"]'); await kurz();
   /* Der Wechsel des Bereichs stellt den ersten Blick her: Klappzeilen zu, Erklärungen verborgen */
   await bereich(page, 'gewicht'); await kurz();
-  P.ok('Gewicht: nach dem Wechsel des Bereichs ist „Einträge“ wieder zu', !(await stand('eintraege')).auf);
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz();
   /* Läufe: Nur die Veränderung trägt Farbe, „Effizienz 1,33“ davor bleibt in der Farbe der Nebentexte.
      Lauf von heute: 5000 m in 1500 s mit Puls 150 → 5000 / (25 × 150) = 1,333 m pro Herzschlag; gestern 5000 m in 1620 s mit Puls 152 → 5000 / (27 × 152) = 1,218.
@@ -300,19 +303,19 @@ lauf(async () => {
 
   /* Gewicht bei wenigen Einträgen im jüngsten Monat (Monatsanfang, oder wer einmal die Woche wiegt): heute einer, im Vormonat am 28., 21. und 14., davor einer.
      Offen ist ein Monat, solange in den jüngeren weniger als drei Einträge liegen: laufender Monat (davor 0), Vormonat (davor 1), der Monat davor nicht (davor 1 + 3 = 4).
-     Nach einem Tipp auf „Einträge“ stehen also vier Zeilen da, darunter die jüngsten drei (heute, 28., 21.). */
+     Nach einem Tipp auf „Seit …“ stehen also vier Zeilen da, darunter die jüngsten drei (heute, 28., 21.). */
   const w = leer(), wTage = [tag(0), monat(1) + '-28', monat(1) + '-21', monat(1) + '-14'];
   wTage.forEach((k, i) => { w.W.entries[k] = 80 + i * 0.3; }); w.W.entries[monat(2) + '-20'] = 82;
   const gewicht = async dat => {
-    const o = await oeffnen({ daten: dat }); await bereich(o.page, 'gewicht'); await o.page.click('#v-gewicht [data-fold="eintraege"]'); await o.page.waitForTimeout(60);
-    const r = { monate: await o.page.$$eval('#v-gewicht .mon', l => l.map(b => b.getAttribute('aria-expanded') === 'true' ? 'auf' : 'zu').join(' ')), zeilen: await o.page.$$eval('#v-gewicht [data-w="edit"]', l => l.map(b => b.dataset.k).join(' ')) };
-    if (r.zeilen.includes(' ')) { await o.page.click('#v-gewicht [data-w="edit"] >> nth=1'); await o.page.waitForTimeout(150); }
+    const o = await oeffnen({ daten: dat }); await bereich(o.page, 'gewicht'); await o.page.click('#v-gewicht [data-w="liste"]'); await o.page.waitForTimeout(60);
+    const r = { monate: await o.page.$$eval('#an-body .mon', l => l.map(b => b.getAttribute('aria-expanded') === 'true' ? 'auf' : 'zu').join(' ')), zeilen: await o.page.$$eval('#an-body [data-w="edit"]', l => l.map(b => b.dataset.k).join(' ')) };
+    if (r.zeilen.includes(' ')) { await o.page.click('#an-body [data-w="edit"] >> nth=1'); await o.page.waitForTimeout(150); }
     r.blatt = await o.page.inputValue('#w-date');
     await o.browser.close(); o.fehler.forEach(f => P.ok(f, false));
     return r;
   };
   let gw = await gewicht(w);
-  P.ok('Gewicht, heute ein Eintrag und drei im Vormonat: ein Tipp auf „Einträge“ zeigt beide Monate offen, den dritten zu', gw.monate === 'auf auf zu' && gw.zeilen === wTage.join(' '), JSON.stringify(gw));
+  P.ok('Gewicht, heute ein Eintrag und drei im Vormonat: ein Tipp auf „Seit …“ zeigt beide Monate offen, den dritten zu', gw.monate === 'auf auf zu' && gw.zeilen === wTage.join(' '), JSON.stringify(gw));
   P.ok('… und der zweitjüngste Eintrag (28. des Vormonats) ist mit dem nächsten Tipp im Blatt', gw.blatt === wTage[1], gw.blatt);
   /* Ein Eintrag je Monat, fünf Monate: offen sind der laufende (davor 0), der Vormonat (davor 1) und der davor (davor 2); zu sind die zwei ältesten (davor 3 und 4). */
   const w5 = leer(), w5Tage = [tag(0), monat(1) + '-15', monat(2) + '-15', monat(3) + '-15', monat(4) + '-15'];
@@ -328,13 +331,13 @@ lauf(async () => {
     const o = await oeffnen({ daten: dat }); await bereich(o.page, 'training'); await o.page.click('#v-training [data-t="mode"][data-v="year"]');
     const n = await o.page.evaluate(() => { const echt = Number.prototype.toLocaleString; let k = 0; Number.prototype.toLocaleString = function (...a) { k++; return echt.apply(this, a); };
       document.querySelector('#v-training [data-fold="gymMonate"]').click(); Number.prototype.toLocaleString = echt; return k; });
-    const offen = await o.page.getAttribute('#v-training [data-fold="gymMonate"]', 'aria-expanded'), eintr = await o.page.$eval('#v-gewicht [data-fold="eintraege"] .fold', e => e.textContent.trim());
+    const offen = await o.page.getAttribute('#v-training [data-fold="gymMonate"]', 'aria-expanded');
     await o.browser.close(); o.fehler.forEach(f => P.ok(f, false));
-    return { n, offen, eintr };
+    return { n, offen };
   };
   const f56 = await formatiert(d), f356 = await formatiert(viele);
-  P.ok('Gewicht: mit 300 Einträgen mehr formatiert ein Tipp auf eine Klappzeile nicht mehr Zahlen (zugeklappt entsteht die Liste nicht)',
-    f56.offen === 'true' && f356.offen === 'true' && f56.eintr === '56' && f356.eintr === '356' && f56.n > 0 && f356.n - f56.n < 300, JSON.stringify({ f56, f356 }));
+  P.ok('Gewicht: mit 300 Einträgen mehr formatiert ein Tipp auf eine Klappzeile nicht mehr Zahlen (die Liste entsteht erst im Blatt)',
+    f56.offen === 'true' && f356.offen === 'true' && f56.n > 0 && f356.n - f56.n < 300, JSON.stringify({ f56, f356 }));
 
   /* Cardio, Kachel „Effizienz“: Das Plus oder Minus zum Vormonat steht klein neben dem Wert (v66, vorher ein loser Satz unter den Kacheln). Uhr der Seite auf dem 15., je ein Lauf am 10. dieses und des letzten Monats.
      Dieser Monat: 5000 m in 1500 s mit Puls 150 → 5000 / (25 × 150) = 1,333. Vormonat 5000 m in 1620 s mit Puls 152 → 5000 / (27 × 152) = 1,218. 1,333 / 1,218 = 1,094 → „+9,4 %“, grün.

@@ -40,15 +40,15 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* 2. Farbsystem (Tafeln 5A, 8, 9, 10): je Familie eine Farbe; Titelpunkt = Logo-Punkt (Signatur-Verlauf) auf jeder Seite; Belastung Blau, nicht mehr Orange */
+  /* 2. Farbsystem (Tafeln 5A, 8, 9, 10): je Familie eine Farbe; Titelpunkt blau (Anfang des Signatur-Verlaufs, sein Wort 22.12.) auf jeder Seite; Belastung Blau, nicht mehr Orange */
   {
     const { browser, page, fehler } = await auf();
     const pg = sel => page.evaluate(q => { const e = document.querySelector(q); return e ? getComputedStyle(e).getPropertyValue('--pg').trim() : null; }, sel);
     const fam = { nv: '#FF375F', no: '#22D3EE', nr: '#22D3EE', nt: '#F97316', sl: '#8B5CF6' };
     for (const k in fam) p.ok('2. Kachel ' + k + ' auf Heute in ihrer Familie ' + fam[k], (await pg('#v-heute .gwk[data-v="' + k + '"]')) === fam[k], await pg('#v-heute .gwk[data-v="' + k + '"]'));
     for (const b of ['heute', 'gewicht', 'training']) { await bereich(page, b); await kurz(page);
-      const d = await page.evaluate(() => getComputedStyle(document.querySelector('.mark .dot')).backgroundImage);
-      p.ok('2. Titelpunkt im Signatur-Verlauf (' + b + ')', /linear-gradient/.test(d) && /59, 130, 246/.test(d) && /139, 92, 246/.test(d), d); }
+      const d = await page.evaluate(() => getComputedStyle(document.querySelector('.mark .dot')).color);
+      p.ok('2. Titelpunkt blau (' + b + ')', d === 'rgb(59, 130, 246)', d); }
     await bereich(page, 'heute'); await kurz(page);
     /* Farbe des Werts am Bogen (--t1, auch bei 0 % gesetzt) und das Blau der Leiste auf der Seite Belastung */
     const bel = await page.evaluate(() => getComputedStyle(document.querySelector('#v-heute .tr-k[data-v="belastung"]')).getPropertyValue('--t1').trim());
@@ -126,25 +126,25 @@ lauf(async () => {
     p.ok('7. Schritte: höchstens 8 Werte an der Achse, keiner doppelt', ax.length >= 2 && ax.length <= 8 && new Set(ax).size === ax.length, ax.join(' '));
     await page.click('#v-gewicht .subtabs [data-v="erholung"]'); await kurz(page, 400);
     await page.click('#v-gewicht .gwk[data-v="score"]'); await kurz(page, 600);
-    p.ok('7. Schlafscore auf der Erholung öffnet sofort sein Blatt', await page.evaluate(() => (document.querySelector('dialog[open]') || {}).id === 'slsheet' && /StrideSleep\./.test(document.querySelector('#slsheet').textContent)));
+    p.ok('7. Schlafscore auf der Erholung öffnet sofort sein Blatt', await page.evaluate(() => (document.querySelector('dialog[open]') || {}).id === 'slsheet' && /Schlafscore/.test(document.querySelector('#slsheet').textContent)));
     if (fehler.length) p.ok('7. ohne Seitenfehler', false, fehler.join(' | '));
     await browser.close();
   }
 
-  /* 8. Eigene Namen (sein Wort 21.12.: „nirgends ‚wie in Whoop‘, alles eigener Name“; seine Wahl: StrideAge., StrideRecovery., StrideLoad., StrideSleep., StrideStress.)
+  /* 8. Einfache deutsche Namen (sein Wort 22.12.: „Schlafscore, Erholung und Stress“; in v329 bis v332 StrideSleep. usw.), nirgends mehr „Stride…“ als Name eines Werts
         und in keinem sichtbaren Text der Name einer anderen App */
   {
     const { browser, page, fehler } = await auf();
     await bereich(page, 'heute'); await kurz(page);
-    p.ok('8. Bögen auf Heute heißen StrideLoad., StrideRecovery., StrideSleep.', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' ') === 'StrideLoad. StrideRecovery. StrideSleep.', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' '));
-    p.ok('8. Abschnitt Stress heißt StrideStress.', await page.evaluate(() => [...document.querySelectorAll('#v-heute h2.sec')].some(h => h.textContent === 'StrideStress.')));
-    const sichtbar = async ort => { const t = await page.evaluate(() => document.body.innerText); const m = t.match(/.{0,40}(Whoop|WHOOP|Bevel|Oura|Garmin|Strava).{0,40}/); return m ? ort + ': „' + m[0] + '“' : ''; };
+    p.ok('8. Bögen auf Heute heißen Belastung, Erholung, Schlafscore', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' ') === 'Belastung Erholung Schlafscore', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' '));
+    p.ok('8. Abschnitt Stress heißt Stress', await page.evaluate(() => [...document.querySelectorAll('#v-heute h2.sec')].some(h => h.textContent === 'Stress')));
+    const sichtbar = async ort => { const t = await page.evaluate(() => document.body.innerText); const m = t.match(/.{0,40}(Whoop|WHOOP|Bevel|Oura|Garmin|Strava|Stride(?:Age|Recovery|Load|Sleep|Stress)).{0,40}/); return m ? ort + ': „' + m[0] + '“' : ''; };
     const funde = [];
     for (const [b, v] of [['heute'], ['gewicht', 'alter'], ['gewicht', 'erholung'], ['gewicht', 'belastung'], ['gewicht', 'nacht'], ['gewicht', 'gewicht'], ['training', 'kraft'], ['training', 'cardio'], ['training', 'fort']]) {
       await bereich(page, b); await kurz(page); if (v) { await page.click('#v-' + b + ' .subtabs [data-v="' + v + '"]'); await kurz(page, 350); }
       const f = await sichtbar(b + (v ? '/' + v : '')); if (f) funde.push(f); }
     await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs [data-v="alter"]'); await kurz(page, 300);
-    await page.click('#v-gewicht [data-g="alwie"]'); await kurz(page, 500); const fa = await sichtbar('Blatt StrideAge.'); if (fa) funde.push(fa);
+    await page.click('#v-gewicht [data-g="alwie"]'); await kurz(page, 500); const fa = await sichtbar('Blatt Alter'); if (fa) funde.push(fa);
     const blatt = async (ort, auf) => { await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await auf(); await kurz(page, 400); const offen = await page.evaluate(() => !!document.querySelector('dialog[open]:not(.zu)')), f = await sichtbar(ort); if (!offen) funde.push(ort + ': nicht offen'); if (f) funde.push(f); };
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await page.click('#v-gewicht .subtabs [data-v="belastung"]'); await kurz(page, 300);
     await blatt('Blatt Stress', () => page.click('#v-gewicht [data-g="stress"]')); await blatt('Blatt Belastungswert', () => page.click('#v-gewicht [data-g="blw"][data-v="sc"]'));
@@ -152,7 +152,7 @@ lauf(async () => {
     const seiten = await page.evaluate(() => [...document.querySelectorAll('#es-body [data-h="seite"]')].map(b => b.dataset.v));
     for (const q of seiten) { await page.evaluate(q => document.querySelector('#es-body [data-h="seite"][data-v="' + q + '"]').click(), q); await kurz(page, 250); const f = await sichtbar('Einstellungen/' + q); if (f) funde.push(f); await page.click('#es-zur'); await kurz(page, 250); }
     if (seiten.length < 5) funde.push('nur ' + seiten.length + ' Seiten in den Einstellungen');
-    p.ok('8. kein Name einer anderen App in sichtbarem Text (Seiten, Blätter StrideAge., Stress und Werte, Einstellungen)', !funde.length, funde.join(' | '));
+    p.ok('8. kein Name einer anderen App in sichtbarem Text (Seiten, Blätter Alter, Stress und Werte, Einstellungen)', !funde.length, funde.join(' | '));
     if (fehler.length) p.ok('8. ohne Seitenfehler', false, fehler.join(' | '));
     await browser.close();
   }

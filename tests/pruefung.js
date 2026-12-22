@@ -85,8 +85,8 @@ lauf(async () => {
     P.ok('Gegenfall: vom Einstieg (100) auf +10 %: +10,0 %', dv0 === '+10,0 %', dv0);
     const satz = r => p.evaluate(x => window.__ev('erWarum(' + JSON.stringify(x) + ')'), { p: 70, teile: [{ q: { n: 'HRV', r: 1 }, roh: r }, { q: { n: 'Atmung', r: -1 }, roh: 1.5 }] });
     const s15 = await satz(1.5), s25 = await satz(2.5);
-    P.ok('Erholung: HRV 1,5 Breiten über dem Schnitt (Punkt noch im Bereich): „Alles wie sonst“', s15 === 'Alles wie sonst · bereit für hartes Training', s15);
-    P.ok('Gegenfall: 2,5 Breiten (Punkt außerhalb): „HRV besser als sonst“', s25 === 'HRV besser als sonst · bereit für hartes Training', s25);
+    P.ok('Erholung: HRV 1,5 Breiten über dem Schnitt (Punkt noch im Bereich): „Alles normal“', s15 === 'Alles normal · bereit für hartes Training', s15);
+    P.ok('Gegenfall: 2,5 Breiten (Punkt außerhalb): „HRV besser als normal“', s25 === 'HRV besser als normal · bereit für hartes Training', s25);
     await o.browser.close(); }
 
   /* 6. Kachel Training auf Heute öffnet die Art, die zuletzt lief */

@@ -203,7 +203,7 @@ lauf(async () => {
     const PULS = Array.from({ length: 28 }, (_, i) => i === 18 ? 45 : 0);
     /* HRV: Kachel, Bereich und Blatt ohne hohe Ausreißer, wie Zahl und Satz der Erholung */
     let x = await mit(naechte(30, (i, y) => { if (!i) Object.assign(y, { nv: 71, nf: [44, 'nv', 71] }); return y; })); await seite(x.page, 'erholung');
-    let t = JSON.stringify(await kachel(x.page, 'nv')); p.ok('HRV der Nacht: die Kachel zeigt den Wert ohne Ausreißer (44, nicht 71) und widerspricht dem Satz nicht', t === '["44ms","tiefer als sonst"]', t);
+    let t = JSON.stringify(await kachel(x.page, 'nv')); p.ok('HRV der Nacht: die Kachel zeigt den Wert ohne Ausreißer (44, nicht 71) und widerspricht dem Satz nicht', t === '["44ms","unter normal"]', t);
     await x.page.click('#v-gewicht .gwk[data-v="nv"]'); await kurz(x.page, 400); t = await x.page.$eval('#ng-body', e => e.innerText.replace(/\s+/g, ' ')); p.ok('… das Blatt auch', /44 ?ms/.test(t) && !/71 ?ms/.test(t), t); await x.browser.close();
     /* Filter für die Nächte der letzten 60 Tage nachholen: auch mit Ruhewert; ältere nicht, geprüfte nicht noch einmal */
     x = await mit(naechte(70, (i, y) => { if (i === 5 || i === 40 || i === 65) y.nf = 0; return y; }), { skript: HUELLE });

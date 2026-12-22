@@ -12,10 +12,10 @@ lauf(async () => {
   const kurz = () => page.waitForTimeout(200);
 
   // --- Rückgängig: Gewicht löschen und zurückholen ---
-  await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-fold="eintraege"]'); await kurz();
-  const liste = () => text(page, '#v-gewicht [data-w="edit"]');   // offen ist nur der jüngste Monat, deshalb zählt der Text der Liste, nicht ihre Länge
+  await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-w="liste"]'); await kurz();   // seit 22.12. ein Blatt hinter „Seit …“
+  const liste = () => text(page, '#an-body [data-w="edit"]');   // offen ist nur der jüngste Monat, deshalb zählt der Text der Liste, nicht ihre Länge
   const vorher = await roh(), zeilen = await liste();
-  await page.click('#v-gewicht [data-w="edit"]'); await page.click('#w-del'); await kurz();
+  await page.click('#an-body [data-w="edit"]'); await page.click('#w-del'); await kurz();
   P.ok('Gewicht gelöscht: die Liste ist eine andere', zeilen !== '' && (await liste()) !== zeilen && (await roh()) !== vorher && (await gespeichert(page)).W.entries[tag(0)] == null);
   P.ok('Hinweis „Gelöscht · Rückgängig“ erscheint', (await hinweis()) === 'Gelöscht Rückgängig', await hinweis());
   await page.click('#toast button'); await kurz();
@@ -23,9 +23,9 @@ lauf(async () => {
   P.ok('die Liste ist wieder die alte, der Hinweis weg', (await liste()) === zeilen && (await hinweis()) === '');
 
   // --- Eine weitere Änderung nimmt den Hinweis weg (Rückgängig darf nichts Neueres überschreiben) ---
-  await page.click('#v-gewicht [data-w="edit"]'); await page.click('#w-del'); await kurz();
+  await page.click('#an-body [data-w="edit"]'); await page.click('#w-del'); await kurz();
   P.ok('wieder gelöscht: Hinweis da', (await hinweis()) !== '');
-  await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', '79,9'); await page.click('#w-save'); await kurz();
+  await page.click('#an-close'); await kurz(); await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', '79,9'); await page.click('#w-save'); await kurz();
   P.ok('nach einem neuen Eintrag ist der Hinweis weg', (await hinweis()) === '' && (await gespeichert(page)).W.entries[tag(0)] === 79.9);
 
   // --- Lauf löschen und zurückholen ---
