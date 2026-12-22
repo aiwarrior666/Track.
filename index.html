@@ -508,10 +508,15 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Finanzen im Monat (v269, Form aus seinem Entwurf A): Graph randlos über die ganze Breite, darunter eine ruhige Liste */
 .a-graph{margin:12px -16px 0;height:112px}
 .a-graph:empty{display:none}
+/* Karte „Training heute“ auf Heute (1B, v332) */
+.rt{display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:0 16px 0 0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand)}
+.rt-t{flex:1;min-width:0;padding:16px 0 16px 16px;border:0;background:none;text-align:left;color:var(--ink)} .rt-t b{display:block;font-size:var(--t-text);font-weight:600} .rt-t small{display:block;margin-top:2px;font-size:var(--t-neben);color:var(--muted)}
+.rt-go{position:relative;flex:none;padding:8px 16px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font-size:var(--t-neben);font-weight:600} .rt-go::after{content:"";position:absolute;inset:-8px} .rt-t:active,.rt-go:active{opacity:var(--gedrueckt)}
 .a-graph svg{display:block;width:100%;height:112px;overflow:visible}
 .w-graph{height:auto}.w-graph svg{height:auto}
-.w-graph text{font-size:var(--t-etikett);fill:var(--muted)}
-.a-range{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px} .a-range .note{font-size:var(--t-neben)} @media (max-width:360px){.a-range .note{display:none}}   /* 320 px: der Schalter braucht die Breite (Prüfer) */ .a-range .seg2.f-zr{grid-template-columns:repeat(5,auto)} .a-range .seg2.f-zr button{padding:4px 7px;min-width:44px}
+.w-graph text{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--muted);font-variant-numeric:tabular-nums}
+.w-graph + .figs{margin-top:12px} .g-seite{margin-top:16px}   /* 6A (v332): alle Graphen ohne Kasten, randlos; .g-seite = Graph einer Seite mit Kopf */
+.a-range{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px} .a-range .note{font-size:var(--t-neben);min-width:0;text-wrap:balance} @media (max-width:360px){.a-range .note{display:none}}   /* 320 px: der Schalter braucht die Breite (Prüfer) */ .a-range .seg2.f-zr{grid-template-columns:repeat(5,auto)} .a-range .seg2.f-zr button{padding:4px 7px;min-width:44px}
 .a-liste{margin-top:12px;padding:0 16px}
 .a-liste button.kv{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .a-liste button.kv:active{opacity:var(--gedrueckt)}
@@ -679,8 +684,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er-r b{min-width:36px;text-align:right;font-family:var(--mono);font-weight:400;font-size:var(--t-klein);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .er-r b small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px}
 .er-r.aus .nw-b em{background:var(--danger)} .er-r.gut .nw-b em{background:var(--good)}
-/* Kurven der Nacht und der Nächte: wie die übrigen Graphen (.card.chart, .g-trend mit #g-schein, .g-area), die Farbe trägt die Linie */
-.nk-card{padding-top:12px;padding-bottom:6px}
+/* Kurven der Nacht und der Nächte: wie die übrigen Graphen (.w-graph, .g-trend mit #g-schein, .g-area), die Farbe trägt die Linie */
 .nk-card + .figs{margin-top:8px}
 #ng-body .figs + .note,#ng-body .card + .note,#ng-body .note + .figs{margin-top:10px}   /* v300 (sein Bild 15.12.): Der Hinweis unter der Kurve „Letzte 30 Tage“ klebte ohne Abstand am Kasten, „Kurve wird geladen …“ über den Kacheln */
 #al-body .figs + .note,#al-body .note + .note{margin-top:8px}   /* v287: Text klebte an den Kacheln, Absätze ohne Abstand */
@@ -3658,7 +3662,7 @@ function normE(o) {
       if (Object.keys(l).length) out.lay = l; }
     if (o.slt === 14 || o.slt === 30) out.slt = o.slt;   // Ø im Blatt Schlaf über 14 oder 30 statt 7 Tage (v258, 30 seit v272); fehlt = 7
     if (Number.isInteger(o.slb) && o.slb >= 360 && o.slb <= 600 && o.slb % 15 === 0) out.slb = o.slb;   // Schlafbedarf selbst festgelegt in Minuten, 6–10 Std in Schritten von 15 (seine Wahl 2A, 20.12.); fehlt = aus den Nächten
-    if (o.slr === 180) out.slr = 180;   // Zeitraum auf „Letzte …“ und in den Ebenen des Schlafs: 6 Monate (v272); fehlt = 30 Tage
+    if ([91, 180, 365, 9999].indexOf(o.slr) >= 0) out.slr = o.slr;   // Zeitraum aller Blätter der Gesundheit (6A, v332; ZR): 3 Monate, 6 Monate (180 seit v272), 1 Jahr, Alles; fehlt = 4 Wochen
     if (Array.isArray(o.wid)) { const l = o.wid.filter((k, i) => WID.some(q => q[0] === k) && o.wid.indexOf(k) === i).slice(0, 4); if (l.length) out.wid = l; }   // Zeilen im Widget (v155)   // Messwert im Graphen „Letzte Läufe“ (v154, fehlt = Effizienz)
   }
   return out;
@@ -3902,6 +3906,11 @@ function kurve(p) {
   for (let i = 0; i < n - 1; i++) d += ' C' + f(p[i][0] + dx[i] / 3) + ' ' + f(p[i][1] + t[i] * dx[i] / 3) + ' ' + f(p[i + 1][0] - dx[i] / 3) + ' ' + f(p[i + 1][1] - t[i + 1] * dx[i] / 3) + ' ' + f(p[i + 1][0]) + ' ' + f(p[i + 1][1]);
   return d;
 }
+/* 6A (seine Wahl 22.12.: „ein Graph für alles“): jeder Graph steht randlos ohne Kasten, darüber links der gezeigte Zeitraum und rechts derselbe Schalter 4 W | 3 M | 6 M | 1 J | Alles.
+   Ausgenommen: die Seite eines Laufs (sein Wort 22.12.: „5 lassen“), die Phasen einer Nacht und Graphen in Klappzeilen. knoepfe: [[Attribute, Text, gewählt], …] */
+const gHuelle = (svg, kl) => '<div class="a-graph w-graph' + (kl ? ' ' + kl : '') + '">' + svg + '</div>';
+const zrZeile = (txt, knoepfe) => '<div class="a-range" role="group" aria-label="Zeitraum"><p class="note ng-sub">' + txt + '</p><span class="seg2 mini f-zr">' + knoepfe.map(q => '<button type="button" ' + q[0] + ' aria-pressed="' + q[2] + '">' + q[1] + '</button>').join('') + '</span></div>';
+const zrText = (von, bis) => dKurzJ(von) + ' – ' + (bis === todayKey() ? 'heute' : dKurzJ(bis));
 /* ohne (v269): Form aus Entwurf A, randlos ohne Achsen und Daten; die Werte zeigt das Ablesen */
 function chartSVG(pts, t0) {
   const VW = 360, VH = 168, R = G_RAND, T = 18, B = 26;   // randlos mit Achsen innen (großer Bau 21.12., 2B und 5B); seit Bausitzung 2 (3C) Werte in eigener Spalte links (L)
@@ -4027,7 +4036,7 @@ function gewichtRender() {
   const pts = all.filter(e => e.t >= from);
   /* Bausitzung 2 (sein Wort 21.12.: „ein einheitliches System für alles, was man einstellen kann“, seine Wahl 2A): derselbe Schalter wie im Fortschritt und in den Blättern,
      dieselben Stufen, links der gezeigte Zeitraum; bis v328 Chips „4 Wochen | 3 Monate | Alles“ */
-  h += '<div class="a-range" role="group" aria-label="Zeitraum"><p class="note ng-sub">' + (pts.length ? dKurzJ(keyOf(dayDate(pts[0].t))) + ' – ' + (pts[pts.length - 1].t === t0 ? 'heute' : dKurzJ(keyOf(dayDate(pts[pts.length - 1].t)))) : '') + '</p><span class="seg2 mini f-zr">' + [['28', '4 W'], ['90', '3 M'], ['182', '6 M'], ['365', '1 J'], ['all', 'Alles']].map(r => '<button type="button" data-w="range" data-r="' + r[0] + '" aria-pressed="' + (wRange === r[0]) + '">' + r[1] + '</button>').join('') + '</span></div>';
+  h += zrZeile(pts.length ? zrText(keyOf(dayDate(pts[0].t)), keyOf(dayDate(pts[pts.length - 1].t))) : '', [['28', '4 W'], ['90', '3 M'], ['182', '6 M'], ['365', '1 J'], ['all', 'Alles']].map(r => ['data-w="range" data-r="' + r[0] + '"', r[1], wRange === r[0]]));
   h += pts.length >= 2 ? '<div class="a-graph w-graph">' + chartSVG(pts, t0) + '</div>' : '<p class="note">' + (all.length < 2 ? 'Ab dem zweiten Eintrag siehst du hier deinen Verlauf.' : 'In diesem Zeitraum gibt es zu wenige Einträge.') + '</p>';
   const knopf = (dot, label, val, attr, cls) => '<button type="button" class="kv" ' + attr + '><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></button>';
   /* „Seit …“ (v331): Schnitt gegen Schnitt. Bis v329 stand der Schnitt von heute gegen das eine erste Wiegen; ein Ausreißer am ersten Tag verschob die Zahl für immer.
@@ -4488,7 +4497,7 @@ function runSVG(runs, metric) {
   const m = CMET.find(q => q[0] === metric), sg = m[6] ? -1 : 1, val = r => sg * m[2](r), steps = m[5];
   const pts = runs.filter(r => m[2](r) != null).slice(-12);
   if (pts.length < 2) return '';
-  const VW = 360, VH = 180, L = 44, R = G_RAND, T0 = 12, B = 26;
+  const VW = 360, VH = 180, L = 60, R = G_RAND, T0 = 12, B = 26;
   let lo = Infinity, hi = -Infinity;
   pts.forEach(r => { lo = Math.min(lo, val(r)); hi = Math.max(hi, val(r)); });
   if (hi - lo < steps[0]) { const mid = (hi + lo) / 2; lo = mid - steps[0] / 2; hi = mid + steps[0] / 2; }
@@ -4500,7 +4509,7 @@ function runSVG(runs, metric) {
   const n = Math.round((hi - lo) / step);
   for (let i = 0; i <= n; i++) {
     const v = lo + i * step;
-    s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + m[3](sg * v || 0) + '</text>';   // || 0: bei gedrehter Achse wäre die Null sonst −0
+    s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="16" y="' + f(Y(v) + 4) + '">' + m[3](sg * v || 0) + '</text>';   // || 0: bei gedrehter Achse wäre die Null sonst −0
   }
   const line = kurve(pts.map((r, i) => [X(i), Y(val(r))]));
   s += gFlaeche(line, f(X(0)), base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
@@ -4531,14 +4540,14 @@ function balken(cls, x, y, w, h, ab) {
   return '<path class="' + cls + '" data-bx="' + f(x + w / 2) + '" d="' + d + '"/>';
 }
 function kmBarsSVG(vals, label, hl, fmtV) {
-  const VW = 360, VH = 170, L = 40, R = 14, T0 = 10, B = 22;
+  const VW = 360, VH = 170, L = 50, R = 14, T0 = 10, B = 22;
   let hi = Math.max.apply(null, vals.concat([5]));
   const step = [2, 5, 10, 20, 25, 50, 100, 200, 500].find(x => x >= hi / 3) || 1000;
   hi = Math.ceil(hi / step - 1e-9) * step;
   const Y = v => T0 + (hi - v) / hi * (VH - T0 - B), slot = (VW - L - R) / 12, bw = slot * 0.56, f = n => n.toFixed(1);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + (label || 'Kilometer pro Monat') + '"' +
     scrubAttr(vals.map((v, i) => v > 0 ? [L + slot * (i + 0.5), Y(v), MONTHS[i] + ' · ' + (fmtV ? fmtV(v) : label ? v + (v === 1 ? ' Einheit' : ' Einheiten') : kg(v, 1) + ' km')] : null).filter(Boolean), 'balken') + '>';
-  for (let v = 0; v <= hi + 1e-9; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + v + '</text>';
+  for (let v = 0; v <= hi + 1e-9; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="16" y="' + f(Y(v) + 4) + '">' + v + '</text>';
   vals.forEach((v, i) => {
     const cx = L + slot * (i + 0.5);
     if (v > 0) { const hgt = Math.max(1.5, Y(0) - Y(v)); s += balken('g-pos' + (hl < 0 || i === hl ? ' jetzt' : ''), cx - bw / 2, Y(0) - hgt, bw, hgt); }
@@ -4781,7 +4790,7 @@ function formFoldHTML(alle) {
   return foldHTML('cardioForm', 'Form', vo.length ? 'VO2max ' + kg(vo[vo.length - 1].v) : '', vd ? '10 km ' + fmt(zeitFuer(10000, vd)) : '', '',
     (vd ? '<div class="figs">' + [[5000, '5 km'], [10000, '10 km'], [21097.5, '21,1 km' + INFO('form')]].map(q => fig(fmt(zeitFuer(q[0], vd)), '', q[1])).join('') + '</div>' +
       '<p class="note" id="info-form" hidden>Prognose nach Jack Daniels aus deiner besten Leistung der letzten 8 Wochen (ein Lauf ab 10 Minuten oder eine Belastung ab 3 Minuten). Im Rennen bist du eher schneller: Im Training läufst du nie voll.</p>' : '') +
-    (vo.length >= 2 ? '<div class="chart"><p class="note">VO2max laut Apple Watch</p>' + seriesSVG(vo.slice(-40), v => kg(v), [0.5, 1, 2, 5, 10], 'VO2max im Verlauf', 'ml/kg/min') + '</div>' : ''));
+    (vo.length >= 2 ? '<div class="chart"><p class="note">VO2max laut Apple Watch</p>' + seriesSVG(vo.slice(-40), v => kg(v), [0.5, 1, 2, 5, 10], 'VO2max im Verlauf', 'ml/kg/min', null, null, 0, 0) + '</div>' : ''));
 }
 
 /* Bestzeiten (Cardio neu, Scheibe 5, 18.12.): die schnellste Zeit je Strecke über alle Läufe, auch als Teil eines längeren Laufs (be aus den 10-s-Werten der Uhr; ganze Läufe
@@ -4846,9 +4855,9 @@ function tMonthHTML(all, curYM, alle) {
   if (art === 'is' && !E.cMetI && da.some(m => m[0] === 'iv')) tMetric = 'iv';
   if (da.length && !da.some(m => m[0] === tMetric) && (mehr || (tMetric !== 'eff' && tMetric !== 'pace'))) tMetric = da[0][0];   // v331: auch ohne Menü, sonst blieb die Karte leer, wenn er woanders einen Uhrwert gewählt hatte
   const svg = da.length ? runSVG(all, tMetric) : '';
-  if (da.length) h += '<div class="card chart"><div class="card-head"><p class="note">Letzte Läufe</p>' + (mehr ? menuHTML('data-t="metric"', tMetric, da.map(m => [m[0], m[1]])) : '<div class="seg" role="group" aria-label="Messwert">' +
+  if (da.length) h += '<div class="g-seite" data-blk="div-card-chart" data-n="Letzte Läufe"><div class="card-head"><p class="note">Letzte Läufe</p>' + (mehr ? menuHTML('data-t="metric"', tMetric, da.map(m => [m[0], m[1]])) : '<div class="seg" role="group" aria-label="Messwert">' +
     [['eff', 'Effizienz'], ['pace', 'Pace']].map(m => '<button type="button" class="chip" data-t="metric" data-v="' + m[0] + '" aria-pressed="' + (tMetric === m[0]) + '">' + m[1] + '</button>').join('') + '</div>') + '</div>' +
-    (svg || '<p class="note">' + (tMetric === 'eff' ? 'Ab zwei Läufen mit Puls siehst du hier den Verlauf.' : 'Ab zwei Läufen siehst du hier den Verlauf.') + '</p>') + '</div>';
+    (svg ? gHuelle(svg) : '<p class="note">' + (tMetric === 'eff' ? 'Ab zwei Läufen mit Puls siehst du hier den Verlauf.' : 'Ab zwei Läufen siehst du hier den Verlauf.') + '</p>') + '</div>';
   /* Läufe des Monats: eingeklappt wie die Einheiten im Gym. Der Graph zeigt sie schon als Punkte, der letzte steht in der Zeile darüber im Vergleich. */
   const rev = list.slice().reverse();
   h += '<div class="folds">' + (tYM === curYM && last ? lastFoldHTML(last) : '');
@@ -5075,6 +5084,8 @@ function fSpark(q) {
   return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + (W - R) + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path d="' + line + '" style="stroke:' + q.c + '"/>' + gEnd(line, q.c) + '</svg>';
 }
 const fZrHTML = () => '<div class="seg2 mini f-zr" role="group" aria-label="Zeitraum">' + F_ZR.map(q => '<button type="button" data-t="fzr" data-v="' + q[0] + '" aria-pressed="' + (fZr === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
+const fZrZeile = (von, bis, attr) => zrZeile(von ? zrText(von, bis) : '', F_ZR.map(q => [(attr || 'data-t="fzr"') + ' data-v="' + q[0] + '"', q[1], fZr === q[0]]));   // über dem Graphen (6A)
+const fZrAb = () => fZrT() ? keyOf(addDays(parseKey(todayKey()), 1 - fZrT())) : '';   // erster Tag des Zeitraums, leer = Alles
 function fortHTML() {
   const l = fWerte();
   if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Hier stehen Gym, VO2max, Laufeffizienz, Ruhepuls und Alterungstempo nebeneinander, sobald es von jedem zwei Werte gibt.', '');
@@ -5095,10 +5106,10 @@ function fEbeneHTML() {
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
     (fm ? fm.defs : '') + gAchseY(sk, Y, VW, v => q.w(v), G) + gFlaeche(line, G, base, fm && fm.flaeche) + '<path class="g-trend" d="' + line + '"' + (fm ? fm.linie : '') + '/>' + gEnd(line, fm && fm.ende) + gAchseX(gDaten(a.d, z.d, X), base, VW, G) + '</svg>';
   /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert als kleine Kachel (Variante A, seine Wahl offen gelassen, mein Vorschlag) */
-  const zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + dKurzJ(a.d) + ' – ' + (z.d === todayKey() ? 'heute' : dKurzJ(z.d)) + '</p>' + fZrHTML() + '</div>',
+  const zr = fZrZeile(a.d, z.d),
     hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
     gr = '<div class="a-graph w-graph f-g">' + svg + '</div>', bw = q.w(best.v), bd = dKurzJ(best.d);
-  return zr + hero() + gr + '<div class="figs">' + fig(bw, '', 'Bester Wert · ' + bd) + (anf.d !== a.d && !q.ob ? fig(q.w(anf.v), '', 'Beginn · ' + dKurzJ(anf.d)) : '') + '</div>';
+  return hero() + zr + gr + '<div class="figs">' + fig(bw, '', 'Bester Wert · ' + bd) + (anf.d !== a.d && !q.ob ? fig(q.w(anf.v), '', 'Beginn · ' + dKurzJ(anf.d)) : '') + '</div>';
 }
 
 /* ---------- Training: Kraft ---------- */
@@ -5768,7 +5779,7 @@ function jahrStatHTML(attr, wahl, liste, wert, hl, y) {
     const pts = w.map((v, i) => v == null ? null : { d: y + '-' + pad(i + 1), i, v }).filter(Boolean);   // Monate ohne Wert sind Lücken (v202)
     g = pts.length >= 2 ? seriesSVG(pts, st[3], st[4], st[1], st[5], ym => MONTHS[+ym.slice(5) - 1].slice(0, 3), MONTHS.map(n => n.slice(0, 3)), st[6]) : '<p class="note">Für eine Kurve braucht es zwei Monate mit Werten.</p>';
   }
-  return '<div class="card chart"><div class="card-head">' + menuHTML('data-t="' + attr + '"', wahl, liste.map(q => [q[0], q[1]])) + '</div>' + g + '</div>';
+  return '<div class="g-seite" data-blk="div-card-chart" data-n="Verlauf im Jahr"><div class="card-head">' + menuHTML('data-t="' + attr + '"', wahl, liste.map(q => [q[0], q[1]])) + '</div>' + (g.slice(0, 4) === '<svg' ? gHuelle(g) : g) + '</div>';
 }
 function kTiles(s, pre) {
   const ds = kDates().filter(d => d.slice(0, pre.length) === pre), tk = todayKey();
@@ -5793,10 +5804,10 @@ function kTiles(s, pre) {
   return '<div class="figs on-bg">' + kzWahl().map(tile).join('') + '</div>';
 }
 /* Kurve der Kraft (v272; v271 hieß sie „Fortschritt seit Beginn“ und reihte jede Einheit an die davor), randlos wie Gewicht und Finanzen, auf der Zeitachse; Wert nur beim Ablesen */
-function kKraftSVG(r) {
+function kKraftSVG(r, ganz) {   // ganz: seit Beginn, dann ist 0 % immer dabei
   if (r.length < 2) return '';
   /* großer Bau 21.12. (2B, 5B): Werte links über leisen Linien (0 % immer dabei), Datum unten; randlos */
-  const VW = 360, VH = 160, T0 = 18, B = 26, vs = r.map(q => q.v), sk = gSkala(Math.min(0, ...vs), Math.max(0, ...vs), 0.001);
+  const VW = 360, VH = 160, T0 = 18, B = 26, vs = r.map(q => q.v), sk = ganz ? gSkala(Math.min(0, ...vs), Math.max(0, ...vs), 0.001) : gSkala(Math.min(...vs), Math.max(...vs), 0.001);
   const von = parseKey(r[0].d).getTime(), bis = Math.max(von + 1, parseKey(r[r.length - 1].d).getTime());
   const G = gSpalte(sk, kPz), X = d => G + (parseKey(d).getTime() - von) / (bis - von) * (VW - G - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B), base = VH - B;   // 3C: Werte in eigener Spalte
   const pts = r.map(q => [X(q.d), Y(q.v)]), line = kurve(pts);
@@ -5811,7 +5822,8 @@ function kEbeneHTML() {
   const l = kExs().map(x => { const h = kHist(x.id); return { x, k: exKraft(h, tk), e: { d: h.length ? exSeit(h, tk) : '' } }; }).filter(o => o.k != null).sort((a, b) => b.k - a.k);
   let h = '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + (g ? kPz(g.p).replace(' %', '') : '–') + '</span>' + (g ? '<span class="unit">%</span>' : '') + '</h1>' +
     (erst ? '<p class="sub">' + (g ? 'Schnitt über ' + g.n + (g.n === 1 ? ' Übung' : ' Übungen') + ' · ' : '') + 'seit ' + DF_LONG.format(parseKey(erst)) + '</p>' : '') + '</section>';
-  h += '<div class="a-graph w-graph k-fort-g">' + kKraftSVG(r) + '</div>';
+  const ab = fZrAb(), rz = r.filter(q => q.d >= ab);   // Zeitraum wie im Fortschritt (6A); die Prozente bleiben gegen dein erstes Mal
+  if (r.length >= 2) h += fZrZeile(rz.length ? rz[0].d : '', rz.length ? rz[rz.length - 1].d : '') + (rz.length >= 2 ? gHuelle(kKraftSVG(rz, rz.length === r.length), 'k-fort-g') : '<p class="note">In diesem Zeitraum gibt es zu wenige Einheiten.</p>');
   h += '<p class="note k-kr-note">Je Übung dein Schnitt der letzten 30 Tage gegen dein erstes Mal (geschätztes 1RM). Gleiches Gewicht und gleiche Wiederholungen wie am Anfang = 0 %.</p>';
   /* Nach Muskelgruppe wie die Liste im Gym (GRUPPEN, dann „Sonstige“), in der Gruppe die größte Verbesserung oben (v279, sein Wort 12.12.: „sortiere die Übungen nach Muskelgruppe, …
      und in der Muskelgruppe jeweils nach Verbesserung“); ohne jede Gruppe keine Überschriften */
@@ -6352,7 +6364,7 @@ $('#uw-q').addEventListener('keydown', e => {
 uwdlg.addEventListener('touchmove', e => { const q = $('#uw-q'); if (document.activeElement === q && e.target.closest && e.target.closest('#uw-list')) q.blur(); }, { passive: true });
 
 const kdlg = $('#ksheet'), xdlg = $('#xsheet');
-let kS = null, xId = null, xKat = null, xAll = false, xTab = 'v', xN = 30, xView = false;
+let kS = null, xId = null, xKat = null, xTab = 'v', xN = 30, xView = false;
 const XSVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
 const kSetsIn = sets => sets.map(s => Object.assign({ w: s[0] ? kgn(s[0]) : '', r: String(s[1]) }, s[2] != null ? { x: s[2] } : {}));   // x = Reserve, bleibt beim Ändern am Satz
 /* Neue Übung in der Einheit: vorbelegt mit den Sätzen vom letzten Mal */
@@ -6492,10 +6504,11 @@ $('#k-del').addEventListener('click', () => {
 
 /* x (v202, wahlweise am Punkt): Abstand auf der x-Achse nach diesem Wert (z. B. Tage) statt in gleichen Schritten.
    slots (v202): feste Plätze auf der x-Achse mit ihren Namen (z. B. zwölf Monate); jeder Punkt trägt dann i = seinen Platz. Leere Plätze sind Lücken: Die Linie wird dort nicht verbunden. */
-function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots, um) {   // um −1 (v331): Achse gedreht, bei der Pace ist oben schneller wie auf allen anderen Kurven
+function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots, um, l0 = 16) {   // l0: Abstand der Werte links, 16 = randlos (6A), 0 = in einer Klappzeile
+    // um −1 (v331): Achse gedreht, bei der Pace ist oben schneller wie auf allen anderen Kurven
   if (um === -1) { const f0 = fmtV; pts = pts.map(q => Object.assign({}, q, { v: -q.v })); fmtV = v => f0(-v); }
   const fd = fmtD || dRow;
-  const VW = 360, VH = 160, L = 44, R = G_RAND, T0 = 12, B = 26;
+  const VW = 360, VH = 160, L = 44 + l0, R = G_RAND, T0 = 12, B = 26;
   let lo = Infinity, hi = -Infinity;
   pts.forEach(q => { lo = Math.min(lo, q.v); hi = Math.max(hi, q.v); });
   if (hi - lo < steps[0]) { const mid = (hi + lo) / 2; lo = mid - steps[0] / 2; hi = mid + steps[0] / 2; }
@@ -6504,7 +6517,7 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots, um) {   // um −
   const t0 = pts[0].x, tn = pts[pts.length - 1].x, X = i => L + (slots ? pts[i].i / (slots.length - 1) : t0 != null && tn > t0 ? (pts[i].x - t0) / (tn - t0) : i / (pts.length - 1)) * (VW - L - R), Y = v => T0 + (hi - v) / (hi - lo) * (VH - T0 - B), f = n => n.toFixed(1), base = VH - B;
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + label + '"' + scrubAttr(pts.map((q, i) => [X(i), Y(q.v), fd(q.d) + ' · ' + fmtV(q.v) + ' ' + unit])) + '>';
   const n = Math.round((hi - lo) / step);
-  for (let i = 0; i <= n; i++) { const v = lo + i * step; s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + fmtV(v) + '</text>'; }
+  for (let i = 0; i <= n; i++) { const v = lo + i * step; s += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="' + l0 + '" y="' + f(Y(v) + 4) + '">' + fmtV(v) + '</text>'; }
   if (slots) {   // je zusammenhängender Strecke eine Linie, einzelne Monate als Punkt; keine Fläche, sie würde die Lücken überbrücken
     const st = []; pts.forEach((q, i) => { const l = st[st.length - 1]; if (l && pts[l[l.length - 1]].i === q.i - 1) l.push(i); else st.push([i]); });
     const line = st.filter(l => l.length > 1).map(l => kurve(l.map(i => [X(i), Y(pts[i].v)]))).join(' ');
@@ -6541,14 +6554,15 @@ function exKtHTML(full) {
   if (!k && !t) return '';
   return '<p class="note ex-kt">' + (k ? 'Kraft ' + sp(k) : '') + (k && t ? ' · ' : '') + (t ? 'Tempo ' + sp(t) + ' im Monat' : '') + '</p>';
 }
-function exChartHTML(full, all) {
+function exChartHTML(full) {
   if (!full.length) return '';
-  const i = exInfo(full), nd = i.same.filter(q => !q.dl), pts = (all ? nd : nd.slice(-12)).map(q => ({ d: q.d, x: Math.round(parseKey(q.d) / 864e5), v: i.wt ? rmF(q.s.v) : q.s.v }));   // x: nach Datum (v202), Pausen sieht man
-  if (pts.length < 2) return '';
-  return '<div class="card chart">' +
-    (nd.length > 12 ? '<div class="seg" role="group" aria-label="Zeitraum"><button type="button" class="chip" data-x="last" aria-pressed="' + !all + '">Letzte 12</button><button type="button" class="chip" data-x="all" aria-pressed="' + !!all + '">Alle ' + nd.length + '</button></div>' : '') +
-    '<p class="note">' + (i.wt ? (rmZehn() ? 'Geschätztes Gewicht für 10 Wdh (10RM) in kg' : 'Geschätztes Maximum (1RM) in kg') + '' : 'Meiste Wiederholungen in einem Satz') + '</p>' +
-    seriesSVG(pts, i.wt ? v => kgn(Math.round(v * 10 + 1e-6) / 10) : v => String(Math.round(v)), i.wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Verlauf der Übung', i.wt ? 'kg' : 'Wdh') + '</div>';
+  /* 6A (v332): Zeitraum wie im Fortschritt (fZr) statt „Letzte 12 | Alle“ */
+  const i = exInfo(full), nd = i.same.filter(q => !q.dl), ab = fZrAb(), pts = nd.filter(q => q.d >= ab).map(q => ({ d: q.d, x: Math.round(parseKey(q.d) / 864e5), v: i.wt ? rmF(q.s.v) : q.s.v }));   // x: nach Datum (v202), Pausen sieht man
+  if (nd.length < 2) return '';
+  return '<p class="note">' + (i.wt ? (rmZehn() ? 'Geschätztes Gewicht für 10 Wdh (10RM) in kg' : 'Geschätztes Maximum (1RM) in kg') + '' : 'Meiste Wiederholungen in einem Satz') + '</p>' +
+    fZrZeile(pts.length ? pts[0].d : '', pts.length ? pts[pts.length - 1].d : '', 'data-x="zr"') +
+    (pts.length < 2 ? '<p class="note">In diesem Zeitraum gibt es zu wenige Einheiten.</p>' :
+    gHuelle(seriesSVG(pts, i.wt ? v => kgn(Math.round(v * 10 + 1e-6) / 10) : v => String(Math.round(v)), i.wt ? [1, 2.5, 5, 10, 20, 50, 100] : [1, 2, 5, 10, 20, 50], 'Verlauf der Übung', i.wt ? 'kg' : 'Wdh')));
 }
 /* Tabelle der Sätze einer Einheit, wie in „Letztes Mal“ */
 /* vor (v200): die Einheit davor; das 1RM jedes Satzes ist grün oder rot gegen denselben Satz dort (satzP, seit v202 nur Farbe, keine Prozente); rj = Rekord-Satz golden mit Pokal (v205); di = Dropsatz dieser Einheit */
@@ -6594,7 +6608,7 @@ function paintX() {
   const k = xKat || exKat(xId), full = xKat ? [] : kHist(xId), anl = !!k && (xTab === 'a' || !full.length);
   const seg = k && full.length ? '<div class="seg2 x-tab" role="group" aria-label="Ansicht"><button type="button" data-x="tab" data-v="v" aria-pressed="' + !anl + '">Verlauf</button><button type="button" data-x="tab" data-v="a" aria-pressed="' + anl + '">Anleitung</button></div>' : '';
   if (anl) { $('#x-stats').innerHTML = seg; $('#x-kat').innerHTML = anlHTML(k); $('#x-recap').innerHTML = ''; return; }
-  $('#x-stats').innerHTML = seg + exFigsHTML(full) + exChartHTML(full, xAll) + exKtHTML(full) + (xView ? '' : stillZeile(xId));   // P5: Stillstand nur beim Ansehen aus dem Gym, nicht aus dem laufenden Training
+  $('#x-stats').innerHTML = seg + exFigsHTML(full) + exChartHTML(full) + exKtHTML(full) + (xView ? '' : stillZeile(xId));   // P5: Stillstand nur beim Ansehen aus dem Gym, nicht aus dem laufenden Training
   $('#x-kat').innerHTML = !full.length ? '<p class="note">Noch keine Einheit.</p>' : '';
   $('#x-recap').innerHTML = full.length ? exRecapHTML(full) : '';
 }
@@ -6671,7 +6685,7 @@ function anlHTML(k) {
 /* view = nur ansehen (Tipp auf „Letztes Mal“ im laufenden Training), sonst auch bearbeiten („…“ oben rechts öffnet „Übung bearbeiten“) */
 function openX(id, view) {
   const ex = K.ex[id]; if (!ex) return;
-  xId = id; xKat = null; xAll = false; xView = !!view; xTab = 'v'; xN = X_PORT;
+  xId = id; xKat = null; xView = !!view; xTab = 'v'; xN = X_PORT;
   $('#xs-title').textContent = ex.n;
   $('#xs-mehr').hidden = !!view; $('#x-fuss').hidden = true;
   paintX();
@@ -6690,7 +6704,7 @@ function openXKat(k) {
 }
 $('#x-add').addEventListener('click', () => { const k = xKat; closeDlg(xdlg); if (k) uwKat(k); });
 $('#xs-mehr').addEventListener('click', () => { if (xId && K.ex[xId]) openUB(xId); });
-$('#x-stats').addEventListener('click', e => { const t = e.target.closest('[data-x]'); if (!t) return; if (t.dataset.x === 'still') return openSt(xId); if (t.dataset.x === 'tab') { xTab = t.dataset.v; paintX(); xdlg.scrollTop = 0; return; } xAll = t.dataset.x === 'all'; paintX(); });
+$('#x-stats').addEventListener('click', e => { const t = e.target.closest('[data-x]'); if (!t) return; if (t.dataset.x === 'still') return openSt(xId); if (t.dataset.x === 'tab') { xTab = t.dataset.v; paintX(); xdlg.scrollTop = 0; return; } if (t.dataset.x === 'zr') { fZr = t.dataset.v; haptik('wahl'); paintX(); } });
 const xMehr = () => { xN += X_PORT; $('#x-recap').innerHTML = exRecapHTML(kHist(xId)); };
 $('#x-recap').addEventListener('click', e => { if (e.target.closest('[data-xr="mehr"]')) xMehr(); });
 xdlg.addEventListener('scroll', () => { const b = $('#x-recap [data-xr="mehr"]'); if (b && b.getBoundingClientRect().top < innerHeight + 500) xMehr(); }, { passive: true });
@@ -8684,11 +8698,12 @@ function hSpark(pts, band, farbe) {
   return '<svg class="hk-sp" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" style="--hk:' + farbe + '">' + (band ? '<rect x="0" width="' + W + '" y="' + Y(band[1]).toFixed(1) + '" height="' + Math.max(1, Y(band[0]) - Y(band[1])).toFixed(1) + '" rx="3"/>' : '') +
     '<path d="' + line + '"/>' + gEnd(line, farbe) + '</svg>';   // kleine Kurven ohne Fläche: nur der weiche Schein um die Linie (sein Wort 19.12. abends: „ohne Kanten“)
 }
+const ER_RAT = ['heute locker oder Pause', 'normal trainieren', 'bereit für hartes Training', 'bereit für hartes Training'];   // Rat je Stufe, auch in der Karte auf Heute (hRat)
 /* Satz zur Erholung: welche Teile sie tragen (mehr als zwei Breiten über oder unter dem eigenen Median) und was daraus fürs Training folgt */
 function erWarum(e) {
   const gut = e.teile.filter(t => t.roh * t.q.r > 2).map(t => t.q.n), schlecht = e.teile.filter(t => t.roh * t.q.r < -2).map(t => t.q.n), s = erStufe(e.p);   // Grenze 2 Breiten wie Punkt und Farbe der Zeile (ChatGPT-Prüfung 19.12.; bis v305 schon ab 1)
   const was = (gut.length ? gut.join(' und ') + ' besser als sonst' : '') + (gut.length && schlecht.length ? ', ' : '') + (schlecht.length ? schlecht.join(' und ') + ' schlechter als sonst' : '') || 'Alles wie sonst';
-  return was + ' · ' + (s >= 2 ? 'bereit für hartes Training' : s === 1 ? 'normal trainieren' : 'heute locker oder Pause');
+  return was + ' · ' + ER_RAT[s];
 }
 /* Eigener Normalbereich eines Werts je Tag (Schnitt ± 2 Spannen der letzten 30 Einträge davor, mindestens 7; anders als nBasis ohne Grenze von 60 Tagen: Audit 21.12., T1a-8, offen) */
 function hBand(werte, tag, min) {
@@ -8759,6 +8774,17 @@ function hTrio(tk, e, bq) {
   return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + farbe(q) + ';--t2:' + farbe(q) + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + ' ' + q.p + ' %">' + zeichen(q) +
     '<span class="tr-n">' + q.n.replace(/^Stride(.+)$/, 'Stride<span class="tr-nn">$1</span>') + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
 }
+/* Karte unter den Bögen (v332, seine Wahl 1B vom 22.12.: Heute sagt, was zu tun ist): der Rat aus der Erholung, darunter die offene Einheit der Runde, rechts „Starten“.
+   Offen = in dieser Runde weder trainiert noch übersprungen (planRunde); bei mehreren die, die am längsten her ist (noch nie zuerst), bei Gleichstand seine Reihenfolge.
+   Nicht da: ohne Plan oder bisheriges Training, während eines Trainings, wenn heute schon trainiert ist, wenn die Runde voll ist. Ohne Erholung (keine Uhr, ausgeblendet) steht oben die Einheit */
+function hRat(tk, e) {
+  if (!istAn('kraft') || K.live || kDay(tk).length || !kDates().length) return '';
+  const plans = kPlans().filter(p => p.items.some(i => K.ex[i.id])), runde = planRunde(plans), offen = plans.filter(p => !runde.done[p.id]).map(p => ({ p, d: planLast(p.id) || '' })); if (!offen.length) return '';
+  const o = offen.reduce((a, q) => q.d < a.d ? q : a), n = o.d ? Math.round((parseKey(tk) - parseKey(o.d)) / 864e5) : 0;
+  const rat = e && !E.aus.erholung ? ER_RAT[erStufe(e.p)] : '', wann = !o.d ? 'noch nicht trainiert' : 'zuletzt ' + (n === 1 ? 'gestern' : 'vor ' + n + ' Tagen'), name = esc(o.p.n);
+  return '<div class="rt"><button type="button" class="rt-t" data-h="go" data-v="training" data-ts="kraft"><b>' + (rat ? rat.charAt(0).toUpperCase() + rat.slice(1) : name) + '</b><small>' + (rat ? 'Offen: ' + name + ' · ' : 'Offen · ') + wann + '</small></button>' +
+    '<button type="button" class="rt-go" data-h="rat" data-id="' + esc(o.p.id) + '" aria-label="' + name + ' starten">Starten</button></div>';
+}
 /* v331 (Audit 22.12., A1 und A2): Gewicht und Training liegen seit v329 im Raster der Vitalwerte. Ausblenden schreibt wieder nach E.aus, damit „+“ und der Schalter wirken;
    sind die Vitalwerte ausgeblendet, stehen beide für sich. ovSetze: Reihenfolge der genannten Kacheln in E.ovReihe, die übrigen behalten ihren Platz */
 const ovSetze = l => { const n = l.slice(); setE({ ovReihe: ovFolge().map(q => l.indexOf(q[0]) >= 0 ? n.shift() : q[0]) }); };
@@ -8800,8 +8826,8 @@ function hKacheln() {
   const reihe = ovFolge().map(q => q[0]);
   let z = l.filter(q => !E.aus[q.k]).sort((a, b) => reihe.indexOf(a.k) - reihe.indexOf(b.k));
   /* Kopf von Heute (sein Wort 19.12. zu Bevels drei Ringen: „eigenes Design, neue Idee, selbst und eigen, Wiedererkennungszeichen“): Belastung, Erholung, Schlaf nebeneinander */
-  const tri = hTrio(tk, e, bq);
-  if (tri) z = z.filter(q => ['erholung', 'belastung', 'schlaf'].indexOf(q.k) < 0);
+  const bogen = hTrio(tk, e, bq), tri = bogen + hRat(tk, e);
+  if (bogen) z = z.filter(q => ['erholung', 'belastung', 'schlaf'].indexOf(q.k) < 0);
   /* Bausitzung 2 (seine Wahl 6B): Gewicht und Training stehen als Kacheln im Raster der Vitalwerte, mit demselben Punkt; ohne Vitalwerte wie bisher für sich */
   const vt = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '', vwk = q => '<button type="button" class="gwk vw-hk hk-' + q.k + '" style="--pg:var(--pf-' + (q.k === 'gewicht' ? 'koerper' : 'training') + ')" ' + q.go + ' aria-label="' + esc(q.n + ' ' + String(q.v).replace(/<[^>]+>/g, '') + ' ' + String(q.u).replace(/<[^>]+>/g, '') + (q.s ? ', ' + q.s : '')) + ', öffnen"><span class="nw-n">' + q.n + '</span><b>' + q.v + '<small>' + q.u + '</small></b><span class="gw-s">' + esc(q.s) + '</span>' + q.g + '</button>';
   const vwDazu = z.filter(q => q.k === 'gewicht' || q.k === 'training'), vwWeg = vwAus(), vwH = vwHTML(vt, vwWeg ? '' : vwDazu.map(vwk).join(''));
@@ -9157,6 +9183,7 @@ $('#v-heute').addEventListener('click', e => {
   if (a === 'stress') { haptik('wahl'); sEb = '1'; anMalen(); stHolen(true); }   // Blatt Stress (19.12.)
   else if (a === 'vwk') { haptik('wahl'); nTag = t.dataset.d || nTag; if (v === 'sl') { openSchlaf('m:dauer'); } else openNacht(v); }   // Bausitzung 2: Kachel der Vitalwerte öffnet sofort ihr Blatt
   else if (a === 'erh') { gSub = t.dataset.v === 'schlaf' ? 'nacht' : t.dataset.v === 'belastung' ? 'belastung' : 'erholung'; nTag = todayKey(); show('gewicht', true); }   // Kacheln Erholung und Schlaf auf Heute (18.12.)
+  else if (a === 'rat') { haptik('mittel'); startPlan(t.dataset.id); }   // Karte unter den Bögen (1B)
   else if (a === 'ein') openEin();   // P9: Willkommensgruß
   else if (a === 'go') { if (v === 'training') tSub = t.dataset.ts || 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
   else if (a === 'altstand') { openE(); eGeh('kaputt'); }   // Dein Stand ließ sich nicht lesen (sFehltHTML)
@@ -9866,7 +9893,7 @@ function laySeite(v) {
 }
 const layBox = v => $('#v-' + v);
 const LAY_FEST = '.card-head, .mnav, .subtabs, .seg2, .bb-weg, .empty, .n-q, .reminds, ul.rows:has(> .is-run), script';   // Hinweise (Sicherung) und das laufende Training bleiben immer sichtbar
-const LAY_NAME = { tr: 'Bögen', 'bl-hero': 'Belastung', 'er-kopf': 'Erholung', 'a-graph': 'Verlauf', 'a-liste': 'Werte', 'c-art-z': 'Art des Laufs', woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Zuletzt', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
+const LAY_NAME = { tr: 'Bögen', rt: 'Training heute', 'bl-hero': 'Belastung', 'er-kopf': 'Erholung', 'a-graph': 'Verlauf', 'a-liste': 'Werte', 'c-art-z': 'Art des Laufs', woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Zuletzt', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
 function blkKey(el) {
   if (el.dataset.blk) return el.dataset.blk;
   /* Bausitzung 2 (Prüfer): Diese Teile haben ihre Form geändert, behalten aber ihren Schlüssel, damit seine gespeicherte Anordnung (E.lay) weiter gilt:
@@ -10406,7 +10433,8 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen, linien) {   // linien (v
   g += aus.map(i => marke(i, 'nk-a', 'fill:' + farbeBei(xy[i][1]), 3.4)).join('');
   const nah = aus.concat(Array.isArray(hl) ? hls : []), snap = nah.length ? ' data-snap="' + nah.map(i => f(xy[i][0])).join(',') + '"' : '';   // Tipp in der Nähe eines Ausreißers zeigt ihn (scrubShow)
   let frei = -1e9;   // Beschriftung unten ohne Überlappung (rund 34 Einheiten je Text)
-  achse.forEach((q, i) => { const x = X(q[0]), an = i === 0 ? 'start' : i === achse.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x : an === 'end' ? VW - 46 : x - 17;
+  if (offen) g += gAchseX(achse.map(q => [clamp(X(q[0]), L, RE), q[1]]), base, VW, L);   // Verlauf (6A): Daten mit Strichen wie jeder andere Graph
+  else achse.forEach((q, i) => { const x = X(q[0]), an = i === 0 ? 'start' : i === achse.length - 1 ? 'end' : 'middle', l0 = an === 'start' ? x : an === 'end' ? VW - 46 : x - 17;
     if (l0 < frei || (an === 'middle' && x > VW - 62)) return; frei = l0 + 40; g += '<text x="' + f(an === 'start' ? L : an === 'end' ? VW - 12 : x) + '" y="' + (VH - 6) + '" text-anchor="' + an + '">' + q[1] + '</text>'; });
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + w.n + '"' + scrubAttr((l => hls.length ? hls.map(i => l[i]).concat(l.filter((q, i) => hls.indexOf(i) < 0)) : l)(xy.map((q, i) => [q[0], q[1], pts[i][2]])), 'nk') + snap + ' data-st="' + esc(JSON.stringify({ t: T, b: base, s: stops.map(q => [+q[0].toFixed(3), q[1]]) })) + '">' + g + '</svg>';
 }
@@ -10465,19 +10493,19 @@ function paintNacht() {
       const bk = puls ? nBasis('nh', tag) : b;
       const mn = tf ? fig(nZahl(w, tf.v), w.u, 'Tiefster · ' + nUhr(tf.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Min');
       const mx = th ? fig(nZahl(w, th.v), w.u, 'Höchster · ' + nUhr(th.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.max(a, y), -Infinity)), w.u, 'Max');
-      h += '<div class="card chart nk-card">' + nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), bk.m != null ? [bk.lo, bk.hi] : null, aus, w, nAchse(x.na, x.nb), puls ? [hl, hh] : -1, [x.na, x.nb], false, puls ? (b.m != null ? [b.lo, b.hi] : null) : undefined) + '</div>' +
+      h += gHuelle(nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), bk.m != null ? [bk.lo, bk.hi] : null, aus, w, nAchse(x.na, x.nb), puls ? [hl, hh] : -1, [x.na, x.nb], false, puls ? (b.m != null ? [b.lo, b.hi] : null) : undefined), 'nk-card') +
         /* v298 (seine Wahl B 15.12.): beim Puls vier Kacheln in zwei Reihen: Ruhe (nq) und der Schnitt der ganzen Nacht (nh), darunter Tiefster und Höchster */
         (puls && typeof x.nh === 'number' ? '<div class="figs vier">' + fig(z[0], z[1], 'Ruhe') + fig(nZahl(w, x.nh), w.u, 'Ø Nacht') : '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : puls ? 'Ruhe' : 'Ø Nacht')) + mn + mx + '</div>' +
         '';   // v245: ohne Erklärtext; ein Tipp auf einen roten Punkt zeigt Uhrzeit und Wert
     } else h += '<p class="note">' + (!HUELLE ? 'Die Kurve der Nacht kommt aus Health, in der iPhone-App.' : k === 'lädt' ? 'Kurve wird geladen …' : 'Für diese Nacht hat Health keine einzelnen Messungen.') + '</p>' +
       '<div class="figs">' + fig(z[0], z[1], w.k === 'nq' ? 'Ruhe' : 'Ø Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø ' + b.n + ' Nächte') : '') + '</div>';
   } else h += '<div class="figs">' + fig(z[0], z[1], b.m != null ? 'zum Schnitt' : 'diese Nacht') + (b.m != null ? fig(nZahl(w, b.m), w.u, 'Ø ' + b.n + ' Nächte') : '') + '</div>';
-  /* Verlauf der letzten 30 Tage bis zu dieser Nacht (v256, sein Wort 10.12.: „in der Statistik wenn möglich immer letzte 30 Tage“): feste Achse über 30 Tage, auch wenn erst wenige Nächte da sind; mit dem Bereich dieser Nacht */
-  const dn = d => Math.round(parseKey(d) / 864e5), ab = keyOf(addDays(parseKey(tag), -29)), l = nNaechte().filter(d => d <= tag && d >= ab && nV(d, w.k) != null);
-  if (l.length >= 2) h += secHTML('Letzte 30 Tage') + '<div class="card chart nk-card">' +
-    nSVG(l.map(d => [dn(d), nV(d, w.k), DF_SHORT.format(parseKey(d)) + ' · ' + nWert(w, nV(d, w.k), b).join(' ')]), b.m != null ? [b.lo, b.hi] : null,
-      l.map((d, i) => { const bb = nBasis(w.k, d), st = bb.m != null && nStatus(w, nV(d, w.k), bb); return st && st.c === 'aus' ? i : -1; }).filter(i => i >= 0),
-      w, [[dn(ab), DF_SHORT.format(parseKey(ab))], [dn(tag), DF_SHORT.format(parseKey(tag))]], l[l.length - 1] === tag ? l.length - 1 : -1, [dn(ab), dn(tag)], true) + '</div>';
+  /* Verlauf bis zu dieser Nacht (v256: feste 30 Tage; seit 6A, v332, mit dem Schalter): 4 Wochen je Nacht mit den Ausreißern, längere Zeiträume je Woche im Schnitt; mit dem Bereich dieser Nacht */
+  const alle = nNaechte().filter(d => d <= tag && nV(d, w.k) != null), z4 = alle.length ? slTeile(tag, slTage(slR(), tag, alle[0]), alle) : null, l = z4 ? z4.o : [], tage = z4 && z4.w === 1;
+  if (alle.length >= 2) h += secHTML('Verlauf') + slZeile(z4, tag) + (l.length < 2 ? ZR_LEER :
+    gHuelle(nSVG(l.map(q => { const y = slMw(q.l, d => nV(d, w.k)); return [q.i, y, q.t + ' · ' + (tage ? '' : 'Ø ') + nWert(w, y, b).join(' ')]; }), b.m != null ? [b.lo, b.hi] : null,
+      tage ? l.map((q, i) => { const d = q.l[0], bb = nBasis(w.k, d), st = bb.m != null && nStatus(w, nV(d, w.k), bb); return st && st.c === 'aus' ? i : -1; }).filter(i => i >= 0) : [],
+      w, slDaten(z4, tag), tage && l[l.length - 1].l[0] === tag ? l.length - 1 : -1, [0, z4.k - 1], true), 'nk-card'));
   h += '<p class="note">' + (b.m != null ? 'Dein Bereich (gestrichelt): ' + nZahl(w, b.lo) + '–' + nZahl(w, b.hi) + ' ' + w.u + ', aus ' + b.n + ' Nächten.' : 'Den Bereich gibt es ab 7 Nächten.') + '</p>';
   $('#ng-body').innerHTML = h;
 }
@@ -10542,9 +10570,18 @@ const sldlg = $('#slsheet');
 const slFenster = (tag, n) => { const ab = keyOf(addDays(parseKey(tag), 1 - n)); return nNaechte().filter(d => d >= ab && d <= tag); };
 const slNaechte = tag => slFenster(tag, 30);
 const slT = () => E.slt === 14 || E.slt === 30 ? E.slt : 7;   // Fenster des Ø auf der Seite der Nacht (v258, sein Wort 10.12.: „Schalter für Schnitt 7 Tage und 14 Tage“; v272 dazu 30: „Möglichkeit oben auf 30 T Schnitt“)
-const SLR = [30, 180], slR = () => E.slr === 180 ? 180 : 30;   // Zeitraum auf „Letzte …“ und in den Ebenen (v272, sein Wort 12.12.: „nur 30 Tage und 6 Monate wie bei Apple“); fehlt = 30
-const slRN = n => n === 30 ? '30 Tage' : '6 Monate', slRK = n => n === 30 ? '30 T' : '6 M';
-const slTage = n => n > 30 ? Math.ceil(n / 7) * 7 : n;   // Tage des Zeitraums wie die Achse: 6 Monate = 26 volle Wochen (182 Tage), damit Zahl, Linie und Spanne dasselbe meinen (Prüf-Agent v272)
+/* Zeitraum aller Blätter der Gesundheit (6A, seine Wahl 22.12.; v272 bis v331 nur im Schlaf und nur 30 Tage oder 6 Monate): ein Wert für alle (E.slr), damit jedes Blatt denselben zeigt.
+   [Wert, Knopf, Name, „zu … davor“]; 180 = 6 Monate wie seit v272 gespeichert */
+const ZR = [[28, '4 W', '4 Wochen', 'zu den 4 Wochen'], [91, '3 M', '3 Monate', 'zu den 3 Monaten'], [180, '6 M', '6 Monate', 'zu den 6 Monaten'], [365, '1 J', '1 Jahr', 'zum Jahr'], [9999, 'Alles', 'gesamt', '']];
+const ZR_LEER = '<p class="note">In diesem Zeitraum gibt es zu wenige Werte.</p>';
+const slR = () => ZR.some(q => q[0] === E.slr) ? E.slr : 28, slRN = n => ZR.find(q => q[0] === n)[2];
+/* Tage des Zeitraums bis tag, höchstens ab dem ersten Wert (erst), mindestens 4 Wochen. Über 4 Wochen je Woche ein Punkt, nach gut einem Jahr je zwei Wochen und so weiter (höchstens 60 Punkte);
+   immer volle Stücke, damit Zahl, Linie und Spanne dasselbe meinen (Prüf-Agent v272) */
+const slStueck = N => N > 28 ? 7 * Math.ceil(Math.ceil(N / 7) / 60) : 1;
+function slTage(n, tag, erst = nNaechte()[0] || tag) {
+  const N = Math.min({ 180: 182, 365: 364, 9999: Infinity }[n] || n, Math.max(28, slDn(tag) - slDn(erst) + 1)), w = slStueck(N);
+  return Math.ceil(N / w) * w;
+}
 const slMin = x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); };
 const slAb18 = ms => { const d = new Date(ms); return (d.getHours() * 60 + d.getMinutes() - 900 + 1440) % 1440; };   // Minuten seit 15 Uhr: Mitternacht ist kein Sprung (Name von 18 Uhr geblieben)
 /* Aufwachen: Uhrzeit des Aufwachens, um ganze Tage verschoben auf die Seite des Einschlafens (kein Sprung, wenn die Nacht über 15 Uhr reicht, Prüfung v257).
@@ -10564,51 +10601,53 @@ function slSchnitt(tag, n) {
   const m = f => { const v = l.map(d => f(T.kp[d])).filter(v => typeof v === 'number' && isFinite(v)); return v.length ? schnitt(v) : null; };
   return Object.assign(o, { bett: m(x => slBett(x)), auf: m(x => slAuf(x)), dauer: m(slMin), p: ['pw', 'pr', 'pk', 'pt'].map(k => m(x => x[k])) });
 }
-/* Stücke eines Zeitraums (v272): 30 Tage je Nacht, 6 Monate je Woche (wie Apple Health beim halben Jahr).
-   k Plätze zu w Tagen, der letzte endet mit der gezeigten Nacht; je Stück i (Platz von links), l (Nächte darin), t (Beschriftung beim Ablesen). */
-function slTeile(tag, n) {
-  const e = slDn(tag), w = n > 30 ? 7 : 1, k = Math.ceil(n / w), a0 = e - k * w + 1, o = [], tg = dn => addDays(parseKey(tag), dn - e), kz = t => t.getDate() + '.' + (t.getMonth() + 1) + '.';
-  slFenster(tag, k * w).forEach(d => { const i = Math.floor((slDn(d) - a0) / w), l = o[o.length - 1]; if (l && l.i === i) l.l.push(d); else o.push({ i, l: [d] }); });
+/* Stücke eines Zeitraums (v272) aus N Tagen (slTage): 4 Wochen je Tag, länger je Woche (wie Apple Health beim halben Jahr).
+   k Plätze zu w Tagen, der letzte endet mit der gezeigten Nacht; je Stück i (Platz von links), l (Tage darin), t (Beschriftung beim Ablesen). tage: Tage mit Wert, sonst die Nächte */
+function slTeile(tag, N, tage) {
+  const e = slDn(tag), w = slStueck(N), k = Math.ceil(N / w), a0 = e - k * w + 1, o = [], tg = dn => addDays(parseKey(tag), dn - e), kz = t => t.getDate() + '.' + (t.getMonth() + 1) + '.', ab = keyOf(tg(a0));
+  (tage ? tage.filter(d => d >= ab && d <= tag) : slFenster(tag, k * w)).forEach(d => { const i = Math.floor((slDn(d) - a0) / w), l = o[o.length - 1]; if (l && l.i === i) l.l.push(d); else o.push({ i, l: [d] }); });
   o.forEach(q => { const a = a0 + q.i * w; q.t = w === 1 ? DF_SHORT.format(parseKey(q.l[0])) : kz(tg(a)) + '–' + kz(tg(a + w - 1)); });
   return { k, w, a0, e, o, ab: tg(a0) };
 }
+/* Daten unter der Achse als [Platz, Text] und die Zeile mit Zeitraum und Schalter */
+const slDaten = (z, tag, f = i => i) => gDaten(keyOf(z.ab), tag, d => f(Math.min(z.k - 1, Math.floor((slDn(d) - z.a0) / z.w))));
+const slZeile = (z, tag) => zrZeile(zrText(keyOf(z.ab), tag), ZR.map(q => ['data-slr="' + q[0] + '"', q[1], slR() === q[0]]));
 const slMw = (l, f) => { const v = l.map(f).filter(v => typeof v === 'number' && isFinite(v)); return v.length ? schnitt(v) : null; };
-const slAchseX = (z, tag, VW, R, L, VH) => '<text x="' + L + '" y="' + (VH - 6) + '">' + DF_SHORT.format(z.ab) + '</text><text x="' + (VW - Math.max(R, 12)) + '" y="' + (VH - 6) + '" text-anchor="end">' + DF_SHORT.format(parseKey(tag)) + '</text>';
-/* Säulen des Zeitraums: je Nacht (6 Monate je Woche im Schnitt) die Phasen übereinander (unten Tief, oben Wach), die gezeigte Nacht voll */
+/* Säulen des Zeitraums: je Nacht (über 4 Wochen je Woche im Schnitt) die Phasen übereinander (unten Tief, oben Wach), die gezeigte Nacht voll */
 function slStapel(tag, n) {
-  const VW = 360, VH = 150, L = 30, R = 4, OB = 10, B = 22, f = v => v.toFixed(1), z = slTeile(tag, n || 30), slot = (VW - L - R) / z.k, PK = ['pw', 'pr', 'pk', 'pt'];
+  const VW = 360, VH = 154, L = 44, R = 4, OB = 10, B = 26, f = v => v.toFixed(1), z = slTeile(tag, n), slot = (VW - L - R) / z.k, PK = ['pw', 'pr', 'pk', 'pt'];
   const st = z.o.map(q => { const l = q.l.filter(d => PK.every(k => typeof T.kp[d][k] === 'number')); return l.length ? { q, m: PK.map(k => slMw(l, d => T.kp[d][k])) } : null; }).filter(Boolean);
   if (st.length < 2) return '';
   const hi = Math.max(8, Math.ceil(Math.max.apply(null, st.map(s => (s.m[0] + s.m[1] + s.m[2] + s.m[3]) / 60)) / 2) * 2), Y = h => OB + (1 - h / hi) * (VH - OB - B);
-  let g = ''; for (let h = 0; h <= hi; h += 2) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(h)) + '" y2="' + f(Y(h)) + '"/><text x="0" y="' + f(Y(h) + 4) + '">' + h + '</text>';
+  let g = ''; for (let h = 0; h <= hi; h += 2) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(h)) + '" y2="' + f(Y(h)) + '"/><text x="16" y="' + f(Y(h) + 4) + '">' + h + '</text>';
   const pts = [];
   st.forEach(s => { const cx = L + (s.q.i + 0.5) * slot, w = slot * 0.62; let u = 0, b = '';
     [3, 2, 1, 0].forEach(p => { const m = s.m[p] / 60; if (m <= 0) return; b += '<rect class="ph-g' + p + '" x="' + f(cx - w / 2) + '" y="' + f(Y(u + m)) + '" width="' + f(w) + '" height="' + f(Y(u) - Y(u + m)) + '"/>'; u += m; });
     g += '<g class="sl-b' + (s.q.l.indexOf(tag) >= 0 ? ' hier' : '') + '" data-bx="' + (Math.round(cx * 10) / 10) + '">' + b + '</g>'; pts.push([cx, Y(u), s.q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + slHM(s.m[1] + s.m[2] + s.m[3]) + ' Std']); });   // geschlafen ohne Wach wie überall
-  return '<div class="card chart"><svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Schlafphasen der letzten ' + (n || 30) + ' Tage"' + scrubAttr(pts, 'balken sl-svg') + '>' + g + slAchseX(z, tag, VW, R, L, VH) + '</svg></div>';
+  return gHuelle('<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Schlafphasen der letzten ' + n + ' Tage"' + scrubAttr(pts, 'balken sl-svg') + '>' + g + gAchseX(slDaten(z, tag, i => L + (i + 0.5) * slot), VH - B, VW, L) + '</svg>');
 }
 /* Rhythmus: je Nacht (6 Monate je Woche im Schnitt) ein Balken vom Einschlafen bis zum Aufwachen, gestrichelt der eigene Schnitt */
 function slRhythmus(tag, n) {
-  n = n || 30; const VW = 360, VH = 170, L = 40, R = 4, OB = 8, B = 22, f = v => v.toFixed(1), z = slTeile(tag, n), slot = (VW - L - R) / z.k;
-  if (slFenster(tag, slTage(n)).length < 2) return '';
+  const VW = 360, VH = 174, L = 58, R = 4, OB = 8, B = 26, f = v => v.toFixed(1), z = slTeile(tag, n), slot = (VW - L - R) / z.k;
+  if (slFenster(tag, n).length < 2) return '';
   const st = z.o.map(q => ({ q, b: slMw(q.l, d => slBett(T.kp[d])), a: slMw(q.l, d => slAuf(T.kp[d])) }));
   const lo = Math.floor((Math.min.apply(null, st.map(s => s.b)) - 20) / 120) * 120, hi = Math.ceil((Math.max.apply(null, st.map(s => s.a)) + 20) / 120) * 120, Y = m => OB + (m - lo) / (hi - lo) * (VH - OB - B);
-  let g = ''; for (let m = lo; m <= hi; m += 120) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(m)) + '" y2="' + f(Y(m)) + '"/><text x="0" y="' + f(Y(m) + 4) + '">' + slUhr(m) + '</text>';
-  const sn = slSchnitt(tag, slTage(n));
+  let g = ''; for (let m = lo; m <= hi; m += 120) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(m)) + '" y2="' + f(Y(m)) + '"/><text x="16" y="' + f(Y(m) + 4) + '">' + slUhr(m) + '</text>';
+  const sn = slSchnitt(tag, n);
   [sn.bett, sn.auf].forEach(m => { if (m != null) g += '<line class="sl-avg" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(m)) + '" y2="' + f(Y(m)) + '"/>'; });
   const pts = [];
   st.forEach(s => { const cx = L + (s.q.i + 0.5) * slot, w = slot * 0.5, y1 = Y(s.b), y2 = Y(s.a), x = T.kp[s.q.l[0]];
     g += '<rect class="sl-b sl-r' + (s.q.l.indexOf(tag) >= 0 ? ' hier' : '') + '" data-bx="' + (Math.round(cx * 10) / 10) + '" x="' + f(cx - w / 2) + '" y="' + f(y1) + '" width="' + f(w) + '" height="' + f(Math.max(2, y2 - y1)) + '" rx="' + f(w / 2) + '"/>';
     pts.push([cx, y1, s.q.t + ' · ' + (z.w > 1 ? 'Ø ' + slUhr(s.b) + '–' + slUhr(s.a) : nUhr(x.na) + '–' + nUhr(x.nb))]); });
-  return '<div class="card chart"><svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Schlafenszeiten der letzten ' + n + ' Tage"' + scrubAttr(pts, 'balken sl-svg') + '>' + g + slAchseX(z, tag, VW, R, L, VH) + '</svg></div>';
+  return gHuelle('<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Schlafenszeiten der letzten ' + n + ' Tage"' + scrubAttr(pts, 'balken sl-svg') + '>' + g + gAchseX(slDaten(z, tag, i => L + (i + 0.5) * slot), VH - B, VW, L) + '</svg>');
 }
-/* Dauer des Zeitraums als Kurve wie die Werte der Nacht (6 Monate je Woche im Schnitt), bei 30 Tagen mit dem eigenen Bereich */
+/* Dauer des Zeitraums als Kurve wie die Werte der Nacht (über 4 Wochen je Woche im Schnitt), bei 4 Wochen mit dem eigenen Bereich */
 function slDauer(tag, n) {
-  n = n || 30; const l = slFenster(tag, slTage(n)); if (l.length < 2) return '';
-  const z = slTeile(tag, n), v = l.filter(d => d < tag).map(d => slMin(T.kp[d]) / 60), m = n === 30 && v.length >= 7 ? schnitt(v) : null, sd = m != null ? Math.max(0.5, Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1))) : 0;
+  const l = slFenster(tag, n); if (l.length < 2) return '';
+  const z = slTeile(tag, n), v = l.filter(d => d < tag).map(d => slMin(T.kp[d]) / 60), m = z.w === 1 && v.length >= 7 ? schnitt(v) : null, sd = m != null ? Math.max(0.5, Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1))) : 0;
   const w = { k: 'sl', n: 'Schlaf', u: 'Std', d: 1, f: 'schlaf' }, pts = z.o.map(q => { const h = slMw(q.l, d => slMin(T.kp[d])); return [q.i, h / 60, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + slHM(h) + ' Std']; });
-  return '<div class="card chart nk-card">' + nSVG(pts, m != null ? [m - sd, m + sd] : null, [], w, [[0, DF_SHORT.format(z.ab)], [z.k - 1, DF_SHORT.format(parseKey(tag))]],
-    z.w === 1 && l[l.length - 1] === tag ? pts.length - 1 : -1, [0, z.k - 1], true) + '</div>';
+  return pts.length < 2 ? '' : gHuelle(nSVG(pts, m != null ? [m - sd, m + sd] : null, [], w, slDaten(z, tag),
+    z.w === 1 && l[l.length - 1] === tag ? pts.length - 1 : -1, [0, z.k - 1], true), 'nk-card');
 }
 /* Werte je Nacht für die Ebenen (v272, sein Wort 12.12.: „Trends, wenn ich auf die Phasen klicke … bei Zeiten das gleiche, Qualität auch“). g: welche Richtung gut ist (1 mehr, −1 weniger, 0 keine),
    ph: Farbe der Phase, uhr: Uhrzeit (Minuten seit 15 Uhr), f: Farbe sonst. Wach gewesen und längstes Tief aus den Stücken der Nacht, sonst aus T.kp (iPhone-App ab 4.1: wz, lt). */
@@ -10650,10 +10689,10 @@ function slStep(m, sp) {
 }
 const slAx = (m, v) => m.uhr ? slUhr(v) : m.k === 'eff' || m.k === 'hfa' ? v + '%' : m.k === 'wz' || m.k === 'rhy' || m.k === 'score' ? String(v) : m.k === 'bil' ? (v < 0 ? '−' : '') + slHM(Math.abs(v)) : slHM(v);
 const slFarbe = m => m.ph != null ? 'var(--ph' + m.ph + ')' : 'var(--pf-' + (m.f || 'schlaf') + ')';
-/* Kurve der Ebene (v272, seine Wahl 12.12.: „A oder C, aber nur 30 Tage und 6 Monate wie bei Apple“): 30 Tage als Punkte je Nacht mit gleitendem Schnitt über 7 Nächte (A),
-   6 Monate als Fläche unter dem Schnitt je Woche (C, wie Apple Health beim halben Jahr; bei Uhrzeiten nur die Linie, die Fläche hinge sonst von oben); gestrichelt der Schnitt des Zeitraums. */
+/* Kurve der Ebene (v272, seine Wahl 12.12.: „A oder C“; Zeiträume seit 6A wie überall): 4 Wochen als Punkte je Nacht mit gleitendem Schnitt über 7 Nächte (A),
+   länger als Fläche unter dem Schnitt je Woche (C, wie Apple Health beim halben Jahr; bei Uhrzeiten nur die Linie, die Fläche hinge sonst von oben); gestrichelt der Schnitt des Zeitraums. */
 function slTrendSVG(m, tag, n) {
-  const VW = 360, VH = 168, L = 36, R = G_RAND, OB = 18, B = 22, f = v => v.toFixed(1), z = slTeile(tag, n), c = slFarbe(m), woche = z.w > 1;
+  const VW = 360, VH = 172, R = G_RAND, OB = 18, B = 26, f = v => v.toFixed(1), z = slTeile(tag, n), c = slFarbe(m), woche = z.w > 1;
   const pv = slFenster(tag, z.k * z.w).map(d => [d, slW(m.k, d)]).filter(q => q[1] != null);
   if (pv.length < 2) return '';
   const av = schnitt(pv.map(q => q[1])), lab = (t, v, s) => t + ' · ' + (s ? 'Ø ' : '') + slFmtT(m, v, s);
@@ -10667,9 +10706,9 @@ function slTrendSVG(m, tag, n) {
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys); if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
   if (!m.uhr && !m.neg && lo < 0) { hi -= lo; lo = 0; } if ((m.k === 'eff' || m.k === 'score') && hi > 100) { lo -= hi - 100; hi = 100; }   // keine „−1“ oder „101 %“ an der Achse, wenn alle Werte gleich sind (Prüf-Agent v272)
   const step = slStep(m, hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
-  const X = i => L + i / (z.k - 1) * (VW - L - R), Y = v => m.uhr ? OB + (v - lo) / (hi - lo) * (VH - OB - B) : OB + (hi - v) / (hi - lo) * (VH - OB - B);
+  const L = gSpalte({ lo, hi, step }, v => slAx(m, v)), X = i => L + i / (z.k - 1) * (VW - L - R), Y = v => m.uhr ? OB + (v - lo) / (hi - lo) * (VH - OB - B) : OB + (hi - v) / (hi - lo) * (VH - OB - B);
   let g = '<line class="sl-avg" style="stroke:' + c + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(av)) + '" y2="' + f(Y(av)) + '"/>';
-  for (let v = lo; v <= hi + 1e-9; v += step) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="0" y="' + f(Y(v) + 4) + '">' + slAx(m, v) + '</text>';
+  for (let v = lo; v <= hi + 1e-9; v += step) g += '<line class="g-grid" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text class="g-ax" x="16" y="' + f(Y(v) + 3.6) + '">' + slAx(m, v) + '</text>';
   const xy = gl.map(q => [X(q.x), Y(q.v)]), line = kurve(xy), base = m.uhr ? OB : VH - B, pts = [];
   /* Fläche seit dem Auftrag 19.12. auch bei 30 Tagen (bis dahin nur 6 Monate) */
   if (!m.uhr) g += '<defs><linearGradient id="sl-fade" x2="0" y2="1"><stop offset="0" style="stop-color:' + c + ';stop-opacity:var(--fl)"/><stop offset="1" style="stop-color:' + c + ';stop-opacity:0"/></linearGradient></defs>' +
@@ -10679,7 +10718,7 @@ function slTrendSVG(m, tag, n) {
   }
   else pv.forEach(q => { const x = X(slDn(q[0]) - z.a0), y = Y(q[1]); g += '<circle class="sl-pt" style="fill:' + c + '" cx="' + f(x) + '" cy="' + f(y) + '" r="2.6"/>'; pts.push([x, y, lab(DF_SHORT.format(parseKey(q[0])), q[1])]); });
   g += '<path class="sl-gl" style="stroke:' + c + '" d="' + line + '"/>' + gEnd(line, c);
-  return '<div class="card chart sl-tr"><svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(m.n) + ', letzte ' + slRN(n) + '"' + scrubAttr(pts, 'sl-svg') + '>' + g + slAchseX(z, tag, VW, R, L, VH) + '</svg></div>';
+  return gHuelle('<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(m.n) + ' im Verlauf"' + scrubAttr(pts, 'sl-svg') + '>' + g + gAchseX(slDaten(z, tag, X), VH - B, VW, L) + '</svg>', 'sl-tr');
 }
 /* Längste Serie aufeinanderfolgender Nächte, die p erfüllen: { n, bis } */
 function slSerie(al, p) {
@@ -10690,7 +10729,7 @@ function slSerie(al, p) {
 /* Bestwerte und Fakten (v272, sein Wort 12.12.: „interessante Fakten … wie längstes Tief am Stück und pro Nacht jemals“): Rekorde über alle Nächte, Anteile und Serien im Zeitraum.
    Gold mit Pokal nur, wenn der Rekord aus der gezeigten Nacht stammt (sein Wort 12.12.: „nicht goldene Zahl bei tiefster Nacht etc., sonst immer da Gold; Gold ist was Besonderes“) */
 function slFakten(m, tag, n) {
-  const al = nNaechte().filter(d => d <= tag).map(d => [d, slW(m.k, d)]).filter(q => q[1] != null), ab = keyOf(addDays(parseKey(tag), 1 - slTage(n))), im = al.filter(q => q[0] >= ab), o = [];
+  const al = nNaechte().filter(d => d <= tag).map(d => [d, slW(m.k, d)]).filter(q => q[1] != null), ab = keyOf(addDays(parseKey(tag), 1 - n)), im = al.filter(q => q[0] >= ab), o = [];
   if (al.length < 2) return o;
   const mx = l => l.reduce((a, q) => q[1] > a[1] ? q : a), mn = l => l.reduce((a, q) => q[1] < a[1] ? q : a);
   const rek = (l, q, gold, mm) => o.push({ l, v: slFmtT(mm || m, q[1]), d: q[0], gold: gold && q[0] === tag && slRekord((mm || m).k, tag) });   // Gold nach derselben Regel wie auf der Nacht-Seite
@@ -10735,19 +10774,17 @@ function slRekord(k, tag) {
   const l = nNaechte().filter(d => d < tag).map(d => slW(k, d)).filter(x => x != null);
   return l.length >= 14 && v > Math.max.apply(null, l);
 }
-const slKopf = (txt, wahl, l, attr, schn) => '<div class="sl-kopf' + (schn ? '' : ' zr') + '"><p class="note ng-sub">' + txt + '</p><div class="seg2 mini" role="group" aria-label="' + (schn ? 'Schnitt über' : 'Zeitraum') + '">' +
-  l.map(n => '<button type="button" data-' + attr + '="' + n + '" aria-pressed="' + (wahl === n) + '">' + (schn ? n + ' T' : slRK(n)) + '</button>').join('') + '</div></div>';
-const slSpanne = (tag, n) => DF_SHORT.format(slTeile(tag, n).ab) + ' – ' + DF_SHORT.format(parseKey(tag));   // derselbe Anfang wie die Achse (6 Monate: volle Wochen)
-/* Die Ebene eines Werts: Zeitraum, Schnitt mit Vergleich zum Zeitraum davor, Kurve, Bestwerte */
+const slKopf = txt => '<div class="sl-kopf"><p class="note ng-sub">' + txt + '</p><div class="seg2 mini" role="group" aria-label="Schnitt über">' +
+  [7, 14, 30].map(n => '<button type="button" data-slt="' + n + '" aria-pressed="' + (slT() === n) + '">' + n + ' T</button>').join('') + '</div></div>';
+/* Die Ebene eines Werts: Schnitt mit Vergleich zum Zeitraum davor, Zeitraum, Kurve, Bestwerte */
 function slEbeneHTML(k, tag) {
   const m = slmVon(k), n = slR(); if (!m) return '';
-  const N = slTage(n), w = l => l.map(d => slW(k, d)).filter(v => v != null), jetzt = w(slFenster(tag, N)), vor = w(slFenster(keyOf(addDays(parseKey(tag), -N)), N));
+  const N = slTage(n, tag), w = l => l.map(d => slW(k, d)).filter(v => v != null), jetzt = w(slFenster(tag, N)), vor = n === 9999 ? [] : w(slFenster(keyOf(addDays(parseKey(tag), -N)), N));
   const av = jetzt.length ? schnitt(jetzt) : null, dl = av != null && jetzt.length >= 3 && vor.length >= 3 ? slDelta(m, av - schnitt(vor)) : null, fm = slFmt(m, av, true);
-  let h = slKopf(slSpanne(tag, n), n, SLR, 'slr');
-  h += '<section class="hero w-hero sl-hero"><p class="date">Ø ' + slRN(n) + '</p><h1><span class="num">' + fm[0] + '</span>' + (fm[1] ? '<span class="unit">' + fm[1] + '</span>' : '') + '</h1>' +
-    (dl ? '<p class="sub"><span class="' + dl.c + '">' + dl.t + '</span> zu den ' + (n === 30 ? '30 Tagen' : '6 Monaten') + ' davor</p>' : '') + '</section>';
-  h += slTrendSVG(m, tag, n);
-  const fk = slFakten(m, tag, n);
+  let h = '<section class="hero w-hero sl-hero"><p class="date">Ø ' + slRN(n) + '</p><h1><span class="num">' + fm[0] + '</span>' + (fm[1] ? '<span class="unit">' + fm[1] + '</span>' : '') + '</h1>' +
+    (dl ? '<p class="sub"><span class="' + dl.c + '">' + dl.t + '</span> ' + ZR.find(q => q[0] === n)[3] + ' davor</p>' : '') + '</section>';
+  h += slZeile(slTeile(tag, N), tag) + (slTrendSVG(m, tag, N) || ZR_LEER);
+  const fk = slFakten(m, tag, N);
   if (fk.length) h += secHTML('Bestwerte') + '<div class="card sl-best">' + fk.map(q => '<div class="sl-bz"><span class="l"><span>' + q.l + '</span>' + (q.d ? '<small>' + (isKey(q.d) ? DF_LONG.format(parseKey(q.d)) : q.d) + '</small>' : '') + '</span><b' +
     (q.gold ? ' class="gold"' : '') + '>' + q.v + (q.gold ? POKAL : '') + '</b></div>').join('') + '</div>';
   return h;
@@ -10808,9 +10845,9 @@ function sbBedarfHTML(tag) {
   }
   return r;
 }
-/* Seiten (sein Wort 10.12.: „A, Phasen im Vergleich dazu, letzte 30 Tage als extra Knopf oder beim Tipp auf Schlafphasen“): die Nacht, dahinter „Letzte 30 Tage“ oder „Letzte 6 Monate“ (v272)
+/* Seiten (sein Wort 10.12.: „A, Phasen im Vergleich dazu, letzte 30 Tage als extra Knopf oder beim Tipp auf Schlafphasen“): die Nacht, dahinter „Verlauf“ (bis v331 „Letzte 30 Tage“ oder „Letzte 6 Monate“)
    und je Wert eine Ebene („m:pt“ usw., v272); beide mit „‹ Schlaf“ zurück */
-const SL30 = () => '<button type="button" class="sec-a" data-sl="30">' + slRN(slR()) + CHEV(1).replace('<svg ', '<svg style="width:9px;height:9px;margin-left:-1px" ') + '</button>';
+const SL30 = () => '<button type="button" class="sec-a" data-sl="30">' + 'Verlauf' + CHEV(1).replace('<svg ', '<svg style="width:9px;height:9px;margin-left:-1px" ') + '</button>';
 let slSeite = '';
 function paintSchlaf() {
   const tag = nTag, x = T.kp[tag]; if (!x) return;
@@ -10819,20 +10856,20 @@ function paintSchlaf() {
   if (em && em.k === 'bedarf') h = sbBedarfHTML(tag);
   else if (em) h = slEbeneHTML(em.k, tag) + (em.k === 'score' ? sbTeileHTML(tag) : '');
   else if (slSeite) {
-    const n = slR(), N = slTage(n), s = slStat(tag, N), p = s.p, oT = 'Ø ' + slRN(n);
-    h = slKopf(slSpanne(tag, n), n, SLR, 'slr');
+    const n = slTage(slR(), tag), N = n, s = slStat(tag, N), p = s.p, oT = 'Ø ' + slRN(slR());
+    h = slZeile(slTeile(tag, n), tag);
     h += secHTML('Schlafphasen', p[3] != null ? oT : '') + slStapel(tag, n) + (p[3] != null ? fs(fig(slHM(p[3]), 'Std', 'Tief'), fig(slHM(p[1]), 'Std', 'REM'), fig(slHM(p[0]), 'Std', 'Wach')) : '') +
       secHTML('Rhythmus', oT) + slRhythmus(tag, n) + fs(fig(o(s.bett, slUhr), '', 'Eingeschlafen'), fig(o(s.auf, slUhr), '', 'Aufgewacht'), ((r) => r != null ? fig('±' + r, 'min', 'Ø Rhythmus') : '')(slMittel(slRhy, tag, N))) +
       secHTML('Dauer') + slDauer(tag, n) + fs(fig(o(s.dauer, slHM), 'Std', 'Ø Schlaf'), fig(o(s.kurz, slHM), 'Std', 'Kürzeste'), fig(o(s.lang, slHM), 'Std', 'Längste')) +
       ((e) => e != null ? fs(fig(String(e), '%', 'Ø Effizienz'), '', '') : '')(slMittel(slEff, tag, N));
   } else {
-    h = slKopf(nTitel(tag) + '<span>' + nUhr(x.na) + '–' + nUhr(x.nb) + '</span>', slT(), [7, 14, 30], 'slt', true);
+    h = slKopf(nTitel(tag) + '<span>' + nUhr(x.na) + '–' + nUhr(x.nb) + '</span>');
     const ph = phasenHTML(tag, true), vg = slVergleich(tag);
     h += ph + (vg ? secHTML('Phasen im Vergleich') + vg : '');
-    if (!ph) h += '<div class="folds"><ul class="entries">' + actRow('data-sl="30"', 'Letzte ' + slRN(slR())) + '</ul></div>';   // ohne Phasen fehlt die Überschrift mit dem Weg zum Zeitraum
+    if (!ph) h += '<div class="folds"><ul class="entries">' + actRow('data-sl="30"', 'Verlauf') + '</ul></div>';   // ohne Phasen fehlt die Überschrift mit dem Weg zum Zeitraum
   }
   $('#sl-body').innerHTML = h;
-  $('#sl-title').textContent = em ? em.n : slSeite ? 'Letzte ' + slRN(slR()) : 'Schlaf'; $('#sl-zur').hidden = !slSeite || slDirekt; sldlg.classList.toggle('unter', !!slSeite && !slDirekt);
+  $('#sl-title').textContent = em ? em.n : slSeite ? 'Verlauf' : 'Schlaf'; $('#sl-zur').hidden = !slSeite || slDirekt; sldlg.classList.toggle('unter', !!slSeite && !slDirekt);
 }
 function slGeh(k) {
   slSeite = k; paintSchlaf(); sldlg.scrollTop = 0;
@@ -10846,9 +10883,11 @@ $('#sl-body').addEventListener('click', e => {
   const sb = e.target.closest('[data-slb]'); if (sb) { haptik('wahl'); const l = [0]; for (let m = 360; m <= 600; m += 15) l.push(m);
     openZ({ titel: 'Schlafbedarf', wert: E.slb || 0, nurListe: true, liste: l, wort: [0], text: m => m ? slHM(m) + ' Std' : 'Aus deinen Nächten', dann: m => { setE({ slb: m || null }); paintSchlaf(); renderWeight(); } }); return; }
   const t = e.target.closest('[data-slt]'); if (t) { if (+t.dataset.slt !== slT()) { haptik('wahl'); setE({ slt: +t.dataset.slt }); paintSchlaf(); } return; }
-  const z = e.target.closest('[data-slr]'); if (z) { if (+z.dataset.slr !== slR()) { haptik('wahl'); setE({ slr: +z.dataset.slr }); paintSchlaf(); } return; }
   const m = e.target.closest('[data-slm]'); if (m) { if (slSeite) return; haptik('wahl'); slGeh('m:' + m.dataset.slm); return; }
   const b = e.target.closest('[data-sl]'); if (!b || e.target.closest('svg.scrub') || slSeite) return; haptik('wahl'); slGeh('30'); });
+/* Schalter des Zeitraums in jedem Blatt der Gesundheit (6A): merken, das offene Blatt neu zeichnen */
+document.addEventListener('click', e => { const z = e.target.closest('[data-slr]'); if (!z || +z.dataset.slr === slR()) return;
+  haptik('wahl'); setE({ slr: +z.dataset.slr === 28 ? null : +z.dataset.slr }); if (sldlg.open) paintSchlaf(); if (ngdlg.open) paintNacht(); if (bEb) anMalen(); });
 $('#sl-close').addEventListener('click', () => closeDlg(sldlg));
 sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); });
 /* ---------- Gesundheit: Schlafscore ---------- */
@@ -11382,15 +11421,17 @@ function blBand(w, tag) {
 }
 function blEbeneHTML(k) {
   const w = BLW.find(q => q.k === k), tag = todayKey(); if (!w) return '';
-  const l = []; for (let i = 29; i >= 0; i--) { const d = keyOf(addDays(parseKey(tag), -i)), y = w.v(d); if (y != null) l.push([29 - i, y, d]); }
+  /* 6A: Zeitraum wie überall; über 4 Wochen je Woche ein Punkt, Ø, Höchster und Tiefster bleiben Tage */
+  const alle = Object.keys(T.kp).filter(d => T.kp[d] && d <= tag).sort(), z = slTeile(tag, slTage(slR(), tag, alle[0] || tag), alle.concat(alle[alle.length - 1] === tag ? [] : [tag])), l = [];
+  z.o.forEach(q => q.l.forEach(d => { const y = w.v(d); if (y != null) l.push([q.i, y, d, q.t]); }));
   if (!l.length) return '<p class="note">Noch keine Werte.</p>';
   const v = l[l.length - 1][2] === tag ? l[l.length - 1][1] : null, u = w.u ? ' ' + w.u : '', vs = l.map(q => q[1]), m = schnitt(vs);
   const hi = l.reduce((a, q) => q[1] > a[1] ? q : a), lo = l.reduce((a, q) => q[1] < a[1] ? q : a);
   const b = blBand(w, tag);
-  const pts = l.map(q => [q[0], q[1], DF_SHORT.format(parseKey(q[2])) + ' · ' + blZahl(w, q[1]) + u]);
-  const g = l.length >= 2 ? '<div class="card chart nk-card">' + nSVG(pts, w.k === 'ht' ? b : null, [], w, [[0, DF_SHORT.format(addDays(parseKey(tag), -29))], [29, DF_SHORT.format(parseKey(tag))]], pts.length - 1, [0, 29], true, w.k === 'ht' ? undefined : b) + '</div>' : '';
+  const pts = []; l.forEach(q => { const p = pts[pts.length - 1]; if (p && p.i === q[0]) p.v.push(q[1]); else pts.push({ i: q[0], t: q[3], v: [q[1]] }); });
+  const g = pts.length >= 2 ? gHuelle(nSVG(pts.map(q => { const y = schnitt(q.v); return [q.i, y, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + blZahl(w, y) + u]; }), w.k === 'ht' ? b : null, [], w, slDaten(z, tag), pts.length - 1, [0, z.k - 1], true, w.k === 'ht' ? undefined : b), 'nk-card') : l.length > 1 ? ZR_LEER : '';
   return '<section class="hero w-hero"><p class="date">' + (v != null ? 'Heute' : 'Zuletzt · ' + dKurzJ(l[l.length - 1][2])) + '</p><h1><span class="num">' + blZahl(w, v != null ? v : l[l.length - 1][1]) + '</span>' + (w.u ? '<span class="unit">' + w.u + '</span>' : '') + '</h1>' +
-    '<p class="sub">Ø ' + (w.k === 'ex' ? 'je Tag mit Training ' : '30 Tage ') + blZahl(w, m) + u + (b ? ' · üblich ' + blZahl(w, b[0]) + '–' + blZahl(w, b[1]) + u : '') + '</p></section>' + secHTML('Letzte 30 Tage') + g +
+    '<p class="sub">Ø ' + (w.k === 'ex' ? 'je Tag mit Training ' : slRN(slR()) + ' ') + blZahl(w, m) + u + (b ? ' · üblich ' + blZahl(w, b[0]) + '–' + blZahl(w, b[1]) + u : '') + '</p></section>' + slZeile(z, tag) + g +
     '<div class="figs">' + fig(blZahl(w, hi[1]) + u, '', 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]) + u, '', 'Tiefster · ' + dKurzJ(lo[2])) + '</div>';
 }
 function blKachel(w, tag) {
@@ -11486,7 +11527,7 @@ function stBlattHTML() {
   const qz = stDuenn(q, W), pts = qz.map(v => [X(v.t), Y(v.v)]), line = kurve(pts);
   g += gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, ST_F[stStufe(s.jetzt.v)]);
   g += [0, 6, 12, 18].map(hh => '<text x="' + X(new Date(m0).setHours(hh, 0, 0, 0)).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="' + (hh ? 'middle' : 'start') + '">' + pad(hh) + ':00</text>').join('');
-  h += secHTML('Heute') + '<div class="card chart st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(qz.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (v.n ? ' · Schlaf' : '')]), 'st-svg') + '>' + g + '</svg></div>';
+  h += secHTML('Heute') + '<div class="a-graph w-graph st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(qz.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (v.n ? ' · Schlaf' : '')]), 'st-svg') + '>' + g + '</svg></div>';
   const sum = s.m[0] + s.m[1] + s.m[2];
   h += '<div class="card st-zeit">' + [2, 1, 0].map(i => '<div class="st-zz st' + i + '"><span>' + ST_WORT[i].replace(/^./, c => c.toUpperCase()) + '</span><i><em style="width:' + (s.m[i] / sum * 100).toFixed(1) + '%"></em></i><b>' + Math.round(s.m[i] / sum * 100) + '<small>%</small></b><small>' + slHM(s.m[i]) + '</small></div>').join('') + '</div>';
   const tr = [['Stresswert', 0], ['Wach', 1], ['Im Schlaf', 2]].map(([n, i]) => { const l = []; for (let k = 30; k >= 0; k--) { const t = keyOf(addDays(parseKey(tag), -k)), y = (T.kp[t] || {}).sz; if (y && y[i] != null) l.push([t, y[i]]); }
