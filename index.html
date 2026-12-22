@@ -832,7 +832,7 @@ body.bearb .top.klein .mark{visibility:hidden}
 .ph-l b small{font-family:var(--body);font-size:var(--t-neben);font-weight:500;color:var(--muted);margin:0 4px 0 3px;word-spacing:normal}
 .ng-sub{margin:-4px 0 10px}
 .kv b span{font-size:inherit;color:inherit}
-.kv b small{word-spacing:normal}   /* „kg im Schnitt“: erbte sonst die −0,15 em der großen Zahl in Pixeln (−3 px), die Wörter klebten zusammen (Bild 9.12.) */   /* farbiger Wert in der Zeile (Kraft je kg, v242), sonst nähme er die Größe der Beschriftung */   /* Statistik (v242): gleiche Leisten, kein Knopf */
+.kv b small,.fig b small{word-spacing:normal}   /* „kg im Schnitt“: erbte sonst die −0,15 em der großen Zahl in Pixeln (−3 px), die Wörter klebten zusammen (Bild 9.12.) */   /* farbiger Wert in der Zeile (Kraft je kg, v242), sonst nähme er die Größe der Beschriftung */   /* Statistik (v242): gleiche Leisten, kein Knopf */
 /* Blatt „Fällig“ (v242) */
 /* Einstellungen → Heute → Pflichten: je Pflicht Name (oder Art) mit Löschen, darunter die sieben Tage als kleine Kreise; darunter die Zeilen zum Hinzufügen */
 .reminds{display:grid;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
@@ -6417,7 +6417,7 @@ function paintKUhr() {
 function openK(date) {
   const tk = todayKey(), d = date && kDay(date).length ? date : !date && kDay(tk).length ? tk : null;
   const dur = d && (K.meta || {})[d] ? (K.meta[d].dur || 0) : 0;
-  kS = { orig: d, date: d || (isKey(date) && date < tk ? date : tk), items: d ? kDay(d).map(x => ({ id: x.id, sets: kSetsIn(x.sets) })) : [], dur: dur >= 30 ? String(Math.round(dur / 60)) : '' };
+  kS = { orig: d, date: d || (isKey(date) && date < tk ? date : tk), items: d ? kDay(d).map(x => ({ id: x.id, sets: kSetsIn(x.sets).map((q, i, l) => i === l.length - 1 && i > 0 && kDrop(d, x.id) ? Object.assign(q, { dz: 1 }) : q) })) : [],   /* dz (v330): der Dropsatz; nimmt er ihn weg, hat die Übung an diesem Tag keinen mehr */ dur: dur >= 30 ? String(Math.round(dur / 60)) : '' };
   kS.dn = kS.dur; paintKDur(); $('#k-weiter').hidden = !(d === tk && !K.live);
   $('#ks-title').textContent = d ? 'Einheit ändern' : 'Einheit eintragen';
   $('#k-date').max = tk; $('#k-date').value = kS.date;
@@ -6448,7 +6448,7 @@ function paintKDur() { const b = $('#k-dur'); b.textContent = kS.dn ? kS.dn + ' 
 $('#k-dur').addEventListener('click', () => {
   const v = kS.dn ? +kS.dn : null, mitte = v ? Math.round(v / 5) * 5 : 60;
   openZ({ titel: 'Dauer in Minuten', wert: v, einheit: 'min', komma: false, liste: reihe(Math.max(5, mitte - 60), Math.max(5, mitte - 60) + 175, 5),
-    dann: n => { const m = Math.round(n); if (m >= 1 && m <= 999) { kS.dn = String(m); kS.gewarnt = false; $('#k-err').hidden = true; paintKDur(); } } });
+    dann: n => { const m = Math.round(n); if (m >= 0 && m <= 999) { kS.dn = m ? String(m) : '';   /* 0 = keine Angabe (v330), sonst ließ sich eine Dauer nie mehr entfernen */ kS.gewarnt = false; $('#k-err').hidden = true; paintKDur(); } } });
 });
 $('#kform').addEventListener('input', e => {
   const t = e.target, f = t.dataset ? t.dataset.f : null, box = f ? t.closest('.kx') : null;
@@ -6471,17 +6471,18 @@ $('#kform').addEventListener('submit', e => {
   const err = m => { const x = $('#k-err'); x.textContent = m; x.hidden = false; };
   const d = $('#k-date').value;
   if (!isKey(d) || d > todayKey()) return err('Wähle heute oder einen früheren Tag.');
-  const day = {}; let n = 0;
+  const day = {}, weg = []; let n = 0;   // weg: Übungen, deren Dropsatz er weggenommen hat
   for (const it of kS.items) {
-    const sets = [];
+    const sets = []; let dz = false;
     for (const s of it.sets) {
       if (!s.w.trim() && !s.r.trim()) continue;
+      if (s.dz) dz = true;
       const w = s.w.trim() ? satzKg(s.w) : 0, r = dec(s.r);
       if (!(w >= 0 && w <= 1000)) return err('Gib ein Gewicht von 0 bis 1.000 kg ein.');
       if (!Number.isInteger(r) || r < 1 || r > 1000) return err('Gib je Satz 1 bis 1.000 ganze Wiederholungen ein.');
       sets.push([Math.round(w * 100) / 100, r].concat(s.x != null ? [s.x] : []));
     }
-    if (sets.length) { day[it.id] = sets; n++; }
+    if (sets.length) { day[it.id] = sets; n++; if (!dz && kS.orig && kDrop(kS.orig, it.id)) weg.push(it.id); }
   }
   if (!n) return err('Trag bei mindestens einer Übung die Wiederholungen ein.');
   /* Dauer (v115): nur wenn er sie geändert hat, sonst bliebe aus 47:20 eine glatte 47 */
@@ -6499,7 +6500,7 @@ $('#kform').addEventListener('submit', e => {
        die des Tages, die Dauer zählt zusammen, Plan und Name bleiben die des Tages. Bis N1 ersetzten die Sätze die des Tages ohne Hinweis, und die Dauer der verschobenen fiel weg.
        Dropsatz je Tag (N1): jede Übung behält den ihres Tages, eine in beiden den der dazugekommenen (deren Sätze stehen hinten); festgeschrieben, wo der Plan des Tages anderes sagte. */
     const von = kS.orig || d, fin = Object.assign({}, K.log[d], day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = zu && K.plans[zu.plan];
-    const dr = ids.filter(id => kDrop(id in day ? von : d, id)), m = { dur: (zu ? zu.dur || 0 : 0) + (dt !== kS.dur ? dmin * 60 : mV ? mV.dur || 0 : 0) };
+    const dr = ids.filter(id => kDrop(id in day ? von : d, id) && weg.indexOf(id) < 0), m = { dur: (zu ? zu.dur || 0 : 0) + (dt !== kS.dur ? dmin * 60 : mV ? mV.dur || 0 : 0) };
     for (const id in day) { const alt = K.log[d][id]; if (alt) day[id] = alt.concat(day[id]); }
     if ((zu && Array.isArray(zu.dr)) || dr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) m.dr = dr;
     if (mV && mV.dl) m.dl = 1;   // P6: eine leichte Einheit macht den Tag leicht
@@ -6508,6 +6509,7 @@ $('#kform').addEventListener('submit', e => {
     /* Dauer und Plan (K.meta) ziehen mit auf den leeren Tag; was dort von gelöschten Übungen noch stand (Name, Dropsatz), nicht */
     if (kS.orig && kS.orig !== d) p.meta[d] = mV ? Object.assign({ n: null, dr: null, dl: null }, mV, { zt: null }) : null;   // dl (P6) zieht mit; die Uhrzeiten des Trainings (zt) nicht: Sie gehören zum alten Tag
     if (dt !== kS.dur) { const m = d in p.meta ? p.meta[d] : zu; p.meta[d] = Object.assign({ plan: null }, m || {}, { dur: dmin * 60 }); }
+    if (weg.length) p.meta[d] = Object.assign({ dur: 0, plan: null }, (d in p.meta ? p.meta[d] : zu) || {}, { dr: Object.keys(day).filter(id => weg.indexOf(id) < 0 && kDrop(kS.orig, id)).sort() });
   }
   if (Object.values(day).some(s => s && s.length > 20)) return err('Pro Tag sind höchstens 20 Sätze je Übung möglich. Ändere das Datum oder die Anzahl der Sätze.');
   if (!Object.keys(p.meta).length) delete p.meta;
@@ -6814,7 +6816,9 @@ $('#ubform').addEventListener('submit', e => {
 });
 $('#ub-del').addEventListener('click', () => {
   if (!ub) return;
-  if (!ub.arm) { ub.arm = true; $('#ub-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
+  /* v330: im laufenden Training gesperrt (der Reiter hieß danach „Übung“, und ihre Sätze gingen beim Beenden still verloren); sonst steht dabei, was mitgeht */
+  if (K.live && (K.live.items || []).some(it => it.id === ub.id)) { const x = $('#ub-err'); x.textContent = 'Diese Übung steht im laufenden Training. Beende es zuerst.'; x.hidden = false; return; }
+  if (!ub.arm) { ub.arm = true; const n = kHist(ub.id).length; $('#ub-del').textContent = n ? 'Löschen? ' + (n === 1 ? '1 Einheit verliert' : n + ' Einheiten verlieren') + ' sie. Noch einmal tippen.' : 'Wirklich löschen? Noch einmal tippen.'; return; }
   kdoc.patch({ ex: { [ub.id]: null } });
   closeDlg(ubdlg); if (xdlg.open) closeX(); renderTraining();
 });
@@ -6832,14 +6836,18 @@ const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke
    normalen Einheiten (ohneDl), die Pause zählt mit allen (eine leichte Woche ist Training). */
 function liveSets(id, count, dr, tf, dl) {
   const alle = kHist(id), hist = ohneDlOder(alle), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), bwT = exBw(id, K.live && K.live.date || tk) /* G1b: Körpergewicht vom Tag des laufenden Trainings, wie lAnpassen und die Anzeige (über Mitternacht sonst zwei Werte) */, pt = last ? pauseTage(alle, tk) : 0;
+  /* Der Dropsatz vom letzten Mal ist kein Vorbild für normale Sätze (v330): Ein Satz mehr im Plan gab sonst zwei Dropsätze hintereinander (80 · 80 · 60 · 45), und mit ausgeschaltetem Dropsatz blieb der
+     letzte Satz für immer leicht. Nur wenn er wirklich leichter war und an dem Tag als Dropsatz angegeben ist (nicht der 4. Satz von früher, drAlt: dort bleibt die Vorgabe, wie sie war); dropEmp bekommt ihn weiter als Vorbild (last). */
+  const ohneDrop = h => h && h.di > 0 && kDrop(h.d, id) && h.sets[h.di] && h.sets[h.di][0] < h.sets[h.di - 1][0] ? h.sets.filter((q, i) => i !== h.di) : h ? h.sets : null, ls = ohneDrop(last), lDrop = last && ls !== last.sets ? last.sets[last.di] : null;
   /* ohne Verlauf (P3): das Startgewicht aus einer verwandten Übung, wo es verantwortbar ist (startLast), sonst leere Sätze wie bisher; Grund „start:“ mit der Kennung des Bezugs */
-  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? last.sets : E.pl !== 0 && pauseNeu(alle, tk) ? pauseSaetze(last.sets, pt, exVon(id), st, bwT) : dl ? dlSaetze(last.sets, dl, exBis(id), st, bwT)
-    : vorgabe(last.sets, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? hist[hist.length - 2].sets : null, exAbfall(hist), exKurve(hist), tf === false ? '' : tfNiedrig(tk), bwT);
+  const base = !last ? (an ? (s => s ? [[s[0], s[1], 'start:' + s[2]]] : [])(startLast(id)) : []) : !an ? ls : E.pl !== 0 && pauseNeu(alle, tk) ? pauseSaetze(ls, pt, exVon(id), st, bwT) : dl ? dlSaetze(ls, dl, exBis(id), st, bwT)
+    : vorgabe(ls, exVon(id), exBis(id), st, last.kb, hist.length > 1 ? ohneDrop(hist[hist.length - 2]) : null, exAbfall(hist), exKurve(hist), tf === false ? '' : tfNiedrig(tk), bwT);
   for (let j = 0; j < count; j++) {
     let b = base[j] || base[base.length - 1];
     /* Dropsatz: richtet sich nach dem Satz davor und nach dem Dropsatz vom letzten Mal (dropEmp), nie nach dem Bereich der Wiederholungen */
     const vor = base[j - 1] || base[base.length - 1];
     if (an && dr && !dl && count > 1 && j === count - 1 && vor && vor[0] > 0) b = dropEmp(vor, last, st, exVon(id), exBis(id), exKurve(hist), bwT) || b;
+    else if (!an && dr && !dl && lDrop && count > 1 && j === count - 1) b = lDrop;   // ohne Empfehlung stehen die Werte vom letzten Mal da, auch am Dropsatz
     const x = { w: b && b[0] ? kgn(b[0]) : '', r: b ? String(b[1]) : '', done: false };
     if (an && b) { x.ew = x.w; x.er = x.r; x.eg = b[2] || ''; }
     sets.push(x);
@@ -6939,6 +6947,20 @@ function lAnpassen(it, j) {
    Nach dem letzten Satz einer Übung geht es erst nach der Antwort zur nächsten offenen Übung (v111). Nicht im Supersatz und nicht vor einem Dropsatz (dort geht es sofort weiter).
    Weil die Sätze danach beim Abhaken schon angepasst wurden, merkt lVor ihren Stand von davor: Die Wahl rechnet von dort neu, statt auf der ersten Anpassung aufzubauen. */
 let lR = null, lVor = null;
+/* v330: Stand der Sätze vor dem letzten Haken, je Übung (nur im Speicher). Erst abhaken, dann die Zahl berichtigen ist naheliegend; bis v329 blieb die Empfehlung für die nächsten Sätze dann die aus der
+   falschen Zahl (11 abgehakt, auf 7 berichtigt: weiter 80 × 9 statt 77,5 × 6). lVor taugt dafür nicht, es ist nach der Antwort auf RIR leer. */
+let lAlt = {};
+/* offene Sätze nach j auf den Stand davor; was er selbst gewählt hat, bleibt */
+function lZurueck(it, j, sets) {
+  it.sets.forEach((n, k) => { const alt = sets[k]; if (k <= j || n.done || !alt) return;
+    const unberuehrt = n.r === (n.er != null ? n.er : n.r) && n.w === (n.ew != null ? n.ew : n.w); n.ew = alt.ew; n.er = alt.er; n.eg = alt.eg; if (unberuehrt) { n.w = alt.w; n.r = alt.r; }
+    if (n.er == null) { delete n.ew; delete n.er; delete n.eg; } });
+}
+/* leere Folgesätze übernehmen die Werte */
+function lFuellen(it, s) {
+  it.sets.forEach((n, k) => { if (!n.done) { const dr0 = n.ew === '' && n.er != null && n.er !== '' && ((it.dr && k === it.sets.length - 1 && String(n.eg || '').indexOf('Dropsatz') === 0) || !!(K.ex[it.id] && K.ex[it.id].bw));   // G7, G7b: Eine Empfehlung „ohne Zusatzgewicht“ (Dropsatz, oder mit eigenem Körper nach „weniger Gewicht“) ist kein leerer Satz
+    if (n.w === '' && !dr0) n.w = s.w; if (n.r === '') n.r = s.r; } });
+}
 function resHTML() {
   const it = lR && Lw && Lw.items[lR.i], s = it && it.sets[lR.j];
   if (!(s && s.done && s.x == null && lR.i === lI && empAn() && K.res !== 0)) return '';
@@ -6952,9 +6974,7 @@ function resHTML() {
 function lReserve(v) {
   const it = lR && Lw.items[lR.i], s = it && it.sets[lR.j]; if (!s || !s.done) return;
   s.x = v;
-  if (lVor && lVor.i === lR.i && lVor.j === lR.j) it.sets.forEach((n, k) => { const alt = lVor.sets[k]; if (k <= lR.j || n.done || !alt) return;
-    const unberuehrt = n.r === n.er && n.w === n.ew; n.ew = alt.ew; n.er = alt.er; n.eg = alt.eg; if (unberuehrt) { n.w = alt.w; n.r = alt.r; }
-    if (n.er == null) { delete n.ew; delete n.er; delete n.eg; } });
+  if (lVor && lVor.i === lR.i && lVor.j === lR.j) lZurueck(it, lR.j, lVor.sets);
   lAnpassen(it, lR.j);
   lResZu(it);
 }
@@ -7025,7 +7045,7 @@ function lWieder(d) {
   const dl = m.dl ? dlArt() : '', soll = it => dl ? dlZahl(it.sets, dl) : it.sets;   // P6: eine leichte Einheit bleibt leicht
   const items = plan.map((it, i) => { const x = day.find(o => o.id === it.id), li = x ? fertig(x) : { id: it.id, sets: liveSets(it.id, soll(it), dl ? 0 : it.dr, undefined, dl) };
     if (x) { const l = li.sets[li.sets.length - 1]; while (li.sets.length < soll(it)) li.sets.push({ w: l.w, r: l.r, done: false }); }
-    return Object.assign(li, (x ? kDrop(d, it.id) && li.sets.length > 1 : it.dr && !dl && it.sets > 1) ? { dr: 1 } : {}, it.su && i < plan.length - 1 ? { su: 1 } : {}); })   // N1: Erledigtes mit dem Dropsatz des Tages
+    return Object.assign(li, (x ? (kDrop(d, it.id) || (it.dr && !dl && x.sets.length < soll(it))) && li.sets.length > 1 : it.dr && !dl && it.sets > 1) ? { dr: 1 } : {}, it.su && i < plan.length - 1 ? { su: 1 } : {}); })   // N1: Erledigtes mit dem Dropsatz des Tages; v330: ein ausgelassener steht offen wieder als Dropsatz da
     .concat(day.filter(x => !plan.some(it => it.id === x.id)).map(x => Object.assign(fertig(x), kDrop(d, x.id) && x.sets.length > 1 ? { dr: 1 } : {})));
   kdoc.patch({ live: Object.assign({ re: 1, plan: pl ? m.plan : null, start: Date.now() - (m.dur || 0) * 1000, last: null, date: d, items }, dl ? { dl } : {}) });
   renderTraining(); ensureLiveTick(); openL();
@@ -7123,7 +7143,7 @@ function paintL() {
     /* Menü „…“ (v209, seine Wahl „B“: „alles in die drei Punkte“): klappt wie in iOS unter dem Knopf auf, darin Sätze − 3 +, Schritt, Überspringen, Austauschen (solange kein Satz abgehakt ist), Entfernen.
        Unter dem Namen und unter den Sätzen steht nichts mehr; die Reihenfolge ändert langes Drücken und Ziehen am Reiter (v208). Ein Tipp daneben schließt es. */
     (lMenu ? '<div class="lx-pm" role="menu">' +
-      '<div class="lx-pz"><span>Sätze</span><button type="button" data-la="rmset" aria-label="Satz weniger"' + (it.sets.length > 1 ? '' : ' disabled') + '>−</button><b>' + it.sets.length + '</b><button type="button" data-la="addset" aria-label="Satz mehr">+</button></div>' +
+      '<div class="lx-pz"><span>Sätze</span><button type="button" data-la="rmset" aria-label="Satz weniger"' + (it.sets.length > 1 && !it.sets[it.sets.length - 1].done ? '' : ' disabled') /* v330: Ein abgehakter Satz ging hier ohne Frage verloren; erst Haken weg */ + '>−</button><b>' + it.sets.length + '</b><button type="button" data-la="addset" aria-label="Satz mehr"' + (it.sets.length < 20 ? '' : ' disabled') + '>+</button></div>' +
       '<button type="button" data-la="schritt">Schritt ' + schrittText(exStep(hist, it.id)) + '<span>ändern</span></button>' +
       /* Drop- und Supersatz im Training ein- und ausschalten (sein Wort 19.12. abends); gilt für dieses Training, der Plan bleibt */
       (it.sets.length > 1 && !Lw.dl ? '<button type="button" data-la="drop" role="menuitemcheckbox" aria-checked="' + !!it.dr + '">Dropsatz<span>' + (it.dr ? 'an' : 'aus') + '</span></button>' : '') +
@@ -7155,7 +7175,7 @@ function paintL() {
 }
 function openL() {
   if (!K.live) return;
-  Lw = clone(K.live); lArm = false; lJ = null; lRm = false; lMenu = false; lR = lVor = null;
+  Lw = clone(K.live); lArm = false; lJ = null; lRm = false; lMenu = false; lR = lVor = null; lAlt = {};
   const open = Lw.items.findIndex(it => undone(it) >= 0);
   lI = open >= 0 ? open : 0;
   $('#l-err').hidden = true; $('#l-del').textContent = Lw.re ? 'Änderungen verwerfen' : 'Training verwerfen';
@@ -7171,12 +7191,14 @@ $('#ls-close').addEventListener('click', closeL);
 ldlg.addEventListener('click', e => { if (e.target === ldlg) closeL(); });
 /* Gewicht oder Wiederholungen eines Satzes wählen. Ein neues Gewicht gilt auch für die offenen Sätze danach, die bisher dasselbe Gewicht hatten (gleiche Sätze bleiben gleich). */
 function lZahl(it, j, f) {
-  const s = it.sets[j], q = lNum(s), neu = () => { const y = ldlg.scrollTop; paintL(); ldlg.scrollTop = y; saveLive(); };
-  if (f === 'r') return openZ({ titel: 'Wdh · Satz ' + (j + 1), wert: q[1] || null, einheit: 'Wdh', komma: false, liste: reihe(1, Math.max(30, q[1] + 5), 1),
-    dann: v => { if (Math.round(v) >= 1) s.r = String(Math.round(v)); neu(); } });
+  const s = it.sets[j], q = lNum(s), neu = () => { const y = ldlg.scrollTop; paintL(); ldlg.scrollTop = y; saveLive(); },
+    /* berichtigt er den zuletzt abgehakten Satz, rechnet die Empfehlung vom Stand vor dem Haken neu (v330) */
+    al = s.done && empAn() ? lAlt[it.id] : null, vorn = al && al.j === j, rech = () => { if (vorn && lNum(s)[1]) { lAnpassen(it, j); lFuellen(it, s); } };
+  if (f === 'r') return openZ({ titel: 'Wdh · Satz ' + (j + 1), wert: q[1] || null, einheit: 'Wdh', komma: false, liste: reihe(1, Math.max(30, q[1] + 5), 1), pruef: v => v < 1 ? 'mindestens 1 Wdh' : '',
+    dann: v => { if (Math.round(v) >= 1) { s.r = String(Math.round(v)); if (vorn) lZurueck(it, j, al.sets); rech(); } neu(); } });
   const hist = kHist(it.id), st = exStep(hist, it.id), von = Math.max(0, Math.round((q[0] - 8 * st) * 100) / 100);
   openZ({ titel: 'Gewicht · Satz ' + (j + 1), wert: q[0] || null, einheit: 'kg', komma: true, liste: reihe(von, von + 16 * st, st), pruef: v => v > 1000 ? 'Höchstens 1.000 kg' : '',
-    dann: v => { const alt = s.w, w = v > 0 && v <= 1000 ? kgn(Math.round(v * 100) / 100) : ''; it.sets.forEach((n, k) => { if (k === j || (k > j && !n.done && n.w === alt)) n.w = w; }); neu(); } });
+    dann: v => { const alt = s.w, w = v > 0 && v <= 1000 ? kgn(Math.round(v * 100) / 100) : ''; if (vorn) lZurueck(it, j, al.sets); it.sets.forEach((n, k) => { if (k === j || (k > j && !n.done && n.w === alt)) n.w = w; }); rech(); neu(); } });
 }
 /* Bereiche zur Wahl, als von × 100 + bis: schwer und kurz bis leicht und lang */
 const BEREICHE = [306, 508, 610, 812, 1015, 1220, 1520];
@@ -7204,7 +7226,7 @@ $('#lform').addEventListener('click', e => {
   if (a === 'schritt' && it) { paintL(); return openZ({ titel: 'Schritt beim Gewicht', wert: exStep(kHist(it.id), it.id), einheit: 'kg', nurListe: true, liste: SCHRITTE, dann: v => {
     /* Fester Schritt für diese Übung (Gerät 5 kg, Hantel 2,5 kg …): Die offenen Sätze bekommen die Vorgabe, die dazu passt */
     const p = { ex: {} }; p.ex[it.id] = { st: v }; kdoc.patch(p);
-    if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr, undefined, Lw.dl); it.sets.forEach((x, j) => { if (!x.done) Object.assign(x, neu[j]); }); }
+    if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr, undefined, Lw.dl); it.sets.forEach((x, j) => { if (!x.done && (x.ew == null || (x.w === x.ew && x.r === x.er))) Object.assign(x, neu[j]); }); }   // v330: selbst Gewähltes bleibt stehen
     paintL(); saveLive();
   } }); }
   if (a === 'tab') { lI = +t.dataset.i; lJ = null; lMenu = false; lR = lVor = null; }
@@ -7228,31 +7250,38 @@ $('#lform').addEventListener('click', e => {
     if (!s.done && !(Math.round(Number(String(s.r).replace(',', '.'))) >= 1)) { const x = $('#l-err'); x.textContent = 'Trag zuerst die Wiederholungen für diesen Satz ein.'; x.hidden = false; return; }
     const vorher = !!lRek(it);
     s.done = !s.done; lJ = null; lMenu = false;
-    if (!s.done) { delete s.x; if (lR && lR.i === lI && lR.j === +t.dataset.s) lR = lVor = null; }
+    if (!s.done) { delete s.x; const al = lAlt[it.id]; if (al && al.j === +t.dataset.s) { lZurueck(it, al.j, al.sets); delete lAlt[it.id]; } if (lR && lR.i === lI && lR.j === +t.dataset.s) lR = lVor = null; }
     if (s.done) {
       if (!vorher && lRek(it)) setTimeout(() => haptik('erfolg'), 120);   // Rekord: nach dem leichten Impuls fürs Abhaken ein zweiter, deutlicher
       Lw.last = Date.now(); Lw.lx = it.id;
       const j = +t.dataset.s, gr = lGruppe(lI), fragen = empAn() && K.res !== 0 && !gr && !(it.dr && j === it.sets.length - 1);   // Dropsatz geht bis ans Ende, im Supersatz geht es sofort weiter
-      if (empAn()) { lVor = { i: lI, j, sets: clone(it.sets) }; lAnpassen(it, j); }
+      if (empAn()) { lVor = { i: lI, j, sets: clone(it.sets) }; lAlt[it.id] = { j, sets: lVor.sets }; lAnpassen(it, j); }
       lR = fragen ? { i: lI, j } : null;
-      it.sets.forEach((n, k) => { if (!n.done) { const dr0 = n.ew === '' && n.er != null && n.er !== '' && ((it.dr && k === it.sets.length - 1 && String(n.eg || '').indexOf('Dropsatz') === 0) || !!(K.ex[it.id] && K.ex[it.id].bw));   // G7, G7b: Eine Empfehlung „ohne Zusatzgewicht“ (Dropsatz, oder mit eigenem Körper nach „weniger Gewicht“) ist kein leerer Satz
-        if (n.w === '' && !dr0) n.w = s.w; if (n.r === '') n.r = s.r; } });   // leere Folgesätze übernehmen die Werte
+      lFuellen(it, s);
       if (gr) { let ziel = -1; for (let k = 1; k <= gr[1] - gr[0]; k++) { const q = gr[0] + (lI - gr[0] + k) % (gr[1] - gr[0] + 1); if (undone(Lw.items[q]) >= 0) { ziel = q; break; } }
         if (ziel >= 0) lI = ziel; else if (undone(it) < 0) lWeiter(); }
       else if (undone(it) < 0 && !fragen) lWeiter();   // mit der Frage nach der Reserve erst nach der Antwort (lReserve)
     }
   }
   else if (a === 'skip' && it) { lMenu = false; lJ = null; if (it.sk) delete it.sk; else { it.sk = 1; if (lR && lR.i === lI) lR = lVor = null; lWeiter(); } }
-  else if (a === 'rm' && it) { if (wasRm) { Lw.items.splice(lI, 1); lJ = null; lMenu = false; lR = lVor = null; } else lRm = true; }
-  else if (a === 'addset' && it) { const s = it.sets, l = s[s.length - 1]; s.push({ w: l.w, r: l.r, done: false }); }
+  else if (a === 'rm' && it) { if (wasRm) { const dv = Lw.items[lI - 1]; if (dv && dv.su && !it.su) delete dv.su;   /* v330: war sie das Ende des Supersatzes, endet er bei der Übung davor (sonst hing er an der nächsten) */ Lw.items.splice(lI, 1); lJ = null; lMenu = false; lR = lVor = null; } else lRm = true; }
+  else if (a === 'addset' && it && it.sets.length < 20) { const s = it.sets, l = s[s.length - 1]; s.push({ w: l.w, r: l.r, done: false }); }
   else if (a === 'drop' && it && it.sets.length > 1 && !Lw.dl) {   // der letzte Satz wird Dropsatz oder wieder ein normaler; offene Sätze bekommen die passende Vorgabe
     if (it.dr) delete it.dr; else it.dr = 1; haptik('wahl');
-    const j = it.sets.map(x => !!x.done).lastIndexOf(true);
-    if (j >= 0) lAnpassen(it, j);
-    else { const neu = liveSets(it.id, it.sets.length, it.dr ? 1 : 0); it.sets = it.sets.map((x, k) => x.done || !neu[k] ? x : Object.assign({}, neu[k], { done: false })); }
+    /* v330: Nur der letzte Satz ist ein anderer geworden, nur er bekommt neue Werte. Bis v329 verwarf der Schalter vor dem ersten Haken auch selbst gewählte Werte der übrigen Sätze,
+       und ausgeschaltet behielt der letzte Satz das leichte Gewicht des Dropsatzes. */
+    const n = it.sets.length, j = it.sets.map(x => !!x.done).lastIndexOf(true);
+    if (!it.sets[n - 1].done) {
+      const neu = liveSets(it.id, n, it.dr ? 1 : 0), z = Object.assign({}, neu[n - 1], { done: false }), v = it.sets[n - 2], b = j >= 0 ? j : n - 2, rest = clone(it.sets);
+      it.sets[n - 1] = z;
+      if (!it.dr) { if (neu[n - 1].w === neu[b].w) z.w = it.sets[b].w; if (z.r === '') z.r = v.r; }
+      if (empAn() && lNum(it.sets[it.dr ? n - 2 : b])[1] && (it.dr || j >= 0)) lAnpassen(it, it.dr ? n - 2 : j);
+      it.sets = it.sets.map((x, k) => k === n - 1 ? x : rest[k]);
+    }
+    delete lAlt[it.id];
   }
   else if (a === 'super' && it && lI < Lw.items.length - 1) { if (it.su) delete it.su; else it.su = 1; haptik('wahl'); }
-  else if (a === 'rmset' && it) { if (it.sets.length > 1) it.sets.pop(); lJ = null; if (lR && lR.i === lI && !it.sets[lR.j]) lR = lVor = null; }
+  else if (a === 'rmset' && it) { if (it.sets.length > 1 && !it.sets[it.sets.length - 1].done) it.sets.pop(); lJ = null; if (lR && lR.i === lI && !it.sets[lR.j]) lR = lVor = null; }
   const y = ldlg.scrollTop;
   paintL(); ldlg.scrollTop = y;
   saveLive(); liveTick();
@@ -7324,7 +7353,7 @@ $('#lform').addEventListener('submit', e => {
   /* Dropsatz je Tag (N1): wie im Training gezeigt (it.dr; nach „Nur heute“ trägt ihn die neue Übung), Übungen nur vom ersten Training des Tages behalten ihren. Festgeschrieben nur,
      wenn der Plan der Einheit etwas anderes sagen würde oder der Tag schon eine Liste hat; sonst bleibt meta, wie es immer war. */
   { const mA = (K.meta || {})[Lw.date], fin = Object.assign({}, vor ? K.log[Lw.date] : {}, day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = K.plans[q.meta[Lw.date].plan];
-    const neuDr = ids.filter(id => { const it = day[id] && Lw.items.find(o => o.id === id); return it ? !!it.dr : kDrop(Lw.date, id); });
+    const neuDr = ids.filter(id => { const it = day[id] && Lw.items.find(o => o.id === id); return it ? !!it.dr && !!it.sets[it.sets.length - 1].done : kDrop(Lw.date, id); });   // v330: Einen ausgelassenen Dropsatz gibt es an diesem Tag nicht; sonst zählte der letzte normale Satz als Dropsatz und fehlte in Prozent, Kraft und Tempo
     if ((mA && Array.isArray(mA.dr)) || neuDr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) q.meta[Lw.date].dr = neuDr; }
   const tagL = Lw.date;
   Lw = null; kdoc.patch(q);
@@ -7554,7 +7583,7 @@ $('#pform').addEventListener('click', e => {
   }
   if (a === 'menu') pMenu = pMenu === i ? -1 : i;
   else if (a === 'dr' || a === 'su') { if (pS.items[i][a]) delete pS.items[i][a]; else pS.items[i][a] = 1; }
-  else if (a === 'rm') { pS.items.splice(i, 1); pMenu = -1; }
+  else if (a === 'rm') { const dv = pS.items[i - 1]; if (dv && dv.su && !pS.items[i].su) delete dv.su; pS.items.splice(i, 1); pMenu = -1; }   // v330: Ende des Supersatzes wie im Training
   else if (a === 'inc') pS.items[i].sets = Math.min(10, pS.items[i].sets + 1);
   else if (a === 'dec') pS.items[i].sets = Math.max(1, pS.items[i].sets - 1);
   paintP();

@@ -113,5 +113,85 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* ---------- Gym ---------- */
+  {
+    const plan = items => ({ p: { n: 'Oben', o: 1, items } }), ex = { a: { n: 'Bankdrücken', st: 2.5 }, b: { n: 'Rudern', st: 2.5 }, c: { n: 'Curls', st: 2.5 } };
+    const gym = (items, log, meta, live) => leer({ E: { pz: 90, bereiche: undefined }, K: { ex, live: live || null, log: log || {}, meta: meta || {}, plans: plan(items), drAlt: '2000-01-01', res: 0 } });
+    const start = async d => { const x = await auf(d); await reiter(x.page, 'training', 'kraft'); await blaetterZu(x.page); await x.page.click('#v-training [data-k="start"]'); await kurz(x.page, 300); return x; };
+    const saetze = page => page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1')).K.live.items[0].sets.map(s => (s.w || '0') + '×' + s.r + (s.done ? '✓' : '')).join(' '));
+    const haken = async (page, j) => { await page.click('#l-items [data-la="done"][data-s="' + j + '"]'); await kurz(page, 120); };
+    const wdh = async (page, j, v, f = 'r') => { await page.evaluate(([j, f]) => { const b = document.querySelector('#l-items [data-la="num"][data-s="' + j + '"][data-f="' + f + '"]'); if (b) b.click(); else { document.querySelector('#l-items [data-la="sel"][data-s="' + j + '"]').click(); document.querySelector('#l-items [data-la="num"][data-s="' + j + '"][data-f="' + f + '"]').click(); } }, [j, f]); await kurz(page, 120); await page.keyboard.type(String(v)); await page.keyboard.press('Enter'); await kurz(page, 150); };
+    const menu = async (page, a) => { if (!(await page.$('.lx-pm'))) { await page.click('#l-items [data-la="menu"]'); await kurz(page, 100); } await page.click('.lx-pm [data-la="' + a + '"]'); await kurz(page, 150); };
+    const ende = async page => { await blaetterZu(page).catch(() => {}); };
+    const t3 = vor(3), mitD = { log: { [t3]: { a: [[80, 10], [80, 8], [60, 8]] } }, meta: { [t3]: { dur: 3600, plan: 'p', dr: ['a'] } } };
+
+    let x = await start(gym([{ id: 'a', sets: 4, dr: 1 }], mitD.log, mitD.meta)), t = await saetze(x.page);
+    p.ok('ein Satz mehr im Plan mit Dropsatz: drei normale Sätze, ein Dropsatz', /^80×\d+ 80×\d+ 80×\d+ 60×\d+$/.test(t), t); await x.browser.close();
+    x = await start(gym([{ id: 'a', sets: 3 }], mitD.log, mitD.meta)); t = await saetze(x.page);
+    p.ok('Dropsatz im Plan aus: der dritte Satz bekommt das volle Gewicht', /^80×\d+ 80×\d+ 80×\d+$/.test(t), t); await x.browser.close();
+    x = await start(gym([{ id: 'a', sets: 3, dr: 1 }], mitD.log, mitD.meta)); t = await saetze(x.page);
+    p.ok('… Gegenfall, alles wie letztes Mal: Dropsatz bleibt 60 kg', /^80×11 80×\d+ 60×\d+$/.test(t), t);
+    await haken(x.page, 0); await menu(x.page, 'drop'); t = await saetze(x.page);
+    p.ok('Dropsatz im Training aus: der letzte Satz bekommt das volle Gewicht', /^80×11✓ 80×\d+ 80×\d+$/.test(t), t);
+    await menu(x.page, 'drop'); t = await saetze(x.page);
+    p.ok('… und wieder an: Dropsatz wie zuvor', /^80×11✓ 80×\d+ 60×\d+$/.test(t), t); await x.browser.close();
+
+    /* selbst gewählte Werte überstehen den Schalter vor dem ersten Haken */
+    x = await start(gym([{ id: 'a', sets: 3 }], { [t3]: { a: [[80, 10], [80, 9], [80, 8]] } }, { [t3]: { dur: 3600, plan: 'p' } }));
+    await wdh(x.page, 0, 6); await menu(x.page, 'drop'); t = await saetze(x.page);
+    p.ok('Dropsatz an vor dem ersten Haken: Satz 1 behält seine 6 Wdh', /^80×6 80×\d+ 60×\d+$/.test(t), t); await x.browser.close();
+
+    /* Erst abhaken, dann berichtigen, muss dasselbe geben wie erst berichtigen, dann abhaken */
+    const drei = gym([{ id: 'a', sets: 3 }], { [t3]: { a: [[80, 10], [80, 9], [80, 8]] } }, { [t3]: { dur: 3600, plan: 'p' } });
+    for (const v of [7, 15]) {
+      x = await start(drei); await wdh(x.page, 0, v); await haken(x.page, 0); const soll = await saetze(x.page); await x.browser.close();
+      x = await start(drei); await haken(x.page, 0); await wdh(x.page, 0, v); const ist = await saetze(x.page);
+      p.ok('Satz abgehakt, dann auf ' + v + ' berichtigt: die nächsten Sätze wie bei richtiger Eingabe', ist === soll, ist + ' statt ' + soll);
+      await haken(x.page, 0); await wdh(x.page, 0, 11); await haken(x.page, 0); const z = await saetze(x.page); await x.browser.close();
+      x = await start(drei); await haken(x.page, 0); const s11 = await saetze(x.page);
+      p.ok('… Haken weg, 11 eingetragen, neu abgehakt: wie von Anfang an', z === s11, z + ' statt ' + s11); await x.browser.close();
+    }
+    x = await start(drei); await haken(x.page, 0); await wdh(x.page, 1, 5); await wdh(x.page, 0, 7); t = await saetze(x.page);
+    p.ok('… Gegenfall: einen selbst geänderten Satz lässt die App stehen', / \d[\d,]*×5 /.test(t), t); await x.browser.close();
+
+    /* „−“ nimmt keinen erledigten Satz; ausgelassener Dropsatz: Satz 2 bleibt ein normaler Satz */
+    x = await start(gym([{ id: 'a', sets: 3, dr: 1 }], mitD.log, mitD.meta));
+    await haken(x.page, 0); await haken(x.page, 1); await menu(x.page, 'rmset'); await x.page.evaluate(() => { const b = document.querySelector('.lx-pm [data-la="rmset"]') || (document.querySelector('#l-items [data-la="menu"]').click(), document.querySelector('.lx-pm [data-la="rmset"]')); b.click(); }); await kurz(x.page);
+    t = await saetze(x.page); p.ok('„Satz weniger“ nimmt den offenen Satz, aber keinen abgehakten', t.split(' ').length === 2 && (t.match(/✓/g) || []).length === 2, t); await x.browser.close();
+    x = await start(gym([{ id: 'a', sets: 3, dr: 1 }], mitD.log, mitD.meta)); await haken(x.page, 0); await haken(x.page, 1);
+    await x.page.evaluate(() => document.querySelector('#lform').requestSubmit()); await kurz(x.page, 400);
+    let g = (await gespeichert(x.page)).K; p.ok('Dropsatz ausgelassen und beendet: die Einheit hat keinen Dropsatz', g.log[vor(0)].a.length === 2 && Array.isArray(g.meta[vor(0)].dr) && !g.meta[vor(0)].dr.length, JSON.stringify(g.meta[vor(0)]));
+    const w = await x.page.evaluate(() => { const b = [...document.querySelectorAll('#rsheet button, #rsheet [data-rs]')].find(b => /Weiter trainieren/.test(b.textContent)); if (b) b.click(); return !!b; }); await kurz(x.page, 400);
+    g = (await gespeichert(x.page)).K; p.ok('… „Weiter trainieren“: der offene Satz steht wieder als Dropsatz da', w && g.live && g.live.items[0].dr === 1 && g.live.items[0].sets.length === 3, JSON.stringify(g.live && g.live.items)); await x.browser.close();
+    x = await start(gym([{ id: 'a', sets: 3, dr: 1 }], mitD.log, mitD.meta)); for (const j of [0, 1, 2]) await haken(x.page, j);
+    await x.page.evaluate(() => document.querySelector('#lform').requestSubmit()); await kurz(x.page, 400);
+    g = (await gespeichert(x.page)).K; p.ok('… Gegenfall, Dropsatz gemacht: nichts Zusätzliches gespeichert, der Plan sagt es', g.log[vor(0)].a.length === 3 && !g.meta[vor(0)].dr, JSON.stringify(g.meta[vor(0)])); await x.browser.close();
+
+    /* „Einheit ändern“: Dropsatz weg heißt keiner mehr an diesem Tag; Dauer 0 heißt keine Angabe; ändert er nichts daran, bleibt beides */
+    const aendern = async f => { const y = await auf(gym([{ id: 'a', sets: 3, dr: 1 }], mitD.log, mitD.meta)); await reiter(y.page, 'training', 'kraft'); await y.page.click('#v-training [data-k="ordnen"]'); await kurz(y.page, 300); await y.page.click('#osheet [data-o="einheiten"]'); await kurz(y.page, 150); await y.page.click('#osheet [data-k="day"][data-d="' + vor(3) + '"]'); await kurz(y.page, 300); await y.page.click('#rs-edit'); await kurz(y.page, 300);
+      await f(y.page); await y.page.evaluate(() => document.querySelector('#kform').requestSubmit()); await kurz(y.page, 300); const k = (await gespeichert(y.page)).K; await y.browser.close(); return k; };
+    g = await aendern(async q => { await q.click('#kform [data-ka="rmset"][data-s="2"]'); await kurz(q); });
+    p.ok('Einheit ändern, Dropsatz gelöscht: die Übung hat an dem Tag keinen mehr, Dauer und Plan bleiben', JSON.stringify(g.meta[t3]) === JSON.stringify({ dur: 3600, plan: 'p', dr: [] }) && g.log[t3].a.length === 2, JSON.stringify(g.meta[t3]));
+    g = await aendern(async q => { await q.click('#kform [data-ka="rmset"][data-s="1"]'); await kurz(q); });
+    p.ok('… Gegenfall, normaler Satz gelöscht: der Dropsatz bleibt einer', JSON.stringify(g.meta[t3].dr) === '["a"]', JSON.stringify(g.meta[t3]));
+    g = await aendern(async q => { await q.click('#k-dur'); await kurz(q, 150); await q.keyboard.type('0'); await q.keyboard.press('Enter'); await kurz(q, 150); });
+    p.ok('Dauer auf 0: keine Angabe mehr', g.meta[t3].dur === 0 && g.meta[t3].plan === 'p', JSON.stringify(g.meta[t3]));
+
+    /* Supersatz endet, wenn seine letzte Übung geht */
+    x = await start(gym([{ id: 'a', sets: 2, su: 1 }, { id: 'b', sets: 2 }, { id: 'c', sets: 2 }]));
+    await x.page.click('[data-la="tab"][data-i="1"]'); await kurz(x.page, 100); await menu(x.page, 'rm'); await x.page.evaluate(() => { const b = document.querySelector('.lx-pm [data-la="rm"]') || (document.querySelector('#l-items [data-la="menu"]').click(), document.querySelector('.lx-pm [data-la="rm"]')); b.click(); }); await kurz(x.page);
+    g = (await gespeichert(x.page)).K.live.items; if (g.length === 3) { await x.page.evaluate(() => { const b = document.querySelector('.lx-pm [data-la="rm"]'); if (b) b.click(); }); await kurz(x.page); g = (await gespeichert(x.page)).K.live.items; }
+    p.ok('Übung am Ende eines Supersatzes entfernt: die davor hängt nicht an der nächsten', g.length === 2 && g[0].id === 'a' && !g[0].su, JSON.stringify(g.map(o => [o.id, o.su]))); 
+    await x.browser.close();
+    /* Übung löschen: steht sie im laufenden Training, geht es nicht; sonst sagt der Knopf, wie viele Einheiten sie verlieren */
+    const weg = async live => { const y = await auf(gym([{ id: 'a', sets: 3, dr: 1 }], mitD.log, mitD.meta, live)); await blaetterZu(y.page); await kurz(y.page); await reiter(y.page, 'training', 'kraft'); await y.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await y.page.click('#v-training [data-k="ordnen"]'); await kurz(y.page, 300);
+      await y.page.click('#osheet [data-o="uebungen"]'); await kurz(y.page, 150); await y.page.click('#osheet [data-k="ex"][data-id="a"]'); await kurz(y.page, 300); await y.page.click('#xs-mehr'); await kurz(y.page, 200); await y.page.click('#ub-del'); await kurz(y.page, 100);
+      const t = await y.page.evaluate(() => [document.querySelector('#ub-del').textContent, document.querySelector('#ub-err').hidden ? '' : document.querySelector('#ub-err').textContent, document.querySelector('#ub-del').scrollWidth <= document.querySelector('#ub-del').clientWidth]); await y.page.click('#ub-del'); await kurz(y.page, 200);
+      const da = !!(await gespeichert(y.page)).K.ex.a; await y.browser.close(); return JSON.stringify([...t, da]); };
+    t = await weg(null); p.ok('Übung löschen: der Knopf nennt die Folge, der zweite Tipp löscht', t === '["Löschen? 1 Einheit verliert sie. Noch einmal tippen.","",true,false]', t);
+    t = await weg({ plan: 'p', start: UHR.getTime() - 6e5, last: null, date: vor(0), items: [{ id: 'a', sets: [{ w: '80', r: '10', done: true }] }] });
+    p.ok('… im laufenden Training gesperrt, mit Satz', t === '["Übung löschen","Diese Übung steht im laufenden Training. Beende es zuerst.",true,true]', t);
+  }
+
   await p.ende();
 });
