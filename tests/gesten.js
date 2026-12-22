@@ -140,13 +140,13 @@ lauf(async () => {
   const imBild = await page.evaluate(() => { const s = document.querySelector('#v-gewicht svg.scrub').getBoundingClientRect(), r = document.querySelector('#v-gewicht .g-scrub rect').getBoundingClientRect(); return r.left >= s.left - 1 && r.right <= s.right + 1; });
   P.ok('das Schild liegt ganz im Graphen', imBild);
   /* Linie (v91): eine weiche Kurve, die durch jeden echten Wert geht (jedes Kurvenstück endet auf dem nächsten Punkt aus data-pts) und dazwischen nicht überschwingt
-     (die Stützpunkte liegen zwischen den beiden Werten). Die Fläche darunter trägt den Verlauf, auf der Linie sitzen keine festen Punkte mehr. */
+     (die Stützpunkte liegen zwischen den beiden Werten). Die Fläche darunter trägt den Verlauf (seit Bausitzung 2 in der Farbe der Familie Körper, gf…f), auf der Linie sitzen keine festen Punkte mehr. */
   const linie = await page.evaluate(() => { const s = document.querySelector('#v-gewicht svg.scrub'), pts = JSON.parse(s.dataset.pts), d = s.querySelector('.g-trend').getAttribute('d'), teile = d.split(' C');
     const seg = teile.slice(1).map(t => t.trim().split(' ').map(Number)), y0 = Number(teile[0].split(' ')[1]);
     const durch = seg.every((a, i) => Math.abs(a[4] - pts[i + 1][0]) < 0.11 && Math.abs(a[5] - pts[i + 1][1]) < 0.11);
     const ruhig = seg.every((a, i) => { const von = i ? seg[i - 1][5] : y0, lo = Math.min(von, a[5]) - 0.11, hi = Math.max(von, a[5]) + 0.11; return a[1] >= lo && a[1] <= hi && a[3] >= lo && a[3] <= hi; });
     return { n: seg.length, pts: pts.length, durch, ruhig, flaeche: getComputedStyle(s.querySelector('.g-area')).fill, punkte: s.querySelectorAll('.g-pos').length }; });
-  P.ok('Linie: Kurve durch jeden echten Wert, ohne Überschwingen; Fläche mit Verlauf; keine festen Punkte', linie.n === linie.pts - 1 && linie.durch && linie.ruhig && /g-fade/.test(linie.flaeche) && linie.punkte === 0, JSON.stringify(linie));
+  P.ok('Linie: Kurve durch jeden echten Wert, ohne Überschwingen; Fläche mit Verlauf; keine festen Punkte', linie.n === linie.pts - 1 && linie.durch && linie.ruhig && /g-fade|gf\d+f/.test(linie.flaeche) && linie.punkte === 0, JSON.stringify(linie));
   // Zug über den Graphen: Der Marker geht mit und wird dabei nur verschoben (ein Marker aus drei Teilen), das Schild nennt den Wert unter dem Finger
   await wischen(ctx, page, g.x + g.w * 0.2, g.y + g.h * 0.5, g.x + g.w * 0.7, g.y + g.h * 0.5, 300);
   const zug = await page.evaluate(() => { const m = document.querySelectorAll('#v-gewicht .g-scrub'); return { n: m.length, teile: m[0] ? m[0].children.length : 0, text: m[0] ? m[0].querySelector('text').textContent : '' }; });
