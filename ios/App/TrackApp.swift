@@ -274,6 +274,12 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         } else if art == "pause" {
             // Pausen-Timer (ab 3.6): Mitteilung „Pause vorbei“ planen oder streichen (sek 0); im Selbsttest keine Frage nach Mitteilungen
             if !still { Mitteilungen.pause(sek: (inhalt["sek"] as? NSNumber)?.doubleValue ?? 0, text: inhalt["text"] as? String ?? "") }
+        } else if art == "symbol" {
+            // App-Symbol (ab 4.6): w „hell“ nimmt das zweite Symbol aus dem Katalog (AppIconHell), alles andere das eigentliche. iOS sagt den Wechsel selbst an.
+            // Die Antwort kommt immer über info(): Dort steht, was wirklich gilt
+            let name: String? = inhalt["w"] as? String == "hell" ? "AppIconHell" : nil
+            guard !still, UIApplication.shared.supportsAlternateIcons, UIApplication.shared.alternateIconName != name else { auskunft(); return }
+            UIApplication.shared.setAlternateIconName(name) { fehler in DispatchQueue.main.async { self.auskunft(); if fehler != nil { self.rufe("symbolFehler") } } }
         } else if art == "einstellungen" {
             // Seite von Track. in den Einstellungen des iPhones: Dort lässt sich ein abgelehnter Zugriff auf den Kalender erlauben
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -287,6 +293,8 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
                                    "live": true, "altstore": Profil.ueberAltStore, "hintergrund": Gesundheit.shared.hintergrund, "details": Gesundheit.shared.details, "route": Gesundheit.shared.route,
                                    "sicherung": Sicherung.shared.auskunft, "uhr": Laufbuch.auskunft, "gym": Gymbuch.auskunft,
                                    "kalender": Termine.shared.zustand, "server": Hochladen.shared.auskunft, "puls": true]   // puls ab 4.3: die App meldet neue Messungen (TrackHuelle.puls)
+        // App-Symbol (ab 4.6): daran erkennt die Web-App, dass sich das Symbol wechseln lässt, und welches gerade gilt
+        if UIApplication.shared.supportsAlternateIcons { info["symbol"] = UIApplication.shared.alternateIconName == nil ? "dunkel" : "hell" }
         if let ablauf = Profil.ablauf { info["ablauf"] = ablauf.timeIntervalSince1970 * 1000 }
         rufe("info", info)
     }

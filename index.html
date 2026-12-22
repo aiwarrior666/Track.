@@ -2231,7 +2231,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v329</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v330</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -8930,6 +8930,10 @@ function eSeiteHTML(k) {
       AKZ.map(a => '<button type="button" class="chip" data-h="akz" data-v="' + a[0] + '" aria-pressed="' + (akz() === a[0]) + '"><i class="kf" style="background:' + a[2] + '"></i>' + a[1] + '</button>').join('') + '</div>' +
       '<p class="note">Färbt Knöpfe, Verweise, Ringe und die Auswahl, dazu das Licht auf Heute.</p></div>' +
     '<ul class="entries"><li>' + schalter('licht', 'Licht hinter der Seite', E.licht !== 0) + '</li></ul>' +
+    /* App-Symbol (22.12., sein Wort: „gib Einstellung, dass man auch hellen Hintergrund und dunkles Logo machen kann“): Den Zustand kennt iOS, die iPhone-App (ab 4.6) meldet ihn in info().symbol;
+       gespeichert wird hier nichts. Ohne die Angabe (Browser, ältere iPhone-App) gibt es die Wahl nicht. */
+    (hSymbol() ? secHTML('App-Symbol') + '<div class="card es-start"><div class="chips" role="group" aria-label="App-Symbol">' +
+      [['dunkel', 'Dunkel', '#0B0B0D'], ['hell', 'Hell', '#F6F6F8']].map(q => '<button type="button" class="chip" data-h="symbol" data-v="' + q[0] + '" aria-pressed="' + (hSymbol() === q[0]) + '"><i class="kf" style="background:' + q[2] + '"></i>' + q[1] + '</button>').join('') + '</div></div>' : '') +
     (HUELLE ? secHTML('Bedienung') + '<ul class="entries"><li>' + schalter('hapt', 'Haptik', E.hapt !== 0) + '</li></ul>' : '');
   if (k === 'ber') {
     const vs = [['heute', 'Heute'], ['gewicht', 'Gesundheit'], ['training', tName()]].filter(q => anV(q[0])), st = anV(E.start || 'heute') ? E.start || 'heute' : erster();
@@ -9097,6 +9101,7 @@ function einstAct(t) {
   else if (a === 'akz') { setE({ akz: v === 'blau' ? null : v }); akzSetzen(); document.querySelectorAll('#es-body [data-h="akz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hapt') setE({ hapt: an ? null : 0 });
   else if (a === 'la') setE({ la: an ? null : 0 });
+  else if (a === 'symbol') { if (hSymbol() && hSymbol() !== v) { hPost({ art: 'symbol', w: v }); document.querySelectorAll('#es-body [data-h="symbol"]').forEach(b => b.setAttribute('aria-pressed', b === t)); } return; }   // iOS wechselt und antwortet mit info()
   else if (a === 'wg') { setE({ wg: v === 'g' ? 'g' : null }); document.querySelectorAll('#es-body [data-h="wg"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hgw') { setE({ hgw: an ? null : 0 }); if (!an) hgwWach(); const n = $('#es-hgw'); if (n) n.textContent = hgwSatz(); }   // bewusst aus: Wer danach einschaltet, gleicht neu ab (hgwRuht)
   else if (a === 'hVerb') return hPost({ art: 'health' });
@@ -10094,6 +10099,7 @@ document.addEventListener('contextmenu', e => { if (zug || zLang) e.preventDefau
    Hin: Nach jedem Speichern geht ein kleiner Stand an die Hülle, für das Widget und die Mitteilung zur Sicherung; dazu die Sicherung selbst, wenn die Hülle sie ablegt.
    Zurück: Die Hülle ruft window.TrackHuelle auf (Läufe aus Health, Auskunft über die App, Kurzbefehl, Eingang, Sicherung). */
 const HUELLE = (() => { try { return window.webkit.messageHandlers.track || null; } catch (e) { return null; } })();
+const hSymbol = () => HUELLE && (hInfo.symbol === 'hell' || hInfo.symbol === 'dunkel') ? hInfo.symbol : '';   // App-Symbol auf dem Home-Bildschirm (iPhone-App ab 4.6)
 let hInfo = {}, hTimer = 0, hFaelligAlt = null, hGwAlt = '';
 function hPost(o) { try { HUELLE.postMessage(o); } catch (e) {} }
 /* ---------- Gesundheit: Nacht ---------- */
@@ -11957,7 +11963,7 @@ if (HUELLE) window.TrackHuelle = {
      an dem die App benutzt wird, eine Datei, auch wenn sie über Mitternacht offen blieb. Nur einmal je Tag: Käme info() einmal als Antwort auf eine Sicherung,
      liefe es sonst bei einem Fehler endlos hin und her. */
   info(o) {
-    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue(), ganz = JSON.stringify(hInfo);
+    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue(), ganz = JSON.stringify(hInfo), syVor = hSymbol();
     hInfo = Object.assign({}, o && typeof o === 'object' ? o : null); hInfo.sicherung = sNorm(hInfo.sicherung); hInfo.uhr = uhrNorm(hInfo.uhr); hInfo.gym = gymNorm(hInfo.gym);
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
@@ -11967,10 +11973,13 @@ if (HUELLE) window.TrackHuelle = {
     const still = nwFrage && JSON.stringify(hInfo) === ganz; nwFrage = false;
     sGemeldet(); hPaint(); if (!still) renderTraining(); hTr(); hPause(); if (!still) detailsFragen(true); svNaechteHolen(); nwWarten();
     if (JSON.stringify(hInfo.sicherung) + ablaufDue() !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
+    if (edlg.open && hSymbol() !== syVor) paintE();   // App-Symbol gewechselt: Es gilt, was iOS meldet
     if (hInfo.health === 'an' && hGwAlt !== 'an') { hGwAlt = 'an'; hSoon(); }   // Health ist jetzt verbunden: die Gewichte gleich mitschicken
     const s = hInfo.sicherung, tk = todayKey();
     if (s && sTag !== tk) { sTag = tk; if (s.t < new Date().setHours(0, 0, 0, 0)) sOffen = true; sJetzt(); }
   },
+  /* iOS hat das App-Symbol nicht gewechselt (iPhone-App ab 4.6): Die Wahl springt auf das zurück, was gilt */
+  symbolFehler() { if (edlg.open) paintE(); melde('Das Symbol ließ sich nicht wechseln'); },
   /* Stand der Sicherung nach einem Schreibversuch und nach der Wahl oder Abwahl eines Ordners. Der Satz „Sicherung gespeichert: …“ von vorhin weicht ihm;
      andere Sätze (eingelesen, abgebrochen) bleiben stehen, außer die iPhone-App meldet einen Fehler: Der geht vor.
      Kommt ein Ordner dazu oder fällt er weg, ändert sich die Liste der Zeile: Dann wird Heute neu gezeichnet, sonst nur der Text nachgeführt. */

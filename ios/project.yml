@@ -9,8 +9,8 @@ options:
   developmentLanguage: de
 settings:
   base:
-    MARKETING_VERSION: "4.5"
-    CURRENT_PROJECT_VERSION: "40"
+    MARKETING_VERSION: "4.6"
+    CURRENT_PROJECT_VERSION: "41"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     GENERATE_INFOPLIST_FILE: YES
@@ -42,6 +42,8 @@ targets:
         INFOPLIST_KEY_NSHealthShareUsageDescription: "Track. trägt deine Läufe und Gym-Einheiten aus Health von selbst ein (Strecke, Dauer, Puls, Laufwerte der Uhr, VO2max, Ruhepuls), liest Schlaf und HRV für deinen Tagesplan mit Claude und übernimmt dein Gewicht aus anderen Apps."
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Track. schreibt dein Gewicht nach Health, damit es dort neben deinen anderen Werten steht."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # zweites Symbol (hell, ab 4.6): wählbar in Einstellungen → Darstellung
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIconHell
         CODE_SIGN_ENTITLEMENTS: Info/Track.entitlements
   TrackWidget:
     type: app-extension
