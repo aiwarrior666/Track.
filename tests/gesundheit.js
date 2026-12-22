@@ -45,7 +45,7 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: daten(naechte()) });
     await bereich(page, 'gewicht');
     /* Seit 18.12. (PLAN-GESUNDHEIT.md): Erholung und Schlaf als eigene Seiten; vorne die Erholung mit den Kacheln der Nacht, der Schlaf mit Dauer, Phasen und den Schlaf-Werten */
-    gleich('Umschalter Alter | Erholung | Schlaf | Gewicht, Erholung gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Alter', 'Erholung*', 'Schlaf', 'Gewicht']);
+    gleich('Umschalter Schlaf | Erholung | Alter | Gewicht, Erholung gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Schlaf', 'Erholung*', 'Alter', 'Gewicht']);
     gleich('Titel der Nacht', await text(page, '#v-gewicht .mnav b'), 'Letzte Nacht');
     await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(80);
     /* Auftrag 19.12.: ohne „· x min wach“ (steht in den Phasen), Kacheln mit Schlafscore (breit), Bilanz, Bedarf; „Schlaf“ raus, Kern rein */
@@ -98,7 +98,7 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: daten({}) });
     await bereich(page, 'gewicht');
-    gleich('mit App auch ohne Nächte: Umschalter (seit 19.12. mit Belastung), Gewicht gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Alter', 'Erholung', 'Belastung', 'Schlaf', 'Gewicht*']);
+    gleich('mit App auch ohne Nächte: Umschalter (seit 19.12. mit Belastung), Gewicht gewählt', await page.$$eval('#v-gewicht [data-g="sub"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), ['Schlaf', 'Erholung', 'Belastung', 'Alter', 'Gewicht*']);
     await page.click('#v-gewicht [data-g="sub"][data-v="erholung"]'); await page.waitForTimeout(80);
     p.ok('Nacht ohne Daten: Hinweis', (await text(page, '#v-gewicht')).includes('Noch keine Nacht'));
     const kp = naechte(), liste = Object.keys(kp).map(d => Object.assign({ d }, kp[d]));
