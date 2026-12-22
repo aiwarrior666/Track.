@@ -1,0 +1,21 @@
+import os,shutil
+B='ARBEITSORDNER/var/'; neu=open('/home/user/Track./index.html',encoding='utf-8').read(); kern=open(B+'alter-kern.js').read()
+IC={'A':'<path d="M12 9.8c1.4 0 2.4.9 2.4 2.2s-1 2.3-2.4 2.3-2.3-1-2.3-2.3.9-2.2 2.3-2.2z"/><path d="M12.2 6.4c3.2 0 5.5 2.4 5.5 5.6s-2.500 5.600-5.700 5.600S6.400 15.300 6.400 12.100s2.600-5.700 5.800-5.700z"/><path d="M12 3c5 0 9 4 9 9s-3.800 9-9 9-9-4-9-9 4.100-9 9-9z"/>',
+ 'B':'<path d="M15.4 3.3L17.4 4.6L18.8 6.6L19.3 8.8L19.1 10.9L18.4 12.7L17.3 14.1L16.2 15.1L15.2 16.0L14.1 16.8L12.9 17.6L11.3 18.4L9.4 18.7L7.3 18.5L5.2 17.4L3.6 15.7L2.8 13.4L2.9 11.0L3.9 8.9L5.5 7.3L7.5 6.4L9.4 6.1L11.1 6.4L12.6 6.8L13.8 7.2L15.1 7.8L16.5 8.4L17.9 9.4L19.1 10.9L20.0 12.9L20.1 15.1L19.4 17.4L17.8 19.3L15.7 20.4L13.3 20.6L11.1 20.0L9.4 18.7L8.2 17.2L7.5 15.6L7.2 14.1L7.0 12.8L6.8 11.4L6.7 9.9L6.8 8.2L7.5 6.4L8.8 4.7L10.7 3.4L13.0 2.9L15.4 3.3z"/>',
+ 'C':'<circle cx="14.1" cy="14.8" r="0.62" fill="currentColor" stroke="none"/><circle cx="8.0" cy="11.3" r="0.65" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.6" r="0.68" fill="currentColor" stroke="none"/><circle cx="10.7" cy="16.8" r="0.70" fill="currentColor" stroke="none"/><circle cx="9.5" cy="7.3" r="0.73" fill="currentColor" stroke="none"/><circle cx="17.4" cy="14.0" r="0.75" fill="currentColor" stroke="none"/><circle cx="6.4" cy="14.3" r="0.78" fill="currentColor" stroke="none"/><circle cx="14.7" cy="6.2" r="0.80" fill="currentColor" stroke="none"/><circle cx="14.0" cy="18.4" r="0.83" fill="currentColor" stroke="none"/><circle cx="5.9" cy="8.5" r="0.85" fill="currentColor" stroke="none"/><circle cx="19.1" cy="10.4" r="0.88" fill="currentColor" stroke="none"/><circle cx="7.7" cy="18.2" r="0.90" fill="currentColor" stroke="none"/><circle cx="11.0" cy="4.2" r="0.93" fill="currentColor" stroke="none"/><circle cx="18.2" cy="17.2" r="0.95" fill="currentColor" stroke="none"/><circle cx="3.7" cy="12.3" r="0.98" fill="currentColor" stroke="none"/><circle cx="18.1" cy="6.0" r="1.00" fill="currentColor" stroke="none"/><circle cx="11.6" cy="20.8" r="1.03" fill="currentColor" stroke="none"/><circle cx="6.2" cy="5.1" r="1.05" fill="currentColor" stroke="none"/><circle cx="21.2" cy="13.2" r="1.08" fill="currentColor" stroke="none"/><circle cx="4.2" cy="17.4" r="1.10" fill="currentColor" stroke="none"/><circle cx="14.1" cy="2.5" r="1.12" fill="currentColor" stroke="none"/>'}
+G={'A':'#C9D3E3','B':'#D8A866','C':'#2DD4BF'}
+P={'A':('#FFB86B','#DDD0FF','#9F7AF5','#6246E4'),'B':('#FCD34D','#5EEAD4','#8B7CF8','#5B45E0'),'C':('#FDE68A','#F78FB3','#9B6BFF','#3D55DB')}
+for v in 'ABC':
+    s=neu
+    a=s.index('let alRaf = 0;'); e=s.index('/* ---------- Server ---------- */',a); s=s[:a]+kern.replace('MALEN',open(B+v+'.js').read())+s[e:]
+    a=s.index("alter: '<path"); e=s.index("', erholung:",a); s=s[:a]+"alter: '"+IC[v]+s[e:]
+    css='.al:not(.alt) .al-d{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent}'
+    css+=':root{--ph0:%s;--ph1:%s;--ph2:%s;--ph3:%s;--pf-gewicht:%s}'%(P[v]+(G[v],))
+    s=s.replace("gFam('koerper', null, VH);   // Bausitzung 2","gFam('gewicht', null, VH);   // Bausitzung 2").replace("knopf('var(--pf-koerper)', 'Ziel","knopf('var(--pf-gewicht)', 'Ziel").replace("hSpark(ps, null, 'var(--pf-koerper)')","hSpark(ps, null, 'var(--pf-gewicht)')").replace('button[data-v="gewicht"]::before{background:var(--pf-koerper)}','button[data-v="gewicht"]::before{background:var(--pf-gewicht)}')
+    css+='.gwk[data-v="gewicht"],.hk-gewicht,.vw-hk[data-v="gewicht"]{--pg:var(--pf-gewicht)!important}'
+    s=s.replace('</style>',css+'</style>',1)
+    os.makedirs(B+v,exist_ok=True); open(B+v+'/index.html','w',encoding='utf-8').write(s)
+os.makedirs(B+'Heute',exist_ok=True); shutil.copy('ARBEITSORDNER/alt/index.html',B+'Heute/index.html')
+for v in 'ABC':
+    f=B+v+'/index.html'; s=open(f,encoding='utf-8').read()
+    s=s.replace('</style>',':root{--pf-koerper:%s;--pf-koerper2:%s;--pf-koerper3:%s}</style>'%(G[v],G[v],G[v]),1); open(f,'w',encoding='utf-8').write(s)

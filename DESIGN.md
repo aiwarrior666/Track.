@@ -3,8 +3,8 @@
 **Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“; ausgebaut in v325, Nachtblau auch).** Was hier steht, gilt; Überholtes liegt in `ARCHIV.md` und `BEREICHE.md`.
 
 **Feste Regeln aus der Bausitzung 2 (v329, 21./22.12., seine Wahl je Tafel 1–10; gehen den älteren Regeln darunter vor):**
-- **Familien** (5A, 8, 9, 10): je Familie eine Farbe an Punkt, Leiste, Linie und Fläche, Variablen `--pf-<familie>` (2 = kräftiger, 3 = heller): Herz `#FF375F` (Ruhepuls, Tagespuls, HRV, Herzfrequenzabfall) · Atmung `#22D3EE` (SpO₂, Atemfrequenz) · Schlaf `#8B5CF6` (Dauer, StrideSleep., Bilanz, Bedarf) · Belastung `#0A84FF` (StrideLoad., Trainingsdauer, Energie, Schritte) · Körper `#F97316` (Gewicht, Temperatur) · Erholung `#30D158` · Training `#A3E635` (Gym, Kraft, Cardio, VO2max, Laufeffizienz; auch Licht des Bereichs) · Alter Signatur (`--sig-1…3`). Strich des gewählten Reiters in der Farbe seiner Familie.
-- **Titelpunkt** jeder Seite = Punkt des Schriftzugs „Stride.“ im Signatur-Verlauf (das Symbol selbst ist seit v330 ohne Farbe und ohne Punkt) (`.mark .dot`), nicht mehr je Bereich.
+- **Familien** (5A, 8, 9, 10): je Familie eine Farbe an Punkt, Leiste, Linie und Fläche, Variablen `--pf-<familie>` (2 = kräftiger, 3 = heller): Herz `#FF375F` (Ruhepuls, Tagespuls, HRV, Herzfrequenzabfall) · Atmung `#22D3EE` (SpO₂, Atemfrequenz) · Schlaf `#8B5CF6` (Dauer, Schlafscore, Bilanz, Bedarf) · Belastung `#0A84FF` (StrideLoad., Trainingsdauer, Energie, Schritte) · Körper `#F97316` (Gewicht, Temperatur) · Erholung `#30D158` · Training `#A3E635` (Gym, Kraft, Cardio, VO2max, Laufeffizienz; auch Licht des Bereichs) · Alter Signatur (`--sig-1…3`). Strich des gewählten Reiters in der Farbe seiner Familie.
+- **Titelpunkt** jeder Seite blau (`--sig-1`, sein Wort 22.12.: blau statt violett), nicht je Bereich (`.mark .dot`).
 - **Belastung blau** (löst „immer Orange“ ab): Verlauf den Bogen entlang hell `#68ADF3` → `#0A84FF` an der Obergrenze des Ziels → kräftiger `#0047C2` darüber (`BL_HELL/TIEF/ROT`, `blF`).
 - **Bögen** (1A): überall der Dreiviertel-Bogen (`bgSVG`), auf Heute und im Kopf der Seiten Erholung und Belastung (Karte: Bogen links, Wort und Satz rechts). Kein voller Ring.
 - **Regel 7, Farbe nach Wert**: nur Vital- und Nachtwerte (HRV, Ruhepuls, SpO₂, Atemfrequenz, Temperatur, Puls der Nacht, Herzfrequenzabfall, Schlafwerte, Tagespuls): im eigenen Bereich die Familienfarbe, Ausreißer nach oben weich kräftiger (`--pf-…2`), nach unten heller (`--pf-…3`); ohne eigenen Bereich die mittleren 60 % (`gMitte`). Nicht bei Verläufen, deren Richtung Fortschritt ist (Gewicht, Kraft, VO2max, Laufeffizienz, Übung, Läufe, Alter).
@@ -14,7 +14,9 @@
 - **Reiter der Seite** (4B): Symbol 20 mit kleinem Wort darunter (`.subtabs.sym`, `RT_SY`), gleich breite Felder, in Gesundheit und Training.
 - **Punkt an Kacheln** (6B): 7 px mit Schein, ohne Ring, an jeder Kachel; Gewicht und Training stehen im Raster der Vitalwerte.
 - **Schrift der Zahlen** (v331): Track Mono gibt es nur in 400; nie fett auszeichnen, sonst zeichnet das iPhone sie künstlich fett. Einheiten kurz: „kg/Woche“, „/min“.
-- **Namen**: die fünf eigenen Werte heißen StrideAge., StrideRecovery., StrideLoad., StrideSleep., StrideStress. (`NAM`); nirgends der Name einer anderen App in der Oberfläche. Schmal (≤ 360 px) bricht „Stride…“ auf Heute in zwei Zeilen.
+- **Namen** (sein Wort 22.12., „Stride…“ war ihm zu billig): Biologisches Alter, Erholung, Belastung, Schlafscore, Stress (`NAM`); nirgends der Name einer anderen App in der Oberfläche.
+- **Einordnung** (sein Wort 22.12.): „normal“, „über normal“, „unter normal“, nie „wie sonst“. Gute Richtung: Wort und Punkt in der Signaturfarbe, nicht grün; schlechte Richtung rot.
+- **Phasenleiste** ohne Schein; nur die Punkte vor Wach, REM, Kern, Tief leuchten (sein Wort 22.12.).
 - **Jede Kachel öffnet ihre Ebene** (Blatt mit Statistik), auf Heute ohne Umweg über eine Seite.
 
 **Feste Regeln aus dem großen Bau (v325, 21.12., seine Wahl je Tafel, „überall anwenden“):**

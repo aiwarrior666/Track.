@@ -1,0 +1,10 @@
+    /* Jahresringe: je Lebensjahr ein Ring, außen gestrichelt die Jahre bis zum echten Alter */
+    const n = Math.max(1, Math.round(a.alter)), m = Math.max(n, Math.round(a.echt)), ri = R * 0.48, dr = (R * 0.97 - ri) / (m - 1);
+    const form = (q, w) => 1 + 0.030 * Math.sin(2 * w + 0.7 + q * 0.09 + t * 0.10) + 0.022 * Math.sin(3 * w - 1.1 - q * 0.13 - t * 0.13) + 0.012 * Math.sin(5 * w + q * 0.21 + t * 0.17);
+    const ring = q => { c.beginPath(); for (let i = 0; i <= 140; i++) { const w = i / 140 * 2 * Math.PI, r = (ri + dr * q * k) * (1 + (form(q, w) - 1) * (0.35 + 0.65 * q / m)); c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(w) * r, cy + Math.sin(w) * r); } };
+    for (let q = 0; q < m; q++) { const u = q / (m - 1), da = q < n, w = still ? 0 : glocke(u, ph * 1.35, 0.13) * Math.pow(1 - ph, 1.2), jung = q === n - 1;
+      ring(q); c.strokeStyle = da ? sigF(Math.min(1, q / Math.max(1, n - 1))) : '#8B5CF6'; c.setLineDash(da ? [] : [1.5, 5]); c.lineCap = 'round';
+      c.globalAlpha = k * (da ? Math.min(1, 0.26 + 0.34 * Math.pow(q / n, 1.4) + 0.24 * (q * 7 % 5) / 5 + 0.6 * w + (jung ? 0.4 : 0)) : 0.42); c.lineWidth = jung ? 2.2 : da ? 0.9 + 0.9 * (q * 3 % 4) / 4 : 1.1;
+      c.shadowColor = '#8B5CF6'; c.shadowBlur = jung ? 12 * dpr : 0; c.stroke(); }
+    c.setLineDash([]);
+    { const w = -0.9 + gier * 0.6, q = n - 1, r = (ri + dr * q * k) * (1 + (form(q, w) - 1) * (0.35 + 0.65 * q / m)); c.globalAlpha = k; c.fillStyle = '#fff'; c.shadowColor = '#A78BFA'; c.shadowBlur = 16 * dpr; c.beginPath(); c.arc(cx + Math.cos(w) * r, cy + Math.sin(w) * r, 3.4 + 1.2 * puls, 0, 7); c.fill(); }

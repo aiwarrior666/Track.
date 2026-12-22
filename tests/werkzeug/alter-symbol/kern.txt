@@ -1,0 +1,24 @@
+let alRaf = 0;
+function alLos() {
+  cancelAnimationFrame(alRaf);
+  const cv = document.querySelector('#v-gewicht .al-cv'); if (!cv) return;
+  const box = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(box.width), H = Math.round(box.height); if (!W || !H) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const a = alRechne(todayKey()), rp = a && a.teile.find(x => x.k === 'rp'), bpm = rp ? Math.max(40, Math.min(100, rp.x)) : 60;
+  const still = ruhig(), cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.47, ein = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3), glocke = (x, m, b) => Math.exp(-Math.pow((x - m) / b, 2));
+  const zg = { gier: 0, v: 0, an: false, x: 0, t: 0, weg: 0 }, sec = cv.parentNode;
+  let t0 = 0, tl = 0, gier = 0;
+  const bild = now => {
+    if (!cv.isConnected || $('#v-gewicht').hidden) return;
+    if (!t0) t0 = tl = now;
+    const t = still ? 0 : (now - t0) / 1000, dt = Math.min(0.05, (now - tl) / 1000); tl = now; gier += 0.3 * dt;
+    const k = still ? 1 : ein(t / 1.8), ph = (t * bpm / 60) % 1, puls = still ? 0 : glocke(ph, 0.08, 0.06) + 0.45 * glocke(ph, 0.3, 0.07);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, W, H);
+    MALEN
+    c.globalAlpha = 1; c.shadowBlur = 0;
+    if (!still) alRaf = requestAnimationFrame(bild);
+  };
+  alRaf = requestAnimationFrame(bild);
+}
+

@@ -1,0 +1,8 @@
+    /* Lebensblüte: ein Punkt je Lebensmonat, geordnet wie die Kerne einer Sonnenblume; außen die jüngsten */
+    const n = Math.round(a.alter * 12), m = Math.max(n, Math.round(a.echt * 12)), ri = 0.52;
+    for (let i = 0; i < m; i++) { const u = (i + 0.5) / m, r = R * Math.sqrt(ri * ri + (0.98 * 0.98 - ri * ri) * u) * (0.72 + 0.28 * k), w = i * 2.39996323 + gier * 0.35 + (1 - k) * 2, da = i < n;
+      const l = still ? 0 : glocke(u, ph * 1.4, 0.10) * Math.pow(1 - ph, 1.1), x = cx + Math.cos(w) * r, y = cy + Math.sin(w) * r, neu = Math.max(0, 1 - (n - 1 - i) / 12);
+      const g = (1.5 + 2.3 * u) * (1 + 0.5 * l) * (0.4 + 0.6 * k);
+      c.shadowBlur = 0;
+      if (da) { c.globalAlpha = Math.min(1, k * (0.42 + 0.45 * u + 0.5 * l)); c.fillStyle = neu > 0 ? fMix('#8B5CF6', '#FFFFFF', 0.25 + 0.7 * neu) : sigF(u * m / n); if (neu > 0) { c.shadowColor = '#A78BFA'; c.shadowBlur = 9 * dpr; } c.beginPath(); c.arc(x, y, g, 0, 7); c.fill(); }
+      else { c.globalAlpha = 0.5 * k; c.strokeStyle = '#8B5CF6'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, g * 0.8, 0, 7); c.stroke(); } }
