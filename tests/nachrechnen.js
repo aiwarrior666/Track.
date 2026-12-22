@@ -158,13 +158,13 @@ lauf(async () => {
     gleich('Gegenfall: Sätze ohne Gewicht zählen je 2: 44 %', await zahl(), '44');
 
     /* d) Ruhepuls und gemessener Höchstpuls. Ohne Geburtstag Pulsmax 190. Heute kein Ruhepuls; davor 48 (1 Tag zurück), 52 (3), 58 (7), 40 (8: zählt nicht mehr) → Median 52.
-          Vor 89 Tagen 2 min bei 190–195 und 1 min bei 185–190 → Pulsmax 195 (obere Kante).
+          Vor 89 Tagen 2 min bei 195–200 und 1 min bei 190–195 → Pulsmax 195 (untere Kante, seit v330; bis v329 die obere: eine Zahl, die niemand gemessen hat).
           30 min bei 142,5: x = 90,5 ÷ 143 = 0,63287 → 0,63287 · 0,64 · e^(1,21510) = 0,40503 · 3,37064 = 1,36523 je min → 40,96 → 100 · (1 − e^(−0,37234)) = 31,1 → 31 %
           Daneben: vor 90 Tagen statt 89 → zählt nicht, Pulsmax 190: x = 90,5 ÷ 138 = 0,65580 → 0,41971 · e^(1,25913) = 0,41971 · 3,52236 = 1,47837 → 44,35 → 33,2 → 33 %
           Daneben: nur 1,9 min in der Stufe, oder die Stufe darunter leer → 33 %.
           (Ruhepuls fest 60: x = 82,5 ÷ 135 → 29 %. Zählte der 8. Tag zurück mit oder der 7. nicht: Median 50 → 32 %.) */
     const ruhe = { [vor(1)]: { rp: 48 }, [vor(3)]: { rp: 52 }, [vor(7)]: { rp: 58 }, [vor(8)]: { rp: 40 } };
-    const mitMax = (tag, oben, darunter) => daten(Object.assign({}, ruhe, { [TK]: { hh: HH({ 20: 30 }) }, [vor(tag)]: { hh: HH({ 30: oben, 29: darunter }) } }));
+    const mitMax = (tag, oben, darunter) => daten(Object.assign({}, ruhe, { [TK]: { hh: HH({ 20: 30 }) }, [vor(tag)]: { hh: HH({ 31: oben, 30: darunter }) } }));
     await laden(page, mitMax(89, 2, 1));
     gleich('Belastung: Ruhepuls = Median der 7 Tage davor (52), Höchstpuls vor 89 Tagen gemessen (195): 31 %', await zahl(), '31');
     await laden(page, mitMax(90, 2, 1));
@@ -418,11 +418,15 @@ lauf(async () => {
     gleich('… in 42:00: langsamer als vorhergesagt', await fazitMit(wk(2520)), ['down', 'Langsamer als vorhergesagt', '0:38 über der Prognose von 41:22']);
 
     /* Gleiche Runde: früherer Lauf mit derselben Strecke (Start, Mitte, Ziel gleich) und bis 8 % anderer Länge. Heute 5,00 km in 25:00, Puls 150; am 1.12. 5,40 km (genau 8 %) in 26:00,
-       Puls 148 → gleiche Runde, 1:00 schneller, Puls +2. Daneben: 5,45 km (9 %) → keine gleiche Runde. */
+       Puls 148 → gleiche Runde. Seit v330: über 2 % anderer Länge zählt die Pace: 1500 ÷ 5 = 300 gegen 1560 ÷ 5,4 = 288,9 s/km → 0:11 /km langsamer (bis v329 „1:00 schneller“ für den langsameren Lauf).
+       5,10 km (genau 2 %) → Zeit: 1:00 schneller; 5,11 km → Pace: 305,3 → 0:05 /km schneller. Daneben: 5,45 km (9 %) und andere Art → keine gleiche Runde. */
     const rt = [[50.1, 8.6, 0, 100], [50.105, 8.6, 750, 100], [50.1, 8.6, 1500, 100]];
     const runde = m => ({ q: { d: '2026-12-01', m, s: 1560, hr: 148, a: 'z2', dv: 3, rt }, a: { d: '2026-12-08', m: 5000, s: 1500, hr: 150, a: 'z2', dv: 3, rt } });
     const gleicheRunde = async runs => { await laden(page, cd(runs)); await lauf1('a'); return page.evaluate(() => { const k = [...document.querySelectorAll('#an-body .l-fazit')].slice(1).map(e => e.innerText.replace(/\s+/g, ' ').trim()); return [/Gleiche Runde/.test(document.querySelector('#an-body').innerText), k.join(' | ')]; }); };
-    gleich('Gleiche Runde bei 8 % anderer Länge: 1:00 schneller als am 1. Dezember, Puls +2', await gleicheRunde(runde(5400)), [true, '1:00 schneller als am 1. Dezember 2026, Puls +2 S/min']);
+    gleich('Gleiche Runde bei 8 % anderer Länge: nach der Pace 0:11 /km langsamer, Puls +2', await gleicheRunde(runde(5400)), [true, '0:11 /km langsamer als am 1. Dezember 2026, Puls +2 S/min']);
+    gleich('… bei 2 % nach der Zeit: 1:00 schneller', await gleicheRunde(runde(5100)), [true, '1:00 schneller als am 1. Dezember 2026, Puls +2 S/min']);
+    gleich('… knapp darüber nach der Pace: 0:05 /km schneller', await gleicheRunde(runde(5111)), [true, '0:05 /km schneller als am 1. Dezember 2026, Puls +2 S/min']);
+    gleich('… andere Art auf derselben Runde: kein Vergleich', await gleicheRunde((x => { x.q.a = 'tp'; return x; })(runde(5000))), [false, '']);
     gleich('… daneben 9 % anders: keine gleiche Runde', await gleicheRunde(runde(5450)), [false, '']);
 
     /* Vergleich mit dem Schnitt der letzten fünf Läufe derselben Art: sechs frühere Zone-2-Läufe über 5 km mit Pace 6:40, 5:00, 5:00, 5:00, 5:10, 5:10 (älteste zuerst).
