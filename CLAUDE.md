@@ -61,7 +61,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 
 ## Testen
 - Fallen und Werkzeuge der Testreihen: `BEREICHE.md`, „Testen“.
-- Vor jeder Veröffentlichung muss `node tests/alle.js` „Alle Tests stimmen“ melden (im Hintergrund, rund 12 bis 15 Minuten; einzelne Reihe: `node tests/<reihe>.js`). Währenddessen `index.html` nicht ändern. Rotes läuft von selbst einmal nach.
+- Vor jeder Veröffentlichung muss `node tests/alle.js` „Alle Tests stimmen“ melden (im Hintergrund, rund 15 Minuten). Währenddessen `index.html` nicht ändern. Rotes läuft von selbst einmal nach.
 - Rechnungen mit Datum (Monat, Jahr, Fenster über Tage, laufender Zeitraum) zusätzlich an Grenztagen: `node tests/grenzen.js [reihe …]` (sieben Tage von Monatsende bis Schaltjahr, ohne Angabe `gym`).
 - Vor jeder Fehlerkorrektur und jeder Änderung an Daten (aus der externen Prüfung, v288; Liste in `REVIEW.md`): festhalten, was erhalten bleiben muss; die neue Prüfung am alten Stand rot sehen; einen Gegenfall prüfen, in dem sich nichts ändern darf; den ganzen Weg gehen (eingeben, ändern, neu laden, sichern, getrennt einlesen) und den gespeicherten Stand prüfen, nicht nur die Anzeige. Tippflächen messen (`elementFromPoint`), Aussehen vorher und nachher im selben Zustand vergleichen.
 - Review (eigener, `/code-review`, Prüf-Agent): immer gegen die Prüfliste `REVIEW.md`. Nach neuer Rechnung oder neuem Datenmodell prüft zusätzlich ein frischer Agent: einer, bekommt nur Diff, `REVIEW.md` und diese Datei, nicht meine Begründung; rund 50 000–100 000 Tokens. Jeden Fund selbst nachprüfen. Vorher Zweck und Tokens nennen und sein Ja abwarten (sein Gedächtnis).

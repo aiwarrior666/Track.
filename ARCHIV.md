@@ -4,6 +4,8 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus PROGRESS.md
 
+- **v327 (21.12., Test auf sein Wort):** Schein 2 % an allem mit Farbe (Bögen auf Heute, Stress, Ring der Erholung, Phasenleiste, Leiste der Belastung, Punkte und Leisten der Kacheln). Schrift und Knöpfe ohne.
+
 ### Früherer Bau der iPhone-App in der Cloud (bis 18.12.2026; seitdem baut nur sein Mac, Dateien gelöscht)
 - Aus `IPHONE.md` hierher verschoben am 18.12.2026. Gelöscht wurden `.github/workflows/ios.yml`, `sidestore.yml`, `download.yml`, `codemagic.yaml` und `ios/cm.sh`; Regel seitdem in `CLAUDE.md`, „iPhone-App: harte Grenzen“.
 - Regel bis dahin: Jede Änderung unter `ios/` auf einem `claude/…`-Zweig startete den Bau bei GitHub und ersetzte das Release „iphone-test“ (außer mit „[skip ci]“). Gebaut wurde über GitHub (22.11.: „einfach über github, wenn mal nicht geht über codemagic“), nur ohne freien Mac dort über Codemagic.
