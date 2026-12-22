@@ -30,7 +30,7 @@ lauf(async () => {
   P.ok('1 Ansehen legt kein takt.v1 an', (await roh(p)) === null);
   P.ok('3 Heute leer: kein Fortschritt und kein „0 %“ über dem Gruß', !(await p.$('#v-heute .pf')) && !(await text(p, '#v-heute')).includes('0 %'));
   await p.evaluate(() => localStorage.setItem('takt.v1.kaputt', '{kaputt')); await p.reload(); await p.waitForTimeout(250);
-  P.ok('1 mit takt.v1.kaputt: kein Gruß, der Empfang wie bisher', !(await gruss(p)) && (await text(p, '#v-heute .empty h2')) === 'Dein Tag auf einen Blick');
+  P.ok('1 mit takt.v1.kaputt: kein Gruß, der Hinweis auf den alten Stand (v330, bis v329 der leere Empfang)', !(await gruss(p)) && (await text(p, '#v-heute #verl')).includes('Dein Stand ließ sich nicht lesen'), await text(p, '#v-heute'));
   await p.evaluate(() => { localStorage.removeItem('takt.v1.kaputt'); localStorage.setItem('takt.backup', String(Date.now() - 864e5)); }); await p.reload(); await p.waitForTimeout(250);
   P.ok('1 mit takt.backup: kein Gruß', !(await gruss(p)) && !!(await p.$('#v-heute .empty')));
   await p.evaluate(() => localStorage.removeItem('takt.backup')); await p.reload(); await p.waitForTimeout(250);

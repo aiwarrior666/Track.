@@ -427,7 +427,7 @@ lauf(async () => {
     gleich('Rückgängig geht weiter: das Gewicht ist zurück, der Ruhewert bleibt', (g => [g.W.entries['2026-12-08'], g.T.kp[TK].nq, g.T.kp[TK].nh])(await gespeichert(page)), [80.4, 52, 60]);
     await loeschen();
     await page.evaluate(o => window.TrackHuelle.form({ kp: [{ d: o, rp: 48 }] }), TK); await page.waitForTimeout(300);
-    gleich('Gegenfall: eine andere Änderung (Ruhepuls des Tages aus Health) nimmt den Hinweis wie bisher weg', [await hinweis(), (await gespeichert(page)).T.kp[TK].rp], ['', 48]);
+    p.ok('v330: ein neuer Tageswert aus Health lässt den Hinweis stehen und ist gespeichert (bis v329 nahm er ihn weg)', (await hinweis()) !== '' && (await gespeichert(page)).T.kp[TK].rp === 48, await hinweis());
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -633,8 +633,8 @@ lauf(async () => {
   }
 
   /* Nacht nachholen (v290, sein Wort 14.12.: morgens gleich Erholung und Schlaf, ohne vorher Health zu öffnen). Die iPhone-App fragt Health einmal je Öffnen; die Uhr überträgt die Nacht
-     oft erst danach. Bis v289 blieb Heute dann stehen, bis er die App verließ und wiederkam. Jetzt fragt die App selbst nach ({ art: 'health' }): nach 2, 4, 6, 10, 15 s, dann alle 20 s,
-     höchstens 45-mal am Tag, nur zwischen 4 und 15 Uhr, nur sichtbar, nur mit verbundenem Health. Ist die Nacht da, noch zweimal (die Uhr liefert in Stücken nach), dann Ruhe. */
+     oft erst danach. Bis v289 blieb Heute dann stehen, bis er die App verließ und wiederkam. Jetzt fragt die App selbst nach ({ art: 'health' }): nach 2, 4, 6, 10, 15, 30 s, dann 1, 2, 5, 10 min,
+     höchstens zehnmal am Tag, nur zwischen 4 und 15 Uhr, nur sichtbar, nur mit verbundenem Health. Ist die Nacht da, noch zweimal (die Uhr liefert in Stücken nach), dann Ruhe. */
   {
     const kp = naechte(), alle = Object.keys(kp).map(d => Object.assign({ d }, kp[d])), ohneHeute = alle.filter(q => q.d !== TK);
     const fragen = page => page.evaluate(() => window.__post.filter(o => o.art === 'health').length);
@@ -699,7 +699,7 @@ lauf(async () => {
       await f.page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); }); await vor(f.page, 2.1);
       gleich('wieder zu sehen: es geht weiter', await fragen(f.page), 1);
       await vor(f.page, 3600);
-      gleich('nie kommt eine Nacht: höchstens 45 Nachfragen am Tag', await fragen(f.page), 45);
+      gleich('nie kommt eine Nacht: höchstens zehn Nachfragen am Tag (v330: 2 s bis 10 min, bis v329 45)', await fragen(f.page), 10);
       gleich('keine Fehler', f.fehler, []);
       await f.browser.close();
     }

@@ -8438,7 +8438,8 @@ function normN(o) {
   /* Pflichten des Tages (v236, siehe Abschnitt „Pflichten“): l je Kennung { t Name, w Wochentage als Bits (Mo 1 … So 64), a Art ('' abhaken, 'todo', 'sport'), o Reihenfolge };
      l fehlt, solange er die Liste nie geändert hat (dann gilt PF_STD). d je Tag { Kennung: 1 } die abgehakten; nd je abgehakter Notiz ihr Tag (für „To-dos“, nur die letzten 14 Tage; seit v237 nur Notizen, deren Deadline an dem Tag erreicht war); nk (v238) dazu, ob sie zu Uni oder Promotion gehörte.
      Arten a: '' abhaken, 'todo', 'sport', 'uni' und 'prom' (v238: Lernuhr und zugeordnete Notizen, ohne Lernuhr von Hand). */
-  const pf = o && o.pf, alt14 = keyOf(addDays(new Date(), -14));
+  /* v330 (6-10): Der Planer ist ausgebaut, seine Daten bleiben (PLAN-AUSBAU.md): Die Altersgrenzen von früher (14, 30, 56 Tage, 26 Wochen) räumten sie bei jedem Start weiter auf */
+  const pf = o && o.pf;
   if (pf && typeof pf === 'object') {
     if (pf.l && typeof pf.l === 'object') { out.pf.l = {}; for (const id in pf.l) { const x = pf.l[id], t = x && typeof x === 'object' ? str(x.t, 30).trim() : '';
       let a = x && ['todo', 'sport', 'uni', 'prom'].indexOf(x.a) >= 0 ? x.a : '';
@@ -8447,24 +8448,24 @@ function normN(o) {
       if (!a && id === 'lern' && t === 'Lernen') { out.pf.l[id] = null; continue; }
       out.pf.l[id] = t ? { t, w: typeof x.w === 'number' && (x.w & 127) ? x.w & 127 : 127, a, o: typeof x.o === 'number' && isFinite(x.o) ? x.o : 0 } : null; } }
     if (pf.d && typeof pf.d === 'object') for (const k in pf.d) { const x = pf.d[k]; if (!isKey(k) || !x || typeof x !== 'object') continue; const t = {}; for (const id in x) t[id] = x[id] === 1 ? 1 : null; out.pf.d[k] = t; }
-    if (pf.nd && typeof pf.nd === 'object') for (const id in pf.nd) if (isKey(pf.nd[id]) && pf.nd[id] >= alt14) out.pf.nd[id] = pf.nd[id];
+    if (pf.nd && typeof pf.nd === 'object') for (const id in pf.nd) if (isKey(pf.nd[id])) out.pf.nd[id] = pf.nd[id];
     if (pf.nk && typeof pf.nk === 'object') for (const id in pf.nk) if (out.pf.nd[id] && (pf.nk[id] === 'uni' || pf.nk[id] === 'prom')) out.pf.nk[id] = pf.nk[id];
     /* v242: nf je abgehakter Notiz ihre Deadline (für die Woche zählt auch, was vor der Deadline erledigt wurde); lu je Tag die Lernuhr [Uni erledigt, Uni alle, Promotion erledigt, Promotion alle] (Woche) */
     if (pf.nf && typeof pf.nf === 'object') for (const id in pf.nf) if (out.pf.nd[id] && isKey(pf.nf[id])) out.pf.nf[id] = pf.nf[id];
     if (pf.wo && typeof pf.wo === 'object') for (const k in pf.wo) { const x = pf.wo[k], z = v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 1;   // Verlauf je Woche (v242), bleibt
       if (isKey(k) && wd(parseKey(k)) === 0 && x && typeof x === 'object' && z(x.w) && Array.isArray(x.l) && isKey(x.b)) out.pf.wo[k] = { w: x.w, b: x.b, l: x.l.filter(q => q && typeof q === 'object' && typeof q.id === 'string' && z(q.v) && [1, 2, 3].indexOf(q.p) >= 0).slice(0, 30).map(q => ({ id: q.id.slice(0, 40), t: str(q.t, 30), p: q.p, v: q.v })) }; }
     /* ww (v251): Tage je Woche aus dem Wochenplan, ww[Montag][Pflicht] = Wochentage als Bits wie w (Mo = 1); gilt in dieser Woche statt w. 8 Wochen zurück */
-    if (pf.ww && typeof pf.ww === 'object') { const alt56 = keyOf(addDays(new Date(), -56)); for (const k in pf.ww) { const x = pf.ww[k]; if (!isKey(k) || wd(parseKey(k)) !== 0 || k < alt56 || !x || typeof x !== 'object') continue;
+    if (pf.ww && typeof pf.ww === 'object') { for (const k in pf.ww) { const x = pf.ww[k]; if (!isKey(k) || wd(parseKey(k)) !== 0 || !x || typeof x !== 'object') continue;
       const t = {}; for (const id in x) t[id] = typeof x[id] === 'number' && (x[id] & 127) ? x[id] & 127 : null; out.pf.ww[k] = t; } }
-    if (pf.lu && typeof pf.lu === 'object') for (const k in pf.lu) { const x = pf.lu[k]; if (isKey(k) && k >= alt14 && Array.isArray(x) && x.length === 4 && x.every(n => Number.isInteger(n) && n >= 0 && n <= 200) && x[0] <= x[1] && x[2] <= x[3]) out.pf.lu[k] = x.slice(); }
+    if (pf.lu && typeof pf.lu === 'object') for (const k in pf.lu) { const x = pf.lu[k]; if (isKey(k) && Array.isArray(x) && x.length === 4 && x.every(n => Number.isInteger(n) && n >= 0 && n <= 200) && x[0] <= x[1] && x[2] <= x[3]) out.pf.lu[k] = x.slice(); }
   }
   /* wp (v261): Wochenplan je Montag, siehe Abschnitt „Wochenplan“. Aufgaben müssen in ihrer Woche liegen; Gelöschtes bleibt als null (eine gelöschte Aufgabe von Claude kommt so nicht wieder).
      Aufgaben älter als 26 Wochen fallen weg, der Abschluss (k) bleibt für die Statistik. */
-  const wpo = o && o.wp, alt26 = keyOf(addDays(monOf(new Date()), -182)), ganz = v => Number.isInteger(v) && v >= 0 && v <= 500;
+  const wpo = o && o.wp, ganz = v => Number.isInteger(v) && v >= 0 && v <= 500;
   if (wpo && typeof wpo === 'object') for (const mo in wpo) {
     const w = wpo[mo]; if (!isKey(mo) || wd(parseKey(mo)) !== 0 || !w || typeof w !== 'object') continue;
     const so = keyOf(addDays(parseKey(mo), 6)), a = {}, k = w.k && typeof w.k === 'object' && isKey(w.k.d) && w.k.r && typeof w.k.r === 'object' ? w.k : null;
-    if (w.a && typeof w.a === 'object' && mo >= alt26) for (const id in w.a) {
+    if (w.a && typeof w.a === 'object') for (const id in w.a) {
       const x = w.a[id]; if (!/^[a-z0-9-]{1,40}$/i.test(id)) continue;
       const t = x && typeof x === 'object' ? str(x.x, 160).replace(/\s+/g, ' ').trim() : '';
       a[id] = t && isKey(x.t) && x.t >= mo && x.t <= so ? Object.assign({ x: t, b: ['uni', 'prom', 'sport'].indexOf(x.b) >= 0 ? x.b : '', t: x.t, o: typeof x.o === 'number' && isFinite(x.o) ? x.o : 0 },
@@ -8475,8 +8476,8 @@ function normN(o) {
   }
   /* cl (v240): je Notiz aus einem Plan von Claude { d Tag des Plans, x Text, wie Claude ihn zuletzt schrieb }, auch nachdem sie abgehakt oder gelöscht ist:
      So kommt dieselbe Aufgabe mit dem nächsten Abruf nicht wieder (planNeu). Bleibt, solange die Notiz steht, sonst 30 Tage (Prüf-Agent 9.12.: vorher fiel er nach 30 Tagen auch bei offener Notiz weg). */
-  const cl = o && o.cl, alt30 = keyOf(addDays(new Date(), -30));
-  if (cl && typeof cl === 'object') for (const id in cl) { const c = cl[id]; if (c && typeof c === 'object' && isKey(c.d) && typeof c.x === 'string' && (c.d >= alt30 || out.notes[id])) out.cl[id] = { d: c.d, x: c.x.slice(0, 330) }; }
+  const cl = o && o.cl;
+  if (cl && typeof cl === 'object') for (const id in cl) { const c = cl[id]; if (c && typeof c === 'object' && isKey(c.d) && typeof c.x === 'string') out.cl[id] = { d: c.d, x: c.x.slice(0, 330) }; }
   return out;
 }
 const ndoc = patchDoc(() => N, v => { N = normN(v); });
@@ -8648,7 +8649,7 @@ let bkMsg = '', bkHand = false;
 function lastBackupText() {
   try { const t = Number(localStorage.getItem('takt.backup')); return t ? 'Letzte Sicherung: ' + DF_LONG.format(new Date(t)) + '.' : 'Noch keine Sicherung gespeichert.'; } catch (e) { return ''; }
 }
-function setBk(m, hand) { bkMsg = m; bkHand = !!hand; const el = $('#bk-msg'); if (el) { el.textContent = m; el.classList.remove('neg'); } }
+function setBk(m, hand) { if (!edlg.open && /inles|eingelesen/.test(m)) melde(/^Sicherung eingelesen/.test(m) ? 'Sicherung eingelesen' : m);   /* von Heute aus eingelesen (sFehltHTML): Die Zeile der Einstellungen ist dann nicht zu sehen */ bkMsg = m; bkHand = !!hand; const el = $('#bk-msg'); if (el) { el.textContent = m; el.classList.remove('neg'); } }
 /* Unterzeile der Klappzeile „Sicherung“. Sichert die iPhone-App von selbst (hInfo.sicherung), steht dort, wann zuletzt; sonst die letzte Sicherung von Hand,
    und die nur, solange sie nicht fällig ist (due): Dann steht derselbe Satz schon in der Erinnerung oben.
    Meldet die iPhone-App einen Fehler, heißt es bewusst nur „ging nicht“ (in Rot, siehe bkBad): Es kann auch allein der gewählte Ordner sein, während die Datei auf dem iPhone liegt.
@@ -8856,6 +8857,7 @@ function renderHome() {
   if (bkDue) rem += '<button type="button" class="remind" id="bk-due" data-h="' + (sOhne() ? 'ordner' : 'export') + '"><span>' + bkDue + '</span><b>' + (sOhne() ? 'Ordner wählen' : 'Jetzt sichern') + '</b></button>';
   const ab = ablaufDue();
   if (ab) rem += '<button type="button" class="remind" data-h="erneuern"><span>' + ab + '</span><b>Erneuern</b></button>';
+  rem = sFehltHTML() + rem;
   if (rem) h += '<div class="reminds">' + rem + '</div>';
   const live = liveCardHTML(); h += live;   // nur ein laufendes Training; „Heute dran“ (v106) wollte er auf Heute nicht sehen (v109)
   const ovs = hKacheln();   // 18.12. abends: Erholung, Schlaf, Gewicht, Training statt der Karten der Bereiche (Gewicht, Finanzen, Laufen, Arbeit, Uni bis v303)
@@ -9174,6 +9176,7 @@ $('#v-heute').addEventListener('click', e => {
   else if (a === 'erh') { gSub = t.dataset.v === 'schlaf' ? 'nacht' : t.dataset.v === 'belastung' ? 'belastung' : 'erholung'; nTag = todayKey(); show('gewicht', true); }   // Kacheln Erholung und Schlaf auf Heute (18.12.)
   else if (a === 'ein') openEin();   // P9: Willkommensgruß
   else if (a === 'go') { if (v === 'training') tSub = t.dataset.ts || 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
+  else if (a === 'altstand') { openE(); eGeh('kaputt'); }   // Dein Stand ließ sich nicht lesen (sFehltHTML)
   else if (a === 'erneuern') melde(hInfo.altstore ? 'In SideStore auf „Refresh All“ tippen (LocalDevVPN an)' : 'Erst nach dem Ablauf möglich: dann am Mac bash ~/Claude/GitHub/Track./ios/mac.sh');
   else bkAct(a);   // die Erinnerung oben: Jetzt sichern, Ordner wählen
 });
@@ -9185,7 +9188,7 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () 
    Eingabe einen Stand, den es noch zurückzuholen gibt; dort bleibt der Empfang. Nie in ?gym. Fest eingebaute Pläne gibt es seit G3 nicht mehr (startGym, v89 bis v302); Pläne zählen weiter nicht als Daten.
    Das Blatt „Einrichten“ speichert nur, was er wählt (setE): Öffnen und Schließen ohne Wahl legt kein takt.v1 an. */
 const lsDa = k => { try { return localStorage.getItem(k) != null; } catch (e) { return false; } };
-function willkommen() { return !GYM && !hatDaten() && !lsDa(LS + '.kaputt') && !lsDa('takt.backup'); }
+function willkommen() { return !GYM && !hatDaten() && !sVerlust() && !lsDa(LS + '.kaputt') && !lsDa('takt.backup'); }
 function willkHTML() {
   return emptyHTML('heute', 'Willkommen', 'Fortschritt sichtbar machen – alles bleibt auf deinem ' + (HUELLE ? 'iPhone' : 'Gerät') + '.', '<button type="button" class="primary" data-h="ein">Einrichten</button>').replace('class="empty"', 'class="empty willk"');
 }
@@ -9262,6 +9265,7 @@ async function exportData() {
   try { localStorage.setItem('takt.backup', String(Date.now())); } catch (e) {} setBk('Sicherung gespeichert: ' + name, true); renderHome(); hSoon();
   return true;
 }
+const BK_VOLL = 'Einlesen ging nicht: Der Speicher ist voll. Es bleibt der Stand von vorher.';
 const stripNull = o => { if (Array.isArray(o) || !o || typeof o !== 'object') return o; const out = {}; for (const k in o) if (o[k] != null) out[k] = stripNull(o[k]); return out; };
 /* Einlesen ergänzt: Einträge, die nicht in der Datei stehen, bleiben; gleiche Einträge werden überschrieben, und was hier gelöscht, in der Datei aber noch da ist, kommt zurück */
 /* Einlesen von Arbeitszeiten (v127): Ein Eintrag mit demselben Tag, Beginn und Ende wie ein vorhandener ist derselbe, auch unter anderer Kennung
@@ -9286,6 +9290,13 @@ function gleicheNamen(kk) {
 /* Einlesen gilt ganz oder gar nicht (ChatGPT-Prüfung 19.12.): Bis v305 speicherte jede Gruppe für sich; wurde der Speicher mittendrin voll, lag nach dem Neustart ein halber Stand da,
    gemeldet war „eingelesen“. Jetzt sammeln alle Gruppen im Speicher der Seite und am Ende geht ein einziges Speichern; scheitert es, bleibt der gespeicherte Stand unberührt,
    die Seite lädt ihn wieder und es heißt „speicher“ statt „eingelesen“ */
+/* Steht in der Datei überhaupt etwas (6-8)? Bis v329 hieß es auch nach einer leeren „Sicherung eingelesen“ */
+function dateiLeer(d) {
+  if (!d || d.app !== 'takt') return false;   // keine Sicherung: das meldet importData
+  const w = normW(d.W), t = normT(d.T), k = normK(d.K), n = normN(d.N), m = normMF(d.MF), obj = o => !!o && typeof o === 'object' && Object.keys(o).length > 0;
+  return !((Array.isArray(d.routines) && d.routines.length) || obj(d.LY) || obj(d.MY) || (obj(d.E) && live(d.E)) || live(w.entries) || w.goal != null || live(t.runs) || live(t.kp) || live(t.vo) || live(k.log) || live(k.ex) || live(k.plans || {})
+    || live(n.tasks) || live(n.notes) || live(n.work.e) || live(n.uni.e) || live(n.wp) || ['fixed', 'budgets', 'cats', 'acc', 'goals'].some(q => live(m[q] || {})));
+}
 function importData(d) {
   if (!d || d.app !== 'takt') throw new Error('format');
   const fehl0 = speicherFehl;
@@ -9296,16 +9307,18 @@ function importData(d) {
      Sicherung und die Ruhe endete). Die eingelesene Datei ist selbst eine Sicherung: ihr Stand zählt für die Erinnerung */
   const ex = Date.parse(d.exported);
   try { if (ex && ex <= Date.now() && ex > (Number(localStorage.getItem('takt.backup')) || 0)) localStorage.setItem('takt.backup', String(ex)); } catch (e) {}
-  sWach();   // eingelesen: die Sicherung von selbst darf wieder (sRuht)
+  sWach(); if (!d.alpha) try { localStorage.removeItem('takt.verl'); } catch (e) {}   // eingelesen: die Sicherung von selbst darf wieder (sRuht), der Hinweis auf Heute ist erledigt
+  renderHome();   // der Hinweis geht mit
   if (d.W && typeof d.W === 'object') hgwWach();   // eine Sicherung mit Gewichten: Health darf ihr wieder folgen (hgwRuht); nicht bei Alpha Progression (nur K)
 }
 /* Einträge, die in der Datei UND auf dem Gerät stehen, als gelöscht (null) vormerken, damit der folgende Patch sie ganz ersetzt statt Feld für Feld zu mischen (T3-1, seine Entscheidung
    21.12.: „eigene Einträge ganz ersetzen“; bis v322 blieb, was der Eintrag der Datei nicht mehr hatte, vom Gerät stehen, etwa Kennung und Puls an einem von Hand berichtigten Lauf
    oder eine Übung an einem Tag, die er inzwischen gelöscht hatte). Nur für eigene Einträge; Tageswerte aus Health (T.kp, T.vo, K.uhr) mischen weiter, sonst löschte eine ältere
    Sicherung Stress und Pulsstufen der Uhr. → Patch mit null je ersetztem Eintrag oder null */
+/* Leere Einträge der Datei (ein Tag, an dem dort nur Gelöschtes steht) ersetzen nichts: bis v329 waren so die Sätze weg, die am Gerät inzwischen wieder eingetragen waren (6-3) */
 function ganzErsetzen(alt, neu, gruppen) {
   const v = {};
-  gruppen.forEach(g => { const a = alt && alt[g], n = neu && neu[g]; if (!a || !n) return; for (const id in n) if (n[id] && typeof n[id] === 'object' && a[id] && typeof a[id] === 'object') (v[g] = v[g] || {})[id] = null; });
+  gruppen.forEach(g => { const a = alt && alt[g], n = neu && neu[g]; if (!a || !n) return; for (const id in n) if (n[id] && typeof n[id] === 'object' && Object.keys(n[id]).length && a[id] && typeof a[id] === 'object') (v[g] = v[g] || {})[id] = null; });
   return Object.keys(v).length ? v : null;
 }
 function importRoh(d) {
@@ -9344,6 +9357,11 @@ function importRoh(d) {
   const tt = stripNull(normT(d.T)), dr = d.T && d.T.runs && typeof d.T.runs === 'object' ? d.T.runs : {};
   tRuns().forEach(r => { if (r.h && tt.hk[r.h] && !(r.id in dr)) tt.runs[r.id] = null; });
   { const g = ganzErsetzen(T, tt, ['runs']); if (g) tdoc.patch(g); }
+  /* Tageswerte aus Health (6-5): Was das Gerät schon hat, gilt; die Datei füllt Lücken. Eine Sicherung vom Vormittag drückte sonst 11 000 Schritte auf 1 500. Bei Summen des Tages gilt die
+     größere. Eine andere Nacht (Beginn oder Ende anders) füllt nichts auf, sonst mischten sich zwei Nächte */
+  for (const t in tt.kp) { const g = T.kp[t], q = tt.kp[t]; if (!g || !q) continue; const andere = g.na && (g.na !== q.na || g.nb !== q.nb);
+    for (const k in q) { if (['sc', 'ex', 'ka', 'kb'].indexOf(k) >= 0 ? g[k] >= q[k] : g[k] != null || (andere && /^(n[a-z]|nqx|p[wrkt]|wz|lt|sl)$/.test(k))) delete q[k]; }
+    if (!Object.keys(q).length) delete tt.kp[t]; }
   tdoc.patch(tt);
   const kk = stripNull(normK(d.K)); delete kk.live;
   /* drAlt (18.12., Prüfer): Eine Sicherung von Track. ohne drAlt stammt von vor der Regel, alle ihre Einheiten zählten den 4. Satz als Drop. Dann gilt der Tag nach ihrer letzten Einheit,
@@ -9355,8 +9373,10 @@ function importRoh(d) {
   ['ex', 'plans'].forEach(g => { const q = d.K && d.K[g]; if (q && typeof q === 'object') for (const id in q) if (q[id] === null && (K[g] || {})[id] && !(kk[g] || {})[id] && !(g === 'ex' ? kHist(id).length : planLast(id))) (kk[g] = kk[g] || {})[id] = null; });
   /* Pläne nicht: Ihre Übungsliste (items) ersetzt das Einlesen ohnehin ganz (Listen werden nie gemischt), und das Archiv (a) ist am Gerät neuer als jede ältere Sicherung
      (tests/generator.js, Abschnitt 10: „Archiv übersteht eine alte Sicherung“). Eine Übernahme aus Alpha Progression ergänzt nur (eigene Kennungen, keine Sicherung). */
-  if (!d.alpha) { const g = ganzErsetzen(K, kk, ['ex', 'log', 'meta']); if (g) kdoc.patch(g); }
-  kdoc.patch(kk);
+  /* Kennt die Datei zu einem ersetzten Tag keine Angaben (meta), bleiben die des Geräts samt Dropsatz: Mit dem Leeren des Tages fielen dessen Kennungen sonst weg */
+  const drG = {};
+  if (!d.alpha) { const g = ganzErsetzen(K, kk, ['ex', 'log', 'meta']); if (g) { for (const t in g.log || {}) { const m = (K.meta || {})[t]; if (m && Array.isArray(m.dr) && !(kk.meta || {})[t]) drG[t] = { dr: m.dr.filter(id => kk.log[t][id]) }; } kdoc.patch(g); } }
+  kdoc.patch(kk); if (Object.keys(drG).length) kdoc.patch({ meta: drG });
   const nn = stripNull(normN(d.N)); gleicheZeiten(nn);
   { const g = ganzErsetzen(N, nn, ['folders', 'tasks', 'notes']); if (g) ndoc.patch(g); }
   ndoc.patch(nn);
@@ -9434,14 +9454,14 @@ $('#bk-file').addEventListener('change', e => {
     if (istAlpha(t)) {
       const k = alphaK(t, Date.now().toString(36) + '-'), n = Object.keys(k.log).length, p = Object.keys(k.plans).map(id => k.plans[id].n);
       if (!n) return setBk('In dieser Datei aus Alpha Progression steht kein Training mit Gewicht und Wiederholungen.');
-      importData({ app: 'takt', K: k, alpha: 1 });   // alpha (18.12.): keine Sicherung von Track., ihre Einheiten kennen die alte 4.-Satz-Regel nicht (drAlt bleibt)
+      try { importData({ app: 'takt', K: k, alpha: 1 }); } catch (err) { return setBk(BK_VOLL); }   // alpha (18.12.): keine Sicherung von Track., ihre Einheiten kennen die alte 4.-Satz-Regel nicht (drAlt bleibt)
       return setBk(n + (n === 1 ? ' Einheit' : ' Einheiten') + ' aus Alpha Progression übernommen' + (p.length ? ', dazu ' + (p.length === 1 ? 'der Plan ' : 'die Pläne ') + p.join(', ') : '') + '. Du findest alles unter Training → Gym.');
     }
     if (/^"[^"\n]*";\d{4}-\d\d-\d\d\s/.test(t)) return setBk('Das ist die Datei mit den Plänen. Wähle die Datei mit „Workouts“ im Namen: Darin stehen deine Einheiten und dein aktueller Plan.');
     /* Die Meldung sagt, was das Einlesen tut (v166): Bis v165 hieß es „Vorhandene Einträge bleiben erhalten“, obwohl die Datei gleiche Einträge ersetzt und dort noch Vorhandenes zurückbringt.
        Ein unlesbares Datum in der Datei bleibt weg: DF_LONG.format() warf damit einen Fehler, und nach gelungenem Einlesen stand „keine Sicherung dieser App“ da. */
-    try { const d = alsSicherung(JSON.parse(t)); importData(d); const ex = d.exported ? new Date(d.exported) : NaN; setBk('Sicherung eingelesen' + (isNaN(ex) ? '' : ', Stand ' + DF_LONG.format(ex)) + '. Was in der Datei steht, gilt: Geändertes ist ersetzt, Gelöschtes wieder da. Alles andere bleibt.'); }
-    catch (err) { setBk(err && err.message === 'speicher' ? 'Einlesen ging nicht: Der Speicher ist voll. Es bleibt der Stand von vorher.' : 'Diese Datei ist keine Sicherung dieser App.'); }
+    try { const d = alsSicherung(JSON.parse(t)); if (dateiLeer(d)) return setBk('In dieser Datei steht nichts, was Stride. einlesen kann. Es bleibt alles, wie es ist.'); importData(d); const ex = d.exported ? new Date(d.exported) : NaN; setBk('Sicherung eingelesen' + (isNaN(ex) ? '' : ', Stand ' + DF_LONG.format(ex)) + '. Was in der Datei steht, gilt: Geändertes ist ersetzt, Gelöschtes wieder da. Alles andere bleibt.'); }
+    catch (err) { setBk(err && err.message === 'speicher' ? BK_VOLL : 'Diese Datei ist keine Sicherung dieser App.'); }
   };
   rd.onerror = () => setBk('Die Datei konnte nicht gelesen werden.');
   rd.readAsText(f);
@@ -9489,7 +9509,7 @@ async function kputAct(a) {
   if (!roh) { kputMsg = ''; return eGeh('', true); }
   if (a === 'kputSich') { const r = await dateiRaus(roh, 'track-alter-stand-' + todayKey() + '.json', 'Alter Stand von Stride.'); msg(r === 'ok' ? 'Als Datei gesichert.' : r === 'ab' ? 'Abgebrochen.' : 'Die Datei konnte nicht gespeichert werden.'); return; }
   if (a === 'kputEin') {
-    try { importData(alsSicherung(JSON.parse(roh))); } catch (e) { msg('Lässt sich nicht lesen. Sichere ihn als Datei.'); return; }
+    try { importData(alsSicherung(JSON.parse(roh))); } catch (e) { msg(e && e.message === 'speicher' ? BK_VOLL : 'Lässt sich nicht lesen. Sichere ihn als Datei.'); return; }
     try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
     kputMsg = ''; kputArm = false; haptik('erfolg'); eGeh('', true); setBk('Alter Stand eingelesen. Was er enthielt, ist wieder da; Neueres bleibt.');
     return;
@@ -9507,7 +9527,7 @@ async function kputAct(a) {
    Nicht gelöscht werden die Sicherungen: die Dateien der iPhone-App, die Kopie im gewählten Ordner, track-sicherung auf dem Server. takt.sRuh (wird gesetzt) lässt sie ruhen,
    bis er selbst etwas einträgt oder einliest (sDarf): Was aus Health zurückkommt, überschreibt sie nicht. Die Merker des Servers (takt.svs, takt.svn) bleiben aus demselben Grund.
    takt.hgwRuh (bleibt, wird gesetzt): Die iPhone-App löschte sonst seine früheren Gewichte in Health (hgwRuht). */
-const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svg', 'takt.diag', 'takt.diagp'];   /* dazu die Messpunkte (Zeiten seines Schlafs und seiner Messungen; Audit 21.12., T3-7) */
+const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svg', 'takt.diag', 'takt.diagp', 'takt.verl'];   /* dazu die Messpunkte (Zeiten seines Schlafs und seiner Messungen; Audit 21.12., T3-7) */
 const wegdlg = $('#wegsheet');
 let wegSchritt = 1;
 const wegWort = () => /^löschen$/i.test((($('#weg-wort') || {}).value || '').trim());
@@ -10325,11 +10345,7 @@ function nqAntwort(tag, hr, veraltet) {
   if (r !== alt) p.nq = r;
   if (veraltet) { if (r != null && !x.nqx) p.nqx = 1; } else if (x.nqx) p.nqx = null;
   if (!Object.keys(p).length) return;
-  /* v299: Steht gerade „Gelöscht · Rückgängig“, bleibt der Hinweis (leise). Der gemerkte Stand davor und danach bekommt den Ruhewert auch: So geht Rückgängig weiter
-     (es prüft, dass seither nichts anderes gespeichert wurde) und nimmt den Ruhewert nicht zurück */
-  let passt = false; try { passt = !!undo && localStorage.getItem(LS) === undo.after; } catch (e) {}
-  leise = true; try { tdoc.patch({ kp: { [tag]: p } }); } finally { leise = false; }
-  if (undo) { try { if (passt) { const o = JSON.parse(undo.before), y = o.T && o.T.kp && o.T.kp[tag]; if (y) { for (const k in p) { if (p[k] == null) delete y[k]; else y[k] = p[k]; } undo.before = JSON.stringify(o); } undo.after = localStorage.getItem(LS); } } catch (e) {} }
+  tLeise({ kp: { [tag]: p } });   // v299: ein stehendes „Gelöscht · Rückgängig“ bleibt und nimmt den Ruhewert nicht zurück
   nqNeu = true;
   if (tag === nTag || tag === todayKey()) { nqNeu = false; nqZeig(); }   // die Nacht, die zu sehen ist, und die von heute (Erholung) gleich; die übrigen am Ende der Runde
 }
@@ -11005,10 +11021,17 @@ function nfMerk(tag, k, veraltet) {
   if (tag === nTag || tag === todayKey()) { nqNeu = false; nqZeig(); }   // die übrigen am Ende der Runde
 }
 /* Einen Tageswert aus Health leise speichern: ohne Hinweis, ohne Sicherung von selbst; ein stehendes „Rückgängig“ bleibt gültig (wie nqAntwort, stMerken) */
-function kpLeise(tag, p) {
+const kpLeise = (tag, p) => tLeise({ kp: { [tag]: p } }, true);
+/* Dasselbe für mehrere Tage, VO2max und Ruhepuls (healthForm, 6-7: neue Schritte nahmen „Gelöscht · Rückgängig“ weg). ohne: zählt nicht als Änderung für die Sicherung */
+function tLeise(p, ohne) {
   let passt = false; try { passt = !!undo && localStorage.getItem(LS) === undo.after; } catch (e) {}
-  leise = true; still = true; try { tdoc.patch({ kp: { [tag]: p } }); } finally { leise = false; still = false; }
-  if (undo) { try { if (passt) { const o = JSON.parse(undo.before), y = o.T && o.T.kp && o.T.kp[tag]; if (y) { for (const k in p) { if (p[k] == null) delete y[k]; else y[k] = p[k]; } undo.before = JSON.stringify(o); } undo.after = localStorage.getItem(LS); } } catch (e) {} }
+  leise = true; if (ohne) still = true; try { tdoc.patch(p); } finally { leise = false; if (ohne) still = false; }
+  if (undo && passt) try {
+    const o = JSON.parse(undo.before), t = o.T || (o.T = {});
+    for (const d in p.kp || {}) { const y = (t.kp = t.kp || {})[d] = t.kp[d] || {}; for (const k in p.kp[d]) { if (p.kp[d][k] == null) delete y[k]; else y[k] = p.kp[d][k]; } }
+    if (p.vo) t.vo = Object.assign(t.vo || {}, p.vo); if (p.rp != null) t.rp = Math.round(p.rp);
+    undo.before = JSON.stringify(o); undo.after = localStorage.getItem(LS);
+  } catch (e) {}
 }
 const erMed = l => { const s = l.slice().sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 /* → { teile: je Zeile { q, v Wert, roh Abstand der Nacht vom Median in Breiten (für Bereich und Farbe der Zeile), z was zählt, b Bereich }, tr Trend { n, m, z } oder null, z } · { n } bei zu wenigen Nächten */
@@ -11672,17 +11695,17 @@ function healthForm(o) {
   Object.keys(kp).forEach(d => { const k = NK[d], alt = T.kp[d] || {}; if (k && ['na', 'nb', 'nh', 'nv', 'nz', 'no', 'nr', 'pw', 'pr', 'pk', 'pt'].some(q => q in kp[d] && kp[d][q] !== alt[q])) { if (k === 'lädt') NKN[d] = 1; else k.wieder = 1; } });   // lädt: die Antwort unterwegs gilt noch der alten Spanne
   const nacht = p.kp && Object.keys(p.kp).some(d => p.kp[d].na);   // v242: Nachtwerte zeigt Gesundheit
   const neu = () => { if (nacht) { renderWeight(); if (!$('#v-heute').hidden) renderHome(); svNaechteHolen(); } };   // v243: die Erholung auf Heute hängt an der Nacht
-  if (p.kp && !p.vo && p.rp == null) { tdoc.patch(p); neu(); }   // nur Körperwerte: Cardio zeigt sie nicht
-  else if (Object.keys(p).length) { tdoc.patch(p); renderTraining(); neu(); }
+  if (p.kp && !p.vo && p.rp == null) { tLeise(p); neu(); }   // nur Körperwerte: Cardio zeigt sie nicht
+  else if (Object.keys(p).length) { tLeise(p); renderTraining(); neu(); }
   nqWeiter();   // v298: fehlende Ruhewerte der Nächte nachholen
 }
 /* Nacht nachholen (v290, sein Wort 14.12.: „wenn ich aufwache, will ich möglichst schnell, ohne Health zu öffnen, den aktuellen Erholungs- und Schlafwert“).
    Ursache: Die iPhone-App fragt Health genau einmal je Öffnen und Zurückkommen. Die Uhr überträgt die Nacht aber erst nach dem Entsperren ans iPhone; kam die Antwort vorher,
    blieb die App beim alten Stand, bis er sie verließ und wiederkam (meist über die Health-App). Jetzt fragt die App selbst nach, solange die Nacht von heute fehlt oder ohne HRV ist:
-   nach 2, 4, 6, 10, 15 s, dann alle 20 s, höchstens NW_MAX-mal am Tag, nur zwischen 4 und 15 Uhr, nur sichtbar und nur mit verbundenem Health. Die Nachricht { art: 'health' } gibt es
+   nach 2, 4, 6, 10, 15, 30 s, dann 1, 2, 5 und 10 min (v330, Audit 7-3: bis v329 alle 20 s bis zu 45-mal, jede Frage löst rund 30 Abfragen an Health aus), höchstens NW_MAX-mal am Tag, nur zwischen 4 und 15 Uhr, nur sichtbar und nur mit verbundenem Health. Die Nachricht { art: 'health' } gibt es
    seit der iPhone-App 2.0 (sie antwortet mit info und form; bei verbundenem Health zeigt iOS dabei nichts), darum geht das ohne neue Installation. Bei 'kann' nie: Dann fragte iOS um Erlaubnis.
    Ist die Nacht da, noch zweimal (nach rund 20 und 90 s): Die Uhr liefert in Stücken nach. Die Übertragung von der Uhr selbst kann keine App anstoßen. */
-const NW_STUFEN = [2, 4, 6, 10, 15], NW_MAX = 45;
+const NW_STUFEN = [2, 4, 6, 10, 15, 30, 60, 120, 300, 600], NW_MAX = NW_STUFEN.length;
 let nwTimer = 0, nwN = 0, nwNach = 0, nwTag = '', nwFrage = false;
 const nwDa = () => { const x = T.kp[todayKey()]; return !!(x && x.na && !nNick(x) && (typeof x.nz === 'number' || typeof x.nv === 'number')); };
 function nwWarten() {
@@ -11740,13 +11763,18 @@ function healthGewichte(list) {
     if (W.entries[x.d] === kgW && tage[x.d] !== kgW) { tage[x.d] = kgW; neuT = true; }
     if (seen.includes(id)) return;
     seen.push(id);
-    if (typeof W.entries[x.d] === 'number' || p.entries[x.d]) return;
+    /* Zweites Wiegen am Tag (6-6): Kam der Wert von der Waage, gilt der neuere; ein eigener Eintrag bleibt */
+    if (p.entries[x.d] || W.entries[x.d] === kgW || (typeof W.entries[x.d] === 'number' && tage[x.d] !== W.entries[x.d])) return;
     p.entries[x.d] = kgW; n++;
   });
+  const tageAlt = JSON.stringify(tage), wAlt = {}; for (const d in p.entries) wAlt[d] = W.entries[d];
   if (n || neuT) { Object.assign(tage, p.entries); try { localStorage.setItem('takt.hgwTag', JSON.stringify(tage)); } catch (e) {} if (!n) hSoon(); }   // nur neue Tage der Waage: Stand trotzdem schicken, damit die iPhone-App ihr Doppel in Health löscht
   /* Die Kennungen gelten erst als übernommen, wenn das Gewicht wirklich gespeichert ist (Audit 21.12., T3-2): Bis v320 stand der Merker auch nach einem gescheiterten Speichern,
      das Gewicht kam danach nie wieder */
-  if (n) { const fehl0 = speicherFehl; patchW(p); renderWeight(); renderHome(); if (speicherFehl > fehl0) { loadLocal(); renderWeight(); renderHome(); return 0; } }   /* Speicher der Seite auf den gespeicherten Stand zurück: Sonst stünde das Gewicht beim nächsten Mal schon da und der Merker käme doch (zweiter Durchgang, zweit4-2) */
+  if (n) { const fehl0 = speicherFehl; patchW(p); renderWeight(); renderHome(); if (speicherFehl > fehl0) {
+    /* nur dieses Gewicht zurück (6-9): Bis v329 lud die Seite den gespeicherten Stand und verwarf dabei, was wegen des vollen Speichers noch nicht gespeichert war */
+    for (const d in wAlt) { if (wAlt[d] === undefined) delete W.entries[d]; else W.entries[d] = wAlt[d]; }
+    try { localStorage.setItem('takt.hgwTag', tageAlt); } catch (e) {} renderWeight(); renderHome(); return 0; } }   /* Speicher der Seite auf den gespeicherten Stand zurück: Sonst stünde das Gewicht beim nächsten Mal schon da und der Merker käme doch (zweiter Durchgang, zweit4-2) */
   try { localStorage.setItem('takt.hgw', JSON.stringify(seen.slice(-300))); } catch (e) {}
   return n;
 }
@@ -11757,7 +11785,7 @@ function healthGewichte(list) {
    (importData mit W) oder er den Abgleich in Einstellungen → Gewicht aus- und wieder einschaltet. Lesen aus Health läuft weiter. */
 const hgwRuht = () => { try { return localStorage.getItem('takt.hgwRuh') === '1'; } catch (e) { return false; } };
 const hgwWach = () => { try { localStorage.removeItem('takt.hgwRuh'); } catch (e) {} };
-const hgwSatz = () => E.hgw !== 0 && hgwRuht() ? 'Seit dem Löschen geht nichts nach Health, damit deine früheren Gewichte dort bleiben. Aus- und wieder einschalten, um neu abzugleichen.'
+const hgwSatz = () => E.hgw !== 0 && hgwRuht() ? sVerlust() ? 'Bis du deine Sicherung einliest, geht nichts nach Health, damit deine früheren Gewichte dort bleiben.' : 'Seit dem Löschen geht nichts nach Health, damit deine früheren Gewichte dort bleiben. Aus- und wieder einschalten, um neu abzugleichen.'
   : 'Deine Einträge gehen nach Health; was eine Waage oder eine andere App dort einträgt, kommt hierher, wenn du an dem Tag noch nichts eingetragen hast.';
 const hgwTage = () => { try { const t = JSON.parse(localStorage.getItem('takt.hgwTag') || '{}'); return t && typeof t === 'object' && !Array.isArray(t) ? t : {}; } catch (e) { return {}; } };
 function hGw() {
@@ -11956,8 +11984,20 @@ const hatDaten = () => S.routines.length > 0 || Object.keys(LY).some(y => live(L
    Sonst schriebe sie, sobald Läufe und Waage-Gewichte aus Health zurück sind (hatDaten), die Datei des Tages, die Kopie im Ordner und track-sicherung mit dem fast leeren Stand neu:
    Weg wäre genau die Sicherung, die beim Löschen den vollen Stand hielt. Eigen ist, was hatDaten zählt, ohne das, was von selbst zurückkommt: Läufe aus Health (h),
    Gewichte der Waage (takt.hgwTag) und unberührte Aufgaben aus Claudes Plan (cl 1, c 1). Der Merker überlebt das Löschen und fällt beim ersten eigenen Eintrag oder Einlesen weg. */
-const sRuht = () => { try { return localStorage.getItem('takt.sRuh') === '1'; } catch (e) { return false; } };
-const sWach = () => { try { localStorage.removeItem('takt.sRuh'); } catch (e) {} };
+/* v330 (Audit v329, A9): Dasselbe gilt, wenn beim Start nichts Lesbares da war (Speicher weg oder kaputt): Wert 'leer', gesetzt beim Start. Bis v329 machte ein einziger Lauf aus Health die leere
+   App zur gefüllten: Sie überschrieb die Sicherung des Tages und die Kopie am Server und ließ seine Gewichte in Health löschen. Hat die iPhone-App schon gesichert (sicherung.t), gab es
+   vorher Daten: Dann ruht auch der Abgleich mit Health, und Heute weist auf die Sicherung hin (takt.verl = Tag des Verlusts, sFehltHTML), bis er sie einliest, höchstens 14 Tage
+   (so lange bleiben die Tagesdateien). Ein neuer Nutzer merkt nichts: gesichert wird ab dem ersten eigenen Eintrag. */
+const sRuhWert = () => { try { return localStorage.getItem('takt.sRuh') || ''; } catch (e) { return ''; } };
+const sRuht = () => !!sRuhWert();
+const sVerlust = () => { try { const t = localStorage.getItem('takt.verl') || ''; return isKey(t) && dayNum(todayKey()) - dayNum(t) <= 14; } catch (e) { return false; } };
+function sVerlustPruefen() {
+  if (geladen || sRuhWert() !== 'leer' || !(hInfo.sicherung && hInfo.sicherung.t > 0) || sVerlust()) return;
+  try { localStorage.setItem('takt.hgwRuh', '1'); localStorage.setItem('takt.verl', todayKey()); } catch (e) {}
+}
+const sFehltHTML = () => { if (lsDa(LS + '.kaputt')) return '<button type="button" class="remind" id="verl" data-h="altstand"><span>Dein Stand ließ sich nicht lesen</span><b>Ansehen</b></button>';
+  return sVerlust() ? '<button type="button" class="remind" id="verl" data-h="import"><span>Deine Einträge fehlen, eine Sicherung ist da</span><b>Einlesen</b></button>' : ''; };
+const sWach = () => { try { localStorage.removeItem('takt.sRuh'); } catch (e) {} };   // takt.verl bleibt, bis er einliest (importData)
 const hatEigenes = () => { const tg = hgwTage(), vs = o => Object.keys(o || {}).map(k => o[k]).filter(Boolean);
   return S.routines.length > 0 || Object.keys(LY).some(y => live(LY[y] || {})) || wList().some(e => tg[e.k] !== e.w) || W.goal != null
   || ['fixed', 'budgets', 'cats', 'acc', 'goals'].some(k => live(MF[k] || {})) || Object.keys(MY).some(y => live(MY[y].tx)) || tRuns().some(r => !r.h)
@@ -11968,6 +12008,7 @@ const sDarf = () => { if (!sRuht()) return hatDaten(); if (!hatEigenes()) return
 function sMerk() { if (!HUELLE) return; sOffen = true; if (hInfo.sicherung && !sTimer) sTimer = setTimeout(sJetzt, S_WARTEN); }
 function sJetzt() {
   clearTimeout(sTimer); sTimer = 0;
+  if (geleert) return;   // „Alle Daten löschen“ lädt gleich neu: Im Speicher der Seite steht noch alles, das weckte die Sicherung wieder (Audit v329, A10)
   if (!hInfo.sicherung || !sOffen || !sDarf()) return;
   sOffen = false;
   hPost({ art: 'sicherung', name: backupName(), text: backupText() });
@@ -12025,7 +12066,7 @@ if (HUELLE) window.TrackHuelle = {
      liefe es sonst bei einem Fehler endlos hin und her. */
   info(o) {
     const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue(), ganz = JSON.stringify(hInfo);
-    hInfo = Object.assign({}, o && typeof o === 'object' ? o : null); hInfo.sicherung = sNorm(hInfo.sicherung); hInfo.uhr = uhrNorm(hInfo.uhr); hInfo.gym = gymNorm(hInfo.gym);
+    hInfo = Object.assign({}, o && typeof o === 'object' ? o : null); hInfo.sicherung = sNorm(hInfo.sicherung); sVerlustPruefen(); hInfo.uhr = uhrNorm(hInfo.uhr); hInfo.gym = gymNorm(hInfo.gym);
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
     if ((kr === 'an' || kr === 'fehlt' || kr === 'nein') && kr !== kal.recht) { kal.recht = kr; if (kr !== 'an') kal.liste = []; kalMerk(); kalNeu(); }
@@ -12506,6 +12547,7 @@ setInterval(() => { if (todayKey() !== lastDay) render(); }, 30000);
 /* Was beim Laden bereinigt wurde (norm…), gleich so speichern, ohne als Änderung für die Sicherung zu zählen. Bis v260 tat das nebenbei der Verlauf der Pflichten bei jedem Start;
    nur nach gelungenem Laden, damit ein unlesbarer Stand nicht überschrieben wird. */
 const geladen = loadLocal();
+if (HUELLE && !geladen && !sRuht()) try { localStorage.setItem('takt.sRuh', 'leer'); } catch (e) {}   // nichts Lesbares da: Sicherung ruht bis zum ersten eigenen Eintrag (sRuht)
 if (geladen) { still = true; try { saveLocal(); } finally { still = false; } }
 /* Fest eingebaute Pläne (startGym, v89 bis v302): Seine drei Pläne und ihre Übungen standen in der App selbst (Block start-gym) und wurden auf jedem neuen Gerät einmal eingelesen
    (Merker takt.start = Stand des Blocks). Seit G3 (16.12., sein Ja: für die Veröffentlichung beginnt jedes neue Gerät leer) ausgebaut: Auf seinem Gerät ist es gelaufen, seine Pläne

@@ -245,5 +245,57 @@ lauf(async () => {
     p.ok('… Ruhepuls heißt „am Tag“ und steht in /min', /Ruhepuls am Tag 56 \/min/.test(t), (/Ruhepuls.{0,20}/.exec(t) || [''])[0]); await x.browser.close();
   }
 
+  /* ---------- Daten: verlorener Speicher, Einlesen, Rückgängig ---------- */
+  {
+    const HG = { app: '4.5', health: 'an', server: { t: 1, s: 200 } }, sich = t => ({ t, aussen: 0, ordner: '', fehler: '' });
+    const gut = leer({ W: { entries: { [vor(1)]: 80.2, [vor(2)]: 80.4 }, goal: null }, T: { runs: { r1: { d: vor(2), m: 5000, s: 1800 } }, hk: {}, vo: {}, kp: {} } });
+    const datei = (d, mehr) => Object.assign({ app: 'takt', v: 1, exported: new Date(2026, 11, 8, 21, 4).toISOString(), routines: [] }, d, mehr);
+    const huelleAuf = async (inhalt, t) => { const y = await auf(undefined, { skript: HUELLE + ';' + (inhalt === undefined ? '' : 'if (!sessionStorage.getItem("los")) { sessionStorage.setItem("los", 1); localStorage.setItem("takt.v1", ' + JSON.stringify(inhalt) + '); }') });
+      y.info = () => y.page.evaluate(o => { window.TrackHuelle.info(o); window.TrackHuelle.lernplan({ verbunden: true, status: 200 }); }, Object.assign({}, HG, { sicherung: sich(t) })).then(() => kurz(y.page)); await y.info(); return y; };
+    const lauf1 = { id: 'hk-1', t: new Date(2026, 11, 8, 18).getTime(), m: 6000, s: 2100, hr: 150 };
+    const raus = y => y.page.evaluate(() => { window.TrackHuelle.sichern(); window.TrackHuelle.hochladen(); const st = window.__post.filter(o => o.art === 'stand').pop(); return [window.__post.filter(o => o.art === 'sicherung').length, window.__post.filter(o => o.art === 'server').map(o => Object.keys(o.docs).length).join(), /gw\W+:/.test(JSON.stringify(st || '')) ? 1 : 0].join('|'); });
+    const lies = async (y, d) => { await y.page.setInputFiles('#bk-file', { name: 'sicherung.json', mimeType: 'application/json', buffer: Buffer.from(typeof d === 'string' ? d : JSON.stringify(d)) }); await kurz(y.page, 300); };
+    const rem = y => y.page.evaluate(() => (document.querySelector('#v-heute #verl') || {}).textContent || '');
+    const gestern = new Date(2026, 11, 8, 21, 4).getTime();
+    let y = await huelleAuf(undefined, gestern); await y.page.evaluate(l => window.TrackHuelle.laeufe([l]), lauf1); await kurz(y.page, 500);
+    let t = await raus(y); p.ok('Speicher verloren, ein Lauf kommt aus Health: keine Sicherung, nichts an den Server, kein Abgleich der Gewichte', t === '0||0', t);
+    p.ok('… Heute sagt es und bietet das Einlesen an, ohne „Willkommen“', (await rem(y)) === 'Deine Einträge fehlen, eine Sicherung ist daEinlesen' && !(await y.page.$('#v-heute .willk')), await rem(y));
+    await y.page.reload(); await kurz(y.page, 300); await y.info(); t = await raus(y); p.ok('… auch nach dem nächsten Öffnen', t === '0||0' && (await rem(y)) !== '', t);
+    await lies(y, datei(gut)); await kurz(y.page, 300); t = await raus(y);
+    p.ok('… eingelesen: Daten da, Hinweis weg, es sichert wieder', (await rem(y)) === '' && (await gespeichert(y.page)).W.entries[vor(1)] === 80.2 && +t.split('|')[0] >= 1 && t.endsWith('|1'), t + ' ' + (await rem(y)) + JSON.stringify((await gespeichert(y.page)).W)); await y.browser.close();
+    y = await huelleAuf(undefined, 0); t = await raus(y); p.ok('Gegenfall, neuer Mensch: Willkommen, kein Hinweis', (await rem(y)) === '' && !!(await y.page.$('#v-heute .willk')) && t === '0||0', t);
+    await y.page.evaluate(() => window.TrackHuelle.eingang([{ id: 'e1', art: 'notiz', x: 'Erster Eintrag' }])); await kurz(y.page, 400); t = await y.page.evaluate(() => localStorage.getItem('takt.v1') || '');
+    if (t) { t = await raus(y); p.ok('… nach dem ersten eigenen Eintrag wird gesichert, Gewichte gehen nach Health', +t.split('|')[0] >= 1 && t.endsWith('|1') && !(await y.page.evaluate(() => localStorage.getItem('takt.hgwRuh'))), t); }
+    else p.ok('… (Eintrag über den Eingang nicht angenommen)', false, 'Testweg prüfen'); await y.browser.close();
+    y = await huelleAuf('{"S":{"rou', gestern); p.ok('Stand unlesbar: Heute führt zum alten Stand', (await rem(y)) === 'Dein Stand ließ sich nicht lesenAnsehen', await rem(y));
+    await y.page.click('#verl'); await kurz(y.page, 400); p.ok('… ein Tipp öffnet „Alter Stand“', (await y.page.$eval('#es-title', e => e.textContent)) === 'Alter Stand', ''); await y.browser.close();
+
+    /* Alle Daten löschen kurz nach einer Änderung: die Ruhe bleibt */
+    y = await auf(gut, { skript: HUELLE }); await y.page.evaluate(o => window.TrackHuelle.info(o), Object.assign({}, HG, { sicherung: sich(UHR.getTime()) })); await y.page.evaluate(d => window.TrackHuelle.form({ kp: [{ d, sc: 5000 }] }), vor(0)); await kurz(y.page);
+    await y.page.click('#gear'); await kurz(y.page, 400); await y.page.evaluate(() => { const b = [...document.querySelectorAll('#es-body button')].find(q => /Alle Daten löschen/.test(q.textContent)); b.click(); }); await kurz(y.page, 400);
+    await y.page.click('[data-weg="weiter"]'); await kurz(y.page); await y.page.fill('#weg-wort', 'Löschen'); await y.page.click('[data-weg="los"]'); await kurz(y.page, 600);
+    p.ok('Alle Daten löschen mit offener Änderung: Die Sicherungen ruhen wie versprochen, kein Hinweis auf Verlust', (await y.page.evaluate(() => localStorage.getItem('takt.sRuh'))) === '1' && (await rem(y)) === '', await y.page.evaluate(() => localStorage.getItem('takt.sRuh'))); await y.browser.close();
+
+    /* Einlesen */
+    const kd = (log, meta) => ({ ex: { a: { n: 'Bankdrücken' }, b: { n: 'Rudern' } }, log, meta: meta || {}, plans: {} });
+    y = await auf(leer({ K: kd({ [vor(1)]: { a: [[80, 10], [60, 12]] }, [vor(3)]: { a: [[80, 10], [60, 9]] } }, { [vor(1)]: { dur: 3600, plan: null }, [vor(3)]: { dr: ['a'] } }), T: { runs: {}, hk: {}, vo: {}, kp: { [vor(1)]: { sc: 11000, ht: 70 } } } }));
+    await lies(y, datei({ K: kd({ [vor(1)]: { a: null }, [vor(3)]: { a: [[82.5, 9], [60, 9]] } }), T: { runs: {}, hk: {}, vo: {}, kp: { [vor(1)]: { sc: 1500, ht: 66, rp: 51 }, [vor(9)]: { sc: 9000 } } } })); let g = await gespeichert(y.page);
+    p.ok('Einlesen: ein in der Datei gelöschter Tag nimmt die inzwischen wieder eingetragenen Sätze nicht weg', JSON.stringify(g.K.log[vor(1)].a) === '[[80,10],[60,12]]', JSON.stringify(g.K.log[vor(1)]));
+    p.ok('… Gegenfall: ein Tag mit Sätzen in der Datei ersetzt den am Gerät, der Dropsatz bleibt markiert', JSON.stringify(g.K.log[vor(3)].a) === '[[82.5,9],[60,9]]' && JSON.stringify(g.K.meta[vor(3)].dr) === '["a"]', JSON.stringify([g.K.log[vor(3)], g.K.meta[vor(3)]]));
+    p.ok('Einlesen: volle Tageswerte bleiben, Lücken füllt die Datei', JSON.stringify([g.T.kp[vor(1)].sc, g.T.kp[vor(1)].ht, g.T.kp[vor(1)].rp, g.T.kp[vor(9)].sc]) === '[11000,70,51,9000]', JSON.stringify(g.T.kp));
+    await lies(y, { app: 'takt', v: 1, routines: [], W: { entries: {} } }); await y.page.click('#gear'); await kurz(y.page, 400);
+    p.ok('Leere Datei: sagt, dass nichts darin steht', /steht nichts, was Stride\. einlesen kann/.test(await y.page.$eval('#bk-msg', e => e.textContent)), await y.page.$eval('#bk-msg', e => e.textContent)); await y.browser.close();
+
+    /* Zweites Wiegen am Tag */
+    y = await auf(leer({ W: { entries: { [vor(1)]: 81 }, goal: null } }), { skript: HUELLE }); const waage = l => y.page.evaluate(q => window.TrackHuelle.gewichte(q), l).then(() => kurz(y.page, 100));
+    await waage([{ id: 'w1', d: vor(0), kg: 90.2 }, { id: 'w0', d: vor(1), kg: 85 }]); await waage([{ id: 'w2', d: vor(0), kg: 88.9 }]); g = (await gespeichert(y.page)).W.entries;
+    p.ok('Waage: zweites Wiegen am Tag gilt, der eigene Eintrag von gestern bleibt', g[vor(0)] === 88.9 && g[vor(1)] === 81, JSON.stringify(g)); await y.browser.close();
+
+    /* Planer: ausgebaut, seine Daten bleiben beim Laden, wie sie sind */
+    const mo = '2025-12-01', N = { folders: {}, tasks: {}, notes: {}, work: { e: {}, got: {} }, uni: { e: {} }, pf: { d: {}, nd: { x1: '2025-12-03' }, nk: {}, nf: {}, lu: { '2025-12-03': [1, 2, 0, 1] }, wo: {}, ww: { [mo]: { sport: 21 } } }, cl: { c1: { d: '2025-12-02', x: 'alt' } }, wp: { [mo]: { a: { a1: { x: 'Aufgabe', b: 'uni', t: '2025-12-03', o: 1 } } } } };
+    y = await auf(leer({ N, W: { entries: { [vor(1)]: 80 }, goal: null } })); g = (await gespeichert(y.page)).N;
+    p.ok('Reste des Planers bleiben auch nach einem Jahr', g.pf.nd.x1 === '2025-12-03' && !!g.pf.lu['2025-12-03'] && g.pf.ww[mo].sport === 21 && !!g.cl.c1 && g.wp[mo].a.a1.x === 'Aufgabe', JSON.stringify(g).slice(0, 300)); await y.browser.close();
+  }
+
   await p.ende();
 });

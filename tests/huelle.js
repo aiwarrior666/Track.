@@ -322,7 +322,7 @@ async function vonSelbst(p) {
          Mit dem ersten Eintrag ändert sich das: fünf Minuten später geht die Sicherung hinaus. Ohne Einträge gibt es auch keine Erinnerung. --- */
   await lade(page, null);
   await ruf(page, 'info', { app: '0.5', sicherung: S0 }); await ruf(page, 'sichern'); await page.clock.runFor(W + 5000); zl = await zeile(page);
-  p.ok('leere App: es geht nie eine Sicherung hinaus, keine Erinnerung', (await sich(page)).length === 0 && zl.sub === 'Wird von selbst gesichert' && zl.oben === '', (await sich(page)).length + ' · ' + JSON.stringify(zl));
+  p.ok('leere App: es geht nie eine Sicherung hinaus, keine Erinnerung', (await sich(page)).length === 0 && zl.sub === 'Ruht bis zum ersten Eintrag' && zl.oben === '', (await sich(page)).length + ' · ' + JSON.stringify(zl));
   await lade(page, { S: { routines: [], running: null }, LY: {}, W: {}, MF: {}, MY: {}, T: {}, K: {}, N: {} });
   await ruf(page, 'info', { app: '0.5', sicherung: S0 }); await ruf(page, 'sichern'); await page.clock.runFor(W + 5000);
   p.ok('leere App mit leerem Speicher-Eintrag: ebenso', (await sich(page)).length === 0, String((await sich(page)).length));
