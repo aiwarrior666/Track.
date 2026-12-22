@@ -151,5 +151,21 @@ lauf(async () => {
     await browser.close();
   }
 
+  /* 9. Funde des unabhängigen Prüfers (Bausitzung 2): Tippflächen der Reiter bei 320 px ohne Überlappung; Leisten der Erholungs-Kachel auf Heute (ohne Bögen) sichtbar */
+  {
+    const { browser, page, fehler } = await auf({ breite: 320 });
+    await bereich(page, 'gewicht'); await kurz(page, 300);
+    const tipp = await page.evaluate(() => [...document.querySelectorAll('#v-gewicht .subtabs button')].map(b => { const r = b.getBoundingClientRect(), cy = r.top + r.height / 2;
+      return [r.left + 3, r.left + r.width / 2, r.right - 3].every(x => document.elementFromPoint(x, cy).closest('button') === b) ? 'ok' : b.dataset.v; }));
+    p.ok('9. Reiter bei 320 px: jeder Punkt eines Reiters trifft ihn selbst, nicht den Nachbarn', tipp.every(t => t === 'ok'), tipp.join(' '));
+    await browser.close();
+    const d = daten(); d.E.aus = { belastung: 1, schlaf: 1 };
+    const z = await oeffnen({ daten: d, skript: huelle(5), url: URL }); await z.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(z.page, 400);
+    const bg = await z.page.evaluate(() => [...document.querySelectorAll('#v-heute .er-r .nw-b i')].map(i => getComputedStyle(i).backgroundColor));
+    p.ok('9. Erholungs-Kachel ohne Bögen: Leisten in der Farbe ihrer Familie (nicht durchsichtig)', bg.length > 0 && bg.every(c => c !== 'rgba(0, 0, 0, 0)'), bg.join(' '));
+    if (fehler.length || z.fehler.length) p.ok('9. ohne Seitenfehler', false, fehler.concat(z.fehler).join(' | '));
+    await z.browser.close();
+  }
+
   await p.ende();
 });

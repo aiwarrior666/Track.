@@ -107,24 +107,39 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: mitNaechten(beispiel()), hoehe: 1200 });
     await bereich(page, 'heute');
-    const zu = () => page.$$eval('#v-heute > .blk', l => l.filter(b => !b.hidden && (b.getBoundingClientRect().height > 0 || getComputedStyle(b).display === 'contents')).map(b => b.dataset.blk).filter(k => k === 'div-tr' || k === 'sec-div-vw'));
-    gleich('Heute: Bögen oben, Vitalwerte darunter (sichtbare Blöcke)', await zu(), ['div-tr', 'sec-div-vw']);
+    const zu = () => page.$$eval('#v-heute > .blk', l => l.filter(b => !b.hidden && (b.getBoundingClientRect().height > 0 || getComputedStyle(b).display === 'contents')).map(b => b.dataset.blk));   // alle sichtbaren Blöcke (Prüfer Bausitzung 2: nicht nur zwei)
+    gleich('Heute: Bögen oben, Vitalwerte darunter (sichtbare Blöcke)', await zu(), ['div-tr', 'sec-h-stress', 'sec-h-erh']);
     p.ok('Gewicht und Training im Raster der Vitalwerte, keine eigene Übersicht', await page.evaluate(() => !document.querySelector('#v-heute .ovs') && !!document.querySelector('#v-heute .vw .gw-raster .hk-gewicht')));
     const tief = await page.evaluate(() => { const o = document.querySelector('#v-heute .vw').getBoundingClientRect(), t = document.querySelector('#v-heute .tr').getBoundingClientRect(); return o.bottom - t.top - 10; });
     await drueck(page, '#v-heute .tr', 650, tief);
     await page.click('#bb-fertig'); await page.waitForTimeout(200);
     const L = (await gespeichert(page)).E.lay;
-    p.ok('Bögen unter die Vitalwerte gezogen: gespeichert', !!(L && L.heute) && L.heute.o.indexOf('div-tr') > L.heute.o.indexOf('sec-div-vw'), JSON.stringify(L));
+    p.ok('Bögen unter die Vitalwerte gezogen: gespeichert', !!(L && L.heute) && L.heute.o.indexOf('div-tr') > L.heute.o.indexOf('sec-h-erh'), JSON.stringify(L));
     await page.click('.tab[data-view="training"]'); await page.click('.tab[data-view="heute"]'); await page.waitForTimeout(150);
-    gleich('… bleibt nach dem Wechsel des Bereichs', await zu(), ['sec-div-vw', 'div-tr']);
+    gleich('… bleibt nach dem Wechsel des Bereichs', await zu(), ['sec-h-stress', 'sec-h-erh', 'div-tr']);
     await page.reload(); await page.waitForTimeout(400); await bereich(page, 'heute');
-    gleich('… und nach dem Neuladen', await zu(), ['sec-div-vw', 'div-tr']);
+    gleich('… und nach dem Neuladen', await zu(), ['sec-h-stress', 'sec-h-erh', 'div-tr']);
     await drueck(page, '#v-heute .tr', 650, 0);
     await page.click('#v-heute .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
     await page.click('#bb-fertig'); await page.waitForTimeout(200);
-    gleich('„Ursprüngliche Anordnung“: Bögen wieder oben', await zu(), ['div-tr', 'sec-div-vw']);
+    gleich('„Ursprüngliche Anordnung“: Bögen wieder oben', await zu(), ['div-tr', 'sec-h-stress', 'sec-h-erh']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
+  }
+  /* 3c. Bausitzung 2 (Prüfer): Vitalwerte, Gewicht, Training und der Kopf der Seite Belastung haben ihre Form geändert, behalten aber ihre Schlüssel (sec-h-erh, ov-…, section-hero);
+         eine gespeicherte Anordnung von früher gilt weiter. Am Stand ohne die Schlüssel rot. */
+  {
+    const d = mitNaechten(beispiel()); d.E = Object.assign({}, d.E, { lay: { heute: { o: [], h: ['sec-h-erh'] } } });
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: d, hoehe: 1200 });
+    await bereich(page, 'heute');
+    p.ok('alte Anordnung: ausgeblendete Vitalwerte (sec-h-erh) bleiben ausgeblendet', await page.evaluate(() => { const b = document.querySelector('#v-heute .blk[data-blk="sec-h-erh"]'); return !!b && b.hidden; }));
+    await browser.close();
+    const d2 = mitNaechten(beispiel()); d2.E = Object.assign({}, d2.E, { lay: { heute: { o: [], h: ['ov-gewicht'] } } });
+    const z = await oeffnen({ uhr: MI, skript: huelle, daten: d2, hoehe: 1200 });
+    await bereich(z.page, 'heute');
+    p.ok('alte Anordnung: ausgeblendetes Gewicht (ov-gewicht) bleibt im Raster der Vitalwerte ausgeblendet', await z.page.evaluate(() => { const b = document.querySelector('#v-heute .vw .hk-gewicht'); return !!b && b.dataset.blk === 'ov-gewicht' && b.hidden; }));
+    gleich('keine Fehler', fehler.concat(z.fehler), []);
+    await z.browser.close();
   }
 
   /* 4. Nacht: jede Zeile der Werte ist ein Block in ihrer Karte */
