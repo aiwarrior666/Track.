@@ -2,11 +2,24 @@
 
 **Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“; ausgebaut in v325, Nachtblau auch).** Regeln zu „hell“ unten sind Geschichte.
 
+**Feste Regeln aus der Bausitzung 2 (v329, 21./22.12., seine Wahl je Tafel 1–10; gehen den älteren Regeln darunter vor):**
+- **Familien** (5A, 8, 9, 10): je Familie eine Farbe an Punkt, Leiste, Linie und Fläche, Variablen `--pf-<familie>` (2 = kräftiger, 3 = heller): Herz `#FF375F` (Ruhepuls, Tagespuls, HRV, Herzfrequenzabfall) · Atmung `#22D3EE` (SpO₂, Atemfrequenz) · Schlaf `#8B5CF6` (Dauer, StrideSleep., Bilanz, Bedarf) · Belastung `#0A84FF` (StrideLoad., Trainingsdauer, Energie, Schritte) · Körper `#F97316` (Gewicht, Temperatur) · Erholung `#30D158` · Training `#A3E635` (Gym, Kraft, Cardio, VO2max, Laufeffizienz; auch Licht des Bereichs) · Alter Signatur (`--sig-1…3`). Strich des gewählten Reiters in der Farbe seiner Familie.
+- **Titelpunkt** jeder Seite = Punkt des Logos im Signatur-Verlauf (`.mark .dot`), nicht mehr je Bereich.
+- **Belastung blau** (löst „immer Orange“ ab): Verlauf den Bogen entlang hell `#68ADF3` → `#0A84FF` an der Obergrenze des Ziels → kräftiger `#0047C2` darüber (`BL_HELL/TIEF/ROT`, `blF`).
+- **Bögen** (1A): überall der Dreiviertel-Bogen (`bgSVG`), auf Heute und im Kopf der Seiten Erholung und Belastung (Karte: Bogen links, Wort und Satz rechts). Kein voller Ring.
+- **Regel 7, Farbe nach Wert**: nur Vital- und Nachtwerte (HRV, Ruhepuls, SpO₂, Atemfrequenz, Temperatur, Puls der Nacht, Herzfrequenzabfall, Schlafwerte, Tagespuls): im eigenen Bereich die Familienfarbe, Ausreißer nach oben weich kräftiger (`--pf-…2`), nach unten heller (`--pf-…3`); ohne eigenen Bereich die mittleren 60 % (`gMitte`). Nicht bei Verläufen, deren Richtung Fortschritt ist (Gewicht, Kraft, VO2max, Laufeffizienz, Übung, Läufe, Alter).
+- **Zeitraum** (2A): überall derselbe Schalter (`.seg2.mini.f-zr`) mit „4 W · 3 M · 6 M · 1 J · Alles“, links der gezeigte Zeitraum (bei 320 px ohne).
+- **Achsen der Graphen** (3C): Werte links in eigener Spalte (`gSpalte`), mittig auf ihrer Linie; Kurve, Fläche und Datum beginnen rechts davon; ein Datum, das seinen Nachbarn berühren würde, fällt weg (Anfang und Ende bleiben).
+- **Reiter der Seite** (4B): Symbol 20 mit kleinem Wort darunter (`.subtabs.sym`, `RT_SY`), gleich breite Felder, in Gesundheit und Training.
+- **Punkt an Kacheln** (6B): 7 px mit Schein, ohne Ring, an jeder Kachel; Gewicht und Training stehen im Raster der Vitalwerte.
+- **Namen**: die fünf eigenen Werte heißen StrideAge., StrideRecovery., StrideLoad., StrideSleep., StrideStress. (`NAM`); nirgends der Name einer anderen App in der Oberfläche. Schmal (≤ 360 px) bricht „Stride…“ auf Heute in zwei Zeilen.
+- **Jede Kachel öffnet ihre Ebene** (Blatt mit Statistik), auf Heute ohne Umweg über eine Seite.
+
 **Feste Regeln aus dem großen Bau (v325, 21.12., seine Wahl je Tafel, „überall anwenden“):**
 - **Bewertung** (Erholung, Schlaf): 0–29 rot `#FF453A`, 30–59 gelb `#FFD60A`, 60–89 grün `#30D158` (kein Türkis), je einfarbig; ab 90 „optimal“ im Signatur-Verlauf, auch das Wort (`.sig-t`). Stufen über `bewStufe`/`erStufe`/`sbStufe`.
-- **Belastung**: nie Indigo; immer Orange-Verlauf den Bogen entlang nach fester Skala (`blF`: `#FFC490` mild → `#EA5A0C` an der Obergrenze des Ziels → `#D42A14` darüber); Ziel als feine Linie außen am Bogen (`.tr-zl`).
+- **Belastung**: (seit v329 blau, siehe oben) Verlauf den Bogen entlang nach fester Skala (`blF`); Ziel als feine Linie außen am Bogen (`.tr-zl`).
 - **Bögen**: Verlauf läuft entlang des Bogens (Teilstücke, `bgVerlauf`), jeder Bogen endet in einem weißen Punkt r 1,9 ohne Rand (`.tr-pkt`).
-- **Große Graphen** (2B, 5B): randlos, Werte klein über leisen Linien links (`gAchseY`, Schrift mit Rand `--cut`), Datum unten mit kurzen Strichen (`gAchseX`, `gDaten`); der Endpunkt sitzt wie bisher am Rand (`G_RAND`, `gEnd`).
+- **Große Graphen** (5B, seit v329 mit 3C): randlos, Werte links in eigener Spalte (`gSpalte`, `gAchseY`), Datum unten mit kurzen Strichen (`gAchseX`, `gDaten`); der Endpunkt sitzt wie bisher am Rand (`G_RAND`, `gEnd`).
 - **Schein** (3A): nur an Linien von Graphen, 2 % der Diagrammhöhe, Deckkraft 70 %: groß `#g-schein` (2,8), klein `#g-schein-k` (0,5). Logo ohne Schein. Fläche unter Linien 18 % → 0.
 - **Blätter mit Fuß** (1A): Knöpfe ganz unten, Abstand Home-Leiste + 8.
 - **Schalter** (4D): Bahn ohne Innenabstand, so hoch wie das Glas des Gewählten, nur ein Rand. **Signatur-Verlauf (sein Wort 21.12.):** Blau `#3B82F6` → Indigo `#6366F1` → Violett `#8B5CF6`, nur für Logo, optimale Werte und Fortschritt, sparsam; kleiner Text und Punkte in `#6366F1` (Schrift `#818CF8`). Nicht für Knöpfe.
@@ -62,7 +75,7 @@ Nur über Variablen, je hell, dunkel und Nachtblau.
 - **Heller heißt weiter oben oder aktiver** (hell umgekehrt: dunkler). Darum trägt Gewähltes Stufe 3 und nicht Gewähltes daneben Stufe 1: Der Abstand von zwei Stufen macht die Wahl sichtbar.
 - **Hausfarbe** `--accent` (Blau, in den Einstellungen wählbar) = Aktion. Voll gefüllt trägt sie nur der Hauptknopf. Sonst als Schrift (`--at`) und als Linie des Fortschritts. Heute und Planer tragen die Hausfarbe auch als Kennfarbe: Sie sind das Zuhause der App.
 - **Bedeutung**: Grün `--good` besser, erledigt · Rot `--rot` schlechter, `--danger` löschen · Gold `--gold` Rekord.
-- **Kennfarben**: Gesundheit lila, Finanzen orange, Training grün. Nur an Symbol, Punkt im Titel, Strich am gewählten Reiter und im Graphen. Nie an Überschrift, Knopf oder Gewähltem.
+- **Kennfarben** (seit v329 Familien, siehe oben): Farbe der Familie an Punkt, Leiste, Strich am gewählten Reiter und im Graphen; der Punkt im Titel ist überall der des Logos. Nie an Überschrift, Knopf oder Gewähltem.
 - **Verläufe** nur an: Hauptknopf, Linie und Fläche der Graphen, Licht hinter der Seite. In Listen trägt nur die Veränderung Farbe.
 
 ### 2.5 Linie
@@ -95,7 +108,7 @@ Nur über Variablen, je hell, dunkel und Nachtblau.
 - **Chip** `.chip`: Kapsel 32, Kante, Schrift 13/500. Nicht gewählt: leise, überall Stufe 1 und Schrift `--muted`. Gewählt: Glas-Ring auf Stufe 3, Schrift `--ink` 600. Ohne Zustand (Aktion wie „+“): eine Stufe über dem Grund, Schrift `--ink`. Für eine Wahl aus wenigen, die nebeneinander passen.
 - **Schalter** `.seg2`: Bahn als Kapsel 32 in Stufe 1 ohne Kante; die gewählte Seite ist ein gleitender Glas-Ring; Schrift 13/600, nicht gewählt `--muted`. Für zwei oder drei Ansichten desselben Inhalts.
 - **Ein/Aus** `.tog`: Zeile in einer Liste, rechts der Schieber (Kapsel); an = grün.
-- **Reiter der Seite** `.subtabs`: Titelschrift 17 ohne Fläche; gewählt `--ink` mit kurzem Strich in der Kennfarbe, sonst `--mid`.
+- **Reiter der Seite** `.subtabs.sym` (seit v329, 4B): Symbol 20 und Wort 11 je Reiter, gleich breite Felder; gewählt `--ink` mit kurzem Strich in der Farbe der Familie, sonst `--mid`.
 - **Reiter im Blatt** `.lx-tab`: Kapsel 44, Stufe 1, Schrift `--muted`; gewählt Glas-Ring auf Stufe 3.
 - **Feld** `input`, `textarea`: Stufe 1, Kante, Kapsel (mehrzeilig Rundung 22), Schrift 16. Beim Tippen graue Kante, kein blauer Rahmen.
 - **Kästchen** im Satz `.pv`, `.n`, `.chk`: 46 hoch, Stufe 2, Rundung 16, Zahl 17. **Plus und Minus**: Kreis, Stufe 2.
@@ -147,7 +160,7 @@ Danach: Maße, Rundung, Schrift und Farbe aus den Leitern nehmen, nie einen eige
 - Eine Regel ändert sich nur mit seinem Wort. Aussehen immer als Bild: links „Heute“ oder „Vorher“, daneben die Varianten.
 - Reihenfolge: hier ändern → den Grundwert an seiner einen Stelle ändern → `tests/design.js` nachziehen → jede Seite vorher und nachher ansehen (`tests/werkzeug/vorher-nachher.js`).
 - Jede Änderung bekommt eine Zeile im Protokoll unten: Datum, was, warum. Was abgelöst wurde, geht mit Herleitung nach `BEREICHE.md`.
-- Protokoll: 17.12. Fassung 1 (Bestand als Regeln) · 17.12. Fassung 2 (Aufbau von Grund auf; Leitern für Maß, Rundung und Schrift in ganzen Zahlen; Chip-Regel „eine Stufe über dem Grund“; Hausfarbe; Zeichen) · 17.12. abends, sein Ja („alle Regeln festhalten und anwenden“): in der App angewendet; dabei genauer gefasst, wofür die Maß-Leiter gilt, Zeichen 1,7 px statt „rund 2“ (so ist der Bestand), gedrückt in vier Größen, gesperrt und eingeschaltet 60 %; Hauptknopf ohne Schein nach außen · 17.12. spät, sein Wort „man sieht nicht genug, was ausgewählt ist“ und seine Wahl B aus Tafel 22: Gewähltes trägt Stufe 3 unter dem Ring, nicht Gewähltes ist leise (Stufe 1, `--muted`), überall gleich; die eigenen Regeln für „Plan erstellen“ und Ausstattung sind weg. Vorher war Gewähltes durchsichtig und damit dunkler als die gefüllten Chips daneben. · 19.12., seine Wahl 4A (sein Wort: „eigenes Design, Wiedererkennungszeichen“): **Bogen mit Lichtpunkt** als Zeichen für eine Zahl von 0 bis 100 (Belastung, Erholung, Schlaf oben auf Heute, Stress): Bogen über drei Viertel, Strich 6, endet im leuchtenden Punkt wie jede Kurve; Ziel als Strich quer. Keine geschlossenen Ringe. Dazu seine Wahl 5A: Schein und Fläche an allen kleinen Linien (`--fl` .22, `gFlKlein`) und an der Phasenleiste (`--ph-schein`).
+- Protokoll: 17.12. Fassung 1 (Bestand als Regeln) · 17.12. Fassung 2 (Aufbau von Grund auf; Leitern für Maß, Rundung und Schrift in ganzen Zahlen; Chip-Regel „eine Stufe über dem Grund“; Hausfarbe; Zeichen) · 17.12. abends, sein Ja („alle Regeln festhalten und anwenden“): in der App angewendet; dabei genauer gefasst, wofür die Maß-Leiter gilt, Zeichen 1,7 px statt „rund 2“ (so ist der Bestand), gedrückt in vier Größen, gesperrt und eingeschaltet 60 %; Hauptknopf ohne Schein nach außen · 17.12. spät, sein Wort „man sieht nicht genug, was ausgewählt ist“ und seine Wahl B aus Tafel 22: Gewähltes trägt Stufe 3 unter dem Ring, nicht Gewähltes ist leise (Stufe 1, `--muted`), überall gleich; die eigenen Regeln für „Plan erstellen“ und Ausstattung sind weg. Vorher war Gewähltes durchsichtig und damit dunkler als die gefüllten Chips daneben. · 19.12., seine Wahl 4A (sein Wort: „eigenes Design, Wiedererkennungszeichen“): **Bogen mit Lichtpunkt** als Zeichen für eine Zahl von 0 bis 100 (Belastung, Erholung, Schlaf oben auf Heute, Stress): Bogen über drei Viertel, Strich 6, endet im leuchtenden Punkt wie jede Kurve; Ziel als Strich quer. Keine geschlossenen Ringe. Dazu seine Wahl 5A: Schein und Fläche an allen kleinen Linien (`--fl` .22, `gFlKlein`) und an der Phasenleiste (`--ph-schein`). · 22.12. Bausitzung 2 (v329, seine Wahl je Tafel 1–10): Familienfarben, Titelpunkt des Logos, Belastung blau, Dreiviertel-Bogen überall, Regel 7, ein Zeitraum-Schalter, Werte-Spalte der Graphen, Reiter mit Symbol, Punkt mit Schein, eigene Namen (Regeln oben).
 
 ## 11. Ausnahmen und Offenes (Stand 17.12. abends, gemessen)
 Seit dem 17.12. erfüllt die App die Regeln; die Grundwerte stehen als Variablen in `:root` (`--t-…` Schrift, `--r-…` Rundung, `--gedrueckt`, `--gesperrt`, `--nach…`), jede Größe nur dort.
@@ -156,7 +169,7 @@ Ausnahmen mit Grund, bleiben:
 - Unschärfe der Menüs mit `saturate(1.2)`, Leiste und Hinweis 1.8: Im Menü schlug sonst Grün durch.
 - Aktion in der Überschrift ist nur nach oben 44 hoch: Darunter beginnt die Karte.
 - „Training verwerfen“ ist rote Schrift ohne Fläche: soll leise sein. Nebenknopf neben dem Hauptknopf (`.duo`) trägt Gewicht 600: beide gleich laut.
-- Fünf Reiter in Gesundheit (seit 19.12. mit Belastung): Abstand 8 statt 16, bei 320 px 4 und Schrift 15 statt 17, sonst passen sie nicht in eine Zeile.
+- Reiter mit Symbol und Wort (seit v329): gleich breite Felder; die Tippfläche ragt nicht seitlich in den Nachbarn (`.subtabs.sym button::after`). Im Training stehen sie kompakt links, damit „Monat | Jahr“ rechts daneben bleibt.
 - Große Zahl 40 statt 46 bei 320 px Breite; die Zahl in den Karten auf Heute wächst mit der Höhe der Karte (größter Wert ist eine Stufe).
 - Rundung 22 an Feld mit mehreren Zeilen und an der Leiste „Anpassen“; 13 und 14 sind die halbe Höhe der beiden Schieber (Kapsel).
 - Die Reiter im laufenden Training haben 1 px mehr Kasten: Sonst schneidet die rollende Zeile das äußere Pixel des Rings ab.
