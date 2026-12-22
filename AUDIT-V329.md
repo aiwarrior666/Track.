@@ -122,4 +122,19 @@ Auftrag (sein Wort): „KOMPLETTES audit der app stride. design funktionen ALLES
 
 ## 9. Tests, Doku, Löschen
 
-(Prüfer läuft noch; wird nachgetragen.)
+- **E1 · Rote Tests halten eine Veröffentlichung nicht auf** (9-2, nachgeprüft; hoch): 10 der letzten 60 Läufe auf `main` waren rot und gingen trotzdem live, zuletzt v328. Live nach rund 35 s, Tests fertig nach rund 11 min (Abbruch bei 15). Vorschlag: ein Ablauf „erst testen, dann veröffentlichen“, Reihen auf mehrere Rechner verteilt; er stellt dafür einmal die Quelle von Pages um. M
+- **E2 · Aussehen und Wert-Blätter sind kaum getestet** (9-1, nachgeprüft; hoch): 35 von 60 absichtlich eingebauten Fehlern blieben unbemerkt (Stellen ausgesucht, vor allem aus v322 bis v329). Eigene Gegenprobe: vier davon gleichzeitig (Rot und Grün vertauscht, jede Kachel öffnet HRV, Bogen Erholung immer 50 %, Ø 20 % zu hoch), sieben Reihen grün. Vorschlag: neue Reihe „oberflaeche“ mit rund 15 Prüfungen, dazu neun Rechengrenzen. M
+- **E3 · Prüfungen, die am Fehler vorbeigehen** (9-3; mittel): `nachrechnen.js:425` schreibt den Fehler von „Gleiche Runde“ fest, `anpassen.js:90–93` prüft „–“ und „+“ nur ohne Vitalwerte, `bau2.js:149` enthält eine immer wahre Bedingung, `design.js` kennt die Regeln aus v325 bis v329 nicht. K
+- **E4 · Kein aufgeschriebener Rückweg bei einer kaputten Version** (9-6; mittel): nur alter Inhalt mit höherer Nummer hilft. Drei Zeilen in `CLAUDE.md`, besser ein kleines Skript, das auch die Nummer an allen Stellen setzt. K
+- **E5 · Projektdateien** (9-4, 9-5; mittel): `PROGRESS.md` ist am 22.12. von einer anderen Sitzung schon gekürzt. Offen: `DESIGN.md` unten gegen oben, `IPHONE.md` ohne 4.5 und Stride., `PLAN-BELASTUNG.md` und `PLAN-RELEASE.md` teils überholt, `BEREICHE.md` nennt 108 Namen, die es im Code nicht mehr gibt, `CLAUDE.md` nennt „rund 3 Minuten“ für `alle.js`. M
+- **E6 · Löschen** (9-8; gering): `blZiel` (11059), vier ungenutzte Namen, toter Zweig in `chartSVG` (3935), rund 35 CSS-Regeln, Reste des hellen Modus, 25 alte Zweige ohne eigene Commits. Zusammen unter 1 %, bringt Ordnung, kein Tempo. Daten von Planer und Finanzen bleiben. K–M
+- **E7 · Bau-Skripte** (9-9; gering, nur gelesen): `ios/mac.sh:74` nimmt Homebrew, wenn es da ist; der Selbsttest in `bau.sh` prüft noch Planer und Finanzen. K, am Mac
+- Kommentare sind ein Viertel der Datei (9-7), ohne sie startet die App aber kaum schneller (194 statt 199 ms): nichts tun. Eine Datei ohne Framework bleibt richtig.
+
+## 10. Vorschlag der Reihenfolge
+
+1. **Scheibe 1, Fehler ohne Frage an ihn:** A1, A3, A4, A5, A7, A8, A9, A10, dazu die Prüfungen aus E3 und die Kleinigkeiten mit K, die nichts am Aussehen ändern.
+2. **Scheibe 2, Sicherheitsnetz:** E1, E2, E4.
+3. **Scheibe 3, Aussehen mit Tafeln:** A2, A12, C1, C2, C3, D1 (mit A6), D2.
+4. **Scheibe 4, Rechnungen:** B1 mit seinen Nächten, B2 mit seinem Bild, B3.
+5. **Am Mac:** A11 und die Punkte unter „Am Mac“.
