@@ -137,7 +137,16 @@ lauf(async () => {
     const d2 = mitNaechten(beispiel()); d2.E = Object.assign({}, d2.E, { lay: { heute: { o: [], h: ['ov-gewicht'] } } });
     const z = await oeffnen({ uhr: MI, skript: huelle, daten: d2, hoehe: 1200 });
     await bereich(z.page, 'heute');
-    p.ok('alte Anordnung: ausgeblendetes Gewicht (ov-gewicht) bleibt im Raster der Vitalwerte ausgeblendet', await z.page.evaluate(() => { const b = document.querySelector('#v-heute .vw .hk-gewicht'); return !!b && b.dataset.blk === 'ov-gewicht' && b.hidden; }));
+    p.ok('Stand v329: ausgeblendetes Gewicht (ov-gewicht in E.lay) zieht nach E.aus um und bleibt weg', await z.page.evaluate(() => !document.querySelector('#v-heute .hk-gewicht')));
+    await drueck(z.page, '#v-heute .hk-training', 650, 0);
+    await z.page.click('.bb-weg [data-bk="ov-gewicht"]'); await z.page.waitForTimeout(300);
+    p.ok('„+“ holt Gewicht im Raster der Vitalwerte zurück', await z.page.evaluate(() => { const b = document.querySelector('#v-heute .vw .hk-gewicht'); return !!b && !b.hidden; }));
+    await z.page.click('#v-heute .hk-gewicht .bb-x'); await z.page.waitForTimeout(400);
+    gleich('„–“ im Raster: E.aus', (await gespeichert(z.page)).E.aus, { gewicht: 1 });
+    await z.page.click('.bb-weg [data-bk="ov-gewicht"]'); await z.page.waitForTimeout(300);
+    p.ok('… und wieder zurück', await z.page.evaluate(() => !!document.querySelector('#v-heute .vw .hk-gewicht')));
+    await z.page.click('#v-heute .blk[data-blk="sec-h-erh"] > .bb-x'); await z.page.waitForTimeout(400);
+    gleich('Vitalwerte weg: Gewicht und Training stehen für sich', await z.page.$$eval('#v-heute .ovs > .hk', l => l.map(b => b.dataset.blk)), ['ov-gewicht', 'ov-training']);
     gleich('keine Fehler', fehler.concat(z.fehler), []);
     await z.browser.close();
   }

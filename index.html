@@ -775,6 +775,7 @@ button.sl-bz{width:100%;min-height:44px;font:inherit;color:inherit;background:no
 #sl-body .sl-hero + .card{margin-top:12px}   /* v287: Graph klebte an der großen Zahl (wie v285 in den Finanzen); seit 20.12. auch im Blatt Schlafbedarf (dort 0 px) */
 /* Seiten anpassen (v257): Blöcke, Wackeln, „–“ zum Ausblenden, Leiste mit „Fertig“ */
 .blk.wrap{display:contents}
+.view .blk.wrap:has(> .vw):not(:has(.gwk:not([hidden]))){display:none}
 .k-zul{margin:-2px 0 2px;text-align:center;font-size:var(--t-neben);color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}
 /* Leichte Woche (P6, Tafel A): leise unter dem Startknopf wie „Zuletzt“, ganze Zeile tippbar (44 px), das Wort etwas heller, Pfeil wie in Listen */
 .k-dl{align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-14px auto -8px;padding:0 14px;border:0;background:none;font:inherit;font-size:var(--t-neben);color:var(--muted);-webkit-tap-highlight-color:transparent}
@@ -3687,6 +3688,7 @@ function normE(o) {
     /* Anordnung der Seiten (v257): je Seite Reihenfolge o und ausgeblendet h als Schlüssel der Blöcke; die Seiten stehen hier ausgeschrieben wie oben (LAY steht beim Laden noch nicht) */
     if (o.lay && typeof o.lay === 'object') { const l = {}, f = a => Array.isArray(a) ? a.filter((k, i) => typeof k === 'string' && /^[a-z0-9-]{1,48}$/.test(k) && a.indexOf(k) === i).slice(0, 60) : [];
       ['heute', 'nacht', 'schlaf', 'belastung', 'gewicht', 'finanzen', 'gym', 'cardio', 'arbeit', 'uni'].forEach(q => { const x = o.lay[q];   /* belastung fehlte (Audit 21.12., T4-3): „Seite anpassen“ auf Gesundheit → Belastung speicherte nichts */ if (!x || typeof x !== 'object') return; const y = { o: f(x.o), h: f(x.h) }; if (y.o.length || y.h.length) l[q] = y; });
+      if (l.heute) { l.heute.h = l.heute.h.filter(k => { const q = OV.find(z => 'ov-' + z[0] === k); if (q) out.aus[q[0]] = 1; return !q; }); if (!l.heute.o.length && !l.heute.h.length) delete l.heute; }
       if (Object.keys(l).length) out.lay = l; }
     if (o.slt === 14 || o.slt === 30) out.slt = o.slt;   // Ø im Blatt Schlaf über 14 oder 30 statt 7 Tage (v258, 30 seit v272); fehlt = 7
     if (Number.isInteger(o.slb) && o.slb >= 360 && o.slb <= 600 && o.slb % 15 === 0) out.slb = o.slb;   // Schlafbedarf selbst festgelegt in Minuten, 6–10 Std in Schritten von 15 (seine Wahl 2A, 20.12.); fehlt = aus den Nächten
@@ -8754,6 +8756,10 @@ function hTrio(tk, e, bq) {
   return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + farbe(q) + ';--t2:' + farbe(q) + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + ' ' + q.p + ' %">' + zeichen(q) +
     '<span class="tr-n">' + q.n.replace(/^Stride(.+)$/, 'Stride<span class="tr-nn">$1</span>') + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
 }
+/* v330 (Audit 22.12., A1 und A2): Gewicht und Training liegen seit v329 im Raster der Vitalwerte. Ausblenden schreibt wieder nach E.aus, damit „+“ und der Schalter wirken;
+   sind die Vitalwerte ausgeblendet, stehen beide für sich. ovSetze: Reihenfolge der genannten Kacheln in E.ovReihe, die übrigen behalten ihren Platz */
+const ovSetze = l => { const n = l.slice(); setE({ ovReihe: ovFolge().map(q => l.indexOf(q[0]) >= 0 ? n.shift() : q[0]) }); };
+const vwAus = () => !!(E.lay && E.lay.heute && E.lay.heute.h.indexOf('sec-h-erh') >= 0);
 function hKacheln() {
   const tk = todayKey(), heute = parseKey(tk), l = [], tage = n => { const a = []; for (let i = n - 1; i >= 0; i--) a.push(keyOf(addDays(heute, -i))); return a; };
   /* Erholung: die Zahl von heute, darunter ihre Teile (HRV, Ruhepuls, Atmung, Schlaf) als Punkt im eigenen Bereich wie auf der Seite Erholung */
@@ -8795,8 +8801,8 @@ function hKacheln() {
   if (tri) z = z.filter(q => ['erholung', 'belastung', 'schlaf'].indexOf(q.k) < 0);
   /* Bausitzung 2 (seine Wahl 6B): Gewicht und Training stehen als Kacheln im Raster der Vitalwerte, mit demselben Punkt; ohne Vitalwerte wie bisher für sich */
   const vt = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '', vwk = q => '<button type="button" class="gwk vw-hk hk-' + q.k + '" style="--pg:var(--pf-' + (q.k === 'gewicht' ? 'koerper' : 'training') + ')" ' + q.go + ' aria-label="' + q.n + ' öffnen"><span class="nw-n">' + q.n + '</span><b>' + q.v + '<small>' + q.u + '</small></b><span class="gw-s">' + esc(q.s) + '</span>' + q.g + '</button>';
-  const vwDazu = z.filter(q => q.k === 'gewicht' || q.k === 'training'), vwH = vwHTML(vt, vwDazu.map(vwk).join(''));
-  if (vwH) z = z.filter(q => vwDazu.indexOf(q) < 0);
+  const vwDazu = z.filter(q => q.k === 'gewicht' || q.k === 'training'), vwWeg = vwAus(), vwH = vwHTML(vt, vwWeg ? '' : vwDazu.map(vwk).join(''));
+  if (vwH && !vwWeg) z = z.filter(q => vwDazu.indexOf(q) < 0);
   const zus = stKarteHTML() + vwH;   // Stress und Vitalwerte (19.12.); den Stress lädt die App von selbst nach (stHolen)
   if (HUELLE) stHolen();
   if (!z.length) return tri + zus;
@@ -8941,9 +8947,9 @@ function eSeiteHTML(k) {
         vs.map(q => '<button type="button" class="chip" data-h="start" data-v="' + q[0] + '" aria-pressed="' + (st === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>');
   }
   if (k === 'heute') {
-    const ov = ovFolge().filter(q => ovDa(q[0])), name = q => q[1];
+    const ov = ovFolge().filter(q => ovDa(q[0])), ovz = ov.filter(q => q[0] === 'gewicht' || q[0] === 'training'), name = q => q[1];
     return lpEinstHTML() + (ov.length ? secHTML('Auf Heute zeigen') + '<ul class="entries">' + ov.map(q => '<li>' + schalter('ov', name(q), !E.aus[q[0]], q[0]) + '</li>').join('') + '</ul>' +
-      (ov.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-ovr">' + ov.map(q => '<div class="prow" data-v="' + q[0] + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(q) + '</b></div>').join('') + '</div>') : '');
+      (ovz.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-ovr">' + ovz.map(q => '<div class="prow" data-v="' + q[0] + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(q) + '</b></div>').join('') + '</div>') : '');
   }
   if (k === 'gym') {
     return '<label class="fld" for="es-pn"><span>Name des Plans</span><input id="es-pn" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Plan" value="' + esc(K.pn || '') + '"></label>' +
@@ -9028,7 +9034,7 @@ function paintE() {
   berEinzig();
   const ovr = $('#es-ovr');
   if (ovr) ziehListe(ovr, () => true, (von, nach) => {
-    if (von !== nach) { const l = [...ovr.children].map(x => x.dataset.v), v = l.splice(von, 1)[0]; l.splice(nach, 0, v); setE({ ovReihe: l.concat(OV.map(q => q[0]).filter(k => l.indexOf(k) < 0)) }); renderHome(); }
+    if (von !== nach) { const l = [...ovr.children].map(x => x.dataset.v), v = l.splice(von, 1)[0]; l.splice(nach, 0, v); ovSetze(l); const H = E.lay && E.lay.heute; if (H) { const n = l.filter(k => H.o.indexOf('ov-' + k) >= 0).map(k => 'ov-' + k); laySetze('heute', { o: H.o.map(q => n.indexOf(q) >= 0 ? null : q).map((q => x => x === null ? q.shift() : x)(n.slice())), h: H.h }); } renderHome(); }
     paintE();
   });
   const wor = $('#es-wor');
@@ -9919,7 +9925,10 @@ function layMerken(b) {
   const s = bearb, box = layBox(view);
   if (b.parentElement.closest('.ovs')) { const l = [...b.parentNode.children].filter(c => c.classList.contains('ov') || c.classList.contains('hk')).map(c => c.dataset.blk.slice(3)); setE({ ovReihe: l.concat(OV.map(q => q[0]).filter(k => l.indexOf(k) < 0)) }); return; }
   const L = (E.lay && E.lay[s]) || { o: [], h: [] };
-  laySetze(s, { o: [...box.querySelectorAll('.blk')].filter(x => !x.parentElement.closest('.ovs')).map(x => x.dataset.blk), h: L.h });
+  const n = [...box.querySelectorAll('.blk')].filter(x => !x.parentElement.closest('.ovs')).map(x => x.dataset.blk);
+  L.o.forEach((k, i) => { if (n.indexOf(k) >= 0) return; let j = i - 1; while (j >= 0 && n.indexOf(L.o[j]) < 0) j--; n.splice(j < 0 ? 0 : n.indexOf(L.o[j]) + 1, 0, k); });   // was gerade nicht da ist (ausgeblendet, Tag ohne Nacht), behält seinen Platz
+  laySetze(s, { o: n, h: L.h });
+  if (b.matches('.vw-hk')) ovSetze([...b.parentElement.querySelectorAll('.vw-hk')].map(x => x.dataset.v));
 }
 document.addEventListener('click', e => {
   if (zSchluck) { zSchluck = false; e.stopPropagation(); e.preventDefault(); return; }
@@ -9929,15 +9938,15 @@ document.addEventListener('click', e => {
     /* Der letzte sichtbare Block einer Seite bleibt (Prüfung v257): Sonst gäbe es nichts mehr, was man lange drücken kann, und Ausgeblendetes käme nicht zurück */
     if (!b.parentElement.closest('.ovs, .nws, .gw-raster') && ![...layBox(view).children].some(c => c !== b && c.classList.contains('blk') && !c.hidden)) { haptik('fehler'); if (!ruhig()) b.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '6px' }, { translate: '0' }], { duration: 260 }); return; }
     haptik('mittel');
-    const weg = () => { if (b.classList.contains('ov') || b.classList.contains('hk')) { setE({ aus: Object.assign({}, E.aus, { [k.slice(3)]: 1 }) }); layNeu(view); return; }
-      const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.concat([k]) }); b.hidden = true; layAn(view); if (view === 'heute') heuteFuellen(); };
+    const weg = () => { if (b.matches('.ov, .hk, .vw-hk')) { setE({ aus: Object.assign({}, E.aus, { [k.slice(3)]: 1 }) }); layNeu(view); return; }
+      const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.concat([k]) }); if (k === 'sec-h-erh') { layNeu(view); return; } b.hidden = true; layAn(view); if (view === 'heute') heuteFuellen(); };
     if (ruhig()) weg(); else b.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.86)' }], { duration: 180, easing: 'ease-in' }).onfinish = weg;
     return; }
   if (a) { e.stopPropagation(); haptik('wahl'); const s = bearb;
     if (a.dataset.bb === 'std') { laySetze(s, null); if (s === 'heute') setE({ ovReihe: null, aus: {} }); layNeu(view); return; }
     const k = a.dataset.bk;
     if (/^ov-/.test(k) && s === 'heute') { const u = Object.assign({}, E.aus); delete u[k.slice(3)]; setE({ aus: u }); layNeu(view); return; }
-    const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.filter(q => q !== k) });
+    const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.filter(q => q !== k) }); if (k === 'sec-h-erh') { layNeu(view); return; }
     const b = layBox(view).querySelector('.blk[data-blk="' + k + '"]'); if (b) { b.hidden = false; layAn(view); if (!ruhig()) b.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 220, easing: KAL_EASE }); }
     return; }
   if (t.closest && t.closest('.view')) { e.stopPropagation(); e.preventDefault(); }
