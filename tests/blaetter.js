@@ -1,0 +1,139 @@
+// Kacheln, Bögen, Blätter der Werte und Farben (v331, Audit v329, E2): 35 von 60 absichtlich eingebauten Fehlern fielen keiner Reihe auf, etwa „jede Kachel öffnet HRV“,
+// „Rot und Grün der Bögen vertauscht“, „Ø 20 % zu hoch“. Gemessen wird, was auf dem Schirm steht (Länge, Lage, berechnete Farbe), gegen Handrechnung und die feste Tabelle der Familien.
+// Mit ALT=<ordner mit index.html> läuft dieselbe Reihe gegen einen anderen Stand.
+const { tag, oeffnen, text, bereich, pruefer, lauf } = require('./lib');
+const URL = process.env.ALT ? 'file://' + process.env.ALT.replace(/\/$/, '') + '/index.html' : undefined;
+const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(o) } } }; };
+const kurz = (page, ms) => page.waitForTimeout(ms || 250);
+const N0 = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+
+/* Familien: [Farbe, kräftiger, heller]; steht so in DESIGN.md. Ändert er eine Farbe, hier mit ändern. */
+const FAM = { herz: ['#FF375F', '#FF0436', '#F691A6'], atmung: ['#22D3EE', '#00C0DD', '#7AD9E8'], schlaf: ['#8B5CF6', '#6420FF', '#C5B0F3'], belastung: ['#0A84FF', '#006BD6', '#68ADF3'],
+  koerper: ['#F97316', '#DC5A00', '#EFA571'], erholung: ['#30D158', '#11BD3C', '#80D394'], training: ['#A3E635', '#90E602', '#C1E489'] };
+const rgb = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
+
+/* 70 Tage. Trainingsminuten 30, vor 3 Tagen 90, vor 10 Tagen 12, vor 25 Tagen 120; Schritte 10.000, vor 3 Tagen 4.000, vor 20 Tagen 16.000.
+   Ruhepuls am Tag wandert, damit der Graph im Fortschritt oben, Mitte und unten hat. Nächte wechseln stark, damit die Bögen rot, gelb, grün und „optimal“ zeigen. */
+const EX = i => i === 3 ? 90 : i === 10 ? 12 : i === 25 ? 120 : 30, SC = i => i === 3 ? 4000 : i === 20 ? 16000 : 10000;
+function daten() {
+  const kp = {}, we = {}, log = {}, meta = {}, vo = {};
+  for (let i = 0; i < 70; i++) {
+    const k = tag(i), m = new Date(k + 'T00:00:00').getTime(), art = i < 12 ? i % 4 : 2, min = [250, 330, 440, 480][art];   // Schlaf 4:10, 5:30, 7:20, 8:00
+    kp[k] = { sl: min, na: m - 30 * 6e4, nb: m - 30 * 6e4 + (min + 15 + (3 - art) * 25) * 6e4, pw: 15 + (3 - art) * 25, pr: Math.round(min * [0.1, 0.15, 0.2, 0.24][art]), pt: Math.round(min * [0.08, 0.12, 0.16, 0.2][art]), pk: 0,
+      nv: [30, 50, 58, 80][art] + i % 3, nh: [66, 57, 54, 47][art] + i % 2, no: 96 + (i % 3) * 0.4, nr: 14 + (i % 3) * 0.3, nt: 34.5 + (i % 5) * 0.1, wz: 3 - art, hv: 55, rp: 52 + Math.round(4 * Math.sin(i / 9)), ex: EX(i), sc: SC(i),
+      hh: Array.from({ length: 30 }, (_, j) => j < 3 ? 0 : j < 9 ? 120 : j < 14 ? 40 : j < 20 ? (i % 3 === 1 ? 8 : 1) : 0) };
+    kp[k].pk = min - kp[k].pr - kp[k].pt;
+    we[k] = Math.round((90 + i * 0.02 + (i % 4) * 0.1) * 10) / 10;
+    if (i % 3 === 1) { log[k] = { e1: [[70, 8], [70, 7]] }; meta[k] = { dur: 3600, plan: 'p1' }; }
+    if (i % 7 === 0) vo[k] = 47;
+  }
+  return { S: { routines: [], running: null }, LY: {}, W: { entries: we }, T: { runs: {}, kp, vo, rp: 54 }, E: { geb: '2001-03-15', sex: 'm' },
+    K: { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 2 }] } }, log, meta, live: null } };
+}
+/* Ein Bogen, wie er gezeichnet ist: Zahl, Anteil der Füllung (Ende des letzten Stücks), Stelle des Punkts, Ziel, Farbe am Anfang und am Ende */
+const BOGEN = b => {
+  const s = b.querySelector('svg'), n = (e, a) => +(e.getAttribute(a) || '').split(' ')[0], voll = 2 * Math.PI * 40 * .75;
+  const st = [...s.querySelectorAll('.tr-fg')], ende = Math.max(...st.map(e => (n(e, 'stroke-dasharray') - n(e, 'stroke-dashoffset')) / voll * 100)), pk = s.querySelector('.tr-pkt'), zl = s.querySelector('.tr-zl');
+  let w = Math.atan2(n(pk, 'cy') - 50, n(pk, 'cx') - 50) * 180 / Math.PI - 135; while (w < -20) w += 360;
+  const v2 = 2 * Math.PI * 47.5 * .75, von = zl && -n(zl, 'stroke-dashoffset') / v2 * 100;
+  return { p: +(/\d+/.exec(b.textContent) || [NaN])[0], ende, punkt: w / 270 * 100, zl: zl ? [von, von + n(zl, 'stroke-dasharray') / v2 * 100] : null, a: getComputedStyle(st[0]).stroke, z: getComputedStyle(st[st.length - 1]).stroke };
+};
+
+lauf(async () => {
+  const p = pruefer('Kacheln, Bögen, Blätter' + (URL ? ' (ALT)' : ''));
+  const { browser, page, fehler } = await oeffnen({ daten: daten(), skript: huelle, url: URL });
+  await page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(page, 400);
+  const zuB = () => page.evaluate(() => { const d = document.querySelector('dialog[open]:not(.zu)'); if (d) d.close(); });
+  const nah = (a, b, t) => Math.abs(a - b) <= t;
+
+  /* 1. Jede Kachel auf Heute öffnet ihr eigenes Blatt */
+  {
+    const soll = { nv: 'HRV', nq: 'Ruhepuls', no: 'SpO₂', nr: 'Atemfrequenz', nt: 'Temperatur', sl: 'Schlaf' }, ist = {};
+    const ks = await page.evaluate(() => [...document.querySelectorAll('#v-heute .gwk[data-h="vwk"]')].map(b => b.dataset.v));
+    for (const k of ks) { await page.evaluate(k => document.querySelector('#v-heute .gwk[data-v="' + k + '"]').click(), k); await kurz(page, 200);
+      ist[k] = await page.evaluate(() => { const d = document.querySelector('dialog[open]:not(.zu)'); return d ? d.innerText.trim().split('\n')[0].trim() : ''; }); await zuB(); await kurz(page, 60); }
+    p.ok('Kachel auf Heute öffnet das Blatt ihres Werts', ks.length >= 5 && ks.every(k => ist[k] === soll[k]), JSON.stringify(ist));
+    const fam = { nv: 'herz', no: 'atmung', nr: 'atmung', nt: 'koerper', sl: 'schlaf', gewicht: 'koerper', training: 'training' };
+    const pg = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#v-heute .gwk')].map(b => [b.dataset.v, getComputedStyle(b).getPropertyValue('--pg').trim().toUpperCase()])));
+    p.ok('… und trägt die Farbe ihrer Familie', Object.keys(fam).every(k => pg[k] === FAM[fam[k]][0]), JSON.stringify(pg));
+  }
+
+  /* 2. Bögen: Füllung und Punkt an der Stelle der Zahl, Farbe nach 30/60/90, Ziel dort, wo es steht. Heute und die Köpfe von Erholung und Belastung; über zwölf Nächte alle Stufen */
+  {
+    const pruef = (q, art) => { const f = art === 'belastung' ? null : q.p >= 90 ? null : rgb(q.p >= 60 ? '#30D158' : q.p >= 30 ? '#FFD60A' : '#FF453A');
+      return nah(q.ende, q.p, 1.2) && nah(q.punkt, q.p, 1.2) && (art === 'belastung' ? true : f ? q.a === f && q.z === f : q.a === rgb('#3B82F6') && q.z === rgb('#8B5CF6')); };
+    const h = await page.evaluate(B => { const f = eval(B); return [...document.querySelectorAll('#v-heute .tr-k')].map(b => [b.dataset.v, f(b), b.innerText]); }, '(' + BOGEN + ')');
+    p.ok('Heute: drei Bögen, Füllung und Punkt an der Stelle der Zahl, Farbe nach der Stufe', h.length === 3 && h.every(q => pruef(q[1], q[0])), JSON.stringify(h));
+    const bel = h.find(q => q[0] === 'belastung'), z = bel && /(\d+)–(\d+)/.exec(bel[2]);
+    p.ok('… das Ziel am Bogen der Belastung liegt, wo es steht', !!z && !!bel[1].zl && nah(bel[1].zl[0], +z[1], 1) && nah(bel[1].zl[1], +z[2], 1), JSON.stringify(bel));
+    await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs button[data-v="erholung"]'); await kurz(page, 300);
+    const seite = B => page.evaluate(B => { const s = document.querySelector('#v-gewicht svg .tr-bg'); return s ? eval(B)(s.closest('svg').parentElement) : null; }, '(' + B + ')');
+    const alle = [], erh = await seite(BOGEN);
+    for (let i = 0; i < 11; i++) { alle.push(await seite(BOGEN)); await page.evaluate(() => { const b = document.querySelector('#v-gewicht [data-g="prev"]'); if (b) b.click(); }); await kurz(page, 60); }
+    const da = alle.filter(Boolean), stufen = new Set(da.map(q => q.p >= 90 ? 3 : q.p >= 60 ? 2 : q.p >= 30 ? 1 : 0));
+    p.ok('Erholung, elf Nächte: jeder Bogen stimmt mit seiner Zahl, mindestens drei Stufen dabei', da.length === 11 && da.every(q => pruef(q, 'erholung')) && stufen.size >= 3 && erh.p === h.find(q => q[0] === 'erholung')[1].p, JSON.stringify([...stufen]) + JSON.stringify(da.filter(q => !pruef(q, 'erholung'))));
+    await page.click('#v-gewicht .subtabs button[data-v="belastung"]'); await kurz(page, 300); const b2 = await seite(BOGEN);
+    p.ok('Kopf der Belastung: Füllung, Punkt und Ziel wie auf Heute', !!b2 && pruef(b2, 'belastung') && b2.p === bel[1].p && !!b2.zl && nah(b2.zl[0], +z[1], 1) && nah(b2.zl[1], +z[2], 1), JSON.stringify(b2));
+  }
+
+  /* 3. Blatt eines Werts gegen die Handrechnung: 30 Tage. Minuten: 27 × 30 + 90 + 12 + 120 = 1032 / 30 = 34,4 → 34. Schritte: 28 × 10.000 + 4.000 + 16.000 = 300.000 / 30 = 10.000 */
+  {
+    const blatt = async k => { await page.click('#v-gewicht [data-g="blw"][data-v="' + k + '"]'); await kurz(page, 300);
+      const o = await page.evaluate(() => { const d = document.querySelector('dialog[open]:not(.zu)'); return { t: d.innerText.replace(/\s*\n\s*/g, '|').replace(/\u00a0/g, ' '), punkte: (d.querySelector('svg.scrub, .nk-card svg').dataset.pts || '').length, f: [...d.querySelectorAll('.figs > *')].map(e => e.innerText.replace(/\s*\n\s*/g, '|').replace(/\u00a0/g, ' ')) }; }); await zuB(); await kurz(page, 60); return o; };
+    const kd = i => { const [, m, d] = tag(i).split('-'); return +d + '. ' + ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'][m - 1]; };
+    const ex = await blatt('ex'), sc = await blatt('sc');
+    p.ok('Blatt Trainingsdauer: Ø 34 min, Höchster 120 min und Tiefster 12 min an ihren Tagen', /Ø je Tag mit Training 34 min/.test(ex.t) && ex.f.length === 2 && ex.f[0].includes('120 min') && ex.f[0].includes('Höchster · ' + kd(25)) && ex.f[1].includes('12 min') && ex.f[1].includes('Tiefster · ' + kd(10)), JSON.stringify(ex));
+    p.ok('Blatt Schritte: Ø 10.000, Höchster 16.000, Tiefster 4.000', /Ø 30 Tage 10\.000/.test(sc.t) && sc.f[0].includes('16.000') && sc.f[0].includes('Höchster · ' + kd(20)) && sc.f[1].includes('4.000') && sc.f[1].includes('Tiefster · ' + kd(3)), JSON.stringify(sc));
+  }
+
+  /* 4. Farben der Reiter und Graphen */
+  {
+    const strich = async (v, k) => { await page.click(v + ' .subtabs button[data-v="' + k + '"]'); await kurz(page, 350); return page.evaluate(([v, k]) => getComputedStyle(document.querySelector(v + ' .subtabs button[data-v="' + k + '"]'), '::before').backgroundColor, [v, k]); };
+    const soll = { erholung: 'erholung', belastung: 'belastung', nacht: 'schlaf', gewicht: 'koerper' }, ist = {};
+    for (const k in soll) ist[k] = await strich('#v-gewicht', k);
+    p.ok('Reiter in Gesundheit: Strich in der Farbe der Familie', Object.keys(soll).every(k => ist[k] === rgb(FAM[soll[k]][0])), JSON.stringify(ist));
+    const stopps = sel => page.evaluate(sel => { const s = document.querySelector(sel), g = s && s.querySelector('linearGradient'); return g ? [...g.children].map(c => [+c.getAttribute('offset'), getComputedStyle(c).stopColor]) : null; }, sel);
+    const gw = await stopps('#v-gewicht svg.scrub');   // der Reiter Gewicht ist zuletzt offen
+    p.ok('Graph Gewicht in der Farbe Körper', !!gw && gw.length > 0 && gw.every(q => q[1] === rgb(FAM.koerper[0])), JSON.stringify(gw));
+    await bereich(page, 'training'); const tr = {}; for (const k of ['kraft', 'cardio']) tr[k] = await strich('#v-training', k);
+    p.ok('Reiter in Training: beide in der Farbe Training', tr.kraft === rgb(FAM.training[0]) && tr.cardio === tr.kraft, JSON.stringify(tr));
+    /* Regel 7 im Fortschritt, Ruhepuls: oben kräftiger, in der Mitte (die mittleren 60 % der Höhen) die Familie, unten heller */
+    await page.click('#v-training .subtabs button[data-v="fort"]'); await kurz(page, 300); await page.click('#v-training [data-t="feb"][data-v="rp"]'); await kurz(page, 300);
+    const rp = await stopps('#an-body .f-g svg'), mitte = await page.evaluate(() => { const s = document.querySelector('#an-body .f-g svg'), ys = JSON.parse(s.dataset.pts || s.dataset.s || '[]').map(q => q[1]).sort((a, b) => a - b); return ys.length ? [ys[Math.floor(ys.length * .2)] / 168, ys[Math.ceil(ys.length * .8) - 1] / 168] : null; });
+    p.ok('Graph Ruhepuls: oben kräftiger, Mitte Familie Herz, unten heller', !!rp && rp.length === 4 && rp.map(q => q[1]).join() === [1, 0, 0, 2].map(i => rgb(FAM.herz[i])).join(), JSON.stringify(rp));
+    p.ok('… die Mitte sind die mittleren 60 % der Werte', !!mitte && !!rp && nah(rp[1][0], mitte[0] + 2 / 168, .01) && nah(rp[2][0], mitte[1] - 2 / 168, .01), JSON.stringify([rp, mitte]));
+    await zuB();
+  }
+  p.ok('keine Fehler', !fehler.length, fehler.join(' | '));
+  await browser.close();
+
+  /* 5. Spalte der Zahlen: keine Zahl der Achse liegt in der Kurve oder den Linien, auch bei langen Zahlen (Gewicht 1.000 kg-Schritte gibt es nicht; Schritte mit fünf Stellen) */
+  {
+    const x = await oeffnen({ daten: daten(), skript: huelle, url: URL, breite: 320 }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(x.page, 300);
+    const mess = () => x.page.evaluate(() => { const o = []; [...document.querySelectorAll('svg')].filter(s => s.getBoundingClientRect().width > 200 && s.querySelector('.g-grid') && s.querySelector('text.g-ax')).forEach(s => { const g = Math.min(...[...s.querySelectorAll('.g-grid')].map(l => l.getBoundingClientRect().left).filter(v => v > 0));
+      [...s.querySelectorAll('text.g-ax[x="16"]')].filter(t => !t.getAttribute('text-anchor')).forEach(t => { const r = t.getBoundingClientRect(); o.push([t.textContent, Math.round((g - r.right) * 10) / 10]); }); }); return o; });
+    const alle = []; await bereich(x.page, 'gewicht');
+    await x.page.click('#v-gewicht .subtabs button[data-v="gewicht"]'); await kurz(x.page, 300); alle.push(...await mess());
+    await x.page.click('#v-gewicht .subtabs button[data-v="belastung"]'); await kurz(x.page, 300); await x.page.click('#v-gewicht [data-g="blw"][data-v="sc"]'); await kurz(x.page, 300); alle.push(...await mess());
+    p.ok('Zahlen der Achse stehen frei neben den Linien (320 px)', alle.length >= 6 && alle.every(q => q[1] >= 0), JSON.stringify(alle));
+    await x.browser.close();
+  }
+  /* 6. Alter: Was für die Rechnung fehlt, steht darunter; ist alles da, steht nichts */
+  {
+    const d = daten(); d.K = { ex: {}, plans: {}, log: {}, meta: {}, live: null }; d.T.vo = {};
+    for (const [was, dat] of [['fehlt', d], ['alles', daten()]]) { const x = await oeffnen({ daten: dat, skript: huelle, url: URL }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await bereich(x.page, 'gewicht'); await x.page.click('#v-gewicht .subtabs button[data-v="alter"]'); await kurz(x.page, 300);
+      const t = await text(x.page, '#v-gewicht'); p.ok('Alter: ' + (was === 'fehlt' ? '„Fehlt noch: … VO2max“ steht da' : 'Gegenfall, alles da: kein „Fehlt noch“'), was === 'fehlt' ? /Fehlt noch: [^.]*VO2max/.test(t) : !/Fehlt noch/.test(t), t.slice(-220)); await x.browser.close(); }
+  }
+  /* 7. Inhaltsregel (v331): keine Seite stößt an sie, ein fremder Server ist gesperrt. Der Gegenversuch braucht kein Netz: Die Sperre meldet sich als Ereignis, bevor etwas hinausgeht. */
+  {
+    const x = await oeffnen({ daten: daten(), url: URL, skript: () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(o) } } }; window.__v = []; addEventListener('securitypolicyviolation', e => window.__v.push(e.effectiveDirective + ' ' + e.blockedURI)); } });
+    await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' }));
+    for (const [b, v] of [['heute'], ['gewicht', 'alter'], ['gewicht', 'erholung'], ['gewicht', 'belastung'], ['gewicht', 'nacht'], ['gewicht', 'gewicht'], ['training', 'kraft'], ['training', 'cardio'], ['training', 'fort']]) { await bereich(x.page, b); if (v) await x.page.click('#v-' + b + ' .subtabs [data-v="' + v + '"]'); await kurz(x.page, 100); }
+    const eigen = await x.page.evaluate(() => window.__v.slice());
+    p.ok('Inhaltsregel: keine Seite der App stößt an sie', !eigen.length, eigen.join(' | '));
+    const fr = await x.page.evaluate(async () => { try { await fetch('https://fremd.invalid/x', { mode: 'no-cors' }); } catch (e) {} new Image().src = 'https://fremd.invalid/b.png'; await new Promise(r => setTimeout(r, 200)); return window.__v; });
+    p.ok('… Abruf und Bild von einem fremden Server sind gesperrt', fr.some(q => /^connect-src https:\/\/fremd/.test(q)) && fr.some(q => /^img-src https:\/\/fremd/.test(q)), fr.join(' | '));
+    await x.browser.close();
+  }
+  p.ende();
+});

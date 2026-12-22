@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<!-- Inhaltsregel (v331, Audit v329, 7-9): Die Seite darf nichts von fremden Servern laden und nichts dorthin schicken. Was neu von außen kommen soll, muss hier stehen, sonst bleibt es ohne Meldung weg. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Stride.</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
