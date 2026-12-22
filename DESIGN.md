@@ -1,6 +1,6 @@
-# Track. – Design-System
+# Stride. – Design-System
 
-**Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“; ausgebaut in v325, Nachtblau auch).** Regeln zu „hell“ unten sind Geschichte.
+**Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“; ausgebaut in v325, Nachtblau auch).** Was hier steht, gilt; Überholtes liegt in `ARCHIV.md` und `BEREICHE.md`.
 
 **Feste Regeln aus der Bausitzung 2 (v329, 21./22.12., seine Wahl je Tafel 1–10; gehen den älteren Regeln darunter vor):**
 - **Familien** (5A, 8, 9, 10): je Familie eine Farbe an Punkt, Leiste, Linie und Fläche, Variablen `--pf-<familie>` (2 = kräftiger, 3 = heller): Herz `#FF375F` (Ruhepuls, Tagespuls, HRV, Herzfrequenzabfall) · Atmung `#22D3EE` (SpO₂, Atemfrequenz) · Schlaf `#8B5CF6` (Dauer, StrideSleep., Bilanz, Bedarf) · Belastung `#0A84FF` (StrideLoad., Trainingsdauer, Energie, Schritte) · Körper `#F97316` (Gewicht, Temperatur) · Erholung `#30D158` · Training `#A3E635` (Gym, Kraft, Cardio, VO2max, Laufeffizienz; auch Licht des Bereichs) · Alter Signatur (`--sig-1…3`). Strich des gewählten Reiters in der Farbe seiner Familie.
@@ -12,6 +12,7 @@
 - **Achsen der Graphen** (3C): Werte links in eigener Spalte (`gSpalte`), mittig auf ihrer Linie; Kurve, Fläche und Datum beginnen rechts davon; ein Datum, das seinen Nachbarn berühren würde, fällt weg (Anfang und Ende bleiben).
 - **Reiter der Seite** (4B): Symbol 20 mit kleinem Wort darunter (`.subtabs.sym`, `RT_SY`), gleich breite Felder, in Gesundheit und Training.
 - **Punkt an Kacheln** (6B): 7 px mit Schein, ohne Ring, an jeder Kachel; Gewicht und Training stehen im Raster der Vitalwerte.
+- **Schrift der Zahlen** (v331): Track Mono gibt es nur in 400; nie fett auszeichnen, sonst zeichnet das iPhone sie künstlich fett. Einheiten kurz: „kg/Woche“, „/min“.
 - **Namen**: die fünf eigenen Werte heißen StrideAge., StrideRecovery., StrideLoad., StrideSleep., StrideStress. (`NAM`); nirgends der Name einer anderen App in der Oberfläche. Schmal (≤ 360 px) bricht „Stride…“ auf Heute in zwei Zeilen.
 - **Jede Kachel öffnet ihre Ebene** (Blatt mit Statistik), auf Heute ohne Umweg über eine Seite.
 
@@ -68,18 +69,18 @@ Sieben Leitern. Alles Weitere setzt sich nur aus ihnen zusammen.
 - Fließend nur, wo eine Zahl an Breite oder Höhe ihres Rahmens hängt (große Zahl der Seite, Zahl in der Heute-Karte): Ihr größter Wert ist eine Stufe; kleiner wird sie nur, wenn der Platz fehlt.
 
 ### 2.4 Farbe
-Nur über Variablen, je hell, dunkel und Nachtblau.
+Nur über Variablen, jede an einer Stelle in `:root`.
 - **Text**, drei Stufen: `--ink` Inhalt · `--muted` Nebentext · `--mid` das Leiseste. Alle ab 4,5 : 1.
 - **Flächen**, drei Stufen über dem Grund `--bg`: **1** `--surface` hält Inhalt (Karte, Liste, Kachel, Feld, Bahn des Schalters) · **2** `--fill` ist zum Antippen (Nebenknopf, Kästchen, Plus und Minus) · **3** `--sel` gewählt, gedrückt oder markiert. Im Blatt (`--sheet-fest`) liegt jede Stufe eine Spur heller.
 - Ein Teil liegt immer mindestens eine Stufe über dem, worauf es steht: Ein Knopf oder Chip ohne Zustand hat auf der Seite Stufe 1, in einer Karte Stufe 2.
-- **Heller heißt weiter oben oder aktiver** (hell umgekehrt: dunkler). Darum trägt Gewähltes Stufe 3 und nicht Gewähltes daneben Stufe 1: Der Abstand von zwei Stufen macht die Wahl sichtbar.
+- **Heller heißt weiter oben oder aktiver.** Darum trägt Gewähltes Stufe 3 und nicht Gewähltes daneben Stufe 1: Der Abstand von zwei Stufen macht die Wahl sichtbar.
 - **Hausfarbe** `--accent` (Blau, in den Einstellungen wählbar) = Aktion. Voll gefüllt trägt sie nur der Hauptknopf. Sonst als Schrift (`--at`) und als Linie des Fortschritts. Heute und Planer tragen die Hausfarbe auch als Kennfarbe: Sie sind das Zuhause der App.
 - **Bedeutung**: Grün `--good` besser, erledigt · Rot `--rot` schlechter, `--danger` löschen · Gold `--gold` Rekord.
 - **Kennfarben** (seit v329 Familien, siehe oben): Farbe der Familie an Punkt, Leiste, Strich am gewählten Reiter und im Graphen; der Punkt im Titel ist überall der des Logos. Nie an Überschrift, Knopf oder Gewähltem.
 - **Verläufe** nur an: Hauptknopf, Linie und Fläche der Graphen, Licht hinter der Seite. In Listen trägt nur die Veränderung Farbe.
 
 ### 2.5 Linie
-- **Kante** `--rand`: eine Linie von 1 px rund um Karte und Kachel (hell dazu ein kaum sichtbarer Schatten von 1 px, damit Weiß auf Hell hält) · `--rand-s` um Bedienteile.
+- **Kante** `--rand`: eine Linie von 1 px rund um Karte und Kachel · `--rand-s` um Bedienteile.
 - **Haarlinie** `--line`: nur zwischen Zeilen einer Liste.
 - **Glas-Ring**: ein Gerätepixel, oben und unten hell, an den Seiten schwach, weicher Auslauf nach innen. Ein Baustein, erzeugt von `tests/werkzeug/glas-bau.js`.
 
@@ -106,7 +107,7 @@ Nur über Variablen, je hell, dunkel und Nachtblau.
 - **Runder Knopf** `.x`, `.add`, `#gear`, `.lx-m`: Kreis 32, Glas-Ring ohne Fläche. Nur am Rand einer Seite oder im Kopf eines Blatts.
 - **Aktion als Schrift** `.sec-a`: keine Fläche, Schrift `--at` 13/600; löschend rot. Für die eine Aktion neben einer Überschrift und in Menüs.
 - **Chip** `.chip`: Kapsel 32, Kante, Schrift 13/500. Nicht gewählt: leise, überall Stufe 1 und Schrift `--muted`. Gewählt: Glas-Ring auf Stufe 3, Schrift `--ink` 600. Ohne Zustand (Aktion wie „+“): eine Stufe über dem Grund, Schrift `--ink`. Für eine Wahl aus wenigen, die nebeneinander passen.
-- **Schalter** `.seg2`: Bahn als Kapsel 32 in Stufe 1 ohne Kante; die gewählte Seite ist ein gleitender Glas-Ring; Schrift 13/600, nicht gewählt `--muted`. Für zwei oder drei Ansichten desselben Inhalts.
+- **Schalter** `.seg2`: Bahn als Kapsel 32 in Stufe 1 ohne Kante; die gewählte Seite ist ein gleitender Glas-Ring; Schrift 13/600, nicht gewählt `--muted`. Für zwei oder drei Ansichten desselben Inhalts und als der eine Zeitraum-Schalter mit fünf (4 W bis Alles).
 - **Ein/Aus** `.tog`: Zeile in einer Liste, rechts der Schieber (Kapsel); an = grün.
 - **Reiter der Seite** `.subtabs.sym` (seit v329, 4B): Symbol 20 und Wort 11 je Reiter, gleich breite Felder; gewählt `--ink` mit kurzem Strich in der Farbe der Familie, sonst `--mid`.
 - **Reiter im Blatt** `.lx-tab`: Kapsel 44, Stufe 1, Schrift `--muted`; gewählt Glas-Ring auf Stufe 3.
@@ -120,7 +121,7 @@ Nur über Variablen, je hell, dunkel und Nachtblau.
 - **Karte** `.card`: Kopf (Titel links, eine Auswahl oder Aktion rechts), dann Inhalt. Innen 12.
 - **Kacheln** `.fig`: im Raster zu zweit oder zu dritt, 8 Abstand. Etikett 11 oben, Zahl 15 darunter.
 - **Große Zahl** `.hero`: 46 Titelschrift, Einheit klein daneben, darunter eine Zeile Vergleich (12, Veränderung farbig).
-- **Graph**: Linie 1,5 pt im Verlauf der Kennfarbe, endet im Punkt; Fläche läuft nach unten aus; Achsen links 11 Zahl `--mid`; Ablesen mit Schild.
+- **Graph**: Linie 1,5 pt in der Farbe der Familie, endet im Punkt; Fläche läuft nach unten aus; Werte links in eigener Spalte, Datum unten (11 Zahl `--mid`); Ablesen mit Schild.
 - **Wochenleiste**: sieben Tage je 44 breit, Wochentag 11, Tag 17 Zahl; heute Glas-Ring.
 - **Kopf eines Blatts**: Titel 20 links, Schließen rechts, deckend. **Fuß eines Blatts**: Hauptknopf, Löschen darunter; letztes Kind.
 - **Leer**: ein Satz in `--muted` und die eine Aktion, die füllt. Nie eine leere Karte.
@@ -137,7 +138,7 @@ Glas gibt es nur in drei Fällen: was **schwebt** (Leiste, Hinweis, Menü, Balke
 ## 7. Seite: der Aufbau
 - Von oben nach unten: Titel mit runden Knöpfen → Reiter → große Zahl → Auswahl (Chips oder Schalter) → Graph → Karten → Listen → die eine Aktion.
 - Höchstens ein Hauptknopf. Höchstens eine große Zahl. Was er selbst geordnet hat, ordnet die App nie um.
-- Hell, dunkel, Nachtblau und 320 px Breite. Nichts seitlich abgeschnitten.
+- 320 bis 430 px Breite. Nichts seitlich abgeschnitten.
 
 ## 8. Zustände (für jedes Teil gleich)
 - **Gewählt**: Glas-Ring, Schrift `--ink` und 600, nie Farbe. Eine Kapsel unter anderen Kapseln (Chip, Reiter im Blatt, Wochentag, Dropsatz, Reserve) trägt dazu Stufe 3; die nicht gewählten daneben sind leise. Eine wandernde Markierung (Schalter, Leiste unten) und der heutige Tag sind nur der Ring: Dort zeigen Bahn und Lage die Wahl.
@@ -183,6 +184,7 @@ Offen:
 Behoben am 17.12.: Plus und Minus an der Pause im Menü der Übung waren 40 breit zu tippen, jetzt 44.
 
 ## 12. Prüfung
-- `node tests/design.js` misst an 19 Seiten und Blättern (390 px dunkel, 320 px hell): Schriftstufen, Rundungen, Milchglas nur an Schwebendem, Tippflächen, Luft zwischen Blöcken und je Art von Teil seine Regel. Dazu im Code: keine feste Schriftgröße und keine feste Rundung außerhalb von `:root`, `gap` nur von der Leiter, gedrückt und gesperrt nur über die Variablen. Alles Neue außerhalb der Regeln fällt auf.
+- `node tests/design.js` misst an 15 Seiten und Blättern (390 und 320 px): Schriftstufen, Rundungen, Milchglas nur an Schwebendem, Tippflächen, Luft zwischen Blöcken und je Art von Teil seine Regel. Dazu im Code: keine feste Schriftgröße und keine feste Rundung außerhalb von `:root`, `gap` nur von der Leiter, gedrückt und gesperrt nur über die Variablen. Alles Neue außerhalb der Regeln fällt auf.
+- `node tests/blaetter.js` misst die Regeln aus v325 bis v329: Farben der Familien, Bögen (Länge, Punkt, Ziel, Stufen), Regel 7, Spalte der Zahlen, jede Kachel öffnet ihr Blatt. Ändert er eine Farbe, die Tabelle `FAM` dort mitziehen.
 - Gegenprobe: Eine absichtlich verdorbene Kopie (`ALT=<ordner>`) muss rot werden.
 - Den Ring und das Glas im Einzelnen messen `tests/glas.js` und `tests/auswahl.js`. Werkzeuge: `tests/werkzeug/LIESMICH.md`.

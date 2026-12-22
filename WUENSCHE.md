@@ -3,6 +3,7 @@
 Aus `PROGRESS.md` am 22.12.2026 hierher, nichts gekürzt. Nicht zu Beginn lesen. „Erstmal nur merken“: hier unter „Gesammelte Wünsche“ eintragen.
 
 ## Gesammelte Wünsche (nur gemerkt, nichts gebaut; auf sein Zeichen alles in einem Zug)
+- **Vorschläge aus dem Audit v329, noch nicht gebaut (22.12.):** Beim Nachtragen im Gym oben die Einheit wählen („Oberkörper · Unterkörper · Frei“), dann sind Übungen und Sätze vorbelegt und die Runde stimmt (2-12). Zwei Einheiten an einem Tag behalten beide ihren Haken (2-15; nur, wenn er das wirklich macht).
 - **Paket „große Bausitzung 2“ (sein Wort 21.12. abends, Video und 7 Bilder): gebaut in v329 (siehe „Aktueller Stand“), offen nur 4 (Stress neu, wartet auf Bevels Bild) und 5 (Schlafscore strenger, Varianten an seinen Nächten rechnen).**
   1. Ruckeln beim Öffnen: Ursache im Video gefunden: Auf Heute steht kurz „Stress wird geladen …“ (eine Zeile), 0,1 s später die volle Stress-Karte; alles darunter springt nach unten (`index.html`, Stress auf Heute, `if (!s) return …`). Lösung: letzten Stress des Tages zwischenspeichern und sofort zeigen, sonst Platzhalter in voller Höhe (Regel `DESIGN.md` 8: „keine Platzhalter, die springen“). Kein Aussehen, keine Tafel.
   2. Vitalwerte auf Heute: Tipp öffnet sofort das Blatt mit Statistik (heute: erst Sprung zu Gesundheit, dann noch ein Tipp). Jede Kachel bekommt ein Blatt (auch Stress, Schritte, Trainingsdauer, Tagespuls, Gesamtenergie, Schlafscore …), gleiches Aussehen und gleiche Regeln wie die bestehenden.

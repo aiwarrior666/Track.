@@ -15,10 +15,10 @@ const rgb = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).jo
 /* 70 Tage. Trainingsminuten 30, vor 3 Tagen 90, vor 10 Tagen 12, vor 25 Tagen 120; Schritte 10.000, vor 3 Tagen 4.000, vor 20 Tagen 16.000.
    Ruhepuls am Tag wandert, damit der Graph im Fortschritt oben, Mitte und unten hat. Nächte wechseln stark, damit die Bögen rot, gelb, grün und „optimal“ zeigen. */
 const EX = i => i === 3 ? 90 : i === 10 ? 12 : i === 25 ? 120 : 30, SC = i => i === 3 ? 4000 : i === 20 ? 16000 : 10000;
-function daten() {
+function daten(gut) {   // gut: lauter gute Nächte (Schlafscore „optimal“)
   const kp = {}, we = {}, log = {}, meta = {}, vo = {};
   for (let i = 0; i < 70; i++) {
-    const k = tag(i), m = new Date(k + 'T00:00:00').getTime(), art = i < 12 ? i % 4 : 2, min = [250, 330, 440, 480][art];   // Schlaf 4:10, 5:30, 7:20, 8:00
+    const k = tag(i), m = new Date(k + 'T00:00:00').getTime(), art = gut ? 3 : i < 12 ? i % 4 : 2, min = [250, 330, 440, 480][art];   // Schlaf 4:10, 5:30, 7:20, 8:00
     kp[k] = { sl: min, na: m - 30 * 6e4, nb: m - 30 * 6e4 + (min + 15 + (3 - art) * 25) * 6e4, pw: 15 + (3 - art) * 25, pr: Math.round(min * [0.1, 0.15, 0.2, 0.24][art]), pt: Math.round(min * [0.08, 0.12, 0.16, 0.2][art]), pk: 0,
       nv: [30, 50, 58, 80][art] + i % 3, nh: [66, 57, 54, 47][art] + i % 2, no: 96 + (i % 3) * 0.4, nr: 14 + (i % 3) * 0.3, nt: 34.5 + (i % 5) * 0.1, wz: 3 - art, hv: 55, rp: 52 + Math.round(4 * Math.sin(i / 9)), ex: EX(i), sc: SC(i),
       hh: Array.from({ length: 30 }, (_, j) => j < 3 ? 0 : j < 9 ? 120 : j < 14 ? 40 : j < 20 ? (i % 3 === 1 ? 8 : 1) : 0) };
@@ -56,6 +56,21 @@ lauf(async () => {
     const fam = { nv: 'herz', no: 'atmung', nr: 'atmung', nt: 'koerper', sl: 'schlaf', gewicht: 'koerper', training: 'training' };
     const pg = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#v-heute .gwk')].map(b => [b.dataset.v, getComputedStyle(b).getPropertyValue('--pg').trim().toUpperCase()])));
     p.ok('… und trägt die Farbe ihrer Familie', Object.keys(fam).every(k => pg[k] === FAM[fam[k]][0]), JSON.stringify(pg));
+  }
+
+  {
+    const kl = await page.evaluate(() => ['herz', 'atmung', 'schlaf', 'belastung', 'koerper'].map(f => { const e = document.createElement('i'); e.className = 'c-' + f; document.body.appendChild(e); const v = getComputedStyle(e).getPropertyValue('--pg').trim().toUpperCase(); e.remove(); return [f, v]; }));
+    p.ok('Farbklassen der Zeilen (c-herz …) tragen dieselben Familien', kl.every(q => q[1] === FAM[q[0]][0]), JSON.stringify(kl));
+    const go = await page.evaluate(() => ['gewicht', 'training'].map(k => { const b = document.querySelector('#v-heute .gwk[data-v="' + k + '"]'); return b ? b.querySelector('b').innerText.replace(/\s+/g, ' ') + (b.querySelector('svg') ? ' Kurve' : '') : ''; }));
+    p.ok('Gewicht und Training auf Heute: Zahl mit Einheit, Gewicht mit Kurve', /^\d+,\d ?kg Kurve$/.test(go[0]) && /^\d+ ?Einheit(en)?/.test(go[1]), JSON.stringify(go));
+    /* Regel 7 in der Kurve der Nächte: oben kräftiger, unten heller */
+    await page.evaluate(() => document.querySelector('#v-heute .gwk[data-v="nv"]').click()); await kurz(page, 300);
+    const st = await page.evaluate(() => { const l = [...document.querySelectorAll('dialog[open]:not(.zu) svg linearGradient')].filter(g => g.children.length === 4); return l.length ? [...l[l.length - 1].children].map(c => getComputedStyle(c).stopColor) : null; }); await zuB();
+    p.ok('Kurve HRV der Nächte: oben kräftiger, im Bereich Familie Herz, unten heller', !!st && st.join() === [1, 0, 0, 2].map(i => rgb(FAM.herz[i])).join(), JSON.stringify(st));
+    const x = await oeffnen({ daten: daten(true), skript: huelle, url: URL }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(x.page, 400);
+    const b = await x.page.evaluate(B => { const e = document.querySelector('#v-heute .tr-k[data-v="schlaf"]'); return e ? [eval(B)(e), e.innerText.replace(/\s+/g, ' ')] : null; }, '(' + BOGEN + ')');
+    p.ok('ab 90 „optimal“: der Bogen läuft von Blau nach Violett (Signatur)', !!b && b[0].p >= 90 && /optimal/.test(b[1]) && b[0].a === rgb('#3B82F6') && b[0].z === rgb('#8B5CF6') && nah(b[0].ende, b[0].p, 1.2) && nah(b[0].punkt, b[0].p, 1.2), JSON.stringify(b));
+    await x.browser.close();
   }
 
   /* 2. Bögen: Füllung und Punkt an der Stelle der Zahl, Farbe nach 30/60/90, Ziel dort, wo es steht. Heute und die Köpfe von Erholung und Belastung; über zwölf Nächte alle Stufen */

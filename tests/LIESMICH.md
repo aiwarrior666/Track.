@@ -2,7 +2,7 @@
 
 Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleichen Anzeige und gespeicherte Daten mit von Hand nachgerechneten Werten. Sie gehören nicht zur App; der Service Worker speichert sie nicht.
 
-- `node tests/alle.js`: alle Tests (drei Reihen gleichzeitig, die Gesten danach allein). Vor jeder Veröffentlichung laufen lassen.
+- `node tests/alle.js`: alle Tests (drei Reihen gleichzeitig, die Gesten danach allein), rund 12 bis 15 Minuten. Eine rote Reihe läuft am Ende einmal allein nach. `TEIL=1/3` nimmt nur jede dritte (Lauf bei GitHub). Vor jeder Veröffentlichung laufen lassen.
 - `ablauf.js`: Sicherung einlesen, in jedem Bereich etwas eintragen, Neuladen.
 - `aufbau.js`: Wochenleiste in jedem Bereich mit Kalender, Monat/Jahr über den Pfeilen, Erklärungen hinter „i“ (390 und 320 px).
 - `klappen.js`: Klappzeilen (zu, auf, zu; Zahl rechts = Zahl der Zeilen; bleibt im Bereich offen, klappt beim Wechsel des Bereichs zu), verlegte Aktionen (Plus in der Überschrift, letzte Zeile der Liste) mit Tippfläche, Kurzfassung auf Heute, Zeile „Sicherung“, Erklärungen hinter „i“ (bleiben beim Aufklappen stehen, die Zeile springt nicht; das „i“ bei „Letzter Lauf“ rutscht nie allein in eine Zeile), 320 px mit allem aufgeklappt, Gewicht mit wenigen Einträgen im jüngsten Monat (die letzten drei sind nach einem Tipp zu sehen) und die Liste entsteht nur aufgeklappt, Abstand eines Textes unter einer Überschrift.
@@ -50,6 +50,12 @@ Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleic
 - `dropsuper.js`: Drop- und Supersatz im laufenden Training ein- und ausschalten.
 - `ebenen.js`: Ebenen und Fortschritt (Gym „Kraft“, Training → Fortschritt).
 - `nachrechnen.js`: schließt die Lücken aus der Mutationsprobe des Audits (Teil 7): Erholung (Gewichte, Bereich, Trend), Belastung (Ziel, Verhältnis, Höchstpuls, Ruhepuls, Kraft, Frau), Stress-Grenzen, Felder in `track-heute`, Urteile und Prognose im Cardio, Schlafscore-Grenzen, Bedarf, Schlafenszeit, Aufgabe mit Wiederholung. Jede Erwartung fest und von Hand gerechnet; 46 gezielte Verfälschungen werden rot. `NUR=erholung,…` für einzelne Abschnitte.
+- `bau2.js`: Bausitzung 2 (v329): Bögen, Reiter mit Symbol, Zeitraum, Namen StrideAge. usw., keine fremden App-Namen (Seiten, Blätter, Einstellungen).
+- `oberflaeche.js`: Regressionen aus dem Audit v329, je Fund sein Fall (Heute anpassen, Achsen, Cardio, Gym, Gesundheit, Speicher, Bedienung).
+- `blaetter.js`: Aussehen und Wert-Blätter (v331): Kachel öffnet ihr Blatt, Farben der Familien, Länge und Farbe der Bögen, Blatt eines Werts gegen Handrechnung, Spalte der Zahlen, Inhaltsregel (CSP).
+- Mutationsprobe (Audit v329): Eine Prüfung zählt erst, wenn ein absichtlich eingebauter Fehler sie rot macht. Kopie des Ordners, eine Stelle ändern, Reihe dort laufen lassen.
+- `nummer.js` (kein Test): setzt die Versionsnummer an allen drei Stellen, prüft sie und holt bei einer kaputten Version eine ältere zurück (`node tests/nummer.js zurueck 329`).
+- `webkit-regel.py` (kein Test): öffnet die App in WebKit unter der Adresse der iPhone-App; nach jeder Änderung an der Inhaltsregel laufen lassen.
 - `vorschau.js` (kein Test): baut eine Vorschau des Arbeitsstands mit Beispieldaten als eine Seite.
 - Grenztage und `am.js` wirken nur auf Reihen, die ihre Uhr nicht selbst stellen: `schlaf`, `gesundheit`, `cardio`, `alter` und `server` laufen immer an ihren festen Tagen (Audit 21.12., T7-9); ihre Datumsgrenzen prüfen sie in eigenen Fällen.
 - `node tests/grenzen.js [reihe …]`: dieselben Reihen an sieben Grenztagen des Kalenders (ohne Angabe: gym).
