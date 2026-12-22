@@ -25,7 +25,7 @@ lauf(async () => {
   /* 1. Rechnung ohne Seite */
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-    const st = src.slice(src.indexOf('/* ---------- Gesundheit: Track.-Alter'), src.indexOf('/* Ansicht „Alter“'));
+    const st = /^const nNick = .*$/m.exec(src)[0] + '\n' + src.slice(src.indexOf('/* ---------- Gesundheit: Track.-Alter'), src.indexOf('/* Ansicht „Alter“'));
     const mk = (E, t) => new Function('E', 'T', 'K', 'kDay', 'svGymTage', 'isKey', 'keyOf', 'addDays', 'parseKey', 'dayNum', 'slMin', st + '; return { alRechne, alTempo, alSri, AL_TEILE, AL_B };')(
       E, { kp: t.kp, vo: t.vo }, { log: t.log, meta: t.meta, uhr: {} }, d => Object.keys(t.log[d] || {}), () => Object.keys(t.log).sort(), isKey, keyOf, addDays, parseKey, dayNum,
       x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); });   // slMin wie in der App (seit dem Audit 21.12. rechnet das Alter mit dem Hauptschlaf)
@@ -64,6 +64,12 @@ lauf(async () => {
     p.ok('Alter: sieben Teile, echtes Alter 25,7', a && a.teile.length === 7 && Math.abs(a.echt - 25.74) < 0.01, JSON.stringify(a && a.teile.map(x => x.k)) + ' ' + (a && a.echt));
     nah('Alter = echt + Summe der Teile', a.alter, a.echt + a.teile.reduce((s, x) => s + x.j, 0), 1e-9);
     nah('Ruhepuls zählt neben VO2max halb', a.teile.find(x => x.k === 'rp').j, q('rp').j(55)[0] * 0.5, 1e-9);
+    /* v331 (Audit v329, 9-1): Gewicht des Schlafs, Spanne des Ruhepulses, Kraft ab 14 Tagen */
+    { const k = mk({ geb: '2001-03-15', sex: 'm' }, tage(() => ({ sl: 330 }))), q5 = k.AL_TEILE.find(x => x.k === 'sl').j(330, { j: 25.74, sex: 'm' })[0];
+      p.ok('Schlaf zählt drei Viertel', q5 > 0.1 && Math.abs(k.alRechne(TK).teile.find(x => x.k === 'sl').j - q5 * 0.75) < 1e-9, q5 + ' ' + k.alRechne(TK).teile.find(x => x.k === 'sl').j); }
+    { const s = q('rp').j(80); nah('Ruhepuls: Spanne unten ln(1,07) je 10 Schläge', s[1], Math.log(1.07) / r.AL_B, 1e-6); nah('… oben ln(1,12)', s[2], Math.log(1.12) / r.AL_B, 1e-6); }
+    { const seit = n => { const t = tage(), ab = keyOf(addDays(parseKey(TK), -(n - 1))); for (const d in t.log) if (d < ab) { delete t.log[d]; delete t.meta[d]; } t.log[ab] = { x1: [[80, 8]] }; t.meta[ab] = { dur: 3600 }; const w = mk({ geb: '2001-03-15', sex: 'm' }, t).alRechne(TK); return w.teile.some(x => x.k === 'kr') + ' ' + w.fehlt.includes('kr'); };
+      gleich('Krafttraining zählt ab dem 14. Tag seit der ersten Einheit, am 13. steht es unter „Fehlt noch“', [seit(14), seit(13)], ['true false', 'false true']); }
     nah('gleichbleibend: Tempo 1,0x', r.alTempo(TK), 1, 1e-6);
     const b = mk({ geb: '2001-03-15', sex: 'm' }, tage(i => i < 30 ? { rp: 50, sc: 11000 } : {}));
     p.ok('besser in den letzten 30 Tagen: Tempo unter 1', b.alTempo(TK) < 1, String(b.alTempo(TK)));
@@ -170,13 +176,13 @@ lauf(async () => {
     await o.browser.close();
     o = await auf(tage(() => ({ sl: 480, pr: 90, pk: 250, pt: 80, pw: 20 })));
     await bereich(o.page, 'gewicht'); await o.page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await o.page.waitForTimeout(200);
-    /* T1c-3 und T1c-2 (Gewicht): Wiegungen vor 21, 14, 7, 0 Tagen 81,0 · 81,1 · 81,0 · 81,1 → +0,02 kg je Woche, angezeigt „0,0 kg pro Woche“: ohne Farbe, auch mit Ziel (bisher grün).
+    /* T1c-3 und T1c-2 (Gewicht): Wiegungen vor 21, 14, 7, 0 Tagen 81,0 · 81,1 · 81,0 · 81,1 → +0,02 kg je Woche, angezeigt „0,0 kg/Woche“: ohne Farbe, auch mit Ziel (bisher grün).
        Gegenfall: 82,0 · 81,6 · 81,2 · 80,8 zum Ziel 78 hin → grün (Klasse up). Erste Wiegung am 5.3.2025 → „Seit 5. März 2025“ (bisher ohne Jahr). */
     { const gew = async w => { const d = daten(tage()); d.W = { goal: 78, goalFrom: 86, entries: Object.assign({ '2025-03-05': 86 }, Object.fromEntries(w.map((v, i) => [keyOf(addDays(parseKey(TK), -21 + 7 * i)), v]))) };
         const q = await oeffnen({ uhr: UHR, daten: d }); await bereich(q.page, 'gewicht'); const sub = await q.page.$('#v-gewicht [data-g="sub"][data-v="gewicht"]'); if (sub) { await sub.click(); await q.page.waitForTimeout(150); }
         const r = await q.page.evaluate(() => { const sp = document.querySelector('#v-gewicht .w-hero .sub span'); return [sp.textContent, sp.className, /Seit 5\. März 2025/.test(document.querySelector('#v-gewicht').innerText)]; }); await q.browser.close(); return r.concat([q.fehler.length]); };
-      gleich('Gewicht: „0,0 kg pro Woche“ ohne Farbe trotz Ziel; „Seit 5. März 2025“ mit Jahr', await gew([81, 81.1, 81, 81.1]), ['0,0 kg pro Woche', '', true, 0]);
-      gleich('Gegenfall: −0,4 kg pro Woche zum Ziel hin bleibt grün', await gew([82, 81.6, 81.2, 80.8]), ['−0,4 kg pro Woche', 'up', true, 0]); }
+      gleich('Gewicht: „0,0 kg/Woche“ ohne Farbe trotz Ziel; „Seit 5. März 2025“ mit Jahr', await gew([81, 81.1, 81, 81.1]), ['0,0 kg/Woche', '', true, 0]);
+      gleich('Gegenfall: −0,4 kg/Woche zum Ziel hin bleibt grün', await gew([82, 81.6, 81.2, 80.8]), ['−0,4 kg/Woche', 'up', true, 0]); }
     gleich('Schlafdauer im Alter = Hauptschlaf 7:00 h, nicht 8:00 h samt Mittagsschlaf', [await o.page.evaluate(() => document.querySelector('#v-gewicht [data-g="alteil"][data-v="sl"] small').textContent), o.fehler], ['7:00 h', []]);
     await o.browser.close();
   }

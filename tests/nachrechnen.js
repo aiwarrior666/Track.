@@ -73,6 +73,9 @@ lauf(async () => {
     const nachtC = () => { const kp = {}; for (let i = 60; i >= 1; i--) kp[vor(i)] = nacht(i, { nv: i <= 6 ? 30 : i <= 30 ? (i % 2 ? 40 : 60) : 80, nq: 52, sl: 450 }); kp[TK] = nacht(0, { nv: 60, nq: 52, sl: 450 }); return kp; };
     await laden(page, daten(nachtC()));
     gleich('Erholung Nacht C (sechs schwache Nächte davor: der Trend zieht voll; Bereich aus 60 Tagen): 40 %, mäßig erholt', await ring(), ['40%', 'mäßig erholt']);
+    /* Neue HRV-Art (RMSSD, Feld nz) erst ab 14 Nächten Verlauf (v331): Nacht A, dazu nz an heute und den 10 Tagen davor → es gilt weiter die bisherige HRV mit 30 Nächten: 80 % */
+    { const kp = wechsel(30, { nv: 90, nq: 52, sl: 450, nz: 95 }, (i, w) => { if (i <= 10) w.nz = i % 2 ? 45 : 65; }); await laden(page, daten(kp));
+      gleich('Erholung mit erst 10 Nächten RMSSD: rechnet mit der bisherigen HRV weiter, 80 %', await ring(), ['80%', 'gut erholt']); }
     /* Grenze des Fensters: 14 Nächte mit HRV (im Wechsel 40/60, je 7) genau an den Tagen 47–60 zurück, heute HRV 60. Der 60. Tag zurück (10.10.) zählt noch.
        HRV: (4,094345 − 3,891612) ÷ 0,254085 = 0,7979; kein Trend (nur eine der letzten 7 Nächte); Ruhepuls und Schlaf wie im Verlauf → 0.
        Z = 0,4 · 0,7979 ÷ (0,4 + 0,25 + 0,15) = 0,3989 → Φ(0,2 + 0,2394) = Φ(0,4394) = 0,6698 → 67 %, „gut erholt“.
@@ -147,6 +150,10 @@ lauf(async () => {
     const kr = log => ({ E: { geb: '1996-12-09', sex: 'm' }, K: { ex: { a: { n: 'Bankdrücken' } }, log, plans: {}, meta: { [TK]: { dur: 1800, plan: null } }, live: null } });
     await laden(page, daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, kr({ [TK]: { a: [[60, 8], [60, 8], [60, 8]] } })));
     gleich('Belastung mit drei Sätzen Kraft nach Arbeit (je 1,68): 43 %', await zahl(), '43');
+    /* Obergrenze je Satz 4 (v331): zehn Sätze 100 × 40 → 1RM 100 · (1 + 40/30) = 233,33 → je 2 · 40 · 100 ÷ 233,33 ÷ 7,5 = 4,571, zählt 4 → 40 → TRIMP 57,63 + 40 = 97,63 → 58,8 → 59 %
+       (ohne Grenze 45,71 → 103,34 → 60,9 → 61 %) */
+    await laden(page, daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, kr({ [TK]: { a: Array(10).fill([100, 40]) } })));
+    gleich('… ein Satz zählt höchstens 4: zehn Sätze 100 × 40 → 59 %', await zahl(), '59');
     /* Schwer und wenig: vier Sätze 100 × 5 (1RM 116,67, die beste Einheit ist diese): je 2 · 5 · 100 ÷ 116,67 ÷ 7,5 = 1,1429 → 4,571 → TRIMP 62,20 → 43,2 → 43 % (bis v322: 8 → 44,9 → 45 %).
        Leicht und viel nach einer schweren Einheit vor 10 Tagen (100 × 5, 1RM 116,67): drei Sätze 60 × 15 → je 2 · 15 · 60 ÷ 116,67 ÷ 7,5 = 2,0571 → 6,171 → TRIMP 63,80 → 44,0 → 44 %.
        Gegenfall: Sätze ohne Gewicht (Wdh allein) zählen wie bisher 2: drei Sätze 0 × 20 → 6 → 43,9 → 44 %. */
@@ -213,6 +220,16 @@ lauf(async () => {
       gleich('Ziel mit Erholung 43 % (Faktor stufenlos 0,797 gegen gewohnt 0,914): Mitte 55, 45–65, 6 darüber', [await held(), await leiste(), d && d.koerper.belastung.ziel_prozent], [['71', '6 darüber'], ['45', '65'], 55]);
       await bereich(page, 'heute'); await page.waitForTimeout(100);
       gleich('… die Erholung dazu zeigt auf Heute 43 %', await page.$$eval('#v-heute .tr-k', l => l.map(k => k.dataset.v + ' ' + k.querySelector('b').textContent).filter(x => /^erholung/.test(x))), ['erholung 43%']); }
+    /* Sehr gut erholt (v331): 20 Nächte HRV 50, heute 55: ln 1,1 ÷ 0,05 = 1,9062; Trend (0,09531 ÷ 7) ÷ 0,025 = 0,5446; Z = (0,4 · 1,9062 + 0,2 · 0,5446) ÷ 0,6 = 1,4523 → Φ(0,2 + 0,8714) = 0,858 → 86 %.
+       Faktor 1,05 + (86 − 75) ÷ 17 · 0,15 = 1,1471; Ziel 63,5 · 1,1471 ÷ 0,914 = 79,7 → 80 (mit 1,1 statt 1,2 oben: 75) */
+    { const kp = last(7); for (let i = 20; i >= 0; i--) kp[vor(i)].nv = i ? 50 : 55;
+      await laden(page, daten(kp)); const d = await heuteDoc(page);
+      gleich('Ziel mit Erholung 86 %: Mitte 80, 70–90, im Ziel', [await held(), await leiste(), d && d.koerper.belastung.ziel_prozent], [['71', 'im Ziel'], ['70', '90'], 80]); }
+    /* Bestes 1RM nur aus Einheiten bis zu dem Tag (v331): 14 Tage davor je 60 min (TRIMP 90,215) und zehn Sätze 60 × 15 → 1RM 90 → je 2 · 15 · 60 ÷ 90 ÷ 7,5 = 2,6667 → 26,67 → 116,88 → 65,4 → 65 %.
+       Heute eine schwere Einheit 200 × 5 (1RM 233,3) ändert die Tage davor nicht: Ziel 65 (zählte sie rückwirkend: je 1,029 → 100,5 → 59,9 → 60) */
+    { const kp = {}, log = { [TK]: { a: [[200, 5]] } }; for (let i = 14; i >= 0; i--) { kp[vor(i)] = { rp: 50, hh: HH({ 20: 60 }) }; if (i) log[vor(i)] = { a: Array(10).fill([60, 15]) }; }
+      await laden(page, daten(kp, { K: { ex: { a: { n: 'Bankdrücken' } }, log, plans: {}, meta: {}, live: null } })); const d = await heuteDoc(page);
+      gleich('Eine schwere Einheit von heute ändert die Tage davor nicht: Ziel 65', d && d.koerper.belastung.ziel_prozent, 65); }
     /* Grenzen des Ziels: 28 Tage je 180 min → TRIMP 270,64 → 100 · (1 − e^(−2,4604)) = 91,5 → 91 %; Schnitt 91 → Ziel höchstens 90 → 80–100, im Ziel.
        28 Tage je 10 min bei 102,5: x = 52,5 ÷ 140 = 0,375 → 0,375 · 0,64 · e^(0,72) = 0,24 · 2,054433 = 0,493064 je min → 4,93 → 4,4 → 4 %; Schnitt 4 → Ziel mindestens 20 → 10–30, noch 6. */
     { const kp = {}; for (let i = 28; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: 180 }) };
@@ -495,6 +512,9 @@ lauf(async () => {
        (bis v322: 74). Beide kommen aus den Phasen, also immer zusammen: in Punkten dasselbe wie zwei Teile je 10, aber eine Zeile und eine Baustelle statt zwei. */
     await laden(page, daten(elf({ pw: 50, pr: 64, pk: 300, pt: 36 })));
     gleich('Effizienz und Wach zusammen: 50 min wach kosten 5 von 20 → 79', await score(), ['79', 'gut']);
+    /* Kein Abfall ist auch ein Wert (v331): Puls im Schlaf 60 = Tagespuls 60 → 0 % → 0 von 10 Punkten: 83,66 − 6,67 = 76,99 → 77. Fiele der Teil heraus: 76,99 ÷ 90 → 86 */
+    { const d0 = elf({ pw: 20, pr: 64, pk: 300, pt: 36 }); d0[TK].nh = 60; await laden(page, daten(d0));
+      gleich('Herzfrequenzabfall genau 0 % kostet die Punkte und fällt nicht heraus: 77', await score(), ['77', 'gut']); }
     /* Baustelle: alle elf Nächte 100 min wach (Spanne 500, Effizienz 80 % → (80 − 70) ÷ 15 = 0,667; Wach (80 − 100) → 0) → (0,667 + 0) ÷ 2 = 0,333 → 13,3 von 20 verloren:
        größer als Tief (6,2) → eine Zeile „Lange wach“ mit Effizienz und Minuten (bis v322 zwei Teile, Wach allein 10 verloren: „Oft wach“). */
     { const kp = {}; for (let i = 10; i >= 0; i--) kp[vor(i)] = ph(i, 23, 30, { pw: 100, pr: 64, pk: 300, pt: 36 }); kp[TK].nh = 56; kp[vor(1)].ht = 60; await laden(page, daten(kp)); await unter(page, 'nacht');
@@ -526,6 +546,11 @@ lauf(async () => {
     { const kp = drei(6); kp[vor(6)] = nacht(6, { sl: 570 }); await laden(page, daten(kp)); await unter(page, 'nacht');
       gleich('Bilanz: eine lange Nacht (+2:00) gleicht höchstens 1:00 aus → −1:00', await kachel(page, 'bil'), '−1:00Std'); }
 
+    /* d0) Die Nacht fehlt noch, die Uhr entscheidet (v331): Freitag, 11.12., letzte Nacht Donnerstag. 14 Nächte (27.11. bis 10.12.) mit 7:30 Schlaf und 20 min wach (450 ÷ 470 = 95,74 %, je Nacht gerundet 96 → 450 ÷ 0,96 = 468,75 min), auf um 6:30, am Wochenende 9:00.
+       Ab 5 Uhr ist die kommende Nacht die zum Samstag: 9:00 − 7:49 = 1:11. Um 4:30 hat er noch nicht geschlafen, es geht um den Freitagmorgen: 6:30 − 7:49 = 22:41. */
+    { const kp = {}; for (let i = 1; i <= 14; i++) { const d = new Date(2026, 11, 11 - i), frei = [0, 6].includes(d.getDay()), b = new Date(2026, 11, 11 - i, frei ? 9 : 6, frei ? 0 : 30).getTime(); kp[key(d)] = { na: b - 470 * 6e4, nb: b, sl: 450, pw: 20, pr: 100, pk: 260, pt: 90 }; }
+      const um = []; for (const [h, m] of [[6, 0], [4, 30]]) { const x = await oeffnen({ url, uhr: new Date(2026, 11, 11, h, m), skript: huelle, daten: daten(kp) }); await unter(x.page, 'nacht'); um.push(await text(x.page, '#v-gewicht .gwk[data-v="bedarf"] .gw-s')); alleFehler.push(...x.fehler); await x.browser.close(); }
+      gleich('Schlafenszeit ohne die Nacht von heute: um 6:00 zählt der Samstag (01:11), um 4:30 der Freitag (22:41)', um, ['einschlafen 01:11', 'einschlafen 22:41']); }
     /* d) Schlafenszeit. 14 Nächte (26.11. bis 9.12.). Vor Werktagen (10): 23:00 bis 07:00, Schlaf 6:24 (REM 96, Kern 192, Tief 96), wach 96 → Effizienz 384 ÷ 480 = 80 %.
           Vor freien Tagen (Aufwachen Sa/So: 28., 29.11., 5., 6.12.): 00:00 bis 09:00, Schlaf 7:12 (108, 216, 108), wach 108 → 80 %.
           Bedarf: (5 · 384 + 2 · 432) ÷ 7 = 397,7 → Untergrenze 420. Bilanz 3.–9.12.: 5 · (384 − 420) + 2 · (432 − 420) = −156 → −2:36. Bedarf heute 420 + 39 = 459 → 7:39.

@@ -441,6 +441,12 @@ lauf(async () => {
     await y.click('#v-training [data-k="start"][data-id="e"]'); await y.waitForTimeout(250); await y.click('#l-items .chk'); await y.click('#l-save'); await y.waitForTimeout(200); await y.click('#rs-ok'); await y.waitForTimeout(100);
     P.ok('… übersprungen und doch trainiert: Haken statt „übersprungen“', (await reiheVon(y)) === 'Torso A:is-done | Extremitäten:is-done | Torso B:is-done', await reiheVon(y));
     rf.push(...r12.fehler); await r12.browser.close(); }
+  /* Zurück nimmt „Nicht mehr überspringen“ den jüngsten Tag (v331): Extremitäten vor 20 Tagen (frühere Runde) und heute übersprungen → heute ist weg, der alte Eintrag bleibt */
+  { const k = mit(K7(), [[25, 'a'], [24, 'b'], [9, 'a'], [8, 'b']]); k.sk = { [tag(20)]: { e: 1 }, [heute]: { e: 1 } };
+    const r14 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: k } }), y = r14.page; await bereich(y, 'training'); const vorher = await reiheVon(y);
+    await y.click('#v-training .more[data-k="plan"][data-id="e"]'); await y.waitForTimeout(200); await y.click('#p-skip'); await y.waitForTimeout(250); const sk = (await gespeichert(y)).K.sk;
+    P.ok('„Nicht mehr überspringen“ nimmt den jüngsten Tag zurück, der alte bleibt', /Extremitäten:is-skip/.test(vorher) && /Extremitäten:is-wait/.test(await reiheVon(y)) && sk[tag(20)] && sk[tag(20)].e === 1 && !(sk[heute] && sk[heute].e), vorher + ' → ' + (await reiheVon(y)) + ' ' + JSON.stringify(sk));
+    rf.push(...r14.fehler); await r14.browser.close(); }
   { const r13 = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, K: K7() } }), y = r13.page; await bereich(y, 'training');
     /* Gegenfall: Ein Blatt mit ungespeicherten Änderungen überspringt nicht still (sonst gingen sie verloren): Es sagt, erst zu speichern */
     await y.click('#v-training .more[data-k="plan"][data-id="e"]'); await y.waitForTimeout(200); await y.fill('#p-name', 'Beine'); await y.click('#p-skip'); await y.waitForTimeout(150);

@@ -166,6 +166,19 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
+  /* 4a. v331 (Audit v329, 9-1): Schlüssel, die eine Form überlebt haben: Kopf der Belastung (section-hero) und Kachel Schlafscore auf Erholung (nw-score). Eine alte Anordnung mit ihnen gilt weiter. */
+  {
+    const d = mitNaechten(beispiel()); for (const k in d.T.kp) Object.assign(d.T.kp[k], { rp: d.T.kp[k].rp || 52, ex: 30, sc: 9000, hh: d.T.kp[k].hh || Array.from({ length: 21 }, (_, j) => j === 20 ? 40 : j > 5 && j < 12 ? 60 : 0) });
+    d.E = Object.assign({}, d.E, { lay: { belastung: { o: ['sec-div-gw-raster', 'section-hero'], h: [] }, nacht: { o: ['nw-score', 'nw-nv'], h: ['nw-score'] } } });
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: d });
+    await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="belastung"]'); await page.waitForTimeout(200);
+    const kopf = await page.evaluate(() => { const k = document.querySelector('#v-gewicht .bl-hero'), r = document.querySelector('#v-gewicht .blk[data-blk="sec-div-gw-raster"]'); return [k && k.dataset.blk, !!(k && r && r.compareDocumentPosition(k) & 4)]; });
+    gleich('Kopf der Belastung heißt weiter section-hero, seine alte Stelle unter den Kacheln gilt', kopf, ['section-hero', true]);
+    await page.click('#v-gewicht [data-g="sub"][data-v="erholung"]'); await page.waitForTimeout(200);
+    gleich('Schlafscore auf Erholung heißt weiter nw-score, ausgeblendet bleibt er weg', await page.evaluate(() => { const b = document.querySelector('#v-gewicht .gwk[data-g="zuschlaf"]'); return b && [b.dataset.blk, b.hidden]; }), ['nw-score', true]);
+    gleich('keine Fehler', fehler, []);
+    await browser.close();
+  }
   /* 4b. v298: Was er vor v298 an der Kachel Ruhepuls umgestellt oder ausgeblendet hat (Schlüssel nw-nh in E.lay), gilt für die Kachel mit dem neuen Wert weiter */
   {
     const d = mitNaechten(beispiel()); d.E = Object.assign({}, d.E, { lay: { nacht: { o: ['nw-nh', 'nw-nv', 'nw-no', 'nw-nt', 'nw-nr'], h: ['nw-nh'] } } });
