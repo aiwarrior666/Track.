@@ -27,6 +27,7 @@ final class Gesundheit {
     private let detailsStand = 3
     /// Körperwerte je Tag (ab 3.5): einmal das ganze letzte Jahr, danach nur noch die letzten 14 Tage. Ab 3.8 ein neuer Merker: Mit den Werten der Nacht kommt das Jahr noch einmal;
     /// ab 3.9 wieder, damit Schritte und Trainingsminuten des Jahres kommen (für das Track.-Alter); ab 4.1 wieder, damit Wachphasen und längstes Tief je Nacht für das Jahr kommen.
+    private let koerperZuletzt = "health.koerperZuletzt"   // ab 4.6: wann zuletzt Körperwerte kamen (siehe form)
     private let koerperVoll = "health.koerperVoll.4.2"   // ab 4.2 wieder: aktive und Ruheenergie je Tag (ka, kb) für das Jahr
     /// Kennungen der Trainings, die schon über den Hintergrund vorgemerkt wurden (die letzten 100)
     private let gemeldet = "health.gemeldet"
@@ -333,12 +334,14 @@ final class Gesundheit {
             if let v = stat?.averageQuantity()?.doubleValue(for: self.proMinute), v.isFinite, v >= 25, v <= 120 { sperre.lock(); aus["rp"] = v.rounded(); sperre.unlock() }
             gruppe.leave()
         })
-        /* Schlaf, HRV und Ruhepuls je Tag (ab 3.5, für den Server): beim ersten Mal das ganze Jahr, danach die letzten 14 Tage. Lehnt Health ab, fehlt kp ganz. */
-        let voll = UserDefaults.standard.bool(forKey: koerperVoll)
+        /* Schlaf, HRV und Ruhepuls je Tag (ab 3.5, für den Server): beim ersten Mal das ganze Jahr, danach die letzten 14 Tage. Lehnt Health ab, fehlt kp ganz.
+           Ab 4.6: War die App länger zu, so weit zurück wie nötig (Audit 6-11: nach mehr als 14 Tagen Pause blieb eine Lücke). */
+        let merker = UserDefaults.standard, voll = merker.bool(forKey: koerperVoll), jetzt = Date()
         gruppe.enter()
-        koerper(tage: voll ? 14 : 366) { liste in
+        koerper(tage: Gesundheit.koerperTage(voll: voll, zuletzt: merker.object(forKey: koerperZuletzt) as? Date, jetzt: jetzt)) { liste in
             if let liste {
                 sperre.lock(); aus["kp"] = liste; sperre.unlock()
+                if !liste.isEmpty { UserDefaults.standard.set(jetzt, forKey: self.koerperZuletzt) }
                 // Erst gemerkt, wenn etwas kam: Erlaubt er Schlaf und HRV später, kommt dann noch das ganze Jahr (Prüf-Agent 9.12.)
                 if !voll && !liste.isEmpty { UserDefaults.standard.set(true, forKey: self.koerperVoll) }
             }
@@ -348,6 +351,16 @@ final class Gesundheit {
     }
 
     // MARK: Körper je Tag (ab 3.5)
+
+    /// Wie viele Tage geholt werden: ohne volles Jahr 366, sonst seit dem letzten Mal plus zwei, mindestens 14
+    static func koerperTage(voll: Bool, zuletzt: Date?, jetzt: Date) -> Int {
+        guard voll else { return 366 }
+        guard let zuletzt = zuletzt else { return 14 }
+        return max(14, min(366, Int(min(400, max(0, jetzt.timeIntervalSince(zuletzt) / 86400))) + 3))
+    }
+
+    /// Beim nächsten Holen wieder das ganze Jahr (nach dem Einlesen einer Sicherung)
+    func allesNeu() { UserDefaults.standard.removeObject(forKey: koerperVoll) }
 
     /// Schlaf in Minuten aus Zeitspannen (Beginn, Ende): Überlappendes zählt einmal (Uhr und iPhone oder eine zweite App schreiben dieselbe Nacht).
     static func schlafMinuten(_ spannen: [(Date, Date)]) -> Double {
@@ -769,15 +782,18 @@ final class Gesundheit {
             let alt = (UserDefaults.standard.dictionary(forKey: self.geschrieben) as? [String: Double]) ?? [:]
             let grenze = Ablage.tag(Calendar.current.date(byAdding: .day, value: -85, to: Date()) ?? Date())
             let neu = gw.filter { alt[$0.key] != $0.value }
-            let weg = alt.keys.filter { gw[$0] == nil && $0 >= grenze }
-            guard !neu.isEmpty || !weg.isEmpty else { return }
+            let fehlt = alt.keys.filter { gw[$0] == nil && $0 >= grenze }
+            /* Nie viele auf einmal löschen (ab 4.6, Audit 7-1): Fehlen mehr als fünf, hat er sie kaum gelöscht, eher ist der Speicher leer oder eine ältere Sicherung eingelesen.
+               Dann bleiben sie in Health und werden nur hier vergessen; kommen sie zurück, ersetzt der neue Eintrag den alten (gleiche Kennung). */
+            let vergessen = fehlt.count > 5 ? fehlt : [], weg = fehlt.count > 5 ? [] : fehlt
+            guard !neu.isEmpty || !weg.isEmpty || !vergessen.isEmpty else { return }
             let version = Int(Date().timeIntervalSince1970)
             let proben: [HKQuantitySample] = neu.compactMap { tag, kg in
                 guard let datum = Ablage.datum(tag), let wann = Calendar.current.date(bySettingHour: 7, minute: 0, second: 0, of: datum) else { return nil }
                 return HKQuantitySample(type: self.gewicht, quantity: HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: kg), start: wann, end: wann,
                                         metadata: [HKMetadataKeySyncIdentifier: "track-gewicht-" + tag, HKMetadataKeySyncVersion: version])
             }
-            var stand = alt
+            var stand = alt.filter { !vergessen.contains($0.key) }
             let gruppe = DispatchGroup(), sperre = NSLock()   // save und deleteObjects melden sich auf beliebigen Reihen: stand nur unter der Sperre ändern (Audit 5.12.)
             if !proben.isEmpty {
                 gruppe.enter()

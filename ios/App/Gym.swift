@@ -223,7 +223,7 @@ struct GymZeit: TransientAppEntity {
 
 struct GymZeitraum: AppIntent {
     static var title: LocalizedStringResource = "Gym-Zeitraum"
-    static var description = IntentDescription("Nennt Beginn und Ende des Krafttrainings, zu dem Track. den Puls braucht. Für den Filter von „Health-Messungen suchen“.")
+    static var description = IntentDescription("Nennt Beginn und Ende des Krafttrainings, zu dem Stride. den Puls braucht. Für den Filter von „Health-Messungen suchen“.")
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ReturnsValue<GymZeit> {

@@ -107,10 +107,57 @@ enum Web {
         return Int(text[treffer].filter { $0.isNumber }) ?? 0
     }
 
+    /// Die letzte nachgeladene Fassung, die sich gemeldet hatte (ab 4.6): der Rückweg, falls eine neue nicht startet
+    static var vorige: URL { geladen.deletingLastPathComponent().appendingPathComponent("vorige.html") }
+
+    /// Rückweg (ab 4.6, Audit 7-2). Eine nachgeladene Seite kann ganz sein und trotzdem nicht starten (Tippfehler im Script). Darum merkt sich die App
+    /// gut = Nummer, die zuletzt „bereit“ gemeldet hat, und probe/versuche = welche Nummer sie wie oft ausgeliefert hat, ohne dass eine Meldung kam.
+    /// Nach drei Versuchen gilt die Nummer als gescheitert: Es kommt die vorige (oder die mitgelieferte), bis eine andere Fassung auf Pages liegt.
+    private enum Merker { static let gut = "web.gut", probe = "web.probe", versuche = "web.versuche" }
+    static let hoechstens = 3
+    static func gescheitert(_ v: Int) -> Bool {
+        let m = UserDefaults.standard
+        return v != m.integer(forKey: Merker.gut) && v == m.integer(forKey: Merker.probe) && m.integer(forKey: Merker.versuche) >= hoechstens
+    }
+
+    /// Die Seite geht an das Fenster: zählen, solange sich diese Nummer noch nie gemeldet hat
+    static func ausgeliefert(_ v: Int) {
+        let m = UserDefaults.standard
+        gezeigt = v
+        guard v > 0, v != m.integer(forKey: Merker.gut) else { return }
+        let n = v == m.integer(forKey: Merker.probe) ? m.integer(forKey: Merker.versuche) : 0
+        m.set(v, forKey: Merker.probe); m.set(n + 1, forKey: Merker.versuche)
+    }
+
+    /// Die Seite hat „bereit“ gemeldet: Ihre Nummer gilt
+    static func gemeldet() { if gezeigt > 0 { UserDefaults.standard.set(gezeigt, forKey: Merker.gut) } }
+
+    /// Ob die gezeigte Seite sich je gemeldet hat
+    static var laeuft: Bool { gezeigt > 0 && gezeigt == UserDefaults.standard.integer(forKey: Merker.gut) }
+
+    /// Ob eine geholte Seite genommen wird: ganz, neuer als die beste, die läuft, und nicht genau die, die eben gescheitert ist (dieselbe Nummer mit anderem Inhalt darf es noch einmal versuchen)
+    static func annehmen(_ daten: Data) -> Bool {
+        guard daten.count > 50_000, String(decoding: daten.suffix(64), as: UTF8.self).contains("</html>") else { return false }
+        let neu = version(daten)
+        guard neu > version(seite()) else { return false }
+        return !(gescheitert(neu) && (try? Data(contentsOf: geladen)) == daten)
+    }
+
+    /// Legt eine angenommene Seite ab. Die bisherige wird zum Rückweg, wenn sie sich gemeldet hatte.
+    static func ablegen(_ daten: Data) -> Bool {
+        let m = UserDefaults.standard
+        if let alt = try? Data(contentsOf: geladen), version(alt) > 0, version(alt) == m.integer(forKey: Merker.gut) { try? alt.write(to: vorige, options: .atomic) }
+        guard (try? daten.write(to: geladen, options: .atomic)) != nil else { return false }
+        m.set(version(daten), forKey: Merker.probe); m.set(0, forKey: Merker.versuche)
+        return true
+    }
+
     /// Die neuere von beiden Fassungen. So gewinnt nach einem App-Update nie eine ältere, früher nachgeladene Seite.
+    /// Ist die nachgeladene gescheitert, zählt an ihrer Stelle die vorige.
     static func seite() -> Data? {
         let mit = mitgeliefert.flatMap { try? Data(contentsOf: $0.appendingPathComponent("index.html")) }
-        let neu = try? Data(contentsOf: geladen)
+        var neu = try? Data(contentsOf: geladen)
+        if gescheitert(version(neu)) { neu = try? Data(contentsOf: vorige) }
         return version(neu) > version(mit) ? neu : mit
     }
 }
@@ -126,7 +173,7 @@ final class Lokal: NSObject, WKURLSchemeHandler {
         var daten: Data?
         if name == "index.html" {
             daten = Web.seite()
-            Web.gezeigt = Web.version(daten)
+            Web.ausgeliefert(Web.version(daten))
         } else if !name.contains(".."), let ordner = Web.mitgeliefert {
             daten = try? Data(contentsOf: ordner.appendingPathComponent(name))
         }
@@ -197,6 +244,9 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     private var bereit = false        // die Web-App hat sich gemeldet
     private var standDa = false       // sie hat einen Stand geschickt
     private var geplant = ""          // wofür die Mitteilungen zuletzt geplant wurden
+    private var rettung = 0           // wie oft die App eine Seite neu geladen hat, die sich nicht meldete (siehe rueckweg)
+    private var healthSeit: Date?     // läuft gerade eine Runde an Health (siehe healthHolen)
+    private var healthNochmal = false
     private var wartet = 0            // Version einer nachgeladenen Web-App, die wegen eines offenen Blatts noch nicht gezeigt wird
     private var aufschub = UIBackgroundTaskIdentifier.invalid   // Aufschub von iOS beim Verlassen der App, solange die Sicherung geschrieben wird
     /// Im Selbsttest und für das Bild aus dem Simulator keine Abfrage von iOS („Mitteilungen erlauben?“)
@@ -212,6 +262,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         guard let inhalt = nachricht.body as? [String: Any], let art = inhalt["art"] as? String else { return }
         if art == "bereit" {
             bereit = true
+            Web.gemeldet()
             auskunft(); eingangHolen(); healthHolen(); adresse(); termineSenden(); lernplanHolen()
             Sicherung.shared.nachholen()
             // Health (ab 2.0): nach der neuen Installation fragt iOS einmal von selbst, danach kommt alles ohne Zutun
@@ -219,6 +270,8 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         } else if art == "stand" {
             stand(inhalt)
         } else if art == "health" {
+            // voll (ab 4.6): Nach dem Einlesen einer Sicherung fehlen womöglich Tage dazwischen, also noch einmal das ganze Jahr (Audit 6-11)
+            if (inhalt["voll"] as? NSNumber)?.intValue == 1 { Gesundheit.shared.allesNeu() }
             Gesundheit.shared.verbinden { self.auskunft(); self.healthHolen() }
         } else if art == "laufDetails" {
             // Details zu Läufen (ab 2.8): Die Web-App nennt die Kennungen, die Antwort kommt immer, auch leer (dann weiß sie, dass Health nichts dazu hat)
@@ -230,7 +283,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             let weiter: ([[Double]]?) -> Void = { rt in
                 DispatchQueue.main.async {
                     if art == "karteVoll" { Karte.zeigen(rt ?? [], titel: inhalt["titel"] as? String ?? "", stil: stil, von: self.view?.window?.rootViewController); return }
-                    Karte.bild(rt ?? [], breite: (inhalt["w"] as? NSNumber)?.doubleValue ?? 0, hoehe: (inhalt["h"] as? NSNumber)?.doubleValue ?? 0, dunkel: inhalt["dunkel"] as? Bool ?? true, stil: stil) { bild, xy in
+                    Karte.bild(rt ?? [], breite: (inhalt["w"] as? NSNumber)?.doubleValue ?? 0, hoehe: (inhalt["h"] as? NSNumber)?.doubleValue ?? 0, unten: (inhalt["unten"] as? NSNumber)?.doubleValue ?? 0, dunkel: inhalt["dunkel"] as? Bool ?? true, stil: stil) { bild, xy in
                         DispatchQueue.main.async { var o: [String: Any] = ["nr": nr, "id": id, "key": inhalt["key"] as? String ?? ""]; if let bild = bild { o["bild"] = bild; o["xy"] = xy }; self.rufe("karte", o) }
                     }
                 }
@@ -350,13 +403,24 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     }
 
     /// Aus Health (ab 2.0): Läufe und Gym-Einheiten der letzten 30 Tage, Gewichte aus anderen Apps der letzten 90 Tage. Die Web-App nimmt jede Kennung nur einmal.
+    /// Ab 4.6 nie zwei Runden zugleich (Audit 7-3): Fragt die Web-App währenddessen noch einmal, folgt danach genau eine. Bleibt eine Antwort aus, gilt die Runde nach 60 Sekunden als vorbei.
     private func healthHolen() {
+        if let seit = healthSeit, Date().timeIntervalSince(seit) < 60 { healthNochmal = true; return }
+        let runde = Date(), gruppe = DispatchGroup()
+        healthSeit = runde; healthNochmal = false
+        gruppe.enter(); gruppe.enter(); gruppe.enter()
         Gesundheit.shared.trainingsHolen { laeufe, gym in
             if !laeufe.isEmpty { self.rufe("laeufe", laeufe) }
             if !gym.isEmpty { self.rufe("gyms", gym) }
+            gruppe.leave()
         }
-        Gesundheit.shared.gewichte { liste in if !liste.isEmpty { self.rufe("gewichte", liste) } }
-        Gesundheit.shared.form { werte in if !werte.isEmpty { self.rufe("form", werte) } }
+        Gesundheit.shared.gewichte { liste in if !liste.isEmpty { self.rufe("gewichte", liste) }; gruppe.leave() }
+        Gesundheit.shared.form { werte in if !werte.isEmpty { self.rufe("form", werte) }; gruppe.leave() }
+        gruppe.notify(queue: .main) {
+            guard self.healthSeit == runde else { return }   // eine spätere Runde läuft schon
+            self.healthSeit = nil
+            if self.healthNochmal { self.healthHolen() }
+        }
     }
 
     @objc func zurueck() {
@@ -438,6 +502,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         var widget: [String: Any] = ["tage": inhalt["tage"] ?? [], "notizen": inhalt["notizen"] ?? [], "nz": inhalt["nz"] ?? [],
                                      "konten": konten, "konto": inhalt["konto"] as? String ?? "",
                                      "kats": kats, "haendler": haendler, "zahlen": Array(zahlen.prefix(4)), "muster": muster]
+        if let wg = inhalt["wg"] as? String { widget["wg"] = wg }   // ab 4.6 (Audit T5-1): Grund des Widgets, bis 4.5 blieb die Wahl „Graphit“ ohne Wirkung
         // Für die Schnelleingabe „Termin“ (ab 1.6, v147): Kalender zur Wahl (nur mit Kennung und Name, Farbe nur als #RRGGBB), der vorbelegte, die Erinnerungen.
         // Fehlen sie (ältere Web-App, kein Zugriff auf den Kalender), bleibt alles weg: Dann trägt die Schnelleingabe in den Kalender von iOS ein, mit 60 Minuten Erinnerung.
         if let roh = inhalt["kals"] as? [[String: Any]] {
@@ -476,8 +541,10 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         let zahl = { (name: String) -> Double? in Double((wert(name) ?? "").replacingOccurrences(of: ",", with: ".")) }
         if url.host == "neu" {
             rufe("neu", wert("was") ?? url.lastPathComponent)
-        } else if url.host == "lauf", let km = zahl("km"), let minuten = zahl("min") {
-            let beginn = (zahl("t") ?? Date().timeIntervalSince1970) * 1000
+        } else if url.host == "lauf", let km = zahl("km"), let minuten = zahl("min"), km.isFinite, minuten.isFinite {
+            // Beginn nur zwischen 2000 und morgen, sonst jetzt (ab 4.6, Audit 7-8): Eine riesige Zahl aus einem fremden Link beendete die App
+            let jetzt = Date().timeIntervalSince1970, t = zahl("t") ?? jetzt
+            let beginn = (t > 946_684_800 && t < jetzt + 86400 ? t : jetzt) * 1000
             var lauf: [String: Any] = ["id": "k\(Int(beginn / 60000))", "t": beginn, "m": km * 1000, "s": minuten * 60, "k": wert("laufband") == "1" ? "in" : "out"]
             if let puls = zahl("puls") { lauf["hr"] = puls }
             rufe("laeufe", [lauf])
@@ -491,12 +558,26 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         let anfrage = URLRequest(url: Web.quelle, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         URLSession.shared.dataTask(with: anfrage) { daten, antwort, _ in
             // Nur eine ganze Seite (Audit 5.12.): Die Nummer steht im ersten Viertel, ein abgebrochener Download hätte sie, aber kein Script
-            guard let daten = daten, (antwort as? HTTPURLResponse)?.statusCode == 200, daten.count > 50_000, String(decoding: daten.suffix(64), as: UTF8.self).contains("</html>") else { return }
-            let neu = Web.version(daten)
-            guard neu > Web.version(Web.seite()) else { return }
-            try? daten.write(to: Web.geladen, options: .atomic)
-            DispatchQueue.main.async { self.wartet = neu }
+            guard let daten = daten, (antwort as? HTTPURLResponse)?.statusCode == 200 else { return }
+            // Ab 4.6 auf dem Hauptthread: Dort wird die Seite auch ausgeliefert und gezählt
+            DispatchQueue.main.async {
+                guard Web.annehmen(daten), Web.ablegen(daten) else { return }
+                // Läuft die gezeigte Seite nicht (Rückweg), soll die neue gleich kommen; sonst wie bisher erst, wenn die App im Hintergrund ist
+                self.wartet = Web.version(daten)
+                if !Web.laeuft { self.wartet = 0; self.view?.reload() }
+            }
         }.resume()
+    }
+
+    /// Rückweg (ab 4.6): Meldet sich die gezeigte Seite nicht binnen 8 Sekunden, wird sie neu geladen. Jedes Laden zählt (Web.ausgeliefert), nach dem dritten kommt die vorige Fassung.
+    /// Scheitert auch die mitgelieferte, bleibt es dabei: Mehr als sechsmal je Start lädt die App nicht nach.
+    private func rueckweg() {
+        let v = Web.gezeigt
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+            guard !Web.laeuft, Web.gezeigt == v, self.rettung < 6, UIApplication.shared.applicationState == .active else { return }
+            self.rettung += 1
+            self.view?.reload()
+        }
     }
 
     /// Adressen außerhalb der App öffnet Safari. Andere Sprünge der Hauptseite (z. B. auf eine Datei) werden
@@ -575,6 +656,7 @@ final class Halter: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     /// der wievielte Start es laut Speicher der Web-App ist (zählt er nicht hoch, überlebt der Speicher den Neustart nicht),
     /// ob Teilen (für die Sicherung) verfügbar ist und wie die Seite im Fenster liegt.
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        rueckweg()
         guard CommandLine.arguments.contains("-pruefen") else { return }
         TrainingLive.melden(["an": true, "titel": "Torso A", "ue": "Bankdrücken", "satz": "Satz 2 von 3", "emp": "85 kg × 8", "nr": "Übung 1 von 6",
                              "start": Date().addingTimeInterval(-1500).timeIntervalSince1970 * 1000, "last": Date().addingTimeInterval(-75).timeIntervalSince1970 * 1000])

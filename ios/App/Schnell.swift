@@ -177,7 +177,7 @@ struct Schnelleingabe: View {
         Rectangle().fill(f.spur).frame(height: 1)
         if recht == "nein" {
             HStack(spacing: 10) {
-                Text("Track. darf den Kalender nicht benutzen.").font(.system(size: 14)).foregroundColor(f.blass)
+                Text("Stride. darf den Kalender nicht benutzen.").font(.system(size: 14)).foregroundColor(f.blass)
                 Spacer(minLength: 0)
                 Button("Erlauben") {
                     if let ort = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(ort) }

@@ -14,7 +14,8 @@ final class Sicherung {
 
     /// Schlüssel in UserDefaults: Zeit der letzten gelungenen Sicherung in „Dokumente“ (ms), Zeit des Stands, der zuletzt auch im gewählten Ordner
     /// ankam (ms), Lesezeichen des gewählten Ordners, dessen Name
-    private enum Merker { static let zeit = "sicherungZeit", aussen = "sicherungAussen", ordner = "sicherungOrdner", name = "sicherungOrdnerName" }
+    private enum Merker { static let zeit = "sicherungZeit", aussen = "sicherungAussen", ordner = "sicherungOrdner", name = "sicherungOrdnerName",
+                                   datei = "sicherungDatei" }   // datei (ab 4.6): Name der zuletzt geschriebenen Sicherung
 
     /// Setzt die Hülle (siehe WebView): meldet der Web-App, wie es um die Sicherung steht
     var melden: (() -> Void)?
@@ -112,6 +113,7 @@ final class Sicherung {
             try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
             // Atomar: Die Datei des Tages wird erst ersetzt, wenn die neue ganz geschrieben ist
             try daten.write(to: ordner.appendingPathComponent(datei), options: .atomic)
+            UserDefaults.standard.set(datei, forKey: Merker.datei)
         } catch {
             return "Die Sicherung ließ sich nicht speichern."
         }
@@ -167,7 +169,9 @@ final class Sicherung {
     /// Liefert leer oder, was nicht ging, mit dem Namen des Ordners. Gibt es noch keine Sicherung oder keinen Ordner, ist nichts zu tun.
     private static func nachtragen() -> String {
         let vorrat = UserDefaults.standard
-        guard let name = dateien(in: ordner).last, let daten = try? Data(contentsOf: ordner.appendingPathComponent(name)),
+        // Die zuletzt geschriebene, nicht die mit dem spätesten Namen (ab 4.6, Audit 6-12): Stand die Uhr einmal vor, wäre das bis dahin immer dieselbe alte Datei
+        let da = dateien(in: ordner), zuletzt = vorrat.string(forKey: Merker.datei)
+        guard let name = da.first(where: { $0 == zuletzt }) ?? da.last, let daten = try? Data(contentsOf: ordner.appendingPathComponent(name)),
               let lesezeichen = vorrat.data(forKey: Merker.ordner) else { return "" }
         let titel = vorrat.string(forKey: Merker.name) ?? "Ordner"
         let ging = "In „" + titel + "“ ließ sich nicht sichern. Auf dem iPhone ist die Sicherung gespeichert."

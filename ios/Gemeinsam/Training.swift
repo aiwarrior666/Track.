@@ -22,7 +22,7 @@ struct TrainingAttribute: ActivityAttributes {
 /// (eine eigene Adresse wie trackpunkt:// lässt Apple aus dem Kontrollzentrum nicht zuverlässig öffnen).
 struct SchnellOeffnen: AppIntent {
     static var title: LocalizedStringResource = "Schnelleingabe öffnen"
-    static var description = IntentDescription("Öffnet in Track. nur das Eingabefeld für eine Notiz, eine Ausgabe oder einen Termin.")
+    static var description = IntentDescription("Öffnet in Stride. nur das Eingabefeld für eine Notiz, eine Ausgabe oder einen Termin.")
     static var openAppWhenRun: Bool = true
     static var isDiscoverable: Bool = false
 

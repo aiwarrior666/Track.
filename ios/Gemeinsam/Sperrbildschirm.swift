@@ -96,7 +96,7 @@ struct TerminSperr: View {
             if let tr = treffer {
                 Text((tr.0.g ? "" : tr.0.s <= jetzt.timeIntervalSince1970 ? "Jetzt " : TerminSperr.uhr.string(from: Date(timeIntervalSince1970: tr.0.s)) + " ") + tr.0.t)
             } else {
-                Text(termine == nil ? "Kalender in Track. erlauben" : "Keine Termine")
+                Text(termine == nil ? "Kalender in Stride. erlauben" : "Keine Termine")
             }
         } else {
             VStack(alignment: .leading, spacing: 1) {
@@ -105,7 +105,7 @@ struct TerminSperr: View {
                     Text(tr.1).font(.system(size: 13)).monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
                 } else {
                     Text("Kalender").font(.system(size: 13, weight: .semibold)).widgetAccentable()
-                    Text(termine == nil ? "Öffne Track. und erlaube den Kalender." : "Keine Termine bis übermorgen").font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(2)
+                    Text(termine == nil ? "Öffne Stride. und erlaube den Kalender." : "Keine Termine bis übermorgen").font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -119,7 +119,7 @@ struct UeberblickSperr: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if zahlen.isEmpty { Text("Öffne Track.").font(.system(size: 13)).foregroundStyle(.secondary) }
+            if zahlen.isEmpty { Text("Öffne Stride.").font(.system(size: 13)).foregroundStyle(.secondary) }
             ForEach(Array(zahlen.prefix(2).enumerated()), id: \.offset) { _, z in
                 HStack(spacing: 6) {
                     Text(z.t).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1)

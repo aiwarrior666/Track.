@@ -68,7 +68,7 @@ struct Leer: View {
     let f: Farben
 
     var body: some View {
-        Text("Öffne Track., um deine Notizen zu laden.").font(.system(size: 13)).foregroundColor(f.blass)
+        Text("Öffne Stride., um deine Notizen zu laden.").font(.system(size: 13)).foregroundColor(f.blass)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
@@ -154,7 +154,7 @@ struct UeberblickAnsicht: View {
     var body: some View {
         let liste = Array(zahlen.prefix(klein ? 2 : 4))
         if liste.isEmpty {
-            Text("Öffne Track., um deine Zahlen zu laden.").font(.system(size: 13)).foregroundColor(f.blass)
+            Text("Öffne Stride., um deine Zahlen zu laden.").font(.system(size: 13)).foregroundColor(f.blass)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else if klein {
             VStack(alignment: .leading, spacing: 10) {
@@ -173,9 +173,10 @@ struct UeberblickAnsicht: View {
 
     private func farbe(_ bereich: String) -> Color {
         switch bereich {
-        case "gewicht": return f.lila
+        // Familien der App wie --pf-koerper und --pf-training (ab 4.6; bis 4.5 Lila und Grün)
+        case "gewicht": return Color(0xF97316)
         case "haushalt": return f.orange
-        case "training", "cardio": return f.gruen
+        case "training", "cardio": return Color(0xA3E635)
         default: return f.blau
         }
     }
@@ -298,7 +299,7 @@ struct PflichtenAnsicht: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
-            Text("Öffne Track., um deine Pflichten zu laden.").font(.system(size: 13)).foregroundColor(f.blass)
+            Text("Öffne Stride., um deine Pflichten zu laden.").font(.system(size: 13)).foregroundColor(f.blass)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
     }
@@ -441,7 +442,7 @@ struct TagAnsicht: View {
 
     /// Was in die untere Hälfte passt, in dieser Reihenfolge: je Tag mit Terminen die Überschrift, dann seine Termine (ganztägige zuerst)
     private func zeilen() -> [Zeile] {
-        guard let alle = termine else { return [.leer("Öffne Track. und erlaube den Kalender.")] }
+        guard let alle = termine else { return [.leer("Öffne Stride. und erlaube den Kalender.")] }
         let kalender = Calendar.current, start = kalender.startOfDay(for: jetzt), namen = ["Heute", "Morgen", "Übermorgen"]
         var bloecke: [[Zeile]] = []
         for i in 0..<3 {

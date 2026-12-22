@@ -71,12 +71,10 @@ XCODEGEN=$(command -v xcodegen || true)
 if [ -z "$XCODEGEN" ] && [ -x "$ORDNER/xcodegen/bin/xcodegen" ]; then XCODEGEN="$ORDNER/xcodegen/bin/xcodegen"; fi
 if [ -z "$XCODEGEN" ]; then
   sag "XcodeGen holen (einmalig, erzeugt das Xcode-Projekt aus project.yml)"
-  if command -v brew > /dev/null; then brew install xcodegen && XCODEGEN=$(command -v xcodegen)
-  else
-    curl -fsSL -o "$ORDNER/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
-    echo "a760b4bf97460341316a2c00d8c87b2946c6c2729eb57e9a72abb3ef7bc0ef82  $ORDNER/xcodegen.zip" | shasum -a 256 -c - || stopp "XcodeGen: Prüfsumme stimmt nicht."
-    rm -rf "$ORDNER/xcodegen" && unzip -q -o "$ORDNER/xcodegen.zip" -d "$ORDNER" && XCODEGEN="$ORDNER/xcodegen/bin/xcodegen"
-  fi
+  # Immer die feste Fassung mit Prüfsumme (Audit E7): Homebrew nähme irgendeine neuere
+  curl -fsSL -o "$ORDNER/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
+  echo "a760b4bf97460341316a2c00d8c87b2946c6c2729eb57e9a72abb3ef7bc0ef82  $ORDNER/xcodegen.zip" | shasum -a 256 -c - || stopp "XcodeGen: Prüfsumme stimmt nicht."
+  rm -rf "$ORDNER/xcodegen" && unzip -q -o "$ORDNER/xcodegen.zip" -d "$ORDNER" && XCODEGEN="$ORDNER/xcodegen/bin/xcodegen"
 fi
 [ -x "$XCODEGEN" ] || stopp "XcodeGen ließ sich nicht einrichten."
 

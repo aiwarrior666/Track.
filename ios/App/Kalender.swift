@@ -6,7 +6,7 @@ import WidgetKit
 /// Termine aus dem Kalender des iPhones (ab 1.3). Der Kalender von Apple bleibt der Speicher: Track. liest dort und schreibt dorthin,
 /// legt aber selbst keine Termine ab. So bleiben iCloud, Einladungen, abonnierte Kalender, die Apple Watch und vor allem die Erinnerungen von Apple
 /// (sie kommen auch, wenn Track. abgelaufen ist) wie sie sind.
-/// Die Web-App bekommt die Termine von zwölf Monaten zurück bis dreizehn Monate voraus als Liste, je Termin:
+/// Die Web-App bekommt die Termine von einem Monat zurück bis vier Monate voraus als Liste (bis 4.5 zwölf und dreizehn; gebraucht werden seit dem Ausbau des Planers nur noch 90 Tage für den Server), je Termin:
 /// id (Kennung im Kalender), s und e (Beginn und Ende in Millisekunden), t (Titel), g (ganztägig), o (Ort), w (lässt sich ändern),
 /// r (wiederholt sich), er (Erinnerung in Minuten vor dem Beginn; negativ = danach), k und f (Name und Farbe des Kalenders).
 /// Gefragt wird iOS erst, wenn die Web-App darum bittet (der Nutzer hat dort „Termin“ angetippt), nie beim Start.
@@ -75,8 +75,8 @@ final class Termine {
 
     private func liste(_ jetzt: Date) -> [String: Any] {
         let kalender = Calendar.current, tag = kalender.startOfDay(for: jetzt)
-        let von = kalender.date(byAdding: .month, value: -12, to: tag) ?? tag
-        let bis = kalender.date(byAdding: .month, value: 13, to: tag) ?? tag
+        let von = kalender.date(byAdding: .month, value: -1, to: tag) ?? tag
+        let bis = kalender.date(byAdding: .month, value: 4, to: tag) ?? tag
         var gefunden = lager.events(matching: lager.predicateForEvents(withStart: von, end: bis, calendars: nil))
         gefunden.sort { ($0.startDate ?? .distantPast) < ($1.startDate ?? .distantPast) }
         // Sehr volle Kalender: lieber Vergangenes weglassen als Kommendes
@@ -136,7 +136,7 @@ final class Termine {
     /// den der Nutzer in iOS für neue Termine gewählt hat. „er“ fehlt: Erinnerungen bleiben, wie sie sind; eine Zahl: Minuten vor dem Beginn; sonst: keine.
     /// Geändert wird bei einem Termin, der sich wiederholt, nur dieses eine Vorkommen. Ergebnis: leer oder der Grund, warum es nicht ging.
     func speichern(_ auftrag: [String: Any], _ dann: @escaping (String) -> Void) {
-        guard zustand == "an" else { return dann("Track. darf den Kalender nicht benutzen.") }
+        guard zustand == "an" else { return dann("Stride. darf den Kalender nicht benutzen.") }
         reihe.async {
             let fehler = self.schreiben(auftrag)
             DispatchQueue.main.async { dann(fehler) }
@@ -193,7 +193,7 @@ final class Termine {
 
     /// Löscht einen Termin ({ id, s0 }), bei einem, der sich wiederholt, nur dieses Vorkommen. Ist er schon weg, gilt das als gelungen.
     func loeschen(_ auftrag: [String: Any], _ dann: @escaping (String) -> Void) {
-        guard zustand == "an" else { return dann("Track. darf den Kalender nicht benutzen.") }
+        guard zustand == "an" else { return dann("Stride. darf den Kalender nicht benutzen.") }
         reihe.async {
             let fehler = self.entfernen(auftrag)
             DispatchQueue.main.async { dann(fehler) }

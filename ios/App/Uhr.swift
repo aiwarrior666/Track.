@@ -250,7 +250,7 @@ struct LaufZeit: TransientAppEntity {
 
 struct LaufZeitraum: AppIntent {
     static var title: LocalizedStringResource = "Lauf-Zeitraum"
-    static var description = IntentDescription("Nennt Beginn und Ende des Laufs, zu dem Track. Strecke und Puls braucht. Für den Filter von „Health-Messungen suchen“.")
+    static var description = IntentDescription("Nennt Beginn und Ende des Laufs, zu dem Stride. Strecke und Puls braucht. Für den Filter von „Health-Messungen suchen“.")
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ReturnsValue<LaufZeit> {

@@ -19,6 +19,16 @@ enum Karte {
         return MKCoordinateRegion(center: mitte, span: MKCoordinateSpan(latitudeDelta: sb, longitudeDelta: sl))
     }
 
+    /// Ausschnitt für ein Bild, dessen unterer Teil verdeckt ist (ab 4.6, Audit 4-16: Die Zahlenleiste liegt auf der Karte). Die Strecke liegt mit Rand im freien Teil darüber.
+    /// In Kartenpunkten, y wächst nach Süden: Unten kommt nur Karte dazu.
+    static func rahmen(_ punkte: [[Double]], breite: Double, hoehe: Double, unten: Double, rand: Double) -> MKMapRect {
+        let p = punkte.map { MKMapPoint(ort($0)) }, x = p.map { $0.x }, y = p.map { $0.y }
+        let mx = (x.min()! + x.max()!) / 2, my = (y.min()! + y.max()!) / 2, meter = MKMapPointsPerMeterAtLatitude(punkte[0][0])
+        let b = max((x.max()! - x.min()!) * (1 + rand * 2), 150 * meter), h = max((y.max()! - y.min()!) * (1 + rand * 2), 150 * meter)
+        let frei = max(hoehe - max(0, unten), hoehe * 0.4), mass = max(b / breite, h / frei)
+        return MKMapRect(x: mx - breite * mass / 2, y: my - frei * mass / 2, width: breite * mass, height: hoehe * mass)
+    }
+
     /// Tempo je Stück zwischen zwei Punkten in m/s (0, wo die Zeit fehlt)
     private static func tempi(_ punkte: [[Double]]) -> [Double] {
         (1..<punkte.count).map { i in
@@ -42,10 +52,10 @@ enum Karte {
 
     /// Kartenbild. stil „ohne“ (ab dem eigenen Design 18.12.): nur die Karte, die Seite zeichnet die Strecke selbst darüber (gefärbt nach Tempo, Puls oder Höhe, mit Punkt beim Ablesen);
     /// dafür kommt xy mit: die Lage jedes Punkts im Bild in Punkten (nicht Bildpunkten). Sonst zeichnet die App die Strecke ins Bild (tempo: nach Tempo gefärbt, sonst grün).
-    static func bild(_ punkte: [[Double]], breite: Double, hoehe: Double, dunkel: Bool, stil: String, _ fertig: @escaping (String?, [[Double]]) -> Void) {
+    static func bild(_ punkte: [[Double]], breite: Double, hoehe: Double, unten: Double, dunkel: Bool, stil: String, _ fertig: @escaping (String?, [[Double]]) -> Void) {
         guard punkte.count >= 2, breite >= 40, hoehe >= 40, breite <= 1200, hoehe <= 1200 else { return fertig(nil, []) }
         let o = MKMapSnapshotter.Options()
-        o.region = ausschnitt(punkte, rand: 0.12)
+        o.mapRect = rahmen(punkte, breite: breite, hoehe: hoehe, unten: unten, rand: 0.12)
         o.size = CGSize(width: breite, height: hoehe)
         o.scale = UIScreen.main.scale
         o.mapType = .standard

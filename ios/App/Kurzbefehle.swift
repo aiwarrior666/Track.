@@ -11,7 +11,7 @@ private func eingangMelden() { NotificationCenter.default.post(name: Halter.eing
 
 struct NotizHinzufuegen: AppIntent {
     static var title: LocalizedStringResource = "Notiz hinzufügen"
-    static var description = IntentDescription("Legt eine Notiz in Track. an, ohne die App zu öffnen.")
+    static var description = IntentDescription("Legt eine Notiz für die App Planer. ab, ohne die App zu öffnen.")
     static var openAppWhenRun: Bool = false
 
     @Parameter(title: "Text", requestValueDialog: "Was möchtest du notieren?")
@@ -24,13 +24,13 @@ struct NotizHinzufuegen: AppIntent {
         // Die Notiz steht schon im Stand für das Widget: gleich neu zeichnen, auch wenn die App nicht offen ist
         WidgetCenter.shared.reloadAllTimelines()
         eingangMelden()
-        return .result(dialog: "Notiert.")
+        return .result(dialog: "Liegt für Planer. bereit.")
     }
 }
 
 struct AusgabeEintragen: AppIntent {
     static var title: LocalizedStringResource = "Ausgabe eintragen"
-    static var description = IntentDescription("Trägt eine Ausgabe in Track. ein, ohne die App zu öffnen. Ohne Kategorie gilt die, unter der die Notiz (der Händler) zuletzt einsortiert wurde; bei einem neuen Händler fragt Track. nach. Mit dem Namen eines Kontos zählt sie bei diesem Konto.")
+    static var description = IntentDescription("Legt eine Ausgabe für die App Planer. ab, ohne die App zu öffnen. Ohne Kategorie gilt die, unter der die Notiz (der Händler) zuletzt einsortiert wurde; bei einem neuen Händler fragt Stride. nach. Mit dem Namen eines Kontos zählt sie bei diesem Konto.")
     static var openAppWhenRun: Bool = false
 
     @Parameter(title: "Betrag in Euro", requestValueDialog: "Wie viel hast du ausgegeben?")
@@ -72,7 +72,7 @@ struct AusgabeEintragen: AppIntent {
                 gewaehlt = " unter „\(k.n)“"
             }
         }
-        return .result(dialog: "\(String(format: "%.2f", cent / 100).replacingOccurrences(of: ".", with: ",")) €\(gewaehlt) eingetragen.")
+        return .result(dialog: "\(String(format: "%.2f", cent / 100).replacingOccurrences(of: ".", with: ",")) €\(gewaehlt), liegt für Planer. bereit.")
     }
 }
 
@@ -89,7 +89,7 @@ struct TerminEintragen: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let e = TerminLesen.lesen(satz, Date())
         guard !e.t.isEmpty else { return .result(dialog: "Ich habe keinen Titel erkannt.") }
-        guard Termine.shared.zustand == "an" else { return .result(dialog: "Track. darf den Kalender noch nicht benutzen. Öffne die App und erlaube ihn.") }
+        guard Termine.shared.zustand == "an" else { return .result(dialog: "Stride. darf den Kalender noch nicht benutzen. Öffne die App: Einstellungen, Server, Kalender mitsenden.") }
         let z = TerminLesen.zeiten(e, Date()), stand = Ablage.lesen()
         var auftrag: [String: Any] = ["t": e.t, "s": (z.s.timeIntervalSince1970 * 1000).rounded(), "e": (z.e.timeIntervalSince1970 * 1000).rounded(), "g": z.g ? 1 : 0]
         // Erinnerung wie in der App gewählt; ohne Stand vom Kalender 60 Minuten vor einem Termin mit Uhrzeit (wie die Schnelleingabe)

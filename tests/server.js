@@ -144,11 +144,33 @@ lauf(async () => {
     gleich('Einstellungen: Server nicht erreicht (kein gemerkter Plan mehr)', await text(page, '#es-lps'), 'Verbunden · Server gerade nicht erreichbar');
     lu = await lpAntwort({ verbunden: true, status: 404 });
     gleich('Einstellungen: 404 (die Lernuhr hat nichts abgelegt) gilt als verbunden', await text(page, '#es-lps'), 'Verbunden · ' + lu);
+    /* v330 (Audit C7): Termine lassen sich abschalten, alles andere geht weiter mit; wieder an = wieder dabei */
+    {
+      const knopf = () => page.evaluate(() => { const b = document.querySelector('#es-body [data-h="svk"]'); return b ? b.getAttribute('aria-checked') : 'fehlt'; });
+      const vorher = await knopf(); await page.click('#es-body [data-h="svk"]'); await kurz(page, 100);
+      const aus = [await knopf(), (await gespeichert(page)).E.svk]; await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
+      const h2 = (await docs(page)).o['track-heute'];
+      gleich('Schalter „Termine mitsenden“ aus: keine Termine mehr am Server, Gym und Laufen schon', [vorher, aus, 'termine' in h2, !!h2.gym, !!h2.laufen], ['true', ['false', 0], false, true, true]);
+      await page.click('#es-body [data-h="svk"]'); await kurz(page, 100); await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
+      gleich('wieder an: vier Termine wie vorher, nichts mehr gespeichert', [(await docs(page)).o['track-heute'].termine.length, 'svk' in ((await gespeichert(page)).E || {})], [4, false]);
+      /* Ohne Erlaubnis fragt iOS (terminAn), nach einem Nein nicht */
+      await page.evaluate(() => { window.__post = []; window.TrackHuelle.info({ app: '3.5', server: { t: 0, s: 0 }, kalender: 'fehlt' }); }); await kurz(page, 100);
+      const fehlt = await knopf(); await page.click('#es-body [data-h="svk"]'); await kurz(page, 100); const fragt = await page.evaluate(() => window.__post.filter(q => q.art === 'terminAn').length);
+      await page.evaluate(() => { window.__post = []; window.TrackHuelle.info({ app: '3.5', server: { t: 0, s: 0 }, kalender: 'nein' }); }); await kurz(page, 100); await page.click('#es-body [data-h="svk"]'); await kurz(page, 100);
+      gleich('ohne Erlaubnis steht der Schalter aus und fragt iOS; nach einem Nein fragt er nicht und bleibt aus', [fehlt, fragt, await page.evaluate(() => window.__post.filter(q => q.art === 'terminAn').length), await knopf()], ['false', 1, 0, 'false']);
+      await page.evaluate(() => { window.TrackHuelle.info({ app: '3.5', server: { t: 0, s: 401 }, kalender: 'an' }); });
+    }
     await page.evaluate(() => window.TrackHuelle.lernplan({ verbunden: false })); await kurz(page);
     gleich('Einstellungen: getrennt', [await text(page, '#es-lps'), await page.evaluate(() => !!document.querySelector('#es-body [data-h="lpan"]') && !document.querySelector('#es-body [data-h="lpaus"]'))], ['Nicht verbunden', true]);
     const vor = await zahlPosts(page);
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     p.ok('getrennt: nichts mehr hinaus', await zahlPosts(page) === vor);
+    /* v330 (Audit 6-11): Nach dem Einlesen einer Sicherung holt die iPhone-App alles aus Health neu (voll); ohne Health keine Nachricht (sonst fragte iOS) */
+    {
+      const lies = async () => { await page.evaluate(() => { window.__post = []; }); await page.setInputFiles('#bk-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'takt', W: { entries: { '2026-11-01': 89 } } })) }); await kurz(page); await kurz(page); return page.evaluate(() => window.__post.filter(q => q.art === 'health' && q.voll === 1).length); };
+      const ohne = await lies(); await page.evaluate(() => window.TrackHuelle.info({ app: '3.5', server: { t: 0, s: 0 }, health: 'an' })); await kurz(page);
+      gleich('Einlesen: ohne Health keine Anfrage, mit Health genau eine für alles', [ohne, await lies(), (await gespeichert(page)).W.entries['2026-11-01']], [0, 1, 89]);
+    }
     p.ok('keine Fehler (Dokumente)', !fehler.length, fehler.join());
     await browser.close();
   }

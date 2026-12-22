@@ -3683,6 +3683,7 @@ function normE(o) {
     if (isKey(o.dlSp)) out.dlSp = o.dlSp;
     /* P5: pl 0 = nach einer Pause nicht leichter einsteigen (fehlt = an), tf 1 = Tagesform berücksichtigen (fehlt = aus; wirkt nur mit Erholung aus Health) */
     if (o.pl === 0) out.pl = 0;
+    if (o.svk === 0) out.svk = 0;   // Termine nicht an den Server (v330, Audit C7); fehlt = mitsenden, sobald iOS den Kalender erlaubt
     if (o.tf === 1) out.tf = 1;
     /* P9: Teile des Planers, die aus sind (Einstellungen → Planer): notiz, woche, arbeit, uni je 1; alle vier aus gilt nicht (dann wären alle an, wie bei weg) */
     if (o.pAus && typeof o.pAus === 'object') { const p = {}; ['notiz', 'woche', 'arbeit', 'uni'].forEach(k => { if (o.pAus[k] === 1) p[k] = 1; }); const n = Object.keys(p).length; if (n && n < 4) out.pAus = p; }
@@ -4639,8 +4640,11 @@ const kBild = {}; let kNr = 0;
 const kDunkel = () => true;   // nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“)
 const kKey = (r, w, h) => r.id + ':' + w + 'x' + h + (kDunkel() ? 'd' : 'h');
 const kKann = r => !!(HUELLE && hInfo.route && r && (r.rt || (r.dv === 3 && /^[0-9A-Fa-f]{8}-/.test(r.h || ''))));
-function karteXY(rt, w, h) {
-  const br = rt.map(p => p[0]), la = rt.map(p => p[1]), b0 = Math.min(...br), b1 = Math.max(...br), l0 = Math.min(...la), l1 = Math.max(...la), kx = Math.cos((b0 + b1) / 2 * Math.PI / 180);
+/* Verdeckt unten (4-16, v330): Auf der Laufseite liegt die Zahlenleiste auf der Karte (rund 100 von 300 Punkten). Die Strecke liegt darum im freien Teil darüber; die iPhone-App bekommt das Maß
+   als „unten“ und rückt den Ausschnitt ebenso (ab 4.6, ältere überlesen es). */
+const K_LEISTE = 100;
+function karteXY(rt, w, h0, unten) {
+  const h = h0 - (unten || 0), br = rt.map(p => p[0]), la = rt.map(p => p[1]), b0 = Math.min(...br), b1 = Math.max(...br), l0 = Math.min(...la), l1 = Math.max(...la), kx = Math.cos((b0 + b1) / 2 * Math.PI / 180);
   const sx = (l1 - l0) * kx || 1e-6, sy = (b1 - b0) || 1e-6, f = Math.min((w - 40) / sx, (h - 40) / sy), ox = (w - sx * f) / 2, oy = (h - sy * f) / 2;
   return rt.map(p => [ox + (p[1] - l0) * kx * f, oy + (b1 - p[0]) * f]);
 }
@@ -4658,12 +4662,12 @@ function kStufen(r, art) {
   const q = [0.2, 0.4, 0.6, 0.8].map(f => s[Math.floor(s.length * f)]);
   return gl.map(x => x > 0 ? q.filter(y => x >= y).length : -1);
 }
-function karteHTML(r, w, h) {
+function karteHTML(r, w, h, unten) {
   const k = kKey(r, w, h), b = kBild[k], hin = i => '<div class="k-flaeche" data-karte="' + esc(k) + '" style="aspect-ratio:' + w + '/' + h + '">' + i + '</div>';
-  if (b == null && kKann(r)) { kBild[k] = ''; hPost({ art: 'karte', nr: ++kNr, id: r.h || '', rt: r.rt || null, w, h, dunkel: kDunkel(), stil: r.rt ? 'ohne' : 'tempo', key: k }); }
+  if (b == null && kKann(r)) { kBild[k] = ''; hPost({ art: 'karte', nr: ++kNr, id: r.h || '', rt: r.rt || null, w, h, unten: unten || 0, dunkel: kDunkel(), stil: r.rt ? 'ohne' : 'tempo', key: k }); }
   const bild = b && b.b ? '<img class="k-bild" src="' + esc(b.b) + '" alt="Karte der Strecke">' : '';
   if (!r.rt) return bild ? hin(bild) : b === '' ? hin('') : '';   // ohne Strecke: das Bild der App, während es lädt die Fläche, ohne Antwort nichts
-  const xy = b && b.xy && b.xy.length === r.rt.length ? b.xy : karteXY(r.rt, w, h), st = kStufen(r, lFarbe) || kStufen(r, 'tempo') || [], f = v => v.toFixed(1);
+  const xy = b && b.xy && b.xy.length === r.rt.length ? b.xy : karteXY(r.rt, w, h, unten), st = kStufen(r, lFarbe) || kStufen(r, 'tempo') || [], f = v => v.toFixed(1);
   let wege = ''; for (let s = -1; s < 5; s++) { let dd = ''; st.forEach((x, i) => { if (x === s) dd += 'M' + f(xy[i][0]) + ' ' + f(xy[i][1]) + 'L' + f(xy[i + 1][0]) + ' ' + f(xy[i + 1][1]); }); if (dd) wege += '<path class="s' + s + '" d="' + dd + '"/>'; }
   const a = xy[0], z = xy[xy.length - 1], unter = xy.map((q, i) => (i ? 'L' : 'M') + f(q[0]) + ' ' + f(q[1])).join('');
   return hin(bild + '<svg class="k-ov k-' + lFarbe + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true" data-xy="' + esc(JSON.stringify(xy.map(q => [Math.round(q[0]), Math.round(q[1])]))) + '"><path class="k-unter" d="' + unter + '"/>' + wege +
@@ -4770,7 +4774,7 @@ function laufSeiteHTML(id) {
   const gross = [['Distanz', kmf(r.m), 'km', dT(ein.m, v => sg(v / 1000, x => kg(x, 1)))], ['Pace', fmtPace(r.pace), '/km', dT(ein.pace, v => sg(v, x => n0(x) + ' s'))], ['Zeit', fmtDauer(r.s), '', '']];
   const klein = [r.hr ? ['Ø Puls', n0(r.hr), '', dT(ein.hr, v => sg(v, n0))] : null, r.eff ? ['m/Schlag', kg(r.eff, 2), '', dT(ein.eff, v => sg(v, x => kg(x, 2)))] : null, r.hm != null ? ['Anstieg', n0(r.hm), 'm', ''] : r.ka ? ['Aktiv', n0(r.ka), 'kcal', ''] : null].filter(Boolean);
   const zahl = (q, cls) => '<div class="' + cls + '"><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b>' + (q[3] || '') + '</div>';
-  const k = karteHTML(r, 390, 300), leiste = '<div class="l-glas">' + gross.map(q => '<div><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b>' + (q[3] || '') + '</div>').join('') + '</div>';
+  const k = karteHTML(r, 390, 300, K_LEISTE), leiste = '<div class="l-glas">' + gross.map(q => '<div><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b>' + (q[3] || '') + '</div>').join('') + '</div>';
   let h = (k ? '<div class="l-buehne"><button type="button" class="l-karte" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' + leiste + '</div>' : '<div class="l-gross">' + gross.map(q => zahl(q, 'l-z')).join('') + '</div>') +
     kopf + fazit + (klein.length ? '<div class="l-klein">' + klein.map(q => zahl(q, 'l-z')).join('') + '</div>' : '') + lKarteBlock(r, 390, 300, true);
   if (g) { /* bis 2 % andere Länge ist die Zeit der genaue Vergleich (dieselbe Runde, nur GPS); darüber zählt die Pace, sonst wäre der kürzere Weg „schneller“ (v330) */
@@ -8549,9 +8553,9 @@ function lpEinstHTML() {
   if (!HUELLE) return '';
   /* v240: Derselbe Schlüssel lädt ab der iPhone-App 3.5 Track. für Claude hoch; darum heißt die Reihe „Server“ */
   const sv = svStatus();
-  return secHTML('Server' + INFO('lp')) + '<p class="note" id="info-lp" hidden>Mit dem Schlüssel deines Servers lädt die App beim Verlassen deinen Tag und die Verläufe von Gym, Laufen und Körper für Claude hoch, dazu einmal am Tag die volle Sicherung.</p>' +
+  return secHTML('Server' + INFO('lp')) + '<p class="note" id="info-lp" hidden>Mit dem Schlüssel deines Servers lädt die App beim Verlassen deinen Tag und die Verläufe von Gym, Laufen und Körper für Claude hoch, dazu einmal am Tag die volle Sicherung. Mit „Termine mitsenden“ auch Titel, Ort und Zeit deiner Termine der nächsten 90 Tage.</p>' +
     '<div class="card es-start"><p class="note" id="es-lps">' + esc(lpStatus()) + '</p>' + (sv ? '<p class="note" id="es-svs">' + esc(sv) + '</p>' : '') +
-    (lp.v ? '<button type="button" class="ghost danger" data-h="lpaus">Trennen</button>'
+    (lp.v ? (kalKann() ? '<ul class="entries"><li>' + schalter('svk', 'Termine mitsenden', svKal()) + '</li></ul>' : '') + '<button type="button" class="ghost danger" data-h="lpaus">Trennen</button>'
       : '<label class="fld" for="es-lpk"><span>Schlüssel deines Servers (aus „Passwörter“)</span><input id="es-lpk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="einfügen"></label>' +
         '<button type="button" class="primary" data-h="lpan">Verbinden</button>') + '</div>';
 }
@@ -8593,6 +8597,7 @@ function kalNorm(o) {
 try { kal = kalNorm(JSON.parse(localStorage.getItem(KAL_LS) || 'null')); } catch (e) {}
 const kalKann = () => !!HUELLE && !!(hInfo.kalender || kal.recht);   // die iPhone-App kennt den Kalender (ab 1.3)
 const kalAn = () => kalKann() && E.kal !== 0;                         // und er ist in den Einstellungen nicht abgeschaltet
+const svKal = () => kalDa() && E.svk !== 0;   // Termine gehen mit an den Server (Schalter in Einstellungen, Server)
 const kalDa = () => kalAn() && kal.recht === 'an';                    // und iOS erlaubt den Zugriff
 /* Gemerkt wird nur, was Heute beim Öffnen braucht: eine Woche zurück bis gut drei Monate voraus */
 const kalKurz = l => { const von = Date.now() - 7 * 864e5, bis = Date.now() + 92 * 864e5; return l.filter(x => !x.neu && x.e >= von && x.s <= bis).slice(0, 600); };
@@ -9142,6 +9147,11 @@ function einstAct(t) {
   else if (a === 'nieweg') { const l = (E.nie || []).filter(c => c !== v); setE({ nie: l.length ? l : null }); haptik('wahl'); if (l.length) paintE(); else eGeh('gger', true); return; }
   else if (a === 'kstat') { setE({ kStat: v === 'n' ? null : v }); paintE(); render(); return; }   // Jahresgrafik im Gym (v213, wie die Wahl an der Grafik)
   else if (a === 'akz') { setE({ akz: v === 'blau' ? null : v }); akzSetzen(); document.querySelectorAll('#es-body [data-h="akz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
+  /* Termine mitsenden (v330, C7 und 7-4): Ohne Erlaubnis fragt iOS beim Einschalten (terminAn); hat er dort einmal abgelehnt, geht es nur in den iOS-Einstellungen */
+  else if (a === 'svk') {
+    if (an && kal.recht === 'nein') { melde('Erlaube den Kalender zuerst in den iPhone-Einstellungen unter Stride.'); return; }
+    setE(Object.assign({ svk: an ? null : 0 }, an ? { kal: null } : {})); if (an && kal.recht !== 'an') hPost({ art: 'terminAn' });
+  }
   else if (a === 'hapt') setE({ hapt: an ? null : 0 });
   else if (a === 'la') setE({ la: an ? null : 0 });
   else if (a === 'wg') { setE({ wg: v === 'g' ? 'g' : null }); document.querySelectorAll('#es-body [data-h="wg"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
@@ -9315,6 +9325,7 @@ function importData(d) {
   try { if (ex && ex <= Date.now() && ex > (Number(localStorage.getItem('takt.backup')) || 0)) localStorage.setItem('takt.backup', String(ex)); } catch (e) {}
   sWach(); if (!d.alpha) try { localStorage.removeItem('takt.verl'); } catch (e) {}   // eingelesen: die Sicherung von selbst darf wieder (sRuht), der Hinweis auf Heute ist erledigt
   renderHome();   // der Hinweis geht mit
+  if (!d.alpha && HUELLE && hInfo.health === 'an') hPost({ art: 'health', voll: 1 });   // die Tage seit der Sicherung holt die iPhone-App neu, ab 4.6 das ganze Jahr (6-11)
   if (d.W && typeof d.W === 'object') hgwWach();   // eine Sicherung mit Gewichten: Health darf ihr wieder folgen (hgwRuht); nicht bei Alpha Progression (nur K)
 }
 /* Einträge, die in der Datei UND auf dem Gerät stehen, als gelöscht (null) vormerken, damit der folgende Patch sie ganz ersetzt statt Feld für Feld zu mischen (T3-1, seine Entscheidung
@@ -11656,14 +11667,15 @@ function healthRuns(list) {
    Gefragt wird erst, wenn die Hülle details meldet (iOS hat nach den Laufwerten gefragt): Vorher kämen Strecke und Puls schon, die Laufwerte aber nie mehr (Prüfung 8.12.).
    Zwischen zwei Auskünften wird nach jeder Kennung nur einmal gefragt (sonst liefe es bei einem Lauf ohne Antwort endlos hin und her); jede Auskunft (Start, Zurückkommen) fragt neu,
    so kommt ein frischer Lauf nach, dessen Messreihen die Uhr erst später liefert. */
-let dGefragt = {};
+let dGefragt = {}; const oGefragt = {};   // oGefragt: Fehlt der Ort (Apples Ortsdienst antwortete nicht), wird je Start einmal neu gefragt, 14 Tage lang (7-6, v330)
 function detailsFragen(neu) {
   if (!HUELLE || hInfo.health !== 'an' || !hInfo.details) return;
   if (neu) dGefragt = {};
   const soll = hInfo.route ? 3 : 2;   // Cardio neu: Meldet die iPhone-App die Strecke (ab 4.2), wird jeder Lauf einmal neu geholt
-  const ids = tRuns().filter(r => !(r.dv >= soll) && /^[0-9A-Fa-f]{8}-[0-9A-Fa-f-]{27}$/.test(r.h) && !dGefragt[r.h]).reverse().slice(0, 6).map(r => r.h);
+  const ab = keyOf(addDays(new Date(), -14)), ohneOrt = r => soll === 3 && r.dv === 3 && r.rt && !r.ort && r.d >= ab && !oGefragt[r.h];
+  const ids = tRuns().filter(r => (!(r.dv >= soll) || ohneOrt(r)) && /^[0-9A-Fa-f]{8}-[0-9A-Fa-f-]{27}$/.test(r.h) && !dGefragt[r.h]).reverse().slice(0, 6).map(r => r.h);
   if (!ids.length) return;
-  ids.forEach(h => { dGefragt[h] = 1; });
+  ids.forEach(h => { dGefragt[h] = oGefragt[h] = 1; });
   hPost({ art: 'laufDetails', ids });
 }
 function laufDetails(list) {
@@ -12077,7 +12089,7 @@ if (HUELLE) window.TrackHuelle = {
     hInfo = Object.assign({}, o && typeof o === 'object' ? o : null); hInfo.sicherung = sNorm(hInfo.sicherung); sVerlustPruefen(); hInfo.uhr = uhrNorm(hInfo.uhr); hInfo.gym = gymNorm(hInfo.gym);
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
-    if ((kr === 'an' || kr === 'fehlt' || kr === 'nein') && kr !== kal.recht) { kal.recht = kr; if (kr !== 'an') kal.liste = []; kalMerk(); kalNeu(); }
+    if ((kr === 'an' || kr === 'fehlt' || kr === 'nein') && kr !== kal.recht) { kal.recht = kr; if (kr !== 'an') kal.liste = []; kalMerk(); kalNeu(); if (edlg.open && eSeite === 'server') paintE(); }
     /* v290: Die Antwort auf die eigene Nachfrage nach der Nacht (nwFrage) mit unveränderter Auskunft zeichnet Training nicht neu und fragt nicht wieder nach Lauf-Details:
        Sonst liefen dort alle 20 s die Kurven neu ein. Jede andere Auskunft (Start, Zurückkommen, geänderter Zustand) wie bisher. */
     const still = nwFrage && JSON.stringify(hInfo) === ganz; nwFrage = false;
@@ -12447,7 +12459,7 @@ function mdDichte(l, a, b) {
 function svHeute() {
   const tk = todayKey(), heute = parseKey(tk), o = { v: 1, tag: tk, wochentag: DAYS_LONG[wd(heute)], stand: svZeit(Date.now()), app: $('.ver').textContent };
   /* wochenplan und notizen (bis v308) fehlen seit dem Ausbau des Planers: Sie gehören der App Planer. Termine und Lernuhr gehen weiter mit, bis Planer. selbst hochlädt. */
-  if (kalDa()) {
+  if (svKal()) {
     /* v249: 90 Tage statt 7, damit Claude Engpässe (Klausuren, Blockwochen) früh sieht. Kostet nichts: Die iPhone-App liefert ohnehin 13 Monate voraus, hier wird nur nachgeschlagen.
        Ein Termin über mehrere Tage steht einmal da, am ersten Tag im Fenster, mit „bis“ (letzter Tag) statt an jedem Tag. */
     const te = [], schon = new Set();

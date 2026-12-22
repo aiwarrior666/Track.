@@ -10,9 +10,9 @@
 	<key>TrackGruppe</key>
 	<string>$(TRACK_GRUPPE)</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Track. zeigt deine Termine auf Heute und im Kalender und trägt neue Termine für dich ein.</string>
+	<string>Stride. gibt deine Termine an deinen eigenen Server weiter, wenn du das in den Einstellungen einschaltest, und trägt per Kurzbefehl neue ein.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Track. zeigt deine Termine auf Heute und im Kalender und trägt neue Termine für dich ein.</string>
+	<string>Stride. gibt deine Termine an deinen eigenen Server weiter, wenn du das in den Einstellungen einschaltest, und trägt per Kurzbefehl neue ein.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

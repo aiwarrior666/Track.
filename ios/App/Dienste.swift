@@ -38,13 +38,13 @@ enum Mitteilungen {
             var k = 0
             while liste.count < 5 && k < 400 {
                 if let wann = kalender.date(byAdding: .day, value: 3 * k, to: erste), wann > jetzt {
-                    liste.append(Termin(id: "sicherung-\(liste.count)", wann: wann, titel: "Sicherung fällig", text: "Seit einer Woche gibt es keine neue Sicherung außerhalb der App. Öffne Track.: Auf Heute steht, was zu tun ist."))
+                    liste.append(Termin(id: "sicherung-\(liste.count)", wann: wann, titel: "Sicherung fällig", text: "Seit einer Woche gibt es keine neue Sicherung außerhalb der App. Öffne Stride.: Auf Heute steht, was zu tun ist."))
                 }
                 k += 1
             }
         }
         if let ablauf = ablauf, let wann = kalender.date(byAdding: .hour, value: -24, to: ablauf), wann > jetzt {
-            liste.append(Termin(id: "ablauf", wann: wann, titel: "Track. läuft morgen ab", text: Profil.ueberAltStore
+            liste.append(Termin(id: "ablauf", wann: wann, titel: "Stride. läuft morgen ab", text: Profil.ueberAltStore
                 ? "Öffne SideStore (LocalDevVPN an) und tippe auf „Refresh All“."
                 : "Erneuern geht erst nach dem Ablauf: dann am Mac im Terminal bash ~/GitHub/Track./ios/mac.sh"))
         }
