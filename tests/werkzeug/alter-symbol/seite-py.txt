@@ -1,0 +1,40 @@
+R=lambda f:open(f,encoding='utf-8').read()
+T={'A':('Jahresringe','Jeder Ring ist ein Lebensjahr. Der leuchtende ist dein biologisches Alter, die gestrichelten sind die Jahre bis zu deinem echten.'),
+'B':('Lebensband','Ein Band aus feinen Fäden, das sich in sich dreht. Dein Puls läuft als Licht hindurch.'),
+'C':('Lebensblüte','Jeder Punkt ist ein Lebensmonat. Hell leuchtet dein letztes Jahr, die leeren Kreise sind die Monate bis zu deinem echten Alter.')}
+teile=''.join(f'<section><h2>{v}</h2><button data-v="{v}" aria-label="Animation {v} neu starten"><canvas></canvas><span><b>23,3</b><small>Biologisches Alter</small><em>5,4 Jahre jünger</em></span></button><h3>{t}</h3><p>{d}</p></section>' for v,(t,d) in T.items())
+mal=',\n'.join(f'{v}: (c, z) => {{ const {{ R, cx, cy, k, t, ph, puls, gier, dpr, a, still, glocke }} = z;\n{R(v+".js")}\n}}' for v in 'ABC')
+open('seite/index.html','w',encoding='utf-8').write('''<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Alterssymbol in Bewegung</title>
+<meta name="claude:search" content="Drei animierte Entwürfe A, B und C für ein Symbol zum biologischen Alter, live zum Vergleichen: Jahresringe, Lebensband und Lebensblüte in Blau bis Violett auf Schwarz. Antippen startet eine Animation neu. Die Zahlen sind Beispiele.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0a0a0c;color:#f5f5f7;font:16px/1.5 -apple-system,system-ui,sans-serif;text-align:center}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px 16px;max-width:1240px;margin:auto;padding:24px 0 56px}
+h2{font-size:52px;line-height:1.05;margin:0}h3{font-size:20px;margin:4px 0}p{color:#a1a1aa;max-width:34ch;margin:0 auto;padding:0 8px}
+button{position:relative;display:block;width:100%;height:330px;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #6366f1;border-radius:24px}canvas{position:absolute;inset:0;width:100%;height:100%}
+span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+b{font-weight:400;font-size:44px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}small{font-size:13px;font-weight:600;color:#a1a1aa}
+em{font-style:normal;font-weight:600;font-size:15px;margin-top:6px;background:linear-gradient(90deg,#60a5fa,#818cf8 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+footer{color:#8a8a93;font-size:14px;padding:0 16px 32px}</style></head><body><main>'''+teile+'''</main><footer>Antippen startet die Animation neu. Beispielzahlen.</footer><script>{
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n)), SIG = ['#3B82F6', '#6366F1', '#8B5CF6'];
+const fMix = (a, b, t) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join(''); };
+const sigF = t => t < .55 ? fMix(SIG[0], SIG[1], t / .55) : fMix(SIG[1], SIG[2], (t - .55) / .45);
+const glocke = (x, m, b) => Math.exp(-Math.pow((x - m) / b, 2)), a = { alter: 23.3, echt: 28.7 }, bpm = 55;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MAL = {
+'''+mal+'''
+};
+document.querySelectorAll('button').forEach(b => {
+  const cv = b.querySelector('canvas'), c = cv.getContext('2d'); let t0 = 0, W = 0, H = 0, dpr = 1, sicht = true;
+  const mass = () => { dpr = Math.min(3, devicePixelRatio || 1); W = b.clientWidth; H = b.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
+  const bild = now => { if (!t0) t0 = now;
+    if (sicht) { const t = still ? 0 : (now - t0) / 1000, k = still ? 1 : 1 - Math.pow(1 - Math.min(1, t / 1.8), 3), ph = (t * bpm / 60) % 1;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.shadowBlur = 0; c.clearRect(0, 0, W, H);
+      MAL[b.dataset.v](c, { R: Math.min(W, H) * 0.47, cx: W / 2, cy: H / 2, k, t, ph, puls: still ? 0 : glocke(ph, 0.08, 0.06) + 0.45 * glocke(ph, 0.3, 0.07), gier: 0.3 * t, dpr, a, still, glocke }); }
+    if (!still) requestAnimationFrame(bild); };
+  mass(); addEventListener('resize', () => { mass(); if (still) requestAnimationFrame(bild); });
+  const io = new IntersectionObserver(l => { sicht = l[l.length - 1].isIntersecting; }); io.observe(b);
+  b.addEventListener('click', () => { t0 = 0; }); requestAnimationFrame(bild);
+});
+}</script></body></html>''')
