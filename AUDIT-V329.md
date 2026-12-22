@@ -88,7 +88,7 @@ Auftrag (sein Wort): „KOMPLETTES audit der app stride. design funktionen ALLES
 ## 4. Größere Verbesserungen
 
 - **C1 · Heute sagt nicht, was zu tun ist** (8-1; 8745, 8683): viele Zahlen, kein Rat. Vorschlag: eine Zeile unter den Bögen („Mäßig erholt. Offen: …“), Tipp öffnet die Einheit. Er hatte den Satz in v305 herausgenommen, also seine Wahl; drei Varianten. M
-- **C2 · Ein Graph für alles** (4-18): heute fünf bis sechs Arten; war für v329 vorgemerkt (`PROGRESS.md:180`). M–G
+- **C2 · Ein Graph für alles** (4-18): heute fünf bis sechs Arten; war für v329 vorgemerkt (`WUENSCHE.md`, „Beim Bau mitnehmen“). M–G
 - **C3 · Ruhe im Raster**: „wie sonst“ neunmal untereinander; nur zeigen, was abweicht. Dazu einheitliche Schreibweise für Dauer und Puls (4-20), ein Blattkopf (4-22), doppelte Farbtöne (4-21), zwei Blätter „Kraft“ (4-19), „Belastung“ mit zwei Bedeutungen (4-24). M
 - **C4 · Inhaltsregel (CSP)** (7-9): im Test läuft die App damit, Abfluss an fremde Server fällt auf 0. K
 - **C5 · sw.js löscht im Browser den Offline-Speicher der App Planer.** (7-10). K
