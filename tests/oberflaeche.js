@@ -193,5 +193,57 @@ lauf(async () => {
     p.ok('… im laufenden Training gesperrt, mit Satz', t === '["Übung löschen","Diese Übung steht im laufenden Training. Beende es zuerst.",true,true]', t);
   }
 
+  /* ---------- Gesundheit: Rechnungen ---------- */
+  {
+    const nacht = (n, o = {}, von = [23, 30], bis = [7, 0]) => { const d = new Date(2026, 11, 9 - n); return Object.assign({ na: new Date(2026, 11, 9 - n - (von[0] > 12 && von[0] > bis[0] ? 1 : 0), ...von).getTime(), nb: new Date(2026, 11, 9 - n, ...bis).getTime(),
+      nv: 50 + (n % 3) * 2, nq: 52 + n % 3, nh: 58, nr: 14 + (n % 3) * 0.2, no: 96, nt: 34.5, pw: 20, pr: 95, pk: 230, pt: 85, rp: 56, sc: 8000 }, o); };
+    const naechte = (n, f) => { const kp = {}; for (let i = n; i >= 0; i--) { const x = f ? f(i, nacht(i)) : nacht(i); if (x) { if (!('nf' in x) && x.nv) x.nf = [x.nv, 'nv', x.nv]; if (x.nf === 0) delete x.nf; kp[vor(i)] = x; } } return kp; };
+    const mit = (kp, o) => auf(leer({ T: { runs: {}, hk: {}, vo: {}, kp }, W: { entries: { [vor(0)]: 80, [vor(1)]: 80 }, goal: null }, E: Object.assign({ geb: '1996-05-01', sex: 'm' }, (o || {}).E) }), o && o.uhr ? { uhr: o.uhr } : o && o.skript ? { skript: o.skript } : {});
+    const seite = (page, v) => reiter(page, 'gewicht', v), kachel = (page, v) => page.$eval('#v-gewicht .gwk[data-v="' + v + '"]', e => [e.querySelector('b').textContent, (e.querySelector('.gw-s') || {}).textContent]);
+    const PULS = Array.from({ length: 28 }, (_, i) => i === 18 ? 45 : 0);
+    /* HRV: Kachel, Bereich und Blatt ohne hohe Ausreißer, wie Zahl und Satz der Erholung */
+    let x = await mit(naechte(30, (i, y) => { if (!i) Object.assign(y, { nv: 71, nf: [44, 'nv', 71] }); return y; })); await seite(x.page, 'erholung');
+    let t = JSON.stringify(await kachel(x.page, 'nv')); p.ok('HRV der Nacht: die Kachel zeigt den Wert ohne Ausreißer (44, nicht 71) und widerspricht dem Satz nicht', t === '["44ms","tiefer als sonst"]', t);
+    await x.page.click('#v-gewicht .gwk[data-v="nv"]'); await kurz(x.page, 400); t = await x.page.$eval('#ng-body', e => e.innerText.replace(/\s+/g, ' ')); p.ok('… das Blatt auch', /44 ?ms/.test(t) && !/71 ?ms/.test(t), t); await x.browser.close();
+    /* Filter für die Nächte der letzten 60 Tage nachholen: auch mit Ruhewert; ältere nicht, geprüfte nicht noch einmal */
+    x = await mit(naechte(70, (i, y) => { if (i === 5 || i === 40 || i === 65) y.nf = 0; return y; }), { skript: HUELLE });
+    const fragen = () => x.page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && !/^stress/.test(o.tag)).map(o => o.tag));
+    const form = () => x.page.evaluate(d => window.TrackHuelle.form({ kp: [{ d, rp: 55 }] }), vor(0)).then(() => kurz(x.page, 120));
+    const antwort = (n, hv) => x.page.evaluate(o => window.TrackHuelle.nacht(o), (y => ({ tag: vor(n), hr: Array.from({ length: 40 }, (_, i) => [y.na + (i + 1) * 6e5, 52 + i % 8]), hv: hv.map((v, i) => [y.na + (i + 1) * 12e5, v]), ph: [[y.na, y.nb, 2]] }))(nacht(n))).then(() => kurz(x.page, 120));
+    await form(); await antwort(5, [50, 51, 49, 52, 50, 48, 150]); await antwort(40, [50, 51, 49, 52, 50, 48, 53]); await form();
+    t = JSON.stringify([(await fragen()).filter(d => d !== vor(0)), (await gespeichert(x.page)).T.kp[vor(5)].nf, (await gespeichert(x.page)).T.kp[vor(40)].nf]);
+    p.ok('HRV-Filter nachgeholt: ungeprüfte Nächte bis 60 Tage zurück je einmal, die ältere nicht; ohne Ausreißer der Schnitt aus Health', t === JSON.stringify([[vor(5), vor(40)], [50, 'nv', 54], [52, 'nv', 52]]), t); await x.browser.close();
+
+    /* Ein Nickerchen ist keine Nacht */
+    const NICK = { nv: 90, nq: 75, nh: 80, nr: 20, pw: 0, pr: 10, pk: 60, pt: 10 };
+    x = await mit(naechte(30, (i, y) => i ? y : nacht(0, NICK, [13, 0], [14, 20])), { uhr: new Date(2026, 11, 9, 15, 0) }); await seite(x.page, 'nacht');
+    t = await x.page.$eval('#v-gewicht', e => e.innerText.replace(/\s+/g, ' ')); p.ok('Mittagsschlaf ohne Uhr in der Nacht: „Schlaf“ zeigt weiter die Nacht davor', /6:50 ?Std/.test(t) && !/1:20 ?Std/.test(t), t.slice(0, 200));
+    p.ok('… und Heute macht daraus keine Erholung', !(await x.page.$eval('#v-heute', e => /% /.test((e.querySelector('.tr-k[data-v="erholung"]') || {}).textContent || ''))), ''); await x.browser.close();
+    { const g = naechte(30); g[vor(-1)] = Object.assign({}, NICK, { na: new Date(2026, 11, 9, 18, 15).getTime(), nb: new Date(2026, 11, 9, 19, 45).getTime() }); x = await mit(g, { uhr: new Date(2026, 11, 9, 20, 0) }); }
+    await seite(x.page, 'nacht'); t = await x.page.$eval('#v-gewicht .mnav b', e => e.textContent); p.ok('Abends 1:30 geschlafen (Tag von morgen): die letzte Nacht bleibt', t === 'Letzte Nacht', t); await x.browser.close();
+    x = await mit(naechte(30, (i, y) => i ? y : nacht(0, {}, [4, 30], [6, 40]))); await seite(x.page, 'nacht');
+    t = await x.page.$eval('#v-gewicht .mnav b', e => e.textContent); p.ok('Gegenfall: eine kurze Nacht, die morgens endet, zählt', t === 'Letzte Nacht', t); await x.browser.close();
+    const erh = async kp => { const y = await mit(kp); await seite(y.page, 'erholung'); const z = await y.page.$eval('#v-gewicht .er-ring b', e => e.textContent); await y.browser.close(); return z; };
+    t = [await erh(naechte(30, (i, y) => i === 3 ? nacht(3, NICK, [13, 0], [14, 20]) : y)), await erh(naechte(30, (i, y) => i === 3 ? { sc: 8000 } : y))];
+    p.ok('Mittagsschlaf vor drei Tagen ändert die Erholung von heute nicht (gleich wie ein Tag ohne Nacht)', t[0] === t[1] && /%/.test(t[0]), t.join(' / '));
+
+    /* Tageswerte: kein Bereich unter 0, Kachel und Blatt mit demselben, der Ø sagt, was er ist */
+    x = await mit(naechte(40, (i, y) => { if (i % 7 < 4) y.ex = 75 + i % 5; else if (i % 7 < 6) y.ex = 6; y.hh = PULS; return y; })); await seite(x.page, 'belastung');
+    await x.page.click('#v-gewicht .gwk[data-v="ex"]'); await kurz(x.page, 400); t = await x.page.evaluate(() => { const d = document.querySelector('dialog[open]:not(.zu)'); return d.innerText.replace(/\s+/g, ' '); });
+    p.ok('Trainingsdauer: „üblich“ beginnt bei 0, der Ø heißt „je Tag mit Training“', /Ø je Tag mit Training \d+ min · üblich 0–\d+ min/.test(t), t.slice(0, 160)); await x.browser.close();
+
+    /* Ziel der Belastung: eine Nacht wie sonst lässt es, wo die gewohnte Belastung liegt; eine schlechte senkt es */
+    const last = f => naechte(40, (i, y) => { Object.assign(y, { hh: PULS, nv: 52, nq: 53, nr: 14 }, f ? f(i, y) : {}); return y; });
+    const ziel = async kp => { const y = await mit(kp); await seite(y.page, 'belastung'); const z = await y.page.$eval('#v-gewicht .bl-hero', e => e.innerText.replace(/\s+/g, ' ')); await y.browser.close(); return z; };
+    t = [await ziel(last()), await ziel(last((i, y) => i ? {} : { nv: 38, nf: [38, 'nv', 38], nq: 62 }))];
+    { const z = s => { const m = /(\d+)[–-](\d+)/.exec(s); return m && [+m[1], +m[2]]; }, last0 = +(/(\d+)/.exec(t[0]) || [])[1], a = z(t[0]), b = z(t[1]);
+      p.ok('Belastungsziel: gewohnte Nacht, gewohnte Belastung liegt in der Mitte; schlechte Nacht senkt es', a && b && Math.abs((a[0] + a[1]) / 2 - last0) <= 2.5 && b[1] < a[1], t.join(' || ')); }
+
+    /* Alter: Tage vor der Uhr zählen nicht als „0 Minuten Training“ */
+    x = await mit(naechte(170, (i, y) => i < 42 ? Object.assign(y, { ex: 40 }) : { sc: 6000 })); await seite(x.page, 'alter');
+    t = await x.page.$eval('#v-gewicht', e => e.innerText.replace(/\s+/g, ' ')); p.ok('Alter: Trainingsminuten nur aus Tagen mit Uhr (280 je Woche), Schritte auch', /280 min\/Woche/.test(t) && /8\.000 am Tag/.test(t), (/Trainingsminuten.{0,30}/.exec(t) || [t.slice(0, 200)])[0]);
+    p.ok('… Ruhepuls heißt „am Tag“ und steht in /min', /Ruhepuls am Tag 56 \/min/.test(t), (/Ruhepuls.{0,20}/.exec(t) || [''])[0]); await x.browser.close();
+  }
+
   await p.ende();
 });

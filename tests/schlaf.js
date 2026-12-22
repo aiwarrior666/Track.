@@ -32,7 +32,7 @@ lauf(async () => {
     gleich('Schlafbilanz −4:30 Std (drei Nächte je 1:30 unter dem Bedarf von 7:00)', await kachel(page, 'bil'), '−4:30Std');
     /* Bedarf heute: 420 + ein Viertel der Schuld (67,5), höchstens 60 = 480 */
     gleich('Schlafbedarf 8:00 Std (7:00 + ein Viertel der Schuld, höchstens 1 Std)', await kachel(page, 'bedarf'), '8:00Std');
-    gleich('… mit Schlafenszeit für heute Abend', /^ins Bett \d\d:\d\d$/.test(await text(page, '#v-gewicht .gwk[data-v="bedarf"] .gw-s')), true);
+    gleich('… mit Schlafenszeit für heute Abend', /^einschlafen \d\d:\d\d$/.test(await text(page, '#v-gewicht .gwk[data-v="bedarf"] .gw-s')), true);
     /* Herzfrequenzabfall: (70 − 56) ÷ 70 = 20 % */
     gleich('Herzfrequenzabfall 20 % (Tagespuls 70 am Tag davor, 56 im Schlaf)', await kachel(page, 'hfa'), '20%');
     /* Score (Gewichte seit 21.12.: Dauer 30, Effizienz samt Wach 20, Tief 10, REM 10, Rhythmus 20, Abfall 10): Dauer 330/420 → (0,786 − 0,5) ÷ 0,5 · 30 = 17,1;
@@ -224,11 +224,11 @@ lauf(async () => {
       await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); window.TrackHuelle.info({ app: '4.4', health: 'an', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-06' } } }); window.TrackHuelle.hochladen(); }); await page.waitForTimeout(300);
       r.push(await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(), o = m && JSON.parse(m.docs['track-heute'] || 'null'); return o && o.koerper && o.koerper.schlaf ? o.koerper.schlaf.ins_bett : null; }), fehler.length);
       await browser.close(); return r; };
-    gleich('Sonntagabend ohne die Nacht von heute: Heute Nacht endet am Montag → werktags, ins Bett 23:08 (Blatt und Server)', await zeig('2026-12-05', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'ins Bett um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
-    gleich('Gegenfall: Sonntag 00:30, noch nicht geschlafen → Aufwachen am Sonntag (Wochenende), ins Bett 01:08', await zeig('2026-12-05', new Date(2026, 11, 6, 0, 30)), ['Heute Nacht', 'ins Bett um 01:08 · Aufwachen am Wochenende Ø 08:30', '01:08', 0]);
+    gleich('Sonntagabend ohne die Nacht von heute: Heute Nacht endet am Montag → werktags, ins Bett 23:08 (Blatt und Server)', await zeig('2026-12-05', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'einschlafen um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
+    gleich('Gegenfall: Sonntag 00:30, noch nicht geschlafen → Aufwachen am Sonntag (Wochenende), ins Bett 01:08', await zeig('2026-12-05', new Date(2026, 11, 6, 0, 30)), ['Heute Nacht', 'einschlafen um 01:08 · Aufwachen am Wochenende Ø 08:30', '01:08', 0]);
     /* Zweiter Durchgang (zweit1-1): Bis 12 Uhr galt noch der Morgen von heute; um 09:30 ist er aber schon wach, die kommende Nacht endet am Montag. Grenze jetzt 5 Uhr. */
-    gleich('Sonntag 09:30 ohne die Nacht von heute: kommende Nacht endet am Montag → werktags, ins Bett 23:08', await zeig('2026-12-05', new Date(2026, 11, 6, 9, 30)), ['Heute Nacht', 'ins Bett um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
-    gleich('Gegenfall: mit der Nacht zum Sonntag, Sonntagabend → werktags, ins Bett 23:08', await zeig('2026-12-06', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'ins Bett um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
+    gleich('Sonntag 09:30 ohne die Nacht von heute: kommende Nacht endet am Montag → werktags, ins Bett 23:08', await zeig('2026-12-05', new Date(2026, 11, 6, 9, 30)), ['Heute Nacht', 'einschlafen um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
+    gleich('Gegenfall: mit der Nacht zum Sonntag, Sonntagabend → werktags, ins Bett 23:08', await zeig('2026-12-06', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'einschlafen um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
   }
   /* 5. Stress ohne Bewegung, Training und die Erholung danach (v310, Scheibe 7). Ruhepuls der Nacht 50, Pulsmax 190 (ohne Geburtstag), eine Messung alle 5 Minuten, jetzt 13:00.
         8:00–9:00 Puls 60 → 9 (vier Viertelstunden). 9:00–9:30 Puls 130 (57 % der Reserve): belastet, zwei Viertelstunden in Folge = 60 min Erholung danach:

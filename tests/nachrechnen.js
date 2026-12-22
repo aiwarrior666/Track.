@@ -106,9 +106,9 @@ lauf(async () => {
     gleich('… Health schickt einen neuen Schnitt (91): der alte Filterwert gilt nicht mehr, bis die neue Kurve da ist', (await ring())[0] !== '58%', true);
     await laden(page, daten(wechsel(30, { nv: 90, nq: 52, sl: 450 })));
     await kurve([85, 95, 88, 92, 90, 90, 87, 93]);
-    gleich('Gegenfall: Kurve ohne Ausreißer: 80 % wie bisher, nichts gespeichert', [await ring(), (await gespeichert(page)).T.kp[TK].nf || null], [['80%', 'gut erholt'], null]);
+    gleich('Gegenfall: Kurve ohne Ausreißer: 80 % wie bisher, als geprüft gemerkt mit dem Schnitt aus Health', [await ring(), (await gespeichert(page)).T.kp[TK].nf || null], [['80%', 'gut erholt'], [90, 'nv', 90]]);
     await kurve([49, 49, 49, 69, 49, 49, 49, 49]);
-    gleich('Gegenfall: 69 neben 49 (40 % darüber) ist kein Ausreißer', (await gespeichert(page)).T.kp[TK].nf || null, null);
+    gleich('Gegenfall: 69 neben 49 (40 % darüber) ist kein Ausreißer', (await gespeichert(page)).T.kp[TK].nf || null, [90, 'nv', 90]);
     await laden(page, daten(wechsel(30, { nv: 90, nq: 52, sl: 450, nz: 70 }, (i, w) => { if (i <= 3) w.nz = 60; })));
     gleich('Wechsel auf RMSSD mit zu wenig Verlauf: weiter mit SDNN, 80 %', await ring(), ['80%', 'gut erholt']);
     gleich('Filter: keine Fehler', fehler, []);
@@ -123,7 +123,7 @@ lauf(async () => {
      50 → 0,85, 75 → 1,05, 92 → 1,2 (ohne Erholung 1), 20 bis 90; Bereich = Mitte ± 10, auf 5 gerundet. Gegen Ziel = Abstand zum Rand des Bereichs in Punkten.
      (Bis v322: 28 Tage, ein fester Faktor je Stufe, Gegen Ziel in Prozent vom Ziel.)
      Verhältnis = Schnitt TRIMP der letzten 7 Tage (mit heute) ÷ Schnitt der letzten 28 (mit heute), zwei Stellen; über 1,3 „steigt schnell“, über 1,5 „zu viel auf einmal“,
-     unter 0,8 „weniger als gewohnt“, sonst „im grünen Bereich“. */
+     unter 0,8 „weniger als gewohnt“, sonst „wie gewohnt“. */
   if (will('belastung')) {
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, { E: { geb: '1996-12-09', sex: 'm' } }) });
     const held = async () => { await unter(page, 'belastung'); await page.waitForTimeout(80); return [await text(page, '#v-gewicht .bl-hero .num'), await text(page, '#v-gewicht .bl-hero .sub')]; };
@@ -191,10 +191,10 @@ lauf(async () => {
     { const kp = {}; for (let i = 14; i >= 1; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: 60 }) }; kp[vor(15)] = { rp: 50, hh: HH({ 20: 180 }) }; kp[TK] = { rp: 50, hh: HH({ 20: 90 }) };
       await laden(page, daten(kp)); const d = await heuteDoc(page);
       gleich('Ziel nur aus den 14 Tagen davor: der 15. zählt nicht (Mitte 56, nicht 58), 6 über dem Ziel', [await held(), d && d.koerper.belastung.ziel_prozent], [['71', '6 über dem Ziel'], 56]); }
-    /* Daneben: nur heute und 4 Tage davor 90 min → 7 Tage: (5 · 135,322 + 2 · 90,215) ÷ 7 = 122,434; 28 Tage: (5 · 135,322 + 23 · 90,215) ÷ 28 = 98,270 → 1,2459 → 1,25 → „im grünen Bereich“.
+    /* Daneben: nur heute und 4 Tage davor 90 min → 7 Tage: (5 · 135,322 + 2 · 90,215) ÷ 7 = 122,434; 28 Tage: (5 · 135,322 + 23 · 90,215) ÷ 28 = 98,270 → 1,2459 → 1,25 → „wie gewohnt“.
        Ziel: (4 · 71 + 10 · 56) ÷ 14 = 60,29 → 60 → 50–70; heute 71 → 1 über dem Ziel, Gegen Ziel +1. */
     await laden(page, daten(last(4)));
-    gleich('… Verhältnis 1,25 liegt noch „im grünen Bereich“ (Grenze 1,3), Ziel 50–70, 1 darüber', [await held(), await leiste(), await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz')], [['71', '1 über dem Ziel'], ['50', '70'], '1,25', 'im grünen Bereich', '+1%']);
+    gleich('… Verhältnis 1,25 heißt noch „wie gewohnt“ (Grenze 1,3), Ziel 50–70, 1 darüber', [await held(), await leiste(), await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz')], [['71', '1 über dem Ziel'], ['50', '70'], '1,25', 'wie gewohnt', '+1%']);
     /* Wortlaut an den Enden: 60 min = x, dann sind 180 min = 3x und 30 min = x ÷ 2 (gleiche Stufe). Heute und sechs Tage davor 180 min, Tage 7–27 zurück 60 min:
        7 Tage 3x; 28 Tage (7 · 3x + 21 · x) ÷ 28 = 1,5x → 2,00 → „zu viel auf einmal“. Mit 30 min: 0,5x ÷ ((3,5x + 21x) ÷ 28) = 0,5 ÷ 0,875 = 0,571 → 0,57 → „weniger als gewohnt“. */
     { const woche = min => { const kp = {}; for (let i = 27; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: i <= 6 ? min : 60 }) }; return kp; };
@@ -204,12 +204,13 @@ lauf(async () => {
       gleich('Verhältnis 0,57: „weniger als gewohnt“', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s')], ['0,57', 'weniger als gewohnt']); }
     /* Mit Erholung: 20 Nächte HRV immer 50 (Abweichung 0 → Mindestbreite 0,05), heute 48: HRV (ln 48 − ln 50) ÷ 0,05 = −0,040822 ÷ 0,05 = −0,8164;
        Trend (−0,040822 ÷ 7) ÷ 0,025 = −0,2333; Z = (0,4 · (−0,8164) + 0,2 · (−0,2333)) ÷ 0,6 = −0,6221 → Φ(0,2 − 0,3732) = Φ(−0,1732) = 0,4312 → 43 %, mäßig erholt → Faktor 0,85.
-       Faktor stufenlos: 0,6 + (43 − 17) ÷ (50 − 17) · 0,25 = 0,79697; Ziel 63,5 · 0,79697 = 50,61 → 51 → 40–60; heute 71 → 11 über dem Ziel.
+       Faktor stufenlos: 0,6 + (43 − 17) ÷ (50 − 17) · 0,25 = 0,79697; v330: geteilt durch den Schnitt des Faktors an den 14 Tagen davor, alle mit 58 %: 0,85 + (58 − 50) ÷ 25 · 0,2 = 0,914.
+       Ziel 63,5 · 0,79697 ÷ 0,914 = 55,37 → 55 → 45–65; heute 71 → 6 über dem Ziel (bis v329: 51, 40–60, 11 darüber).
        (Bis v322 fester Faktor 0,85 der Stufe „mäßig“: Ziel 54.) */
     { const kp = last(7); for (let i = 20; i >= 0; i--) kp[vor(i)].nv = i ? 50 : 48;
       await laden(page, daten(kp));
       const d = await heuteDoc(page);
-      gleich('Ziel mit Erholung 43 % (Faktor stufenlos 0,797): Mitte 51, 40–60, 11 darüber', [await held(), await leiste(), d && d.koerper.belastung.ziel_prozent], [['71', '11 über dem Ziel'], ['40', '60'], 51]);
+      gleich('Ziel mit Erholung 43 % (Faktor stufenlos 0,797 gegen gewohnt 0,914): Mitte 55, 45–65, 6 darüber', [await held(), await leiste(), d && d.koerper.belastung.ziel_prozent], [['71', '6 über dem Ziel'], ['45', '65'], 55]);
       await bereich(page, 'heute'); await page.waitForTimeout(100);
       gleich('… die Erholung dazu zeigt auf Heute 43 %', await page.$$eval('#v-heute .tr-k', l => l.map(k => k.dataset.v + ' ' + k.querySelector('b').textContent).filter(x => /^erholung/.test(x))), ['erholung 43%']); }
     /* Grenzen des Ziels: 28 Tage je 180 min → TRIMP 270,64 → 100 · (1 − e^(−2,4604)) = 91,5 → 91 %; Schnitt 91 → Ziel höchstens 90 → 80–100, im Ziel.
@@ -535,7 +536,7 @@ lauf(async () => {
           Summe 71,17 von 90 → 79,1 → 79, „gut“. */
     { const kp = {}; for (let i = 13; i >= 0; i--) { const frei = [0, 6].includes(new Date(2026, 11, 9 - i).getDay()); kp[vor(i)] = frei ? ph(i, 0, 0, { pw: 108, pr: 108, pk: 216, pt: 108 }) : ph(i, 23, 0, { pw: 96, pr: 96, pk: 192, pt: 96 }); }
       await laden(page, daten(kp)); await unter(page, 'nacht');
-      gleich('Schlafenszeit für heute Abend: ins Bett 21:26 (Aufwachen werktags 07:00, Bedarf heute 7:39, Effizienz 80 %)', [await kachel(page, 'bedarf'), await text(page, '#v-gewicht .gwk[data-v="bedarf"] .gw-s'), await kachel(page, 'bil')], ['7:39Std', 'ins Bett 21:26', '−2:36Std']);
+      gleich('Schlafenszeit für heute Abend: ins Bett 21:26 (Aufwachen werktags 07:00, Bedarf heute 7:39, Effizienz 80 %)', [await kachel(page, 'bedarf'), await text(page, '#v-gewicht .gwk[data-v="bedarf"] .gw-s'), await kachel(page, 'bil')], ['7:39Std', 'einschlafen 21:26', '−2:36Std']);
       gleich('… Schlafscore dieser Nacht 79, gut', await score(), ['79', 'gut']);
       const d = await heuteDoc(page), sl = d && d.koerper.schlaf;
       gleich('Server track-heute: schlaf mit Score, Bilanz, Bedarf heute und Schlafenszeit', sl && [sl.nacht, sl.score, sl.stufe, sl.bilanz_min_7_tage, sl.bedarf_heute_h, sl.ins_bett], [TK, 79, 'gut', -156, 7.65, '21:26']); }

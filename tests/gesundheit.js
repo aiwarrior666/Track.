@@ -13,6 +13,7 @@ function naechte() {
     kp[key(t)] = i ? { sl: 420, na: a, nb: b, nv: 48 + i % 5, no: 96 + (i % 3) * 0.2, nh: 51 + i % 3, nq: 51 + i % 3, nt: 34.5 + (i % 2) * 0.1, nr: 14 + (i % 3) * 0.2 }
       : { sl: 430, na: a, nb: b, nv: 38, no: 96.2, nh: 60, nq: 60, nt: 35.25, nr: 12, pw: 20, pr: 95, pk: 230, pt: 85 };   // nq (v298): Ruhepuls der Nacht, sonst aus der Kurve gerechnet; Phasen in Minuten: wach, REM, Kern, Tief
   }
+  Object.values(kp).forEach(x => { x.nf = [x.nv, 'nv', x.nv]; });   // v330: der Ausreißer-Filter der HRV ist für alle Nächte schon gelaufen (das Nachholen prüft tests/oberflaeche.js)
   kp['2026-11-01'] = { sl: 400, hv: 50 };   // nur Schlaf und HRV des Tages (v240): keine Nacht
   return kp;
 }
@@ -104,7 +105,7 @@ lauf(async () => {
     await page.evaluate(l => window.TrackHuelle.form({ kp: l }), liste); await page.waitForTimeout(100);
     gleich('Nacht zu sehen: Kurven und Phasen werden gleich geholt (Nachricht nacht mit Tag und Spanne)', await page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && !/^stress/.test(o.tag))), [{ art: 'nacht', tag: TK, a: kp[TK].na, b: kp[TK].nb }]);
     const g = (await gespeichert(page)).T.kp;
-    gleich('gespeichert mit allen Feldern', g[TK], { sl: 430, na: kp[TK].na, nb: kp[TK].nb, nv: 38, nh: 60, no: 96.2, nr: 12, nt: 35.25, pw: 20, pr: 95, pk: 230, pt: 85 });
+    gleich('gespeichert mit allen Feldern', g[TK], { sl: 430, na: kp[TK].na, nb: kp[TK].nb, nv: 38, nf: [38, 'nv', 38], nh: 60, no: 96.2, nr: 12, nt: 35.25, pw: 20, pr: 95, pk: 230, pt: 85 });
     p.ok('Unsinn fällt weg', !g['2026-10-01']);
     p.ok('v298: Ein Ruhewert aus der iPhone-App wird nicht übernommen (ihn rechnet nur Track.)', Object.keys(g).every(d => !('nq' in g[d])));
     gleich('Ansicht zeichnet sich neu; Ruhepuls erst, wenn die Messungen der Nacht da sind', await kacheln(page), 'nv:aus no:ok nt:aus nr:gut');
@@ -305,7 +306,7 @@ lauf(async () => {
      anderen nachgeholt, auch ältere (sonst fiele in deren Erholung der Teil Ruhepuls weg). Erhalten bleiben muss: der Schnitt (nh), alle übrigen Felder, die Nächte selbst. Ganzer Weg: rechnen, ändern, neu laden, sichern, getrennt einlesen. */
   {
     const kp = naechte(); Object.keys(kp).forEach(d => { delete kp[d].nq; });   // Stand bis v297: nur der Schnitt der Nacht
-    const nacht = (j, m, t) => ({ sl: 420, na: new Date(j, m, t - 1, 23, 30).getTime(), nb: new Date(j, m, t, 7, 0).getTime(), nv: 50, nh: 55 });
+    const nacht = (j, m, t) => ({ sl: 420, na: new Date(j, m, t - 1, 23, 30).getTime(), nb: new Date(j, m, t, 7, 0).getTime(), nv: 50, nh: 55, nf: [50, 'nv', 50] });
     kp['2026-10-10'] = nacht(2026, 9, 10); kp['2026-09-01'] = nacht(2026, 8, 1);   // 60 und 99 Tage zurück: beide werden nachgeholt
     delete kp['2026-11-20'].nh;   // eine Nacht ohne Puls: nichts zu holen
     const alle = Object.keys(kp).map(d => Object.assign({ d }, kp[d]));
@@ -348,7 +349,7 @@ lauf(async () => {
     p.ok('nicht gefragt: die Nacht ohne Puls, der Tag ohne Nacht', ['2026-11-20', '2026-11-01'].every(d => gefragt.indexOf(d) < 0) && gefragt.indexOf('2026-09-01') >= 0, gefragt.join(' '));
     { const g = (await gespeichert(page)).T.kp;
       gleich('gespeichert: alle nachgeholten Nächte tragen den Ruhewert, die übrigen nicht', [soll.filter(d => g[d].nq !== 41), ['2026-11-20', '2026-11-01'].map(d => g[d].nq === undefined)], [['2026-12-07', '2026-12-06', '2026-11-15'], [true, true]]);
-      gleich('nichts verloren: jede Nacht mit ihren alten Feldern', Object.keys(kp).filter(d => Object.keys(kp[d]).some(k => g[d][k] !== kp[d][k])), []); }
+      gleich('nichts verloren: jede Nacht mit ihren alten Feldern', Object.keys(kp).filter(d => Object.keys(kp[d]).some(k => JSON.stringify(g[d][k]) !== JSON.stringify(kp[d][k]))), []); }
     /* v299: Die leer beantwortete Nacht (iPhone gesperrt) hat keinen Versuch verbraucht und kommt nach 10 Minuten mit der nächsten Auskunft wieder dran; die beiden mit 19 Messungen nicht */
     { const n = (await posts()).length; await form();
       gleich('gleich danach: keine Abfrage (die leer beantwortete Nacht ruht 10 Minuten)', (await posts()).slice(n), []);
@@ -435,7 +436,7 @@ lauf(async () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), kp = naechte();
     const stueck = src.slice(src.indexOf('const ER = ['), src.indexOf('function erTag('));
     const pk = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-    const slMin = src.slice(src.indexOf('const slMin = '), src.indexOf('\n', src.indexOf('const slMin = ')));   // v291: Schlaf der Erholung = geschlafene Zeit der Nacht
+    const zeile = n => src.slice(src.indexOf(n), src.indexOf('\n', src.indexOf(n))), slMin = zeile('const nNick = ') + '\n' + zeile('const slMin = ');   // v291: Schlaf der Erholung = geschlafene Zeit der Nacht
     const rech = new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', slMin + '\n' + stueck + '; return { erTeile, erProz, erStufe, ER_K };')(
       { kp }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)));
     const tage = Object.keys(kp).filter(d => d >= '2026-11-19').sort(), K0 = rech.ER_K;   // v300: die Skala aus dem Script (bis v299 fest 0,2/1,2)
