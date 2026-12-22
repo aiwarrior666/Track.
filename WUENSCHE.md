@@ -67,6 +67,7 @@ Aus `PROGRESS.md` am 22.12.2026 hierher, nichts gekürzt. Nicht zu Beginn lesen.
       - G der Weg (Empfehlung): S läuft von Rand zu Rand, `M560 132 H222 A62 62 0 0 0 222 256 H290 A62 62 0 0 1 290 380 H-48`, Strich 66, gerade Enden; frei stehend nur als Kachel.
       - H zwei Schritte: zwei gleiche Formen mit einer großen Rundung (124), je 244 × 124, um 48 versetzt, Lücke 16, oben weiß, unten grau.
       - I Kurve schlicht: wie C2, Strich von `#4A4A52` nach Weiß, Punkt weiß.
+    - **Seine Richtung 22.12.: H („H ist cool“).** Feinschliff, Tafel `logo2/tafel-logo-h.png`, Wahl steht aus; alle um 1,16 vergrößert um (256, 256): H1 Grau `#8E8E96` · H2 mit Tiefe: oben senkrecht `#FFFFFF` → `#DCDCE2`, unten von (330, 264) `#4A4A52` nach (210, 386) `#A6A6AE` · H3 (Empfehlung) wie H2 mit Ecken von 12. Maße vor dem Vergrößern: oben `M402 124 H282 A124 124 0 0 0 158 248 H402 Z`, unten `M110 264 H354 A124 124 0 0 1 230 388 H110 Z`. Nach der Wahl: `tests/symbol.js`, `PLAN-RELEASE.md`, neue Version, neue Installation am Mac.
     - Verworfen: S-Kurve mit eingerollten Enden (wieder Wurm), mit Farbfläche darunter (klein zu unruhig).
   Nach der Wahl: `tests/symbol.js`, `PLAN-RELEASE.md`, neue Installation am Mac.
 - **Logo (sein Wort 21.12., Wahl A aus Tafel `tafel-weiss.png`):** S weiß, Punkt im Signatur-Verlauf, ohne Schein, radialer Grund bleibt; Bauplan in `PLAN-RELEASE.md`. Passt zum Schriftzug „Stride.“ (weißes Wort, farbiger Punkt).
