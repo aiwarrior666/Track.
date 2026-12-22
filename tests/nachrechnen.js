@@ -158,7 +158,7 @@ lauf(async () => {
     gleich('Gegenfall: Sätze ohne Gewicht zählen je 2: 44 %', await zahl(), '44');
 
     /* d) Ruhepuls und gemessener Höchstpuls. Ohne Geburtstag Pulsmax 190. Heute kein Ruhepuls; davor 48 (1 Tag zurück), 52 (3), 58 (7), 40 (8: zählt nicht mehr) → Median 52.
-          Vor 89 Tagen 2 min bei 195–200 und 1 min bei 190–195 → Pulsmax 195 (untere Kante, seit v330; bis v329 die obere: eine Zahl, die niemand gemessen hat).
+          Vor 89 Tagen 2 min bei 195–200 und 1 min bei 190–195 → Pulsmax 195 (untere Kante, seit v331; bis v329 die obere: eine Zahl, die niemand gemessen hat).
           30 min bei 142,5: x = 90,5 ÷ 143 = 0,63287 → 0,63287 · 0,64 · e^(1,21510) = 0,40503 · 3,37064 = 1,36523 je min → 40,96 → 100 · (1 − e^(−0,37234)) = 31,1 → 31 %
           Daneben: vor 90 Tagen statt 89 → zählt nicht, Pulsmax 190: x = 90,5 ÷ 138 = 0,65580 → 0,41971 · e^(1,25913) = 0,41971 · 3,52236 = 1,47837 → 44,35 → 33,2 → 33 %
           Daneben: nur 1,9 min in der Stufe, oder die Stufe darunter leer → 33 %.
@@ -204,7 +204,7 @@ lauf(async () => {
       gleich('Verhältnis 0,57: „weniger als gewohnt“', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s')], ['0,57', 'weniger als gewohnt']); }
     /* Mit Erholung: 20 Nächte HRV immer 50 (Abweichung 0 → Mindestbreite 0,05), heute 48: HRV (ln 48 − ln 50) ÷ 0,05 = −0,040822 ÷ 0,05 = −0,8164;
        Trend (−0,040822 ÷ 7) ÷ 0,025 = −0,2333; Z = (0,4 · (−0,8164) + 0,2 · (−0,2333)) ÷ 0,6 = −0,6221 → Φ(0,2 − 0,3732) = Φ(−0,1732) = 0,4312 → 43 %, mäßig erholt → Faktor 0,85.
-       Faktor stufenlos: 0,6 + (43 − 17) ÷ (50 − 17) · 0,25 = 0,79697; v330: geteilt durch den Schnitt des Faktors an den 14 Tagen davor, alle mit 58 %: 0,85 + (58 − 50) ÷ 25 · 0,2 = 0,914.
+       Faktor stufenlos: 0,6 + (43 − 17) ÷ (50 − 17) · 0,25 = 0,79697; v331: geteilt durch den Schnitt des Faktors an den 14 Tagen davor, alle mit 58 %: 0,85 + (58 − 50) ÷ 25 · 0,2 = 0,914.
        Ziel 63,5 · 0,79697 ÷ 0,914 = 55,37 → 55 → 45–65; heute 71 → 6 über dem Ziel (bis v329: 51, 40–60, 11 darüber).
        (Bis v322 fester Faktor 0,85 der Stufe „mäßig“: Ziel 54.) */
     { const kp = last(7); for (let i = 20; i >= 0; i--) kp[vor(i)].nv = i ? 50 : 48;
@@ -419,7 +419,7 @@ lauf(async () => {
     gleich('… in 42:00: langsamer als vorhergesagt', await fazitMit(wk(2520)), ['down', 'Langsamer als vorhergesagt', '0:38 über der Prognose von 41:22']);
 
     /* Gleiche Runde: früherer Lauf mit derselben Strecke (Start, Mitte, Ziel gleich) und bis 8 % anderer Länge. Heute 5,00 km in 25:00, Puls 150; am 1.12. 5,40 km (genau 8 %) in 26:00,
-       Puls 148 → gleiche Runde. Seit v330: über 2 % anderer Länge zählt die Pace: 1500 ÷ 5 = 300 gegen 1560 ÷ 5,4 = 288,9 s/km → 0:11 /km langsamer (bis v329 „1:00 schneller“ für den langsameren Lauf).
+       Puls 148 → gleiche Runde. Seit v331: über 2 % anderer Länge zählt die Pace: 1500 ÷ 5 = 300 gegen 1560 ÷ 5,4 = 288,9 s/km → 0:11 /km langsamer (bis v329 „1:00 schneller“ für den langsameren Lauf).
        5,10 km (genau 2 %) → Zeit: 1:00 schneller; 5,11 km → Pace: 305,3 → 0:05 /km schneller. Daneben: 5,45 km (9 %) und andere Art → keine gleiche Runde. */
     const rt = [[50.1, 8.6, 0, 100], [50.105, 8.6, 750, 100], [50.1, 8.6, 1500, 100]];
     const runde = m => ({ q: { d: '2026-12-01', m, s: 1560, hr: 148, a: 'z2', dv: 3, rt }, a: { d: '2026-12-08', m: 5000, s: 1500, hr: 150, a: 'z2', dv: 3, rt } });

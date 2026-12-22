@@ -48,6 +48,8 @@ plutil -p Payload/Track.app/Info.plist | grep -E "CFBundleURLSchemes|trackpunkt|
 test "$(plutil -p Payload/Track.app/Info.plist | grep -c -E "UIFileSharingEnabled|LSSupportsOpeningDocumentsInPlace")" = 2
 # Kalender (1.3): Ohne diesen Text beendet iOS die App, sobald sie nach dem Zugriff fragt
 plutil -p Payload/Track.app/Info.plist | grep -q NSCalendarsFullAccessUsageDescription
+# 4.6: das zweite, helle App-Symbol ist eingetragen, sonst lässt es sich nicht wählen
+plutil -p Payload/Track.app/Info.plist | grep -q AppIconHell
 # 2.0: Live-Aktivität des Trainings und Health mit Gewicht (ohne die Texte beendet iOS die App beim Fragen)
 plutil -p Payload/Track.app/Info.plist | grep -q -E '"NSSupportsLiveActivities" => (1|true)'  # neueres macOS schreibt true statt 1
 plutil -p Payload/Track.app/Info.plist | grep -q NSHealthUpdateUsageDescription

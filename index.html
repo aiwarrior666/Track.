@@ -2234,7 +2234,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v329</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v330</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3683,7 +3683,7 @@ function normE(o) {
     if (isKey(o.dlSp)) out.dlSp = o.dlSp;
     /* P5: pl 0 = nach einer Pause nicht leichter einsteigen (fehlt = an), tf 1 = Tagesform berücksichtigen (fehlt = aus; wirkt nur mit Erholung aus Health) */
     if (o.pl === 0) out.pl = 0;
-    if (o.svk === 0) out.svk = 0;   // Termine nicht an den Server (v330, Audit C7); fehlt = mitsenden, sobald iOS den Kalender erlaubt
+    if (o.svk === 0) out.svk = 0;   // Termine nicht an den Server (v331, Audit C7); fehlt = mitsenden, sobald iOS den Kalender erlaubt
     if (o.tf === 1) out.tf = 1;
     /* P9: Teile des Planers, die aus sind (Einstellungen → Planer): notiz, woche, arbeit, uni je 1; alle vier aus gilt nicht (dann wären alle an, wie bei weg) */
     if (o.pAus && typeof o.pAus === 'object') { const p = {}; ['notiz', 'woche', 'arbeit', 'uni'].forEach(k => { if (o.pAus[k] === 1) p[k] = 1; }); const n = Object.keys(p).length; if (n && n < 4) out.pAus = p; }
@@ -3869,7 +3869,7 @@ function gFlaeche(line, start, base, farbe, rand = 360, klasse = 'g-area') {
 /* Achsen der großen Graphen (großer Bau 21.12., seine Wahl 2B und 5B): Werte klein über leisen Linien links, Datum unten mit kurzen Strichen; der Graph bleibt randlos,
    der Endpunkt sitzt wie bisher am Rand (G_RAND). Die Schrift hat einen Rand in der Farbe der Fläche (--cut), damit sie die Kurve nicht verdeckt.
    gSkala: runde Schritte über den Bereich; gAchseY: Linien und Werte; gAchseX: Daten (x in Einheiten des Graphen) */
-/* klein (v330): die kleinste Stufe, die die Beschriftung noch zeigen kann (Effizienz 0,01, Ruhepuls 1). Ohne sie stand „0,96 · 0,96 · 0,97 · 0,97“ an der Achse (Audit v329) */
+/* klein (v331): die kleinste Stufe, die die Beschriftung noch zeigen kann (Effizienz 0,01, Ruhepuls 1). Ohne sie stand „0,96 · 0,96 · 0,97 · 0,97“ an der Achse (Audit v329) */
 function gSkala(lo, hi, klein = 0, n = 3) {
   if (!(hi - lo > 1e-9)) { const m = (hi + lo) / 2, d = Math.max(Math.abs(m) * 0.02, klein || 0.5); lo = m - d; hi = m + d; }
   const roh = Math.max((hi - lo) / n, klein), e = Math.pow(10, Math.floor(Math.log10(roh) + 1e-9)), glatt = q => !klein || Math.abs(q / klein - Math.round(q / klein)) < 1e-6, step = [1, 2, 2.5, 5, 10].map(k => k * e).find(q => q >= roh - 1e-12 && glatt(q)) || 10 * e;
@@ -3886,7 +3886,7 @@ function gAchseY(sk, Y, VW, w, G = 0) {
   return g;
 }
 function gAchseX(l, base, VW, x0 = 16) {
-  /* x0 gilt nur links (v330): rechts bleiben 16 Rand, sonst rutscht das letzte Datum um die Breite der Spalte nach innen, weg von seinem Strich.
+  /* x0 gilt nur links (v331): rechts bleiben 16 Rand, sonst rutscht das letzte Datum um die Breite der Spalte nach innen, weg von seinem Strich.
      Bausitzung 2 (3C): Mit der Spalte links ist die Achse schmaler; ein Datum, das seinen Nachbarn berühren würde, fällt weg (Anfang und Ende bleiben immer). Breite: 6,7 je Zeichen, 12 Luft */
   const bx = (q, i, n) => { const w = String(q[1]).length * 6.7, x = clamp(q[0], x0, VW - 16); return i === 0 ? [x, x + w] : i === n - 1 ? [x - w, x] : [x - w / 2, x + w / 2]; };
   if (l.length > 2) { const n = l.length, ende = bx(l[n - 1], n - 1, n), bleibt = [l[0]]; let r = bx(l[0], 0, n)[1];
@@ -3897,7 +3897,7 @@ function gAchseX(l, base, VW, x0 = 16) {
 }
 /* Daten für die Achse unten: Anfang, zwei Zwischenstellen, Ende („heute“, wenn es heute ist); X wandelt einen Tag in die Stelle */
 function gDaten(von, bis, X) {
-  const a = parseKey(von).getTime(), b = parseKey(bis).getTime(), tage = Math.round((b - a) / 864e5), lab = d => d === todayKey() ? 'heute' : tage > 366 ? MONTHS[+d.slice(5, 7) - 1].slice(0, 3) + ' ' + d.slice(2, 4) : DF_SHORT.format(parseKey(d)).replace(/\.$/, '');   // über ein Jahr: Monat und Jahr (v330)
+  const a = parseKey(von).getTime(), b = parseKey(bis).getTime(), tage = Math.round((b - a) / 864e5), lab = d => d === todayKey() ? 'heute' : tage > 366 ? MONTHS[+d.slice(5, 7) - 1].slice(0, 3) + ' ' + d.slice(2, 4) : DF_SHORT.format(parseKey(d)).replace(/\.$/, '');   // über ein Jahr: Monat und Jahr (v331)
  
   if (tage < 2) return [[X(bis), lab(bis)]];
   const n = tage >= 9 ? 3 : 2, l = [];
@@ -4067,7 +4067,7 @@ function gewichtRender() {
   h += '<div class="a-range" role="group" aria-label="Zeitraum"><p class="note ng-sub">' + (pts.length ? dKurzJ(keyOf(dayDate(pts[0].t))) + ' – ' + (pts[pts.length - 1].t === t0 ? 'heute' : dKurzJ(keyOf(dayDate(pts[pts.length - 1].t)))) : '') + '</p><span class="seg2 mini f-zr">' + [['28', '4 W'], ['90', '3 M'], ['182', '6 M'], ['365', '1 J'], ['all', 'Alles']].map(r => '<button type="button" data-w="range" data-r="' + r[0] + '" aria-pressed="' + (wRange === r[0]) + '">' + r[1] + '</button>').join('') + '</span></div>';
   h += pts.length >= 2 ? '<div class="a-graph w-graph">' + chartSVG(pts, t0) + '</div>' : '<p class="note">' + (all.length < 2 ? 'Ab dem zweiten Eintrag siehst du hier deinen Verlauf.' : 'In diesem Zeitraum gibt es zu wenige Einträge.') + '</p>';
   const knopf = (dot, label, val, attr, cls) => '<button type="button" class="kv" ' + attr + '><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></button>';
-  /* „Seit …“ (v330): Schnitt gegen Schnitt. Bis v329 stand der Schnitt von heute gegen das eine erste Wiegen; ein Ausreißer am ersten Tag verschob die Zahl für immer.
+  /* „Seit …“ (v331): Schnitt gegen Schnitt. Bis v329 stand der Schnitt von heute gegen das eine erste Wiegen; ein Ausreißer am ersten Tag verschob die Zahl für immer.
      Unter zwei Wochen zählt weiter das erste Wiegen, sonst überlappen sich beide Schnitte */
   const anf = last.t - first.t >= 14 ? all.filter(e => e.t <= first.t + 6).pop().m : first.w;
   h += '<div class="card a-liste">' +
@@ -4295,7 +4295,7 @@ function normT(o) {
     if (LART_K.indexOf(x.a) >= 0) out.runs[id].a = x.a;   // Art (v159; seit Cardio neu 18.12. fünf: z2 locker, ll langer Lauf, tp Tempo/Schwelle, is Intervall, wk Wettkampf)
     /* h: Kennung eines Laufs aus Health oder aus dem Kurzbefehl, solange ihn niemand von Hand geändert hat. Nur ein solcher Lauf wird nachgebessert, wenn die Uhr Werte nachliefert. */
     if (typeof x.h === 'string' && /^[A-Za-z0-9-]{1,40}$/.test(x.h)) out.runs[id].h = x.h;
-    if (x.hq === 'h' || x.hq === 'k') out.runs[id].hq = x.hq;   // v330: woher ein von Hand geänderter Lauf kam (h Health, k Kurzbefehl); sonst gälte ein zweiter Lauf am selben Tag als derselbe und ging verloren
+    if (x.hq === 'h' || x.hq === 'k') out.runs[id].hq = x.hq;   // v331: woher ein von Hand geänderter Lauf kam (h Health, k Kurzbefehl); sonst gälte ein zweiter Lauf am selben Tag als derselbe und ging verloren
     /* Details aus Health (v229), gerechnet in detailVon(): dv = geholt (2; 1 = von v229 geholt, womöglich bevor iOS die Laufwerte freigab: wird einmal neu geholt) · iv = Belastungen [[Meter, Sekunden, Puls bis, Pause danach in s], …] · hz = Puls-Verteilung [tiefster Puls, Sekunden je Schlag …]
        · dr = Pulsdrift in % · ku = Verlauf { z: Sekunden je Punkt, v: km/h × 10, p: Puls } (nur an den 30 jüngsten Läufen) · sl Schrittlänge m, bk Bodenkontakt ms, vo vertikale Bewegung cm, pw Leistung W, st Schritte, hm Anstieg m */
     if (x.dv === 1 || x.dv === 2 || x.dv === 3) {
@@ -4416,7 +4416,7 @@ const dIv = r => { if (!r.prevIv) return null; const d = r.ivK - r.prevIv.ivK; r
 /* Höchster Puls eines Laufs, der mindestens 30 s gehalten wurde: Ein einzelner Messfehler (215 für 10 s) soll nicht die Zonen aller Läufe verschieben */
 const hzSpitze = hz => { let s = 0; for (let i = hz.length - 1; i > 0; i--) { s += hz[i]; if (s >= 30) return hz[0] + i - 1; } return 0; };
 /* Maximalpuls am Tag t (21.12.: einer für alles): eingestellt (Einstellungen → Cardio), sonst der höchste aus Formel (208 − 0,7 · Alter, Tanaka 2001; ohne Geburtstag 190),
-   gemessenem Höchstpuls der Läufe bis t (hzSpitze) und dem Puls der Tage (blHH, 90 Tage; nur wo die Stufe 2 Minuten hat und die darunter auch belegt ist: untere Kante der Stufe (v330): die obere hat niemand gemessen; eine einzelne Fehlmessung
+   gemessenem Höchstpuls der Läufe bis t (hzSpitze) und dem Puls der Tage (blHH, 90 Tage; nur wo die Stufe 2 Minuten hat und die darunter auch belegt ist: untere Kante der Stufe (v331): die obere hat niemand gemessen; eine einzelne Fehlmessung
    vor einer Lücke zählt nicht, Prüfer 19.12.). → { m, art: 'fest' | 'gemessen' | 'Formel' } */
 function pMaxQ(t) {
   if (E.cMax) return { m: E.cMax, art: 'fest' };
@@ -4640,7 +4640,7 @@ const kBild = {}; let kNr = 0;
 const kDunkel = () => true;   // nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“)
 const kKey = (r, w, h) => r.id + ':' + w + 'x' + h + (kDunkel() ? 'd' : 'h');
 const kKann = r => !!(HUELLE && hInfo.route && r && (r.rt || (r.dv === 3 && /^[0-9A-Fa-f]{8}-/.test(r.h || ''))));
-/* Verdeckt unten (4-16, v330): Auf der Laufseite liegt die Zahlenleiste auf der Karte (rund 100 von 300 Punkten). Die Strecke liegt darum im freien Teil darüber; die iPhone-App bekommt das Maß
+/* Verdeckt unten (4-16, v331): Auf der Laufseite liegt die Zahlenleiste auf der Karte (rund 100 von 300 Punkten). Die Strecke liegt darum im freien Teil darüber; die iPhone-App bekommt das Maß
    als „unten“ und rückt den Ausschnitt ebenso (ab 4.6, ältere überlesen es). */
 const K_LEISTE = 100;
 function karteXY(rt, w, h0, unten) {
@@ -4685,7 +4685,7 @@ const karteVoll = r => { if (kKann(r)) hPost({ art: 'karteVoll', id: r.h || '', 
 function lMarker(svg, x) {
   const r = T.runs[svg.dataset.lk], m = document.querySelector('#an-body .k-ov .k-mark'), ov = m && m.closest('svg'); if (!r || !r.rt || !m) return;
   let xy; try { xy = ov.xyL || (ov.xyL = JSON.parse(ov.dataset.xy)); } catch (e) { return; }
-  /* zwischen zwei gespeicherten Punkten nach der Zeit (v330): Auf Geraden sind nur Anfang und Ende da, der Punkt sprang sonst */
+  /* zwischen zwei gespeicherten Punkten nach der Zeit (v331): Auf Geraden sind nur Anfang und Ende da, der Punkt sprang sonst */
   const t = x / +svg.dataset.w * +svg.dataset.t1, n = r.rt.length, j = Math.max(1, r.rt.findIndex(p => p[2] >= t) < 0 ? n - 1 : r.rt.findIndex(p => p[2] >= t)), a = r.rt[j - 1][2], b = r.rt[j][2], q = b > a ? clamp((t - a) / (b - a), 0, 1) : 1;
   m.setAttribute('cx', (xy[j - 1][0] + (xy[j][0] - xy[j - 1][0]) * q).toFixed(1)); m.setAttribute('cy', (xy[j - 1][1] + (xy[j][1] - xy[j - 1][1]) * q).toFixed(1));
 }
@@ -4723,7 +4723,7 @@ function lEin(wert, liste, rich) {
   const s = mittelV(l.slice(-5));
   return { d: wert - s, gut: (wert - s) * rich, n: l.length };
 }
-/* Gleiche Runde: ein früherer Lauf mit Strecke, Start und Ziel je höchstens 150 m, Mitte höchstens 300 m entfernt, Länge bis 8 % anders, dieselbe Art (v330: Zone 2 nach einem Tempolauf hieß sonst „6:40 langsamer“ in Rot); der jüngste davon */
+/* Gleiche Runde: ein früherer Lauf mit Strecke, Start und Ziel je höchstens 150 m, Mitte höchstens 300 m entfernt, Länge bis 8 % anders, dieselbe Art (v331: Zone 2 nach einem Tempolauf hieß sonst „6:40 langsamer“ in Rot); der jüngste davon */
 function lGleich(r, alle) {
   if (!r.rt) return null;
   const d = (a, b) => { const p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180; return 6371000 * Math.hypot((b[1] - a[1]) * Math.PI / 180 * Math.cos((p1 + p2) / 2), p2 - p1); }, mi = q => q.rt[q.rt.length >> 1];
@@ -4737,7 +4737,7 @@ function lKurve(r, art) {
   else if (r.ku) { p = r.ku.v.map((v, i) => [i * r.ku.z, v >= 30 ? 36000 / v : null]); fm = v => fmtPace(v); farbe = 'var(--good)'; um = true; }
   p = p.filter(q => q[1] != null && isFinite(q[1])); if (p.length < 3) return '';
   const VW = 360, VH = 120, T0 = 12, B = 20, R = 40, vs = p.map(q => q[1]), so = vs.slice().sort((a, b) => a - b),
-    /* Ein Halt an der Ampel drückte die ganze Kurve platt (v330): Sind höchstens 5 % der Punkte viel langsamer als der Rest (über das 1,5-Fache der übrigen Spanne hinaus), endet die Achse beim Rest,
+    /* Ein Halt an der Ampel drückte die ganze Kurve platt (v331): Sind höchstens 5 % der Punkte viel langsamer als der Rest (über das 1,5-Fache der übrigen Spanne hinaus), endet die Achse beim Rest,
        und der Ausreißer steht am Rand. Trabpausen sind mehr als 5 % und bleiben ganz. */
     g95 = so[Math.max(0, Math.ceil(so.length * 0.95) - 1)], lo = so[0], hi = um && so[so.length - 1] > g95 + Math.max((g95 - lo) * 0.5, g95 * 0.05) ? g95 : so[so.length - 1], sp = Math.max(hi - lo, Math.abs(hi) * 0.02, 1e-6), t1 = p[p.length - 1][0] || 1;
   const X = t => t / t1 * (VW - R), Y = v => T0 + (um ? (Math.min(v, hi) - lo) / sp : (hi - v) / sp) * (VH - T0 - B), pts = p.map(q => [X(q[0]), Y(q[1])]), line = kurve(pts), oben = um ? lo : hi, unten = um ? hi : lo;
@@ -4756,7 +4756,7 @@ function lKarteBlock(r, w, h, ohneKarte) {
     (wahl || leg ? '<div class="l-fz">' + wahl + leg + '</div>' : '') + (a ? '<div class="card chart l-kc">' + lKurve(r, a[0]) + (r.rt ? '<p class="note">Finger auf die Kurve: die Stelle auf der Karte</p>' : '') + '</div>' : '');
 }
 function lAbschnitte(r, g) {
-  const km = r.km, m = km.reduce((a, k) => a + k[0], 0) / km.reduce((a, k) => a + (k[2] || 1000), 0) * 1000,   /* Zeit durch Meter (v330): Ein kurzer Rest zählte sonst wie ein ganzer Kilometer */
+  const km = r.km, m = km.reduce((a, k) => a + k[0], 0) / km.reduce((a, k) => a + (k[2] || 1000), 0) * 1000,   /* Zeit durch Meter (v331): Ein kurzer Rest zählte sonst wie ein ganzer Kilometer */
      gl = g && g.km && g.km.length ? g.km : null, mx = Math.max(10, ...km.map(k => Math.abs(kmPace(k) - m)));
   return '<div class="card l-tab"><div class="l-tz l-tk"><span>km</span><span>Pace</span><span>' + (gl ? 'gegen ' + dRow(g.d) : 'gegen Ø ' + fmtPace(m)) + '</span><span>Puls</span></div>' + km.map((k, i) => {
     const p = kmPace(k), v = gl && gl[i] && !gl[i][2] === !k[2] ? kmPace(gl[i]) : gl ? null : m, d = v == null ? null : p - v, w = d == null ? 0 : Math.min(50, Math.abs(d) / mx * 50);
@@ -4777,7 +4777,7 @@ function laufSeiteHTML(id) {
   const k = karteHTML(r, 390, 300, K_LEISTE), leiste = '<div class="l-glas">' + gross.map(q => '<div><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b>' + (q[3] || '') + '</div>').join('') + '</div>';
   let h = (k ? '<div class="l-buehne"><button type="button" class="l-karte" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' + leiste + '</div>' : '<div class="l-gross">' + gross.map(q => zahl(q, 'l-z')).join('') + '</div>') +
     kopf + fazit + (klein.length ? '<div class="l-klein">' + klein.map(q => zahl(q, 'l-z')).join('') + '</div>' : '') + lKarteBlock(r, 390, 300, true);
-  if (g) { /* bis 2 % andere Länge ist die Zeit der genaue Vergleich (dieselbe Runde, nur GPS); darüber zählt die Pace, sonst wäre der kürzere Weg „schneller“ (v330) */
+  if (g) { /* bis 2 % andere Länge ist die Zeit der genaue Vergleich (dieselbe Runde, nur GPS); darüber zählt die Pace, sonst wäre der kürzere Weg „schneller“ (v331) */
     const jeKm = Math.abs(r.m - g.m) > g.m * 0.02, d = jeKm ? r.pace - g.pace : r.s - g.s, dh = r.hr && g.hr ? r.hr - g.hr : null;
     h += secHTML('Gleiche Runde') + '<div class="card l-fazit"><b class="' + (Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (Math.abs(d) < 1 ? 'Gleich schnell' : fmtDauer(Math.abs(d)) + (jeKm ? ' /km' : '') + (d < 0 ? ' schneller' : ' langsamer')) + '</b><span>als am ' + DF_LONG.format(parseKey(g.d)) + (dh ? ', Puls ' + (dh > 0 ? '+' : '−') + Math.abs(dh) + ' /min' : '') + '</span></div>'; }
   if (r.km && r.km.length > 1) h += secHTML('Abschnitte') + lAbschnitte(r, g);
@@ -4882,7 +4882,7 @@ function tMonthHTML(all, curYM, alle) {
   const art = tArt(), da = CMET.filter(m => (!m[7] || [].concat(m[7]).indexOf(art) >= 0) && all.filter(r => m[2](r) != null).length >= 2), mehr = da.some(m => m[0] !== 'eff' && m[0] !== 'pace');
   let tMetric = tMetricN();
   if (art === 'is' && !E.cMetI && da.some(m => m[0] === 'iv')) tMetric = 'iv';
-  if (da.length && !da.some(m => m[0] === tMetric) && (mehr || (tMetric !== 'eff' && tMetric !== 'pace'))) tMetric = da[0][0];   // v330: auch ohne Menü, sonst blieb die Karte leer, wenn er woanders einen Uhrwert gewählt hatte
+  if (da.length && !da.some(m => m[0] === tMetric) && (mehr || (tMetric !== 'eff' && tMetric !== 'pace'))) tMetric = da[0][0];   // v331: auch ohne Menü, sonst blieb die Karte leer, wenn er woanders einen Uhrwert gewählt hatte
   const svg = da.length ? runSVG(all, tMetric) : '';
   if (da.length) h += '<div class="card chart"><div class="card-head"><p class="note">Letzte Läufe</p>' + (mehr ? menuHTML('data-t="metric"', tMetric, da.map(m => [m[0], m[1]])) : '<div class="seg" role="group" aria-label="Messwert">' +
     [['eff', 'Effizienz'], ['pace', 'Pace']].map(m => '<button type="button" class="chip" data-t="metric" data-v="' + m[0] + '" aria-pressed="' + (tMetric === m[0]) + '">' + m[1] + '</button>').join('') + '</div>') + '</div>' +
@@ -5073,7 +5073,7 @@ $('#t-ov').addEventListener('click', e => {
 const F_ZR = [['4w', '4 W', 28], ['3m', '3 M', 91], ['6m', '6 M', 182], ['1j', '1 J', 365], ['alle', 'Alles', 0]];
 let fEb = '', fZr = '3m';   // fEb: Blatt eines Werts (Kennung), leer = Liste; fZr: Zeitraum
 const fZrT = () => (F_ZR.find(q => q[0] === fZr) || F_ZR[1])[2];
-/* erst ab vollem Fenster (v330): Der erste Punkt war sonst ein Einzelwert, und „+3,9 % seit Beginn“ hing an diesem einen Tag. Reicht es so nicht für zwei Punkte, zählt alles wie bisher */
+/* erst ab vollem Fenster (v331): Der erste Punkt war sonst ein Einzelwert, und „+3,9 % seit Beginn“ hing an diesem einen Tag. Reicht es so nicht für zwei Punkte, zählt alles wie bisher */
 const fGlatt = (l, n) => { const g = fGlattA(l, n); return l.length > n ? g.slice(n - 1) : g; };
 const fGlattA = (l, n) => l.map((p, i) => { const a = l.slice(Math.max(0, i - n + 1), i + 1); return { d: p.d, v: a.reduce((s, q) => s + q.v, 0) / a.length }; });
 const fSigned = (v, n, u) => (Math.abs(v) < Math.pow(10, -n) / 2 ? '' : v > 0 ? '+' : '−') + kg(Math.abs(v), n) + (u || '');
@@ -6423,7 +6423,7 @@ function paintKUhr() {
 function openK(date) {
   const tk = todayKey(), d = date && kDay(date).length ? date : !date && kDay(tk).length ? tk : null;
   const dur = d && (K.meta || {})[d] ? (K.meta[d].dur || 0) : 0;
-  kS = { orig: d, date: d || (isKey(date) && date < tk ? date : tk), items: d ? kDay(d).map(x => ({ id: x.id, sets: kSetsIn(x.sets).map((q, i, l) => i === l.length - 1 && i > 0 && kDrop(d, x.id) ? Object.assign(q, { dz: 1 }) : q) })) : [],   /* dz (v330): der Dropsatz; nimmt er ihn weg, hat die Übung an diesem Tag keinen mehr */ dur: dur >= 30 ? String(Math.round(dur / 60)) : '' };
+  kS = { orig: d, date: d || (isKey(date) && date < tk ? date : tk), items: d ? kDay(d).map(x => ({ id: x.id, sets: kSetsIn(x.sets).map((q, i, l) => i === l.length - 1 && i > 0 && kDrop(d, x.id) ? Object.assign(q, { dz: 1 }) : q) })) : [],   /* dz (v331): der Dropsatz; nimmt er ihn weg, hat die Übung an diesem Tag keinen mehr */ dur: dur >= 30 ? String(Math.round(dur / 60)) : '' };
   kS.dn = kS.dur; paintKDur(); $('#k-weiter').hidden = !(d === tk && !K.live);
   $('#ks-title').textContent = d ? 'Einheit ändern' : 'Einheit eintragen';
   $('#k-date').max = tk; $('#k-date').value = kS.date;
@@ -6454,7 +6454,7 @@ function paintKDur() { const b = $('#k-dur'); b.textContent = kS.dn ? kS.dn + ' 
 $('#k-dur').addEventListener('click', () => {
   const v = kS.dn ? +kS.dn : null, mitte = v ? Math.round(v / 5) * 5 : 60;
   openZ({ titel: 'Dauer in Minuten', wert: v, einheit: 'min', komma: false, liste: reihe(Math.max(5, mitte - 60), Math.max(5, mitte - 60) + 175, 5),
-    dann: n => { const m = Math.round(n); if (m >= 0 && m <= 999) { kS.dn = m ? String(m) : '';   /* 0 = keine Angabe (v330), sonst ließ sich eine Dauer nie mehr entfernen */ kS.gewarnt = false; $('#k-err').hidden = true; paintKDur(); } } });
+    dann: n => { const m = Math.round(n); if (m >= 0 && m <= 999) { kS.dn = m ? String(m) : '';   /* 0 = keine Angabe (v331), sonst ließ sich eine Dauer nie mehr entfernen */ kS.gewarnt = false; $('#k-err').hidden = true; paintKDur(); } } });
 });
 $('#kform').addEventListener('input', e => {
   const t = e.target, f = t.dataset ? t.dataset.f : null, box = f ? t.closest('.kx') : null;
@@ -6530,7 +6530,7 @@ $('#k-del').addEventListener('click', () => {
 
 /* x (v202, wahlweise am Punkt): Abstand auf der x-Achse nach diesem Wert (z. B. Tage) statt in gleichen Schritten.
    slots (v202): feste Plätze auf der x-Achse mit ihren Namen (z. B. zwölf Monate); jeder Punkt trägt dann i = seinen Platz. Leere Plätze sind Lücken: Die Linie wird dort nicht verbunden. */
-function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots, um) {   // um −1 (v330): Achse gedreht, bei der Pace ist oben schneller wie auf allen anderen Kurven
+function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots, um) {   // um −1 (v331): Achse gedreht, bei der Pace ist oben schneller wie auf allen anderen Kurven
   if (um === -1) { const f0 = fmtV; pts = pts.map(q => Object.assign({}, q, { v: -q.v })); fmtV = v => f0(-v); }
   const fd = fmtD || dRow;
   const VW = 360, VH = 160, L = 44, R = G_RAND, T0 = 12, B = 26;
@@ -6822,7 +6822,7 @@ $('#ubform').addEventListener('submit', e => {
 });
 $('#ub-del').addEventListener('click', () => {
   if (!ub) return;
-  /* v330: im laufenden Training gesperrt (der Reiter hieß danach „Übung“, und ihre Sätze gingen beim Beenden still verloren); sonst steht dabei, was mitgeht */
+  /* v331: im laufenden Training gesperrt (der Reiter hieß danach „Übung“, und ihre Sätze gingen beim Beenden still verloren); sonst steht dabei, was mitgeht */
   if (K.live && (K.live.items || []).some(it => it.id === ub.id)) { const x = $('#ub-err'); x.textContent = 'Diese Übung steht im laufenden Training. Beende es zuerst.'; x.hidden = false; return; }
   if (!ub.arm) { ub.arm = true; const n = kHist(ub.id).length; $('#ub-del').textContent = n ? 'Löschen? ' + (n === 1 ? '1 Einheit verliert' : n + ' Einheiten verlieren') + ' sie. Noch einmal tippen.' : 'Wirklich löschen? Noch einmal tippen.'; return; }
   kdoc.patch({ ex: { [ub.id]: null } });
@@ -6842,7 +6842,7 @@ const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke
    normalen Einheiten (ohneDl), die Pause zählt mit allen (eine leichte Woche ist Training). */
 function liveSets(id, count, dr, tf, dl) {
   const alle = kHist(id), hist = ohneDlOder(alle), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), bwT = exBw(id, K.live && K.live.date || tk) /* G1b: Körpergewicht vom Tag des laufenden Trainings, wie lAnpassen und die Anzeige (über Mitternacht sonst zwei Werte) */, pt = last ? pauseTage(alle, tk) : 0;
-  /* Der Dropsatz vom letzten Mal ist kein Vorbild für normale Sätze (v330): Ein Satz mehr im Plan gab sonst zwei Dropsätze hintereinander (80 · 80 · 60 · 45), und mit ausgeschaltetem Dropsatz blieb der
+  /* Der Dropsatz vom letzten Mal ist kein Vorbild für normale Sätze (v331): Ein Satz mehr im Plan gab sonst zwei Dropsätze hintereinander (80 · 80 · 60 · 45), und mit ausgeschaltetem Dropsatz blieb der
      letzte Satz für immer leicht. Nur wenn er wirklich leichter war und an dem Tag als Dropsatz angegeben ist (nicht der 4. Satz von früher, drAlt: dort bleibt die Vorgabe, wie sie war); dropEmp bekommt ihn weiter als Vorbild (last). */
   const ohneDrop = h => h && h.di > 0 && kDrop(h.d, id) && h.sets[h.di] && h.sets[h.di][0] < h.sets[h.di - 1][0] ? h.sets.filter((q, i) => i !== h.di) : h ? h.sets : null, ls = ohneDrop(last), lDrop = last && ls !== last.sets ? last.sets[last.di] : null;
   /* ohne Verlauf (P3): das Startgewicht aus einer verwandten Übung, wo es verantwortbar ist (startLast), sonst leere Sätze wie bisher; Grund „start:“ mit der Kennung des Bezugs */
@@ -6953,7 +6953,7 @@ function lAnpassen(it, j) {
    Nach dem letzten Satz einer Übung geht es erst nach der Antwort zur nächsten offenen Übung (v111). Nicht im Supersatz und nicht vor einem Dropsatz (dort geht es sofort weiter).
    Weil die Sätze danach beim Abhaken schon angepasst wurden, merkt lVor ihren Stand von davor: Die Wahl rechnet von dort neu, statt auf der ersten Anpassung aufzubauen. */
 let lR = null, lVor = null;
-/* v330: Stand der Sätze vor dem letzten Haken, je Übung (nur im Speicher). Erst abhaken, dann die Zahl berichtigen ist naheliegend; bis v329 blieb die Empfehlung für die nächsten Sätze dann die aus der
+/* v331: Stand der Sätze vor dem letzten Haken, je Übung (nur im Speicher). Erst abhaken, dann die Zahl berichtigen ist naheliegend; bis v329 blieb die Empfehlung für die nächsten Sätze dann die aus der
    falschen Zahl (11 abgehakt, auf 7 berichtigt: weiter 80 × 9 statt 77,5 × 6). lVor taugt dafür nicht, es ist nach der Antwort auf RIR leer. */
 let lAlt = {};
 /* offene Sätze nach j auf den Stand davor; was er selbst gewählt hat, bleibt */
@@ -7051,7 +7051,7 @@ function lWieder(d) {
   const dl = m.dl ? dlArt() : '', soll = it => dl ? dlZahl(it.sets, dl) : it.sets;   // P6: eine leichte Einheit bleibt leicht
   const items = plan.map((it, i) => { const x = day.find(o => o.id === it.id), li = x ? fertig(x) : { id: it.id, sets: liveSets(it.id, soll(it), dl ? 0 : it.dr, undefined, dl) };
     if (x) { const l = li.sets[li.sets.length - 1]; while (li.sets.length < soll(it)) li.sets.push({ w: l.w, r: l.r, done: false }); }
-    return Object.assign(li, (x ? (kDrop(d, it.id) || (it.dr && !dl && x.sets.length < soll(it))) && li.sets.length > 1 : it.dr && !dl && it.sets > 1) ? { dr: 1 } : {}, it.su && i < plan.length - 1 ? { su: 1 } : {}); })   // N1: Erledigtes mit dem Dropsatz des Tages; v330: ein ausgelassener steht offen wieder als Dropsatz da
+    return Object.assign(li, (x ? (kDrop(d, it.id) || (it.dr && !dl && x.sets.length < soll(it))) && li.sets.length > 1 : it.dr && !dl && it.sets > 1) ? { dr: 1 } : {}, it.su && i < plan.length - 1 ? { su: 1 } : {}); })   // N1: Erledigtes mit dem Dropsatz des Tages; v331: ein ausgelassener steht offen wieder als Dropsatz da
     .concat(day.filter(x => !plan.some(it => it.id === x.id)).map(x => Object.assign(fertig(x), kDrop(d, x.id) && x.sets.length > 1 ? { dr: 1 } : {})));
   kdoc.patch({ live: Object.assign({ re: 1, plan: pl ? m.plan : null, start: Date.now() - (m.dur || 0) * 1000, last: null, date: d, items }, dl ? { dl } : {}) });
   renderTraining(); ensureLiveTick(); openL();
@@ -7149,7 +7149,7 @@ function paintL() {
     /* Menü „…“ (v209, seine Wahl „B“: „alles in die drei Punkte“): klappt wie in iOS unter dem Knopf auf, darin Sätze − 3 +, Schritt, Überspringen, Austauschen (solange kein Satz abgehakt ist), Entfernen.
        Unter dem Namen und unter den Sätzen steht nichts mehr; die Reihenfolge ändert langes Drücken und Ziehen am Reiter (v208). Ein Tipp daneben schließt es. */
     (lMenu ? '<div class="lx-pm" role="menu">' +
-      '<div class="lx-pz"><span>Sätze</span><button type="button" data-la="rmset" aria-label="Satz weniger"' + (it.sets.length > 1 && !it.sets[it.sets.length - 1].done ? '' : ' disabled') /* v330: Ein abgehakter Satz ging hier ohne Frage verloren; erst Haken weg */ + '>−</button><b>' + it.sets.length + '</b><button type="button" data-la="addset" aria-label="Satz mehr"' + (it.sets.length < 20 ? '' : ' disabled') + '>+</button></div>' +
+      '<div class="lx-pz"><span>Sätze</span><button type="button" data-la="rmset" aria-label="Satz weniger"' + (it.sets.length > 1 && !it.sets[it.sets.length - 1].done ? '' : ' disabled') /* v331: Ein abgehakter Satz ging hier ohne Frage verloren; erst Haken weg */ + '>−</button><b>' + it.sets.length + '</b><button type="button" data-la="addset" aria-label="Satz mehr"' + (it.sets.length < 20 ? '' : ' disabled') + '>+</button></div>' +
       '<button type="button" data-la="schritt">Schritt ' + schrittText(exStep(hist, it.id)) + '<span>ändern</span></button>' +
       /* Drop- und Supersatz im Training ein- und ausschalten (sein Wort 19.12. abends); gilt für dieses Training, der Plan bleibt */
       (it.sets.length > 1 && !Lw.dl ? '<button type="button" data-la="drop" role="menuitemcheckbox" aria-checked="' + !!it.dr + '">Dropsatz<span>' + (it.dr ? 'an' : 'aus') + '</span></button>' : '') +
@@ -7198,7 +7198,7 @@ ldlg.addEventListener('click', e => { if (e.target === ldlg) closeL(); });
 /* Gewicht oder Wiederholungen eines Satzes wählen. Ein neues Gewicht gilt auch für die offenen Sätze danach, die bisher dasselbe Gewicht hatten (gleiche Sätze bleiben gleich). */
 function lZahl(it, j, f) {
   const s = it.sets[j], q = lNum(s), neu = () => { const y = ldlg.scrollTop; paintL(); ldlg.scrollTop = y; saveLive(); },
-    /* berichtigt er den zuletzt abgehakten Satz, rechnet die Empfehlung vom Stand vor dem Haken neu (v330) */
+    /* berichtigt er den zuletzt abgehakten Satz, rechnet die Empfehlung vom Stand vor dem Haken neu (v331) */
     al = s.done && empAn() ? lAlt[it.id] : null, vorn = al && al.j === j, rech = () => { if (vorn && lNum(s)[1]) { lAnpassen(it, j); lFuellen(it, s); } };
   if (f === 'r') return openZ({ titel: 'Wdh · Satz ' + (j + 1), wert: q[1] || null, einheit: 'Wdh', komma: false, liste: reihe(1, Math.max(30, q[1] + 5), 1), pruef: v => v < 1 ? 'mindestens 1 Wdh' : '',
     dann: v => { if (Math.round(v) >= 1) { s.r = String(Math.round(v)); if (vorn) lZurueck(it, j, al.sets); rech(); } neu(); } });
@@ -7232,7 +7232,7 @@ $('#lform').addEventListener('click', e => {
   if (a === 'schritt' && it) { paintL(); return openZ({ titel: 'Schritt beim Gewicht', wert: exStep(kHist(it.id), it.id), einheit: 'kg', nurListe: true, liste: SCHRITTE, dann: v => {
     /* Fester Schritt für diese Übung (Gerät 5 kg, Hantel 2,5 kg …): Die offenen Sätze bekommen die Vorgabe, die dazu passt */
     const p = { ex: {} }; p.ex[it.id] = { st: v }; kdoc.patch(p);
-    if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr, undefined, Lw.dl); it.sets.forEach((x, j) => { if (!x.done && (x.ew == null || (x.w === x.ew && x.r === x.er))) Object.assign(x, neu[j]); }); }   // v330: selbst Gewähltes bleibt stehen
+    if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr, undefined, Lw.dl); it.sets.forEach((x, j) => { if (!x.done && (x.ew == null || (x.w === x.ew && x.r === x.er))) Object.assign(x, neu[j]); }); }   // v331: selbst Gewähltes bleibt stehen
     paintL(); saveLive();
   } }); }
   if (a === 'tab') { lI = +t.dataset.i; lJ = null; lMenu = false; lR = lVor = null; }
@@ -7270,11 +7270,11 @@ $('#lform').addEventListener('click', e => {
     }
   }
   else if (a === 'skip' && it) { lMenu = false; lJ = null; if (it.sk) delete it.sk; else { it.sk = 1; if (lR && lR.i === lI) lR = lVor = null; lWeiter(); } }
-  else if (a === 'rm' && it) { if (wasRm) { const dv = Lw.items[lI - 1]; if (dv && dv.su && !it.su) delete dv.su;   /* v330: war sie das Ende des Supersatzes, endet er bei der Übung davor (sonst hing er an der nächsten) */ Lw.items.splice(lI, 1); lJ = null; lMenu = false; lR = lVor = null; } else lRm = true; }
+  else if (a === 'rm' && it) { if (wasRm) { const dv = Lw.items[lI - 1]; if (dv && dv.su && !it.su) delete dv.su;   /* v331: war sie das Ende des Supersatzes, endet er bei der Übung davor (sonst hing er an der nächsten) */ Lw.items.splice(lI, 1); lJ = null; lMenu = false; lR = lVor = null; } else lRm = true; }
   else if (a === 'addset' && it && it.sets.length < 20) { const s = it.sets, l = s[s.length - 1]; s.push({ w: l.w, r: l.r, done: false }); }
   else if (a === 'drop' && it && it.sets.length > 1 && !Lw.dl) {   // der letzte Satz wird Dropsatz oder wieder ein normaler; offene Sätze bekommen die passende Vorgabe
     if (it.dr) delete it.dr; else it.dr = 1; haptik('wahl');
-    /* v330: Nur der letzte Satz ist ein anderer geworden, nur er bekommt neue Werte. Bis v329 verwarf der Schalter vor dem ersten Haken auch selbst gewählte Werte der übrigen Sätze,
+    /* v331: Nur der letzte Satz ist ein anderer geworden, nur er bekommt neue Werte. Bis v329 verwarf der Schalter vor dem ersten Haken auch selbst gewählte Werte der übrigen Sätze,
        und ausgeschaltet behielt der letzte Satz das leichte Gewicht des Dropsatzes. */
     const n = it.sets.length, j = it.sets.map(x => !!x.done).lastIndexOf(true);
     if (!it.sets[n - 1].done) {
@@ -7359,7 +7359,7 @@ $('#lform').addEventListener('submit', e => {
   /* Dropsatz je Tag (N1): wie im Training gezeigt (it.dr; nach „Nur heute“ trägt ihn die neue Übung), Übungen nur vom ersten Training des Tages behalten ihren. Festgeschrieben nur,
      wenn der Plan der Einheit etwas anderes sagen würde oder der Tag schon eine Liste hat; sonst bleibt meta, wie es immer war. */
   { const mA = (K.meta || {})[Lw.date], fin = Object.assign({}, vor ? K.log[Lw.date] : {}, day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = K.plans[q.meta[Lw.date].plan];
-    const neuDr = ids.filter(id => { const it = day[id] && Lw.items.find(o => o.id === id); return it ? !!it.dr && !!it.sets[it.sets.length - 1].done : kDrop(Lw.date, id); });   // v330: Einen ausgelassenen Dropsatz gibt es an diesem Tag nicht; sonst zählte der letzte normale Satz als Dropsatz und fehlte in Prozent, Kraft und Tempo
+    const neuDr = ids.filter(id => { const it = day[id] && Lw.items.find(o => o.id === id); return it ? !!it.dr && !!it.sets[it.sets.length - 1].done : kDrop(Lw.date, id); });   // v331: Einen ausgelassenen Dropsatz gibt es an diesem Tag nicht; sonst zählte der letzte normale Satz als Dropsatz und fehlte in Prozent, Kraft und Tempo
     if ((mA && Array.isArray(mA.dr)) || neuDr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) q.meta[Lw.date].dr = neuDr; }
   const tagL = Lw.date;
   Lw = null; kdoc.patch(q);
@@ -7589,7 +7589,7 @@ $('#pform').addEventListener('click', e => {
   }
   if (a === 'menu') pMenu = pMenu === i ? -1 : i;
   else if (a === 'dr' || a === 'su') { if (pS.items[i][a]) delete pS.items[i][a]; else pS.items[i][a] = 1; }
-  else if (a === 'rm') { const dv = pS.items[i - 1]; if (dv && dv.su && !pS.items[i].su) delete dv.su; pS.items.splice(i, 1); pMenu = -1; }   // v330: Ende des Supersatzes wie im Training
+  else if (a === 'rm') { const dv = pS.items[i - 1]; if (dv && dv.su && !pS.items[i].su) delete dv.su; pS.items.splice(i, 1); pMenu = -1; }   // v331: Ende des Supersatzes wie im Training
   else if (a === 'inc') pS.items[i].sets = Math.min(10, pS.items[i].sets + 1);
   else if (a === 'dec') pS.items[i].sets = Math.max(1, pS.items[i].sets - 1);
   paintP();
@@ -8444,7 +8444,7 @@ function normN(o) {
   /* Pflichten des Tages (v236, siehe Abschnitt „Pflichten“): l je Kennung { t Name, w Wochentage als Bits (Mo 1 … So 64), a Art ('' abhaken, 'todo', 'sport'), o Reihenfolge };
      l fehlt, solange er die Liste nie geändert hat (dann gilt PF_STD). d je Tag { Kennung: 1 } die abgehakten; nd je abgehakter Notiz ihr Tag (für „To-dos“, nur die letzten 14 Tage; seit v237 nur Notizen, deren Deadline an dem Tag erreicht war); nk (v238) dazu, ob sie zu Uni oder Promotion gehörte.
      Arten a: '' abhaken, 'todo', 'sport', 'uni' und 'prom' (v238: Lernuhr und zugeordnete Notizen, ohne Lernuhr von Hand). */
-  /* v330 (6-10): Der Planer ist ausgebaut, seine Daten bleiben (PLAN-AUSBAU.md): Die Altersgrenzen von früher (14, 30, 56 Tage, 26 Wochen) räumten sie bei jedem Start weiter auf */
+  /* v331 (6-10): Der Planer ist ausgebaut, seine Daten bleiben (PLAN-AUSBAU.md): Die Altersgrenzen von früher (14, 30, 56 Tage, 26 Wochen) räumten sie bei jedem Start weiter auf */
   const pf = o && o.pf;
   if (pf && typeof pf === 'object') {
     if (pf.l && typeof pf.l === 'object') { out.pf.l = {}; for (const id in pf.l) { const x = pf.l[id], t = x && typeof x === 'object' ? str(x.t, 30).trim() : '';
@@ -8797,7 +8797,7 @@ function hTrio(tk, e, bq) {
   return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + farbe(q) + ';--t2:' + farbe(q) + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + ' ' + q.p + ' %">' + zeichen(q) +
     '<span class="tr-n">' + q.n.replace(/^Stride(.+)$/, 'Stride<span class="tr-nn">$1</span>') + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
 }
-/* v330 (Audit 22.12., A1 und A2): Gewicht und Training liegen seit v329 im Raster der Vitalwerte. Ausblenden schreibt wieder nach E.aus, damit „+“ und der Schalter wirken;
+/* v331 (Audit 22.12., A1 und A2): Gewicht und Training liegen seit v329 im Raster der Vitalwerte. Ausblenden schreibt wieder nach E.aus, damit „+“ und der Schalter wirken;
    sind die Vitalwerte ausgeblendet, stehen beide für sich. ovSetze: Reihenfolge der genannten Kacheln in E.ovReihe, die übrigen behalten ihren Platz */
 const ovSetze = l => { const n = l.slice(); setE({ ovReihe: ovFolge().map(q => l.indexOf(q[0]) >= 0 ? n.shift() : q[0]) }); };
 const vwAus = () => !!(E.lay && E.lay.heute && E.lay.heute.h.indexOf('sec-h-erh') >= 0);
@@ -8979,8 +8979,12 @@ function eSeiteHTML(k) {
       AKZ.map(a => '<button type="button" class="chip" data-h="akz" data-v="' + a[0] + '" aria-pressed="' + (akz() === a[0]) + '"><i class="kf" style="background:' + a[2] + '"></i>' + a[1] + '</button>').join('') + '</div>' +
       '<p class="note">Färbt Knöpfe, Zeichen und Verweise. Kacheln, Bögen und Graphen behalten die Farbe ihres Themas.</p></div>' +
     '<ul class="entries"><li>' + schalter('licht', 'Licht hinter der Seite', E.licht !== 0) + '</li></ul>' +
+    /* App-Symbol (22.12., sein Wort: „gib Einstellung, dass man auch hellen Hintergrund und dunkles Logo machen kann“): Den Zustand kennt iOS, die iPhone-App (ab 4.6) meldet ihn in info().symbol;
+       gespeichert wird hier nichts. Ohne die Angabe (Browser, ältere iPhone-App) gibt es die Wahl nicht. */
+    (hSymbol() ? secHTML('App-Symbol') + '<div class="card es-start"><div class="chips" role="group" aria-label="App-Symbol">' +
+      [['dunkel', 'Dunkel', '#0B0B0D'], ['hell', 'Hell', '#F6F6F8']].map(q => '<button type="button" class="chip" data-h="symbol" data-v="' + q[0] + '" aria-pressed="' + (hSymbol() === q[0]) + '"><i class="kf" style="background:' + q[2] + '"></i>' + q[1] + '</button>').join('') + '</div></div>' : '') +
     (HUELLE ? secHTML('Bedienung') + '<ul class="entries"><li>' + schalter('hapt', 'Haptik', E.hapt !== 0) + '</li></ul>' : '');
-  if (k === 'server') return lpEinstHTML();   // v330: eigene Seite (bis v329 unter Heute; war Heute aus, gab es keinen Weg dorthin)
+  if (k === 'server') return lpEinstHTML();   // v331: eigene Seite (bis v329 unter Heute; war Heute aus, gab es keinen Weg dorthin)
   if (k === 'ber') {
     const vs = [['heute', 'Heute'], ['gewicht', 'Gesundheit'], ['training', tName()]].filter(q => anV(q[0])), st = anV(E.start || 'heute') ? E.start || 'heute' : erster();
     const on = tabFolge().filter(anV);
@@ -9147,13 +9151,14 @@ function einstAct(t) {
   else if (a === 'nieweg') { const l = (E.nie || []).filter(c => c !== v); setE({ nie: l.length ? l : null }); haptik('wahl'); if (l.length) paintE(); else eGeh('gger', true); return; }
   else if (a === 'kstat') { setE({ kStat: v === 'n' ? null : v }); paintE(); render(); return; }   // Jahresgrafik im Gym (v213, wie die Wahl an der Grafik)
   else if (a === 'akz') { setE({ akz: v === 'blau' ? null : v }); akzSetzen(); document.querySelectorAll('#es-body [data-h="akz"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
-  /* Termine mitsenden (v330, C7 und 7-4): Ohne Erlaubnis fragt iOS beim Einschalten (terminAn); hat er dort einmal abgelehnt, geht es nur in den iOS-Einstellungen */
+  /* Termine mitsenden (v331, C7 und 7-4): Ohne Erlaubnis fragt iOS beim Einschalten (terminAn); hat er dort einmal abgelehnt, geht es nur in den iOS-Einstellungen */
   else if (a === 'svk') {
     if (an && kal.recht === 'nein') { melde('Erlaube den Kalender zuerst in den iPhone-Einstellungen unter Stride.'); return; }
     setE(Object.assign({ svk: an ? null : 0 }, an ? { kal: null } : {})); if (an && kal.recht !== 'an') hPost({ art: 'terminAn' });
   }
   else if (a === 'hapt') setE({ hapt: an ? null : 0 });
   else if (a === 'la') setE({ la: an ? null : 0 });
+  else if (a === 'symbol') { if (hSymbol() && hSymbol() !== v) { hPost({ art: 'symbol', w: v }); document.querySelectorAll('#es-body [data-h="symbol"]').forEach(b => b.setAttribute('aria-pressed', b === t)); } return; }   // iOS wechselt und antwortet mit info()
   else if (a === 'wg') { setE({ wg: v === 'g' ? 'g' : null }); document.querySelectorAll('#es-body [data-h="wg"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'hgw') { setE({ hgw: an ? null : 0 }); if (!an) hgwWach(); const n = $('#es-hgw'); if (n) n.textContent = hgwSatz(); }   // bewusst aus: Wer danach einschaltet, gleicht neu ab (hgwRuht)
   else if (a === 'hVerb') return hPost({ art: 'health' });
@@ -10173,6 +10178,7 @@ document.addEventListener('contextmenu', e => { if (zug || zLang) e.preventDefau
    Hin: Nach jedem Speichern geht ein kleiner Stand an die Hülle, für das Widget und die Mitteilung zur Sicherung; dazu die Sicherung selbst, wenn die Hülle sie ablegt.
    Zurück: Die Hülle ruft window.TrackHuelle auf (Läufe aus Health, Auskunft über die App, Kurzbefehl, Eingang, Sicherung). */
 const HUELLE = (() => { try { return window.webkit.messageHandlers.track || null; } catch (e) { return null; } })();
+const hSymbol = () => HUELLE && (hInfo.symbol === 'hell' || hInfo.symbol === 'dunkel') ? hInfo.symbol : '';   // App-Symbol auf dem Home-Bildschirm (iPhone-App ab 4.6)
 let hInfo = {}, hTimer = 0, hFaelligAlt = null, hGwAlt = '';
 function hPost(o) { try { HUELLE.postMessage(o); } catch (e) {} }
 /* ---------- Gesundheit: Nacht ---------- */
@@ -11144,7 +11150,7 @@ function blSchnitt(tag, n, f) { const l = []; for (let i = 1; i <= n; i++) { con
 /* Ziel als Bereich (sein Wort 21.12., Audit „Bester Weg“ Rang 4, wie Bevel: ein Bereich aus Erholung und den letzten rund 14 Tagen; Aussehen seine Wahl 3B): Mitte = Schnitt der
    Belastung der 14 Tage davor (ab 7 Tagen mit Werten; bis v322 28 Tage) × Faktor aus der Erholung von heute, stufenlos durch die Mitten der Stufen (17 % → 0,6, 50 → 0,85,
    75 → 1,05, 92 → 1,2; bis v322 je Stufe ein fester Faktor, so sprang das Ziel an der Grenze einer Stufe), zwischen 20 und 90; Bereich = Mitte ± 10, auf 5 gerundet.
-   Seit v330 (Audit v329, A6) geteilt durch den Schnitt dieses Faktors an denselben 14 Tagen (ab 7 Tagen mit Erholung, sonst der einer Nacht wie sonst, 58 %): Die gewohnte Belastung
+   Seit v331 (Audit v329, A6) geteilt durch den Schnitt dieses Faktors an denselben 14 Tagen (ab 7 Tagen mit Erholung, sonst der einer Nacht wie sonst, 58 %): Die gewohnte Belastung
    ist schon mit der gewohnten Erholung entstanden. Eine Nacht wie sonst lässt das Ziel deshalb stehen; bis v329 senkte sie es um 9 %, jeden Tag aufs Neue.
    → { z Mitte, lo, hi } oder null */
 const BL_F = [[17, 0.6], [50, 0.85], [75, 1.05], [92, 1.2]];
@@ -11649,7 +11655,7 @@ function healthRuns(list) {
     /* Steht am selben Tag schon ein Lauf aus einer anderen Quelle (von Hand, oder Health gegen Kurzbefehl) mit fast gleicher Strecke oder fast gleicher Dauer (bis 10 %), ist es derselbe:
        Er kommt nicht doppelt. Zwei Läufe aus derselben Quelle sind zwei Läufe. */
     if (have.some(o => o.d === r.d && (laufQuelle(o.h) || o.hq || '') !== laufQuelle(id) && (Math.abs(o.m - r.m) <= r.m * 0.1 || Math.abs(o.s - r.s) <= r.s * 0.1))) {
-      /* v330: Fehlt dem Lauf von Hand der Puls, kommt er aus Health dazu. Strecke und Dauer bleiben seine; die Kennung hängt nicht am Lauf, sonst überschriebe die nächste Lieferung sie */
+      /* v331: Fehlt dem Lauf von Hand der Puls, kommt er aus Health dazu. Strecke und Dauer bleiben seine; die Kennung hängt nicht am Lauf, sonst überschriebe die nächste Lieferung sie */
       const o = have.find(o => o.d === r.d && !o.h && !o.hq && o.hr == null && r.hr != null && Math.abs(o.m - r.m) <= r.m * 0.1 && Math.abs(o.s - r.s) <= r.s * 0.1);
       if (o) { p.runs[o.id] = { hr: r.hr }; o.hr = r.hr; }
       return;
@@ -11667,7 +11673,7 @@ function healthRuns(list) {
    Gefragt wird erst, wenn die Hülle details meldet (iOS hat nach den Laufwerten gefragt): Vorher kämen Strecke und Puls schon, die Laufwerte aber nie mehr (Prüfung 8.12.).
    Zwischen zwei Auskünften wird nach jeder Kennung nur einmal gefragt (sonst liefe es bei einem Lauf ohne Antwort endlos hin und her); jede Auskunft (Start, Zurückkommen) fragt neu,
    so kommt ein frischer Lauf nach, dessen Messreihen die Uhr erst später liefert. */
-let dGefragt = {}; const oGefragt = {};   // oGefragt: Fehlt der Ort (Apples Ortsdienst antwortete nicht), wird je Start einmal neu gefragt, 14 Tage lang (7-6, v330)
+let dGefragt = {}; const oGefragt = {};   // oGefragt: Fehlt der Ort (Apples Ortsdienst antwortete nicht), wird je Start einmal neu gefragt, 14 Tage lang (7-6, v331)
 function detailsFragen(neu) {
   if (!HUELLE || hInfo.health !== 'an' || !hInfo.details) return;
   if (neu) dGefragt = {};
@@ -11722,7 +11728,7 @@ function healthForm(o) {
 /* Nacht nachholen (v290, sein Wort 14.12.: „wenn ich aufwache, will ich möglichst schnell, ohne Health zu öffnen, den aktuellen Erholungs- und Schlafwert“).
    Ursache: Die iPhone-App fragt Health genau einmal je Öffnen und Zurückkommen. Die Uhr überträgt die Nacht aber erst nach dem Entsperren ans iPhone; kam die Antwort vorher,
    blieb die App beim alten Stand, bis er sie verließ und wiederkam (meist über die Health-App). Jetzt fragt die App selbst nach, solange die Nacht von heute fehlt oder ohne HRV ist:
-   nach 2, 4, 6, 10, 15, 30 s, dann 1, 2, 5 und 10 min (v330, Audit 7-3: bis v329 alle 20 s bis zu 45-mal, jede Frage löst rund 30 Abfragen an Health aus), höchstens NW_MAX-mal am Tag, nur zwischen 4 und 15 Uhr, nur sichtbar und nur mit verbundenem Health. Die Nachricht { art: 'health' } gibt es
+   nach 2, 4, 6, 10, 15, 30 s, dann 1, 2, 5 und 10 min (v331, Audit 7-3: bis v329 alle 20 s bis zu 45-mal, jede Frage löst rund 30 Abfragen an Health aus), höchstens NW_MAX-mal am Tag, nur zwischen 4 und 15 Uhr, nur sichtbar und nur mit verbundenem Health. Die Nachricht { art: 'health' } gibt es
    seit der iPhone-App 2.0 (sie antwortet mit info und form; bei verbundenem Health zeigt iOS dabei nichts), darum geht das ohne neue Installation. Bei 'kann' nie: Dann fragte iOS um Erlaubnis.
    Ist die Nacht da, noch zweimal (nach rund 20 und 90 s): Die Uhr liefert in Stücken nach. Die Übertragung von der Uhr selbst kann keine App anstoßen. */
 const NW_STUFEN = [2, 4, 6, 10, 15, 30, 60, 120, 300, 600], NW_MAX = NW_STUFEN.length;
@@ -12004,7 +12010,7 @@ const hatDaten = () => S.routines.length > 0 || Object.keys(LY).some(y => live(L
    Sonst schriebe sie, sobald Läufe und Waage-Gewichte aus Health zurück sind (hatDaten), die Datei des Tages, die Kopie im Ordner und track-sicherung mit dem fast leeren Stand neu:
    Weg wäre genau die Sicherung, die beim Löschen den vollen Stand hielt. Eigen ist, was hatDaten zählt, ohne das, was von selbst zurückkommt: Läufe aus Health (h),
    Gewichte der Waage (takt.hgwTag) und unberührte Aufgaben aus Claudes Plan (cl 1, c 1). Der Merker überlebt das Löschen und fällt beim ersten eigenen Eintrag oder Einlesen weg. */
-/* v330 (Audit v329, A9): Dasselbe gilt, wenn beim Start nichts Lesbares da war (Speicher weg oder kaputt): Wert 'leer', gesetzt beim Start. Bis v329 machte ein einziger Lauf aus Health die leere
+/* v331 (Audit v329, A9): Dasselbe gilt, wenn beim Start nichts Lesbares da war (Speicher weg oder kaputt): Wert 'leer', gesetzt beim Start. Bis v329 machte ein einziger Lauf aus Health die leere
    App zur gefüllten: Sie überschrieb die Sicherung des Tages und die Kopie am Server und ließ seine Gewichte in Health löschen. Hat die iPhone-App schon gesichert (sicherung.t), gab es
    vorher Daten: Dann ruht auch der Abgleich mit Health, und Heute weist auf die Sicherung hin (takt.verl = Tag des Verlusts, sFehltHTML), bis er sie einliest, höchstens 14 Tage
    (so lange bleiben die Tagesdateien). Ein neuer Nutzer merkt nichts: gesichert wird ab dem ersten eigenen Eintrag. */
@@ -12085,7 +12091,7 @@ if (HUELLE) window.TrackHuelle = {
      an dem die App benutzt wird, eine Datei, auch wenn sie über Mitternacht offen blieb. Nur einmal je Tag: Käme info() einmal als Antwort auf eine Sicherung,
      liefe es sonst bei einem Fehler endlos hin und her. */
   info(o) {
-    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue(), ganz = JSON.stringify(hInfo);
+    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue(), ganz = JSON.stringify(hInfo), syVor = hSymbol();
     hInfo = Object.assign({}, o && typeof o === 'object' ? o : null); hInfo.sicherung = sNorm(hInfo.sicherung); sVerlustPruefen(); hInfo.uhr = uhrNorm(hInfo.uhr); hInfo.gym = gymNorm(hInfo.gym);
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
@@ -12095,10 +12101,13 @@ if (HUELLE) window.TrackHuelle = {
     const still = nwFrage && JSON.stringify(hInfo) === ganz; nwFrage = false;
     sGemeldet(); hPaint(); if (!still) renderTraining(); hTr(); hPause(); if (!still) detailsFragen(true); svNaechteHolen(); nwWarten();
     if (JSON.stringify(hInfo.sicherung) + ablaufDue() !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
+    if (edlg.open && hSymbol() !== syVor) paintE();   // App-Symbol gewechselt: Es gilt, was iOS meldet
     if (hInfo.health === 'an' && hGwAlt !== 'an') { hGwAlt = 'an'; hSoon(); }   // Health ist jetzt verbunden: die Gewichte gleich mitschicken
     const s = hInfo.sicherung, tk = todayKey();
     if (s && sTag !== tk) { sTag = tk; if (s.t < new Date().setHours(0, 0, 0, 0)) sOffen = true; sJetzt(); }
   },
+  /* iOS hat das App-Symbol nicht gewechselt (iPhone-App ab 4.6): Die Wahl springt auf das zurück, was gilt */
+  symbolFehler() { if (edlg.open) paintE(); melde('Das Symbol ließ sich nicht wechseln'); },
   /* Stand der Sicherung nach einem Schreibversuch und nach der Wahl oder Abwahl eines Ordners. Der Satz „Sicherung gespeichert: …“ von vorhin weicht ihm;
      andere Sätze (eingelesen, abgebrochen) bleiben stehen, außer die iPhone-App meldet einen Fehler: Der geht vor.
      Kommt ein Ordner dazu oder fällt er weg, ändert sich die Liste der Zeile: Dann wird Heute neu gezeichnet, sonst nur der Text nachgeführt. */

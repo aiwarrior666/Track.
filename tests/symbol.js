@@ -1,28 +1,34 @@
-// App-Symbol erzeugen: „Stride.“ (großer Bau 21.12., seine Wahl A aus der Tafel „weiß“): ein weißes S aus einem durchgehenden Strich, der Punkt im Signatur-Verlauf
-// Blau → Indigo → Violett, ohne Schein, auf dunklem Grund mit leichtem Licht hinter dem S (radial). Bauplan: PLAN-RELEASE.md. Bis 21.12. die steigende Linie von Track. (seit v70).
+// App-Symbol erzeugen: „Stride.“ (22.12., seine Wahl H4: „ich finde h4 echt gut“): zwei gleiche Formen, um einen Schritt versetzt und nach vorn geneigt, zusammen ein S;
+// oben Weiß, unten helles Grau, fast schwarzer einfarbiger Grund, ohne Farbe und ohne Schein. Bauplan: PLAN-RELEASE.md. Davor (21.12.) ein weißes S mit Punkt im Signatur-Verlauf.
 // Aufruf: node tests/symbol.js [ordner]   (ohne Ordner werden icon-180/192/512.png im Projekt und das Symbol der iPhone-App überschrieben)
 // Das Zeichen bleibt in der Mitte, weil iPhone und Android die Ecken abschneiden.
 const { chromium } = require('playwright');
 const path = require('path');
 
-const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+// Farben: [oben Anfang, oben Ende, unten Anfang, unten Ende, Grund]; hell ist das zweite Symbol der iPhone-App (ab 4.6, Einstellungen → Darstellung → App-Symbol)
+const DUNKEL = ['#FFFFFF', '#F0F0F4', '#B9BAC6', '#E6E6EC', '#0B0B0D'], HELL = ['#17171C', '#2B2B33', '#8A8A96', '#B4B4BE', '#F6F6F8'];
+const SVG = f => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="g" cx="0.62" cy="0.42" r="0.75"><stop offset="0" stop-color="#16213F"/><stop offset="0.6" stop-color="#07070F"/><stop offset="1" stop-color="#000000"/></radialGradient>
-    <linearGradient id="d" gradientUnits="userSpaceOnUse" x1="338" y1="180" x2="406" y2="112"><stop offset="0" stop-color="#3B82F6"/><stop offset="0.55" stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+    <linearGradient id="o" gradientUnits="userSpaceOnUse" x1="402" y1="124" x2="158" y2="248"><stop offset="0" stop-color="${f[0]}"/><stop offset="1" stop-color="${f[1]}"/></linearGradient>
+    <linearGradient id="u" gradientUnits="userSpaceOnUse" x1="110" y1="388" x2="354" y2="264"><stop offset="0" stop-color="${f[2]}"/><stop offset="1" stop-color="${f[3]}"/></linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#g)"/>
-  <path d="M136 386 H292 A60 60 0 0 0 292 266 H204 A60 60 0 0 1 204 146 H300" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round"/>
-  <circle cx="372" cy="146" r="34" fill="url(#d)"/>
+  <rect width="512" height="512" fill="${f[4]}"/>
+  <g transform="translate(256 256) skewX(-12) scale(1.1) translate(-256 -256)" stroke-width="24" stroke-linejoin="round">
+    <path d="M390 136 H270 A100 100 0 0 0 170 236 H390 Z" fill="url(#o)" stroke="url(#o)"/>
+    <path d="M122 276 H342 A100 100 0 0 1 242 376 H122 Z" fill="url(#u)" stroke="url(#u)"/>
+  </g>
 </svg>`;
 
 (async () => {
   const ziel = process.argv[2] || path.resolve(__dirname, '..');
   const browser = await chromium.launch();
   // 1024 ist das Symbol der iPhone-App (ohne runde Ecken, die schneidet iOS selbst)
-  for (const n of [180, 192, 512, 1024]) {
+  const kat = path.resolve(__dirname, '../ios/App/Assets.xcassets'), eigen = process.argv[2];
+  const ort = { 'icon-1024.png': 'AppIcon.appiconset', 'icon-hell-1024.png': 'AppIconHell.appiconset' };
+  for (const [n, f, name] of [[180, DUNKEL, 'icon-180.png'], [192, DUNKEL, 'icon-192.png'], [512, DUNKEL, 'icon-512.png'], [1024, DUNKEL, 'icon-1024.png'], [1024, HELL, 'icon-hell-1024.png']]) {
     const page = await browser.newPage({ viewport: { width: n, height: n } });
-    await page.setContent('<style>html,body{margin:0}svg{display:block;width:100vw;height:100vh}</style>' + SVG);
-    await page.screenshot({ path: n === 1024 ? (process.argv[2] ? path.join(ziel, 'icon-1024.png') : path.resolve(__dirname, '../ios/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png')) : path.join(ziel, 'icon-' + n + '.png') });
+    await page.setContent('<style>html,body{margin:0}svg{display:block;width:100vw;height:100vh}</style>' + SVG(f));
+    await page.screenshot({ path: path.join(!eigen && ort[name] ? path.join(kat, ort[name]) : ziel, name) });
     await page.close();
   }
   await browser.close();

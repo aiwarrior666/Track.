@@ -144,7 +144,7 @@ lauf(async () => {
     gleich('Einstellungen: Server nicht erreicht (kein gemerkter Plan mehr)', await text(page, '#es-lps'), 'Verbunden · Server gerade nicht erreichbar');
     lu = await lpAntwort({ verbunden: true, status: 404 });
     gleich('Einstellungen: 404 (die Lernuhr hat nichts abgelegt) gilt als verbunden', await text(page, '#es-lps'), 'Verbunden · ' + lu);
-    /* v330 (Audit C7): Termine lassen sich abschalten, alles andere geht weiter mit; wieder an = wieder dabei */
+    /* v331 (Audit C7): Termine lassen sich abschalten, alles andere geht weiter mit; wieder an = wieder dabei */
     {
       const knopf = () => page.evaluate(() => { const b = document.querySelector('#es-body [data-h="svk"]'); return b ? b.getAttribute('aria-checked') : 'fehlt'; });
       const vorher = await knopf(); await page.click('#es-body [data-h="svk"]'); await kurz(page, 100);
@@ -165,7 +165,7 @@ lauf(async () => {
     const vor = await zahlPosts(page);
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     p.ok('getrennt: nichts mehr hinaus', await zahlPosts(page) === vor);
-    /* v330 (Audit 6-11): Nach dem Einlesen einer Sicherung holt die iPhone-App alles aus Health neu (voll); ohne Health keine Nachricht (sonst fragte iOS) */
+    /* v331 (Audit 6-11): Nach dem Einlesen einer Sicherung holt die iPhone-App alles aus Health neu (voll); ohne Health keine Nachricht (sonst fragte iOS) */
     {
       const lies = async () => { await page.evaluate(() => { window.__post = []; }); await page.setInputFiles('#bk-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'takt', W: { entries: { '2026-11-01': 89 } } })) }); await kurz(page); await kurz(page); return page.evaluate(() => window.__post.filter(q => q.art === 'health' && q.voll === 1).length); };
       const ohne = await lies(); await page.evaluate(() => window.TrackHuelle.info({ app: '3.5', server: { t: 0, s: 0 }, health: 'an' })); await kurz(page);

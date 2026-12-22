@@ -56,6 +56,21 @@ lauf(async () => {
   sw = await stand(page);
   p.ok('Schwarz: Feld weg, im Stand wg = s', !('wg' in (await gespeichert(page)).E) && sw && sw.wg === 's', JSON.stringify(sw && sw.wg));
 
+  /* 2c. App-Symbol (iPhone-App ab 4.6): Ohne „symbol“ in info() keine Wahl; mit ihr Dunkel/Hell, der Tipp schickt nur die Nachricht, es gilt, was iOS meldet; gespeichert wird nichts */
+  { const mal = v => page.evaluate(x => window.TrackHuelle.info(Object.assign({ app: '4.6', health: 'an', live: true }, x)), v), an = () => page.$$eval('#es-body [data-h="symbol"]', l => l.map(b => b.dataset.v + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
+    const posts = () => page.evaluate(() => JSON.stringify(window.__post.filter(m => m.art === 'symbol'))), leer = () => page.evaluate(() => { window.__post.length = 0; });
+    const roh = () => page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('takt.v1')).E || {}));
+    await mal({}); await einstSeite(page, 'darst'); const ohne = await an(), e0 = await roh();
+    await mal({ symbol: 'dunkel' }); await page.waitForTimeout(60);
+    p.ok('App-Symbol: ohne Angabe der iPhone-App keine Wahl, mit ihr Dunkel (gewählt) und Hell', ohne === '' && (await an()) === 'dunkel* hell', ohne + ' | ' + await an());
+    await leer(); await page.click('#es-body [data-h="symbol"][data-v="dunkel"]'); const gleich = await posts();
+    await page.click('#es-body [data-h="symbol"][data-v="hell"]');
+    p.ok('Tipp auf Hell schickt { art: symbol, w: hell }, Tipp auf das Gewählte nichts', gleich === '[]' && (await posts()) === '[{"art":"symbol","w":"hell"}]' && (await an()) === 'dunkel hell*', gleich + ' ' + await posts());
+    await mal({ symbol: 'hell' }); await page.waitForTimeout(60);
+    p.ok('iOS meldet hell: Hell bleibt gewählt, in den Einstellungen wird nichts gespeichert', (await an()) === 'dunkel hell*' && (await roh()) === e0, await an());
+    await page.click('#es-body [data-h="symbol"][data-v="dunkel"]'); await mal({ symbol: 'hell' }); await page.evaluate(() => window.TrackHuelle.symbolFehler()); await page.waitForTimeout(60);
+    p.ok('Wechsel gescheitert: Die Wahl springt auf Hell zurück, eine Meldung sagt es', (await an()) === 'dunkel hell*' && (await text(page, '#toast, .toast')).includes('Das Symbol ließ sich nicht wechseln'), await an()); }
+
   /* 3. Einstellungen → Cardio: mit Health „verbunden“, ohne Kurzbefehle; vor dem Verbinden ein Knopf, der die App fragt */
   await einstSeite(page, 'cardio');
   p.enthaelt('Cardio mit Health: verbunden, keine Kurzbefehle nötig', await text(page, '#es-body'), ['Apple Health', 'verbunden', 'Kurzbefehle brauchst du dafür nicht']);

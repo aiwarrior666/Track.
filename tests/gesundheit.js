@@ -13,7 +13,7 @@ function naechte() {
     kp[key(t)] = i ? { sl: 420, na: a, nb: b, nv: 48 + i % 5, no: 96 + (i % 3) * 0.2, nh: 51 + i % 3, nq: 51 + i % 3, nt: 34.5 + (i % 2) * 0.1, nr: 14 + (i % 3) * 0.2 }
       : { sl: 430, na: a, nb: b, nv: 38, no: 96.2, nh: 60, nq: 60, nt: 35.25, nr: 12, pw: 20, pr: 95, pk: 230, pt: 85 };   // nq (v298): Ruhepuls der Nacht, sonst aus der Kurve gerechnet; Phasen in Minuten: wach, REM, Kern, Tief
   }
-  Object.values(kp).forEach(x => { x.nf = [x.nv, 'nv', x.nv]; });   // v330: der Ausreißer-Filter der HRV ist für alle Nächte schon gelaufen (das Nachholen prüft tests/oberflaeche.js)
+  Object.values(kp).forEach(x => { x.nf = [x.nv, 'nv', x.nv]; });   // v331: der Ausreißer-Filter der HRV ist für alle Nächte schon gelaufen (das Nachholen prüft tests/oberflaeche.js)
   kp['2026-11-01'] = { sl: 400, hv: 50 };   // nur Schlaf und HRV des Tages (v240): keine Nacht
   return kp;
 }
@@ -21,7 +21,7 @@ const daten = kp => ({ S: { routines: [], running: null }, LY: {}, W: { goal: nu
 const legende = page => page.$$eval('#v-gewicht .ph-l > div', l => l.map(d => d.innerText.replace(/\s+/g, ' ').trim()));
 /* Seit 18.12. (PLAN-GESUNDHEIT.md): Kacheln der Nacht stehen bei „Erholung“, Dauer, Phasen und Schlaf-Werte bei „Schlaf“; die Hilfen wechseln vorher dorthin */
 const seite = async (page, v) => { const b = await page.$('#v-gewicht [data-g="sub"][data-v="' + v + '"]'); if (b && (await b.getAttribute('aria-pressed')) !== 'true') { await b.click(); await page.waitForTimeout(80); } };
-/* Zurück in die Übersicht „Schlaf“; aus einer Kachel direkt geöffnet gibt es seit v330 kein „‹ Schlaf“: dann schließen und über die große Zahl öffnen */
+/* Zurück in die Übersicht „Schlaf“; aus einer Kachel direkt geöffnet gibt es seit v331 kein „‹ Schlaf“: dann schließen und über die große Zahl öffnen */
 const slZurueck = async page => { if (await page.isVisible('#sl-zur')) return page.click('#sl-zur'); await page.click('#sl-close'); await page.waitForTimeout(400); await page.click('#v-gewicht .n-hero'); };
 const nwKlick = async (page, v) => { await seite(page, 'erholung'); await page.click('#v-gewicht .gwk[data-g="kurve"][data-v="' + v + '"]'); };
 const kacheln = async page => { await seite(page, 'erholung'); return page.evaluate(() => [...document.querySelectorAll('#v-gewicht .gwk[data-g="kurve"]')].map(b => b.dataset.v + ':' + (b.classList.contains('aus') ? 'aus' : b.classList.contains('gut') ? 'gut' : b.classList.contains('kal') ? 'kal' : 'ok')).join(' ')) };
@@ -429,7 +429,7 @@ lauf(async () => {
     gleich('Rückgängig geht weiter: das Gewicht ist zurück, der Ruhewert bleibt', (g => [g.W.entries['2026-12-08'], g.T.kp[TK].nq, g.T.kp[TK].nh])(await gespeichert(page)), [80.4, 52, 60]);
     await loeschen();
     await page.evaluate(o => window.TrackHuelle.form({ kp: [{ d: o, rp: 48 }] }), TK); await page.waitForTimeout(300);
-    p.ok('v330: ein neuer Tageswert aus Health lässt den Hinweis stehen und ist gespeichert (bis v329 nahm er ihn weg)', (await hinweis()) !== '' && (await gespeichert(page)).T.kp[TK].rp === 48, await hinweis());
+    p.ok('v331: ein neuer Tageswert aus Health lässt den Hinweis stehen und ist gespeichert (bis v329 nahm er ihn weg)', (await hinweis()) !== '' && (await gespeichert(page)).T.kp[TK].rp === 48, await hinweis());
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -701,7 +701,7 @@ lauf(async () => {
       await f.page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); }); await vor(f.page, 2.1);
       gleich('wieder zu sehen: es geht weiter', await fragen(f.page), 1);
       await vor(f.page, 3600);
-      gleich('nie kommt eine Nacht: höchstens zehn Nachfragen am Tag (v330: 2 s bis 10 min, bis v329 45)', await fragen(f.page), 10);
+      gleich('nie kommt eine Nacht: höchstens zehn Nachfragen am Tag (v331: 2 s bis 10 min, bis v329 45)', await fragen(f.page), 10);
       gleich('keine Fehler', f.fehler, []);
       await f.browser.close();
     }
