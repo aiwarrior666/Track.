@@ -33,44 +33,19 @@
 :root{
   /* Entwurf „Aurora“ (Regeln in BEREICHE.md, „Design im Einzelnen“): tiefes Nachtblau statt Grau, Flächen aus bläulichem Glas mit feiner Kante, zwei Lichter in den Farben des Bereichs hinter der Seite,
      Überschriften und Zahlen in der Titelschrift, Aktionen in einem Verlauf von --accent-deep nach --accent2. Grün und Rot nur für besser bzw. schlechter. Layout: eine Spalte in Telefonbreite. */
-  --bg:#EEF1F8;
-  --glass:rgba(255,255,255,.66); --glass-sel:rgba(15,23,42,.07);
-  --rand-a:inset 0 0 0 .5px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(15,23,42,.04),0 10px 24px -14px rgba(15,23,42,.16); --rand-s:inset 0 0 0 .5px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.9); --rand:var(--rand-a); --tab-cut:#E4E8F2; --ro:max(env(safe-area-inset-top,0px),var(--ro-m,0px)); --ru:max(env(safe-area-inset-bottom,0px),var(--ru-m,0px)); --unten:max(8px,calc(var(--ru) - 14px));
-  --sheet-fest:#F0F3FA;
-  --surface:#FFFFFF;
-  --fill:#E6EAF3;
-  --ink:#0B1220;
-  --muted:#566079;
-  --line:rgba(15,23,42,.1);
-  --accent:#2563EB;
-  --at:#1D4ED8;
-  --accent-soft:#DBE7FF;
-  --accent-line:#2563EB;
-  --accent-deep:#1D4ED8;
-  --accent2:#4F46E5;
-  --on-accent:#FFFFFF;
-  --mid:#5E6881;
-  --sel:#DDE2EE;
+   --rand:var(--rand-a); --ro:max(env(safe-area-inset-top,0px),var(--ro-m,0px)); --ru:max(env(safe-area-inset-bottom,0px),var(--ru-m,0px)); --unten:max(8px,calc(var(--ru) - 14px));
   /* --cut und --schild sind deckende Farben für Stellen, an denen nichts durchscheinen darf (Ring um den Punkt im Graphen, Schild beim Ablesen).
      --amb-k ist die Stärke des Lichts hinter der Seite, --licht seine Farbe; --c2-… ist je Bereich die zweite Farbe der Verläufe. */
-  --cut:#FFFFFF; --schild:#E2E6F0; --amb-k:38%; --licht:#9DB3FF;   /* hell (v179): ein kühles, ruhiges Licht von oben wie im dunklen Modus; bis v178 weiß und damit unsichtbar */
-  --danger:#C8001A;
-  --st0-t:#0E7490; --st1-t:#8A6400;   /* Stress „gering“ und „mittel“ als Schrift, hell ab 4,5 : 1 (Audit 21.12., T2a-1; zweiter Durchgang: als Variablen, nur für Schrift) */
-  --rot:#C82A26; --mk:100%; --kt:38%; --kg:#FFFFFF; --kgp:20%;   /* Kalender wie iOS: heute rot; Zeichen im Monat (--mk) und Blöcke im Tag (--kgp Anteil der Kalenderfarbe auf --kg, Schrift --kt) */
-  --good:#047857;
+  
   /* Bereiche im Fortschritt (v242, sein Wort: „gleiche Farben wie in der Lernuhr, Uni blau wie EBM, Promotion orange, Rest überlegst du dir, dann alles einheitlich“):
      die Verläufe der Lernuhr (FARBEN dort), hell und dunkel gleich. Uni = Akzent von Track. */
   --pf-uni:#3B82F6; --pf-uni2:#4F46E5; --pf-prom:#FB923C; --pf-prom2:#FBBF24; --pf-sport:#34D399; --pf-sport2:#22D3EE; --pf-todo:#C084FC; --pf-todo2:#F472B6; --pf-eig:#22D3EE; --pf-eig2:#3B82F6;
-  --pf-uni3:#22D3EE; --pf-prom3:#FB7185; --pf-sport3:#A3E635; --pf-todo3:#818CF8; --pf-eig3:#4ADE80;   /* v256: dritte Farbe je Paar für Ausreißer nach unten (Kurven der Nacht) */
-  --c-weight:#9333EA; --c2-weight:#EC4899;
+  
   --sig-1:#3B82F6; --sig-2:#6366F1; --sig-3:#8B5CF6;   /* Signatur-Verlauf (Logo, optimal, Fortschritt) als Variablen; in JS SIG */
   /* Familien (Bausitzung 2, seine Wahl 21.12.: Tafeln 5A, 8, 9, 10; je Familie eine Farbe an Punkt, Leiste, Linie und Fläche; 2 = kräftiger (Ausreißer nach oben), 3 = heller (nach unten), Regel 7) */
   --pf-herz:#FF375F; --pf-herz2:#FF0436; --pf-herz3:#F691A6; --pf-atmung:#22D3EE; --pf-atmung2:#00C0DD; --pf-atmung3:#7AD9E8; --pf-schlaf:#8B5CF6; --pf-schlaf2:#6420FF; --pf-schlaf3:#C5B0F3; --pf-belastung:#0A84FF; --pf-belastung2:#006BD6; --pf-belastung3:#68ADF3; --pf-koerper:#F97316; --pf-koerper2:#DC5A00; --pf-koerper3:#EFA571; --pf-erholung:#30D158; --pf-erholung2:#11BD3C; --pf-erholung3:#80D394; --pf-training:#A3E635; --pf-training2:#90E602; --pf-training3:#C1E489; --pf-alter:#6366F1; --pf-alter2:#2227FF; --pf-alter3:#B5B6F1;
-  --c-money:#EA580C; --orange-text:#A13C08; --maessig:#B45309; --c2-money:#E11D48;
-  --c2-good:#0891B2;
   --display:"Outfit",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
-  --round:var(--display);
   /* Bewegung: zwei Kurven für alles (--aus: kommt an und rollt aus; --feder: federt leicht nach) */
   --aus:cubic-bezier(.16,1,.3,1); --feder:cubic-bezier(.3,1.35,.45,1);
   /* Grundwerte nach DESIGN.md (17.12.): Rundung Blatt 32 → Karte 24 → Kachel 16 → Klein 10; Schrift in zwölf Stufen, jede Größe steht nur hier */
@@ -81,34 +56,28 @@
   --t-blatt:20px; --t-mittel:24px; --t-titel:30px; --t-gross:46px;
   color-scheme:dark;
 }
-/* Akzentfarbe (v149, Einstellungen → Darstellung), je hell und dunkel; ohne Wahl Blau wie oben. --accent2 ist das Ende des Verlaufs. */
-:root[data-akz="indigo"]{--accent:#4F46E5;--at:#4338CA;--accent-soft:#E3E3FB;--accent-line:#4F46E5;--accent-deep:#4338CA;--accent2:#7C3AED}
-:root[data-akz="tuerkis"]{--accent:#0E7490;--at:#0E7490;--accent-soft:#D5F1F6;--accent-line:#0891B2;--accent-deep:#155E75;--accent2:#2563EB}
-:root[data-akz="pink"]{--accent:#DB2777;--at:#BE185D;--accent-soft:#FCE0EC;--accent-line:#DB2777;--accent-deep:#BE185D;--accent2:#9333EA}
-:root[data-akz="graphit"]{--accent:#52525B;--at:#3F3F46;--accent-soft:#E7E7EA;--accent-line:#52525B;--accent-deep:#3F3F46;--accent2:#27272A;}
 
   /* Graphit (v181, seine Wahl am 2.12. nach Bildern: „ich mag Graphit sehr“, Knöpfe blau): fast schwarzer, neutraler Grund ohne Blaustich, Flächen aus neutralem Glas, ruhiges weißes Licht von oben. Nachtblau ist seit dem 21.12. ausgebaut (sein Wort), es gibt nur noch dieses Dunkel. */
   :root{
     --st0-t:var(--pf-sport2); --st1-t:#FFD60A;   /* Stress-Schrift dunkel wie bis v320 */
     --bg:#0A0A0B; --glass:rgba(30,30,32,.62); --glass-sel:rgba(255,255,255,.12); --tab-cut:#1B1B1D; --sheet-fest:#17171A; --ink:#F5F5F7; --muted:#A1A1A6; --line:rgba(255,255,255,.09);
     /* Flächen sind durchscheinend (Weiß mit wenig Deckkraft) */
-    --surface:rgba(255,255,255,.055); --fill:rgba(255,255,255,.1); --sel:rgba(255,255,255,.16);
+     --fill:rgba(255,255,255,.1); --sel:rgba(255,255,255,.16);
     --cut:#151516;
     /* Kante: eine feine Linie rundum und ein heller Strich oben (Licht von oben). Zwei Stufen: --rand-a tragen Leiste, Blätter, Hinweis, runde Knöpfe und Karten; --rand-s (leise) tragen Bedienteile. */
-    --rand-a:inset 0 0 0 .68px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.08);
-    --rand-s:inset 0 0 0 .68px rgba(255,255,255,.075),inset 0 1px 0 rgba(255,255,255,.04);
+    
     --schild:#2A2A2D; --amb-k:9%; --licht:#E9E9EE;
-    --accent:#3B82F6; --at:#7AA7FF; --accent-soft:#11224A; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#4F46E5; --on-accent:#FFFFFF; --mid:#8A8A90; --danger:#FF736A; --good:#34D399; --rot:#FF453A; --mk:64%; --kt:50%; --kg:#000000; --kgp:33%;
+    --accent:#3B82F6; --at:#7AA7FF; --accent-line:#3B82F6; --accent-deep:#2563EB; --accent2:#4F46E5; --on-accent:#FFFFFF; --mid:#8A8A90; --danger:#FF736A; --good:#34D399; --rot:#FF453A; --kg:#000000;
     --c-weight:#C084FC; --c2-weight:#F472B6; --c-money:#FB923C; --orange-text:var(--c-money); --c2-money:#FBBF24; --c2-good:#22D3EE;
     color-scheme:dark;
   }
-  :root[data-akz="indigo"]{--accent:#6366F1;--at:#A5B4FC;--accent-soft:#1E1B4B;--accent-line:#6366F1;--accent-deep:#4F46E5;--accent2:#7C3AED}
-  :root[data-akz="tuerkis"]{--accent:#06B6D4;--at:#67E8F9;--accent-soft:#083344;--accent-line:#06B6D4;--accent-deep:#0E7490;--accent2:#2563EB}
-  :root[data-akz="pink"]{--accent:#EC4899;--at:#F9A8D4;--accent-soft:#4A1030;--accent-line:#EC4899;--accent-deep:#DB2777;--accent2:#9333EA}
-  :root[data-akz="graphit"]{--accent:#8E8E93;--at:#B4B4BB;--accent-soft:#2C2C2E;--accent-line:#8E8E93;--accent-deep:#5A5A62;--accent2:#3F3F46;}
+  /* Akzentfarbe (v149, Einstellungen → Darstellung); ohne Wahl Blau wie oben. --accent2 ist das Ende des Verlaufs. */
+  :root[data-akz="indigo"]{--accent:#6366F1;--at:#A5B4FC;--accent-line:#6366F1;--accent-deep:#4F46E5;--accent2:#7C3AED}
+  :root[data-akz="tuerkis"]{--accent:#06B6D4;--at:#67E8F9;--accent-line:#06B6D4;--accent-deep:#0E7490;--accent2:#2563EB}
+  :root[data-akz="pink"]{--accent:#EC4899;--at:#F9A8D4;--accent-line:#EC4899;--accent-deep:#DB2777;--accent2:#9333EA}
+  :root[data-akz="graphit"]{--accent:#8E8E93;--at:#B4B4BB;--accent-line:#8E8E93;--accent-deep:#5A5A62;--accent2:#3F3F46;}
   /* Blätter liegen eine Ebene über der Seite (v277 deckend --sheet-fest, eine Stufe heller): die Flächen darin durchscheinend mit etwas kräftigerer Kante */
   dialog{--surface:rgba(255,255,255,.07);--fill:rgba(255,255,255,.12);--sel:rgba(255,255,255,.18);--cut:#202022;--schild:#38383C}
-
 
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -159,7 +128,6 @@ dialog:focus,dialog:focus-visible{outline:none}
 
 .row{
   --r-ink:var(--ink); --r-muted:var(--muted); --r-accent:var(--accent);
-  --r-line:color-mix(in srgb,var(--ink) 18%,transparent);
   position:relative;overflow:hidden;
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;color:var(--r-ink);
 }
@@ -187,7 +155,6 @@ dialog:focus,dialog:focus-visible{outline:none}
 @keyframes puls{50%{transform:scale(.55);opacity:.55}}
 .row.is-run{animation:lebt 3.2s ease-in-out infinite}
 .is-run .glyph i{animation:puls 1.6s ease-in-out infinite}
-
 
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:9vh 8px 0}
 /* Symbol der leeren Seite in der Kennfarbe des Bereichs, wie die Symbole in der Übersicht auf Heute */
@@ -506,7 +473,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov:active{transform:scale(var(--nach-gross))}
 .ov-gewicht{--c:var(--pf-koerper);--c2:var(--pf-koerper)}
 .ov-training{--c:var(--good);--c2:var(--c2-good)}
-.ov-k{display:contents}
+
 .ov .ic{grid-area:ic;display:grid;place-items:center}
 .ov .ic svg{width:17px;height:17px}
 .ov .k{grid-area:k;font-size:var(--t-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -514,27 +481,27 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .ov .v.neg{color:var(--danger)}
 /* Zahl groß, Einheit und Wort klein (v178, wie bei den großen Zahlen der Bereiche): „−12.856 € im Minus“ passte sonst bei 320 px nicht neben den Namen */
 /* Unterzeile und Grafik teilen sich die zweite Reihe: der Text ganz, die Grafik nimmt den Rest */
-.ov-u{grid-area:u;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;height:max(18px,calc(var(--gw) * .3))}
+
 .ov .s{flex:0 1 auto;min-width:0;font-size:var(--t-neben);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Grafik jeder Karte gleich breit, die zweite Reihe gleich hoch (v207, sein Wort: „90,3 steht nicht gleich hoch wie 0,0 … soll alles gleich sein“): Vorher richtete sich die Reihe nach der Grafik, Balken sind niedriger als Linien, die Zahl rutschte tiefer */
 .ov{--gw:min(96px,25vw,calc((var(--oh,76px) - 36px) * 3.3))}
-.ov-g{flex:none;width:var(--gw);margin-left:auto;aspect-ratio:120/36;height:auto;overflow:visible}   /* in flachen Karten kleiner, damit sie nicht an die Unterkante stößt */
-.ov-g .g-trend,.ov-g .g-end{stroke:var(--c)}
+   /* in flachen Karten kleiner, damit sie nicht an die Unterkante stößt */
+
 /* Woche als sieben Säulen: gefüllt = an dem Tag etwas eingetragen, heute höher, kommende Tage blass */
 .ov-w{flex:none;width:var(--gw);margin-left:auto;display:flex;align-items:flex-end;justify-content:space-between;height:min(20px,calc(var(--oh,76px) - 40px))}
 .ov-w i{width:7px;height:70%;border-radius:4px;background:var(--fill);transform-origin:50% 100%}
 .ov-w i.heute{height:100%}
 .ov-w i.an{box-shadow:none}
 #v-heute.dicht .ov{grid-template-areas:"ic k u v ch"}
-#v-heute.dicht .ov-u{justify-content:flex-end;overflow:hidden}
+
 #v-heute.dicht .ov .s{display:none}
-#v-heute.dicht .ov-g{flex:0 1 64px;min-width:0}
+
 /* Hohe Karte: Kopf oben, unten groß der Wert und rechts daneben die Grafik (sie nimmt, was der Wert übrig lässt), darunter die Unterzeile über die ganze Breite */
 #v-heute.hoch .ov{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"k k" "v g" "s s";column-gap:12px;align-items:end}
-#v-heute.hoch .ov-k{grid-area:k;display:flex;align-items:center}
+
 #v-heute.hoch .ov .k{flex:1;color:var(--muted)}
 #v-heute.hoch .ov .v{justify-self:start;letter-spacing:-.03em}
-#v-heute.hoch .ov-u{display:contents}
+
 #v-heute.hoch .ov .s{grid-area:s}
 /* Termine auf Heute (v185): mehrere Termine eines Kalenders an einem Tag in einer Zeile, ein langer Text endet mit drei Punkten */
 /* Hinweise auf Heute (Sicherung, Rückblick) in einer Fläche */
@@ -565,7 +532,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 #an-body .fuss{margin-top:16px}   /* v285: Fuß der Ebenen in Finanzen schnitt die Unterkante der Liste ab (−8 px), jetzt mit Luft darunter */
 .fig-go{font:inherit;color:inherit;text-align:left;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fig-go span svg{stroke-width:2.8;width:9px;height:9px;margin-left:3px;vertical-align:0;opacity:.7}
-.k-null{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+
 .k-kr-note{margin:4px 0 0}
 /* Nächstes auf Heute (v271) */
 /* Fortschritt (v271): Zeile mit Name, kleiner Kurve (Strich in der Mitte = Anfang) und Wert mit Veränderung darunter */
@@ -581,11 +548,11 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Seite eines Laufs (Cardio neu, 18.12., PLAN-CARDIO.md): Karte, drei große Zahlen, Zusatz der Art, km-Abschnitte wie bei Strava. Karte als Bild aus der iPhone-App oder als Linie */
 #an-body .l-karte{display:block;width:100%;padding:0;border:0;background:none;border-radius:var(--r-karte);overflow:hidden;margin:0 0 12px}
 .k-flaeche{width:100%;background:var(--surface);box-shadow:var(--rand);border-radius:inherit;overflow:hidden}
-.k-flaeche img,.k-svg{display:block;width:100%;height:100%;object-fit:cover}
-.k-linie{fill:none;stroke:var(--good);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.k-flaeche img{display:block;width:100%;height:100%;object-fit:cover}
+
 .k-start{fill:var(--good);stroke:#fff;stroke-width:2.5}
 .k-ziel{fill:var(--ink);stroke:var(--surface);stroke-width:2.5}
-.l-satz{margin:8px 4px 0}
+
 /* Seite eines Laufs, eigenes Design (18.12. abends, sein Wort: „eigenes innovatives Design, besser als Apple und Strava“): Fazit, Zahlen mit Vergleich, Karte mit Färbung, verbundene Kurve */
 .l-kopf{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 4px 12px;font-size:var(--t-klein);color:var(--muted)}
 .l-chip{padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good);font-weight:600}
@@ -644,11 +611,9 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* Pflichten des Tages (v236): Kopf mit Wort und Stand, darunter die Linie aus gleich langen Stücken; jedes Stück ist mit seinem Namen eine Tippfläche (44 px hoch) */
 .pf{border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);padding:14px 14px 0}
 /* Farben der Bereiche (v242, sein Wunsch „Bereiche kennzeichnen“): fest, nicht die Akzentfarbe, damit sie sich nie mit ihr beißen */
-.c-woche{--pg:var(--accent);--pc:linear-gradient(90deg,var(--accent),var(--accent2))}   /* Woche: eine Leiste im Akzent */
+   /* Woche: eine Leiste im Akzent */
 .c-herz{--pg:var(--pf-herz)} .c-atmung{--pg:var(--pf-atmung)} .c-schlaf{--pg:var(--pf-schlaf)} .c-belastung{--pg:var(--pf-belastung)} .c-koerper{--pg:var(--pf-koerper)}   /* Familien (Bausitzung 2) */
-.c-uni{--pg:var(--pf-uni);--pc:linear-gradient(90deg,var(--pf-uni),var(--pf-uni2))} .c-prom{--pg:var(--pf-prom);--pc:linear-gradient(90deg,var(--pf-prom),var(--pf-prom2))}
-.c-sport{--pg:var(--pf-sport);--pc:linear-gradient(90deg,var(--pf-sport),var(--pf-sport2))} .c-todo{--pg:var(--pf-todo);--pc:linear-gradient(90deg,var(--pf-todo),var(--pf-todo2))}
-.c-eig{--pg:var(--pf-eig);--pc:linear-gradient(90deg,var(--pf-eig),var(--pf-eig2))}
+
 /* Gesundheit → Nacht (v242, sein Wort 9.12.: „high end, smooth und trotzdem definiert und scharf, minimalistisch“): Kacheln wie die Flächen von Fein (Glas, eine Haarkante, keine Linie),
    Zahl in Track Mono 400, Name klein mit Punkt in der Farbe des Werts, darunter eine Haarlinie mit dem eigenen Bereich und dem Wert als scharfem Punkt mit Ring */
 .n-hero{padding:2px 2px 0}
@@ -659,7 +624,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw:not([hidden]) ~ .nw{border-top:.5px solid var(--line)}
 .nw.still{grid-template-areas:"n b" "l l";align-items:center}
 .nw:active{opacity:var(--gedrueckt)}
-.nw-n{grid-area:n} .nw-s{grid-area:s} .nw-b{grid-area:l}
+.nw-n{grid-area:n} .nw-b{grid-area:l}
 .nw-n{font-size:var(--t-neben);font-weight:500;color:var(--muted);display:flex;align-items:center;gap:8px;letter-spacing:.01em}
 .nw-n::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--pg);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--pg) 70%,transparent))}   /* Bausitzung 2, seine Wahl 6B: Punkt mit Schein, ohne Ring, an jeder Kachel (bis v328 mit Ring) */
 .nw b{grid-area:b;align-self:center;font-family:var(--mono);font-weight:400;font-size:var(--t-titel);letter-spacing:-.02em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.05}
@@ -670,18 +635,18 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw-b em{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg))}
 .nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg))}
 .nw.gut .nw-b em{background:var(--good);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg))}
-.nw-s{font-size:var(--t-neben);color:var(--muted)}
-.nw.aus .nw-s{color:var(--danger)} .nw.aus b{color:var(--danger)} .nw.gut .nw-s{color:var(--good)}
-.c-uni{--pc2:var(--pf-uni2)} .c-prom{--pc2:var(--pf-prom2)} .c-sport{--pc2:var(--pf-sport2)} .c-todo{--pc2:var(--pf-todo2)} .c-eig{--pc2:var(--pf-eig2)}
+
+ .nw.aus b{color:var(--danger)}
+
 /* Erholung auf Heute (v243, seine Wahl B aus drei Varianten): links ein Ring (5 px, Verlauf der Stufe mit leichtem Schein) mit der Zahl in Track Mono, rechts die vier Teile als Zeilen
    mit dem eigenen Bereich und dem Wert als Punkt wie auf der Nacht-Seite. Farben der Stufen seit v273 unten */
-.er{--e1:var(--pf-sport);--e2:var(--pf-sport2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;margin:0 0 8px;padding:16px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand-a);color:inherit;font:inherit;text-align:left;transition:transform .25s var(--feder)}
+.er{--e1:var(--pf-sport);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;margin:0 0 8px;padding:16px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand-a);color:inherit;font:inherit;text-align:left;transition:transform .25s var(--feder)}
 .er:active{transform:scale(var(--nach-gross))}
 /* Auf der Schlaf-Seite wieder im eigenen Kasten (v300, sein Wort 15.12.: „dem Erholungszeug wieder einen eigenen Kasten geben“); v281 bis v299 ohne Karte direkt auf dem Hintergrund
    (seine Wahl C vom 12.12.). Etwas mehr Luft nach unten: Darunter steht die große Zahl „Geschlafen“ ohne Kasten. */
 #v-gewicht .er{margin-bottom:12px}
 /* v273 (seine Wahl A 12.12.): vier Stufen in klaren Einzelfarben statt Verlauf (seit v277 Rot und Grün aus --rot und --good wie überall; Orange und sein Indigo fest), das Wort oben rechts in der Farbe (zur Schrift hin gemischt, damit es hell lesbar bleibt) */
-.er-s0{--e1:#FF453A;--e2:#FF453A} .er-s1{--e1:#FFD60A;--e2:#FFD60A} .er-s2{--e1:#30D158;--e2:#30D158} .er-s3{--e1:#3B82F6;--e2:#8B5CF6}   /* großer Bau 21.12.: rot, gelb, echtes Grün, optimal im Signatur-Verlauf */
+.er-s0{--e1:#FF453A} .er-s1{--e1:#FFD60A} .er-s2{--e1:#30D158} .er-s3{--e1:#3B82F6}   /* großer Bau 21.12.: rot, gelb, echtes Grün, optimal im Signatur-Verlauf */
 .er-s3 .er-kt b,.sig-t{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
 /* Track.-Alter (v265): seit v271 Wolke aus Licht (seine Wahl B 12.12., davor Ring aus Licht), Zahl in der Mitte; grün jünger, orange älter. Seit v270 ohne Kasten direkt auf dem Hintergrund
    (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
@@ -1048,9 +1013,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 #cs-today{justify-self:end}
 .wk i.mk,.cd i.mk{gap:0;align-items:center}
 .mk .pt{display:block;width:6px;height:6px;border-radius:50%}
-.mk .kap{display:flex;height:5px;border-radius:3px;overflow:hidden}
-.mk .kap span{display:block;width:7px;height:100%}
-.mk .kap span:only-child{width:18px}
+
 /* Tag (v147, sein Video aus Apples Kalender: „genau gleichen smoothen Effekt“): Woche und Tag liegen je dreimal nebeneinander (davor, jetzt, danach) und folgen beim Wischen dem Finger.
    Alle drei liegen im selben Feld eines Rasters übereinander (grid-area 1/1) und stehen nur über transform nebeneinander: So bestimmt der höchste die Höhe, und nichts springt. */
 .tw{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink)}
@@ -1555,7 +1518,7 @@ dialog::before{content:"";display:block;flex:none;width:36px;height:5px;border-r
 .tabs-in::before{background:var(--glass-sel) linear-gradient(120deg,color-mix(in srgb,var(--amb-c) 38%,transparent),color-mix(in srgb,var(--amb-c) 16%,transparent));box-shadow:var(--rand-s),0 0 18px -5px color-mix(in srgb,var(--amb-c) 70%,transparent)}
 .tab{font-size:var(--t-etikett)}
 /* Symbole der Bereiche in der Übersicht auf Heute: gefüllt im Verlauf des Bereichs */
-:root{--ic-ink:#FFFFFF;--num-k:100%}
+
 /* Symbole aus Glas (v182, seine Wahl nach Bildern: „B · Glas“; bis v181 eine Fläche im Verlauf der Bereichsfarbe, ihm „bisschen billig“): neutrale Glasfläche wie die Karten, nur das Zeichen trägt die Farbe des Bereichs.
    Gleich auf Heute (.ov .ic), in Woche und Monat (.zsf .ic), in den Einstellungen (.es-nav .ei) und auf den leeren Seiten (.empty .e-ic). */
 /* v195 getönt (seine Wahl B nach Bildern: „sieht bisschen grau dunkel aus“): ein Hauch der Bereichsfarbe statt grauem Glas */
@@ -1659,14 +1622,13 @@ dialog[open].zu>*{animation:unscharf .15s ease-in forwards}
    gezeichnet wird (Linux, der Testrechner von GitHub; nicht iPhone und Mac), waren sie dadurch so schmal wie der Punkt und saßen links: „12:34“ 26 px zu schmal bei 100 px.
    Das Kennzeichen ist entfernt, Umrisse und Breiten sind unverändert (tests/design.js misst jetzt auch mit Hinting). */
 @font-face{font-family:"Track Mono";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAADkcABEAAAAAoFwAADi7AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGkwbhlIchlYGYACEWAhACYJzERAKgokogep3ATYCJAOIYAuEMgAEIAWCcgeJaQyDNBvOjSXsmCWA8wCEkm7HkAk3htvjgLlg+0iE3eCkYNn/f01OZAy4wbZrt2BOqKK6arqwJ3WHy3hCsZss7lBgWSL8ZYstDrwS+EP20rv4o1wbvHg5iGVHBIY5HCtftD0HhfMvOVa2HqvtC8aq9By0SLgpQYvWIStLr/Rj/mGCN1RyLL3u9TOwbeRPcvLy/D9roff9mTA4JCowarR4fHXdusY3tjLAqkg7x+NZPy9JU65wzpLKUjgAKj4G+G32bICFlbSAqCBIW/R7RAryQMRAxIhc/rm4ufz/r8LduXJurZ4Ll+mi88L/1dl/V5ZsySJDHDuWIQTOTIAmg/CXsMKWsOIKuKj+6175tyQsaU6/QP1uUe0jnv5i+/4BH57J6WlQUtMUNkHjgcZZExUIvftsP2dJNxM6VVvh/cM+xK9MF69Ji4s0IECWwH33s8gBQPqmWU73/yE1csRHKEydyrl6cyhj+zKotVgqLFDIiZ80hWqpgtXhC458U797P9P9+zO7F6Qzu7pVUqdKCVRxRbzgaz/ycyRHsdID2e1u0YSgCpfYEnzAoXV1+T80NijBIUs5nPlrn7Ac8FRdvA9wYr8qgIEGi/CXFbgDoi4fwfX/W9ob7fueetoh9QQL92lvSoBpfoa7mToC3np6Uv1WqVTj2XYcyynJObWqNUej0TgmvBHu4Yn5GBkgA7QELCNLoKH/z6bZ7kieA4bykrw+8toOAHe5PjD7d2ytNDuWVzJp5T3Lx7IOVnA+HYIcYpJ9RIocIiwJigq4qtKWWHPR1oHn7aZ1L2jfAozsBW1fKamtdXpiCYWhphFhw2Z/vnRhkKUaV60o9bgsRX8wDmFa1+A1wWEEQiMswuDLfukeIHhcbVgjQxo10n7NT39a+0xqNxwxxkdGzmDayls6t9J9ph5js31UaENPOTiV3P72s/fD3ky+6p+a5m5nRVyQg9QjRZO88hUEGA5A4UDrx/OYQfp8ioymyFSKLEuR7Sly4v91QgANATx+QuAQMJSzePjO3d0p6F7ani5A3VwvN5BFALpxgcWd6GbQFPwtILvtlQnw38Tyex4IIFhQXiQYygfwmAYG//jND1545I5rLrrmtKMO2Oeda8E/v2OnTdZYZspIUQDz2h0e3TZNDRTPv6ZZgTvK8UUT8s0ahvKNQgDKm7d2og3XOM+K87PnJW95wXV+5KGdWNsPgw2f8SyeCit32bFmDwXvuYksw/CgO0FL+UUSCcfCTsXITuWZEa+t1fcoG7AhG7HxP5ZLDNi43r56D4FyWijJv8cDaABABiEXyGfHIttzaccXxM7IW4Oeu+CfIvgLXipg1yxtx/amJvuMeEQNRd7KklKMfh9xsHz8DigP4Jeuz9NyfhZc5xP+A4/5izxgyVO+4TfzmjdseMZn3EQmfsgQJig5/HweSWwydKZcjxmNqSEESICHA8V5NW2F2seWx1I3G7WnZ2DharuOEJg47wU0SGy8hx66PkDstj/X2/0K4VNfTsU6ILA/99frE3jLJWQ4rBgiaLQisj6RF/K4syQOeXzpGGmkUVMJTFCCE0JaJA5ubEQRQ+7D6RFZK5V3TpqEQcw5gGdQ4DNI12zNMgTTJA0jjvRDI4W9RPSCCMrmk8bx3cg+g9mqmEY0tbV+ZDYC0SsimdOnbjF54r7Z8w8E9lYwaxOmMY3oqRzz92Tra2alYhrR94ekKUO6NKlSJAstWjBvzqwZ06bsp5Xh4Kt76xfDzqe68Hfs/E15+Csn7KVklraYxjSmMY1pTGMa0eAFh4WZtxVrNuyQQOPjpjw4WrxoaSDAAAjh1WVhCAuZAV/bYf57jBfr1COIgwObUkS7byBcE1LG0kfAYO8oMmUuDgQgu+BkiWthlX0TRAELroflhqFYQNT7swAD1AdlBw7geZZ72YY/2NsStmtbGLDmq+AxYD4A9q09ZIfAps9kwv+/B2uDavfD0KeAaq2fAlPhQAHZfTwcIgq6ffPs5oiBBEYwYMVRtCRV6vw/gR1LjdTxulV3mgmYYBd3p0Yt0ypbndagtWodt26J49NI7R9OWzw9uFN/NQ5GoBiy5iQGrdqysJNRf3J0heENZt1rrUYr39Rla/+GSXh8AAwE3W2wbh2gKwT97X1+v9M34P//+f/G1WWAq8erpKuSq5irxCs3rhy44r5ScLn4sgkC2A7cCzwOvKgCZCUAsnh98ZCFYRn855bxovgp0SaNI1+x4hQr582ZB5oXH7Vq1InhJF6yBKXcCUWidEnKEiZSs1ZN2mXIxPeUPOEaucjx1/MqXXbeT98qV+9/2EU1Irzx2HMOW2y0yTabbbXdDvvstsdeh+x3wEG7HHbcAUeddEi7E0457oSTTjumV7cOnXp16dGn34hBQ4ZNGjNuwoBpS82Ytdycasuss9oaa623yganrA8CYWQhG/wFCBYoSAgFtlyZieasTBE3XdR5CRYODO+S4+UJmY8i8zZkPo0sArz6KV79h28PLNwGYx89+2fC9871jM/ocV1WsOH33VtchjCNaB0l5/6iUY0QRaOJNjez7LEqEOqpet9GT7XxsNxwO0tKh1Vs9bkyshPqOI59UgneSuk/422J6kWj5bC2pJKYAjxZW0+SM/8XMWAHyTazh2qk+H2Z5q2S0kKgxReGihSZNaIK18BSSmz8HhPlRYO0gZw6mEGZeGWrG+yc/kDxFwS/74em9QyaHplxobuugbd6DLbIZpZl8v4wXXkfznRAXiTkUfqZSBaNITsTZcmCNE9WUVpAcCwckhjduFGATAbUUpC5YNwJBpPfoP0E1EWwzX/YkqOtC4+osGLpI46R9goBY+ABk5F9Ny2s/8V8iHTBYC39GXFD3u754sAagKgxm4lxWi+rVsKDnL7mWWdnKgfzY4ZrJMHnd60GDPtCXdaACIAVbB6tew7DH6FZgxZ/qRNo003gnk1t20m6DkKrdJtllqp+rHSqudCa99Oo6xGqr6OU+2HIGQk577pc8omUsXYCGcWCm1jzKTM8DCWPYtk6FmRcaheCDuzFUhOPtIX4KXV0g4qwJGHs9LSZL/WbmRyHYRRnbrGKsaAtpI4k8aRkZoFbYP7pZ0xrJ9cZGx+MKI222j0daC5y19Vu1Q1Cn5wrbZQKuOKZyCuptUgrQdoN7RqtY13zeZ4RqtEo1skl15fcdLhk494X1HM+Ym2pvmWXALLGASbEBkzCQ4wJ+BW0OWdnlCFMaDXP1hjGQwWo39SCrJr8LSwjhKz0DR7o1cX+AKwSJfBCcC/0B4SY8aQg4xWXxxFOrSwYE3rk4Hwi8QbndZ43na+zfm7jhCpPGJg/DaSI62kFkPUIkKFWDfwUO7XhN0+VDyzT8xKIBFVizvf8hzuRbJBehMC5ygtdKQ/MmHHOJ1NwnIdkuxb17f5mIJFkyAcf8SUlIhPEhpwwyLQQBMx80G1mbQm4QugpB4Yu/d9pS1AeuPtftHHaPXjXXsaG7agHiMv9ICRRjOTmWDrAeAdBuk3cQoXktkPZsqeuQIXAz21+w4gZ78N0DAYzIyuX1slxnQ1tukI1/QWQfknB9pE8voCmZJS67TOhcANSxrHFwUEPOTg93bUWIRzGFzX+rx6OW4zCwIK7GJic7ABgWu9kfEZmgrHYLbzBDXJ5HjuDonpIigEh5bIk3gMWsbBMc6neTAsoUWBjoV02pikEdE7vzTfI4XkEn7DyoSrh1rClM5bs5cRYlsVzWMgyDHoYHHwOvb5Hg+YAqMpBQj6voZgUXuxY81Z6dRUCIiY11qZsRbN7fs+lCMEaPZKxJUNv9j+mpoaOZyxM37kg1nmDRaE1CmNRdt6M8aERgtaN/iW4J0zGFmpkYbSg9dbBNRhAKAjqyCi8ZRQlEg8wFIF3GaPcdFHGM4EUT7B3VWH3EtN6Wx8+fiK+QMtqIJ+C/gfKn9iPDie64LiA5U58Dg9YriUpp3cw449lOPxCnQXFl3xicsEOFwl/0Dtm5proI4zBM1pWPZxZUF7NYYS4wf1J2eMj032X+ZyqCn6Yf+DxQp3hwsCqREppYfVvuZoZ7tBxaJ21RgGHtHWnFI2aGY6/rbNBQbJttOSdN7cVtq+juGl7ToOv7HbpYgHs+rEbDCw2OLCo/3JzpzAYKwdESpaulg23CybQqtXoTCGvArHTktdaOH1ae0ltDv5YOgdtqZM5o09l1yGhnDpDmLnkLLd6Ln/7pPY6yiw6oYjXKs7vEPmj8AqvbleLhEO5qHcAxnMyVfSM0Zq7i51E4SF6sUJZ81bfzy6uMDHhLQTdx44EuFFew6wEBjyQXuIrl5NDZbioMDBumJtqtDTSYk7KJM1EErLDhGAjt9zT2NJbn5pn5NlqyVbA70o4oCl89d6lyrhKCrRaVMfwZmkSBhY3c6GUDBWAC2SVzKlS9AXXlkyocE2X0VwjIxnR3/6lDLuKdj8d2gGK/4PScJJdy4y650DCQKCqOR+tUyP443EVrepnW6Et4EKMN4FWLpYtppYwEeomhmUKrsVE1drGLMdKWKTePejT+N/aqaCJEGpIWY9QIEyjgwiQXs0kJNRJDys3D5sN56eRL+T9y70bBi0dejFM2X7aZpS2qSaZ/ClmA+PbxjAG+8t0of5BF8FEbn9VwqJf5hHb8aEL+efBjNUDjVOZOMexQHrTs8l+OSgmdWRBOWCDn3HoEe3oHU1U/uik0aUX1oM36Qcf0P/prEA5xDmHBo+GXRBlHxw4HBvV4nu4TDAF7VXjN4pKsnkJ7Bbgak9HbvyzWvV9JMXEhm32OPic0GWZAuGBlieDEv6vttKve/M0l0KkQOkuyBDodr0ytB1Zg5gFiSOMQKIl5t0oBY5wAT19Tv822LzGFOeCJAVVq4QcUUKAq5qGpAIgB5NbU8em5SbPBmHrTAGfBcHLSMlJhkRcElpFRSxQUgkmFD0XeX8Cym+rlwV04oSwFLQlFoc0mjd1fsDkmvTxfU/mqGbCotfYNf3+vnYetCiQt+k0VctKda5EyVKhirkoGop3mzLeUIFTICcsNLFkJNWwVa67+GajkAXFQoKir4Kwlg1b1aRHXqBu2fAZCsXadn5Q+fwGvPk8uRwMPUa2fRvFQl9s/7xOP8JkKQjMHwecDD1M1x9AGcF51hr3TzGhE79fZUELZHJvgckRER9JHVoT4GZKfXzYDEyp/vcx5fQGTNfro6ddPow1Msg9di6WEy71keAP4cchlnR0wylQsjIzUAv1RcYfKQjDOqZdXWbNt/GnyOGDjEcarzc2ZpvdTK5nMeOHYDdIycZY10EEWrupz0CA591bevE/kK8z74F9o/SH5zHpFomZAeUeG/4jPH43T4nuRi6mDfHv3d+SRwk8Qa2iGBrQ3FU59Hupiu7S7XGSdkxvFc8nIBQLPh+usQza1zb/RJzwoGzjl1tu7a8yr9QCsF719bBc5dOcOTDS2gpofBhiWHLbH7ycPZUb0ahDqJnPwSFDZdYd8tuZLxWku5xzH4RBOC3KzlwDi85RdRLKwA734gpMNOA55p9HG/qGtTa6zHj4C6Copk3ZyMIUJVPpZ4QxruHgJEdKEXG+eDo/FtWX8pyz/JQuUZDGot0GRUqoNRyfRWlBH2Ra5bSFJhATEcWpy0YreC0PEdwHTTdY2EAY4fskFjQaPLAtBC8kCLyMQK9K2aJtjnJmSFoTlqqjitm+8j8Kfda1/jXhOBahTb6NWKZbUiWI9IsEYmOADk1hwBr8GRxD02gwwzFlT2ZQ3yxDhT7PbUI0AzrOX9jbOqbh9TppZV4yulwFsyyHek3nFRQq0B7PCp7c9lB2qblSnwvsQ/1A0EZqvz25WuTVoE/NkcdufxMvh/cNI1RrUhmKWVSnU5upOvPGWp+zvs4s3Xef98oUM2ECHdcm8RSlUkWypXwnyq1JVclcr9MtBmVMbbOEI/kPrWY+IFHuWcbnzSpLZjmXTEE/pESVElm6iJI8Rul1emEUxoytUdbKqxOSw8shel+5n+KwjCj12t8fOb/AKnOEC2a9vB5/kWShqr1bpovywx3sLD60fS0Zv/d+GmGf/DQA+pklP+f+Mbmf8+XpPLOc3luZt6fudDdv59T3iZMBpK+WIzE7LRp1qaGpmpvyI40ni+NkLg7DfojNLs/OwKqVFAGBaZeHWqvVslhqWNysORstCLazylneM2UKkY3k64uATAjT9FTMP6lK9DBamfoPRqmHlPZ4FlPzHpt4hIVXUnvnUlJ87UwVoZJt1DQF3i0SEdxpSmtMki5XBn28LqWzyMVZ8SQ7KT6rmcIDElO63fkAoMPm4ZmePIN4qGR7jFgZXSASk9wipS2Gz4Ni0uSE7CTqpEhS1uw/KDxdYkqfu1xuvhndMruU5BmHIqnUiooMYFvnIDhYzhPI0vrBCysvkFQ+6/fWs1KNU7XTuiplYtr+dl9HHTpO1Yb4wjMnxWJkRk0UI3W3N34fyalsJO/DyeJjsTKxNorhV7djx9K8K34R92LqC7O0WjkhVLyLxyaZJEalgTaSIZzJxDG7hcLmRW857jLbHa+vjx8nFruK83QmkUoECiNvJ1mjik0VuibySHhg+Aj5JCUEe7hzGPQ5tA0cdBdN/wXCQYtN3xPeCCaLRz3mmaWPTVcQWdCWVQVXT71LcZ9E2U1/mtzpwO6c3SBi7W5wUCVAaIWI/UN0xggAvyxiSmiZGcXaLPl6CrGV1vHdhEycdXb6ChAmSLfFVNBRAluMUEkoEIsIbiZZFVS7uUViQkEMHwTM6ZAWii7g+0Tz4CbImSeJNV2ZiJMZ4k84KzrxWaMHlnQuAZ9PQ/5tBxVqk0sBpcvunwQH6tkoc6OgJ0+ZGS8W6mnM0FdrfgSbUL1vxWRa7ItmXTBDWUxXsub8UZBGEknj47Q6XhPr7rqbrKHZUqFIE8h42q3gFDSInmnY+xp83UlHWfi7xSCLhdDFJoSp7Ocg3Ky5nv4C0UuvhINwEAdXpe73ztxvh+K9PfIKI7zUPOBlGShtFx1EDv+Tb6gUWRFpVn1lzsjfox75ttZUMyLZbGltuQw3jTfOMI0tx+nB1pSeCz8zbNf1RxAYx2416Ovl4LLOnAlaHqYe/4o2mVeHah5p73xvl+lcYebQW0eRK0MiVP0L79fpNTSMJgbEx6E+qlNlXEE8X8ZLXf3PfBn/ACuWdZC/4FmVHDWlc2hggJKawlJEYcLPqIjdrf6jRIupq6y+rEnSQhz1b+1WEc+GYRRRQN7QkSldA/39SDDlyAE1BDWUV5bj2QtVxOkcw9s0jtdGjfGLQ5PpGB7UFL5WapQiw585yOlNejalvnrf1t1tQ5PZqih6+BYVsbvU/xIBMnaVVfIDbOnr6aDOLFMvBh5mGZt3CQNF0DDEC+Q1q5sCAdt424Dtj7zu/hAyAady6dAMU0lGgDY9EEScXoNLEUsV/X9rJL5Wd9MDaBiqhGc3nPte9CXmr8UF7tZhqE6n4R/Pveu1qHiO9bqbZxiubOd6NPMtHTbUrdd56vXDLW8/F+Oio6TZrLRszAybFdPNJDNplSDPapNwujSJmrYgOxDi1/MCrdkLaNd9WHn1/EAoFnAM/+sqKnM6aemuzXF1G/kb2Dz2Bv5G66veJhxd2RilXsB2REwy8t3tVrmGy/wylxxYWeLaBl0s3JpZZPHcwcjbFF/Tp+T+v8Ww2nhUXgtYNDrNwZbo0xUS7lIVyuAbB5IXYaPzu1wVUH0Saf0xc6JMpUsTJs7R+Gp94xTkdTiSa1KV21pbB9W91FA1ot6hXi4yfWkVm121FJnO7YXmG/0bmAYbVaWyUZkG/wbjfOXn80NZBTlaT6TWsyDHdn4IdAiGdNj5/pe9srfmZW/18r+Mna8RDLVBa72gtS0SZ8ac7CWIvCWZc3Ieu69ZnaZu21yEda6lO+c61DIx+ENfvnsPtBphW+3ek/ehL9gR90M3J6Zdc033W8wqiyWabdcFtQmy6rZLOzghgpg/fzCr5iTXc6AXMbh1et2gJjvqsu3FJYYsX+ArkYEyKShFajGrabl6DJdnwhVhNQlx4Yr5cxmHN3VY/BZq1FKuZ7IyKSUZZGW+P2pPlIfQGYbwlUQZjaRQYfYijjmWz41lkLRP7DgBUxnimv3t/dilUly01ghIvMR6wGBRu9pn27WMZ+1vShWls3PO+W1BOL/UJof4eC76kczUY1sIRi6XAN3JjE5OAENkbd/ej43a/yGq9QaFl8Jg0HBcpUrvyMmdmQmopEyKECS6xUbmLHVtlm1z5Sy7AYAY+W9kc8zJMqYO14JPZ3OjobO2aL5SbTSovFRGg/r7HinpD6zjTNOdvqxF1ajoKFE2/hheQ1cbLB+86qWQ0NSUV15OeSZhTr3e64PBoqbjNVcdeKFSa5EJw4UZMp0u45RM1WusoDJF4C9Qp8jl6hOCK5oSMWRkztLU2jWqu9xUhR5XgjdyuETozk+29gfxerNmv+k3UEwlDhGliEPvG4Md30XRMajnfGURMdEFq44VyKLPJ8cylHSvwC7Y78OsanUWshjuJvQAutislqXdbfOdtmLkFauYqaTLyIn9l+7EqOkBApVk77GaDn0xR1yMXlbaiF+Z5rTHpQmhGL4s0sFrVKUgl91KEKmKa2pUJaJwVMN3PTLSqnSZsvSzlkxNDSikabU0YYdxmNJHXUbto9A2AiJgY/dyJESCItJ8tA+0ESitXeuXtvF34j6v+AnoYPSE+M9ISjmcPBKOS8RAGHt3tZJqYefMqfWhQBjyfJg+DM9/DPBCp+JDHuv5eFj68Jakc/2mZ/GsxSudHna8dsdmaeaw8T0rDJJoj3iGnpy7l4N5ceCwXxww4GPqlxmgjbL0aBNOQU+MVppBfExR+ior3CUH/ZPlSalCleyyFrMgtUIbhQVtjobw3TVKZaxjHZB8XyRpPivQELuTG3Q5a8zb9bbU4uhmqU0ayUZ2w7ebV+tyj8lVQdicA3aRu9q81kBscK15jS4HC3wwe1qk+IrHFXF88/fo+RAjnk1bTZZg+saT6+BnA6kKEmgUG0EFiRp4Fj4n+d+NGAl5NW27+KAhvuML8h6R1ktFUHtpxHvILx3xhoNiVeR32/Xe+O8GGu8LyZoddmSamorC9ojx/hlSr6Grt7imJstGtzzDvhLicjmxjE8ZZXFYo5TO/loJBx6ClajOEoa8Zk9TTgvzWlCiLFGg47fEmGcTKac0mjAG0x7FeN5wjZrybzy1kvExI1xj4rJSNBCyhALE/X1htNv0xRcfwD2eCMhhona/r4mm6NukDDablNspycRX6eoAR4CaRw+SVDJMVmabQc9sZzIxiUqQpzdIEImecW0xYjk5iyvkRrKRXaXcxD2Y5NKY8s0ZZqeadQau78NgY9fHp9AWxeNFN/ATpYwqehZVjiFg5LGxpBCSg1rUDcASowTgHdlxE9np+FB8OnsibvCHAPNasWLfoWP1DB2DqsAJ0ZGekWhK0tui9S9tzAdM28spETLpDLh0hjiCNRmWgTCuMK5AwEomt28tjP4zEvFHUaJgBkNgZKs1WKOB/OaPhZWzQv7EStUy0WZq8sB/afsifNiiuJ34+OX0HL3FaYUgp04HOSEr5NTyGNfoafRrjN2irfQays23qymU1W9vUqJICbOKwahijpIFXnUkibRJotBtqtkdm47LQmXHJTe0N5y0KbK35GZ3bglafP0/8gXhM6bL58dc17QPaTjPuJipadUL/IgVgTb3LnU4ksUvPErVji5sCsFVBejPBWYr3GnUlO27yhrA+jnnz4WVqyANUnTpJHjykn5eRazIH7wDRiCXnBg9J/TQQpa8mwD6+PombJ62zxKJE7+9Rd4SGh66hTw9IGn6vhcQNeja7RMxQTzkZer/YSk46eUHW8OggpAIqTtiGP3V+8J8IuhDQEUCNqEC2CUZdtQwOhM8i4ygN/MWg02HNV25ZWW5TjmcD3wxTwvhygVSqfxRKBWExXXhdcpXqm9hT21tUU+Ob5m4RIowSyUfD6cWLtjQj+xOt8oARMlmVVpShmOOIykjreH7bhMFYeZiHhLV6bk+pieK5znPFU8M2U2gJj70b52pIHzv/WXp1pUtoACJfrEYl8K4LhSgMQmGEza8wFQqnvhmUJuQItfLDPHBsoFTir3kEMKj1nM3kFNM7nCfDESVnD0qTGeDSHeygrIIT7JW5ud5FIuLQURhcsabXpAe+nUsTkFeTyDbK8uKPIvF7a3smXK/N3t+pXYJTihQv54Bsj4tODQ8pOgZbcrd14R4KtnW3aPQnrGHm+eiUjQ6rdFhzJTwgQ1U6pbL0obfDRPwjOtIeKqUFGtMb24STIxSsbISQ96VBpiWN291xxC4mjQF/JZc4BfJ6twdBvGSTjAD4v9h9TLZoJp0iKQej945YcCP8wepIFuunbCAFBOKcxHDCI/bwuNf9dvnXAwPmRfo/9//7fIDsv0Ke2ra+C+J+tNHbMJ3qYaEXHStbG7H7IrkTLIQIOSlpRHykgEDOVGUntTC7pE7lxQocrIl3ioGNMlHLcmVtu4DzDqj0mjWAWGpswz4GWyrypM8TUProxyCn6PRCaqo42L9aIrcJrXDc+HT5Pw4D17hZZKFceyagcS4BKWt3BZz48KYjm8kNRNMSKDHUk3K4dBk9FJ4LGSJ+x9VGVwgFgW7qcr/xSVImXi4BYin6bTNTYIfUWqWnRl8QH3ftLx4LhfZX1xduAdttmLLisz0rQ+KPRqdTh4lHeDnY4RyUO6wSVRRQE5ycSA48Nj/UM+/U2a9jVycdHLp8/MKnRsyKjZ+XKlY+Wuj4ge+q7imu3auvLP1dvGdQfrI0Ren+OvC+gLl/iV71rUCJ6svSjdJTbSRNt/aRvbdpMKHPdIezxo6KruGmb4rrWhV5GTz9/Qix+Rk9nw+txJJjtbva2NU5HZNwXL7j53sNPOa6CkdA/39VDQloCox30FWiNXaVDmTmNBa4hiGFm52FZXn5FDNXZtXPNnM72XxWL38zW7XibMm0dyWyDOx4M/wVyaEmF7gfR6v24XwsKycNqDmVHmXCX7rkoKSAk72HnVgytTSE/4YD7Q/kRzdYjGne93Di2VCVgJPuiZfey4zKpqqj0BE0fC4lrF1Xkc4KWo2g3LzGzwME8fWp8qTrsc/vNpBptbgPJIMDG41vVAhdlgy4FBwnQzLxCA75iFdRH8Y01kjJS9ov4+3z/6gP+ppIyvzntkTOiqSQJyF8yF754baLEciMmQzGv1mmWLdYX7KrDhaul6fupvzLZNSyFv+14O9DCLOJ8IzQhBN5pCJz4M8Q6+jE2ctjHImCP6Ni+4+iviyj8wA+a3Kzb1pPVcy7ieyEqWi2s3wuk0V8YWctlujx/xwhGgMHC3CRuxoVfmOXOSu9WpE/v6TyLzK4QIyS0KhEFAJKTW8odzMr7GZK+ym3vlkRh+LC8oGcGIMCiPGPdxjmWUzpkqTGr8KuiKlEnqhWCqgkVq+Iwb5OOqllJRLVBx/EPG9hUQ7m1h0AvcizDPsBQ5rxC4hoCO8I9CE82u4Vv7KoN+Zhyst9wNO/N3ZseekI5t2U5wj7AynZB1SRJJ5ZNYga6O3IhEdua9c73xhf337YLUtJCLz34JvkfnEhVbbh/PnE3MOG95Loxtt/t7p4xe06o3nlYvkveFT1xyKBB8Tny8jLAv1D11G2MWvUBIxOOokaJOaRB5+PpJtnCRy7t/V8843rso2DpXTJZFr30Wh9N3ayGiiWswbdDj6DWbwOTCEfPYSYUaqyL+oIo+REnHS+fev0wXncwJM727vnWf5u4o6HmGxuLLrWkpJs2trSdr4oU54nFARfSMoLb5P8dM83SXX5M7R9rDVd65WryMpkWBk3JreyWNFWPwfuZNb6vs5tNFaZHI+laB2LeoeLuxxX3eLpdBfnsCNBPoa4hSKPBGcfFR9B+4aVDhGSbdr1Y3/7eUBzsAcHlqAQfLK3HLh/VlUvr9gIN8D5PB/hf+TAAJq8Jc8BxsENfQznUK13uYIayfSGHZuAyElcy/ki8J9IC/BT7FF5lvof/gDmQRlkfkIGU2CqRaZj/CQcFOaQfIBFplvIX+QT4K+ReYjPOdjA/yyMEdaW1jZ63kbCDs1qJe0YW2BQjVJsLZAoQVH29LawgqOoaW1BQrKZRrEzHGtFYBEKWc1yEP/7+NH4tdtr+HH4jdsr+En4tfFb4jftL2Gn4rfsr0m/gw/F78hfkv8ju019AJk8z/97/BfzMcCJLQvHoXRuyswBAr899YVVTe/u3IVbEo/+Au+jAf6RRxe9Huayw8utSHT0O+WXMiWeiIDfReq61UI0QhidfBmOcIDBwAUUHUwqN01bDidOcZ9uB937peiNqgL658lY6YLG2p6A4CwHi6sf/wYHskCNR0X1j9+DBF9V/6rG1wunNuFu6TwelDURDnn5JvKLhR+zPSIWZNHRhdPJ4Ba3+xB3LdsEuKL6TTy2dQaFl0O1lTEL/2XBUJ9i/il/zJsIOX7v86yX4rYF3FfgXrQBQLhpTJ+6b8sHpACtQd9XxU4s7/soQD7FEsPZRn4gKCORpyNKF9Dl1WF1o8bXVN16R2jXUWVGx9j3VhpFE2oVwtMNCQ//DqHYNyf+wMygOf8GNx9fwxmvwLQ/1+gBSglAdDtdF/2V/nY3ALjRFGWZowmiFp6nADvF9FRB7ujUBnXjorkcUZ0jM/+TErydCsRFgmAppQiD3T1ECSYVKcid9FNEG5jmvyWP3VHeU7ACAqfIbmgSJkQyAO5J4JQGynJ7rRJdAryWh5sbiRiC2tAHasxyJX4J3OmucF90IAnk5P+A2ilaTbTlCJEKHqBIi9VpijB56vHnpLjgnNZBmJU1iDKjl8iE6UMdN+rZ1oXL0l1kpJImzAUjSJ3DCAeV8pJXV4EUmF1WwLvBnWWYe/xXjXjFtg/VJDSzpTah7QfYfLLtrWtuuYVLL2pSpWvroLe2j6k8ikV68wZrMqOzh5/et2ZN+hLrafYc86gox3xf3QcN0VCxQ9I8VYlaco0021inYySzoRkS3qm0ZklkDzhDyvPMBNPY1IHPShSuEr49J8LRwD03kE597zbQ+tHheBUDyJ15K6UgfupdDPzxH8j54NYMRxCoZkRmjfDiTa2AOR2uqRIiVhSm+q6nluRLxnCiVncLi+fFiAKSHb+Mtc3mMuA0+4TYwlCZmgI5Z051Vo1T3W2xDyC2Y6wKKQ45eQyLpGPOAwODzWusU0nIKjz7BEXjiAJdZgMoKMr8Jjf9SQRssZhgOC3BDDkt30+iRMUiRXrb2AgXMm34gnEMuBYm5nSfhDwVyrijkPNVeTUyJ92rW2YkVnFgGFqRt2xZ74uUC/oKNpIfVTs6h5lukdLXdXE2pG6UY/PCTmrOGzhwJZO/URiq2jV7dXAHpIV1RfrhJxOhxqtBhz2MgAPlxGpnfrUnDAqYifCrC33yyu+gIAgNPdhigbvhECvtv9aqzSMzRqEV2F6eS1UI+uIFufhQPT0sVnAkPYY2U0Rm/4IZPmQiVd7PMBgJg8aOuDK220SC2xq0U/AOr7ZzmSUKYNvHqenQJUp9MMG2MfYjd1BXmMTjs/FGac2Iu9FuJW4kLXumKe5geGFMpcVauNDNoAzAQUU7Clb1JM+QP3os5lQfc9sIWpj4QHj1nX+8JywEwvXuH9K1UQEdEWXR1WY0kkALA6dK9oZS6cJJ0AgopBNAs6Jhjvv0vwDc0I/Xb5loiIZy7DdoHFrDOkS9WwlHBWrbZ26DKCv1ZUYqB7/ekkFBLssDzth8xfNZiJyeGUP34egp8XhX8krhFkbsIfDt0ParEKMGHWpx247lhi3e8xc6JzPQ91FXDiBBJtJgdzjuWHiHVI6YPR3Yg6qK0oc5inHAmFwDIZhyBTCazynHLS4mAovmi7t0mPb9q0RcBgUKrpSShFUB1oewm0nksdio0nkUl0MCTafNGVSKQLCmy7gDwMp35sSCQy8esBLcrJb9rWN0kL0skCVVD/ZlF7yfY7bDWmiyeq0CK2CzCtPWNA0iZQFzl0JBSuOL09NHVC8Qizg81HEKAqfawWAfrHqdMVoD13XC4OfmnFNlyyyakZr4c7L1xgZpZSG3V89PXmN/TgSccBEV6E22RIunB8nNHucBMT8Scsu+FTFAmwiMIoRgMFh35Ehw2Ydhh1R0ABMhNbEgxB+6qKKKhKiCHyZbdxknbBFsARiL5lpxRDejrcsVkMACqGxCvWaLReopgRTjQINBgdiJ85ipg6YkInma8Eix1raNc1qwilKud7VclY7tZHMHy5w6O3yvmMn5Hf61Kd+96K3koHAEfqFPecovC8N+yNvzXNVL3yF0nvV9ZqKjFtwVyQF5B3PqbPH6vKZsQkNMQyGkWo40n54OnxcWXVilPpiyDRf2J46ODLYfEExbQ4AXCIwecOeYOIoY1x8XoEo6NjKCABLwpzQcDCDE5RlwRWnnoCAQC09VjVOt/pWw348tPeP9KMfTGW06VS/SHEckBSlddcY9kIu9TJy72bKPpvCS0lBooy9h/tu3YHr47Av2jV2c7ReWwtYwfKe0B6hzfqTM1malnM9Z25wy01zkAARZ1PNVbLJlwY27pQIx7lw6QqCzt7pKg66vFJ20WpKW7g6J6ldssgKCXEvinC/UbMUME/2lgwKpEMMaGOOZQCE/YT8DCJ+XO3v2KzLq6D7DPYMhmXrMvQaNVkdq2nz2ZqNRwoX/HqbQ3ej3vWV6wbzLcIeznCdeaVwKTl4gWANTo1lhrrMRrESHzAcA7HjnAKPBtTDrPLZ/0QO9wqj9+blEIGF1wpW3R/bHqoftrjXzQj1Rr0BuYD8MMA++eCxKphHayvt1w5NBRVy3SBQorA9usg1okwTjVFCsQ1FsiCOIGBnwcZpFklU4Qyi/G3Y2AK5CvR6K/k9UOdccdmRU2eu/SS0XS9nstkD42RwcQhP2cT7hT4NnKCDEz7OQ8c6COF1VVMQzA55QjksYAgBMRwGR4wENOAtw2YTjrOEdkqBwK4oEnIDCf/GilZum9iLCzSNlQ1mREwudGleWUo0dUadEeUAbU4Fs6qWxjioFSYfMTrVKBKzhxcxwqaJcEJVZj2zS3Lrng07qmnozd5yBUK6h13jb5x7WC9VxuMsNGY/PDOd0p2/7OfGzKV/unDb1pOSXYCXFdYzY4iBhlTwl8XlVLK5eedevfk5JvJFxXZbBKeW0g2js3csmrwz3553mOD8plkLe05rZ50iuXJXGvfRC5cDuU1z2A7zCDvLtwYLHkXV86h6Xi8vVH5E+DWe30ROzfAgvTDExZXNuWr0vza1gdz6gPVMxKMLfiQCueRSFD0pAHfTYW/HNJLP8nNnKpzzNl86t51Wg7VUPavLgcGu5wOQz5uzqPAoy+J4zHFkCgADVH7zFIhtjalXERIUtd++FRN6SrEXWlIZP7drPrXK56P+vMsiT5taRaKhzkY0LCyoMNw0mlGsKTQCQ2204RJ0zpz0DfWlrhxd+goAejwC1DFaSRFOUttoaW+PiMfcf+j+GqCtIYF1raIJXUuM4yF8Up5AkrjEVmVpuSGhaq/IdMSQ1rkwgyd9ENACTlcNXJCPcqHqXb2W2qjQ0HP/InONqjIHo/oe/hl/GZezHcWusZIPxZTaLEexULkMQFKwGANXtJVd5vVIj5kem/iCue8eA8MqEhSknJ9YlNMOPzVcEA1v9aqz/uWWtjZvDjsqleCuWF8PZ4jOdgukIYtfu69IsEHqEYSk6s4KBAfQEZB6NFv+DEtdjKu3JaBFUSMrOQyDXfVqPxGU175/YoH6r7PKlx62OjckHdHT4EIkPnzUvHkUpkqadLW7eoTqsg4W57Q2Mdqm4kVIaKoGl6jgksMJ0qYyO+3Pe2yySWJWl3msFETxl59mYhdi1lEdK+f9hxS5xf6e1NJYr53IoIA8deBw3vTPhtQGHPCkZHCTioZWzhTtgNmOXHNqawdaVW1WWaHfcGESgVk194kNtFga9baY+oyy1Lw2IisA+oDd4frbSYAmmT5beTuWGjRTBfFVeEYSoFl+V3N0tUoFiJNOLfbYnza8xVtvLhu2OmnzMY9VdY9Mo517BJ1As9YM0URAykq3UO4QtjtOiiSxMwQvtyHj27yp5xbNfGVLwOEzNPEkE3FLLBzcZA6XDkC7J90Uh2ogWP+TYkt5Ck3C7PvwwXIfnq76gTEfWNscHAQsah3e+l0bSfRdy909WosO9kvwIIsdGDTdw3MqTe4S5P7+7pL65fahWZW3+bh+s0ck7H0zxJWIvNQ5Orfo5L3Omcu13xrxnQtpVy5vSeWmRMaWV67doAJGlcQ07BzS4WGHvIbSX5EFEIaWdjjkEAl2AsqN0O6cVWzcfzADMBzpT5igCldY+VnzEN4dVzfww/x1mM4RqBjJFtMpDJcfFpoZYxvPKtjr0P4tpG9f+a5Tea8cAm/FMKNMGjpQ25EpbNr0gVRq4RTKluBAMIOG0hhNMf2fVs5dKIVWfsXe+KUeqVZjbzUcOdrdgthiIEbMMSr0Ueo17qDa6bK4AGKZ2lsYiHf7K+82IRmD2Dp7h9cpDqyYk1uBMpQHNzVue6JZOasmPhcKbVHgBkDb2Z26UDu8kHuUoQ8PeWFI5aU2SOZuQXQDtJ3JGebHJKgpzipV9rA73HOUYE1ntcBzLtEAfx305i1hk4N5VABA2sRqEdc+nf0SzXZMkYhFGNoEi2BaVKd6ZD/PdQtirx0iTxz0bbb6tpWx9s03IUfhARg0xXBOYMAkxsyuaU2uoNCaOyurW1edBrgzvbxWmZJmXcccUSj5pU0tE9T5/ZdG3m4UvSkAhtaUOa8DGElE4Tsr2nRkrIgIcDSja1E0MzUWwG46QEob6duYf1nbf2O8YljZkB/0GE3mNWm6R8ppjvSUYQJs5ZiFC+QseQOAihh/65ShxqhBl+slmAzR6jXJ3RahbnpZeaBylVJGeu9EKyXT0qSLjd6Ol+eDMgZKNArzcE9As/S46gicKMKHY2kJaWPcaopDq+n1r7erzSo9KJXap2vr6HV4enmmhrpskIGnVXoedr4tb+QzwjS5kYeYBkLb7G94mkL+XsrFf0+GoorMAn8NmvOwHnJG91cf+QFD3Ejjt5RRIXk2pNnT3gdX62ZkpvJYT9/FczjfUHq3K2i7AkaWoivgjIgV+2HMx4xPQG8B1OZbqseMoU+/Y8anXYcF8M0nqp0haenh+OTYBOQkZHh6hvwBqFqYpiG/5wZ2zHibjng99kOYL0P+0COq+VAzyW8LUJjMbx3u4fpX8FpdeOHEoJ6LHX6JN/vR4ghwxrN27c9rHr0dD88/CU7mFs69in1zuMez69uBQ7yI0k/BPYbAQgYtft07WJ9MBWBLPxdyBUQUDAqWMqzmqj3NTS/AYARLZi8W5Idmej7BZot7SMimh9z6VUQsTKy1CFU8wCDBP4zRJwDCM+BaUv5jtmjQVKsZHxm4NedbqIXGn2zX3rb2fdZaxTEo9iE/iNZtiBBxdI4q6BjqGEPGYvM5zM7a3p/LgUUM5+xXoLIae7eM3+gRlO9tPNM/Rk9hXFU+irFYyIzPUEFxAlErsCss3lXam04R7g8euNUYktEr/Lk33R//PoDXwRsHCyYIdmUlf6MIAJg6lTmYJat/yrd/y+Ikn0/seW1mn9t9NAZql3941qrGXfKE49qScdItq4KJzPJQkYM8a6BzVKVUwcDqUOtPha9rrzTubo9SDbz9pnB8eFio+tj8Wvr2b4QhoOxb9rX95gwQfvVCwV/AcEkIH4c7+v6R8azxBBM7ggsDQ5gABPwfz2f1VRqZH2ETfD3LB1kWIpETcgaKAdFIBcrlKmOKwEQeJz0Gqlg5pPBE+KwI7FHaxLGWzASKlqY1oCnJ2JcYiTKjIEMLCouCH5mKRBOpnqRYFHFWrAmPYHKKmWB5JQHlkaVunD2d4IEBbJsj7stQnbPSZidoAXkEDgbnlHvI2SnrOFYEjyd4D2BmDDBNAs0x11SvLUZPIA3voRgP7XGs8Cg7dXoQJR6O8JfIwScQngKwXrnc5wo4kij4K+Z8Kkd0+BshCKXshK/lWAtiWis5iUgM/SmTEKTAcusssdFm/fpsyE51X77VFsprgtevDchOLvzHWv837k+/GfTZgemrMF2WJhXGLLDViW7hNte1PLu0yxQ+MjgH5NcHZLIwpEwkBDAUFPwrOAQMlgaHWhfAeRDPI7Ki5zHi8uZxqmoeEtnzDPKWzZOU7flMcabuAeQrUKlIpnQZSlCMGTJigeLFmR+qX4rCT/VRnOTIQZFrsVJSWWop839zCn2hiiRJlo3iJ1+efMFSpSuVI0lR5lNUv4bzTYplZm2X650+E6uD3lp622XaDMsLWDNgUJPLWgt6VZ9rkkO/Rr8lnYEA7nxhALpGtuDTYLf/zwM7MxHcuPPgyYs3H778+AsQKEiwEKHChIsQKUq0GLHiqFKjToMmLdp06NKjz4AhI8ZMmDJjfu4FxTZclCFLjvz/xyyZ/kb+JxqbCsnAYYednEnZaBEJi3Ew7LHXLrudcswBR623wUqEFZRx8dhzFC+RNAeHggCWBO9069CtS49Zc5qDRA6IITlJIu6rxb7poSyh5KSZVjmsJZ7QimlMpmw5suTJtUy+D2oVKVborkZlypXGCypUqlajynK1tuv0xSQNGtX7ZNh5JxTYLNkWA1LiDe8VOee0M84657wLil1zSYmbFtpqm8/GXFXqHv96bYmPfeozbqzjeucg8RsjUhdLNKSMTK7oi1Kzr33T0tbR1dM3MDQyNlGZOuimW+bpAfjf3ZTMupeKhaWVtY2tnSN7x06cOnPuwiUZOSDtx1T9bpBrsbHypRJMm549VoKuQNm+FrLYtAxaLd0rcibCsNdnJWS1c8CH9OWL8zLY4FwsBjtqnt2G+Y2vacx1gum073ReeRqNCp54o7RoeOJDPs8WOpZPm4WOW1Q/caP8cE4YABoCABTylAIiCgBADinolAJAAZFcPyN4s5J4jTd4i3f4CO/xFZ7ja3yDb/Fd2qLWXl01acG1HFagZeh8hdf4CC/wPG1/gcuVKnxie9cLRi/Xry9bZdp7odFo6+PXO/8c5mp84rLZ3rILO0UGc9nRGcwo4v1X7JpzZ9Rk1em8HDqIuMe9PI8PzaaTnOpIlYSLIevZTz2VJaPnt4PBAr9sjoctyDAeLEQHb48rCzqWkAEGL/iGGEdmtCwmrSmaBSGxfNjQJn/AgjBBXJhSpygCuAxhwdC1GAGCPeN6gyKLKRkCOTOhxhEgGdCoNhTwsCAmI+pUyJHUAiz+HCeXqsWC2LQpm08GV1sQx6BycZxpamNz+bBnKObrAHFszAU9cIoJMcM5koZeYYuk8DJ2wI64AC/jklTuAMORrA0FXoqX4au4oHk++SaJFJ0vqVZFi4TlFQrrUg==) format("woff2")}
-:root{--mono:"Track Mono",ui-monospace,"SF Mono",Menlo,monospace;--round:var(--mono);--gold:#876105;
-  --rand-a:inset 0 0 0 1px rgba(15,23,42,.075),0 1px 3px rgba(15,23,42,.05);--rand-s:inset 0 0 0 1px rgba(15,23,42,.08)}
+:root{--mono:"Track Mono",ui-monospace,"SF Mono",Menlo,monospace;--round:var(--mono)}
 
   :root{--gold:#F5C451;--surface:rgba(255,255,255,.035);--rand-a:inset 0 0 0 1px rgba(255,255,255,.075);--rand-s:inset 0 0 0 1px rgba(255,255,255,.07)}
 
 /* Rand der Blätter (v274, sein Bild 12.12.: „Umrandung unterbricht links und rechts oben“): als Umriss statt als Schatten nach innen. Den inneren Schatten übermalte der
    deckende, feste Kopf (v273); ein Umriss liegt über allem Inhalt des Blatts. Farbe wie --rand-a darüber; Vollbild-Blätter ohne Rand. Steht nach dialog:focus, damit er bleibt */
-:root{--rand-l:rgba(15,23,42,.075)}
+
 :root{--rand-l:rgba(255,255,255,.075)}
 dialog,dialog[open]{box-shadow:0 30px 80px -24px rgba(0,0,0,.8);outline:1px solid var(--rand-l);outline-offset:-1px}
 #lsheet{outline:none}
@@ -1689,17 +1651,16 @@ small .pokal{margin:0 0 0 .3em}
 .ov .k{font-weight:400;color:var(--muted)}
 #v-heute.dicht .ov{grid-template-columns:6px auto minmax(0,1fr) auto}
 #v-heute.hoch .ov{grid-template-rows:auto auto auto;align-content:start;row-gap:0;padding:16px 16px 0;overflow:hidden}
-#v-heute.hoch .ov-k{gap:8px}
+
 #v-heute.hoch .ov .k{font-size:var(--t-text);font-weight:400}
 #v-heute.hoch .ov .v{font-size:clamp(26px,calc(var(--oh) * .21),30px);margin-top:6px;line-height:1.12}
 #v-heute.hoch .ov .s{font-size:var(--t-klein);color:var(--mid);margin-top:4px}
 /* Linie der Karte: am Boden über die ganze Breite (WebKit zieht ein SVG nicht über left/right in die Breite, deshalb width) */
-.ov-g{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--c) 70%,transparent)) drop-shadow(0 0 9px color-mix(in srgb,var(--c) 55%,transparent))}
-.ov-g path{vector-effect:non-scaling-stroke}
+
 /* Kleine Kartenform: Das Leuchten der ganzen Grafik zog am iPhone einen dunklen Kasten um Linie und Fläche (v201), deshalb leuchtet dort nur die Linie, ohne Fläche */
 #v-heute:not(.hoch) .ov-g{filter:none}
 #v-heute:not(.hoch) .ov-g .g-area{display:none}
-#v-heute.hoch .ov-g{grid-area:auto;justify-self:stretch;position:absolute;left:3px;right:auto;bottom:7px;width:calc(100% - 3px);max-width:none;height:30%;margin:0;aspect-ratio:auto}
+
 /* Woche als sieben feine Striche */
 .ov-w i{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .ov-w i.an{background:linear-gradient(90deg,var(--c),var(--c2))}
@@ -1735,7 +1696,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
    Der Ring liegt in ::before (::after trägt meist die Tippfläche; an der Leiste unten umgekehrt): in --hn-facher Größe gebaut und verkleinert, darin ist 1px genau ein Gerätepixel
    (Rahmen = Linie, Innenabstand = die zwei Pixel dahinter); drei Masken schneiden die Mitte frei. Bei festen Ecken braucht der Ring die Ecke mal --hn.
    Wandernde Markierungen (.seg2, Leiste unten) sind selbst der Ring: Ihr transform endet deshalb mit der Verkleinerung. Werte und Messung: BEREICHE.md, „Design im Einzelnen“; tests/auswahl.js, tests/glas.js. */
-:root{--hn:1;--hp:calc(1px/var(--hn));--gl:11,18,32;--gk:255,255,255;
+:root{--hn:1;--hp:calc(1px/var(--hn));
   --g-aus:linear-gradient(180deg,transparent calc(var(--hp)*3),rgba(var(--gl),0.063) calc(var(--hp)*3),rgba(var(--gl),0.063) calc(var(--hp)*3.5),rgba(var(--gl),0.05) calc(var(--hp)*4.5),rgba(var(--gl),0.041) calc(var(--hp)*5.5),rgba(var(--gl),0.037) calc(var(--hp)*6.5),rgba(var(--gl),0.032) calc(var(--hp)*7.5),rgba(var(--gl),0.028) calc(var(--hp)*8.5),rgba(var(--gl),0.024) calc(var(--hp)*9.5),rgba(var(--gl),0.019) calc(var(--hp)*10.5),rgba(var(--gl),0.019) calc(var(--hp)*11.5),rgba(var(--gl),0.015) calc(var(--hp)*12.5),rgba(var(--gl),0.015) calc(var(--hp)*13.5),rgba(var(--gl),0.0105) calc(var(--hp)*14.5),rgba(var(--gl),0.0105) calc(var(--hp)*15.5),rgba(var(--gl),0.0105) calc(var(--hp)*16.5),rgba(var(--gl),0.006) calc(var(--hp)*17.5),rgba(var(--gl),0.006) calc(var(--hp)*18.5),rgba(var(--gl),0.006) calc(var(--hp)*19.5),rgba(var(--gl),0.006) calc(var(--hp)*20.5),rgba(var(--gl),0.006) calc(var(--hp)*21.5),rgba(var(--gl),0) calc(var(--hp)*22.5)),linear-gradient(0deg,transparent calc(var(--hp)*3),rgba(var(--gl),0.054) calc(var(--hp)*3),rgba(var(--gl),0.054) calc(var(--hp)*3.5),rgba(var(--gl),0.041) calc(var(--hp)*4.5),rgba(var(--gl),0.037) calc(var(--hp)*5.5),rgba(var(--gl),0.028) calc(var(--hp)*6.5),rgba(var(--gl),0.024) calc(var(--hp)*7.5),rgba(var(--gl),0.024) calc(var(--hp)*8.5),rgba(var(--gl),0.019) calc(var(--hp)*9.5),rgba(var(--gl),0.015) calc(var(--hp)*10.5),rgba(var(--gl),0.015) calc(var(--hp)*11.5),rgba(var(--gl),0.0105) calc(var(--hp)*12.5),rgba(var(--gl),0.0105) calc(var(--hp)*13.5),rgba(var(--gl),0.0105) calc(var(--hp)*14.5),rgba(var(--gl),0.006) calc(var(--hp)*15.5),rgba(var(--gl),0.006) calc(var(--hp)*16.5),rgba(var(--gl),0.006) calc(var(--hp)*17.5),rgba(var(--gl),0.006) calc(var(--hp)*18.5),rgba(var(--gl),0) calc(var(--hp)*19.5));
   --g-pix:0 calc(var(--hp)*-1) 0 0 rgba(var(--gl),0.1),0 var(--hp) 0 0 rgba(var(--gl),0.087),calc(var(--hp)*-1) 0 0 0 rgba(var(--gl),0.062),var(--hp) 0 0 0 rgba(var(--gl),0.062),calc(var(--hp)*-2) 0 0 0 rgba(var(--gk),0.44),calc(var(--hp)*2) 0 0 0 rgba(var(--gk),0.44)}
 @media (-webkit-min-device-pixel-ratio:2),(min-resolution:2dppx){:root{--hn:2}}
@@ -1798,7 +1759,7 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .hk.gross .hk-v{font-size:var(--t-gross)}
 .hk:active{opacity:var(--gedrueckt)}
 /* Gesundheit: Werte der Nacht als Kacheln zu zweit (seine Wahl B 19.12.): Name, Zahl, eigener Bereich mit Punkt, Stand */
-.er-satz{margin:-4px 4px 12px}
+
 .gw-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
 .gw-s.gw-gut{color:var(--good)} .gw-s.gw-er2{color:#30D158} .gw-s.gw-er1{color:#FFD60A} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600} .gw-s.gw-blh{color:var(--pf-belastung)}
 /* Heute (seine Wahl B 19.12., sein Bild: Kurven ohne Aussage und ohne Schein): Linien mit dem Schein der übrigen Graphen, Teile der Erholung, Phasen der Nacht */
@@ -4639,8 +4600,7 @@ function zonenHTML(hz) {
    Ohne gespeicherte Strecke (ältere Läufe) zeichnet die App die Strecke ins Bild. Das Bild bleibt nur im Speicher (je Lauf, Größe, hell/dunkel einmal geholt), nie in den Daten.
    Ohne iPhone-App und im Test-Browser: die Strecke auf leerer Fläche (karteXY). Tipp: Apple Maps im Vollbild (karteVoll). */
 const kBild = {}; let kNr = 0;
-const kDunkel = () => true;   // nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“)
-const kKey = (r, w, h) => r.id + ':' + w + 'x' + h + (kDunkel() ? 'd' : 'h');
+const kKey = (r, w, h) => r.id + ':' + w + 'x' + h + 'd';
 const kKann = r => !!(HUELLE && hInfo.route && r && (r.rt || (r.dv === 3 && /^[0-9A-Fa-f]{8}-/.test(r.h || ''))));
 /* Verdeckt unten (4-16, v331): Auf der Laufseite liegt die Zahlenleiste auf der Karte (rund 100 von 300 Punkten). Die Strecke liegt darum im freien Teil darüber; die iPhone-App bekommt das Maß
    als „unten“ und rückt den Ausschnitt ebenso (ab 4.6, ältere überlesen es). */
@@ -4655,7 +4615,7 @@ function karteXY(rt, w, h0, unten) {
 const K_ART = [['tempo', 'Tempo', 'langsam', 'schnell'], ['puls', 'Puls', 'Zone 1', 'Zone 5'], ['hoehe', 'Höhe', 'tief', 'hoch']];
 let lFarbe = 'tempo';
 function kStufen(r, art) {
-  const rt = r.rt, n = rt.length - 1, d = (a, b) => { const p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180; return 6371000 * Math.hypot((b[1] - a[1]) * Math.PI / 180 * Math.cos((p1 + p2) / 2), p2 - p1); };
+  const rt = r.rt, d = (a, b) => { const p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180; return 6371000 * Math.hypot((b[1] - a[1]) * Math.PI / 180 * Math.cos((p1 + p2) / 2), p2 - p1); };
   if (art === 'puls') { if (!r.ku || !r.ku.p.some(x => x)) return null; const g = zGrenzen();
     return rt.slice(1).map((p, i) => { const t = (rt[i][2] + p[2]) / 2, v = r.ku.p[Math.min(r.ku.p.length - 1, Math.floor(t / r.ku.z))]; return v ? g.filter(x => v >= x).length : -1; }); }
   if (art === 'hoehe') { const h = rt.map(p => p[3]), lo = Math.min(...h), hi = Math.max(...h); if (hi - lo < 3) return null; return rt.slice(1).map((p, i) => Math.min(4, Math.floor(((h[i] + p[3]) / 2 - lo) / (hi - lo) * 5))); }
@@ -4666,7 +4626,7 @@ function kStufen(r, art) {
 }
 function karteHTML(r, w, h, unten) {
   const k = kKey(r, w, h), b = kBild[k], hin = i => '<div class="k-flaeche" data-karte="' + esc(k) + '" style="aspect-ratio:' + w + '/' + h + '">' + i + '</div>';
-  if (b == null && kKann(r)) { kBild[k] = ''; hPost({ art: 'karte', nr: ++kNr, id: r.h || '', rt: r.rt || null, w, h, unten: unten || 0, dunkel: kDunkel(), stil: r.rt ? 'ohne' : 'tempo', key: k }); }
+  if (b == null && kKann(r)) { kBild[k] = ''; hPost({ art: 'karte', nr: ++kNr, id: r.h || '', rt: r.rt || null, w, h, unten: unten || 0, dunkel: true, stil: r.rt ? 'ohne' : 'tempo', key: k }); }
   const bild = b && b.b ? '<img class="k-bild" src="' + esc(b.b) + '" alt="Karte der Strecke">' : '';
   if (!r.rt) return bild ? hin(bild) : b === '' ? hin('') : '';   // ohne Strecke: das Bild der App, während es lädt die Fläche, ohne Antwort nichts
   const xy = b && b.xy && b.xy.length === r.rt.length ? b.xy : karteXY(r.rt, w, h, unten), st = kStufen(r, lFarbe) || kStufen(r, 'tempo') || [], f = v => v.toFixed(1);
@@ -5963,7 +5923,7 @@ function exSpark(hist, t, c) {
    Ohne Plan gilt die Regel aus v90: „Übungen“ zeigt, was in den vier Wochen bis zur jüngsten Einheit dran war (gemessen an ihr und nicht an heute: Nach einer Pause bliebe die Liste
    sonst leer), der Rest heißt „Ältere Übungen“. Die Zeilen werden erst gebaut, wenn die Zeile offen ist (bei ihm 61 Übungen mit je bis zu 150 Einheiten). */
 function kExListe() {
-  const pre = tMode === 'year' ? String(tYear) : tYM, when = tMode === 'year' ? pre : 'im ' + MONTHS[+tYM.slice(5) - 1];
+  const pre = tMode === 'year' ? String(tYear) : tYM;
   const rows = kExs().map(x => { const hist = kHist(x.id); return { x, hist, last: hist[hist.length - 1] || null }; })
     .sort((a, b) => (b.last ? b.last.d : '').localeCompare(a.last ? a.last.d : '') || a.x.n.localeCompare(b.x.n, 'de'));
   if (!rows.length) return null;
@@ -7379,7 +7339,7 @@ function einBilanz(d, merk) {
   const day = kDay(d), m = (K.meta || {})[d], dl = !!(m && m.dl), vs = []; let bes = 0, von = 0, rec = 0;
   const ue = day.map(x => {
     const h = dl ? [] : ohneDl(merk ? merk.H(x.id) : kHist(x.id)).filter(q => q.d < d), cur = { sets: x.sets, bw: exBw(x.id, d), di: kDi(x.sets, kDrop(d, x.id), d) }, vor = h[h.length - 1] || null,
-      b = setsBesser(cur, vor), r = !!recOf(x.sets, h, cur.bw), dp = dl ? null : einDelta(cur, vor), ew = einWert(cur) || { v: 0, w: false };
+      b = setsBesser(cur, vor), r = !!recOf(x.sets, h, cur.bw), dp = dl ? null : einDelta(cur, vor);
     bes += b.n; von += b.von; if (r) rec++;
     { const a = dl ? null : einAnteil(cur, vor); if (a != null) vs.push(a); }   // G1: gegen letztes Mal bei gleichem Körpergewicht; seit 18.12. nur gemeinsame Sätze, genau wie einDelta
     return { x, cur, vor, r, dp };
@@ -8804,7 +8764,7 @@ function hTrio(tk, e, bq) {
 const ovSetze = l => { const n = l.slice(); setE({ ovReihe: ovFolge().map(q => l.indexOf(q[0]) >= 0 ? n.shift() : q[0]) }); };
 const vwAus = () => !!(E.lay && E.lay.heute && E.lay.heute.h.indexOf('sec-h-erh') >= 0);
 function hKacheln() {
-  const tk = todayKey(), heute = parseKey(tk), l = [], tage = n => { const a = []; for (let i = n - 1; i >= 0; i--) a.push(keyOf(addDays(heute, -i))); return a; };
+  const tk = todayKey(), heute = parseKey(tk), l = [];
   /* Erholung: die Zahl von heute, darunter ihre Teile (HRV, Ruhepuls, Atmung, Schlaf) als Punkt im eigenen Bereich wie auf der Seite Erholung */
   const e = erHeute();
   if (e) { const s = erStufe(e.p);
@@ -11163,7 +11123,6 @@ function blZielB(tag) {
   const z = Math.round(clamp(f != null ? m * f / (l.length >= 7 ? schnitt(l) : alStuetz(BL_F, erProz(0, ER_K))) : m, 20, 90)), lo = Math.round((z - 10) / 5) * 5;
   return { z, lo, hi: lo + 20 };
 }
-const blZiel = tag => { const b = blZielB(tag); return b ? b.z : null; };
 /* Abstand zum Bereich in Prozentpunkten: darunter negativ, darüber positiv, im Bereich 0 */
 const blAbst = (p, b) => p < b.lo ? p - b.lo : p > b.hi ? p - b.hi : 0;
 function blVerh(tag) {

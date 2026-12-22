@@ -83,8 +83,8 @@ const messen = R => {
 
 lauf(async () => {
   const P = pruefer('Design-Regeln');
-  for (const [breite, hell] of [[390, false], [320, true]]) {
-    const B = ' (' + breite + ' px' + (hell ? ', hell' : ', dunkel') + ')';
+  for (const [breite, hell] of [[390, false], [320, true]]) {   // hell: das iPhone steht auf „hell“; die App bleibt dunkel (seit v325 nur noch ein Aussehen)
+    const B = ' (' + breite + ' px' + (hell ? ', iPhone auf hell' : '') + ')';
     const o = await oeffnen({ daten: beispiel(), breite, hell, url: process.env.ALT ? 'file://' + process.env.ALT + '/index.html' : undefined }), p = o.page, alle = { schrift: new Set(), schriftAlt: new Set(), rund: new Set(), rundAlt: new Set(), milch: new Set(), teil: new Set(), teilAlt: new Set(), tipp: new Set(), luft: new Set() };
     let teile = 0, orte = 0;
     const lesen = async () => { const m = await p.evaluate(messen, REGELN); teile += m.n; orte++; Object.keys(alle).forEach(k => m[k].forEach(x => alle[k].add(x))); };
