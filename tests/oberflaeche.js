@@ -297,5 +297,47 @@ lauf(async () => {
     p.ok('Reste des Planers bleiben auch nach einem Jahr', g.pf.nd.x1 === '2025-12-03' && !!g.pf.lu['2025-12-03'] && g.pf.ww[mo].sport === 21 && !!g.cl.c1 && g.wp[mo].a.a1.x === 'Aufgabe', JSON.stringify(g).slice(0, 300)); await y.browser.close();
   }
 
+  /* ---------- Bedienung und Kleinigkeiten ---------- */
+  {
+    const kp = {}; for (let i = 0; i < 40; i++) { const m = new Date(2026, 11, 9 - i).getTime(); kp[vor(i)] = { sl: 440 + i % 5 * 6, na: m - 36e5 + (i % 4) * 6e5, nb: m + 7 * 36e5, nv: 60 + i % 5, nh: 50 + i % 3, no: 96, nr: 14 + (i % 3) * 0.2, pw: 15, pr: 90, pk: 240, pt: 80, rp: 50 + i % 3, sc: 8000 + i * 50 }; }
+    const runs = { r1: { d: vor(2), m: 5000, s: 1800, hr: 150, a: 'z2', dv: 3, km: [[360, 150], [360, 150], [340, 151], [380, 150], [360, 150]] } }, we = {}; for (let i = 0; i < 40; i += 2) we[vor(i)] = 80 + i % 4 / 10;
+    const K = { ex: { a: { n: 'Bankdrücken' } }, log: { [vor(1)]: { a: [[80, 8]] }, [vor(8)]: { a: [[80, 10]] } }, meta: { [vor(1)]: { dur: 3000, plan: 'p1' }, [vor(8)]: { dur: 3000, plan: 'p1' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'a', sets: 1 }], o: 1 } } };
+    const y = await auf(leer({ T: { runs, hk: {}, vo: {}, kp }, W: { entries: we, goal: null }, K }), { skript: HUELLE }), page = y.page;
+    await page.evaluate(() => { window.TrackHuelle.info({ app: '4.5', health: 'an' }); window.TrackHuelle.lernplan({ verbunden: true, status: 200 }); }); await kurz(page);
+    const druck = async sel => { await page.$eval(sel, e => e.scrollIntoView({ block: 'center' })); const b = await (await page.$(sel)).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + 12); await page.mouse.down(); await kurz(page, 750); await page.mouse.up(); await kurz(page, 250); };
+    const luft = v => page.evaluate(q => { const e = document.querySelector(q + ' .sec'), n = document.createRange(); n.selectNode(e); const r = e.getBoundingClientRect(), z = [...document.querySelectorAll(q + ' .card,' + q + ' .gwk')].map(c => c.getBoundingClientRect()).filter(c => c.height && c.top > r.top); return Math.round(Math.min(...z.map(c => c.top)) - r.bottom); }, v);
+    const fett = () => page.evaluate(() => [...document.querySelectorAll('.view:not([hidden]) *, dialog[open] *')].filter(e => { const s = getComputedStyle(e); return /^"?Track Mono/.test(s.fontFamily) && +s.fontWeight >= 600 && e.getClientRects().length && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()); }).map(e => e.textContent.trim()));
+
+    await bereich(page, 'heute'); await page.click('#v-heute .gwk[data-v="sl"]'); await kurz(page, 500);
+    const zur = () => page.evaluate(() => { const z = document.querySelector('#sl-zur'), x = [...document.querySelectorAll('#slsheet .x')].pop(), d = x.closest('dialog').getBoundingClientRect(); return [!z.hidden, Math.round(d.right - x.getBoundingClientRect().right)]; });
+    let t = await zur(); p.ok('Schlaf von Heute aus: kein „‹ Schlaf“ (dort war er nicht), Schließen steht rechts', !t[0] && t[1] < 40, JSON.stringify(t)); await blaetterZu(page);
+    await reiter(page, 'gewicht', 'nacht'); await page.click('#v-gewicht [data-g="schlaf"] h1'); await kurz(page, 500); await page.evaluate(() => { const b = document.querySelector('#sl-body [data-slm], #sl-body [data-slz], #sl-body button.gwk, #sl-body .entries button'); if (b) b.click(); }); await kurz(page, 500);
+    t = await zur(); p.ok('… Gegenfall: aus der Übersicht heraus gibt es den Weg zurück', t[0], JSON.stringify(t)); await blaetterZu(page);
+    t = await page.evaluate(() => ['bett', 'auf', 'eff'].map(v => { const e = document.querySelector('#v-gewicht .gwk[data-v="' + v + '"]'); return e ? getComputedStyle(e.querySelector('.nw-n'), '::before').backgroundColor + e.style.getPropertyValue('--pg') : ''; }));
+    p.ok('Eingeschlafen und Aufgewacht tragen die Farbe des Schlafs', t[0] && t[0] === t[2] && t[1] === t[2], t.join(' | '));
+    p.ok('Der Kopf „Geschlafen“ ist für VoiceOver ein Knopf', await page.$eval('#v-gewicht .n-hero', e => e.getAttribute('role') === 'button' && /^Geschlafen \d/.test(e.getAttribute('aria-label') || '')), '');
+    const vorher = await luft('#v-gewicht'); await druck('#v-gewicht .gwk[data-v="eff"]'); t = await luft('#v-gewicht');
+    p.ok('Seite anpassen: Überschriften liegen nicht auf ihrer Karte', vorher === 6 && t >= 6, vorher + ' → ' + t); await page.click('#bb-fertig'); await kurz(page);
+
+    await bereich(page, 'heute'); await druck('#v-heute .gwk[data-v="sl"]');
+    t = await page.evaluate(() => [...document.querySelectorAll('#v-heute .bb-x')].map(e => e.getAttribute('aria-label')));
+    p.ok('Seite anpassen nennt jede Kachel nur beim Namen', t.includes('Gewicht ausblenden') && t.includes('Atemfrequenz ausblenden') && t.every(q => q.length < 34 && !/\d/.test(q.replace('SpO2', ''))), t.join(' | '));
+    await page.evaluate(() => document.querySelector('#v-heute .gwk[data-v="nr"] .bb-x').click()); await kurz(page);
+    await page.evaluate(() => document.querySelector('.bb-weg [data-bb="std"]').click()); await kurz(page, 300); const nach = JSON.stringify((await gespeichert(page)).E.lay || {});
+    const kn = await page.$('#toast:not([hidden]) button'); if (kn) await kn.click(); await kurz(page, 300); t = (await gespeichert(page)).E.lay;
+    p.ok('„Ursprüngliche Anordnung“ lässt sich zurücknehmen', !/vw-nr/.test(nach) && !!t && /nr/.test(JSON.stringify(t)), nach + ' → ' + JSON.stringify(t)); if (await page.isVisible('#bb-fertig')) await page.click('#bb-fertig');
+    p.ok('Kacheln Gewicht und Training nennen VoiceOver ihren Wert', await page.evaluate(() => /^Gewicht \d/.test((document.querySelector('#v-heute .hk-gewicht') || document.body).getAttribute('aria-label') || '')), '');
+
+    await reiter(page, 'training', 'kraft'); t = await page.$eval('#v-training', e => e.textContent); p.ok('Plan: „zuletzt gestern“ klein geschrieben', /zuletzt gestern/.test(t) && !/zuletzt Gestern/.test(t), (t.match(/.{12}zuletzt.{9}/) || [''])[0]);
+    t = await fett(); await reiter(page, 'gewicht', 'gewicht'); await page.click('#v-gewicht [data-w="add"]'); await kurz(page, 400); t = t.concat(await fett()); p.ok('Zahlen sind nirgends künstlich fett (Track Mono gibt es nur in 400)', !t.length, t.join(' | ')); await blaetterZu(page);
+    await laufAuf(page, 'r1'); t = await page.evaluate(() => [...document.querySelectorAll('.l-dv')].map(e => e.textContent + (getComputedStyle(e.querySelector('i')).display !== 'none' && e.querySelector('i').getBoundingClientRect().width > 1 ? '|' : ''))); p.ok('Abschnitte: ±0 ohne Balken, sonst mit', t.length === 5 && t.every(q => /±0/.test(q) !== /\|/.test(q)), t.join(' ')); await blaetterZu(page); await bereich(page, 'heute');
+
+    await page.click('#gear'); await kurz(page, 400); const da = await page.$('#es-body [data-h="seite"][data-v="server"]'); if (da) { await da.click(); await kurz(page, 400); }
+    await page.evaluate(() => { window.__post = []; const b = document.querySelector('#es-body [data-h="lpaus"]'); if (b) b.click(); }); await kurz(page, 100); t = await page.evaluate(() => window.__post.filter(o => o.art === 'serverSchluessel').length);
+    await page.evaluate(() => { const b = document.querySelector('#es-body [data-h="lpaus"]'); if (b) b.click(); }); await kurz(page, 100); const t2 = await page.evaluate(() => window.__post.filter(o => o.art === 'serverSchluessel').length);
+    p.ok('Server hat eine eigene Seite in den Einstellungen; Trennen gilt erst beim zweiten Tipp', !!da && t === 0 && t2 === 1, [!!da, t, t2].join());
+    p.ok('Bedienung: keine Fehler', !y.fehler.length, y.fehler.join(' | ')); await y.browser.close();
+  }
+
   await p.ende();
 });

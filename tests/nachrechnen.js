@@ -190,11 +190,11 @@ lauf(async () => {
        Zählte der 15. Tag mit: (14 · 56 + 91) ÷ 15 = 58,3 → 58 (so rechnete v322 mit 28 Tagen). */
     { const kp = {}; for (let i = 14; i >= 1; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: 60 }) }; kp[vor(15)] = { rp: 50, hh: HH({ 20: 180 }) }; kp[TK] = { rp: 50, hh: HH({ 20: 90 }) };
       await laden(page, daten(kp)); const d = await heuteDoc(page);
-      gleich('Ziel nur aus den 14 Tagen davor: der 15. zählt nicht (Mitte 56, nicht 58), 6 über dem Ziel', [await held(), d && d.koerper.belastung.ziel_prozent], [['71', '6 über dem Ziel'], 56]); }
+      gleich('Ziel nur aus den 14 Tagen davor: der 15. zählt nicht (Mitte 56, nicht 58), 6 über dem Ziel', [await held(), d && d.koerper.belastung.ziel_prozent], [['71', '6 darüber'], 56]); }
     /* Daneben: nur heute und 4 Tage davor 90 min → 7 Tage: (5 · 135,322 + 2 · 90,215) ÷ 7 = 122,434; 28 Tage: (5 · 135,322 + 23 · 90,215) ÷ 28 = 98,270 → 1,2459 → 1,25 → „wie gewohnt“.
        Ziel: (4 · 71 + 10 · 56) ÷ 14 = 60,29 → 60 → 50–70; heute 71 → 1 über dem Ziel, Gegen Ziel +1. */
     await laden(page, daten(last(4)));
-    gleich('… Verhältnis 1,25 heißt noch „wie gewohnt“ (Grenze 1,3), Ziel 50–70, 1 darüber', [await held(), await leiste(), await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz')], [['71', '1 über dem Ziel'], ['50', '70'], '1,25', 'wie gewohnt', '+1%']);
+    gleich('… Verhältnis 1,25 heißt noch „wie gewohnt“ (Grenze 1,3), Ziel 50–70, 1 darüber', [await held(), await leiste(), await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz')], [['71', '1 darüber'], ['50', '70'], '1,25', 'wie gewohnt', '+1%']);
     /* Wortlaut an den Enden: 60 min = x, dann sind 180 min = 3x und 30 min = x ÷ 2 (gleiche Stufe). Heute und sechs Tage davor 180 min, Tage 7–27 zurück 60 min:
        7 Tage 3x; 28 Tage (7 · 3x + 21 · x) ÷ 28 = 1,5x → 2,00 → „zu viel auf einmal“. Mit 30 min: 0,5x ÷ ((3,5x + 21x) ÷ 28) = 0,5 ÷ 0,875 = 0,571 → 0,57 → „weniger als gewohnt“. */
     { const woche = min => { const kp = {}; for (let i = 27; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: i <= 6 ? min : 60 }) }; return kp; };
@@ -210,7 +210,7 @@ lauf(async () => {
     { const kp = last(7); for (let i = 20; i >= 0; i--) kp[vor(i)].nv = i ? 50 : 48;
       await laden(page, daten(kp));
       const d = await heuteDoc(page);
-      gleich('Ziel mit Erholung 43 % (Faktor stufenlos 0,797 gegen gewohnt 0,914): Mitte 55, 45–65, 6 darüber', [await held(), await leiste(), d && d.koerper.belastung.ziel_prozent], [['71', '6 über dem Ziel'], ['45', '65'], 55]);
+      gleich('Ziel mit Erholung 43 % (Faktor stufenlos 0,797 gegen gewohnt 0,914): Mitte 55, 45–65, 6 darüber', [await held(), await leiste(), d && d.koerper.belastung.ziel_prozent], [['71', '6 darüber'], ['45', '65'], 55]);
       await bereich(page, 'heute'); await page.waitForTimeout(100);
       gleich('… die Erholung dazu zeigt auf Heute 43 %', await page.$$eval('#v-heute .tr-k', l => l.map(k => k.dataset.v + ' ' + k.querySelector('b').textContent).filter(x => /^erholung/.test(x))), ['erholung 43%']); }
     /* Grenzen des Ziels: 28 Tage je 180 min → TRIMP 270,64 → 100 · (1 − e^(−2,4604)) = 91,5 → 91 %; Schnitt 91 → Ziel höchstens 90 → 80–100, im Ziel.
@@ -220,14 +220,14 @@ lauf(async () => {
       gleich('Ziel höchstens 90 (Schnitt 91): 80–100, im Ziel', [await held(), await leiste()], [['91', 'im Ziel'], ['80', '100']]);
       for (let i = 28; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 12: 10 }) };
       await laden(page, daten(kp));
-      gleich('Ziel mindestens 20 (Schnitt 4): 10–30, noch 6 bis zum Ziel', [await held(), await leiste()], [['4', 'noch 6 bis zum Ziel'], ['10', '30']]); }
+      gleich('Ziel mindestens 20 (Schnitt 4): 10–30, noch 6 bis zum Ziel', [await held(), await leiste()], [['4', 'noch 6'], ['10', '30']]); }
     /* Ab 7 Tagen mit Werten: sechs Tage davor → kein Ziel, keine Leiste; sieben → Mitte 56 (Schnitt aus sieben Tagen mit 56 %) → 45–65, heute 71 → 6 über dem Ziel */
     { const kp = {}; for (let i = 6; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: i ? 60 : 90 }) };
       await laden(page, daten(kp));
       gleich('Ziel: mit sechs Tagen davor noch keins', [await held(), await leiste()], [['71', 'Ziel ab 7 Tagen mit Werten'], []]);
       kp[vor(7)] = { rp: 50, hh: HH({ 20: 60 }) };
       await laden(page, daten(kp));
-      gleich('… mit sieben Tagen davor: 45–65, 6 über dem Ziel', [await held(), await leiste()], [['71', '6 über dem Ziel'], ['45', '65']]); }
+      gleich('… mit sieben Tagen davor: 45–65, 6 über dem Ziel', [await held(), await leiste()], [['71', '6 darüber'], ['45', '65']]); }
 
     /* f) Belastung von heute live aus den Pulsmessungen (Antwort der iPhone-App auf die Anfrage „stress“): Zeit je Stufe = Zeit bis zur nächsten Messung, höchstens 10 min;
           die letzte Messung zählt 1 min. 8:00 Puls 142, 8:30 Puls 60: 10 min (nicht 30) bei 140–145, 1 min bei 60–65 (unter der Schwelle).
@@ -424,9 +424,9 @@ lauf(async () => {
     const rt = [[50.1, 8.6, 0, 100], [50.105, 8.6, 750, 100], [50.1, 8.6, 1500, 100]];
     const runde = m => ({ q: { d: '2026-12-01', m, s: 1560, hr: 148, a: 'z2', dv: 3, rt }, a: { d: '2026-12-08', m: 5000, s: 1500, hr: 150, a: 'z2', dv: 3, rt } });
     const gleicheRunde = async runs => { await laden(page, cd(runs)); await lauf1('a'); return page.evaluate(() => { const k = [...document.querySelectorAll('#an-body .l-fazit')].slice(1).map(e => e.innerText.replace(/\s+/g, ' ').trim()); return [/Gleiche Runde/.test(document.querySelector('#an-body').innerText), k.join(' | ')]; }); };
-    gleich('Gleiche Runde bei 8 % anderer Länge: nach der Pace 0:11 /km langsamer, Puls +2', await gleicheRunde(runde(5400)), [true, '0:11 /km langsamer als am 1. Dezember 2026, Puls +2 S/min']);
-    gleich('… bei 2 % nach der Zeit: 1:00 schneller', await gleicheRunde(runde(5100)), [true, '1:00 schneller als am 1. Dezember 2026, Puls +2 S/min']);
-    gleich('… knapp darüber nach der Pace: 0:05 /km schneller', await gleicheRunde(runde(5111)), [true, '0:05 /km schneller als am 1. Dezember 2026, Puls +2 S/min']);
+    gleich('Gleiche Runde bei 8 % anderer Länge: nach der Pace 0:11 /km langsamer, Puls +2', await gleicheRunde(runde(5400)), [true, '0:11 /km langsamer als am 1. Dezember 2026, Puls +2 /min']);
+    gleich('… bei 2 % nach der Zeit: 1:00 schneller', await gleicheRunde(runde(5100)), [true, '1:00 schneller als am 1. Dezember 2026, Puls +2 /min']);
+    gleich('… knapp darüber nach der Pace: 0:05 /km schneller', await gleicheRunde(runde(5111)), [true, '0:05 /km schneller als am 1. Dezember 2026, Puls +2 /min']);
     gleich('… andere Art auf derselben Runde: kein Vergleich', await gleicheRunde((x => { x.q.a = 'tp'; return x; })(runde(5000))), [false, '']);
     gleich('… daneben 9 % anders: keine gleiche Runde', await gleicheRunde(runde(5450)), [false, '']);
 

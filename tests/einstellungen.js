@@ -20,7 +20,7 @@ lauf(async () => {
 
   /* 1. Erste Seite: Sicherung und je Thema eine Zeile mit Wert; Unterseite und zurück */
   await einstSeite(p, '');
-  P.ok('Erste Seite auf Heute (seit v213 nur Allgemeines): Darstellung, Bereiche, Heute, Widget (ohne Kalender: die iPhone-App kennt ihn nicht)', (await einstZeilen(p)) === 'Darstellung | Bereiche | Heute | Widget', await einstZeilen(p));
+  P.ok('Erste Seite auf Heute (seit v213 nur Allgemeines): Darstellung, Bereiche, Heute, Server, Widget (ohne Kalender: die iPhone-App kennt ihn nicht)', (await einstZeilen(p)) === 'Darstellung | Bereiche | Heute | Server | Widget', await einstZeilen(p));
   P.ok('… mit Werten rechts: „Blau“ und „Alle an“', await p.evaluate(() => [...document.querySelectorAll('#es-body [data-h="seite"] b')].map(b => b.textContent).slice(0, 2).join(',')) === 'Blau,Alle an');
   P.ok('… und die Sicherung oben', !!(await p.$('#es-body .act[data-h="export"]')));
   await einstSeite(p, 'darst');
@@ -222,7 +222,7 @@ lauf(async () => {
   await q6.evaluate(() => window.TrackHuelle.info({ app: '4.1', health: 'an' }));
   await einstSeite(q6, '');
   P.ok('Erste Seite: „Über Track.“ und „Alle Daten löschen“ stehen unten, die Liste der Themen bleibt gleich', await q6.evaluate(() => { const b = document.querySelector('#es-body'), u = b.querySelector('[data-h="ueber"]'), w = b.querySelector('[data-h="weg"]');
-    return !!u && !!w && w === b.lastElementChild && !!(u.compareDocumentPosition(w) & 4) && getComputedStyle(w).textAlign === 'center'; }) && (await einstZeilen(q6)) === 'Darstellung | Bereiche | Heute | Widget', await einstZeilen(q6));
+    return !!u && !!w && w === b.lastElementChild && !!(u.compareDocumentPosition(w) & 4) && getComputedStyle(w).textAlign === 'center'; }) && (await einstZeilen(q6)) === 'Darstellung | Bereiche | Heute | Server | Widget', await einstZeilen(q6));
   P.ok('… ohne unlesbaren Stand keine Zeile dafür', !(await q6.$('#es-body [data-h="kaputt"]')));
   await q6.click('#es-body [data-h="ueber"]'); await q6.waitForTimeout(60);
   const ue = await text(q6, '#es-body');
@@ -272,7 +272,7 @@ lauf(async () => {
   await q6.evaluate(() => { window.TrackHuelle.info({ app: '4.1', health: 'an', server: { t: Date.now() - 36e5, s: 200 }, sicherung: { t: Date.now() - 6e4, ordner: 'Track.' } }); window.TrackHuelle.lernplan({ verbunden: true, status: 200 });
     window.__post = []; window.TrackHuelle.laeufe([{ id: 'hk-lauf-9', t: Date.now() - 864e5, m: 8000, s: 2700, hr: 150 }]); window.TrackHuelle.sichern(); window.TrackHuelle.hochladen(); }); await q6.waitForTimeout(300);
   P.ok('… Waage und Lauf aus Health sind wieder da, trotzdem keine Sicherung und nichts an den Server (keine Nacht)', (await gespeichert(q6)).W.entries['2026-11-26'] === 83.5 && Object.keys((await gespeichert(q6)).T.runs).length === 1 && (await sPosts()) === '', await sPosts());
-  await einstSeite(q6, 'heute'); const svs6 = await text(q6, '#es-svs'); await einstSeite(q6, '');
+  await einstSeite(q6, 'server'); const svs6 = await text(q6, '#es-svs'); await einstSeite(q6, '');
   P.ok('… Einstellungen sagen es: Sicherung und Server ruhen bis zum ersten Eintrag', (await text(q6, '#es-body')).includes('Ruht bis zum ersten Eintrag · zuletzt heute') && svs6.startsWith('Für Claude: ruht bis zum ersten Eintrag'), await text(q6, '#es-body'));
   await q6.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); window.__post = []; window.TrackHuelle.eingang([{ id: 'n-nach', art: 'notiz', x: 'Erster eigener Eintrag' }]); window.TrackHuelle.sichern(); window.TrackHuelle.hochladen(); }); await q6.waitForTimeout(300);
   P.ok('… der erste eigene Eintrag weckt sie: Sicherung des Tages und die Dokumente gehen wieder, der Merker ist weg; track-sicherung vom Morgen bleibt bis morgen (takt.svs)', await q6.evaluate(() => !localStorage.getItem('takt.sRuh')) && /^sicherung \| server:track-heute,track-koerper,/.test(await sPosts()) && !(await sPosts()).includes('track-sicherung'), await sPosts());

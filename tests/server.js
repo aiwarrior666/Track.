@@ -125,7 +125,7 @@ lauf(async () => {
       gleich('Gym: plaene nur mit den neuen Einheiten (P4)', [g4.plaene.name, g4.plaene.einheiten.map(e => e.name), g4.plaene.offen], ['Ganzkörper', ['Ganzkörper A', 'Ganzkörper B'], ['Ganzkörper A', 'Ganzkörper B']]); }
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     /* Stand in den Einstellungen */
-    await einstSeite(page, 'heute');
+    await einstSeite(page, 'server');
     p.ok('Einstellungen: Reihe heißt Server', /Server/.test(await text(page, '#es-body')));
     gleich('Einstellungen: noch nie hochgeladen', await text(page, '#es-svs'), 'Für Claude: lädt beim Verlassen der App hoch');
     await page.evaluate(() => window.TrackHuelle.hochgeladen({ t: Date.now(), s: 200 })); await kurz(page);

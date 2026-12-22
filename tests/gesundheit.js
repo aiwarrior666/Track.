@@ -21,6 +21,8 @@ const daten = kp => ({ S: { routines: [], running: null }, LY: {}, W: { goal: nu
 const legende = page => page.$$eval('#v-gewicht .ph-l > div', l => l.map(d => d.innerText.replace(/\s+/g, ' ').trim()));
 /* Seit 18.12. (PLAN-GESUNDHEIT.md): Kacheln der Nacht stehen bei „Erholung“, Dauer, Phasen und Schlaf-Werte bei „Schlaf“; die Hilfen wechseln vorher dorthin */
 const seite = async (page, v) => { const b = await page.$('#v-gewicht [data-g="sub"][data-v="' + v + '"]'); if (b && (await b.getAttribute('aria-pressed')) !== 'true') { await b.click(); await page.waitForTimeout(80); } };
+/* Zurück in die Übersicht „Schlaf“; aus einer Kachel direkt geöffnet gibt es seit v330 kein „‹ Schlaf“: dann schließen und über die große Zahl öffnen */
+const slZurueck = async page => { if (await page.isVisible('#sl-zur')) return page.click('#sl-zur'); await page.click('#sl-close'); await page.waitForTimeout(400); await page.click('#v-gewicht .n-hero'); };
 const nwKlick = async (page, v) => { await seite(page, 'erholung'); await page.click('#v-gewicht .gwk[data-g="kurve"][data-v="' + v + '"]'); };
 const kacheln = async page => { await seite(page, 'erholung'); return page.evaluate(() => [...document.querySelectorAll('#v-gewicht .gwk[data-g="kurve"]')].map(b => b.dataset.v + ':' + (b.classList.contains('aus') ? 'aus' : b.classList.contains('gut') ? 'gut' : b.classList.contains('kal') ? 'kal' : 'ok')).join(' ')) };
 
@@ -178,7 +180,7 @@ lauf(async () => {
     gleich('zurück auf 7 T: Feld fehlt wieder (7 ist der Anfang)', await page.evaluate(() => 'slt' in JSON.parse(localStorage.getItem('takt.v1')).E), false);
     await page.click('#sl-body .sec-a[data-sl]'); await page.waitForTimeout(400);
     gleich('„30 Tage“ führt zu Letzte 30 Tage mit Zurück', [await slH(), await page.evaluate(() => !document.querySelector('#sl-zur').hidden)], [['Letzte 30 Tage', 'Schlafphasen', 'Rhythmus', 'Dauer'], true]);
-    await page.click('#sl-zur'); await page.waitForTimeout(400);
+    await slZurueck(page); await page.waitForTimeout(400);
     await page.click('#sl-body .ph-l'); await page.waitForTimeout(400);
     gleich('zurück, dann Tipp auf die Phasen-Karte: wieder 30 Tage', (await slH())[0], 'Letzte 30 Tage');
     await page.click('#sl-close'); await page.waitForTimeout(400);
@@ -566,19 +568,19 @@ lauf(async () => {
       return [!!s.querySelector('.sl-fl'), s.querySelectorAll('.sl-pt').length, JSON.parse(s.dataset.pts).length, /^\d+\.\d+\.–\d+\.\d+\. · Ø /.test(JSON.parse(s.dataset.pts).pop()[2])]; })], [180, 'Ø 6 Monate', [true, 0, 26, true]]);
     gleich('6 M: Spanne oben beginnt wie die Achse (26 volle Wochen)', await page.evaluate(() => { const t = [...document.querySelectorAll('#sl-body .sl-tr svg > text')].map(x => x.textContent);
       return document.querySelector('#sl-body .sl-kopf .note').textContent.startsWith(t[t.length - 2] + ' – '); }), true);
-    await page.click('#sl-zur'); await page.waitForTimeout(400);
+    await slZurueck(page); await page.waitForTimeout(400);
     gleich('zurück auf die Nacht', await titel(), ['Schlaf', false]);
     await page.evaluate(() => document.querySelector('#v-gewicht .gwk[data-v="bett"]').click()); await page.waitForTimeout(400);   // seit 19.12. über die Kachel auf der Seite
     gleich('Eingeschlafen: Uhrzeit, ohne Fläche, Bestwerte früh/spät/Wochenende', [(await titel())[0], await text(page, '#sl-body .sl-hero .num'), await page.evaluate(() => !document.querySelector('#sl-body .sl-tr .sl-fl')),
       await page.$$eval('#sl-body .sl-bz .l > span', l => l.map(x => x.textContent))], ['Eingeschlafen', '23:30', true, ['Am frühesten', 'Am spätesten', 'Am Wochenende']]);
-    await page.click('#sl-zur'); await page.waitForTimeout(400);
+    await slZurueck(page); await page.waitForTimeout(400);
     await page.evaluate(() => document.querySelector('#v-gewicht .gwk[data-v="wz"]').click()); await page.waitForTimeout(400);
     gleich('Wach gewesen: Nächte ohne Aufwachen im Zeitraum', await page.$$eval('#sl-body .sl-bz .l > span', l => l.map(x => x.textContent)), ['Nächte ohne Aufwachen', 'Am häufigsten wach']);
-    await page.click('#sl-zur'); await page.waitForTimeout(400);
+    await slZurueck(page); await page.waitForTimeout(400);
     await page.click('#sl-body .sl-v[data-slm="pr"]'); await page.waitForTimeout(400);
     gleich('Rekord aus einer früheren Nacht: normale Zahl, kein Gold, kein Pokal (sein Wort 12.12.: „Gold ist was Besonderes“)', await page.evaluate(() => { const z = document.querySelector('#sl-body .sl-bz');
       return [z.querySelector('.l > span').textContent, !z.querySelector('.gold') && !z.querySelector('.pokal'), z.querySelector('small').textContent !== '9. Dezember 2026']; }), ['Meistes REM in einer Nacht', true, true]);
-    await page.click('#sl-zur'); await page.waitForTimeout(400);
+    await slZurueck(page); await page.waitForTimeout(400);
     await page.evaluate(() => document.querySelector('#sl-body [data-sl]').click()); await page.waitForTimeout(400);
     gleich('Verlauf folgt dem Zeitraum: Letzte 6 Monate, 26 Säulen je Woche', [await titel(), await page.$$eval('#sl-body .sl-svg', l => l[0].querySelectorAll('.sl-b').length)], [['Letzte 6 Monate', true], 26]);
     p.ok('Kopf des Blatts klebt, Überschriften und Graphen lassen sich nicht markieren', await page.evaluate(() => getComputedStyle(document.querySelector('#slsheet .sh-head')).position === 'sticky'

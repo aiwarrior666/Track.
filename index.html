@@ -245,7 +245,7 @@ dialog{overscroll-behavior:none}
 .feldknopf.leer{color:var(--muted)}
 .stepper{display:flex;align-items:center;gap:8px}
 .stepper button{flex:none;width:44px;height:44px;font-size:var(--t-blatt);line-height:1}
-.stepper input{text-align:center;font-weight:700;font-size:var(--t-blatt);padding:9px 8px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.stepper input{text-align:center;font-weight:400;font-size:var(--t-blatt);padding:9px 8px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .stepper .unit{flex:none;color:var(--muted);font-weight:500}
 .err{margin:0;color:var(--danger);font-size:var(--t-text);font-weight:500}
@@ -267,7 +267,7 @@ dialog{overscroll-behavior:none}
 .uw-fz{display:flex;align-items:center;gap:2px;margin-right:-6px}
 /* Beide Chip-Reihen gleich (Runde 2): links und rechts weich ausgeblendet, am Ende ein Abstand so breit wie die Blende (der letzte Chip steht dann ganz im Bild);
    --uw-cut rückt den rechten Rand ein, bis dort ein Chip angeschnitten steht (uwRand), sonst sieht man nicht, dass Arme bis Bauch folgen */
-.uw-f{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:-1px 0 -1px -15px;padding:1px 0 1px 15px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 24px),transparent)}
+.uw-f{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:-7px 0 -7px -15px;padding:7px 0 7px 15px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 24px),transparent)}
 .uw-f::-webkit-scrollbar{display:none}
 .uw-f::after{content:"";flex:none;width:18px}
 .uw-f[hidden]{display:none}
@@ -649,7 +649,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .c-eig{--pg:var(--pf-eig);--pc:linear-gradient(90deg,var(--pf-eig),var(--pf-eig2))}
 /* Gesundheit → Nacht (v242, sein Wort 9.12.: „high end, smooth und trotzdem definiert und scharf, minimalistisch“): Kacheln wie die Flächen von Fein (Glas, eine Haarkante, keine Linie),
    Zahl in Track Mono 400, Name klein mit Punkt in der Farbe des Werts, darunter eine Haarlinie mit dem eigenen Bereich und dem Wert als scharfem Punkt mit Ring */
-.n-hero{padding:2px 2px 4px}
+.n-hero{padding:2px 2px 0}
 .n-hero .sub{font-variant-numeric:tabular-nums}
 /* Seine Wahl 9.12. aus drei Varianten: „B“, eine Karte als Liste; je Wert eine Zeile: Name und Lage links, die Zahl rechts, darunter über die ganze Breite die Linie mit dem Bereich */
 .nws{display:block;background:var(--surface);box-shadow:var(--rand-a);border-radius:var(--r-karte);padding:2px 16px}
@@ -663,6 +663,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw b{grid-area:b;align-self:center;font-family:var(--mono);font-weight:400;font-size:var(--t-titel);letter-spacing:-.02em;word-spacing:-.15em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.05}
 .nw b small{font-family:var(--body);font-size:var(--t-neben);font-weight:500;color:var(--muted);margin-left:5px;letter-spacing:0;word-spacing:normal}
 .nw-b{position:relative;display:block;height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:9px 0 2px}
+.nw-b.ohne{background:none}   /* ohne Bereich keine leere Linie, der Platz bleibt (Audit v329, 4-17) */
 .nw-b i{position:absolute;top:-1px;height:3px;border-radius:1.5px;background:var(--pg)}   /* v247 (sein Wort 9.12.: „wie vorher, aber mit gleichen Farben und Intensität wie sonst in der App“): volle Farbe wie die Phasen-Leiste, Zahlen bleiben weiß */
 .nw-b em{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg))}
 .nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2.5px var(--surface-solid,var(--bg))}
@@ -776,7 +777,7 @@ button.sl-bz{width:100%;min-height:44px;font:inherit;color:inherit;background:no
 /* Seiten anpassen (v257): Blöcke, Wackeln, „–“ zum Ausblenden, Leiste mit „Fertig“ */
 .blk.wrap{display:contents}
 .view .blk.wrap:has(> .vw):not(:has(.gwk:not([hidden]))){display:none}
-.k-zul{margin:-2px 0 2px;text-align:center;font-size:var(--t-neben);color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}
+.k-zul{margin:-2px 0 0;text-align:center;font-size:var(--t-neben);color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}
 /* Leichte Woche (P6, Tafel A): leise unter dem Startknopf wie „Zuletzt“, ganze Zeile tippbar (44 px), das Wort etwas heller, Pfeil wie in Listen */
 .k-dl{align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-14px auto -8px;padding:0 14px;border:0;background:none;font:inherit;font-size:var(--t-neben);color:var(--muted);-webkit-tap-highlight-color:transparent}
 .k-dl span{color:var(--mid);font-weight:500}
@@ -790,7 +791,7 @@ button.sl-bz{width:100%;min-height:44px;font:inherit;color:inherit;background:no
 .blk[hidden]{display:none!important}
 .blk{-webkit-touch-callout:none}
 body.bearb .view .blk{-webkit-user-select:none;user-select:none;position:relative;overflow:visible!important}
-body.bearb .blk.wrap{display:block}
+body.bearb .blk.wrap{display:block} body.bearb .view>.blk.wrap>.sec{margin-bottom:6px}   /* als Block fällt der Abstand der Seite (12) weg: ohne das lag die Überschrift 6 px auf ihrer Karte (Audit v329, 4-6) */
 body.bearb .view .blk *{pointer-events:none}
 body.bearb .view .blk .blk,body.bearb .view .blk .bb-x{pointer-events:auto}
 @keyframes wackel{0%{rotate:-.35deg}50%{rotate:.35deg}100%{rotate:-.35deg}} @keyframes wackel-k{0%{rotate:-1deg}50%{rotate:1deg}100%{rotate:-1deg}}
@@ -823,14 +824,14 @@ body.bearb .top.klein .mark{visibility:hidden}
 .ph-g0{fill:var(--ph0)} .ph-g1{fill:var(--ph1)} .ph-g2{fill:var(--ph2)} .ph-g3{fill:var(--ph3)}
 .ph-bar{display:flex;gap:2px;height:3px;margin:12px 12px 14px 0}
 .ph-bar i{border-radius:1.5px;min-width:2px;background:var(--c)}   /* mit Schein seit dem Auftrag 19.12. („auch die dünne Phasenleiste“; v244 „Schlaf ohne Glow“ damit aufgehoben) */
-.ph-l{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding-right:12px}
+.ph-l{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 .ph-l div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ph-l span{display:flex;align-items:center;gap:8px;font-size:var(--t-neben);font-weight:500;color:var(--muted)}
 .ph-l span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent)}
 .ph-l span em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:var(--t-neben);letter-spacing:-.01em;word-spacing:-.35em}
 .ph-l b{font-family:var(--mono);font-weight:400;font-size:var(--t-blatt);letter-spacing:-.02em;word-spacing:-.4em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ph-l b small{font-family:var(--body);font-size:var(--t-neben);font-weight:500;color:var(--muted);margin:0 4px 0 3px;word-spacing:normal}
-.ng-sub{margin:-4px 0 10px}
+.ng-sub{margin:-4px 0 10px} .a-range .ng-sub{margin:0}
 .kv b span{font-size:inherit;color:inherit}
 .kv b small,.fig b small{word-spacing:normal}   /* „kg im Schnitt“: erbte sonst die −0,15 em der großen Zahl in Pixeln (−3 px), die Wörter klebten zusammen (Bild 9.12.) */   /* farbiger Wert in der Zeile (Kraft je kg, v242), sonst nähme er die Größe der Beschriftung */   /* Statistik (v242): gleiche Leisten, kein Knopf */
 /* Blatt „Fällig“ (v242) */
@@ -962,7 +963,7 @@ body{font-size:var(--t-text)}
 .toast.weg{animation:toastAus .18s cubic-bezier(.4,0,.6,1) forwards;pointer-events:none}
 .toast.weg>*{animation:glasInhaltAus .12s ease-in forwards}
 .toast[hidden]{display:none}
-.toast button{border:0;background:none;color:var(--accent);font-weight:600;font-size:var(--t-text);padding:6px 8px;position:relative}
+.toast button{border:0;background:none;color:var(--at);font-weight:600;font-size:var(--t-text);padding:6px 8px;position:relative}
 .toast button::after{content:"";position:absolute;inset:-8px}
 /* In einem Blatt gibt es keine Leiste: Der Hinweis sitzt dort am unteren Rand des Blatts statt mitten im Inhalt (17.12.: „weiter unten auf dem Bildschirm“).
    Ausnahmen: Blätter mit festem Fuß (er läge auf „Speichern“) und der Kalender („Heute“ unten links) behalten die alte Höhe; das Training füllt den Bildschirm bis zum Rand. */
@@ -1001,7 +1002,7 @@ dialog:not(:has(.fuss:not([hidden]))) .toast{bottom:calc(var(--kb,0px) + 22px)}
 .wd:first-child::after{left:auto;right:0}
 .wd{border:0;background:none;padding:4px 0 3px;border-radius:var(--r-teil);display:flex;flex-direction:column;align-items:center;color:var(--mid)}
 .wd small{font-size:var(--t-etikett);font-weight:600}
-.wd b{font-size:var(--t-wert);font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
+.wd b{font-size:var(--t-wert);font-weight:400;line-height:1.35;font-variant-numeric:tabular-nums}
 .wd.now{color:var(--ink);background:var(--surface);box-shadow:var(--rand-s)}   /* heute liegt in einer kleinen Linse aus Glas (v103), wie der gewählte Bereich in der Leiste unten */
 .wd:active{background:var(--surface)}
 .wk i,.cd i{display:flex;justify-content:center;gap:3px;height:6px}
@@ -1229,7 +1230,7 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 /* P10: Über Track. (Kopf wie ein kleines Etikett: Name in der Titelschrift mit dem Punkt der Marke, darunter die Version in Mono), kurze Absätze in Karten; Löschen rot und mittig am Ende */
 .ue-kopf{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 6px}
 .ue-kopf b{font-family:var(--display);font-size:var(--t-titel);font-weight:600;letter-spacing:-.01em}
-.ue-kopf b i{font-style:normal;color:var(--accent)}
+.ue-kopf b i{font-style:normal;background:linear-gradient(135deg,var(--sig-1),var(--sig-2) 50%,var(--sig-3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .ue-kopf span{font-family:var(--mono);font-size:var(--t-neben);color:var(--muted)}
 .ue-text p{margin:0;font-size:var(--t-text);line-height:1.45;color:var(--ink)}
 .ue-text p+p{padding-top:8px;border-top:.5px solid var(--line)}
@@ -1338,7 +1339,7 @@ button.lastx:active{background:var(--fill)}
 /* Überschrift einer Gruppe in einer Liste (Übungen im Gym nach Muskelgruppe): klein und grau, ohne Linie zur ersten Zeile darunter */
 .entries .grp{padding:11px 14px 3px;font-size:var(--t-neben);font-weight:600;color:var(--muted)}
 .entries .grp+li{border-top:0}
-.entries button.mon .fold .up,.entries button.mon .fold .down,.entries .xrow b,.fig b .up,.fig b .down{font-weight:700}
+.entries button.mon .fold .up,.entries button.mon .fold .down,.entries .xrow b{font-weight:600}
 .fold .ink{color:var(--ink)}
 .fig b span{font:inherit;color:inherit}
 .fig b .up,.fold .up{color:var(--good)}
@@ -1430,7 +1431,8 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 .x svg{width:12px;height:12px}
 
 .sec{font-family:var(--display);font-weight:700;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
-.view>.sec,.view>.blk.wrap>.sec{margin:8px 2px -6px}
+.view>.sec,.view>.blk.wrap>.sec{margin:12px 2px -6px}   /* 24 über jeder Überschrift (Leiter in DESIGN.md; bis v329 20 bis 32) */
+.view .er-kopf,.view .ph-card{margin-bottom:0}
 .sec small{font-size:var(--t-neben);font-weight:500;letter-spacing:0;color:var(--muted);margin-left:8px}
 /* Abschnittstitel mit Aktion rechts: ein kleines Plus (mit Wort, wo das Plus sonst missverständlich wäre) oder „Alle n“. Ersetzt die blauen Link-Zeilen unter den Listen. */
 .sec.has-a{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -2072,7 +2074,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       <span id="lbl-t-hr">Puls im Durchschnitt</span>
       <div class="stepper">
         <input id="t-hr" name="heartrate" type="number" inputmode="numeric" min="30" max="250" placeholder="0" aria-labelledby="lbl-t-hr">
-        <span class="unit">Schläge/min</span>
+        <span class="unit">/min</span>
       </div>
     </div>
     <div class="fld">
@@ -3966,7 +3968,7 @@ function chartSVG(pts, t0) {
 }
 
 /* Leerer Bereich: Symbol des Bereichs, Titel, ein Satz, darunter die Knöpfe (rest). Mittig und ohne Kasten. */
-const emptyHTML = (area, title, text, rest) => '<div class="empty"><span class="e-ic ' + area + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[area] + '</svg></span><h2>' + title + '</h2><p>' + text + '</p>' + rest + '</div>';
+const emptyHTML = (area, title, text, rest, fam) => '<div class="empty"><span class="e-ic ' + area + '"' + (fam ? ' style="--amb-c:var(--pf-' + fam + ')"' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AREA[area] + '</svg></span><h2>' + title + '</h2><p>' + text + '</p>' + rest + '</div>';
 /* Kleines „i“: zeigt auf Tipp den Erklärtext mit der id info-… darunter. Erklärungen stehen nie dauerhaft da. */
 const INFO = id => '<button type="button" class="info" data-info="' + id + '" aria-expanded="false" aria-label="Erklärung zeigen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.5v3.6"/><circle cx="8" cy="4.9" r=".5" fill="currentColor"/></svg></button>';
 /* Abschnittstitel; mit act steht rechts eine Aktion (secAct) */
@@ -4051,7 +4053,7 @@ function gewichtRender() {
     }
     zielZ = reached ? 'erreicht' : Math.round(p * 100) > 0 ? Math.min(99, Math.round(p * 100)) + ' %' : 'noch ' + kg(Math.abs(need)) + ' kg';
   }
-  const tempo = rate == null ? '' : '<span class="' + (W.goal == null || reached || kg(Math.abs(rate)) === '0,0' ? '' : wider ? 'down' : 'up') + '">' + signed(rate) + ' kg pro Woche</span>';
+  const tempo = rate == null ? '' : '<span class="' + (W.goal == null || reached || kg(Math.abs(rate)) === '0,0' ? '' : wider ? 'down' : 'up') + '">' + signed(rate) + ' kg/Woche</span>';
   /* Ohne Wochenleiste (v270, sein Wort 12.12.: „bei Finanzen und Gewicht den Kalender rausnehmen“) */
   let h = '<section class="hero w-hero"><p class="date">Gewicht · ' + schnittT() + '</p>' +
     '<h1><span class="num">' + kg(last.m) + '</span><span class="unit">kg</span></h1>' +
@@ -4234,7 +4236,7 @@ const navHTML = (label, canNext, what) => '<div class="mnav"><button type="butto
 const segMY = (year, m, y, mini) => '<div class="seg2' + (mini ? ' mini' : '') + '" role="group" aria-label="Zeitraum"><button type="button" ' + m + ' aria-pressed="' + !year + '">Monat</button><button type="button" ' + y + ' aria-pressed="' + year + '">Jahr</button></div>';
 
 
-const aZeile = (dot, label, val, cls) => '<div class="kv"><span><i class="dot" style="background:' + dot + '"></i>' + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
+const aZeile = (dot, label, val, cls) => '<div class="kv"><span>' + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + label + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
 
 
 
@@ -4494,7 +4496,7 @@ function tAgg(list) {
 /* eff: Plus oder Minus der Effizienz zum Zeitraum davor als { t, c }, steht klein neben dem Wert der Kachel (v66; vorher ein loser Satz unter den Kacheln) */
 /* bel (v229, Intervall/Schwelle): Tempo aller Belastungen des Zeitraums; steht statt der Effizienz, die bei harten Läufen von selbst sinkt */
 const tTiles = (g, eff, bel) => '<div class="figs on-bg">' + fig(g.pace == null ? '–' : fmtPace(g.pace), g.pace == null ? '' : '/km', 'Ø Pace') +
-  fig(g.hr == null ? '–' : String(Math.round(g.hr)), '', 'Ø Puls') + (bel ? fig(kg(bel), 'km/h', 'Belastung') : fig(g.eff == null ? '–' : kg(g.eff, 2), eff ? '<span class="' + eff.c + '">' + eff.t + '</span>' : '', 'Effizienz')) + '</div>';
+  fig(g.hr == null ? '–' : String(Math.round(g.hr)), '', 'Ø Puls') + (bel ? fig(kg(bel), 'km/h', 'Im Intervall') : fig(g.eff == null ? '–' : kg(g.eff, 2), eff ? '<span class="' + eff.c + '">' + eff.t + '</span>' : '', 'Effizienz')) + '</div>';
 const ivAgg = list => { const iv = [].concat.apply([], list.map(r => r.a === 'is' && r.iv || [])); return iv.length ? ivKmh(iv) : 0; };
 /* Vergleich mit dem Vormonat bis zum selben Tag unter der großen Zahl (v172 Finanzen, seit v176 auch Cardio und Arbeit; wie „Usually / This week“ bei Opal, „12 % mehr Distanz“ bei Strava).
    d = Unterschied (positiv = mehr), eps = darunter „So viel wie“, f = Schreibweise des Betrags, am = „am 2. November“ oder „bis zum 2. November“. Nur der Betrag trägt Farbe; gut = mehr. */
@@ -4735,7 +4737,7 @@ function lKurve(r, art) {
        und der Ausreißer steht am Rand. Trabpausen sind mehr als 5 % und bleiben ganz. */
     g95 = so[Math.max(0, Math.ceil(so.length * 0.95) - 1)], lo = so[0], hi = um && so[so.length - 1] > g95 + Math.max((g95 - lo) * 0.5, g95 * 0.05) ? g95 : so[so.length - 1], sp = Math.max(hi - lo, Math.abs(hi) * 0.02, 1e-6), t1 = p[p.length - 1][0] || 1;
   const X = t => t / t1 * (VW - R), Y = v => T0 + (um ? (Math.min(v, hi) - lo) / sp : (hi - v) / sp) * (VH - T0 - B), pts = p.map(q => [X(q[0]), Y(q[1])]), line = kurve(pts), oben = um ? lo : hi, unten = um ? hi : lo;
-  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Verlauf"' + scrubAttr(p.map((q, i) => [pts[i][0], pts[i][1], fmtDauer(q[0]) + ' · ' + fm(q[1]) + (art === 'tempo' || !art ? ' /km' : art === 'puls' ? ' S/min' : '')]), 'l-k') + ' data-lk="' + esc(r.id) + '" data-t1="' + t1 + '" data-w="' + (VW - R) + '" style="--lk:' + farbe + '">' +
+  return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Verlauf"' + scrubAttr(p.map((q, i) => [pts[i][0], pts[i][1], fmtDauer(q[0]) + ' · ' + fm(q[1]) + (art === 'tempo' || !art ? ' /km' : art === 'puls' ? ' /min' : '')]), 'l-k') + ' data-lk="' + esc(r.id) + '" data-t1="' + t1 + '" data-w="' + (VW - R) + '" style="--lk:' + farbe + '">' +
     '<line x1="0" x2="' + (VW - R) + '" y1="' + Y(oben) + '" y2="' + Y(oben) + '"/><line x1="0" x2="' + (VW - R) + '" y1="' + Y(unten) + '" y2="' + Y(unten) + '"/>' +
     '<text x="' + (VW - 12) + '" y="' + (Y(oben) + 4) + '" text-anchor="end">' + fm(oben) + '</text><text x="' + (VW - 12) + '" y="' + (Y(unten) + 4) + '" text-anchor="end">' + fm(unten) + '</text>' +
     gFlaeche(line, 0, VH - B, '', VW - R, 'l-flaeche') + '<path class="l-linie" d="' + line + '"/><text x="0" y="' + (VH - 4) + '">0:00</text><text x="' + (VW - R) + '" y="' + (VH - 4) + '" text-anchor="end">' + fmtDauer(t1) + '</text></svg>';
@@ -4754,7 +4756,7 @@ function lAbschnitte(r, g) {
      gl = g && g.km && g.km.length ? g.km : null, mx = Math.max(10, ...km.map(k => Math.abs(kmPace(k) - m)));
   return '<div class="card l-tab"><div class="l-tz l-tk"><span>km</span><span>Pace</span><span>' + (gl ? 'gegen ' + dRow(g.d) : 'gegen Ø ' + fmtPace(m)) + '</span><span>Puls</span></div>' + km.map((k, i) => {
     const p = kmPace(k), v = gl && gl[i] && !gl[i][2] === !k[2] ? kmPace(gl[i]) : gl ? null : m, d = v == null ? null : p - v, w = d == null ? 0 : Math.min(50, Math.abs(d) / mx * 50);
-    return '<div class="l-tz"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b>' + fmtPace(p) + '</b><span class="l-dv"><i class="' + (d < 0 ? 'up' : 'down') + '" style="' + (d < 0 ? 'right:calc(50% + 22px)' : 'left:calc(50% - 22px)') + ';width:calc(' + (w / 50).toFixed(3) + ' * (50% - 22px))"></i><small class="' + (d == null || Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (d == null ? '' : Math.abs(d) < 1 ? '±0' : (d < 0 ? '−' : '+') + n0(Math.abs(d)) + ' s') + '</small></span><span>' + (k[1] || '–') + '</span></div>'; }).join('') + '</div>';
+    return '<div class="l-tz"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b>' + fmtPace(p) + '</b><span class="l-dv"><i class="' + (d < 0 ? 'up' : 'down') + '"' + (d == null || Math.abs(d) < 1 ? ' hidden' : '') + ' style="' + (d < 0 ? 'right:calc(50% + 22px)' : 'left:calc(50% - 22px)') + ';width:calc(' + (w / 50).toFixed(3) + ' * (50% - 22px))"></i><small class="' + (d == null || Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (d == null ? '' : Math.abs(d) < 1 ? '±0' : (d < 0 ? '−' : '+') + n0(Math.abs(d)) + ' s') + '</small></span><span>' + (k[1] || '–') + '</span></div>'; }).join('') + '</div>';
 }
 function laufSeiteHTML(id) {
   const alle = tRuns(), r = alle.find(q => q.id === id); if (!r) return '';
@@ -4773,15 +4775,15 @@ function laufSeiteHTML(id) {
     kopf + fazit + (klein.length ? '<div class="l-klein">' + klein.map(q => zahl(q, 'l-z')).join('') + '</div>' : '') + lKarteBlock(r, 390, 300, true);
   if (g) { /* bis 2 % andere Länge ist die Zeit der genaue Vergleich (dieselbe Runde, nur GPS); darüber zählt die Pace, sonst wäre der kürzere Weg „schneller“ (v330) */
     const jeKm = Math.abs(r.m - g.m) > g.m * 0.02, d = jeKm ? r.pace - g.pace : r.s - g.s, dh = r.hr && g.hr ? r.hr - g.hr : null;
-    h += secHTML('Gleiche Runde') + '<div class="card l-fazit"><b class="' + (Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (Math.abs(d) < 1 ? 'Gleich schnell' : fmtDauer(Math.abs(d)) + (jeKm ? ' /km' : '') + (d < 0 ? ' schneller' : ' langsamer')) + '</b><span>als am ' + DF_LONG.format(parseKey(g.d)) + (dh ? ', Puls ' + (dh > 0 ? '+' : '−') + Math.abs(dh) + ' S/min' : '') + '</span></div>'; }
+    h += secHTML('Gleiche Runde') + '<div class="card l-fazit"><b class="' + (Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (Math.abs(d) < 1 ? 'Gleich schnell' : fmtDauer(Math.abs(d)) + (jeKm ? ' /km' : '') + (d < 0 ? ' schneller' : ' langsamer')) + '</b><span>als am ' + DF_LONG.format(parseKey(g.d)) + (dh ? ', Puls ' + (dh > 0 ? '+' : '−') + Math.abs(dh) + ' /min' : '') + '</span></div>'; }
   if (r.km && r.km.length > 1) h += secHTML('Abschnitte') + lAbschnitte(r, g);
   const zus = []; const z = r.hz ? zonen(r.hz) : null, zs = z ? z.reduce((a, b) => a + b, 0) : 0;
   if (zs) zus.push(fig(n0(z[1] / zs * 100), '%', 'in Zone 2')); if (r.dr != null) zus.push(fig(fDr(r.dr), '%', 'Pulsdrift')); if (r.sf) zus.push(fig(n0(r.sf), '', 'Schritte/min'));
-  if (zus.length) h += secHTML('Belastung') + '<div class="figs">' + zus.join('') + '</div>';
+  if (zus.length) h += secHTML('Puls und Schritte') + '<div class="figs">' + zus.join('') + '</div>';
   if (r.a === 'is' && r.iv) h += '<div class="card chart">' + ivSVG(r.iv) + '</div>';
   if (r.hz) h += '<div class="card">' + zonenHTML(r.hz) + '</div>';
   if (r.be) { const be = BE_M.filter(m => r.be[m]).map(m => { const v = alle.filter(q => q.id !== r.id && q.be && q.be[m] && q.d <= r.d).map(q => q.be[m]), pr = v.length && r.be[m] < Math.min(...v);
-      return aZeile('transparent', BE_N[m], (pr ? POKAL + ' ' : '') + fmtDauer(r.be[m]) + ' <small>' + fmtPace(r.be[m] / m * 1000) + ' /km</small>'); });
+      return aZeile('', BE_N[m], (pr ? POKAL + ' ' : '') + fmtDauer(r.be[m]) + ' <small>' + fmtPace(r.be[m] / m * 1000) + ' /km</small>'); });
     if (be.length) h += secHTML('Bestleistungen') + '<div class="card a-liste">' + be.join('') + '</div>'; }
   const lw = [r.sl ? fig(kg(r.sl, 2), 'm', 'Schrittlänge') : '', r.bk ? fig(n0(r.bk), 'ms', 'Bodenkontakt') : '', r.vo ? fig(kg(r.vo), 'cm', 'Vertikal') : ''].filter(Boolean);
   if (lw.length) h += secHTML('Laufwerte') + '<div class="figs">' + lw.join('') + '</div>';
@@ -5127,7 +5129,7 @@ function fEbeneHTML() {
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
     (fm ? fm.defs : '') + gAchseY(sk, Y, VW, v => q.w(v), G) + gFlaeche(line, G, base, fm && fm.flaeche) + '<path class="g-trend" d="' + line + '"' + (fm ? fm.linie : '') + '/>' + gEnd(line, fm && fm.ende) + gAchseX(gDaten(a.d, z.d, X), base, VW, G) + '</svg>';
   /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert als kleine Kachel (Variante A, seine Wahl offen gelassen, mein Vorschlag) */
-  const zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + dKurzJ(a.d) + ' – ' + dKurzJ(z.d) + '</p>' + fZrHTML() + '</div>',
+  const zr = '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">' + dKurzJ(a.d) + ' – ' + (z.d === todayKey() ? 'heute' : dKurzJ(z.d)) + '</p>' + fZrHTML() + '</div>',
     hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
     gr = '<div class="a-graph w-graph f-g">' + svg + '</div>', bw = q.w(best.v), bd = dKurzJ(best.d);
   return zr + hero() + gr + '<div class="figs">' + fig(bw, '', 'Bester Wert · ' + bd) + (anf.d !== a.d && !q.ob ? fig(q.w(anf.v), '', 'Beginn · ' + dKurzJ(anf.d)) : '') + '</div>';
@@ -6020,7 +6022,7 @@ function kraftHTML(curYM) {
   h += plans.length ? '<ul class="rows one">' + plans.map((pl, i) => {
     const last = planLast(pl.id), ok = runde.done[pl.id], sk = ok === 'sk';
     return '<li class="row ' + (sk ? 'is-skip' : ok ? 'is-done' : 'is-wait') + '"><button type="button" class="go" data-k="start" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' starten' + (sk ? ', in dieser Runde übersprungen' : ok ? ', in dieser Runde schon trainiert' : '') + '"><span class="glyph">' + (sk ? SKIP_ICON : ok ? CHECK : '') + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span>' +
-      '<span class="meta">' + (sk ? 'übersprungen' : pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + dRow(last) : '')) + '</span></span></button>' +
+      '<span class="meta">' + (sk ? 'übersprungen' : pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + dRow(last).replace(/^[HG]/, c => c.toLowerCase()) : '')) + '</span></span></button>' +
       '<div class="side">' +
       '<button type="button" class="more" data-k="plan" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' bearbeiten">' + ICON.more + '</button></div></li>';
   }).join('') + '</ul>' : '<p class="note">Lege einen Plan an, zum Beispiel Torso, und starte dein Training von hier.</p>';
@@ -7392,7 +7394,7 @@ function openR(d, sicht) {
   $('#rs-body').innerHTML = '<div class="sh-head"><div><h2 id="rs-title">' + esc((m && (planName(m.plan) || m.n)) || 'Training') + '</h2><p class="ls-t">' + dRow(d) + (m && m.dur >= 60 ? ' · ' + Math.round(m.dur / 60) + ' min' : '') + (dl ? ' · Leichte Woche' : '') + '</p></div>' +
     (sicht ? '<div class="rs-kn"><button type="button" class="x" id="rs-edit" aria-label="Einheit ändern">' + STIFT + '</button><button type="button" class="x" id="rs-zu" aria-label="Schließen">' + XSVG + '</button></div>' : '') + '</div>' +
     (dl ? '<div class="figs">' + fig(String(B.saetze), '', B.saetze === 1 ? 'Satz' : 'Sätze') + fig(String(B.day.length), '', B.day.length === 1 ? 'Übung' : 'Übungen') + '</div>'
-    : '<div class="figs">' + fig(B.ges ? '<span class="' + B.ges.c + '">' + B.ges.t + '</span>' : '–', '', 'Gesamt') + fig(B.von ? String(B.bes) : '–', 'von ' + B.von, B.bes === 1 ? 'Satz besser' : 'Sätze besser') + fig(B.rec ? String(B.rec) : '–', '', B.rec === 1 ? 'Rekord' : 'Rekorde') + '</div>') +
+    : '<div class="figs">' + fig(B.ges ? '<span class="' + B.ges.c + '">' + B.ges.t + '</span>' : '–', '', 'Gesamt') + fig(B.von ? String(B.bes) : '–', '\u00a0von ' + B.von, B.bes === 1 ? 'Satz besser' : 'Sätze besser') + fig(B.rec ? String(B.rec) : '–', '', B.rec === 1 ? 'Rekord' : 'Rekorde') + '</div>') +
     karten + (sicht ? '' : '<button type="button" class="primary" id="rs-ok">Fertig</button>') +
     (sicht ? (d === todayKey() && !K.live ? '<button type="button" class="ghost center" id="rs-weiter">Weiter trainieren</button>' : '')
     : '<div class="rs-akt"><button type="button" class="ghost" id="rs-edit">Ändern</button>' + (d === todayKey() && !K.live ? '<button type="button" class="ghost" id="rs-weiter">Weiter trainieren</button>' : '') + '</div>');
@@ -8521,7 +8523,7 @@ function lpNeu(o) {
   if (!neu.v || neu.s === 404 || neu.s === 401) neu.doc = null;
   const alt = JSON.stringify(lp.doc); lp = lpNorm(neu);
   try { localStorage.setItem(LP_LS, JSON.stringify(lp)); } catch (e) {}
-  if (edlg.open && eSeite === 'heute') paintE();
+  if (edlg.open && eSeite === 'server') paintE();
   if (JSON.stringify(lp.doc) !== alt) hSoon();   // nur noch für track-heute (Durchreichen an den Server)
 }
 const pfL = () => N.pf.l || PF_STD;
@@ -8834,7 +8836,7 @@ function hKacheln() {
   const tri = hTrio(tk, e, bq);
   if (tri) z = z.filter(q => ['erholung', 'belastung', 'schlaf'].indexOf(q.k) < 0);
   /* Bausitzung 2 (seine Wahl 6B): Gewicht und Training stehen als Kacheln im Raster der Vitalwerte, mit demselben Punkt; ohne Vitalwerte wie bisher für sich */
-  const vt = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '', vwk = q => '<button type="button" class="gwk vw-hk hk-' + q.k + '" style="--pg:var(--pf-' + (q.k === 'gewicht' ? 'koerper' : 'training') + ')" ' + q.go + ' aria-label="' + q.n + ' öffnen"><span class="nw-n">' + q.n + '</span><b>' + q.v + '<small>' + q.u + '</small></b><span class="gw-s">' + esc(q.s) + '</span>' + q.g + '</button>';
+  const vt = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '', vwk = q => '<button type="button" class="gwk vw-hk hk-' + q.k + '" style="--pg:var(--pf-' + (q.k === 'gewicht' ? 'koerper' : 'training') + ')" ' + q.go + ' aria-label="' + esc(q.n + ' ' + String(q.v).replace(/<[^>]+>/g, '') + ' ' + String(q.u).replace(/<[^>]+>/g, '') + (q.s ? ', ' + q.s : '')) + ', öffnen"><span class="nw-n">' + q.n + '</span><b>' + q.v + '<small>' + q.u + '</small></b><span class="gw-s">' + esc(q.s) + '</span>' + q.g + '</button>';
   const vwDazu = z.filter(q => q.k === 'gewicht' || q.k === 'training'), vwWeg = vwAus(), vwH = vwHTML(vt, vwWeg ? '' : vwDazu.map(vwk).join(''));
   if (vwH && !vwWeg) z = z.filter(q => vwDazu.indexOf(q) < 0);
   const zus = stKarteHTML() + vwH;   // Stress und Vitalwerte (19.12.); den Stress lädt die App von selbst nach (stHolen)
@@ -8907,6 +8909,7 @@ const edlg = $('#esheet');
    eSeite: '' (erste Seite) oder ein Schlüssel aus E_SEITEN. Wer eine Wahl ergänzt, legt sie auf die passende Seite und ihren Zustand in E (normE) oder in den Bereich selbst. */
 let eSeite = '';
 const ES_SYM = {
+  server: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.6" y="4" width="12.8" height="5.2" rx="1.6"/><rect x="3.6" y="10.8" width="12.8" height="5.2" rx="1.6"/><path d="M6.6 6.6h.01M6.6 13.4h.01"/></svg>',
   darst: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.2" stroke="currentColor" stroke-width="1.8"/><path d="M10 3.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
   ber: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="3.5" width="5.5" height="5.5" rx="1.6"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.6"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.6" opacity=".55"/></svg>',
   heute: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 9.2L10 4l6.2 5.2V16H3.8z"/><path d="M8.2 16v-4h3.6v4"/></svg>',
@@ -8918,7 +8921,7 @@ const ES_SYM = {
   planer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h7M8.5 10h7M8.5 14h7"/><path d="M4 5.8l.9.9 1.6-1.7M4 9.8l.9.9 1.6-1.7M4 13.8l.9.9 1.6-1.7"/></svg>',
   ueber: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M10 9.2v4.4"/><circle cx="10" cy="6.6" r=".4" fill="currentColor"/></svg>'
 };
-const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], gdl: ['Leichte Woche', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], widget: ['Widget', '#64D2FF'], ueber: ['Über Stride.', '#8E8E93'], kaputt: ['Alter Stand', '#FF453A'] };
+const E_SEITEN = { darst: ['Darstellung', '#5E5CE6'], ber: ['Bereiche', '#8E8E93'], heute: ['Heute', '#0A84FF'], server: ['Server', '#64D2FF'], gym: ['Gym', '#30D158'], gstat: ['Statistik', '#30D158'], gger: ['Ausstattung', '#30D158'], gnie: ['Nie vorschlagen', '#30D158'], gdl: ['Leichte Woche', '#30D158'], cardio: ['Cardio', '#FF375F'], gewicht: ['Gesundheit', '#BF5AF2'], widget: ['Widget', '#64D2FF'], ueber: ['Über Stride.', '#8E8E93'], kaputt: ['Alter Stand', '#FF453A'] };
 /* P10: Über Track. und der unlesbare alte Stand sind Unterseiten der ersten Seite, stehen aber nicht in der Liste der Themen (eigene Zeilen oben und unten) */
 const E_EXTRA = ['ueber', 'kaputt'];
 /* Seiten der Bereiche (v213): Sie öffnet das Zahnrad im Bereich selbst; auf Heute stehen nur noch die allgemeinen. Ist Heute aus, stehen alle in der Liste (sonst wäre Allgemeines nicht erreichbar). */
@@ -8927,7 +8930,7 @@ const E_BER = ['gym', 'gstat', 'gger', 'gnie', 'gdl', 'cardio', 'gewicht'];
 const E_UNTER = { gstat: 'gym', gger: 'gym', gnie: 'gger', gdl: 'gym' };
 /* Ausstattung (P3): die Geräte zur Wahl, Körpergewicht geht immer und steht deshalb nicht dabei. Namen aus GERAET, damit Ausstattung, Gerätfilter und Blatt der Übung gleich heißen (Prüfrunde 2) */
 const GER_WAHL = ['langhantel', 'kurzhantel', 'maschine', 'kabel', 'smith', 'sz', 'kettlebell', 'band', 'sonst'].map(g => [g, GERAET[g]]);
-const eVon = v => v === 'training' ? (tSub === 'cardio' ? 'cardio' : 'gym') : ({ gewicht: 'gewicht' })[v] || '';
+const eVon = v => v === 'training' ? (tSub === 'cardio' || !istAn('kraft') ? 'cardio' : 'gym') : ({ gewicht: 'gewicht' })[v] || '';
 let eBereich = '';   // Seite, mit der das Zahnrad eines Bereichs die Einstellungen geöffnet hat
 /* Akzentfarbe (v149): wie die Hervorhebung in iOS; sie färbt Knöpfe, Verweise, Ringe und Umschalter. Die Farben je hell und dunkel stehen im CSS an :root[data-akz]. */
 const AKZ = [['blau', 'Blau', '#3B82F6'], ['indigo', 'Indigo', '#6366F1'], ['tuerkis', 'Türkis', '#06B6D4'], ['pink', 'Pink', '#EC4899'], ['graphit', 'Graphit', '#8E8E93']];
@@ -8951,7 +8954,7 @@ function eWert(k) {
 }
 function eStartHTML() {
   const au = hInfo.sicherung;
-  const seiten = Object.keys(E_SEITEN).filter(k => !E_UNTER[k] && E_EXTRA.indexOf(k) < 0 && !(GYM && k === 'ber') && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : true);
+  const seiten = Object.keys(E_SEITEN).filter(k => !E_UNTER[k] && E_EXTRA.indexOf(k) < 0 && !(GYM && k === 'ber') && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' || k === 'server' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : true);
   /* P10: Liegt ein unlesbarer alter Stand (takt.v1.kaputt, v166), steht er als erste Zeile der Sicherung; der Weg führt zu „Als Datei sichern“ und „Einlesen versuchen“ */
   const kaputt = lsDa(LS + '.kaputt') ? '<li><button type="button" class="two es-nav es-kaputt" data-h="kaputt"><span class="l"><span>Alter Stand nicht lesbar</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' : '';
   return secHTML('Sicherung') + '<ul class="entries">' + kaputt + '<li><div class="xrow"><span class="l"><span>Stand</span><small id="bk-msg"' + (bkBad() ? ' class="neg"' : '') + '>' + esc(bkSub('')) + '</small></span></div></li>' +
@@ -8969,9 +8972,10 @@ const wertRow = (h, text, wert) => '<li><button type="button" class="two es-wert
 function eSeiteHTML(k) {
   if (k === 'darst') return secHTML('Akzentfarbe') + '<div class="card es-start"><div class="chips" role="group" aria-label="Akzentfarbe">' +
       AKZ.map(a => '<button type="button" class="chip" data-h="akz" data-v="' + a[0] + '" aria-pressed="' + (akz() === a[0]) + '"><i class="kf" style="background:' + a[2] + '"></i>' + a[1] + '</button>').join('') + '</div>' +
-      '<p class="note">Färbt Knöpfe, Verweise, Ringe und die Auswahl, dazu das Licht auf Heute.</p></div>' +
+      '<p class="note">Färbt Knöpfe, Zeichen und Verweise. Kacheln, Bögen und Graphen behalten die Farbe ihres Themas.</p></div>' +
     '<ul class="entries"><li>' + schalter('licht', 'Licht hinter der Seite', E.licht !== 0) + '</li></ul>' +
     (HUELLE ? secHTML('Bedienung') + '<ul class="entries"><li>' + schalter('hapt', 'Haptik', E.hapt !== 0) + '</li></ul>' : '');
+  if (k === 'server') return lpEinstHTML();   // v330: eigene Seite (bis v329 unter Heute; war Heute aus, gab es keinen Weg dorthin)
   if (k === 'ber') {
     const vs = [['heute', 'Heute'], ['gewicht', 'Gesundheit'], ['training', tName()]].filter(q => anV(q[0])), st = anV(E.start || 'heute') ? E.start || 'heute' : erster();
     const on = tabFolge().filter(anV);
@@ -8983,7 +8987,7 @@ function eSeiteHTML(k) {
   }
   if (k === 'heute') {
     const ov = ovFolge().filter(q => ovDa(q[0])), ovz = ov.filter(q => q[0] === 'gewicht' || q[0] === 'training'), name = q => q[1];
-    return lpEinstHTML() + (ov.length ? secHTML('Auf Heute zeigen') + '<ul class="entries">' + ov.map(q => '<li>' + schalter('ov', name(q), !E.aus[q[0]], q[0]) + '</li>').join('') + '</ul>' +
+    return (ov.length ? secHTML('Auf Heute zeigen') + '<ul class="entries">' + ov.map(q => '<li>' + schalter('ov', name(q), !E.aus[q[0]], q[0]) + '</li>').join('') + '</ul>' +
       (ovz.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-ovr">' + ovz.map(q => '<div class="prow" data-v="' + q[0] + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(q) + '</b></div>').join('') + '</div>') : '');
   }
   if (k === 'gym') {
@@ -9111,6 +9115,8 @@ function einstAct(t) {
   if (a === 'weg') return openWeg();
   if (a === 'kputSich' || a === 'kputEin' || a === 'kputWeg') return kputAct(a);
   if (a === 'lpan') { const i = $('#es-lpk'), k = i ? i.value.trim() : ''; if (k.length < 24) { melde('Der Schlüssel ist zu kurz.'); return; } i.value = ''; hPost({ art: 'serverSchluessel', s: k }); $('#es-lps').textContent = 'Verbinde …'; return; }
+  /* Trennen und Ordner vergessen: erst der zweite Tipp gilt (Audit v329, 5-9), sonst wäre der Schlüssel mit einem Fehltipp weg */
+  if ((a === 'lpaus' || a === 'ordnerweg') && !t.dataset.arm) { t.dataset.arm = '1'; haptik('warnung'); (t.querySelector('.l span') || t).textContent = 'Wirklich? Noch einmal tippen.'; return; }
   if (a === 'lpaus') { hPost({ art: 'serverSchluessel', s: '' }); return; }
   if (a === 'emp') { kdoc.patch({ emp: an ? null : 0 }); ['#es-res', '#es-pl', '#es-tf'].forEach(q => { const x = $(q); if (x) x.hidden = !an; }); }
   else if (a === 'res') kdoc.patch({ res: an ? null : 0 });
@@ -9172,7 +9178,7 @@ $('#v-heute').addEventListener('click', e => {
   const t = e.target.closest('[data-h]'); if (!t) return;
   const a = t.dataset.h, v = t.dataset.v;
   if (a === 'stress') { haptik('wahl'); sEb = '1'; anMalen(); stHolen(true); }   // Blatt Stress (19.12.)
-  else if (a === 'vwk') { haptik('wahl'); nTag = t.dataset.d || nTag; if (v === 'sl') { openSchlaf(); slGeh('m:dauer'); } else openNacht(v); }   // Bausitzung 2: Kachel der Vitalwerte öffnet sofort ihr Blatt
+  else if (a === 'vwk') { haptik('wahl'); nTag = t.dataset.d || nTag; if (v === 'sl') { openSchlaf('m:dauer'); } else openNacht(v); }   // Bausitzung 2: Kachel der Vitalwerte öffnet sofort ihr Blatt
   else if (a === 'erh') { gSub = t.dataset.v === 'schlaf' ? 'nacht' : t.dataset.v === 'belastung' ? 'belastung' : 'erholung'; nTag = todayKey(); show('gewicht', true); }   // Kacheln Erholung und Schlaf auf Heute (18.12.)
   else if (a === 'ein') openEin();   // P9: Willkommensgruß
   else if (a === 'go') { if (v === 'training') tSub = t.dataset.ts || 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
@@ -9882,7 +9888,7 @@ function laySeite(v) {
 }
 const layBox = v => $('#v-' + v);
 const LAY_FEST = '.card-head, .mnav, .subtabs, .seg2, .bb-weg, .empty, .n-q, .reminds, ul.rows:has(> .is-run), script';   // Hinweise (Sicherung) und das laufende Training bleiben immer sichtbar
-const LAY_NAME = { woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Zuletzt', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
+const LAY_NAME = { tr: 'Bögen', 'bl-hero': 'Belastung', 'er-kopf': 'Erholung', 'a-graph': 'Verlauf', 'a-liste': 'Werte', 'c-art-z': 'Art des Laufs', woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Zuletzt', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
 function blkKey(el) {
   if (el.dataset.blk) return el.dataset.blk;
   /* Bausitzung 2 (Prüfer): Diese Teile haben ihre Form geändert, behalten aber ihren Schlüssel, damit seine gespeicherte Anordnung (E.lay) weiter gilt:
@@ -9900,11 +9906,11 @@ function blkName(b) {
   const h = b.querySelector('h2.sec'); if (h) return (h.firstElementChild || h).firstChild.textContent.trim() || h.textContent.trim();
   const k = b.dataset.blk; if (LAY_NAME[k]) return LAY_NAME[k];
   const el = b.classList.contains('wrap') ? b.firstElementChild : b;
-  if (el.classList.contains('nw')) return el.querySelector('.nw-n').textContent;
+  const nn = el.matches('.nw, .gwk, .vw-hk') && el.querySelector('.nw-n'); if (nn) return nn.textContent;
   if (el.classList.contains('ov')) return el.querySelector('.k').textContent;
   if (el.classList.contains('hk')) return el.querySelector('.hk-n').textContent;   // Kacheln auf Heute (18.12.)
   if (el.classList.contains('chart')) { const n = el.querySelector('p.note'), s = el.querySelector('svg[aria-label]'); return n ? n.textContent : s ? s.getAttribute('aria-label') : 'Graph'; }
-  for (const c of el.classList) if (LAY_NAME[c]) return LAY_NAME[c];
+  for (const c in LAY_NAME) if (el.classList.contains(c)) return LAY_NAME[c];
   return (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 32) || 'Block';
 }
 let bearb = null;
@@ -9966,7 +9972,7 @@ function layDeko(v, box, s) {
   const std = (E.lay && E.lay[s]) || (s === 'heute' && (E.ovReihe || Object.keys(E.aus).length));
   if (!weg.length && !std) return;
   box.insertAdjacentHTML('beforeend', '<div class="bb-weg" data-fest>' + (weg.length ? secHTML('Ausgeblendet') : '') + '<div class="folds"><ul class="entries">' +
-    weg.map(q => actRow('data-bb="zeig" data-bk="' + esc(q[0]) + '"', esc(q[1]), true)).join('') + (std ? actRow('data-bb="std"', 'Ursprüngliche Anordnung') : '') + '</ul></div></div>');
+    weg.map(q => actRow('data-bb="zeig" data-bk="' + esc(q[0]) + '"', esc(q[1]), true)).join('') + (std ? actRow('data-bb="std" data-undo="Anordnung zurückgesetzt"', 'Ursprüngliche Anordnung') : '') + '</ul></div></div>');
 }
 const layNeu = v => ({ heute: renderHome, gewicht: renderWeight, training: renderTraining })[v]();
 function laySetze(s, x) { const l = Object.assign({}, E.lay); if (x) l[s] = x; else delete l[s]; setE({ lay: l }); }
@@ -10200,7 +10206,7 @@ function nStatus(w, v, b) {
 const nWert = (w, v, b) => w.k === 'nt' && b.m != null ? [(v - b.m >= 0.05 ? '+' : v - b.m <= -0.05 ? '−' : '±') + kg(Math.abs(v - b.m), 1), '°C'] : [nZahl(w, v), w.u];
 /* Feine Leiste: der eigene Bereich als Spur, die Nacht als leuchtender Punkt (außerhalb rot oder grün) */
 function nLeiste(v, b) {
-  if (b.m == null) return '<span class="nw-b"></span>';
+  if (b.m == null) return '<span class="nw-b ohne"></span>';
   const h = (b.hi - b.lo) / 2, a = b.lo - h, e = b.hi + h, pos = x => clamp((x - a) / (e - a), 0, 1) * 100;
   return '<span class="nw-b"><i style="left:' + pos(b.lo).toFixed(1) + '%;width:' + (pos(b.hi) - pos(b.lo)).toFixed(1) + '%"></i><em style="left:' + pos(v).toFixed(1) + '%"></em></span>';
 }
@@ -10217,7 +10223,7 @@ function nDicht(p) {
 function nHero(x) {
   /* v244: Die Zahl ist die geschlafene Zeit im Hauptschlaf (REM + Kern + Tief), damit sie zu Spanne und Phasen darunter passt; sl zählt auch Schlaf außerhalb (Mittagsschlaf) und gilt nur ohne Phasen */
   const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0, m = Math.round(ph || x.sl || (x.nb - x.na) / 6e4);
-  return '<section class="hero w-hero n-hero" data-g="schlaf"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + '</p></section>';   // ohne „· x min wach“ (Auftrag 19.12.: steht in den Phasen darunter)
+  return '<section class="hero w-hero n-hero" data-g="schlaf" role="button" tabindex="0" aria-label="Geschlafen ' + Math.floor(m / 60) + ':' + pad(m % 60) + ' Std, Schlaf öffnen"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + '</p></section>';   // ohne „· x min wach“ (Auftrag 19.12.: steht in den Phasen darunter)
 }
 const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
 /* ---------- Gesundheit: Werte als Liste (18.12. abends, PLAN-GESUNDHEIT.md, Scheiben 2 und 3; Bevel als Vorbild, in unserem Stil) ----------
@@ -10241,7 +10247,7 @@ function slWerteHTML(tag) {
       if (b && (v > b[1] || v < b[0])) { const hoch = v > b[1]; st = m.uhr ? (hoch ? 'später als sonst' : 'früher als sonst') : hoch ? 'mehr als sonst' : 'weniger als sonst'; c = m.g ? ((hoch ? 1 : -1) * m.g > 0 ? 'gw-gut' : 'gw-aus') : ''; }
       bb = b ? (b[1] - b[0] > 1e-6 ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : { m: b[0], lo: b[0] - 0.5, hi: b[0] + 0.5 }) : null;
     }
-    const farbe = m.ph != null ? 'var(--ph' + m.ph + ')' : m.f ? 'var(--pf-' + m.f + ')' : 'var(--c-weight)', ac = c === 'gw-gut' ? ' gut' : c === 'gw-aus' ? ' aus' : '';
+    const farbe = m.ph != null ? 'var(--ph' + m.ph + ')' : 'var(--pf-' + (m.f || 'schlaf') + ')', ac = c === 'gw-gut' ? ' gut' : c === 'gw-aus' ? ' aus' : '';
     z.push('<button type="button" class="gwk' + ac + '" style="--pg:' + farbe + '" data-g="slm" data-v="' + k + '" aria-label="' + esc(m.n + ' ' + f[0] + ' ' + f[1] + (st ? ', ' + st : '')) + '"><span class="nw-n">' + m.n + '</span><b>' + f[0] + '<small>' + f[1] + '</small></b>' + (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</button>'); });
   return z.length ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + z.join('') + '</div>' : '';
 }
@@ -10263,7 +10269,7 @@ function erSeiteHTML(tag) {
     h = '<div class="card er-kopf er-s' + s + '" role="group" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + '" data-teile="' + esc(tl.map(t => t[0] + ' ' + t[1]).join('|')) + '" data-farbe="' + esc(tl.map(t => t[0] + (t[2] ? ':' + t[2] : '')).join('|')) + '"><span class="er-ring">' + bgSVG('erholung', e.p) + '<b>' + e.p + '<small>%</small></b></span>' +   // seine Wahl 1A: Dreiviertel-Bogen wie auf Heute (bis v328 voller Ring)
       '<span class="er-kt"><b>' + ER_WORT[s] + '</b><span>' + esc(erWarum(e)) + '</span></span></div>'; }
   const k = NW.map(w => nGwk(w, tag)).join('') + (sc != null ? '<button type="button" class="gwk" style="--pg:var(--pf-schlaf)" data-g="zuschlaf" data-v="score" aria-label="' + NAM.sleep + ' ' + sc + ', Blatt öffnen"><span class="nw-n">' + NAM.sleep + '</span><b>' + sc + '</b>' +
-    '<span class="nw-b"></span><span class="gw-s gw-er' + sbStufe(sc) + '">' + SB_STUFE[sbStufe(sc)] + '</span></button>' : '');
+    '<span class="nw-b ohne"></span><span class="gw-s gw-er' + sbStufe(sc) + '">' + SB_STUFE[sbStufe(sc)] + '</span></button>' : '');
   return h + (k ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + k + '</div>' : '');
 }
 /* Größte Baustelle (Auftrag 19.12.: „immer das größte Schlafproblem sinnvoll sichtbar, damit ich weiß, was ich angehen soll“; seine Wahl B aus Tafel 1):
@@ -10300,7 +10306,7 @@ function phasenHTML(tag, imBlatt) {
   if (st) { m = [0, 0, 0, 0]; st.forEach(q => { m[q[2]] += (q[1] - q[0]) / 6e4; }); }
   else if (m.some(v => typeof v !== 'number')) return HUELLE && k === 'lädt' && x.na ? secHTML('Schlafphasen') + '<div class="card ph-card"><p class="note">Phasen werden geladen …</p></div>' : '';
   const sum = m.reduce((a, v) => a + v, 0); if (!(sum > 0)) return '';
-  let h = secHTML('Schlafphasen', '', imBlatt ? SL30() : '') + '<div class="card chart ph-card"' + (imBlatt ? ' data-sl="30"' : ' data-g="schlaf"') + '>';
+  let h = secHTML('Schlafphasen', '', imBlatt ? SL30() : '') + '<div class="card chart ph-card"' + (imBlatt ? ' data-sl="30"' : ' data-g="schlaf" role="group" aria-label="Schlafphasen, Tipp öffnet Schlaf"') + '>';
   if (st) {
     const W0 = 360, L = 40, R = 12, O = 8, ZH = 26, H0 = O + ZH * 4 + 22, a = x.na, e = x.nb, X = t => L + clamp((t - a) / (e - a), 0, 1) * (W0 - L - R), Y = s => O + s * ZH + ZH / 2, f = v => v.toFixed(1);
     let g = '';
@@ -10539,12 +10545,12 @@ $('#v-gewicht').addEventListener('click', e => {
   const a = b.dataset.g, l = nNaechte(), i = l.indexOf(nTag);
   if (a === 'sub') { if (gSub !== b.dataset.v) { gSub = b.dataset.v; haptik('wahl'); renderWeight(); } }
   else if (a === 'stress') { haptik('wahl'); sEb = '1'; anMalen(); stHolen(true); }   // Karte Stress auf der Seite Belastung (Prüfer 19.12.: der Tipp tat dort nichts)
-  else if (a === 'zuschlaf') { haptik('wahl'); openSchlaf(); slGeh('m:score'); }   // Kachel Schlafscore auf der Seite Erholung: seit Bausitzung 2 sofort ihr Blatt (bis v328 Wechsel zur Seite Schlaf)
+  else if (a === 'zuschlaf') { haptik('wahl'); openSchlaf('m:score'); }   // Kachel Schlafscore auf der Seite Erholung: seit Bausitzung 2 sofort ihr Blatt (bis v328 Wechsel zur Seite Schlaf)
   else if (a === 'prev' && i > 0) { nTag = l[i - 1]; renderWeight(); }
   else if (a === 'next' && i >= 0 && i < l.length - 1) { nTag = l[i + 1]; renderWeight(); }
   else if (a === 'kurve') { haptik('wahl'); openNacht(b.dataset.v); }
   else if (a === 'blw') { haptik('wahl'); bEb = b.dataset.v; anMalen(); }   // Bausitzung 2: Wert des Tages öffnet sein Blatt
-  else if (a === 'slm') { haptik('wahl'); openSchlaf(); slGeh('m:' + b.dataset.v); }   // Zeile eines Schlaf-Werts: „Schlaf im Einzelnen“ bei diesem Wert
+  else if (a === 'slm') { haptik('wahl'); openSchlaf('m:' + b.dataset.v); }   // Zeile eines Schlaf-Werts: „Schlaf im Einzelnen“ bei diesem Wert
   else if (a === 'alteil') { haptik('wahl'); openAlter(b.dataset.v); }
   else if (a === 'alwie') { haptik('wahl'); openAlter(''); }
   else if (a === 'algeb') openE();
@@ -10588,7 +10594,7 @@ function slTeile(tag, n) {
   return { k, w, a0, e, o, ab: tg(a0) };
 }
 const slMw = (l, f) => { const v = l.map(f).filter(v => typeof v === 'number' && isFinite(v)); return v.length ? schnitt(v) : null; };
-const slAchseX = (z, tag, VW, R, L, VH) => '<text x="' + L + '" y="' + (VH - 6) + '">' + DF_SHORT.format(z.ab) + '</text><text x="' + (VW - R) + '" y="' + (VH - 6) + '" text-anchor="end">' + DF_SHORT.format(parseKey(tag)) + '</text>';
+const slAchseX = (z, tag, VW, R, L, VH) => '<text x="' + L + '" y="' + (VH - 6) + '">' + DF_SHORT.format(z.ab) + '</text><text x="' + (VW - Math.max(R, 12)) + '" y="' + (VH - 6) + '" text-anchor="end">' + DF_SHORT.format(parseKey(tag)) + '</text>';
 /* Säulen des Zeitraums: je Nacht (6 Monate je Woche im Schnitt) die Phasen übereinander (unten Tief, oben Wach), die gezeigte Nacht voll */
 function slStapel(tag, n) {
   const VW = 360, VH = 150, L = 30, R = 4, OB = 10, B = 22, f = v => v.toFixed(1), z = slTeile(tag, n || 30), slot = (VW - L - R) / z.k, PK = ['pw', 'pr', 'pk', 'pt'];
@@ -10628,7 +10634,7 @@ function slDauer(tag, n) {
 /* Werte je Nacht für die Ebenen (v272, sein Wort 12.12.: „Trends, wenn ich auf die Phasen klicke … bei Zeiten das gleiche, Qualität auch“). g: welche Richtung gut ist (1 mehr, −1 weniger, 0 keine),
    ph: Farbe der Phase, uhr: Uhrzeit (Minuten seit 15 Uhr), f: Farbe sonst. Wach gewesen und längstes Tief aus den Stücken der Nacht, sonst aus T.kp (iPhone-App ab 4.1: wz, lt). */
 const SLM = [{ k: 'pt', n: 'Tief', ph: 3, g: 1 }, { k: 'pr', n: 'REM', ph: 1, g: 1 }, { k: 'pk', n: 'Kern', ph: 2, g: 0 }, { k: 'pw', n: 'Wach', ph: 0, g: -1 },
-  { k: 'bett', n: 'Eingeschlafen', uhr: 1, g: 0 }, { k: 'auf', n: 'Aufgewacht', uhr: 1, g: 0 }, { k: 'dauer', n: 'Schlaf', g: 1, f: 'schlaf' },
+  { k: 'bett', n: 'Eingeschlafen', uhr: 1, g: 0, f: 'schlaf' }, { k: 'auf', n: 'Aufgewacht', uhr: 1, g: 0, f: 'schlaf' }, { k: 'dauer', n: 'Schlaf', g: 1, f: 'schlaf' },
   { k: 'eff', n: 'Effizienz', g: 1, f: 'schlaf' }, { k: 'rhy', n: 'Rhythmus', g: -1, f: 'schlaf' }, { k: 'wz', n: 'Wach gewesen', g: -1, ph: 0 }, { k: 'lt', n: 'Längstes Tief', ph: 3, g: 1 },
   /* Auftrag 19.12. nachmittags (Abschnitt Schlafscore): neg = der Wert kann unter null liegen (Achse nicht verschieben) */
   { k: 'score', n: 'StrideSleep.', g: 1, f: 'schlaf' }, { k: 'bil', n: 'Schlafbilanz', g: 1, f: 'schlaf', neg: 1 }, { k: 'hfa', n: 'Herzfrequenzabfall', g: 1, f: 'herz', neg: 1 }, { k: 'bedarf', n: 'Schlafbedarf', g: 0, f: 'schlaf' }];
@@ -10847,13 +10853,15 @@ function paintSchlaf() {
     if (!ph) h += '<div class="folds"><ul class="entries">' + actRow('data-sl="30"', 'Letzte ' + slRN(slR())) + '</ul></div>';   // ohne Phasen fehlt die Überschrift mit dem Weg zum Zeitraum
   }
   $('#sl-body').innerHTML = h;
-  $('#sl-title').textContent = em ? em.n : slSeite ? 'Letzte ' + slRN(slR()) : 'Schlaf'; $('#sl-zur').hidden = !slSeite; sldlg.classList.toggle('unter', !!slSeite);
+  $('#sl-title').textContent = em ? em.n : slSeite ? 'Letzte ' + slRN(slR()) : 'Schlaf'; $('#sl-zur').hidden = !slSeite || slDirekt; sldlg.classList.toggle('unter', !!slSeite && !slDirekt);
 }
 function slGeh(k) {
   slSeite = k; paintSchlaf(); sldlg.scrollTop = 0;
   if (!ruhig()) $('#sl-body').animate([{ transform: 'translateX(' + (k ? 28 : -28) + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: KAL_EASE });
 }
-function openSchlaf() { slSeite = ''; nHolen(nTag); paintSchlaf(); openDlg(sldlg); sldlg.scrollTop = 0; }
+/* k: gleich ein Blatt darunter („m:dauer“). Dann gibt es kein „‹ Schlaf“: Es führte in eine Übersicht, aus der er nicht kam (Audit v329, 4-10) */
+let slDirekt = false;
+function openSchlaf(k) { slSeite = k || ''; slDirekt = !!k; nHolen(nTag); paintSchlaf(); openDlg(sldlg); sldlg.scrollTop = 0; }
 $('#sl-zur').addEventListener('click', () => slGeh(''));
 $('#sl-body').addEventListener('click', e => {
   const sb = e.target.closest('[data-slb]'); if (sb) { haptik('wahl'); const l = [0]; for (let m = 360; m <= 600; m += 15) l.push(m);
@@ -11449,7 +11457,7 @@ function vwHTML(tag, dazu) {
   const l = ['nr', 'nq', 'nv', 'no', 'nt'].map(k => nGwk(NW.find(q => q.k === k), tag)).filter(Boolean);
   const sm = slMin(x), sb = hBand(nNaechte().filter(d => d <= tag).slice(-31).map(d => [d, slMin(T.kp[d])]), tag, 20);
   const st = !sb ? '' : sm < sb[0] ? 'weniger als sonst' : sm > sb[1] ? 'mehr als sonst' : 'wie sonst', c = st === 'weniger als sonst' ? 'aus' : st === 'mehr als sonst' ? 'gut' : '';
-  l.push('<button type="button" class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-schlaf)" data-v="sl"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</button>');
+  l.push('<button type="button" class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-schlaf)" data-v="sl"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b ohne"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</button>');
   if (l.length < 3) return '';
   /* Bausitzung 2 (sein Wort 21.12.: „beim Klick auf die Vitalwerte werde ich erst zur Gesundheit geleitet, dann muss ich nochmal draufklicken; immer sofort die Info mit Statistik“):
      jede Kachel ist ein eigener Knopf und öffnet ihr Blatt (data-h="vwk"); bis v328 war das ganze Raster ein Knopf zur Seite Erholung. data-v bleibt der Schlüssel zum Verschieben. */
@@ -11516,8 +11524,8 @@ function blSeiteHTML() {
     /* Seine Wahl 1A (Bausitzung 2): oben dieselbe Karte wie bei der Erholung, Bogen links (Ziel als feine Linie außen), Wort und Satz rechts; bis v328 große Zahl mit Leiste */
     const wort = !zb ? 'heute' : d < 0 ? 'wenig belastet' : d > 0 ? 'stark belastet' : 'gut belastet';
     h = '<div class="card er-kopf bl-hero" role="group" aria-label="Belastung ' + q.p + ' %, ' + wort + '"><span class="er-ring">' + bgSVG('belastung', q.p, zb) + '<b><span class="num">' + q.p + '</span><small>%</small></b></span>' +
-      '<span class="er-kt"><b style="color:' + blF(q.p, zb && zb.hi) + '">' + wort + '</b><span><span class="sub">' + (!zb ? 'Ziel ab 7 Tagen mit Werten' : d < 0 ? 'noch ' + -d + ' bis zum Ziel' : d > 0 ? d + ' über dem Ziel' : 'im Ziel') + '</span>' +
-      (zb ? ' · Ziel <span class="bl-z">' + zb.lo + '</span>–<span class="bl-z">' + zb.hi + '</span>' : '') + '</span></span></div>'; }
+      '<span class="er-kt"><b style="color:' + blF(q.p, zb && zb.hi) + '">' + wort + '</b><span><span class="sub">' + (!zb ? 'Ziel ab 7 Tagen mit Werten' : d < 0 ? 'noch ' + -d : d > 0 ? d + ' darüber' : 'im Ziel') + '</span>' +
+      (zb ? (d ? ' · Ziel ' : ' · ') + '<span class="bl-z">' + zb.lo + '</span>–<span class="bl-z">' + zb.hi + '</span>' : '') + '</span></span></div>'; }
   else h = '<div class="card er-kopf bl-hero" role="group"><span class="er-ring">' + bgSVG('belastung', 0) + '<b><span class="num">–</span></b></span><span class="er-kt"><b>' + NAM.load + '</b><span class="sub">' + (HUELLE ? 'Puls von heute wird geladen …' : 'Belastung kommt aus der iPhone-App.') + '</span></span></div>';
   const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).join('');   // die Belastung selbst steht groß oben
   return h + stKarteHTML() + (k ? secHTML('Werte des Tages') + '<div class="gw-raster">' + k + '</div>' : '');
@@ -11569,7 +11577,7 @@ function hZahlen() {
     z.push(r.voll ? { k: 'gym', b: 'training', t: 'Gym', w: 'Runde geschafft', s: 'neue ab Montag' } : offen.length === 1 && plans.length > 1 ? { k: 'gym', b: 'training', t: 'Gym', w: offen[0].n, s: 'noch offen' }
       : { k: 'gym', b: 'training', t: 'Gym', w: (plans.length - offen.length) + ' von ' + plans.length, s: plans.length === 1 ? 'Einheit' : 'Einheiten' }); }
   const wl = withTrend(wList());
-  if (wl.length) { const rate = weeklyRate(wl, dayNum(tk)); z.push({ k: 'gewicht', b: 'gewicht', t: 'Gewicht', w: kg(wl[wl.length - 1].m) + ' kg', s: rate != null ? signed(rate) + ' kg pro Woche' : schnittT() }); }   // Audit 18.12.: Untertitel wie Heute und Gewicht, auch bei 14 Tagen
+  if (wl.length) { const rate = weeklyRate(wl, dayNum(tk)); z.push({ k: 'gewicht', b: 'gewicht', t: 'Gewicht', w: kg(wl[wl.length - 1].m) + ' kg', s: rate != null ? signed(rate) + ' kg/Woche' : schnittT() }); }   // Audit 18.12.: Untertitel wie Heute und Gewicht, auch bei 14 Tagen
   const runs = tRuns();
   if (runs.length) { const g = tAgg(runs.filter(x => x.d.slice(0, 7) === curYM)); z.push({ k: 'laufen', b: 'cardio', t: 'Laufen', w: kg(g.m / 1000) + ' km', s: g.n + (g.n === 1 ? ' Lauf' : ' Läufe') + ' im ' + mName }); }
   return widWahl().map(k => r[k]).filter(Boolean).slice(0, 4).map(x => ({ b: x.b, t: hCut(x.t, 20), w: hCut(x.w, 24), s: hCut(x.s, 32) }));
@@ -12101,7 +12109,7 @@ if (HUELLE) window.TrackHuelle = {
   /* Server (v240, iPhone-App ab 3.5): hochladen = die App wird verlassen, die Dokumente gehen hinaus; hochgeladen = Ergebnis des Hochladens.
      plan („track-plan“ von Claude: Notizen und Wochenplan) nimmt Track. seit dem Ausbau des Planers nicht mehr an; das übernimmt die App Planer. */
   hochladen() { svSenden(); },
-  hochgeladen(o) { if (!o || typeof o !== 'object') return; hInfo.server = o; if (edlg.open && eSeite === 'heute') { const el = $('#es-svs'); if (el) el.textContent = svStatus(); } },
+  hochgeladen(o) { if (!o || typeof o !== 'object') return; hInfo.server = o; if (edlg.open && eSeite === 'server') { const el = $('#es-svs'); if (el) el.textContent = svStatus(); } },
   laeufe(list) { return healthRuns(list); },
   laufDetails(list) { return laufDetails(list); },
   karte(o) { return karteAntwort(o); },   // Bild der Karte (iPhone-App ab 4.2)

@@ -114,8 +114,8 @@ lauf(async () => {
     if (sub && sub !== 'kraft') { await page.click('#v-training .subtabs [data-v="' + sub + '"]'); await kurz(page); }
     await bereich(page, 'gewicht'); await kurz(page);
 
-    /* 8. Einstellungen → Heute → Server: das Feld für den Schlüssel sieht aus wie jedes Feld (16 px, rund, ohne Rahmen des Browsers) */
-    await bereich(page, 'heute'); await page.click('#gear'); await kurz(page); await page.click('#es-body [data-h="seite"][data-v="heute"]'); await kurz(page);
+    /* 8. Einstellungen → Server: das Feld für den Schlüssel sieht aus wie jedes Feld (16 px, rund, ohne Rahmen des Browsers) */
+    await bereich(page, 'heute'); await page.click('#gear'); await kurz(page); await page.click('#es-body [data-h="seite"][data-v="server"]'); await kurz(page);
     const sk = await page.evaluate(() => { const i = document.querySelector('#es-lpk'); if (!i) return null; const c = getComputedStyle(i); return [c.fontSize, parseFloat(c.borderTopLeftRadius) >= 16, c.borderTopWidth]; });
     p.ok('Server-Schlüssel: Feld wie alle Felder' + B, !!sk && sk[0] === '16px' && sk[1] === true && sk[2] === '0px', JSON.stringify(sk));
     await zu(page);

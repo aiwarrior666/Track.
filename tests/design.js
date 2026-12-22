@@ -163,7 +163,7 @@ lauf(async () => {
     /* Balken der Nächte (Gegenprüfer 19.12.: ohne Prüfung): in „Letzte 30 Tage“ ist nur die gewählte Nacht voll deckend, die anderen 55 %. In v307 bis v309 fiel die Regel
        durch die überzählige Klammer aus (alle 100 %). */
     await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await p.waitForTimeout(150);
-    await p.click('#v-gewicht .gwk[data-g="slm"]'); await p.waitForTimeout(300); await p.click('#sl-zur'); await p.waitForTimeout(400); await p.click('#sl-body [data-sl="30"]'); await p.waitForTimeout(500);
+    await p.click('#v-gewicht .n-hero'); await p.waitForTimeout(400); await p.click('#sl-body [data-sl="30"]'); await p.waitForTimeout(500);
     const deck = await p.evaluate(() => { const z = {}; document.querySelectorAll('#sl-body .sl-b').forEach(e => { z[(e.classList.contains('hier') ? 'hier ' : 'sonst ') + getComputedStyle(e).opacity] = 1; }); return Object.keys(z).sort().join(); });
     P.ok('Schlaf, letzte 30 Tage: die gewählte Nacht deckt voll, die anderen Balken 55 %', deck === 'hier 1,sonst 0.55', deck);
     await o.browser.close(); }

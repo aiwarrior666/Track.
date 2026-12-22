@@ -84,7 +84,7 @@ lauf(async () => {
     /* Seite Intervall/Schwelle */
     await bereich(hp, 'training'); await hp.click('#v-training .subtabs [data-v="cardio"]'); await hp.waitForTimeout(100);
     const tv = () => text(hp, '#v-training');
-    P.enthaelt('Intervall/Schwelle: Kachel „Belastung“ statt Effizienz (Ø beider Läufe 14,7 km/h), Graph zeigt von selbst die Intervalle', await tv(), ['14,7km/h Belastung', 'Letzte Läufe Intervalle']);
+    P.enthaelt('Intervall/Schwelle: Kachel „Im Intervall“ (bis v329 „Belastung“) statt Effizienz (Ø beider Läufe 14,7 km/h), Graph zeigt von selbst die Intervalle', await tv(), ['14,7km/h Im Intervall', 'Letzte Läufe Intervalle']);
     P.ok('… als Kurve der zwei Läufe', !!(await hp.$('#v-training svg[aria-label="Intervalle der letzten 2 Läufe"]')));
     P.enthaelt('Klappzeile „Letzter Lauf“: rechts der Vergleich der Belastung', await text(hp, '#v-training [data-fold="letzterLauf"]'), ['50:00 +0,6 km/h']);
     await hp.click('#v-training [data-fold="letzterLauf"]'); await hp.waitForTimeout(60);

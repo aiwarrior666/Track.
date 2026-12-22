@@ -422,6 +422,8 @@ async function vonSelbst(p) {
   p.ok('beim Nachführen ebenso', zl.akt.includes('| Ordner: ' + frech + '! |') && zl.fehler === kursiv + '!' && await page.evaluate(() => !document.querySelector('#bk-ord b, #bk-err i, #bk-err img') && !window.__xss), JSON.stringify(zl));
   /* „Ordner nicht mehr benutzen“ schickt „ordnerWeg“. Die iPhone-App meldet danach keinen Ordner mehr: Die Zeile dazu verschwindet, „Ordner in iCloud wählen“ steht wieder da. */
   await tipp(page, '#esheet .act[data-h="ordnerweg"]');
+  p.ok('erster Tipp fragt nur nach (v330)', (await ordner('ordnerWeg')) === 0, String(await ordner('ordnerWeg')));
+  await tipp(page, '#esheet .act[data-h="ordnerweg"]');
   p.ok('„Ordner nicht mehr benutzen“ schickt „ordnerWeg“ (einmal)', (await ordner('ordnerWeg')) === 1 && (await ordner()) === 2, (await ordner('ordnerWeg')) + ' · ' + (await ordner()));
   await ruf(page, 'gesichert', S(um(15, 11), um(15, 11))); zl = await zeile(page);
   p.ok('danach: wieder „Ordner in iCloud wählen“, die Zeile zum Abwählen ist weg, nichts mehr rot', zl.akt === 'Sicherung speichern | Sicherung einlesen | Ordner in iCloud wählen' && zl.fehler === '' && !zl.rot.sub, JSON.stringify(zl));

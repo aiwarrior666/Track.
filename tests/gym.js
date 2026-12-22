@@ -1212,7 +1212,7 @@ lauf(async () => {
   P.ok('einen Tag später neu geöffnet: drAlt bleibt 2026-11-25', (await gespeichert(gt.page)).K.drAlt === '2026-11-25');
   await bereich(gt.page, 'heute'); await gt.page.setInputFiles('#bk-file', datei({ ex: { z: { n: 'Zieh' } }, log: { '2026-11-10': { z: [[10, 10]] } }, plans: {}, meta: {} })); await gt.page.waitForTimeout(300);
   P.ok('Sicherung ohne drAlt eingelesen: drAlt bleibt 2026-11-25', (await gespeichert(gt.page)).K.drAlt === '2026-11-25');
-  await gt.page.setInputFiles('#bk-file', datei({ ex: {}, log: {}, plans: {}, meta: {}, drAlt: '2026-11-10' })); await gt.page.waitForTimeout(300);
+  await gt.page.setInputFiles('#bk-file', datei({ ex: { z: { n: 'Zieh' } }, log: {}, plans: {}, meta: {}, drAlt: '2026-11-10' })); await gt.page.waitForTimeout(300);
   P.ok('Sicherung mit drAlt eingelesen: ihr Tag gilt (2026-11-10)', (await gespeichert(gt.page)).K.drAlt === '2026-11-10');
   await gt.browser.close();
   const ge = await oeffnen({ uhr: new Date(2026, 10, 27, 12) }); await bereich(ge.page, 'heute');
