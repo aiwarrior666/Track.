@@ -509,13 +509,13 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-graph{margin:12px -16px 0;height:112px}
 .a-graph:empty{display:none}
 /* Karte „Training heute“ auf Heute (1B, v332) */
-.rt{display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:0 16px 0 0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand)}
+.rt{display:flex;align-items:center;gap:12px;padding:0 16px 0 0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand)}
 .rt-t{flex:1;min-width:0;padding:16px 0 16px 16px;border:0;background:none;text-align:left;color:var(--ink)} .rt-t b{display:block;font-size:var(--t-text);font-weight:600} .rt-t small{display:block;margin-top:2px;font-size:var(--t-neben);color:var(--muted)}
 .rt-go{position:relative;flex:none;padding:8px 16px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font-size:var(--t-neben);font-weight:600} .rt-go::after{content:"";position:absolute;inset:-8px} .rt-t:active,.rt-go:active{opacity:var(--gedrueckt)}
 .a-graph svg{display:block;width:100%;height:112px;overflow:visible}
 .w-graph{height:auto}.w-graph svg{height:auto}
 .w-graph text{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--muted);font-variant-numeric:tabular-nums}
-.w-graph + .figs{margin-top:12px} .g-seite{margin-top:16px}   /* 6A (v332): alle Graphen ohne Kasten, randlos; .g-seite = Graph einer Seite mit Kopf */
+.w-graph + .figs{margin-top:12px} .g-seite{margin-top:12px}   /* 6A (v332): alle Graphen ohne Kasten, randlos; .g-seite = Graph einer Seite mit Kopf */
 .a-range{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px} .a-range .note{font-size:var(--t-neben);min-width:0;text-wrap:balance} @media (max-width:360px){.a-range .note{display:none}}   /* 320 px: der Schalter braucht die Breite (Prüfer) */ .a-range .seg2.f-zr{grid-template-columns:repeat(5,auto)} .a-range .seg2.f-zr button{padding:4px 7px;min-width:44px}
 .a-liste{margin-top:12px;padding:0 16px}
 .a-liste button.kv{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -685,8 +685,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .er-r b small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px}
 .er-r.aus .nw-b em{background:var(--danger)} .er-r.gut .nw-b em{background:var(--good)}
 /* Kurven der Nacht und der Nächte: wie die übrigen Graphen (.w-graph, .g-trend mit #g-schein, .g-area), die Farbe trägt die Linie */
-.nk-card + .figs{margin-top:8px}
-#ng-body .figs + .note,#ng-body .card + .note,#ng-body .note + .figs{margin-top:10px}   /* v300 (sein Bild 15.12.): Der Hinweis unter der Kurve „Letzte 30 Tage“ klebte ohne Abstand am Kasten, „Kurve wird geladen …“ über den Kacheln */
+#ng-body .figs + .note,#ng-body .w-graph + .note,#ng-body .note + .figs{margin-top:10px}   /* v300 (sein Bild 15.12.): Der Hinweis unter der Kurve „Letzte 30 Tage“ klebte ohne Abstand am Kasten, „Kurve wird geladen …“ über den Kacheln */
 #al-body .figs + .note,#al-body .note + .note{margin-top:8px}   /* v287: Text klebte an den Kacheln, Absätze ohne Abstand */
 .nk-bd{stroke-width:.75;opacity:.6;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
 circle.nk-p{fill:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}

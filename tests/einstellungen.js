@@ -147,7 +147,7 @@ lauf(async () => {
      Gym: alle drei Einheiten im November → Rekorde 3 (siehe 4.); Verbesserung braucht zwei Monate für eine Kurve. Cardio: je ein Lauf im Oktober und November → Pace als Kurve. */
   const o4 = await oeffnen({ uhr: JETZT, daten: { S: { routines: [], running: null }, LY: {}, K, N, T: { runs: { r1: { d: '2026-10-05', m: 5000, s: 1500, hr: 150 }, r2: { d: '2026-11-10', m: 6000, s: 1740, hr: 148 } } } } }), q4 = o4.page;
   await bereich(q4, 'training'); await q4.click('#v-training [data-t="mode"][data-v="year"]'); await q4.waitForTimeout(60);
-  const grafik = () => q4.evaluate(() => { const c = document.querySelector('#v-training .card.chart'), m = c.querySelector('.pull-m'); return [c.querySelector('.pull-k').textContent.trim(), m.hidden ? 'zu' : [...m.querySelectorAll('[role="menuitemradio"]')].map(b => b.textContent.trim() + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(','), (c.querySelector('svg[role="img"]') || { getAttribute: () => c.querySelector('.note').textContent }).getAttribute('aria-label')].join(' | '); });
+  const grafik = () => q4.evaluate(() => { const c = document.querySelector('#v-training [data-blk="div-card-chart"]'), m = c.querySelector('.pull-m'); return [c.querySelector('.pull-k').textContent.trim(), m.hidden ? 'zu' : [...m.querySelectorAll('[role="menuitemradio"]')].map(b => b.textContent.trim() + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(','), (c.querySelector('svg[role="img"]') || { getAttribute: () => c.querySelector('.note').textContent }).getAttribute('aria-label')].join(' | '); });
   P.ok('Gym im Jahr: Grafik „Einheiten pro Monat“, Menü zu', (await grafik()) === 'Einheiten pro Monat | zu | Einheiten pro Monat', await grafik());
   await q4.click('#v-training .pull-k');
   P.ok('Tipp öffnet das Menü mit fünf Statistiken, die gewählte mit Haken', (await grafik()) === 'Einheiten pro Monat | Einheiten pro Monat*,Trainingszeit pro Monat,Rekorde pro Monat,Sätze besser pro Monat,Kraft je Monat | Einheiten pro Monat', await grafik());
@@ -159,8 +159,8 @@ lauf(async () => {
   P.ok('Tipp daneben schließt das Menü', (await grafik()).split(' | ')[1] === 'zu', await grafik());
   await q4.click('#v-training .subtabs [data-v="cardio"]'); await q4.waitForTimeout(60);
   P.ok('Cardio im Jahr: „Kilometer pro Monat“', (await grafik()).startsWith('Kilometer pro Monat | zu'), await grafik());
-  await q4.click('#v-training .card .pull-k'); await q4.click('#v-training .card .pull-m [data-v="pace"]');   // seit 18.12. steht oben das Menü der Art await q4.waitForTimeout(60);
-  P.ok('Pace als Kurve über Oktober und November, gemerkt (E.cStat)', (await grafik()) === 'Pace je Monat | zu | Pace je Monat' && (await gespeichert(q4)).E.cStat === 'pace' && !!(await q4.$('#v-training .card.chart .g-trend')), await grafik());
+  await q4.click('#v-training [data-blk="div-card-chart"] .pull-k'); await q4.click('#v-training [data-blk="div-card-chart"] .pull-m [data-v="pace"]');   // seit 18.12. steht oben das Menü der Art await q4.waitForTimeout(60);
+  P.ok('Pace als Kurve über Oktober und November, gemerkt (E.cStat)', (await grafik()) === 'Pace je Monat | zu | Pace je Monat' && (await gespeichert(q4)).E.cStat === 'pace' && !!(await q4.$('#v-training [data-blk="div-card-chart"] .g-trend')), await grafik());
   /* 13. v153: Ziele je Monat, nur da, wenn eingestellt. Cardio: im November ein Lauf mit 6 km, Ziel 20 km → Linie 30 % (6 / 20), „noch 14 km“ (20 − 6);
      im Oktober 5 km → 25 % (5 / 20, Monat vorbei, also der Anteil). Ziel 5 km → „erreicht“. (Das Ziel beim Verdienst ist mit dem Planer ausgebaut.) */
   const ziel = sel => q4.evaluate(s => { const l = document.querySelector(s + ' .soll'), t = document.querySelector(s + ' .soll-t'); return l ? [l.firstChild.style.width].concat([...t.children].map(x => x.textContent)).join(' | ') : 'keine'; }, sel);

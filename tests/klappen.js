@@ -260,7 +260,7 @@ lauf(async () => {
     const v = document.querySelector('#v-training'), z = v.querySelector('[data-fold="letzterLauf"]'), probe = document.createElement('i'); document.body.appendChild(probe); probe.style.color = 'var(--good)';
     const gut = getComputedStyle(probe).color; probe.remove();
     const y = e => e.getBoundingClientRect().top;
-    return getComputedStyle(z.querySelector('.fold .up')).color === gut && y(v.querySelector('.card.chart')) < y(z) && y(z) < y(v.querySelector('[data-fold="laeufe"]')) && !v.querySelector('.card.last');
+    return getComputedStyle(z.querySelector('.fold .up')).color === gut && y(v.querySelector('[data-blk="div-card-chart"]')) < y(z) && y(z) < y(v.querySelector('[data-fold="laeufe"]')) && !v.querySelector('.card.last');
   }));
   await tipp('letzterLauf');
   const llAuf = (await text(page, '#v-training .kvs')).replace(/\s+/g, ' ');
@@ -365,7 +365,7 @@ lauf(async () => {
   // --- Cardio: Die Karte mit dem Verlauf gibt es erst, wenn es einen Graphen gibt (v76; vorher stand bei einem einzigen Lauf eine leere Karte mit zwei Knöpfen da) ---
   const lf = (i, hr) => ({ d: tag(i), m: 5000, s: 1500 + i * 60, hr, k: 'out' }), nurLaeufe = runs => ({ S: { routines: [], running: null }, LY: {}, T: { runs } });
   const karte = async runs => { const o = await oeffnen({ daten: nurLaeufe(runs) }); await bereich(o.page, 'training'); await o.page.click('#v-training .subtabs [data-v="cardio"]');
-    const r = await o.page.evaluate(() => { const k = document.querySelector('#v-training .card.chart'), v = document.querySelector('#v-training'); return { karte: !!k, graph: !!(k && k.querySelector('svg')), knoepfe: k ? k.querySelectorAll('[data-t="metric"]').length : 0, satz: v.innerText.includes('Ab zwei Läufen'), letzter: !!v.querySelector('[data-fold="letzterLauf"]'), laeufe: !!v.querySelector('[data-fold="laeufe"]') }; });
+    const r = await o.page.evaluate(() => { const k = document.querySelector('#v-training [data-blk="div-card-chart"]'), v = document.querySelector('#v-training'); return { karte: !!k, graph: !!(k && k.querySelector('svg')), knoepfe: k ? k.querySelectorAll('[data-t="metric"]').length : 0, satz: v.innerText.includes('Ab zwei Läufen'), letzter: !!v.querySelector('[data-fold="letzterLauf"]'), laeufe: !!v.querySelector('[data-fold="laeufe"]') }; });
     fehler.push(...o.fehler); await o.browser.close(); return r; };
   const einer = await karte({ a: lf(0, 143) });
   P.ok('Cardio, ein Lauf: keine Karte mit dem Verlauf, kein Satz „Ab zwei Läufen“; „Letzter Lauf“ und „Läufe“ stehen da', !einer.karte && !einer.satz && einer.letzter && einer.laeufe, JSON.stringify(einer));

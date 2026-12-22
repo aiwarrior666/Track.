@@ -39,14 +39,14 @@ lauf(async () => {
 
     /* 2. Cardio, „Letzte Läufe“: Das Auswahlmenü rechts im Kopf der Karte bleibt im Bild (vorher ragte es über den rechten Rand) */
     await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz(page);
-    await page.click('#v-training .card.chart .pull-k'); await kurz(page);
-    const menu = await page.evaluate(() => { const r = document.querySelector('#v-training .card.chart .pull-m').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth]; });
+    await page.click('#v-training [data-blk="div-card-chart"] .pull-k'); await kurz(page);
+    const menu = await page.evaluate(() => { const r = document.querySelector('#v-training [data-blk="div-card-chart"] .pull-m').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth]; });
     p.ok('Cardio: Auswahlmenü ganz im Bild' + B, menu[0] >= 0 && menu[1] <= menu[2], menu.join(' '));
     /* Audit 20./21.12. (T2b-2): Auch nach unten: Jede Zeile des offenen Menüs ist zu treffen (bis v320 klappte es unter die Leiste und aus dem Bild; 5 von 9 Zeilen). Gemessen mit
        elementFromPoint in der Mitte jeder Zeile, ohne vorher zu rollen. */
-    const treff = await page.evaluate(() => { const bs = [...document.querySelectorAll('#v-training .card.chart .pull-m button')]; return [bs.filter(b => { const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === b || b.contains(t)); }).length, bs.length]; });
+    const treff = await page.evaluate(() => { const bs = [...document.querySelectorAll('#v-training [data-blk="div-card-chart"] .pull-m button')]; return [bs.filter(b => { const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === b || b.contains(t)); }).length, bs.length]; });
     p.ok('Cardio: jede Zeile des Auswahlmenüs zu treffen' + B, treff[1] >= 5 && treff[0] === treff[1], treff.join(' von '));
-    await page.click('#v-training .card.chart .pull-k'); await kurz(page);
+    await page.click('#v-training [data-blk="div-card-chart"] .pull-k'); await kurz(page);
     /* Audit 20./21.12. (T2b-1, T2b-3): Seite des Laufs, „Abschnitte“: Kein Balken liegt über seiner Zahl (bis v320 deckte der rote Balken von km 5 „+25 s“ um 33 px zu);
        die Legende der Färbung bleibt im Blatt (bis v320 ragte sie bei 320 px 48 px hinaus). */
     { if (!(await page.$('#v-training [data-t="lauf"][data-id="rk"]'))) { await page.click('#v-training [data-fold="laeufe"]'); await kurz(page); }
@@ -83,14 +83,14 @@ lauf(async () => {
     p.ok('Schlaf, Trend: Abstand zwischen großer Zahl und Graph' + B, sl >= 10, String(sl));
     await zu(page);
 
-    /* 6. Blatt eines Werts der Nacht, „Letzte 30 Tage“: Der Punkt der letzten Nacht liegt in der Karte (vorher mitten auf ihrem Rand) */
+    /* 6. Blatt eines Werts der Nacht, „Verlauf“: Der Punkt der letzten Nacht liegt ganz im Blatt (randlos seit 6A) */
     { const s = await page.$('#v-gewicht [data-g="sub"][data-v="erholung"]'); if (s) await s.click(); await kurz(page); } await page.click('#v-gewicht .gwk[data-g="kurve"][data-v="nv"]'); await kurz(page);
-    const pk = await page.evaluate(() => { const s = [...document.querySelectorAll('#ng-body svg.nk')].pop(), c = s.querySelector('.nk-p'), k = s.closest('.card').getBoundingClientRect(), r = c.getBoundingClientRect(); return Math.round((k.right - r.right) * 10) / 10; });
-    p.ok('Nacht, letzte 30 Tage: Punkt der letzten Nacht in der Karte' + B, pk >= 2, String(pk));
+    const pk = await page.evaluate(() => { const s = [...document.querySelectorAll('#ng-body svg.nk')].pop(), c = s.querySelector('.nk-p'), k = s.closest('dialog').getBoundingClientRect(), r = c.getBoundingClientRect(); return Math.round((k.right - r.right) * 10) / 10; });
+    p.ok('Nacht, Verlauf: Punkt der letzten Nacht ganz im Blatt' + B, pk >= 2, String(pk));
     /* 6b. v300 (sein Bild 15.12.): Der Hinweis „Dein Bereich …“ steht mit Abstand unter dem Kasten der Kurve (vorher 0 px); Gegenfall: Die Überschrift darüber behält ihren Abstand */
     const hw = await page.evaluate(() => { const n = [...document.querySelectorAll('#ng-body .note')].pop(), c = n.previousElementSibling, h = c.previousElementSibling, r = e => e.getBoundingClientRect();
-      return [c.classList.contains('card') ? Math.round(r(n).top - r(c).bottom) : -1, Math.round(r(c).top - r(h).bottom)]; });
-    p.ok('Nacht, letzte 30 Tage: Hinweis mit Abstand unter dem Kasten, Überschrift darüber wie bisher' + B, hw[0] >= 8 && hw[1] >= 6 && hw[1] <= 12, hw.join(' / '));
+      return [c.classList.contains('w-graph') ? Math.round(r(n).top - r(c).bottom) : -1, Math.round(r(c).top - r(h).bottom)]; });
+    p.ok('Nacht, Verlauf: Hinweis mit Abstand unter dem Graphen, Schalter mit Abstand darüber' + B, hw[0] >= 8 && hw[1] >= 6 && hw[1] <= 16, hw.join(' / '));
     /* 6b2. v300: Solange die Kurve lädt, steht „Kurve wird geladen …“ mit Abstand über den Kacheln (vorher 2 px) */
     const kl = await page.evaluate(() => { const n = [...document.querySelectorAll('#ng-body .note')].find(e => /geladen/.test(e.textContent)), f = n && n.nextElementSibling; return n && f ? Math.round(f.getBoundingClientRect().top - n.getBoundingClientRect().bottom) : -1; });
     p.ok('Nacht, Kurve lädt: Hinweis mit Abstand über den Kacheln' + B, kl >= 8, String(kl));

@@ -33,7 +33,7 @@ lauf(async () => {
   P.ok('gespeichert mit der gewählten Art, die Seite folgt (Zone 2)', neu && neu.a === 'z2' && g2.E.cArt == null && (await text(page, '#v-training .c-art-w .pull-k')) === 'Zone 2', JSON.stringify(neu));
   // Balken im Jahr: oben gerundet, volle Fläche; Ablesen wählt den Balken, ohne Linie und Punkt
   await page.click('#v-training [data-t="mode"][data-v="year"]'); await page.waitForTimeout(80);
-  const svg = await page.$('#v-training .card.chart svg.scrub.balken'), b = svg && await svg.boundingBox();
+  const svg = await page.$('#v-training [data-blk="div-card-chart"] svg.scrub.balken'), b = svg && await svg.boundingBox();
   P.ok('Jahr: Balken als Pfad (oben gerundet), der laufende Monat voll', !!svg && (await page.$$eval('#v-training path.g-pos.jetzt', l => l.length)) === 1);
   if (b) { await page.mouse.click(b.x + b.width * 0.69, b.y + b.height * 0.5); await page.waitForTimeout(80); }
   const ab = await page.evaluate(() => { const s = document.querySelector('#v-training svg.balken'), l = s.querySelector('.g-scrub line'); return { wahl: s.classList.contains('wahl'), sel: s.querySelectorAll('.g-pos.sel').length, linie: l ? getComputedStyle(l).display : '', schild: (s.querySelector('.g-scrub text') || {}).textContent }; });
@@ -110,7 +110,7 @@ lauf(async () => {
     P.ok('… mehr Zone 2 wäre grün, mehr Drift ist rot', (await hp.$$eval('#v-training .kvs .delta.down', l => l.length)) >= 2);
     const menue = await hp.$$eval('#v-training .pull-m [data-t="metric"]', l => l.map(b => b.textContent).join('|'));
     P.ok('Auswahl im Graphen: nur Messwerte mit zwei Läufen (Schrittwerte hat nur einer)', menue === 'Effizienz|Pace|In Zone 2|Pulsdrift', menue);
-    await hp.click('#v-training .card.chart .pull-k'); await hp.click('#v-training .card.chart .pull-m [data-v="dr"]'); await hp.waitForTimeout(80);
+    await hp.click('#v-training [data-blk="div-card-chart"] .pull-k'); await hp.click('#v-training [data-blk="div-card-chart"] .pull-m [data-v="dr"]'); await hp.waitForTimeout(80);
     P.ok('Pulsdrift gewählt: gemerkt, Kurve mit gedrehter Achse (weniger Drift steht oben)', (await gespeichert(hp)).E.cMet === 'dr' && (await hp.$eval('#v-training svg[aria-label="Pulsdrift der letzten 2 Läufe"]', e => { const q = JSON.parse(e.dataset.pts); return q[0][1] < q[1][1] && q[1][2]; })) === 'Mi., 18. Nov. · 4,1 %');
     await hp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-id="z"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-id="z"]').click(); }); await hp.waitForTimeout(100); await hp.click('#an-body [data-t="edit"]'); await hp.waitForTimeout(150);
     P.enthaelt('Blatt des Zone-2-Laufs: Zonen und die Laufwerte der Uhr (6600 Schritte in 40 min = 165)', await text(hp, '#t-detail'), ['Z2 20:00', '4,1% Pulsdrift', '165 Schritte/min', '1,10m Schrittlänge', '250ms Bodenkontakt', '9,2cm Vertikal', '230W Leistung', '35 m Anstieg']);

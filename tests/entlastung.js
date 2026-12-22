@@ -243,15 +243,15 @@ lauf(async () => {
   const seite = async () => { await kraft(); if (tag(1).slice(0, 7) !== tag(0).slice(0, 7)) { await p.click('#v-training .mnav [data-m="prev"]'); await p.waitForTimeout(150); } return p.evaluate(() => [...document.querySelectorAll('#v-training .figs .fig')].map(f => f.innerText.replace(/\s+/g, ' ')).join(' | ')); };
   await neu(statistik(false), { skript: huelle }); const f0 = await seite(); const gs0 = await server(), n0 = nmal(gs0), gk0 = gs0.kraft;
   await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-k="ex"][data-id="a"]'); await p.waitForTimeout(200);
-  const x0 = await text(p, '#x-stats .figs'), c0 = await p.evaluate(() => (document.querySelector('#x-stats .chart svg') || {}).outerHTML || '');
+  const x0 = await text(p, '#x-stats .figs'), c0 = await p.evaluate(() => (document.querySelector('#x-stats .a-graph svg') || {}).outerHTML || '');
   await zu();
   await neu(statistik(true), { skript: huelle }); const f1 = await seite(); const g3 = await server(), n1 = nmal(g3);
   P.ok('Kacheln Kraft, Tempo, Sätze besser gleich wie ohne die leichte Einheit', f0 === f1 && /Kraft/.test(f1) && /Tempo/.test(f1) && /besser/.test(f1), f0 + ' ‖ ' + f1);
   P.ok('Erste Einheit nach der Woche: Empfehlung (naechstes_mal) wie ohne die leichte Woche', n0 === n1 && !!n0, n0 + ' ‖ ' + n1);
   P.ok('Server: Kraft wie ohne', gleich(g3.kraft, gk0), JSON.stringify([g3.kraft, gk0]));
   await kraft(); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await p.waitForTimeout(80); await p.click('#osheet [data-k="ex"][data-id="a"]'); await p.waitForTimeout(200);
-  const x1 = await text(p, '#x-stats .figs'), c1 = await p.evaluate(() => (document.querySelector('#x-stats .chart svg') || {}).outerHTML || '');
-  P.ok('Blatt der Übung: Verlauf (Graph) ohne die leichte Einheit, nur die Zahl der Einheiten zählt sie mit', c0 === c1 && x0.replace('9 Einheiten', '') === x1.replace('10 Einheiten', '') && /10 Einheiten/.test(x1), x0 + ' ‖ ' + x1);
+  const x1 = await text(p, '#x-stats .figs'), c1 = await p.evaluate(() => (document.querySelector('#x-stats .a-graph svg') || {}).outerHTML || '');
+  P.ok('Blatt der Übung: Verlauf (Graph) ohne die leichte Einheit, nur die Zahl der Einheiten zählt sie mit', !!c0 && c0 === c1 && x0.replace('9 Einheiten', '') === x1.replace('10 Einheiten', '') && /10 Einheiten/.test(x1), x0 + ' ‖ ' + x1);
   const nach = await p.evaluate(() => { const c = document.querySelector('#x-recap .card.lastx'); return c ? c.innerText.replace(/\s+/g, ' ') : ''; });
   /* seit 17.12. stehen alle Einheiten untereinander: kein Blättern mehr in den Vormonat (Grenztage) */
   const karte = await p.evaluate(d => { const c = [...document.querySelectorAll('#x-recap .card.lastx')].find(k => k.innerText.indexOf('Leichte Woche') >= 0); return c ? { t: c.innerText.replace(/\s+/g, ' '), farbe: !!c.querySelector('.up, .down, .rek, .pokal') } : null; }, tag(3));

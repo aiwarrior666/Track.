@@ -56,7 +56,7 @@ lauf(async () => {
        Kraft: Schnitt der letzten 30 Tage (vor 1, 8, 15, 22, 29 Tagen: 76, 77, 78, 76, 77 → 76,8) gegen die erste Einheit (vor 239 Tagen, i = 34 → 77) → −0,26 % → „−0,3 %“, wie rechts in der Liste.
        Tempo: Gerade durch sechs Wochen (vor 1 … 36 Tagen: 76, 77, 78, 76, 77, 78), Abstände zum Mittel 17,5 … −17,5 und −1, 0, 1, −1, 0, 1: Σxy = −28, Σxx = 857,5
        → −0,03265 pro Tag × 30 / 77 = −1,27 % → „−1,3 %“. Kurz: drei gleiche Einheiten über 14 Tage → beides 0,0 %, ohne Farbe. Alt (nur 2025): keine Zeile. */
-    await auf('Bank'); const ktB = await p.evaluate(() => { const e = document.querySelector('#x-stats .ex-kt'), c = document.querySelector('#x-stats .chart'); return e ? { t: e.textContent, f: [...e.querySelectorAll('span')].map(x => x.className).join(), unter: !!c && !!(c.compareDocumentPosition(e) & 4) } : null; });
+    await auf('Bank'); const ktB = await p.evaluate(() => { const e = document.querySelector('#x-stats .ex-kt'), c = document.querySelector('#x-stats .a-graph'); return e ? { t: e.textContent, f: [...e.querySelectorAll('span')].map(x => x.className).join(), unter: !!c && !!(c.compareDocumentPosition(e) & 4) } : null; });
     P.ok('Bank: „Kraft −0,3 % · Tempo −1,3 % im Monat“ unter der Kurve, beide rot' + B, ktB && ktB.t === 'Kraft −0,3 % · Tempo −1,3 % im Monat' && ktB.f === 'down,down' && ktB.unter, JSON.stringify(ktB));
     await auf('Kurz'); const ktK = await p.evaluate(() => { const e = document.querySelector('#x-stats .ex-kt'); return e ? e.textContent + '|' + e.querySelectorAll('span').length : null; });
     P.ok('Kurz: „Kraft 0,0 % · Tempo 0,0 % im Monat“ ohne Farbe' + B, ktK === 'Kraft 0,0 % · Tempo 0,0 % im Monat|0', ktK);

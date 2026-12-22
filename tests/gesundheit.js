@@ -162,7 +162,7 @@ lauf(async () => {
     await nwKlick(page, 'nt'); await page.waitForTimeout(80);
     gleich('Temperatur: keine Kurve, keine Nachricht, Abweichung zum Schnitt', [await page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && !/^stress/.test(o.tag)).length), (await text(page, '#ng-body')).includes('zum Schnitt')], [0, true]);
     await page.click('#ng-close'); await page.waitForTimeout(400);
-    /* v257: Ablesen in den Phasen wie bei Apple (Phase in ihrer Farbe, Zeit daneben), ohne das Blatt zu öffnen; Tipp auf den Schlaf öffnet „Schlaf“, dahinter „Letzte 30 Tage“ */
+    /* v257: Ablesen in den Phasen wie bei Apple (Phase in ihrer Farbe, Zeit daneben), ohne das Blatt zu öffnen; Tipp auf den Schlaf öffnet „Schlaf“, dahinter „Verlauf“ */
     await seite(page, 'nacht');
     { const bb = await (await page.$('#v-gewicht svg.ph-svg')).boundingBox();
       await page.mouse.click(bb.x + (40 + 120 / 450 * 308) / 360 * bb.width, bb.y + bb.height / 2); await page.waitForTimeout(80);
@@ -179,10 +179,10 @@ lauf(async () => {
     await page.click('#sl-body [data-slt="7"]'); await page.waitForTimeout(150);
     gleich('zurück auf 7 T: Feld fehlt wieder (7 ist der Anfang)', await page.evaluate(() => 'slt' in JSON.parse(localStorage.getItem('takt.v1')).E), false);
     await page.click('#sl-body .sec-a[data-sl]'); await page.waitForTimeout(400);
-    gleich('„30 Tage“ führt zu Letzte 30 Tage mit Zurück', [await slH(), await page.evaluate(() => !document.querySelector('#sl-zur').hidden)], [['Letzte 30 Tage', 'Schlafphasen', 'Rhythmus', 'Dauer'], true]);
+    gleich('„Verlauf“ führt zum Verlauf mit Zurück', [await slH(), await page.evaluate(() => !document.querySelector('#sl-zur').hidden)], [['Verlauf', 'Schlafphasen', 'Rhythmus', 'Dauer'], true]);
     await slZurueck(page); await page.waitForTimeout(400);
     await page.click('#sl-body .ph-l'); await page.waitForTimeout(400);
-    gleich('zurück, dann Tipp auf die Phasen-Karte: wieder 30 Tage', (await slH())[0], 'Letzte 30 Tage');
+    gleich('zurück, dann Tipp auf die Phasen-Karte: wieder der Verlauf', (await slH())[0], 'Verlauf');
     await page.click('#sl-close'); await page.waitForTimeout(400);
     gleich('keine Fehler', fehler, []);
     await browser.close();
@@ -528,10 +528,10 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: daten(naechte()) });
     await bereich(page, 'gewicht'); await nwKlick(page, 'nv'); await page.waitForTimeout(150);
-    const r = await page.evaluate(() => { const c = [...document.querySelectorAll('#ng-body .nk-card')].pop(), s = c.querySelector('svg'), t = [...s.querySelectorAll('text')].filter(x => x.getAttribute('y') === '162').map(x => x.textContent);
+    const r = await page.evaluate(() => { const c = [...document.querySelectorAll('#ng-body .nk-card')].pop(), s = c.querySelector('svg'), t = [...s.querySelectorAll('text')].filter(x => x.getAttribute('x') !== '16').map(x => x.textContent);
       const a = [...s.querySelectorAll('.nk-a')], d = s.querySelector('.g-trend').getAttribute('d');
       return { titel: [...document.querySelectorAll('#ng-body h2')].map(h => h.textContent).pop(), achse: t, tief: a.map(x => x.style.fill).pop(), start: +d.trim().split(/[ ,]+/)[0].replace('M', '') }; });
-    gleich('Verlauf heißt „Letzte 30 Tage“, Achse vom 10.11. bis heute', [r.titel, r.achse.length, /10/.test(r.achse[0])], ['Letzte 30 Tage', 2, true]);
+    gleich('Verlauf: 4 Wochen, Achse vom 12.11. bis heute (28 Tage)', [r.titel, r.achse[0], r.achse[r.achse.length - 1]], ['Verlauf', '12. Nov', 'heute']);
     p.ok('Linie beginnt bei der ersten Nacht im Fenster, rechts der Spalte mit den Werten (Bausitzung 2, 3C; bis v328 links bei 0)', r.start >= 40 && r.start <= 100, String(r.start));
     p.ok('Ausreißer nach unten (HRV tief) in der dritten Farbe (Familie Herz, Bausitzung 2), wie die Linie dort', /--pf-herz3/.test(r.tief), r.tief);
     gleich('keine Fehler', fehler, []);
@@ -556,18 +556,19 @@ lauf(async () => {
     p.ok('neuer Rekord: Pokal an Tief, nicht an REM (längstes Tief: Bestwerte der Ebene Tief)', await page.evaluate(() => !!document.querySelector('#sl-body .sl-v[data-slm="pt"] .pokal') && !document.querySelector('#sl-body .sl-v[data-slm="pr"] .pokal')));
     gleich('Wach gewesen aus T.kp (ohne Stücke der Nacht): Kachel auf der Seite (seit 19.12., vorher „Qualität“ im Blatt)', await text(page, '#v-gewicht .gwk[data-v="wz"] b'), '0mal');
     await page.click('#sl-body .sl-v[data-slm="pt"]'); await page.waitForTimeout(400);
-    gleich('Tipp auf Tief: Ebene „Tief“ mit Zurück, Zeitraum 30 T | 6 M', [await titel(), await page.$$eval('#sl-body [data-slr]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')))], [['Tief', true], ['30 T*', '6 M']]);
-    gleich('Ø 30 Tage 1:07, +2 min grün zu den 30 Tagen davor (64,5)', [await text(page, '#sl-body .sl-hero .date'), await text(page, '#sl-body .sl-hero .num'), await text(page, '#sl-body .sl-hero .sub'),
-      await page.$eval('#sl-body .sl-hero .sub span', e => e.className)], ['Ø 30 Tage', '1:07', '+2 min zu den 30 Tagen davor', 'up']);
-    gleich('Kurve 30 Tage: ein Punkt je Nacht, Linie, Ablesen je Nacht', await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg'); return [s.querySelectorAll('.sl-pt').length, !!s.querySelector('.sl-gl'), !!s.querySelector('.sl-fl'), JSON.parse(s.dataset.pts).pop()[2]]; }),
-      [30, true, true, '9. Dez. · 2:00 Std']);   // Fläche seit dem Auftrag 19.12. auch bei 30 Tagen
+    gleich('Tipp auf Tief: Ebene „Tief“ mit Zurück, Zeitraum wie überall', [await titel(), await page.$$eval('#sl-body [data-slr]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')))], [['Tief', true], ['4 W*', '3 M', '6 M', '1 J', 'Alles']]);
+    /* 28 Nächte: (120 + 27 × 60 + 118) / 28 = 66,4 → 1:06; davor (28 × 60 + 122) / 28 = 64,4 → +2 */
+    gleich('Ø 4 Wochen 1:06, +2 min grün zu den 4 Wochen davor', [await text(page, '#sl-body .sl-hero .date'), await text(page, '#sl-body .sl-hero .num'), await text(page, '#sl-body .sl-hero .sub'),
+      await page.$eval('#sl-body .sl-hero .sub span', e => e.className)], ['Ø 4 Wochen', '1:06', '+2 min zu den 4 Wochen davor', 'up']);
+    gleich('Kurve 4 Wochen: ein Punkt je Nacht, Linie, Ablesen je Nacht', await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg'); return [s.querySelectorAll('.sl-pt').length, !!s.querySelector('.sl-gl'), !!s.querySelector('.sl-fl'), JSON.parse(s.dataset.pts).pop()[2]]; }),
+      [28, true, true, '9. Dez. · 2:00 Std']);
     gleich('Bestwerte: meistes Tief und längstes am Stück mit Pokal, Anteil am Schlaf', await page.$$eval('#sl-body .sl-bz', l => l.map(z => z.innerText.replace(/\s+/g, ' ').trim() + (z.querySelector('.pokal') ? '🏆' : ''))),
       ['Meistes Tief in einer Nacht 9. Dezember 2026 2:00 Std🏆', 'Längstes Tief am Stück 9. Dezember 2026 0:50 Std🏆', 'Anteil am Schlaf üblich 13–23 % 17 %']);
     await page.click('#sl-body [data-slr="180"]'); await page.waitForTimeout(150);
     gleich('6 M: gespeichert, Ø 6 Monate, Fläche je Woche (26 Wochen)', [(await gespeichert(page)).E.slr, await text(page, '#sl-body .sl-hero .date'), await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg');
       return [!!s.querySelector('.sl-fl'), s.querySelectorAll('.sl-pt').length, JSON.parse(s.dataset.pts).length, /^\d+\.\d+\.–\d+\.\d+\. · Ø /.test(JSON.parse(s.dataset.pts).pop()[2])]; })], [180, 'Ø 6 Monate', [true, 0, 26, true]]);
     gleich('6 M: Spanne oben beginnt wie die Achse (26 volle Wochen)', await page.evaluate(() => { const t = [...document.querySelectorAll('#sl-body .sl-tr svg > text')].map(x => x.textContent);
-      return document.querySelector('#sl-body .sl-kopf .note').textContent.startsWith(t[t.length - 2] + ' – '); }), true);
+      return [document.querySelector('#sl-body .a-range .note').textContent.startsWith(t[t.length - 4]), t[t.length - 1]]; }), [true, 'heute']);
     await slZurueck(page); await page.waitForTimeout(400);
     gleich('zurück auf die Nacht', await titel(), ['Schlaf', false]);
     await page.evaluate(() => document.querySelector('#v-gewicht .gwk[data-v="bett"]').click()); await page.waitForTimeout(400);   // seit 19.12. über die Kachel auf der Seite
@@ -582,9 +583,9 @@ lauf(async () => {
       return [z.querySelector('.l > span').textContent, !z.querySelector('.gold') && !z.querySelector('.pokal'), z.querySelector('small').textContent !== '9. Dezember 2026']; }), ['Meistes REM in einer Nacht', true, true]);
     await slZurueck(page); await page.waitForTimeout(400);
     await page.evaluate(() => document.querySelector('#sl-body [data-sl]').click()); await page.waitForTimeout(400);
-    gleich('Verlauf folgt dem Zeitraum: Letzte 6 Monate, 26 Säulen je Woche', [await titel(), await page.$$eval('#sl-body .sl-svg', l => l[0].querySelectorAll('.sl-b').length)], [['Letzte 6 Monate', true], 26]);
+    gleich('Verlauf folgt dem Zeitraum (6 Monate): 26 Säulen je Woche', [await titel(), await page.$$eval('#sl-body .sl-svg', l => l[0].querySelectorAll('.sl-b').length)], [['Verlauf', true], 26]);
     p.ok('Kopf des Blatts klebt, Überschriften und Graphen lassen sich nicht markieren', await page.evaluate(() => getComputedStyle(document.querySelector('#slsheet .sh-head')).position === 'sticky'
-      && getComputedStyle(document.querySelector('#sl-body .sec')).userSelect === 'none' && getComputedStyle(document.querySelector('#sl-body .chart')).userSelect === 'none'));
+      && getComputedStyle(document.querySelector('#sl-body .sec')).userSelect === 'none' && getComputedStyle(document.querySelector('#sl-body .a-graph')).userSelect === 'none'));
     await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('takt.v1')); s.E.slr = 90; s.E.slt = 21; localStorage.setItem('takt.v1', JSON.stringify(s)); }); await page.reload(); await page.waitForTimeout(300);
     gleich('alte oder falsche Werte fallen weg (90 Tage, 21 Tage)', await page.evaluate(() => { const e = JSON.parse(localStorage.getItem('takt.v1')).E || {}; return ['slr' in e, 'slt' in e]; }), [false, false]);
     gleich('keine Fehler', fehler, []);

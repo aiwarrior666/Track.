@@ -150,22 +150,22 @@ lauf(async () => {
       else if (c === '{') tief++;
       else if (c === '}') { tief--; if (tief < 0 && !unter) unter = zeile; } }
     P.ok('Stil: geschweifte Klammern ausgeglichen', !unter && tief === 0, unter ? 'überzählige „}“ in Zeile ' + unter + ' von index.html' : 'am Ende noch ' + tief + ' offen'); }
-  /* Blatt Schlaf (19.12., derselbe Fehler): Die Knöpfe im Kopf (Ø 7 T | 14 T | 30 T und in einer Ebene 30 T | 6 M) haben 10 px Polster; nur bis 360 px Breite 7 px.
+  /* Blatt Schlaf (19.12., derselbe Fehler): Die Knöpfe im Kopf (Ø 7 T | 14 T | 30 T) haben 10 px Polster; nur bis 360 px Breite 7 px. Der Schalter mit fünf Zeiträumen (6A) hat überall 7 px.
      In v307 bis v309 galten die 7 px bei jeder Breite. Zehn Nächte mit Phasen aus Health, damit es die Seite Schlaf gibt. */
   { const kp = {}; for (let i = 0; i < 10; i++) { const k = tag(i), m = new Date(k + 'T00:00:00').getTime(); kp[k] = { sl: 420 + i, na: m - 36e5, nb: m + 6.5 * 36e5, pw: 15, pr: 90, pk: 240, pt: 75 }; }
     const o = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, T: { runs: {}, kp } }, url: process.env.ALT ? 'file://' + process.env.ALT + '/index.html' : undefined }), p = o.page;
-    const polster = async breite => { await p.setViewportSize({ width: breite, height: 844 }); await p.waitForTimeout(120); return p.$$eval('#slsheet .sl-kopf .seg2.mini button', l => l.map(b => getComputedStyle(b).paddingLeft).join()); };
+    const polster = async (breite, wo = '.sl-kopf') => { await p.setViewportSize({ width: breite, height: 844 }); await p.waitForTimeout(120); return p.$$eval('#slsheet ' + wo + ' .seg2.mini button', l => l.map(b => getComputedStyle(b).paddingLeft).join()); };
     await bereich(p, 'gewicht'); await p.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await p.waitForTimeout(200); await p.click('#v-gewicht [data-g="schlaf"]'); await p.waitForTimeout(300);
     const imBlatt = [await polster(390), await polster(360)];
     await p.click('#sl-body .sl-v'); await p.waitForTimeout(300);
-    const inEbene = [await polster(390), await polster(361), await polster(360), await polster(320)];
-    P.ok('Blatt Schlaf: Zeitraum-Knöpfe im Kopf haben bei 390 px Breite das volle Polster (10 px), erst ab 360 px Breite 7 px', JSON.stringify([imBlatt, inEbene]) === JSON.stringify([['10px,10px,10px', '7px,7px,7px'], ['10px,10px', '10px,10px', '7px,7px', '7px,7px']]) && !o.fehler.length, JSON.stringify([imBlatt, inEbene]) + ' ' + o.fehler.join());
-    /* Balken der Nächte (Gegenprüfer 19.12.: ohne Prüfung): in „Letzte 30 Tage“ ist nur die gewählte Nacht voll deckend, die anderen 55 %. In v307 bis v309 fiel die Regel
+    const inEbene = [await polster(390, '.a-range'), await polster(320, '.a-range')];
+    P.ok('Blatt Schlaf: Zeitraum-Knöpfe im Kopf haben bei 390 px Breite das volle Polster (10 px), erst ab 360 px Breite 7 px', JSON.stringify([imBlatt, inEbene]) === JSON.stringify([['10px,10px,10px', '7px,7px,7px'], ['7px,7px,7px,7px,7px', '7px,7px,7px,7px,7px']]) && !o.fehler.length, JSON.stringify([imBlatt, inEbene]) + ' ' + o.fehler.join());
+    /* Balken der Nächte (Gegenprüfer 19.12.: ohne Prüfung): in „Verlauf“ ist nur die gewählte Nacht voll deckend, die anderen 55 %. In v307 bis v309 fiel die Regel
        durch die überzählige Klammer aus (alle 100 %). */
     await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await p.waitForTimeout(150);
     await p.click('#v-gewicht .n-hero'); await p.waitForTimeout(400); await p.click('#sl-body [data-sl="30"]'); await p.waitForTimeout(500);
     const deck = await p.evaluate(() => { const z = {}; document.querySelectorAll('#sl-body .sl-b').forEach(e => { z[(e.classList.contains('hier') ? 'hier ' : 'sonst ') + getComputedStyle(e).opacity] = 1; }); return Object.keys(z).sort().join(); });
-    P.ok('Schlaf, letzte 30 Tage: die gewählte Nacht deckt voll, die anderen Balken 55 %', deck === 'hier 1,sonst 0.55', deck);
+    P.ok('Schlaf, Verlauf: die gewählte Nacht deckt voll, die anderen Balken 55 %', deck === 'hier 1,sonst 0.55', deck);
     await o.browser.close(); }
   /* Kopf von Training → Fortschritt: so eng, wie er ihn seit v308 kennt (7 px Polster bei jeder Breite); nur die Blätter im Schlaf haben über 360 px wieder 10 px */
   { const o = await oeffnen({ daten: beispiel(), url: process.env.ALT ? 'file://' + process.env.ALT + '/index.html' : undefined }), p = o.page;

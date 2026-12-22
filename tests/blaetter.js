@@ -91,14 +91,14 @@ lauf(async () => {
     p.ok('Kopf der Belastung: Füllung, Punkt und Ziel wie auf Heute', !!b2 && pruef(b2, 'belastung') && b2.p === bel[1].p && !!b2.zl && nah(b2.zl[0], +z[1], 1) && nah(b2.zl[1], +z[2], 1), JSON.stringify(b2));
   }
 
-  /* 3. Blatt eines Werts gegen die Handrechnung: 30 Tage. Minuten: 27 × 30 + 90 + 12 + 120 = 1032 / 30 = 34,4 → 34. Schritte: 28 × 10.000 + 4.000 + 16.000 = 300.000 / 30 = 10.000 */
+  /* 3. Blatt eines Werts gegen die Handrechnung: 4 Wochen (seit 6A, vorher 30 Tage). Minuten: 25 × 30 + 90 + 12 + 120 = 972 / 28 = 34,7 → 35. Schritte: 26 × 10.000 + 4.000 + 16.000 = 280.000 / 28 = 10.000 */
   {
     const blatt = async k => { await page.click('#v-gewicht [data-g="blw"][data-v="' + k + '"]'); await kurz(page, 300);
       const o = await page.evaluate(() => { const d = document.querySelector('dialog[open]:not(.zu)'); return { t: d.innerText.replace(/\s*\n\s*/g, '|').replace(/\u00a0/g, ' '), punkte: (d.querySelector('svg.scrub, .nk-card svg').dataset.pts || '').length, f: [...d.querySelectorAll('.figs > *')].map(e => e.innerText.replace(/\s*\n\s*/g, '|').replace(/\u00a0/g, ' ')) }; }); await zuB(); await kurz(page, 60); return o; };
     const kd = i => { const [, m, d] = tag(i).split('-'); return +d + '. ' + ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'][m - 1]; };
     const ex = await blatt('ex'), sc = await blatt('sc');
-    p.ok('Blatt Trainingsdauer: Ø 34 min, Höchster 120 min und Tiefster 12 min an ihren Tagen', /Ø je Tag mit Training 34 min/.test(ex.t) && ex.f.length === 2 && ex.f[0].includes('120 min') && ex.f[0].includes('Höchster · ' + kd(25)) && ex.f[1].includes('12 min') && ex.f[1].includes('Tiefster · ' + kd(10)), JSON.stringify(ex));
-    p.ok('Blatt Schritte: Ø 10.000, Höchster 16.000, Tiefster 4.000', /Ø 30 Tage 10\.000/.test(sc.t) && sc.f[0].includes('16.000') && sc.f[0].includes('Höchster · ' + kd(20)) && sc.f[1].includes('4.000') && sc.f[1].includes('Tiefster · ' + kd(3)), JSON.stringify(sc));
+    p.ok('Blatt Trainingsdauer: Ø 35 min, Höchster 120 min und Tiefster 12 min an ihren Tagen', /Ø je Tag mit Training 35 min/.test(ex.t) && ex.f.length === 2 && ex.f[0].includes('120 min') && ex.f[0].includes('Höchster · ' + kd(25)) && ex.f[1].includes('12 min') && ex.f[1].includes('Tiefster · ' + kd(10)), JSON.stringify(ex));
+    p.ok('Blatt Schritte: Ø 10.000, Höchster 16.000, Tiefster 4.000', /Ø 4 Wochen 10\.000/.test(sc.t) && sc.f[0].includes('16.000') && sc.f[0].includes('Höchster · ' + kd(20)) && sc.f[1].includes('4.000') && sc.f[1].includes('Tiefster · ' + kd(3)), JSON.stringify(sc));
   }
 
   /* 4. Farben der Reiter und Graphen */

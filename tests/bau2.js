@@ -111,7 +111,7 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* 7. Jede Kachel hat eine tiefere Ebene (Punkt 2 des Auftrags): Werte des Tages auf der Seite Belastung öffnen ihr Blatt mit Kurve der 30 Tage; Schlafscore auf der Erholung sofort sein Blatt */
+  /* 7. Jede Kachel hat eine tiefere Ebene (Punkt 2 des Auftrags): Werte des Tages auf der Seite Belastung öffnen ihr Blatt mit Kurve des Zeitraums; Schlafscore auf der Erholung sofort sein Blatt */
   {
     const { browser, page, fehler } = await auf();
     await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs [data-v="belastung"]'); await kurz(page, 400);
@@ -120,9 +120,9 @@ lauf(async () => {
     for (const k of ['ex', 'sc', 'lz']) {
       await page.click('#v-gewicht .gwk[data-v="' + k + '"]'); await kurz(page, 600);
       const r = await page.evaluate(() => { const d = document.querySelector('#ansheet'); return [d.open, document.querySelector('#an-title').textContent, !!d.querySelector('#an-body svg.nk .g-trend'), d.querySelectorAll('#an-body .fig').length, /\d\.\d{1,2}(?!\d)/.test(d.querySelector('#an-body .hero').textContent)]; });
-      p.ok('7. Blatt ' + k + ': offen, Titel, Kurve der 30 Tage, Höchster und Tiefster, deutsche Zahlen', r[0] && !!r[1] && r[2] && r[3] === 2 && !r[4], JSON.stringify(r));
+      p.ok('7. Blatt ' + k + ': offen, Titel, Kurve des Zeitraums, Höchster und Tiefster, deutsche Zahlen', r[0] && !!r[1] && r[2] && r[3] === 2 && !r[4], JSON.stringify(r));
       await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await kurz(page); }
-    const ax = await (async () => { await page.click('#v-gewicht .gwk[data-v="sc"]'); await kurz(page, 600); const t = await page.$$eval('#an-body svg.nk text.g-ax', l => l.map(e => e.textContent)); await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); return t; })();
+    const ax = await (async () => { await page.click('#v-gewicht .gwk[data-v="sc"]'); await kurz(page, 600); const t = await page.$$eval('#an-body svg.nk text.g-ax', l => l.filter(e => e.getAttribute('x') === '16').map(e => e.textContent)); await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); return t; })();
     p.ok('7. Schritte: höchstens 8 Werte an der Achse, keiner doppelt', ax.length >= 2 && ax.length <= 8 && new Set(ax).size === ax.length, ax.join(' '));
     await page.click('#v-gewicht .subtabs [data-v="erholung"]'); await kurz(page, 400);
     await page.click('#v-gewicht .gwk[data-v="score"]'); await kurz(page, 600);
