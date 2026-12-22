@@ -685,7 +685,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .al-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .al-z{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:var(--ink);pointer-events:none}
 .al-z b{font-family:var(--mono);font-weight:400;font-size:var(--t-gross);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-.al-z small{font-size:var(--t-etikett);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.al-z small{font-size:var(--t-neben);font-weight:600;letter-spacing:0;color:var(--muted)}   /* seit Bausitzung 2 der Name StrideAge. in seiner Schreibweise (bis v328 „BIOLOGISCHES ALTER“ in Großbuchstaben) */
 .al-d{margin-top:6px;font-size:var(--t-text);font-weight:600;color:var(--good)}
 .al.alt .al-d{color:var(--orange-text)}
 .al-tp{display:grid;gap:8px;padding:14px 16px}
@@ -1846,7 +1846,8 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px;padding:20px 16px 16px;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand)}   /* seine Wahl C 21.12.: die drei Bögen in einer Karte wie der Rest, mehr Rand innen */
 .tr-k{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--ink);font:inherit}
 .tr-k:active{transform:scale(var(--nach))}
-.tr-n{font-size:var(--t-text);font-weight:600;color:var(--muted)} .tr-s{font-size:var(--t-neben);color:var(--mid);margin-top:-4px} .tr-s.sig-t{color:transparent}   /* „optimal“ im Signatur-Verlauf (sein Wort 21.12.); ohne diese Regel deckte die graue Schrift den Verlauf */
+.tr-n{font-size:var(--t-text);font-weight:600;color:var(--muted)} .tr-nn{display:inline}   /* Bausitzung 2: Name „Stride…“; schmal in zwei Zeilen, bei allen drei gleich */
+@media (max-width:360px){.tr-n{line-height:1.2;text-align:center} .tr-nn{display:block}} .tr-s{font-size:var(--t-neben);color:var(--mid);margin-top:-4px} .tr-s.sig-t{color:transparent}   /* „optimal“ im Signatur-Verlauf (sein Wort 21.12.); ohne diese Regel deckte die graue Schrift den Verlauf */
 .tr-k b{font-family:var(--mono);font-weight:400;font-size:var(--t-mittel);letter-spacing:-.02em} .tr-k b small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px}
 .tr-bogen{position:relative;width:100%;max-width:96px;aspect-ratio:1} .tr-bogen svg{width:100%;height:100%;overflow:visible}
 .tr-bogen b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -2007,7 +2008,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <dialog tabindex="-1" id="alsheet" aria-labelledby="al-title">
   <div class="es">
     <div class="sh-head">
-      <h2 id="al-title">Biologisches Alter</h2>
+      <h2 id="al-title">StrideAge.</h2>
       <button type="button" class="x" id="al-close" aria-label="Schließen">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
       </button>
@@ -6041,7 +6042,7 @@ function anMalen() {
   if (kEb && !kLeer()) { t = 'Kraft'; h = kEbeneHTML(); }
   else if (fEb) { const q = fWerte().find(x => x.k === fEb); if (q) { t = q.n; h = fEbeneHTML(); } }
   else if (lEb) { const r = T.runs[lEb]; if (r) { t = 'Lauf'; h = laufSeiteHTML(lEb); } }
-  else if (sEb) { t = 'Stress'; h = stBlattHTML(); }   // Blatt Stress (19.12.)
+  else if (sEb) { t = NAM.stress; h = stBlattHTML(); }   // Blatt Stress (19.12.)
   else if (bEb) { const w = BLW.find(q => q.k === bEb); if (w) { t = w.n; h = blEbeneHTML(bEb); } }   // Blatt eines Werts des Tages (Bausitzung 2)
   if (!h) { kEb = fEb = lEb = sEb = bEb = ''; if (d.open) closeDlg(d); return; }
   d.classList.toggle('l-blatt', !!lEb);
@@ -8728,6 +8729,9 @@ const RT_SY = { alter: '<path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0
   gewicht: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 10a3 3 0 0 1 6 0M12 10l1.4-1.6"/>', kraft: '<path d="M7 12h10M5 8v8M2.5 10v4M19 8v8M21.5 10v4"/>',
   cardio: '<circle cx="14" cy="4.5" r="1.6"/><path d="M13 8l-2 5 3 2.5V21M11 13l-2.5 7M13.4 8.6l3 2.4 2.6.3M12.8 8.8L9.5 10.5l-1 3"/>', fort: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>' };
 const rtHTML = (k, n) => '<svg class="rt-sy" viewBox="0 0 24 24" aria-hidden="true">' + (RT_SY[k] || '') + '</svg><span class="rt-w">' + n + '</span>';
+/* Eigene Namen der fünf eigenen Werte (Bausitzung 2, sein Wort 21.12.: „nirgends ‚wie in Whoop‘, alles eigener Name: StrideAge., StrideStress. …“, seine Wahl: Englisch,
+   die fünf Hauptwerte). Messwerte (HRV, Ruhepuls …) und die Reiter bleiben deutsch. Kennungen, Server und gespeicherte Felder bleiben, wie sie sind. */
+const NAM = { age: 'StrideAge.', recovery: 'StrideRecovery.', load: 'StrideLoad.', sleep: 'StrideSleep.', stress: 'StrideStress.' };
 /* Ein Bogen über drei Viertel als SVG (Bausitzung 2, seine Wahl 1A: dieselbe Form überall, auf Heute, im Kopf der Seiten Erholung und Belastung): k 'belastung' (mit Ziel zb) oder eine Bewertung */
 function bgSVG(k, p, zb) {
   const r = 40, U = 2 * Math.PI * r, bog = U * 0.75, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; };
@@ -8739,14 +8743,14 @@ function bgSVG(k, p, zb) {
 function hTrio(tk, e, bq) {
   if (!istAn('gewicht')) return '';
   const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1], sc = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? slW('score', letzte) : null, zb = bq ? blZielB(tk) : null;
-  const l = [bq ? { k: 'belastung', n: 'Belastung', p: bq.p, s: zb ? 'Ziel ' + zb.lo + '–' + zb.hi : '', zb, f: blF(bq.p, zb && zb.hi) } : null,
-    e ? { k: 'erholung', n: 'Erholung', p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), st: erStufe(e.p) } : null,
-    sc != null ? { k: 'schlaf', n: 'Schlaf', p: sc, s: SB_STUFE[sbStufe(sc)], st: sbStufe(sc) } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
+  const l = [bq ? { k: 'belastung', n: NAM.load, p: bq.p, s: zb ? 'Ziel ' + zb.lo + '–' + zb.hi : '', zb, f: blF(bq.p, zb && zb.hi) } : null,
+    e ? { k: 'erholung', n: NAM.recovery, p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), st: erStufe(e.p) } : null,
+    sc != null ? { k: 'schlaf', n: NAM.sleep, p: sc, s: SB_STUFE[sbStufe(sc)], st: sbStufe(sc) } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
   if (l.length < 2) return '';
   const zeichen = q => '<span class="tr-bogen">' + bgSVG(q.k, q.p, q.zb) + '<b>' + q.p + '<small>%</small></b></span>';
   const farbe = q => q.k === 'belastung' ? q.f : q.st === 3 ? SIG[1] : BEW_F[q.st];
   return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + farbe(q) + ';--t2:' + farbe(q) + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + ' ' + q.p + ' %">' + zeichen(q) +
-    '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
+    '<span class="tr-n">' + q.n.replace(/^Stride(.+)$/, 'Stride<span class="tr-nn">$1</span>') + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
 }
 function hKacheln() {
   const tk = todayKey(), heute = parseKey(tk), l = [], tage = n => { const a = []; for (let i = n - 1; i >= 0; i--) a.push(keyOf(addDays(heute, -i))); return a; };
@@ -8985,7 +8989,7 @@ function eSeiteHTML(k) {
     return l.length ? '<ul class="entries es-nie">' + l.map(c => { const n = nieName(c); return '<li><button type="button" class="two" data-h="nieweg" data-v="' + esc(c) + '" aria-label="' + esc(n) + ' wieder vorschlagen"><span class="l"><span>' + esc(n) + '</span></span><b>Zurücknehmen</b></button></li>'; }).join('') + '</ul>' +
       '<p class="note">Diese Übungen schlägt Stride. beim Austauschen und beim Plan erstellen nicht vor.</p>' : '<p class="note">Keine Übung.</p>';
   }
-  if (k === 'gewicht') return secHTML('Biologisches Alter') + '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="es-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
+  if (k === 'gewicht') return secHTML(NAM.age) + '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="es-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-h="sex" data-v="' + q[0] + '" aria-pressed="' + ((E.sex || 'm') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
       '<p class="note">Für dein echtes Alter und die VO2max-Werte, mit denen Stride. dich vergleicht. Bleibt auf dem Gerät.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
       [[7, '7 Tage'], [14, '14 Tage']].map(q => '<button type="button" class="chip" data-h="schnitt" data-v="' + q[0] + '" aria-pressed="' + (schnittTage() === q[0]) + '">' + q[1] + '</button>').join('') +
@@ -9424,7 +9428,7 @@ function ueberHTML() {
   if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender. Stride. zeigt sie nicht mehr; ist dein Server verbunden, gehen die der nächsten Wochen mit deinem Tag dorthin.'));
   return '<div class="ue-kopf"><b>Stride<i>.</i></b><span>Version ' + esc(ver.replace(/^v/, '')) + app + '</span></div>' +
     secHTML('Deine Daten') + '<div class="card es-start ue-text">' + daten.join('') + '</div>' +
-    secHTML('Gesundheit') + '<div class="card es-start ue-text">' + p('Erholung, Schlaf, biologisches Alter und VO2max-Vergleiche sind Schätzungen aus den Werten deiner Uhr. Sie sind keine medizinische Beratung und keine Diagnose.') + '</div>' +
+    secHTML('Gesundheit') + '<div class="card es-start ue-text">' + p('StrideRecovery., StrideLoad., StrideSleep., StrideStress., StrideAge. und VO2max-Vergleiche sind Schätzungen aus den Werten deiner Uhr. Sie sind keine medizinische Beratung und keine Diagnose.') + '</div>' +
     secHTML('Schriften') + '<div class="card es-start ue-text">' + p('Outfit und IBM Plex Mono, beide unter der SIL Open Font License 1.1.') + '</div>';
 }
 /* Unlesbarer alter Stand (v166 aufbewahrt, Audit 11.12.: „wird nie gemeldet“): als Datei sichern, direkt einlesen versuchen, oder bewusst verwerfen (zweiter Tipp).
@@ -10184,7 +10188,7 @@ function erSeiteHTML(tag) {
     const tl = e.teile.map(t => [t.q.n, ER_W[t.q.k](t.v).replace(/<[^>]+>/g, ''), Math.abs(t.roh) > 2 ? (t.q.r * t.roh > 0 ? 'gut' : 'aus') : '']);   // die Teile stehen nicht mehr als Zeilen da (sein Wort „doppelt“), als Daten aber für Prüfungen
     h = '<div class="card er-kopf er-s' + s + '" role="group" aria-label="Erholung ' + e.p + ' %, ' + ER_WORT[s] + '" data-teile="' + esc(tl.map(t => t[0] + ' ' + t[1]).join('|')) + '" data-farbe="' + esc(tl.map(t => t[0] + (t[2] ? ':' + t[2] : '')).join('|')) + '"><span class="er-ring">' + bgSVG('erholung', e.p) + '<b>' + e.p + '<small>%</small></b></span>' +   // seine Wahl 1A: Dreiviertel-Bogen wie auf Heute (bis v328 voller Ring)
       '<span class="er-kt"><b>' + ER_WORT[s] + '</b><span>' + esc(erWarum(e)) + '</span></span></div>'; }
-  const k = NW.map(w => nGwk(w, tag)).join('') + (sc != null ? '<button type="button" class="gwk" style="--pg:var(--pf-schlaf)" data-g="zuschlaf" data-v="score" aria-label="Schlafscore ' + sc + ', Schlaf zeigen"><span class="nw-n">Schlafscore</span><b>' + sc + '</b>' +
+  const k = NW.map(w => nGwk(w, tag)).join('') + (sc != null ? '<button type="button" class="gwk" style="--pg:var(--pf-schlaf)" data-g="zuschlaf" data-v="score" aria-label="' + NAM.sleep + ' ' + sc + ', Blatt öffnen"><span class="nw-n">' + NAM.sleep + '</span><b>' + sc + '</b>' +
     '<span class="nw-b"></span><span class="gw-s gw-er' + sbStufe(sc) + '">' + SB_STUFE[sbStufe(sc)] + '</span></button>' : '');
   return h + (k ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + k + '</div>' : '');
 }
@@ -10193,7 +10197,7 @@ function erSeiteHTML(tag) {
 function sbBreitHTML(tag) {
   const q = sbScore(tag), t = sbTipp(tag); if (!q) return '';
   const sf = sbStufe(q.p);
-  return '<button type="button" class="gwk sb-breit" style="--pg:var(--pf-schlaf)" data-g="slm" data-v="score"><span class="nw-n">Schlafscore</span><span class="sb-bz"><b>' + q.p + '</b><span class="gw-s gw-er' + sf + '">' + SB_STUFE[sf] + '</span></span>' +
+  return '<button type="button" class="gwk sb-breit" style="--pg:var(--pf-schlaf)" data-g="slm" data-v="score"><span class="nw-n">' + NAM.sleep + '</span><span class="sb-bz"><b>' + q.p + '</b><span class="gw-s gw-er' + sf + '">' + SB_STUFE[sf] + '</span></span>' +
     '<span class="sb-teile">' + q.teile.map(x => '<span class="sb-t' + (t && t.k === x.q.k ? ' an' : '') + '"><span>' + (x.q.k === 'hfa' ? 'Pulsabfall' : x.q.n) + '</span><i><em style="width:' + Math.round(x.a * 100) + '%"></em></i></span>').join('') + '</span>' +
     (t ? '<span class="sb-satz"><b>' + esc(t.t) + '</b> ' + esc(t.s) + '</span>' : '') + '</button>';
 }
@@ -10557,7 +10561,7 @@ const SLM = [{ k: 'pt', n: 'Tief', ph: 3, g: 1 }, { k: 'pr', n: 'REM', ph: 1, g:
   { k: 'bett', n: 'Eingeschlafen', uhr: 1, g: 0 }, { k: 'auf', n: 'Aufgewacht', uhr: 1, g: 0 }, { k: 'dauer', n: 'Schlaf', g: 1, f: 'schlaf' },
   { k: 'eff', n: 'Effizienz', g: 1, f: 'schlaf' }, { k: 'rhy', n: 'Rhythmus', g: -1, f: 'schlaf' }, { k: 'wz', n: 'Wach gewesen', g: -1, ph: 0 }, { k: 'lt', n: 'Längstes Tief', ph: 3, g: 1 },
   /* Auftrag 19.12. nachmittags (Abschnitt Schlafscore): neg = der Wert kann unter null liegen (Achse nicht verschieben) */
-  { k: 'score', n: 'Schlafscore', g: 1, f: 'schlaf' }, { k: 'bil', n: 'Schlafbilanz', g: 1, f: 'schlaf', neg: 1 }, { k: 'hfa', n: 'Herzfrequenzabfall', g: 1, f: 'herz', neg: 1 }, { k: 'bedarf', n: 'Schlafbedarf', g: 0, f: 'schlaf' }];
+  { k: 'score', n: 'StrideSleep.', g: 1, f: 'schlaf' }, { k: 'bil', n: 'Schlafbilanz', g: 1, f: 'schlaf', neg: 1 }, { k: 'hfa', n: 'Herzfrequenzabfall', g: 1, f: 'herz', neg: 1 }, { k: 'bedarf', n: 'Schlafbedarf', g: 0, f: 'schlaf' }];
 const slmVon = k => SLM.find(q => q.k === k);
 function slW(k, d) {
   const x = T.kp[d]; if (!x || !x.na) return null;
@@ -11332,7 +11336,7 @@ function stKarteHTML() {
      und alles darunter sprang nach unten. Jetzt dieselbe Karte in voller Höhe; höchster, niedrigster und Ø des Tages aus dem gespeicherten sz bleiben stehen (DESIGN.md 8: „der alte Wert bleibt“). */
   if (!s) { if (!(HUELLE && nNaechte().length)) return '';   // ohne Uhr-Daten (leerer Start) nichts
     const z = (T.kp[todayKey()] || {}).sz || [], zl = (v, n) => '<span class="st-zl"><b' + (v == null ? ' class="st-leer"' : ' class="st' + stStufe(v) + '"') + '>' + (v == null ? '–' : v) + '</b><small>' + n + '</small></span>';
-    return secHTML('Stress') + '<div class="card st-card st-kB" aria-label="' + (ST.zeit ? 'Stress: heute noch keine Messung' : 'Stress wird geladen') + '"><span class="st-kl"><span class="st-z"><b class="st-leer">–</b><span>&nbsp;</span></span><span class="st-zt">' + (ST.zeit ? 'Heute noch keine Messung' : 'lädt …') + '</span></span>' +
+    return secHTML(NAM.stress) + '<div class="card st-card st-kB" aria-label="' + NAM.stress + (ST.zeit ? ': heute noch keine Messung' : ' wird geladen') + '"><span class="st-kl"><span class="st-z"><b class="st-leer">–</b><span>&nbsp;</span></span><span class="st-zt">' + (ST.zeit ? 'Heute noch keine Messung' : 'lädt …') + '</span></span>' +
       '<svg class="st-mini" viewBox="0 0 140 44" aria-hidden="true"></svg><span class="st-zr">' + zl(z[3], 'Höchster') + zl(z[4], 'Niedrigster') + zl(z[0], 'Ø') + '</span></div>'; }
   /* „live“ nur, wenn der gezeigte Wert zur jüngsten Messung gehört (seit v317 ein Punkt je Messung: höchstens 15 min vor ihr); sonst die Zeit der letzten Messung in Ruhe:
      Nach Bewegung oder Training steht der letzte Ruhewert da, nicht der Augenblick (Gegenprüfer 19.12.: „9 · live · 11:40“ für einen Wert von 9:45) */
@@ -11341,7 +11345,7 @@ function stKarteHTML() {
   const tr = K.live && Date.now() - liveAb(K.live) <= 432e5 ? liveAb(K.live) : null;
   const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
   const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / stLang(m0) * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(stDuenn(q, W).map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
-  return secHTML('Stress') + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="Stress ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
+  return secHTML(NAM.stress) + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="' + NAM.stress + ' ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
     '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 9e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(j.t)) + '</span></span>' +
     '<svg class="st-mini" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(2, X(Date.now()) - x0).toFixed(1) + '" height="' + H + '" rx="2"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg>' +
     '<span class="st-zr">' + zahl(s.hi, 'Höchster') + zahl(s.lo, 'Niedrigster') + zahl(s.av, 'Ø') + '</span></button>';
@@ -11418,7 +11422,7 @@ function blSeiteHTML() {
   /* Seine Wahl 3B (21.12.): unter der großen Zahl eine Leiste 0–100, der Bereich als helleres Stück mit seinen zwei Zahlen, die Linie von heute endet im Lichtpunkt */
   if (q) { const d = zb ? blAbst(q.p, zb) : 0;
     /* Seine Wahl 1A (Bausitzung 2): oben dieselbe Karte wie bei der Erholung, Bogen links (Ziel als feine Linie außen), Wort und Satz rechts; bis v328 große Zahl mit Leiste */
-    const wort = !zb ? 'heute' : d < 0 ? 'wenig belastet' : d > 0 ? 'stark belastet' : 'im Ziel';
+    const wort = !zb ? 'heute' : d < 0 ? 'wenig belastet' : d > 0 ? 'stark belastet' : 'gut belastet';
     h = '<div class="card er-kopf bl-hero" role="group" aria-label="Belastung ' + q.p + ' %, ' + wort + '"><span class="er-ring">' + bgSVG('belastung', q.p, zb) + '<b><span class="num">' + q.p + '</span><small>%</small></b></span>' +
       '<span class="er-kt"><b style="color:' + blF(q.p, zb && zb.hi) + '">' + wort + '</b><span><span class="sub">' + (!zb ? 'Ziel ab 7 Tagen mit Werten' : d < 0 ? 'noch ' + -d + ' bis zum Ziel' : d > 0 ? d + ' über dem Ziel' : 'im Ziel') + '</span>' +
       (zb ? ' · Ziel <span class="bl-z">' + zb.lo + '</span>–<span class="bl-z">' + zb.hi + '</span>' : '') + '</span></span></div>'; }
@@ -12035,7 +12039,7 @@ const AL_TEILE = [
     j: x => { const p = [[0, 1], [75, 0.80], [225, 0.69], [375, 0.63], [600, 0.61]], v = Math.log(alStuetz(p, x)) - Math.log(alStuetz(p, 150)); return [v, v * 1.3, v * 0.7].map(z => z / AL_B); } },
   { k: 'kr', n: 'Krafttraining', u: 'pro Woche', q: 'Momma 2022, BJSM (16 Studien): größter Nutzen bei 30–60 min/Woche, rund 10–20 % weniger Sterberisiko; über mehr Training sind die Studien uneinig, hier zählt mehr nicht dagegen. Vergleich: kein Krafttraining (wie die meisten).',
     j: x => [0.85, 0.80, 0.90].map(hr => Math.log(alStuetz([[0, 1], [40, hr]], x)) / AL_B) },
-  { k: 'sl', n: 'Schlafdauer', u: 'pro Nacht', q: 'Yin 2017, JAHA (Metaanalyse): unter 7 h je Stunde weniger RR 1,06 (1,04–1,07), mehr Schlaf je Stunde RR 1,13 (1,11–1,15). Von 7 bis 9 h zählt nichts, wie bei Whoop und wie dein Schlafbedarf; erst über 9 h je Stunde mehr. Die Studien fragten nach Schlaf; gemessener Schlaf ist rund eine halbe Stunde kürzer (Lauderdale 2008), darum zählt die Uhr +0,5 h.',
+  { k: 'sl', n: 'Schlafdauer', u: 'pro Nacht', q: 'Yin 2017, JAHA (Metaanalyse): unter 7 h je Stunde weniger RR 1,06 (1,04–1,07), mehr Schlaf je Stunde RR 1,13 (1,11–1,15). Von 7 bis 9 h zählt nichts, wie bei deinem Schlafbedarf; erst über 9 h je Stunde mehr. Die Studien fragten nach Schlaf; gemessener Schlaf ist rund eine halbe Stunde kürzer (Lauderdale 2008), darum zählt die Uhr +0,5 h.',
     /* sein Wort 21.12. (Audit, Rang 1): bis v322 machte jede Stunde über 7 h älter, gemessene 8 h zählten rund +1,6 Jahre; jetzt 7–9 h neutral, über 9 h leicht älter */
     j: x => { const h = x / 60 + 0.5, d = h < 7 ? h - 7 : h > 9 ? h - 9 : 0; return (d < 0 ? [1.06, 1.04, 1.07] : [1.13, 1.11, 1.15]).map(r => Math.abs(d) * Math.log(r) / AL_B); } },
   { k: 'sri', n: 'Schlafrhythmus', u: 'SRI', q: 'Windred 2024, Sleep (UK Biobank, 61.000 Menschen): Regelmäßigkeit sagt das Sterberisiko besser voraus als die Schlafdauer. Die Kurve aus Cribb 2023, eLife (89.000 Menschen): ganz unregelmäßig (5. Perzentil) HR 1,53, ganz regelmäßig (95.) HR 0,90 gegen den Median, also schadet Unregelmäßigkeit mehr, als Regelmäßigkeit nützt. Auf der Skala von Windred (Median 81). Aus Beginn und Ende des Hauptschlafs gerechnet, ohne Wachphasen, darum halb gewichtet.',
@@ -12102,12 +12106,12 @@ const AL_W = { vo: x => kg(x) + ' ml/kg/min', rp: x => Math.round(x) + ' bpm', s
   kr: x => Math.round(x) + ' min/Woche', sl: x => fmtHM(x * 60), sri: x => Math.round(x) + ' von 100' };
 function alHTML() {
   const tk = todayKey();
-  if (!isKey(E.geb)) return emptyHTML('gewicht', 'Biologisches Alter', 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Stride. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
+  if (!isKey(E.geb)) return emptyHTML('gewicht', NAM.age, 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Stride. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
   const a = alRechne(tk);
-  if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', 'Das biologische Alter braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '');
+  if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', NAM.age + ' braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '');
   const tp = alTempo(alWoche()), jung = a.jahre < 0, d = Math.abs(a.jahre), dt = kg(d) === '0,0' ? 'genau dein Alter' : kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter');   /* bei 0,0 weder jünger noch älter (Audit 21.12., T1c-5) */
-  return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="Biologisches Alter ' + kg(a.alter) + ', ' + dt + '">' +
-      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>Biologisches Alter</small><span class="al-d">' + dt + '</span></span></button>' +
+  return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="' + NAM.age + ' ' + kg(a.alter) + ', ' + dt + '">' +
+      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>' + NAM.age + '</small><span class="al-d">' + dt + '</span></span></button>' +
     (tp == null ? '' : '<div class="card al-tp"><span class="al-tk"><small>Tempo</small><b>' + alTx(tp) + '</b></span>' +
       '<span class="al-sk" style="--p:' + ((tp + 1) / 4).toFixed(3) + '"><i></i></span><span class="al-sl"><span>−1x</span><span>1x</span><span>3x</span></span></div>') +
     '<ul class="entries al-l">' + a.teile.slice().sort((x, y) => x.j - y.j).map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '"><span class="l"><span>' + t.n + '</span><small>' + AL_W[t.k](t.x) + '</small></span><b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + ' J' + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
@@ -12126,7 +12130,7 @@ function openAlter(k) {
       'und rechnet das Risiko in Jahre um: Bei Erwachsenen verdoppelt es sich rund alle 8 Jahre (Gompertz-Gesetz), doppeltes Risiko sind also 8 Jahre. Die Summe kommt auf dein echtes Alter (' + kg(a.echt) + ').</p>' +
       '<p class="note al-q">Teile, die dasselbe messen (VO2max, Ruhepuls, Schritte, Training), zählen gedämpft; das ist eine Schätzung. Die Spanne ± ' + kg(a.spanne) + ' Jahre kommt aus den Konfidenzintervallen der Studien.</p>' +
       '<p class="note al-q">Das Tempo vergleicht die letzten 30 Tage mit den 180, gerechnet für die letzte volle Woche, neu jeden Montag: 1x heißt, du alterst wie die Zeit; unter 1x langsamer, unter 0 wirst du jünger.</p>' +
-      '<p class="note al-q">Die Studien beobachten Menschen über Jahre: Sie zeigen Zusammenhänge, keine Garantie. Das biologische Alter ist eine Einschätzung, keine Diagnose.</p>';
+      '<p class="note al-q">Die Studien beobachten Menschen über Jahre: Sie zeigen Zusammenhänge, keine Garantie. StrideAge. ist eine Einschätzung, keine Diagnose.</p>';
   openDlg(aldlg); aldlg.scrollTop = 0;
 }
 $('#al-close').addEventListener('click', () => closeDlg(aldlg));

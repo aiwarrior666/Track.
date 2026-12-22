@@ -5,7 +5,7 @@ const URL = process.env.ALT ? 'file://' + process.env.ALT.replace(/\/$/, '') + '
 
 /* Hülle wie die iPhone-App; Stress antwortet erst nach o.warte ms (so lange „lädt“ die Karte) */
 const huelle = warte => '(' + (w => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => { const x = JSON.parse(JSON.stringify(o)); window.__post.push(x);
-  if (x.art === 'nacht' && /^stress/.test(x.tag)) setTimeout(() => { const m0 = new Date(); m0.setHours(0, 0, 0, 0); const hr = []; for (let t = m0.getTime() + 8 * 36e5; t < Date.now(); t += 3e5) hr.push([t, 60 + (t / 3e5) % 9]);
+  if (x.art === 'nacht' && /^stress/.test(x.tag)) setTimeout(() => { const m0 = new Date(); m0.setHours(0, 0, 0, 0); const hr = [], st = Math.max(6e4, (Date.now() - m0.getTime()) / 40); for (let t = m0.getTime() + 6e4; t < Date.now(); t += st) hr.push([Math.round(t), 60 + Math.round(t / 3e5) % 9]);   // unabhängig von der Uhrzeit (auch kurz nach Mitternacht)
     window.TrackHuelle.nacht({ tag: x.tag, hr, hv: [], hz: [], st: [] }); }, w); } } } }; }) + ')(' + warte + ')';
 
 /* 90 Tage aus Health (Nacht, Phasen, Puls je Stufe für die Belastung), Gewicht, VO2max, Läufe, Gym */
@@ -126,8 +126,28 @@ lauf(async () => {
     p.ok('7. Schritte: höchstens 8 Werte an der Achse, keiner doppelt', ax.length >= 2 && ax.length <= 8 && new Set(ax).size === ax.length, ax.join(' '));
     await page.click('#v-gewicht .subtabs [data-v="erholung"]'); await kurz(page, 400);
     await page.click('#v-gewicht .gwk[data-v="score"]'); await kurz(page, 600);
-    p.ok('7. Schlafscore auf der Erholung öffnet sofort sein Blatt', await page.evaluate(() => (document.querySelector('dialog[open]') || {}).id === 'slsheet' && /Schlafscore/.test(document.querySelector('#slsheet').textContent)));
+    p.ok('7. Schlafscore auf der Erholung öffnet sofort sein Blatt', await page.evaluate(() => (document.querySelector('dialog[open]') || {}).id === 'slsheet' && /StrideSleep\./.test(document.querySelector('#slsheet').textContent)));
     if (fehler.length) p.ok('7. ohne Seitenfehler', false, fehler.join(' | '));
+    await browser.close();
+  }
+
+  /* 8. Eigene Namen (sein Wort 21.12.: „nirgends ‚wie in Whoop‘, alles eigener Name“; seine Wahl: StrideAge., StrideRecovery., StrideLoad., StrideSleep., StrideStress.)
+        und in keinem sichtbaren Text der Name einer anderen App */
+  {
+    const { browser, page, fehler } = await auf();
+    await bereich(page, 'heute'); await kurz(page);
+    p.ok('8. Bögen auf Heute heißen StrideLoad., StrideRecovery., StrideSleep.', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' ') === 'StrideLoad. StrideRecovery. StrideSleep.', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' '));
+    p.ok('8. Abschnitt Stress heißt StrideStress.', await page.evaluate(() => [...document.querySelectorAll('#v-heute h2.sec')].some(h => h.textContent === 'StrideStress.')));
+    const fremd = /Whoop|WHOOP|Bevel|Oura|Garmin|Strava/;
+    const sichtbar = async ort => { const t = await page.evaluate(() => document.body.innerText); const m = t.match(/.{0,40}(Whoop|WHOOP|Bevel|Oura|Garmin|Strava).{0,40}/); return m ? ort + ': „' + m[0] + '“' : ''; };
+    const funde = [];
+    for (const [b, v] of [['heute'], ['gewicht', 'alter'], ['gewicht', 'erholung'], ['gewicht', 'belastung'], ['gewicht', 'nacht'], ['gewicht', 'gewicht'], ['training', 'kraft'], ['training', 'cardio'], ['training', 'fort']]) {
+      await bereich(page, b); await kurz(page); if (v) { await page.click('#v-' + b + ' .subtabs [data-v="' + v + '"]').catch(() => 0); await kurz(page, 350); }
+      const f = await sichtbar(b + (v ? '/' + v : '')); if (f) funde.push(f); }
+    await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs [data-v="alter"]'); await kurz(page, 300);
+    await page.click('#v-gewicht [data-g="alwie"]').catch(() => 0); await kurz(page, 500); const fa = await sichtbar('Blatt StrideAge.'); if (fa) funde.push(fa);
+    p.ok('8. kein Name einer anderen App in sichtbarem Text (Seiten und Blatt StrideAge.)', !funde.length && fremd.test('Whoop'), funde.join(' | '));
+    if (fehler.length) p.ok('8. ohne Seitenfehler', false, fehler.join(' | '));
     await browser.close();
   }
 
