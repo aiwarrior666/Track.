@@ -202,7 +202,7 @@ lauf(async () => {
   await q.click('#l-save'); await q.waitForTimeout(200);
   // Rückblick: ein Satz gespeichert (45×10), besser als Satz 1 vom letzten Mal (40×10) und ein Rekord; unter einer Minute gibt es keine Kachel „Dauer“
   const rb = [await q.evaluate(() => document.querySelector('#rsheet').open && !document.querySelector('#lsheet').open), await text(q, '#rs-title'), await text(q, '#rs-body .fig'), await text(q, '#rs-body [data-rs]')];
-  P.ok('nach dem Speichern: Rückblick mit „Gesamt +12,5 %“ (v272), „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '+12,5 % Gesamt | 1von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll +12,5 %' && (await q.$$('#rs-body .rs-ex .lt-r .rm.rek .pokal[aria-label="Rekord"]')).length === 1, JSON.stringify(rb));
+  P.ok('nach dem Speichern: Rückblick mit „Gesamt +12,5 %“ (v272), „1 von 1 Satz besser“, „1 Rekord“ und der Übung', rb[0] === true && rb[1] === 'Probe' && rb[2] === '+12,5 % Gesamt | 1 von 1 Satz besser | 1 Rekord' && rb[3] === 'Voll +12,5 %' && (await q.$$('#rs-body .rs-ex .lt-r .rm.rek .pokal[aria-label="Rekord"]')).length === 1, JSON.stringify(rb));
   /* seit 17.12.: je Übung eine Karte wie im Verlauf der Übung, jeder Satz mit kg, Wdh und 1RM (45 × 10 → 60), der Rekord golden mit Pokal */
   const rbK = await textP(q, '#rs-body .rs-ex .lt-r');
   P.ok('Rückblick: Karte der Übung mit dem Satz „1 45 10 60“ und Pokal am Rekord', rbK === '1 45 10 60🏆', rbK);

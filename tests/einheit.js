@@ -70,7 +70,7 @@ lauf(async () => {
   await p.click(zeile('2026-11-18')); await p.waitForTimeout(250);
   P.ok('Tipp auf eine Einheit: der Rückblick liegt über dem Blatt „Plan“, „Einheit ändern“ ist zu', (await offen(p)) === 'osheet rsheet', await offen(p));
   const kopf = [await text(p, '#rs-title'), await text(p, '#rs-body .ls-t'), await text(p, '#rs-body .fig')].join(' # ');
-  P.ok('Rückblick: „Oberkörper“, Tag und 60 min; Gesamt +15,0 %, 3 von 4 Sätzen besser, 2 Rekorde', kopf === 'Oberkörper # Mi., 18. Nov. · 60 min # +15,0 % Gesamt | 3von 4 Sätze besser | 2 Rekorde', kopf);
+  P.ok('Rückblick: „Oberkörper“, Tag und 60 min; Gesamt +15,0 %, 3 von 4 Sätzen besser, 2 Rekorde', kopf === 'Oberkörper # Mi., 18. Nov. · 60 min # +15,0 % Gesamt | 3 von 4 Sätze besser | 2 Rekorde', kopf);
   const karten = await p.$$eval('#rs-body .rs-ex', l => l.map(c => { const t = [...c.querySelectorAll('.pokal')].map(x => { const n = document.createTextNode('🏆'); x.before(n); return n; });
     const s = c.querySelector('.rs-kopf').innerText.replace(/\s+/g, ' ').trim() + ' [' + [...c.querySelectorAll('.lt-h span')].map(x => x.textContent).filter(Boolean).join(' ') + '] ' + [...c.querySelectorAll('.lt-r')].map(r => r.innerText.replace(/\s+/g, ' ').trim() + (r.querySelector('.rm.up') ? '↑' : r.querySelector('.rm.down') ? '↓' : '')).join(' ; '); t.forEach(n => n.remove()); return s; }).join(' | '));
   P.ok('Rückblick: je Übung eine Karte mit allen Sätzen; 1RM grün, wo der Satz besser war; Pokal am Rekordsatz; ohne Gewicht keine Spalte kg',
@@ -98,7 +98,7 @@ lauf(async () => {
   await p.reload(); await p.waitForTimeout(300); await gym(p); await plan(p, 'einheiten');
   P.ok('nach dem Neuladen, Liste: „+17,5 %“ an der Einheit vom 18.', (await text(p, zeile('2026-11-18') + ' .r b')) === '+17,5 %', await text(p, zeile('2026-11-18') + ' .r'));
   await p.click(zeile('2026-11-18')); await p.waitForTimeout(250);
-  P.ok('nach dem Neuladen, Rückblick: Gesamt +17,5 %, 4 von 4 Sätzen besser', (await text(p, '#rs-body .fig')) === '+17,5 % Gesamt | 4von 4 Sätze besser | 2 Rekorde', await text(p, '#rs-body .fig'));
+  P.ok('nach dem Neuladen, Rückblick: Gesamt +17,5 %, 4 von 4 Sätzen besser', (await text(p, '#rs-body .fig')) === '+17,5 % Gesamt | 4 von 4 Sätze besser | 2 Rekorde', await text(p, '#rs-body .fig'));
   await p.click('#rs-zu'); await p.waitForTimeout(250);
 
   /* 6. Leichte Woche: kein Vergleich, keine Farbe, kein Pokal */
