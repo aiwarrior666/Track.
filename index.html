@@ -2200,7 +2200,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v331</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v332</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -11145,7 +11145,10 @@ function blTrimp(tag) {
   return { t: t + kq.p, kr };
 }
 const blProz = t => Math.round(100 * (1 - Math.exp(-t / BL_K)));
-function blTag(tag) { const q = blTrimp(tag); return q ? Object.assign(q, { p: blProz(q.t) }) : null; }
+/* blZw (v332): Zwischenspeicher nur, solange ein Blatt über viele Tage gezeichnet wird (blEbeneHTML): „Gegen Ziel“ und „Verhältnis“ brauchen je Tag die Belastung von 14 und 28 Tagen davor;
+   ohne ihn rechnete „Alles“ über 400 Tage dieselben Tage immer wieder (über 1 s). Danach sofort leer, sonst gälte ein alter Stand */
+let blZw = null;
+function blTag(tag) { if (blZw && tag in blZw) return blZw[tag]; const q = blTrimp(tag), e = q ? Object.assign(q, { p: blProz(q.t) }) : null; if (blZw) blZw[tag] = e; return e; }
 function blSchnitt(tag, n, f) { const l = []; for (let i = 1; i <= n; i++) { const v = f(keyOf(addDays(parseKey(tag), -i))); if (v != null) l.push(v); } return l.length >= Math.min(7, n) ? schnitt(l) : null; }
 /* Ziel als Bereich (sein Wort 21.12., Audit „Bester Weg“ Rang 4, wie Bevel: ein Bereich aus Erholung und den letzten rund 14 Tagen; Aussehen seine Wahl 3B): Mitte = Schnitt der
    Belastung der 14 Tage davor (ab 7 Tagen mit Werten; bis v322 28 Tage) × Faktor aus der Erholung von heute, stufenlos durch die Mitten der Stufen (17 % → 0,6, 50 → 0,85,
@@ -11422,7 +11425,7 @@ function blEbeneHTML(k) {
   const w = BLW.find(q => q.k === k), tag = todayKey(); if (!w) return '';
   /* 6A: Zeitraum wie überall; über 4 Wochen je Woche ein Punkt, Ø, Höchster und Tiefster bleiben Tage */
   const alle = Object.keys(T.kp).filter(d => T.kp[d] && d <= tag).sort(), z = slTeile(tag, slTage(slR(), tag, alle[0] || tag), alle.concat(alle[alle.length - 1] === tag ? [] : [tag])), l = [];
-  z.o.forEach(q => q.l.forEach(d => { const y = w.v(d); if (y != null) l.push([q.i, y, d, q.t]); }));
+  blZw = {}; try { z.o.forEach(q => q.l.forEach(d => { const y = w.v(d); if (y != null) l.push([q.i, y, d, q.t]); })); } finally { blZw = null; }
   if (!l.length) return '<p class="note">Noch keine Werte.</p>';
   const v = l[l.length - 1][2] === tag ? l[l.length - 1][1] : null, u = w.u ? ' ' + w.u : '', vs = l.map(q => q[1]), m = schnitt(vs);
   const hi = l.reduce((a, q) => q[1] > a[1] ? q : a), lo = l.reduce((a, q) => q[1] < a[1] ? q : a);
