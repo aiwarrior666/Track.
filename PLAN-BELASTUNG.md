@@ -160,25 +160,25 @@ Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE
 - **Schlafscore:** Dauer 30, Rhythmus 20, Effizienz samt Wach 20, Tief 10, REM 10, Herzfrequenzabfall 10.
 
 ## Schlafscore Baustein für Baustein (23.12., Vorschlag, sein Ja steht aus)
-- Zweck: vor allem „genug geschlafen?“. Wie gut die Nacht dem Körper tat, zeigt die Erholung.
-- **Rechnung, Vorschlag (abends, ersetzt Dauer 45 / Rhythmus 25 / Wachzeit 15 / Nachtpuls 15):** Die Dauer gibt die Obergrenze, alles andere zieht nur ab.
-  - Start: geschlafene Zeit gegen Bedarf (`sbBedarf`). Bedarf erreicht = 100, je fehlendem Prozent 2 Punkte weniger; mehr als der Bedarf bleibt 100.
-  - Rhythmus: bis −20 (null bis 24 min neben den üblichen Zeiten, voll ab 72 min, Anker wie heute in `SC`).
-  - Wachzeit: bis −20 (null bis 20 min, voll ab 60 min).
-  - REM und Tief: Bremse, zusammen bis −10 (unten).
-  - Warum nicht Punkte sammeln: Dabei bekam eine Nacht von 5 Std bei sonst guten Werten rund 54 Punkte, mit der Obergrenze rund 29 (Bedarf 7:45 Std).
-  - Nachtpuls und Herzfrequenzabfall heraus: Der Ruhepuls zählt schon in der Erholung (sonst doppelt). Sie werden weiter angezeigt. So sagt der Schlafscore, wie du geschlafen hast, die Erholung, wie der Körper dasteht.
-  - Die Zahlen 2, 20, 20 und 10 sind eine Setzung; nach 30 Morgen-Abfragen prüfen.
-  - Blinder Fleck: Alles hängt am Bedarf, und der kommt aus den eigenen Nächten (7–9 Std). Wer dauernd zu kurz schläft, bekommt einen zu kleinen Bedarf. Nächster Baustein.
-- Seine Frage: Merkt der Score langen, aber schlechten Schlaf? Wie genau sind REM und Tief?
-  - Apple, Papier vom Oktober 2025 (iOS 26/watchOS 26, https://www.apple.com/health/pdf/Estimating_Sleep_Stages_from_Apple_Watch_Oct_2025.pdf, Bild auf Seite 11): richtig erkannt je 30 Sekunden Wach 79 %, REM 82 %, Kern 82 %, Tief 68 % (2022: 70, 78, 83, 62); Übereinstimmung (Kappa) 0,68 statt 0,63. Von angezeigtem Tiefschlaf ist rechnerisch rund 63 % wirklich tief, von REM rund 83 %. Nur aus der Bewegung (auch der vom Atmen), ohne Puls. Apples eigene Messung; eine unabhängige Prüfung der neuen Fassung nicht gefunden.
-  - Unabhängig, ältere Fassung: Series 8, Kappa 0,53, Tief rund 51 %, REM 69 % (doi.org/10.1093/sleepadvances/zpaf021); Series 7 zu Hause, REM je Nacht +30 ± 36 min daneben (doi.org/10.1016/j.sleep.2026.109059).
-  - Gefühlte Schlafqualität hing im Schlaflabor an weniger Aufwachen und mehr REM, nicht am Tiefschlaf (206 Gesunde, doi.org/10.3389/fpsyt.2018.00255).
-  - An seinen Nächten: REM über die Dauer hinaus ohne Zusammenhang mit HRV und Puls, Tief mit einem mäßigen (wenige Nächte).
-- Empfehlung daraus: REM und Tief als **Bremse** statt als Punkte. Nur wenn der Anteil deutlich unter dem eigenen Normal liegt (Vorschlag: unter den niedrigsten 10 % der letzten 60 Nächte), zieht er ab, zusammen höchstens 10 Punkte; normale Schwankung zählt nicht, einen Bonus gibt es nie. Der Grund steht dann im Blatt („wenig REM“).
-- Fehlt dafür: die **Zahl** der Wachphasen je Nacht wird nicht gespeichert (nur Minuten in `pw`; die Stücke liegen nur im Speicher, `NK[tag].ph`). Zusammen mit der Morgen-Abfrage still mitspeichern.
-- **Prüfung, vorab festgelegt (23.12., Vorschlag):** Nach 30 Morgen drei Rechnungen an denselben Nächten gegen „Wie hast du geschlafen?“ halten (Rangzusammenhang): heutiger Score, neuer Score, nur die Dauer.
-  - Neu kommt, wenn er mindestens 0,4 erreicht und nicht schlechter ist als der heutige. Ist die Dauer allein gleich gut, fallen die Abzüge weg, die nichts bringen (einfacher gewinnt). 0,2 bis 0,4: weitere 30 Morgen. Darunter: Regel überdenken.
-  - Dazu die größten Ausreißer einzeln ansehen (Gefühl schlecht, Score hoch): Sie zeigen, was fehlt.
-  - Die Abzüge nicht an 30 Nächten feinstellen: 0,4 aus 30 Nächten kann in Wahrheit 0,05 bis 0,66 sein.
-  - Das Gefühl ist ein Maßstab, nicht die Wahrheit; ob der Schlaf reichte, zeigt sich auch an Müdigkeit am Tag (wird nicht gefragt).
+Sein Auftrag: „die beste mögliche Regel mit den Daten, die wir haben“. Ersetzt die beiden Entwürfe vom selben Tag (Punkte sammeln 45/25/15/15; Obergrenze mit REM/Tief als Bremse).
+- Zweck: Habe ich genug und ruhig geschlafen? Wie der Körper dasteht, sagt die Erholung.
+- **Regel:** 100 minus drei Abzüge, nie unter 0.
+  - Dauer: je fehlendem Prozent zum Bedarf −2; mehr als der Bedarf bleibt 100.
+  - Wach im Schlaf: bis −30 (null bis 20 min, voll ab 60 min).
+  - Unregelmäßige Zeiten: bis −20 (null bis 24 min neben dem Üblichen, voll ab 72 min, wie heute in `SC`).
+  - Bedarf: Median der **freien Nächte** (Aufwachen Sa/So) der letzten 60 Tage, ab 6 freien Nächten, zwischen 7:30 und 9 Std, auf 15 min gerundet; vorher 8 Std. Selbst festgelegt (`E.slb`) geht vor.
+  - Tief, REM, Nachtpuls und Herzfrequenzabfall: nur anzeigen.
+- **Warum so:**
+  - Dauer als Obergrenze und gerade Linie: Ausfälle der Aufmerksamkeit stiegen fast gerade mit der fehlenden Schlafzeit, kritische Wachzeit 15,84 Std, also rund 8,2 Std Bedarf (doi.org/10.1093/sleep/26.2.117). Die 2 ist so gesetzt, dass 6 Std bei 8 Std Bedarf 50 ergeben, also nie „gut“; mit 1,5 wäre es noch „gut“.
+  - Wach vor Rhythmus: Schlafeffizienz hing im Schlaflabor am stärksten mit der gefühlten Schlafqualität zusammen, dann die Schlafdauer; Tiefschlaf spielte keine Rolle (1483 ältere Menschen, doi.org/10.1016/j.biopsycho.2016.11.010). Fachgremium: Wachzeit, Zahl der Wachphasen über 5 min und Effizienz ja, Phasen ohne Einigkeit (doi.org/10.1016/j.sleh.2016.11.006).
+  - Rhythmus bleibt, aber kleiner: gut belegt für die Gesundheit auf Jahre (doi.org/10.1093/sleep/zsad253), nicht für das Gefühl nach einer Nacht.
+  - Keine Phasen, auch nicht als Bremse: REM 82 %, Tief 68 % richtig erkannt (Apple, Oktober 2025, https://www.apple.com/health/pdf/Estimating_Sleep_Stages_from_Apple_Watch_Oct_2025.pdf, Seite 11; Apples eigene Messung, eine unabhängige der neuen Fassung nicht gefunden; ältere Fassung: Kappa 0,53, doi.org/10.1093/sleepadvances/zpaf021). Für REM spricht eine Studie (206 Gesunde, doi.org/10.3389/fpsyt.2018.00255), gegen Tief als Maß für das Gefühl beide.
+  - Nachtpuls heraus: Der Ruhepuls zählt schon in der Erholung.
+  - Bedarf aus freien Nächten: Der heutige Wochenschnitt enthält die Nächte mit Wecker und ist damit eher zu klein. Junge Männer schliefen zu Hause 7,4 Std und brauchten 8,4 (15 Männer, doi.org/10.1038/srep35812). Einschränkung: Eine feste Aufstehzeit auch am Wochenende macht die freien Nächte wertlos; dann Bedarf festhalten.
+- An seinen Nächten durchgerechnet: Reihenfolge der Nächte bleibt fast gleich, wenn man die gesetzten Zahlen um die Hälfte ändert; am meisten hängt am Bedarf.
+- **Blinde Flecken:** Zeit bis zum Einschlafen (die Uhr sieht sie nicht zuverlässig); ruhiges Wachliegen; Alkohol und spätes Essen (sieht die Erholung am Puls); Schlafmangel über Wochen (dafür die Schlafbilanz daneben).
+- Die Zahl der Wachphasen wird schon gespeichert (`kp.wz`, am Server `nacht_wach_mal`); sie zählt nicht, weil kurze Wachphasen normal und an der Uhr ungenau sind. In der Prüfung mit ansehen.
+- **Prüfung, vorab festgelegt:** Nach 30 Morgen heutiger Score, neuer Score und Dauer allein gegen „Wie hast du geschlafen?“ (Rangzusammenhang). Berichtigt: 0,4 war zu hoch angesetzt; selbst Messwerte aus dem Schlaflabor erklärten nur 11–17 % des Gefühls (Zusammenhang rund 0,33–0,41, wie oben).
+  - Neu bleibt, wenn er mindestens 0,3 erreicht und nicht schlechter ist als der heutige. Ist die Dauer allein gleich gut, fällt weg, was nichts bringt.
+  - Die Dauer nicht am Gefühl feinstellen: Bei 14 Nächten mit 4 oder 6 Std im Bett merkten die Leute kaum, wie sehr sie nachließen (Studie oben, Aufmerksamkeit).
+  - Die größten Ausreißer einzeln ansehen. 30 Nächte zeigen nur die Richtung.
