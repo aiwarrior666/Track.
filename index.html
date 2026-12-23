@@ -795,7 +795,7 @@ body.bearb .top.klein .mark{visibility:hidden}
 #bb-bar button{position:relative;border:0;border-radius:var(--r-teil);padding:7px 14px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700}
 .bb-weg .entries{margin:0}
 .ph-g0{fill:var(--ph0)} .ph-g1{fill:var(--ph1)} .ph-g2{fill:var(--ph2)} .ph-g3{fill:var(--ph3)}
-.ph-bar{display:flex;gap:2px;height:3px;margin:12px 12px 14px 0}
+.ph-bar{display:flex;gap:2px;height:3px;margin:12px 0 14px}
 .ph-bar i{border-radius:1.5px;min-width:2px;background:var(--c)}   /* ohne Schein (sein Wort 22.12.: „nicht als Glow machen, diese Linie, nur diese Punkte“); der Schein sitzt an den Punkten darunter (.ph-l) */
 .ph-l{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 .ph-l div{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -810,6 +810,7 @@ body.bearb .top.klein .mark{visibility:hidden}
 /* Blatt „Fällig“ (v242) */
 /* Einstellungen → Heute → Pflichten: je Pflicht Name (oder Art) mit Löschen, darunter die sieben Tage als kleine Kreise; darunter die Zeilen zum Hinzufügen */
 .reminds{display:grid;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
+.view>.reminds+.tr,.view>.reminds+.blk.wrap>.tr:first-child{margin-top:0}   /* Hinweis über den Bögen: 12 statt 24 px (Design-Audit 23.12.) */
 .reminds .remind{min-height:44px;padding:8px 16px;border-radius:0;background:none;box-shadow:none}
 .reminds .remind+.remind{border-top:.5px solid var(--line)}
 .reminds .remind:active{background:var(--fill)}
@@ -1077,8 +1078,8 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .l-akt{display:flex;gap:8px}
 .l-akt .primary{flex:1;min-width:0}
 /* Pausen-Uhr ohne Kasten (v224, sein Wort 5.12.: „ohne Box einfach in dem Feld hochzählen, gleiche Schriftart wie die Zahlen in den Boxen“): Schrift wie .lx .pv */
-.l-rest{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:84px;min-height:44px;padding:0 6px;color:var(--muted);font-family:var(--mono);font-size:var(--t-reiter);font-weight:400;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.l-rest.laeuft{color:var(--ink)}
+.l-rest{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:84px;min-height:44px;padding:0 6px;color:var(--muted);font-size:var(--t-reiter);font-weight:400;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.l-rest.laeuft{color:var(--ink);font-family:var(--mono)}   /* „Pause“ ist ein Wort, erst die laufende Zeit steht in der Zahlenschrift (Design-Audit 23.12.) */
 button.l-rest{border:0;background:none;box-shadow:none}
 button.l-rest:active{opacity:var(--gedrueckt)}
 /* Blatt „Pause“ (17.12., seine Wahl C): Zeilen mit − und +, dieselben Zeilen in Einstellungen → Gym */

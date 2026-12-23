@@ -463,7 +463,7 @@ lauf(async () => {
   P.ok('Training starten öffnet das Vollbild: ganzer Bildschirm ohne Rundung, deckend in der Farbe der Blätter (v277), dahinter dieselbe Farbe', (await voll()) === 'true 0 0 390 844 rgb(23, 23, 26) 0 false # rgb(23, 23, 26) false', await voll());
   const unten = await f.evaluate(() => Math.round(document.querySelector('#l-del').getBoundingClientRect().bottom));
   P.ok('„Beenden“ und „Verwerfen“ stehen unten am Bildschirm', unten > 844 - 40 && unten <= 844 && await f.isVisible('#l-save'), String(unten));
-  P.ok('die Seite dahinter bleibt Graphit; Flächen im Vollbild durchscheinend (Weiß mit 12 % Deckkraft im Blatt)', (await f.evaluate(() => getComputedStyle(document.body).backgroundColor + ' ' + getComputedStyle(document.querySelector('#l-w')).backgroundColor)) === 'rgb(10, 10, 11) rgba(255, 255, 255, 0.12)');
+  P.ok('die Seite dahinter bleibt Graphit; das Feld im Vollbild auf Ebene 3 (Ebenen-Regel 23.12.)', (await f.evaluate(() => getComputedStyle(document.body).backgroundColor + ' ' + getComputedStyle(document.querySelector('#l-w')).backgroundColor)) === 'rgb(10, 10, 11) rgb(33, 33, 36)');
   const saetzeF = () => f.$$eval('#l-items .lx > .lt > .lt-r', l => l.length);
   P.ok('ohne Tipp auf „…“: unter dem Namen und unter den Sätzen nichts (v209)', !(await f.$('#l-items [data-la="addset"], #l-items [data-la="schritt"], #l-items [data-la="ziel"], #l-items .lx-pm')) && (await saetzeF()) === 3);
   await f.click('#l-items [data-la="menu"]');

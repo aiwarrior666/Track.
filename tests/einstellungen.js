@@ -95,14 +95,10 @@ lauf(async () => {
 
   /* 7. (Einstellungen → Planer: mit dem Planer ausgebaut) */
 
-  /* 9. v150: Licht hinter der Seite aus (--amb-k 0 %), Reihenfolge der Übersicht auf Heute (Training ganz nach oben gezogen) */
+  /* 9. Das Licht hinter der Seite (v150) ist seit der Ebenen-Regel (23.12.) weg, samt Schalter; Reihenfolge der Übersicht auf Heute (Training ganz nach oben gezogen) */
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-  const licht = () => p.evaluate(() => getComputedStyle(document.body).getPropertyValue('--amb-k').trim());
-  const an = await licht();
-  await einstSeite(p, 'darst'); await p.click('#es-body [data-h="licht"]');
-  P.ok('Licht aus: --amb-k 0 %, gespeichert (E.licht 0)', an !== '0%' && (await licht()) === '0%' && (await gespeichert(p)).E.licht === 0, an + ' → ' + await licht());
-  await p.click('#es-body [data-h="licht"]');
-  P.ok('Licht wieder an', (await licht()) === an && !('licht' in (await gespeichert(p)).E));
+  await einstSeite(p, 'darst');
+  P.ok('Darstellung: kein Schalter „Licht“ mehr, die Seite ohne Verlauf', !(await p.$('#es-body [data-h="licht"]')) && await p.evaluate(() => getComputedStyle(document.body).backgroundImage === 'none' && document.querySelectorAll('#es-body button').length > 0));
   await einstSeite(p, 'heute');
   const ovr = () => p.evaluate(() => [...document.querySelectorAll('#es-ovr .prow')].map(x => x.textContent.trim()).join(' '));
   P.ok('Heute: Reihenfolge der Übersicht wie gewohnt (nur Bereiche, die an sind)', (await ovr()) === 'Gewicht Training', await ovr());   // v331: nur, was wirkt; die drei Bögen haben eine feste Folge (seine Wahl 4A)

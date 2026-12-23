@@ -105,8 +105,8 @@ lauf(async () => {
   P.ok('beim Blättern läuft die Zahl: unterwegs ein Zwischenwert', vor !== ziel && mitten !== ziel && mitten !== vor, JSON.stringify({ vor, mitten, ziel }));
   P.ok('am Ende steht genau der richtige Wert', (await zahl()) === ziel);
   await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 300; }); await page.waitForTimeout(350);
-  // Kopfzeile (v94): keine Linie mehr, sie läuft nach unten weich aus (Verlauf statt Fläche) und lässt Tipps auf den Inhalt darunter durch
-  P.ok('Kopfzeile läuft weich aus und fängt keine Tipps ab', await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.top')); return /gradient/.test(c.backgroundImage) && c.pointerEvents === 'none' && getComputedStyle(document.querySelector('#gear')).pointerEvents === 'auto'; }));
+  // Kopfzeile (v94): keine Linie mehr, sie läuft nach unten weich aus (seit der Ebenen-Regel 23.12. nur noch über die Maske, das Licht im Grund ist weg) und lässt Tipps auf den Inhalt darunter durch
+  P.ok('Kopfzeile läuft weich aus und fängt keine Tipps ab', await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.top')); return /gradient/.test(c.maskImage || c.webkitMaskImage || '') && c.pointerEvents === 'none' && getComputedStyle(document.querySelector('#gear')).pointerEvents === 'auto'; }));
   await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 0; }); await page.waitForTimeout(350);
 
   // --- Blatt nach unten wegziehen (Blatt „Gewicht eintragen“; bis zum Ausbau am Blatt der Ausgabe) ---
