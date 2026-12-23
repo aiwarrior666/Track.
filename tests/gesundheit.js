@@ -132,9 +132,9 @@ lauf(async () => {
       const raster = [...s.querySelectorAll('.g-grid, .nk-bd')];
       const G = +s.querySelector('.g-grid').getAttribute('x1');   // Bausitzung 2 (3C): Kurve, Fläche und Raster beginnen rechts der Spalte mit den Werten
       return [Math.abs(l.getPointAtLength(0).x - G) < 0.5 && G >= 40 && G <= 100 ? 'Spalte' : l.getPointAtLength(0).x, l.getPointAtLength(l.getTotalLength()).x, a.getBBox().x + a.getBBox().width,
-        new RegExp('H360 V144 H' + G + '(\\.0)? Z$').test(a.getAttribute('d')), getComputedStyle(a).maskImage === 'none',
-        raster.length > 0 && raster.every(g => +g.getAttribute('x2') === 357)];
-    }), ['Spalte', 357, 360, true, true, true]);   // seit dem großen Bau 21.12. (2B) ohne Spalte für die Werte: die Kurve beginnt links bei 0 statt 30
+        new RegExp('H330 V144 H' + G + '(\\.0)? Z$').test(a.getAttribute('d')), getComputedStyle(a).maskImage === 'none',
+        raster.length > 0 && raster.every(g => +g.getAttribute('x2') === 327)];
+    }), ['Spalte', 327, 330, true, true, true]);   // seit dem großen Bau 21.12. (2B) ohne Spalte für die Werte: die Kurve beginnt links bei 0 statt 30
     gleich('Verlauf mit Sinn (v246): senkrecht, im Bereich die Farbe des Werts, darüber die zweite, darunter die dritte (v256); Ausreißer nach oben in der zweiten Farbe', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), g = s.querySelector('linearGradient[id$="l"]'), st = [...g.querySelectorAll('stop')].map(x => x.getAttribute('style').replace('stop-color:', '')); return [g.getAttribute('x1') === g.getAttribute('x2'), st.length, /2\)$/.test(st[0]) && /3\)$/.test(st[3]), st[1] === st[2] && !/2\)$/.test(st[1]), /2\)$/.test(s.querySelector('.nk-a').style.fill)]; }), [true, 4, true, true, true]);
     { const r = await page.evaluate(() => { const c = document.querySelector('#ng-body .nk .nk-a').getBoundingClientRect(); return [c.left + c.width / 2, c.top]; });
       await page.mouse.click(r[0] + 6, r[1] + 40); await page.waitForTimeout(60);
@@ -568,7 +568,7 @@ lauf(async () => {
     gleich('6 M: gespeichert, Ø 6 Monate, Fläche je Woche (26 Wochen)', [(await gespeichert(page)).E.slr, await text(page, '#sl-body .sl-hero .date'), await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg');
       return [!!s.querySelector('.sl-fl'), s.querySelectorAll('.sl-pt').length, JSON.parse(s.dataset.pts).length, /^\d+\.\d+\.–\d+\.\d+\. · Ø /.test(JSON.parse(s.dataset.pts).pop()[2])]; })], [180, 'Ø 6 Monate', [true, 0, 26, true]]);
     gleich('6 M: Spanne oben beginnt wie die Achse (26 volle Wochen)', await page.evaluate(() => { const t = [...document.querySelectorAll('#sl-body .sl-tr svg > text')].map(x => x.textContent);
-      return [document.querySelector('#sl-body .a-range .note').textContent.startsWith(t[t.length - 4]), t[t.length - 1]]; }), [true, 'heute']);
+      return [document.querySelector('#sl-body .a-range .note').textContent.startsWith([...document.querySelectorAll('#sl-body .sl-tr svg > text')].find(x => x.getAttribute('text-anchor') === 'start').textContent), t[t.length - 1]]; }), [true, 'heute']);
     await slZurueck(page); await page.waitForTimeout(400);
     gleich('zurück auf die Nacht', await titel(), ['Schlaf', false]);
     await page.evaluate(() => document.querySelector('#v-gewicht .gwk[data-v="bett"]').click()); await page.waitForTimeout(400);   // seit 19.12. über die Kachel auf der Seite
@@ -610,7 +610,7 @@ lauf(async () => {
     p.ok('VO2max: Linie, Endpunkt und letzter Messwert stimmen überein, rechts bleibt Platz', await page.evaluate(() => {
       const svg = document.querySelector('#an-body .f-g svg'), l = svg.querySelector('.g-trend'), e = svg.querySelector('.g-end').getPointAtLength(0);
       const z = l.getPointAtLength(l.getTotalLength()), [x, y] = JSON.parse(svg.dataset.pts).pop();
-      return l.getPointAtLength(0).x === +svg.querySelector('.g-grid').getAttribute('x1') && x === 357 && Math.hypot(z.x - x, z.y - y) < .1 && Math.hypot(e.x - x, e.y - y) < .1;   // seit 3C beginnt die Linie an der Spalte
+      return l.getPointAtLength(0).x === +svg.querySelector('.g-grid').getAttribute('x1') && x === 327 && Math.hypot(z.x - x, z.y - y) < .1 && Math.hypot(e.x - x, e.y - y) < .1;   // seit 3C beginnt die Linie an der Spalte
     }));
     gleich('Alter und Server rechnen weiter wie bisher: track-koerper nennt die letzte Messung', (await gespeichert(page)).T.vo, vo);
     gleich('keine Fehler', fehler, []);

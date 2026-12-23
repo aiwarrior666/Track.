@@ -1,4 +1,4 @@
-// v332: Karte „Training heute“ auf Heute (1B) und ein Graph für alles (6A: randlos, überall derselbe Zeitraum-Schalter). Seine Wahl vom 22.12.
+// v332: Karte „Training heute“ auf Heute (1B) und ein Graph für alles (6A: überall derselbe Zeitraum-Schalter; seit v333 im Kasten statt randlos). Seine Wahl vom 22.12.
 // Werte von Hand: 400 Tage, HRV 60, in den letzten 28 Tagen 50; Schlaf 420 min, in den letzten 28 Nächten 450; Schritte 10.000, vor 200 Tagen 20.000.
 const { tag, oeffnen, text, bereich, gespeichert, blaetterZu, pruefer, lauf } = require('./lib');
 const URL = process.env.ALT ? 'file://' + process.env.ALT.replace(/\/$/, '') + '/index.html' : undefined;
@@ -42,10 +42,10 @@ lauf(async () => {
   /* ---- 6A ---- */
   await neu(D(gym(OFFEN))); const NAMEN = '4 W,3 M,6 M,1 J,Alles';
   const kn = wo => p.$$eval(wo + ' .f-zr button', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join());
-  const ordnung = wo => p.evaluate(w => { const d = document.querySelector(w), z = d.querySelector('.a-range'), g = z && z.nextElementSibling, r = g && g.getBoundingClientRect(), b = d.closest('dialog').getBoundingClientRect(); return !!g && g.classList.contains('w-graph') && !g.closest('.card') && Math.abs(r.left - b.left) <= 2 && Math.abs(r.right - b.right) <= 2; }, wo);
+  const ordnung = wo => p.evaluate(w => { const d = document.querySelector(w), z = d.querySelector('.a-range'), g = z && z.nextElementSibling, r = g && g.getBoundingClientRect(), b = d.closest('dialog').getBoundingClientRect(); return !!g && g.classList.contains('w-graph') && !g.closest('.card') && getComputedStyle(g).backgroundColor === 'rgb(33, 33, 36)' && Math.abs(r.left - z.getBoundingClientRect().left) <= 1 && Math.abs(r.right - z.getBoundingClientRect().right) <= 1 && r.left - b.left >= 14 && b.right - r.right >= 14;   /* Kasten auf Ebene 3, bündig mit dem Schalter */ }, wo);
   const pkt = wo => p.$$eval(wo + ' svg.scrub', l => { const s = l[l.length - 1]; return JSON.parse(s.dataset.pts).map(q => q[2]); });
   await bereich(p, 'gewicht'); await p.click('#v-gewicht .subtabs [data-v="erholung"]'); await kurz(p); await p.click('#v-gewicht .gwk[data-g="kurve"][data-v="nv"]'); await kurz(p, 400);
-  P.ok('HRV: Schalter, zuerst 4 W, randlos direkt darunter', (await kn('#ng-body')) === NAMEN.replace('4 W', '4 W*') && await ordnung('#ng-body'), await kn('#ng-body'));
+  P.ok('HRV: Schalter, zuerst 4 W, im Kasten direkt darunter', (await kn('#ng-body')) === NAMEN.replace('4 W', '4 W*') && await ordnung('#ng-body'), await kn('#ng-body'));
   let l = await pkt('#ng-body'); P.ok('HRV 4 W: 28 Nächte', l.length === 28, String(l.length));
   await p.click('#ng-body [data-slr="91"]'); await kurz(p); l = await pkt('#ng-body');
   /* 13 Wochen: die letzten vier im Schnitt 50, davor 60 (i % 3 − 1 hebt sich bis auf 1/7 auf) */
@@ -55,11 +55,11 @@ lauf(async () => {
   await p.click('#ng-body [data-slr="9999"]'); await kurz(p); l = await pkt('#ng-body'); P.ok('HRV Alles: 400 Nächte in 58 Wochen', l.length === 58 && /^\d+\.\d+\.–/.test(l[0]), l.length + ' ' + l[0]);
   await blaetterZu(p); await p.click('#v-gewicht .subtabs [data-v="belastung"]'); await kurz(p);
   const m0 = Date.now(); await p.click('#v-gewicht .gwk[data-v="sc"]'); await kurz(p, 400); const ms = Date.now() - m0;
-  P.ok('Schritte: derselbe Zeitraum wie in der HRV (Alles), randlos', (await kn('#an-body')) === NAMEN + '*' && await ordnung('#an-body'), await kn('#an-body'));
+  P.ok('Schritte: derselbe Zeitraum wie in der HRV (Alles), im Kasten', (await kn('#an-body')) === NAMEN + '*' && await ordnung('#an-body'), await kn('#an-body'));
   const sc = (await text(p, '#an-body')).replace(/\s+/g, ' '); P.ok('Schritte Alles: Höchster ist der Tag, nicht der Wochenschnitt; Ø (399 × 10.000 + 20.000) / 400 = 10.025', /Ø gesamt 10\.025/.test(sc) && /20\.000/.test(sc), sc);
   await p.click('#an-body [data-slr="28"]'); await kurz(p); P.ok('4 W: das Feld fällt weg (Voreinstellung)', !('slr' in (await gespeichert(p)).E) && /Ø 4 Wochen 10\.000/.test((await text(p, '#an-body')).replace(/\s+/g, ' ')));
   await blaetterZu(p); await p.click('#v-gewicht .subtabs [data-v="nacht"]'); await kurz(p); await p.click('#v-gewicht .n-hero'); await kurz(p, 400); await p.click('#sl-body .sl-v[data-slm="pt"]'); await kurz(p, 400);
-  P.ok('Schlaf, Ebene: Schalter unter der Zahl, randlos', (await kn('#sl-body')) === NAMEN.replace('4 W', '4 W*') && await ordnung('#sl-body') && await p.evaluate(() => { const y = s => document.querySelector('#sl-body ' + s).getBoundingClientRect(); return y('.sl-hero').bottom <= y('.a-range').top; }));
+  P.ok('Schlaf, Ebene: Schalter unter der Zahl, Graph im Kasten', (await kn('#sl-body')) === NAMEN.replace('4 W', '4 W*') && await ordnung('#sl-body') && await p.evaluate(() => { const y = s => document.querySelector('#sl-body ' + s).getBoundingClientRect(); return y('.sl-hero').bottom <= y('.a-range').top; }));
   await p.click('#sl-body [data-slr="9999"]'); await kurz(p); P.ok('Alles: „Ø gesamt“, kein Vergleich mit davor', (await text(p, '#sl-body .sl-hero .date')) === 'Ø gesamt' && !/davor/.test(await text(p, '#sl-body')), await text(p, '#sl-body .sl-hero'));
   for (const w of [390, 320]) { await p.setViewportSize({ width: w, height: 844 }); await kurz(p); P.ok('Schalter bleibt im Blatt (' + w + ' px)', await p.evaluate(() => { const b = document.querySelector('#slsheet').getBoundingClientRect(); return [...document.querySelectorAll('#sl-body .f-zr button')].every(k => { const r = k.getBoundingClientRect(); return r.left >= b.left + 8 && r.right <= b.right - 8; }); })); }
   await p.setViewportSize({ width: 390, height: 844 });
@@ -68,7 +68,7 @@ lauf(async () => {
   for (const [v, soll] of [[91, 91], [180, 180], [365, 365], [90, undefined], ['91', undefined]]) { await neu(D(gym(OFFEN), { slr: v })); const e = (await gespeichert(p)).E.slr; P.ok('Zeitraum ' + JSON.stringify(v) + (soll ? ' bleibt' : ' fällt weg'), e === soll, String(e)); }
   /* Übung: Zeitraum wie im Fortschritt (3 M), „Alles“ zeigt auch die alte Einheit; im leeren Zeitraum Hinweis, Schalter bleibt */
   await neu(D(gym([[300, 'p1'], [200, 'p1'], [60, 'p1'], [40, 'p1']]))); await bereich(p, 'training'); await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.click('#osheet [data-o="uebungen"]'); await kurz(p); await p.click('#osheet [data-k="ex"][data-id="e1"]'); await kurz(p, 400);
-  P.ok('Übung: 3 M mit zwei Einheiten, randlos', (await kn('#x-stats')) === NAMEN.replace('3 M', '3 M*') && await ordnung('#x-stats') && (await pkt('#x-stats')).length === 2, await kn('#x-stats'));
+  P.ok('Übung: 3 M mit zwei Einheiten, im Kasten', (await kn('#x-stats')) === NAMEN.replace('3 M', '3 M*') && await ordnung('#x-stats') && (await pkt('#x-stats')).length === 2, await kn('#x-stats'));
   await p.click('#x-stats [data-x="zr"][data-v="alle"]'); await kurz(p); P.ok('Übung, Alles: vier Einheiten', (await pkt('#x-stats')).length === 4);
   await p.click('#x-stats .f-zr button:first-child'); await kurz(p); P.ok('Übung, 4 W ohne Einheit: Hinweis, Schalter bleibt', !(await p.$('#x-stats svg.scrub')) && /zu wenige Einheiten/.test(await text(p, '#x-stats')) && (await p.$$('#x-stats .f-zr button')).length === 5);
   P.ok('keine Seitenfehler', !o.fehler.length, o.fehler.join(' | ')); P.ok('Schritte mit 400 Tagen öffnen in unter 2 s', ms < 2000, ms + ' ms');

@@ -183,7 +183,7 @@ lauf(async () => {
         const r = await q.page.evaluate(() => { const sp = document.querySelector('#v-gewicht .w-hero .sub span'); return [sp.textContent, sp.className, /Seit 5\. März 2025/.test(document.querySelector('#v-gewicht').innerText)]; }); await q.browser.close(); return r.concat([q.fehler.length]); };
       gleich('Gewicht: „0,0 kg/Woche“ ohne Farbe trotz Ziel; „Seit 5. März 2025“ mit Jahr', await gew([81, 81.1, 81, 81.1]), ['0,0 kg/Woche', '', true, 0]);
       gleich('Gegenfall: −0,4 kg/Woche zum Ziel hin bleibt grün', await gew([82, 81.6, 81.2, 80.8]), ['−0,4 kg/Woche', 'up', true, 0]); }
-    gleich('Schlafdauer im Alter = Hauptschlaf 7:00 h, nicht 8:00 h samt Mittagsschlaf', [await o.page.evaluate(() => document.querySelector('#v-gewicht [data-g="alteil"][data-v="sl"] small').textContent), o.fehler], ['7:00 h', []]);
+    gleich('Schlafdauer im Alter = Hauptschlaf 7:00 h, nicht 8:00 h samt Mittagsschlaf', [await o.page.evaluate(() => document.querySelector('#v-gewicht [data-g="alteil"][data-v="sl"] small').textContent), o.fehler], ['7:00 Std', []]);
     await o.browser.close();
   }
 

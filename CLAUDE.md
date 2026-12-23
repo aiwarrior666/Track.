@@ -1,4 +1,4 @@
-# Stride. (Repo Track.) – Projektwissen (App-Stand v332)
+# Stride. (Repo Track.) – Projektwissen (App-Stand v333)
 
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand und Log dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
 
@@ -38,11 +38,11 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - Blätter nur über `openDlg()` öffnen und `closeDlg()` schließen; das oberste offene Blatt ist `dialog[open]:not(.zu)`. Fokus ins erste Feld sofort mit `fokus(feld)`, nie nach `setTimeout` (sonst öffnet das iPhone keine Tastatur). Eingabefelder 16 px Schrift. Zahlen in langen Blättern über `openZ()`.
 - Seiten anpassen (v257): Jedes Kind einer Seite wird nach dem Zeichnen von selbst ein verschiebbarer Block (`layAn`, Schlüssel aus der Form, gespeichert in `E.lay`); was immer sichtbar bleiben muss, in `LAY_FEST`. Einzelheiten: `BEREICHE.md`, Gesundheit v257 und „Datenmodell“.
 - Klappzeilen nur über `foldHTML()` mit neuem, eindeutigem Schlüssel; „Hinzufügen“ über `secAct` oder `actRow`. Neue Wahl in den Einstellungen: auf die passende Unterseite, Zustand in `E` (`normE`).
-- Farben nur über CSS-Variablen (`::backdrop` mit festen Werten); feste Regeln: `DESIGN.md` oben. Neue Flächen nehmen `var(--rand)` oder `var(--rand-s)` und `--surface`/`--fill`, keine eigenen Schatten. Größen nur über die Grundwerte in `:root` (seit 17.12., `DESIGN.md`): Schrift `var(--t-…)`, Rundung `var(--r-…)`, `gap` nur 4·8·12·16·24, gedrückt/gesperrt über `--gedrueckt`, `--gesperrt`, `--nach…`; `tests/design.js` wird sonst rot. Eine Klasse mit eigenem `display` braucht `.klasse[hidden]{display:none}`.
+- Farben nur über CSS-Variablen (`::backdrop` mit festen Werten); feste Regeln: `DESIGN.md` oben. Was auf etwas liegt, ist genau eine Ebene heller (sein Wort 23.12.): neue Flächen nur `--surface` (Kasten) oder `--fill` (Knopf, Feld) mit `var(--rand)` oder `var(--rand-s)`, ohne eigene Schatten; neue Kästen in die zwei Listen nach `dialog{…}`. Jeder Graph im Kasten. Größen nur über die Grundwerte in `:root` (seit 17.12., `DESIGN.md`): Schrift `var(--t-…)`, Rundung `var(--r-…)`, `gap` nur 4·8·12·16·24, gedrückt/gesperrt über `--gedrueckt`, `--gesperrt`, `--nach…`; `tests/design.js` wird sonst rot. Eine Klasse mit eigenem `display` braucht `.klasse[hidden]{display:none}`.
 - Zahlen deutsch über `kg()`, `kgn()`, `signed()`.
-- Zahlen aus Feldern nur über `dec()` (prüft die ganze Eingabe) und im Gym `satzKg()`; ein Fehler wird gemeldet, nichts still gestrichen. Kurven: Die Linie endet im Punkt (`gEnd()`), `G_RAND` vor dem Rand; nur die Fläche (`gFlaeche()`) reicht bis zur Kante.
+- Zahlen aus Feldern nur über `dec()` (prüft die ganze Eingabe) und im Gym `satzKg()`; ein Fehler wird gemeldet, nichts still gestrichen. Kurven enden im Punkt (`gEnd()`), `G_RAND` vor dem Rand; nur die Fläche reicht bis zur Kante.
 - Wortwahl in der Oberfläche: „Gym“, „Gesundheit“, „Einheit“ (ein Plan im Code, `K.plans[id]`, heißt „Einheit“ des Plans). Ihm gegenüber: „App“ für den Inhalt, „neue Installation“ für eine neue IPA.
-- Nur noch dunkel (sein Wort 21.12.; hell und Nachtblau seit v325 ausgebaut). 320 px Breite muss funktionieren; Bewegung fragt `ruhig()`.
+- Nur dunkel. 320 px Breite muss gehen; Bewegung fragt `ruhig()`.
 
 ## iPhone-App: harte Grenzen
 - Nie ändern, sonst sind seine Daten oder Kurzbefehle weg: die Adresse `trackapp://lokal/index.html`, die Kennungen `de.trackapp.track` und `de.trackapp.track.Widget`, die App-Gruppe mit `stand.json` und `eingang.json`, Namen und Felder der Aktionen und Nachrichten (Liste in `IPHONE.md`, „Kern“). Felder nur ergänzen, nie umdeuten.
@@ -55,7 +55,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - Sparsam: Testausgabe auf Fehler und Summen kürzen. Bilder nur, wenn etwas neu aussieht, dann mit Beispieldaten.
 - „Erstmal nur merken“: den Wunsch nur in `WUENSCHE.md` eintragen und hochladen, nichts bauen, bis er es sagt.
 - Möglichst immer clean (sein Wort 3.12.): ein Zeichen statt eines Worts, wo er es versteht (Rekord = goldener Pokal); keine Zusatzzeilen, Prozente oder Beschriftungen, die nichts Neues sagen. Im Zweifel weglassen.
-- Aussehen (sein Wort 9.12.: „zeig mir immer 3 Varianten zur Auswahl“): bei jeder Änderung am Aussehen drei Varianten als Bilder mit Beispieldaten zeigen und seine Wahl abwarten; die Buchstaben A, B, C stehen groß auf dem Bild über jeder Variante; links daneben immer der heutige Stand zum Vergleich, beschriftet „Heute“ (sein Wort 17.12.); Bilder im scratchpad.
+- Aussehen (sein Wort 9.12.: „zeig mir immer 3 Varianten zur Auswahl“): bei jeder Änderung am Aussehen drei Varianten als Bilder mit Beispieldaten zeigen und seine Wahl abwarten; A, B, C groß über jeder Variante; links immer der heutige Stand, beschriftet „Heute“ (sein Wort 17.12.); Bilder im scratchpad.
 - Server (sein Wort 9.12.): Was in Track. dazukommt und Sinn macht, kommt ohne Nachfrage mit auf den Server, und was Claude dort ablegt und Track. braucht, kommt in Track.; Server und Gedächtnis dabei maximal schnell halten (kleine Dokumente, Tägliches in `track-heute`). Plan und Liste: `PLAN-SERVER.md`.
 - Bei einem neuen Teil vorher fragen, wo er liegen soll. Listen, die er selbst geordnet hat, ordnet die App nie um.
 

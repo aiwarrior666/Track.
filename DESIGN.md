@@ -2,14 +2,22 @@
 
 **Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“; ausgebaut in v325, Nachtblau auch).** Was hier steht, gilt; Überholtes liegt in `ARCHIV.md` und `BEREICHE.md`.
 
+**Ebenen (sein Wort 23.12.: „feste Farbregeln … ein festes Designsystem, das wenden wir überall an“; Fassung B, geprüft von `tests/flaechen.js`; geht allem darunter vor):**
+- **Eine Regel:** Was auf etwas liegt, ist genau eine Ebene heller. Kein Kasten im Kasten derselben Ebene.
+- **1** `#0A0A0B` die Seite · **2** `#17171A` Kasten, Graph, jedes Blatt (auch Blatt über Blatt und das laufende Training), Knopf direkt auf der Seite · **3** `#212124` Kasten im Blatt, Knopf und Feld im Kasten oder direkt auf dem Blatt · **4** `#2C2C30` Knopf und Feld im Kasten im Blatt, Griff.
+- Im Code `--ebene-1…4`; ein Teil nimmt nie die Nummer, sondern `--surface` (Kasten) oder `--fill` (Knopf, Feld). Ein neuer Kasten kommt in die beiden Listen `:is(.card,.row,…){--fill:…}` gleich nach `dialog{…}`, damit seine Knöpfe eine Ebene heller werden.
+- Kein Licht hinter der Seite mehr (samt Schalter „Licht“ weg). Schwebendes bleibt Glas, Gewähltes (`--sel`) durchscheinendes Weiß: beides ist keine Ebene.
+- **Jeder Graph im Kasten** (sein Wort 23.12., löst „randlos“ aus 6A ab): Innenabstand 16 · 16 · 12 · 0, letzter Wert am Kastenrand; Schalter weiter direkt darüber.
+- **Kästen einer Seite stehen 12 auseinander**, nichts trägt dort einen eigenen Abstand. Einheit und „%“ in Kacheln immer klein in Textschrift (`figE`); ein Wort allein („Pause“) steht nie in der Zahlenschrift.
+
 **Feste Regeln aus der Bausitzung 2 (v329, 21./22.12., seine Wahl je Tafel 1–10; gehen den älteren Regeln darunter vor):**
-- **Familien** (5A, 8, 9, 10): je Familie eine Farbe an Punkt, Leiste, Linie und Fläche, Variablen `--pf-<familie>` (2 = kräftiger, 3 = heller): Herz `#FF375F` (Ruhepuls, Tagespuls, HRV, Herzfrequenzabfall) · Atmung `#22D3EE` (SpO₂, Atemfrequenz) · Schlaf `#8B5CF6` (Dauer, Schlafscore, Bilanz, Bedarf) · Belastung `#0A84FF` (StrideLoad., Trainingsdauer, Energie, Schritte) · Körper `#F97316` (Gewicht, Temperatur) · Erholung `#30D158` · Training `#A3E635` (Gym, Kraft, Cardio, VO2max, Laufeffizienz; auch Licht des Bereichs) · Alter Signatur (`--sig-1…3`). Strich des gewählten Reiters in der Farbe seiner Familie.
+- **Familien** (5A, 8, 9, 10): je Familie eine Farbe an Punkt, Leiste, Linie und Fläche, Variablen `--pf-<familie>` (2 = kräftiger, 3 = heller): Herz `#FF375F` (Ruhepuls, Tagespuls, HRV, Herzfrequenzabfall) · Atmung `#22D3EE` (SpO₂, Atemfrequenz) · Schlaf `#8B5CF6` (Dauer, Schlafscore, Bilanz, Bedarf, Rhythmus, Nacht im Stress-Graphen; Phasen hell nach dunkel: REM, Kern, Tief violett, Wach orange, 2A 23.12.) · Belastung `#0A84FF` (Trainingsdauer, Energie, Schritte) · Gewicht Silber `#C9D3E3` (1A 23.12.) · Körper `#F97316` (Temperatur) · Erholung `#30D158` · Training `#A3E635` (Gym, Kraft, Cardio, VO2max, Laufeffizienz; Laufzonen) · Alter Signatur (`--sig-1…3`), Symbol Jahresringe (3A 23.12.). Strich des gewählten Reiters in der Farbe seiner Familie.
 - **Titelpunkt** jeder Seite blau (`--sig-1`, sein Wort 22.12.: blau statt violett), nicht je Bereich (`.mark .dot`).
 - **Belastung blau** (löst „immer Orange“ ab): Verlauf den Bogen entlang hell `#68ADF3` → `#0A84FF` an der Obergrenze des Ziels → kräftiger `#0047C2` darüber (`BL_HELL/TIEF/ROT`, `blF`).
 - **Bögen** (1A): überall der Dreiviertel-Bogen (`bgSVG`), auf Heute und im Kopf der Seiten Erholung und Belastung (Karte: Bogen links, Wort und Satz rechts). Kein voller Ring.
 - **Regel 7, Farbe nach Wert**: nur Vital- und Nachtwerte (HRV, Ruhepuls, SpO₂, Atemfrequenz, Temperatur, Puls der Nacht, Herzfrequenzabfall, Schlafwerte, Tagespuls): im eigenen Bereich die Familienfarbe, Ausreißer nach oben weich kräftiger (`--pf-…2`), nach unten heller (`--pf-…3`); ohne eigenen Bereich die mittleren 60 % (`gMitte`). Nicht bei Verläufen, deren Richtung Fortschritt ist (Gewicht, Kraft, VO2max, Laufeffizienz, Übung, Läufe, Alter).
 - **Zeitraum** (2A): überall derselbe Schalter (`.seg2.mini.f-zr`) mit „4 W · 3 M · 6 M · 1 J · Alles“, links der gezeigte Zeitraum (bei 320 px ohne).
-- **Ein Graph für alles** (6A, v332): kein Graph steht in einem Kasten; er geht randlos bis zur Kante des Blatts oder der Seite (`gHuelle()`), Werte links bei 16, Datum unten mit Strichen (`gAchseX()`). Der Schalter (`zrZeile()`) steht direkt darüber, unter der großen Zahl. Ausgenommen: Seite eines Laufs, Phasen einer Nacht (`.ph-card`), Graphen in Klappzeilen, der Tag beim Stress und die Balken im Jahr (ohne Schalter).
+- **Ein Graph für alles** (6A, v332): überall dieselbe Hülle (`gHuelle()`, seit 23.12. im Kasten, siehe „Ebenen“), Werte links, Datum unten mit Strichen (`gAchseX()`). Der Schalter (`zrZeile()`) steht direkt darüber, unter der großen Zahl. Ausgenommen: Seite eines Laufs, Phasen einer Nacht (`.ph-card`), Graphen in Klappzeilen, der Tag beim Stress und die Balken im Jahr (ohne Schalter).
 - **Achsen der Graphen** (3C): Werte links in eigener Spalte (`gSpalte`), mittig auf ihrer Linie; Kurve, Fläche und Datum beginnen rechts davon; ein Datum, das seinen Nachbarn berühren würde, fällt weg (Anfang und Ende bleiben).
 - **Reiter der Seite** (4B): Symbol 20 mit kleinem Wort darunter (`.subtabs.sym`, `RT_SY`), gleich breite Felder, in Gesundheit und Training.
 - **Punkt an Kacheln** (6B): 7 px mit Schein, ohne Ring, an jeder Kachel; Gewicht und Training stehen im Raster der Vitalwerte.
@@ -23,7 +31,7 @@
 - **Bewertung** (Erholung, Schlaf): 0–29 rot `#FF453A`, 30–59 gelb `#FFD60A`, 60–89 grün `#30D158` (kein Türkis), je einfarbig; ab 90 „optimal“ im Signatur-Verlauf, auch das Wort (`.sig-t`). Stufen über `bewStufe`/`erStufe`/`sbStufe`.
 - **Belastung**: (seit v329 blau, siehe oben) Verlauf den Bogen entlang nach fester Skala (`blF`); Ziel als feine Linie außen am Bogen (`.tr-zl`).
 - **Bögen**: Verlauf läuft entlang des Bogens (Teilstücke, `bgVerlauf`), jeder Bogen endet in einem weißen Punkt r 1,9 ohne Rand (`.tr-pkt`).
-- **Große Graphen** (5B, seit v329 mit 3C): randlos, Werte links in eigener Spalte (`gSpalte`, `gAchseY`), Datum unten mit kurzen Strichen (`gAchseX`, `gDaten`); der Endpunkt sitzt wie bisher am Rand (`G_RAND`, `gEnd`).
+- **Große Graphen** (5B, seit v329 mit 3C): Werte links in eigener Spalte (`gSpalte`, `gAchseY`), Datum unten mit kurzen Strichen (`gAchseX`, `gDaten`); der Endpunkt sitzt wie bisher am Rand (`G_RAND`, `gEnd`).
 - **Schein** (3A): nur an Linien von Graphen, 2 % der Diagrammhöhe, Deckkraft 70 %: groß `#g-schein` (2,8), klein `#g-schein-k` (0,5). Logo ohne Schein. Fläche unter Linien 18 % → 0.
 - **Blätter mit Fuß** (1A): Knöpfe ganz unten, Abstand Home-Leiste + 8.
 - **Schalter** (4D): Bahn ohne Innenabstand, so hoch wie das Glas des Gewählten, nur ein Rand. **Signatur-Verlauf (sein Wort 21.12.):** Blau `#3B82F6` → Indigo `#6366F1` → Violett `#8B5CF6`, nur für Logo, optimale Werte und Fortschritt, sparsam; kleiner Text und Punkte in `#6366F1` (Schrift `#818CF8`). Nicht für Knöpfe.
@@ -52,7 +60,7 @@ Sieben Leitern. Alles Weitere setzt sich nur aus ihnen zusammen.
 
 ### 2.1 Maß (eine Einheit: 4)
 - Leiter: **4 · 8 · 12 · 16 · 24**. Sie gilt für alles zwischen Teilen: Abstand in einer Gruppe (`gap`), Luft zwischen Blöcken, Seitenrand, Innenabstand von Flächen.
-- 4 zwischen Dingen, die zusammengehören (Zeichen und Wort, Zahl und Einheit) · 8 zwischen Teilen einer Gruppe (Chips, Kacheln, Zeichen und Text in einer Zeile) · 12 zwischen Blöcken einer Seite und innen in der Karte · 16 Seitenrand, zwischen Blöcken im Blatt und innen in der Heute-Karte · 24 vor einem neuen Abschnitt und um einen Graphen ohne Rand.
+- 4 zwischen Dingen, die zusammengehören (Zeichen und Wort, Zahl und Einheit) · 8 zwischen Teilen einer Gruppe (Chips, Kacheln, Zeichen und Text in einer Zeile) · 12 zwischen Blöcken einer Seite und innen in der Karte · 16 Seitenrand, zwischen Blöcken im Blatt und innen in der Heute-Karte · 24 vor einem neuen Abschnitt .
 - Feinmaß 1 bis 3 nur innerhalb eines Teils (zwei Zeilen in einer Kachel, Striche einer Leiste). Innen in einem Bedienteil gibt es kein eigenes Maß: Es ergibt sich aus seiner Höhe. Innen in Karte und Kachel darf oben und unten 1 abweichen, wo die Schrift optisch ausgeglichen wird.
 - Tippfläche mindestens **44 × 44**, gemessen. Sieht ein Teil kleiner aus, wächst die unsichtbare Fläche.
 - Höhen: Zeile 44, mit zweiter Zeile 52 · Knopf 44 · Feld 44 · Chip und Schalter 32 · runder Knopf 32 · Leiste 58.
@@ -74,13 +82,13 @@ Sieben Leitern. Alles Weitere setzt sich nur aus ihnen zusammen.
 ### 2.4 Farbe
 Nur über Variablen, jede an einer Stelle in `:root`.
 - **Text**, drei Stufen: `--ink` Inhalt · `--muted` Nebentext · `--mid` das Leiseste. Alle ab 4,5 : 1.
-- **Flächen**, drei Stufen über dem Grund `--bg`: **1** `--surface` hält Inhalt (Karte, Liste, Kachel, Feld, Bahn des Schalters) · **2** `--fill` ist zum Antippen (Nebenknopf, Kästchen, Plus und Minus) · **3** `--sel` gewählt, gedrückt oder markiert. Im Blatt (`--sheet-fest`) liegt jede Stufe eine Spur heller.
+- **Flächen**: vier Ebenen, siehe ganz oben „Ebenen“. `--surface` hält Inhalt, `--fill` ist zum Antippen (eine Ebene über dem Grund), `--sel` ist gewählt oder gedrückt. „Stufe 1, 2, 3“ weiter unten heißt: `--surface`, `--fill`, `--sel`.
 - Ein Teil liegt immer mindestens eine Stufe über dem, worauf es steht: Ein Knopf oder Chip ohne Zustand hat auf der Seite Stufe 1, in einer Karte Stufe 2.
 - **Heller heißt weiter oben oder aktiver.** Darum trägt Gewähltes Stufe 3 und nicht Gewähltes daneben Stufe 1: Der Abstand von zwei Stufen macht die Wahl sichtbar.
 - **Hausfarbe** `--accent` (Blau, in den Einstellungen wählbar) = Aktion. Voll gefüllt trägt sie nur der Hauptknopf. Sonst als Schrift (`--at`) und als Linie des Fortschritts. Heute und Planer tragen die Hausfarbe auch als Kennfarbe: Sie sind das Zuhause der App.
 - **Bedeutung**: Grün `--good` besser, erledigt · Rot `--rot` schlechter, `--danger` löschen · Gold `--gold` Rekord.
 - **Kennfarben** (seit v329 Familien, siehe oben): Farbe der Familie an Punkt, Leiste, Strich am gewählten Reiter und im Graphen; der Punkt im Titel ist überall der des Logos. Nie an Überschrift, Knopf oder Gewähltem.
-- **Verläufe** nur an: Hauptknopf, Linie und Fläche der Graphen, Licht hinter der Seite. In Listen trägt nur die Veränderung Farbe.
+- **Verläufe** nur an: Hauptknopf, Linie und Fläche der Graphen, Logo und „optimal“. In Listen trägt nur die Veränderung Farbe.
 
 ### 2.5 Linie
 - **Kante** `--rand`: eine Linie von 1 px rund um Karte und Kachel · `--rand-s` um Bedienteile.
@@ -130,7 +138,7 @@ Nur über Variablen, jede an einer Stelle in `:root`.
 - **Leer**: ein Satz in `--muted` und die eine Aktion, die füllt. Nie eine leere Karte.
 
 ## 6. Flächen
-- **Seite**: Grund mit Licht von oben, eine Spalte, Rand 16.
+- **Seite**: Ebene 1, einfarbig, eine Spalte, Rand 16.
 - **Blatt** `dialog`: deckend `--sheet-fest`, Rundung 32, Umriss, 8 vom Rand schwebend. Karten darin 8 vom Rand (darum 24). Vollbild (laufendes Training, Kalender) ohne Rand.
 - **Menü** `.lx-pm`, `.pull-m`: Glas, Rundung 16, Zeilen 44 mit Rundung 10, löschend rot und zuletzt.
 - **Hinweis** `.toast`: Glas-Kapsel über der Leiste, Text 14, höchstens eine Aktion.

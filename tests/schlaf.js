@@ -559,9 +559,9 @@ lauf(async () => {
     await browser.close();
   }
   /* 14b. Zeiträume im Blatt Stress (seine Wahl 20.12.: Linie läuft über Lücken; statt der Wörter von v319 „für alles Symbole … genau die Zeit abdecken“, Wahl C):
-          zarte Fläche über die ganze Zeit ohne gezählte Werte, farbige Kante oben, Symbol über dem Feld. Die Nacht endet 5:20, jetzt 12:00, Breite 360 = 24 Std.
-          Puls 5:30–8:55 und 10:00–11:55 alle 5 min: 65 min ohne Messung → „ohne Uhr“ von 8:55 bis 10:00 (x = 535 ÷ 1440 · 360 = 133,8; Breite 16,3).
-          Training 10:30–11:00 (zt): gezählt wird zuletzt 10:25, danach Training und 60 min Erholung → Fläche „Training“ von 10:25 bis jetzt (x 156,3; Breite 23,8),
+          zarte Fläche über die ganze Zeit ohne gezählte Werte, farbige Kante oben, Symbol über dem Feld. Die Nacht endet 5:20, jetzt 12:00, Breite 330 = 24 Std (bis v332 360).
+          Puls 5:30–8:55 und 10:00–11:55 alle 5 min: 65 min ohne Messung → „ohne Uhr“ von 8:55 bis 10:00 (x = 535 ÷ 1440 · 330 = 122,6; Breite 14,9).
+          Training 10:30–11:00 (zt): gezählt wird zuletzt 10:25, danach Training und 60 min Erholung → Fläche „Training“ von 10:25 bis jetzt (x 143,2; Breite 21,8),
           nicht nur über dem Training selbst (v319: 157,5 und 7,5; die Linie lief daneben ohne Werte weiter). Symbole in der Reihenfolge Mond, Uhr, Hantel; keine Wörter; eine Linie.
           Gegenfälle: durchgehend gemessen ohne Training → nur der Mond; Uhr nach dem Aufwachen abgelegt → „ohne Uhr“ erst ab 5:20; 30 min Gehen mit ruhigem Puls
           (Schritte 9:00–9:30, zwei Viertelstunden fallen heraus) → Fläche „Bewegung“ 8:55–9:30 (x 133,8; Breite 8,8); Training seit 3 Std vorbei und nichts mehr gemessen
@@ -582,17 +582,17 @@ lauf(async () => {
       await browser.close(); return [r, fehler.length]; };
     const nah = (ist, soll) => !!ist && Math.abs(ist[0] - soll[0]) <= 0.11 && Math.abs(ist[1] - soll[1]) <= 0.11;
     const m = await blatt({ luecke: true, zt: [[a8 + 2.5 * H, a8 + 3 * H]] });
-    p.ok('Blatt Stress: Fläche „ohne Uhr“ über die 65 Minuten ohne Messung; Fläche „Training“ über die ganze Zeit ohne Werte (Training und Erholung danach)', m[0].ohne.length === 1 && nah(m[0].ohne[0], [133.8, 16.3]) && m[0].tr.length === 1 && nah(m[0].tr[0], [156.3, 23.8]) && m[1] === 0, JSON.stringify(m));
+    p.ok('Blatt Stress: Fläche „ohne Uhr“ über die 65 Minuten ohne Messung; Fläche „Training“ über die ganze Zeit ohne Werte (Training und Erholung danach)', m[0].ohne.length === 1 && nah(m[0].ohne[0], [122.6, 14.9]) && m[0].tr.length === 1 && nah(m[0].tr[0], [143.2, 21.8]) && m[1] === 0, JSON.stringify(m));
     gleich('… Symbole Mond, Uhr, Hantel über dem Feld und in der Karte, je Zeitraum eine Kante, keine Wörter, eine Linie', [m[0].sym, m[0].kanten, m[0].worte, m[0].linien, m[0].imBild], [['mond', 'ohne', 'tr'], 3, 0, 1, true]);
     gleich('… 12 px zwischen Tageslinie und der Karte „Hoch, Mittel, Gering“', m[0].abstand, 12);
     const g0 = await blatt();
     gleich('Gegenfall: durchgehend gemessen, kein Training → nur der Mond über dem Schlaf, keine Fläche', [g0[0].ohne, g0[0].tr, g0[0].bew, g0[0].sym, g0[0].linien, g0[1]], [[], [], [], ['mond'], 1, 0]);
     const g1 = await blatt({ ab8: true });
-    gleich('Uhr nach dem Aufwachen abgelegt: „ohne Uhr“ erst ab dem Ende des Schlafs (5:20–8:00), nicht über den Schlaf', g1[0].ohne, [[80, 40]]);
+    gleich('Uhr nach dem Aufwachen abgelegt: „ohne Uhr“ erst ab dem Ende des Schlafs (5:20–8:00), nicht über den Schlaf', g1[0].ohne, [[73.3, 36.7]]);
     const g2 = await blatt({ gehen: true });
-    p.ok('30 Minuten Gehen mit ruhigem Puls: Fläche „Bewegung“ von 8:55 bis 9:30 mit dem Gehenden', g2[0].bew.length === 1 && nah(g2[0].bew[0], [133.8, 8.8]) && JSON.stringify(g2[0].sym) === '["mond","bew"]' && !g2[0].ohne.length, JSON.stringify(g2));
+    p.ok('30 Minuten Gehen mit ruhigem Puls: Fläche „Bewegung“ von 8:55 bis 9:30 mit dem Gehenden', g2[0].bew.length === 1 && nah(g2[0].bew[0], [122.6, 8]) && JSON.stringify(g2[0].sym) === '["mond","bew"]' && !g2[0].ohne.length, JSON.stringify(g2));
     const g3 = await blatt({ zt: [[a8 + 2.5 * H, a8 + 3 * H]], jetzt: 14 });
-    p.ok('Training seit 3 Std vorbei, nichts mehr gemessen: die Fläche endet 75 min nach dem Training (10:25–12:15: x 156,3; Breite 27,5), nicht erst jetzt', g3[0].tr.length === 1 && nah(g3[0].tr[0], [156.3, 27.5]), JSON.stringify(g3));
+    p.ok('Training seit 3 Std vorbei, nichts mehr gemessen: die Fläche endet 75 min nach dem Training (10:25–12:15: x 143,2; Breite 25,2), nicht erst jetzt', g3[0].tr.length === 1 && nah(g3[0].tr[0], [143.2, 25.2]), JSON.stringify(g3));
   }
   /* 14d. Schlaf je Messung, nicht je Viertelstunde, Audit 20./21.12. (Fund T1b-10). Ruhepuls 50, Pulsmax 190, Aufwachen 05:20 (naechte), jetzt 05:40.
           Viertelstunde 05:15: 05:16 Puls 56 (schläft noch: (6 ÷ 140 − 0,03) ÷ 0,45 = 2,9 → 3), 05:22 und 05:27 Puls 95 (wach: 65). Richtig: sz = [Ø (3 + 65 + 65) ÷ 3 = 44,
@@ -614,7 +614,7 @@ lauf(async () => {
     gleich('gemischte Viertelstunde: jede fünfte zählt nur unter den wachen Messungen', (await oeff([[U(5, 16), 56], [U(5, 17), 56], [U(5, 18), 56], [U(5, 19), 56], [U(5, 21), 60], [U(5, 23), 60], [U(5, 25), 60], [U(5, 27), 130], [U(5, 31), 60]], []))[0], [3, null, 3, 3, 3]);
   }
   /* 14e. Lücke vor dem Einschlafen, Audit 20./21.12. (Fund T1b-11): Bett erst nach Mitternacht (Schlaf 01:00–07:00), jetzt 08:00. Puls 00:00, 00:05, 00:10 (wach), dann die Uhr
-          50 Minuten am Ladegerät, ab 01:05 wieder alle 5 min. Die Zeit ohne Uhr vor dem Schlaf bekommt ihre Fläche: 00:10 bis 01:00 → x = 10 ÷ 1440 · 360 = 2,5, Breite 12,5.
+          50 Minuten am Ladegerät, ab 01:05 wieder alle 5 min. Die Zeit ohne Uhr vor dem Schlaf bekommt ihre Fläche: 00:10 bis 01:00 → x = 10 ÷ 1440 · 330 = 2,3, Breite 11,5.
           Am Stand v320 fiel jede Lücke, die den Schlaf berührt, bis zum Aufwachen weg (keine Fläche).
           Gegenfall: Uhr durchgehend am Arm (00:00–00:55 alle 5 min) → keine Fläche, nur der Mond. */
   {
@@ -626,7 +626,7 @@ lauf(async () => {
       await bereich(page, 'heute'); await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
       const r = await page.evaluate(() => { const sv = document.querySelector('#an-body .st-tag svg'); return [[...sv.querySelectorAll('rect.st-bd')].map(e => [e.classList[1], Math.round(+e.getAttribute('x') * 10) / 10, Math.round(+e.getAttribute('width') * 10) / 10]), [...sv.querySelectorAll('g.st-sy')].map(e => e.classList[1])]; });
       await browser.close(); return r.concat([fehler]); };
-    gleich('Uhr 50 Minuten vor dem Einschlafen abgelegt: Fläche „ohne Uhr“ von 00:10 bis 01:00, davor die durchgestrichene Uhr, dann der Mond', await blatt(false), [[['ohne', 2.5, 12.5]], ['ohne', 'mond'], []]);
+    gleich('Uhr 50 Minuten vor dem Einschlafen abgelegt: Fläche „ohne Uhr“ von 00:10 bis 01:00, davor die durchgestrichene Uhr, dann der Mond', await blatt(false), [[['ohne', 2.3, 11.5]], ['ohne', 'mond'], []]);
     gleich('Gegenfall: Uhr durchgehend am Arm → keine Fläche, nur der Mond', await blatt(true), [[], ['mond'], []]);
   }
   /* 14f. Blatt Stress, Audit 20./21.12. (Funde T2a-2, T2a-1). Daten wie in 14 (8:00 Puls 60, 8:05 Puls 95, 8:10 Puls 60), jetzt 8:12.
@@ -672,10 +672,10 @@ lauf(async () => {
     await browser.close();
   }
   /* 14c. Tageslinie am Tag der Zeitumstellung, Audit 20./21.12. (Fund T1b-5), Zone Europe/Berlin. So 25.10.2026 hat 25 Stunden: Messungen in Ruhe 17:00–23:45 Winterzeit
-          alle 5 min, jetzt 23:50. Die Linie teilt den Tag durch seine wahre Länge: 18:00 Uhr liegt 19 Stunden nach Mitternacht → X = 19 ÷ 25 × 360 = 273,6, genau über der
-          Beschriftung „18:00“; der letzte Punkt (23:45, 24,75 Std) bei 356,4, also im Bild; auf der Karte von Heute (140 breit) bei 138,6. Am Stand v320 (feste 24 Stunden):
+          alle 5 min, jetzt 23:50. Die Linie teilt den Tag durch seine wahre Länge: 18:00 Uhr liegt 19 Stunden nach Mitternacht → X = 19 ÷ 25 × 330 = 250,8, genau über der
+          Beschriftung „18:00“; der letzte Punkt (23:45, 24,75 Std) bei 326,7, also im Bild; auf der Karte von Heute (140 breit) bei 138,6. Am Stand v320 (feste 24 Stunden):
           Punkt bei 285, Beschriftung bei 270, letzter Punkt bei 371,3 (rechts aus der Karte), auf Heute 144,4.
-          So 28.3.2027 hat 23 Stunden: 12:00 Uhr liegt 11 Stunden nach Mitternacht → X = 11 ÷ 23 × 360 = 172,2 (v320: Punkt 165, Beschriftung 180).
+          So 28.3.2027 hat 23 Stunden: 12:00 Uhr liegt 11 Stunden nach Mitternacht → X = 11 ÷ 23 × 330 = 157,8 (v320: Punkt 165, Beschriftung 180).
           Gegenfall: ein gewöhnlicher Tag (9.12.2026): 12:00 Uhr bei 180,0 und über „12:00“, wie bisher. */
   {
     const zeig = async (jetzt, tk, na, hr) => {
@@ -692,11 +692,11 @@ lauf(async () => {
     };
     const reihe = (a, b) => { const l = []; for (let t = a; t <= b; t += 3e5) l.push([t, 60]); return l; };
     let r = await zeig(Date.UTC(2026, 9, 25, 22, 50), '2026-10-25', Date.UTC(2026, 9, 24, 21, 30), reihe(Date.UTC(2026, 9, 25, 16, 0), Date.UTC(2026, 9, 25, 22, 45)));
-    gleich('25-Stunden-Tag: Punkt von 18:00 über der Beschriftung „18:00“ (273,6), letzter Punkt im Bild (356,4), auf Heute 138,6', [r.z.p['18:00'], r.z.t['18:00'], r.z.letzter, r.mini, r.fehler], [273.6, 273.6, 356.4, 138.6, []]);
+    gleich('25-Stunden-Tag: Punkt von 18:00 über der Beschriftung „18:00“ (250,8), letzter Punkt im Bild (326,7), auf Heute 138,6', [r.z.p['18:00'], r.z.t['18:00'], r.z.letzter, r.mini, r.fehler], [250.8, 250.8, 326.7, 138.6, []]);
     r = await zeig(Date.UTC(2027, 2, 28, 10, 5), '2027-03-28', Date.UTC(2027, 2, 27, 22, 30), reihe(Date.UTC(2027, 2, 28, 6, 0), Date.UTC(2027, 2, 28, 10, 0)));
-    gleich('23-Stunden-Tag: Punkt von 12:00 über der Beschriftung „12:00“ (172,2)', [r.z.p['12:00'], r.z.t['12:00'], r.fehler], [172.2, 172.2, []]);
+    gleich('23-Stunden-Tag: Punkt von 12:00 über der Beschriftung „12:00“ (157,8)', [r.z.p['12:00'], r.z.t['12:00'], r.fehler], [157.8, 157.8, []]);
     r = await zeig(Date.UTC(2026, 11, 9, 11, 5), '2026-12-09', Date.UTC(2026, 11, 8, 22, 30), reihe(Date.UTC(2026, 11, 9, 7, 0), Date.UTC(2026, 11, 9, 11, 0)));
-    gleich('Gegenfall, gewöhnlicher Tag: 12:00 bei 180 und über „12:00“, 06:00 bei 90, 18:00 bei 270', [r.z.p['12:00'], r.z.t['12:00'], r.z.t['06:00'], r.z.t['18:00'], r.fehler], [180, 180, 90, 270, []]);
+    gleich('Gegenfall, gewöhnlicher Tag: 12:00 bei 165 und über „12:00“, 06:00 bei 82,5, 18:00 bei 247,5', [r.z.p['12:00'], r.z.t['12:00'], r.z.t['06:00'], r.z.t['18:00'], r.fehler], [165, 165, 82.5, 247.5, []]);
   }
   /* 14h. HRV stufenlos und geglättet (sein Wort 21.12., Audit „Bester Weg“ Rang 2). Ruhepuls 50, Pulsmax 190, nz 60, jetzt 8:12; eine Pulsmessung um 8:00 (60 → 9,2) oder 95 (→ 64,6).
           Neu: HRV = Median der letzten drei Messungen der 15 Minuten davor, auf der ln-Skala gegen die Basis, ±10 bei einem Viertel weniger oder einem Drittel mehr (ln 4/3), dazwischen

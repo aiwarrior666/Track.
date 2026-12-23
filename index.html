@@ -784,6 +784,7 @@ body.bearb .view .ovs.blk{padding-top:44px}   /* Platz für das „–“ der ga
 /* Seine Wahl 1A (21.12., Audit Tafel 1): Das „–“ der Blöcke einer Seite verdeckte Buchstaben. Jetzt kleiner (18 statt 22) und ganz im Seitenrand, halb über der Ecke des Blocks,
    überall oben links (auch an „Plan“, wo es bis v322 rechts auf „Anpassen“ lag); nichts rückt. Die Tippfläche bleibt 44 × 44 (nach rechts verlängert). Randlose Graphen wie bisher. */
 .view > .blk > .bb-x,.view > .blk.wrap > .bb-x,body.bearb .view > .ovs.blk > .bb-x{width:18px;height:18px;left:-14px;right:auto;top:-13px}
+.view > .a-range.blk + .blk > .bb-x{top:-8px}   /* unter der Zeile mit dem Zeitraum (nur 28 hoch): sonst lägen die Tippflächen der beiden „–“ übereinander (Design-Audit 23.12.) */
 .view > .blk > .bb-x::before,.view > .blk.wrap > .bb-x::before,body.bearb .view > .ovs.blk > .bb-x::before{width:8px}
 .view > .blk > .bb-x::after,.view > .blk.wrap > .bb-x::after,body.bearb .view > .ovs.blk > .bb-x::after{inset:-13px -24px -13px -2px}
 #bb-bar{position:fixed;z-index:40;right:12px;top:calc(env(safe-area-inset-top) + 8px);display:flex;align-items:center;gap:12px;padding:5px 5px 5px 14px;border-radius:22px;background:var(--schild);box-shadow:var(--rand-a);font-size:var(--t-text);font-weight:600;white-space:nowrap}
@@ -2202,7 +2203,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v332</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v333</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 

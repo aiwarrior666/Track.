@@ -9,7 +9,7 @@ const N0 = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 
 /* Familien: [Farbe, kräftiger, heller]; steht so in DESIGN.md. Ändert er eine Farbe, hier mit ändern. */
 const FAM = { herz: ['#FF375F', '#FF0436', '#F691A6'], atmung: ['#22D3EE', '#00C0DD', '#7AD9E8'], schlaf: ['#8B5CF6', '#6420FF', '#C5B0F3'], belastung: ['#0A84FF', '#006BD6', '#68ADF3'],
-  koerper: ['#F97316', '#DC5A00', '#EFA571'], erholung: ['#30D158', '#11BD3C', '#80D394'], training: ['#A3E635', '#90E602', '#C1E489'] };
+  gewicht: ['#C9D3E3', '#A9BBD8', '#E4E9F1'], koerper: ['#F97316', '#DC5A00', '#EFA571'], erholung: ['#30D158', '#11BD3C', '#80D394'], training: ['#A3E635', '#90E602', '#C1E489'] };
 const rgb = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
 
 /* 70 Tage. Trainingsminuten 30, vor 3 Tagen 90, vor 10 Tagen 12, vor 25 Tagen 120; Schritte 10.000, vor 3 Tagen 4.000, vor 20 Tagen 16.000.
@@ -53,7 +53,7 @@ lauf(async () => {
     for (const k of ks) { await page.evaluate(k => document.querySelector('#v-heute .gwk[data-v="' + k + '"]').click(), k); await kurz(page, 200);
       ist[k] = await page.evaluate(() => { const d = document.querySelector('dialog[open]:not(.zu)'); return d ? d.innerText.trim().split('\n')[0].trim() : ''; }); await zuB(); await kurz(page, 60); }
     p.ok('Kachel auf Heute öffnet das Blatt ihres Werts', ks.length >= 5 && ks.every(k => ist[k] === soll[k]), JSON.stringify(ist));
-    const fam = { nv: 'herz', no: 'atmung', nr: 'atmung', nt: 'koerper', sl: 'schlaf', gewicht: 'koerper', training: 'training' };
+    const fam = { nv: 'herz', no: 'atmung', nr: 'atmung', nt: 'koerper', sl: 'schlaf', gewicht: 'gewicht', training: 'training' };
     const pg = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#v-heute .gwk')].map(b => [b.dataset.v, getComputedStyle(b).getPropertyValue('--pg').trim().toUpperCase()])));
     p.ok('… und trägt die Farbe ihrer Familie', Object.keys(fam).every(k => pg[k] === FAM[fam[k]][0]), JSON.stringify(pg));
   }
@@ -97,19 +97,19 @@ lauf(async () => {
       const o = await page.evaluate(() => { const d = document.querySelector('dialog[open]:not(.zu)'); return { t: d.innerText.replace(/\s*\n\s*/g, '|').replace(/\u00a0/g, ' '), punkte: (d.querySelector('svg.scrub, .nk-card svg').dataset.pts || '').length, f: [...d.querySelectorAll('.figs > *')].map(e => e.innerText.replace(/\s*\n\s*/g, '|').replace(/\u00a0/g, ' ')) }; }); await zuB(); await kurz(page, 60); return o; };
     const kd = i => { const [, m, d] = tag(i).split('-'); return +d + '. ' + ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'][m - 1]; };
     const ex = await blatt('ex'), sc = await blatt('sc');
-    p.ok('Blatt Trainingsdauer: Ø 35 min, Höchster 120 min und Tiefster 12 min an ihren Tagen', /Ø je Tag mit Training 35 min/.test(ex.t) && ex.f.length === 2 && ex.f[0].includes('120 min') && ex.f[0].includes('Höchster · ' + kd(25)) && ex.f[1].includes('12 min') && ex.f[1].includes('Tiefster · ' + kd(10)), JSON.stringify(ex));
+    p.ok('Blatt Trainingsdauer: Ø 35 min, Höchster 120 min und Tiefster 12 min an ihren Tagen', /Ø je Tag mit Training 35 min/.test(ex.t) && ex.f.length === 2 && /^120\s?min/.test(ex.f[0]) && ex.f[0].includes('Höchster · ' + kd(25)) && /^12\s?min/.test(ex.f[1]) && ex.f[1].includes('Tiefster · ' + kd(10)), JSON.stringify(ex));
     p.ok('Blatt Schritte: Ø 10.000, Höchster 16.000, Tiefster 4.000', /Ø 4 Wochen 10\.000/.test(sc.t) && sc.f[0].includes('16.000') && sc.f[0].includes('Höchster · ' + kd(20)) && sc.f[1].includes('4.000') && sc.f[1].includes('Tiefster · ' + kd(3)), JSON.stringify(sc));
   }
 
   /* 4. Farben der Reiter und Graphen */
   {
     const strich = async (v, k) => { await page.click(v + ' .subtabs button[data-v="' + k + '"]'); await kurz(page, 350); return page.evaluate(([v, k]) => getComputedStyle(document.querySelector(v + ' .subtabs button[data-v="' + k + '"]'), '::before').backgroundColor, [v, k]); };
-    const soll = { erholung: 'erholung', belastung: 'belastung', nacht: 'schlaf', gewicht: 'koerper' }, ist = {};
+    const soll = { erholung: 'erholung', belastung: 'belastung', nacht: 'schlaf', gewicht: 'gewicht' }, ist = {};
     for (const k in soll) ist[k] = await strich('#v-gewicht', k);
     p.ok('Reiter in Gesundheit: Strich in der Farbe der Familie', Object.keys(soll).every(k => ist[k] === rgb(FAM[soll[k]][0])), JSON.stringify(ist));
     const stopps = sel => page.evaluate(sel => { const s = document.querySelector(sel), g = s && s.querySelector('linearGradient'); return g ? [...g.children].map(c => [+c.getAttribute('offset'), getComputedStyle(c).stopColor]) : null; }, sel);
     const gw = await stopps('#v-gewicht svg.scrub');   // der Reiter Gewicht ist zuletzt offen
-    p.ok('Graph Gewicht in der Farbe Körper', !!gw && gw.length > 0 && gw.every(q => q[1] === rgb(FAM.koerper[0])), JSON.stringify(gw));
+    p.ok('Graph Gewicht in Silber (seit v333, vorher Körper)', !!gw && gw.length > 0 && gw.every(q => q[1] === rgb(FAM.gewicht[0])), JSON.stringify(gw));
     await bereich(page, 'training'); const tr = {}; for (const k of ['kraft', 'cardio']) tr[k] = await strich('#v-training', k);
     p.ok('Reiter in Training: beide in der Farbe Training', tr.kraft === rgb(FAM.training[0]) && tr.cardio === tr.kraft, JSON.stringify(tr));
     /* Regel 7 im Fortschritt, Ruhepuls: oben kräftiger, in der Mitte (die mittleren 60 % der Höhen) die Familie, unten heller */

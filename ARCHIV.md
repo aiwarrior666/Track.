@@ -4,6 +4,7 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus PROGRESS.md
 
+- **v328 (21.12., sein Bildschirmvideo: „steht noch Track, buggt, dauert beim Wechseln der Tabs, der Punkt von Track zieht mit der Farbe nach“):** (1) Name in der App „Stride.“ (Titel auf Heute, „Über Stride.“, 22 Texte; Pfade „GitHub/Track.“ und „Auf meinem iPhone › Track.“ bleiben, iCloud-Ordner heißt weiter „Track.“). (2) Punkt der Marke sofort in der Farbe des Bereichs (vorher über `--amb-c`, das 0,7 s gleitet). (3) Schein der Bögen einmal je Bogen als Gruppe statt auf jedem Teilstück (auf Heute 55 → 3 Teile mit Filter; im Test-Browser kein Zeitunterschied messbar, am iPhone vermutlich die Ursache des Ruckelns, seine Rückmeldung steht aus), Teilstücke 1,5 → 0,8 je Prozent.
 - **v327 (21.12., Test auf sein Wort):** Schein 2 % an allem mit Farbe (Bögen auf Heute, Stress, Ring der Erholung, Phasenleiste, Leiste der Belastung, Punkte und Leisten der Kacheln). Schrift und Knöpfe ohne.
 
 ### Früherer Bau der iPhone-App in der Cloud (bis 18.12.2026; seitdem baut nur sein Mac, Dateien gelöscht)

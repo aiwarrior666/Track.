@@ -173,8 +173,8 @@ struct UeberblickAnsicht: View {
 
     private func farbe(_ bereich: String) -> Color {
         switch bereich {
-        // Familien der App wie --pf-koerper und --pf-training (ab 4.6; bis 4.5 Lila und Grün)
-        case "gewicht": return Color(0xF97316)
+        // Familien der App wie --pf-gewicht und --pf-training (ab 4.6; bis 4.5 Lila und Grün)
+        case "gewicht": return Color(0xC9D3E3)   // Silber wie --pf-gewicht (23.12., Bau 41)
         case "haushalt": return f.orange
         case "training", "cardio": return Color(0xA3E635)
         default: return f.blau

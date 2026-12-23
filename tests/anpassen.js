@@ -23,22 +23,18 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: beispiel() });
     await bereich(page, 'gewicht');
     const vorher = await reihe(page, '#v-gewicht');
-    gleich('Blöcke der Seite Gewicht (Kopf fest, jeder Teil ein Block)', vorher, ['section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste', 'w-add', 'div-folds']);
+    gleich('Blöcke der Seite Gewicht (Kopf fest, jeder Teil ein Block)', vorher, ['section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste', 'w-add']);
     await drueck(page, '#v-gewicht .a-range', 200, 0);
     p.ok('kurz drücken: kein Bearbeiten', !(await bearb(page)));
     await drueck(page, '#v-gewicht .a-range', 650, 200);
-    p.ok('das Minus am randlosen Graphen bleibt sichtbar und auch am Rand treffbar', await page.$eval('#v-gewicht .a-graph > .bb-x', b => {
-      const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
-      return r.right <= innerWidth && [-21, 21].every(d => document.elementFromPoint(x + d, y) === b && document.elementFromPoint(x, y + d) === b);
-    }));
-    p.ok('lange drücken: Bearbeiten, Leiste „Fertig“ oben, je Block ein „–“', (await bearb(page)) && await page.isVisible('#bb-bar') && (await page.$$('#v-gewicht .bb-x')).length === 6);   // seit v270 ohne Wochenleiste
-    /* Seine Wahl 1A (21.12., Audit Tafel 1): Das „–“ der Blöcke (außer am randlosen Graphen) ist 18 px groß, liegt im Seitenrand links oben, ragt höchstens 4 px in den Block
+    p.ok('lange drücken: Bearbeiten, Leiste „Fertig“ oben, je Block ein „–“', (await bearb(page)) && await page.isVisible('#bb-bar') && (await page.$$('#v-gewicht .bb-x')).length === 5);   // seit v270 ohne Wochenleiste, seit v333 ohne Klappzeile „Einträge“ (Blatt hinter „Seit …“)
+    /* Seine Wahl 1A (21.12., Audit Tafel 1): Das „–“ der Blöcke (seit v333 auch am Graphen, er steht im Kasten) ist 18 px groß, liegt im Seitenrand links oben, ragt höchstens 4 px in den Block
        (bis v322 22 px und bis 16 px hinein, über Buchstaben; an „Plan“ rechts) und ist rundum 44 px breit treffbar */
-    gleich('„–“ klein im Seitenrand links oben, verdeckt nichts, 44 px treffbar', await page.$$eval('#v-gewicht > .blk:not(.a-graph) > .bb-x', l => [...new Set(l.map(b => {
+    gleich('„–“ klein im Seitenrand links oben, verdeckt nichts, 44 px treffbar', await page.$$eval('#v-gewicht > .blk > .bb-x', l => [...new Set(l.map(b => {
       const r = b.getBoundingClientRect(), k = b.parentElement.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
       return [Math.round(r.width), r.left >= 0, r.right <= k.left + 4.5, [[-11, 0], [30, 0], [0, -20], [0, 20]].every(d => document.elementFromPoint(x + d[0], y + d[1]) === b)].join();
     }))]), ['18,true,true,true']);
-    gleich('gezogen: Zeitraum unter den Graphen, gespeichert', [await reihe(page, '#v-gewicht'), (await gespeichert(page)).E.lay], [['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add', 'div-folds'], { gewicht: { o: ['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add', 'div-folds'], h: [] } }]);
+    gleich('gezogen: Zeitraum unter den Graphen, gespeichert', [await reihe(page, '#v-gewicht'), (await gespeichert(page)).E.lay], [['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add'], { gewicht: { o: ['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add'], h: [] } }]);
     await page.click('#v-gewicht .blk[data-blk="w-add"]', { force: true }); await page.waitForTimeout(250);
     p.ok('im Bearbeiten öffnet ein Tipp auf eine Karte nichts', !(await page.$('dialog[open]')));
     await page.click('#v-gewicht .blk[data-blk="w-add"] .bb-x'); await page.waitForTimeout(400);
@@ -47,15 +43,15 @@ lauf(async () => {
     await page.click('#bb-fertig'); await page.waitForTimeout(200);
     p.ok('„Fertig“: kein „–“ mehr, Ausgeblendetes bleibt weg', !(await bearb(page)) && !(await page.$('.bb-x, .bb-weg')) && !(await page.isVisible('#v-gewicht .blk[data-blk="w-add"]')));
     await page.click('#v-gewicht .w-hero'); await page.click('.tab[data-view="training"]'); ohneT = await reihe(page, '#v-training'); await page.click('.tab[data-view="gewicht"]'); await page.waitForTimeout(200);
-    gleich('neu gezeichnet: Reihenfolge und Ausgeblendetes bleiben', await reihe(page, '#v-gewicht'), ['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add(weg)', 'div-folds']);
+    gleich('neu gezeichnet: Reihenfolge und Ausgeblendetes bleiben', await reihe(page, '#v-gewicht'), ['section-hero', 'div-a-graph', 'div-a-range', 'div-card-a-liste', 'w-add(weg)']);
     await drueck(page, '#v-gewicht .w-hero', 650, 0);
     await page.click('#v-gewicht .bb-weg [data-bb="zeig"]'); await page.waitForTimeout(300);
     p.ok('„+“ holt zurück', await page.isVisible('#v-gewicht .blk[data-blk="w-add"]') && (await gespeichert(page)).E.lay.gewicht.h.length === 0);
     await page.click('#v-gewicht .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
     gleich('„Ursprüngliche Anordnung“: wie zu Beginn, nichts mehr gespeichert', [await reihe(page, '#v-gewicht'), (await gespeichert(page)).E.lay || null], [vorher, null]);
-    for (const k of ['section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste', 'w-add']) { await page.click('#v-gewicht .blk[data-blk="' + k + '"] .bb-x'); await page.waitForTimeout(260); }
-    await page.click('#v-gewicht .blk[data-blk="div-folds"] .bb-x'); await page.waitForTimeout(300);
-    p.ok('der letzte sichtbare Block lässt sich nicht ausblenden (sonst käme nichts zurück)', await page.isVisible('#v-gewicht .blk[data-blk="div-folds"]') && (await gespeichert(page)).E.lay.gewicht.h.length === 5);
+    for (const k of ['section-hero', 'div-a-range', 'div-a-graph', 'w-add']) { await page.click('#v-gewicht .blk[data-blk="' + k + '"] .bb-x'); await page.waitForTimeout(260); }
+    await page.click('#v-gewicht .blk[data-blk="div-card-a-liste"] .bb-x'); await page.waitForTimeout(300);
+    p.ok('der letzte sichtbare Block lässt sich nicht ausblenden (sonst käme nichts zurück)', await page.isVisible('#v-gewicht .blk[data-blk="div-card-a-liste"]') && (await gespeichert(page)).E.lay.gewicht.h.length === 4);
     await page.click('#v-gewicht .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
     await page.click('.tab[data-view="training"]'); await page.waitForTimeout(150);
     p.ok('Wechsel des Bereichs beendet das Bearbeiten', !(await bearb(page)) && (await page.$$('.bb-x')).length === 0);
@@ -67,11 +63,11 @@ lauf(async () => {
 
   /* 2. Gespeicherte Anordnung beim Öffnen; ein Block, den es beim Speichern noch nicht gab, bleibt an seinem Platz; Unsinn fällt weg */
   {
-    const d = beispiel(); d.E = Object.assign({}, d.E, { lay: { gewicht: { o: ['div-folds', 'woche', 'section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste', 'div-folds', 'X!'], h: ['div-card-a-liste', 'nichts'] }, mars: { o: ['a'] }, finanzen: 5 } });
+    const d = beispiel(); d.E = Object.assign({}, d.E, { lay: { gewicht: { o: ['div-a-graph', 'woche', 'section-hero', 'div-a-range', 'div-card-a-liste', 'div-a-graph', 'X!'], h: ['div-card-a-liste', 'nichts'] }, mars: { o: ['a'] }, finanzen: 5 } });
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: d });
     await bereich(page, 'gewicht');
-    gleich('Listen oben, „Eintragen“ (nicht gespeichert) an seinem Platz nach der Liste, Liste weg', await reihe(page, '#v-gewicht'), ['div-folds', 'section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste(weg)', 'w-add']);
-    gleich('normE: nur bekannte Seiten, gültige Schlüssel, ohne Doppelte', (await gespeichert(page)).E.lay, { gewicht: { o: ['div-folds', 'woche', 'section-hero', 'div-a-range', 'div-a-graph', 'div-card-a-liste'], h: ['div-card-a-liste', 'nichts'] } });
+    gleich('Graph oben, „Eintragen“ (nicht gespeichert) an seinem Platz nach der Liste, Liste weg', await reihe(page, '#v-gewicht'), ['div-a-graph', 'section-hero', 'div-a-range', 'div-card-a-liste(weg)', 'w-add']);
+    gleich('normE: nur bekannte Seiten, gültige Schlüssel, ohne Doppelte', (await gespeichert(page)).E.lay, { gewicht: { o: ['div-a-graph', 'woche', 'section-hero', 'div-a-range', 'div-card-a-liste'], h: ['div-card-a-liste', 'nichts'] } });
     await bereich(page, 'training');   // bis zum Ausbau (19.12.) an den Finanzen geprüft
     p.ok('Gym ohne Anordnung: unverändert (dieselben Blöcke in derselben Reihenfolge wie ohne jede gespeicherte Anordnung, keiner ausgeblendet)', ohneT.length > 1 && !ohneT.some(k => /weg/.test(k)) && JSON.stringify(await reihe(page, '#v-training')) === JSON.stringify(ohneT), JSON.stringify([ohneT, await reihe(page, '#v-training')]));
     gleich('keine Fehler', fehler, []);
