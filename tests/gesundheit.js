@@ -439,49 +439,45 @@ lauf(async () => {
     const stueck = src.slice(src.indexOf('const ER = ['), src.indexOf('function erTag('));
     const pk = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
     const zeile = n => src.slice(src.indexOf(n), src.indexOf('\n', src.indexOf(n))), slMin = zeile('const nNick = ') + '\n' + zeile('const slMin = ');   // v291: Schlaf der Erholung = geschlafene Zeit der Nacht
-    const rech = new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', slMin + '\n' + stueck + '; return { erTeile, erProz, erStufe, ER_K };')(
-      { kp }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)));
-    const tage = Object.keys(kp).filter(d => d >= '2026-11-19').sort(), K0 = rech.ER_K;   // v300: die Skala aus dem Script (bis v299 fest 0,2/1,2)
-    const passend = {}; tage.forEach(d => { passend[d] = rech.erProz(rech.erTeile(d).z, K0); });
-    const heute = rech.erTeile(TK), soll = rech.erProz(heute.z, K0);
-    p.ok('Rechnung: letzte Nacht (HRV tief, Puls hoch) ist wenig erholt, eine ruhige Nacht davor nicht', soll < 34 && passend['2026-12-08'] >= 34, soll + ' / ' + passend['2026-12-08']);
-    p.ok('Rechnung: ohne 14 Nächte HRV davor keine Erholung', rech.erTeile('2026-11-10').z == null);
-    /* v300 (sein Wort 15.12. zu einer sehr niedrigen Zahl nach über 7 Stunden Schlaf; „repräsentative Erholungszahl“): flachere Skala. Erhalten bleibt: der eigene Schnitt = 58 %,
-       die Reihenfolge der Nächte (besser bleibt besser), die Grenzen 67 und 34. Gegenfall: Z = 0 gibt vorher wie nachher 58. */
-    gleich('v300, Skala: Schnitt 58 %, alle Teile 1,5 schlechter rund 25 % (bis v299: 5), 3 schlechter 5 %, 1 besser 79 % (bis v299: 92)', [0, -1.5, -3, 1].map(z => rech.erProz(z, rech.ER_K)), [58, 24, 5, 79]);
-    p.ok('v300: die Reihenfolge der Nächte bleibt (höheres Z, höhere oder gleiche Zahl)', tage.every((d, i) => tage.every(e => rech.erTeile(d).z <= rech.erTeile(e).z || passend[d] >= passend[e])));
+    /* Rechenstück aus dem Script mit einem festen Schlafbedarf (sbBedarf prüfen tests/schlaf.js und tests/nachrechnen.js); in diesen Daten gilt der Richtwert 480 */
+    const mk = (kp2, bed = 480) => new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', 'sbBedarf', slMin + '\n' + stueck + '; return { erTeile, erStufe };')(
+      { kp: kp2 }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)), () => bed);
+    const rech = mk(kp), heute = rech.erTeile(TK), soll = heute.p, davorP = rech.erTeile('2026-12-08').p;
+    p.ok('Rechnung: letzte Nacht (HRV tief, Puls hoch) ist wenig erholt, eine ruhige Nacht davor deutlich besser', soll < 30 && davorP >= soll + 20, soll + ' / ' + davorP);
+    p.ok('Rechnung: ohne 14 Nächte davor keine Erholung', rech.erTeile('2026-11-10').p == null);
     gleich('Stufen (großer Bau 21.12.): optimal ab 90, gut ab 60, mäßig ab 30', [89, 90, 60, 59, 30, 29].map(rech.erStufe), [2, 3, 2, 1, 1, 0]);
-    /* v301 (sein Wort 15.12.: „das beste und schlauste System, ohne dass man selbst was eingeben muss“): robuster Bereich (Median, mittlere Abweichung, alle Nächte aus 60 Tagen),
-       HRV zusätzlich als Trend über 7 Nächte, Schlaf als Bilanz gegen den Bedarf, Atmung nur als Abzug. Erhalten bleibt: eine Nacht genau wie sonst = 58 %, ohne 14 Nächte HRV
-       keine Zahl, vier Zeilen in der Karte, Skala und Stufen. Erfundene Nächte: drei Werte im Wechsel (im Logarithmus gleich weit auseinander), Median = der mittlere. */
+    /* v335 (Analyse 23.12. auf sein Wort, sein „passt so“): Erholung = Körper × Schlaf. Körper = 75 + 15 je Schwankung (HRV und Ruhepuls je zur Hälfte), minus schwache Woche, minus Atmung.
+       Ersetzt die Prüfungen zu v300/v301 (58 % und Kurve, Trend als Bonus, Schlaf mit Gewicht 15): Diese Regeln gibt es nicht mehr. Erhalten bleibt: robuster Bereich, 14 Nächte, Atmung
+       nur als Abzug. Erfundene Nächte: drei Werte im Wechsel, Median = der mittlere. Eine Schwankung: HRV 1,2533 · 20 · 0,22314 ÷ 30 = 0,18645 (ln), Puls 1,2533 · 20 · 2 ÷ 30 = 1,6711. */
     {
-      const mk = kp2 => new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', slMin + '\n' + stueck + '; return { erTeile, erProz, ER_K };')(
-        { kp: kp2 }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)));
-      const HEUTE = '2026-12-09', vor = i => key(new Date(2026, 11, 9 - i));
-      const NZ = [36, 45, 56.25], NQ = [50, 52, 54], NR = [14, 14.5, 15];
-      /* n Nächte vor HEUTE im Wechsel, dazu die Nacht von heute; aend(i, x) ändert die Nacht i Tage zurück (0 = heute) */
-      const bau = (n, aend) => { const o = {}; for (let i = n; i >= 0; i--) { const x = i ? { nz: NZ[i % 3], nq: NQ[i % 3], nr: NR[i % 3], sl: 450 } : { nz: 45, nq: 52, nr: 14.5, sl: 450 }; if (aend) aend(i, x); o[vor(i)] = x; } return o; };
-      const zahl = kp2 => { const r = mk(kp2), e = r.erTeile(HEUTE); return e && e.z != null ? r.erProz(e.z, r.ER_K) : null; };
-      const z2 = v => Math.round(v * 100) / 100;
-      gleich('v301, Gegenfall: eine Nacht genau wie sonst = 58 %, vier Teile', [zahl(bau(30)), mk(bau(30)).erTeile(HEUTE).teile.map(t => t.q.n)], [58, ['HRV', 'Ruhepuls', 'Atmung', 'Schlaf']]);
-      gleich('v301, robust: zwei sehr schlechte Nächte vor drei Wochen verschieben den Bereich nicht (bis v300: 61)', zahl(bau(32, (i, x) => { if (i === 21 || i === 22) { x.nz = 10; x.nq = 70; } })), 58);
-      /* Trend: sechs schwache Nächte, heute wieder normal */
-      const schwach = bau(36, (i, x) => { if (i >= 1 && i <= 6) x.nz = 36; }), eS = mk(schwach).erTeile(HEUTE);
-      p.ok('v301, Trend: nach sechs Nächten mit tiefer HRV ist eine normale Nacht noch nicht voll erholt (bis v300: über 58)', zahl(schwach) < 58 && eS.tr && eS.tr.n === 7 && eS.tr.z < -1 && Math.abs(eS.teile[0].z) < 0.01, zahl(schwach) + ' ' + JSON.stringify(eS.tr));
-      const luecke = bau(30, (i, x) => { if (i >= 1 && i <= 4) delete x.nz; }), eL = mk(luecke).erTeile(HEUTE);
-      gleich('v301, Gegenfall: mit weniger als 4 der letzten 7 Nächte kein Trend, die Zahl rechnet ohne ihn', [eL.tr, zahl(luecke)], [null, 58]);
-      /* Schlaf: Bilanz der letzten Nacht (halb) und der sechs davor (halb) gegen den Bedarf (eigener Median, mindestens 7, höchstens 9 Stunden) */
-      const sl = kp2 => z2(mk(kp2).erTeile(HEUTE).teile.find(t => t.q.k === 'sl').z);
-      gleich('v301, Schlaf: sechs Nächte je eine Stunde zu wenig zählen, auch wenn die letzte Nacht normal war (bis v300: 0,3); eine einzelne kurze Nacht davor fast nicht',
-        [sl(bau(36, (i, x) => { if (i >= 1 && i <= 6) x.sl = 390; })), sl(bau(36, (i, x) => { if (i === 3) x.sl = 390; }))], [-1, -0.17]);
-      gleich('v301, Schlaf: wer immer 6 Stunden schläft, liegt unter dem Bedarf von 7 (bis v300: 0); wer immer 10 schläft, zählt höchstens +1',
-        [sl(bau(30, (i, x) => { x.sl = 360; })), sl(bau(30, (i, x) => { x.sl = 600; }))], [-2, 1]);
-      /* Atmung: nur Abzug, erst ab einer Breite über dem eigenen Median */
-      const nr = v => { const e = mk(bau(30, (i, x) => { if (!i) x.nr = v; })).erTeile(HEUTE); return [z2(e.teile.find(t => t.q.k === 'nr').z), z2(e.z)]; };
-      const sdNr = 1.2533 * (20 * 0.5 / 30);   // mittlere Abweichung vom Median 14,5 bei je zehn Nächten mit 14, 14,5 und 15
-      gleich('v301, Atmung: ruhiger als sonst bringt nichts mehr (bis v300: Z +0,1), eine Breite drüber zieht nichts ab, zwei Breiten drüber ziehen 0,1 ab',
-        [nr(13), nr(14.5 + sdNr), nr(14.5 + 2 * sdNr)], [[0, 0], [0, 0], [-1, -0.1]]);
-      gleich('v301, Gegenfall: ohne 14 Nächte HRV davor weiter keine Zahl', [zahl(bau(13)), zahl(bau(14))], [null, 58]);
+      const HEUTE = '2026-12-09', vor = i => key(new Date(2026, 11, 9 - i)), NZ = [36, 45, 56.25], NQ = [50, 52, 54], NR = [14, 14.5, 15], S1 = 0.186446, Q1 = 1.671067;
+      const bau = (n, aend) => { const o = {}; for (let i = n; i >= 0; i--) { const x = i ? { nz: NZ[i % 3], nq: NQ[i % 3], nr: NR[i % 3], sl: 480 } : { nz: 45, nq: 52, nr: 14.5, sl: 480 }; if (aend) aend(i, x); o[vor(i)] = x; } return o; };
+      const e = (n, f, bed) => mk(bau(n, f), bed).erTeile(HEUTE), zahl = (n, f, bed) => { const q = e(n, f, bed); return q && q.p != null ? q.p : null; }, tut = f => (i, x) => { if (!i) f(x); };
+      gleich('v335, Gegenfall: eine normale Nacht mit vollem Schlaf = 75, vier Zeilen', [zahl(30), e(30).teile.map(t => t.q.n)], [75, ['HRV', 'Ruhepuls', 'Atmung', 'Schlaf']]);
+      gleich('v335: HRV und Puls je eine Schwankung besser = 90, schlechter = 60; nur die HRV zwei besser = 90 (zählt halb)',
+        [zahl(30, tut(x => { x.nz = 45 * Math.exp(S1); x.nq = 52 - Q1; })), zahl(30, tut(x => { x.nz = 45 * Math.exp(-S1); x.nq = 52 + Q1; })), zahl(30, tut(x => { x.nz = 45 * Math.exp(2 * S1); }))], [90, 60, 90]);
+      gleich('v335: Ruhepuls zählt so viel wie die HRV: je zwei Schwankungen schlechter = 60', [zahl(30, tut(x => { x.nq = 52 + 2 * Q1; })), zahl(30, tut(x => { x.nz = 45 * Math.exp(-2 * S1); }))], [60, 60]);
+      gleich('v301, robust: zwei sehr schlechte Nächte vor drei Wochen verschieben das Normal nicht', zahl(32, (i, x) => { if (i === 21 || i === 22) { x.nz = 10; x.nq = 70; } }), 75);
+      /* Woche: sechs Nächte mit HRV 36. Schwankung jetzt 1,2533 · 26 · 0,22314 ÷ 36 = 0,20198 → je −1,105, halb −0,552 → −8,3 → 67. Gegenfall: sechs starke Nächte geben nichts dazu */
+      gleich('v335, Woche nur als Warnung: sechs schwache Nächte ziehen 8 ab, sechs starke geben nichts; mit zwei Nächten zählt sie nicht',
+        [zahl(36, (i, x) => { if (i >= 1 && i <= 6) x.nz = 36; }), zahl(36, (i, x) => { if (i >= 1 && i <= 6) x.nz = 56.25; }), zahl(36, (i, x) => { if (i >= 1 && i <= 6) { x.nz = 36; if (i > 2) { delete x.nz; delete x.nq; } } })], [67, 75, 75]);
+      /* Atmung: Schwankung 1,2533 · 20 · 0,5 ÷ 30 = 0,41777 */
+      gleich('v335, Atmung: ruhiger und eine Schwankung schneller 0, zwei −2, zehn höchstens −6', [13, 14.5 + 0.41777, 14.5 + 2 * 0.41777, 14.5 + 10 * 0.41777].map(v => zahl(30, tut(x => { x.nr = v; }))), [75, 75, 73, 69]);
+      /* Schlaf: 6 von 8 Std = 75 % → 56,25; sechs Nächte davor mit 6 Std: 1 − 0,25 ÷ 2 = 0,875 → 65,6; beides 49,2; 10 Std bringt nichts; 4 Std → 37,5 */
+      gleich('v335, Schlaf als Anteil: 6 Std = 56, sechs kurze Nächte davor = 66, beides = 49, 10 Std = 75, 4 Std = 38',
+        [zahl(30, tut(x => { x.sl = 360; })), zahl(30, (i, x) => { if (i >= 1 && i <= 6) x.sl = 360; }), zahl(30, (i, x) => { if (i <= 6) x.sl = 360; }), zahl(30, (i, x) => { x.sl = 600; }), zahl(30, tut(x => { x.sl = 240; }))], [56, 66, 49, 75, 38]);
+      gleich('v335, derselbe Bedarf wie im Schlafscore: 6 Std bei 6:30 Bedarf = 69', zahl(30, tut(x => { x.sl = 360; }), 390), 69);
+      gleich('v335: guter Körper gleicht zu wenig Schlaf nicht aus (90 und 5 Std = 56), langer Schlaf keinen schwachen Körper (60 und 10 Std = 60)',
+        [zahl(30, tut(x => { x.nz = 45 * Math.exp(S1); x.nq = 52 - Q1; x.sl = 300; })), zahl(30, tut(x => { x.nz = 45 * Math.exp(-S1); x.nq = 52 + Q1; x.sl = 600; }))], [56, 60]);
+      /* Schutzregeln: unvollständige Nacht (nu = nb) zählt weder heute noch danach als kurz; andere Uhr; ein Teil fehlt */
+      const na = i => new Date(2026, 11, 8 - i, 23, 0).getTime(), nacht = (i, x, min, nu) => { x.na = na(i); x.nb = x.na + min * 6e4; x.pw = 0; x.pr = x.pt = 0; x.pk = min; if (nu) x.nu = x.nb; };
+      /* 3:20 Std bis 02:20: ohne Antwort 200 ÷ 480 → 31,25; am Tag danach 1 − 0,58333 ÷ 6 ÷ 2 = 0,95139 → 71,4 */
+      gleich('v335, Uhr leer: mit „noch geschlafen“ zählt nur der Körper (75), ohne Antwort 3:20 Std Schlaf (31); am Tag danach ebenso (75 statt 71)',
+        [zahl(30, tut(x => nacht(0, x, 200, true))), zahl(30, tut(x => nacht(0, x, 200))), zahl(30, (i, x) => { if (i === 1) nacht(1, x, 200, true); }), zahl(30, (i, x) => { if (i === 1) nacht(1, x, 200); })], [75, 31, 75, 71]);
+      const uhr = (jetzt, frueher) => { const q = e(30, (i, x) => { x.nm = i ? frueher : jetzt; if (!i) { x.nz = 90; x.nq = 52; } }); return [q.p, q.ohne]; };
+      gleich('v335, neue Uhr mit mehr als viermal so vielen HRV-Messungen: der Puls zählt allein; Gegenfall: genau viermal', [uhr(90, 3), uhr(88, 22)], [[75, 'HRV'], [98, '']]);
+      gleich('v335: fehlt die HRV, zählt der Ruhepuls allein und umgekehrt; fehlt beides, keine Zahl', [e(30, tut(x => { delete x.nz; x.nq = 52 - Q1; })), e(30, tut(x => { delete x.nq; x.nz = 45 * Math.exp(S1); })), e(30, tut(x => { delete x.nz; delete x.nq; }))].map(q => q && [q.p, q.ohne]), [[90, 'HRV'], [90, 'Ruhepuls'], null]);
+      gleich('v335, Gegenfall: 13 Nächte davor keine Zahl, 14 schon', [zahl(13), zahl(14)], [null, 75]);
     }
 
     /* v255 (sein Wort 10.12.: „nur Apple-Watch-Daten nehmen“): kein Abgleich mit Whoop mehr, die Karte steht, sobald 14 Nächte HRV davor da sind */
@@ -494,11 +490,11 @@ lauf(async () => {
     gleich('Gesundheit öffnet bei der letzten Nacht', [await q.evaluate(() => !document.querySelector('#v-gewicht').hidden), await text(q, '#v-gewicht .mnav b')], [true, 'Letzte Nacht']);
     gleich('Ring: die eigene Zahl, nur aus der Watch', parseInt(await text(q, '#v-gewicht .er-ring b')), soll);
     gleich('Ring: Stufe, vier Teile', [await text(q, '#v-gewicht .er-kt b'), await q.$eval('#v-gewicht .er-kopf', e => e.dataset.farbe.split('|'))],
-      [soll >= 67 ? 'gut erholt' : soll >= 34 ? 'mäßig erholt' : 'wenig erholt', ['HRV:aus', 'Ruhepuls:aus', 'Atmung:gut', 'Schlaf']]);
+      [['wenig erholt', 'mäßig erholt', 'gut erholt', 'optimal erholt'][rech.erStufe(soll)], ['HRV:aus', 'Ruhepuls:aus', 'Atmung:gut', 'Schlaf']]);
     /* v291: Die Erholung nimmt als Schlaf die geschlafene Zeit der Nacht (REM + Kern + Tief = 410 min) wie die große Zahl darunter, nicht sl (430, alle Schlafzeiten des Tages);
        Gegenfall: Eine Nacht ohne Phasen zählt weiter mit sl (420) */
     gleich('Schlaf in der Erholung = „Geschlafen“ darunter (6:50); Nacht ohne Phasen weiter mit sl', [await q.$eval('#v-gewicht .er-kopf', e => e.dataset.teile.split('|').pop().replace('Schlaf ', '')), await (async () => { await seite(q, 'nacht'); const t = await text(q, '#v-gewicht .n-hero .num'); await seite(q, 'erholung'); return t; })(), rech.erTeile('2026-12-08').teile.find(t => t.q.k === 'sl').v], ['6:50', '6:50', 420]);
-    p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-gewicht .er-kopf').classList.contains('er-s' + s), soll >= 67 ? 2 : soll >= 34 ? 1 : 0));
+    p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-gewicht .er-kopf').classList.contains('er-s' + s), rech.erStufe(soll)));
     /* v257 prüfte hier den eigenen Verlauf des vollen Rings; seit Bausitzung 2 (seine Wahl 1A) ist der Kopf ein Dreiviertel-Bogen wie auf Heute, gefüllt in der Farbe der Stufe */
     p.ok('Bausitzung 2 (1A): Kopf der Erholung ist ein Dreiviertel-Bogen mit Füllung und Endpunkt', await q.evaluate(() => { const r = document.querySelector('#v-gewicht .er-kopf .er-ring'); return !!r && !!r.querySelector('.tr-bg') && !!r.querySelector('.tr-fg') && !!r.querySelector('.tr-pkt') && /188\.5/.test(r.querySelector('.tr-bg').getAttribute('stroke-dasharray')); }));
     p.ok('v257 (seit 19.12. Ring als Kopf der Seite „Erholung“, seine Wahl 2B): mit derselben Zahl, ohne Tipp, mit dem Satz daneben', await q.evaluate(z => { const e = document.querySelector('#v-gewicht .er-kopf');
@@ -509,8 +505,8 @@ lauf(async () => {
     await q.evaluate(() => window.TrackHuelle.hochladen()); await q.waitForTimeout(400);
     const kd = await q.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && JSON.parse(m.docs['track-koerper']); });
     const zl = kd && kd.tage.find(z => z[0] === TK);
-    gleich('Server: Spalten am Ende (v298: der Ruhepuls der Nacht angehängt, die alten bleiben an ihrem Platz)', kd && [kd.spalten.slice(-13, -8), kd.spalten.indexOf('nacht_puls'), kd.spalten.slice(-8)], [['schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls'], 8,
-      ['schlafscore', 'schlafbilanz_min_7_tage', 'herzfrequenzabfall_prozent', 'tagespuls', 'belastung_prozent', 'energie_kcal', 'stress_schnitt', 'stress_im_schlaf']]);   // 19.12.: acht weitere hinten
+    gleich('Server: Spalten am Ende (v298: der Ruhepuls der Nacht angehängt, die alten bleiben an ihrem Platz)', kd && [kd.spalten.slice(-17, -12), kd.spalten.indexOf('nacht_puls'), kd.spalten.slice(-12)], [['schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls'], 8,
+      ['schlafscore', 'schlafbilanz_min_7_tage', 'herzfrequenzabfall_prozent', 'tagespuls', 'belastung_prozent', 'energie_kcal', 'stress_schnitt', 'stress_im_schlaf', 'erholung_koerper', 'schlafbedarf_min', 'gefuehl_schlaf_1_10', 'gefuehl_erholung_1_10']]);   // 19.12.: acht weitere hinten
     gleich('Server: letzte Nacht mit Schnitt und Ruhepuls', zl && [zl[8], zl[22]], [60, 60]);
     p.ok('Server: letzte Nacht mit eigener Zahl und alter Whoop-Zahl', !!zl && zl[16] === soll && zl[17] === 64, JSON.stringify(zl));
     gleich('keine Fehler', b1.fehler, []);

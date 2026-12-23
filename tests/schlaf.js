@@ -28,25 +28,26 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, daten: daten(naechte()) });
     await bereich(page, 'gewicht');
     const b = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b) { await b.click(); await page.waitForTimeout(100); }
-    /* Bilanz: 7 Nächte, vier mit 420 (±0), drei mit 330 (je −90) gegen den Bedarf 420 (Median der 60 Tage davor, mindestens 7 Std) = −4:30 */
-    gleich('Schlafbilanz −4:30 Std (drei Nächte je 1:30 unter dem Bedarf von 7:00)', await kachel(page, 'bil'), '−4:30Std');
-    /* Bedarf heute: 420 + ein Viertel der Schuld (67,5), höchstens 60 = 480 */
-    gleich('Schlafbedarf 8:00 Std (7:00 + ein Viertel der Schuld, höchstens 1 Std)', await kachel(page, 'bedarf'), '8:00Std');
+    /* v335 (seine Freigabe 23.12.): Bedarf 8 Std, denn 420 min je Nacht sind Mangel (mehr als 30 min unter 8 Std) und zählen nicht für den eigenen Bedarf.
+       Bilanz: 7 Nächte, vier mit 420 (−60), drei mit 330 (−150) = −690 = −11:30 (bis v334 Bedarf 7:00: −4:30) */
+    gleich('Schlafbilanz −11:30 Std gegen 8 Std Bedarf', await kachel(page, 'bil'), '−11:30Std');
+    /* Bedarf heute: 480 + ein Viertel der Schuld, höchstens 60 = 540 */
+    gleich('Schlafbedarf 9:00 Std (8:00 + höchstens 1 Std)', await kachel(page, 'bedarf'), '9:00Std');
     gleich('… mit Schlafenszeit für heute Abend', /^einschlafen \d\d:\d\d$/.test(await text(page, '#v-gewicht .gwk[data-v="bedarf"] .gw-s')), true);
     /* Herzfrequenzabfall: (70 − 56) ÷ 70 = 20 % */
     gleich('Herzfrequenzabfall 20 % (Tagespuls 70 am Tag davor, 56 im Schlaf)', await kachel(page, 'hfa'), '20%');
-    /* Score (Gewichte seit 21.12.: Dauer 30, Effizienz samt Wach 20, Tief 10, REM 10, Rhythmus 20, Abfall 10): Dauer 330/420 → (0,786 − 0,5) ÷ 0,5 · 30 = 17,1;
-       Effizienz 330/350 = 94 % und Wach 20 min → 20; Tief 20 % → 10; REM 20 % → 10; Abfall 20 % → 10;
-       Rhythmus: Aufwachen 05:20 gegen Ø 06:24 der 7 Nächte davor (fünfmal 06:50, zweimal 05:20) = 64 min, Einschlafen gleich → Ø 32 → (72 − 32) ÷ (72 − 24) · 20 = 16,7. Summe 83,8
-       (bis v322 mit Tief und REM je 15, Rhythmus 10: 85,5) */
-    gleich('Schlafscore 84, gut', [await text(page, '#v-gewicht .sb-breit .sb-bz b'), await text(page, '#v-gewicht .sb-breit .gw-s')], ['84', 'gut']);
-    gleich('Größte Baustelle der Woche: zu wenig Schlaf (die meisten verlorenen Punkte), Teil Dauer hervorgehoben', [await text(page, '#v-gewicht .sb-satz b'), await text(page, '#v-gewicht .sb-t.an > span')], ['Zu wenig Schlaf', 'Dauer']);
-    /* Gegenfall: ohne Tagespuls kein Herzfrequenzabfall, der Score rechnet mit den übrigen Teilen */
+    /* Score v335 = 100 minus Abzüge: Dauer 330 ÷ 480 = 31,25 % fehlen · 2 = 62,5 → 63; wach 20 min → (20 − 10) ÷ 30 · 20 = 6,7 → 7;
+       Rhythmus: Einschlafen gleich, Aufwachen 05:20 gegen Ø 06:24 der 7 Nächte davor (64 min) → Ø 32 → (32 − 24) ÷ 48 · 20 = 3,3 → 3. 100 − 73 = 27 (bis v334 84, „gut“) */
+    gleich('Schlafscore 27, schwach: 5:30 Std können nicht „gut“ sein', [await text(page, '#v-gewicht .sb-breit .sb-bz b'), await text(page, '#v-gewicht .sb-breit .gw-s')], ['27', 'schwach']);
+    /* Der Satz zur Nacht nennt die Ursache (über eine Stunde früher wach) mit Uhrzeit: 23:30 − 2:30 = 21:00. Hebel aus 21 Nächten: 18 · 60 + 3 · 150 = 1530 ÷ 21 = 73 min;
+       ins Bett: Aufwachen werktags in 28 Tagen Ø (12 · 6:50 + 3 · 5:20) ÷ 15 = 6:32, minus 540 ÷ 0,948 (14 Nächte, elf mit 95 %, drei mit 94 %) = 570 min → 21:02 */
+    gleich('Zwei Sätze: diese Nacht mit Uhrzeit, Hebel der 30 Tage; Teil Dauer hervorgehoben', [await text(page, '#v-gewicht .sb-satz'), await text(page, '#v-gewicht .sb-t.an > span')],
+      ['Diese Nacht 1:04 Std früher wach als sonst. Für 8:00 Std hättest du um 21:00 einschlafen müssen. | 30 Tage Zu wenig Schlaf. Im Schnitt fehlen 1:13 Std je Nacht. Heute um 21:02 einschlafen.', 'Dauer']);
+    /* Gegenfall: ohne Tagespuls kein Herzfrequenzabfall; der Score bleibt gleich, seit v335 zählt der Abfall nicht mehr */
     await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); delete o.T.kp['2026-12-08'].ht; localStorage.setItem('takt.v1', JSON.stringify(o)); });
     await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');
     { const b2 = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b2) { await b2.click(); await page.waitForTimeout(100); } }
-    /* ohne Abfall: 73,8 von 90 = 82,0 → 82 */
-    gleich('ohne Tagespuls: keine Kachel Herzfrequenzabfall, Score 82 aus den übrigen Teilen', [!!(await page.$('#v-gewicht .gwk[data-v="hfa"]')), await text(page, '#v-gewicht .sb-breit .sb-bz b')], [false, '82']);
+    gleich('ohne Tagespuls: keine Kachel Herzfrequenzabfall, Score unverändert 27', [!!(await page.$('#v-gewicht .gwk[data-v="hfa"]')), await text(page, '#v-gewicht .sb-breit .sb-bz b')], [false, '27']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -59,7 +60,8 @@ lauf(async () => {
     const gut = (ht, nh) => { const kp = {}; for (let i = 20; i >= 0; i--) { const t = new Date(2026, 11, 9 - i), a = new Date(2026, 11, 8 - i, 23, 30).getTime(); kp[key(t)] = { sl: 420, na: a, nb: a + 440 * 6e4, pw: 20, pr: 84, pk: 252, pt: 84, nh, nv: 50, ht }; } return kp; };
     const seite = async kp => { const o = await oeffnen({ url, uhr: MI, daten: daten(kp) }); await bereich(o.page, 'gewicht'); const b = await o.page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b) { await b.click(); await o.page.waitForTimeout(100); } return o; };
     let o = await seite(gut(64, 66));
-    gleich('Baustelle Herzfrequenzabfall mit Puls über dem Tagespuls: Satz stimmt, Kachel „−3 %“', [await text(o.page, '#v-gewicht .sb-satz'), await kachel(o.page, 'hfa')], ['Puls sinkt nachts kaum Nachts Ø 3 % über deinem Tagespuls, gut ab 10 % darunter. Spätes Training, Essen und Alkohol halten ihn oben.', '−3%']);
+    /* v335: Der Abfall gibt keine Punkte und keinen Satz mehr, die Kachel bleibt. Satz der Nacht: 60 min fehlen = 12,5 % · 2 = 25 Punkte, 23:30 − 1:00 = 22:30; heute 6:50 − 540 ÷ 0,95 = 21:22 */
+    gleich('Puls nachts über dem Tagespuls: Kachel „−3 %“, der Satz spricht vom Schlaf', [await text(o.page, '#v-gewicht .sb-satz'), await kachel(o.page, 'hfa')], ['Diese Nacht Um 22:30 statt 23:30 einschlafen: +25 Punkte. | 30 Tage Zu wenig Schlaf. Im Schnitt fehlen 1:00 Std je Nacht. Heute um 21:22 einschlafen.', '−3%']);
     const sub = await o.page.$('#v-gewicht [data-g="sub"][data-v="erholung"]'); if (sub) { await sub.click(); await o.page.waitForTimeout(100); }
     await o.page.click('#v-gewicht .gwk[data-v="nv"]'); await o.page.waitForTimeout(250);
     const t = await text(o.page, '#ng-body');
@@ -152,24 +154,30 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
-  /* 4. Schlafbedarf als Schnitt der Woche (v310, Scheibe 7; Münchner Chronotyp-Fragebogen: (5 × Werktag + 2 × freier Tag) ÷ 7). 20 Nächte vor heute: 14 vor Werktagen mit 390 min,
-        6 vor freien Tagen (Aufwachen Sa oder So: 21., 22., 28., 29.11., 5., 6.12.) mit 540. Bedarf (5 · 390 + 2 · 540) ÷ 7 = 432,9 → 433 (7:13); bis v309 Median aller = 390 → Untergrenze 420.
-        Bilanz der 7 Nächte bis heute: fünfmal 390 − 433 = −43, zweimal 540 − 433 = +107, gezählt höchstens +60 → −215 + 120 = −95 = −1:35. Bedarf heute 433 + 95 ÷ 4 (23,75 → 24) = 457 = 7:37. */
+  /* 4. Schlafbedarf (v335; sein Einwand 23.12.: „wenn ich 30 Tage 6 Std schlafe, aber Mangel habe, ist das ja nicht mein echter Schlafbedarf“): 8 Std für alle, angepasst nur aus
+        ausgeruhten freien Nächten: Aufwachen Sa oder So, und in den vier Nächten davor (ab drei) fehlten im Schnitt höchstens 30 min zu 8 Std; ab sechs solchen Nächten ihr Median.
+        Bis v334 der Schnitt der Woche (5 × Werktag + 2 × frei) ÷ 7 samt Nächten mit Wecker. */
   {
-    const woche = ab => { const kp = {}; for (let i = 20; i >= 0; i--) { const t = new Date(2026, 11, 9 - i); if (key(t) < ab) continue; const frei = [0, 6].indexOf(t.getDay()) >= 0, m = frei ? 540 : 390, a = new Date(2026, 11, 8 - i, 23, 0).getTime();
+    const woche = (ab, w = 390, f = 540, n = 20) => { const kp = {}; for (let i = n; i >= 0; i--) { const t = new Date(2026, 11, 9 - i); if (key(t) < ab) continue; const frei = [0, 6].indexOf(t.getDay()) >= 0, m = frei ? f : w, a = new Date(2026, 11, 8 - i, 23, 0).getTime();
       kp[key(t)] = { sl: m, na: a, nb: a + (m + 20) * 6e4, pw: 20, pr: m / 5, pk: m * 3 / 5, pt: m / 5, nh: 54, nv: 50 }; } return kp; };
-    const zeig = async ab => { const { browser, page, fehler } = await oeffnen({ url, uhr: MI, daten: daten(woche(ab)) }); await bereich(page, 'gewicht');
+    const zeig = async (...a) => { const { browser, page, fehler } = await oeffnen({ url, uhr: MI, daten: daten(woche(...a)) }); await bereich(page, 'gewicht');
       const b = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b) { await b.click(); await page.waitForTimeout(100); }
       const r = [await kachel(page, 'bil'), await kachel(page, 'bedarf')]; await page.click('#v-gewicht .gwk[data-v="bedarf"]'); await page.waitForTimeout(300);
       r.push(await page.$$eval('#sl-body .sl-bz', l => l.slice(0, 1).map(z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent)[0])); r.push(fehler.length);
       /* Durchgang 20.12.: Die große Zahl stand ohne Luft auf der Karte (0 px); jetzt 12 wie in allen anderen Ebenen des Blatts (Regel v287, `.sl-hero + .card`) */
       r.push(await page.$eval('#sl-body > .hero', h => Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom))); await browser.close(); return r; };
-    gleich('Bedarf aus Werktagen und freien Tagen: 7:13, Bilanz −1:35, Bedarf heute 7:37; im Blatt 12 Luft unter der großen Zahl', await zeig('2026-11-01'), ['−1:35Std', '7:37Std', '7:13 aus deinen Nächten, 7–9 Std', 0, 12]);
-    /* Gegenfall: nur die 8 Nächte ab 1.12. davor, darunter zwei vor freien Tagen (zu wenige): Median aller = 390 → Untergrenze 420; Bilanz 5 · −30 + 2 · 60 = −30; Bedarf heute 420 + 7,5 → 428 */
-    gleich('Gegenfall: weniger als drei Nächte vor freien Tagen → Median aller Nächte wie bisher (7:00), Bilanz −0:30, Bedarf heute 7:08', await zeig('2026-12-01'), ['−0:30Std', '7:08Std', '7:00 aus deinen Nächten, 7–9 Std', 0, 12]);
+    /* Werktags 6:30, am Wochenende 9:00 nachgeholt: kein Bedarf ablesbar → 8:00 (bis v334 7:13). Bilanz 5 · (390 − 480) + 2 · 60 = −330 = −5:30; heute 480 + 60 */
+    gleich('Werktags zu kurz, am Wochenende nachgeholt: Bedarf bleibt 8:00, Bilanz −5:30, heute 9:00; im Blatt 12 Luft unter der großen Zahl', await zeig('2026-11-01'), ['−5:30Std', '9:00Std', '8:00 Richtwert für Erwachsene', 0, 12]);
+    /* Sein Beispiel: 30 Nächte mit 6:00 → 8:00 (bis v334 7:00). Bilanz 7 · −120 = −14:00 */
+    gleich('30 Nächte mit 6 Std: der Mangel wird nie zum Bedarf (8:00), Bilanz −14:00', await zeig('2026-11-01', 360, 360, 30), ['−14:00Std', '9:00Std', '8:00 Richtwert für Erwachsene', 0, 12]);
+    /* Ausgeruht: 27 Nächte ab 13.11., werktags 465, frei 495. Es zählen 21., 22., 28., 29.11., 5., 6.12. (der 14. und 15.11. haben keine drei Nächte davor) = sechs → 495 = 8:15.
+       Bilanz 5 · (465 − 495) + 0 = −150 = −2:30; heute 495 + 37,5 → 533 = 8:53. Bis v334 (5 · 465 + 2 · 495) ÷ 7 = 7:54 */
+    gleich('Ausgeruhte freie Nächte bestimmen den Bedarf: 8:15 ab sechs solchen Nächten', await zeig('2026-11-01', 465, 495, 26), ['−2:30Std', '8:53Std', '8:15 aus deinen ausgeruhten freien Nächten', 0, 12]);
+    /* Gegenfall: dieselben Nächte erst ab 20.11.: vier zählen → Richtwert. Bilanz 5 · −15 + 2 · 15 = −45; heute 480 + 11,25 → 491 = 8:11 */
+    gleich('Gegenfall: erst vier solche Nächte → Richtwert 8:00', await zeig('2026-11-20', 465, 495, 26), ['−0:45Std', '8:11Std', '8:00 Richtwert für Erwachsene', 0, 12]);
 
     /* 4b. Seine Wahl 2A (20.12.): Bedarf selbst festlegen über die Zeile „Dein Bedarf“ im Blatt (E.slb in Minuten, 6–10 Std in Schritten von 15 min; fehlt = aus den Nächten).
-           Dieselben Nächte (Bedarf aus den Nächten 7:13). Festgelegt 8:00: Bilanz 5 · (390 − 480) + 2 · 60 = −330 = −5:30, Bedarf heute 480 + min(60, 330 ÷ 4) = 540 = 9:00.
+           Dieselben Nächte (Richtwert 8:00). Festgelegt 7:30: Bilanz 5 · (390 − 450) + 2 · 60 = −180 = −3:00, Bedarf heute 450 + 180 ÷ 4 = 495 = 8:15.
            Ganzer Weg: wählen, gespeichert, neu laden, sichern, getrennt einlesen; zurück auf „Aus deinen Nächten“ = wie vorher. Gegenfall: ein unbrauchbarer Wert (7:07) fällt beim Laden weg. */
     {
       const fs = require('fs'), os = require('os'), path = require('path'), { einstellungen } = require('./lib');
@@ -179,41 +187,41 @@ lauf(async () => {
         return pg.$eval('#sl-body .sl-bz', z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent); };
       const zu = pg => pg.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
       await nacht(page);
-      gleich('vorher: Bedarf aus den Nächten', await blatt(page), '7:13 aus deinen Nächten, 7–9 Std');
+      gleich('vorher: Richtwert', await blatt(page), '8:00 Richtwert für Erwachsene');
       p.ok('die Zeile „Dein Bedarf“ ist ein Knopf und mindestens 44 hoch', await page.$eval('#sl-body .sl-bz', z => z.tagName === 'BUTTON' && z.getBoundingClientRect().height >= 44).catch(() => false));
       await page.click('#sl-body [data-slb]').catch(() => {}); await page.waitForTimeout(250);
       gleich('Tipp öffnet „Zahl wählen“: zuerst „Aus deinen Nächten“ (gewählt), dann 6:00 bis 10:00 in Schritten von 15 min',
         await page.evaluate(() => { const l = [...document.querySelectorAll('#z-list button')]; return document.querySelector('#zsheet').open ? [l.length, l[0].textContent, l[0].getAttribute('aria-pressed'), l[1].textContent, l[l.length - 1].textContent] : null; }),
         [18, 'Aus deinen Nächten', 'true', '6:00 Std', '10:00 Std']);
-      await page.click('#z-list [data-zv="480"]').catch(() => {}); await page.waitForTimeout(250);
-      gleich('8:00 gewählt: gespeichert, im Blatt „selbst festgelegt“', [(await gespeichert(page)).E.slb, await page.$eval('#sl-body .sl-bz', z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent).catch(() => null)], [480, '8:00 selbst festgelegt']);
+      await page.click('#z-list [data-zv="450"]').catch(() => {}); await page.waitForTimeout(250);
+      gleich('7:30 gewählt: gespeichert, im Blatt „selbst festgelegt“', [(await gespeichert(page)).E.slb, await page.$eval('#sl-body .sl-bz', z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent).catch(() => null)], [450, '7:30 selbst festgelegt']);
       await zu(page);
-      gleich('Seite: Bilanz −5:30, Bedarf heute 9:00', [await kachel(page, 'bil'), await kachel(page, 'bedarf')], ['−5:30Std', '9:00Std']);
+      gleich('Seite: Bilanz −3:00, Bedarf heute 8:15', [await kachel(page, 'bil'), await kachel(page, 'bedarf')], ['−3:00Std', '8:15Std']);
       await page.reload(); await page.waitForTimeout(300); await nacht(page);
-      gleich('nach dem Neuladen unverändert', [(await gespeichert(page)).E.slb, await kachel(page, 'bedarf')], [480, '9:00Std']);
+      gleich('nach dem Neuladen unverändert', [(await gespeichert(page)).E.slb, await kachel(page, 'bedarf')], [450, '8:15Std']);
       await einstellungen(page);
       const laden = page.waitForEvent('download'); await page.click('#esheet .act[data-h="export"]');
       const datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'track-')), 'sicherung.json'); await (await laden).saveAs(datei);
-      gleich('Sicherung trägt den Bedarf', JSON.parse(fs.readFileSync(datei, 'utf8')).E.slb, 480);
+      gleich('Sicherung trägt den Bedarf', JSON.parse(fs.readFileSync(datei, 'utf8')).E.slb, 450);
       const B = await oeffnen({ url, uhr: MI }); await B.page.setInputFiles('#bk-file', datei); await B.page.waitForTimeout(500);
-      gleich('getrennt eingelesen: Bedarf kommt mit', (await gespeichert(B.page)).E.slb, 480); await B.browser.close();
+      gleich('getrennt eingelesen: Bedarf kommt mit', (await gespeichert(B.page)).E.slb, 450); await B.browser.close();
       await zu(page); await nacht(page); await blatt(page);
       await page.click('#sl-body [data-slb]').catch(() => {}); await page.click('#z-list [data-zv="0"]').catch(() => {}); await page.waitForTimeout(250); await zu(page);
-      gleich('zurück auf „Aus deinen Nächten“: kein Wert gespeichert, Bedarf heute wieder 7:37', [(await gespeichert(page)).E.slb === undefined || (await gespeichert(page)).E.slb === null, await kachel(page, 'bedarf')], [true, '7:37Std']);
+      gleich('zurück auf „Aus deinen Nächten“: kein Wert gespeichert, Bedarf heute wieder 9:00', [(await gespeichert(page)).E.slb === undefined || (await gespeichert(page)).E.slb === null, await kachel(page, 'bedarf')], [true, '9:00Std']);
       gleich('keine Fehler', fehler, []);
       await browser.close();
       const d = daten(woche('2026-11-01')); d.E = { slb: 427 };
       const C = await oeffnen({ url, uhr: MI, daten: d }); await nacht(C.page);
-      gleich('Gegenfall: unbrauchbarer Wert (7:07) fällt beim Laden weg, Bedarf heute aus den Nächten', await kachel(C.page, 'bedarf'), '7:37Std'); await C.browser.close();
+      gleich('Gegenfall: unbrauchbarer Wert (7:07) fällt beim Laden weg, Bedarf heute aus den Nächten', await kachel(C.page, 'bedarf'), '9:00Std'); await C.browser.close();
     }
   }
 
   /* 4b. Schlafenszeit „Heute Nacht“ nach dem richtigen Morgen, Audit 20./21.12. (Fund T1a-1). 28 Nächte (8.11. bis Sa 5.12.), alle 420 min geschlafen in 440 min Spanne
-         (Effizienz 420 ÷ 440 = 95 %): werktags Aufwachen 06:30, am Wochenende (Sa, So) 08:30. Bedarf 420, Bilanz 0, also ins Bett = Aufwachen − 420 ÷ 0,95 (442 min).
-         Sonntag 6.12., 20:00, die Nacht zum Sonntag fehlt (Uhr nicht getragen): Heute Nacht endet am Montag → werktags 06:30 − 7:22 = 23:08.
-         Am Stand v320 nahm die App den Morgen nach der letzten vorhandenen Nacht (Sonntag): „am Wochenende Ø 08:30“, ins Bett 01:08, zwei Stunden zu spät; so auch am Server.
-         Gegenfall 1: Sonntag 00:30, noch nicht geschlafen: die kommende Nacht endet heute, am Sonntag → Wochenende, 01:08 (wie bisher). Sonntag 09:30: schon wach, also Montag → 23:08.
-         Gegenfall 2: mit der Nacht zum Sonntag (bis 08:30), Sonntag 20:00 → werktags 23:08 (wie bisher). */
+         (Effizienz 420 ÷ 440 = 95 %): werktags Aufwachen 06:30, am Wochenende (Sa, So) 08:30. Seit v335 Bedarf 480, Bilanz −7:00, heute 540, also ins Bett = Aufwachen − 540 ÷ 0,95 (568 min; bis v334 442).
+         Sonntag 6.12., 20:00, die Nacht zum Sonntag fehlt (Uhr nicht getragen): Heute Nacht endet am Montag → werktags 06:30 − 9:28 = 21:02.
+         Am Stand v320 nahm die App den Morgen nach der letzten vorhandenen Nacht (Sonntag): „am Wochenende Ø 08:30“, ins Bett 23:02, zwei Stunden zu spät; so auch am Server.
+         Gegenfall 1: Sonntag 00:30, noch nicht geschlafen: die kommende Nacht endet heute, am Sonntag → Wochenende, 23:02 (wie bisher). Sonntag 09:30: schon wach, also Montag → 21:02.
+         Gegenfall 2: mit der Nacht zum Sonntag (bis 08:30), Sonntag 20:00 → werktags 21:02 (wie bisher). */
   {
     const naechte4 = bis => { const kp = {}; for (let t = new Date(2026, 10, 8); key(t) <= bis; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) { const frei = [0, 6].indexOf(t.getDay()) >= 0, b = new Date(t.getFullYear(), t.getMonth(), t.getDate(), frei ? 8 : 6, 30).getTime();
       kp[key(t)] = { sl: 420, na: b - 440 * 6e4, nb: b, pw: 20, pr: 84, pk: 252, pt: 84, nh: 54, nv: 50 }; } return kp; };
@@ -224,11 +232,11 @@ lauf(async () => {
       await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); window.TrackHuelle.info({ app: '4.4', health: 'an', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-06' } } }); window.TrackHuelle.hochladen(); }); await page.waitForTimeout(300);
       r.push(await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(), o = m && JSON.parse(m.docs['track-heute'] || 'null'); return o && o.koerper && o.koerper.schlaf ? o.koerper.schlaf.ins_bett : null; }), fehler.length);
       await browser.close(); return r; };
-    gleich('Sonntagabend ohne die Nacht von heute: Heute Nacht endet am Montag → werktags, ins Bett 23:08 (Blatt und Server)', await zeig('2026-12-05', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'einschlafen um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
-    gleich('Gegenfall: Sonntag 00:30, noch nicht geschlafen → Aufwachen am Sonntag (Wochenende), ins Bett 01:08', await zeig('2026-12-05', new Date(2026, 11, 6, 0, 30)), ['Heute Nacht', 'einschlafen um 01:08 · Aufwachen am Wochenende Ø 08:30', '01:08', 0]);
+    gleich('Sonntagabend ohne die Nacht von heute: Heute Nacht endet am Montag → werktags, ins Bett 21:02 (Blatt und Server)', await zeig('2026-12-05', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'einschlafen um 21:02 · Aufwachen werktags Ø 06:30', '21:02', 0]);
+    gleich('Gegenfall: Sonntag 00:30, noch nicht geschlafen → Aufwachen am Sonntag (Wochenende), ins Bett 23:02', await zeig('2026-12-05', new Date(2026, 11, 6, 0, 30)), ['Heute Nacht', 'einschlafen um 23:02 · Aufwachen am Wochenende Ø 08:30', '23:02', 0]);
     /* Zweiter Durchgang (zweit1-1): Bis 12 Uhr galt noch der Morgen von heute; um 09:30 ist er aber schon wach, die kommende Nacht endet am Montag. Grenze jetzt 5 Uhr. */
-    gleich('Sonntag 09:30 ohne die Nacht von heute: kommende Nacht endet am Montag → werktags, ins Bett 23:08', await zeig('2026-12-05', new Date(2026, 11, 6, 9, 30)), ['Heute Nacht', 'einschlafen um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
-    gleich('Gegenfall: mit der Nacht zum Sonntag, Sonntagabend → werktags, ins Bett 23:08', await zeig('2026-12-06', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'einschlafen um 23:08 · Aufwachen werktags Ø 06:30', '23:08', 0]);
+    gleich('Sonntag 09:30 ohne die Nacht von heute: kommende Nacht endet am Montag → werktags, ins Bett 21:02', await zeig('2026-12-05', new Date(2026, 11, 6, 9, 30)), ['Heute Nacht', 'einschlafen um 21:02 · Aufwachen werktags Ø 06:30', '21:02', 0]);
+    gleich('Gegenfall: mit der Nacht zum Sonntag, Sonntagabend → werktags, ins Bett 21:02', await zeig('2026-12-06', new Date(2026, 11, 6, 20, 0)), ['Heute Nacht', 'einschlafen um 21:02 · Aufwachen werktags Ø 06:30', '21:02', 0]);
   }
   /* 5. Stress ohne Bewegung, Training und die Erholung danach (v310, Scheibe 7). Ruhepuls der Nacht 50, Pulsmax 190 (ohne Geburtstag), eine Messung alle 5 Minuten, jetzt 13:00.
         8:00–9:00 Puls 60 → 9 (vier Viertelstunden). 9:00–9:30 Puls 130 (57 % der Reserve): belastet, zwei Viertelstunden in Folge = 60 min Erholung danach:
