@@ -39,6 +39,8 @@ async function oeffnen(o = {}) {
   /* Läufe haben seit v159 eine Art (Zone 2 oder Intervall/Schwelle); ohne Art stehen sie auf keiner Seite. Läufe in o.daten ohne Art gelten hier als Zone 2, außer mit o.ohneArt
      (tests/cardio.js prüft die Frage nach der Art). Die Ebene der Frage ist wie die der Reserve unsichtbar, solange o.reserve fehlt. */
   if (o.daten && o.daten.T && o.daten.T.runs && !o.ohneArt) { const r = o.daten.T.runs; for (const id in r) if (r[id] && !r[id].a) r[id].a = 'z2'; }
+  /* Morgen-Abfrage (v335): In der nachgestellten iPhone-App legte sich morgens ihr Blatt über jede Prüfung und verdeckte Erholung und Schlafscore. Aus, außer mit o.morgen (tests/morgen.js) */
+  if (o.daten && o.skript && !o.morgen && o.daten.T && o.daten.T.kp) o.daten = Object.assign({}, o.daten, { E: Object.assign({ mga: 0 }, o.daten.E) });
   if (o.daten) { await page.evaluate(d => { localStorage.setItem('takt.v1', JSON.stringify(d)); localStorage.removeItem('takt.sRuh'); /* v331: der leere erste Start setzte „ruht“ */ }, o.daten); await page.reload(); await page.waitForTimeout(300); }
   return { browser, ctx, page, fehler };
 }
