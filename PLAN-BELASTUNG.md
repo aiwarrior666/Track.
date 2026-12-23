@@ -61,6 +61,7 @@ Noch nicht gebaut. Ersetzt alle Entwürfe vom selben Tag.
   - Neu bleibt ab 0,3 und wenn sie nicht schlechter ist als die heutige; darunter weitere 30 Morgen.
   - Ist der Schlaf allein genauso gut, den Körper schwächer zählen (10 statt 15 Punkte je Schwankung).
   - Liegt das Gefühl nach harten Tagen (oberstes Viertel seiner Belastung, ab sechs Morgen) im Schnitt um mindestens 1 von 10 unter der Zahl, kommt die Belastung von gestern als weiterer Abzug dazu.
+  - Danach mit ihm entscheiden, ob der Morgen-Tipp bleibt und in die Zahl eingeht (Uhr und Gefühl zusammen). Bei 20 Läufern war Überlastung am sichersten zu erkennen, wenn Nachtpuls, eigenes Gefühl und Laufleistung zusammen galten, sicherer als jedes für sich (doi.org/10.1002/ejsc.12115). Dagegen steht sein Wort vom 15.12., nichts eingeben zu müssen.
   - Die 75 wird nicht an einem einzelnen Menschen eingestellt; weicht sein Gefühl an normalen Morgen um mehr als 10 Punkte ab, die Wörter prüfen.
 - **Beim Bauen:** zusammen mit Morgen-Abfrage und neuem Schlafscore in einem Paket (die alte Zahl lässt sich für jeden Tag nachrechnen, es geht nichts verloren). Mitziehen: Belastungsziel (`BL_F`, rechnet gegen den eigenen Schnitt, also kaum Verschiebung; Rückfall `erProz(0, ER_K)` auf 75), Gym-Tagesform (`tfNiedrig`, Grenze 30 und eigener Schnitt), Rat auf Heute (`ER_RAT`), Teile-Anzeige, Server-Felder, `tests/gesundheit.js`. Kein Verlauf springt, alte Nächte rechnen frisch.
 
