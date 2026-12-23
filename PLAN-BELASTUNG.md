@@ -164,14 +164,19 @@ Sein Auftrag: „die beste mögliche Regel mit den Daten, die wir haben“. Erse
 - Zweck: Habe ich genug und ruhig geschlafen? Wie der Körper dasteht, sagt die Erholung.
 - **Regel:** 100 minus drei Abzüge, nie unter 0.
   - Dauer: je fehlendem Prozent zum Bedarf −2; mehr als der Bedarf bleibt 100.
-  - Wach im Schlaf: bis −30 (null bis 20 min, voll ab 60 min).
+  - Wach im Schlaf: bis −20 (null bis 10 **angezeigte** Minuten, voll ab 40), auf die Uhr zugeschnitten, siehe unten.
   - Unregelmäßige Zeiten: bis −20 (null bis 24 min neben dem Üblichen, voll ab 72 min, wie heute in `SC`).
   - Bedarf: Median der **freien Nächte** (Aufwachen Sa/So) der letzten 60 Tage, ab 6 freien Nächten, zwischen 7:30 und 9 Std, auf 15 min gerundet; vorher 8 Std. Selbst festgelegt (`E.slb`) geht vor.
   - Tief, REM, Nachtpuls und Herzfrequenzabfall: nur anzeigen.
 - **Warum so:**
   - Dauer als Obergrenze und gerade Linie: Ausfälle der Aufmerksamkeit stiegen fast gerade mit der fehlenden Schlafzeit, kritische Wachzeit 15,84 Std, also rund 8,2 Std Bedarf (doi.org/10.1093/sleep/26.2.117). Die 2 ist so gesetzt, dass 6 Std bei 8 Std Bedarf 50 ergeben, also nie „gut“; mit 1,5 wäre es noch „gut“.
-  - Wach vor Rhythmus: Schlafeffizienz hing im Schlaflabor am stärksten mit der gefühlten Schlafqualität zusammen, dann die Schlafdauer; Tiefschlaf spielte keine Rolle (1483 ältere Menschen, doi.org/10.1016/j.biopsycho.2016.11.010). Fachgremium: Wachzeit, Zahl der Wachphasen über 5 min und Effizienz ja, Phasen ohne Einigkeit (doi.org/10.1016/j.sleh.2016.11.006).
-  - Rhythmus bleibt, aber kleiner: gut belegt für die Gesundheit auf Jahre (doi.org/10.1093/sleep/zsad253), nicht für das Gefühl nach einer Nacht.
+  - Wachzeit zählt: Schlafeffizienz hing im Schlaflabor am stärksten mit der gefühlten Schlafqualität zusammen, dann die Schlafdauer; Tiefschlaf spielte keine Rolle (1483 ältere Menschen, doi.org/10.1016/j.biopsycho.2016.11.010). Fachgremium: Wachzeit, Zahl der Wachphasen über 5 min und Effizienz ja, Phasen ohne Einigkeit (doi.org/10.1016/j.sleh.2016.11.006).
+  - Zuschnitt auf die Uhr (sein Einwand 23.12.: „wach zeigt die AW eigentlich immer fast nichts an“; stimmt): Bei 29 Gesunden von 20 bis 50 erkannte die Series 8 nur 52 % der Wachzeit, von angezeigtem Wach war 62 % wirklich wach; Wach nach dem Einschlafen 22 statt 32 min (doi.org/10.3390/s24206532). Apples eigene Zahl für watchOS 26: 79 %.
+    - Schwellen halbiert (20 und 80 min aus `SC_WACH` werden 10 und 40), weil die Uhr etwa die Hälfte sieht; Höchstabzug 20 statt 30, weil die Messung unsicher ist. „Wenig wach“ heißt nur „nicht erkannt“ und gibt nie einen Bonus.
+    - Übereinstimmung je Nacht mit dem Schlaflabor (ICC, gleiche Studie): Schlafdauer 0,85, Wach 0,72, REM 0,37, Tief 0,13. Darum trägt die Dauer den Score, und die Phasen zählen nicht.
+    - Puls als Ersatz geprüft (drei Nächte) und verworfen: Pulssprünge und erkannte Wachphasen fielen fast nie zusammen; zwischen zwei Messungen liegen rund 4 min, und Sprünge gibt es auch im REM.
+    - In der Oberfläche „wach erkannt“ statt „wach“.
+  - Rhythmus bleibt: gut belegt für die Gesundheit auf Jahre (doi.org/10.1093/sleep/zsad253), nicht für das Gefühl nach einer Nacht.
   - Keine Phasen, auch nicht als Bremse: REM 82 %, Tief 68 % richtig erkannt (Apple, Oktober 2025, https://www.apple.com/health/pdf/Estimating_Sleep_Stages_from_Apple_Watch_Oct_2025.pdf, Seite 11; Apples eigene Messung, eine unabhängige der neuen Fassung nicht gefunden; ältere Fassung: Kappa 0,53, doi.org/10.1093/sleepadvances/zpaf021). Für REM spricht eine Studie (206 Gesunde, doi.org/10.3389/fpsyt.2018.00255), gegen Tief als Maß für das Gefühl beide.
   - Nachtpuls heraus: Der Ruhepuls zählt schon in der Erholung.
   - Bedarf aus freien Nächten: Der heutige Wochenschnitt enthält die Nächte mit Wecker und ist damit eher zu klein. Junge Männer schliefen zu Hause 7,4 Std und brauchten 8,4 (15 Männer, doi.org/10.1038/srep35812). Einschränkung: Eine feste Aufstehzeit auch am Wochenende macht die freien Nächte wertlos; dann Bedarf festhalten.
