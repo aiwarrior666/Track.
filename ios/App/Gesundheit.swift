@@ -403,10 +403,8 @@ final class Gesundheit {
             }
             for (tag, spannen) in jeTag {
                 let m = Gesundheit.schlafMinuten(spannen); if m >= 1 { setze(tag, "sl", m.rounded()) }
-                /* Ab 4.6 (zu v335): sn = geschlafen in der ganzen Nacht, auch nach langem Wachliegen (der Hauptschlaf nimmt nur den längsten Block); ohne Mittagsschlaf:
-                   nur Spannen, die zwischen 18 und 12 Uhr enden */
-                let nachts = spannen.filter { (spanne: (Date, Date)) -> Bool in let h = kal.component(.hour, from: spanne.1); return h < 12 || h >= 18 }
-                let mn = Gesundheit.schlafMinuten(nachts); if mn >= 1 { setze(tag, "sn", mn.rounded()) }
+                /* Ab 4.6 (zu v335): sn = geschlafen in der ganzen Nacht, auch nach langem Wachliegen (der Hauptschlaf nimmt nur den längsten Block) */
+                let mn = Gesundheit.nachtMinuten(spannen); if mn >= 1 { setze(tag, "sn", mn.rounded()) }
                 if let n = Gesundheit.hauptschlaf(spannen), n.1.timeIntervalSince(n.0) >= 3600 {   // ab 3.8: unter einer Stunde keine Nacht
                     let teile = Gesundheit.phasen(alleJeTag[tag] ?? [], n)
                     sperre.lock(); s.naechte[tag] = n; if !teile.isEmpty { s.phasen[tag] = Gesundheit.phasenMinuten(teile); s.stuecke[tag] = Gesundheit.stuecke(teile) }; sperre.unlock()
@@ -499,6 +497,17 @@ final class Gesundheit {
             if let l = bloecke.last, a.timeIntervalSince(l.1) <= 90 * 60 { bloecke[bloecke.count - 1].1 = max(l.1, b) } else { bloecke.append((a, b)) }
         }
         return bloecke.max { $0.1.timeIntervalSince($0.0) < $1.1.timeIntervalSince($1.0) }
+    }
+
+    /// Schlafminuten der ganzen Nacht (ab 4.6): der Hauptschlaf und die Blöcke davor und danach, solange höchstens 3 Stunden dazwischen liegen. Ein Nickerchen am Abend davor
+    /// oder ein Mittagsschlaf liegt weiter weg und zählt nicht.
+    static func nachtMinuten(_ spannen: [(Date, Date)]) -> Double {
+        guard let n = hauptschlaf(spannen) else { return 0 }
+        let luecke: TimeInterval = 3 * 3600
+        var von = n.0, bis = n.1
+        for (a, b) in spannen.sorted(by: { $0.0 < $1.0 }) where b > bis && a.timeIntervalSince(bis) <= luecke { bis = b }
+        for (a, b) in spannen.sorted(by: { $0.1 > $1.1 }) where a < von && von.timeIntervalSince(b) <= luecke { von = a }
+        return schlafMinuten(spannen.filter { $0.0 >= von && $0.1 <= bis })
     }
 
     /// Die Nacht (Tag), in deren Hauptschlaf ein Zeitpunkt fällt; liste nach Beginn sortiert, die Nächte überlappen nicht (halbierende Suche, ein Jahr hat Zehntausende Messungen)
