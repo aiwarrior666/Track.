@@ -2203,7 +2203,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v333</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v334</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -11277,16 +11277,19 @@ function stAntwort(o) {
   { const voll = [['hr', 12000], ['hv', 3000], ['hz', 3000], ['st', 3000]].filter(q => teil[q[0]].length >= q[1]).map(q => teil[q[0]][teil[q[0]].length - 1][0] + 1), a = voll.length ? Math.min.apply(null, voll) : 0, b = ST.bis[o.tag];
     if (a && a < b && Object.keys(ST.teil).length < 40) { const tag = o.tag + 'w'; ST.bis[tag] = b; ST.soll++; ST.holt = Date.now(); hPost({ art: 'nacht', tag, a, b }); } }
   if (Object.keys(ST.teil).length < ST.soll) return;
-  ST.holt = 0; const t = Object.values(ST.teil), K = ['hr', 'hv', 'hz', 'st'];
+  /* Nur Messungen von heute (v334, seine Bilder 23.12.): Health liefert zu „ab Mitternacht“ auch eine, die davor begann und danach endete. Sie verschob die ganze Linie um einen Tag
+     nach rechts (aus der Karte heraus) und zählte bei Höchster, Niedrigster und Ø mit. Erst hier, nicht in l(): Oben zählt die volle Länge der Antwort. */
+  const ab = stNull(ST.qTag);
+  ST.holt = 0; const t = Object.values(ST.teil), K = ['hr', 'hv', 'hz', 'st'], heute = k => [].concat(...t.map(x => x[k])).filter(q => q[0] >= ab);
   if (ST.art === 'n') {
     /* Nachladen: nur einmischen; leer oder nichts Neues ändert nichts und zeichnet nichts neu */
-    const d = ST.dat, n = {}; K.forEach(k => { n[k] = [].concat(...t.map(x => x[k])); }); if (!d || d.tag !== ST.qTag) return stWeiter();
+    const d = ST.dat, n = {}; K.forEach(k => { n[k] = heute(k); }); if (!d || d.tag !== ST.qTag) return stWeiter();
     const m = {}; let anders = false; K.forEach(k => { const r = stMischen(d[k], n[k]); m[k] = r[0]; anders = anders || r[1]; });
     if (!anders) return stWeiter();
     dpNeu(d, n);   // [DIAG-st01]
     ST.dat = Object.assign({}, d, m);
   } else {
-    const z = k => stMischen([], [].concat(...t.map(x => x[k])))[0];
+    const z = k => stMischen([], heute(k))[0];
     /* leer (Health aus, iPhone gesperrt): „noch keine Messung“, nächster Versuch mit dem nächsten Takt (Prüfer 19.12.); was schon da ist, bleibt */
     const hr = z('hr'); ST.zeit = Date.now(); if (!hr.length) { if (!ST.dat) { if (!$('#v-heute').hidden) renderHome(); if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight(); } return stWeiter(); }
     const neuD = { hr, hv: z('hv'), hz: z('hz'), st: z('st'), tag: ST.qTag }, altD = ST.dat && ST.dat.tag === ST.qTag ? ST.dat : null;
@@ -11391,10 +11394,11 @@ function stViertel() {
    in ihrer Reihenfolge, der jüngste immer: kein Ausschlag geht verloren, und das Blatt zeichnet alle 5 s nicht Tausende Punkte neu. Die Zahlen rechnen mit jeder Messung. */
 /* Länge des Tages ab Mitternacht m0 in ms: 24 Stunden, an den Tagen der Zeitumstellung 23 oder 25 (Audit 21.12., T1b-5: Mit festen 24 Stunden stand die Linie eine Stunde neben
    der Beschriftung, im Oktober lief die letzte Stunde rechts aus der Karte) */
+const stNull = tag => parseKey(tag).setHours(0, 0, 0, 0);   // Mitternacht des Tages; nie aus der ersten Messung ableiten
 const stLang = m0 => new Date(m0).setHours(24, 0, 0, 0) - m0;
 function stDuenn(q, b) {
   if (q.length <= 2 * b || !q.length) return q;
-  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), tl = stLang(m0), sp = {}, aus = [];
+  const m0 = stNull(ST.dat.tag), tl = stLang(m0), sp = {}, aus = [];
   q.forEach(x => { const k = Math.floor((x.t - m0) / tl * b), z = sp[k]; if (!z) { sp[k] = { hi: x, lo: x }; aus.push(k); } else { if (x.v > z.hi.v) z.hi = x; if (x.v < z.lo.v) z.lo = x; } });
   const l = []; aus.forEach(k => { const z = sp[k]; if (z.hi === z.lo) l.push(z.hi); else l.push(...(z.hi.t < z.lo.t ? [z.hi, z.lo] : [z.lo, z.hi])); });
   const j = q[q.length - 1]; if (l[l.length - 1] !== j) l.push(j);
@@ -11484,7 +11488,7 @@ function stKarteHTML() {
   /* Seine Wahl 1C (20.12.): Läuft ein Training (bis 12 Std wie stTraining), bleibt die Zahl der letzte Ruhewert; die Zeile sagt „Training seit HH:MM“, die Linie trägt ein Band vom Beginn bis jetzt */
   const tr = K.live && Date.now() - liveAb(K.live) <= 432e5 ? liveAb(K.live) : null;
   const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
-  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / stLang(m0) * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(stDuenn(q, W).map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
+  const m0 = stNull(ST.dat.tag), W = 140, H = 44, X = t => (t - m0) / stLang(m0) * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(stDuenn(q, W).map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
   return secHTML(NAM.stress) + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="' + NAM.stress + ' ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
     '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 9e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(j.t)) + '</span></span>' +
     '<span class="st-mini"><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(2, X(Date.now()) - x0).toFixed(1) + '" height="' + H + '" rx="2"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg></span>' +
@@ -11520,7 +11524,7 @@ function stBlattHTML() {
   const b = hBand(alle, tag, 6), satz = !b ? 'Dein üblicher Bereich steht nach 7 Tagen mit Messungen.' : s.av > b[1] ? 'Dein Stress liegt heute über deinem üblichen Bereich. Ein paar ruhige Minuten, ein Spaziergang oder langsames Atmen holen ihn herunter.' : s.av < b[0] ? 'Ein ruhiger Tag: Dein Stress liegt unter deinem üblichen Bereich.' : 'Ein typischer Tag: Dein Stress liegt in deinem üblichen Bereich. Im Moment musst du nichts tun.';
   let h = '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div><div class="figs">' + (lv ? fig(kg(lv[1], 0), 'ms', 'Letzte HRV · ' + nUhr(lv[0])) : '') + fig(kg(lh[1], 0), '/min', 'Letzter Puls · ' + nUhr(lh[0])) + '</div><p class="note st-satz">' + satz + '</p>';
   /* der Tag: 0 bis 24 Uhr, der Schlaf grau hinterlegt, Linien an den Stufen */
-  const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = G_VW, H = 120, L = 0, TL = stLang(m0), X = t => L + (t - m0) / TL * (W - L), Y = v => H - 4 - v / 100 * (H - 8);
+  const m0 = stNull(ST.dat.tag), W = G_VW, H = 120, L = 0, TL = stLang(m0), X = t => L + (t - m0) / TL * (W - L), Y = v => H - 4 - v / 100 * (H - 8);
   let g = '<defs><linearGradient id="st-li" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".4" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient>' +
     '<linearGradient id="st-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD60A" stop-opacity=".22"/><stop offset="1" stop-color="var(--pf-sport2)" stop-opacity="0"/></linearGradient></defs>';
   if (x.na && x.nb > m0) g += '<rect class="st-nacht" x="' + X(Math.max(m0, x.na)).toFixed(1) + '" y="0" width="' + (X(x.nb) - X(Math.max(m0, x.na))).toFixed(1) + '" height="' + H + '" rx="6"/>';

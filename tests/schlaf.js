@@ -671,6 +671,29 @@ lauf(async () => {
     gleich('Stress gespeichert, aber keine Sicherung von selbst ausgelöst', [s1 - s0, Array.isArray(sz), fehler.length], [0, true, 0]);
     await browser.close();
   }
+  /* 14h. Messung von gestern in der Antwort (seine Bilder 23.12.: Die Linie stand um ihre eigene Breite rechts neben der Karte). Health liefert zu „ab Mitternacht“ auch eine Messung, die
+          davor begann und danach endete. Bis v333 nahm die Zeichnung den Tag der ersten Messung als Tagesanfang: alles lag 140 (Karte) und 330 (Blatt) zu weit rechts, und der Wert von gestern
+          zählte bei Höchster und Ø mit. Hier: 8.12. 23:58 Puls 113 (Ruhepuls 50, Pulsmax 190: 45 % → 93), dann 00:02 bis 07:32 alle 5 min Puls 60 (9), jetzt 07:36.
+          Richtig: letzter Punkt bei 452 ÷ 1440 · 140 = 43,9 und · 330 = 103,6, Höchster 9. Dasselbe, wenn die alte Messung erst mit dem Nachladen (stressN) kommt.
+          Gegenfall: eine Messung genau um 00:00 gehört zu heute und zählt. */
+  {
+    const kp = naechte(); kp[TK].nq = 50; const m0 = new Date(2026, 11, 9, 0, 0).getTime(), M = 6e4;
+    const karte = async (erste, spaet) => {
+      const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 7, 36), skript: huelle, daten: daten(kp) });
+      const hr = []; for (let t = m0 + 2 * M; t <= m0 + 452 * M; t += 5 * M) hr.push([t, 60]);
+      await page.evaluate(h => window.TrackHuelle.nacht({ tag: 'stress', hr: h, hv: [], hz: [], st: [] }), spaet ? hr : [erste].concat(hr)); await page.waitForTimeout(150);
+      if (spaet) { await page.clock.runFor(6e3); await page.waitForTimeout(50); await page.evaluate(h => window.TrackHuelle.nacht({ tag: 'stressN', hr: h, hv: [], hz: [], st: [] }), [erste, [m0 + 454 * M, 60]]); await page.waitForTimeout(150); }
+      await bereich(page, 'heute'); await page.waitForTimeout(100);
+      const k = await page.evaluate(() => { const c = document.querySelector('#v-heute .st-card').getBoundingClientRect(), l = document.querySelector('#v-heute .st-card .st-l'), r = l.getBoundingClientRect(), b = l.getBBox();
+        return [Math.round((b.x + b.width) * 10) / 10, r.left >= c.left && r.right <= c.right, document.querySelector('#v-heute .st-card .st-zl b').textContent]; });
+      await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
+      const b = await page.evaluate(() => { const p = JSON.parse(document.querySelector('#an-body .st-tag svg').dataset.pts); return [Math.round(p[0][0] * 10) / 10, Math.round(p[p.length - 1][0] * 10) / 10]; });
+      const sz = (await gespeichert(page)).T.kp[TK].sz; await browser.close(); return [...k, ...b, sz[3], fehler.length]; };
+    const g = [m0 - 2 * M, 113];
+    gleich('Messung von gestern 23:58: die Linie liegt in der Karte und im Blatt an ihrer Uhrzeit, Höchster nur von heute', await karte(g), [43.9, true, '9', 0.5, 103.6, 9, 0]);
+    gleich('… auch wenn sie erst beim Nachladen kommt', await karte(g, true), [44.1, true, '9', 0.5, 104, 9, 0]);
+    gleich('Gegenfall: eine Messung um 00:00 gehört zu heute', await karte([m0, 113]), [43.9, true, '93', 0, 103.6, 93, 0]);
+  }
   /* 14c. Tageslinie am Tag der Zeitumstellung, Audit 20./21.12. (Fund T1b-5), Zone Europe/Berlin. So 25.10.2026 hat 25 Stunden: Messungen in Ruhe 17:00–23:45 Winterzeit
           alle 5 min, jetzt 23:50. Die Linie teilt den Tag durch seine wahre Länge: 18:00 Uhr liegt 19 Stunden nach Mitternacht → X = 19 ÷ 25 × 330 = 250,8, genau über der
           Beschriftung „18:00“; der letzte Punkt (23:45, 24,75 Std) bei 326,7, also im Bild; auf der Karte von Heute (140 breit) bei 138,6. Am Stand v320 (feste 24 Stunden):
