@@ -159,3 +159,13 @@ Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE
 - **Erholung:** HRV der Nacht ohne hohe Ausreißer (`erFilter`: ln-Skala, über Q3 + max(1,5 · IQR, ln 1,5), ab 5 Messungen; gespeichert als `nf` = [Wert, Art, Schnitt aus Health]); reicht der Verlauf mit RMSSD noch nicht, weiter mit SDNN.
 - **Schlafscore:** Dauer 30, Rhythmus 20, Effizienz samt Wach 20, Tief 10, REM 10, Herzfrequenzabfall 10.
 
+## Schlafscore Baustein für Baustein (23.12., Vorschlag, sein Ja steht aus)
+- Zweck: vor allem „genug geschlafen?“. Wie gut die Nacht dem Körper tat, zeigt die Erholung.
+- Punkte, Vorschlag: Dauer 45, Rhythmus 25, Wachzeit 15, Nachtpuls 15 (eigene Setzung, nicht aus der Forschung; nach 30 Morgen-Abfragen prüfen).
+- Seine Frage: Merkt der Score langen, aber schlechten Schlaf? Wie genau sind REM und Tief?
+  - Apple, Papier vom Oktober 2025 (iOS 26/watchOS 26, https://www.apple.com/health/pdf/Estimating_Sleep_Stages_from_Apple_Watch_Oct_2025.pdf, Bild auf Seite 11): richtig erkannt je 30 Sekunden Wach 79 %, REM 82 %, Kern 82 %, Tief 68 % (2022: 70, 78, 83, 62); Übereinstimmung (Kappa) 0,68 statt 0,63. Von angezeigtem Tiefschlaf ist rechnerisch rund 63 % wirklich tief, von REM rund 83 %. Nur aus der Bewegung (auch der vom Atmen), ohne Puls. Apples eigene Messung; eine unabhängige Prüfung der neuen Fassung nicht gefunden.
+  - Unabhängig, ältere Fassung: Series 8, Kappa 0,53, Tief rund 51 %, REM 69 % (doi.org/10.1093/sleepadvances/zpaf021); Series 7 zu Hause, REM je Nacht +30 ± 36 min daneben (doi.org/10.1016/j.sleep.2026.109059).
+  - Gefühlte Schlafqualität hing im Schlaflabor an weniger Aufwachen und mehr REM, nicht am Tiefschlaf (206 Gesunde, doi.org/10.3389/fpsyt.2018.00255).
+  - An seinen Nächten: REM über die Dauer hinaus ohne Zusammenhang mit HRV und Puls, Tief mit einem mäßigen (wenige Nächte).
+- Empfehlung daraus: REM und Tief als **Bremse** statt als Punkte. Nur wenn der Anteil deutlich unter dem eigenen Normal liegt (Vorschlag: unter den niedrigsten 10 % der letzten 60 Nächte), zieht er ab, zusammen höchstens 10 Punkte; normale Schwankung zählt nicht, einen Bonus gibt es nie. Der Grund steht dann im Blatt („wenig REM“).
+- Fehlt dafür: die **Zahl** der Wachphasen je Nacht wird nicht gespeichert (nur Minuten in `pw`; die Stücke liegen nur im Speicher, `NK[tag].ph`). Zusammen mit der Morgen-Abfrage still mitspeichern.
