@@ -161,7 +161,15 @@ Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE
 
 ## Schlafscore Baustein für Baustein (23.12., Vorschlag, sein Ja steht aus)
 - Zweck: vor allem „genug geschlafen?“. Wie gut die Nacht dem Körper tat, zeigt die Erholung.
-- Punkte, Vorschlag: Dauer 45, Rhythmus 25, Wachzeit 15, Nachtpuls 15 (eigene Setzung, nicht aus der Forschung; nach 30 Morgen-Abfragen prüfen).
+- **Rechnung, Vorschlag (abends, ersetzt Dauer 45 / Rhythmus 25 / Wachzeit 15 / Nachtpuls 15):** Die Dauer gibt die Obergrenze, alles andere zieht nur ab.
+  - Start: geschlafene Zeit gegen Bedarf (`sbBedarf`). Bedarf erreicht = 100, je fehlendem Prozent 2 Punkte weniger; mehr als der Bedarf bleibt 100.
+  - Rhythmus: bis −20 (null bis 24 min neben den üblichen Zeiten, voll ab 72 min, Anker wie heute in `SC`).
+  - Wachzeit: bis −20 (null bis 20 min, voll ab 60 min).
+  - REM und Tief: Bremse, zusammen bis −10 (unten).
+  - Warum nicht Punkte sammeln: Dabei bekam eine Nacht von 5 Std bei sonst guten Werten rund 54 Punkte, mit der Obergrenze rund 29 (Bedarf 7:45 Std).
+  - Nachtpuls und Herzfrequenzabfall heraus: Der Ruhepuls zählt schon in der Erholung (sonst doppelt). Sie werden weiter angezeigt. So sagt der Schlafscore, wie du geschlafen hast, die Erholung, wie der Körper dasteht.
+  - Die Zahlen 2, 20, 20 und 10 sind eine Setzung; nach 30 Morgen-Abfragen prüfen.
+  - Blinder Fleck: Alles hängt am Bedarf, und der kommt aus den eigenen Nächten (7–9 Std). Wer dauernd zu kurz schläft, bekommt einen zu kleinen Bedarf. Nächster Baustein.
 - Seine Frage: Merkt der Score langen, aber schlechten Schlaf? Wie genau sind REM und Tief?
   - Apple, Papier vom Oktober 2025 (iOS 26/watchOS 26, https://www.apple.com/health/pdf/Estimating_Sleep_Stages_from_Apple_Watch_Oct_2025.pdf, Bild auf Seite 11): richtig erkannt je 30 Sekunden Wach 79 %, REM 82 %, Kern 82 %, Tief 68 % (2022: 70, 78, 83, 62); Übereinstimmung (Kappa) 0,68 statt 0,63. Von angezeigtem Tiefschlaf ist rechnerisch rund 63 % wirklich tief, von REM rund 83 %. Nur aus der Bewegung (auch der vom Atmen), ohne Puls. Apples eigene Messung; eine unabhängige Prüfung der neuen Fassung nicht gefunden.
   - Unabhängig, ältere Fassung: Series 8, Kappa 0,53, Tief rund 51 %, REM 69 % (doi.org/10.1093/sleepadvances/zpaf021); Series 7 zu Hause, REM je Nacht +30 ± 36 min daneben (doi.org/10.1016/j.sleep.2026.109059).
