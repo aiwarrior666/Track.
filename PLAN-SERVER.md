@@ -2,6 +2,11 @@
 
 Für Aufgaben, die nicht in eine Sitzung passen. Jede Sitzung, die daran arbeitet, liest diesen Plan zuerst und hält ihn aktuell.
 
+## Offen: Seit dem 21.12. kommt nichts mehr am Server an (gefunden 23.12.)
+- Zuletzt lud v327 hoch. Am 23.12. öffnete und verließ er die App, trotzdem blieb jedes `track-…`-Dokument auf dem alten Stand. Der Server nimmt anderes an; `tests/server.js` ist grün; im Diff v327 → v333 ist an `svSenden`/`svDocs` nichts Auffälliges.
+- Verdacht, nicht belegt: der Schlüssel im Schlüsselbund ist weg (etwa nach einer neuen Installation, 4.5 wurde am 21.12. gebaut). Dann ist `lp.v` falsch, `svSenden` kehrt still um, und die Einstellungen zeigen „Nicht verbunden“. Zu klären über Einstellungen → Server.
+- Unabhängig von der Ursache: Die App soll es von selbst sagen, wenn seit mehr als einem Tag nichts hochging. Heute merkt man es nur in den Einstellungen.
+
 ## Ziel
 Auf „plan meinen Tag“ liest Claude in einem Chat am iPhone mit einem Abruf alles Nötige aus Track. und macht einen Plan mit Priorität. Der Plan landete bis v308 als Notizen in Track. (Linie, Widget, Abhaken).
 
