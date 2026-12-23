@@ -165,7 +165,7 @@ Sein Auftrag: „die beste mögliche Regel mit den Daten, die wir haben“. Erse
 - **Regel:** 100 minus drei Abzüge, nie unter 0.
   - Dauer: je fehlendem Prozent zum Bedarf −2; mehr als der Bedarf bleibt 100.
   - Wach im Schlaf: bis −20 (null bis 10 **angezeigte** Minuten, voll ab 40), auf die Uhr zugeschnitten, siehe unten.
-  - Unregelmäßige Zeiten: bis −20 (null bis 24 min neben dem Üblichen, voll ab 72 min, wie heute in `SC`).
+  - Unregelmäßige Zeiten: bis −20 (null bis 24 min neben dem Üblichen, voll ab 72 min, wie heute in `SC`). **Früher ins Bett als üblich zählt nicht als Abweichung** (Nachprüfung 23.12., Vorschlag): Sonst kostet es bis rund 9 Punkte, wenn man 90 min früher schlafen geht, und die App bestraft ihren eigenen Rat. Später ins Bett und verschobenes Aufstehen zählen weiter.
   - Bedarf: Median der **freien Nächte** (Aufwachen Sa/So) der letzten 60 Tage, ab 6 freien Nächten, zwischen 7:30 und 9 Std, auf 15 min gerundet; vorher 8 Std. Selbst festgelegt (`E.slb`) geht vor.
   - Tief, REM, Nachtpuls und Herzfrequenzabfall: nur anzeigen.
 - **Warum so:**
@@ -198,6 +198,8 @@ Sein Auftrag: „die beste mögliche Regel mit den Daten, die wir haben“. Erse
   - Verworfen: ganzer Score als Teil (Rhythmus doppelt, Wachzeit ungenau); Gewicht 15 wie heute (nach 5 Std bliebe ein Körperwert von 80 bei rund 70, „gut“); Schlafgrenze (eine gute Nacht nach einer kurzen Woche fiel auf 36); Abzug in Punkten (bei schwachem Körperwert schnell unter 1).
   - Beim Bauen: derselbe Bedarf (`sbBedarf`, auch `E.slb`) in Score, Bilanz und Erholung; heute nimmt die Erholung den eigenen Median. Die Erholung sinkt im Schnitt um rund 4 Punkte; Belastungsziel und Gym-Tagesform hängen daran (oben, „Beim Bauen mitziehen“). Die Zahl für eine normale Nacht bleibt offen bis zu den 30 Morgen.
   - Blinder Fleck: Mittagsschlaf zählt nicht.
+  - **Nachprüfung 23.12.:** Die Form trägt, die Höhe nicht. Mit 58 für eine normale Nacht wären rund drei Viertel seiner Nächte „mäßig“ oder schwächer und keine „optimal“; mit 70 wären gut die Hälfte „gut“. Messfehler machen etwa ±4 Punkte.
+  - **Reihenfolge beim Bauen (Vorschlag):** erst Morgen-Abfrage und Schlafscore; der Schlafanteil der Erholung erst zusammen mit der neuen Höhe nach den 30 Morgen. Einzeln eingebaut drückt er die Zahlen nur weiter nach unten.
 - **Blinde Flecken:** Zeit bis zum Einschlafen (die Uhr sieht sie nicht zuverlässig); ruhiges Wachliegen; Alkohol und spätes Essen (sieht die Erholung am Puls); Schlafmangel über Wochen (dafür die Schlafbilanz daneben).
 - Die Zahl der Wachphasen wird schon gespeichert (`kp.wz`, am Server `nacht_wach_mal`); sie zählt nicht, weil kurze Wachphasen normal und an der Uhr ungenau sind. In der Prüfung mit ansehen.
 - **Prüfung, vorab festgelegt:** Nach 30 Morgen heutiger Score, neuer Score und Dauer allein gegen „Wie hast du geschlafen?“ (Rangzusammenhang). Berichtigt: 0,4 war zu hoch angesetzt; selbst Messwerte aus dem Schlaflabor erklärten nur 11–17 % des Gefühls (Zusammenhang rund 0,33–0,41, wie oben).
