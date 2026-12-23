@@ -2221,7 +2221,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v334</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v335</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -11107,7 +11107,7 @@ function erFilter(l) {
 }
 /* Nach jeder Kurve einer Nacht: die gefilterte HRV merken (leise und still wie der Ruhewert der Nacht; aus Health gerechnet, kein Eintrag von ihm). Nur für die Spanne, die gilt. */
 const nfMass = x => typeof x.nz === 'number' ? 'nz' : typeof x.nv === 'number' ? 'nv' : null;
-const nfFehlt = x => { const hk = nfMass(x); return !!hk && !(x.nf && x.nf[1] === hk && x.nf[2] === x[hk] && typeof x.nm === 'number'); };
+const nfFehlt = x => { const hk = nfMass(x); return !!hk && !(x.nf && x.nf[1] === hk && x.nf[2] === x[hk]); };
 function nfMerk(tag, k, veraltet) {
   const x = T.kp[tag]; if (!x || !x.na || veraltet || !k || k === 'lädt') return;
   const hk = nfMass(x), roh = hk && k[hk === 'nz' ? 'hz' : 'hv']; if (!roh || !roh.length) return;
@@ -11141,7 +11141,7 @@ function erTeile(tag) {
   const verlauf = k => tage.filter(d => erRoh(d, k) != null).length;
   if (hk === 'nz' && typeof x.nv === 'number' && verlauf('nz') < ER_AB && verlauf('nv') >= ER_AB) hk = 'nv';
   /* Neue Uhr (v335): Die Series 12 misst die HRV etwa alle 5 min, ältere Uhren nur alle paar Stunden. Nächte mit mehr als viermal so vielen oder so wenigen Messungen (nm) sind kein Vergleich:
-     Das Normal der HRV beginnt neu, bis dahin zählt der Ruhepuls allein. Nächte ohne gezählte Messungen gelten als gleich */
+     Das Normal der HRV beginnt neu, bis dahin zählt der Ruhepuls allein. nm kommt mit jeder geladenen Kurve (nfMerk); Nächte ohne nm gelten als gleich */
   const passt = (d, q) => { const a = x.nm, b = (T.kp[d] || {}).nm; return q.k !== 'hrv' || !(a > 0 && b > 0) || (a <= 4 * b && b <= 4 * a); };
   let zahl = 0;
   for (const q of ER) {
@@ -11689,7 +11689,7 @@ function mgPruef() {
 const mgFertig = o => { const tk = mgHeute; tdoc.patch({ mg: { [tk]: o } }); const erg = o.s && mgTage().length >= MG_SOLL; if (erg) mgMalen(); else closeDlg(mgdlg); renderHome(); renderWeight(); };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
   if (a === 'auf') return openMg();
-  /* Blieb das Blatt bis nach Mitternacht oder Mittag offen, gehört die Antwort nicht mehr zu diesem Morgen */
+  /* Blieb das Blatt bis nach Mitternacht offen, gehört die Antwort nicht mehr zu diesem Morgen */
   if (mgHeute !== todayKey()) return closeDlg(mgdlg);
   if (a === 'x') return mgFertig({ x: 1 });
   if (mgV[mgQ] == null) return;
@@ -11870,7 +11870,7 @@ function healthForm(o) {
   const kp = {}; (o && Array.isArray(o.kp) ? o.kp : []).slice(0, 400).forEach(q => { if (!q || !isKey(q.d)) return; const y = normT({ kp: { [q.d]: q } }).kp[q.d], alt = T.kp[q.d] || {};
     if (y && y.hh) (BL_AB[q.d] = BL_AB[q.d] || {}).h = Date.now();   // Stand der Pulsstufen von jetzt, auch wenn er gleich geblieben ist (blHH: der neuere gilt)
     /* Geteilte Nacht (v335): Bis die iPhone-App sn selbst schickt, gilt am Vormittag aller Schlaf des Tages (sl); nach 12 Uhr könnte ein Mittagsschlaf darin stecken */
-    if (y && y.sl && !y.sn && q.d === todayKey() && new Date().getHours() < 12) y.sn = y.sl;
+    if (y && y.sl && !y.sn && q.d === todayKey() && new Date().getHours() < 12) { const g = Object.assign({}, alt, y, { sn: 0 }); if (g.na && y.sl >= slMin(g) + 30) y.sn = y.sl; }
     if (y) { delete y.nq; delete y.nqx; }   // v298: Den Ruhewert der Nacht rechnet nur die App (nqAntwort)
     if (y && Object.keys(y).some(k => k === 'hh' ? JSON.stringify(y.hh) !== JSON.stringify(alt.hh) : y[k] !== alt[k])) { kp[q.d] = y;   // hh (ab 4.2) ist eine Liste: Inhalt vergleichen, sonst gälte jedes Öffnen als Änderung
       /* Spanne oder Schnitt der Nacht neu: Der gespeicherte Ruhewert gilt als alt (nqx) und wird neu geholt (nqWeiter); er bleibt bis dahin stehen */

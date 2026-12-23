@@ -403,6 +403,10 @@ final class Gesundheit {
             }
             for (tag, spannen) in jeTag {
                 let m = Gesundheit.schlafMinuten(spannen); if m >= 1 { setze(tag, "sl", m.rounded()) }
+                /* Ab 4.6 (zu v335): sn = geschlafen in der ganzen Nacht, auch nach langem Wachliegen (der Hauptschlaf nimmt nur den längsten Block); ohne Mittagsschlaf:
+                   nur Spannen, die zwischen 18 und 12 Uhr enden */
+                let nachts = spannen.filter { (spanne: (Date, Date)) -> Bool in let h = kal.component(.hour, from: spanne.1); return h < 12 || h >= 18 }
+                let mn = Gesundheit.schlafMinuten(nachts); if mn >= 1 { setze(tag, "sn", mn.rounded()) }
                 if let n = Gesundheit.hauptschlaf(spannen), n.1.timeIntervalSince(n.0) >= 3600 {   // ab 3.8: unter einer Stunde keine Nacht
                     let teile = Gesundheit.phasen(alleJeTag[tag] ?? [], n)
                     sperre.lock(); s.naechte[tag] = n; if !teile.isEmpty { s.phasen[tag] = Gesundheit.phasenMinuten(teile); s.stuecke[tag] = Gesundheit.stuecke(teile) }; sperre.unlock()
