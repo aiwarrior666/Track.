@@ -7,6 +7,7 @@ Gilt für jedes Teil, das gebaut oder angefasst wird, auch das kleinste. Ein Tei
 - **Zweck:** Welche Frage im Alltag beantwortet es? Gibt es keine, kommt es weg.
 - **Richtig:** Stimmt die Zahl, woher kommt sie, passt sie zu dem, was die Uhr wirklich messen kann?
 - **Jede Lage:** erster Tag, wenige Daten, Uhr nicht getragen, Messung fehlt, sehr hohe und sehr niedrige Werte. Nie eine leere oder falsche Anzeige, sondern ehrlich sagen, was fehlt.
+- **Blinder Fleck (sein Wort 23.12.: „ich will, dass du immer so mitdenkst“):** Was merkt dieses Teil nicht, obwohl der Nutzer sich darauf verlässt? Ungefragt nennen und einen Vorschlag dazu machen (Beispiel: Die Erholung merkt nicht, wenn das Normal selbst über Wochen sinkt).
 - **Verständlich:** ohne Vorwissen lesbar; Antippen erklärt, warum die Zahl so ist und was sie heute heißt.
 - **Weg:** öffnen, lesen, tippen, zurück. Nichts springt, nichts lädt sichtbar nach, nichts führt ins Leere.
 - **Überall gleich:** dieselbe Sache heißt, aussieht und reagiert auf jeder Seite gleich; zwei Seiten widersprechen sich nie.
