@@ -76,17 +76,17 @@ lauf(async () => {
     P.ok('Gegenfall: 80,5 und Plus gibt 80,6', v3 === '80,6', v3);
     await o.browser.close(); }
 
-  /* 4.–5. Rechnungen über __ev: Kraft im Fortschritt als Veränderung in Prozent; Satz der Erholung ab derselben Grenze wie Punkt und Farbe (2 Breiten) */
+  /* 4.–5. Rechnungen über __ev: Kraft im Fortschritt als Veränderung in Prozent; Satz der Erholung ab 5 Punkten */
   { const o = await oeffnen({ url: 'file://' + KOPIE }), p = o.page;
     await p.evaluate(() => window.__ev("kKraftReihe = () => [{ d: '2026-12-01', v: 0 }, { d: '2026-12-10', v: 0.1 }]"));   // Kraft braucht sonst Einheiten
     const dv = await p.evaluate(() => window.__ev("fWerte().find(q => q.k === 'gym').dv(105.1, 123.1)"));
     P.ok('Kraft von +5,1 % auf +23,1 %: Veränderung +17,1 % (bis v305: +18,0 % für 18 Prozentpunkte)', dv === '+17,1 %', dv);
     const dv0 = await p.evaluate(() => window.__ev("fWerte().find(q => q.k === 'gym').dv(100, 110)"));
     P.ok('Gegenfall: vom Einstieg (100) auf +10 %: +10,0 %', dv0 === '+10,0 %', dv0);
-    const satz = r => p.evaluate(x => window.__ev('erWarum(' + JSON.stringify(x) + ')'), { p: 70, teile: [{ q: { n: 'HRV', r: 1 }, roh: r }, { q: { n: 'Atmung', r: -1 }, roh: 1.5 }] });
-    const s15 = await satz(1.5), s25 = await satz(2.5);
-    P.ok('Erholung: HRV 1,5 Breiten über dem Schnitt (Punkt noch im Bereich): „Alles normal“', s15 === 'Alles normal · bereit für hartes Training', s15);
-    P.ok('Gegenfall: 2,5 Breiten (Punkt außerhalb): „HRV besser als normal“', s25 === 'HRV besser als normal · bereit für hartes Training', s25);
+    /* Seit v335 nennt der Satz Punkte statt Breiten (vorher: ab 2 Breiten): ein Teil zählt halb, 15 · 0,6 ÷ 2 = 4,5 bleibt still, 15 · 0,7 ÷ 2 = 5,25 wird genannt (Grenze 5) */
+    const satz = z => p.evaluate(x => window.__ev('erWarum(' + JSON.stringify(x) + ')'), { p: 75, kern: [{ q: { k: 'hrv', n: 'HRV' }, z }, { q: { k: 'nq', n: 'Ruhepuls' }, z: 0 }], wo: 0, at: 0, koerper: 75, fs1: 1, fd: 1, halb: false, ohne: '' });
+    const saetze = [await satz(0.6), await satz(0.7), await satz(-0.6), await satz(-0.7)];
+    P.ok('Satz der Erholung: unter 5 Punkten „Alles normal“, darüber beim Namen, in beide Richtungen', JSON.stringify(saetze) === JSON.stringify(['Alles normal', 'HRV besser als normal', 'Alles normal', 'Am meisten kostet die HRV'].map(t => t + ' · bereit für hartes Training')), JSON.stringify(saetze));
     await o.browser.close(); }
 
   /* 6. Kachel Training auf Heute öffnet die Art, die zuletzt lief */
