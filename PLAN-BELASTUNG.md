@@ -159,7 +159,7 @@ Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE
 - **Erholung:** HRV der Nacht ohne hohe Ausreißer (`erFilter`: ln-Skala, über Q3 + max(1,5 · IQR, ln 1,5), ab 5 Messungen; gespeichert als `nf` = [Wert, Art, Schnitt aus Health]); reicht der Verlauf mit RMSSD noch nicht, weiter mit SDNN.
 - **Schlafscore:** Dauer 30, Rhythmus 20, Effizienz samt Wach 20, Tief 10, REM 10, Herzfrequenzabfall 10.
 
-## Schlafscore Baustein für Baustein (23.12., Vorschlag, sein Ja steht aus)
+## Schlafscore Baustein für Baustein (23.12., seine Freigabe: „ja passt so“; gebaut wird erst beim gemeinsamen Umbau)
 Sein Auftrag: „die beste mögliche Regel mit den Daten, die wir haben“. Ersetzt die beiden Entwürfe vom selben Tag (Punkte sammeln 45/25/15/15; Obergrenze mit REM/Tief als Bremse).
 - Zweck: Habe ich genug und ruhig geschlafen? Wie der Körper dasteht, sagt die Erholung.
 - **Regel:** 100 minus drei Abzüge, nie unter 0.
@@ -181,6 +181,13 @@ Sein Auftrag: „die beste mögliche Regel mit den Daten, die wir haben“. Erse
   - Nachtpuls heraus: Der Ruhepuls zählt schon in der Erholung.
   - Bedarf aus freien Nächten: Der heutige Wochenschnitt enthält die Nächte mit Wecker und ist damit eher zu klein. Junge Männer schliefen zu Hause 7,4 Std und brauchten 8,4 (15 Männer, doi.org/10.1038/srep35812). Einschränkung: Eine feste Aufstehzeit auch am Wochenende macht die freien Nächte wertlos; dann Bedarf festhalten.
 - An seinen Nächten durchgerechnet: Reihenfolge der Nächte bleibt fast gleich, wenn man die gesetzten Zahlen um die Hälfte ändert; am meisten hängt am Bedarf.
+- **Empfehlung (sein Auftrag 23.12.: „immer Empfehlung, was man für die Nacht hätte besser machen können, und generell, was die letzten 30 Tage am meisten hinterherhinkt“):**
+  - Letzte Nacht: der größte Abzug ab 5 Punkten, ein Satz mit Uhrzeit („Um 23:20 statt 00:30 einschlafen: +20 Punkte“), gerechnet aus Aufwachzeit, Bedarf und erkannter Wachzeit. Darunter: „Nichts zu verbessern“.
+  - 30 Tage: der Teil mit dem höchsten Abzug im Schnitt (ab 14 Nächten, ab 3 Punkten), mit Punkten und einem Schritt. Ersetzt `sbBaustelle` über 7 Tage; Tipps für Tief, REM und Pulsabfall fallen weg, sie geben keine Punkte mehr.
+  - Zur Wachzeit nur nennen, dass sie auffiel: Die Ursache kennt die App nicht.
+  - Solange die Morgen-Abfrage offen ist, bleibt auch die Empfehlung verdeckt.
+- **Zusammenhang mit der Erholung:** Der Score geht nicht hinein, nur die Schlafdauer gegen den Bedarf (Gewicht 15; letzte Nacht halb, die sechs davor halb). Sie nimmt höchstens rund 11 Punkte und gibt höchstens rund 3. Dazu die Schlafgrenze (Vorschlag, oben), sie greift erst bei deutlich zu kurzem Schlaf. Rhythmus und Wachzeit bleiben draußen: Was sie dem Körper antun, zeigen HRV und Ruhepuls.
+  - Beim Bauen: derselbe Bedarf (`sbBedarf`) in Score, Bilanz, Erholung und Schlafgrenze. Heute rechnet die Erholung mit dem eigenen Median und beachtet einen selbst festgelegten Bedarf (`E.slb`) nicht.
 - **Blinde Flecken:** Zeit bis zum Einschlafen (die Uhr sieht sie nicht zuverlässig); ruhiges Wachliegen; Alkohol und spätes Essen (sieht die Erholung am Puls); Schlafmangel über Wochen (dafür die Schlafbilanz daneben).
 - Die Zahl der Wachphasen wird schon gespeichert (`kp.wz`, am Server `nacht_wach_mal`); sie zählt nicht, weil kurze Wachphasen normal und an der Uhr ungenau sind. In der Prüfung mit ansehen.
 - **Prüfung, vorab festgelegt:** Nach 30 Morgen heutiger Score, neuer Score und Dauer allein gegen „Wie hast du geschlafen?“ (Rangzusammenhang). Berichtigt: 0,4 war zu hoch angesetzt; selbst Messwerte aus dem Schlaflabor erklärten nur 11–17 % des Gefühls (Zusammenhang rund 0,33–0,41, wie oben).
