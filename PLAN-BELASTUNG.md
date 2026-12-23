@@ -177,3 +177,8 @@ Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE
   - An seinen Nächten: REM über die Dauer hinaus ohne Zusammenhang mit HRV und Puls, Tief mit einem mäßigen (wenige Nächte).
 - Empfehlung daraus: REM und Tief als **Bremse** statt als Punkte. Nur wenn der Anteil deutlich unter dem eigenen Normal liegt (Vorschlag: unter den niedrigsten 10 % der letzten 60 Nächte), zieht er ab, zusammen höchstens 10 Punkte; normale Schwankung zählt nicht, einen Bonus gibt es nie. Der Grund steht dann im Blatt („wenig REM“).
 - Fehlt dafür: die **Zahl** der Wachphasen je Nacht wird nicht gespeichert (nur Minuten in `pw`; die Stücke liegen nur im Speicher, `NK[tag].ph`). Zusammen mit der Morgen-Abfrage still mitspeichern.
+- **Prüfung, vorab festgelegt (23.12., Vorschlag):** Nach 30 Morgen drei Rechnungen an denselben Nächten gegen „Wie hast du geschlafen?“ halten (Rangzusammenhang): heutiger Score, neuer Score, nur die Dauer.
+  - Neu kommt, wenn er mindestens 0,4 erreicht und nicht schlechter ist als der heutige. Ist die Dauer allein gleich gut, fallen die Abzüge weg, die nichts bringen (einfacher gewinnt). 0,2 bis 0,4: weitere 30 Morgen. Darunter: Regel überdenken.
+  - Dazu die größten Ausreißer einzeln ansehen (Gefühl schlecht, Score hoch): Sie zeigen, was fehlt.
+  - Die Abzüge nicht an 30 Nächten feinstellen: 0,4 aus 30 Nächten kann in Wahrheit 0,05 bis 0,66 sein.
+  - Das Gefühl ist ein Maßstab, nicht die Wahrheit; ob der Schlaf reichte, zeigt sich auch an Müdigkeit am Tag (wird nicht gefragt).
