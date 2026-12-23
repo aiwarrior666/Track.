@@ -1,0 +1,13 @@
+from PIL import Image, ImageDraw, ImageFont
+D='ARBEITSORDNER/alles/'; F='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'; fo=lambda n: ImageFont.truetype(F,n)
+N=['Startseite, oben','Startseite, unten','Schlaf','Erholung','Belastung','Alter','Gewicht','Gym','Cardio','Fortschritt','Blatt HRV','Blatt Stress','Laufendes Training','Übung, Blatt über Blatt','Einstellungen','Einträge beim Gewicht']
+W,H,L=780,1688,40
+for i in range(0,16,2):
+    t=Image.new('RGB',(2*W+3*L,130+2*(H+110)+30),(0,0,0)); z=ImageDraw.Draw(t)
+    for j,(v,f) in enumerate([('Heute',(150,150,158)),('A',(245,245,247))]):
+        x=L+j*(W+L); z.text((x+W//2-z.textlength(v,font=fo(84))//2,20),v,font=fo(84),fill=f)
+        for r in (0,1):
+            y=130+r*(H+110)
+            if j==0: z.text((L,y+22),N[i+r],font=fo(40),fill=(200,200,206))
+            t.paste(Image.open(f'{D}f-{v}-{i+r+1:02d}.png').convert('RGB'),(x,y+85)); z.rectangle((x-2,y+83,x+W+1,y+86+H),outline=(70,70,76),width=2)
+    t.save(f'{D}ALLES-{i//2+1}.png')

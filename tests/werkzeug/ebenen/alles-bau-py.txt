@@ -1,0 +1,13 @@
+import re
+S='ARBEITSORDNER/'; s=open(S+'var/A/index.html',encoding='utf-8').read()
+s=re.sub(r':root\{--pf-koerper:#C9D3E3;[^}]*\}','',s)
+E={1:'#121213',2:'#1B1B1D',3:'#252528',4:'#303034'}
+K=':is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,#o-items)'
+css=':root{--bg:%s!important;--surface:%s!important;--fill:%s!important;--surface-solid:%s;--cut:%s!important;--tab-cut:%s;--amb-k:0%%!important}'%(E[1],E[2],E[2],E[2],E[2],E[3])
+css+='%s{--fill:%s!important}'%(K,E[3])
+css+='dialog{--sheet-fest:%s;--surface:%s!important;--fill:%s!important;--surface-solid:%s;--cut:%s!important}'%(E[2],E[3],E[3],E[3],E[3])
+css+='dialog %s{--fill:%s!important}'%(K,E[4])
+css+='.a-graph.w-graph{margin:12px 0 0;padding:16px 16px 12px 0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand)}'
+css+='.a-graph.w-graph.st-tag{padding:28px 16px 12px 16px}dialog::before,.l-grab{background:%s!important}'%E[4]
+css+='.hk-gewicht .hk-n i,.hk[data-v="gewicht"] .hk-n i,.gwk[data-v="gewicht"] .nw-n::before{background:var(--pf-gewicht)!important}'
+open(S+'alles/A/index.html','w',encoding='utf-8').write(s.replace('</style>',css+'</style>',1))
