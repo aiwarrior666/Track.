@@ -42,9 +42,9 @@ lauf(async () => {
 
     // Oben steht der Name des Bereichs (v80), hier „Training“; sein Punkt trägt seit v102 die Kennfarbe des Bereichs (Training grün), der Name selbst nicht. Auf Heute steht „Track.“ mit blauem Punkt.
     const kennfarbe = v => page.evaluate(n => { const t = document.createElement('i'); t.style.color = 'var(' + n + ')'; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; }, v);
-    /* Seit Bausitzung 2 (sein Wort 21.12.: „bei den Überblättern immer den Farbpunkt von dem Logo“): der Punkt in jedem Bereich im Signatur-Verlauf des Logos, der Name weiß */
-    const farben = await page.evaluate(() => ({ punkt: getComputedStyle(document.querySelector('.mark .dot')).backgroundImage, name: getComputedStyle(document.querySelector('.mark')).color }));
-    P.ok('Titel oben: „Training.“, der Punkt im Signatur-Verlauf des Logos' + b, /59, 130, 246/.test(farben.punkt) && /139, 92, 246/.test(farben.punkt) && (await text(page, '.mark')) === 'Training.', JSON.stringify(farben) + ' ' + await text(page, '.mark'));
+    /* Seit 22.12. (sein Wort: „lieber so ein Blau“): der Punkt in jedem Bereich im Blau, mit dem die Signatur beginnt; der Name weiß. Bis v332 trug er den ganzen Verlauf */
+    const farben = await page.evaluate(() => ({ punkt: getComputedStyle(document.querySelector('.mark .dot')).color, name: getComputedStyle(document.querySelector('.mark')).color }));
+    P.ok('Titel oben: „Training.“, der Punkt im Blau des Logos' + b, farben.punkt === 'rgb(59, 130, 246)' && (await text(page, '.mark')) === 'Training.', JSON.stringify(farben) + ' ' + await text(page, '.mark'));
     /* Leiste unten (v92): eine Kapsel, die schwebt (Abstand links, rechts und unten, voll gerundet). Der gewählte Bereich liegt als Kapsel darin und ist nicht blau.
        Ganz nach unten gescrollt steht die Fußzeile über der Leiste, nichts bleibt dahinter verborgen. */
     const leiste = await page.evaluate(() => { const l = document.querySelector('.tabs-in'), r = l.getBoundingClientRect(), c = getComputedStyle(l), t = document.querySelector('.tab[aria-current="page"]'), ct = getComputedStyle(t);
@@ -71,8 +71,8 @@ lauf(async () => {
           /* Seit v199 „Fein“ (sein Wunsch nach dem Bild eines Dashboards: „grazil, fein, scharf“): genau eine Linie rundum, 1 px, ohne Licht oben */
           if (t.length !== 1 || t.some(m => !m)) return false;
           return t[0][0] === 0 && t[0][1] === 0 && t[0][2] === 0 && t[0][3] === 1; })(), zeile: !document.querySelector('.app .foot') && !!document.querySelector('#esheet .foot .ver') }; });
-    P.ok('Licht hinter der Seite in der Farbe des Bereichs, die Kopfzeile zeichnet dasselbe und deckt; Karten einfarbig aus Glas (seit v181 Graphit: neutral) (kein Verlauf über die Fläche), ohne Rand, seit v199 genau eine feine Linie rundum (1 px); Bedienteile tragen die leise Stufe; die Version steht seit v106 in den Einstellungen, nicht mehr unter jeder Seite' + b,
-      glas.v === 'training' && glas.licht && glas.gleich && glas.deckt === 'rgb(10, 10, 11)' && glas.maske && glas.flach === 'rgba(255, 255, 255, 0.035)' && glas.karte === 'none' && /^[0 ]+$/.test(glas.rand) && glas.kante && glas.licht2 === '0.075' && glas.zeile, JSON.stringify(glas));
+    P.ok('Kein Licht hinter der Seite (Ebenen-Regel 23.12.), die Kopfzeile hat denselben Grund und deckt; Karten einfarbig auf Ebene 2 (kein Verlauf über die Fläche), ohne Rand, seit v199 genau eine feine Linie rundum (1 px); Bedienteile tragen die leise Stufe; die Version steht seit v106 in den Einstellungen, nicht mehr unter jeder Seite' + b,
+      glas.v === 'training' && !glas.licht && glas.gleich && glas.deckt === 'rgb(10, 10, 11)' && glas.maske && glas.flach === 'rgb(23, 23, 26)' && glas.karte === 'none' && /^[0 ]+$/.test(glas.rand) && glas.kante && glas.licht2 === '0.075' && glas.zeile, JSON.stringify(glas));
     /* Edler statt flach (v102): Der Hauptknopf trägt einen Verlauf mit Licht von oben, von v104 bis v113 ohne Schein nach außen, seit v114 mit einem kleinen Schein rundum ohne Versatz (sein Wort: der alte Schein „sah cooler aus, war mir aber zu extrem und unsymmetrisch“); der grüne Haken bleibt ohne; Liniengraphen haben unter der Linie dieselbe Linie noch einmal breit und blass (Schein ohne CSS-Filter);
        Balken seit v159 mit voller Fläche ohne Verlauf (sein Wort: „sieht total alt aus“). Geprüft im Cardio-Teil, der Liniengraph und im Jahr Balken zeigt; der Knopf seit v159 am Blatt „Lauf“ (Cardio hat keinen großen Knopf mehr). */
     await page.click('#v-training .subtabs [data-v="cardio"]');
@@ -92,7 +92,7 @@ lauf(async () => {
     /* Der Punkt im Titel folgt dem Bereich in der Farbe (Gewicht lila, Heute blau wie das Plus; Training grün steht oben); der Ring in der Leiste folgt in der Lage (Mitte auf der Mitte des Knopfs) und trägt seit dem Glas keine Bereichsfarbe */
     const folgt = [];
     for (const v of ['gewicht', 'heute']) { await bereich(page, v);   // seit Bausitzung 2 in jedem Bereich derselbe Punkt des Logos
-      folgt.push(await page.evaluate(() => /59, 130, 246/.test(getComputedStyle(document.querySelector('.mark .dot')).backgroundImage) && getComputedStyle(document.querySelector('.tabs-in'), '::before').display === 'none')); }   // seit 18.12. keine Linse mehr
+      folgt.push(await page.evaluate(() => getComputedStyle(document.querySelector('.mark .dot')).color === 'rgb(59, 130, 246)' && getComputedStyle(document.querySelector('.tabs-in'), '::before').display === 'none')); }   // seit 18.12. keine Linse mehr
     await bereich(page, 'training');
     P.ok('Punkt im Titel in jedem Bereich der Punkt des Logos, keine Linse in der Leiste' + b, folgt.length === 2 && folgt.every(Boolean), folgt.join(' '));
     /* Balken je Monat (v92): im laufenden Jahr trägt nur der laufende Monat die volle Farbe; ein Jahr zurück alle */

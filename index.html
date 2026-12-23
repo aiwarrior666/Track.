@@ -294,7 +294,7 @@ dialog{overscroll-behavior:none}
 /* G4: Figur mit Muskeln (Vorder- und Rückseite) über den Namen, Anleitung als Listen */
 .xa-f{display:flex;justify-content:center;gap:24px;padding:6px 0 12px}
 .mf{display:block;height:168px;width:auto;flex:none}
-.mf path,.mf ellipse{fill:var(--fill)}
+.mf path,.mf ellipse{fill:color-mix(in srgb,var(--ink) 16%,var(--surface))}
 .mf .k{opacity:.55}
 .mf .m1{fill:var(--accent)}
 .mf .m2{fill:var(--accent);opacity:.38}
@@ -428,6 +428,7 @@ body.solo .toast{bottom:calc(16px + var(--ru))}
 .view>.note,.view>.nach>.note,.view>.blk.wrap>.note{margin-top:-8px}
 .view>.al-l+.note,.view>.blk.wrap>.al-l+.note{margin-top:0}   /* Hinweis „Fehlt noch“ unter der Liste des Alters: 12 statt 4 px (Audit 21.12., T2a-5) */
 .view>.sec+.note,.view>.blk.wrap>.sec+.note{margin-top:0}
+#info-k-tempo,#info-k-kjk{margin-top:0}   /* Erklärung unter den Kacheln: 12 statt 4 px (Design-Audit 23.12.) */
 /* Balken je Monat (v159, balken()): oben gerundet, volle Fläche; im laufenden Jahr trägt nur der laufende Monat die volle Farbe (Klasse jetzt), in früheren Jahren alle.
    Beim Ablesen (svg.wahl) ist nur der gewählte Balken voll, ohne Linie und Punkt des Markers. */
 .g-pos{opacity:.6;transition:opacity .14s}   /* frühere Monate im laufenden Jahr: bis v166 .4, zu blass gegen den Grund */
@@ -522,6 +523,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .a-liste button.kv:active{opacity:var(--gedrueckt)}
 .a-liste .kv+.kv{border-top:.5px solid var(--line)}
 .a-liste+.primary,.a-liste+.ghost{margin-top:12px}
+.view>:is(.a-graph,.a-liste),.view>.blk.wrap>:is(.a-graph,.a-liste),.view .a-liste+:is(.primary,.ghost){margin-top:0}   /* auf einer Seite trägt der Abstand der Seite (12) schon: Gewicht stand mit 24 weiter auseinander als alles andere (Design-Audit 23.12.) */
 /* Gym (v269, seine Wahl A): drei Werte in einer Karte, durch feine Linien getrennt; Niveau gold am Höchststand, die Kurve darunter mit goldenem Punkt */
 .a-liste .kv{min-height:50px;align-content:center;padding:6px 0}
 .a-liste .kv>span:first-child{color:var(--ink);display:flex;align-items:center;gap:8px}
@@ -538,7 +540,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .fig-go{font:inherit;color:inherit;text-align:left;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fig-go span svg{stroke-width:2.8;width:9px;height:9px;margin-left:3px;vertical-align:0;opacity:.7}
 
-.k-kr-note{margin:4px 0 0}
+.k-kr-note{margin:12px 0 0}
 /* Nächstes auf Heute (v271) */
 /* Fortschritt (v271): Zeile mit Name, kleiner Kurve (Strich in der Mitte = Anfang) und Wert mit Veränderung darunter */
 .f-liste{margin-top:0}
@@ -582,6 +584,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .k-hoehe .s0{stroke:color-mix(in srgb,var(--ink) 30%,var(--mid))} .k-hoehe .s1{stroke:color-mix(in srgb,var(--ink) 45%,var(--mid))} .k-hoehe .s2{stroke:color-mix(in srgb,var(--ink) 60%,var(--mid))} .k-hoehe .s3{stroke:color-mix(in srgb,var(--ink) 80%,var(--mid))} .k-hoehe .s4{stroke:var(--ink)}
 .k-ov .k-start{fill:var(--good);stroke:#fff;stroke-width:2.5} .k-ov .k-ziel{fill:#1c1c1e;stroke:#fff;stroke-width:2.5}
 .k-ov .k-mark{fill:#fff;stroke:var(--accent);stroke-width:3;transition:cx .12s,cy .12s}
+.l-fz .seg2.mini{margin-left:0}   /* der Schalter bleibt stehen, wenn die Legende breiter oder schmaler wird */
 .l-fz{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 12px}
 @media (max-width:360px){.l-fz{flex-wrap:wrap}}   /* schmal: Legende in die zweite Zeile (Audit 21.12., T2b-3: Sie ragte bei 320 px 48 px aus dem Bild) */
 .l-leg{display:flex;align-items:center;gap:8px;font-size:var(--t-etikett);color:var(--muted)}
@@ -668,7 +671,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .al-tk small{font-size:var(--t-klein);color:var(--muted)} .al-tk b{font-family:var(--mono);font-weight:400;font-size:var(--t-blatt);color:var(--ink)}
 .al-sk{position:relative;height:18px;background:repeating-linear-gradient(90deg,var(--line) 0 1.5px,transparent 1.5px 6px);border-radius:3px}
 .al-sk i{position:absolute;top:-3px;bottom:-3px;left:calc(var(--p) * 100% - 1.5px);width:3px;border-radius:2px;background:var(--ink)}
-.al-sl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:var(--t-etikett);color:var(--muted)}
+.al-sl{display:grid;grid-template-columns:repeat(3,1fr);font-family:var(--mono);font-size:var(--t-etikett);color:var(--muted)}
+.al-sl :nth-child(2){text-align:center} .al-sl :nth-child(3){text-align:right}
 .al-l b{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:400;white-space:nowrap} .al-l b svg{width:13px;height:13px}
 .al-l b.gut{color:var(--good)} .al-l b.aus{color:var(--danger)}
 .al-q{line-height:1.45}
@@ -715,8 +719,8 @@ svg.ph-svg.wahl [data-bx]{opacity:.35} svg.ph-svg.wahl [data-bx].sel{opacity:1}
 @media (max-width:360px){.sl-kopf .note{font-size:var(--t-neben)} .sl-kopf .seg2.mini::before{padding:0 0 0 6px} .sl-kopf .seg2.mini button{padding:4px 7px}}
 .sl-b{opacity:.55} .sl-b.hier{opacity:1}
 svg.wahl .sl-b{opacity:.28} svg.wahl .sl-b.sel{opacity:1}
-.sl-r{fill:var(--pf-uni)}
-.sl-avg{stroke:var(--pf-uni2);stroke-width:1;stroke-dasharray:3 3;opacity:.8}
+.sl-r{fill:var(--pf-schlaf)}   /* Schlaf ist überall violett (Design-Audit 23.12.; bis v332 blau) */
+.sl-avg{stroke:var(--pf-schlaf3);stroke-width:1;stroke-dasharray:3 3;opacity:.8}
 .card.sl-vg{gap:0;padding-block:2px}
 .sl-v{display:grid;grid-template-columns:48px minmax(0,1fr) 65px 54px;align-items:center;gap:8px;min-height:44px}
 .sl-v span:first-child{font-size:var(--t-text);font-weight:600}
@@ -754,7 +758,7 @@ button.sl-bz{width:100%;min-height:44px;font:inherit;color:inherit;background:no
 .k-dl svg{width:10px;height:10px;color:var(--muted)}
 .k-dl:active{opacity:var(--gedrueckt)}
 .k-dl:first-child{margin-top:0}
-.dl-t{margin:2px 4px 14px;font-size:var(--t-wert);line-height:1.45;color:var(--mid)}
+.dl-t{margin:2px 0 14px;font-size:var(--t-wert);line-height:1.45;color:var(--mid)}
 #dl-body{display:flex;flex-direction:column;gap:12px}
 #dl-body .dl-t{margin-bottom:6px}
 .lastx .note b.dim{font:inherit;letter-spacing:normal;word-spacing:normal;color:var(--muted)}   /* „Leichte Woche“ ist Text, nicht Zahl */
@@ -874,7 +878,7 @@ body.bearb .top.klein .mark{visibility:hidden}
 /* Cardio-Details (v229): Zeit je Pulszone als Balken, Zone 2 hervorgehoben; Puls als zweite Linie im Verlauf eines Laufs */
 .zo{display:grid;grid-template-columns:22px 1fr 46px;gap:12px;align-items:center;padding:3px 0;font-size:var(--t-klein);color:var(--muted)}
 .zo i{display:block;height:8px;min-width:2px;border-radius:4px;background:var(--amb-c,var(--at));opacity:.35}
-.zo b{font-family:var(--mono);font-size:var(--t-klein);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.zo b{font-family:var(--mono);font-size:var(--t-klein);font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
 .zo.z2 i{opacity:1}
 .zo.z2 span,.zo.z2 b{color:var(--ink)}
 .kvs .zos,.kvs .chart{padding:8px 0;border-top:.5px solid var(--line)}
@@ -909,7 +913,8 @@ body{font-size:var(--t-text)}
 .figs{gap:8px}
 .fig{padding:7px 9px 6px}
 .fig b{font-size:var(--t-wert)}
-.fig b small{font-size:var(--t-etikett)}
+.fig b small{font-size:var(--t-etikett)} .fig b small.fe{margin-left:0} .fig .info{margin-block:-3px}   /* das „i“ machte die Zeile 2 px höher, die Beschriftung stand tiefer als in der Kachel daneben */
+.fig b span small.fe{color:inherit}
 .fig span{font-size:var(--t-etikett);line-height:1.25}
 .fig span:has(.dot){white-space:nowrap}
 .card{padding:11px 12px 9px;gap:8px}
@@ -960,7 +965,7 @@ dialog:not(:has(.fuss:not([hidden]))) .toast{bottom:calc(var(--kb,0px) + 22px)}
 .ver::before{content:" · "}
 #h-line{display:block;margin-top:2px;font-size:var(--t-mini)}
 #h-line::before{content:none}
-.linkbtn{font-size:var(--t-klein)}
+.linkbtn{font-size:var(--t-klein)} #tform .stepper>.unit:last-child{min-width:30px} .cs-day .linkbtn{margin-left:-4px}   /* bündig mit dem Tag darüber */
 #form .fig b{font-size:var(--t-blatt)}
 
 /* Wochenleiste und Kalender, in jedem Bereich. Punkte: g = Training, b = erledigt/eingetragen, p = teilweise */
@@ -1000,7 +1005,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .cgrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
 .cd{border:0;background:none;padding:3px 0 5px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink)}
 .cd b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:var(--t-wert);font-variant-numeric:tabular-nums}
-.cd.now b{color:var(--at);font-weight:700}
+.cd.now b{color:var(--at)}
 .cd.sel b{background:var(--ink);color:var(--bg)}
 .cd:disabled{opacity:var(--gesperrt)}
 .cs-day{flex:none;max-height:42%;overflow-y:auto;border-top:.5px solid var(--line);padding:12px 16px calc(14px + var(--ru));display:flex;flex-direction:column;gap:8px}
@@ -1197,13 +1202,13 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 /* P10: Über Track. (Kopf wie ein kleines Etikett: Name in der Titelschrift mit dem Punkt der Marke, darunter die Version in Mono), kurze Absätze in Karten; Löschen rot und mittig am Ende */
 .ue-kopf{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 6px}
 .ue-kopf b{font-family:var(--display);font-size:var(--t-titel);font-weight:600;letter-spacing:-.01em}
-.ue-kopf b i{font-style:normal;background:linear-gradient(135deg,var(--sig-1),var(--sig-2) 50%,var(--sig-3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ue-kopf b i{font-style:normal;color:var(--sig-1)}   /* derselbe blaue Punkt wie im Titel jeder Seite */
 .ue-kopf span{font-family:var(--mono);font-size:var(--t-neben);color:var(--muted)}
 .ue-text p{margin:0;font-size:var(--t-text);line-height:1.45;color:var(--ink)}
 .ue-text p+p{padding-top:8px;border-top:.5px solid var(--line)}
 .es-weg{margin-top:6px}
 .entries .es-kaputt .l span{color:var(--danger)}
-.weg-satz{margin:2px 2px 0;font-size:var(--t-wert);line-height:1.45}
+.weg-satz{margin:2px 0 0;font-size:var(--t-wert);line-height:1.45}
 .entries li[hidden]{display:none}
 /* Schalter wie in iOS: grün ist an */
 .entries .sch{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -1220,7 +1225,7 @@ dialog.gescr>.es>.sh-head{box-shadow:0 .5px 0 var(--line)}
 .z-list[hidden]{display:none}
 .z-list{flex:1 1 auto;min-height:100px;max-height:300px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 16px}
 .z-list::-webkit-scrollbar{display:none}
-.z-list button{flex:none;width:176px;height:44px;border:0;border-radius:var(--r-teil);background:var(--fill);color:var(--ink);font-size:var(--t-reiter);font-weight:700}
+.z-list button{flex:none;width:176px;height:44px;border:0;border-radius:var(--r-teil);background:var(--fill);color:var(--ink);font-size:var(--t-reiter);font-weight:400}   /* die Zahlenschrift gibt es nur in 400: fett zeichnete das iPhone sie künstlich nach */
 .z-list button.z-wort{font-family:var(--body);font-size:var(--t-wert);font-weight:600}   /* ein Wort statt einer Zahl (Schlafbedarf „Aus deinen Nächten“, 20.12.) */
 .z-list button[aria-pressed="true"]{background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--mid)}
 .z-pad[hidden]{display:none}
@@ -1426,8 +1431,6 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 .pull-m [aria-checked="true"] svg{visibility:visible}
 .card.chart{overflow:visible}
 /* Die Achse nutzt die ganze Karte, der letzte Punkt hat rechts etwas Luft. */
-.card.chart{padding-right:0}
-.card.chart>:not(svg){margin-right:12px}
 #o-mehr{display:flex;flex-direction:column;gap:16px}   /* Umschalter und Liste darunter mit dem Abstand des Blatts (sein Bild 17.12.: klebte aufeinander) */
 .o-seg .dim{font-weight:500}
 /* Blatt „Plan“ (17.12.): Titel = Name des Plans als Feld; die Spanne dahinter gibt ihm die Breite seines Texts, der Stift steht direkt daneben */
@@ -1747,7 +1750,7 @@ svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .hk .hk-sp{width:100%;height:36px;margin-top:auto}
 .hk-sp rect{fill:var(--hk);opacity:.14} .hk-sp path:not(.g-end){fill:none;stroke:var(--hk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .hk-woche{display:flex;gap:8px;margin-top:auto;padding-top:8px}
-.hk-woche i{width:12px;height:12px;border-radius:50%;background:var(--fill)}
+.hk-woche i{width:12px;height:12px;border-radius:50%;background:color-mix(in srgb,var(--ink) 16%,transparent)}   /* Tag ohne Training: mit --fill war er auf der Karte nicht zu sehen */
 .hk-woche i.an{background:var(--pf-training)} .hk-woche i.zuk{background:none;box-shadow:inset 0 0 0 1px var(--line)} .hk-woche i.heute{box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--muted)}
 .hk-c{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
 .hk-c>.hk{grid-column:span 2;min-height:112px;padding:12px}
@@ -1773,42 +1776,43 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 /* 320 pt: Punkte der Woche werden schmaler statt abgeschnitten, „Einheiten“ fällt weg (die Zeile darunter sagt Gym und km) */
 .hk-c>.hk:not(.gross) .hk-woche{width:100%} .hk-c>.hk:not(.gross) .hk-woche i{flex:0 1 8px;width:auto;height:auto;aspect-ratio:1}
 @media (max-width:340px){.hk-training .hk-v small{display:none}}
-.gw-raster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gw-raster{display:grid;grid-template-columns:1fr 1fr;gap:8px} .gw-raster.drei{grid-template-columns:repeat(3,minmax(0,1fr))} .gw-raster.drei .gwk{padding:12px 12px 16px} @media (max-width:360px){.gw-raster.drei .gwk{padding-inline:8px} .gw-raster.drei .nw-n::before{display:none} .tr-bogen b{font-size:var(--t-reiter)}}
 .st-zt{display:flex;align-items:center;gap:4px} .st-live{width:6px;height:6px;border-radius:50%;background:var(--good);animation:st-puls 2s var(--aus) infinite}   /* Live: letzte Pulsmessung jünger als 10 Minuten */
 @keyframes st-puls{0%,100%{opacity:1}50%{opacity:.25}} @media (prefers-reduced-motion:reduce){.st-live{animation:none}}
 
 .st-card{width:100%;border:0;text-align:left;color:var(--ink);font:inherit}
 button.st-card:active{transform:scale(var(--nach-gross))}
 .st-tr{fill:var(--pf-sport2);opacity:.28}   /* Band „Training läuft“ in der Linie der Karte (seine Wahl 1C, 20.12.) */
+.card.st-card{padding:12px 16px 16px}   /* wie die Kacheln daneben */
 .st-kl{display:grid;gap:4px;min-width:0} .st-zt{font-size:var(--t-neben);color:var(--muted)}
 .st-zr{display:flex;gap:16px;margin-top:8px} .st-zl{display:grid;gap:2px} .st-zl b{font-family:var(--mono);font-weight:400;font-size:var(--t-mittel);color:var(--st-t)} .st-zl small{font-size:var(--t-etikett);color:var(--muted)}
 .st-bogen{position:relative;width:96px;aspect-ratio:1;display:block} .st-bogen.gross{width:200px} .st-bogen svg{width:100%;height:100%;overflow:visible}
 .st-bogen b{position:absolute;left:0;right:0;top:34%;text-align:center;font-family:var(--mono);font-weight:400;font-size:var(--t-mittel)} .st-bogen.gross b{font-size:var(--t-gross);top:30%}
 .st-bogen .st-wo{position:absolute;left:0;right:0;top:60%;text-align:center;font-size:var(--t-etikett);font-weight:600;color:var(--st-t)} .st-bogen.gross .st-wo{font-size:var(--t-text);top:62%}
 .st-fg{fill:none;stroke-width:6;stroke-linecap:round}
-.st-tick{stroke:var(--bg);stroke-width:2}
+.st-tick{stroke:var(--ebene-2);stroke-width:2}
 .st-z span.st0,.st-z span.st1,.st-z span.st2{color:color-mix(in srgb,var(--st-t) 82%,var(--ink))}
 .st0{--st:var(--pf-sport2);--st-t:var(--st0-t)} .st1{--st:#FFD60A;--st-t:var(--st1-t)} .st2{--st:var(--rot);--st-t:var(--rot)}
 .st-kB{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:8px 12px} .st-kB .st-zr{grid-column:1/-1;margin-top:0}
 .st-mini{display:block;grid-area:1/2;width:140px;height:44px} .st-mini svg{display:block;width:100%;height:100%;overflow:visible}   /* 23.12. (sein Bild: die Linie stand um ihre eigene Breite zu weit rechts, halb neben der Karte): eigene Hülle wie jeder andere Graph, das svg liegt nicht mehr selbst im Raster des Knopfs */
 .st-kopfg{display:flex;justify-content:center;margin:4px 0 8px}
-.st-satz{margin:12px 4px 4px;line-height:1.45}
+.st-satz{margin:12px 0 4px;line-height:1.45}
 .st-tag svg{width:100%;height:auto;overflow:visible} .st-tag text{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--mid)}
-.st-nacht{fill:color-mix(in srgb,var(--pf-uni) 12%,transparent)}
+.st-nacht{fill:color-mix(in srgb,var(--pf-schlaf) 12%,transparent)}
 /* Zeiträume in der Tageslinie (seine Wahl C, 20.12.): zarte Fläche, farbige Kante oben, Symbol über dem Feld; dafür oben mehr Luft in der Karte */
 .st-tag{padding-top:24px}
 .st-bd.tr,.st-bd.bew{fill:color-mix(in srgb,var(--pf-sport2) 8%,transparent)} .st-bd.ohne{fill:color-mix(in srgb,var(--mid) 8%,transparent)}
-.st-bk.mond{fill:var(--pf-uni)} .st-bk.tr,.st-bk.bew{fill:var(--pf-sport2)} .st-bk.ohne{fill:var(--mid)}
+.st-bk.mond{fill:var(--pf-schlaf)} .st-bk.tr,.st-bk.bew{fill:var(--pf-sport2)} .st-bk.ohne{fill:var(--mid)}
 .st-sy{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round} .st-sy .voll{fill:currentColor;stroke:none}
-.st-sy.mond{color:var(--pf-uni)} .st-sy.tr,.st-sy.bew{color:var(--pf-sport2)} .st-sy.ohne{color:var(--mid)}
+.st-sy.mond{color:var(--pf-schlaf)} .st-sy.tr,.st-sy.bew{color:var(--pf-sport2)} .st-sy.ohne{color:var(--mid)}
 /* Karte „Hoch, Mittel, Gering“ klebte ohne Abstand an der Tageslinie (sein Bild 20.12.): 12 px wie zwischen allen Karten */
 .st-zeit{margin-top:12px}
 .st-zeit{display:grid;gap:12px;padding:16px}
 .st-zz{display:grid;grid-template-columns:64px minmax(0,1fr) 44px 44px;align-items:center;gap:8px;font-size:var(--t-text)}
 .st-zz i{height:6px;border-radius:3px;background:color-mix(in srgb,var(--st) 18%,transparent)} .st-zz em{display:block;height:100%;border-radius:3px;background:var(--st)}
-.st-zz b{font-family:var(--mono);font-weight:400;text-align:right} .st-zz b small{font-size:var(--t-etikett);color:var(--muted)} .st-zz > small{font-family:var(--mono);color:var(--muted);text-align:right}
+.st-zz b{font-family:var(--mono);font-weight:400;text-align:right} .st-zz b small{font-family:var(--body);font-size:var(--t-etikett);color:var(--muted);margin-left:2px} .st-zz > small{font-family:var(--mono);color:var(--muted);text-align:right}
 .vw{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
-.vw-hk .hk-sp{width:100%;height:28px;margin-top:auto} .vw-hk .hk-woche{margin-top:auto;padding-top:8px;gap:4px} .vw-hk .hk-woche i{width:8px;height:8px} .vw-hk .gw-s{font-weight:500}   /* Gewicht und Training im Raster der Vitalwerte (6B) */
+.vw-hk .hk-sp{width:100%;height:28px;margin-top:auto} .vw-hk .hk-woche{margin-top:auto;padding-top:8px;gap:4px} .vw-hk .hk-woche i{width:8px;height:8px} .vw-hk .hk-woche i.heute{box-shadow:0 0 0 1px var(--surface),0 0 0 2px var(--muted)}   /* der Ring um heute stieß an die Punkte daneben */ .vw-hk .gw-s{font-weight:500}   /* Gewicht und Training im Raster der Vitalwerte (6B) */
 
 /* Kopf von Heute: drei Zeichen (19.12., Varianten) */
 .tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px;padding:20px 16px 16px;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand)}   /* seine Wahl C 21.12.: die drei Bögen in einer Karte wie der Rest, mehr Rand innen */
@@ -1849,7 +1853,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 /* Auftrag 19.12. nachmittags: Erholung wie Schlaf (große Zahl mit Stufe, Kacheln), größte Baustelle, breite Kacheln */
 .er-kopf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px;margin-bottom:12px}
 .er-kt{display:grid;gap:4px} .er-kt b{font-size:var(--t-wert);font-weight:600;color:color-mix(in srgb,var(--e1) 82%,var(--ink))} .er-kt span{font-size:var(--t-neben);color:var(--muted);line-height:1.4}
-.sb-zeile{margin:-4px 4px 16px;line-height:1.45} .sb-zeile b{color:var(--ink);font-weight:600}
+.sb-zeile{margin:-4px 0 16px;line-height:1.45} .sb-zeile b{color:var(--ink);font-weight:600}
 .sb-breit{grid-column:1/-1;gap:8px}
 .sb-woche{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:140px;padding:12px 16px}
 .sb-woche span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-height:0}
@@ -3849,13 +3853,13 @@ function gAchseY(sk, Y, VW, w, G = 0) {
   return g;
 }
 function gAchseX(l, base, VW, x0 = 16) {
-  /* x0 gilt nur links (v331): rechts bleiben 16 Rand, sonst rutscht das letzte Datum um die Breite der Spalte nach innen, weg von seinem Strich.
+  /* x0 gilt nur links (v331): rechts endet das Datum unter dem letzten Punkt (im Kasten seit 23.12., davor 16 Rand), sonst rutscht das letzte Datum um die Breite der Spalte nach innen, weg von seinem Strich.
      Bausitzung 2 (3C): Mit der Spalte links ist die Achse schmaler; ein Datum, das seinen Nachbarn berühren würde, fällt weg (Anfang und Ende bleiben immer). Breite: 6,7 je Zeichen, 12 Luft */
-  const bx = (q, i, n) => { const w = String(q[1]).length * 6.7, x = clamp(q[0], x0, VW - 16); return i === 0 ? [x, x + w] : i === n - 1 ? [x - w, x] : [x - w / 2, x + w / 2]; };
+  const bx = (q, i, n) => { const w = String(q[1]).length * 6.7, x = clamp(q[0], x0, VW - G_RAND); return i === 0 ? [x, x + w] : i === n - 1 ? [x - w, x] : [x - w / 2, x + w / 2]; };
   if (l.length > 2) { const n = l.length, ende = bx(l[n - 1], n - 1, n), bleibt = [l[0]]; let r = bx(l[0], 0, n)[1];
     for (let i = 1; i < n - 1; i++) { const b = bx(l[i], i, n); if (b[0] > r + 12 && b[1] < ende[0] - 12) { bleibt.push(l[i]); r = b[1]; } }
     bleibt.push(l[n - 1]); l = bleibt; }
-  return l.map((q, i) => { const x = clamp(q[0], x0, VW - 16), a = i === 0 ? 'start' : i === l.length - 1 ? 'end' : 'middle';
+  return l.map((q, i) => { const x = clamp(q[0], x0, VW - G_RAND), a = i === 0 ? 'start' : i === l.length - 1 ? 'end' : 'middle';
     return '<line class="g-tick" x1="' + q[0].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y1="' + base + '" y2="' + (base + 4) + '"/><text class="g-ax" text-anchor="' + a + '" x="' + x.toFixed(1) + '" y="' + (base + 17) + '">' + q[1] + '</text>'; }).join('');
 }
 /* Daten für die Achse unten: Anfang, zwei Zwischenstellen, Ende („heute“, wenn es heute ist); X wandelt einen Tag in die Stelle */
@@ -3991,7 +3995,9 @@ $('#scroll').addEventListener('click', e => {
 /* Zeile mit einer Aktion in einer aufgeklappten Liste, z. B. „+ Fixkosten“ als letzte Zeile. Mit info (ein INFO()) steht rechts neben der Aktion ein „i“. */
 const actRow = (attr, text, plus, info) => '<li' + (info ? ' class="irow"' : '') + '><button type="button" class="two act" ' + attr + '><span class="l">' + (plus ? PLUS : '') + '<span>' + text + '</span></span></button>' + (info || '') + '</li>';
 /* Kennzahl-Kachel. Ohne Wert (Strich) gibt es keine Kachel: Eine Reihe aus Strichen wirkt unfertig. Die übrigen Kacheln der Reihe teilen sich die Breite. */
-const fig = (val, unit, label) => val === '–' ? '' : '<div class="fig"><b>' + val + (unit ? '<small>' + unit + '</small>' : '') + '</b><span>' + label + '</span></div>';
+/* Einheit in der Zahl selbst („+4,5 %“, „119 min/Woche“, auch in einer farbigen Spanne): steht klein wie jede andere (Design-Audit 23.12.) */
+const figE = v => v.replace(/^((?:<span[^>]*>)?[^<]*\d)([\s\u202f]+(?:%|\/?[A-Za-z][A-Za-z/ ]*))(<\/span>)?$/, (m, z, e, s) => z + '<small class="fe">' + e + '</small>' + (s || ''));
+const fig = (val, unit, label) => val === '–' ? '' : '<div class="fig"><b>' + (unit ? val + '<small>' + unit + '</small>' : figE(val)) + '</b><span>' + label + '</span></div>';
 
 function gewichtRender() {
   const el = $('#v-gewicht');
@@ -4513,7 +4519,7 @@ function runSVG(runs, metric) {
   }
   const line = kurve(pts.map((r, i) => [X(i), Y(val(r))]));
   s += gFlaeche(line, f(X(0)), base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
-  s += '<text x="' + L + '" y="' + (VH - 6) + '">' + dRow(pts[0].d) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + dRow(pts[pts.length - 1].d) + '</text>';
+  s += '<text x="' + L + '" y="' + (VH - 6) + '">' + dRow(pts[0].d) + '</text><text text-anchor="end" x="' + (VW - R) + '" y="' + (VH - 6) + '">' + dRow(pts[pts.length - 1].d) + '</text>';
   return s + '</svg>';
 }
 /* Auswahlmenü wie in iOS (v152): ein Knopf mit dem Gewählten und einem Pfeil; ein Tipp klappt darunter eine Liste auf (deckend, weil sie mitscrollt: kein Milchglas),
@@ -4540,7 +4546,7 @@ function balken(cls, x, y, w, h, ab) {
   return '<path class="' + cls + '" data-bx="' + f(x + w / 2) + '" d="' + d + '"/>';
 }
 function kmBarsSVG(vals, label, hl, fmtV) {
-  const VW = G_VW, VH = 170, L = 50, R = 14, T0 = 10, B = 22;
+  const VW = G_VW, VH = 170, L = 50, R = G_RAND, T0 = 10, B = 22;
   let hi = Math.max.apply(null, vals.concat([5]));
   const step = [2, 5, 10, 20, 25, 50, 100, 200, 500].find(x => x >= hi / 3) || 1000;
   hi = Math.ceil(hi / step - 1e-9) * step;
@@ -4560,7 +4566,7 @@ function kmBarsSVG(vals, label, hl, fmtV) {
 const rasterSVG = (lo, hi, step, Y, L, x2) => { let s = ''; for (let v = lo; v <= hi + 1e-9; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + x2 + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text x="0" y="' + (Y(v) + 4).toFixed(1) + '">' + v + '</text>'; return s; };
 /* Tempo je Belastung (v229): ein Balken je Belastung in km/h. Die Achse beginnt knapp unter der langsamsten, sonst sähe man den Abfall zum Ende nicht. */
 function ivSVG(iv) {
-  const VW = G_VW, VH = 140, L = 30, R = 14, T0 = 12, B = 22, v = iv.map(b => b[0] / b[1] * 3.6), n = v.length;
+  const VW = G_VW, VH = 140, L = 30, R = G_RAND, T0 = 12, B = 22, v = iv.map(b => b[0] / b[1] * 3.6), n = v.length;
   let lo = Math.min.apply(null, v) - 1, hi = Math.max.apply(null, v);
   const step = [1, 2, 5].find(x => x >= (hi - lo) / 3) || 5; lo = Math.max(0, Math.floor(lo / step) * step); hi = Math.max(lo + step, Math.ceil(hi / step - 1e-9) * step);
   const Y = x => T0 + (hi - x) / (hi - lo) * (VH - T0 - B), slot = (VW - L - R) / n, bw = Math.min(28, slot * 0.6), f = x => x.toFixed(1);
@@ -4571,7 +4577,7 @@ function ivSVG(iv) {
 }
 /* Kilometer je Woche (v229), gestapelt: unten locker (blasser), oben hart (kräftig). Unter jedem Balken der Montag der Woche. */
 function wochenSVG(w) {
-  const VW = G_VW, VH = 150, L = 30, R = 14, T0 = 10, B = 22;
+  const VW = G_VW, VH = 150, L = 30, R = G_RAND, T0 = 10, B = 22;
   let hi = Math.max.apply(null, w.map(q => q.l + q.h).concat([5]));
   const step = [2, 5, 10, 20, 25, 50, 100].find(x => x >= hi / 3) || 200; hi = Math.ceil(hi / step - 1e-9) * step;
   const Y = v => T0 + (hi - v) / hi * (VH - T0 - B), slot = (VW - L - R) / w.length, bw = slot * 0.56, f = x => x.toFixed(1);
@@ -4613,7 +4619,7 @@ const kKey = (r, w, h) => r.id + ':' + w + 'x' + h + 'd';
 const kKann = r => !!(HUELLE && hInfo.route && r && (r.rt || (r.dv === 3 && /^[0-9A-Fa-f]{8}-/.test(r.h || ''))));
 /* Verdeckt unten (4-16, v331): Auf der Laufseite liegt die Zahlenleiste auf der Karte (rund 100 von 300 Punkten). Die Strecke liegt darum im freien Teil darüber; die iPhone-App bekommt das Maß
    als „unten“ und rückt den Ausschnitt ebenso (ab 4.6, ältere überlesen es). */
-const K_LEISTE = 100;
+const K_LEISTE = 100;   // auf schmalen iPhones wird das Bild kleiner, die Leiste nicht: dort im selben Verhältnis mehr (Design-Audit 23.12., 320 px: Die Leiste verdeckte den unteren Teil der Strecke)
 function karteXY(rt, w, h0, unten) {
   const h = h0 - (unten || 0), br = rt.map(p => p[0]), la = rt.map(p => p[1]), b0 = Math.min(...br), b1 = Math.max(...br), l0 = Math.min(...la), l1 = Math.max(...la), kx = Math.cos((b0 + b1) / 2 * Math.PI / 180);
   const sx = (l1 - l0) * kx || 1e-6, sy = (b1 - b0) || 1e-6, f = Math.min((w - 40) / sx, (h - 40) / sy), ox = (w - sx * f) / 2, oy = (h - sy * f) / 2;
@@ -4707,14 +4713,14 @@ function lKurve(r, art) {
   else if (art === 'hoehe' && r.rt) { p = r.rt.map((q, i) => [q[2], mittelV(r.rt.slice(Math.max(0, i - 3), i + 4).map(x => x[3]))]); fm = v => n0(v) + ' m'; farbe = 'var(--ink)'; }
   else if (r.ku) { p = r.ku.v.map((v, i) => [i * r.ku.z, v >= 30 ? 36000 / v : null]); fm = v => fmtPace(v); farbe = 'var(--good)'; um = true; }
   p = p.filter(q => q[1] != null && isFinite(q[1])); if (p.length < 3) return '';
-  const VW = G_VW, VH = 120, T0 = 12, B = 20, R = 40, vs = p.map(q => q[1]), so = vs.slice().sort((a, b) => a - b),
+  const VW = G_VW, VH = 120, T0 = 12, B = 20, R = 44, vs = p.map(q => q[1]), so = vs.slice().sort((a, b) => a - b),
     /* Ein Halt an der Ampel drückte die ganze Kurve platt (v331): Sind höchstens 5 % der Punkte viel langsamer als der Rest (über das 1,5-Fache der übrigen Spanne hinaus), endet die Achse beim Rest,
        und der Ausreißer steht am Rand. Trabpausen sind mehr als 5 % und bleiben ganz. */
     g95 = so[Math.max(0, Math.ceil(so.length * 0.95) - 1)], lo = so[0], hi = um && so[so.length - 1] > g95 + Math.max((g95 - lo) * 0.5, g95 * 0.05) ? g95 : so[so.length - 1], sp = Math.max(hi - lo, Math.abs(hi) * 0.02, 1e-6), t1 = p[p.length - 1][0] || 1;
   const X = t => t / t1 * (VW - R), Y = v => T0 + (um ? (Math.min(v, hi) - lo) / sp : (hi - v) / sp) * (VH - T0 - B), pts = p.map(q => [X(q[0]), Y(q[1])]), line = kurve(pts), oben = um ? lo : hi, unten = um ? hi : lo;
   return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Verlauf"' + scrubAttr(p.map((q, i) => [pts[i][0], pts[i][1], fmtDauer(q[0]) + ' · ' + fm(q[1]) + (art === 'tempo' || !art ? ' /km' : art === 'puls' ? ' /min' : '')]), 'l-k') + ' data-lk="' + esc(r.id) + '" data-t1="' + t1 + '" data-w="' + (VW - R) + '" style="--lk:' + farbe + '">' +
     '<line x1="0" x2="' + (VW - R) + '" y1="' + Y(oben) + '" y2="' + Y(oben) + '"/><line x1="0" x2="' + (VW - R) + '" y1="' + Y(unten) + '" y2="' + Y(unten) + '"/>' +
-    '<text x="' + (VW - 12) + '" y="' + (Y(oben) + 4) + '" text-anchor="end">' + fm(oben) + '</text><text x="' + (VW - 12) + '" y="' + (Y(unten) + 4) + '" text-anchor="end">' + fm(unten) + '</text>' +
+    '<text x="' + VW + '" y="' + (Y(oben) + 4) + '" text-anchor="end">' + fm(oben) + '</text><text x="' + VW + '" y="' + (Y(unten) + 4) + '" text-anchor="end">' + fm(unten) + '</text>' +
     gFlaeche(line, 0, VH - B, '', VW - R, 'l-flaeche') + '<path class="l-linie" d="' + line + '"/><text x="0" y="' + (VH - 4) + '">0:00</text><text x="' + (VW - R) + '" y="' + (VH - 4) + '" text-anchor="end">' + fmtDauer(t1) + '</text></svg>';
 }
 /* Karte mit Umschalter der Färbung, Legende und der verbundenen Kurve */
@@ -4745,7 +4751,7 @@ function laufSeiteHTML(id) {
   const gross = [['Distanz', kmf(r.m), 'km', dT(ein.m, v => sg(v / 1000, x => kg(x, 1)))], ['Pace', fmtPace(r.pace), '/km', dT(ein.pace, v => sg(v, x => n0(x) + ' s'))], ['Zeit', fmtDauer(r.s), '', '']];
   const klein = [r.hr ? ['Ø Puls', n0(r.hr), '', dT(ein.hr, v => sg(v, n0))] : null, r.eff ? ['m/Schlag', kg(r.eff, 2), '', dT(ein.eff, v => sg(v, x => kg(x, 2)))] : null, r.hm != null ? ['Anstieg', n0(r.hm), 'm', ''] : r.ka ? ['Aktiv', n0(r.ka), 'kcal', ''] : null].filter(Boolean);
   const zahl = (q, cls) => '<div class="' + cls + '"><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b>' + (q[3] || '') + '</div>';
-  const k = karteHTML(r, 390, 300, K_LEISTE), leiste = '<div class="l-glas">' + gross.map(q => '<div><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b>' + (q[3] || '') + '</div>').join('') + '</div>';
+  const k = karteHTML(r, 390, 300, Math.round(K_LEISTE * Math.max(1, 374 / (innerWidth - 16)))), leiste = '<div class="l-glas">' + gross.map(q => '<div><span>' + q[0] + '</span><b>' + q[1] + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</b>' + (q[3] || '') + '</div>').join('') + '</div>';
   let h = (k ? '<div class="l-buehne"><button type="button" class="l-karte" data-t="karte" data-id="' + esc(r.id) + '" aria-label="Karte im Vollbild">' + k + '</button>' + leiste + '</div>' : '<div class="l-gross">' + gross.map(q => zahl(q, 'l-z')).join('') + '</div>') +
     kopf + fazit + (klein.length ? '<div class="l-klein">' + klein.map(q => zahl(q, 'l-z')).join('') + '</div>' : '') + lKarteBlock(r, 390, 300, true);
   if (g) { /* bis 2 % andere Länge ist die Zeit der genaue Vergleich (dieselbe Runde, nur GPS); darüber zählt die Pace, sonst wäre der kürzere Weg „schneller“ (v331) */
@@ -5107,7 +5113,7 @@ function fEbeneHTML() {
     (fm ? fm.defs : '') + gAchseY(sk, Y, VW, v => q.w(v), G) + gFlaeche(line, G, base, fm && fm.flaeche) + '<path class="g-trend" d="' + line + '"' + (fm ? fm.linie : '') + '/>' + gEnd(line, fm && fm.ende) + gAchseX(gDaten(a.d, z.d, X), base, VW, G) + '</svg>';
   /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert als kleine Kachel (Variante A, seine Wahl offen gelassen, mein Vorschlag) */
   const zr = fZrZeile(a.d, z.d),
-    hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v) + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
+    hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v).replace(/ %$/, '</span><span class="unit">%') + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
     gr = '<div class="a-graph w-graph f-g">' + svg + '</div>', bw = q.w(best.v), bd = dKurzJ(best.d);
   return hero() + zr + gr + '<div class="figs">' + fig(bw, '', 'Bester Wert · ' + bd) + (anf.d !== a.d && !q.ob ? fig(q.w(anf.v), '', 'Beginn · ' + dKurzJ(anf.d)) : '') + '</div>';
 }
@@ -6530,7 +6536,7 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots, um, l0 = 16) {   
     const line = kurve(pts.map((q, i) => [X(i), Y(q.v)]));
     s += gFlaeche(line, f(X(0)), base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   }
-  s += '<text x="' + L + '" y="' + (VH - 6) + '">' + (slots ? slots[0] : fd(pts[0].d)) + '</text><text text-anchor="end" x="' + (VW - R - 14) + '" y="' + (VH - 6) + '">' + (slots ? slots[slots.length - 1] : fd(pts[pts.length - 1].d)) + '</text>';
+  s += '<text x="' + L + '" y="' + (VH - 6) + '">' + (slots ? slots[0] : fd(pts[0].d)) + '</text><text text-anchor="end" x="' + (VW - R) + '" y="' + (VH - 6) + '">' + (slots ? slots[slots.length - 1] : fd(pts[pts.length - 1].d)) + '</text>';
   return s + '</svg>';
 }
 /* Verlauf einer Übung als Bausteine: Kennzahlen (auch im laufenden Training), Graph und Einheiten (im Blatt der Übung). full = Einheiten, alt nach neu */
@@ -8957,7 +8963,7 @@ function eStartHTML() {
     actRow('data-h="export"', 'Sicherung speichern') + actRow('data-h="import"', 'Sicherung einlesen') +
     (au ? actRow('data-h="ordner"', '<span id="bk-ord">' + esc(bkOrd()) + '</span>', false, INFO('bk')) + (au.ordner ? actRow('data-h="ordnerweg"', 'Ordner nicht mehr benutzen') : '') : '') + '</ul>' +
     (au ? '<p class="note" id="bk-err"' + (au.fehler ? '' : ' hidden') + '>' + esc(au.fehler) + '</p><p class="note" id="info-bk" hidden>Die App legt bei jeder Änderung von selbst eine Sicherung ab: in „Dateien“ unter „Auf meinem iPhone › Track.“, je Tag eine Datei, die neuesten 14 bleiben. Wird die App gelöscht, sind auch diese Dateien weg. Mit einem Ordner in iCloud Drive liegt dort zusätzlich immer eine Kopie, und die Erinnerung an die Sicherung entfällt. Was sonst in dem Ordner liegt, bleibt unberührt. Zurückholen geht über „Sicherung einlesen“.</p>' : '') +
-    '<ul class="entries es-navs">' + seiten.map(k => '<li><button type="button" class="two es-nav" data-h="seite" data-v="' + k + '"><span class="ei" style="--c:' + E_SEITEN[k][1] + '">' + ES_SYM[k] + '</span><span class="l"><span>' + E_SEITEN[k][0] + '</span></span><b class="dim">' + eWert(k) + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
+    '<ul class="entries es-navs">' + seiten.map(k => '<li><button type="button" class="two es-nav" data-h="seite" data-v="' + k + '"><span class="ei" style="--c:' + E_SEITEN[k][1] + '">' + ES_SYM[k] + '</span><span class="l"><span>' + E_SEITEN[k][0] + '</span></span><b class="dim txt">' + eWert(k) + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
     /* P10: unten „Über Track.“ und, rot und mittig, „Alle Daten löschen“; beides nicht in ?gym (Bilanz. zeigt Gym im Rahmen und teilt im selben Browser den Speicher mit Track.) */
     (GYM ? '' : '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="ueber"><span class="ei" style="--c:' + E_SEITEN.ueber[1] + '">' + ES_SYM.ueber + '</span><span class="l"><span>Über Stride.</span></span><b class="dim">' + CHEV(1) + '</b></button></li></ul>' +
       '<button type="button" class="ghost danger es-weg" data-h="weg">Alle Daten löschen</button>');
@@ -10827,7 +10833,7 @@ function slVergleich(tag) {
   else if (m.some(v => typeof v !== 'number')) return '';
   const max = Math.max.apply(null, ps.map(p => Math.max(m[p], sn.p && sn.p[p] || 0))) * 1.08 || 1;
   /* Die Dauer steht schon in den Phasen darüber: hier nur Balken, Strich für den Ø und die Abweichung (v257, Sichtprüfung: nichts doppelt) */
-  const ab = d => { d = Math.round(d); const a = Math.abs(d); return (d > 0 ? '+' : d < 0 ? '−' : '±') + (a >= 60 ? Math.floor(a / 60) + ':' + pad(a % 60) + ' h' : a + ' min'); };
+  const ab = d => { d = Math.round(d); const a = Math.abs(d); return (d > 0 ? '+' : d < 0 ? '−' : '±') + (a >= 60 ? Math.floor(a / 60) + ':' + pad(a % 60) : a + ' min'); };
   return '<div class="card sl-vg">' + ps.map(p => { const v = m[p], q = sn.p ? sn.p[p] : null, rek = slRekord(PK[p], tag);
     return '<button type="button" class="sl-v" data-slm="' + PK[p] + '" style="--c:var(--ph' + p + ')"><span>' + PH[p] + (rek ? POKAL : '') + '</span><span class="sl-vb"><i style="width:' + (v / max * 100).toFixed(1) + '%"></i>' + (q != null ? '<em style="left:' + (q / max * 100).toFixed(1) + '%"></em>' : '') + '</span><b>' + (q != null ? ab(v - q) : '') + '</b><small>' + (q != null ? 'Ø ' + slHM(q) : '') + '</small></button>'; }).join('') + '</div>';
 }
@@ -10851,7 +10857,7 @@ function sbBedarfHTML(tag) {
     (h.eff != null ? '<div class="sl-bz"><span class="l"><span>Effizienz</span><small>vom Einschlafen bis zum Aufwachen</small></span><b>' + Math.round(h.eff) + '<small> %</small></b></div>' : '') + '</div>';
   if (b) {
     const l = slFenster(tag, 7), mx = Math.max(h.bed, ...l.map(d => slMin(T.kp[d]))) * 1.05;
-    r += secHTML('Bilanz', slFmtT(slmVon('bil'), b.v)) + '<div class="card sb-woche">' + l.map(d => { const m = slMin(T.kp[d]); return '<span class="' + (m < h.bed ? 'zu' : '') + '"><b><i style="height:' + (m / mx * 100).toFixed(1) + '%"></i></b><small>' + DF_SHORT.format(parseKey(d)).slice(0, 2) + '</small></span>'; }).join('') +
+    r += secHTML('Bilanz', slFmtT(slmVon('bil'), b.v)) + '<div class="card sb-woche">' + l.map(d => { const m = slMin(T.kp[d]); return '<span class="' + (m < h.bed ? 'zu' : '') + '"><b><i style="height:' + (m / mx * 100).toFixed(1) + '%"></i></b><small>' + parseKey(d).getDate() + '.</small></span>'; }).join('') +
       '<em style="bottom:' + (32 + h.bed / mx * 96).toFixed(1) + 'px"></em></div>';
   }
   return r;
@@ -10871,8 +10877,7 @@ function paintSchlaf() {
     h = slZeile(slTeile(tag, n), tag);
     h += secHTML('Schlafphasen', p[3] != null ? oT : '') + slStapel(tag, n) + (p[3] != null ? fs(fig(slHM(p[3]), 'Std', 'Tief'), fig(slHM(p[1]), 'Std', 'REM'), fig(slHM(p[0]), 'Std', 'Wach')) : '') +
       secHTML('Rhythmus', oT) + slRhythmus(tag, n) + fs(fig(o(s.bett, slUhr), '', 'Eingeschlafen'), fig(o(s.auf, slUhr), '', 'Aufgewacht'), ((r) => r != null ? fig('±' + r, 'min', 'Ø Rhythmus') : '')(slMittel(slRhy, tag, N))) +
-      secHTML('Dauer') + slDauer(tag, n) + fs(fig(o(s.dauer, slHM), 'Std', 'Ø Schlaf'), fig(o(s.kurz, slHM), 'Std', 'Kürzeste'), fig(o(s.lang, slHM), 'Std', 'Längste')) +
-      ((e) => e != null ? fs(fig(String(e), '%', 'Ø Effizienz'), '', '') : '')(slMittel(slEff, tag, N));
+      secHTML('Dauer') + slDauer(tag, n) + ((e) => '<div class="figs' + (e != null ? ' vier' : '') + '">' + fig(o(s.dauer, slHM), 'Std', 'Ø Schlaf') + (e != null ? fig(String(e), '%', 'Ø Effizienz') : '') + fig(o(s.kurz, slHM), 'Std', 'Kürzeste') + fig(o(s.lang, slHM), 'Std', 'Längste') + '</div>')(slMittel(slEff, tag, N));
   } else {
     h = slKopf(nTitel(tag) + '<span>' + nUhr(x.na) + '–' + nUhr(x.nb) + '</span>');
     const ph = phasenHTML(tag, true), vg = slVergleich(tag);
@@ -11446,7 +11451,7 @@ function blEbeneHTML(k) {
   const g = pts.length >= 2 ? gHuelle(nSVG(pts.map(q => { const y = schnitt(q.v); return [q.i, y, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + blZahl(w, y) + u]; }), w.k === 'ht' ? b : null, [], w, slDaten(z, tag), pts.length - 1, [0, z.k - 1], true, w.k === 'ht' ? undefined : b), 'nk-card') : l.length > 1 ? ZR_LEER : '';
   return '<section class="hero w-hero"><p class="date">' + (v != null ? 'Heute' : 'Zuletzt · ' + dKurzJ(l[l.length - 1][2])) + '</p><h1><span class="num">' + blZahl(w, v != null ? v : l[l.length - 1][1]) + '</span>' + (w.u ? '<span class="unit">' + w.u + '</span>' : '') + '</h1>' +
     '<p class="sub">Ø ' + (w.k === 'ex' ? 'je Tag mit Training ' : slRN(slR()) + ' ') + blZahl(w, m) + u + (b ? ' · üblich ' + blZahl(w, b[0]) + '–' + blZahl(w, b[1]) + u : '') + '</p></section>' + slZeile(z, tag) + g +
-    '<div class="figs">' + fig(blZahl(w, hi[1]) + u, '', 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]) + u, '', 'Tiefster · ' + dKurzJ(lo[2])) + '</div>';
+    '<div class="figs">' + fig(blZahl(w, hi[1]), w.u, 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]), w.u, 'Tiefster · ' + dKurzJ(lo[2])) + '</div>';
 }
 function blKachel(w, tag) {
   const v = w.v(tag); if (v == null) return '';
@@ -11547,7 +11552,7 @@ function stBlattHTML() {
   const tr = [['Stresswert', 0], ['Wach', 1], ['Im Schlaf', 2]].map(([n, i]) => { const l = []; for (let k = 30; k >= 0; k--) { const t = keyOf(addDays(parseKey(tag), -k)), y = (T.kp[t] || {}).sz; if (y && y[i] != null) l.push([t, y[i]]); }
     const v = (x.sz || [])[i]; if (v == null) return ''; const bb = hBand(l, tag, 6), st = !bb ? '' : v > bb[1] ? 'über normal' : v < bb[0] ? 'unter normal' : 'normal', c = st === 'über normal' ? ' aus' : st === 'unter normal' ? ' gut' : '';
     return '<div class="gwk' + c + '" role="group" style="--pg:' + ST_F[stStufe(v)] + '"><span class="nw-n">' + n + '</span><b>' + v + '</b>' + (bb ? nLeiste(v, { m: (bb[0] + bb[1]) / 2, lo: bb[0], hi: bb[1] }) : '') + (st ? '<span class="gw-s' + (c ? ' gw-' + c.trim() : '') + '">' + st + '</span>' : '') + '</div>'; }).join('');
-  return h + (tr ? secHTML('Trends') + '<div class="gw-raster">' + tr + '</div>' : '');
+  return h + (tr ? secHTML('Trends') + '<div class="gw-raster drei">' + tr + '</div>' : '');
 }
 function blSeiteHTML() {
   const tag = todayKey(), q = blTag(tag), zb = blZielB(tag);
@@ -12266,7 +12271,7 @@ const alTx = v => { const t = kg(Math.abs(v)); return (v < 0 && t !== '0,0' ? '�
    dann je Teil sein Wert und seine Jahre (Tipp: Quelle), zuletzt „Wie gerechnet“. Ohne Geburtstag ein Knopf in die Einstellungen. */
 const alJ1 = j => signed(j);   /* wie beim Gewicht: kein Vorzeichen vor „0,0“ (Audit 21.12., T1c-5) */
 const AL_W = { vo: x => kg(x) + ' ml/kg/min', rp: x => Math.round(x) + ' /min', sc: x => Math.round(x).toLocaleString('de-DE') + ' am Tag', ex: x => Math.round(x) + ' min/Woche',
-  kr: x => Math.round(x) + ' min/Woche', sl: x => fmtHM(x * 60), sri: x => Math.round(x) + ' von 100' };
+  kr: x => Math.round(x) + ' min/Woche', sl: x => slHM(x) + ' Std', sri: x => Math.round(x) + ' von 100' };
 function alHTML() {
   const tk = todayKey();
   if (!isKey(E.geb)) return emptyHTML('gewicht', NAM.age, 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Stride. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
@@ -12287,7 +12292,7 @@ function openAlter(k) {
   const a = alRechne(todayKey()); if (!a) return;
   const t = k && a.teile.find(x => x.k === k), q = k && AL_TEILE.find(x => x.k === k);
   $('#al-title').textContent = t ? t.n : 'Wie gerechnet';
-  $('#al-body').innerHTML = t ? '<div class="figs"><div class="fig"><b>' + AL_W[k](t.x) + '</b><small>Schnitt</small></div><div class="fig"><b>' + alJ1(t.j) + ' J</b><small>Alter</small></div></div><p class="note al-q">' + esc(q.q) + '</p>' +
+  $('#al-body').innerHTML = t ? '<div class="figs">' + fig(AL_W[k](t.x), '', 'Schnitt') + fig(alJ1(t.j) + ' J', '', 'Alter') + '</div><p class="note al-q">' + esc(q.q) + '</p>' +
       (AL_G[k] < 1 && !(k === 'rp' && a.teile.every(x => x.k !== 'vo')) ? '<p class="note">Zählt ' + (AL_G[k] === 0.5 ? 'halb' : 'zu drei Vierteln') + ', weil es sich mit anderen Teilen überschneidet.</p>' : '')
     : '<p class="note al-q">Für jeden Teil zeigen große Studien, wie stark er das Sterberisiko verändert (Hazard Ratio). Stride. vergleicht deinen Schnitt der letzten 180 Tage mit einem typischen Menschen ' +
       'und rechnet das Risiko in Jahre um: Bei Erwachsenen verdoppelt es sich rund alle 8 Jahre (Gompertz-Gesetz), doppeltes Risiko sind also 8 Jahre. Die Summe kommt auf dein echtes Alter (' + kg(a.echt) + ').</p>' +

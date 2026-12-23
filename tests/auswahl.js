@@ -36,7 +36,7 @@ lauf(async () => {
         return { farbe: c.color, tinte: getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(), grund: c.backgroundColor, ring: v.content, zeiger: v.pointerEvents,
           nGrund: cn.backgroundColor, nBild: cn.backgroundImage, nRing: getComputedStyle(n, '::before').content, nKante: cn.boxShadow !== 'none' }; }, SEL);
       P.ok('Schrift in der Tinte, Fläche Stufe 3 (im Blatt 18 % Weiß), der Ring fängt keine Tipps', st.farbe === 'rgb(245, 245, 247)' && st.tinte.toUpperCase() === '#F5F5F7' && st.grund === 'rgba(255, 255, 255, 0.18)' && st.ring !== 'none' && st.zeiger === 'none', JSON.stringify(st));
-      P.ok('Gegenfall: nicht gewählter Reiter behält seine Fläche (Stufe 1) und Kante, ohne Ring', st.nGrund === 'rgba(255, 255, 255, 0.07)' && st.nBild === 'none' && st.nRing === 'none' && st.nKante, JSON.stringify(st));
+      P.ok('Gegenfall: nicht gewählter Reiter behält seine Fläche (Ebene 3 auf dem Blatt) und Kante, ohne Ring', st.nGrund === 'rgb(33, 33, 36)' && st.nBild === 'none' && st.nRing === 'none' && st.nKante, JSON.stringify(st));
       // Lage: alle Reiter gleich hoch und auf einer Linie, die Zeile schneidet das äußere Pixel nicht ab, nichts rollt quer mit
       const lage = await p.evaluate(() => { const t = document.querySelector('#l-tabs'), r = t.getBoundingClientRect(), k = [...t.querySelectorAll('.lx-tab')].map(e => e.getBoundingClientRect());
         return { oben: k.map(b => Math.round((b.top - r.top) * 100) / 100).join(','), hoch: k.map(b => b.height).join(','), zeile: r.height, doc: document.documentElement.scrollWidth - innerWidth,
@@ -45,7 +45,7 @@ lauf(async () => {
       // wechseln: der neue Reiter trägt die Linie, der alte hat wieder seine Fläche
       await p.click('#l-tabs .lx-tab:nth-child(1)'); await p.waitForTimeout(300);
       const pr2 = await profil(o, hp, SEL, s), alt = await p.evaluate(() => { const e = document.querySelectorAll('#l-tabs .lx-tab')[1]; return getComputedStyle(e).backgroundColor + ' ' + getComputedStyle(e, '::before').content; });
-      P.ok('nach dem Wechsel: neuer Reiter mit Linie auf Stufe 3, der alte wieder leise (Stufe 1, ohne Ring)', gegenBild(pr2, s, true, 0, true) === '' && alt === 'rgba(255, 255, 255, 0.07) none', gegenBild(pr2, s, true, 0, true) + ' / ' + alt);
+      P.ok('nach dem Wechsel: neuer Reiter mit Linie auf Stufe 3, der alte wieder leise (Stufe 1, ohne Ring)', gegenBild(pr2, s, true, 0, true) === '' && alt === 'rgb(33, 33, 36) none', gegenBild(pr2, s, true, 0, true) + ' / ' + alt);
     }
     fehler.push(...o.fehler); await o.browser.close();
   }
@@ -89,7 +89,7 @@ lauf(async () => {
     const da = await profil(o, hp, '#es-body .es-ger .chip[aria-pressed="true"]', 3), weg = await profil(o, hp, '#es-body .es-ger .chip[aria-pressed="false"]', 3);
     const mi = pr => pr.ze[14 * 3][0], klar = mi(da) - mi(weg);   // Fläche 8 Punkte hinter der linken Kante, vor dem Wort: gewählt gegen nicht gewählt
     const st = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('#es-body .es-ger .chip[aria-pressed="false"]')); return c.boxShadow + ' ' + c.backgroundColor + ' ' + c.color; });
-    P.ok('Ausstattung: zwei Geräte da (Linie wie im Bild, Fläche Stufe 3), die übrigen als leise Kapsel (Stufe 1, Kante, leise Schrift), gewählt klar heller', an.split(',').filter(x => x === 'true').length === 2 && gegenBild(da, 3, true, 0, true) === '' && klar >= 15 && st === 'rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset rgba(255, 255, 255, 0.07) rgb(161, 161, 166)', an + ' / ' + gegenBild(da, 3, true, 0, true) + ' / heller um ' + klar + ' / ' + st);
+    P.ok('Ausstattung: zwei Geräte da (Linie wie im Bild, Fläche Stufe 3), die übrigen als leise Kapsel (Ebene 4 im Kasten, Kante, leise Schrift), gewählt klar heller', an.split(',').filter(x => x === 'true').length === 2 && gegenBild(da, 3, true, 0, true) === '' && klar >= 15 && st === 'rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset rgb(44, 44, 48) rgb(161, 161, 166)', an + ' / ' + gegenBild(da, 3, true, 0, true) + ' / heller um ' + klar + ' / ' + st);
     fehler.push(...o.fehler); await o.browser.close();
   }
 
