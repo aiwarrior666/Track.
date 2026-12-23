@@ -2,6 +2,15 @@
 
 Gilt für jeden Review: den eigenen nach dem Bauen, `/code-review` und den frischen Prüf-Agenten. Punkt für Punkt gegen den Diff und die Funktionen, die er berührt, abhaken. Entstanden aus den Funden vom 4.12. (v214 bis v216), die ein Review direkt nach dem Bauen übersehen hatte, und aus der externen Prüfung am 13./14.12. (v288: zehn Fehler, die 1.769 grüne Tests nicht zeigten).
 
+## Durchdacht von Anfang bis Ende (sein Wort 23.12.: jede Kleinigkeit „durchdacht von Anfang bis Ende … der Nutzer soll das Gefühl haben, ist echt durchdacht, gut gebaut“)
+Gilt für jedes Teil, das gebaut oder angefasst wird, auch das kleinste. Ein Teil ist erst fertig, wenn alle Punkte stimmen; dann erst das nächste.
+- **Zweck:** Welche Frage im Alltag beantwortet es? Gibt es keine, kommt es weg.
+- **Richtig:** Stimmt die Zahl, woher kommt sie, passt sie zu dem, was die Uhr wirklich messen kann?
+- **Jede Lage:** erster Tag, wenige Daten, Uhr nicht getragen, Messung fehlt, sehr hohe und sehr niedrige Werte. Nie eine leere oder falsche Anzeige, sondern ehrlich sagen, was fehlt.
+- **Verständlich:** ohne Vorwissen lesbar; Antippen erklärt, warum die Zahl so ist und was sie heute heißt.
+- **Weg:** öffnen, lesen, tippen, zurück. Nichts springt, nichts lädt sichtbar nach, nichts führt ins Leere.
+- **Überall gleich:** dieselbe Sache heißt, aussieht und reagiert auf jeder Seite gleich; zwei Seiten widersprechen sich nie.
+
 ## Vor dem Eingriff (bei jeder Fehlerkorrektur und jeder Änderung an Daten)
 - Vom Alltagsschritt her: Was sieht er vor dem Tippen, was will er als Nächstes tun, woran erkennt er, dass es geklappt hat?
 - In einem Satz: Was muss nach der Handlung erhalten bleiben?
