@@ -1,0 +1,24 @@
+import gi,sys,json
+gi.require_version('Gtk','4.0'); gi.require_version('WebKit','6.0')
+from gi.repository import Gtk,WebKit,GLib
+url,aus=sys.argv[1],sys.argv[2]; d=json.load(open('wk.json')); Gtk.init(); Gtk.Settings.get_default().set_property("gtk-enable-animations",False)
+u=WebKit.UserContentManager()
+u.add_script(WebKit.UserScript.new("window.webkit={messageHandlers:{track:{postMessage:()=>{}}}};",0,0,None,None))
+v=WebKit.WebView(user_content_manager=u); s=v.get_settings(); s.set_allow_file_access_from_file_urls(True); s.set_enable_write_console_messages_to_stdout(True)
+w=Gtk.Window(); w.set_default_size(390,844); w.set_decorated(False); w.set_child(v); w.present()
+L=GLib.MainLoop(); st=[0]
+def js(c,cb=None): v.evaluate_javascript(c,-1,None,None,None,(lambda o,r: cb(o.evaluate_javascript_finish(r).to_string())) if cb else None)
+MESS="JSON.stringify([innerWidth,HUE=!!window.TrackHuelle,...[...document.querySelectorAll('#v-heute .st-card, #v-heute .st-card>*, #v-heute .st-card svg *')].map(e=>{const r=e.getBoundingClientRect();return (e.className.baseVal??e.className)+':'+e.tagName+' '+[r.x,r.y,r.width,r.height].map(Math.round)})])"
+def snap(name,weiter):
+    def f(o,r): o.get_snapshot_finish(r).save_to_png(aus+name+'.png'); weiter()
+    v.get_snapshot(0,0,None,f)
+def schritt():
+    js(MESS,lambda t:(print(t[:900]),snap('1',lambda:(js("TrackHuelle.nacht({tag:'stressN',hr:[[Date.now()-30000,71]],hv:[],st:[],hz:[]})"),GLib.timeout_add(900,nach)))))
+    return False
+def nach(): js(MESS,lambda t:(print(t[:900]),snap('2',L.quit))); return False
+def geladen(o,e):
+    if e!=WebKit.LoadEvent.FINISHED: return
+    st[0]+=1
+    if st[0]==1: js("localStorage.setItem('takt.v1',"+json.dumps(json.dumps(d['daten']))+");location.reload()")
+    elif st[0]==2: GLib.timeout_add(700,lambda:(js("TrackHuelle.nacht({tag:'stress',hr:"+json.dumps(d['hr'])+",hv:[],st:[],hz:[]})"),GLib.timeout_add(1500,schritt),False)[2])
+v.connect('load-changed',geladen); GLib.timeout_add(25000,L.quit); v.load_uri(url); L.run()

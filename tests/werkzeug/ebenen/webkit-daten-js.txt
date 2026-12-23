@@ -1,0 +1,5 @@
+const fs = require('fs'), src = fs.readFileSync(__dirname + '/foto.js', 'utf8');
+const nun = new Date(), basis = src.slice(0, src.indexOf('(async () => {')).replace(/new Date\(2026, 11, 10 - i, 12\)/, 'new Date(' + nun.getFullYear() + ',' + nun.getMonth() + ',' + nun.getDate() + ' - i, 12)');
+const daten = new Function('require', 'process', '__dirname', basis + '; return daten;')(require, process, __dirname);
+const t0 = new Date(nun.getFullYear(), nun.getMonth(), nun.getDate()).getTime(), hr = []; for (let t = t0; t < nun - 6e4; t += 3e5) { const m = (t - t0) / 6e4; hr.push([t, Math.round(60 + 12 * Math.sin(m / 55) + 7 * Math.sin(m / 17))]); }
+fs.writeFileSync(__dirname + '/wk.json', JSON.stringify({ daten, hr }));

@@ -1793,7 +1793,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .st-z span.st0,.st-z span.st1,.st-z span.st2{color:color-mix(in srgb,var(--st-t) 82%,var(--ink))}
 .st0{--st:var(--pf-sport2);--st-t:var(--st0-t)} .st1{--st:#FFD60A;--st-t:var(--st1-t)} .st2{--st:var(--rot);--st-t:var(--rot)}
 .st-kB{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:8px 12px} .st-kB .st-zr{grid-column:1/-1;margin-top:0}
-.st-mini{width:140px;height:44px;overflow:visible}
+.st-mini{display:block;grid-area:1/2;width:140px;height:44px} .st-mini svg{display:block;width:100%;height:100%;overflow:visible}   /* 23.12. (sein Bild: die Linie stand um ihre eigene Breite zu weit rechts, halb neben der Karte): eigene Hülle wie jeder andere Graph, das svg liegt nicht mehr selbst im Raster des Knopfs */
 .st-kopfg{display:flex;justify-content:center;margin:4px 0 8px}
 .st-satz{margin:12px 4px 4px;line-height:1.45}
 .st-tag svg{width:100%;height:auto;overflow:visible} .st-tag text{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--mid)}
@@ -11475,7 +11475,7 @@ function stKarteHTML() {
   if (!s) { if (!(HUELLE && nNaechte().length)) return '';   // ohne Uhr-Daten (leerer Start) nichts
     const z = (T.kp[todayKey()] || {}).sz || [], zl = (v, n) => '<span class="st-zl"><b' + (v == null ? ' class="st-leer"' : ' class="st' + stStufe(v) + '"') + '>' + (v == null ? '–' : v) + '</b><small>' + n + '</small></span>';
     return secHTML(NAM.stress) + '<div class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="' + NAM.stress + (ST.zeit ? ': heute noch keine Messung' : ' wird geladen') + '"><span class="st-kl"><span class="st-z"><b class="st-leer">–</b><span>&nbsp;</span></span><span class="st-zt">' + (ST.zeit ? 'Heute noch keine Messung' : 'lädt …') + '</span></span>' +
-      '<svg class="st-mini" viewBox="0 0 140 44" aria-hidden="true"></svg><span class="st-zr">' + zl(z[3], 'Höchster') + zl(z[4], 'Niedrigster') + zl(z[0], 'Ø') + '</span></div>'; }
+      '<span class="st-mini"></span><span class="st-zr">' + zl(z[3], 'Höchster') + zl(z[4], 'Niedrigster') + zl(z[0], 'Ø') + '</span></div>'; }
   /* „live“ nur, wenn der gezeigte Wert zur jüngsten Messung gehört (seit v317 ein Punkt je Messung: höchstens 15 min vor ihr); sonst die Zeit der letzten Messung in Ruhe:
      Nach Bewegung oder Training steht der letzte Ruhewert da, nicht der Augenblick (Gegenprüfer 19.12.: „9 · live · 11:40“ für einen Wert von 9:45) */
   const lh = ST.dat.hr[ST.dat.hr.length - 1][0];
@@ -11485,7 +11485,7 @@ function stKarteHTML() {
   const m0 = new Date(q[0].t).setHours(0, 0, 0, 0), W = 140, H = 44, X = t => (t - m0) / stLang(m0) * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(stDuenn(q, W).map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
   return secHTML(NAM.stress) + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="' + NAM.stress + ' ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
     '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 9e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(j.t)) + '</span></span>' +
-    '<svg class="st-mini" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(2, X(Date.now()) - x0).toFixed(1) + '" height="' + H + '" rx="2"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg>' +
+    '<span class="st-mini"><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(2, X(Date.now()) - x0).toFixed(1) + '" height="' + H + '" rx="2"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg></span>' +
     '<span class="st-zr">' + zahl(s.hi, 'Höchster') + zahl(s.lo, 'Niedrigster') + zahl(s.av, 'Ø') + '</span></button>';
 }
 /* Vitalwerte auf Heute (sein Wort 19.12. zu Bevels „Gesundheitsmonitor“: „anders betiteln, mit den gleichen Daten oder sinnvollen“, dann „wie Werte der Nacht darstellen,

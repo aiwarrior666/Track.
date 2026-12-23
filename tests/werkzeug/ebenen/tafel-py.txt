@@ -1,0 +1,22 @@
+from PIL import Image, ImageDraw, ImageFont
+D='ARBEITSORDNER/eb/'; F='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+W,L=1170,60; H=2532; BG=(0,0,0); INK=(245,245,247); MUT=(150,150,158)
+fo=lambda n: ImageFont.truetype(F,n)
+def bild(v,k,y0=0,y1=844): return Image.open(f'{D}f-{v}-{k}.png').convert('RGB').crop((0,y0*3,W,y1*3))
+def rahmen(z,x,y,h): z.rectangle((x-2,y-2,x+W+1,y+h+1),outline=(70,70,76),width=3)
+def mitte(z,x,y,t,n,f=INK): z.text((x+W//2-z.textlength(t,font=fo(n))//2,y),t,font=fo(n),fill=f)
+def speicher(t,n): t=t.resize((t.width//2,t.height//2),Image.LANCZOS); t.save(D+n); print(n,t.size)
+# Tafel 4: Seiten vorher/nachher
+h=700*3; t=Image.new('RGB',(4*(W+L)+L,300+h+60),BG); z=ImageDraw.Draw(t); z.text((L,24),'4 · Ebene 1 und 2, Graph im Kasten',font=fo(44),fill=MUT)
+for i,(v,k,n) in enumerate([('Heute','heute','Heute'),('A','heute','Neu'),('Heute','gewicht','Heute'),('A','gewicht','Neu')]):
+    x=L+i*(W+L); mitte(z,x,120,n,96,INK if n=='Neu' else MUT); t.paste(bild(v,k,0,700),(x,280)); rahmen(z,x,280,h)
+speicher(t,'TAFEL-4.png')
+# Tafel 5: Ebenen als Leiter + geöffnete Blätter
+U={'A':('Blatt 2 · Kästen 3',),'B':('Blatt 3 · Kästen 4',),'C':('Blatt 1 · Kästen 2',)}
+for nr,k,y0,titel in ((5,'blatt',300,'Geöffnetes Blatt'),(6,'training',0,'Laufendes Training')):
+    h=(844-y0)*3; t=Image.new('RGB',(4*(W+L)+L,420+h+60),BG); z=ImageDraw.Draw(t); z.text((L,24),f'{nr} · {titel}',font=fo(44),fill=MUT)
+    for i,v in enumerate(['Heute','A','B','C']):
+        x=L+i*(W+L); mitte(z,x,110 if i else 140,v,130 if i else 96,INK if i else MUT)
+        if i: mitte(z,x,280,U[v][0],64,MUT)
+        t.paste(bild(v,k,y0,844),(x,390)); rahmen(z,x,390,h)
+    speicher(t,f'TAFEL-{nr}.png')

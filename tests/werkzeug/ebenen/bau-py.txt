@@ -1,0 +1,12 @@
+import os,shutil
+B='ARBEITSORDNER/eb/'; s=open('/home/user/Track./index.html',encoding='utf-8').read()
+E={1:'#121213',2:'#1B1B1D',3:'#252528',4:'#303034'}
+KASTEN='''
+.a-graph.w-graph{margin:12px 0 0;padding:16px 16px 12px 0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand)}
+'''
+def css(bl,ka):
+    return ':root{--bg:%s!important;--surface:%s!important;--surface-solid:%s;--cut:%s!important;--tab-cut:%s;--amb-k:0%%!important}'%(E[1],E[2],E[2],E[2],E[3])+\
+     'dialog{--sheet-fest:%s;--surface:%s!important;--surface-solid:%s;--cut:%s!important}'%(E[bl],E[ka],E[ka],E[ka])+KASTEN
+for n,(b,k) in {'A':(2,3),'B':(3,4),'C':(1,2)}.items():
+    os.makedirs(B+n,exist_ok=True); open(B+n+'/index.html','w',encoding='utf-8').write(s.replace('</style>',css(b,k)+'</style>',1))
+os.makedirs(B+'Heute',exist_ok=True); shutil.copy('ARBEITSORDNER/alt/index.html',B+'Heute/index.html')

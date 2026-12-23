@@ -1,0 +1,24 @@
+const { oeffnen, bereich } = require('/home/user/Track./tests/lib');
+const V = process.argv[2], Z = __dirname + '/f-' + V + '-', TK = '2026-12-10';
+const huelle = () => { window.webkit = { messageHandlers: { track: { postMessage: () => {} } } }; };
+const pad = n => String(n).padStart(2, '0'), key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const kp = {}, vo = {}, log = {}, meta = {}, ent = {};
+for (let i = 0; i < 200; i++) { const dt = new Date(2026, 11, 10 - i, 12), d = key(dt), b = dt.getTime() - 12 * 36e5, z = Math.round(4.2 * Math.sin(i * 1.9) + 2.4 * Math.sin(i * 0.61 + 1));
+  kp[d] = { rp: 55, sc: 9000, ex: 30, sl: 430 + z * 4, na: b - 36e5, nb: b + 6.6 * 36e5, nv: 48 + z, no: 96.4 + z / 20, nh: 52, nq: 52 + z / 4, nt: 34.5 + z / 50, nr: 14 + z / 20, pw: 22, pr: 100, pk: 245, pt: 85 }; kp[d].nf = [kp[d].nv, 'nv', kp[d].nv];
+  if (i % 7 === 0) vo[d] = 50;
+  if (i && i < 60 && (dt.getDay() === 1 || dt.getDay() === 4)) { const w = 70 - Math.floor(i / 14) * 2.5; log[d] = { e1: [[w, 9], [w, 8], [w, 7]], e3: [[0, 10], [0, 8]], e4: [[40, 9], [40, 8]] }; meta[d] = { dur: 3600, plan: 'p1' }; }
+  if (i % 6 === 0 && i < 90) ent[d] = Math.round((70 + i * 0.03 + z * 0.08) * 10) / 10; }
+const daten = { S: { routines: [], running: null }, LY: {}, W: { goal: 69, goalFrom: 72, entries: ent }, N: { folders: {}, tasks: {}, notes: {} }, T: { runs: {}, hk: {}, vo, kp },
+  K: { ex: { e1: { n: 'Bankdrücken' }, e2: { n: 'Kniebeuge' }, e3: { n: 'Klimmzüge' }, e4: { n: 'Schulterdrücken' } }, log, meta, live: null, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 3 }, { id: 'e3', sets: 3 }, { id: 'e4', sets: 3 }] }, p2: { n: 'Beine', items: [{ id: 'e2', sets: 4 }] } } }, E: { geb: '1998-03-15', sex: 'm' } };
+(async () => {
+  const o = await oeffnen({ uhr: new Date(2026, 11, 10, 15, 0), daten, skript: huelle, schaerfe: 3, echt: true, url: 'file://' + __dirname + '/' + V + '/index.html' }), p = o.page;
+  const foto = n => p.screenshot({ path: Z + n + '.png' }), zu = async () => { await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(x => x.close())); };
+  const t0 = new Date(2026, 11, 10, 0, 0).getTime(), hr = []; for (let m = 0; m < 895; m += 5) hr.push([t0 + m * 6e4, Math.round(m < 400 ? 52 + 3 * Math.sin(m / 30) : 64 + 12 * Math.sin(m / 55) + 7 * Math.sin(m / 17))]);
+  await p.evaluate(q => window.TrackHuelle.nacht(q), { tag: 'stress', hr, hv: [], st: [], hz: [] }); await p.waitForTimeout(400); await zu();
+  await bereich(p, 'heute'); await p.waitForTimeout(600); await foto('heute');
+  await p.click('#v-heute .gwk[data-v="nv"]').catch(e => console.log('nv', e.message.slice(0, 90))); await p.waitForTimeout(900); await foto('blatt'); await zu();
+  await bereich(p, 'gewicht'); await p.waitForTimeout(300); await p.click('#v-gewicht [data-g="sub"][data-v="gewicht"]'); await p.waitForTimeout(700); await foto('gewicht');
+  await bereich(p, 'training'); await p.waitForTimeout(700); await foto('gym');
+  await p.click('#v-training [data-k="start"][data-id="p1"]').catch(e => console.log('start', e.message.slice(0, 90))); await p.waitForTimeout(900); await foto('training');
+  console.log(V, o.fehler.join('|') || 'ohne Fehler'); await o.browser.close();
+})();
