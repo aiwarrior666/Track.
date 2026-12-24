@@ -5366,6 +5366,8 @@ function startLast(id) {
   });
   return r && r.slice(0, 3);   // dazu der Bezug: Er steht unter der Empfehlung (paintL)
 }
+/* Übungen eines Trainings: das laufende (K.live) und die offenen Sätze des letzten (K.wl) */
+const normLI = l => l.filter(it => it && it.id && Array.isArray(it.sets)).slice(0, 30).map(it => Object.assign(it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {}, it.sk ? { sk: 1 } : {}, { id: String(it.id), sets: it.sets.slice(0, 20).map(s => Object.assign({ w: String(s && s.w != null ? s.w : '').slice(0, 8), r: String(s && s.r != null ? s.r : '').slice(0, 5), done: !!(s && s.done) }, s && s.er != null ? { ew: String(s.ew != null ? s.ew : '').slice(0, 8), er: String(s.er).slice(0, 5), eg: String(s.eg || '').slice(0, 60) } : {}, s && Number.isInteger(s.x) && s.x >= 0 && s.x <= 4 ? { x: s.x } : {})) }));
 function normK(o) {
   const out = { ex: {}, log: {} };
   if (o && o.ex && typeof o.ex === 'object') for (const id in o.ex) { const x = o.ex[id]; out.ex[id] = x && typeof x === 'object' && x.n ? Object.assign({ n: String(x.n).slice(0, 60) }, x.z >= 1 && x.z <= 30 ? { z: Math.round(x.z) } : {}, x.zu >= 1 && x.zu < 30 ? { zu: Math.round(x.zu) } : {}, x.st >= 0.25 && x.st <= 25 ? { st: Math.round(x.st * 100) / 100 } : {}, x.bw ? { bw: 1 } : {}, GRUPPEN.some(q => q[0] === x.g) || x.g === 'sonst' ? { g: x.g } : {}, typeof x.c === 'string' && /^[a-z0-9_]{1,40}$/.test(x.c) ? { c: x.c } : {}, isKey(x.sn) ? { sn: x.sn } : {}, pzOk(x.pz) ? { pz: x.pz } : {}) : null; }   // c: Katalog (P1), g 'sonst' ausdrücklich Sonstige; sn (P5): Stillstand neu gezählt nach diesem Tag (stillNeu); pz (17.12.): eigene Pause dieser Übung in Sekunden, fehlt = wie ihre Gruppe
@@ -5388,8 +5390,9 @@ function normK(o) {
          alt: zurückgeholt; Einheiten bis zu diesem Tag gehören zum alten Plan und zählen nicht für die Runde (planRunde).
          seit (G7): Tag, an dem die Einheit angelegt oder zurückgeholt wurde; Runden davor zählen ohne sie (planRunde). Fehlt bei Einheiten von früher: schon immer im Plan. */
   /* Übersprungene Pläne (v93 bis v302): aus[Tag][Plan] = 1. Seit G2 gibt es kein Überspringen mehr; alte Einträge bleiben gespeichert und zählen nicht. */
-  /* wl: Folge der Übungen im letzten Training, wenn sie vom Plan abwich (lWieder): { d Tag, p Einheit des Plans, l [[Übung, Sätze, 1 Supersatz + 2 Dropsatz, die Übung selbst, wenn sie neu ist und ohne Satz blieb], …] } */
-  if (o && o.wl && isKey(o.wl.d) && typeof o.wl.p === 'string' && o.wl.p && Array.isArray(o.wl.l)) { const l = o.wl.l.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0]).slice(0, 30).map(x => [x[0], clamp(Math.round(Number(x[1])) || 1, 1, 20), clamp(Math.round(Number(x[2])) || 0, 0, 3)].concat(x[3] && typeof x[3] === 'object' && x[3].n ? [x[3]] : [])); if (l.length) out.wl = { d: o.wl.d, p: o.wl.p, l }; }
+  /* wl: was beim Beenden des letzten Trainings nach dem Plan noch offen war, für „Weiter trainieren“ (lWieder): { d Tag, p Einheit des Plans, l Übungen in ihrer Folge wie in live, nur mit den offenen Sätzen,
+     x neu gewählte Übungen ohne Satz } */
+  if (o && o.wl && isKey(o.wl.d) && typeof o.wl.p === 'string' && o.wl.p && Array.isArray(o.wl.l)) { const l = normLI(o.wl.l), x = {}; for (const id in o.wl.x || {}) { const q = o.wl.x[id]; if (q && typeof q === 'object' && q.n) x[id] = q; } if (l.length) out.wl = Object.assign({ d: o.wl.d, p: o.wl.p, l }, Object.keys(x).length ? { x } : {}); }
   out.aus = {};
   if (o && o.aus && typeof o.aus === 'object') for (const d in o.aus) { const a = o.aus[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.aus[d] = out.aus[d] || {})[id] = 1; }
   /* Übersprungen seit 21.12. (sein Wort: „Trainings überspringen“): sk[Tag][Plan] = 1, zählt für die Runde wie trainiert (planRunde). Eigenes Feld, damit die alten aus nicht wieder zählen. */
@@ -5417,7 +5420,7 @@ function normK(o) {
   const lv = o && o.live;
   out.live = lv && typeof lv === 'object' && Number.isFinite(lv.start) && isKey(lv.date) && Array.isArray(lv.items) ? Object.assign(lv.re ? { re: 1 } : {}, ['s', 'g', 'b'].indexOf(lv.dl) >= 0 ? { dl: lv.dl } : {}, typeof lv.lx === 'string' && lv.lx ? { lx: lv.lx.slice(0, 40) } : {}, {   // lx (17.12.): Übung des zuletzt abgehakten Satzes; nach ihr richtet sich die Pause   // dl (P6): Training einer leichten Woche, Art wie E.dla beim Start
     plan: lv.plan ? String(lv.plan) : null, start: lv.start, last: Number.isFinite(lv.last) ? lv.last : null, date: lv.date,
-    items: lv.items.filter(it => it && it.id && Array.isArray(it.sets)).slice(0, 30).map(it => Object.assign(it.dr ? { dr: 1 } : {}, it.su ? { su: 1 } : {}, it.sk ? { sk: 1 } : {}, { id: String(it.id), sets: it.sets.slice(0, 20).map(s => Object.assign({ w: String(s && s.w != null ? s.w : '').slice(0, 8), r: String(s && s.r != null ? s.r : '').slice(0, 5), done: !!(s && s.done) }, s && s.er != null ? { ew: String(s.ew != null ? s.ew : '').slice(0, 8), er: String(s.er).slice(0, 5), eg: String(s.eg || '').slice(0, 60) } : {}, s && Number.isInteger(s.x) && s.x >= 0 && s.x <= 4 ? { x: s.x } : {})) }))
+    items: normLI(lv.items)
   }) : null;
   return out;
 }
@@ -6951,6 +6954,7 @@ const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke
    die nächste Einheit kann an einem anderen Tag sein) steigt das Gewicht an einem Tag mit niedriger Erholung nicht. */
 /* P6: dl = Art der leichten Woche ('s', 'g', 'b'): Werte aus der letzten normalen Einheit (dlSaetze); die Zahl der Sätze kürzt der Aufrufer (dlZahl). Alle Vorgaben rechnen aus den
    normalen Einheiten (ohneDl), die Pause zählt mit allen (eine leichte Woche ist Training). */
+const lVorTag = () => Lw && Lw.re ? Lw.date : '';
 function liveSets(id, count, dr, tf, dl, vorTag) {   // vorTag: nur Einheiten davor (Weiter trainieren: die von heute wird gerade fortgesetzt)
   const alle = vorTag ? kHist(id).filter(x => x.d < vorTag) : kHist(id), hist = ohneDlOder(alle), last = hist[hist.length - 1], an = empAn(), sets = [], st = exStep(hist, id), tk = todayKey(), bwT = exBw(id, K.live && K.live.date || tk) /* G1b: Körpergewicht vom Tag des laufenden Trainings, wie lAnpassen und die Anzeige (über Mitternacht sonst zwei Werte) */, pt = last ? pauseTage(alle, tk) : 0;
   /* Der Dropsatz vom letzten Mal ist kein Vorbild für normale Sätze (v331): Ein Satz mehr im Plan gab sonst zwei Dropsätze hintereinander (80 · 80 · 60 · 45), und mit ausgeschaltetem Dropsatz blieb der
@@ -7159,18 +7163,19 @@ function lWieder(d) {
   const day = kDay(d); if (!kWiederOk(d)) return;
   const m = (K.meta || {})[d] || {}, pl = m.plan && K.plans ? K.plans[m.plan] : null, plan = pl ? pl.items.filter(it => K.ex[it.id]) : [];
   const fertig = x => ({ id: x.id, sets: x.sets.map(q => Object.assign({ w: q[0] ? kgn(q[0]) : '', r: String(q[1]), done: true }, q[2] != null ? { x: q[2] } : {})) });
-  const dl = m.dl ? dlArt() : '', wlG = K.wl && K.wl.d === d && K.wl.p === m.plan ? K.wl.l : null, soll = it => dl && !wlG ? dlZahl(it.sets, dl) : it.sets;   // P6: eine leichte Einheit bleibt leicht
-  if (wlG) { const ex = {}; wlG.forEach(x => { if (!K.ex[x[0]] && x[3]) { ex[x[0]] = x[3]; uwNeu.add(x[0]); } }); if (Object.keys(ex).length) kdoc.patch({ ex }); }   // eine heute neu gewählte Übung ohne Satz hat uwAufraeumen weggeräumt
-  /* „Nur heute“ Getauschtes steht wieder an seiner Stelle, das Getauschte und Entfernte kommt nicht zurück; Super- und Dropsatz wie im Training, nicht wie im Plan. Nur für dieselbe Einheit (p) */
-  if (wlG) { plan.length = 0; wlG.filter(x => K.ex[x[0]]).forEach(([id, n, f]) => { if (!plan.some(it => it.id === id)) plan.push(Object.assign({ id, sets: n }, f & 1 ? { su: 1 } : {}, f & 2 ? { dr: 1 } : {})); }); }
-  /* Offene Sätze wie beim Start des Trainings vorgeschlagen (samt Dropsatz), Erledigtes darüber; nach dem Öffnen rechnet lAnpassen sie an den geschafften nach, wie nach jedem Haken (Nacht 23./24.12.) */
-  const items = plan.map((it, i) => { const x = day.find(o => o.id === it.id), f = x ? fertig(x).sets : [], n = x && kDrop(d, it.id) && f.length > 1 ? f.length : Math.max(soll(it), f.length), li = { id: it.id, sets: liveSets(it.id, n, dl ? 0 : it.dr, undefined, dl, d).map((q, k) => f[k] ? Object.assign(q, f[k]) : q) };
-    if (x) { const l = f[f.length - 1]; li.sets.forEach(q => { if (!q.done && q.w === '' && q.r === '') { q.w = l.w; q.r = l.r; } }); }
+  const dl = m.dl ? dlArt() : '', soll = it => dl ? dlZahl(it.sets, dl) : it.sets;   // P6: eine leichte Einheit bleibt leicht
+  /* Dieselbe Einheit am selben Tag (K.wl): Erledigtes aus dem Tag, dahinter die offenen Sätze genau wie beim Beenden, samt „Nur heute“ Getauschtem, eigenem Gewicht, Super- und Dropsatz.
+     Sonst (von Hand geändert, eingelesen) nach dem Plan, die fehlenden Sätze mit den Werten des letzten */
+  const wlA = K.wl && K.wl.d === d && K.wl.p === m.plan ? K.wl : null;
+  if (wlA && wlA.x) { const ex = {}; for (const id in wlA.x) if (!K.ex[id]) { ex[id] = wlA.x[id]; uwNeu.add(id); } if (Object.keys(ex).length) kdoc.patch({ ex }); }   // eine heute neu gewählte Übung ohne Satz hat uwAufraeumen weggeräumt
+  const wlG = wlA && wlA.l.filter(w => K.ex[w.id]);
+  const items = wlG ? wlG.map((w, i, l) => { const x = day.find(o => o.id === w.id), sets = (x ? fertig(x).sets : []).concat(clone(w.sets)); return Object.assign({ id: w.id, sets }, w.dr && sets.length > 1 ? { dr: 1 } : {}, w.su && i < l.length - 1 ? { su: 1 } : {}, w.sk && !x ? { sk: 1 } : {}); }).filter(it => it.sets.length)
+      .concat(day.filter(x => !wlG.some(w => w.id === x.id)).map(fertig)) : plan.map((it, i) => { const x = day.find(o => o.id === it.id), li = x ? fertig(x) : { id: it.id, sets: liveSets(it.id, soll(it), dl ? 0 : it.dr, undefined, dl) };
+    if (x && !(kDrop(d, it.id) && li.sets.length > 1)) { const l = li.sets[li.sets.length - 1]; while (li.sets.length < soll(it)) li.sets.push({ w: l.w, r: l.r, done: false }); }
     return Object.assign(li, (x ? (kDrop(d, it.id) || (it.dr && !dl && x.sets.length < soll(it))) && li.sets.length > 1 : it.dr && !dl && it.sets > 1) ? { dr: 1 } : {}, it.su && i < plan.length - 1 ? { su: 1 } : {}); })   // N1: Erledigtes mit dem Dropsatz des Tages; v331: ein ausgelassener steht offen wieder als Dropsatz da
     .concat(day.filter(x => !plan.some(it => it.id === x.id)).map(x => Object.assign(fertig(x), kDrop(d, x.id) && x.sets.length > 1 ? { dr: 1 } : {})));
   kdoc.patch({ live: Object.assign({ re: 1, plan: pl ? m.plan : null, start: Date.now() - (m.dur || 0) * 1000, last: null, date: d, items }, dl ? { dl } : {}) });
   renderTraining(); ensureLiveTick(); openL();
-  if (empAn() && Lw && !Lw.dl) { Lw.items.forEach(it => { if (undone(it) >= 0) it.sets.forEach((q, j) => { if (q.done) lAnpassen(it, j); }); }); paintL(); saveLive(); }
 }
 /* Verlauf einer Übung für das laufende Training: bis zum Tag des Trainings; beim Weitertrainieren ohne die Einheit von heute, die gerade fortgesetzt wird */
 /* P6: ohne die Einheiten einer leichten Woche: „Letztes Mal“, Farben, Warum und die Anpassung nach jedem Satz beziehen sich wie die Empfehlung auf die letzte normale Einheit */
@@ -7321,12 +7326,13 @@ $('#ls-close').addEventListener('click', closeL);
 ldlg.addEventListener('click', e => { if (e.target === ldlg) closeL(); });
 /* Gewicht oder Wiederholungen eines Satzes wählen. Ein neues Gewicht gilt auch für die offenen Sätze danach, die bisher dasselbe Gewicht hatten (gleiche Sätze bleiben gleich). */
 let lOhne = '';   // Übung:Satz, für den schon nach dem Gewicht gefragt wurde
+let lKorr = '';   // Stelle:Satz, eben berichtigt und schon erledigt: Der nächste Haken bestätigt ihn, statt ihn zurückzunehmen (Nacht 23./24.12.)
 function lZahl(it, j, f) {
-  const s = it.sets[j], q = lNum(s), neu = () => { const y = ldlg.scrollTop; paintL(); ldlg.scrollTop = y; saveLive(); },
+  const s = it.sets[j], q = lNum(s), neu = () => { if (s.done) lKorr = lI + ':' + j; const y = ldlg.scrollTop; paintL(); ldlg.scrollTop = y; saveLive(); },
     /* berichtigt er den zuletzt abgehakten Satz, rechnet die Empfehlung vom Stand vor dem Haken neu (v331) */
     al = s.done && empAn() ? lAlt[it.id] : null, vorn = al && al.j === j, rech = () => { if (vorn && lNum(s)[1]) { lAnpassen(it, j); lFuellen(it, s); } };
   if (f === 'r') return openZ({ titel: 'Wdh · Satz ' + (j + 1), wert: q[1] || null, einheit: 'Wdh', komma: false, liste: reihe(1, Math.max(30, q[1] + 5), 1), pruef: v => v < 1 ? 'mindestens 1 Wdh' : '',
-    dann: v => { if (Math.round(v) >= 1) { s.r = String(Math.round(v)); if (vorn) lZurueck(it, j, al.sets); rech(); if (s.done && undone(it) >= 0) lJ = null;   /* berichtigt: weiter beim offenen Satz, sonst nähme der nächste Haken diesen zurück */ } neu(); } });
+    dann: v => { if (Math.round(v) >= 1) { s.r = String(Math.round(v)); if (vorn) lZurueck(it, j, al.sets); rech(); } neu(); } });
   const hist = kHist(it.id), st = exStep(hist, it.id), von = Math.max(0, Math.round((q[0] - 8 * st) * 100) / 100);
   openZ({ titel: 'Gewicht · Satz ' + (j + 1), wert: q[0] || null, einheit: 'kg', komma: true, liste: reihe(von, von + 16 * st, st), pruef: v => v > 1000 ? 'Höchstens 1.000 kg' : '',
     dann: v => { const alt = s.w, w = v > 0 && v <= 1000 ? kgn(Math.round(v * 100) / 100) : ''; if (vorn) lZurueck(it, j, al.sets); it.sets.forEach((n, k) => { if (k === j || (k > j && !n.done && n.w === alt)) n.w = w; }); if (vorn) al.sets = clone(it.sets);   /* Haken danach zurückgenommen: vom berichtigten Stand, nicht vom falschen */ rech(); neu(); } });
@@ -7354,12 +7360,13 @@ $('#lform').addEventListener('click', e => {
     const y = ldlg.scrollTop; paintL(); ldlg.scrollTop = y; saveLive(); liveTick(); return;
   }
   $('#l-err').hidden = true;
+  const korr = lKorr; if (a !== 'num') lKorr = '';
   const wasRm = lRm; lRm = false; let vorRm = null; if (a === 'rm' && wasRm) { saveLive(); vorRm = standVor(); }
   if (a === 'num' && it) { lJ = +t.dataset.s; return lZahl(it, lJ, t.dataset.f); }
   if (a === 'schritt' && it) { paintL(); return openZ({ titel: 'Schritt beim Gewicht', wert: exStep(kHist(it.id), it.id), einheit: 'kg', nurListe: true, liste: SCHRITTE, dann: v => {
     /* Fester Schritt für diese Übung (Gerät 5 kg, Hantel 2,5 kg …): Die offenen Sätze bekommen die Vorgabe, die dazu passt */
     const p = { ex: {} }; p.ex[it.id] = { st: v }; kdoc.patch(p);
-    if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr, undefined, Lw.dl); it.sets.forEach((x, j) => { if (!x.done && (x.ew == null || (x.w === x.ew && x.r === x.er))) Object.assign(x, neu[j]); }); }   // v331: selbst Gewähltes bleibt stehen
+    if (empAn()) { const neu = liveSets(it.id, it.sets.length, it.dr, undefined, Lw.dl, lVorTag()); it.sets.forEach((x, j) => { if (!x.done && (x.ew == null || (x.w === x.ew && x.r === x.er))) Object.assign(x, neu[j]); }); }   // v331: selbst Gewähltes bleibt stehen
     paintL(); saveLive();
   } }); }
   if (a === 'tab') { lI = +t.dataset.i; lJ = null; lMenu = false; lR = lVor = null; }
@@ -7367,7 +7374,7 @@ $('#lform').addEventListener('click', e => {
   else if (a === 'addx') {   // Übung wählen (P1) über dem Training; die neue kommt ans Ende und ist sofort dran
     lMenu = false; paintL();
     return openUW({ titel: 'Übung hinzufügen', used: Lw.items.map(o => o.id), dann: id => { if (!Lw) return; let i = Lw.items.findIndex(o => o.id === id);
-      if (i < 0) { Lw.items.push({ id, sets: liveSets(id, Lw.dl ? dlZahl(stdSaetze(), Lw.dl) : stdSaetze(), 0, undefined, Lw.dl) }); i = Lw.items.length - 1; }
+      if (i < 0) { Lw.items.push({ id, sets: liveSets(id, Lw.dl ? dlZahl(stdSaetze(), Lw.dl) : stdSaetze(), 0, undefined, Lw.dl, lVorTag()) }); i = Lw.items.length - 1; }
       lI = i; lJ = null; lR = lVor = null; paintL(); saveLive(); liveTick(); } });
   }
   else if (a === 'tausch' && it) {   // P3: Vorschläge; steht die Übung im Plan des Trainings, wahlweise „Nur heute“ oder „Auch im Plan“ (dieselbe Stelle, gleiche Sätze, Drop- und Supersatz)
@@ -7383,6 +7390,7 @@ $('#lform').addEventListener('click', e => {
     /* Doppeltipp: Springt nach dem Haken die nächste Übung an dieselbe Stelle, hakte der zweite Tipp auch sie ab (Supersatz; Nacht 23./24.12.) */
     if (performance.now() - lSpr < 450) return;
     const s = it.sets[+t.dataset.s], iVor = lI;
+    if (s.done && korr === lI + ':' + t.dataset.s) { lJ = null; if (undone(it) < 0) lWeiter(); paintL(); return saveLive(); }
     if (!s.done && !(Math.round(Number(String(s.r).replace(',', '.'))) >= 1)) return lZahl(it, +t.dataset.s, 'r');   // ohne Wiederholungen: gleich das Zahlenblatt dieses Satzes (Nacht 23./24.12.; bis v336 nur eine rote Zeile unten)
     /* Übung mit Gewicht laut Katalog, aber keins eingetragen: einmal das Zahlenblatt für kg; ein zweiter Haken gilt (Nacht 23./24.12.: sonst stand „– kg × 8“ da und schlug sich beim nächsten Mal wieder vor) */
     { const kt = !s.done && !lNum(s)[0] && exKat(it.id), k = it.id + ':' + t.dataset.s;
@@ -7412,7 +7420,7 @@ $('#lform').addEventListener('click', e => {
        und ausgeschaltet behielt der letzte Satz das leichte Gewicht des Dropsatzes. */
     const n = it.sets.length, j = it.sets.map(x => !!x.done).lastIndexOf(true);
     if (!it.sets[n - 1].done) {
-      const neu = liveSets(it.id, n, it.dr ? 1 : 0), z = Object.assign({}, neu[n - 1], { done: false }), v = it.sets[n - 2], b = j >= 0 ? j : n - 2, rest = clone(it.sets);
+      const neu = liveSets(it.id, n, it.dr ? 1 : 0, undefined, undefined, lVorTag()), z = Object.assign({}, neu[n - 1], { done: false }), v = it.sets[n - 2], b = j >= 0 ? j : n - 2, rest = clone(it.sets);
       it.sets[n - 1] = z;
       if (!it.dr) { if (neu[n - 1].w === neu[b].w) z.w = it.sets[b].w; if (z.r === '') z.r = v.r; }
       if (empAn() && lNum(it.sets[it.dr ? n - 2 : b])[1] && (it.dr || j >= 0)) lAnpassen(it, it.dr ? n - 2 : j);
@@ -7473,7 +7481,7 @@ function lTauschen(id) {
     /* Schon Sätze gemacht (Gerät besetzt; Nacht 23./24.12.): Sie bleiben bei der alten Übung, die neue übernimmt die offenen. Im Supersatz rückt die alte vor die Gruppe, die Kette läuft über die neue */
     const da = it.sets.filter(x => x.done), offen = it.sets.length - da.length, gr = lGruppe(lI);
     if (da.length) { const alt = Object.assign({}, it, { sets: da }); delete alt.dr; delete alt.su; Lw.items.splice(gr ? gr[0] : lI, 0, alt); lI++; lR = lVor = null; delete lAlt[it.id]; }
-    Lw.items[lI] = Object.assign({}, it, { id, sets: liveSets(id, da.length ? offen : it.sets.length, it.dr, undefined, Lw.dl) });
+    Lw.items[lI] = Object.assign({}, it, { id, sets: liveSets(id, da.length ? offen : it.sets.length, it.dr, undefined, Lw.dl, lVorTag()) });
   }
   lMenu = false; lJ = null;
 }
@@ -7506,10 +7514,9 @@ $('#lform').addEventListener('submit', e => {
   { const mA = (K.meta || {})[Lw.date], fin = Object.assign({}, vor ? K.log[Lw.date] : {}, day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = K.plans[q.meta[Lw.date].plan];
     const neuDr = ids.filter(id => { const it = day[id] && Lw.items.find(o => o.id === id); return it ? !!it.dr && !!it.sets[it.sets.length - 1].done : kDrop(Lw.date, id); });   // v331: Einen ausgelassenen Dropsatz gibt es an diesem Tag nicht; sonst zählte der letzte normale Satz als Dropsatz und fehlte in Prozent, Kraft und Tempo
     if ((mA && Array.isArray(mA.dr)) || neuDr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) q.meta[Lw.date].dr = neuDr; }
-  /* Folge der Übungen samt Zahl der Sätze für „Weiter trainieren“, wenn sie vom Plan abweicht („Nur heute“ getauscht, entfernt, dazugenommen); nur vom letzten Training (Nacht 23./24.12.) */
-  { const pl = Lw.plan && K.plans[Lw.plan], art = (su, dr) => (su ? 1 : 0) + (dr ? 2 : 0), fo = Lw.items.map((it, i, l) => [it.id, it.sets.length, art(it.su && i < l.length - 1, it.dr)].concat(uwNeu.has(it.id) && !day[it.id] ? [K.ex[it.id]] : [])),
-      wie = pl ? pl.items.filter(it => K.ex[it.id]).map((it, i, l) => it.id + art(it.su && i < l.length - 1, it.dr && !Lw.dl && it.sets > 1)).join() : '';
-    q.wl = pl && wie !== fo.map(x => x[0] + x[2]).join() ? { d: Lw.date, p: Lw.plan, l: fo } : null; }
+  /* Für „Weiter trainieren“: die Übungen in ihrer Folge mit den Sätzen, die offen blieben; nur vom letzten Training (Nacht 23./24.12.) */
+  { const x = {}; Lw.items.forEach(it => { if (uwNeu.has(it.id) && !day[it.id]) x[it.id] = K.ex[it.id]; });
+    q.wl = Lw.plan && K.plans[Lw.plan] ? { d: Lw.date, p: Lw.plan, l: Lw.items.map(it => Object.assign({}, it, { sets: it.sets.filter(s => !s.done) })), x: Object.keys(x).length ? x : null } : null; }
   const tagL = Lw.date;
   Lw = null; kdoc.patch(q);
   tSub = 'kraft'; closeL(); liveTick(); openR(tagL);
@@ -8996,7 +9003,7 @@ function hTrio(tk, e, bq) {
    Offen = in dieser Runde weder trainiert noch übersprungen (planRunde); bei mehreren die, die am längsten her ist (noch nie zuerst), bei Gleichstand seine Reihenfolge.
    Nicht da: ohne Plan oder bisheriges Training, während eines Trainings, wenn heute schon trainiert ist, wenn die Runde voll ist. Ohne Erholung (keine Uhr, ausgeblendet) steht oben die Einheit */
 function hRat(tk, e) {
-  if (!istAn('kraft') || K.live || kDay(tk).length || !kDates().length) return '';
+  if (!istAn('kraft') || K.live || kDay(tk).length || !kDates().length || (new Date().getHours() < 5 && kDay(keyOf(addDays(parseKey(tk), -1))).length)) return '';   // vor 5 Uhr zählt das Training von gestern Abend noch als heute
   const plans = kPlans().filter(p => p.items.some(i => K.ex[i.id])), runde = planRunde(plans), offen = plans.filter(p => !runde.done[p.id]).map(p => ({ p, d: planLast(p.id) || '' })); if (!offen.length) return '';
   const o = offen.reduce((a, q) => q.d < a.d ? q : a), n = o.d ? Math.round((parseKey(tk) - parseKey(o.d)) / 864e5) : 0;
   const rat = e && !E.aus.erholung ? ER_RAT[erStufe(e.p)] : '', wann = !o.d ? 'noch nicht trainiert' : 'zuletzt ' + (n === 1 ? 'gestern' : 'vor ' + n + ' Tagen'), name = esc(o.p.n);

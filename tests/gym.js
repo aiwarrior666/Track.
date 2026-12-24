@@ -1006,19 +1006,19 @@ lauf(async () => {
   P.ok('im Training: dasselbe Blatt mit seinen freien Übungen nach Gruppen', await uwAuf() && (await text(nb, '#uw-title')) === 'Übung hinzufügen' && (await deine19()) === '[Arme] Curls [Beine] Beinpresse [Sonstige] Seitheben', await deine19());
   await nb.click('#uw-close'); await nb.waitForTimeout(150);
   await nb.click('#l-tabs .lx-tab:has-text("Latzug")');
-  /* Ein Satz (90×11), beenden. Im Rückblick stehen „Ändern“ und „Weiter trainieren“. Weiter: Der Satz ist abgehakt, die zwei fehlenden Sätze stehen offen dahinter (mit seinen Werten),
+  /* Ein Satz (90×11), beenden. Im Rückblick stehen „Ändern“ und „Weiter trainieren“. Weiter: Der Satz ist abgehakt, die zwei fehlenden Sätze stehen offen dahinter, genau wie vor dem Beenden (v338; bis dahin Kopien des letzten Satzes),
      Bankdrücken wie geplant (40×11, 40×11); die gespeicherte Einheit bleibt, bis er wieder beendet. */
   const reihen19 = () => nb.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×') + (z.classList.contains('done') ? '✓' : '')).join(' '));
-  await nb.click('.lt-r.act .chk'); await nb.click('#l-save'); await nb.waitForTimeout(250);
+  await nb.click('.lt-r.act .chk'); await nb.waitForTimeout(80); const davor19 = await reihen19(); await nb.click('#l-save'); await nb.waitForTimeout(250);
   P.ok('Rückblick: „Ändern“ und „Weiter trainieren“ neben „Fertig“', (await text(nb, '#rsheet .rs-akt button')) === 'Ändern | Weiter trainieren', await text(nb, '#rsheet .rs-akt button'));
   await nb.click('#rs-weiter'); await nb.waitForTimeout(350);
   const w19 = await gespeichert(nb), jetzt19 = Date.now();
-  P.ok('weiter trainieren: wieder im Vollbild, der Satz ist abgehakt, die fehlenden stehen offen', await nb.evaluate(() => document.querySelector('#lsheet').open) && (await reihen19()) === '90×11✓ 90×11 90×11', await reihen19());
+  P.ok('weiter trainieren: wieder im Vollbild, der Satz ist abgehakt, die fehlenden stehen offen', await nb.evaluate(() => document.querySelector('#lsheet').open) && (await reihen19()) === davor19 && davor19 === '90×11✓ 90×10 90×10', davor19 + ' # ' + await reihen19());
   P.ok('… als fortgesetzt gemerkt (re), mit Plan, die Uhr läuft weiter; die gespeicherte Einheit bleibt solange', w19.K.live.re === 1 && w19.K.live.plan === 'p' && w19.K.live.start <= jetzt19 && JSON.stringify(w19.K.log[heute]) === '{"a":[[90,11]]}' && (await text(nb, '#l-del')) === 'Änderungen verwerfen', JSON.stringify(w19.K.log[heute]) + ' ' + (await text(nb, '#l-del')));
   await nb.click('#l-tabs .lx-tab:has-text("Bankdrücken")');
   P.ok('… die noch nicht trainierte Übung des Plans steht mit ihrer Empfehlung da', (await reihen19()) === '40×11 40×11', await reihen19());
   await nb.click('#l-tabs .lx-tab:has-text("Latzug")'); await nb.click('.lt-r.act .chk'); await nb.click('#l-save'); await nb.waitForTimeout(250);
-  P.ok('wieder beendet: Die Einheit trägt jetzt zwei Sätze', JSON.stringify((await gespeichert(nb)).K.log[heute]) === '{"a":[[90,11],[90,11]]}', JSON.stringify((await gespeichert(nb)).K.log[heute]));
+  P.ok('wieder beendet: Die Einheit trägt jetzt zwei Sätze', JSON.stringify((await gespeichert(nb)).K.log[heute]) === '{"a":[[90,11],[90,10]]}', JSON.stringify((await gespeichert(nb)).K.log[heute]));
   /* Ändern: Blatt „Einheit ändern“ mit Dauer. 45 Minuten → 2700 s, der Plan bleibt an der Einheit; ein Satz auf 9 Wiederholungen. */
   await nb.click('#rs-edit'); await nb.waitForTimeout(300);
   P.ok('„Ändern“ öffnet „Einheit ändern“ mit dem Feld für die Dauer', (await text(nb, '#ks-title')) === 'Einheit ändern' && await nb.evaluate(() => document.querySelector('#ksheet').open && !!document.querySelector('#k-dur')));
