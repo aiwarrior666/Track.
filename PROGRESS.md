@@ -3,7 +3,7 @@
 Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn es darum geht oder er etwas zum Merken sagt). Ältere Versionen: `ARCHIV.md`. Unter „Aktueller Stand“ nur die letzten fünf Versionen: Kommt eine dazu, die älteste ins Archiv, ihr Offenes in die Abschnitte unten.
 
 ## Aktueller Stand
-- **v346 (24.12., frischer Prüfer über Belastung und Stress, sein Ja):** 14 Funde behoben, dazu einer beim Nachspielen. Einzelheiten: `PLAN-BELASTUNG.md`, „Frischer Prüfer“; Regeln: `BEREICHE.md`, „Regeln aus v346“.
+- **v346 (24.12., frischer Prüfer über Belastung und Stress, sein Ja):** 14 Funde behoben, dazu einer beim Nachspielen und neun eines zweiten Prüfers nur über die Korrekturen. Einzelheiten: `PLAN-BELASTUNG.md`, „Frischer Prüfer“; Regeln: `BEREICHE.md`, „Regeln aus v346“.
   - Vergangene Tage werden neu gerechnet, wenn Puls nachkommt, sich Trainingszeiten ändern oder (Stress) der Maximalpuls; beim ersten Öffnen einmal alle.
   - Vergessenes Training endet zwei Stunden nach dem letzten Satz; Mitternacht stimmt; „7 Tage“ springt beim „Starten“ nicht; Sätze zu Stress, Nacht und „7 Tage“ passen zur Zahl.
   - Abend-Fragen einzeln überspringbar; das Ergebnis anzusehen nimmt das Blatt am Abend nicht mehr weg.
