@@ -88,7 +88,7 @@ lauf(async () => {
     P.ok('… als Kurve der zwei Läufe', !!(await hp.$('#v-training svg[aria-label="Intervalle der letzten 2 Läufe"]')));
     P.enthaelt('Klappzeile „Letzter Lauf“: rechts der Vergleich der Belastung', await text(hp, '#v-training [data-fold="letzterLauf"]'), ['50:00 +0,6 km/h']);
     await hp.click('#v-training [data-fold="letzterLauf"]'); await hp.waitForTimeout(60);
-    P.enthaelt('… aufgeklappt: Tempo der Belastungen mit „6 × 3:00“, Balken je Belastung, Abfall zur letzten', (await text(hp, '#v-training .kvs')), ['6 × 3:00 15,0km/h +0,6 km/h', 'Letzte zur ersten −5,0%']);
+    P.enthaelt('… aufgeklappt: Tempo der Belastungen mit „6 × 3:00“, Balken je Belastung, Abfall zur letzten', (await text(hp, '#v-training .kvs')), ['6 × 3:00 15,0km/h +0,6 km/h', 'Letzter zum ersten −5,0%']);
     P.ok('… sechs Balken; beim Ablesen steht die Belastung mit Dauer, Tempo und Puls', (await hp.$$eval('#v-training .kvs svg[aria-label="Tempo je Abschnitt"] path.g-pos', l => l.length)) === 6 &&
       (await hp.$eval('#v-training .kvs svg[aria-label="Tempo je Abschnitt"]', e => JSON.parse(e.dataset.pts)[5][2])) === 'Intervall 6 · 3:00 · 14,4 km/h · Puls bis 170');
     await hp.click('#v-training [data-fold="laeufe"]'); await hp.waitForTimeout(60);

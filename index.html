@@ -4474,7 +4474,7 @@ function detailVon(x, r) {
 const ivKmh = iv => iv.reduce((a, b) => a + b[0], 0) / iv.reduce((a, b) => a + b[1], 0) * 3.6;
 const ivTyp = iv => iv.map(b => b[1]).sort((x, y) => x - y)[iv.length >> 1];
 /* „6 × 3:00“, wenn alle Belastungen etwa gleich lang sind, sonst nur die Anzahl */
-const ivText = iv => { const t = ivTyp(iv); return iv.every(b => Math.abs(b[1] - t) <= t * 0.25) ? iv.length + ' × ' + fmtPace(t) : iv.length + ' schnelle Abschnitte'; };
+const ivText = iv => { const t = ivTyp(iv); return iv.every(b => Math.abs(b[1] - t) <= t * 0.25) ? iv.length + ' × ' + fmtPace(t) : iv.length + ' Abschnitte'; };
 const dIv = r => { if (!r.prevIv) return null; const d = r.ivK - r.prevIv.ivK; return Math.abs(d) < 0.05 ? { t: 'gleich', c: '' } : { t: (d > 0 ? '+' : '−') + kg(Math.abs(d)) + ' km/h', c: d > 0 ? 'up' : 'down' }; };
 /* Zonen nach der Pulsreserve (Karvonen): Grenzen bei 60, 70, 80 und 90 % zwischen Ruhepuls und Maximalpuls; Zone 2 = 60 bis 70 %.
    Seit 21.12. (sein Wort, Audit T9-6) ein Maximal- und ein Ruhepuls für Zonen, Belastung und Stress (pMax, pRuhe; bis v322 drei verschiedene: hier T.rp und mindestens 185). */
@@ -4536,7 +4536,7 @@ function tRuns() {
   }).sort(laufVor);
   /* Intervalle (v229): Tempo der Belastungen; verglichen wird mit dem letzten Intervall-Lauf, dessen Belastungen ähnlich lang waren (sonst stünde 6 × 400 m gegen 3 × 10 Minuten) */
   const ivs = [];
-  a.forEach(r => { if (r.a !== 'is' || !r.iv) return; r.ivK = ivKmh(r.iv); const t = ivTyp(r.iv); r.prevIv = ivs.slice().reverse().find(o => { const q = ivTyp(o.iv) / t; return q > 0.67 && q < 1.5; }) || null; ivs.push(r); });
+  a.forEach(r => { if (r.a !== 'is' || !r.iv) return; r.ivK = ivKmh(r.iv); if (laufKurz(r)) return; const t = ivTyp(r.iv); r.prevIv = ivs.slice().reverse().find(o => { const q = ivTyp(o.iv) / t; return q > 0.67 && q < 1.5; }) || null; ivs.push(r); });
   /* Vergleich mit dem Lauf davor derselben Art (seit v159); für die Effizienz mit dem letzten Lauf dieser Art, der einen Puls hat */
   const last = {}, lastEff = {};
   a.forEach(r => { if (laufKurz(r)) { r.prev = r.prevEff = null; return; } r.prev = last[r.a] || null; r.prevEff = lastEff[r.a] || null; last[r.a] = r; if (r.eff != null) lastEff[r.a] = r; });
@@ -4591,7 +4591,7 @@ const CMET = [
 ];
 function runSVG(runs, metric) {
   const m = CMET.find(q => q[0] === metric), sg = m[6] ? -1 : 1, val = r => sg * m[2](r), steps = m[5];
-  const pts = runs.filter(r => m[2](r) != null).slice(-12);
+  const mitW = runs.filter(r => m[2](r) != null), lang = mitW.filter(r => !laufKurz(r)), pts = (lang.length >= 2 ? lang : mitW).slice(-12);   // unter zehn Minuten sagen die Werte nichts (laufKurz)
   if (pts.length < 2) return '';
   const VW = G_VW, VH = 180, R = G_RAND, T0 = 18, B = 26;
   let lo = Infinity, hi = -Infinity;
@@ -4761,8 +4761,10 @@ function lFazit(r, alle) {
   }
   if (r.a === 'll' && kmV.length >= 4) { const h = kmV.length >> 1, d = mittelV(kmV.slice(-h)) - mittelV(kmV.slice(0, h));
     return d <= 5 ? ['up', d < -5 ? 'Hinten raus schneller' : 'Gleichmäßig durchgezogen', 'Zweite Hälfte ' + (Math.abs(d) < 1 ? 'gleich schnell' : fmtPace(Math.abs(d)) + ' /km ' + (d < 0 ? 'schneller' : 'langsamer'))] : ['down', 'Hinten raus eingebrochen', 'Zweite Hälfte ' + fmtPace(d) + ' /km langsamer']; }
-  /* Tempo mit erkanntem Block (iv): Ein- und Auslaufen zählen nicht mit (die Kilometer am Anfang und Ende, die über 8 % langsamer sind als die schnellen); sonst hieß jeder saubere Tempolauf „Tempo schwankt“ */
-  const kern = l => { const f = l.slice().sort((a, b) => a - b)[Math.floor(l.length * 0.3)] * 1.08; let a = 0, b = l.length; while (a < b && l[a] > f) a++; while (b > a && l[b - 1] > f) b--; return l.slice(a, b); }, kt = r.a === 'tp' ? (r.iv ? kern(kmV) : kmV) : [];
+  /* Tempo mit erkanntem Block (iv): Ein- und Auslaufen zählen nicht mit, sonst hieß jeder saubere Tempolauf „Tempo schwankt“. Mehrere Blöcke: das Tempo der Blöcke. Einer: so viele Kilometer,
+     wie sicher ganz in ihm liegen (einer weniger als seine Länge), dort, wo sie am schnellsten sind; ein Einbruch am Ende bleibt so im Fenster */
+  const fenster = (l, n) => { let b = l.slice(0, n); for (let k = 1; k + n <= l.length; k++) { const q = l.slice(k, k + n); if (mittelV(q) < mittelV(b)) b = q; } return b; };
+  const bl = r.iv && r.iv.filter(b => b[0] >= 400), kt = r.a !== 'tp' ? [] : !bl || !bl.length ? kmV : bl.length > 1 ? bl.map(b => b[1] / b[0] * 1000) : fenster(kmV, Math.max(2, Math.floor(bl[0][0] / 1000) - 1));
   if (r.a === 'tp' && kt.length >= 2) { const m = mittelV(kt), s = mittelV(kt.map(v => Math.abs(v - m))); return s <= 8 ? ['up', 'Tempo sauber gehalten', 'km-Zeiten nur ±' + n0(s) + ' s auseinander'] : ['down', 'Tempo schwankt', 'km-Zeiten ±' + n0(s) + ' s auseinander']; }
   if (r.a === 'is' && r.iv) { const d = dIv(r); return [d ? d.c : '', ivText(r.iv) + ' mit ' + kg(ivKmh(r.iv)) + ' km/h', d ? d.t + ' gegen das letzte ähnliche Intervall' : 'Erstes Intervall dieser Art']; }
   if (r.a === 'wk') { const vd = bestForm(alle.filter(q => q.d < r.d), r.d); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; return [d <= 0 ? 'up' : 'down', d <= 0 ? 'Schneller als vorhergesagt' : 'Langsamer als vorhergesagt', fmtDauer(Math.abs(d)) + (d <= 0 ? ' unter' : ' über') + ' der Prognose von ' + fmtDauer(p)]; } }
@@ -4776,9 +4778,9 @@ function lEin(wert, liste, rich) {
 }
 /* Gleiche Runde: ein früherer Lauf mit Strecke, Start und Ziel je höchstens 150 m, Mitte höchstens 300 m entfernt, Länge bis 8 % anders, dieselbe Art (v331: Zone 2 nach einem Tempolauf hieß sonst „6:40 langsamer“ in Rot); der jüngste davon */
 function lGleich(r, alle) {
-  if (!r.rt) return null;
+  if (!r.rt || laufKurz(r)) return null;
   const d = (a, b) => { const p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180; return 6371000 * Math.hypot((b[1] - a[1]) * Math.PI / 180 * Math.cos((p1 + p2) / 2), p2 - p1); }, mi = q => q.rt[q.rt.length >> 1];
-  return alle.filter(q => q.id !== r.id && q.a === r.a && q.rt && laufVor(q, r) < 0 && Math.abs(q.m - r.m) <= r.m * 0.08 && d(q.rt[0], r.rt[0]) <= 150 && d(q.rt[q.rt.length - 1], r.rt[r.rt.length - 1]) <= 150 && d(mi(q), mi(r)) <= 300).pop() || null;
+  return alle.filter(q => q.id !== r.id && q.a === r.a && q.rt && !laufKurz(q) && laufVor(q, r) < 0 && Math.abs(q.m - r.m) <= r.m * 0.08 && d(q.rt[0], r.rt[0]) <= 150 && d(q.rt[q.rt.length - 1], r.rt[r.rt.length - 1]) <= 150 && d(mi(q), mi(r)) <= 300).pop() || null;
 }
 /* Kurve, mit der Karte verbunden: Tempo (Pace, oben schneller), Puls oder Höhe über der Zeit */
 function lKurve(r, art) {
@@ -4839,8 +4841,8 @@ function laufSeiteHTML(id) {
   if (zus.length) h += secHTML('Puls und Schritte') + '<div class="figs">' + zus.join('') + '</div>';
   if (r.a === 'is' && r.iv) h += '<div class="card chart">' + ivSVG(r.iv) + '</div>';
   if (r.hz) h += '<div class="card">' + zonenHTML(r.hz) + '</div>';
-  if (r.be) { const be = BE_M.filter(m => r.be[m]).map(m => { const v = alle.filter(q => q.id !== r.id && laufVor(q, r) < 0).map(q => beZeit(q, m)).filter(Boolean), pr = v.length && r.be[m] < Math.min(...v);
-      return aZeile('', BE_N[m], (pr ? POKAL + ' ' : '') + fmtDauer(r.be[m]) + (m === 1000 ? '' : ' <small>' + fmtPace(r.be[m] / m * 1000) + ' /km</small>')); });
+  if (r.be) { const be = BE_M.filter(m => beZeit(r, m)).map(m => { const t = Math.round(beZeit(r, m)); const v = alle.filter(q => q.id !== r.id && laufVor(q, r) < 0).map(q => beZeit(q, m)).filter(Boolean), pr = v.length && t < Math.min(...v);
+      return aZeile('', BE_N[m], (pr ? POKAL + ' ' : '') + fmtDauer(t) + (m === 1000 ? '' : ' <small>' + fmtPace(t / m * 1000) + ' /km</small>')); });
     if (be.length) h += secHTML('Bestleistungen') + '<div class="card a-liste">' + be.join('') + '</div>'; }
   const lw = [r.sl ? fig(kg(r.sl, 2), 'm', 'Schrittlänge') : '', r.bk ? fig(n0(r.bk), 'ms', 'Bodenkontakt') : '', r.vo ? fig(kg(r.vo), 'cm', 'Vertikal') : '', r.pw ? fig(n0(r.pw), 'W', 'Leistung') : ''].filter(Boolean);
   if (lw.length) h += secHTML('Laufwerte') + '<div class="figs">' + (lw.length > 3 ? lw.slice(0, 2).join('') + '</div><div class="figs">' + lw.slice(2).join('') : lw.join('')) + '</div>';   // vier Kacheln nebeneinander wären zu schmal für „Bodenkontakt“
@@ -4889,11 +4891,11 @@ function lastFoldHTML(r) {
   const di = r.ivK ? dIv(r) : null, z2 = z2Anteil(r), pz = r.prev ? z2Anteil(r.prev) : null, ab = r.ivK && r.iv.length > 1 ? (r.iv[r.iv.length - 1][0] / r.iv[r.iv.length - 1][1]) / (r.iv[0][0] / r.iv[0][1]) * 100 - 100 : null;
   const diff = (d, gut, st) => Math.abs(d) < (st ? 0.05 : 0.5) ? ['gleich', ''] : [(d > 0 ? '+' : '−') + kg(Math.abs(d), st), d * gut > 0 ? 'up' : 'down'];
   const dz = z2 != null && pz != null && r.a === 'z2' ? diff(z2 - pz, 1, 0) : null, dd = r.dr != null && r.prev && r.prev.dr != null && r.a === 'z2' ? diff(r.dr - r.prev.dr, -1, 1) : null;
-  const rows = '<li class="kvs">' + (r.ivK ? kv(ivText(r.iv), kg(r.ivK), 'km/h', di && di.t, di && di.c) + '<div class="chart">' + ivSVG(r.iv) + '</div>' + (ab != null ? kv('Letzte zur ersten', signed(ab), '%', '', '') : '') : '') +
+  const rows = '<li class="kvs">' + (r.ivK ? kv(ivText(r.iv), kg(r.ivK), 'km/h', di && di.t, di && di.c) + '<div class="chart">' + ivSVG(r.iv) + '</div>' + (ab != null ? kv('Letzter zum ersten', signed(ab), '%', '', '') : '') : '') +
     kv('Pace', fmtPace(r.pace), '/km', dp && dp.t, dp && dp.c) + (r.eff != null ? kv('Effizienz', kg(r.eff, 2), 'm pro Herzschlag', de && de.t, de && de.c) : '') +
     (r.hr ? kv('Puls', r.hr, '', r.prev && r.prev.hr ? dHr(r.hr, r.prev.hr) : '', '') : '') +
     (r.a === 'z2' && z2 != null ? kv('In Zone 2', n0(z2), '%', dz && dz[0], dz && dz[1]) + (r.dr != null ? kv('Pulsdrift', fDr(r.dr), '%', dd && dd[0], dd && dd[1]) : '') + zonenHTML(r.hz) : '') +
-    '<p class="note">' + (r.prev ? 'Vergleich mit dem Lauf davor (' + dRow(r.prev.d) + ')' + (r.prevIv && r.prevIv !== r.prev ? ', Belastung mit dem ' + dRow(r.prevIv.d) : '') + '.' : 'Erster Lauf, noch kein Vergleich.') + '</p></li>';
+    '<p class="note">' + (r.prev ? 'Vergleich mit dem Lauf davor (' + dRow(r.prev.d) + ')' + (r.prevIv && r.prevIv !== r.prev ? ', Abschnitte mit dem ' + dRow(r.prevIv.d) : '') + '.' : laufKurz(r) ? 'Unter zehn Minuten: zählt bei den Kilometern, nicht im Vergleich.' : 'Erster Lauf, noch kein Vergleich.') + '</p></li>';
   return foldHTML('letzterLauf', 'Letzter Lauf', dRow(r.d) + ' · ' + kmf(r.m) + ' km in ' + fmt(r.s), di && di.c ? '<span class="' + di.c + '">' + di.t + '</span>' : r.ivK ? kg(r.ivK) + ' km/h' :
     de && de.c ? wo('Effizienz') + ' <span class="' + de.c + '">' + de.t + '</span>' : dp && dp.c ? '<span class="' + dp.c + '">' + wo(dp.t.replace(' pro km', '')) + '</span>' : '', rows);
 }
@@ -12091,7 +12093,7 @@ const uhrPuls = list => { const v = list.filter(x => typeof x === 'number' && x 
 /* Woher ein Lauf stammt: '' von Hand, 'k' Kurzbefehl (Kennung k + Minute des Beginns), 'h' Health (Kennung von Apple) */
 const laufQuelle = h => !h ? '' : h.charAt(0) === 'k' ? 'k' : 'h';
 function healthRuns(list) {
-  const p = { runs: {}, hk: {} }, have = tRuns(), tk = todayKey(); let n = 0, besser = false, kand = null;
+  const p = { runs: {}, hk: {} }, have = tRuns(), tk = todayKey(); let n = 0, besser = false, kand = null; const dopp = {};
   (Array.isArray(list) ? list : []).forEach(x => {
     const id = String((x && x.id) || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
     if (!id || p.hk[id] || !isFinite(x.t)) return;
@@ -12108,6 +12110,7 @@ function healthRuns(list) {
     /* Steht am selben Tag schon ein Lauf aus einer anderen Quelle (von Hand, oder Health gegen Kurzbefehl) mit fast gleicher Strecke oder fast gleicher Dauer (bis 10 %), ist es derselbe:
        Er kommt nicht doppelt. Zwei Läufe aus derselben Quelle sind zwei Läufe. */
     if (have.some(o => o.d === r.d && (laufQuelle(o.h) || o.hq || '') !== laufQuelle(id) && (Math.abs(o.m - r.m) <= r.m * 0.1 || Math.abs(o.s - r.s) <= r.s * 0.1))) {
+      dopp[r.d] = Math.max(dopp[r.d] || 0, r.m);
       /* v331: Fehlt dem Lauf von Hand der Puls, kommt er aus Health dazu. Strecke und Dauer bleiben seine; die Kennung hängt nicht am Lauf, sonst überschriebe die nächste Lieferung sie */
       const o = have.find(o => o.d === r.d && !o.h && !o.hq && o.hr == null && r.hr != null && Math.abs(o.m - r.m) <= r.m * 0.1 && Math.abs(o.s - r.s) <= r.s * 0.1);
       if (o) { p.runs[o.id] = { hr: r.hr }; o.hr = r.hr; }
@@ -12116,7 +12119,7 @@ function healthRuns(list) {
     if (E.lNext && !r.a && r.d >= keyOf(addDays(parseKey(tk), -1)) && (!kand || r.d > kand.r.d || (r.d === kand.r.d && r.m > kand.r.m))) kand = { r };   // „Nächster Lauf“ (18.12.): vom jüngsten Tag (heute oder gestern) der längste neue Lauf; der jüngste wäre nach einem Rennen das Auslaufen
     p.runs[newId()] = r; have.push(r); n++;
   });
-  if (kand) kand.r.a = E.lNext;   // Prüfer 19.12.: nur ein Lauf bekommt die Art (vorher jeder neue Lauf der Lieferung, auch der von gestern Abend neben dem von heute)
+  if (kand && !(dopp[kand.r.d] > kand.r.m)) kand.r.a = E.lNext;   // steht das Rennen schon von Hand da, bekommt das Einlaufen die Art nicht. Prüfer 19.12.: nur ein Lauf bekommt sie
   if (besser || Object.keys(p.hk).length) { tdoc.patch(p); if (kand) setE({ lNext: null }); renderTraining(); renderHome(); }
   detailsFragen();
   return n;
@@ -12141,7 +12144,8 @@ function laufDetails(list) {
   const p = { runs: {} }, jung = keyOf(addDays(new Date(), -2)); let n = 0;
   (Array.isArray(list) ? list : []).forEach(x => {
     const id = x && Object.keys(T.runs).find(k => T.runs[k] && T.runs[k].h === x.id); if (!id) return;
-    const d = detailVon(x, T.runs[id]);
+    const d = detailVon(x, T.runs[id]), war = T.runs[id];
+    if (war.dv === 1) for (const k in d) if (k !== 'dv' && d[k] == null && war[k] != null) d[k] = war[k];   // eine spätere, ärmere Antwort nimmt nichts weg, was schon da war
     /* Puls oder Strecke fehlt noch: Die Uhr liefert oft nach. Was da ist, steht sofort am Lauf (Nacht 23./24.12.: ein Lauf ohne Puls blieb zwei Tage leer); dv 1 heißt, bei der nächsten Auskunft wird wieder gefragt */
     if ((!d.hz || !d.ku) && T.runs[id].d >= jung) { d.dv = 1; if (!(d.km || d.rt || d.ku || d.hz) || Object.keys(d).every(k => JSON.stringify(d[k] == null ? null : d[k]) === JSON.stringify(T.runs[id][k] == null ? null : T.runs[id][k]))) return; }
     p.runs[id] = d; n++;
