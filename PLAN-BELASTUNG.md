@@ -175,31 +175,34 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 Grundlage: `AUDIT-BESTER-WEG.md`, Teil D. Neu dazu: Apples Papier „Development of Health Age“ (Dezember 2026, zu iOS 27.3; apple.com/newsroom/pdfs) und Studien mit Messgerät statt Fragebogen. Heutige Rechnung nachgebaut, jeder Teil stimmt mit der App überein. Seine Zahlen stehen nur im Chat.
 
 **Befunde**
-1. **VO2max wird mit dem falschen Maß verglichen (größter Fehler).** Track. stellt den Wert der Uhr neben den Labor-Median (FRIEND 2015, Laufband). Die Uhr misst niedriger (im Mittel 6 ml/kg/min, doi.org/10.1371/journal.pone.0323741). Gesunde Männer liegen an der Uhr mit 30 bei 37, im Labor bei 45: Ein ganz normaler Mensch wird dadurch rund 4 Jahre zu alt.
+1. **VO2max wird mit dem falschen Maß verglichen (größter Fehler).** Track. stellt den Wert der Uhr neben den Labor-Median (FRIEND 2015, Laufband). Die Uhr misst niedriger (im Mittel 6 ml/kg/min, doi.org/10.1371/journal.pone.0323741). Gesunde Männer liegen an der Uhr mit 30 bei 37, im Labor nach dieser Tabelle bei 45. Dazu ist sie veraltet: Dasselbe Register nennt seit 2022 mit doppelt so vielen Tests 1,5 bis 4,6 weniger (doi.org/10.1016/j.mayocp.2021.08.020).
 2. **Kraft zählt gegen „kein Training“, alles andere gegen Median oder Empfehlung.** Jeder mit Gym bekommt rund 1,4 Jahre geschenkt. Dazu zählt dieselbe Gym-Stunde noch als Trainingsminuten.
 3. Befund vom 23.12. („wer trainiert, wird zu jung“) war nur die Hälfte: 1 und 2 ziehen in entgegengesetzte Richtungen.
 4. **Schlafrhythmus auf fremder Skala:** eigener SRI aus dem Hauptschlaf, Kurve und Median aus zwei Studien mit anderer Rechnung. Verschiedene SRI-Rechner sind nicht vergleichbar (doi.org/10.1093/sleep/zsaf299).
 5. **Tempo ist fast nur Zufall:** Seine echten Tage gemischt, ohne dass sich etwas ändert: 90 % der Werte zwischen 0,1x und 1,9x, auch mit vollen 180 Tagen. Grund: wenige VO2max-Messungen im Monat, mal zwei gerechnet.
 6. **Spanne zu klein:** Der Messfehler der Uhr (Streuung rund ± 5 ml/kg/min, Apple) fehlt; ehrlich sind rund ± 2 Jahre statt unter 1.
 
-**Vorschlag: ein Nullpunkt für alles.** 0 Jahre heißt: Empfehlung geschafft, Körperwerte wie ein gesunder Mensch gleichen Alters und Geschlechts, gemessen mit derselben Uhr (so macht es auch Apple; Whoop und Bevel ebenso gegen „gesund“).
+**Vorschlag: ein Nullpunkt für alles.** 0 Jahre heißt: Empfehlung geschafft, Körperwerte wie ein gesunder Mensch gleichen Alters und Geschlechts (Apple, Whoop und Bevel vergleichen ebenso gegen „gesund“).
 | Teil | 0 Jahre bei | darüber und darunter | Gewicht |
 |---|---|---|---|
-| VO2max | Uhr-Median nach Alter und Geschlecht (Tabelle unten) | 13 % je MET, höchstens ± 4 MET (wie heute) | 1 |
+| VO2max | Mitte aus Uhr-Median und Labor-Median 2022, nach Alter und Geschlecht (Tabellen unten) | 13 % je MET, höchstens ± 4 MET (wie heute) | 0,75 |
 | Ruhepuls | Uhr-Median nach Alter und Geschlecht | 9 % je 10 Schläge (wie heute) | 0,5 |
 | Schritte | 7.000 (Ding 2025, doi.org/10.1016/S2468-2667(25)00164-1) | wie heute, bis 10.900 unter 60 Jahren | 0,5 |
 | Trainingsminuten | ab 150 je Woche | nur darunter älter; mit Gerät gemessen bringt mehr als rund 24 min am Tag nichts (Ekelund 2019, doi.org/10.1136/bmj.l4570) | 0,5 |
 | Krafttraining | ab 40 min je Woche | nur darunter älter (doi.org/10.1136/bjsports-2021-105061) | 0,75 |
 | Schlafdauer | 7 bis 9 Std | wie heute | 0,75 |
 | Schlafrhythmus | Schlafmitte schwankt höchstens 1 Std (Standardabweichung) | HR 1,22 je Stunde (doi.org/10.3389/fmed.2026.1917205), begrenzt auf 20 bis 180 min | 0,5 |
+- **VO2max, zweite Fassung nach seinem Einwand (24.12.: „denke 48 passt“):** Der erste Vorschlag nahm nur den Uhr-Median. Das stimmt nur, wenn die Uhr bei einem Menschen so weit danebenliegt wie im Schnitt. Aus Tempo und Pulsplateau eines Intervalllaufs unabhängig geschätzt, misst sie bei ihm ungefähr richtig; der Uhr-Median schmeichelt dann um rund 2 Jahre. Der Labor-Median ist umgekehrt zu streng: Freiwillige im Labor, viele Sportliche. Keine Quelle ist klar besser, darum die Mitte: höchstens rund 4 ml/kg/min daneben statt 8, ab 35 Jahren liegen beide ohnehin nah beieinander.
+- **VO2max nur drei Viertel**, weil die Uhr ihn schätzt (Messfehler verdünnt jeden Zusammenhang). Ergibt 0,30 Jahre je ml/kg/min; Apple kommt aus eigenen Daten auf 0,31.
+- **Labor-Median 2022** (FRIEND, Laufband, 20er bis 70er): Männer 46,5 · 39,7 · 35,3 · 29,2 · 24,6 · 20,6; Frauen 36,6 · 28,3 · 25,7 · 22,9 · 19,6 · 17,2. Original hinter Bezahlschranke; zwei Abdrucke (Wikipedia, inscyd.com) stimmen überein.
 - **Umrechnung** 10 % je Lebensjahr (doi.org/10.1186/s12911-016-0342-z) statt Verdopplung alle 8 Jahre: Jahre rund 13 % kleiner.
 - **Fenster 60 statt 180 Tage**, neu jeden Montag. Zufallsschwankung ± 0,2 Jahre (180 Tage: ± 0,1), dafür sieht man Fortschritt nach Wochen statt nach Monaten. Bis 60 Tage da sind: „vorläufig“.
 - **Tempo weg, dafür der Verlauf des Alters** je Woche. **Spanne** mit Messfehler der Uhr.
 - **Nicht dazu:** HRV (überschneidet sich mit dem Ruhepuls, zählt schon in der Erholung), Blutwerte (nur mit Eintippen), Kinder unter 18.
 - **Uhr-Mediane** (Apple 2026, Bild S1, aus den Linien ausgemessen; geprüft an Apples Beispiel, Frau 30 Jahre: drei Teile stimmen auf 0,1 Jahre). VO2max Männer 20/30/40/50/60/70: 39,4 · 37,0 · 34,7 · 32,3 · 29,9 · 27,5; Frauen 29,7 · 28,6 · 27,6 · 26,6 · 25,6 · 24,6. Ruhepuls Männer 64,0 · 64,1 · 64,7 · 64,2 · 61,8 · 58,5; Frauen 67,9 · 67,5 · 67,7 · 66,4 · 63,8 · 62,3.
-- **Gegenprobe an erfundenen Menschen (30, Mann):** genau Empfehlung 0,0 (heute +2,1) · nur Gym −0,1 (heute +1,5) · Läufer ohne Kraft −6,1 (heute −6,3) · wenig Sport +3,1 (heute +5,4) · Sofa +9,2 (heute +13,3). Apples Kurven geben fast überall dieselbe Richtung und Größe.
+- **Gegenprobe an erfundenen Menschen (30, Mann):** genau Empfehlung 0,0 · Läufer ohne Kraft −4,1 (heute −6,3) · wenig Sport +4,0 (heute +5,4) · Sofa +9,4 (heute +13,3) · Frau 30, fit mit allem −4,3 (heute −6,6). Spanne rund ± 1,7 Jahre.
 
-**Schwächen:** Apples Mediane kommen aus den USA (Teilnehmer ohne Herz- und Lungenkrankheit, viele mit Übergewicht), der Nullpunkt ist also eher freundlich. Die Gewichte bleiben eine Schätzung. Unter 30 hängt das Sterberisiko kaum am Alter: Die Jahre sind eine Übersetzung, keine Messung. Der Rhythmus stützt sich auf eine einzelne Studie, darum halb.
+**Schwächen:** Apples Mediane kommen aus den USA (Teilnehmer ohne Herz- und Lungenkrankheit, viele mit Übergewicht), die Labor-Mediane von Freiwilligen; die Mitte ist eine Setzung. Die Gewichte bleiben eine Schätzung. Unter 30 hängt das Sterberisiko kaum am Alter: Die Jahre sind eine Übersetzung, keine Messung. Der Rhythmus stützt sich auf eine einzelne Studie, darum halb.
 **Beim Bau:** `AL_VO`, `AL_TEILE`, `alSri`, `alTempo`, `alWoche`, Fortschritt „Alterungstempo“, Server `track_alter` (`tempo`), `tests/alter.js`; Aussehen als Tafel mit drei Varianten.
 
 ## Stress seit v342 (24.12., sein Wort: „alles einbauen mit b“)
