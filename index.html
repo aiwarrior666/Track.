@@ -5625,9 +5625,10 @@ function exStill(hist, t, sn) {
   let ab = ''; hist.forEach((x, i) => { if (i && tg(hist[i - 1].d, x.d) >= 14) ab = x.d; });
   const h0 = ohneDl(hist).filter(x => x.d >= ab && !(sn && x.d <= sn)).map(x => ({ x, q: einWert(x.bw === l.bw ? x : { sets: x.sets, bw: l.bw, di: x.di }) })).filter(o => o.q) /* G1b: alle mit dem Körpergewicht der letzten Einheit, sonst verdeckt die Waage den Stillstand */, w = h0.length ? h0[h0.length - 1].q.w : false, h = h0.filter(o => o.q.w === w);
   if (h.length < 6) return null;
-  const kgS = o => Math.max(0, ...o.x.sets.filter((q, j) => j !== o.x.di && q[1] >= 1).map(q => q[0])), wdh = o => o.x.sets.reduce((s, q, j) => s + (j === o.x.di ? 0 : q[1]), 0);
-  const voran = (o, vor) => { const gl = vor.filter(p => Math.abs(kgS(p) - kgS(o)) < 1e-9);
-    return o.q.v > Math.max(...vor.map(p => p.q.v)) + 1e-9 || kgS(o) > Math.max(...vor.map(kgS)) + 1e-9 || gl.length > 0 && wdh(o) > Math.max(...gl.map(wdh)); };
+  /* Schwerster Satz und Summe der Wiederholungen je Einheit nur einmal rechnen (Nacht 23./24.12.): Bei einer lange stehenden Übung lief das je Paar neu, nach zwei Jahren rund eine halbe Sekunde beim Öffnen von Gym */
+  h.forEach(o => { let k = 0, r = 0; o.x.sets.forEach((q, j) => { if (j === o.x.di) return; r += q[1]; if (q[1] >= 1 && q[0] > k) k = q[0]; }); o.kg = k; o.wdh = r; });
+  const voran = (o, vor) => { let v = -Infinity, k = -Infinity, r = -Infinity; for (const p of vor) { if (p.q.v > v) v = p.q.v; if (p.kg > k) k = p.kg; if (p.wdh > r && Math.abs(p.kg - o.kg) < 1e-9) r = p.wdh; }
+    return o.q.v > v + 1e-9 || o.kg > k + 1e-9 || r > -Infinity && o.wdh > r; };
   const a = h.slice(-3), b = h.slice(-6, -3), g = 0.95 * b.map(o => o.q.v).sort((x, y) => x - y)[1];
   let bi = 0; h.forEach((o, i) => { if (o.q.v >= h[bi].q.v - 1e-9) bi = i; });
   if (a[2].q.v < g && (a[0].q.v < g || a[1].q.v < g) && h.length - 1 - bi >= 2) {
