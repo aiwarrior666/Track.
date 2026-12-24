@@ -1,5 +1,5 @@
 // Cardio (v159): Arten der Läufe (Zone 2, Intervall/Schwelle) mit eigener Seite, Frage nach der Art, Vergleich nur innerhalb der Art; Balken wie in iOS; aufgeräumt.
-const { oeffnen, text, bereich, gespeichert, pruefer, lauf } = require('./lib');
+const { oeffnen, text, bereich, gespeichert, pruefer, lauf, blaetterZu } = require('./lib');
 
 lauf(async () => {
   const P = pruefer('Cardio');
@@ -100,9 +100,9 @@ lauf(async () => {
     P.enthaelt('Form: VO2max der Uhr in der Zeile', await text(hp, '#v-training [data-fold="cardioForm"]'), ['Form', 'VO2max 48,2', '10 km']);
     /* Blatt des Laufs: Details oben, Tastatur bleibt zu; nur die Art ändern lässt Kennung und Details stehen, eine andere Strecke nimmt sie weg */
     await hp.click('#v-training [data-id="b"]'); await hp.waitForTimeout(100); await hp.click('#an-body [data-t="edit"]'); await hp.waitForTimeout(150);
-    P.ok('Blatt: Verlauf (Tempo und Puls) und Belastungen stehen oben, kein Feld hat den Fokus', !!(await hp.$('#t-detail svg[aria-label="Tempo und Puls im Verlauf"] .g-puls')) && !!(await hp.$('#t-detail svg[aria-label="Tempo je Belastung"]')) &&
-      (await hp.evaluate(() => document.activeElement.id)) !== 't-km');
-    await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp);
+    /* Seit der Nacht 23./24.12. stehen Kurven, Zonen und Laufwerte nur noch auf der Seite des Laufs; das Blatt beginnt mit den Feldern, danach steht die Seite wieder da */
+    P.ok('Blatt „Lauf ändern“: beginnt mit den Feldern, kein Feld hat den Fokus', !(await hp.$('#tsheet svg[role="img"]')) && (await hp.evaluate(() => document.activeElement.id)) !== 't-km');
+    await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp); await blaetterZu(hp);
     P.ok('unverändert gespeichert: Kennung und Details bleiben', g.T.runs.b.h === U(2) && g.T.runs.b.dv === 2 && g.T.runs.b.iv.length === 6, JSON.stringify(g.T.runs.b).slice(0, 120));
     /* Seite Zone 2 */
     await hp.click('#v-training .c-art-w .pull-k'); await hp.click('#v-training .c-art-w [data-t="art"][data-v="z2"]'); await hp.waitForTimeout(80);   // seit 18.12. ein Menü
@@ -112,9 +112,9 @@ lauf(async () => {
     P.ok('Auswahl im Graphen: nur Messwerte mit zwei Läufen (Schrittwerte hat nur einer)', menue === 'Effizienz|Pace|In Zone 2|Pulsdrift', menue);
     await hp.click('#v-training [data-blk="div-card-chart"] .pull-k'); await hp.click('#v-training [data-blk="div-card-chart"] .pull-m [data-v="dr"]'); await hp.waitForTimeout(80);
     P.ok('Pulsdrift gewählt: gemerkt, Kurve mit gedrehter Achse (weniger Drift steht oben)', (await gespeichert(hp)).E.cMet === 'dr' && (await hp.$eval('#v-training svg[aria-label="Pulsdrift der letzten 2 Läufe"]', e => { const q = JSON.parse(e.dataset.pts); return q[0][1] < q[1][1] && q[1][2]; })) === 'Mi., 18. Nov. · 4,1 %');
-    await hp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-id="z"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-id="z"]').click(); }); await hp.waitForTimeout(100); await hp.click('#an-body [data-t="edit"]'); await hp.waitForTimeout(150);
-    P.enthaelt('Blatt des Zone-2-Laufs: Zonen und die Laufwerte der Uhr (6600 Schritte in 40 min = 165)', await text(hp, '#t-detail'), ['Z2 20:00', '4,1% Pulsdrift', '165 Schritte/min', '1,10m Schrittlänge', '250ms Bodenkontakt', '9,2cm Vertikal', '230W Leistung', '35 m Anstieg']);
-    await hp.fill('#t-km', '6,5'); await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp);
+    await hp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-id="z"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-id="z"]').click(); }); await hp.waitForTimeout(100);
+    P.enthaelt('Seite des Zone-2-Laufs: Zonen und die Laufwerte der Uhr (6600 Schritte in 40 min = 165)', await text(hp, '#an-body'), ['Z2 20:00', '4,1% Pulsdrift', '165 Schritte/min', '1,10m Schrittlänge', '250ms Bodenkontakt', '9,2cm Vertikal', '230W Leistung', 'Anstieg']); await hp.click('#an-body [data-t="edit"]'); await hp.waitForTimeout(150);
+    await hp.fill('#t-km', '6,5'); await hp.click('#t-save'); await hp.waitForTimeout(120); g = await gespeichert(hp); await blaetterZu(hp);
     P.ok('Strecke von Hand geändert: Kennung und Details sind weg, der Lauf bleibt', g.T.runs.z.m === 6500 && !g.T.runs.z.h && !g.T.runs.z.dv && !g.T.runs.z.hz && !g.T.runs.z.sl, JSON.stringify(g.T.runs.z));
     /* Einstellungen: Maximalpuls; mit 200 liegen die Grenzen bei 138,4 und 153,8, der Lauf Z0 (Puls 138) fällt aus Zone 2 */
     await hp.click('#gear'); await hp.waitForTimeout(80);
@@ -304,7 +304,7 @@ lauf(async () => {
     await hp.evaluate(() => { window.__l = 1; }); await hp.click('#v-training .c-art-w .pull-k'); await hp.click('#v-training .c-art-w [data-t="art"][data-v="z2"]'); await hp.waitForTimeout(80);
     { const z = await hp.$('#v-training [data-t="lauf"][data-id="a"]'); if (!z) { await hp.click('#v-training [data-fold="laeufe"]'); await hp.waitForTimeout(80); } }
     await hp.click('#v-training [data-t="lauf"][data-id="a"]'); await hp.waitForTimeout(150);
-    P.ok('Zone 2 ohne Zonen und Drift: kein Urteil, nur die Art', (await text(hp, '#an-body .l-fazit b')) === 'Zone 2', await text(hp, '#an-body .l-fazit b'));
+    P.ok('Zone 2 ohne Zonen und Drift: kein Urteil, die Art steht schon als Marke darüber', !(await hp.$('#an-body .l-fazit')) && (await text(hp, '#an-body .l-chip')) === 'Zone 2', await text(hp, '#an-body .l-kopf'));
     await hp.click('#an-close'); await hp.waitForTimeout(300);
     /* Scheibe 5: Bestzeiten über alle Läufe. Ohne Werte der Uhr zählt ein ganzer Lauf mit seiner Strecke (5 km in 30:00; 6 km sind über 5 % zu lang für 5 km), sonst nichts */
     await hp.click('#v-training .c-art-w .pull-k'); await hp.click('#v-training .c-art-w [data-t="art"][data-v="z2"]'); await hp.waitForTimeout(100);

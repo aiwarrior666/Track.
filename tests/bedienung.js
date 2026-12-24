@@ -94,6 +94,72 @@ lauf(async () => {
     const z = await auf(); await seite(z.page, 'heute'); gleich('Gegenfall: bei der letzten Nacht nicht', /Vitalwerte\s*Nacht zum/.test(await text(z.page, '#v-heute')), false); await z.browser.close();
   });
 
+  /* ---------- Cardio und Fortschritt ---------- */
+  const lauf1 = (id, d, m, sek, a, x) => ({ [id]: Object.assign({ d, m, s: sek, hr: 140, a, k: 'out' }, x) });
+  const cardio = async (page, art) => { await seite(page, 'training', 'cardio'); if (await page.$('#v-training [data-t="mode"][data-v="month"][aria-pressed="false"]')) await page.click('#v-training [data-t="mode"][data-v="month"]'); if (art) { await page.click('#v-training .c-art-w .pull-k'); await page.click('#v-training .c-art-w [data-t="art"][data-v="' + art + '"]'); await page.waitForTimeout(80); } };
+  teil('ziel', async () => {
+    const { browser, page, fehler } = await auf(d => { d.E.cZiel = 30; d.T.runs = Object.assign({}, lauf1('a', vor(1), 14000, 4700, 'z2'), lauf1('b', vor(3), 12000, 4000, 'll'), lauf1('c', vor(5), 7000, 2000, 'tp')); }); await cardio(page, 'z2');
+    gleich('Ziel je Monat zählt alle Läufe (14 + 12 + 7 = 33 von 30 km)', (await text(page, '#v-training .soll-t')).trim(), 'Ziel 30 km · alle Läufe 33 km erreicht'.replace('km erreicht', 'kmerreicht').replace('kmerreicht', 'km erreicht')); gleich('keine Fehler', fehler, []); await browser.close();
+    const y = await auf(d => { d.E.cZiel = 30; d.T.runs = lauf1('a', vor(1), 14000, 4700, 'z2'); }); await cardio(y.page, 'z2'); gleich('Gegenfall: nur diese Art gelaufen, dann ohne Zusatz', (await text(y.page, '#v-training .soll-t')).trim(), 'Ziel 30 km noch 16 km'); await y.browser.close();
+  });
+  const oeffneLauf = async (page, id) => { await cardio(page, 'z2'); await page.evaluate(() => { const f = document.querySelector('#v-training [data-fold="laeufe"]'); if (f.getAttribute('aria-expanded') !== 'true') f.click(); }); await page.waitForTimeout(250); await page.click('#v-training [data-t="lauf"][data-id="' + id + '"]'); await page.waitForTimeout(300); };
+  teil('lauf', async () => {
+    const { browser, page, fehler } = await auf(d => { d.T.runs.r0.h = 'AAAA-1'; }), vorher = B.daten.T.runs.r0, r = async () => (await gespeichert(page)).T.runs.r0;
+    await oeffneLauf(page, 'r0'); await page.click('#an-body [data-t="edit"]'); await page.waitForTimeout(350);
+    gleich('„Lauf ändern“ beginnt mit den Feldern, Tastatur bleibt zu', [await page.$eval('#t-km', e => Math.round(e.getBoundingClientRect().top - e.closest('dialog').getBoundingClientRect().top) < 160), await page.evaluate(() => document.activeElement.id)], [true, 'tsheet'].map((v, i) => i ? v : v));
+    await page.fill('#t-hr', '150'); await page.click('#t-save'); await page.waitForTimeout(350); let n = await r();
+    gleich('Puls berichtigt: Karte, Kurven, Abschnitte und Bestzeiten bleiben, der Lauf gilt als von Hand geändert', [n.hr, !!n.rt, !!n.ku, !!n.km, n.be && n.be[5000], n.h == null, n.hq], [150, true, true, true, vorher.be[5000], true, 'h']);
+    gleich('… danach steht wieder die Seite des Laufs da', [await page.$eval('#ansheet', e => e.open), /150/.test(await text(page, '#an-body .l-klein'))], [true, true]);
+    await page.click('#an-body [data-t="edit"]'); await page.waitForTimeout(350); await page.evaluate(k => { const x = document.querySelector('#t-date'); x.value = k; }, vor(1)); await page.click('#t-save'); await page.waitForTimeout(350); n = await r();
+    gleich('Tag berichtigt: Karte bleibt, die alten Uhrzeiten gehen', [n.d, !!n.rt, n.t0 == null], [vor(1), true, true]);
+    await page.click('#an-body [data-t="edit"]'); await page.waitForTimeout(350); await page.fill('#t-km', '5,5'); await page.click('#t-save'); await page.waitForTimeout(350); n = await r();
+    gleich('Andere Strecke: Karte und Kurven passen nicht mehr, der Hinweis sagt es', [n.m, n.rt == null, await page.$eval('#toast', e => !e.hidden && e.firstElementChild.textContent)], [5500, true, 'Karte und Kurven entfernt']);
+    await page.click('#toast button'); await page.waitForTimeout(250); n = await r(); gleich('… Rückgängig holt alles zurück', [n.m, !!n.rt], [vorher.m, true]);
+    gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('eingabe', async () => {
+    const { browser, page, fehler } = await auf(); await cardio(page); const ein = async (km, min) => { await page.evaluate(() => document.querySelector('#v-training [data-fold="laeufe"]').getAttribute('aria-expanded') === 'true' || document.querySelector('#v-training [data-fold="laeufe"]').click()); await page.waitForTimeout(230); await page.click('#v-training [data-t="add"]'); await page.waitForTimeout(150); await page.fill('#t-km', km); await page.fill('#t-min', min); await page.click('#t-save'); await page.waitForTimeout(200); const f = await page.$eval('#t-err', e => e.hidden ? '' : e.textContent); await blaetterZu(page); return f; };
+    const zahl = async () => { const l = (await gespeichert(page)).T.runs; return Object.keys(l).filter(k => l[k]).length; }, n0 = await zahl();
+    gleich('52 km in 25 min: abgelehnt, nichts gespeichert', [/passen nicht zusammen: 0:29 \/km/.test(await ein('52', '25')), await zahl()], [true, n0]);
+    gleich('0,52 km in 30 min ebenso', [/passen nicht zusammen/.test(await ein('0,52', '30')), await zahl()], [true, n0]);
+    gleich('Gegenfall: 5,2 km in 25 min geht', [await ein('5,2', '25'), await zahl()], ['', n0 + 1]);
+    gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('fortschritt', async () => {
+    /* Zone 2 wird besser (gleiche Zeit, Puls sinkt), danach vier Intervall-Läufe mit viel höherem Puls */
+    const { browser, page, fehler } = await auf(d => { const r = d.T.runs = {}; for (let i = 0; i < 6; i++) r['z' + i] = { d: vor(70 - i * 8), m: 6000, s: 2100, hr: 150 - i * 2, a: 'z2', k: 'out' }; for (let i = 0; i < 4; i++) r['i' + i] = { d: vor(20 - i * 4), m: 6000, s: 2000, hr: 176 - i, a: 'is', k: 'out' };
+      d.T.vo = { [vor(205)]: 48, [vor(200)]: 49 }; });
+    await seite(page, 'training', 'fort'); const zeile = k => page.$eval('#v-training .f-z[data-v="' + k + '"]', e => { const r = e.getBoundingClientRect(), b = e.querySelector('b').getBoundingClientRect(); return [e.querySelector('small') ? e.querySelector('small').className : '', Math.round(r.right - b.right)]; });
+    gleich('Laufeffizienz aus lockeren Läufen: besser, grün', (await zeile('eff'))[0], 'up');
+    gleich('Wert ohne Kurve bleibt rechts in seiner Spalte', (await zeile('vo'))[1], (await zeile('eff'))[1]);
+    await page.click('#v-training .f-z[data-v="vo"]'); await page.waitForTimeout(250); const t = await text(page, '#an-body');
+    gleich('Keine Messung im Zeitraum: sagt es und nennt die letzte', [/zuletzt am 24\. Mai 2026/.test(t), /zu wenige Werte/.test(t), !!(await page.$('#an-body svg[role="img"]'))], [true, true, false]);
+    await page.click('#an-body [data-t="fzr"][data-v="1j"]'); await page.waitForTimeout(150); gleich('… mit 1 J steht der Verlauf da', !!(await page.$('#an-body svg[role="img"]')), true);
+    await page.reload(); await page.waitForTimeout(250); await seite(page, 'training', 'fort'); gleich('Zeitraum bleibt nach dem Neustart', await page.$eval('#v-training .f-zr [aria-pressed="true"]', e => e.textContent), '1 J');
+    gleich('keine Fehler', fehler, []); await browser.close();
+    /* nur harte Läufe: dann zählen sie */
+    const y = await auf(d => { const r = d.T.runs = {}; for (let i = 0; i < 4; i++) r['i' + i] = { d: vor(20 - i * 4), m: 6000, s: 2000, hr: 176 - i, a: 'is', k: 'out' }; }); await seite(y.page, 'training', 'fort'); gleich('Gegenfall: nur Intervalle, dann stehen sie da', !!(await y.page.$('#v-training .f-z[data-v="eff"]')), true); await y.browser.close();
+    /* zwei Messungen an zwei Tagen hintereinander: Datum bleibt im Kasten */
+    const z = await auf(d => { d.T.vo = { [vor(1)]: 48, [TK]: 49 }; }); await seite(z.page, 'training', 'fort'); await z.page.click('#v-training .f-z[data-v="vo"]'); await z.page.waitForTimeout(250);
+    gleich('Zwei Werte an zwei Tagen: beide Daten stehen im Kasten', await z.page.$eval('#an-body .w-graph svg', s => { const k = s.closest('.w-graph').getBoundingClientRect(); return [...s.querySelectorAll('text.g-ax[text-anchor]')].map(t => t.textContent).concat(String([...s.querySelectorAll('text')].every(t => t.getBoundingClientRect().right <= k.right + 1))); }), ['9. Dez', 'heute', 'true']); await z.browser.close();
+  });
+  teil('laeufe', async () => {
+    const { browser, page, fehler } = await auf(d => { const r = d.T.runs; for (let i = 0; i < 6; i++) r['o' + i] = { d: vor(45 + i * 6), m: 7000, s: 2400 + i * 9, hr: 142, a: 'z2', k: 'out' }; r.hand = { d: vor(60), m: 5000, s: 1500, hr: 170, a: 'wk', k: 'out' }; }); await cardio(page, 'z2');
+    const letzter = () => page.$eval('#v-training [data-n="Letzte Läufe"] svg[role="img"]', e => JSON.parse(e.dataset.pts).pop()[2].split(' · ')[0]), achse = () => page.$$eval('#v-training [data-n="Letzte Läufe"] svg[role="img"] .g-tick', l => l.length);
+    gleich('„Letzte Läufe“: vier Daten mit Strichen wie die anderen Graphen', await achse(), 4);
+    await page.click('#v-training .mnav [data-m="prev"]'); await page.waitForTimeout(100); gleich('… im November endet der Graph im November', /Nov\./.test(await letzter()), true);
+    /* Pokal: 5 km in 25:00 von Hand sind schneller als 28:10 aus der Uhr */
+    await page.click('#v-training .mnav b'); await page.waitForTimeout(100); await oeffneLauf(page, 'r0'); gleich('Bestleistung: kein Pokal, wenn ein Lauf von Hand schneller war', await page.$$eval('#an-body .a-liste .kv', l => l.filter(k => /5 km/.test(k.textContent) && k.querySelector('.pokal')).length), 0);
+    /* Kalender: Tipp auf den Lauf öffnet seine Seite */
+    await blaetterZu(page); await cardio(page, 'z2'); await page.click('#v-training .wk .wd[data-d="' + vor(2) + '"]'); await page.waitForTimeout(250); await page.click('#cs-day [data-c="run"]'); await page.waitForTimeout(250); gleich('Kalender: Tipp auf den Lauf zeigt seine Seite', await page.$eval('#ansheet', e => e.open && !!e.querySelector('.l-seite')), true); await blaetterZu(page);
+    gleich('Menüs haben einen Namen', await page.$$eval('#v-training .c-art-z .pull-k', l => l.map(b => b.getAttribute('aria-label'))), ['Art: Zone 2', 'Nächster Lauf: offen']);
+    /* Jahr 2025 -> Monat bleibt in 2025 */
+    await page.click('#v-training [data-t="mode"][data-v="year"]'); await page.click('#v-training .mnav [data-m="prev"]'); await page.click('#v-training [data-t="mode"][data-v="month"]'); await page.waitForTimeout(100); gleich('Vom Jahr 2025 in den Monat: bleibt in 2025', await text(page, '#v-training .mnav b'), 'Dezember 2025');
+    gleich('keine Fehler', fehler, []); await browser.close();
+    const y = await auf(d => { d.T.runs = lauf1('q', vor(1), 6000, 2100, 'z2', { hr: null }); }); await oeffneLauf(y.page, 'q'); gleich('Lauf von Hand ohne Puls: kein leerer Fazit-Kasten', !!(await y.page.$('#an-body .l-fazit')), false); await y.browser.close();
+    const e = await auf(null, um(14, 55), { breite: 320 }); await cardio(e.page, 'z2'); await e.page.click('#v-training [data-fold="cardioBest"]'); await e.page.waitForTimeout(250); gleich('Bestzeiten bei 320 px: nichts bricht mitten im Wert', await e.page.$$eval('#v-training .be-l .kv > span', l => l.every(x => x.getBoundingClientRect().height < 26)), true); await e.browser.close();
+  });
+
   await Promise.all([0, 1, 2].map(async () => { while (teile.length) { const [n, f] = teile.shift(); try { await f(); } catch (e) { p.ok('Teil ' + n + ' läuft durch', false, String(e.message).split('\n')[0]); } } }));
   await p.ende(null, []);
 });
