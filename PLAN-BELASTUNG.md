@@ -160,7 +160,11 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 - 40 %, 2 Std, Faktor 5 und 80 bis 120 % sind Setzungen. Maximalpuls um 5 zu hoch macht rund 10 % Unterschied. TRIMP schwankte bei gleicher Einheit um 16 % (doi.org/10.1519/JSC.0000000000000416): Unter 5 Punkten Unterschied nichts deuten.
 - Der Puls beim Kraftsport überschätzt die Ausdauer-Wirkung; der Herz-Teil zählt dort trotzdem voll. Eine eigene Kurve je Mensch wäre besser (8 Läufer, doi.org/10.1249/MSS.0b013e3181a6a959), braucht aber einen Laktattest.
 - Radfahren kurz nach dem Training fällt heraus, wenn die Uhr es nicht als Training kennt.
-**Offen:** frischer Prüfer über die Rechnung (sein Ja); nach zwei Wochen an seinen echten Tagen ansehen, ob Gym, Ausdauer und Ruhe getrennt sind und Wochen mit gleich vielen Trainings ähnlich stehen; nach 30 Antworten die Punkte je Satz.
+**Frischer Prüfer (24.12., sein Ja; über Belastung und Stress, v341 bis v344):** 14 Funde, alle nachgespielt und in v345 behoben, je mit Prüfung, die an v344 rot ist (`tests/belastung.js`, Teile ab `nachgekommen`; `bedienung.js`, `stressSonst`; `morgen.js`, `abendTraining`).
+- Falsche Zahlen: Gestern galt nach dem ersten Holen für immer, auch wenn die Uhr den Abend später übertrug oder eine Trainingszeit sich änderte. Ein neuer Maximalpuls verschob den Stress gegen alle Tage davor. Ein vergessenes Training zählte bis zu 12 Std. Training über Mitternacht machte den Folgetag zum Ausdauer-Tag, und die zwei Stunden danach endeten um Mitternacht.
+- Sätze: Früher aufgestanden hieß „stressiger Vormittag“ (wach gegen verschlafene Tage). Der Hinweis auf spätes Training nannte teils das falsche. „7 Tage“ fiel beim „Starten“ um ein Drittel.
+- Urteile des Prüfers, umgesetzt: „Überspringen“ gilt nur der gezeigten Frage; mitten im Training steht „Training läuft“ statt „wenig belastet“. Offen gelassen: „bis x km“ steht bei jeder Art von Lauf und nach 30 Tagen Pause gar nicht.
+**Offen:** nach zwei Wochen an seinen echten Tagen ansehen, ob Gym, Ausdauer und Ruhe getrennt sind und Wochen mit gleich vielen Trainings ähnlich stehen; nach 30 Antworten die Punkte je Satz.
 
 ## Stress seit v342 (24.12., sein Wort: „alles einbauen mit b“)
 Gebaut nach der Fassung unten; im Code `stRechne`, `stHrv`, `stSchlaf`, `stSkala`, `stFrueher`, `stSatz`, `stNachholen`. Beim Bauen festgelegt oder geändert:

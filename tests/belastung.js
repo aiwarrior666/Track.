@@ -255,6 +255,13 @@ lauf(async () => {
     const a = await satz(page, daten(naechte(-18e5, 27e6, tag({ 14: 60, 12: 40 }, {}, { be: um(21, 40, 1), bk: 12 })), gym(um(11, 0, 1), um(12, 0, 1)))), b = await satz(page, daten(naechte(-18e5, 27e6, tag({ 20: 45 }, {}, { be: um(20, 30, 1), bk: 67.7 })))), c = await satz(page, daten(naechte(63e5, 351e5, tag({ 14: 60 }, {}, { be: um(0, 20), bk: 40 })), gym(um(23, 0, 1), um(0, 20))));
     gleich('Gym vormittags und Spaziergang abends: kein Satz; Nacht ohne Abzug: ein Satz statt zwei; Ende nach Mitternacht: 00:20', [a, b, c], ['Nichts zu verbessern.', 'Nichts zu verbessern, trotz Training bis 20:30.', 'Nichts zu verbessern, trotz Training bis 00:20.']); gleich('keine Fehler', fehler, []); await browser.close();
   });
+  /* Einheit von heute gelöscht: ihr Puls zählt sofort als Alltag, nicht erst mit der nächsten Messung (10–11 Uhr alle 60 s Puls 118, also keine dichte Messung der Uhr) */
+  teil('geloescht', async () => {
+    const { browser, page, fehler } = await auf(daten({ [TK]: { rp: 50, nq: 50 } }, kraft({ [TK]: { a: zehn } }, { meta: { [TK]: { dur: 3600, plan: null, zt: [[um(10), um(11)]] } } }))); await bereit(page); await live(page, [].concat(reihe(um(8), um(10), 300, 60), reihe(um(10), um(11), 60, 118), reihe(um(11, 5), um(15, 55), 300, 60))); await live(page, reihe(um(16), um(18), 300, 60), 'stress2'); const a = await kopf(page);
+    const d = await gespeichert(page); d.K.log[TK] = null; d.K.meta[TK] = null;
+    await neu(page, d); await bereit(page); await live(page, [].concat(reihe(um(8), um(10), 300, 60), reihe(um(10), um(11), 60, 118), reihe(um(11, 5), um(15, 55), 300, 60))); await live(page, reihe(um(16), um(18), 300, 60), 'stress2'); const b = await kopf(page);
+    gleich('mit Einheit Gym; gelöscht: derselbe Puls ist Alltag, kein Training mehr', [a.w, a.m > 0, b.w, b.m, b.p > 30], ['Gym', true, 'Noch kein Training', '0', true]); gleich('keine Fehler', fehler, []); await browser.close();
+  });
   /* 14. Health hat zu alten Tagen nichts mehr: einmal gefragt, dann nie wieder; ein junger Tag beim nächsten Start noch einmal */
   teil('leer', async () => {
     const kp = { [TK]: { rp: 50, nq: 50 }, [vor(2)]: { nq: 50, hh: H({ 20: 20 }) }, [vor(50)]: { nq: 50, hh: H({ 20: 20 }) } }, { browser, page, fehler } = await auf(daten(kp)), start = async () => { await bereit(page); await live(page, reihe(um(8), um(15, 55), 300, 60)); await live(page, reihe(um(16), um(18), 300, 60), 'stress2'); for (const i of [2, 50]) await ganz(page, i, []); const l = await fragen(page), h = await heuteVon(page, vor(50)); await page.reload(); await page.waitForTimeout(250); return [l, h]; };

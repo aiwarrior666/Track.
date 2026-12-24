@@ -2239,7 +2239,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v344</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v346</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -11561,8 +11561,13 @@ function blTeile(d, tag) {
 /* Herz-Teil eines Tages: { tr im Training, al im Alltag, m Minuten im Training, am gezählte Minuten im Alltag } oder, ohne Trennung, { al, alt: 1 }; null ohne Puls. Ein Tag, den die Seite nur bis zum letzten Öffnen kennt
    (bv 1), oder ein Live-Stand, der älter ist als hh (30 s wie in blHH), gilt nur, solange hh nicht deutlich mehr zeigt: Sonst fehlte das Training danach, bis Health den Tag neu liefert.
    Deutlich heißt über das Anderthalbfache und 5 Punkte: hh zählt auch die Zeit nach dem Training mit und liegt darum immer etwas höher */
+/* Live-Stand von heute; ändern sich Einheiten oder Läufe, sofort neu verteilt, nicht erst mit der nächsten Messung (v345) */
+function blLive(tag) {
+  const l = tag === todayKey() ? BL_TEIL[tag] : null; if (!l || (l.K === K && l.R === T.runs) || !ST.dat || ST.dat.tag !== tag) return l;
+  return BL_TEIL[tag] = Object.assign(blTeile(ST.dat, tag), { K, R: T.runs });
+}
 function blHerz(tag) {
-  const x = T.kp[tag] || {}, l = tag === todayKey() ? BL_TEIL[tag] : null, y = l || (x.bv && x.bt ? x : null), h = blHH(tag), z = BL_AB[tag] || {}, jung = l ? (z.l || 0) + 3e4 >= (z.h || 0) : x.bv === 2 && !x.bf;   // live nur heute: Bleibt die App über Nacht offen, gilt für gestern, was gespeichert ist
+  const x = T.kp[tag] || {}, l = blLive(tag), y = l || (x.bv && x.bt ? x : null), h = blHH(tag), z = BL_AB[tag] || {}, jung = l ? (z.l || 0) + 3e4 >= (z.h || 0) : x.bv === 2 && !x.bf;   // live nur heute: Bleibt die App über Nacht offen, gilt für gestern, was gespeichert ist
   if (!y && !h) return null;
   const mx = blMx(), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92, a = E.sex === 'w' ? 0.86 : 0.64;   /* beide Faktoren je Geschlecht (Audit 21.12., T8-1: bis v320 für Frauen 0,64 statt 0,86) */
   const summe = (l, ab) => (l || []).reduce((t, m, s) => { const v = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); return v >= ab && m > 0 ? t + m * v * a * Math.exp(b * v) : t; }, 0);
@@ -11919,7 +11924,7 @@ function stTag(q) {
 }
 /* Belastung von heute: live im Speicher, gespeichert erst, wenn eine Minute dazugekommen ist (im Training käme sonst alle 5 s ein Schreiben) */
 function blMerken() {
-  const tag = ST.dat.tag, y = BL_TEIL[tag] = blTeile(ST.dat, tag), alt = T.kp[tag] || {}, su = l => (l || []).reduce((a, m) => a + m, 0);
+  const tag = ST.dat.tag, y = BL_TEIL[tag] = Object.assign(blTeile(ST.dat, tag), { K, R: T.runs }), alt = T.kp[tag] || {}, su = l => (l || []).reduce((a, m) => a + m, 0);
   if (alt.bv && Math.abs(su(y.bt) - su(alt.bt)) < 1 && Math.abs(su(y.ba) - su(alt.ba)) < 1 && (y.be || 0) - (alt.be || 0) < 6e4) return;
   stSchreib({ [tag]: { bt: y.bt, ba: y.ba, be: y.be || null, bk: y.bk || null, bu: y.bu || null, bv: 1 } });
 }
@@ -12432,7 +12437,7 @@ function healthForm(o) {
     if (y && y.hh) (BL_AB[q.d] = BL_AB[q.d] || {}).h = Date.now();   // Stand der Pulsstufen von jetzt, auch wenn er gleich geblieben ist (blHH: der neuere gilt)
     /* Geteilte Nacht (v335): Bis die iPhone-App sn selbst schickt, gilt am Vormittag aller Schlaf des Tages (sl); nach 12 Uhr könnte ein Mittagsschlaf darin stecken */
     if (y && y.sl && !y.sn && q.d === todayKey() && new Date().getHours() < 12) { const g = Object.assign({}, alt, y, { sn: 0 }); if (g.na && y.sl >= slMin(g) + 30) y.sn = y.sl; }
-    if (y && y.hh && q.d < todayKey() && alt.bv && alt.hh && JSON.stringify(y.hh) !== JSON.stringify(alt.hh)) y.bf = 1;   // v345: Zu einem vergangenen Tag kam Puls nach, er wird neu gerechnet (snFehlt)
+    if (y && y.hh && q.d < todayKey() && (alt.bv === 2 || alt.bv === 9) && JSON.stringify(y.hh) !== JSON.stringify(alt.hh)) y.bf = 1;   // v345: Zu einem vergangenen Tag kam Puls nach, er wird neu gerechnet (snFehlt)
     if (y) { delete y.nq; delete y.nqx; }   // v298: Den Ruhewert der Nacht rechnet nur die App (nqAntwort)
     if (y && Object.keys(y).some(k => k === 'hh' ? JSON.stringify(y.hh) !== JSON.stringify(alt.hh) : y[k] !== alt[k])) { kp[q.d] = y;   // hh (ab 4.2) ist eine Liste: Inhalt vergleichen, sonst gälte jedes Öffnen als Änderung
       /* Spanne oder Schnitt der Nacht neu: Der gespeicherte Ruhewert gilt als alt (nqx) und wird neu geholt (nqWeiter); er bleibt bis dahin stehen */
