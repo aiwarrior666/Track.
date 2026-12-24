@@ -186,10 +186,10 @@ lauf(async () => {
     gleich('… daneben 5 s kürzer: zählt (Ø 59)', await einzel(basis(53), dicht(120, 100)), [[59, 59, null, 74, 45], [0, 15, 15]]);
     gleich('… daneben dicht gemessen in Ruhe (Puls 70): kein Training (Ø 34)', await einzel(basis(53), dicht(121, 70)), [[34, 34, null, 45, 23], [15, 15, 0]]);
     /* c) Grenzen (Prüfer 24.12.): Über 5 Std am Stück dicht gemessen ist kein Training, sondern eine Uhr, die immer dicht misst. 1:00 bis 6:01 alle 10 s Puls 100 → zählt, 74, 21 Viertelstunden;
-       genau 5 Std fallen heraus, es bleibt 8:00 mit 45. Drei hohe Messungen mit 15 min Abstand sind nicht „durchgehend“ → zählen (100, 45 min); mit 10 min Abstand fallen sie heraus. */
+       genau 5 Std fallen heraus, es bleibt 8:00 mit 45. Drei hohe Messungen mit 20 min Abstand sind nicht „durchgehend“ → zählen (100, 45 min); mit 15 min Abstand fallen sie heraus (in Bewegung misst die Uhr seltener). */
     const lang = n => Array.from({ length: n }, (_, i) => [um(1, 0) + i * 1e4, 100]);
     gleich('Training nur von der Uhr: über 5 Std dicht zählt mit, genau 5 Std nicht', [await einzel(basis(53), lang(1807)), await einzel(basis(53), lang(1801).concat([[um(8, 0), 86]]))], [[[74, 74, null, 74, 74], [0, 0, 315]], [[45, 45, null, 45, 45], [0, 15, 0]]]);
-    gleich('… drei hohe Messungen mit 15 min Abstand zählen, mit 10 min Abstand nicht', [await einzel(basis(53), [[um(8, 0), 140], [um(8, 15), 140], [um(8, 30), 140]]), await einzel(basis(53), [[um(8, 0), 140], [um(8, 10), 140], [um(8, 20), 140], [um(10, 30), 86]])], [[[100, 100, null, 100, 100], [0, 0, 45]], [[45, 45, null, 45, 45], [0, 15, 0]]]);
+    gleich('… drei hohe Messungen mit 20 min Abstand zählen, mit 15 min Abstand nicht', [await einzel(basis(53), [[um(8, 0), 140], [um(8, 20), 140], [um(8, 40), 140]]), await einzel(basis(53), [[um(8, 0), 140], [um(8, 15), 140], [um(8, 30), 140], [um(10, 30), 86]])], [[[100, 100, null, 100, 100], [0, 0, 45]], [[45, 45, null, 45, 45], [0, 15, 0]]]);
     gleich('Stress: keine Fehler', fehler, []);
     await browser.close();
   }
