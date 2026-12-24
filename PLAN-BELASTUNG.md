@@ -121,7 +121,7 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 - **Frühere Tage** (seit v342 siehe oben): `stNachholen` rechnet die 30 Tage davor aus Health nach (Kennungen `sn1`, `sn2` der Nachricht `nacht`, zwei Stücke zu 12 Std, höchstens 3000 Schritt-Stücke je Stück). Antwortet Health nicht, kommt der Tag beim nächsten Start wieder dran.
 - **Offen:** frischer Prüfer über die Rechnung (sein Ja). Der Vorschlag darunter bleibt liegen: „bei Stress erstmal heute lassen“.
 
-## Belastung: große Analyse und Fassung zum Bauen (24.12., sein Wort: „belastung genauso durcharbeiten“; sein Ja steht aus, nichts gebaut)
+## Belastung: große Analyse und Fassung zum Bauen (24.12., sein Wort: „belastung genauso durcharbeiten“; sein Ja 24.12.: „ja aber muss alles durchdacht sein“; gebaut auf `claude/belastung-analyse`, wartet auf seine Wahl des Aussehens)
 **Daten:** 42 Tage (Belastung, Sätze, Trainingsminuten, Puls), 24 Nachtkurven, zwei Rohtage. Zahlen seiner Tage nur im Chat. Verglichen: heute; nur Training; außerhalb erst ab 40 % oder 50 % der Reserve; mit und ohne die 2 Std nach dem Training; im Training dazu Edwards, Lucia und linear statt Banister.
 **Was heute nicht stimmt**
 - **Zu viel Alltag in der Zahl.** An Trainingstagen stammt im Mittel gut ein Drittel des Tageswerts nicht aus dem Training (geschätzt aus Dauer und mittlerem Puls, geeicht an einem Rohtag), am Rohtag mit Lauf sogar zwei Drittel: Der Puls bleibt nach Intervallen stundenlang oben. 4 Std Stehen bei 33 % der Reserve zählen so viel wie eine Stunde Zone 2. Seit v341 steht genau dieser Puls schon im Stress, er zählt also doppelt.
@@ -145,6 +145,15 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 5. **Cardio:** Hinweis, wenn der Lauf mehr als 10 % länger ist oder werden soll als der längste der letzten 30 Tage. Ohne das Wort „Verletzungsgefahr“ als Drohung.
 6. **Abend-Frage:** an Trainingstagen ein zweiter Regler „Wie anstrengend war das Training?“ (1 bis 10) im Blatt, das seit v342 ohnehin kommt. Nach 30 Antworten Punkte je Satz aus Anstrengung × Dauer neu bestimmen; hängt die Antwort mit der Zahl schwächer als 0,3 zusammen, die Rechnung neu ansehen.
 - **Keine neue Installation, aber Rohwerte nötig:** `hh` kennt keine Uhrzeit. `stNachholen` holt die Tage für den Stress schon; dort den Herz-Teil mitrechnen und speichern (`T.kp[tag].bh` = [Training, Alltag]), einmal für alle Tage seit der Uhr statt nur 30, damit der Verlauf nicht springt. Tage mit `sv` 4 werden heute übersprungen: eigener Merker.
+**Beim Bauen festgelegt (24.12.)**
+- Gespeichert werden Pulsstufen statt fertiger Punkte: `bt` (Training), `ba` (Alltag ab 80 Schlägen), `bv` (1 während des Tages, 2 ganzer Tag), `be` (Ende des letzten Trainings). So rechnet ein neuer Maximalpuls auch frühere Tage richtig. `stNachholen` holt 90 Tage, zuerst die, die der Stress braucht.
+- Tage ohne `bt` rechnen aus `hh`, alles ab 40 %. Ein unvollständig gemerkter Tag gilt nur, solange `hh` nicht deutlich mehr zeigt (abends nach dem letzten Öffnen trainiert).
+- Abgehakte Sätze des laufenden Trainings zählen sofort. Fehlt beim Krafttraining der Puls, sagt es der Kopf der Seite; ohne Uhr in den letzten 14 Tagen gibt es keine Belastung.
+- Ziel des Tages: Median der letzten acht Trainings derselben Art aus 42 Tagen (ab drei), 80 bis 120 % der Punkte, mal Erholung. Vor dem Training stehen beide Arten da, auf Heute die häufigere. An Ruhetagen kein Urteil.
+- Sieben Tage: Heute zählt mit, sobald trainiert ist, sonst enden sie gestern (morgens fehlte sonst immer ein Tag). Eine Woche gilt ab fünf Tagen mit Werten.
+- Wörter „normal, über normal, unter normal“ (seine Regel vom 22.12.), nicht „wie sonst“.
+- Lauflänge: beim „Nächsten Lauf“ steht „bis x km“, im Fazit nur, wenn ein Lauf mehr als 10 % länger war. Spätes Training: ein Satz zur Nacht, ab 60 Punkten und unter 4 Std vor dem Einschlafen.
+- Prüfungen: `tests/belastung.js`, zweite Rechnung `tests/belastungref.js` (42 Zufallstage), an seinen zwei Rohtagen nachgerechnet. Aussehen im Code hinter `BLV` (A, B, C): nach seiner Wahl die zwei anderen samt Schalter entfernen.
 **Schwächen**
 - Die neue Zahl sagt den Nachtpuls nicht besser voraus (Herz-Teil 0,26 wie heute). Sie ist besser begründet und trennt Training vom Alltag, bewiesen ist sie nicht.
 - Vergangene Tage sind geschätzt, nur zwei sind roh gerechnet. Beim Bau an allen nachgeholten Tagen prüfen: Gym, Ausdauer, Ruhe getrennt? Wochen mit gleich vielen Trainings ähnlich?
