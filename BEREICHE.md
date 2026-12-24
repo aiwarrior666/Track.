@@ -104,10 +104,10 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
 ## Entscheidungen je Bereich (mit Begründung)
 - **Regeln aus v339 (Nacht 23./24.12., Cardio mit Uhr-Daten und Wörter; geprüft von `tests/bedienung.js`, `uhrLaeufe`):**
   - Läufe unter zehn Minuten (`laufKurz`): zählen bei Kilometern und Läufen, nie als Vergleich, ohne Fazit, nicht in der Laufeffizienz.
-  - Tempo: Mit einem erkannten Block (`iv`) urteilt das Fazit nur über so viele Kilometer, wie sicher ganz darin liegen, dort, wo sie am schnellsten sind; bei mehreren Blöcken über deren Tempo. Ein Einbruch am Ende bleibt so ein „schwankt“.
+  - Tempo: Mit einem erkannten Block (`iv`) urteilt das Fazit nur über so viele Kilometer, wie sicher ganz darin liegen, dort, wo sie am schnellsten sind; bei mehreren Blöcken über deren Tempo („Blöcke“ statt „km-Zeiten“). Ein einzelner Block unter 2 km ist ein Endspurt, dann zählen alle Kilometer. Ein Einbruch am Ende bleibt so ein „schwankt“.
   - Bestzeiten (`beZeit`): ganzer Lauf bis 5 % länger als die Strecke, auch wenn die Messreihe sie verfehlt; ein Wettkampf ab 99 %.
   - Details eines Laufs ohne Puls oder Strecke stehen sofort da (`dv` 1), die App fragt an zwei Tagen weiter nach; eine ärmere Antwort nimmt nichts weg.
-  - „Nächster Lauf“: vom jüngsten Tag der längste neue Lauf. „in Zone 2“ und Drift nur bei Zone 2, langem Lauf und ohne Art.
+  - „Nächster Lauf“: vom jüngsten Tag der längste neue Lauf. Steht das Rennen mit dieser Art schon von Hand da, ist die Wahl verbraucht. „in Zone 2“ und Drift nur bei Zone 2, langem Lauf und ohne Art.
   - Wörter: „Supersatz: Name“ (Namen lassen sich nicht beugen), „pro Monat“, „×“ für „mal“, „schneller Abschnitt“ im Intervall (Belastung ist nur der Tageswert).
 - **Regeln aus v338 (Nacht 23./24.12., Robustheit und Gestaltung; geprüft von `tests/bedienung.js`):**
   - Training beendet, obwohl der letzte Satz über zwei Stunden her ist: Es endet beim letzten Satz (`ende` im Absenden von `#lform`).
