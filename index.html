@@ -12969,20 +12969,20 @@ const AL_TEILE = [
 const alJahre = t => { if (!isKey(E.geb) || E.geb >= t) return null; const g = parseKey(E.geb), am = j => new Date(j, g.getMonth(), g.getDate(), 12), h = parseKey(t); let j = h.getFullYear(); if (am(j) > h) j--; return j - g.getFullYear() + (h - am(j)) / (am(j + 1) - am(j)); };   // nach dem Kalender: am 18. Geburtstag genau 18 (bis v347 Tage ÷ 365,2425, dort oft 17,999)
 /* Krafttraining an einem Tag in Minuten: Dauer der Einheit, sonst die der Uhr, sonst 45 (eine Einheit ohne Zeit) */
 const alKraft = d => { if (!kDay(d).length) return 0; const s = kDauer(d); return s ? Math.min(240, s / 60) : 45; };
-/* Schlafrhythmus: wie stark die Mitte des Hauptschlafs in einer typischen Woche schwankt, in Minuten. Wie in der Studie (4 bis 7 Nächte) die Standardabweichung je 7 Tage ab 4 ganzen Nächten, davon der
-   Median über alle 7-Tage-Fenster; ab 14 Nächten. Über alle 60 Tage auf einmal gerechnet (v347) machte eine einzige verschobene Nacht oder eine Fernreise bis zu 2 Jahre aus (Prüfer 24.12.); so
-   trifft sie nur ihre Woche, während Wochenenden und Schichtwechsel weiter zählen. Bis v346 ein eigener Index (SRI) auf der Skala zweier Studien, die anders rechneten; solche Indexe sind nicht
-   vergleichbar (doi.org/10.1093/sleep/zsaf299) */
+/* Schlafrhythmus: wie stark die Mitte des Hauptschlafs in einer typischen Woche schwankt, in Minuten. Wie in der Studie (wenige Nächte je Mensch) die Standardabweichung je 7 Tage, ab 3 ganzen Nächten,
+   höchstens 180, dann der Schnitt aller 7-Tage-Fenster ohne das unregelmäßigste Achtel; ab 14 Nächten. Eine einzelne verschobene Nacht (7 von 54 Fenstern) fällt so heraus, eine Fernreise (12) macht
+   rund 0,4 Jahre, jeder zweite Samstag und Schichten zählen, und von Woche zu Woche bleibt der Wert ruhig. An neun Lagen verglichen und verworfen (PLAN-BELASTUNG.md): alle 60 Tage auf einmal (v347:
+   eine Nacht machte 0,7, eine Reise 2 Jahre aus) und der Median der Fenster (kippte bei jedem zweiten Samstag von Woche zu Woche um 1 Jahr; Prüfer 24.12.). Bis v346 ein eigener Index (SRI) auf der Skala zweier Studien, die anders rechneten; solche Indexe sind nicht vergleichbar (doi.org/10.1093/sleep/zsaf299) */
 function alRhythmus(tage) {
   const m = tage.map(d => slVoll(T.kp[d]) && !slDazu(T.kp[d]) ? ((T.kp[d].na + T.kp[d].nb) / 2 - parseKey(d).getTime()) / 6e4 : null), sd = l => { const s = schnitt(l); return Math.sqrt(l.reduce((a, x) => a + (x - s) * (x - s), 0) / (l.length - 1)); }, f = [];
   if (m.filter(x => x != null).length < 14) return null;
-  for (let i = 0; i + 7 <= m.length; i++) { const l = m.slice(i, i + 7).filter(x => x != null); if (l.length >= 4) f.push(sd(l)); }
-  return f.length ? erMed(f) : null;
+  for (let i = 0; i + 7 <= m.length; i++) { const l = m.slice(i, i + 7).filter(x => x != null); if (l.length >= 3) f.push(Math.min(180, sd(l))); }
+  return f.length ? schnitt(f.sort((a, b) => a - b).slice(0, f.length - Math.round(f.length / 8))) : null;
 }
 /* Messwerte der letzten 60 Tage bis t (einschließlich), je Teil mindestens 14 Tage mit Wert, sonst fehlt er; VO2max: Schnitt der Werte, sonst der letzte der 180 Tage davor. 60 statt 180 Tage seit v347:
    Fortschritt zeigt sich nach Wochen, der Zufall macht trotzdem nur rund 0,2 Jahre aus */
 const AL_TAGE = 60;
-function alWerte(t) {
+function alWerte(t, rueck) {   // rueck: für den Verlauf
   const tage = [], o = {}; for (let i = AL_TAGE - 1; i >= 0; i--) tage.push(keyOf(addDays(parseKey(t), -i)));
   const mit = k => tage.map(d => T.kp[d] && T.kp[d][k]).filter(v => typeof v === 'number' && v > 0), setz = (k, l) => { if (l.length >= 14) o[k] = schnitt(l); };
   const vo = tage.map(d => T.vo[d]).filter(v => typeof v === 'number');
@@ -12990,15 +12990,15 @@ function alWerte(t) {
   /* Trainingsminuten kommen nur von der Uhr, Schritte zählt auch das iPhone allein (weniger). Tage vor der Uhr zählten bis v329 als „0 Minuten Training“ (Audit v329, 1-1) */
   const uhr = tage.filter(d => { const y = T.kp[d]; return y && y.sc > 0 && (y.rp || y.ht || y.na || y.hh || y.ex); });
   setz('rp', mit('rp')); setz('sc', uhr.length >= 14 ? uhr.map(d => T.kp[d].sc) : mit('sc')); if (uhr.length >= 14) o.ex = schnitt(uhr.map(d => T.kp[d].ex || 0)) * 7;   // Tage mit Uhr, ohne Minuten 0
-  /* Kraft: ab der ersten Einheit der Schnitt je Woche, am Anfang auf mindestens 14 Tage verteilt. Nie eine Einheit heißt 0 Minuten, sonst stünde, wer wenig trainiert, schlechter da als jemand, der es
-     nie tut (Prüfer 24.12.). Vor der ersten Einheit weiß Stride. nichts (Verlauf: alVerlauf); ist Gym ausgeschaltet, zählt der Teil nicht */
-  if (istAn('kraft')) { const gym = svGymTage(); if (!gym.length) o.kr = 0; else if (gym[0] <= t) { const ab = tage.filter(d => d >= gym[0]); o.kr = ab.reduce((a, d) => a + alKraft(d), 0) * 7 / Math.max(14, ab.length); } }
+  /* Kraft: ab der ersten Einheit der Schnitt je Woche, am Anfang auf mindestens 14 Tage verteilt. Bis dahin 0 Minuten (nie), sonst stünde, wer wenig trainiert, schlechter da als jemand, der es nie tut
+     (Prüfer 24.12.). Im Verlauf ist die Zeit vor der ersten Einheit unbekannt, sonst sähe das erste Eintragen aus wie ein Sprung. Ist Gym ausgeschaltet, zählt der Teil nicht */
+  if (istAn('kraft')) { const gym = svGymTage(); if (gym.length && gym[0] <= t) { const ab = tage.filter(d => d >= gym[0]); o.kr = ab.reduce((a, d) => a + alKraft(d), 0) * 7 / Math.max(14, ab.length); } else if (!rueck || !gym.length) { o.kr = 0; o.nie = true; } }
   /* Schlafdauer wie überall der Hauptschlaf (slMin: REM + Kern + Tief, sonst sl), nicht aller Schlaf des Tages samt Mittagsschlaf (Audit 21.12., T1c-6; BEREICHE.md, „Erholung, Teil Schlaf“) */
   setz('sl', tage.map(d => { const y = T.kp[d]; return y && !nNick(y) && !(y.na && y.nu === y.nb) ? slMin(y) : 0; }).filter(v => typeof v === 'number' && v > 0));
   const ry = alRhythmus(tage); if (ry != null) o.ry = ry;
   return o;
 }
-/* Biologisches Alter am Tag t: { echt, alter, jahre (Summe), spanne, tage (Tage mit Werten in den 60, der Uhr, sonst von Schritten oder Schlaf), vorl (vorläufig: Die Werte beginnen erst in diesen 60 Tagen
+/* Biologisches Alter am Tag t: { echt, alter, jahre (Summe), spanne, tage (Tage mit Werten in den 60: der Uhr, wenn ihr Ruhepuls zählt, sonst Schritte oder Schlaf), vorl (vorläufig: Die Werte beginnen überhaupt erst in diesen 60 Tagen
    oder sind an weniger als 30 da), teile: [{ k, n, x Schnitt, nul Nullpunkt, j Jahre, lo, hi Jahre an den Grenzen, gr die Grenzen selbst, plus, pl was die machbare Verbesserung bringt, weit: liegt noch
    jenseits der Grenze }], fehlt: [k] } oder null (ohne Geburtstag, unter 18 oder mit weniger als drei Teilen).
    wie (für den Verlauf): { k: x } nur diese Teile, mit x als Ersatz, wo der Wert damals fehlte. spanne: Die Uhr schätzt den VO2max auf rund ±5 genau (Apple 2026: Streuung 4,4 bis 5,6), das sind
@@ -13006,13 +13006,13 @@ function alWerte(t) {
 const AL_SP = Math.hypot(5 * 4 / 13, 0.5);
 function alRechne(t, wie) {
   const echt = alJahre(t); if (echt == null || echt < 18) return null;
-  const a = { j: echt, sex: E.sex === 'w' ? 'w' : 'm' }, w = alWerte(t); if (AL_TEILE.filter(q => w[q.k] != null && !(q.k === 'kr' && !w.kr)).length < 3) return null;   // drei gemessene Teile; „nie Kraft“ ist keiner
+  const a = { j: echt, sex: E.sex === 'w' ? 'w' : 'm' }, w = alWerte(t, !!wie), uhr = w.rp != null; if (AL_TEILE.filter(q => w[q.k] != null && !(q.k === 'kr' && w.nie)).length < 3) return null;   // drei gemessene Teile; „nie Kraft“ ist keiner
   if (wie) AL_TEILE.forEach(q => { if (!(q.k in wie)) delete w[q.k]; else if (w[q.k] == null) w[q.k] = wie[q.k]; });
   const teile = AL_TEILE.filter(q => w[q.k] != null).map(q => { const x = w[q.k], g = q.k === 'rp' && w.vo == null ? 1 : AL_G[q.k], j = v => q.j(v, a) * g, gr = q.g(a, x), weit = (x - gr[0]) * (gr[1] - gr[0]) < 0, v = weit ? gr[0] : x, plus = typeof q.plus === 'function' ? q.plus(x) : q.plus;   // Ruhepuls voll, wenn der VO2max fehlt
     return { k: q.k, n: q.n, x, nul: q.nul(a), j: j(x), lo: j(gr[0]), hi: j(gr[1]), gr, plus, pl: j(v + plus[0]) - j(v), weit }; });
-  const jahre = teile.reduce((s, q) => s + q.j, 0), tage = Array.from({ length: AL_TAGE }, (_, i) => keyOf(addDays(parseKey(t), i - AL_TAGE + 1))), hat = k => tage.map(d => !!(T.kp[d] && k.some(q => T.kp[d][q])));
-  const da = hat(['rp']).some(Boolean) ? hat(['rp']) : hat(['sc', 'sl', 'na']), n = da.filter(Boolean).length;
-  return { echt, alter: echt + jahre, jahre, spanne: AL_SP, tage: n, vorl: n < 30 || da.indexOf(true) > 3, teile, fehlt: AL_TEILE.filter(q => w[q.k] == null && !(q.k === 'kr' && !istAn('kraft'))).map(q => q.k) };
+  const jahre = teile.reduce((s, q) => s + q.j, 0), von = keyOf(addDays(parseKey(t), 1 - AL_TAGE)); let n = 0, erst = t;
+  if (!wie) for (const d in T.kp) { const y = T.kp[d]; if (!y || d > t || !(uhr ? y.rp : y.sc || y.sl || y.na)) continue; if (d >= von) n++; if (d < erst) erst = d; }
+  return { echt, alter: echt + jahre, jahre, spanne: AL_SP, tage: n, vorl: n < 30 || dayNum(t) - dayNum(erst) < AL_TAGE - 4, teile, fehlt: AL_TEILE.filter(q => w[q.k] == null && !(q.k === 'kr' && !istAn('kraft'))).map(q => q.k) };
 }
 /* v285 (sein Wort: „nicht jeden Tag ändern, sondern z. B. jede Woche“), seit v347 für das Alter selbst: Es gilt der Stand am Ende der letzten vollen Woche (Montag bis Sonntag) und steht die ganze
    folgende Woche gleich; am Montag kommt der neue. Tag = der Sonntag vor heute (am Sonntag selbst der davor). Reicht es dort noch nicht (erste Tage mit der Uhr), gilt heute. */
