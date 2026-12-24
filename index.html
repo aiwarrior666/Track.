@@ -2092,6 +2092,10 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       <span>Datum</span>
       <input id="k-date" name="date" type="date">
     </label>
+    <div class="fld" id="k-pl-f">
+      <span id="lbl-k-pl">Einheit</span>
+      <div class="chips" id="k-pl" role="group" aria-labelledby="lbl-k-pl"></div>
+    </div>
     <div class="fld">
       <span id="lbl-k-dur">Dauer</span>
       <button type="button" class="feldknopf" id="k-dur" aria-describedby="lbl-k-dur">–</button>
@@ -5344,6 +5348,8 @@ function normK(o) {
   /* dr (N1): Übungen mit Dropsatz an diesem Tag, festgeschrieben bei seiner Handlung (kDrop); nur Kennungen mit Sätzen an diesem Tag, ohne Doppelte. Eine leere Liste sagt „keiner“. */
   if (o && o.meta && typeof o.meta === 'object') for (const d in o.meta) { const m = o.meta[d]; if (isKey(d) && m && typeof m === 'object') out.meta[d] = Object.assign({ dur: Math.max(0, Math.round(Number(m.dur) || 0)), plan: m.plan ? String(m.plan) : null }, m.n ? { n: String(m.n).slice(0, 40) } : {},
     Array.isArray(m.dr) ? { dr: m.dr.filter((id, i) => typeof id === 'string' && out.log[d] && out.log[d][id] && m.dr.indexOf(id) === i) } : {}, m.dl ? { dl: 1 } : {},
+    /* pl (Nacht 23./24.12.): weitere Einheiten des Plans an diesem Tag (zwei Trainings); plan bleibt die, nach der der Tag heißt */
+    (l => l.length ? { pl: l } : {})((Array.isArray(m.pl) ? m.pl : []).filter((id, i, a) => typeof id === 'string' && id && id !== m.plan && a.indexOf(id) === i).slice(0, 4)),
     Array.isArray(m.zt) ? { zt: m.zt.filter(q => Array.isArray(q) && q.length === 2 && Number.isFinite(q[0]) && Number.isFinite(q[1]) && q[1] > q[0] && q[1] - q[0] <= 432e5).slice(-4).map(q => [Math.round(q[0]), Math.round(q[1])]) } : {}); }
   /* dl (P6): Einheit einer leichten Woche. zt (v310): wann an diesem Tag trainiert wurde, je Training [Beginn, Ende] in ms (höchstens 4, je höchstens 12 Std); schreibt nur „Training beenden“.
      Der Stressmonitor lässt diese Zeiten und die Erholung danach aus (stViertel): Beim Krafttraining bleibt der Puls zwischen den Sätzen unter der Schwelle für Bewegung. */
@@ -5897,7 +5903,7 @@ function planRunde(plans) {
      angelegt wurden (ein Plan entsteht als Ganzes): ab = der frühere Tag aus seit und der ersten gezählten Einheit der Gruppe. Sonst galt die Runde davor zu früh als voll. */
   const ab = {}, sv = p => K.plans[p].seit || ''; plans.forEach(p => { ab[sv(p.id)] = sv(p.id); });
   const zahl = d => plans.reduce((n, p) => n + (ab[sv(p.id)] <= d ? 1 : 0), 0), n = () => Object.keys(done).length, mo = d => keyOf(monOf(parseKey(d)));
-  for (const d in (K.meta || {})) if (K.meta[d].plan in idx && kDay(d).length && !alt(K.meta[d].plan, d)) ev.push([d, K.meta[d].plan]);
+  for (const d in (K.meta || {})) kTagPl(K.meta[d]).forEach(id => { if (id in idx && kDay(d).length && !alt(id, d)) ev.push([d, id]); });
   const tr = new Set(ev.map(e => e[0] + '|' + e[1]));   // am selben Tag trainiert: Das Training gilt, das Überspringen nicht
   for (const d in (K.sk || {})) for (const id in K.sk[d]) if (K.sk[d][id] && id in idx && !alt(id, d) && !tr.has(d + '|' + id)) ev.push([d, id, 1]);
   ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
@@ -5907,8 +5913,10 @@ function planRunde(plans) {
   if (vd && letzter < keyOf(monOf(new Date()))) { done = {}; voll = false; }
   return { done, voll };
 }
+/* Alle Einheiten des Plans, die an einem Tag dran waren */
+const kTagPl = m => m ? [m.plan].concat(m.pl || []).filter(Boolean) : [];
 const planName = id => id && K.plans && K.plans[id] ? K.plans[id].n : '';
-function planLast(id) { let last = null; for (const d in (K.meta || {})) if (K.meta[d].plan === id && kDay(d).length && (!last || d > last)) last = d; return last; }
+function planLast(id) { let last = null; for (const d in (K.meta || {})) if (kTagPl(K.meta[d]).indexOf(id) >= 0 && kDay(d).length && (!last || d > last)) last = d; return last; }
 /* Wann das laufende Training wirklich begann: Beim Weitertrainieren (re) ist start um die schon gespeicherte Dauer zurückgestellt, damit die Uhr weiterläuft */
 const liveAb = lv => lv.re ? lv.start + (((K.meta || {})[lv.date] || {}).dur || 0) * 1000 : lv.start;
 function liveCardHTML() {
@@ -6400,7 +6408,7 @@ const kSetsIn = sets => sets.map(s => Object.assign({ w: s[0] ? kgn(s[0]) : '', 
 const kVor = id => { const h = kHist(id).filter(x => x.d < kS.date); return istDl({ d: kS.date }) ? h : ohneDlOder(h); };
 function kNewItem(id) {
   const hist = kVor(id), last = hist[hist.length - 1];
-  return { id, sets: last ? last.sets.map(q => ({ w: q[0] ? kgn(q[0]) : '', r: String(q[1]) })) : Array.from({ length: stdSaetze() }, () => ({ w: '', r: '' })) };
+  return { id, sets: last ? last.sets.map((q, i, l) => Object.assign({ w: q[0] ? kgn(q[0]) : '', r: String(q[1]) }, i === l.length - 1 && i > 0 && kDrop(last.d, id) ? { dz: 1 } : {})) : Array.from({ length: stdSaetze() }, () => ({ w: '', r: '' })) };
 }
 function paintK() {
   $('#k-items').innerHTML = kS.items.map((it, i) => {
@@ -6426,7 +6434,8 @@ function openK(date) {
   const tk = todayKey(), d = date && kDay(date).length ? date : !date && kDay(tk).length ? tk : null;
   const dur = d && (K.meta || {})[d] ? (K.meta[d].dur || 0) : 0;
   kS = { orig: d, date: d || (isKey(date) && date < tk ? date : tk), items: d ? kDay(d).map(x => ({ id: x.id, sets: kSetsIn(x.sets).map((q, i, l) => i === l.length - 1 && i > 0 && kDrop(d, x.id) ? Object.assign(q, { dz: 1 }) : q) })) : [],   /* dz (v331): der Dropsatz; nimmt er ihn weg, hat die Übung an diesem Tag keinen mehr */ dur: dur >= 30 ? String(Math.round(dur / 60)) : '' };
-  kS.dn = kS.dur; paintKDur(); $('#k-weiter').hidden = !(d === tk && !K.live);
+  { const m = d && (K.meta || {})[d]; kS.plan = kS.planAlt = m && planName(m.plan) ? m.plan : ''; kS.vorb = '[]'; }
+  kS.dn = kS.dur; paintKDur(); paintKPl(); $('#k-weiter').hidden = !kWiederOk(d);
   $('#ks-title').textContent = d ? 'Einheit ändern' : 'Einheit eintragen';
   $('#k-date').max = tk; $('#k-date').value = kS.date;
   $('#k-err').hidden = true; $('#k-del').hidden = !d;
@@ -6447,7 +6456,19 @@ function daneben(dlg, o, stand, errSel, zu) {
   if (o && o.snap !== stand() && !o.gewarnt) { o.gewarnt = true; const x = $(errSel); x.textContent = 'Noch nicht gespeichert. Tippe auf „Speichern“, oder schließe noch einmal, um die Änderungen zu verwerfen.'; x.hidden = false; return; }
   zu();
 }
-const kStand = () => JSON.stringify([$('#k-date').value, kS.dn, kS.items]);
+const kStand = () => JSON.stringify([$('#k-date').value, kS.dn, kS.items, kS.plan]);
+/* Einheit des Plans an diesem Tag (Nacht 23./24.12.; Vorschlag aus dem Audit v329): Beim Nachtragen füllt die Wahl die Übungen mit den Sätzen vom letzten Mal vor, solange er noch nichts
+   eingetragen hat. Bis v336 zählte ein nachgetragenes Training in keiner Runde und hieß nur „Training“. Eine Einheit aus dem Archiv steht nur da, wenn der Tag zu ihr gehört */
+function paintKPl() {
+  const l = kPlans().map(p => [p.id, p.n]); if (kS.planAlt && !l.some(q => q[0] === kS.planAlt)) l.push([kS.planAlt, planName(kS.planAlt)]);
+  $('#k-pl-f').hidden = !l.length;
+  $('#k-pl').innerHTML = l.concat([['', 'Frei']]).map(q => '<button type="button" class="chip" data-v="' + esc(q[0]) + '" aria-pressed="' + (kS.plan === q[0]) + '">' + esc(q[1]) + '</button>').join('');
+}
+function kVorbelegen() {
+  if (kS.orig || JSON.stringify(kS.items) !== kS.vorb) return;
+  const pl = kS.plan && K.plans[kS.plan]; kS.items = pl ? pl.items.filter(it => K.ex[it.id]).map(it => kNewItem(it.id)) : []; kS.vorb = JSON.stringify(kS.items); paintK();
+}
+$('#k-pl').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b || b.dataset.v === kS.plan) return; haptik('wahl'); kS.plan = b.dataset.v; kS.gewarnt = false; $('#k-err').hidden = true; paintKPl(); kVorbelegen(); });
 kdlg.addEventListener('click', e => { if (e.target === kdlg) daneben(kdlg, kS, kStand, '#k-err', closeK); });
 /* Dauer (v123, seine dritte Meldung vom 25.11.: „ich kann die Zeit immer noch nicht editieren“): Statt eines Felds mit der Tastatur des iPhones öffnet ein Tipp „Zahl wählen“,
    das Blatt, das er im Training für kg und Wdh benutzt (Werte in 5-Minuten-Schritten zum Antippen, darunter eigene Tasten, Haken übernimmt). Die Tastatur des iPhones war in diesem langen Blatt der Stolperstein:
@@ -6473,13 +6494,13 @@ $('#kform').addEventListener('click', e => {
   paintK();
   if (a === 'addset') { const el = $('#k-r-' + i + '-' + (kS.items[i].sets.length - 1)); if (el) el.focus(); }
 });
-$('#k-date').addEventListener('change', () => { const d = $('#k-date').value; if (isKey(d)) { kS.date = d; paintK(); } });
+$('#k-date').addEventListener('change', () => { const d = $('#k-date').value; if (isKey(d)) { kS.date = d; kVorbelegen(); paintK(); } });   // unberührt vorbelegt: die Sätze vom letzten Mal vor dem neuen Tag
 $('#kform').addEventListener('submit', e => {
   e.preventDefault();
   const err = m => { const x = $('#k-err'); x.textContent = m; x.hidden = false; };
   const d = $('#k-date').value;
   if (!isKey(d) || d > todayKey()) return err('Wähle heute oder einen früheren Tag.');
-  const day = {}, weg = []; let n = 0;   // weg: Übungen, deren Dropsatz er weggenommen hat
+  const day = {}, weg = [], mitDz = []; let n = 0;   // weg: Übungen, deren Dropsatz er weggenommen hat; mitDz: Übungen, deren letzter Satz einer ist
   for (const it of kS.items) {
     const sets = []; let dz = false;
     for (const s of it.sets) {
@@ -6490,7 +6511,7 @@ $('#kform').addEventListener('submit', e => {
       if (!Number.isInteger(r) || r < 1 || r > 1000) return err('Gib je Satz 1 bis 1.000 ganze Wiederholungen ein.');
       sets.push([Math.round(w * 100) / 100, r].concat(s.x != null ? [s.x] : []));
     }
-    if (sets.length) { day[it.id] = sets; n++; if (!dz && kS.orig && kDrop(kS.orig, it.id)) weg.push(it.id); }
+    if (sets.length) { day[it.id] = sets; n++; if (dz && sets.length > 1) mitDz.push(it.id); if (!dz && kS.orig && kDrop(kS.orig, it.id)) weg.push(it.id); }
   }
   if (!n) return err('Trag bei mindestens einer Übung die Wiederholungen ein.');
   /* Dauer (v115): nur wenn er sie geändert hat, sonst bliebe aus 47:20 eine glatte 47 */
@@ -6507,17 +6528,28 @@ $('#kform').addEventListener('submit', e => {
     /* Am Tag steht schon eine andere Einheit (verschoben oder neu eingetragen): wie ein zweites Training am selben Tag (#lform, Audit 5.12.). Sätze derselben Übung hängen sich an
        die des Tages, die Dauer zählt zusammen, Plan und Name bleiben die des Tages. Bis N1 ersetzten die Sätze die des Tages ohne Hinweis, und die Dauer der verschobenen fiel weg.
        Dropsatz je Tag (N1): jede Übung behält den ihres Tages, eine in beiden den der dazugekommenen (deren Sätze stehen hinten); festgeschrieben, wo der Plan des Tages anderes sagte. */
-    const von = kS.orig || d, fin = Object.assign({}, K.log[d], day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = zu && K.plans[zu.plan];
-    const dr = ids.filter(id => kDrop(id in day ? von : d, id) && weg.indexOf(id) < 0), m = { dur: (zu ? zu.dur || 0 : 0) + (dt !== kS.dur ? dmin * 60 : mV ? mV.dur || 0 : 0) };
+    /* Einheiten: der Tag heißt weiter nach seiner, die dazugekommene zählt mit (pl); hatte er keine, nach der neuen */
+    const alle = Array.from(new Set(kTagPl(zu).concat(kS.plan || [], mV ? mV.pl || [] : []))), pNeu = alle[0] || null;
+    const von = kS.orig || d, fin = Object.assign({}, K.log[d], day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = pNeu && K.plans[pNeu];
+    const dr = ids.filter(id => kS.orig || !(id in day) ? kDrop(id in day ? von : d, id) && weg.indexOf(id) < 0 : mitDz.indexOf(id) >= 0), m = { dur: (zu ? zu.dur || 0 : 0) + (dt !== kS.dur ? dmin * 60 : mV ? mV.dur || 0 : 0) };
     for (const id in day) { const alt = K.log[d][id]; if (alt) day[id] = alt.concat(day[id]); }
     if ((zu && Array.isArray(zu.dr)) || dr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) m.dr = dr;
     if (mV && mV.dl) m.dl = 1;   // P6: eine leichte Einheit macht den Tag leicht
+    if (pNeu && pNeu !== (zu && zu.plan)) m.plan = pNeu;
+    if (alle.length > 1) m.pl = alle.slice(1);
     p.meta[d] = m;
   } else {
     /* Dauer und Plan (K.meta) ziehen mit auf den leeren Tag; was dort von gelöschten Übungen noch stand (Name, Dropsatz), nicht */
-    if (kS.orig && kS.orig !== d) p.meta[d] = mV ? Object.assign({ n: null, dr: null, dl: null }, mV, { zt: null }) : null;   // dl (P6) zieht mit; die Uhrzeiten des Trainings (zt) nicht: Sie gehören zum alten Tag
+    if (kS.orig && kS.orig !== d) p.meta[d] = mV ? Object.assign({ n: null, dr: null, dl: null, pl: null }, mV, { zt: null }) : null;   // dl (P6) zieht mit; die Uhrzeiten des Trainings (zt) nicht: Sie gehören zum alten Tag
     if (dt !== kS.dur) { const m = d in p.meta ? p.meta[d] : zu; p.meta[d] = Object.assign({ plan: null }, m || {}, { dur: dmin * 60 }); }
     if (weg.length) p.meta[d] = Object.assign({ dur: 0, plan: null }, (d in p.meta ? p.meta[d] : zu) || {}, { dr: Object.keys(day).filter(id => weg.indexOf(id) < 0 && kDrop(kS.orig, id)).sort() });
+  }
+  /* Andere Einheit gewählt (oder beim Nachtragen eine): Der Tag heißt danach und zählt in der Runde. Dropsätze bleiben, wie sie waren: festgeschrieben, wo der neue Plan anderes sagte */
+  if (!(d !== kS.orig && kDay(d).length) && kS.plan !== kS.planAlt) {
+    const ids = Object.keys(day).sort(), pl = K.plans[kS.plan], dr = kS.orig ? ids.filter(id => kDrop(kS.orig, id) && weg.indexOf(id) < 0) : ids.filter(id => mitDz.indexOf(id) >= 0), m = Object.assign({ dur: 0 }, (d in p.meta ? p.meta[d] : zu) || {}, { plan: kS.plan || null, n: null });
+    if (Array.isArray(m.dr) || dr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) m.dr = dr;
+    if (m.pl) m.pl = m.pl.filter(id => id !== m.plan);
+    p.meta[d] = m;
   }
   if (Object.values(day).some(s => s && s.length > 20)) return err('Pro Tag sind höchstens 20 Sätze je Übung möglich. Ändere das Datum oder die Anzahl der Sätze.');
   if (!Object.keys(p.meta).length) delete p.meta;
@@ -6627,7 +6659,7 @@ function exMonFigs(full, ym) {
   const tx = d => d ? '<span class="' + d.c + '">' + d.t + '</span>' : '–', mx = rmMax(full, ym), rek = exRekIn(full, ym), drin = drinN(full, ym);   // ohne Einheit im Monat keine Kraft (wie Audit 11.12.)
   if (!drin && !mx) return '';   // P6: nur leichte Einheiten im Monat: keine Reihe (auch kein Tempo, das aus dem Vormonat käme; Prüfer 2)
   return '<div class="figs">' + fig(tx(drin ? kraftD(exKraft(full, perEnde(ym), ym + '-01')) : null), '', 'Kraft') + fig(tx(drin ? tempoD(exTempo(full, perEnde(ym))) : null), '', 'Tempo') +
-    fig(mx ? (rek ? '<span class="gold">' + rmText(mx) + '</span>' : rmText(mx)) : '–', 'kg', rmL() + ' max' + (rek ? POKAL : '')) + '</div>';
+    fig(mx ? (rek ? '<span class="gold">' + rmText(mx) + '</span>' : rmText(mx)) : '–', 'kg', rmL() + ' im ' + MONTHS[+ym.slice(5) - 1].slice(0, 3) + (MONTHS[+ym.slice(5) - 1].length > 4 ? '.' : MONTHS[+ym.slice(5) - 1].slice(3)) + (rek ? POKAL : '')) + '</div>';
 }
 /* Blatt der Übung (G4, meine Empfehlung A; B und C liegen als Bilder vor): Hat die Übung einen Eintrag im Katalog und schon Einheiten, steht oben „Verlauf | Anleitung“.
    Verlauf = Kacheln, Kurve, Einheiten wie bisher (ohne die Karte mit den Muskeln, die steht jetzt in der Anleitung). Anleitung = Figur, Muskeln, Gerät, Vorbereitung, Ausführung.
@@ -6835,6 +6867,7 @@ $('#ub-del').addEventListener('click', () => {
 
 /* ---------- Kraft: Pläne und laufendes Training ---------- */
 const ldlg = $('#lsheet'), pdlg = $('#psheet');
+let pDelT = '', lSpr = -1e9;   // wann zuletzt ein Haken zur nächsten Übung sprang
 let Lw = null, lArm = false, pS = null, pArm = false, lvTick = null, wakeL = null;
 const GRIFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg>';
 const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.6 3.6L14.5 5"/></svg>';
@@ -7049,7 +7082,7 @@ zdlg.addEventListener('keydown', e => {
    Die gespeicherte Einheit bleibt, bis er wieder beendet (dann ersetzt das Training sie); „Änderungen verwerfen“ lässt sie, wie sie war. re = 1 merkt das am laufenden Training. */
 function lWieder(d) {
   if (K.live) return openL();
-  const day = kDay(d); if (d !== todayKey() || !day.length) return;
+  const day = kDay(d); if (!kWiederOk(d)) return;
   const m = (K.meta || {})[d] || {}, pl = m.plan && K.plans ? K.plans[m.plan] : null, plan = pl ? pl.items.filter(it => K.ex[it.id]) : [];
   const fertig = x => ({ id: x.id, sets: x.sets.map(q => Object.assign({ w: q[0] ? kgn(q[0]) : '', r: String(q[1]), done: true }, q[2] != null ? { x: q[2] } : {})) });
   const dl = m.dl ? dlArt() : '', soll = it => dl ? dlZahl(it.sets, dl) : it.sets;   // P6: eine leichte Einheit bleibt leicht
@@ -7062,6 +7095,8 @@ function lWieder(d) {
 }
 /* Verlauf einer Übung für das laufende Training: bis zum Tag des Trainings; beim Weitertrainieren ohne die Einheit von heute, die gerade fortgesetzt wird */
 /* P6: ohne die Einheiten einer leichten Woche: „Letztes Mal“, Farben, Warum und die Anpassung nach jedem Satz beziehen sich wie die Empfehlung auf die letzte normale Einheit */
+/* Aus Versehen beendet: am selben Tag und nach Mitternacht noch drei Stunden nach dem Ende (Nacht 23./24.12.) */
+const kWiederOk = d => { if (!d || K.live || !kDay(d).length) return false; const z = ((K.meta || {})[d] || {}).zt, e = z && z.length ? z[z.length - 1][1] : 0; return d === todayKey() || (d === keyOf(addDays(new Date(), -1)) && Date.now() - e < 108e5); };
 const lHist = id => ohneDlOder(kHist(id).filter(x => Lw.re ? x.d < Lw.date : x.d <= Lw.date));
 function startPlan(id) {
   if (K.live) return openL();
@@ -7150,7 +7185,7 @@ function paintL() {
   const pv = (s, j, f, was) => '<button type="button" class="pv" id="l-' + f + '" data-la="num" data-f="' + f + '" data-s="' + j + '" aria-label="' + esc(name) + ', Satz ' + (j + 1) + ', ' + was + ' ändern">' + val(s[f]) + '</button>';
   let h = '<div class="lx"><div class="lx-k"><div class="lx-n"><h3><span>' + esc(name) + '</span></h3>' +
     '<button type="button" class="lx-m" data-la="menu" aria-expanded="' + lMenu + '" aria-label="Sätze und Übung ändern">' + DOTS + '</button>' +
-    /* Menü „…“ (v209, seine Wahl „B“: „alles in die drei Punkte“): klappt wie in iOS unter dem Knopf auf, darin Sätze − 3 +, Schritt, Überspringen, Austauschen (solange kein Satz abgehakt ist), Entfernen.
+    /* Menü „…“ (v209, seine Wahl „B“: „alles in die drei Punkte“): klappt wie in iOS unter dem Knopf auf, darin Sätze − 3 +, Schritt, Überspringen, Austauschen (solange ein Satz offen ist), Entfernen.
        Unter dem Namen und unter den Sätzen steht nichts mehr; die Reihenfolge ändert langes Drücken und Ziehen am Reiter (v208). Ein Tipp daneben schließt es. */
     (lMenu ? '<div class="lx-pm" role="menu">' +
       '<div class="lx-pz"><span>Sätze</span><button type="button" data-la="rmset" aria-label="Satz weniger"' + (it.sets.length > 1 && !it.sets[it.sets.length - 1].done ? '' : ' disabled') /* v331: Ein abgehakter Satz ging hier ohne Frage verloren; erst Haken weg */ + '>−</button><b>' + it.sets.length + '</b><button type="button" data-la="addset" aria-label="Satz mehr"' + (it.sets.length < 20 ? '' : ' disabled') + '>+</button></div>' +
@@ -7159,7 +7194,7 @@ function paintL() {
       (it.sets.length > 1 && !Lw.dl ? '<button type="button" data-la="drop" role="menuitemcheckbox" aria-checked="' + !!it.dr + '">Dropsatz<span>' + (it.dr ? 'an' : 'aus') + '</span></button>' : '') +
       (lI < Lw.items.length - 1 ? '<button type="button" data-la="super" role="menuitemcheckbox" aria-checked="' + !!it.su + '">Supersatz mit der nächsten<span>' + (it.su ? 'an' : 'aus') + '</span></button>' : '') + '<i></i>' +
       (it.sk ? '' : '<button type="button" data-la="skip">Überspringen</button>') +
-      (it.sets.some(x => x.done) ? '' : '<button type="button" data-la="tausch">Austauschen</button>') +
+      (undone(it) < 0 ? '' : '<button type="button" data-la="tausch">Austauschen</button>') +
       '<i></i><button type="button" class="danger" data-la="rm">' + (lRm ? 'Wirklich entfernen?' : 'Übung entfernen') + '</button></div>' : '') + '</div>' +
     (gr ? '<p class="lx-su">' + KETTE + 'Supersatz mit ' + esc(Lw.items.slice(gr[0], gr[1] + 1).filter(o => o !== it).map(o => K.ex[o.id] ? K.ex[o.id].n : 'Übung').join(' + ')) + '</p>' : '') +
     (it.sk ? '<p class="lx-skz">Übersprungen · <button type="button" data-la="skip">Doch machen</button></p>' : '') +
@@ -7183,12 +7218,14 @@ function paintL() {
   else h += '<p class="note">Noch keine frühere Einheit mit dieser Übung. Ab dem nächsten Mal stehen hier die letzten Werte.</p>';
   $('#l-items').innerHTML = h + '</div>';
 }
+/* „Wirklich verwerfen?“ gilt nur bis zum nächsten anderen Tipp (Nacht 23./24.12.): Bis v336 blieb es scharf, und ein einziger Tipp viel später verwarf das Training */
+const lArmAus = () => { lArm = false; $('#l-del').textContent = Lw && Lw.re ? 'Änderungen verwerfen' : 'Training verwerfen'; };
 function openL() {
   if (!K.live) return;
   Lw = clone(K.live); lArm = false; lJ = null; lRm = false; lMenu = false; lR = lVor = null; lAlt = {};
   const open = Lw.items.findIndex(it => undone(it) >= 0);
   lI = open >= 0 ? open : 0;
-  $('#l-err').hidden = true; $('#l-del').textContent = Lw.re ? 'Änderungen verwerfen' : 'Training verwerfen';
+  $('#l-err').hidden = true; lArmAus();
   paintL();
   openDlg(ldlg);
   ldlg.scrollTop = 0;
@@ -7216,10 +7253,12 @@ const SCHRITTE = [0.5, 1, 1.25, 2, 2.5, 5, 10];
 const reihe = (von, bis, st) => { const a = []; for (let v = von; v <= bis + 1e-9; v += st) a.push(Math.round(v * 100) / 100); return a; };
 $('#lform').addEventListener('click', e => {
   const t = e.target.closest('[data-la]');
+  if (lArm && !e.target.closest('#l-del')) lArmAus();
   /* offenes Menü „…“: ein Tipp daneben schließt es nur (auch auf leere Fläche); Schritt und Austauschen schließen es und tun ihres */
   if (lMenu && Lw && !e.target.closest('.lx-pm, .lx-m')) { lMenu = lRm = false; paintL(); return; }
   if (!t || !Lw) return;
   const a = t.dataset.la, it = Lw.items[lI];
+  if (a !== 'done') lSpr = -1e9;   // etwas anderes getippt: kein Doppeltipp mehr
   if (a === 'schritt' || a === 'tausch') lMenu = false;
   if (a === 'hist') { if (it) openX(it.id, true); return; }
   if (a === 'warum') { if (it) openWarum(it, +t.dataset.s); return; }   // P5: ein Satz, woher die Empfehlung kommt
@@ -7231,7 +7270,7 @@ $('#lform').addEventListener('click', e => {
     const y = ldlg.scrollTop; paintL(); ldlg.scrollTop = y; saveLive(); liveTick(); return;
   }
   $('#l-err').hidden = true;
-  const wasRm = lRm; lRm = false;
+  const wasRm = lRm; lRm = false; let vorRm = null; if (a === 'rm' && wasRm) { saveLive(); try { vorRm = localStorage.getItem(LS); } catch (x) {} }
   if (a === 'num' && it) { lJ = +t.dataset.s; return lZahl(it, lJ, t.dataset.f); }
   if (a === 'schritt' && it) { paintL(); return openZ({ titel: 'Schritt beim Gewicht', wert: exStep(kHist(it.id), it.id), einheit: 'kg', nurListe: true, liste: SCHRITTE, dann: v => {
     /* Fester Schritt für diese Übung (Gerät 5 kg, Hantel 2,5 kg …): Die offenen Sätze bekommen die Vorgabe, die dazu passt */
@@ -7256,7 +7295,9 @@ $('#lform').addEventListener('click', e => {
   }
   else if (a === 'sel') lJ = +t.dataset.s;
   else if (a === 'done' && it) {
-    const s = it.sets[+t.dataset.s];
+    /* Doppeltipp: Springt nach dem Haken die nächste Übung an dieselbe Stelle, hakte der zweite Tipp auch sie ab (Supersatz; Nacht 23./24.12.) */
+    if (performance.now() - lSpr < 450) return;
+    const s = it.sets[+t.dataset.s], iVor = lI;
     if (!s.done && !(Math.round(Number(String(s.r).replace(',', '.'))) >= 1)) { const x = $('#l-err'); x.textContent = 'Trag zuerst die Wiederholungen für diesen Satz ein.'; x.hidden = false; return; }
     const vorher = !!lRek(it);
     s.done = !s.done; lJ = null; lMenu = false;
@@ -7271,6 +7312,7 @@ $('#lform').addEventListener('click', e => {
       if (gr) { let ziel = -1; for (let k = 1; k <= gr[1] - gr[0]; k++) { const q = gr[0] + (lI - gr[0] + k) % (gr[1] - gr[0] + 1); if (undone(Lw.items[q]) >= 0) { ziel = q; break; } }
         if (ziel >= 0) lI = ziel; else if (undone(it) < 0) lWeiter(); }
       else if (undone(it) < 0 && !fragen) lWeiter();   // mit der Frage nach der Reserve erst nach der Antwort (lReserve)
+      if (lI !== iVor) lSpr = performance.now();
     }
   }
   else if (a === 'skip' && it) { lMenu = false; lJ = null; if (it.sk) delete it.sk; else { it.sk = 1; if (lR && lR.i === lI) lR = lVor = null; lWeiter(); } }
@@ -7294,7 +7336,7 @@ $('#lform').addEventListener('click', e => {
   else if (a === 'rmset' && it) { if (it.sets.length > 1 && !it.sets[it.sets.length - 1].done) it.sets.pop(); lJ = null; if (lR && lR.i === lI && !it.sets[lR.j]) lR = lVor = null; }
   const y = ldlg.scrollTop;
   paintL(); ldlg.scrollTop = y;
-  saveLive(); liveTick();
+  saveLive(); liveTick(); if (vorRm) undoAn(vorRm, 'Übung entfernt', ldlg);   // wie jedes andere Löschen (Nacht 23./24.12.)
 });
 /* Reihenfolge im Training (v208): Die Übung wandert von „von“ nach „nach“, gewählt bleibt dieselbe; die Kette des Supersatzes (su) wandert mit ihrer Übung */
 function lVerschieben(von, nach) {
@@ -7339,7 +7381,12 @@ function lVerschieben(von, nach) {
 function lTauschen(id) {
   const it = Lw.items[lI], da = Lw.items.findIndex(o => o.id === id);
   if (da >= 0) lI = da;   // steht schon im Training: dorthin, nichts doppelt
-  else Lw.items[lI] = Object.assign({}, it, { id, sets: liveSets(id, it.sets.length, it.dr, undefined, Lw.dl) });
+  else {
+    /* Schon Sätze gemacht (Gerät besetzt; Nacht 23./24.12.): Sie bleiben bei der alten Übung, die neue übernimmt die offenen. Im Supersatz rückt die alte vor die Gruppe, die Kette läuft über die neue */
+    const da = it.sets.filter(x => x.done), offen = it.sets.length - da.length, gr = lGruppe(lI);
+    if (da.length) { const alt = Object.assign({}, it, { sets: da }); delete alt.dr; delete alt.su; Lw.items.splice(gr ? gr[0] : lI, 0, alt); lI++; lR = lVor = null; delete lAlt[it.id]; }
+    Lw.items[lI] = Object.assign({}, it, { id, sets: liveSets(id, da.length ? offen : it.sets.length, it.dr, undefined, Lw.dl) });
+  }
   lMenu = false; lJ = null;
 }
 $('#lform').addEventListener('submit', e => {
@@ -7359,6 +7406,8 @@ $('#lform').addEventListener('submit', e => {
   /* Audit 18.12.: Mehr als 20 Sätze je Übung und Tag schnitt normK still ab; jetzt eine Meldung wie im Blatt „Einheit eintragen“, das Training bleibt offen */
   { const zu = Object.keys(day).find(id => day[id] && day[id].length > 20); if (zu) { const x = $('#l-err'); x.textContent = 'Pro Tag sind höchstens 20 Sätze je Übung möglich (' + ((K.ex[zu] || {}).n || 'Übung') + ': mit dem ersten Training heute ' + day[zu].length + '). Nimm Sätze weg.'; x.hidden = false; return; } }
   q.log[Lw.date] = day; q.meta[Lw.date] = Object.assign({ dur: Math.round((Date.now() - Lw.start) / 1000) + (vor ? vor.dur || 0 : 0), plan: Lw.plan || (vor ? vor.plan || null : null) }, Lw.dl || (vor && vor.dl) ? { dl: 1 } : {});   // P6: Einheit einer leichten Woche
+  /* Zweite Einheit am selben Tag: Die erste behält ihren Haken (Nacht 23./24.12.; bis v336 stand sie wieder offen da) */
+  { const m = q.meta[Lw.date], l = Array.from(new Set(kTagPl((K.meta || {})[Lw.date]))).filter(id => id !== m.plan); if (l.length) m.pl = l; }
   q.meta[Lw.date].zt = (((K.meta || {})[Lw.date] || {}).zt || []).concat([[liveAb(Lw), Date.now()]]).slice(-4);   // v310: Zeiten des Trainings für den Stressmonitor
   /* Dropsatz je Tag (N1): wie im Training gezeigt (it.dr; nach „Nur heute“ trägt ihn die neue Übung), Übungen nur vom ersten Training des Tages behalten ihren. Festgeschrieben nur,
      wenn der Plan der Einheit etwas anderes sagen würde oder der Tag schon eine Liste hat; sonst bleibt meta, wie es immer war. */
@@ -7404,8 +7453,8 @@ function openR(d, sicht) {
     (dl ? '<div class="figs">' + fig(String(B.saetze), '', B.saetze === 1 ? 'Satz' : 'Sätze') + fig(String(B.day.length), '', B.day.length === 1 ? 'Übung' : 'Übungen') + '</div>'
     : '<div class="figs">' + fig(B.ges ? '<span class="' + B.ges.c + '">' + B.ges.t + '</span>' : '–', '', 'Gesamt') + fig(B.von ? String(B.bes) : '–', '\u00a0von ' + B.von, B.bes === 1 ? 'Satz besser' : 'Sätze besser') + fig(B.rec ? String(B.rec) : '–', '', B.rec === 1 ? 'Rekord' : 'Rekorde') + '</div>') +
     karten + (sicht ? '' : '<button type="button" class="primary" id="rs-ok">Fertig</button>') +
-    (sicht ? (d === todayKey() && !K.live ? '<button type="button" class="ghost center" id="rs-weiter">Weiter trainieren</button>' : '')
-    : '<div class="rs-akt"><button type="button" class="ghost" id="rs-edit">Ändern</button>' + (d === todayKey() && !K.live ? '<button type="button" class="ghost" id="rs-weiter">Weiter trainieren</button>' : '') + '</div>');
+    (sicht ? (kWiederOk(d) ? '<button type="button" class="ghost center" id="rs-weiter">Weiter trainieren</button>' : '')
+    : '<div class="rs-akt"><button type="button" class="ghost" id="rs-edit">Ändern</button>' + (kWiederOk(d) ? '<button type="button" class="ghost" id="rs-weiter">Weiter trainieren</button>' : '') + '</div>');
   rTag = d;
   openDlg(rdlg);
   rdlg.scrollTop = 0;
@@ -7620,8 +7669,9 @@ $('#p-skip').addEventListener('click', e => {
   else kdoc.patch({ sk: { [tk]: { [id]: 1 } } });
   haptik('leicht'); closeP(); renderTraining(); paintTop();
 });
+$('#pform').addEventListener('click', e => { if (pArm && !e.target.closest('#p-del')) { pArm = false; $('#p-del').textContent = pDelT; } });
 $('#p-del').addEventListener('click', () => {
-  if (!pArm) { pArm = true; $('#p-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
+  if (!pArm) { pDelT = $('#p-del').textContent; pArm = true; $('#p-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
   const bleibt = kPlans().filter(x => x.id !== pS.id).map(x => x.id);
   const q = Object.assign({ plans: {} }, bleibt.length ? kPnZurueck(bleibt) : genPnWeg()); q.plans[pS.id] = null; kdoc.patch(mitDrFest(q, pS.id, null));   // N1: Dropsätze seiner Tage bleiben, auch ohne den Plan
   closeP(); renderTraining(); paintTop(); if (odlg.open) { if (kPlans().length || kArchiv().length) paintO(); else closeDlg(odlg); }   // P4: mit Archiv bleibt das Blatt (Zeile „Archiv“)
@@ -8396,7 +8446,7 @@ $('#ar-close').addEventListener('click', () => closeDlg(ardlg));
 ardlg.addEventListener('click', e => {
   if (e.target === ardlg) return closeDlg(ardlg);
   const b = e.target.closest('[data-ar]'), id = b && b.dataset.ar; if (!id || !K.plans[id] || !K.plans[id].a) return;
-  const tage = Object.keys(K.meta || {}).filter(d => K.meta[d].plan === id && kDay(d).length).sort();
+  const tage = Object.keys(K.meta || {}).filter(d => kTagPl(K.meta[d]).indexOf(id) >= 0 && kDay(d).length).sort();
   const q = { plans: { [id]: { a: null, o: kPlans().reduce((m, x) => Math.max(m, x.o), 0) + 1, alt: tage.length ? tage[tage.length - 1] : null, seit: todayKey() } } };
   kdoc.patch(Object.assign(q, kPnZurueck(kPlans().map(x => x.id).concat(id))));
   haptik('wahl'); renderTraining(); paintTop(); if (odlg.open) paintO();
@@ -9332,7 +9382,7 @@ function gleicheNamen(kk) {
   um(kk.ex, ux); um(kk.plans, up);
   for (const d in kk.log) um(kk.log[d], ux);
   for (const id in kk.plans) kk.plans[id].items.forEach(it => { if (ux[it.id]) it.id = ux[it.id]; });
-  for (const d in kk.meta) { if (up[kk.meta[d].plan]) kk.meta[d].plan = up[kk.meta[d].plan]; if (Array.isArray(kk.meta[d].dr)) kk.meta[d].dr = kk.meta[d].dr.map(id => ux[id] || id); }   // N1: Dropsatz je Tag zieht mit um
+  for (const d in kk.meta) { if (up[kk.meta[d].plan]) kk.meta[d].plan = up[kk.meta[d].plan]; if (Array.isArray(kk.meta[d].pl)) kk.meta[d].pl = kk.meta[d].pl.map(id => up[id] || id); if (Array.isArray(kk.meta[d].dr)) kk.meta[d].dr = kk.meta[d].dr.map(id => ux[id] || id); }   // N1: Dropsatz je Tag zieht mit um
 }
 /* Einlesen gilt ganz oder gar nicht (ChatGPT-Prüfung 19.12.): Bis v305 speicherte jede Gruppe für sich; wurde der Speicher mittendrin voll, lag nach dem Neustart ein halber Stand da,
    gemeldet war „eingelesen“. Jetzt sammeln alle Gruppen im Speicher der Seite und am Ende geht ein einziges Speichern; scheitert es, bleibt der gespeicherte Stand unberührt,
@@ -9801,9 +9851,10 @@ function undoAn(before, text, dlg) {
 toastEl.lastElementChild.addEventListener('click', () => {
   const u = undo; toastOff(); if (!u) return;
   try { if (localStorage.getItem(LS) !== u.after) return; localStorage.setItem(LS, u.before); } catch (x) { return; }
+  const imTr = ldlg.open && !ldlg.classList.contains('zu');   // im laufenden Training zurückgenommen: dort bleibt er
   document.querySelectorAll('dialog[open]:not(#ansheet)').forEach(d => d.close());   // das Blatt einer Ebene bleibt offen und zeigt den alten Stand (v278)
   /* Der Weg geht an saveLocal() vorbei: Ein zurückgeholter laufender Timer muss wieder ticken, und die iPhone-Hülle braucht den Stand für das Widget und die Sicherung */
-  loadLocal(); render(); hSoon(); sMerk();
+  loadLocal(); render(); hSoon(); sMerk(); if (imTr && K.live) openL();
 });
 
 /* ---------- Graphen ablesen ---------- */

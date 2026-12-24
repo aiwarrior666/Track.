@@ -103,7 +103,7 @@ lauf(async () => {
   await page.click('#v-training .row .go'); await page.waitForTimeout(300);
   P.enthaelt('„Letztes Mal“ zeigt die Einheit von heute', await text(page, '#l-items .lastx .note'), ['Letztes Mal', 'Heute', 'Torso']);
   const lFigs = await textP(page, '#l-items .figs .fig');
-  P.ok('unter „Letztes Mal“ die Kacheln des laufenden Monats: ' + krT + ', Tempo, 1RM max 58,7 mit Pokal (v272; bis 17.12. auch im Blatt der Übung)', lFigs.startsWith(krT + ' Kraft | +') && lFigs.endsWith(' % Tempo | 58,7kg 1RM max🏆'), lFigs);
+  P.ok('unter „Letztes Mal“ die Kacheln des laufenden Monats: ' + krT + ', Tempo, 1RM des Monats 58,7 mit Pokal (v272; bis 17.12. auch im Blatt der Übung; seit der Nacht 23./24.12. mit dem Monat statt „max“)', lFigs.startsWith(krT + ' Kraft | +') && / % Tempo \| 58,7kg 1RM im [^ ]+🏆$/.test(lFigs), lFigs);
   P.ok('Fokus liegt auf dem Blatt, nicht auf einem Knopf', await page.evaluate(() => document.activeElement.tagName === 'DIALOG'));
   const lKarte = await page.evaluate(() => { const k = document.querySelector('#l-items .lastx'); return [k.querySelector('.note b') ? k.querySelector('.note b').textContent : '', k.querySelector('.lt').innerHTML]; });
   await page.click('#l-items .lastx'); await page.waitForTimeout(250);
@@ -923,15 +923,15 @@ lauf(async () => {
   /* Satz 2 mit 80 statt 90 kg (das neue Gewicht gilt auch für Satz 3): Der Dropsatz richtet sich seit v157 nach dem Satz direkt davor: Satz 3 steht jetzt bei 80×9 → 80 × 0,75 = 60 kg mit 9 (bis v156 nach Satz 2: 60×10). */
   await zahlWahl(ds, '#l-w', '80'); await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
   P.ok('anderes Gewicht im Satz davor: Der Dropsatz zieht mit (60×9)', (await reihen18()) === '90×11 80×10 80×9 60×9', await reihen18());
-  await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
+  await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(480);
   P.ok('… und nach dem dritten Satz 60×9', (await reihen18()) === '90×11 80×10 80×9 60×9', await reihen18());
-  await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
+  await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(480);
   P.ok('Dropsatz abgehakt: keine Frage nach der Reserve, gleich weiter zur nächsten Übung', (await offen18()) === 'Bank' && !(await frage18()), await offen18());
   /* Supersatz Bank + Curls: Nach jedem Satz wechselt die Ansicht zur anderen Übung, ohne Frage; sind beide fertig, geht es zur nächsten offenen Übung (Rudern). */
   const su18 = await ds.evaluate(() => ({ hinweis: (document.querySelector('#l-items .lx-su') || {}).textContent, plus: document.querySelectorAll('#l-tabs .lx-plus .kette').length, nach: (document.querySelector('#l-tabs .lx-plus').previousElementSibling || {}).textContent }));
   P.ok('Supersatz: Hinweis unter dem Namen, eine Kette zwischen den beiden Reitern', su18.hinweis === 'Supersatz mit Curls' && su18.plus === 1 && su18.nach === 'Bank', JSON.stringify(su18));
   const folge = [];
-  for (let k = 0; k < 4; k++) { await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60); folge.push((await offen18()) + ((await frage18()) ? '?' : '')); }
+  for (let k = 0; k < 4; k++) { await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(480); folge.push((await offen18()) + ((await frage18()) ? '?' : '')); }
   P.ok('Supersatz: Bank 1 → Curls 1 → Bank 2 → Curls 2 → Rudern, ohne Frage dazwischen', folge.join(' ') === 'Curls Bank Curls Rudern', folge.join(' '));
   /* Rudern letztes Mal 50×10, 50×9, Drop 35×9. Seit v157 (dropEmp): Satz davor heute 50×10, gleich schwer und mehr Wdh als letztes Mal → Drop bleibt 35 kg, eine Wdh mehr (35×10).
      Gegenrechnung über das Maximum: 35×9 ist 70 % von 50×9; 50×10 = 66,67 × 0,7 = 46,67 → bei 35 kg (46,67/35 − 1) × 30 = 10. */

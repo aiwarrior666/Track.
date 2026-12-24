@@ -160,6 +160,62 @@ lauf(async () => {
     const e = await auf(null, um(14, 55), { breite: 320 }); await cardio(e.page, 'z2'); await e.page.click('#v-training [data-fold="cardioBest"]'); await e.page.waitForTimeout(250); gleich('Bestzeiten bei 320 px: nichts bricht mitten im Wert', await e.page.$$eval('#v-training .be-l .kv > span', l => l.every(x => x.getBoundingClientRect().height < 26)), true); await e.browser.close();
   });
 
+  /* ---------- Gym ---------- */
+  const gym = async page => { await seite(page, 'training', 'kraft'); }, K = async page => (await gespeichert(page)).K;
+  const starten = async (page, name) => { await gym(page); await page.locator('#v-training .row', { hasText: name }).first().click(); await page.waitForTimeout(300); };
+  const haken = async page => { await page.click('#l-items [data-la="done"]'); await page.waitForTimeout(500); };   // 500: der Schutz gegen den Doppeltipp ist vorbei
+  const plan2 = d => { d.K.plans.p2.items.push({ id: 'e1', sets: 2 }); d.K.res = 0; };
+  teil('nachtragen', async () => {
+    const { browser, page, fehler } = await auf(plan2); await gym(page); const oben = () => text(page, '#v-training h2.sec'); const v0 = await oben();
+    await page.click('#v-training .wk .wd[data-d="' + vor(1) + '"]'); await page.waitForTimeout(250); await page.click('#cs-day [data-c="add"]'); await page.waitForTimeout(250);
+    gleich('Nachtragen: Wahl der Einheit, vorgewählt „Frei“, ohne Übungen', [await page.$$eval('#k-pl .chip', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), await page.$$eval('#k-items .kx', l => l.length)], [['Beine', 'Oberkörper', 'Frei*'], 0]);
+    await page.click('#k-pl [data-v="p1"]'); await page.waitForTimeout(80); const w = await page.$$eval('#k-items .kx', l => l.map(k => [k.querySelector('b').textContent, k.querySelectorAll('input[data-f="r"]').length, k.querySelector('input[data-f="r"]').value]));
+    gleich('… Einheit gewählt: ihre Übungen mit den Sätzen vom letzten Mal', w, [['Bankdrücken', 3, '9'], ['Klimmzüge', 2, '10'], ['Schulterdrücken', 2, '9']]);
+    await page.click('#k-pl [data-v="p2"]'); await page.waitForTimeout(80); gleich('… andere Einheit: unberührt vorbelegt wird ausgetauscht', await page.$$eval('#k-items .kx b', l => l.map(b => b.textContent)), ['Kniebeuge', 'Bankdrücken']);
+    await page.fill('#k-w-0-0', '80'); await page.fill('#k-r-0-0', '8'); await page.click('#k-pl [data-v="p1"]'); await page.waitForTimeout(80); gleich('… nach einer Eingabe bleibt das Eingetragene stehen', await page.$$eval('#k-items .kx b', l => l.map(b => b.textContent)), ['Kniebeuge', 'Bankdrücken']);
+    await page.click('#k-pl [data-v="p2"]'); await page.click('#k-save'); await page.waitForTimeout(350); await blaetterZu(page); let k = await K(page);
+    gleich('… gespeichert mit Einheit', [k.meta[vor(1)].plan, Object.keys(k.log[vor(1)]).length], ['p2', 2]); await gym(page); const s = await text(page, '#v-training');
+    gleich('… zählt in der Runde und steht als „Zuletzt“', [v0 !== await oben(), /Zuletzt Beine · gestern/.test(s)], [true, true]);
+    /* nachträglich zuordnen und wieder lösen */
+    await page.reload(); await page.waitForTimeout(250); await gym(page); await page.click('#v-training .wk .wd[data-d="' + vor(1) + '"]'); await page.waitForTimeout(250); await page.click('#cs-day [data-c="day"]'); await page.waitForTimeout(250); await page.click('#rs-edit'); await page.waitForTimeout(300);
+    await page.click('#k-pl [data-v="p1"]'); gleich('Einheit ändern: Wahl einer anderen ändert keine Übung', await page.$$eval('#k-items .kx', l => l.length), 2); await page.click('#k-save'); await page.waitForTimeout(300); gleich('… gespeichert', (await K(page)).meta[vor(1)].plan, 'p1');
+    gleich('keine Fehler', fehler, []); await browser.close();
+    /* Gegenfall: ohne Plan keine Zeile; frei nachgetragen heißt „Zuletzt Training“ */
+    const y = await auf(d => { d.K.plans = {}; }); await gym(y.page); await y.page.click('#v-training .wk .wd[data-d="' + vor(1) + '"]'); await y.page.waitForTimeout(250); await y.page.click('#cs-day [data-c="add"]'); await y.page.waitForTimeout(250); gleich('Gegenfall: ohne Plan keine Wahl der Einheit', await y.page.$eval('#k-pl-f', e => e.hidden), true); await y.browser.close();
+  });
+  teil('dropsatz', async () => {
+    /* Der Plan von Beine setzt bei Bankdrücken einen Dropsatz. Ein Tag aus „Oberkörper“ (ohne) wird Beine zugeordnet: sein letzter Satz bleibt ein normaler */
+    const { browser, page, fehler } = await auf(d => { plan2(d); d.K.plans.p2.items[1].dr = 1; d.K.drAlt = vor(100); }); await gym(page); await page.click('#v-training .wk .wd[data-d="' + vor(3) + '"]'); await page.waitForTimeout(250); await page.click('#cs-day [data-c="day"]'); await page.waitForTimeout(250); await page.click('#rs-edit'); await page.waitForTimeout(300);
+    await page.click('#k-pl [data-v="p2"]'); await page.click('#k-save'); await page.waitForTimeout(300); const m = (await K(page)).meta[vor(3)]; gleich('Andere Einheit zugeordnet: Dropsätze des Tages bleiben, wie sie waren (keiner)', [m.plan, m.dr, m.dur], ['p2', [], 3600]); gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('zweimal', async () => {
+    const { browser, page, fehler } = await auf(plan2); await starten(page, 'Beine'); await page.click('#l-items [data-la="num"][data-f="r"]'); await page.keyboard.type('8'); await page.keyboard.press('Enter'); await page.waitForTimeout(100); await haken(page); await page.click('#lform button[type="submit"]'); await page.waitForTimeout(350); await blaetterZu(page);
+    await starten(page, 'Oberkörper'); await haken(page); await page.click('#lform button[type="submit"]'); await page.waitForTimeout(350); await blaetterZu(page); const m = (await K(page)).meta[TK];
+    gleich('Zwei Einheiten an einem Tag: der Tag heißt nach der letzten, die erste zählt mit', [m.plan, m.pl], ['p1', ['p2']]); await gym(page); gleich('… beide sind abgehakt', /2 von 2 Einheiten/.test(await text(page, '#v-training h2.sec')), true);
+    await page.reload(); await page.waitForTimeout(250); gleich('… auch nach dem Neuladen', (await K(page)).meta[TK].pl, ['p2']); gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('training', async () => {
+    const { browser, page, fehler } = await auf(d => { plan2(d); d.K.plans.p1.items[0].su = 1; }); await starten(page, 'Oberkörper'); const sup = () => page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1')).K.live.items.map(i => i.sets.filter(s => s.done).length));
+    await page.click('#l-items [data-la="done"]'); await page.waitForTimeout(120); await page.click('#l-items [data-la="done"]'); await page.waitForTimeout(100); gleich('Doppeltipp auf den Haken im Supersatz: nur eine Übung abgehakt', await sup(), [1, 0, 0]);
+    await page.waitForTimeout(500); await page.click('#l-items [data-la="done"]'); await page.waitForTimeout(100); gleich('Gegenfall: eine halbe Sekunde später zählt der nächste Haken', await sup(), [1, 1, 0]);
+    /* Verwerfen bleibt nicht scharf */
+    await page.click('#l-del'); const scharf = await text(page, '#l-del'); await page.click('#lx-tabs, #l-tabs .lx-tab >> nth=2'); await page.waitForTimeout(80); gleich('„Wirklich verwerfen?“ gilt nur bis zum nächsten anderen Tipp', [scharf, await text(page, '#l-del')], ['Wirklich verwerfen? Noch einmal tippen.', 'Training verwerfen']);
+    /* Übung entfernen: Rückgängig, das Training bleibt offen */
+    const n = async () => (await K(page)).live.items.length; await page.click('#l-items [data-la="menu"]'); await page.click('#l-items [data-la="rm"]'); await page.click('#l-items [data-la="rm"]'); await page.waitForTimeout(100); const weg = await n();
+    await page.click('#toast button'); await page.waitForTimeout(350); gleich('Übung entfernt: Rückgängig holt sie zurück, das Training steht wieder da', [weg, await n(), await page.$eval('#lsheet', e => e.open)], [2, 3, true]);
+    gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('austauschen', async () => {
+    const { browser, page, fehler } = await auf(plan2); await starten(page, 'Oberkörper'); await haken(page); await page.click('#l-items [data-la="menu"]'); gleich('Nach dem ersten Satz steht „Austauschen“ noch im Menü', !!(await page.$('#l-items [data-la="tausch"]')), true);
+    await page.click('#l-items [data-la="tausch"]'); await page.waitForTimeout(300); await page.click('#uw-list [data-uw] >> nth=0'); await page.waitForTimeout(150); await page.click('#uw-heute'); await page.waitForTimeout(300);
+    const l = (await K(page)).live.items; gleich('… der erledigte Satz bleibt bei der alten Übung, die neue bekommt die zwei offenen', [l.length, l[0].id, l[0].sets.length, l[0].sets[0].done, l[1].id !== 'e1', l[1].sets.length, l[1].sets.some(s => s.done)], [4, 'e1', 1, true, true, 2, false]);
+    gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('mitternacht', async () => {
+    const bau = min => d => { plan2(d); d.K.log[TK] = { e1: [[70, 9]] }; const e = new Date(2026, 11, 11, 0, 2).getTime(); d.K.meta[TK] = { dur: 300, plan: 'p1', zt: [[e - 3e5, e]] }; }, fall = async uhr => { const x = await auf(bau(), uhr); await gym(x.page); await x.page.evaluate(k => document.querySelector('#v-training .wk .wd[data-d="' + k + '"]').click(), TK); await x.page.waitForTimeout(250); await x.page.click('#cs-day [data-c="day"]'); await x.page.waitForTimeout(250); const da = !!(await x.page.$('#rs-weiter')); let an = null; if (da) { await x.page.click('#rs-weiter'); await x.page.waitForTimeout(350); const L = (await K(x.page)).live; an = L && L.date; } await x.browser.close(); return [da, an, x.fehler.length]; };
+    gleich('Nach Mitternacht aus Versehen beendet: „Weiter trainieren“ geht noch', await fall(new Date(2026, 11, 11, 0, 5)), [true, TK, 0]); gleich('Gegenfall: am nächsten Morgen nicht mehr', await fall(new Date(2026, 11, 11, 8, 0)), [false, null, 0]);
+  });
+
   await Promise.all([0, 1, 2].map(async () => { while (teile.length) { const [n, f] = teile.shift(); try { await f(); } catch (e) { p.ok('Teil ' + n + ' läuft durch', false, String(e.message).split('\n')[0]); } } }));
   await p.ende(null, []);
 });

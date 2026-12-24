@@ -92,7 +92,8 @@ lauf(async () => {
   await verschiebe(vA, zB);
   st = await gespeichert(p);
   const dran = (q, d, ids) => ids.every(id => gleich(q.log[d][id], K0.log[d][id]));
-  P.ok('auf belegten Tag: Plan Torso B, Dauer 60 + 60 min, dr = [Rudern, T-Bar]', gleich(st.K.meta[zB], { plan: 'app3', dur: 7200, dr: ['ap10', 'ap15'] }) && !st.K.meta[vA], JSON.stringify(st.K.meta[zB]));
+  /* pl seit der Nacht 23./24.12.: die verschobene Einheit zählt am neuen Tag weiter mit */
+  P.ok('auf belegten Tag: Plan Torso B, Torso A zählt mit, Dauer 60 + 60 min, dr = [Rudern, T-Bar]', gleich(st.K.meta[zB], { plan: 'app3', dur: 7200, dr: ['ap10', 'ap15'], pl: ['app1'] }) && !st.K.meta[vA], JSON.stringify(st.K.meta[zB]));
   P.ok('… Butterfly und Rudern von oben: die Sätze des Tages, dahinter die verschobenen (nichts ersetzt)', ['ap11', 'ap12'].every(id => gleich(st.K.log[zB][id], K0.log[zB][id].concat(K0.log[vA][id]))) &&
     ['ap8', 'ap9', 'ap10'].every(id => gleich(st.K.log[zB][id], K0.log[vA][id])) && dran(st.K, zB, ['ap13', 'ap14', 'ap15']) && Object.keys(st.K.log[vA] || {}).every(id => !st.K.log[vA][id]), JSON.stringify(st.K.log[zB].ap11));
   await verschiebe(vA2, zA);
@@ -100,7 +101,7 @@ lauf(async () => {
   P.ok('Torso A auf Torso A: Dauer 120 min, kein dr (wie im Plan), alle fünf Übungen mit sechs Sätzen', gleich(st.K.meta[zA], { plan: 'app1', dur: 7200 }) && K0.plans.app1.items.every(it => st.K.log[zA][it.id].length === 6), JSON.stringify(st.K.meta[zA]));
   await p.reload(); await p.waitForTimeout(300);
   st = await gespeichert(p);
-  P.ok('… Neuladen: beide Tage unverändert', gleich(st.K.meta[zB], { plan: 'app3', dur: 7200, dr: ['ap10', 'ap15'] }) && gleich(st.K.meta[zA], { plan: 'app1', dur: 7200 }));
+  P.ok('… Neuladen: beide Tage unverändert', gleich(st.K.meta[zB], { plan: 'app3', dur: 7200, dr: ['ap10', 'ap15'], pl: ['app1'] }) && gleich(st.K.meta[zA], { plan: 'app1', dur: 7200 }));
   P.ok('keine Fehler (Verschieben auf belegten Tag)', !o.fehler.length, o.fehler.join());
   await o.browser.close();
 
@@ -229,7 +230,7 @@ lauf(async () => {
   P.ok('… Bankdrücken gewählt: die Reiterleiste ist wieder da, mit „+“', await p.evaluate(() => document.querySelector('#l-tabs').offsetParent !== null && !!document.querySelector('#l-tabs [data-la="addx"]') && !document.querySelector('#l-items [data-la="addx"]')));
   /* unter „Letztes Mal“ im Training dieselben Kacheln wie im Monat der Übung (v272): Kraft, Tempo, 1RM max */
   const lKach = await p.$$eval('#l-items .figs .fig', l => l.map(f => f.innerText.split('\n').pop().trim()).join(' · '));
-  P.ok('Training: unter „Letztes Mal“ weiter Kraft, Tempo, 1RM max', lKach === 'Kraft · Tempo · 1RM max', lKach);
+  P.ok('Training: unter „Letztes Mal“ weiter Kraft, Tempo und das 1RM des Monats, jetzt mit Monat (das „1RM max“ im Blatt der Übung ist der Rekord über alles)', /^Kraft · Tempo · 1RM im [A-ZÄ][a-zä]+\.?$/.test(lKach), lKach);
   P.ok('keine Fehler (Tastatur, Training ohne Übung)', !o.fehler.length, o.fehler.join());
   await o.browser.close();
 
