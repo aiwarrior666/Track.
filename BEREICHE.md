@@ -102,6 +102,13 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
 
 
 ## Entscheidungen je Bereich (mit Begründung)
+- **Regeln aus v338 (Nacht 23./24.12., Robustheit und Gestaltung; geprüft von `tests/bedienung.js`):**
+  - Training beendet, obwohl der letzte Satz über zwei Stunden her ist: Es endet beim letzten Satz (`ende` im Absenden von `#lform`).
+  - `tagMerk`/`tagMit`: Steht das Datum eines Blatts auf heute und hat er es nicht selbst gewählt, geht es über Mitternacht mit (Gewicht, Lauf, Einheit).
+  - `ungesichert`: letztes Speichern gescheitert; Zeile auf Heute, bis eines gelingt, und „Rückgängig“ nimmt dann den Stand der Seite. `kaputtHier`: unlesbarer Stand, dessen Kopie nicht mehr in den Speicher passte; bis er entscheidet, speichert die App nichts darüber.
+  - Finger-Doppeltipp: Ein frisches Blatt nimmt 350 ms keine Tipps an, scharfe Fragen gelten frühestens nach 500 ms (`zuSchnell`). Nur für den Finger, die Maus in den Tests bleibt frei.
+  - „Gegen Ziel“ heißt Punkte (nicht %). Leere Seiten tragen die Farbe ihres Themas (`emptyHTML(…, fam)`). „…“ überall in der Farbe der Schrift.
+  - Bewusst nicht: Fokus nach dem Schließen eines Blatts wiederherstellen (am iPhone setzt ein Tipp keinen Fokus; es drohten Ringe um Knöpfe). Tage in der Zukunft beim Laden verwerfen (mit falsch gestellter Uhr ginge Echtes verloren).
 - **Regeln aus v337 (Nacht 23./24.12., Bedienung; geprüft von `tests/bedienung.js`, je mit Gegenfall):**
   - Laufender Tag (`blWaechst`): Schritte, Dauer, Energie wachsen noch. Nie „unter normal“, nie Tiefstwert, nicht im Schnitt. Warum: Morgens stand jeden Tag „unter normal“.
   - Nacht von heute fehlt (ab 5 Uhr): Bögen Erholung und Schlafscore zeigen „–“ mit „noch nicht da“ (bis 12 Uhr) oder „keine Nacht“, nie die Zahl von gestern neben der Belastung von heute. Vor 5 Uhr gilt der Abend noch zu gestern.
