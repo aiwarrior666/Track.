@@ -391,7 +391,7 @@ lauf(async () => {
     const d = Object.assign(daten(naechte()), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { [TK]: { a: [[60, 8]] } }, plans: {}, meta: { [TK]: { dur: 2400, plan: null, zt: [[a10, a10 + 24e5]] } }, live: null } });
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), daten: d });
     /* Weitertrainieren um 12:00, beenden gleich danach: zweites Fenster ab 12:00 */
-    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.K.live = { re: 1, plan: null, start: Date.now() - 2400e3, last: null, date: '2026-12-09', items: [{ id: 'a', sets: [{ w: '60', r: '8', done: true }, { w: '60', r: '8', done: true }] }] }; localStorage.setItem('takt.v1', JSON.stringify(o)); });
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.K.live = { re: 1, plan: null, start: Date.now() - 2400e3, last: Date.now(), date: '2026-12-09', items: [{ id: 'a', sets: [{ w: '60', r: '8', done: true }, { w: '60', r: '8', done: true }] }] }; localStorage.setItem('takt.v1', JSON.stringify(o)); });
     await page.reload(); await page.waitForTimeout(400);
     if (!(await page.evaluate(() => document.querySelector('#lsheet').open))) { await bereich(page, 'training'); await page.click('#v-training [data-k="live"]'); await page.waitForTimeout(300); }
     await page.click('#l-save'); await page.waitForTimeout(400);
