@@ -107,6 +107,7 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
   - Stand eines Schlafwerts („normal“, „über normal“, „unter normal“) kommt überall aus `slStand(k, tag)`: Kacheln, Phasenkarte, Blatt.
   - Tief, REM, Kern und Wach stehen einmal, in der Phasenkarte, mit Stand; ein Tipp öffnet ihr Blatt. Nicht wieder als Kacheln darunter.
   - Blatt eines Schlafwerts: links diese Nacht mit Stand, rechts der Schnitt des Zeitraums mit Vergleich zu davor, beide gleich groß.
+  - Regeln für die Pfeile gelten nur `.mnav > button`: In derselben Zeile liegt jetzt der Umschalter, sonst bekäme er ihre Größe, Farbe und Haptik (vom großen Testlauf gefunden).
   - Eine Kachel, die in der letzten Reihe allein bleibt, füllt die Zeile (Raster mit Schlafscore oben).
   - Stress: Rechnung und Trainingszeiten in `PLAN-BELASTUNG.md`, „Stress seit v341“; Flächen nur Schlaf und Training. „Ohne Uhr“ und „Bewegung“ nicht wieder einbauen.
 - **Regeln aus v339 (Nacht 23./24.12., Cardio mit Uhr-Daten und Wörter; geprüft von `tests/bedienung.js`, `uhrLaeufe`):**

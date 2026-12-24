@@ -166,7 +166,8 @@ lauf(async () => {
     p.ok('9. Reiter bei 320 px: jeder Punkt eines Reiters trifft ihn selbst, nicht den Nachbarn', tipp.every(t => t === 'ok'), tipp.join(' '));
     await browser.close();
     const d = daten(); d.E.aus = { belastung: 1, schlaf: 1 };
-    const z = await oeffnen({ daten: d, skript: huelle(5), url: URL }); await z.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(z.page, 400);
+    const z = await oeffnen({ daten: d, skript: huelle(5), url: URL, uhr: new Date(new Date().setHours(14, 55, 0, 0)) });   // feste Uhrzeit: Von 4 bis 12 Uhr verdeckt die Morgen-Abfrage die Erholung (24.12., vormittags rot)
+    await z.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(z.page, 400);
     const bg = await z.page.evaluate(() => [...document.querySelectorAll('#v-heute .er-r .nw-b i')].map(i => getComputedStyle(i).backgroundColor));
     p.ok('9. Erholungs-Kachel ohne Bögen: Leisten in der Farbe ihrer Familie (nicht durchsichtig)', bg.length > 0 && bg.every(c => c !== 'rgba(0, 0, 0, 0)'), bg.join(' '));
     if (fehler.length || z.fehler.length) p.ok('9. ohne Seitenfehler', false, fehler.concat(z.fehler).join(' | '));

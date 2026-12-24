@@ -417,7 +417,7 @@ body.solo .toast{bottom:calc(16px + var(--ru))}
 .seg2.mini.three{grid-template-columns:repeat(3,auto)}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mnav b{font-family:var(--display);font-weight:700;letter-spacing:-.01em}
-.mnav button{border-radius:50%;display:grid;place-items:center}
+.mnav > button{border-radius:50%;display:grid;place-items:center}
 .hero h1.neg{color:var(--danger)}
 .fig .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
 .cats{display:flex;flex-direction:column}
@@ -932,8 +932,8 @@ body{font-size:var(--t-text)}
 .seg2 button{padding:5px;font-size:var(--t-klein)}
 .mnav{margin-bottom:-4px}
 .mnav b{font-size:var(--t-wert)}
-.mnav button{width:34px;height:34px;position:relative}
-.mnav button::after{content:"";position:absolute;inset:-5px}
+.mnav > button{width:34px;height:34px;position:relative}
+.mnav > button::after{content:"";position:absolute;inset:-5px}
 .info{border:0;background:none;padding:0;margin-left:5px;color:var(--muted);vertical-align:-2px;position:relative;display:inline-grid}
 .info svg{width:14px;height:14px}
 .info::after{content:"";position:absolute}
@@ -1343,7 +1343,7 @@ button:active{transition-duration:.04s}
 /* Die ganze Zeile dunkelt ab, auch der Teil neben dem Knopf (Notiz: der Kreis links gehört dazu, antwortet aber selbst nur mit seinem Kreis) */
 .entries li{transition:background-color .15s ease}
 .entries li:has(> button:not(.tk):not(.info):active){background:var(--fill);transition-duration:.04s}
-.x:active,.mnav button:active,.sec-a:active,.linkbtn:active,.seg2 button:active,.subtabs button:active,.info:active,.l-resv-x:active{opacity:var(--gedrueckt)}
+.x:active,.mnav > button:active,.sec-a:active,.linkbtn:active,.seg2 button:active,.subtabs button:active,.info:active,.l-resv-x:active{opacity:var(--gedrueckt)}
 .tab svg,.cd b{transition:transform .12s ease,background-color .15s ease}
 .tab:active svg{transform:scale(var(--nach-zeichen))}
 .cd:not(.sel):active b{background:var(--fill)}
@@ -1393,9 +1393,9 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
    (Block „Glas“). Überall gleich, auch in Karten, „Plan erstellen“ und Ausstattung; ein Chip ohne Zustand (Aktion wie „+“) behält Fläche und Schrift. */
 .chip[aria-pressed="false"]{background:var(--fill);color:var(--muted)}
 .chip[aria-pressed="false"][aria-disabled="true"],.chip[aria-pressed="false"]:disabled{color:var(--ink)}   /* gesperrt und nicht gewählt: 40 % von der Tinte wie bis 17.12. (von --muted aus wäre das Wort kaum zu lesen) */
-.stepper button,.mnav button{border:0;background:var(--fill)}
-.mnav button{background:none;color:var(--accent)}
-.mnav button:disabled{color:var(--muted)}
+.stepper button,.mnav > button{border:0;background:var(--fill)}
+.mnav > button{background:none;color:var(--accent)}
+.mnav > button:disabled{color:var(--muted)}
 .mnav svg{width:17px;height:17px;stroke-width:1.6}   /* 1,7 px am Bildschirm (DESIGN.md, Zeichen) */
 /* Flächen mit Inhalt sind einfarbig wie das Dock (v118; der Verlauf des Widgets aus v116 ist weg) */
 .row,.card,.entries,.rows.one,.fig,.kx,.prow,.remind{background:var(--surface)}
@@ -1847,7 +1847,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .subtabs.sym button::before{left:50%;margin-left:-9px}
 .subtabs.sym .rt-w{white-space:nowrap} .subtabs.sym button::after{inset:-4px 0 -8px}   /* gleich breite Felder: die Tippfläche ragt nicht in den Nachbarn (Prüfer, 320 px) */
 /* Training (seine Wahl A, 24.12.): Die Reiter haben immer die volle Breite und springen nicht mehr; „Monat | Jahr“ steht rechts neben dem Monat, den es umschaltet */
-.mnav.mit{justify-content:flex-start;gap:4px} .mnav.mit .seg2{margin-left:auto} .mnav.mit .seg2 button{width:auto;height:auto;display:block;color:var(--muted);border-radius:999px} .mnav.mit .seg2 button[aria-pressed="true"]{color:var(--ink)} .mnav.mit .seg2 button::after{inset:-8px 0}
+.mnav.mit{justify-content:flex-start;gap:4px} .mnav.mit .seg2{margin-left:auto}
 @media (max-width:350px){.mnav.mit b{font-size:var(--t-text)} .mnav.mit{gap:0} .mnav.mit .seg2 button{padding:4px 8px}}
 
 .hk-bl{position:relative;display:block;width:100%;height:6px;margin-top:auto;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
@@ -12055,7 +12055,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('button'); if (!b) return;
   if (b.matches('.chk, [data-la="skip"], .rv-b')) haptik('leicht');
   else if (b.matches('[data-k="start"]')) haptik('mittel');
-  else if (b.matches('[data-fold], .mnav button, .lx-tab, .lx-m, [data-zv]') || (b.matches('.tab') && !b.hasAttribute('aria-current')) || (b.matches('.seg button, .seg2 button, .subtabs button, .chip[aria-pressed]') && b.getAttribute('aria-pressed') !== 'true')) haptik('wahl');
+  else if (b.matches('[data-fold], .mnav > button, .lx-tab, .lx-m, [data-zv]') || (b.matches('.tab') && !b.hasAttribute('aria-current')) || (b.matches('.seg button, .seg2 button, .subtabs button, .chip[aria-pressed]') && b.getAttribute('aria-pressed') !== 'true')) haptik('wahl');
 }, true);
 /* Nach dem Absenden eines Blatts: Fährt es weg, ist gespeichert; steht eine Fehlermeldung da, passt die Eingabe nicht */
 document.addEventListener('submit', e => {
