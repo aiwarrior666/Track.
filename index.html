@@ -7569,7 +7569,7 @@ const odlg = $('#osheet');
    daneben ein Stift), darunter eine Zeile mit der Zahl der Einheiten und Übungen. Abschnitt „Einheiten“ mit „+ Einheit“: alle Einheiten in einer Fläche,
    je Zeile Griff, Name, darunter Übungen, Sätze und übliche Dauer, rechts wann zuletzt. Darunter „Plan erstellen lassen“ und das Archiv, dann der Abschnitt „Verlauf“. */
 /* Übliche Dauer einer Einheit des Plans: Mittel der letzten bis zu fünf Trainings mit ihr, die eine Dauer haben, in ganzen Minuten; 0 ohne */
-function planDauer(id) { const l = Object.keys(K.meta || {}).filter(d => K.meta[d].plan === id && K.meta[d].dur >= 60 && kDay(d).length).sort().slice(-5).map(d => K.meta[d].dur); return l.length ? Math.round(schnitt(l) / 60) : 0; }
+function planDauer(id) { const l = Object.keys(K.meta || {}).filter(d => K.meta[d].plan === id && !K.meta[d].pl /* zwei Einheiten: die Dauer zählt beide zusammen */ && K.meta[d].dur >= 60 && kDay(d).length).sort().slice(-5).map(d => K.meta[d].dur); return l.length ? Math.round(schnitt(l) / 60) : 0; }
 const vorTagen = d => { const n = dayNum(todayKey()) - dayNum(d); return n <= 0 ? 'heute' : n === 1 ? 'gestern' : 'vor ' + n + ' Tagen'; };
 const oTitel = () => { $('#o-sp').textContent = $('#o-name').value || 'Plan'; };
 function paintO() {
@@ -12599,7 +12599,7 @@ const svKm = m => svR(m / 1000, 2), svMin = s => svR(s / 60, 1);
 /* Eine Gym-Einheit: Tag, Name, Minuten, Puls der Uhr, je Übung die Sätze als „kg×Wdh“ (Übungen mit Körpergewicht: nur das Zusatzgewicht) */
 function svEinheit(d) {
   const m = (K.meta || {})[d], u = (K.uhr || {})[d], dur = m && m.dur >= 60 ? m.dur : u ? u.s : 0;
-  return [d, (m && (planName(m.plan) || m.n)) || 'Training', dur ? Math.round(dur / 60) : null, u && u.hr ? u.hr : null,
+  return [d, (m && (kTagPl(m).map(planName).filter(Boolean).join(' + ') || m.n)) || 'Training', dur ? Math.round(dur / 60) : null, u && u.hr ? u.hr : null,
     kDay(d).map(x => [K.ex[x.id].n + (K.ex[x.id].bw ? ' (Körpergewicht +)' : ''), x.sets.map(s => kgn(s[0]) + '×' + s[1]).join(' ')])].concat(m && m.dl ? [1] : []);   // P6: 1 = Einheit einer leichten Woche (nur dann eine sechste Spalte)
 }
 const svGymTage = () => Object.keys(K.log || {}).filter(d => kDay(d).length).sort();

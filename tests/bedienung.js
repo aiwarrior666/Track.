@@ -192,7 +192,8 @@ lauf(async () => {
     const { browser, page, fehler } = await auf(plan2); await starten(page, 'Beine'); await page.click('#l-items [data-la="num"][data-f="r"]'); await page.keyboard.type('8'); await page.keyboard.press('Enter'); await page.waitForTimeout(100); await haken(page); await page.click('#lform button[type="submit"]'); await page.waitForTimeout(350); await blaetterZu(page);
     await starten(page, 'Oberkörper'); await haken(page); await page.click('#lform button[type="submit"]'); await page.waitForTimeout(350); await blaetterZu(page); const m = (await K(page)).meta[TK];
     gleich('Zwei Einheiten an einem Tag: der Tag heißt nach der letzten, die erste zählt mit', [m.plan, m.pl], ['p1', ['p2']]); await gym(page); gleich('… beide sind abgehakt', /2 von 2 Einheiten/.test(await text(page, '#v-training h2.sec')), true);
-    await page.reload(); await page.waitForTimeout(250); gleich('… auch nach dem Neuladen', (await K(page)).meta[TK].pl, ['p2']); gleich('keine Fehler', fehler, []); await browser.close();
+    await page.reload(); await page.waitForTimeout(250); gleich('… auch nach dem Neuladen', (await K(page)).meta[TK].pl, ['p2']); await page.evaluate(() => { window.TrackHuelle.info({ app: '4.5', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); window.__post = []; window.TrackHuelle.hochladen(); }); await page.waitForTimeout(150);
+    gleich('… am Server stehen beide Namen', /"Oberkörper \+ Beine"/.test(await page.evaluate(() => window.__post.find(o => o.art === 'server').docs['track-gym'])), true); gleich('keine Fehler', fehler, []); await browser.close();
   });
   teil('training', async () => {
     const { browser, page, fehler } = await auf(d => { plan2(d); d.K.plans.p1.items[0].su = 1; }); await starten(page, 'Oberkörper'); const sup = () => page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1')).K.live.items.map(i => i.sets.filter(s => s.done).length));
