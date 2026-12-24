@@ -171,7 +171,7 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 **Dritter Prüfer über diese Runde (24.12.):** sechs Funde. Schwer: Das Nachholen nutzte das Feld `lt` (längstes Tief) für sich und hätte es an allen alten Tagen gelöscht; auch die Testreihe `gesundheit.js` fand das. Jetzt `lvt`. Neue Felder in `T.kp` vorher in `normT` suchen. Dazu: Fast leere Antworten nehmen auch am dritten Tag nichts weg; Linie, Schild und Satz passen am jetzigen Punkt zusammen; `bu` ist ein Anteil. Alles behoben. Diese letzte, kleine Runde hat kein frischer Prüfer gesehen, nur seine Skripte sind nachgespielt.
 **Offen:** nach zwei Wochen an seinen echten Tagen ansehen, ob Gym, Ausdauer und Ruhe getrennt sind und Wochen mit gleich vielen Trainings ähnlich stehen; nach 30 Antworten die Punkte je Satz.
 
-## Alter: große Analyse und Vorschlag (24.12., sein Wort: „Alter jetzt angehen“; nichts gebaut, sein Ja steht aus)
+## Alter: große Analyse und Fassung zum Bauen (24.12., sein Wort: „Alter jetzt angehen“; Rechnung gebaut, Aussehen wartet auf seine Wahl A, B oder C)
 Grundlage: `AUDIT-BESTER-WEG.md`, Teil D. Neu dazu: Apples Papier „Development of Health Age“ (Dezember 2026, zu iOS 27.3; apple.com/newsroom/pdfs) und Studien mit Messgerät statt Fragebogen. Heutige Rechnung nachgebaut, jeder Teil stimmt mit der App überein. Seine Zahlen stehen nur im Chat.
 
 **Befunde**
@@ -185,15 +185,16 @@ Grundlage: `AUDIT-BESTER-WEG.md`, Teil D. Neu dazu: Apples Papier „Development
 **Vorschlag: ein Nullpunkt für alles.** 0 Jahre heißt: Empfehlung geschafft, Körperwerte wie ein gesunder Mensch gleichen Alters und Geschlechts (Apple, Whoop und Bevel vergleichen ebenso gegen „gesund“).
 | Teil | 0 Jahre bei | darüber und darunter | Gewicht |
 |---|---|---|---|
-| VO2max | Mitte aus Uhr-Median und Labor-Median 2022, nach Alter und Geschlecht (Tabellen unten) | 13 % je MET, höchstens ± 4 MET (wie heute) | 0,75 |
+| VO2max | Apples Uhr-Median nach Alter und Geschlecht (Tabelle unten) | Apples Grenzen: 13 ml/kg/min mehr oder weniger sind 4 Jahre, darüber hinaus nichts | 1 |
 | Ruhepuls | Uhr-Median nach Alter und Geschlecht | 9 % je 10 Schläge (wie heute) | 0,5 |
 | Schritte | 7.000 (Ding 2025, doi.org/10.1016/S2468-2667(25)00164-1) | wie heute, bis 10.900 unter 60 Jahren | 0,5 |
 | Trainingsminuten | ab 150 je Woche | nur darunter älter; mit Gerät gemessen bringt mehr als rund 24 min am Tag nichts (Ekelund 2019, doi.org/10.1136/bmj.l4570) | 0,5 |
 | Krafttraining | ab 40 min je Woche | nur darunter älter (doi.org/10.1136/bjsports-2021-105061) | 0,75 |
 | Schlafdauer | 7 bis 9 Std | wie heute | 0,75 |
 | Schlafrhythmus | Schlafmitte schwankt höchstens 1 Std (Standardabweichung) | HR 1,22 je Stunde (doi.org/10.3389/fmed.2026.1917205), begrenzt auf 20 bis 180 min | 0,5 |
-- **VO2max, zweite Fassung nach seinem Einwand (24.12.: „denke 48 passt“):** Der erste Vorschlag nahm nur den Uhr-Median. Das stimmt nur, wenn die Uhr bei einem Menschen so weit danebenliegt wie im Schnitt. Aus Tempo und Pulsplateau eines Intervalllaufs unabhängig geschätzt, misst sie bei ihm ungefähr richtig; der Uhr-Median schmeichelt dann um rund 2 Jahre. Der Labor-Median ist umgekehrt zu streng: Freiwillige im Labor, viele Sportliche. Keine Quelle ist klar besser, darum die Mitte: höchstens rund 4 ml/kg/min daneben statt 8, ab 35 Jahren liegen beide ohnehin nah beieinander.
-- **VO2max nur drei Viertel**, weil die Uhr ihn schätzt (Messfehler verdünnt jeden Zusammenhang). Ergibt 0,30 Jahre je ml/kg/min; Apple kommt aus eigenen Daten auf 0,31.
+- **Entschieden (24.12.): „ich will einfach apples grenzen und werte und du verwertest die entsprechend schlau … ich meine apples werte zu VO2 max!“** Also Median und Grenzen von Apple, alle anderen Teile wie in der Tabelle oben. Die zwei Punkte darunter sind damit überholt und bleiben als Begründung stehen.
+- **VO2max, zweite Fassung nach seinem Einwand (24.12.: „denke 48 passt“), überholt:** Der erste Vorschlag nahm nur den Uhr-Median. Das stimmt nur, wenn die Uhr bei einem Menschen so weit danebenliegt wie im Schnitt. Aus Tempo und Pulsplateau eines Intervalllaufs unabhängig geschätzt, misst sie bei ihm ungefähr richtig; der Uhr-Median schmeichelt dann um rund 2 Jahre. Der Labor-Median ist umgekehrt zu streng: Freiwillige im Labor, viele Sportliche. Keine Quelle ist klar besser, darum die Mitte: höchstens rund 4 ml/kg/min daneben statt 8, ab 35 Jahren liegen beide ohnehin nah beieinander.
+- **VO2max nur drei Viertel**, überholt (Apples Kurve ist schon für die Uhr gemacht), weil die Uhr ihn schätzt (Messfehler verdünnt jeden Zusammenhang). Ergibt 0,30 Jahre je ml/kg/min; Apple kommt aus eigenen Daten auf 0,31.
 - **Labor-Median 2022** (FRIEND, Laufband, 20er bis 70er): Männer 46,5 · 39,7 · 35,3 · 29,2 · 24,6 · 20,6; Frauen 36,6 · 28,3 · 25,7 · 22,9 · 19,6 · 17,2. Original hinter Bezahlschranke; zwei Abdrucke (Wikipedia, inscyd.com) stimmen überein.
 - **Umrechnung** 10 % je Lebensjahr (doi.org/10.1186/s12911-016-0342-z) statt Verdopplung alle 8 Jahre: Jahre rund 13 % kleiner.
 - **Fenster 60 statt 180 Tage**, neu jeden Montag. Zufallsschwankung ± 0,2 Jahre (180 Tage: ± 0,1), dafür sieht man Fortschritt nach Wochen statt nach Monaten. Bis 60 Tage da sind: „vorläufig“.

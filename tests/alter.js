@@ -25,54 +25,50 @@ lauf(async () => {
   /* 1. Rechnung ohne Seite */
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-    const st = ['nNick', 'slDazu', 'slVoll', 'kDauer'].map(n => (new RegExp('^const ' + n + ' = .*$', 'm').exec(src) || [''])[0]).join('\n') + '\n' + src.slice(src.indexOf('/* ---------- Gesundheit: Track.-Alter'), src.indexOf('/* Ansicht „Alter“'));
-    const mk = (E, t) => new Function('E', 'T', 'K', 'kDay', 'svGymTage', 'isKey', 'keyOf', 'addDays', 'parseKey', 'dayNum', 'slMin', st + '; return { alRechne, alTempo, alSri, AL_TEILE, AL_B };')(
+    const st = ['nNick', 'slDazu', 'slVoll', 'kDauer', 'clamp', 'schnitt'].map(n => (new RegExp('^const ' + n + ' = .*$', 'm').exec(src) || [''])[0]).join('\n') + '\n' + src.slice(src.indexOf('/* ---------- Gesundheit: Track.-Alter'), src.indexOf('/* Ansicht „Alter“'));
+    const mk = (E, t) => new Function('E', 'T', 'K', 'kDay', 'svGymTage', 'isKey', 'keyOf', 'addDays', 'parseKey', 'dayNum', 'slMin', 'const todayKey = () => "' + TK + '", NAM = {}, kg = String, slHM = String;' + st + '; return { alRechne, alWerte, alVerlauf, alStand, alWoche, alRhythmus, AL_TEILE, AL_NORM, AL_G, AL_SP };')(
       E, { kp: t.kp, vo: t.vo }, { log: t.log, meta: t.meta, uhr: {} }, d => Object.keys(t.log[d] || {}), () => Object.keys(t.log).sort(), isKey, keyOf, addDays, parseKey, dayNum,
       x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); });   // slMin wie in der App (seit dem Audit 21.12. rechnet das Alter mit dem Hauptschlaf)
     const r = mk({ geb: '2001-03-15', sex: 'm' }, tage()), q = k => r.AL_TEILE.find(x => x.k === k), a25 = { j: 25, sex: 'm' };
-    /* v310: alJ (Risiko → Jahre, ln(hr) ÷ AL_B) rief die App nie auf und ist mit dem toten Code gelöscht; die Prüfung rechnet dieselbe Formel an der Konstante */
-    nah('Gompertz: doppeltes Risiko sind 8 Jahre', Math.log(2) / r.AL_B, 8);
-    nah('VO2max am Median (25 Jahre: 48) zählt 0', q('vo').j(48, a25)[0], 0);
-    nah('VO2max 1 MET darüber: ln(0,87) / (ln 2 / 8)', q('vo').j(51.5, a25)[0], Math.log(0.87) / r.AL_B);
-    nah('VO2max über 4 MET hinaus zählt nicht weiter', q('vo').j(48 + 3.5 * 6, a25)[0], 4 * Math.log(0.87) / r.AL_B);
-    nah('VO2max Frau: Median 37,6 mit 25', q('vo').j(37.6, { j: 25, sex: 'w' })[0], 0);
-    /* Audit 21.12. (T1c-11): Frauen nach Kaminsky 2015, Tabelle 3, 50. Perzentil (FRIEND, Laufband): 37,6 · 30,2 · 26,7 · 23,4 · 20,0 · 18,3. Bis v320 standen 30,9 · 27,0 · 22,8 · 20,1. */
-    [[35, 30.2], [45, 26.7], [55, 23.4], [65, 20.0], [75, 18.3]].forEach(([j, v]) => nah('VO2max Frau: Median ' + v + ' mit ' + j, q('vo').j(v, { j, sex: 'w' })[0], 0, 0.001));
-    [[35, 42.4], [45, 37.8], [55, 32.6], [65, 28.2], [75, 24.4]].forEach(([j, v]) => nah('Gegenfall Mann: Median ' + v + ' mit ' + j, q('vo').j(v, { j, sex: 'm' })[0], 0, 0.001));
-    nah('Ruhepuls 70 zählt 0, 60 rund −1 Jahr', q('rp').j(60)[0], -Math.log(1.09) / r.AL_B);
-    nah('Schritte 7.000 zählen 0', q('sc').j(7000, a25)[0], 0);
-    nah('Schritte 2.000: HR 1 / 0,53 (Ding 2025)', q('sc').j(2000, a25)[0], -Math.log(0.53) / r.AL_B);
-    nah('Schritte unter 60: ab 10.901 flach', q('sc').j(15000, a25)[0], q('sc').j(10901, a25)[0], 1e-9);
-    p.ok('Schritte unter 60: 10.000 besser als 7.000', q('sc').j(10000, a25)[0] < -0.5);
-    nah('Schritte ab 60: über 7.000 nichts mehr', q('sc').j(12000, { j: 65, sex: 'm' })[0], 0);
-    nah('Trainingsminuten 150 zählen 0', q('ex').j(150)[0], 0);
-    p.ok('Trainingsminuten 600 jünger als 300', q('ex').j(600)[0] < q('ex').j(300)[0] && q('ex').j(300)[0] < 0);
-    nah('Krafttraining 0 zählt 0, ab 40 min ln(0,85)', q('kr').j(120)[0], Math.log(0.85) / r.AL_B);
-    nah('Schlaf: 6,5 h gemessen = 7 h erfragt, zählt 0', q('sl').j(390)[0], 0);
-    nah('Schlaf: 5,5 h gemessen: 1 h zu wenig', q('sl').j(330)[0], Math.log(1.06) / r.AL_B);
-    /* sein Wort 21.12. (Audit, Rang 1): 7 bis 9 h (erfragt) machen nicht älter, wie Whoop und der eigene Schlafbedarf; darüber leicht älter (Yin 2017) */
-    nah('Schlaf: 8 h gemessen = 8,5 h erfragt, zählt 0', q('sl').j(480)[0], 0);
-    nah('Schlaf: 8,5 h gemessen = 9 h erfragt, zählt 0', q('sl').j(510)[0], 0);
-    nah('Schlaf: 9,5 h gemessen: 1 h über 9', q('sl').j(570)[0], Math.log(1.13) / r.AL_B);
-    nah('Schlaf: Spanne über 9 h unten 1,11', q('sl').j(570)[1], Math.log(1.11) / r.AL_B);
-    nah('Schlaf: Spanne über 9 h oben 1,15', q('sl').j(570)[2], Math.log(1.15) / r.AL_B);
-    nah('Schlafrhythmus 81 zählt 0', q('sri').j(81)[0], 0);
-    nah('Schlafrhythmus 66 und tiefer: HR 1,53 (Cribb 2023)', q('sri').j(50)[0], Math.log(1.53) / r.AL_B);
-    p.ok('Spanne: jeder Teil hat untere und obere Grenze um den Wert', r.AL_TEILE.every(x => { const v = x.j(x.k === 'vo' ? 55 : x.k === 'rp' ? 62 : x.k === 'sc' ? 5000 : x.k === 'sri' ? 70 : x.k === 'sl' ? 330 : 60, a25); return v.length === 3 && Math.min(v[1], v[2]) <= v[0] + 1e-9 && Math.max(v[1], v[2]) >= v[0] - 1e-9; }));
-    nah('SRI: jede Nacht gleich = 100', r.alSri(Array.from({ length: 30 }, (x, i) => keyOf(addDays(parseKey(TK), i - 29)))), 100);
-    const a = r.alRechne(TK);
+    /* v347: Rechnung neu (PLAN-BELASTUNG.md, „Alter“). Sollwerte von Hand, nicht aus dem Code. Zuerst Apples Tabelle: Mediane nach Alter und Geschlecht, Apples eigenes Beispiel (Frau 30: VO2max 38 → −2,9; Ruhepuls-Median 67,5) */
+    const m = (j, sex) => ({ j, sex: sex || 'm' }), j = (k, x, a) => q(k).j(x, a || m(30));
+    [[20, 39.4, 29.7], [30, 37.0, 28.6], [40, 34.7, 27.6], [50, 32.3, 26.6], [60, 29.9, 25.6], [70, 27.5, 24.6]].forEach(([a, mm, w]) => { nah('VO2max-Median der Uhr, Mann ' + a, q('vo').nul(m(a)), mm, 0.1); nah('… Frau ' + a, q('vo').nul(m(a, 'w')), w, 0.1); });
+    [[30, 64.1, 67.5], [60, 61.8, 63.8], [70, 58.5, 62.3]].forEach(([a, mm, w]) => { nah('Ruhepuls-Median der Uhr, Mann ' + a, q('rp').nul(m(a)), mm, 0.1); nah('… Frau ' + a, q('rp').nul(m(a, 'w')), w, 0.15); });
+    nah('Apples Beispiel: Frau 30, VO2max 38 → −2,9 Jahre', j('vo', 38, m(30, 'w')), -2.9, 0.05);
+    nah('VO2max: Apples Grenze 13 darüber → −4', j('vo', 37.06 + 13, m(30)), -4, 0.02); nah('… weiter zählt nichts', j('vo', 70), -4, 1e-9); nah('… 13 darunter → +4', j('vo', 20), 4, 1e-9);
+    nah('Ruhepuls: 10 Schläge über dem Median = 10 · ln 1,09 = 0,86', j('rp', 74.1), 0.8618, 0.005);
+    nah('Schritte 7.000 zählen 0', j('sc', 7000), 0); nah('Schritte 2.000: −10 · ln 0,53 = 6,35', j('sc', 2000), 6.3488, 0.001); nah('Schritte 4.500 (Mitte): 10 · ln(0,765 ÷ 0,53) = 3,67', j('sc', 4500), 3.67, 0.005);
+    nah('Schritte unter 60: 10.900 → 10 · ln(0,47 ÷ 0,55) = −1,57', j('sc', 10900), -1.5719, 0.001); nah('… darüber flach', j('sc', 15000), -1.5719, 0.001); nah('Schritte ab 60: über 7.000 nichts mehr', j('sc', 12000, m(65)), 0);
+    nah('Trainingsminuten 150 zählen 0', j('ex', 150), 0); nah('… mehr auch nicht (400)', j('ex', 400), 0); nah('… 0 Minuten: −10 · ln 0,745 = 2,94', j('ex', 0), 2.9437, 0.001);
+    nah('Kraft ab 40 min zählt 0', j('kr', 250), 0); nah('… keine: −10 · ln 0,85 = 1,63', j('kr', 0), 1.6252, 0.001);
+    nah('Schlaf 6:30 gemessen = 7 h erfragt, zählt 0', j('sl', 390), 0); nah('Schlaf 8:30 gemessen zählt 0', j('sl', 510), 0); nah('Schlaf 5:30: 10 · ln 1,06', j('sl', 330), 0.5827, 0.001); nah('Schlaf 9:30: 10 · ln 1,13', j('sl', 570), 1.2222, 0.001);
+    nah('Rhythmus ± 60 min zählt 0', j('ry', 60), 0); nah('… ± 120: 10 · ln 1,22 = 1,99', j('ry', 120), 1.9885, 0.001); nah('… unter ± 20 nichts mehr', j('ry', 5), -1.3257, 0.001); nah('… über ± 180 nichts mehr', j('ry', 400), 3.977, 0.001);
+    /* genau Empfehlung = genau das eigene Alter: der einheitliche Nullpunkt; für Mann und Frau, 20 bis 75 */
+    p.ok('Nullpunkt: Bei Empfehlung und Median ist jeder Teil 0, in jedem Alter', [20, 35, 50, 59, 60, 75].every(a => ['m', 'w'].every(s => r.AL_TEILE.every(x => Math.abs(x.j(x.nul(m(a, s)), m(a, s))) < 1e-9))));
+    p.ok('Grenzen: [älteste, jüngste] schließen jeden Wert ein', r.AL_TEILE.every(x => { const g = x.g(m(30)), lo = x.j(g[0], m(30)), hi = x.j(g[1], m(30)); return lo > 0 && hi <= 0; }));
+    /* Schlafmitte im Wechsel 1:30 und 3:30 → Standardabweichung 60 min (bei 30 Nächten 61,0); jede Nacht gleich → 0; 13 Nächte reichen nicht */
+    { const w = mk({ geb: '2001-03-15', sex: 'm' }, tage(i => { const b = new Date(2026, 11, 10 - i, 0).getTime(), v = i % 2 ? 36e5 : -36e5; return { na: b - 36e5 + v, nb: b + 6 * 36e5 + v }; })), n = c => Array.from({ length: c }, (x, i) => keyOf(addDays(parseKey(TK), i - c + 1)));
+      nah('Rhythmus: Schlafmitte schwankt um ± 1 Stunde', w.alRhythmus(n(30)), 61.0, 0.1); nah('… jede Nacht gleich: 0', r.alRhythmus(n(30)), 0, 1e-6); gleich('… 13 Nächte reichen nicht', w.alRhythmus(n(13)), null); }
+    const a = r.alRechne(TK), an = k => a.teile.find(x => x.k === k);
     p.ok('Alter: sieben Teile, echtes Alter 25,7', a && a.teile.length === 7 && Math.abs(a.echt - 25.74) < 0.01, JSON.stringify(a && a.teile.map(x => x.k)) + ' ' + (a && a.echt));
     nah('Alter = echt + Summe der Teile', a.alter, a.echt + a.teile.reduce((s, x) => s + x.j, 0), 1e-9);
-    nah('Ruhepuls zählt neben VO2max halb', a.teile.find(x => x.k === 'rp').j, q('rp').j(55)[0] * 0.5, 1e-9);
-    /* v331 (Audit v329, 9-1): Gewicht des Schlafs, Spanne des Ruhepulses, Kraft ab 14 Tagen */
-    { const k = mk({ geb: '2001-03-15', sex: 'm' }, tage(() => ({ sl: 330 }))), q5 = k.AL_TEILE.find(x => x.k === 'sl').j(330, { j: 25.74, sex: 'm' })[0];
-      p.ok('Schlaf zählt drei Viertel', q5 > 0.1 && Math.abs(k.alRechne(TK).teile.find(x => x.k === 'sl').j - q5 * 0.75) < 1e-9, q5 + ' ' + k.alRechne(TK).teile.find(x => x.k === 'sl').j); }
-    { const s = q('rp').j(80); nah('Ruhepuls: Spanne unten ln(1,07) je 10 Schläge', s[1], Math.log(1.07) / r.AL_B, 1e-6); nah('… oben ln(1,12)', s[2], Math.log(1.12) / r.AL_B, 1e-6); }
+    /* Von Hand: VO2max 50 gegen 38,08 → −3,668; Ruhepuls 55 gegen 64,1 · halb → −0,392; Schritte 9.000 (HR 0,49046) · halb → −0,388; 210 min → 0; Gym 120 min → 0; Schlaf 6:50 → 0; Rhythmus 0 → −1,3257 · halb = −0,663 */
+    nah('Summe von Hand', a.jahre, -3.668 - 0.392 - 0.388 - 0.663, 0.02);
+    gleich('Gewichte: VO2max voll; Ruhepuls, Schritte, Minuten, Rhythmus halb; Kraft und Schlaf drei Viertel', r.AL_G, { vo: 1, rp: 0.5, sc: 0.5, ex: 0.5, kr: 0.75, sl: 0.75, ry: 0.5 });
+    nah('Ruhepuls zählt neben VO2max halb', an('rp').j, q('rp').j(55, m(a.echt)) * 0.5, 1e-9);
+    { const o = tage(); o.vo = {}; const b = mk({ geb: '2001-03-15', sex: 'm' }, o).alRechne(TK); nah('… ohne VO2max voll', b.teile.find(x => x.k === 'rp').j, q('rp').j(55, m(b.echt)), 1e-9); }
+    nah('Spanne: 5 · 4 ÷ 13 und 0,5 zusammen = 1,62', a.spanne, 1.618, 0.001);
+    /* 60 Tage: Was davor war, zählt nicht; der letzte VO2max bis 180 Tage davor springt ein, ein älterer nicht */
+    { const b = mk({ geb: '2001-03-15', sex: 'm' }, tage(i => i >= 60 ? { rp: 90, sc: 2000 } : {})).alRechne(TK); nah('60 Tage: Werte davor zählen nicht', b.jahre, a.jahre, 1e-9);
+      const c = mk({ geb: '2001-03-15', sex: 'm' }, tage(i => i === 59 ? { sc: 60 * 9000 } : {})).alWerte(TK).sc; nah('… der 60. Tag zählt noch', c, 9000 + 9000 * 59 / 60, 1e-6);
+      const v = n => { const o = tage(); o.vo = { [keyOf(addDays(parseKey(TK), -n))]: 44 }; return mk({ geb: '2001-03-15', sex: 'm' }, o).alWerte(TK).vo; }; gleich('VO2max: 239 Tage alt gilt noch, 240 nicht', [v(59), v(239), v(240)], [44, 44, undefined]); }
     { const seit = n => { const t = tage(), ab = keyOf(addDays(parseKey(TK), -(n - 1))); for (const d in t.log) if (d < ab) { delete t.log[d]; delete t.meta[d]; } t.log[ab] = { x1: [[80, 8]] }; t.meta[ab] = { dur: 3600 }; const w = mk({ geb: '2001-03-15', sex: 'm' }, t).alRechne(TK); return w.teile.some(x => x.k === 'kr') + ' ' + w.fehlt.includes('kr'); };
       gleich('Krafttraining zählt ab dem 14. Tag seit der ersten Einheit, am 13. steht es unter „Fehlt noch“', [seit(14), seit(13)], ['true false', 'false true']); }
-    nah('gleichbleibend: Tempo 1,0x', r.alTempo(TK), 1, 1e-6);
-    const b = mk({ geb: '2001-03-15', sex: 'm' }, tage(i => i < 30 ? { rp: 50, sc: 11000 } : {}));
-    p.ok('besser in den letzten 30 Tagen: Tempo unter 1', b.alTempo(TK) < 1, String(b.alTempo(TK)));
+    /* vorläufig: seit wann es Werte der Uhr gibt */
+    { const ab = n => mk({ geb: '2001-03-15', sex: 'm' }, tage(i => i >= n ? { rp: null, na: null, nb: null, sl: null, ex: null, sc: null } : {})).alRechne(TK).tage; gleich('Tage mit der Uhr: 43, 59, höchstens 60', [ab(43), ab(59), ab(120)], [43, 59, 60]); }
+    /* neu jeden Montag: Donnerstag, 10.12. → Stand vom Sonntag, 6.12.; Verlauf nur Sonntage, ohne Wochen, in denen ein Teil noch fehlte (VO2max erst seit 30 Tagen) */
+    gleich('Stand der letzten vollen Woche', r.alWoche(), '2026-12-06'); nah('… das Alter ist das vom Sonntag', r.alStand().alter, r.alRechne('2026-12-06').alter, 1e-9);
+    { const o = tage(); for (const d in o.vo) if (d < '2026-11-10') delete o.vo[d]; const l = mk({ geb: '2001-03-15', sex: 'm' }, o).alVerlauf(12); gleich('Verlauf beginnt, wenn alle Teile da sind', [l[0].d >= '2026-11-10', l[l.length - 1].d, l.length < 5], [true, '2026-12-06', true]); gleich('… sonst alle 13 Wochen', r.alVerlauf(12).length, 13); }
     gleich('ohne Geburtstag kein Alter', mk({}, tage()).alRechne(TK), null);
     gleich('unter 18 kein Alter', mk({ geb: '2010-01-01' }, tage()).alRechne(TK), null);
     const wenig = tage(i => i > 10 ? { rp: null, sc: null, ex: null, sl: null, na: null, nb: null } : {}); wenig.vo = {}; wenig.log = {};
