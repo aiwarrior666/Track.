@@ -82,7 +82,7 @@ lauf(async () => {
     gleich('gespeichert: Pulsstufen, Energie, Tagespuls (gerundet); Unsinn fällt weg', [st[TK].hh.length, st[TK].hh[20], st[TK].ka, st[TK].kb, st[TK].ht, 'hh' in st['2026-12-01'], 'ka' in st['2026-12-01']], [21, 30, 512, 1800, 71.3, false, false]);
     await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="belastung"]'); await page.waitForTimeout(150);
     gleich('Minuten je Stufe: 1500 (Tag mit 25 Stunden) bleibt beim Laden, 1501 fällt weg', [st['2026-12-02'].sm, 'sm' in st['2026-12-03']], [[1500, 0, 0], false]);
-    gleich('Belastung heute 34 %, Ziel erst ab 7 Tagen mit Werten', [await text(page, '#v-gewicht .bl-hero .num'), await text(page, '#v-gewicht .bl-hero .sub')], ['34', 'Ziel ab 7 Tagen mit Werten']);
+    gleich('Belastung heute 34 %, Ziel erst nach drei Trainings', [await text(page, '#v-gewicht .bl-hero .num'), await text(page, '#v-gewicht .bl-hero .sub')], ['34', 'Ziel nach drei Trainings']);
     gleich('Gesamtenergie 2.312 kcal (aktiv + Ruhe), Tagespuls 71', [await text(page, '#v-gewicht .gwk[data-v="en"] b'), await text(page, '#v-gewicht .gwk[data-v="ht"] b')], ['2.312kcal', '71/min']);
     await bereich(page, 'heute');
     gleich('Heute: Bogen Belastung mit 34 % neben Erholung und Schlaf', await page.$$eval('#v-heute .tr-k', l => l.map(k => k.dataset.v + ' ' + k.querySelector('b').textContent)).then(l => l.filter(x => /^belastung/.test(x))), ['belastung 34%']);
@@ -107,7 +107,8 @@ lauf(async () => {
          Gespeichert von heute früh: 115 min Nacht bei 50–55, 10 min wach bei 60–65 → TRIMP 0. Danach live (Aufwachen 05:20): 09:00, 09:05, 09:20 Puls 142, 09:21 Puls 60:
          Stufe 140–145 = 5 + 10 (höchstens 10 statt 15) + 1 = 16 min, je Minute 1,504 (wie in 2) → TRIMP 24,06 → 100 · (1 − e^(−24,06/110)) = 19,6 → 20 %. Am Stand v320: 0 %.
          Gegenfall 1: Liefert die iPhone-App danach einen neueren Tag (dazu 30 min bei 140–145 → 34 % wie in 2) und der Live-Stand ist über 30 s alt, gilt der gespeicherte.
-         Gegenfall 2: Kommt danach wieder eine Live-Messung (09:30 Puls 142: 09:21 → 9 min bei 60–65, 09:30 → 1 min; 17 min → TRIMP 25,56 → 20,7 → 21 %), gilt wieder live. */
+         Gegenfall 2: Kommt danach wieder eine Live-Messung (09:30 Puls 142), gilt wieder live: 20 %. Bis v342 21 %: Die 20 min ab 09:00 über 60 % der Reserve sind ein Training (stVonUhr), und in den
+         zwei Stunden danach zählt der Puls seit v344 nicht mehr. */
   {
     const kp = naechte(); kp[TK] = Object.assign(kp[TK], { rp: 50, hh: [0, 0, 115, 0, 10] });
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten(kp) });
@@ -120,7 +121,7 @@ lauf(async () => {
     gleich('Gegenfall: die iPhone-App liefert den Tag neu und der Live-Stand ist alt → gespeichert gilt (34 %)', await zahl(), '34');
     await page.clock.runFor(6e3); await page.waitForTimeout(50);
     await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stressN', hr, hz: [], hv: [], st: [] }), [[U(9, 30), 142]]); await page.waitForTimeout(150);
-    gleich('Gegenfall: danach eine neue Live-Messung → wieder live (21 %)', await text(page, '#v-gewicht .bl-hero .num'), '21');
+    gleich('Gegenfall: danach eine neue Live-Messung → wieder live (20 %)', await text(page, '#v-gewicht .bl-hero .num'), '20');
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }

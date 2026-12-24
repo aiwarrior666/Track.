@@ -617,10 +617,11 @@ lauf(async () => {
     /* Die Tage davor aus Health, je Tag zwei Stücke zu 12 Std. Antwort je nach Tag:
        1 gestern, beim letzten Öffnen nur bis mittags gemerkt: 8:00–8:10 Puls 60 und 13:00–13:10 Puls 130 → Rohwert 14 und 114; bleibt sv 3 (morgen noch einmal)
        2 leer: bleibt, wie er war · 3 schon ganz (sv 4 mit s0): keine Frage · 4 wie 1, aber vier Tage her → sv 4 · 5 hat 96 Viertelstunden, das zweite Stück kommt leer: bleibt bei 96 (Prüfer 24.12.: wurde zu
-       48 und galt als fertig) · 6 das erste Stück ist voll (12 000 Messungen): Der Rest wird nachgefragt · 7 Nacht mit HRV, die Antwort ohne: gerechnet, aber nicht fertig. Danach Ruhe; Rohwerte von vor
+       48 und galt als fertig) · 6 das erste Stück ist voll (12 000 Messungen): Der Rest wird nachgefragt · 7 Nacht mit HRV, die Antwort ohne: gerechnet, aber nicht fertig · 8 hat 96 Viertelstunden, inzwischen steht dort ein
+       Training von 10 bis 12 Uhr: Die neue Antwort deckt den ganzen Tag, hat ohne das Training aber nur 88 → gilt trotzdem und ist fertig. Danach Ruhe; Rohwerte von vor
        45 Tagen sind weg, der Rest dieses Tages bleibt. */
     const m0 = i => new Date(2026, 11, 10 - i).getTime(), H = 36e5, { browser, page, fehler } = await aufNur(d => nurTage(d, { 1: { sz: [20, 40, 1, 60, 0], sm: [1, 2, 3], sv: 3, sx: [1, 2] }, 2: { sz: [21, 41, 1, 61, 0] }, 3: { sz: [22, 42, 1, 62, 0], sv: 4, sx: Array(96).fill(45), s0: m0(3) }, 4: { sz: [1, 1, 1, 1, 1] },
-      5: { sz: [24, 44, 1, 64, 0], sv: 3, sx: Array(96).fill(30) }, 6: { sz: [1, 1, 1, 1, 1] }, 7: { sz: [1, 1, 1, 1, 1], nz: 60 }, 45: { sz: [23, 43, 1, 63, 0], sv: 4, sx: [7], s0: m0(45) } }), um(14, 55));
+      5: { sz: [24, 44, 1, 64, 0], sv: 3, sx: Array(96).fill(30) }, 6: { sz: [1, 1, 1, 1, 1] }, 7: { sz: [1, 1, 1, 1, 1], nz: 60 }, 8: { sz: [1, 1, 1, 1, 1], sv: 3, sx: Array(96).fill(30) }, 45: { sz: [23, 43, 1, 63, 0], sv: 4, sx: [7], s0: m0(45) } }, d.K.meta = { [vor(8)]: { dur: 7200, plan: null, zt: [[m0(8) + 10 * H, m0(8) + 12 * H]] } }), um(14, 55));
     const q = () => page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && /^sn/.test(o.tag)).map(o => [o.tag, o.a, o.b])), aw = (t, l) => page.evaluate(([t, hr]) => window.TrackHuelle.nacht({ tag: t, hr, hv: [], hz: [], st: [] }), [t, l]), r = (t, p) => [0, 1, 2].map(i => [t + i * 3e5, p]);
     await page.waitForTimeout(5300); gleich('vor den Messungen von heute wird nichts nachgeholt', await q(), []);
     await aw('stress', r(m0(0) + 8 * H, 60)); await page.waitForTimeout(100);
@@ -629,10 +630,11 @@ lauf(async () => {
     await beide(1, r(m0(1) + 8 * H, 60), r(m0(1) + 13 * H, 130)); await beide(2, [], []); await beide(4, r(m0(4) + 8 * H, 60), r(m0(4) + 13 * H, 130)); await beide(5, Array.from({ length: 144 }, (_, k) => [m0(5) + k * 3e5, 60]), []);
     await page.evaluate(([t, a]) => window.TrackHuelle.nacht({ tag: t, hr: Array.from({ length: 12000 }, (_, k) => [a + k * 2000, 60]), hv: [], hz: [], st: [] }), ['sn1' + vor(6), m0(6)]); await page.waitForTimeout(60);
     gleich('volles Stück: der Rest ab der letzten Messung wird nachgefragt; der Tag 3 nie', [(await q()).slice(-1)[0], (await q()).some(x => x[0].slice(3) === vor(3))], [['sn1' + vor(6), m0(6) + 11999 * 2000 + 1, m0(6) + 432e5], false]);
-    await aw('sn1' + vor(6), r(m0(6) + 10 * H, 130)); await aw('sn2' + vor(6), r(m0(6) + 13 * H, 60)); await page.waitForTimeout(60); await beide(7, r(m0(7) + 8 * H, 60), r(m0(7) + 13 * H, 60)); await page.waitForTimeout(150);
+    await aw('sn1' + vor(6), r(m0(6) + 10 * H, 130)); await aw('sn2' + vor(6), r(m0(6) + 13 * H, 60)); await page.waitForTimeout(60); await beide(7, r(m0(7) + 8 * H, 60), r(m0(7) + 13 * H, 60)); await beide(8, Array.from({ length: 144 }, (_, k) => [m0(8) + k * 3e5, 60]), Array.from({ length: 144 }, (_, k) => [m0(8) + (144 + k) * 3e5, 60])); await page.waitForTimeout(150);
     const k = (await gespeichert(page)).T.kp, n0 = l => (l || []).filter(v => v !== null).length;
     gleich('gestern ganz neu gerechnet, aber noch nicht fertig; der Tag vor vier Tagen fertig (Rohwerte 14 um 8:00 und 114 um 13:00)', [1, 4].map(i => (y => [n0(y.sx), y.sx[32], y.sx[52], y.sv, y.s0 === m0(i)])(k[vor(i)])), [[2, 14, 114, 3, true], [2, 14, 114, 4, true]]);
     gleich('leere Antwort: unverändert; halbe Antwort: die 96 Viertelstunden bleiben, nicht fertig', [k[vor(2)].sz, k[vor(2)].sv || null, n0(k[vor(5)].sx), k[vor(5)].sv], [[21, 41, 1, 61, 0], null, 96, 3]);
+    gleich('ein Training kam dazu: weniger Viertelstunden, aber der ganze Tag gedeckt → gilt und ist fertig', [n0(k[vor(8)].sx), k[vor(8)].sx[41], k[vor(8)].sv], [88, null, 4]);
     gleich('volles Stück samt Rest gerechnet und fertig; ohne HRV trotz HRV in der Nacht gerechnet, aber nicht fertig', [k[vor(6)].sx[40] > 40, k[vor(6)].sx[52], k[vor(6)].sv, n0(k[vor(7)].sx), k[vor(7)].sv], [true, 14, 4, 2, 3]);
     gleich('Rohwerte von vor 45 Tagen sind weg, sonst bleibt der Tag; Ø des schon fertigen Tages auf der Skala von heute neu', [k[vor(45)].sx || null, k[vor(45)].sz, k[vor(3)].sz[0] !== 22, n0(k[vor(3)].sx)], [null, [23, 43, 1, 63, 0], true, 96]);
     const n = (await q()).length; await page.waitForTimeout(5600); gleich('danach keine weitere Frage', (await q()).length, n);

@@ -11,7 +11,7 @@ lauf(async () => {
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.waitForTimeout(100);
   const frage = () => text(page, '#t-ov .l-resv:not(.weg)');
   P.ok('Lauf ohne Art: Die Frage liegt über Cardio, mit dem Lauf und den fünf Arten (seit 18.12.)', (await frage()) === 'Mi., 18. Nov. · 5,0 km · 24:00 Welcher Lauf? Zone 2 Langer Lauf Tempo Intervall Wettkampf Später', await frage());
-  P.ok('Art als Menü unter „Gym | Cardio“ (seit 18.12. fünf Arten), Zone 2 gewählt; daneben „Nächster Lauf“ offen', (await text(page, '#v-training .c-art-w .pull-k')) === 'Zone 2' && (await page.$$('#v-training .c-art-w [data-t="art"]')).length === 5 && (await text(page, '#v-training .c-next')) === 'Nächster Lauf offen');
+  P.ok('Art als Menü unter „Gym | Cardio“ (seit 18.12. fünf Arten), Zone 2 gewählt; daneben „Nächster Lauf“ offen', (await text(page, '#v-training .c-art-w .pull-k')) === 'Zone 2' && (await page.$$('#v-training .c-art-w [data-t="art"]')).length === 5 && /^Nächster Lauf · bis \d+,\d km offen$/.test(await text(page, '#v-training .c-next')));
   P.ok('kein großer Knopf „Lauf eintragen“ mehr (das Plus oben tut es)', !(await page.$('#v-training .primary')));
   // Zone 2: nur z1 und z2, 13 km
   P.enthaelt('Seite Zone 2: nur ihre zwei Läufe (6 + 7 = 13 km)', await text(page, '#v-training .hero'), ['13,0', '2 Läufe']);
