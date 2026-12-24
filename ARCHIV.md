@@ -4,6 +4,13 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus PROGRESS.md
 
+- **v338 (Nacht 23./24.12., zweiter Teil desselben Auftrags):** Funde aus zwei weiteren Prüfungen (Robustheit, Gestaltung). In Kürze:
+  - Nichts geht mehr still verloren: halb getippter Lauf fragt beim Schließen nach; ein unberührtes Blatt, das über Mitternacht offen blieb, geht auf den neuen Tag mit; voller Speicher steht auf Heute, bis ein Speichern gelingt; ein unlesbarer Stand wird nie überschrieben, auch ohne Platz für die Kopie.
+  - Vergessenes Training endet beim letzten Satz statt am Morgen (Dauer, Trainingszeit, Alter).
+  - Doppeltipp mit dem Finger trifft nicht mehr das Blatt, das der erste gerade geöffnet hat.
+  - Gestaltung: leere Seiten in der Farbe ihres Themas, Hinweis unten verdeckt keinen Knopf, „Gegen Ziel“ in Punkten, Wort und Zahl in der richtigen Schrift, Achsen und Zeitspannen einheitlich.
+  - Acht frische Prüfer am Ende (Code und Durchgänge wie ein Nutzer), rund 75 Funde, alle behoben oder als Frage gesammelt (`WUENSCHE.md`, „Offene Fragen aus der Nacht“). Die wichtigsten: Zusammenlegen zweier Trainings sagt es vorher und lässt sich zurücknehmen; „Weiter trainieren“ behält die Empfehlung, Supersätze und den Tausch; kurz nach Mitternacht steht die Erholung noch da; kein Satz widerspricht mehr seiner Kachel; die Übungssuche versteht andere Namen und Tippfehler („Meintest du“).
+  - Prüfungen: `tests/bedienung.js` (Teile `vergessenesTraining` bis `alteNacht`).
 - **v337 (Nacht 23./24.12., sein Auftrag „mach loop verbesserung run der app bis 07:00 … funktionen abläufe bedienung design. alles“):** jede Seite und jedes Blatt angetippt, gemessen und angesehen (390, 320 px, leere App, Zufallstippen), dazu neun Prüf-Helfer (Nutzer-Rundgänge je Bereich, ganze Tage, Plan und Übungen, zwei Code-Prüfungen des Diffs, ein Zahlen-Abgleich mit rund 2.200 Vergleichen); rund 90 Funde behoben. Einzelheiten und Gründe: `BEREICHE.md`, „Regeln aus v337“; Prüfungen: `tests/bedienung.js`. In Kürze:
   - Gesundheit: Datum eines Gewichts ändern verschiebt den Eintrag, Nachtragen über die Liste; der laufende Tag gilt nie als „unter normal“; ältere Vitalwerte tragen ihr Datum; Tipp auf den Titel springt zurück zu heute; Zeiträume bleiben gemerkt; spätabends „jetzt schlafen“.
   - Cardio, Fortschritt: Puls oder Tag eines Laufs ändern behält Karte und Kurven; unmögliche Pace wird abgelehnt; das Monatsziel zählt alle Läufe; Laufeffizienz nur aus lockeren Läufen; Prognose zählt Bestzeiten im Lauf mit.

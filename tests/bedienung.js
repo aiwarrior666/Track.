@@ -605,6 +605,7 @@ lauf(async () => {
     for (const s of ['kraft', 'cardio', 'fort']) { await seite(page, 'training', s); r.push(await lage()); }
     gleich('die drei Reiter stehen auf Gym, Cardio und Fortschritt an derselben Stelle', [r[1], r[2]], [r[0], r[0]]);
     await seite(page, 'training', 'kraft'); const tipp = async s => { await page.click('#v-training .mnav ' + s, { timeout: 2000 }); await page.waitForTimeout(150); return text(page, '#v-training .mnav b'); };
+    { const b = await page.$$eval('#v-training .mnav.mit .seg2 button', l => l.map(e => getComputedStyle(e).minWidth)); gleich('„Monat“ und „Jahr“ mindestens 44 breit, unabhängig von der Schrift', b, ['44px', '44px']); }
     gleich('Umschalten und Blättern in derselben Zeile', [await tipp('[data-v="year"]'), await tipp('[data-m="prev"]'), await tipp('[data-v="month"]')], ['2026', '2025', 'Dezember 2025']);
     gleich('keine Fehler', fehler, []); await browser.close();
   });
@@ -646,6 +647,9 @@ lauf(async () => {
     gleich('höher und ruhiger als sonst', [h[0], t[0]], ['Höher als sonst um diese Zeit. Ein paar ruhige Minuten oder langsames Atmen helfen.', 'Ruhiger als sonst um diese Zeit.']);
     gleich('derselbe hohe Wert eine Stunde nach dem Training: „Noch vom Training“', tr[0], 'Noch vom Training: Danach bleibt der Wert eine Weile hoch.');
     gleich('Teil des Tages, der abwich', [v[0], na[0]], ['Wie sonst um diese Zeit. Der Vormittag war stressiger als sonst.', 'Wie sonst um diese Zeit. Die Nacht war unruhiger als sonst.']);
+    /* Uhr jeden Tag von 14 bis 16 Uhr am Ladegerät, heute nicht: für 14:30 gibt es nichts zum Vergleichen, davor war alles wie sonst → ein kurzer Satz statt einer leeren Zeile, Linie in zwei Teilen */
+    { const x = await aufNur(d => { const t = tage(8); Object.values(t).forEach(y => { y.sx = y.sx.map((v, k) => k >= 54 && k < 66 ? null : v); }); nurTage(d, t); }, um(14, 32)), p = x.page; await p.evaluate(a => window.TrackHuelle.nacht({ tag: 'stress', hr: Array.from({ length: 175 }, (_, i) => [a + i * 3e5, i < 84 ? 50 : 81.5]), hv: [], hz: [], st: [] }), a0); await p.waitForTimeout(120); await seite(p, 'heute'); await p.click('#v-heute .st-card'); await p.waitForTimeout(250);
+      gleich('Uhrzeit ohne Vergleich: kurzer Satz, gestrichelte Linie mit Lücke', [await text(p, '#an-body .st-satz'), await p.$$eval('#an-body .st-ue', l => l.length)], ['Für diese Uhrzeit fehlen noch Tage zum Vergleich.', 2]); await x.browser.close(); }
     gleich('Gegenfall: nur 6 Tage → keine gestrichelte Linie, kein Vergleich', sechs.slice(0, 3), ['Dein üblicher Verlauf steht nach 7 Tagen mit Messungen.', 0, '']);
   });
   teil('stressBogen', async () => {
