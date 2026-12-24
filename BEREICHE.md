@@ -102,6 +102,19 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
 
 
 ## Entscheidungen je Bereich (mit Begründung)
+- **Regeln aus v337 (Nacht 23./24.12., Bedienung; geprüft von `tests/bedienung.js`, je mit Gegenfall):**
+  - Laufender Tag (`blWaechst`): Schritte, Dauer, Energie wachsen noch. Nie „unter normal“, nie Tiefstwert, nicht im Schnitt. Warum: Morgens stand jeden Tag „unter normal“.
+  - Nacht von heute fehlt (ab 5 Uhr): Bögen Erholung und Schlafscore zeigen „–“ mit „noch nicht da“ (bis 12 Uhr) oder „keine Nacht“, nie die Zahl von gestern neben der Belastung von heute. Vor 5 Uhr gilt der Abend noch zu gestern.
+  - Datum eines Gewichts ändern verschiebt den Eintrag; liegt dort schon einer, wird er ersetzt, mit „Rückgängig“.
+  - Lauf ändern: Nur eine andere Strecke oder Zeit entfernt Karte und Kurven (sie passen dann nicht mehr), mit „Rückgängig“; Puls, Tag, Art nie. Pace unter 2:00 (Intervall 1:30) oder über 40:00 /km wird abgelehnt.
+  - Fortschritt: Laufeffizienz nur aus lockeren Läufen (Zone 2, lang), sonst drückt jeder harte Lauf die Kurve. „Bester Wert“ und Bestwerte der Nacht: bei gleichem angezeigten Wert der jüngste Tag.
+  - Nachtragen: Wahl der Einheit füllt die Übungen vor, solange nichts eingetippt ist; danach ändert sie nur noch die Zuordnung. Beim Ändern eines Tages nie die Übungen.
+  - Zwei Einheiten an einem Tag: Der Tag heißt nach der letzten (`meta.plan`), die erste zählt über `meta.pl` in Runde und „zuletzt“ mit.
+  - Haken im Training: Springt danach eine andere Übung an dieselbe Stelle, zählt der nächste Haken erst nach 450 ms (Doppeltipp). Jeder andere Tipp hebt das auf.
+  - „Austauschen“ geht, solange ein Satz offen ist (Gerät besetzt): Erledigte Sätze bleiben bei der alten Übung, die neue übernimmt die offenen. Scharfe Fragen („Wirklich verwerfen?“) gelten nur bis zum nächsten anderen Tipp.
+  - „Weiter trainieren“ bis drei Stunden nach dem Ende, auch über Mitternacht (`kWiederOk`).
+  - Schalter „Schlafscore“ in Einstellungen → Heute (hieß „Schlaf“). Waren die Bögen über „Seite anpassen“ ausgeblendet, stehen die drei Schalter auf aus; einer an holt die Reihe zurück.
+  - Wörter in Werten in der Textschrift (`wo()`), Zahlen in der Zahlenschrift.
 - **Regeln aus v331 (Audit v329, `AUDIT-V329.md`; geprüft von `oberflaeche.js`, `nachrechnen.js`, `blaetter.js`):**
   - Heute: Ausgeblendete Kacheln, auch Gewicht und Training, kommen über „+“ zurück (`E.aus`); „Ursprüngliche Anordnung“ lässt sich rückgängig machen. Das Blatt Schlaf hat kein „‹ Schlaf“, wenn es direkt von Heute aufging.
   - Belastung: Das Ziel rechnet den Faktor der Erholung gegen den Schnitt desselben Faktors der 14 Tage. Warum: Sonst sinkt das Ziel bei dauerhaft mittlerer Erholung jede Woche weiter.
@@ -205,6 +218,7 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
   - Cardio, Gym-Einheiten und Budget zeigen nur den oben gewählten Monat; wachsende Listen ohne Monatswahl (Gewicht) werden nach Monaten gruppiert. Warum: Nichts darf mit der Zeit unübersichtlich werden.
 
 ## Datenmodell
+- **Felder aus v337:** `K.meta[tag].pl` (weitere Einheiten des Plans an diesem Tag, höchstens vier, ohne die in `plan`; `normK`, Lesen über `kTagPl(meta)`), `E.wzr` (Zeitraum Gewicht) und `E.fzr` (Zeitraum Fortschritt), beide in `normE`.
 - **Leerer Speicher (v331):** Startet die App ohne lesbaren Stand, setzt sie `takt.sRuh='leer'` und überschreibt keine Sicherung (iCloud, Server), bis er entscheidet; `sVerlustPruefen()` merkt sich den Verlust in `takt.verl` (14 Tage) und zeigt auf Heute den Hinweis `#verl`. Warum: iOS darf den Speicher leeren, danach hätte der leere Stand die gute Sicherung ersetzt.
 - **Einlesen (v331):** `ganzErsetzen` überspringt leere Tage der Datei; Tageswerte aus Health (`T.kp`) bleiben vom Gerät, die Datei füllt nur Lücken; eine leere Datei wird abgelehnt (`dateiLeer()`). Zweites Wiegen am selben Tag ersetzt den Wert der Waage, nie einen selbst eingetragenen.
 - **Inhaltsregel (CSP, v331):** Meta-Tag direkt nach `<meta charset>`; erlaubt nur Eigenes. Wer eine neue Art Inhalt braucht (Schrift, Bild, Abruf), passt sie an und prüft mit `tests/blaetter.js` und `tests/webkit-regel.py` (Adresse `trackapp://`). `sw.js` löscht nur eigene Speicher `takt-v…`.
