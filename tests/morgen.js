@@ -137,9 +137,9 @@ lauf(async () => {
     const fall = async (uhr, sl) => { const ohne = naechte(); delete ohne[TK]; const x = await auf(daten(ohne), uhr, { morgen: false }); await x.page.evaluate(o => window.TrackHuelle.form({ kp: [o] }), Object.assign({ d: TK }, nacht(0, 4), { sl })); await x.page.waitForTimeout(200); await seite(x.page, 'nacht');
       const r = [await text(x.page, '#v-gewicht .n-hero .num'), await text(x.page, '#v-gewicht .nw-zeit'), (await gespeichert(x.page)).T.kp[TK].sn]; await x.browser.close(); return r; };
     const [a, b, c] = await Promise.all([fall(um(9), 420), fall(um(16), 420), fall(um(9), 255)]);
-    gleich('zweiter Schlaf der Nacht zählt mit: 7:00, der Rest steht dahinter', a, ['7:00', '23:00 – 03:10 · dazu 3:00 Std', 420]);
-    gleich('Gegenfall: um 16 Uhr könnte es ein Mittagsschlaf sein → nur der Hauptschlaf', b, ['4:00', '23:00 – 03:10', undefined]);
-    gleich('Gegenfall: 15 min Unterschied sind Rundung, nichts wird gespeichert', c, ['4:00', '23:00 – 03:10', undefined]);
+    gleich('zweiter Schlaf der Nacht zählt mit: 7:00, der Rest steht dahinter', a, ['7:00', '23:00–03:10 · dazu 3:00 Std', 420]);
+    gleich('Gegenfall: um 16 Uhr könnte es ein Mittagsschlaf sein → nur der Hauptschlaf', b, ['4:00', '23:00–03:10', undefined]);
+    gleich('Gegenfall: 15 min Unterschied sind Rundung, nichts wird gespeichert', c, ['4:00', '23:00–03:10', undefined]);
   });
   /* 10. Grenztage: dieselben 60 Nächte (auf um 07:10 Ortszeit, 7:30 Schlaf, 10 min wach) vor Monats- und Jahresende, Schalttag und Zeitumstellung. Alle ausgeruht → Bedarf 450, Score 100,
      Erholung 75, der Eintrag unter dem richtigen Tag. Uhr im Frühjahr vor: eingeschlafen nach Ortszeit eine Stunde früher (zählt nicht) → 100. Uhr zurück: eine Stunde später,
