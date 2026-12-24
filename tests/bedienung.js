@@ -252,6 +252,16 @@ lauf(async () => {
     gleich('Heute mit fertigem Plan, noch nie trainiert: „Alles bereit“ und Starten', await leer(true), ['Alles bereit', true, 0]); gleich('Gegenfall: leeres Gerät heißt willkommen', (await leer(false))[0], 'Willkommen Fortschritt');
   });
 
+  teil('server', async () => {
+    /* Kommt am Server nichts mehr an, steht es auf Heute (PLAN-SERVER.md: seit dem 21.12. fiel es niemandem auf) */
+    const std = 36e5, fall = async (ls, info, lern) => { const x = await auf(null, um(14, 55), { still: true }); await x.page.evaluate(l => Object.keys(l).forEach(k => localStorage.setItem(k, l[k])), ls); await x.page.evaluate(([i, l]) => { window.TrackHuelle.info(Object.assign({ app: '4.5', health: 'an' }, i)); if (l) window.TrackHuelle.lernplan(l); }, [info, lern]); await x.page.waitForTimeout(150); await seite(x.page, 'heute');
+      return Object.assign(x, { t: await x.page.$$eval('#v-heute [data-h="svhin"]', l => l.map(b => b.innerText.replace(/\s+/g, ' ').trim()).join()) }); };
+    const an = { verbunden: true, status: 404 }, aus = { verbunden: false, status: 0 }, t = n => um(14, 55).getTime() - n * std;
+    const a = await fall({ 'takt.svs': vor(3) }, { server: { t: t(74), s: 200 } }, aus); gleich('Schlüssel weg, war einmal verbunden: Hinweis auf Heute', a.t, 'Server nicht mehr verbunden Ansehen');
+    await a.page.click('#v-heute [data-h="svhin"]'); await a.page.waitForTimeout(350); gleich('… Tipp öffnet die Seite Server, der Hinweis ist für heute weg', [await a.page.$eval('#es-lps', e => e.textContent), await a.page.$$eval('#v-heute [data-h="svhin"]', l => l.length)], ['Nicht verbunden', 0]); gleich('keine Fehler', a.fehler, []); await a.browser.close();
+    const b = await fall({ 'takt.svs': vor(1) }, { server: { t: t(74), s: 1 } }, an); gleich('Verbunden, aber seit drei Tagen kommt trotz neuer Versuche nichts an', b.t, 'Seit 3 Tagen nichts am Server angekommen Ansehen'); await b.browser.close();
+    for (const [n, ls, i, l] of [['nie verbunden', {}, { server: { t: 0, s: 0 } }, aus], ['App drei Tage nicht geöffnet', { 'takt.svs': vor(3) }, { server: { t: t(74), s: 200 } }, an], ['gestern hochgeladen', { 'takt.svs': TK }, { server: { t: t(20), s: 200 } }, an], ['eben erst verbunden', { 'takt.svs': TK }, { server: { t: 0, s: 0 } }, an]]) { const x = await fall(ls, i, l); gleich('Gegenfall: ' + n + ', kein Hinweis', [x.t, x.fehler], ['', []]); await x.browser.close(); }
+  });
   teil('schrift', async () => {
     /* Zahlen in der Zahlenschrift, Wörter in der des Texts (DESIGN.md) */
     const { browser, page, fehler } = await auf(); await seite(page, 'training', 'cardio'); const f = await page.$$eval('#v-training b.fold .wo', l => l.map(e => [e.textContent, /Mono/i.test(getComputedStyle(e).fontFamily), /Mono/i.test(getComputedStyle(e.closest('b')).fontFamily)]));

@@ -8586,9 +8586,10 @@ function lpNeu(o) {
   if (neu.s === 200) neu.doc = i && typeof i === 'object' ? { tag: i.tag, stand: i.stand, aufgaben: (Array.isArray(i.aufgaben) ? i.aufgaben : []).map(x => ({ f: x && x.fach, e: !!(x && x.fertig), x: x && x.text })),
     m: i.morgen && typeof i.morgen === 'object' ? { tag: i.morgen.tag, aufgaben: (Array.isArray(i.morgen.aufgaben) ? i.morgen.aufgaben : []).map(x => ({ f: x && x.fach, x: x && x.text })) } : null } : null;
   if (!neu.v || neu.s === 404 || neu.s === 401) neu.doc = null;
-  const alt = JSON.stringify(lp.doc); lp = lpNorm(neu);
+  const alt = JSON.stringify(lp.doc), svVor = svDue(); lp = lpNorm(neu);
   try { localStorage.setItem(LP_LS, JSON.stringify(lp)); } catch (e) {}
   if (edlg.open && eSeite === 'server') paintE();
+  if (svDue() !== svVor) renderHome();
   if (JSON.stringify(lp.doc) !== alt) hSoon();   // nur noch für track-heute (Durchreichen an den Server)
 }
 const pfL = () => N.pf.l || PF_STD;
@@ -8604,6 +8605,8 @@ const sportAm = t => (istAn('kraft') && kDay(t).length > 0) || (istAn('cardio') 
 
 /* Server verbinden (v238, damals für die Lernuhr): Der Schlüssel seines Servers geht einmal an die iPhone-App (Schlüsselbund), die Web-App behält ihn nicht.
    Der Stand kommt weiter aus der Abfrage der Lernuhr (lpNeu): verbunden, Schlüssel falsch, Server nicht erreichbar. Was sie für heute plant, zeigt Track. seit dem Ausbau des Planers nicht mehr. */
+/* Selbst verbunden oder getrennt: svDue zählt neu */
+const svVergiss = () => { try { ['takt.svs', 'takt.svh'].forEach(k => localStorage.removeItem(k)); } catch (e) {} };
 function lpStatus() {
   if (!lp.v) return 'Nicht verbunden';
   if (lp.s === 401) return 'Schlüssel falsch';
@@ -8770,6 +8773,18 @@ function ablaufDue() {
   if (!HUELLE || !(rest > 0) || rest > 48 * 3600e3) return '';
   const d = dayNum(keyOf(new Date(t))) - dayNum(todayKey());
   return 'Läuft ' + (d < 1 ? 'heute' : d === 1 ? 'morgen' : 'übermorgen') + ' um ' + hm(t) + ' ab';
+}
+/* Server: Kommt dort nichts mehr an, sagt es die App von selbst (Nacht 23./24.12., PLAN-SERVER.md: Seit dem 21.12. ging nichts mehr hoch, und man sah es nur in den Einstellungen).
+   Nur, wenn er schon einmal verbunden war (takt.svs = letzter Tag, an dem Stride. etwas losgeschickt hat): Schlüssel weg, oder seit dem letzten Gelingen wurde an einem späteren Tag
+   wieder geschickt und es ist über 36 Stunden her. War die App nur nicht offen, ist es kein Fehler. „Trennen“ und ein neuer Schlüssel fangen von vorn an; ein Tipp genügt für den Tag (takt.svh). */
+function svDue() {
+  if (!HUELLE || !hInfo.server || sRuht()) return '';
+  let los = '', weg = ''; try { los = localStorage.getItem('takt.svs') || ''; weg = localStorage.getItem('takt.svh') || ''; } catch (e) {}
+  if (!isKey(los) || weg === todayKey()) return '';
+  if (!lp.v) return lp.t ? 'Server nicht mehr verbunden' : '';
+  const t = Number(hInfo.server.t) || 0, n = t ? dayNum(todayKey()) - dayNum(keyOf(new Date(t))) : 0;
+  if (t ? los <= keyOf(new Date(t)) || Date.now() - t < 1296e5 : los >= todayKey()) return '';
+  return Number(hInfo.server.s) === 401 ? 'Server: Schlüssel falsch' : n ? 'Seit ' + n + ' Tagen nichts am Server angekommen' : 'Noch nichts am Server angekommen';
 }
 /* ---------- Heute: schnelle Übersicht (PLAN-GESUNDHEIT.md, Scheibe 1) ----------
    Sein Wort 18.12. abends: „aus der Übersicht Kalender weg und Finanzen usw., sondern Erholung, Schlaf, Gewicht und Training für schnelle Übersicht, Klick führt zur jeweiligen Karte“.
@@ -8947,6 +8962,8 @@ function renderHome() {
   if (bkDue) rem += '<button type="button" class="remind" id="bk-due" data-h="' + (sOhne() ? 'ordner' : 'export') + '"><span>' + bkDue + '</span><b>' + (sOhne() ? 'Ordner wählen' : 'Jetzt sichern') + '</b></button>';
   const ab = ablaufDue();
   if (ab) rem += '<button type="button" class="remind" data-h="erneuern"><span>' + ab + '</span><b>Erneuern</b></button>';
+  const svd = svDue();
+  if (svd) rem += '<button type="button" class="remind" data-h="svhin"><span>' + svd + '</span><b>Ansehen</b></button>';
   rem = sFehltHTML() + rem;
   if (rem) h += '<div class="reminds">' + rem + '</div>';
   const live = liveCardHTML(); h += live;   // nur ein laufendes Training; „Heute dran“ (v106) wollte er auf Heute nicht sehen (v109)
@@ -9208,10 +9225,10 @@ function einstAct(t) {
   if (a === 'ueber' || a === 'kaputt') { kputArm = false; kputMsg = ''; return eGeh(a); }   // P10: eigene Zeilen oben und unten, nicht in der Liste der Themen
   if (a === 'weg') return openWeg();
   if (a === 'kputSich' || a === 'kputEin' || a === 'kputWeg') return kputAct(a);
-  if (a === 'lpan') { const i = $('#es-lpk'), k = i ? i.value.trim() : ''; if (k.length < 24) { melde('Der Schlüssel ist zu kurz.'); return; } i.value = ''; hPost({ art: 'serverSchluessel', s: k }); $('#es-lps').textContent = 'Verbinde …'; return; }
+  if (a === 'lpan') { const i = $('#es-lpk'), k = i ? i.value.trim() : ''; if (k.length < 24) { melde('Der Schlüssel ist zu kurz.'); return; } i.value = ''; svVergiss(); hPost({ art: 'serverSchluessel', s: k }); $('#es-lps').textContent = 'Verbinde …'; return; }
   /* Trennen und Ordner vergessen: erst der zweite Tipp gilt (Audit v329, 5-9), sonst wäre der Schlüssel mit einem Fehltipp weg */
   if ((a === 'lpaus' || a === 'ordnerweg') && !t.dataset.arm) { t.dataset.arm = '1'; haptik('warnung'); (t.querySelector('.l span') || t).textContent = 'Wirklich? Noch einmal tippen.'; return; }
-  if (a === 'lpaus') { hPost({ art: 'serverSchluessel', s: '' }); return; }
+  if (a === 'lpaus') { svVergiss(); hPost({ art: 'serverSchluessel', s: '' }); return; }
   if (a === 'emp') { kdoc.patch({ emp: an ? null : 0 }); ['#es-res', '#es-pl', '#es-tf'].forEach(q => { const x = $(q); if (x) x.hidden = !an; }); }
   else if (a === 'res') kdoc.patch({ res: an ? null : 0 });
   else if (a === 'pl') setE({ pl: an ? null : 0 });   // P5: gilt ab dem nächsten Training (wie die Empfehlung selbst)
@@ -9289,6 +9306,7 @@ $('#v-heute').addEventListener('click', e => {
   else if (a === 'rat') { haptik('mittel'); startPlan(t.dataset.id); }   // Karte unter den Bögen (1B)
   else if (a === 'ein') openEin();   // P9: Willkommensgruß
   else if (a === 'go') { if (v === 'training') tSub = t.dataset.ts || 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
+  else if (a === 'svhin') { try { localStorage.setItem('takt.svh', todayKey()); } catch (x) {} openE(); eGeh('server'); renderHome(); }   // svDue: heute gesehen
   else if (a === 'altstand') { openE(); eGeh('kaputt'); }   // Dein Stand ließ sich nicht lesen (sFehltHTML)
   else if (a === 'erneuern') melde(hInfo.altstore ? 'In SideStore auf „Refresh All“ tippen (LocalDevVPN an)' : 'Erst nach dem Ablauf möglich: dann am Mac bash ~/Claude/GitHub/Track./ios/mac.sh');
   else bkAct(a);   // die Erinnerung oben: Jetzt sichern, Ordner wählen
@@ -9645,7 +9663,7 @@ async function kputAct(a) {
    Nicht gelöscht werden die Sicherungen: die Dateien der iPhone-App, die Kopie im gewählten Ordner, track-sicherung auf dem Server. takt.sRuh (wird gesetzt) lässt sie ruhen,
    bis er selbst etwas einträgt oder einliest (sDarf): Was aus Health zurückkommt, überschreibt sie nicht. Die Merker des Servers (takt.svs, takt.svn) bleiben aus demselben Grund.
    takt.hgwRuh (bleibt, wird gesetzt): Die iPhone-App löschte sonst seine früheren Gewichte in Health (hgwRuht). */
-const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svg', 'takt.diag', 'takt.diagp', 'takt.verl'];   /* dazu die Messpunkte (Zeiten seines Schlafs und seiner Messungen; Audit 21.12., T3-7) */
+const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svg', 'takt.diag', 'takt.diagp', 'takt.verl', 'takt.svh'];   /* dazu die Messpunkte (Zeiten seines Schlafs und seiner Messungen; Audit 21.12., T3-7) */
 const wegdlg = $('#wegsheet');
 let wegSchritt = 1;
 const wegWort = () => /^löschen$/i.test((($('#weg-wort') || {}).value || '').trim());
@@ -12338,7 +12356,7 @@ if (HUELLE) window.TrackHuelle = {
      an dem die App benutzt wird, eine Datei, auch wenn sie über Mitternacht offen blieb. Nur einmal je Tag: Käme info() einmal als Antwort auf eine Sicherung,
      liefe es sonst bei einem Fehler endlos hin und her. */
   info(o) {
-    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue(), ganz = JSON.stringify(hInfo), syVor = hSymbol(), heVor = hInfo.health;
+    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue() + svDue(), ganz = JSON.stringify(hInfo), syVor = hSymbol(), heVor = hInfo.health;
     hInfo = Object.assign({}, o && typeof o === 'object' ? o : null); hInfo.sicherung = sNorm(hInfo.sicherung); sVerlustPruefen(); hInfo.uhr = uhrNorm(hInfo.uhr); hInfo.gym = gymNorm(hInfo.gym);
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
@@ -12347,7 +12365,7 @@ if (HUELLE) window.TrackHuelle = {
        Sonst liefen dort alle 20 s die Kurven neu ein. Jede andere Auskunft (Start, Zurückkommen, geänderter Zustand) wie bisher. */
     const still = nwFrage && JSON.stringify(hInfo) === ganz; nwFrage = false;
     sGemeldet(); hPaint(); if (!still) renderTraining(); hTr(); hPause(); if (!still) detailsFragen(true); svNaechteHolen(); nwWarten();
-    if (JSON.stringify(hInfo.sicherung) + ablaufDue() !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
+    if (JSON.stringify(hInfo.sicherung) + ablaufDue() + svDue() !== vor) { renderHome(); if (edlg.open) paintE(); }   // offene Einstellungen zeigen den neuen Stand
     if (edlg.open && hSymbol() !== syVor) paintE();   // App-Symbol gewechselt: Es gilt, was iOS meldet
     if (hInfo.health !== 'an' && hInfo.health !== heVor && T.kp[todayKey()]) { renderHome(); renderWeight(); }   // ohne Health keine Morgen-Abfrage: nichts bleibt verdeckt (mgZu)
     mgPruef();
@@ -12379,7 +12397,7 @@ if (HUELLE) window.TrackHuelle = {
   /* Server (v240, iPhone-App ab 3.5): hochladen = die App wird verlassen, die Dokumente gehen hinaus; hochgeladen = Ergebnis des Hochladens.
      plan („track-plan“ von Claude: Notizen und Wochenplan) nimmt Track. seit dem Ausbau des Planers nicht mehr an; das übernimmt die App Planer. */
   hochladen() { svSenden(); },
-  hochgeladen(o) { if (!o || typeof o !== 'object') return; hInfo.server = o; if (edlg.open && eSeite === 'server') { const el = $('#es-svs'); if (el) el.textContent = svStatus(); } },
+  hochgeladen(o) { if (!o || typeof o !== 'object') return; { const vor = svDue(); hInfo.server = o; if (svDue() !== vor) renderHome(); } if (edlg.open && eSeite === 'server') { const el = $('#es-svs'); if (el) el.textContent = svStatus(); } },
   laeufe(list) { return healthRuns(list); },
   laufDetails(list) { return laufDetails(list); },
   karte(o) { return karteAntwort(o); },   // Bild der Karte (iPhone-App ab 4.2)
