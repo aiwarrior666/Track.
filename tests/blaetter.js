@@ -15,6 +15,8 @@ const rgb = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).jo
 /* 70 Tage. Trainingsminuten 30, vor 3 Tagen 90, vor 10 Tagen 12, vor 25 Tagen 120; Schritte 10.000, vor 3 Tagen 4.000, vor 20 Tagen 16.000.
    Ruhepuls am Tag wandert, damit der Graph im Fortschritt oben, Mitte und unten hat. Nächte wechseln stark, damit die Bögen rot, gelb, grün und „optimal“ zeigen. */
 const EX = i => i === 3 ? 90 : i === 10 ? 12 : i === 25 ? 120 : 30, SC = i => i === 3 ? 4000 : i === 20 ? 16000 : 10000;
+/* Feste Uhrzeit (24.12.): Mit der echten galt die erfundene Nacht zwischen rund 5 und 7 Uhr als „noch unterwegs“, und der Bogen stand auf „–“ */
+const UHR = () => { const d = new Date(); d.setHours(14, 55, 0, 0); return d; };
 function daten(gut) {   // gut: lauter gute Nächte (Schlafscore „optimal“)
   const kp = {}, we = {}, log = {}, meta = {}, vo = {};
   for (let i = 0; i < 70; i++) {
@@ -41,7 +43,7 @@ const BOGEN = b => {
 
 lauf(async () => {
   const p = pruefer('Kacheln, Bögen, Blätter' + (URL ? ' (ALT)' : ''));
-  const { browser, page, fehler } = await oeffnen({ daten: daten(), skript: huelle, url: URL });
+  const { browser, page, fehler } = await oeffnen({ uhr: UHR(), daten: daten(), skript: huelle, url: URL });
   await page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(page, 400);
   const zuB = () => page.evaluate(() => { const d = document.querySelector('dialog[open]:not(.zu)'); if (d) d.close(); });
   const nah = (a, b, t) => Math.abs(a - b) <= t;
@@ -67,7 +69,7 @@ lauf(async () => {
     await page.evaluate(() => document.querySelector('#v-heute .gwk[data-v="nv"]').click()); await kurz(page, 300);
     const st = await page.evaluate(() => { const l = [...document.querySelectorAll('dialog[open]:not(.zu) svg linearGradient')].filter(g => g.children.length === 4); return l.length ? [...l[l.length - 1].children].map(c => getComputedStyle(c).stopColor) : null; }); await zuB();
     p.ok('Kurve HRV der Nächte: oben kräftiger, im Bereich Familie Herz, unten heller', !!st && st.join() === [1, 0, 0, 2].map(i => rgb(FAM.herz[i])).join(), JSON.stringify(st));
-    const x = await oeffnen({ daten: daten(true), skript: huelle, url: URL }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(x.page, 400);
+    const x = await oeffnen({ uhr: UHR(), daten: daten(true), skript: huelle, url: URL }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(x.page, 400);
     const b = await x.page.evaluate(B => { const e = document.querySelector('#v-heute .tr-k[data-v="schlaf"]'); return e ? [eval(B)(e), e.innerText.replace(/\s+/g, ' ')] : null; }, '(' + BOGEN + ')');
     p.ok('ab 90 „optimal“: der Bogen läuft von Blau nach Violett (Signatur)', !!b && b[0].p >= 90 && /optimal/.test(b[1]) && b[0].a === rgb('#3B82F6') && b[0].z === rgb('#8B5CF6') && nah(b[0].ende, b[0].p, 1.2) && nah(b[0].punkt, b[0].p, 1.2), JSON.stringify(b));
     await x.browser.close();
@@ -124,7 +126,7 @@ lauf(async () => {
 
   /* 5. Spalte der Zahlen: keine Zahl der Achse liegt in der Kurve oder den Linien, auch bei langen Zahlen (Gewicht 1.000 kg-Schritte gibt es nicht; Schritte mit fünf Stellen) */
   {
-    const x = await oeffnen({ daten: daten(), skript: huelle, url: URL, breite: 320 }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(x.page, 300);
+    const x = await oeffnen({ uhr: UHR(), daten: daten(), skript: huelle, url: URL, breite: 320 }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(x.page, 300);
     const mess = () => x.page.evaluate(() => { const o = []; [...document.querySelectorAll('svg')].filter(s => s.getBoundingClientRect().width > 200 && s.querySelector('.g-grid') && s.querySelector('text.g-ax')).forEach(s => { const g = Math.min(...[...s.querySelectorAll('.g-grid')].map(l => l.getBoundingClientRect().left).filter(v => v > 0));
       [...s.querySelectorAll('text.g-ax[x="16"]')].filter(t => !t.getAttribute('text-anchor')).forEach(t => { const r = t.getBoundingClientRect(); o.push([t.textContent, Math.round((g - r.right) * 10) / 10]); }); }); return o; });
     const alle = []; await bereich(x.page, 'gewicht');
@@ -136,12 +138,12 @@ lauf(async () => {
   /* 6. Alter: Was für die Rechnung fehlt, steht darunter; ist alles da, steht nichts */
   {
     const d = daten(); d.K = { ex: {}, plans: {}, log: {}, meta: {}, live: null }; d.T.vo = {};
-    for (const [was, dat] of [['fehlt', d], ['alles', daten()]]) { const x = await oeffnen({ daten: dat, skript: huelle, url: URL }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await bereich(x.page, 'gewicht'); await x.page.click('#v-gewicht .subtabs button[data-v="alter"]'); await kurz(x.page, 300);
+    for (const [was, dat] of [['fehlt', d], ['alles', daten()]]) { const x = await oeffnen({ uhr: UHR(), daten: dat, skript: huelle, url: URL }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await bereich(x.page, 'gewicht'); await x.page.click('#v-gewicht .subtabs button[data-v="alter"]'); await kurz(x.page, 300);
       const t = await text(x.page, '#v-gewicht'); p.ok('Alter: ' + (was === 'fehlt' ? '„Fehlt noch: … VO2max“ steht da' : 'Gegenfall, alles da: kein „Fehlt noch“'), was === 'fehlt' ? /Fehlt noch: [^.]*VO2max/.test(t) : !/Fehlt noch/.test(t), t.slice(-220)); await x.browser.close(); }
   }
   /* 7. Inhaltsregel (v331): keine Seite stößt an sie, ein fremder Server ist gesperrt. Der Gegenversuch braucht kein Netz: Die Sperre meldet sich als Ereignis, bevor etwas hinausgeht. */
   {
-    const x = await oeffnen({ daten: daten(), url: URL, skript: () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(o) } } }; window.__v = []; addEventListener('securitypolicyviolation', e => window.__v.push(e.effectiveDirective + ' ' + e.blockedURI)); } });
+    const x = await oeffnen({ uhr: UHR(), daten: daten(), url: URL, skript: () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(o) } } }; window.__v = []; addEventListener('securitypolicyviolation', e => window.__v.push(e.effectiveDirective + ' ' + e.blockedURI)); } });
     await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' }));
     for (const [b, v] of [['heute'], ['gewicht', 'alter'], ['gewicht', 'erholung'], ['gewicht', 'belastung'], ['gewicht', 'nacht'], ['gewicht', 'gewicht'], ['training', 'kraft'], ['training', 'cardio'], ['training', 'fort']]) { await bereich(x.page, b); if (v) await x.page.click('#v-' + b + ' .subtabs [data-v="' + v + '"]'); await kurz(x.page, 100); }
     const eigen = await x.page.evaluate(() => window.__v.slice());
