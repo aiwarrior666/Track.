@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Heute: Karte zum Antippen</title>
+<meta name="claude:search" content="Bedienbarer Entwurf einer Karte für die Startseite einer Trainings-App: oben die Woche mit sieben Kreisen, darunter immer nur das, was gerade dran ist. Man tippt auf Starten oder Überspringen und sieht nacheinander Training, Ergebnis und Schlafenszeit. Dunkle Seite, erfundene Beispielwerte.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&family=Noto+Sans+Mono:wght@300;400&display=swap">
+<style>
+:root,:root[data-theme]{color-scheme:dark;--ink:#F5F5F7;--mu:#8A8A90;--li:#232327;--k:#17171A;--f:#212124;--b:#3E9BFF;--g:#34D399;--v:#8FD0FF}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0A0A0B;color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:430px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:12px}
+h1{font:600 34px/1.05 Outfit,Inter,sans-serif;margin:0 0 8px}h1 i{color:#3B82F6;font-style:normal}
+.k{background:var(--k);border-radius:26px;box-shadow:inset 0 0 0 1px #26262b;padding:16px}
+.bo{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;color:#B4B4BB}.bo svg{width:84px;display:block;margin:0 auto 4px}.bo small{display:block;color:var(--mu);font-size:12px}
+.m{font-family:"Noto Sans Mono",ui-monospace,monospace;font-weight:300}
+.w{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:var(--mu)}.w .h{color:var(--ink);font-weight:600}
+.w u{width:36px;height:36px;margin:8px auto 0;border-radius:50%;display:grid;place-items:center;text-decoration:none;box-shadow:inset 0 0 0 1.4px #2f2f34;color:#8A8A90;transition:background .35s,color .35s,box-shadow .35s}
+svg.s{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.w u.ok{background:rgba(62,155,255,.2);color:var(--b);box-shadow:none}.w u.j{box-shadow:inset 0 0 0 1.8px var(--b);color:var(--ink)}.w u.aus{box-shadow:inset 0 0 0 1.4px #3a3a40;color:#6d6d74}.w u.frei{box-shadow:none}.w u.frei::after{content:"";width:5px;height:5px;border-radius:50%;background:#3a3a40}
+hr{border:0;border-top:1px solid var(--li);margin:14px 0}
+.z{display:flex;gap:14px;align-items:center}.z>i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--f);display:grid;place-items:center;color:var(--c)}.z div{flex:1}.z b{font-weight:600;font-size:16px;display:block}.z small{color:var(--mu);font-size:14px}
+.kn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+button{appearance:none;border:0;font:600 15px Inter,sans-serif;height:46px;border-radius:23px;cursor:pointer;color:var(--ink);background:var(--f);box-shadow:inset 0 0 0 1px #313137}button:active{opacity:.7}button:focus-visible{outline:2px solid #7AA7FF;outline-offset:2px}
+.kn .l{background:none;color:#A9A9B0;font-weight:500}
+.na{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:16px}.na b{font-size:28px;line-height:1;display:block}.na small{color:var(--mu);font-size:13px}.na div:last-child{text-align:right}.na span{position:relative;text-align:center;font-size:13px;color:#B4B4BB;padding-bottom:9px}.na span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;background:linear-gradient(90deg,#2347D9,#3E8BFF,#8FD0FF)}
+#st{animation:e .32s ease-out}@keyframes e{from{opacity:0;transform:translateY(8px)}}
+.t{margin-top:20px;display:grid;gap:10px}.t p{margin:0;color:var(--mu);font-size:13px}.t div{display:grid;grid-template-columns:repeat(3,1fr);background:var(--k);border-radius:23px}.t button{background:none;box-shadow:none;color:var(--mu);font-weight:500}.t button[aria-pressed=true]{background:var(--f);color:var(--ink);box-shadow:inset 0 0 0 1px #4a4a52}
+@media(prefers-reduced-motion:reduce){#st{animation:none}}@media(max-width:350px){.w u{width:32px;height:32px}.na b{font-size:23px}}
+</style></head><body><main>
+<h1>Stride<i>.</i></h1>
+<section class="k bo" id="bo" aria-label="Belastung, Erholung, Schlafscore"></section>
+<section class="k" aria-live="polite"><div class="w" id="w"></div><hr><div id="st"></div></section>
+<div class="t"><p>Uhrzeit vorspulen (nur in dieser Vorschau)</p><div role="group" aria-label="Uhrzeit"><button type="button" id="t0">Tagsüber</button><button type="button" id="t1">Abends</button><button type="button" id="t2">Freier Tag</button></div><p>Werte erfunden.</p></div>
+</main><script>{
+const $=q=>document.getElementById(q),Z={lauf:'<path d="M14 4.5a1.6 1.6 0 1 0 .01 0M13 8l-2 5 3 2.5V21M11 13l-2.5 7M13.4 8.600l3 2.400 2.600.300M12.800 8.800L9.500 10.500l-1 3"/>',gym:'<path d="M7 12h10M5 8v8M2.5 10v4M19 8v8M21.500 10v4"/>',mond:'<path d="M20 14.5A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',aus:'<path d="M7 12h10"/>',ruhe:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>'},s=k=>`<svg class="s" viewBox="0 0 24 24" aria-hidden="true">${Z[k]}</svg>`;
+let zeit=0,tr='offen';  // zeit 0 Tag, 1 Abend, 2 freier Tag · tr offen, ok, aus, morgen
+const bogen=(p,f)=>{const L=2*Math.PI*30*.75;return`<svg viewBox="0 0 72 66"><g fill="none" stroke-width="5" stroke-linecap="round" transform="rotate(135 36 36)"><circle cx="36" cy="36" r="30" stroke="#2a2a2e" stroke-dasharray="${L} 999"/>${p?`<circle cx="36" cy="36" r="30" stroke="${f}" stroke-dasharray="${L*p/100} 999"/>`:''}</g><text x="36" y="42" text-anchor="middle" fill="#F5F5F7" font-size="18" class="m">${p}</text></svg>`};
+const zeile=(k,c,t,u)=>`<div class="z" style="--c:${c}"><i>${s(k)}</i><div><b>${t}</b><small>${u}</small></div></div>`,kn=(...l)=>`<div class="kn">${l.map(([i,t,q])=>`<button type="button" class="${q||''}" data-a="${i}">${t}</button>`).join('')}</div>`;
+const nacht=(m)=>zeile('mond','var(--v)','Schlafenszeit',m)+`<div class="na"><div><b class="m">22:50</b><small>ins Bett</small></div><span>7:45 Std</span><div><b class="m">6:50</b><small>aufstehen</small></div></div>`;
+function training(){
+ if(tr==='ok')return zeile('ok','var(--g)','Geschafft: Intervalle','38 min · Belastung im Ziel');
+ if(tr==='aus')return zeile('aus','#8A8A90','Intervalle übersprungen','Morgen ist frei und würde passen')+kn(['offen','Rückgängig','l'],['morgen','Auf morgen']);
+ if(tr==='morgen')return zeile('lauf','var(--b)','Intervalle jetzt morgen','Heute frei')+kn(['offen','Rückgängig','l']);
+ return zeile('lauf','var(--b)','Intervalle 4 × 4 min','Gut erholt, du kannst hart laufen')+kn(['aus','Überspringen','l'],['ok','Starten'])}
+function zeig(neu){
+ const fr=zeit===2,W=[['Mo','gym','ok'],['Di','lauf','ok'],['Mi','gym','ok'],['Do','lauf','j'],['Fr','','frei'],['Sa','gym',''],['So','lauf','']];
+ if(fr){W[3]=['Do','lauf','ok'];W[4]=['Fr','','frei h']}else{if(tr==='ok')W[3][2]='ok';if(tr==='aus')W[3]=['Do','aus','aus'];if(tr==='morgen'){W[3]=['Do','','frei'];W[4]=['Fr','lauf','']}}
+ $('w').innerHTML=W.map((q,i)=>`<div class="${i===(fr?4:3)?'h':''}">${q[0]}<u class="${q[2]}">${q[1]?s(q[2]==='ok'?'ok':q[1]):''}</u></div>`).join('');
+ const mo=tr==='morgen'?'Morgen: Intervalle':'Morgen frei';
+ $('st').innerHTML=fr?zeile('ruhe','#8A8A90','Heute frei','Morgen: Torso B, 75 min'):zeit===1?(tr==='offen'?training()+'<hr>':'')+nacht(mo):training();
+ const b=tr==='ok'&&!fr?43:0;$('bo').innerHTML=[[b,'#3E9BFF','Belastung',b?'im Ziel':'Ziel 35–50'],[79,'#30D158','Erholung','gut'],[71,'#30D158','Schlafscore','gut']].map(q=>`<div>${bogen(q[0],q[1])}${q[2]}<small>${q[3]}</small></div>`).join('');
+ [0,1,2].forEach(i=>$('t'+i).setAttribute('aria-pressed',i===zeit));if(neu){const e=$('st');e.style.animation='none';e.offsetWidth;e.style.animation=''}}
+$('st').onclick=e=>{const b=e.target.closest('[data-a]');if(b){tr=b.dataset.a;zeig(1)}};
+[0,1,2].forEach(i=>$('t'+i).onclick=()=>{zeit=i;if(i===0&&tr!=='offen')tr='offen';zeig(1)});zeig();
+}</script></body></html>
