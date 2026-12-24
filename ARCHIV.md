@@ -4,6 +4,12 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus PROGRESS.md
 
+- **v344 (24.12., sein Wort „ja aber muss alles durchdacht sein“, Aussehen A; `alle.js` „Alle Tests stimmen“, Grenztage mit belastung, nachrechnen und morgen grün, dazu die Zeitumstellungen; veröffentlicht 24.12.):** neue Belastung. Regeln, Quellen, Schwächen: `PLAN-BELASTUNG.md`, „Belastung: große Analyse und Fassung zum Bauen“.
+  - Herz und Muskeln getrennt, zusammen eine Zahl. Alltag zählt erst ab 40 % der Pulsreserve, zwei Stunden nach dem Training gar nicht (steht im Stress); ein harter Satz zählt rund 2,5-mal so viel wie bisher.
+  - Ziel nach Art des Trainings aus den letzten Trainings statt aus allen Tagen; letzte 7 Tage gegen die übliche Woche. „Gegen Ziel“ und „Verhältnis“ sind weg. Tipp auf den Kopf erklärt die Zahl.
+  - Die App rechnet bis zu 90 Tage aus Health nach (beim ersten Öffnen im Hintergrund, zuerst was der Stress braucht).
+  - Abends an Trainingstagen eine zweite Frage „Wie anstrengend war das Training?“; Satz zur Nacht bei spätem hartem Training; „Nächster Lauf · bis x km“.
+  - Geänderte Erwartungen in alten Prüfungen, je mit Grund: Abschnitt Belastung aus `nachrechnen.js` ist jetzt `tests/belastung.js` (neue Rechnung), `schlaf.js` 20 statt 21 % (Puls kurz nach dem Training zählt nicht mehr), drei Spalten mehr am Server, Kacheln „Gegen Ziel“ und „Verhältnis“ weg, „Nächster Lauf“ mit Länge.
 - **v343 (24.12. nachmittags):** „Monat“ und „Jahr“ auch bei 320 px 44 breit antippbar (der GitHub-Testlauf zu v341 und v342 war deshalb rot; dort ist die Schrift schmaler als hier); im Stress-Blatt ein kurzer Satz, wo es für die Uhrzeit noch keinen Vergleich gibt.
 - **v342 (24.12. mittags, sein Wort „alles einbauen mit b“ nach der großen Analyse):** neue Stress-Rechnung (`alle.js` „Alle Tests stimmen“, Grenztage mit nachrechnen, morgen und schlaf grün; veröffentlicht 24.12.). Einzelheiten und Belege: `PLAN-BELASTUNG.md`, „Stress seit v342“.
   - Puls zwei Drittel, HRV ein Drittel, nach Zeit geglättet; Skala und üblicher Verlauf aus den eigenen letzten 30 Tagen, die die App einmal aus Health holt (danach jeden Tag nur gestern). 50 = normal wach. Nachts steht nicht mehr 0.

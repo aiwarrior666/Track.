@@ -1816,6 +1816,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 /* Zeiträume in der Tageslinie (seine Wahl C, 20.12.): zarte Fläche, farbige Kante oben, Symbol über dem Feld; dafür oben mehr Luft in der Karte */
 .st-tag{padding-top:24px}
 .st-bd.tr{fill:color-mix(in srgb,var(--pf-sport2) 8%,transparent)}
+.st-bd.uhr{fill:color-mix(in srgb,var(--ink) 4%,transparent)} .st-bk.uhr{fill:var(--mid)} .st-sy.uhr{color:var(--mid)}   /* ohne Uhr (seine Wahl B, 24.12., v349) */
 .st-bk.mond{fill:var(--pf-schlaf)} .st-bk.tr{fill:var(--pf-sport2)}
 .st-sy{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round} .st-sy .voll{fill:currentColor;stroke:none}
 .st-sy.mond{color:var(--pf-schlaf)} .st-sy.tr{color:var(--pf-sport2)}
@@ -2242,7 +2243,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v348</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v349</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -11940,6 +11941,13 @@ function stDuenn(q, b) {
    Bogen, den niemand gemessen hat. → [[von, bis], …]; stStuecke teilt die Punkte der Linie an diesen Stellen */
 const ST_LUECKE = 36e5, stLuecken = d => d.hr.slice(1).map((q, i) => [d.hr[i][0], q[0]]).filter(w => w[1] - w[0] > ST_LUECKE);
 function stStuecke(q, d) { const l = stLuecken(d), aus = []; q.forEach((y, i) => { if (!i || l.some(w => q[i - 1].t <= w[0] && y.t >= w[1])) aus.push([]); aus[aus.length - 1].push(y); }); return aus; }
+/* Flächen „ohne Uhr“ im Blatt: die Lücken, dazu die Zeit von Mitternacht bis zur ersten Messung; ohne Schlaf und Training darin (die haben ihre eigene Fläche), Reste ab einer halben Stunde.
+   Die Zeit nach der jüngsten Messung bekommt keine: Dort kann die Uhr ihre Werte nur noch nicht übertragen haben */
+function stOhneUhr(d, tag) {
+  const x = T.kp[tag] || {}, m0 = stNull(tag), weg = stZeiten(d, tag).concat(x.na && x.nb > x.na ? [[x.na, x.nb]] : []); let l = stLuecken({ hr: [[m0]].concat(d.hr.filter(q => q[0] >= m0)) });
+  weg.forEach(w => { l = l.flatMap(q => w[1] <= q[0] || w[0] >= q[1] ? [q] : [[q[0], w[0]], [w[1], q[1]]].filter(z => z[1] - z[0] >= ST_LUECKE / 2)); });
+  return l;
+}
 /* Linie eines Stücks; eine einzelne Messung ist ein Punkt (Pfad ohne Länge mit runder Kappe) */
 const stLinie = p => kurve(p) + (p.length === 1 ? 'h0' : '');
 /* Tag in Zahlen: jetzt (jüngste Messung in Ruhe), höchster, niedrigster, Ø, Ø wach, Ø im Schlaf, Minuten je Stufe. Ø und Minuten nach Zeit gewichtet (g): eine Viertelstunde zählt
@@ -12131,10 +12139,11 @@ function vwHTML(tag, dazu) {
 }
 /* Blatt Stress (wie Bevels Seite, eigener Stil): Bogen, letzte HRV und letzter Puls, ein Satz, der Tag als Linie mit der Nacht, Zeit je Stufe, Trends */
 /* Blatt Stress: seine Wahl A aus Tafel 8 (großer Bogen) */
-/* Symbole über der Tageslinie (12 × 12, Strich wie die übrigen Zeichen): Mond, Hantel */
+/* Symbole über der Tageslinie (12 × 12, Strich wie die übrigen Zeichen): Mond, Hantel, Uhr */
 const ST_SY = { mond: '<path class="voll" d="M10.2 7.9A4.9 4.9 0 0 1 4.1 1.8 4.9 4.9 0 1 0 10.2 7.9z"/>',
-  tr: '<path d="M3.6 6h4.8M2.7 3.3v5.4M1.1 4.6v2.8M9.3 3.3v5.4M10.9 4.6v2.8"/>' },
-  ST_SYN = { mond: 'Schlaf', tr: 'Training' };
+  tr: '<path d="M3.6 6h4.8M2.7 3.3v5.4M1.1 4.6v2.8M9.3 3.3v5.4M10.9 4.6v2.8"/>',
+  uhr: '<rect x="3.1" y="3.1" width="5.8" height="5.8" rx="1.7"/><path d="M4.3 3V1.2h3.4V3M4.3 9v1.8h3.4V9"/>' },
+  ST_SYN = { mond: 'Schlaf', tr: 'Training', uhr: 'Keine Messung' };
 /* Üblicher Wert [Viertel, Mitte, Viertel] zu einem Punkt: wach gegen wache, Schlaf gegen verschlafene Zeiten der letzten 30 Tage. offen: Von heute ist (noch) kein Schlaf da; dann sagt eine Stunde, in
    der er sonst schläft, nichts, denn sie steht nur aus Mangel an Daten als wach da; für den jetzigen Augenblick (jetzt) nur, wenn er dann meistens schläft (Prüfer 24.12.: jeden Morgen „Die Zeit nach Mitternacht war ruhiger“, bis die Nacht übertragen war) */
 const stSonst = (sk, y, offen, jetzt) => { const k = stUhr(y.t); return y.n ? sk.schlaf[k] : offen && (jetzt ? sk.ruht[k] : sk.schlaf[k]) ? null : sk.wach[k]; };
@@ -12164,9 +12173,11 @@ function stBlattHTML() {
     '<linearGradient id="st-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD60A" stop-opacity=".22"/><stop offset="1" stop-color="var(--pf-sport2)" stop-opacity="0"/></linearGradient></defs>';
   if (x.na && x.nb > m0) g += '<rect class="st-nacht" x="' + X(Math.max(m0, x.na)).toFixed(1) + '" y="0" width="' + (X(x.nb) - X(Math.max(m0, x.na))).toFixed(1) + '" height="' + H + '" rx="6"/>';
   /* Flächen und Symbole: nur Schlaf (Mond) und Training (Hantel), genau so lang, wie sie dauerten; die Linie läuft durch (sein Wort 24.12.: „nur Trainingszeit und nur Schlaf“). Bis v340 bekam jede Lücke
-     über 20 Minuten eine Fläche, auch Bewegung, die Stunde nach dem Training und „Uhr nicht getragen“ (seine Wahl 20.12., damit überholt) */
+     über 20 Minuten eine Fläche, auch Bewegung, die Stunde nach dem Training und „Uhr nicht getragen“ (seine Wahl 20.12., damit überholt).
+     Seit v349 (seine Wahl B, 24.12. spät) dazu die Uhr: graue Fläche, wo über eine Stunde gar nichts gemessen wurde (stOhneUhr). Zuerst gezeichnet, damit Schlaf und Training darüber liegen */
   { const sy = [], kante = (a, b, k) => '<rect class="st-bk ' + k + '" x="' + X(a).toFixed(1) + '" y="0" width="' + (X(b) - X(a)).toFixed(1) + '" height="1.6" rx=".8"/>';
     if (x.na && x.nb > m0) { const a = Math.max(m0, x.na); g += kante(a, x.nb, 'mond'); sy.push([(X(a) + X(x.nb)) / 2, 'mond']); }
+    stOhneUhr(d, tag).forEach(([a, b]) => { g += '<rect class="st-bd uhr" x="' + X(a).toFixed(1) + '" y="0" width="' + (X(b) - X(a)).toFixed(1) + '" height="' + H + '" rx="6"/>' + kante(a, b, 'uhr'); sy.push([(X(a) + X(b)) / 2, 'uhr']); });
     stZeiten(d, tag).forEach(([a, b]) => { b = Math.min(b, Date.now()); if (b <= a) return; g += '<rect class="st-bd tr" x="' + X(a).toFixed(1) + '" y="0" width="' + (X(b) - X(a)).toFixed(1) + '" height="' + H + '" rx="' + Math.min(6, (X(b) - X(a)) / 2).toFixed(1) + '"/>' + kante(a, b, 'tr'); sy.push([(X(a) + X(b)) / 2, 'tr']); });
     let re = -99; sy.sort((p, r) => p[0] - r[0]).forEach(([cx, k]) => { cx = clamp(cx, 6, W - 6); if (cx - 6 < re + 1.5) return; re = cx + 6;   // zu dicht: das spätere fällt weg
       g += '<g class="st-sy ' + k + '" transform="translate(' + (cx - 6).toFixed(1) + ' -15)"><title>' + ST_SYN[k] + '</title>' + ST_SY[k] + '</g>'; }); }
