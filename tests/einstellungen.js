@@ -146,11 +146,11 @@ lauf(async () => {
   const grafik = () => q4.evaluate(() => { const c = document.querySelector('#v-training [data-blk="div-card-chart"]'), m = c.querySelector('.pull-m'); return [c.querySelector('.pull-k').textContent.trim(), m.hidden ? 'zu' : [...m.querySelectorAll('[role="menuitemradio"]')].map(b => b.textContent.trim() + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(','), (c.querySelector('svg[role="img"]') || { getAttribute: () => c.querySelector('.note').textContent }).getAttribute('aria-label')].join(' | '); });
   P.ok('Gym im Jahr: Grafik „Einheiten pro Monat“, Menü zu', (await grafik()) === 'Einheiten pro Monat | zu | Einheiten pro Monat', await grafik());
   await q4.click('#v-training .pull-k');
-  P.ok('Tipp öffnet das Menü mit fünf Statistiken, die gewählte mit Haken', (await grafik()) === 'Einheiten pro Monat | Einheiten pro Monat*,Trainingszeit pro Monat,Rekorde pro Monat,Sätze besser pro Monat,Kraft je Monat | Einheiten pro Monat', await grafik());
+  P.ok('Tipp öffnet das Menü mit fünf Statistiken, die gewählte mit Haken', (await grafik()) === 'Einheiten pro Monat | Einheiten pro Monat*,Trainingszeit pro Monat,Rekorde pro Monat,Sätze besser pro Monat,Kraft pro Monat | Einheiten pro Monat', await grafik());
   await q4.click('#v-training .pull-m [data-v="rek"]'); await q4.waitForTimeout(60);
   P.ok('Rekorde gewählt: Grafik und Merker (E.kStat)', (await grafik()) === 'Rekorde pro Monat | zu | Rekorde pro Monat' && (await gespeichert(q4)).E.kStat === 'rek', await grafik());
   await q4.click('#v-training .pull-k'); await q4.click('#v-training .pull-m [data-v="kraft"]'); await q4.waitForTimeout(60);
-  P.ok('Kraft mit nur einem Monat: der Satz statt einer Kurve', (await grafik()) === 'Kraft je Monat | zu | Für eine Kurve braucht es zwei Monate mit Werten.', await grafik());
+  P.ok('Kraft mit nur einem Monat: der Satz statt einer Kurve', (await grafik()) === 'Kraft pro Monat | zu | Für eine Kurve braucht es zwei Monate mit Werten.', await grafik());
   await q4.click('#v-training .pull-k'); await q4.click('#v-training .mnav b'); await q4.waitForTimeout(60);
   P.ok('Tipp daneben schließt das Menü', (await grafik()).split(' | ')[1] === 'zu', await grafik());
   await q4.click('#v-training .subtabs [data-v="cardio"]'); await q4.waitForTimeout(60);
@@ -223,7 +223,7 @@ lauf(async () => {
   await q6.click('#es-body [data-h="ueber"]'); await q6.waitForTimeout(60);
   const ue = await text(q6, '#es-body');
   P.ok('Über Track.: Titel, Version aus der App, iPhone-App, Daten auf dem iPhone, Health nur gelesen bzw. Gewicht nur mit Abgleich, Server nur verbunden, keine medizinische Beratung, Schriften (OFL)',
-    (await text(q6, '#es-title')) === 'Über Stride.' && ue.includes('Version ' + (await q6.evaluate(() => document.querySelector('.ver').textContent.slice(1)))) && ue.includes('iPhone-App 4.1') && ue.includes('Deine Daten liegen auf deinem iPhone und gehen nirgendwohin, außer du teilst eine Sicherung.')
+    (await text(q6, '#es-title')) === 'Über Stride.' && ue.includes('Version ' + (await q6.evaluate(() => document.querySelector('.ver').textContent.slice(1)))) && ue.includes('iPhone-App 4.1') && ue.includes('Deine Daten liegen auf deinem iPhone und gehen nirgendwohin, außer du speicherst eine Sicherung.')
     && ue.includes('Kein Konto') && ue.includes('liest aus Apple Health') && ue.includes('schreibt es nach Health, solange „Mit Apple Health abgleichen“ an ist') && !ue.includes('einschaltest') && !ue.includes('Alles bleibt') && ue.includes('keine medizinische Beratung') && ue.includes('Outfit und IBM Plex Mono') && ue.includes('SIL Open Font License'), ue);
   P.ok('… der Fuß mit der Version steht dort nicht noch einmal; „‹ Einstellungen“ führt zurück und zeigt ihn wieder', await q6.evaluate(() => document.querySelector('#foot').hidden) && await (async () => { await q6.click('#es-zur'); await q6.waitForTimeout(40); return q6.evaluate(() => !document.querySelector('#foot').hidden && document.querySelector('#es-title').textContent === 'Einstellungen'); })());
   /* Löschen: erst Abbrechen (nichts passiert), dann ohne Sicherung weiter, das Wort entsperrt den Knopf */
