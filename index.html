@@ -1847,7 +1847,8 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .subtabs.sym button::before{left:50%;margin-left:-9px}
 .subtabs.sym .rt-w{white-space:nowrap} .subtabs.sym button::after{inset:-4px 0 -8px}   /* gleich breite Felder: die Tippfläche ragt nicht in den Nachbarn (Prüfer, 320 px) */
 /* Training (seine Wahl A, 24.12.): Die Reiter haben immer die volle Breite und springen nicht mehr; „Monat | Jahr“ steht rechts neben dem Monat, den es umschaltet */
-.mnav.mit{justify-content:flex-start;gap:4px} .mnav.mit .seg2{margin-left:auto}
+.mnav.mit{justify-content:flex-start;gap:4px} .mnav.mit .seg2{margin-left:auto} .mnav.mit .seg2 button{min-width:44px}   /* Tippfläche 44 breit, gleich welche Schrift (GitHub-Lauf zu v341) */
+
 @media (max-width:350px){.mnav.mit b{font-size:var(--t-text)} .mnav.mit{gap:0} .mnav.mit .seg2 button{padding:4px 8px}}
 
 .hk-bl{position:relative;display:block;width:100%;height:6px;margin-top:auto;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
@@ -2241,7 +2242,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v342</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v343</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -12057,6 +12058,7 @@ function stSatz(q, d, sk) {
   const teil = y => y.n ? 0 : (h => h < 12 ? 1 : h < 18 ? 2 : 3)(new Date(y.t).getHours()), T4 = [['Die Nacht', 8], ['Der Vormittag', 12], ['Der Nachmittag', 12], ['Der Abend', 12]], s = T4.map(() => [0, 0]);
   q.forEach(y => { const z = sk.ueb[stUhr(y.t)], k = teil(y); if (!z || nach(y.t) || (k && k === teil(j))) return; s[k][0] += (y.v - z[1]) * y.g; s[k][1] += y.g; });
   let b = null; s.forEach((z, k) => { if (z[1] < 36e5) return; const m = z[0] / z[1], w = Math.abs(m) / T4[k][1]; if (w >= 1 && (!b || w > b.w)) b = { w, k, m }; });
+  if (!jetzt && !b) return 'Für diese Uhrzeit fehlen noch Tage zum Vergleich.';   // etwa die tägliche Ladezeit der Uhr
   return (jetzt + (b ? ' ' + T4[b.k][0] + ' war ' + (b.m < 0 ? 'ruhiger' : b.k ? 'stressiger' : 'unruhiger') + ' als sonst.' : '')).trim();
 }
 function stBlattHTML() {
