@@ -47,7 +47,7 @@ lauf(async () => {
   await schalter('cardio');
   e = await es(); s = await stand();
   P.ok('Cardio aus: gespeichert (E.weg.cardio), Leiste hat weiter drei Knöpfe, der letzte heißt Gym; Start nennt Gym, „Auf Heute zeigen“ mit allen fünf Kacheln (Training bleibt mit Gym)',
-    (await gespeichert(p)).E.weg.cardio === 1 && s.tabs === 'Heute Gesundheit Gym' && s.n === '3' && e.start === 'Heute* Gesundheit Gym' && e.ov === 'Erholung Belastung Schlaf Gewicht Training', JSON.stringify([s, e]));
+    (await gespeichert(p)).E.weg.cardio === 1 && s.tabs === 'Heute Gesundheit Gym' && s.n === '3' && e.start === 'Heute* Gesundheit Gym' && e.ov === 'Erholung Belastung Schlafscore Gewicht Training', JSON.stringify([s, e]));
   await zu(); h = await heuteStand();
   /* Übersicht: eine Einheit in diesem Monat → „1 Einheit“; in der Wochenleiste auf Heute stehen seit v135 nur Termine */
   P.ok('Heute ohne Cardio: Kachel Training bleibt (Gym), Gewicht', h.ovs === 'Gewicht Training' && h.punkte === '', JSON.stringify(h));

@@ -216,6 +216,42 @@ lauf(async () => {
     gleich('Nach Mitternacht aus Versehen beendet: „Weiter trainieren“ geht noch', await fall(new Date(2026, 11, 11, 0, 5)), [true, TK, 0]); gleich('Gegenfall: am nächsten Morgen nicht mehr', await fall(new Date(2026, 11, 11, 8, 0)), [false, null, 0]);
   });
 
+  /* ---------- Heute und Einstellungen ---------- */
+  const bogen = page => page.$$eval('#v-heute .tr-k', l => l.map(k => k.dataset.v + ' ' + k.querySelector('b').textContent.trim() + (k.querySelector('.tr-s') ? ' ' + k.querySelector('.tr-s').textContent : '')));
+  const ohneNacht = d => { const x = d.T.kp[TK]; ['na', 'nb', 'nv', 'nq', 'nf', 'pw', 'pr', 'pk', 'pt', 'no', 'nr', 'nt', 'nh', 'wz', 'sl'].forEach(k => delete x[k]); };
+  teil('heute', async () => {
+    const fall = async uhr => { const x = await auf(ohneNacht, uhr, { ohneStress: true }); await seite(x.page, 'heute'); const r = [await bogen(x.page), (await text(x.page, '#v-heute')).split('Schlaf ').length - 1]; await x.browser.close(); return r; };
+    const a = await fall(um(8, 0)), b = await fall(um(14, 55)), c = await fall(um(1, 0));
+    gleich('Nacht von heute fehlt: kein Schlafscore von gestern, sondern „–“ und warum', [a[0].slice(1), b[0].slice(1)], [['erholung – noch nicht da', 'schlaf – noch nicht da'], ['erholung – keine Nacht', 'schlaf – keine Nacht']]);
+    gleich('Gegenfall: nachts um eins gilt der Abend noch zu gestern', /^schlaf \d+% /.test(c[0][c[0].length - 1]), true); gleich('Schlafdauer steht nur einmal da', a[1], 1);
+    const y = await auf(); await seite(y.page, 'heute'); gleich('Gegenfall: mit der Nacht von heute alle drei Zahlen', (await bogen(y.page)).every(t => /\d+%/.test(t)), true);
+    gleich('Kachel Schlaf hat einen lesbaren Namen', /^Schlaf \d:\d\d Std, normal, öffnen$/.test(await y.page.getAttribute('#v-heute .gwk[data-v="sl"]', 'aria-label')), true); await y.browser.close();
+    /* laufendes Training: Abstand zu den Bögen */
+    const z = await auf(d => { d.K.live = { plan: 'p1', start: um(14, 30).getTime(), last: null, date: TK, items: [{ id: 'e1', sets: [{ w: '70', r: '9', done: false }] }] }; }); await blaetterZu(z.page); await seite(z.page, 'heute'); gleich('Laufendes Training: 12 px bis zu den Bögen', await z.page.evaluate(() => Math.round(document.querySelector('#v-heute .tr').getBoundingClientRect().top - document.querySelector('#v-heute .rows').getBoundingClientRect().bottom)), 12); await z.browser.close();
+  });
+  const einst = async (page, v) => { await seite(page, 'heute'); await page.click('#gear'); await page.waitForTimeout(150); if (v) { await page.click('#es-body [data-h="seite"][data-v="' + v + '"]'); await page.waitForTimeout(250); } };
+  teil('einstellungen', async () => {
+    const { browser, page, fehler } = await auf(d => { d.E.lay = { heute: { o: [], h: ['div-tr'] } }; }); await einst(page, 'heute'); const schalter = () => page.$$eval('#es-body [data-h="ov"]', l => l.map(b => b.innerText.trim() + ' ' + b.getAttribute('aria-checked')));
+    gleich('Bögen über „Seite anpassen“ weg: Schalter zeigen „aus“, „Schlaf“ heißt Schlafscore', await schalter(), ['Erholung false', 'Belastung false', 'Schlafscore false', 'Gewicht true', 'Training true']);
+    await page.click('#es-body [data-h="ov"][data-v="erholung"]'); await page.waitForTimeout(350); gleich('… Einschalten holt die Bögen zurück', [(await schalter()).slice(0, 3), !!(await page.$('#v-heute .tr'))], [['Erholung true', 'Belastung true', 'Schlafscore true'], true]);
+    await page.click('#es-body [data-h="ov"][data-v="schlaf"]'); await page.waitForTimeout(100); gleich('Gegenfall: ausschalten blendet nur diesen Bogen aus', (await bogen(page)).map(t => t.split(' ')[0]), ['belastung', 'erholung']);
+    await page.click('#es-body [data-h="anpassen"]'); await page.waitForTimeout(350); gleich('„Seite anpassen“ aus den Einstellungen', await page.evaluate(() => document.body.classList.contains('bearb') && !document.querySelector('#esheet').open), true);
+    gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('geburtstag', async () => {
+    const { browser, page, fehler } = await auf(); await seite(page, 'gewicht'); await page.click('#gear'); await page.waitForTimeout(200); const setz = v => page.evaluate(v => { const e = document.querySelector('#es-geb'); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, v), stand = async () => [(await gespeichert(page)).E.geb, await page.$eval('#es-geb', e => e.value)];
+    await setz('2027-01-01'); gleich('Geburtstag in der Zukunft: der alte bleibt, Hinweis kommt', [await stand(), await page.$eval('#toast', e => e.firstElementChild.textContent)], [['1990-01-01', '1990-01-01'], 'Das Datum liegt in der Zukunft']);
+    await setz('1991-02-03'); gleich('Gegenfall: ein gültiger Tag gilt', await stand(), ['1991-02-03', '1991-02-03']); await setz(''); gleich('Gegenfall: leeres Feld löscht', (await stand())[0], undefined); gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('sichern', async () => {
+    const { browser, page, fehler } = await auf(null, um(14, 55), { skript: undefined, still: true }); await seite(page, 'heute'); const da = page.waitForEvent('download'); await page.click('#bk-due'); await da; await page.waitForTimeout(200);
+    gleich('„Jetzt sichern“ auf Heute bestätigt', await page.$eval('#toast', e => !e.hidden && e.firstElementChild.textContent), 'Sicherung gespeichert'); gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('einrichten', async () => {
+    const leer = async plan => { const x = await oeffnen({ url, uhr: um(9), daten: { S: { routines: [], running: null }, LY: {}, E: {}, K: { ex: { a: { n: 'Kniebeuge' } }, log: {}, meta: {}, plans: plan ? { p: { n: 'Beine', items: [{ id: 'a', sets: 3 }] } } : {} } } }); const t = await text(x.page, '#v-heute .empty'); let an = null; if (plan) { await x.page.click('#v-heute [data-h="rat"]').catch(() => {}); await x.page.waitForTimeout(300); an = await x.page.$eval('#lsheet', e => e.open); } await x.browser.close(); return [t.split(' ').slice(0, 2).join(' '), an, x.fehler.length]; };
+    gleich('Heute mit fertigem Plan, noch nie trainiert: „Alles bereit“ und Starten', await leer(true), ['Alles bereit', true, 0]); gleich('Gegenfall: leeres Gerät heißt willkommen', (await leer(false))[0], 'Willkommen Fortschritt');
+  });
+
   await Promise.all([0, 1, 2].map(async () => { while (teile.length) { const [n, f] = teile.shift(); try { await f(); } catch (e) { p.ok('Teil ' + n + ' läuft durch', false, String(e.message).split('\n')[0]); } } }));
   await p.ende(null, []);
 });

@@ -813,7 +813,7 @@ body.bearb .top.klein .mark{visibility:hidden}
 /* Blatt „Fällig“ (v242) */
 /* Einstellungen → Heute → Pflichten: je Pflicht Name (oder Art) mit Löschen, darunter die sieben Tage als kleine Kreise; darunter die Zeilen zum Hinzufügen */
 .reminds{display:grid;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
-.view>.reminds+.tr,.view>.reminds+.blk.wrap>.tr:first-child{margin-top:0}   /* Hinweis über den Bögen: 12 statt 24 px (Design-Audit 23.12.) */
+.view>:is(.reminds,.rows)+.tr,.view>:is(.reminds,.rows)+.blk.wrap>.tr:first-child{margin-top:0}   /* Hinweis über den Bögen: 12 statt 24 px (Design-Audit 23.12.) */
 .reminds .remind{min-height:44px;padding:8px 16px;border-radius:0;background:none;box-shadow:none}
 .reminds .remind+.remind{border-top:.5px solid var(--line)}
 .reminds .remind:active{background:var(--fill)}
@@ -3581,6 +3581,8 @@ let E = { aus: {}, weg: {} };
 /* Kacheln auf Heute (18.12. abends, PLAN-GESUNDHEIT.md; bis dahin Gewicht, Finanzen, Laufen, Arbeit, Uni): an und aus (E.aus) und Reihenfolge (E.ovReihe) in Einstellungen → Heute.
    Alte Schlüssel in E.aus (haushalt, arbeit, uni) bleiben stehen und stören nicht. */
 const OV = [['erholung', 'Erholung'], ['belastung', 'Belastung'], ['schlaf', 'Schlaf'], ['gewicht', 'Gewicht'], ['training', 'Training']];
+/* Der Schalter „Schlaf“ gehört zum Bogen Schlafscore und heißt auch so; die Schlafdauer steht bei den Vitalwerten */
+const ovName = q => q[0] === 'schlaf' ? NAM.sleep : q[1], OV_BG = ['erholung', 'belastung', 'schlaf'], bgAus = () => !!(E.lay && E.lay.heute && E.lay.heute.h.indexOf('div-tr') >= 0);
 const ovDa = k => k === 'training' ? istAn('kraft') || istAn('cardio') : istAn('gewicht');
 /* Zeilen des Widgets „Überblick“ (v155): höchstens vier in seiner Reihenfolge; das kleine Widget zeigt die ersten zwei. Ohne Wahl wie bisher Gym, Gewicht, Laufen, Finanzen. */
 const WID = [['gym', 'Gym'], ['gewicht', 'Gewicht'], ['laufen', 'Laufen']], WID_STD = ['gym', 'gewicht', 'laufen'];   // Finanzen, Arbeit, Uni ausgebaut (19.12.); eine gespeicherte Wahl mit ihnen fällt in widWahl heraus
@@ -8710,7 +8712,7 @@ let bkMsg = '', bkHand = false;
 function lastBackupText() {
   try { const t = Number(localStorage.getItem('takt.backup')); return t ? 'Letzte Sicherung: ' + DF_LONG.format(new Date(t)) + '.' : 'Noch keine Sicherung gespeichert.'; } catch (e) { return ''; }
 }
-function setBk(m, hand) { if (!edlg.open && /inles|eingelesen/.test(m)) melde(/^Sicherung eingelesen/.test(m) ? 'Sicherung eingelesen' : m);   /* von Heute aus eingelesen (sFehltHTML): Die Zeile der Einstellungen ist dann nicht zu sehen */ bkMsg = m; bkHand = !!hand; const el = $('#bk-msg'); if (el) { el.textContent = m; el.classList.remove('neg'); } }
+function setBk(m, hand) { if (!edlg.open && !wegdlg.open) melde(/^Sicherung eingelesen/.test(m) ? 'Sicherung eingelesen' : /^Sicherung gespeichert/.test(m) ? 'Sicherung gespeichert' : m);   /* von Heute aus eingelesen (sFehltHTML): Die Zeile der Einstellungen ist dann nicht zu sehen */ bkMsg = m; bkHand = !!hand; const el = $('#bk-msg'); if (el) { el.textContent = m; el.classList.remove('neg'); } }
 /* Unterzeile der Klappzeile „Sicherung“. Sichert die iPhone-App von selbst (hInfo.sicherung), steht dort, wann zuletzt; sonst die letzte Sicherung von Hand,
    und die nur, solange sie nicht fällig ist (due): Dann steht derselbe Satz schon in der Erinnerung oben.
    Meldet die iPhone-App einen Fehler, heißt es bewusst nur „ging nicht“ (in Rot, siehe bkBad): Es kann auch allein der gewählte Ordner sein, während die Datei auf dem iPhone liegt.
@@ -8846,14 +8848,16 @@ const BG_LEER = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr
    der im Lichtpunkt endet wie jede Kurve in Track. Farben seit dem großen Bau 21.12. wie oben. */
 function hTrio(tk, e, bq) {
   if (!istAn('gewicht')) return '';
-  const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1], sc = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? slW('score', letzte) : null, zb = bq ? blZielB(tk) : null;
+  const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1], nachts = new Date().getHours() < 5, zb = bq ? blZielB(tk) : null,
+    /* Ab 5 Uhr gehört der Schlafscore von gestern nicht mehr neben die Belastung von heute (Nacht 23./24.12.): Fehlt die Nacht von heute, stehen „–“ und warum */
+    sc = letzte && (letzte === tk || (nachts && keyOf(addDays(parseKey(letzte), 1)) >= tk)) ? slW('score', letzte) : null, fehlt = letzte && letzte !== tk && !nachts && slDn(tk) - slDn(letzte) <= 7;
   /* Ohne Zahl (v335): „?“, solange die Morgen-Abfrage offen ist (mgZu), „–“, solange die Nacht unterwegs, die Frage dazu offen oder die Nacht unvollständig ist (nStand).
      Die Erholung nur, wenn es sie sonst gibt */
   const zu = letzte === tk && mgZu(tk), ns = letzte === tk ? nStand(tk) : '', gab = () => erDa(tk);
-  const leer = (k, n) => ({ k, n, leer: zu ? '?' : '–', s: zu ? '' : N_KURZ[ns] || '' });
+  const leer = (k, n) => ({ k, n, leer: zu ? '?' : '–', s: zu ? '' : N_KURZ[ns] || (fehlt ? (new Date().getHours() < 12 ? 'noch nicht da' : 'keine Nacht') : '') });
   const l = [bq ? { k: 'belastung', n: NAM.load, p: bq.p, s: zb ? 'Ziel ' + zb.lo + '–' + zb.hi : '', zb, f: blF(bq.p, zb && zb.hi) } : null,
-    (zu ? !!erTag(tk) || (ns && gab()) : !e && ns && gab()) ? leer('erholung', NAM.recovery) : e ? { k: 'erholung', n: NAM.recovery, p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), st: erStufe(e.p) } : null,
-    zu || (sc == null && ns) ? leer('schlaf', NAM.sleep) : sc != null ? { k: 'schlaf', n: NAM.sleep, p: sc, s: SB_STUFE[sbStufe(sc)], st: sbStufe(sc) } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
+    (zu ? !!erTag(tk) || (ns && gab()) : !e && (ns || fehlt) && gab()) ? leer('erholung', NAM.recovery) : e ? { k: 'erholung', n: NAM.recovery, p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), st: erStufe(e.p) } : null,
+    zu || (sc == null && (ns || (fehlt && slW('score', letzte) != null))) ? leer('schlaf', NAM.sleep) : sc != null ? { k: 'schlaf', n: NAM.sleep, p: sc, s: SB_STUFE[sbStufe(sc)], st: sbStufe(sc) } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
   if (l.length < 2) return '';
   const zeichen = q => '<span class="tr-bogen">' + (q.leer ? BG_LEER + '<b>' + q.leer + '</b>' : bgSVG(q.k, q.p, q.zb) + '<b>' + q.p + '<small>%</small></b>') + '</span>';
   const farbe = q => q.leer ? 'var(--muted)' : q.k === 'belastung' ? q.f : q.st === 3 ? SIG[1] : BEW_F[q.st];
@@ -8917,7 +8921,7 @@ function hKacheln() {
   /* Bausitzung 2 (seine Wahl 6B): Gewicht und Training stehen als Kacheln im Raster der Vitalwerte, mit demselben Punkt; ohne Vitalwerte wie bisher für sich */
   const vt = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '', vwk = q => '<button type="button" class="gwk vw-hk hk-' + q.k + '" style="--pg:var(--pf-' + (q.k === 'gewicht' ? 'gewicht' : 'training') + ')" ' + q.go + ' aria-label="' + esc(q.n + ' ' + String(q.v).replace(/<[^>]+>/g, '') + ' ' + String(q.u).replace(/<[^>]+>/g, '') + (q.s ? ', ' + q.s : '')) + ', öffnen"><span class="nw-n">' + q.n + '</span><b>' + q.v + '<small>' + q.u + '</small></b><span class="gw-s">' + esc(q.s) + '</span>' + q.g + '</button>';
   const vwDazu = z.filter(q => q.k === 'gewicht' || q.k === 'training'), vwWeg = vwAus(), vwH = vwHTML(vt, vwWeg ? '' : vwDazu.map(vwk).join(''));
-  if (vwH && !vwWeg) z = z.filter(q => vwDazu.indexOf(q) < 0);
+  if (vwH && !vwWeg) z = z.filter(q => vwDazu.indexOf(q) < 0 && q.k !== 'schlaf');   // Schlaf steht schon bei den Vitalwerten
   const zus = stKarteHTML() + vwH;   // Stress und Vitalwerte (19.12.); den Stress lädt die App von selbst nach (stHolen)
   if (HUELLE) stHolen();
   if (!z.length) return tri + zus;
@@ -9068,9 +9072,10 @@ function eSeiteHTML(k) {
         vs.map(q => '<button type="button" class="chip" data-h="start" data-v="' + q[0] + '" aria-pressed="' + (st === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>');
   }
   if (k === 'heute') {
-    const ov = ovFolge().filter(q => ovDa(q[0])), ovz = ov.filter(q => q[0] === 'gewicht' || q[0] === 'training'), name = q => q[1];
-    return (ov.length ? secHTML('Auf Heute zeigen') + '<ul class="entries">' + ov.map(q => '<li>' + schalter('ov', name(q), !E.aus[q[0]], q[0]) + '</li>').join('') + '</ul>' +
-      (ovz.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-ovr">' + ovz.map(q => '<div class="prow" data-v="' + q[0] + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(q) + '</b></div>').join('') + '</div>') : '');
+    const ov = ovFolge().filter(q => ovDa(q[0])), ovz = ov.filter(q => q[0] === 'gewicht' || q[0] === 'training'), name = ovName;
+    return (ov.length ? secHTML('Auf Heute zeigen') + '<ul class="entries">' + ov.map(q => '<li>' + schalter('ov', name(q), !E.aus[q[0]] && !(OV_BG.indexOf(q[0]) >= 0 && bgAus()), q[0]) + '</li>').join('') + '</ul>' +
+      (ovz.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-ovr">' + ovz.map(q => '<div class="prow" data-v="' + q[0] + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(q) + '</b></div>').join('') + '</div>') +
+      (hatDaten() && istAn('heute') ? '<ul class="entries">' + actRow('data-h="anpassen"', 'Seite anpassen') + '</ul><p class="note">Ausblenden und verschieben, was auf der Seite steht. Geht überall auch mit langem Drücken.</p>' : '') : '');
   }
   if (k === 'gym') {
     return '<label class="fld" for="es-pn"><span>Name des Plans</span><input id="es-pn" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Plan" value="' + esc(K.pn || '') + '"></label>' +
@@ -9120,7 +9125,7 @@ function eSeiteHTML(k) {
   }
   if (k === 'gewicht') return secHTML(NAM.age) + '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="es-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-h="sex" data-v="' + q[0] + '" aria-pressed="' + ((E.sex || 'm') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
-      '<p class="note">Für dein echtes Alter und die VO2max-Werte, mit denen Stride. dich vergleicht. Bleibt auf dem Gerät.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
+      '<p class="note">Für dein echtes Alter und die VO2max-Werte, mit denen Stride. dich vergleicht.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
       [[7, '7 Tage'], [14, '14 Tage']].map(q => '<button type="button" class="chip" data-h="schnitt" data-v="' + q[0] + '" aria-pressed="' + (schnittTage() === q[0]) + '">' + q[1] + '</button>').join('') +
       '</div><p class="note">Die große Zahl, die Linie im Graphen und die Prognose rechnen mit dem Mittel der letzten 7 oder 14 Tage. Über 14 Tage wirkt ein einzelner Ausreißer weniger.</p></div>' +
       (hInfo.health === 'an' ? '<ul class="entries"><li>' + schalter('hgw', 'Mit Apple Health abgleichen', E.hgw !== 0) + '</li></ul><p class="note" id="es-hgw">' + hgwSatz() + '</p>' + mgEinst() : '');
@@ -9181,7 +9186,9 @@ function openE() { eBereich = istAn('heute') ? eVon(view) : ''; eSeite = eBereic
 $('#es-zur').addEventListener('click', () => eGeh(E_UNTER[eSeite] || '', true));
 /* Name des Plans auch in den Einstellungen (Seite Gym), gilt sofort */
 /* Geburtstag (v265): beim Wählen gespeichert; leer löscht ihn */
-edlg.addEventListener('change', e => { if (e.target.id !== 'es-geb') return; const v = e.target.value; setE({ geb: isKey(v) && v <= todayKey() ? v : null }); renderWeight(); });
+edlg.addEventListener('change', e => { if (e.target.id === 'es-geb') gebSetz(e.target); });
+/* Nur ein leeres Feld löscht den Geburtstag; ein Tag in der Zukunft ändert nichts und sagt es (Nacht 23./24.12.) */
+function gebSetz(el) { const v = el.value; if (v && !(isKey(v) && v >= '1900-01-01' && v <= todayKey())) { el.value = isKey(E.geb) ? E.geb : ''; melde(v > todayKey() ? 'Das Datum liegt in der Zukunft' : 'Das Datum passt nicht'); return; } setE({ geb: v || null }); renderWeight(); }
 edlg.addEventListener('input', e => {
   if (e.target.id !== 'es-pn') return; const v = e.target.value.trim(); if (v !== (K.pn || '')) { kdoc.patch({ pn: v || null }); renderTraining(); } });
 edlg.addEventListener('keydown', e => { if (e.target.id === 'es-lpk' && e.key === 'Enter') { e.preventDefault(); const b = edlg.querySelector('[data-h="lpan"]'); if (b) einstAct(b); return; } if (e.target.id === 'es-pn' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
@@ -9216,7 +9223,11 @@ function einstAct(t) {
     if (ruhig()) paintE(); else setTimeout(() => { if (edlg.open && eSeite === 'ber') paintE(); }, 230);
     return;
   }
-  else if (a === 'ov') { const aus = Object.assign({}, E.aus); if (an) delete aus[v]; else aus[v] = 1; setE({ aus }); renderHome(); }
+  else if (a === 'ov') { const aus = Object.assign({}, E.aus); if (an) delete aus[v]; else aus[v] = 1; setE({ aus });
+    /* Die Bögen waren über „Seite anpassen“ weg: Einschalten holt die Reihe zurück; die übrigen Schalter zeigen dann ihren Stand */
+    if (an && OV_BG.indexOf(v) >= 0 && bgAus()) { const L = E.lay.heute; laySetze('heute', { o: L.o, h: L.h.filter(q => q !== 'div-tr') }); if (ruhig()) paintE(); else setTimeout(() => { if (edlg.open && eSeite === 'heute') paintE(); }, 230); }
+    renderHome(); }
+  else if (a === 'anpassen') { closeDlg(edlg); show('heute'); bbAn(); return; }
   else if (a === 'start') { setE({ start: v }); document.querySelectorAll('#es-body [data-h="start"]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   else if (a === 'rm') { setE({ rm: +v === 10 ? 10 : null }); paintE(); render(); return; }
   /* Ausstattung (P3): ein Gerät an oder aus; mindestens eins bleibt an, alle an = nichts gespeichert. Körpergewicht steht immer mit drin. */
@@ -9287,6 +9298,9 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () 
 const lsDa = k => { try { return localStorage.getItem(k) != null; } catch (e) { return false; } };
 function willkommen() { return !GYM && !hatDaten() && !sVerlust() && !lsDa(LS + '.kaputt') && !lsDa('takt.backup'); }
 function willkHTML() {
+  /* Schon eingerichtet: der nächste Schritt statt noch einmal „Einrichten“ (Nacht 23./24.12.) */
+  const pl = istAn('kraft') ? kPlans()[0] : null;
+  if (pl) return emptyHTML('heute', 'Alles bereit', 'Dein Plan steht. Nach dem ersten Training siehst du hier jeden Tag, wie es läuft.', '<button type="button" class="primary" data-h="rat" data-id="' + esc(pl.id) + '">' + esc(pl.n) + ' starten</button><button type="button" class="ghost center" data-h="ein">Einrichten</button>').replace('class="empty"', 'class="empty willk"');
   return emptyHTML('heute', 'Willkommen', 'Fortschritt sichtbar machen – alles bleibt auf deinem ' + (HUELLE ? 'iPhone' : 'Gerät') + '.', '<button type="button" class="primary" data-h="ein">Einrichten</button>').replace('class="empty"', 'class="empty willk"');
 }
 const eindlg = $('#einsheet');
@@ -9298,7 +9312,7 @@ function paintEin() {
   $('#ein-body').innerHTML = '<p class="note ein-kopf">Alles freiwillig und später in den Einstellungen änderbar.</p>' +
     secHTML('Bereiche') + '<ul class="entries" id="ein-ber">' + BER.map(q => '<li><button type="button" class="two sch" role="switch" aria-checked="' + istAn(q[0]) + '" data-ei="ber" data-v="' + q[0] + '"><span class="l"><span>' + q[1] + '</span><small>' + EIN_BER[q[0]] + '</small></span><span class="sw" aria-hidden="true"></span></button></li>').join('') + '</ul>' +
     /* Geburtstag und Geschlecht wie in Einstellungen → Gesundheit; ohne Vorwahl, solange er nichts gewählt hat (dort steht „Mann“ als Rechenvorgabe) */
-    (du ? secHTML('Über dich' + INFO('ein-du')) + '<p class="note" id="info-ein-du" hidden>Für dein echtes Alter und die VO2max-Werte, mit denen Stride. dich vergleicht. Bleibt auf dem Gerät.</p>' +
+    (du ? secHTML('Über dich' + INFO('ein-du')) + '<p class="note" id="info-ein-du" hidden>Für dein echtes Alter und die VO2max-Werte, mit denen Stride. dich vergleicht.</p>' +
       '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="ein-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-ei="sex" data-v="' + q[0] + '" aria-pressed="' + (E.sex === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '') +
     /* Gym: steht schon ein Plan (eben erstellt oder eingelesen), führt die Zeile zum Blatt Plan */
@@ -9325,7 +9339,7 @@ eindlg.addEventListener('click', e => {
   else if (a === 'plan') openO();
   else if (a === 'sich') { closeDlg(eindlg); eBereich = ''; eSeite = ''; paintE(); openDlg(edlg); edlg.scrollTop = 0; }   // erste Seite der Einstellungen: oben steht die Sicherung
 });
-eindlg.addEventListener('change', e => { if (e.target.id !== 'ein-geb') return; const v = e.target.value; setE({ geb: isKey(v) && v <= todayKey() ? v : null }); renderWeight(); });
+eindlg.addEventListener('change', e => { if (e.target.id === 'ein-geb') gebSetz(e.target); });
 $('#ein-close').addEventListener('click', () => closeDlg(eindlg));
 $('#ein-ok').addEventListener('click', () => closeDlg(eindlg));
 /* Ein Blatt darüber (Plan erstellen, Einheit, Plan) geht zu: Der Abschnitt Gym zeigt dann den neuen Stand */
@@ -10071,7 +10085,7 @@ function layDeko(v, box, s) {
   box.querySelectorAll('.blk:not([hidden])').forEach(b => { if (!b.querySelector(':scope > .bb-x')) b.insertAdjacentHTML('afterbegin', '<span class="bb-x" role="button" aria-label="' + esc(blkName(b)) + ' ausblenden"></span>'); });
   box.querySelectorAll(':scope > .bb-weg').forEach(x => x.remove());
   const weg = [...box.querySelectorAll('.blk[hidden]')].map(b => [b.dataset.blk, blkName(b)]);
-  if (s === 'heute') OV.forEach(q => { if (E.aus[q[0]] && ovDa(q[0])) weg.push(['ov-' + q[0], q[1]]); });
+  if (s === 'heute') OV.forEach(q => { if (E.aus[q[0]] && ovDa(q[0])) weg.push(['ov-' + q[0], ovName(q)]); });
   const std = (E.lay && E.lay[s]) || (s === 'heute' && (E.ovReihe || Object.keys(E.aus).length));
   if (!weg.length && !std) return;
   box.insertAdjacentHTML('beforeend', '<div class="bb-weg" data-fest>' + (weg.length ? secHTML('Ausgeblendet') : '') + '<div class="folds"><ul class="entries">' +
@@ -11623,11 +11637,11 @@ function vwHTML(tag, dazu) {
   const l = ['nr', 'nq', 'nv', 'no', 'nt'].map(k => nGwk(NW.find(q => q.k === k), tag)).filter(Boolean);
   const sm = slMin(x), sb = hBand(nNaechte().filter(d => d <= tag).slice(-31).map(d => [d, slMin(T.kp[d])]), tag, 20);
   const st = !sb ? '' : sm < sb[0] ? 'unter normal' : sm > sb[1] ? 'über normal' : 'normal', c = st === 'unter normal' ? 'aus' : st === 'über normal' ? 'gut' : '';
-  l.push('<button type="button" class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-schlaf)" data-v="sl"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b ohne"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</button>');
+  l.push('<button type="button" class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-schlaf)" data-v="sl" aria-label="Schlaf ' + slHM(sm) + ' Std' + (st ? ', ' + st : '') + ', öffnen"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b ohne"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</button>');
   if (l.length < 3) return '';
   /* Bausitzung 2 (sein Wort 21.12.: „beim Klick auf die Vitalwerte werde ich erst zur Gesundheit geleitet, dann muss ich nochmal draufklicken; immer sofort die Info mit Statistik“):
      jede Kachel ist ein eigener Knopf und öffnet ihr Blatt (data-h="vwk"); bis v328 war das ganze Raster ein Knopf zur Seite Erholung. data-v bleibt der Schlüssel zum Verschieben. */
-  const h = l.join('').replace(/ data-g="kurve"/g, ' data-h="vwk" data-d="' + tag + '"').replace(/data-v="sl">/, 'data-v="sl" data-h="vwk" data-d="' + tag + '">');
+  const h = l.join('').replace(/ data-g="kurve"/g, ' data-h="vwk" data-d="' + tag + '"').replace(/data-v="sl" /, 'data-v="sl" data-h="vwk" data-d="' + tag + '" ');
   /* Gewicht und Training (seine Wahl 6B): im selben Raster wie die Vitalwerte, nicht mehr abgesetzt darunter */
   return secHTML('Vitalwerte', tag === todayKey() ? '' : nTitel(tag)) + '<div class="vw"><span class="gw-raster">' + h + (dazu || '') + '</span></div>';
 }
@@ -11678,9 +11692,9 @@ function stBlattHTML() {
   const sum = s.m[0] + s.m[1] + s.m[2];
   h += '<div class="card st-zeit">' + [2, 1, 0].map(i => '<div class="st-zz st' + i + '"><span>' + ST_WORT[i].replace(/^./, c => c.toUpperCase()) + '</span><i><em style="width:' + (s.m[i] / sum * 100).toFixed(1) + '%"></em></i><b>' + Math.round(s.m[i] / sum * 100) + '<small>%</small></b><small>' + slHM(s.m[i]) + '</small></div>').join('') + '</div>';
   const tr = [['Stresswert', 0], ['Wach', 1], ['Im Schlaf', 2]].map(([n, i]) => { const l = []; for (let k = 30; k >= 0; k--) { const t = keyOf(addDays(parseKey(tag), -k)), y = (T.kp[t] || {}).sz; if (y && y[i] != null) l.push([t, y[i]]); }
-    const v = (x.sz || [])[i]; if (v == null) return ''; const bb = hBand(l, tag, 6), st = !bb ? '' : v > bb[1] ? 'über normal' : v < bb[0] ? 'unter normal' : 'normal', c = st === 'über normal' ? ' aus' : st === 'unter normal' ? ' gut' : '';
+    const v = [s.av, s.wach, s.schlaf][i]; if (v == null) return ''; const bb = hBand(l, tag, 6), st = !bb ? '' : v > bb[1] ? 'über normal' : v < bb[0] ? 'unter normal' : 'normal', c = st === 'über normal' ? ' aus' : st === 'unter normal' ? ' gut' : '';
     return '<div class="gwk' + c + '" role="group" style="--pg:' + ST_F[stStufe(v)] + '"><span class="nw-n">' + n + '</span><b>' + v + '</b>' + (bb ? nLeiste(v, { m: (bb[0] + bb[1]) / 2, lo: bb[0], hi: bb[1] }) : '') + (st ? '<span class="gw-s' + (c ? ' gw-' + c.trim() : '') + '">' + st + '</span>' : '') + '</div>'; }).join('');
-  return h + (tr ? secHTML('Trends') + '<div class="gw-raster drei">' + tr + '</div>' : '');
+  return h + (tr ? secHTML('Schnitt') + '<div class="gw-raster drei">' + tr + '</div>' : '');
 }
 function blSeiteHTML() {
   const tag = todayKey(), q = blTag(tag), zb = blZielB(tag);
