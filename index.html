@@ -3779,6 +3779,8 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () 
 let finger = false, fX = 0, fY = 0; const aufT = new Map(), zuSchnell = t => finger && performance.now() - t < 500;
 window.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch'; fX = e.clientX; fY = e.clientY; }, true);
 window.addEventListener('click', e => { const d = finger && e.isTrusted && e.target.closest && e.target.closest('dialog'), a = d && aufT.get(d); if (a && performance.now() - a[0] < 350 && Math.hypot(e.clientX - a[1], e.clientY - a[2]) < 40) { e.stopPropagation(); e.preventDefault(); } }, true);
+/* Das Blatt, das wirklich oben liegt: das zuletzt geöffnete, nicht das letzte im Dokument (Nacht 23./24.12.: „Noch nicht übernommen“ lag unsichtbar im Blatt darunter) */
+const oberstes = () => [...document.querySelectorAll('dialog[open]:not(.zu)')].reduce((a, d) => !a || (aufT.get(d) || [0])[0] >= (aufT.get(a) || [0])[0] ? d : a, null);
 function openDlg(d) {
   zuEnde(d); if (!d.open) aufT.set(d, [performance.now(), fX, fY]);
   /* oben (P1, N10): ein Blatt über einem offenen Blatt; hell legt sich sein Grund leichter darüber, sonst würde es fast dunkelgrau */
@@ -5230,6 +5232,25 @@ const suchText = s => { const a = suche(s), b = sucheU(s); return a + ' ' + a.re
 const SUCH_KURZ = { kh: 'kurzhantel', lh: 'langhantel', kb: 'kettlebell', db: 'dumbbell', bb: 'barbell', beinstrecker: 'beinstreck', beinbeuger: 'beinbeug', ueberzuege: 'pullover', ueberzug: 'pullover', seilzug: 'kabel', huefte: 'hip' };
 const suchWorte = q => suche(q).split(' ').filter(Boolean).map(x => SUCH_KURZ[x] ? [x, SUCH_KURZ[x]] : [x]);
 const suchPasst = (w, t) => w.every(a => a.some(x => t.indexOf(x) >= 0));
+/* Zweiter Anlauf, wenn nichts passt (Nacht 23./24.12.: „Latziehen“, „Kabelrudern“, „Rudern am Kabel“, „Bankdrüken“ fanden nichts und boten nur an, eine eigene Übung anzulegen):
+   andere Namen, Füllwörter weg, zusammengesetzte Wörter in zwei Teilen, dazu ein Tippfehler (ab acht Buchstaben zwei). Steht unter „Meintest du“ */
+const SUCH_WEICH = { latziehen: ['latzug'], breit: ['weit'], presse: ['press', 'druecken'], pressen: ['press', 'druecken'], ohp: ['overhead'], schulterheben: ['shrug', 'schulterheben'], bankdruecken: ['bankdruecken', 'brustpress'], abduktion: ['abdukt'], adduktion: ['addukt'], curl: ['curl', 'beuge'], curls: ['curl', 'beuge'], maschine: ['maschine', 'geraet'] };
+const SUCH_FUELL = new Set(['am', 'an', 'im', 'in', 'mit', 'der', 'die', 'das', 'dem', 'den', 'zum', 'zur', 'auf', 'und', 'fuer', 'ohne']);
+/* Abstand zweier Wörter in Buchstaben (weg, dazu, anders, vertauscht), höchstens max; darüber max + 1 */
+function wortAb(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let v2 = [], v1 = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const z = [i]; for (let j = 1; j <= b.length; j++) { z[j] = Math.min(v1[j] + 1, z[j - 1] + 1, v1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) z[j] = Math.min(z[j], v2[j - 2] + 1); } v2 = v1; v1 = z; }
+  return Math.min(v1[b.length], max + 1);
+}
+function suchWeich(q) {
+  const alle = suche(q).split(' ').filter(Boolean), w = alle.filter(x => !SUCH_FUELL.has(x)), eins = alle.join(''); if (!w.length || eins.length < 3) return null;
+  const da = (x, t) => (SUCH_WEICH[x] || SUCH_KURZ[x] && [SUCH_KURZ[x], x] || [x]).some(y => t.indexOf(y) >= 0);
+  const nah = (x, tk) => { const max = x.length >= 8 ? 2 : x.length >= 5 ? 1 : 0; let m = 99; if (max) tk.forEach(y => { if (y[0] !== x[0] && y[1] !== x[0]) return; [y, y.slice(0, x.length), y.slice(0, x.length + 1)].forEach(z => { if (z.length >= x.length - max) m = Math.min(m, wortAb(x, z, max)); }); }); return m <= max ? m : null; };
+  const wort = (x, t, tk) => { if (da(x, t)) return 0; for (let i = 4; i <= x.length - 4; i++) if (da(x.slice(0, i), t) && da(x.slice(i), t)) return 0.5; return nah(x, tk); };
+  /* → Abstand (0 = nur anders geschrieben) oder null */
+  return t => { const tk = Array.from(new Set(t.split(' '))); let sum = 0; for (const x of w) { const a = wort(x, t, tk); if (a == null) { const g = alle.length > 1 ? nah(eins, tk) : null; return g == null && t.indexOf(eins) < 0 ? null : 1 + (g || 0); } sum += a; } return sum; };
+}
 let KAT = null;
 function katalog() {
   if (KAT) return KAT;
@@ -5267,7 +5288,7 @@ function exNeuX(name, kat, mehr) {
   return x;
 }
 function uebungAnlegen(name, kat) {
-  name = String(name || '').trim().slice(0, 60); if (!name) return null;
+  name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (!name) return null;
   const da = kExs().find(x => x.n.trim().toLowerCase() === name.toLowerCase());
   if (da) return da.id;
   const id = newId();
@@ -6350,8 +6371,8 @@ function paintUWF() {
   gz.innerHTML = uw.gerAuf ? UW_GER.filter(g => !uw.gerOk || uw.gerOk({ ger: g, n: '' })).map(g => '<button type="button" class="chip" data-uw="ger" data-v="' + g + '" aria-pressed="' + (uw.ger === g) + '">' + GERAET[g] + '</button>').join('') : '';
   uwRand();
 }
-function paintUW() {
-  const KK = katalog(), w = suchWorte(uw.q), passt = q => suchPasst(w, q), roh = uw.q.trim(), rohK = roh.toLowerCase(), filter = !!(uw.mus || uw.ger);
+function paintUW(weich) {   // weich: zweiter Anlauf mit suchWeich, wenn genau nichts passt
+  const KK = katalog(), w = suchWorte(uw.q), abst = q => weich ? weich(q) : suchPasst(w, q) ? 0 : null, passt = q => abst(q) != null, roh = uw.q.trim(), rohK = roh.toLowerCase(), filter = !!(uw.mus || uw.ger);
   /* Genau getippter Name (Abnahme P1): seine Übung dieses Namens, seine mit diesem Katalogeintrag verknüpfte oder der Eintrag selbst steht auch dann in der Liste, wenn Muskel oder Gerät sie sonst ausblenden */
   const kn = roh && !uw.nurKat ? katName(roh) : null, genau = n => !!roh && n.trim().toLowerCase() === rohK;
   /* mehrere Wörter („T-Bar“): Namen, in denen sie so hintereinander stehen, kommen zuerst; gibt es welche, zählen seine Übungen nur mit ihrem Namen (sonst fände „bar“ auch jede Barbell; Nacht 23./24.12.) */
@@ -6376,7 +6397,8 @@ function paintUW() {
   }
   if (seine.length) {
     let z;
-    if (w.length) z = seine.slice().sort((a, b) => genau(b.n) - genau(a.n) || ((uw.lz[b.id] || {}).d || '').localeCompare((uw.lz[a.id] || {}).d || '')).map(x => exZ(x)).join('');   // genauer Name vorn; stabil: bei gleichem Tag bleibt A–Z
+    if (weich) z = seine.map(x => exZ(x)).join('');
+    else if (w.length) z = seine.slice().sort((a, b) => genau(b.n) - genau(a.n) || ((uw.lz[b.id] || {}).d || '').localeCompare((uw.lz[a.id] || {}).d || '')).map(x => exZ(x)).join('');   // genauer Name vorn; stabil: bei gleichem Tag bleibt A–Z
     else if (filter) z = seine.map(x => exZ(x)).join('');
     else { const mit = seine.some(x => exGruppe(K.ex[x.id])); z = GRUPPEN.concat([['', 'Sonstige']]).map(g => { const l = seine.filter(x => exGruppe(K.ex[x.id]) === g[0]); return l.length ? (mit ? '<li class="grp">' + g[1] + '</li>' : '') + l.map(x => exZ(x, mit ? g[1] : '')).join('') : ''; }).join(''); }
     h += secHTML('Deine Übungen') + '<ul class="entries uw-l">' + z + '</ul>'; zeilen += seine.length;
@@ -6389,7 +6411,8 @@ function paintUW() {
   const kern = k => k.top && (!k.heim || !!uw.ger);
   /* Runde 1 (P2): Was nur über den englischen Namen passt, steht hinter deutschen Treffern gleichen Rangs („curl“: Hammer Curls vor Beinbeugen = Leg Curl) */
   const deu = new Set(w.length ? kl.filter(k => passt(k.qd)) : []), de = k => deu.has(k) ? 1 : 0;
-  const rang = (a, b) => (b === kn) - (a === kn) || am(b) - am(a) || (kern(b) ? 1 : 0) - (kern(a) ? 1 : 0) || anf(b) - anf(a) || de(b) - de(a) || a.n.localeCompare(b.n, 'de');
+  const nahe = new Map(weich ? kl.map(k => [k, abst(k.qd) == null ? abst(k.q) + 0.25 : abst(k.qd)]) : []);
+  const rang = (a, b) => (weich ? nahe.get(a) - nahe.get(b) : 0) || (b === kn) - (a === kn) || am(b) - am(a) || (kern(b) ? 1 : 0) - (kern(a) ? 1 : 0) || anf(b) - anf(a) || de(b) - de(a) || a.n.localeCompare(b.n, 'de');
   let kz = '';
   if (!w.length && !uw.mus) {   // je Muskel; ohne jeden Filter nur die Kernübungen, dazu „Alle n“ (setzt den Muskel)
     kz = UW_MUS.slice(1).map(g => {
@@ -6404,17 +6427,19 @@ function paintUW() {
     kz = zeig.map(k => katZ(k)).join('') + (zeig.length < l.length ? mehrZ('data-uw="mehr"', 'Weitere', l.length - zeig.length) : '');
   }
   if (uw.nurKat) h += '<ul class="entries uw-l"><li><button type="button" class="two" data-uw="ohne"' + (aktK ? '' : ' aria-current="true"') + '><span class="l"><span>Ohne Katalog</span></span>' + (aktK ? '' : UW_HAKEN) + '</button></li>' + (aktK ? katZ(aktK) : '') + '</ul>';
-  if (kz) h += (uw.nurKat ? '' : secHTML('Katalog')) + '<ul class="entries uw-l">' + kz + '</ul>';
+  if (kz) h += (uw.nurKat ? '' : secHTML(weich ? 'Meintest du' : 'Katalog')) + '<ul class="entries uw-l">' + kz + '</ul>';
   /* „neu anlegen“, solange keine Zeile genau diesen Namen trägt (auch nicht über seine verknüpfte Übung) und er nicht schon in der Einheit steht.
      Ein ausgeblendeter Katalogname (Zeitübungen wie Unterarmstütz) lässt sich so weiter anlegen, als eigene Übung ohne c wie vor P1. */
   const schon = roh && !uw.nurKat && uw.used.some(id => K.ex[id] && (genau(K.ex[id].n) || (kn && exKat(id) === kn)));
   const da = seine.some(x => genau(x.n) || (kn && x.k === kn)) || (kn && kl.indexOf(kn) >= 0);
+  /* Wie viele es ohne Filter sind */
+  const ohne = w.length && filter ? kExs().filter(x => { const k = exKat(x.id); return uw.used.indexOf(x.id) < 0 && !(k && uw.gerOk && !uw.gerOk(k)) && passt(suchText(x.n) + ' ' + (k ? k.q : '')); }).length * (uw.nurKat ? 0 : 1) + KK.L.filter(k => !k.sek && !(uw.gerOk && !uw.gerOk(k)) && !kats[k.id] && uw.usedK.indexOf(k.id) < 0 && !namen[k.n.trim().toLowerCase()] && passt(k.q)).length : 0;
   if (schon) h = '<p class="note uw-leer">Schon in dieser Einheit.</p>' + h;
   else if ((w.length || uw.mus || uw.ger) && !zeilen) {
     /* Der Filter verdeckt die Treffer (Nacht 23./24.12.; „kreuz“ bei Schultern sagte „Nichts gefunden“ und bot an, Kreuzheben neu anzulegen): sagen, wie viele es ohne ihn sind */
-    const ohne = w.length && filter ? kExs().filter(x => { const k = exKat(x.id); return uw.used.indexOf(x.id) < 0 && !(k && uw.gerOk && !uw.gerOk(k)) && passt(suchText(x.n) + ' ' + (k ? k.q : '')); }).length * (uw.nurKat ? 0 : 1) + KK.L.filter(k => !k.sek && !(uw.gerOk && !uw.gerOk(k)) && !kats[k.id] && uw.usedK.indexOf(k.id) < 0 && !namen[k.n.trim().toLowerCase()] && passt(k.q)).length : 0;
+    if (!weich && w.length && !ohne) { const f = suchWeich(uw.q); if (f && KK.L.some(k => !k.sek && f(k.q) != null)) return paintUW(f); }
     h += ohne ? '<p class="note uw-leer">Mit diesem Filter nichts gefunden.</p><ul class="entries uw-l">' + mehrZ('data-uw="ohnef"', 'Ohne Filter', ohne) + '</ul>' : '<p class="note uw-leer">Nichts gefunden.</p>';
-  }   // auch Muskel und Gerät ohne Treffer (19 Paare) nie ein leeres Blatt
+  } else if (ohne > zeilen && zeilen < 10) h += '<ul class="entries uw-l">' + mehrZ('data-uw="ohnef"', 'Ohne Filter', ohne) + '</ul>';   // auch Muskel und Gerät ohne Treffer (19 Paare) nie ein leeres Blatt
   if (roh && !uw.nurKat && !uw.vorschau && !schon && !da) { const an = !!(uw.wahl && uw.wahl.neu === roh), z = actRow('data-uw="neu"' + (an ? ' aria-current="true"' : ''), '„' + esc(roh) + '“ neu anlegen', true);
     h += '<ul class="entries uw-l">' + (an ? z.replace('</button>', UW_HAKEN + '</button>') : z) + '</ul>'; }
   $('#uw-list').innerHTML = h;
@@ -6901,7 +6926,7 @@ $('#ubform').addEventListener('submit', e => {
   e.preventDefault(); if (!ub) return;
   const x = K.ex[ub.id]; if (!x) return closeDlg(ubdlg);
   const err = m => { const el = $('#ub-err'); el.textContent = m; el.hidden = false; };
-  const name = $('#ub-name').value.trim().slice(0, 60);
+  const name = $('#ub-name').value.replace(/\s+/g, ' ').trim().slice(0, 60);
   if (!name) return err('Gib der Übung einen Namen.');
   if (kExs().some(q => q.id !== ub.id && q.n.trim().toLowerCase() === name.toLowerCase())) return err('Eine Übung mit diesem Namen gibt es schon.');
   const q = {};
@@ -8527,7 +8552,7 @@ gdlg.addEventListener('click', e => {
   const t = e.target.closest('[data-gv]'); if (t && gS.plan) genTausch(t.dataset.gv);
 });
 /* Getauschtes geht nicht still verloren (Nacht 23./24.12.): Schließen fragt einmal nach, und „Zurück“ → „Plan zeigen“ bringt denselben Plan wieder, solange sich keine Antwort geändert hat */
-function gZu() { if (gS && gS.plan && gS.tausch && !gS.gewarnt) { gS.gewarnt = true; return melde('Noch nicht übernommen. Noch einmal schließen verwirft den Plan.'); } closeDlg(gdlg); }
+function gZu() { if (gS && gS.plan && gS.tausch && !gS.gewarnt) { gS.gewarnt = true; return melde('Noch nicht übernommen. Noch einmal schließen verwirft den Plan.'); } if (gS && gS.gewarnt) toastOff(); closeDlg(gdlg); }
 $('#gs-close').addEventListener('click', gZu);
 $('#g-los').addEventListener('click', () => { if (!gS) return; setE({ gen: gS.g }); const f = JSON.stringify(gS.g); if (gS.war && gS.war.f === f) gS.plan = gS.war.p; else { gS.plan = genPlan(gS.g); gS.tausch = false; } gS.war = { f, p: gS.plan }; paintG(true); haptik('wahl'); });
 $('#g-zur').addEventListener('click', () => { if (!gS) return; gS.plan = null; paintG(true); });
@@ -9717,7 +9742,7 @@ $('#bk-file').addEventListener('change', e => {
     if (/^"[^"\n]*";\d{4}-\d\d-\d\d\s/.test(t)) return setBk('Das ist die Datei mit den Plänen. Wähle die Datei mit „Workouts“ im Namen: Darin stehen deine Einheiten und dein aktueller Plan.');
     /* Die Meldung sagt, was das Einlesen tut (v166): Bis v165 hieß es „Vorhandene Einträge bleiben erhalten“, obwohl die Datei gleiche Einträge ersetzt und dort noch Vorhandenes zurückbringt.
        Ein unlesbares Datum in der Datei bleibt weg: DF_LONG.format() warf damit einen Fehler, und nach gelungenem Einlesen stand „keine Sicherung dieser App“ da. */
-    try { const d = alsSicherung(JSON.parse(t)); if (dateiLeer(d)) return setBk('In dieser Datei steht nichts, was Stride. einlesen kann. Es bleibt alles, wie es ist.'); importData(d); const ex = d.exported ? new Date(d.exported) : NaN; setBk('Sicherung eingelesen' + (isNaN(ex) ? '' : ', Stand ' + DF_LONG.format(ex)) + '. Was in der Datei steht, gilt: Geändertes ist ersetzt, Gelöschtes wieder da. Alles andere bleibt.'); }
+    try { const d = alsSicherung(JSON.parse(t)); if (dateiLeer(d)) return setBk('In dieser Datei steht nichts, was Stride. einlesen kann. Es bleibt alles, wie es ist.'); importData(d); if (edlg.open) paintE(); const ex = d.exported ? new Date(d.exported) : NaN; setBk('Sicherung eingelesen' + (isNaN(ex) ? '' : ', Stand ' + DF_LONG.format(ex)) + '. Was in der Datei steht, gilt: Geändertes ist ersetzt, Gelöschtes wieder da. Alles andere bleibt.'); }
     catch (err) { setBk(err && err.message === 'speicher' ? BK_VOLL : 'Diese Datei ist keine Sicherung dieser App.'); }
   };
   rd.onerror = () => setBk('Die Datei konnte nicht gelesen werden.');
@@ -9992,6 +10017,9 @@ function toastOrt() {
   /* auf der Seite: passt alles auf den Schirm, lässt sich ein verdeckter Knopf nicht wegscrollen („Heute eintragen“ nach dem Löschen) */
   if (!d) { const sc = $('#scroll'), t = toastEl.getBoundingClientRect(); if (!sc || sc.scrollHeight > sc.clientHeight + 1) return;
     const v = [...sc.querySelectorAll('.view:not([hidden]) button')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.bottom > t.top - 6 && r.top < t.bottom); if (v.length) toastEl.style.bottom = (innerHeight - Math.min(...v.map(r => r.top)) + 12) + 'px'; return; }
+  /* Fußzeile mit festen Knöpfen („Übernehmen“, „Speichern“, „Training beenden“): der Hinweis steht darüber */
+  { const t = toastEl.getBoundingClientRect(), f = [...d.querySelectorAll('.fuss button, #l-save, #l-del')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.top < innerHeight && r.bottom > t.top - 6 && r.top < t.bottom + 6);
+    if (f.length) { const o = Math.min(...[...d.querySelectorAll('.fuss button, #l-save')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.top > innerHeight / 2 && r.top < innerHeight).map(r => r.top), ...f.map(r => r.top)); toastEl.style.bottom = (innerHeight - o + 12) + 'px'; return; } }
   if (d === ldlg || document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
   /* nur, wenn er sonst etwas zum Antippen verdeckt, das sich nicht wegscrollen lässt; sonst bleibt er unten beim Daumen */
   const t = toastEl.getBoundingClientRect(); if (d.scrollHeight > d.clientHeight + 1 || ![...d.querySelectorAll('button,input,a')].some(b => { if (toastEl.contains(b)) return false; const r = b.getBoundingClientRect(); return r.width && r.bottom > t.top && r.top < t.bottom && r.right > t.left && r.left < t.right; })) return;
@@ -10000,7 +10028,7 @@ function toastOrt() {
 /* Hinweis ohne „Rückgängig“, einige Sekunden lang; in einem offenen Blatt liegt er im Blatt (siehe unten) */
 function melde(t) {
   toastOff(); toastEl.firstElementChild.textContent = t; toastEl.classList.add('nur');
-  (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl); toastZeig(); meldT = setTimeout(toastOff, 6000);
+  (oberstes() || document.body).appendChild(toastEl); toastZeig(); meldT = setTimeout(toastOff, 6000);
 }
 const seiteJ = () => JSON.stringify({ S, LY, W, MF, MY, T, K, N, E });   // der Stand der Seite, wie saveLocal ihn schreibt
 const standVor = () => { try { return ungesichert ? seiteJ() : localStorage.getItem(LS); } catch (x) { return null; } };   // für „Rückgängig“: Scheiterte das letzte Speichern, ist die Seite neuer als der Speicher
@@ -10018,22 +10046,23 @@ function undoAn(before, text, dlg) {
   toastEl.classList.remove('nur'); toastEl.firstElementChild.textContent = text;   // „nur“ von einem Hinweis davor: sonst fehlte der Knopf „Rückgängig“
   /* Ein offenes Blatt sperrt alles außerhalb: Der Hinweis muss dann im Blatt liegen, sonst ließe er sich nicht antippen. Bleibt das Blatt des Knopfs offen, ist es das oberste
      (P4: Archiv über dem Blatt „Plan“; querySelector fände das untere, weil es im Dokument vorn steht) */
-  (dlg && dlg.open && !dlg.classList.contains('zu') ? dlg : document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl);
+  (dlg && dlg.open && !dlg.classList.contains('zu') ? dlg : oberstes() || document.body).appendChild(toastEl);
   toastZeig();
   undo = { before, after, timer: setTimeout(toastOff, 7000) };
   haptik('mittel');
 }
 /* Geht das Blatt zu, in dem der Hinweis liegt, zieht er ins nächste offene oder auf die Seite um (Nacht 23./24.12.): Bis v336 war „Rückgängig“ mit dem Blatt weg, statt sieben Sekunden zu bleiben */
-document.addEventListener('close', e => { if (toastEl.hidden || !e.target.contains || !e.target.contains(toastEl)) return; ([...document.querySelectorAll('dialog[open]:not(.zu)')].pop() || document.body).appendChild(toastEl); toastOrt(); }, true);
+document.addEventListener('close', e => { if (toastEl.hidden || !e.target.contains || !e.target.contains(toastEl)) return; (oberstes() || document.body).appendChild(toastEl); toastOrt(); }, true);
 toastEl.lastElementChild.addEventListener('click', () => {
   const u = undo; toastOff(); if (!u) return;
   const nein = () => melde('Rückgängig ging nicht, es bleibt beim jetzigen Stand.');
   try { if (localStorage.getItem(LS) !== u.after) return nein(); localStorage.setItem(LS, u.before); } catch (x) { return nein(); }
   const imTr = ldlg.open && !ldlg.classList.contains('zu');   // im laufenden Training zurückgenommen: dort bleibt er
   const kal = cdlg.open && !cdlg.classList.contains('zu') && !ldlg.open;   // im Kalender gelöscht: Er bleibt und zeigt die Einheit wieder
-  document.querySelectorAll('dialog[open]:not(#ansheet)').forEach(d => { if (!(kal && d === cdlg)) d.close(); });   // das Blatt einer Ebene bleibt offen und zeigt den alten Stand (v278)
+  const plO = odlg.open && !odlg.classList.contains('zu') && !ldlg.open;   // im Blatt „Plan“ (oder darüber): Es bleibt
+  document.querySelectorAll('dialog[open]:not(#ansheet)').forEach(d => { if (!(kal && d === cdlg) && !(plO && d === odlg)) d.close(); });   // das Blatt einer Ebene bleibt offen und zeigt den alten Stand (v278)
   /* Der Weg geht an saveLocal() vorbei: Ein zurückgeholter laufender Timer muss wieder ticken, und die iPhone-Hülle braucht den Stand für das Widget und die Sicherung */
-  loadLocal(); render(); hSoon(); sMerk(); if (imTr && K.live) openL(); if (kal) paintCal(true);
+  loadLocal(); render(); hSoon(); sMerk(); if (imTr && K.live) openL(); if (kal) paintCal(true); if (plO) { $('#o-name').value = K.pn || ''; paintO(); paintOMehr(); }
 });
 
 /* ---------- Graphen ablesen ---------- */
@@ -12396,7 +12425,7 @@ function hEingang(list) {
   if (neu.length) render();
   if (weg.length && before != null) {
     toastEl.firstElementChild.textContent = weg.length === 1 ? 'Im Widget abgehakt' : weg.length + ' Notizen im Widget abgehakt';
-    (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl);
+    (oberstes() || document.body).appendChild(toastEl);
     toastZeig();
     undo = { before, after: localStorage.getItem(LS), timer: setTimeout(toastOff, 7000) };
   }
