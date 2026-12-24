@@ -187,7 +187,7 @@ lauf(async () => {
     const last = (lang, mehr) => { const kp = {}; for (let i = 28; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: i <= lang ? 90 : 60 }) }; kp[vor(29)] = { rp: 50, hh: HH({ 20: 180 }) }; return Object.assign(kp, mehr || {}); };
     await laden(page, daten(last(7)));
     gleich('Belastung 71 %, Ziel 55–75 (Schnitt der 14 Tage davor 63,5 → 64), im Ziel', [await held(), await leiste()], [['71', 'im Ziel'], ['55', '75']]);
-    gleich('Kachel Verhältnis 1,31 „steigt schnell“ (7 Tage ÷ 28 Tage), Gegen Ziel ±0 im Ziel', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz'), await text(page, '#v-gewicht .gwk[data-v="lz"] .gw-s')], ['1,31', 'steigt schnell', '±0%', 'im Ziel']);
+    gleich('Kachel Verhältnis 1,31 „steigt schnell“ (7 Tage ÷ 28 Tage), Gegen Ziel ±0 im Ziel', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz'), await text(page, '#v-gewicht .gwk[data-v="lz"] .gw-s')], ['1,31', 'steigt schnell', '±0Punkte', 'im Ziel']);
     { const d = await heuteDoc(page);
       gleich('Server track-heute: belastung mit Prozent, Ziel, Bereich und Verhältnis', d && d.koerper.belastung, { prozent: 71, ziel_prozent: 64, ziel_bereich: [55, 75], verhaeltnis_7_zu_28: 1.31 }); }
     /* Grenze des Fensters: Tage 1–14 zurück je 60 min (56 %), Tag 15 zurück 180 min (91 %), heute 90 min. Mitte 56 → 45–65, heute 71 → 6 über dem Ziel.
@@ -198,7 +198,7 @@ lauf(async () => {
     /* Daneben: nur heute und 4 Tage davor 90 min → 7 Tage: (5 · 135,322 + 2 · 90,215) ÷ 7 = 122,434; 28 Tage: (5 · 135,322 + 23 · 90,215) ÷ 28 = 98,270 → 1,2459 → 1,25 → „normal“.
        Ziel: (4 · 71 + 10 · 56) ÷ 14 = 60,29 → 60 → 50–70; heute 71 → 1 über dem Ziel, Gegen Ziel +1. */
     await laden(page, daten(last(4)));
-    gleich('… Verhältnis 1,25 heißt noch „normal“ (Grenze 1,3), Ziel 50–70, 1 darüber', [await held(), await leiste(), await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz')], [['71', '1 darüber'], ['50', '70'], '1,25', 'normal', '+1%']);
+    gleich('… Verhältnis 1,25 heißt noch „normal“ (Grenze 1,3), Ziel 50–70, 1 darüber', [await held(), await leiste(), await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz')], [['71', '1 darüber'], ['50', '70'], '1,25', 'normal', '+1Punkt']);
     /* Wortlaut an den Enden: 60 min = x, dann sind 180 min = 3x und 30 min = x ÷ 2 (gleiche Stufe). Heute und sechs Tage davor 180 min, Tage 7–27 zurück 60 min:
        7 Tage 3x; 28 Tage (7 · 3x + 21 · x) ÷ 28 = 1,5x → 2,00 → „zu viel auf einmal“. Mit 30 min: 0,5x ÷ ((3,5x + 21x) ÷ 28) = 0,5 ÷ 0,875 = 0,571 → 0,57 → „unter normal“. */
     { const woche = min => { const kp = {}; for (let i = 27; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: i <= 6 ? min : 60 }) }; return kp; };

@@ -3712,6 +3712,7 @@ const erster = () => tabFolge().find(anV);                                      
 const tName = () => !istAn('cardio') ? 'Gym' : !istAn('kraft') ? 'Cardio' : 'Training';   // Name des Trainings in Leiste, Titel und Einstellungen
 
 const LS = 'takt.v1';
+let ungesichert = false;   // das letzte Speichern scheiterte: Heute sagt es, bis eines gelingt oder die Seite wieder den gespeicherten Stand zeigt
 let kaputtHier = '';   // unlesbarer Stand, für dessen Kopie kein Platz war
 const kaputtDa = () => !!kaputtHier || lsDa(LS + '.kaputt');
 function loadLocal() {
@@ -3719,7 +3720,7 @@ function loadLocal() {
   try {
     roh = localStorage.getItem(LS);
     const o = JSON.parse(roh || 'null');
-    if (o && o.S && Array.isArray(o.S.routines)) { S = normApp(o.S); LY = (o.LY && typeof o.LY === 'object') ? o.LY : {}; W = normW(o.W); T = normT(o.T); K = normK(o.K); N = normN(o.N); E = normE(o.E); MF = normMF(o.MF); MY = {}; if (o.MY && typeof o.MY === 'object') for (const y in o.MY) if (/^\d{4}$/.test(y)) MY[y] = normMY(o.MY[y]); return true; }
+    if (o && o.S && Array.isArray(o.S.routines)) { S = normApp(o.S); LY = (o.LY && typeof o.LY === 'object') ? o.LY : {}; W = normW(o.W); T = normT(o.T); K = normK(o.K); N = normN(o.N); E = normE(o.E); MF = normMF(o.MF); MY = {}; if (o.MY && typeof o.MY === 'object') for (const y in o.MY) if (/^\d{4}$/.test(y)) MY[y] = normMY(o.MY[y]); ungesichert = false; return true; }
   } catch (e) {}
   /* Unlesbarer Stand (v166): Die App startet leer, und die erste Eingabe überschriebe ihn. Vorher bleibt der rohe Text unter takt.v1.kaputt liegen, der einzige Weg zurück. */
   /* Passt die Kopie nicht mehr in den Speicher, bleibt der alte Text, wo er ist, und es wird nichts darüber gespeichert, bis er entschieden hat (kaputtHier; Prüfer Nacht 23./24.12.: Der erste Eintrag überschrieb ihn) */
@@ -3734,8 +3735,7 @@ let still = false, leise = false;
 let geleert = false;   // P10: nach „Alle Daten löschen“ schreibt nichts mehr, bis die Seite neu geladen ist
 let speicherFehl = 0;   // ChatGPT-Prüfung 19.12.: wie oft das Speichern scheiterte; Eingang und Einlesen bestätigen nur, was wirklich gespeichert ist
 let sammeln = false;   // Einlesen: alle Gruppen erst im Speicher der Seite, dann ein einziges Speichern
-let ungesichert = false;   // das letzte Speichern scheiterte: Heute sagt es, bis eines gelingt
-function saveLocal() { if (geleert || sammeln) return; if (kaputtHier) { if (!leise && !still) setTimeout(() => melde('Erst den alten Stand ansehen: Heute, „Dein Stand ließ sich nicht lesen“.'), 0); return; } let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; speicherFehl++; } if (ungesichert === ging) { ungesichert = !ging; setTimeout(renderHome, 0); } if (!leise) toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
+function saveLocal() { if (geleert || sammeln) return; if (kaputtHier) { speicherFehl++;   /* Eingang, Waage und Einlesen bestätigen dann nichts, sie kommen später noch einmal */ if (!leise && !still) setTimeout(() => melde('Erst den alten Stand ansehen: Heute, „Dein Stand ließ sich nicht lesen“.'), 0); return; } let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; speicherFehl++; } if (ungesichert === ging) { ungesichert = !ging; setTimeout(renderHome, 0); } if (!leise) toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
 
 /* Routinen (v1 bis v74) zeigt die App seit v75 nicht mehr (Wunsch des Nutzers). S und LY werden nur noch geladen, gespeichert und gesichert,
    damit nichts verloren geht; ein Timer, der beim Umstieg lief, endet dabei. */
@@ -3770,12 +3770,12 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () 
 /* Beim Öffnen wird der Inhalt scharf und setzt sich (v162, „Scharfstellen“ im Style-Block). Hier und nicht als CSS-Animation am Zustand offen: Teile eines Blatts, die später
    ein- und ausgeblendet werden (Monat und Tag im Kalender), kämen sonst jedes Mal neu und stünden dabei vergrößert an falscher Stelle. */
 /* Doppeltipp (Prüfer Nacht 23./24.12.): Der zweite Finger-Tipp trifft sonst das Blatt, das der erste gerade geöffnet hat („Starten“ öffnete gleich den Verlauf der ersten Übung, „Training beenden“ schloss den
-   Rückblick ungelesen). Ein frisches Blatt nimmt 350 ms lang keine Finger-Tipps an; eine scharfe Frage gilt frühestens nach 500 ms (zuSchnell) */
-let finger = false; const aufT = new Map(), zuSchnell = t => finger && performance.now() - t < 500;
-window.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch'; }, true);
-window.addEventListener('click', e => { const d = finger && e.isTrusted && e.target.closest && e.target.closest('dialog'); if (d && performance.now() - (aufT.get(d) || -1e4) < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+   Rückblick ungelesen). Ein frisches Blatt nimmt 350 ms lang keinen Tipp an derselben Stelle an (woanders schon: „6“, „5“ im Zahlenblatt kommt schnell); eine scharfe Frage gilt frühestens nach 500 ms (zuSchnell) */
+let finger = false, fX = 0, fY = 0; const aufT = new Map(), zuSchnell = t => finger && performance.now() - t < 500;
+window.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch'; fX = e.clientX; fY = e.clientY; }, true);
+window.addEventListener('click', e => { const d = finger && e.isTrusted && e.target.closest && e.target.closest('dialog'), a = d && aufT.get(d); if (a && performance.now() - a[0] < 350 && Math.hypot(e.clientX - a[1], e.clientY - a[2]) < 40) { e.stopPropagation(); e.preventDefault(); } }, true);
 function openDlg(d) {
-  zuEnde(d); if (!d.open) aufT.set(d, performance.now());
+  zuEnde(d); if (!d.open) aufT.set(d, [performance.now(), fX, fY]);
   /* oben (P1, N10): ein Blatt über einem offenen Blatt; hell legt sich sein Grund leichter darüber, sonst würde es fast dunkelgrau */
   if (!d.open) d.classList.toggle('oben', [...document.querySelectorAll('dialog[open]:not(.zu)')].some(x => x !== d));
   if (!d.open) { d.showModal(); if (!ruhig()) [...d.children].forEach(c => c.animate && c.animate([{ opacity: 0, filter: 'blur(10px)', transform: 'scale(1.035)' }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }], { duration: 340, delay: 30, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); }
@@ -4122,18 +4122,18 @@ function wKlick(e) {
   else if (a === 'range') { setE({ wzr: t.dataset.r }); renderWeight(); }
 }
 
-/* Ein Blatt blieb über Mitternacht offen (Prüfer Nacht 23./24.12.): Stand sein Datum auf heute und hat er es nicht selbst gewählt, geht es mit; sonst schrieb das Gewicht vom Morgen über das von gestern.
-   tagMerk beim Öffnen, tagMit beim Zurückkommen, alle 30 s und vor dem Speichern */
+/* Ein Blatt blieb über Mitternacht offen (Prüfer Nacht 23./24.12.): Stand sein Datum auf heute, hat er es nicht selbst gewählt und noch nichts eingetippt, geht es beim Tageswechsel mit; sonst schrieb das
+   Gewicht vom Morgen über das von gestern. Was vor Mitternacht getippt ist, bleibt beim alten Tag. tagMerk beim Öffnen, tagMit beim Zurückkommen und alle 30 s, nie beim Speichern (das Datum spränge im selben Tipp) */
 const TAGF = {};
 function tagMerk(id, an) { const i = $('#' + id); TAGF[id] = an && i.value === todayKey() ? i.value : ''; }
+const tagGetippt = id => id === 'w-date' ? $('#w-val').value !== wAuto : id === 't-date' ? !tO || tStand() !== tO.snap : !kS || kStand() !== kS.snap;
 function tagMit() {
-  const tk = todayKey(); for (const id in TAGF) { const alt = TAGF[id], i = $('#' + id), d = i.closest('dialog'); if (!alt || alt === tk) continue; TAGF[id] = '';
-    if (!d.open || i.value !== alt) continue; i.max = tk; i.value = tk; TAGF[id] = tk;
-    if (id === 'w-date') { const getippt = $('#w-val').value !== wAuto; wAlt = typeof W.entries[tk] === 'number' ? tk : ''; delete $('#w-save').dataset.undo; fillEntry(tk, getippt); } else if (id === 'k-date' && kS) { kS.date = tk; kVorbelegen(); paintK(); } else if (id === 't-date' && tO && !tO.gewarnt) { const s = JSON.parse(tO.snap); s[4] = tk; tO.snap = JSON.stringify(s); } }
+  const tk = todayKey(); for (const id in TAGF) { const alt = TAGF[id], i = $('#' + id); if (!alt || alt === tk) continue; TAGF[id] = '';
+    if (!i.closest('dialog').open || i.value !== alt || tagGetippt(id)) continue; i.max = tk; i.value = tk; TAGF[id] = tk;
+    if (id === 'w-date') { wAlt = typeof W.entries[tk] === 'number' ? tk : ''; delete $('#w-save').dataset.undo; fillEntry(tk); } else if (id === 'k-date') { kS.date = tk; kVorbelegen(); paintK(); kS.snap = kStand(); } else tO.snap = tStand(); }
 }
 document.addEventListener('change', e => { if (e.target && e.target.id in TAGF) TAGF[e.target.id] = ''; }, true);   // selbst gewählt: bleibt
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tagMit(); }); setInterval(tagMit, 30000);
-document.addEventListener('submit', tagMit, true);
 const wdlg = $('#wsheet');
 let wMode = 'entry', wAuto = '', wAlt = '';   // wAuto: der Wert, den das Blatt selbst ins Feld geschrieben hat; wAlt: der Eintrag, der geändert wird (ein neues Datum verschiebt ihn)
 const dec = v => {
@@ -4151,6 +4151,7 @@ function fillEntry(k, keep) {
 function openW(mode, date) {
   wMode = mode; delete $('#w-save').dataset.undo;
   $('#w-err').hidden = true;
+  TAGF['w-date'] = '';
   if (mode === 'goal') {
     const t = withTrend(wList());
     $('#ws-title').textContent = 'Zielgewicht';
@@ -6916,7 +6917,8 @@ $('#ub-del').addEventListener('click', () => {
   if (!ub) return;
   /* v331: im laufenden Training gesperrt (der Reiter hieß danach „Übung“, und ihre Sätze gingen beim Beenden still verloren); sonst steht dabei, was mitgeht */
   if (K.live && (K.live.items || []).some(it => it.id === ub.id)) { const x = $('#ub-err'); x.textContent = 'Diese Übung steht im laufenden Training. Beende es zuerst.'; x.hidden = false; return; }
-  if (!ub.arm) { ub.arm = true; const n = kHist(ub.id).length, im = kPlans().filter(x => x.items.some(it => it.id === ub.id)).map(x => x.n); if (im.length) { const x = $('#ub-err'); x.textContent = 'Sie steht im Plan (' + im.join(', ') + ') und fällt dort weg.'; x.hidden = false; } $('#ub-del').textContent = n ? 'Löschen? ' + (n === 1 ? '1 Einheit verliert' : n + ' Einheiten verlieren') + ' sie. Noch einmal tippen.' : 'Wirklich löschen? Noch einmal tippen.'; return; }
+  if (ub.arm && zuSchnell(ub.armT)) return;
+  if (!ub.arm) { ub.arm = true; ub.armT = performance.now(); const n = kHist(ub.id).length, im = kPlans().filter(x => x.items.some(it => it.id === ub.id)).map(x => x.n); if (im.length) { const x = $('#ub-err'); x.textContent = 'Sie steht im Plan (' + im.join(', ') + ') und fällt dort weg.'; x.hidden = false; } $('#ub-del').textContent = n ? 'Löschen? ' + (n === 1 ? '1 Einheit verliert' : n + ' Einheiten verlieren') + ' sie. Noch einmal tippen.' : 'Wirklich löschen? Noch einmal tippen.'; return; }
   kdoc.patch({ ex: { [ub.id]: null } });
   closeDlg(ubdlg); if (xdlg.open) closeX(); renderTraining();
 });
@@ -6924,7 +6926,7 @@ $('#ub-del').addEventListener('click', () => {
 /* ---------- Kraft: Pläne und laufendes Training ---------- */
 const ldlg = $('#lsheet'), pdlg = $('#psheet');
 let pDelT = '', lSpr = -1e9;   // wann zuletzt ein Haken zur nächsten Übung sprang
-let Lw = null, lArm = false, lArmT = 0, pS = null, pArm = false, lvTick = null, wakeL = null;
+let Lw = null, lArm = false, lArmT = 0, pS = null, pArm = false, pArmT = 0, lvTick = null, wakeL = null;
 const GRIFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg>';
 const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.6 3.6L14.5 5"/></svg>';
 /* Sätze für eine Übung im laufenden Training: so viele wie im Plan. Mit Empfehlung (empAn) vorbelegt mit der Vorgabe für heute (vorgabe()); sie steht dazu am Satz (ew, er, eg = Gewicht, Wiederholungen, Grund),
@@ -7747,7 +7749,8 @@ $('#p-skip').addEventListener('click', e => {
 });
 $('#pform').addEventListener('click', e => { if (pArm && !e.target.closest('#p-del')) { pArm = false; $('#p-del').textContent = pDelT; } });
 $('#p-del').addEventListener('click', () => {
-  if (!pArm) { pDelT = $('#p-del').textContent; pArm = true; $('#p-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
+  if (pArm && zuSchnell(pArmT)) return;
+  if (!pArm) { pDelT = $('#p-del').textContent; pArm = true; pArmT = performance.now(); $('#p-del').textContent = 'Wirklich löschen? Noch einmal tippen.'; return; }
   const bleibt = kPlans().filter(x => x.id !== pS.id).map(x => x.id);
   const q = Object.assign({ plans: {} }, bleibt.length ? kPnZurueck(bleibt) : genPnWeg()); q.plans[pS.id] = null;
   /* Die Trainings behalten den Namen (Nacht 23./24.12.; bis v336 hießen alle alten Einheiten danach nur noch „Training“) */
@@ -8680,7 +8683,7 @@ const sportAm = t => (istAn('kraft') && kDay(t).length > 0) || (istAn('cardio') 
 /* Server verbinden (v238, damals für die Lernuhr): Der Schlüssel seines Servers geht einmal an die iPhone-App (Schlüsselbund), die Web-App behält ihn nicht.
    Der Stand kommt weiter aus der Abfrage der Lernuhr (lpNeu): verbunden, Schlüssel falsch, Server nicht erreichbar. Was sie für heute plant, zeigt Track. seit dem Ausbau des Planers nicht mehr. */
 /* Selbst verbunden oder getrennt: svDue zählt neu */
-const svVergiss = () => { try { ['takt.svs', 'takt.svh'].forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+const svVergiss = () => { try { ['takt.svs', 'takt.svh', 'takt.svv'].forEach(k => localStorage.removeItem(k)); } catch (e) {} };
 function lpStatus() {
   if (!lp.v) return 'Nicht verbunden';
   if (lp.s === 401) return 'Schlüssel falsch';
@@ -8856,11 +8859,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) svWa
 const svDue = () => svWart ? svLetzt : (svLetzt = svDueRoh());
 function svDueRoh() {
   if (!HUELLE || !hInfo.server || sRuht()) return '';
-  let los = '', weg = ''; try { los = localStorage.getItem('takt.svs') || ''; weg = localStorage.getItem('takt.svh') || ''; } catch (e) {}
+  let los = '', weg = '', seit = ''; try { seit = localStorage.getItem('takt.svv') || ''; los = localStorage.getItem('takt.svs') || ''; weg = localStorage.getItem('takt.svh') || ''; } catch (e) {}
   if (!isKey(los) || weg === todayKey()) return '';
   if (!lp.v) return lp.t ? 'Server nicht mehr verbunden' : '';
   const t = Number(hInfo.server.t) || 0, n = t ? dayNum(todayKey()) - dayNum(keyOf(new Date(t))) : 0;
-  if (t ? los <= keyOf(new Date(t)) || Date.now() - t < 1296e5 : los >= todayKey()) return '';
+  /* seit: erster Tag, an dem nach dem letzten Gelingen vergeblich geschickt wurde; erst ein Versuch an einem späteren Tag zählt (war die App nur zu, ist der erste Versuch noch unterwegs) */
+  if (!isKey(seit) || los <= seit || (t && (seit <= keyOf(new Date(t)) || Date.now() - t < 1296e5))) return '';
   return Number(hInfo.server.s) === 401 ? 'Server: Schlüssel falsch' : n ? 'Server: seit ' + n + ' Tagen nichts mehr' : 'Server: noch nichts angekommen';
 }
 /* ---------- Heute: schnelle Übersicht (PLAN-GESUNDHEIT.md, Scheibe 1) ----------
@@ -9715,7 +9719,7 @@ function ueberHTML() {
 /* Unlesbarer alter Stand (v166 aufbewahrt, Audit 11.12.: „wird nie gemeldet“): als Datei sichern, direkt einlesen versuchen, oder bewusst verwerfen (zweiter Tipp).
    Eingelesen wird wie eine Sicherung (ergänzt, nichts Vorhandenes geht verloren); erst danach fällt der alte Stand weg. kputMsg: Satz nach einem Versuch. */
 let kputMsg = '', kputArm = false;
-const kputRoh = () => { try { return localStorage.getItem(LS + '.kaputt') || kaputtHier; } catch (e) { return kaputtHier; } };
+const kputRoh = () => { try { return kaputtHier || localStorage.getItem(LS + '.kaputt') || ''; } catch (e) { return kaputtHier; } };
 function kaputtHTML() {
   const n = kputRoh().length;
   return '<p class="note">Beim Start ließ sich dein gespeicherter Stand nicht lesen. Stride. hat neu begonnen und den alten Stand (' + (n < 1e6 ? Math.max(1, Math.round(n / 1024)) + ' KB' : kg(n / 1048576, 1) + ' MB') + ') unverändert aufbewahrt.</p>' +
@@ -9730,15 +9734,16 @@ async function kputAct(a) {
   if (!roh) { kputMsg = ''; return eGeh('', true); }
   if (a === 'kputSich') { const r = await dateiRaus(roh, 'track-alter-stand-' + todayKey() + '.json', 'Alter Stand von Stride.'); msg(r === 'ok' ? 'Als Datei gesichert.' : r === 'ab' ? 'Abgebrochen.' : 'Die Datei konnte nicht gespeichert werden.'); return; }
   if (a === 'kputEin') {
-    try { importData(alsSicherung(JSON.parse(roh))); } catch (e) { msg(e && e.message === 'speicher' ? BK_VOLL : 'Lässt sich nicht lesen. Sichere ihn als Datei.'); return; }
-    kaputtHier = ''; try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
+    const hier = !!kaputtHier; try { importData(alsSicherung(JSON.parse(roh))); } catch (e) { msg(e && e.message === 'speicher' ? BK_VOLL : 'Lässt sich nicht lesen. Sichere ihn als Datei.'); return; }
+    if (!hier) try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}   // nur den gezeigten Stand; eine ältere Kopie bleibt für sich
     kputMsg = ''; kputArm = false; haptik('erfolg'); eGeh('', true); setBk('Alter Stand eingelesen. Was er enthielt, ist wieder da; Neueres bleibt.');
     return;
   }
   if (a === 'kputWeg') {
     if (kputArm && zuSchnell(kputT)) return;
     if (!kputArm) { kputArm = true; kputT = performance.now(); const b = edlg.querySelector('[data-h="kputWeg"]'); if (b) b.textContent = 'Wirklich verwerfen? Noch einmal tippen.'; return; }
-    kaputtHier = ''; try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
+    if (kaputtHier) { kaputtHier = ''; saveLocal(); }   // was er inzwischen eingetragen hat, wird jetzt gespeichert
+    else try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
     kputMsg = ''; kputArm = false; haptik('loeschen'); eGeh('', true);
   }
 }
@@ -9749,7 +9754,7 @@ async function kputAct(a) {
    Nicht gelöscht werden die Sicherungen: die Dateien der iPhone-App, die Kopie im gewählten Ordner, track-sicherung auf dem Server. takt.sRuh (wird gesetzt) lässt sie ruhen,
    bis er selbst etwas einträgt oder einliest (sDarf): Was aus Health zurückkommt, überschreibt sie nicht. Die Merker des Servers (takt.svs, takt.svn) bleiben aus demselben Grund.
    takt.hgwRuh (bleibt, wird gesetzt): Die iPhone-App löschte sonst seine früheren Gewichte in Health (hgwRuht). */
-const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svg', 'takt.diag', 'takt.diagp', 'takt.verl', 'takt.svh'];   /* dazu die Messpunkte (Zeiten seines Schlafs und seiner Messungen; Audit 21.12., T3-7) */
+const WEG_LS = ['takt.v1', 'takt.v1.kaputt', 'takt.backup', 'takt.recap', 'takt.sortiert', 'takt.termine', 'takt.hgw', 'takt.hgwTag', 'takt.svg', 'takt.diag', 'takt.diagp', 'takt.verl', 'takt.svh', 'takt.svv'];   /* dazu die Messpunkte (Zeiten seines Schlafs und seiner Messungen; Audit 21.12., T3-7) */
 const wegdlg = $('#wegsheet');
 let wegSchritt = 1;
 const wegWort = () => /^löschen$/i.test((($('#weg-wort') || {}).value || '').trim());
@@ -9964,12 +9969,14 @@ function melde(t) {
   toastOff(); toastEl.firstElementChild.textContent = t; toastEl.classList.add('nur');
   (document.querySelector('dialog[open]:not(.zu)') || document.body).appendChild(toastEl); toastZeig(); meldT = setTimeout(toastOff, 6000);
 }
+const seiteJ = () => JSON.stringify({ S, LY, W, MF, MY, T, K, N, E });   // der Stand der Seite, wie saveLocal ihn schreibt
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[id$="-del"], [data-vdel], [data-undo]'); if (!b) return;
   /* Scheiterte das letzte Speichern, ist der Stand der Seite neuer als der im Speicher */
-  let before = null; try { before = ungesichert ? JSON.stringify({ S, LY, W, MF, MY, T, K, N, E }) : localStorage.getItem(LS); } catch (x) {}
+  let before = null; try { before = ungesichert ? seiteJ() : localStorage.getItem(LS); } catch (x) {}
+  const vonSeite = ungesichert;
   const dlg = b.closest('dialog');   // jetzt merken: Die Liste wird gleich neu gezeichnet, dann hängt der Knopf nicht mehr im Blatt
-  setTimeout(() => undoAn(before, b.dataset.undo ? b.dataset.undo : b.id === 'l-del' ? 'Training verworfen' : 'Gelöscht', dlg), 0);   // P4: eigener Text in data-undo („Plan übernommen“)
+  setTimeout(() => vonSeite && seiteJ() === before ? 0 : undoAn(before, b.dataset.undo ? b.dataset.undo : b.id === 'l-del' ? 'Training verworfen' : 'Gelöscht', dlg), 0);   // P4: eigener Text in data-undo („Plan übernommen“)
 }, true);
 /* „Rückgängig“ für eine Änderung seit before (Stand von takt.v1 davor); auch ohne Knopf mit data-undo, wenn die Änderung erst ein Blatt darüber fertig wird (P5: Ersatzübung aus „Übung wählen“) */
 function undoAn(before, text, dlg) {
@@ -11714,12 +11721,13 @@ function blEbeneHTML(k) {
   const b = blBand(w, tag);
   const pts = []; l.forEach(q => { const p = pts[pts.length - 1]; if (p && p.i === q[0]) p.v.push(q[1]); else pts.push({ i: q[0], t: q[3], v: [q[1]] }); });
   const g = pts.length >= 2 ? gHuelle(nSVG(pts.map(q => { const y = schnitt(q.v); return [q.i, y, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + blZahl(w, y) + u]; }), w.k === 'ht' ? b : null, [], w, slDaten(z, tag), pts.length - 1, [0, z.k - 1], true, w.k === 'ht' ? undefined : b), 'nk-card') : ZR_LEER;
-  return '<section class="hero w-hero"><p class="date">' + (v != null ? 'Heute' : 'Zuletzt · ' + dKurzJ(l[l.length - 1][2])) + '</p><h1><span class="num">' + blZahl(w, v != null ? v : l[l.length - 1][1]) + '</span>' + (w.u ? '<span class="unit">' + w.u + '</span>' : '') + '</h1>' +
+  return '<section class="hero w-hero"><p class="date">' + (v != null ? 'Heute' : 'Zuletzt · ' + dKurzJ(l[l.length - 1][2])) + '</p><h1><span class="num">' + blZahl(w, v != null ? v : l[l.length - 1][1]) + '</span>' + (w.u ? '<span class="unit">' + blU(w, v != null ? v : l[l.length - 1][1]) + '</span>' : '') + '</h1>' +
     '<p class="sub">Ø ' + (w.k === 'ex' ? 'je Tag mit Training ' : slRN(slR()) + ' ') + blZahl(w, m) + u + (b ? ' · üblich ' + blZahl(w, b[0]) + '–' + blZahl(w, b[1]) + u : '') + '</p></section>' + slZeile(z, tag) + g +
-    (hi[1] === lo[1] && l.length < 2 ? '' : '<div class="figs">') + (hi[1] === lo[1] && l.length < 2 ? '' : fig(blZahl(w, hi[1]), w.u, 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]), w.u, 'Tiefster · ' + dKurzJ(lo[2])) + '</div>');
+    (hi[1] === lo[1] && l.length < 2 ? '' : '<div class="figs">') + (hi[1] === lo[1] && l.length < 2 ? '' : fig(blZahl(w, hi[1]), blU(w, hi[1]), 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]), blU(w, lo[1]), 'Tiefster · ' + dKurzJ(lo[2])) + '</div>');
 }
 /* Werte, die über den Tag wachsen: Vormittags liegen sie von selbst tief. Heute gibt es dafür kein „unter normal“ und keinen Platz als tiefster Tag oder im Schnitt (Nacht 23./24.12.) */
 const blWaechst = w => ['bl', 'ex', 'en', 'sc', 'lz'].indexOf(w.k) >= 0;
+const blU = (w, v) => w.k === 'lz' && Math.abs(Math.round(v)) === 1 ? 'Punkt' : w.u;
 function blKachel(w, tag) {
   const v = w.v(tag); if (v == null) return '';
   /* Verlauf der 30 Tage (blBand) nur, wo ein eigener Bereich daraus entsteht: „Gegen Ziel“ und „Verhältnis“ haben keinen, und ihre 31 Tage kosteten bei jedem Zeichnen rund 0,2 s (Audit 21.12., T1b-8) */
@@ -11731,7 +11739,7 @@ function blKachel(w, tag) {
   const z = blZahl(w, v);
   const bb = b ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : null;
   /* Bausitzung 2 (sein Wort 21.12.: „von jeder dieser Kacheln eine tiefer liegende Ebene“): ein Tipp öffnet das Blatt des Werts (blEbeneHTML); bis v328 ohne Tipp */
-  return '<button type="button" class="gwk" style="--pg:var(--pf-' + w.f + ')" data-g="blw" data-v="' + w.k + '" aria-label="' + esc(w.n + ' ' + z + ' ' + w.u + (st ? ', ' + st : '') + ', Verlauf öffnen') + '"><span class="nw-n">' + w.n + '</span><b>' + z + (w.u ? '<small>' + w.u + '</small>' : '') + '</b>' +
+  return '<button type="button" class="gwk" style="--pg:var(--pf-' + w.f + ')" data-g="blw" data-v="' + w.k + '" aria-label="' + esc(w.n + ' ' + z + ' ' + blU(w, v) + (st ? ', ' + st : '') + ', Verlauf öffnen') + '"><span class="nw-n">' + w.n + '</span><b>' + z + (w.u ? '<small>' + blU(w, v) + '</small>' : '') + '</b>' +
     (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</button>';
 }
 /* Karte Stress (Heute und Seite Belastung; seine Wahl B aus Tafel 7): jetzt mit Stufe, die Linie des Tages, darunter höchster, niedrigster, Ø; Tipp öffnet das Blatt Stress */
@@ -12904,6 +12912,7 @@ function svSenden() {
   const docs = svDocs(tag !== todayKey());
   if (!Object.keys(docs).length) return;   // ruht nach dem Löschen und keine Nacht: nichts zu senden
   hPost({ art: 'server', docs });
+  try { const v = localStorage.getItem('takt.svv') || '', t = Number(hInfo.server.t) || 0; if (!isKey(v) || (t && v <= keyOf(new Date(t)))) localStorage.setItem('takt.svv', todayKey()); } catch (e) {}   // svDue
   const mk = Object.keys(docs).filter(n => n.indexOf('track-nacht-') === 0 && docs[n].indexOf('"kurven"') >= 0).map(n => n.slice(12)), alt = svKurvenTage();
   if (mk.some(t => alt.indexOf(t) < 0)) try { localStorage.setItem(SV_N, JSON.stringify(alt.concat(mk.filter(t => alt.indexOf(t) < 0)).sort().slice(-40))); } catch (e) {}
   if (tag !== todayKey() && !sRuht() && hatDaten()) try { localStorage.setItem(SV_S, todayKey()); } catch (e) {}   // auch wenn sie zu groß war: nicht bei jedem Verlassen neu bauen
