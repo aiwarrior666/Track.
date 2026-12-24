@@ -571,7 +571,8 @@ lauf(async () => {
   /* 14b. Zeiträume im Blatt Stress (sein Wort 24.12.: „nur Trainingszeit und nur Schlaf“): Flächen und Symbole nur für Schlaf (Mond) und Training (Hantel), genau so lang, wie sie dauerten;
           die Linie läuft durch. Bis v340 dazu „ohne Uhr“, „Bewegung“ und die Stunde nach dem Training. Die Nacht endet 5:20, jetzt 12:00, Breite 330 = 24 Std.
           Training 10:30–11:00 (zt): x = 630 ÷ 1440 · 330 = 144,4; Breite 30 ÷ 1440 · 330 = 6,9.
-          Gegenfälle ohne jede weitere Fläche: 65 min ohne Messung, Uhr nach dem Aufwachen abgelegt, 30 min Gehen, nichts mehr gemessen seit 3 Std. Ein Lauf aus Health (11:15–11:35:
+          Seit v349 (seine Wahl B) dazu die Uhr, wo über eine Stunde nichts gemessen wurde: 8:55 bis 10:00 (x 122,6; Breite 65 ÷ 1440 · 330 = 14,9), nach dem Aufwachen 5:20 bis 8:00 (x 73,3; Breite 36,7).
+          Gegenfälle ohne weitere Fläche: 30 min Gehen, nichts mehr gemessen seit 3 Std. Ein Lauf aus Health (11:15–11:35:
           x 154,7; Breite 4,6) und ein Training, das nur die Uhr kennt (alle 5 s Puls 120 von 9:00 bis 9:20: x 123,8; Breite 4,6), bekommen ihre Fläche auch.
           Abstand zur Karte „Hoch, Mittel, Gering“ 12 px (bis v319 0). */
   {
@@ -591,11 +592,11 @@ lauf(async () => {
           linien: s.querySelectorAll('path.st-l').length, abstand: Math.round(zt.top - k.bottom), imBild: sy.every(e => { const b = e.getBoundingClientRect(); return b.top >= k.top && b.bottom <= k.bottom && b.left >= k.left && b.right <= k.right; }) }; });
       await browser.close(); return [r, fehler.length]; };
     const m = await blatt({ luecke: true, zt: [[a8 + 2.5 * H, a8 + 3 * H]] });
-    gleich('Blatt Stress: eine Fläche, genau über dem Training (10:30–11:00); die Stunde ohne Messung bleibt ohne', [m[0].fl, m[1]], [[[144.4, 6.9]], 0]);
-    gleich('… Symbole Mond und Hantel über dem Feld und in der Karte, je Zeitraum eine Kante, keine Wörter, eine Linie', [m[0].sym, m[0].kanten, m[0].worte, m[0].linien, m[0].imBild], [['mond', 'tr'], 2, 0, 1, true]);
+    gleich('Blatt Stress: Flächen genau über dem Training (10:30–11:00) und über der Zeit ohne Messung (8:55–10:00)', [m[0].fl, m[1]], [[[122.6, 14.9], [144.4, 6.9]], 0]);
+    gleich('… Symbole Mond, Uhr und Hantel über dem Feld und in der Karte, je Zeitraum eine Kante, keine Wörter, eine Linie', [m[0].sym, m[0].kanten, m[0].worte, m[0].linien, m[0].imBild], [['mond', 'uhr', 'tr'], 3, 0, 1, true]);
     gleich('… 12 px zwischen Tageslinie und der Karte „Hoch, Mittel, Gering“', m[0].abstand, 12);
     const nurMond = async (n, o) => { const g = await blatt(o); gleich('Gegenfall: ' + n + ' → nur der Mond über dem Schlaf, keine Fläche', [g[0].fl, g[0].sym, g[0].kanten, g[0].linien, g[1]], [[], ['mond'], 1, 1, 0]); };
-    await nurMond('durchgehend gemessen, kein Training'); await nurMond('Uhr nach dem Aufwachen abgelegt', { ab8: true }); await nurMond('30 Minuten Gehen mit ruhigem Puls', { gehen: true });
+    await nurMond('durchgehend gemessen, kein Training'); { const g = await blatt({ ab8: true }); gleich('Uhr nach dem Aufwachen abgelegt: Fläche vom Aufwachen bis zur ersten Messung, nicht über dem Schlaf', [g[0].fl, g[0].sym, g[0].kanten, g[1]], [[[73.3, 36.7]], ['mond', 'uhr'], 2, 0]); } await nurMond('30 Minuten Gehen mit ruhigem Puls', { gehen: true });
     gleich('Training seit 3 Std vorbei, nichts mehr gemessen: die Fläche bleibt so lang wie das Training', (await blatt({ zt: [[a8 + 2.5 * H, a8 + 3 * H]], jetzt: 14 }))[0].fl, [[144.4, 6.9]]);
     gleich('Lauf aus Health: Fläche über dem Lauf', (await blatt({ lauf: [a8 + 3.25 * H, a8 + 3.25 * H + 12e5] }))[0].fl, [[154.7, 4.6]]);
     const g5 = await blatt({ dicht: true }); gleich('Training, das nur die Uhr kennt (dicht gemessen): Fläche mit Hantel', [g5[0].fl, g5[0].sym], [[[123.8, 4.6]], ['mond', 'tr']]);
