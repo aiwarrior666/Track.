@@ -181,7 +181,7 @@ Ausnahmen mit Grund, bleiben:
 - Unschärfe der Menüs mit `saturate(1.2)`, Leiste und Hinweis 1.8: Im Menü schlug sonst Grün durch.
 - Aktion in der Überschrift ist nur nach oben 44 hoch: Darunter beginnt die Karte.
 - „Training verwerfen“ ist rote Schrift ohne Fläche: soll leise sein. Nebenknopf neben dem Hauptknopf (`.duo`) trägt Gewicht 600: beide gleich laut.
-- Reiter mit Symbol und Wort (seit v329): gleich breite Felder; die Tippfläche ragt nicht seitlich in den Nachbarn (`.subtabs.sym button::after`). Im Training stehen sie kompakt links, damit „Monat | Jahr“ rechts daneben bleibt.
+- Reiter mit Symbol und Wort (seit v329): gleich breite Felder; die Tippfläche ragt nicht seitlich in den Nachbarn (`.subtabs.sym button::after`). Seit v341 auch im Training volle Breite; „Monat | Jahr“ steht rechts in der Zeile des Monats (seine Wahl A, 24.12.).
 - Große Zahl 40 statt 46 bei 320 px Breite; die Zahl in den Karten auf Heute wächst mit der Höhe der Karte (größter Wert ist eine Stufe).
 - Rundung 22 an Feld mit mehreren Zeilen und an der Leiste „Anpassen“; 13 und 14 sind die halbe Höhe der beiden Schieber (Kapsel).
 - Die Reiter im laufenden Training haben 1 px mehr Kasten: Sonst schneidet die rollende Zeile das äußere Pixel des Rings ab.
