@@ -120,6 +120,15 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 - **Frühere Tage** (seit v342 siehe oben): `stNachholen` rechnet die 30 Tage davor aus Health nach (Kennungen `sn1`, `sn2` der Nachricht `nacht`, zwei Stücke zu 12 Std, höchstens 3000 Schritt-Stücke je Stück). Antwortet Health nicht, kommt der Tag beim nächsten Start wieder dran.
 - **Offen:** frischer Prüfer über die Rechnung (sein Ja). Der Vorschlag darunter bleibt liegen: „bei Stress erstmal heute lassen“.
 
+## Belastung: nächster Auftrag (24.12., sein Wort: „belastung genauso durcharbeiten“; eigene Sitzung, noch nichts gemacht)
+Genauso gründlich wie Stress, Erholung und Schlaf: Baustein für Baustein, Forschung mit DOI, andere Apps, mehrere Rechnungen an seinen Daten gegeneinander, dann Empfehlung und sein Ja, erst danach bauen.
+- **Heute:** `blTag` (TRIMP nach Banister ab 30 % der Reserve, Sättigung 1 − e^(−TRIMP/110)), `blKraft` (0,5 bis 4 je Satz), `blZielB` (Schnitt der 14 Tage davor × Erholung, ± 10), `blVerh` (7 gegen 28 Tage). Stand und Regeln: „Rechnung in Stride.“ unten.
+- **Offene Fragen:** Was zählt ein harter Satz gegen eine Minute Laufen (geschätzt, nie geprüft; der Puls unterschätzt Krafttraining)? Ist 110 die richtige Sättigung, und trennt die Zahl seine Tage? Zählt die Zeit nach dem Training und Alltag mit erhöhtem Puls mit, soll sie das? Gespeicherter und live gerechneter Tag weichen ab (Kommentar in `stAntwort`, Audit T1b-6). Taugt das Verhältnis 7 zu 28 (umstritten)? Ist ein Ziel aus dem eigenen Schnitt sinnvoll, wenn der Schnitt zu niedrig oder zu hoch ist?
+- **Andere:** Whoop Strain (0 bis 21, Herz und Muskeln getrennt), Bevel Strain, Apple Trainingsbelastung (Anstrengung 1 bis 10 × Dauer), Garmin (EPOC), Foster (Gefühl × Dauer).
+- **Daten:** am Server `track-koerper` (Belastung, Trainingsminuten, Tagespuls, Nacht danach), `track-gym` (Sätze, Minuten, Puls), `track-laeufe`, `track-tag-…` (zwei Rohtage). Zahlen nur im Chat.
+- **Wege, die sich beim Stress bewährt haben:** jede zweite Messung gegen die übrigen (Verlässlichkeit), unabhängige Größe als Prüfstein (hier: HRV und Ruhepuls der Nacht danach), eine zweite, unabhängig geschriebene Rechnung in `tests/`, Schwächen des eigenen Vorschlags mit aufschreiben, höchstens eine Frage am Ende.
+- **Dabei mit entscheiden:** 15 min mehr Schlafziel nach einem sehr harten Tag und Hinweis bei spätem Training (Vorschlag unten, sein Ja fehlt); eine Frage nach der Anstrengung am Abend als Prüfstein.
+
 ## Stress seit v342 (24.12., sein Wort: „alles einbauen mit b“)
 Gebaut nach der Fassung unten; im Code `stRechne`, `stHrv`, `stSchlaf`, `stSkala`, `stFrueher`, `stSatz`, `stNachholen`. Beim Bauen festgelegt oder geändert:
 - **Glätten nach Zeit, nicht nach Zahl:** Was 5 min her ist, zählt noch halb, gleich wie dicht gemessen wurde. Nach Zahl gerechnet hätte die Linie nach dichtem Messen bis zu einer halben Stunde geklebt (beim Gegenrechnen gefunden).
