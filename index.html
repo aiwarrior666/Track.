@@ -2234,7 +2234,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v339</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v340</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4764,8 +4764,8 @@ function lFazit(r, alle) {
   /* Tempo mit erkanntem Block (iv): Ein- und Auslaufen zählen nicht mit, sonst hieß jeder saubere Tempolauf „Tempo schwankt“. Mehrere Blöcke: das Tempo der Blöcke. Einer: so viele Kilometer,
      wie sicher ganz in ihm liegen (einer weniger als seine Länge), dort, wo sie am schnellsten sind; ein Einbruch am Ende bleibt so im Fenster */
   const fenster = (l, n) => { let b = l.slice(0, n); for (let k = 1; k + n <= l.length; k++) { const q = l.slice(k, k + n); if (mittelV(q) < mittelV(b)) b = q; } return b; };
-  const bl = r.iv && r.iv.filter(b => b[0] >= 400), kt = r.a !== 'tp' ? [] : !bl || !bl.length ? kmV : bl.length > 1 ? bl.map(b => b[1] / b[0] * 1000) : fenster(kmV, Math.max(2, Math.floor(bl[0][0] / 1000) - 1));
-  if (r.a === 'tp' && kt.length >= 2) { const m = mittelV(kt), s = mittelV(kt.map(v => Math.abs(v - m))); return s <= 8 ? ['up', 'Tempo sauber gehalten', 'km-Zeiten nur ±' + n0(s) + ' s auseinander'] : ['down', 'Tempo schwankt', 'km-Zeiten ±' + n0(s) + ' s auseinander']; }
+  const bl = r.iv && r.iv.filter(b => b[0] >= 400), mehr = !!bl && bl.length > 1, kt = r.a !== 'tp' ? [] : !bl || !bl.length || (!mehr && bl[0][0] < 2000) /* nur ein Endspurt */ ? kmV : mehr ? bl.map(b => b[1] / b[0] * 1000) : fenster(kmV, Math.max(2, Math.floor(bl[0][0] / 1000) - 1));
+  if (r.a === 'tp' && kt.length >= 2) { const m = mittelV(kt), s = mittelV(kt.map(v => Math.abs(v - m))); return s <= 8 ? ['up', 'Tempo sauber gehalten', (mehr ? 'Blöcke' : 'km-Zeiten') + ' nur ±' + n0(s) + (mehr ? ' s je km auseinander' : ' s auseinander')] : ['down', 'Tempo schwankt', (mehr ? 'Blöcke' : 'km-Zeiten') + ' ±' + n0(s) + (mehr ? ' s je km auseinander' : ' s auseinander')]; }
   if (r.a === 'is' && r.iv) { const d = dIv(r); return [d ? d.c : '', ivText(r.iv) + ' mit ' + kg(ivKmh(r.iv)) + ' km/h', d ? d.t + ' gegen das letzte ähnliche Intervall' : 'Erstes Intervall dieser Art']; }
   if (r.a === 'wk') { const vd = bestForm(alle.filter(q => q.d < r.d), r.d); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; return [d <= 0 ? 'up' : 'down', d <= 0 ? 'Schneller als vorhergesagt' : 'Langsamer als vorhergesagt', fmtDauer(Math.abs(d)) + (d <= 0 ? ' unter' : ' über') + ' der Prognose von ' + fmtDauer(p)]; } }
   return ['', LART_N[r.a] || 'Lauf', effT];
@@ -12093,7 +12093,7 @@ const uhrPuls = list => { const v = list.filter(x => typeof x === 'number' && x 
 /* Woher ein Lauf stammt: '' von Hand, 'k' Kurzbefehl (Kennung k + Minute des Beginns), 'h' Health (Kennung von Apple) */
 const laufQuelle = h => !h ? '' : h.charAt(0) === 'k' ? 'k' : 'h';
 function healthRuns(list) {
-  const p = { runs: {}, hk: {} }, have = tRuns(), tk = todayKey(); let n = 0, besser = false, kand = null; const dopp = {};
+  const p = { runs: {}, hk: {} }, have = tRuns(), tk = todayKey(); let n = 0, besser = false, kand = null, erledigt = false;
   (Array.isArray(list) ? list : []).forEach(x => {
     const id = String((x && x.id) || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
     if (!id || p.hk[id] || !isFinite(x.t)) return;
@@ -12110,7 +12110,8 @@ function healthRuns(list) {
     /* Steht am selben Tag schon ein Lauf aus einer anderen Quelle (von Hand, oder Health gegen Kurzbefehl) mit fast gleicher Strecke oder fast gleicher Dauer (bis 10 %), ist es derselbe:
        Er kommt nicht doppelt. Zwei Läufe aus derselben Quelle sind zwei Läufe. */
     if (have.some(o => o.d === r.d && (laufQuelle(o.h) || o.hq || '') !== laufQuelle(id) && (Math.abs(o.m - r.m) <= r.m * 0.1 || Math.abs(o.s - r.s) <= r.s * 0.1))) {
-      dopp[r.d] = Math.max(dopp[r.d] || 0, r.m);
+      /* Das Rennen steht schon von Hand da und trägt die Art von „Nächster Lauf“: Sie ist vergeben, Ein- und Auslaufen bekommen sie nicht */
+      if (E.lNext && r.d >= keyOf(addDays(parseKey(tk), -1)) && have.some(o => o.a === E.lNext && o.d === r.d && Math.abs(o.m - r.m) <= r.m * 0.1)) erledigt = true;
       /* v331: Fehlt dem Lauf von Hand der Puls, kommt er aus Health dazu. Strecke und Dauer bleiben seine; die Kennung hängt nicht am Lauf, sonst überschriebe die nächste Lieferung sie */
       const o = have.find(o => o.d === r.d && !o.h && !o.hq && o.hr == null && r.hr != null && Math.abs(o.m - r.m) <= r.m * 0.1 && Math.abs(o.s - r.s) <= r.s * 0.1);
       if (o) { p.runs[o.id] = { hr: r.hr }; o.hr = r.hr; }
@@ -12119,8 +12120,8 @@ function healthRuns(list) {
     if (E.lNext && !r.a && r.d >= keyOf(addDays(parseKey(tk), -1)) && (!kand || r.d > kand.r.d || (r.d === kand.r.d && r.m > kand.r.m))) kand = { r };   // „Nächster Lauf“ (18.12.): vom jüngsten Tag (heute oder gestern) der längste neue Lauf; der jüngste wäre nach einem Rennen das Auslaufen
     p.runs[newId()] = r; have.push(r); n++;
   });
-  if (kand && !(dopp[kand.r.d] > kand.r.m)) kand.r.a = E.lNext;   // steht das Rennen schon von Hand da, bekommt das Einlaufen die Art nicht. Prüfer 19.12.: nur ein Lauf bekommt sie
-  if (besser || Object.keys(p.hk).length) { tdoc.patch(p); if (kand) setE({ lNext: null }); renderTraining(); renderHome(); }
+  if (kand && !erledigt) kand.r.a = E.lNext;   // Prüfer 19.12.: nur ein Lauf bekommt die Art
+  if (besser || Object.keys(p.hk).length) { tdoc.patch(p); if (kand || erledigt) setE({ lNext: null }); renderTraining(); renderHome(); }
   detailsFragen();
   return n;
 }
@@ -12144,8 +12145,8 @@ function laufDetails(list) {
   const p = { runs: {} }, jung = keyOf(addDays(new Date(), -2)); let n = 0;
   (Array.isArray(list) ? list : []).forEach(x => {
     const id = x && Object.keys(T.runs).find(k => T.runs[k] && T.runs[k].h === x.id); if (!id) return;
-    const d = detailVon(x, T.runs[id]), war = T.runs[id];
-    if (war.dv === 1) for (const k in d) if (k !== 'dv' && d[k] == null && war[k] != null) d[k] = war[k];   // eine spätere, ärmere Antwort nimmt nichts weg, was schon da war
+    const d = detailVon(x, T.runs[id]), war = T.runs[id], neu = !!d.ku;
+    if (war.dv === 1) for (const k in d) if (k !== 'dv' && d[k] == null && war[k] != null && !(neu && ['iv', 'dr', 'km', 'be'].indexOf(k) >= 0)) d[k] = war[k];   // eine spätere, ärmere Antwort nimmt nichts weg, was schon da war; kommt die Strecke neu, gilt ihre Rechnung ganz (leer heißt dann: keine Abschnitte)
     /* Puls oder Strecke fehlt noch: Die Uhr liefert oft nach. Was da ist, steht sofort am Lauf (Nacht 23./24.12.: ein Lauf ohne Puls blieb zwei Tage leer); dv 1 heißt, bei der nächsten Auskunft wird wieder gefragt */
     if ((!d.hz || !d.ku) && T.runs[id].d >= jung) { d.dv = 1; if (!(d.km || d.rt || d.ku || d.hz) || Object.keys(d).every(k => JSON.stringify(d[k] == null ? null : d[k]) === JSON.stringify(T.runs[id][k] == null ? null : T.runs[id][k]))) return; }
     p.runs[id] = d; n++;
