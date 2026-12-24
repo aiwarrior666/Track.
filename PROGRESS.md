@@ -136,7 +136,7 @@ Regel seit 18.12.2026 (sein Wort): Apps baut nur sein Mac, nie ein Rechner von G
 - SideStore: nichts offen. `ios/sidestore-bau.sh` lief am 18.12. am Mac durch (Xcode 27.3, 27,4 MB, Patch im Programm; `IPHONE.md`, „SideStore mit Health“). `SideStore.ipa` liegt in iCloud Drive im Ordner „Track.“ nur als Vorrat: nicht installieren, das installierte SideStore läuft.
 
 ## Nächste Schritte
-- **Zuerst:** seine Rückmeldung zu v346 am iPhone. Danach Alter mit einheitlichem Vergleich.
+- **Zuerst:** sein Ja zum Vorschlag Alter (`PLAN-BELASTUNG.md`, „Alter: große Analyse und Vorschlag“), dann Tafel mit drei Varianten, dann bauen. Dazu seine Rückmeldung zu v346 am iPhone.
 - **Übergabe 21.12. (sein Wort: „neue Sitzung für größeren Umbau jetzt“):** Diese Sitzung ist abgeschlossen, Stand v324 live, `main` = Zweig `claude/eloquent-curie-281u26`. Das Thema des Umbaus hat er noch nicht genannt: in der neuen Sitzung zuerst fragen bzw. seinem Auftrag folgen. Offen aus dieser Sitzung: Prüf-Agent über die neuen Rechnungen von v323 (nur auf sein Ja); am iPhone v323 und v324 prüfen (Liste unter „Am iPhone noch zu prüfen“).
 - **Nacht-Bau als feste Reihe (sein Wort 17.12. spät: „ich will die Nacht immer gut nutzen“; Paket der ersten Nacht oben unter „Aktueller Stand“):** ab der nächsten Nacht je Nacht ein Bereich wie ein Nutzer durchgehen (Heute, Planer, Gewicht, Finanzen, Cardio; sein Plan vom 25.11.), dazu, was er tagsüber notiert. Veröffentlichen nur auf sein Wort.
 - Zu Beginn einer neuen Sitzung: `CLAUDE.md` und diese Datei lesen (das genügt), seinen Wunsch umsetzen, kurz antworten. `IPHONE.md` und `BEREICHE.md` nur bei Bedarf.
