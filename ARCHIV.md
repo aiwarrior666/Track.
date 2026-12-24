@@ -4,6 +4,11 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus PROGRESS.md
 
+- **v341 (24.12. vormittags, sein Wort zu den vier Tafeln und zum Stress; `alle.js` „Alle Tests stimmen“, Grenztage mit nachrechnen und schlaf grün):**
+  - Stress zeigt immer alles („nur wirklich, wenn ich trainiere, nicht … nur Trainingszeit und nur Schlaf“): jede Messung zählt, auch bei hohem Puls, beim Gehen, nach dem Training und im Schlaf; heraus fällt nur die Trainingszeit (Einheit aus Stride., Lauf aus Health, oder was die Uhr als Training dicht mitmisst). Flächen nur noch Schlaf und Training. Gehen wird mit dem abgezogen, was es selbst kostet. Aufbau der Seite wie bisher („bei Stress erstmal heute lassen“).
+  - Die 30 Tage davor rechnet die App einmal aus Health nach (`stNachholen`), damit der übliche Bereich stimmt; bis dahin steht „nach 7 Tagen mit Messungen“.
+  - Training: Reiter immer in voller Breite, „Monat | Jahr“ neben dem Monat (seine Wahl A). Blatt eines Schlafwerts: letzte Nacht und Schnitt nebeneinander (B). Phasenkarte mit „normal“ je Phase, Tipp öffnet ihr Blatt, Kacheln Tief, REM, Kern weg (A).
+  - Prüfungen: `tests/bedienung.js` (Teile `phasen`, `reiter`, `stressTage`, `stressTraining`), `nachrechnen.js` und `schlaf.js` nach der neuen Regel von Hand neu gerechnet. Ein frischer Prüfer steht aus; sinnvoll erst nach der nächsten Rechnung.
 - **v340 (24.12. morgens, letzter frischer Prüfer über v339):** vier Feinheiten im Cardio. Endspurt macht aus einem gleichmäßigen Tempolauf kein „schwankt“; „Nächster Lauf“ geht nicht an einen längeren Lauf von Hand verloren und ist verbraucht, wenn das Rennen schon dasteht; erfundene Abschnitte aus einer lückenhaften ersten Antwort bleiben nicht hängen. Prüfungen: `tests/bedienung.js`, `uhrLaeufe`.
 - **v339 (Nacht 23./24.12., dritter Teil desselben Auftrags):** Cardio mit Uhr-Daten und alle Wörter der App, von zwei frischen Prüfern durchgegangen.
   - Cardio: Ein sauberer Tempolauf heißt nicht mehr „Tempo schwankt“ (Ein- und Auslaufen zählen nicht mit); Läufe unter zehn Minuten zählen bei den Kilometern, aber in keinem Vergleich und nicht im Fortschritt; ein Lauf ohne Puls zeigt sofort Karte und Abschnitte; ein Rennen über 9,99 km ist eine 10-km-Bestzeit; „Nächster Lauf: Wettkampf“ landet beim Rennen, nicht beim Auslaufen; Zone 2 und Drift stehen nur bei lockeren Läufen.

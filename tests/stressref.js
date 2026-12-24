@@ -25,9 +25,10 @@ function tag(l, karte, tr) {
   const avg = q => { const g = q.reduce((s, y) => s + y.g, 0); return g ? Math.round(q.reduce((s, y) => s + y.v * y.g, 0) / g) : null; }, zeit = f => Math.round(v.filter(f).reduce((s, y) => s + y.g, 0) / MIN);
   return { sz: [avg(v), avg(v.filter(y => !y.n)), avg(v.filter(y => y.n)), Math.max(...v.map(y => y.v)), Math.min(...v.map(y => y.v))], sm: [zeit(y => y.v < 34), zeit(y => y.v >= 34 && y.v < 67), zeit(y => y.v >= 67)], letzte: v[v.length - 1].v };
 }
-/* Drei Punkte der Skala aus Tagen [{ sx, m0, schlaf }], alle mit mehr als 7 Nächten und Tagen */
+/* Drei Punkte der Skala aus Tagen [{ sx, m0, schlaf }], alle mit mehr als 7 Nächten und Tagen: unten je Nacht die ruhigste Viertelstunde, davon der 20-%-Punkt; Mitte der Median aller wachen;
+   oben je Tag der 98-%-Punkt der wachen, davon der 80-%-Punkt */
 function punkte(tage) {
-  const s = [], w = []; tage.forEach(d => d.sx.forEach((x, k) => { if (x === null) return; const t = d.m0 + (k + 0.5) * VIERTEL; (d.schlaf.some(q => t >= q[0] && t < q[1]) ? s : w).push(x / 100); }));
-  const a = anteil(s, 0.02), b = Math.max(a + 0.2, median(w)); return [a, b, Math.max(b + 0.15, anteil(w, 0.98))];
+  const je = tage.map(d => { const s = [], w = []; d.sx.forEach((x, k) => { if (x === null) return; const t = d.m0 + (k + 0.5) * VIERTEL; (d.schlaf.some(q => t >= q[0] && t < q[1]) ? s : w).push(x / 100); }); return { s, w }; });
+  const a = anteil(je.map(d => sort(d.s)[0]), 0.2), b = Math.max(a + 0.2, median([].concat(...je.map(d => d.w)))); return [a, b, Math.max(b + 0.15, anteil(je.map(d => anteil(d.w, 0.98)), 0.8))];
 }
 module.exports = { roh, skala, viertel, tag, punkte, median, anteil, mittel };
