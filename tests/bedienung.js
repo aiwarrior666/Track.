@@ -712,6 +712,16 @@ lauf(async () => {
     gleich('Wörter in Werten stehen in der Textschrift, die Zahl daneben weiter in der Zahlenschrift', f.map(q => q.slice(1)).concat([[f.some(q => q[0] === 'Effizienz'), f.some(q => q[0] === 'locker')]]), f.map(() => [false, true]).concat([[true, true]])); gleich('keine Fehler', fehler, []); await browser.close();
   });
 
+  teil('rahmen', async () => {
+    /* v349 (sein Bild 24.12.): Safari gibt den Fokus beim Schließen eines Blatts an die angetippte Karte zurück und zeigt ihn an; Chromium tut das nur mit focusVisible, darum hier nachgestellt */
+    const { browser, page, fehler } = await auf(); await seite(page, 'gewicht', 'belastung'); const H = '#v-gewicht .bl-hero', rahmen = () => page.$eval(H, e => [document.activeElement === e, e.matches(':focus-visible'), getComputedStyle(e).outlineStyle]);
+    await page.click(H); await page.waitForTimeout(400); gleich('Karte Belastung öffnet ihr Blatt', await page.$eval('#ansheet', d => d.open), true); await blaetterZu(page);
+    await page.$eval(H, e => { e.blur(); e.focus({ focusVisible: true }); }); gleich('Nach dem Schließen: Karte hat den Fokus, aber keinen blauen Rand', await rahmen(), [true, true, 'none']);
+    await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab'); gleich('Gegenfall: mit der Tab-Taste einer Tastatur ist der Rahmen da', await rahmen(), [true, true, 'solid']);
+    await page.mouse.click(5, 5); await page.$eval(H, e => { e.blur(); e.focus({ focusVisible: true }); }); gleich('… und nach dem nächsten Tipp wieder weg', (await rahmen())[2], 'none');
+    gleich('keine Fehler', fehler, []); await browser.close();
+  });
+
   await Promise.all([0, 1, 2].map(async () => { while (teile.length) { const [n, f] = teile.shift(); try { await f(); } catch (e) { p.ok('Teil ' + n + ' läuft durch', false, String(e.message).split('\n')[0]); } } }));
   await p.ende(null, []);
 });

@@ -99,7 +99,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line
 button,.row,.hero,.top,.tabs,.sec,.chart,.a-graph,.figs,.sl-kopf,.sl-vg,.sl-best{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* v272 (sein Bild 12.12.): beim Ablesen markierte iOS sonst die Überschrift darüber */
 button{font:inherit;color:inherit;cursor:pointer}
 button:disabled{cursor:default;opacity:var(--gesperrt)}
-:focus-visible{outline:2px solid var(--at);outline-offset:2px}
+/* Rahmen um das gewählte Teil nur mit einer Tastatur (Klasse tasten am html, siehe „finger“). Sein Bild 24.12.: Nach dem Schließen eines Blatts gibt Safari den Fokus an die angetippte Karte zurück und zeichnete
+   den Rahmen, bis man woanders hintippte */
+:focus-visible{outline:none}
+:where(.tasten) :focus-visible{outline:2px solid var(--at);outline-offset:2px}
 dialog:focus,dialog:focus-visible{outline:none}
 
 .app{max-width:480px;margin:0 auto;padding:calc(12px + var(--ro)) 16px calc(82px + var(--unten));display:flex;flex-direction:column;min-height:100%}
@@ -3782,7 +3785,8 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () 
 /* Doppeltipp (Prüfer Nacht 23./24.12.): Der zweite Finger-Tipp trifft sonst das Blatt, das der erste gerade geöffnet hat („Starten“ öffnete gleich den Verlauf der ersten Übung, „Training beenden“ schloss den
    Rückblick ungelesen). Ein frisches Blatt nimmt 350 ms lang keinen Tipp an derselben Stelle an (woanders schon: „6“, „5“ im Zahlenblatt kommt schnell); eine scharfe Frage gilt frühestens nach 500 ms (zuSchnell) */
 let finger = false, fX = 0, fY = 0; const aufT = new Map(), zuSchnell = t => finger && performance.now() - t < 500;
-window.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch'; fX = e.clientX; fY = e.clientY; }, true);
+window.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch'; fX = e.clientX; fY = e.clientY; document.documentElement.classList.remove('tasten'); }, true);
+window.addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('tasten'); }, true);   // Rahmen um das gewählte Teil: erst mit der Tab-Taste, bis zum nächsten Tipp
 window.addEventListener('click', e => { const d = finger && e.isTrusted && e.target.closest && e.target.closest('dialog'), a = d && aufT.get(d); if (a && performance.now() - a[0] < 350 && Math.hypot(e.clientX - a[1], e.clientY - a[2]) < 40) { e.stopPropagation(); e.preventDefault(); } }, true);
 /* Das Blatt, das wirklich oben liegt: das zuletzt geöffnete, nicht das letzte im Dokument (Nacht 23./24.12.: „Noch nicht übernommen“ lag unsichtbar im Blatt darunter) */
 const oberstes = () => [...document.querySelectorAll('dialog[open]:not(.zu)')].reduce((a, d) => !a || (aufT.get(d) || [0])[0] >= (aufT.get(a) || [0])[0] ? d : a, null);
