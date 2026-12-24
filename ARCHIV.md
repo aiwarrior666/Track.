@@ -4,6 +4,10 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus PROGRESS.md
 
+- **v339 (Nacht 23./24.12., dritter Teil desselben Auftrags):** Cardio mit Uhr-Daten und alle Wörter der App, von zwei frischen Prüfern durchgegangen.
+  - Cardio: Ein sauberer Tempolauf heißt nicht mehr „Tempo schwankt“ (Ein- und Auslaufen zählen nicht mit); Läufe unter zehn Minuten zählen bei den Kilometern, aber in keinem Vergleich und nicht im Fortschritt; ein Lauf ohne Puls zeigt sofort Karte und Abschnitte; ein Rennen über 9,99 km ist eine 10-km-Bestzeit; „Nächster Lauf: Wettkampf“ landet beim Rennen, nicht beim Auslaufen; Zone 2 und Drift stehen nur bei lockeren Läufen.
+  - Wörter: Einzahl und Fälle („Supersatz: Klimmzüge“, „1 von 1 Einheit“, „früher als in den 4 Wochen davor“), „pro Monat“ überall, „×“ statt „mal“, „fehlender Schlaf“ statt „Schlafschuld“; drei Texte der iPhone-App (kommen mit dem nächsten Bau).
+  - Prüfungen: `tests/bedienung.js` (Teil `uhrLaeufe`).
 - **v338 (Nacht 23./24.12., zweiter Teil desselben Auftrags):** Funde aus zwei weiteren Prüfungen (Robustheit, Gestaltung). In Kürze:
   - Nichts geht mehr still verloren: halb getippter Lauf fragt beim Schließen nach; ein unberührtes Blatt, das über Mitternacht offen blieb, geht auf den neuen Tag mit; voller Speicher steht auf Heute, bis ein Speichern gelingt; ein unlesbarer Stand wird nie überschrieben, auch ohne Platz für die Kopie.
   - Vergessenes Training endet beim letzten Satz statt am Morgen (Dauer, Trainingszeit, Alter).

@@ -4764,7 +4764,7 @@ const kmPace = k => k[2] ? k[0] / k[2] * 1000 : k[0];
 const lFrueher = (r, alle) => laufKurz(r) ? [] : alle.filter(q => laufVor(q, r) < 0 && q.a === r.a && !laufKurz(q));
 /* Längster Lauf der 30 Tage vor dem Tag d in Metern, 0 ohne Lauf (v344). Bei 5205 Läufern begannen Überlastungen häufiger nach einem einzelnen Lauf, der mehr als 10 % länger war als der längste
    der 30 Tage davor, nicht nach einer Woche mit mehr Kilometern (doi.org/10.1136/bjsports-2024-109380). Beobachtung, kein Beweis: Die App nennt die Länge, sie warnt nicht. */
-const lLang = (d, alle) => { const von = keyOf(addDays(parseKey(d), -30)); return alle.reduce((a, q) => q.d < d && q.d >= von ? Math.max(a, q.m) : a, 0); };
+const lLang = (d, alle) => { const von = keyOf(addDays(parseKey(d), -30)); return alle.reduce((a, q) => q.d < d && q.d >= von && !laufKurz(q) ? Math.max(a, q.m) : a, 0); };
 const lBis = m => kg(Math.floor(m * 1.1 / 100) / 10, 1);   // Kilometer bis 10 % mehr, abgerundet
 /* Fazit in einem Satz: Kopf (fett, in der Farbe der Bewertung) und was dahinter steht */
 function lFazit(r, alle) {
@@ -11548,7 +11548,8 @@ function blTeile(d, tag) {
    (bv 1), oder ein Live-Stand, der älter ist als hh (30 s wie in blHH), gilt nur, solange hh nicht deutlich mehr zeigt: Sonst fehlte das Training danach, bis Health den Tag neu liefert.
    Deutlich heißt über das Anderthalbfache und 5 Punkte: hh zählt auch die Zeit nach dem Training mit und liegt darum immer etwas höher */
 function blHerz(tag) {
-  const x = T.kp[tag] || {}, y = BL_TEIL[tag] || (x.bv ? x : null), h = blHH(tag), z = BL_AB[tag] || {}, jung = BL_TEIL[tag] ? (z.l || 0) + 3e4 >= (z.h || 0) : x.bv === 2; if (!y && !h) return null;
+  const x = T.kp[tag] || {}, l = tag === todayKey() ? BL_TEIL[tag] : null, y = l || (x.bv ? x : null), h = blHH(tag), z = BL_AB[tag] || {}, jung = l ? (z.l || 0) + 3e4 >= (z.h || 0) : x.bv === 2;   // live nur heute: Bleibt die App über Nacht offen, gilt für gestern, was gespeichert ist
+  if (!y && !h) return null;
   const mx = blMax(tag), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92, a = E.sex === 'w' ? 0.86 : 0.64;   /* beide Faktoren je Geschlecht (Audit 21.12., T8-1: bis v320 für Frauen 0,64 statt 0,86) */
   const summe = (l, ab) => (l || []).reduce((t, m, s) => { const v = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); return v >= ab && m > 0 ? t + m * v * a * Math.exp(b * v) : t; }, 0);
   const neu = y && { tr: summe(y.bt, BL_TR), al: summe(y.ba, BL_AL), m: (y.bt || []).reduce((s, m) => s + m, 0), am: (y.ba || []).reduce((t, m, s) => (40 + 5 * s + 2.5 - r) / (mx - r) >= BL_AL ? t + m : t, 0) };

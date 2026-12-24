@@ -1,9 +1,9 @@
 // Belastung seit v344 (sein Ja 24.12.): Herz und Muskeln, Alltag erst ab 40 % der Reserve, zwei Stunden nach dem Training nicht, Ziel nach Art des Trainings, letzte 7 Tage, Nachholen aus Health.
 // Regeln: PLAN-BELASTUNG.md und die Kommentare in index.html. Die Uhr steht fest: Mittwoch, 9.12.2026, 18:00. Aufruf: node tests/belastung.js · NUR=herz,muskeln für einzelne Teile · ALT=<Pfad> prüft eine ältere index.html
 const { oeffnen, text, bereich, gespeichert, pruefer, lauf } = require('./lib.js'), ref = require('./belastungref.js');
-const url = process.env.ALT ? 'file://' + process.env.ALT : undefined, UHR = new Date(2026, 11, 9, 18, 0), TK = '2026-12-09';
-const pad = n => String(n).padStart(2, '0'), key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), vor = i => key(new Date(2026, 11, 9 - i));
-const um = (h, m = 0, i = 0) => new Date(2026, 11, 9 - i, h, m).getTime(), huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
+const url = process.env.ALT ? 'file://' + process.env.ALT : undefined, [JJ, MM, TT] = (process.env.TRACK_DATUM || '2026-12-09').split('-').map(Number), UHR = new Date(JJ, MM - 1, TT, 18, 0), TK = process.env.TRACK_DATUM || '2026-12-09';   // Grenztage: node tests/grenzen.js belastung
+const pad = n => String(n).padStart(2, '0'), key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), vor = i => key(new Date(JJ, MM - 1, TT - i));
+const um = (h, m = 0, i = 0) => new Date(JJ, MM - 1, TT - i, h, m).getTime(), huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 /* Stufen: Minuten bei 40 + 5·s bis 45 + 5·s. Ruhepuls 50 und ohne Geburtstag Pulsmax 190: Reserve 140, 30 % = 92, 40 % = 106 */
 const H = o => { const h = Array(Math.max(0, ...Object.keys(o).map(Number)) + 1).fill(0); for (const s in o) h[s] = o[s]; return h; };
 const tag = (bt, ba, mehr) => Object.assign({ rp: 50, bt: H(bt || {}), ba: H(ba || {}), bv: 2 }, mehr);
@@ -144,13 +144,24 @@ lauf(async () => {
     /* gestern: hh 40 · 1,503582 = 60,143 → 42 %; gemerkt nur 5 · 0,673 = 3,4 → 3 % */
     gleich('gestern unvollständig gemerkt: hh gilt (42 %), nicht die 3 %', (await verlauf())[vor(1)], 42);
     await bereich(page, 'heute'); await page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await live(page, reihe(um(8), um(9), 300, 60)); await live(page, reihe(um(16), um(17), 300, 60), 'stress2');
-    const q = () => page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && /^sn/.test(x.tag)).map(x => x.tag)), aw = async (i, hr) => { const m = i => new Date(2026, 11, 9 - i, 0, 0).getTime(); for (const [n, a, b] of [['sn1', m(i), m(i) + 432e5], ['sn2', m(i) + 432e5, m(i - 1)]]) await live(page, hr.filter(x => x[0] >= a && x[0] < b), n + vor(i)); };
+    const q = () => page.evaluate(() => window.__post.filter(x => x.art === 'nacht' && /^sn/.test(x.tag)).map(x => x.tag)), aw = async (i, hr) => { const m = i => new Date(JJ, MM - 1, TT - i, 0, 0).getTime(); for (const [n, a, b] of [['sn1', m(i), m(i) + 432e5], ['sn2', m(i) + 432e5, m(i - 1)]]) await live(page, hr.filter(x => x[0] >= a && x[0] < b), n + vor(i)); };
     await aw(1, [].concat(reihe(um(8, 0, 1), um(19, 0, 1), 300, 60), reihe(um(19, 0, 1), um(19, 30, 1), 5, 142), reihe(um(19, 35, 1), um(23, 0, 1), 300, 112))); await aw(60, reihe(um(10, 0, 60), um(10, 20, 60), 5, 142)); await aw(90, reihe(um(10, 0, 90), um(10, 20, 90), 5, 142)); await page.waitForTimeout(200);
     gleich('geholt: gestern, dann die Tage davor bis 90; vorgestern (schon ganz) und Tag 91 nicht', [...new Set(await q())], [1, 60, 90].flatMap(i => ['sn1' + vor(i), 'sn2' + vor(i)]));
     const g = (await gespeichert(page)).T.kp, v = await verlauf();
     /* gestern: 30 min Training + 1 = 30,9 min → 46,5; danach 19:35–21:30 nicht, 21:30–23:00 bei 112 ist Alltag: 90 min · 0,673 = 60,6 (letzte Messung 22:55 zählt 1 min: 86 min → 57,9) → 104,4 → 61,3 */
     gleich('gestern jetzt ganz: Training getrennt, Stress des schon ganzen Tages unverändert', [g[vor(1)].bv, Math.round(g[vor(1)].bt[20]), g[vor(1)].sv, g[vor(60)].bv, 'sx' in g[vor(60)], g[vor(90)].bv, g[vor(91)].bv], [2, 31, 4, 2, false, 2, undefined]);
     p.ok('… und die Zahl von gestern stimmt (60 bis 62 %)', v[vor(1)] >= 60 && v[vor(1)] <= 62, String(v[vor(1)])); gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  /* App bleibt über Nacht offen (Fund beim eigenen Durchlesen, 24.12.): Der Live-Stand von gestern endet um 18 Uhr; abends trainiert, morgens liefert Health den ganzen Tag. Er muss gelten,
+     nicht der im Speicher gemerkte Stand (ohne hh, das ihn verdeckte). Gestern bis 18 Uhr nur Alltag (0), abends 40 min bei 142 (Stufe 20): 40 · 1,503582 = 60,1 → 42 % */
+  teil('ueberNacht', async () => {
+    const { browser, page, fehler } = await auf(daten({ [TK]: { rp: 50, nq: 50 } })); await bereich(page, 'heute'); await page.waitForTimeout(100); await page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' }));
+    await live(page, reihe(um(8), um(15, 55), 300, 60)); await live(page, reihe(um(16), um(18), 300, 60), 'stress2'); const davor = (await kopf(page)).p;
+    await page.clock.setFixedTime(new Date(um(9, 0, -1))); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await bereich(page, 'heute'); await page.waitForTimeout(200);
+    await live(page, reihe(um(7, 0, -1), um(9, 0, -1), 300, 60)); await page.waitForTimeout(100);
+    const m0 = um(0), mi = m0 + 432e5, hr = [].concat(reihe(um(8), um(19), 300, 60), reihe(um(19), um(19, 40), 5, 142), reihe(um(19, 45), um(23, 50), 300, 60)); await live(page, hr.filter(q => q[0] < mi), 'sn1' + TK); await live(page, hr.filter(q => q[0] >= mi), 'sn2' + TK); await page.waitForTimeout(200);
+    const g = (await gespeichert(page)).T.kp[TK]; await kopf(page); await page.click('#v-gewicht .bl-hero'); await page.waitForTimeout(400); const b = await text(page, '#an-body .figs');
+    gleich('gestern ganz aus Health gespeichert und gezeigt (Höchster 43 %), nicht der Live-Stand von 18 Uhr', [davor, g.bv, Math.round(g.bt[20]), /4[23]% ?Höchster/.test(b.replace(/ %/g, '%'))], ['0', 2, 41, true]); gleich('keine Fehler', fehler, []); await browser.close();
   });
   /* Gegenrechnung an 24 erfundenen Tagen: zufälliger Puls, Schlaf, Training mit und ohne Uhr-Einheit, Sätze; Summe, Anteile, Ziel und Woche */
   teil('gegen', async () => {
@@ -183,9 +194,9 @@ lauf(async () => {
   teil('lauf', async () => {
     const runs = (m, d = 1) => ({ a: { d: vor(8), m: 5000, s: 1800, hr: 140, a: 'z2', k: 'out' }, alt: { d: vor(40), m: 12000, s: 4300, hr: 140, a: 'z2', k: 'out' }, ...(m ? { b: { d: vor(d), m, s: Math.round(m * 0.36), hr: 141, a: 'z2', k: 'out' } } : {}) }), dat = r => ({ S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: {} }, T: { runs: r, hk: {}, vo: {}, kp: {} }, E: { mga: 0, mgb: 0 } });
     const { browser, page, fehler } = await auf(dat(runs())), next = async () => { await bereich(page, 'training'); const b = await page.$('#v-training [data-t="sub"][data-v="cardio"]'); if (b) await b.click(); await page.waitForTimeout(100); return (await text(page, '#v-training .c-next')).replace(/ offen$/, ''); };
-    const faz = async () => { await next(); await page.evaluate(() => { const v = document.querySelector('#v-training'), z = '[data-t="lauf"][data-id="b"]'; if (!v.querySelector(z)) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector(z).click(); }); await page.waitForTimeout(300); const t = await text(page, '#ansheet .l-fazit'); await page.evaluate(() => { const d = document.querySelector('#ansheet'); if (d.open) d.close(); }); return (t.match(/\d+ % länger als dein längster Lauf der 30 Tage davor/) || [''])[0]; };
+    const faz = async () => { await next(); await page.evaluate(() => { const v = document.querySelector('#v-training'), z = '[data-t="lauf"][data-id="b"]'; const auf = () => { const f = v.querySelector('[data-fold="laeufe"]'); if (!v.querySelector(z) && f) f.click(); }; auf(); if (!v.querySelector(z)) { v.querySelector('.mnav [data-m="prev"]').click(); auf(); } /* am Monatsersten liegt „gestern“ im Vormonat */ v.querySelector(z).click(); }); await page.waitForTimeout(300); const t = await text(page, '#ansheet .l-fazit'); await page.evaluate(() => { const d = document.querySelector('#ansheet'); if (d.open) d.close(); }); return (t.match(/\d+ % länger als dein längster Lauf der 30 Tage davor/) || [''])[0]; };
     gleich('nächster Lauf bis 5,5 km (12 km vor 40 Tagen zählen nicht)', await next(), 'Nächster Lauf · bis 5,5 km'); await neu(page, dat(runs(7000))); gleich('7 km danach: 40 % länger; der nächste bis 7,7', [await faz(), await next()], ['40 % länger als dein längster Lauf der 30 Tage davor', 'Nächster Lauf · bis 7,7 km']);
-    await neu(page, dat(runs(5400))); gleich('Gegenfall: 8 % länger, kein Hinweis', await faz(), ''); await neu(page, dat({ alt: runs().alt })); gleich('ohne Lauf in 30 Tagen: keine Länge', await next(), 'Nächster Lauf'); await neu(page, dat(runs(6000, 0))); gleich('der Lauf von heute zählt schon für den nächsten', await next(), 'Nächster Lauf · bis 6,6 km');
+    await neu(page, dat(runs(5400))); gleich('Gegenfall: 8 % länger, kein Hinweis', await faz(), ''); await neu(page, dat({ alt: runs().alt })); gleich('ohne Lauf in 30 Tagen: keine Länge', await next(), 'Nächster Lauf'); await neu(page, dat({ alt: runs().alt, kurz: { d: vor(3), m: 900, s: 240, hr: 150, a: 'z2', k: 'out' } })); gleich('ein Lauf unter zehn Minuten ist kein Maß', await next(), 'Nächster Lauf'); await neu(page, dat(runs(6000, 0))); gleich('der Lauf von heute zählt schon für den nächsten', await next(), 'Nächster Lauf · bis 6,6 km');
     gleich('keine Fehler', fehler, []); await browser.close();
   });
   /* Höchstens drei Browser gleichzeitig */

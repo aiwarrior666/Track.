@@ -70,7 +70,7 @@ Nur untersucht und gerechnet, nichts gebaut; seine Wahl steht aus. Gerechnet an 
 - **Schlaf** („Gesundheit: Schlafscore“, `sbScore`): Bedarf = Schnitt der Woche aus den eigenen Nächten, 7–9 Std (oder selbst festgelegt, `E.slb`); Bilanz 7 Tage; Bedarf heute = Bedarf + ¼ der Schuld (höchstens 1 Std); Schlafenszeit aus Aufwachen derselben Tagesart und Effizienz. Score: Dauer 30, Rhythmus 20, Effizienz samt Wach 20, Tief 10, REM 10, Herzfrequenzabfall 10. Größte Baustelle = meiste verlorene Punkte im Schnitt von 7 Tagen.
 - **Belastung 0–100 %** (`blTag`): TRIMP nach Banister aus der Zeit je Puls (x = Pulsreserve-Anteil, nur ab 0,3; Mann 0,64 · e^(1,92 x), Frau 0,86 · e^(1,67 x)); Maximal- und Ruhepuls `pMax`, `pRuhe`. Krafttraining zusätzlich nach Arbeit (`blKraft`, je Satz 0,5 bis 4). Belastung = 100 × (1 − e^(−TRIMP/110)).
 - **Ziel** (`blZielB`): Schnitt der 14 Tage davor × Faktor der Erholung (stufenlos, `BL_F`), geteilt durch den Schnitt desselben Faktors an diesen 14 Tagen (v331: sonst zog eine dauerhaft mittlere Erholung das Ziel jede Woche weiter nach unten); 20 bis 90, Bereich ± 10. „Gegen Ziel“ = Abstand zum Rand in Punkten.
-- Neue Fassung für Belastung, Ziel und Verhältnis: „Belastung: große Analyse und Fassung zum Bauen“ (sein Ja steht aus).
+- Belastung, Ziel und Verhältnis darunter sind seit v344 überholt: „Belastung: große Analyse und Fassung zum Bauen“.
 - **Belastungsverhältnis:** Schnitt 7 Tage gegen 28 Tage; 0,8–1,3 „normal“ (seit v337 dieselben Wörter wie an jeder Kachel).
 - **Stress 0–100:** ein Punkt je Pulsmessung außerhalb des Trainings, zwei Drittel Puls, ein Drittel HRV, Skala aus den eigenen 30 Tagen. Regeln: „Stress seit v342“ und „Stress seit v341“ unten.
 - **Live:** Abschnitt „Live“ unten.
@@ -121,7 +121,7 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 - **Frühere Tage** (seit v342 siehe oben): `stNachholen` rechnet die 30 Tage davor aus Health nach (Kennungen `sn1`, `sn2` der Nachricht `nacht`, zwei Stücke zu 12 Std, höchstens 3000 Schritt-Stücke je Stück). Antwortet Health nicht, kommt der Tag beim nächsten Start wieder dran.
 - **Offen:** frischer Prüfer über die Rechnung (sein Ja). Der Vorschlag darunter bleibt liegen: „bei Stress erstmal heute lassen“.
 
-## Belastung: große Analyse und Fassung zum Bauen (24.12., sein Wort: „belastung genauso durcharbeiten“; sein Ja 24.12.: „ja aber muss alles durchdacht sein“; gebaut auf `claude/belastung-analyse`, wartet auf seine Wahl des Aussehens)
+## Belastung: große Analyse und Fassung zum Bauen (24.12., sein Wort: „belastung genauso durcharbeiten“; sein Ja 24.12.: „ja aber muss alles durchdacht sein“; gebaut in v344, Aussehen A)
 **Daten:** 42 Tage (Belastung, Sätze, Trainingsminuten, Puls), 24 Nachtkurven, zwei Rohtage. Zahlen seiner Tage nur im Chat. Verglichen: heute; nur Training; außerhalb erst ab 40 % oder 50 % der Reserve; mit und ohne die 2 Std nach dem Training; im Training dazu Edwards, Lucia und linear statt Banister.
 **Was heute nicht stimmt**
 - **Zu viel Alltag in der Zahl.** An Trainingstagen stammt im Mittel gut ein Drittel des Tageswerts nicht aus dem Training (geschätzt aus Dauer und mittlerem Puls, geeicht an einem Rohtag), am Rohtag mit Lauf sogar zwei Drittel: Der Puls bleibt nach Intervallen stundenlang oben. 4 Std Stehen bei 33 % der Reserve zählen so viel wie eine Stunde Zone 2. Seit v341 steht genau dieser Puls schon im Stress, er zählt also doppelt.
@@ -153,14 +153,14 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 - Sieben Tage: Heute zählt mit, sobald trainiert ist, sonst enden sie gestern (morgens fehlte sonst immer ein Tag). Eine Woche gilt ab fünf Tagen mit Werten.
 - Wörter „normal, über normal, unter normal“ (seine Regel vom 22.12.), nicht „wie sonst“.
 - Lauflänge: beim „Nächsten Lauf“ steht „bis x km“, im Fazit nur, wenn ein Lauf mehr als 10 % länger war. Spätes Training: ein Satz zur Nacht, ab 60 Punkten und unter 4 Std vor dem Einschlafen.
-- Prüfungen: `tests/belastung.js`, zweite Rechnung `tests/belastungref.js` (42 Zufallstage), an seinen zwei Rohtagen nachgerechnet. Aussehen im Code hinter `BLV` (A, B, C): nach seiner Wahl die zwei anderen samt Schalter entfernen.
+- Prüfungen: `tests/belastung.js`, zweite Rechnung `tests/belastungref.js` (42 Zufallstage), an seinen zwei Rohtagen nachgerechnet. Aussehen: seine Wahl A aus drei Tafeln (B geteilter Bogen mit Wochenbalken, C drei Kacheln: verworfen).
 **Schwächen**
 - Die neue Zahl sagt den Nachtpuls nicht besser voraus (Herz-Teil 0,26 wie heute). Sie ist besser begründet und trennt Training vom Alltag, bewiesen ist sie nicht.
 - Vergangene Tage sind geschätzt, nur zwei sind roh gerechnet. Beim Bau an allen nachgeholten Tagen prüfen: Gym, Ausdauer, Ruhe getrennt? Wochen mit gleich vielen Trainings ähnlich?
 - 40 %, 2 Std, Faktor 5 und 80 bis 120 % sind Setzungen. Maximalpuls um 5 zu hoch macht rund 10 % Unterschied. TRIMP schwankte bei gleicher Einheit um 16 % (doi.org/10.1519/JSC.0000000000000416): Unter 5 Punkten Unterschied nichts deuten.
 - Der Puls beim Kraftsport überschätzt die Ausdauer-Wirkung; der Herz-Teil zählt dort trotzdem voll. Eine eigene Kurve je Mensch wäre besser (8 Läufer, doi.org/10.1249/MSS.0b013e3181a6a959), braucht aber einen Laktattest.
 - Radfahren kurz nach dem Training fällt heraus, wenn die Uhr es nicht als Training kennt.
-**Reihenfolge:** sein Ja, drei Varianten für das Aussehen (Teile Herz und Muskeln, Wochenbalken), dann bauen mit zweiter, unabhängig geschriebener Rechnung in `tests/`, danach frischer Prüfer (sein Ja).
+**Offen:** frischer Prüfer über die Rechnung (sein Ja); nach zwei Wochen an seinen echten Tagen ansehen, ob Gym, Ausdauer und Ruhe getrennt sind und Wochen mit gleich vielen Trainings ähnlich stehen; nach 30 Antworten die Punkte je Satz.
 
 ## Stress seit v342 (24.12., sein Wort: „alles einbauen mit b“)
 Gebaut nach der Fassung unten; im Code `stRechne`, `stHrv`, `stSchlaf`, `stSkala`, `stFrueher`, `stSatz`, `stNachholen`. Beim Bauen festgelegt oder geändert:
