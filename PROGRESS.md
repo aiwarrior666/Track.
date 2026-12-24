@@ -3,7 +3,7 @@
 Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn es darum geht oder er etwas zum Merken sagt). Ältere Versionen: `ARCHIV.md`. Unter „Aktueller Stand“ nur die letzten fünf Versionen: Kommt eine dazu, die älteste ins Archiv, ihr Offenes in die Abschnitte unten.
 
 ## Aktueller Stand
-- **v342 (24.12. mittags, sein Wort „alles einbauen mit b“ nach der großen Analyse):** neue Stress-Rechnung (`alle.js` „Alle Tests stimmen“, Grenztage mit nachrechnen, morgen und schlaf). Einzelheiten und Belege: `PLAN-BELASTUNG.md`, „Stress seit v342“.
+- **v342 (24.12. mittags, sein Wort „alles einbauen mit b“ nach der großen Analyse):** neue Stress-Rechnung (`alle.js` „Alle Tests stimmen“, Grenztage mit nachrechnen, morgen und schlaf grün; veröffentlicht 24.12.). Einzelheiten und Belege: `PLAN-BELASTUNG.md`, „Stress seit v342“.
   - Puls zwei Drittel, HRV ein Drittel, nach Zeit geglättet; Skala und üblicher Verlauf aus den eigenen letzten 30 Tagen, die die App einmal aus Health holt (danach jeden Tag nur gestern). 50 = normal wach. Nachts steht nicht mehr 0.
   - Bogen ohne schwarze Striche, Farbe läuft mit (B). Im Tag eine gestrichelte Linie „sonst um diese Zeit“ (B statt meiner Empfehlung A: so „mit b“ verstanden und ihm gesagt), im Schild „sonst 46“; der Satz vergleicht mit der Uhrzeit, nennt das Training als Grund und den Teil des Tages, der abwich.
   - 30 Abende lang ab 20 Uhr eine Frage „Wie gestresst warst du heute?“ (Schalter in Einstellungen → Gesundheit, Ergebnis nach 30 Antworten).
