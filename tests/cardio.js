@@ -134,7 +134,7 @@ lauf(async () => {
     P.ok('neuer Lauf aus Health: gleich nach seinen Details gefragt', ps.length === 1 && ps[0].ids.join() === U(5), JSON.stringify(ps));
     await hp.evaluate(l => window.TrackHuelle.laufDetails(l), [{ id: U(5), z: 10, sp: [], pu: wdh(139, 240) }]);
     g = await gespeichert(hp); const frisch = Object.values(g.T.runs).find(r => r && r.h === U(5));
-    P.ok('… nur der Puls da: nichts gemerkt, keine zweite Frage vor der nächsten Auskunft', frisch && !frisch.dv && !frisch.hz && (await posts()).length === 1, JSON.stringify(frisch));
+    P.ok('… nur der Puls da: er steht sofort am Lauf, gilt aber als unvollständig (dv 1, seit v339), keine zweite Frage vor der nächsten Auskunft', frisch && frisch.dv === 1 && !!frisch.hz && (await posts()).length === 1, JSON.stringify(frisch));
     await hp.evaluate(() => window.TrackHuelle.info({ app: '2.9', health: 'an', details: true })); await hp.waitForTimeout(60);
     ps = await posts();
     P.ok('… die nächste Auskunft fragt wieder', ps.length === 2 && ps[1].ids.join() === U(5), JSON.stringify(ps));
@@ -336,7 +336,7 @@ lauf(async () => {
     P.ok('gerundete Null im Vergleich: „±“ und ohne Farbe', kl === 'Distanz ±0,0 [] | Pace ±0 s [] | Ø Puls ±0 [] | m/Schlag ±0,00 []', kl);
     await seite('unter'); const f1 = (await text(pg, '#an-body .l-fazit b'));
     await seite('ueber'); const f2 = (await text(pg, '#an-body .l-fazit b'));
-    P.ok('Lauf ganz unter Zone 2: „Teils unter Zone 2“; Gegenfall darüber: „Teils über Zone 2“', f1 === 'Teils unter Zone 2' && f2 === 'Teils über Zone 2', f1 + ' / ' + f2);
+    P.ok('Lauf ganz unter Zone 2: „Unter Zone 2“ (bis v338 „Teils unter“); Gegenfall darüber: „Über Zone 2“', f1 === 'Unter Zone 2' && f2 === 'Über Zone 2', f1 + ' / ' + f2);
     await q.browser.close();
     /* Zweiter Durchgang (zweit1-2): Reihenfolge widerspruchsfrei, auch wenn nur manche Läufe eines Tages eine Uhrzeit haben. Drei Läufe am 15.12.: a 10:00, c 08:00 (aus Health),
        b ohne Uhrzeit (von Hand). Sortiert: mit Uhrzeit nach der Uhrzeit, ohne Uhrzeit danach: c, a, b; die Liste zeigt den neuesten zuerst: b, a, c. Gleich bei jeder Reihenfolge
