@@ -188,7 +188,7 @@ lauf(async () => {
       await y.page.click('#osheet [data-o="uebungen"]'); await kurz(y.page, 150); await y.page.click('#osheet [data-k="ex"][data-id="a"]'); await kurz(y.page, 300); await y.page.click('#xs-mehr'); await kurz(y.page, 200); await y.page.click('#ub-del'); await kurz(y.page, 100);
       const t = await y.page.evaluate(() => [document.querySelector('#ub-del').textContent, document.querySelector('#ub-err').hidden ? '' : document.querySelector('#ub-err').textContent, document.querySelector('#ub-del').scrollWidth <= document.querySelector('#ub-del').clientWidth]); await y.page.click('#ub-del'); await kurz(y.page, 200);
       const da = !!(await gespeichert(y.page)).K.ex.a; await y.browser.close(); return JSON.stringify([...t, da]); };
-    t = await weg(null); p.ok('Übung löschen: der Knopf nennt die Folge, der zweite Tipp löscht', t === '["Löschen? 1 Einheit verliert sie. Noch einmal tippen.","",true,false]', t);
+    t = await weg(null); p.ok('Übung löschen: der Knopf nennt die Folge, der zweite Tipp löscht', t === '["Löschen? 1 Einheit verliert sie. Noch einmal tippen.","Sie steht im Plan (Oben) und fällt dort weg.",true,false]', t);   // die Zeile zum Plan seit der Nacht 23./24.12.
     t = await weg({ plan: 'p', start: UHR.getTime() - 6e5, last: null, date: vor(0), items: [{ id: 'a', sets: [{ w: '80', r: '10', done: true }] }] });
     p.ok('… im laufenden Training gesperrt, mit Satz', t === '["Übung löschen","Diese Übung steht im laufenden Training. Beende es zuerst.",true,true]', t);
   }

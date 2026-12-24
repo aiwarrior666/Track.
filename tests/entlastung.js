@@ -138,7 +138,7 @@ lauf(async () => {
   { const d = wochen({ zahl: 14, rueck: true, dlVor: 7 }); d.E = { dlv: 0 }; await neu(d); }
   P.ok('„Leichte Woche vorschlagen“ aus (dlv 0) ⇒ nie', (await zeile()) === '');
   await gdl();
-  P.ok('Einstellungen → Gym → Leichte Woche: Schalter aus, Nach Bedarf, Weniger Sätze, „Jetzt starten“', await p.evaluate(() => document.querySelector('#es-body [data-h="dlv"]').getAttribute('aria-checked') === 'false' && document.querySelector('#es-body [data-h="dlr"][data-v="0"]').getAttribute('aria-pressed') === 'true' && document.querySelector('#es-body [data-h="dla"][data-v="s"]').getAttribute('aria-pressed') === 'true') && /Jetzt starten/.test(await text(p, '#es-body')));
+  P.ok('Einstellungen → Gym → Leichte Woche: Schalter aus, kein Rhythmus (wirkt dann nicht, seit der Nacht 23./24.12.), Weniger Sätze, „Jetzt starten“', await p.evaluate(() => document.querySelector('#es-body [data-h="dlv"]').getAttribute('aria-checked') === 'false' && !document.querySelector('#es-body [data-h="dlr"]') && document.querySelector('#es-body [data-h="dla"][data-v="s"]').getAttribute('aria-pressed') === 'true') && /Jetzt starten/.test(await text(p, '#es-body')));
   await p.click('#es-zur'); await p.waitForTimeout(120);
   P.ok('… auf der Seite Gym steht rechts „Aus“', /Leichte Woche Aus/.test(await text(p, '#es-body [data-v="gdl"]')), await text(p, '#es-body [data-v="gdl"]'));
   await zu();

@@ -122,6 +122,13 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
   - „Weiter trainieren“ bis drei Stunden nach dem Ende, auch über Mitternacht (`kWiederOk`).
   - Schalter „Schlafscore“ in Einstellungen → Heute (hieß „Schlaf“). Waren die Bögen über „Seite anpassen“ ausgeblendet, stehen die drei Schalter auf aus; einer an holt die Reihe zurück.
   - Wörter in Werten in der Textschrift (`wo()`), Zahlen in der Zahlenschrift.
+  - Dauer einer Einheit überall über `kDauer(d)` (eigene ab einer Minute, sonst die der Uhr). Prognose: auch Bestzeiten im Lauf ab 10 Minuten zählen (`bestForm`), sonst stand sie langsamer da als die frische Bestzeit darunter. Ziel beim Gewicht ist erreicht, sobald die angezeigten Zahlen gleich sind. Herzfrequenzabfall wird erst in der Anzeige gerundet.
+  - Hinweis mit „Rückgängig“ in einem kurzen Blatt: Verdeckt er unten etwas zum Antippen, steht er über dem Blatt (`toastOrt`).
+  - Plan erstellen: Ist in der Vorschau etwas getauscht, fragt Schließen einmal nach; „Zurück“ und „Plan zeigen“ ohne andere Antwort zeigen denselben Plan. Ort „Körper und Band“ (hieß „Nur Körper“, plante aber mit Band).
+  - Übung wählen: Verdeckt ein Filter alle Treffer, steht „Ohne Filter n“ da. Mehrere Wörter („T-Bar“) finden zuerst Namen, in denen sie so stehen. Suchwörter Beinstrecker, Überzüge, Seilzug, Hüfte.
+  - Einheit im Plan: Umordnen löst einen Supersatz, dessen Partnerin nicht mehr folgt; ein Name darf im Plan nur einmal vorkommen.
+  - Leichte Woche: „Später“ sagt, wann der Vorschlag wiederkommt; der Rhythmus steht nur da, wenn Vorschläge an sind. Im Kopf des Trainings steht weiter nur die Uhr (Bauplan P6).
+  - Blatt der Übung: Der Kopf bleibt beim Scrollen stehen wie in den anderen langen Blättern (`.es`).
 - **Regeln aus v331 (Audit v329, `AUDIT-V329.md`; geprüft von `oberflaeche.js`, `nachrechnen.js`, `blaetter.js`):**
   - Heute: Ausgeblendete Kacheln, auch Gewicht und Training, kommen über „+“ zurück (`E.aus`); „Ursprüngliche Anordnung“ lässt sich rückgängig machen. Das Blatt Schlaf hat kein „‹ Schlaf“, wenn es direkt von Heute aufging.
   - Belastung: Das Ziel rechnet den Faktor der Erholung gegen den Schnitt desselben Faktors der 14 Tage. Warum: Sonst sinkt das Ziel bei dauerhaft mittlerer Erholung jede Woche weiter.

@@ -272,10 +272,9 @@ dialog{overscroll-behavior:none}
 .gv-k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 13px 7px}
 .gv-e .gv-k b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--display);font-weight:600;font-size:var(--t-wert);letter-spacing:-.01em;word-spacing:normal}   /* .gv-e: gegen .entries b (Mono) weiter unten */
 .gv-k span{flex:none;font-family:var(--mono);font-size:var(--t-neben);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.gv-e .l>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gv-e .l>span,.gv-e .l small{overflow-wrap:anywhere}   /* lange Namen brechen um wie im Blatt der Einheit (Nacht 23./24.12.; bis v336 mit … abgeschnitten) */
 .gv-e .two>b.dim{display:inline-flex;align-items:center;gap:4px;flex:none;font-family:var(--mono);font-weight:400;font-size:var(--t-klein);white-space:nowrap}
 .gv-e .two>b .kette{width:13px;height:13px}
-.gv-e .l small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gv-e .l small .kette{vertical-align:-2px;margin-right:4px;width:12px;height:12px}
 .gv-m li{display:grid;grid-template-columns:minmax(0,9.4em) minmax(0,1fr) 2.6em;align-items:center;gap:12px;padding:10px 13px;font-size:var(--t-text)}
 .gv-mn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -754,7 +753,7 @@ button.sl-bz{width:100%;min-height:44px;font:inherit;color:inherit;background:no
 /* Seiten anpassen (v257): Blöcke, Wackeln, „–“ zum Ausblenden, Leiste mit „Fertig“ */
 .blk.wrap{display:contents}
 .view .blk.wrap:has(> .vw):not(:has(.gwk:not([hidden]))){display:none}
-.k-zul{display:block;width:100%;position:relative;padding:0;border:0;background:none;font-family:inherit;margin:-2px 0 0;text-align:center;font-size:var(--t-neben);color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}.k-zul::after{content:"";position:absolute;inset:-4px 0 -23px}   /* 44 px hoch, oben endet die Tippfläche unter dem „i“ der Kacheln */
+.k-zul{display:block;width:100%;position:relative;padding:0;border:0;background:none;font-family:inherit;margin:-2px 0 0;text-align:center;font-size:var(--t-neben);color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}.k-zul::after{content:"";position:absolute;inset:-4px 0 -23px}.k-zul:has(+.k-dl)::after{bottom:-4px}   /* 44 px hoch, oben endet die Tippfläche unter dem „i“ der Kacheln */
 /* Leichte Woche (P6, Tafel A): leise unter dem Startknopf wie „Zuletzt“, ganze Zeile tippbar (44 px), das Wort etwas heller, Pfeil wie in Listen */
 .k-dl{align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-14px auto -8px;padding:0 14px;border:0;background:none;font:inherit;font-size:var(--t-neben);color:var(--muted);-webkit-tap-highlight-color:transparent}
 .k-dl span{color:var(--mid);font-weight:500}
@@ -918,6 +917,7 @@ body{font-size:var(--t-text)}
 .figs{gap:8px}
 .fig{padding:7px 9px 6px}
 .fig b{font-size:var(--t-wert)}
+@media (max-width:340px){.fig{padding-left:7px;padding-right:4px}}   /* „Höchstgewicht“ ragte sonst über den Rand der Kachel */
 .fig b small{font-size:var(--t-etikett)} .fig b small.fe{margin-left:0} .fig .info{margin-block:-3px}   /* das „i“ machte die Zeile 2 px höher, die Beschriftung stand tiefer als in der Kachel daneben */
 .fig b span small.fe{color:inherit}
 .fig span{font-size:var(--t-etikett);line-height:1.25}
@@ -2116,7 +2116,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 </dialog>
 
 <dialog tabindex="-1" id="xsheet" aria-labelledby="xs-title">
-  <form id="xform" novalidate>
+  <form id="xform" class="es" novalidate>
     <div class="sh-head">
       <h2 id="xs-title">Übung</h2>
       <span class="sh-knoepfe">
@@ -4054,7 +4054,7 @@ function gewichtRender() {
   let reached = false, zielZ = '', zielDatum = '', wider = false;
   if (W.goal != null) {
     const from0 = W.goalFrom != null ? W.goalFrom : first.w, need = W.goal - last.m;
-    reached = from0 >= W.goal ? last.m <= W.goal : last.m >= W.goal;
+    reached = kg(last.m) === kg(W.goal) || (from0 >= W.goal ? last.m <= W.goal : last.m >= W.goal);   // so wie es dasteht: „75,0“ gegen „Ziel 75,0“ ist erreicht, nicht „noch 0,0 kg“
     const p = reached ? 1 : from0 === W.goal ? 0 : clamp((from0 - last.m) / (from0 - W.goal), 0, 1);
     if (!reached && rate != null && Math.abs(rate) >= 0.05) {
       if (Math.sign(rate) === Math.sign(need)) {
@@ -4481,7 +4481,7 @@ const vdot = (m, s) => { const v = m / s * 60, t = s / 60; return (-4.6 + 0.1822
 function zeitFuer(m, vd) { let a = m / 8, b = m / 1.2; for (let i = 0; i < 40; i++) { const t = (a + b) / 2; if (vdot(m, t) > vd) a = t; else b = t; } return (a + b) / 2; }
 function bestForm(alle, bis) {   // bis (Prüfer 19.12.): die 56 Tage bis zu diesem Tag statt bis heute (Prognose eines Wettkampfs)
   const ab = keyOf(addDays(isKey(bis) ? parseKey(bis) : new Date(), -55)); let best = 0;   // 56 Tage mit heute
-  alle.forEach(r => { if (r.d < ab || (isKey(bis) && r.d > bis)) return; if (r.s >= 600) best = Math.max(best, vdot(r.m, r.s)); (r.iv || []).forEach(b => { if (b[1] >= 180) best = Math.max(best, vdot(b[0], b[1])); }); });
+  alle.forEach(r => { if (r.d < ab || (isKey(bis) && r.d > bis)) return; if (r.s >= 600) best = Math.max(best, vdot(r.m, r.s)); BE_M.forEach(m => { if (r.be && r.be[m] >= 600) best = Math.max(best, vdot(m, r.be[m])); });   /* Bestzeiten im Lauf (Zahlen-Abgleich Nacht 23./24.12.: Die Prognose stand langsamer da als die frische Bestzeit darunter) */ (r.iv || []).forEach(b => { if (b[1] >= 180) best = Math.max(best, vdot(b[0], b[1])); }); });
   return best >= 20 ? best : 0;
 }
 /* Die letzten acht Wochen (Montag bis Sonntag), die laufende zuletzt: Kilometer locker (Zone 2, Langer Lauf, Läufe ohne Art) und hart (Tempo, Intervall, Wettkampf) */
@@ -4774,8 +4774,8 @@ function lAbschnitte(r, g) {
   const km = r.km, m = km.reduce((a, k) => a + k[0], 0) / km.reduce((a, k) => a + (k[2] || 1000), 0) * 1000,   /* Zeit durch Meter (v331): Ein kurzer Rest zählte sonst wie ein ganzer Kilometer */
      gl = g && g.km && g.km.length ? g.km : null, mx = Math.max(10, ...km.map(k => Math.abs(kmPace(k) - m)));
   return '<div class="card l-tab"><div class="l-tz l-tk"><span>km</span><span>Pace</span><span>' + (gl ? 'gegen ' + dRow(g.d) : 'gegen Ø ' + fmtPace(m)) + '</span><span>Puls</span></div>' + km.map((k, i) => {
-    const p = kmPace(k), v = gl && gl[i] && !gl[i][2] === !k[2] ? kmPace(gl[i]) : gl ? null : m, d = v == null ? null : p - v, w = d == null ? 0 : Math.min(50, Math.abs(d) / mx * 50);
-    return '<div class="l-tz"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b>' + fmtPace(p) + '</b><span class="l-dv"><i class="' + (d < 0 ? 'up' : 'down') + '"' + (d == null || Math.abs(d) < 1 ? ' hidden' : '') + ' style="' + (d < 0 ? 'right:calc(50% + 22px)' : 'left:calc(50% - 22px)') + ';width:calc(' + (w / 50).toFixed(3) + ' * (50% - 22px))"></i><small class="' + (d == null || Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (d == null ? '' : Math.abs(d) < 1 ? '±0' : (d < 0 ? '−' : '+') + n0(Math.abs(d)) + ' s') + '</small></span><span>' + (k[1] || '–') + '</span></div>'; }).join('') + '</div>';
+    const p = kmPace(k), v = gl && gl[i] && !gl[i][2] === !k[2] ? kmPace(gl[i]) : gl ? null : m, d = v == null ? null : p - v, dS = d == null ? 0 : Math.round(p) - Math.round(v) /* wie es dasteht: 5:08 gegen 5:07 ist +1 s */, w = d == null ? 0 : Math.min(50, Math.abs(d) / mx * 50);
+    return '<div class="l-tz"><span>' + (k[2] ? kg(k[2] / 1000, 2) : i + 1) + '</span><b>' + fmtPace(p) + '</b><span class="l-dv"><i class="' + (d < 0 ? 'up' : 'down') + '"' + (d == null || !dS ? ' hidden' : '') + ' style="' + (d < 0 ? 'right:calc(50% + 22px)' : 'left:calc(50% - 22px)') + ';width:calc(' + (w / 50).toFixed(3) + ' * (50% - 22px))"></i><small class="' + (d == null || !dS ? '' : d < 0 ? 'up' : 'down') + '">' + (d == null ? '' : dS === 0 ? '±0' : (dS < 0 ? '−' : '+') + Math.abs(dS) + ' s') + '</small></span><span>' + (k[1] || '–') + '</span></div>'; }).join('') + '</div>';
 }
 function laufSeiteHTML(id) {
   const alle = tRuns(), r = alle.find(q => q.id === id); if (!r) return '';
@@ -5193,7 +5193,7 @@ const suche = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/�
 const sucheU = s => suche(String(s || '').toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u'));
 const suchText = s => { const a = suche(s), b = sucheU(s); return a + ' ' + a.replace(/ /g, '') + (b !== a ? ' ' + b + ' ' + b.replace(/ /g, '') : ''); };
 /* Kürzel, wie man sie im Gym schreibt: ein Suchwort trifft auch, wenn das ausgeschriebene Wort im Text steht */
-const SUCH_KURZ = { kh: 'kurzhantel', lh: 'langhantel', kb: 'kettlebell', db: 'dumbbell', bb: 'barbell' };
+const SUCH_KURZ = { kh: 'kurzhantel', lh: 'langhantel', kb: 'kettlebell', db: 'dumbbell', bb: 'barbell', beinstrecker: 'beinstreck', beinbeuger: 'beinbeug', ueberzuege: 'pullover', ueberzug: 'pullover', seilzug: 'kabel', huefte: 'hip' };
 const suchWorte = q => suche(q).split(' ').filter(Boolean).map(x => SUCH_KURZ[x] ? [x, SUCH_KURZ[x]] : [x]);
 const suchPasst = (w, t) => w.every(a => a.some(x => t.indexOf(x) >= 0));
 let KAT = null;
@@ -5788,12 +5788,15 @@ function satzP(q, j, di, l, bw) {   // bw (G1): Körpergewicht der Einheit von q
 const satzK = p => p == null || Math.abs(p) < 0.0005 ? '' : p > 0 ? ' up' : ' down';
 const satzText = v => !v.von ? null : v.n && !v.w ? { t: v.n === 1 ? '1 Satz besser' : v.n + ' Sätze besser', c: 'up' } : v.w && !v.n ? { t: v.w === 1 ? '1 Satz schwächer' : v.w + ' Sätze schwächer', c: 'down' }
   : v.n ? { t: v.n + ' besser · ' + v.w + ' schwächer', c: v.n > v.w ? 'up' : v.n < v.w ? 'down' : '' } : { t: 'gleich', c: '' };
+/* Dauer einer Einheit in Sekunden: seine eigene ab einer Minute, sonst die der Uhr; überall dieselbe (Zahlen-Abgleich Nacht 23./24.12.: Trainingszeit und Ø Dauer ließen Einheiten weg, deren Zeit
+   nur von der Uhr kam, der Server und das Alter zählten sie) */
+const kDauer = d => { const m = (K.meta || {})[d], u = (K.uhr || {})[d]; return m && m.dur >= 60 ? m.dur : u && u.s ? u.s : 0; };
 /* Gym gesamt in einem Monat oder Jahr: Einheiten, bessere Sätze (bes von cmp), Zeit, Tempo und Kraft (v272; bis v271 Verbesserung und Niveau) */
 function kPeriod(pre, mos) {   // mos: Ablage für kHist je Übung, damit die Jahresansicht sie für 13 Zeiträume nur einmal rechnet
   const ds = kDates().filter(d => d.slice(0, pre.length) === pre), ts = [], te = perEnde(pre), hs = {}, drin = [];
   mos = mos || {};
   let bes = 0, cmp = 0, dur = 0;
-  ds.forEach(d => { const m = (K.meta || {})[d]; if (m) dur += m.dur || 0; });
+  ds.forEach(d => { dur += kDauer(d); });
   if (ds.length) kExs().forEach(x => {
     const o = mos[x.id] = mos[x.id] || { h: kHist(x.id) }, h = hs[x.id] = o.h;
     if (!drinN(h, pre)) return;   // P6: nur Übungen, die im Zeitraum normal dran waren
@@ -5967,7 +5970,7 @@ function monthsHTML(items, key, info) {
 const kUnitRow = (d, merk) => {
   const B = einBilanz(d, merk), m = B.m, n = B.day.length, rec = B.dl ? 0 : B.day.filter(x => (merk ? merk.best(x.id) === d : bestAm(x.id, d))).length, t = parseKey(d);
   return '<li><button type="button" class="two ein" data-k="day" data-d="' + d + '" aria-label="Einheit ' + vom(d) + ' ansehen"><span class="tagk" aria-hidden="true"><b>' + t.getDate() + '</b><small>' + (tMode === 'year' ? MONTHS[t.getMonth()].slice(0, 3) : DAYS[wd(t)]) + '</small></span>' +
-    '<span class="l"><span>' + esc((m && (planName(m.plan) || m.n)) || 'Training') + '</span><small>' + n + (n === 1 ? ' Übung' : ' Übungen') + ' · ' + B.saetze + (B.saetze === 1 ? ' Satz' : ' Sätze') + (m && m.dur >= 60 ? ' · ' + Math.round(m.dur / 60) + ' min' : '') + '</small></span>' +
+    '<span class="l"><span>' + esc((m && (planName(m.plan) || m.n)) || 'Training') + '</span><small>' + n + (n === 1 ? ' Übung' : ' Übungen') + ' · ' + B.saetze + (B.saetze === 1 ? ' Satz' : ' Sätze') + (kDauer(d) >= 60 ? ' · ' + Math.round(kDauer(d) / 60) + ' min' : '') + '</small></span>' +
     (B.dl ? '<span class="r"><small>Leichte Woche</small></span>' : B.ges || rec ? '<span class="r">' + (B.ges ? '<b class="' + B.ges.c + '">' + B.ges.t + '</b>' : '') + (rec ? '<small class="up">' + (rec > 1 ? rec + '×' : '') + POKAL + '</small>' : '') + '</span>' : '') + '</button></li>';
 };
 /* Kleine Kurve in der Zeile einer Übung (17.12.): die Einheitswerte (einWert, jede Einheit mit dem Körpergewicht ihres Tages) der letzten bis zu acht Einheiten bis zum Tag t,
@@ -6000,7 +6003,7 @@ function kExListe() {
     const drin = drinN(o.hist, pre), d = drin ? kraftD(exKraft(o.hist, perEnde(pre), pre.length === 7 ? pre + '-01' : null)) : null, rek = !!(drin && exRekIn(o.hist, pre));
     return '<li><button type="button" class="two exz" data-k="ex" data-id="' + esc(o.x.id) + '" aria-label="' + esc(o.x.n) + ' öffnen"><span class="l"><span>' + esc(o.x.n) + (rek ? POKAL : '') + '</span><small>' +
       (drin && rmMax(o.hist, pre) ? maxText(rmMax(o.hist, pre)).slice(0, -3) : o.last ? dRow(o.last.d) + ' · ' + setsText(o.last.sets) : 'noch nicht trainiert') + '</small></span>' +
-      exSpark(o.hist, perEnde(pre), d ? d.c : '') + '<span class="r">' + (d ? '<b class="' + d.c + '">' + d.t + '</b>' : '') + '</span></button></li>';
+      (!o.last ? '' : exSpark(o.hist, perEnde(pre), d ? d.c : '') + '<span class="r">' + (d ? '<b class="' + d.c + '">' + d.t + '</b>' : '') + '</span>') + '</button></li>';   // nie trainiert: kein leerer Platz für Kurve und Zahl
   };
   const altAuf = !!fo.uebungenAlt;
   const nach = () => { const mit = jung.some(o => exGruppe(K.ex[o.x.id])); return GRUPPEN.concat([['', 'Sonstige']]).map(g => { const l = jung.filter(o => exGruppe(K.ex[o.x.id]) === g[0]); return l.length ? (mit ? '<li class="grp">' + g[1] + '</li>' : '') + l.map(zeile).join('') : ''; }).join(''); };
@@ -6164,7 +6167,7 @@ function calDayHTML() {
   const note = t => '<p class="note">' + t + '</p>';
   const btn = (attrs, title, sub, right) => '<li><button type="button" class="two" ' + attrs + '><span class="l"><span>' + title + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (right ? '<b>' + right + '</b>' : '') + '</button></li>';
   const add = (v, label) => '<button type="button" class="linkbtn" data-c="add" data-v="' + v + '">+ ' + label + '</button>';
-  const gymOf = () => { const day = kDay(k), m = (K.meta || {})[k]; return day.length ? { day, name: (m && (planName(m.plan) || m.n)) || 'Training', dur: m && m.dur >= 60 ? Math.round(m.dur / 60) + ' min' : day.length + (day.length === 1 ? ' Übung' : ' Übungen') } : null; };
+  const gymOf = () => { const day = kDay(k), m = (K.meta || {})[k]; return day.length ? { day, name: (m && (planName(m.plan) || m.n)) || 'Training', dur: kDauer(k) >= 60 ? Math.round(kDauer(k) / 60) + ' min' : day.length + (day.length === 1 ? ' Übung' : ' Übungen') } : null; };
   const runsOf = () => tRuns().filter(r => r.d === k);
   if (cMode === 'gym') {
     const s = gymOf();
@@ -6314,11 +6317,13 @@ function paintUW() {
   const KK = katalog(), w = suchWorte(uw.q), passt = q => suchPasst(w, q), roh = uw.q.trim(), rohK = roh.toLowerCase(), filter = !!(uw.mus || uw.ger);
   /* Genau getippter Name (Abnahme P1): seine Übung dieses Namens, seine mit diesem Katalogeintrag verknüpfte oder der Eintrag selbst steht auch dann in der Liste, wenn Muskel oder Gerät sie sonst ausblenden */
   const kn = roh && !uw.nurKat ? katName(roh) : null, genau = n => !!roh && n.trim().toLowerCase() === rohK;
+  /* mehrere Wörter („T-Bar“): Namen, in denen sie so hintereinander stehen, kommen zuerst; gibt es welche, zählen seine Übungen nur mit ihrem Namen (sonst fände „bar“ auch jede Barbell; Nacht 23./24.12.) */
+  const eng = w.length > 1 ? suche(roh).replace(/ /g, '') : '', am = k => eng && k.nq.replace(/ /g, '').indexOf(eng) >= 0 ? 1 : 0, amDa = !!eng && KK.L.some(am);
   let h = '', zeilen = 0;
   /* Seine Übungen; der Katalog zeigt keine, die er schon hat (gleicher Name oder verknüpft) */
   const namen = {}, kats = {};
   const seine = uw.nurKat ? [] : kExs().map(x => { const k = exKat(x.id); namen[x.n.trim().toLowerCase()] = 1; if (k) kats[k.id] = 1; return { id: x.id, n: x.n, k }; })
-    .filter(x => uw.used.indexOf(x.id) < 0 && !(x.k && uw.usedK.indexOf(x.k.id) >= 0) && !(x.k && uw.gerOk && !uw.gerOk(x.k)) && (genau(x.n) || (kn && x.k === kn) || (!uw.mus || uwSeinMus(x.id, x.k) === uw.mus) && (!uw.ger || (x.k && x.k.ger === uw.ger)) && (!w.length || passt(suchText(x.n) + ' ' + (x.k ? x.k.q : '')))));
+    .filter(x => uw.used.indexOf(x.id) < 0 && !(x.k && uw.usedK.indexOf(x.k.id) >= 0) && !(x.k && uw.gerOk && !uw.gerOk(x.k)) && (genau(x.n) || (kn && x.k === kn) || (!uw.mus || uwSeinMus(x.id, x.k) === uw.mus) && (!uw.ger || (x.k && x.k.ger === uw.ger)) && (!w.length || passt(suchText(x.n) + ' ' + (x.k && !amDa ? x.k.q : '')))));
   /* gewählt (Austauschen mit Plan, P3): Haken rechts wie beim Verknüpfen mit dem Katalog */
   const exZ = (x, ueber) => { const r = uwRechts(x.id), an = !!(uw.wahl && uw.wahl.id === x.id); return '<li><button type="button" class="two" data-uw="ex" data-id="' + esc(x.id) + '"' + (an ? ' aria-current="true"' : '') + '><span class="l"><span>' + esc(x.n) + '</span>' + uwZweite(x.k, x.id, ueber) + '</span>' + (r ? '<b class="dim">' + r + '</b>' : '') + (an ? UW_HAKEN : '') + '</button></li>'; };
   const katZ = (k, ueber) => { const akt = uw.nurKat ? uw.akt === k.id : !!(uw.wahl && uw.wahl.k === k); return '<li' + (uw.nurKat ? '' : ' class="irow"') + '><button type="button" class="two" data-uw="kat" data-c="' + esc(k.id) + '"' + (akt ? ' aria-current="true"' : '') + '><span class="l"><span>' + esc(k.n) + '</span>' + uwZweite(k, null, ueber) + '</span>' + (akt ? UW_HAKEN : '') + '</button>' +
@@ -6347,7 +6352,7 @@ function paintUW() {
   const kern = k => k.top && (!k.heim || !!uw.ger);
   /* Runde 1 (P2): Was nur über den englischen Namen passt, steht hinter deutschen Treffern gleichen Rangs („curl“: Hammer Curls vor Beinbeugen = Leg Curl) */
   const deu = new Set(w.length ? kl.filter(k => passt(k.qd)) : []), de = k => deu.has(k) ? 1 : 0;
-  const rang = (a, b) => (b === kn) - (a === kn) || (kern(b) ? 1 : 0) - (kern(a) ? 1 : 0) || anf(b) - anf(a) || de(b) - de(a) || a.n.localeCompare(b.n, 'de');
+  const rang = (a, b) => (b === kn) - (a === kn) || am(b) - am(a) || (kern(b) ? 1 : 0) - (kern(a) ? 1 : 0) || anf(b) - anf(a) || de(b) - de(a) || a.n.localeCompare(b.n, 'de');
   let kz = '';
   if (!w.length && !uw.mus) {   // je Muskel; ohne jeden Filter nur die Kernübungen, dazu „Alle n“ (setzt den Muskel)
     kz = UW_MUS.slice(1).map(g => {
@@ -6368,7 +6373,11 @@ function paintUW() {
   const schon = roh && !uw.nurKat && uw.used.some(id => K.ex[id] && (genau(K.ex[id].n) || (kn && exKat(id) === kn)));
   const da = seine.some(x => genau(x.n) || (kn && x.k === kn)) || (kn && kl.indexOf(kn) >= 0);
   if (schon) h = '<p class="note uw-leer">Schon in dieser Einheit.</p>' + h;
-  else if ((w.length || uw.mus || uw.ger) && !zeilen) h += '<p class="note uw-leer">Nichts gefunden.</p>';   // auch Muskel und Gerät ohne Treffer (19 Paare) nie ein leeres Blatt
+  else if ((w.length || uw.mus || uw.ger) && !zeilen) {
+    /* Der Filter verdeckt die Treffer (Nacht 23./24.12.; „kreuz“ bei Schultern sagte „Nichts gefunden“ und bot an, Kreuzheben neu anzulegen): sagen, wie viele es ohne ihn sind */
+    const ohne = w.length && filter ? kExs().filter(x => { const k = exKat(x.id); return uw.used.indexOf(x.id) < 0 && !(k && uw.gerOk && !uw.gerOk(k)) && passt(suchText(x.n) + ' ' + (k ? k.q : '')); }).length * (uw.nurKat ? 0 : 1) + KK.L.filter(k => !k.sek && !(uw.gerOk && !uw.gerOk(k)) && !kats[k.id] && uw.usedK.indexOf(k.id) < 0 && !namen[k.n.trim().toLowerCase()] && passt(k.q)).length : 0;
+    h += ohne ? '<p class="note uw-leer">Mit diesem Filter nichts gefunden.</p><ul class="entries uw-l">' + mehrZ('data-uw="ohnef"', 'Ohne Filter', ohne) + '</ul>' : '<p class="note uw-leer">Nichts gefunden.</p>';
+  }   // auch Muskel und Gerät ohne Treffer (19 Paare) nie ein leeres Blatt
   if (roh && !uw.nurKat && !uw.vorschau && !schon && !da) { const an = !!(uw.wahl && uw.wahl.neu === roh), z = actRow('data-uw="neu"' + (an ? ' aria-current="true"' : ''), '„' + esc(roh) + '“ neu anlegen', true);
     h += '<ul class="entries uw-l">' + (an ? z.replace('</button>', UW_HAKEN + '</button>') : z) + '</ul>'; }
   $('#uw-list').innerHTML = h;
@@ -6398,6 +6407,7 @@ uwdlg.addEventListener('click', e => {
   if (a === 'mus') { uw.mus = t.classList.contains('chip') && uw.mus === t.dataset.v ? '' : t.dataset.v; neu(); }
   else if (a === 'ger') { uw.ger = uw.ger === t.dataset.v ? '' : t.dataset.v; neu(); }
   else if (a === 'mehr') { uw.mehr = true; paintUW(); }
+  else if (a === 'ohnef') { uw.mus = uw.ger = ''; neu(); }
   else if (a === 'alle') { uw.alle = true; paintUW(); }
   else if (a === 'nie' && uw.kAlt) { const c = uw.kAlt.id, l = (E.nie || []).filter(x => x !== c); if (!nieAn(c)) l.push(c); setE({ nie: l.length ? l.slice(-NIE_MAX) : null }); haptik('wahl'); paintUW(); }   // „Nie vorschlagen“ für die alte Übung, ein zweiter Tipp nimmt es zurück; über 200 fällt die älteste weg (N1, vorher stumm die neue)
   else if (a === 'info') openXKat(katId(t.dataset.c));
@@ -6875,11 +6885,12 @@ $('#ubform').addEventListener('submit', e => {
   if (xdlg.open && xId === ub.id && K.ex[ub.id]) { $('#xs-title').textContent = K.ex[ub.id].n; paintX(); }
   renderTraining();
 });
+ubdlg.addEventListener('click', e => { if (ub && ub.arm && !e.target.closest('#ub-del')) { ub.arm = false; $('#ub-del').textContent = 'Übung löschen'; $('#ub-err').hidden = true; } }, true);   // scharf nur bis zum nächsten anderen Tipp
 $('#ub-del').addEventListener('click', () => {
   if (!ub) return;
   /* v331: im laufenden Training gesperrt (der Reiter hieß danach „Übung“, und ihre Sätze gingen beim Beenden still verloren); sonst steht dabei, was mitgeht */
   if (K.live && (K.live.items || []).some(it => it.id === ub.id)) { const x = $('#ub-err'); x.textContent = 'Diese Übung steht im laufenden Training. Beende es zuerst.'; x.hidden = false; return; }
-  if (!ub.arm) { ub.arm = true; const n = kHist(ub.id).length; $('#ub-del').textContent = n ? 'Löschen? ' + (n === 1 ? '1 Einheit verliert' : n + ' Einheiten verlieren') + ' sie. Noch einmal tippen.' : 'Wirklich löschen? Noch einmal tippen.'; return; }
+  if (!ub.arm) { ub.arm = true; const n = kHist(ub.id).length, im = kPlans().filter(x => x.items.some(it => it.id === ub.id)).map(x => x.n); if (im.length) { const x = $('#ub-err'); x.textContent = 'Sie steht im Plan (' + im.join(', ') + ') und fällt dort weg.'; x.hidden = false; } $('#ub-del').textContent = n ? 'Löschen? ' + (n === 1 ? '1 Einheit verliert' : n + ' Einheiten verlieren') + ' sie. Noch einmal tippen.' : 'Wirklich löschen? Noch einmal tippen.'; return; }
   kdoc.patch({ ex: { [ub.id]: null } });
   closeDlg(ubdlg); if (xdlg.open) closeX(); renderTraining();
 });
@@ -7314,8 +7325,9 @@ $('#lform').addEventListener('click', e => {
     paintL(); const alt = it.id, pl = Lw.plan && K.plans[Lw.plan], ids = pl && pl.items ? pl.items.map(o => o.id) : [];
     return openUW({ titel: 'Austauschen', tausch: alt, used: Lw.items.map(o => o.id), planHat: ids.indexOf(alt) >= 0, planIds: ids, dann: (id, imPlan) => {
       if (!Lw || !Lw.items[lI] || Lw.items[lI].id !== alt) return;
-      lTauschen(id); if (imPlan && planTauschen(Lw.plan, alt, id)) renderTraining();
-      paintL(); saveLive(); liveTick(); } });
+      saveLive(); let vor = null; try { vor = localStorage.getItem(LS); } catch (x) {}
+      lTauschen(id); const im = imPlan && planTauschen(Lw.plan, alt, id); if (im) renderTraining();
+      paintL(); saveLive(); liveTick(); if (im) undoAn(vor, 'Im Plan ausgetauscht', ldlg); } });
   }
   else if (a === 'sel') lJ = +t.dataset.s;
   else if (a === 'done' && it) {
@@ -7474,7 +7486,7 @@ function openR(d, sicht) {
     return '<div class="card lastx rs-ex"><button type="button" class="note rs-kopf" data-rs="' + esc(o.x.id) + '" aria-label="Verlauf von ' + esc(n) + ' öffnen"><span>' + esc(n) + '</span>' + pSatz(o.dp, null) + CHEV(1) + '</button>' +
       setsTable(o.x.sets, o.cur.bw, dl ? null : o.vor, o.cur.di, o.r ? rekJ(o.x.sets, o.cur.bw) : -1) + '</div>'; }).join('');
   $('#rs-body').className = sicht ? 'rs es' : 'rs';
-  $('#rs-body').innerHTML = '<div class="sh-head"><div><h2 id="rs-title">' + esc((m && (planName(m.plan) || m.n)) || 'Training') + '</h2><p class="ls-t">' + dRow(d) + (m && m.dur >= 60 ? ' · ' + Math.round(m.dur / 60) + ' min' : '') + (dl ? ' · Leichte Woche' : '') + '</p></div>' +
+  $('#rs-body').innerHTML = '<div class="sh-head"><div><h2 id="rs-title">' + esc((m && (planName(m.plan) || m.n)) || 'Training') + '</h2><p class="ls-t">' + dRow(d) + (kDauer(d) >= 60 ? ' · ' + Math.round(kDauer(d) / 60) + ' min' : '') + (dl ? ' · Leichte Woche' : '') + '</p></div>' +
     (sicht ? '<div class="rs-kn"><button type="button" class="x" id="rs-edit" aria-label="Einheit ändern">' + STIFT + '</button><button type="button" class="x" id="rs-zu" aria-label="Schließen">' + XSVG + '</button></div>' : '') + '</div>' +
     (dl ? '<div class="figs">' + fig(String(B.saetze), '', B.saetze === 1 ? 'Satz' : 'Sätze') + fig(String(B.day.length), '', B.day.length === 1 ? 'Übung' : 'Übungen') + '</div>'
     : '<div class="figs">' + fig(B.ges ? '<span class="' + B.ges.c + '">' + B.ges.t + '</span>' : '–', '', 'Gesamt') + fig(B.von ? String(B.bes) : '–', '\u00a0von ' + B.von, B.bes === 1 ? 'Satz besser' : 'Sätze besser') + fig(B.rec ? String(B.rec) : '–', '', B.rec === 1 ? 'Rekord' : 'Rekorde') + '</div>') +
@@ -7579,7 +7591,10 @@ function ziehListe(el, bereit, fertig) {
 }
 /* Übungen einer Einheit: Eine offene Zeile („…“) wird zuerst geschlossen, die Zeilen sind sonst ungleich hoch. */
 ziehListe($('#p-items'), () => { if (!pS) return false; if (pMenu >= 0) { pMenu = -1; paintP(); return false; } return true; },
-  (von, nach) => { if (von !== nach) { const it = pS.items.splice(von, 1)[0]; pS.items.splice(nach, 0, it); } paintP(); });
+  (von, nach) => { if (von !== nach) {
+    /* Ein Supersatz bleibt nur, solange dieselbe Übung folgt (Nacht 23./24.12.; bis v336 hing er nach dem Ziehen an der nächsten) */
+    const mit = new Map(pS.items.map((x, i) => [x, pS.items[i + 1]])), it = pS.items.splice(von, 1)[0]; pS.items.splice(nach, 0, it);
+    pS.items.forEach((x, i) => { if (x.su && pS.items[i + 1] !== mit.get(x)) delete x.su; }); } $('#p-err').hidden = true; paintP(); });
 /* Blatt „Plan“ (v126, sein Wunsch: „durch Ziehen mit Finger selbst Folge tauschen … meinen Plan mit meinen Einheiten anpassen und da die Reihenfolge ändern, also wie Einstellungen des Plans“):
    die Einheiten des Plans in ihrer Reihenfolge, je Zeile Griff, Name und Zahl der Übungen. Ziehen ordnet um und speichert sofort (o = 1 … n für alle),
    ein Tipp auf die Zeile öffnet die Einheit darüber (openP), „Einheit hinzufügen“ legt eine neue an. Die Runde selbst hat seit G2 keine Reihenfolge mehr (planRunde). */
@@ -7588,7 +7603,7 @@ const odlg = $('#osheet');
    daneben ein Stift), darunter eine Zeile mit der Zahl der Einheiten und Übungen. Abschnitt „Einheiten“ mit „+ Einheit“: alle Einheiten in einer Fläche,
    je Zeile Griff, Name, darunter Übungen, Sätze und übliche Dauer, rechts wann zuletzt. Darunter „Plan erstellen lassen“ und das Archiv, dann der Abschnitt „Verlauf“. */
 /* Übliche Dauer einer Einheit des Plans: Mittel der letzten bis zu fünf Trainings mit ihr, die eine Dauer haben, in ganzen Minuten; 0 ohne */
-function planDauer(id) { const l = Object.keys(K.meta || {}).filter(d => K.meta[d].plan === id && !K.meta[d].pl /* zwei Einheiten: die Dauer zählt beide zusammen */ && K.meta[d].dur >= 60 && kDay(d).length).sort().slice(-5).map(d => K.meta[d].dur); return l.length ? Math.round(schnitt(l) / 60) : 0; }
+function planDauer(id) { const l = Object.keys(K.meta || {}).filter(d => K.meta[d].plan === id && !K.meta[d].pl /* zwei Einheiten: die Dauer zählt beide zusammen */ && kDauer(d) >= 60 && kDay(d).length).sort().slice(-5).map(kDauer); return l.length ? Math.round(schnitt(l) / 60) : 0; }
 const vorTagen = d => { const n = dayNum(todayKey()) - dayNum(d); return n <= 0 ? 'heute' : n === 1 ? 'gestern' : 'vor ' + n + ' Tagen'; };
 const oTitel = () => { $('#o-sp').textContent = $('#o-name').value || 'Plan'; };
 function paintO() {
@@ -7657,7 +7672,7 @@ const pStand = () => JSON.stringify([$('#p-name').value, pS.items]);
 $('#ps-close').addEventListener('click', () => daneben(pdlg, pS, pStand, '#p-err', closeP));
 pdlg.addEventListener('click', e => { if (e.target === pdlg) daneben(pdlg, pS, pStand, '#p-err', closeP); });
 $('#pform').addEventListener('click', e => {
-  const t = e.target.closest('[data-pa]'); if (!t) return;
+  const t = e.target.closest('[data-pa]'); if (!t) return; $('#p-err').hidden = true;
   const a = t.dataset.pa, row = t.closest('.prow'), i = row ? +row.dataset.i : -1;
   if (a === 'add') { pMenu = -1; return openUW({ titel: 'Übung hinzufügen', used: pS.items.map(it => it.id), dann: id => { if (!pS) return; if (!pS.items.some(it => it.id === id)) pS.items.push({ id, sets: stdSaetze() }); pS.gewarnt = false; paintP(); } }); }
   if (a === 'tausch' && pS.items[i]) {   // P3: Vorschläge wie im Training; ein Tipp ersetzt an derselben Stelle, gespeichert wird mit „Speichern“ (daneben() schützt)
@@ -7678,6 +7693,7 @@ $('#pform').addEventListener('submit', e => {
   const err = m => { const x = $('#p-err'); x.textContent = m; x.hidden = false; };
   const name = $('#p-name').value.trim();
   if (!name) return err('Gib der Einheit einen Namen.');
+  if (kPlans().some(x => x.id !== pS.id && x.n.trim().toLowerCase() === name.toLowerCase()) && !(pS.id && planName(pS.id) === name)) return err('„' + name + '“ gibt es schon in deinem Plan.');   // zwei gleiche Namen wären nirgends zu unterscheiden
   if (!pS.items.length) return err('Füge mindestens eine Übung hinzu.');
   if (pS.items.length > 20) return err('Eine Einheit fasst höchstens 20 Übungen. Nimm eine heraus oder lege eine zweite Einheit an.');   /* melden statt abschneiden (Audit 21.12., T3-6: normK kürzt auf 20, die 21. fiel still weg) */
   const q = { plans: {} }, items = pS.items.map((it, i, l) => Object.assign({ id: it.id, sets: it.sets }, it.dr && it.sets > 1 ? { dr: 1 } : {}, it.su && i < l.length - 1 ? { su: 1 } : {}));
@@ -7686,6 +7702,8 @@ $('#pform').addEventListener('submit', e => {
   kdoc.patch(q);
   tSub = 'kraft'; closeP(); renderTraining(); paintTop(); if (odlg.open) paintO();
 });
+$('#p-name').addEventListener('input', () => { $('#p-err').hidden = true; });
+$('#p-name').addEventListener('keydown', e => { if (e.key === 'Enter' && pS && !pS.items.length) { e.preventDefault(); e.target.blur(); } });   // leere Einheit: „Fertig“ auf der Tastatur schließt nur sie
 $('#p-skip').addEventListener('click', e => {
   if (!pS || !pS.id) return;
   /* ungespeicherte Änderungen im Blatt gingen sonst still verloren */
@@ -7904,7 +7922,7 @@ dldlg.addEventListener('click', e => {
   if (e.target === dldlg) return closeDlg(dldlg);
   const t = todayKey();
   if (e.target.closest('#dl-los')) { kdoc.patch({ dl: { [t]: keyOf(addDays(parseKey(t), 6)) } }); if (E.dlSp) setE({ dlSp: null }); dlNachher(); }   // Haptik kommt von Rückgängig (data-undo), kein Erfolg-Impuls für eine leichte Woche
-  else if (e.target.closest('#dl-spaeter')) { setE({ dlSp: keyOf(addDays(parseKey(t), 4)) }); dlNachher(); }
+  else if (e.target.closest('#dl-spaeter')) { setE({ dlSp: keyOf(addDays(parseKey(t), 4)) }); dlNachher(); melde('Der Vorschlag kommt in 5 Tagen wieder.'); }
   else if (e.target.closest('#dl-ende')) {
     /* Beenden: Ende gestern; mit einer leichten Einheit heute endet sie heute; ohne eine einzige leichte Einheit fällt sie ganz weg (sonst zählte ein Training heute noch als leicht,
        und eine Woche, die nie stattfand, setzte Stillstand und Trainingswochen zurück) */
@@ -7925,7 +7943,7 @@ stWege.push({ a: 'dl', html: id => dlAm(todayKey()) || !kPlans().some(pl => pl.i
    Zeit reicht (vorher Gegenspieler als Supersatz) → was über dem Band liegt, fällt weg. */
 const GEN_T = [2, 3, 4, 5, 6], GEN_M = [30, 45, 60, 75, 90];
 const GEN_Z = [['m', 'Muskelaufbau'], ['k', 'Kraft'], ['f', 'Fit']], GEN_E = [['a', 'Einsteiger'], ['f', 'Fortgeschritten'], ['e', 'Erfahren']];
-const GEN_O = [['s', 'Studio'], ['h', 'Zuhause mit Kurzhanteln'], ['k', 'Nur Körper']];
+const GEN_O = [['s', 'Studio'], ['h', 'Zuhause mit Kurzhanteln'], ['k', 'Körper und Band']];   // hieß bis v336 „Nur Körper“, plante aber mit Band
 const GEN_F = [['brust', 'Brust'], ['ruecken', 'Rücken'], ['schultern', 'Schultern'], ['arme', 'Arme'], ['beine', 'Beine'], ['gesaess', 'Gesäß'], ['bauch', 'Bauch']];
 /* Muskeln für Zielband und Anzeige; Latissimus und oberer Rücken zählen zusammen als Rücken (je Übung der größere Anteil, Rudern zählt also einmal) */
 const GEN_MUS = [['brust', 'Brust', ['brust']], ['ruecken', 'Rücken', ['lat', 'ruecken_oben']], ['schulter_seite', 'Seitliche Schulter', ['schulter_seite']], ['schulter_hinten', 'Hintere Schulter', ['schulter_hinten']],
@@ -8401,7 +8419,7 @@ function genTausch(key) {
     u.items[i] = neu;
     if (neu.su && !genPaar(neu, u.items[i + 1])) delete neu.su;
     if (i > 0 && u.items[i - 1].su && !genPaar(u.items[i - 1], neu)) delete u.items[i - 1].su;
-    paintG(); } };
+    gS.tausch = true; gS.gewarnt = false; paintG(); } };
   if (it.id && K.ex[it.id]) o.tausch = it.id; else o.tauschK = it.k;
   openUW(o);
 }
@@ -8432,7 +8450,7 @@ function genUebernehmen(art) {
   tSub = 'kraft'; closeDlg(gwdlg); closeDlg(gdlg); gS = null; renderTraining(); paintTop(); if (odlg.open) paintO();
 }
 gdlg.addEventListener('click', e => {
-  if (e.target === gdlg) return closeDlg(gdlg);
+  if (e.target === gdlg) return gZu();
   if (!gS) return;
   const c = e.target.closest('[data-g]');
   if (c && !gS.plan) { const k = c.dataset.g, v = c.dataset.v, g = gS.g;
@@ -8441,8 +8459,10 @@ gdlg.addEventListener('click', e => {
     haptik('wahl'); return paintG(); }
   const t = e.target.closest('[data-gv]'); if (t && gS.plan) genTausch(t.dataset.gv);
 });
-$('#gs-close').addEventListener('click', () => closeDlg(gdlg));
-$('#g-los').addEventListener('click', () => { if (!gS) return; setE({ gen: gS.g }); gS.plan = genPlan(gS.g); paintG(true); haptik('wahl'); });
+/* Getauschtes geht nicht still verloren (Nacht 23./24.12.): Schließen fragt einmal nach, und „Zurück“ → „Plan zeigen“ bringt denselben Plan wieder, solange sich keine Antwort geändert hat */
+function gZu() { if (gS && gS.plan && gS.tausch && !gS.gewarnt) { gS.gewarnt = true; return melde('Noch nicht übernommen. Noch einmal schließen verwirft den Plan.'); } closeDlg(gdlg); }
+$('#gs-close').addEventListener('click', gZu);
+$('#g-los').addEventListener('click', () => { if (!gS) return; setE({ gen: gS.g }); const f = JSON.stringify(gS.g); if (gS.war && gS.war.f === f) gS.plan = gS.war.p; else { gS.plan = genPlan(gS.g); gS.tausch = false; } gS.war = { f, p: gS.plan }; paintG(true); haptik('wahl'); });
 $('#g-zur').addEventListener('click', () => { if (!gS) return; gS.plan = null; paintG(true); });
 $('#g-ok').addEventListener('click', () => {
   if (!gS || !gS.plan) return; const n = kPlans().length; if (!n) return genUebernehmen('');
@@ -9162,7 +9182,7 @@ function eSeiteHTML(k) {
   if (k === 'gdl') { const a = dlAm(todayKey()), r = [4, 5, 6, 8].indexOf(E.dlr) >= 0 ? E.dlr : 0, chips = (h, l, cur, lbl) => '<div class="chips" role="group" aria-label="' + lbl + '">' + l.map(q => '<button type="button" class="chip" data-h="' + h + '" data-v="' + q[0] + '" aria-pressed="' + (cur === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
     return secHTML('Vorschlag' + INFO('dl')) + '<ul class="entries"><li>' + schalter('dlv', 'Leichte Woche vorschlagen', E.dlv !== 0) + '</li></ul>' +
       '<p class="note" id="info-dl" hidden>Stride. schlägt eine leichte Woche vor, wenn deine Kraft in mehreren Übungen sinkt, du lange am Stück trainiert hast' + (tfKann() ? ', dir weniger Reserve bleibt als sonst oder deine Erholung niedrig ist' : ' oder dir weniger Reserve bleibt als sonst') + '; sie startet nie von selbst. Eine Woche lang ist alles leichter, die Übungen bleiben. Ihre Einheiten zählen als Training, aber nicht für Empfehlung, Kraft, Tempo und Rekorde; danach geht es dort weiter, wo du warst. Mit festem Rhythmus fragt Stride. spätestens nach so vielen Wochen.</p>' +
-      secHTML('Rhythmus in Wochen') + '<div class="card es-start">' + chips('dlr', [[4, '4'], [5, '5'], [6, '6'], [8, '8'], [0, 'Nach Bedarf']], r, 'Rhythmus in Wochen') + '</div>' +
+      (E.dlv === 0 ? '' : secHTML('Rhythmus in Wochen') + '<div class="card es-start">' + chips('dlr', [[4, '4'], [5, '5'], [6, '6'], [8, '8'], [0, 'Nach Bedarf']], r, 'Rhythmus in Wochen') + '</div>') +
       secHTML('Weniger') + '<div class="card es-start">' + chips('dla', [['s', 'Sätze'], ['g', 'Gewicht'], ['b', 'Beides']], dlArt(), 'Weniger') + '<p class="note">' + gross(DL_WAS[dlArt()]) + '.</p></div>' +
       '<ul class="entries">' + actRow('data-h="dlblatt" aria-haspopup="dialog"', a ? 'Läuft bis ' + DF_ROW.format(parseKey(a.bis)) : 'Jetzt starten') + '</ul>';
   }
@@ -9263,7 +9283,7 @@ function einstAct(t) {
   else if (a === 'pl') setE({ pl: an ? null : 0 });   // P5: gilt ab dem nächsten Training (wie die Empfehlung selbst)
   else if (a === 'tf') setE({ tf: an ? 1 : null });
   /* P6 leichte Woche: dlr 0 heißt ausdrücklich „nach Bedarf“ (sonst setzt der Plan-Generator einmal 6), Art „weniger Sätze“ = nichts gespeichert */
-  else if (a === 'dlv') { setE({ dlv: an ? null : 0 }); renderTraining(); }
+  else if (a === 'dlv') { setE({ dlv: an ? null : 0 }); renderTraining(); if (ruhig()) paintE(); else setTimeout(() => { if (edlg.open && eSeite === 'gdl') paintE(); }, 230); }   // der Rhythmus steht nur da, wenn er wirkt
   else if (a === 'dlr' || a === 'dla') { setE(a === 'dlr' ? { dlr: +v } : { dla: v === 's' ? null : v }); paintE(); renderTraining(); return; }
   else if (a === 'dlblatt') return openDl();
   else if (a === 'ber') {
@@ -9890,7 +9910,14 @@ function toastOff() {
   if (toastEl.hidden || ruhig()) return weg();
   toastEl.classList.add('weg'); toastWegT = setTimeout(weg, 180);
 }
-function toastZeig() { clearTimeout(toastWegT); toastEl.classList.remove('weg'); toastEl.hidden = false; }
+function toastZeig() { clearTimeout(toastWegT); toastEl.classList.remove('weg'); toastEl.hidden = false; toastOrt(); }
+/* In einem kurzen Blatt läge der Hinweis auf der letzten Zeile (Nacht 23./24.12.: Archiv, zweimal „Zurückholen“ traf „Rückgängig“): Ist über dem Blatt Platz, steht er dort */
+function toastOrt() {
+  const d = toastEl.closest('dialog'); toastEl.style.bottom = ''; if (!d || d === ldlg || document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  /* nur, wenn er sonst etwas zum Antippen verdeckt, das sich nicht wegscrollen lässt; sonst bleibt er unten beim Daumen */
+  const t = toastEl.getBoundingClientRect(); if (d.scrollHeight > d.clientHeight + 1 || ![...d.querySelectorAll('button,input,a')].some(b => { if (toastEl.contains(b)) return false; const r = b.getBoundingClientRect(); return r.width && r.bottom > t.top && r.top < t.bottom && r.right > t.left && r.left < t.right; })) return;
+  const o = d.getBoundingClientRect().top, h = toastEl.offsetHeight; if (o >= h + 24 + (parseFloat(getComputedStyle(randMass).paddingTop) || 0)) toastEl.style.bottom = (innerHeight - o + 12) + 'px';
+}
 /* Hinweis ohne „Rückgängig“, einige Sekunden lang; in einem offenen Blatt liegt er im Blatt (siehe unten) */
 function melde(t) {
   toastOff(); toastEl.firstElementChild.textContent = t; toastEl.classList.add('nur');
@@ -9915,7 +9942,7 @@ function undoAn(before, text, dlg) {
   haptik('mittel');
 }
 /* Geht das Blatt zu, in dem der Hinweis liegt, zieht er ins nächste offene oder auf die Seite um (Nacht 23./24.12.): Bis v336 war „Rückgängig“ mit dem Blatt weg, statt sieben Sekunden zu bleiben */
-document.addEventListener('close', e => { if (toastEl.hidden || !e.target.contains || !e.target.contains(toastEl)) return; ([...document.querySelectorAll('dialog[open]:not(.zu)')].pop() || document.body).appendChild(toastEl); }, true);
+document.addEventListener('close', e => { if (toastEl.hidden || !e.target.contains || !e.target.contains(toastEl)) return; ([...document.querySelectorAll('dialog[open]:not(.zu)')].pop() || document.body).appendChild(toastEl); toastOrt(); }, true);
 toastEl.lastElementChild.addEventListener('click', () => {
   const u = undo; toastOff(); if (!u) return;
   try { if (localStorage.getItem(LS) !== u.after) return; localStorage.setItem(LS, u.before); } catch (x) { return; }
@@ -10594,7 +10621,7 @@ function nSVG(pts, band, aus, w, achse, hl, dom, offen, linien) {   // linien (v
   const farbeBei = y => stopsFarbe(stops, off(y));
   let g = '<defs><linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="' + T + '" x2="0" y2="' + base + '">' + stops.map(q => '<stop offset="' + q[0].toFixed(3) + '" style="stop-color:' + q[1] + '"/>').join('') + '</linearGradient>' +
     '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + farbe + ';stop-opacity:.18"/><stop offset="1" style="stop-color:' + farbe + ';stop-opacity:0"/></linearGradient></defs>';
-  for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text class="g-ax" x="16" y="' + f(Y(v) + 3.6) + '">' + kg(v, step < 1 ? 1 : 0) + '</text>';
+  for (let v = lo, i = 0; v <= hi + 1e-9 && i < 8; v += step, i++) g += '<line class="g-grid" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text class="g-ax" x="16" y="' + f(Y(v) + 3.6) + '">' + kg(v, step < 1 ? 1 : 0).replace('-', '−') + '</text>';
   /* v245, seine Wahl B 9.12.: der eigene Bereich als zwei feine gestrichelte Linien in der Farbe des Werts statt einer Fläche */
   if (li) [li[0], li[1]].forEach(v => { g += '<line class="nk-bd" style="stroke:' + farbe + '" x1="' + L + '" x2="' + RE + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>'; });
   /* hl: eine Stelle (Verlauf: die gewählte Nacht) oder eine Liste (v292, Nacht: tiefster und höchster Puls, seine Wahl A 14.12.: zwei gleiche Ringe). Bei einer Liste zeigt ein Tipp
@@ -11023,7 +11050,7 @@ function sbBedarfHTML(tag) {
   /* Seine Wahl 2A (20.12.): Die Zeile „Dein Bedarf“ ist ein Knopf; ein Tipp öffnet „Zahl wählen“ (Aus deinen Nächten oder 6–10 Std) */
   r += '<div class="card sl-best"><button type="button" class="sl-bz sl-go" data-slb="1" aria-label="Dein Bedarf ' + slHM(h.bed) + ' Stunden, ' + (E.slb ? 'selbst festgelegt' : sbAusNaechten(tag).n >= 6 ? 'aus deinen Nächten' : 'Richtwert') + ', ändern"><span class="l"><span>Dein Bedarf</span><small>' + (E.slb ? 'selbst festgelegt' : sbAusNaechten(tag).n >= 6 ? 'aus deinen ausgeruhten freien Nächten' : 'Richtwert für Erwachsene') + '</small></span><span class="sl-gw"><b>' + slHM(h.bed) + '</b>' + CHEV(1) + '</span></button>' +
     '<div class="sl-bz"><span class="l"><span>Ausgleich</span><small>ein Viertel der Schlafschuld, höchstens 1 Std</small></span><b>+' + slHM(h.plus) + '</b></div>' +
-    (h.eff != null ? '<div class="sl-bz"><span class="l"><span>Effizienz</span><small>vom Einschlafen bis zum Aufwachen</small></span><b>' + Math.round(h.eff) + '<small> %</small></b></div>' : '') + '</div>';
+    (h.eff != null ? '<div class="sl-bz"><span class="l"><span>Ø Effizienz</span><small>letzte 14 Tage</small></span><b>' + Math.round(h.eff) + '<small> %</small></b></div>' : '') + '</div>';
   if (b) {
     const l = slFenster(tag, 7), mx = Math.max(h.bed, ...l.map(d => slMin(T.kp[d]))) * 1.05;
     r += secHTML('Bilanz', slFmtT(slmVon('bil'), b.v)) + '<div class="card sb-woche">' + l.map(d => { const m = slMin(T.kp[d]); return '<span class="' + (m < h.bed ? 'zu' : '') + '"><b><i style="height:' + (m / mx * 100).toFixed(1) + '%"></i></b><small>' + parseKey(d).getDate() + '.</small></span>'; }).join('') +
@@ -11171,7 +11198,7 @@ function sbTipp(tag, n = 30) {
   const h = sbHeute(tag); if (tag !== nNaechte().slice(-1)[0]) h.bett = null;
   const [t, s] = SB_TIPP[b.k](b, h); return { k: b.k, ab: b.ab, t, s };
 }
-function sbAbfall(tag) { const x = T.kp[tag], t = T.kp[keyOf(addDays(parseKey(tag), -1))]; return x && t && typeof t.ht === 'number' && typeof x.nh === 'number' ? Math.round((t.ht - x.nh) / t.ht * 1000) / 10 : null; }
+function sbAbfall(tag) { const x = T.kp[tag], t = T.kp[keyOf(addDays(parseKey(tag), -1))]; return x && t && typeof t.ht === 'number' && typeof x.nh === 'number' ? (t.ht - x.nh) / t.ht * 100 : null; }   // ungerundet; gerundet wird erst in der Anzeige (sonst wird 24,46 über 24,5 zu 25)
 /* ---------- Gesundheit: ist die Nacht vollständig? ---------- */
 /* v335 (Schutzregeln für die Uhr, PLAN-BELASTUNG.md, „Erholung: Fassung zum Bauen“): Seit die Dauer in Score und Erholung stark zählt, darf ein leerer Akku nicht wie eine schlimme Nacht
    aussehen. nStand(tag) → '' alles da · 'weg' noch unterwegs · 'frage' endet viel zu früh und danach fehlt der Puls · 'halb' er hat gesagt, dass er da noch schlief.
@@ -12491,7 +12518,7 @@ const AL_TEILE = [
 /* Alter in Jahren am Tag t aus E.geb */
 const alJahre = t => isKey(E.geb) && E.geb < t ? (dayNum(t) - dayNum(E.geb)) / 365.2425 : null;   // auf den Tag genau genug
 /* Krafttraining an einem Tag in Minuten: Dauer der Einheit, sonst die der Uhr, sonst 45 (eine Einheit ohne Zeit) */
-const alKraft = d => { if (!kDay(d).length) return 0; const m = (K.meta || {})[d], u = (K.uhr || {})[d], s = m && m.dur >= 60 ? m.dur : u && u.s ? u.s : 0; return s ? Math.min(240, s / 60) : 45; };
+const alKraft = d => { if (!kDay(d).length) return 0; const s = kDauer(d); return s ? Math.min(240, s / 60) : 45; };
 /* Sleep Regularity Index (Phillips 2017): Anteil der Minuten mit gleichem Zustand (Schlaf/wach) im Abstand von 24 h, auf −100…100. Aus dem Hauptschlaf (na, nb) je Tag,
    in 5-Minuten-Stücken über das Fenster 12 Uhr bis 12 Uhr. Nur Paare aufeinanderfolgender Nächte, beide gemessen. Höchstens so genau wie der Hauptschlaf (Wachphasen fehlen). */
 function alSri(tage) {   // tage aufsteigend
@@ -12630,7 +12657,7 @@ const svR = (v, n) => typeof v === 'number' && isFinite(v) ? Math.round(v * Math
 const svKm = m => svR(m / 1000, 2), svMin = s => svR(s / 60, 1);
 /* Eine Gym-Einheit: Tag, Name, Minuten, Puls der Uhr, je Übung die Sätze als „kg×Wdh“ (Übungen mit Körpergewicht: nur das Zusatzgewicht) */
 function svEinheit(d) {
-  const m = (K.meta || {})[d], u = (K.uhr || {})[d], dur = m && m.dur >= 60 ? m.dur : u ? u.s : 0;
+  const m = (K.meta || {})[d], u = (K.uhr || {})[d], dur = kDauer(d);
   return [d, (m && (kTagPl(m).map(planName).filter(Boolean).join(' + ') || m.n)) || 'Training', dur ? Math.round(dur / 60) : null, u && u.hr ? u.hr : null,
     kDay(d).map(x => [K.ex[x.id].n + (K.ex[x.id].bw ? ' (Körpergewicht +)' : ''), x.sets.map(s => kgn(s[0]) + '×' + s[1]).join(' ')])].concat(m && m.dl ? [1] : []);   // P6: 1 = Einheit einer leichten Woche (nur dann eine sechste Spalte)
 }
@@ -12682,7 +12709,7 @@ function svLaeufe() {
 const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof x === 'number' ? x : null;
   return [d, typeof w === 'number' ? w : null, k.sl ? svR(k.sl / 60, 1) : null, k.hv || null, k.rp || null, T.vo[d] || null, n(k.nv), n(k.no), n(k.nh), n(k.nt), n(k.nr), n(k.pw), n(k.pr), n(k.pk), n(k.pt), n(k.nz), (q => q ? q.p : null)(erSv(d)), typeof T.wr[d] === 'number' ? T.wr[d] : null, n(k.sc), n(k.ex), n(k.wz), n(k.lt), n(k.nq),
     /* 19.12. hinten angehängt: Schlafscore, Bilanz, Abfall, Tagespuls, Belastung, Energie, Stress */
-    (q => q ? q.p : null)(k.na ? sbScore(d) : null), (q => q ? q.v : null)(k.na ? sbBilanz(d) : null), sbAbfall(d), n(k.ht), (q => q ? q.p : null)(blTag(d)),
+    (q => q ? q.p : null)(k.na ? sbScore(d) : null), (q => q ? q.v : null)(k.na ? sbBilanz(d) : null), svR(sbAbfall(d), 1), n(k.ht), (q => q ? q.p : null)(blTag(d)),
     typeof k.ka === 'number' || typeof k.kb === 'number' ? Math.round((k.ka || 0) + (k.kb || 0)) : null, k.sz ? k.sz[0] : null, k.sz ? k.sz[2] : null,
     /* v335 hinten angehängt: Körperwert der Erholung, Schlafbedarf, Antworten der Morgen-Abfrage */
     (q => q ? Math.round(q.koerper) : null)(erSv(d)), k.na ? sbBedarf(d) : null, n((T.mg[d] || {}).s), n((T.mg[d] || {}).e)]; };   // v265: Schritte und Trainingsminuten hinten angehängt
@@ -12787,7 +12814,7 @@ function svHeute() {
   const ln = nNaechte().filter(d => d <= tk).pop();
   if (ln && keyOf(addDays(parseKey(ln), 1)) >= tk) { const q = sbScore(ln), b = sbBilanz(ln), h = sbHeute(ln), t = sbTipp(ln);
     k.schlaf = Object.assign({ nacht: ln }, q ? { score: q.p, stufe: SB_STUFE[sbStufe(q.p)] } : {}, b ? { bilanz_min_7_tage: b.v } : {}, { bedarf_heute_h: svR(h.soll / 60, 2) }, E.slb ? { bedarf_selbst_h: svR(E.slb / 60, 2) } : {}, h.bett != null ? { ins_bett: slUhr(h.bett) } : {},
-      t ? { baustelle: t.t, rat: t.s } : {}, (z => z ? { diese_nacht: z.s } : {})(sbNacht(ln)), sbAbfall(ln) != null ? { herzfrequenzabfall_prozent: sbAbfall(ln) } : {}); }
+      t ? { baustelle: t.t, rat: t.s } : {}, (z => z ? { diese_nacht: z.s } : {})(sbNacht(ln)), sbAbfall(ln) != null ? { herzfrequenzabfall_prozent: svR(sbAbfall(ln), 1) } : {}); }
   const bq = blTag(tk); if (bq) { const zb = blZielB(tk); k.belastung = Object.assign({ prozent: bq.p }, zb ? { ziel_prozent: zb.z, ziel_bereich: [zb.lo, zb.hi] } : {}, blVerh(tk) != null ? { verhaeltnis_7_zu_28: blVerh(tk) } : {}); }
   if (mgZu(tk)) k.hinweis = 'Morgen-Abfrage noch offen: Schlafscore und Erholung ihm nicht nennen, bevor er geantwortet hat';
   const sx = (T.kp[tk] || {}).sz; if (sx) k.stress = { schnitt: sx[0], wach: sx[1], im_schlaf: sx[2], hoechster: sx[3], niedrigster: sx[4], minuten_gering_mittel_hoch: (T.kp[tk] || {}).sm || null };
