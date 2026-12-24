@@ -135,8 +135,8 @@ lauf(async () => {
   await planBlatt('app3'); await p.click('#p-del'); await p.click('#p-del'); await p.waitForTimeout(150);
   st = await gespeichert(p);
   P.ok('Einheit gelöscht: Torso-B-Tage dr = [T-Bar], die anderen ohne', st.K.plans.app3 === null && tageB.every(d => gleich(st.K.meta[d].dr, ['ap15'])) && tageA.concat(tageE).every(d => !('dr' in st.K.meta[d])), JSON.stringify(tageB.map(d => st.K.meta[d])));
-  const ohneName = vorT3.map(x => x.split(' · Torso B').join(''));   // am Datum der Karten stand der Name der Einheit; die gibt es nicht mehr (wie bisher)
-  P.ok('… T-Bar an früheren Tagen exakt wie vorher (nur der Name der gelöschten Einheit fehlt am Datum)', gleichesBild(ohneName, await bild('ap15')) && !gleichesBild(vorT3, ohneName), bildText(ohneName, await bild('ap15')));
+  /* bis v336 fehlte danach der Name am Datum; seit der Nacht 23./24.12. schreibt das Löschen ihn an die Tage (meta.n) */
+  P.ok('… T-Bar an früheren Tagen exakt wie vorher, auch der Name der gelöschten Einheit', gleichesBild(vorT3, await bild('ap15')) && vorT3.some(x => / · Torso B/.test(x)), bildText(vorT3, await bild('ap15')));
   P.ok('keine Fehler (Einheit löschen)', !o.fehler.length, o.fehler.join());
   await o.browser.close();
 

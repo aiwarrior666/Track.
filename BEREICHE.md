@@ -105,11 +105,18 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
 - **Regeln aus v337 (Nacht 23./24.12., Bedienung; geprüft von `tests/bedienung.js`, je mit Gegenfall):**
   - Laufender Tag (`blWaechst`): Schritte, Dauer, Energie wachsen noch. Nie „unter normal“, nie Tiefstwert, nicht im Schnitt. Warum: Morgens stand jeden Tag „unter normal“.
   - Nacht von heute fehlt (ab 5 Uhr): Bögen Erholung und Schlafscore zeigen „–“ mit „noch nicht da“ (bis 12 Uhr) oder „keine Nacht“, nie die Zahl von gestern neben der Belastung von heute. Vor 5 Uhr gilt der Abend noch zu gestern.
-  - Datum eines Gewichts ändern verschiebt den Eintrag; liegt dort schon einer, wird er ersetzt, mit „Rückgängig“.
+  - Datum eines Gewichts ändern verschiebt den Eintrag, mit „Rückgängig“ (liegt dort schon einer, wird er ersetzt). Sind Datum und Zahl neu, entsteht ein zweiter Eintrag, der alte bleibt: So trägt man nach. Dafür auch „Eintrag nachtragen“ in der Liste.
   - Lauf ändern: Nur eine andere Strecke oder Zeit entfernt Karte und Kurven (sie passen dann nicht mehr), mit „Rückgängig“; Puls, Tag, Art nie. Pace unter 2:00 (Intervall 1:30) oder über 40:00 /km wird abgelehnt.
   - Fortschritt: Laufeffizienz nur aus lockeren Läufen (Zone 2, lang), sonst drückt jeder harte Lauf die Kurve. „Bester Wert“ und Bestwerte der Nacht: bei gleichem angezeigten Wert der jüngste Tag.
   - Nachtragen: Wahl der Einheit füllt die Übungen vor, solange nichts eingetippt ist; danach ändert sie nur noch die Zuordnung. Beim Ändern eines Tages nie die Übungen.
-  - Zwei Einheiten an einem Tag: Der Tag heißt nach der letzten (`meta.plan`), die erste zählt über `meta.pl` in Runde und „zuletzt“ mit.
+  - Zwei Einheiten an einem Tag: Der Tag heißt nach der letzten (`meta.plan`), die früheren zählen über `meta.pl` (in der Folge des Tages) in Runde und „zuletzt“ mit; die letzte kann eine neue Runde beginnen. Das Blatt nennt die weiteren („Einheit · auch Beine“): Eine von ihnen gewählt tauscht nur den Namen, eine andere ersetzt die bisherige, „Frei“ löst alle. Ein Tag mit eigenem Namen (Import) behält ihn. Die Dauer solcher Tage zählt nicht für „≈ n min“ einer Einheit. Am Server stehen beide Namen.
+  - Einheit aus dem Plan gelöscht: Ihre Trainings behalten den Namen (`meta.n`).
+  - Dieselbe Einheit in den drei Stunden nach ihrem Ende noch einmal getippt: Rückblick mit „Weiter trainieren“ statt eines neuen Trainings. „Weiter trainieren“ stellt „Nur heute“ Getauschtes an seine Stelle (`K.wl`, Folge des letzten Trainings, wenn sie vom Plan abwich).
+  - Haken ohne Wiederholungen öffnet das Zahlenblatt des Satzes. Eine Übung ohne Verlauf nennt ihr Ziel („8–12 Wdh je Satz“).
+  - „Rückgängig“ überlebt das Blatt, in dem es stand: Es zieht auf das nächste offene Blatt oder die Seite um.
+  - Heute vor der ersten Antwort von Health: Der Bogen Belastung steht als „–“ da, sonst rücken die anderen nach.
+  - Geburtstag: Ein ungültiger Tag wird nicht gespeichert, das Feld springt aber erst beim Verlassen zurück (beim Tippen steht kurz das Jahr 0001 da).
+  - Zeitraum Gewicht: ohne eigene Wahl der kleinste mit zwei Einträgen; selbst gewählt gilt er und sagt, dass dort zu wenig steht.
   - Haken im Training: Springt danach eine andere Übung an dieselbe Stelle, zählt der nächste Haken erst nach 450 ms (Doppeltipp). Jeder andere Tipp hebt das auf.
   - „Austauschen“ geht, solange ein Satz offen ist (Gerät besetzt): Erledigte Sätze bleiben bei der alten Übung, die neue übernimmt die offenen. Scharfe Fragen („Wirklich verwerfen?“) gelten nur bis zum nächsten anderen Tipp.
   - „Weiter trainieren“ bis drei Stunden nach dem Ende, auch über Mitternacht (`kWiederOk`).
@@ -218,7 +225,7 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
   - Cardio, Gym-Einheiten und Budget zeigen nur den oben gewählten Monat; wachsende Listen ohne Monatswahl (Gewicht) werden nach Monaten gruppiert. Warum: Nichts darf mit der Zeit unübersichtlich werden.
 
 ## Datenmodell
-- **Felder aus v337:** `K.meta[tag].pl` (weitere Einheiten des Plans an diesem Tag, höchstens vier, ohne die in `plan`; `normK`, Lesen über `kTagPl(meta)`), `E.wzr` (Zeitraum Gewicht) und `E.fzr` (Zeitraum Fortschritt), beide in `normE`.
+- **Felder aus v337:** `K.meta[tag].pl` (weitere Einheiten des Plans an diesem Tag, höchstens vier, ohne die in `plan`; `normK`, Lesen über `kTagPl(meta)`), `E.wzr` (Zeitraum Gewicht) und `E.fzr` (Zeitraum Fortschritt), beide in `normE`, `K.wl` = { d, l: [[Übung, Sätze, Übung selbst, falls neu ohne Satz], …] } (`normK`).
 - **Leerer Speicher (v331):** Startet die App ohne lesbaren Stand, setzt sie `takt.sRuh='leer'` und überschreibt keine Sicherung (iCloud, Server), bis er entscheidet; `sVerlustPruefen()` merkt sich den Verlust in `takt.verl` (14 Tage) und zeigt auf Heute den Hinweis `#verl`. Warum: iOS darf den Speicher leeren, danach hätte der leere Stand die gute Sicherung ersetzt.
 - **Einlesen (v331):** `ganzErsetzen` überspringt leere Tage der Datei; Tageswerte aus Health (`T.kp`) bleiben vom Gerät, die Datei füllt nur Lücken; eine leere Datei wird abgelehnt (`dateiLeer()`). Zweites Wiegen am selben Tag ersetzt den Wert der Waage, nie einen selbst eingetragenen.
 - **Inhaltsregel (CSP, v331):** Meta-Tag direkt nach `<meta charset>`; erlaubt nur Eigenes. Wer eine neue Art Inhalt braucht (Schrift, Bild, Abruf), passt sie an und prüft mit `tests/blaetter.js` und `tests/webkit-regel.py` (Adresse `trackapp://`). `sw.js` löscht nur eigene Speicher `takt-v…`.
