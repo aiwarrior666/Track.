@@ -5,7 +5,7 @@
    Stand von früher: E.pz 90, sonst nichts → beide Gruppen 1:30 (wie bisher eine Zeit für alle), gespeichert bleibt nur pz, bis er etwas ändert.
    Groß zweimal „+“ (je 15 s): 1:30 → 2:00, gespeichert pz 120 und pzk 90 (klein bleibt, wo es war).
    Klein viermal „−“: 1:15, 1:00, 0:45, 0:30; das fünfte Mal: Aus (pzk 0), „−“ gesperrt; „+“ aus „Aus“: 1:30; zweimal „−“: 1:00 (pzk 60).
-   Nur Kniebeuge: „wie groß“; „+“ → 2:15 (K.ex.a.pz 135); „−“ → 2:00 = Gruppe → wieder „wie groß“, pz gelöscht; „−“ → 1:45 (105).
+   Nur Kniebeuge: „wie Große“; „+“ → 2:15 (K.ex.a.pz 135); „−“ → 2:00 = Gruppe → wieder „wie Große“, pz gelöscht; „−“ → 1:45 (105).
    Im Training: Satz Kniebeuge abgehakt → Mitteilung in 105 s; Seitheben → 60 s; Mein Gerät → 120 s. Kniebeuge: nach 103 s nicht grün, nach 107 s grün.
    „Melden“ aus: E.pzm 0, die geplante Mitteilung wird gestrichen (sek 0), die Zahl wird weiter grün; wieder an: pzm fehlt.
    Einstellungen → Gym: dieselben Zeilen ohne „Nur …“; „+“ bei klein: 1:15 (pzk 75). */
@@ -40,12 +40,12 @@ lauf(async () => {
   P.ok('Zeilen: große, kleine, nur diese Übung, Melden (iPhone-App)', (await namen(p)) === 'Große Übungen | Kleine Übungen | Nur Kniebeuge | Melden', await namen(p));
   const unter = await p.evaluate(() => [...document.querySelectorAll('#pz-body .pz-z .l small')].map(b => b.textContent).join(' | '));
   P.ok('darunter seine Übungen je Gruppe: Katalog-Grundübung und Übung ohne Katalog groß, Isolation klein', unter === 'Kniebeuge, Mein Gerät | Seitheben Kurzhantel | eigene Zeit für diese Übung | Mitteilung, wenn die Pause um ist', unter);
-  P.ok('Stand von früher (nur pz 90): beide Gruppen 1:30, die Übung „wie groß“; gespeichert bleibt nur pz', (await werte(p)) === '1:30 | 1:30 | wie groß' && (e => e.pz === 90 && !('pzk' in e) && !('pzm' in e))((await gespeichert(p)).E), (await werte(p)) + ' ' + JSON.stringify((await gespeichert(p)).E));
+  P.ok('Stand von früher (nur pz 90): beide Gruppen 1:30, die Übung „wie Große“; gespeichert bleibt nur pz', (await werte(p)) === '1:30 | 1:30 | wie Große' && (e => e.pz === 90 && !('pzk' in e) && !('pzm' in e))((await gespeichert(p)).E), (await werte(p)) + ' ' + JSON.stringify((await gespeichert(p)).E));
 
   /* 2. Große Übungen */
   await tipp(p, 'g', 1, 2);
   let s = await gespeichert(p);
-  P.ok('groß zweimal „+“: 2:00, gespeichert pz 120 und pzk 90 (klein bleibt bei 1:30)', (await werte(p)) === '2:00 | 1:30 | wie groß' && s.E.pz === 120 && s.E.pzk === 90, (await werte(p)) + ' ' + JSON.stringify(s.E));
+  P.ok('groß zweimal „+“: 2:00, gespeichert pz 120 und pzk 90 (klein bleibt bei 1:30)', (await werte(p)) === '2:00 | 1:30 | wie Große' && s.E.pz === 120 && s.E.pzk === 90, (await werte(p)) + ' ' + JSON.stringify(s.E));
   const fokus = await p.evaluate(() => { const a = document.activeElement; return a ? (a.dataset.pz || '') + (a.dataset.v || '') : ''; });
   P.ok('nach dem Tipp bleibt der Fokus auf dem Knopf', fokus === 'g1', fokus);
 
@@ -53,15 +53,15 @@ lauf(async () => {
   await tipp(p, 'k', -1, 4); const k30 = await werte(p), s30 = (await gespeichert(p)).E.pzk;
   await tipp(p, 'k', -1); const kAus = await werte(p); s = await gespeichert(p);
   const gesperrt = await p.evaluate(() => document.querySelector('#pz-body [data-pz="k"][data-v="-1"]').disabled && !document.querySelector('#pz-body [data-pz="k"][data-v="1"]').disabled);
-  P.ok('klein viermal „−“: 0:30 (pzk 30); noch einmal: Aus (pzk 0), „−“ gesperrt, groß unverändert', k30 === '2:00 | 0:30 | wie groß' && s30 === 30 && kAus === '2:00 | Aus | wie groß' && s.E.pzk === 0 && s.E.pz === 120 && gesperrt, [k30, s30, kAus, JSON.stringify(s.E), gesperrt].join(' · '));
+  P.ok('klein viermal „−“: 0:30 (pzk 30); noch einmal: Aus (pzk 0), „−“ gesperrt, groß unverändert', k30 === '2:00 | 0:30 | wie Große' && s30 === 30 && kAus === '2:00 | Aus | wie Große' && s.E.pzk === 0 && s.E.pz === 120 && gesperrt, [k30, s30, kAus, JSON.stringify(s.E), gesperrt].join(' · '));
   await tipp(p, 'k', 1); const kStd = await werte(p); await tipp(p, 'k', -1, 2);
-  P.ok('„+“ aus „Aus“: 1:30; zweimal „−“: 1:00 (pzk 60)', kStd === '2:00 | 1:30 | wie groß' && (await werte(p)) === '2:00 | 1:00 | wie groß' && (await gespeichert(p)).E.pzk === 60, kStd + ' → ' + await werte(p));
+  P.ok('„+“ aus „Aus“: 1:30; zweimal „−“: 1:00 (pzk 60)', kStd === '2:00 | 1:30 | wie Große' && (await werte(p)) === '2:00 | 1:00 | wie Große' && (await gespeichert(p)).E.pzk === 60, kStd + ' → ' + await werte(p));
 
   /* 4. Eigene Zeit der Übung */
   await tipp(p, 'x', 1); const x1 = await werte(p), sx1 = (await gespeichert(p)).K.ex.a.pz;
   await tipp(p, 'x', -1); const x2 = await werte(p), sx2 = (await gespeichert(p)).K.ex.a.pz;
   await tipp(p, 'x', -1); s = await gespeichert(p);
-  P.ok('nur Kniebeuge: „+“ 2:15 (135); „−“ = Gruppe → wieder „wie groß“, nichts gespeichert; „−“ 1:45 (105)', x1 === '2:00 | 1:00 | 2:15' && sx1 === 135 && x2 === '2:00 | 1:00 | wie groß' && sx2 == null && (await werte(p)) === '2:00 | 1:00 | 1:45' && s.K.ex.a.pz === 105,
+  P.ok('nur Kniebeuge: „+“ 2:15 (135); „−“ = Gruppe → wieder „wie Große“, nichts gespeichert; „−“ 1:45 (105)', x1 === '2:00 | 1:00 | 2:15' && sx1 === 135 && x2 === '2:00 | 1:00 | wie Große' && sx2 == null && (await werte(p)) === '2:00 | 1:00 | 1:45' && s.K.ex.a.pz === 105,
     [x1, sx1, x2, sx2, await werte(p), s.K.ex.a.pz].join(' · '));
   P.ok('die anderen Übungen und die Gruppen bleiben, wie sie sind', s.K.ex.b.pz == null && s.K.ex.c.pz == null && s.E.pz === 120 && s.E.pzk === 60 && s.K.ex.a.n === 'Kniebeuge', JSON.stringify([s.K.ex, s.E]));
   P.ok('noch keine Mitteilung geplant (kein Satz abgehakt)', (await pausen(p)).filter(m => m.sek > 0).length === 0, JSON.stringify(await pausen(p)));
@@ -87,7 +87,7 @@ lauf(async () => {
 
   /* 6. Melden aus und wieder an */
   await p.click('#l-rest'); await p.waitForTimeout(300);
-  P.ok('Blatt aus dieser Übung: „Nur Mein Gerät“, wie groß', (await namen(p)) === 'Große Übungen | Kleine Übungen | Nur Mein Gerät | Melden' && (await werte(p)) === '2:00 | 1:00 | wie groß', (await namen(p)) + ' # ' + await werte(p));
+  P.ok('Blatt aus dieser Übung: „Nur Mein Gerät“, wie Große', (await namen(p)) === 'Große Übungen | Kleine Übungen | Nur Mein Gerät | Melden' && (await werte(p)) === '2:00 | 1:00 | wie Große', (await namen(p)) + ' # ' + await werte(p));
   await tipp(p, 'm');
   const m4 = (await pausen(p)).pop(); s = await gespeichert(p);
   P.ok('„Melden“ aus: gespeichert pzm 0, die geplante Mitteilung ist gestrichen (sek 0), der Schalter steht auf aus', s.E.pzm === 0 && m4 && m4.sek === 0 && (await p.getAttribute('#pz-body [data-pz="m"]', 'aria-checked')) === 'false', JSON.stringify(m4) + ' ' + JSON.stringify(s.E));
@@ -143,7 +143,7 @@ lauf(async () => {
     const d = daten({ pz: 77, pzk: 50, pzm: 1 }); d.K.ex.a.pz = 7;
     const a = await oeffnen({ daten: d, uhr: UHR }), q = a.page;
     await start(q); await q.click('#l-rest'); await q.waitForTimeout(300);
-    P.ok('77 s, 50 s und 7 s gibt es nicht: Aus, Aus, wie groß; ohne iPhone-App keine Zeile „Melden“', (await werte(q)) === 'Aus | Aus | wie groß' && (await namen(q)) === 'Große Übungen | Kleine Übungen | Nur Kniebeuge', (await werte(q)) + ' # ' + await namen(q));
+    P.ok('77 s, 50 s und 7 s gibt es nicht: Aus, Aus, wie Große; ohne iPhone-App keine Zeile „Melden“', (await werte(q)) === 'Aus | Aus | wie Große' && (await namen(q)) === 'Große Übungen | Kleine Übungen | Nur Kniebeuge', (await werte(q)) + ' # ' + await namen(q));
     await tipp(q, 'g', 1); await tipp(q, 'x', 1);
     const e = await gespeichert(q);
     P.ok('„+“ aus „Aus“ bei groß: 3:00, klein bleibt Aus; „+“ bei der Übung: 3:15', (await werte(q)) === '3:00 | Aus | 3:15' && e.E.pz === 180 && e.E.pzk === 0 && e.K.ex.a.pz === 195, (await werte(q)) + ' ' + JSON.stringify(e.E));
@@ -186,7 +186,7 @@ lauf(async () => {
       return { quer: dl.scrollWidth - dl.clientWidth, raus: [...dl.querySelectorAll('.pz-z, .pz-st, .pz-st button, .pz-st>b, .sw, .x, .l b')].filter(e => { const x = e.getBoundingClientRect(); return x.left < b.left - 0.5 || x.right > b.right + 0.5; }).length,
         frei: [...dl.querySelectorAll('.pz-st button, #pz-zu, [data-pz="m"]')].every(k => { const x = k.getBoundingClientRect(); return document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2).closest('button') === k; }),
         max: dl.querySelector('[data-pz="g"][data-v="1"]').disabled, werte: [...dl.querySelectorAll('.pz-st>b')].map(e => e.textContent).join(' | ') }; });
-    P.ok('Blatt „Pause“: nichts ragt hinaus, alle Knöpfe liegen frei, bei 10:00 ist „+“ gesperrt' + B, r.quer <= 0 && r.raus === 0 && r.frei && r.max && r.werte === '10:00 | 1:30 | wie groß', JSON.stringify(r));
+    P.ok('Blatt „Pause“: nichts ragt hinaus, alle Knöpfe liegen frei, bei 10:00 ist „+“ gesperrt' + B, r.quer <= 0 && r.raus === 0 && r.frei && r.max && r.werte === '10:00 | 1:30 | wie Große', JSON.stringify(r));
     fehler.push(...a.fehler); await a.browser.close();
   }
   await P.ende(null, fehler);

@@ -904,7 +904,7 @@ lauf(async () => {
   P.ok('„…“ an der Übung: Dropsatz, Supersatz (mit der nächsten), Austauschen (P3), Entfernen', (await akt18()) === 'Dropsatz | Supersatz | Austauschen | Entfernen', await akt18());
   await ds.click('#p-items [data-pa="dr"]');
   await ds.click('#p-items .prow[data-i="1"] [data-pa="menu"]'); await ds.click('#p-items [data-pa="su"]');
-  P.ok('eingestellt: Latzug mit Dropsatz, Bank im Supersatz mit Curls', (await zeilen18()) === 'Latzug [Dropsatz] | Bank [Supersatz mit Curls] | Curls | Rudern [Dropsatz]' && (await akt18()) === 'Dropsatz | Supersatz* | Austauschen | Entfernen', (await zeilen18()) + ' # ' + (await akt18()));
+  P.ok('eingestellt: Latzug mit Dropsatz, Bank im Supersatz mit Curls', (await zeilen18()) === 'Latzug [Dropsatz] | Bank [Supersatz: Curls] | Curls | Rudern [Dropsatz]' && (await akt18()) === 'Dropsatz | Supersatz* | Austauschen | Entfernen', (await zeilen18()) + ' # ' + (await akt18()));
   await ds.click('#p-items .prow[data-i="3"] [data-pa="menu"]');
   P.ok('letzte Übung: kein Supersatz zur Wahl; „Entfernen“ liegt hier', (await akt18()) === 'Dropsatz* | Austauschen | Entfernen', await akt18());
   await ds.click('#p-save'); await ds.waitForTimeout(150);
@@ -929,7 +929,7 @@ lauf(async () => {
   P.ok('Dropsatz abgehakt: keine Frage nach der Reserve, gleich weiter zur nächsten Übung', (await offen18()) === 'Bank' && !(await frage18()), await offen18());
   /* Supersatz Bank + Curls: Nach jedem Satz wechselt die Ansicht zur anderen Übung, ohne Frage; sind beide fertig, geht es zur nächsten offenen Übung (Rudern). */
   const su18 = await ds.evaluate(() => ({ hinweis: (document.querySelector('#l-items .lx-su') || {}).textContent, plus: document.querySelectorAll('#l-tabs .lx-plus .kette').length, nach: (document.querySelector('#l-tabs .lx-plus').previousElementSibling || {}).textContent }));
-  P.ok('Supersatz: Hinweis unter dem Namen, eine Kette zwischen den beiden Reitern', su18.hinweis === 'Supersatz mit Curls' && su18.plus === 1 && su18.nach === 'Bank', JSON.stringify(su18));
+  P.ok('Supersatz: Hinweis unter dem Namen, eine Kette zwischen den beiden Reitern', su18.hinweis === 'Supersatz: Curls' && su18.plus === 1 && su18.nach === 'Bank', JSON.stringify(su18));
   const folge = [];
   for (let k = 0; k < 4; k++) { await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(480); folge.push((await offen18()) + ((await frage18()) ? '?' : '')); }
   P.ok('Supersatz: Bank 1 → Curls 1 → Bank 2 → Curls 2 → Rudern, ohne Frage dazwischen', folge.join(' ') === 'Curls Bank Curls Rudern', folge.join(' '));

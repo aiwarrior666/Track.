@@ -2234,7 +2234,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v338</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v339</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -4474,7 +4474,7 @@ function detailVon(x, r) {
 const ivKmh = iv => iv.reduce((a, b) => a + b[0], 0) / iv.reduce((a, b) => a + b[1], 0) * 3.6;
 const ivTyp = iv => iv.map(b => b[1]).sort((x, y) => x - y)[iv.length >> 1];
 /* „6 × 3:00“, wenn alle Belastungen etwa gleich lang sind, sonst nur die Anzahl */
-const ivText = iv => { const t = ivTyp(iv); return iv.every(b => Math.abs(b[1] - t) <= t * 0.25) ? iv.length + ' × ' + fmtPace(t) : iv.length + ' Belastungen'; };
+const ivText = iv => { const t = ivTyp(iv); return iv.every(b => Math.abs(b[1] - t) <= t * 0.25) ? iv.length + ' × ' + fmtPace(t) : iv.length + ' Abschnitte'; };
 const dIv = r => { if (!r.prevIv) return null; const d = r.ivK - r.prevIv.ivK; return Math.abs(d) < 0.05 ? { t: 'gleich', c: '' } : { t: (d > 0 ? '+' : '−') + kg(Math.abs(d)) + ' km/h', c: d > 0 ? 'up' : 'down' }; };
 /* Zonen nach der Pulsreserve (Karvonen): Grenzen bei 60, 70, 80 und 90 % zwischen Ruhepuls und Maximalpuls; Zone 2 = 60 bis 70 %.
    Seit 21.12. (sein Wort, Audit T9-6) ein Maximal- und ein Ruhepuls für Zonen, Belastung und Stress (pMax, pRuhe; bis v322 drei verschiedene: hier T.rp und mindestens 185). */
@@ -4526,6 +4526,9 @@ function wochen(alle) {
 /* Zweiter Durchgang (zweit1-2): transitiv. Am selben Tag erst die Läufe mit Uhrzeit nach der Uhrzeit, dann die ohne Uhrzeit nach Kennung (vorher „Uhrzeit, wo beide eine haben,
    sonst Kennung“: Das bildete bei gemischten Tagen einen Kreis, die Reihenfolge hing von der Eingabe ab) */
 const laufVor = (x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : !!x.t0 !== !!y.t0 ? (x.t0 ? -1 : 1) : x.t0 && x.t0 !== y.t0 ? x.t0 - y.t0 : x.id < y.id ? -1 : x.id > y.id ? 1 : 0;
+/* Unter zehn Minuten ist der Puls noch nicht oben, Effizienz und Pace sagen nichts: Der Lauf zählt bei den Kilometern, aber in keinem Vergleich, keinem Fazit und nicht im Fortschritt
+   (Nacht 23./24.12.: 400 m drehten die Laufeffizienz von −2,3 auf +3,8 %) */
+const laufKurz = r => r.s < 600;
 function tRuns() {
   const a = Object.keys(T.runs).filter(id => T.runs[id]).map(id => {
     const r = T.runs[id];
@@ -4533,10 +4536,10 @@ function tRuns() {
   }).sort(laufVor);
   /* Intervalle (v229): Tempo der Belastungen; verglichen wird mit dem letzten Intervall-Lauf, dessen Belastungen ähnlich lang waren (sonst stünde 6 × 400 m gegen 3 × 10 Minuten) */
   const ivs = [];
-  a.forEach(r => { if (r.a !== 'is' || !r.iv) return; r.ivK = ivKmh(r.iv); const t = ivTyp(r.iv); r.prevIv = ivs.slice().reverse().find(o => { const q = ivTyp(o.iv) / t; return q > 0.67 && q < 1.5; }) || null; ivs.push(r); });
+  a.forEach(r => { if (r.a !== 'is' || !r.iv) return; r.ivK = ivKmh(r.iv); if (laufKurz(r)) return; const t = ivTyp(r.iv); r.prevIv = ivs.slice().reverse().find(o => { const q = ivTyp(o.iv) / t; return q > 0.67 && q < 1.5; }) || null; ivs.push(r); });
   /* Vergleich mit dem Lauf davor derselben Art (seit v159); für die Effizienz mit dem letzten Lauf dieser Art, der einen Puls hat */
   const last = {}, lastEff = {};
-  a.forEach(r => { r.prev = last[r.a] || null; r.prevEff = lastEff[r.a] || null; last[r.a] = r; if (r.eff != null) lastEff[r.a] = r; });
+  a.forEach(r => { if (laufKurz(r)) { r.prev = r.prevEff = null; return; } r.prev = last[r.a] || null; r.prevEff = lastEff[r.a] || null; last[r.a] = r; if (r.eff != null) lastEff[r.a] = r; });
   return a;
 }
 function dPace(r) {
@@ -4588,7 +4591,7 @@ const CMET = [
 ];
 function runSVG(runs, metric) {
   const m = CMET.find(q => q[0] === metric), sg = m[6] ? -1 : 1, val = r => sg * m[2](r), steps = m[5];
-  const pts = runs.filter(r => m[2](r) != null).slice(-12);
+  const mitW = runs.filter(r => m[2](r) != null), lang = mitW.filter(r => !laufKurz(r)), pts = (lang.length >= 2 ? lang : mitW).slice(-12);   // unter zehn Minuten sagen die Werte nichts (laufKurz)
   if (pts.length < 2) return '';
   const VW = G_VW, VH = 180, R = G_RAND, T0 = 18, B = 26;
   let lo = Infinity, hi = -Infinity;
@@ -4652,7 +4655,7 @@ function ivSVG(iv) {
   let lo = Math.min.apply(null, v) - 1, hi = Math.max.apply(null, v);
   const step = [1, 2, 5].find(x => x >= (hi - lo) / 3) || 5; lo = Math.max(0, Math.floor(lo / step) * step); hi = Math.max(lo + step, Math.ceil(hi / step - 1e-9) * step);
   const Y = x => T0 + (hi - x) / (hi - lo) * (VH - T0 - B), slot = (VW - L - R) / n, bw = Math.min(28, slot * 0.6), f = x => x.toFixed(1);
-  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Tempo je Belastung"' +
+  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Tempo je Abschnitt"' +
     scrubAttr(v.map((x, i) => [L + slot * (i + 0.5), Y(x), 'Intervall ' + (i + 1) + ' · ' + fmtPace(iv[i][1]) + ' · ' + kg(x) + ' km/h' + (iv[i][2] ? ' · Puls bis ' + iv[i][2] : '')]), 'balken') + '>' + rasterSVG(lo, hi, step, Y, L, VW - R);
   v.forEach((x, i) => { const cx = L + slot * (i + 0.5), h = Math.max(1.5, Y(lo) - Y(x)); s += balken('g-pos jetzt', cx - bw / 2, Y(lo) - h, bw, h) + (n <= 12 || i % 2 === 0 ? '<text text-anchor="middle" x="' + f(cx) + '" y="' + (VH - 6) + '">' + (i + 1) + '</text>' : ''); });
   return s + '</svg>';
@@ -4743,21 +4746,26 @@ const LART_N = { z2: 'Zone 2', ll: 'Langer Lauf', tp: 'Tempo', is: 'Intervall', 
 const BE_N = { 1000: '1 km', 5000: '5 km', 10000: '10 km', 21097: 'Halbmarathon', 42195: 'Marathon' };
 let lEb = '';   // Kennung des offenen Laufs
 const kmPace = k => k[2] ? k[0] / k[2] * 1000 : k[0];
-const lFrueher = (r, alle) => alle.filter(q => laufVor(q, r) < 0 && q.a === r.a);
+const lFrueher = (r, alle) => laufKurz(r) ? [] : alle.filter(q => laufVor(q, r) < 0 && q.a === r.a && !laufKurz(q));
 /* Fazit in einem Satz: Kopf (fett, in der Farbe der Bewertung) und was dahinter steht */
 function lFazit(r, alle) {
+  if (laufKurz(r)) return ['', LART_N[r.a] || 'Lauf', ''];
   const vor = lFrueher(r, alle), z = r.hz ? zonen(r.hz) : null, zs = z ? z.reduce((a, b) => a + b, 0) : 0, kmV = (r.km || []).filter(q => !q[2]).map(kmPace);
   const ref = vor.filter(q => q.eff).slice(-5), e = ref.length ? mittelV(ref.map(q => q.eff)) : null, effT = r.eff && e ? 'Effizienz ' + kPz(r.eff / e - 1) + ' gegen ' + (ref.length === 1 ? 'deinen letzten Lauf' : 'deine letzten ' + ref.length + ' Läufe') : '';
   if (r.a === 'z2' || !r.a) {
     const an = zs ? z[1] / zs * 100 : null;
     if (r.dr != null && r.dr >= 5) return ['down', 'Zu schnell für Grundlage', 'Pulsdrift ' + fDr(r.dr) + ' %: langsamer laufen, bis sie unter 5 % bleibt'];
-    if (an != null && an < 70) return ['down', z[0] > z[2] + z[3] + z[4] ? 'Teils unter Zone 2' : 'Teils über Zone 2', n0(an) + ' % in Zone 2' + (effT ? ' · ' + effT : '')];   /* unter oder über, je nachdem, wo der Rest lag (Audit 21.12., T1e-1: ein Lauf ganz unter Zone 2 hieß „Teils über Zone 2“) */
+    if (an != null && an < 70) return ['down', gross((an < 10 ? '' : 'Teils ') + (z[0] > z[2] + z[3] + z[4] ? 'unter Zone 2' : 'über Zone 2')), n0(an) + ' % in Zone 2' + (effT ? ' · ' + effT : '')];   /* unter oder über, je nachdem, wo der Rest lag (Audit 21.12., T1e-1: ein Lauf ganz unter Zone 2 hieß „Teils über Zone 2“) */
     if (an == null && r.dr == null) return ['', LART_N[r.a] || 'Lauf', effT];   // Prüfer 19.12.: ohne Zonen und Drift kein Urteil
     return ['up', 'Saubere Grundlage', (an != null ? n0(an) + ' % in Zone 2' : '') + (r.dr != null ? (an != null ? ', ' : '') + 'Drift ' + fDr(r.dr) + ' %' : '') + (effT ? ' · ' + effT : '')];
   }
   if (r.a === 'll' && kmV.length >= 4) { const h = kmV.length >> 1, d = mittelV(kmV.slice(-h)) - mittelV(kmV.slice(0, h));
     return d <= 5 ? ['up', d < -5 ? 'Hinten raus schneller' : 'Gleichmäßig durchgezogen', 'Zweite Hälfte ' + (Math.abs(d) < 1 ? 'gleich schnell' : fmtPace(Math.abs(d)) + ' /km ' + (d < 0 ? 'schneller' : 'langsamer'))] : ['down', 'Hinten raus eingebrochen', 'Zweite Hälfte ' + fmtPace(d) + ' /km langsamer']; }
-  if (r.a === 'tp' && kmV.length >= 2) { const m = mittelV(kmV), s = mittelV(kmV.map(v => Math.abs(v - m))); return s <= 8 ? ['up', 'Tempo sauber gehalten', 'km-Zeiten nur ±' + n0(s) + ' s auseinander'] : ['down', 'Tempo schwankt', 'km-Zeiten ±' + n0(s) + ' s auseinander']; }
+  /* Tempo mit erkanntem Block (iv): Ein- und Auslaufen zählen nicht mit, sonst hieß jeder saubere Tempolauf „Tempo schwankt“. Mehrere Blöcke: das Tempo der Blöcke. Einer: so viele Kilometer,
+     wie sicher ganz in ihm liegen (einer weniger als seine Länge), dort, wo sie am schnellsten sind; ein Einbruch am Ende bleibt so im Fenster */
+  const fenster = (l, n) => { let b = l.slice(0, n); for (let k = 1; k + n <= l.length; k++) { const q = l.slice(k, k + n); if (mittelV(q) < mittelV(b)) b = q; } return b; };
+  const bl = r.iv && r.iv.filter(b => b[0] >= 400), kt = r.a !== 'tp' ? [] : !bl || !bl.length ? kmV : bl.length > 1 ? bl.map(b => b[1] / b[0] * 1000) : fenster(kmV, Math.max(2, Math.floor(bl[0][0] / 1000) - 1));
+  if (r.a === 'tp' && kt.length >= 2) { const m = mittelV(kt), s = mittelV(kt.map(v => Math.abs(v - m))); return s <= 8 ? ['up', 'Tempo sauber gehalten', 'km-Zeiten nur ±' + n0(s) + ' s auseinander'] : ['down', 'Tempo schwankt', 'km-Zeiten ±' + n0(s) + ' s auseinander']; }
   if (r.a === 'is' && r.iv) { const d = dIv(r); return [d ? d.c : '', ivText(r.iv) + ' mit ' + kg(ivKmh(r.iv)) + ' km/h', d ? d.t + ' gegen das letzte ähnliche Intervall' : 'Erstes Intervall dieser Art']; }
   if (r.a === 'wk') { const vd = bestForm(alle.filter(q => q.d < r.d), r.d); if (vd) { const p = zeitFuer(r.m, vd), d = r.s - p; return [d <= 0 ? 'up' : 'down', d <= 0 ? 'Schneller als vorhergesagt' : 'Langsamer als vorhergesagt', fmtDauer(Math.abs(d)) + (d <= 0 ? ' unter' : ' über') + ' der Prognose von ' + fmtDauer(p)]; } }
   return ['', LART_N[r.a] || 'Lauf', effT];
@@ -4770,9 +4778,9 @@ function lEin(wert, liste, rich) {
 }
 /* Gleiche Runde: ein früherer Lauf mit Strecke, Start und Ziel je höchstens 150 m, Mitte höchstens 300 m entfernt, Länge bis 8 % anders, dieselbe Art (v331: Zone 2 nach einem Tempolauf hieß sonst „6:40 langsamer“ in Rot); der jüngste davon */
 function lGleich(r, alle) {
-  if (!r.rt) return null;
+  if (!r.rt || laufKurz(r)) return null;
   const d = (a, b) => { const p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180; return 6371000 * Math.hypot((b[1] - a[1]) * Math.PI / 180 * Math.cos((p1 + p2) / 2), p2 - p1); }, mi = q => q.rt[q.rt.length >> 1];
-  return alle.filter(q => q.id !== r.id && q.a === r.a && q.rt && laufVor(q, r) < 0 && Math.abs(q.m - r.m) <= r.m * 0.08 && d(q.rt[0], r.rt[0]) <= 150 && d(q.rt[q.rt.length - 1], r.rt[r.rt.length - 1]) <= 150 && d(mi(q), mi(r)) <= 300).pop() || null;
+  return alle.filter(q => q.id !== r.id && q.a === r.a && q.rt && !laufKurz(q) && laufVor(q, r) < 0 && Math.abs(q.m - r.m) <= r.m * 0.08 && d(q.rt[0], r.rt[0]) <= 150 && d(q.rt[q.rt.length - 1], r.rt[r.rt.length - 1]) <= 150 && d(mi(q), mi(r)) <= 300).pop() || null;
 }
 /* Kurve, mit der Karte verbunden: Tempo (Pace, oben schneller), Puls oder Höhe über der Zeit */
 function lKurve(r, art) {
@@ -4825,15 +4833,16 @@ function laufSeiteHTML(id) {
     kopf + fazit + (klein.length ? '<div class="l-klein">' + klein.map(q => zahl(q, 'l-z')).join('') + '</div>' : '') + lKarteBlock(r, 390, 300, true);
   if (g) { /* bis 2 % andere Länge ist die Zeit der genaue Vergleich (dieselbe Runde, nur GPS); darüber zählt die Pace, sonst wäre der kürzere Weg „schneller“ (v331) */
     const jeKm = Math.abs(r.m - g.m) > g.m * 0.02, d = jeKm ? r.pace - g.pace : r.s - g.s, dh = r.hr && g.hr ? r.hr - g.hr : null;
-    h += secHTML('Gleiche Runde') + '<div class="card l-fazit"><b class="' + (Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (Math.abs(d) < 1 ? 'Gleich schnell' : fmtDauer(Math.abs(d)) + (jeKm ? ' /km' : '') + (d < 0 ? ' schneller' : ' langsamer')) + '</b><span>als am ' + DF_LONG.format(parseKey(g.d)) + (dh ? ', Puls ' + (dh > 0 ? '+' : '−') + Math.abs(dh) + ' /min' : '') + '</span></div>'; }
+    h += secHTML('Gleiche Runde') + '<div class="card l-fazit"><b class="' + (Math.abs(d) < 1 ? '' : d < 0 ? 'up' : 'down') + '">' + (Math.abs(d) < 1 ? 'Gleich schnell' : fmtDauer(Math.abs(d)) + (jeKm ? ' /km' : '') + (d < 0 ? ' schneller' : ' langsamer')) + '</b><span>als am ' + DF_LONG.format(parseKey(g.d)) + (dh ? ', Puls ' + (dh > 0 ? '+' : '−') + Math.abs(dh) + '\u00a0/min' : '') + '</span></div>'; }
   if (r.km && r.km.length > 1) h += secHTML('Abschnitte') + lAbschnitte(r, g);
   const zus = []; const z = r.hz ? zonen(r.hz) : null, zs = z ? z.reduce((a, b) => a + b, 0) : 0;
-  if (zs) zus.push(fig(n0(z[1] / zs * 100), '%', 'in Zone 2')); if (r.dr != null) zus.push(fig(fDr(r.dr), '%', 'Pulsdrift')); if (r.sf) zus.push(fig(n0(r.sf), '', 'Schritte/min'));
+  const grund = !r.a || r.a === 'z2' || r.a === 'll';   // Anteil in Zone 2 und Drift nur, wo sie das Ziel sind, wie im Graphen (Nacht 23./24.12.)
+  if (zs && grund) zus.push(fig(n0(z[1] / zs * 100), '%', 'in Zone 2')); if (r.dr != null && grund) zus.push(fig(fDr(r.dr), '%', 'Pulsdrift')); if (r.sf) zus.push(fig(n0(r.sf), '', 'Schritte/min'));
   if (zus.length) h += secHTML('Puls und Schritte') + '<div class="figs">' + zus.join('') + '</div>';
   if (r.a === 'is' && r.iv) h += '<div class="card chart">' + ivSVG(r.iv) + '</div>';
   if (r.hz) h += '<div class="card">' + zonenHTML(r.hz) + '</div>';
-  if (r.be) { const be = BE_M.filter(m => r.be[m]).map(m => { const v = alle.filter(q => q.id !== r.id && laufVor(q, r) < 0).map(q => beZeit(q, m)).filter(Boolean), pr = v.length && r.be[m] < Math.min(...v);
-      return aZeile('', BE_N[m], (pr ? POKAL + ' ' : '') + fmtDauer(r.be[m]) + (m === 1000 ? '' : ' <small>' + fmtPace(r.be[m] / m * 1000) + ' /km</small>')); });
+  if (r.be) { const be = BE_M.filter(m => beZeit(r, m)).map(m => { const t = Math.round(beZeit(r, m)); const v = alle.filter(q => q.id !== r.id && laufVor(q, r) < 0).map(q => beZeit(q, m)).filter(Boolean), pr = v.length && t < Math.min(...v);
+      return aZeile('', BE_N[m], (pr ? POKAL + ' ' : '') + fmtDauer(t) + (m === 1000 ? '' : ' <small>' + fmtPace(t / m * 1000) + ' /km</small>')); });
     if (be.length) h += secHTML('Bestleistungen') + '<div class="card a-liste">' + be.join('') + '</div>'; }
   const lw = [r.sl ? fig(kg(r.sl, 2), 'm', 'Schrittlänge') : '', r.bk ? fig(n0(r.bk), 'ms', 'Bodenkontakt') : '', r.vo ? fig(kg(r.vo), 'cm', 'Vertikal') : '', r.pw ? fig(n0(r.pw), 'W', 'Leistung') : ''].filter(Boolean);
   if (lw.length) h += secHTML('Laufwerte') + '<div class="figs">' + (lw.length > 3 ? lw.slice(0, 2).join('') + '</div><div class="figs">' + lw.slice(2).join('') : lw.join('')) + '</div>';   // vier Kacheln nebeneinander wären zu schmal für „Bodenkontakt“
@@ -4853,13 +4862,13 @@ function formFoldHTML(alle) {
   if (!vo.length && !vd) return '';
   return foldHTML('cardioForm', 'Form', vo.length ? 'VO2max ' + kg(vo[vo.length - 1].v) : '', vd ? '10 km ' + fmt(zeitFuer(10000, vd)) : '', '',
     (vd ? '<div class="figs">' + [[5000, '5 km'], [10000, '10 km'], [21097.5, '21,1 km' + INFO('form')]].map(q => fig(fmt(zeitFuer(q[0], vd)), '', q[1])).join('') + '</div>' +
-      '<p class="note" id="info-form" hidden>Prognose nach Jack Daniels aus deiner besten Leistung der letzten 8 Wochen (ein Lauf ab 10 Minuten oder eine Belastung ab 3 Minuten). Im Rennen bist du eher schneller: Im Training läufst du nie voll.</p>' : '') +
+      '<p class="note" id="info-form" hidden>Prognose nach Jack Daniels aus deiner besten Leistung der letzten 8 Wochen (ein Lauf ab 10 Minuten oder ein schneller Abschnitt ab 3 Minuten). Im Rennen bist du eher schneller: Im Training läufst du nie voll.</p>' : '') +
     (vo.length >= 2 ? '<div class="chart"><p class="note">VO2max laut Apple Watch</p>' + seriesSVG(vo.slice(-40), v => kg(v), [0.5, 1, 2, 5, 10], 'VO2max im Verlauf', 'ml/kg/min', null, null, 0, 0) + '</div>' : ''));
 }
 
 /* Bestzeiten (Cardio neu, Scheibe 5, 18.12.): die schnellste Zeit je Strecke über alle Läufe, auch als Teil eines längeren Laufs (be aus den 10-s-Werten der Uhr; ganze Läufe
    von Hand zählen mit ihrer Strecke, wenn sie die Strecke mindestens haben und nicht über 5 % länger sind). Zeile: Strecke, Zeit, Pace, Tag; ein Tipp öffnet den Lauf. */
-const beZeit = (r, m) => r.be && r.be[m] ? r.be[m] : !r.be && r.m >= m && r.m <= m * 1.05 ? r.s / r.m * m : null;
+const beZeit = (r, m) => r.be && r.be[m] ? r.be[m] : r.m >= m * (r.a === 'wk' ? 0.99 : 1) && r.m <= m * 1.05 ? r.s / r.m * m : null;   // auch mit be, wenn die Messreihe die Strecke knapp verfehlt; ein Wettkampf zählt ab 99 % (die Uhr misst 10 km gern als 9,99)
 function bestzeiten(alle) {
   return BE_M.map(m => { let b = null;
     alle.forEach(r => { const t = beZeit(r, m); if (t && (!b || t < b.t)) b = { t, r }; });
@@ -4882,11 +4891,11 @@ function lastFoldHTML(r) {
   const di = r.ivK ? dIv(r) : null, z2 = z2Anteil(r), pz = r.prev ? z2Anteil(r.prev) : null, ab = r.ivK && r.iv.length > 1 ? (r.iv[r.iv.length - 1][0] / r.iv[r.iv.length - 1][1]) / (r.iv[0][0] / r.iv[0][1]) * 100 - 100 : null;
   const diff = (d, gut, st) => Math.abs(d) < (st ? 0.05 : 0.5) ? ['gleich', ''] : [(d > 0 ? '+' : '−') + kg(Math.abs(d), st), d * gut > 0 ? 'up' : 'down'];
   const dz = z2 != null && pz != null && r.a === 'z2' ? diff(z2 - pz, 1, 0) : null, dd = r.dr != null && r.prev && r.prev.dr != null && r.a === 'z2' ? diff(r.dr - r.prev.dr, -1, 1) : null;
-  const rows = '<li class="kvs">' + (r.ivK ? kv(ivText(r.iv), kg(r.ivK), 'km/h', di && di.t, di && di.c) + '<div class="chart">' + ivSVG(r.iv) + '</div>' + (ab != null ? kv('Letzte zur ersten', signed(ab), '%', '', '') : '') : '') +
+  const rows = '<li class="kvs">' + (r.ivK ? kv(ivText(r.iv), kg(r.ivK), 'km/h', di && di.t, di && di.c) + '<div class="chart">' + ivSVG(r.iv) + '</div>' + (ab != null ? kv('Letzter zum ersten', signed(ab), '%', '', '') : '') : '') +
     kv('Pace', fmtPace(r.pace), '/km', dp && dp.t, dp && dp.c) + (r.eff != null ? kv('Effizienz', kg(r.eff, 2), 'm pro Herzschlag', de && de.t, de && de.c) : '') +
     (r.hr ? kv('Puls', r.hr, '', r.prev && r.prev.hr ? dHr(r.hr, r.prev.hr) : '', '') : '') +
     (r.a === 'z2' && z2 != null ? kv('In Zone 2', n0(z2), '%', dz && dz[0], dz && dz[1]) + (r.dr != null ? kv('Pulsdrift', fDr(r.dr), '%', dd && dd[0], dd && dd[1]) : '') + zonenHTML(r.hz) : '') +
-    '<p class="note">' + (r.prev ? 'Vergleich mit dem Lauf davor (' + dRow(r.prev.d) + ')' + (r.prevIv && r.prevIv !== r.prev ? ', Belastung mit dem ' + dRow(r.prevIv.d) : '') + '.' : 'Erster Lauf, noch kein Vergleich.') + '</p></li>';
+    '<p class="note">' + (r.prev ? 'Vergleich mit dem Lauf davor (' + dRow(r.prev.d) + ')' + (r.prevIv && r.prevIv !== r.prev ? ', Abschnitte mit dem ' + dRow(r.prevIv.d) : '') + '.' : laufKurz(r) ? 'Unter zehn Minuten: zählt bei den Kilometern, nicht im Vergleich.' : 'Erster Lauf, noch kein Vergleich.') + '</p></li>';
   return foldHTML('letzterLauf', 'Letzter Lauf', dRow(r.d) + ' · ' + kmf(r.m) + ' km in ' + fmt(r.s), di && di.c ? '<span class="' + di.c + '">' + di.t + '</span>' : r.ivK ? kg(r.ivK) + ' km/h' :
     de && de.c ? wo('Effizienz') + ' <span class="' + de.c + '">' + de.t + '</span>' : dp && dp.c ? '<span class="' + dp.c + '">' + wo(dp.t.replace(' pro km', '')) + '</span>' : '', rows);
 }
@@ -5131,7 +5140,7 @@ function fWerte() {
   /* VO2max (v285, sein Wort: „hat nicht den Punkt bei der Linie am Ende“): Die Linie läuft durch die echten Messungen der Uhr, Zahl, Veränderung, „Bester Wert“ und der Punkt am Ende
      sind dieselben Werte (v284 hatte eine geglättete Linie mit Messpunkten darunter, der Punkt am Ende saß neben der Linie). Die Uhr misst selten, die weiche Kurve reicht. Das Alter rechnet weiter mit dem Schnitt */
   l.push({ k: 'vo', n: 'VO2max', c: 'var(--pf-training)', r: 1, pts: Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] })), kl: 0.1, w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) });
-  if (istAn('cardio')) l.push({ k: 'eff', n: 'Laufeffizienz', c: 'var(--pf-training)', r: 1, pts: fGlatt((l => { const lo = l.filter(x => ['tp', 'is', 'wk'].indexOf(x.a) < 0); return lo.length >= 2 ? lo : l; })(tRuns().filter(x => x.eff)).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: x.eff })), 3), kl: 0.01, w: v => kg(v, 2), dv: (a, b) => kPz(b / a - 1) });
+  if (istAn('cardio')) l.push({ k: 'eff', n: 'Laufeffizienz', c: 'var(--pf-training)', r: 1, pts: fGlatt((l => { const lo = l.filter(x => ['tp', 'is', 'wk'].indexOf(x.a) < 0); return lo.length >= 2 ? lo : l; })(tRuns().filter(x => x.eff && !laufKurz(x))).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: x.eff })), 3), kl: 0.01, w: v => kg(v, 2), dv: (a, b) => kPz(b / a - 1) });
   l.push({ k: 'rp', n: 'Ruhepuls am Tag', c: 'var(--pf-herz)', fam: 'herz', r: -1, pts: fGlatt(tage('rp'), 7), kl: 1, w: v => kg(v, 0), dv: (a, b) => fSigned(b - a, 0) });
   /* Alterungstempo statt biologischem Alter (v285, sein Wort: „das Alter als Fortschritt macht keinen Sinn, ich werde ja älter; die Alterungsrate macht mehr Sinn“):
      je volle Woche ein Wert (alTempo am Sonntag), die Zahl ist die letzte volle Woche und ändert sich nur montags. Unten ist besser (1x = wie die Zeit). Seit 18.12. so viele Wochen,
@@ -5874,9 +5883,9 @@ const kRek = pre => kDates().filter(d => d.slice(0, pre.length) === pre && !istD
 /* Statistik im Jahr (v152, sein Wort 28.11.: „Möglichkeit geben auf Wechseln der Statistik, z. B. Verbesserung Kurve etc., was Sinn macht“ und „gleiches bei Cardio“):
    je Monat als Balken, was sich zählen lässt, als Kurve, was ein Mittel ist. Die Wahl bleibt (E.kStat, E.cStat). */
 const KSTAT = [['n', 'Einheiten pro Monat', 'b', v => v + (v === 1 ? ' Einheit' : ' Einheiten')], ['dur', 'Trainingszeit pro Monat', 'b', v => kg(v, 1) + ' Std'], ['rek', 'Rekorde pro Monat', 'b', v => v + (v === 1 ? ' Rekord' : ' Rekorde')],
-  ['bes', 'Sätze besser pro Monat', 'b', v => v + (v === 1 ? ' Satz besser' : ' Sätze besser')], ['kraft', 'Kraft je Monat', 'k', v => (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '') + kg(Math.abs(v), 1), [0.5, 1, 2, 5, 10, 20, 50], '%']];
+  ['bes', 'Sätze besser pro Monat', 'b', v => v + (v === 1 ? ' Satz besser' : ' Sätze besser')], ['kraft', 'Kraft pro Monat', 'k', v => (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '') + kg(Math.abs(v), 1), [0.5, 1, 2, 5, 10, 20, 50], '%']];
 const CSTAT = [['km', 'Kilometer pro Monat', 'b', v => kg(v, 1) + ' km'], ['n', 'Läufe pro Monat', 'b', v => v + (v === 1 ? ' Lauf' : ' Läufe')], ['zeit', 'Laufzeit pro Monat', 'b', v => kg(v, 1) + ' Std'],
-  ['pace', 'Pace je Monat', 'k', v => fmtPace(v), [5, 10, 15, 30, 60, 120], '/km', -1], ['eff', 'Effizienz je Monat', 'k', v => kg(v, 2), [0.01, 0.02, 0.05, 0.1, 0.2, 0.5], '']];
+  ['pace', 'Pace pro Monat', 'k', v => fmtPace(v), [5, 10, 15, 30, 60, 120], '/km', -1], ['eff', 'Effizienz pro Monat', 'k', v => kg(v, 2), [0.01, 0.02, 0.05, 0.1, 0.2, 0.5], '']];
 const kStat = () => KSTAT.some(q => q[0] === E.kStat) ? E.kStat : 'n';
 const cStat = () => CSTAT.some(q => q[0] === E.cStat) ? E.cStat : 'km';
 function jahrStatHTML(attr, wahl, liste, wert, hl, y) {
@@ -6108,7 +6117,7 @@ function kraftHTML(curYM) {
   if (zn || dz) h += '<div class="wrap" data-blk="k-start">' +
     (zn ? '<button type="button" class="k-zul" data-k="day" data-d="' + zd + '">Zuletzt <b>' + esc(zn) + '</b> · ' + zt + '</button>' : '') + dz + '</div>';
   /* „Anpassen“ auch ohne Plan, sobald es Übungen oder Einheiten gibt: Im Blatt stehen seit v152 auch ihre Listen */
-  h += secHTML(esc(K.pn || 'Plan'), fertig ? fertig + ' von ' + plans.length + ' Einheiten' : '', plans.length || dates.length || kExs().length ? '<button type="button" class="sec-a" data-k="ordnen">Anpassen</button>' : secAct('data-k="plan"', '', 'Plan anlegen'));
+  h += secHTML(esc(K.pn || 'Plan'), fertig ? fertig + ' von ' + plans.length + (plans.length === 1 ? ' Einheit' : ' Einheiten') : '', plans.length || dates.length || kExs().length ? '<button type="button" class="sec-a" data-k="ordnen">Anpassen</button>' : secAct('data-k="plan"', '', 'Plan anlegen'));
   h += plans.length ? '<ul class="rows one">' + plans.map((pl, i) => {
     const last = planLast(pl.id), ok = runde.done[pl.id], sk = ok === 'sk';
     return '<li class="row ' + (sk ? 'is-skip' : ok ? 'is-done' : 'is-wait') + '"><button type="button" class="go" data-k="start" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' starten' + (sk ? ', in dieser Runde übersprungen' : ok ? ', in dieser Runde schon trainiert' : '') + '"><span class="glyph">' + (sk ? SKIP_ICON : ok ? CHECK : '') + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span>' +
@@ -7312,7 +7321,7 @@ function paintL() {
       (it.sk ? '' : '<button type="button" data-la="skip">Überspringen</button>') +
       (undone(it) < 0 ? '' : '<button type="button" data-la="tausch">Austauschen</button>') +
       '<i></i><button type="button" class="danger" data-la="rm">' + (lRm ? 'Wirklich entfernen?' : 'Übung entfernen') + '</button></div>' : '') + '</div>' +
-    (gr ? '<p class="lx-su">' + KETTE + 'Supersatz mit ' + esc(Lw.items.slice(gr[0], gr[1] + 1).filter(o => o !== it).map(o => K.ex[o.id] ? K.ex[o.id].n : 'Übung').join(' + ')) + '</p>' : '') +
+    (gr ? '<p class="lx-su">' + KETTE + 'Supersatz: ' + esc(Lw.items.slice(gr[0], gr[1] + 1).filter(o => o !== it).map(o => K.ex[o.id] ? K.ex[o.id].n : 'Übung').join(' + ')) + '</p>' : '') +
     (it.sk ? '<p class="lx-skz">Übersprungen · <button type="button" data-la="skip">Doch machen</button></p>' : '') +
     '</div>' +
     '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (it.sets.some(s => lNum(s)[0] + bwL > 0) ? rmL() : '') + '</span><span></span></div>' + it.sets.map((s, j) => j === act
@@ -7602,7 +7611,7 @@ function pzInhalt(id) {
     '<button type="button" data-pz="' + was + '" data-v="1" aria-label="' + esc(name) + ': 15 Sekunden mehr"' + (plus ? '' : ' disabled') + '>+</button></span>';
   const z = (name, unter, r) => '<div class="pz-z"><span class="l"><b>' + esc(name) + '</b><small>' + esc(unter) + '</small></span>' + r + '</div>';
   const zwei = [];
-  if (x) { const gr = pzGruppe(pzGross(id)), own = pzOk(x.pz) ? x.pz : 0; zwei.push(z('Nur ' + x.n, 'eigene Zeit für diese Übung', st('x', x.n, own ? pzText(own) : pzGross(id) ? 'wie groß' : 'wie klein', own ? true : gr > PZ_MIN, (own || gr) < PZ_MAX, !own))); }
+  if (x) { const gr = pzGruppe(pzGross(id)), own = pzOk(x.pz) ? x.pz : 0; zwei.push(z('Nur ' + x.n, 'eigene Zeit für diese Übung', st('x', x.n, own ? pzText(own) : pzGross(id) ? 'wie Große' : 'wie Kleine', own ? true : gr > PZ_MIN, (own || gr) < PZ_MAX, !own))); }
   if (HUELLE) zwei.push('<button type="button" class="pz-z sch" role="switch" aria-checked="' + (E.pzm !== 0) + '" data-pz="m"><span class="l"><b>Melden</b><small>Mitteilung, wenn die Pause um ist</small></span><span class="sw" aria-hidden="true"></span></button>');
   return '<div class="card pz-l">' + z('Große Übungen', pzBeispiele(true) || 'z. B. Kniebeuge, Bankdrücken', st('g', 'Große Übungen', pzText(g), g > 0, g < PZ_MAX, !g)) +
     z('Kleine Übungen', pzBeispiele(false) || 'z. B. Curls, Seitheben', st('k', 'Kleine Übungen', pzText(k), k > 0, k < PZ_MAX, !k)) + '</div>' + (zwei.length ? '<div class="card pz-l">' + zwei.join('') + '</div>' : '');
@@ -7650,7 +7659,7 @@ $('#l-del').addEventListener('click', () => {
 let pMenu = -1;
 function paintP() {
   $('#p-items').innerHTML = pS.items.map((it, i) => { const ex = K.ex[it.id], name = ex ? ex.n : 'Übung', nach = pS.items[i + 1], nn = nach && K.ex[nach.id] ? K.ex[nach.id].n : '';
-    const art = [it.dr && it.sets > 1 ? 'Dropsatz' : '', it.su && nach ? KETTE + 'Supersatz mit ' + esc(nn) : ''].filter(Boolean).join(' · ');
+    const art = [it.dr && it.sets > 1 ? 'Dropsatz' : '', it.su && nach ? KETTE + 'Supersatz: ' + esc(nn) : ''].filter(Boolean).join(' · ');
     return '<div class="prow" data-i="' + i + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b><span class="pn">' + esc(name) + '</span>' + (art ? '<small>' + art + '</small>' : '') + '</b><div class="pst"><button type="button" data-pa="dec" aria-label="' + esc(name) + ', ein Satz weniger">−</button><span>' + it.sets + '<i>' + (it.sets === 1 ? ' Satz' : ' Sätze') + '</i></span><button type="button" data-pa="inc" aria-label="' + esc(name) + ', ein Satz mehr">+</button></div>' +
       '<button type="button" class="x sm" data-pa="menu" aria-expanded="' + (pMenu === i) + '" aria-label="' + esc(name) + ': Dropsatz, Supersatz, entfernen">' + DOTS + '</button>' +
       (pMenu === i ? '<div class="lx-akt p-akt">' + (it.sets > 1 ? '<button type="button" data-pa="dr" aria-pressed="' + !!it.dr + '">Dropsatz</button>' : '') + (nach ? '<button type="button" data-pa="su" aria-pressed="' + !!it.su + '" aria-label="Supersatz mit der nächsten Übung, ' + esc(nn) + '">' + KETTE + 'Supersatz</button>' : '') +
@@ -8488,8 +8497,8 @@ function genVorschauHTML() {
   p.units.forEach((u, ui) => {
     h += '<ul class="entries gv-e"><li class="gv-k"><b>' + esc(u.n) + '</b><span>≈ ' + genMin(u) + ' min</span></li>' + u.items.map((it, i) => {
       const w = genBereich(it, g), n = genName(it), mit = it.su && u.items[i + 1] ? genName(u.items[i + 1]) : '';
-      return '<li><button type="button" class="two" data-gv="' + ui + '-' + i + '" aria-haspopup="dialog" aria-label="' + esc(n) + ', ' + it.sets + ' Sätze' + (mit ? ', Supersatz mit ' + esc(mit) : '') + ', austauschen"><span class="l"><span>' + esc(n) + '</span>' +
-        (mit ? '<small>' + KETTE + 'Supersatz mit ' + esc(mit) + '</small>' : uwZweite(it.id && K.ex[it.id] ? exKat(it.id) : it.k, it.id)) + '</span><b class="dim">' + it.sets + ' × ' + w[0] + '–' + w[1] + '</b></button></li>';
+      return '<li><button type="button" class="two" data-gv="' + ui + '-' + i + '" aria-haspopup="dialog" aria-label="' + esc(n) + ', ' + it.sets + ' Sätze' + (mit ? ', Supersatz: ' + esc(mit) : '') + ', austauschen"><span class="l"><span>' + esc(n) + '</span>' +
+        (mit ? '<small>' + KETTE + 'Supersatz: ' + esc(mit) + '</small>' : uwZweite(it.id && K.ex[it.id] ? exKat(it.id) : it.k, it.id)) + '</span><b class="dim">' + it.sets + ' × ' + w[0] + '–' + w[1] + '</b></button></li>';
     }).join('') + '</ul>';
   });
   /* Sätze je Woche: je Muskel mit Zielband Name, Linie und Zahl (halbe Sätze aus Nebenmuskeln) */
@@ -9265,14 +9274,14 @@ function eSeiteHTML(k) {
       KZ.map(q => { const an = w.indexOf(q[0]) >= 0; return '<button type="button" class="chip" data-h="kz" data-v="' + q[0] + '" aria-pressed="' + an + '"' + (!an && voll ? ' aria-disabled="true"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div>' +
       '<p class="note">Stehen unter der großen Zahl im Monat und im Jahr.</p></div>' +
       secHTML('Kennwert') + '<div class="card es-start"><div class="chips" role="group" aria-label="Kennwert">' + [[1, '1RM'], [10, '10RM']].map(q => '<button type="button" class="chip" data-h="rm" data-v="' + q[0] + '" aria-pressed="' + ((rmZehn() ? 10 : 1) === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
-      '<p class="note">' + (rmZehn() ? 'Geschätztes Gewicht, mit dem du 10 Wiederholungen schaffst.' : 'Geschätztes Maximum für eine Wiederholung.') + ' Gilt für Tabellen, Graph und Rekord; verglichen wird gleich.</p></div>' +
+      '<p class="note">' + (rmZehn() ? 'Geschätztes Gewicht, mit dem du 10 Wiederholungen schaffst.' : 'Geschätztes Maximum für eine Wiederholung.') + ' Gilt für Tabellen, Graph und Rekord. Am Vergleich mit früher ändert sich nichts.</p></div>' +
       secHTML('Jahresgrafik') + '<div class="card es-start"><div class="chips" role="group" aria-label="Jahresgrafik">' + KSTAT.map(q => '<button type="button" class="chip" data-h="kstat" data-v="' + q[0] + '" aria-pressed="' + (kStat() === q[0]) + '">' + q[1] + '</button>').join('') + '</div><p class="note">Was die Grafik im Jahr je Monat zeigt.</p></div>';
   }
   /* Ausstattung (P3): welche Geräte es gibt (E.ger; fehlt = alle), darunter „Nie vorschlagen (n)“, sobald er beim Austauschen eine Übung ausgeschlossen hat (E.nie) */
   if (k === 'gger') { const n = (E.nie || []).length, an = GER_WAHL.filter(q => gerAn(q[0])).length;   // das letzte, das an ist, sichtbar gesperrt (wie berEinzig)
     return secHTML('Geräte') + '<div class="card es-start"><div class="chips es-ger" role="group" aria-label="Geräte">' +
       GER_WAHL.map(q => '<button type="button" class="chip" data-h="ger" data-v="' + q[0] + '" aria-pressed="' + gerAn(q[0]) + '"' + (an === 1 && gerAn(q[0]) ? ' aria-disabled="true"' : '') + '>' + q[1] + '</button>').join('') + '</div>' +
-      '<p class="note">Beim Austauschen und im Studio beim Plan erstellen schlägt Stride. nur vor, was es hier gibt. Übungen mit dem eigenen Körper gehen immer.</p></div>' +
+      '<p class="note">Beim Austauschen und bei Plänen fürs Studio schlägt Stride. nur vor, was es hier gibt. Übungen mit dem eigenen Körper gehen immer.</p></div>' +
       (n ? '<ul class="entries es-navs"><li><button type="button" class="two es-nav" data-h="seite" data-v="gnie"><span class="l"><span>Nie vorschlagen</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li></ul>' : '');
   }
   /* Leichte Woche (P6): vorschlagen an/aus, Rhythmus, Art; darunter der Weg ins Blatt (starten oder beenden), auch ohne Vorschlag */
@@ -9286,7 +9295,7 @@ function eSeiteHTML(k) {
   /* Nie vorschlagen (P3): in der Reihenfolge, in der er sie ausgeschlossen hat; ein Tipp nimmt zurück (die letzte führt zurück zur Ausstattung) */
   if (k === 'gnie') { const l = E.nie || [];
     return l.length ? '<ul class="entries es-nie">' + l.map(c => { const n = nieName(c); return '<li><button type="button" class="two" data-h="nieweg" data-v="' + esc(c) + '" aria-label="' + esc(n) + ' wieder vorschlagen"><span class="l"><span>' + esc(n) + '</span></span><b>Zurücknehmen</b></button></li>'; }).join('') + '</ul>' +
-      '<p class="note">Diese Übungen schlägt Stride. beim Austauschen und beim Plan erstellen nicht vor.</p>' : '<p class="note">Keine Übung.</p>';
+      '<p class="note">Diese Übungen schlägt Stride. beim Austauschen und in neuen Plänen nicht vor.</p>' : '<p class="note">Keine Übung.</p>';
   }
   if (k === 'gewicht') return secHTML(NAM.age) + '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="es-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-h="sex" data-v="' + q[0] + '" aria-pressed="' + ((E.sex || 'm') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
@@ -9294,7 +9303,7 @@ function eSeiteHTML(k) {
       [[7, '7 Tage'], [14, '14 Tage']].map(q => '<button type="button" class="chip" data-h="schnitt" data-v="' + q[0] + '" aria-pressed="' + (schnittTage() === q[0]) + '">' + q[1] + '</button>').join('') +
       '</div><p class="note">Die große Zahl, die Linie im Graphen und die Prognose rechnen mit dem Mittel der letzten 7 oder 14 Tage. Über 14 Tage wirkt ein einzelner Ausreißer weniger.</p></div>' +
       (hInfo.health === 'an' ? '<ul class="entries"><li>' + schalter('hgw', 'Mit Apple Health abgleichen', E.hgw !== 0) + '</li></ul><p class="note" id="es-hgw">' + hgwSatz() + '</p>' + mgEinst() : '');
-  if (k === 'cardio') { const zg = zGrenzen(); return '<ul class="entries">' + wertRow('cZiel', 'Ziel je Monat', E.cZiel ? kmZ(E.cZiel) : 'Aus') + '</ul>' +
+  if (k === 'cardio') { const zg = zGrenzen(); return '<ul class="entries">' + wertRow('cZiel', 'Ziel pro Monat', E.cZiel ? kmZ(E.cZiel) : 'Aus') + '</ul>' +
       '<p class="note">Unter den Kilometern des Monats steht eine Linie bis zum Ziel und was noch fehlt.</p>' +
       /* Maximalpuls (v229): nur wenn es Läufe mit Puls-Verteilung gibt, sonst rechnet nichts damit */
       (Object.keys(T.runs).some(id => T.runs[id] && T.runs[id].hz) ? '<ul class="entries">' + wertRow('cMax', 'Maximalpuls', E.cMax ? String(E.cMax) : (q => Math.round(q.m) + wo(' · ' + (q.art === 'gemessen' ? 'gemessen' : 'geschätzt')))(pMaxQ(todayKey()))) + '</ul>' +
@@ -9431,7 +9440,7 @@ function einstAct(t) {
     dann: n => { if (n >= 1 && n <= 6) { setE({ saetze: n === 3 ? null : n }); paintE(); } } });
   else if (a === 'wid') { const w = widWahl().slice(), i = w.indexOf(v); if (i >= 0 && w.length > 1) w.splice(i, 1); else if (i < 0 && w.length < 4) w.push(v); setE({ wid: w.join() === WID_STD.join() ? null : w }); paintE(); return; }
   /* Ziele je Monat (v153): 0 = kein Ziel; eigene Werte über die Tasten */
-  else if (a === 'cZiel') return openZ({ titel: 'Ziel je Monat', wert: E.cZiel || 0, einheit: 'km', komma: false, stellen: 4, liste: [0].concat(reihe(10, 300, 10)), text: v => v ? v + ' km' : 'Kein Ziel', pruef: v => Math.round(v) > 2000 ? 'Höchstens 2.000 km' : '',
+  else if (a === 'cZiel') return openZ({ titel: 'Ziel pro Monat', wert: E.cZiel || 0, einheit: 'km', komma: false, stellen: 4, liste: [0].concat(reihe(10, 300, 10)), text: v => v ? v + ' km' : 'Kein Ziel', pruef: v => Math.round(v) > 2000 ? 'Höchstens 2.000 km' : '',
     dann: n => { const m = Math.round(n); if (m >= 0 && m <= 2000) { setE({ cZiel: m || null }); paintE(); renderTraining(); } } });
   else if (a === 'cMax') return openZ({ titel: 'Maximalpuls', wert: E.cMax || 0, einheit: '', komma: false, stellen: 3, liste: [0].concat(reihe(170, 210, 5)), text: v => v ? String(v) : 'Automatisch', pruef: v => { const m = Math.round(v); return m !== 0 && (m < 120 || m > 230) ? '120 bis 230' : ''; },
     dann: n => { const m = Math.round(n); if (m === 0 || m >= 120 && m <= 230) { setE({ cMax: m || null }); paintE(); renderTraining(); } } });
@@ -9768,9 +9777,9 @@ function ueberHTML() {
   if (or) wohin.push('in den Ordner „' + esc(or) + '“, den du für Sicherungen gewählt hast');
   if (HUELLE && lp.v) wohin.push('an deinen eigenen Server');
   const daten = [p('Kein Konto, keine Werbung, keine Analyse. Deine Daten liegen auf ' + (HUELLE ? 'deinem iPhone' : 'diesem Gerät') +
-    (wohin.length ? '; Kopien gehen nur ' + wohin.join(or ? ', und ' : ' und ') + '.' : ' und gehen nirgendwohin, außer du ' + (HUELLE ? 'teilst' : 'speicherst') + ' eine Sicherung.'))];
+    (wohin.length ? '; Kopien gehen nur ' + wohin.join(or ? ', und ' : ' und ') + '.' : ' und gehen nirgendwohin, außer du speicherst eine Sicherung.'))];
   if (HUELLE) daten.push(p('Stride. liest aus Apple Health deine Trainings und die Messwerte deiner Uhr. Dein Gewicht schreibt es nach Health, solange „Mit Apple Health abgleichen“ an ist.'));
-  if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender. Stride. zeigt sie nicht mehr; ist dein Server verbunden, gehen die der nächsten Wochen mit deinem Tag dorthin.'));
+  if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender. Stride. zeigt sie nicht. Mit „Termine mitsenden“ gehen die der nächsten 90 Tage an deinen Server.'));
   return '<div class="ue-kopf"><b>Stride<i>.</i></b><span>Version ' + esc(ver.replace(/^v/, '')) + app + '</span></div>' +
     secHTML('Deine Daten') + '<div class="card es-start ue-text">' + daten.join('') + '</div>' +
     secHTML('Gesundheit') + '<div class="card es-start ue-text">' + p('Erholung, Belastung, Schlafscore, Stress, biologisches Alter und VO2max-Vergleiche sind Schätzungen aus den Werten deiner Uhr. Sie sind keine medizinische Beratung und keine Diagnose.') + '</div>' +
@@ -10998,7 +11007,7 @@ function slW(k, d) {
 function slFmt(m, v, s) {
   if (v == null) return ['–', ''];
   if (m.uhr) return [slUhr(v), '']; if (m.k === 'eff') return [String(Math.round(v)), '%']; if (m.k === 'rhy') return ['±' + Math.round(v), 'min'];
-  if (m.k === 'wz') return [s ? kgn(Math.round(v * 10) / 10) : String(Math.round(v)), 'mal']; if (m.k === 'score') return [String(Math.round(v)), ''];
+  if (m.k === 'wz') return [s ? kgn(Math.round(v * 10) / 10) : String(Math.round(v)), '×']; if (m.k === 'score') return [String(Math.round(v)), ''];
   if (m.k === 'hfa') return [(Math.round(v) < 0 ? '−' : '') + kgn(Math.abs(Math.round(v))), '%'];   /* Vorzeichen nach dem Runden: −0,3 ist „0“, nicht „−0“ (Audit 21.12., T1a-5) */ if (m.k === 'bil') return [(Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '±') + slHM(Math.abs(v)), 'Std'];
   return [slHM(v), 'Std'];
 }
@@ -11007,7 +11016,7 @@ const slFmtT = (m, v, s) => { const f = slFmt(m, v, s); return f[0] + (f[1] ? (f
 function slDelta(m, d) {
   if (d == null) return null; const a = Math.abs(d), r = Math.round(a);
   const t = m.uhr ? (r < 1 ? 'gleich' : (r >= 60 ? slHM(r) + ' Std' : r + ' min') + (d > 0 ? ' später' : ' früher'))
-    : m.k === 'eff' || m.k === 'hfa' ? (r < 1 ? '±0 %' : (d > 0 ? '+' : '−') + r + ' %') : m.k === 'score' ? (r < 1 ? '±0' : (d > 0 ? '+' : '−') + r) : m.k === 'wz' ? (a < 0.05 ? '±0 mal' : (d > 0 ? '+' : '−') + kgn(Math.round(a * 10) / 10) + ' mal')
+    : m.k === 'eff' || m.k === 'hfa' ? (r < 1 ? '±0 %' : (d > 0 ? '+' : '−') + r + ' %') : m.k === 'score' ? (r < 1 ? '±0' : (d > 0 ? '+' : '−') + r) : m.k === 'wz' ? (a < 0.05 ? '±0 ×' : (d > 0 ? '+' : '−') + kgn(Math.round(a * 10) / 10) + ' ×')
     : (r < 1 ? '±0 min' : (d > 0 ? '+' : '−') + (r >= 60 ? slHM(r) + ' Std' : r + ' min'));
   const k = m.k === 'wz' ? a >= 0.05 : r >= 1;
   return { t, c: m.g && k ? (d * m.g > 0 ? 'up' : 'down') : '', gleich: !k };
@@ -11112,7 +11121,7 @@ function slEbeneHTML(k, tag) {
   const N = slTage(n, tag), w = l => l.filter(d => slVoll(T.kp[d])).map(d => slW(k, d)).filter(v => v != null), jetzt = w(slFenster(tag, N)), vor = n === 9999 ? [] : w(slFenster(keyOf(addDays(parseKey(tag), -N)), N));
   const av = jetzt.length ? schnitt(jetzt) : null, dl = av != null && jetzt.length >= 3 && vor.length >= 3 ? slDelta(m, av - schnitt(vor)) : null, fm = slFmt(m, av, true);
   let h = '<section class="hero w-hero sl-hero"><p class="date">Ø ' + slRN(n) + '</p><h1><span class="num">' + fm[0] + '</span>' + (fm[1] ? '<span class="unit">' + fm[1] + '</span>' : '') + '</h1>' +
-    (dl ? '<p class="sub">' + (dl.gleich ? ZR.find(q => q[0] === n)[3].replace(/^zu(m?)/, (_, m) => 'wie i' + (m || 'n')) : '<span class="' + dl.c + '">' + dl.t + '</span> ' + ZR.find(q => q[0] === n)[3]) + ' davor</p>' : '') + '</section>';
+    (dl ? '<p class="sub">' + (dl.gleich ? ZR.find(q => q[0] === n)[3].replace(/^zu(m?)/, (_, m) => 'wie i' + (m || 'n')) : '<span class="' + dl.c + '">' + dl.t + '</span> ' + (/(früher|später)/.test(dl.t) ? ZR.find(q => q[0] === n)[3].replace(/^zu(m?)/, (_, m) => 'als i' + (m || 'n')) : ZR.find(q => q[0] === n)[3])) + ' davor</p>' : '') + '</section>';
   h += slZeile(slTeile(tag, N), tag) + (slTrendSVG(m, tag, N) || ZR_LEER);
   const fk = slFakten(m, tag, N);
   if (fk.length) h += secHTML('Bestwerte') + '<div class="card sl-best">' + fk.map(q => '<div class="sl-bz"><span class="l"><span>' + q.l + '</span>' + (q.d ? '<small>' + (isKey(q.d) ? DF_LONG.format(parseKey(q.d)) : q.d) + '</small>' : '') + '</span><b' +
@@ -11169,7 +11178,7 @@ function sbBedarfHTML(tag) {
     (letzte && h.bett != null ? '<p class="sub">' + (sbSpaet(h.bett) ? 'am besten jetzt schlafen' : 'einschlafen um ' + slUhr(h.bett)) + ' · Aufwachen ' + (h.we ? 'am Wochenende' : 'werktags') + ' Ø\u00a0' + slUhr(h.auf) + '</p>' : '') + '</section>';
   /* Seine Wahl 2A (20.12.): Die Zeile „Dein Bedarf“ ist ein Knopf; ein Tipp öffnet „Zahl wählen“ (Aus deinen Nächten oder 6–10 Std) */
   r += '<div class="card sl-best"><button type="button" class="sl-bz sl-go" data-slb="1" aria-label="Dein Bedarf ' + slHM(h.bed) + ' Stunden, ' + (E.slb ? 'selbst festgelegt' : sbAusNaechten(tag).n >= 6 ? 'aus deinen Nächten' : 'Richtwert') + ', ändern"><span class="l"><span>Dein Bedarf</span><small>' + (E.slb ? 'selbst festgelegt' : sbAusNaechten(tag).n >= 6 ? 'aus deinen ausgeruhten freien Nächten' : 'Richtwert für Erwachsene') + '</small></span><span class="sl-gw"><b>' + slHM(h.bed) + '</b>' + CHEV(1) + '</span></button>' +
-    '<div class="sl-bz"><span class="l"><span>Ausgleich</span><small>ein Viertel der Schlafschuld, höchstens 1 Std</small></span><b>+' + slHM(h.plus) + '</b></div>' +
+    '<div class="sl-bz"><span class="l"><span>Ausgleich</span><small>ein Viertel des fehlenden Schlafs, höchstens 1 Std</small></span><b>+' + slHM(h.plus) + '</b></div>' +
     (h.eff != null ? '<div class="sl-bz"><span class="l"><span>Ø Effizienz</span><small>letzte 14 Tage</small></span><b>' + Math.round(h.eff) + '<small> %</small></b></div>' : '') + '</div>';
   if (b) {
     const l = slFenster(tag, 7), mx = Math.max(h.bed, ...l.map(d => slMin(T.kp[d]))) * 1.05;
@@ -12084,7 +12093,7 @@ const uhrPuls = list => { const v = list.filter(x => typeof x === 'number' && x 
 /* Woher ein Lauf stammt: '' von Hand, 'k' Kurzbefehl (Kennung k + Minute des Beginns), 'h' Health (Kennung von Apple) */
 const laufQuelle = h => !h ? '' : h.charAt(0) === 'k' ? 'k' : 'h';
 function healthRuns(list) {
-  const p = { runs: {}, hk: {} }, have = tRuns(), tk = todayKey(); let n = 0, besser = false, kand = null;
+  const p = { runs: {}, hk: {} }, have = tRuns(), tk = todayKey(); let n = 0, besser = false, kand = null; const dopp = {};
   (Array.isArray(list) ? list : []).forEach(x => {
     const id = String((x && x.id) || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
     if (!id || p.hk[id] || !isFinite(x.t)) return;
@@ -12101,15 +12110,16 @@ function healthRuns(list) {
     /* Steht am selben Tag schon ein Lauf aus einer anderen Quelle (von Hand, oder Health gegen Kurzbefehl) mit fast gleicher Strecke oder fast gleicher Dauer (bis 10 %), ist es derselbe:
        Er kommt nicht doppelt. Zwei Läufe aus derselben Quelle sind zwei Läufe. */
     if (have.some(o => o.d === r.d && (laufQuelle(o.h) || o.hq || '') !== laufQuelle(id) && (Math.abs(o.m - r.m) <= r.m * 0.1 || Math.abs(o.s - r.s) <= r.s * 0.1))) {
+      dopp[r.d] = Math.max(dopp[r.d] || 0, r.m);
       /* v331: Fehlt dem Lauf von Hand der Puls, kommt er aus Health dazu. Strecke und Dauer bleiben seine; die Kennung hängt nicht am Lauf, sonst überschriebe die nächste Lieferung sie */
       const o = have.find(o => o.d === r.d && !o.h && !o.hq && o.hr == null && r.hr != null && Math.abs(o.m - r.m) <= r.m * 0.1 && Math.abs(o.s - r.s) <= r.s * 0.1);
       if (o) { p.runs[o.id] = { hr: r.hr }; o.hr = r.hr; }
       return;
     }
-    if (E.lNext && !r.a && r.d >= keyOf(addDays(parseKey(tk), -1)) && (!kand || x.t > kand.t)) kand = { r, t: x.t };   // „Nächster Lauf“ (18.12.): Kandidat ist der jüngste neue Lauf von heute oder gestern
+    if (E.lNext && !r.a && r.d >= keyOf(addDays(parseKey(tk), -1)) && (!kand || r.d > kand.r.d || (r.d === kand.r.d && r.m > kand.r.m))) kand = { r };   // „Nächster Lauf“ (18.12.): vom jüngsten Tag (heute oder gestern) der längste neue Lauf; der jüngste wäre nach einem Rennen das Auslaufen
     p.runs[newId()] = r; have.push(r); n++;
   });
-  if (kand) kand.r.a = E.lNext;   // Prüfer 19.12.: nur ein Lauf bekommt die Art (vorher jeder neue Lauf der Lieferung, auch der von gestern Abend neben dem von heute)
+  if (kand && !(dopp[kand.r.d] > kand.r.m)) kand.r.a = E.lNext;   // steht das Rennen schon von Hand da, bekommt das Einlaufen die Art nicht. Prüfer 19.12.: nur ein Lauf bekommt sie
   if (besser || Object.keys(p.hk).length) { tdoc.patch(p); if (kand) setE({ lNext: null }); renderTraining(); renderHome(); }
   detailsFragen();
   return n;
@@ -12134,8 +12144,10 @@ function laufDetails(list) {
   const p = { runs: {} }, jung = keyOf(addDays(new Date(), -2)); let n = 0;
   (Array.isArray(list) ? list : []).forEach(x => {
     const id = x && Object.keys(T.runs).find(k => T.runs[k] && T.runs[k].h === x.id); if (!id) return;
-    const d = detailVon(x, T.runs[id]);
-    if ((!d.hz || !d.ku) && T.runs[id].d >= jung) return;   // Puls oder Strecke fehlt noch: Die Uhr liefert oft nach, bei der nächsten Auskunft wird wieder gefragt
+    const d = detailVon(x, T.runs[id]), war = T.runs[id];
+    if (war.dv === 1) for (const k in d) if (k !== 'dv' && d[k] == null && war[k] != null) d[k] = war[k];   // eine spätere, ärmere Antwort nimmt nichts weg, was schon da war
+    /* Puls oder Strecke fehlt noch: Die Uhr liefert oft nach. Was da ist, steht sofort am Lauf (Nacht 23./24.12.: ein Lauf ohne Puls blieb zwei Tage leer); dv 1 heißt, bei der nächsten Auskunft wird wieder gefragt */
+    if ((!d.hz || !d.ku) && T.runs[id].d >= jung) { d.dv = 1; if (!(d.km || d.rt || d.ku || d.hz) || Object.keys(d).every(k => JSON.stringify(d[k] == null ? null : d[k]) === JSON.stringify(T.runs[id][k] == null ? null : T.runs[id][k]))) return; }
     p.runs[id] = d; n++;
   });
   if (n) {
@@ -12706,7 +12718,7 @@ function alHTML() {
   const a = alRechne(tk);
   if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', NAM.age + ' braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '', 'alter');
   const tp = alTempo(alWoche()), jung = a.jahre < 0, d = Math.abs(a.jahre), dt = kg(d) === '0,0' ? 'genau dein Alter' : kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter');   /* bei 0,0 weder jünger noch älter (Audit 21.12., T1c-5) */
-  return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="' + NAM.age + ' ' + kg(a.alter) + ', ' + dt + '">' +
+  return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="' + NAM.age + ' ' + kg(a.alter) + ' Jahre, ' + (dt.indexOf('Jahre') > 0 ? 'das sind ' : '') + dt + '">' +
       '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>' + NAM.age + '</small><span class="al-d">' + dt + '</span></span></button>' +
     (tp == null ? '' : '<button type="button" class="card al-tp" data-g="alwie" aria-label="Tempo ' + alTx(tp) + ', wie gerechnet"><span class="al-tk"><small>Tempo</small><b>' + alTx(tp) + '</b></span>' +
       '<span class="al-sk" style="--p:' + ((tp + 1) / 4).toFixed(3) + '"><i></i></span><span class="al-sl"><span>−1x</span><span>1x</span><span>3x</span></span></button>') +

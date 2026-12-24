@@ -154,7 +154,7 @@ lauf(async () => {
   };
   const vorschau = () => p.evaluate(() => ({ sub: document.querySelector('#gs-sub').innerText.replace(/\s+/g, ' ').trim(), units: [...document.querySelectorAll('#g-body .gv-e')].map(u => ({
     n: u.querySelector('.gv-k b').textContent, min: +u.querySelector('.gv-k span').textContent.replace(/\D/g, ''),
-    items: [...u.querySelectorAll('[data-gv]')].map(b => { const t = b.querySelector('b').textContent, m = t.match(/(\d+) × (\d+)–(\d+)/), sm = b.querySelector('.l small'), su = !!sm && /^Supersatz mit /.test(sm.textContent);
+    items: [...u.querySelectorAll('[data-gv]')].map(b => { const t = b.querySelector('b').textContent, m = t.match(/(\d+) × (\d+)–(\d+)/), sm = b.querySelector('.l small'), su = !!sm && /^Supersatz: /.test(sm.textContent);
       return { n: b.querySelector('.l>span').textContent, s: +m[1], von: +m[2], bis: +m[3], su, mit: su ? sm.textContent : '', z2: sm && !su ? sm.textContent : '' }; }) })),
     mus: [...document.querySelectorAll('#g-body .gv-m li')].map(li => [li.querySelector('.gv-mn').textContent, parseFloat(li.querySelector('.gv-z').textContent.replace(',', '.')), li.querySelector('.gv-bahn').getAttribute('aria-label')]) }));
 
@@ -197,7 +197,7 @@ lauf(async () => {
     if (g.t === 4 && g.m === 60 && g.f && g.f[0] === 'schultern') { const b = v.mus.find(x => x[0] === 'Brust'); if (!b || b[1] < 9) fehlerK.push(JSON.stringify(g) + ': Brust ' + (b && b[1]) + ' mehr als einen Satz unter dem Band 10–16'); }
     if (g.t === 2 && g.m === 30) { const d = v.units.map(u => u.min); if (d.some(x => x > 30)) fehlerK.push(JSON.stringify(g) + ': ≈ ' + d.join('/') + ' min'); }
     /* Zwei Supersätze hintereinander: je Paar steht unter der ersten „Supersatz mit …“ die zweite */
-    v.units.forEach(u => u.items.forEach((it, i) => { if (it.su && (!u.items[i + 1] || it.mit !== 'Supersatz mit ' + u.items[i + 1].n || (i > 0 && u.items[i - 1].su))) fehlerK.push(JSON.stringify(g) + ': ' + u.n + ' Supersatz ' + it.mit); }));
+    v.units.forEach(u => u.items.forEach((it, i) => { if (it.su && (!u.items[i + 1] || it.mit !== 'Supersatz: ' + u.items[i + 1].n || (i > 0 && u.items[i - 1].su))) fehlerK.push(JSON.stringify(g) + ': ' + u.n + ' Supersatz ' + it.mit); }));
     if (g.t === 5 && g.e === 'a') {
       P.ok('Einsteiger, 5 Tage: vier Einheiten, dazu ein Info-Knopf mit dem Grund', v.units.length === 4 && /4 Einheiten/.test(v.sub) && !!(await p.$('#gs-sub .info')) && !!(await p.$('#info-gen-kurz')), v.sub);
     }

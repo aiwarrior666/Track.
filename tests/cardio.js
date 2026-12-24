@@ -88,9 +88,9 @@ lauf(async () => {
     P.ok('… als Kurve der zwei Läufe', !!(await hp.$('#v-training svg[aria-label="Intervalle der letzten 2 Läufe"]')));
     P.enthaelt('Klappzeile „Letzter Lauf“: rechts der Vergleich der Belastung', await text(hp, '#v-training [data-fold="letzterLauf"]'), ['50:00 +0,6 km/h']);
     await hp.click('#v-training [data-fold="letzterLauf"]'); await hp.waitForTimeout(60);
-    P.enthaelt('… aufgeklappt: Tempo der Belastungen mit „6 × 3:00“, Balken je Belastung, Abfall zur letzten', (await text(hp, '#v-training .kvs')), ['6 × 3:00 15,0km/h +0,6 km/h', 'Letzte zur ersten −5,0%']);
-    P.ok('… sechs Balken; beim Ablesen steht die Belastung mit Dauer, Tempo und Puls', (await hp.$$eval('#v-training .kvs svg[aria-label="Tempo je Belastung"] path.g-pos', l => l.length)) === 6 &&
-      (await hp.$eval('#v-training .kvs svg[aria-label="Tempo je Belastung"]', e => JSON.parse(e.dataset.pts)[5][2])) === 'Intervall 6 · 3:00 · 14,4 km/h · Puls bis 170');
+    P.enthaelt('… aufgeklappt: Tempo der Belastungen mit „6 × 3:00“, Balken je Belastung, Abfall zur letzten', (await text(hp, '#v-training .kvs')), ['6 × 3:00 15,0km/h +0,6 km/h', 'Letzter zum ersten −5,0%']);
+    P.ok('… sechs Balken; beim Ablesen steht die Belastung mit Dauer, Tempo und Puls', (await hp.$$eval('#v-training .kvs svg[aria-label="Tempo je Abschnitt"] path.g-pos', l => l.length)) === 6 &&
+      (await hp.$eval('#v-training .kvs svg[aria-label="Tempo je Abschnitt"]', e => JSON.parse(e.dataset.pts)[5][2])) === 'Intervall 6 · 3:00 · 14,4 km/h · Puls bis 170');
     await hp.click('#v-training [data-fold="laeufe"]'); await hp.waitForTimeout(60);
     P.enthaelt('Liste: Der Lauf zeigt das Tempo der Belastungen statt der Pace', await text(hp, '#v-training [data-id="b"]'), ['15,0 km/h', '6 × 3:00 · +0,6 km/h']);
     P.enthaelt('Wochen: diese Woche 8,7 + 6,0 km; über vier Wochen 17 von 34,2 km locker (mit dem Lauf von Hand am 3.11.)', await text(hp, '#v-training [data-fold="cardioWochen"]'), ['Diese Woche 14,7 km', '50 % locker']);
@@ -134,7 +134,7 @@ lauf(async () => {
     P.ok('neuer Lauf aus Health: gleich nach seinen Details gefragt', ps.length === 1 && ps[0].ids.join() === U(5), JSON.stringify(ps));
     await hp.evaluate(l => window.TrackHuelle.laufDetails(l), [{ id: U(5), z: 10, sp: [], pu: wdh(139, 240) }]);
     g = await gespeichert(hp); const frisch = Object.values(g.T.runs).find(r => r && r.h === U(5));
-    P.ok('… nur der Puls da: nichts gemerkt, keine zweite Frage vor der nächsten Auskunft', frisch && !frisch.dv && !frisch.hz && (await posts()).length === 1, JSON.stringify(frisch));
+    P.ok('… nur der Puls da: er steht sofort am Lauf, gilt aber als unvollständig (dv 1, seit v339), keine zweite Frage vor der nächsten Auskunft', frisch && frisch.dv === 1 && !!frisch.hz && (await posts()).length === 1, JSON.stringify(frisch));
     await hp.evaluate(() => window.TrackHuelle.info({ app: '2.9', health: 'an', details: true })); await hp.waitForTimeout(60);
     ps = await posts();
     P.ok('… die nächste Auskunft fragt wieder', ps.length === 2 && ps[1].ids.join() === U(5), JSON.stringify(ps));
@@ -336,7 +336,7 @@ lauf(async () => {
     P.ok('gerundete Null im Vergleich: „±“ und ohne Farbe', kl === 'Distanz ±0,0 [] | Pace ±0 s [] | Ø Puls ±0 [] | m/Schlag ±0,00 []', kl);
     await seite('unter'); const f1 = (await text(pg, '#an-body .l-fazit b'));
     await seite('ueber'); const f2 = (await text(pg, '#an-body .l-fazit b'));
-    P.ok('Lauf ganz unter Zone 2: „Teils unter Zone 2“; Gegenfall darüber: „Teils über Zone 2“', f1 === 'Teils unter Zone 2' && f2 === 'Teils über Zone 2', f1 + ' / ' + f2);
+    P.ok('Lauf ganz unter Zone 2: „Unter Zone 2“ (bis v338 „Teils unter“); Gegenfall darüber: „Über Zone 2“', f1 === 'Unter Zone 2' && f2 === 'Über Zone 2', f1 + ' / ' + f2);
     await q.browser.close();
     /* Zweiter Durchgang (zweit1-2): Reihenfolge widerspruchsfrei, auch wenn nur manche Läufe eines Tages eine Uhrzeit haben. Drei Läufe am 15.12.: a 10:00, c 08:00 (aus Health),
        b ohne Uhrzeit (von Hand). Sortiert: mit Uhrzeit nach der Uhrzeit, ohne Uhrzeit danach: c, a, b; die Liste zeigt den neuesten zuerst: b, a, c. Gleich bei jeder Reihenfolge

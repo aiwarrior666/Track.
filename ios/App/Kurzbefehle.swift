@@ -89,7 +89,7 @@ struct TerminEintragen: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let e = TerminLesen.lesen(satz, Date())
         guard !e.t.isEmpty else { return .result(dialog: "Ich habe keinen Titel erkannt.") }
-        guard Termine.shared.zustand == "an" else { return .result(dialog: "Stride. darf den Kalender noch nicht benutzen. Öffne die App: Einstellungen, Server, Kalender mitsenden.") }
+        guard Termine.shared.zustand == "an" else { return .result(dialog: "Stride. darf den Kalender noch nicht benutzen. Öffne die App: Einstellungen, Server, Termine mitsenden.") }
         let z = TerminLesen.zeiten(e, Date()), stand = Ablage.lesen()
         var auftrag: [String: Any] = ["t": e.t, "s": (z.s.timeIntervalSince1970 * 1000).rounded(), "e": (z.e.timeIntervalSince1970 * 1000).rounded(), "g": z.g ? 1 : 0]
         // Erinnerung wie in der App gewählt; ohne Stand vom Kalender 60 Minuten vor einem Termin mit Uhrzeit (wie die Schnelleingabe)
