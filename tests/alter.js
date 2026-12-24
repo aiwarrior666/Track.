@@ -25,7 +25,7 @@ lauf(async () => {
   /* 1. Rechnung ohne Seite */
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-    const st = ['nNick', 'slDazu', 'slVoll'].map(n => (new RegExp('^const ' + n + ' = .*$', 'm').exec(src) || [''])[0]).join('\n') + '\n' + src.slice(src.indexOf('/* ---------- Gesundheit: Track.-Alter'), src.indexOf('/* Ansicht „Alter“'));
+    const st = ['nNick', 'slDazu', 'slVoll', 'kDauer'].map(n => (new RegExp('^const ' + n + ' = .*$', 'm').exec(src) || [''])[0]).join('\n') + '\n' + src.slice(src.indexOf('/* ---------- Gesundheit: Track.-Alter'), src.indexOf('/* Ansicht „Alter“'));
     const mk = (E, t) => new Function('E', 'T', 'K', 'kDay', 'svGymTage', 'isKey', 'keyOf', 'addDays', 'parseKey', 'dayNum', 'slMin', st + '; return { alRechne, alTempo, alSri, AL_TEILE, AL_B };')(
       E, { kp: t.kp, vo: t.vo }, { log: t.log, meta: t.meta, uhr: {} }, d => Object.keys(t.log[d] || {}), () => Object.keys(t.log).sort(), isKey, keyOf, addDays, parseKey, dayNum,
       x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); });   // slMin wie in der App (seit dem Audit 21.12. rechnet das Alter mit dem Hauptschlaf)

@@ -535,11 +535,11 @@ lauf(async () => {
   }
 
   /* 7. v272 (sein Wort 12.12.: „Trends, wenn ich auf die Phasen klicke … Zeiten das gleiche, Qualität auch, interessante Fakten … 30 T Schnitt … nur 30 Tage und 6 Monate wie bei Apple“):
-     200 Nächte 23:30–7:00, Tief 60 + (i % 10) min, letzte Nacht 120 (Rekord); wie oft wach i % 3, längstes Tief 40, letzte Nacht 50 (Rekord) */
+     200 Nächte 23:30–7:00, Tief 60 + (i % 10) min, letzte Nacht 120 (Rekord), REM am meisten vor 20 Nächten; wie oft wach i % 3, längstes Tief 40, letzte Nacht 50 (Rekord) */
   {
     const kp = {};
     for (let i = 199; i >= 0; i--) { const t = new Date(2026, 11, 9 - i), a = new Date(2026, 11, 8 - i, 23, 30).getTime(), b = new Date(2026, 11, 9 - i, 7, 0).getTime();
-      kp[key(t)] = { sl: 420, na: a, nb: b, pw: 15, pr: 90, pk: 240, pt: i ? 60 + i % 10 : 120, wz: i % 3, lt: i ? 40 : 50 }; }
+      kp[key(t)] = { sl: 420, na: a, nb: b, pw: 15, pr: i === 20 ? 96 : 90, pk: 240, pt: i ? 60 + i % 10 : 120, wz: i % 3, lt: i ? 40 : 50 }; }
     kp['2026-12-01'].wz = 1.4; kp['2026-12-02'].lt = 2000;   // Unsinn: wz gerundet, lt zu lang fällt weg
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: daten(kp) });
     const st = await gespeichert(page);
@@ -559,7 +559,7 @@ lauf(async () => {
     gleich('Kurve 4 Wochen: ein Punkt je Nacht, Linie, Ablesen je Nacht', await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg'); return [s.querySelectorAll('.sl-pt').length, !!s.querySelector('.sl-gl'), !!s.querySelector('.sl-fl'), JSON.parse(s.dataset.pts).pop()[2]]; }),
       [28, true, true, '9. Dez. · 2:00 Std']);
     gleich('Bestwerte: meistes Tief und längstes am Stück mit Pokal, Anteil am Schlaf', await page.$$eval('#sl-body .sl-bz', l => l.map(z => z.innerText.replace(/\s+/g, ' ').trim() + (z.querySelector('.pokal') ? '🏆' : ''))),
-      ['Meistes Tief in einer Nacht 9. Dezember 2026 2:00 Std🏆', 'Längstes Tief am Stück 9. Dezember 2026 0:50 Std🏆', 'Anteil am Schlaf üblich 13–23 % 17 %']);
+      ['Am meisten Tief in einer Nacht 9. Dezember 2026 2:00 Std🏆', 'Längstes Tief am Stück 9. Dezember 2026 0:50 Std🏆', 'Anteil am Schlaf üblich 13–23 % 17 %']);
     await page.click('#sl-body [data-slr="180"]'); await page.waitForTimeout(150);
     gleich('6 M: gespeichert, Ø 6 Monate, Fläche je Woche (26 Wochen)', [(await gespeichert(page)).E.slr, await text(page, '#sl-body .sl-hero .date'), await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg');
       return [!!s.querySelector('.sl-fl'), s.querySelectorAll('.sl-pt').length, JSON.parse(s.dataset.pts).length, /^\d+\.\d+\.–\d+\.\d+\. · Ø /.test(JSON.parse(s.dataset.pts).pop()[2])]; })], [180, 'Ø 6 Monate', [true, 0, 26, true]]);
@@ -576,7 +576,7 @@ lauf(async () => {
     await slZurueck(page); await page.waitForTimeout(400);
     await page.click('#sl-body .sl-v[data-slm="pr"]'); await page.waitForTimeout(400);
     gleich('Rekord aus einer früheren Nacht: normale Zahl, kein Gold, kein Pokal (sein Wort 12.12.: „Gold ist was Besonderes“)', await page.evaluate(() => { const z = document.querySelector('#sl-body .sl-bz');
-      return [z.querySelector('.l > span').textContent, !z.querySelector('.gold') && !z.querySelector('.pokal'), z.querySelector('small').textContent !== '9. Dezember 2026']; }), ['Meistes REM in einer Nacht', true, true]);
+      return [z.querySelector('.l > span').textContent, !z.querySelector('.gold') && !z.querySelector('.pokal'), z.querySelector('small').textContent !== '9. Dezember 2026']; }), ['Am meisten REM in einer Nacht', true, true]);
     await slZurueck(page); await page.waitForTimeout(400);
     await page.evaluate(() => document.querySelector('#sl-body [data-sl]').click()); await page.waitForTimeout(400);
     gleich('Verlauf folgt dem Zeitraum (6 Monate): 26 Säulen je Woche', [await titel(), await page.$$eval('#sl-body .sl-svg', l => l[0].querySelectorAll('.sl-b').length)], [['Verlauf', true], 26]);

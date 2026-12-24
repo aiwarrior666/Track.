@@ -55,6 +55,7 @@ Die Tests bedienen die App wie ein Mensch (Playwright mit Chromium) und vergleic
 - `oberflaeche.js`: Regressionen aus dem Audit v329, je Fund sein Fall (Heute anpassen, Achsen, Cardio, Gym, Gesundheit, Speicher, Bedienung).
 - `blaetter.js`: Aussehen und Wert-Blätter (v331): Kachel öffnet ihr Blatt, Farben der Familien, Länge und Farbe der Bögen, Blatt eines Werts gegen Handrechnung, Spalte der Zahlen, Inhaltsregel (CSP).
 - `graphen.js`: Karte „Training heute“ (v332) und ein Graph für alles: Schalter, randlos, Punkte je Zeitraum gegen Handrechnung über 400 Tage, Speichern von `E.slr`, Dauer des Öffnens.
+- `bedienung.js`: Bedienung und Abläufe (Nacht 23./24.12.2026), je Fund sein Fall mit Gegenfall: Gewicht (Datum ändern), Zeiträume bleiben, laufender Tag, Lauf ändern, Fortschritt, Nachtragen mit Einheit, zwei Einheiten am Tag, Doppeltipp, Austauschen, Mitternacht, Heute ohne Nacht, Einstellungen, Geburtstag, Sichern. `NUR=teil,teil` nimmt einzelne Teile, `ALT=<ordner>` prüft einen älteren Stand.
 - Mutationsprobe (Audit v329): Eine Prüfung zählt erst, wenn ein absichtlich eingebauter Fehler sie rot macht. Kopie des Ordners, eine Stelle ändern, Reihe dort laufen lassen.
 - `nummer.js` (kein Test): setzt die Versionsnummer an allen drei Stellen, prüft sie und holt bei einer kaputten Version eine ältere zurück (`node tests/nummer.js zurueck 329`).
 - `webkit-regel.py` (kein Test): öffnet die App in WebKit unter der Adresse der iPhone-App; nach jeder Änderung an der Inhaltsregel laufen lassen.

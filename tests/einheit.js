@@ -125,7 +125,7 @@ lauf(async () => {
   /* 9. Hinweis „Rückgängig“ (17.12.: „weiter unten auf dem Bildschirm“): in einem Blatt sitzt er am unteren Rand des Blatts statt 78 px darüber mitten im Inhalt;
         Gegenfälle: auf der Seite bleibt er über der Leiste, im Kalender über „Heute“ */
   const hinweis = () => p.evaluate(() => { const t = document.querySelector('#toast'), r = t.getBoundingClientRect(), d = t.closest('dialog'), u = d ? d.getBoundingClientRect().bottom : innerHeight, l = document.querySelector('.tabs>*').getBoundingClientRect(), h = document.querySelector('#csheet .cs-heute'), hr = h && h.getClientRects().length ? h.getBoundingClientRect() : null;
-    return { da: !t.hidden && r.height > 0, text: t.innerText.replace(/\s+/g, ' ').trim(), wo: d ? d.id : 'seite', unten: Math.round(u - r.bottom), hoch: Math.round(r.height), leiste: Math.round(l.top - r.bottom), heute: hr ? r.bottom <= hr.top || r.left >= hr.right || r.right <= hr.left : true }; });
+    return { da: !t.hidden && r.height > 0, text: t.innerText.replace(/\s+/g, ' ').trim(), wo: d ? d.id : 'seite', unten: Math.round(u - r.bottom), ueber: d ? Math.round(d.getBoundingClientRect().top - r.bottom) : null, hoch: Math.round(r.height), leiste: Math.round(l.top - r.bottom), heute: hr ? r.bottom <= hr.top || r.left >= hr.right || r.right <= hr.left : true }; });
   await p.click('#v-training .wk .wd[data-d="2026-11-18"]'); await p.waitForTimeout(350);
   await p.click('#csheet [data-c="day"]'); await p.waitForTimeout(300); await p.click('#rs-edit'); await p.waitForTimeout(300);
   await p.click('#k-del'); await p.waitForTimeout(350);
@@ -135,7 +135,7 @@ lauf(async () => {
   await plan(p, 'einheiten'); await p.click('#osheet .o-go'); await p.waitForTimeout(250);
   await p.click('#p-del'); await p.click('#p-del'); await p.waitForTimeout(350);
   const hB = await hinweis();
-  P.ok('Hinweis im Blatt: „Gelöscht Rückgängig“ sitzt am unteren Rand des Blatts (10 bis 24 px), nicht mitten im Inhalt', hB.da && hB.text === 'Gelöscht Rückgängig' && hB.wo === 'osheet' && hB.unten >= 10 && hB.unten <= 24, JSON.stringify(hB));
+  P.ok('Hinweis im Blatt: „Gelöscht Rückgängig“ sitzt am unteren Rand des Blatts (10 bis 24 px) oder, wo er dort eine Zeile verdeckte (seit der Nacht 23./24.12.), 12 px über dem Blatt; nie mitten im Inhalt', hB.da && hB.text === 'Gelöscht Rückgängig' && hB.wo === 'osheet' && ((hB.unten >= 10 && hB.unten <= 24) || hB.ueber === 12), JSON.stringify(hB));
   const hT = await p.evaluate(() => { const b = document.querySelector('#toast button'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b; });
   P.ok('Hinweis im Blatt: „Rückgängig“ liegt frei und holt die Einheit zurück', hT, String(hT));
   await p.click('#toast button'); await p.waitForTimeout(300);

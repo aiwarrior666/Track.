@@ -75,7 +75,8 @@ lauf(async () => {
   await p.click('#einsheet [data-ei="plan"]'); await p.waitForTimeout(200);
   P.ok('2 „Dein Plan“ öffnet das Blatt Plan', (await offen(p)).includes('osheet'));
   await blaetterZu(p); await bereich(p, 'heute'); await p.waitForTimeout(150);
-  P.ok('2 Pläne allein sind keine Daten: der Gruß bleibt', await gruss(p));
+  /* seit der Nacht 23./24.12.: mit Plan steht dort der nächste Schritt, „Einrichten“ bleibt darunter */
+  P.ok('2 Pläne allein sind keine Daten: Heute bleibt leer, nennt aber den nächsten Schritt und „Einrichten“', /^Alles bereit/.test(await text(p, '#v-heute .empty')) && / starten Einrichten$/.test(await text(p, '#v-heute .empty')), await text(p, '#v-heute .empty'));
   await p.click('#v-heute [data-h="ein"]'); await p.waitForTimeout(150); await p.click('#einsheet [data-ei="sich"]'); await p.waitForTimeout(200);
   P.ok('2 „Sicherung“ führt zur ersten Seite der Einstellungen (Sicherung oben)', (await offen(p)) === 'esheet' && (await p.evaluate(() => document.querySelector('#es-body').dataset.seite)) === '' && (await text(p, '#es-body h2.sec')).startsWith('Sicherung'));
   await browser.close();

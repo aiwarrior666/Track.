@@ -1,0 +1,82 @@
+diff --git a/index.html b/index.html
+index 75bfd2e..ef3ba6a 100644
+--- a/index.html
++++ b/index.html
+@@ -4310,6 +4310,7 @@ function normT(o) {
+     if (num(x.ht, 25, 200)) y.ht = Math.round(x.ht * 10) / 10;
+     if (num(x.ka, 0, 20000)) y.ka = Math.round(x.ka); if (num(x.kb, 0, 10000)) y.kb = Math.round(x.kb);   // aktive und Ruheenergie des Tages in kcal (ab 4.2, Belastung)
+     if (Array.isArray(x.sz) && x.sz.length === 5 && x.sz.every(v => v === null || num(v, 0, 100))) y.sz = x.sz.map(v => v === null ? null : Math.round(v));   // Stress des Tages: Ø, Ø wach, Ø im Schlaf, höchster, niedrigster (19.12.)
++    if (Array.isArray(x.wr) && x.wr.length === 3 && x.wr.every(v => v === null || num(v, 0, 250))) y.wr = x.wr.map(v => v === null ? null : Math.round(v * 10) / 10);   // PROBE: wache Ruhe des Tages [Puls, RMSSD, SDNN]
+     if (Array.isArray(x.sm) && x.sm.length === 3 && x.sm.every(v => num(v, 0, 1500))) y.sm = x.sm.map(Math.round);   /* 1500: der Tag der Zeitumstellung im Oktober hat 25 Stunden (Audit 21.12., T1b-12) */   // Minuten je Stufe: gering, mittel, hoch (19.12.)
+     if (Array.isArray(x.hh) && x.hh.length <= 40 && x.hh.every(v => num(v, 0, 1440))) y.hh = x.hh.map(v => Math.round(v * 10) / 10);   // Minuten je 5er-Pulsstufe ab 40 (ab 4.2, Belastung)   // Tagespuls: Median der Viertelstunden 9–21 Uhr (ab 4.2; Herzfrequenzabfall, Belastung)
+     if (Object.keys(y).length) out.kp[d] = y; }
+@@ -11494,7 +11495,36 @@ function stBasis(tag) {
+   const med = k => { const l = tage.map(d => nV(d, k)).filter(v => v != null && v > 0); return l.length >= 7 ? erMed(l) : nV(tag, k); };
+   return { ruhe: pRuhe(tag), nz: med('nz'), nv: med('nv') };
+ }
++/* PROBE (Nacht 23./24.12., sein Ja steht aus): neue Fassung nach PLAN-BELASTUNG.md, „Stress: neue Fassung“ */
++/* Wache Ruhe eines Tages: das ruhigste Viertel der ruhigen wachen Messungen: [Puls 25 % von unten, RMSSD 25 % von oben, SDNN 25 % von oben] */
++const quant = (l, p) => { const s = l.slice().sort((a, b) => a - b), i = (s.length - 1) * p, j = Math.floor(i); return s[j] + (s[Math.min(s.length - 1, j + 1)] - s[j]) * (i - j); };
++/* Maß: Median der letzten 14 Tage davor, ab 5 Tagen */
++function stWach(tag) {
++  const l = []; for (let i = 1; i <= 14; i++) { const y = (T.kp[keyOf(addDays(parseKey(tag), -i))] || {}).wr; if (Array.isArray(y)) l.push(y); }
++  if (l.length < 5) return null; const m = i => { const z = l.map(q => q[i]).filter(v => v > 0); return z.length >= 5 ? erMed(z) : null; };
++  return { p: m(0), z: m(1), s: m(2) };
++}
+ function stViertel() {
++  if (!window.__neu) return stViertelAlt();
++  const d = ST.dat; if (!d || d.tag !== todayKey()) return [];
++  const x = T.kp[d.tag] || {}, R = stWach(d.tag), mx = blMax(d.tag), V = 9e5; if (!R) return [];
++  const o = {}; d.hr.forEach(q => { if (x.na && q[0] >= x.na && q[0] < x.nb) return; const k = Math.floor(q[0] / V) * V, z = o[k] = o[k] || { p: [], hoch: 0, t: 0 }; z.p.push(q[1]); z.t = q[0]; if ((q[1] - R.p) / (mx - R.p) > 0.42) z.hoch++; });
++  const tr = stTraining(d.tag).concat(Object.keys(T.runs).map(id => T.runs[id]).filter(r => r && r.d === d.tag && r.t0 && r.t1).map(r => [r.t0, r.t1]));
++  const schritte = k => d.st.filter(q => q[0] >= k && q[0] < k + V).reduce((a, q) => a + q[1], 0);
++  const belastet = k => tr.some(w => w[0] < k + V && w[1] > k) || !!(o[k] && o[k].hoch / o[k].p.length >= 0.2);
++  const hrv = (l, k) => { const w = (l || []).filter(q => q[0] >= k && q[0] < k + V).map(q => q[1]); return w.length ? erMed(w) : null; };
++  let nach = 0, reihe = 0; const aus = [];   // nach: seit wann „nach dem Training“, 0 = nicht
++  const m0 = stNull(d.tag); for (let k = Math.floor(m0 / V) * V; k <= Date.now(); k += V) {
++    if (belastet(k)) { reihe++; if (reihe >= 2) nach = k + V; continue; }
++    const kurz = reihe === 1; reihe = 0; if (!o[k] || schritte(k) > 100 || (kurz && !nach)) continue;
++    const z = R.z ? hrv(d.hz, k) : null, h = z != null ? z : R.s ? hrv(d.hv, k) : null, h0 = z != null ? R.z : R.s;
++    const P = clamp((schnitt(o[k].p) - R.p) / (0.25 * (mx - R.p)), 0, 1), v = Math.round(100 * (h ? (P + clamp(Math.log(h0 / h) / Math.log(3), 0, 1)) / 2 : P));
++    if (nach && (v < 34 || k - nach > 288e5)) nach = 0;
++    aus.push({ t: Math.min(k + V / 2, o[k].t + 1), v, n: false, g: V, nach: !!nach });
++  }
++  return aus;
++}
++function stViertelAlt() {
+   const d = ST.dat; if (!d || d.tag !== todayKey()) return [];
+   const x = T.kp[d.tag] || {}, bs = stBasis(d.tag), ruhe = bs.ruhe, mx = blMax(d.tag), o = {}, V = 9e5;
+   const schlaf = t => x.na && t >= x.na && t < x.nb;
+@@ -11547,6 +11577,7 @@ function stDuenn(q, b) {
+    15 Minuten, gleich wie viele Messungen darin liegen (wie bis v316); höchster und niedrigster sind seit v317 einzelne Messungen statt Mittel einer Viertelstunde. */
+ function stTag(q) {
+   if (!q.length) return null;
++  if (window.__neu) { const g = q.filter(x => !x.nach); if (g.length) q = Object.assign(g, {}); }
+   const w = q.filter(x => !x.n), s = q.filter(x => x.n), m = [0, 0, 0], r = l => { const g = l.reduce((a, x) => a + x.g, 0); return g ? Math.round(l.reduce((a, x) => a + x.v * x.g, 0) / g) : null; };
+   q.forEach(x => { m[stStufe(x.v)] += x.g / 6e4; });
+   return { jetzt: q[q.length - 1], hi: Math.max(...q.map(x => x.v)), lo: Math.min(...q.map(x => x.v)), av: r(q), wach: r(w), schlaf: r(s), m: m.map(Math.round) };
+@@ -11663,7 +11694,12 @@ function stBlattHTML() {
+   const tag = d.tag, x = T.kp[tag] || {}, lh = d.hr[d.hr.length - 1], hl = (stBasis(tag).nz != null ? d.hz || [] : []).concat(d.hv).sort((a, b) => a[0] - b[0]), lv = hl[hl.length - 1];   // die jüngste HRV-Messung, RMSSD oder SDNN (stViertel rechnet mit beiden)
+   const alle = []; for (let i = 30; i >= 0; i--) { const k = keyOf(addDays(parseKey(tag), -i)), y = (T.kp[k] || {}).sz; if (y && y[0] != null) alle.push([k, y[0]]); }
+   const b = hBand(alle, tag, 6), satz = !b ? 'Dein üblicher Bereich steht nach 7 Tagen mit Messungen.' : s.av > b[1] ? 'Dein Stress liegt heute über deinem üblichen Bereich. Ein paar ruhige Minuten, ein Spaziergang oder langsames Atmen holen ihn herunter.' : s.av < b[0] ? 'Ein ruhiger Tag: Dein Stress liegt unter deinem üblichen Bereich.' : 'Ein typischer Tag: Dein Stress liegt in deinem üblichen Bereich. Im Moment musst du nichts tun.';
+-  let h = '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div><div class="figs">' + (lv ? fig(kg(lv[1], 0), 'ms', 'Letzte HRV · ' + nUhr(lv[0])) : '') + fig(kg(lh[1], 0), '/min', 'Letzter Puls · ' + nUhr(lh[0])) + '</div><p class="note st-satz">' + satz + '</p>';
++  const gr = window.__gross, ang = s.m[1] + s.m[2], hoch = s.m[2];
++  if (gr) { const kopf = gr === 'A' ? '<div class="st-kopfg">' + stBogen(s.av, true) + '</div><p class="note" style="text-align:center;margin:-34px 0 18px">Schnitt heute, wach</p>'
++      : gr === 'B' ? '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div><p class="note" style="text-align:center;margin:-34px 0 18px">Jetzt · ' + nUhr(s.jetzt.t) + '</p>'
++      : '<section class="hero w-hero"><p class="date">Heute angespannt</p><h1><span class="num">' + slHM(ang) + '</span><span class="unit">Std</span></h1><p class="sub">davon ' + slHM(hoch) + ' Std hoch · jetzt ' + ST_WORT[stStufe(s.jetzt.v)] + '</p></section>';
++    var hNeu = kopf + '<div class="figs">' + (gr === 'A' ? fig(String(s.jetzt.v), '', 'Jetzt · ' + ST_WORT[stStufe(s.jetzt.v)]) + fig(slHM(ang), 'Std', 'Angespannt') : gr === 'B' ? fig(String(s.av), '', 'Schnitt heute') + fig(slHM(ang), 'Std', 'Angespannt') : fig(String(s.jetzt.v), '', 'Jetzt') + fig(String(s.av), '', 'Schnitt heute')) + '</div><p class="note st-satz">' + satz + '</p>'; }
++  let h = gr ? hNeu : '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div><div class="figs">' + (lv ? fig(kg(lv[1], 0), 'ms', 'Letzte HRV · ' + nUhr(lv[0])) : '') + fig(kg(lh[1], 0), '/min', 'Letzter Puls · ' + nUhr(lh[0])) + '</div><p class="note st-satz">' + satz + '</p>';
+   /* der Tag: 0 bis 24 Uhr, der Schlaf grau hinterlegt, Linien an den Stufen */
+   const m0 = stNull(ST.dat.tag), W = G_VW, H = 120, L = 0, TL = stLang(m0), X = t => L + (t - m0) / TL * (W - L), Y = v => H - 4 - v / 100 * (H - 8);
+   let g = '<defs><linearGradient id="st-li" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".4" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient>' +
+@@ -11691,7 +11727,9 @@ function stBlattHTML() {
+       g += '<g class="st-sy ' + k + '" transform="translate(' + (cx - 6).toFixed(1) + ' -15)"><title>' + ST_SYN[k] + '</title>' + ST_SY[k] + '</g>'; }); }
+   g += [33, 67].map(v => '<line class="g-grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>').join('');
+   const qz = stDuenn(q, W), pts = qz.map(v => [X(v.t), Y(v.v)]), line = kurve(pts);
+-  g += gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, ST_F[stStufe(s.jetzt.v)]);
++  if (window.__neu) { const st = []; qz.forEach((v, i) => { const l = st[st.length - 1]; if (l && l.n === !!v.nach) l.p.push(pts[i]); else st.push({ n: !!v.nach, p: (l ? [l.p[l.p.length - 1]] : []).concat([pts[i]]) }); });
++    g += st.map(z => { const l = kurve(z.p); return z.n ? '<path class="st-l" style="stroke:#6b6b76;filter:none" d="' + l + '"/>' : gFlaeche(l, z.p[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + l + '"/>'; }).join('') + gEnd(line, ST_F[stStufe(s.jetzt.v)]); }
++  else g += gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, ST_F[stStufe(s.jetzt.v)]);
+   g += [0, 6, 12, 18].map(hh => '<text x="' + X(new Date(m0).setHours(hh, 0, 0, 0)).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="' + (hh ? 'middle' : 'start') + '">' + pad(hh) + ':00</text>').join('');
+   h += secHTML('Heute') + '<div class="a-graph w-graph st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(qz.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (v.n ? ' · Schlaf' : '')]), 'st-svg') + '>' + g + '</svg></div>';
+   const sum = s.m[0] + s.m[1] + s.m[2];

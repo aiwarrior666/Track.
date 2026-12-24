@@ -93,7 +93,7 @@ lauf(async () => {
   /* oben der Rekord über alle Einheiten (v223), im Monat das höchste des Monats (v272); N1 Runde 1: oben wieder da */
   P.ok('Blatt der Übung: Höchstgewicht 44, bestes Maximum 58,7, 6 Einheiten', (await text(page, '#x-stats .fig')) === '44kg Höchstgewicht | 58,7kg 1RM max | 6 Einheiten', await text(page, '#x-stats .fig'));
   /* 17.12. (seine Wahl C): alle Einheiten untereinander, neueste oben; „Monat | Jahr“, Pfeile, Kacheln je Monat und Jahresansicht sind weg (bis dahin: Recap im Vormonat mit Kraft, Tempo, 1RM max; blättern; Jahr mit Monaten) */
-  const xTage = await page.$$eval('#x-recap .lastx .note span:first-child', l => l.map(e => e.textContent.split(' · ')[0]));
+  const xTage = await page.$$eval('#x-recap .lastx .note>span:first-child', l => l.map(e => e.textContent.split(' · ')[0]));
   P.ok('Verlauf der Übung: Überschrift „Einheiten“, alle 6 Einheiten untereinander, die von heute zuerst', (await text(page, '#x-recap h2.sec')) === 'Einheiten' && xTage.length === 6 && xTage[0] === 'Heute', xTage.join(' | '));
   P.ok('… ohne „Monat | Jahr“, Pfeile, Kacheln je Monat, Monatsliste und „Ältere Einheiten“', !(await page.$('#x-recap .seg2, #x-recap .mnav, #x-recap .figs, #x-recap .entries, #x-recap [data-xr]')));
   P.ok('aus der Liste geöffnet: „…“ oben rechts (Übung bearbeiten, P1) sichtbar', await page.isVisible('#xs-mehr'));
@@ -103,7 +103,7 @@ lauf(async () => {
   await page.click('#v-training .row .go'); await page.waitForTimeout(300);
   P.enthaelt('„Letztes Mal“ zeigt die Einheit von heute', await text(page, '#l-items .lastx .note'), ['Letztes Mal', 'Heute', 'Torso']);
   const lFigs = await textP(page, '#l-items .figs .fig');
-  P.ok('unter „Letztes Mal“ die Kacheln des laufenden Monats: ' + krT + ', Tempo, 1RM max 58,7 mit Pokal (v272; bis 17.12. auch im Blatt der Übung)', lFigs.startsWith(krT + ' Kraft | +') && lFigs.endsWith(' % Tempo | 58,7kg 1RM max🏆'), lFigs);
+  P.ok('unter „Letztes Mal“ die Kacheln des laufenden Monats: ' + krT + ', Tempo, 1RM des Monats 58,7 mit Pokal (v272; bis 17.12. auch im Blatt der Übung; seit der Nacht 23./24.12. mit dem Monat statt „max“)', lFigs.startsWith(krT + ' Kraft | +') && / % Tempo \| 58,7kg 1RM im [^ ]+🏆$/.test(lFigs), lFigs);
   P.ok('Fokus liegt auf dem Blatt, nicht auf einem Knopf', await page.evaluate(() => document.activeElement.tagName === 'DIALOG'));
   const lKarte = await page.evaluate(() => { const k = document.querySelector('#l-items .lastx'); return [k.querySelector('.note b') ? k.querySelector('.note b').textContent : '', k.querySelector('.lt').innerHTML]; });
   await page.click('#l-items .lastx'); await page.waitForTimeout(250);
@@ -759,7 +759,7 @@ lauf(async () => {
   await einstSeite(ei, 'ber'); es16.start = await ei.evaluate(() => [...document.querySelectorAll('#es-body [data-h="start"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
   await einstSeite(ei, 'gym'); es16.res = await ei.evaluate(() => !document.querySelector('#es-res').hidden);
   P.ok('Einstellungen: Seiten Darstellung, Bereiche, Heute (Bereiche hinter ihrem Zahnrad); alle vier Kacheln an (seit 18.12.), Start ist Heute, „Nach der Reserve fragen“ ist da',
-    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Erholung:true | Belastung:true | Schlaf:true | Gewicht:true | Training:true' && es16.start === 'Heute* Gesundheit Training' && es16.res, JSON.stringify(es16));
+    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Erholung:true | Belastung:true | Schlafscore:true | Gewicht:true | Training:true' && es16.start === 'Heute* Gesundheit Training' && es16.res, JSON.stringify(es16));
   await einstSeite(ei, 'heute');
   await ei.click('#esheet [data-h="ov"][data-v="gewicht"]');
   P.ok('Gewicht abgewählt: Schalter aus, gespeichert (E.aus.gewicht), die Zeile fehlt auf Heute', (await sw('[data-h="ov"][data-v="gewicht"]')) === 'false' && (await gespeichert(ei)).E.aus.gewicht === 1 && await ei.evaluate(() => !(document.querySelector('#v-heute .hk-c') || { textContent: '' }).textContent.includes('Gewicht')));
@@ -923,15 +923,15 @@ lauf(async () => {
   /* Satz 2 mit 80 statt 90 kg (das neue Gewicht gilt auch für Satz 3): Der Dropsatz richtet sich seit v157 nach dem Satz direkt davor: Satz 3 steht jetzt bei 80×9 → 80 × 0,75 = 60 kg mit 9 (bis v156 nach Satz 2: 60×10). */
   await zahlWahl(ds, '#l-w', '80'); await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
   P.ok('anderes Gewicht im Satz davor: Der Dropsatz zieht mit (60×9)', (await reihen18()) === '90×11 80×10 80×9 60×9', await reihen18());
-  await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
+  await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(480);
   P.ok('… und nach dem dritten Satz 60×9', (await reihen18()) === '90×11 80×10 80×9 60×9', await reihen18());
-  await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60);
+  await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(480);
   P.ok('Dropsatz abgehakt: keine Frage nach der Reserve, gleich weiter zur nächsten Übung', (await offen18()) === 'Bank' && !(await frage18()), await offen18());
   /* Supersatz Bank + Curls: Nach jedem Satz wechselt die Ansicht zur anderen Übung, ohne Frage; sind beide fertig, geht es zur nächsten offenen Übung (Rudern). */
   const su18 = await ds.evaluate(() => ({ hinweis: (document.querySelector('#l-items .lx-su') || {}).textContent, plus: document.querySelectorAll('#l-tabs .lx-plus .kette').length, nach: (document.querySelector('#l-tabs .lx-plus').previousElementSibling || {}).textContent }));
   P.ok('Supersatz: Hinweis unter dem Namen, eine Kette zwischen den beiden Reitern', su18.hinweis === 'Supersatz mit Curls' && su18.plus === 1 && su18.nach === 'Bank', JSON.stringify(su18));
   const folge = [];
-  for (let k = 0; k < 4; k++) { await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(60); folge.push((await offen18()) + ((await frage18()) ? '?' : '')); }
+  for (let k = 0; k < 4; k++) { await ds.click('.lt-r.act .chk'); await ds.waitForTimeout(480); folge.push((await offen18()) + ((await frage18()) ? '?' : '')); }
   P.ok('Supersatz: Bank 1 → Curls 1 → Bank 2 → Curls 2 → Rudern, ohne Frage dazwischen', folge.join(' ') === 'Curls Bank Curls Rudern', folge.join(' '));
   /* Rudern letztes Mal 50×10, 50×9, Drop 35×9. Seit v157 (dropEmp): Satz davor heute 50×10, gleich schwer und mehr Wdh als letztes Mal → Drop bleibt 35 kg, eine Wdh mehr (35×10).
      Gegenrechnung über das Maximum: 35×9 ist 70 % von 50×9; 50×10 = 66,67 × 0,7 = 46,67 → bei 35 kg (46,67/35 − 1) × 30 = 10. */
@@ -1365,7 +1365,10 @@ lauf(async () => {
   P.ok('getauscht: Enter wählt, „Nur heute“ setzt Dd an Platz zwei mit zwei Sätzen, nichts angehängt, der Plan bleibt', fussM && (await reiterM()) === 'Aa Dd* Cc' && tausch.id === 'd' && tausch.sets.length === 2 && (await ordM()) === 'adc' && planM === 'abc', fussM + ' ' + (await reiterM()) + ' ' + (await ordM()) + ' ' + planM);
   await zahlWahl(mv, '#l-r', '10'); await mv.click('.lt-r.act .chk'); await mv.waitForTimeout(60);
   await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
-  P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="skip"]')));
+  /* bis v336: „mit abgehaktem Satz kein Austauschen mehr“; seit der Nacht 23./24.12. geht es, solange ein Satz offen ist (Gerät besetzt) */
+  P.ok('mit einem abgehakten Satz steht „Austauschen“ noch da', !!(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="skip"]')));
+  await mv.click('#l-items [data-la="menu"]'); await zahlWahl(mv, '#l-r', '10'); await mv.click('.lt-r.act .chk'); await mv.waitForTimeout(60); await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
+  P.ok('… mit allen Sätzen abgehakt nicht mehr', !(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="menu"], #l-items .lx-pm button')));
   await oMv.browser.close();
   /* v226/v227: Pokal nur am besten Wert jemals, auch an der ersten Einheit, wenn ihr bester Satz ungeschlagen bleibt (gleich zählt nicht als geschlagen); sobald eine spätere Einheit darüber liegt, wandert er dorthin */
   const pk = async ld => { const o = await oeffnen({ uhr: new Date(2025, 8, 28, 12), daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { b: { n: 'Bank' } }, log: ld, meta: {}, live: null, plans: {} } } }), pg = o.page;
