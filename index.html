@@ -5157,7 +5157,8 @@ function fortHTML() {
   const l = fWerte();
   if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Kraft, VO2max, Laufeffizienz, Ruhepuls und Alterungstempo erscheinen hier, jeder Wert ab seiner zweiten Messung.', '', 'alter');
   return '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">Oben ist besser</p>' + fZrHTML() + '</div><div class="card a-liste f-liste">' + l.map(q => {
-    const p = fFenster(q), z = q.pts[q.pts.length - 1].v;
+    /* Reicht der Zeitraum bis zum Beginn, sind Kraftstand und Veränderung dieselbe Zahl: Sie steht nur einmal (sein Wort 22.12.: „Kraft-Zahl nur einmal“) */
+    const f = fFenster(q), z = q.pts[q.pts.length - 1].v, p = f.length >= 2 && q.dv(f[0].v, f[f.length - 1].v) === q.w(z) ? [] : f;
     return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '" aria-label="' + esc(q.n + ' ' + q.w(z) + (p.length >= 2 ? ', im Zeitraum ' + q.dv(p[0].v, p[p.length - 1].v) : '') + ', öffnen') + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + q.w(z) + (p.length >= 2 ? '<small class="' + fKl(q, p[0].v, p[p.length - 1].v) + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
 }
 /* Zweite Ebene: groß der Stand, darunter die Veränderung im Zeitraum, die Kurve des Zeitraums (randlos, Wert beim Ablesen). Hat der Zeitraum keine zwei Werte: seit Beginn */
@@ -5175,7 +5176,7 @@ function fEbeneHTML() {
     (fm ? fm.defs : '') + gAchseY(sk, Y, VW, v => q.w(v), G) + gFlaeche(line, G, base, fm && fm.flaeche) + '<path class="g-trend" d="' + line + '"' + (fm ? fm.linie : '') + '/>' + gEnd(line, fm && fm.ende) + gAchseX(gDaten(a.d, z.d, X), base, VW, G) + '</svg>';
   /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert als kleine Kachel (Variante A, seine Wahl offen gelassen, mein Vorschlag) */
   const zr = fZrZeile(a.d, z.d),
-    hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v).replace(/ %$/, '</span><span class="unit">%') + '</span></h1><p class="sub"><span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
+    hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v).replace(/ %$/, '</span><span class="unit">%') + '</span></h1><p class="sub">' + (q.dv(a.v, z.v) === q.w(z.v) ? '' : '<span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> ') + 'seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
     gr = '<div class="a-graph w-graph f-g">' + svg + '</div>', bw = q.w(best.v), bd = dKurzJ(best.d);
   /* Zu wenige Werte im Zeitraum: sagen und den letzten nennen (Nacht 23./24.12.; bis v336 stand die ganze Zeit da, während „3 M“ gedrückt war) */
   if (leer) { const l = q.pts[q.pts.length - 1]; return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(l.v).replace(/ %$/, '</span><span class="unit">%') + '</span></h1><p class="sub">zuletzt ' + (l.d === todayKey() ? 'heute' : 'am ' + DF_LONG.format(parseKey(l.d))) + '</p></section>' +

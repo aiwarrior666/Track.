@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index ac66305..282ff87 100644
+index ac66305..17b53c7 100644
 --- a/index.html
 +++ b/index.html
 @@ -1802,6 +1802,8 @@ button.st-card:active{transform:scale(var(--nach-gross))}
@@ -7,7 +7,7 @@ index ac66305..282ff87 100644
  .st-mini{display:block;grid-area:1/2;width:140px;height:44px} .st-mini svg{display:block;width:100%;height:100%;overflow:visible}   /* 23.12. (sein Bild: die Linie stand um ihre eigene Breite zu weit rechts, halb neben der Karte): eigene Hülle wie jeder andere Graph, das svg liegt nicht mehr selbst im Raster des Knopfs */
  .st-kopfg{display:flex;justify-content:center;margin:4px 0 8px}
 +.st-f2+.st-f2{margin-top:8px} .w-hero+.st-f2{margin-top:12px} .st-zeit+.note{margin-top:12px}
-+.st-unter{text-align:center;margin:-34px 0 16px}   /* sitzt in der Öffnung des Bogens */
++#an-body .figs + .figs{margin-top:8px} #an-body .w-hero + .figs{margin-top:16px} #an-body .card + .note{margin-top:12px} .st-unter{text-align:center;margin:-34px 0 16px}   /* sitzt in der Öffnung des Bogens */
  .st-satz{margin:12px 0 4px;line-height:1.45}
  .st-tag svg{width:100%;height:auto;overflow:visible} .st-tag text{font-family:var(--mono);font-size:var(--t-etikett);fill:var(--mid)}
  .st-nacht{fill:color-mix(in srgb,var(--pf-schlaf) 12%,transparent)}
