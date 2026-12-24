@@ -8799,7 +8799,10 @@ function ablaufDue() {
 /* Server: Kommt dort nichts mehr an, sagt es die App von selbst (Nacht 23./24.12., PLAN-SERVER.md: Seit dem 21.12. ging nichts mehr hoch, und man sah es nur in den Einstellungen).
    Nur, wenn er schon einmal verbunden war (takt.svs = letzter Tag, an dem Stride. etwas losgeschickt hat): Schlüssel weg, oder seit dem letzten Gelingen wurde an einem späteren Tag
    wieder geschickt und es ist über 36 Stunden her. War die App nur nicht offen, ist es kein Fehler. „Trennen“ und ein neuer Schlüssel fangen von vorn an; ein Tipp genügt für den Tag (takt.svh). */
-function svDue() {
+let svWart = false, svLetzt = '';   // zurück in der App, die Auskunft der iPhone-App ist noch die alte: solange gilt der Hinweis von davor, sonst blitzte er auf (das Hochladen nach dem Verlassen steht erst in der neuen)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) svWart = true; });
+const svDue = () => svWart ? svLetzt : (svLetzt = svDueRoh());
+function svDueRoh() {
   if (!HUELLE || !hInfo.server || sRuht()) return '';
   let los = '', weg = ''; try { los = localStorage.getItem('takt.svs') || ''; weg = localStorage.getItem('takt.svh') || ''; } catch (e) {}
   if (!isKey(los) || weg === todayKey()) return '';
@@ -9332,7 +9335,7 @@ $('#v-heute').addEventListener('click', e => {
   else if (a === 'rat') { haptik('mittel'); startPlan(t.dataset.id); }   // Karte unter den Bögen (1B)
   else if (a === 'ein') openEin();   // P9: Willkommensgruß
   else if (a === 'go') { if (v === 'training') tSub = t.dataset.ts || 'cardio'; if (v === 'gewicht') gSub = 'gewicht'; show(v, true); }   // Gewicht direkt zum Gewicht (sein Wort 12.12.), nicht zur Nacht
-  else if (a === 'svhin') { try { localStorage.setItem('takt.svh', todayKey()); } catch (x) {} openE(); eGeh('server'); renderHome(); }   // svDue: heute gesehen
+  else if (a === 'svhin') { try { localStorage.setItem('takt.svh', todayKey()); } catch (x) {} svLetzt = ''; openE(); eGeh('server'); renderHome(); }   // svDue: heute gesehen
   else if (a === 'altstand') { openE(); eGeh('kaputt'); }   // Dein Stand ließ sich nicht lesen (sFehltHTML)
   else if (a === 'erneuern') melde(hInfo.altstore ? 'In SideStore auf „Refresh All“ tippen (LocalDevVPN an)' : 'Erst nach dem Ablauf möglich: dann am Mac bash ~/Claude/GitHub/Track./ios/mac.sh');
   else bkAct(a);   // die Erinnerung oben: Jetzt sichern, Ordner wählen
@@ -12385,7 +12388,7 @@ if (HUELLE) window.TrackHuelle = {
      an dem die App benutzt wird, eine Datei, auch wenn sie über Mitternacht offen blieb. Nur einmal je Tag: Käme info() einmal als Antwort auf eine Sicherung,
      liefe es sonst bei einem Fehler endlos hin und her. */
   info(o) {
-    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue() + svDue(), ganz = JSON.stringify(hInfo), syVor = hSymbol(), heVor = hInfo.health;
+    const vor = JSON.stringify(hInfo.sicherung || null) + ablaufDue() + svDue(), ganz = (svWart = false, JSON.stringify(hInfo)), syVor = hSymbol(), heVor = hInfo.health;
     hInfo = Object.assign({}, o && typeof o === 'object' ? o : null); hInfo.sicherung = sNorm(hInfo.sicherung); sVerlustPruefen(); hInfo.uhr = uhrNorm(hInfo.uhr); hInfo.gym = gymNorm(hInfo.gym);
     /* Kalender (iPhone-App ab 1.3): Der Zustand kommt mit jeder Auskunft; ohne Erlaubnis gibt es keine Termine mehr zu zeigen */
     const kr = hInfo.kalender;
