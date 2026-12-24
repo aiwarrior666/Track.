@@ -3,7 +3,7 @@
 Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn es darum geht oder er etwas zum Merken sagt). Ältere Versionen: `ARCHIV.md`. Unter „Aktueller Stand“ nur die letzten fünf Versionen: Kommt eine dazu, die älteste ins Archiv, ihr Offenes in die Abschnitte unten.
 
 ## Aktueller Stand
-- **v349 (24.12. spät; TESTSTAND):** Stress näher an Bevel, ausgelöst durch seine drei Bilder vom selben Abend. Einzelheiten: `PLAN-BELASTUNG.md`, „Stress gegen Bevel“.
+- **v349 (24.12. spät; `alle.js` „Alle Tests stimmen“, sieben Grenztage mit nachrechnen, schlaf, morgen und belastung grün; veröffentlicht):** Stress-Skala nachgestellt, ausgelöst durch seine drei Bilder vom selben Abend. Einzelheiten: `PLAN-BELASTUNG.md`, „Stress: Skala nachgestellt“.
   - Skala: gewöhnlich wach = 35 statt 50, also an der Grenze von gering zu mittel. Bis v348 hieß jeder normale Tag von selbst „mittel“.
   - Ohne Uhr (ab 60 min keine Messung) endet die Linie, im Blatt graue Fläche mit Uhr-Symbol (seine Wahl B). Prüfung `bedienung.js`, Teil `luecke`.
   - Blauer Rand um eine angetippte Karte nach dem Schließen ihres Blatts weg (in WebKit nachgestellt); der Rahmen kommt nur noch mit der Tab-Taste (`html.tasten`). Teil `rahmen`.
@@ -72,7 +72,7 @@ Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn 
 - Aus dem Prüfer der Nacht 18./19.12. (v304): alte Wahl „Training aus“ in `E.aus` versteckt die Kachel Training; der Ortsname eines Laufs kann fehlen, wenn Apple zu viele Anfragen bremst.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
-- **v349:** Gesundheit → Belastung → große Karte antippen, Blatt schließen: kein blauer Rand mehr. Auch bei Schlaf und Gewicht. Stress: passt „gering/mittel/hoch“ jetzt? An zwei, drei Tagen je ein Bild von Bevel und Stride. zur selben Zeit; Uhr abgelegt: keine erfundene Linie mehr.
+- **v349:** Gesundheit → Belastung → große Karte antippen, Blatt schließen: kein blauer Rand mehr. Auch bei Schlaf und Gewicht. Stress: passt „gering/mittel/hoch“ jetzt? An zwei, drei Tagen je ein Bild von der Vergleichs-App und Stride. zur selben Zeit; Uhr abgelegt: keine erfundene Linie mehr.
 - **v347, v348:** Gesundheit → Alter: neue Zahl, Balken je Teil, Verlauf (bei ihm erst wenige Wochen), „vorläufig, Werte von … der letzten 60 Tage“ bis Anfang Januar; einen Balken antippen; Training → Fortschritt → „Biologisches Alter“ in Jahren.
 - **v344 bis v346:** Gesundheit → Belastung: App nach dem ersten Öffnen ein bis zwei Minuten offen lassen (bis 90 Tage werden geholt), dann ansehen: Gym-Tage rund 70–85, Läufe rund 50–60, Ruhetage unter 10? Steigt die Zahl im Gym mit jedem abgehakten Satz? Stimmt „7 Tage“ mit dem Gefühl für die Woche? Abends nach 20 Uhr an einem Trainingstag: kommt die zweite Frage? Cardio: steht „Nächster Lauf · bis … km“ in einer Zeile?
 - **v342:** Heute → Stress: Beim ersten Öffnen eine Minute offen lassen (die 30 Tage werden geholt; die Zahl kann sich dabei verschieben). Danach: gestrichelte Linie da? Steht nachts etwas über 0? Passt „hoch“, „mittel“, „gering“ zu seinem Gefühl? Bogen ohne Striche. Ab 20 Uhr kommt „Guten Abend“ mit einer Frage.

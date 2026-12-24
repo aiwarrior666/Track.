@@ -11903,8 +11903,8 @@ const stVU = (y, t, k) => !y.s0 || y.s0 === stNull(t) ? stUhr(stNull(t) + k * 9e
    Tagen dasselbe wie alle Viertelstunden in einem Topf, aber zwei Tage mit Fieber verschieben nichts (im Topf legte ein einziger Tag die 100 für 30 Tage fest; Prüfer 24.12.).
    Bis 7 Nächte und 7 Tage da sind, gleitend von Startwerten (ST_START) zu den eigenen. ueb: je Viertelstunde der Uhr [unteres Viertel, Mitte, oberes Viertel] der Tage, eine halbe Stunde davor und
    danach mitgezählt, ab 7 Tagen (für die Linie); wach und schlaf dasselbe nur aus wachen oder verschlafenen Zeiten (für den Satz, v346); ruht: schläft er dann meistens. karte(x): 0–100. Gemerkt, bis sich T ändert. */
-/* Wo der gewöhnliche wache Zustand liegt (v349, sein Wort 24.12.: „bevel passt viel besser zu mir“): 35, an der Grenze von gering zu mittel. Bis v348 lag er auf 50, mitten in „mittel“ (34 bis 66): Jeder ganz
-   normale Tag hieß damit von selbst „mittel“. An einem Abend minutenweise gegen Bevel gehalten: gleiche Kurve, mittlere Abweichung rund 12 Punkte vorher, 3 bis 4 jetzt (PLAN-BELASTUNG.md, „Stress gegen Bevel“).
+/* Wo der gewöhnliche wache Zustand liegt (v349, sein Wort 24.12.: „passt viel besser zu mir“): 35, an der Grenze von gering zu mittel. Bis v348 lag er auf 50, mitten in „mittel“ (34 bis 66): Jeder ganz
+   normale Tag hieß damit von selbst „mittel“. An einem Abend minutenweise gegen die Vergleichs-App gehalten: gleiche Kurve, mittlere Abweichung rund 12 Punkte vorher, 3 bis 4 jetzt (PLAN-BELASTUNG.md, „Stress: Skala nachgestellt“).
    stGleich: zurück auf ein Maß, auf dem ein Punkt unter und über dem Normalen gleich viel zählt (für die Schwellen im Satz) */
 const ST_START = [-0.1, 0.45, 0.8], ST_NORM = 35, stGleich = v => v < ST_NORM ? 50 * v / ST_NORM : 50 + 50 * (v - ST_NORM) / (100 - ST_NORM); let stSk = null;
 function stSkala(tag) {
