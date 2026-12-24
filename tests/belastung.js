@@ -276,7 +276,7 @@ lauf(async () => {
   const antworten = async (page, antw) => { const l = []; for (let k = 0; k < 8; k++) { const f = await fragen(page); if (f.length <= l.length) break; const t = f[l.length], i = Math.round((um(12) - new Date(t + 'T12:00').getTime()) / 864e5); l.push(t); await ganz(page, i, antw(i)); } await page.waitForTimeout(80); return l; };
   /* Trainingszeit von vor drei Tagen geändert, aber das iPhone antwortet leer (gesperrt) oder nur halb: Der fertige Tag bleibt, beim nächsten Start noch einmal; dann ganz → neu gerechnet */
   teil('gesperrt', async () => {
-    const alt = tag({}, { 14: 300 }, { nq: 50, sv: 4, s0: um(0, 0, 3), sx: Array(60).fill(20), sz: [20, 20, null, 20, 20], sm: [900, 0, 0], bs: 1, sp: 190 }), voll = [].concat(tagRuhig(3).filter(q => q[0] < um(19, 0, 3) || q[0] > um(20, 1, 3)), reihe(um(19, 0, 3), um(20, 1, 3), 300, 118));
+    const alt = tag({}, { 14: 300 }, { nq: 50, sv: 4, s0: um(0, 0, 3), sx: Array(56).fill(20), sz: [20, 20, null, 20, 20], sm: [900, 0, 0], bs: 1, sp: 190 }), voll = [].concat(tagRuhig(3).filter(q => q[0] < um(19, 0, 3) || q[0] > um(20, 1, 3)), reihe(um(19, 0, 3), um(20, 1, 3), 300, 118));
     const dat = () => daten({ [vor(3)]: alt, [TK]: { rp: 50, nq: 50 } }, kraft({ [vor(3)]: { a: [[60, 8]] } }, { meta: { [vor(3)]: { dur: 3600, plan: null, zt: [[um(19, 0, 3), um(20, 0, 3)]] } } })), halb = voll.filter(q => q[0] < um(12, 0, 3)), { browser, page, fehler } = await auf(dat());
     const lauf = async antw => { const l = []; for (let n = 0; n < antw.length; n++) { await spaeter(page, n); const f = await antworten(page, i => i === 3 ? antw[n] : []), g = (await gespeichert(page)).T.kp[vor(3)]; l.push([f.includes(vor(3)) ? 1 : 0, Math.round(g.bt.reduce((s, m) => s + m, 0)), Math.round(g.ba.reduce((s, m) => s + m, 0)), g.bv, g.sv, g.lz || 0]); } return l; }, a = await lauf([[], halb, voll, []]); await page.clock.setFixedTime(new Date(um(18))); await neu(page, dat()); const b = await lauf([halb, halb, halb, voll]);
     gleich('leere und halbe Antwort lassen den fertigen Tag, wie er ist; die ganze rechnet ihn neu, danach Ruhe', a, [[1, 0, 300, 2, 4, 1], [1, 0, 300, 2, 4, 2], [1, 61, 0, 2, 4, 0], [0, 61, 0, 2, 4, 0]]);
@@ -313,8 +313,10 @@ lauf(async () => {
   });
   /* Ein alter Tag ohne Viertelstunden, Health hat je Tageshälfte nur noch einen Wert: Er behält seine 60 min Training */
   teil('ausgeduennt', async () => {
-    const { browser, page, fehler } = await auf(daten({ [vor(50)]: tag({ 20: 60 }, {}, { nq: 50 }), [TK]: { rp: 50, nq: 50 } })); await bereit(page); await live(page, reihe(um(8), um(15, 55), 300, 60)); await live(page, reihe(um(16), um(18), 300, 60), 'stress2'); await ganz(page, 50, [[um(9, 0, 50), 60], [um(15, 0, 50), 60]]); await page.waitForTimeout(100); await page.reload(); await page.waitForTimeout(250); const g = (await gespeichert(page)).T.kp[vor(50)];
-    gleich('fast leere Antwort nimmt einem alten Tag nichts weg', [g.bt[20], g.bv, g.lz], [60, 2, 1]); gleich('keine Fehler', fehler, []); await browser.close();
+    /* dazu: `lt` (längstes Tief der iPhone-App, 35 min) bleibt an allen Tagen, ganz geholt (vor 3 Tagen) oder unvollständig (dritter Prüfer 24.12.: Das Nachholen nutzte denselben Namen und löschte es) */
+    const { browser, page, fehler } = await auf(daten({ [vor(3)]: { rp: 50, nq: 50, lt: 35 }, [vor(50)]: tag({ 20: 60 }, {}, { nq: 50, lt: 35 }), [TK]: { rp: 50, nq: 50 } })), l = [];
+    for (const n of [0, 1, 2, 3]) { await spaeter(page, n); const q = await antworten(page, i => i === 50 ? [[um(9, 0, 50), 60], [um(15, 0, 50), 60]] : i === 3 ? tagRuhig(3) : []), k = (await gespeichert(page)).T.kp, g = k[vor(50)]; l.push([q.includes(vor(50)), g.bt[20], g.bv, g.lz, g.lt, k[vor(3)].lt]); }
+    gleich('fast leere Antwort nimmt einem alten Tag nichts weg, auch nicht am dritten Tag; das längste Tief bleibt', l, [[true, 60, 2, 1, 35, 35], [true, 60, 2, 2, 35, 35], [true, 60, 2, 3, 35, 35], [false, 60, 2, 3, 35, 35]]); gleich('keine Fehler', fehler, []); await browser.close();
   });
   /* Lauflänge: der längste der 30 Tage davor 5,0 km → der nächste bis 5,5; ein Lauf von 7,0 km danach: 40 % länger, steht im Fazit; 5,4 km (8 %) nicht */
   teil('lauf', async () => {

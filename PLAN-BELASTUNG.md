@@ -168,6 +168,7 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 - Lange Touren an der Uhr (über 5 Std) zählen wieder als Training, wenn der Puls ab 30 % der Pulsreserve liegt. Fehlt die Nacht von heute noch, vergleicht der Satz keine Stunde, in der er sonst schläft. Satz, Schild, gestrichelte Linie und Server nehmen denselben üblichen Wert (`stSonst`).
 - Puls, der mitten im Nachholen kommt, geht nicht verloren. Unvollständige Tage werden an drei Tagen gefragt, nicht an drei Starts. Eine fast leere Antwort nimmt auch alten Tagen nichts weg. Ein Training am Vorabend, das nur die Uhr kennt, rechnet den Tag danach neu.
 - Hinweis auf spätes Training: alles aus den zwei Stunden bis zum letzten Ende zusammen, Muskeln nach der Dauer der Einheiten geteilt.
+**Dritter Prüfer über diese Runde (24.12.):** sechs Funde. Schwer: Das Nachholen nutzte das Feld `lt` (längstes Tief) für sich und hätte es an allen alten Tagen gelöscht; auch die Testreihe `gesundheit.js` fand das. Jetzt `lvt`. Neue Felder in `T.kp` vorher in `normT` suchen. Dazu: Fast leere Antworten nehmen auch am dritten Tag nichts weg; Linie, Schild und Satz passen am jetzigen Punkt zusammen; `bu` ist ein Anteil. Alles behoben. Diese letzte, kleine Runde hat kein frischer Prüfer gesehen, nur seine Skripte sind nachgespielt.
 **Offen:** nach zwei Wochen an seinen echten Tagen ansehen, ob Gym, Ausdauer und Ruhe getrennt sind und Wochen mit gleich vielen Trainings ähnlich stehen; nach 30 Antworten die Punkte je Satz.
 
 ## Stress seit v342 (24.12., sein Wort: „alles einbauen mit b“)

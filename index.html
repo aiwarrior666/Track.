@@ -4366,7 +4366,7 @@ function normT(o) {
     if (Array.isArray(x.sm) && x.sm.length === 3 && x.sm.every(v => num(v, 0, 1500))) y.sm = x.sm.map(Math.round);   /* 1500: der Tag der Zeitumstellung im Oktober hat 25 Stunden (Audit 21.12., T1b-12) */   // Minuten je Stufe: gering, mittel, hoch (19.12.)
     if (Array.isArray(x.hh) && x.hh.length <= 40 && x.hh.every(v => num(v, 0, 1440))) y.hh = x.hh.map(v => Math.round(v * 10) / 10);   // Minuten je 5er-Pulsstufe ab 40 (ab 4.2, Belastung)
     /* Belastung (v344): dieselben Stufen getrennt nach Training (bt) und Alltag (ba); bv 1 = während des Tages gemerkt, 2 = ganzer Tag; be Ende des letzten Trainings (ms) */
-    if ((x.bv === 1 || x.bv === 2) && ['bt', 'ba'].every(k => Array.isArray(x[k]) && x[k].length <= 40 && x[k].every(v => num(v, 0, 1500)))) { Object.assign(y, { bv: x.bv, bt: x.bt.map(v => Math.round(v * 10) / 10), ba: x.ba.map(v => Math.round(v * 10) / 10) }); if (num(x.be, 1e12, 1e13)) { y.be = Math.round(x.be); if (num(x.bk, 0, 3000)) y.bk = Math.round(x.bk * 10) / 10; } if (num(x.bu, 0.1, 3000)) y.bu = Math.round(x.bu * 10) / 10; }
+    if ((x.bv === 1 || x.bv === 2) && ['bt', 'ba'].every(k => Array.isArray(x[k]) && x[k].length <= 40 && x[k].every(v => num(v, 0, 1500)))) { Object.assign(y, { bv: x.bv, bt: x.bt.map(v => Math.round(v * 10) / 10), ba: x.ba.map(v => Math.round(v * 10) / 10) }); if (num(x.be, 1e12, 1e13)) { y.be = Math.round(x.be); if (num(x.bk, 0, 3000)) y.bk = Math.round(x.bk * 10) / 10; } if (num(x.bu, 0.001, 1)) y.bu = Math.round(x.bu * 1e3) / 1e3; }
     if (x.bf) y.bf = 1; ['bs', 'sp', 'lz', 'lvt'].forEach(k => { if (num(x[k], 1, 999999)) y[k] = Math.round(x[k]); });   // v346, bf: seitdem kam Puls nach; bs: Trainingszeiten, sp: Maximalpuls, mit denen der Tag gerechnet ist; lz: Tage, an denen er unvollständig blieb, lvt: der letzte davon (snFehlt)
     if (Object.keys(y).length) out.kp[d] = y; }
   if (r && typeof r === 'object') for (const id in r) {
@@ -11339,12 +11339,13 @@ function sbScore(tag) {
 function sbSpaetTr(tag) {
   const x = T.kp[tag] || {}, g = keyOf(addDays(parseKey(tag), -1)); if (!x.na) return '';
   /* v346: Es zählt, was in den zwei Stunden bis zum letzten Ende trainiert war (bk, dazu die Sätze der Einheiten darin, nach ihrer Dauer geteilt), nicht der ganze Tag: Ein Spaziergang am Abend machte
-     sonst das Gym vom Vormittag zum späten Training. Über Mitternacht gehören beide Tage zusammen */
+     sonst das Gym vom Vormittag zum späten Training. Über Mitternacht gehören beide Tage zusammen, wenn die Enden keine zwei Stunden auseinanderliegen */
   const l = [g, tag].map(k => {
     const y = T.kp[k] || {}, e = y.be, zt = ((K.meta || {})[k] || {}).zt || [], d = l => l.reduce((s, w) => s + w[1] - w[0], 0); if (!e || e > x.na || x.na - e >= 144e5) return null;
     const q = d(zt) > 0 ? blTag(k) : null; return { e, p: (y.bk || 0) + (q ? q.kraft * d(zt.filter(w => w[1] > e - BL_NACH && w[0] < e + 9e5)) / d(zt) : 0) };
-  }).filter(Boolean);
-  return l.reduce((s, v) => s + v.p, 0) >= 60 ? nUhr(Math.max(...l.map(v => v.e))) : '';
+  }).filter(Boolean).sort((a, b) => b.e - a.e);
+  if (l.length === 2 && l[0].e - l[1].e < BL_NACH) l[0].p += l[1].p;
+  const d = l.find(v => v.p >= 60); return d ? nUhr(d.e) : '';
 }
 function sbNacht(tag) {
   const n = sbNachtS(tag), u = n && sbSpaetTr(tag); if (!u) return n;
@@ -11552,7 +11553,7 @@ let blMz = {}; const blMx = () => { const d = todayKey(); if (blMz.T !== T || bl
    Alltag erst ab 80 Schlägen gespeichert (40 % der Reserve liegen bei jedem darüber) */
 function blTeile(d, tag) {
   const m0 = stNull(tag), tr = stZeiten(d, tag), be = stBekannt(tag), g = T.kp[keyOf(addDays(parseKey(tag), -1))] || {}, schlaf = stSchlaf(tag), bt = [], ba = [], rund = h => Array.from(h, v => Math.round((v || 0) * 10) / 10), W = tr[tr.length - 1];
-  /* Mitternacht (v346): Endete gestern Abend ein Training, gelten die zwei Stunden danach auch heute. Lief es über Mitternacht, zählt sein Puls hier weiter, macht den Tag aber nicht zum Trainingstag (bu: seine Punkte) */
+  /* Mitternacht (v346): Endete gestern Abend ein Training, gelten die zwei Stunden danach auch heute. Lief es über Mitternacht, zählt sein Puls hier weiter, macht den Tag aber nicht zum Trainingstag (bu: sein Anteil an den Punkten im Training; als Anteil, damit er nach einem neuen Maximalpuls noch stimmt) */
   const letzt = Math.max(0, ...be.map(w => w[1]).filter(e => e <= m0), g.be && g.be <= m0 ? g.be : 0), ueber = !!tr.length && (be.some(w => w[0] < m0 && w[1] > m0) || (tr[0][0] - m0 < 3e5 && !!g.be && m0 - g.be < 3e5));
   const pk = tr.map(() => 0), r = blRuhe(tag), mx = blMx(), f = s => { const z = clamp((42.5 + 5 * s - r) / (mx - r), 0, 1); return z < BL_TR ? 0 : E.sex === 'w' ? z * 0.86 * Math.exp(1.67 * z) : z * 0.64 * Math.exp(1.92 * z); };
   d.hr.forEach((q, i) => {
@@ -11561,7 +11562,7 @@ function blTeile(d, tag) {
     else if (s >= 8 && !schlaf(q[0]) && !(q[0] > letzt && q[0] < letzt + BL_NACH) && !tr.some(z => q[0] > z[1] && q[0] < z[1] + BL_NACH)) ba[s] = (ba[s] || 0) + (bis - q[0]) / 6e4;
   });
   /* be: wirkliches Ende des letzten Trainings, auch nach Mitternacht; bk: Punkte aller Trainings, die in den zwei Stunden davor endeten (für den Satz zur Nacht: Gym und das Rad nach Hause sind eins) */
-  return Object.assign({ bt: rund(bt), ba: rund(ba) }, W ? { be: Math.max(W[1], ...be.filter(w => w[0] <= W[1] && w[1] > W[1]).map(w => w[1])), bk: Math.round(tr.reduce((a, w, i) => w[1] >= W[1] - BL_NACH ? a + pk[i] : a, 0) * 10) / 10 } : {}, ueber && pk[0] >= 0.1 ? { bu: Math.round(pk[0] * 10) / 10 } : {});
+  return Object.assign({ bt: rund(bt), ba: rund(ba) }, W ? { be: Math.max(W[1], ...be.filter(w => w[0] <= W[1] && w[1] > W[1]).map(w => w[1])), bk: Math.round(tr.reduce((a, w, i) => w[1] >= W[1] - BL_NACH ? a + pk[i] : a, 0) * 10) / 10 } : {}, ueber && pk[0] >= 0.1 ? { bu: Math.round(pk[0] / pk.reduce((a, v) => a + v, 0) * 1e3) / 1e3 } : {});
 }
 /* Herz-Teil eines Tages: { tr im Training, al im Alltag, m Minuten im Training, am gezählte Minuten im Alltag } oder, ohne Trennung, { al, alt: 1 }; null ohne Puls. Ein Tag, den die Seite nur bis zum letzten Öffnen kennt
    (bv 1), oder ein Live-Stand, der älter ist als hh (30 s wie in blHH), gilt nur, solange hh nicht deutlich mehr zeigt: Sonst fehlte das Training danach, bis Health den Tag neu liefert.
@@ -11621,7 +11622,7 @@ function blTag(tag) {
 /* Art des Trainings an einem Tag: 'gym', 'aus' (Ausdauer: ein Lauf ab 10 min oder ein Training an der Uhr mit Wirkung), 'beide' oder '' (Ruhetag) */
 function blArt(tag) {
   const q = blTag(tag), lauf = Object.keys(T.runs).some(id => { const r = T.runs[id]; return r && r.d === tag && r.s >= 600; }), gym = !!(q && q.kr) || !!(K.live && K.live.date === tag);
-  return gym ? (lauf ? 'beide' : 'gym') : q && (lauf || (q.alt ? q.herz >= 40 : q.tr - q.bu >= 10)) ? 'aus' : '';
+  return gym ? (lauf ? 'beide' : 'gym') : q && (lauf || (q.alt ? q.herz >= 40 : q.tr * (1 - q.bu) >= 10)) ? 'aus' : '';
 }
 /* Bereich für einen Tag mit Training (bis v342 Ziel aus dem Schnitt aller 14 Tage davor: ein Tag zwischen Ruhe und Training, den es nicht gibt; getroffen an jedem fünften Tag).
    Mitte = Median der letzten acht Tage mit derselben Art Training aus den 42 Tagen davor (ab drei) × Faktor der Erholung von heute gegen den an jenen Tagen; Bereich 80 bis 120 % der Summe, in Prozent
@@ -11898,21 +11899,21 @@ const stVU = (y, t, k) => !y.s0 || y.s0 === stNull(t) ? stUhr(stNull(t) + k * 9e
    100 = die höchsten Werte wach ohne Training. Oben und unten erst je Tag (98 % der wachen Viertelstunden, die ruhigste im Schlaf), dann über die Tage der 80-%- und der 20-%-Punkt: An gewöhnlichen
    Tagen dasselbe wie alle Viertelstunden in einem Topf, aber zwei Tage mit Fieber verschieben nichts (im Topf legte ein einziger Tag die 100 für 30 Tage fest; Prüfer 24.12.).
    Bis 7 Nächte und 7 Tage da sind, gleitend von Startwerten (ST_START) zu den eigenen. ueb: je Viertelstunde der Uhr [unteres Viertel, Mitte, oberes Viertel] der Tage, eine halbe Stunde davor und
-   danach mitgezählt, ab 7 Tagen (für die Linie); wach und schlaf dasselbe nur aus wachen oder verschlafenen Zeiten (für den Satz, v346). karte(x): 0–100. Gemerkt, bis sich T ändert. */
+   danach mitgezählt, ab 7 Tagen (für die Linie); wach und schlaf dasselbe nur aus wachen oder verschlafenen Zeiten (für den Satz, v346); ruht: schläft er dann meistens. karte(x): 0–100. Gemerkt, bis sich T ändert. */
 const ST_START = [-0.1, 0.45, 0.8]; let stSk = null;
 function stSkala(tag) {
   if (stSk && stSk.T === T && stSk.tag === tag) return stSk;
-  const unten = [], oben = [], w = [], fach = () => Array.from({ length: 96 }, () => []), u = fach(), uw = fach(), us = fach(), auf = l => l.sort((a, b) => a - b), qu = (l, p) => l[Math.floor(p * (l.length - 1))]; let ns = 0, nw = 0;
+  const unten = [], oben = [], w = [], fach = () => Array.from({ length: 96 }, () => []), u = fach(), uw = fach(), us = fach(), ru = Array(96).fill(0), auf = l => l.sort((a, b) => a - b), qu = (l, p) => l[Math.floor(p * (l.length - 1))]; let ns = 0, nw = 0;
   for (let i = 1; i <= 30; i++) { const t = keyOf(addDays(parseKey(tag), -i)), y = T.kp[t]; if (!y || !(y.sv >= 3) || !y.sx) continue;
     const m0 = stTag0(y, t), sl = stSchlaf(t), o = [], ow = [], os = [], a = [], b = [];
-    y.sx.forEach((x, k) => { if (x == null) return; const n = sl(m0 + k * 9e5 + 45e4), z = stVU(y, t, k); (n ? a : b).push(x / 100); (n ? os : ow)[z] = o[z] = x / 100; });
+    y.sx.forEach((x, k) => { if (x == null) return; const n = sl(m0 + k * 9e5 + 45e4), z = stVU(y, t, k); (n ? a : b).push(x / 100); (n ? os : ow)[z] = o[z] = x / 100; ru[z] += n ? 1 : -1; });
     if (a.length >= 12) { ns++; unten.push(Math.min(...a)); } if (b.length >= 16) { nw++; oben.push(qu(auf(b), 0.98)); } w.push(...b);
     [[o, u], [ow, uw], [os, us]].forEach(([q, z]) => { for (let k = 0; k < 96; k++) { const l = q.slice(Math.max(0, k - 2), k + 3).filter(x => x != null); if (l.length) z[k].push(schnitt(l)); } }); }
   const misch = (a, b, n) => a + (b - a) * Math.min(1, n / 7), a0 = ns ? misch(ST_START[0], qu(auf(unten), 0.2), ns) : ST_START[0];
   const a5 = Math.max(a0 + 0.2, nw ? misch(ST_START[1], erMed(w), nw) : ST_START[1]), a1 = Math.max(a5 + 0.15, nw ? misch(ST_START[2], qu(auf(oben), 0.8), nw) : ST_START[2]);
   const karte = x => clamp(x < a5 ? 50 * (x - a0) / (a5 - a0) : 50 + 50 * (x - a5) / (a1 - a5), 0, 100);
   const bild = z => z.map(l => l.length < 7 ? null : (auf(l), [0.25, 0.5, 0.75].map(p => Math.round(karte(qu(l, p))))));
-  return stSk = { T, tag, a: [a0, a5, a1], n: Math.min(ns, nw), karte, ueb: bild(u), wach: bild(uw), schlaf: bild(us) };
+  return stSk = { T, tag, a: [a0, a5, a1], n: Math.min(ns, nw), karte, ueb: bild(u), wach: bild(uw), schlaf: bild(us), ruht: ru.map(v => v > 0) };
 }
 const stUhr = t => { const z = new Date(t); return z.getHours() * 4 + Math.floor(z.getMinutes() / 15); };   // Viertelstunde der Uhr 0–95
 const stViertel = () => { const d = ST.dat; return d && d.tag === todayKey() ? stRechne(d, d.tag) : []; };
@@ -12009,10 +12010,10 @@ function snAntwort(o) {
   const y = T.kp[t] || {}, bas = stBasis(t), sig = blSig(t), tk = parseKey(todayKey()), beide = !!(SN.teil[1].hr.length && SN.teil[2].hr.length), neu1 = {}, zahl = l => l.filter(v => v != null).length;
   /* Verglichen wird, wie viele Viertelstunden überhaupt Puls haben, nicht wie viele im Stress stehen: Kennt die App inzwischen ein Training, fallen zu Recht welche weg */
   const su = x => (x.bt || []).concat(x.ba || []).reduce((s, m) => s + m, 0), deckt = d.hr.reduce((s, q, i) => s + (d.hr[i + 1] ? Math.min(d.hr[i + 1][0] - q[0], 6e5) : 6e4), 0) / 6e4;   // ältere Tage haben keine Viertelstunden mehr: dort so viele gemessene Minuten, wie schon verteilt sind
-  const genug = deckt >= su(y) - 1 && new Set(d.hr.map(q => Math.floor((q[0] - a) / 9e5))).size >= (y.sv >= 3 && y.sx ? zahl(y.sx) : 0), letzt = y.lz >= 3 || (y.lz === 2 && y.lvt !== snHeute()), nah = t >= keyOf(addDays(tk, -30)), hrv = !(bas.nz || bas.nv) || d.hz.length || d.hv.length;   // letzt: zweimal kam nicht mehr, dann gilt, was da ist; einen ganzen Tag ersetzt auch dann kein halber
+  const genug = deckt >= su(y) - 1 && new Set(d.hr.map(q => Math.floor((q[0] - a) / 9e5))).size >= (y.sv >= 3 && y.sx ? zahl(y.sx) : 0), letzt = y.lz >= 3 || (y.lz === 2 && y.lvt !== snHeute()), nah = t >= keyOf(addDays(tk, -30)), hrv = !(bas.nz || bas.nv) || d.hz.length || d.hv.length;   // letzt: an zwei Tagen kam nicht mehr, dann gilt der Tag, wie er ist, und wird nicht mehr gefragt
   if (d.hr.length && nah) { const sx = stQuart(stRechne(d, t, stSkala(todayKey())), t);
-    if (sx.length && (genug || (letzt && (y.sv !== 4 || beide)))) { Object.assign(neu1, { sx, s0: a, sp: Math.round(blMx()), sv: beide && hrv && t < keyOf(addDays(tk, -1)) ? 4 : 3 }); SN.da = true; } }
-  if (d.hr.length) { const q = blTeile(d, t); if (!y.bv || (beide && genug) || (letzt && (y.bv !== 2 || beide)) || su(q) >= su(y) - 1) { Object.assign(neu1, { bt: q.bt, ba: q.ba, be: q.be || null, bk: q.bk || null, bu: q.bu || null, bv: beide ? 2 : 1, bs: sig, bf: null }); SN.bl = 1; } }
+    if (sx.length && genug) { Object.assign(neu1, { sx, s0: a, sp: Math.round(blMx()), sv: beide && hrv && t < keyOf(addDays(tk, -1)) ? 4 : 3 }); SN.da = true; } }
+  if (d.hr.length) { const q = blTeile(d, t); if (!y.bv || (beide && genug) || su(q) >= su(y) - 1) { Object.assign(neu1, { bt: q.bt, ba: q.ba, be: q.be || null, bk: q.bk || null, bu: q.bu || null, bv: beide ? 2 : 1, bs: sig, bf: null }); SN.bl = 1; } }
   /* gestern bleibt offen; ein älterer Tag ist fertig oder zählt einen Versuch */
   if (t < keyOf(addDays(tk, -1))) { if (neu1.bv === 2 && (!nah || neu1.sv === 4)) neu1.lz = neu1.lvt = null; else { if (y.lvt !== snHeute()) neu1.lz = Math.min(3, (y.lz || 0) + 1); neu1.lvt = snHeute(); if (letzt) { neu1.bs = sig; neu1.bf = null; if (y.sx && !neu1.sx) neu1.sp = Math.round(blMx()); } } }
   if (SN.frisch === t) delete neu1.bf; else SN.war[t] = snKenn(t);   // die Antwort war schon unterwegs, als neuer Puls kam: gleich noch einmal
@@ -12124,8 +12125,8 @@ const ST_SY = { mond: '<path class="voll" d="M10.2 7.9A4.9 4.9 0 0 1 4.1 1.8 4.9
   tr: '<path d="M3.6 6h4.8M2.7 3.3v5.4M1.1 4.6v2.8M9.3 3.3v5.4M10.9 4.6v2.8"/>' },
   ST_SYN = { mond: 'Schlaf', tr: 'Training' };
 /* Üblicher Wert [Viertel, Mitte, Viertel] zu einem Punkt: wach gegen wache, Schlaf gegen verschlafene Zeiten der letzten 30 Tage. offen: Von heute ist (noch) kein Schlaf da; dann sagt eine Stunde, in
-   der er sonst schläft, nichts, denn sie steht nur aus Mangel an Daten als wach da (Prüfer 24.12.: jeden Morgen „Die Zeit nach Mitternacht war ruhiger“, bis die Nacht übertragen war) */
-const stSonst = (sk, y, offen) => { const k = stUhr(y.t); return y.n ? sk.schlaf[k] : offen && sk.schlaf[k] ? null : sk.wach[k]; };
+   der er sonst schläft, nichts, denn sie steht nur aus Mangel an Daten als wach da; für den jetzigen Augenblick (jetzt) nur, wenn er dann meistens schläft (Prüfer 24.12.: jeden Morgen „Die Zeit nach Mitternacht war ruhiger“, bis die Nacht übertragen war) */
+const stSonst = (sk, y, offen, jetzt) => { const k = stUhr(y.t); return y.n ? sk.schlaf[k] : offen && (jetzt ? sk.ruht[k] : sk.schlaf[k]) ? null : sk.wach[k]; };
 const stOffen = tag => { const x = T.kp[tag] || {}; return !(x.na && x.nb > x.na); };
 /* Der Satz im Blatt: der Augenblick gegen „sonst um diese Zeit“, dahinter der Teil des Tages, der am weitesten vom Üblichen lag. Nach einem Training (bis 4 Std) sagt er, dass es davon kommt,
    und diese Zeit zählt für den zweiten Teil nicht. Verglichen wird nur Wach mit Wach und Schlaf mit Schlaf: Bis v344 hieß es nach einer langen Nacht außer Haus „Der Vormittag war stressiger“,
@@ -12133,7 +12134,7 @@ const stOffen = tag => { const x = T.kp[tag] || {}; return !(x.na && x.nb > x.na
 function stSatz(q, d, sk) {
   if (snLaeuft() && SN.viel) return 'Deine letzten 30 Tage werden neu gerechnet, danach steht hier der Vergleich.';   // etwa nach einem neuen Maximalpuls: Bis dahin stünden heute und früher auf zweierlei Maß (v346)
   if (!sk.ueb.some(Boolean)) return snLaeuft() ? 'Deine letzten 30 Tage werden nachgerechnet, dann steht hier dein üblicher Verlauf.' : 'Dein üblicher Verlauf steht nach 7 Tagen mit Messungen.';
-  const j = q[q.length - 1], tr = stZeiten(d, d.tag), nach = t => tr.some(w => t >= w[1] && t - w[1] < 144e5), offen = stOffen(d.tag), u = stSonst(sk, j), lage = (v, z, m) => v > z[2] + 3 && v - z[1] >= m ? 1 : v < z[0] - 3 && z[1] - v >= m ? -1 : 0;
+  const j = q[q.length - 1], tr = stZeiten(d, d.tag), nach = t => tr.some(w => t >= w[1] && t - w[1] < 144e5), offen = stOffen(d.tag), u = stSonst(sk, j, offen, true), lage = (v, z, m) => v > z[2] + 3 && v - z[1] >= m ? 1 : v < z[0] - 3 && z[1] - v >= m ? -1 : 0;
   const l = u ? lage(j.v, u, 8) : 0, anders = !u && !!(j.n ? sk.wach : sk.schlaf)[stUhr(j.t)], jetzt = !u ? (anders && !j.n ? 'Um diese Zeit schläfst du sonst.' : '') : l > 0 ? (nach(j.t) ? 'Noch vom Training: Danach bleibt der Wert eine Weile hoch.' : 'Höher als sonst um diese Zeit. Ein paar ruhige Minuten oder langsames Atmen helfen.') : l < 0 ? 'Ruhiger als sonst um diese Zeit.' : 'Wie sonst um diese Zeit.';
   const teil = y => y.n ? 0 : (h => h < 5 ? 4 : h < 12 ? 1 : h < 18 ? 2 : 3)(new Date(y.t).getHours()), T4 = [['Die Nacht', 8], ['Der Vormittag', 12], ['Der Nachmittag', 12], ['Der Abend', 12], ['Die Zeit nach Mitternacht', 12]], s = T4.map(() => [0, 0]);   // wach nach Mitternacht ist kein Vormittag (v346)
   q.forEach(y => { const z = stSonst(sk, y, offen), k = teil(y); if (!z || nach(y.t) || (k && k === teil(j))) return; s[k][0] += (y.v - z[1]) * y.g; s[k][1] += y.g; });
@@ -12161,11 +12162,11 @@ function stBlattHTML() {
   g += [33, 67].map(v => '<line class="g-grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>').join('');
   const qz = stDuenn(q, W), pts = qz.map(v => [X(v.t), Y(v.v)]), line = kurve(pts);
   /* üblicher Verlauf der letzten 30 Tage, gestrichelt hinter der Linie; wo weniger als 7 Tage Werte haben, nichts. Bis jetzt derselbe Vergleich wie im Satz (wach gegen wach), sonst alle Tage zusammen */
-  const offen = stOffen(tag), schl = stSchlaf(tag), bis = q[q.length - 1].t, ueb = sk.ueb.map((u, k) => { const t = new Date(m0).setHours(Math.floor(k / 4), k % 4 * 15 + 7.5, 0, 0); return u && ((t <= bis && stSonst(sk, { t, n: schl(t) }, offen)) || u); });
+  const offen = stOffen(tag), schl = stSchlaf(tag), j = q[q.length - 1], ueb = sk.ueb.map((u, k) => { const t = new Date(m0).setHours(Math.floor(k / 4), k % 4 * 15 + 7.5, 0, 0); return u && ((k === stUhr(j.t) ? stSonst(sk, j, offen, true) : t <= j.t && stSonst(sk, { t, n: schl(t) }, offen)) || u); });
   { let l = []; const zeichne = () => { if (l.length > 1) g += '<path class="st-ue" d="' + kurve(l) + '"/>'; l = []; }; ueb.forEach((u, k) => { if (u) l.push([X(new Date(m0).setHours(Math.floor(k / 4), k % 4 * 15 + 7.5, 0, 0)), Y(u[1])]); else zeichne(); }); zeichne(); }
   g += gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, ST_F[stStufe(s.jetzt.v)]);
   g += [0, 6, 12, 18].map(hh => '<text x="' + X(new Date(m0).setHours(hh, 0, 0, 0)).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="' + (hh ? 'middle' : 'start') + '">' + pad(hh) + ':00</text>').join('');
-  h += secHTML('Heute') + '<div class="a-graph w-graph st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(qz.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (u => u ? ' · sonst ' + u[1] : v.n ? ' · Schlaf' : (offen && i < qz.length - 1) || !sk.schlaf[stUhr(v.t)] ? '' : ' · sonst Schlaf')(stSonst(sk, v, offen && i < qz.length - 1))]), 'st-svg') + '>' + g + '</svg></div>';
+  h += secHTML('Heute') + '<div class="a-graph w-graph st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(qz.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (u => u ? ' · sonst ' + u[1] : v.n ? ' · Schlaf' : (offen && i < qz.length - 1) || !sk.schlaf[stUhr(v.t)] ? '' : ' · sonst Schlaf')(stSonst(sk, v, offen, i === qz.length - 1))]), 'st-svg') + '>' + g + '</svg></div>';
   const sum = s.m[0] + s.m[1] + s.m[2];
   h += '<div class="card st-zeit">' + [2, 1, 0].map(i => '<div class="st-zz st' + i + '"><span>' + ST_WORT[i].replace(/^./, c => c.toUpperCase()) + '</span><i><em style="width:' + (s.m[i] / sum * 100).toFixed(1) + '%"></em></i><b>' + Math.round(s.m[i] / sum * 100) + '<small>%</small></b><small>' + slHM(s.m[i]) + '</small></div>').join('') + '</div>';
   const jetzt = stUhr(s.jetzt.t) + 1, fr = []; for (let k = 30; k >= 1; k--) { const t = keyOf(addDays(parseKey(tag), -k)), y = stFrueher(t, jetzt); if (y) fr.push([t, y.sz]); }   // frühere Tage bis zur selben Uhrzeit
@@ -13262,7 +13263,7 @@ function svHeute() {
       t ? { baustelle: t.t, rat: t.s } : {}, (z => z ? { diese_nacht: z.s } : {})(sbNacht(ln)), sbAbfall(ln) != null ? { herzfrequenzabfall_prozent: svR(sbAbfall(ln), 1) } : {}); }
   const bq = blTag(tk); if (bq) { const zb = blZielB(tk); k.belastung = Object.assign({ prozent: bq.p, davon_herz: bq.ph, davon_muskeln: bq.pm, training: BL_ART[blArt(tk)] || 'keins' }, bq.ohne ? { ohne_puls_beim_training: true } : {}, zb ? { ziel_prozent: zb.z, ziel_bereich: [zb.lo, zb.hi], ziel_fuer: BL_ART[zb.art] } : {}, (w => w.p != null ? { letzte_7_tage_prozent_der_ueblichen_woche: w.p } : {})(blWoche(tk))); }
   if (mgZu(tk)) k.hinweis = 'Morgen-Abfrage noch offen: Schlafscore und Erholung ihm nicht nennen, bevor er geantwortet hat';
-  const sx = (T.kp[tk] || {}).sz; if (sx) k.stress = { schnitt: sx[0], wach: sx[1], im_schlaf: sx[2], hoechster: sx[3], niedrigster: sx[4], minuten_gering_mittel_hoch: (T.kp[tk] || {}).sm || null, skala: '0 ruhigster Schlaf, 50 normal wach, 100 höchste Werte ohne Training (eigene 30 Tage)', skala_tage: stSkala(tk).n, sonst_um_diese_zeit: (u => u ? u[1] : null)(stSkala(tk).wach[stUhr(Date.now())]) };
+  const sx = (T.kp[tk] || {}).sz; if (sx) k.stress = { schnitt: sx[0], wach: sx[1], im_schlaf: sx[2], hoechster: sx[3], niedrigster: sx[4], minuten_gering_mittel_hoch: (T.kp[tk] || {}).sm || null, skala: '0 ruhigster Schlaf, 50 normal wach, 100 höchste Werte ohne Training (eigene 30 Tage)', skala_tage: stSkala(tk).n, sonst_um_diese_zeit: (u => u ? u[1] : null)(stSonst(stSkala(tk), { t: Date.now() }, stOffen(tk), true)) };
   o.koerper = k;
   /* Track.-Alter (v265): Zahl, Unterschied zum echten Alter, Spanne, Tempo und je Teil Wert und Jahre (180 Tage); ohne Geburtstag oder Daten fehlt es */
   const al = alRechne(tk);
