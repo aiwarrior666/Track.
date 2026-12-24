@@ -11676,7 +11676,7 @@ const BLW = [
    ein zweites Stück stress2) beim Öffnen; seit v311 danach nur noch das Neue (Kennung stressN, siehe stHolen). Ab iPhone-App 4.2 kommen Schritte (st) mit.
    Rechnung seit v342 (sein Wort 24.12.: „nachts immer 0 … nicht aussagekräftig“, dann „beste und schlauste Rechnung“ und „alles einbauen mit b“; Herleitung, sieben Rechnungen an
    24 Nächten und zwei Rohtagen verglichen: PLAN-BELASTUNG.md, „Stress: große Analyse und Fassung zum Bauen“). Je Pulsmessung ein Rohwert x = ⅔ Puls-Teil + ⅓ HRV-Teil (stRechne), dann auf
-   die Skala aus den eigenen letzten 30 Tagen (stSkala): 0 = die ruhigsten Schlafmomente, 50 = der normale wache Zustand, 100 = die höchsten Werte ohne Training.
+   die Skala aus den eigenen letzten 30 Tagen (stSkala): 0 = die ruhigsten Schlafmomente, 35 = der normale wache Zustand (ST_NORM, bis v348 50), 100 = die höchsten Werte ohne Training.
    Bis v341 zählte der Puls gegen den Ruhepuls der Nacht (nachts deshalb fast immer 0) und die HRV schob nur um ±10.
    Seit v341 (sein Wort 24.12.: „ich will, dass immer alles angezeigt wird, nur wirklich, wenn ich trainiere, nicht … auch so Sachen, wenn ich chille … nur Trainingszeit und nur Schlaf“): Jede Messung
    zählt und steht in der Linie, auch im Schlaf; heraus fällt nur die Zeit im Training (stZeiten). Bis v340 fielen auch bewegte Viertelstunden und die Stunde nach dem Training heraus.
@@ -11897,12 +11897,15 @@ function stQuart(q, tag) {
 const stTag0 = (y, t) => y.s0 || stNull(t);
 /* Viertelstunde der Uhr 0–95 der k-ten Viertelstunde eines gespeicherten Tages; am Tag der Zeitumstellung (nur in derselben Zeitzone erkennbar) nach der Uhr */
 const stVU = (y, t, k) => !y.s0 || y.s0 === stNull(t) ? stUhr(stNull(t) + k * 9e5) : Math.min(95, k);
-/* Skala und üblicher Verlauf aus den 30 Tagen vor tag (sx, nur Tage nach der neuen Rechnung). Drei eigene Punkte: 0 = die ruhigsten Momente des Schlafs, 50 = Median wach ohne Training,
+/* Skala und üblicher Verlauf aus den 30 Tagen vor tag (sx, nur Tage nach der neuen Rechnung). Drei eigene Punkte: 0 = die ruhigsten Momente des Schlafs, 35 (ST_NORM) = Median wach ohne Training,
    100 = die höchsten Werte wach ohne Training. Oben und unten erst je Tag (98 % der wachen Viertelstunden, die ruhigste im Schlaf), dann über die Tage der 80-%- und der 20-%-Punkt: An gewöhnlichen
    Tagen dasselbe wie alle Viertelstunden in einem Topf, aber zwei Tage mit Fieber verschieben nichts (im Topf legte ein einziger Tag die 100 für 30 Tage fest; Prüfer 24.12.).
    Bis 7 Nächte und 7 Tage da sind, gleitend von Startwerten (ST_START) zu den eigenen. ueb: je Viertelstunde der Uhr [unteres Viertel, Mitte, oberes Viertel] der Tage, eine halbe Stunde davor und
    danach mitgezählt, ab 7 Tagen (für die Linie); wach und schlaf dasselbe nur aus wachen oder verschlafenen Zeiten (für den Satz, v346); ruht: schläft er dann meistens. karte(x): 0–100. Gemerkt, bis sich T ändert. */
-const ST_START = [-0.1, 0.45, 0.8]; let stSk = null;
+/* Wo der gewöhnliche wache Zustand liegt (v349, sein Wort 24.12.: „bevel passt viel besser zu mir“): 35, an der Grenze von gering zu mittel. Bis v348 lag er auf 50, mitten in „mittel“ (34 bis 66): Jeder ganz
+   normale Tag hieß damit von selbst „mittel“. An einem Abend minutenweise gegen Bevel gehalten: gleiche Kurve, mittlere Abweichung rund 12 Punkte vorher, 3 bis 4 jetzt (PLAN-BELASTUNG.md, „Stress gegen Bevel“).
+   stGleich: zurück auf ein Maß, auf dem ein Punkt unter und über dem Normalen gleich viel zählt (für die Schwellen im Satz) */
+const ST_START = [-0.1, 0.45, 0.8], ST_NORM = 35, stGleich = v => v < ST_NORM ? 50 * v / ST_NORM : 50 + 50 * (v - ST_NORM) / (100 - ST_NORM); let stSk = null;
 function stSkala(tag) {
   if (stSk && stSk.T === T && stSk.tag === tag) return stSk;
   const unten = [], oben = [], w = [], fach = () => Array.from({ length: 96 }, () => []), u = fach(), uw = fach(), us = fach(), ru = Array(96).fill(0), auf = l => l.sort((a, b) => a - b), qu = (l, p) => l[Math.floor(p * (l.length - 1))]; let ns = 0, nw = 0;
@@ -11913,7 +11916,7 @@ function stSkala(tag) {
     [[o, u], [ow, uw], [os, us]].forEach(([q, z]) => { for (let k = 0; k < 96; k++) { const l = q.slice(Math.max(0, k - 2), k + 3).filter(x => x != null); if (l.length) z[k].push(schnitt(l)); } }); }
   const misch = (a, b, n) => a + (b - a) * Math.min(1, n / 7), a0 = ns ? misch(ST_START[0], qu(auf(unten), 0.2), ns) : ST_START[0];
   const a5 = Math.max(a0 + 0.2, nw ? misch(ST_START[1], erMed(w), nw) : ST_START[1]), a1 = Math.max(a5 + 0.15, nw ? misch(ST_START[2], qu(auf(oben), 0.8), nw) : ST_START[2]);
-  const karte = x => clamp(x < a5 ? 50 * (x - a0) / (a5 - a0) : 50 + 50 * (x - a5) / (a1 - a5), 0, 100);
+  const karte = x => clamp(x < a5 ? ST_NORM * (x - a0) / (a5 - a0) : ST_NORM + (100 - ST_NORM) * (x - a5) / (a1 - a5), 0, 100);
   const bild = z => z.map(l => l.length < 7 ? null : (auf(l), [0.25, 0.5, 0.75].map(p => Math.round(karte(qu(l, p))))));
   return stSk = { T, tag, a: [a0, a5, a1], n: Math.min(ns, nw), karte, ueb: bild(u), wach: bild(uw), schlaf: bild(us), ruht: ru.map(v => v > 0) };
 }
@@ -11933,6 +11936,12 @@ function stDuenn(q, b) {
   const j = q[q.length - 1]; if (l[l.length - 1] !== j) l.push(j);
   return l;
 }
+/* Lücken: über eine Stunde ohne jede Pulsmessung, die Uhr war nicht am Arm (sein Bild 24.12.; im Alltag misst sie alle paar Minuten, auch im Schlaf und im Training). Bis v348 zog die Linie dort einen glatten
+   Bogen, den niemand gemessen hat. → [[von, bis], …]; stStuecke teilt die Punkte der Linie an diesen Stellen */
+const ST_LUECKE = 36e5, stLuecken = d => d.hr.slice(1).map((q, i) => [d.hr[i][0], q[0]]).filter(w => w[1] - w[0] > ST_LUECKE);
+function stStuecke(q, d) { const l = stLuecken(d), aus = []; q.forEach((y, i) => { if (!i || l.some(w => q[i - 1].t <= w[0] && y.t >= w[1])) aus.push([]); aus[aus.length - 1].push(y); }); return aus; }
+/* Linie eines Stücks; eine einzelne Messung ist ein Punkt (Pfad ohne Länge mit runder Kappe) */
+const stLinie = p => kurve(p) + (p.length === 1 ? 'h0' : '');
 /* Tag in Zahlen: jetzt (jüngste Messung in Ruhe), höchster, niedrigster, Ø, Ø wach, Ø im Schlaf, Minuten je Stufe. Ø und Minuten nach Zeit gewichtet (g): eine Viertelstunde zählt
    15 Minuten, gleich wie viele Messungen darin liegen (wie bis v316); höchster und niedrigster sind seit v317 einzelne Messungen statt Mittel einer Viertelstunde. */
 function stTag(q) {
@@ -12099,10 +12108,10 @@ function stKarteHTML() {
      die Linie trägt ein Band vom Beginn bis jetzt */
   const tz = stZeiten(ST.dat, ST.dat.tag).pop(), tr = K.live && Date.now() - liveBis(K.live) < 1e3 ? liveAb(K.live) : tz && tz[1] === lh && Date.now() - lh < 3e5 ? tz[0] : null;   // tz endet genau an der jüngsten Messung: Die Uhr misst noch dicht
   const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
-  const m0 = stNull(ST.dat.tag), W = 140, H = 44, X = t => (t - m0) / stLang(m0) * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(stDuenn(q, W).map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
+  const m0 = stNull(ST.dat.tag), W = 140, H = 44, X = t => (t - m0) / stLang(m0) * W, Y = x => H - 2 - x / 100 * (H - 4), line = stStuecke(stDuenn(q, W), ST.dat).map(l => stLinie(l.map(x => [X(x.t), Y(x.v)]))).join(' '), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
   return secHTML(NAM.stress) + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="' + NAM.stress + ' ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
     '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 9e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(j.t)) + '</span></span>' +
-    '<span class="st-mini"><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(2, X(Date.now()) - x0).toFixed(1) + '" height="' + H + '" rx="2"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg></span>' +
+    '<span class="st-mini"><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(2, X(Date.now()) - x0).toFixed(1) + '" height="' + H + '" rx="2"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line.replace(/h0$/, ''), ST_F[w]) + '</svg></span>' +
     '<span class="st-zr">' + zahl(s.hi, 'Höchster') + zahl(s.lo, 'Tiefster') + zahl(s.av, 'Ø') + '</span></button>';
 }
 /* Vitalwerte auf Heute (sein Wort 19.12. zu Bevels „Gesundheitsmonitor“: „anders betiteln, mit den gleichen Daten oder sinnvollen“, dann „wie Werte der Nacht darstellen,
@@ -12136,10 +12145,10 @@ const stOffen = tag => { const x = T.kp[tag] || {}; return !(x.na && x.nb > x.na
 function stSatz(q, d, sk) {
   if (snLaeuft() && SN.viel) return 'Deine letzten 30 Tage werden neu gerechnet, danach steht hier der Vergleich.';   // etwa nach einem neuen Maximalpuls: Bis dahin stünden heute und früher auf zweierlei Maß (v346)
   if (!sk.ueb.some(Boolean)) return snLaeuft() ? 'Deine letzten 30 Tage werden nachgerechnet, dann steht hier dein üblicher Verlauf.' : 'Dein üblicher Verlauf steht nach 7 Tagen mit Messungen.';
-  const j = q[q.length - 1], tr = stZeiten(d, d.tag), nach = t => tr.some(w => t >= w[1] && t - w[1] < 144e5), offen = stOffen(d.tag), u = stSonst(sk, j, offen, true), lage = (v, z, m) => v > z[2] + 3 && v - z[1] >= m ? 1 : v < z[0] - 3 && z[1] - v >= m ? -1 : 0;
+  const j = q[q.length - 1], tr = stZeiten(d, d.tag), nach = t => tr.some(w => t >= w[1] && t - w[1] < 144e5), offen = stOffen(d.tag), u = stSonst(sk, j, offen, true), lage = (v, z, m) => { const w = stGleich(v), [a, b, c] = z.map(stGleich); return w > c + 3 && w - b >= m ? 1 : w < a - 3 && b - w >= m ? -1 : 0; };   // Schwellen auf gleichem Maß unter und über dem Normalen (v349)
   const l = u ? lage(j.v, u, 8) : 0, anders = !u && !!(j.n ? sk.wach : sk.schlaf)[stUhr(j.t)], jetzt = !u ? (anders && !j.n ? 'Um diese Zeit schläfst du sonst.' : '') : l > 0 ? (nach(j.t) ? 'Noch vom Training: Danach bleibt der Wert eine Weile hoch.' : 'Höher als sonst um diese Zeit. Ein paar ruhige Minuten oder langsames Atmen helfen.') : l < 0 ? 'Ruhiger als sonst um diese Zeit.' : 'Wie sonst um diese Zeit.';
   const teil = y => y.n ? 0 : (h => h < 5 ? 4 : h < 12 ? 1 : h < 18 ? 2 : 3)(new Date(y.t).getHours()), T4 = [['Die Nacht', 8], ['Der Vormittag', 12], ['Der Nachmittag', 12], ['Der Abend', 12], ['Die Zeit nach Mitternacht', 12]], s = T4.map(() => [0, 0]);   // wach nach Mitternacht ist kein Vormittag (v346)
-  q.forEach(y => { const z = stSonst(sk, y, offen), k = teil(y); if (!z || nach(y.t) || (k && k === teil(j))) return; s[k][0] += (y.v - z[1]) * y.g; s[k][1] += y.g; });
+  q.forEach(y => { const z = stSonst(sk, y, offen), k = teil(y); if (!z || nach(y.t) || (k && k === teil(j))) return; s[k][0] += (stGleich(y.v) - stGleich(z[1])) * y.g; s[k][1] += y.g; });
   let b = null; s.forEach((z, k) => { if (z[1] < 36e5) return; const m = z[0] / z[1], w = Math.abs(m) / T4[k][1]; if (w >= 1 && (!b || w > b.w)) b = { w, k, m }; });
   if (!jetzt && !b) return anders ? 'Um diese Zeit bist du sonst wach.' : 'Für diese Uhrzeit fehlen noch Tage zum Vergleich.';   // etwa die tägliche Ladezeit der Uhr
   return (jetzt + (b ? ' ' + T4[b.k][0] + ' war ' + (b.m < 0 ? 'ruhiger' : b.k ? 'stressiger' : 'unruhiger') + ' als sonst.' : '')).trim();
@@ -12162,11 +12171,11 @@ function stBlattHTML() {
     let re = -99; sy.sort((p, r) => p[0] - r[0]).forEach(([cx, k]) => { cx = clamp(cx, 6, W - 6); if (cx - 6 < re + 1.5) return; re = cx + 6;   // zu dicht: das spätere fällt weg
       g += '<g class="st-sy ' + k + '" transform="translate(' + (cx - 6).toFixed(1) + ' -15)"><title>' + ST_SYN[k] + '</title>' + ST_SY[k] + '</g>'; }); }
   g += [33, 67].map(v => '<line class="g-grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>').join('');
-  const qz = stDuenn(q, W), pts = qz.map(v => [X(v.t), Y(v.v)]), line = kurve(pts);
+  const qz = stDuenn(q, W), pts = qz.map(v => [X(v.t), Y(v.v)]), stk = stStuecke(qz, d).map(l => l.map(v => [X(v.t), Y(v.v)])), line = stk.map(stLinie).join(' ');
   /* üblicher Verlauf der letzten 30 Tage, gestrichelt hinter der Linie; wo weniger als 7 Tage Werte haben, nichts. Bis jetzt derselbe Vergleich wie im Satz (wach gegen wach), sonst alle Tage zusammen */
   const offen = stOffen(tag), schl = stSchlaf(tag), j = q[q.length - 1], ueb = sk.ueb.map((u, k) => { const t = new Date(m0).setHours(Math.floor(k / 4), k % 4 * 15 + 7.5, 0, 0); return u && ((k === stUhr(j.t) ? stSonst(sk, j, offen, true) : t <= j.t && stSonst(sk, { t, n: schl(t) }, offen)) || u); });
   { let l = []; const zeichne = () => { if (l.length > 1) g += '<path class="st-ue" d="' + kurve(l) + '"/>'; l = []; }; ueb.forEach((u, k) => { if (u) l.push([X(new Date(m0).setHours(Math.floor(k / 4), k % 4 * 15 + 7.5, 0, 0)), Y(u[1])]); else zeichne(); }); zeichne(); }
-  g += gFlaeche(line, pts[0][0].toFixed(1), H, 'st-fl', 0) + '<path class="st-l" d="' + line + '"/>' + gEnd(line, ST_F[stStufe(s.jetzt.v)]);
+  g += stk.map((l, i) => l.length < 2 ? '' : gFlaeche(kurve(l), l[0][0].toFixed(1), H, 'st-fl', i < stk.length - 1 ? l[l.length - 1][0].toFixed(1) : 0)).join('') + '<path class="st-l" d="' + line + '"/>' + gEnd(line.replace(/h0$/, ''), ST_F[stStufe(s.jetzt.v)]);
   g += [0, 6, 12, 18].map(hh => '<text x="' + X(new Date(m0).setHours(hh, 0, 0, 0)).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="' + (hh ? 'middle' : 'start') + '">' + pad(hh) + ':00</text>').join('');
   h += secHTML('Heute') + '<div class="a-graph w-graph st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(qz.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (u => u ? ' · sonst ' + u[1] : v.n ? ' · Schlaf' : (offen && i < qz.length - 1) || !sk.schlaf[stUhr(v.t)] ? '' : ' · sonst Schlaf')(stSonst(sk, v, offen, i === qz.length - 1))]), 'st-svg') + '>' + g + '</svg></div>';
   const sum = s.m[0] + s.m[1] + s.m[2];
@@ -12247,7 +12256,7 @@ function mgRang(a, b) {
 function mgErgebnis() {
   const ab = mgArt === 'a', wort = ab ? 'Abende' : 'Morgen', l = ab ? abTage() : mgTage(), zeile = (n, k, f, tage = l, w = wort) => { const p = tage.map(d => [T.mg[d][k], f(d)]).filter(q => q[1] != null); if (p.length < 10) return ''; const r = mgRang(p.map(q => q[0]), p.map(q => q[1]));
     return '<div class="sl-bz"><span class="l"><span>' + n + '</span><small>Zusammenhang ' + (r < 0 ? '−' : '') + kg(Math.abs(r), 2) + ' · ' + p.length + ' ' + w + '</small></span><b>' + (r >= 0.5 ? 'passt gut' : r >= 0.3 ? 'passt' : r >= 0.1 ? 'passt wenig' : 'passt nicht') + '</b></div>'; };
-  const erg = ab ? zeile(NAM.stress, 'a', d => T.mg[d].aw != null ? T.mg[d].aw : (q => q ? q.sz[1] : null)(stFrueher(d))) + zeile(NAM.load, 't', d => { const q = blTag(d); return q ? q.p : null; }, abTr(), 'Trainings') : zeile(NAM.sleep, 's', d => { const q = sbScore(d); return q ? q.p : null; }) + zeile(NAM.recovery, 'e', d => { const q = erTag(d); return q ? q.p : null; });
+  const erg = ab ? zeile(NAM.stress, 'a', d => (q => q ? q.sz[1] : T.mg[d].aw != null ? T.mg[d].aw : null)(stFrueher(d))) + zeile(NAM.load, 't', d => { const q = blTag(d); return q ? q.p : null; }, abTr(), 'Trainings') : zeile(NAM.sleep, 's', d => { const q = sbScore(d); return q ? q.p : null; }) + zeile(NAM.recovery, 'e', d => { const q = erTag(d); return q ? q.p : null; });
   if (!erg) return '<p class="note">' + l.length + ' ' + wort + ' sind beantwortet. Für den Vergleich fehlen noch ' + (ab ? 'Tage mit Messungen.' : 'Nächte mit Schlafscore und Erholung.') + '</p>';
   return '<p class="note">' + l.length + ' ' + wort + ' sind beantwortet. So gut folgen die Zahlen deinem Gefühl:</p><div class="card sl-best mg-erg">' + erg + '</div>' +
     '<p class="note">1 heißt: gleiche Reihenfolge wie dein Gefühl. ' + (ab ? 'Ab 0,3 passt die Zahl; bei vielen Menschen folgt der Körper dem Gefühl kaum.' : 'Ab 0,3 passt eine Zahl, mehr schaffen selbst Messungen im Schlaflabor kaum.') + '</p>';
@@ -13295,7 +13304,7 @@ function svHeute() {
       t ? { baustelle: t.t, rat: t.s } : {}, (z => z ? { diese_nacht: z.s } : {})(sbNacht(ln)), sbAbfall(ln) != null ? { herzfrequenzabfall_prozent: svR(sbAbfall(ln), 1) } : {}); }
   const bq = blTag(tk); if (bq) { const zb = blZielB(tk); k.belastung = Object.assign({ prozent: bq.p, davon_herz: bq.ph, davon_muskeln: bq.pm, training: BL_ART[blArt(tk)] || 'keins' }, bq.ohne ? { ohne_puls_beim_training: true } : {}, zb ? { ziel_prozent: zb.z, ziel_bereich: [zb.lo, zb.hi], ziel_fuer: BL_ART[zb.art] } : {}, (w => w.p != null ? { letzte_7_tage_prozent_der_ueblichen_woche: w.p } : {})(blWoche(tk))); }
   if (mgZu(tk)) k.hinweis = 'Morgen-Abfrage noch offen: Schlafscore und Erholung ihm nicht nennen, bevor er geantwortet hat';
-  const sx = (T.kp[tk] || {}).sz; if (sx) k.stress = { schnitt: sx[0], wach: sx[1], im_schlaf: sx[2], hoechster: sx[3], niedrigster: sx[4], minuten_gering_mittel_hoch: (T.kp[tk] || {}).sm || null, skala: '0 ruhigster Schlaf, 50 normal wach, 100 höchste Werte ohne Training (eigene 30 Tage)', skala_tage: stSkala(tk).n, sonst_um_diese_zeit: (u => u ? u[1] : null)(stSonst(stSkala(tk), { t: Date.now() }, stOffen(tk), true)) };
+  const sx = (T.kp[tk] || {}).sz; if (sx) k.stress = { schnitt: sx[0], wach: sx[1], im_schlaf: sx[2], hoechster: sx[3], niedrigster: sx[4], minuten_gering_mittel_hoch: (T.kp[tk] || {}).sm || null, skala: '0 ruhigster Schlaf, ' + ST_NORM + ' normal wach, 100 höchste Werte ohne Training (eigene 30 Tage)', skala_tage: stSkala(tk).n, sonst_um_diese_zeit: (u => u ? u[1] : null)(stSonst(stSkala(tk), { t: Date.now() }, stOffen(tk), true)) };
   o.koerper = k;
   /* Track.-Alter (v265): Zahl, Unterschied zum echten Alter, Spanne und je Teil Wert, Nullpunkt und Jahre (60 Tage); ohne Geburtstag oder Daten fehlt es */
   const al = alStand();   // Stand der letzten vollen Woche, neu jeden Montag

@@ -119,77 +119,77 @@ lauf(async () => {
      Rechnung seit v342 (PLAN-BELASTUNG.md, „Stress: große Analyse und Fassung zum Bauen“). Ruhe = Median des Ruhepulses der Nächte der letzten 60 Tage samt heute (ab 7 Nächten).
      Nächte: heute und die 6 Tage davor Ruhepuls 50 und HRV 50; an den Tagen 53–60 zurück Ruhepuls 60; am 61. Tag zurück 40 (zählt nicht).
        Im Fenster 7 × 50 und 8 × 60 → Median (8. von 15) = 60. Pulsmax 190 (kein Geburtstag) → halbe Reserve 65: Puls-Teil = (Puls − 60) ÷ 65; ohne HRV zählt er allein.
-       Ohne frühere Tage gilt die Startskala: unter 0,45 v = 50 · (x + 0,1) ÷ 0,55, darüber v = 50 + 50 · (x − 0,45) ÷ 0,35.
+       Ohne frühere Tage gilt die Startskala (seit v349 gewöhnlich wach = 35): unter 0,45 v = 35 · (x + 0,1) ÷ 0,55, darüber v = 35 + 65 · (x − 0,45) ÷ 0,35.
      Je Stunde und Viertel ein Block aus drei gleichen Messungen, 75 min auseinander (was 65 min her ist, zählt nur noch 2^−13):
-       1:00 86 → 0,4 → 45,5 → 45 · 2:15 104 → 0,676923 → 82,4 → 82 · 3:30 70 → 0,153846 → 23 · 4:45 77 → 0,261538 → 32,9 → 33 (gering, genau die Grenze) · 6:00 78 → 0,276923 → 34 (mittel, genau
-       die Grenze) · 7:15 96 → 0,553846 → 64,8 → 65 · 8:30 97 → 0,569231 → 67 (hoch, genau die Grenze) · 9:45 130 → über 100 → 100 · 11:00 60 → 0 → 9
-     Ø (45 + 82 + 23 + 33 + 34 + 65 + 67 + 100 + 9) ÷ 9 = 50,9 → 51; je Stufe drei Blöcke = 45 min = 33 %. */
+       1:00 86 → 0,4 → 31,8 → 32 · 2:15 104 → 0,676923 → 77,1 → 77 · 3:30 70 → 0,153846 → 16,2 → 16 · 4:45 87 → 0,415385 → 32,8 → 33 (gering, genau die Grenze) · 6:00 88 → 0,430769 → 33,8 → 34 (mittel,
+       genau die Grenze) · 7:15 100 → 0,615385 → 65,7 → 66 (mittel, genau die Grenze) · 8:30 100,5 → 0,623077 → 67,1 → 67 (hoch, genau die Grenze) · 9:45 130 → über 100 → 100 · 11:00 60 → 0 → 6,4 → 6
+     Ø (32 + 77 + 16 + 33 + 34 + 66 + 67 + 100 + 6) ÷ 9 = 47,9 → 48; gering 4, mittel 2, hoch 3 Blöcke zu 15 min = 44, 22, 33 %. */
   if (will('stress')) {
     const basis = ab => { const kp = {}; for (let i = 0; i <= 6; i++) kp[vor(i)] = { nq: 50, nv: 50 }; for (let i = ab; i < ab + 8; i++) kp[vor(i)] = { nq: 60 }; if (ab === 53) kp[vor(61)] = { nq: 40 }; return kp; };
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: daten(basis(53)) });
     const um = (h, m) => new Date(2026, 11, 9, h, m).getTime();
-    const tagHr = () => [].concat(...[86, 104, 70, 77, 78, 96, 97, 130, 60].map((x, k) => [0, 5, 10].map(i => [um(1, k * 75 + i), x])));
+    const tagHr = () => [].concat(...[86, 104, 70, 87, 88, 100, 100.5, 130, 60].map((x, k) => [0, 5, 10].map(i => [um(1, k * 75 + i), x])));
     const antwort = async (hr, hv) => { await page.evaluate(o => window.TrackHuelle.nacht({ tag: 'stress', hr: o.hr, hv: o.hv, st: [] }), { hr, hv }); await page.waitForTimeout(200); };
     await antwort(tagHr(), []);
     const sz = (await gespeichert(page)).T.kp[TK];
-    gleich('Stress gespeichert: Ø 51, wach 51, im Schlaf keiner, höchster 100, niedrigster 9; je Stufe 45 min; Regel seit v342', [sz.sz, sz.sm, sz.sv], [[51, 51, null, 100, 9], [45, 45, 45], 3]);
+    gleich('Stress gespeichert: Ø 48, wach 48, im Schlaf keiner, höchster 100, niedrigster 6; gering 60, mittel 30, hoch 45 min; Regel seit v342', [sz.sz, sz.sm, sz.sv], [[48, 48, null, 100, 6], [60, 30, 45], 3]);
     await bereich(page, 'heute'); await page.waitForTimeout(100);
-    gleich('Heute, Karte Stress: jetzt 9 gering; höchster 100, niedrigster 9, Ø 51', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['9', 'gering', ['100', '9', '51']]);
+    gleich('Heute, Karte Stress: jetzt 6 gering; höchster 100, niedrigster 6, Ø 48', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['6', 'gering', ['100', '6', '48']]);
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
-    gleich('Blatt Stress: Zeit je Stufe je 33 %', await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent)), ['33%', '33%', '33%']);
+    gleich('Blatt Stress: Zeit je Stufe 33, 22 und 44 %', await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent)), ['33%', '22%', '44%']);
     await blaetterZu(page);
     { const d = await heuteDoc(page);
-      gleich('Server track-heute: stress mit höchstem 100 und niedrigstem 9, dazu was die Skala heißt und wie viele Tage sie kennt', d && d.koerper.stress, { schnitt: 51, wach: 51, im_schlaf: null, hoechster: 100, niedrigster: 9, minuten_gering_mittel_hoch: [45, 45, 45], skala: '0 ruhigster Schlaf, 50 normal wach, 100 höchste Werte ohne Training (eigene 30 Tage)', skala_tage: 0, sonst_um_diese_zeit: null }); }
-    /* HRV ein Drittel: Puls 86 um 8:00 (0,4). Ohne RMSSD der Nächte gilt SDNN × 1,7 gegen 50: SDNN 25 um 7:58 → 1,7 · log10(2) = 0,511751 → x = 0,266667 + 0,170584 = 0,437250 → 48,8 → 49.
-       Geglättet: 50 um 7:53 (0) und 25 um 7:58 → 0,511751 ÷ 2 = 0,255876 → x = 0,351959 → 41,1 → 41. 30 min alt (7:30): Gewicht ⅓ · 30 ÷ 45 = 0,222222 → 0,424834 → 47,7 → 48.
-       Daneben 60 min alt (7:00): zählt nicht → 45. */
+      gleich('Server track-heute: stress mit höchstem 100 und niedrigstem 6, dazu was die Skala heißt und wie viele Tage sie kennt', d && d.koerper.stress, { schnitt: 48, wach: 48, im_schlaf: null, hoechster: 100, niedrigster: 6, minuten_gering_mittel_hoch: [60, 30, 45], skala: '0 ruhigster Schlaf, 35 normal wach, 100 höchste Werte ohne Training (eigene 30 Tage)', skala_tage: 0, sonst_um_diese_zeit: null }); }
+    /* HRV ein Drittel: Puls 86 um 8:00 (0,4). Ohne RMSSD der Nächte gilt SDNN × 1,7 gegen 50: SDNN 25 um 7:58 → 1,7 · log10(2) = 0,511751 → x = 0,266667 + 0,170584 = 0,437250 → 34,2 → 34.
+       Geglättet: 50 um 7:53 (0) und 25 um 7:58 → 0,511751 ÷ 2 = 0,255876 → x = 0,351959 → 28,8 → 29. 30 min alt (7:30): Gewicht ⅓ · 30 ÷ 45 = 0,222222 → 0,424834 → 33,4 → 33.
+       Daneben 60 min alt (7:00): zählt nicht → 32. */
     const mitHrv = async l => { await laden(page, daten(basis(53))); await bereich(page, 'heute'); await page.waitForTimeout(100); await antwort([[um(8, 0), 86]], l); return (await gespeichert(page)).T.kp[TK].sz[0]; };
-    gleich('Stress, HRV: halbe HRV → 49; davor eine normale → 41; 30 min alt → 48', [await mitHrv([[um(7, 58), 25]]), await mitHrv([[um(7, 53), 50], [um(7, 58), 25]]), await mitHrv([[um(7, 30), 25]])], [49, 41, 48]);
-    gleich('… daneben: HRV 60 min alt zählt nicht → 45', await mitHrv([[um(7, 0), 25]]), 45);
-    /* Grenze der Basis: nur die drei Messungen um 8:00 (Puls 86). Mit dem 60. Tag zurück im Fenster: Ruhe 60 → 45 (wie oben).
-       Daneben: die acht Nächte mit Ruhepuls 60 einen Tag früher (54–61 zurück) → im Fenster 7 × 50 und 7 × 60 → Median 55 → 31 ÷ 67,5 = 0,459259 → 51,3 → 51.
-       (Basis nur aus 30 Tagen: Ruhe 50 → 36 ÷ 70 → 59.) */
+    gleich('Stress, HRV: halbe HRV → 34; davor eine normale → 29; 30 min alt → 33', [await mitHrv([[um(7, 58), 25]]), await mitHrv([[um(7, 53), 50], [um(7, 58), 25]]), await mitHrv([[um(7, 30), 25]])], [34, 29, 33]);
+    gleich('… daneben: HRV 60 min alt zählt nicht → 32', await mitHrv([[um(7, 0), 25]]), 32);
+    /* Grenze der Basis: nur die drei Messungen um 8:00 (Puls 86). Mit dem 60. Tag zurück im Fenster: Ruhe 60 → 32 (wie oben).
+       Daneben: die acht Nächte mit Ruhepuls 60 einen Tag früher (54–61 zurück) → im Fenster 7 × 50 und 7 × 60 → Median 55 → 31 ÷ 67,5 = 0,459259 → 36,7 → 37.
+       (Basis nur aus 30 Tagen: Ruhe 50 → 36 ÷ 70 → 47.) */
     await laden(page, daten(basis(53))); await bereich(page, 'heute'); await page.waitForTimeout(100);
     await antwort([[um(8, 0), 86], [um(8, 5), 86], [um(8, 10), 86]], []);
-    gleich('Stress, Basis an der Grenze: Nächte bis 60 Tage zurück zählen (Ruhe 60) → 45', (await gespeichert(page)).T.kp[TK].sz, [45, 45, null, 45, 45]);
+    gleich('Stress, Basis an der Grenze: Nächte bis 60 Tage zurück zählen (Ruhe 60) → 32', (await gespeichert(page)).T.kp[TK].sz, [32, 32, null, 32, 32]);
     await laden(page, daten(basis(54))); await bereich(page, 'heute'); await page.waitForTimeout(100);
     await antwort([[um(8, 0), 86], [um(8, 5), 86], [um(8, 10), 86]], []);
-    gleich('… daneben: die Nacht 61 Tage zurück zählt nicht (Ruhe 55) → 51', (await gespeichert(page)).T.kp[TK].sz, [51, 51, null, 51, 51]);
-    /* Basis erst ab 7 Nächten: heute Ruhepuls 50, die fünf Nächte davor 60 → sechs Nächte, es gilt die letzte Nacht (50): 36 ÷ 70 = 0,514286 → 59,2 → 59.
-       Daneben: sechs Nächte davor mit 60 → sieben Nächte, Median 60 → 45. */
+    gleich('… daneben: die Nacht 61 Tage zurück zählt nicht (Ruhe 55) → 37', (await gespeichert(page)).T.kp[TK].sz, [37, 37, null, 37, 37]);
+    /* Basis erst ab 7 Nächten: heute Ruhepuls 50, die fünf Nächte davor 60 → sechs Nächte, es gilt die letzte Nacht (50): 36 ÷ 70 = 0,514286 → 46,9 → 47.
+       Daneben: sechs Nächte davor mit 60 → sieben Nächte, Median 60 → 32. */
     const wenige = n => { const kp = { [TK]: { nq: 50 } }; for (let i = 1; i <= n; i++) kp[vor(i)] = { nq: 60 }; return kp; };
     const einzel = async (kp, hr, st, vo) => { await laden(page, daten(kp, vo ? { T: { runs: {}, hk: {}, vo, kp } } : undefined)); await bereich(page, 'heute'); await page.waitForTimeout(100);
       await page.evaluate(o => window.TrackHuelle.nacht({ tag: 'stress', hr: o.hr, hv: [], st: o.st }), { hr, st: st || [] }); await page.waitForTimeout(200); const x = (await gespeichert(page)).T.kp[TK]; return [x.sz, x.sm]; };
     const q = (h, m, puls) => [0, 5, 10].map(d => [um(h, m + d), puls]);
-    gleich('Stress, Basis mit sechs Nächten: es gilt der Ruhepuls der letzten Nacht (50) → 59', (await einzel(wenige(5), q(8, 0, 86)))[0], [59, 59, null, 59, 59]);
-    gleich('… daneben sieben Nächte: Median 60 → 45', (await einzel(wenige(6), q(8, 0, 86)))[0], [45, 45, null, 45, 45]);
-    /* Schritte: Das Gehen selbst wird abgezogen: 2 · 0,07 × Schritte je Minute ÷ (VO2max − 3,5) vom Puls-Teil, VO2max ohne Wert 45. 8:00 Puls 86 → 45. 9:15, 9:18, 9:21 Puls 105 → 0,692308; um 9:14
-       ein Stück mit 1000 Schritten (100 je Minute) → 0,337349 weg → 0,354959 → 41,4 → 41: Ø 43. Dieselben Schritte von Uhr und iPhone (zweimal 1000) → halbe Summe = 1000 → dasselbe.
-       Mit VO2max 56 → 0,266667 weg → 0,425641 → 47,8 → 48: Ø 46,5 → 47. Ohne Schritte 84,6 → 85: Ø 65. */
+    gleich('Stress, Basis mit sechs Nächten: es gilt der Ruhepuls der letzten Nacht (50) → 47', (await einzel(wenige(5), q(8, 0, 86)))[0], [47, 47, null, 47, 47]);
+    gleich('… daneben sieben Nächte: Median 60 → 32', (await einzel(wenige(6), q(8, 0, 86)))[0], [32, 32, null, 32, 32]);
+    /* Schritte: Das Gehen selbst wird abgezogen: 2 · 0,07 × Schritte je Minute ÷ (VO2max − 3,5) vom Puls-Teil, VO2max ohne Wert 45. 8:00 Puls 86 → 32. 9:15, 9:18, 9:21 Puls 105 → 0,692308; um 9:14
+       ein Stück mit 1000 Schritten (100 je Minute) → 0,337349 weg → 0,354959 → 28,95 → 29: Ø 30,5 → 31. Dieselben Schritte von Uhr und iPhone (zweimal 1000) → halbe Summe = 1000 → dasselbe.
+       Mit VO2max 56 → 0,266667 weg → 0,425641 → 33,4 → 33: Ø 32,5 → 33. Ohne Schritte 80: Ø 56. */
     const weg = q(8, 0, 86).concat([15, 18, 21].map(m => [um(9, m), 105]));
-    gleich('Stress: Gehen (100 Schritte je Minute) wird abgezogen, die Messungen bleiben (Ø 43, höchster 45)', await einzel(basis(53), weg, [[um(9, 14), 1000]]), [[43, 43, null, 45, 41], [0, 30, 0]]);
-    gleich('… dieselben Schritte von Uhr und iPhone zählen einmal', await einzel(basis(53), weg, [[um(9, 14), 1000], [um(9, 14) + 1, 1000]]), [[43, 43, null, 45, 41], [0, 30, 0]]);
-    gleich('… mit VO2max 56 kostet dasselbe Gehen weniger → Ø 47', (await einzel(basis(53), weg, [[um(9, 14), 1000]], { [vor(3)]: 56 }))[0], [47, 47, null, 48, 45]);
-    gleich('… Gegenfall ohne Schritte: nichts abgezogen (Ø 65)', await einzel(basis(53), weg), [[65, 65, null, 85, 45], [0, 15, 15]]);
-    /* Hoher Puls ohne Training zählt (v341). 8:00 Puls 130 → 100; 9:15 und 10:30 Puls 104 → 82; 11:45 Puls 86 → 45: Ø 309 ÷ 4 = 77,25 → 77. */
-    gleich('Stress: hoher Puls ohne Training und die Zeit danach zählen (Ø 77)', await einzel(basis(53), q(8, 0, 130).concat(q(9, 15, 104), q(10, 30, 104), q(11, 45, 86))), [[77, 77, null, 100, 45], [0, 15, 45]]);
-    /* Training, das nur die Uhr kennt. a) ab 10 Minuten durchgehend über 60 % der Reserve (Puls 140 → 0,615 der ganzen): 9:15 bis 9:25 fällt heraus, es bleiben 8:00 und 10:30 mit 45.
-       Daneben nur 5 Minuten (9:15, 9:20; 9:25 Puls 86): zählt; 9:25 halb und halb (1,230769 + 0,4) ÷ 2 = 0,815385 → 100 → Ø (45 + 100 + 45) ÷ 3 = 63; mittel 30, hoch 15. */
-    gleich('Training nur von der Uhr: 10 Minuten durchgehend über 60 % der Reserve fallen heraus', await einzel(basis(53), q(8, 0, 86).concat(q(9, 15, 140), q(10, 30, 86))), [[45, 45, null, 45, 45], [0, 30, 0]]);
-    gleich('… daneben 5 Minuten: zählen (Ø 63, höchster 100)', await einzel(basis(53), q(8, 0, 86).concat([[um(9, 15), 140], [um(9, 20), 140], [um(9, 25), 86]], q(10, 30, 86))), [[63, 63, null, 100, 45], [0, 30, 15]]);
-    /* b) dicht gemessen (alle 5 s) von 9:15:00 bis 9:25:00 mit Puls 100 (0,3077 der ganzen Reserve), dann 9:28 Puls 86: Die 10 Minuten fallen heraus, die Viertelstunde zählt noch 5 → alles 45, mittel 20.
-       Daneben 5 s kürzer (595 s): zählt; Puls 100 → 0,615385 → 73,6 → 74; um 9:28 (185 s später) 0,4 + 0,215385 · 2^(−185/300) = 0,540466 → 62,9 → 63: Viertelstunde (120 · 74 + 63) ÷ 121 = 73,9
-       → Ø (45 + 73,9) ÷ 2 = 59,5 → 59; mittel 15, hoch 15. Daneben 10 Minuten dicht, aber in Ruhe (Puls 70 → 0,153846 → 23, unter 20 % der Reserve): zählt; um 9:28
-       0,4 − 0,246154 · 2^(−180/300) = 0,237596 → 30,7 → 31 → Ø (45 + 23,1) ÷ 2 = 34; gering 15, mittel 15. */
+    gleich('Stress: Gehen (100 Schritte je Minute) wird abgezogen, die Messungen bleiben (Ø 31, höchster 32)', await einzel(basis(53), weg, [[um(9, 14), 1000]]), [[31, 31, null, 32, 29], [30, 0, 0]]);
+    gleich('… dieselben Schritte von Uhr und iPhone zählen einmal', await einzel(basis(53), weg, [[um(9, 14), 1000], [um(9, 14) + 1, 1000]]), [[31, 31, null, 32, 29], [30, 0, 0]]);
+    gleich('… mit VO2max 56 kostet dasselbe Gehen weniger → Ø 33', (await einzel(basis(53), weg, [[um(9, 14), 1000]], { [vor(3)]: 56 }))[0], [33, 33, null, 33, 32]);
+    gleich('… Gegenfall ohne Schritte: nichts abgezogen (Ø 56)', await einzel(basis(53), weg), [[56, 56, null, 80, 32], [15, 0, 15]]);
+    /* Hoher Puls ohne Training zählt (v341). 8:00 Puls 130 → 100; 9:15 und 10:30 Puls 104 → 77; 11:45 Puls 86 → 32: Ø 286 ÷ 4 = 71,5 → 72. */
+    gleich('Stress: hoher Puls ohne Training und die Zeit danach zählen (Ø 72)', await einzel(basis(53), q(8, 0, 130).concat(q(9, 15, 104), q(10, 30, 104), q(11, 45, 86))), [[72, 72, null, 100, 32], [15, 0, 45]]);
+    /* Training, das nur die Uhr kennt. a) ab 10 Minuten durchgehend über 60 % der Reserve (Puls 140 → 0,615 der ganzen): 9:15 bis 9:25 fällt heraus, es bleiben 8:00 und 10:30 mit 32.
+       Daneben nur 5 Minuten (9:15, 9:20; 9:25 Puls 86): zählt; 9:25 halb und halb (1,230769 + 0,4) ÷ 2 = 0,815385 → 100 → Ø (32 + 100 + 32) ÷ 3 = 55; gering 30, hoch 15. */
+    gleich('Training nur von der Uhr: 10 Minuten durchgehend über 60 % der Reserve fallen heraus', await einzel(basis(53), q(8, 0, 86).concat(q(9, 15, 140), q(10, 30, 86))), [[32, 32, null, 32, 32], [30, 0, 0]]);
+    gleich('… daneben 5 Minuten: zählen (Ø 55, höchster 100)', await einzel(basis(53), q(8, 0, 86).concat([[um(9, 15), 140], [um(9, 20), 140], [um(9, 25), 86]], q(10, 30, 86))), [[55, 55, null, 100, 32], [30, 0, 15]]);
+    /* b) dicht gemessen (alle 5 s) von 9:15:00 bis 9:25:00 mit Puls 100 (0,3077 der ganzen Reserve), dann 9:28 Puls 86: Die 10 Minuten fallen heraus, die Viertelstunde zählt noch 5 → alles 32, gering 20.
+       Daneben 5 s kürzer (595 s): zählt; Puls 100 → 0,615385 → 65,7 → 66; um 9:28 (185 s später) 0,4 + 0,215385 · 2^(−185/300) = 0,540466 → 51,8 → 52: Viertelstunde (120 · 66 + 52) ÷ 121 = 65,9
+       → Ø (32 + 65,9) ÷ 2 = 48,9 → 49; gering 15, mittel 15. Daneben 10 Minuten dicht, aber in Ruhe (Puls 70 → 0,153846 → 16, unter 20 % der Reserve): zählt; um 9:28
+       0,4 − 0,246154 · 2^(−180/300) = 0,237596 → 21,5 → Ø (32 + 16) ÷ 2 = 24; gering 30. */
     const dicht = (n, puls) => q(8, 0, 86).concat(Array.from({ length: n }, (_, i) => [um(9, 15) + i * 5000, puls]), [[um(9, 28), 86]]);
-    gleich('Training nur von der Uhr: 10 Minuten dicht gemessen fallen heraus, der Rest der Viertelstunde zählt', await einzel(basis(53), dicht(121, 100)), [[45, 45, null, 45, 45], [0, 20, 0]]);
-    gleich('… daneben 5 s kürzer: zählt (Ø 59)', await einzel(basis(53), dicht(120, 100)), [[59, 59, null, 74, 45], [0, 15, 15]]);
-    gleich('… daneben dicht gemessen in Ruhe (Puls 70): kein Training (Ø 34)', await einzel(basis(53), dicht(121, 70)), [[34, 34, null, 45, 23], [15, 15, 0]]);
+    gleich('Training nur von der Uhr: 10 Minuten dicht gemessen fallen heraus, der Rest der Viertelstunde zählt', await einzel(basis(53), dicht(121, 100)), [[32, 32, null, 32, 32], [20, 0, 0]]);
+    gleich('… daneben 5 s kürzer: zählt (Ø 49)', await einzel(basis(53), dicht(120, 100)), [[49, 49, null, 66, 32], [15, 15, 0]]);
+    gleich('… daneben dicht gemessen in Ruhe (Puls 70): kein Training (Ø 24)', await einzel(basis(53), dicht(121, 70)), [[24, 24, null, 32, 16], [30, 0, 0]]);
     /* c) Grenzen (Prüfer 24.12.): Über 5 Std am Stück dicht gemessen ist nur Training, wenn der Puls ab 30 % der Pulsreserve liegt (60 bis 190: ab 99), sonst eine Uhr, die immer dicht misst. 1:00 bis 6:01
-       alle 10 s Puls 98 (29 %) → zählt: 38 ÷ 65 = 0,584615 → 50 + 50 · 0,134615 ÷ 0,35 = 69, 21 Viertelstunden; Puls 100 (31 %, eine Wanderung) oder genau 5 Std mit 98 fallen heraus, es bleibt 8:00 mit 45. Drei hohe Messungen mit 20 min Abstand sind nicht „durchgehend“ → zählen (100, 45 min); mit 15 min Abstand fallen sie heraus (in Bewegung misst die Uhr seltener). */
-    const lang = (n, puls) => Array.from({ length: n }, (_, i) => [um(1, 0) + i * 1e4, puls]), acht = [[um(8, 0), 86]], nurAcht = [[45, 45, null, 45, 45], [0, 15, 0]];
-    gleich('Training nur von der Uhr: über 5 Std dicht bei niedrigem Puls zählt mit; Wanderung und genau 5 Std nicht', [await einzel(basis(53), lang(1807, 98)), await einzel(basis(53), lang(1807, 100).concat(acht)), await einzel(basis(53), lang(1801, 98).concat(acht))], [[[69, 69, null, 69, 69], [0, 0, 315]], nurAcht, nurAcht]);
-    gleich('… drei hohe Messungen mit 20 min Abstand zählen, mit 15 min Abstand nicht', [await einzel(basis(53), [[um(8, 0), 140], [um(8, 20), 140], [um(8, 40), 140]]), await einzel(basis(53), [[um(8, 0), 140], [um(8, 15), 140], [um(8, 30), 140], [um(10, 30), 86]])], [[[100, 100, null, 100, 100], [0, 0, 45]], [[45, 45, null, 45, 45], [0, 15, 0]]]);
+       alle 10 s Puls 98 (29 %) → zählt: 38 ÷ 65 = 0,584615 → 35 + 65 · 0,134615 ÷ 0,35 = 60, 21 Viertelstunden; Puls 100 (31 %, eine Wanderung) oder genau 5 Std mit 98 fallen heraus, es bleibt 8:00 mit 32. Drei hohe Messungen mit 20 min Abstand sind nicht „durchgehend“ → zählen (100, 45 min); mit 15 min Abstand fallen sie heraus (in Bewegung misst die Uhr seltener). */
+    const lang = (n, puls) => Array.from({ length: n }, (_, i) => [um(1, 0) + i * 1e4, puls]), acht = [[um(8, 0), 86]], nurAcht = [[32, 32, null, 32, 32], [15, 0, 0]];
+    gleich('Training nur von der Uhr: über 5 Std dicht bei niedrigem Puls zählt mit; Wanderung und genau 5 Std nicht', [await einzel(basis(53), lang(1807, 98)), await einzel(basis(53), lang(1807, 100).concat(acht)), await einzel(basis(53), lang(1801, 98).concat(acht))], [[[60, 60, null, 60, 60], [0, 315, 0]], nurAcht, nurAcht]);
+    gleich('… drei hohe Messungen mit 20 min Abstand zählen, mit 15 min Abstand nicht', [await einzel(basis(53), [[um(8, 0), 140], [um(8, 20), 140], [um(8, 40), 140]]), await einzel(basis(53), [[um(8, 0), 140], [um(8, 15), 140], [um(8, 30), 140], [um(10, 30), 86]])], [[[100, 100, null, 100, 100], [0, 0, 45]], [[32, 32, null, 32, 32], [15, 0, 0]]]);
     gleich('Stress: keine Fehler', fehler, []);
     await browser.close();
   }
@@ -238,7 +238,7 @@ lauf(async () => {
     const mit = cmax => daten(kp, { T: { runs, hk: {}, vo: {}, kp, rp: 60 }, E: cmax ? { cMax: cmax } : {} });
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: mit(200) });
     await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stress', hr: [[a, 86]], hv: [], st: [] }), new Date(2026, 11, 9, 8, 0).getTime()); await page.waitForTimeout(200);
-    gleich('Stress mit dem eingestellten Maximalpuls 200 und dem Ruhepuls der Nächte 50 → 54', (await gespeichert(page)).T.kp[TK].sz, [54, 54, null, 54, 54]);
+    gleich('Stress mit dem eingestellten Maximalpuls 200 und dem Ruhepuls der Nächte 50 → 41', (await gespeichert(page)).T.kp[TK].sz, [41, 41, null, 41, 41]);
     await page.evaluate(() => { window.TrackHuelle.info({ app: '4.4', server: { t: 0, s: 0 }, kalender: 'aus' }); window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); window.__post.length = 0; window.TrackHuelle.hochladen(); });
     await page.waitForTimeout(150);
     gleich('Belastung und Stress: dieselbe Basis (Ruhepuls 50, Pulsmax 200)', await page.evaluate(k => { const m = window.__post.filter(x => x.art === 'server').pop(), d = m && m.docs['track-tag-' + k]; return d ? (({ ruhepuls, pulsmax }) => [ruhepuls, pulsmax])(JSON.parse(d).basis) : null; }, TK), [50, 200]);

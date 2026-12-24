@@ -15,7 +15,8 @@ function roh(m, b, z) {
     /* HRV: ihr Stand bei ihrer jüngsten Messung, danach nur weniger Gewicht */
     return { t: q.t, n: schlaeft(q.t), x: (1 - g) * glatt(puls, 'p', q.t) + (g ? g * glatt(hrv, 'h', Math.max(...vor.map(h => h.t))) : 0) }; });
 }
-const skala = ([a, b, c]) => x => klemm(x < b ? 50 * (x - a) / (b - a) : 50 + 50 * (x - b) / (c - b), 0, 100);
+/* Der gewöhnliche wache Zustand (Median, b) liegt seit v349 auf 35 statt 50 */
+const skala = ([a, b, c]) => x => klemm(x < b ? 35 * (x - a) / (b - a) : 35 + 65 * (x - b) / (c - b), 0, 100);
 /* Rohwert × 100 je Viertelstunde ab m0 */
 const viertel = (l, m0) => { const o = []; for (let k = 0; k < 100; k++) { const q = l.filter(y => y.t >= m0 + k * VIERTEL && y.t < m0 + (k + 1) * VIERTEL); o.push(q.length ? Math.round(mittel(q.map(y => y.x)) * 100) : null); } while (o.length && o[o.length - 1] === null) o.pop(); return o; };
 /* → { sz: [Ø, Ø wach, Ø im Schlaf, höchster, niedrigster], sm: Minuten je Stufe }; jede Viertelstunde zählt so lang, wie sie außerhalb des Trainings lag */
