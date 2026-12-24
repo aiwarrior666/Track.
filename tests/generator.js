@@ -154,7 +154,7 @@ lauf(async () => {
   };
   const vorschau = () => p.evaluate(() => ({ sub: document.querySelector('#gs-sub').innerText.replace(/\s+/g, ' ').trim(), units: [...document.querySelectorAll('#g-body .gv-e')].map(u => ({
     n: u.querySelector('.gv-k b').textContent, min: +u.querySelector('.gv-k span').textContent.replace(/\D/g, ''),
-    items: [...u.querySelectorAll('[data-gv]')].map(b => { const t = b.querySelector('b').textContent, m = t.match(/(\d+) × (\d+)–(\d+)/), sm = b.querySelector('.l small'), su = !!sm && /^Supersatz mit /.test(sm.textContent);
+    items: [...u.querySelectorAll('[data-gv]')].map(b => { const t = b.querySelector('b').textContent, m = t.match(/(\d+) × (\d+)–(\d+)/), sm = b.querySelector('.l small'), su = !!sm && /^Supersatz: /.test(sm.textContent);
       return { n: b.querySelector('.l>span').textContent, s: +m[1], von: +m[2], bis: +m[3], su, mit: su ? sm.textContent : '', z2: sm && !su ? sm.textContent : '' }; }) })),
     mus: [...document.querySelectorAll('#g-body .gv-m li')].map(li => [li.querySelector('.gv-mn').textContent, parseFloat(li.querySelector('.gv-z').textContent.replace(',', '.')), li.querySelector('.gv-bahn').getAttribute('aria-label')]) }));
 
