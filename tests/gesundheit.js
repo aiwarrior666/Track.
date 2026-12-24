@@ -550,7 +550,7 @@ lauf(async () => {
     await page.click('#sl-body [data-slt="30"]'); await page.waitForTimeout(150);
     gleich('Ø 30 T gespeichert, Tief im Vergleich mit Ø über 30 Nächte (66,5 → 1:07)', [(await gespeichert(page)).E.slt, await text(page, '#sl-body .sl-v[data-slm="pt"] small')], [30, 'Ø 1:07']);
     p.ok('neuer Rekord: Pokal an Tief, nicht an REM (längstes Tief: Bestwerte der Ebene Tief)', await page.evaluate(() => !!document.querySelector('#sl-body .sl-v[data-slm="pt"] .pokal') && !document.querySelector('#sl-body .sl-v[data-slm="pr"] .pokal')));
-    gleich('Wach gewesen aus T.kp (ohne Stücke der Nacht): Kachel auf der Seite (seit 19.12., vorher „Qualität“ im Blatt)', await text(page, '#v-gewicht .gwk[data-v="wz"] b'), '0mal');
+    gleich('Wach gewesen aus T.kp (ohne Stücke der Nacht): Kachel auf der Seite (seit 19.12., vorher „Qualität“ im Blatt)', await text(page, '#v-gewicht .gwk[data-v="wz"] b'), '0×');
     await page.click('#sl-body .sl-v[data-slm="pt"]'); await page.waitForTimeout(400);
     gleich('Tipp auf Tief: Ebene „Tief“ mit Zurück, Zeitraum wie überall', [await titel(), await page.$$eval('#sl-body [data-slr]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')))], [['Tief', true], ['4 W*', '3 M', '6 M', '1 J', 'Alles']]);
     /* 28 Nächte: (120 + 27 × 60 + 118) / 28 = 66,4 → 1:06; davor (28 × 60 + 122) / 28 = 64,4 → +2 */
