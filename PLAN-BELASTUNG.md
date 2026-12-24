@@ -71,7 +71,7 @@ Nur untersucht und gerechnet, nichts gebaut; seine Wahl steht aus. Gerechnet an 
 - **Belastung 0–100 %** (`blTag`): TRIMP nach Banister aus der Zeit je Puls (x = Pulsreserve-Anteil, nur ab 0,3; Mann 0,64 · e^(1,92 x), Frau 0,86 · e^(1,67 x)); Maximal- und Ruhepuls `pMax`, `pRuhe`. Krafttraining zusätzlich nach Arbeit (`blKraft`, je Satz 0,5 bis 4). Belastung = 100 × (1 − e^(−TRIMP/110)).
 - **Ziel** (`blZielB`): Schnitt der 14 Tage davor × Faktor der Erholung (stufenlos, `BL_F`), geteilt durch den Schnitt desselben Faktors an diesen 14 Tagen (v331: sonst zog eine dauerhaft mittlere Erholung das Ziel jede Woche weiter nach unten); 20 bis 90, Bereich ± 10. „Gegen Ziel“ = Abstand zum Rand in Punkten.
 - **Belastungsverhältnis:** Schnitt 7 Tage gegen 28 Tage; 0,8–1,3 „normal“ (seit v337 dieselben Wörter wie an jeder Kachel).
-- **Stress 0–100:** ein Punkt je Pulsmessung, HRV stufenlos und geglättet; seit v341 zählt alles außer der Trainingszeit. Regeln: „Stress seit v341“ unten.
+- **Stress 0–100:** ein Punkt je Pulsmessung außerhalb des Trainings, zwei Drittel Puls, ein Drittel HRV, Skala aus den eigenen 30 Tagen. Regeln: „Stress seit v342“ und „Stress seit v341“ unten.
 - **Live:** Abschnitt „Live“ unten.
 
 ## Daten (iPhone-App 4.2, nur am Mac zu bauen)
@@ -113,14 +113,26 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 - **Offen, seine Entscheidung:** Erholung näher an Bevel (Gewicht der letzten Nacht hoch, Skala steiler) oder so lassen (Trend dämpft einzelne Ausreißer-Nächte, so gewollt seit v301). Dafür helfen Bilder von Bevel über 10–14 Tage (Erholung, Belastung, Schlafscore je Morgen): Dann lässt sich Bevels Verhalten an seinen eigenen Nächten nachbilden statt raten.
 
 ## Stress seit v341 (24.12., sein Wort: „ich will, dass immer alles angezeigt wird, nur wirklich, wenn ich trainiere, nicht … nur Trainingszeit und nur Schlaf … wie bei Bevel“)
-- **Gezählt und gezeigt wird jede Pulsmessung**, auch bei hohem Puls, beim Gehen, nach dem Training und im Schlaf. Heraus fällt nur die Trainingszeit, ohne Pause danach. Rechnung je Messung, Basis und HRV wie bisher.
-- **Trainingszeit** (`stZeiten`): Einheiten aus Stride. (`zt`, laufendes Training), Läufe aus Health (`t0`, `t1`) und was nur die Uhr kennt (`stVonUhr`): ab 10 Minuten Messungen mit höchstens 20 s Abstand (Pausen bis 3 min) bei einem mittleren Puls ab 20 % der Reserve, oder ab 10 Minuten durchgehend über 60 %. Grund: Trainings, die er nur an der Uhr startet, stehen sonst in keiner Einheit (berichtigt 24.12.: Das Beispiel im Kommentar im Code war ein Lauf, der sehr wohl als Lauf in Stride. steht; der Kommentar wird mit der nächsten Version berichtigt).
+- **Gezählt und gezeigt wird jede Pulsmessung**, auch bei hohem Puls, beim Gehen, nach dem Training und im Schlaf. Heraus fällt nur die Trainingszeit, ohne Pause danach. Die Rechnung je Messung ist seit v342 neu.
+- **Trainingszeit** (`stZeiten`): Einheiten aus Stride. (`zt`, laufendes Training), Läufe aus Health (`t0`, `t1`) und was nur die Uhr kennt (`stVonUhr`): ab 10 Minuten Messungen mit höchstens 20 s Abstand (Pausen bis 3 min) bei einem mittleren Puls ab 20 % der Reserve, oder ab 10 Minuten durchgehend über 60 %. Grund: Trainings, die er nur an der Uhr startet, stehen sonst in keiner Einheit.
 - **Gehen** (`stGehen`): abgezogen wird, was es selbst kostet: 0,07 × Schritte je Minute ÷ (VO2max − 3,5) der Pulsreserve. 100 Schritte je Minute sind rund 3 METs (doi.org/10.1186/s12966-019-0769-6), Anteil Pulsreserve = Anteil Sauerstoffreserve (doi.org/10.1097/00005768-199703000-00018). Treppen, Tragen und Radfahren sieht die Regel nicht.
 - **Folge, ihm gesagt:** Nach hartem Training steht die Linie eine Weile auf „hoch“ (Puls bleibt hoch, HRV tief); der Ø liegt höher als bis v340.
-- **Frühere Tage:** `T.kp[tag].sv = 2` heißt „nach dieser Regel gerechnet“. Der übliche Bereich nimmt nur solche Tage; `stNachholen` rechnet die 30 Tage davor einmal aus Health nach (Kennungen `sn1`, `sn2` der Nachricht `nacht`, zwei Stücke zu 12 Std, höchstens 3000 Schritt-Stücke je Stück). Antwortet Health nicht, kommt der Tag beim nächsten Start wieder dran.
+- **Frühere Tage** (seit v342 siehe oben): `stNachholen` rechnet die 30 Tage davor aus Health nach (Kennungen `sn1`, `sn2` der Nachricht `nacht`, zwei Stücke zu 12 Std, höchstens 3000 Schritt-Stücke je Stück). Antwortet Health nicht, kommt der Tag beim nächsten Start wieder dran.
 - **Offen:** frischer Prüfer über die Rechnung (sein Ja). Der Vorschlag darunter bleibt liegen: „bei Stress erstmal heute lassen“.
 
-## Stress: große Analyse und Fassung zum Bauen (24.12., sein Wort: „betreibe exzessive Analyse und finde die beste und schlauste Rechnung heraus“; sein Ja steht aus)
+## Stress seit v342 (24.12., sein Wort: „alles einbauen mit b“)
+Gebaut nach der Fassung unten; im Code `stRechne`, `stHrv`, `stSchlaf`, `stSkala`, `stFrueher`, `stSatz`, `stNachholen`. Beim Bauen festgelegt oder geändert:
+- **Glätten nach Zeit, nicht nach Zahl:** Was 5 min her ist, zählt noch halb, gleich wie dicht gemessen wurde. Nach Zahl gerechnet hätte die Linie nach dichtem Messen bis zu einer halben Stunde geklebt (beim Gegenrechnen gefunden).
+- **SDNN nur als Ersatz**, wenn eine Stunde davor und danach keine RMSSD liegt (× 1,7). Enger gefasst zog eine einzelne unsichere SDNN den Wert allein auf 100.
+- **Schlaf** ist auch der Teil nach dem Einschlafen vor Mitternacht (Nacht des nächsten Tages).
+- **Gespeichert** je Tag `sx` (Rohwert × 100 je Viertelstunde, 40 Tage), `sv` 3 (während des Tages gemerkt) oder 4 (ganzer Tag aus Health nachgeholt); rund 10 KB zusammen. Alle Vergleiche rechnen daraus auf der Skala von heute.
+- **Skala:** Quantile der Viertelstunden der 30 Tage davor, ohne heute; bis 7 Nächte und 7 Tage gleitend von den Startwerten; Abstände mindestens 0,2 und 0,15.
+- **Kacheln „Schnitt“** vergleichen mit früheren Tagen bis zur selben Uhrzeit. Bis v341 stand jeder Vormittag unter normal, weil die Nacht das meiste ausmacht.
+- **Satz:** höher oder ruhiger ab 8 Punkten und außerhalb der mittleren Hälfte; bis 4 Std nach einem Training nennt er das Training; Teil des Tages ab 12 Punkten (Nacht ab 8), ohne die Zeit nach dem Training.
+- **Abend-Frage** (`abZu`, `T.mg[tag].a`, dazu `aw` = Stress wach): 20 bis 3 Uhr, ab 4 Std Messung. **Nach 30 Antworten:** mit den Rohtagen am Server (`track-tag-…`) das Gewicht der HRV gegen sein Gefühl prüfen; bis dahin `[DIAG-st02]` nicht ausbauen.
+- **Offen:** frischer Prüfer (sein Ja); ob 50 und 100 an vielen echten Tagen sitzen.
+
+## Stress: große Analyse und Fassung zum Bauen (24.12., sein Wort: „betreibe exzessive Analyse und finde die beste und schlauste Rechnung heraus“; gebaut in v342)
 **Anlass:** „nachts immer 0 usw. ist irgendwie nicht aussagekräftig“, zwei schwarze Striche im Bogen („sieht kacke aus“). Bogen **B** ist entschieden („1b“): ohne Striche, die Farbe läuft von Blau über Gelb nach Rot wie in der Linie darunter.
 **Daten:** 24 Nächte (Kurven je 5 min) und zwei Rohtage vom Server; Werkzeuge nur im Arbeitsordner, Zahlen seiner Tage nur im Chat. Sieben Rechnungen an denselben Daten: v341, der Vorschlag vom Vormittag mit festen Faktoren, nur Puls, nur HRV, gelernte Skala mit HRV zu einem Drittel und zur Hälfte, Rang in der eigenen Zeit.
 - **Verlässlich (jede zweite Messung gegen die übrigen, 30-min-Mittel, 1 = gleich):** v341 Nacht 0,66, Tag 0,88. Gewicht der HRV 0: 0,53 und 0,94; ¼: 0,74 und 0,95; **⅓: 0,78 und 0,95**; 0,45: 0,80 und 0,93; 0,7: 0,81 und 0,89; 1: 0,80 und 0,82. Ein Drittel ist der beste Ausgleich. Nach Messrauschen gewichtet käme nachts 0,31 heraus, am Tag 0,51. Am Tag laufen Puls und ln RMSSD fast gleich (r −0,7 bis −0,9), nachts kaum (−0,26): Dort bringt die HRV Eigenes. Dass die HRV am Puls hängt, ist bekannt (doi.org/10.1111/psyp.13287).
@@ -136,7 +148,7 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 2. Beide für sich geglättet, halbes Gewicht nach 5 min.
 3. Zwei Drittel Puls, ein Drittel HRV. Ist die HRV älter als 15 min, verliert sie ihr Gewicht bis 60 min; dann zählt der Puls allein (Versatz an seinen Daten rund 1 Punkt).
 4. Skala aus den eigenen letzten 30 Tagen (0, 50, 100 wie oben), auf dem iPhone aus Health geholt (`stNachholen`). Bis 7 Tage da sind, Startwerte (Rohwert −0,1 · 0,45 · 0,8), dann gleitend zu den eigenen.
-5. Üblicher Verlauf je Stunde (Median, mittlere Hälfte) aus denselben 30 Tagen; Satz und Streifen daraus. Aussehen: Tafel `4-streifen`, Empfehlung A (grauer Streifen hinter der Linie), seine Wahl steht aus.
+5. Üblicher Verlauf je Stunde (Median, mittlere Hälfte) aus denselben 30 Tagen; Satz und Streifen daraus. Aussehen: seine Wahl B (gestrichelte Linie).
 6. 30 Tage lang abends „Wie gestresst warst du heute?“ (1 bis 10) wie die Morgen-Abfrage; danach Gewicht und Nutzen daran prüfen.
 - **Preis der gelernten Skala:** Ein dauerhaft stressiger Monat wird zum neuen Normal. Dafür bleiben Ruhepuls, HRV und Erholung mit ihrem Bereich.
 - **Vor dem Bau:** Nur zwei Rohtage bisher, beide mit Training. Beim Bau prüfen: 50 und 100 aus vielen echten Tagen, Stufen 34 und 67 wach, danach ein frischer Prüfer (sein Ja).

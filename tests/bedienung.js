@@ -659,7 +659,7 @@ lauf(async () => {
     const laeuft = async danach => { const x = await aufNur(d => nurTage(d), um(14, 55)); await x.page.evaluate(([a, danach]) => { const hr = [[a - 6e5, 60], [a - 3e5, 60]]; for (let t = a; t <= a + 23 * 6e4; t += 5e3) hr.push([t, 140]); if (danach) hr.push([a + 24 * 6e4 + 3e4, 95]);
       window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], hz: [], st: [] }); }, [um(14, 30).getTime(), danach]); await seite(x.page, 'heute'); await x.page.waitForTimeout(150);
       const r = [await text(x.page, '#v-heute .st-card .st-zt'), await text(x.page, '#v-heute .st-card .st-z b'), (await x.page.$$('#v-heute .st-card .st-tr')).length, x.fehler.length]; await x.browser.close(); return r; };
-    gleich('Training nur an der Uhr läuft: „Training seit 14:30“ mit Band, die Zahl bleibt die davor (22)', await laeuft(false), ['Training seit 14:30', '22', 1, 0]); gleich('Gegenfall: Training vorbei, wieder einzelne Messungen: „live“ (78)', await laeuft(true), ['live · 14:54', '78', 0, 0]);
+    gleich('Training nur an der Uhr läuft: „Training seit 14:30“ mit Band, die Zahl bleibt die davor (22)', await laeuft(false), ['Training seit 14:30', '22', 1, 0]); gleich('Gegenfall: Training vorbei, wieder einzelne Messungen: „live“ (76: 2 % zählt noch die Messung von vor dem Training)', await laeuft(true), ['live · 14:54', '76', 0, 0]);
   });
   teil('schrift', async () => {
     /* Zahlen in der Zahlenschrift, Wörter in der des Texts (DESIGN.md) */
