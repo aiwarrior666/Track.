@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Alter: drei ruhige Entwürfe</title>
+<meta name="claude:search" content="Ruhige, kleine Entwürfe für die Anzeige des biologischen Alters in einer Gesundheits-App: Lichtkranz, kleine Blüte und Linie, dazu der heutige Stand. Man wechselt zwischen den Entwürfen und vier Farbstufen. Dunkle Seite mit leiser Bewegung und einer Liste der Teile darunter, erfundene Beispielwerte.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@600&display=swap">
+<style>
+:root,:root[data-theme]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0A0A0B;color:#F5F5F7;font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:460px;margin:0 auto;padding:20px 16px 32px;display:grid;gap:16px}
+h1{font:600 34px/1.05 Outfit,Inter,sans-serif;margin:0}h1 i{color:#3B82F6;font-style:normal}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;background:#17171A;border-radius:24px;box-shadow:inset 0 0 0 1px #26262b}
+.seg button{appearance:none;border:0;background:none;color:#8A8A90;font:500 15px Inter,sans-serif;height:46px;border-radius:24px;cursor:pointer;display:flex;gap:7px;align-items:center;justify-content:center;padding:0 4px}
+.seg button[aria-pressed=true]{color:#F5F5F7;background:#212124;box-shadow:inset 0 0 0 1px #4a4a52}
+.seg button:focus-visible{outline:2px solid #7AA7FF;outline-offset:2px}
+.gross button{font:600 20px Outfit,Inter,sans-serif}.gross button:first-child{font:500 15px Inter,sans-serif}
+.p{width:10px;height:10px;border-radius:50%;flex:none}
+.buehne{position:relative;height:232px;transition:height .3s}.buehne.heute{height:330px}.buehne.linie{height:176px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zahl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.zahl b{font-weight:300;font-size:46px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.zahl small{color:#A9A9B0;font-size:13px;margin-top:5px}.zahl span{font-weight:600;font-size:13px;margin-top:4px}.heute .zahl b{font-size:54px}.linie .zahl{place-content:start center;padding-top:6px}.linie .zahl b{font-size:58px}.linie .zahl span{font-size:15px}.blume .zahl b{font-size:34px}.blume .zahl small{display:none}.blume .zahl span{display:none}.unter{display:none;text-align:center;font-weight:600;font-size:15px;margin:-6px 0 0}.liste{background:#17171A;border-radius:24px;box-shadow:inset 0 0 0 1px #26262b;padding:4px 16px}.liste div{display:grid;grid-template-columns:104px minmax(0,1fr) 40px;gap:12px;align-items:center;height:48px;font-size:15px}.liste div+div{border-top:1px solid #232327}.liste em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.bahn{position:relative;height:3px;border-radius:2px;background:#2C2C30}.bahn i{position:absolute;top:0;bottom:0;border-radius:2px}.bahn b{position:absolute;top:-3px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#F5F5F7;box-shadow:0 0 0 2.5px #17171A}
+h2{font:600 24px/1.1 Outfit,Inter,sans-serif;margin:0}
+p{margin:6px 0 0;color:#B4B4BB}.klein{font-size:13px;color:#8A8A90;margin:0}
+@media(max-width:370px){.seg button{font-size:13px;gap:5px;padding:0 2px}.p{width:8px;height:8px}.zahl b{font-size:46px}.zahl span{font-size:13px}}
+</style></head><body><main>
+<h1>Alter<i>.</i></h1>
+<div class="seg gross" id="wahl" role="group" aria-label="Entwurf"></div>
+<div class="buehne" id="buehne"><canvas id="cv" role="img" aria-label="Animierte Form zum biologischen Alter"></canvas><div class="zahl"><b id="z"></b><small>Biologisches Alter</small><span id="d"></span></div></div>
+<p class="unter" id="u"></p>
+<div class="liste" id="liste"></div>
+<div class="seg" id="stufe" role="group" aria-label="Wie gut"></div>
+<div><h2 id="t"></h2><p id="s"></p></div>
+<p class="klein">Werte erfunden, echtes Alter 38,0.</p>
+</main><script>{
+const $=q=>document.getElementById(q),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,kl=(x,a=0,b=1)=>x<a?a:x>b?b:x,gl=(x,m,b)=>Math.exp(-(((x-m)/b)**2)),TAU=Math.PI*2;
+// Farbstufen: innen, Mitte, außen
+const F=[['#7E1D2A','#FF453A','#FF9A86'],['#7C5600','#FFD60A','#FFEFA0'],['#0B5A34','#30D158','#A6F5BC'],['#2F6BF0','#6366F1','#A78BFA']].map(l=>l.map(hex));
+const ramp=(f,u)=>u<.5?mix(f[0],f[1],u*2):mix(f[1],f[2],u*2-1);
+const ST=[{n:'Rot',a:43.1,g:[0,0,1,0,2,1,0]},{n:'Gelb',a:39.6,g:[1,2,0,1,2,1,1]},{n:'Grün',a:36.4,g:[2,3,1,2,2,3,2]},{n:'Signatur',a:33.2,g:[3,3,2,3,3,3,3]}],ECHT=38;
+const EN=[
+ {k:'Heute',kl:'heute',t:'Jahresringe',s:'Der Stand in der App, hier schon in den vier Farben.'},
+ {k:'A',kl:'',t:'Lichtkranz',s:'Ein stiller Schein um deine Zahl, wie eine Sonnenfinsternis. Er wandert ganz langsam. Sonst bewegt sich nichts.'},
+ {k:'B',kl:'blume',t:'Kleine Blüte',s:'Sieben schlichte Blätter, eins je Teil. Länge und Farbe sagen, wie gut der Teil ist. Sie atmet nur ganz leicht.'},
+ {k:'C',kl:'linie',t:'Linie',s:'Rechts jünger, links älter, wie in der Liste darunter. Der weiße Punkt ist dein biologisches Alter, der graue dein echtes. Dazwischen glänzt leise der Abstand.'}];
+const TEILE=['VO2max','Ruhepuls','Schritte','Kraft','Schlaf'],JA=[['+1,4'],['+0,6'],['−0,5'],['−1,2']];
+const cv=$('cv'),c=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,en=1,st=3,mf=F[3].map(x=>x.slice()),ml=Array(7).fill(1),mg=Array.from({length:7},()=>F[3].map(x=>x.slice())),unr=0,alt=ST[3].a,neu=0,tl=0,raf=0;
+const farb=(d,z,k)=>d.forEach((x,i)=>{for(let j=0;j<3;j++)x[j]+=(z[i][j]-x[j])*k});
+function masse(){const r=cv.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*q;cv.height=H*q;c.setTransform(q,0,0,q,0,0);if(still)bild(2e3)}
+const schein=(r,a)=>{const g=c.createRadialGradient(W/2,H/2,r*.2,W/2,H/2,r);g.addColorStop(0,css(mf[1],a));g.addColorStop(.55,css(mf[1],a*.35));g.addColorStop(1,css(mf[1],0));c.fillStyle=g;c.fillRect(0,0,W,H)};
+// Heute
+function ringe(t,k,ph,R){const n=Math.round(alt),m=Math.max(n,ECHT),ri=R*.5,dr=(R*.97-ri)/(m-1);c.globalCompositeOperation='source-over';
+ for(let q=0;q<m;q++){const da=q<n,jung=q===n-1,w=gl(q/m,ph*1.35,.13)*(1-ph);c.beginPath();for(let i=0;i<=120;i++){const a=i/120*TAU,f=1+(.03*Math.sin(2*a+.7+q*.09+t*.1)+.022*Math.sin(3*a-1.1-q*.13-t*.13))*(.35+.65*q/m),r=(ri+dr*q*k)*f;c[i?'lineTo':'moveTo'](W/2+Math.cos(a)*r,H/2+Math.sin(a)*r)}
+  c.setLineDash(da?[]:[1.5,5]);c.strokeStyle=css(ramp(mf,q/m),k*(jung?1:da?.3+.35*q/n+.5*w:.4));c.lineWidth=jung?2.2:1.1;c.stroke()}c.setLineDash([])}
+const glanz=(x,y,r,f,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,css(f,a));g.addColorStop(.4,css(f,a*.42));g.addColorStop(1,css(f,0));c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
+// A Lichtkranz: Schein hinter einer dunklen Scheibe, eine feine Kante
+function kranz(t,k){const R=84,x0=W/2,y0=H/2,N=72;c.globalCompositeOperation='lighter';
+ for(let i=0;i<N;i++){const a=i/N*TAU,h=.5+.5*Math.cos(a-t*.16+.9),l=.32+.68*h*h;glanz(x0+Math.cos(a)*R,y0+Math.sin(a)*R,15+17*l,ramp(mf,.18+.64*h),k*(.05+.10*l))}
+ c.globalCompositeOperation='source-over';c.fillStyle='#0A0A0B';c.beginPath();c.arc(x0,y0,R,0,TAU);c.fill();c.lineCap='butt';
+ for(let i=0;i<120;i++){const a=i/120*TAU,h=.5+.5*Math.cos(a-t*.16+.9);c.strokeStyle=css(mix([10,10,11],ramp(mf,.3+.6*h),k*(.3+.7*h*h)),1);c.lineWidth=1+.9*h;c.beginPath();c.arc(x0,y0,R,a,a+TAU/120+.012);c.stroke()}}
+// B kleine Blüte: gefüllte Blätter, eine Lage
+function blume(t,k){const x0=W/2,y0=H/2,r0=40;c.globalCompositeOperation='source-over';
+ for(let p=0;p<7;p++){const a=p/7*TAU-Math.PI/2,L=(34+34*ml[p])*k*(1+.018*Math.sin(t*.9)),b=21+4*ml[p];c.save();c.translate(x0,y0);c.rotate(a);
+  const g=c.createLinearGradient(r0,0,r0+L,0);g.addColorStop(0,css(mg[p][1],.05));g.addColorStop(1,css(mg[p][1],.5));c.fillStyle=g;c.beginPath();c.moveTo(r0,0);c.bezierCurveTo(r0+L*.18,-b,r0+L*.72,-b*.92,r0+L,0);c.bezierCurveTo(r0+L*.72,b*.92,r0+L*.18,b,r0,0);c.fill();c.strokeStyle=css(ramp(mg[p],.62),.85);c.lineWidth=1.2;c.stroke();c.restore()}}
+// C Linie: Abstand zwischen biologischem und echtem Alter
+function linie(t,k){const y=H-30,x=v=>W*(.5-(v-ECHT)/16),a=x(ECHT),b=a+(x(alt)-a)*k;c.globalCompositeOperation='source-over';c.lineCap='round';c.lineWidth=3;c.strokeStyle='#26262b';c.beginPath();c.moveTo(6,y);c.lineTo(W-6,y);c.stroke();
+ const g=c.createLinearGradient(a,0,b||1,0);g.addColorStop(0,css(mf[0],1));g.addColorStop(1,css(ramp(mf,.7),1));c.globalCompositeOperation='lighter';glanz(b,y,26+2*Math.sin(t*.9),mf[1],.45);c.globalCompositeOperation='source-over';c.strokeStyle=g;c.lineWidth=4;c.beginPath();c.moveTo(a,y);c.lineTo(b,y);c.stroke();
+ const u=(t*.16)%1.5,sx=a+(b-a)*u;if(u<1&&!still){c.save();c.beginPath();c.rect(Math.min(a,b),y-2,Math.abs(b-a),4);c.clip();glanz(sx,y,20,[255,255,255],.75);c.restore()}
+ c.fillStyle='#8A8A90';c.beginPath();c.arc(a,y,4,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(b,y,6,0,TAU);c.fill();c.fillStyle='#8A8A90';c.font='13px Inter,system-ui,sans-serif';c.textAlign='center';c.fillText('echt 38,0',a,y+25)}
+const MAL=[ringe,kranz,blume,linie];
+function bild(jetzt){if(!neu)neu=tl=jetzt;const dt=Math.min(.05,(jetzt-tl)/1e3),t=still?3:(jetzt-neu)/1e3+3,k=still?1:1-Math.pow(1-kl((jetzt-neu)/1500),3),e=still?1:1-Math.pow(.02,dt),z=ST[st];tl=jetzt;
+ farb(mf,F[st],e);z.g.forEach((g,p)=>{farb(mg[p],F[g],e);ml[p]+=([.18,.45,.75,1][g]-ml[p])*e});unr+=([1,.5,.12,0][st]-unr)*e;alt+=(z.a-alt)*e;if(Math.abs(alt-z.a)<.03)alt=z.a;
+ c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);const R=Math.min(W,H)*.47,ph=still?.5:(t*58/60)%1;if(!en)schein(R*1.25,.13);MAL[en](t,k,ph,R);
+ $('z').textContent=alt.toFixed(1).replace('.',',');if(!still)raf=requestAnimationFrame(bild)}
+function text(){const z=ST[st],j=z.a-ECHT,f=F[st];$('d').textContent=Math.abs(j).toFixed(1).replace('.',',')+' Jahre '+(j<0?'jünger':'älter');$('d').style.cssText=st===3?'background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent':'color:'+css(f[1],1);
+ $('buehne').className='buehne '+EN[en].kl;$('u').textContent=$('d').textContent;$('u').style.cssText=$('d').style.cssText+';display:'+(en===2?'block':'none');
+ $('liste').innerHTML=TEILE.map((n,p)=>{const g=z.g[p],w=[-34,-16,14,36][g]*(1-.06*p),fa=g===3?'linear-gradient(90deg,#3B82F6,#8B5CF6)':css(F[g][1],1);return`<div><span>${n}</span><span class="bahn"><i style="left:${Math.min(50,50+w)}%;width:${Math.abs(w)}%;background:${fa}"></i><b style="left:${50+w}%"></b></span><em style="color:${g===3?'#818CF8':css(F[g][1],1)}">${JA[g][0]}</em></div>`}).join('');
+ $('t').textContent=(en?EN[en].k+': ':'Heute: ')+EN[en].t;$('s').textContent=EN[en].s;
+ document.querySelectorAll('#wahl button').forEach((b,i)=>b.setAttribute('aria-pressed',i===en));document.querySelectorAll('#stufe button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st));if(still)bild(2e3)}
+$('wahl').innerHTML=EN.map((e,i)=>`<button type="button" id="w${i}" aria-label="${i?'Entwurf '+e.k+', '+e.t:'Heutiger Stand'}">${e.k}</button>`).join('');
+$('stufe').innerHTML=ST.map((s,i)=>`<button type="button" id="s${i}"><i class="p" style="background:${i===3?'linear-gradient(135deg,#3B82F6,#8B5CF6)':css(F[i][1],1)}"></i>${s.n}</button>`).join('');
+document.querySelectorAll('#wahl button').forEach((b,i)=>b.onclick=()=>{en=i;neu=0;text()});document.querySelectorAll('#stufe button').forEach((b,i)=>b.onclick=()=>{st=i;text()});
+document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden&&!still){tl=performance.now();raf=requestAnimationFrame(bild)}});
+const ro=new ResizeObserver(masse);ro.observe(cv);text();masse();if(!still)raf=requestAnimationFrame(bild);
+}</script></body></html>
