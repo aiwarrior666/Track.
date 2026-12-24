@@ -45,7 +45,7 @@ lauf(async () => {
   teil('zeitraum', async () => {
     const { browser, page, fehler } = await auf(); await seite(page, 'gewicht', 'gewicht'); await page.click('#v-gewicht [data-w="range"][data-r="90"]'); await page.waitForTimeout(100); await page.reload(); await page.waitForTimeout(250); await seite(page, 'gewicht', 'gewicht');
     const an = pg => pg.$eval('#v-gewicht [data-w="range"][aria-pressed="true"]', x => x.textContent); gleich('Zeitraum beim Gewicht bleibt nach dem Neustart', await an(page), '3 M');
-    await page.click('#v-gewicht [data-w="range"][data-r="28"]'); gleich('… 4 W ist der Normalfall und steht nicht im Speicher', [await an(page), 'wzr' in (await gespeichert(page)).E], ['4 W', false]);
+    await page.click('#v-gewicht [data-w="range"][data-r="28"]'); gleich('… selbst gewählt gilt auch 4 W als Wahl (sonst weicht die App auf einen längeren Zeitraum aus)', [await an(page), (await gespeichert(page)).E.wzr], ['4 W', '28']);
     gleich('keine Fehler', fehler, []); await browser.close();
     /* vier Monate nicht gewogen: der Verlauf steht trotzdem da, oben steht, wie alt die Zahl ist */
     const y = await auf(d => { const w = {}; for (let i = 120; i < 200; i += 10) w[vor(i)] = 80 - i / 100; d.W.entries = w; }); await seite(y.page, 'gewicht', 'gewicht');
