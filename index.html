@@ -5411,7 +5411,7 @@ function normK(o) {
          seit (G7): Tag, an dem die Einheit angelegt oder zurückgeholt wurde; Runden davor zählen ohne sie (planRunde). Fehlt bei Einheiten von früher: schon immer im Plan. */
   /* Übersprungene Pläne (v93 bis v302): aus[Tag][Plan] = 1. Seit G2 gibt es kein Überspringen mehr; alte Einträge bleiben gespeichert und zählen nicht. */
   /* wl: was beim Beenden des letzten Trainings nach dem Plan noch offen war, für „Weiter trainieren“ (lWieder): { d Tag, p Einheit des Plans, l Übungen in ihrer Folge wie in live, nur mit den offenen Sätzen,
-     x neu gewählte Übungen ohne Satz } */
+     (erledigte nur als Platz), x neu gewählte Übungen ohne Satz } */
   if (o && o.wl && isKey(o.wl.d) && typeof o.wl.p === 'string' && o.wl.p && Array.isArray(o.wl.l)) { const l = normLI(o.wl.l), x = {}; for (const id in o.wl.x || {}) { const q = o.wl.x[id]; if (q && typeof q === 'object' && q.n) x[id] = q; } if (l.length) out.wl = Object.assign({ d: o.wl.d, p: o.wl.p, l }, Object.keys(x).length ? { x } : {}); }
   out.aus = {};
   if (o && o.aus && typeof o.aus === 'object') for (const d in o.aus) { const a = o.aus[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.aus[d] = out.aus[d] || {})[id] = 1; }
@@ -6436,7 +6436,7 @@ function paintUW(weich) {   // weich: zweiter Anlauf mit suchWeich, wenn genau n
   if (schon) h = '<p class="note uw-leer">Schon in dieser Einheit.</p>' + h;
   else if ((w.length || uw.mus || uw.ger) && !zeilen) {
     /* Der Filter verdeckt die Treffer (Nacht 23./24.12.; „kreuz“ bei Schultern sagte „Nichts gefunden“ und bot an, Kreuzheben neu anzulegen): sagen, wie viele es ohne ihn sind */
-    if (!weich && w.length && !ohne) { const f = suchWeich(uw.q); if (f && KK.L.some(k => !k.sek && f(k.q) != null)) return paintUW(f); }
+    if (!weich && w.length && !ohne) { const f = suchWeich(uw.q); if (f && (KK.L.some(k => !k.sek && f(k.q) != null) || (!uw.nurKat && kExs().some(x => uw.used.indexOf(x.id) < 0 && f(suchText(x.n)) != null)))) return paintUW(f); }
     h += ohne ? '<p class="note uw-leer">Mit diesem Filter nichts gefunden.</p><ul class="entries uw-l">' + mehrZ('data-uw="ohnef"', 'Ohne Filter', ohne) + '</ul>' : '<p class="note uw-leer">Nichts gefunden.</p>';
   } else if (ohne > zeilen && zeilen < 10) h += '<ul class="entries uw-l">' + mehrZ('data-uw="ohnef"', 'Ohne Filter', ohne) + '</ul>';   // auch Muskel und Gerät ohne Treffer (19 Paare) nie ein leeres Blatt
   if (roh && !uw.nurKat && !uw.vorschau && !schon && !da) { const an = !!(uw.wahl && uw.wahl.neu === roh), z = actRow('data-uw="neu"' + (an ? ' aria-current="true"' : ''), '„' + esc(roh) + '“ neu anlegen', true);
@@ -7191,10 +7191,14 @@ function lWieder(d) {
   /* Dieselbe Einheit am selben Tag (K.wl): Erledigtes aus dem Tag, dahinter die offenen Sätze genau wie beim Beenden, samt „Nur heute“ Getauschtem, eigenem Gewicht, Super- und Dropsatz.
      Sonst (von Hand geändert, eingelesen) nach dem Plan, die fehlenden Sätze mit den Werten des letzten */
   const wlA = K.wl && K.wl.d === d && K.wl.p === m.plan ? K.wl : null;
-  if (wlA && wlA.x) { const ex = {}; for (const id in wlA.x) if (!K.ex[id]) { ex[id] = wlA.x[id]; uwNeu.add(id); } if (Object.keys(ex).length) kdoc.patch({ ex }); }   // eine heute neu gewählte Übung ohne Satz hat uwAufraeumen weggeräumt
-  const wlG = wlA && wlA.l.filter(w => K.ex[w.id]);
-  const items = wlG ? wlG.map((w, i, l) => { const x = day.find(o => o.id === w.id), sets = (x ? fertig(x).sets : []).concat(clone(w.sets)); return Object.assign({ id: w.id, sets }, w.dr && sets.length > 1 ? { dr: 1 } : {}, w.su && i < l.length - 1 ? { su: 1 } : {}, w.sk && !x ? { sk: 1 } : {}); }).filter(it => it.sets.length)
-      .concat(day.filter(x => !wlG.some(w => w.id === x.id)).map(fertig)) : plan.map((it, i) => { const x = day.find(o => o.id === it.id), li = x ? fertig(x) : { id: it.id, sets: liveSets(it.id, soll(it), dl ? 0 : it.dr, undefined, dl) };
+  /* Eine heute neu gewählte Übung ohne Satz hat uwAufraeumen weggeräumt: wieder da, außer es gibt inzwischen eine mit demselben Namen */
+  const statt = {};
+  if (wlA && wlA.x) { const ex = {}, gl = n => String(n).trim().toLowerCase(); for (const id in wlA.x) if (!K.ex[id]) { const da = kExs().find(q => gl(q.n) === gl(wlA.x[id].n)); if (da) statt[id] = da.id; else { ex[id] = wlA.x[id]; uwNeu.add(id); } } if (Object.keys(ex).length) kdoc.patch({ ex }); }
+  const wlG = wlA && wlA.l.map(w => statt[w.id] ? Object.assign({}, w, { id: statt[w.id] }) : w).filter((w, i, l) => K.ex[w.id] && l.findIndex(q => q.id === w.id) === i);
+  /* Folge der Sätze wie im Training: erledigte aus dem Tag (die ersten gehören zu einer früheren Einheit), dazwischen die offenen, so bleibt der Dropsatz der letzte */
+  const mitOffen = (w, x) => { const f = x ? fertig(x).sets : [], v = w.sets.filter(q => q.done).length, r = f.splice(0, Math.max(0, f.length - v)); w.sets.forEach(q => { if (!q.done) r.push(clone(q)); else if (f.length) r.push(f.shift()); }); return r.concat(f); };
+  const items = wlG ? wlG.map((w, i, l) => { const x = day.find(o => o.id === w.id), sets = mitOffen(w, x); return Object.assign({ id: w.id, sets }, w.dr && sets.length > 1 ? { dr: 1 } : {}, w.su && i < l.length - 1 ? { su: 1 } : {}, w.sk ? { sk: 1 } : {}); }).filter(it => it.sets.length)
+      .concat(day.filter(x => !wlG.some(w => w.id === x.id)).map(x => Object.assign(fertig(x), kDrop(d, x.id) && x.sets.length > 1 ? { dr: 1 } : {}))) : plan.map((it, i) => { const x = day.find(o => o.id === it.id), li = x ? fertig(x) : { id: it.id, sets: liveSets(it.id, soll(it), dl ? 0 : it.dr, undefined, dl) };
     if (x && !(kDrop(d, it.id) && li.sets.length > 1)) { const l = li.sets[li.sets.length - 1]; while (li.sets.length < soll(it)) li.sets.push({ w: l.w, r: l.r, done: false }); }
     return Object.assign(li, (x ? (kDrop(d, it.id) || (it.dr && !dl && x.sets.length < soll(it))) && li.sets.length > 1 : it.dr && !dl && it.sets > 1) ? { dr: 1 } : {}, it.su && i < plan.length - 1 ? { su: 1 } : {}); })   // N1: Erledigtes mit dem Dropsatz des Tages; v331: ein ausgelassener steht offen wieder als Dropsatz da
     .concat(day.filter(x => !plan.some(it => it.id === x.id)).map(x => Object.assign(fertig(x), kDrop(d, x.id) && x.sets.length > 1 ? { dr: 1 } : {})));
@@ -7414,7 +7418,7 @@ $('#lform').addEventListener('click', e => {
     /* Doppeltipp: Springt nach dem Haken die nächste Übung an dieselbe Stelle, hakte der zweite Tipp auch sie ab (Supersatz; Nacht 23./24.12.) */
     if (performance.now() - lSpr < 450) return;
     const s = it.sets[+t.dataset.s], iVor = lI;
-    if (s.done && korr === lI + ':' + t.dataset.s) { lJ = null; if (undone(it) < 0) lWeiter(); paintL(); return saveLive(); }
+    if (s.done && korr === lI + ':' + t.dataset.s) { lJ = null; if (undone(it) < 0) lWeiter(); if (lI !== iVor) lSpr = performance.now(); paintL(); return saveLive(); }
     if (!s.done && !(Math.round(Number(String(s.r).replace(',', '.'))) >= 1)) return lZahl(it, +t.dataset.s, 'r');   // ohne Wiederholungen: gleich das Zahlenblatt dieses Satzes (Nacht 23./24.12.; bis v336 nur eine rote Zeile unten)
     /* Übung mit Gewicht laut Katalog, aber keins eingetragen: einmal das Zahlenblatt für kg; ein zweiter Haken gilt (Nacht 23./24.12.: sonst stand „– kg × 8“ da und schlug sich beim nächsten Mal wieder vor) */
     { const kt = !s.done && !lNum(s)[0] && exKat(it.id), k = it.id + ':' + t.dataset.s;
@@ -7540,7 +7544,7 @@ $('#lform').addEventListener('submit', e => {
     if ((mA && Array.isArray(mA.dr)) || neuDr.join() !== ids.filter(id => kDrIn(pl && pl.items, id)).join()) q.meta[Lw.date].dr = neuDr; }
   /* Für „Weiter trainieren“: die Übungen in ihrer Folge mit den Sätzen, die offen blieben; nur vom letzten Training (Nacht 23./24.12.) */
   { const x = {}; Lw.items.forEach(it => { if (uwNeu.has(it.id) && !day[it.id]) x[it.id] = K.ex[it.id]; });
-    q.wl = Lw.plan && K.plans[Lw.plan] ? { d: Lw.date, p: Lw.plan, l: Lw.items.map(it => Object.assign({}, it, { sets: it.sets.filter(s => !s.done) })), x: Object.keys(x).length ? x : null } : null; }
+    q.wl = Lw.plan && K.plans[Lw.plan] ? { d: Lw.date, p: Lw.plan, l: Lw.items.map(it => Object.assign({}, it, { sets: it.sets.map(s => s.done ? { w: '', r: '', done: true } : s) })), x: Object.keys(x).length ? x : null } : null; }
   const tagL = Lw.date;
   Lw = null; kdoc.patch(q);
   tSub = 'kraft'; closeL(); liveTick(); openR(tagL);
@@ -10023,6 +10027,9 @@ function toastOrt() {
   const t = toastEl.getBoundingClientRect(); if (d.scrollHeight > d.clientHeight + 1 || ![...d.querySelectorAll('button,input,a')].some(b => { if (toastEl.contains(b)) return false; const r = b.getBoundingClientRect(); return r.width && r.bottom > t.top && r.top < t.bottom && r.right > t.left && r.left < t.right; })) return;
   const o = d.getBoundingClientRect().top, h = toastEl.offsetHeight; if (o >= h + 24 + (parseFloat(getComputedStyle(randMass).paddingTop) || 0)) toastEl.style.bottom = (innerHeight - o + 12) + 'px';
 }
+/* Beim Scrollen eines Blatts kommt seine Fußzeile ins Bild (320 px): Ort neu */
+let tOrtR = 0;
+document.addEventListener('scroll', e => { if (toastEl.hidden || tOrtR || !e.target.contains || !e.target.contains(toastEl) || e.target === document) return; tOrtR = requestAnimationFrame(() => { tOrtR = 0; if (!toastEl.hidden) toastOrt(); }); }, true);
 /* Hinweis ohne „Rückgängig“, einige Sekunden lang; in einem offenen Blatt liegt er im Blatt (siehe unten) */
 function melde(t) {
   toastOff(); toastEl.firstElementChild.textContent = t; toastEl.classList.add('nur');
