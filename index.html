@@ -666,7 +666,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .al-d{margin-top:6px;font-size:var(--t-text);font-weight:600}
 .al:not(.alt) .al-d{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent}
 .al.alt .al-d{color:var(--orange-text)}
-.al-tp{display:grid;gap:8px;padding:14px 16px}
+.al-tp{display:grid;gap:8px;padding:14px 16px;width:100%;font:inherit;color:inherit;text-align:left}
 .al-tk{display:flex;align-items:baseline;justify-content:space-between}
 .al-tk small{font-size:var(--t-klein);color:var(--muted)} .al-tk b{font-family:var(--mono);font-weight:400;font-size:var(--t-blatt);color:var(--ink)}
 .al-sk{position:relative;height:18px;background:repeating-linear-gradient(90deg,var(--line) 0 1.5px,transparent 1.5px 6px);border-radius:3px}
@@ -1677,7 +1677,7 @@ small .pokal{margin:0 0 0 .3em}
 .gl1{stop-color:var(--amb-c)}
 .gf0{stop-color:var(--amb-c);stop-opacity:.18}
 .gf1{stop-color:var(--amb-c)}
-.g-scrub circle{fill:var(--amb-c)}
+.g-scrub circle{fill:var(--sf,var(--amb-c))}
 /* Ablesen (v257, sein Wort 10.12.: „minimalistischer, einfach kleine Zahl mit gleichem Hintergrund wie die Box und Uhrzeit, clean“): kein sichtbares Schild, der Grund deckt nur das Gitter ab;
    Wert klein und kräftig, Zeit leise dahinter; Punkt in der Farbe der Linie an der Stelle (--sf, Kurven der Nacht), sonst in der Farbe des Bereichs */
 svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
@@ -3550,7 +3550,7 @@ let S = { routines: [], running: null };   // Routinen aus der Zeit bis v74: nic
 let LY = {};                               // ihr Tagesprotokoll: Jahr -> { Datum: { routineId: { s: Sekunden, d: 0|1 } } }
 let lastDay = '';
 let W = { goal: null, goalFrom: null, entries: {} };   // Gewicht: Ziel + { Datum: kg }
-let view = 'heute', wRange = '28';
+let view = 'heute';
 let MF = { fixed: {} };                    // Finanzen (nur noch Daten, siehe unten): feste Posten { id: {...} }
 let MY = {};                               // Finanzen: Jahr -> { tx: { id: {...} } }
 const VIEWS = ['heute', 'gewicht', 'training'];   // Planer und Finanzen ausgebaut (19.12., PLAN-AUSBAU.md); gespeicherte Reihenfolgen und Startseiten mit den alten Namen fallen in tabFolge und show heraus
@@ -3633,6 +3633,7 @@ function normE(o) {
     if (o.diskret === 1) out.diskret = 1;
     if (o.kw === 1) out.kw = 1;
     if (o.schnitt === 14) out.schnitt = 14;
+    if (['90', '182', '365', 'all'].indexOf(o.wzr) >= 0) out.wzr = o.wzr;   // Zeitraum beim Gewicht (fehlt = 4 Wochen)
     if (['dur', 'rek', 'bes', 'kraft', 'p'].indexOf(o.kStat) >= 0) out.kStat = o.kStat === 'p' ? 'kraft' : o.kStat;   // Statistik im Jahr (v152); „Verbesserung je Monat“ wird seit v272 Kraft
     if (['n', 'zeit', 'pace', 'eff'].indexOf(o.cStat) >= 0) out.cStat = o.cStat;
     if (Number.isInteger(o.cZiel) && o.cZiel >= 1 && o.cZiel <= 2000) out.cZiel = o.cZiel;   // Ziel je Monat in km (v153)
@@ -3948,8 +3949,8 @@ function chartSVG(pts, t0) {
   const wAx = v => kg(v, sk.step % 1 ? 1 : 0) + ' kg', L = gSpalte(sk, wAx);
   const X = t => L + (t - tMin) / (tMax - tMin) * (VW - L - R), Y = v => T + (hi - v) / (hi - lo) * (VH - T - B);
   const f = n => n.toFixed(1), base = VH - B;
-  const tip = e => (e.t === t0 ? 'Heute' : DF_SHORT.format(dayDate(e.t))) + ' · ' + kg(e.w, 1) + ' kg · Schnitt ' + kg(e.m, 1);
-  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Gewichtsverlauf mit ' + schnittT() + '"' + scrubAttr(pts.map(e => [X(e.t), Y(e.m), tip(e)])) + '>';
+  const tip = e => (e.t === t0 ? 'Heute' : dKurzJ(keyOf(dayDate(e.t)))) + ' · ' + kg(e.w, 1) + ' kg · Schnitt ' + kg(e.m, 1);
+  let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Gewichtsverlauf mit ' + schnittT() + '" style="--sf:var(--pf-gewicht)"' + scrubAttr(pts.map(e => [X(e.t), Y(e.m), tip(e)])) + '>';
   s += gAchseY(sk, Y, VW, wAx, L);
   if (showGoal) s += '<line class="g-goal" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(W.goal)) + '" y2="' + f(Y(W.goal)) + '"/>' +
     '<text text-anchor="end" x="' + (VW - 12) + '" y="' + f(Y(W.goal) - 5) + '">Ziel ' + kg(W.goal) + '</text>';
@@ -4051,12 +4052,13 @@ function gewichtRender() {
   }
   const tempo = rate == null ? '' : '<span class="' + (W.goal == null || reached || kg(Math.abs(rate)) === '0,0' ? '' : wider ? 'down' : 'up') + '">' + signed(rate) + ' kg/Woche</span>';
   /* Ohne Wochenleiste (v270, sein Wort 12.12.: „bei Finanzen und Gewicht den Kalender rausnehmen“) */
-  let h = '<section class="hero w-hero"><p class="date">Gewicht · ' + schnittT() + '</p>' +
+  let h = '<section class="hero w-hero"><p class="date">Gewicht · ' + (ago > 7 ? 'zuletzt ' + when : schnittT()) + '</p>' +
     '<h1><span class="num">' + kg(last.m) + '</span><span class="unit">kg</span></h1>' +
     (tempo || zielDatum ? '<p class="sub">' + [tempo, zielDatum].filter(Boolean).join(' · ') + '</p>' : '') + '</section>';
 
-  const from = wRange === 'all' ? -Infinity : t0 - (Number(wRange) - 1);
-  const pts = all.filter(e => e.t >= from);
+  /* Zeitraum: gemerkt (E.wzr) wie in den Blättern; gibt es darin zu wenige Einträge, der nächste, in dem sich etwas zeigen lässt */
+  const zrs = ['28', '90', '182', '365', 'all'], imZr = r => r === 'all' ? all : all.filter(e => e.t >= t0 - (Number(r) - 1)), wahl = E.wzr || '28';
+  const wRange = all.length < 2 ? wahl : zrs.slice(zrs.indexOf(wahl)).find(r => imZr(r).length >= 2) || 'all', pts = imZr(wRange);
   /* Bausitzung 2 (sein Wort 21.12.: „ein einheitliches System für alles, was man einstellen kann“, seine Wahl 2A): derselbe Schalter wie im Fortschritt und in den Blättern,
      dieselben Stufen, links der gezeigte Zeitraum; bis v328 Chips „4 Wochen | 3 Monate | Alles“ */
   h += zrZeile(pts.length ? zrText(keyOf(dayDate(pts[0].t)), keyOf(dayDate(pts[pts.length - 1].t))) : '', [['28', '4 W'], ['90', '3 M'], ['182', '6 M'], ['365', '1 J'], ['all', 'Alles']].map(r => ['data-w="range" data-r="' + r[0] + '"', r[1], wRange === r[0]]));
@@ -4090,11 +4092,11 @@ function wKlick(e) {
   else if (a === 'add') openW('entry');
   else if (a === 'edit') openW('entry', t.dataset.k);
   else if (a === 'goal') openW('goal');
-  else if (a === 'range') { wRange = t.dataset.r; renderWeight(); }
+  else if (a === 'range') { setE({ wzr: t.dataset.r === '28' ? null : t.dataset.r }); renderWeight(); }
 }
 
 const wdlg = $('#wsheet');
-let wMode = 'entry', wAuto = '';   // wAuto: der Wert, den das Blatt selbst ins Feld geschrieben hat
+let wMode = 'entry', wAuto = '', wAlt = '';   // wAuto: der Wert, den das Blatt selbst ins Feld geschrieben hat; wAlt: der Eintrag, der geändert wird (ein neues Datum verschiebt ihn)
 const dec = v => {
   const s = String(v).trim();
   return /^\+?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(s) ? Number(s.replace(',', '.')) : NaN;
@@ -4105,22 +4107,23 @@ function fillEntry(k, keep) {
   const has = typeof W.entries[k] === 'number', list = wList();
   $('#ws-title').textContent = has ? 'Eintrag ändern' : 'Gewicht eintragen';
   if (!keep) $('#w-val').value = wAuto = has ? kg2(W.entries[k]) : list.length ? kg2(list[list.length - 1].w) : '';
-  $('#w-del').hidden = !has;
+  $('#w-del').hidden = !has; wLeer();
 }
 function openW(mode, date) {
-  wMode = mode;
+  wMode = mode; delete $('#w-save').dataset.undo;
   $('#w-err').hidden = true;
   if (mode === 'goal') {
     const t = withTrend(wList());
     $('#ws-title').textContent = 'Zielgewicht';
     $('#w-date-fld').hidden = true;
     $('#w-val').value = W.goal != null ? kg(W.goal) : t.length ? kg(t[t.length - 1].m) : '';
-    $('#w-del').hidden = W.goal == null; $('#w-del').textContent = 'Ziel entfernen';
+    $('#w-del').hidden = W.goal == null; $('#w-del').textContent = 'Ziel entfernen'; wLeer();
   } else {
     const tk = todayKey(), k = date || tk;
     $('#w-date-fld').hidden = false;
     $('#w-date').max = tk; $('#w-date').value = k;
     $('#w-del').textContent = 'Eintrag löschen';
+    wAlt = typeof W.entries[k] === 'number' ? k : '';
     fillEntry(k);
   }
   openDlg(wdlg);
@@ -4129,14 +4132,20 @@ function openW(mode, date) {
 function closeW() { closeDlg(wdlg); }
 $('#ws-close').addEventListener('click', closeW);
 wdlg.addEventListener('click', e => { if (e.target === wdlg) closeW(); });
-$('#w-date').addEventListener('change', () => { const k = $('#w-date').value; if (isKey(k)) fillEntry(k, $('#w-val').value !== wAuto); });
-const stepKg = d => { const n = parseKg($('#w-val').value); if (isFinite(n)) $('#w-val').value = kg2(Math.round((n + d) * 100) / 100); };   // zwei Stellen wie die Waage (ChatGPT-Prüfung 19.12.: 80,94 → 81,0 → 80,9)
+/* Nacht 23./24.12.: Ein geänderter Eintrag zieht mit seiner Zahl auf das neue Datum um; bis v336 legte das Blatt dort einen zweiten mit dem neuesten Gewicht an.
+   Steht am neuen Tag schon einer, ersetzt ihn der verschobene, dann mit „Rückgängig“ */
+$('#w-date').addEventListener('change', () => { const k = $('#w-date').value; if (!isKey(k)) return; if (!wAlt) return fillEntry(k, $('#w-val').value !== wAuto);
+  $('#w-del').hidden = k !== wAlt; if (k !== wAlt && typeof W.entries[k] === 'number') $('#w-save').dataset.undo = 'Eintrag ersetzt'; else delete $('#w-save').dataset.undo; });
+const stepKg = d => { const n = parseKg($('#w-val').value); if (isFinite(n)) $('#w-val').value = kg2(Math.round((n + d) * 100) / 100); };
+const wLeer = () => { const l = !isFinite(parseKg($('#w-val').value)); $('#w-dec').disabled = $('#w-inc').disabled = l; };   // ohne Zahl gibt es nichts zu verstellen
+$('#w-val').addEventListener('input', wLeer);   // zwei Stellen wie die Waage (ChatGPT-Prüfung 19.12.: 80,94 → 81,0 → 80,9)
 $('#w-dec').addEventListener('click', () => stepKg(-0.1));
 $('#w-inc').addEventListener('click', () => stepKg(0.1));
 $('#wform').addEventListener('submit', e => {
   e.preventDefault();
   const err = m => { const x = $('#w-err'); x.textContent = m; x.hidden = false; };
   const n = parseKg($('#w-val').value);
+  if (!(n >= 20 && n <= 400)) fokus($('#w-val'));
   if (!(n >= 20 && n <= 400)) return err('Gib ein Gewicht zwischen 20 und 400 kg ein, zum Beispiel 78,4.');
   if (wMode === 'goal') {
     /* Der Startwert zählt ab dem Tag, an dem das Ziel gesetzt wurde: Bleibt das Ziel gleich (so wie es im Feld steht, mit einer Nachkommastelle), bleibt auch er */
@@ -4145,7 +4154,7 @@ $('#wform').addEventListener('submit', e => {
   } else {
     const k = $('#w-date').value;
     if (!isKey(k) || k > todayKey()) return err('Wähle heute oder einen früheren Tag.');
-    const p = { entries: {} }; p.entries[k] = n;
+    const p = { entries: {} }; if (wAlt && wAlt !== k) p.entries[wAlt] = null; p.entries[k] = n;
     if (W.goal != null && !wList().length) p.goalFrom = n;
     patchW(p);
   }
@@ -4230,7 +4239,7 @@ const mdoc = y => mdocs[y] || (mdocs[y] = patchDoc(() => MY[y] || { tx: {} }, v 
 
 
 const CHEV = d => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5') + '"/></svg>';
-const navHTML = (label, canNext, what) => '<div class="mnav"><button type="button" data-m="prev" aria-label="' + what + ' zurück">' + CHEV(-1) + '</button><b>' + label + '</b>' +
+const navHTML = (label, canNext, what) => '<div class="mnav"><button type="button" data-m="prev" aria-label="' + what + ' zurück">' + CHEV(-1) + '</button><b' + (canNext ? ' role="button" tabindex="0" data-m="jetzt" aria-label="' + label + ', zurück zum neuesten Stand"' : '') + '>' + label + '</b>' +
   '<button type="button" data-m="next" aria-label="' + what + ' vor"' + (canNext ? '' : ' disabled') + '>' + CHEV(1) + '</button></div>';
 /* Umschalter Monat/Jahr als eigene Reihe über den Pfeilen. m und y sind die Attribute der beiden Knöpfe. */
 const segMY = (year, m, y, mini) => '<div class="seg2' + (mini ? ' mini' : '') + '" role="group" aria-label="Zeitraum"><button type="button" ' + m + ' aria-pressed="' + !year + '">Monat</button><button type="button" ' + y + ' aria-pressed="' + year + '">Jahr</button></div>';
@@ -4966,6 +4975,7 @@ function tKlick(e) {
   else if (a === 'cstat') setE({ cStat: t.dataset.v === 'km' ? null : t.dataset.v });
   else if (a === 'kstat') setE({ kStat: t.dataset.v === 'n' ? null : t.dataset.v });
   else if (a === 'goto') { tYM = t.dataset.ym; tMode = 'month'; $('#scroll').scrollTop = 0; }
+  else if (a === 'jetzt') { haptik('wahl'); const j = todayKey(); tYM = j.slice(0, 7); tYear = +j.slice(0, 4); }   // Tipp auf den Titel: zurück zu heute (Nacht 23./24.12.)
   else if (a === 'prev' || a === 'next') { const d = a === 'prev' ? -1 : 1; if (tMode === 'year') tYear += d; else tYM = ymOfIdx(ymIdx(tYM) + d); }
   renderTraining();
 }
@@ -10288,7 +10298,7 @@ function nHero(x) {
   const m = slMin(x), dazu = slDazu(x);
   return '<section class="hero w-hero n-hero" data-g="schlaf" role="button" tabindex="0" aria-label="Geschlafen ' + Math.floor(m / 60) + ':' + pad(m % 60) + ' Std, Schlaf öffnen"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + (dazu > 0 ? ' · dazu ' + slHM(dazu) + ' Std' : '') + '</p></section>';   // ohne „· x min wach“ (Auftrag 19.12.: steht in den Phasen darunter)
 }
-const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + DF_ROW.format(parseKey(tag));
+const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + (tag.slice(0, 4) === todayKey().slice(0, 4) ? DF_ROW : DF_YEAR).format(parseKey(tag));
 /* ---------- Gesundheit: Werte als Liste (18.12. abends, PLAN-GESUNDHEIT.md, Scheiben 2 und 3; Bevel als Vorbild, in unserem Stil) ----------
    Je Schlaf-Wert eine Kachel, zwei nebeneinander (seine Wahl B 19.12.; bis dahin Zeilen mit der Kurve der letzten 30 Nächte, sein Wort: „sieht scheiße aus“): Name, Zahl,
    der eigene Bereich als Leiste mit der Nacht als Punkt, darunter „normal“, „über normal“, „unter normal“ (sein Wort 22.12.; bis v332 „wie sonst“, „höher als sonst“); außerhalb in der guten
@@ -10357,7 +10367,7 @@ function sbBreitHTML(tag) {
 /* teil (18.12. abends): 'erholung' = Erholung mit Satz und den Werten der Nacht; sonst Schlaf mit Dauer, Phasen und den Schlaf-Werten. Beide mit derselben Wahl der Nacht (nTag) */
 function nachtHTML(teil) {
   const l = nNaechte();
-  if (!l.length) return emptyHTML('gewicht', 'Noch keine Nacht', 'Mit der iPhone-App ab 3.8 kommen HRV, SpO2, Ruhepuls, Temperatur und Atemfrequenz jeder Nacht aus Health. Trag dazu die Apple Watch im Schlaf.', '');
+  if (!l.length) return emptyHTML('gewicht', 'Noch keine Nacht', 'Trag die Apple Watch im Schlaf. ' + (teil === 'erholung' ? 'Erholung, HRV, Ruhepuls, Atmung und Temperatur stehen dann jeden Morgen hier.' : 'Dauer, Phasen und dein Schlafscore stehen dann jeden Morgen hier.'), '');
   /* Health liefert nach dem Öffnen nach. Rückblicke und offene Details bleiben bei ihrer Nacht. */
   if (l.indexOf(nTag) < 0 || (nTag === nLetzte && !ngdlg.open && !sldlg.open)) nTag = l[l.length - 1];
   nLetzte = l[l.length - 1];
@@ -10622,6 +10632,7 @@ $('#v-gewicht').addEventListener('click', e => {
   else if (b.dataset.v === 'score' && nStand(nTag) === 'halb') { haptik('wahl'); tdoc.patch({ kp: { [nTag]: { nu: null, nw: T.kp[nTag].nb } } }); renderWeight(); }
   else if (a === 'zuschlaf') { haptik('wahl'); openSchlaf('m:score'); }   // Kachel Schlafscore auf der Seite Erholung: seit Bausitzung 2 sofort ihr Blatt (bis v328 Wechsel zur Seite Schlaf)
   else if (a === 'prev' && i > 0) { nTag = l[i - 1]; renderWeight(); }
+  else if (a === 'jetzt') { haptik('wahl'); nTag = l[l.length - 1]; renderWeight(); }   // Tipp auf „Nacht zum …“: zurück zur letzten Nacht
   else if (a === 'next' && i >= 0 && i < l.length - 1) { nTag = l[i + 1]; renderWeight(); }
   else if (a === 'kurve') { haptik('wahl'); openNacht(b.dataset.v); }
   else if (a === 'blw') { haptik('wahl'); bEb = b.dataset.v; anMalen(); }   // Bausitzung 2: Wert des Tages öffnet sein Blatt
@@ -10677,7 +10688,7 @@ function slSchnitt(tag, n) {
 function slTeile(tag, N, tage) {
   const e = slDn(tag), w = slStueck(N), k = Math.ceil(N / w), a0 = e - k * w + 1, o = [], tg = dn => addDays(parseKey(tag), dn - e), kz = t => t.getDate() + '.' + (t.getMonth() + 1) + '.', ab = keyOf(tg(a0));
   (tage ? tage.filter(d => d >= ab && d <= tag) : slFenster(tag, k * w)).forEach(d => { const i = Math.floor((slDn(d) - a0) / w), l = o[o.length - 1]; if (l && l.i === i) l.l.push(d); else o.push({ i, l: [d] }); });
-  o.forEach(q => { const a = a0 + q.i * w; q.t = w === 1 ? DF_SHORT.format(parseKey(q.l[0])) : kz(tg(a)) + '–' + kz(tg(a + w - 1)); });
+  o.forEach(q => { const a = a0 + q.i * w; const bis = tg(a + w - 1); q.t = w === 1 ? dKurzJ(q.l[0]) : kz(tg(a)) + '–' + kz(bis) + (bis.getFullYear() !== new Date().getFullYear() ? String(bis.getFullYear()).slice(2) : ''); });
   return { k, w, a0, e, o, ab: tg(a0) };
 }
 /* Daten unter der Achse als [Platz, Text] und die Zeile mit Zeitraum und Schalter */
@@ -10751,7 +10762,7 @@ function slDelta(m, d) {
     : m.k === 'eff' || m.k === 'hfa' ? (r < 1 ? '±0 %' : (d > 0 ? '+' : '−') + r + ' %') : m.k === 'score' ? (r < 1 ? '±0' : (d > 0 ? '+' : '−') + r) : m.k === 'wz' ? (a < 0.05 ? '±0 mal' : (d > 0 ? '+' : '−') + kgn(Math.round(a * 10) / 10) + ' mal')
     : (r < 1 ? '±0 min' : (d > 0 ? '+' : '−') + (r >= 60 ? slHM(r) + ' Std' : r + ' min'));
   const k = m.k === 'wz' ? a >= 0.05 : r >= 1;
-  return { t, c: m.g && k ? (d * m.g > 0 ? 'up' : 'down') : '' };
+  return { t, c: m.g && k ? (d * m.g > 0 ? 'up' : 'down') : '', gleich: !k };
 }
 /* Achse: Schritt je Art, höchstens rund vier Linien */
 function slStep(m, sp) {
@@ -10789,7 +10800,7 @@ function slTrendSVG(m, tag, n) {
   }
   else pv.forEach(q => { const x = X(slDn(q[0]) - z.a0), y = Y(q[1]); g += '<circle class="sl-pt" style="fill:' + c + '" cx="' + f(x) + '" cy="' + f(y) + '" r="2.6"/>'; pts.push([x, y, lab(DF_SHORT.format(parseKey(q[0])), q[1])]); });
   g += '<path class="sl-gl" style="stroke:' + c + '" d="' + line + '"/>' + gEnd(line, c);
-  return gHuelle('<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(m.n) + ' im Verlauf"' + scrubAttr(pts, 'sl-svg') + '>' + g + gAchseX(slDaten(z, tag, X), VH - B, VW, L) + '</svg>', 'sl-tr');
+  return gHuelle('<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(m.n) + ' im Verlauf" style="--sf:' + c + '"' + scrubAttr(pts, 'sl-svg') + '>' + g + gAchseX(slDaten(z, tag, X), VH - B, VW, L) + '</svg>', 'sl-tr');
 }
 /* Längste Serie aufeinanderfolgender Nächte, die p erfüllen: { n, bis } */
 function slSerie(al, p) {
@@ -10802,19 +10813,19 @@ function slSerie(al, p) {
 function slFakten(m, tag, n) {
   const al = nNaechte().filter(d => d <= tag && slVoll(T.kp[d])).map(d => [d, slW(m.k, d)]).filter(q => q[1] != null), ab = keyOf(addDays(parseKey(tag), 1 - n)), im = al.filter(q => q[0] >= ab), o = [];
   if (al.length < 2) return o;
-  const mx = l => l.reduce((a, q) => q[1] > a[1] ? q : a), mn = l => l.reduce((a, q) => q[1] < a[1] ? q : a);
+  const mx = l => l.reduce((a, q) => q[1] >= a[1] ? q : a), mn = l => l.reduce((a, q) => q[1] <= a[1] ? q : a);   // bei Gleichstand die jüngste Nacht
   const rek = (l, q, gold, mm) => o.push({ l, v: slFmtT(mm || m, q[1]), d: q[0], gold: gold && q[0] === tag && slRekord((mm || m).k, tag) });   // Gold nach derselben Regel wie auf der Nacht-Seite
   const zahl = (l, a, b, d) => o.push({ l, v: a + (b != null ? ' von ' + b : ''), d });
   const PHA = { pt: [13, 23], pr: [20, 25], pk: [45, 55] };
   if (m.ph != null && m.k !== 'wz' && m.k !== 'lt') {
     if (m.k === 'pw') { rek('Am wenigsten wach', mn(al)); rek('Am längsten wach', mx(al)); }
-    else rek('Meistes ' + m.n + ' in einer Nacht', mx(al), true);
+    else rek('Am meisten ' + m.n + ' in einer Nacht', mx(al), true);
     if (m.k === 'pt') { const lt = nNaechte().filter(d => d <= tag).map(d => [d, slW('lt', d)]).filter(q => q[1] != null); if (lt.length) rek('Längstes Tief am Stück', mx(lt), true, slmVon('lt')); }
     const an = slMw(im.map(q => q[0]), d => { const x = T.kp[d], s = (x.pr || 0) + (x.pk || 0) + (x.pt || 0); return s > 0 && typeof x[m.k] === 'number' ? x[m.k] / (s + (m.k === 'pw' ? x.pw : 0)) * 100 : null; });
     if (an != null) o.push({ l: m.k === 'pw' ? 'Anteil an der Nacht' : 'Anteil am Schlaf', v: Math.round(an) + '\u202f%', d: PHA[m.k] ? 'üblich ' + PHA[m.k][0] + '–' + PHA[m.k][1] + ' %' : '' });
   } else if (m.k === 'lt') {
     rek('Längstes Tief am Stück', mx(al), true);
-    const pt = nNaechte().filter(d => d <= tag).map(d => [d, slW('pt', d)]).filter(q => q[1] != null); if (pt.length) rek('Meistes Tief in einer Nacht', mx(pt), true, slmVon('pt'));
+    const pt = nNaechte().filter(d => d <= tag).map(d => [d, slW('pt', d)]).filter(q => q[1] != null); if (pt.length) rek('Am meisten Tief in einer Nacht', mx(pt), true, slmVon('pt'));
   } else if (m.k === 'dauer') {
     rek('Längste Nacht', mx(al), true); rek('Kürzeste Nacht', mn(al));
     const s = slSerie(al, v => v >= 420); if (s.n >= 2) o.push({ l: 'Längste Serie ab 7 Std', v: s.n + ' Nächte', d: s.bis });
@@ -10853,7 +10864,7 @@ function slEbeneHTML(k, tag) {
   const N = slTage(n, tag), w = l => l.filter(d => slVoll(T.kp[d])).map(d => slW(k, d)).filter(v => v != null), jetzt = w(slFenster(tag, N)), vor = n === 9999 ? [] : w(slFenster(keyOf(addDays(parseKey(tag), -N)), N));
   const av = jetzt.length ? schnitt(jetzt) : null, dl = av != null && jetzt.length >= 3 && vor.length >= 3 ? slDelta(m, av - schnitt(vor)) : null, fm = slFmt(m, av, true);
   let h = '<section class="hero w-hero sl-hero"><p class="date">Ø ' + slRN(n) + '</p><h1><span class="num">' + fm[0] + '</span>' + (fm[1] ? '<span class="unit">' + fm[1] + '</span>' : '') + '</h1>' +
-    (dl ? '<p class="sub"><span class="' + dl.c + '">' + dl.t + '</span> ' + ZR.find(q => q[0] === n)[3] + ' davor</p>' : '') + '</section>';
+    (dl ? '<p class="sub">' + (dl.gleich ? ZR.find(q => q[0] === n)[3].replace(/^zu(m?)/, (_, m) => 'wie i' + (m || 'n')) : '<span class="' + dl.c + '">' + dl.t + '</span> ' + ZR.find(q => q[0] === n)[3]) + ' davor</p>' : '') + '</section>';
   h += slZeile(slTeile(tag, N), tag) + (slTrendSVG(m, tag, N) || ZR_LEER);
   const fk = slFakten(m, tag, N);
   if (fk.length) h += secHTML('Bestwerte') + '<div class="card sl-best">' + fk.map(q => '<div class="sl-bz"><span class="l"><span>' + q.l + '</span>' + (q.d ? '<small>' + (isKey(q.d) ? DF_LONG.format(parseKey(q.d)) : q.d) + '</small>' : '') + '</span><b' +
@@ -10907,10 +10918,10 @@ function sbTeileHTML(tag, N) {
 function sbBedarfHTML(tag) {
   const h = sbHeute(tag), letzte = tag === nNaechte().slice(-1)[0], b = h.bil;
   let r = '<section class="hero w-hero sl-hero"><p class="date">' + (letzte ? 'Heute Nacht' : 'Nacht danach') + '</p><h1><span class="num">' + slHM(h.soll) + '</span><span class="unit">Std</span></h1>' +
-    (letzte && h.bett != null ? '<p class="sub">einschlafen um ' + slUhr(h.bett) + ' · Aufwachen ' + (h.we ? 'am Wochenende' : 'werktags') + ' Ø ' + slUhr(h.auf) + '</p>' : '') + '</section>';
+    (letzte && h.bett != null ? '<p class="sub">einschlafen um ' + slUhr(h.bett) + ' · Aufwachen ' + (h.we ? 'am Wochenende' : 'werktags') + ' Ø\u00a0' + slUhr(h.auf) + '</p>' : '') + '</section>';
   /* Seine Wahl 2A (20.12.): Die Zeile „Dein Bedarf“ ist ein Knopf; ein Tipp öffnet „Zahl wählen“ (Aus deinen Nächten oder 6–10 Std) */
   r += '<div class="card sl-best"><button type="button" class="sl-bz sl-go" data-slb="1" aria-label="Dein Bedarf ' + slHM(h.bed) + ' Stunden, ' + (E.slb ? 'selbst festgelegt' : sbAusNaechten(tag).n >= 6 ? 'aus deinen Nächten' : 'Richtwert') + ', ändern"><span class="l"><span>Dein Bedarf</span><small>' + (E.slb ? 'selbst festgelegt' : sbAusNaechten(tag).n >= 6 ? 'aus deinen ausgeruhten freien Nächten' : 'Richtwert für Erwachsene') + '</small></span><span class="sl-gw"><b>' + slHM(h.bed) + '</b>' + CHEV(1) + '</span></button>' +
-    '<div class="sl-bz"><span class="l"><span>Ausgleich</span><small>ein Viertel der Schlafschuld</small></span><b>+' + slHM(h.plus) + '</b></div>' +
+    '<div class="sl-bz"><span class="l"><span>Ausgleich</span><small>ein Viertel der Schlafschuld, höchstens 1 Std</small></span><b>+' + slHM(h.plus) + '</b></div>' +
     (h.eff != null ? '<div class="sl-bz"><span class="l"><span>Effizienz</span><small>vom Einschlafen bis zum Aufwachen</small></span><b>' + Math.round(h.eff) + '<small> %</small></b></div>' : '') + '</div>';
   if (b) {
     const l = slFenster(tag, 7), mx = Math.max(h.bed, ...l.map(d => slMin(T.kp[d]))) * 1.05;
@@ -11045,8 +11056,10 @@ function sbHebel(tag, n) {
     const ab = schnitt(z.map(t => t.ab)); if (!b || ab > b.ab) b = { k: q.k, ab, v: q.k === 'dauer' ? schnitt(l.map(s => Math.max(0, s.bed - s.m))) : schnitt(z.map(t => t.v)) }; });
   return b && b.ab >= 3 ? b : { k: '' };
 }
+/* Ist die Uhrzeit für heute Abend schon vorbei (bis 5 Uhr), hilft sie nicht mehr */
+const sbWann = bett => { const j = slAb18(Date.now()); return j > bett && j < 840 ? ' Am besten jetzt schlafen.' : ' Heute um ' + slUhr(bett) + ' einschlafen.'; };
 const SB_TIPP = {
-  dauer: (b, h) => ['Zu wenig Schlaf', 'Im Schnitt fehlen ' + (b.v >= 60 ? slHM(b.v) + ' Std' : Math.round(b.v) + ' min') + ' je Nacht.' + (h.bett != null ? ' Heute um ' + slUhr(h.bett) + ' einschlafen.' : '')],
+  dauer: (b, h) => ['Zu wenig Schlaf', 'Im Schnitt fehlen ' + (b.v >= 60 ? slHM(b.v) + ' Std' : Math.round(b.v) + ' min') + ' je Nacht.' + (h.bett != null ? sbWann(h.bett) : '')],
   wach: b => ['Oft lange wach', 'Ø ' + Math.round(b.v) + ' min wach erkannt. Erst ins Bett, wenn du müde bist; Zimmer dunkel, ruhig und kühl.'],
   rhy: b => ['Unregelmäßige Zeiten', 'Ø ' + Math.round(b.v) + ' min neben deinen Zeiten. Jeden Tag zur selben Zeit aufstehen, auch am Wochenende.'],
   '': () => ['Kein großer Hebel', 'Dein Schlaf passt.'] };
@@ -11524,23 +11537,25 @@ function blEbeneHTML(k) {
   const alle = Object.keys(T.kp).filter(d => T.kp[d] && d <= tag).sort(), z = slTeile(tag, slTage(slR(), tag, alle[0] || tag), alle.concat(alle[alle.length - 1] === tag ? [] : [tag])), l = [];
   blZw = {}; try { z.o.forEach(q => q.l.forEach(d => { const y = w.v(d); if (y != null) l.push([q.i, y, d, q.t]); })); } finally { blZw = null; }
   if (!l.length) return '<p class="note">Noch keine Werte.</p>';
-  const v = l[l.length - 1][2] === tag ? l[l.length - 1][1] : null, u = w.u ? ' ' + w.u : '', vs = l.map(q => q[1]), m = schnitt(vs);
-  const hi = l.reduce((a, q) => q[1] > a[1] ? q : a), lo = l.reduce((a, q) => q[1] < a[1] ? q : a);
+  const v = l[l.length - 1][2] === tag ? l[l.length - 1][1] : null, u = w.u ? ' ' + w.u : '', voll = l.filter(q => !(blWaechst(w) && q[2] === tag)), bs = voll.length ? voll : l, m = schnitt(bs.map(q => q[1]));   // heute läuft noch: weder im Schnitt noch als Tiefster
+  const hi = l.reduce((a, q) => q[1] >= a[1] ? q : a), lo = bs.reduce((a, q) => q[1] <= a[1] ? q : a);
   const b = blBand(w, tag);
   const pts = []; l.forEach(q => { const p = pts[pts.length - 1]; if (p && p.i === q[0]) p.v.push(q[1]); else pts.push({ i: q[0], t: q[3], v: [q[1]] }); });
-  const g = pts.length >= 2 ? gHuelle(nSVG(pts.map(q => { const y = schnitt(q.v); return [q.i, y, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + blZahl(w, y) + u]; }), w.k === 'ht' ? b : null, [], w, slDaten(z, tag), pts.length - 1, [0, z.k - 1], true, w.k === 'ht' ? undefined : b), 'nk-card') : l.length > 1 ? ZR_LEER : '';
+  const g = pts.length >= 2 ? gHuelle(nSVG(pts.map(q => { const y = schnitt(q.v); return [q.i, y, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + blZahl(w, y) + u]; }), w.k === 'ht' ? b : null, [], w, slDaten(z, tag), pts.length - 1, [0, z.k - 1], true, w.k === 'ht' ? undefined : b), 'nk-card') : ZR_LEER;
   return '<section class="hero w-hero"><p class="date">' + (v != null ? 'Heute' : 'Zuletzt · ' + dKurzJ(l[l.length - 1][2])) + '</p><h1><span class="num">' + blZahl(w, v != null ? v : l[l.length - 1][1]) + '</span>' + (w.u ? '<span class="unit">' + w.u + '</span>' : '') + '</h1>' +
     '<p class="sub">Ø ' + (w.k === 'ex' ? 'je Tag mit Training ' : slRN(slR()) + ' ') + blZahl(w, m) + u + (b ? ' · üblich ' + blZahl(w, b[0]) + '–' + blZahl(w, b[1]) + u : '') + '</p></section>' + slZeile(z, tag) + g +
     '<div class="figs">' + fig(blZahl(w, hi[1]), w.u, 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]), w.u, 'Tiefster · ' + dKurzJ(lo[2])) + '</div>';
 }
+/* Werte, die über den Tag wachsen: Vormittags liegen sie von selbst tief. Heute gibt es dafür kein „unter normal“ und keinen Platz als tiefster Tag oder im Schnitt (Nacht 23./24.12.) */
+const blWaechst = w => ['bl', 'ex', 'en', 'sc', 'lz'].indexOf(w.k) >= 0;
 function blKachel(w, tag) {
   const v = w.v(tag); if (v == null) return '';
   /* Verlauf der 30 Tage (blBand) nur, wo ein eigener Bereich daraus entsteht: „Gegen Ziel“ und „Verhältnis“ haben keinen, und ihre 31 Tage kosteten bei jedem Zeichnen rund 0,2 s (Audit 21.12., T1b-8) */
   const b = blBand(w, tag);
   let st = '', c = '';
-  if (w.k === 'vh') { st = v > 1.5 ? 'zu viel auf einmal' : v > 1.3 ? 'steigt schnell' : v < 0.8 ? 'weniger als gewohnt' : 'wie gewohnt'; }   // ohne Farbe (Audit v329, B5): Dass die Zahl etwas über Verletzungen sagt, ist nicht belegt
+  if (w.k === 'vh') { st = v > 1.5 ? 'zu viel auf einmal' : v > 1.3 ? 'steigt schnell' : v < 0.8 ? 'unter normal' : 'normal'; }   // ohne Farbe (Audit v329, B5): Dass die Zahl etwas über Verletzungen sagt, ist nicht belegt
   else if (w.k === 'lz') { st = v > 0 ? 'über dem Ziel' : v < 0 ? 'unter dem Ziel' : 'im Ziel'; c = v > 0 ? 'gw-blh' : v === 0 ? 'gw-gut' : ''; }   // über dem Ziel Rot-Orange (großer Bau 21.12.: Belastung nie Indigo)
-  else if (b) { st = v > b[1] ? 'über normal' : v < b[0] ? 'unter normal' : 'normal'; c = st === 'normal' ? '' : (v > b[1] ? 1 : -1) * (w.r || 1) > 0 ? 'gw-gut' : 'gw-aus'; }
+  else if (b && !(v < b[0] && blWaechst(w) && tag === todayKey())) { st = v > b[1] ? 'über normal' : v < b[0] ? 'unter normal' : 'normal'; c = st === 'normal' ? '' : (v > b[1] ? 1 : -1) * (w.r || 1) > 0 ? 'gw-gut' : 'gw-aus'; }
   const z = blZahl(w, v);
   const bb = b ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : null;
   /* Bausitzung 2 (sein Wort 21.12.: „von jeder dieser Kacheln eine tiefer liegende Ebene“): ein Tipp öffnet das Blatt des Werts (blEbeneHTML); bis v328 ohne Tipp */
@@ -11555,7 +11570,7 @@ function stKarteHTML() {
   if (!s) { if (!(HUELLE && nNaechte().length)) return '';   // ohne Uhr-Daten (leerer Start) nichts
     const z = (T.kp[todayKey()] || {}).sz || [], zl = (v, n) => '<span class="st-zl"><b' + (v == null ? ' class="st-leer"' : ' class="st' + stStufe(v) + '"') + '>' + (v == null ? '–' : v) + '</b><small>' + n + '</small></span>';
     return secHTML(NAM.stress) + '<div class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="' + NAM.stress + (ST.zeit ? ': heute noch keine Messung' : ' wird geladen') + '"><span class="st-kl"><span class="st-z"><b class="st-leer">–</b><span>&nbsp;</span></span><span class="st-zt">' + (ST.zeit ? 'Heute noch keine Messung' : 'lädt …') + '</span></span>' +
-      '<span class="st-mini"></span><span class="st-zr">' + zl(z[3], 'Höchster') + zl(z[4], 'Niedrigster') + zl(z[0], 'Ø') + '</span></div>'; }
+      '<span class="st-mini"></span><span class="st-zr">' + zl(z[3], 'Höchster') + zl(z[4], 'Tiefster') + zl(z[0], 'Ø') + '</span></div>'; }
   /* „live“ nur, wenn der gezeigte Wert zur jüngsten Messung gehört (seit v317 ein Punkt je Messung: höchstens 15 min vor ihr); sonst die Zeit der letzten Messung in Ruhe:
      Nach Bewegung oder Training steht der letzte Ruhewert da, nicht der Augenblick (Gegenprüfer 19.12.: „9 · live · 11:40“ für einen Wert von 9:45) */
   const lh = ST.dat.hr[ST.dat.hr.length - 1][0];
@@ -11566,7 +11581,7 @@ function stKarteHTML() {
   return secHTML(NAM.stress) + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="' + NAM.stress + ' ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
     '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span class="st' + w + '">' + ST_WORT[w] + '</span></span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 9e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(j.t)) + '</span></span>' +
     '<span class="st-mini"><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(2, X(Date.now()) - x0).toFixed(1) + '" height="' + H + '" rx="2"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line, ST_F[w]) + '</svg></span>' +
-    '<span class="st-zr">' + zahl(s.hi, 'Höchster') + zahl(s.lo, 'Niedrigster') + zahl(s.av, 'Ø') + '</span></button>';
+    '<span class="st-zr">' + zahl(s.hi, 'Höchster') + zahl(s.lo, 'Tiefster') + zahl(s.av, 'Ø') + '</span></button>';
 }
 /* Vitalwerte auf Heute (sein Wort 19.12. zu Bevels „Gesundheitsmonitor“: „anders betiteln, mit den gleichen Daten oder sinnvollen“, dann „wie Werte der Nacht darstellen,
    gleiches System überall“): die Kacheln der Seite Erholung (nGwk) für die letzte Nacht und der Schlaf in derselben Form; ein Tipp öffnet die Seite Erholung */
@@ -11581,7 +11596,7 @@ function vwHTML(tag, dazu) {
      jede Kachel ist ein eigener Knopf und öffnet ihr Blatt (data-h="vwk"); bis v328 war das ganze Raster ein Knopf zur Seite Erholung. data-v bleibt der Schlüssel zum Verschieben. */
   const h = l.join('').replace(/ data-g="kurve"/g, ' data-h="vwk" data-d="' + tag + '"').replace(/data-v="sl">/, 'data-v="sl" data-h="vwk" data-d="' + tag + '">');
   /* Gewicht und Training (seine Wahl 6B): im selben Raster wie die Vitalwerte, nicht mehr abgesetzt darunter */
-  return secHTML('Vitalwerte') + '<div class="vw"><span class="gw-raster">' + h + (dazu || '') + '</span></div>';
+  return secHTML('Vitalwerte', tag === todayKey() ? '' : nTitel(tag)) + '<div class="vw"><span class="gw-raster">' + h + (dazu || '') + '</span></div>';
 }
 /* Blatt Stress (wie Bevels Seite, eigener Stil): Bogen, letzte HRV und letzter Puls, ein Satz, der Tag als Linie mit der Nacht, Zeit je Stufe, Trends */
 /* Blatt Stress: seine Wahl A aus Tafel 8 (großer Bogen) */
@@ -11644,7 +11659,7 @@ function blSeiteHTML() {
     h = '<div class="card er-kopf bl-hero" role="group" aria-label="Belastung ' + q.p + ' %, ' + wort + '"><span class="er-ring">' + bgSVG('belastung', q.p, zb) + '<b><span class="num">' + q.p + '</span><small>%</small></b></span>' +
       '<span class="er-kt"><b style="color:' + blF(q.p, zb && zb.hi) + '">' + wort + '</b><span><span class="sub">' + (!zb ? (mgZu(tag) ? 'Ziel nach deiner Antwort' : 'Ziel ab 7 Tagen mit Werten') : d < 0 ? 'noch ' + -d : d > 0 ? d + ' darüber' : 'im Ziel') + '</span>' +
       (zb ? (d ? ' · Ziel ' : ' · ') + '<span class="bl-z">' + zb.lo + '</span>–<span class="bl-z">' + zb.hi + '</span>' : '') + '</span></span></div>'; }
-  else h = '<div class="card er-kopf bl-hero" role="group"><span class="er-ring">' + bgSVG('belastung', 0) + '<b><span class="num">–</span></b></span><span class="er-kt"><b>' + NAM.load + '</b><span class="sub">' + (HUELLE ? 'Puls von heute wird geladen …' : 'Belastung kommt aus der iPhone-App.') + '</span></span></div>';
+  else h = '<div class="card er-kopf bl-hero" role="group"><span class="er-ring">' + bgSVG('belastung', 0) + '<b><span class="num">–</span></b></span><span class="er-kt"><b>' + NAM.load + '</b><span class="sub">' + (HUELLE ? (ST.zeit ? 'Heute noch keine Messung' : 'Puls von heute wird geladen …') : 'Belastung kommt aus der iPhone-App.') + '</span></span></div>';
   const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).join('');   // die Belastung selbst steht groß oben
   return h + stKarteHTML() + (k ? secHTML('Werte des Tages') + '<div class="gw-raster">' + k + '</div>' : '');
 }
@@ -11693,7 +11708,8 @@ function mgSetz(v) {
   $('#mg-body [data-mg="ok"]').disabled = v == null;
 }
 const mgFokus = () => { const b = $('#mg-body .mg-b'); if (b) b.focus({ preventScroll: true }); };   // die nächste Frage wird angesagt (ihr Name ist der des Reglers)
-function openMg() { if (mgdlg.open) return; mgQ = 0; mgV = [null, null]; mgHeute = todayKey(); mgMalen(); openDlg(mgdlg); }
+function openMg() { if (mgdlg.open) return; if (mgHeute !== todayKey()) mgV = [null, null]; mgQ = mgV[0] != null ? 1 : 0; mgHeute = todayKey();   // geschlossen nach der ersten Frage: weiter bei der zweiten
+  mgMalen(); openDlg(mgdlg); }
 /* Von selbst einmal am Tag, sobald die Nacht da ist: nie über ein offenes Blatt oder ein laufendes Training */
 let mgSoon = 0;
 function mgPruef() {
@@ -12439,8 +12455,8 @@ function alHTML() {
   const tp = alTempo(alWoche()), jung = a.jahre < 0, d = Math.abs(a.jahre), dt = kg(d) === '0,0' ? 'genau dein Alter' : kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter');   /* bei 0,0 weder jünger noch älter (Audit 21.12., T1c-5) */
   return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="' + NAM.age + ' ' + kg(a.alter) + ', ' + dt + '">' +
       '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>' + NAM.age + '</small><span class="al-d">' + dt + '</span></span></button>' +
-    (tp == null ? '' : '<div class="card al-tp"><span class="al-tk"><small>Tempo</small><b>' + alTx(tp) + '</b></span>' +
-      '<span class="al-sk" style="--p:' + ((tp + 1) / 4).toFixed(3) + '"><i></i></span><span class="al-sl"><span>−1x</span><span>1x</span><span>3x</span></span></div>') +
+    (tp == null ? '' : '<button type="button" class="card al-tp" data-g="alwie" aria-label="Tempo ' + alTx(tp) + ', wie gerechnet"><span class="al-tk"><small>Tempo</small><b>' + alTx(tp) + '</b></span>' +
+      '<span class="al-sk" style="--p:' + ((tp + 1) / 4).toFixed(3) + '"><i></i></span><span class="al-sl"><span>−1x</span><span>1x</span><span>3x</span></span></button>') +
     '<ul class="entries al-l">' + a.teile.slice().sort((x, y) => x.j - y.j).map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '"><span class="l"><span>' + t.n + '</span><small>' + AL_W[t.k](t.x) + '</small></span><b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + ' J' + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
     (a.fehlt.length ? '<p class="note">Fehlt noch: ' + a.fehlt.map(k => AL_TEILE.find(q => q.k === k).n).join(', ') + '.</p>' : '') +
     '<ul class="entries al-l"><li><button type="button" class="two es-wert" data-g="alwie"><span class="l"><span>Wie gerechnet</span></span><b class="dim">± ' + kg(a.spanne) + ' J' + CHEV(1) + '</b></button></li></ul>';
