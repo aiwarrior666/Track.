@@ -614,34 +614,57 @@ lauf(async () => {
   /* ohne die Nacht aus den Beispieldaten: Ihre Pulskurve ersetzte sonst den Ruhepuls 50 */
   const aufNur = async (aend, uhr) => { const x = await auf(aend, uhr, { still: true }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await x.page.waitForTimeout(150); return x; };
   teil('stressTage', async () => {
-    /* Die Tage davor aus Health: gestern (beim letzten Öffnen nur bis mittags gemerkt, sv 3) → zwei Stücke zu 12 Std; Antwort 8:00–8:10 Puls 60 und 13:00–13:10 Puls 130 → Rohwert 14 und 114,
-       auf der Startskala 22 und 100, Ø 61, je 15 min. Vorgestern antwortet Health leer: bleibt, wie es war. Der dritte Tag ist schon ganz (sv 4) und wird nicht gefragt. Danach Ruhe; Rohwerte von
-       vor 45 Tagen sind weg, der Rest dieses Tages bleibt. */
-    const m0 = i => new Date(2026, 11, 10 - i).getTime(), { browser, page, fehler } = await aufNur(d => nurTage(d, { 1: { sz: [20, 40, 1, 60, 0], sm: [1, 2, 3], sv: 3, sx: [1, 2] }, 2: { sz: [21, 41, 1, 61, 0] }, 3: { sz: [22, 42, 1, 62, 0], sv: 4, sx: [5, 6] }, 45: { sz: [23, 43, 1, 63, 0], sv: 4, sx: [7] } }), um(14, 55));
+    /* Die Tage davor aus Health, je Tag zwei Stücke zu 12 Std. Antwort je nach Tag:
+       1 gestern, beim letzten Öffnen nur bis mittags gemerkt: 8:00–8:10 Puls 60 und 13:00–13:10 Puls 130 → Rohwert 14 und 114; bleibt sv 3 (morgen noch einmal)
+       2 leer: bleibt, wie er war · 3 schon ganz (sv 4 mit s0): keine Frage · 4 wie 1, aber vier Tage her → sv 4 · 5 hat 96 Viertelstunden, das zweite Stück kommt leer: bleibt bei 96 (Prüfer 24.12.: wurde zu
+       48 und galt als fertig) · 6 das erste Stück ist voll (12 000 Messungen): Der Rest wird nachgefragt · 7 Nacht mit HRV, die Antwort ohne: gerechnet, aber nicht fertig. Danach Ruhe; Rohwerte von vor
+       45 Tagen sind weg, der Rest dieses Tages bleibt. */
+    const m0 = i => new Date(2026, 11, 10 - i).getTime(), H = 36e5, { browser, page, fehler } = await aufNur(d => nurTage(d, { 1: { sz: [20, 40, 1, 60, 0], sm: [1, 2, 3], sv: 3, sx: [1, 2] }, 2: { sz: [21, 41, 1, 61, 0] }, 3: { sz: [22, 42, 1, 62, 0], sv: 4, sx: Array(96).fill(45), s0: m0(3) }, 4: { sz: [1, 1, 1, 1, 1] },
+      5: { sz: [24, 44, 1, 64, 0], sv: 3, sx: Array(96).fill(30) }, 6: { sz: [1, 1, 1, 1, 1] }, 7: { sz: [1, 1, 1, 1, 1], nz: 60 }, 45: { sz: [23, 43, 1, 63, 0], sv: 4, sx: [7], s0: m0(45) } }), um(14, 55));
     const q = () => page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && /^sn/.test(o.tag)).map(o => [o.tag, o.a, o.b])), aw = (t, l) => page.evaluate(([t, hr]) => window.TrackHuelle.nacht({ tag: t, hr, hv: [], hz: [], st: [] }), [t, l]), r = (t, p) => [0, 1, 2].map(i => [t + i * 3e5, p]);
     await page.waitForTimeout(5300); gleich('vor den Messungen von heute wird nichts nachgeholt', await q(), []);
-    await aw('stress', r(m0(0) + 8 * 36e5, 60)); await page.waitForTimeout(100);
+    await aw('stress', r(m0(0) + 8 * H, 60)); await page.waitForTimeout(100);
     gleich('gestern in zwei Stücken zu 12 Stunden, gleich nach den Messungen von heute', await q(), [['sn1' + vor(1), m0(1), m0(1) + 432e5], ['sn2' + vor(1), m0(1) + 432e5, m0(0)]]);
-    await aw('sn2' + vor(1), r(m0(1) + 13 * 36e5, 130)); await aw('sn1' + vor(1), r(m0(1) + 8 * 36e5, 60)); await page.waitForTimeout(100);
-    gleich('… dann vorgestern', (await q()).slice(2).map(x => x[0]), ['sn1' + vor(2), 'sn2' + vor(2)]);
-    await aw('sn1' + vor(2), []); await aw('sn2' + vor(2), []); await page.waitForTimeout(150);
-    const k = (await gespeichert(page)).T.kp, z = d => [k[vor(d)].sz, k[vor(d)].sm || null, k[vor(d)].sv || null], sx = k[vor(1)].sx;
-    gleich('gestern ganz neu gerechnet, vorgestern (leer) und der schon ganze Tag unverändert', [z(1), z(2), z(3)], [[[61, 61, null, 100, 22], [15, 0, 15], 4], [[21, 41, 1, 61, 0], null, null], [[22, 42, 1, 62, 0], null, 4]]);
-    gleich('Rohwerte je Viertelstunde (8:00 und 13:00); die von vor 45 Tagen sind weg, sonst bleibt der Tag', [sx.length, sx[32], sx[52], sx.filter(v => v !== null).length, k[vor(45)].sx || null, k[vor(45)].sz], [53, 14, 114, 2, null, [23, 43, 1, 63, 0]]);
+    const beide = async (i, l1, l2) => { await aw('sn2' + vor(i), l2); await aw('sn1' + vor(i), l1); await page.waitForTimeout(60); };
+    await beide(1, r(m0(1) + 8 * H, 60), r(m0(1) + 13 * H, 130)); await beide(2, [], []); await beide(4, r(m0(4) + 8 * H, 60), r(m0(4) + 13 * H, 130)); await beide(5, Array.from({ length: 144 }, (_, k) => [m0(5) + k * 3e5, 60]), []);
+    await page.evaluate(([t, a]) => window.TrackHuelle.nacht({ tag: t, hr: Array.from({ length: 12000 }, (_, k) => [a + k * 2000, 60]), hv: [], hz: [], st: [] }), ['sn1' + vor(6), m0(6)]); await page.waitForTimeout(60);
+    gleich('volles Stück: der Rest ab der letzten Messung wird nachgefragt; der Tag 3 nie', [(await q()).slice(-1)[0], (await q()).some(x => x[0].slice(3) === vor(3))], [['sn1' + vor(6), m0(6) + 11999 * 2000 + 1, m0(6) + 432e5], false]);
+    await aw('sn1' + vor(6), r(m0(6) + 10 * H, 130)); await aw('sn2' + vor(6), r(m0(6) + 13 * H, 60)); await page.waitForTimeout(60); await beide(7, r(m0(7) + 8 * H, 60), r(m0(7) + 13 * H, 60)); await page.waitForTimeout(150);
+    const k = (await gespeichert(page)).T.kp, n0 = l => (l || []).filter(v => v !== null).length;
+    gleich('gestern ganz neu gerechnet, aber noch nicht fertig; der Tag vor vier Tagen fertig (Rohwerte 14 um 8:00 und 114 um 13:00)', [1, 4].map(i => (y => [n0(y.sx), y.sx[32], y.sx[52], y.sv, y.s0 === m0(i)])(k[vor(i)])), [[2, 14, 114, 3, true], [2, 14, 114, 4, true]]);
+    gleich('leere Antwort: unverändert; halbe Antwort: die 96 Viertelstunden bleiben, nicht fertig', [k[vor(2)].sz, k[vor(2)].sv || null, n0(k[vor(5)].sx), k[vor(5)].sv], [[21, 41, 1, 61, 0], null, 96, 3]);
+    gleich('volles Stück samt Rest gerechnet und fertig; ohne HRV trotz HRV in der Nacht gerechnet, aber nicht fertig', [k[vor(6)].sx[40] > 40, k[vor(6)].sx[52], k[vor(6)].sv, n0(k[vor(7)].sx), k[vor(7)].sv], [true, 14, 4, 2, 3]);
+    gleich('Rohwerte von vor 45 Tagen sind weg, sonst bleibt der Tag; Ø des schon fertigen Tages auf der Skala von heute neu', [k[vor(45)].sx || null, k[vor(45)].sz, k[vor(3)].sz[0] !== 22, n0(k[vor(3)].sx)], [null, [23, 43, 1, 63, 0], true, 96]);
     const n = (await q()).length; await page.waitForTimeout(5600); gleich('danach keine weitere Frage', (await q()).length, n);
-    await page.reload(); await page.waitForTimeout(300); gleich('nach dem Neuladen steht der neu gerechnete Tag mit Regel und Rohwerten', (x => [x.sz, x.sv, x.sx.length])((await gespeichert(page)).T.kp[vor(1)]), [[61, 61, null, 100, 22], 4, 53]);
+    await page.reload(); await page.waitForTimeout(300); gleich('nach dem Neuladen steht alles', ((a, b) => JSON.stringify(a) === JSON.stringify(b))((await gespeichert(page)).T.kp[vor(4)], k[vor(4)]), true);
     gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('stressAbbruch', async () => {
+    /* App beim ersten Nachholen beendet (Prüfer 24.12.): fünf Tage sind geschrieben, Ø noch nach der alten Rechnung. Der nächste Durchgang rechnet auch sie auf die Skala. */
+    const tg = {}; for (let i = 2; i <= 6; i++) tg[i] = { sz: [20, 33, 1, 90, 0], sm: [1, 1, 1], sv: 4, sx: Array(96).fill(45), s0: new Date(2026, 11, 10 - i).getTime() }; tg[1] = { sz: [20, 33, 1, 90, 0], sm: [1, 1, 1], sv: 2 };
+    const { browser, page, fehler } = await aufNur(d => nurTage(d, tg), um(14, 55)), a = i => new Date(2026, 11, 10 - i).getTime(), aw = (t, l) => page.evaluate(([t, hr]) => window.TrackHuelle.nacht({ tag: t, hr, hv: [], hz: [], st: [] }), [t, l]);
+    await aw('stress', [[a(0) + 8 * 36e5, 60]]); await page.waitForTimeout(80); await aw('sn1' + vor(1), [[a(1) + 8 * 36e5, 60]]); await aw('sn2' + vor(1), [[a(1) + 13 * 36e5, 60]]); await page.waitForTimeout(150);
+    const k = (await gespeichert(page)).T.kp; gleich('kein Tag trägt noch die alten Zahlen', [1, 2, 3, 4, 5, 6].map(i => k[vor(i)].sz[1] === 33 || k[vor(i)].sm[0] === 1), Array(6).fill(false)); gleich('keine Fehler', fehler, []); await browser.close();
   });
   teil('stressSonst', async () => {
     /* Acht ganze Tage davor, jede Viertelstunde im Schlaf Rohwert 0, wach 0,45: Skala 0 → 0, 0,45 → 50, ab 0,6 → 100; üblich nachts 0, wach 50. Heute jetzt 14:30.
        Puls 81,5 → 0,45 → 50 „Wie sonst“; Puls 95 → 100 „Höher“; Puls 60 → 0,142857 → 16 „Ruhiger“; dieselben 100 nach einem Training bis 13:30 → „Noch vom Training“; Vormittag mit Puls 95, ab 12 Uhr
        wieder 81,5 → „Wie sonst … Der Vormittag war stressiger als sonst.“; Nacht mit Puls 60 → „Die Nacht war unruhiger“. Gegenfall: nur 6 Tage → keine gestrichelte Linie. */
-    const tage = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, { sv: 4, sx: Array.from({ length: 96 }, (_, k) => k < 28 || k >= 92 ? 0 : 45), sz: [30, 50, 0, 50, 0] }])), a0 = new Date(2026, 11, 10).getTime();
+    const tage = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, { sv: 4, s0: new Date(2026, 11, 9 - i).getTime(), sx: Array.from({ length: 96 }, (_, k) => k < 28 || k >= 92 ? 0 : 45), sz: [30, 50, 0, 50, 0] }])), a0 = new Date(2026, 11, 10).getTime();
     const blatt = async (n, puls, zt) => { const x = await aufNur(d => { nurTage(d, tage(n)); if (zt) d.K.meta = { [TK]: { dur: 3600, plan: null, zt: [zt] } }; }, um(14, 32)), p = x.page;
       await p.evaluate(([a, l]) => window.TrackHuelle.nacht({ tag: 'stress', hr: l.map(q => [a + q[0] * 6e4, q[1]]), hv: [], hz: [], st: [] }), [a0, Array.from({ length: 175 }, (_, i) => [i * 5, puls(i / 12)]).filter(q => !zt || a0 + q[0] * 6e4 > zt[1] || a0 + q[0] * 6e4 < zt[0])]); await p.waitForTimeout(120); await seite(p, 'heute'); await p.click('#v-heute .st-card'); await p.waitForTimeout(250);
       const r = await p.evaluate(() => { const pt = JSON.parse(document.querySelector('#an-body .st-tag svg').dataset.pts); return [document.querySelector('#an-body .st-satz').textContent, document.querySelectorAll('#an-body .st-ue').length, (pt[pt.length - 1][2].match(/sonst \d+/) || [''])[0], [...document.querySelectorAll('#an-body .gwk .gw-s')].map(e => e.textContent)]; });
       r.push(await p.evaluate(() => { const u = document.querySelector('#an-body .st-ue'), l = document.querySelector('#an-body .st-tag svg').getBoundingClientRect(); if (!u) return null; const b = u.getBoundingClientRect(); return [b.left >= l.left && b.right <= l.right, b.width / l.width > 0.95]; })); if (x.fehler.length) r.push(x.fehler); await x.browser.close(); return r; };
     const nachts = (a, b) => h => h < 7 ? a : b(h), T0 = a0 + 12.5 * 36e5, T1 = a0 + 13.5 * 36e5;
+    /* Prüfer 24.12.: bis 2:30 unterwegs (Puls 81,5 wie am Tag), Schlaf bis 10 Uhr: Verglichen wird nur Wach mit Wach und Schlaf mit Schlaf, also kein „Vormittag war stressiger“. Um 1 Uhr noch wach: „schläfst du
+       sonst“. Zwei Tage mit Fieber davor (Rohwert 1,05 statt 0,45) lassen die 100 stehen: Puls 90,5 (0,578571 → 50 + 50 · 0,128571 ÷ 0,15 = 93) bleibt 93. In Tokio gespeicherte Tage (Mitternacht 8 Std früher) geben
+       dieselbe Skala. */
+    const eigen = async (tg, uhr, puls, heute) => { const x = await aufNur(d => { nurTage(d, tg); Object.assign(d.T.kp[TK], heute || {}); }, uhr), p = x.page; await p.evaluate(([a, l]) => window.TrackHuelle.nacht({ tag: 'stress', hr: l.map(q => [a + q[0] * 6e4, q[1]]), hv: [], hz: [], st: [] }), [a0, Array.from({ length: Math.floor((uhr - a0) / 3e5) }, (_, i) => [i * 5, puls(i / 12)])]); await p.waitForTimeout(120);
+      await seite(p, 'heute'); await p.click('#v-heute .st-card'); await p.waitForTimeout(250); const r = [await text(p, '#an-body .st-satz'), await text(p, '#an-body .st-bogen b')]; if (x.fehler.length) r.push(x.fehler); await x.browser.close(); return r; };
+    { const fieber = tage(10); [3, 4].forEach(i => { fieber[i].sx = fieber[i].sx.map(v => v ? 105 : 0); }); const tokio = tage(8); Object.keys(tokio).forEach(i => { const m = new Date(2026, 11, 10 - i).getTime() - 8 * 36e5; Object.assign(tokio[i], { s0: m, na: m - 36e5, nb: m + 7 * 36e5 }); });
+      const wach = h => h < 2.5 ? 81.5 : h < 10 ? 50 : 81.5, spaet = { na: a0 + 2.5 * 36e5, nb: a0 + 10 * 36e5 }, [lang, eins, fi, ohne, to] = await Promise.all([eigen(tage(8), um(14, 32), wach, spaet), eigen(tage(8), um(1, 2), () => 81.5, { na: a0 - 30 * 36e5, nb: a0 - 22 * 36e5 }), eigen(fieber, um(14, 32), h => h < 7 ? 50 : 90.5), eigen(tage(10), um(14, 32), h => h < 7 ? 50 : 90.5), eigen(tokio, um(14, 32), h => h < 7 ? 50 : 90.5)]);
+      gleich('nach langer Nacht außer Haus: kein Urteil über den Vormittag; um 1 Uhr wach: „schläfst du sonst“', [lang[0], eins[0]], ['Wie sonst um diese Zeit.', 'Um diese Zeit schläfst du sonst.']);
+      gleich('zwei Tage mit Fieber und Tage aus einer anderen Zeitzone lassen die Skala stehen (93)', [fi[1], ohne[1], to[1]], ['93', '93', '93']); }
     const [w, h, t, tr, v, na, sechs] = await Promise.all([blatt(8, nachts(50, () => 81.5)), blatt(8, nachts(50, h => h > 14 ? 95 : 81.5)), blatt(8, nachts(50, h => h > 14 ? 60 : 81.5)), blatt(8, nachts(50, h => h > 13.5 ? 95 : 81.5), [T0, T1]), blatt(8, nachts(50, h => h < 12 ? 95 : 81.5)), blatt(8, nachts(60, () => 81.5)), blatt(6, nachts(50, () => 81.5))]);
     gleich('Wie sonst: gestrichelte Linie über den ganzen Tag, im Schild „sonst 50“, die drei Schnitte „normal“ (gegen dieselbe Uhrzeit, nicht gegen ganze Tage)', w, ['Wie sonst um diese Zeit.', 1, 'sonst 50', ['normal', 'normal', 'normal'], [true, true]]);
     gleich('höher und ruhiger als sonst', [h[0], t[0]], ['Höher als sonst um diese Zeit. Ein paar ruhige Minuten oder langsames Atmen helfen.', 'Ruhiger als sonst um diese Zeit.']);
