@@ -136,7 +136,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 .go:active .glyph{transform:scale(var(--nach-klein))}
 .glyph{flex:none;border-radius:50%;display:grid;place-items:center;background:var(--r-accent);color:var(--on-accent);transition:transform .12s ease}
 .txt{min-width:0;display:flex;flex-direction:column;gap:2px}
-.wo{font-family:var(--body);word-spacing:normal;letter-spacing:0}   /* Wort in einem Wert (wo()) */
+.wo{font-family:var(--body);word-spacing:normal;letter-spacing:0} .sl-bz b .wo.ein{font-size:var(--t-neben);color:var(--muted)}   /* Wort in einem Wert (wo()) */
 .name{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .meta{color:var(--r-muted);font-variant-numeric:tabular-nums}
 
@@ -165,7 +165,8 @@ dialog:focus,dialog:focus-visible{outline:none}
 .empty .e-ic.training{--c:var(--good)}
 .empty .e-ic svg{width:28px;height:28px}
 .empty h2{margin:0;font-family:var(--display);font-size:var(--t-blatt);font-weight:700;letter-spacing:-.02em}
-.empty p{margin:0 0 10px;color:var(--muted);font-size:var(--t-text);max-width:32ch}
+.empty p{margin:0 0 10px;color:var(--muted);font-size:var(--t-text);max-width:32ch;text-wrap:balance}
+.remind>span{text-wrap:balance}
 .empty .primary,.empty .ghost{align-self:stretch}
 .empty .chips{justify-content:center;margin-top:4px}
 .ein-kopf{margin-top:0}
@@ -625,7 +626,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 
 /* Gesundheit → Nacht (v242, sein Wort 9.12.: „high end, smooth und trotzdem definiert und scharf, minimalistisch“): Kacheln wie die Flächen von Fein (Glas, eine Haarkante, keine Linie),
    Zahl in Track Mono 400, Name klein mit Punkt in der Farbe des Werts, darunter eine Haarlinie mit dem eigenen Bereich und dem Wert als scharfem Punkt mit Ring */
-.n-hero{padding:2px 2px 0}
+.n-hero{padding:2px 0 0}
 .n-hero .sub{font-variant-numeric:tabular-nums}
 /* Seine Wahl 9.12. aus drei Varianten: „B“, eine Karte als Liste; je Wert eine Zeile: Name und Lage links, die Zahl rechts, darunter über die ganze Breite die Linie mit dem Bereich */
 .nws{display:block;background:var(--surface);box-shadow:var(--rand-a);border-radius:var(--r-karte);padding:2px 16px}
@@ -675,7 +676,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .al-sl{display:grid;grid-template-columns:repeat(3,1fr);font-family:var(--mono);font-size:var(--t-etikett);color:var(--muted)}
 .al-sl :nth-child(2){text-align:center} .al-sl :nth-child(3){text-align:right}
 .al-l b{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:400;white-space:nowrap} .al-l b svg{width:13px;height:13px}
-.al-l b.gut{color:var(--good)} .al-l b.aus{color:var(--danger)}
+.al-l b.gut{color:var(--good)} .al-l b.aus{color:var(--danger)} .al-l b>svg{color:var(--muted)}   /* nur die Veränderung trägt Farbe, der Pfeil nicht */
 .al-q{line-height:1.45}
 .es-geb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px} .es-geb span{font-size:var(--t-wert)} .es-geb input{width:auto;min-width:150px;text-align:center} .es-geb input::-webkit-date-and-time-value{text-align:center}   /* kurzes Feld rechts in der Zeile: Datum mittig (sein Bild 17.12.: stand links im Feld, rechts leer); breite Felder bleiben linksbündig wie Textfelder */
 .er-ring{position:relative;width:84px;height:84px}
@@ -864,7 +865,7 @@ body.bearb .top.klein .mark{visibility:hidden}
 .prow b small{display:block;margin-top:1px;font-size:var(--t-neben);font-weight:500;color:var(--muted)}
 .p-akt{flex-basis:100%;padding:2px 0 4px}
 .p-akt button{display:inline-flex;align-items:center;gap:4px}
-.x.sm svg[viewBox="0 0 18 5"]{width:15px;height:auto;color:var(--at)}
+.x.sm svg[viewBox="0 0 18 5"]{width:15px;height:auto;color:var(--ink)}
 /* Griff zum Umsortieren (v106) und die Zeile, die gerade gezogen wird: Sie hebt sich leicht ab, die anderen weichen weich aus */
 .griff{flex:none;display:grid;place-items:center;width:28px;height:40px;margin:-6px -6px -6px -6px;color:var(--mid);touch-action:none;cursor:grab}
 .griff svg{width:16px;height:16px}
@@ -968,7 +969,7 @@ dialog:not(:has(.fuss:not([hidden]))) .toast{bottom:calc(var(--kb,0px) + 22px)}
 /* Fußzeile (v102): eine ruhige Zeile „Gespeichert auf diesem Gerät · v…“, darunter nur in der iPhone-App deren Fassung */
 .foot{font-size:var(--t-etikett);color:var(--muted)}
 .ver::before{content:" · "}
-#h-line{display:block;margin-top:2px;font-size:var(--t-mini)}
+#h-line{display:block;margin-top:2px}
 #h-line::before{content:none}
 .linkbtn{font-size:var(--t-klein)} #tform .stepper>.unit:last-child{min-width:30px} .cs-day .linkbtn{margin-left:-4px}   /* bündig mit dem Tag darüber */
 #form .fig b{font-size:var(--t-blatt)}
@@ -1067,7 +1068,7 @@ u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 .l-resv-in{width:100%;max-width:300px;text-align:center;animation:rvInhalt .36s .04s cubic-bezier(.2,.9,.25,1) backwards}
 .l-resv.weg .l-resv-in{animation:rvInhaltAus .18s cubic-bezier(.4,0,1,1) forwards}
 .l-resv-k{margin:0 0 14px;color:var(--muted);font-size:var(--t-klein);font-variant-numeric:tabular-nums}
-.l-resv .l-resv-in h3{display:block;margin:0 0 15px;color:var(--ink);font-size:var(--t-titel);font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.l-resv .l-resv-in h3{display:block;margin:0 0 15px;color:var(--ink);font-family:var(--display);font-size:var(--t-titel);font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .l-resv-c{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .rv-b{aspect-ratio:1;min-height:44px;border:0;border-radius:50%;background:var(--fill);box-shadow:var(--rand-s);color:var(--ink);font-family:var(--round);font-size:var(--t-blatt);font-weight:600;font-variant-numeric:tabular-nums}
 .art-c{display:flex;flex-direction:column;gap:12px;margin-bottom:6px}
@@ -1109,7 +1110,7 @@ button.l-rest:active{opacity:var(--gedrueckt)}
 .lx-n{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .lx h3{display:flex;align-items:center;gap:8px;min-width:0}
 /* „…“ neben dem Namen: + Satz, − Satz und Übung entfernen stehen erst nach einem Tipp da (wie in seinem Bild), unter der Satz-Tabelle bleibt Ruhe */
-.lx-m{flex:none;position:relative;width:46px;height:32px;border:0;border-radius:999px;background:var(--fill);color:var(--at);display:grid;place-items:center}
+.lx-m{flex:none;position:relative;width:46px;height:32px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);display:grid;place-items:center}
 .lx-m::after{content:"";position:absolute;inset:-6px -4px}
 .lx-m svg{width:18px;height:5px}
 .lx-m[aria-expanded="true"]{background:var(--fill)}
@@ -1119,7 +1120,7 @@ button.l-rest:active{opacity:var(--gedrueckt)}
 .lx-akt .danger{margin-left:auto;color:var(--danger)}
 /* Menü „…“ im laufenden Training (v209): wie das Auswahlmenü (.pull-m), rechts am Knopf */
 .lx-n{position:relative}
-.lx-pm{position:absolute;right:0;top:calc(100% + 6px);z-index:6;width:min(260px,calc(100vw - 40px));display:flex;flex-direction:column;padding:6px;border-radius:var(--r-teil);background:var(--schild);box-shadow:var(--rand-a),0 14px 36px rgba(0,0,0,.4)}
+.lx-pm{position:absolute;right:0;top:calc(100% + 6px);z-index:6;width:min(290px,calc(100vw - 40px));display:flex;flex-direction:column;padding:6px;border-radius:var(--r-teil);background:var(--schild);box-shadow:var(--rand-a),0 14px 36px rgba(0,0,0,.4)}
 .lx-pm>button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;border:0;background:none;padding:0 12px;border-radius:var(--r-klein);color:var(--ink);font:inherit;font-size:var(--t-wert);text-align:left}
 .lx-pm>button:active{background:var(--fill)}
 .lx-pm>button span{color:var(--muted)}
@@ -1884,6 +1885,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .gwk b{font-family:var(--mono);font-size:var(--t-mittel);font-weight:400;white-space:nowrap}
 .gwk b small{font-family:var(--body);font-size:var(--t-klein);color:var(--muted);margin-left:4px}
 .gwk .nw-b{width:100%;margin:8px 0 4px}
+.gwk>.gw-s:last-child{margin-top:auto}   /* Kachel ohne Leiste: das Wort steht unten wie überall */
 .gwk.aus .nw-b em{background:var(--danger)} .gwk.gut .nw-b em{background:var(--sig-2)}
 .gwk:active{opacity:var(--gedrueckt)}
 /* Cardio: Art als Menü, daneben „Nächster Lauf“ (18.12.) */
@@ -3536,7 +3538,7 @@ const parseKey = k => { const p = k.split('-').map(Number); return new Date(p[0]
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const wd = d => (d.getDay() + 6) % 7;                 // Montag = 0
 const todayKey = () => keyOf(new Date());
-const isKey = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k);
+const isKey = k => typeof k === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(k);   // nur Tage, die es geben kann („2025-13-40“ kam mit einer Datei herein)
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -3710,6 +3712,8 @@ const erster = () => tabFolge().find(anV);                                      
 const tName = () => !istAn('cardio') ? 'Gym' : !istAn('kraft') ? 'Cardio' : 'Training';   // Name des Trainings in Leiste, Titel und Einstellungen
 
 const LS = 'takt.v1';
+let kaputtHier = '';   // unlesbarer Stand, für dessen Kopie kein Platz war
+const kaputtDa = () => !!kaputtHier || lsDa(LS + '.kaputt');
 function loadLocal() {
   let roh = null;
   try {
@@ -3718,7 +3722,8 @@ function loadLocal() {
     if (o && o.S && Array.isArray(o.S.routines)) { S = normApp(o.S); LY = (o.LY && typeof o.LY === 'object') ? o.LY : {}; W = normW(o.W); T = normT(o.T); K = normK(o.K); N = normN(o.N); E = normE(o.E); MF = normMF(o.MF); MY = {}; if (o.MY && typeof o.MY === 'object') for (const y in o.MY) if (/^\d{4}$/.test(y)) MY[y] = normMY(o.MY[y]); return true; }
   } catch (e) {}
   /* Unlesbarer Stand (v166): Die App startet leer, und die erste Eingabe überschriebe ihn. Vorher bleibt der rohe Text unter takt.v1.kaputt liegen, der einzige Weg zurück. */
-  try { if (roh) localStorage.setItem(LS + '.kaputt', roh); } catch (e) {}
+  /* Passt die Kopie nicht mehr in den Speicher, bleibt der alte Text, wo er ist, und es wird nichts darüber gespeichert, bis er entschieden hat (kaputtHier; Prüfer Nacht 23./24.12.: Der erste Eintrag überschrieb ihn) */
+  try { if (roh) localStorage.setItem(LS + '.kaputt', roh); } catch (e) { kaputtHier = roh; }
   return false;
 }
 /* Scheitert das Speichern (Speicher voll), sagt es ein Hinweis (v166): Sonst stünde der Eintrag da und wäre nach dem nächsten Start weg. Die Sicherung von selbst geht trotzdem hinaus.
@@ -3729,7 +3734,8 @@ let still = false, leise = false;
 let geleert = false;   // P10: nach „Alle Daten löschen“ schreibt nichts mehr, bis die Seite neu geladen ist
 let speicherFehl = 0;   // ChatGPT-Prüfung 19.12.: wie oft das Speichern scheiterte; Eingang und Einlesen bestätigen nur, was wirklich gespeichert ist
 let sammeln = false;   // Einlesen: alle Gruppen erst im Speicher der Seite, dann ein einziges Speichern
-function saveLocal() { if (geleert || sammeln) return; let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; speicherFehl++; } if (!leise) toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
+let ungesichert = false;   // das letzte Speichern scheiterte: Heute sagt es, bis eines gelingt
+function saveLocal() { if (geleert || sammeln) return; if (kaputtHier) { if (!leise && !still) setTimeout(() => melde('Erst den alten Stand ansehen: Heute, „Dein Stand ließ sich nicht lesen“.'), 0); return; } let ging = true; try { localStorage.setItem(LS, JSON.stringify({ S, LY, W, MF, MY, T, K, N, E })); } catch (e) { ging = false; speicherFehl++; } if (ungesichert === ging) { ungesichert = !ging; setTimeout(renderHome, 0); } if (!leise) toastOff(); hSoon(); if (!still) sMerk(); if (!ging) setTimeout(() => melde('Speichern ging nicht. Bitte jetzt eine Sicherung speichern.'), 0); }
 
 /* Routinen (v1 bis v74) zeigt die App seit v75 nicht mehr (Wunsch des Nutzers). S und LY werden nur noch geladen, gespeichert und gesichert,
    damit nichts verloren geht; ein Timer, der beim Umstieg lief, endet dabei. */
@@ -3763,8 +3769,13 @@ function closeDlg(d) {
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => zuEnde(d)));
 /* Beim Öffnen wird der Inhalt scharf und setzt sich (v162, „Scharfstellen“ im Style-Block). Hier und nicht als CSS-Animation am Zustand offen: Teile eines Blatts, die später
    ein- und ausgeblendet werden (Monat und Tag im Kalender), kämen sonst jedes Mal neu und stünden dabei vergrößert an falscher Stelle. */
+/* Doppeltipp (Prüfer Nacht 23./24.12.): Der zweite Finger-Tipp trifft sonst das Blatt, das der erste gerade geöffnet hat („Starten“ öffnete gleich den Verlauf der ersten Übung, „Training beenden“ schloss den
+   Rückblick ungelesen). Ein frisches Blatt nimmt 350 ms lang keine Finger-Tipps an; eine scharfe Frage gilt frühestens nach 500 ms (zuSchnell) */
+let finger = false; const aufT = new Map(), zuSchnell = t => finger && performance.now() - t < 500;
+window.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch'; }, true);
+window.addEventListener('click', e => { const d = finger && e.isTrusted && e.target.closest && e.target.closest('dialog'); if (d && performance.now() - (aufT.get(d) || -1e4) < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
 function openDlg(d) {
-  zuEnde(d);
+  zuEnde(d); if (!d.open) aufT.set(d, performance.now());
   /* oben (P1, N10): ein Blatt über einem offenen Blatt; hell legt sich sein Grund leichter darüber, sonst würde es fast dunkelgrau */
   if (!d.open) d.classList.toggle('oben', [...document.querySelectorAll('dialog[open]:not(.zu)')].some(x => x !== d));
   if (!d.open) { d.showModal(); if (!ruhig()) [...d.children].forEach(c => c.animate && c.animate([{ opacity: 0, filter: 'blur(10px)', transform: 'scale(1.035)' }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }], { duration: 340, delay: 30, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); }
@@ -3980,7 +3991,7 @@ const emptyHTML = (area, title, text, rest, fam) => '<div class="empty"><span cl
 const INFO = id => '<button type="button" class="info" data-info="' + id + '" aria-expanded="false" aria-label="Erklärung zeigen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.5v3.6"/><circle cx="8" cy="4.9" r=".5" fill="currentColor"/></svg></button>';
 /* Abschnittstitel; mit act steht rechts eine Aktion (secAct) */
 /* Wörter in einem Wert (Nacht 23./24.12., DESIGN.md: Zahlen in der Zahlenschrift, Wörter in der des Texts): „83 % locker“, „197 Nächte“, „gleich“ */
-const wo = t => String(t).replace(/(<[^>]*>)|([A-Za-zÄÖÜäöüß]{4,}(?: [A-Za-zÄÖÜäöüß]{4,})*)/g, (m, tag, w) => tag || '<span class="wo">' + w + '</span>');
+const wo = t => { const roh = String(t), ein = /\d/.test(roh.replace(/<[^>]*>/g, '')) ? ' ein' : ''; return roh.replace(/(<[^>]*>)|((?:[A-Za-zÄÖÜäöüß]{4,}|von|mal|min|Std)(?![A-Za-zÄÖÜäöüß])(?: (?:[A-Za-zÄÖÜäöüß]{4,}|von|mal|min|Std)(?![A-Za-zÄÖÜäöüß]))*)/g, (m, tag, w) => tag || '<span class="wo' + ein + '">' + w + '</span>'); };
 const secHTML = (title, small, act) => '<h2 class="sec' + (act ? ' has-a' : '') + '">' + (act ? '<span>' : '') + title + (small ? '<small>' + small + '</small>' : '') + (act ? '</span>' + act : '') + '</h2>';
 /* Aktion rechts im Abschnittstitel: Plus mit Wort (text) oder nur das Plus (dann nennt label, was es anlegt) */
 const secAct = (attr, text, label) => '<button type="button" class="sec-a' + (text ? '' : ' solo') + '" ' + attr + (text ? '' : ' aria-label="' + label + '"') + '>' + PLUS + (text || '') + '</button>';
@@ -4041,7 +4052,7 @@ function gewichtRender() {
   if (!all.length) {
     el.innerHTML = emptyHTML('gewicht', 'Noch kein Eintrag', 'Trag dein Gewicht ein, am besten jeden Morgen. Ab dem zweiten Eintrag siehst du deinen Verlauf.',
       '<button type="button" class="primary" data-w="add">Gewicht eintragen</button>' +
-      '<button type="button" class="ghost center" data-w="goal">' + (W.goal != null ? 'Ziel: ' + kg(W.goal) + ' kg ändern' : 'Ziel festlegen') + '</button>');
+      '<button type="button" class="ghost center" data-w="goal">' + (W.goal != null ? 'Ziel: ' + kg(W.goal) + ' kg ändern' : 'Ziel festlegen') + '</button>', 'gewicht');
     return;
   }
   const last = all[all.length - 1], first = all[0], rate = weeklyRate(all, t0), ago = t0 - last.t;
@@ -4111,6 +4122,18 @@ function wKlick(e) {
   else if (a === 'range') { setE({ wzr: t.dataset.r }); renderWeight(); }
 }
 
+/* Ein Blatt blieb über Mitternacht offen (Prüfer Nacht 23./24.12.): Stand sein Datum auf heute und hat er es nicht selbst gewählt, geht es mit; sonst schrieb das Gewicht vom Morgen über das von gestern.
+   tagMerk beim Öffnen, tagMit beim Zurückkommen, alle 30 s und vor dem Speichern */
+const TAGF = {};
+function tagMerk(id, an) { const i = $('#' + id); TAGF[id] = an && i.value === todayKey() ? i.value : ''; }
+function tagMit() {
+  const tk = todayKey(); for (const id in TAGF) { const alt = TAGF[id], i = $('#' + id), d = i.closest('dialog'); if (!alt || alt === tk) continue; TAGF[id] = '';
+    if (!d.open || i.value !== alt) continue; i.max = tk; i.value = tk; TAGF[id] = tk;
+    if (id === 'w-date') { const getippt = $('#w-val').value !== wAuto; wAlt = typeof W.entries[tk] === 'number' ? tk : ''; delete $('#w-save').dataset.undo; fillEntry(tk, getippt); } else if (id === 'k-date' && kS) { kS.date = tk; kVorbelegen(); paintK(); } else if (id === 't-date' && tO && !tO.gewarnt) { const s = JSON.parse(tO.snap); s[4] = tk; tO.snap = JSON.stringify(s); } }
+}
+document.addEventListener('change', e => { if (e.target && e.target.id in TAGF) TAGF[e.target.id] = ''; }, true);   // selbst gewählt: bleibt
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tagMit(); }); setInterval(tagMit, 30000);
+document.addEventListener('submit', tagMit, true);
 const wdlg = $('#wsheet');
 let wMode = 'entry', wAuto = '', wAlt = '';   // wAuto: der Wert, den das Blatt selbst ins Feld geschrieben hat; wAlt: der Eintrag, der geändert wird (ein neues Datum verschiebt ihn)
 const dec = v => {
@@ -4140,7 +4163,7 @@ function openW(mode, date) {
     $('#w-date').max = tk; $('#w-date').value = k;
     $('#w-del').textContent = 'Eintrag löschen';
     wAlt = typeof W.entries[k] === 'number' ? k : '';
-    fillEntry(k);
+    fillEntry(k); tagMerk('w-date', !date);
   }
   openDlg(wdlg);
   fokus($('#w-val'));
@@ -4802,7 +4825,7 @@ function laufSeiteHTML(id) {
   if (r.a === 'is' && r.iv) h += '<div class="card chart">' + ivSVG(r.iv) + '</div>';
   if (r.hz) h += '<div class="card">' + zonenHTML(r.hz) + '</div>';
   if (r.be) { const be = BE_M.filter(m => r.be[m]).map(m => { const v = alle.filter(q => q.id !== r.id && laufVor(q, r) < 0).map(q => beZeit(q, m)).filter(Boolean), pr = v.length && r.be[m] < Math.min(...v);
-      return aZeile('', BE_N[m], (pr ? POKAL + ' ' : '') + fmtDauer(r.be[m]) + ' <small>' + fmtPace(r.be[m] / m * 1000) + ' /km</small>'); });
+      return aZeile('', BE_N[m], (pr ? POKAL + ' ' : '') + fmtDauer(r.be[m]) + (m === 1000 ? '' : ' <small>' + fmtPace(r.be[m] / m * 1000) + ' /km</small>')); });
     if (be.length) h += secHTML('Bestleistungen') + '<div class="card a-liste">' + be.join('') + '</div>'; }
   const lw = [r.sl ? fig(kg(r.sl, 2), 'm', 'Schrittlänge') : '', r.bk ? fig(n0(r.bk), 'ms', 'Bodenkontakt') : '', r.vo ? fig(kg(r.vo), 'cm', 'Vertikal') : '', r.pw ? fig(n0(r.pw), 'W', 'Leistung') : ''].filter(Boolean);
   if (lw.length) h += secHTML('Laufwerte') + '<div class="figs">' + (lw.length > 3 ? lw.slice(0, 2).join('') + '</div><div class="figs">' + lw.slice(2).join('') : lw.join('')) + '</div>';   // vier Kacheln nebeneinander wären zu schmal für „Bodenkontakt“
@@ -4999,7 +5022,7 @@ function openT(id, date, sek) {
   $('#t-date').max = tk; $('#t-date').value = r ? r.d : isKey(date) ? date : tk;
   tArtW = r ? r.a || '' : tArt(); paintTArt();
   $('#t-err').hidden = true; $('#t-del').hidden = !r;
-  paintCalc();
+  paintCalc(); tO = { snap: tStand() }; tagMerk('t-date', !r);
   openDlg(tdlg);
   tdlg.scrollTop = 0;
   if (!r) fokus($('#t-km'));   // beim Ändern bleibt die Tastatur zu: Art, Puls und Tag sollen zu sehen sein (die Kurven stehen seit v303 auf der Seite des Laufs)
@@ -5010,8 +5033,11 @@ function paintTArt() { $('#t-art').innerHTML = LART.map(q => '<button type="butt
 $('#t-art').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { tArtW = b.dataset.v; paintTArt(); } });
 let tZur = '';   // „Lauf ändern“ von der Seite des Laufs aus: danach steht sie wieder da
 function closeT() { const z = tZur; tZur = ''; closeDlg(tdlg); if (z && T.runs[z]) { lEb = z; anMalen(); } }
-$('#ts-close').addEventListener('click', closeT);
-tdlg.addEventListener('click', e => { if (e.target === tdlg) closeT(); });
+/* Halb Getipptes geht nicht mit einem Wisch verloren (Prüfer Nacht 23./24.12.; seine Meldung vom 25.11. galt der Einheit, der Lauf fehlte) */
+let tO = null; const tStand = () => JSON.stringify(['km', 'min', 'sec', 'hr', 'date'].map(k => $('#t-' + k).value).concat(tArtW));
+$('#ts-close').addEventListener('click', () => daneben(tdlg, tO, tStand, '#t-err', closeT));
+tdlg.addEventListener('click', e => { if (e.target === tdlg) daneben(tdlg, tO, tStand, '#t-err', closeT); });
+tdlg.addEventListener('input', () => { if (tO) tO.gewarnt = false; });
 $('#tform').addEventListener('input', paintCalc);
 $('#tform').addEventListener('submit', e => {
   e.preventDefault();
@@ -5128,10 +5154,10 @@ const fZrZeile = (von, bis, attr) => zrZeile(von ? zrText(von, bis) : '', F_ZR.m
 const fZrAb = () => fZrT() ? keyOf(addDays(parseKey(todayKey()), 1 - fZrT())) : '';   // erster Tag des Zeitraums, leer = Alles
 function fortHTML() {
   const l = fWerte();
-  if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Kraft, VO2max, Laufeffizienz, Ruhepuls und Alterungstempo erscheinen hier, jeder Wert ab seiner zweiten Messung.', '');
+  if (!l.length) return emptyHTML('training', 'Noch kein Fortschritt', 'Kraft, VO2max, Laufeffizienz, Ruhepuls und Alterungstempo erscheinen hier, jeder Wert ab seiner zweiten Messung.', '', 'alter');
   return '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">Oben ist besser</p>' + fZrHTML() + '</div><div class="card a-liste f-liste">' + l.map(q => {
     const p = fFenster(q), z = q.pts[q.pts.length - 1].v;
-    return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + q.w(z) + (p.length >= 2 ? '<small class="' + fKl(q, p[0].v, p[p.length - 1].v) + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
+    return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '" aria-label="' + esc(q.n + ' ' + q.w(z) + (p.length >= 2 ? ', im Zeitraum ' + q.dv(p[0].v, p[p.length - 1].v) : '') + ', öffnen') + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + q.w(z) + (p.length >= 2 ? '<small class="' + fKl(q, p[0].v, p[p.length - 1].v) + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
 }
 /* Zweite Ebene: groß der Stand, darunter die Veränderung im Zeitraum, die Kurve des Zeitraums (randlos, Wert beim Ablesen). Hat der Zeitraum keine zwei Werte: seit Beginn */
 function fEbeneHTML() {
@@ -6121,7 +6147,7 @@ function weekStripHTML(mode) {
   let h = '';
   for (let i = 0; i < 7; i++) {
     const d = addDays(mon, i), k = keyOf(d);
-    h += '<button type="button" class="wd' + (k === tk ? ' now' : '') + '" data-d="' + (k > tk ? tk : k) + '" aria-label="' + DAYS_LONG[i] + ', ' + d.getDate() + '., Kalender öffnen"><small>' + DAYS[i] + '</small><b>' + d.getDate() + '</b>' + dotsHTML(k > tk ? '' : mark(k)) + '</button>';
+    h += '<button type="button" class="wd' + (k === tk ? ' now' : '') + '" data-d="' + (k > tk ? tk : k) + '" aria-label="' + DAYS_LONG[i] + ', ' + d.getDate() + '.' + (k <= tk && mark(k) ? ', eingetragen' : '') + ', Kalender öffnen"><small>' + DAYS[i] + '</small><b>' + d.getDate() + '</b>' + dotsHTML(k > tk ? '' : mark(k)) + '</button>';
   }
   return '<div class="wk" data-cal="' + mode + '" role="group" aria-label="Diese Woche, ' + CAL[mode] + '">' + h + '</div>';
 }
@@ -6464,7 +6490,7 @@ function openK(date) {
   const dur = d && (K.meta || {})[d] ? (K.meta[d].dur || 0) : 0;
   kS = { orig: d, date: d || (isKey(date) && date < tk ? date : tk), items: d ? kDay(d).map(x => ({ id: x.id, sets: kSetsIn(x.sets).map((q, i, l) => i === l.length - 1 && i > 0 && kDrop(d, x.id) ? Object.assign(q, { dz: 1 }) : q) })) : [],   /* dz (v331): der Dropsatz; nimmt er ihn weg, hat die Übung an diesem Tag keinen mehr */ dur: dur >= 30 ? String(Math.round(dur / 60)) : '' };
   { const m = d && (K.meta || {})[d]; kS.plan = kS.planAlt = m && planName(m.plan) ? m.plan : ''; kS.vorb = '[]'; }
-  kS.dn = kS.dur; paintKDur(); paintKPl(); $('#k-weiter').hidden = !kWiederOk(d);
+  kS.dn = kS.dur; paintKDur(); paintKPl(); $('#k-weiter').hidden = !kWiederOk(d); tagMerk('k-date', !d);
   $('#ks-title').textContent = d ? 'Einheit ändern' : 'Einheit eintragen';
   $('#k-date').max = tk; $('#k-date').value = kS.date;
   $('#k-err').hidden = true; $('#k-del').hidden = !d;
@@ -6616,7 +6642,7 @@ function seriesSVG(pts, fmtV, steps, label, unit, fmtD, slots, um, l0 = 16) {   
     const line = kurve(pts.map((q, i) => [X(i), Y(q.v)]));
     s += gFlaeche(line, f(X(0)), base) + '<path class="g-trend" d="' + line + '"/>' + gEnd(line);
   }
-  s += '<text x="' + L + '" y="' + (VH - 6) + '">' + (slots ? slots[0] : fd(pts[0].d)) + '</text><text text-anchor="end" x="' + (VW - R) + '" y="' + (VH - 6) + '">' + (slots ? slots[slots.length - 1] : fd(pts[pts.length - 1].d)) + '</text>';
+  s += '<text x="' + L + '" y="' + (VH - 6) + '">' + (slots ? slots[0] : fmtD ? fd(pts[0].d) : gTag(pts[0].d)) + '</text><text text-anchor="end" x="' + (VW - R) + '" y="' + (VH - 6) + '">' + (slots ? slots[slots.length - 1] : fmtD ? fd(pts[pts.length - 1].d) : gTag(pts[pts.length - 1].d)) + '</text>';
   return s + '</svg>';
 }
 /* Verlauf einer Übung als Bausteine: Kennzahlen (auch im laufenden Training), Graph und Einheiten (im Blatt der Übung). full = Einheiten, alt nach neu */
@@ -6898,7 +6924,7 @@ $('#ub-del').addEventListener('click', () => {
 /* ---------- Kraft: Pläne und laufendes Training ---------- */
 const ldlg = $('#lsheet'), pdlg = $('#psheet');
 let pDelT = '', lSpr = -1e9;   // wann zuletzt ein Haken zur nächsten Übung sprang
-let Lw = null, lArm = false, pS = null, pArm = false, lvTick = null, wakeL = null;
+let Lw = null, lArm = false, lArmT = 0, pS = null, pArm = false, lvTick = null, wakeL = null;
 const GRIFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg>';
 const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.6 3.6L14.5 5"/></svg>';
 /* Sätze für eine Übung im laufenden Training: so viele wie im Plan. Mit Empfehlung (empAn) vorbelegt mit der Vorgabe für heute (vorgabe()); sie steht dazu am Satz (ew, er, eg = Gewicht, Wiederholungen, Grund),
@@ -7165,7 +7191,9 @@ function paintRest(src, now) {
 }
 function liveTick() {
   const L = K.live, tab = $('#tab-t');
-  if (!L) { if (lvTick) { clearInterval(lvTick); lvTick = null; } if (tab) tab.textContent = tName(); return; }
+  const reiter = tab && tab.closest('.tab');
+  if (!L) { if (lvTick) { clearInterval(lvTick); lvTick = null; } if (tab) tab.textContent = tName(); if (reiter) reiter.removeAttribute('aria-label'); return; }
+  if (reiter && !reiter.hasAttribute('aria-label')) reiter.setAttribute('aria-label', tName() + ', läuft gerade');   // sonst hieße er nur „12:34“
   const now = Date.now(), tot = fmt((now - L.start) / 1000), src = ldlg.open && Lw ? Lw : L;
   const a = $('#lv-total');
   if (a) a.textContent = tot;
@@ -7236,7 +7264,7 @@ function paintL() {
     '</div>' +
     '<div class="lt"><div class="lt-h"><span>#</span><span>kg</span><span>Wdh</span><span>' + (it.sets.some(s => lNum(s)[0] + bwL > 0) ? rmL() : '') + '</span><span></span></div>' + it.sets.map((s, j) => j === act
     ? '<div class="lt-r act' + (s.done ? ' done' : '') + '"><span class="n">' + nr(j) + '</span>' + pv(s, j, 'w', 'Gewicht') + pv(s, j, 'r', 'Wiederholungen') + rm(s, j) +
-      '<button type="button" class="chk" data-la="done" data-s="' + j + '" aria-pressed="' + s.done + '" aria-label="Satz ' + (j + 1) + (s.done ? ' ist erledigt, zurücknehmen' : ' erledigt') + '">' + CHECK + '</button></div>'
+      '<button type="button" class="chk" data-la="done" data-s="' + j + '" aria-pressed="' + s.done + '" aria-label="Satz ' + (j + 1) + (s.done ? ' ist erledigt, zurücknehmen' : ' abhaken') + '">' + CHECK + '</button></div>'
     : '<button type="button" class="lt-r' + (s.done ? ' done' : '') + '" data-la="sel" data-s="' + j + '" aria-label="Satz ' + (j + 1) + (s.done ? ', erledigt' : '') + ', bearbeiten"><span class="n">' + nr(j) + '</span><span>' + val(s.w) + mehr(s, j)[0] + '</span><span>' + val(s.r) + mehr(s, j)[1] + '</span>' + rm(s, j) + '<span class="st">' + (s.done ? CHECK : '') + '</span></button>').join('') + '</div>';
   /* Empfehlung für den Satz, der dran ist: Gewicht × Wiederholungen und in wenigen Worten, warum */
   const es = an && act >= 0 && it.sets[act] && !it.sets[act].done && it.sets[act].er != null ? it.sets[act] : null;
@@ -7435,16 +7463,19 @@ $('#lform').addEventListener('submit', e => {
   });
   if (Lw.re) { const old = K.log[Lw.date] || {}; for (const id in old) if (!(id in day)) day[id] = null; }   // weitertrainiert: Was nicht mehr dabei ist, geht aus der Einheit
   if (!n) { const x = $('#l-err'); x.textContent = 'Hake mindestens einen Satz ab. Wenn du nichts speichern willst, verwirf das Training.'; x.hidden = false; return; }
+  /* Vergessen zu beenden (Prüfer Nacht 23./24.12.): Liegt der letzte erledigte Satz über zwei Stunden zurück, endete das Training dort, nicht erst jetzt. Bis v336 stand am Morgen „720 min“ da,
+     das Alter zählte die Nacht als Krafttraining, und der Stressmonitor verlor die Trainingszeit */
+  const ende = Lw.last && Lw.last > Lw.start && Date.now() - Lw.last > 72e5 ? Lw.last : Date.now();
   const q = { log: {}, meta: {}, live: null }, vor = !Lw.re && kDay(Lw.date).length ? (K.meta || {})[Lw.date] || {} : null;
   /* Zweites Training am selben Tag (Audit 5.12.): Sätze hängen sich an die schon gespeicherten derselben Übung, die Dauer zählt zusammen (wie beim Import aus Alpha Progression).
      Ein Tag kennt einen Plan: Der neue gilt, ohne Plan bleibt der alte. Bis dahin ersetzte das zweite Training Sätze, Dauer und Plan des ersten. */
   if (vor) for (const id in day) { const alt = K.log[Lw.date][id]; if (alt) day[id] = alt.concat(day[id]); }
   /* Audit 18.12.: Mehr als 20 Sätze je Übung und Tag schnitt normK still ab; jetzt eine Meldung wie im Blatt „Einheit eintragen“, das Training bleibt offen */
   { const zu = Object.keys(day).find(id => day[id] && day[id].length > 20); if (zu) { const x = $('#l-err'); x.textContent = 'Pro Tag sind höchstens 20 Sätze je Übung möglich (' + ((K.ex[zu] || {}).n || 'Übung') + ': mit dem ersten Training heute ' + day[zu].length + '). Nimm Sätze weg.'; x.hidden = false; return; } }
-  q.log[Lw.date] = day; q.meta[Lw.date] = Object.assign({ dur: Math.round((Date.now() - Lw.start) / 1000) + (vor ? vor.dur || 0 : 0), plan: Lw.plan || (vor ? vor.plan || null : null) }, Lw.dl || (vor && vor.dl) ? { dl: 1 } : {});   // P6: Einheit einer leichten Woche
+  q.log[Lw.date] = day; q.meta[Lw.date] = Object.assign({ dur: Math.round((ende - Lw.start) / 1000) + (vor ? vor.dur || 0 : 0), plan: Lw.plan || (vor ? vor.plan || null : null) }, Lw.dl || (vor && vor.dl) ? { dl: 1 } : {});   // P6: Einheit einer leichten Woche
   /* Zweite Einheit am selben Tag: Die erste behält ihren Haken (Nacht 23./24.12.; bis v336 stand sie wieder offen da) */
   { const m = q.meta[Lw.date], a = (K.meta || {})[Lw.date] || {}, l = Array.from(new Set((a.pl || []).concat(a.plan || []))).filter(id => id !== m.plan); if (l.length) m.pl = l; }   // in der Folge des Tages
-  q.meta[Lw.date].zt = (((K.meta || {})[Lw.date] || {}).zt || []).concat([[liveAb(Lw), Date.now()]]).slice(-4);   // v310: Zeiten des Trainings für den Stressmonitor
+  q.meta[Lw.date].zt = (((K.meta || {})[Lw.date] || {}).zt || []).concat([[Math.min(liveAb(Lw), ende), ende]]).slice(-4);   // v310: Zeiten des Trainings für den Stressmonitor
   /* Dropsatz je Tag (N1): wie im Training gezeigt (it.dr; nach „Nur heute“ trägt ihn die neue Übung), Übungen nur vom ersten Training des Tages behalten ihren. Festgeschrieben nur,
      wenn der Plan der Einheit etwas anderes sagen würde oder der Tag schon eine Liste hat; sonst bleibt meta, wie es immer war. */
   { const mA = (K.meta || {})[Lw.date], fin = Object.assign({}, vor ? K.log[Lw.date] : {}, day), ids = Object.keys(fin).filter(id => fin[id]).sort(), pl = K.plans[q.meta[Lw.date].plan];
@@ -7547,7 +7578,8 @@ rdlg.addEventListener('click', e => {
   else if (e.target.closest('#rs-weiter')) { closeDlg(rdlg); lWieder(rTag); }
 });
 $('#l-del').addEventListener('click', () => {
-  if (!lArm) { lArm = true; $('#l-del').textContent = 'Wirklich verwerfen? Noch einmal tippen.'; return; }
+  if (lArm && zuSchnell(lArmT)) return;
+  if (!lArm) { lArm = true; lArmT = performance.now(); $('#l-del').textContent = 'Wirklich verwerfen? Noch einmal tippen.'; return; }
   Lw = null; kdoc.patch({ live: null });
   closeL(); liveTick();
 });
@@ -9008,6 +9040,7 @@ function renderHome() {
   if (bkDue) rem += '<button type="button" class="remind" id="bk-due" data-h="' + (sOhne() ? 'ordner' : 'export') + '"><span>' + bkDue + '</span><b>' + (sOhne() ? 'Ordner wählen' : 'Jetzt sichern') + '</b></button>';
   const ab = ablaufDue();
   if (ab) rem += '<button type="button" class="remind" data-h="erneuern"><span>' + ab + '</span><b>Erneuern</b></button>';
+  if (ungesichert) rem = '<button type="button" class="remind" data-h="export"><span>Nicht gespeichert, der Speicher ist voll</span><b>Jetzt sichern</b></button>' + rem;   // bis ein Speichern gelingt
   const svd = svDue();
   if (svd) rem += '<button type="button" class="remind" data-h="svhin"><span>' + svd + '</span><b>Ansehen</b></button>';
   rem = sFehltHTML() + rem;
@@ -9107,7 +9140,7 @@ function eStartHTML() {
   const au = hInfo.sicherung;
   const seiten = Object.keys(E_SEITEN).filter(k => !E_UNTER[k] && E_EXTRA.indexOf(k) < 0 && !(GYM && k === 'ber') && (istAn('heute') ? E_BER.indexOf(k) < 0 : true)).filter(k => k === 'heute' ? istAn('heute') : k === 'gym' ? istAn('kraft') : k === 'cardio' ? istAn('cardio') : k === 'widget' || k === 'server' ? !!HUELLE : k === 'gewicht' ? istAn('gewicht') : true);
   /* P10: Liegt ein unlesbarer alter Stand (takt.v1.kaputt, v166), steht er als erste Zeile der Sicherung; der Weg führt zu „Als Datei sichern“ und „Einlesen versuchen“ */
-  const kaputt = lsDa(LS + '.kaputt') ? '<li><button type="button" class="two es-nav es-kaputt" data-h="kaputt"><span class="l"><span>Alter Stand nicht lesbar</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' : '';
+  const kaputt = kaputtDa() ? '<li><button type="button" class="two es-nav es-kaputt" data-h="kaputt"><span class="l"><span>Alter Stand nicht lesbar</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' : '';
   return secHTML('Sicherung') + '<ul class="entries">' + kaputt + '<li><div class="xrow"><span class="l"><span>Stand</span><small id="bk-msg"' + (bkBad() ? ' class="neg"' : '') + '>' + esc(bkSub('')) + '</small></span></div></li>' +
     actRow('data-h="export"', 'Sicherung speichern') + actRow('data-h="import"', 'Sicherung einlesen') +
     (au ? actRow('data-h="ordner"', '<span id="bk-ord">' + esc(bkOrd()) + '</span>', false, INFO('bk')) + (au.ordner ? actRow('data-h="ordnerweg"', 'Ordner nicht mehr benutzen') : '') : '') + '</ul>' +
@@ -9276,7 +9309,8 @@ function einstAct(t) {
   if (a === 'kputSich' || a === 'kputEin' || a === 'kputWeg') return kputAct(a);
   if (a === 'lpan') { const i = $('#es-lpk'), k = i ? i.value.trim() : ''; if (k.length < 24) { melde('Der Schlüssel ist zu kurz.'); return; } i.value = ''; svVergiss(); hPost({ art: 'serverSchluessel', s: k }); $('#es-lps').textContent = 'Verbinde …'; return; }
   /* Trennen und Ordner vergessen: erst der zweite Tipp gilt (Audit v329, 5-9), sonst wäre der Schlüssel mit einem Fehltipp weg */
-  if ((a === 'lpaus' || a === 'ordnerweg') && !t.dataset.arm) { t.dataset.arm = '1'; haptik('warnung'); (t.querySelector('.l span') || t).textContent = 'Wirklich? Noch einmal tippen.'; return; }
+  if ((a === 'lpaus' || a === 'ordnerweg') && t.dataset.arm && zuSchnell(+t.dataset.arm)) return;
+  if ((a === 'lpaus' || a === 'ordnerweg') && !t.dataset.arm) { t.dataset.arm = String(performance.now()); haptik('warnung'); (t.querySelector('.l span') || t).textContent = 'Wirklich? Noch einmal tippen.'; return; }
   if (a === 'lpaus') { svVergiss(); hPost({ art: 'serverSchluessel', s: '' }); return; }
   if (a === 'emp') { kdoc.patch({ emp: an ? null : 0 }); ['#es-res', '#es-pl', '#es-tf'].forEach(q => { const x = $(q); if (x) x.hidden = !an; }); }
   else if (a === 'res') kdoc.patch({ res: an ? null : 0 });
@@ -9368,7 +9402,7 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () 
    Eingabe einen Stand, den es noch zurückzuholen gibt; dort bleibt der Empfang. Nie in ?gym. Fest eingebaute Pläne gibt es seit G3 nicht mehr (startGym, v89 bis v302); Pläne zählen weiter nicht als Daten.
    Das Blatt „Einrichten“ speichert nur, was er wählt (setE): Öffnen und Schließen ohne Wahl legt kein takt.v1 an. */
 const lsDa = k => { try { return localStorage.getItem(k) != null; } catch (e) { return false; } };
-function willkommen() { return !GYM && !hatDaten() && !sVerlust() && !lsDa(LS + '.kaputt') && !lsDa('takt.backup'); }
+function willkommen() { return !GYM && !hatDaten() && !sVerlust() && !kaputtDa() && !lsDa('takt.backup'); }
 function willkHTML() {
   /* Schon eingerichtet: der nächste Schritt statt noch einmal „Einrichten“ (Nacht 23./24.12.) */
   const pl = istAn('kraft') ? kPlans()[0] : null;
@@ -9484,6 +9518,7 @@ function importData(d) {
   if (!d || d.app !== 'takt') throw new Error('format');
   const fehl0 = speicherFehl;
   sammeln = true; try { importRoh(d); } catch (e) { sammeln = false; loadLocal(); render(); throw e; } sammeln = false;   // ein Fehler mittendrin: nichts Halbes im Speicher der Seite lassen
+  kaputtHier = '';   // Einlesen ist seine Entscheidung; scheitert es, merkt loadLocal den alten Text wieder
   saveLocal();
   if (speicherFehl > fehl0) { loadLocal(); render(); hSoon(); throw new Error('speicher'); }
   /* Merker erst nach dem gelungenen Speichern (Audit 21.12., T3-3; bis v320 am Ende von importRoh, also davor: Scheiterte das Einlesen, galt die Datei trotzdem als letzte
@@ -9680,7 +9715,7 @@ function ueberHTML() {
 /* Unlesbarer alter Stand (v166 aufbewahrt, Audit 11.12.: „wird nie gemeldet“): als Datei sichern, direkt einlesen versuchen, oder bewusst verwerfen (zweiter Tipp).
    Eingelesen wird wie eine Sicherung (ergänzt, nichts Vorhandenes geht verloren); erst danach fällt der alte Stand weg. kputMsg: Satz nach einem Versuch. */
 let kputMsg = '', kputArm = false;
-const kputRoh = () => { try { return localStorage.getItem(LS + '.kaputt') || ''; } catch (e) { return ''; } };
+const kputRoh = () => { try { return localStorage.getItem(LS + '.kaputt') || kaputtHier; } catch (e) { return kaputtHier; } };
 function kaputtHTML() {
   const n = kputRoh().length;
   return '<p class="note">Beim Start ließ sich dein gespeicherter Stand nicht lesen. Stride. hat neu begonnen und den alten Stand (' + (n < 1e6 ? Math.max(1, Math.round(n / 1024)) + ' KB' : kg(n / 1048576, 1) + ' MB') + ') unverändert aufbewahrt.</p>' +
@@ -9689,19 +9724,21 @@ function kaputtHTML() {
     '<p class="note">Lässt er sich nicht einlesen, bleibt die Datei dein Weg zurück: Repariert kommt sie über „Sicherung einlesen“ wieder herein.</p>' +
     '<button type="button" class="ghost danger" data-h="kputWeg">' + (kputArm ? 'Wirklich verwerfen? Noch einmal tippen.' : 'Alten Stand verwerfen') + '</button>';
 }
+let kputT = 0;
 async function kputAct(a) {
   const roh = kputRoh(), msg = t => { kputMsg = t; const el = $('#kput-msg'); if (el) { el.textContent = t; el.hidden = !t; } };
   if (!roh) { kputMsg = ''; return eGeh('', true); }
   if (a === 'kputSich') { const r = await dateiRaus(roh, 'track-alter-stand-' + todayKey() + '.json', 'Alter Stand von Stride.'); msg(r === 'ok' ? 'Als Datei gesichert.' : r === 'ab' ? 'Abgebrochen.' : 'Die Datei konnte nicht gespeichert werden.'); return; }
   if (a === 'kputEin') {
     try { importData(alsSicherung(JSON.parse(roh))); } catch (e) { msg(e && e.message === 'speicher' ? BK_VOLL : 'Lässt sich nicht lesen. Sichere ihn als Datei.'); return; }
-    try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
+    kaputtHier = ''; try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
     kputMsg = ''; kputArm = false; haptik('erfolg'); eGeh('', true); setBk('Alter Stand eingelesen. Was er enthielt, ist wieder da; Neueres bleibt.');
     return;
   }
   if (a === 'kputWeg') {
-    if (!kputArm) { kputArm = true; const b = edlg.querySelector('[data-h="kputWeg"]'); if (b) b.textContent = 'Wirklich verwerfen? Noch einmal tippen.'; return; }
-    try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
+    if (kputArm && zuSchnell(kputT)) return;
+    if (!kputArm) { kputArm = true; kputT = performance.now(); const b = edlg.querySelector('[data-h="kputWeg"]'); if (b) b.textContent = 'Wirklich verwerfen? Noch einmal tippen.'; return; }
+    kaputtHier = ''; try { localStorage.removeItem(LS + '.kaputt'); } catch (e) {}
     kputMsg = ''; kputArm = false; haptik('loeschen'); eGeh('', true);
   }
 }
@@ -9913,7 +9950,11 @@ function toastOff() {
 function toastZeig() { clearTimeout(toastWegT); toastEl.classList.remove('weg'); toastEl.hidden = false; toastOrt(); }
 /* In einem kurzen Blatt läge der Hinweis auf der letzten Zeile (Nacht 23./24.12.: Archiv, zweimal „Zurückholen“ traf „Rückgängig“): Ist über dem Blatt Platz, steht er dort */
 function toastOrt() {
-  const d = toastEl.closest('dialog'); toastEl.style.bottom = ''; if (!d || d === ldlg || document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  const d = toastEl.closest('dialog'); toastEl.style.bottom = '';
+  /* auf der Seite: passt alles auf den Schirm, lässt sich ein verdeckter Knopf nicht wegscrollen („Heute eintragen“ nach dem Löschen) */
+  if (!d) { const sc = $('#scroll'), t = toastEl.getBoundingClientRect(); if (!sc || sc.scrollHeight > sc.clientHeight + 1) return;
+    const v = [...sc.querySelectorAll('.view:not([hidden]) button')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.bottom > t.top - 6 && r.top < t.bottom); if (v.length) toastEl.style.bottom = (innerHeight - Math.min(...v.map(r => r.top)) + 12) + 'px'; return; }
+  if (d === ldlg || document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
   /* nur, wenn er sonst etwas zum Antippen verdeckt, das sich nicht wegscrollen lässt; sonst bleibt er unten beim Daumen */
   const t = toastEl.getBoundingClientRect(); if (d.scrollHeight > d.clientHeight + 1 || ![...d.querySelectorAll('button,input,a')].some(b => { if (toastEl.contains(b)) return false; const r = b.getBoundingClientRect(); return r.width && r.bottom > t.top && r.top < t.bottom && r.right > t.left && r.left < t.right; })) return;
   const o = d.getBoundingClientRect().top, h = toastEl.offsetHeight; if (o >= h + 24 + (parseFloat(getComputedStyle(randMass).paddingTop) || 0)) toastEl.style.bottom = (innerHeight - o + 12) + 'px';
@@ -9925,7 +9966,8 @@ function melde(t) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[id$="-del"], [data-vdel], [data-undo]'); if (!b) return;
-  let before = null; try { before = localStorage.getItem(LS); } catch (x) {}
+  /* Scheiterte das letzte Speichern, ist der Stand der Seite neuer als der im Speicher */
+  let before = null; try { before = ungesichert ? JSON.stringify({ S, LY, W, MF, MY, T, K, N, E }) : localStorage.getItem(LS); } catch (x) {}
   const dlg = b.closest('dialog');   // jetzt merken: Die Liste wird gleich neu gezeichnet, dann hängt der Knopf nicht mehr im Blatt
   setTimeout(() => undoAn(before, b.dataset.undo ? b.dataset.undo : b.id === 'l-del' ? 'Training verworfen' : 'Gelöscht', dlg), 0);   // P4: eigener Text in data-undo („Plan übernommen“)
 }, true);
@@ -9945,7 +9987,8 @@ function undoAn(before, text, dlg) {
 document.addEventListener('close', e => { if (toastEl.hidden || !e.target.contains || !e.target.contains(toastEl)) return; ([...document.querySelectorAll('dialog[open]:not(.zu)')].pop() || document.body).appendChild(toastEl); toastOrt(); }, true);
 toastEl.lastElementChild.addEventListener('click', () => {
   const u = undo; toastOff(); if (!u) return;
-  try { if (localStorage.getItem(LS) !== u.after) return; localStorage.setItem(LS, u.before); } catch (x) { return; }
+  const nein = () => melde('Rückgängig ging nicht, es bleibt beim jetzigen Stand.');
+  try { if (localStorage.getItem(LS) !== u.after) return nein(); localStorage.setItem(LS, u.before); } catch (x) { return nein(); }
   const imTr = ldlg.open && !ldlg.classList.contains('zu');   // im laufenden Training zurückgenommen: dort bleibt er
   document.querySelectorAll('dialog[open]:not(#ansheet)').forEach(d => d.close());   // das Blatt einer Ebene bleibt offen und zeigt den alten Stand (v278)
   /* Der Weg geht an saveLocal() vorbei: Ein zurückgeholter laufender Timer muss wieder ticken, und die iPhone-Hülle braucht den Stand für das Widget und die Sicherung */
@@ -10424,7 +10467,7 @@ function nHero(x) {
   /* v244: Die Zahl ist die geschlafene Zeit im Hauptschlaf (REM + Kern + Tief), damit sie zu Spanne und Phasen darunter passt; sl zählt auch Schlaf außerhalb (Mittagsschlaf) und gilt nur ohne Phasen */
   /* v335: samt dem Schlaf nach langem Wachliegen (slMin, sn); die Spanne ist die des Hauptschlafs, was dazukommt, steht dahinter */
   const m = slMin(x), dazu = slDazu(x);
-  return '<section class="hero w-hero n-hero" data-g="schlaf" role="button" tabindex="0" aria-label="Geschlafen ' + Math.floor(m / 60) + ':' + pad(m % 60) + ' Std, Schlaf öffnen"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + ' – ' + nUhr(x.nb) + (dazu > 0 ? ' · dazu ' + slHM(dazu) + ' Std' : '') + '</p></section>';   // ohne „· x min wach“ (Auftrag 19.12.: steht in den Phasen darunter)
+  return '<section class="hero w-hero n-hero" data-g="schlaf" role="button" tabindex="0" aria-label="Geschlafen ' + Math.floor(m / 60) + ':' + pad(m % 60) + ' Std, Schlaf öffnen"><p class="date">Geschlafen</p><h1><span class="num">' + Math.floor(m / 60) + ':' + pad(m % 60) + '</span><span class="unit">Std</span></h1><p class="sub nw-zeit">' + nUhr(x.na) + '–' + nUhr(x.nb) + (dazu > 0 ? ' · dazu ' + slHM(dazu) + ' Std' : '') + '</p></section>';   // ohne „· x min wach“ (Auftrag 19.12.: steht in den Phasen darunter)
 }
 const nTitel = tag => tag === todayKey() ? 'Letzte Nacht' : 'Nacht zum ' + (tag.slice(0, 4) === todayKey().slice(0, 4) ? DF_ROW : DF_YEAR).format(parseKey(tag));
 /* ---------- Gesundheit: Werte als Liste (18.12. abends, PLAN-GESUNDHEIT.md, Scheiben 2 und 3; Bevel als Vorbild, in unserem Stil) ----------
@@ -10495,7 +10538,7 @@ function sbBreitHTML(tag) {
 /* teil (18.12. abends): 'erholung' = Erholung mit Satz und den Werten der Nacht; sonst Schlaf mit Dauer, Phasen und den Schlaf-Werten. Beide mit derselben Wahl der Nacht (nTag) */
 function nachtHTML(teil) {
   const l = nNaechte();
-  if (!l.length) return emptyHTML('gewicht', 'Noch keine Nacht', 'Trag die Apple Watch im Schlaf. ' + (teil === 'erholung' ? 'Erholung, HRV, Ruhepuls, Atmung und Temperatur stehen dann jeden Morgen hier.' : 'Dauer, Phasen und dein Schlafscore stehen dann jeden Morgen hier.'), '');
+  if (!l.length) return emptyHTML('gewicht', 'Noch keine Nacht', 'Trag die Apple Watch im Schlaf. ' + (teil === 'erholung' ? 'Erholung, HRV, Ruhepuls, Atmung und Temperatur stehen dann jeden Morgen hier.' : 'Dauer, Phasen und dein Schlafscore stehen dann jeden Morgen hier.'), '', teil === 'erholung' ? 'erholung' : 'schlaf');
   /* Health liefert nach dem Öffnen nach. Rückblicke und offene Details bleiben bei ihrer Nacht. */
   if (l.indexOf(nTag) < 0 || (nTag === nLetzte && !ngdlg.open && !sldlg.open)) nTag = l[l.length - 1];
   nLetzte = l[l.length - 1];
@@ -10695,8 +10738,8 @@ function paintNacht() {
       /* v298: Die Kurve des Pulses liegt um den Schnitt der Nacht, nicht um den Ruhewert: Ihre Farbe richtet sich deshalb weiter nach dem Bereich der Schnitte (nh).
          v299 (Prüf-Agent): Die gestrichelten Linien sind der Bereich der Ruhewerte, den der Text darunter nennt; bis v298 zeigten sie den der Schnitte, und der Text passte nicht dazu */
       const bk = puls ? nBasis('nh', tag) : b;
-      const mn = tf ? fig(nZahl(w, tf.v), w.u, 'Tiefster · ' + nUhr(tf.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Min');
-      const mx = th ? fig(nZahl(w, th.v), w.u, 'Höchster · ' + nUhr(th.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.max(a, y), -Infinity)), w.u, 'Max');
+      const mn = tf ? fig(nZahl(w, tf.v), w.u, 'Tiefster · ' + nUhr(tf.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.min(a, y), Infinity)), w.u, 'Tiefster');
+      const mx = th ? fig(nZahl(w, th.v), w.u, 'Höchster · ' + nUhr(th.t)) : fig(nZahl(w, roh.reduce((a, y) => Math.max(a, y), -Infinity)), w.u, 'Höchster');
       h += gHuelle(nSVG(p.map(q => [q[0], q[1], nUhr(q[0]) + ' · ' + nZahl(w, q[1]) + ' ' + w.u]), bk.m != null ? [bk.lo, bk.hi] : null, aus, w, nAchse(x.na, x.nb), puls ? [hl, hh] : -1, [x.na, x.nb], false, puls ? (b.m != null ? [b.lo, b.hi] : null) : undefined), 'nk-card') +
         /* v298 (seine Wahl B 15.12.): beim Puls vier Kacheln in zwei Reihen: Ruhe (nq) und der Schnitt der ganzen Nacht (nh), darunter Tiefster und Höchster */
         (puls && typeof x.nh === 'number' ? '<div class="figs vier">' + fig(z[0], z[1], 'Ruhe') + fig(nZahl(w, x.nh), w.u, 'Ø Nacht') : '<div class="figs">' + fig(z[0], z[1], w.k === 'nt' ? 'zum Schnitt' : puls ? 'Ruhe' : 'Ø Nacht')) + mn + mx + '</div>' +
@@ -11412,7 +11455,7 @@ const BLW = [
   { k: 'ht', n: 'Tagespuls', u: '/min', f: 'herz', v: d => (T.kp[d] || {}).ht, r: -1 },
   { k: 'en', n: 'Gesamtenergie', u: 'kcal', f: 'belastung', v: d => { const x = T.kp[d] || {}; return typeof x.ka === 'number' || typeof x.kb === 'number' ? Math.round((x.ka || 0) + (x.kb || 0)) : null; } },
   { k: 'sc', n: 'Schritte', u: '', f: 'belastung', v: d => (T.kp[d] || {}).sc },
-  { k: 'lz', n: 'Gegen Ziel', u: '%', f: 'belastung', v: d => { const q = blTag(d), b = blZielB(d); return q && b ? blAbst(q.p, b) : null; }, neg: 1 },   // seit 21.12. Abstand zum Bereich in Punkten (bis v322 in Prozent vom Ziel)
+  { k: 'lz', n: 'Gegen Ziel', u: 'Punkte', f: 'belastung', v: d => { const q = blTag(d), b = blZielB(d); return q && b ? blAbst(q.p, b) : null; }, neg: 1 },   // seit 21.12. Abstand zum Bereich in Punkten (bis v322 in Prozent vom Ziel)
   { k: 'vh', n: 'Verhältnis', u: '', f: 'belastung', v: blVerh }];
 /* ---------- Gesundheit: Stress ---------- */
 /* Stressmonitor (Auftrag 19.12.: „möglichst live wie bei Bevel, aber eigenes Design“; danach mit seinen Bildern aus Bevel: „Stressanzeige in eigenem Stil, aber gleiche Funktionsweise“).
@@ -11432,7 +11475,7 @@ let sEb = '', stLos = false;
    in die App, bei jedem Wechsel der Seite oder des Blatts (neu) und auf den Anstoß der iPhone-App (TrackHuelle.puls, ab 4.3) sofort, höchstens alle 5 s. Immer nur eine Anfrage;
    bleibt die Antwort 30 s aus, gilt sie als verloren. Neuere Werte gibt es nur, wenn die Uhr sie schon ans iPhone übertragen hat (PLAN-BELASTUNG.md, „Live“). */
 function stHolen(neu) {
-  const jetzt = Date.now(), tk = todayKey(); if (!HUELLE || !stLos || (ST.holt && jetzt - ST.holt < 3e4) || (ST.ab && jetzt - ST.ab < (neu ? 5e3 : 4e3))) return;   /* der Takt (5 s) mit etwas Luft, sonst fiele jeder zweite Schlag knapp aus */
+  const jetzt = Date.now(), tk = todayKey(); if (ST.ab > jetzt + 1e3 || ST.holt > jetzt + 1e3 || ST.voll > jetzt + 1e3) ST.ab = ST.holt = ST.voll = 0;   /* Uhr zurückgestellt: nicht warten, bis die alte Zeit wieder da ist */ if (!HUELLE || !stLos || (ST.holt && jetzt - ST.holt < 3e4) || (ST.ab && jetzt - ST.ab < (neu ? 5e3 : 4e3))) return;   /* der Takt (5 s) mit etwas Luft, sonst fiele jeder zweite Schlag knapp aus */
   const m0 = new Date(jetzt).setHours(0, 0, 0, 0), d = ST.dat && ST.dat.tag === tk ? ST.dat : null, a = d ? Math.max(m0, d.hr[d.hr.length - 1][0] - 9e5) : 0;   // Mitternacht (parseKey steht auf 12 Uhr)
   ST.holt = ST.ab = jetzt; ST.qTag = tk; ST.teil = {}; ST.wunsch = false; ST.bis = {};
   if (d && jetzt - ST.voll < 6e5 && jetzt - a < 16 * 36e5 - 6e4) { ST.art = 'n'; ST.soll = 1; ST.bis.stressN = jetzt; hPost({ art: 'nacht', tag: 'stressN', a, b: jetzt }); return; }
@@ -11673,7 +11716,7 @@ function blEbeneHTML(k) {
   const g = pts.length >= 2 ? gHuelle(nSVG(pts.map(q => { const y = schnitt(q.v); return [q.i, y, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + blZahl(w, y) + u]; }), w.k === 'ht' ? b : null, [], w, slDaten(z, tag), pts.length - 1, [0, z.k - 1], true, w.k === 'ht' ? undefined : b), 'nk-card') : ZR_LEER;
   return '<section class="hero w-hero"><p class="date">' + (v != null ? 'Heute' : 'Zuletzt · ' + dKurzJ(l[l.length - 1][2])) + '</p><h1><span class="num">' + blZahl(w, v != null ? v : l[l.length - 1][1]) + '</span>' + (w.u ? '<span class="unit">' + w.u + '</span>' : '') + '</h1>' +
     '<p class="sub">Ø ' + (w.k === 'ex' ? 'je Tag mit Training ' : slRN(slR()) + ' ') + blZahl(w, m) + u + (b ? ' · üblich ' + blZahl(w, b[0]) + '–' + blZahl(w, b[1]) + u : '') + '</p></section>' + slZeile(z, tag) + g +
-    '<div class="figs">' + fig(blZahl(w, hi[1]), w.u, 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]), w.u, 'Tiefster · ' + dKurzJ(lo[2])) + '</div>';
+    (hi[1] === lo[1] && l.length < 2 ? '' : '<div class="figs">') + (hi[1] === lo[1] && l.length < 2 ? '' : fig(blZahl(w, hi[1]), w.u, 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]), w.u, 'Tiefster · ' + dKurzJ(lo[2])) + '</div>');
 }
 /* Werte, die über den Tag wachsen: Vormittags liegen sie von selbst tief. Heute gibt es dafür kein „unter normal“ und keinen Platz als tiefster Tag oder im Schnitt (Nacht 23./24.12.) */
 const blWaechst = w => ['bl', 'ex', 'en', 'sc', 'lz'].indexOf(w.k) >= 0;
@@ -12345,7 +12388,7 @@ function sVerlustPruefen() {
   if (geladen || sRuhWert() !== 'leer' || !(hInfo.sicherung && hInfo.sicherung.t > 0) || sVerlust()) return;
   try { localStorage.setItem('takt.hgwRuh', '1'); localStorage.setItem('takt.verl', todayKey()); } catch (e) {}
 }
-const sFehltHTML = () => { if (lsDa(LS + '.kaputt')) return '<button type="button" class="remind" id="verl" data-h="altstand"><span>Dein Stand ließ sich nicht lesen</span><b>Ansehen</b></button>';
+const sFehltHTML = () => { if (kaputtDa()) return '<button type="button" class="remind" id="verl" data-h="altstand"><span>Dein Stand ließ sich nicht lesen</span><b>Ansehen</b></button>';
   return sVerlust() ? '<button type="button" class="remind" id="verl" data-h="import"><span>Deine Einträge fehlen, eine Sicherung ist da</span><b>Einlesen</b></button>' : ''; };
 const sWach = () => { try { localStorage.removeItem('takt.sRuh'); } catch (e) {} };   // takt.verl bleibt, bis er einliest (importData)
 const hatEigenes = () => { const tg = hgwTage(), vs = o => Object.keys(o || {}).map(k => o[k]).filter(Boolean);
@@ -12578,9 +12621,9 @@ const AL_W = { vo: x => kg(x) + ' ml/kg/min', rp: x => Math.round(x) + ' /min', 
   kr: x => Math.round(x) + ' min/Woche', sl: x => slHM(x) + ' Std', sri: x => Math.round(x) + ' von 100' };
 function alHTML() {
   const tk = todayKey();
-  if (!isKey(E.geb)) return emptyHTML('gewicht', NAM.age, 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Stride. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>');
+  if (!isKey(E.geb)) return emptyHTML('gewicht', NAM.age, 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Stride. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>', 'alter');
   const a = alRechne(tk);
-  if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', NAM.age + ' braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '');
+  if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', NAM.age + ' braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '', 'alter');
   const tp = alTempo(alWoche()), jung = a.jahre < 0, d = Math.abs(a.jahre), dt = kg(d) === '0,0' ? 'genau dein Alter' : kg(d) + ' Jahre ' + (jung ? 'jünger' : 'älter');   /* bei 0,0 weder jünger noch älter (Audit 21.12., T1c-5) */
   return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="' + NAM.age + ' ' + kg(a.alter) + ', ' + dt + '">' +
       '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>' + NAM.age + '</small><span class="al-d">' + dt + '</span></span></button>' +
