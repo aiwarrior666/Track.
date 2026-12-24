@@ -93,7 +93,7 @@ lauf(async () => {
   /* oben der Rekord über alle Einheiten (v223), im Monat das höchste des Monats (v272); N1 Runde 1: oben wieder da */
   P.ok('Blatt der Übung: Höchstgewicht 44, bestes Maximum 58,7, 6 Einheiten', (await text(page, '#x-stats .fig')) === '44kg Höchstgewicht | 58,7kg 1RM max | 6 Einheiten', await text(page, '#x-stats .fig'));
   /* 17.12. (seine Wahl C): alle Einheiten untereinander, neueste oben; „Monat | Jahr“, Pfeile, Kacheln je Monat und Jahresansicht sind weg (bis dahin: Recap im Vormonat mit Kraft, Tempo, 1RM max; blättern; Jahr mit Monaten) */
-  const xTage = await page.$$eval('#x-recap .lastx .note span:first-child', l => l.map(e => e.textContent.split(' · ')[0]));
+  const xTage = await page.$$eval('#x-recap .lastx .note>span:first-child', l => l.map(e => e.textContent.split(' · ')[0]));
   P.ok('Verlauf der Übung: Überschrift „Einheiten“, alle 6 Einheiten untereinander, die von heute zuerst', (await text(page, '#x-recap h2.sec')) === 'Einheiten' && xTage.length === 6 && xTage[0] === 'Heute', xTage.join(' | '));
   P.ok('… ohne „Monat | Jahr“, Pfeile, Kacheln je Monat, Monatsliste und „Ältere Einheiten“', !(await page.$('#x-recap .seg2, #x-recap .mnav, #x-recap .figs, #x-recap .entries, #x-recap [data-xr]')));
   P.ok('aus der Liste geöffnet: „…“ oben rechts (Übung bearbeiten, P1) sichtbar', await page.isVisible('#xs-mehr'));
@@ -759,7 +759,7 @@ lauf(async () => {
   await einstSeite(ei, 'ber'); es16.start = await ei.evaluate(() => [...document.querySelectorAll('#es-body [data-h="start"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
   await einstSeite(ei, 'gym'); es16.res = await ei.evaluate(() => !document.querySelector('#es-res').hidden);
   P.ok('Einstellungen: Seiten Darstellung, Bereiche, Heute (Bereiche hinter ihrem Zahnrad); alle vier Kacheln an (seit 18.12.), Start ist Heute, „Nach der Reserve fragen“ ist da',
-    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Erholung:true | Belastung:true | Schlaf:true | Gewicht:true | Training:true' && es16.start === 'Heute* Gesundheit Training' && es16.res, JSON.stringify(es16));
+    es16.titel === 'Darstellung | Bereiche | Heute' && es16.ov === 'Erholung:true | Belastung:true | Schlafscore:true | Gewicht:true | Training:true' && es16.start === 'Heute* Gesundheit Training' && es16.res, JSON.stringify(es16));
   await einstSeite(ei, 'heute');
   await ei.click('#esheet [data-h="ov"][data-v="gewicht"]');
   P.ok('Gewicht abgewählt: Schalter aus, gespeichert (E.aus.gewicht), die Zeile fehlt auf Heute', (await sw('[data-h="ov"][data-v="gewicht"]')) === 'false' && (await gespeichert(ei)).E.aus.gewicht === 1 && await ei.evaluate(() => !(document.querySelector('#v-heute .hk-c') || { textContent: '' }).textContent.includes('Gewicht')));
