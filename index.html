@@ -1857,6 +1857,10 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .hk-belastung .hk-n i{background:var(--pf-belastung)}
 
 /* Belastung und Stress (Auftrag 19.12.) */
+.bl-t{grid-column:1/-1} .bl-r .hk-bl{margin:0} .bl-hero{cursor:pointer}
+.er-kt .bl-lg{display:flex;gap:4px 12px;flex-wrap:wrap} .er-kt .bl-lg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap} .er-kt .bl-lg b{font-family:var(--mono);font-size:var(--t-klein);font-weight:400;color:var(--ink)} .bl-lg i{width:7px;height:7px;border-radius:50%}
+.bl-wo{display:grid;gap:12px;padding:16px;margin-bottom:12px} .bl-wk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap} .bl-wk b{font-size:var(--t-text);font-weight:600} .bl-wk span{font-size:var(--t-neben);color:var(--muted)}
+.bl-ws{display:grid;grid-template-columns:repeat(7,1fr);gap:8px} .bl-ws > span{display:grid;gap:8px;justify-items:center} .bl-ws em{display:flex;flex-direction:column;justify-content:flex-end;width:100%;max-width:24px;height:64px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--ink) 8%,transparent)} .bl-ws small{font-size:var(--t-etikett);color:var(--muted)}
 .st-z{display:flex;align-items:baseline;gap:8px} .st-z b{font-family:var(--mono);font-size:var(--t-titel);font-weight:400;line-height:1}
 .st-z span{font-size:var(--t-neben);font-weight:600} .st-card .st-leer{color:var(--mid)}
 .st-svg{width:100%;height:auto;overflow:visible}
@@ -4359,7 +4363,9 @@ function normT(o) {
     if ([2, 3, 4].indexOf(x.sv) >= 0) y.sv = x.sv;   // Regel, nach der sz, sm, sx gerechnet sind (2 v341, 3 und 4 seit v342, siehe Gesundheit: Stress)
     if (Array.isArray(x.sx) && x.sx.length <= 100 && x.sx.some(v => v !== null) && x.sx.every(v => v === null || num(v, -200, 500))) y.sx = x.sx.map(v => v === null ? null : Math.round(v));   // Rohwert des Stress × 100 je Viertelstunde (v342)
     if (Array.isArray(x.sm) && x.sm.length === 3 && x.sm.every(v => num(v, 0, 1500))) y.sm = x.sm.map(Math.round);   /* 1500: der Tag der Zeitumstellung im Oktober hat 25 Stunden (Audit 21.12., T1b-12) */   // Minuten je Stufe: gering, mittel, hoch (19.12.)
-    if (Array.isArray(x.hh) && x.hh.length <= 40 && x.hh.every(v => num(v, 0, 1440))) y.hh = x.hh.map(v => Math.round(v * 10) / 10);   // Minuten je 5er-Pulsstufe ab 40 (ab 4.2, Belastung)   // Tagespuls: Median der Viertelstunden 9–21 Uhr (ab 4.2; Herzfrequenzabfall, Belastung)
+    if (Array.isArray(x.hh) && x.hh.length <= 40 && x.hh.every(v => num(v, 0, 1440))) y.hh = x.hh.map(v => Math.round(v * 10) / 10);   // Minuten je 5er-Pulsstufe ab 40 (ab 4.2, Belastung)
+    /* Belastung (v343): dieselben Stufen getrennt nach Training (bt) und Alltag (ba); bv 1 = während des Tages gemerkt, 2 = ganzer Tag; be Ende des letzten Trainings (ms) */
+    if ((x.bv === 1 || x.bv === 2) && ['bt', 'ba'].every(k => Array.isArray(x[k]) && x[k].length <= 40 && x[k].every(v => num(v, 0, 1500)))) { Object.assign(y, { bv: x.bv, bt: x.bt.map(v => Math.round(v * 10) / 10), ba: x.ba.map(v => Math.round(v * 10) / 10) }); if (num(x.be, 1e12, 1e13)) y.be = Math.round(x.be); }   // Tagespuls: Median der Viertelstunden 9–21 Uhr (ab 4.2; Herzfrequenzabfall, Belastung)
     if (Object.keys(y).length) out.kp[d] = y; }
   if (r && typeof r === 'object') for (const id in r) {
     const x = r[id];
@@ -7291,6 +7297,8 @@ function lRek(it) {
 }
 /* Übung überspringen (v140, sein Wunsch 27.11.: „füge Option hinzu, Übung während Training zu skippen“): it.sk = 1 im laufenden Training. Sie zählt dann als fertig (nichts mehr offen),
    die App geht zur nächsten offenen Übung, abgehakte Sätze bleiben und werden gespeichert, offene nicht. „Doch machen“ nimmt es zurück. */
+/* Abgehakte Sätze einer Übung des laufenden Trainings in der Form von K.log: [kg, Wdh, Reserve] (Beenden, Belastung) */
+const lSaetze = it => it.sets.filter(s => s.done).map(s => { const w = satzKg(s.w); return [isFinite(w) ? Math.round(w * 100) / 100 : 0, Math.round(Number(String(s.r).replace(',', '.')))].concat(s.x != null ? [s.x] : []); }).filter(s => s[0] >= 0 && s[0] <= 1000 && s[1] >= 1 && s[1] <= 1000);
 const undone = it => it.sk ? -1 : it.sets.findIndex(s => !s.done);
 /* Eine Übung im Fokus: oben wechseln, darunter die Sätze. Der nächste offene Satz ist aktiv, ein Tipp auf eine andere Zeile macht sie aktiv. */
 function paintL() {
@@ -7536,7 +7544,7 @@ $('#lform').addEventListener('submit', e => {
   if (!Lw || !K.live) return closeL();
   const day = {}; let n = 0;
   Lw.items.forEach(it => {
-    const sets = it.sets.filter(s => s.done).map(s => { const w = satzKg(s.w); return [isFinite(w) ? Math.round(w * 100) / 100 : 0, Math.round(Number(String(s.r).replace(',', '.')))].concat(s.x != null ? [s.x] : []); }).filter(s => s[0] >= 0 && s[0] <= 1000 && s[1] >= 1 && s[1] <= 1000);
+    const sets = lSaetze(it);
     if (sets.length) { day[it.id] = sets; n++; }
   });
   if (Lw.re) { const old = K.log[Lw.date] || {}; for (const id in old) if (!(id in day)) day[id] = null; }   // weitertrainiert: Was nicht mehr dabei ist, geht aus der Einheit
@@ -9039,7 +9047,7 @@ function hTrio(tk, e, bq) {
     (zu ? !!erTag(tk) || (ns && gab()) : !e && (ns || fehlt) && gab()) ? leer('erholung', NAM.recovery) : e ? { k: 'erholung', n: NAM.recovery, p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), st: erStufe(e.p) } : null,
     zu || (sc == null && (ns || (fehlt && slW('score', letzte) != null))) ? leer('schlaf', NAM.sleep) : sc != null ? { k: 'schlaf', n: NAM.sleep, p: sc, s: SB_STUFE[sbStufe(sc)], st: sbStufe(sc) } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
   if (l.length < 2) return '';   // einer allein steht unten als eigene Kachel (hKacheln)
-  const zeichen = q => '<span class="tr-bogen">' + (q.leer ? BG_LEER + '<b>' + q.leer + '</b>' : bgSVG(q.k, q.p, q.zb) + '<b>' + q.p + '<small>%</small></b>') + '</span>';
+  const zeichen = q => '<span class="tr-bogen">' + (q.leer ? BG_LEER + '<b>' + q.leer + '</b>' : (window.BLV === 'B' && q.k === 'belastung' ? blBogen2(blTag(tk), q.zb) : bgSVG(q.k, q.p, q.zb)) + '<b>' + q.p + '<small>%</small></b>') + '</span>';
   const farbe = q => q.leer ? 'var(--muted)' : q.k === 'belastung' ? q.f : q.st === 3 ? SIG[1] : BEW_F[q.st];
   return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + farbe(q) + ';--t2:' + farbe(q) + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + (q.leer ? (zu ? ', erst nach deiner Antwort' : ', ' + (q.s || 'noch keine Zahl')) : ' ' + q.p + ' %') + '">' + zeichen(q) +
     '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
@@ -11060,7 +11068,7 @@ function slTrendSVG(m, tag, n) {
   if (gl.length < 2) return '';
   const ys = woche ? gl.map(q => q.v) : pv.map(q => q[1]);
   let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys); if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
-  if (!m.uhr && !m.neg && lo < 0) { hi -= lo; lo = 0; } if ((m.k === 'eff' || m.k === 'score') && hi > 100) { lo -= hi - 100; hi = 100; }   // keine „−1“ oder „101 %“ an der Achse, wenn alle Werte gleich sind (Prüf-Agent v272)
+  if (!m.uhr && lo < 0) { hi -= lo; lo = 0; } if ((m.k === 'eff' || m.k === 'score') && hi > 100) { lo -= hi - 100; hi = 100; }   // keine „−1“ oder „101 %“ an der Achse, wenn alle Werte gleich sind (Prüf-Agent v272)
   const step = slStep(m, hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const L = gSpalte({ lo, hi, step }, v => slAx(m, v)), X = i => L + i / (z.k - 1) * (VW - L - R), Y = v => m.uhr ? OB + (v - lo) / (hi - lo) * (VH - OB - B) : OB + (hi - v) / (hi - lo) * (VH - OB - B);
   let g = '<line class="sl-avg" style="stroke:' + c + '" x1="' + L + '" x2="' + (VW - R) + '" y1="' + f(Y(av)) + '" y2="' + f(Y(av)) + '"/>';
@@ -11490,82 +11498,132 @@ const erHeute = () => erTag(todayKey());
 const erAbend = tk => { const g = keyOf(addDays(parseKey(tk), -1)); return new Date().getHours() < 5 && nNaechte().filter(d => d <= tk).pop() === g && !mgZu(g) ? erTag(g) : null; };
 const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nq: v => kg(v, 0), nr: v => kg(v, 1), sl: v => { v = Math.round(v); return Math.floor(v / 60) + ':' + pad(v % 60); } };
 /* ---------- Gesundheit: Belastung ---------- */
-/* Auftrag 19.12. nachmittags (sein Wort: „auf Heute Belastung mit schlauem System und den Werten wie von Bevel in unserem Design“; PLAN-BELASTUNG.md).
-   Belastung eines Tages 0–100 %: TRIMP nach Banister aus der Zeit je Pulsstufe (T.kp[tag].hh, iPhone-App ab 4.2; heute auch live aus der Abfrage des Stressmonitors):
-   je Minute x · a · e^(b · x), x = Anteil an der Pulsreserve (Puls − Ruhepuls) ÷ (Pulsmax − Ruhepuls), erst ab x = 0,3 (darunter Alltag im Sitzen), Mann a = 0,64 und b = 1,92, Frau a = 0,86 und b = 1,67.
-   Dazu Krafttraining nach Arbeit (blKraft, seit 21.12.; bis v322 je Satz 2): die Uhr unterschätzt Kraft, weil der Puls in den Sätzen nur kurz steigt. Belastung = 100 · (1 − e^(−TRIMP / 110)): Der Zuwachs wird kleiner,
-   je mehr schon war (wie Bevel). Richtwerte: 60 min locker ≈ 55 %, 60 min hart ≈ 78 %, ein Tag nur Alltag 15–30 %.
-   Pulsmax: 208 − 0,7 · Alter (Tanaka 2001), höher, wenn die Uhr in den letzten 90 Tagen mehr gemessen hat (mindestens 2 Minuten in der Stufe und 1 Minute in der Stufe darunter); ohne Geburtstag 190.
-   Pulsmax und Ruhepuls seit 21.12. dieselben wie für Zonen und Stress (pMax, pRuhe unter Cardio); bis v322 Ruhepuls des Tages aus Health, sonst Median der 7 Tage davor, sonst 60.
-   Ziel: seit 21.12. ein Bereich (blZielB); bis v322 Schnitt der Belastung der 28 Tage davor × Faktor je Stufe der Erholung (1,2 · 1,05 · 0,85 · 0,6), zwischen 20 und 90 %.
-   Verhältnis: Schnitt TRIMP der letzten 7 Tage ÷ Schnitt der 28 Tage (akut zu chronisch, Gabbett 2016): 0,8–1,3 heißt „normal“, darüber steigt die Belastung schneller,
-   als der Körper sie kennt. Ehrlich (Scheibe 7): Dass die Zahl Verletzungen vorhersagt, ist nicht belegt (Impellizzeri 2021: „Time to dismiss ACWR“; Lolli 2019 zur Kopplung);
-   Track. zeigt sie nur als Anhaltspunkt, wie schnell die Belastung steigt. Gekoppelt gerechnet wie bei Gabbett, weil seine Grenzen dafür gelten (entkoppelt wäre es dieselbe
-   Aussage mit anderen Zahlen: 1,3 gekoppelt = 1,44 entkoppelt). Unter 0,8 heißt nur „unter normal“, ohne Wertung: Eine leichte Woche baut keine Form ab (Mujika und Padilla 2000). */
-const BL_K = 110, BL_LIVE = {}, BL_AB = {};   // BL_LIVE[tag] = hh aus der Live-Abfrage (nur im Speicher, bis die iPhone-App den Tag liefert); BL_AB[tag] = { l, h }: wann der Live-Stand und wann der Stand der iPhone-App zuletzt kam
+/* Neu seit v343 (sein Ja 24.12.: „ja, aber muss alles durchdacht sein“; Herleitung, Quellen, Schwächen: PLAN-BELASTUNG.md, „Belastung: große Analyse und Fassung zum Bauen“).
+   Belastung eines Tages 0–100 % aus zwei Teilen, die getrennt gezeigt werden: 100 · (1 − e^(−(Herz + Muskeln) ÷ 110)). Der Zuwachs wird kleiner, je mehr schon war.
+   Herz: TRIMP nach Banister, je Minute x · a · e^(b · x), x = Anteil an der Pulsreserve (pMax, pRuhe wie Zonen und Stress), Mann a = 0,64 und b = 1,92, Frau a = 0,86 und b = 1,67.
+     Im Training (stZeiten: Einheiten und Läufe aus Stride., was nur die Uhr kennt) ab x = 0,3; im Alltag erst ab 0,4 (dort beginnt „moderat“); im Schlaf und in den zwei Stunden nach einem
+     Training gar nicht: Der Puls bleibt dann von selbst oben, das ist Folge, keine neue Arbeit, und steht im Stress. Bis v342 zählte jede Minute ab 0,3: An Trainingstagen kam gut ein Drittel
+     der Zahl nicht vom Training.
+   Muskeln: je Satz 5 · Wdh · Last ÷ bestes 1RM der Übung bis zu diesem Tag ÷ 7,5 (blKraft), im Schnitt rund 4; 20 harte Sätze zählen etwa wie eine Stunde in Zone 2. Bis v342 2 statt 5.
+     Der Kurs ist geschätzt (Anstrengung × Dauer nach Foster ergibt 3 bis 9 je Satz); die Abend-Frage nach dem Training soll ihn bestimmen.
+   Richtwerte: Ruhetag unter 10, Intervalle rund 50, eine Stunde Zone 2 rund 55, Gym mit 20 Sätzen rund 75, beides rund 88.
+   Gespeichert je Tag in T.kp[tag]: bt und ba = Minuten je 5er-Pulsstufe ab 40 im Training und im Alltag (wie hh, das die iPhone-App liefert, aber getrennt: hh kennt keine Uhrzeit), bv = 1 während
+   des Tages gemerkt, 2 der ganze Tag aus Health (stNachholen), be = Ende des letzten Trainings. Stufen statt fertiger Zahlen, damit ein neuer Maximalpuls auch frühere Tage richtig rechnet.
+   Tage ohne bt und ba rechnen aus hh, alles ab 0,4 (alt): am nächsten an der neuen Regel, ohne Trennung. */
+const BL_K = 110, BL_TR = 0.3, BL_AL = 0.4, BL_NACH = 72e5, BL_SATZ = 5, BL_LIVE = {}, BL_AB = {}, BL_TEIL = {};
+// BL_LIVE[tag] = hh aus der Live-Abfrage (für pMax und ohne bt), BL_TEIL[tag] = { bt, ba, be } live; beide nur im Speicher. BL_AB[tag] = { l, h }: wann der Live-Stand und wann der Stand der iPhone-App zuletzt kam
 /* Pulsstufen eines Tages: gespeichert (iPhone-App ab 4.2) oder live. Es gilt der neuere Stand, sonst bliebe die Belastung beim letzten Abgleich stehen (Prüfer 19.12.).
    Bis v320 „der Stand mit mehr Minuten“ (Audit 21.12., T1b-1): Die iPhone-App zählt jede Minute mit Messung, auch die Nacht, der Live-Stand nur die wache Zeit; am Vormittag hatte
    der gespeicherte deshalb immer mehr Minuten, und ein Training bei offener App hob die Belastung nicht. Live gilt, solange er höchstens 30 s vor dem Stand der iPhone-App kam
    (zu sehen wird er alle 5 s erneuert; so springt die Zahl nicht bei jeder Antwort von Health zwischen beiden Rechnungen). */
 const blHH = tag => { const x = T.kp[tag], h = x && Array.isArray(x.hh) && x.hh.length ? x.hh : null, l = BL_LIVE[tag] || null, z = BL_AB[tag] || {}; return l && h ? ((z.l || 0) + 3e4 >= (z.h || 0) ? l : h) : l || h; };
 const blMax = pMax, blRuhe = pRuhe;   // seit 21.12. dieselben wie Zonen und Stress (pMax, pRuhe unter Cardio)
-/* Kraft nach Arbeit (sein Wort 21.12., Audit „Bester Weg“ Rang 8; Bevel rechnet Kraft aus Sätzen, Wiederholungen und Gewicht): je Satz 2 · Wdh · Last ÷ bestes 1RM der Übung
-   bis zu diesem Tag (Epley, mit Körpergewicht wie im Gym) ÷ 7,5, zwischen 0,5 und 4. 10 Wdh bei 75 % des besten 1RM = 2 wie bis v322 jeder Satz; ein Satz 5 × 86 % zählt 1,1,
-   15 × 67 % 2,7, ein leichtes Aufwärmen 10 × 50 % 1,3. Sätze ohne Gewicht zählen 2. Die Umrechnung ist eine Setzung (keine Quelle gibt eine Belastung je Kraftsatz an). */
+/* Die Messungen eines Tages auf Training und Alltag verteilen: Jede zählt bis zur nächsten, höchstens 10 min, im Training höchstens bis zu dessen Ende; die jüngste 1 min.
+   Alltag erst ab 80 Schlägen gespeichert (40 % der Reserve liegen bei jedem darüber) */
+function blTeile(d, tag) {
+  const tr = stZeiten(d, tag), schlaf = stSchlaf(tag), bt = [], ba = [], rund = h => Array.from(h, v => Math.round((v || 0) * 10) / 10);
+  d.hr.forEach((q, i) => {
+    const n = d.hr[i + 1], bis = n ? Math.min(n[0], q[0] + 6e5) : q[0] + 6e4, s = clamp(Math.floor((q[1] - 40) / 5), 0, 39), w = tr.find(z => q[0] >= z[0] && q[0] <= z[1]);
+    if (w) bt[s] = (bt[s] || 0) + Math.max(0, Math.min(bis, Math.max(w[1], q[0])) - q[0]) / 6e4;
+    else if (s >= 8 && !schlaf(q[0]) && !tr.some(z => q[0] > z[1] && q[0] < z[1] + BL_NACH)) ba[s] = (ba[s] || 0) + (bis - q[0]) / 6e4;
+  });
+  return Object.assign({ bt: rund(bt), ba: rund(ba) }, tr.length ? { be: tr[tr.length - 1][1] } : {});
+}
+/* Herz-Teil eines Tages: { tr im Training, al im Alltag, m Minuten im Training } oder, ohne Trennung, { al, alt: 1 }; null ohne Puls. Ein Tag, den die Seite nur bis zum letzten Öffnen kennt
+   (bv 1, nicht heute), gilt nur, solange hh nicht mehr zeigt: Das Training am Abend danach fehlt ihm, bis Health den ganzen Tag geliefert hat */
+function blHerz(tag) {
+  const x = T.kp[tag] || {}, y = BL_TEIL[tag] || (x.bv ? x : null), h = blHH(tag); if (!y && !h) return null;
+  const mx = blMax(tag), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92, a = E.sex === 'w' ? 0.86 : 0.64;   /* beide Faktoren je Geschlecht (Audit 21.12., T8-1: bis v320 für Frauen 0,64 statt 0,86) */
+  const summe = (l, ab) => (l || []).reduce((t, m, s) => { const z = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); return z >= ab && m > 0 ? t + m * z * a * Math.exp(b * z) : t; }, 0);
+  const neu = y && { tr: summe(y.bt, BL_TR), al: summe(y.ba, BL_AL), m: (y.bt || []).reduce((s, m) => s + m, 0) };
+  if (neu && (BL_TEIL[tag] || x.bv === 2 || tag === todayKey() || !h || neu.tr + neu.al >= summe(h, BL_AL))) return neu;
+  return { al: summe(h, BL_AL), alt: 1 };
+}
+/* Sätze eines Tages: gespeicherte und die abgehakten des laufenden Trainings, sonst spränge die Zahl erst beim Beenden. Beim Weitertrainieren (re) stehen die gespeicherten schon im laufenden */
+function blSaetze(tag) {
+  const L = K.live; if (!L || L.date !== tag) return kDay(tag);
+  const l = L.items.filter(it => K.ex[it.id]).map(it => ({ id: it.id, sets: lSaetze(it) })).filter(q => q.sets.length);
+  return L.re ? l : kDay(tag).concat(l);
+}
+/* Kraft nach Arbeit (sein Wort 21.12., Audit „Bester Weg“ Rang 8; Bevel rechnet Kraft aus Sätzen, Wiederholungen und Gewicht): je Satz BL_SATZ · Wdh · Last ÷ bestes 1RM der Übung
+   bis zu diesem Tag (Epley, mit Körpergewicht wie im Gym) ÷ 7,5, zwischen 1 und 8. 10 Wdh bei 75 % des besten 1RM = 5; ein Satz 5 × 86 % zählt 2,9, 15 × 67 % 6,7, ein leichtes
+   Aufwärmen 10 × 50 % 3,3. Sätze ohne Gewicht zählen 5. */
 function blKraft(tag) {
   if (!istAn('kraft')) return { n: 0, p: 0 };
   let n = 0, p = 0;
-  kDay(tag).forEach(q => {
+  blSaetze(tag).forEach(q => {
     const bw = exBw(q.id, tag);
     let best = 0; for (const d in K.log) if (d <= tag && K.log[d] && Array.isArray(K.log[d][q.id])) K.log[d][q.id].forEach(x => { best = Math.max(best, e1(x[0] + exBw(q.id, d), x[1])); });
-    q.sets.forEach(x => { const w = x[0] + bw; n++; p += best > 0 && w > 0 && x[1] >= 1 ? clamp(2 * x[1] * w / best / 7.5, 0.5, 4) : 2; });
+    q.sets.forEach(x => { best = Math.max(best, e1(x[0] + bw, x[1])); });
+    q.sets.forEach(x => { const w = x[0] + bw; n++; p += best > 0 && w > 0 && x[1] >= 1 ? clamp(BL_SATZ * x[1] * w / best / 7.5, 1, 8) : BL_SATZ; });
   });
   return { n, p };
 }
-function blTrimp(tag) {
-  const h = blHH(tag); if (!h) return null;   // ohne Puls des Tages keine Belastung (Kraft allein wäre nur ein Teil)
-  const kq = blKraft(tag), kr = kq.n;
-  let t = 0;
-  const mx = blMax(tag), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92, a = E.sex === 'w' ? 0.86 : 0.64;   /* beide Faktoren je Geschlecht (Audit 21.12., T8-1: bis v320 für Frauen 0,64 statt 0,86) */
-  h.forEach((m, s) => { const x = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); if (x >= 0.3 && m > 0) t += m * x * a * Math.exp(b * x); });
-  return { t: t + kq.p, kr };
+const blRoh = t => 100 * (1 - Math.exp(-t / BL_K)), blProz = t => Math.round(blRoh(t));
+/* Trägt er überhaupt eine Uhr? Ohne Puls in den letzten 14 Tagen gibt es keine Belastung: Kraft allein wäre nur ein Teil */
+const blUhr = tag => { for (let i = 0; i < 14; i++) if (blHH(keyOf(addDays(parseKey(tag), -i))) || (T.kp[keyOf(addDays(parseKey(tag), -i))] || {}).bv) return true; return false; };
+/* Ein Tag: { t Summe, herz, tr, al, kraft, kr Zahl der Sätze, p Prozent, ph und pm Anteile von Herz und Muskeln daran (zusammen p), ohne: beim Krafttraining fehlt der Puls } oder null.
+   ohne: Die Uhr war an dem Tag nicht am Arm, oder sie deckt weniger als ein Drittel der Trainingszeit */
+function blRechne(tag) {
+  const hz = blHerz(tag), kq = blKraft(tag); if (!hz && !(kq.n && blUhr(tag))) return null;
+  const herz = hz ? (hz.tr || 0) + hz.al : 0, t = herz + kq.p, p = blProz(t), ph = t > 0 ? Math.round(p * herz / t) : 0;
+  const zt = (((K.meta || {})[tag] || {}).zt || []).reduce((s, w) => s + (w[1] - w[0]) / 6e4, 0);
+  return { t, herz, tr: hz ? hz.tr : 0, al: hz ? hz.al : 0, alt: !!(hz && hz.alt), kraft: kq.p, kr: kq.n, p, ph, pm: p - ph, ohne: kq.n > 0 && (!hz || (!hz.alt && zt >= 15 && hz.m < zt / 3)) };
 }
-const blProz = t => Math.round(100 * (1 - Math.exp(-t / BL_K)));
-/* blZw (v332): Zwischenspeicher nur, solange ein Blatt über viele Tage gezeichnet wird (blEbeneHTML): „Gegen Ziel“ und „Verhältnis“ brauchen je Tag die Belastung von 14 und 28 Tagen davor;
-   ohne ihn rechnete „Alles“ über 400 Tage dieselben Tage immer wieder (über 1 s). Danach sofort leer, sonst gälte ein alter Stand */
-let blZw = null;
-function blTag(tag) { if (blZw && tag in blZw) return blZw[tag]; const q = blTrimp(tag), e = q ? Object.assign(q, { p: blProz(q.t) }) : null; if (blZw) blZw[tag] = e; return e; }
-function blSchnitt(tag, n, f) { const l = []; for (let i = 1; i <= n; i++) { const v = f(keyOf(addDays(parseKey(tag), -i))); if (v != null) l.push(v); } return l.length >= Math.min(7, n) ? schnitt(l) : null; }
-/* Ziel als Bereich (sein Wort 21.12., Audit „Bester Weg“ Rang 4, wie Bevel: ein Bereich aus Erholung und den letzten rund 14 Tagen; Aussehen seine Wahl 3B): Mitte = Schnitt der
-   Belastung der 14 Tage davor (ab 7 Tagen mit Werten; bis v322 28 Tage) × Faktor aus der Erholung von heute, stufenlos durch die Mitten der Stufen (17 % → 0,6, 50 → 0,85,
-   75 → 1,05, 92 → 1,2; bis v322 je Stufe ein fester Faktor, so sprang das Ziel an der Grenze einer Stufe), zwischen 20 und 90; Bereich = Mitte ± 10, auf 5 gerundet.
-   Seit v331 (Audit v329, A6) geteilt durch den Schnitt dieses Faktors an denselben 14 Tagen (ab 7 Tagen mit Erholung, sonst der einer normalen Nacht, 75 %): Die gewohnte Belastung
-   ist schon mit der gewohnten Erholung entstanden. Eine Nacht wie sonst lässt das Ziel deshalb stehen; bis v329 senkte sie es um 9 %, jeden Tag aufs Neue.
-   → { z Mitte, lo, hi } oder null */
-const BL_F = [[17, 0.6], [50, 0.85], [75, 1.05], [92, 1.2]];
+/* Gemerkt, bis sich Daten, Training oder Einstellungen ändern (jede Änderung legt T, K oder E neu an); heute nie, dort läuft die Messung */
+let blZw = { m: {} };
+function blTag(tag) {
+  if (tag === todayKey()) return blRechne(tag);
+  if (blZw.T !== T || blZw.K !== K || blZw.E !== E) blZw = { T, K, E, m: {} };
+  return tag in blZw.m ? blZw.m[tag] : (blZw.m[tag] = blRechne(tag));
+}
+/* Art des Trainings an einem Tag: 'gym', 'aus' (Ausdauer: ein Lauf ab 10 min oder ein Training an der Uhr mit Wirkung), 'beide' oder '' (Ruhetag) */
+function blArt(tag) {
+  const q = blTag(tag), lauf = Object.keys(T.runs).some(id => { const r = T.runs[id]; return r && r.d === tag && r.s >= 600; }), gym = !!(q && q.kr) || !!(K.live && K.live.date === tag);
+  return gym ? (lauf ? 'beide' : 'gym') : q && (lauf || (q.alt ? q.herz >= 40 : q.tr >= 10)) ? 'aus' : '';
+}
+/* Bereich für einen Tag mit Training (bis v342 Ziel aus dem Schnitt aller 14 Tage davor: ein Tag zwischen Ruhe und Training, den es nicht gibt; getroffen an jedem fünften Tag).
+   Mitte = Median der letzten acht Tage mit derselben Art Training aus den 42 Tagen davor (ab drei) × Faktor der Erholung von heute gegen den an jenen Tagen; Bereich 80 bis 120 % der Summe, in Prozent
+   auf 5 gerundet. Gym und Ausdauer am selben Tag: ohne drei solche Tage beide zusammen. Der Faktor läuft stufenlos durch 17 % → 0,6, 50 → 0,85, 75 → 1,05, 92 → 1,2.
+   Er sagt „so viel wie üblich“, nicht „genug“ oder „zu viel“: Das kann keine Uhr. → { lo, hi, z, art } oder null */
+const BL_F = [[17, 0.6], [50, 0.85], [75, 1.05], [92, 1.2]], BL_ART = { gym: 'Gym', aus: 'Ausdauer', beide: 'Gym und Ausdauer' };
+function blUeblich(tag, art) {
+  const l = []; for (let i = 1; i <= 42 && l.length < 8; i++) { const d = keyOf(addDays(parseKey(tag), -i)); if (blArt(d) === art) l.push(d); }
+  if (l.length < 3) return null;
+  const f = l.map(d => { const e = erTag(d); return e ? alStuetz(BL_F, e.p) : null; }).filter(v => v != null);
+  return { t: erMed(l.map(d => blTag(d).t)), f: f.length ? schnitt(f) : alStuetz(BL_F, ER_N) };
+}
+function blBereich(tag, art) {
+  if (!art || mgZu(tag)) return null;   // hängt an der Erholung von heute: verriete sie vor der Antwort (Prüfer 23.12.)
+  let u = blUeblich(tag, art); if (!u && art === 'beide') { const g = blUeblich(tag, 'gym'), a = blUeblich(tag, 'aus'); if (g && a) u = { t: g.t + a.t, f: (g.f + a.f) / 2 }; }
+  if (!u) return null;
+  const e = erTag(tag), m = u.t * (e ? alStuetz(BL_F, e.p) / u.f : 1), r = x => Math.round(blRoh(x) / 5) * 5, lo = clamp(r(0.8 * m), 5, 90);
+  return { z: blProz(m), lo, hi: clamp(r(1.2 * m), lo + 10, 100), art };
+}
+/* Bereich für heute: nach der Art, die schon da ist; vor dem Training nach der, die in den letzten 28 Tagen häufiger war */
 function blZielB(tag) {
-  if (mgZu(tag)) return null;   // hängt an der Erholung von heute: verriete sie vor der Antwort (Prüfer 23.12.)
-  const m = blSchnitt(tag, 14, d => { const q = blTag(d); return q ? q.p : null; }); if (m == null) return null;
-  const fk = d => { const e = erTag(d); return e ? alStuetz(BL_F, e.p) : null; }, f = fk(tag), l = [];
-  for (let i = 1; i <= 14; i++) { const d = keyOf(addDays(parseKey(tag), -i)), y = blTag(d) ? fk(d) : null; if (y != null) l.push(y); }
-  const z = Math.round(clamp(f != null ? m * f / (l.length >= 7 ? schnitt(l) : alStuetz(BL_F, ER_N)) : m, 20, 90)), lo = Math.round((z - 10) / 5) * 5;
-  return { z, lo, hi: lo + 20 };
+  const da = blArt(tag); if (da) return blBereich(tag, da);
+  const n = { gym: 0, aus: 0 }; for (let i = 1; i <= 28; i++) { const a = blArt(keyOf(addDays(parseKey(tag), -i))); if (a === 'gym' || a === 'beide') n.gym++; if (a === 'aus' || a === 'beide') n.aus++; }
+  return (n.gym || n.aus) ? blBereich(tag, n.aus > n.gym ? 'aus' : 'gym') : null;
 }
 /* Abstand zum Bereich in Prozentpunkten: darunter negativ, darüber positiv, im Bereich 0 */
 const blAbst = (p, b) => p < b.lo ? p - b.lo : p > b.hi ? p - b.hi : 0;
-function blVerh(tag) {
-  const tr = d => { const q = blTag(d); return q ? q.t : null; }, a = blSchnitt(keyOf(addDays(parseKey(tag), 1)), 7, tr), c = blSchnitt(keyOf(addDays(parseKey(tag), 1)), 28, tr);
-  return a != null && c ? Math.round(a / c * 100) / 100 : null;
+/* Die letzten sieben Tage gegen die übliche Woche (ersetzt das Verhältnis 7 zu 28 Tage, das sich selbst enthielt und als Warnung nicht taugt: doi.org/10.1123/ijspp.2019-0864,
+   doi.org/10.1136/bjsports-2024-109380). Heute zählt mit, sobald trainiert ist, sonst enden die sieben Tage gestern: Morgens fehlte sonst immer ein Tag. Üblich = Median der vier Wochen davor.
+   Eine Woche gilt ab fünf Tagen mit Werten, hochgerechnet auf sieben; üblich ab zwei Wochen. 80 bis 120 % heißt „normal“ (Setzung). → { p Prozent der üblichen Woche, st Wort } oder null */
+function blWoche(tag) {
+  const ab = blArt(tag) ? 0 : 1, woche = k => { const l = []; for (let i = 0; i < 7; i++) { const q = blTag(keyOf(addDays(parseKey(tag), -(ab + 7 * k + i)))); if (q) l.push(q.t); } return l.length >= 5 ? schnitt(l) * 7 : null; };
+  const w = woche(0), l = [1, 2, 3, 4].map(woche).filter(v => v != null); if (w == null || l.length < 2) return null;
+  const u = erMed(l); if (u < 20) return null;
+  const p = Math.round(w / u * 100); return { p, st: p > 120 ? 'über normal' : p < 80 ? 'unter normal' : 'normal' };
 }
-/* Werte der Seite Belastung (Bevel: Belastungswert, Trainingsdauer, Tages-Herzfrequenz, Gesamtenergie, Schritte, Belastungsleistung; dazu das Verhältnis) */
+/* Werte der Seite Belastung. „Gegen Ziel“ und „Verhältnis“ sind seit v343 weg: Der Kopf zeigt den Bereich, die Woche steht als eigene Zeile */
 const BLW = [
   { k: 'bl', n: 'Belastung', u: '%', f: 'belastung', v: d => { const q = blTag(d); return q ? q.p : null; } },
   { k: 'ex', n: 'Trainingsdauer', u: 'min', f: 'belastung', v: d => (T.kp[d] || {}).ex || (d === todayKey() && blTag(d) ? 0 : null) },   // 0 nur, wenn die Uhr heute am Arm war
   { k: 'ht', n: 'Tagespuls', u: '/min', f: 'herz', v: d => (T.kp[d] || {}).ht, r: -1 },
   { k: 'en', n: 'Gesamtenergie', u: 'kcal', f: 'belastung', v: d => { const x = T.kp[d] || {}; return typeof x.ka === 'number' || typeof x.kb === 'number' ? Math.round((x.ka || 0) + (x.kb || 0)) : null; } },
-  { k: 'sc', n: 'Schritte', u: '', f: 'belastung', v: d => (T.kp[d] || {}).sc },
-  { k: 'lz', n: 'Gegen Ziel', u: 'Punkte', f: 'belastung', v: d => { const q = blTag(d), b = blZielB(d); return q && b ? blAbst(q.p, b) : null; }, neg: 1 },   // seit 21.12. Abstand zum Bereich in Punkten (bis v322 in Prozent vom Ziel)
-  { k: 'vh', n: 'Verhältnis', u: '', f: 'belastung', v: blVerh }];
+  { k: 'sc', n: 'Schritte', u: '', f: 'belastung', v: d => (T.kp[d] || {}).sc }];
 /* ---------- Gesundheit: Stress ---------- */
 /* Stressmonitor (Auftrag 19.12.: „möglichst live wie bei Bevel, aber eigenes Design“; danach mit seinen Bildern aus Bevel: „Stressanzeige in eigenem Stil, aber gleiche Funktionsweise“).
    Live ohne neue Installation: Die Nachricht nacht der iPhone-App liefert die Pulsmessungen jeder Spanne bis 16 Std; Track. fragt den Tag ab Mitternacht (Kennung stress, nach 16 Uhr
@@ -11673,7 +11731,7 @@ function stAntwort(o) {
   const hr = ST.dat.hr, auf = (T.kp[ST.dat.tag] || {}).nb || 0, hh = [];
   hr.forEach((q, i) => { if (q[0] < auf) return; const dt = i + 1 < hr.length ? Math.min(600, (hr[i + 1][0] - q[0]) / 1000) : 60, s = clamp(Math.floor((q[1] - 40) / 5), 0, 39); hh[s] = (hh[s] || 0) + dt / 60; });
   BL_LIVE[ST.dat.tag] = Array.from(hh, v => Math.round((v || 0) * 10) / 10); (BL_AB[ST.dat.tag] = BL_AB[ST.dat.tag] || {}).l = Date.now();
-  stMerken(); stNachholen();
+  blMerken(); stMerken(); stNachholen();
   if (gSub === 'belastung' && !$('#v-gewicht').hidden) renderWeight();
   if (!$('#v-heute').hidden) renderHome();
   /* Blatt offen: neu zeichnen. Ein abgelesener Wert bleibt dabei stehen (Audit 21.12., T2a-2: Bis v320 verschwand das Schild bei jeder neuen Messung, und die Kurve reagierte
@@ -11820,6 +11878,12 @@ function stTag(q) {
   q.forEach(x => { m[stStufe(x.v)] += x.g / 6e4; });
   return { jetzt: q[q.length - 1], hi: Math.max(...q.map(x => x.v)), lo: Math.min(...q.map(x => x.v)), av: r(q), wach: r(w), schlaf: r(s), m: m.map(Math.round) };
 }
+/* Belastung von heute: live im Speicher, gespeichert erst, wenn eine Minute dazugekommen ist (im Training käme sonst alle 5 s ein Schreiben) */
+function blMerken() {
+  const tag = ST.dat.tag, y = BL_TEIL[tag] = blTeile(ST.dat, tag), alt = T.kp[tag] || {}, su = l => (l || []).reduce((a, m) => a + m, 0);
+  if (alt.bv && Math.abs(su(y.bt) - su(alt.bt)) < 1 && Math.abs(su(y.ba) - su(alt.ba)) < 1 && (y.be || 0) - (alt.be || 0) < 6e4) return;
+  stSchreib({ [tag]: { bt: y.bt, ba: y.ba, be: y.be || null, bv: 1 } });
+}
 /* Den Tag speichern (für die Trends), nur wenn sich etwas geändert hat; leise wie der Ruhepuls der Nacht */
 function stMerken() {
   const q = stViertel(), s = stTag(q); if (!s) return;
@@ -11849,7 +11913,7 @@ const SN = { q: null, am: '', zeit: 0, tag: '', teil: {}, neu: {}, da: [] };
 const snLaeuft = () => !!(SN.tag || (SN.q && SN.q.length));
 function stNachholen() {
   if (!HUELLE || !stLos || hInfo.health !== 'an' || document.hidden || !ST.dat || (SN.zeit && Date.now() - SN.zeit < 3e4)) return;
-  const tk = todayKey(); if (SN.am !== tk) { SN.am = tk; SN.q = []; for (let i = 1; i <= 30; i++) { const t = keyOf(addDays(parseKey(tk), -i)), y = T.kp[t]; if (y && y.sv !== 4 && (y.sz || y.nq || y.nv || y.hh)) SN.q.push(t); } }
+  const tk = todayKey(); if (SN.am !== tk) { SN.am = tk; SN.q = []; for (let i = 1; i <= 90; i++) { const t = keyOf(addDays(parseKey(tk), -i)), y = T.kp[t]; if (y && ((i <= 30 && y.sv !== 4) || y.bv !== 2) && (y.sz || y.nq || y.nv || y.hh)) SN.q.push(t); } }   // der Stress lernt aus 30 Tagen, die Belastung braucht 42 und zeigt drei Monate
   const t = SN.tag = SN.q.shift() || ''; SN.teil = {}; if (!t) { SN.zeit = 0; return snFertig(); }
   const a = stNull(t), m = a + 432e5; SN.zeit = Date.now();
   hPost({ art: 'nacht', tag: 'sn1' + t, a, b: m }); hPost({ art: 'nacht', tag: 'sn2' + t, a: m, b: a + stLang(a) });
@@ -11859,13 +11923,14 @@ function snAntwort(o) {
   const l = k => (Array.isArray(o[k]) ? o[k] : []).filter(q => Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[1]));
   SN.teil[o.tag[2]] = { hr: l('hr'), hv: l('hv'), hz: l('hz'), st: l('st') }; if (!SN.teil[1] || !SN.teil[2]) return;
   const a = stNull(SN.tag), b = a + stLang(a), d = {}; ['hr', 'hv', 'hz', 'st'].forEach(k => { d[k] = stMischen([], SN.teil[1][k].concat(SN.teil[2][k]).filter(q => q[0] >= a && q[0] < b))[0]; });
-  const sx = d.hr.length ? stQuart(stRechne(d, SN.tag, stSkala(todayKey())), SN.tag) : []; if (sx.length) { SN.neu[SN.tag] = { sx, sv: 4 }; SN.da.push(SN.tag); }
+  const nah = SN.tag >= keyOf(addDays(parseKey(todayKey()), -30)), sx = d.hr.length && nah ? stQuart(stRechne(d, SN.tag, stSkala(todayKey())), SN.tag) : [];
+  if (d.hr.length) { const y = blTeile(d, SN.tag); SN.neu[SN.tag] = Object.assign({ bt: y.bt, ba: y.ba, be: y.be || null, bv: 2 }, sx.length ? { sx, sv: 4 } : {}); SN.bl = 1; } if (sx.length) SN.da.push(SN.tag);
   SN.zeit = 0; if (Object.keys(SN.neu).length >= 5) snSchreib(); stNachholen();
 }
 function snSchreib() { const kp = SN.neu; SN.neu = {}; if (Object.keys(kp).length) stSchreib(kp); }
 /* Fertig: Die Skala steht; Ø und Minuten der geholten Tage darauf rechnen, Rohwerte älter als 40 Tage weg, die offene Anzeige neu */
 function snFertig() {
-  snSchreib(); if (!SN.da.length) return; const kp = {}, alt = keyOf(addDays(parseKey(todayKey()), -40));
+  snSchreib(); if (!SN.da.length && !SN.bl) return; SN.bl = 0; const kp = {}, alt = keyOf(addDays(parseKey(todayKey()), -40));
   SN.da.forEach(t => { const y = stFrueher(t); if (y) kp[t] = y; }); SN.da = []; for (const t in T.kp) if (t < alt && T.kp[t] && T.kp[t].sx) kp[t] = Object.assign(kp[t] || {}, { sx: null });
   stSchreib(kp); stMerken();
   if (sEb && $('#ansheet').open) anMalen();
@@ -11883,13 +11948,12 @@ function stBogen(v, gr) {
     bgPunkt(p) + '</svg><b>' + v + '</b><span class="st-wo st' + s + '">' + ST_WORT[s] + '</span></span>';
 }
 /* Seite Belastung (Gesundheit → Belastung, wie Bevel neben Erholung): oben groß der Tag mit Ziel, Stress, dann die Werte des Tages als Kacheln */
-const blZahl = (w, v) => w.k === 'vh' ? kg(v, 2) : w.k === 'lz' ? (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '±') + Math.abs(Math.round(v)) : w.k === 'sc' || w.k === 'en' ? Math.round(v).toLocaleString('de-DE') : String(Math.round(v));
+const blZahl = (w, v) => w.k === 'sc' || w.k === 'en' ? Math.round(v).toLocaleString('de-DE') : String(Math.round(v));
 /* Blatt eines Werts der Seite Belastung (Bausitzung 2, Punkt 2 des Auftrags): oben der Wert von heute, darunter die letzten 30 Tage als Kurve wie die Werte der Nacht,
    Ø, höchster und tiefster Tag. Die Farbe folgt dem Wert (Regel 7) nur beim Tagespuls (ein Vitalwert, sein Wort 21.12.); sonst steht der eigene Bereich gestrichelt. */
 let bEb = '';
 /* Üblicher Bereich eines Werts: die 30 Tage davor, für Kachel und Blatt derselbe (bis v329 nahm das Blatt 29); keiner dieser Werte kann unter 0 liegen (Audit v329, 1-4) */
 function blBand(w, tag) {
-  if (w.k === 'vh') return [0.8, 1.3]; if (w.k === 'lz') return null;
   const l = []; for (let i = 30; i >= 1; i--) { const d = keyOf(addDays(parseKey(tag), -i)), y = w.v(d); if (y != null) l.push([d, y]); }
   const b = hBand(l, tag, w.k === 'sc' ? 500 : w.k === 'en' ? 100 : 1); return b && [Math.max(0, b[0]), b[1]];
 }
@@ -11897,32 +11961,28 @@ function blEbeneHTML(k) {
   const w = BLW.find(q => q.k === k), tag = todayKey(); if (!w) return '';
   /* 6A: Zeitraum wie überall; über 4 Wochen je Woche ein Punkt, Ø, Höchster und Tiefster bleiben Tage */
   const alle = Object.keys(T.kp).filter(d => T.kp[d] && d <= tag).sort(), z = slTeile(tag, slTage(slR(), tag, alle[0] || tag), alle.concat(alle[alle.length - 1] === tag ? [] : [tag])), l = [];
-  blZw = {}; try { z.o.forEach(q => q.l.forEach(d => { const y = w.v(d); if (y != null) l.push([q.i, y, d, q.t]); })); } finally { blZw = null; }
+  z.o.forEach(q => q.l.forEach(d => { const y = w.v(d); if (y != null) l.push([q.i, y, d, q.t]); }));
   if (!l.length) return '<p class="note">Noch keine Werte.</p>';
   const v = l[l.length - 1][2] === tag ? l[l.length - 1][1] : null, u = w.u ? ' ' + w.u : '', voll = l.filter(q => !(blWaechst(w) && q[2] === tag)), bs = voll.length ? voll : l, m = schnitt(bs.map(q => q[1]));   // heute läuft noch: weder im Schnitt noch als Tiefster
   const hi = l.reduce((a, q) => q[1] >= a[1] ? q : a), lo = bs.reduce((a, q) => q[1] <= a[1] ? q : a);
   const b = blBand(w, tag);
   const pts = []; l.forEach(q => { const p = pts[pts.length - 1]; if (p && p.i === q[0]) p.v.push(q[1]); else pts.push({ i: q[0], t: q[3], v: [q[1]] }); });
   const g = pts.length >= 2 ? gHuelle(nSVG(pts.map(q => { const y = schnitt(q.v); return [q.i, y, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + blZahl(w, y) + u]; }), w.k === 'ht' ? b : null, [], w, slDaten(z, tag), pts.length - 1, [0, z.k - 1], true, w.k === 'ht' ? undefined : b), 'nk-card') : ZR_LEER;
-  return '<section class="hero w-hero"><p class="date">' + (v != null ? 'Heute' : 'Zuletzt · ' + dKurzJ(l[l.length - 1][2])) + '</p><h1><span class="num">' + blZahl(w, v != null ? v : l[l.length - 1][1]) + '</span>' + (w.u ? '<span class="unit">' + blU(w, v != null ? v : l[l.length - 1][1]) + '</span>' : '') + '</h1>' +
+  return '<section class="hero w-hero"><p class="date">' + (v != null ? 'Heute' : 'Zuletzt · ' + dKurzJ(l[l.length - 1][2])) + '</p><h1><span class="num">' + blZahl(w, v != null ? v : l[l.length - 1][1]) + '</span>' + (w.u ? '<span class="unit">' + w.u + '</span>' : '') + '</h1>' +
     '<p class="sub">Ø ' + (w.k === 'ex' ? 'je Tag mit Training ' : slRN(slR()) + ' ') + blZahl(w, m) + u + (b ? ' · üblich ' + blZahl(w, b[0]) + '–' + blZahl(w, b[1]) + u : '') + '</p></section>' + slZeile(z, tag) + g +
-    (hi[1] === lo[1] && l.length < 2 ? '' : '<div class="figs">') + (hi[1] === lo[1] && l.length < 2 ? '' : fig(blZahl(w, hi[1]), blU(w, hi[1]), 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]), blU(w, lo[1]), 'Tiefster · ' + dKurzJ(lo[2])) + '</div>');
+    (hi[1] === lo[1] && l.length < 2 ? '' : '<div class="figs">') + (hi[1] === lo[1] && l.length < 2 ? '' : fig(blZahl(w, hi[1]), w.u, 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]), w.u, 'Tiefster · ' + dKurzJ(lo[2])) + '</div>');
 }
 /* Werte, die über den Tag wachsen: Vormittags liegen sie von selbst tief. Heute gibt es dafür kein „unter normal“ und keinen Platz als tiefster Tag oder im Schnitt (Nacht 23./24.12.) */
-const blWaechst = w => ['bl', 'ex', 'en', 'sc', 'lz', 'vh'].indexOf(w.k) >= 0;
-const blU = (w, v) => w.k === 'lz' && Math.abs(Math.round(v)) === 1 ? 'Punkt' : w.u;
+const blWaechst = w => ['bl', 'ex', 'en', 'sc'].indexOf(w.k) >= 0;
 function blKachel(w, tag) {
   const v = w.v(tag); if (v == null) return '';
-  /* Verlauf der 30 Tage (blBand) nur, wo ein eigener Bereich daraus entsteht: „Gegen Ziel“ und „Verhältnis“ haben keinen, und ihre 31 Tage kosteten bei jedem Zeichnen rund 0,2 s (Audit 21.12., T1b-8) */
   const b = blBand(w, tag);
   let st = '', c = '';
-  if (w.k === 'vh') { st = v > 1.5 ? 'zu viel auf einmal' : v > 1.3 ? 'steigt schnell' : v < 0.8 ? (tag === todayKey() ? '' : 'unter normal') : 'normal'; }   // ohne Farbe (Audit v329, B5): Dass die Zahl etwas über Verletzungen sagt, ist nicht belegt
-  else if (w.k === 'lz') { st = v > 0 ? 'über dem Ziel' : v < 0 ? 'unter dem Ziel' : 'im Ziel'; c = v > 0 ? 'gw-blh' : v === 0 ? 'gw-gut' : ''; }   // über dem Ziel Rot-Orange (großer Bau 21.12.: Belastung nie Indigo)
-  else if (b && !(v < b[0] && blWaechst(w) && tag === todayKey())) { st = v > b[1] ? 'über normal' : v < b[0] ? 'unter normal' : 'normal'; c = st === 'normal' ? '' : (v > b[1] ? 1 : -1) * (w.r || 1) > 0 ? 'gw-gut' : 'gw-aus'; }
+  if (b && !(v < b[0] && blWaechst(w) && tag === todayKey())) { st = v > b[1] ? 'über normal' : v < b[0] ? 'unter normal' : 'normal'; c = st === 'normal' ? '' : (v > b[1] ? 1 : -1) * (w.r || 1) > 0 ? 'gw-gut' : 'gw-aus'; }
   const z = blZahl(w, v);
   const bb = b ? { m: (b[0] + b[1]) / 2, lo: b[0], hi: b[1] } : null;
   /* Bausitzung 2 (sein Wort 21.12.: „von jeder dieser Kacheln eine tiefer liegende Ebene“): ein Tipp öffnet das Blatt des Werts (blEbeneHTML); bis v328 ohne Tipp */
-  return '<button type="button" class="gwk" style="--pg:var(--pf-' + w.f + ')" data-g="blw" data-v="' + w.k + '" aria-label="' + esc(w.n + ' ' + z + ' ' + blU(w, v) + (st ? ', ' + st : '') + ', Verlauf öffnen') + '"><span class="nw-n">' + w.n + '</span><b>' + z + (w.u ? '<small>' + blU(w, v) + '</small>' : '') + '</b>' +
+  return '<button type="button" class="gwk" style="--pg:var(--pf-' + w.f + ')" data-g="blw" data-v="' + w.k + '" aria-label="' + esc(w.n + ' ' + z + ' ' + w.u + (st ? ', ' + st : '') + ', Verlauf öffnen') + '"><span class="nw-n">' + w.n + '</span><b>' + z + (w.u ? '<small>' + w.u + '</small>' : '') + '</b>' +
     (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</button>';
 }
 /* Karte Stress (Heute und Seite Belastung; seine Wahl B aus Tafel 7): jetzt mit Stufe, die Linie des Tages, darunter höchster, niedrigster, Ø; Tipp öffnet das Blatt Stress */
@@ -12011,19 +12071,43 @@ function stBlattHTML() {
     return '<div class="gwk' + c + '" role="group" style="--pg:' + ST_F[stStufe(v)] + '"><span class="nw-n">' + n + '</span><b>' + v + '</b>' + (bb ? nLeiste(v, { m: (bb[0] + bb[1]) / 2, lo: bb[0], hi: bb[1] }) : '') + (st ? '<span class="gw-s' + (c ? ' gw-' + c.trim() : '') + '">' + st + '</span>' : '') + '</div>'; }).join('');
   return h + (tr ? secHTML('Schnitt') + '<div class="gw-raster drei">' + tr + '</div>' : '');
 }
+/* Kopf der Seite Belastung in Worten: { w Wort, s Satz }. Vor dem Training die Bereiche für Gym und Ausdauer, damit er vorher weiß, was heute passt; ohne Training kein Urteil */
+function blWorte(tag, q, zb) {
+  const art = blArt(tag), be = b => '<span class="bl-z">' + b.lo + '</span>–<span class="bl-z">' + b.hi + '</span>', zu = mgZu(tag);
+  if (!art) { const l = ['gym', 'aus'].map(a => [a, blBereich(tag, a)]).filter(x => x[1]);
+    return { w: 'Noch kein Training', s: zu ? 'Bereich nach deiner Antwort' : l.length ? l.map(x => BL_ART[x[0]] + ' ' + be(x[1])).join(' · ') : 'Bereich nach drei Trainings' }; }
+  const d = zb ? blAbst(q.p, zb) : 0;
+  return { w: !zb ? BL_ART[art] : d < 0 ? 'wenig belastet' : d > 0 ? 'stark belastet' : 'gut belastet',
+    s: (!zb ? (zu ? 'Bereich nach deiner Antwort' : 'Bereich nach drei Trainings') : (d < 0 ? 'noch ' + -d + ' · Ziel ' : d > 0 ? d + ' darüber · Ziel ' : 'im Ziel · ') + be(zb)) + (q.ohne ? ' · beim Training fehlt der Puls' : '') };
+}
+const BLV = window.BLV || 'A';
 function blSeiteHTML() {
-  const tag = todayKey(), q = blTag(tag), zb = blZielB(tag);
+  const tag = todayKey(), q = blTag(tag), zb = q ? blZielB(tag) : null, wo = blWoche(tag);
   let h = '';
-  /* Seine Wahl 3B (21.12.): unter der großen Zahl eine Leiste 0–100, der Bereich als helleres Stück mit seinen zwei Zahlen, die Linie von heute endet im Lichtpunkt */
-  if (q) { const d = zb ? blAbst(q.p, zb) : 0;
-    /* Seine Wahl 1A (Bausitzung 2): oben dieselbe Karte wie bei der Erholung, Bogen links (Ziel als feine Linie außen), Wort und Satz rechts; bis v328 große Zahl mit Leiste */
-    const wort = !zb ? 'heute' : d < 0 ? 'wenig belastet' : d > 0 ? 'stark belastet' : 'gut belastet';
-    h = '<div class="card er-kopf bl-hero" role="group" aria-label="Belastung ' + q.p + ' %, ' + wort + '"><span class="er-ring">' + bgSVG('belastung', q.p, zb) + '<b><span class="num">' + q.p + '</span><small>%</small></b></span>' +
-      '<span class="er-kt"><b style="color:' + blF(q.p, zb && zb.hi) + '">' + wort + '</b><span><span class="sub">' + (!zb ? (mgZu(tag) ? 'Ziel nach deiner Antwort' : 'Ziel ab 7 Tagen mit Werten') : d < 0 ? 'noch ' + -d : d > 0 ? d + ' darüber' : 'im Ziel') + '</span>' +
-      (zb ? (d ? ' · Ziel ' : ' · ') + '<span class="bl-z">' + zb.lo + '</span>–<span class="bl-z">' + zb.hi + '</span>' : '') + '</span></span></div>'; }
+  if (q) { const w = blWorte(tag, q, zb), art = blArt(tag);
+    const ring = '<span class="er-ring">' + (BLV === 'B' ? blBogen2(q, art && zb) : bgSVG('belastung', q.p, art && zb)) + '<b><span class="num">' + q.p + '</span><small>%</small></b></span>';
+    const zeile = (n, v, f) => '<span class="er-r bl-r"><span>' + n + '</span><span class="hk-bl"><i style="width:' + v + '%' + (f ? ';background:' + f : '') + '"></i></span><b>' + v + '</b></span>';
+    const wz = wo ? '<span class="er-r bl-r" style="--pg:var(--pf-belastung)"><span>7 Tage</span>' + nLeiste(wo.p, { m: 100, lo: 80, hi: 120 }) + '<b>' + wo.p + '<small>%</small></b></span>' : '';
+    h = '<div class="card er-kopf bl-hero" role="button" tabindex="0" data-g="blw" data-v="bl" aria-label="Belastung ' + q.p + ' %, ' + w.w + ', Herz ' + q.ph + ', Muskeln ' + q.pm + ', Verlauf öffnen">' + ring +
+      '<span class="er-kt"><b style="color:' + (art ? blF(q.p, zb && zb.hi) : 'var(--ink)') + '">' + w.w + '</b><span class="sub">' + w.s + '</span>' +
+      (BLV === 'B' ? '<span class="bl-lg"><span><i style="background:' + BL_TIEF + '"></i>Herz <b>' + q.ph + '</b></span><span><i style="background:' + BL_HELL + '"></i>Muskeln <b>' + q.pm + '</b></span></span>' : '') + '</span>' +
+      (BLV === 'A' ? '<span class="er-t bl-t">' + zeile('Herz', q.ph) + zeile('Muskeln', q.pm) + wz + '</span>' : '') + '</div>';
+    if (BLV === 'B') h += blWocheHTML(tag, wo);
+    if (BLV === 'C') { const k = (n, v, u, st, bb) => '<div class="gwk" style="--pg:var(--pf-belastung)"><span class="nw-n">' + n + '</span><b>' + v + '<small>' + u + '</small></b>' + (bb || '') + (st ? '<span class="gw-s">' + st + '</span>' : '') + '</div>';
+      h += '<div class="gw-raster drei">' + k('Herz', q.ph, '%') + k('Muskeln', q.pm, '%') + (wo ? k('7 Tage', wo.p, '%', wo.st, nLeiste(wo.p, { m: 100, lo: 80, hi: 120 })) : '') + '</div>'; } }
   else h = '<div class="card er-kopf bl-hero" role="group"><span class="er-ring">' + bgSVG('belastung', 0) + '<b><span class="num">–</span></b></span><span class="er-kt"><b>' + NAM.load + '</b><span class="sub">' + (HUELLE ? (ST.zeit ? 'Heute noch keine Messung' : 'Puls von heute wird geladen …') : 'Belastung kommt aus der iPhone-App.') + '</span></span></div>';
   const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).join('');   // die Belastung selbst steht groß oben
   return h + stKarteHTML() + (k ? secHTML('Werte des Tages') + '<div class="gw-raster">' + k + '</div>' : '');
+}
+function blBogen2(q, zb) {
+  const r = 40, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; };
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr-bg" cx="50" cy="50" r="40" stroke-dasharray="188.5 251.3" transform="rotate(135 50 50)"/>' +
+    (q.pm ? bgStueck(0, q.p, r, 'class="tr-fg" stroke="' + BL_HELL + '"') : '') + (q.ph ? bgStueck(0, q.ph, r, 'class="tr-fg" stroke="' + BL_TIEF + '"') : '') + bgZiel(zb) + bgPunkt(an(clamp(q.p, 0, 100) / 100)) + '</svg>';
+}
+function blWocheHTML(tag, wo) {
+  const l = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = keyOf(addDays(parseKey(tag), -i)); return [d, blTag(d)]; });
+  return '<div class="card bl-wo"><span class="bl-wk"><b>Letzte 7 Tage</b><span>' + (wo ? wo.p + ' % deiner üblichen Woche · ' + wo.st : 'Vergleich nach drei Wochen') + '</span></span><span class="bl-ws">' +
+    l.map(([d, q]) => '<span><em><i style="height:' + (q ? q.pm : 0) + '%;background:' + BL_HELL + '"></i><i style="height:' + (q ? q.ph : 0) + '%;background:' + BL_TIEF + '"></i></em><small>' + (d === tag ? 'Heute' : DAYS[(parseKey(d).getDay() + 6) % 7]) + '</small></span>').join('') + '</span></div>';
 }
 /* ---------- Gesundheit: Morgen-Abfrage ---------- */
 /* v335 (sein Ja und seine Wahl 23.12.: Blatt mit einer Frage nach der anderen, je ein Regler 1–10): 30 Morgen lang zwei Fragen nach dem Gefühl, bevor er Schlafscore und Erholung sieht.
@@ -13067,7 +13151,7 @@ function svHeute() {
   if (ln && keyOf(addDays(parseKey(ln), 1)) >= tk) { const q = sbScore(ln), b = sbBilanz(ln), h = sbHeute(ln), t = sbTipp(ln);
     k.schlaf = Object.assign({ nacht: ln }, q ? { score: q.p, stufe: SB_STUFE[sbStufe(q.p)] } : {}, b ? { bilanz_min_7_tage: b.v } : {}, { bedarf_heute_h: svR(h.soll / 60, 2) }, E.slb ? { bedarf_selbst_h: svR(E.slb / 60, 2) } : {}, h.bett != null ? { ins_bett: slUhr(h.bett) } : {},
       t ? { baustelle: t.t, rat: t.s } : {}, (z => z ? { diese_nacht: z.s } : {})(sbNacht(ln)), sbAbfall(ln) != null ? { herzfrequenzabfall_prozent: svR(sbAbfall(ln), 1) } : {}); }
-  const bq = blTag(tk); if (bq) { const zb = blZielB(tk); k.belastung = Object.assign({ prozent: bq.p }, zb ? { ziel_prozent: zb.z, ziel_bereich: [zb.lo, zb.hi] } : {}, blVerh(tk) != null ? { verhaeltnis_7_zu_28: blVerh(tk) } : {}); }
+  const bq = blTag(tk); if (bq) { const zb = blZielB(tk); k.belastung = Object.assign({ prozent: bq.p, davon_herz: bq.ph, davon_muskeln: bq.pm, training: BL_ART[blArt(tk)] || 'keins' }, bq.ohne ? { ohne_puls_beim_training: true } : {}, zb ? { ziel_prozent: zb.z, ziel_bereich: [zb.lo, zb.hi], ziel_fuer: BL_ART[zb.art] } : {}, (w => w ? { letzte_7_tage_prozent_der_ueblichen_woche: w.p } : {})(blWoche(tk))); }
   if (mgZu(tk)) k.hinweis = 'Morgen-Abfrage noch offen: Schlafscore und Erholung ihm nicht nennen, bevor er geantwortet hat';
   const sx = (T.kp[tk] || {}).sz; if (sx) k.stress = { schnitt: sx[0], wach: sx[1], im_schlaf: sx[2], hoechster: sx[3], niedrigster: sx[4], minuten_gering_mittel_hoch: (T.kp[tk] || {}).sm || null, skala: '0 ruhigster Schlaf, 50 normal wach, 100 höchste Werte ohne Training (eigene 30 Tage)', skala_tage: stSkala(tk).n, sonst_um_diese_zeit: (u => u ? u[1] : null)(stSkala(tk).ueb[stUhr(Date.now())]) };
   o.koerper = k;
