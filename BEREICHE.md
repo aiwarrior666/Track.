@@ -102,6 +102,13 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
 
 
 ## Entscheidungen je Bereich (mit Begründung)
+- **Regeln aus v339 (Nacht 23./24.12., Cardio mit Uhr-Daten und Wörter; geprüft von `tests/bedienung.js`, `uhrLaeufe`):**
+  - Läufe unter zehn Minuten (`laufKurz`): zählen bei Kilometern und Läufen, nie als Vergleich, ohne Fazit, nicht in der Laufeffizienz.
+  - Tempo: Mit erkanntem Block (`iv`) zählen die Kilometer am Anfang und Ende nicht, die über 8 % langsamer sind als die schnellen.
+  - Bestzeiten (`beZeit`): ganzer Lauf bis 5 % länger als die Strecke, auch wenn die Messreihe sie verfehlt; ein Wettkampf ab 99 %.
+  - Details eines Laufs ohne Puls oder Strecke stehen sofort da (`dv` 1), die App fragt an zwei Tagen weiter nach.
+  - „Nächster Lauf“: vom jüngsten Tag der längste neue Lauf. „in Zone 2“ und Drift nur bei Zone 2, langem Lauf und ohne Art.
+  - Wörter: „Supersatz: Name“ (Namen lassen sich nicht beugen), „pro Monat“, „×“ für „mal“, „schneller Abschnitt“ im Intervall (Belastung ist nur der Tageswert).
 - **Regeln aus v338 (Nacht 23./24.12., Robustheit und Gestaltung; geprüft von `tests/bedienung.js`):**
   - Training beendet, obwohl der letzte Satz über zwei Stunden her ist: Es endet beim letzten Satz (`ende` im Absenden von `#lform`).
   - `tagMerk`/`tagMit`: Steht das Datum eines Blatts auf heute, hat er es nicht selbst gewählt und noch nichts eingetippt, geht es beim Tageswechsel mit (Gewicht, Lauf; eine Einheit hat immer den Tag, den er im Kalender angetippt hat). Was vor Mitternacht getippt ist, bleibt beim alten Tag; beim Speichern springt nie ein Datum.

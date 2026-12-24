@@ -129,6 +129,12 @@ Aus `PROGRESS.md` am 22.12.2026 hierher, nichts gekürzt. Nicht zu Beginn lesen.
 - **Plan erstellen:** Ziel „Kraft“ für seine Übungen, Sätze in der Vorschau ändern, „Sätze je Woche“ erklären, vorhandene Übung ohne Katalog erkennen.
 - **Gruppen „Schultern“ und „Bauch“** im Blatt „Plan“ (heute „Sonstige“), wie in der Übungswahl. Empfehlung: ja, überall dieselben Gruppen.
 - **Archiv:** einen alten Plan ganz zurückholen, Einheiten dort endgültig löschen. Empfehlung: nur, wenn er es vermisst.
+- **Schnellere Pace grün, daneben „Zu schnell für Grundlage“ rot** (Zone 2, langer Lauf). Empfehlung: Pace dort ohne Farbe.
+- **Laufeffizienz im Fortschritt** mischt Zone 2 und langen Lauf. Empfehlung: nur Zone 2, sobald es genug davon gibt.
+- **Derselbe Lauf von Hand und aus Health:** Der von Hand bekommt nur den Puls, nie Karte und Abschnitte; gelöscht kommt auch der aus Health nicht wieder. Empfehlung: die Details an den Lauf von Hand hängen.
+- **Schlafscore „71 %“ auf Heute, „71“ in Gesundheit.** Empfehlung: überall ohne „%“, es sind Punkte.
+- **Fachwörter ohne Erklärung** (HRV, SpO₂, Verhältnis, Pulsdrift, RIR; Quellen beim Alter). Empfehlung: je ein einfacher Satz im Blatt des Werts.
+- **Phasen „1 h 48 min“ gegen „1:48 Std“** in den Kacheln. Empfehlung: überall „1:48 Std“ (hängt an der Tafel Schlafphasen).
 - **Willkommen:** „Sicherung einlesen“ direkt auf dem ersten Bild. Empfehlung: ja (neues iPhone, Daten weg).
 - **Prüfung durch ChatGPT (19.12., sein PDF, 14 Seiten; Design-Vorschläge mag er „nicht soo“). Am Code nachgeprüft; die Punkte unter „Stimmt“ sind seit v306 gebaut (außer Pläne ohne Einheit, Gewicht an Health bei Speicherfehler, Haken im Gym):**
   - Stimmt, Daten: (1) `hEingang` meldet alle Aufträge als übernommen, auch wenn `saveLocal` scheitert (Speicher voll): Die iPhone-App streicht sie, nach dem Neustart fehlen sie; Notizen bekommen dabei `newId()`, eine Wiederholung ergäbe eine Kopie (Ausgaben nutzen schon die Kennung des Auftrags). (2) `importData` speichert je Gruppe einzeln; scheitert ein späteres Schreiben, liegt nach dem Neustart nur ein Teil, gemeldet wird trotzdem „Sicherung eingelesen“. (3) Plus/Minus im Gewichtsblatt rundet auf 0,1 (80,94 → 81,0 → 80,9). (4) Pläne ohne Einheit lösen keine Sicherung von selbst aus (bewusst seit v166, für ihn ohne Folge). Gewicht geht bei gescheitertem Speichern trotzdem an Health (selten).
