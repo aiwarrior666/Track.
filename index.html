@@ -2239,7 +2239,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v347</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v348</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9326,7 +9326,7 @@ function eSeiteHTML(k) {
   }
   if (k === 'gewicht') return secHTML(NAM.age) + '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="es-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-h="sex" data-v="' + q[0] + '" aria-pressed="' + ((E.sex || 'm') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
-      '<p class="note">Für dein echtes Alter und die VO2max-Werte, mit denen Stride. dich vergleicht.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
+      '<p class="note">Für dein echtes Alter und die Werte (VO2max, Ruhepuls), mit denen Stride. dich vergleicht.</p></div>' + secHTML('Schnitt') + '<div class="card es-start"><div class="chips" role="group" aria-label="Schnitt">' +
       [[7, '7 Tage'], [14, '14 Tage']].map(q => '<button type="button" class="chip" data-h="schnitt" data-v="' + q[0] + '" aria-pressed="' + (schnittTage() === q[0]) + '">' + q[1] + '</button>').join('') +
       '</div><p class="note">Die große Zahl, die Linie im Graphen und die Prognose rechnen mit dem Mittel der letzten 7 oder 14 Tage. Über 14 Tage wirkt ein einzelner Ausreißer weniger.</p></div>' +
       (hInfo.health === 'an' ? '<ul class="entries"><li>' + schalter('hgw', 'Mit Apple Health abgleichen', E.hgw !== 0) + '</li></ul><p class="note" id="es-hgw">' + hgwSatz() + '</p>' + mgEinst() : '');
@@ -9520,7 +9520,7 @@ function paintEin() {
   $('#ein-body').innerHTML = '<p class="note ein-kopf">Alles freiwillig und später in den Einstellungen änderbar.</p>' +
     secHTML('Bereiche') + '<ul class="entries" id="ein-ber">' + BER.map(q => '<li><button type="button" class="two sch" role="switch" aria-checked="' + istAn(q[0]) + '" data-ei="ber" data-v="' + q[0] + '"><span class="l"><span>' + q[1] + '</span><small>' + EIN_BER[q[0]] + '</small></span><span class="sw" aria-hidden="true"></span></button></li>').join('') + '</ul>' +
     /* Geburtstag und Geschlecht wie in Einstellungen → Gesundheit; ohne Vorwahl, solange er nichts gewählt hat (dort steht „Mann“ als Rechenvorgabe) */
-    (du ? secHTML('Über dich' + INFO('ein-du')) + '<p class="note" id="info-ein-du" hidden>Für dein echtes Alter und die VO2max-Werte, mit denen Stride. dich vergleicht.</p>' +
+    (du ? secHTML('Über dich' + INFO('ein-du')) + '<p class="note" id="info-ein-du" hidden>Für dein echtes Alter und die Werte (VO2max, Ruhepuls), mit denen Stride. dich vergleicht.</p>' +
       '<div class="card es-start es-al"><label class="es-geb"><span>Geburtstag</span><input type="date" id="ein-geb" max="' + todayKey() + '" value="' + (isKey(E.geb) ? E.geb : '') + '"></label>' +
       '<div class="chips" role="group" aria-label="Geschlecht">' + [['m', 'Mann'], ['w', 'Frau']].map(q => '<button type="button" class="chip" data-ei="sex" data-v="' + q[0] + '" aria-pressed="' + (E.sex === q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>' : '') +
     /* Gym: steht schon ein Plan (eben erstellt oder eingelesen), führt die Zeile zum Blatt Plan */
@@ -12947,32 +12947,37 @@ const AL_TEILE = [
   { k: 'rp', n: 'Ruhepuls am Tag', w: x => Math.round(x) + ' /min', plus: [-2, '2 Schläge weniger'], nul: a => alStuetz(AL_NORM.rp[a.sex], a.j), g: () => [100, 40],
     j: (x, a) => (clamp(x, 40, 100) - alStuetz(AL_NORM.rp[a.sex], a.j)) / 10 * 10 * Math.log(1.09),
     q: 'Je 10 Schläge mehr 9 % mehr Sterberisiko (Zhang 2016, CMAJ, 46 Studien). Vergleich: die Mitte gesunder Menschen in deinem Alter, gemessen mit derselben Uhr (Apple 2026).' },
-  { k: 'sc', n: 'Schritte', w: x => alZahl(x) + ' am Tag', plus: [1000, '1.000 mehr am Tag'], nul: () => 7000, g: a => [2000, a.j < 60 ? 10900 : 7000],
-    j: (x, a) => alRisiko([[2000, 1], [7000, 0.53]].concat(a.j < 60 ? [[10900, 0.53 * 0.47 / 0.55]] : []), x, 7000),
+  { k: 'sc', n: 'Schritte', w: x => alZahl(x) + ' am Tag', plus: [1000, '1.000 mehr am Tag'], nul: () => 7000, g: a => [2000, a.j < 65 ? 10900 : 7000],
+    /* Die Studie trennt bei 60 Jahren; von 55 bis 65 gleitend, sonst wäre er am 60. Geburtstag über Nacht 0,7 Jahre älter (Prüfer 24.12.) */
+    j: (x, a) => alRisiko([[2000, 1], [7000, 0.53], [10900, 0.53 * (1 - (1 - 0.47 / 0.55) * clamp((65 - a.j) / 10, 0, 1))]], x, 7000),
     q: '7.000 gegen 2.000 Schritte: 47 % weniger Sterberisiko (Ding 2025, Lancet Public Health, 57 Studien). Unter 60 Jahren hilft mehr noch bis 10.900 (Paluch 2022).' },
   { k: 'ex', n: 'Trainingsminuten', w: x => Math.round(x) + ' min/Woche', plus: [30, '30 min mehr je Woche'], nul: () => 150, g: () => [0, 150],
     j: x => alRisiko([[0, 1], [75, 0.80], [225, 0.69]], Math.min(150, x), 150),
     q: 'Empfehlung: 150 Minuten je Woche. Darunter steigt das Sterberisiko (Arem 2015, JAMA Internal Medicine). Mehr bringt mit Messgeräten gemessen kaum noch etwas (Ekelund 2019, BMJ); es zeigt sich im VO2max.' },
   { k: 'kr', n: 'Krafttraining', w: x => Math.round(x) + ' min/Woche', plus: [15, '15 min mehr je Woche'], nul: () => 40, g: () => [0, 40],
     j: x => alRisiko([[0, 1], [40, 0.85]], x, 40),
-    q: 'Der größte Nutzen liegt bei 30 bis 60 Minuten je Woche, 10 bis 20 % weniger Sterberisiko (Momma 2022, BJSM, 16 Studien). Ob mehr noch hilft, ist offen: Ab 40 Minuten zählt es 0, nie dagegen.' },
-  { k: 'sl', n: 'Schlafdauer', w: x => slHM(x) + ' Std', plus: [30, '30 min mehr'], nul: () => 390, g: () => [300, 390],
+    q: 'Der größte Nutzen liegt bei 30 bis 60 Minuten je Woche, 10 bis 20 % weniger Sterberisiko (Momma 2022, BJSM, 16 Studien). Ob mehr noch hilft, ist offen: Ab 40 Minuten zählt es 0, nie dagegen. Stride. kennt nur Einheiten, die du unter Gym einträgst.' },
+  { k: 'sl', n: 'Schlafdauer', w: x => slHM(x) + ' Std', nt: 'von 6:30 bis 8:30 Std', plus: x => x > 450 ? [-30, '30 min weniger'] : [30, '30 min mehr'], nul: () => 390, g: (a, x) => x > 450 ? [600, 510] : [300, 390],   // zu kurz und zu lang: je Seite eigene Grenze
     /* sein Wort 21.12. (Audit, Rang 1): 7 bis 9 h neutral, darüber leicht älter. Die Studien fragten nach Schlaf; gemessener ist rund eine halbe Stunde kürzer (Lauderdale 2008), darum +0,5 h */
-    j: x => { const h = x / 60 + 0.5; return 10 * (h < 7 ? (7 - h) * Math.log(1.06) : h > 9 ? (h - 9) * Math.log(1.13) : 0); },
-    q: '7 bis 9 Stunden zählen 0, je Stunde weniger 6 % mehr Sterberisiko, über 9 je Stunde 13 % (Yin 2017, JAHA). Die Studien fragten nach Schlaf; gemessener ist rund eine halbe Stunde kürzer, darum gelten an der Uhr 6:30 bis 8:30.' },
+    j: x => { const h = clamp(x, 300, 600) / 60 + 0.5; return 10 * (h < 7 ? (7 - h) * Math.log(1.06) : h > 9 ? (h - 9) * Math.log(1.13) : 0); },
+    q: 'Je Stunde weniger als 7 steigt das Sterberisiko um 6 %, je Stunde über 9 um 13 % (Yin 2017, JAHA). Die Studien fragten nach Schlaf; gemessener ist rund eine halbe Stunde kürzer, darum gelten an der Uhr 6:30 bis 8:30.' },
   { k: 'ry', n: 'Schlafrhythmus', w: x => '± ' + Math.round(x) + ' min', plus: [-15, '15 min gleichmäßiger'], nul: () => 60, g: () => [180, 20],
     j: x => 10 * (clamp(x, 20, 180) - 60) / 60 * Math.log(1.22),
-    q: 'So stark schwankt die Mitte deines Schlafs von Nacht zu Nacht. Je Stunde mehr 22 % mehr Sterberisiko (Bai 2026, 7.600 Menschen mit Messgerät). Vergleich: ± 1 Stunde.' },
+    q: 'So stark schwankt die Mitte deines Schlafs in einer typischen Woche. Je Stunde mehr 22 % mehr Sterberisiko (Bai 2026, 7.600 Menschen mit Messgerät). Vergleich: ± 1 Stunde.' },
 ];
 /* Alter in Jahren am Tag t aus E.geb */
-const alJahre = t => isKey(E.geb) && E.geb < t ? (dayNum(t) - dayNum(E.geb)) / 365.2425 : null;   // auf den Tag genau genug
+const alJahre = t => { if (!isKey(E.geb) || E.geb >= t) return null; const g = parseKey(E.geb), am = j => new Date(j, g.getMonth(), g.getDate(), 12), h = parseKey(t); let j = h.getFullYear(); if (am(j) > h) j--; return j - g.getFullYear() + (h - am(j)) / (am(j + 1) - am(j)); };   // nach dem Kalender: am 18. Geburtstag genau 18 (bis v347 Tage ÷ 365,2425, dort oft 17,999)
 /* Krafttraining an einem Tag in Minuten: Dauer der Einheit, sonst die der Uhr, sonst 45 (eine Einheit ohne Zeit) */
 const alKraft = d => { if (!kDay(d).length) return 0; const s = kDauer(d); return s ? Math.min(240, s / 60) : 45; };
-/* Schlafrhythmus: wie stark die Mitte des Hauptschlafs von Nacht zu Nacht schwankt, Standardabweichung in Minuten, ab 14 ganzen Nächten. Bis v346 ein eigener Index (SRI) auf der Skala zweier Studien,
-   die anders rechneten; solche Indexe sind nicht vergleichbar (doi.org/10.1093/sleep/zsaf299) */
+/* Schlafrhythmus: wie stark die Mitte des Hauptschlafs in einer typischen Woche schwankt, in Minuten. Wie in der Studie (4 bis 7 Nächte) die Standardabweichung je 7 Tage ab 4 ganzen Nächten, davon der
+   Median über alle 7-Tage-Fenster; ab 14 Nächten. Über alle 60 Tage auf einmal gerechnet (v347) machte eine einzige verschobene Nacht oder eine Fernreise bis zu 2 Jahre aus (Prüfer 24.12.); so
+   trifft sie nur ihre Woche, während Wochenenden und Schichtwechsel weiter zählen. Bis v346 ein eigener Index (SRI) auf der Skala zweier Studien, die anders rechneten; solche Indexe sind nicht
+   vergleichbar (doi.org/10.1093/sleep/zsaf299) */
 function alRhythmus(tage) {
-  const l = tage.filter(d => slVoll(T.kp[d]) && !slDazu(T.kp[d])).map(d => ((T.kp[d].na + T.kp[d].nb) / 2 - parseKey(d).getTime()) / 6e4); if (l.length < 14) return null;
-  const m = schnitt(l); return Math.sqrt(l.reduce((s, x) => s + (x - m) * (x - m), 0) / (l.length - 1));
+  const m = tage.map(d => slVoll(T.kp[d]) && !slDazu(T.kp[d]) ? ((T.kp[d].na + T.kp[d].nb) / 2 - parseKey(d).getTime()) / 6e4 : null), sd = l => { const s = schnitt(l); return Math.sqrt(l.reduce((a, x) => a + (x - s) * (x - s), 0) / (l.length - 1)); }, f = [];
+  if (m.filter(x => x != null).length < 14) return null;
+  for (let i = 0; i + 7 <= m.length; i++) { const l = m.slice(i, i + 7).filter(x => x != null); if (l.length >= 4) f.push(sd(l)); }
+  return f.length ? erMed(f) : null;
 }
 /* Messwerte der letzten 60 Tage bis t (einschließlich), je Teil mindestens 14 Tage mit Wert, sonst fehlt er; VO2max: Schnitt der Werte, sonst der letzte der 180 Tage davor. 60 statt 180 Tage seit v347:
    Fortschritt zeigt sich nach Wochen, der Zufall macht trotzdem nur rund 0,2 Jahre aus */
@@ -12985,34 +12990,49 @@ function alWerte(t) {
   /* Trainingsminuten kommen nur von der Uhr, Schritte zählt auch das iPhone allein (weniger). Tage vor der Uhr zählten bis v329 als „0 Minuten Training“ (Audit v329, 1-1) */
   const uhr = tage.filter(d => { const y = T.kp[d]; return y && y.sc > 0 && (y.rp || y.ht || y.na || y.hh || y.ex); });
   setz('rp', mit('rp')); setz('sc', uhr.length >= 14 ? uhr.map(d => T.kp[d].sc) : mit('sc')); if (uhr.length >= 14) o.ex = schnitt(uhr.map(d => T.kp[d].ex || 0)) * 7;   // Tage mit Uhr, ohne Minuten 0
-  const gym = svGymTage(); if (gym.length && gym[0] <= t) { const ab = tage.filter(d => d >= gym[0]); if (ab.length >= 14) o.kr = ab.reduce((a, d) => a + alKraft(d), 0) * 7 / ab.length; }   // erst ab der ersten Gym-Einheit (davor weiß Track. nichts)
+  /* Kraft: ab der ersten Einheit der Schnitt je Woche, am Anfang auf mindestens 14 Tage verteilt. Nie eine Einheit heißt 0 Minuten, sonst stünde, wer wenig trainiert, schlechter da als jemand, der es
+     nie tut (Prüfer 24.12.). Vor der ersten Einheit weiß Stride. nichts (Verlauf: alVerlauf); ist Gym ausgeschaltet, zählt der Teil nicht */
+  if (istAn('kraft')) { const gym = svGymTage(); if (!gym.length) o.kr = 0; else if (gym[0] <= t) { const ab = tage.filter(d => d >= gym[0]); o.kr = ab.reduce((a, d) => a + alKraft(d), 0) * 7 / Math.max(14, ab.length); } }
   /* Schlafdauer wie überall der Hauptschlaf (slMin: REM + Kern + Tief, sonst sl), nicht aller Schlaf des Tages samt Mittagsschlaf (Audit 21.12., T1c-6; BEREICHE.md, „Erholung, Teil Schlaf“) */
   setz('sl', tage.map(d => { const y = T.kp[d]; return y && !nNick(y) && !(y.na && y.nu === y.nb) ? slMin(y) : 0; }).filter(v => typeof v === 'number' && v > 0));
   const ry = alRhythmus(tage); if (ry != null) o.ry = ry;
   return o;
 }
-/* Biologisches Alter am Tag t: { echt, alter, jahre (Summe), spanne, tage (seit wann es Werte der Uhr gibt, höchstens 60), teile: [{ k, n, x Schnitt, nul Nullpunkt, j Jahre, lo, hi Jahre an den Grenzen }],
-   fehlt: [k] } oder null (ohne Geburtstag, unter 18 oder mit weniger als drei Teilen). spanne: Die Uhr schätzt den VO2max auf rund ±5 genau (Apple 2026: Streuung 4,4 bis 5,6), das sind
+/* Biologisches Alter am Tag t: { echt, alter, jahre (Summe), spanne, tage (Tage mit Werten in den 60, der Uhr, sonst von Schritten oder Schlaf), vorl (vorläufig: Die Werte beginnen erst in diesen 60 Tagen
+   oder sind an weniger als 30 da), teile: [{ k, n, x Schnitt, nul Nullpunkt, j Jahre, lo, hi Jahre an den Grenzen, gr die Grenzen selbst, plus, pl was die machbare Verbesserung bringt, weit: liegt noch
+   jenseits der Grenze }], fehlt: [k] } oder null (ohne Geburtstag, unter 18 oder mit weniger als drei Teilen).
+   wie (für den Verlauf): { k: x } nur diese Teile, mit x als Ersatz, wo der Wert damals fehlte. spanne: Die Uhr schätzt den VO2max auf rund ±5 genau (Apple 2026: Streuung 4,4 bis 5,6), das sind
    5 · 4 ÷ 13 = 1,5 Jahre, dazu rund 0,5 für den Rest */
 const AL_SP = Math.hypot(5 * 4 / 13, 0.5);
-function alRechne(t) {
+function alRechne(t, wie) {
   const echt = alJahre(t); if (echt == null || echt < 18) return null;
-  const a = { j: echt, sex: E.sex === 'w' ? 'w' : 'm' }, w = alWerte(t), da = AL_TEILE.filter(q => w[q.k] != null); if (da.length < 3) return null;
-  const teile = da.map(q => { const g = q.k === 'rp' && w.vo == null ? 1 : AL_G[q.k], j = x => q.j(x, a) * g, gr = q.g(a); return { k: q.k, n: q.n, x: w[q.k], nul: q.nul(a), j: j(w[q.k]), lo: j(gr[0]), hi: j(gr[1]), pl: j(w[q.k] + q.plus[0]) - j(w[q.k]) }; });   // Ruhepuls voll, wenn der VO2max fehlt; pl: was eine machbare Verbesserung bringt
-  const jahre = teile.reduce((s, q) => s + q.j, 0); let erst = t; for (const d in T.kp) if (d < erst && T.kp[d] && T.kp[d].rp) erst = d;
-  return { echt, alter: echt + jahre, jahre, spanne: AL_SP, tage: Math.min(AL_TAGE, dayNum(t) - dayNum(erst) + 1), teile, fehlt: AL_TEILE.filter(q => w[q.k] == null).map(q => q.k) };
+  const a = { j: echt, sex: E.sex === 'w' ? 'w' : 'm' }, w = alWerte(t); if (AL_TEILE.filter(q => w[q.k] != null && !(q.k === 'kr' && !w.kr)).length < 3) return null;   // drei gemessene Teile; „nie Kraft“ ist keiner
+  if (wie) AL_TEILE.forEach(q => { if (!(q.k in wie)) delete w[q.k]; else if (w[q.k] == null) w[q.k] = wie[q.k]; });
+  const teile = AL_TEILE.filter(q => w[q.k] != null).map(q => { const x = w[q.k], g = q.k === 'rp' && w.vo == null ? 1 : AL_G[q.k], j = v => q.j(v, a) * g, gr = q.g(a, x), weit = (x - gr[0]) * (gr[1] - gr[0]) < 0, v = weit ? gr[0] : x, plus = typeof q.plus === 'function' ? q.plus(x) : q.plus;   // Ruhepuls voll, wenn der VO2max fehlt
+    return { k: q.k, n: q.n, x, nul: q.nul(a), j: j(x), lo: j(gr[0]), hi: j(gr[1]), gr, plus, pl: j(v + plus[0]) - j(v), weit }; });
+  const jahre = teile.reduce((s, q) => s + q.j, 0), tage = Array.from({ length: AL_TAGE }, (_, i) => keyOf(addDays(parseKey(t), i - AL_TAGE + 1))), hat = k => tage.map(d => !!(T.kp[d] && k.some(q => T.kp[d][q])));
+  const da = hat(['rp']).some(Boolean) ? hat(['rp']) : hat(['sc', 'sl', 'na']), n = da.filter(Boolean).length;
+  return { echt, alter: echt + jahre, jahre, spanne: AL_SP, tage: n, vorl: n < 30 || da.indexOf(true) > 3, teile, fehlt: AL_TEILE.filter(q => w[q.k] == null && !(q.k === 'kr' && !istAn('kraft'))).map(q => q.k) };
 }
 /* v285 (sein Wort: „nicht jeden Tag ändern, sondern z. B. jede Woche“), seit v347 für das Alter selbst: Es gilt der Stand am Ende der letzten vollen Woche (Montag bis Sonntag) und steht die ganze
    folgende Woche gleich; am Montag kommt der neue. Tag = der Sonntag vor heute (am Sonntag selbst der davor). Reicht es dort noch nicht (erste Tage mit der Uhr), gilt heute. */
 const alWoche = () => { const t = parseKey(todayKey()), w = t.getDay(); return keyOf(addDays(t, -(w === 0 ? 7 : w))); };
 const alStand = () => alRechne(alWoche()) || alRechne(todayKey());
 /* Verlauf: je volle Woche der Abstand zum echten Alter in Jahren (n Wochen zurück). Der Abstand, nicht das Alter: Er steigt nicht mit jedem Geburtstag (sein Wort 13.12.: „ich werde ja älter“).
-   Wochen, in denen ein Teil noch fehlte, der heute zählt, fallen weg: Der erste VO2max sähe sonst aus wie ein Sprung um Jahre (Kraft ausgenommen, sie zählt ab 40 Minuten 0) */
-const alVerlauf = n => { const s = alStand(), k = s ? s.teile.map(q => q.k).filter(x => x !== 'kr') : [], l = [], so = parseKey(alWoche()); for (let i = n; i >= 0; i--) { const d = keyOf(addDays(so, -7 * i)), a = alRechne(d); if (a && k.every(x => a.fehlt.indexOf(x) < 0)) l.push({ d, v: a.jahre }); } return l; };
+   Jede Woche rechnet mit genau den Teilen, die heute zählen; fehlte einer damals, gilt sein nächster späterer Wert. So springt die Kurve nicht, nur weil ein Teil dazukommt oder wegfällt (Prüfer 24.12.:
+   Lief der letzte VO2max ab, fiel sie um Jahre; der erste löschte alles davor) */
+function alVerlauf(n) {
+  const s = alStand(), l = [], so = parseKey(alWoche()); if (!s) return l;
+  let w = Object.fromEntries(s.teile.map(q => [q.k, q.x]));
+  for (let i = 0; i <= n; i++) { const d = keyOf(addDays(so, -7 * i)), a = alRechne(d, w); if (!a) continue; l.unshift({ d, v: a.jahre }); w = Object.fromEntries(a.teile.map(q => [q.k, q.x])); }
+  return l;
+}
 
 /* Ansicht „Alter“ unter Gesundheit (v265, sein Wort: „in Gesundheit eigener Abschnitt“). Oben die Jahresringe mit dem Alter, darunter je Teil Wert, Balken und Jahre (Tipp: Nullpunkt, Grenzen,
    was mehr bringt), was gerade am meisten bringt, der Verlauf, zuletzt „Wie gerechnet“ (v347, seine Wahl B aus Liste, Balken, Gruppen). Ohne Geburtstag ein Knopf in die Einstellungen. */
 const alJ1 = j => signed(j);   /* wie beim Gewicht: kein Vorzeichen vor „0,0“ (Audit 21.12., T1c-5) */
+/* Was die machbare Verbesserung bringt. Jenseits der Grenze ändert sich erst etwas, wenn sie erreicht ist (Prüfer 24.12.: Dort hieß es gar nichts, und der Rat ging an eine kleinere Baustelle) */
+const alHilft = t => { const s = (t.plus[0] === 1 ? 'macht' : 'machen') + ' dich', e = ' rund ' + kg(-t.pl) + ' Jahre jünger.'; return t.weit ? 'Bis ' + AL_TEILE.find(q => q.k === t.k).w(t.gr[0]) + ' ändert sich nichts, danach ' + s + ' ' + t.plus[1] + e : t.plus[1] + ' ' + s + e; };
 const alWort = j => { const d = kg(Math.abs(j)); return d === '0,0' ? 'genau dein Alter' : d + ' Jahre ' + (j < 0 ? 'jünger' : 'älter'); };   /* bei 0,0 weder jünger noch älter (Audit 21.12., T1c-5) */
 function alHTML() {
   if (!isKey(E.geb)) return emptyHTML('gewicht', NAM.age, 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Stride. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>', 'alter');
@@ -13024,9 +13044,9 @@ function alHTML() {
   return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="' + NAM.age + ' ' + kg(a.alter) + ' Jahre, ' + (dt.indexOf('Jahre') > 0 ? 'das sind ' : '') + dt + '">' +
       '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>' + NAM.age + '</small><span class="al-d">' + dt + '</span></span></button>' +
     '<ul class="entries al-l alq"><li class="alq-k" aria-hidden="true"><span></span><span><span>älter</span><span>jünger</span></span><span>Jahre</span></li>' + l.map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '" aria-label="' + esc(t.n + ' ' + q(t.k).w(t.x) + ', ' + alWort(t.j).replace('genau dein Alter', '0 Jahre')) + '"><span class="l"><span>' + t.n + '</span><small>' + q(t.k).w(t.x) + '</small></span>' + balken(t) + '<b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + '</b></button></li>').join('') + '</ul>' +
-    (m.pl < -0.05 ? '<p class="note al-he">Am meisten bringt gerade: <b>' + m.n + '</b>. ' + q(m.k).plus[1] + (q(m.k).plus[0] === 1 ? ' macht' : ' machen') + ' dich rund ' + kg(-m.pl) + ' Jahre jünger.</p>' : '') +
+    (m.pl < -0.05 ? '<p class="note al-he">Am meisten bringt gerade: <b>' + m.n + '</b>. ' + alHilft(m) + '</p>' : '') +
     (a.fehlt.length ? '<p class="note">Fehlt noch: ' + a.fehlt.map(k => q(k).n).join(', ') + '.</p>' : '') + alVerlaufHTML() +
-    '<ul class="entries al-l"><li><button type="button" class="two es-wert" data-g="alwie"><span class="l"><span>Wie gerechnet</span>' + (a.tage < AL_TAGE ? '<small>vorläufig, Tag ' + a.tage + ' von ' + AL_TAGE + '</small>' : '') + '</span><b class="dim">± ' + kg(a.spanne) + ' J' + CHEV(1) + '</b></button></li></ul>';
+    '<ul class="entries al-l"><li><button type="button" class="two es-wert" data-g="alwie"><span class="l"><span>Wie gerechnet</span>' + (a.vorl ? '<small>vorläufig, Werte von ' + a.tage + ' der letzten ' + AL_TAGE + ' Tage</small>' : '') + '</span><b class="dim">± ' + kg(a.spanne) + ' J' + CHEV(1) + '</b></button></li></ul>';
 }
 /* Verlauf der letzten 26 Wochen, unten ist jünger; ab zwei Wochen. Fest ein halbes Jahr, ohne Schalter: Mit Zeitraum steht dieselbe Kurve unter Training → Fortschritt */
 function alVerlaufHTML() {
@@ -13043,15 +13063,15 @@ function openAlter(k) {
   const t = k && a.teile.find(x => x.k === k), q = k && AL_TEILE.find(x => x.k === k), je = v => kg(Math.abs(v)) + ' Jahre';
   $('#al-title').textContent = t ? t.n : 'Wie gerechnet';
   if (t) {
-    const s = { j: a.echt, sex: E.sex === 'w' ? 'w' : 'm' }, gr = q.g(s), fest = t.hi > -0.05;   // fest: Über dem Nullpunkt gibt es nichts mehr zu gewinnen
+    const fest = t.hi > -0.05;   // fest: Über dem Nullpunkt gibt es nichts mehr zu gewinnen
     $('#al-body').innerHTML = '<div class="figs">' + fig(q.w(t.x), '', 'Schnitt') + fig(alJ1(t.j) + ' J', '', 'Alter') + '</div>' +
-      '<p class="note al-q">Zählt 0 ' + (fest ? 'ab ' : 'bei ') + q.w(t.nul) + '. Höchstens ' + (fest ? '' : je(t.hi) + ' jünger (' + q.w(gr[1]) + '), höchstens ') + je(t.lo) + ' älter (' + q.w(gr[0]) + ').' +
-      (t.pl < -0.05 ? ' ' + q.plus[1] + ' ' + (q.plus[0] === 1 ? 'macht' : 'machen') + ' dich rund ' + je(t.pl) + ' jünger.' : '') + '</p><p class="note al-q">' + esc(q.q) + '</p>' +
+      '<p class="note al-q">Zählt 0 ' + (q.nt || (fest ? 'ab ' : 'bei ') + q.w(t.nul)) + '. Höchstens ' + (fest ? '' : je(t.hi) + ' jünger (' + q.w(t.gr[1]) + '), höchstens ') + je(t.lo) + ' älter (' + q.w(t.gr[0]) + ').' +
+      (t.pl < -0.05 ? ' ' + alHilft(t) : '') + '</p><p class="note al-q">' + esc(q.q) + '</p>' +
       (AL_G[k] < 1 && !(k === 'rp' && a.teile.every(x => x.k !== 'vo')) ? '<p class="note">Zählt ' + (AL_G[k] === 0.5 ? 'halb' : 'zu drei Vierteln') + (k === 'ry' ? ', weil es dazu bisher nur eine Studie gibt.' : ', weil es sich mit anderen Teilen überschneidet.') + '</p>' : '');
   } else $('#al-body').innerHTML =
       '<p class="note al-q">Jeder Teil hat denselben Nullpunkt: Empfehlung geschafft, Körperwerte wie bei gesunden Menschen in deinem Alter. Besser macht jünger, schlechter älter. Die Summe kommt auf dein echtes Alter (' + kg(a.echt) + ').</p>' +
       '<p class="note al-q">Wie viel ein Teil ausmacht, kommt aus großen Studien zum Sterberisiko: Je Lebensjahr steigt es um rund 10 %, 10 % weniger Risiko sind also rund ein Jahr. Beim VO2max gelten Vergleich und Grenzen aus Apples Studie. Teile, die dasselbe messen, zählen gedämpft; das ist eine Schätzung.</p>' +
-      '<p class="note al-q">Es zählt der Schnitt der letzten 60 Tage, neu jeden Montag.' + (a.tage < AL_TAGE ? ' Noch vorläufig: Erst ' + a.tage + ' von 60 Tagen sind da.' : '') + '</p>' +
+      '<p class="note al-q">Es zählt der Schnitt der letzten 60 Tage, neu jeden Montag.' + (a.vorl ? ' Noch vorläufig: Erst ' + a.tage + ' davon haben Werte.' : '') + '</p>' +
       '<p class="note al-q">Genauigkeit rund ± ' + kg(a.spanne) + ' Jahre, vor allem weil die Uhr den VO2max nur schätzt. Die Studien zeigen Zusammenhänge, keine Garantie. Es ist eine Einschätzung, keine Diagnose.</p>';
   openDlg(aldlg); aldlg.scrollTop = 0;
 }
@@ -13273,9 +13293,9 @@ function svHeute() {
   if (mgZu(tk)) k.hinweis = 'Morgen-Abfrage noch offen: Schlafscore und Erholung ihm nicht nennen, bevor er geantwortet hat';
   const sx = (T.kp[tk] || {}).sz; if (sx) k.stress = { schnitt: sx[0], wach: sx[1], im_schlaf: sx[2], hoechster: sx[3], niedrigster: sx[4], minuten_gering_mittel_hoch: (T.kp[tk] || {}).sm || null, skala: '0 ruhigster Schlaf, 50 normal wach, 100 höchste Werte ohne Training (eigene 30 Tage)', skala_tage: stSkala(tk).n, sonst_um_diese_zeit: (u => u ? u[1] : null)(stSonst(stSkala(tk), { t: Date.now() }, stOffen(tk), true)) };
   o.koerper = k;
-  /* Track.-Alter (v265): Zahl, Unterschied zum echten Alter, Spanne, Tempo und je Teil Wert und Jahre (180 Tage); ohne Geburtstag oder Daten fehlt es */
+  /* Track.-Alter (v265): Zahl, Unterschied zum echten Alter, Spanne und je Teil Wert, Nullpunkt und Jahre (60 Tage); ohne Geburtstag oder Daten fehlt es */
   const al = alStand();   // Stand der letzten vollen Woche, neu jeden Montag
-  if (al) o.track_alter = Object.assign({ alter: svR(al.alter, 1), echtes_alter: svR(al.echt, 1), jahre: svR(al.jahre, 1), spanne: svR(al.spanne, 1) }, al.tage < AL_TAGE ? { vorlaeufig_tage_von_60: al.tage } : {},
+  if (al) o.track_alter = Object.assign({ alter: svR(al.alter, 1), echtes_alter: svR(al.echt, 1), jahre: svR(al.jahre, 1), spanne: svR(al.spanne, 1) }, al.vorl ? { vorlaeufig_tage_von_60: al.tage } : {},
     { teile: al.teile.map(t => ({ teil: t.n, wert: svR(t.x, 1), null_bei: svR(t.nul, 1), jahre: svR(t.j, 2) })), fehlt: al.fehlt.map(k => AL_TEILE.find(q => q.k === k).n) });
   o.verlaeufe = ['track-gym', 'track-laeufe', 'track-koerper', 'track-nacht-JJJJ-MM-TT (je Nacht, Kurven und Phasen)', 'track-sicherung (volle Sicherung mit Finanzen, einmal am Tag; nur auf Zuruf lesen)'];
   return o;

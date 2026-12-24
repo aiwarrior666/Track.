@@ -4,6 +4,7 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus PROGRESS.md
 
+- **v343 (24.12. nachmittags):** „Monat“ und „Jahr“ auch bei 320 px 44 breit antippbar (der GitHub-Testlauf zu v341 und v342 war deshalb rot; dort ist die Schrift schmaler als hier); im Stress-Blatt ein kurzer Satz, wo es für die Uhrzeit noch keinen Vergleich gibt.
 - **v342 (24.12. mittags, sein Wort „alles einbauen mit b“ nach der großen Analyse):** neue Stress-Rechnung (`alle.js` „Alle Tests stimmen“, Grenztage mit nachrechnen, morgen und schlaf grün; veröffentlicht 24.12.). Einzelheiten und Belege: `PLAN-BELASTUNG.md`, „Stress seit v342“.
   - Puls zwei Drittel, HRV ein Drittel, nach Zeit geglättet; Skala und üblicher Verlauf aus den eigenen letzten 30 Tagen, die die App einmal aus Health holt (danach jeden Tag nur gestern). 50 = normal wach. Nachts steht nicht mehr 0.
   - Bogen ohne schwarze Striche, Farbe läuft mit (B). Im Tag eine gestrichelte Linie „sonst um diese Zeit“ (B statt meiner Empfehlung A: so „mit b“ verstanden und ihm gesagt), im Schild „sonst 46“; der Satz vergleicht mit der Uhrzeit, nennt das Training als Grund und den Teil des Tages, der abwich.
