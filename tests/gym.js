@@ -1365,7 +1365,10 @@ lauf(async () => {
   P.ok('getauscht: Enter wählt, „Nur heute“ setzt Dd an Platz zwei mit zwei Sätzen, nichts angehängt, der Plan bleibt', fussM && (await reiterM()) === 'Aa Dd* Cc' && tausch.id === 'd' && tausch.sets.length === 2 && (await ordM()) === 'adc' && planM === 'abc', fussM + ' ' + (await reiterM()) + ' ' + (await ordM()) + ' ' + planM);
   await zahlWahl(mv, '#l-r', '10'); await mv.click('.lt-r.act .chk'); await mv.waitForTimeout(60);
   await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
-  P.ok('mit abgehaktem Satz kein „Austauschen“ mehr', !(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="skip"]')));
+  /* bis v336: „mit abgehaktem Satz kein Austauschen mehr“; seit der Nacht 23./24.12. geht es, solange ein Satz offen ist (Gerät besetzt) */
+  P.ok('mit einem abgehakten Satz steht „Austauschen“ noch da', !!(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="skip"]')));
+  await mv.click('#l-items [data-la="menu"]'); await zahlWahl(mv, '#l-r', '10'); await mv.click('.lt-r.act .chk'); await mv.waitForTimeout(60); await mv.click('#l-tabs .lx-tab:has-text("Dd")'); await mv.click('#l-items [data-la="menu"]');
+  P.ok('… mit allen Sätzen abgehakt nicht mehr', !(await mv.$('#l-items .lx-pm [data-la="tausch"]')) && !!(await mv.$('#l-items .lx-pm [data-la="menu"], #l-items .lx-pm button')));
   await oMv.browser.close();
   /* v226/v227: Pokal nur am besten Wert jemals, auch an der ersten Einheit, wenn ihr bester Satz ungeschlagen bleibt (gleich zählt nicht als geschlagen); sobald eine spätere Einheit darüber liegt, wandert er dorthin */
   const pk = async ld => { const o = await oeffnen({ uhr: new Date(2025, 8, 28, 12), daten: { S: { routines: [], running: null }, LY: {}, K: { ex: { b: { n: 'Bank' } }, log: ld, meta: {}, live: null, plans: {} } } }), pg = o.page;

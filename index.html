@@ -136,6 +136,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 .go:active .glyph{transform:scale(var(--nach-klein))}
 .glyph{flex:none;border-radius:50%;display:grid;place-items:center;background:var(--r-accent);color:var(--on-accent);transition:transform .12s ease}
 .txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.wo{font-family:var(--body);word-spacing:normal;letter-spacing:0}   /* Wort in einem Wert (wo()) */
 .name{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .meta{color:var(--r-muted);font-variant-numeric:tabular-nums}
 
@@ -3976,6 +3977,8 @@ const emptyHTML = (area, title, text, rest, fam) => '<div class="empty"><span cl
 /* Kleines „i“: zeigt auf Tipp den Erklärtext mit der id info-… darunter. Erklärungen stehen nie dauerhaft da. */
 const INFO = id => '<button type="button" class="info" data-info="' + id + '" aria-expanded="false" aria-label="Erklärung zeigen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.5v3.6"/><circle cx="8" cy="4.9" r=".5" fill="currentColor"/></svg></button>';
 /* Abschnittstitel; mit act steht rechts eine Aktion (secAct) */
+/* Wörter in einem Wert (Nacht 23./24.12., DESIGN.md: Zahlen in der Zahlenschrift, Wörter in der des Texts): „83 % locker“, „197 Nächte“, „gleich“ */
+const wo = t => String(t).replace(/(<[^>]*>)|([A-Za-zÄÖÜäöüß]{4,}(?: [A-Za-zÄÖÜäöüß]{4,})*)/g, (m, tag, w) => tag || '<span class="wo">' + w + '</span>');
 const secHTML = (title, small, act) => '<h2 class="sec' + (act ? ' has-a' : '') + '">' + (act ? '<span>' : '') + title + (small ? '<small>' + small + '</small>' : '') + (act ? '</span>' + act : '') + '</h2>';
 /* Aktion rechts im Abschnittstitel: Plus mit Wort (text) oder nur das Plus (dann nennt label, was es anlegt) */
 const secAct = (attr, text, label) => '<button type="button" class="sec-a' + (text ? '' : ' solo') + '" ' + attr + (text ? '' : ' aria-label="' + label + '"') + '>' + PLUS + (text || '') + '</button>';
@@ -4801,7 +4804,7 @@ function laufSeiteHTML(id) {
 function wochenFoldHTML(alle) {
   const w = wochen(alle), v = w.slice(-4), l = v.reduce((a, q) => a + q.l, 0), h = v.reduce((a, q) => a + q.h, 0), j = w[w.length - 1];
   if (!w.some(q => q.l + q.h > 0)) return '';
-  return foldHTML('cardioWochen', 'Wochen', 'Diese Woche ' + kg(j.l + j.h) + ' km', l + h > 0 ? Math.round(l / (l + h) * 100) + ' % locker' : '', '',
+  return foldHTML('cardioWochen', 'Wochen', 'Diese Woche ' + kg(j.l + j.h) + ' km', l + h > 0 ? Math.round(l / (l + h) * 100) + wo(' % locker') : '', '',
     '<div class="chart">' + wochenSVG(w) + '</div><p class="note">Kräftig: Tempo, Intervall, Wettkampf. Anteil locker über 4 Wochen, Faustregel 80 %.</p>');
 }
 /* Klappzeile „Form“ (v229): Prognose für 5 km, 10 km und Halbmarathon aus der besten Leistung der letzten 8 Wochen, darunter die VO2max der Uhr im Verlauf */
@@ -4845,7 +4848,7 @@ function lastFoldHTML(r) {
     (r.a === 'z2' && z2 != null ? kv('In Zone 2', n0(z2), '%', dz && dz[0], dz && dz[1]) + (r.dr != null ? kv('Pulsdrift', fDr(r.dr), '%', dd && dd[0], dd && dd[1]) : '') + zonenHTML(r.hz) : '') +
     '<p class="note">' + (r.prev ? 'Vergleich mit dem Lauf davor (' + dRow(r.prev.d) + ')' + (r.prevIv && r.prevIv !== r.prev ? ', Belastung mit dem ' + dRow(r.prevIv.d) : '') + '.' : 'Erster Lauf, noch kein Vergleich.') + '</p></li>';
   return foldHTML('letzterLauf', 'Letzter Lauf', dRow(r.d) + ' · ' + kmf(r.m) + ' km in ' + fmt(r.s), di && di.c ? '<span class="' + di.c + '">' + di.t + '</span>' : r.ivK ? kg(r.ivK) + ' km/h' :
-    de && de.c ? 'Effizienz <span class="' + de.c + '">' + de.t + '</span>' : dp && dp.c ? '<span class="' + dp.c + '">' + dp.t.replace(' pro km', '') + '</span>' : '', rows);
+    de && de.c ? wo('Effizienz') + ' <span class="' + de.c + '">' + de.t + '</span>' : dp && dp.c ? '<span class="' + dp.c + '">' + wo(dp.t.replace(' pro km', '')) + '</span>' : '', rows);
 }
 
 /* Ziel je Monat (v153): Linie wie das Soll der Uni, darunter links das Ziel, rechts was fehlt (laufender Monat), „erreicht“ in Grün oder der Anteil (frühere Monate).
@@ -5124,7 +5127,8 @@ function fortHTML() {
 /* Zweite Ebene: groß der Stand, darunter die Veränderung im Zeitraum, die Kurve des Zeitraums (randlos, Wert beim Ablesen). Hat der Zeitraum keine zwei Werte: seit Beginn */
 function fEbeneHTML() {
   const q = fWerte().find(x => x.k === fEb); if (!q) return '';
-  const f = fFenster(q), leer = f.length < 2, p = leer ? q.pts : f, a = p[0], z = p[p.length - 1], best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 ? x : m, a), anf = q.pts[0];
+  const f = fFenster(q), leer = f.length < 2, p = leer ? q.pts : f, a = p[0], z = p[p.length - 1], best = p.reduce((m, x) => (x.v - m.v) * q.r > 0 || q.w(x.v) === q.w(m.v) ? x : m, a), anf = q.pts[0];
+  /* Steht derselbe Wert mehrmals da, gilt der jüngste Tag, wie bei den Bestwerten der Nacht */
   /* großer Bau 21.12. (2B, 5B): Werte links über leisen Linien, Datum unten; randlos, der Punkt am Ende wie bisher am Rand */
   const VW = G_VW, VH = 168, T0 = 18, B = 26, vs = p.map(x => x.v), sk = gSkala(Math.min(...vs), Math.max(...vs), q.kl);
   const G = gSpalte(sk, v => q.w(v)), von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => G + (parseKey(d).getTime() - von) / (bis - von) * (VW - G - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B);
@@ -6642,7 +6646,7 @@ const unitLabel = d => { const m = (K.meta || {})[d], pn = m ? planName(m.plan) 
 const DL_P = { t: 'Leichte Woche', c: 'dim' };
 const exRows = full => { const bi = bestIdx(full), okg = nieKg(full); let vn = null;
   return full.map((x, i) => { const v = vn; if (istDl(x)) return { x, vor: null, d: null, p: DL_P, rec: false, okg }; vn = x; return { x, vor: v, d: v ? satzText(setsBesser(x, v)) : null, p: einDelta(x, v), rec: i === bi, okg }; }).reverse(); };
-const pSatz = (p, d, vor) => p && p.t !== 'gleich' ? '<b class="' + p.c + '">' + (vor || '') + p.t + (d ? '<small>' + d.t + '</small>' : '') + '</b>' : d ? '<b class="' + d.c + '">' + (vor || '') + d.t + '</b>' : vor ? '<b>' + vor + '</b>' : '';
+const pSatz = (p, d, vor) => p && p.t !== 'gleich' ? '<b class="' + p.c + '">' + (vor || '') + wo(p.t) + (d ? '<small>' + d.t + '</small>' : '') + '</b>' : d ? '<b class="' + d.c + '">' + (vor || '') + d.t + '</b>' : vor ? '<b>' + vor + '</b>' : '';
 /* v217 (sein Wort 4.12.: „2 besser usw. kann weg, sehe ja grüne oder rote Zahl“): an der Karte nur das Prozent, die Sätze zeigt die Farbe des 1RM */
 const exCard = o => '<div class="card lastx"><p class="note"><span>' + unitLabel(o.x.d) + '</span>' + pSatz(o.p, null) + '</p>' + setsTable(o.x.sets, o.x.bw, o.vor, o.x.di, o.rec ? rekJ(o.x.sets, o.x.bw) : -1, o.okg) + '</div>';
 /* Verlauf einer Übung (seine Wahl C, 17.12.: „bei Historie nicht mehr zwischen Monaten wechseln, einfach runter scrollen, alles untereinander“):
@@ -9132,7 +9136,7 @@ function eSeiteHTML(k) {
   if (k === 'cardio') { const zg = zGrenzen(); return '<ul class="entries">' + wertRow('cZiel', 'Ziel je Monat', E.cZiel ? kmZ(E.cZiel) : 'Aus') + '</ul>' +
       '<p class="note">Unter den Kilometern des Monats steht eine Linie bis zum Ziel und was noch fehlt.</p>' +
       /* Maximalpuls (v229): nur wenn es Läufe mit Puls-Verteilung gibt, sonst rechnet nichts damit */
-      (Object.keys(T.runs).some(id => T.runs[id] && T.runs[id].hz) ? '<ul class="entries">' + wertRow('cMax', 'Maximalpuls', E.cMax ? String(E.cMax) : (q => Math.round(q.m) + ' · ' + (q.art === 'gemessen' ? 'gemessen' : 'geschätzt'))(pMaxQ(todayKey()))) + '</ul>' +
+      (Object.keys(T.runs).some(id => T.runs[id] && T.runs[id].hz) ? '<ul class="entries">' + wertRow('cMax', 'Maximalpuls', E.cMax ? String(E.cMax) : (q => Math.round(q.m) + wo(' · ' + (q.art === 'gemessen' ? 'gemessen' : 'geschätzt')))(pMaxQ(todayKey()))) + '</ul>' +
         '<p class="note">Daraus und aus dem Ruhepuls (' + Math.round(pRuhe(todayKey())) + ') rechnet Stride. die Zonen, die Belastung und den Stress. Zone 2 liegt damit bei ' + Math.round(zg[0]) + ' bis ' + Math.round(zg[1]) + '.</p>' : '') + uhrEinstHTML(); }
   if (k === 'widget') {
     const w = widWahl(), name = k2 => WID.find(q => q[0] === k2)[1], folge = w.concat(WID.map(q => q[0]).filter(x => w.indexOf(x) < 0));
@@ -10915,7 +10919,7 @@ function slEbeneHTML(k, tag) {
   h += slZeile(slTeile(tag, N), tag) + (slTrendSVG(m, tag, N) || ZR_LEER);
   const fk = slFakten(m, tag, N);
   if (fk.length) h += secHTML('Bestwerte') + '<div class="card sl-best">' + fk.map(q => '<div class="sl-bz"><span class="l"><span>' + q.l + '</span>' + (q.d ? '<small>' + (isKey(q.d) ? DF_LONG.format(parseKey(q.d)) : q.d) + '</small>' : '') + '</span><b' +
-    (q.gold ? ' class="gold"' : '') + '>' + q.v + (q.gold ? POKAL : '') + '</b></div>').join('') + '</div>';
+    (q.gold ? ' class="gold"' : '') + '>' + wo(q.v) + (q.gold ? POKAL : '') + '</b></div>').join('') + '</div>';
   return h;
 }
 /* Unten im Blatt standen bis v306 „Zeiten“ und „Qualität“ (v258, seine Wahl C); seit dem Auftrag 19.12. nachmittags weg: Sie stehen als Kacheln auf der Seite. */

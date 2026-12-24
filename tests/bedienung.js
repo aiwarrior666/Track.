@@ -252,6 +252,12 @@ lauf(async () => {
     gleich('Heute mit fertigem Plan, noch nie trainiert: „Alles bereit“ und Starten', await leer(true), ['Alles bereit', true, 0]); gleich('Gegenfall: leeres Gerät heißt willkommen', (await leer(false))[0], 'Willkommen Fortschritt');
   });
 
+  teil('schrift', async () => {
+    /* Zahlen in der Zahlenschrift, Wörter in der des Texts (DESIGN.md) */
+    const { browser, page, fehler } = await auf(); await seite(page, 'training', 'cardio'); const f = await page.$$eval('#v-training b.fold .wo', l => l.map(e => [e.textContent, /Mono/i.test(getComputedStyle(e).fontFamily), /Mono/i.test(getComputedStyle(e.closest('b')).fontFamily)]));
+    gleich('Wörter in Werten stehen in der Textschrift, die Zahl daneben weiter in der Zahlenschrift', f.map(q => q.slice(1)).concat([[f.some(q => q[0] === 'Effizienz'), f.some(q => q[0] === 'locker')]]), f.map(() => [false, true]).concat([[true, true]])); gleich('keine Fehler', fehler, []); await browser.close();
+  });
+
   await Promise.all([0, 1, 2].map(async () => { while (teile.length) { const [n, f] = teile.shift(); try { await f(); } catch (e) { p.ok('Teil ' + n + ' läuft durch', false, String(e.message).split('\n')[0]); } } }));
   await p.ende(null, []);
 });
