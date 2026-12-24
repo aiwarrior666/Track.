@@ -3,7 +3,7 @@
 Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn es darum geht oder er etwas zum Merken sagt). Ältere Versionen: `ARCHIV.md`. Unter „Aktueller Stand“ nur die letzten fünf Versionen: Kommt eine dazu, die älteste ins Archiv, ihr Offenes in die Abschnitte unten.
 
 ## Aktueller Stand
-- **v344 (24.12., sein Wort „ja aber muss alles durchdacht sein“, Aussehen A):** neue Belastung. Regeln, Quellen, Schwächen: `PLAN-BELASTUNG.md`, „Belastung: große Analyse und Fassung zum Bauen“.
+- **v344 (24.12., sein Wort „ja aber muss alles durchdacht sein“, Aussehen A; `alle.js` „Alle Tests stimmen“, Grenztage mit belastung, nachrechnen und morgen grün, dazu die Zeitumstellungen; veröffentlicht 24.12.):** neue Belastung. Regeln, Quellen, Schwächen: `PLAN-BELASTUNG.md`, „Belastung: große Analyse und Fassung zum Bauen“.
   - Herz und Muskeln getrennt, zusammen eine Zahl. Alltag zählt erst ab 40 % der Pulsreserve, zwei Stunden nach dem Training gar nicht (steht im Stress); ein harter Satz zählt rund 2,5-mal so viel wie bisher.
   - Ziel nach Art des Trainings aus den letzten Trainings statt aus allen Tagen; letzte 7 Tage gegen die übliche Woche. „Gegen Ziel“ und „Verhältnis“ sind weg. Tipp auf den Kopf erklärt die Zahl.
   - Die App rechnet bis zu 90 Tage aus Health nach (beim ersten Öffnen im Hintergrund, zuerst was der Stress braucht).
