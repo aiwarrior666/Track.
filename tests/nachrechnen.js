@@ -123,7 +123,7 @@ lauf(async () => {
      50 → 0,85, 75 → 1,05, 92 → 1,2 (ohne Erholung 1), 20 bis 90; Bereich = Mitte ± 10, auf 5 gerundet. Gegen Ziel = Abstand zum Rand des Bereichs in Punkten.
      (Bis v322: 28 Tage, ein fester Faktor je Stufe, Gegen Ziel in Prozent vom Ziel.)
      Verhältnis = Schnitt TRIMP der letzten 7 Tage (mit heute) ÷ Schnitt der letzten 28 (mit heute), zwei Stellen; über 1,3 „steigt schnell“, über 1,5 „zu viel auf einmal“,
-     unter 0,8 „weniger als gewohnt“, sonst „wie gewohnt“. */
+     unter 0,8 „unter normal“, sonst „normal“ (dieselben Wörter wie an jeder Kachel, seit v337; bis v336 „weniger als gewohnt“, „wie gewohnt“). */
   if (will('belastung')) {
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten({ [TK]: { rp: 50, hh: HH({ 20: 30, 12: 20, 9: 60 }) } }, { E: { geb: '1996-12-09', sex: 'm' } }) });
     const held = async () => { await unter(page, 'belastung'); await page.waitForTimeout(80); return [await text(page, '#v-gewicht .bl-hero .num'), await text(page, '#v-gewicht .bl-hero .sub')]; };
@@ -195,17 +195,17 @@ lauf(async () => {
     { const kp = {}; for (let i = 14; i >= 1; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: 60 }) }; kp[vor(15)] = { rp: 50, hh: HH({ 20: 180 }) }; kp[TK] = { rp: 50, hh: HH({ 20: 90 }) };
       await laden(page, daten(kp)); const d = await heuteDoc(page);
       gleich('Ziel nur aus den 14 Tagen davor: der 15. zählt nicht (Mitte 56, nicht 58), 6 über dem Ziel', [await held(), d && d.koerper.belastung.ziel_prozent], [['71', '6 darüber'], 56]); }
-    /* Daneben: nur heute und 4 Tage davor 90 min → 7 Tage: (5 · 135,322 + 2 · 90,215) ÷ 7 = 122,434; 28 Tage: (5 · 135,322 + 23 · 90,215) ÷ 28 = 98,270 → 1,2459 → 1,25 → „wie gewohnt“.
+    /* Daneben: nur heute und 4 Tage davor 90 min → 7 Tage: (5 · 135,322 + 2 · 90,215) ÷ 7 = 122,434; 28 Tage: (5 · 135,322 + 23 · 90,215) ÷ 28 = 98,270 → 1,2459 → 1,25 → „normal“.
        Ziel: (4 · 71 + 10 · 56) ÷ 14 = 60,29 → 60 → 50–70; heute 71 → 1 über dem Ziel, Gegen Ziel +1. */
     await laden(page, daten(last(4)));
-    gleich('… Verhältnis 1,25 heißt noch „wie gewohnt“ (Grenze 1,3), Ziel 50–70, 1 darüber', [await held(), await leiste(), await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz')], [['71', '1 darüber'], ['50', '70'], '1,25', 'wie gewohnt', '+1%']);
+    gleich('… Verhältnis 1,25 heißt noch „normal“ (Grenze 1,3), Ziel 50–70, 1 darüber', [await held(), await leiste(), await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s'), await kachel(page, 'lz')], [['71', '1 darüber'], ['50', '70'], '1,25', 'normal', '+1%']);
     /* Wortlaut an den Enden: 60 min = x, dann sind 180 min = 3x und 30 min = x ÷ 2 (gleiche Stufe). Heute und sechs Tage davor 180 min, Tage 7–27 zurück 60 min:
-       7 Tage 3x; 28 Tage (7 · 3x + 21 · x) ÷ 28 = 1,5x → 2,00 → „zu viel auf einmal“. Mit 30 min: 0,5x ÷ ((3,5x + 21x) ÷ 28) = 0,5 ÷ 0,875 = 0,571 → 0,57 → „weniger als gewohnt“. */
+       7 Tage 3x; 28 Tage (7 · 3x + 21 · x) ÷ 28 = 1,5x → 2,00 → „zu viel auf einmal“. Mit 30 min: 0,5x ÷ ((3,5x + 21x) ÷ 28) = 0,5 ÷ 0,875 = 0,571 → 0,57 → „unter normal“. */
     { const woche = min => { const kp = {}; for (let i = 27; i >= 0; i--) kp[vor(i)] = { rp: 50, hh: HH({ 20: i <= 6 ? min : 60 }) }; return kp; };
       await laden(page, daten(woche(180))); await unter(page, 'belastung');
       gleich('Verhältnis 2,00: „zu viel auf einmal“', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s')], ['2,00', 'zu viel auf einmal']);
       await laden(page, daten(woche(30))); await unter(page, 'belastung');
-      gleich('Verhältnis 0,57: „weniger als gewohnt“', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s')], ['0,57', 'weniger als gewohnt']); }
+      gleich('Verhältnis 0,57: „unter normal“', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s')], ['0,57', 'unter normal']); }
     /* Mit Erholung: 20 Nächte HRV immer 50 (Abweichung 0 → Mindestbreite 0,05), heute 48: HRV (ln 48 − ln 50) ÷ 0,05 = −0,040822 ÷ 0,05 = −0,8164;
        kein Ruhepuls und kein Schlaf gemessen: Die HRV zählt allein → 75 − 12,25 = 62,75 → 63 %, gut erholt.
        Faktor stufenlos: 0,85 + (63 − 50) ÷ 25 · 0,2 = 0,954, geteilt durch den gewohnten (nur sechs Tage davor mit Erholung → der einer normalen Nacht, 75 %: 1,05).

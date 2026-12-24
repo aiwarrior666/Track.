@@ -70,7 +70,7 @@ Nur untersucht und gerechnet, nichts gebaut; seine Wahl steht aus. Gerechnet an 
 - **Schlaf** („Gesundheit: Schlafscore“, `sbScore`): Bedarf = Schnitt der Woche aus den eigenen Nächten, 7–9 Std (oder selbst festgelegt, `E.slb`); Bilanz 7 Tage; Bedarf heute = Bedarf + ¼ der Schuld (höchstens 1 Std); Schlafenszeit aus Aufwachen derselben Tagesart und Effizienz. Score: Dauer 30, Rhythmus 20, Effizienz samt Wach 20, Tief 10, REM 10, Herzfrequenzabfall 10. Größte Baustelle = meiste verlorene Punkte im Schnitt von 7 Tagen.
 - **Belastung 0–100 %** (`blTag`): TRIMP nach Banister aus der Zeit je Puls (x = Pulsreserve-Anteil, nur ab 0,3; Mann 0,64 · e^(1,92 x), Frau 0,86 · e^(1,67 x)); Maximal- und Ruhepuls `pMax`, `pRuhe`. Krafttraining zusätzlich nach Arbeit (`blKraft`, je Satz 0,5 bis 4). Belastung = 100 × (1 − e^(−TRIMP/110)).
 - **Ziel** (`blZielB`): Schnitt der 14 Tage davor × Faktor der Erholung (stufenlos, `BL_F`), geteilt durch den Schnitt desselben Faktors an diesen 14 Tagen (v331: sonst zog eine dauerhaft mittlere Erholung das Ziel jede Woche weiter nach unten); 20 bis 90, Bereich ± 10. „Gegen Ziel“ = Abstand zum Rand in Punkten.
-- **Belastungsverhältnis:** Schnitt 7 Tage gegen 28 Tage; 0,8–1,3 wie gewohnt.
+- **Belastungsverhältnis:** Schnitt 7 Tage gegen 28 Tage; 0,8–1,3 „normal“ (seit v337 dieselben Wörter wie an jeder Kachel).
 - **Stress 0–100:** ein Punkt je Pulsmessung in Ruhe, HRV stufenlos und geglättet; Bewegung und die Zeit danach zählen nicht. Regeln und Grenzen: Scheibe 7 und „Umbau 21.12.“ unten.
 - **Live:** Abschnitt „Live“ unten.
 
