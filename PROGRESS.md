@@ -4,7 +4,7 @@ Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn 
 
 ## Aktueller Stand
 - **v338 (Nacht 23./24.12., zweiter Teil desselben Auftrags):** Funde aus zwei weiteren Prüfungen (Robustheit, Gestaltung). In Kürze:
-  - Nichts geht mehr still verloren: halb getippter Lauf fragt beim Schließen nach; ein Blatt, das über Mitternacht offen blieb, schreibt auf den neuen Tag; voller Speicher steht auf Heute, bis ein Speichern gelingt; ein unlesbarer Stand wird nie überschrieben, auch ohne Platz für die Kopie.
+  - Nichts geht mehr still verloren: halb getippter Lauf fragt beim Schließen nach; ein unberührtes Blatt, das über Mitternacht offen blieb, geht auf den neuen Tag mit; voller Speicher steht auf Heute, bis ein Speichern gelingt; ein unlesbarer Stand wird nie überschrieben, auch ohne Platz für die Kopie.
   - Vergessenes Training endet beim letzten Satz statt am Morgen (Dauer, Trainingszeit, Alter).
   - Doppeltipp mit dem Finger trifft nicht mehr das Blatt, das der erste gerade geöffnet hat.
   - Gestaltung: leere Seiten in der Farbe ihres Themas, Hinweis unten verdeckt keinen Knopf, „Gegen Ziel“ in Punkten, Wort und Zahl in der richtigen Schrift, Achsen und Zeitspannen einheitlich.
