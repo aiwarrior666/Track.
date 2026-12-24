@@ -9620,7 +9620,7 @@ function ueberHTML() {
   if (or) wohin.push('in den Ordner „' + esc(or) + '“, den du für Sicherungen gewählt hast');
   if (HUELLE && lp.v) wohin.push('an deinen eigenen Server');
   const daten = [p('Kein Konto, keine Werbung, keine Analyse. Deine Daten liegen auf ' + (HUELLE ? 'deinem iPhone' : 'diesem Gerät') +
-    (wohin.length ? '; Kopien gehen nur ' + wohin.join(' und ') + '.' : ' und gehen nirgendwohin, außer du ' + (HUELLE ? 'teilst' : 'speicherst') + ' eine Sicherung.'))];
+    (wohin.length ? '; Kopien gehen nur ' + wohin.join(or ? ', und ' : ' und ') + '.' : ' und gehen nirgendwohin, außer du ' + (HUELLE ? 'teilst' : 'speicherst') + ' eine Sicherung.'))];
   if (HUELLE) daten.push(p('Stride. liest aus Apple Health deine Trainings und die Messwerte deiner Uhr. Dein Gewicht schreibt es nach Health, solange „Mit Apple Health abgleichen“ an ist.'));
   if (kalKann()) daten.push(p('Termine bleiben in Apples Kalender. Stride. zeigt sie nicht mehr; ist dein Server verbunden, gehen die der nächsten Wochen mit deinem Tag dorthin.'));
   return '<div class="ue-kopf"><b>Stride<i>.</i></b><span>Version ' + esc(ver.replace(/^v/, '')) + app + '</span></div>' +
