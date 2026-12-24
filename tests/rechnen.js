@@ -123,6 +123,7 @@ lauf(async () => {
   { const alles = await gespeichert(p); await neu(leer());
     await bereich(p, 'heute'); await p.setInputFiles('#bk-file', { name: 'sicherung.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(Object.assign({ app: 'takt', v: 1 }, alles))) }); await p.waitForTimeout(400);
     const nach = await gespeichert(p);
+    delete alles.K.wl;   // offene Sätze des letzten Trainings: gelten nur auf diesem Gerät und kommen nie aus einer Sicherung (v338)
     P.ok('Sicherung getrennt eingelesen: Gym und Wiegungen gleich', gleich(nach.K, alles.K) && gleich(nach.W.entries, alles.W.entries), '');
     const bd3 = await blatt('d'); P.ok('… und dieselben Zahlen (1RM max 126)', bd3.figs === bd2.figs, bd3.figs); }
 

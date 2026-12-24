@@ -37,7 +37,7 @@ lauf(async () => {
   const vmW = standAm(K.log, 'a', tagVor(heute.slice(0, 8) + '01', 1)), stW = standAm(K.log, 'a', heute), krT = '+' + de1((stW / (35 * 4 / 3) - 1) * 100) + ' %', vmKr = '+' + de1((vmW / (35 * 4 / 3) - 1) * 100) + ' %';
   P.enthaelt('laufender Monat: 1 Einheit, Kraft ' + krT + ' (Stand heute gegen die erste Einheit, v272; die alte Wahl „Verbesserung“ wurde Kraft)', await gym(), ['1 Einheit', krT + ' Kraft']);
   // Sätze besser: heute 44×10, 44×9, 44×8 gegen 40×10 je Satz beim letzten Mal = alle drei mit mehr Gewicht
-  P.enthaelt('3 Sätze besser, Zeit 0:40 h', await gym(), ['3 Sätze besser', '0:40 h']);
+  P.enthaelt('3 Sätze besser, Zeit 0:40 Std', await gym(), ['3 Sätze besser', '0:40 Std']);
   P.ok('„bewegt“ gibt es nicht mehr', !(await gym()).includes('bewegt'));
   /* Kachel Kraft öffnet die Ebene (v272): groß die Kraft, Schnitt über 1 Übung, die Übung mit ihrer Kraft; „‹ Gym“ zurück */
   await page.click('#v-training .fig-go[data-k="eb"]'); await page.waitForTimeout(150);
@@ -69,20 +69,20 @@ lauf(async () => {
   // --- Einheit verschieben oder löschen: Dauer und Plan gehen mit ---
   const am = t => vm + '-' + t, zeile = t => text(page, '#osheet [data-k="day"][data-d="' + am(t) + '"]'), meta = async () => (await gespeichert(page)).K.meta;
   const verschieben = async (von, nach) => { await page.click('#osheet [data-k="day"][data-d="' + am(von) + '"]'); await page.click('#rs-edit'); await page.fill('#k-date', am(nach)); await page.click('#k-save'); await page.waitForTimeout(200); };
-  // Trainingszeit im Vormonat: 30 + 25 + 30 + 30 = 115 min = 1:55 h (die Einheit vom 5. hat keine Dauer)
-  P.enthaelt('Trainingszeit im Vormonat: 1:55 h', await gym(), ['1:55 h']);
+  // Trainingszeit im Vormonat: 30 + 25 + 30 + 30 = 115 min = 1:55 Std (die Einheit vom 5. hat keine Dauer)
+  P.enthaelt('Trainingszeit im Vormonat: 1:55 Std', await gym(), ['1:55 Std']);
   await verschieben('25', '26');
   let m = await meta();
   P.ok('verschoben vom 25. auf den 26.: Dauer und Plan stehen am neuen Tag, am alten nichts mehr', !m[am('25')] && !!m[am('26')] && m[am('26')].dur === 1800 && m[am('26')].plan === 'p', JSON.stringify(m));
   P.enthaelt('Zeile am 26. nennt weiter Plan und Dauer', await zeile('26'), ['Torso', '30 min']);
-  P.enthaelt('Trainingszeit bleibt 1:55 h', await gym(), ['5 Einheiten', '1:55 h']);
-  // Löschen nimmt die Angaben mit: 115 − 30 = 85 min = 1:25 h. „Rückgängig“ holt beides zurück.
+  P.enthaelt('Trainingszeit bleibt 1:55 Std', await gym(), ['5 Einheiten', '1:55 Std']);
+  // Löschen nimmt die Angaben mit: 115 − 30 = 85 min = 1:25 Std. „Rückgängig“ holt beides zurück.
   await page.click('#osheet [data-k="day"][data-d="' + am('26') + '"]'); await page.click('#rs-edit'); await page.click('#k-del'); await page.waitForTimeout(200);
   m = await meta();
   P.ok('gelöscht: keine Angaben mehr am 26.', !m[am('26')] && !((await gespeichert(page)).K.log[am('26')] || {}).a, JSON.stringify(m));
-  P.enthaelt('nach dem Löschen: 4 Einheiten, 1:25 h', await gym(), ['4 Einheiten', '1:25 h']);
+  P.enthaelt('nach dem Löschen: 4 Einheiten, 1:25 Std', await gym(), ['4 Einheiten', '1:25 Std']);
   await page.click('#toast button'); await page.waitForTimeout(200);
-  P.enthaelt('Rückgängig: wieder 5 Einheiten, 1:55 h', await gym(), ['5 Einheiten', '1:55 h']);
+  P.enthaelt('Rückgängig: wieder 5 Einheiten, 1:55 Std', await gym(), ['5 Einheiten', '1:55 Std']);
   await blattZu(page); await page.click('#v-training [data-t="mode"][data-v="year"]');
   await page.click('#v-training [data-fold="gymMonate"]');
   P.ok('Jahresansicht mit Monaten zum Antippen', (await page.$$('#v-training [data-t="goto"]')).length >= 1);
@@ -132,8 +132,8 @@ lauf(async () => {
   m = await meta();
   P.ok('auf einen Tag mit Einheit verschoben: Plan bleibt, Dauer 25 + 30 min, Sätze angehängt', !m[am('20')] && !!m[am('15')] && m[am('15')].dur === 3300 && m[am('15')].plan === 'p' &&
     JSON.stringify((await gespeichert(page)).K.log[am('15')].a) === JSON.stringify(s15.concat(s20)), JSON.stringify(m) + ' ' + JSON.stringify((await gespeichert(page)).K.log[am('15')]));
-  // Trainingszeit jetzt: 10. (30) + 15. (55) + 26. (30) = 115 min = 1:55 h in 4 Einheiten (10., 15., 26., 27.)
-  P.enthaelt('danach: 4 Einheiten, 1:55 h', await gym(), ['4 Einheiten', '1:55 h']);
+  // Trainingszeit jetzt: 10. (30) + 15. (55) + 26. (30) = 115 min = 1:55 Std in 4 Einheiten (10., 15., 26., 27.)
+  P.enthaelt('danach: 4 Einheiten, 1:55 Std', await gym(), ['4 Einheiten', '1:55 Std']);
   const saetze15 = (await gespeichert(page)).K.log[am('15')].a;
   P.ok('Beim Verschieben hängen die drei Sätze vom 20. hinter den drei vom 15.', saetze15.map(s => s[1]).join() === '8,8,8,10,10,10', JSON.stringify(saetze15));
   const vorLimit = (await gespeichert(page)).K.log;
@@ -1006,19 +1006,19 @@ lauf(async () => {
   P.ok('im Training: dasselbe Blatt mit seinen freien Übungen nach Gruppen', await uwAuf() && (await text(nb, '#uw-title')) === 'Übung hinzufügen' && (await deine19()) === '[Arme] Curls [Beine] Beinpresse [Sonstige] Seitheben', await deine19());
   await nb.click('#uw-close'); await nb.waitForTimeout(150);
   await nb.click('#l-tabs .lx-tab:has-text("Latzug")');
-  /* Ein Satz (90×11), beenden. Im Rückblick stehen „Ändern“ und „Weiter trainieren“. Weiter: Der Satz ist abgehakt, die zwei fehlenden Sätze stehen offen dahinter (mit seinen Werten),
+  /* Ein Satz (90×11), beenden. Im Rückblick stehen „Ändern“ und „Weiter trainieren“. Weiter: Der Satz ist abgehakt, die zwei fehlenden Sätze stehen offen dahinter, genau wie vor dem Beenden (v338; bis dahin Kopien des letzten Satzes),
      Bankdrücken wie geplant (40×11, 40×11); die gespeicherte Einheit bleibt, bis er wieder beendet. */
   const reihen19 = () => nb.$$eval('#l-items .lx > .lt .lt-r', l => l.map(z => [z.children[1], z.children[2]].map(c => c.firstChild ? c.firstChild.textContent : '').join('×') + (z.classList.contains('done') ? '✓' : '')).join(' '));
-  await nb.click('.lt-r.act .chk'); await nb.click('#l-save'); await nb.waitForTimeout(250);
+  await nb.click('.lt-r.act .chk'); await nb.waitForTimeout(80); const davor19 = await reihen19(); await nb.click('#l-save'); await nb.waitForTimeout(250);
   P.ok('Rückblick: „Ändern“ und „Weiter trainieren“ neben „Fertig“', (await text(nb, '#rsheet .rs-akt button')) === 'Ändern | Weiter trainieren', await text(nb, '#rsheet .rs-akt button'));
   await nb.click('#rs-weiter'); await nb.waitForTimeout(350);
   const w19 = await gespeichert(nb), jetzt19 = Date.now();
-  P.ok('weiter trainieren: wieder im Vollbild, der Satz ist abgehakt, die fehlenden stehen offen', await nb.evaluate(() => document.querySelector('#lsheet').open) && (await reihen19()) === '90×11✓ 90×11 90×11', await reihen19());
+  P.ok('weiter trainieren: wieder im Vollbild, der Satz ist abgehakt, die fehlenden stehen offen', await nb.evaluate(() => document.querySelector('#lsheet').open) && (await reihen19()) === davor19 && davor19 === '90×11✓ 90×10 90×10', davor19 + ' # ' + await reihen19());
   P.ok('… als fortgesetzt gemerkt (re), mit Plan, die Uhr läuft weiter; die gespeicherte Einheit bleibt solange', w19.K.live.re === 1 && w19.K.live.plan === 'p' && w19.K.live.start <= jetzt19 && JSON.stringify(w19.K.log[heute]) === '{"a":[[90,11]]}' && (await text(nb, '#l-del')) === 'Änderungen verwerfen', JSON.stringify(w19.K.log[heute]) + ' ' + (await text(nb, '#l-del')));
   await nb.click('#l-tabs .lx-tab:has-text("Bankdrücken")');
   P.ok('… die noch nicht trainierte Übung des Plans steht mit ihrer Empfehlung da', (await reihen19()) === '40×11 40×11', await reihen19());
   await nb.click('#l-tabs .lx-tab:has-text("Latzug")'); await nb.click('.lt-r.act .chk'); await nb.click('#l-save'); await nb.waitForTimeout(250);
-  P.ok('wieder beendet: Die Einheit trägt jetzt zwei Sätze', JSON.stringify((await gespeichert(nb)).K.log[heute]) === '{"a":[[90,11],[90,11]]}', JSON.stringify((await gespeichert(nb)).K.log[heute]));
+  P.ok('wieder beendet: Die Einheit trägt jetzt zwei Sätze', JSON.stringify((await gespeichert(nb)).K.log[heute]) === '{"a":[[90,11],[90,10]]}', JSON.stringify((await gespeichert(nb)).K.log[heute]));
   /* Ändern: Blatt „Einheit ändern“ mit Dauer. 45 Minuten → 2700 s, der Plan bleibt an der Einheit; ein Satz auf 9 Wiederholungen. */
   await nb.click('#rs-edit'); await nb.waitForTimeout(300);
   P.ok('„Ändern“ öffnet „Einheit ändern“ mit dem Feld für die Dauer', (await text(nb, '#ks-title')) === 'Einheit ändern' && await nb.evaluate(() => document.querySelector('#ksheet').open && !!document.querySelector('#k-dur')));

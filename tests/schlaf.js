@@ -42,7 +42,7 @@ lauf(async () => {
     /* Der Satz zur Nacht nennt die Ursache (über eine Stunde früher wach) mit Uhrzeit: 23:30 − 2:30 = 21:00. Hebel aus 21 Nächten: 18 · 60 + 3 · 150 = 1530 ÷ 21 = 73 min;
        ins Bett: Aufwachen werktags in 28 Tagen Ø (12 · 6:50 + 3 · 5:20) ÷ 15 = 6:32, minus 540 ÷ 0,948 (14 Nächte, elf mit 95 %, drei mit 94 %) = 570 min → 21:02 */
     gleich('Zwei Sätze: diese Nacht mit Uhrzeit, Hebel der 30 Tage; Teil Dauer hervorgehoben', [await text(page, '#v-gewicht .sb-satz'), await text(page, '#v-gewicht .sb-t.an > span')],
-      ['Diese Nacht 1:04 Std früher wach als sonst. Für 8:00 Std hättest du um 21:00 einschlafen müssen. | 30 Tage Zu wenig Schlaf. Im Schnitt fehlen 1:13 Std je Nacht. Heute um 21:02 einschlafen.', 'Dauer']);
+      ['Diese Nacht Schon um 05:20 wach. Für 8:00 Std hättest du um 21:00 einschlafen müssen. | 30 Tage Zu wenig Schlaf. Im Schnitt fehlen 1:13 Std je Nacht. Heute um 21:02 einschlafen.', 'Dauer']);
     /* Gegenfall: ohne Tagespuls kein Herzfrequenzabfall; der Score bleibt gleich, seit v335 zählt der Abfall nicht mehr */
     await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); delete o.T.kp['2026-12-08'].ht; localStorage.setItem('takt.v1', JSON.stringify(o)); });
     await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');
@@ -391,7 +391,7 @@ lauf(async () => {
     const d = Object.assign(daten(naechte()), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { [TK]: { a: [[60, 8]] } }, plans: {}, meta: { [TK]: { dur: 2400, plan: null, zt: [[a10, a10 + 24e5]] } }, live: null } });
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), daten: d });
     /* Weitertrainieren um 12:00, beenden gleich danach: zweites Fenster ab 12:00 */
-    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.K.live = { re: 1, plan: null, start: Date.now() - 2400e3, last: null, date: '2026-12-09', items: [{ id: 'a', sets: [{ w: '60', r: '8', done: true }, { w: '60', r: '8', done: true }] }] }; localStorage.setItem('takt.v1', JSON.stringify(o)); });
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.K.live = { re: 1, plan: null, start: Date.now() - 2400e3, last: Date.now(), date: '2026-12-09', items: [{ id: 'a', sets: [{ w: '60', r: '8', done: true }, { w: '60', r: '8', done: true }] }] }; localStorage.setItem('takt.v1', JSON.stringify(o)); });
     await page.reload(); await page.waitForTimeout(400);
     if (!(await page.evaluate(() => document.querySelector('#lsheet').open))) { await bereich(page, 'training'); await page.click('#v-training [data-k="live"]'); await page.waitForTimeout(300); }
     await page.click('#l-save'); await page.waitForTimeout(400);

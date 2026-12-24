@@ -49,7 +49,7 @@ lauf(async () => {
     gleich('Titel der Nacht', await text(page, '#v-gewicht .mnav b'), 'Letzte Nacht');
     await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(80);
     /* Auftrag 19.12.: ohne „· x min wach“ (steht in den Phasen), Kacheln mit Schlafscore (breit), Bilanz, Bedarf; „Schlaf“ raus, Kern rein */
-    gleich('Schlaf: oben groß die geschlafene Zeit (REM + Kern + Tief = 410 min, nicht sl), darunter nur die Spanne', [await text(page, '#v-gewicht .n-hero .date'), await text(page, '#v-gewicht .n-hero .num'), await text(page, '#v-gewicht .n-hero .sub')], ['Geschlafen', '6:50', '23:30 – 07:00']);
+    gleich('Schlaf: oben groß die geschlafene Zeit (REM + Kern + Tief = 410 min, nicht sl), darunter nur die Spanne', [await text(page, '#v-gewicht .n-hero .date'), await text(page, '#v-gewicht .n-hero .num'), await text(page, '#v-gewicht .n-hero .sub')], ['Geschlafen', '6:50', '23:30–07:00']);
     gleich('Schlaf: Werte als Kacheln (Schlafscore, Schlafbilanz, Schlafbedarf …, Kern statt Schlaf), Tipp öffnet „Schlaf im Einzelnen“', await page.$$eval('#v-gewicht .gwk > .nw-n', l => l.map(b => b.textContent)),
       ['Schlafscore', 'Schlafbilanz', 'Schlafbedarf', 'Eingeschlafen', 'Aufgewacht', 'Tief', 'REM', 'Kern', 'Effizienz', 'Rhythmus']);
     gleich('Schlafphasen ohne App: nur die Anteile aus den gespeicherten Minuten (Reihenfolge wie die Reihen: Wach, REM, Kern, Tief)', [await legende(page), !!(await page.$('#v-gewicht .ph-svg')), await page.$$eval('#v-gewicht .ph-bar i', l => l.length)],
@@ -210,7 +210,7 @@ lauf(async () => {
       const ys = s.querySelector('.g-trend').getAttribute('d').match(/-?[\d.]+/g).map(Number).filter((v, i) => i % 2 === 1); return Math.abs(Math.max.apply(null, ys) - Math.max.apply(null, cy)) < 0.11 && Math.abs(Math.min.apply(null, ys) - Math.min.apply(null, cy)) < 0.11; }));
     await page.click('#ng-close'); await page.waitForTimeout(400);
     await nwKlick(page, 'nv'); await page.waitForTimeout(120);
-    gleich('HRV-Blatt: Kurve aus den RMSSD-Messungen (Min 68, Max 72)', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['70ms Ø Nacht', '68ms Min', '72ms Max']);
+    gleich('HRV-Blatt: Kurve aus den RMSSD-Messungen (Tiefster 68, Höchster 72)', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' '))), ['70ms Ø Nacht', '68ms Tiefster', '72ms Höchster']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }

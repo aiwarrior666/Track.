@@ -115,6 +115,21 @@ Aus `PROGRESS.md` am 22.12.2026 hierher, nichts gekürzt. Nicht zu Beginn lesen.
 - Pokal am Niveau (Rekordmonat) bleibt (sein „nein“ 5.12. auf die Frage, ob er mit v227 auch weg soll).
 
 ## Offene Vorschläge (nichts davon gebaut; nur auf Zuruf)
+
+### Offene Fragen aus der Nacht 23./24.12. (von den Prüfern; je mit Empfehlung, nichts davon gebaut)
+- **Tafeln, seine Wahl:** Stress neue Fassung (Empfehlung A: Schnitt des wachen Tages groß), Reiter im Training (A: immer volle Breite, „Monat | Jahr“ neben dem Monat), Blatt eines Schlafwerts (A: letzte Nacht groß), Schlafphasen doppelt (A: Phasenkarte mit „normal“, Kacheln Tief/REM/Kern weg).
+- **Der Empfehlung gefolgt und trotzdem rot:** Beim Schritt nach oben rundet die Empfehlung die Wdh ab; das geschätzte Maximum fällt dadurch rechnerisch, der Satz wird rot. Empfehlung: Wer die Empfehlung erreicht, bekommt nie Rot, sondern neutral.
+- **Notiz je Übung** („Sitz Stufe 4“), die beim nächsten Mal wieder dasteht. Empfehlung: ja, eine Zeile im Menü „…“ der Übung.
+- **Vergessenes Training:** Mitteilung nach rund zwei Stunden ohne Haken (braucht die iPhone-App). Empfehlung: ja, beim nächsten Bau am Mac.
+- **Neue Einheit im Plan:** Die Auswahl schließt nach jeder Übung. Empfehlung: beim Anlegen offen lassen und Gewähltes abhaken.
+- **Verhältnis** (7 gegen 28 Tage): Der angefangene Tag zählt morgens mit 0 und drückt die Zahl. Empfehlung: erst ab Tagesende mitzählen oder die Kachel streichen (`AUDIT-V329.md`, B5).
+- **Schlafbilanz „normal“ neben „Zu wenig Schlaf“:** normal für ihn, trotzdem zu wenig. Empfehlung: dort gegen den Bedarf urteilen, nicht gegen seinen Schnitt.
+- **Kachel Gewicht auf Heute** zeigt den 7-Tage-Schnitt, ohne es zu sagen. Empfehlung: „Ø 7 Tage“ statt „kg/Woche“ nur im Blatt.
+- **Zwei Einheiten an einem Tag:** In der App heißt der Tag nach der letzten, am Server nach beiden. Empfehlung: so lassen, der Rückblick nennt „auch …“.
+- **Plan erstellen:** Ziel „Kraft“ für seine Übungen, Sätze in der Vorschau ändern, „Sätze je Woche“ erklären, vorhandene Übung ohne Katalog erkennen.
+- **Gruppen „Schultern“ und „Bauch“** im Blatt „Plan“ (heute „Sonstige“), wie in der Übungswahl. Empfehlung: ja, überall dieselben Gruppen.
+- **Archiv:** einen alten Plan ganz zurückholen, Einheiten dort endgültig löschen. Empfehlung: nur, wenn er es vermisst.
+- **Willkommen:** „Sicherung einlesen“ direkt auf dem ersten Bild. Empfehlung: ja (neues iPhone, Daten weg).
 - **Prüfung durch ChatGPT (19.12., sein PDF, 14 Seiten; Design-Vorschläge mag er „nicht soo“). Am Code nachgeprüft; die Punkte unter „Stimmt“ sind seit v306 gebaut (außer Pläne ohne Einheit, Gewicht an Health bei Speicherfehler, Haken im Gym):**
   - Stimmt, Daten: (1) `hEingang` meldet alle Aufträge als übernommen, auch wenn `saveLocal` scheitert (Speicher voll): Die iPhone-App streicht sie, nach dem Neustart fehlen sie; Notizen bekommen dabei `newId()`, eine Wiederholung ergäbe eine Kopie (Ausgaben nutzen schon die Kennung des Auftrags). (2) `importData` speichert je Gruppe einzeln; scheitert ein späteres Schreiben, liegt nach dem Neustart nur ein Teil, gemeldet wird trotzdem „Sicherung eingelesen“. (3) Plus/Minus im Gewichtsblatt rundet auf 0,1 (80,94 → 81,0 → 80,9). (4) Pläne ohne Einheit lösen keine Sicherung von selbst aus (bewusst seit v166, für ihn ohne Folge). Gewicht geht bei gescheitertem Speichern trotzdem an Health (selten).
   - Stimmt, Anzeige: Fortschritt zeigt bei Kraft die Änderung in Prozentpunkten mit „%“ (`fWerte`, dv = b − a); Satz der Erholung nennt Teile ab 1 Breite, der Punkt ist erst ab 2 außerhalb des Bands (`erWarum` gegen `erKarte`); Orange „mäßig erholt“ hell nur rund 2,9:1 Kontrast; Kachel Training auf Heute öffnet den zuletzt gewählten Teil (nach reiner Gym-Woche „Noch kein Lauf“); erledigte Einheit im Gym: Haken ist zugleich Start.
