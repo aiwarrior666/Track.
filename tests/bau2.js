@@ -116,8 +116,8 @@ lauf(async () => {
     const { browser, page, fehler } = await auf();
     await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs [data-v="belastung"]'); await kurz(page, 400);
     const ks = await page.$$eval('#v-gewicht .gw-raster .gwk', l => l.map(b => b.tagName + ':' + b.dataset.v + ':' + (b.dataset.g || '')));
-    p.ok('7. Werte des Tages sind Knöpfe zum Blatt', ks.length >= 3 && ks.every(k => /^BUTTON:[a-z]+:blw$/.test(k)), ks.join(' '));
-    for (const k of ['ex', 'sc', 'lz']) {
+    p.ok('7. Werte des Tages sind Knöpfe zum Blatt', ks.length >= 2 && ks.every(k => /^BUTTON:[a-z]+:blw$/.test(k)), ks.join(' '));
+    for (const k of ['ex', 'sc']) {
       await page.click('#v-gewicht .gwk[data-v="' + k + '"]'); await kurz(page, 600);
       const r = await page.evaluate(() => { const d = document.querySelector('#ansheet'); return [d.open, document.querySelector('#an-title').textContent, !!d.querySelector('#an-body svg.nk .g-trend'), d.querySelectorAll('#an-body .fig').length, /\d\.\d{1,2}(?!\d)/.test(d.querySelector('#an-body .hero').textContent)]; });
       p.ok('7. Blatt ' + k + ': offen, Titel, Kurve des Zeitraums, Höchster und Tiefster, deutsche Zahlen', r[0] && !!r[1] && r[2] && r[3] === 2 && !r[4], JSON.stringify(r));

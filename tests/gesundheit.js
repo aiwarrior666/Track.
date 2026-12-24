@@ -505,8 +505,8 @@ lauf(async () => {
     await q.evaluate(() => window.TrackHuelle.hochladen()); await q.waitForTimeout(400);
     const kd = await q.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && JSON.parse(m.docs['track-koerper']); });
     const zl = kd && kd.tage.find(z => z[0] === TK);
-    gleich('Server: Spalten am Ende (v298: der Ruhepuls der Nacht angehängt, die alten bleiben an ihrem Platz)', kd && [kd.spalten.slice(-19, -14), kd.spalten.indexOf('nacht_puls'), kd.spalten.slice(-14)], [['schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls'], 8,
-      ['schlafscore', 'schlafbilanz_min_7_tage', 'herzfrequenzabfall_prozent', 'tagespuls', 'belastung_prozent', 'energie_kcal', 'stress_schnitt', 'stress_im_schlaf', 'erholung_koerper', 'schlafbedarf_min', 'gefuehl_schlaf_1_10', 'gefuehl_erholung_1_10', 'stress_wach', 'gefuehl_stress_1_10']]);   // 19.12.: acht weitere hinten
+    gleich('Server: Spalten am Ende (v298: der Ruhepuls der Nacht angehängt, die alten bleiben an ihrem Platz)', kd && [kd.spalten.slice(-22, -17), kd.spalten.indexOf('nacht_puls'), kd.spalten.slice(-17)], [['schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls'], 8,
+      ['schlafscore', 'schlafbilanz_min_7_tage', 'herzfrequenzabfall_prozent', 'tagespuls', 'belastung_prozent', 'energie_kcal', 'stress_schnitt', 'stress_im_schlaf', 'erholung_koerper', 'schlafbedarf_min', 'gefuehl_schlaf_1_10', 'gefuehl_erholung_1_10', 'stress_wach', 'gefuehl_stress_1_10', 'belastung_herz_punkte', 'belastung_muskeln_punkte', 'gefuehl_training_1_10']]);   // 19.12.: acht weitere hinten
     gleich('Server: letzte Nacht mit Schnitt und Ruhepuls', zl && [zl[8], zl[22]], [60, 60]);
     p.ok('Server: letzte Nacht mit eigener Zahl und alter Whoop-Zahl', !!zl && zl[16] === soll && zl[17] === 64, JSON.stringify(zl));
     gleich('keine Fehler', b1.fehler, []);
