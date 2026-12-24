@@ -108,7 +108,7 @@ lauf(async () => {
          Stufe 140–145 = 5 + 10 (höchstens 10 statt 15) + 1 = 16 min, je Minute 1,504 (wie in 2) → TRIMP 24,06 → 100 · (1 − e^(−24,06/110)) = 19,6 → 20 %. Am Stand v320: 0 %.
          Gegenfall 1: Liefert die iPhone-App danach einen neueren Tag (dazu 30 min bei 140–145 → 34 % wie in 2) und der Live-Stand ist über 30 s alt, gilt der gespeicherte.
          Gegenfall 2: Kommt danach wieder eine Live-Messung (09:30 Puls 142), gilt wieder live: 20 %. Bis v342 21 %: Die 20 min ab 09:00 über 60 % der Reserve sind ein Training (stVonUhr), und in den
-         zwei Stunden danach zählt der Puls seit v343 nicht mehr. */
+         zwei Stunden danach zählt der Puls seit v344 nicht mehr. */
   {
     const kp = naechte(); kp[TK] = Object.assign(kp[TK], { rp: 50, hh: [0, 0, 115, 0, 10] });
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten(kp) });

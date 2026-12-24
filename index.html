@@ -4335,7 +4335,7 @@ function normT(o) {
     const m = z(x.s) && z(x.e) ? Object.assign({ s: x.s, e: x.e }, num(x.sc, 0, 100) ? { sc: Math.round(x.sc) } : {}, num(x.er, 0, 100) ? { er: Math.round(x.er) } : {}) : x.x ? { x: 1 } : {};
     /* Abend-Frage (v342): a „Wie gestresst warst du heute?“ 1–10, dazu aw = Ø wach dieses Tages beim Antworten; ax: übersprungen */
     if (z(x.a)) Object.assign(m, { a: x.a }, num(x.aw, 0, 100) ? { aw: Math.round(x.aw) } : {});
-    if (z(x.t)) m.t = x.t;   // v343: „Wie anstrengend war das Training?“ 1–10, nur an Tagen mit Training
+    if (z(x.t)) m.t = x.t;   // v344: „Wie anstrengend war das Training?“ 1–10, nur an Tagen mit Training
     if (x.ax) m.ax = 1;
     if (Object.keys(m).length) out.mg[d] = m; }
   /* Körper je Tag aus Health (v240, iPhone-App ab 3.5): sl Schlaf in Minuten (Nacht zum Tag hin), hv HRV in ms (SDNN, Mittel des Tages), rp Ruhepuls. Für den Server (track-heute, track-koerper). */
@@ -4367,7 +4367,7 @@ function normT(o) {
     if (Array.isArray(x.sx) && x.sx.length <= 100 && x.sx.some(v => v !== null) && x.sx.every(v => v === null || num(v, -200, 500))) y.sx = x.sx.map(v => v === null ? null : Math.round(v));   // Rohwert des Stress × 100 je Viertelstunde (v342)
     if (Array.isArray(x.sm) && x.sm.length === 3 && x.sm.every(v => num(v, 0, 1500))) y.sm = x.sm.map(Math.round);   /* 1500: der Tag der Zeitumstellung im Oktober hat 25 Stunden (Audit 21.12., T1b-12) */   // Minuten je Stufe: gering, mittel, hoch (19.12.)
     if (Array.isArray(x.hh) && x.hh.length <= 40 && x.hh.every(v => num(v, 0, 1440))) y.hh = x.hh.map(v => Math.round(v * 10) / 10);   // Minuten je 5er-Pulsstufe ab 40 (ab 4.2, Belastung)
-    /* Belastung (v343): dieselben Stufen getrennt nach Training (bt) und Alltag (ba); bv 1 = während des Tages gemerkt, 2 = ganzer Tag; be Ende des letzten Trainings (ms) */
+    /* Belastung (v344): dieselben Stufen getrennt nach Training (bt) und Alltag (ba); bv 1 = während des Tages gemerkt, 2 = ganzer Tag; be Ende des letzten Trainings (ms) */
     if ((x.bv === 1 || x.bv === 2) && ['bt', 'ba'].every(k => Array.isArray(x[k]) && x[k].length <= 40 && x[k].every(v => num(v, 0, 1500)))) { Object.assign(y, { bv: x.bv, bt: x.bt.map(v => Math.round(v * 10) / 10), ba: x.ba.map(v => Math.round(v * 10) / 10) }); if (num(x.be, 1e12, 1e13)) y.be = Math.round(x.be); }   // Tagespuls: Median der Viertelstunden 9–21 Uhr (ab 4.2; Herzfrequenzabfall, Belastung)
     if (Object.keys(y).length) out.kp[d] = y; }
   if (r && typeof r === 'object') for (const id in r) {
@@ -4765,7 +4765,7 @@ const BE_N = { 1000: '1 km', 5000: '5 km', 10000: '10 km', 21097: 'Halbmarathon'
 let lEb = '';   // Kennung des offenen Laufs
 const kmPace = k => k[2] ? k[0] / k[2] * 1000 : k[0];
 const lFrueher = (r, alle) => laufKurz(r) ? [] : alle.filter(q => laufVor(q, r) < 0 && q.a === r.a && !laufKurz(q));
-/* Längster Lauf der 30 Tage vor dem Tag d in Metern, 0 ohne Lauf (v343). Bei 5205 Läufern begannen Überlastungen häufiger nach einem einzelnen Lauf, der mehr als 10 % länger war als der längste
+/* Längster Lauf der 30 Tage vor dem Tag d in Metern, 0 ohne Lauf (v344). Bei 5205 Läufern begannen Überlastungen häufiger nach einem einzelnen Lauf, der mehr als 10 % länger war als der längste
    der 30 Tage davor, nicht nach einer Woche mit mehr Kilometern (doi.org/10.1136/bjsports-2024-109380). Beobachtung, kein Beweis: Die App nennt die Länge, sie warnt nicht. */
 const lLang = (d, alle) => { const von = keyOf(addDays(parseKey(d), -30)); return alle.reduce((a, q) => q.d < d && q.d >= von ? Math.max(a, q.m) : a, 0); };
 const lBis = m => kg(Math.floor(m * 1.1 / 100) / 10, 1);   // Kilometer bis 10 % mehr, abgerundet
@@ -4842,7 +4842,7 @@ function laufSeiteHTML(id) {
   const vor = lFrueher(r, alle), uhr = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }, fz = lFazit(r, alle), g = lGleich(r, alle);
   const kopf = '<p class="l-kopf"><span class="l-chip">' + (LART_N[r.a] || 'Lauf') + '</span>' + DF_LONG.format(parseKey(r.d)) + (r.t0 ? ' · ' + uhr(r.t0) : '') + (r.ort ? ' · ' + esc(r.ort) : '') + '</p>';
   const ohneU = fz[1] === (LART_N[r.a] || 'Lauf');   // kein Urteil: Die Art steht schon als Marke darüber
-  /* Deutlich länger als alles in den 30 Tagen davor (v343): steht im Fazit, ohne zu drohen */
+  /* Deutlich länger als alles in den 30 Tagen davor (v344): steht im Fazit, ohne zu drohen */
   const lang = lLang(r.d, alle), mehr = lang && !laufKurz(r) && r.m > lang * 1.1 ? Math.round((r.m / lang - 1) * 100) + ' % länger als dein längster Lauf der 30 Tage davor. Besser in Schritten bis 10 %.' : ''; if (mehr) fz[2] += (fz[2] ? '<br>' : '') + mehr;
   const fazit = !fz[2] && ohneU ? '' : '<div class="card l-fazit">' + (ohneU ? '' : '<b class="' + fz[0] + '">' + fz[1] + '</b>') + (fz[2] ? '<span>' + fz[2] + '</span>' : '') + '</div>';
   const ein = { pace: lEin(r.pace, vor.map(q => q.pace), -1), m: lEin(r.m, vor.map(q => q.m), 1), hr: lEin(r.hr, vor.map(q => q.hr), -1), eff: lEin(r.eff, vor.map(q => q.eff), 1) };
@@ -11332,7 +11332,7 @@ function sbScore(tag) {
   return { p: Math.max(0, 100 - t.reduce((a, q) => a + q.ab, 0)), teile: t, bed, m, abw };
 }
 /* Was in dieser Nacht am meisten gekostet hat, als Satz mit Uhrzeit (sein Auftrag 23.12.: „pro Nacht was anderes“), ab 5 Punkten: { k, s } oder null ohne Score */
-/* Hartes Training in den vier Stunden vor dem Einschlafen (v343): späteres Einschlafen, höherer Puls, niedrigere HRV (4 Millionen Nächte, doi.org/10.1038/s41467-025-58271-x). Hart heißt mindestens
+/* Hartes Training in den vier Stunden vor dem Einschlafen (v344): späteres Einschlafen, höherer Puls, niedrigere HRV (4 Millionen Nächte, doi.org/10.1038/s41467-025-58271-x). Hart heißt mindestens
    ein halbes übliches Gym-Training (Herz im Training und Muskeln zusammen ab 60). Nur ein Hinweis, gibt keine Punkte. → Satz oder '' */
 function sbSpaetTr(tag) {
   const x = T.kp[tag] || {}, g = keyOf(addDays(parseKey(tag), -1)); if (!x.na) return '';
@@ -11516,7 +11516,7 @@ const erHeute = () => erTag(todayKey());
 const erAbend = tk => { const g = keyOf(addDays(parseKey(tk), -1)); return new Date().getHours() < 5 && nNaechte().filter(d => d <= tk).pop() === g && !mgZu(g) ? erTag(g) : null; };
 const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nq: v => kg(v, 0), nr: v => kg(v, 1), sl: v => { v = Math.round(v); return Math.floor(v / 60) + ':' + pad(v % 60); } };
 /* ---------- Gesundheit: Belastung ---------- */
-/* Neu seit v343 (sein Ja 24.12.: „ja, aber muss alles durchdacht sein“; Herleitung, Quellen, Schwächen: PLAN-BELASTUNG.md, „Belastung: große Analyse und Fassung zum Bauen“).
+/* Neu seit v344 (sein Ja 24.12.: „ja, aber muss alles durchdacht sein“; Herleitung, Quellen, Schwächen: PLAN-BELASTUNG.md, „Belastung: große Analyse und Fassung zum Bauen“).
    Belastung eines Tages 0–100 % aus zwei Teilen, die getrennt gezeigt werden: 100 · (1 − e^(−(Herz + Muskeln) ÷ 110)). Der Zuwachs wird kleiner, je mehr schon war.
    Herz: TRIMP nach Banister, je Minute x · a · e^(b · x), x = Anteil an der Pulsreserve (pMax, pRuhe wie Zonen und Stress), Mann a = 0,64 und b = 1,92, Frau a = 0,86 und b = 1,67.
      Im Training (stZeiten: Einheiten und Läufe aus Stride., was nur die Uhr kennt) ab x = 0,3; im Alltag erst ab 0,4 (dort beginnt „moderat“); im Schlaf und in den zwei Stunden nach einem
@@ -11636,7 +11636,7 @@ function blWoche(tag) {
   const u = erMed(l); if (u < 20) return null;
   const p = Math.round(w / u * 100); return { p, st: p > 120 ? 'über normal' : p < 80 ? 'unter normal' : 'normal' };
 }
-/* Werte der Seite Belastung. „Gegen Ziel“ und „Verhältnis“ sind seit v343 weg: Der Kopf zeigt den Bereich, die Woche steht als eigene Zeile */
+/* Werte der Seite Belastung. „Gegen Ziel“ und „Verhältnis“ sind seit v344 weg: Der Kopf zeigt den Bereich, die Woche steht als eigene Zeile */
 const BLW = [
   { k: 'bl', n: 'Belastung', u: '%', f: 'belastung', v: d => { const q = blTag(d); return q ? q.p : null; } },
   { k: 'ex', n: 'Trainingsdauer', u: 'min', f: 'belastung', v: d => (T.kp[d] || {}).ex || (d === todayKey() && blTag(d) ? 0 : null) },   // 0 nur, wenn die Uhr heute am Arm war
@@ -11929,7 +11929,7 @@ function stSchreib(kp) {
    letzten Öffnen da war). Je Tag zwei Stücke zu 12 Std (die iPhone-App nimmt höchstens 16), einer nach dem anderen, erst wenn der heutige Tag da ist und nur, solange die App zu sehen ist.
    Geschrieben wird alle fünf Tage. Antwortet Health nicht oder leer, bleibt der Tag, wie er ist, und kommt beim nächsten Start wieder dran. Nur Tage, an denen die Uhr getragen wurde. */
 const SN = { q: null, am: '', zeit: 0, tag: '', teil: {}, neu: {}, da: [], bl: 0 };
-const snStress = t => t >= keyOf(addDays(parseKey(todayKey()), -30)) && (T.kp[t] || {}).sv !== 4;   // braucht der Stress diesen Tag noch? Die übrigen holt nur die Belastung (v343)
+const snStress = t => t >= keyOf(addDays(parseKey(todayKey()), -30)) && (T.kp[t] || {}).sv !== 4;   // braucht der Stress diesen Tag noch? Die übrigen holt nur die Belastung (v344)
 const snLaeuft = () => !!((SN.tag && snStress(SN.tag)) || (SN.q && SN.q.some(snStress)));
 function stNachholen() {
   if (!HUELLE || !stLos || hInfo.health !== 'an' || document.hidden || !ST.dat || (SN.zeit && Date.now() - SN.zeit < 3e4)) return;
@@ -12143,7 +12143,7 @@ const mgTage = () => Object.keys(T.mg).filter(d => T.mg[d] && T.mg[d].s).sort();
    Gewicht am besten passt (Uhren und Gefühl liegen bei vielen weit auseinander, doi.org/10.1037/abn0001013). Von 20 bis 3 Uhr (danach gehört sie zum Tag davor), wenn der Tag mindestens 4 Std
    Stress hat, einmal am Abend von selbst; schließt er das Blatt, bleibt die Karte. Verdeckt wird nichts: Die Zahl stand den ganzen Tag da. */
 const abTage = () => Object.keys(T.mg).filter(d => T.mg[d] && T.mg[d].a).sort(), abTr = () => Object.keys(T.mg).filter(d => T.mg[d] && T.mg[d].t).sort(), abTag = () => new Date().getHours() < 3 ? keyOf(addDays(parseKey(todayKey()), -1)) : todayKey();
-/* v343 (sein Ja 24.12.): an Tagen mit Training dazu „Wie anstrengend war das Training?“, bis 30 Antworten da sind. Nur das Gefühl kann sagen, wie viel ein harter Satz gegen eine Minute Laufen zählt
+/* v344 (sein Ja 24.12.): an Tagen mit Training dazu „Wie anstrengend war das Training?“, bis 30 Antworten da sind. Nur das Gefühl kann sagen, wie viel ein harter Satz gegen eine Minute Laufen zählt
    (BL_SATZ ist geschätzt): Anstrengung × Dauer ist das einzige Maß, das für beides belegt ist (Foster 2001). → offene Fragen dieses Abends als Stellen in AB_FR */
 function abOffen() {
   const h = new Date().getHours(), t = abTag(), y = T.kp[t], m = T.mg[t] || {};
@@ -13078,7 +13078,7 @@ const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof
     (q => q ? Math.round(q.koerper) : null)(erSv(d)), k.na ? sbBedarf(d) : null, n((T.mg[d] || {}).s), n((T.mg[d] || {}).e),
     /* v342 hinten angehängt: Stress wach, Antwort der Abend-Frage */
     k.sz ? k.sz[1] : null, n((T.mg[d] || {}).a),
-    /* v343 hinten angehängt: die zwei Teile der Belastung als Punkte (vor der Sättigung) und die Antwort auf „Wie anstrengend war das Training?“; damit lässt sich BL_SATZ prüfen */
+    /* v344 hinten angehängt: die zwei Teile der Belastung als Punkte (vor der Sättigung) und die Antwort auf „Wie anstrengend war das Training?“; damit lässt sich BL_SATZ prüfen */
     (q => q ? svR(q.herz, 1) : null)(blTag(d)), (q => q ? svR(q.kraft, 1) : null)(blTag(d)), n((T.mg[d] || {}).t)]; };   // v265: Schritte und Trainingsminuten hinten angehängt
 /* Erholung je Tag für den Server (v243; seit v255 ohne Abgleich, nur aus Apple-Watch-Daten) */
 const erSv = d => { const st = nStand(d), t = st && st !== 'halb' ? null : erTeile(d); return t && t.p ? t : null; };

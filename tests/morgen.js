@@ -80,7 +80,7 @@ lauf(async () => {
     const mg = {}; const d30 = mitStress(); for (let i = 1; i <= 29; i++) { mg[vor(i)] = { a: 1 + i % 10, aw: 30 + (i % 10) * 3 }; } d30.T.mg = mg; const y = await auf(d30, um(21)); await y.page.waitForTimeout(300); await tippe(y.page, 0.56); await y.page.click('[data-mg="ok"]'); await y.page.waitForTimeout(250);
     gleich('nach 30 Abenden: das Ergebnis, die Zahl folgt dem Gefühl (gleiche Reihenfolge)', [await text(y.page, '#mg-title'), /30 Abende sind beantwortet/.test(await text(y.page, '#mg-body')), /Zusammenhang 0,9\d · 30 Abende/.test(await text(y.page, '#mg-body')), /passt gut/.test(await text(y.page, '#mg-body'))], ['Gefühl und Zahlen', true, true, true]); gleich('keine Fehler', y.fehler, []); await y.browser.close();
   });
-  /* 1c. Zweite Frage am Abend, nur an Tagen mit Training (v343, sein Ja 24.12.): im selben Blatt nach der ersten; bis je 30 Antworten da sind */
+  /* 1c. Zweite Frage am Abend, nur an Tagen mit Training (v344, sein Ja 24.12.): im selben Blatt nach der ersten; bis je 30 Antworten da sind */
   teil('abendTraining', async () => {
     const trainiert = (n = 40, mg) => { const d = mitStress(n, mg); d.T.kp[TK].bt = Array(20).fill(0).concat([30]); Object.assign(d.T.kp[TK], { ba: [0], bv: 1, rp: 50 }); return d; }, frage = page => text(page, '#mg-f'), ok = async page => { await page.click('[data-mg="ok"]'); await page.waitForTimeout(250); };
     { const { browser, page, fehler } = await auf(trainiert(), um(20, 30));

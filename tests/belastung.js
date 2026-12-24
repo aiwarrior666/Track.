@@ -1,4 +1,4 @@
-// Belastung seit v343 (sein Ja 24.12.): Herz und Muskeln, Alltag erst ab 40 % der Reserve, zwei Stunden nach dem Training nicht, Ziel nach Art des Trainings, letzte 7 Tage, Nachholen aus Health.
+// Belastung seit v344 (sein Ja 24.12.): Herz und Muskeln, Alltag erst ab 40 % der Reserve, zwei Stunden nach dem Training nicht, Ziel nach Art des Trainings, letzte 7 Tage, Nachholen aus Health.
 // Regeln: PLAN-BELASTUNG.md und die Kommentare in index.html. Die Uhr steht fest: Mittwoch, 9.12.2026, 18:00. Aufruf: node tests/belastung.js · NUR=herz,muskeln für einzelne Teile · ALT=<Pfad> prüft eine ältere index.html
 const { oeffnen, text, bereich, gespeichert, pruefer, lauf } = require('./lib.js'), ref = require('./belastungref.js');
 const url = process.env.ALT ? 'file://' + process.env.ALT : undefined, UHR = new Date(2026, 11, 9, 18, 0), TK = '2026-12-09';

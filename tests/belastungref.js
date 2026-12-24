@@ -1,4 +1,4 @@
-// Zweite, unabhängig geschriebene Rechnung der Belastung (v343), nach PLAN-BELASTUNG.md, „Belastung: große Analyse und Fassung zum Bauen“, nicht nach dem Code der App:
+// Zweite, unabhängig geschriebene Rechnung der Belastung (v344), nach PLAN-BELASTUNG.md, „Belastung: große Analyse und Fassung zum Bauen“, nicht nach dem Code der App:
 // aus einzelnen Messungen Minute für Minute statt über Stufen. tests/belastung.js vergleicht beide an erfundenen Tagen. Keine eigene Reihe.
 const MIN = 6e4, STD = 60 * MIN, median = l => { const s = l.slice().sort((a, b) => a - b), n = s.length; return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 const jeMinute = (puls, m) => { const mitte = Math.floor(puls / 5) * 5 + 2.5, x = Math.min(1, Math.max(0, (mitte - m.ruhe) / (m.max - m.ruhe))), [a, b] = m.frau ? [0.86, 1.67] : [0.64, 1.92]; return { x, t: x * a * Math.exp(b * x) }; };

@@ -112,7 +112,7 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* 2. Belastung: seit v343 eine eigene Reihe, tests/belastung.js (neue Rechnung; die Sollwerte für Ziel, Verhältnis und Kraft bis v342 stehen im Verlauf von Git) */
+  /* 2. Belastung: seit v344 eine eigene Reihe, tests/belastung.js (neue Rechnung; die Sollwerte für Ziel, Verhältnis und Kraft bis v342 stehen im Verlauf von Git) */
 
   /* ================= 3. Stress: Grenzen je Messung, Basis aus 60 Tagen, Dokument für den Server =================
      Regel (Kommentare über stBasis und stViertel): je Pulsmessung r = (Puls − Ruhe) ÷ (Pulsmax − Ruhe), Wert = (r − 0,03) ÷ 0,45 · 100, zwischen 0 und 100, gerundet.
