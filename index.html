@@ -11098,7 +11098,7 @@ function sbNacht(tag) {
   const fehlt = q.bed - q.m, soll = slUhr(slBett(x) - fehlt);
   return { k: 'dauer', s: fehlt > 150 ? 'Es fehlten ' + std(fehlt) + ': ' + pkt + (tag === nNaechte().slice(-1)[0] ? ' Heute Abend früher schlafen.' : '')
     : a && a.auf <= -45 && a.bett < 30 ? std(a.auf) + ' früher wach als sonst. Für ' + slHM(q.bed) + ' Std hättest du um ' + soll + ' einschlafen müssen.'
-    : 'Um ' + soll + ' statt ' + nUhr(x.na) + ' einschlafen: +' + b.ab + ' Punkte.' };
+    : 'Um ' + soll + ' statt ' + nUhr(x.na) + ' einschlafen: +' + b.ab + '\u00a0Punkte.' };
 }
 /* Größter Hebel der letzten n Tage: der Teil mit dem höchsten Abzug im Schnitt, ab 14 Nächten und 3 Punkten: { k, ab, v Ø Wert (Dauer: Ø fehlende Minuten) }, { k: '' } (nichts Großes) oder null */
 function sbHebel(tag, n) {
