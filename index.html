@@ -1826,7 +1826,6 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 
 /* Kopf von Heute: drei Zeichen (19.12., Varianten) */
 .tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px;padding:20px 16px 16px;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand)}   /* seine Wahl C 21.12.: die drei Bögen in einer Karte wie der Rest, mehr Rand innen */
-.tr-1{grid-template-columns:minmax(0,1fr)} .tr-1 .tr-k{justify-self:center;width:33%}
 .tr-k{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--ink);font:inherit}
 .tr-k:active{transform:scale(var(--nach))}
 .tr-n{font-size:var(--t-text);font-weight:600;color:var(--muted)}
@@ -9017,11 +9016,10 @@ function hTrio(tk, e, bq) {
   const l = [!bq && blGab() ? { k: 'belastung', n: NAM.load, leer: '–', s: '' } /* noch kein Puls von heute: der Platz bleibt, sonst rücken die Bögen nach der Antwort von Health (Nacht 23./24.12.) */ : bq ? { k: 'belastung', n: NAM.load, p: bq.p, s: zb ? 'Ziel ' + zb.lo + '–' + zb.hi : '', zb, f: blF(bq.p, zb && zb.hi) } : null,
     (zu ? !!erTag(tk) || (ns && gab()) : !e && (ns || fehlt) && gab()) ? leer('erholung', NAM.recovery) : e ? { k: 'erholung', n: NAM.recovery, p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), st: erStufe(e.p) } : null,
     zu || (sc == null && (ns || (fehlt && slW('score', letzte) != null))) ? leer('schlaf', NAM.sleep) : sc != null ? { k: 'schlaf', n: NAM.sleep, p: sc, s: SB_STUFE[sbStufe(sc)], st: sbStufe(sc) } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
-  /* Ein Bogen allein nur, wenn er die anderen ausgeschaltet hat (Einstellungen → Heute); sonst fehlen noch Daten */
-  const an = ['belastung', 'erholung', 'schlaf'].filter(k => !E.aus[k]).length; if (l.length < Math.min(2, an) || !l.length) return '';
+  if (l.length < 2) return '';   // einer allein steht unten als eigene Kachel (hKacheln)
   const zeichen = q => '<span class="tr-bogen">' + (q.leer ? BG_LEER + '<b>' + q.leer + '</b>' : bgSVG(q.k, q.p, q.zb) + '<b>' + q.p + '<small>%</small></b>') + '</span>';
   const farbe = q => q.leer ? 'var(--muted)' : q.k === 'belastung' ? q.f : q.st === 3 ? SIG[1] : BEW_F[q.st];
-  return '<div class="tr' + (l.length === 1 ? ' tr-1' : '') + '">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + farbe(q) + ';--t2:' + farbe(q) + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + (q.leer ? (zu ? ', erst nach deiner Antwort' : ', ' + (q.s || 'noch keine Zahl')) : ' ' + q.p + ' %') + '">' + zeichen(q) +
+  return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + farbe(q) + ';--t2:' + farbe(q) + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + (q.leer ? (zu ? ', erst nach deiner Antwort' : ', ' + (q.s || 'noch keine Zahl')) : ' ' + q.p + ' %') + '">' + zeichen(q) +
     '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
 }
 /* Karte unter den Bögen (v332, seine Wahl 1B vom 22.12.: Heute sagt, was zu tun ist): der Rat aus der Erholung, darunter die offene Einheit der Runde, rechts „Starten“.

@@ -205,7 +205,7 @@ lauf(async () => {
       await laden(page, daten(woche(180))); await unter(page, 'belastung');
       gleich('Verhältnis 2,00: „zu viel auf einmal“', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s')], ['2,00', 'zu viel auf einmal']);
       await laden(page, daten(woche(30))); await unter(page, 'belastung');
-      gleich('Verhältnis 0,57: „unter normal“', [await kachel(page, 'vh'), await text(page, '#v-gewicht .gwk[data-v="vh"] .gw-s')], ['0,57', 'unter normal']); }
+      gleich('Verhältnis 0,57: heute ohne „unter normal“, der Tag läuft noch (v338)', [await kachel(page, 'vh'), await page.$$eval('#v-gewicht .gwk[data-v="vh"] .gw-s', l => l.length)], ['0,57', 0]); }
     /* Mit Erholung: 20 Nächte HRV immer 50 (Abweichung 0 → Mindestbreite 0,05), heute 48: HRV (ln 48 − ln 50) ÷ 0,05 = −0,040822 ÷ 0,05 = −0,8164;
        kein Ruhepuls und kein Schlaf gemessen: Die HRV zählt allein → 75 − 12,25 = 62,75 → 63 %, gut erholt.
        Faktor stufenlos: 0,85 + (63 − 50) ÷ 25 · 0,2 = 0,954, geteilt durch den gewohnten (nur sechs Tage davor mit Erholung → der einer normalen Nacht, 75 %: 1,05).
