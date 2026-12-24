@@ -130,17 +130,18 @@ lauf(async () => {
     const kp = naechte(); kp[TK].nq = 50;
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: daten(kp) });
     const a = new Date(2026, 11, 9, 8, 0).getTime();
-    /* 8:00–9:00 Puls 60: (60 − 50) ÷ 140 = 0,071 → (0,071 − 0,03) ÷ 0,45 = 9 (gering); 9:00–10:00 Puls 95: 0,321 → 65 (mittel); 10:00–11:00 Puls 130: 0,571 → Bewegung, fällt weg */
+    /* 8:00–9:00 Puls 60: (60 − 50) ÷ 140 = 0,071 → (0,071 − 0,03) ÷ 0,45 = 9 (gering); 9:00–10:00 Puls 95: 0,321 → 65 (mittel); 10:00–11:00 Puls 130: 0,571 → 100 (hoch; seit v341 zählt alles außer Training, bis v340 fiel es weg)
+       Ø (4 · 9 + 4 · 65 + 4 · 100) ÷ 12 = 58 */
     await page.evaluate(a => { const hr = []; for (let t = a; t < a + 3 * 36e5; t += 3e5) hr.push([t, t < a + 36e5 ? 60 : t < a + 72e5 ? 95 : 130]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, a);
     await page.waitForTimeout(150);
     const sz = (await gespeichert(page)).T.kp[TK];
-    gleich('Tag gespeichert: Ø 37, wach 37, im Schlaf keiner, höchster 65, niedrigster 9; Minuten gering 60, mittel 60, hoch 0', [sz.sz, sz.sm], [[37, 37, null, 65, 9], [60, 60, 0]]);
+    gleich('Tag gespeichert: Ø 58, wach 58, im Schlaf keiner, höchster 100, niedrigster 9; Minuten gering 60, mittel 60, hoch 60', [sz.sz, sz.sm], [[58, 58, null, 100, 9], [60, 60, 60]]);
     await bereich(page, 'heute');
     /* sein Wort 19.12. abends: Vitalwerte einzeln verschiebbar, eigene Schlüssel (Prüfer 19.12.: vorher alle „gw-undefined“) */
     gleich('Vitalwerte: je Kachel ein eigener Block', await page.$$eval('#v-heute .vw .gwk', l => l.map(b => b.dataset.blk)), ['vw-nq', 'vw-nv', 'vw-sl']);
-    gleich('Heute: Karte Stress mit 65 mittel, höchster 65, niedrigster 9, Ø 37', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['65', 'mittel', ['65', '9', '37']]);
+    gleich('Heute: Karte Stress mit 100 hoch, höchster 100, niedrigster 9, Ø 58', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['100', 'hoch', ['100', '9', '58']]);
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
-    gleich('Blatt Stress: Bogen mit 65, Zeit je Stufe 0 % hoch, 50 % mittel, 50 % gering', [await text(page, '#an-title'), await text(page, '#an-body .st-bogen b'), await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent))], ['Stress', '65', ['0%', '50%', '50%']]);
+    gleich('Blatt Stress: Bogen mit 100, Zeit je Stufe je ein Drittel', [await text(page, '#an-title'), await text(page, '#an-body .st-bogen b'), await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent))], ['Stress', '100', ['33%', '33%', '33%']]);
     /* Prüfer 19.12.: Ein Kommentar verschluckte die halbe Zeile (letzter Puls, Satz fehlten, alles stand in einem Raster); die Karte auf der Seite Belastung tat nichts */
     gleich('Blatt Stress: letzter Puls, Satz, Linie des Tages und Zeit je Stufe untereinander (nicht im Raster der Kacheln)', await page.evaluate(() => { const f = document.querySelector('#an-body .figs');
       return [!!f && /Letzter Puls · 10:55/.test(f.textContent), !!document.querySelector('#an-body > .st-satz'), !!document.querySelector('#an-body > .st-tag'), !!document.querySelector('#an-body > .st-zeit')]; }), [true, true, true, true]);
@@ -150,7 +151,7 @@ lauf(async () => {
     gleich('Seite Belastung: Tipp auf die Karte Stress öffnet das Blatt', [await page.evaluate(() => document.querySelector('#ansheet').open), await text(page, '#an-title')], [true, 'Stress']);
     await page.evaluate(() => document.querySelector('#ansheet').close());
     await page.reload(); await page.waitForTimeout(300);
-    gleich('nach dem Neuladen: der Tag bleibt gespeichert', (await gespeichert(page)).T.kp[TK].sz, [37, 37, null, 65, 9]);
+    gleich('nach dem Neuladen: der Tag bleibt gespeichert', (await gespeichert(page)).T.kp[TK].sz, [58, 58, null, 100, 9]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -253,19 +254,21 @@ lauf(async () => {
       const hr = reihe().map(q => [q[0], puls(q[0])]);
       await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), hr); await page.waitForTimeout(150);
       const sz = (await gespeichert(page)).T.kp[TK];
-      gleich('Belastung und die Erholung danach zählen nicht als Stress: Ø 28, höchster 65, niedrigster 9; gering 75 min, mittel 30', [sz.sz, sz.sm], [[28, 28, null, 65, 9], [75, 30, 0]]);
+      /* v341: Ohne Training zählt alles: 4 × 9 (8–9 Uhr), 2 × 100 (9:00–9:30), 6 × 65 (9:30–11:00), (65 + 100 + 65) ÷ 3 um 11:00, 2 × 65, 31 → 863,7 ÷ 16 = 54; gering 75, mittel 130, hoch 35 min.
+         Bis v340 fielen Belastung und Erholung danach heraus (Ø 28). */
+      gleich('hoher Puls ohne Training und die Zeit danach zählen: Ø 54, höchster 100, niedrigster 9; gering 75 min, mittel 130, hoch 35', [sz.sz, sz.sm], [[54, 54, null, 100, 9], [75, 130, 35]]);
       gleich('keine Fehler', fehler, []);
       await browser.close();
     }
-    /* Krafttraining 10:00–11:00 (gespeicherte Zeiten K.meta[Tag].zt), Puls darin 95 (32 % der Reserve, unter der Schwelle für Bewegung), sonst 60, auch 11:00–12:00 (Erholung, 60 min).
-       Gezählt: 8:00–10:00 und 12:00–12:30 mit 60 → alle 9. Bis v309 zählte das Training als „mittel“ (sein Bild 19.12.: 81 „hoch“ mitten im Training). */
+    /* Krafttraining 10:00–11:00 (gespeicherte Zeiten K.meta[Tag].zt), Puls darin 95 (32 % der Reserve, unter der Schwelle für Bewegung), sonst 60.
+       Gezählt: 8:00–10:00 und 11:00–12:30 mit 60 → alle 9, 210 min (bis v340 fiel auch die Stunde nach dem Training weg: 150). Bis v309 zählte das Training als „mittel“ (sein Bild 19.12.: 81 „hoch“ mitten im Training). */
     const a8 = new Date(2026, 11, 9, 8, 0).getTime(), gym = []; for (let t = a8; t < a8 + 4.5 * 36e5; t += 3e5) gym.push([t, t >= a8 + 2 * 36e5 && t < a8 + 3 * 36e5 ? 95 : 60]);
     const mitK = zt => Object.assign(daten(kp), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { [TK]: { a: [[60, 8]] } }, plans: {}, meta: { [TK]: Object.assign({ dur: 3600, plan: null }, zt ? { zt } : {}) }, live: null } });
     {
       const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: mitK([[a8 + 2 * 36e5, a8 + 3 * 36e5]]) });
       await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), gym); await page.waitForTimeout(150);
       const sz = (await gespeichert(page)).T.kp[TK];
-      gleich('Krafttraining mit Puls unter der Schwelle und die Stunde danach zählen nicht: alles gering (Ø 9, 150 min)', [sz.sz, sz.sm], [[9, 9, null, 9, 9], [150, 0, 0]]);
+      gleich('Krafttraining zählt nicht, die Zeit davor und danach schon: alles gering (Ø 9, 210 min)', [sz.sz, sz.sm], [[9, 9, null, 9, 9], [210, 0, 0]]);
       gleich('keine Fehler', fehler, []);
       await browser.close();
     }
@@ -340,10 +343,10 @@ lauf(async () => {
       await bereich(page, 'heute'); await page.waitForTimeout(100);
       const r = [((await gespeichert(page)).T.kp[TK] || {}).sz || null, await text(page, '#v-heute .st-card .st-zt'), fehler.length]; await browser.close(); return r; };
     const ruhe = (von, bis, p) => { const l = []; for (let t = von; t < bis; t += 3e5) l.push([t, p]); return l; };
-    /* „live“ gehört zur jüngsten Messung: Training 10:00–11:00 (zt), Puls bis 10:00 60, danach 95, jetzt 11:42, letzte Messung 11:40. Gezählt wird zuletzt die Messung um 9:55 (9):
-       Die Karte sagt „zuletzt 09:55“ (seit v317 die Zeit der Messung; bis v316 das Ende ihrer Viertelstunde, 10:00), nicht „live · 11:40“. Gegenfall ohne Training: die letzte Viertelstunde zählt (65), „live · 11:40“. */
+    /* Nach dem Training zählt wieder jede Messung (v341): Training 10:00–11:00 (zt), Puls bis 10:00 60, danach 95, jetzt 11:42, letzte Messung 11:40 → „live · 11:40“ mit 65;
+       Ø (8 · 9 + 3 · 65) ÷ 11 = 24. Bis v340 stand dort eine Stunde lang „zuletzt 09:55“. */
     const hrA = ruhe(a8, a8 + 2 * 36e5, 60).concat(ruhe(a8 + 2 * 36e5, a8 + 3.7 * 36e5, 95));
-    gleich('nach dem Training steht der letzte Ruhewert mit seiner Zeit da, nicht „live“', await stress(new Date(2026, 11, 9, 11, 42), mitK({ log: { [TK]: { a: [[60, 8]] } }, meta: { [TK]: { dur: 3600, plan: null, zt: [[a8 + 2 * 36e5, a8 + 3 * 36e5]] } } }), { hr: hrA }), [[9, 9, null, 9, 9], 'zuletzt 09:55', 0]);
+    gleich('nach dem Training ist der jüngste Wert wieder „live“, das Training selbst fehlt', await stress(new Date(2026, 11, 9, 11, 42), mitK({ log: { [TK]: { a: [[60, 8]] } }, meta: { [TK]: { dur: 3600, plan: null, zt: [[a8 + 2 * 36e5, a8 + 3 * 36e5]] } } }), { hr: hrA }), [[24, 24, null, 65, 9], 'live · 11:40', 0]);
     gleich('Gegenfall ohne Training: der jüngste Wert ist „live“', (await stress(new Date(2026, 11, 9, 11, 42), mitK({}), { hr: hrA })).slice(1), ['live · 11:40', 0]);
     /* Ein vergessenes Training von gestern 18:00 (noch offen, über 12 Std) leert den Tag nicht: 8:00–12:00 Puls 60 zählt (Ø 9). Gegenfall: seit 11:00 offen, jetzt 12:00 →
        ab 11:00 zählt nichts, davor 12 Viertelstunden mit 9 */
@@ -367,14 +370,14 @@ lauf(async () => {
       gleich('Gegenfall ohne Training: kein Band, „live“', await karte(mitK({})), ['live · 11:55', true, null, 0]);
       gleich('Gegenfall: seit gestern offen (über 12 Std): kein Band, kein „Training seit“', (await karte(offen(a0 - 6 * 36e5))).slice(2), [null, 0]);
     }
-    /* Training über Mitternacht (gestern 23:30 bis heute 0:30, zt am Starttag): 0:00–0:30 und die Stunde danach zählen nicht; 1:30–2:00 Puls 60 zählt. Puls 0:00–1:30 95.
+    /* Training über Mitternacht (gestern 23:30 bis heute 0:30, zt am Starttag): 0:00–0:30 zählt nicht; danach Puls 95 bis 1:30 (4 Viertelstunden mit 65), 1:30–2:00 Puls 60 (2 mit 9): Ø 278 ÷ 6 = 46.
        Die Nacht beginnt in diesem Fall erst um 2:00 (na), damit alles davor wach ist. */
     { const k2 = naechte(); k2[TK].nq = 50; k2[TK].na = a0 + 2 * 36e5; k2[TK].nb = a0 + 7 * 36e5;
       const d = Object.assign(daten(k2), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { '2026-12-08': { a: [[60, 8]] } }, plans: {}, meta: { '2026-12-08': { dur: 3600, plan: null, zt: [[a0 - 18e5, a0 + 18e5]] } }, live: null } });
       const hr = ruhe(a0, a0 + 1.5 * 36e5, 95).concat(ruhe(a0 + 1.5 * 36e5, a0 + 2 * 36e5, 60));
       const { browser, page } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 0), skript: huelle, daten: d });
       await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), hr); await page.waitForTimeout(150);
-      gleich('Training über Mitternacht: der Rest nach 0:00 und die Stunde danach zählen nicht (nur 1:30–2:00 mit 9)', ((await gespeichert(page)).T.kp[TK] || {}).sz, [9, 9, null, 9, 9]); await browser.close(); }
+      gleich('Training über Mitternacht: der Rest nach 0:00 zählt nicht, ab 0:30 alles (Ø 46, 90 min)', (x => [x.sz, x.sm])((await gespeichert(page)).T.kp[TK] || {}), [[46, 46, null, 65, 9], [30, 60, 0]]); await browser.close(); }
     /* HRV je Viertelstunde: eine RMSSD-Messung um 8:00 (40 gegen nz 60 → +10) schaltet die SDNN-Messung um 9:00 (30 gegen nv 50 → +10) nicht ab: 8:00 → 19, 9:00 → 19, Ø 19.
        So wie zuerst gebaut zählte um 9:00 nichts (9), Ø 14. Bis v316 um 8:05 und 9:05; seit v317 wirkt eine HRV erst ab ihrer Zeit (Abschnitt 14), deshalb zur vollen Viertelstunde. */
     { const k3 = naechte(); k3[TK].nq = 50; k3[TK].nz = 60;
@@ -566,41 +569,37 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
-  /* 14b. Zeiträume im Blatt Stress (seine Wahl 20.12.: Linie läuft über Lücken; statt der Wörter von v319 „für alles Symbole … genau die Zeit abdecken“, Wahl C):
-          zarte Fläche über die ganze Zeit ohne gezählte Werte, farbige Kante oben, Symbol über dem Feld. Die Nacht endet 5:20, jetzt 12:00, Breite 330 = 24 Std (bis v332 360).
-          Puls 5:30–8:55 und 10:00–11:55 alle 5 min: 65 min ohne Messung → „ohne Uhr“ von 8:55 bis 10:00 (x = 535 ÷ 1440 · 330 = 122,6; Breite 14,9).
-          Training 10:30–11:00 (zt): gezählt wird zuletzt 10:25, danach Training und 60 min Erholung → Fläche „Training“ von 10:25 bis jetzt (x 143,2; Breite 21,8),
-          nicht nur über dem Training selbst (v319: 157,5 und 7,5; die Linie lief daneben ohne Werte weiter). Symbole in der Reihenfolge Mond, Uhr, Hantel; keine Wörter; eine Linie.
-          Gegenfälle: durchgehend gemessen ohne Training → nur der Mond; Uhr nach dem Aufwachen abgelegt → „ohne Uhr“ erst ab 5:20; 30 min Gehen mit ruhigem Puls
-          (Schritte 9:00–9:30, zwei Viertelstunden fallen heraus) → Fläche „Bewegung“ 8:55–9:30 (x 133,8; Breite 8,8); Training seit 3 Std vorbei und nichts mehr gemessen
-          → die Fläche endet 75 min nach dem Training (11:00 + 75 min = 12:15), nicht erst jetzt (14:00). Abstand zur Karte „Hoch, Mittel, Gering“ 12 px (bis v319 0). */
+  /* 14b. Zeiträume im Blatt Stress (sein Wort 24.12.: „nur Trainingszeit und nur Schlaf“): Flächen und Symbole nur für Schlaf (Mond) und Training (Hantel), genau so lang, wie sie dauerten;
+          die Linie läuft durch. Bis v340 dazu „ohne Uhr“, „Bewegung“ und die Stunde nach dem Training. Die Nacht endet 5:20, jetzt 12:00, Breite 330 = 24 Std.
+          Training 10:30–11:00 (zt): x = 630 ÷ 1440 · 330 = 144,4; Breite 30 ÷ 1440 · 330 = 6,9.
+          Gegenfälle ohne jede weitere Fläche: 65 min ohne Messung, Uhr nach dem Aufwachen abgelegt, 30 min Gehen, nichts mehr gemessen seit 3 Std. Ein Lauf aus Health (11:15–11:35:
+          x 154,7; Breite 4,6) und ein Training, das nur die Uhr kennt (alle 5 s Puls 120 von 9:00 bis 9:20: x 123,8; Breite 4,6), bekommen ihre Fläche auch.
+          Abstand zur Karte „Hoch, Mittel, Gering“ 12 px (bis v319 0). */
   {
     const kp = naechte(); kp[TK].nq = 50; const a8 = new Date(2026, 11, 9, 8, 0).getTime(), H = 36e5;
     const blatt = async (o = {}) => {
       const zt = o.zt, d = Object.assign(daten(kp), { K: { ex: { a: { n: 'Bankdrücken' } }, log: zt ? { [TK]: { a: [[60, 8]] } } : {}, plans: {}, meta: zt ? { [TK]: { dur: 1800, plan: null, zt } } : {}, live: null } });
+      if (o.lauf) d.T.runs = { l1: { d: TK, m: 4000, s: 1200, hr: 150, a: 'z2', dv: 3, t0: o.lauf[0], t1: o.lauf[1] } };
       const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, o.jetzt || 12, 0), skript: huelle, daten: d });
       await page.evaluate(([a, H, o]) => { const hr = [], st = []; for (let t = a - (o.ab8 ? 0 : 2.5) * H; t < a + 4 * H; t += 3e5) if (!o.luecke || t < a + H || t >= a + 2 * H) hr.push([t, 60]);
+        if (o.dicht) for (let t = a + H; t <= a + H + 12e5; t += 5e3) hr.push([t, 120]);
         if (o.gehen) for (let t = a + H; t < a + 1.5 * H; t += 6e4) st.push([t, 20]);
         window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st }); }, [a8, H, o]); await page.waitForTimeout(150);
       await bereich(page, 'heute'); await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
       const r = await page.evaluate(() => { const s = document.querySelector('#an-body .st-tag svg'), z = q => [...s.querySelectorAll(q)].map(e => [Math.round(+e.getAttribute('x') * 10) / 10, Math.round(+e.getAttribute('width') * 10) / 10]);
         const k = document.querySelector('#an-body .st-tag').getBoundingClientRect(), zt = document.querySelector('#an-body .st-zeit').getBoundingClientRect(), sy = [...s.querySelectorAll('g.st-sy')];
-        return { ohne: z('rect.st-bd.ohne'), tr: z('rect.st-bd.tr'), bew: z('rect.st-bd.bew'), sym: sy.map(e => e.classList[1]), kanten: s.querySelectorAll('rect.st-bk').length, worte: s.querySelectorAll('text.st-bt, text.st-nt').length,
+        return { fl: z('rect.st-bd'), sym: sy.map(e => e.classList[1]), kanten: s.querySelectorAll('rect.st-bk').length, worte: s.querySelectorAll('text.st-bt, text.st-nt').length,
           linien: s.querySelectorAll('path.st-l').length, abstand: Math.round(zt.top - k.bottom), imBild: sy.every(e => { const b = e.getBoundingClientRect(); return b.top >= k.top && b.bottom <= k.bottom && b.left >= k.left && b.right <= k.right; }) }; });
       await browser.close(); return [r, fehler.length]; };
-    const nah = (ist, soll) => !!ist && Math.abs(ist[0] - soll[0]) <= 0.11 && Math.abs(ist[1] - soll[1]) <= 0.11;
     const m = await blatt({ luecke: true, zt: [[a8 + 2.5 * H, a8 + 3 * H]] });
-    p.ok('Blatt Stress: Fläche „ohne Uhr“ über die 65 Minuten ohne Messung; Fläche „Training“ über die ganze Zeit ohne Werte (Training und Erholung danach)', m[0].ohne.length === 1 && nah(m[0].ohne[0], [122.6, 14.9]) && m[0].tr.length === 1 && nah(m[0].tr[0], [143.2, 21.8]) && m[1] === 0, JSON.stringify(m));
-    gleich('… Symbole Mond, Uhr, Hantel über dem Feld und in der Karte, je Zeitraum eine Kante, keine Wörter, eine Linie', [m[0].sym, m[0].kanten, m[0].worte, m[0].linien, m[0].imBild], [['mond', 'ohne', 'tr'], 3, 0, 1, true]);
+    gleich('Blatt Stress: eine Fläche, genau über dem Training (10:30–11:00); die Stunde ohne Messung bleibt ohne', [m[0].fl, m[1]], [[[144.4, 6.9]], 0]);
+    gleich('… Symbole Mond und Hantel über dem Feld und in der Karte, je Zeitraum eine Kante, keine Wörter, eine Linie', [m[0].sym, m[0].kanten, m[0].worte, m[0].linien, m[0].imBild], [['mond', 'tr'], 2, 0, 1, true]);
     gleich('… 12 px zwischen Tageslinie und der Karte „Hoch, Mittel, Gering“', m[0].abstand, 12);
-    const g0 = await blatt();
-    gleich('Gegenfall: durchgehend gemessen, kein Training → nur der Mond über dem Schlaf, keine Fläche', [g0[0].ohne, g0[0].tr, g0[0].bew, g0[0].sym, g0[0].linien, g0[1]], [[], [], [], ['mond'], 1, 0]);
-    const g1 = await blatt({ ab8: true });
-    gleich('Uhr nach dem Aufwachen abgelegt: „ohne Uhr“ erst ab dem Ende des Schlafs (5:20–8:00), nicht über den Schlaf', g1[0].ohne, [[73.3, 36.7]]);
-    const g2 = await blatt({ gehen: true });
-    p.ok('30 Minuten Gehen mit ruhigem Puls: Fläche „Bewegung“ von 8:55 bis 9:30 mit dem Gehenden', g2[0].bew.length === 1 && nah(g2[0].bew[0], [122.6, 8]) && JSON.stringify(g2[0].sym) === '["mond","bew"]' && !g2[0].ohne.length, JSON.stringify(g2));
-    const g3 = await blatt({ zt: [[a8 + 2.5 * H, a8 + 3 * H]], jetzt: 14 });
-    p.ok('Training seit 3 Std vorbei, nichts mehr gemessen: die Fläche endet 75 min nach dem Training (10:25–12:15: x 143,2; Breite 25,2), nicht erst jetzt', g3[0].tr.length === 1 && nah(g3[0].tr[0], [143.2, 25.2]), JSON.stringify(g3));
+    const nurMond = async (n, o) => { const g = await blatt(o); gleich('Gegenfall: ' + n + ' → nur der Mond über dem Schlaf, keine Fläche', [g[0].fl, g[0].sym, g[0].kanten, g[0].linien, g[1]], [[], ['mond'], 1, 1, 0]); };
+    await nurMond('durchgehend gemessen, kein Training'); await nurMond('Uhr nach dem Aufwachen abgelegt', { ab8: true }); await nurMond('30 Minuten Gehen mit ruhigem Puls', { gehen: true });
+    gleich('Training seit 3 Std vorbei, nichts mehr gemessen: die Fläche bleibt so lang wie das Training', (await blatt({ zt: [[a8 + 2.5 * H, a8 + 3 * H]], jetzt: 14 }))[0].fl, [[144.4, 6.9]]);
+    gleich('Lauf aus Health: Fläche über dem Lauf', (await blatt({ lauf: [a8 + 3.25 * H, a8 + 3.25 * H + 12e5] }))[0].fl, [[154.7, 4.6]]);
+    const g5 = await blatt({ dicht: true }); gleich('Training, das nur die Uhr kennt (dicht gemessen): Fläche mit Hantel', [g5[0].fl, g5[0].sym], [[[123.8, 4.6]], ['mond', 'tr']]);
   }
   /* 14d. Schlaf je Messung, nicht je Viertelstunde, Audit 20./21.12. (Fund T1b-10). Ruhepuls 50, Pulsmax 190, Aufwachen 05:20 (naechte), jetzt 05:40.
           Viertelstunde 05:15: 05:16 Puls 56 (schläft noch: (6 ÷ 140 − 0,03) ÷ 0,45 = 2,9 → 3), 05:22 und 05:27 Puls 95 (wach: 65). Richtig: sz = [Ø (3 + 65 + 65) ÷ 3 = 44,
@@ -616,14 +615,12 @@ lauf(async () => {
     gleich('Messungen nach dem Aufwachen zählen als wach: Ø 44, wach 65, im Schlaf 3', await oeff([[U(5, 16), 56], [U(5, 22), 95], [U(5, 27), 95]], []), [[44, 65, 3, 65, 3], [5, 10, 0], []]);
     gleich('HRV wirkt auf die wachen Messungen der Viertelstunde (75), nicht auf die im Schlaf (3): Ø 51', await oeff([[U(5, 16), 56], [U(5, 22), 95], [U(5, 27), 95]], [[U(5, 21), 40]]), [[51, 75, 3, 75, 3], [5, 0, 10], []]);
     gleich('Gegenfall: ganz im Schlaf (120 → 100) und ganz wach (60 → 9) wie bisher', await oeff([[U(5, 1), 120], [U(5, 31), 60]], []), [[55, 9, 100, 100, 9], [15, 0, 15], []]);
-    /* Zweiter Durchgang (zweit1-3): „jede fünfte Messung über 45 %“ zählt nur wache Messungen. Viertelstunde 05:15: vier im Schlaf (56 → 3), dann wach 05:21, 05:23, 05:25 (60) und
-       05:27 (130: (130 − 50) ÷ 140 = 0,57 > 0,45). Wach erhöht 1 von 4 = jede vierte → die Viertelstunde ist bewegt, ihre wachen Messungen und die Viertelstunde danach (05:31) fallen
-       heraus; es bleiben die vier im Schlaf: sz = [3, –, 3, 3, 3]. Vorher teilte der Nenner durch alle 8 (1 von 8) und die wachen Messungen zählten (Ø wach 9). */
-    gleich('gemischte Viertelstunde: jede fünfte zählt nur unter den wachen Messungen', (await oeff([[U(5, 16), 56], [U(5, 17), 56], [U(5, 18), 56], [U(5, 19), 56], [U(5, 21), 60], [U(5, 23), 60], [U(5, 25), 60], [U(5, 27), 130], [U(5, 31), 60]], []))[0], [3, null, 3, 3, 3]);
+    /* Gemischte Viertelstunde mit hohem Puls (v341: alles zählt). 05:15: vier im Schlaf (56 → 3), dann wach 05:21, 05:23, 05:25 (60 → 9) und 05:27 (130 → 100); 05:31 (60 → 9).
+       Ø: ((4 · 3 + 3 · 9 + 100) ÷ 8 + 9) ÷ 2 = 13; wach (½ · (3 · 9 + 100) ÷ 4 · 15 min + 9 · 15) ÷ 22,5 = 17; im Schlaf 3. Bis v340 fielen die wachen Messungen als bewegt heraus. */
+    gleich('gemischte Viertelstunde: Schlaf und wach getrennt, auch mit hohem Puls', (await oeff([[U(5, 16), 56], [U(5, 17), 56], [U(5, 18), 56], [U(5, 19), 56], [U(5, 21), 60], [U(5, 23), 60], [U(5, 25), 60], [U(5, 27), 130], [U(5, 31), 60]], []))[0], [13, 17, 3, 100, 3]);
   }
   /* 14e. Lücke vor dem Einschlafen, Audit 20./21.12. (Fund T1b-11): Bett erst nach Mitternacht (Schlaf 01:00–07:00), jetzt 08:00. Puls 00:00, 00:05, 00:10 (wach), dann die Uhr
-          50 Minuten am Ladegerät, ab 01:05 wieder alle 5 min. Die Zeit ohne Uhr vor dem Schlaf bekommt ihre Fläche: 00:10 bis 01:00 → x = 10 ÷ 1440 · 330 = 2,3, Breite 11,5.
-          Am Stand v320 fiel jede Lücke, die den Schlaf berührt, bis zum Aufwachen weg (keine Fläche).
+          50 Minuten am Ladegerät, ab 01:05 wieder alle 5 min. Seit v341 bekommt die Lücke keine Fläche mehr (sein Wort 24.12.: nur Training und Schlaf; v321 bis v340 „ohne Uhr“).
           Gegenfall: Uhr durchgehend am Arm (00:00–00:55 alle 5 min) → keine Fläche, nur der Mond. */
   {
     const U = (h, m) => new Date(2026, 11, 9, h, m).getTime(), kp = naechte(); kp[TK] = Object.assign(kp[TK], { nq: 50, na: U(1, 0), nb: U(7, 0), sl: 340 });
@@ -634,7 +631,7 @@ lauf(async () => {
       await bereich(page, 'heute'); await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
       const r = await page.evaluate(() => { const sv = document.querySelector('#an-body .st-tag svg'); return [[...sv.querySelectorAll('rect.st-bd')].map(e => [e.classList[1], Math.round(+e.getAttribute('x') * 10) / 10, Math.round(+e.getAttribute('width') * 10) / 10]), [...sv.querySelectorAll('g.st-sy')].map(e => e.classList[1])]; });
       await browser.close(); return r.concat([fehler]); };
-    gleich('Uhr 50 Minuten vor dem Einschlafen abgelegt: Fläche „ohne Uhr“ von 00:10 bis 01:00, davor die durchgestrichene Uhr, dann der Mond', await blatt(false), [[['ohne', 2.3, 11.5]], ['ohne', 'mond'], []]);
+    gleich('Uhr 50 Minuten vor dem Einschlafen abgelegt: keine Fläche, nur der Mond', await blatt(false), [[], ['mond'], []]);
     gleich('Gegenfall: Uhr durchgehend am Arm → keine Fläche, nur der Mond', await blatt(true), [[], ['mond'], []]);
   }
   /* 14f. Blatt Stress, Audit 20./21.12. (Funde T2a-2, T2a-1). Daten wie in 14 (8:00 Puls 60, 8:05 Puls 95, 8:10 Puls 60), jetzt 8:12.

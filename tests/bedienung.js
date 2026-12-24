@@ -582,6 +582,58 @@ lauf(async () => {
     const next = async (hand, l) => { const v = await auf(d => { d.T.runs = klon(hand); d.E.lNext = 'wk'; }); await v.page.evaluate(q => window.TrackHuelle.laeufe(q.map((q, i) => ({ id: 'BBBBBBBB-0000-4000-8000-00000000000' + i, t: q[0], m: q[1], s: q[2], hr: 150 }))), l); await v.page.waitForTimeout(150); const g = await gespeichert(v.page), r = [Object.values(g.T.runs).filter(q => q && q.a === 'wk').map(q => q.m), g.E.lNext || null]; await v.browser.close(); return r; }, t0 = um(7, 0).getTime();
     gleich('„Nächster Lauf“ neben einem längeren Lauf von Hand, und mit dem Rennen von Hand', [await next({ h: { d: TK, m: 8000, s: 2880, hr: 140, a: 'z2', k: 'out' } }, [[t0, 8010, 2885], [t0 + 2e7, 5000, 1300]]), await next({ h: { d: TK, m: 10000, s: 2830, hr: 175, a: 'wk', k: 'out' } }, [[t0, 1500, 640], [t0 + 2e6, 10010, 2835], [t0 + 6e6, 1200, 640]])], [[[5000], null], [[10000], null]]);
   });
+  /* ---------- v341: seine Wahl aus den Tafeln und der Stress ohne Lücken (sein Wort 24.12.) ---------- */
+  teil('phasen', async () => {
+    /* Phasenkarte: je Phase ihr Stand gegen die 30 Nächte davor, ein Tipp öffnet das Blatt der Phase; Tief, REM und Kern stehen nicht noch einmal als Kacheln darunter */
+    const { browser, page, fehler } = await auf(d => { let i = 0; Object.keys(d.T.kp).sort().forEach(k => { const x = d.T.kp[k]; if (x.pt) { x.pt = 60 + (i % 5) * 4; x.pr = 90 + (i++ % 7) * 3; } }); d.T.kp[TK].pt = 120; d.T.kp[TK].pr = 99; });
+    await seite(page, 'gewicht', 'nacht');
+    const l = await page.$$eval('#v-gewicht .ph-l > button', b => b.map(e => [e.dataset.v, (e.querySelector('.gw-s') || {}).textContent, (e.querySelector('.gw-s') || {}).className])), k = await page.$$eval('#v-gewicht .gwk', b => b.map(e => e.dataset.v));
+    gleich('Phasenkarte: vier Knöpfe; Tief 120 min „über normal“ in Blau, REM „normal“', [l.map(q => q[0]), l[3] && l[3].slice(1), l[1] && l[1][1]], [['pw', 'pr', 'pk', 'pt'], ['über normal', 'gw-s gw-gut'], 'normal']);
+    gleich('Tief, REM und Kern nicht noch einmal als Kacheln', ['pt', 'pr', 'pk'].filter(q => k.includes(q)), []);
+    const t = await page.evaluate(() => [...document.querySelectorAll('#v-gewicht .ph-l > button')].map(b => { b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.bottom + 4); return [r.height + 12 >= 44, !!e && b.contains(e)]; }));
+    gleich('Tippfläche je Phase mindestens 44 px hoch', t, Array(4).fill([true, true]));
+    const n = []; for (const q of l.map(x => x[0])) { await page.click('#v-gewicht .ph-l [data-v="' + q + '"]'); await page.waitForTimeout(350); n.push(await text(page, '#sl-title')); await blaetterZu(page); await page.waitForTimeout(250); }
+    gleich('Tipp auf eine Phase öffnet ihr Blatt', n, ['Wach', 'REM', 'Kern', 'Tief']);
+    /* bleibt eine Kachel in der letzten Reihe allein, füllt sie die Zeile; Gegenfall (erste ausgeblendet durch einen Platzhalter mehr): zu zweit halb */
+    const b = await page.evaluate(() => { const r = document.querySelector('#v-gewicht .gw-raster'), w = () => Math.round(r.lastElementChild.getBoundingClientRect().width / r.getBoundingClientRect().width * 10) / 10, vor = [r.children.length, w()]; r.appendChild(r.lastElementChild.cloneNode(true)); return [vor, [r.children.length, w()]]; });
+    gleich('letzte Kachel allein: volle Breite; zu zweit: halbe', b, [[8, 1], [9, 0.5]]);
+    gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('reiter', async () => {
+    /* Reiter im Training: gleiche Lage auf jeder Seite; „Monat | Jahr“ in der Zeile des Monats */
+    const { browser, page, fehler } = await auf(), lage = () => page.$$eval('#v-training .subtabs button', l => l.map(b => Math.round(b.getBoundingClientRect().left))), r = [];
+    for (const s of ['kraft', 'cardio', 'fort']) { await seite(page, 'training', s); r.push(await lage()); }
+    gleich('die drei Reiter stehen auf Gym, Cardio und Fortschritt an derselben Stelle', [r[1], r[2]], [r[0], r[0]]);
+    await seite(page, 'training', 'kraft'); const tipp = async s => { await page.click('#v-training .mnav ' + s, { timeout: 2000 }); await page.waitForTimeout(150); return text(page, '#v-training .mnav b'); };
+    gleich('Umschalten und Blättern in derselben Zeile', [await tipp('[data-v="year"]'), await tipp('[data-m="prev"]'), await tipp('[data-v="month"]')], ['2026', '2025', 'Dezember 2025']);
+    gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  const ohneStress = d => { Object.keys(d.T.kp).forEach(k => { Object.assign(d.T.kp[k], { sz: undefined, sm: undefined, nz: undefined, nv: undefined, nq: 50 }); }); d.E.cMax = 190; };
+  teil('stressTage', async () => {
+    /* Die Tage davor einmal neu rechnen: Gestern ohne sv → zwei Stücke zu 12 Std ab Mitternacht; Antwort 8:00–8:10 Puls 60 und 13:00–13:10 Puls 130 (Ruhe 50, Max 190): 9 und 100 → Ø 55, je 15 min.
+       Vorgestern antwortet Health leer: bleibt, wie es war. Ein Tag mit sv 2 und einer ohne Wert werden nicht gefragt; danach ist Ruhe. */
+    const m0 = i => new Date(2026, 11, 10 - i).getTime(), { browser, page, fehler } = await auf(d => { ohneStress(d);
+      Object.assign(d.T.kp[vor(1)], { sz: [20, 40, 1, 60, 0], sm: [1, 2, 3] }); Object.assign(d.T.kp[vor(2)], { sz: [21, 41, 1, 61, 0] }); Object.assign(d.T.kp[vor(3)], { sz: [22, 42, 1, 62, 0], sv: 2 }); }, um(14, 55), { ohneStress: true });
+    const q = () => page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && /^sn/.test(o.tag)).map(o => [o.tag, o.a, o.b])), aw = (t, l) => page.evaluate(([t, hr]) => window.TrackHuelle.nacht({ tag: t, hr, hv: [], hz: [], st: [] }), [t, l]), r = (t, p) => [0, 1, 2].map(i => [t + i * 3e5, p]);
+    await page.waitForTimeout(5300); gleich('vor den Messungen von heute wird nichts nachgeholt', await q(), []);
+    await aw('stress', r(m0(0) + 8 * 36e5, 60)); await page.waitForTimeout(5600);
+    gleich('gestern in zwei Stücken zu 12 Stunden', await q(), [['sn1' + vor(1), m0(1), m0(1) + 432e5], ['sn2' + vor(1), m0(1) + 432e5, m0(0)]]);
+    await aw('sn2' + vor(1), r(m0(1) + 13 * 36e5, 130)); await aw('sn1' + vor(1), r(m0(1) + 8 * 36e5, 60)); await page.waitForTimeout(100);
+    gleich('… dann vorgestern', (await q()).slice(2).map(x => x[0]), ['sn1' + vor(2), 'sn2' + vor(2)]);
+    await aw('sn1' + vor(2), []); await aw('sn2' + vor(2), []); await page.waitForTimeout(150);
+    const k = (await gespeichert(page)).T.kp, z = d => [k[vor(d)].sz, k[vor(d)].sm || null, k[vor(d)].sv || null];
+    gleich('gestern neu gerechnet, vorgestern (leer) und der schon neue Tag unverändert', [z(1), z(2), z(3)], [[[55, 55, null, 100, 9], [15, 0, 15], 2], [[21, 41, 1, 61, 0], null, null], [[22, 42, 1, 62, 0], null, 2]]);
+    const n = (await q()).length; await page.waitForTimeout(5600); gleich('danach keine weitere Frage', (await q()).length, n);
+    await page.reload(); await page.waitForTimeout(300); gleich('nach dem Neuladen steht der neu gerechnete Tag mit seinem Merker', (x => [x.sz, x.sv])((await gespeichert(page)).T.kp[vor(1)]), [[55, 55, null, 100, 9], 2]);
+    gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  teil('stressTraining', async () => {
+    /* Training, das nur die Uhr kennt, läuft noch (dicht gemessen bis eben): „Training seit 14:30“, die Zahl bleibt die davor; Gegenfall: Die Uhr misst danach wieder selten → „live“ */
+    const laeuft = async danach => { const x = await auf(d => { ohneStress(d); d.K.live = null; }, um(14, 55), { ohneStress: true }); await x.page.evaluate(([a, danach]) => { const hr = [[a - 6e5, 60], [a - 3e5, 60]]; for (let t = a; t <= a + 23 * 6e4; t += 5e3) hr.push([t, 140]); if (danach) hr.push([a + 24 * 6e4 + 3e4, 95]);
+      window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], hz: [], st: [] }); }, [um(14, 30).getTime(), danach]); await seite(x.page, 'heute'); await x.page.waitForTimeout(150);
+      const r = [await text(x.page, '#v-heute .st-card .st-zt'), await text(x.page, '#v-heute .st-card .st-z b'), (await x.page.$$('#v-heute .st-card .st-tr')).length, x.fehler.length]; await x.browser.close(); return r; };
+    gleich('Training nur an der Uhr läuft: „Training seit 14:30“ mit Band, die Zahl bleibt die davor (9)', await laeuft(false), ['Training seit 14:30', '9', 1, 0]); gleich('Gegenfall: Training vorbei, wieder einzelne Messungen: „live“ (65)', await laeuft(true), ['live · 14:54', '65', 0, 0]);
+  });
   teil('schrift', async () => {
     /* Zahlen in der Zahlenschrift, Wörter in der des Texts (DESIGN.md) */
     const { browser, page, fehler } = await auf(); await seite(page, 'training', 'cardio'); const f = await page.$$eval('#v-training b.fold .wo', l => l.map(e => [e.textContent, /Mono/i.test(getComputedStyle(e).fontFamily), /Mono/i.test(getComputedStyle(e.closest('b')).fontFamily)]));

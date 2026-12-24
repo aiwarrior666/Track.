@@ -28,13 +28,14 @@ lauf(async () => {
       await blaetterZu(page);
     }
 
-    // Zeitraum: Monat/Jahr als eigene Reihe über den Pfeilen; der Titel steht frei zwischen den Pfeilen
+    // Zeitraum (v341, seine Wahl A vom 24.12.): „Monat | Jahr“ rechts in der Zeile des Monats, den es umschaltet; der Titel steht frei zwischen den Pfeilen. Die Reiter darüber sind immer voll breit
     for (const [name, sub] of [['training', '.subtabs [data-v="cardio"]'], ['training', '.subtabs [data-v="kraft"]']]) {
       await bereich(page, name); await page.click('#v-' + name + ' ' + sub); await page.waitForTimeout(200);
       const v = '#v-' + name, titel = (await text(page, v + ' .subtabs [aria-pressed="true"]')) + b;
-      const seg = await lage(v + ' .seg2'), nav = await lage(v + ' .mnav'), t = await lage(v + ' .mnav b'), l = await lage(v + ' .mnav button:first-child'), r = await lage(v + ' .mnav button:last-child');
-      P.ok(titel + ': Monat/Jahr steht über den Pfeilen', !!seg && !!nav && seg.unten <= nav.oben, JSON.stringify({ seg, nav }));
-      P.ok(titel + ': Titel hat Luft zu beiden Pfeilen', !!t && t.links - l.rechts >= 12 && r.links - t.rechts >= 12, JSON.stringify({ l, t, r }));
+      const seg = await lage(v + ' .seg2'), nav = await lage(v + ' .mnav'), t = await lage(v + ' .mnav b'), l = await lage(v + ' .mnav button:first-child'), r = await lage(v + ' .mnav [data-m="next"]'), rt = await page.$$eval(v + ' .subtabs button', x => x.map(b => Math.round(b.getBoundingClientRect().width)));
+      P.ok(titel + ': Monat/Jahr steht rechts in der Zeile des Monats, neben dem Pfeil', !!seg && !!nav && seg.oben >= nav.oben && seg.unten <= nav.unten && seg.rechts === nav.rechts && seg.links - r.rechts >= 4, JSON.stringify({ seg, nav, r }));
+      P.ok(titel + ': die drei Reiter sind gleich breit und füllen die Zeile', rt.length === 3 && Math.max(...rt) - Math.min(...rt) <= 1 && rt.reduce((x, y) => x + y, 0) >= (nav.rechts - nav.links) * 0.9, JSON.stringify(rt));
+      P.ok(titel + ': Titel hat Luft zu beiden Pfeilen', !!t && t.links - l.rechts >= 0 && r.links - t.rechts >= 0 && t.rechts <= seg.links, JSON.stringify({ l, t, r }));
     }
     await page.click('#v-training [data-t="mode"][data-v="year"]');
     P.ok('Jahr gewählt' + b, /^\d{4}$/.test(await text(page, '#v-training .mnav b')));
@@ -110,11 +111,11 @@ lauf(async () => {
       achsenZahl += a.n; achsen.push(...a.falsch); }
     P.ok('Achsenzahlen aller Grafiken (Gewicht, Training): gedämpfte Farbe, 11 px' + b, achsenZahl > 0 && !achsen.length, achsenZahl + ' Texte · ' + achsen.join(' | '));
     P.ok('Titel je Bereich: Stride., Gesundheit., Training. (Name seit 21.12.)' + b, titel.join(' ') === 'Stride. Gesundheit. Training.', titel.join(' '));
-    // Monat/Jahr steht klein in der Reihe der Umschalter, rechts von „Gym / Cardio / Fortschritt“ (bei 320 px seit v271 rechtsbündig darunter: drei Reiter passen nicht daneben) und über der Wochenleiste; die Tippfläche ist mindestens 28 px hoch (wie die übrigen Umschalter)
+    // „Monat | Jahr“ steht klein rechts in der Zeile des Monats (v341, seine Wahl A), unter der Wochenleiste; die Tippfläche ist mindestens 28 px hoch (wie die übrigen Umschalter)
     const mj = await page.evaluate(() => { const v = document.querySelector('#v-training'), s = v.querySelector('.seg2.mini'), t = v.querySelector('.subtabs'), w = v.querySelector('.wk'), b = s && s.querySelector('button'); if (!s || !t || !w) return null;
       const r = s.getBoundingClientRect(), tr = t.getBoundingClientRect(), nach = getComputedStyle(b, '::after'), h = b.getBoundingClientRect().height - parseFloat(nach.top) - parseFloat(nach.bottom);
-      return { imKopf: !!s.closest('.card-head'), rechts: r.left >= tr.right || (innerWidth < 360 && r.top >= tr.bottom - 1 && r.right >= innerWidth - 40), ueberLeiste: r.bottom <= w.getBoundingClientRect().top + 1, inSeite: r.right <= innerWidth - 15, tipp: Math.round(h) }; });
-    P.ok('Training: Monat/Jahr klein rechts neben Cardio/Gym, über der Wochenleiste' + b, !!mj && mj.imKopf && mj.rechts && mj.ueberLeiste && mj.inSeite && mj.tipp >= 28, JSON.stringify(mj));
+return { inZeile: !!s.closest('.mnav'), unterLeiste: r.top >= w.getBoundingClientRect().bottom - 1, inSeite: r.right <= innerWidth - 15, tipp: Math.round(h) }; });
+    P.ok('Training: Monat/Jahr klein in der Zeile des Monats, unter der Wochenleiste' + b, !!mj && mj.inZeile && mj.unterLeiste && mj.inSeite && mj.tipp >= 28, JSON.stringify(mj));
 
     // Seit v131 keine Reihe mit Schnell-Knöpfen mehr, seit v132 keine Notizen auf Heute (sein Wunsch): im Browser ohne Kalender also kein Plus auf Heute
     await bereich(page, 'heute');

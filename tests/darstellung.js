@@ -79,7 +79,7 @@ lauf(async () => {
     await page.click('#v-gewicht [data-g="sub"]:has-text("Schlaf")'); await kurz(page);
     await page.click('#v-gewicht [data-g="schlaf"]'); await kurz(page);
     await page.click('#sl-body .sl-v'); await kurz(page);
-    const sl = await page.evaluate(() => { const h = document.querySelector('#sl-body .sl-hero'), c = h && h.nextElementSibling; return h && c ? Math.round(c.getBoundingClientRect().top - h.getBoundingClientRect().bottom) : -1; });
+    const sl = await page.evaluate(() => { const h = document.querySelector('#sl-body .sl-zwei'), c = h && h.nextElementSibling; return h && c ? Math.round(c.getBoundingClientRect().top - h.getBoundingClientRect().bottom) : -1; });
     p.ok('Schlaf, Trend: Abstand zwischen großer Zahl und Graph' + B, sl >= 10, String(sl));
     await zu(page);
 

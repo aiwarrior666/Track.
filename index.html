@@ -2237,7 +2237,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v340</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v341</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -11697,12 +11697,13 @@ function stTraining(tag) {
   return l;
 }
 /* Training, das nur die Uhr kennt (v341; an zwei seiner Tage geprüft: Ein Intervall-Training stand in Stride. nirgends, sein Puls und die Stunden danach aber im Stress):
-   1. Im Hintergrund misst die Uhr den Puls alle paar Minuten, in einem laufenden Training alle paar Sekunden (Apple DTS, Forum 770968): ab 10 Minuten mit höchstens 20 s Abstand, Pausen bis 3 min zählen mit.
+   1. Im Hintergrund misst die Uhr den Puls alle paar Minuten, in einem laufenden Training alle paar Sekunden (Apple DTS, Forum 770968): ab 10 Minuten mit höchstens 20 s Abstand, Pausen bis 3 min zählen mit;
+      der mittlere Puls darin mindestens 20 % der Pulsreserve, damit dichtes Messen in Ruhe kein Training wird.
    2. Ohne gestartetes Training: ab 10 Minuten durchgehend über 60 % der Pulsreserve; das schafft nur Sport. hr nach Zeit sortiert → [[von, bis], …] */
 function stVonUhr(hr, ruhe, mx) {
   const l = [], aus = [], M = 6e4; let a = 0;
   for (let i = 1; i <= hr.length; i++) { if (i < hr.length && hr[i][0] - hr[i - 1][0] <= 2e4) continue; if (hr[i - 1][0] - hr[a][0] >= M / 2) { const v = l[l.length - 1]; if (v && hr[a][0] - v[1] <= 3 * M) v[1] = hr[i - 1][0]; else l.push([hr[a][0], hr[i - 1][0]]); } a = i; }
-  l.forEach(w => { if (w[1] - w[0] >= 10 * M) aus.push(w); });
+  l.forEach(w => { if (w[1] - w[0] >= 10 * M && (erMed(hr.filter(q => q[0] >= w[0] && q[0] <= w[1]).map(q => q[1])) - ruhe) / (mx - ruhe) >= 0.2) aus.push(w); });
   let s = -1; for (let i = 0; i <= hr.length; i++) { const h = i < hr.length && (hr[i][1] - ruhe) / (mx - ruhe) >= 0.6; if (h && s < 0) s = i; if (!h && s >= 0) { if (i - s >= 3 && hr[i - 1][0] - hr[s][0] >= 10 * M) aus.push([hr[s][0], hr[i - 1][0]]); s = -1; } }
   return aus;
 }
@@ -11782,6 +11783,7 @@ function stMerken() {
   if (['sz', 'sm', 'sv'].every(k => JSON.stringify(alt[k]) === JSON.stringify(y[k]))) return;
   stSchreib({ [tag]: y });
 }
+const stSz = t => { const y = T.kp[t]; return y && y.sv === 2 ? y.sz : null; };   // zum Vergleich nur Tage nach derselben Regel; ältere rechnet stNachholen nach
 const stZahlen = s => ({ sz: [s.av, s.wach, s.schlaf, s.hi, s.lo], sm: s.m, sv: 2 });   // sv 2: gerechnet wie seit v341 (immer alles, nur ohne Training)
 function stSchreib(kp) {
   /* wie nqAntwort (v299): ein stehendes „Rückgängig“ bleibt gültig, der gemerkte Stand davor und danach bekommt den Stress auch (Prüfer 19.12.) */
@@ -11880,7 +11882,7 @@ function stKarteHTML() {
   const lh = ST.dat.hr[ST.dat.hr.length - 1][0];
   /* Seine Wahl 1C (20.12.): Läuft ein Training (bis 12 Std wie stTraining, seit v341 auch eins, das nur die Uhr kennt), bleibt die Zahl der letzte Wert davor; die Zeile sagt „Training seit HH:MM“,
      die Linie trägt ein Band vom Beginn bis jetzt */
-  const tz = stZeiten(ST.dat, ST.dat.tag).pop(), tr = K.live && Date.now() - liveAb(K.live) <= 432e5 ? liveAb(K.live) : tz && tz[1] >= lh && Date.now() - lh < 3e5 ? tz[0] : null;
+  const tz = stZeiten(ST.dat, ST.dat.tag).pop(), tr = K.live && Date.now() - liveAb(K.live) <= 432e5 ? liveAb(K.live) : tz && tz[1] === lh && Date.now() - lh < 3e5 ? tz[0] : null;   // tz endet genau an der jüngsten Messung: Die Uhr misst noch dicht
   const j = s.jetzt, w = stStufe(j.v), zahl = (x, n) => '<span class="st-zl"><b class="st' + stStufe(x) + '">' + x + '</b><small>' + n + '</small></span>';
   const m0 = stNull(ST.dat.tag), W = 140, H = 44, X = t => (t - m0) / stLang(m0) * W, Y = x => H - 2 - x / 100 * (H - 4), line = kurve(stDuenn(q, W).map(x => [X(x.t), Y(x.v)])), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
   return secHTML(NAM.stress) + '<button type="button" class="card st-card st-kB" data-h="stress" data-g="stress" aria-label="' + NAM.stress + ' ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
@@ -11912,7 +11914,7 @@ const ST_SY = { mond: '<path class="voll" d="M10.2 7.9A4.9 4.9 0 0 1 4.1 1.8 4.9
 function stBlattHTML() {
   const q = stViertel(), s = stTag(q), d = ST.dat; if (!s) return '<p class="note">' + (HUELLE ? 'Stress wird geladen …' : 'Stress kommt aus der iPhone-App.') + '</p>';
   const tag = d.tag, x = T.kp[tag] || {}, lh = d.hr[d.hr.length - 1], hl = (stBasis(tag).nz != null ? d.hz || [] : []).concat(d.hv).sort((a, b) => a[0] - b[0]), lv = hl[hl.length - 1];   // die jüngste HRV-Messung, RMSSD oder SDNN (stViertel rechnet mit beiden)
-  const alle = []; for (let i = 30; i >= 0; i--) { const k = keyOf(addDays(parseKey(tag), -i)), y = (T.kp[k] || {}).sz; if (y && y[0] != null) alle.push([k, y[0]]); }
+  const alle = []; for (let i = 30; i >= 0; i--) { const k = keyOf(addDays(parseKey(tag), -i)), y = stSz(k); if (y && y[0] != null) alle.push([k, y[0]]); }
   const b = hBand(alle, tag, 6), satz = !b ? 'Dein üblicher Bereich steht nach 7 Tagen mit Messungen.' : s.av > b[1] ? 'Dein Stress liegt heute über deinem üblichen Bereich. Ein paar ruhige Minuten, ein Spaziergang oder langsames Atmen holen ihn herunter.' : s.av < b[0] ? 'Ein ruhiger Tag: Dein Stress liegt unter deinem üblichen Bereich.' : 'Ein typischer Tag: Dein Stress liegt in deinem üblichen Bereich. Im Moment musst du nichts tun.';
   let h = '<div class="st-kopfg">' + stBogen(s.jetzt.v, true) + '</div><div class="figs">' + (lv ? fig(kg(lv[1], 0), 'ms', 'Letzte HRV · ' + nUhr(lv[0])) : '') + fig(kg(lh[1], 0), '/min', 'Letzter Puls · ' + nUhr(lh[0])) + '</div><p class="note st-satz">' + satz + '</p>';
   /* der Tag: 0 bis 24 Uhr, der Schlaf grau hinterlegt, Linien an den Stufen */
@@ -11934,7 +11936,7 @@ function stBlattHTML() {
   h += secHTML('Heute') + '<div class="a-graph w-graph st-tag"><svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Stress heute"' + scrubAttr(qz.map((v, i) => [pts[i][0], pts[i][1], nUhr(v.t) + ' · ' + v.v + ' ' + ST_WORT[stStufe(v.v)] + (v.n ? ' · Schlaf' : '')]), 'st-svg') + '>' + g + '</svg></div>';
   const sum = s.m[0] + s.m[1] + s.m[2];
   h += '<div class="card st-zeit">' + [2, 1, 0].map(i => '<div class="st-zz st' + i + '"><span>' + ST_WORT[i].replace(/^./, c => c.toUpperCase()) + '</span><i><em style="width:' + (s.m[i] / sum * 100).toFixed(1) + '%"></em></i><b>' + Math.round(s.m[i] / sum * 100) + '<small>%</small></b><small>' + slHM(s.m[i]) + '</small></div>').join('') + '</div>';
-  const tr = [['Stresswert', 0], ['Wach', 1], ['Im Schlaf', 2]].map(([n, i]) => { const l = []; for (let k = 30; k >= 0; k--) { const t = keyOf(addDays(parseKey(tag), -k)), y = (T.kp[t] || {}).sz; if (y && y[i] != null) l.push([t, y[i]]); }
+  const tr = [['Stresswert', 0], ['Wach', 1], ['Im Schlaf', 2]].map(([n, i]) => { const l = []; for (let k = 30; k >= 0; k--) { const t = keyOf(addDays(parseKey(tag), -k)), y = stSz(t); if (y && y[i] != null) l.push([t, y[i]]); }
     const v = [s.av, s.wach, s.schlaf][i]; if (v == null) return ''; const bb = hBand(l, tag, 6), st = !bb ? '' : v > bb[1] ? 'über normal' : v < bb[0] ? 'unter normal' : 'normal', c = st === 'über normal' ? ' aus' : st === 'unter normal' ? ' gut' : '';
     return '<div class="gwk' + c + '" role="group" style="--pg:' + ST_F[stStufe(v)] + '"><span class="nw-n">' + n + '</span><b>' + v + '</b>' + (bb ? nLeiste(v, { m: (bb[0] + bb[1]) / 2, lo: bb[0], hi: bb[1] }) : '') + (st ? '<span class="gw-s' + (c ? ' gw-' + c.trim() : '') + '">' + st + '</span>' : '') + '</div>'; }).join('');
   return h + (tr ? secHTML('Schnitt') + '<div class="gw-raster drei">' + tr + '</div>' : '');

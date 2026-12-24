@@ -18,7 +18,7 @@ function naechte() {
   return kp;
 }
 const daten = kp => ({ S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: { '2026-12-08': 80.4, '2026-12-09': 80.1 } }, T: { runs: {}, hk: {}, vo: {}, kp } });
-const legende = page => page.$$eval('#v-gewicht .ph-l > div', l => l.map(d => d.innerText.replace(/\s+/g, ' ').trim()));
+const legende = page => page.$$eval('#v-gewicht .ph-l > *', l => l.map(d => [...d.children].filter(x => !x.classList.contains('gw-s')).map(x => x.innerText).join(' ').replace(/\s+/g, ' ').trim()));   // ohne das Wort (normal …), das eigene Prüfungen hat
 /* Seit 18.12. (PLAN-GESUNDHEIT.md): Kacheln der Nacht stehen bei „Erholung“, Dauer, Phasen und Schlaf-Werte bei „Schlaf“; die Hilfen wechseln vorher dorthin */
 const seite = async (page, v) => { const b = await page.$('#v-gewicht [data-g="sub"][data-v="' + v + '"]'); if (b && (await b.getAttribute('aria-pressed')) !== 'true') { await b.click(); await page.waitForTimeout(80); } };
 /* Zurück in die Übersicht „Schlaf“; aus einer Kachel direkt geöffnet gibt es seit v331 kein „‹ Schlaf“: dann schließen und über die große Zahl öffnen */
@@ -50,8 +50,8 @@ lauf(async () => {
     await page.click('#v-gewicht [data-g="sub"][data-v="nacht"]'); await page.waitForTimeout(80);
     /* Auftrag 19.12.: ohne „· x min wach“ (steht in den Phasen), Kacheln mit Schlafscore (breit), Bilanz, Bedarf; „Schlaf“ raus, Kern rein */
     gleich('Schlaf: oben groß die geschlafene Zeit (REM + Kern + Tief = 410 min, nicht sl), darunter nur die Spanne', [await text(page, '#v-gewicht .n-hero .date'), await text(page, '#v-gewicht .n-hero .num'), await text(page, '#v-gewicht .n-hero .sub')], ['Geschlafen', '6:50', '23:30–07:00']);
-    gleich('Schlaf: Werte als Kacheln (Schlafscore, Schlafbilanz, Schlafbedarf …, Kern statt Schlaf), Tipp öffnet „Schlaf im Einzelnen“', await page.$$eval('#v-gewicht .gwk > .nw-n', l => l.map(b => b.textContent)),
-      ['Schlafscore', 'Schlafbilanz', 'Schlafbedarf', 'Eingeschlafen', 'Aufgewacht', 'Tief', 'REM', 'Kern', 'Effizienz', 'Rhythmus']);
+    gleich('Schlaf: Werte als Kacheln (seit v341 ohne Tief, REM und Kern: ihr Stand steht in der Phasenkarte), Tipp öffnet „Schlaf im Einzelnen“', await page.$$eval('#v-gewicht .gwk > .nw-n', l => l.map(b => b.textContent)),
+      ['Schlafscore', 'Schlafbilanz', 'Schlafbedarf', 'Eingeschlafen', 'Aufgewacht', 'Effizienz', 'Rhythmus']);
     gleich('Schlafphasen ohne App: nur die Anteile aus den gespeicherten Minuten (Reihenfolge wie die Reihen: Wach, REM, Kern, Tief)', [await legende(page), !!(await page.$('#v-gewicht .ph-svg')), await page.$$eval('#v-gewicht .ph-bar i', l => l.length)],
       [['Wach 5 % 20min', 'REM 22 % 1h 35min', 'Kern 53 % 3h 50min', 'Tief 20 % 1h 25min'], false, 4]);
     await page.click('#v-gewicht [data-g="sub"][data-v="erholung"]'); await page.waitForTimeout(80);
@@ -554,22 +554,23 @@ lauf(async () => {
     await page.click('#sl-body .sl-v[data-slm="pt"]'); await page.waitForTimeout(400);
     gleich('Tipp auf Tief: Ebene „Tief“ mit Zurück, Zeitraum wie überall', [await titel(), await page.$$eval('#sl-body [data-slr]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')))], [['Tief', true], ['4 W*', '3 M', '6 M', '1 J', 'Alles']]);
     /* 28 Nächte: (120 + 27 × 60 + 118) / 28 = 66,4 → 1:06; davor (28 × 60 + 122) / 28 = 64,4 → +2 */
-    gleich('Ø 4 Wochen 1:06, +2 min grün zu den 4 Wochen davor', [await text(page, '#sl-body .sl-hero .date'), await text(page, '#sl-body .sl-hero .num'), await text(page, '#sl-body .sl-hero .sub'),
-      await page.$eval('#sl-body .sl-hero .sub span', e => e.className)], ['Ø 4 Wochen', '1:06', '+2 min zu den 4 Wochen davor', 'up']);
+    /* Seine Wahl B (24.12.): links die letzte Nacht mit ihrem Stand, rechts der Schnitt. 2:00 liegt über dem Bereich der 30 Nächte davor (alle 60 oder 122 min) */
+    gleich('oben zwei Zahlen: Letzte Nacht 2:00 über normal, Ø 4 Wochen 1:06 mit +2 min grün gegen davor', await page.$$eval('#sl-body .sl-zwei .sl-hero', l => l.map(s => [s.querySelector('.date'), s.querySelector('.num'), s.querySelector('.sub')].map(x => x.innerText.trim()).concat(s.querySelector('.sub span').className))),
+      [['Letzte Nacht', '2:00', 'über normal', 'gw-s gw-gut'], ['Ø 4 Wochen', '1:06', '+2 min gegen davor', 'up']]);
     gleich('Kurve 4 Wochen: ein Punkt je Nacht, Linie, Ablesen je Nacht', await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg'); return [s.querySelectorAll('.sl-pt').length, !!s.querySelector('.sl-gl'), !!s.querySelector('.sl-fl'), JSON.parse(s.dataset.pts).pop()[2]]; }),
       [28, true, true, '9. Dez. · 2:00 Std']);
     gleich('Bestwerte: meistes Tief und längstes am Stück mit Pokal, Anteil am Schlaf', await page.$$eval('#sl-body .sl-bz', l => l.map(z => z.innerText.replace(/\s+/g, ' ').trim() + (z.querySelector('.pokal') ? '🏆' : ''))),
       ['Am meisten Tief in einer Nacht 9. Dezember 2026 2:00 Std🏆', 'Längstes Tief am Stück 9. Dezember 2026 0:50 Std🏆', 'Anteil am Schlaf üblich 13–23 % 17 %']);
     await page.click('#sl-body [data-slr="180"]'); await page.waitForTimeout(150);
-    gleich('6 M: gespeichert, Ø 6 Monate, Fläche je Woche (26 Wochen)', [(await gespeichert(page)).E.slr, await text(page, '#sl-body .sl-hero .date'), await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg');
+    gleich('6 M: gespeichert, Ø 6 Monate, Fläche je Woche (26 Wochen)', [(await gespeichert(page)).E.slr, await text(page, '#sl-body .sl-hero + .sl-hero .date'), await page.evaluate(() => { const s = document.querySelector('#sl-body .sl-tr svg');
       return [!!s.querySelector('.sl-fl'), s.querySelectorAll('.sl-pt').length, JSON.parse(s.dataset.pts).length, /^\d+\.\d+\.–\d+\.\d+\. · Ø /.test(JSON.parse(s.dataset.pts).pop()[2])]; })], [180, 'Ø 6 Monate', [true, 0, 26, true]]);
     gleich('6 M: Spanne oben beginnt wie die Achse (26 volle Wochen)', await page.evaluate(() => { const t = [...document.querySelectorAll('#sl-body .sl-tr svg > text')].map(x => x.textContent);
       return [document.querySelector('#sl-body .a-range .note').textContent.startsWith([...document.querySelectorAll('#sl-body .sl-tr svg > text')].find(x => x.getAttribute('text-anchor') === 'start').textContent), t[t.length - 1]]; }), [true, 'heute']);
     await slZurueck(page); await page.waitForTimeout(400);
     gleich('zurück auf die Nacht', await titel(), ['Schlaf', false]);
     await page.evaluate(() => document.querySelector('#v-gewicht .gwk[data-v="bett"]').click()); await page.waitForTimeout(400);   // seit 19.12. über die Kachel auf der Seite
-    gleich('Eingeschlafen: Uhrzeit, ohne Fläche, Bestwerte früh/spät/Wochenende', [(await titel())[0], await text(page, '#sl-body .sl-hero .num'), await page.evaluate(() => !document.querySelector('#sl-body .sl-tr .sl-fl')),
-      await page.$$eval('#sl-body .sl-bz .l > span', l => l.map(x => x.textContent))], ['Eingeschlafen', '23:30', true, ['Am frühesten', 'Am spätesten', 'Am Wochenende']]);
+    gleich('Eingeschlafen: Uhrzeit, ohne Fläche, Bestwerte früh/spät/Wochenende', [(await titel())[0], await page.$$eval('#sl-body .sl-hero .num', l => l.map(b => b.textContent)), await page.evaluate(() => !document.querySelector('#sl-body .sl-tr .sl-fl')),
+      await page.$$eval('#sl-body .sl-bz .l > span', l => l.map(x => x.textContent))], ['Eingeschlafen', ['23:30', '23:30'], true, ['Am frühesten', 'Am spätesten', 'Am Wochenende']]);
     await slZurueck(page); await page.waitForTimeout(400);
     await page.evaluate(() => document.querySelector('#v-gewicht .gwk[data-v="wz"]').click()); await page.waitForTimeout(400);
     gleich('Wach gewesen: Nächte ohne Aufwachen im Zeitraum', await page.$$eval('#sl-body .sl-bz .l > span', l => l.map(x => x.textContent)), ['Nächte ohne Aufwachen', 'Am häufigsten wach']);
