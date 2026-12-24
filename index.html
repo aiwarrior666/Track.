@@ -4380,7 +4380,7 @@ const tdoc = patchDoc(() => T, v => { T = normT(v); });
 
 const fmtPace = sk => { const t = Math.round(sk); return Math.floor(t / 60) + ':' + pad(t % 60); };
 const fmtDauer = s => Math.round(s) >= 3600 ? fmt(Math.round(s)) : fmtPace(s);   /* erst runden, dann entscheiden: 59:59,7 ist „1:00:00“, nicht „60:00“ (Audit 21.12., T1e-9) */   // Audit 18.12.: Dauer ab einer Stunde als 1:05:00 statt 65:00
-const fmtHM = s => { const m = Math.round(s / 60); return Math.floor(m / 60) + ':' + pad(m % 60) + ' h'; };
+const fmtHM = s => { const m = Math.round(s / 60); return Math.floor(m / 60) + ':' + pad(m % 60) + ' Std'; };   // „Std“ wie bei Schlaf und Phasen (bis v337 „h“)
 const kmf = m => (m / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 /* Effizienz = Meter pro Herzschlag = Strecke / (Dauer in Minuten x Puls) */
 const effOf = (m, s, hr) => hr ? m / (s / 60 * hr) : null;
@@ -5842,9 +5842,9 @@ function kPeriod(pre, mos) {   // mos: Ablage für kHist je Übung, damit die Ja
 const kRek = pre => kDates().filter(d => d.slice(0, pre.length) === pre && !istDl({ d })).reduce((a, d) => a + kDay(d).filter(x => recOf(x.sets, kHist(x.id).filter(q => q.d < d), exBw(x.id, d))).length, 0);
 /* Statistik im Jahr (v152, sein Wort 28.11.: „Möglichkeit geben auf Wechseln der Statistik, z. B. Verbesserung Kurve etc., was Sinn macht“ und „gleiches bei Cardio“):
    je Monat als Balken, was sich zählen lässt, als Kurve, was ein Mittel ist. Die Wahl bleibt (E.kStat, E.cStat). */
-const KSTAT = [['n', 'Einheiten pro Monat', 'b', v => v + (v === 1 ? ' Einheit' : ' Einheiten')], ['dur', 'Trainingszeit pro Monat', 'b', v => kg(v, 1) + ' h'], ['rek', 'Rekorde pro Monat', 'b', v => v + (v === 1 ? ' Rekord' : ' Rekorde')],
+const KSTAT = [['n', 'Einheiten pro Monat', 'b', v => v + (v === 1 ? ' Einheit' : ' Einheiten')], ['dur', 'Trainingszeit pro Monat', 'b', v => kg(v, 1) + ' Std'], ['rek', 'Rekorde pro Monat', 'b', v => v + (v === 1 ? ' Rekord' : ' Rekorde')],
   ['bes', 'Sätze besser pro Monat', 'b', v => v + (v === 1 ? ' Satz besser' : ' Sätze besser')], ['kraft', 'Kraft je Monat', 'k', v => (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '') + kg(Math.abs(v), 1), [0.5, 1, 2, 5, 10, 20, 50], '%']];
-const CSTAT = [['km', 'Kilometer pro Monat', 'b', v => kg(v, 1) + ' km'], ['n', 'Läufe pro Monat', 'b', v => v + (v === 1 ? ' Lauf' : ' Läufe')], ['zeit', 'Laufzeit pro Monat', 'b', v => kg(v, 1) + ' h'],
+const CSTAT = [['km', 'Kilometer pro Monat', 'b', v => kg(v, 1) + ' km'], ['n', 'Läufe pro Monat', 'b', v => v + (v === 1 ? ' Lauf' : ' Läufe')], ['zeit', 'Laufzeit pro Monat', 'b', v => kg(v, 1) + ' Std'],
   ['pace', 'Pace je Monat', 'k', v => fmtPace(v), [5, 10, 15, 30, 60, 120], '/km', -1], ['eff', 'Effizienz je Monat', 'k', v => kg(v, 2), [0.01, 0.02, 0.05, 0.1, 0.2, 0.5], '']];
 const kStat = () => KSTAT.some(q => q[0] === E.kStat) ? E.kStat : 'n';
 const cStat = () => CSTAT.some(q => q[0] === E.cStat) ? E.cStat : 'km';
@@ -5868,7 +5868,7 @@ function kTiles(s, pre) {
     if (k === 'tempo') return fig(s.tp ? '<span class="' + s.tp.c + '">' + s.tp.t + '</span>' : '–', '', 'Tempo' + (s.tp ? INFO('k-tempo') : ''));
     if (k === 'kjk') { const j = kjkPeriode(pre); return fig(j ? kjkText(j) : '–', '', 'Kraft je kg' + (j ? INFO('k-kjk') : '')); }
     if (k === 'bes') return fig(s.cmp ? String(s.bes) : '–', '', s.bes === 1 ? 'Satz besser' : 'Sätze besser');
-    if (k === 'dur') return fig(s.dur >= 60 ? fmtHM(s.dur) : '–', '', 'Trainingszeit');
+    if (k === 'dur') return fig(s.dur >= 60 ? wo(fmtHM(s.dur)) : '–', '', 'Trainingszeit');
     if (k === 'rek') { const n = kRek(pre); return fig(String(n), '', n === 1 ? 'Rekord' : 'Rekorde'); }
     if (k === 'avg') { const m = ds.map(d => ((K.meta || {})[d] || {}).dur || 0).filter(x => x >= 60); return fig(m.length ? Math.round(m.reduce((a, b) => a + b, 0) / m.length / 60) + ' min' : '–', '', 'Ø Dauer'); }
     if (k === 'woche') {
