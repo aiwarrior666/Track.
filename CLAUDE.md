@@ -15,8 +15,9 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
   - zu Symbol, Startbildern, Kalender, Wochenleiste und Funktionen im Überblick: „Projekt und Aufbau“.
 - `ARCHIV.md`: Verlauf (ältere Versionen, Herleitungen, Zitate, Verworfenes). Nicht zu Beginn lesen, nur bei Bedarf durchsuchen; Überholtes aus den anderen Dateien kommt hierher statt ganz weg.
 - `PLAN-BELASTUNG.md`: Schlafscore, Belastung, Stress samt Quellen (Auftrag 19.12., Scheibe 7); vor Arbeit daran lesen.
-- `PLAN-AUSBAU.md`: Planer und Finanzen ausgebaut (Repo `aiwarrior666/Planer.`), was als Daten und Dienst bleibt; vor Arbeit an Stand, Eingang, Sicherung, Server lesen. Nicht wieder einbauen.
-- `PLAN-SERVER.md`: Plan Track. → Server (Daten für Claude, Rückweg als Notizen); vor jeder Arbeit daran lesen und nachziehen.
+- `PLAN-TRAINING.md`: Generator Gym und Laufen, Plan-Bewertung (nichts gebaut); vorher lesen.
+- `PLAN-AUSBAU.md`: Planer und Finanzen ausgebaut (Repo `aiwarrior666/Planer.`), was bleibt; vor Arbeit an Stand, Eingang, Sicherung, Server lesen. Nicht wieder einbauen.
+- `PLAN-SERVER.md`: Plan Track. → Server; vor jeder Arbeit daran lesen und nachziehen.
 - `IPHONE.md`: vor jeder Arbeit an `ios/`, am Abschnitt „iPhone-Hülle“ im Script, am Bau, und bevor ihm etwas zu AltStore, Xcode, Kurzbefehlen, Widget, Health oder Sicherung gesagt wird.
 - Nach jedem Arbeitsschritt `PROGRESS.md` nachziehen (unter „Aktueller Stand“ nur die letzten fünf Versionen, die älteste nach `ARCHIV.md`, ihr Offenes in die Abschnitte darunter). Neue Entscheidungen mit kurzem Warum in den passenden Abschnitt der Nachschlagewerke; hierher nur, was jede Sitzung braucht. Veraltetes ersetzen statt anhängen; Stichpunkte, keine Code-Blöcke, keine Logs. Nach jedem veröffentlichten Thema Erledigtes und Doppeltes streichen.
 - Sichern: nach jedem Arbeitsschritt committen und hochladen, auch Zwischenstände (die Cloud-Umgebung wird nach einer Pause gelöscht). Am Ende jedes Chats die Projektdateien nachziehen, auch ohne Änderung am Code (seine Antworten, was er am iPhone sah, offene Fragen). Bei „zusammenfassen“, „compact“ oder „Pause“: erst nachziehen und hochladen, dann kurz bestätigen.

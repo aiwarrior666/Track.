@@ -21,6 +21,7 @@ Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn 
 - Umgebung: seit 25.11. abends „Meine-App“ (persönlich, für dieses Repository; erlaubt zusätzlich gainsfire.app, gainsfire.com, gainsfire.help, apps.apple.com), vorher „Default“. `node tests/live.js` geht dort nicht (Pages-Adresse nicht erlaubt); Ersatz: der Lauf „pages build and deployment“ bei GitHub (`actions_list`). Die Suche im Netz (WebSearch) geht.
 
 ## Offen: seine Entscheidung, seine Antwort oder nächste Sitzung (aus v298 bis v324)
+- **Paket „großer Umbau“ (24.12. nachts): gesperrt, bis er freigibt.** Elf Punkte mit Tafeln in `WUENSCHE.md`, seine Wahl fehlt bei 3, 4 und 6 bis 11; der Generator für Gym und Laufen steht in `PLAN-TRAINING.md`. In öffentliche Notizen keine Namen anderer Apps mehr schreiben (sein Wort: am Ende Umbau, der keinen Halt gibt).
 - **Tafeln nach v331 (22.12.), seine Wahl:** 1 B und 6 A gebaut (v332). 2 (Vitalwerte), 3 („mäßig erholt“), 4 (Farben der Schlafphasen), 5 (Seite eines Laufs) bleiben, wie sie sind; nicht wieder vorschlagen.
 - **Design-Check Runde 3 (andere Sitzung, 22.12.; Liste im Gedächtnis, `projects/track/log.md`):** in v332 auf sein Wort bewusst nicht gebaut („ignoriere die andere Design-Sitzung“). Nur auf sein Wort aufgreifen; einiges davon ist durch v331 und v332 schon anders.
 - **GitHub (22.12.):** Settings → Pages → Source auf „GitHub Actions“ stellen; erst dann halten rote Tests eine Veröffentlichung auf (dauert danach rund 8 Minuten). Bis dahin wie bisher.

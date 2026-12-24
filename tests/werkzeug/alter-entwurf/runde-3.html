@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Alter aus Lichtpunkten</title>
+<meta name="claude:search" content="Ruhige, kleine Entwürfe für die Anzeige des biologischen Alters in einer Gesundheits-App: Punktring, Doppelhelix und Welle aus Lichtpunkten, dazu die frühere Punktkugel. Man wechselt zwischen den Entwürfen und vier Farbstufen. Dunkle Seite mit leiser Bewegung und einer Liste der Teile darunter, erfundene Beispielwerte.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@600&display=swap">
+<style>
+:root,:root[data-theme]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0A0A0B;color:#F5F5F7;font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:460px;margin:0 auto;padding:20px 16px 32px;display:grid;gap:16px}
+h1{font:600 34px/1.05 Outfit,Inter,sans-serif;margin:0}h1 i{color:#3B82F6;font-style:normal}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;background:#17171A;border-radius:24px;box-shadow:inset 0 0 0 1px #26262b}
+.seg button{appearance:none;border:0;background:none;color:#8A8A90;font:500 15px Inter,sans-serif;height:46px;border-radius:24px;cursor:pointer;display:flex;gap:7px;align-items:center;justify-content:center;padding:0 4px}
+.seg button[aria-pressed=true]{color:#F5F5F7;background:#212124;box-shadow:inset 0 0 0 1px #4a4a52}
+.seg button:focus-visible{outline:2px solid #7AA7FF;outline-offset:2px}
+.gross button{font:600 20px Outfit,Inter,sans-serif}.gross button:first-child{font:500 15px Inter,sans-serif}
+.p{width:10px;height:10px;border-radius:50%;flex:none}
+.buehne{position:relative;height:232px;transition:height .3s}.buehne.heute{height:330px}.buehne.linie{height:206px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zahl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.zahl b{font-weight:300;font-size:46px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.zahl small{color:#A9A9B0;font-size:13px;margin-top:5px}.zahl span{font-weight:600;font-size:13px;margin-top:4px}.heute .zahl b{font-size:54px}.linie .zahl{place-content:start center;padding-top:6px}.linie .zahl b{font-size:58px}.linie .zahl span{font-size:15px}.blume .zahl b{font-size:34px}.blume .zahl small{display:none}.blume .zahl span{display:none}.unter{display:none;text-align:center;font-weight:600;font-size:15px;margin:-6px 0 0}.liste{background:#17171A;border-radius:24px;box-shadow:inset 0 0 0 1px #26262b;padding:4px 16px}.liste div{display:grid;grid-template-columns:104px minmax(0,1fr) 40px;gap:12px;align-items:center;height:48px;font-size:15px}.liste div+div{border-top:1px solid #232327}.liste em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.bahn{position:relative;height:3px;border-radius:2px;background:#2C2C30}.bahn i{position:absolute;top:0;bottom:0;border-radius:2px}.bahn b{position:absolute;top:-3px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#F5F5F7;box-shadow:0 0 0 2.5px #17171A}
+h2{font:600 24px/1.1 Outfit,Inter,sans-serif;margin:0}
+p{margin:6px 0 0;color:#B4B4BB}.klein{font-size:13px;color:#8A8A90;margin:0}
+@media(max-width:370px){.seg button{font-size:13px;gap:5px;padding:0 2px}.p{width:8px;height:8px}.zahl b{font-size:46px}.zahl span{font-size:13px}}
+</style></head><body><main>
+<h1>Alter<i>.</i></h1>
+<div class="seg gross" id="wahl" role="group" aria-label="Entwurf"></div>
+<div class="buehne" id="buehne"><canvas id="cv" role="img" aria-label="Animierte Form zum biologischen Alter"></canvas><div class="zahl"><b id="z"></b><small>Biologisches Alter</small><span id="d"></span></div></div>
+<p class="unter" id="u"></p>
+<div class="liste" id="liste"></div>
+<div class="seg" id="stufe" role="group" aria-label="Wie gut"></div>
+<div><h2 id="t"></h2><p id="s"></p></div>
+<p class="klein">Werte erfunden, echtes Alter 38,0.</p>
+</main><script>{
+const $=q=>document.getElementById(q),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,kl=(x,a=0,b=1)=>x<a?a:x>b?b:x,gl=(x,m,b)=>Math.exp(-(((x-m)/b)**2)),TAU=Math.PI*2;
+// Farbstufen: innen, Mitte, außen
+const F=[['#7E1D2A','#FF453A','#FF9A86'],['#7C5600','#FFD60A','#FFEFA0'],['#0B5A34','#30D158','#A6F5BC'],['#2F6BF0','#6366F1','#A78BFA']].map(l=>l.map(hex));
+const ramp=(f,u)=>u<.5?mix(f[0],f[1],u*2):mix(f[1],f[2],u*2-1);
+const ST=[{n:'Rot',a:43.1,g:[0,0,1,0,2,1,0]},{n:'Gelb',a:39.6,g:[1,2,0,1,2,1,1]},{n:'Grün',a:36.4,g:[2,3,1,2,2,3,2]},{n:'Signatur',a:33.2,g:[3,3,2,3,3,3,3]}],ECHT=38;
+const EN=[
+ {k:'Früher',kl:'heute',t:'Die Punktkugel',s:'Das Original aus der App, zum Vergleich. Die runde Kugel ist das, was an Whoop erinnert.'},
+ {k:'A',kl:'',t:'Punktring',s:'Dieselben Lichtpunkte, aber die Kugel ist offen: ein weicher Ring aus Staub, deine Zahl steht frei in der Mitte. Jeder Herzschlag schickt leise ein Licht herum.'},
+ {k:'B',kl:'linie',t:'Doppelhelix',s:'Dieselben Lichtpunkte als Erbgut, passend zum biologischen Alter. Sie dreht sich langsam unter deiner Zahl, der Herzschlag läuft als Licht hindurch.'},
+ {k:'C',kl:'linie',t:'Welle',s:'Dieselben Lichtpunkte als stilles Wasser unter deiner Zahl. Jeder Herzschlag ist wie ein Tropfen, der einen Kreis zieht.'}];
+const TEILE=['VO2max','Ruhepuls','Schritte','Kraft','Schlaf'],JA=[['+1,4'],['+0,6'],['−0,5'],['−1,2']];
+const cv=$('cv'),c=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,en=1,st=3,mf=F[3].map(x=>x.slice()),ml=Array(7).fill(1),mg=Array.from({length:7},()=>F[3].map(x=>x.slice())),unr=0,alt=ST[3].a,neu=0,tl=0,raf=0;
+const farb=(d,z,k)=>d.forEach((x,i)=>{for(let j=0;j<3;j++)x[j]+=(z[i][j]-x[j])*k});
+function masse(){const r=cv.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*q;cv.height=H*q;c.setTransform(q,0,0,q,0,0);if(still)bild(2e3)}
+const schein=(r,a)=>{const g=c.createRadialGradient(W/2,H/2,r*.2,W/2,H/2,r);g.addColorStop(0,css(mf[1],a));g.addColorStop(.55,css(mf[1],a*.35));g.addColorStop(1,css(mf[1],0));c.fillStyle=g;c.fillRect(0,0,W,H)};
+const zf=(i,p)=>((i*p)%997)/997*2-1,PH=58/60;
+const punkt=(x,y,r,f,a)=>{if(a<.02)return;c.globalAlpha=a>1?1:a;c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
+// Farben einmal je Bild vorrechnen: 0 dunkel bis 1 hell
+let pal=[];const palette=()=>{pal=Array.from({length:24},(_,i)=>css(ramp(mf,.22+.62*i/23),1))},fb=u=>pal[kl(u*23|0,0,23)];
+// Früher: die Kugel
+const KU=Array.from({length:1100},(_,i)=>{const y=1-2*(i+.5)/1100,q=Math.sqrt(1-y*y),f=i*2.39996323;return[Math.cos(f)*q,y,Math.sin(f)*q,zf(i,7919),zf(i,104729),zf(i,1299709)]});
+function kugel(t,k){const R0=Math.min(W,H)*.43,sch=t*PH,ph=sch%1,nr=sch|0,py=1-2*((nr*.618034)%1),pr=Math.sqrt(1-py*py),ax=Math.cos(nr*2.39996323)*pr,az=Math.sin(nr*2.39996323)*pr,ca=Math.cos(t*.3),sa=Math.sin(t*.3),cb=Math.cos(.35),sb=Math.sin(.35);c.globalCompositeOperation='lighter';
+ for(const q of KU){const wog=(Math.sin(3.1*q[0]+1.7*q[1]+t*.9)+Math.sin(2.3*q[1]-2.9*q[2]+t*.7)+Math.sin(2.7*q[2]+1.9*q[0]-t*.5))/3,we=still?0:gl(Math.acos(kl(q[0]*ax+q[1]*py+q[2]*az,-1,1)),ph*5.34,.24)*Math.pow(1-ph,1.5),rr=(1+.07*wog+.09*we)*k,x=q[0]*rr+q[3]*2.2*(1-k),y=q[1]*rr+q[4]*2.2*(1-k),z=q[2]*rr+q[5]*2.2*(1-k),x1=x*ca+z*sa,z1=-x*sa+z*ca,y1=y*cb-z1*sb,z2=y*sb+z1*cb,s=1/Math.max(.6,1.8-z2*.6),d=kl((z2+1)/2);
+  punkt(W/2+x1*R0*s*1.2,H/2+y1*R0*s*1.2,(.55+1.05*d)*(1+1.1*we),pal[13],.18+.6*d+.12*(wog+1)*d+.7*we)}
+ c.globalAlpha=1;c.globalCompositeOperation='destination-out';const v=c.createRadialGradient(W/2,H/2,0,W/2,H/2,R0*.66);v.addColorStop(0,'rgba(0,0,0,.92)');v.addColorStop(.7,'rgba(0,0,0,.75)');v.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=v;c.beginPath();c.arc(W/2,H/2,R0*.66,0,TAU);c.fill()}
+// A Punktring: offener Ring aus Staub, außen lockerer
+const RI=Array.from({length:1250},(_,i)=>{const a=i*2.39996323,b=i*.7548777*TAU,q=Math.abs(zf(i,7919));return[a%TAU,b,.05+.95*Math.pow(q,.8),zf(i,104729)]});
+function punktring(t,k){const R=84,sch=t*PH,ph=sch%1,ort=(sch|0)*2.39996323,ni=.34+.05*Math.sin(t*.23),cn=Math.cos(ni),sn=Math.sin(ni);c.globalCompositeOperation='lighter';
+ for(const q of RI){const a=q[0]+t*.10,wog=(Math.sin(2*a+t*.5)+Math.sin(3*a-t*.37))/2,br=(.17+.05*wog)*q[2],r=1.0+Math.cos(q[1]+t*.25)*br,z=Math.sin(q[1]+t*.25)*br*1.3,x=Math.cos(a)*r,y=Math.sin(a)*r,y1=y*cn-z*sn,z1=y*sn+z*cn,d=kl(.5+z1*.95),un=Math.abs(((a-ort)%TAU+TAU+Math.PI)%TAU-Math.PI),we=still?0:gl(un,ph*3.6,.42)*Math.pow(1-ph,1.3),s=1/(1-z1*.16),st2=(1-k)*q[3]*.7;
+  punkt(W/2+x*R*s*(1+st2),H/2+y1*R*s*1.06*(1+st2),(.5+.95*d)*(1+.55*we),fb(.12+.7*d+.3*we+.12*wog),k*((.2+.55*d)*(1.15-.55*q[2])+.55*we))}c.globalAlpha=1}
+// B Doppelhelix
+const HE=Array.from({length:760},(_,i)=>[((i*.618034)%1)*2-1,i%2,zf(i,7919),zf(i,104729),zf(i,15485863)]);
+function helix(t,k){const y0=H-46,B=Math.min(W*.46,190),ph=(t*PH*.5)%1,lauf=ph*2.8-1.4;c.globalCompositeOperation='lighter';
+ const p=(u,y,z,g,a)=>{const d=kl(.5+z*.5),rand=kl((1-Math.abs(u))*3.2),we=still?0:gl(u,lauf,.2)*.8;punkt(W/2+u*B,y0+y,(.55+1.0*d)*g*(1+.4*we),fb(.12+.72*d+.35*we),k*rand*((.16+.62*d)*a+.5*we))};
+ for(const q of HE){const w=q[0]*6.6+t*.38+q[1]*Math.PI,s=1+.09*q[2];p(q[0]+(1-k)*q[4]*.3,Math.sin(w)*32*s+q[3]*1.4,Math.cos(w)*s,1,1)}
+ for(let i=0;i<21;i++){const u=-1+(i+.5)/10.5,w=u*6.6+t*.38;for(let j=1;j<8;j++){const v=j/4-1;p(u,Math.sin(w)*32*v,Math.cos(w)*v,.8,.5)}}c.globalAlpha=1}
+// C Welle: Punkte als Wasserfläche
+function welle(t,k){const y0=H-96,sch=t*PH*.5,ph=sch%1,N=15,M=43;c.globalCompositeOperation='lighter';
+ for(let j=0;j<N;j++){const v=j/(N-1),s=.62+.62*v*v,yb=y0+14+74*Math.pow(v,1.25);
+  for(let i=0;i<M;i++){const u=(i+(j%2)*.5)/(M-1)*2-1,x=W/2+u*W*.5*s,ab=Math.hypot(u*1.5,(v-.42)*1.25),we=still?0:gl(ab,ph*1.9,.17)*Math.pow(1-ph,1.2),h=Math.sin(u*3.2+t*.42+v*2)*.55+Math.sin(u*5.1-t*.3-v*3.4)*.45,rand=kl((1-Math.abs(u))*2.4)*kl((1-v)*4+.12)*kl(v*3+.25);
+   punkt(x,yb-(h*7+we*9)*s,(.75+.85*v)*(1+.35*we),fb(.45+.35*(h+1)/2+.2*v+.4*we),k*rand*(.42+.5*(h+1)/2+.6*we))}}c.globalAlpha=1}
+const MAL=[kugel,punktring,helix,welle];
+function bild(jetzt){if(!neu)neu=tl=jetzt;const dt=Math.min(.05,(jetzt-tl)/1e3),t=still?3:(jetzt-neu)/1e3+3,k=still?1:1-Math.pow(1-kl((jetzt-neu)/1500),3),e=still?1:1-Math.pow(.02,dt),z=ST[st];tl=jetzt;
+ farb(mf,F[st],e);z.g.forEach((g,p)=>{farb(mg[p],F[g],e);ml[p]+=([.18,.45,.75,1][g]-ml[p])*e});unr+=([1,.5,.12,0][st]-unr)*e;alt+=(z.a-alt)*e;if(Math.abs(alt-z.a)<.03)alt=z.a;
+ c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);const R=Math.min(W,H)*.47,ph=still?.5:(t*58/60)%1;palette();if(!en)schein(R*1.1,.07);MAL[en](t,k,ph,R);
+ $('z').textContent=alt.toFixed(1).replace('.',',');if(!still)raf=requestAnimationFrame(bild)}
+function text(){const z=ST[st],j=z.a-ECHT,f=F[st];$('d').textContent=Math.abs(j).toFixed(1).replace('.',',')+' Jahre '+(j<0?'jünger':'älter');$('d').style.cssText=st===3?'background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent':'color:'+css(f[1],1);
+ $('buehne').className='buehne '+EN[en].kl;$('u').textContent=$('d').textContent;$('u').style.cssText=$('d').style.cssText+';display:none';
+ $('liste').innerHTML=TEILE.map((n,p)=>{const g=z.g[p],w=[-34,-16,14,36][g]*(1-.06*p),fa=g===3?'linear-gradient(90deg,#3B82F6,#8B5CF6)':css(F[g][1],1);return`<div><span>${n}</span><span class="bahn"><i style="left:${Math.min(50,50+w)}%;width:${Math.abs(w)}%;background:${fa}"></i><b style="left:${50+w}%"></b></span><em style="color:${g===3?'#818CF8':css(F[g][1],1)}">${JA[g][0]}</em></div>`}).join('');
+ $('t').textContent=(en?EN[en].k+': ':'Früher: ')+EN[en].t;$('s').textContent=EN[en].s;
+ document.querySelectorAll('#wahl button').forEach((b,i)=>b.setAttribute('aria-pressed',i===en));document.querySelectorAll('#stufe button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st));if(still)bild(2e3)}
+$('wahl').innerHTML=EN.map((e,i)=>`<button type="button" id="w${i}" aria-label="${i?'Entwurf '+e.k+', '+e.t:'Frühere Punktkugel'}">${e.k}</button>`).join('');
+$('stufe').innerHTML=ST.map((s,i)=>`<button type="button" id="s${i}"><i class="p" style="background:${i===3?'linear-gradient(135deg,#3B82F6,#8B5CF6)':css(F[i][1],1)}"></i>${s.n}</button>`).join('');
+document.querySelectorAll('#wahl button').forEach((b,i)=>b.onclick=()=>{en=i;neu=0;text()});document.querySelectorAll('#stufe button').forEach((b,i)=>b.onclick=()=>{st=i;text()});
+document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden&&!still){tl=performance.now();raf=requestAnimationFrame(bild)}});
+const ro=new ResizeObserver(masse);ro.observe(cv);text();masse();if(!still)raf=requestAnimationFrame(bild);
+}</script></body></html>
