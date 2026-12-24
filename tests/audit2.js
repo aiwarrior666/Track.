@@ -44,12 +44,12 @@ lauf(async () => {
     await a.browser.close();
   }
 
-  /* 2. Track.-Alter: 180 Tage gleiche Werte (Ruhepuls 58, Schritte 9000, Schlaf 7 h), VO2max 235 Tage alt (zählt im 180er-Fenster, im 30er nicht).
-        Gleiche Werte heißen Tempo 1,0; bis v266 −0,19, weil der Ruhepuls im kurzen Fenster voll, im Vergleichsfenster halb zählte. */
+  /* 2. Biologisches Alter: 180 Tage gleiche Werte (Ruhepuls 58, Schritte 9000, Schlaf 7 h), VO2max 235 Tage alt (gilt noch als letzter Wert). Gleiche Werte heißen gerader Verlauf
+        (bis v346 war es das Tempo 1,0; bis v266 −0,19, weil der Ruhepuls einmal voll, einmal halb zählte). */
   {
     const a = await mitEv({ uhr: new Date('2026-12-11T12:00:00'), daten: { S: { routines: [] }, LY: {}, T: { runs: {}, kp: tage('2026-12-11', 180, () => ({ rp: 58, sc: 9000, sl: 420 })), vo: { '2026-04-20': 50 } }, E: { geb: '1996-05-01', sex: 'm' } } });
-    const tp = await a.ev('alTempo(todayKey())');
-    P.ok('Track.-Alter: Tempo 1,0 bei gleichbleibenden Werten und altem VO2max', tp != null && Math.abs(tp - 1) < 0.01, String(tp));
+    const tp = await a.ev('alVerlauf(8).map(x => x.v)');
+    P.ok('Biologisches Alter: gerader Verlauf bei gleichbleibenden Werten und altem VO2max', tp.length === 9 && Math.max(...tp) - Math.min(...tp) < 0.05, JSON.stringify(tp));
     await a.browser.close();
   }
 

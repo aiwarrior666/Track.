@@ -171,7 +171,7 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 **Dritter Prüfer über diese Runde (24.12.):** sechs Funde. Schwer: Das Nachholen nutzte das Feld `lt` (längstes Tief) für sich und hätte es an allen alten Tagen gelöscht; auch die Testreihe `gesundheit.js` fand das. Jetzt `lvt`. Neue Felder in `T.kp` vorher in `normT` suchen. Dazu: Fast leere Antworten nehmen auch am dritten Tag nichts weg; Linie, Schild und Satz passen am jetzigen Punkt zusammen; `bu` ist ein Anteil. Alles behoben. Diese letzte, kleine Runde hat kein frischer Prüfer gesehen, nur seine Skripte sind nachgespielt.
 **Offen:** nach zwei Wochen an seinen echten Tagen ansehen, ob Gym, Ausdauer und Ruhe getrennt sind und Wochen mit gleich vielen Trainings ähnlich stehen; nach 30 Antworten die Punkte je Satz.
 
-## Alter: große Analyse und Fassung zum Bauen (24.12., sein Wort: „Alter jetzt angehen“; Rechnung gebaut, Aussehen wartet auf seine Wahl A, B oder C)
+## Alter: große Analyse und Fassung zum Bauen (24.12., sein Wort: „Alter jetzt angehen“; gebaut in v347, Aussehen B „Balken“)
 Grundlage: `AUDIT-BESTER-WEG.md`, Teil D. Neu dazu: Apples Papier „Development of Health Age“ (Dezember 2026, zu iOS 27.3; apple.com/newsroom/pdfs) und Studien mit Messgerät statt Fragebogen. Heutige Rechnung nachgebaut, jeder Teil stimmt mit der App überein. Seine Zahlen stehen nur im Chat.
 
 **Befunde**
@@ -204,7 +204,7 @@ Grundlage: `AUDIT-BESTER-WEG.md`, Teil D. Neu dazu: Apples Papier „Development
 - **Gegenprobe an erfundenen Menschen (30, Mann):** genau Empfehlung 0,0 · Läufer ohne Kraft −4,1 (heute −6,3) · wenig Sport +4,0 (heute +5,4) · Sofa +9,4 (heute +13,3) · Frau 30, fit mit allem −4,3 (heute −6,6). Spanne rund ± 1,7 Jahre.
 
 **Schwächen:** Apples Mediane kommen aus den USA (Teilnehmer ohne Herz- und Lungenkrankheit, viele mit Übergewicht), die Labor-Mediane von Freiwilligen; die Mitte ist eine Setzung. Die Gewichte bleiben eine Schätzung. Unter 30 hängt das Sterberisiko kaum am Alter: Die Jahre sind eine Übersetzung, keine Messung. Der Rhythmus stützt sich auf eine einzelne Studie, darum halb.
-**Beim Bau:** `AL_VO`, `AL_TEILE`, `alSri`, `alTempo`, `alWoche`, Fortschritt „Alterungstempo“, Server `track_alter` (`tempo`), `tests/alter.js`; Aussehen als Tafel mit drei Varianten.
+**Gebaut (v347):** im Code `alRechne`, `alWerte`, `alRhythmus`, `alStand`, `alVerlauf`, `AL_TEILE`, `AL_NORM`; Prüfungen mit Sollwerten von Hand in `tests/alter.js`. Eine zweite, vorher unabhängig geschriebene Rechnung kommt an seinen Werten auf dieselbe Zahl. **Offen:** nach einigen Wochen ansehen, ob der Verlauf ruhig genug ist; frischer Prüfer (sein Ja). Geändert wurden `AL_VO`, `AL_TEILE`, `alSri`, `alTempo`, `alWoche`, Fortschritt „Alterungstempo“, Server `track_alter` (`tempo`), `tests/alter.js`; Aussehen als Tafel mit drei Varianten.
 
 ## Stress seit v342 (24.12., sein Wort: „alles einbauen mit b“)
 Gebaut nach der Fassung unten; im Code `stRechne`, `stHrv`, `stSchlaf`, `stSkala`, `stFrueher`, `stSatz`, `stNachholen`. Beim Bauen festgelegt oder geändert:

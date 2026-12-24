@@ -553,7 +553,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .f-liste .kv.f-z b svg:not(.f-sp){grid-row:1/3;grid-column:2}
 .f-liste .kv.f-z b small{grid-column:1;font-family:var(--body);font-size:var(--t-neben);font-weight:600;margin:0}
 .f-sp{width:64px;height:24px;overflow:visible}
-@media (max-width:360px){.f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 48px 102px;gap:0 8px} .f-sp{width:48px}}   /* v287: bei 320 px lief „Alterungstempo“ in seine Kurve */
+@media (max-width:360px){.f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 48px 102px;gap:0 8px} .f-sp{width:48px}}   /* v287: bei 320 px lief ein langer Name in seine Kurve */
 .f-sp line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
 /* Seite eines Laufs (Cardio neu, 18.12., PLAN-CARDIO.md): Karte, drei große Zahlen, Zusatz der Art, km-Abschnitte wie bei Strava. Karte als Bild aus der iPhone-App oder als Linie */
 #an-body .l-karte{display:block;width:100%;padding:0;border:0;background:none;border-radius:var(--r-karte);overflow:hidden;margin:0 0 12px}
@@ -670,13 +670,13 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .al:not(.alt) .al-d{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (max-width:350px){.al-d{font-size:var(--t-klein)}}   /* „10,5 Jahre jünger“ berührte den innersten Ring */
 .al.alt .al-d{color:var(--orange-text)}
-.al-tp{display:grid;gap:8px;padding:14px 16px;width:100%;font:inherit;color:inherit;text-align:left}
-.al-tk{display:flex;align-items:baseline;justify-content:space-between}
-.al-tk small{font-size:var(--t-klein);color:var(--muted)} .al-tk b{font-family:var(--mono);font-weight:400;font-size:var(--t-blatt);color:var(--ink)}
-.al-sk{position:relative;height:18px;background:repeating-linear-gradient(90deg,var(--line) 0 1.5px,transparent 1.5px 6px);border-radius:3px}
-.al-sk i{position:absolute;top:-3px;bottom:-3px;left:calc(var(--p) * 100% - 1.5px);width:3px;border-radius:2px;background:var(--ink)}
-.al-sl{display:grid;grid-template-columns:repeat(3,1fr);font-family:var(--mono);font-size:var(--t-etikett);color:var(--muted)}
-.al-sl :nth-child(2){text-align:center} .al-sl :nth-child(3){text-align:right}
+/* Balken je Teil (v347, seine Wahl B): eine gemeinsame Skala, Mitte 0, rechts jünger, links älter, ±4 Jahre; die leise Bahn reicht bis zu den Grenzen des Teils */
+.alq .two{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 44px;gap:12px;align-items:center} .alq .l span,.alq .l small{white-space:nowrap} .al-l.alq b{justify-content:flex-end}
+.entries.alq .alq-k{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 44px;gap:12px;padding:9px 13px 0;border:0;min-height:0;font-size:var(--t-etikett);color:var(--muted)} .entries.alq .alq-k+li{border-top:0} .alq-k span{display:flex;justify-content:space-between} .entries.alq .alq-k>span:last-child{justify-content:flex-end}
+.alb{position:relative;height:16px;display:block} .alb u{position:absolute;top:7px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.alb i{position:absolute;top:6px;height:4px;border-radius:2px;background:var(--danger)} .alb i.gut{background:linear-gradient(90deg,var(--sig-1),var(--sig-3))}
+.alb s{position:absolute;left:50%;top:2px;width:1px;height:12px;background:color-mix(in srgb,var(--ink) 45%,transparent)} .alb em{position:absolute;top:4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface)}
+.al-he b{font-weight:600;color:var(--ink)}
 .al-l b{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:400;white-space:nowrap} .al-l b svg{width:13px;height:13px}
 .al-l b.gut{color:var(--good)} .al-l b.aus{color:var(--danger)} .al-l b>svg{color:var(--muted)}   /* nur die Veränderung trägt Farbe, der Pfeil nicht */
 .al-q{line-height:1.45}
@@ -2239,7 +2239,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v346</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v347</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5180,7 +5180,7 @@ function fFenster(q) {
   return q.pts.slice(vor && vor.d >= grenze && q.pts[i].d > von ? i - 1 : i);   // liegt ein Wert genau am Beginn, braucht es keinen davor
 }
 /* Kleine Kurve: erster Punkt immer links in der Mitte, oben = besser; gemeinsamer Maßstab je Kurve nach ihrem größten Ausschlag. Audit 18.12.: Abstand zum Anfang statt Verhältnis,
-   sonst kippte die Richtung beim Alterungstempo, sobald der erste Wert null oder negativ war */
+   sonst kippt die Richtung beim Alter, sobald der erste Wert null oder negativ ist */
 function fSpark(q) {
   const p = fFenster(q); if (p.length < 2) return '<span class="f-sp"></span>';   // Platz der Kurve bleibt, sonst rutschen Wert und Pfeil in die Mitte
   const W = 64, H = 24, R = 4, a = p[0].v, rel = p.map(x => (x.v - a) * q.r), m = Math.max(Math.abs(a) * 0.005, 0.005, ...rel.map(Math.abs)), von = parseKey(p[0].d).getTime(), bis = Math.max(von + 1, parseKey(todayKey()).getTime());
@@ -5208,7 +5208,7 @@ function fEbeneHTML() {
   const VW = G_VW, VH = 168, T0 = 18, B = 26, vs = p.map(x => x.v), sk = gSkala(Math.min(...vs), Math.max(...vs), q.kl);
   const G = gSpalte(sk, v => q.w(v)), von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => G + (parseKey(d).getTime() - von) / (bis - von) * (VW - G - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B);
   const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts), base = VH - B;
-  /* Bausitzung 2: Familie des Werts (Training über die Farbe des Bereichs, Ruhepuls Herz mit Regel 7, Alterungstempo Signatur) */
+  /* Bausitzung 2: Familie des Werts (Training über die Farbe des Bereichs, Ruhepuls Herz mit Regel 7, Alter Signatur) */
   const fm = q.fam ? gFam(q.fam, q.fam === 'herz' ? gMitte(pts.map(x => x[1])) : null, VH) : null;
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
     (fm ? fm.defs : '') + gAchseY(sk, Y, VW, v => q.w(v), G) + gFlaeche(line, G, base, fm && fm.flaeche) + '<path class="g-trend" d="' + line + '"' + (fm ? fm.linie : '') + '/>' + gEnd(line, fm && fm.ende) + gAchseX(gDaten(a.d, z.d, X), base, VW, G) + '</svg>';
@@ -13010,20 +13010,31 @@ const alStand = () => alRechne(alWoche()) || alRechne(todayKey());
    Wochen, in denen ein Teil noch fehlte, der heute zählt, fallen weg: Der erste VO2max sähe sonst aus wie ein Sprung um Jahre (Kraft ausgenommen, sie zählt ab 40 Minuten 0) */
 const alVerlauf = n => { const s = alStand(), k = s ? s.teile.map(q => q.k).filter(x => x !== 'kr') : [], l = [], so = parseKey(alWoche()); for (let i = n; i >= 0; i--) { const d = keyOf(addDays(so, -7 * i)), a = alRechne(d); if (a && k.every(x => a.fehlt.indexOf(x) < 0)) l.push({ d, v: a.jahre }); } return l; };
 
-/* Ansicht „Alter“ unter Gesundheit (v265, sein Wort: „in Gesundheit eigener Abschnitt“). Oben die Jahresringe mit dem Alter, darunter je Teil sein Wert und seine Jahre (Tipp: Nullpunkt, Grenzen,
-   was mehr bringt), zuletzt „Wie gerechnet“. Ohne Geburtstag ein Knopf in die Einstellungen. */
+/* Ansicht „Alter“ unter Gesundheit (v265, sein Wort: „in Gesundheit eigener Abschnitt“). Oben die Jahresringe mit dem Alter, darunter je Teil Wert, Balken und Jahre (Tipp: Nullpunkt, Grenzen,
+   was mehr bringt), was gerade am meisten bringt, der Verlauf, zuletzt „Wie gerechnet“ (v347, seine Wahl B aus Liste, Balken, Gruppen). Ohne Geburtstag ein Knopf in die Einstellungen. */
 const alJ1 = j => signed(j);   /* wie beim Gewicht: kein Vorzeichen vor „0,0“ (Audit 21.12., T1c-5) */
 const alWort = j => { const d = kg(Math.abs(j)); return d === '0,0' ? 'genau dein Alter' : d + ' Jahre ' + (j < 0 ? 'jünger' : 'älter'); };   /* bei 0,0 weder jünger noch älter (Audit 21.12., T1c-5) */
 function alHTML() {
   if (!isKey(E.geb)) return emptyHTML('gewicht', NAM.age, 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Stride. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>', 'alter');
   const a = alStand();
   if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', alJahre(todayKey()) < 18 ? NAM.age + ' gibt es ab 18 Jahren.' : NAM.age + ' braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '', 'alter');
-  const jung = a.jahre < 0, dt = alWort(a.jahre);
+  const jung = a.jahre < 0, dt = alWort(a.jahre), l = a.teile.slice().sort((x, y) => x.j - y.j), q = k => AL_TEILE.find(x => x.k === k), pos = j => (50 - clamp(j, -4, 4) / 4 * 50).toFixed(1);
+  const balken = t => { const z = +pos(t.j); return '<span class="alb" aria-hidden="true"><u style="left:' + pos(t.lo) + '%;width:' + (pos(t.hi) - pos(t.lo)).toFixed(1) + '%"></u><i' + (t.j < 0 ? ' class="gut"' : '') + ' style="left:' + Math.min(z, 50) + '%;width:' + Math.abs(z - 50).toFixed(1) + '%"></i><s></s><em style="left:' + z + '%"></em></span>'; };
+  const m = l.slice().sort((x, y) => x.pl - y.pl)[0];   // was die machbare Verbesserung eines Teils am meisten bringt
   return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="' + NAM.age + ' ' + kg(a.alter) + ' Jahre, ' + (dt.indexOf('Jahre') > 0 ? 'das sind ' : '') + dt + '">' +
       '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>' + NAM.age + '</small><span class="al-d">' + dt + '</span></span></button>' +
-    '<ul class="entries al-l">' + a.teile.slice().sort((x, y) => x.j - y.j).map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '"><span class="l"><span>' + t.n + '</span><small>' + AL_TEILE.find(q => q.k === t.k).w(t.x) + '</small></span><b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + ' J' + CHEV(1) + '</b></button></li>').join('') + '</ul>' +
-    (a.fehlt.length ? '<p class="note">Fehlt noch: ' + a.fehlt.map(k => AL_TEILE.find(q => q.k === k).n).join(', ') + '.</p>' : '') +
+    '<ul class="entries al-l alq"><li class="alq-k" aria-hidden="true"><span></span><span><span>älter</span><span>jünger</span></span><span>Jahre</span></li>' + l.map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '" aria-label="' + esc(t.n + ' ' + q(t.k).w(t.x) + ', ' + alWort(t.j).replace('genau dein Alter', '0 Jahre')) + '"><span class="l"><span>' + t.n + '</span><small>' + q(t.k).w(t.x) + '</small></span>' + balken(t) + '<b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + '</b></button></li>').join('') + '</ul>' +
+    (m.pl < -0.05 ? '<p class="note al-he">Am meisten bringt gerade: <b>' + m.n + '</b>. ' + q(m.k).plus[1] + (q(m.k).plus[0] === 1 ? ' macht' : ' machen') + ' dich rund ' + kg(-m.pl) + ' Jahre jünger.</p>' : '') +
+    (a.fehlt.length ? '<p class="note">Fehlt noch: ' + a.fehlt.map(k => q(k).n).join(', ') + '.</p>' : '') + alVerlaufHTML() +
     '<ul class="entries al-l"><li><button type="button" class="two es-wert" data-g="alwie"><span class="l"><span>Wie gerechnet</span>' + (a.tage < AL_TAGE ? '<small>vorläufig, Tag ' + a.tage + ' von ' + AL_TAGE + '</small>' : '') + '</span><b class="dim">± ' + kg(a.spanne) + ' J' + CHEV(1) + '</b></button></li></ul>';
+}
+/* Verlauf der letzten 26 Wochen, unten ist jünger; ab zwei Wochen. Fest ein halbes Jahr, ohne Schalter: Mit Zeitraum steht dieselbe Kurve unter Training → Fortschritt */
+function alVerlaufHTML() {
+  const p = alVerlauf(26); if (p.length < 2) return '';
+  const VW = G_VW, VH = 150, T0 = 18, B = 26, vs = p.map(x => x.v), sk = gSkala(Math.min(...vs), Math.max(...vs), 0.1), G = gSpalte(sk, alJ1), a = p[0], z = p[p.length - 1], von = parseKey(a.d).getTime(), bis = parseKey(z.d).getTime();
+  const X = d => G + (parseKey(d).getTime() - von) / (bis - von) * (VW - G - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B), pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts), fm = gFam('alter', null, VH);
+  return secHTML('Verlauf in Jahren') + gHuelle('<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + NAM.age + ' im Verlauf, zuletzt ' + alWort(z.v) + '"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + alWort(x.v)])) + '>' +
+    fm.defs + gAchseY(sk, Y, VW, alJ1, G) + gFlaeche(line, G, VH - B, fm.flaeche) + '<path class="g-trend" d="' + line + '"' + fm.linie + '/>' + gEnd(line, fm.ende) + gAchseX(gDaten(a.d, z.d, X), VH - B, VW, G) + '</svg>');
 }
 /* Blatt: ein Teil (Schnitt, Jahre, Nullpunkt, Grenzen, was mehr bringt) oder die Rechnung im Ganzen */
 const aldlg = $('#alsheet');
@@ -13034,12 +13045,12 @@ function openAlter(k) {
   if (t) {
     const s = { j: a.echt, sex: E.sex === 'w' ? 'w' : 'm' }, gr = q.g(s), fest = t.hi > -0.05;   // fest: Über dem Nullpunkt gibt es nichts mehr zu gewinnen
     $('#al-body').innerHTML = '<div class="figs">' + fig(q.w(t.x), '', 'Schnitt') + fig(alJ1(t.j) + ' J', '', 'Alter') + '</div>' +
-      '<p class="note al-q">0 Jahre ' + (fest ? 'ab ' : 'bei ') + q.w(t.nul) + (fest ? '' : ', höchstens ' + je(t.hi) + ' jünger bei ' + q.w(gr[1])) + '. Höchstens ' + je(t.lo) + ' älter bei ' + q.w(gr[0]) + '.' +
+      '<p class="note al-q">Zählt 0 ' + (fest ? 'ab ' : 'bei ') + q.w(t.nul) + '. Höchstens ' + (fest ? '' : je(t.hi) + ' jünger (' + q.w(gr[1]) + '), höchstens ') + je(t.lo) + ' älter (' + q.w(gr[0]) + ').' +
       (t.pl < -0.05 ? ' ' + q.plus[1] + ' ' + (q.plus[0] === 1 ? 'macht' : 'machen') + ' dich rund ' + je(t.pl) + ' jünger.' : '') + '</p><p class="note al-q">' + esc(q.q) + '</p>' +
       (AL_G[k] < 1 && !(k === 'rp' && a.teile.every(x => x.k !== 'vo')) ? '<p class="note">Zählt ' + (AL_G[k] === 0.5 ? 'halb' : 'zu drei Vierteln') + (k === 'ry' ? ', weil es dazu bisher nur eine Studie gibt.' : ', weil es sich mit anderen Teilen überschneidet.') + '</p>' : '');
   } else $('#al-body').innerHTML =
       '<p class="note al-q">Jeder Teil hat denselben Nullpunkt: Empfehlung geschafft, Körperwerte wie bei gesunden Menschen in deinem Alter. Besser macht jünger, schlechter älter. Die Summe kommt auf dein echtes Alter (' + kg(a.echt) + ').</p>' +
-      '<p class="note al-q">Wie viel ein Teil ausmacht, kommt aus großen Studien zum Sterberisiko: Je Lebensjahr steigt es um rund 10 %, 10 % weniger Risiko sind also rund ein Jahr. Teile, die dasselbe messen, zählen gedämpft; das ist eine Schätzung.</p>' +
+      '<p class="note al-q">Wie viel ein Teil ausmacht, kommt aus großen Studien zum Sterberisiko: Je Lebensjahr steigt es um rund 10 %, 10 % weniger Risiko sind also rund ein Jahr. Beim VO2max gelten Vergleich und Grenzen aus Apples Studie. Teile, die dasselbe messen, zählen gedämpft; das ist eine Schätzung.</p>' +
       '<p class="note al-q">Es zählt der Schnitt der letzten 60 Tage, neu jeden Montag.' + (a.tage < AL_TAGE ? ' Noch vorläufig: Erst ' + a.tage + ' von 60 Tagen sind da.' : '') + '</p>' +
       '<p class="note al-q">Genauigkeit rund ± ' + kg(a.spanne) + ' Jahre, vor allem weil die Uhr den VO2max nur schätzt. Die Studien zeigen Zusammenhänge, keine Garantie. Es ist eine Einschätzung, keine Diagnose.</p>';
   openDlg(aldlg); aldlg.scrollTop = 0;

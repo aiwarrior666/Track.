@@ -95,22 +95,25 @@ lauf(async () => {
     const z = await page.$eval('#v-gewicht .al', e => e.innerText.replace(/\s+/g, ' '));
     p.ok('Ring mit Zahl, „Biologisches Alter“ und „Jahre jünger“', /\d+,\d Biologisches Alter \d+,\d Jahre (jünger|älter)/i.test(z), z);
     gleich('Ring: Canvas da', await page.$$eval('#v-gewicht .al canvas', l => l.length), 1);
-    gleich('Tempo gleichbleibend 1,0x', await page.$eval('#v-gewicht .al-tk b', e => e.textContent), '1,0x');
-    const zeilen = await page.$$eval('#v-gewicht .al-l [data-g="alteil"]', l => l.map(b => b.dataset.v));
-    gleich('sieben Teile, die stärksten Verjünger oben', zeilen.length, 7);
+    gleich('kein Tempo mehr, dafür der Verlauf in Jahren mit Ablesen', await page.evaluate(() => [/Tempo/.test(document.querySelector('#v-gewicht').innerText), document.querySelectorAll('#v-gewicht .w-graph svg.scrub').length, JSON.parse(document.querySelector('#v-gewicht .w-graph svg.scrub').dataset.pts).length]), [false, 1, 27]);   // 26 Wochen zurück und die letzte
+    const zeilen = await page.$$eval('#v-gewicht .al-l [data-g="alteil"]', l => l.map(b => b.dataset.v)), bal = await page.$$eval('#v-gewicht .al-l [data-g="alteil"]', l => Object.fromEntries(l.map(b => [b.dataset.v, [b.querySelector('b').textContent, parseFloat(b.querySelector('.alb em').style.left), b.querySelector('.alb i').className]])));
+    gleich('sieben Teile, die stärksten Verjünger oben', [zeilen.length, zeilen.slice(0, 2)], [7, ['vo', 'ry']]);
+    /* gemeinsame Skala ±4 Jahre, Mitte 50 %, rechts jünger: VO2max −3,67 → 50 + 3,67 ÷ 4 · 50 = 95,9 %; Training 0 → genau Mitte */
+    p.ok('Balken: VO2max rechts bei 95,9 %, Trainingsminuten in der Mitte', bal.vo[0] === '−3,7' && Math.abs(bal.vo[1] - 95.9) < 0.3 && bal.vo[2] === 'gut' && bal.ex[0] === '0,0' && bal.ex[1] === 50, JSON.stringify(bal));
+    p.ok('was am meisten bringt: 1.000 Schritte (0,2) vor einem VO2max an der Grenze (0,3 bis zur Grenze)', /Am meisten bringt gerade: (VO2max|Schritte)\. .* jünger\./.test(await page.$eval('#v-gewicht .al-he', e => e.innerText.replace(/\s+/g, ' '))), await page.$eval('#v-gewicht .al-he', e => e.innerText));
     await page.click('#v-gewicht .al-l [data-v="sc"]'); await page.waitForTimeout(250);
-    p.ok('Blatt eines Teils: Name und Quelle', await page.evaluate(() => document.querySelector('#al-title').textContent === 'Schritte' && document.querySelector('#al-body').innerText.includes('Ding 2025')));
+    p.ok('Blatt eines Teils: Name und Quelle', await page.evaluate(() => document.querySelector('#al-title').textContent === 'Schritte' && document.querySelector('#al-body').innerText.includes('Ding 2025') && /Zählt 0 bei 7\.000 am Tag\. Höchstens 0,8 Jahre jünger \(10\.900 am Tag\), höchstens 3,2 Jahre älter \(2\.000 am Tag\)\. 1\.000 mehr am Tag machen dich rund 0,\d Jahre jünger/.test(document.querySelector('#al-body').innerText)), await page.$eval('#al-body', e => e.innerText));
     p.ok('Blatt: zählt halb', await page.$eval('#al-body', e => e.innerText.includes('halb')));
     await page.click('#al-close'); await page.waitForTimeout(300);
     p.ok('Wolke ist ein echter Knopf ohne tabindex (v282: sonst blauer Fokusrahmen am iPhone nach dem Tippen)', await page.$eval('#v-gewicht .al', e => e.tagName === 'BUTTON' && !e.hasAttribute('tabindex') && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(e).borderTopWidth === '0px'));
     await page.click('#v-gewicht .al'); await page.waitForTimeout(250);
-    p.ok('Tipp auf den Ring: „Wie gerechnet“ mit Gompertz', await page.evaluate(() => document.querySelector('#al-title').textContent === 'Wie gerechnet' && document.querySelector('#al-body').innerText.includes('Gompertz')));
+    p.ok('Tipp auf den Ring: „Wie gerechnet“ mit Nullpunkt, 60 Tagen und Genauigkeit', await page.evaluate(() => { const t = document.querySelector('#al-body').innerText; return document.querySelector('#al-title').textContent === 'Wie gerechnet' && /Nullpunkt/.test(t) && /60 Tage/.test(t) && /± 1,6 Jahre/.test(t) && !/vorläufig/i.test(t); }));
     await page.click('#al-close'); await page.waitForTimeout(300);
     /* Server: track-heute mit track_alter, track-koerper mit Schritten */
     await page.evaluate(() => { window.TrackHuelle.info({ app: '3.9', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); });
     await page.evaluate(() => window.TrackHuelle.hochladen()); await page.waitForTimeout(400);
     const docs = await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && { h: JSON.parse(m.docs['track-heute']), k: JSON.parse(m.docs['track-koerper']) }; });
-    p.ok('Server: track-heute.track_alter mit sieben Teilen und Tempo 1', !!docs && docs.h.track_alter && docs.h.track_alter.teile.length === 7 && docs.h.track_alter.tempo === 1, JSON.stringify(docs && docs.h.track_alter));
+    p.ok('Server: track-heute.track_alter mit sieben Teilen und Nullpunkt, ohne Tempo', !!docs && docs.h.track_alter && docs.h.track_alter.teile.length === 7 && docs.h.track_alter.teile.find(x => x.teil === 'Schritte').null_bei === 7000 && !('tempo' in docs.h.track_alter) && !('vorlaeufig_tage_von_60' in docs.h.track_alter), JSON.stringify(docs && docs.h.track_alter));
     const zl = docs && docs.k.tage.find(x => x[0] === TK);
     gleich('Server: track-koerper hat Schritte und Trainingsminuten', zl && zl.slice(18, 20), [9000, 30]);   // feste Plätze 18 und 19 (bis v297 von hinten gezählt; seit v298 hängt nacht_ruhepuls dahinter, die alten Spalten bleiben an ihrem Platz)
     gleich('keine Fehler', fehler, []);
@@ -134,27 +137,33 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
-  /* v285: Fortschritt zeigt das Alterungstempo statt des Alters, je volle Woche (Mo–So); die Zahl ändert sich erst montags */
+  /* v347: Fortschritt zeigt den Abstand zum echten Alter (bis v346 das Tempo), je volle Woche (Mo–So); die Zahl ändert sich erst montags und ist dieselbe wie unter Gesundheit */
   {
-    /* die letzten 20 Tage etwas weniger Schlaf und Schritte (seit Schlaf 7–9 h neutral zählt, 21.12., mild genug, dass das Tempo nicht an 3x stößt): Tempo über 1x, und es ändert sich von Tag zu Tag */
-    const t = tage(i => i < 20 ? { sc: 5000, sl: 380 } : {}), wert = async uhr => { const { browser, page, fehler } = await oeffnen({ uhr, skript: huelle, daten: daten(t, { geb: '2001-03-15', sex: 'm' }) });
+    const t = tage(i => i < 20 ? { sc: 3000, rp: 70 } : {}), wert = async uhr => { const { browser, page, fehler } = await oeffnen({ uhr, skript: huelle, daten: daten(t, { geb: '2001-03-15', sex: 'm' }) });
       await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(150);
-      const r = await page.evaluate(() => { const b = document.querySelector('#v-training [data-t="feb"][data-v="al"]'); return b ? { n: b.querySelector('span').textContent, z: b.querySelector('b').firstChild.textContent.trim(), alt: !!document.querySelector('#v-training').innerText.match(/Biologisches Alter/) } : null; });
-      await browser.close(); return Object.assign({ fehler }, r); };
-    const mi = await wert(new Date(2026, 11, 9, 20, 0)), so = await wert(new Date(2026, 11, 13, 20, 0)), mo = await wert(new Date(2026, 11, 14, 20, 0));
-    gleich('Fortschritt: Zeile heißt „Alterungstempo“, „Biologisches Alter“ steht dort nicht mehr', [mi.n, mi.alt], ['Alterungstempo', false]);
-    p.ok('… Wert mit „x“ (wie unter Gesundheit → Alter)', /^−?\d+,\d+x$/.test(mi.z), mi.z);
-    gleich('… Mittwoch und Sonntag derselben Woche: dieselbe Zahl (letzte volle Woche)', so.z, mi.z);
-    p.ok('… Montag: die neue Woche zählt (Zahl anders, weil die schlechten Tage weiterlaufen)', mo.z !== so.z, mi.z + ' / ' + so.z + ' / ' + mo.z);
+      const r = await page.evaluate(() => { const b = document.querySelector('#v-training [data-t="feb"][data-v="al"]'); return b ? { n: b.querySelector('span').textContent, z: b.querySelector('b').firstChild.textContent.trim() } : null; });
+      await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await page.waitForTimeout(150); const g = await page.$eval('#v-gewicht .al-d', e => e.textContent);
+      await browser.close(); return Object.assign({ fehler, g }, r); };
+    const [mi, so, mo] = await Promise.all([new Date(2026, 11, 9, 20, 0), new Date(2026, 11, 13, 20, 0), new Date(2026, 11, 14, 20, 0)].map(wert));
+    gleich('Fortschritt: Zeile heißt „Biologisches Alter“', mi.n, 'Biologisches Alter');
+    p.ok('… Wert in Jahren, dieselbe Zahl wie unter Gesundheit → Alter', /^−\d,\d J$/.test(mi.z) && mi.g === mi.z.replace('−', '').replace(' J', '') + ' Jahre jünger', mi.z + ' / ' + mi.g);
+    gleich('… Mittwoch und Sonntag derselben Woche: dieselbe Zahl (letzte volle Woche)', [so.z, so.g], [mi.z, mi.g]);
+    p.ok('… Montag: die neue Woche zählt (Zahl anders, weil die schlechten Tage weiterlaufen)', mo.z !== so.z && mo.g !== so.g, mi.z + ' / ' + so.z + ' / ' + mo.z);
     gleich('keine Fehler', [].concat(mi.fehler, so.fehler, mo.fehler), []);
+  }
+  /* v347: seit 43 Tagen mit der Uhr: „vorläufig“; älter als das echte Alter: rote Balken nach links */
+  {
+    const { browser, page, fehler } = await oeffnen({ uhr: UHR, skript: huelle, daten: daten((() => { const t = tage(i => i >= 47 ? { rp: null, na: null, nb: null, sl: null, ex: null, sc: null } : { rp: 80, sc: 3000, ex: 5 }); for (const d in t.vo) t.vo[d] = 30; t.log = {}; t.meta = {}; return t; })(), { geb: '2001-03-15', sex: 'm' }) });
+    await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await page.waitForTimeout(200);
+    const r = await page.evaluate(() => ({ vor: (document.querySelector('#v-gewicht').innerText.match(/vorläufig, Tag \d+ von 60/) || [''])[0], alt: /älter$/.test(document.querySelector('#v-gewicht .al-d').textContent), li: [...document.querySelectorAll('#v-gewicht [data-g="alteil"]')].filter(b => ['vo', 'rp', 'sc', 'ex'].includes(b.dataset.v)).every(b => parseFloat(b.querySelector('.alb em').style.left) < 50 && !b.querySelector('.alb i').className && b.querySelector('b').className === 'aus'), fehlt: /Fehlt noch: Krafttraining\./.test(document.querySelector('#v-gewicht').innerText) }));
+    gleich('43 Tage bis zum letzten Sonntag: vorläufig; schlechte Werte links; Kraft fehlt', [r, fehler], [{ vor: 'vorläufig, Tag 43 von 60', alt: true, li: true, fehlt: true }, []]); await browser.close();
   }
 
   /* Audit 20./21.12., Teil 1c. Uhr wie oben (Do 10.12.2026, 20 Uhr).
-     T1c-1: Fortschritt → Alterungstempo: Die Wochen werden nur für den gewählten Zeitraum gerechnet (Zeitraum ÷ 7 + 2); die Kachel „Beginn“ zeigte deshalb je Zeitraum eine andere
+     T1c-1: Fortschritt → Alter (bis v346 Alterungstempo): Die Wochen werden nur für den gewählten Zeitraum gerechnet (Zeitraum ÷ 7 + 2); die Kachel „Beginn“ zeigte deshalb je Zeitraum eine andere
             Woche als „Beginn“. Sie entfällt beim Alterungstempo. Gegenfall: Ruhepuls behält „Beginn“ (der allererste Wert, in jedem Zeitraum derselbe).
-     T1c-5: Vorzeichen erst nach dem Runden. Ruhepuls an 2 von 5 Tagen 69, sonst 70 → Schnitt 69,6: (69,6 − 70) ÷ 10 · ln 1,09 ÷ (ln 2 ÷ 8) = −0,040 → „0,0 J“ (bisher „−0,0 J“);
-            21 Trainingsminuten am Tag = 147 je Woche → +0,017 → „0,0 J“ (bisher „+0,0 J“); Summe −0,023 → „genau dein Alter“ (bisher „0,0 Jahre jünger“).
-            Gegenfall: Ruhepuls 55 (Prüfungen oben) behält sein Minus.
+     T1c-5: Vorzeichen erst nach dem Runden. Mann, 36,5 Jahre, ohne VO2max (Ruhepuls zählt voll): Median 64,56; an 11 von 20 Tagen 65, sonst 64 → Schnitt 64,55 → −0,01 → „0,0“ (bis v320 „−0,0“),
+            Summe −0,01 → „genau dein Alter“. Gegenfall: Ruhepuls 55 (Prüfungen oben) behält sein Minus.
      T1c-6: Schlafdauer im Alter = Hauptschlaf wie auf Heute und der Schlaf-Seite (REM 90 + Kern 250 + Tief 80 = 7:00 h), nicht aller Schlaf des Tages samt Mittagsschlaf (sl 480 = 8:00 h). */
   {
     const auf = async (t, E) => { const o = await oeffnen({ uhr: UHR, daten: daten(t, E || { geb: '1990-06-15', sex: 'm' }) }); return o; };
@@ -163,12 +172,12 @@ lauf(async () => {
       return page.evaluate(() => [...document.querySelectorAll('#an-body .figs .fig')].map(f => f.innerText.replace(/\s+/g, ' ')).filter(f => /Beginn/.test(f)).length); };
     let o = await auf(tage(i => i < 40 ? { rp: 50 } : {}));
     await bereich(o.page, 'training'); await o.page.click('#v-training .subtabs [data-v="fort"]'); await o.page.waitForTimeout(150);
-    gleich('Alterungstempo: keine Kachel „Beginn“ (4 W, 3 M, 6 M); Gegenfall Ruhepuls: „Beginn“ bleibt', [await blatt(o.page, 'al', '4w'), await blatt(o.page, 'al', '3m'), await blatt(o.page, 'al', '6m'), await blatt(o.page, 'rp', '4w'), o.fehler], [0, 0, 0, 1, []]);
+    gleich('Alter im Fortschritt: keine Kachel „Beginn“ (4 W, 3 M, 6 M); Gegenfall Ruhepuls: „Beginn“ bleibt', [await blatt(o.page, 'al', '4w'), await blatt(o.page, 'al', '3m'), await blatt(o.page, 'al', '6m'), await blatt(o.page, 'rp', '4w'), o.fehler], [0, 0, 0, 1, []]);
     await o.browser.close();
-    { const t = tage(i => Object.assign({ rp: i % 5 < 2 ? 69 : 70, sc: 7000, ex: 21, sl: 390 }, i >= 5 ? { na: null, nb: null } : {})); t.vo = {}; t.log = {}; t.meta = {}; o = await auf(t); }   // ohne VO2max und Gym: nur die vier Teile
+    { const t = tage(i => Object.assign({ rp: i % 20 < 11 ? 65 : 64, sc: 7000, ex: 22, sl: 390 }, i >= 5 ? { na: null, nb: null } : {})); t.vo = {}; t.log = {}; t.meta = {}; o = await auf(t); }   // ohne VO2max und Gym: nur die vier Teile
     await bereich(o.page, 'gewicht'); await o.page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await o.page.waitForTimeout(200);
     const t5 = await o.page.evaluate(() => ({ kopf: document.querySelector('#v-gewicht .al-d').textContent, teile: [...document.querySelectorAll('#v-gewicht [data-g="alteil"]')].map(b => b.dataset.v + ' ' + b.querySelector('b').textContent.trim()).filter(x => /^(rp|ex) /.test(x)).sort() }));
-    gleich('kein Vorzeichen vor „0,0“ (Ruhepuls −0,04, Trainingsminuten +0,02) und bei 0,0 Jahren „genau dein Alter“', [t5.teile, t5.kopf, o.fehler], [['ex 0,0 J', 'rp 0,0 J'], 'genau dein Alter', []]);
+    gleich('kein Vorzeichen vor „0,0“ (Ruhepuls −0,01) und bei 0,0 Jahren „genau dein Alter“', [t5.teile, t5.kopf, o.fehler], [['ex 0,0', 'rp 0,0'], 'genau dein Alter', []]);
     await o.browser.close();
     o = await auf(tage(() => ({ sl: 480, pr: 90, pk: 250, pt: 80, pw: 20 })));
     await bereich(o.page, 'gewicht'); await o.page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await o.page.waitForTimeout(200);

@@ -4,6 +4,11 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus PROGRESS.md
 
+- **v342 (24.12. mittags, sein Wort „alles einbauen mit b“ nach der großen Analyse):** neue Stress-Rechnung (`alle.js` „Alle Tests stimmen“, Grenztage mit nachrechnen, morgen und schlaf grün; veröffentlicht 24.12.). Einzelheiten und Belege: `PLAN-BELASTUNG.md`, „Stress seit v342“.
+  - Puls zwei Drittel, HRV ein Drittel, nach Zeit geglättet; Skala und üblicher Verlauf aus den eigenen letzten 30 Tagen, die die App einmal aus Health holt (danach jeden Tag nur gestern). 50 = normal wach. Nachts steht nicht mehr 0.
+  - Bogen ohne schwarze Striche, Farbe läuft mit (B). Im Tag eine gestrichelte Linie „sonst um diese Zeit“ (B statt meiner Empfehlung A: so „mit b“ verstanden und ihm gesagt), im Schild „sonst 46“; der Satz vergleicht mit der Uhrzeit, nennt das Training als Grund und den Teil des Tages, der abwich.
+  - 30 Abende lang ab 20 Uhr eine Frage „Wie gestresst warst du heute?“ (Schalter in Einstellungen → Gesundheit, Ergebnis nach 30 Antworten).
+  - Prüfungen: `nachrechnen.js` mit einer zweiten, unabhängig geschriebenen Rechnung (`tests/stressref.js`, Teil `stressref`), `schlaf.js`, `bedienung.js` (`stressTage`, `stressSonst`, `stressBogen`, `stressTraining`), `morgen.js` (`abend`, `abendWann`).
 - **v341 (24.12. vormittags, sein Wort zu den vier Tafeln und zum Stress; `alle.js` „Alle Tests stimmen“, Grenztage mit nachrechnen und schlaf grün):**
   - Stress zeigt immer alles („nur wirklich, wenn ich trainiere, nicht … nur Trainingszeit und nur Schlaf“): jede Messung zählt, auch bei hohem Puls, beim Gehen, nach dem Training und im Schlaf; heraus fällt nur die Trainingszeit (Einheit aus Stride., Lauf aus Health, oder was die Uhr als Training dicht mitmisst). Flächen nur noch Schlaf und Training. Gehen wird mit dem abgezogen, was es selbst kostet. Aufbau der Seite wie bisher („bei Stress erstmal heute lassen“).
   - Die 30 Tage davor rechnet die App einmal aus Health nach (`stNachholen`), damit der übliche Bereich stimmt; bis dahin steht „nach 7 Tagen mit Messungen“.

@@ -185,7 +185,7 @@ return { inZeile: !!s.closest('.mnav'), unterLeiste: r.top >= w.getBoundingClien
       /* Ebenen im Blatt ansheet (Prüfung P10): Gym Kraft, Fortschritt je Wert; die Blätter aus P6–P8 (andere Spuren) kommen beim Zusammenführen dazu */
       'kEb="kraft";renderTraining()',
       ...['gym', 'vo', 'eff', 'rp'].map(k => 'fEb="' + k + '";renderTraining();if(!$("#ansheet").open)throw new Error("keine Ebene ' + k + '")'),
-      'fEb="al";renderTraining()'];   // Alterungstempo (seit v285 je volle Woche): mit diesen Beispieldaten ohne Wert, dann bleibt die Liste stehen
+      'fEb="al";renderTraining()'];   // Biologisches Alter (je volle Woche): mit diesen Beispieldaten ohne Wert, dann bleibt die Liste stehen
     /* Werte aus Health, damit jede Ebene des Fortschritts da ist (VO2max, Ruhepuls, HRV, biologisches Alter) */
     await q.evaluate(() => window.__ev('{ const vo = {}, kp = {}; for (let i = 0; i < 200; i += 4) { const d = keyOf(addDays(parseKey(todayKey()), -i)); vo[d] = 45 + (i % 7) / 3; kp[d] = { rp: 52 + i % 5, hv: 60 + i % 9 }; } tdoc.patch({ vo, kp }); setE({ geb: "1995-05-01" }); }'));
     for (const b of blaetter) { await blaetterZu(q); try { await q.evaluate(b => window.__ev(b), b); await q.waitForTimeout(120); await sieh(b); } catch (e) { funde.add(b + ': ' + String(e.message).split('\n')[0]); } }

@@ -81,7 +81,7 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []); await browser.close();
   });
   teil('gesundheit', async () => {
-    const { browser, page, fehler } = await auf(); await seite(page, 'gewicht', 'alter'); await page.click('#v-gewicht .al-tp'); await page.waitForTimeout(200); gleich('Tipp auf Tempo erklärt es', await text(page, '#al-title'), 'Wie gerechnet');
+    const { browser, page, fehler } = await auf(); await seite(page, 'gewicht', 'alter'); await page.click('#v-gewicht .al-l:last-child [data-g="alwie"]'); await page.waitForTimeout(200); gleich('Alter: „Wie gerechnet“ erklärt es', await text(page, '#al-title'), 'Wie gerechnet'); await blaetterZu(page); await page.click('#v-gewicht .alq [data-v="sc"] .alb'); await page.waitForTimeout(200); gleich('… Tipp auf einen Balken öffnet seinen Teil', await text(page, '#al-title'), 'Schritte'); await blaetterZu(page);
     await seite(page, 'gewicht', 'nacht'); await page.click('#v-gewicht .gwk[data-v="bedarf"]'); await page.waitForTimeout(250); gleich('Schlafbedarf: der Deckel des Ausgleichs steht da', /ein Viertel des fehlenden Schlafs, höchstens 1 Std/.test(await text(page, '#sl-body')), true);
     await blaetterZu(page); await page.click('#v-gewicht .ph-l [data-v="pk"]'); await page.waitForTimeout(250); const s = await text(page, '#sl-body'); gleich('Kein Unterschied heißt „wie davor“ (seit v341 neben „Ø 4 Wochen“)', [/wie davor/.test(s), /±0 min zu/.test(s), /Am meisten Kern in einer Nacht/.test(s)], [true, false, true]);
     gleich('… Punkt beim Ablesen in der Farbe der Linie', await page.$eval('#sl-body svg.sl-svg', e => e.style.getPropertyValue('--sf')), 'var(--ph2)');

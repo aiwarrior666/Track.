@@ -56,7 +56,7 @@ lauf(async () => {
       p.ok('Lauf: sechs Abschnitte, kein Balken über seiner Zahl, Legende im Blatt' + B, ab[0] === 6 && ab[1] === 0 && ab[2] === true, ab.join(' '));
       await page.evaluate(() => { const d = document.querySelector('#ansheet'); if (d.open) d.close(); }); await kurz(page); }
 
-    /* 3. Fortschritt: Kein Name läuft in seine Kurve (bei 320 px „Alterungstempo“) */
+    /* 3. Fortschritt: Kein Name läuft in seine Kurve (bei 320 px „Biologisches Alter“) */
     await page.click('#v-training .subtabs [data-v="fort"]'); await kurz(page);
     const fz = await page.evaluate(() => [...document.querySelectorAll('#v-training .f-z')].map(z => { const s = z.querySelector('span'), g = z.querySelector('svg.f-sp'), r = document.createRange(); r.selectNodeContents(s);
       return s.textContent + ':' + Math.round(g.getBoundingClientRect().left - r.getBoundingClientRect().right); }));
