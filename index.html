@@ -1858,10 +1858,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .hk-belastung .hk-n i{background:var(--pf-belastung)}
 
 /* Belastung und Stress (Auftrag 19.12.) */
-.bl-t{grid-column:1/-1} .bl-r .hk-bl{margin:0} .bl-hero{cursor:pointer}
-.er-kt .bl-lg{display:flex;gap:4px 12px;flex-wrap:wrap} .er-kt .bl-lg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap} .er-kt .bl-lg b{font-family:var(--mono);font-size:var(--t-klein);font-weight:400;color:var(--ink)} .bl-lg i{width:7px;height:7px;border-radius:50%}
-.bl-wo{display:grid;gap:12px;padding:16px;margin-bottom:12px} .bl-wk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap} .bl-wk b{font-size:var(--t-text);font-weight:600} .bl-wk span{font-size:var(--t-neben);color:var(--muted)}
-.bl-ws{display:grid;grid-template-columns:repeat(7,1fr);gap:8px} .bl-ws > span{display:grid;gap:8px;justify-items:center} .bl-ws em{display:flex;flex-direction:column;justify-content:flex-end;width:100%;max-width:24px;height:64px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--ink) 8%,transparent)} .bl-ws small{font-size:var(--t-etikett);color:var(--muted)}
+.bl-t{grid-column:1/-1} .bl-n{white-space:nowrap} .bl-t .hk-bl{margin:0} .bl-hero[data-g]{cursor:pointer}   /* drei Zeilen unter dem Bogen (seine Wahl A, 24.12.) */
 .st-z{display:flex;align-items:baseline;gap:8px} .st-z b{font-family:var(--mono);font-size:var(--t-titel);font-weight:400;line-height:1}
 .st-z span{font-size:var(--t-neben);font-weight:600} .st-card .st-leer{color:var(--mid)}
 .st-svg{width:100%;height:auto;overflow:visible}
@@ -2242,7 +2239,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v343</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v344</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9057,7 +9054,7 @@ function hTrio(tk, e, bq) {
     (zu ? !!erTag(tk) || (ns && gab()) : !e && (ns || fehlt) && gab()) ? leer('erholung', NAM.recovery) : e ? { k: 'erholung', n: NAM.recovery, p: e.p, s: ER_WORT[erStufe(e.p)].replace(' erholt', ''), st: erStufe(e.p) } : null,
     zu || (sc == null && (ns || (fehlt && slW('score', letzte) != null))) ? leer('schlaf', NAM.sleep) : sc != null ? { k: 'schlaf', n: NAM.sleep, p: sc, s: SB_STUFE[sbStufe(sc)], st: sbStufe(sc) } : null].filter(q => q && !E.aus[q.k]);   // ausgeblendet in Einstellungen → Heute bleibt weg
   if (l.length < 2) return '';   // einer allein steht unten als eigene Kachel (hKacheln)
-  const zeichen = q => '<span class="tr-bogen">' + (q.leer ? BG_LEER + '<b>' + q.leer + '</b>' : (window.BLV === 'B' && q.k === 'belastung' ? blBogen2(blTag(tk), q.zb) : bgSVG(q.k, q.p, q.zb)) + '<b>' + q.p + '<small>%</small></b>') + '</span>';
+  const zeichen = q => '<span class="tr-bogen">' + (q.leer ? BG_LEER + '<b>' + q.leer + '</b>' : bgSVG(q.k, q.p, q.zb) + '<b>' + q.p + '<small>%</small></b>') + '</span>';
   const farbe = q => q.leer ? 'var(--muted)' : q.k === 'belastung' ? q.f : q.st === 3 ? SIG[1] : BEW_F[q.st];
   return '<div class="tr">' + l.map(q => '<button type="button" class="tr-k" style="--t1:' + farbe(q) + ';--t2:' + farbe(q) + '" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + (q.leer ? (zu ? ', erst nach deiner Antwort' : ', ' + (q.s || 'noch keine Zahl')) : ' ' + q.p + ' %') + '">' + zeichen(q) +
     '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
@@ -11547,14 +11544,14 @@ function blTeile(d, tag) {
   });
   return Object.assign({ bt: rund(bt), ba: rund(ba) }, tr.length ? { be: tr[tr.length - 1][1] } : {});
 }
-/* Herz-Teil eines Tages: { tr im Training, al im Alltag, m Minuten im Training } oder, ohne Trennung, { al, alt: 1 }; null ohne Puls. Ein Tag, den die Seite nur bis zum letzten Öffnen kennt
+/* Herz-Teil eines Tages: { tr im Training, al im Alltag, m Minuten im Training, am gezählte Minuten im Alltag } oder, ohne Trennung, { al, alt: 1 }; null ohne Puls. Ein Tag, den die Seite nur bis zum letzten Öffnen kennt
    (bv 1), oder ein Live-Stand, der älter ist als hh (30 s wie in blHH), gilt nur, solange hh nicht deutlich mehr zeigt: Sonst fehlte das Training danach, bis Health den Tag neu liefert.
    Deutlich heißt über das Anderthalbfache und 5 Punkte: hh zählt auch die Zeit nach dem Training mit und liegt darum immer etwas höher */
 function blHerz(tag) {
   const x = T.kp[tag] || {}, y = BL_TEIL[tag] || (x.bv ? x : null), h = blHH(tag), z = BL_AB[tag] || {}, jung = BL_TEIL[tag] ? (z.l || 0) + 3e4 >= (z.h || 0) : x.bv === 2; if (!y && !h) return null;
   const mx = blMax(tag), r = blRuhe(tag), b = E.sex === 'w' ? 1.67 : 1.92, a = E.sex === 'w' ? 0.86 : 0.64;   /* beide Faktoren je Geschlecht (Audit 21.12., T8-1: bis v320 für Frauen 0,64 statt 0,86) */
   const summe = (l, ab) => (l || []).reduce((t, m, s) => { const v = clamp((40 + 5 * s + 2.5 - r) / (mx - r), 0, 1); return v >= ab && m > 0 ? t + m * v * a * Math.exp(b * v) : t; }, 0);
-  const neu = y && { tr: summe(y.bt, BL_TR), al: summe(y.ba, BL_AL), m: (y.bt || []).reduce((s, m) => s + m, 0) };
+  const neu = y && { tr: summe(y.bt, BL_TR), al: summe(y.ba, BL_AL), m: (y.bt || []).reduce((s, m) => s + m, 0), am: (y.ba || []).reduce((t, m, s) => (40 + 5 * s + 2.5 - r) / (mx - r) >= BL_AL ? t + m : t, 0) };
   if (neu && (jung || !h || summe(h, BL_AL) <= 1.5 * (neu.tr + neu.al) + 5)) return neu;
   return { al: summe(h, BL_AL), alt: 1 };
 }
@@ -11975,6 +11972,7 @@ const blZahl = (w, v) => w.k === 'sc' || w.k === 'en' ? Math.round(v).toLocaleSt
 let bEb = '';
 /* Üblicher Bereich eines Werts: die 30 Tage davor, für Kachel und Blatt derselbe (bis v329 nahm das Blatt 29); keiner dieser Werte kann unter 0 liegen (Audit v329, 1-4) */
 function blBand(w, tag) {
+  if (w.k === 'bl') return null;   // Ruhe- und Trainingstage gemischt ergäben „üblich 0–107 %“ (v344); was üblich ist, sagen Ziel und letzte 7 Tage
   const l = []; for (let i = 30; i >= 1; i--) { const d = keyOf(addDays(parseKey(tag), -i)), y = w.v(d); if (y != null) l.push([d, y]); }
   const b = hBand(l, tag, w.k === 'sc' ? 500 : w.k === 'en' ? 100 : 1); return b && [Math.max(0, b[0]), b[1]];
 }
@@ -11991,7 +11989,7 @@ function blEbeneHTML(k) {
   const g = pts.length >= 2 ? gHuelle(nSVG(pts.map(q => { const y = schnitt(q.v); return [q.i, y, q.t + ' · ' + (z.w > 1 ? 'Ø ' : '') + blZahl(w, y) + u]; }), w.k === 'ht' ? b : null, [], w, slDaten(z, tag), pts.length - 1, [0, z.k - 1], true, w.k === 'ht' ? undefined : b), 'nk-card') : ZR_LEER;
   return '<section class="hero w-hero"><p class="date">' + (v != null ? 'Heute' : 'Zuletzt · ' + dKurzJ(l[l.length - 1][2])) + '</p><h1><span class="num">' + blZahl(w, v != null ? v : l[l.length - 1][1]) + '</span>' + (w.u ? '<span class="unit">' + w.u + '</span>' : '') + '</h1>' +
     '<p class="sub">Ø ' + (w.k === 'ex' ? 'je Tag mit Training ' : slRN(slR()) + ' ') + blZahl(w, m) + u + (b ? ' · üblich ' + blZahl(w, b[0]) + '–' + blZahl(w, b[1]) + u : '') + '</p></section>' + slZeile(z, tag) + g +
-    (hi[1] === lo[1] && l.length < 2 ? '' : '<div class="figs">') + (hi[1] === lo[1] && l.length < 2 ? '' : fig(blZahl(w, hi[1]), w.u, 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]), w.u, 'Tiefster · ' + dKurzJ(lo[2])) + '</div>');
+    (hi[1] === lo[1] && l.length < 2 ? '' : '<div class="figs">') + (hi[1] === lo[1] && l.length < 2 ? '' : fig(blZahl(w, hi[1]), w.u, 'Höchster · ' + dKurzJ(hi[2])) + fig(blZahl(w, lo[1]), w.u, 'Tiefster · ' + dKurzJ(lo[2])) + '</div>') + (k === 'bl' ? blWarumHTML(tag) : '');
 }
 /* Werte, die über den Tag wachsen: Vormittags liegen sie von selbst tief. Heute gibt es dafür kein „unter normal“ und keinen Platz als tiefster Tag oder im Schnitt (Nacht 23./24.12.) */
 const blWaechst = w => ['bl', 'ex', 'en', 'sc'].indexOf(w.k) >= 0;
@@ -12097,39 +12095,35 @@ function stBlattHTML() {
 function blWorte(tag, q, zb) {
   const art = blArt(tag), be = b => '<span class="bl-z">' + b.lo + '</span>–<span class="bl-z">' + b.hi + '</span>', zu = mgZu(tag);
   if (!art) { const l = ['gym', 'aus'].map(a => [a, blBereich(tag, a)]).filter(x => x[1]);
-    return { w: 'Noch kein Training', s: zu ? 'Ziel nach deiner Antwort' : l.length ? l.map(x => BL_ART[x[0]] + ' ' + be(x[1])).join(' · ') : 'Ziel nach drei Trainings' }; }
+    return { w: 'Noch kein Training', s: zu ? 'Ziel nach deiner Antwort' : l.length ? l.map(x => '<span class="bl-n">' + BL_ART[x[0]] + ' ' + be(x[1]) + '</span>').join(' · ') : 'Ziel nach drei Trainings' }; }
   const d = zb ? blAbst(q.p, zb) : 0;
   return { w: !zb ? BL_ART[art] : d < 0 ? 'wenig belastet' : d > 0 ? 'stark belastet' : 'gut belastet',
     s: (!zb ? (zu ? 'Ziel nach deiner Antwort' : 'Ziel nach drei Trainings') : (d < 0 ? 'noch ' + -d + ' · Ziel ' : d > 0 ? d + ' darüber · Ziel ' : 'im Ziel · ') + be(zb)) + (q.ohne ? ' · beim Training fehlt der Puls' : '') };
 }
-const BLV = window.BLV || 'A';
+/* Seite Belastung. Kopf: seine Wahl A (24.12.) aus drei Tafeln: unter Bogen, Wort und Satz drei Zeilen in derselben Karte: Herz und Muskeln als Leiste (zusammen die Zahl im Bogen), darunter die letzten
+   sieben Tage im normalen Bereich 80 bis 120 % der üblichen Woche. Tipp öffnet den Verlauf und sagt, woraus die Zahl von heute kommt. Das Ziel steht wie auf Heute als feine Linie am Bogen */
 function blSeiteHTML() {
-  const tag = todayKey(), q = blTag(tag), zb = q ? blZielB(tag) : null, wo = blWoche(tag);
+  const tag = todayKey(), q = blTag(tag);
   let h = '';
-  if (q) { const w = blWorte(tag, q, zb), art = blArt(tag);
-    const ring = '<span class="er-ring">' + (BLV === 'B' ? blBogen2(q, zb) : bgSVG('belastung', q.p, zb)) + '<b><span class="num">' + q.p + '</span><small>%</small></b></span>';
-    const zeile = (n, v, f) => '<span class="er-r bl-r"><span>' + n + '</span><span class="hk-bl"><i style="width:' + v + '%' + (f ? ';background:' + f : '') + '"></i></span><b>' + v + '</b></span>';
-    const wz = wo ? '<span class="er-r bl-r" style="--pg:var(--pf-belastung)"><span>7 Tage</span>' + nLeiste(wo.p, { m: 100, lo: 80, hi: 120 }) + '<b>' + wo.p + '<small>%</small></b></span>' : '';
-    h = '<div class="card er-kopf bl-hero" role="button" tabindex="0" data-g="blw" data-v="bl" aria-label="Belastung ' + q.p + ' %, ' + w.w + ', Herz ' + q.ph + ', Muskeln ' + q.pm + ', Verlauf öffnen">' + ring +
-      '<span class="er-kt"><b style="color:' + (art ? blF(q.p, zb && zb.hi) : 'var(--ink)') + '">' + w.w + '</b><span class="sub">' + w.s + '</span>' +
-      (BLV === 'B' ? '<span class="bl-lg"><span><i style="background:' + BL_TIEF + '"></i>Herz <b>' + q.ph + '</b></span><span><i style="background:' + BL_HELL + '"></i>Muskeln <b>' + q.pm + '</b></span></span>' : '') + '</span>' +
-      (BLV === 'A' ? '<span class="er-t bl-t">' + zeile('Herz', q.ph) + zeile('Muskeln', q.pm) + wz + '</span>' : '') + '</div>';
-    if (BLV === 'B') h += blWocheHTML(tag, wo);
-    if (BLV === 'C') { const k = (n, v, u, st, bb) => '<div class="gwk" style="--pg:var(--pf-belastung)"><span class="nw-n">' + n + '</span><b>' + v + '<small>' + u + '</small></b>' + (bb || '') + (st ? '<span class="gw-s">' + st + '</span>' : '') + '</div>';
-      h += '<div class="gw-raster drei">' + k('Herz', q.ph, '%') + k('Muskeln', q.pm, '%') + (wo ? k('7 Tage', wo.p, '%', wo.st, nLeiste(wo.p, { m: 100, lo: 80, hi: 120 })) : '') + '</div>'; } }
+  if (q) { const zb = blZielB(tag), wo = blWoche(tag), w = blWorte(tag, q, zb), zeile = (n, v) => '<span class="er-r"><span>' + n + '</span><span class="hk-bl"><i style="width:' + v + '%"></i></span><b>' + v + '</b></span>';
+    h = '<div class="card er-kopf bl-hero" role="button" tabindex="0" data-g="blw" data-v="bl" aria-label="Belastung ' + q.p + ' %, ' + w.w + ', Herz ' + q.ph + ', Muskeln ' + q.pm + (wo ? ', letzte 7 Tage ' + wo.p + ' % der üblichen Woche, ' + wo.st : '') + ', Verlauf öffnen">' +
+      '<span class="er-ring">' + bgSVG('belastung', q.p, zb) + '<b><span class="num">' + q.p + '</span><small>%</small></b></span>' +
+      '<span class="er-kt"><b style="color:' + (blArt(tag) ? blF(q.p, zb && zb.hi) : 'var(--ink)') + '">' + w.w + '</b><span class="sub">' + w.s + '</span></span>' +
+      '<span class="er-t bl-t">' + zeile('Herz', q.ph) + zeile('Muskeln', q.pm) +
+      '<span class="er-r" style="--pg:var(--pf-belastung)"><span>7 Tage</span>' + (wo ? nLeiste(wo.p, { m: 100, lo: 80, hi: 120 }) + '<b>' + wo.p + '<small>%</small></b>' : '<span class="nw-b ohne"></span><b>–</b>') + '</span></span></div>'; }
   else h = '<div class="card er-kopf bl-hero" role="group"><span class="er-ring">' + bgSVG('belastung', 0) + '<b><span class="num">–</span></b></span><span class="er-kt"><b>' + NAM.load + '</b><span class="sub">' + (HUELLE ? (ST.zeit ? 'Heute noch keine Messung' : 'Puls von heute wird geladen …') : 'Belastung kommt aus der iPhone-App.') + '</span></span></div>';
   const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).join('');   // die Belastung selbst steht groß oben
   return h + stKarteHTML() + (k ? secHTML('Werte des Tages') + '<div class="gw-raster">' + k + '</div>' : '');
 }
-function blBogen2(q, zb) {
-  const r = 40, an = a => { const w = (135 + 270 * a) * Math.PI / 180; return [50 + r * Math.cos(w), 50 + r * Math.sin(w)]; };
-  return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr-bg" cx="50" cy="50" r="40" stroke-dasharray="188.5 251.3" transform="rotate(135 50 50)"/>' +
-    (q.pm ? bgStueck(0, q.p, r, 'class="tr-fg" stroke="' + BL_HELL + '"') : '') + (q.ph ? bgStueck(0, q.ph, r, 'class="tr-fg" stroke="' + BL_TIEF + '"') : '') + bgZiel(zb) + bgPunkt(an(clamp(q.p, 0, 100) / 100)) + '</svg>';
-}
-function blWocheHTML(tag, wo) {
-  const l = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = keyOf(addDays(parseKey(tag), -i)); return [d, blTag(d)]; });
-  return '<div class="card bl-wo"><span class="bl-wk"><b>Letzte 7 Tage</b><span>' + (wo ? wo.p + ' % deiner üblichen Woche · ' + wo.st : 'Vergleich nach drei Wochen') + '</span></span><span class="bl-ws">' +
-    l.map(([d, q]) => '<span><em><i style="height:' + (q ? q.pm : 0) + '%;background:' + BL_HELL + '"></i><i style="height:' + (q ? q.ph : 0) + '%;background:' + BL_TIEF + '"></i></em><small>' + (d === tag ? 'Heute' : DAYS[(parseKey(d).getDay() + 6) % 7]) + '</small></span>').join('') + '</span></div>';
+/* Unten im Blatt Belastung: woraus die Zahl von heute kommt, was das Ziel meint und was nicht zählt */
+function blWarumHTML(tag) {
+  const q = blTag(tag); if (!q) return '';
+  const wo = blWoche(tag), zb = blZielB(tag), hz = blHerz(tag), min = m => Math.round(m) >= 60 ? slHM(m) + ' Std' : Math.round(m) + ' min', ru = blRuhe(tag), z = (n, s, v) => '<div class="sl-bz"><span class="l"><span>' + n + '</span><small>' + s + '</small></span><b>' + v + '</b></div>';
+  const herz = !hz ? 'kein Puls gemessen' : hz.alt ? 'aus dem Puls des ganzen Tages' : [hz.m >= 0.5 ? min(hz.m) + ' Training' : '', hz.am >= 0.5 ? min(hz.am) + ' Alltag mit hohem Puls' : ''].filter(Boolean).join(' · ') || 'noch nichts';
+  return secHTML('So kommt sie zustande') + '<div class="card sl-best">' + z('Herz', herz, q.ph) + z('Muskeln', q.kr ? q.kr + (q.kr === 1 ? ' Satz' : ' Sätze') : 'keine Sätze', q.pm) +
+    z('Letzte 7 Tage', wo ? wo.st + ' · gegen deine übliche Woche' : 'Vergleich nach drei Wochen', wo ? wo.p + '<small>%</small>' : '–') + '</div>' +
+    '<p class="note sb-zeile">Alltag zählt erst ab Puls ' + Math.round(ru + BL_AL * (blMax(tag) - ru)) + ', die zwei Stunden nach einem Training gar nicht. Je höher die Zahl schon ist, desto langsamer steigt sie.' +
+    (zb ? ' Das Ziel ist so viel wie in deinen letzten Trainings (' + BL_ART[zb.art] + '), angepasst an deine Erholung.' : '') + '</p>';
 }
 /* ---------- Gesundheit: Morgen-Abfrage ---------- */
 /* v335 (sein Ja und seine Wahl 23.12.: Blatt mit einer Frage nach der anderen, je ein Regler 1–10): 30 Morgen lang zwei Fragen nach dem Gefühl, bevor er Schlafscore und Erholung sieht.

@@ -89,6 +89,17 @@ lauf(async () => {
     gleich('Gym abgebrochen (drei Sätze, 10 min): 18 %, noch 32', await fall((kp, log) => { kp[TK] = tag({ 14: 10 }); log[TK] = { a: zehn.slice(0, 3) }; }), ['18', 'wenig belastet', 'noch 32 · Ziel 50–65']);
     gleich('keine Fehler', fehler, []); await browser.close();
   });
+  /* Kopf (seine Wahl A): drei Zeilen; das Blatt erklärt die Zahl von heute, ohne „üblich 0–107 %“ und mit einer Achse bis höchstens 100 */
+  teil('blatt', async () => {
+    const { browser, page, fehler } = await auf(plan(40, (kp, log) => { kp[TK] = tag({ 14: 60 }, { 14: 12, 12: 30 }); log[TK] = { a: zehn }; }));
+    await kopf(page); const zeilen = await page.$$eval('#v-gewicht .bl-hero .er-r', l => l.map(e => [...e.children].filter(c => c.tagName !== 'SPAN' || !c.className).map(c => c.textContent).join(' ')));
+    /* 90,395 + 12 · 0,673255 = 98,474 → 59,1 → 59; Herz 59 · 48,474 ÷ 98,474 = 29,0; Woche (98,474 + 331,328) ÷ 331,328 = 130 % */
+    gleich('drei Zeilen: Herz und Muskeln ergeben die Zahl, letzte 7 Tage', zeilen, ['Herz 29', 'Muskeln 30', '7 Tage 130%']);
+    await page.click('#v-gewicht .bl-hero'); await page.waitForTimeout(400); const b = await text(page, '#an-body'), ax = await page.$$eval('#an-body svg.nk text.g-ax', l => l.map(e => parseFloat(e.textContent)).filter(v => v > 31));
+    gleich('Blatt: Minuten, Sätze, Woche und was nicht zählt', [/Herz 1:00 Std Training · 12 min Alltag mit hohem Puls 29/.test(b), /Muskeln 10 Sätze 30/.test(b), /Letzte 7 Tage über normal · gegen deine übliche Woche 130%/.test(b), /ab Puls 106, die zwei Stunden nach einem Training gar nicht/.test(b), /letzten Trainings \(Gym\)/.test(b)], [true, true, true, true, true]);
+    p.ok('kein „üblich“, Achse bis höchstens 100', !/üblich \d/.test(b) && Math.max(...ax) <= 100, ax.join(' ')); await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    await neu(page, plan(5)); await kopf(page); gleich('unter drei Wochen: Strich statt Zahl', await page.$eval('#v-gewicht .bl-hero .er-r:last-child b', e => e.textContent), '–'); gleich('keine Fehler', fehler, []); await browser.close();
+  });
   teil('zielGrenzen', async () => {
     const r1 = (kp, runs) => ({ S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: {} }, T: { runs, hk: {}, vo: {}, kp }, E: { mga: 0, mgb: 0 } }), { browser, page, fehler } = await auf(daten({}));
     /* beide Arten am Tag, noch nie zusammen: Mitten addiert 90,395 + 60,143 = 150,538 → 120,430 → 66,5 → 65; 180,646 → 80,6 → 80 */
