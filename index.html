@@ -11758,7 +11758,8 @@ function stHrv(d, bs, frei) {
   return aus.sort((a, b) => a[0] - b[0]);
 }
 /* → [{ t Zeit der Messung ms, x Rohwert, v 0–100, n im Schlaf, g Anteil an der Zeit ms }] je Pulsmessung außerhalb des Trainings (d Messungen eines Tages { hr, hv, hz, st }; sk Skala, sonst die des Tages).
-   Puls-Teil = (Puls − Ruhepuls) ÷ halbe Pulsreserve, wach minus das Gehen (stGehen). Puls und HRV je für sich geglättet: Eine Messung zählt nach 5 Minuten noch halb (sagt die nächste Messung bei
+   Puls-Teil = (Puls − Ruhepuls) ÷ halbe Pulsreserve, wach minus das Gehen (stGehen). Puls und HRV je für sich nach Zeit geglättet: Was 5 Minuten her ist, zählt noch halb, gleich
+   wie dicht die Uhr dort gemessen hat (sagt die nächste Messung bei
    Puls und HRV, Tag und Nacht, nahe am besten voraus). HRV ein Drittel: der beste Ausgleich, wenn man jede zweite Messung gegen die übrigen prüft. Ist die HRV älter als 15 Minuten, verliert
    sie ihr Gewicht, nach 60 zählt der Puls allein.
    v317 (sein Wort 20.12.: „JEDER Puls- und HRV-Wert, der genommen wird, so live und direkt wie es nur geht“): ein Punkt je Pulsmessung. g: Anteil an der Zeit (die Viertelstunde ohne die Zeit im
@@ -11766,10 +11767,10 @@ function stHrv(d, bs, frei) {
 const ST_HALB = 3e5, ST_HG = 1 / 3;
 function stRechne(d, tag, sk) {
   const bs = stBasis(tag), res = (blMax(tag) - bs.ruhe) / 2, V = 9e5, tr = stZeiten(d, tag), geh = stGehen(d.st, tag), schlaf = stSchlaf(tag), frei = t => !tr.some(w => t >= w[0] && t <= w[1]), hs = stHrv(d, bs, frei), o = {}, aus = [], M = 6e4;
-  const P = { a: 0, w: 0, t: 0 }, H = { a: 0, w: 0, t: 0 }, dazu = (r, t, v) => { const f = r.w ? 0.5 ** ((t - r.t) / ST_HALB) : 0; r.a = r.a * f + v; r.w = r.w * f + 1; r.t = t; }; let j = 0; sk = sk || stSkala(tag);
+  const P = { y: 0, t: 0 }, H = { y: 0, t: 0 }, dazu = (r, t, v) => { const f = r.t ? 0.5 ** ((t - r.t) / ST_HALB) : 0; r.y = r.y * f + v * (1 - f); r.t = t; }; let j = 0; sk = sk || stSkala(tag);
   d.hr.forEach(q => { if (!frei(q[0])) return; const n = schlaf(q[0]); dazu(P, q[0], (q[1] - bs.ruhe) / res - (n ? 0 : 2 * geh(q[0])));
     while (j < hs.length && hs[j][0] <= q[0]) dazu(H, hs[j][0], hs[j++][1]);
-    const g = H.w ? ST_HG * clamp(1 - (q[0] - H.t - 15 * M) / (45 * M), 0, 1) : 0, x = (1 - g) * P.a / P.w + (g ? g * H.a / H.w : 0), k = Math.floor(q[0] / V) * V, y = { t: q[0], x, v: Math.round(sk.karte(x)), n, g: 0 }; aus.push(y); (o[k] = o[k] || []).push(y); });
+    const g = H.t ? ST_HG * clamp(1 - (q[0] - H.t - 15 * M) / (45 * M), 0, 1) : 0, x = (1 - g) * P.y + g * H.y, k = Math.floor(q[0] / V) * V, y = { t: q[0], x, v: Math.round(sk.karte(x)), n, g: 0 }; aus.push(y); (o[k] = o[k] || []).push(y); });
   for (const k in o) { const g = Math.max(M, V - tr.reduce((a, w) => a + Math.max(0, Math.min(w[1], +k + V) - Math.max(w[0], +k)), 0)) / o[k].length; o[k].forEach(y => { y.g = g; }); }
   return aus;
 }

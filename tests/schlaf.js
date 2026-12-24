@@ -124,24 +124,26 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
-  /* 3. Stress: Pulsmessungen von heute über die Nachricht nacht (Kennung stress), je Viertelstunde (Puls − Ruhepuls der Nacht) ÷ (Pulsmax − Ruhepuls), Stufen wie Bevel;
+  /* 3. Stress: Pulsmessungen von heute über die Nachricht nacht (Kennung stress). Alle Zahlen dieser Datei zum Stress seit v342 (neue Rechnung): Rohwert x = (Puls − 50) ÷ 70 (halbe Reserve bei
+        Ruhepuls 50 und Pulsmax 190), HRV ein Drittel, geglättet mit halbem Gewicht nach 5 min; ohne frühere Tage die Startskala: unter 0,45 v = 50 · (x + 0,1) ÷ 0,55, darüber 50 + 50 · (x − 0,45) ÷ 0,35.
+        Gleichbleibender Puls: 52 → 12, 56 im Schlaf → 17, 60 → 22, 74 → 40, 95 → 78, ab 106 → 100. Wo der Puls springt, ist jede Zahl mit tests/stressref.js (zweite Rechnung) gegengerechnet. */
+  /*    Stufen gering bis 33, mittel bis 66, hoch;
         der Tag wird gespeichert (sz, sm) und übersteht das Neuladen */
   {
     const kp = naechte(); kp[TK].nq = 50;
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: daten(kp) });
     const a = new Date(2026, 11, 9, 8, 0).getTime();
-    /* 8:00–9:00 Puls 60: (60 − 50) ÷ 140 = 0,071 → (0,071 − 0,03) ÷ 0,45 = 9 (gering); 9:00–10:00 Puls 95: 0,321 → 65 (mittel); 10:00–11:00 Puls 130: 0,571 → 100 (hoch; seit v341 zählt alles außer Training, bis v340 fiel es weg)
-       Ø (4 · 9 + 4 · 65 + 4 · 100) ÷ 12 = 58 */
+    /* 8:00–9:00 Puls 60 → 22 (gering); 9:00–10:00 Puls 95: gleitet über 45 und 64 auf 78; 10:00–11:00 Puls 130 → 100. Seit v341 zählt alles außer Training */
     await page.evaluate(a => { const hr = []; for (let t = a; t < a + 3 * 36e5; t += 3e5) hr.push([t, t < a + 36e5 ? 60 : t < a + 72e5 ? 95 : 130]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, a);
     await page.waitForTimeout(150);
     const sz = (await gespeichert(page)).T.kp[TK];
-    gleich('Tag gespeichert: Ø 58, wach 58, im Schlaf keiner, höchster 100, niedrigster 9; Minuten gering 60, mittel 60, hoch 60', [sz.sz, sz.sm], [[58, 58, null, 100, 9], [60, 60, 60]]);
+    gleich('Tag gespeichert: Ø 65, wach 65, im Schlaf keiner, höchster 100, niedrigster 22; Minuten gering 60, mittel 10, hoch 110; je Viertelstunde der Rohwert, Regel 3', [sz.sz, sz.sm, sz.sv, sz.sx.length, sz.sx.slice(30, 34)], [[65, 65, null, 100, 22], [60, 10, 110], 3, 44, [null, null, 14, 14]]);
     await bereich(page, 'heute');
     /* sein Wort 19.12. abends: Vitalwerte einzeln verschiebbar, eigene Schlüssel (Prüfer 19.12.: vorher alle „gw-undefined“) */
     gleich('Vitalwerte: je Kachel ein eigener Block', await page.$$eval('#v-heute .vw .gwk', l => l.map(b => b.dataset.blk)), ['vw-nq', 'vw-nv', 'vw-sl']);
-    gleich('Heute: Karte Stress mit 100 hoch, höchster 100, niedrigster 9, Ø 58', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['100', 'hoch', ['100', '9', '58']]);
+    gleich('Heute: Karte Stress mit 100 hoch, höchster 100, niedrigster 22, Ø 65', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['100', 'hoch', ['100', '22', '65']]);
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
-    gleich('Blatt Stress: Bogen mit 100, Zeit je Stufe je ein Drittel', [await text(page, '#an-title'), await text(page, '#an-body .st-bogen b'), await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent))], ['Stress', '100', ['33%', '33%', '33%']]);
+    gleich('Blatt Stress: Bogen mit 100, Zeit je Stufe 61, 6 und 33 %', [await text(page, '#an-title'), await text(page, '#an-body .st-bogen b'), await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent))], ['Stress', '100', ['61%', '6%', '33%']]);
     /* Prüfer 19.12.: Ein Kommentar verschluckte die halbe Zeile (letzter Puls, Satz fehlten, alles stand in einem Raster); die Karte auf der Seite Belastung tat nichts */
     gleich('Blatt Stress: letzter Puls, Satz, Linie des Tages und Zeit je Stufe untereinander (nicht im Raster der Kacheln)', await page.evaluate(() => { const f = document.querySelector('#an-body .figs');
       return [!!f && /Letzter Puls · 10:55/.test(f.textContent), !!document.querySelector('#an-body > .st-satz'), !!document.querySelector('#an-body > .st-tag'), !!document.querySelector('#an-body > .st-zeit')]; }), [true, true, true, true]);
@@ -151,7 +153,7 @@ lauf(async () => {
     gleich('Seite Belastung: Tipp auf die Karte Stress öffnet das Blatt', [await page.evaluate(() => document.querySelector('#ansheet').open), await text(page, '#an-title')], [true, 'Stress']);
     await page.evaluate(() => document.querySelector('#ansheet').close());
     await page.reload(); await page.waitForTimeout(300);
-    gleich('nach dem Neuladen: der Tag bleibt gespeichert', (await gespeichert(page)).T.kp[TK].sz, [58, 58, null, 100, 9]);
+    gleich('nach dem Neuladen: der Tag bleibt gespeichert', (await gespeichert(page)).T.kp[TK].sz, [65, 65, null, 100, 22]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -254,42 +256,39 @@ lauf(async () => {
       const hr = reihe().map(q => [q[0], puls(q[0])]);
       await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), hr); await page.waitForTimeout(150);
       const sz = (await gespeichert(page)).T.kp[TK];
-      /* v341: Ohne Training zählt alles: 4 × 9 (8–9 Uhr), 2 × 100 (9:00–9:30), 6 × 65 (9:30–11:00), (65 + 100 + 65) ÷ 3 um 11:00, 2 × 65, 31 → 863,7 ÷ 16 = 54; gering 75, mittel 130, hoch 35 min.
-         Bis v340 fielen Belastung und Erholung danach heraus (Ø 28). */
-      gleich('hoher Puls ohne Training und die Zeit danach zählen: Ø 54, höchster 100, niedrigster 9; gering 75 min, mittel 130, hoch 35', [sz.sz, sz.sm], [[54, 54, null, 100, 9], [75, 130, 35]]);
+      gleich('hoher Puls ohne Training und die Zeit danach zählen: Ø 67, höchster 100, niedrigster 22; gering 60 min, mittel 15, hoch 165', [sz.sz, sz.sm], [[67, 67, null, 100, 22], [60, 15, 165]]);
       gleich('keine Fehler', fehler, []);
       await browser.close();
     }
     /* Krafttraining 10:00–11:00 (gespeicherte Zeiten K.meta[Tag].zt), Puls darin 95 (32 % der Reserve, unter der Schwelle für Bewegung), sonst 60.
-       Gezählt: 8:00–10:00 und 11:00–12:30 mit 60 → alle 9, 210 min (bis v340 fiel auch die Stunde nach dem Training weg: 150). Bis v309 zählte das Training als „mittel“ (sein Bild 19.12.: 81 „hoch“ mitten im Training). */
+       Gezählt: 8:00–10:00 und 11:00–12:30 mit 60 → alle 22, 210 min (bis v340 fiel auch die Stunde nach dem Training weg: 150). Bis v309 zählte das Training als „mittel“ (sein Bild 19.12.: 81 „hoch“ mitten im Training). */
     const a8 = new Date(2026, 11, 9, 8, 0).getTime(), gym = []; for (let t = a8; t < a8 + 4.5 * 36e5; t += 3e5) gym.push([t, t >= a8 + 2 * 36e5 && t < a8 + 3 * 36e5 ? 95 : 60]);
     const mitK = zt => Object.assign(daten(kp), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { [TK]: { a: [[60, 8]] } }, plans: {}, meta: { [TK]: Object.assign({ dur: 3600, plan: null }, zt ? { zt } : {}) }, live: null } });
     {
       const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: mitK([[a8 + 2 * 36e5, a8 + 3 * 36e5]]) });
       await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), gym); await page.waitForTimeout(150);
       const sz = (await gespeichert(page)).T.kp[TK];
-      gleich('Krafttraining zählt nicht, die Zeit davor und danach schon: alles gering (Ø 9, 210 min)', [sz.sz, sz.sm], [[9, 9, null, 9, 9], [210, 0, 0]]);
+      gleich('Krafttraining zählt nicht, die Zeit davor und danach schon: alles gering (Ø 22, 210 min)', [sz.sz, sz.sm], [[22, 22, null, 22, 22], [210, 0, 0]]);
       gleich('keine Fehler', fehler, []);
       await browser.close();
     }
     {
-      /* Gegenfall: dieselben Messungen ohne gespeicherte Trainingszeit → die Stunde mit Puls 95 zählt (vier Viertelstunden mit 65), sonst 14 mit 9: Ø (4 · 65 + 14 · 9) ÷ 18 = 21 */
+      /* Gegenfall: dieselben Messungen ohne gespeicherte Trainingszeit → die Stunde mit Puls 95 zählt und danach gleitet der Wert zurück */
       const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: mitK(null) });
       await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), gym); await page.waitForTimeout(150);
       const sz = (await gespeichert(page)).T.kp[TK];
-      gleich('Gegenfall ohne Trainingszeit: die Stunde mit Puls 95 zählt als mittel (Ø 21, höchster 65)', [sz.sz, sz.sm], [[21, 21, null, 65, 9], [210, 60, 0]]);
+      gleich('Gegenfall ohne Trainingszeit: die Stunde mit Puls 95 zählt (Ø 34, höchster 78)', [sz.sz, sz.sm], [[34, 34, null, 78, 22], [205, 15, 50]]);
       gleich('keine Fehler', fehler, []);
       await browser.close();
     }
-    /* HRV am Tag: mit RMSSD-Messungen (hz) gegen die RMSSD der Nacht (nz 60), nicht mehr SDNN gegen SDNN. 8:00–8:15 Puls 60 → 9; RMSSD 40 (unter 75 % von 60) → +10 = 19.
-       Die HRV-Messungen liegen um 8:00: Seit v317 wirkt eine HRV erst ab ihrer Zeit (Abschnitt 14), so gilt sie für alle drei Pulsmessungen.
-       Die SDNN-Messung derselben Viertelstunde (hv 60 gegen nv 50, über 110 %) hätte −10 gegeben (9 − 10 → 0): so rechnete v309. Gegenfall: ohne hz gilt weiter SDNN; seit 21.12. stufenlos: 120 % → −6,3 → 3 (bis v322 der Schalter −10 → 0). */
+    /* HRV am Tag: 8:00–8:15 Puls 60 (0,142857), RMSSD 40 um 8:00 gegen die RMSSD der Nächte (nz 60): log10(1,5) = 0,176091 → x = 0,095238 + 0,058697 = 0,153935 → 23. Die SDNN derselben Zeit
+       (60 gegen nv 50) zählt daneben nicht. Gegenfall ohne RMSSD: SDNN × 1,7: 1,7 · log10(50 ÷ 60) = −0,134608 → x = 0,050369 → 14. */
     for (const mit of [true, false]) {
       const k2 = naechte(); k2[TK].nq = 50; k2[TK].nz = 60;
       const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: daten(k2) });
       await page.evaluate(([a, mit]) => window.TrackHuelle.nacht(Object.assign({ tag: 'stress', hr: [[a, 60], [a + 3e5, 60], [a + 6e5, 60]], hv: [[a, 60]], st: [] }, mit ? { hz: [[a, 40]] } : {})), [a8, mit]); await page.waitForTimeout(150);
       const sz = (await gespeichert(page)).T.kp[TK];
-      gleich(mit ? 'HRV am Tag: RMSSD (hz) gegen die RMSSD der Nacht → 19' : 'Gegenfall ohne RMSSD-Messungen: SDNN gegen SDNN, stufenlos → 3', [sz.sz[0], fehler.length], [mit ? 19 : 3, 0]);
+      gleich(mit ? 'HRV am Tag: RMSSD (hz) gegen die RMSSD der Nacht → 23' : 'Gegenfall ohne RMSSD-Messungen: SDNN gegen SDNN → 14', [sz.sz[0], fehler.length], [mit ? 23 : 14, 0]);
       await browser.close();
     }
   }
@@ -343,16 +342,16 @@ lauf(async () => {
       await bereich(page, 'heute'); await page.waitForTimeout(100);
       const r = [((await gespeichert(page)).T.kp[TK] || {}).sz || null, await text(page, '#v-heute .st-card .st-zt'), fehler.length]; await browser.close(); return r; };
     const ruhe = (von, bis, p) => { const l = []; for (let t = von; t < bis; t += 3e5) l.push([t, p]); return l; };
-    /* Nach dem Training zählt wieder jede Messung (v341): Training 10:00–11:00 (zt), Puls bis 10:00 60, danach 95, jetzt 11:42, letzte Messung 11:40 → „live · 11:40“ mit 65;
-       Ø (8 · 9 + 3 · 65) ÷ 11 = 24. Bis v340 stand dort eine Stunde lang „zuletzt 09:55“. */
+    /* Nach dem Training zählt wieder jede Messung (v341): Training 10:00–11:00 (zt), Puls bis 10:00 60, danach 95, jetzt 11:42, letzte Messung 11:40 → „live · 11:40“ mit 78;
+       Ø (8 · 22 + 3 · 78) ÷ 11 = 37. Bis v340 stand dort eine Stunde lang „zuletzt 09:55“. */
     const hrA = ruhe(a8, a8 + 2 * 36e5, 60).concat(ruhe(a8 + 2 * 36e5, a8 + 3.7 * 36e5, 95));
-    gleich('nach dem Training ist der jüngste Wert wieder „live“, das Training selbst fehlt', await stress(new Date(2026, 11, 9, 11, 42), mitK({ log: { [TK]: { a: [[60, 8]] } }, meta: { [TK]: { dur: 3600, plan: null, zt: [[a8 + 2 * 36e5, a8 + 3 * 36e5]] } } }), { hr: hrA }), [[24, 24, null, 65, 9], 'live · 11:40', 0]);
+    gleich('nach dem Training ist der jüngste Wert wieder „live“, das Training selbst fehlt', await stress(new Date(2026, 11, 9, 11, 42), mitK({ log: { [TK]: { a: [[60, 8]] } }, meta: { [TK]: { dur: 3600, plan: null, zt: [[a8 + 2 * 36e5, a8 + 3 * 36e5]] } } }), { hr: hrA }), [[37, 37, null, 78, 22], 'live · 11:40', 0]);
     gleich('Gegenfall ohne Training: der jüngste Wert ist „live“', (await stress(new Date(2026, 11, 9, 11, 42), mitK({}), { hr: hrA })).slice(1), ['live · 11:40', 0]);
-    /* Ein vergessenes Training von gestern 18:00 (noch offen, über 12 Std) leert den Tag nicht: 8:00–12:00 Puls 60 zählt (Ø 9). Gegenfall: seit 11:00 offen, jetzt 12:00 →
+    /* Ein vergessenes Training von gestern 18:00 (noch offen, über 12 Std) leert den Tag nicht: 8:00–12:00 Puls 60 zählt (Ø 22). Gegenfall: seit 11:00 offen, jetzt 12:00 →
        ab 11:00 zählt nichts, davor 12 Viertelstunden mit 9 */
     const offen = start => mitK({ live: { plan: null, start, last: null, date: start < a0 ? '2026-12-08' : TK, items: [{ id: 'a', sets: [{ w: '60', r: '8', done: true }] }] } });
     const hrB = ruhe(a8, a8 + 4 * 36e5, 60);
-    gleich('ein seit gestern offenes Training (über 12 Std) nimmt dem Tag nichts', (await stress(new Date(2026, 11, 9, 12, 0), offen(a0 - 6 * 36e5), { hr: hrB }))[0], [9, 9, null, 9, 9]);
+    gleich('ein seit gestern offenes Training (über 12 Std) nimmt dem Tag nichts', (await stress(new Date(2026, 11, 9, 12, 0), offen(a0 - 6 * 36e5), { hr: hrB }))[0], [22, 22, null, 22, 22]);
     { const { browser, page } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: offen(a8 + 3 * 36e5) });
       await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), hrB); await page.waitForTimeout(150);
       gleich('Gegenfall: das seit 11:00 laufende Training zählt nicht, davor 180 min gering', ((await gespeichert(page)).T.kp[TK] || {}).sm, [180, 0, 0]); await browser.close(); }
@@ -370,21 +369,22 @@ lauf(async () => {
       gleich('Gegenfall ohne Training: kein Band, „live“', await karte(mitK({})), ['live · 11:55', true, null, 0]);
       gleich('Gegenfall: seit gestern offen (über 12 Std): kein Band, kein „Training seit“', (await karte(offen(a0 - 6 * 36e5))).slice(2), [null, 0]);
     }
-    /* Training über Mitternacht (gestern 23:30 bis heute 0:30, zt am Starttag): 0:00–0:30 zählt nicht; danach Puls 95 bis 1:30 (4 Viertelstunden mit 65), 1:30–2:00 Puls 60 (2 mit 9): Ø 278 ÷ 6 = 46.
+    /* Training über Mitternacht (gestern 23:30 bis heute 0:30, zt am Starttag): 0:00–0:30 zählt nicht; danach Puls 95 bis 1:30 (78), ab 1:30 Puls 60 (gleitet auf 23).
        Die Nacht beginnt in diesem Fall erst um 2:00 (na), damit alles davor wach ist. */
     { const k2 = naechte(); k2[TK].nq = 50; k2[TK].na = a0 + 2 * 36e5; k2[TK].nb = a0 + 7 * 36e5;
       const d = Object.assign(daten(k2), { K: { ex: { a: { n: 'Bankdrücken' } }, log: { '2026-12-08': { a: [[60, 8]] } }, plans: {}, meta: { '2026-12-08': { dur: 3600, plan: null, zt: [[a0 - 18e5, a0 + 18e5]] } }, live: null } });
       const hr = ruhe(a0, a0 + 1.5 * 36e5, 95).concat(ruhe(a0 + 1.5 * 36e5, a0 + 2 * 36e5, 60));
       const { browser, page } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 0), skript: huelle, daten: d });
       await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }), hr); await page.waitForTimeout(150);
-      gleich('Training über Mitternacht: der Rest nach 0:00 zählt nicht, ab 0:30 alles (Ø 46, 90 min)', (x => [x.sz, x.sm])((await gespeichert(page)).T.kp[TK] || {}), [[46, 46, null, 65, 9], [30, 60, 0]]); await browser.close(); }
-    /* HRV je Viertelstunde: eine RMSSD-Messung um 8:00 (40 gegen nz 60 → +10) schaltet die SDNN-Messung um 9:00 (30 gegen nv 50 → +10) nicht ab: 8:00 → 19, 9:00 → 19, Ø 19.
-       So wie zuerst gebaut zählte um 9:00 nichts (9), Ø 14. Bis v316 um 8:05 und 9:05; seit v317 wirkt eine HRV erst ab ihrer Zeit (Abschnitt 14), deshalb zur vollen Viertelstunde. */
+      gleich('Training über Mitternacht: der Rest nach 0:00 zählt nicht, ab 0:30 alles (Ø 62, 90 min)', (x => [x.sz, x.sm])((await gespeichert(page)).T.kp[TK] || {}), [[62, 62, null, 78, 23], [25, 5, 60]]); await browser.close(); }
+    /* Fehlt die RMSSD eine Stunde lang, springt die SDNN ein: RMSSD 40 um 8:00 (gegen 60) → 8:00 bis 8:10 mit 23; SDNN 30 um 9:00 (gegen 50, eine volle Stunde danach) zählt daneben nicht, denn
+       die Grenze gehört noch dazu: 9:00 bis 9:10 mit 22 (die RMSSD von 8:00 ist zu alt). Gegenfall: SDNN um 9:01 → 1,7 · log10(50 ÷ 30) = 0,377144 → x = 0,095238 + 0,125715 = 0,220953 → 29. */
     { const k3 = naechte(); k3[TK].nq = 50; k3[TK].nz = 60;
-      const hr = ruhe(a8, a8 + 9e5, 60).concat(ruhe(a8 + 36e5, a8 + 36e5 + 9e5, 60));
-      const { browser, page } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: daten(k3) });
-      await page.evaluate(([hr, a]) => window.TrackHuelle.nacht({ tag: 'stress', hr, hz: [[a, 40]], hv: [[a + 36e5, 30]], st: [] }), [hr, a8]); await page.waitForTimeout(150);
-      gleich('HRV je Viertelstunde: RMSSD um 8:00 und SDNN um 9:00 zählen beide (19 und 19)', ((await gespeichert(page)).T.kp[TK] || {}).sz, [19, 19, null, 19, 19]); await browser.close(); }
+      const hr = ruhe(a8, a8 + 9e5, 60).concat(ruhe(a8 + 37.5 * 1e5, a8 + 37.5 * 1e5 + 9e5, 60)), r = [];
+      for (const plus of [0, 6e4]) { const { browser, page } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: daten(k3) });
+        await page.evaluate(([hr, a, p]) => window.TrackHuelle.nacht({ tag: 'stress', hr, hz: [[a, 40]], hv: [[a + 36e5 + p, 30]], st: [] }), [hr, a8, plus]); await page.waitForTimeout(150);
+        r.push(((await gespeichert(page)).T.kp[TK] || {}).sz.slice(3)); await browser.close(); }
+      gleich('Ersatz SDNN: bis eine Stunde neben einer RMSSD zählt sie nicht (höchster 23), danach schon (29)', r, [[23, 22], [29, 23]]); }
   }
 
   /* 9. Einheit auf einen anderen Tag verschoben: die Uhrzeiten des Trainings (zt) bleiben nicht hängen, weder am alten noch am neuen Tag; Dauer und Sätze ziehen mit.
@@ -422,27 +422,26 @@ lauf(async () => {
     let q = await anfragen();
     gleich('erster Abruf voll: Kennung stress, ab Mitternacht', q.map(x => [x.tag, x.a]), [['stress', m0]]);
     const voll0 = q.length ? q[0].__t : 0;
-    /* 8:00–8:55 Puls 60 (je 9, Rechnung wie in 3.): vier Viertelstunden gering */
+    /* 8:00–8:55 Puls 60 (je 22, Rechnung wie in 3.): vier Viertelstunden gering */
     const hr = []; for (let t = a8; t < a8 + 36e5; t += 3e5) hr.push([t, 60]);
     await antwort({ tag: 'stress', hr });
-    gleich('voller Abruf: Tag Ø 9, gering 60 min', await tag(), [[9, 9, null, 9, 9], [60, 0, 0]]);
+    gleich('voller Abruf: Tag Ø 22, gering 60 min', await tag(), [[22, 22, null, 22, 22], [60, 0, 0]]);
     await leeren(); await vor(20e3); q = await anfragen();
     /* jüngste Pulsmessung 8:55 − 15 min = 8:40 */
     gleich('nach 20 s: nur nachladen (stressN) ab jüngster Pulsmessung − 15 min (8:40) bis jetzt', q.map(x => [x.tag, x.a, x.b === x.__t]), [['stressN', a8 + 40 * M, true]]);
     /* Einmischen: 8:55 schon bekannt (jetzt 95 statt 60: derselbe Zeitpunkt ist dieselbe Messung, der neue Wert gilt), 9:00 und 9:05 neu mit 95.
-       Viertelstunden: 8:00, 8:15, 8:30 je 9; 8:45 aus 60, 60, 95 = (9,21 + 9,21 + 64,76) ÷ 3 = 27,7 → 28 (mit der alten 60 als Doppelter: (3 · 9,21 + 64,76) ÷ 4 = 23);
-       9:00 aus 95, 95 = 65. Ø (9 + 9 + 9 + 28 + 65) ÷ 5 = 24 (nach Zeit gewichtet wie bis v316).
-       Minuten je Stufe seit v317 je Messung (jede trägt ihren Teil der Viertelstunde): gering 3 · 15 + 2 · 5 = 55, mittel 5 (8:55 mit 95) + 15 = 20; bis v316 je Viertelstunde 60 und 15 */
+       8:55 halb und halb: x = (0,142857 + 0,642857) ÷ 2 = 0,392857 → 45; 9:00 → 0,517857 → 60; 9:05 → 0,580357 → 69 (mit der alten 60 als Doppelter läge 8:55 bei 33).
+       Minuten: 8:00–8:55 gering 55, 8:55 (5) und 9:00 (7,5) mittel 13, 9:05 hoch 8 */
     await antwort({ tag: 'stressN', hr: [[a8 + 55 * M, 95], [a8 + 60 * M, 95], [a8 + 65 * M, 95]] });
-    gleich('eingemischt ohne Doppelte, der neue Wert gilt: Ø 24, höchster 65; gering 55, mittel 20', await tag(), [[24, 24, null, 65, 9], [55, 20, 0]]);
-    gleich('… die Karte Stress auf Heute zeigt den neuen Wert sofort', await text(page, '#v-heute .st-card .st-z b'), '65');
+    gleich('eingemischt ohne Doppelte, der neue Wert gilt: Ø 32, höchster 69; gering 55, mittel 13, hoch 8', await tag(), [[32, 32, null, 69, 22], [55, 13, 8]]);
+    gleich('… die Karte Stress auf Heute zeigt den neuen Wert sofort', await text(page, '#v-heute .st-card .st-z b'), '69');
     /* Gegenfall: leere Nachlade-Antwort (ab 9:05 − 15 min = 8:50) ändert und löscht nichts */
     const vorher = JSON.stringify((await gespeichert(page)).T.kp[TK]);
     /* seit dem Takt von 5 s (v313) kann die nächste Anfrage schon hinausgegangen sein, bevor der Test die Liste leert: Es zählt die jüngste Anfrage */
     await vor(20e3); q = (await anfragen()).slice(-1);
     gleich('nächster Takt: nachladen ab 8:50', q.map(x => [x.tag, x.a]), [['stressN', a8 + 50 * M]]);
     await antwort({ tag: 'stressN', hr: [] });
-    gleich('Gegenfall: leere Nachlade-Antwort ändert und löscht nichts', [JSON.stringify((await gespeichert(page)).T.kp[TK]) === vorher, await text(page, '#v-heute .st-card .st-z b')], [true, '65']);
+    gleich('Gegenfall: leere Nachlade-Antwort ändert und löscht nichts', [JSON.stringify((await gespeichert(page)).T.kp[TK]) === vorher, await text(page, '#v-heute .st-card .st-z b')], [true, '69']);
     /* Anstoß der iPhone-App auf einer anderen Seite (Gym): dort kein Takt, aber puls() lädt sofort; ein zweiter innerhalb von 5 s erst nach Ablauf der 5 s */
     await bereich(page, 'training'); await leeren(); await vor(20e3);
     gleich('Gegenfall: auf Gym kein Takt', (await anfragen()).length, 0);
@@ -460,7 +459,7 @@ lauf(async () => {
     const v = q.findIndex(x => x.tag === 'stress'), ab = v >= 0 ? Math.round((q[v].__t - voll0) / 1e3) : -1;
     p.ok('voller Abruf (stress, ab Mitternacht) erst nach 10 Minuten wieder; davor nur nachladen, mindestens alle 20 s', v > 0 && ab >= 600 && ab <= 625 && q[v].a === m0 && q.slice(0, v).every(x => x.tag === 'stressN') && v >= 20,
       'ist: ' + JSON.stringify({ v, ab, tags: q.slice(0, v + 1).map(x => x.tag).join(' ') }));
-    gleich('… nach den leeren Antworten bleibt der Tag, wie er war', await tag(), [[24, 24, null, 65, 9], [55, 20, 0]]);
+    gleich('… nach den leeren Antworten bleibt der Tag, wie er war', await tag(), [[32, 32, null, 69, 22], [55, 13, 8]]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -485,7 +484,8 @@ lauf(async () => {
   }
   /* 11. Wirklich jede Messung (v312): Die iPhone-App liefert je Anfrage höchstens 12 000 Pulsmessungen, die frühesten zuerst. Ist die Antwort genau voll, fragt Track. den Rest
          des Stücks nach und rechnet erst mit allem. Jetzt 12:00; 8:00:00 bis 11:19:59 jede Sekunde Puls 60 (12 000 Messungen, wie in einem langen Training gemessen, nur ruhig),
-         der Rest kommt in der Nachfrage: 11:30, 11:35, 11:40 mit Puls 95 → Viertelstunde 11:30 = 65. Bis v311 fehlte der Rest: höchster Wert 9.
+         der Rest kommt in der Nachfrage: 11:30, 11:35, 11:40 mit Puls 95 → 65, 72, 73 …: höchster 73. Bis v311 fehlte der Rest: höchster Wert der ruhige.
+         Zugleich der Beweis, dass die Glättung nach Zeit rechnet: Nach Zahl der Messungen stünden 12 000 alte gegen eine neue, der Wert bliebe bei 25.
          Gegenfall: 11 999 Messungen → keine Nachfrage. */
   {
     const a8 = new Date(2026, 11, 9, 8, 0).getTime(), kp = naechte(); kp[TK].nq = 50;
@@ -502,22 +502,21 @@ lauf(async () => {
     const v = await lauf11(12000);
     gleich('volle Antwort (12 000 Pulsmessungen): Track. fragt den Rest des Stücks nach, ab der letzten Messung + 1 ms bis zum selben Ende, und wartet darauf',
       [v.vor.length, v.mehr.length, v.mehr[0] && v.mehr[0][1] === a8 + 11999 * 1000 + 1, v.mehr[0] && v.mehr[0][2] === v.vor[0][2], v.zwischen], [1, 1, true, true, null]);
-    gleich('… und rechnet dann mit allem: höchster Wert 65 aus der nachgeholten Viertelstunde, keine Fehler', [v.sz && v.sz[3], v.sz && v.sz[4], v.fehler], [65, 9, 0]);
+    gleich('… und rechnet dann mit allem: höchster Wert 73 aus der nachgeholten Viertelstunde, keine Fehler', [v.sz && v.sz[3], v.sz && v.sz[4], v.fehler], [73, 22, 0]);
     const g = await lauf11(11999);
-    gleich('Gegenfall: 11 999 Messungen → keine Nachfrage, gleich gerechnet (alles 9)', [g.mehr.length, g.sz, g.fehler], [0, [9, 9, null, 9, 9], 0]);
+    gleich('Gegenfall: 11 999 Messungen → keine Nachfrage, gleich gerechnet (alles 22)', [g.mehr.length, g.sz, g.fehler], [0, [22, 22, null, 22, 22], 0]);
   }
   /* 12. Eigene Basis (v312, wie Bevel: Ruhepuls und HRV über 60 Tage): 20 Nächte mit Ruhepuls 50 und RMSSD 60, heute nach einer schlechten Nacht Ruhepuls 60 und RMSSD 40.
-         8:00–8:15 Puls 74, eine RMSSD-Messung 40 um 8:00 (gilt seit v317 ab ihrer Zeit, so für alle drei Messungen). Basis 50 und 60: x = 24 ÷ 140 → 31, RMSSD 40 unter 75 % von 60 → +10 = 41.
-         Bis v311 gegen die letzte Nacht: x = 14 ÷ 130 → 17, RMSSD 40 gegen 40 → 0 = 17.
-         Gegenfall: nur 6 Nächte mit den Werten → weiter die letzte Nacht (17). */
+         8:00–8:15 Puls 74, eine RMSSD-Messung 40 um 8:00 (gilt seit v317 ab ihrer Zeit, so für alle drei Messungen). Basis 50 und 60: x = ⅔ · 24 ÷ 70 + ⅓ · log10(60 ÷ 40) = 0,287268 → 35.
+         Gegen die letzte Nacht: ⅔ · 14 ÷ 65 + 0 = 0,143590 → 22. Gegenfall: nur 6 Nächte mit den Werten → weiter die letzte Nacht (22). */
   {
     const a8 = new Date(2026, 11, 9, 8, 0).getTime();
     const basis = async n => { const kp = naechte(); Object.keys(kp).sort().slice(-1 - n, -1).forEach(d => { kp[d].nq = 50; kp[d].nz = 60; }); kp[TK].nq = 60; kp[TK].nz = 40;
       const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 13, 0), skript: huelle, daten: daten(kp) });
       await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stress', hr: [[a, 74], [a + 3e5, 74], [a + 6e5, 74]], hz: [[a, 40]], hv: [], st: [] }), a8); await page.waitForTimeout(150);
       const r = [((await gespeichert(page)).T.kp[TK] || {}).sz, fehler.length]; await browser.close(); return r; };
-    gleich('Stress gegen die eigene Basis (Median von 21 Nächten: Ruhepuls 50, RMSSD 60), nicht gegen die schlechte letzte Nacht: 41', await basis(20), [[41, 41, null, 41, 41], 0]);
-    gleich('Gegenfall: weniger als 7 Nächte mit Ruhepuls und HRV → wie bisher gegen die letzte Nacht: 17', await basis(5), [[17, 17, null, 17, 17], 0]);
+    gleich('Stress gegen die eigene Basis (Median von 21 Nächten: Ruhepuls 50, RMSSD 60), nicht gegen die schlechte letzte Nacht: 35', await basis(20), [[35, 35, null, 35, 35], 0]);
+    gleich('Gegenfall: weniger als 7 Nächte mit Ruhepuls und HRV → wie bisher gegen die letzte Nacht: 22', await basis(5), [[22, 22, null, 22, 22], 0]);
   }
   /* 13. Takt 5 s (v313): Auch ohne die neue iPhone-App steht ein neuer Wert binnen Sekunden da. Nach dem vollen Abruf folgt innerhalb von 6 s die erste Nachlade-Anfrage
          (bis v312 frühestens nach 15 s). Gegenfall: Auf Gym (kein Stress zu sehen) fragt der Takt nicht. */
@@ -533,10 +532,9 @@ lauf(async () => {
     gleich('Gegenfall: auf Gym fragt der Takt nicht', await takt(true), ['', 0]);
   }
   /* 14. Jede Messung ein Punkt (v317, sein Wort 20.12.: „JEDER Puls- und HRV-Wert … so live und direkt wie es nur geht“). Ruhepuls 50, Pulsmax 190, jetzt 8:12.
-         8:00 Puls 60 → 9, 8:05 Puls 95 → 65, 8:10 Puls 60 → 9, alle in der Viertelstunde 8:00. RMSSD 40 um 8:07 (nz 60: +10) wirkt ab 8:07: 8:10 → 19; 8:00 und 8:05 bleiben.
-         Bis v316 ein Wert je Viertelstunde: (9 + 65 + 9) ÷ 3 + 10 = 38 für alle drei, die Linie mit einem Punkt, höchster = niedrigster = 38.
-         Danach kommt 8:11 mit 95 dazu: Die Zahl springt sofort auf 75 (65 + 10), ohne auf das Ende der Viertelstunde zu warten.
-         Gegenfall: Ø und Minuten bleiben nach Zeit gewichtet: Ø (9 + 65 + 19) ÷ 3 = 31, eine Viertelstunde = 15 min (10 gering, 5 mittel). */
+         8:00 Puls 60 → 22, 8:05 Puls 95 → halb und halb 0,392857 → 45, 8:10 Puls 60 → 0,267857; RMSSD 40 um 8:07 (nz 60: 0,176091) wirkt ab 8:07: 8:10 → ⅔ · 0,267857 + ⅓ · 0,176091 = 0,237268 → 31.
+         Danach kommt 8:11 mit 95 dazu: Die Zahl springt sofort (34), ohne auf das Ende der Viertelstunde zu warten.
+         Gegenfall: Ø und Minuten bleiben nach Zeit gewichtet: Ø (22 + 45 + 31) ÷ 3 = 33, eine Viertelstunde = 15 min (10 gering, 5 mittel). */
   {
     const kp = naechte(); kp[TK].nq = 50; kp[TK].nz = 60; const a8 = new Date(2026, 11, 9, 8, 0).getTime();
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 12), skript: huelle, daten: daten(kp) });
@@ -544,28 +542,28 @@ lauf(async () => {
     await bereich(page, 'heute'); await page.waitForTimeout(100);
     const karte = () => page.evaluate(() => { const c = document.querySelector('#v-heute .st-card'); return c ? [c.querySelector('.st-z b').textContent, [...c.querySelectorAll('.st-zl b')].map(b => b.textContent).join(' '), (c.querySelector('.st-mini .st-l').getAttribute('d').match(/[ML]/g) || []).length + (c.querySelector('.st-mini .st-l').getAttribute('d').match(/C/g) || []).length] : null; });
     const k1 = await karte(), x1 = (await gespeichert(page)).T.kp[TK];
-    gleich('jede Messung ein Punkt: jetzt 19 (8:10 mit der HRV von 8:07), höchster 65, niedrigster 9, Ø 31; drei Punkte in der Linie', k1, ['19', '65 9 31', 3]);
-    gleich('Gegenfall: Ø und Minuten nach Zeit gewichtet (Ø 31; 10 min gering, 5 mittel)', [x1.sz, x1.sm], [[31, 31, null, 65, 9], [10, 5, 0]]);
+    gleich('jede Messung ein Punkt: jetzt 31 (8:10 mit der HRV von 8:07), höchster 45, niedrigster 22, Ø 33; drei Punkte in der Linie', k1, ['31', '45 22 33', 3]);
+    gleich('Gegenfall: Ø und Minuten nach Zeit gewichtet (Ø 33; 10 min gering, 5 mittel)', [x1.sz, x1.sm], [[33, 33, null, 45, 22], [10, 5, 0]]);
     await page.clock.runFor(6e3); await page.waitForTimeout(50);   // der Takt fragt das Neue nach (stressN), die Antwort bringt 8:11
     await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stressN', hr: [[a + 66e4, 95]], hz: [], hv: [], st: [] }), a8); await page.waitForTimeout(150);
-    gleich('neue Messung um 8:11: die Zahl springt sofort auf 75, vier Punkte', (await karte()).filter((_, i) => i !== 1), ['75', 4]);
+    gleich('neue Messung um 8:11: die Zahl springt sofort auf 34, vier Punkte', (await karte()).filter((_, i) => i !== 1), ['34', 4]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
-  /* Dichte Messungen (alle 10 s, 8:00–12:00 = 1440) mit einem einzelnen Ausschlag (10:00:00 Puls 95 → 65, sonst 60 → 9): Die Linie zeichnet höchstens zwei Punkte je Spalte
+  /* Dichte Messungen (alle 10 s, 8:00–12:00 = 1440) mit einem Ausschlag (10:00 bis 10:05 Puls 130, sonst 60 → 22; ein einzelner von 10 s ginge in der Glättung unter: höchster 23): Die Linie zeichnet höchstens zwei Punkte je Spalte
      (Karte 140, Blatt 360 breit), der Ausschlag bleibt sichtbar; Zahl, Höchster und Niedrigster rechnen mit jeder Messung. Gegenfall: wenige Messungen werden nicht ausgedünnt (oben, drei Punkte). */
   {
     const kp = naechte(); kp[TK].nq = 50; const a8 = new Date(2026, 11, 9, 8, 0).getTime();
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: daten(kp) });
-    await page.evaluate(a => { const hr = []; for (let t = a; t < a + 4 * 36e5; t += 1e4) hr.push([t, t === a + 2 * 36e5 ? 95 : 60]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, a8); await page.waitForTimeout(200);
+    await page.evaluate(a => { const hr = []; for (let t = a; t < a + 4 * 36e5; t += 1e4) hr.push([t, t >= a + 2 * 36e5 && t < a + 2 * 36e5 + 3e5 ? 130 : 60]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, a8); await page.waitForTimeout(200);
     await bereich(page, 'heute'); await page.waitForTimeout(100);
     const zaehl = sel => page.evaluate(q => { const d = document.querySelector(q).getAttribute('d'), n = (d.match(/[MLC]/g) || []).length, ys = (d.match(/-?[\d.]+ -?[\d.]+/g) || []).map(x => +x.split(' ')[1]); return [n, Math.min(...ys)]; }, sel);
     const k = await zaehl('#v-heute .st-card .st-mini .st-l'), zl = await text(page, '#v-heute .st-card .st-zl b');
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
     const b = await zaehl('#an-body .st-tag .st-l');
     /* Y in der Karte: 44 − 2 − 65 ÷ 100 · 40 = 16; im Blatt 120 − 4 − 65 ÷ 100 · 112 = 43,2 */
-    gleich('1440 Messungen: Karte höchstens 281, Blatt höchstens 721 Punkte; der Ausschlag 65 ist in beiden Linien (oberster Punkt)', [k[0] <= 281, k[1] <= 16.1, b[0] <= 721, b[1] <= 43.3], [true, true, true, true]);
-    gleich('… Höchster 65 und Niedrigster 9 aus allen Messungen', zl.split(' | ').slice(0, 2), ['65', '9']);
+    gleich('1440 Messungen: Karte höchstens 281, Blatt höchstens 721 Punkte; der Ausschlag 78 ist in beiden Linien (oberster Punkt)', [k[0] <= 281, k[1] <= 16.1, b[0] <= 721, b[1] <= 43.3], [true, true, true, true]);
+    gleich('… Höchster 78 und Niedrigster 22 aus allen Messungen', zl.split(' | ').slice(0, 2), ['78', '22']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -606,18 +604,18 @@ lauf(async () => {
           wach 65, im Schlaf 3, höchster 65, niedrigster 3], Minuten [5 gering, 10 mittel, 0]. Am Stand v320 galt die ganze Viertelstunde als Schlaf (wach fehlte, im Schlaf 44),
           und die wachen Messungen bekamen weder die HRV noch den Bewegungsfilter.
           Dazu die HRV: RMSSD 40 um 05:21 (nz 60: +10) wirkt auf die wachen 05:22 und 05:27 (75), nicht auf 05:16 im Schlaf.
-          Gegenfall: eine Viertelstunde ganz im Schlaf (05:00, Puls 120 → 100, kein Filter) und eine ganz wach (05:30, Puls 60 → 9) bleiben wie bisher. */
+          Gegenfall: eine Viertelstunde ganz im Schlaf (05:00, Puls 120 → 100, kein Filter) und eine ganz wach (05:30, Puls 60 → 9) bleiben getrennt.
+          Zahlen seit v342: 05:16 → 17 im Schlaf; 05:22 → 0,399767 → 45; 05:27 → 0,521312 → 60. Mit RMSSD 40 um 05:21 (⅓ · 0,176091) → 38 und 46. */
   {
     const kp = naechte(); kp[TK].nq = 50; kp[TK].nz = 60; const U = (h, m) => new Date(2026, 11, 9, h, m).getTime();
     const oeff = async (hr, hz) => { const o = await oeffnen({ url, uhr: new Date(2026, 11, 9, 5, 40), skript: huelle, daten: daten(kp) });
       await o.page.evaluate(d => window.TrackHuelle.nacht({ tag: 'stress', hr: d.hr, hz: d.hz, hv: [], st: [] }), { hr, hz }); await o.page.waitForTimeout(150);
       const x = (await gespeichert(o.page)).T.kp[TK]; await o.browser.close(); return [x.sz, x.sm, o.fehler]; };
-    gleich('Messungen nach dem Aufwachen zählen als wach: Ø 44, wach 65, im Schlaf 3', await oeff([[U(5, 16), 56], [U(5, 22), 95], [U(5, 27), 95]], []), [[44, 65, 3, 65, 3], [5, 10, 0], []]);
-    gleich('HRV wirkt auf die wachen Messungen der Viertelstunde (75), nicht auf die im Schlaf (3): Ø 51', await oeff([[U(5, 16), 56], [U(5, 22), 95], [U(5, 27), 95]], [[U(5, 21), 40]]), [[51, 75, 3, 75, 3], [5, 0, 10], []]);
-    gleich('Gegenfall: ganz im Schlaf (120 → 100) und ganz wach (60 → 9) wie bisher', await oeff([[U(5, 1), 120], [U(5, 31), 60]], []), [[55, 9, 100, 100, 9], [15, 0, 15], []]);
-    /* Gemischte Viertelstunde mit hohem Puls (v341: alles zählt). 05:15: vier im Schlaf (56 → 3), dann wach 05:21, 05:23, 05:25 (60 → 9) und 05:27 (130 → 100); 05:31 (60 → 9).
-       Ø: ((4 · 3 + 3 · 9 + 100) ÷ 8 + 9) ÷ 2 = 13; wach (½ · (3 · 9 + 100) ÷ 4 · 15 min + 9 · 15) ÷ 22,5 = 17; im Schlaf 3. Bis v340 fielen die wachen Messungen als bewegt heraus. */
-    gleich('gemischte Viertelstunde: Schlaf und wach getrennt, auch mit hohem Puls', (await oeff([[U(5, 16), 56], [U(5, 17), 56], [U(5, 18), 56], [U(5, 19), 56], [U(5, 21), 60], [U(5, 23), 60], [U(5, 25), 60], [U(5, 27), 130], [U(5, 31), 60]], []))[0], [13, 17, 3, 100, 3]);
+    gleich('Messungen nach dem Aufwachen zählen als wach: Ø 41, wach 53, im Schlaf 17', await oeff([[U(5, 16), 56], [U(5, 22), 95], [U(5, 27), 95]], []), [[41, 53, 17, 60, 17], [5, 10, 0], []]);
+    gleich('HRV wirkt ab ihrer Zeit (wach 43 statt 53), nicht auf die Messung davor im Schlaf (17): Ø 34', await oeff([[U(5, 16), 56], [U(5, 22), 95], [U(5, 27), 95]], [[U(5, 21), 40]]), [[34, 43, 17, 46, 17], [5, 10, 0], []]);
+    gleich('Gegenfall: ganz im Schlaf (120 → 100) und ganz wach (60 → 23)', await oeff([[U(5, 1), 120], [U(5, 31), 60]], []), [[62, 23, 100, 100, 23], [15, 0, 15], []]);
+    /* Gemischte Viertelstunde mit hohem Puls (v341: alles zählt). 05:15: vier im Schlaf (56 → 17), dann wach 05:21, 05:23, 05:25 (60) und 05:27 (130); 05:31 (60). */
+    gleich('gemischte Viertelstunde: Schlaf und wach getrennt, auch mit hohem Puls', (await oeff([[U(5, 16), 56], [U(5, 17), 56], [U(5, 18), 56], [U(5, 19), 56], [U(5, 21), 60], [U(5, 23), 60], [U(5, 25), 60], [U(5, 27), 130], [U(5, 31), 60]], []))[0], [27, 31, 17, 42, 17]);
   }
   /* 14e. Lücke vor dem Einschlafen, Audit 20./21.12. (Fund T1b-11): Bett erst nach Mitternacht (Schlaf 01:00–07:00), jetzt 08:00. Puls 00:00, 00:05, 00:10 (wach), dann die Uhr
           50 Minuten am Ladegerät, ab 01:05 wieder alle 5 min. Seit v341 bekommt die Lücke keine Fläche mehr (sein Wort 24.12.: nur Training und Schlaf; v321 bis v340 „ohne Uhr“).
@@ -695,9 +693,9 @@ lauf(async () => {
       const b = await page.evaluate(() => { const p = JSON.parse(document.querySelector('#an-body .st-tag svg').dataset.pts); return [Math.round(p[0][0] * 10) / 10, Math.round(p[p.length - 1][0] * 10) / 10]; });
       const sz = (await gespeichert(page)).T.kp[TK].sz; await browser.close(); return [...k, ...b, sz[3], fehler.length]; };
     const g = [m0 - 2 * M, 113];
-    gleich('Messung von gestern 23:58: die Linie liegt in der Karte und im Blatt an ihrer Uhrzeit, Höchster nur von heute', await karte(g), [43.9, true, '9', 0.5, 103.6, 9, 0]);
-    gleich('… auch wenn sie erst beim Nachladen kommt', await karte(g, true), [44.1, true, '9', 0.5, 104, 9, 0]);
-    gleich('Gegenfall: eine Messung um 00:00 gehört zu heute', await karte([m0, 113]), [43.9, true, '93', 0, 103.6, 93, 0]);
+    gleich('Messung von gestern 23:58: die Linie liegt in der Karte und im Blatt an ihrer Uhrzeit, Höchster nur von heute', await karte(g), [43.9, true, '22', 0.5, 103.6, 22, 0]);
+    gleich('… auch wenn sie erst beim Nachladen kommt', await karte(g, true), [44.1, true, '22', 0.5, 104, 22, 0]);
+    gleich('Gegenfall: eine Messung um 00:00 gehört zu heute', await karte([m0, 113]), [43.9, true, '100', 0, 103.6, 100, 0]);
   }
   /* 14c. Tageslinie am Tag der Zeitumstellung, Audit 20./21.12. (Fund T1b-5), Zone Europe/Berlin. So 25.10.2026 hat 25 Stunden: Messungen in Ruhe 17:00–23:45 Winterzeit
           alle 5 min, jetzt 23:50. Die Linie teilt den Tag durch seine wahre Länge: 18:00 Uhr liegt 19 Stunden nach Mitternacht → X = 19 ÷ 25 × 330 = 250,8, genau über der
@@ -726,24 +724,23 @@ lauf(async () => {
     r = await zeig(Date.UTC(2026, 11, 9, 11, 5), '2026-12-09', Date.UTC(2026, 11, 8, 22, 30), reihe(Date.UTC(2026, 11, 9, 7, 0), Date.UTC(2026, 11, 9, 11, 0)));
     gleich('Gegenfall, gewöhnlicher Tag: 12:00 bei 165 und über „12:00“, 06:00 bei 82,5, 18:00 bei 247,5', [r.z.p['12:00'], r.z.t['12:00'], r.z.t['06:00'], r.z.t['18:00'], r.fehler], [165, 165, 82.5, 247.5, []]);
   }
-  /* 14h. HRV stufenlos und geglättet (sein Wort 21.12., Audit „Bester Weg“ Rang 2). Ruhepuls 50, Pulsmax 190, nz 60, jetzt 8:12; eine Pulsmessung um 8:00 (60 → 9,2) oder 95 (→ 64,6).
-          Neu: HRV = Median der letzten drei Messungen der 15 Minuten davor, auf der ln-Skala gegen die Basis, ±10 bei einem Viertel weniger oder einem Drittel mehr (ln 4/3), dazwischen
-          stufenlos; auch im Schlaf. Bis v322: nur die jüngste Messung, unter 75 % +10, über 110 % −10, dazwischen 0, im Schlaf gar nicht.
-          (a) RMSSD 54 (90 %): +3,7 → 13 (bis v322: 9). (b) 60, 60, 30: Median 60 → 0 → 9 (bis v322: die jüngste 30 → 19). (c) Puls 95, RMSSD 66 (110 %): −3,3 → 61 (bis v322: 55).
-          (d) im Schlaf um 3:00 Puls 56 (2,9), RMSSD 40 um 2:58: +10 → 13 (bis v322: 3). Gegenfälle: (e) RMSSD 30 um 7:40, über 15 min alt: zählt nicht → 9.
-          (f) RMSSD 40 (67 %) und 90 (150 %) bleiben begrenzt: 19 und 0 wie bisher. */
+  /* 14h. HRV als Drittel (v342). Ruhepuls 50, Pulsmax 190, nz 60, jetzt 8:12; eine Pulsmessung um 8:00 (60 → 0,142857) oder 95 (→ 0,642857); HRV-Teil h = log10(60 ÷ RMSSD), x = ⅔ Puls + ⅓ h.
+          (a) RMSSD 54: h 0,045757 → 0,110491 → 19. (b) 60 um 7:50 und 7:54, 30 um 7:58 (0,301030): geglättet 0,301030 · (1 − 2^(−4/5)) = 0,128131 → 0,137949 → 22, ohne Glätten 27.
+          (c) Puls 95, RMSSD 66: h −0,041393 → 0,414774 → 47. (d) auch im Schlaf: 3:00 Puls 56 (0,085714), RMSSD 40 um 2:58 → 0,115840 → 20.
+          (e) RMSSD 30 um 7:40, 20 min alt: Gewicht ⅓ · (60 − 20) ÷ 45 = 0,296296 → 0,189723 → 26; Gegenfall 7:00, 60 min alt: zählt nicht → 22.
+          (f) RMSSD 40 → 23 und 90 (h −0,176091) → 0,036541 → 12. */
   {
     const kp = naechte(); kp[TK].nq = 50; kp[TK].nz = 60; const U = (h, m) => new Date(2026, 11, 9, h, m).getTime();
     const oeff = async (hr, hz) => { const o = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 12), skript: huelle, daten: daten(kp) });
       await o.page.evaluate(d => window.TrackHuelle.nacht({ tag: 'stress', hr: d.hr, hz: d.hz, hv: [], st: [] }), { hr, hz }); await o.page.waitForTimeout(150);
       const x = (await gespeichert(o.page)).T.kp[TK]; await o.browser.close(); return [x.sz, o.fehler]; };
     const w = v => [[v, v, null, v, v], []];
-    gleich('(a) stufenlos: RMSSD 90 % der Basis → +3,7 → 13', await oeff([[U(8, 0), 60]], [[U(7, 58), 54]]), w(13));
-    gleich('(b) geglättet: 60, 60, 30 → Median 60 → 9, nicht 19', await oeff([[U(8, 0), 60]], [[U(7, 50), 60], [U(7, 54), 60], [U(7, 58), 30]]), w(9));
-    gleich('(c) nach oben gleich stufenlos: Puls 95, RMSSD 110 % → −3,3 → 61', await oeff([[U(8, 0), 95]], [[U(7, 58), 66]]), w(61));
-    gleich('(d) auch im Schlaf: 3:00 Puls 56, RMSSD 40 → 13', await oeff([[U(3, 0), 56]], [[U(2, 58), 40]]), [[13, null, 13, 13, 13], []]);
-    gleich('Gegenfall (e): HRV über 15 min alt zählt nicht → 9', await oeff([[U(8, 0), 60]], [[U(7, 40), 30]]), w(9));
-    gleich('Gegenfall (f): weit darunter und darüber begrenzt wie bisher: 19 und 0', [(await oeff([[U(8, 0), 60]], [[U(7, 58), 40]]))[0][0], (await oeff([[U(8, 0), 60]], [[U(7, 58), 90]]))[0][0]], [19, 0]);
+    gleich('(a) RMSSD 90 % der Basis → 19', await oeff([[U(8, 0), 60]], [[U(7, 58), 54]]), w(19));
+    gleich('(b) geglättet: 60, 60, 30 → 22, nicht 27', await oeff([[U(8, 0), 60]], [[U(7, 50), 60], [U(7, 54), 60], [U(7, 58), 30]]), w(22));
+    gleich('(c) Puls 95, RMSSD 110 % → 47', await oeff([[U(8, 0), 95]], [[U(7, 58), 66]]), w(47));
+    gleich('(d) auch im Schlaf: 3:00 Puls 56, RMSSD 40 → 20', await oeff([[U(3, 0), 56]], [[U(2, 58), 40]]), [[20, null, 20, 20, 20], []]);
+    gleich('(e) HRV 20 min alt zählt schon weniger → 26', await oeff([[U(8, 0), 60]], [[U(7, 40), 30]]), w(26)); gleich('Gegenfall: 60 min alt zählt sie nicht → 22', await oeff([[U(8, 0), 60]], [[U(7, 0), 30]]), w(22));
+    gleich('(f) weit darunter und darüber: 23 und 12', [(await oeff([[U(8, 0), 60]], [[U(7, 58), 40]]))[0][0], (await oeff([[U(8, 0), 60]], [[U(7, 58), 90]]))[0][0]], [23, 12]);
   }
   /* 15. [DIAG-st01] Messpunkt Puls (20.12.): nur Zeiten und Zähler. Nacht bis 5:20, Training 6:00–7:00 (zt), jetzt 8:12.
          Puls im Schlaf 4:00–4:55 alle 5 min (12, Abstand 300 s), im Training 6:00–6:10 alle 5 s (121, Abstand 5), danach 8:00–8:10 alle 30 s (21, Abstand 30); RMSSD 8:00, 8:05, 8:10.

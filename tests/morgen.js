@@ -45,12 +45,40 @@ lauf(async () => {
     gleich('nach dem Neuladen: keine zweite Frage, Antwort noch da', [await offen(page), (await gespeichert(page)).T.mg[TK].e], [false, 8]);
     await page.evaluate(() => { window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); window.TrackHuelle.hochladen(); }); await page.waitForTimeout(300);
     const kd = await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && JSON.parse(m.docs['track-koerper']); });
-    gleich('Server: Körperwert, Bedarf und beide Antworten in der Zeile von heute', kd && kd.tage.find(z => z[0] === TK).slice(-4), [75, 480, 6, 8]);
+    gleich('Server: Körperwert, Bedarf und beide Antworten in der Zeile von heute', kd && kd.tage.find(z => z[0] === TK).slice(-6), [75, 480, 6, 8, null, null]);
     /* Sicherung im Browser speichern und in ein leeres Profil einlesen */
     { const A = await oeffnen({ url, uhr: um(13), daten: await gespeichert(page) }); await A.page.click('#gear'); await A.page.waitForTimeout(150); const dl = A.page.waitForEvent('download'); await A.page.click('#esheet .act[data-h="export"]'); const sich = require('fs').readFileSync(await (await dl).path(), 'utf8'); await A.browser.close();
       const B = await oeffnen({ url, uhr: um(13) }); await B.page.setInputFiles('#bk-file', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(sich) }); await B.page.waitForTimeout(400);
       gleich('Sicherung getrennt eingelesen: die Antworten kommen mit', (await gespeichert(B.page)).T.mg, { [TK]: { s: 6, e: 8, sc: 100, er: 75 } }); fehler.push(...A.fehler, ...B.fehler); await B.browser.close(); }
     gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  /* 1b. Abend-Frage (v342): von 20 bis 3 Uhr, wenn der Tag mindestens 4 Std Stress hat (16 Viertelstunden), im selben Blatt, einmal am Abend von selbst. Verdeckt nichts. */
+  const mitStress = (n = 40, mg, E) => { const kp = naechte(); Object.assign(kp[TK], { sz: [30, 47, 9, 80, 0], sm: [300, 200, 60], sv: 3, sx: Array(n).fill(20) }); return daten(kp, { T: { mg: mg || { [TK]: { s: 6, e: 8 } } }, E: E || {} }); };
+  teil('abend', async () => {
+    const { browser, page, fehler } = await auf(mitStress(), um(20, 30));
+    gleich('Blatt kommt von selbst: eine Frage, keine Punkte für eine zweite, „Fertig“ gesperrt', [await offen(page), await text(page, '#mg-title'), await text(page, '#mg-f'), await page.$$eval('#mg-body .mg-p', l => l.length), await text(page, '[data-mg="ok"]'), await page.$eval('[data-mg="ok"]', b => b.disabled)], [true, 'Guten Abend', 'Wie gestresst warst du heute?', 0, 'Fertig', true]);
+    gleich('nichts verdeckt: Erholung und Schlafscore stehen da', (await bogen(page)).includes('?'), false);
+    await tippe(page, 0.67); await page.click('[data-mg="ok"]'); await page.waitForTimeout(300);
+    gleich('gespeichert neben den Antworten vom Morgen, mit dem Stress wach dieses Tages', [await offen(page), (await gespeichert(page)).T.mg, !!(await page.$('#v-heute .mg-k'))], [false, { [TK]: { s: 6, e: 8, a: 7, aw: 47 } }, false]);
+    await page.reload(); await page.waitForTimeout(250); await page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an', server: { t: 0, s: 0 } })); await page.waitForTimeout(750); gleich('nach dem Neuladen keine zweite Frage', await offen(page), false);
+    await page.evaluate(() => { window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); window.TrackHuelle.hochladen(); }); await page.waitForTimeout(300);
+    gleich('Server: Stress wach und Antwort in der Zeile von heute', await page.evaluate(k => { const m = window.__post.filter(x => x.art === 'server').pop(), d = m && JSON.parse(m.docs['track-koerper']); return d && [d.spalten.slice(-2), d.tage.find(z => z[0] === k).slice(-2)]; }, TK), [['stress_wach', 'gefuehl_stress_1_10'], [47, 7]]);
+    const B = await oeffnen({ url, uhr: um(13) }), g = await gespeichert(page); await B.page.setInputFiles('#bk-file', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(Object.assign({ app: 'takt', v: 1, exported: um(20).toISOString(), routines: [] }, g))) }); await B.page.waitForTimeout(400);
+    const bt = (await gespeichert(B.page)).T; gleich('getrennt eingelesen: Antwort, Rohwerte und Regel kommen mit', [bt.mg[TK], bt.kp[TK].sx.length, bt.kp[TK].sv], [{ s: 6, e: 8, a: 7, aw: 47 }, 40, 3]); await B.browser.close();
+    gleich('keine Fehler', fehler.concat(B.fehler), []); await browser.close();
+  });
+  teil('abendWann', async () => {
+    const fall = async (d, uhr, tag = TK) => { const { browser, page, fehler } = await auf(d, uhr); await page.waitForTimeout(300); const r = [await offen(page), !!(await page.$('#v-heute .mg-k'))]; if (r[0]) { await tippe(page, 0); await page.click('[data-mg="ok"]'); await page.waitForTimeout(200); r.push((((await gespeichert(page)).T.mg || {})[tag] || {}).a || null); } await browser.close(); return r.concat(fehler.length); };
+    const nein = [false, false, 0], nachts = new Date(2026, 11, 10, 1, 30), spaet = new Date(2026, 11, 10, 3, 0);
+    const [a, b, c, d, e, f, g] = await Promise.all([fall(mitStress(), um(19, 59)), fall(mitStress(15), um(21)), fall(mitStress(40, { [TK]: { ax: 1 } }), um(21)), fall(mitStress(40, null, { mgb: 0 }), um(21)), fall(mitStress(), nachts), fall(mitStress(), spaet), fall(mitStress(16), um(20))]);
+    gleich('keine Frage: vor 20 Uhr, unter 4 Stunden Messung, schon übersprungen, in den Einstellungen aus, ab 3 Uhr', [a, b, c, d, f], [nein, nein, nein, nein, nein]);
+    gleich('Gegenfälle: um 20 Uhr mit genau 4 Stunden; um 1:30 gehört die Antwort zum Tag davor', [g, e], [[true, false, 1, 0].map((x, i) => i === 1 ? true : x), [true, true, 1, 0]]);
+    /* schließen: Karte bleibt und führt zurück; Überspringen räumt sie weg; Schalter und Ergebnis nach 30 Abenden */
+    const x = await auf(mitStress(), um(21)), p = x.page; await p.click('#mg-close'); await p.waitForTimeout(250); const k = await text(p, '#v-heute .mg-k .rt-t b'); await p.click('#v-heute .mg-k .rt-go'); await p.waitForTimeout(200); const w = await text(p, '#mg-f'); await p.click('[data-mg="x"]'); await p.waitForTimeout(250);
+    gleich('geschlossen: Karte „Wie war dein Tag?“ führt zurück; Überspringen merkt nur das', [k, w, !!(await p.$('#v-heute .mg-k')), (await gespeichert(p)).T.mg[TK]], ['Wie war dein Tag?', 'Wie gestresst warst du heute?', false, { s: 6, e: 8, ax: 1 }]);
+    await einstSeite(p, 'gewicht'); const sch = await p.$('#es-body [data-h="mgb"]'); if (sch) await sch.click(); await p.waitForTimeout(100); gleich('Schalter in den Einstellungen schaltet die Abend-Frage aus', [!!sch, (await gespeichert(p)).E.mgb], [true, 0]); gleich('keine Fehler', x.fehler, []); await x.browser.close();
+    const mg = {}; const d30 = mitStress(); for (let i = 1; i <= 29; i++) { mg[vor(i)] = { a: 1 + i % 10, aw: 30 + (i % 10) * 3 }; } d30.T.mg = mg; const y = await auf(d30, um(21)); await y.page.waitForTimeout(300); await tippe(y.page, 0.56); await y.page.click('[data-mg="ok"]'); await y.page.waitForTimeout(250);
+    gleich('nach 30 Abenden: das Ergebnis, die Zahl folgt dem Gefühl (gleiche Reihenfolge)', [await text(y.page, '#mg-title'), /30 Abende sind beantwortet/.test(await text(y.page, '#mg-body')), /Zusammenhang 0,9\d · 30 Abende/.test(await text(y.page, '#mg-body')), /passt gut/.test(await text(y.page, '#mg-body'))], ['Gefühl und Zahlen', true, true, true]); gleich('keine Fehler', y.fehler, []); await y.browser.close();
   });
   /* 2. Schließen ohne Antwort: bleibt verdeckt, die Karte und die Bögen führen zurück; Überspringen deckt auf und zählt nicht */
   teil('zu', async () => {
