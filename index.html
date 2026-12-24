@@ -1599,6 +1599,7 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
    statt mehrerer loser Kapseln untereinander eine Fläche, die Zeilen durch Haarlinien getrennt wie eine Liste in iOS. Aufgeklapptes steht in derselben Fläche. */
 .folds{gap:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);overflow:hidden}
 .folds>.entries{background:none;border:0;box-shadow:none;border-radius:0}
+.entries+.mons{margin-top:12px}   /* „Eintrag nachtragen“ über den Monaten */
 .folds>.entries+.entries,.folds>.nach+.entries,.folds>.entries+.nach{border-top:.5px solid var(--line)}
 .folds>.nach{gap:0;padding:0}
 .folds>.nach>.entries,.folds>.nach>.mons>.entries{background:none;border:0;box-shadow:none;border-radius:0}
@@ -8805,7 +8806,7 @@ function svDue() {
   if (!lp.v) return lp.t ? 'Server nicht mehr verbunden' : '';
   const t = Number(hInfo.server.t) || 0, n = t ? dayNum(todayKey()) - dayNum(keyOf(new Date(t))) : 0;
   if (t ? los <= keyOf(new Date(t)) || Date.now() - t < 1296e5 : los >= todayKey()) return '';
-  return Number(hInfo.server.s) === 401 ? 'Server: Schlüssel falsch' : n ? 'Seit ' + n + ' Tagen nichts am Server angekommen' : 'Noch nichts am Server angekommen';
+  return Number(hInfo.server.s) === 401 ? 'Server: Schlüssel falsch' : n ? 'Server: seit ' + n + ' Tagen nichts mehr' : 'Server: noch nichts angekommen';
 }
 /* ---------- Heute: schnelle Übersicht (PLAN-GESUNDHEIT.md, Scheibe 1) ----------
    Sein Wort 18.12. abends: „aus der Übersicht Kalender weg und Finanzen usw., sondern Erholung, Schlaf, Gewicht und Training für schnelle Übersicht, Klick führt zur jeweiligen Karte“.
