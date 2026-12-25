@@ -2280,7 +2280,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v350</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v351</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -9527,18 +9527,22 @@ const PC_ST = p => p >= 85 ? 2 : p >= 70 ? 2 : p >= 50 ? 1 : 0, PC_W = p => p >=
 /* Was bringt am meisten? Jede Kernübung, die er hat und nicht ausschließt, zu jeder Einheit dazu oder statt einer vorhandenen; der Gewinn kommt aus derselben Rechnung. Gestrichen wird nie eine Hauptübung und nie die
    eigene Übung eines Muskels, der ihm wichtig ist (bis 20 Sätze); jeder andere Muskel behält seine 10 (oder „weniger“). Dazu nur, wenn die Einheit nicht länger als 9 Übungen wird */
 function pcBesser(plan, r, w0) {
-  const L = katalog().L, sch = (T.tp && T.tp.g && T.tp.g.sch) || [], im = new Set([].concat(...plan.map(e => e.l.filter(x => x.k).map(x => x.k.id)))), kern = L.filter(k => k.top && !k.sek && gerAn(k.ger) && !nieAn(k.id) && !genSchonNein(k, sch) && k.ger !== 'band' && (k.ger !== 'koerper' || k.bw)), o = [];
+  const L = katalog().L, sch = (T.tp && T.tp.g && T.tp.g.sch) || [], im = new Set([].concat(...plan.map(e => e.l.filter(x => x.k).map(x => x.k.id)))), kern = L.filter(k => k.top && !k.sek && gerAn(k.ger) && !nieAn(k.id) && !genSchonNein(k, sch) && k.ger !== 'band' && (k.ger !== 'koerper' || k.bw) && k.m.indexOf('unterer_ruecken') < 0 && GEN_SCHWER.indexOf(k.id) < 0), o = [];   // nichts, was den unteren Rücken zuerst trifft (schweres Kreuzheben) oder schwer zu lernen ist
+  /* Was zuerst: eine Lücke bei einem Muskel, der ihm wichtig ist (unter 4 Sätzen), dann einer, der leer ausgeht, dann der größte Gewinn. Und eine Übung dazu nur, wenn die Einheit in seine Zeit passt:
+     in den längsten Tag des Trainingsplans, sonst die Minuten aus „Plan erstellen“ (ohne: 75), 5 Minuten Luft, oder so lang wie bisher */
+  const lueck = w => GEN_MUS.reduce((a, q) => a + (r[q[0]] > 0 ? 3 * Math.max(0, 4 - w.wo[q[0]]) : r[q[0]] === 0 ? 1.5 * Math.max(0, 2 - w.wo[q[0]]) : 0), 0), l0 = lueck(w0), zeit = (tpDa() && T.tp.g.tage ? Math.max(...T.tp.g.tage) : (E.gen && E.gen.m) || 75) + 5;
   /* nur Übungen für Muskeln, denen etwas fehlt */
   const arm = GEN_MUS.map(q => q[0]).filter(G => pcStufe(w0.wo[G], r[G]) < 1 || w0.luecken.indexOf(G) >= 0), k2 = kern.filter(k => { const a = genGA(katAnteil(k)); return arm.some(G => a[G] === 1); });
   /* Beine nur dort, wo schon Beine sind: Sonst würde aus einem Oberkörpertag ein Beintag, und der harte Lauf verlöre seinen Abstand */
   const bein = e => e.l.some(x => x.k && /^(quadrizeps|beinbeuger|gesaess)$/.test(genGruppe(x.k.m[0]))), beinTag = plan.some(bein);
   plan.forEach((e, ei) => k2.forEach(k => { if (/^(quadrizeps|beinbeuger|gesaess|waden)$/.test(genGruppe(k.m[0])) && beinTag && !bein(e)) return; if (e.l.some(x => x.k && genMuster(x.k) === genMuster(k))) return;
     const mit = f => { const l = plan.map((q, i) => i === ei ? Object.assign({}, q, { l: f(q.l.slice()) }) : q); return pcWerte(l, r); }, war = (im.has(k.id) ? 0.05 : 0) + (k.ger === 'maschine' || k.ger === 'kabel' ? 0.03 : 0);   // bei gleichem Gewinn lieber, was er schon macht, dann Maschine und Kabel
-    if (e.l.length < 9) { const w = mit(l => l.concat({ id: '', k, sets: 3 })); o.push({ art: 'dazu', ei, k, sets: 3, plus: w.p - w0.p + (w.roh - w0.roh) / 100 + war, w }); }
-    e.l.forEach((x, i) => { if (!x.k) return; const u = w0.ue.find(q => q.ei === ei && q.i === i); if (!u || (x.k.art === 'verbund' && !u.dop)) return; const sets = Math.max(2, x.sets), w = mit(l => { l[i] = { id: '', k, sets }; return l; });   // so viele Sätze wie die Übung, die geht
+    if (e.l.length < 9 && genDauer({ items: e.l.concat({ k, sets: 3 }) }) <= Math.max(zeit, genDauer({ items: e.l }))) { const w = mit(l => l.concat({ id: '', k, sets: 3 })); o.push({ art: 'dazu', ei, k, sets: 3, plus: w.roh - w0.roh + l0 - lueck(w) + war, w }); }
+    e.l.forEach((x, i) => { if (!x.k) return; const u = w0.ue.find(q => q.ei === ei && q.i === i); if (!u || (x.k.art === 'verbund' && !(u.dop && e.l.some((y, j) => j < i && y.k && y.k.mu === x.k.mu)))) return; const sets = clamp(x.sets, 2, 3),   /* eine Grundübung nur, wenn dieselbe Bewegung in der Einheit schon weiter vorn steht: Latzug gegen Crunches tauscht kein Trainer */
+        neu = l => { l[i] = { id: '', k, sets }; return l; }; if (genDauer({ items: neu(e.l.slice()) }) > Math.max(zeit, genDauer({ items: e.l }))) return; const w = mit(neu);   // so viele Sätze wie die Übung, die geht
       if (Object.keys(u.a).some(G => w.wo[G] < w0.wo[G] && ((w.wo[G] < 10 && r[G] >= 0 && w0.wo[G] - w.wo[G] > 1e-9 && w.wo[G] < Math.min(10, w0.wo[G])) || (r[G] > 0 && u.a[G] === 1 && w0.wo[G] <= 20) || (r[G] < 0 && w.wo[G] < 4)))) return;
-      o.push({ art: 'statt', ei, i, alt: x, k, sets, plus: w.p - w0.p + (w.roh - w0.roh) / 100 + war, w }); }); }));
-  return o.filter(x => x.w.roh - w0.roh >= 0.5).sort((a, b) => b.plus - a.plus || (a.art === 'statt' ? -1 : 1))[0] || null;
+      o.push({ art: 'statt', ei, i, alt: x, k, sets, plus: w.roh - w0.roh + l0 - lueck(w) + war, w }); }); }));
+  return o.filter(x => x.w.roh - w0.roh >= 0.5 || l0 - lueck(x.w) > 0.5).sort((a, b) => b.plus - a.plus || (a.art === 'statt' ? -1 : 1))[0] || null;
 }
 /* Trainiert er schon, steht aber nicht im Plan: Übungen aus der letzten Einheit, die dort fehlen */
 function pcExtra(plan) {

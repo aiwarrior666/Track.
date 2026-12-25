@@ -62,7 +62,7 @@ Es gibt keine wissenschaftlich geprüfte Note für Trainingspläne; selbst Train
 - Laufen und Woche: kein Punktwert, sondern die Regeln oben als Haken; ein Bruch steht als Satz mit Vorschlag.
 - Verglichen wird, was er wirklich trainiert (letzte vier Wochen), mit dem Plan; weicht es ab, fragt Stride., ob der Plan nachgezogen werden soll.
 - Je Übung: trifft den Zielmuskel 40 · Studien im direkten Vergleich 20 · bringt Neues in den Plan 15 · gut steigerbar 15 · Bewegung 10. Farbe und ein Satz, keine Zahl.
-- **Alternative nur mit nennbarem Grund:** belegt besser · schließt eine Lücke · steht seit Wochen. Sonst „passt“. Vorgeschlagen wird, was die Punkte des ganzen Plans am meisten hebt (`pcBesser`); einem wichtigen Muskel wird nie eine eigene Übung genommen, Hauptübungen bleiben.
+- **Alternative nur mit nennbarem Grund:** belegt besser · schließt eine Lücke · steht seit Wochen. Sonst „passt“. Vorgeschlagen wird, was die Punkte des ganzen Plans am meisten hebt (`pcBesser`); einem wichtigen Muskel wird nie eine eigene Übung genommen, Hauptübungen bleiben (eine Grundübung geht nur, wenn dieselbe Bewegung in der Einheit schon weiter vorn steht). Zuerst die Lücke bei Wichtigem, dann ein Muskel, der leer ausgeht, dann der größte Gewinn; die Einheit bleibt in seiner Zeit; schweres Kreuzheben und schwer zu Lernendes nie.
 - Nie behaupten: mehr Sätze sind immer besser; freie Gewichte bauen mehr auf als Maschinen; 8–12 ist die Wachstumszone; bis zum Versagen ist nötig; leichte Wochen lassen wachsen.
 
 ## Offen

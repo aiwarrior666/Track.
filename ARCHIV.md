@@ -711,3 +711,9 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus `PROGRESS.md`, „Aktueller Stand“ v345 (verschoben 25.12.2026)
 - **v345 (24.12. abends, frischer Prüfer über die neue Stress-Rechnung, sein „ja“; `alle.js` „Alle Tests stimmen“, Grenztage mit belastung, nachrechnen, morgen und schlaf grün; veröffentlicht):** sechs Funde und zwei Vermutungen, alle nachgestellt und behoben, je mit Gegenfall (`tests/bedienung.js`: `stressTage`, `stressAbbruch`, `stressSonst`; `nachrechnen.js`, `morgen.js`). Einzelheiten: `PLAN-BELASTUNG.md`, „Stress seit v342“. Beim nächsten Öffnen holt die App die 30 Tage noch einmal. Der Schutz vor halben Antworten gilt auch für die neue Belastung aus v344.
+
+## Aus `PROGRESS.md`, „Aktueller Stand“ v346 (verschoben 25.12.2026)
+- **v346 (24.12., frischer Prüfer über Belastung und Stress, sein Ja; `alle.js` „Alle Tests stimmen“, Grenztage mit belastung, nachrechnen, morgen und schlaf grün, dazu die Zeitumstellungen; veröffentlicht):** 14 Funde behoben, dazu einer beim Nachspielen und 15 zweier weiterer Prüfer nur über die Korrekturen. Einzelheiten: `PLAN-BELASTUNG.md`, „Frischer Prüfer“; Regeln: `BEREICHE.md`, „Regeln aus v346“.
+  - Vergangene Tage werden neu gerechnet, wenn Puls nachkommt, sich Trainingszeiten ändern oder (Stress) der Maximalpuls; beim ersten Öffnen einmal alle.
+  - Vergessenes Training endet zwei Stunden nach dem letzten Satz; Mitternacht stimmt; „7 Tage“ springt beim „Starten“ nicht; Sätze zu Stress, Nacht und „7 Tage“ passen zur Zahl.
+  - Abend-Fragen einzeln überspringbar; das Ergebnis anzusehen nimmt das Blatt am Abend nicht mehr weg.
