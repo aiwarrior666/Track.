@@ -124,15 +124,18 @@ lauf(async () => {
   p.ok('keine Fehler', !fehler.length, fehler.join(' | '));
   await browser.close();
 
-  /* 5. Spalte der Zahlen: keine Zahl der Achse liegt in der Kurve oder den Linien, auch bei langen Zahlen (Gewicht 1.000 kg-Schritte gibt es nicht; Schritte mit fünf Stellen) */
+  /* 5. Zahlen der Achse (seit 25.12. im Graphen, B): jede steht knapp über ihrer Linie, keine berührt eine andere Zahl oder Linie, sie liegt über der Kurve (nach ihr gezeichnet) und trägt einen Rand in der
+     Farbe des Kastens; 16 Abstand zur Kante. Auch bei langen Zahlen (Schritte mit fünf Stellen) */
   {
     const x = await oeffnen({ uhr: UHR(), daten: daten(), skript: huelle, url: URL, breite: 320 }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(x.page, 300);
-    const mess = () => x.page.evaluate(() => { const o = []; [...document.querySelectorAll('svg')].filter(s => s.getBoundingClientRect().width > 200 && s.querySelector('.g-grid') && s.querySelector('text.g-ax')).forEach(s => { const g = Math.min(...[...s.querySelectorAll('.g-grid')].map(l => l.getBoundingClientRect().left).filter(v => v > 0));
-      [...s.querySelectorAll('text.g-ax[x="16"]')].filter(t => !t.getAttribute('text-anchor')).forEach(t => { const r = t.getBoundingClientRect(); o.push([t.textContent, Math.round((g - r.right) * 10) / 10]); }); }); return o; });
+    const mess = () => x.page.evaluate(() => { const o = []; [...document.querySelectorAll('svg')].filter(s => s.getBoundingClientRect().width > 200 && s.querySelector('.g-grid') && s.querySelector('text.g-ax')).forEach(s => {
+      const z = [...s.querySelectorAll('text.g-ax[x="16"]')].filter(t => !t.getAttribute('text-anchor')), li = [...s.querySelectorAll('.g-grid')].map(l => +l.getAttribute('y1')), kurve = s.querySelector('.g-trend,.sl-gl');
+      z.forEach(t => { const y = +t.getAttribute('y'), eigen = Math.min(...li.map(v => Math.abs(v - 5 - y))), st = getComputedStyle(t), kreuzt = li.some(v => v > y - 8.5 && v < y + 1), nachbar = z.some(q => q !== t && Math.abs(+q.getAttribute('y') - y) < 11);
+        o.push([t.textContent, eigen < 0.11 && !kreuzt && !nachbar && st.paintOrder.indexOf('stroke') === 0 && parseFloat(st.strokeWidth) >= 3 && !!(kurve.compareDocumentPosition(t) & 4) ? 0 : -1]); }); }); return o; });
     const alle = []; await bereich(x.page, 'gewicht');
     await x.page.click('#v-gewicht .subtabs button[data-v="gewicht"]'); await kurz(x.page, 300); alle.push(...await mess());
     await x.page.click('#v-gewicht .subtabs button[data-v="belastung"]'); await kurz(x.page, 300); await x.page.click('#v-gewicht [data-g="blw"][data-v="sc"]'); await kurz(x.page, 300); alle.push(...await mess());
-    p.ok('Zahlen der Achse stehen frei neben den Linien (320 px)', alle.length >= 6 && alle.every(q => q[1] >= 0), JSON.stringify(alle));
+    p.ok('Zahlen der Achse stehen frei über ihrer Linie und über der Kurve (320 px)', alle.length >= 6 && alle.every(q => q[1] >= 0), JSON.stringify(alle));
     await x.browser.close();
   }
   /* 6. Alter: Was für die Rechnung fehlt, steht darunter; ist alles da, steht nichts */

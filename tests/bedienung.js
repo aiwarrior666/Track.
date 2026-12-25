@@ -146,7 +146,7 @@ lauf(async () => {
   teil('laeufe', async () => {
     const { browser, page, fehler } = await auf(d => { const r = d.T.runs; for (let i = 0; i < 6; i++) r['o' + i] = { d: vor(45 + i * 6), m: 7000, s: 2400 + i * 9, hr: 142, a: 'z2', k: 'out' }; r.hand = { d: vor(60), m: 5000, s: 1500, hr: 170, a: 'wk', k: 'out' }; }); await cardio(page, 'z2');
     const letzter = () => page.$eval('#v-training [data-n="Letzte Läufe"] svg[role="img"]', e => JSON.parse(e.dataset.pts).pop()[2].split(' · ')[0]), achse = () => page.$$eval('#v-training [data-n="Letzte Läufe"] svg[role="img"] .g-tick', l => l.length);
-    gleich('„Letzte Läufe“: vier Daten mit Strichen wie die anderen Graphen', await achse(), 4);
+    gleich('„Letzte Läufe“: vier Daten, drei Striche (der erste läge in der Kante) wie die anderen Graphen', await achse(), 3);
     await page.click('#v-training .mnav [data-m="prev"]'); await page.waitForTimeout(100); gleich('… im November endet der Graph im November', /Nov\./.test(await letzter()), true);
     /* Pokal: 5 km in 25:00 von Hand sind schneller als 28:10 aus der Uhr */
     await page.click('#v-training .mnav b'); await page.waitForTimeout(100); await oeffneLauf(page, 'r0'); gleich('Bestleistung: kein Pokal, wenn ein Lauf von Hand schneller war', await page.$$eval('#an-body .a-liste .kv', l => l.filter(k => /5 km/.test(k.textContent) && k.querySelector('.pokal')).length), 0);

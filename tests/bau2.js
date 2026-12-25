@@ -96,14 +96,14 @@ lauf(async () => {
     await page.click('#v-gewicht .a-range [data-r="182"]'); await kurz(page);
     p.ok('6. Gewicht: 6 M lässt sich wählen', await page.evaluate(() => document.querySelector('#v-gewicht .a-range [data-r="182"]').getAttribute('aria-pressed') === 'true'));
     const spalte = sel => page.evaluate(q => { const s = document.querySelector(q); if (!s) return 'kein Graph';
-      const G = +s.querySelector('.g-grid').getAttribute('x1'), ys = [...s.querySelectorAll('text.g-ax:not([text-anchor])')], ds = [...s.querySelectorAll('text.g-ax[text-anchor]')], l = s.querySelector('.g-trend');
-      const ok = G >= 40 && ys.length && ys.every(t => +t.getAttribute('x') === 16) && ds.length && ds.every(t => +t.getAttribute('x') >= G - 0.5) && Math.abs(l.getPointAtLength(0).x - G) < 0.5;
+      const W = s.viewBox.baseVal.width, ys = [...s.querySelectorAll('text.g-ax:not([text-anchor])')], ds = [...s.querySelectorAll('text.g-ax[text-anchor]')].filter(t => !/^Ziel/.test(t.textContent)), l = s.querySelector('.g-trend');
+      const ok = [...s.querySelectorAll('.g-grid')].every(g => +g.getAttribute('x1') === 0 && +g.getAttribute('x2') === W) && ys.length && ys.every(t => +t.getAttribute('x') === 16) && ds.length && ds.every(t => +t.getAttribute('x') >= 16 && +t.getAttribute('x') <= W - 16) && l.getPointAtLength(0).x < 0.5 && W - l.getPointAtLength(l.getTotalLength()).x <= 3;
       const bx = ds.map(t => t.getBBox()), frei = bx.every((b, i) => !i || b.x >= bx[i - 1].x + bx[i - 1].width);
-      return ok && frei ? 'ok' : JSON.stringify({ G, y: ys.map(t => t.getAttribute('x')), d: ds.map(t => t.getAttribute('x')), frei }); }, sel);
-    p.ok('6. Gewicht: Werte links in eigener Spalte, Kurve und Datum rechts davon, Datum ohne Überlappung (3C)', (await spalte('#v-gewicht .a-graph svg')) === 'ok', await spalte('#v-gewicht .a-graph svg'));
+      return ok && frei ? 'ok' : JSON.stringify({ W, y: ys.map(t => t.getAttribute('x')), d: ds.map(t => t.getAttribute('x')), frei }); }, sel);
+    p.ok('6. Gewicht: Linien und Kurve von Kante zu Kante, Werte und Datum 16 davor, Datum ohne Überlappung (25.12., B)', (await spalte('#v-gewicht .a-graph svg')) === 'ok', await spalte('#v-gewicht .a-graph svg'));
     await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await kurz(page, 400);
     for (const k of ['eff', 'gym', 'rp']) { await page.click('#v-training [data-t="feb"][data-v="' + k + '"]'); await kurz(page, 700);
-      p.ok('6. Fortschritt ' + k + ': Werte in eigener Spalte, Datum frei (3C)', (await spalte('#an-body .a-graph svg')) === 'ok', await spalte('#an-body .a-graph svg'));
+      p.ok('6. Fortschritt ' + k + ': von Kante zu Kante, Datum frei (25.12., B)', (await spalte('#an-body .a-graph svg')) === 'ok', await spalte('#an-body .a-graph svg'));
       await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await kurz(page); }
     for (const b of ['gewicht', 'training']) { await bereich(page, b); await kurz(page);
       p.ok('6. Reiter ' + b + ': Symbol und Wort je Reiter (4B)', await page.evaluate(v => { const l = [...document.querySelectorAll('#v-' + v + ' .subtabs button')]; return l.length >= 3 && l.every(x => x.querySelector('svg.rt-sy') && x.querySelector('.rt-w').textContent); }, b)); }

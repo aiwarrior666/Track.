@@ -127,14 +127,13 @@ lauf(async () => {
     await page.click('#ng-close'); await page.waitForTimeout(400);
     await nwKlick(page, 'nq'); await page.waitForTimeout(300);
     gleich('Kurve der Nacht: Linie, ein roter Punkt (der Ausreißer um 05:45; der höchste trägt den Ring, nicht beides), zwei Ringe (Tiefster, Höchster), Beginn und Ende als Uhrzeit', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); const t = [...s.querySelectorAll('text')].filter(x => x.getAttribute('y') === '162').map(x => x.textContent); return [!!s.querySelector('.g-trend'), s.querySelectorAll('.nk-a').length, s.querySelectorAll('.nk-p').length, t[0], t[t.length - 1]]; }), [true, 1, 2, '23:30', '07:00']);
-    gleich('Nacht: Kurve und Raster enden knapp vor dem Rand, nur die Füllung reicht ganz bis zur Kante', await page.evaluate(() => {
+    gleich('Nacht: Kurve, Füllung und Raster beginnen an der linken Kante; Raster und Füllung reichen ganz nach rechts, die Kurve endet im sichtbaren Punkt davor (großer Umbau 25.12., B)', await page.evaluate(() => {
       const s = document.querySelector('#ng-body .nk'), l = s.querySelector('.g-trend'), a = s.querySelector('.g-area');
       const raster = [...s.querySelectorAll('.g-grid, .nk-bd')];
-      const G = +s.querySelector('.g-grid').getAttribute('x1');   // Bausitzung 2 (3C): Kurve, Fläche und Raster beginnen rechts der Spalte mit den Werten
-      return [Math.abs(l.getPointAtLength(0).x - G) < 0.5 && G >= 40 && G <= 100 ? 'Spalte' : l.getPointAtLength(0).x, l.getPointAtLength(l.getTotalLength()).x, a.getBBox().x + a.getBBox().width,
-        new RegExp('H330 V144 H' + G + '(\\.0)? Z$').test(a.getAttribute('d')), getComputedStyle(a).maskImage === 'none',
-        raster.length > 0 && raster.every(g => +g.getAttribute('x2') === 327)];
-    }), ['Spalte', 327, 330, true, true, true]);   // seit dem großen Bau 21.12. (2B) ohne Spalte für die Werte: die Kurve beginnt links bei 0 statt 30
+      return [l.getPointAtLength(0).x, l.getPointAtLength(l.getTotalLength()).x, a.getBBox().x + a.getBBox().width,
+        /H330 V144 H0(\.0)? Z$/.test(a.getAttribute('d')), getComputedStyle(a).maskImage === 'none',
+        raster.length > 0 && raster.every(g => +g.getAttribute('x1') === 0 && +g.getAttribute('x2') === 330)];
+    }), [0, 327, 330, true, true, true]);
     gleich('Verlauf mit Sinn (v246): senkrecht, im Bereich die Farbe des Werts, darüber die zweite, darunter die dritte (v256); Ausreißer nach oben in der zweiten Farbe', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'), g = s.querySelector('linearGradient[id$="l"]'), st = [...g.querySelectorAll('stop')].map(x => x.getAttribute('style').replace('stop-color:', '')); return [g.getAttribute('x1') === g.getAttribute('x2'), st.length, /2\)$/.test(st[0]) && /3\)$/.test(st[3]), st[1] === st[2] && !/2\)$/.test(st[1]), /2\)$/.test(s.querySelector('.nk-a').style.fill)]; }), [true, 4, true, true, true]);
     { const r = await page.evaluate(() => { const c = document.querySelector('#ng-body .nk .nk-a').getBoundingClientRect(); return [c.left + c.width / 2, c.top]; });
       await page.mouse.click(r[0] + 6, r[1] + 40); await page.waitForTimeout(60);
@@ -528,7 +527,7 @@ lauf(async () => {
       const a = [...s.querySelectorAll('.nk-a')], d = s.querySelector('.g-trend').getAttribute('d');
       return { titel: [...document.querySelectorAll('#ng-body h2')].map(h => h.textContent).pop(), achse: t, tief: a.map(x => x.style.fill).pop(), start: +d.trim().split(/[ ,]+/)[0].replace('M', '') }; });
     gleich('Verlauf: 4 Wochen, Achse vom 12.11. bis heute (28 Tage)', [r.titel, r.achse[0], r.achse[r.achse.length - 1]], ['Verlauf', '12. Nov', 'heute']);
-    p.ok('Linie beginnt bei der ersten Nacht im Fenster, rechts der Spalte mit den Werten (Bausitzung 2, 3C; bis v328 links bei 0)', r.start >= 40 && r.start <= 100, String(r.start));
+    p.ok('Linie beginnt bei der ersten Nacht im Fenster, an der linken Kante (großer Umbau 25.12., B)', r.start === 0, String(r.start));
     p.ok('Ausreißer nach unten (HRV tief) in der dritten Farbe (Familie Herz, Bausitzung 2), wie die Linie dort', /--pf-herz3/.test(r.tief), r.tief);
     gleich('keine Fehler', fehler, []);
     await browser.close();
@@ -607,7 +606,7 @@ lauf(async () => {
     p.ok('VO2max: Linie, Endpunkt und letzter Messwert stimmen überein, rechts bleibt Platz', await page.evaluate(() => {
       const svg = document.querySelector('#an-body .f-g svg'), l = svg.querySelector('.g-trend'), e = svg.querySelector('.g-end').getPointAtLength(0);
       const z = l.getPointAtLength(l.getTotalLength()), [x, y] = JSON.parse(svg.dataset.pts).pop();
-      return l.getPointAtLength(0).x === +svg.querySelector('.g-grid').getAttribute('x1') && x === 327 && Math.hypot(z.x - x, z.y - y) < .1 && Math.hypot(e.x - x, e.y - y) < .1;   // seit 3C beginnt die Linie an der Spalte
+      return l.getPointAtLength(0).x === +svg.querySelector('.g-grid').getAttribute('x1') && x === 327 && Math.hypot(z.x - x, z.y - y) < .1 && Math.hypot(e.x - x, e.y - y) < .1;   // Linie und Raster beginnen an derselben Stelle (seit 25.12. die Kante)
     }));
     gleich('Alter und Server rechnen weiter wie bisher: track-koerper nennt die letzte Messung', (await gespeichert(page)).T.vo, vo);
     gleich('keine Fehler', fehler, []);

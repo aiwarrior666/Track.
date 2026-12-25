@@ -82,8 +82,8 @@
   /* Blätter sind Ebene 2 (auch ein Blatt über einem Blatt und das laufende Training), Kästen und Knöpfe darin Ebene 3 */
   dialog{--surface:var(--ebene-3);--fill:var(--ebene-3);--sel:rgba(255,255,255,.18);--cut:var(--ebene-3);--schild:#38383C}
   /* Kästen: Knöpfe und Felder darin liegen eine Ebene höher. Ein neuer Kasten kommt in diese Liste. */
-  :is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,#o-items){--fill:var(--ebene-3)}
-  dialog :is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,#o-items){--fill:var(--ebene-4)}
+  :is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,.c-wo,.c-lk,#o-items){--fill:var(--ebene-3)}
+  dialog :is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,.c-wo,.c-lk,#o-items){--fill:var(--ebene-4)}
 
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -554,6 +554,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .f-liste .kv.f-z>span:first-child{color:var(--ink)}
 .f-liste .kv.f-z b{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:end;gap:1px 8px}
 .f-liste .kv.f-z b svg:not(.f-sp){grid-row:1/3;grid-column:2}
+.f-liste .kv.f-z b .f-al{grid-column:1;font-weight:400} .f-liste .kv.f-z b .f-al.sig-t{color:transparent}
 .f-liste .kv.f-z b small{grid-column:1;font-family:var(--body);font-size:var(--t-neben);font-weight:600;margin:0}
 .f-sp{width:64px;height:24px;overflow:visible}
 @media (max-width:360px){.f-liste .kv.f-z{grid-template-columns:minmax(0,1fr) 48px 102px;gap:0 8px} .f-sp{width:48px}}   /* v287: bei 320 px lief ein langer Name in seine Kurve */
@@ -662,17 +663,15 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 /* v273 (seine Wahl A 12.12.): vier Stufen in klaren Einzelfarben statt Verlauf (seit v277 Rot und Grün aus --rot und --good wie überall; Orange und sein Indigo fest), das Wort oben rechts in der Farbe (zur Schrift hin gemischt, damit es hell lesbar bleibt) */
 .er-s0{--e1:#FF453A} .er-s1{--e1:#FFD60A} .er-s2{--e1:#30D158} .er-s3{--e1:#3B82F6}   /* großer Bau 21.12.: rot, gelb, echtes Grün, optimal im Signatur-Verlauf */
 .er-s3 .er-kt b,.sig-t{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
-/* Alter (v265): Jahresringe mit der Zahl in der Mitte; „jünger“ in der Signatur, „älter“ orange. Seit v270 ohne Kasten direkt auf dem Hintergrund
-   (sein Wort 11.12.: „das Ding ohne Box, also direkt im Hintergrund“); Schrift in den Farben der Seite, damit es auch hell lesbar bleibt */
-.al{position:relative;display:block;width:100%;height:330px;margin:0 0 10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}   /* v282: ein echter Knopf statt section mit tabindex (sein Bild 12.12.: blauer Rahmen um die Wolke; Safari setzt den Fokus beim Tippen nur auf tabindex, nicht auf Knöpfe) */
+/* Alter (v265): seit dem großen Umbau (25.12., seine Wahl B: „ich finde halt einfach diese Kugel am besten, weil die ist so abstrakt … zeitlos“) wieder die Kugel aus Lichtpunkten, kleiner,
+   mit der Zahl in der Mitte; Kugel und Satz in der Farbe der Stufe (alStufe). Ohne Kasten direkt auf dem Hintergrund (sein Wort 11.12.) */
+.al{position:relative;display:block;width:100%;height:240px;margin:0 0 10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}   /* v282: ein echter Knopf statt section mit tabindex (sein Bild 12.12.: blauer Rahmen um die Wolke; Safari setzt den Fokus beim Tippen nur auf tabindex, nicht auf Knöpfe) */
 .al-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .al-z{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:var(--ink);pointer-events:none}
 .al-z b{font-family:var(--mono);font-weight:400;font-size:var(--t-gross);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .al-z small{font-size:var(--t-neben);font-weight:600;letter-spacing:0;color:var(--muted)}
 .al-d{margin-top:6px;font-size:var(--t-text);font-weight:600}
-.al:not(.alt) .al-d{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent}
-@media (max-width:350px){.al-d{font-size:var(--t-klein)}}   /* „10,5 Jahre jünger“ berührte den innersten Ring */
-.al.alt .al-d{color:var(--orange-text)}
+@media (max-width:350px){.al-d{font-size:var(--t-klein)}}   /* „10,5 Jahre jünger“ berührte sonst die Punkte der Kugel */
 /* Balken je Teil (v347, seine Wahl B): eine gemeinsame Skala, Mitte 0, rechts jünger, links älter, ±4 Jahre; die leise Bahn reicht bis zu den Grenzen des Teils */
 .alq .two{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 44px;gap:12px;align-items:center} .alq .l span,.alq .l small{white-space:nowrap} .al-l.alq b{justify-content:flex-end}
 .entries.alq .alq-k{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 44px;gap:12px;padding:9px 13px 0;border:0;min-height:0;font-size:var(--t-etikett);color:var(--muted)} .entries.alq .alq-k+li{border-top:0} .alq-k span{display:flex;justify-content:space-between} .entries.alq .alq-k>span:last-child{justify-content:flex-end}
@@ -681,7 +680,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .alb s{position:absolute;left:50%;top:2px;width:1px;height:12px;background:color-mix(in srgb,var(--ink) 45%,transparent)} .alb em{position:absolute;top:4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface)}
 .al-he b{font-weight:600;color:var(--ink)}
 .al-l b{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:400;white-space:nowrap} .al-l b svg{width:13px;height:13px}
-.al-l b.gut{color:var(--good)} .al-l b.aus{color:var(--danger)} .al-l b>svg{color:var(--muted)}   /* nur die Veränderung trägt Farbe, der Pfeil nicht */
+.al-l b>svg{color:var(--muted)}   /* nur die Veränderung trägt Farbe, der Pfeil nicht */
 .al-q{line-height:1.45}
 .es-geb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px} .es-geb span{font-size:var(--t-wert)} .es-geb input{width:auto;min-width:150px;text-align:center} .es-geb input::-webkit-date-and-time-value{text-align:center}   /* kurzes Feld rechts in der Zeile: Datum mittig (sein Bild 17.12.: stand links im Feld, rechts leer); breite Felder bleiben linksbündig wie Textfelder */
 .er-ring{position:relative;width:84px;height:84px}
@@ -1656,7 +1655,8 @@ small .pokal{margin:0 0 0 .3em}
 /* Zahlen in Karten, Listen und Kacheln: Monospace, normale Stärke */
 .fig b,.streak b,.kv b,.ov .v,.lt-r,.lt-r .pv,.zk,.z-out,.cd b,.entries b,.lastx .note b,.pz{font-family:var(--mono);font-weight:400;letter-spacing:-.01em;word-spacing:-.15em}
 .entries b:has(>.wo.ein){word-spacing:-.35em}   /* „60 min“: der Abstand vor dem Wort wie im Text */
-.hero h1 .num,.w-hero h1 .num{background:none;-webkit-text-fill-color:currentColor;font-family:var(--display);font-weight:400;letter-spacing:0}
+.w-hero h1 .num.sig-t{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;width:fit-content}
+.hero h1 .num:not(.sig-t),.w-hero h1 .num:not(.sig-t){background:none;-webkit-text-fill-color:currentColor;font-family:var(--display);font-weight:400;letter-spacing:0} .w-hero h1 .num.sig-t{font-family:var(--display);font-weight:400;letter-spacing:0}
 .hero h1 .unit{font-family:var(--mono);font-weight:400;letter-spacing:0}   /* v208, er wählte nach Bild „C“: Outfit 400, Einheit in Mono, sichtbar anders als in den Kästen und doch passend */   /* große Zahl über den Karten bleibt in der Titelschrift (sein Wort v201) */
 .ov .v small{font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit}
 .chart text{font-family:var(--mono)}
@@ -1694,7 +1694,7 @@ small .pokal{margin:0 0 0 .3em}
 svg.nk .g-scrub circle{fill:var(--sf,var(--amb-c))}
 .g-scrub text{font-size:var(--t-etikett)}
 .g-scrub text .sz{font-weight:500;fill:var(--muted)}
-.g-pos{fill:var(--amb-c)}
+.g-pos{fill:var(--amb-c)} .g-pos.hart{fill:var(--pf-training3)}
 .g-pkt{fill:var(--amb-c)}   /* ein einzelner Monat zwischen Lücken (v204): Die Linie hat seit v202 keinen Endpunkt */
 .g-grid{stroke-dasharray:2 4}
 /* Fortschritt als feine Linie mit Leuchten */
@@ -1902,6 +1902,20 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .gwk:active{opacity:var(--gedrueckt)}
 /* Cardio: Art als Menü, daneben „Nächster Lauf“ (18.12.) */
 .c-art-z{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}
+/* Cardio (großer Umbau 25.12., seine Wahl B): Karte „Diese Woche“, Filter, je Lauf eine Karte. Locker in der Farbe des Trainings, hart heller, geplant nur als Rand */
+.c-wo{display:block;width:100%;padding:16px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);color:var(--ink);text-align:left}
+.c-wk{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:var(--t-wert);font-weight:600} .c-wk>span{font-size:var(--t-neben);font-weight:400;color:var(--muted);white-space:nowrap} .c-wk b{font-family:var(--mono);font-weight:400;font-size:var(--t-reiter);color:var(--ink)}
+.c-wb{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:16px;text-align:center;font-size:var(--t-etikett);color:var(--muted)} .c-wb>span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;height:88px} .c-wb .now{color:var(--ink);font-weight:600}
+.c-wb i{display:block;width:26px;max-width:100%;border-radius:6px;background:var(--fill)} .c-wb i.l{background:var(--pf-training)} .c-wb i.h{background:var(--pf-training3)} .c-wb i.p{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pf-training) 60%,transparent)} .c-wb i.l+i,.c-wb i.h+i{margin-top:-6px}
+.c-wl{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;font-size:var(--t-neben);color:var(--muted)} .c-wl span{display:flex;align-items:center;gap:8px} .c-wl i{width:7px;height:7px;border-radius:50%;background:var(--pf-training)} .c-wl i.h{background:var(--pf-training3)} .c-wl i.p{background:none;box-shadow:inset 0 0 0 1.5px var(--pf-training)}
+.c-ll{display:grid;gap:12px} .c-ll>.note{margin:0}
+.c-lk{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;width:100%;padding:12px;border:0;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand);color:var(--ink);text-align:left}
+.c-lb{display:grid;place-items:center;height:88px;border-radius:var(--r-teil);background:var(--fill);color:var(--pf-training)} .c-lb svg{width:88px;height:88px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round} .c-lb svg.i{width:20px;height:20px;stroke-width:1.7;color:var(--muted)} .c-lb circle{fill:var(--ink);stroke:none}
+.c-lt{display:flex;flex-direction:column;justify-content:space-between;min-width:0;gap:4px} .c-lt>span:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:var(--t-wert);font-weight:600} .c-lt>span:first-child small{font-size:var(--t-neben);font-weight:400;color:var(--muted);white-space:nowrap}
+.c-lz{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px} .c-lz>span{display:grid;font-size:var(--t-etikett);color:var(--muted)} .c-lz b{font-family:var(--mono);font-weight:400;font-size:var(--t-reiter);line-height:1.2;color:var(--ink)}
+.c-ls{overflow:hidden;font-size:var(--t-neben);color:var(--muted);white-space:nowrap;text-overflow:ellipsis} .c-ls.up{color:var(--good)} .c-ls.down{color:var(--danger)}
+.c-bl{display:grid;gap:12px} .c-bl>*{margin:0;min-width:0}
+:is(.c-wo,.c-lk):active{transform:scale(var(--nach-gross))}
 .c-next{display:flex;align-items:center;gap:8px}
 .c-next small{font-size:var(--t-neben);color:var(--muted)}
 .c-art-z .pull-k{position:relative}
@@ -3910,7 +3924,7 @@ const gStufen = sk => { const l = []; for (let v = sk.lo, i = 0; v <= sk.hi + sk
 const gRaster = (sk, Y, VW) => gStufen(sk).map(v => '<line class="g-grid" x1="0" x2="' + VW + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>').join('');
 const gWerte = (sk, Y, w) => gStufen(sk).map(v => '<text class="g-ax" x="16" y="' + (Y(v) - 5).toFixed(1) + '">' + w(v) + '</text>').join('');
 function gAchseX(l, base, VW, x0 = 16) {   // x0: nur Balken haben links noch eine Spalte für die Werte
-  /* Daten halten 16 Abstand zu beiden Kanten, die Kurve nicht (25.12.); Striche nur dort, wo sie nicht in der Kante lägen.
+  /* Daten halten 16 Abstand zu beiden Kanten, die Kurve nicht (25.12.); der Strich ganz links entfällt, er läge in der Kante.
      Bausitzung 2 (3C): Ein Datum, das seinen Nachbarn berühren würde, fällt weg (Anfang und Ende bleiben immer). Breite: 6,7 je Zeichen, 12 Luft */
   const x1 = VW - 16;
   const bx = (q, i, n) => { const w = String(q[1]).length * 6.7, x = clamp(q[0], x0, x1); return i === 0 ? [x, x + w] : i === n - 1 ? [x - w, x] : [x - w / 2, x + w / 2]; };
@@ -3918,7 +3932,7 @@ function gAchseX(l, base, VW, x0 = 16) {   // x0: nur Balken haben links noch ei
     for (let i = 1; i < n - 1; i++) { const b = bx(l[i], i, n); if (b[0] > r + 12 && b[1] < ende[0] - 12) { bleibt.push(l[i]); r = b[1]; } }
     bleibt.push(l[n - 1]); l = bleibt; }
   return l.map((q, i) => { const x = clamp(q[0], x0, x1), a = l.length === 1 ? (x > VW / 2 ? 'end' : 'start') : i === 0 ? 'start' : i === l.length - 1 ? 'end' : 'middle';
-    return (q[0] > 8 && q[0] < VW - 8 ? '<line class="g-tick" x1="' + q[0].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y1="' + base + '" y2="' + (base + 4) + '"/>' : '') + '<text class="g-ax" text-anchor="' + a + '" x="' + x.toFixed(1) + '" y="' + (base + 17) + '">' + q[1] + '</text>'; }).join('');
+    return (q[0] > 8 ? '<line class="g-tick" x1="' + q[0].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y1="' + base + '" y2="' + (base + 4) + '"/>' : '') + '<text class="g-ax" text-anchor="' + a + '" x="' + x.toFixed(1) + '" y="' + (base + 17) + '">' + q[1] + '</text>'; }).join('');
 }
 /* Ein Datum unter der Achse; über ein Jahr: Monat und Jahr (v331) */
 const gTag = (d, tage) => d === todayKey() ? 'heute' : tage > 366 ? MONTHS[+d.slice(5, 7) - 1].slice(0, 3) + ' ' + d.slice(2, 4) : DF_SHORT.format(parseKey(d)).replace(/\.$/, '');
@@ -3939,11 +3953,11 @@ function gDaten(von, bis, X) {
    yb = [oben, unten] des normalen Bereichs in Punkten des Graphen (nur Vital- und Nachtwerte, Regel 7, sein Wort 21.12.: „normal die Farbe der Familie, Ausreißer nach oben
    kräftiger, nach unten heller“, wie nSVG seit v246), H = Höhe des Graphen. → { defs, linie (Attribut für den Pfad), flaeche (Kennung für gFlaeche), ende (Farbe des Endpunkts) } */
 let gfN = 0;
-function gFam(f, yb, H) {
-  const id = 'gf' + (++gfN), c = 'var(--pf-' + f + ')', st = (o, k) => '<stop offset="' + clamp(o, 0, 1).toFixed(3) + '" style="stop-color:' + k + '"/>';
-  const lin = f === 'alter' ? '<linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + G_VW + '" y2="0">' + st(0, SIG[0]) + st(0.5, SIG[1]) + st(1, SIG[2]) + '</linearGradient>'
+function gFam(f, yb, H, fest) {   // fest: eine Farbe statt der der Familie (Alter unterhalb der Signatur)
+  const id = 'gf' + (++gfN), c = fest || 'var(--pf-' + f + ')', sig = f === 'alter' && !fest, st = (o, k) => '<stop offset="' + clamp(o, 0, 1).toFixed(3) + '" style="stop-color:' + k + '"/>';
+  const lin = sig ? '<linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + G_VW + '" y2="0">' + st(0, SIG[0]) + st(0.5, SIG[1]) + st(1, SIG[2]) + '</linearGradient>'
     : '<linearGradient id="' + id + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + H + '">' + (yb ? st((yb[0] - 10) / H, 'var(--pf-' + f + '2)') + st((yb[0] + 2) / H, c) + st((yb[1] - 2) / H, c) + st((yb[1] + 10) / H, 'var(--pf-' + f + '3)') : st(0, c) + st(1, c)) + '</linearGradient>';
-  const cf = f === 'alter' ? SIG[1] : c;
+  const cf = sig ? SIG[1] : c;
   return { defs: '<defs>' + lin + '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + cf + ';stop-opacity:.18"/><stop offset="1" style="stop-color:' + cf + ';stop-opacity:0"/></linearGradient></defs>',
     linie: ' style="stroke:url(#' + id + 'l)"', flaeche: id + 'f', ende: 'url(#' + id + 'l)' };
 }
@@ -4667,7 +4681,7 @@ function kmBarsSVG(vals, label, hl, fmtV) {
 }
 
 /* Raster mit Beschriftung links für die Balkenbilder unten: Werte von lo bis hi in Schritten */
-const rasterSVG = (lo, hi, step, Y, L, x2) => { let s = ''; for (let v = lo; v <= hi + 1e-9; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + x2 + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text x="0" y="' + (Y(v) + 4).toFixed(1) + '">' + v + '</text>'; return s; };
+const rasterSVG = (lo, hi, step, Y, L, x2, x0 = 0) => { let s = ''; for (let v = lo; v <= hi + 1e-9; v += step) s += '<line class="' + (v === 0 ? 'g-zero' : 'g-grid') + '" x1="' + L + '" x2="' + x2 + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text x="' + x0 + '" y="' + (Y(v) + 4).toFixed(1) + '">' + v + '</text>'; return s; };
 /* Tempo je Belastung (v229): ein Balken je Belastung in km/h. Die Achse beginnt knapp unter der langsamsten, sonst sähe man den Abfall zum Ende nicht. */
 function ivSVG(iv) {
   const VW = G_VW, VH = 140, L = 30, R = G_RAND, T0 = 12, B = 22, v = iv.map(b => b[0] / b[1] * 3.6), n = v.length;
@@ -4679,18 +4693,18 @@ function ivSVG(iv) {
   v.forEach((x, i) => { const cx = L + slot * (i + 0.5), h = Math.max(1.5, Y(lo) - Y(x)); s += balken('g-pos jetzt', cx - bw / 2, Y(lo) - h, bw, h) + (n <= 12 || i % 2 === 0 ? '<text text-anchor="middle" x="' + f(cx) + '" y="' + (VH - 6) + '">' + (i + 1) + '</text>' : ''); });
   return s + '</svg>';
 }
-/* Kilometer je Woche (v229), gestapelt: unten locker (blasser), oben hart (kräftig). Unter jedem Balken der Montag der Woche. */
+/* Kilometer je Woche (v229), gestapelt: unten locker, oben hart (heller, wie auf der Karte „Diese Woche“). Unter jedem Balken der Montag der Woche. */
 function wochenSVG(w) {
-  const VW = G_VW, VH = 150, L = 30, R = G_RAND, T0 = 10, B = 22;
+  const VW = G_VW, VH = 150, L = 44, R = 8, T0 = 10, B = 22;
   let hi = Math.max.apply(null, w.map(q => q.l + q.h).concat([5]));
   const step = [2, 5, 10, 20, 25, 50, 100].find(x => x >= hi / 3) || 200; hi = Math.ceil(hi / step - 1e-9) * step;
   const Y = v => T0 + (hi - v) / hi * (VH - T0 - B), slot = (VW - L - R) / w.length, bw = slot * 0.56, f = x => x.toFixed(1);
   let s = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Kilometer je Woche, locker und hart"' +
-    scrubAttr(w.map((q, i) => q.l + q.h > 0 ? [L + slot * (i + 0.5), Y(q.l + q.h), 'ab ' + dRow(keyOf(q.d)) + ' · ' + kg(q.l + q.h) + ' km' + (q.h ? ' · ' + kg(q.h) + ' hart' : '')] : null).filter(Boolean), 'balken') + '>' + rasterSVG(0, hi, step, Y, L, VW - R);
+    scrubAttr(w.map((q, i) => q.l + q.h > 0 ? [L + slot * (i + 0.5), Y(q.l + q.h), 'ab ' + dRow(keyOf(q.d)) + ' · ' + kg(q.l + q.h) + ' km' + (q.h ? ' · ' + kg(q.h) + ' hart' : '')] : null).filter(Boolean), 'balken') + '>' + rasterSVG(0, hi, step, Y, L, VW, 16);
   w.forEach((q, i) => {
     const cx = L + slot * (i + 0.5), x = cx - bw / 2, yl = Y(q.l), yt = Y(q.l + q.h);
-    if (q.h > 0) s += balken('g-pos jetzt', x, Math.min(yt, yl - 1.5), bw, Math.max(1.5, yl - yt));
-    if (q.l > 0) s += q.h > 0 ? '<rect class="g-pos" data-bx="' + f(cx) + '" x="' + f(x) + '" y="' + f(yl) + '" width="' + f(bw) + '" height="' + f(Y(0) - yl) + '"/>' : balken('g-pos', x, Math.min(yl, Y(0) - 1.5), bw, Math.max(1.5, Y(0) - yl));
+    if (q.h > 0) s += balken('g-pos jetzt hart', x, Math.min(yt, yl - 1.5), bw, Math.max(1.5, yl - yt));
+    if (q.l > 0) s += q.h > 0 ? '<rect class="g-pos jetzt" data-bx="' + f(cx) + '" x="' + f(x) + '" y="' + f(yl) + '" width="' + f(bw) + '" height="' + f(Y(0) - yl) + '"/>' : balken('g-pos jetzt', x, Math.min(yl, Y(0) - 1.5), bw, Math.max(1.5, Y(0) - yl));
     s += '<text text-anchor="middle" x="' + f(cx) + '" y="' + (VH - 6) + '">' + q.d.getDate() + '.</text>';
   });
   return s + '</svg>';
@@ -4874,23 +4888,18 @@ function laufSeiteHTML(id) {
   return '<div class="l-seite">' + h + '<button type="button" class="ghost l-aendern" data-t="edit" data-id="' + esc(r.id) + '">Lauf ändern</button></div>';
 }
 
-/* Klappzeile „Wochen“ (v229): Kilometer der letzten acht Wochen, rechts der Anteil locker über vier Wochen (Faustregel 80 % locker, 20 % hart) */
-function wochenFoldHTML(alle) {
-  const w = wochen(alle), v = w.slice(-4), l = v.reduce((a, q) => a + q.l, 0), h = v.reduce((a, q) => a + q.h, 0), j = w[w.length - 1];
-  if (!w.some(q => q.l + q.h > 0)) return '';
-  return foldHTML('cardioWochen', 'Wochen', 'Diese Woche ' + kg(j.l + j.h) + ' km', l + h > 0 ? Math.round(l / (l + h) * 100) + wo(' % locker') : '', '',
-    '<div class="chart">' + wochenSVG(w) + '</div><p class="note">Kräftig: Tempo, Intervall, Wettkampf. Anteil locker über 4 Wochen, Faustregel 80 %.</p>');
+/* Blatt „Wochen“ (bis v349 eine Klappzeile): Kilometer der letzten acht Wochen, darunter der Anteil locker über vier Wochen (Faustregel 80 % locker, 20 % hart). Öffnet die Karte „Diese Woche“ */
+function wochenBlattHTML() {
+  const alle = tRuns(), w = wochen(alle), v = w.slice(-4), l = v.reduce((a, q) => a + q.l, 0), h = v.reduce((a, q) => a + q.h, 0), n = w.filter(q => q.l + q.h > 0).length;
+  if (!n) return emptyHTML('training', 'Noch kein Lauf', 'Hier stehen die Kilometer deiner letzten acht Wochen, locker und hart.', '');
+  return '<div class="figs">' + fig(kg((l + h) / 4), 'km', 'Ø Woche, 4 Wochen') + fig(String(Math.round(l / Math.max(l + h, 1e-9) * 100)), '%', 'davon locker') + '</div>' + gHuelle(wochenSVG(w)) + '<p class="note">Kilometer je Woche, hell: Tempo, Intervall und Wettkampf. Faustregel: rund 80 % locker.</p>';
 }
-/* Klappzeile „Form“ (v229): Prognose für 5 km, 10 km und Halbmarathon aus der besten Leistung der letzten 8 Wochen, darunter die VO2max der Uhr im Verlauf */
-function formFoldHTML(alle) {
-  const vo = Object.keys(T.vo).sort().map(d => ({ d, x: Math.round(parseKey(d) / 864e5), v: T.vo[d] })), vd = bestForm(alle);
-  if (!vo.length && !vd) return '';
-  return foldHTML('cardioForm', 'Form', vo.length ? 'VO2max ' + kg(vo[vo.length - 1].v) : '', vd ? '10 km ' + fmt(zeitFuer(10000, vd)) : '', '',
-    (vd ? '<div class="figs">' + [[5000, '5 km'], [10000, '10 km'], [21097.5, '21,1 km' + INFO('form')]].map(q => fig(fmt(zeitFuer(q[0], vd)), '', q[1])).join('') + '</div>' +
-      '<p class="note" id="info-form" hidden>Prognose nach Jack Daniels aus deiner besten Leistung der letzten 8 Wochen (ein Lauf ab 10 Minuten oder ein schneller Abschnitt ab 3 Minuten). Im Rennen bist du eher schneller: Im Training läufst du nie voll.</p>' : '') +
-    (vo.length >= 2 ? '<div class="chart"><p class="note">VO2max laut Apple Watch</p>' + seriesSVG(vo.slice(-40), v => kg(v), [0.5, 1, 2, 5, 10], 'VO2max im Verlauf', 'ml/kg/min', null, null, 0, 0) + '</div>' : ''));
+/* Prognose für 5 km, 10 km und Halbmarathon aus der besten Leistung der letzten 8 Wochen (v229; bis v349 in der Klappzeile „Form“, seitdem mit den Bestzeiten in einem Blatt; die VO2max steht im Fortschritt) */
+function prognoseHTML(alle) {
+  const vd = bestForm(alle); if (!vd) return '';
+  return secHTML('Heute möglich' + INFO('form')) + '<div class="figs">' + [[5000, '5 km'], [10000, '10 km'], [21097.5, 'Halbmarathon']].map(q => fig(fmt(zeitFuer(q[0], vd)), '', q[1])).join('') + '</div>' +
+    '<p class="note" id="info-form" hidden>Prognose nach Jack Daniels aus deiner besten Leistung der letzten 8 Wochen (ein Lauf ab 10 Minuten oder ein schneller Abschnitt ab 3 Minuten). Im Rennen bist du eher schneller: Im Training läufst du nie voll.</p>';
 }
-
 /* Bestzeiten (Cardio neu, Scheibe 5, 18.12.): die schnellste Zeit je Strecke über alle Läufe, auch als Teil eines längeren Laufs (be aus den 10-s-Werten der Uhr; ganze Läufe
    von Hand zählen mit ihrer Strecke, wenn sie die Strecke mindestens haben und nicht über 5 % länger sind). Zeile: Strecke, Zeit, Pace, Tag; ein Tipp öffnet den Lauf. */
 const beZeit = (r, m) => r.be && r.be[m] ? r.be[m] : r.m >= m * (r.a === 'wk' ? 0.99 : 1) && r.m <= m * 1.05 ? r.s / r.m * m : null;   // auch mit be, wenn die Messreihe die Strecke knapp verfehlt; ein Wettkampf zählt ab 99 % (die Uhr misst 10 km gern als 9,99)
@@ -4899,12 +4908,42 @@ function bestzeiten(alle) {
     alle.forEach(r => { const t = beZeit(r, m); if (t && (!b || t < b.t)) b = { t, r }; });
     return b ? Object.assign(b, { m }) : null; }).filter(Boolean);
 }
-function bestFoldHTML(alle) {
-  const l = bestzeiten(alle); if (!l.length) return '';
-  const k = l.find(q => q.m === 5000) || l[0];
-  return foldHTML('cardioBest', 'Bestzeiten', l.length + (l.length === 1 ? ' Strecke' : ' Strecken'), BE_N[k.m] + ' ' + fmtDauer(Math.round(k.t)), '',
+function bestBlattHTML() {
+  const alle = tRuns(), l = bestzeiten(alle);
+  return prognoseHTML(alle) + (!l.length ? '' : secHTML('Bestzeiten') +
     '<div class="card a-liste be-l">' + l.map(q => '<button type="button" class="kv kv-go" data-t="lauf" data-id="' + esc(q.r.id) + '"><span>' + BE_N[q.m] + '</span><b>' + fmtDauer(Math.round(q.t)) + ' <small>' + fmtPace(q.t / q.m * 1000) + ' /km · ' + dRow(q.r.d) + '</small>' + CHEV(1) + '</b></button>').join('') + '</div>');
 }
+/* Cardio, die Seite (großer Umbau 25.12., seine Wahl B; „Cardio braucht Rework, ist zu unübersichtlich“): diese Woche, Filter, je Lauf eine Karte, darunter der Weg zu allem Übrigen.
+   Was heute dran ist, steht auf Heute. Monat, Jahr, Arten, Messwerte und Ziel stehen im Blatt „Alle Läufe“ (cEb), wie sie waren. */
+let cEb = '', cFi = 'alle';   // offenes Blatt (laeufe, wochen, best) · Filter der Karten (alle, l locker, h hart)
+const lHart = r => LART_HART.indexOf(r.a) >= 0;
+function cWocheHTML(alle) {
+  const tk = todayKey(), mon = addDays(new Date(), -wd(new Date())), tage = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = keyOf(addDays(mon, i)), q = { k, l: 0, h: 0, p: 0 }; alle.forEach(r => { if (r.d === k) q[lHart(r) ? 'h' : 'l'] += r.m / 1000; }); if (k >= tk && !q.l && !q.h) q.p = plKm(k); return q; });
+  const l = tage.reduce((a, q) => a + q.l, 0), h = tage.reduce((a, q) => a + q.h, 0), p = tage.reduce((a, q) => a + q.p, 0), mx = Math.max(5, ...tage.map(q => q.l + q.h + q.p)), ho = v => Math.max(6, v / mx * 60).toFixed(0);
+  return '<button type="button" class="c-wo" data-t="ceb" data-v="wochen" aria-label="Diese Woche ' + kg(l + h) + ' Kilometer' + (p ? ', geplant noch ' + kg(p) : '') + ', Wochen öffnen"><span class="c-wk">Diese Woche<span><b>' + kg(l + h) + '</b> ' + (p ? 'von ' + kg(l + h + p) + ' ' : '') + 'km</span></span>' +
+    '<span class="c-wb" aria-hidden="true">' + tage.map((q, i) => '<span' + (q.k === tk ? ' class="now"' : '') + '>' + (q.h ? '<i class="h" style="height:' + ho(q.h) + 'px"></i>' : '') + (q.l ? '<i class="l" style="height:' + ho(q.l) + 'px"></i>' : '') + (q.p ? '<i class="p" style="height:' + ho(q.p) + 'px"></i>' : '') + (q.l || q.h || q.p ? '' : '<i style="height:6px"></i>') + DAYS[i] + '</span>').join('') + '</span>' +
+    (l || h || p ? '<span class="c-wl">' + (l ? '<span><i></i>locker ' + kg(l) + '</span>' : '') + (h ? '<span><i class="h"></i>hart ' + kg(h) + '</span>' : '') + (p ? '<span><i class="p"></i>geplant ' + kg(p) + '</span>' : '') + '</span>' : '') + '</button>';
+}
+/* Strecke als kleine Linie aus den gespeicherten Punkten; ohne GPS das Zeichen */
+function cStrecke(r) {
+  if (!r.rt || r.rt.length < 3) return '<span class="c-lb"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + RT_SY.cardio + '</svg></span>';
+  const xy = karteXY(r.rt, 108, 108).map(p => [p[0] - 10, p[1] - 10]), z = xy[xy.length - 1];
+  return '<span class="c-lb"><svg viewBox="0 0 88 88" aria-hidden="true"><path d="' + xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('') + '"/><circle cx="' + z[0].toFixed(1) + '" cy="' + z[1].toFixed(1) + '" r="3.4"/></svg></span>';
+}
+function cKarteHTML(r, alle) {
+  const n = LART_N[r.a] || 'Lauf', f = lFazit(r, alle), de = dEff(r), urteil = f[1] !== n ? f[1] : laufKurz(r) ? 'Unter zehn Minuten, zählt nur bei den Kilometern' : de ? 'Effizienz ' + de.t + (de.c ? ' zum letzten Mal' : ' wie beim letzten Mal').replace('gleich wie', 'wie') : '', kl = f[1] !== n ? f[0] : de ? de.c : '';
+  return '<button type="button" class="c-lk" data-t="lauf" data-id="' + esc(r.id) + '" aria-label="' + n + ' ' + vom(r.d) + ', ' + kmf(r.m) + ' km, öffnen">' + cStrecke(r) + '<span class="c-lt"><span>' + n + '<small>' + dRow(r.d) + '</small></span>' +
+    '<span class="c-lz"><span><b>' + kg(r.m / 1000) + '</b>km</span><span><b>' + fmtPace(r.pace) + '</b>/km</span>' + (r.hr ? '<span><b>' + Math.round(r.hr) + '</b>Puls</span>' : '<span><b>' + fmt(r.s) + '</b>Dauer</span>') + '</span>' + (urteil ? '<span class="c-ls ' + kl + '">' + urteil + '</span>' : '') + '</span></button>';
+}
+function cSeiteHTML(alle) {
+  const l = alle.filter(r => cFi === 'alle' || lHart(r) === (cFi === 'h')).reverse(), b = bestzeiten(alle), k = b.find(q => q.m === 5000) || b[0], vd = bestForm(alle);
+  return cWocheHTML(alle) + '<div class="c-ll" data-blk="c-laeufe" data-n="Läufe"><div class="chips" role="group" aria-label="Läufe">' + [['alle', 'Alle'], ['l', 'Locker'], ['h', 'Hart']].map(q => '<button type="button" class="chip" data-t="cfi" data-v="' + q[0] + '" aria-pressed="' + (cFi === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
+    (l.slice(0, 4).map(r => cKarteHTML(r, alle)).join('') || '<p class="note">' + (cFi === 'h' ? 'Noch kein harter Lauf: Tempo, Intervall oder Wettkampf.' : 'Noch kein lockerer Lauf.') + '</p>') + '</div>' +
+    '<ul class="entries" data-blk="c-mehr" data-n="Alle Läufe und Bestzeiten"><li><button type="button" class="two es-wert" data-t="ceb" data-v="laeufe"><span class="l"><span>Alle Läufe</span></span><b class="dim">' + alle.length + CHEV(1) + '</b></button></li>' +
+    (k || vd ? '<li><button type="button" class="two es-wert" data-t="ceb" data-v="best"><span class="l"><span>Bestzeiten</span></span><b class="dim">' + (k ? BE_N[k.m] + ' ' + fmtDauer(Math.round(k.t)) : '10 km ' + fmt(zeitFuer(10000, vd))) + CHEV(1) + '</b></button></li>' : '') + actRow('data-t="add"', 'Lauf eintragen', true) + '</ul>';
+}
+/* Geplante Kilometer eines Tages aus dem Trainingsplan (Generator); ohne Plan 0 */
+function plKm(tag) { return 0; }
 
 /* Letzter Lauf im Vergleich mit dem Lauf davor: eine Klappzeile unter dem Graphen (v66; als offene Karte schob er den Graphen aus dem ersten Blick).
    Zu sehen sind Tag, Strecke und Zeit, rechts der Vergleich der Effizienz in Grün oder Rot (v67, Wunsch des Nutzers: Man kann langsamer sein und trotzdem effizienter;
@@ -4962,14 +5001,13 @@ function tMonthHTML(all, curYM, alle) {
   /* Läufe des Monats: eingeklappt wie die Einheiten im Gym. Der Graph zeigt sie schon als Punkte, der letzte steht in der Zeile darüber im Vergleich. */
   const rev = list.slice().reverse();
   h += '<div class="folds">' + (tYM === curYM && last ? lastFoldHTML(last) : '');
-  h += foldHTML('laeufe', 'Läufe', '', rev.length, actRow('data-t="add"', 'Lauf eintragen', true) + rev.map(r => {
+  h += foldHTML('laeufe', 'Läufe', '', rev.length, actRow('data-t="add"', 'Lauf eintragen', true) + rev.map(r => {   // im Blatt gleich offen (auf)
     const de = dEff(r), dp = dPace(r), di = r.ivK ? dIv(r) : null;
     return '<li><button type="button" class="two" data-t="lauf" data-id="' + esc(r.id) + '" aria-label="Lauf ' + vom(r.d) + ' ansehen"><span class="l"><span>' + kmf(r.m) + ' km · ' + fmt(r.s) + '</span><small>' + dRow(r.d) + (r.hr ? ' · Puls ' + r.hr : '') + '</small></span>' +
       (r.ivK ? '<span class="r"><b>' + kg(r.ivK) + ' km/h</b><small>' + ivText(r.iv) + (di ? ' · ' + (di.c ? '<span class="' + di.c + '">' + di.t + '</span>' : di.t) : '') + '</small></span></button></li>' : '') +
       (r.ivK ? '' : '<span class="r"><b>' + fmtPace(r.pace) + ' /km</b>' + (r.eff != null ? '<small>Effizienz ' + kg(r.eff, 2) + (de ? ' · ' + (de.c ? '<span class="' + de.c + '">' + de.t + '</span>' : de.t) : '') + '</small>' : dp ? '<small class="' + dp.c + '">' + dp.t + '</small>' : '') + '</span></button></li>');
-  }).join(''));
-  /* Wochen und Form gelten für alle Läufe, nicht nur für die Art dieser Seite; wie „Letzter Lauf“ stehen sie nur im laufenden Monat */
-  return h + (tYM === curYM ? wochenFoldHTML(alle) + formFoldHTML(alle) + bestFoldHTML(alle) : '') + '</div>';
+  }).join(''), '', true);
+  return h + '</div>';
 }
 function tYearHTML(all, curYM) {
   const y = String(tYear), list = all.filter(r => r.d.slice(0, 4) === y), g = tAgg(list), per = [];
@@ -4997,21 +5035,25 @@ function renderTraining() {
   anMalen();
   if (tSub === 'fort') { el.innerHTML = '<div class="card-head">' + subs + '</div>' + fortHTML(); return; }
   if (tSub === 'kraft') { el.innerHTML = '<div class="card-head">' + subs + '</div>' + kraftHTML(curYM); return; }
-  const alle = tRuns(), art = tArt(), all = alle.filter(r => r.a === art), ohne = alle.filter(r => !r.a).length;
+  const alle = tRuns(), ohne = alle.filter(r => !r.a).length;
   if (!alle.length) {
     el.innerHTML = '<div class="card-head">' + subs + '</div>' + emptyHTML('training', 'Noch kein Lauf', 'Trag Strecke, Dauer und Puls ein. Du siehst Pace und Effizienz im Vergleich zum Lauf davor.',
       '<button type="button" class="primary" data-t="add">Lauf eintragen</button>') + uhrFoldHTML() + healthBtnHTML();
     return;
   }
-  /* Umschalter der Art unter „Gym | Cardio“; Läufe ohne Art stehen auf keiner Seite, eine Zeile darüber holt die Frage zurück */
-  /* Seit 18.12. fünf Arten: Wahl als Menü (fünf Teile passten nicht in einen Umschalter), daneben „Nächster Lauf“: Die Art, die der nächste Lauf von der Uhr von selbst bekommt (dann keine Frage danach) */
+  /* Läufe ohne Art: eine Zeile darüber holt die Frage zurück */
+  el.innerHTML = '<div class="card-head">' + subs + '</div>' + (ohne ? '<button type="button" class="c-ohne" data-t="frage">' + ohne + (ohne === 1 ? ' Lauf ohne Art' : ' Läufe ohne Art') + ' · zuordnen</button>' : '') + cSeiteHTML(alle) + uhrFoldHTML() + healthBtnHTML();
+}
+/* Blatt „Alle Läufe“ (bis v349 die Seite Cardio selbst): Art als Menü, Kalender der Woche, Monat oder Jahr mit Zahlen, Messwert im Verlauf, Ziel und Läufen. Daneben „Nächster Lauf“: die Art, die der
+   nächste Lauf von der Uhr von selbst bekommt (18.12.; dann keine Frage danach). Mit Trainingsplan kommt sie aus dem Plan */
+function laeufeBlattHTML() {
+  const alle = tRuns(), art = tArt(), all = alle.filter(r => r.a === art), curYM = todayKey().slice(0, 7);
   const lang = lLang(todayKey(), alle.concat(alle.filter(r => r.d === todayKey()).map(r => Object.assign({}, r, { d: keyOf(addDays(new Date(), -1)) }))));   // der Lauf von heute zählt schon für den nächsten
-  const artSeg = '<div class="c-art-z"><span class="c-art-w">' + menuHTML('data-t="art"', art, LART, 'Art') + '</span><span class="c-next"><small>Nächster Lauf' + (lang ? ' · bis ' + lBis(lang) + ' km' : '') + '</small>' + menuHTML('data-t="naechst"', E.lNext || '', [['', 'offen']].concat(LART), 'Nächster Lauf') + '</span></div>' +
-    (ohne ? '<button type="button" class="c-ohne" data-t="frage">' + ohne + (ohne === 1 ? ' Lauf ohne Art' : ' Läufe ohne Art') + ' · zuordnen</button>' : '');
+  const artSeg = '<div class="c-art-z"><span class="c-art-w">' + menuHTML('data-t="art"', art, LART, 'Art') + '</span><span class="c-next"><small>Nächster Lauf' + (lang ? ' · bis ' + lBis(lang) + ' km' : '') + '</small>' + menuHTML('data-t="naechst"', E.lNext || '', [['', 'offen']].concat(LART), 'Nächster Lauf') + '</span></div>';
   /* Ohne Plus (v213) braucht jede Ansicht ohne Klappzeile „Läufe“ (keine Läufe dieser Art, Jahr) die Zeile „Lauf eintragen“ selbst */
   const neu = '<ul class="entries">' + actRow('data-t="add"', 'Lauf eintragen', true) + '</ul>';
   const leer = !all.length ? '<p class="note c-leer">Noch kein Lauf als „' + LART.find(q => q[0] === art)[1] + '“.</p>' + neu : '';
-  el.innerHTML = '<div class="card-head">' + subs + '</div>' + artSeg + weekStripHTML('cardio') + (leer || (tMode === 'year' ? tYearHTML(all, curYM) + neu : tMonthHTML(all, curYM, alle))) + uhrFoldHTML() + healthBtnHTML();
+  return '<div class="c-bl">' + artSeg + weekStripHTML('cardio') + (leer || (tMode === 'year' ? tYearHTML(all, curYM) + neu : tMonthHTML(all, curYM, alle))) + '</div>';
 }
 $('#v-training').addEventListener('click', tKlick);
 function tKlick(e) {
@@ -5025,6 +5067,8 @@ function tKlick(e) {
   if (a === 'mode') { const j0 = tMode === 'year'; tMode = t.dataset.v; if (tMode === 'year') { if (!j0) tYear = +tYM.slice(0, 4); } else if (j0 && tYear && tYear !== +tYM.slice(0, 4)) { const j = todayKey().slice(0, 7), z = tYear + tYM.slice(4); tYM = z > j ? j : z; } }   // aus 2025 in den Monat: derselbe Monat in 2025
   else if (a === 'sub') { tSub = t.dataset.v; paintTop(); }
   else if (a === 'feb') fEb = t.dataset.v;   // öffnet das Blatt des Werts (anMalen)
+  else if (a === 'ceb') { cEb = t.dataset.v; if (cEb === 'laeufe') { tYM = todayKey().slice(0, 7); tMode = 'month'; } }   // Blatt aus Cardio (anMalen)
+  else if (a === 'cfi') cFi = t.dataset.v;
   else if (a === 'lauf') lEb = t.dataset.id;   // Seite des Laufs (Cardio neu), ebenso über anMalen
   else if (a === 'lfarbe') lFarbe = K_ART.some(q => q[0] === t.dataset.v) ? t.dataset.v : 'tempo';   // Färbung der Strecke auf der Seite des Laufs
   else if (a === 'fzr') setE({ fzr: F_ZR.some(q => q[0] === t.dataset.v) && t.dataset.v !== '3m' ? t.dataset.v : null });   // Zeitraum des Fortschritts (18.12.)
@@ -5034,7 +5078,7 @@ function tKlick(e) {
   else if (a === 'frage') { artSpaeter = {}; }
   else if (a === 'cstat') setE({ cStat: t.dataset.v === 'km' ? null : t.dataset.v });
   else if (a === 'kstat') setE({ kStat: t.dataset.v === 'n' ? null : t.dataset.v });
-  else if (a === 'goto') { tYM = t.dataset.ym; tMode = 'month'; $('#scroll').scrollTop = 0; }
+  else if (a === 'goto') { tYM = t.dataset.ym; tMode = 'month'; $('#ansheet').scrollTop = 0; }
   else if (a === 'jetzt') { haptik('wahl'); const j = todayKey(); tYM = j.slice(0, 7); tYear = +j.slice(0, 4); }   // Tipp auf den Titel: zurück zu heute (Nacht 23./24.12.)
   else if (a === 'prev' || a === 'next') { const d = a === 'prev' ? -1 : 1; if (tMode === 'year') tYear += d; else tYM = ymOfIdx(ymIdx(tYM) + d); }
   renderTraining();
@@ -5173,7 +5217,7 @@ function fWerte() {
   l.push({ k: 'rp', n: rpN ? 'Ruhepuls' : 'Ruhepuls am Tag', c: 'var(--pf-herz)', fam: 'herz', r: -1, pts: fGlatt(rpN ? nacht : tage('rp'), 7), kl: 1, w: v => kg(v, 0), dv: (a, b) => fSigned(b - a, 0) });
   /* Biologisches Alter als Abstand zum echten Alter, je volle Woche (v347; v285 bis v346 das Alterungstempo, das fast nur Zufall zeigte). Der Abstand steigt nicht mit jedem Geburtstag (sein Wort 13.12.:
      „das Alter als Fortschritt macht keinen Sinn, ich werde ja älter“). Unten ist besser. So viele Wochen, wie der Zeitraum braucht (Alles: zwei Jahre) */
-  if (isKey(E.geb)) l.push({ k: 'al', n: NAM.age, c: 'var(--pf-alter)', fam: 'alter', r: -1, pts: alVerlauf(fZrT() ? Math.ceil(fZrT() / 7) + 2 : 104), kl: 0.1, w: v => alJ1(v) + ' J', dv: (a, b) => fSigned(b - a, 1, ' J'), ob: 1 });   /* ob: ohne Kachel „Beginn“, die Wochen reichen nur so weit zurück wie der Zeitraum (Audit 21.12., T1c-1) */
+  if (isKey(E.geb)) { const p = alVerlauf(fZrT() ? Math.ceil(fZrT() / 7) + 2 : 104), s = p.length ? alStufe(p[p.length - 1].v) : 3; l.push({ k: 'al', n: NAM.age, st: s, c: s === 3 ? 'var(--pf-alter)' : BEW_F[s], fam: 'alter', r: -1, pts: p, kl: 0.1, w: v => alJ1(v) + ' J', dv: (a, b) => fSigned(b - a, 1, ' J'), ob: 1 }); }   /* ob: ohne Kachel „Beginn“, die Wochen reichen nur so weit zurück wie der Zeitraum (Audit 21.12., T1c-1) */
   return l.filter(q => q.pts.length >= 2);
 }
 /* Werte im Zeitraum (heute eingeschlossen), dazu der letzte Wert davor als Anfang, sonst beginnt eine Kurve mit wenigen Werten mitten im Fenster. Audit 18.12.: nur, wenn er höchstens
@@ -5191,7 +5235,8 @@ function fSpark(q) {
   const W = 64, H = 24, R = 4, a = p[0].v, rel = p.map(x => (x.v - a) * q.r), m = Math.max(Math.abs(a) * 0.005, 0.005, ...rel.map(Math.abs)), von = parseKey(p[0].d).getTime(), bis = Math.max(von + 1, parseKey(todayKey()).getTime());
   const pts = p.map((x, i) => [2 + (parseKey(x.d).getTime() - von) / (bis - von) * (W - 2 - R), H / 2 - rel[i] / m * (H / 2 - 2)]);
   const line = kurve(pts);
-  return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + (W - R) + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path d="' + line + '" style="stroke:' + q.c + '"/>' + gEnd(line, q.c) + '</svg>';
+  return '<svg class="f-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + (q.st === 3 ? '<defs><linearGradient id="f-sig" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + W + '" y2="0"><stop stop-color="' + SIG[0] + '"/><stop offset=".5" stop-color="' + SIG[1] + '"/><stop offset="1" stop-color="' + SIG[2] + '"/></linearGradient></defs>' : '') +
+    '<line x1="0" x2="' + (W - R) + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path d="' + line + '" style="stroke:' + (q.st === 3 ? 'url(#f-sig)' : q.c) + '"/>' + gEnd(line, q.st === 3 ? SIG[2] : q.c) + '</svg>';
 }
 const fZrHTML = () => '<div class="seg2 mini f-zr" role="group" aria-label="Zeitraum">' + F_ZR.map(q => '<button type="button" data-t="fzr" data-v="' + q[0] + '" aria-pressed="' + (fZr() === q[0]) + '">' + q[1] + '</button>').join('') + '</div>';
 const fZrZeile = (von, bis, attr) => zrZeile(von ? zrText(von, bis) : '', F_ZR.map(q => [(attr || 'data-t="fzr"') + ' data-v="' + q[0] + '"', q[1], fZr() === q[0]]));   // über dem Graphen (6A)
@@ -5202,7 +5247,7 @@ function fortHTML() {
   return '<div class="sl-kopf zr f-kopf"><p class="note ng-sub">Oben ist besser</p>' + fZrHTML() + '</div><div class="card a-liste f-liste">' + l.map(q => {
     /* Reicht der Zeitraum bis zum Beginn, sind Kraftstand und Veränderung dieselbe Zahl: Sie steht nur einmal (sein Wort 22.12.: „Kraft-Zahl nur einmal“) */
     const f = fFenster(q), z = q.pts[q.pts.length - 1].v, p = f.length >= 2 && q.dv(f[0].v, f[f.length - 1].v) === q.w(z) ? [] : f;
-    return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '" aria-label="' + esc(q.n + ' ' + q.w(z) + (p.length >= 2 ? ', im Zeitraum ' + q.dv(p[0].v, p[p.length - 1].v) : '') + ', öffnen') + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + q.w(z) + (p.length >= 2 ? '<small class="' + fKl(q, p[0].v, p[p.length - 1].v) + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
+    return '<button type="button" class="kv kv-go f-z" data-t="feb" data-v="' + q.k + '" aria-label="' + esc(q.n + ' ' + q.w(z) + (p.length >= 2 ? ', im Zeitraum ' + q.dv(p[0].v, p[p.length - 1].v) : '') + ', öffnen') + '"><span>' + q.n + '</span>' + fSpark(q) + '<b>' + (q.st != null ? '<span class="f-al' + alKl(q.st) + '"' + alSt(q.st) + '>' + q.w(z) + '</span>' : q.w(z)) + (p.length >= 2 ? '<small class="' + fKl(q, p[0].v, p[p.length - 1].v) + '">' + q.dv(p[0].v, p[p.length - 1].v) + '</small>' : '') + CHEV(1) + '</b></button>'; }).join('') + '</div>';
 }
 /* Zweite Ebene: groß der Stand, darunter die Veränderung im Zeitraum, die Kurve des Zeitraums (randlos, Wert beim Ablesen). Hat der Zeitraum keine zwei Werte: seit Beginn */
 function fEbeneHTML() {
@@ -5214,15 +5259,15 @@ function fEbeneHTML() {
   const von = parseKey(a.d).getTime(), bis = Math.max(von + 1, parseKey(z.d).getTime()), X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B);
   const pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts), base = VH - B;
   /* Bausitzung 2: Familie des Werts (Training über die Farbe des Bereichs, Ruhepuls Herz mit Regel 7, Alter Signatur) */
-  const fm = q.fam ? gFam(q.fam, q.k === 'rp' ? gMitte(pts.map(x => x[1])) : null, VH) : null;   // Regel 7 nur beim Ruhepuls; VO2max gehört zum Herz (sein Wort 25.12.), seine Richtung ist aber Fortschritt
+  const fm = q.fam ? gFam(q.fam, q.k === 'rp' ? gMitte(pts.map(x => x[1])) : null, VH, q.st < 3 ? q.c : '') : null;   // Regel 7 nur beim Ruhepuls; VO2max gehört zum Herz (sein Wort 25.12.), seine Richtung ist aber Fortschritt
   const svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + q.n + ' im Verlauf"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + q.w(x.v)])) + '>' +
     (fm ? fm.defs : '') + gRaster(sk, Y, VW) + gFlaeche(line, 0, base, fm && fm.flaeche) + '<path class="g-trend" d="' + line + '"' + (fm ? fm.linie : '') + '/>' + gEnd(line, fm && fm.ende) + gWerte(sk, Y, v => q.w(v)) + gAchseX(gDaten(a.d, z.d, X), base, VW) + '</svg>';
   /* Auftrag 19.12. (sein Wort: „Box Bester Wert kleiner, wirkt unstimmig; Zeitraum des Graphen unklar: wählbar machen“): Zeitraum im Blatt wählbar, Bester Wert als kleine Kachel (Variante A, seine Wahl offen gelassen, mein Vorschlag) */
   const zr = fZrZeile(a.d, z.d),
-    hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(z.v).replace(/ %$/, '</span><span class="unit">%') + '</span></h1><p class="sub">' + (q.dv(a.v, z.v) === q.w(z.v) ? '' : '<span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> ') + 'seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
+    hero = () => '<section class="hero w-hero"><p class="date"></p><h1><span class="num' + (q.st != null ? alKl(q.st) + '"' + alSt(q.st) : '"') + '>' + q.w(z.v).replace(/ %$/, '</span><span class="unit">%') + '</span></h1><p class="sub">' + (q.dv(a.v, z.v) === q.w(z.v) ? '' : '<span class="' + fKl(q, a.v, z.v) + '">' + q.dv(a.v, z.v) + '</span> ') + 'seit ' + DF_LONG.format(parseKey(a.d)) + '</p></section>',
     gr = '<div class="a-graph w-graph f-g">' + svg + '</div>', bw = q.w(best.v), bd = dKurzJ(best.d);
   /* Zu wenige Werte im Zeitraum: sagen und den letzten nennen (Nacht 23./24.12.; bis v336 stand die ganze Zeit da, während „3 M“ gedrückt war) */
-  if (leer) { const l = q.pts[q.pts.length - 1]; return '<section class="hero w-hero"><p class="date"></p><h1><span class="num">' + q.w(l.v).replace(/ %$/, '</span><span class="unit">%') + '</span></h1><p class="sub">zuletzt ' + (l.d === todayKey() ? 'heute' : 'am ' + DF_LONG.format(parseKey(l.d))) + '</p></section>' +
+  if (leer) { const l = q.pts[q.pts.length - 1]; return '<section class="hero w-hero"><p class="date"></p><h1><span class="num' + (q.st != null ? alKl(q.st) + '"' + alSt(q.st) : '"') + '>' + q.w(l.v).replace(/ %$/, '</span><span class="unit">%') + '</span></h1><p class="sub">zuletzt ' + (l.d === todayKey() ? 'heute' : 'am ' + DF_LONG.format(parseKey(l.d))) + '</p></section>' +
     fZrZeile('', '') + ZR_LEER + '<div class="figs">' + fig(bw, '', 'Bester Wert · ' + bd) + '</div>'; }
   return hero() + zr + gr + '<div class="figs">' + fig(bw, '', 'Bester Wert · ' + bd) + (anf.d !== a.d && !q.ob ? fig(q.w(anf.v), '', 'Beginn · ' + dKurzJ(anf.d)) : '') + '</div>';
 }
@@ -6175,22 +6220,26 @@ function kKlick(e) {
 /* Ebenen als Blatt (v278, sein Wort 12.12.: „alles wie Schlaf oder der Rest, nicht alles wie Finanzen“, nach „wieso öffnet sich in Finanzen … ganze neue Seite?“):
    Was bis v277 als zweite Ebene in der Seite stand (Finanzen: Ausgaben, Einnahmen, Fixkosten; Gym: Kraft; Fortschritt: jeder Wert), öffnet wie Schlaf als Blatt mit Titel und Kreuz.
    kEb und fEb sagen, welches; renderTraining zeichnet das Blatt mit (anMalen), damit es nach jeder Änderung stimmt. Klicks im Blatt gehen an dieselben Wege wie auf der Seite. */
+let cTop = 0;   // Stelle im Blatt, aus dem ein Lauf geöffnet wurde
 function anMalen() {
   const d = $('#ansheet'); let t = '', h = '';
   if (kEb && !kLeer()) { t = 'Kraft'; h = kEbeneHTML(); }
   else if (fEb) { const q = fWerte().find(x => x.k === fEb); if (q) { t = q.n; h = fEbeneHTML(); } }
   else if (lEb) { const r = T.runs[lEb]; if (r) { t = 'Lauf'; h = laufSeiteHTML(lEb); } }
   else if (sEb) { t = NAM.stress; h = stBlattHTML(); }   // Blatt Stress (19.12.)
+  else if (cEb) { t = { laeufe: 'Alle Läufe', wochen: 'Wochen', best: 'Bestzeiten' }[cEb]; h = cEb === 'laeufe' ? laeufeBlattHTML() : cEb === 'wochen' ? wochenBlattHTML() : bestBlattHTML(); }   // Cardio (25.12.); ein Lauf daraus liegt darüber (lEb zuerst)
   else if (wEb) { t = 'Einträge'; h = wListeHTML(); }
   else if (bEb) { const w = BLW.find(q => q.k === bEb); if (w) { t = w.n; h = blEbeneHTML(bEb); } }   // Blatt eines Werts des Tages (Bausitzung 2)
-  if (!h) { kEb = fEb = lEb = sEb = bEb = wEb = ''; if (d.open) closeDlg(d); return; }
+  if (!h) { kEb = fEb = lEb = sEb = bEb = wEb = cEb = ''; if (d.open) closeDlg(d); return; }
+  if (lEb && cEb && !d.classList.contains('l-blatt')) { cTop = d.scrollTop; d.scrollTop = 0; }
   d.classList.toggle('l-blatt', !!lEb);
   $('#an-title').textContent = t; $('#an-body').innerHTML = h;
   if (!d.open) { openDlg(d); d.scrollTop = 0; }
 }
-$('#ansheet').addEventListener('close', () => { if (wEb) Object.keys(fo).forEach(k => { if (k.indexOf('eintraege-') === 0) delete fo[k]; }); kEb = fEb = lEb = sEb = bEb = wEb = ''; });   // Einträge: der erste Blick ist immer derselbe (wie foldsShut)
-$('#an-close').addEventListener('click', () => closeDlg($('#ansheet')));
+$('#ansheet').addEventListener('close', () => { if (wEb) Object.keys(fo).forEach(k => { if (k.indexOf('eintraege-') === 0) delete fo[k]; }); kEb = fEb = lEb = sEb = bEb = wEb = cEb = ''; });   // Einträge: der erste Blick ist immer derselbe (wie foldsShut)
+$('#an-close').addEventListener('click', () => { if (lEb && cEb) { lEb = ''; anMalen(); $('#ansheet').scrollTop = cTop; return; } closeDlg($('#ansheet')); });   // ein Lauf aus einem Blatt von Cardio: zurück in das Blatt
 $('#ansheet').addEventListener('click', e => { const d = $('#ansheet'); if (e.target === d) return closeDlg(d);
+  const w = e.target.closest('.wk .wd'); if (w) return openCal(w.parentNode.dataset.cal, w.dataset.d);   // Kalender der Läufe im Blatt „Alle Läufe“
   const f = e.target.closest('[data-fold]'); if (f) { fo[f.dataset.fold] = f.getAttribute('aria-expanded') !== 'true'; return anMalen(); }   // Monate der Einträge
   tKlick(e); kKlick(e); wKlick(e); });
 
@@ -10261,7 +10310,7 @@ function laySeite(v) {
 }
 const layBox = v => $('#v-' + v);
 const LAY_FEST = '.nfr, .mg-k, .card-head, .mnav, .subtabs, .seg2, .bb-weg, .empty, .n-q, .reminds, ul.rows:has(> .is-run), script';   // Hinweise (Sicherung) und das laufende Training bleiben immer sichtbar
-const LAY_NAME = { tr: 'Bögen', rt: 'Training heute', 'bl-hero': 'Belastung', 'er-kopf': 'Erholung', 'a-graph': 'Verlauf', 'a-liste': 'Werte', 'c-art-z': 'Art des Laufs', woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Zuletzt', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
+const LAY_NAME = { tr: 'Bögen', rt: 'Training heute', 'bl-hero': 'Belastung', 'er-kopf': 'Erholung', 'a-graph': 'Verlauf', 'a-liste': 'Werte', 'c-wo': 'Diese Woche', woche: 'Wochenleiste', 'g-schlaf': 'Schlaf', 'w-add': 'Eintragen', 'w-goal': 'Ziel', 'k-start': 'Zuletzt', er: 'Erholung', hero: 'Große Zahl', figs: 'Kennzahlen', folds: 'Listen', row: 'Ziel', nws: 'Werte der Nacht', ovs: 'Übersicht', entries: 'Liste' };
 function blkKey(el) {
   if (el.dataset.blk) return el.dataset.blk;
   /* Bausitzung 2 (Prüfer): Diese Teile haben ihre Form geändert, behalten aber ihren Schlüssel, damit seine gespeicherte Anordnung (E.lay) weiter gilt:
@@ -13066,8 +13115,14 @@ function alVerlauf(n) {
   return l;
 }
 
-/* Ansicht „Alter“ unter Gesundheit (v265, sein Wort: „in Gesundheit eigener Abschnitt“). Oben die Jahresringe mit dem Alter, darunter je Teil Wert, Balken und Jahre (Tipp: Nullpunkt, Grenzen,
+/* Ansicht „Alter“ unter Gesundheit (v265, sein Wort: „in Gesundheit eigener Abschnitt“). Oben die Kugel mit dem Alter, darunter je Teil Wert, Balken und Jahre (Tipp: Nullpunkt, Grenzen,
    was mehr bringt), was gerade am meisten bringt, der Verlauf, zuletzt „Wie gerechnet“ (v347, seine Wahl B aus Liste, Balken, Gruppen). Ohne Geburtstag ein Knopf in die Einstellungen. */
+/* Alter in den Farben der Bewertung (sein Wort 24./25.12.: „rot gelb grün signature je nachdem wie gut es ist alles“, „immer so, wie es gerade ist“): überall, wo das Alter steht, die Farbe der heutigen Stufe,
+   0 rot, 1 gelb, 2 grün, 3 Signatur-Verlauf. Gesamt: rot ab 3 Jahre älter, gelb älter, grün ab dem echten Alter, Signatur ab 3 Jahre jünger. Je Teil: rot über der Hälfte des Schlechtesten, gelb darunter,
+   grün ab dem Nullpunkt, Signatur ab drei Vierteln des Möglichen (wo der Nullpunkt das Beste ist: dort). Gerechnet mit dem, was dasteht (eine Nachkommastelle) */
+const alR = j => Math.round(j * 10) / 10, alStufe = j => (j = alR(j)) >= 3 ? 0 : j > 0 ? 1 : j > -3 ? 2 : 3;
+const alTStufe = t => { const j = alR(t.j); return j > 0 ? (t.j > t.lo / 2 ? 0 : 1) : t.hi > -0.05 || t.j <= 0.75 * t.hi ? 3 : 2; };
+const alKl = s => s === 3 ? ' sig-t' : '', alSt = s => s === 3 ? '' : ' style="color:' + BEW_F[s] + '"';   // Schrift: Klasse und Farbe
 const alJ1 = j => signed(j);   /* wie beim Gewicht: kein Vorzeichen vor „0,0“ (Audit 21.12., T1c-5) */
 /* Was die machbare Verbesserung bringt. Jenseits der Grenze ändert sich erst etwas, wenn sie erreicht ist (Prüfer 24.12.: Dort hieß es gar nichts, und der Rat ging an eine kleinere Baustelle) */
 const alHilft = t => { const s = (t.plus[0] === 1 ? 'macht' : 'machen') + ' dich', e = ' rund ' + kg(-t.pl) + ' Jahre jünger.'; return t.weit ? 'Bis ' + AL_TEILE.find(q => q.k === t.k).w(t.gr[0]) + ' ändert sich nichts, danach ' + s + ' ' + t.plus[1] + e : t.plus[1] + ' ' + s + e; };
@@ -13076,12 +13131,12 @@ function alHTML() {
   if (!isKey(E.geb)) return emptyHTML('gewicht', NAM.age, 'Aus VO2max, Ruhepuls, Schritten, Training und Schlaf: wie alt dein Körper nach den großen Studien wirkt. Dafür braucht Stride. deinen Geburtstag.', '<button type="button" class="primary" data-g="algeb">Geburtstag eintragen</button>', 'alter');
   const a = alStand();
   if (!a) return emptyHTML('gewicht', 'Noch zu wenig Daten', alJahre(todayKey()) < 18 ? NAM.age + ' gibt es ab 18 Jahren.' : NAM.age + ' braucht mindestens drei Teile mit 14 Tagen Messwerten aus Health (Ruhepuls, Schritte, Schlaf) oder einen VO2max-Wert der Apple Watch.', '', 'alter');
-  const jung = a.jahre < 0, dt = alWort(a.jahre), l = a.teile.slice().sort((x, y) => x.j - y.j), q = k => AL_TEILE.find(x => x.k === k), pos = j => (50 - clamp(j, -4, 4) / 4 * 50).toFixed(1);
-  const balken = t => { const z = +pos(t.j); return '<span class="alb" aria-hidden="true"><u style="left:' + pos(t.lo) + '%;width:' + (pos(t.hi) - pos(t.lo)).toFixed(1) + '%"></u><i' + (t.j < 0 ? ' class="gut"' : '') + ' style="left:' + Math.min(z, 50) + '%;width:' + Math.abs(z - 50).toFixed(1) + '%"></i><s></s><em style="left:' + z + '%"></em></span>'; };
+  const st = alStufe(a.jahre), dt = alWort(a.jahre), l = a.teile.slice().sort((x, y) => x.j - y.j), q = k => AL_TEILE.find(x => x.k === k), pos = j => (50 - clamp(j, -4, 4) / 4 * 50).toFixed(1);
+  const balken = t => { const z = +pos(t.j); return '<span class="alb" aria-hidden="true"><u style="left:' + pos(t.lo) + '%;width:' + (pos(t.hi) - pos(t.lo)).toFixed(1) + '%"></u><i' + (alTStufe(t) === 3 ? ' class="gut"' : '') + ' style="' + (alTStufe(t) < 3 ? 'background:' + BEW_F[alTStufe(t)] + ';' : '') + 'left:' + Math.min(z, 50) + '%;width:' + Math.abs(z - 50).toFixed(1) + '%"></i><s></s><em style="left:' + z + '%"></em></span>'; };
   const m = l.slice().sort((x, y) => x.pl - y.pl)[0];   // was die machbare Verbesserung eines Teils am meisten bringt
-  return '<button type="button" class="al' + (jung ? ' jung' : ' alt') + '" data-g="alwie" aria-label="' + NAM.age + ' ' + kg(a.alter) + ' Jahre, ' + (dt.indexOf('Jahre') > 0 ? 'das sind ' : '') + dt + '">' +
-      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>' + NAM.age + '</small><span class="al-d">' + dt + '</span></span></button>' +
-    '<ul class="entries al-l alq"><li class="alq-k" aria-hidden="true"><span></span><span><span>älter</span><span>jünger</span></span><span>Jahre</span></li>' + l.map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '" aria-label="' + esc(t.n + ' ' + q(t.k).w(t.x) + ', ' + alWort(t.j).replace('genau dein Alter', '0 Jahre')) + '"><span class="l"><span>' + t.n + '</span><small>' + q(t.k).w(t.x) + '</small></span>' + balken(t) + '<b class="' + (t.j < -0.05 ? 'gut' : t.j > 0.05 ? 'aus' : 'dim') + '">' + alJ1(t.j) + '</b></button></li>').join('') + '</ul>' +
+  return '<button type="button" class="al" data-g="alwie" aria-label="' + NAM.age + ' ' + kg(a.alter) + ' Jahre, ' + (dt.indexOf('Jahre') > 0 ? 'das sind ' : '') + dt + '">' +
+      '<canvas class="al-cv" aria-hidden="true"></canvas><span class="al-z"><b>' + kg(a.alter) + '</b><small>' + NAM.age + '</small><span class="al-d' + alKl(st) + '"' + alSt(st) + '>' + dt + '</span></span></button>' +
+    '<ul class="entries al-l alq"><li class="alq-k" aria-hidden="true"><span></span><span><span>älter</span><span>jünger</span></span><span>Jahre</span></li>' + l.map(t => '<li><button type="button" class="two es-wert" data-g="alteil" data-v="' + t.k + '" aria-label="' + esc(t.n + ' ' + q(t.k).w(t.x) + ', ' + alWort(t.j).replace('genau dein Alter', '0 Jahre')) + '"><span class="l"><span>' + t.n + '</span><small>' + q(t.k).w(t.x) + '</small></span>' + balken(t) + '<b' + (alTStufe(t) === 3 ? ' class="sig-t"' : '') + alSt(alTStufe(t)) + '>' + alJ1(t.j) + '</b></button></li>').join('') + '</ul>' +
     (m.pl < -0.05 ? '<p class="note al-he">Am meisten bringt gerade: <b>' + m.n + '</b>. ' + alHilft(m) + '</p>' : '') +
     (a.fehlt.length ? '<p class="note">Fehlt noch: ' + a.fehlt.map(k => q(k).n).join(', ') + '.</p>' : '') + alVerlaufHTML() +
     '<ul class="entries al-l"><li><button type="button" class="two es-wert" data-g="alwie"><span class="l"><span>Wie gerechnet</span>' + (a.vorl ? '<small>vorläufig, Werte von ' + a.tage + ' der letzten ' + AL_TAGE + ' Tage</small>' : '') + '</span><b class="dim">± ' + kg(a.spanne) + ' J' + CHEV(1) + '</b></button></li></ul>';
@@ -13090,7 +13145,7 @@ function alHTML() {
 function alVerlaufHTML() {
   const p = alVerlauf(26); if (p.length < 2) return '';
   const VW = G_VW, VH = 150, T0 = 18, B = 26, vs = p.map(x => x.v), sk = gSkala(Math.min(...vs), Math.max(...vs), 0.1), a = p[0], z = p[p.length - 1], von = parseKey(a.d).getTime(), bis = parseKey(z.d).getTime();
-  const X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B), pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts), fm = gFam('alter', null, VH);
+  const X = d => (parseKey(d).getTime() - von) / (bis - von) * (VW - G_RAND), Y = v => T0 + (sk.hi - v) / (sk.hi - sk.lo) * (VH - T0 - B), pts = p.map(x => [X(x.d), Y(x.v)]), line = kurve(pts), fm = gFam('alter', null, VH, BEW_F[alStufe(z.v)]);
   return secHTML('Verlauf in Jahren') + gHuelle('<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + NAM.age + ' im Verlauf, zuletzt ' + alWort(z.v) + '"' + scrubAttr(p.map((x, i) => [pts[i][0], pts[i][1], dRow(x.d) + ' · ' + alWort(x.v)])) + '>' +
     fm.defs + gRaster(sk, Y, VW) + gFlaeche(line, 0, VH - B, fm.flaeche) + '<path class="g-trend" d="' + line + '"' + fm.linie + '/>' + gEnd(line, fm.ende) + gWerte(sk, Y, alJ1) + gAchseX(gDaten(a.d, z.d, X), VH - B, VW) + '</svg>');
 }
@@ -13116,36 +13171,54 @@ function openAlter(k) {
 $('#al-close').addEventListener('click', () => closeDlg(aldlg));
 aldlg.addEventListener('click', e => { if (e.target === aldlg) closeDlg(aldlg); });
 
-/* Jahresringe (seine Wahl A aus Tafel 3, 23.12.: „ein eigenes, individuelles, was zu uns passt und in unserer Farbe“; bis v332 eine Kugel aus Lichtpunkten, die Whoop zu nahe kam):
-   je Lebensjahr ein Ring in der Signatur, außen gestrichelt die Jahre bis zum echten Alter. Im Takt seines Ruhepulses läuft eine Lichtwelle von innen nach außen; der jüngste Ring
-   leuchtet und trägt einen Punkt, der langsam kreist. Läuft nur, solange es zu sehen ist; mit „Bewegung reduzieren“ steht es still und fertig da. Ein Tipp öffnet die Erklärung. */
+/* Kugel aus Lichtpunkten (v271 bis v332, seit dem großen Umbau 25.12. wieder da, seine Wahl B): gleichmäßig verteilte Punkte, die Oberfläche wogt leise, im Takt seines Ruhepulses läuft eine Lichtwelle
+   von einer immer anderen Stelle über die Kugel. Farbe der Stufe (alStufe), Signatur als Verlauf von Blau links nach Violett rechts. Seitlich ziehen dreht. Läuft nur, solange sie zu sehen ist;
+   mit „Bewegung reduzieren“ steht sie still und fertig da. Ein Tipp öffnet die Erklärung. */
 let alRaf = 0;
+const AL_KF = ['#FF5B4F', '#FFDA22', '#41D666'], AL_SIG = Array.from({ length: 9 }, (_, i) => fMix('#4A90F8', '#B065F7', i / 8));
 function alLos() {
   cancelAnimationFrame(alRaf);
   const cv = document.querySelector('#v-gewicht .al-cv'); if (!cv) return;
-  const box = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(box.width), H = Math.round(box.height); if (!W || !H) return;
+  const box = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(box.width), H = Math.round(box.height); if (!W || !H) return;
   cv.width = W * dpr; cv.height = H * dpr;
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const a = alStand(), rp = a && a.teile.find(x => x.k === 'rp'), bpm = rp ? Math.max(40, Math.min(100, rp.x)) : 60;
-  const still = ruhig(), cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.47, ein = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3), glocke = (x, m, b) => Math.exp(-Math.pow((x - m) / b, 2));
+  const a = alStand(), s = a ? alStufe(a.jahre) : 3, rp = a && a.teile.find(x => x.k === 'rp'), bpm = rp ? Math.max(40, Math.min(100, rp.x)) : 60;
+  const N = 1100, R0 = Math.min(W, H) * 0.51, pkt = [], cx = W / 2, cy = H / 2;
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), f = i * 2.39996323, z = k => ((i * k) % 997) / 997 * 2 - 1; pkt.push([Math.cos(f) * r, y, Math.sin(f) * r, z(7919), z(104729), z(1299709)]); }
+  const still = ruhig(), ein = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3), glocke = (x, m, b) => Math.exp(-Math.pow((x - m) / b, 2));
+  /* Finger: seitlich ziehen dreht, losgelassen läuft der Schwung aus; gezogen ist kein Tipp */
+  const zg = { gier: 0, v: 0, an: false, x: 0, t: 0, weg: 0 }, knopf = cv.parentNode;
+  if (!still) {
+    knopf.addEventListener('pointerdown', e => { zg.an = true; zg.x = e.clientX; zg.t = e.timeStamp; zg.weg = 0; zg.v = 0; });
+    knopf.addEventListener('pointermove', e => { if (!zg.an) return; const dx = e.clientX - zg.x, dt = Math.max(1, e.timeStamp - zg.t) / 1000; zg.weg += Math.abs(dx); if (zg.weg < 6) return;
+      zg.gier += dx * 0.011; zg.v = 0.7 * zg.v + 0.3 * clamp(dx * 0.011 / dt, -9, 9); zg.x = e.clientX; zg.t = e.timeStamp; });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => knopf.addEventListener(n, () => { zg.an = false; }));
+    knopf.addEventListener('click', e => { if (zg.weg >= 6) { e.stopPropagation(); e.preventDefault(); zg.weg = 0; } }, true);
+  }
   let t0 = 0, tl = 0, gier = 0;
   const bild = now => {
     if (!cv.isConnected || $('#v-gewicht').hidden) return;
     if (!t0) t0 = tl = now;
-    const t = still ? 0 : (now - t0) / 1000, dt = Math.min(0.05, (now - tl) / 1000); tl = now; gier += 0.3 * dt;
-    const k = still ? 1 : ein(t / 1.8), ph = (t * bpm / 60) % 1, puls = still ? 0 : glocke(ph, 0.08, 0.06) + 0.45 * glocke(ph, 0.3, 0.07);
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, W, H);
-    /* Jahresringe: je Lebensjahr ein Ring, außen gestrichelt die Jahre bis zum echten Alter */
-    const n = Math.max(1, Math.round(a.alter)), m = Math.max(n, Math.round(a.echt)), ri = R * 0.48, dr = (R * 0.97 - ri) / (m - 1);
-    const form = (q, w) => 1 + 0.030 * Math.sin(2 * w + 0.7 + q * 0.09 + t * 0.10) + 0.022 * Math.sin(3 * w - 1.1 - q * 0.13 - t * 0.13) + 0.012 * Math.sin(5 * w + q * 0.21 + t * 0.17);
-    const ring = q => { c.beginPath(); for (let i = 0; i <= 140; i++) { const w = i / 140 * 2 * Math.PI, r = (ri + dr * q * k) * (1 + (form(q, w) - 1) * (0.35 + 0.65 * q / m)); c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(w) * r, cy + Math.sin(w) * r); } };
-    for (let q = 0; q < m; q++) { const u = q / (m - 1), da = q < n, w = still ? 0 : glocke(u, ph * 1.35, 0.13) * Math.pow(1 - ph, 1.2), jung = q === n - 1;
-      ring(q); c.strokeStyle = da ? sigF(Math.min(1, q / Math.max(1, n - 1))) : '#8B5CF6'; c.setLineDash(da ? [] : [1.5, 5]); c.lineCap = 'round';
-      c.globalAlpha = k * (da ? Math.min(1, 0.26 + 0.34 * Math.pow(q / n, 1.4) + 0.24 * (q * 7 % 5) / 5 + 0.6 * w + (jung ? 0.4 : 0)) : 0.42); c.lineWidth = jung ? 2.2 : da ? 0.9 + 0.9 * (q * 3 % 4) / 4 : 1.1;
-      c.shadowColor = '#8B5CF6'; c.shadowBlur = jung ? 12 * dpr : 0; c.stroke(); }
-    c.setLineDash([]);
-    { const w = -0.9 + gier * 0.6, q = n - 1, r = (ri + dr * q * k) * (1 + (form(q, w) - 1) * (0.35 + 0.65 * q / m)); c.globalAlpha = k; c.fillStyle = '#fff'; c.shadowColor = '#A78BFA'; c.shadowBlur = 16 * dpr; c.beginPath(); c.arc(cx + Math.cos(w) * r, cy + Math.sin(w) * r, 3.4 + 1.2 * puls, 0, 7); c.fill(); }
-    c.globalAlpha = 1; c.shadowBlur = 0;
+    const t = still ? 0 : (now - t0) / 1000, dt = Math.min(0.05, (now - tl) / 1000); tl = now;
+    if (!zg.an) { gier += (0.3 + zg.v) * dt; zg.v *= Math.exp(-dt * 2.2); }
+    const k = still ? 1 : ein(t / 1.8), schlag = t * bpm / 60, ph = schlag % 1, nr = Math.floor(schlag), puls = still ? 0 : glocke(ph, 0.08, 0.06) + 0.45 * glocke(ph, 0.3, 0.07);
+    const wa = gier + zg.gier, wb = 0.35 + 0.08 * Math.sin(t * 0.21), ca = Math.cos(wa), sa = Math.sin(wa), cb = Math.cos(wb), sb = Math.sin(wb);
+    /* Ursprung der Lichtwelle: je Schlag eine andere Stelle der Kugel */
+    const py = 1 - 2 * ((nr * 0.618034) % 1), pr = Math.sqrt(1 - py * py), ax = Math.cos(nr * 2.39996323) * pr, az = Math.sin(nr * 2.39996323) * pr;
+    const f1 = ph * 1.7 * Math.PI, f2 = (ph - 0.22) * 1.7 * Math.PI, d1 = Math.pow(1 - ph, 1.5), d2 = 0.5 * Math.pow(Math.max(0, 1.22 - ph), 1.5), mitW = !still && k >= 1;
+    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
+    { const g = c.createRadialGradient(cx, cy, R0 * 0.25, cx, cy, R0 * 1.2); g.addColorStop(0, s === 3 ? AL_SIG[4] : AL_KF[s]); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = 0.05 + 0.05 * puls; c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R0 * 1.2, 0, 2 * Math.PI); c.fill(); }
+    c.globalCompositeOperation = 'lighter'; c.fillStyle = AL_KF[s] || AL_SIG[4];
+    pkt.forEach(q => { const wog = (Math.sin(3.1 * q[0] + 1.7 * q[1] + t * 0.9) + Math.sin(2.3 * q[1] - 2.9 * q[2] + t * 0.7) + Math.sin(2.7 * q[2] + 1.9 * q[0] - t * 0.5)) / 3;
+      let welle = 0; if (mitW) { const th = Math.acos(clamp(q[0] * ax + q[1] * py + q[2] * az, -1, 1)); welle = glocke(th, f1, 0.24) * d1 + (ph > 0.22 ? glocke(th, f2, 0.24) * d2 : 0); }
+      const rr = (1 + 0.07 * wog + 0.09 * welle) * k, x = q[0] * rr + q[3] * 2.2 * (1 - k), y = q[1] * rr + q[4] * 2.2 * (1 - k), z = q[2] * rr + q[5] * 2.2 * (1 - k);
+      const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * cb - z1 * sb, z2 = y * sb + z1 * cb, gr = 1 / Math.max(0.6, 1.8 - z2 * 0.6), tief = clamp((z2 + 1) / 2, 0, 1);
+      if (s === 3) c.fillStyle = AL_SIG[clamp(Math.round((x1 * 0.62 + 0.5) * 8), 0, 8)];
+      c.globalAlpha = Math.min(1, (0.18 + 0.6 * tief + 0.125 * (wog + 1) * tief) * (0.4 + 0.6 * k) + 0.7 * welle);
+      c.beginPath(); c.arc(cx + x1 * R0 * gr * 1.2, cy + y1 * R0 * gr * 1.2, Math.max(0.3, (0.55 + 1.05 * tief) * (1 + 1.1 * welle)), 0, 2 * Math.PI); c.fill(); });
+    /* dunkle Mitte für die Zahl */
+    const rz = R0 * 0.66, v = c.createRadialGradient(cx, cy, 0, cx, cy, rz); v.addColorStop(0, 'rgba(0,0,0,.92)'); v.addColorStop(0.7, 'rgba(0,0,0,.75)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalAlpha = 1; c.globalCompositeOperation = 'destination-out'; c.fillStyle = v; c.beginPath(); c.arc(cx, cy, rz, 0, 2 * Math.PI); c.fill(); c.globalCompositeOperation = 'source-over';
     if (!still) alRaf = requestAnimationFrame(bild);
   };
   alRaf = requestAnimationFrame(bild);

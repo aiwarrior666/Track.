@@ -34,7 +34,7 @@ lauf(async () => {
       await page.click('#v-training [data-t="feb"][data-v="' + k + '"]'); await kurz(page, 500);
       const a = await achse(page, '#an-body .a-graph svg');
       p.ok('Achse ' + k + ' ' + zr + ': kein Wert steht zweimal da', a && einmalig(a.y), JSON.stringify(a));
-      p.ok('… das letzte Datum steht unter seinem Strich am rechten Rand', a && Math.abs(a.letztes - 327) < 0.6 && Math.abs(a.strich - 327) < 0.6, JSON.stringify(a));
+      p.ok('… der letzte Strich steht am rechten Rand, sein Datum 16 vor der Kante (25.12., B)', a && Math.abs(a.letztes - 314) < 0.6 && Math.abs(a.strich - 327) < 0.6, JSON.stringify(a));
       p.ok('… Datum in deutscher Form („22. Nov“, nicht „22 Nov.“)', a && a.d.every(t => t === 'heute' || /^\d+\. [^\s.]+$/.test(t)), a && a.d.join(' | '));
       await blaetterZu(page); await kurz(page, 100);
     }
