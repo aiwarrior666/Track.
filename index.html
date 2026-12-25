@@ -1936,7 +1936,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .c-lb{display:grid;place-items:center;height:88px;border-radius:var(--r-teil);background:var(--fill);color:var(--pf-training)} .c-lb svg{width:88px;height:88px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round} .c-lb svg.i{width:20px;height:20px;stroke-width:1.7;color:var(--muted)} .c-lb circle{fill:var(--ink);stroke:none}
 .c-lt{display:flex;flex-direction:column;justify-content:space-between;min-width:0;gap:4px} .c-lt>span:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:var(--t-wert);font-weight:600} .c-lt>span:first-child small{font-size:var(--t-neben);font-weight:400;color:var(--muted);white-space:nowrap}
 .c-lz{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px} .c-lz>span{display:grid;font-size:var(--t-etikett);color:var(--muted)} .c-lz b{font-family:var(--mono);font-weight:400;font-size:var(--t-reiter);line-height:1.2;color:var(--ink)}
-.c-ls{overflow:hidden;font-size:var(--t-neben);color:var(--muted)} .c-ls.up{color:var(--good)} .c-ls.down{color:var(--danger)}
+.c-ls{overflow:hidden;font-size:var(--t-neben);color:var(--muted)} .c-ls.up{color:var(--good)} .c-ls.down{color:var(--danger)} .c-wn{margin-top:12px}
 .c-bl{display:grid;gap:12px} .c-bl>*{margin:0;min-width:0} .c-bl .mnav b{white-space:nowrap} @media (max-width:350px){#an-body:has(>.c-bl){margin:0 -16px} .c-bl>:not(.wk){margin:0 16px} .c-bl .wk{grid-template-columns:repeat(7,1fr)} .c-bl .wd::after{min-width:0!important} .c-bl .mnav b{font-size:var(--t-klein)}}
 :is(.c-wo,.c-lk):active{transform:scale(var(--nach-gross))}
 .c-next{display:flex;align-items:center;gap:8px}
@@ -4978,8 +4978,9 @@ function laufSeiteHTML(id) {
 /* Blatt „Wochen“ (bis v349 eine Klappzeile): Kilometer der letzten acht Wochen, darunter der Anteil locker über vier Wochen (Faustregel 80 % locker, 20 % hart). Öffnet die Karte „Diese Woche“ */
 function wochenBlattHTML() {
   const alle = tRuns(), w = wochen(alle), erst = w.findIndex(q => alle.some(r => r.d <= keyOf(addDays(q.d, 6)))), voll = w.slice(Math.max(erst, w.length - 5), -1), v = voll.length ? voll : w.slice(-1), l = v.reduce((a, q) => a + q.l, 0), h = v.reduce((a, q) => a + q.h, 0), n = w.filter(q => q.l + q.h > 0).length;
+  if (!n && alle.length) return emptyHTML('training', 'Kein Lauf in den letzten acht Wochen', 'Ältere stehen unter „Alle Läufe“.', '');
   if (!n) return emptyHTML('training', 'Noch kein Lauf', 'Hier stehen die Kilometer deiner letzten acht Wochen, locker und hart.', '');
-  return '<div class="figs">' + fig(kg((l + h) / v.length), 'km', !voll.length ? 'diese Woche' : voll.length === 1 ? 'letzte Woche' : 'Ø der letzten ' + voll.length + ' Wochen') + fig(String(Math.round(l / Math.max(l + h, 1e-9) * 100)), '%', 'davon locker') + '</div>' + gHuelle(wochenSVG(w)) + '<p class="note">Kilometer je Woche, hell: Tempo, Intervall und Wettkampf. Faustregel: rund 80 % locker.</p>';
+  return '<div class="figs">' + fig(kg((l + h) / v.length), 'km', !voll.length ? 'diese Woche' : voll.length === 1 ? 'letzte Woche' : 'Ø der letzten ' + voll.length + ' Wochen') + fig(String(Math.round(l / Math.max(l + h, 1e-9) * 100)), '%', 'davon locker') + '</div>' + gHuelle(wochenSVG(w)) + '<p class="note c-wn">Kilometer je Woche, hell: Tempo, Intervall und Wettkampf. Faustregel: rund 80 % locker.</p>';
 }
 /* Prognose für 5 km, 10 km und Halbmarathon aus der besten Leistung der letzten 8 Wochen (v229; bis v349 in der Klappzeile „Form“, seitdem mit den Bestzeiten in einem Blatt; die VO2max steht im Fortschritt) */
 function prognoseHTML(alle) {
@@ -5002,7 +5003,8 @@ function bestBlattHTML() {
 }
 /* Cardio, die Seite (großer Umbau 25.12., seine Wahl B; „Cardio braucht Rework, ist zu unübersichtlich“): diese Woche, Filter, je Lauf eine Karte, darunter der Weg zu allem Übrigen.
    Was heute dran ist, steht auf Heute. Monat, Jahr, Arten, Messwerte und Ziel stehen im Blatt „Alle Läufe“ (cEb), wie sie waren. */
-let cEb = '', cFi = 'alle', cAlle = true;   // offenes Blatt (laeufe, wochen, best) · Filter der Karten (alle, l locker, h hart) · Blatt „Alle Läufe“: alle Arten (sonst die aus tArt)
+let cEb = '', cFi = 'alle', cAlle = true, cVor = null;   // cVor: Monat und Jahr des Gym vor dem Blatt „Alle Läufe“ (gemeinsamer Zeitraum), danach wieder da
+// offenes Blatt (laeufe, wochen, best) · Filter der Karten (alle, l locker, h hart) · Blatt „Alle Läufe“: alle Arten (sonst die aus tArt)
 const lHart = r => LART_HART.indexOf(r.a) >= 0;
 function cWocheHTML(alle) {
   const tk = todayKey(), mon = addDays(new Date(), -wd(new Date())), tage = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = keyOf(addDays(mon, i)), q = { k, l: 0, h: 0, p: 0 }; alle.forEach(r => { if (r.d === k) q[lHart(r) ? 'h' : 'l'] += r.m / 1000; }); if (k >= tk) q.p = plKm(k); return q; });
@@ -5018,7 +5020,7 @@ function cStrecke(r) {
   return '<span class="c-lb"><svg viewBox="0 0 88 88" aria-hidden="true"><path d="' + xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('') + '"/><circle cx="' + z[0].toFixed(1) + '" cy="' + z[1].toFixed(1) + '" r="3.4"/></svg></span>';
 }
 function cKarteHTML(r, alle) {
-  const n = LART_N[r.a] || 'Lauf', f = lFazit(r, alle), de = dEff(r), urteil = f[1] !== n ? f[1] : laufKurz(r) ? 'Zählt nur bei den Kilometern' : de ? 'Effizienz ' + de.t + (de.c ? ' zum letzten Mal' : ' wie beim letzten Mal').replace('gleich wie', 'wie') : '', kl = f[1] !== n ? f[0] : de ? de.c : '';
+  const n = LART_N[r.a] || 'Lauf', f = lFazit(r, alle), de = dEff(r), urteil = f[1] !== n ? f[1] : laufKurz(r) ? 'Zählt nur bei den Kilometern' : de ? 'Effizienz ' + (de.c ? de.t + ' zum letzten Mal' : 'wie beim letzten Mal') : '', kl = f[1] !== n ? f[0] : de ? de.c : '';
   return '<button type="button" class="c-lk" data-t="lauf" data-id="' + esc(r.id) + '" aria-label="' + n + ' ' + vom(r.d) + ', ' + kmf(r.m) + ' km, öffnen">' + cStrecke(r) + '<span class="c-lt"><span>' + n + '<small>' + dRow(r.d) + '</small></span>' +
     '<span class="c-lz"><span><b>' + kg(r.m / 1000) + '</b>km</span><span><b>' + fmtPace(r.pace) + '</b>/km</span>' + (r.hr ? '<span><b>' + Math.round(r.hr) + '</b>Puls</span>' : '<span><b>' + fmt(r.s) + '</b>Dauer</span>') + '</span>' + (urteil ? '<span class="c-ls ' + kl + '">' + urteil + '</span>' : '') + '</span></button>';
 }
@@ -5162,7 +5164,7 @@ function tKlick(e) {
   if (a === 'mode') { const j0 = tMode === 'year'; tMode = t.dataset.v; if (tMode === 'year') { if (!j0) tYear = +tYM.slice(0, 4); } else if (j0 && tYear && tYear !== +tYM.slice(0, 4)) { const j = todayKey().slice(0, 7), z = tYear + tYM.slice(4); tYM = z > j ? j : z; } }   // aus 2025 in den Monat: derselbe Monat in 2025
   else if (a === 'sub') { tSub = t.dataset.v; paintTop(); }
   else if (a === 'feb') fEb = t.dataset.v;   // öffnet das Blatt des Werts (anMalen)
-  else if (a === 'ceb') { cEb = t.dataset.v; if (cEb === 'laeufe') { cAlle = true; tYM = todayKey().slice(0, 7); tMode = 'month'; } }   // Blatt aus Cardio (anMalen)
+  else if (a === 'ceb') { cEb = t.dataset.v; if (cEb === 'laeufe') { cVor = [tYM, tMode, tYear]; cAlle = true; tYM = todayKey().slice(0, 7); tMode = 'month'; } }   // Blatt aus Cardio (anMalen)
   else if (a === 'cfi') cFi = t.dataset.v;
   else if (a === 'lauf') lEb = t.dataset.id;   // Seite des Laufs (Cardio neu), ebenso über anMalen
   else if (a === 'lfarbe') lFarbe = K_ART.some(q => q[0] === t.dataset.v) ? t.dataset.v : 'tempo';   // Färbung der Strecke auf der Seite des Laufs
@@ -5239,8 +5241,9 @@ $('#tform').addEventListener('submit', e => {
   p.runs[tEdit || newId()] = Object.assign({ d, m: v.m, s: v.s, hr }, !alt ? DETAIL0 : !gleichLang ? Object.assign(hand, DETAIL0) : alt.d === d && alt.hr === hr ? {} : Object.assign(hand, alt.d === d ? {} : { t0: null, t1: null }), tArtW ? { a: tArtW } : {});
   tdoc.patch(p);
   if (tArtW && tArtW !== tArt()) cArtSetz(tArtW);   // zur Seite des Laufs, damit er den Vergleich sieht
-  tYM = d.slice(0, 7); tMode = 'month';
-  if (!alt && !cEb && !tZur && tSub === 'cardio' && !$('#v-training').hidden && tRuns().filter(q => q.d > d).length >= 4) { cEb = 'laeufe'; cAlle = true; }
+  /* Älteren Lauf auf der Seite eingetragen: Unter den vier Karten sähe er ihn nicht, also öffnet „Alle Läufe“ in seinem Monat. Ohne dieses Blatt bleibt der Monat, wie er im Gym steht */
+  if (!alt && !cEb && !tZur && tSub === 'cardio' && !$('#v-training').hidden && tRuns().filter(q => q.d > d).length >= 4) { cVor = [tYM, tMode, tYear]; cEb = 'laeufe'; cAlle = true; }
+  if (cEb === 'laeufe' || tZurB === 'laeufe') { tYM = d.slice(0, 7); tMode = 'month'; }
   closeT(); renderTraining(); if (weg) undoAn(vorher, 'Karte und Kurven entfernt', null);
 });
 $('#t-del').addEventListener('click', () => {
@@ -6333,7 +6336,7 @@ function anMalen() {
   $('#an-title').textContent = t; $('#an-body').innerHTML = h;
   if (!d.open) { openDlg(d); d.scrollTop = 0; }
 }
-$('#ansheet').addEventListener('close', () => { if (wEb) Object.keys(fo).forEach(k => { if (k.indexOf('eintraege-') === 0) delete fo[k]; }); kEb = fEb = lEb = sEb = bEb = wEb = cEb = ''; });   // Einträge: der erste Blick ist immer derselbe (wie foldsShut)
+$('#ansheet').addEventListener('close', () => { if (cVor && !tZurB) { [tYM, tMode, tYear] = cVor; cVor = null; } if (wEb) Object.keys(fo).forEach(k => { if (k.indexOf('eintraege-') === 0) delete fo[k]; }); kEb = fEb = lEb = sEb = bEb = wEb = cEb = ''; });   // Einträge: der erste Blick ist immer derselbe (wie foldsShut)
 $('#an-close').addEventListener('click', () => { if (lEb && cEb) { lEb = ''; anMalen(); $('#ansheet').scrollTop = cTop; return; } closeDlg($('#ansheet')); });   // ein Lauf aus einem Blatt von Cardio: zurück in das Blatt
 $('#ansheet').addEventListener('click', e => { const d = $('#ansheet'); if (e.target === d) return closeDlg(d);
   const w = e.target.closest('.wk .wd'); if (w) return openCal(w.parentNode.dataset.cal, w.dataset.d);   // Kalender der Läufe im Blatt „Alle Läufe“
