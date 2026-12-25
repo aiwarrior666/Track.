@@ -28,9 +28,9 @@ const GROSS = ['Brust', 'Rücken', 'Quadrizeps', 'Beinbeuger', 'Gesäß'];
 /* Bauplan, Abnahme 1: diese im Band oder mindestens 4, wenn die Zeit kürzt (hintere Schulter und Waden nicht dabei) */
 const STRENG = ['Brust', 'Rücken', 'Seitliche Schulter', 'Quadrizeps', 'Beinbeuger', 'Gesäß', 'Bizeps', 'Trizeps'];
 const FOKUS = { brust: ['Brust'], ruecken: ['Rücken'], schultern: ['Seitliche Schulter', 'Hintere Schulter'], arme: ['Bizeps', 'Trizeps'], beine: ['Quadrizeps', 'Beinbeuger'], gesaess: ['Gesäß'], bauch: ['Bauch'] };
-/* Zielband harte Sätze je Woche (wissenschaft.md 4.4), Schwerpunkt +4 (höchstens 20, Erfahren 25), Bauch nur als Schwerpunkt (dann auch +4, Abnahme P4 Runde 2) */
+/* Zielband harte Sätze je Woche (wissenschaft.md 4.4), Schwerpunkt +4 (höchstens 20), Bauch nur als Schwerpunkt (dann auch +4, Abnahme P4 Runde 2) */
 function baender(g) {
-  const B = g.z === 'f' ? { a: [4, 8], f: [6, 10], e: [6, 10] }[g.e] : g.z === 'm' ? { a: [8, 12], f: [10, 16], e: [12, 20] }[g.e] : [4, 10], top = g.e === 'e' ? 25 : 20;
+  const B = g.z === 'f' ? { a: [4, 8], f: [6, 10], e: [6, 10] }[g.e] : g.z === 'm' ? { a: [8, 12], f: [10, 16], e: [12, 20] }[g.e] : [4, 10], top = 20;   // seit dem großen Umbau (25.12.) 20 für alle: Darüber wächst kaum noch etwas (PLAN-TRAINING.md)
   const fm = new Set([].concat(...(g.f || []).map(f => FOKUS[f]))), out = {};
   GR.forEach(([n]) => { if (n === 'Bauch' && !fm.has(n)) return; out[n] = fm.has(n) ? [Math.min(B[0] + 4, top), Math.min(B[1] + 4, top)] : B.slice(); });
   return { out, fm };

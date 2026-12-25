@@ -8275,7 +8275,7 @@ const GEN_SCHWER = ['nordic_curls', 'glute_ham_raise', 'muscle_up', 'handstand_p
 /* Zu Hause (Hinweis aus P2): Der Katalog kennt weder Stange noch Bank. Was eine Stange braucht, steht weit hinten, was eine Bank braucht, etwas; Band hinter der Kurzhantel */
 const GEN_STANGE = /klimmz|im hang|hängend|barren|muscle|toes to bar|^dips(?! an der bank| maschine)/;
 const GEN_BANK = /bank|brustauflage|hip thrust|bulgar|step-ups|erhöht|hyperextension|pullover|scott|spider|negativ|steilbank/;
-/* Zielband harte Sätze je Muskel und Woche (wissenschaft.md 4.4): Schwerpunkt +4 (höchstens 20, Erfahren 25); Bauch nur als Schwerpunkt mit Band, sonst zählt er nur mit.
+/* Zielband harte Sätze je Muskel und Woche (wissenschaft.md 4.4): Schwerpunkt +4 (höchstens 20); Bauch nur als Schwerpunkt mit Band, sonst zählt er nur mit.
    Als Schwerpunkt wie jeder andere +4 (Abnahme P4, Runde 2: mit dem Band der übrigen lag er oft darunter, der Chip wirkte kaum) */
 function genBaender(g) {
   const B = g.z === 'f' ? { a: [4, 8], f: [6, 10], e: [6, 10] }[g.e] : g.z === 'm' ? { a: [8, 12], f: [10, 16], e: [12, 20] }[g.e] : [4, 10], top = 20, fm = genFokus(g), we = new Set([].concat(...(g.we || []).map(f => GEN_FM[f] || []))), out = {};   // top 20 für alle (25.12.): Darüber wächst kaum noch etwas (Pelland 2026, ACSM 2026)
@@ -8826,8 +8826,10 @@ function tpLaufStand(l, t, vd) {
   const letzter = vor[vor.length - 1], lo = in_(TP_L * 7, r => !hart(r) && r.s >= 600), iv = vor.filter(r => (r.a === 'is' || r.a === 'tp') && r.d >= tpAb(t, 42)).pop();
   let seit = 0; for (let i = vor.length - 1, d = t; i >= 0; i--) { if (tpDiff(vor[i].d, d) > 28) break; d = vor[i].d; seit = tpDiff(d, t); }   // läuft seit so vielen Tagen ohne eine Lücke von vier Wochen
   const wo = [1, 2, 3, 4].map(i => vor.filter(r => r.d >= tpAb(t, 7 * i) && r.d < tpAb(t, 7 * (i - 1)))), n28 = in_(28).length;
+  /* ref30: worauf der lange Lauf aufbaut. Liegt nach einem Lauf eine Lücke von zwei Wochen oder mehr, zählt er nur noch zu drei Vierteln, auch in den Wochen danach */
+  const ref30 = vor.reduce((x, r, i) => r.d < tpAb(t, 30) ? x : Math.max(x, r.m / 1000 * (tpDiff(r.d, i + 1 < vor.length ? vor[i + 1].d : t) >= 14 || vor.slice(i + 1).some((q, j) => tpDiff(q.d, i + j + 2 < vor.length ? vor[i + j + 2].d : t) >= 14) ? 0.75 : 1)), 0);
   const z2T = lo.length ? tpMed(lo.map(r => r.s / r.m * 1000)) : vd ? 1000 / tpTempo(vd, 0.68) : vor.length ? tpMed(vor.slice(-6).map(r => r.s / r.m * 1000)) * 1.08 : 405;
-  return { lang30: mx(in_(30)), lang90: mx(in_(90)), z2T: clamp(z2T, 240, 720), km4: wo.reduce((a, w) => a + w.reduce((b, r) => b + r.m / 1000, 0), 0) / 4, n28, n42: in_(42).length, hart28: in_(28, hart).length,
+  return { lang30: mx(in_(30)), ref30, lang90: mx(in_(90)), z2T: clamp(z2T, 240, 720), km4: wo.reduce((a, w) => a + w.reduce((b, r) => b + r.m / 1000, 0), 0) / 4, n28, n42: in_(42).length, hart28: in_(28, hart).length,
     arb: iv ? { min: iv.iv && iv.iv.length ? iv.iv.reduce((a, b) => a + b[1], 0) / 60 : 0, a: iv.a, sek: iv.iv && iv.iv.length ? tpMed(iv.iv.map(b => b[1])) : 0, d: iv.d } : null, pause: letzter ? tpDiff(letzter.d, t) : null, seit, n: vor.length };
 }
 /* Tempo in m/s, bei dem ein Anteil p der besten Sauerstoffaufnahme gebraucht wird (Daniels; vd aus seiner besten Leistung, bestForm) */
@@ -8854,8 +8856,8 @@ function tpHart(art, st, o) {
 function tpLaeufe(n, g, st, o) {
   if (n <= 0) return [];
   const lz = g.lz || 'fit', knie = (g.sch || []).indexOf('knie') >= 0, [zielMin, zielKm] = TP_LANG[lz], leicht = o.b === 6 || o.f < 0, taper = o.wr != null && o.wr <= (lz === 'hm' ? 1 : 0);
-  /* Der lange Lauf: nie mehr als 10 % über dem längsten der letzten 30 Tage (unter 8 km 10 %, darüber 8 %; Knie schonen 5 %). Nach einer Pause zählt höchstens der alte Stand, ab vier Wochen die Hälfte */
-  const neu = !st.n || st.lang90 < 1, ref = neu ? 0 : st.lang30 > 0 ? st.lang30 : st.lang90 * 0.5, schritt = o.nachR ? 0.4 : leicht ? 0.7 : taper ? (lz === 'hm' && o.wr === 1 ? 0.65 : 0.5) : o.f === 0 ? 1 : knie ? 1.05 : ref < 8 ? 1.1 : 1.08;
+  /* Der lange Lauf: nie mehr als 10 % über dem längsten der letzten 30 Tage (unter 8 km 10 %, darüber 8 %; Knie schonen 5 %). Nach zwei Wochen Pause zählen drei Viertel, ab vier Wochen die Hälfte */
+  const neu = !st.n || st.lang90 < 1, ref = neu ? 0 : st.ref30 > 0 ? st.ref30 : st.lang90 * 0.5, schritt = o.nachR ? 0.4 : leicht ? 0.7 : taper ? (lz === 'hm' && o.wr === 1 ? 0.65 : 0.5) : o.f === 0 ? 1 : knie ? 1.05 : ref < 8 ? 1.1 : 1.08;
   const sj = st.z2T / 60, kmZiel = Math.min(zielKm, Math.max(zielMin / sj, ref)), voll = schritt >= 1, kmL = neu ? 0 : Math.max(Math.min(2, ref * 1.1), Math.min(ref * schritt, voll ? kmZiel : zielKm, o.max / sj));
   const out = [], anf = neu || ((st.n42 < 6 || st.seit < 28) && !st.hart28), L = q => Object.assign({ a: 'l' }, q);
   const lauf = (t, km, extra) => { const k = tpRund(km); return L(Object.assign({ t, km: k, m: Math.max(12, Math.round(k * sj)) }, extra)); };

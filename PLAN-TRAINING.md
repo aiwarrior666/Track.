@@ -40,7 +40,7 @@ Geprüft (`tests/plan.js`): 1143 Pläne je acht Wochen und 58 Leute je 52 Wochen
 - **Kein Lauf länger als 110 % des längsten der letzten 30 Tage** (geplant +8 %): 10–30 % darüber stieg die Verletzungsrate auf das 1,64-fache; die Woche gegen die Vorwoche zeigte keinen Zusammenhang [F] ✓. Wochensumme +5–10 %, Sperre bei +30 % in zwei Wochen (Setzung).
 - Puls: locker höchstens 79 % des Maximalpulses (sicher locker bis 70 %), Schwelle rund 90 % [Z]; Tempo aus Test oder Rennen, der Puls ist die Obergrenze. Test alle 6 Wochen: 5 km oder 30 min.
 - Ziele: Fitness langer Lauf 60–90 min · 5 km 8–12 km · 10 km 12–16 km · Halbmarathon 16–21 km, 10–14 Wochen. Vor dem Rennen Umfang −41 bis −60 %, Härte und Häufigkeit bleiben [W]. Reicht die Zeit bis zum Datum nicht, sagt der Plan es.
-- Pause: nichts nachholen, die 110 % gelten weiter; ab zwei Wochen bei 75 %, ab vier bei 50 % und zwei Wochen ohne harte Läufe (Setzung, so im Prototyp; strenger wäre 75 % ab einer Woche, 50–60 % ab zwei: beim Bau entscheiden). Fieber oder Brustbeschwerden: kein Training, bis alles weg ist.
+- Pause: nichts nachholen, die 110 % gelten weiter; ab zwei Wochen Lücke bei 75 % (`ref30`), ab vier bei 50 % und vier Wochen ohne harte Läufe (Setzung). Fieber oder Brustbeschwerden: kein Training, bis alles weg ist.
 
 ## Gym
 - Sätze zählen wie heute (Nebenmuskel halb [Pe] ✓). Ziel „mehr“ 10–20, „normal“ ab 10 (bei wenig Zeit ab 4), „weniger“ 4. Ab 10 Sätzen wächst es besser [A] ✓, über 20 kaum mehr. Höchstens 11 Sätze je Muskel und Einheit als weiche Grenze [Re].
