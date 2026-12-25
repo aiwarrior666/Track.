@@ -57,6 +57,13 @@ lauf(async () => {
     P.ok('zwei Werte mit Daten: VO2max, Ruhepuls; HRV ist seit 18.12. raus, obwohl Daten da sind (Gym und Laufeffizienz ohne Daten fehlen)', z.map(q => q.n).join() === 'VO2max,Ruhepuls am Tag', JSON.stringify(z));
     P.ok('alle Kurven beginnen am selben Punkt (links, Mitte)', z.every(q => q.start === '2.0 12.0'), JSON.stringify(z.map(q => q.start)));
     P.ok('oben ist besser: beide enden oben und sind grün, auch der sinkende Ruhepuls', z.every(q => q.endeY < 12 && q.klasse === 'up'), JSON.stringify(z));
+    /* Großer Umbau (25.12., sein Ja): Ab zwei Nächten mit der Uhr zeigt die Zeile den Ruhepuls der Nacht (nq) und heißt „Ruhepuls“. Hier zwei Nächte mit 47 und 45 gegen Tageswerte um 50 → 46 (geglättet über
+       7 Tage: Schnitt aus 47 und 45). Gegenfälle: nur eine Nacht, oder die zweite ist ein Nickerchen am Nachmittag (90 min, zählt nirgends als Nacht) → weiter „Ruhepuls am Tag“ mit 50 */
+    { const T0 = d => new Date(d + 'T00:00:00').getTime(), nacht = (d, nq) => ({ nq, nh: nq + 5, sl: 420, na: T0(d) - 36e5, nb: T0(d) + 6.5 * 36e5 }), nick = (d, nq) => ({ nq, nh: nq + 5, sl: 90, na: T0(d) + 14 * 36e5, nb: T0(d) + 15.5 * 36e5 }), mit = async neu => {
+        const e = JSON.parse(JSON.stringify(d)); for (const k in neu) Object.assign(e.T.kp[k], neu[k]); const x = await oeffnen({ uhr: UHR, daten: e }); await bereich(x.page, 'training'); await x.page.click('#v-training .subtabs [data-v="fort"]'); await x.page.waitForTimeout(150);
+        const r = await x.page.$eval('#v-training .f-z[data-v="rp"]', b => b.querySelector('span').textContent + ' ' + b.querySelector('b').firstChild.textContent.trim()); fehler.push(...x.fehler); await x.browser.close(); return r; };
+      const a = '2026-12-11', b = '2026-12-12', l = [await mit({ [a]: nacht(a, 47), [b]: nacht(b, 45) }), await mit({ [b]: nacht(b, 45) }), await mit({ [a]: nick(a, 47), [b]: nacht(b, 45) })];
+      P.ok('Ruhepuls: ab zwei Nächten der Wert der Nacht (46), so benannt; mit einer Nacht oder einem Nickerchen weiter „am Tag“ (50)', l.join(' | ') === 'Ruhepuls 46 | Ruhepuls am Tag 50 | Ruhepuls am Tag 50', l.join(' | ')); }
     await page.click('#v-training [data-t="feb"][data-v="rp"]'); await page.waitForTimeout(150);
     const h = await text(page, '#an-body .hero');
     P.ok('Blatt Ruhepuls (v278): Titel Ruhepuls, Stand 50, Veränderung seit Beginn grün', (await text(page, '#an-title')) === 'Ruhepuls am Tag' && /50/.test(h) && !!(await page.$('#an-body .hero .up')), h);

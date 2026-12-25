@@ -192,6 +192,22 @@ lauf(async () => {
     gleich('43 Tage bis zum letzten Sonntag: vorläufig; schlechte Werte links; Kraft 0 min', [r, fehler], [{ vor: 'vorläufig, Werte von 43 der letzten 60 Tage', alt: true, li: true, kraft: '0 min/Woche', fehlt: false }, []]); await browser.close();
   }
 
+  /* Großer Umbau (25.12., „immer so, wie es gerade ist: rot, gelb, grün oder Signatur“): Satz unter der Kugel, Zeile im Fortschritt und ihre Zahl tragen die Farbe der Stufe. Rot ab 3 Jahre älter, gelb älter,
+     grün ab dem echten Alter, Signatur (Verlauf) ab 3 Jahre jünger; gelesen wird die Zahl, die dasteht. Die Kugel ist eine gezeichnete Fläche (canvas), keine Jahresringe */
+  {
+    const ALLES = { rot: 'rgb(255, 69, 58)', gelb: 'rgb(255, 214, 10)', gruen: 'rgb(48, 209, 88)', signatur: 'rgba(0, 0, 0, 0)' }, soll = j => j >= 3 ? 'rot' : j > 0 ? 'gelb' : j > -3 ? 'gruen' : 'signatur', funde = [], stufen = new Set();
+    for (const [vo, rp, sc, ex] of [[50, 55, 9000, 30], [39, 62, 7000, 20], [36, 64, 6000, 10], [42, 62, 8000, 20], [40, 60, 8500, 25], [30, 80, 3000, 5]]) {
+      const t = tage(() => ({ rp, sc, ex })); for (const d in t.vo) t.vo[d] = vo; if (ex < 30) { t.log = {}; t.meta = {}; }
+      const { browser, page, fehler } = await oeffnen({ uhr: UHR, skript: huelle, daten: daten(t, { geb: '2001-03-15', sex: 'm' }) }), farbe = sel => page.$eval(sel, e => { const c = getComputedStyle(e); return c.color + (/gradient/.test(c.backgroundImage) ? '*' : ''); });
+      await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await page.waitForTimeout(200);
+      const satz = await page.$eval('#v-gewicht .al-d', e => e.textContent), m = /^(\d+,\d) Jahre (älter|jünger)$/.exec(satz), j = m ? parseFloat(m[1].replace(',', '.')) * (m[2] === 'älter' ? 1 : -1) : 0, s = soll(j), f1 = await farbe('#v-gewicht .al-d'); stufen.add(s); if (process.env.ZEIG) console.log(satz, s);
+      const kugel = await page.$eval('#v-gewicht .al-cv', c => { const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i] > 20) n++; return c.tagName + (n > 200 ? ' gezeichnet' : ' leer ' + n); });
+      const ringe = await page.$$eval('#v-gewicht .al svg', l => l.length);
+      await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(200); const f2 = await farbe('#v-training .f-z[data-v="al"] .f-al');
+      const erw = ALLES[s] + (s === 'signatur' ? '*' : ''); if (f1 !== erw || f2 !== erw || kugel !== 'CANVAS gezeichnet' || ringe || fehler.length) funde.push([satz, s, f1, f2, kugel, ringe, fehler.join()].join(' / ')); await browser.close(); }
+    gleich('Alter in den Farben der Stufe (alle vier gesehen), Kugel gezeichnet', [funde, [...stufen].sort()], [[], ['gelb', 'gruen', 'rot', 'signatur']]);
+  }
+
   /* Jenseits der Grenze: Der Rat nennt die größte Baustelle und sagt, ab wann es zählt (bis v347 schwieg er dort). VO2max 19 bei Median 33,4 (45 Jahre): Grenze 20,4; 950 Schritte: von 2.000 auf 3.000 HR 1 → 0,906 → 0,49; 0 auf 30 min Training HR 1 → 0,92 → 0,42.
      Zu langer Schlaf: eigene Grenze, Rat „weniger“ */
   {

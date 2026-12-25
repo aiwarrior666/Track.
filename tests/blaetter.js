@@ -10,6 +10,8 @@ const N0 = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 /* Familien: [Farbe, kräftiger, heller]; steht so in DESIGN.md. Ändert er eine Farbe, hier mit ändern. */
 const FAM = { herz: ['#FF375F', '#FF0436', '#F691A6'], atmung: ['#22D3EE', '#00C0DD', '#7AD9E8'], schlaf: ['#8B5CF6', '#6420FF', '#C5B0F3'], belastung: ['#0A84FF', '#006BD6', '#68ADF3'],
   gewicht: ['#C9D3E3', '#A9BBD8', '#E4E9F1'], koerper: ['#F97316', '#DC5A00', '#EFA571'], erholung: ['#30D158', '#11BD3C', '#80D394'], training: ['#3E9BFF', '#0A74F5', '#8CC4FF'] };
+/* Schlafphasen seit dem großen Umbau (25.12., seine Wahl A): wach, REM, Kern, Tief */
+const PHASEN = ['#FFB36B', '#8FD0FF', '#3E8BFF', '#2347D9'];
 const rgb = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
 
 /* 70 Tage. Trainingsminuten 30, vor 3 Tagen 90, vor 10 Tagen 12, vor 25 Tagen 120; Schritte 10.000, vor 3 Tagen 4.000, vor 20 Tagen 16.000.
@@ -118,6 +120,14 @@ lauf(async () => {
     await page.click('#v-training .subtabs button[data-v="fort"]'); await kurz(page, 300); await page.click('#v-training [data-t="feb"][data-v="rp"]'); await kurz(page, 300);
     const rp = await stopps('#an-body .f-g svg'), mitte = await page.evaluate(() => { const s = document.querySelector('#an-body .f-g svg'), ys = JSON.parse(s.dataset.pts || s.dataset.s || '[]').map(q => q[1]).sort((a, b) => a - b); return ys.length ? [ys[Math.floor(ys.length * .2)] / 168, ys[Math.ceil(ys.length * .8) - 1] / 168] : null; });
     p.ok('Graph Ruhepuls: oben kräftiger, Mitte Familie Herz, unten heller', !!rp && rp.length === 4 && rp.map(q => q[1]).join() === [1, 0, 0, 2].map(i => rgb(FAM.herz[i])).join(), JSON.stringify(rp));
+    /* Großer Umbau (25.12.): Die VO2max gehört zum Herz (bis v349 in der Farbe des Trainings); jeder Wert im Fortschritt und die Schlafphasen in ihren Farben */
+    const fz = await page.$$eval('#v-training .f-z', l => Object.fromEntries(l.map(b => [b.dataset.v, getComputedStyle(b.querySelector('svg.f-sp path')).stroke])));
+    p.ok('Fortschritt: VO2max und Ruhepuls in der Farbe Herz, Kraft in der Farbe Training', fz.vo === rgb(FAM.herz[0]) && fz.rp === fz.vo && fz.gym === rgb(FAM.training[0]), JSON.stringify(fz));
+    await zuB(); await page.click('#v-training [data-t="feb"][data-v="vo"]'); await kurz(page, 300); const vof = await page.evaluate(() => { const l = document.querySelector('#an-body .f-g svg'); return [...l.querySelectorAll('linearGradient stop')].map(c => getComputedStyle(c).stopColor); });
+    p.ok('… im Blatt VO2max nur Farben der Familie Herz', vof.length > 0 && vof.every(c => FAM.herz.map(rgb).includes(c)), vof.join());
+    await zuB(); await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs [data-v="nacht"]'); await kurz(page, 300);
+    const ph = await page.evaluate(() => { const w = document.createElement('i'); document.body.appendChild(w); const v = [0, 1, 2, 3].map(n => { w.style.color = 'var(--ph' + n + ')'; return getComputedStyle(w).color; }); w.remove(); const l = [...document.querySelectorAll('#v-gewicht .ph-bar i')].map(i => [/--ph(\d)/.exec(i.getAttribute('style') || '')[1], getComputedStyle(i).backgroundColor]); return { v, l }; });
+    p.ok('Schlafphasen: wach Orange, REM Hellblau, Kern Blau, Tief Dunkelblau, auch in der Leiste der Nacht', ph.v.join() === PHASEN.map(rgb).join() && new Set(ph.l.map(q => q[0])).size === 4 && ph.l.every(q => q[1] === rgb(PHASEN[+q[0]])), JSON.stringify(ph));
     p.ok('… die Mitte sind die mittleren 60 % der Werte', !!mitte && !!rp && nah(rp[1][0], mitte[0] + 2 / 168, .01) && nah(rp[2][0], mitte[1] - 2 / 168, .01), JSON.stringify([rp, mitte]));
     await zuB();
   }
@@ -146,7 +156,8 @@ lauf(async () => {
   }
   /* 7. Inhaltsregel (v331): keine Seite stößt an sie, ein fremder Server ist gesperrt. Der Gegenversuch braucht kein Netz: Die Sperre meldet sich als Ereignis, bevor etwas hinausgeht. */
   {
-    const x = await oeffnen({ uhr: UHR(), daten: daten(), url: URL, skript: () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(o) } } }; window.__v = []; addEventListener('securitypolicyviolation', e => window.__v.push(e.effectiveDirective + ' ' + e.blockedURI)); } });
+    const mitLauf = daten(); mitLauf.T.runs = { r1: { d: tag(1), m: 5000, s: 1800, hr: 145, a: 'z2' }, r2: { d: tag(4), m: 6000, s: 1900, hr: 165, a: 'tp' } };   // zwei Läufe, damit es die Blätter von Cardio gibt
+    const x = await oeffnen({ uhr: UHR(), daten: mitLauf, url: URL, skript: () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(o) } } }; window.__v = []; addEventListener('securitypolicyviolation', e => window.__v.push(e.effectiveDirective + ' ' + e.blockedURI)); } });
     await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' }));
     for (const [b, v] of [['heute'], ['gewicht', 'alter'], ['gewicht', 'erholung'], ['gewicht', 'belastung'], ['gewicht', 'nacht'], ['gewicht', 'gewicht'], ['training', 'kraft'], ['training', 'cardio'], ['training', 'fort']]) { await bereich(x.page, b); if (v) await x.page.click('#v-' + b + ' .subtabs [data-v="' + v + '"]'); await kurz(x.page, 100); }
     for (const w of ['wochen', 'best', 'laeufe']) await cardioBlatt(x.page, w);   // seit 25.12. steht der größte Teil von Cardio in Blättern

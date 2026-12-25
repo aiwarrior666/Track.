@@ -374,17 +374,18 @@ lauf(async () => {
        vor    So, 22.11.  9,0 km Zone 2                → Vorwoche, zählt nicht
        mo1    Mo, 23.11.  5,0 km Zone 2                → locker 5,0
        mo2    Mo, 23.11.  3,0 km Intervall             → hart 3,0, derselbe Tag
-       mi     Mi, 25.11. 10,0 km Langer Lauf mit GPS   → locker 10,0 (der höchste Tag: volle Höhe, 60 px)
+       ma     Mi, 25.11.  2,0 km Zone 2                → locker 2,0
+       mi     Mi, 25.11. 10,0 km Langer Lauf mit GPS   → locker 10,0, mit ma zusammen 12,0 (zwei lockere an einem Tag; der höchste Tag: volle Höhe, 60 px)
        kurz   Do, 26.11.  0,4 km Zone 2 in 1:40        → locker 0,4: unter zehn Minuten, zählt bei den Kilometern
        tempo  Do, 26.11.  4,0 km Tempo ohne Puls       → hart 4,0
-     Zusammen locker 15,4, hart 7,0, 22,4 km. Die Sollwerte rechnet der Test aus den Daten. */
+     Zusammen locker 17,4, hart 7,0, 24,4 km. Die Sollwerte rechnet der Test aus den Daten. */
   {
     const HART = ['tp', 'is', 'wk'], z1 = v => v.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     /* Runde mit fünf Punkten, breiter als hoch, dazu ein Lauf mit nur zwei Punkten (zu wenig für eine Linie) */
     const rt = [[50.11, 8.66, 0, 100], [50.115, 8.69, 700, 104], [50.108, 8.71, 1400, 98], [50.104, 8.68, 2300, 99], [50.11, 8.66, 3300, 100]];
     const runs = { vor: { d: '2026-11-22', m: 9000, s: 3300, hr: 141, a: 'z2' }, mo1: { d: '2026-11-23', m: 5000, s: 1800, hr: 140, a: 'z2' }, mo2: { d: '2026-11-23', m: 3000, s: 900, hr: 170, a: 'is' },
-      mi: { d: '2026-11-25', m: 10000, s: 3600, hr: 145, a: 'll', h: 'AAAAAAAA-0000-4000-8000-000000000011', dv: 3, rt }, kurz: { d: '2026-11-26', m: 400, s: 100, hr: 150, a: 'z2' }, tempo: { d: '2026-11-26', m: 4000, s: 1080, hr: null, a: 'tp' } };
+      ma: { d: '2026-11-25', m: 2000, s: 760, hr: 142, a: 'z2' }, mi: { d: '2026-11-25', m: 10000, s: 3600, hr: 145, a: 'll', h: 'AAAAAAAA-0000-4000-8000-000000000011', dv: 3, rt }, kurz: { d: '2026-11-26', m: 400, s: 100, hr: 150, a: 'z2' }, tempo: { d: '2026-11-26', m: 4000, s: 1080, hr: null, a: 'tp' } };
     /* Woche von Hand aus den Läufen: [locker, hart] je Tag ab Montag; der erste Tag ist der Montag der Woche, in der jetzt liegt */
     const woche = (jetzt, l) => { const mo = new Date(jetzt); mo.setHours(12, 0, 0, 0); mo.setDate(mo.getDate() - (mo.getDay() + 6) % 7);
       return [0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(mo); d.setDate(d.getDate() + i); const t = Object.values(l).filter(r => r.d === key(d)), km = f => t.filter(f).reduce((a, r) => a + r.m, 0) / 1000; return [km(r => !HART.includes(r.a)), km(r => HART.includes(r.a))]; }); };
@@ -406,18 +407,18 @@ lauf(async () => {
     const wahr = f => f === '';
     const o = await start(runs), p = o.page; await cardio(p);
     { const w = woche(DO, runs), k = await karte(p), f = kartePasst(k, w, 3);
-      P.ok('Diese Woche: 22,4 km, locker 15,4, hart 7,0; Montag zählt, der Sonntag davor nicht; je Tag die richtigen Balken, heute ist Donnerstag', wahr(f) && z1(summe(w, 0)) === '15,4' && z1(summe(w, 1)) === '7,0', f + ' ' + JSON.stringify(w));
+      P.ok('Diese Woche: 24,4 km, locker 17,4, hart 7,0; Montag zählt, der Sonntag davor nicht; je Tag die richtigen Balken, heute ist Donnerstag', wahr(f) && z1(summe(w, 0)) === '17,4' && z1(summe(w, 1)) === '7,0', f + ' ' + JSON.stringify(w));
       await cardioBlatt(p, 'wochen'); const letzte = await p.$eval('#an-body svg[aria-label^="Kilometer je Woche"]', e => JSON.parse(e.dataset.pts).pop()[2]);
-      P.ok('… das Blatt „Wochen“ nennt für diese Woche dieselbe Summe und denselben harten Anteil', letzte === 'ab Mo., 23. Nov. · 22,4 km · 7,0 hart', letzte); await p.click('#an-close'); await p.waitForTimeout(100); }
+      P.ok('… das Blatt „Wochen“ nennt für diese Woche dieselbe Summe und denselben harten Anteil', letzte === 'ab Mo., 23. Nov. · 24,4 km · 7,0 hart', letzte); await p.click('#an-close'); await p.waitForTimeout(100); }
     P.ok('kein Trainingsplan: nichts Geplantes auf der Karte', !(await p.$('#v-training .c-wo .p')) && !/geplant/.test(await text(p, '#v-training .c-wo')));
 
-    /* Karten: höchstens vier, neueste zuerst; am selben Tag wie in der Liste (ohne Uhrzeit nach Kennung, tempo nach kurz: tempo zuerst). „Alle Läufe“ zählt alle sechs */
+    /* Karten: höchstens vier, neueste zuerst; am selben Tag wie in der Liste (ohne Uhrzeit nach Kennung, tempo nach kurz: tempo zuerst). „Alle Läufe“ zählt alle sieben */
     const ids = () => p.$$eval('#v-training .c-lk', l => l.map(e => e.dataset.id).join()), chips = () => p.$$eval('#v-training [data-t="cfi"]', l => l.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
     const filter = async v => { await p.click('#v-training [data-t="cfi"][data-v="' + v + '"]'); await p.waitForTimeout(60); return ids(); };
-    P.ok('vier Karten, neueste zuerst; „Alle Läufe 6“ führt zum Rest', (await ids()) === 'tempo,kurz,mi,mo2' && (await chips()) === 'Alle* Locker Hart' && (await text(p, '#v-training [data-t="ceb"][data-v="laeufe"]')) === 'Alle Läufe 6', await ids() + ' · ' + await chips());
+    P.ok('vier Karten, neueste zuerst; „Alle Läufe 7“ führt zum Rest', (await ids()) === 'tempo,kurz,mi,ma' && (await chips()) === 'Alle* Locker Hart' && (await text(p, '#v-training [data-t="ceb"][data-v="laeufe"]')) === 'Alle Läufe 7', await ids() + ' · ' + await chips());
     const hart = await filter('h'), c1 = await chips(), locker = await filter('l'), c2 = await chips(), alle = await filter('alle');
-    P.ok('Filter: Hart nur Tempo und Intervall, Locker nur die übrigen, Alle wieder wie vorher; genau einer ist gewählt', hart === 'tempo,mo2' && c1 === 'Alle Locker Hart*' && locker === 'kurz,mi,mo1,vor' && c2 === 'Alle Locker* Hart' && alle === 'tempo,kurz,mi,mo2', [hart, locker, alle].join(' | '));
-    { await filter('h'); const wo = await karte(p); P.ok('… der Filter ändert nur die Karten, nicht die Woche und nicht „Alle Läufe“', wahr(kartePasst(wo, woche(DO, runs), 3)) && (await text(p, '#v-training [data-t="ceb"][data-v="laeufe"]')) === 'Alle Läufe 6', JSON.stringify(wo.kopf));
+    P.ok('Filter: Hart nur Tempo und Intervall, Locker nur die übrigen, Alle wieder wie vorher; genau einer ist gewählt', hart === 'tempo,mo2' && c1 === 'Alle Locker Hart*' && locker === 'kurz,mi,ma,mo1' && c2 === 'Alle Locker* Hart' && alle === 'tempo,kurz,mi,ma', [hart, locker, alle].join(' | '));
+    { await filter('h'); const wo = await karte(p); P.ok('… der Filter ändert nur die Karten, nicht die Woche und nicht „Alle Läufe“', wahr(kartePasst(wo, woche(DO, runs), 3)) && (await text(p, '#v-training [data-t="ceb"][data-v="laeufe"]')) === 'Alle Läufe 7', JSON.stringify(wo.kopf));
       await cardioBlatt(p); await p.click('#an-close'); await p.waitForTimeout(100); P.ok('… und bleibt gewählt, wenn ein Blatt auf- und zugeht', (await ids()) === 'tempo,mo2' && (await chips()) === 'Alle Locker Hart*', await ids()); await filter('alle'); }
 
     /* Inhalt der Karten: Art, Tag, Kilometer, Pace, Puls (ohne Puls die Dauer), Urteil; links die Strecke oder ohne GPS das Zeichen */
@@ -462,7 +463,7 @@ lauf(async () => {
     /* Sonntag und Montag: Am So, 29.11., zählt ein Lauf von heute noch zu dieser Woche (letzte Spalte); am Mo, 30.11., beginnt sie neu und leer: sieben graue Marken, 0,0 km, keine Legende.
        Die Läufe stehen weiter auf den Karten. */
     { const l = Object.assign({ so: { d: '2026-11-29', m: 6000, s: 2100, hr: 140, a: 'z2' } }, runs);
-      for (const [name, jetzt, heute, km] of [['Sonntag', new Date(2026, 10, 29, 23, 30), 6, '28,4'], ['Montag', new Date(2026, 10, 30, 0, 30), 0, '0,0']]) {
+      for (const [name, jetzt, heute, km] of [['Sonntag', new Date(2026, 10, 29, 23, 30), 6, '30,4'], ['Montag', new Date(2026, 10, 30, 0, 30), 0, '0,0']]) {
         const x = await start(l, { uhr: jetzt }); await cardio(x.page); const w = woche(jetzt, l), k = await karte(x.page), f = kartePasst(k, w, heute);
         P.ok('Diese Woche am ' + name + ' (' + key(jetzt) + '): ' + km + ' km' + (km === '0,0' ? ', leer ohne Legende' : ''), wahr(f) && z1(summe(w, 0) + summe(w, 1)) === km && (km !== '0,0' || k.b.every(q => q.length === 1 && q[0][0] === '')) && (await x.page.$$eval('#v-training .c-lk', q => q.map(e => e.dataset.id).join())) === 'so,tempo,kurz,mi', f + ' ' + JSON.stringify(k));
         if (x.fehler.length) P.ok('keine Fehler (' + name + ')', false, x.fehler.join()); await x.browser.close(); } }
@@ -477,7 +478,8 @@ lauf(async () => {
       P.ok('nur ein Wettkampf: „Locker“ sagt, dass noch keiner da ist; der Wettkampf zählt als hart', /Noch kein lockerer Lauf\.$/.test(await text(y.page, '#v-training .c-ll')) && (await text(y.page, '#v-training .c-wl')) === 'hart 5,0', await text(y.page, '#v-training .c-wl')); await y.browser.close();
       const n = await start({}); await cardio(n.page); P.ok('gar kein Lauf: Empfang mit dem Knopf „Lauf eintragen“, keine Karte, kein Filter', (await text(n.page, '#v-training .empty h2')) === 'Noch kein Lauf' && !!(await n.page.$('#v-training .primary[data-t="add"]')) && !(await n.page.$('#v-training .c-wo, #v-training [data-t="cfi"]')), await text(n.page, '#v-training')); await n.browser.close(); }
     /* 320 und 390 px: nichts ragt seitlich hinaus, kein Text der Karten ist höher als seine Zeile, jede Tippfläche mindestens 44 × 44 (21 px von der Mitte in alle vier Richtungen trifft noch das Teil).
-       Dazu die drei Blätter: nichts ragt hinaus */
+       Dazu die drei Blätter: nichts ragt hinaus. Das Urteil auf der Karte steht ganz da, nicht mit „…“ abgeschnitten (gemessen am Text gegen seine Breite) */
+    const gekuerzt = [];
     for (const breite of [320, 390]) { const x = await start(runs, { breite }), q = x.page; await cardio(q);
       const m = await q.evaluate(() => { const v = document.querySelector('#v-training'), r = e => e.getBoundingClientRect(), klein = [], raus = [...v.querySelectorAll('*')].filter(e => e.getClientRects().length && (r(e).right > innerWidth + 0.5 || r(e).left < -0.5)).map(e => e.className);
         const zeilen = [...v.querySelectorAll('.c-lt>span:first-child, .c-lz b, .c-wk')].filter(e => r(e).height > 1.7 * parseFloat(getComputedStyle(e).fontSize)).map(e => e.className + ' ' + e.textContent);
@@ -485,8 +487,10 @@ lauf(async () => {
           if (![[0, 0], [-21, 0], [21, 0], [0, -21], [0, 21]].every(([dx, dy]) => { const t = document.elementFromPoint(x + dx, y + dy); return t && (t === e || e.contains(t)); })) klein.push((e.textContent || '').slice(0, 20) + ' ' + Math.round(b.width) + '×' + Math.round(b.height)); });
         return { raus, zeilen, klein, scroll: document.querySelector('#scroll').scrollWidth - document.querySelector('#scroll').clientWidth }; });
       P.ok(breite + ' px, die Seite: nichts ragt hinaus, keine Zahl bricht um, jede Tippfläche ≥ 44', !m.raus.length && !m.zeilen.length && !m.klein.length && m.scroll <= 0, JSON.stringify(m));
+      for (const v of ['alle', 'l', 'h']) { await q.click('#v-training [data-t="cfi"][data-v="' + v + '"]'); await q.waitForTimeout(60); (await q.$$eval('#v-training .c-ls', l => l.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent))).forEach(t => { const z = breite + ' px: ' + t; if (!gekuerzt.includes(z)) gekuerzt.push(z); }); }
       const aus = []; for (const was of ['wochen', 'laeufe', 'best']) { await cardioBlatt(q, was); aus.push(...await q.evaluate(w => { const d = document.querySelector('#ansheet').getBoundingClientRect(); return [...document.querySelectorAll('#an-body *')].filter(e => e.getClientRects().length && (e.getBoundingClientRect().right > d.right + 0.5 || e.getBoundingClientRect().left < d.left - 0.5)).map(e => w + ' ' + (e.className.baseVal || e.className)); }, was)); }
       P.ok(breite + ' px, die drei Blätter: nichts ragt hinaus', !aus.length, aus.slice(0, 5).join(' | ')); if (x.fehler.length) P.ok('keine Fehler (' + breite + ' px)', false, x.fehler.join()); await x.browser.close(); }
+    P.ok('Laufkarten: Das Urteil steht ganz da, bei 320 und 390 px nichts abgeschnitten', !gekuerzt.length, gekuerzt.join(' | '));
   }
   await P.ende(o.browser, o.fehler);
 });
