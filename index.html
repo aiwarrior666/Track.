@@ -8994,7 +8994,8 @@ function tpDenke(c, w, mo) {
 }
 /* Was ist aus der Woche geworden? w: gespeicherte Woche { s }, gym: { Tag: [Einheiten] } (jeder Tag mit Sätzen, auch ohne Einheit des Plans), l: Läufe, tk: heute.
    → je Einheit { s, z 'da' getan | 'aus' übersprungen | 'weg' Tag vorbei, nichts getan | 'heute' | 'offen', dd wirklicher Tag, r Lauf }, dazu mehr: Training ohne Einheit im Plan { Tag: 'g'|'l' }.
-   Getauschte Tage zählen: dieselbe Einheit des Plans an einem anderen Tag der Woche, ein harter Lauf für einen harten, ein lockerer für einen lockeren */
+   Getauschte Tage zählen: dieselbe Einheit des Plans an einem anderen Tag der Woche, ein harter Lauf für einen harten, ein lockerer für einen lockeren; für den langen an einem anderen Tag nur einer mit mindestens drei Vierteln seiner Strecke;
+   ein heute auf locker gestellter (lk) zählt nur an seinem Tag */
 function tpAbgleich(w, mo, gym, l, tk) {
   const so = tpTag(mo, 6), out = (w.s || []).map(s => ({ s, z: s.x ? 'aus' : '', dd: tpTag(mo, s.d) })), frei = {}, tage = [0, 1, 2, 3, 4, 5, 6].map(i => tpTag(mo, i)), mehr = {};
   tage.forEach(d => { if (d <= tk && gym[d]) frei[d] = gym[d].slice(); }); const lf = l.filter(r => r.d >= mo && r.d <= so && r.d <= tk && !r.k).map(r => ({ r, h: r.a === 'is' || r.a === 'tp' || r.a === 'wk' })), g = out.filter(q => q.s.a === 'g'), la = out.filter(q => q.s.a === 'l');
@@ -9003,7 +9004,7 @@ function tpAbgleich(w, mo, gym, l, tk) {
   g.forEach(q => { if (q.z === 'da' || !q.s.p) return; const d = tage.find(t => frei[t] && frei[t].indexOf(q.s.p) >= 0); if (d) nimmG(q, d, q.s.p); });
   g.forEach(q => { const d = tpTag(mo, q.s.d); if (q.z || !frei[d] || (frei[d].gew && !frei[d].length)) return; const fremd = frei[d].find(id => !g.some(y => y !== q && y.s.p === id && y.z !== 'da')); if (fremd !== undefined || !frei[d].length) { q.z = 'da'; q.dd = d; q.anders = 1; if (fremd !== undefined) frei[d].splice(frei[d].indexOf(fremd), 1); (frei[d].gew = frei[d].gew || []).push(1); } });
   const nimmL = (q, x) => { q.z = 'da'; q.dd = x.r.d; q.r = x.r; lf.splice(lf.indexOf(x), 1); };
-  [(q, x) => x.r.d === tpTag(mo, q.s.d) && x.h === !!q.s.h, (q, x) => x.r.d === tpTag(mo, q.s.d) && !la.some(y => y !== q && !y.z && x.h === !!y.s.h), (q, x) => x.h === !!q.s.h].forEach(ok => la.forEach(q => { if (q.z === 'da') return; const x = lf.find(x => ok(q, x)); if (x && (q.z !== 'aus' || x.r.d === tpTag(mo, q.s.d))) nimmL(q, x); }));
+  [(q, x) => x.r.d === tpTag(mo, q.s.d) && x.h === !!q.s.h, (q, x) => x.r.d === tpTag(mo, q.s.d) && !la.some(y => y !== q && !y.z && x.h === !!y.s.h), (q, x) => x.h === !!q.s.h && !q.s.l, (q, x) => x.h === !!q.s.h && (!q.s.km || x.r.m >= q.s.km * 750)].forEach((ok, nr) => la.forEach(q => { if (q.z === 'da' || (nr && q.s.lk)) return; const x = lf.find(x => ok(q, x)); if (x && (q.z !== 'aus' || x.r.d === tpTag(mo, q.s.d))) nimmL(q, x); }));
   lf.forEach(x => { mehr[x.r.d] = 'l'; }); tage.forEach(d => { if (frei[d] && (frei[d].length || !frei[d].gew)) mehr[d] = 'g'; });
   out.forEach(q => { if (!q.z) q.z = q.dd < tk ? 'weg' : q.dd === tk ? 'heute' : 'offen'; });
   return { l: out, mehr };
@@ -9157,12 +9158,13 @@ function tpMoeglich(s) {
   const mo = tpMo(), ab = tpAb1(mo), c = tpStand(mo), rest = ab.l.filter(q => (q.z === 'heute' || q.z === 'offen') && q.s.i !== s.i).map(q => q.s), heute = tpDiff(mo, todayKey()), war = tpWar(mo, todayKey(), mo, c);
   return tpTage(s, rest, c.fest.concat(war), tpNachRennen(mo), T.tp.g.tage, heute);
 }
-/* Rat für heute vor einem harten Lauf: zwei von vier Zeichen dieser Nacht schlecht → besser locker (nie eines allein) */
+/* Rat für heute vor einem harten Lauf: zwei von vier Zeichen schlecht → besser locker (nie eines allein): HRV und Ruhepuls der Nacht mehr als eine Breite schlechter als sonst (erTeile), unter sechs Stunden Schlaf,
+   morgens müde (1 bis 3 von 10). Steht die Erholung selbst auf „wenig“, reicht eines davon: Sie fasst die Nacht und die Tage davor zusammen */
 function tpHeuteRat(s) {
   const tk = todayKey(), x = T.kp[tk], e = !mgZu(tk) && erHeute(), z = [], m = T.mg[tk]; if (!s || s.a !== 'l' || !s.h || s.t === 'wk' || s.ja) return null;
-  if (e && erStufe(e.p) === 0) z.push('wenig erholt'); if (x && !nNick(x) && slMin(x) > 0 && slMin(x) < 360) z.push('unter sechs Stunden Schlaf'); if (m && m.e && m.e <= 3) z.push('du fühlst dich müde');
-  const h = e && e.teile.find(t => t.q.k === 'hrv'); if (h && h.roh < -1.5 && z.indexOf('wenig erholt') < 0) z.push('HRV deutlich unter normal');
-  return z.length >= 2 ? z : null;
+  if (e) e.kern.forEach(q => { if (q.z != null && q.z < -1) z.push(q.q.k === 'hrv' ? 'HRV niedrig' : 'Ruhepuls hoch'); });
+  if (x && !nNick(x) && slMin(x) > 0 && slMin(x) < 360) z.push('wenig Schlaf'); if (m && m.e && m.e <= 3) z.push('du fühlst dich müde');
+  return z.length >= 2 || (z.length && e && erStufe(e.p) === 0) ? z : null;
 }
 /* ---- Texte ---- */
 const tpIvText = v => v[0] === 1 ? v[1] / 60 + ' min am Stück' : v[0] + ' × ' + v[1] / 60 + ' min', tpTitel = s => s.a === 'g' ? esc(s.p && planName(s.p) || s.n) : TP_N[s.t] + (s.iv ? ' ' + tpIvText(s.iv) : '');
@@ -9195,13 +9197,13 @@ function tpHeuteHTML() {
   const w = T.tp.w[mo], ab = tpAb1(mo), heute = ab.l.filter(q => q.dd === tk), offen = K.live || nacht ? [] : heute.filter(q => q.z === 'heute'), krank = T.tp.krank, l = [];
   if (krank) l.push(tpZeile(RT_SVG('frei'), '', 'Gute Besserung', 'Dein Training ruht, bis du wieder fit bist') + tpKn([['gesund', 'Wieder gesund']]));
   else offen.forEach(q => { const s = q.s, rat = tpHeuteRat(s), e = !mgZu(tk) && erHeute(), st = e ? erStufe(e.p) : null;
-    l.push(tpZeile(tpSym(s), 'an', tpTitel(s), rat ? gross(rat.join(', ')) + ': heute besser locker' : s.h && st >= 2 ? gross(ER_WORT[st]) + ', du kannst hart laufen' : tpUnter(s)) +
+    l.push(tpZeile(tpSym(s), 'an', tpTitel(s), rat ? gross(rat.slice(0, 2).join(' und ')) + ': heute besser locker' : s.h && st >= 2 ? gross(ER_WORT[st]) + ', du kannst hart laufen' : tpUnter(s)) +
       (rat ? tpKn([['hart', 'Trotzdem hart', 1, s.i], ['locker', 'Heute locker', 0, s.i, 'Heute locker']]) : tpKn([['aus', 'Überspringen', 1, s.i, 'Übersprungen'], s.a === 'g' ? ['start', 'Starten', 0, s.p] : ['auf', 'Ansehen', 0, s.i]]))); });
   if (!krank && !offen.length && !K.live && !nacht) {   // ein laufendes Training zeigt schon seine eigene Karte; vor 5 Uhr geht es ums Schlafen
     const da = heute.filter(q => q.z === 'da'), aus = heute.filter(q => q.z === 'aus'), gestern = ab.l.filter(q => q.z === 'weg');
     if (da.length || ab.mehr[tk]) l.push(tpZeile(RT_SVG('ok'), 'gut', da.length ? 'Geschafft: ' + da.map(q => tpTitel(q.s)).join(' und ') : 'Heute trainiert', tpErgebnis(tk, da)));
     else if (aus.length) { const s = aus[0].s, t = s.v == null ? tpMoeglich(s).find(q => q.ok && q.d > tpDiff(mo, tk) && T.tp.g.tage[q.d]) : null; l.push(tpZeile(RT_SVG('aus'), '', tpTitel(s) + ' übersprungen', t ? gross(tpWann(t.d)) + ' würde es passen' : 'Diese Woche passt es nicht mehr') + tpKn([['zurueck', 'Rückgängig', 1, s.i]].concat(t ? [['hin', 'Auf ' + tpWann(t.d), 0, s.i + '|' + t.d, 'Verschoben']] : []))); }
-    else if (gestern.length && tpOffenFrage !== tk) l.push(tpZeile(RT_SVG('aus'), '', gestern.length === 1 ? tpTitel(gestern[0].s) + ' blieb offen' : gestern.length + ' Einheiten blieben offen', 'Den Rest der Woche neu legen?') + tpKn([['lassen', 'So lassen', 1], ['neu', 'Neu legen', 0, '', 'Woche neu gelegt']]));
+    else if (gestern.length && tpOffenFrage !== tk && (tpDiff(mo, tk) < 6 || new Date().getHours() < 16)) l.push(tpZeile(RT_SVG('aus'), '', gestern.length === 1 ? tpTitel(gestern[0].s) + ' blieb offen' : gestern.length + ' Einheiten blieben offen', 'Den Rest der Woche neu legen?') + tpKn([['lassen', 'So lassen', 1], ['neu', 'Neu legen', 0, '', 'Woche neu gelegt']]));
     else { const n = tpNaechste(ab, mo, tk); l.push(tpZeile(RT_SVG('frei'), '', 'Heute frei', n ? gross(n[0]) + ': ' + tpTitel(n[1]) + (n[1].m ? ', ' + n[1].m + ' min' : '') : 'Erholung gehört zum Plan')); }
   }
   const bett = tpBett(); if (bett) l.push(bett);
@@ -9320,7 +9322,7 @@ const tpSchritt = (t, w, k) => '<div class="sl-bz"><span class="l"><span>' + t +
 function paintTe() {
   const s = tpDa() && tpS(teI); if (!s) { teI = ''; if (tedlg.open) closeDlg(tedlg); return; }
   const mo = tpMo(), q = tpAb1(mo).l.find(x => x.s.i === s.i), da = q.z === 'da', vorbei = q.z === 'weg'; $('#te-title').innerHTML = tpTitel(s);
-  let h = '<p class="note">' + DAYS_LONG[tpDiff(mo, q.dd)] + ', ' + (s.a === 'g' ? 'rund ' : '') + s.m + ' min' + (s.kurz ? ' statt ' + s.kurz : '') + (da ? ', geschafft' : q.z === 'aus' ? ', übersprungen' : '') + '</p>';
+  let h = '<p class="note">' + DAYS_LONG[tpDiff(mo, q.dd)] + ', ' + (s.a === 'g' ? 'rund ' : '') + s.m + ' min' + (s.kurz ? ' statt ' + s.kurz : '') + (da ? ', geschafft' + (q.r ? ': ' + kmf(q.r.m) + ' km in ' + fmt(q.r.s) : '') : q.z === 'aus' ? ', übersprungen' : '') + '</p>';
   if (s.a === 'g') { const p = K.plans[s.p], kz = p && s.kurz && !dlAm(q.dd) ? tpKurz(s.p, s.kurz, s.m) : null; h += p && !p.a ? '<div class="card sl-best">' + p.items.map((it, i) => !K.ex[it.id] || (kz && !kz[i]) ? '' : tpSchritt(esc(K.ex[it.id].n), (dlAm(q.dd) ? dlZahl(it.sets, dlArt()) : kz ? kz[i] : it.sets) + ' × ' + exVon(it.id) + '–' + exBis(it.id))).join('') + '</div>' : '<p class="note">Diese Einheit gibt es in deinem Plan nicht mehr.</p>'; }
   else { const v = tpVor(s), pt = p => p ? 'Puls ' + tpSpanne(p, String) : '', tt = t => t ? tpSpanne(t, fmtPace) + ' /km' : ''; h += '<div class="card sl-best">';
     if (s.iv) { const e = s.iv[3] || 16; h += tpSchritt('Einlaufen', (e === 16 ? 10 : 8) + ' min', 'locker, ' + pt(v.locker.puls)) + tpSchritt(s.t === 'is' ? 'Hart' : 'Zügig', tpIvText(s.iv), [pt(v.puls), tt(v.tempo)].filter(Boolean).join(' · ')) + (s.iv[0] > 1 ? tpSchritt('Dazwischen', fmtPace(s.iv[2]) + ' min', 'traben oder gehen') : '') + tpSchritt('Auslaufen', (e === 16 ? 6 : 4) + ' min', 'locker'); }
@@ -9328,7 +9330,7 @@ function paintTe() {
     else h += (s.km && !s.neu ? tpSchritt('Strecke', kg(s.km, s.km % 1 ? 1 : 0) + ' km', s.t === 'wk' ? 'Viel Erfolg' : 'Du sollst dabei reden können') : tpSchritt('Dauer', s.m + ' min', 'Laufen und Gehen im Wechsel, so dass du reden kannst')) + (v.puls ? tpSchritt('Puls', tpSpanne(v.puls, String), 'die Obergrenze zählt') : '') + (v.tempo && s.t !== 'wk' ? tpSchritt('Tempo', tpSpanne(v.tempo, fmtPace), 'min/km, wie zuletzt; der Puls geht vor') : '') + (s.str ? tpSchritt('Zum Schluss', s.str + ' × 20 s', 'zügig, dazwischen eine Minute gehen') : '') + (s.r ? tpSchritt('Danach, wenn du magst', s.r + ' min', 'locker Rad oder zügig gehen: Ausdauer ohne Stöße') : '');
     h += '</div>' + '<p class="note">' + tpWarum(s) + '</p>'; }
   if (!da && !vorbei && q.z !== 'ruht') { const t = tpMoeglich(s), hd = tpDiff(mo, todayKey());
-    h += secHTML('Verschieben') + '<div class="card es-start"><div class="chips" role="group" aria-label="Tag">' + t.map(x => '<button type="button" class="chip" data-tp="hin" data-i="' + esc(s.i + '|' + x.d) + '" aria-pressed="' + (x.d === s.d && q.z !== 'aus') + '"' + (x.ok || x.d === s.d ? '' : ' disabled title="' + x.grund + '"') + (x.d === s.d ? '' : ' data-undo="Verschoben"') + '>' + (x.d === hd ? 'Heute' : DAYS[x.d]) + '</button>').join('') + '</div>' + (g => g.length ? '<p class="note">' + g.join(' · ') + '</p>' : '')(t.filter(x => !x.ok && x.d !== s.d).map(x => (x.d === hd ? 'Heute' : DAYS[x.d]) + ' ' + x.grund).slice(0, 4)) + '</div>'; }
+    if (t.length > 1) h += secHTML('Verschieben') + '<div class="card es-start"><div class="chips" role="group" aria-label="Tag">' + t.map(x => '<button type="button" class="chip" data-tp="hin" data-i="' + esc(s.i + '|' + x.d) + '" aria-pressed="' + (x.d === s.d && q.z !== 'aus') + '"' + (x.ok || x.d === s.d ? '' : ' disabled title="' + x.grund + '"') + (x.d === s.d ? '' : ' data-undo="Verschoben"') + '>' + (x.d === hd ? 'Heute' : DAYS[x.d]) + '</button>').join('') + '</div>' + (g => g.length ? '<p class="note">' + g.join(' · ') + '</p>' : '')(t.filter(x => !x.ok && x.d !== s.d).map(x => (x.d === hd ? 'Heute' : DAYS[x.d]) + ' ' + x.grund).slice(0, 4)) + '</div>'; }
   $('#te-body').innerHTML = h;
   const st = $('#te-start'), au = $('#te-aus'); st.hidden = !(s.a === 'g' && q.z === 'heute' && !K.live && K.plans[s.p] && !K.plans[s.p].a); au.hidden = da; au.textContent = q.z === 'aus' ? 'Nicht überspringen' : 'Überspringen'; au.dataset.tp = q.z === 'aus' ? 'zurueck' : 'aus'; au.dataset.i = s.i; if (q.z === 'aus') delete au.dataset.undo; else au.dataset.undo = 'Übersprungen'; st.dataset.i = s.p || '';
   if (vorbei || q.z === 'ruht') au.hidden = true;
@@ -9339,7 +9341,7 @@ function tpWarum(s) {
   if (s.neu) return 'Zum Anfang zählt nur die Zeit auf den Beinen. Harte Läufe kommen, wenn du vier Wochen regelmäßig gelaufen bist.';
   if (s.t === 'is') return 'Hebt deine VO2max am stärksten: ' + tpArb(s.iv) + ' Minuten Belastung, alle Wiederholungen gleich schnell.'; if (s.t === 'tp') return 'Schiebt das Tempo hoch, das du lange halten kannst. Anstrengend, aber ohne nach Luft zu ringen.';
   if (s.t === 'te') return 'Zeigt, was die letzten Wochen gebracht haben. Danach stimmen Tempo und Prognose wieder genau.'; if (s.t === 'wk') return 'Die Tage davor sind leichter geplant, damit du frisch bist.';
-  return (s.l ? 'Baut deine Grundlage. ' : 'Mehr lockere Kilometer, ohne dass die harten Tage leiden. ') + (st.lang30 && s.km > st.lang30 ? 'Dein längster Lauf der letzten 30 Tage war ' + l + ' km; mehr als 10 % darüber steigt das Verletzungsrisiko.' : '');
+  return (s.l ? 'Baut deine Grundlage. ' : 'Mehr lockere Kilometer, ohne dass die harten Tage leiden. ') + (st.lang30 && s.km > st.lang30 ? 'Dein längster Lauf der letzten 30 Tage war ' + l + ' km; ab 10 % darüber steigt das Verletzungsrisiko.' : '');
 }
 /* ---- Klicks ---- */
 function tpKlick(t) {
@@ -9379,7 +9381,7 @@ function tpArtFuer(r) {
   return s.h ? (r.hr > z ? s.t : '') : r.hr <= z * 1.03 ? s.t : '';
 }
 /* Geplante Kilometer eines Tages ab heute, für die Karte „Diese Woche“ in Cardio */
-function plKm(tag) { const w = tpDa() && !T.tp.krank && (T.tp.w || {})[tpMo(tag)]; return w ? w.s.reduce((a, q) => a + (q.a === 'l' && !q.x && q.d === wd(parseKey(tag)) ? q.km || q.m * 60 / 405 : 0), 0) : 0; }
+function plKm(tag) { const mo = tpMo(tag); return tpDa() && (T.tp.w || {})[mo] ? tpAb1(mo).l.reduce((a, q) => a + (q.s.a === 'l' && q.dd === tag && (q.z === 'heute' || q.z === 'offen') ? q.s.km || q.s.m * 60 / 405 : 0), 0) : 0; }
 /* Der Plan dieser Woche für den Server (track-heute.trainingsplan, PLAN-SERVER.md): Claude sieht, was wann dran ist und was daraus wurde */
 function tpServer() {
   const mo = tpMo(), w = (T.tp.w || {})[mo], g = T.tp.g, Z = { da: 'geschafft', aus: 'übersprungen', weg: 'offen geblieben', heute: 'heute dran', offen: 'geplant', ruht: 'ruht' };
