@@ -3,6 +3,7 @@
 Aus `PROGRESS.md` am 22.12.2026 hierher, nichts gekürzt. Nicht zu Beginn lesen. „Erstmal nur merken“: hier unter „Gesammelte Wünsche“ eintragen.
 
 ## Gesammelte Wünsche (nur gemerkt, nichts gebaut; auf sein Zeichen alles in einem Zug)
+- **Schlafscore überarbeiten (sein Wort 25.12.: „das macht so keinen sinn“):** Vorschlag Rhythmus raus aus der Nacht, eigener Wert über die Wochen; `PLAN-BELASTUNG.md`, „Schlafscore ohne Rhythmus“. Wartet auf sein Ja.
 - **Paket „großer Umbau“ (24./25.12.): freigegeben und gebaut** (sein Wort 25.12. nachts: „alles einbauen“, „generator … muss wirklich auf profi niveau sein besser als von bezahlten apps“). Seine Wahl je Punkt: 1 Ablesepunkt in Linienfarbe · 2 B Graphen von Kante zu Kante · 3 Alter in Stufenfarben · 4 Kugel B (Zahl in der Mitte) · 6 Ruhepuls der Nacht im Fortschritt · 7 Training blau, VO2max beim Herz · 8 Schlafphasen A, Familie Schlaf bleibt violett · 9 Cardio B · 10 Generator, Plan-Check · 11 Heute-Karte A mit dem Ablauf aus B. Wortlaut, Varianten und Verworfenes: `ARCHIV.md`, „Großer Umbau“. Offen daraus:
   - Marathon als Ziel, Bergläufe, Radfahren als eigene Einheit im Plan (bisher nur „danach locker Rad“): nur auf sein Wort.
   - Schwelle der Zeichen (HRV, Gefühl, Lauf) nach vier Wochen an seinen Wochen prüfen: Kürzt der Plan öfter als rund jede zehnte Woche, ist sie zu streng (`PLAN-TRAINING.md`, „Fortschreiben“).

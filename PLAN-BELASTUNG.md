@@ -340,6 +340,23 @@ Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE
 - **Erholung:** HRV der Nacht ohne hohe Ausreißer (`erFilter`: ln-Skala, über Q3 + max(1,5 · IQR, ln 1,5), ab 5 Messungen; gespeichert als `nf` = [Wert, Art, Schnitt aus Health]); reicht der Verlauf mit RMSSD noch nicht, weiter mit SDNN.
 - **Schlafscore:** Dauer 30, Rhythmus 20, Effizienz samt Wach 20, Tief 10, REM 10, Herzfrequenzabfall 10.
 
+## Schlafscore ohne Rhythmus (Vorschlag 25.12., nicht gebaut, sein Ja steht aus)
+Sein Wort 25.12.: „wir müssen schlaf noch überarbeiten das macht so keinen sinn“, nachdem eine sonst gute Nacht viel weniger Punkte bekam, als er sie empfand. Ersetzt den Zwischenvorschlag vom selben Morgen (Rhythmus von 20 auf 10 halbieren).
+- **Regel:** Schlafscore = 100 − Dauer (2 Punkte je fehlendem Prozent des Bedarfs, wie heute) − Wach erkannt (bis 20, wie heute). **Der Rhythmus gibt je Nacht keine Punkte mehr.**
+- **Drei Fragen, drei Stellen:**
+  - Diese Nacht, genug und ruhig? → Schlafscore.
+  - Die letzten sieben Nächte, fehlt Schlaf? → Schlafbilanz und Schlafenszeit heute (gibt es schon).
+  - Die letzten Wochen, regelmäßig? → eigener Wert „Rhythmus“, dieselbe Rechnung wie im Alter (`alRhythmus`, Schwankung der Schlafmitte je Woche, Vergleich 60 min) statt des Abstands einer einzelnen Nacht (`slRhy`); dazu der Satz unter „Größter Hebel“, sobald er über 60 min liegt.
+- **Warum:**
+  - Für das Gefühl am nächsten Tag zählt die Verschiebung einer Nacht nicht oder sogar umgekehrt: Wer später als sonst ins Bett ging oder später aufwachte, war am Morgen wacher, beim Aufwachen auch bei gleicher Schlafdauer; länger schlafen half ebenfalls, die Schlafeffizienz zählte nicht (833 Erwachsene, doi.org/10.1038/s41467-022-34503-2, Text gelesen). Verschobenes Einschlafen gegen die Vornacht: kein Zusammenhang mit der Stimmung am nächsten Tag; verschobenes Aufwachen: rund ein Dreizehntel dessen, was eine Stunde Schlaf ausmacht (2115 junge Ärzte, doi.org/10.1038/s41746-021-00400-z, Tabelle 4). Dort stand späteres Einschlafen für schlechtere Stimmung, bei gleicher Aufstehzeit, also mit kürzerem Schlaf. Zusammenhänge, keine Ursachen.
+  - Doppelt bestraft: Später ins Bett bei festem Wecker kostet schon Dauer.
+  - Nachholen bestraft: Ausschlafen nach kurzen Nächten verlor Punkte, obwohl die Fachgruppe es gutheißt (doi.org/10.1016/j.sleh.2023.07.016). Dieselbe Gruppe nennt regelmäßige Zeiten wichtig für Gesundheit und Leistung: darum bleibt der Rhythmus als eigener Wert und im Alter.
+  - An seinen Nächten vom Server nachgerechnet: Der Abzug traf fast jede zweite Nacht, auch volle, obwohl seine Zeiten über die Wochen regelmäßig sind. Der Abstand einer Nacht zu sieben anderen ist also vor allem Zufall.
+- **Verworfen, durchgerechnet:** Rhythmus halbieren oder auf 5 (derselbe Denkfehler, nur kleiner) · nur den größeren von Dauer und Rhythmus zählen (bestraft volle Nächte weiter) · 1 statt 2 Punkte je Prozent (6 Std wären „gut“) · Bedarf samt Schlafschuld als Maßstab (trennt gute Nächte besser, bewertet aber wieder die Nächte davor, und die Schuld zählt schon in der Erholung) · Tief und REM (Uhr zu ungenau, siehe unten).
+- **Preis:** Nächte mit vollem Schlaf bekommen öfter 100. Das ist gewollt (100 = du hattest, was du brauchst), steht aber gegen seinen Wunsch vom 21.12. nach einem strengeren Score. Andere Apps sind sich nicht einig: Eine zählt die Schlafenszeit mit 30 von 100 (gegen 13 Nächte), eine andere gar nicht.
+- **Prüfen:** Die Morgen-Abfrage fragt „Wie hast du geschlafen?“. Nach 30 Antworten alte und neue Regel dagegenhalten (alle Nächte neu rechnen, die mitgespeicherten Punkte `sc` stammen aus der Regel des Tages); dann auch, ob die Wachzeit mehr oder weniger zählen soll.
+- **Beim Bauen mitziehen:** `SC`, `sbScore`, `sbNachtS`, `sbHebel` und `SB_TIPP` (Rhythmus aus dem neuen Wert statt aus Punkten), `sbTeileHTML` samt Erklärung, Verlauf „Ø Rhythmus“, Ebene `rhy`, Server (`rhythmus_min`), `tests/schlaf.js`, `gesundheit.js`, `morgen.js`, `nachrechnen.js`. Alte Nächte rechnen frisch, kein Sprung im Verlauf; an den Daten ändert sich nichts.
+
 ## Schlafscore Baustein für Baustein (23.12., seine Freigabe: „ja passt so“; gebaut in v335: `sbScore`, `sbAusNaechten`, `sbNacht`, `sbHebel`)
 Sein Auftrag: „die beste mögliche Regel mit den Daten, die wir haben“. Ersetzt die beiden Entwürfe vom selben Tag (Punkte sammeln 45/25/15/15; Obergrenze mit REM/Tief als Bremse).
 - Zweck: Habe ich genug und ruhig geschlafen? Wie der Körper dasteht, sagt die Erholung.
