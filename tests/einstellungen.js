@@ -3,7 +3,7 @@
 // Planer und Finanzen sind ausgebaut (19.12.): keine Seiten Kalender, Planer, Finanzen, kein „Beträge verbergen“, im Widget nur Gym, Gewicht, Laufen. Die Notizen, Arbeit und Uni
 // in den Beispieldaten bleiben als gespeicherte Daten dabei.
 // Die Uhr steht auf Donnerstag, 26.11.2026, 18:00: So hängt nichts vom Tag ab, an dem die Reihe läuft.
-const { oeffnen, text, bereich, gespeichert, pruefer, lauf, einstSeite, einstZeilen, zahlWahl } = require('./lib');
+const { oeffnen, text, bereich, cardioBlatt, gespeichert, pruefer, lauf, einstSeite, einstZeilen, zahlWahl } = require('./lib');
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 const JETZT = new Date(2026, 10, 26, 18, 0);
@@ -143,7 +143,7 @@ lauf(async () => {
      Gym: alle drei Einheiten im November → Rekorde 3 (siehe 4.); Verbesserung braucht zwei Monate für eine Kurve. Cardio: je ein Lauf im Oktober und November → Pace als Kurve. */
   const o4 = await oeffnen({ uhr: JETZT, daten: { S: { routines: [], running: null }, LY: {}, K, N, T: { runs: { r1: { d: '2026-10-05', m: 5000, s: 1500, hr: 150 }, r2: { d: '2026-11-10', m: 6000, s: 1740, hr: 148 } } } } }), q4 = o4.page;
   await bereich(q4, 'training'); await q4.click('#v-training [data-t="mode"][data-v="year"]'); await q4.waitForTimeout(60);
-  const grafik = () => q4.evaluate(() => { const c = document.querySelector('#v-training [data-blk="div-card-chart"]'), m = c.querySelector('.pull-m'); return [c.querySelector('.pull-k').textContent.trim(), m.hidden ? 'zu' : [...m.querySelectorAll('[role="menuitemradio"]')].map(b => b.textContent.trim() + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(','), (c.querySelector('svg[role="img"]') || { getAttribute: () => c.querySelector('.note').textContent }).getAttribute('aria-label')].join(' | '); });
+  const grafik = (wo = '#v-training') => q4.evaluate(wo => { const c = document.querySelector(wo + ' [data-blk="div-card-chart"]'), m = c.querySelector('.pull-m'); return [c.querySelector('.pull-k').textContent.trim(), m.hidden ? 'zu' : [...m.querySelectorAll('[role="menuitemradio"]')].map(b => b.textContent.trim() + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(','), (c.querySelector('svg[role="img"]') || { getAttribute: () => c.querySelector('.note').textContent }).getAttribute('aria-label')].join(' | '); }, wo);
   P.ok('Gym im Jahr: Grafik „Einheiten pro Monat“, Menü zu', (await grafik()) === 'Einheiten pro Monat | zu | Einheiten pro Monat', await grafik());
   await q4.click('#v-training .pull-k');
   P.ok('Tipp öffnet das Menü mit fünf Statistiken, die gewählte mit Haken', (await grafik()) === 'Einheiten pro Monat | Einheiten pro Monat*,Trainingszeit pro Monat,Rekorde pro Monat,Sätze besser pro Monat,Kraft pro Monat | Einheiten pro Monat', await grafik());
@@ -153,34 +153,35 @@ lauf(async () => {
   P.ok('Kraft mit nur einem Monat: der Satz statt einer Kurve', (await grafik()) === 'Kraft pro Monat | zu | Für eine Kurve braucht es zwei Monate mit Werten.', await grafik());
   await q4.click('#v-training .pull-k'); await q4.click('#v-training .mnav b'); await q4.waitForTimeout(60);
   P.ok('Tipp daneben schließt das Menü', (await grafik()).split(' | ')[1] === 'zu', await grafik());
-  await q4.click('#v-training .subtabs [data-v="cardio"]'); await q4.waitForTimeout(60);
-  P.ok('Cardio im Jahr: „Kilometer pro Monat“', (await grafik()).startsWith('Kilometer pro Monat | zu'), await grafik());
-  await q4.click('#v-training [data-blk="div-card-chart"] .pull-k'); await q4.click('#v-training [data-blk="div-card-chart"] .pull-m [data-v="pace"]');   // seit 18.12. steht oben das Menü der Art await q4.waitForTimeout(60);
-  P.ok('Pace als Kurve über Oktober und November, gemerkt (E.cStat)', (await grafik()) === 'Pace pro Monat | zu | Pace pro Monat' && (await gespeichert(q4)).E.cStat === 'pace' && !!(await q4.$('#v-training [data-blk="div-card-chart"] .g-trend')), await grafik());
+  /* Cardio: Jahr, Graph und Ziel stehen seit dem großen Umbau (25.12.) im Blatt „Alle Läufe“ */
+  const L = '#an-body'; await cardioBlatt(q4); await q4.click(L + ' [data-t="mode"][data-v="year"]'); await q4.waitForTimeout(60);
+  P.ok('Cardio im Jahr: „Kilometer pro Monat“', (await grafik(L)).startsWith('Kilometer pro Monat | zu'), await grafik(L));
+  await q4.click(L + ' [data-blk="div-card-chart"] .pull-k'); await q4.click(L + ' [data-blk="div-card-chart"] .pull-m [data-v="pace"]'); await q4.waitForTimeout(60);   // seit 18.12. steht oben das Menü der Art
+  P.ok('Pace als Kurve über Oktober und November, gemerkt (E.cStat)', (await grafik(L)) === 'Pace pro Monat | zu | Pace pro Monat' && (await gespeichert(q4)).E.cStat === 'pace' && !!(await q4.$(L + ' [data-blk="div-card-chart"] .g-trend')), await grafik(L));
   /* 13. v153: Ziele je Monat, nur da, wenn eingestellt. Cardio: im November ein Lauf mit 6 km, Ziel 20 km → Linie 30 % (6 / 20), „noch 14 km“ (20 − 6);
      im Oktober 5 km → 25 % (5 / 20, Monat vorbei, also der Anteil). Ziel 5 km → „erreicht“. (Das Ziel beim Verdienst ist mit dem Planer ausgebaut.) */
   const ziel = sel => q4.evaluate(s => { const l = document.querySelector(s + ' .soll'), t = document.querySelector(s + ' .soll-t'); return l ? [l.firstChild.style.width].concat([...t.children].map(x => x.textContent)).join(' | ') : 'keine'; }, sel);
-  await q4.click('#v-training [data-t="mode"][data-v="month"]'); await q4.waitForTimeout(60);
-  P.ok('Cardio ohne Ziel: keine Linie', (await ziel('#v-training')) === 'keine', await ziel('#v-training'));
+  await q4.click(L + ' [data-t="mode"][data-v="month"]'); await q4.waitForTimeout(60);
+  P.ok('Cardio ohne Ziel: keine Linie', (await ziel(L)) === 'keine', await ziel(L));
   await einstSeite(q4, 'cardio');
   P.ok('Seite Cardio: „Ziel je Monat“ steht auf „Aus“', (await text(q4, '#es-body [data-h="cZiel"]')).includes('Aus'), await text(q4, '#es-body [data-h="cZiel"]'));
   await zahlWahl(q4, '#es-body [data-h="cZiel"]', '20');
   P.ok('Ziel 20 km: gespeichert (E.cZiel 20), auf der Seite und in der Zeile der ersten Seite', (await gespeichert(q4)).E.cZiel === 20 && (await text(q4, '#es-body [data-h="cZiel"]')).includes('20 km'), await text(q4, '#es-body'));
-  await q4.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(q4, 'training'); await q4.waitForTimeout(40);
-  P.ok('Cardio im November: Linie 30 %, „Ziel 20 km | noch 14 km“', (await ziel('#v-training')) === '30% | Ziel 20 km | noch 14 km', await ziel('#v-training'));
-  await q4.click('#v-training .mnav [data-m="prev"] >> visible=true'); await q4.waitForTimeout(60);
-  P.ok('Oktober (vorbei): Linie 25 %, rechts der Anteil', (await ziel('#v-training')) === '25% | Ziel 20 km | 25 %', await ziel('#v-training'));
-  await q4.click('#v-training .mnav [data-m="next"] >> visible=true'); await einstSeite(q4, 'cardio'); await zahlWahl(q4, '#es-body [data-h="cZiel"]', '5');
-  await q4.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(q4, 'training'); await q4.waitForTimeout(40);
-  P.ok('Ziel 5 km: volle Linie, „erreicht“ in Grün', (await ziel('#v-training')) === '100% | Ziel 5 km | erreicht' && !!(await q4.$('#v-training .soll-t .up')), await ziel('#v-training'));
+  await q4.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await cardioBlatt(q4); await q4.waitForTimeout(40);
+  P.ok('Cardio im November: Linie 30 %, „Ziel 20 km | noch 14 km“', (await ziel(L)) === '30% | Ziel 20 km | noch 14 km', await ziel(L));
+  await q4.click(L + ' .mnav [data-m="prev"]'); await q4.waitForTimeout(60);
+  P.ok('Oktober (vorbei): Linie 25 %, rechts der Anteil', (await ziel(L)) === '25% | Ziel 20 km | 25 %', await ziel(L));
+  await q4.click(L + ' .mnav [data-m="next"]'); await einstSeite(q4, 'cardio'); await zahlWahl(q4, '#es-body [data-h="cZiel"]', '5');
+  await q4.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await cardioBlatt(q4); await q4.waitForTimeout(40);
+  P.ok('Ziel 5 km: volle Linie, „erreicht“ in Grün', (await ziel(L)) === '100% | Ziel 5 km | erreicht' && !!(await q4.$(L + ' .soll-t .up')), await ziel(L));
   await einstSeite(q4, 'cardio'); await q4.click('#es-body [data-h="cZiel"]'); await q4.click('#z-list [data-zv="0"]'); await q4.waitForTimeout(60);
-  await q4.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(q4, 'training'); await q4.waitForTimeout(40);
-  P.ok('„Kein Ziel“ nimmt es zurück: keine Linie, nichts gespeichert', (await ziel('#v-training')) === 'keine' && !('cZiel' in (await gespeichert(q4)).E), await ziel('#v-training'));
+  await q4.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await cardioBlatt(q4); await q4.waitForTimeout(40);
+  P.ok('„Kein Ziel“ nimmt es zurück: keine Linie, nichts gespeichert', (await ziel(L)) === 'keine' && !('cZiel' in (await gespeichert(q4)).E), await ziel(L));
   /* v154: Messwert im Graphen „Letzte Läufe“ bleibt gewählt (E.cMet), auch nach dem Neuladen */
-  const met = () => q4.evaluate(() => [...document.querySelectorAll('#v-training [data-t="metric"]')].filter(c => c.offsetParent).map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '')).join());
+  const met = () => q4.evaluate(() => [...document.querySelectorAll('#an-body [data-t="metric"]')].filter(c => c.offsetParent).map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '')).join());
   P.ok('Cardio: Effizienz ist vorgewählt', (await met()) === 'Effizienz*,Pace', await met());
-  await q4.click('#v-training [data-t="metric"][data-v="pace"] >> visible=true'); await q4.waitForTimeout(60);
-  await q4.reload(); await q4.waitForTimeout(150); await bereich(q4, 'training'); await q4.click('#v-training .subtabs [data-v="cardio"]'); await q4.waitForTimeout(60);
+  await q4.click(L + ' [data-t="metric"][data-v="pace"]'); await q4.waitForTimeout(60);
+  await q4.reload(); await q4.waitForTimeout(150); await cardioBlatt(q4);
   P.ok('Pace gewählt: nach dem Neuladen noch Pace (E.cMet)', (await met()) === 'Effizienz,Pace*' && (await gespeichert(q4)).E.cMet === 'pace', await met());
   await o4.browser.close();
   /* 14. v155: Zeilen im Widget „Überblick“ (nur in der iPhone-App). Daten: Plan (Gym), Gewicht; keine Läufe. Die Schicht und der Uni-Termin sind nur noch gespeicherte Daten:

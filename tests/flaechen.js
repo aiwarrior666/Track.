@@ -25,6 +25,9 @@ const ORTE = [   // [Name, Bereich, Reiter, Tippfolge]
   ['Heute', 'heute', '', []], ['Schlaf', 'gewicht', 'nacht', []], ['Erholung', 'gewicht', 'erholung', []], ['Belastung', 'gewicht', 'belastung', []], ['Alter', 'gewicht', 'alter', []], ['Gewicht', 'gewicht', 'gewicht', []],
   ['Gym', 'training', 'kraft', []], ['Cardio', 'training', 'cardio', []], ['Fortschritt', 'training', 'fort', []],
   ['Blatt Schlaf', 'gewicht', 'nacht', ['#v-gewicht [data-g="schlaf"]']], ['Blatt Wert', 'gewicht', 'erholung', ['#v-gewicht .gwk[data-g="kurve"]']], ['Blatt Stress', 'gewicht', 'belastung', ['#v-gewicht .st-card']], ['Blatt Alter', 'gewicht', 'alter', ['#v-gewicht .entries button']],
+  /* Cardio seit dem großen Umbau (25.12.): was bis v349 auf der Seite stand, in drei Blättern; dazu die Seite eines Laufs von der Karte aus */
+  ['Blatt Alle Läufe', 'training', 'cardio', ['#v-training [data-t="ceb"][data-v="laeufe"]']], ['Blatt Alle Läufe, Jahr', 'training', 'cardio', ['#v-training [data-t="ceb"][data-v="laeufe"]', '#an-body [data-t="mode"][data-v="year"]']],
+  ['Blatt Wochen', 'training', 'cardio', ['#v-training .c-wo']], ['Blatt Bestzeiten', 'training', 'cardio', ['#v-training [data-t="ceb"][data-v="best"]']], ['Blatt Lauf', 'training', 'cardio', ['#v-training .c-lk']],
   ['Laufendes Training', 'training', 'kraft', ['#v-training .rows.one .row:nth-child(2)']], ['Plan', 'training', 'kraft', ['#v-training h2.sec [data-k="ordnen"]']], ['Einstellungen', 'heute', '', ['#gear']]];
 
 lauf(async () => {

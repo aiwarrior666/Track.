@@ -1,6 +1,6 @@
 // Bausitzung 2 (Auftrag 21.12. abends, sein Video und seine Bilder; Tafeln 1–10): je gebautem Punkt seine Prüfung.
 // Mit ALT=<ordner mit index.html> läuft dieselbe Reihe gegen einen älteren Stand (muss dort rot sein).
-const { tag, oeffnen, bereich, pruefer, lauf } = require('./lib');
+const { tag, oeffnen, bereich, cardioBlatt, pruefer, lauf } = require('./lib');
 const URL = process.env.ALT ? 'file://' + process.env.ALT.replace(/\/$/, '') + '/index.html' : undefined;
 
 /* Hülle wie die iPhone-App; Stress antwortet erst nach o.warte ms (so lange „lädt“ die Karte) */
@@ -147,12 +147,15 @@ lauf(async () => {
     await page.click('#v-gewicht [data-g="alwie"]'); await kurz(page, 500); const fa = await sichtbar('Blatt Alter'); if (fa) funde.push(fa);
     const blatt = async (ort, auf) => { await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await auf(); await kurz(page, 400); const offen = await page.evaluate(() => !!document.querySelector('dialog[open]:not(.zu)')), f = await sichtbar(ort); if (!offen) funde.push(ort + ': nicht offen'); if (f) funde.push(f); };
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await page.click('#v-gewicht .subtabs [data-v="belastung"]'); await kurz(page, 300);
+    /* Cardio seit dem großen Umbau (25.12.): der größte Teil steht in Blättern */
+    for (const [n, w] of [['Wochen', 'wochen'], ['Alle Läufe', 'laeufe'], ['Bestzeiten', 'best']]) await blatt('Blatt ' + n, () => cardioBlatt(page, w));
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs [data-v="belastung"]'); await kurz(page, 300);
     await blatt('Blatt Stress', () => page.click('#v-gewicht [data-g="stress"]')); await blatt('Blatt Belastungswert', () => page.click('#v-gewicht [data-g="blw"][data-v="sc"]'));
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await bereich(page, 'heute'); await page.click('#gear'); await kurz(page, 400);
     const seiten = await page.evaluate(() => [...document.querySelectorAll('#es-body [data-h="seite"]')].map(b => b.dataset.v));
     for (const q of seiten) { await page.evaluate(q => document.querySelector('#es-body [data-h="seite"][data-v="' + q + '"]').click(), q); await kurz(page, 250); const f = await sichtbar('Einstellungen/' + q); if (f) funde.push(f); await page.click('#es-zur'); await kurz(page, 250); }
     if (seiten.length < 5) funde.push('nur ' + seiten.length + ' Seiten in den Einstellungen');
-    p.ok('8. kein Name einer anderen App in sichtbarem Text (Seiten, Blätter Alter, Stress und Werte, Einstellungen)', !funde.length, funde.join(' | '));
+    p.ok('8. kein Name einer anderen App in sichtbarem Text (Seiten, Blätter Alter, Stress und Werte, Blätter von Cardio, Einstellungen)', !funde.length, funde.join(' | '));
     if (fehler.length) p.ok('8. ohne Seitenfehler', false, fehler.join(' | '));
     await browser.close();
   }

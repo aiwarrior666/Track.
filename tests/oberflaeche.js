@@ -1,7 +1,7 @@
 // Oberfläche: Funde des Audits v329 (AUDIT-V329.md), je Fund eine Prüfung, die am Stand v329 rot ist.
 // Mit ALT=<ordner mit index.html> läuft dieselbe Reihe gegen einen älteren Stand (muss dort rot sein).
 // Die Uhr steht fest: Mittwoch, 9.12.2026, 10:00. Alle Werte sind erfunden.
-const { pad, oeffnen, bereich, gespeichert, blaetterZu, pruefer, lauf } = require('./lib');
+const { pad, oeffnen, bereich, cardioBlatt, gespeichert, blaetterZu, pruefer, lauf } = require('./lib');
 const URL = process.env.ALT ? 'file://' + process.env.ALT.replace(/\/$/, '') + '/index.html' : undefined;
 const UHR = new Date(2026, 11, 9, 10, 0);
 const vor = n => { const d = new Date(2026, 11, 9 - n, 12); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -13,8 +13,8 @@ const reiter = async (page, b, v) => { await bereich(page, b); const k = await p
 /* Beschriftung eines Graphen mit eigener Spalte: Werte links, Daten unten (Text, Stelle, Strich) */
 const achse = (page, sel) => page.evaluate(q => { const s = document.querySelector(q); if (!s) return null; const t = [...s.querySelectorAll('text.g-ax')], d = t.filter(e => e.getAttribute('text-anchor')), st = [...s.querySelectorAll('.g-tick')];
   return { y: t.filter(e => !e.getAttribute('text-anchor')).map(e => e.textContent), d: d.map(e => e.textContent), letztes: +d[d.length - 1].getAttribute('x'), strich: +st[st.length - 1].getAttribute('x1') }; }, sel);
-/* Seite eines Laufs öffnen (Cardio, Liste „Läufe“) */
-const laufAuf = async (page, id) => { await blaetterZu(page); await reiter(page, 'training', 'cardio'); const q = '#v-training [data-t="lauf"][data-id="' + id + '"]'; if (!(await page.$(q))) { await page.click('#v-training [data-fold="laeufe"]'); await kurz(page, 100); } await page.click(q); await kurz(page, 350); };
+/* Seite eines Laufs öffnen (Cardio, seit dem großen Umbau 25.12. die Liste im Blatt „Alle Läufe“) */
+const laufAuf = async (page, id) => { await blaetterZu(page); await cardioBlatt(page); await page.click('#an-body [data-t="lauf"][data-id="' + id + '"]'); await kurz(page, 350); };
 const einmalig = l => l.length >= 2 && new Set(l).size === l.length;
 
 lauf(async () => {
@@ -81,8 +81,8 @@ lauf(async () => {
     p.ok('… Gegenfall Trabpausen: die Achse zeigt sie ganz (7:30)', b && b.t[1] === '7:30', b && b.t.join(' bis '));
     p.ok('Lauf ohne Strecke: kein Hinweis auf eine Karte, die es nicht gibt', a && !/Stelle auf der Karte/.test(a.txt));
     /* Tempoläufe ohne Uhrwerte, gewählt ist die Schrittfrequenz: Die Karte zeigt den ersten vorhandenen Wert statt „Ab zwei Läufen …“ */
-    const x = await auf(leer({ T: { runs, hk: {}, vo: {}, kp: {} }, E: { cArt: 'tp', cMet: 'sf' } })); await reiter(x.page, 'training', 'cardio');
-    const t = await x.page.$eval('#v-training', e => (/Ab zwei Läufen/.test(e.innerText) ? 'leer' : 'ok') + ' ' + [...e.querySelectorAll('svg')].map(q => q.getAttribute('aria-label')).filter(q => /der letzten/.test(q || '')).join());
+    const x = await auf(leer({ T: { runs, hk: {}, vo: {}, kp: {} }, E: { cArt: 'tp', cMet: 'sf' } })); await cardioBlatt(x.page);
+    const t = await x.page.$eval('#an-body', e => (/Ab zwei Läufen/.test(e.innerText) ? 'leer' : 'ok') + ' ' + [...e.querySelectorAll('svg')].map(q => q.getAttribute('aria-label')).filter(q => /der letzten/.test(q || '')).join());
     p.ok('Karte „Letzte Läufe“: ohne den gewählten Uhrwert zeigt sie die Pace', t === 'ok Pace der letzten 2 Läufe', t);
     await x.browser.close();
   }
@@ -90,8 +90,8 @@ lauf(async () => {
     /* Statistik im Jahr: bei der Pace steht der schnellste Monat oben */
     const runs = {}; [9, 10, 11].forEach((m, i) => { runs['p' + i] = { d: '2026-' + pad(m) + '-05', m: 5000, s: 1800 - i * 150, a: 'z2' }; });
     const { browser, page } = await auf(leer({ T: { runs, hk: {}, vo: {}, kp: {} }, E: { cArt: 'z2', cStat: 'pace' } }));
-    await reiter(page, 'training', 'cardio'); await page.evaluate(() => { const b = document.querySelector('#v-training [data-t="mode"][data-m="year"], #v-training [data-t="mode"][data-v="year"]'); if (b) b.click(); }); await kurz(page, 300);
-    const t = await page.evaluate(() => { const s = [...document.querySelectorAll('#v-training svg')].find(x => /Pace pro Monat/.test(x.getAttribute('aria-label') || '')); if (!s) return null; return [...s.querySelectorAll('text')].filter(e => /^\d+:\d\d$/.test(e.textContent)).map(e => [+e.getAttribute('y'), e.textContent]).sort((a, b) => a[0] - b[0]).map(q => q[1]); });
+    await cardioBlatt(page); await page.click('#an-body [data-t="mode"][data-v="year"]'); await kurz(page, 300);
+    const t = await page.evaluate(() => { const s = [...document.querySelectorAll('#an-body svg')].find(x => /Pace pro Monat/.test(x.getAttribute('aria-label') || '')); if (!s) return null; return [...s.querySelectorAll('text')].filter(e => /^\d+:\d\d$/.test(e.textContent)).map(e => [+e.getAttribute('y'), e.textContent]).sort((a, b) => a[0] - b[0]).map(q => q[1]); });
     const sek = q => { const z = q.split(':'); return +z[0] * 60 + +z[1]; };
     p.ok('Pace pro Monat: oben steht die schnellere Pace, wie auf jeder anderen Kurve', t && t.length >= 2 && sek(t[0]) < sek(t[t.length - 1]), t && t.join(' '));
     await browser.close();

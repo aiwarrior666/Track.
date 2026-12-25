@@ -1,7 +1,7 @@
 // Ablauf über die Oberfläche: Sicherung einlesen, in jedem Bereich etwas eintragen, prüfen was gespeichert ist.
 // Planer und Finanzen sind ausgebaut (19.12.): Dort wird nichts mehr eingetragen; ihre Daten aus der Sicherung (Konten, Buchungen, Notizen) müssen alle Einträge und das Neuladen überstehen.
 const fs = require('fs'), os = require('os'), path = require('path');
-const { oeffnen, bereich, gespeichert, pruefer, lauf, tag } = require('./lib');
+const { oeffnen, bereich, cardio, cardioBlatt, gespeichert, pruefer, lauf, tag } = require('./lib');
 const { beispiel, alsSicherung } = require('./daten');
 
 lauf(async () => {
@@ -19,7 +19,7 @@ lauf(async () => {
   await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-w="add"]'); await page.fill('#w-val', '79,9'); await page.click('#w-save'); await page.waitForTimeout(150);
   P.ok('Gewicht 79,9 kg gespeichert', (await gespeichert(page)).W.entries[heute] === 79.9);
 
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="add"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="add"]').click(); });
+  await cardio(page); await page.click('#v-training [data-t="add"]');   // seit 25.12. eine Zeile auf der Seite selbst
   await page.fill('#t-km', '5,2'); await page.fill('#t-min', '28'); await page.fill('#t-sec', '30'); await page.click('#t-save'); await page.waitForTimeout(150);
   P.ok('Lauf 5,2 km in 28:30 gespeichert', Object.values((await gespeichert(page)).T.runs).some(r => r && r.m === 5200 && r.s === 1710 && r.d === heute));
 
@@ -42,10 +42,13 @@ lauf(async () => {
   await b.page.reload(); await b.page.waitForTimeout(400);   // oeffnen() spielt die Daten nach dem Laden ein: Erst dieser Start liest sie
   const nachStart = (await gespeichert(b.page)).T.runs, da = Object.keys(nachStart).filter(i => nachStart[i]);
   P.ok('Start: Laufband-Läufe sind aus dem Speicher gelöscht, der Lauf draußen bleibt (ohne Felder für Art und Steigung)', da.join() === 'a3' && !('k' in nachStart.a3) && !('inc' in nachStart.a3) && nachStart.a3.m === 5000, JSON.stringify(nachStart));
-  await bereich(b.page, 'training'); await b.page.click('#v-training .subtabs [data-v="cardio"]'); await b.page.waitForTimeout(150);
-  const seite = await b.page.evaluate(() => document.querySelector('#v-training').innerText.replace(/\s+/g, ' '));
-  P.ok('Cardio: ein Lauf, 5,0 km; kein Filter „Outdoor / Laufband / Alle“, kein Wort „Laufband“', seite.includes('1 Lauf') && seite.includes('5,0') && !(await b.page.$('#v-training [data-t="kind"]')) && !seite.includes('Laufband') && !seite.includes('Outdoor'), seite.slice(0, 300));
-  await b.page.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="add"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="add"]').click(); });   // seit v213 ohne Plus oben: die Zeile „Lauf eintragen“ in der Klappzeile „Läufe“
+  /* Seit dem großen Umbau (25.12.) an zwei Stellen: auf der Seite (eine Laufkarte, „Alle Läufe 1“) und im Blatt „Alle Läufe“ mit der Zahl des Monats */
+  await cardio(b.page); const inhalt = q => b.page.evaluate(q => document.querySelector(q).innerText.replace(/\s+/g, ' '), q), frei = t => !t.includes('Laufband') && !t.includes('Outdoor');
+  const seite = await inhalt('#v-training'), karten = await b.page.$$eval('#v-training .c-lk', l => l.map(e => e.dataset.id).join());
+  P.ok('Cardio: ein Lauf, 5,0 km; kein Filter „Outdoor / Laufband / Alle“, kein Wort „Laufband“', karten === 'a3' && /Alle Läufe 1( |$)/.test(seite) && seite.includes('5,0') && !(await b.page.$('#v-training [data-t="kind"]')) && frei(seite), karten + ' · ' + seite.slice(0, 300));
+  await cardioBlatt(b.page); const blattL = await inhalt('#an-body');
+  P.ok('… ebenso im Blatt „Alle Läufe“: 1 Lauf, 5,0 km', blattL.includes('1 Lauf ') && blattL.includes('5,0') && !(await b.page.$('#an-body [data-t="kind"]')) && frei(blattL), blattL.slice(0, 300));
+  await b.page.click('#an-body [data-t="add"]');   // die Zeile „Lauf eintragen“ in der Liste des Blatts
   P.ok('Blatt „Lauf eintragen“: keine Wahl der Art, keine Steigung', !(await b.page.$('#t-kind')) && !(await b.page.$('#t-inc')) && await b.page.isVisible('#t-km'));
   await b.page.fill('#t-km', '6'); await b.page.fill('#t-min', '30'); await b.page.click('#t-save'); await b.page.waitForTimeout(150);
   const neuL = Object.values((await gespeichert(b.page)).T.runs).filter(Boolean);

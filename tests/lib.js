@@ -47,6 +47,11 @@ async function oeffnen(o = {}) {
 const text = (page, sel) => page.evaluate(q => [...document.querySelectorAll(q)].map(e => e.innerText.replace(/\s+/g, ' ').trim()).join(' | '), sel);
 /* Ein offenes Blatt einer Ebene (ansheet, v278) deckt die Leiste wie jedes Blatt; zum Wechseln des Bereichs schließen die Tests es vorher */
 const bereich = async (page, name) => { await page.evaluate(() => { const d = document.querySelector('#ansheet'); if (d && d.open) d.close(); }); return page.click('.tab[data-view="' + name + '"]'); };
+/* Cardio seit dem großen Umbau (25.12.): Auf der Seite stehen „Diese Woche“, der Filter und höchstens vier Laufkarten. Was bis v349 die Seite selbst war (Art, Nächster Lauf, Wochenleiste, Monat und Jahr,
+   Kacheln, Graph, Klappzeilen „Letzter Lauf“ und „Läufe“), steht im Blatt „Alle Läufe“ (#an-body, „Läufe“ dort von Anfang an offen); Wochen und Bestzeiten sind eigene Blätter.
+   cardio() geht von jeder Stelle auf die Seite, cardioBlatt() in eines ihrer Blätter: laeufe, wochen oder best. */
+const cardio = async page => { await bereich(page, 'training'); if (await page.$('#v-training .subtabs [data-v="cardio"]')) await page.click('#v-training .subtabs [data-v="cardio"]'); await page.waitForTimeout(80); };
+const cardioBlatt = async (page, was = 'laeufe') => { await cardio(page); await page.click('#v-training [data-t="ceb"][data-v="' + was + '"]'); await page.waitForSelector('#ansheet[open] #an-body > *'); await page.waitForTimeout(80); };
 const gespeichert = page => page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1') || '{}'));
 const blaetterZu = page => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
 /* Zahl im Blatt „Zahl wählen“ (Gewicht, Wiederholungen, Ziel im laufenden Training): Knopf antippen, Ziffern über die Tastatur des Rechners, Enter übernimmt */
@@ -111,4 +116,4 @@ function pruefer(name) {
 /* Fängt Abbrüche ab (z. B. Knopf nicht gefunden), damit der Test eine lesbare Meldung liefert */
 function lauf(fn) { fn().catch(e => { console.log('  ABBRUCH ' + String(e.message).split('\n')[0] + (process.env.STAPEL ? '\n' + e.stack : '')); process.exit(1); }); }
 
-module.exports = { APP, REIHEN, tag, monat, zahl, pad, oeffnen, text, bereich, gespeichert, blaetterZu, zahlWahl, einstellungen, einstSeite, einstZeilen, nachOben, nachUnten, wischen, pruefer, lauf };
+module.exports = { APP, REIHEN, tag, monat, zahl, pad, oeffnen, text, bereich, cardio, cardioBlatt, gespeichert, blaetterZu, zahlWahl, einstellungen, einstSeite, einstZeilen, nachOben, nachUnten, wischen, pruefer, lauf };

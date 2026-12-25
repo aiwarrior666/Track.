@@ -1,7 +1,7 @@
 // Haptik und Druck (v81, iPhone-App ab 0.8): Die App schickt der iPhone-Hülle, was passiert ist („haptik“ mit w = wahl, leicht, mittel, erfolg, fehler).
 // Dazu: Blätter fahren beim Schließen kurz weg (nur ohne „Bewegung reduzieren“), und jede antippbare Fläche antwortet auf den Finger.
 // Die Uhr steht auf dem 15. des laufenden Monats, 12 Uhr: So hängt nichts vom Tag ab, an dem die Reihe läuft.
-const { monat, pad, oeffnen, bereich, gespeichert, pruefer, lauf } = require('./lib');
+const { monat, pad, oeffnen, bereich, cardio, cardioBlatt, gespeichert, pruefer, lauf } = require('./lib');
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 const M = monat(0), am = t => M + '-' + pad(t), UHR = new Date(+M.slice(0, 4), +M.slice(5) - 1, 15, 12);
@@ -85,10 +85,20 @@ lauf(async () => {
 
   // Gym: Plan starten und Satz abhaken
   await bereich(page, 'training'); await page.click('#v-training [data-t="sub"][data-v="cardio"]'); await hap();   // Gym ist seit v86 schon gewählt: erst zu Cardio, dann zurück
+  /* Cardio seit dem großen Umbau (25.12.): Filter der Laufkarten, Blatt „Alle Läufe“ mit Klappzeile und Pfeil; ein Tipp auf den schon gewählten Filter bleibt still */
+  await page.click('#v-training [data-t="cfi"][data-v="h"]');
+  await soll('Filter „Hart“: „wahl“', 'wahl');
+  await page.click('#v-training [data-t="cfi"][data-v="h"]');
+  await soll('schon gewählter Filter: nichts', '');
+  await page.click('#v-training [data-t="ceb"][data-v="laeufe"]'); await hap(); await page.click('#an-body [data-fold="laeufe"]');
+  await soll('Klappzeile im Blatt „Alle Läufe“: „wahl“', 'wahl');
+  await page.click('#an-body .mnav [data-m="prev"]');
+  await soll('Pfeil zum Monat davor im Blatt: „wahl“', 'wahl');
+  await page.click('#an-close'); await soll('Blatt mit dem Kreuz schließen: nichts', '');
   await page.click('#v-training [data-t="sub"][data-v="kraft"]');
   await soll('Umschalter „Gym“: „wahl“', 'wahl');
   // Pläne stehen in der Monatsansicht: zurück von „Jahr“ auf „Monat“
-  await page.click('#v-training .seg2.mini button[aria-pressed="false"]'); await hap();
+  await page.click('#v-training [data-t="mode"][data-v="month"]'); await hap();
   await page.click('#v-training [data-k="start"]');
   await soll('Plan starten: „mittel“', 'mittel');
   await page.click('#l-items .chk');
@@ -97,7 +107,9 @@ lauf(async () => {
   await browser.close();
 
   // --- Blatt schließen mit Bewegung: Es fährt weg und ist erst danach zu ---
-  o = await oeffnen({ daten: daten(), uhr: UHR, skript: huelle, bewegung: true });
+  /* Dazu eine Gym-Einheit im laufenden Monat: Klappzeile „Monate“ und Balken im Gym-Jahr, an denen seit dem großen Umbau (25.12.) die Bewegung auf der Seite geprüft wird (vorher an Cardio) */
+  const mitGym = daten(); mitGym.K.log[am(10)] = { a: [[50, 8], [50, 8]] }; mitGym.K.meta[am(10)] = { dur: 1800, plan: 'p' };
+  o = await oeffnen({ daten: mitGym, uhr: UHR, skript: huelle, bewegung: true });
   ({ browser, page, fehler } = o);
   const blatt = () => page.evaluate(() => { const d = document.querySelector('#v-gewicht') && [...document.querySelectorAll('dialog')].find(x => x.contains(document.querySelector('#w-val'))); return { offen: d.open, zu: d.classList.contains('zu'), name: getComputedStyle(d).animationName }; });
   await bereich(page, 'gewicht'); await page.waitForTimeout(400);
@@ -129,16 +141,19 @@ lauf(async () => {
   P.ok('„Rückgängig“ holt den Eintrag zurück (wieder 5)', Object.values((await gespeichert(page)).W.entries).filter(v => typeof v === 'number').length === 5);
 
   await page.click('#an-close'); await page.waitForTimeout(350);
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.waitForTimeout(350);   // Klappzeile „Läufe“ (bis v332 „Einträge“ im Gewicht)
 
   // --- Druck: Zeilen dunkeln ab, das Kreuz wird blasser (gedrückt gehalten, im Test mit der Maus) ---
-  const zeile = await page.$('#v-training [data-fold="laeufe"]'); await page.evaluate(() => document.querySelector('#v-training [data-fold="laeufe"]').scrollIntoView({ block: 'center' })); await page.waitForTimeout(150); const kasten = await zeile.boundingBox();
-  const farbe = () => page.evaluate(() => getComputedStyle(document.querySelector('#v-training [data-fold="laeufe"]').parentElement).backgroundColor);
-  const ruhig = await farbe();
-  await page.mouse.move(kasten.x + 40, kasten.y + kasten.height / 2); await page.mouse.down(); await page.waitForTimeout(150);
-  const gedrueckt = await farbe();
-  await page.mouse.up(); await page.waitForTimeout(250);
-  P.ok('Klappzeile gedrückt: Fläche wird dunkler, losgelassen wieder wie vorher', gedrueckt !== ruhig && /rgba?\(/.test(gedrueckt), ruhig + ' → ' + gedrueckt);
+  /* Klappzeile „Läufe“ (bis v332 „Einträge“ im Gewicht), seit 25.12. im Blatt „Alle Läufe“; dazu die Zeile „Alle Läufe“ auf der Seite selbst und „Monate“ im Gym-Jahr. Losgelassen wird neben der Zeile (kein Tipp) */
+  const gymJahr = async () => { await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]'); await page.waitForTimeout(80); await page.click('#v-training [data-t="mode"][data-v="year"]'); await page.waitForTimeout(350); };
+  for (const [name, hin, sel] of [['„Läufe“ im Blatt', () => cardioBlatt(page), '#an-body [data-fold="laeufe"]'], ['„Alle Läufe“ auf der Seite Cardio', () => cardio(page), '#v-training [data-t="ceb"][data-v="laeufe"]'], ['Klappzeile „Monate“ im Gym', gymJahr, '#v-training [data-fold="gymMonate"]']]) {
+    await hin(); await page.waitForTimeout(400); await page.evaluate(q => document.querySelector(q).scrollIntoView({ block: 'center' }), sel); await page.waitForTimeout(150); const kasten = await (await page.$(sel)).boundingBox();
+    const farbe = () => page.evaluate(q => getComputedStyle(document.querySelector(q).parentElement).backgroundColor, sel), ruhig = await farbe();
+    await page.mouse.move(kasten.x + 40, kasten.y + kasten.height / 2); await page.mouse.down(); await page.waitForTimeout(150);
+    const gedrueckt = await farbe();
+    await page.mouse.move(kasten.x + 40, kasten.y - 60); await page.mouse.up(); await page.waitForTimeout(250); const danach = await farbe();
+    P.ok(name + ' gedrückt: Fläche wird dunkler, losgelassen wieder wie vorher', gedrueckt !== ruhig && /rgba?\(/.test(gedrueckt) && danach === ruhig, ruhig + ' → ' + gedrueckt + ' → ' + danach);
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await page.waitForTimeout(100);
+  }
   // Zeile mit eigenem Knopf: Ein Druck auf den Text dunkelt die ganze Zeile ab, ein Druck auf den Knopf darin nicht (er antwortet nur selbst).
   // Bis v309 an einer Notiz mit ihrem Kreis; seit dem Ausbau des Planers an der Zeile zum Ordner der Sicherung mit ihrem „i“ (Einstellungen, nur in der iPhone-App).
   // Losgelassen wird über der Überschrift des Blatts: weder ein Tipp auf die Zeile noch einer neben das Blatt.
@@ -158,32 +173,35 @@ lauf(async () => {
   await page.click('#es-close'); await page.waitForTimeout(400);
   // --- Bewegung im Kleinen (v83) ---
   // Klappzeile: auf = sofort gezeichnet, die Liste wächst über ihre Höhe; zu = erst schrumpfen, dann zeichnen
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.waitForTimeout(400);
-  const klapp = () => page.evaluate(() => { const b = document.querySelector('#v-training [data-fold="laeufe"]'), u = b.closest('ul'); const n = u.nextElementSibling; return { auf: b.getAttribute('aria-expanded'), zeilen: document.querySelectorAll('#v-training [data-t="lauf"]').length, hoehe: u.style.height !== '' || !!(n && n.classList.contains('nach') && n.style.height !== '') }; });
-  await page.click('#v-training [data-fold="laeufe"]');
+  // Seit dem großen Umbau (25.12.) an „Monate“ im Gym-Jahr: „Läufe“ steht in einem Blatt, und dort klappt nichts mit Bewegung (wie „Einträge“ im Gewicht)
+  await gymJahr();
+  const klapp = () => page.evaluate(() => { const b = document.querySelector('#v-training [data-fold="gymMonate"]'), u = b.closest('ul'); const n = u.nextElementSibling; return { auf: b.getAttribute('aria-expanded'), zeilen: document.querySelectorAll('#v-training [data-t="goto"]').length, hoehe: u.style.height !== '' || !!(n && n.classList.contains('nach') && n.style.height !== '') }; });
+  await page.click('#v-training [data-fold="gymMonate"]');
   let k = await klapp();
   P.ok('aufklappen, gleich danach: Zeilen sind da, die Liste fährt noch (feste Höhe)', k.auf === 'true' && k.zeilen > 0 && k.hoehe, JSON.stringify(k));
   await page.waitForTimeout(320); k = await klapp();
   P.ok('0,3 s später: Höhe wieder frei', k.auf === 'true' && k.zeilen > 0 && !k.hoehe, JSON.stringify(k));
-  await page.click('#v-training [data-fold="laeufe"]');
+  await page.click('#v-training [data-fold="gymMonate"]');
   k = await klapp();
   P.ok('zuklappen, gleich danach: Pfeil schon zu, Zeilen noch da, die Liste fährt', k.auf === 'false' && k.zeilen > 0 && k.hoehe, JSON.stringify(k));
   await page.waitForTimeout(320); k = await klapp();
   P.ok('0,3 s später: Zeilen weg, Höhe frei', k.auf === 'false' && k.zeilen === 0 && !k.hoehe, JSON.stringify(k));
-  // Balken: Nach dem Wechsel des Teils trägt die Ansicht 0,7 s lang „neu“, der Balken des Ziels wächst; danach ist die Klasse weg.
-  // Seit v269 am Monatsziel von Cardio (die Zielkarte im Gewicht mit Balken gibt es in Design A nicht mehr)
-  await bereich(page, 'gewicht'); await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');
-  const bal = () => page.evaluate(() => ({ neu: document.querySelector('#v-training').classList.contains('neu'), name: getComputedStyle(document.querySelector('#v-training .soll i')).animationName }));
+  // Balken: Nach dem Wechsel des Bereichs trägt die Ansicht 0,7 s lang „neu“, die Balken wachsen; danach ist die Klasse weg und nichts läuft mehr.
+  // Bis v349 am Monatsziel von Cardio; es steht seit dem großen Umbau (25.12.) im Blatt „Alle Läufe“. Seitdem an den Balken im Gym-Jahr (Einheiten pro Monat): Sie wachsen aus der Grundlinie (scaleY von 0)
+  await bereich(page, 'gewicht'); await bereich(page, 'training');
+  const bal = () => page.evaluate(() => { const b = [...document.querySelectorAll('#v-training svg.balken .g-pos')], a = b.map(e => e.getAnimations().map(x => x.effect.getKeyframes()[0].transform).join()); return { neu: document.querySelector('#v-training').classList.contains('neu'), balken: b.length, name: [...new Set(a)].join('|') }; });
   let ba = await bal();
-  P.ok('Teil geöffnet: Balken des Ziels wächst („wachs“)', ba.neu && ba.name === 'wachs', JSON.stringify(ba));
+  P.ok('Bereich geöffnet: Die Balken wachsen (scaleY von 0)', ba.neu && ba.balken > 0 && ba.name === 'scaleY(0)', JSON.stringify(ba));
   await page.waitForTimeout(900); ba = await bal();
-  P.ok('0,9 s später: Klasse „neu“ weg, nichts wächst noch einmal', !ba.neu && ba.name === 'none', JSON.stringify(ba));
+  P.ok('0,9 s später: Klasse „neu“ weg, nichts wächst noch einmal', !ba.neu && ba.balken > 0 && ba.name === '', JSON.stringify(ba));
   // Umschalter Monat/Jahr: Die Markierung ist ein eigenes Teil (seit dem Glas der Ring ohne Fläche) und startet dort, wo sie vorher stand („Monat“ steht links von „Jahr“: Start links, also ein negativer Versatz)
-  await bereich(page, 'training'); await page.waitForTimeout(300);
-  await page.click('#v-training .seg2.mini button[aria-pressed="false"]');
-  const um = await page.evaluate(() => { const b = document.querySelector('#v-training .seg2.mini button[aria-pressed="true"]'), v = getComputedStyle(b, '::before');
-    return { text: b.textContent.trim(), gleit: b.classList.contains('gleit'), von: parseFloat(b.style.getPropertyValue('--von')), name: v.animationName, flaeche: v.backgroundColor, ring: /gradient/.test(v.backgroundImage) && /gradient/.test(v.maskImage || v.webkitMaskImage || ''), knopf: getComputedStyle(b).backgroundColor }; });
-  P.ok('„Jahr“ gewählt: Markierung gleitet von links herüber', um.text === 'Jahr' && um.gleit && um.von < 0 && um.name === 'gleit' && um.flaeche === 'rgba(0, 0, 0, 0)' && um.ring && um.knopf === 'rgba(0, 0, 0, 0)', JSON.stringify(um));
+  // Geprüft auf der Seite Gym und im Blatt „Alle Läufe“ (25.12.); dort beginnt die Ansicht immer mit „Monat“
+  for (const [wo, hin, W] of [['Gym', async () => { await bereich(page, 'training'); await page.click('#v-training [data-t="mode"][data-v="month"]'); }, '#v-training'], ['Blatt „Alle Läufe“', () => cardioBlatt(page), '#an-body']]) {
+  await hin(); await page.waitForTimeout(300);
+  await page.click(W + ' .seg2.mini button[aria-pressed="false"]');
+  const um = await page.evaluate(W => { const b = document.querySelector(W + ' .seg2.mini button[aria-pressed="true"]'), v = getComputedStyle(b, '::before');
+    return { text: b.textContent.trim(), gleit: b.classList.contains('gleit'), von: parseFloat(b.style.getPropertyValue('--von')), name: v.animationName, flaeche: v.backgroundColor, ring: /gradient/.test(v.backgroundImage) && /gradient/.test(v.maskImage || v.webkitMaskImage || ''), knopf: getComputedStyle(b).backgroundColor }; }, W);
+  P.ok(wo + ', „Jahr“ gewählt: Markierung gleitet von links herüber', um.text === 'Jahr' && um.gleit && um.von < 0 && um.name === 'gleit' && um.flaeche === 'rgba(0, 0, 0, 0)' && um.ring && um.knopf === 'rgba(0, 0, 0, 0)', JSON.stringify(um)); }
   P.ok('mit Bewegung: kein Fehler', !fehler.length, fehler.join(' · '));
   await P.ende(browser, []);
 });

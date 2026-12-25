@@ -1,7 +1,7 @@
 // Darstellung (v287, Durchgang durch die ganze App): je behobenem Fehler seine Messung. Keine Rechnung, nur Lage und Aussehen:
 // Fuß der Blätter mit Löschen-Knopf, Auswahlmenü im Bild, Abstände in den Blättern Alter und Schlaf, Punkt im 30-Tage-Verlauf in der Karte,
 // Feld für den Schlüssel des Servers, „Seite anpassen“, Fortschritt bei 320 px. (Der Name einer neuen Kategorie gehörte zu den Finanzen, ausgebaut 19.12.)
-const { tag, oeffnen, bereich, pruefer, lauf } = require('./lib');
+const { tag, oeffnen, bereich, cardioBlatt, pruefer, lauf } = require('./lib');
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 /* 60 Tage aus Health mit Nacht und Phasen, VO2max je Woche, acht Läufe mit Details (dann steht in Cardio das Auswahlmenü), ein Plan mit zwei Einheiten (dann steht im Gym der Startknopf mit „Zuletzt …“ darunter) */
@@ -38,19 +38,18 @@ lauf(async () => {
     await zu(page);
 
     /* 2. Cardio, „Letzte Läufe“: Das Auswahlmenü rechts im Kopf der Karte bleibt im Bild (vorher ragte es über den rechten Rand) */
-    await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz(page);
-    await page.click('#v-training [data-blk="div-card-chart"] .pull-k'); await kurz(page);
-    const menu = await page.evaluate(() => { const r = document.querySelector('#v-training [data-blk="div-card-chart"] .pull-m').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth]; });
+    await cardioBlatt(page); await kurz(page);   // seit dem großen Umbau (25.12.) im Blatt „Alle Läufe“
+    await page.click('#an-body [data-blk="div-card-chart"] .pull-k'); await kurz(page);
+    const menu = await page.evaluate(() => { const r = document.querySelector('#an-body [data-blk="div-card-chart"] .pull-m').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth]; });
     p.ok('Cardio: Auswahlmenü ganz im Bild' + B, menu[0] >= 0 && menu[1] <= menu[2], menu.join(' '));
     /* Audit 20./21.12. (T2b-2): Auch nach unten: Jede Zeile des offenen Menüs ist zu treffen (bis v320 klappte es unter die Leiste und aus dem Bild; 5 von 9 Zeilen). Gemessen mit
        elementFromPoint in der Mitte jeder Zeile, ohne vorher zu rollen. */
-    const treff = await page.evaluate(() => { const bs = [...document.querySelectorAll('#v-training [data-blk="div-card-chart"] .pull-m button')]; return [bs.filter(b => { const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === b || b.contains(t)); }).length, bs.length]; });
+    const treff = await page.evaluate(() => { const bs = [...document.querySelectorAll('#an-body [data-blk="div-card-chart"] .pull-m button')]; return [bs.filter(b => { const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === b || b.contains(t)); }).length, bs.length]; });
     p.ok('Cardio: jede Zeile des Auswahlmenüs zu treffen' + B, treff[1] >= 5 && treff[0] === treff[1], treff.join(' von '));
-    await page.click('#v-training [data-blk="div-card-chart"] .pull-k'); await kurz(page);
+    await page.click('#an-body [data-blk="div-card-chart"] .pull-k'); await kurz(page);
     /* Audit 20./21.12. (T2b-1, T2b-3): Seite des Laufs, „Abschnitte“: Kein Balken liegt über seiner Zahl (bis v320 deckte der rote Balken von km 5 „+25 s“ um 33 px zu);
        die Legende der Färbung bleibt im Blatt (bis v320 ragte sie bei 320 px 48 px hinaus). */
-    { if (!(await page.$('#v-training [data-t="lauf"][data-id="rk"]'))) { await page.click('#v-training [data-fold="laeufe"]'); await kurz(page); }
-      await page.click('#v-training [data-t="lauf"][data-id="rk"]'); await page.waitForTimeout(350);
+    { await page.click('#an-body [data-t="lauf"][data-id="rk"]'); await page.waitForTimeout(350);
       const ab = await page.evaluate(() => { const z = [...document.querySelectorAll('#ansheet .l-tab .l-tz:not(.l-tk)')].map(row => { const i = row.querySelector('.l-dv i').getBoundingClientRect(), sm = row.querySelector('.l-dv small'), rg = document.createRange(); rg.selectNodeContents(sm); const t = rg.getBoundingClientRect(); return Math.max(0, Math.min(i.right, t.right) - Math.max(i.left, t.left)); });
         const l = document.querySelector('#ansheet .l-leg'), d = document.querySelector('#ansheet').getBoundingClientRect(); return [z.length, z.filter(v => v > 0.5).length, l ? Math.round(l.getBoundingClientRect().right) <= Math.round(d.right) : true]; });
       p.ok('Lauf: sechs Abschnitte, kein Balken über seiner Zahl, Legende im Blatt' + B, ab[0] === 6 && ab[1] === 0 && ab[2] === true, ab.join(' '));

@@ -1,6 +1,6 @@
 // Klappzeilen: Verläufe und Stammdaten sind je eine eingeklappte Zeile mit Anzahl, „Hinzufügen“ sitzt als Plus in der Überschrift
 // oder als letzte Zeile der aufgeklappten Liste, Heute zeigt die Kurzfassung. Auf und zu liegt in einem Zustand (fo) mit einem Weg (data-fold).
-const { oeffnen, text, bereich, pruefer, lauf, blaetterZu, zahlWahl, tag, monat } = require('./lib');
+const { oeffnen, text, bereich, cardio, cardioBlatt, pruefer, lauf, blaetterZu, zahlWahl, tag, monat } = require('./lib');
 const { beispiel } = require('./daten');
 
 /* Beispieldaten, ergänzt um das, was sonst vom Kalendertag abhinge oder fehlt: ein Lauf und eine Einheit von heute (am Monatsersten gäbe es
@@ -39,7 +39,7 @@ const flaechen = () => [...document.querySelectorAll(document.querySelector('#an
    view: Überstand des Bereichs samt unsichtbarer Tippflächen (::after),
    er darf in den Seitenrand (rand) reichen, aber nicht über den Bildschirm hinaus. */
 const breiten = () => {
-  const s = document.querySelector('#scroll'), v = document.querySelector('.view:not([hidden])'), r = v.getBoundingClientRect();
+  const blatt = document.querySelector('#ansheet').open, s = document.querySelector(blatt ? '#ansheet' : '#scroll'), v = document.querySelector(blatt ? '#an-body' : '.view:not([hidden])'), r = v.getBoundingClientRect();   // seit 25.12. liegt „Alle Läufe“ in einem Blatt
   const raus = [...v.querySelectorAll('*')].filter(el => { const q = el.getBoundingClientRect(); return q.width > 0 && !el.closest('.a-graph') &&   // randlose Graphen (v269, Design A) reichen absichtlich bis an den Bildschirmrand, nie darüber
     (q.right > r.right + 0.5 || q.left < r.left - 0.5); }).length;
   /* Teile einer Leiste (v148, „Übungen | Einheiten“) zählen nicht als zu: Dort ist immer nur einer offen */
@@ -55,22 +55,31 @@ lauf(async () => {
   let { browser, page, fehler } = await oeffnen({ daten: d });
   const kurz = () => page.waitForTimeout(120);
   const z = sel => page.$$eval(sel, l => l.length);
-  const zeit = async (wo, v) => { await page.click('#v-' + wo + ' [data-t="mode"][data-v="' + v + '"]'); await kurz(); };
-  const tipp = async key => { await page.click('.view:not([hidden]) [data-fold="' + key + '"]'); await page.waitForTimeout(60); };
+  const zeit = async (wo, v) => { await page.click(wo + ' [data-t="mode"][data-v="' + v + '"]'); await kurz(); };
+  /* Wo die Klappzeilen stehen: im offenen Blatt einer Ebene (seit dem großen Umbau 25.12. die von Cardio, Blatt „Alle Läufe“), sonst auf der sichtbaren Seite */
+  const tipp = async key => { await page.click(((await page.evaluate(() => document.querySelector('#ansheet').open)) ? '#an-body' : '.view:not([hidden])') + ' [data-fold="' + key + '"]'); await page.waitForTimeout(60); };
   /* Stand einer Klappzeile im sichtbaren Bereich: offen?, Angabe rechts, Zahl der Zeilen darunter. Gezählt werden die Zeilen derselben Liste
      ohne die Klappzeile und ohne Aktionszeilen; steht der Inhalt unter der Liste, zählen dort die Einträge (Gewicht). */
   const stand = key => page.evaluate(k => {
-    const v = document.querySelector('.view:not([hidden])'), b = v.querySelector('[data-fold="' + k + '"]'); if (!b) return null;
+    const v = document.querySelector(document.querySelector('#ansheet').open ? '#an-body' : '.view:not([hidden])'), b = v.querySelector('[data-fold="' + k + '"]'); if (!b) return null;
     const ul = b.closest('ul'), kasten = ul.nextElementSibling, nach = kasten && kasten.classList.contains('nach') ? kasten.firstElementChild : kasten, auf = b.getAttribute('aria-expanded') === 'true';   // seit v83 liegt der Inhalt unter der Liste in einem Kasten (.nach)
     const drunter = !nach ? 0 : nach.classList.contains('mons') ? nach.querySelectorAll('[data-w="edit"]').length : nach.classList.contains('card') ? nach.querySelectorAll('.cat').length : 0;
     return { auf, rechts: b.querySelector('.fold').textContent.trim(), zeilen: [...ul.children].slice(1).filter(li => !li.querySelector('.act') && !li.classList.contains('grp')).length + drunter,   // Überschriften der Gruppen (Übungen im Gym, v99) sind keine Zeilen
       aktionen: [...ul.querySelectorAll('.act')].map(a => a.textContent.trim()), letzte: ul.lastElementChild.textContent.trim() };
   }, key);
   /* Eine Klappzeile: beim ersten Blick zu, ein Tipp klappt auf (Zahl rechts = Zahl der Zeilen, soll = von Hand gerechnet), ein zweiter klappt zu.
-     vorZaehlen klappt vor dem Zählen auf, was in der Liste selbst noch zu ist (die Monate im Gewicht). */
-  const klappe = async (name, key, soll, vorZaehlen) => {
+     vorZaehlen klappt vor dem Zählen auf, was in der Liste selbst noch zu ist (die Monate im Gewicht).
+     offen: Die Zeile ist beim ersten Blick schon auf (seit 25.12. „Läufe“ im Blatt „Alle Läufe“: Wer das Blatt öffnet, will die Läufe sehen); dann zu, auf und wieder in den ersten Stand. */
+  const klappe = async (name, key, soll, vorZaehlen, offen) => {
     const a0 = await stand(key);
     if (!a0) return P.ok(name + ': Klappzeile ist da', false, 'data-fold="' + key + '" fehlt');
+    if (offen) {
+      P.ok(name + ': beim ersten Blick offen, Zahl rechts = Zahl der Zeilen = ' + soll, a0.auf && a0.zeilen === soll && a0.rechts === String(soll), JSON.stringify(a0));
+      await tipp(key); const z1 = await stand(key);
+      P.ok(name + ': ein Tipp klappt zu', !z1.auf && z1.zeilen === 0 && z1.rechts === String(soll), JSON.stringify(z1));
+      await tipp(key); const z2 = await stand(key);
+      return P.ok(name + ': ein zweiter Tipp klappt wieder auf', z2.auf && z2.zeilen === soll && z2.rechts === String(soll), JSON.stringify(z2));
+    }
     P.ok(name + ': beim ersten Blick zu', !a0.auf && a0.zeilen === 0, JSON.stringify(a0));
     await tipp(key); if (vorZaehlen) await vorZaehlen();
     const a1 = await stand(key);
@@ -111,20 +120,22 @@ lauf(async () => {
 
   /* Cardio: die Läufe der Beispieldaten im laufenden Monat (am 18.: vor 1, 4, 8, 12, 17 Tagen) und der von heute → 6. Im Jahr: so viele Monate, wie Läufe haben. */
   const laeufe = Object.values(d.T.runs).map(r => r.d);
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz();
-  await klappe('Cardio „Läufe“', 'laeufe', laeufe.filter(imMonat).length);
-  await zeit('training', 'year');
+  await cardio(page); P.ok('Cardio, die Seite: keine Klappzeile mehr (seit 25.12. im Blatt „Alle Läufe“)', !(await page.$('#v-training [data-fold]')));
+  await cardioBlatt(page); P.ok('Blatt „Alle Läufe“: offen, mit Titel', (await page.isVisible('#ansheet[open]')) && (await text(page, '#an-title')) === 'Alle Läufe', await text(page, '#an-title'));
+  await klappe('Cardio „Läufe“', 'laeufe', laeufe.filter(imMonat).length, null, true);
+  await zeit('#an-body', 'year');
   await klappe('Cardio im Jahr „Monate“', 'cardioMonate', monate(laeufe));
-  await zeit('training', 'month');
+  await zeit('#an-body', 'month');
+  await page.click('#an-close'); await kurz(); await kurz();
 
   /* Gym: vier Übungen (Bankdrücken, Kniebeuge, Klimmzüge, Schulterdrücken); Einheiten des laufenden Monats (am 18.: vor 2, 6, 10, 14 Tagen und heute → 5). */
   const einheiten = Object.keys(d.K.log);
   await page.click('#v-training .subtabs [data-v="kraft"]'); await kurz();
   /* Seit v152 stehen „Übungen“ und „Einheiten“ im Blatt „Plan“, nicht mehr als Klappzeilen im Gym; im Jahr bleibt „Monate“ */
   P.ok('Gym im Monat: keine Klappzeile mehr', !(await page.$('#v-training [data-fold]')));
-  await zeit('training', 'year');
+  await zeit('#v-training', 'year');
   await klappe('Gym im Jahr „Monate“', 'gymMonate', monate(einheiten));
-  await zeit('training', 'month');
+  await zeit('#v-training', 'month');
 
 
   // --- Teil 2: Aufgeklapptes bleibt im Bereich offen und klappt beim Wechsel des Bereichs zu ---
@@ -149,6 +160,13 @@ lauf(async () => {
   /* Ein Eintrag aus dem Blatt: ändern, speichern, das Blatt dahinter bleibt offen und zeigt den neuen Wert */
   await page.click(imJuengsten); await kurz(); const wTag = await page.inputValue('#w-date'); await page.fill('#w-val', '77,75'); await page.click('#w-save'); await kurz(); await kurz();
   P.ok('Gewicht: Eintrag aus dem Blatt geändert, die Liste dahinter steht noch und zeigt ihn', (await page.isVisible('#ansheet[open]')) && (await text(page, '#an-body [data-k="' + wTag + '"]')).includes('77,75'), await text(page, '#an-body [data-k="' + wTag + '"]'));
+  await page.click('#an-close'); await kurz(); await kurz();
+  /* Blatt „Alle Läufe“ (25.12.): „Letzter Lauf“ aufgeklappt und „Läufe“ zugeklappt bleiben so beim Blättern durch die Monate; nach dem Wechsel des Bereichs gilt wieder der erste Blick */
+  await cardioBlatt(page); await tipp('letzterLauf'); await tipp('laeufe');
+  await page.click('#an-body .mnav [data-m="prev"]'); await kurz(); await page.click('#an-body .mnav [data-m="next"]'); await kurz();
+  const fv = [(await stand('letzterLauf')).auf, (await stand('laeufe')).auf];
+  await bereich(page, 'gewicht'); await kurz(); await cardioBlatt(page); const fn = [(await stand('letzterLauf')).auf, (await stand('laeufe')).auf];
+  P.ok('Blatt „Alle Läufe“: Auf- und Zugeklapptes bleibt beim Blättern, nach dem Wechsel des Bereichs wieder der erste Blick', fv.join() === 'true,false' && fn.join() === 'false,true', JSON.stringify([fv, fn]));
   await page.click('#an-close'); await kurz(); await kurz();
 
   // --- Teil 3: die verlegten Aktionen öffnen das richtige Blatt ---
@@ -178,9 +196,10 @@ lauf(async () => {
     if (breite === 320) {
       /* Jede Ansicht einmal mit allem aufgeklappt (min = so viele Klappzeilen müssen dort mindestens offen sein, damit die Prüfung nicht ins Leere läuft) */
       const passt = async (wo, min) => {
-        const zu = '.view:not([hidden]) [data-fold][aria-expanded="false"]:not(.kb-r > [data-fold])', teile = await p.$$('.view:not([hidden]) .kb-r > [data-fold]');
+        const wz = (await p.evaluate(() => document.querySelector('#ansheet').open)) ? '#an-body' : '.view:not([hidden])';
+        const zu = wz + ' [data-fold][aria-expanded="false"]:not(.kb-r > [data-fold])', teile = await p.$$(wz + ' .kb-r > [data-fold]');
         for (let t = 0; t < Math.max(1, teile.length); t++) {   // eine Leiste: jeden Teil einmal offen
-          const teil = '.view:not([hidden]) .kb-r > [data-fold]:nth-child(' + (t + 1) + ')';
+          const teil = wz + ' .kb-r > [data-fold]:nth-child(' + (t + 1) + ')';
           if (teile.length && await p.$(teil + '[aria-expanded="false"]')) { await p.click(teil); await k(); }
           for (let i = 0; i < 60 && await p.$(zu); i++) await p.click(zu);
           await k(); const m = await p.evaluate(breiten);
@@ -189,9 +208,11 @@ lauf(async () => {
       };
       await bereich(p, 'heute'); await passt('Heute', 0);   // seit v106 ohne Klappzeile (die Sicherung liegt in den Einstellungen)
       await bereich(p, 'gewicht'); await passt('Gewicht', 0);   // Einträge seit 22.12. im Blatt
-      await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="cardio"]'); await k(); await passt('Cardio', 1);
-      await p.click('#v-training [data-t="mode"][data-v="year"]'); await k(); await passt('Cardio im Jahr', 1);
-      await p.click('#v-training .subtabs [data-v="kraft"]'); await k(); await passt('Gym im Jahr', 1);   // seit v148 „Monate | Übungen“ in einer Leiste: je Teil eine offene Liste
+      await cardio(p); await passt('Cardio', 0);   // seit 25.12. ohne Klappzeile; die stehen im Blatt „Alle Läufe“
+      await cardioBlatt(p); await passt('Blatt „Alle Läufe“', 2);
+      await p.click('#an-body [data-t="mode"][data-v="year"]'); await k(); await passt('Blatt „Alle Läufe“ im Jahr', 1);
+      await cardioBlatt(p, 'wochen'); await passt('Blatt „Wochen“', 0); await cardioBlatt(p, 'best'); await passt('Blatt „Bestzeiten“', 0);
+      await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="kraft"]'); await k(); await p.click('#v-training [data-t="mode"][data-v="year"]'); await k(); await passt('Gym im Jahr', 1);   // seit v148 „Monate | Übungen“ in einer Leiste: je Teil eine offene Liste
       await p.click('#v-training [data-t="mode"][data-v="month"]'); await k(); await passt('Gym', 0);   // seit v152 ohne Klappzeile (Übungen und Einheiten im Blatt „Plan“)
     }
     await o.browser.close(); o.fehler.forEach(f => P.ok(f + b, false));
@@ -254,22 +275,22 @@ lauf(async () => {
   let uk;   // „Zusammenhänge“ (Heute, Woche) ist mit dem Umschalter ausgebaut; unterKopf prüft unten noch den Satz unter „Plan“
   await bereich(page, 'gewicht');
   /* Die Legende am Gewicht-Graphen (w-leg) ist mit v269 (Design A, randloser Graph) weggefallen; das Stehenbleiben einer offenen Erklärung prüft „Gym im Jahr“ unten */
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz();
-  /* Cardio „Letzter Lauf“ ist seit v66 eine Klappzeile unter dem Graphen. Zu: Tag, Art, Strecke und Zeit, rechts der Vergleich der Effizienz (v67). Aufgeklappt: Pace, Effizienz, Puls und womit verglichen wird.
+  await cardioBlatt(page); await kurz();
+  /* Cardio „Letzter Lauf“ ist seit v66 eine Klappzeile unter dem Graphen, seit dem großen Umbau (25.12.) mit ihm im Blatt „Alle Läufe“. Zu: Tag, Art, Strecke und Zeit, rechts der Vergleich der Effizienz (v67). Aufgeklappt: Pace, Effizienz, Puls und womit verglichen wird.
      Lauf von heute: 5000 m in 1500 s mit Puls 150 → „5,0 km in 25:00“, 5:00 /km, Effizienz 5000 / (25 × 150) = 1,333. Der Lauf davor ist der von gestern: 5000 m in 1620 s
      mit Puls 152 → 5:24 /km, Effizienz 5000 / (27 × 152) = 1,218. Pace 24 s pro km schneller, Effizienz 1,333 / 1,218 = 1,094 → +9,4 %. */
-  const ll = '#v-training [data-fold="letzterLauf"]', llZu = (await text(page, ll)).replace(/\s+/g, ' ');
-  P.ok('Cardio „Letzter Lauf“: zuerst zu, mit Tag, Strecke, Zeit und dem Vergleich der Effizienz', (await page.getAttribute(ll, 'aria-expanded')) === 'false' && llZu.includes('Letzter Lauf') && llZu.includes('Heute · 5,0 km in 25:00') && !llZu.includes('Outdoor') && llZu.includes('Effizienz +9,4 %') && !llZu.includes('schneller') && (await z('#v-training .kvs')) === 0, llZu);
+  const ll = '#an-body [data-fold="letzterLauf"]', llZu = (await text(page, ll)).replace(/\s+/g, ' ');
+  P.ok('Cardio „Letzter Lauf“: zuerst zu, mit Tag, Strecke, Zeit und dem Vergleich der Effizienz', (await page.getAttribute(ll, 'aria-expanded')) === 'false' && llZu.includes('Letzter Lauf') && llZu.includes('Heute · 5,0 km in 25:00') && !llZu.includes('Outdoor') && llZu.includes('Effizienz +9,4 %') && !llZu.includes('schneller') && (await z('#an-body .kvs')) === 0, llZu);
   P.ok('Cardio „Letzter Lauf“: der Vergleich ist grün, die Zeile steht unter dem Graphen und über „Läufe“', await page.evaluate(() => {
-    const v = document.querySelector('#v-training'), z = v.querySelector('[data-fold="letzterLauf"]'), probe = document.createElement('i'); document.body.appendChild(probe); probe.style.color = 'var(--good)';
+    const v = document.querySelector('#an-body'), z = v.querySelector('[data-fold="letzterLauf"]'), probe = document.createElement('i'); document.body.appendChild(probe); probe.style.color = 'var(--good)';
     const gut = getComputedStyle(probe).color; probe.remove();
     const y = e => e.getBoundingClientRect().top;
     return getComputedStyle(z.querySelector('.fold .up')).color === gut && y(v.querySelector('[data-blk="div-card-chart"]')) < y(z) && y(z) < y(v.querySelector('[data-fold="laeufe"]')) && !v.querySelector('.card.last');
   }));
   await tipp('letzterLauf');
-  const llAuf = (await text(page, '#v-training .kvs')).replace(/\s+/g, ' ');
+  const llAuf = (await text(page, '#an-body .kvs')).replace(/\s+/g, ' ');
   P.ok('Cardio „Letzter Lauf“: aufgeklappt stehen Pace, Effizienz und Puls mit Vergleich, darunter womit verglichen wird', ['Pace', '5:00', '24 s pro km schneller', 'Effizienz', 'Puls', 'Vergleich mit dem Lauf davor (Gestern).'].every(t => llAuf.includes(t)) && (await stand('letzterLauf')).auf, llAuf);
-  await tipp('letzterLauf');
+  await tipp('letzterLauf'); await page.click('#an-close'); await kurz(); await kurz();
   await page.click('#v-training .subtabs [data-v="kraft"]'); await kurz(); await page.click('#v-training [data-t="mode"][data-v="year"]'); await kurz();
   const jan = tag(0).slice(5, 7) === '01';   // im Januar hat das laufende Jahr noch keinen fertigen Monat (v214): Die Verbesserung steht dann im Vorjahr
   if (jan) { await page.click('#v-training .mnav button:first-child'); await kurz(); }
@@ -279,13 +300,13 @@ lauf(async () => {
   await page.click('#v-training [data-t="mode"][data-v="month"]'); await kurz();
   /* Der Wechsel des Bereichs stellt den ersten Blick her: Klappzeilen zu, Erklärungen verborgen */
   await bereich(page, 'gewicht'); await kurz();
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz();
+  await cardioBlatt(page); await kurz();
   /* Läufe: Nur die Veränderung trägt Farbe, „Effizienz 1,33“ davor bleibt in der Farbe der Nebentexte.
      Lauf von heute: 5000 m in 1500 s mit Puls 150 → 5000 / (25 × 150) = 1,333 m pro Herzschlag; gestern 5000 m in 1620 s mit Puls 152 → 5000 / (27 × 152) = 1,218.
      1,333 / 1,218 = 1,094 → +9,4 %, besser, also grün. */
-  await tipp('laeufe');
+  P.ok('Cardio „Läufe“: im Blatt von Anfang an offen', (await stand('laeufe')).auf);
   const eff = await page.evaluate(() => {
-    const sm = document.querySelector('#v-training [data-t="lauf"] .r small'), sp = sm.querySelector('span'), f = el => getComputedStyle(el).color, probe = document.createElement('i'); document.body.appendChild(probe);
+    const sm = document.querySelector('#an-body [data-t="lauf"] .r small'), sp = sm.querySelector('span'), f = el => getComputedStyle(el).color, probe = document.createElement('i'); document.body.appendChild(probe);
     probe.style.color = 'var(--good)'; const gut = f(probe); probe.style.color = 'var(--muted)'; const neben = f(probe); document.body.removeChild(probe);
     return { text: sm.textContent, teil: sp ? sp.textContent : '', fTeil: sp ? f(sp) : '', fRest: f(sm), gut, neben };
   });
@@ -346,10 +367,10 @@ lauf(async () => {
     const c = leer(), M = monat(0);
     c.T = { hk: {}, runs: { a: { d: M + '-10', m: 5000, s: 1500, hr: 150, k: 'out' }, b: { d: monat(1) + '-10', m: 5000, s: sek, hr: puls, k: 'out' } } };
     ({ browser, page, fehler } = await oeffnen({ daten: c, breite: 320, uhr: new Date(+M.slice(0, 4), +M.slice(5) - 1, 15, 12) }));
-    await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz();
+    await cardioBlatt(page); await kurz();
     const kachel = await page.evaluate(() => {
-      const v = document.querySelector('#v-training'), f = [...v.querySelectorAll('.fig')].find(e => e.textContent.includes('Effizienz')), d = f.querySelector('b .up, b .down');
-      return { text: f.textContent, delta: d ? d.textContent : '', gruen: !!f.querySelector('b .up'), satz: v.textContent.includes('Effizienz im Schnitt'), passt: f.querySelector('b').scrollWidth <= f.clientWidth, seite: document.querySelector('#scroll').scrollWidth <= document.querySelector('#scroll').clientWidth };
+      const v = document.querySelector('#an-body'), f = [...v.querySelectorAll('.fig')].find(e => e.textContent.includes('Effizienz')), d = f.querySelector('b .up, b .down');
+      return { text: f.textContent, delta: d ? d.textContent : '', gruen: !!f.querySelector('b .up'), satz: v.textContent.includes('Effizienz im Schnitt'), passt: f.querySelector('b').scrollWidth <= f.clientWidth, seite: ['#ansheet', '#scroll'].every(q => document.querySelector(q).scrollWidth <= document.querySelector(q).clientWidth) };
     });
     P.ok('Cardio, Kachel „Effizienz“: ' + soll + ' zum Vormonat neben dem Wert, grün, kein loser Satz, passt bei 320 px', kachel.delta === soll && kachel.gruen && kachel.text.includes('1,33') && !kachel.satz && kachel.passt && kachel.seite, JSON.stringify(kachel));
     await browser.close();
@@ -359,16 +380,16 @@ lauf(async () => {
     const c = leer(), M = monat(0);
     c.T = { hk: {}, runs: { a: { d: M + '-10', m: 5000, s: 1620, hr: null, k: 'out' }, b: { d: M + '-12', m: 5000, s: 1500, hr: null, k: 'out' } } };
     ({ browser, page, fehler } = await oeffnen({ daten: c, uhr: new Date(+M.slice(0, 4), +M.slice(5) - 1, 15, 12) }));
-    await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz();
-    const ohne = (await text(page, '#v-training [data-fold="letzterLauf"]')).replace(/\s+/g, ' ');
+    await cardioBlatt(page); await kurz();
+    const ohne = (await text(page, '#an-body [data-fold="letzterLauf"]')).replace(/\s+/g, ' ');
     P.ok('Cardio „Letzter Lauf“ ohne Puls: rechts steht der Vergleich der Pace', ohne.includes('24 s schneller') && !ohne.includes('Effizienz'), ohne);
   }
   await browser.close();
 
   // --- Cardio: Die Karte mit dem Verlauf gibt es erst, wenn es einen Graphen gibt (v76; vorher stand bei einem einzigen Lauf eine leere Karte mit zwei Knöpfen da) ---
   const lf = (i, hr) => ({ d: tag(i), m: 5000, s: 1500 + i * 60, hr, k: 'out' }), nurLaeufe = runs => ({ S: { routines: [], running: null }, LY: {}, T: { runs } });
-  const karte = async runs => { const o = await oeffnen({ daten: nurLaeufe(runs) }); await bereich(o.page, 'training'); await o.page.click('#v-training .subtabs [data-v="cardio"]');
-    const r = await o.page.evaluate(() => { const k = document.querySelector('#v-training [data-blk="div-card-chart"]'), v = document.querySelector('#v-training'); return { karte: !!k, graph: !!(k && k.querySelector('svg')), knoepfe: k ? k.querySelectorAll('[data-t="metric"]').length : 0, satz: v.innerText.includes('Ab zwei Läufen'), letzter: !!v.querySelector('[data-fold="letzterLauf"]'), laeufe: !!v.querySelector('[data-fold="laeufe"]') }; });
+  const karte = async runs => { const o = await oeffnen({ daten: nurLaeufe(runs) }); await cardioBlatt(o.page);
+    const r = await o.page.evaluate(() => { const k = document.querySelector('#an-body [data-blk="div-card-chart"]'), v = document.querySelector('#an-body'); return { karte: !!k, graph: !!(k && k.querySelector('svg')), knoepfe: k ? k.querySelectorAll('[data-t="metric"]').length : 0, satz: v.innerText.includes('Ab zwei Läufen'), letzter: !!v.querySelector('[data-fold="letzterLauf"]'), laeufe: !!v.querySelector('[data-fold="laeufe"]') }; });
     fehler.push(...o.fehler); await o.browser.close(); return r; };
   const einer = await karte({ a: lf(0, 143) });
   P.ok('Cardio, ein Lauf: keine Karte mit dem Verlauf, kein Satz „Ab zwei Läufen“; „Letzter Lauf“ und „Läufe“ stehen da', !einer.karte && !einer.satz && einer.letzter && einer.laeufe, JSON.stringify(einer));
