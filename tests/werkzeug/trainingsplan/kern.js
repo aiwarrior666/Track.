@@ -62,7 +62,7 @@ function tpLaeufe(n, g, st, o) {
   const lz = g.lz || 'fit', knie = (g.sch || []).indexOf('knie') >= 0, [zielMin, zielKm] = TP_LANG[lz], leicht = o.b === 6 || o.f < 0, taper = o.wr != null && o.wr <= (lz === 'hm' ? 1 : 0);
   /* Der lange Lauf: nie mehr als 10 % über dem längsten der letzten 30 Tage (unter 8 km 10 %, darüber 8 %; Knie schonen 5 %). Nach einer Pause zählt höchstens der alte Stand, ab vier Wochen die Hälfte */
   const neu = !st.n || st.lang90 < 1, ref = neu ? 0 : st.lang30 > 0 ? st.lang30 : st.lang90 * 0.5, schritt = o.nachR ? 0.4 : leicht ? 0.7 : taper ? (lz === 'hm' && o.wr === 1 ? 0.65 : 0.5) : o.f === 0 ? 1 : knie ? 1.05 : ref < 8 ? 1.1 : 1.08;
-  const sj = st.z2T / 60, kmZiel = Math.min(zielKm, zielMin / sj), voll = schritt >= 1, kmL = neu ? 0 : Math.max(Math.min(2, ref * 1.1), Math.min(ref * schritt, voll ? kmZiel : zielKm, o.max / sj));
+  const sj = st.z2T / 60, kmZiel = Math.min(zielKm, Math.max(zielMin / sj, ref)), voll = schritt >= 1, kmL = neu ? 0 : Math.max(Math.min(2, ref * 1.1), Math.min(ref * schritt, voll ? kmZiel : zielKm, o.max / sj));
   const out = [], anf = neu || ((st.n42 < 6 || st.seit < 28) && !st.hart28), L = q => Object.assign({ a: 'l' }, q);
   const lauf = (t, km, extra) => { const k = tpRund(km); return L(Object.assign({ t, km: k, m: Math.max(12, Math.round(k * sj)) }, extra)); };
   if (neu) { const min = Math.min(o.max, 20 + 2 * Math.min(5, o.b - 1)); for (let i = 0; i < n; i++) out.push(L({ t: 'z2', m: min, neu: 1, l: i ? 0 : 1 })); return out; }   // ohne einen Lauf: nach Zeit, mit Gehpausen
@@ -95,12 +95,12 @@ function tpKosten(x, tage) {
   const mx = Math.max(...tage);
   for (let d = 0; d < 7; d++) { const h = da[d], m = da[(d + 1) % 7]; if (!h) continue; if (h.length > 1) k += 6 + (h.some(s => s.h) ? 3 : 0) + (h.some(s => s.b === 2) ? 3 : 0);
     if (!m) continue; k += 1; if (h.some(s => s.h || s.b === 2) && m.some(s => s.h || s.b === 2)) k += 4; if (h.some(s => s.o) && m.some(s => s.o)) k += 3; if (h.some(s => s.a === 'l') && m.some(s => s.a === 'l')) k += 1.5; }
-  x.forEach(l => { if (l.d < 0 || l.war) return; if (l.g != null && l.g !== l.d) k += 1.5; k += Math.max(0, l.soll - l.m) / 5 * (l.a === 'g' ? 1 : l.l ? 3 : 1); if (!l.l) return; k += (mx - tage[l.d]) / (l.t === 'll' ? 10 : 30);
+  x.forEach(l => { if (l.d < 0 || l.war) return; if (l.g != null && l.g !== l.d) k += 1.5; k += Math.max(0, l.soll - l.m) / 5 * (l.a === 'g' ? (l.b === 2 ? 1.5 : 1) : l.l ? 3 : 1); if (!l.l) return; k += (mx - tage[l.d]) / (l.t === 'll' ? 10 : 30);
     x.forEach(g => { if (g.b === 2) { const v = tpAbst(g.d, l.d, true), n = tpAbst(l.d, g.d, true); if (v === 1) k += 5; if (n === 1) k += 3; } if (g.h && tpAbst(g.d, l.d, true) === 1) k += 1; }); });
   return k;
 }
 /* Legt die Einheiten auf die Tage: alle Möglichkeiten, die beste zuerst. fest: schon liegende (getan, Woche davor), ab: erster freier Tag. Gibt { x, k } oder null */
-const tpMind = (s, z) => s.a === 'g' ? Math.min(s.soll, Math.max(30, s.soll * { m: 0.8, b: 0.7, l: 0.5 }[z])) : Math.min(s.soll, Math.max(s.h ? 26 : 20, s.soll * (s.l ? 0.7 : 0.6)));   // darunter lohnt die Einheit nicht mehr
+const tpMind = (s, z) => s.neu && s.a === 'g' ? Math.min(s.soll, 30) : s.a === 'g' ? Math.min(s.soll, Math.max(30, s.soll * { m: 0.8, b: 0.7, l: 0.5 }[z])) : Math.min(s.soll, Math.max(s.h ? 26 : 20, s.soll * (s.l ? 0.7 : 0.6)));   // darunter lohnt die Einheit nicht mehr; eine neue wird für ihren Tag gebaut und darf ab 30 min so kurz sein wie er
 function tpLegen(bau, tage, fest, o) {
   let best = null; const kreis = !!o.kreis, ab = o.ab || 0, rest = tage.slice(); fest.forEach(s => { if (s.d >= 0 && s.d < 7) rest[s.d] = Math.max(0, rest[s.d] - s.m); });
   const l = bau.map(s => Object.assign({}, s, { soll: s.soll || s.m })).sort((a, b) => (b.fd != null) - (a.fd != null) || (b.b || 0) - (a.b || 0) || (b.h || 0) - (a.h || 0) || (b.l || 0) - (a.l || 0) || b.soll - a.soll);
@@ -226,9 +226,10 @@ function tpTage(s, rest, fest, nach, tage, ab) {
     l.push({ d, ok: !grund, grund: grund && (s.b && /^bein1?-/.test(grund) && grund !== 'bein-bein' ? (grund === 'bein-lang' ? 'am Tag des langen Laufs' : 'zu nah am harten Lauf') : TP_GRUND[grund]), voll: !weg && tage[d] < s.m * 0.8 }); }
   return l;
 }
-/* Rest der Woche neu legen, wenn etwas offen blieb: alles, was noch nicht getan ist, auf die Tage ab heute; was nicht passt, fällt nach Wert fürs Ziel weg */
-function tpRest(c, w, ab, vor, mo, tk) {
-  const offen = ab.l.filter(q => q.z === 'weg' || q.z === 'heute' || q.z === 'offen').map(q => Object.assign({}, q.s)), fest = tpFest(ab, vor, mo), a0 = tpDiff(mo, tk) + (ab.l.some(q => q.z === 'da' && q.dd === tk) || ab.mehr[tk] ? 1 : 0);
+/* war: was wirklich trainiert wurde (mit dem Wochenende davor), sonst aus ab und vor.
+   Rest der Woche neu legen, wenn etwas offen blieb: alles, was noch nicht getan ist, auf die Tage ab heute; was nicht passt, fällt nach Wert fürs Ziel weg */
+function tpRest(c, w, ab, vor, mo, tk, war) {
+  const offen = ab.l.filter(q => q.z === 'weg' || q.z === 'heute' || q.z === 'offen').map(q => Object.assign({}, q.s)), fest = war || tpFest(ab, vor, mo), a0 = tpDiff(mo, tk) + (ab.l.some(q => q.z === 'da' && q.dd === tk) || ab.mehr[tk] ? 1 : 0);
   const r = tpPasst(offen.map(s => Object.assign(s, { soll: s.m, g: s.d })), c.g.tage, fest, c.g.z, { ab: a0, z: c.g.z });
   return { s: tpFertig(r.x.filter(q => q.d >= 0 && !q.war), { z2T: tpLaufStand(c.l, tk, c.vd).z2T }, c.g.tage, c.g.z), weg: r.weg };
 }
