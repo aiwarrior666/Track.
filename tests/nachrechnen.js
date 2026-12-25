@@ -365,18 +365,19 @@ lauf(async () => {
   }
 
   /* ================= 6. Schlaf: Score je Teil, Stufen, Bedarf, Bilanz, Baustelle, Schlafenszeit =================
-     Regeln seit v335 (seine Freigabe 23.12.; ersetzt die sechs Teile von v323, die Sollwerte sind neu gerechnet): Score = 100 minus drei Abzüge, je auf ganze Punkte gerundet, nie unter 0.
-     Dauer: 2 Punkte je Prozent, das zum Bedarf fehlt. Wach erkannt: 0 bis 10 min, 20 Punkte ab 40. Rhythmus: 0 bis 24 min neben den 7 Tagen davor (ab 3 Nächten), 20 ab 72; früher
-     eingeschlafen zählt nicht. Stufen (seit dem großen Bau 21.12. wie die Erholung): ab 90 optimal, ab 60 gut, ab 30 mäßig.
+     Regeln seit v335 (seine Freigabe 23.12.), seit v352 ohne Rhythmus (sein Ja 25.12.: „ja vorerst“): Score = 100 minus zwei Abzüge, je auf ganze Punkte gerundet, nie unter 0.
+     Dauer: 2 Punkte je Prozent, das zum Bedarf fehlt. Wach erkannt: 0 bis 10 min, 20 Punkte ab 40. Wann er schläft, kostet nichts.
+     Stufen (seit dem großen Bau 21.12. wie die Erholung): ab 90 optimal, ab 60 gut, ab 30 mäßig.
      Bedarf: 8:00; ab sechs ausgeruhten freien Nächten der 60 Tage davor ihr Median auf 15 min, 7 bis 9 Std (ausgeruht: in den vier Nächten davor fehlten im Schnitt höchstens 30 min).
      Bilanz: Summe (Schlaf − Bedarf, höchstens +60) der Nächte der letzten 7 Tage, ab 3 Nächten. Bedarf heute = Bedarf + ein Viertel der Schuld (höchstens 60 min).
      Schlafenszeit = Ø Aufwachen der Nächte gleicher Art (Werktag oder frei, 28 Tage, ab 3) − Bedarf heute ÷ Effizienz (Ø 14 Tage).
-     Satz der Nacht: der größte Abzug, ab 5 Punkten. Hebel: der Teil mit dem höchsten Abzug im Schnitt der 30 Tage, ab 14 Nächten und 3 Punkten. */
+     Satz der Nacht: der größte Abzug, ab 5 Punkten. Hebel: der Teil mit dem höchsten Abzug im Schnitt der 30 Tage, ab 14 Nächten und 3 Punkten;
+     sonst unregelmäßige Zeiten, wenn die Schlafmitte in einer typischen Woche um mehr als 60 min schwankt (dieselbe Rechnung wie im Alter). */
   if (will('schlaf')) {
     /* Nacht i Tage zurück mit Phasen: Einschlafen um h:mi am Abend davor (h < 12: nach Mitternacht), Spanne = Schlaf + wach */
     const ph = (i, h, mi, w) => { const a = new Date(2026, 11, (h < 12 ? 9 : 8) - i, h, mi).getTime(); return Object.assign({ na: a, nb: a + (w.pr + w.pk + w.pt + w.pw) * 6e4, sl: w.pr + w.pk + w.pt }, w); };
     /* a) Elf Nächte, alle 23:30 bis 06:30 mit 6:40 Schlaf und 20 min wach. Tagespuls gestern 60, Puls im Schlaf heute 56.
-          Dauer 400 ÷ 480: 16,67 % fehlen → 33,3 → 33 · Wach (20 − 10) ÷ 30 · 20 = 6,7 → 7 · Rhythmus ±0 → 0. 100 − 40 = 60, gerade noch „gut“ (bis v334: 84).
+          Dauer 400 ÷ 480: 16,67 % fehlen → 33,3 → 33 · Wach (20 − 10) ÷ 30 · 20 = 6,7 → 7. 100 − 40 = 60, gerade noch „gut“ (bis v334: 84).
           Daneben 6:39: 16,875 % → 33,75 → 34 → 59, „mäßig“. Bilanz 7 · −80 = −9:20. Bedarf heute 480 + 60 = 9:00. */
     const elf = heute => { const kp = {}; for (let i = 10; i >= 1; i--) kp[vor(i)] = ph(i, 23, 30, { pw: 20, pr: 64, pk: 300, pt: 36 }); kp[TK] = Object.assign(ph(0, 23, 30, heute), { nh: 56 }); kp[vor(1)].ht = 60; return kp; };
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten(elf({ pw: 20, pr: 64, pk: 300, pt: 36 })) });
@@ -386,26 +387,31 @@ lauf(async () => {
     const saetze = () => page.$$eval('#v-gewicht .sb-satz', l => l.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
     gleich('elf Nächte: nur der Satz der Nacht (23:30 − 1:20 = 22:10), noch kein Hebel', await saetze(), ['Diese Nacht Um 22:10 statt 23:30 einschlafen: +33 Punkte.']);
     await page.click('#v-gewicht .gwk[data-v="score"]'); await page.waitForTimeout(350);
-    gleich('Blatt Schlafscore, „Diese Nacht“: Abzug je Teil, die Summe stimmt', await page.evaluate(() => [...document.querySelectorAll('#sl-body .sl-best .sl-bz')].map(z => z.innerText.replace(/\s+/g, ' ').trim()).slice(-3)),
-      ['Dauer 6:40 von 8:00 Std −33', 'Wach erkannt 20 min −7', 'Rhythmus ±0 min 0']);
+    gleich('Blatt Schlafscore, „Diese Nacht“: Abzug je Teil, die Summe stimmt', await page.evaluate(() => [...[...document.querySelectorAll('#sl-body .sl-best')].pop().querySelectorAll('.sl-bz')].map(z => z.innerText.replace(/\s+/g, ' ').trim())),
+      ['Dauer 6:40 von 8:00 Std −33', 'Wach erkannt 20 min −7']);
     await blaetterZu(page);
     /* Phasen und Pulsabfall ändern nichts mehr: kaum Tief und REM, Puls im Schlaf wie am Tag → weiter 60 */
     { const d0 = elf({ pw: 20, pr: 20, pk: 370, pt: 10 }); d0[TK].nh = 60; await laden(page, daten(d0));
       gleich('Gegenfall: wenig Tief und REM, kein Pulsabfall → unverändert 60', await score(), ['60', 'gut']); }
     const mit = async (pw, pk) => { await laden(page, daten(elf({ pw, pr: 64, pk, pt: 36 }))); return score(); };
     gleich('… daneben 6:39 geschlafen: 59, mäßig', await mit(20, 299), ['59', 'mäßig']);
-    /* Wach, Dauer bleibt 6:40 (33): 10 min → 0 → 67; 11 → 0,67 → 1 → 66 (Aufwachen 9 min früher: Rhythmus 0); 40 → 20 → 47; 60 → 20 → 47 (30 bzw. 40 min später auf: Ø 10 und 20 → 0) */
+    /* Wach, Dauer bleibt 6:40 (33): 10 min → 0 → 67; 11 → 0,67 → 1 → 66; 40 → 20 → 47; 60 → 20 → 47 */
     gleich('Wach erkannt: bis 10 min nichts, 11 min 1 Punkt, ab 40 min 20, mehr nie', [await mit(10, 300), await mit(11, 300), await mit(40, 300), await mit(60, 300)].map(q => q[0]), ['67', '66', '47', '47']);
-    /* 8:00 und mehr mit 10 min wach: 100; 8:30 bringt nicht mehr. Aufwachen 70 bzw. 100 min später: Ø 35 → 4,6 → 5 und Ø 50 → 10,8 → 11 */
-    gleich('mehr als der Bedarf bringt nichts, spätes Aufwachen kostet: 8:00 → 95, 8:30 → 89', [await mit(10, 380), await mit(10, 410)], [['95', 'optimal'], ['89', 'gut']]);
-    /* Rhythmus: gleiche Dauer (6:40) und 20 min wach, die ganze Nacht 48 min später → (48 − 24) ÷ 48 · 20 = 10 → 50. Eine Stunde früher eingeschlafen, gleich aufgewacht: 7:40 Schlaf →
-       4,17 % · 2 = 8,3 → 8, wach 7, Rhythmus 0 (±30 min, zählt nicht) → 85. Bis v334 hätte das Punkte gekostet: Die App bestrafte ihren eigenen Rat. */
+    /* 8:00 und mehr mit 10 min wach: 100; 8:30 bringt nicht mehr. Aufwachen 70 bzw. 100 min später als sonst: Ausschlafen kostet nichts (bis v351 95 und 89) */
+    gleich('voller Schlaf ist 100, auch mit spätem Aufwachen: 8:00 → 100, 8:30 → 100', [await mit(10, 380), await mit(10, 410)], [['100', 'optimal'], ['100', 'optimal']]);
+    /* Die Uhrzeit kostet nichts (sein Ja 25.12.): gleiche Dauer (6:40) und 20 min wach, die ganze Nacht 48 min oder 2 Std später → weiter 60 (bis v351 50 und 40). Der Abstand steht nur
+       noch als Wert da (Kachel Rhythmus). Eine Stunde früher eingeschlafen, gleich aufgewacht: 7:40 Schlaf → 4,17 % · 2 = 8,3 → 8, wach 7 → 85.
+       Gegenfall: später ins Bett bei gleichem Aufwachen kostet weiter, aber einmal: 48 min weniger = 5:52 → 26,67 % · 2 = 53, wach 7 → 40. */
     { const d0 = elf({ pw: 20, pr: 64, pk: 300, pt: 36 }), x = d0[TK]; x.na += 48 * 6e4; x.nb += 48 * 6e4; await laden(page, daten(d0));
-      gleich('ganze Nacht 48 min später: 10 Punkte weniger → 50', await score(), ['50', 'mäßig']);
+      gleich('ganze Nacht 48 min später: gleiche Punkte → 60; der Abstand steht in der Kachel', [await score(), await kachel(page, 'rhy')], [['60', 'gut'], '±48min']);
+      const d2 = elf({ pw: 20, pr: 64, pk: 300, pt: 36 }), z = d2[TK]; z.na += 120 * 6e4; z.nb += 120 * 6e4; await laden(page, daten(d2));
+      gleich('… 2 Std später: immer noch 60; der Satz rät zur Dauer, nicht zur Uhrzeit von sonst (1:30 − 1:20 = 0:10)', [await score(), (await saetze())[0]], [['60', 'gut'], 'Diese Nacht Um 00:10 statt 01:30 einschlafen: +33 Punkte.']);
+      const d3 = elf({ pw: 20, pr: 64, pk: 252, pt: 36 }); d3[TK].na += 48 * 6e4; d3[TK].nb += 48 * 6e4; await laden(page, daten(d3));
+      gleich('Gegenfall: 48 min später ins Bett, gleich aufgewacht → die fehlende Dauer zählt, einmal → 40', await score(), ['40', 'mäßig']);
       const d1 = elf({ pw: 20, pr: 64, pk: 360, pt: 36 }), y = d1[TK]; y.na -= 60 * 6e4; y.nb -= 60 * 6e4; await laden(page, daten(d1));
-      gleich('eine Stunde früher eingeschlafen, gleich aufgewacht: kein Abzug beim Rhythmus → 85', await score(), ['85', 'gut']);
+      gleich('eine Stunde früher eingeschlafen, gleich aufgewacht → 85', await score(), ['85', 'gut']);
       await page.click('#v-gewicht .gwk[data-v="score"]'); await page.waitForTimeout(350);
-      gleich('… im Blatt steht, warum', await page.evaluate(() => [...document.querySelectorAll('#sl-body .sl-best .sl-bz')].pop().innerText.replace(/\s+/g, ' ').trim()), 'Rhythmus ±30 min · früher eingeschlafen zählt nicht 0');
+      gleich('… im Blatt gibt es keinen Teil Rhythmus mehr, die Erklärung nennt zwei Abzüge', await page.evaluate(() => { const b = document.querySelector('#sl-body'), k = [...b.querySelectorAll('.sl-best')].pop(); return [k.querySelectorAll('.sl-bz').length, /Rhythmus/.test(k.innerText), /100 minus zwei Abzüge/.test(b.innerText), /Wann du schläfst, kostet keine Punkte/.test(b.innerText)]; }), [2, false, true, true]);
       await blaetterZu(page); }
     /* Nie unter 0: 3:20 Schlaf (58,3 % fehlen → 117) */
     gleich('sehr kurze Nacht: 0, nicht darunter; der Satz nennt, was fehlte', [await mit(20, 100), (await saetze())[0]], [['0', 'schwach'], 'Diese Nacht Es fehlten 4:40 Std: −117 Punkte. Heute Abend früher schlafen.']);
@@ -438,7 +444,7 @@ lauf(async () => {
           Vor freien Tagen (Aufwachen Sa/So: 28., 29.11., 5., 6.12.): 00:00 bis 09:00, Schlaf 7:12 (108, 216, 108), wach 108 → 80 %.
           Bedarf 480 (Mangel, keine ausgeruhte Nacht). Bilanz 3.–9.12.: 5 · (384 − 480) + 2 · (432 − 480) = −576 → −9:36. Bedarf heute 480 + 60 = 9:00.
           Morgen ist Donnerstag (Werktag): Aufwachen Ø 07:00. Im Bett nötig 540 ÷ 0,8 = 675 min → 07:00 − 11:15 = 19:45.
-          Score heute: Dauer 20 % fehlen → 40 · Wach 96 min → 20 · Rhythmus: Einschlafen 23:00 gegen Ø 23:17 (früher, zählt nicht), Aufwachen 7:00 gegen Ø 7:34 → Ø 17 → 0. 100 − 60 = 40, „mäßig“. */
+          Score heute: Dauer 20 % fehlen → 40 · Wach 96 min → 20. 100 − 60 = 40, „mäßig“. */
     { const kp = {}; for (let i = 13; i >= 0; i--) { const frei = [0, 6].includes(new Date(2026, 11, 9 - i).getDay()); kp[vor(i)] = frei ? ph(i, 0, 0, { pw: 108, pr: 108, pk: 216, pt: 108 }) : ph(i, 23, 0, { pw: 96, pr: 96, pk: 192, pt: 96 }); }
       await laden(page, daten(kp)); await unter(page, 'nacht');
       gleich('Schlafenszeit für heute Abend: ins Bett 19:45 (Aufwachen werktags 07:00, Bedarf heute 9:00, Effizienz 80 %)', [await kachel(page, 'bedarf'), await text(page, '#v-gewicht .gwk[data-v="bedarf"] .gw-s'), await kachel(page, 'bil')], ['9:00Std', 'einschlafen 19:45', '−9:36Std']);
@@ -453,6 +459,12 @@ lauf(async () => {
     gleich('Hebel ab 14 Nächten und 3 Punkten: oft lange wach', await nimm(14, 14), ['97', 'Diese Nacht Nichts zu verbessern.', '30 Tage Oft lange wach. Ø 14 min wach erkannt. Erst ins Bett, wenn du müde bist; Zimmer dunkel, ruhig und kühl.']);
     gleich('… daneben 2 Punkte im Schnitt: kein großer Hebel', await nimm(14, 13), ['98', 'Diese Nacht Nichts zu verbessern.', '30 Tage Kein großer Hebel. Dein Schlaf passt.']);
     gleich('… daneben nur 13 Nächte: kein Hebel', await nimm(13, 14), ['97', 'Diese Nacht Nichts zu verbessern.']);
+    /* f) Unregelmäßige Zeiten als Hebel: 30 Nächte je 8:00 mit 10 min wach, die Schlafmitte im Wechsel ± 60 min → je 7-Tage-Fenster 4 gegen 3 Nächte → 64,14 min (von Hand in tests/alter.js) → über 60.
+          Daneben ± 56 min → 59,87 → kein Hebel. Fehlt Schlaf, ist das der größere Hebel (6:40 je Nacht). Heute (i = 0) + 60, die sieben Nächte davor im Schnitt −8,6 (vier −, drei +): keine Punkte. */
+    const wechsel = async (v, pk) => { const kp = {}; for (let i = 29; i >= 0; i--) { const q = ph(i, 23, 0, { pw: 10, pr: 60, pk, pt: 50 }), s = (i % 2 ? -v : v) * 6e4; q.na += s; q.nb += s; kp[vor(i)] = q; } await laden(page, daten(kp)); await unter(page, 'nacht'); return [await text(page, '#v-gewicht .sb-breit .sb-bz b'), ...(await saetze())]; };
+    gleich('Hebel: Zeiten schwanken um ± 64 min je Woche → „Unregelmäßige Zeiten“, die Nacht selbst bleibt 100', await wechsel(60, 370), ['100', 'Diese Nacht Nichts zu verbessern.', '30 Tage Unregelmäßige Zeiten. In einer typischen Woche schwanken sie um ±64 min. Jeden Tag zur selben Zeit aufstehen, auch am Wochenende.']);
+    gleich('… daneben ± 59,9 min: kein großer Hebel', await wechsel(56, 370), ['100', 'Diese Nacht Nichts zu verbessern.', '30 Tage Kein großer Hebel. Dein Schlaf passt.']);
+    { const l = await wechsel(60, 290); gleich('… fehlt Schlaf, geht das vor', [l[0], /^30 Tage Zu wenig Schlaf\. Im Schnitt fehlen 1:20 Std je Nacht\./.test(l[2])], ['67', true]); }
     gleich('Schlaf: keine Fehler', fehler, []);
     await browser.close();
   }

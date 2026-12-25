@@ -717,3 +717,6 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
   - Vergangene Tage werden neu gerechnet, wenn Puls nachkommt, sich Trainingszeiten ändern oder (Stress) der Maximalpuls; beim ersten Öffnen einmal alle.
   - Vergessenes Training endet zwei Stunden nach dem letzten Satz; Mitternacht stimmt; „7 Tage“ springt beim „Starten“ nicht; Sätze zu Stress, Nacht und „7 Tage“ passen zur Zahl.
   - Abend-Fragen einzeln überspringbar; das Ergebnis anzusehen nimmt das Blatt am Abend nicht mehr weg.
+
+## Aus `PROGRESS.md`, „Aktueller Stand“ v347 (verschoben 25.12.2026)
+- **v347 (24.12., Alter neu, sein Wort „apples werte zu VO2 max“, Aussehen B; `alle.js` „Alle Tests stimmen“, sieben Grenztage mit gesundheit, graphen, alter und audit2 grün; veröffentlicht):** ein Nullpunkt für alle Teile, VO2max mit Apples Median und Grenzen statt Laborwerten, 60 statt 180 Tage, neu jeden Montag, Verlauf statt Tempo, ehrliche Spanne (± 1,6). Regeln, Quellen, Schwächen: `PLAN-BELASTUNG.md`, „Alter“; Bereich: `BEREICHE.md`, „Track.-Alter“.

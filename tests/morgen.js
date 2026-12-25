@@ -195,13 +195,13 @@ lauf(async () => {
     gleich('Gegenfall: 15 min Unterschied sind Rundung, nichts wird gespeichert', c, ['4:00', '23:00–03:10', undefined]);
   });
   /* 10. Grenztage: dieselben 60 Nächte (auf um 07:10 Ortszeit, 7:30 Schlaf, 10 min wach) vor Monats- und Jahresende, Schalttag und Zeitumstellung. Alle ausgeruht → Bedarf 450, Score 100,
-     Erholung 75, der Eintrag unter dem richtigen Tag. Uhr im Frühjahr vor: eingeschlafen nach Ortszeit eine Stunde früher (zählt nicht) → 100. Uhr zurück: eine Stunde später,
-     60 ÷ 2 = 30 min → (30 − 24) ÷ 48 · 20 = 2,5 → 3 → 97 */
+     Erholung 75, der Eintrag unter dem richtigen Tag. Die Zeitumstellung verschiebt das Einschlafen nach Ortszeit um eine
+     Stunde und kostet nichts (bis v351 im Herbst 3 Punkte) */
   teil('grenz', async () => {
     const fall = async ([j, m, t]) => { const kp = {}; for (let i = 60; i >= 0; i--) { const nb = new Date(j, m - 1, t - i, 7, 10).getTime(), q = i % 3; kp[key(new Date(j, m - 1, t - i))] = nacht(0, 7.5, { nb, na: nb - 460 * 6e4, nv: i ? [40, 50, 62.5][q] : 50, nq: i ? [50, 52, 54][q] : 52 }); }
       const x = await auf(daten(kp), new Date(j, m - 1, t, 9, 0)); const da = await offen(x.page); await tippe(x.page, 0.5); await x.page.click('[data-mg="ok"]'); await tippe(x.page, 0.5); await x.page.click('[data-mg="ok"]'); await x.page.waitForTimeout(250);
       const mg = (await gespeichert(x.page)).T.mg, T = key(new Date(j, m - 1, t)); await seite(x.page, 'erholung'); const r = [da, Object.keys(mg).join() === T, mg[T] && mg[T].sc, mg[T] && mg[T].er, / von 7:30 Std/.test(await text(x.page, '#v-gewicht .er-rech')), x.fehler.length]; await x.browser.close(); return r; };
-    for (const g of [[[2026, 12, 31], [2027, 1, 1], [2027, 2, 28], [2027, 3, 1]], [[2028, 2, 29], [2028, 3, 1], [2027, 3, 28], [2026, 10, 25]]]) await Promise.all(g.map(async d => gleich('Grenztag ' + d.join('-') + ': Blatt, Tag, Score, Erholung, Bedarf 7:30', await fall(d), [true, true, d[1] === 10 ? 97 : 100, 75, true, 0])));
+    for (const g of [[[2026, 12, 31], [2027, 1, 1], [2027, 2, 28], [2027, 3, 1]], [[2028, 2, 29], [2028, 3, 1], [2027, 3, 28], [2026, 10, 25]]]) await Promise.all(g.map(async d => gleich('Grenztag ' + d.join('-') + ': Blatt, Tag, Score, Erholung, Bedarf 7:30', await fall(d), [true, true, 100, 75, true, 0])));
   });
   /* 11. Funde des unabhängigen Prüfers zu v335 (23.12.), je mit Gegenfall; am Stand v335 rot */
   const satz = (page, i = 0) => page.$$eval('#v-gewicht .sb-satz', (l, i) => l[i] ? l[i].innerText.replace(/\s+/g, ' ').trim() : '', i);

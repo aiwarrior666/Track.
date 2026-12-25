@@ -1887,7 +1887,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .sb-woche em{position:absolute;left:12px;right:12px;border-top:1px dashed var(--muted)}
 
 .sb-bz{display:flex;align-items:baseline;gap:8px} .sb-bz b{font-family:var(--mono);font-size:var(--t-mittel);font-weight:400}
-.sb-teile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;margin-bottom:4px}
+.sb-teile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;margin-bottom:4px}
 .sb-t{display:grid;gap:4px;font-size:var(--t-etikett);color:var(--muted)} .sb-t > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb-t i{height:3px;border-radius:1.5px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden} .sb-t em{display:block;height:100%;border-radius:1.5px;background:var(--pg)}
 .sb-t.an{color:var(--ink);font-weight:600} .sb-t.an em{background:var(--orange-text)}
@@ -2280,7 +2280,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v351</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v352</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -11611,7 +11611,7 @@ function erSeiteHTML(tag) {
     '<span class="nw-b ohne"></span><span class="gw-s' + (sc != null ? ' gw-er' + sbStufe(sc) : '') + '">' + (sc != null ? SB_STUFE[sbStufe(sc)] : zu ? '' : N_KURZ[ns]) + '</span></button>' : '');
   return h + (k ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + k + '</div>' : '');
 }
-/* Schlafscore als breite Kachel (seine Wahl B aus Tafel 1, 19.12.): Zahl und Stufe, die drei Teile als Leisten (was am meisten kostete, hervorgehoben), darunter seit v335 zwei Sätze
+/* Schlafscore als breite Kachel (seine Wahl B aus Tafel 1, 19.12.): Zahl und Stufe, die Teile (Dauer, Wach) als Leisten (was am meisten kostete, hervorgehoben), darunter seit v335 zwei Sätze
    (sein Wort 23.12.: „pro Nacht was anderes und Hebel der letzten n Tage“). Ohne Zahl steht dort, worauf sie wartet; bei „unvollständig“ nimmt ein Tipp die Antwort zurück. */
 const N_KURZ = { weg: 'unterwegs', frage: 'offen', halb: 'unvollständig' }, N_SATZ = { weg: 'Die Uhr überträgt die Nacht noch.', frage: 'Erst die Frage oben beantworten.', halb: 'Die Nacht zählt nicht. Tippen, wenn du doch schon wach warst.' };
 function sbBreitHTML(tag) {
@@ -12174,12 +12174,12 @@ function slVergleich(tag) {
 /* Score im Blatt: je Teil der Abzug dieser Nacht, was in ihr am meisten kostete, der Hebel des gewählten Zeitraums (N Tage), wie gerechnet */
 function sbTeileHTML(tag, N) {
   const q = mgZu(tag) ? null : sbScore(tag); if (!q) return '';
-  const m30 = N <= 30, n = sbNacht(tag), t = sbTipp(tag, m30 ? 30 : N), frueh = q.abw && q.abw.bett < 0 && slRhy(tag) !== (q.teile.find(x => x.q.k === 'rhy') || {}).v;
-  const wert = x => x.q.k === 'dauer' ? slHM(x.v) + ' von ' + slHM(q.bed) + ' Std' : x.q.k === 'rhy' ? '±' + slRhy(tag) + ' min' + (frueh ? ' · früher eingeschlafen zählt nicht' : '') : Math.round(x.v) + ' min';
+  const m30 = N <= 30, n = sbNacht(tag), t = sbTipp(tag, m30 ? 30 : N);
+  const wert = x => x.q.k === 'dauer' ? slHM(x.v) + ' von ' + slHM(q.bed) + ' Std' : Math.round(x.v) + ' min';
   return secHTML('Diese Nacht') + '<div class="card sl-best">' + q.teile.map(x => '<div class="sl-bz"><span class="l"><span>' + x.q.n + '</span><small>' + wert(x) + '</small></span><b>' + (x.ab ? '−' : '') + x.ab + '</b></div>').join('') + '</div>' +
     '<p class="note sb-zeile">' + esc(n.s) + '</p>' +
     (t ? secHTML('Größter Hebel', m30 ? '30 Tage' : 'Ø ' + slRN(slR())) + '<p class="note sb-zeile"><b>' + esc(t.t) + '</b> · ' + esc(t.s) + '</p>' : '') +
-    '<p class="note">Wie gerechnet: 100 minus drei Abzüge. Dauer: 2 Punkte je Prozent, das zu deinem Bedarf fehlt. Wach erkannt: ab 10 min, höchstens 20. Rhythmus: ab 24 min neben deinen üblichen Zeiten, höchstens 20. Ab 90 optimal, ab 60 gut, ab 30 mäßig.</p>';
+    '<p class="note">Wie gerechnet: 100 minus zwei Abzüge. Dauer: 2 Punkte je Prozent, das zu deinem Bedarf fehlt. Wach erkannt: ab 10 min, höchstens 20. Wann du schläfst, kostet keine Punkte. Ab 90 optimal, ab 60 gut, ab 30 mäßig.</p>';
 }
 /* Schlafbedarf im Blatt: wie er sich zusammensetzt, wann ins Bett, die letzten 7 Nächte gegen den Bedarf */
 function sbBedarfHTML(tag) {
@@ -12244,10 +12244,12 @@ sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); 
 /* ---------- Gesundheit: Schlafscore ---------- */
 /* v335 (seine Freigabe 23.12., Herleitung und Quellen in PLAN-BELASTUNG.md, „Schlafscore Baustein für Baustein“; bis v334 sechs Teile, die Punkte sammelten: Eine kurze Nacht
    mit guten Phasen blieb „optimal“). Alles rechnet aus T.kp frisch.
-   Score = 100 minus drei Abzüge, jeder auf ganze Punkte gerundet, nie unter 0:
+   Score = 100 minus zwei Abzüge, jeder auf ganze Punkte gerundet, nie unter 0:
    1. Dauer: 2 Punkte je Prozent, das zum Bedarf fehlt; mehr als der Bedarf bringt nichts.
    2. Wach erkannt: nichts bis 10 min, 20 Punkte ab 40 min. Die Uhr sieht nur etwa die Hälfte der Wachzeit (Robbins 2024), darum niedrige Schwellen und ein kleiner Höchstabzug.
-   3. Rhythmus: nichts bis 24 min neben den üblichen Zeiten, 20 Punkte ab 72 min. Früher einschlafen als sonst zählt nicht: Es ist mehr Schlaf, der Anker ist die Aufstehzeit.
+   Der Rhythmus gab bis v351 bis zu 20 Punkte Abzug (24 bis 72 min neben den Nächten davor) und zählt seit v352 nicht mehr (sein Ja 25.12.: „ja vorerst“): Eine verschobene Nacht ist keine
+   schlechte Nacht, später ins Bett kostet schon Dauer, und Ausschlafen nach kurzen Nächten soll nichts kosten (PLAN-BELASTUNG.md, „Schlafscore ohne Rhythmus“). Er bleibt als Wert (slRhy), im Alter
+   und als Hebel, wenn die Zeiten über Wochen schwanken (sbHebel).
    Tief, REM und Herzfrequenzabfall stehen nur noch als Werte da: am Handgelenk ungenau, und der Nachtpuls zählt schon in der Erholung.
    Bedarf (sbBedarf): 8 Std für alle, angepasst nur aus ausgeruhten freien Nächten. Aus Nächten mit Mangel lässt sich kein Bedarf ablesen (sein Einwand 23.12.); bis v334 zählte der
    Schnitt der Woche samt Nächten mit Wecker.
@@ -12259,7 +12261,7 @@ sldlg.addEventListener('click', e => { if (e.target === sldlg) closeDlg(sldlg); 
    (Gesundheit.swift, iPhone-App ab 4.2; gespeichert am Kalendertag, wie Schritte). */
 const SB_STD = 480, SB_LO = 420, SB_HI = 540;
 const SC = [   // k Schlüssel, n Name, w Punkte (Dauer: je fehlendem Prozent, sonst höchstens), a Minuten ohne Abzug, b Minuten mit vollem Abzug
-  { k: 'dauer', n: 'Dauer', w: 2 }, { k: 'wach', n: 'Wach erkannt', w: 20, a: 10, b: 40 }, { k: 'rhy', n: 'Rhythmus', w: 20, a: 24, b: 72 }];
+  { k: 'dauer', n: 'Dauer', w: 2 }, { k: 'wach', n: 'Wach erkannt', w: 20, a: 10, b: 40 }];
 const SB_STUFE = ['schwach', 'mäßig', 'gut', 'optimal'], sbStufe = p => bewStufe(p);   // seit dem großen Bau 21.12. wie die Erholung: 30 / 60 / 90 (bis dahin 50 / 70 / 85, „sehr gut“)
 /* Bedarf aus den Nächten: { v Minuten, n Zahl der Nächte dafür }. Es zählen nur freie Nächte (Aufwachen Sa oder So) der 60 Tage davor, vor denen er ausgeruht war: In den vier Nächten
    davor (mindestens drei da, jede höchstens mit 8 Std) fehlten im Schnitt höchstens 30 min. Ab sechs solchen Nächten ihr Median auf 15 min, 7 bis 9 Std; sonst 8 Std.
@@ -12300,7 +12302,6 @@ function sbScore(tag) {
   const bed = sbBedarf(tag), m = slMin(x), abw = slAbw(tag), t = [{ q: SC[0], v: m, ab: Math.round(SC[0].w * 100 * Math.max(0, 1 - m / bed)), a: Math.min(1, m / bed) }];
   const add = (q, v) => { const ab = Math.round(q.w * clamp((v - q.a) / (q.b - q.a), 0, 1)); t.push({ q, v, ab, a: 1 - ab / q.w }); };
   if (['pw', 'pr', 'pk', 'pt'].every(k => typeof x[k] === 'number')) add(SC[1], x.pw);
-  if (abw) add(SC[2], Math.round((Math.max(0, abw.bett) + Math.abs(abw.auf)) / 2));
   return { p: Math.max(0, 100 - t.reduce((a, q) => a + q.ab, 0)), teile: t, bed, m, abw };
 }
 /* Was in dieser Nacht am meisten gekostet hat, als Satz mit Uhrzeit (sein Auftrag 23.12.: „pro Nacht was anderes“), ab 5 Punkten: { k, s } oder null ohne Score */
@@ -12327,19 +12328,21 @@ function sbNachtS(tag) {
   if (b.ab < 5) return { k: '', s: 'Nichts zu verbessern.' };
   const pkt = '−' + b.ab + ' Punkte.';
   if (b.q.k === 'wach') return { k: 'wach', s: std(b.v) + ' wach erkannt: ' + pkt + ' Warum, sieht die Uhr nicht.' };
-  if (b.q.k === 'rhy') return { k: 'rhy', s: a.bett >= Math.abs(a.auf) ? std(a.bett) + ' später eingeschlafen als in den Nächten davor: ' + pkt : std(a.auf) + (a.auf > 0 ? ' später' : ' früher') + ' aufgewacht als in den Nächten davor: ' + pkt };
   const fehlt = q.bed - q.m, soll = slUhr(slBett(x) - fehlt);
   return { k: 'dauer', s: fehlt > 150 ? 'Es fehlten ' + std(fehlt) + ': ' + pkt + (tag === nNaechte().slice(-1)[0] ? ' Heute Abend früher schlafen.' : '')
     : a && a.auf <= -45 && a.bett < 30 ? 'Schon um ' + nUhr(x.nb) + ' wach. Für ' + slHM(q.bed) + ' Std hättest du um ' + soll + ' einschlafen müssen.'
     : 'Um ' + soll + ' statt ' + nUhr(x.na) + ' einschlafen: +' + b.ab + '\u00a0Punkte.' };
 }
-/* Größter Hebel der letzten n Tage: der Teil mit dem höchsten Abzug im Schnitt, ab 14 Nächten und 3 Punkten: { k, ab, v Ø Wert (Dauer: Ø fehlende Minuten) }, { k: '' } (nichts Großes) oder null */
+/* Größter Hebel der letzten n Tage: der Teil mit dem höchsten Abzug im Schnitt, ab 14 Nächten und 3 Punkten: { k, ab, v Ø Wert (Dauer: Ø fehlende Minuten) }; sonst unregelmäßige Zeiten
+   (seit v352, dieselbe Rechnung und Grenze wie im Alter: Schlafmitte je Woche über ± 60 min); { k: '' } (nichts Großes) oder null */
+const SB_RY = 60;
 function sbHebel(tag, n) {
   const l = slFenster(tag, n).map(sbScore).filter(Boolean); if (l.length < 14) return null;
   let b = null;
   SC.forEach(q => { const z = l.map(s => s.teile.find(t => t.q === q)).filter(Boolean); if (z.length < 14) return;
     const ab = schnitt(z.map(t => t.ab)); if (!b || ab > b.ab) b = { k: q.k, ab, v: q.k === 'dauer' ? schnitt(l.map(s => Math.max(0, s.bed - s.m))) : schnitt(z.map(t => t.v)) }; });
-  return b && b.ab >= 3 ? b : { k: '' };
+  if (b && b.ab >= 3) return b;
+  const ry = alRhythmus(Array.from({ length: n }, (_, i) => keyOf(addDays(parseKey(tag), i + 1 - n)))); return ry > SB_RY ? { k: 'rhy', ab: 0, v: ry } : { k: '' };   // gibt keine Punkte, darum erst, wenn Dauer und Wachzeit passen
 }
 /* Ist die Uhrzeit für heute Abend schon vorbei (bis 5 Uhr), hilft sie nicht mehr */
 const sbSpaet = bett => { const j = slAb18(Date.now()); return j > bett && j < 840; };   // schon später als die Schlafenszeit, bis 5 Uhr
@@ -12347,7 +12350,7 @@ const sbWann = bett => { return sbSpaet(bett) ? ' Am besten jetzt schlafen.' : '
 const SB_TIPP = {
   dauer: (b, h) => ['Zu wenig Schlaf', 'Im Schnitt fehlen ' + (b.v >= 60 ? slHM(b.v) + ' Std' : Math.round(b.v) + ' min') + ' je Nacht.' + (h.bett != null ? sbWann(h.bett) : '')],
   wach: b => ['Oft lange wach', 'Ø ' + Math.round(b.v) + ' min wach erkannt. Erst ins Bett, wenn du müde bist; Zimmer dunkel, ruhig und kühl.'],
-  rhy: b => ['Unregelmäßige Zeiten', 'Ø ' + Math.round(b.v) + ' min neben deinen Zeiten. Jeden Tag zur selben Zeit aufstehen, auch am Wochenende.'],
+  rhy: b => ['Unregelmäßige Zeiten', 'In einer typischen Woche schwanken sie um ±' + Math.round(b.v) + ' min. Jeden Tag zur selben Zeit aufstehen, auch am Wochenende.'],
   '': () => ['Kein großer Hebel', 'Dein Schlaf passt.'] };
 /* Satz zum Hebel: t Titel, s Satz; die Schlafenszeit nur zur letzten Nacht (sie gilt für heute Abend) */
 function sbTipp(tag, n = 30) {

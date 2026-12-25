@@ -36,9 +36,9 @@ lauf(async () => {
     gleich('… mit Schlafenszeit für heute Abend', /^einschlafen \d\d:\d\d$/.test(await text(page, '#v-gewicht .gwk[data-v="bedarf"] .gw-s')), true);
     /* Herzfrequenzabfall: (70 − 56) ÷ 70 = 20 % */
     gleich('Herzfrequenzabfall 20 % (Tagespuls 70 am Tag davor, 56 im Schlaf)', await kachel(page, 'hfa'), '20%');
-    /* Score v335 = 100 minus Abzüge: Dauer 330 ÷ 480 = 31,25 % fehlen · 2 = 62,5 → 63; wach 20 min → (20 − 10) ÷ 30 · 20 = 6,7 → 7;
-       Rhythmus: Einschlafen gleich, Aufwachen 05:20 gegen Ø 06:24 der 7 Nächte davor (64 min) → Ø 32 → (32 − 24) ÷ 48 · 20 = 3,3 → 3. 100 − 73 = 27 (bis v334 84, „gut“) */
-    gleich('Schlafscore 27, schwach: 5:30 Std können nicht „gut“ sein', [await text(page, '#v-gewicht .sb-breit .sb-bz b'), await text(page, '#v-gewicht .sb-breit .gw-s')], ['27', 'schwach']);
+    /* Score v335 = 100 minus Abzüge: Dauer 330 ÷ 480 = 31,25 % fehlen · 2 = 62,5 → 63; wach 20 min → (20 − 10) ÷ 30 · 20 = 6,7 → 7.
+       100 − 70 = 30 (bis v334 84, „gut“; bis v351 27, weil das frühere Aufwachen noch einmal Punkte kostete) */
+    gleich('Schlafscore 30, mäßig: 5:30 Std können nicht „gut“ sein', [await text(page, '#v-gewicht .sb-breit .sb-bz b'), await text(page, '#v-gewicht .sb-breit .gw-s')], ['30', 'mäßig']);
     /* Der Satz zur Nacht nennt die Ursache (über eine Stunde früher wach) mit Uhrzeit: 23:30 − 2:30 = 21:00. Hebel aus 21 Nächten: 18 · 60 + 3 · 150 = 1530 ÷ 21 = 73 min;
        ins Bett: Aufwachen werktags in 28 Tagen Ø (12 · 6:50 + 3 · 5:20) ÷ 15 = 6:32, minus 540 ÷ 0,948 (14 Nächte, elf mit 95 %, drei mit 94 %) = 570 min → 21:02 */
     gleich('Zwei Sätze: diese Nacht mit Uhrzeit, Hebel der 30 Tage; Teil Dauer hervorgehoben', [await text(page, '#v-gewicht .sb-satz'), await text(page, '#v-gewicht .sb-t.an > span')],
@@ -47,7 +47,7 @@ lauf(async () => {
     await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); delete o.T.kp['2026-12-08'].ht; localStorage.setItem('takt.v1', JSON.stringify(o)); });
     await page.reload(); await page.waitForTimeout(300); await bereich(page, 'gewicht');
     { const b2 = await page.$('#v-gewicht [data-g="sub"][data-v="nacht"]'); if (b2) { await b2.click(); await page.waitForTimeout(100); } }
-    gleich('ohne Tagespuls: keine Kachel Herzfrequenzabfall, Score unverändert 27', [!!(await page.$('#v-gewicht .gwk[data-v="hfa"]')), await text(page, '#v-gewicht .sb-breit .sb-bz b')], [false, '27']);
+    gleich('ohne Tagespuls: keine Kachel Herzfrequenzabfall, Score unverändert 30', [!!(await page.$('#v-gewicht .gwk[data-v="hfa"]')), await text(page, '#v-gewicht .sb-breit .sb-bz b')], [false, '30']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }

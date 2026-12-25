@@ -179,7 +179,7 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
   - Einstellungen: „Server“ ist eine eigene Seite mit dem Schalter „Termine mitsenden“ (`E.svk`); Trennen und „Ordner vergessen“ brauchen einen zweiten Tipp.
   - Im Aussehen bewusst nicht ohne ihn geändert: Kacheln Gewicht/Training als Blatt, drei Knöpfe im Gym, Schlafphasen, Köpfe der Blätter (erst Tafeln A/B/C).
 - **Schlafscore, Erholung, Schlafbedarf (v335, 23.12., mit ihm Stück für Stück entschieden; Regeln, Gründe und Quellen in `PLAN-BELASTUNG.md`):**
-  - Zwei Sätze an der Kachel Schlafscore (sein Wort: „pro Nacht was anderes und Hebel der letzten n Tage“): „Diese Nacht“ (`sbNacht`, mit Uhrzeit) und „30 Tage“ (`sbTipp`; im Blatt der gewählte Zeitraum). Drei Leisten statt sechs.
+  - Zwei Sätze an der Kachel Schlafscore (sein Wort: „pro Nacht was anderes und Hebel der letzten n Tage“): „Diese Nacht“ (`sbNacht`, mit Uhrzeit) und „30 Tage“ (`sbTipp`; im Blatt der gewählte Zeitraum). Seit v352 zwei Leisten (Dauer, Wach erkannt); der Rhythmus gibt keine Punkte mehr.
   - Kopf der Erholung nennt, was am meisten kostet, und darunter die zwei Zahlen „Körper · Schlaf von Bedarf“ (`erWarum`, `erRechnung`), damit er jede Zahl nachrechnen kann.
   - Nie eine Zahl, die sich gleich danach ändert: „–“ mit „unterwegs“, „offen“ oder „unvollständig“ (`nStand`). Die Frage „Warst du um … schon wach?“ bleibt immer sichtbar (`LAY_FEST`), beide Antworten lassen sich zurücknehmen.
   - Nicht wieder vorschlagen: Tief, REM oder Pulsabfall im Score, HRV- oder Wochen-Bonus in der Erholung, Bedarf aus dem Schnitt der Woche.
