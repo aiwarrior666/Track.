@@ -10,7 +10,7 @@ const PL = Object.keys(START.plans), MO = '2026-12-07', TAGE = [75, 0, 90, 75, 4
 const key = (mo, d) => { const x = new Date(mo + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };
 const ordne = x => Array.isArray(x) ? x.map(ordne) : x && typeof x === 'object' ? Object.keys(x).sort().reduce((o, k) => (o[k] = ordne(x[k]), o), {}) : x, gleich = (a, b) => JSON.stringify(ordne(a)) === JSON.stringify(ordne(b));
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: q => window.__post.push(JSON.parse(JSON.stringify(q))) } } }; };
-/* Fünf Wochen Gym (Mo Torso A, Mi Extremitäten, Sa Torso B) und Läufe (Fr hart, So locker), bis zur Woche vor MO */
+/* Fünf Wochen Gym (Mo Torso A, Mi Extremitäten, Sa Torso B) und Läufe (Fr hart, So locker), bis zur Woche vor MO. Minuten, Dauern, Gewichte, Strecken und Pulse sind erfunden, keine Werte aus seinen Tagen */
 function daten(plan, aend) {
   const K = { ex: JSON.parse(JSON.stringify(START.ex)), plans: JSON.parse(JSON.stringify(START.plans)), log: {}, meta: {}, live: null }, runs = {};
   for (let w = 1; w <= 5; w++) {
