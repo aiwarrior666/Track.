@@ -9,7 +9,7 @@ const N0 = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 
 /* Familien: [Farbe, kräftiger, heller]; steht so in DESIGN.md. Ändert er eine Farbe, hier mit ändern. */
 const FAM = { herz: ['#FF375F', '#FF0436', '#F691A6'], atmung: ['#22D3EE', '#00C0DD', '#7AD9E8'], schlaf: ['#8B5CF6', '#6420FF', '#C5B0F3'], belastung: ['#0A84FF', '#006BD6', '#68ADF3'],
-  gewicht: ['#C9D3E3', '#A9BBD8', '#E4E9F1'], koerper: ['#F97316', '#DC5A00', '#EFA571'], erholung: ['#30D158', '#11BD3C', '#80D394'], training: ['#A3E635', '#90E602', '#C1E489'] };
+  gewicht: ['#C9D3E3', '#A9BBD8', '#E4E9F1'], koerper: ['#F97316', '#DC5A00', '#EFA571'], erholung: ['#30D158', '#11BD3C', '#80D394'], training: ['#3E9BFF', '#0A74F5', '#8CC4FF'] };
 const rgb = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
 
 /* 70 Tage. Trainingsminuten 30, vor 3 Tagen 90, vor 10 Tagen 12, vor 25 Tagen 120; Schritte 10.000, vor 3 Tagen 4.000, vor 20 Tagen 16.000.

@@ -176,7 +176,7 @@ struct UeberblickAnsicht: View {
         // Familien der App wie --pf-gewicht und --pf-training (ab 4.6; bis 4.5 Lila und Grün)
         case "gewicht": return Color(0xC9D3E3)   // Silber wie --pf-gewicht (23.12., Bau 41)
         case "haushalt": return f.orange
-        case "training", "cardio": return Color(0xA3E635)
+        case "training", "cardio": return Color(0x3E9BFF)
         default: return f.blau
         }
     }

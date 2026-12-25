@@ -76,11 +76,11 @@ struct TrainingAktivitaet: Widget {
                     Text(z.titel + " · " + z.nr).font(.system(size: 12)).foregroundColor(f.blass).lineLimit(1)
                 }
             } compactLeading: {
-                Image(systemName: "dumbbell.fill").foregroundColor(Color(0xA3E635))
+                Image(systemName: "dumbbell.fill").foregroundColor(Color(0x3E9BFF))
             } compactTrailing: {
                 Text(timerInterval: (z.pause ?? z.start)...Date.distantFuture, countsDown: false).monospacedDigit().frame(width: 44)
             } minimal: {
-                Image(systemName: "dumbbell.fill").foregroundColor(Color(0xA3E635))
+                Image(systemName: "dumbbell.fill").foregroundColor(Color(0x3E9BFF))
             }
             .widgetURL(URL(string: "trackpunkt://neu/training"))
         }
