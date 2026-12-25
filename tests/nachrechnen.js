@@ -3,7 +3,7 @@
 // über dem Fall), geprüft an der Anzeige, am gespeicherten Stand und am Dokument für den Server; wo ein Datum die Grenze zieht, ein Fall an der Grenze und einer daneben.
 // Die Uhr steht fest: Mittwoch, 9.12.2026, 10:00. Alle Werte sind erfunden. Jede Zahl ist von Hand nachgerechnet (unabhängiger Rechner mit eigener Φ, nicht mit Funktionen der App).
 // Aufruf: node tests/nachrechnen.js · NUR=erholung,stress,puls,server,cardio,schlaf,ausbau für einzelne Abschnitte. Regeln: PLAN-BELASTUNG.md, PLAN-CARDIO.md und die Kommentare in index.html.
-const { oeffnen, text, bereich, gespeichert, blaetterZu, pruefer, lauf } = require('./lib');
+const { oeffnen, text, bereich, cardio, cardioBlatt, gespeichert, blaetterZu, pruefer, lauf } = require('./lib');
 
 const url = process.env.ALT ? 'file://' + require('path').resolve(process.env.ALT, 'index.html') : undefined;
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
@@ -279,11 +279,8 @@ lauf(async () => {
     /* E.cArt: Die Seite Cardio zeigt die Läufe der gewählten Art; gewählt ist die Art des Laufs a */
     const cd = runs => ({ S: { routines: [], running: null }, LY: {}, T: { runs, hk: {}, vo: {}, kp: {} }, E: { cArt: (runs.a && runs.a.a) || 'z2' } });
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: cd({ a: { d: '2026-12-08', m: 5000, s: 1800, hr: 142, a: 'z2', dv: 3, dr: 5, hz: hz140(900, 100) } }) });
-    const cardio = async () => { await bereich(page, 'training'); const b = await page.$('#v-training .subtabs [data-v="cardio"]'); if (b) await b.click(); await page.waitForTimeout(100); };
-    /* Seite des Laufs öffnen (die Zeile steht vorn oder in der Klappzeile „Läufe“); → [Farbe, Kopf, Satz] des Fazits */
-    const lauf1 = async id => { await blaetterZu(page); await cardio(); const q = '#v-training [data-t="lauf"][data-id="' + id + '"]';
-      if (!(await page.$(q))) { await page.click('#v-training [data-fold="laeufe"]'); await page.waitForTimeout(100); }
-      await page.click(q); await page.waitForTimeout(250); };
+    /* Seite des Laufs öffnen (seit dem großen Umbau 25.12. aus der Liste im Blatt „Alle Läufe“); → [Farbe, Kopf, Satz] des Fazits */
+    const lauf1 = async id => { await blaetterZu(page); await cardioBlatt(page); await page.click('#an-body [data-t="lauf"][data-id="' + id + '"]'); await page.waitForTimeout(250); };
     const fazit = async id => { await lauf1(id); return page.$eval('#an-body .l-fazit', e => [e.querySelector('b').className, e.querySelector('b').textContent, (e.querySelector('span') || {}).textContent || '']); };
     const fazitMit = async runs => { await laden(page, cd(runs)); return fazit('a'); };
     const z2 = w => ({ a: Object.assign({ d: '2026-12-08', m: 5000, s: 1800, hr: 142, a: 'z2', dv: 3 }, w) });   // dv 3: Details der Uhr sind geholt (sonst verwirft das Laden hz, dr, km, rt)
@@ -313,15 +310,15 @@ lauf(async () => {
          Dieselbe Form über 10 km: 41:22 (2481,6 s; Tabelle VDOT 50: 41:21), Halbmarathon (21 097,5 m) 1:31:36 (6696 s).
        Lauf B: 5 km in 25:00 → VDOT 38,31 → 10 km 51:53, Halbmarathon 1:55:04 (6903,6 s über 21 097,5 m; über 21 097 m wären es 1:55:03).
        Beste Leistung der letzten 56 Tage mit heute: A am 15.10. (55 Tage zurück) zählt → 10 km 41:22. Daneben: A am 14.10. (56 Tage zurück) zählt nicht mehr → aus B: 51:53. */
-    const form = async runs => { await laden(page, cd(runs)); await cardio(); const kopf = await text(page, '#v-training [data-fold="cardioForm"]'); await page.click('#v-training [data-fold="cardioForm"]'); await page.waitForTimeout(100);
-      return [kopf.replace(/^Form\s*/, ''), (await text(page, '#v-training .nach .figs')).replace(/\s+/g, ' ')]; };
+    /* Seit dem großen Umbau (25.12.) stehen Prognose und Bestzeiten zusammen im Blatt „Bestzeiten“ (vorher zwei Klappzeilen). Zeile auf der Seite: die schnellsten 5 km aller Läufe (19:57, ohne Frist);
+       im Blatt „Heute möglich“ mit der Frist von 56 Tagen, darunter die Bestzeiten [Strecke, Zeit, Pace, Tag] */
+    const form = async runs => { await laden(page, cd(runs)); await cardio(page); const zeile = await text(page, '#v-training [data-t="ceb"][data-v="best"]'); await cardioBlatt(page, 'best');
+      return [zeile, (await text(page, '#an-body .figs')).replace(/\s+/g, ' '), await text(page, '#an-body .be-l .kv')]; };
     const B = { d: '2026-12-08', m: 5000, s: 1500, hr: 150, a: 'z2' };
     gleich('Prognose aus dem besten Lauf der letzten 56 Tage (5 km in 19:57 vor 55 Tagen): 5 km 19:57, 10 km 41:22, Halbmarathon 1:31:36', await form({ a: { d: '2026-10-15', m: 5000, s: 1197, hr: 180, a: 'tp' }, b: B }),
-      ['10 km 41:22', '19:57 5 km 41:22 10 km 1:31:36 21,1 km']);
-    await page.click('#v-training [data-fold="cardioForm"]'); await page.waitForTimeout(60);
+      ['Bestzeiten 5 km 19:57', '19:57 5 km 41:22 10 km 1:31:36 Halbmarathon', '5 km 19:57 3:59 /km · Do., 15. Okt.']);
     gleich('… daneben: derselbe Lauf vor 56 Tagen zählt nicht mehr, Prognose aus 5 km in 25:00: 10 km 51:53, Halbmarathon 1:55:04', await form({ a: { d: '2026-10-14', m: 5000, s: 1197, hr: 180, a: 'tp' }, b: B }),
-      ['10 km 51:53', '25:00 5 km 51:53 10 km 1:55:04 21,1 km']);
-    await page.click('#v-training [data-fold="cardioForm"]'); await page.waitForTimeout(60);
+      ['Bestzeiten 5 km 19:57', '25:00 5 km 51:53 10 km 1:55:04 Halbmarathon', '5 km 19:57 3:59 /km · Mi., 14. Okt.']);
     /* Wettkampf heute über 10 km gegen die Prognose aus A (41:21,6): in 41:00 → 21,6 s darunter → „0:22 unter“; in 42:00 → 38,4 s darüber → „0:38 über“ */
     const wk = s => ({ v: { d: '2026-10-15', m: 5000, s: 1197, hr: 180, a: 'tp' }, a: { d: TK, m: 10000, s, hr: 175, a: 'wk' } });
     gleich('Wettkampf 10 km in 41:00: schneller als vorhergesagt', await fazitMit(wk(2460)), ['up', 'Schneller als vorhergesagt', '0:22 unter der Prognose von 41:22']);
@@ -346,11 +343,12 @@ lauf(async () => {
       gleich('Seite des Laufs: Pace 5:00 /km, 4 s schneller als der Schnitt der letzten fünf (5:04)', await page.$$eval('#an-body .l-gross .l-z, #an-body .l-glas > div', l => l.map(e => e.innerText.replace(/\s+/g, ' ').trim()).filter(x => /^(Pace|Distanz)/.test(x))), ['Distanz 5,0km ±0,0', 'Pace 5:00/km −4 s']); }
 
     /* Bestzeiten ohne Werte der Uhr: Ein ganzer Lauf zählt für 5 km, wenn er höchstens 5 % länger ist. 5,25 km (genau 5 %) in 26:15 → 5 km in 1575 ÷ 5250 · 5000 = 1500 s = 25:00.
-       Daneben: 5,30 km → zählt nicht, keine Bestzeit. */
-    await laden(page, cd({ a: { d: '2026-12-08', m: 5250, s: 1575, a: 'z2' } })); await cardio();
-    gleich('Bestzeit 5 km aus einem Lauf über 5,25 km (5 % länger): 25:00', (await text(page, '#v-training [data-fold="cardioBest"]')).replace(/\s+/g, ' '), 'Bestzeiten 1 Strecke 5 km 25:00');
-    await laden(page, cd({ a: { d: '2026-12-08', m: 5300, s: 1575, a: 'z2' } })); await cardio();
-    gleich('… daneben 5,30 km: zählt nicht für 5 km, keine Bestzeiten', !!(await page.$('#v-training [data-fold="cardioBest"]')), false);
+       Daneben: 5,30 km → zählt nicht, keine Bestzeit; die Zeile nennt dann die Prognose über 10 km (VDOT 38,87 aus 5,3 km in 26:15 → 51:15), das Blatt nur „Heute möglich“. */
+    const best = async () => { await cardio(page); const z = await text(page, '#v-training [data-t="ceb"][data-v="best"]'); await cardioBlatt(page, 'best'); return [z, await text(page, '#an-body .be-l .kv'), await text(page, '#an-body h2.sec')]; };
+    await laden(page, cd({ a: { d: '2026-12-08', m: 5250, s: 1575, a: 'z2' } }));
+    gleich('Bestzeit 5 km aus einem Lauf über 5,25 km (5 % länger): 25:00, eine Strecke', await best(), ['Bestzeiten 5 km 25:00', '5 km 25:00 5:00 /km · Gestern', 'Heute möglich | Bestzeiten']);
+    await laden(page, cd({ a: { d: '2026-12-08', m: 5300, s: 1575, a: 'z2' } }));
+    gleich('… daneben 5,30 km: zählt nicht für 5 km, keine Bestzeiten, nur die Prognose', await best(), ['Bestzeiten 10 km 51:15', '', 'Heute möglich']);
 
     /* Pulsdrift aus den Rohwerten der Uhr (alle 10 s): 40 min mit 25 m je 10 s (6 km). Puls: die ersten 5 min 120, bis Minute 22:30 140, danach 150.
        Die ersten 5 min (30 Werte) zählen nicht; es bleiben 210 Werte, je Hälfte 105: erste Hälfte Puls 140, zweite 150, Strecke gleich.

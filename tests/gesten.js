@@ -1,15 +1,17 @@
 // Wischgesten und Graphen: Blatt nach unten wegziehen, zwischen Monaten wischen, Wert im Graphen ablesen.
 // Die Berührungen sind echte Touch-Ereignisse des Test-Browsers. Ob es sich auf dem iPhone gut anfühlt, zeigt das nicht.
-const { oeffnen, text, bereich, wischen, pruefer, lauf, monat, tag, gespeichert } = require('./lib');
+const { oeffnen, text, bereich, cardioBlatt, wischen, pruefer, lauf, monat, tag, gespeichert } = require('./lib');
 const { beispiel } = require('./daten');
 
 const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const name = ym => MON[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4);
 
 lauf(async () => {
-  /* Seit dem Ausbau von Planer und Finanzen (19.12.) laufen die Prüfungen zur großen Zahl und zum Wischen zwischen Monaten an Gewicht und Cardio (bis dahin an den Finanzen).
-     Ein Lauf von heute: So hat der laufende Monat an jedem Tag Kilometer, auch am Monatsersten und am 1. Januar (vorher sorgte die Buchung von heute dafür). */
+  /* Seit dem Ausbau von Planer und Finanzen (19.12.) liefen die Prüfungen zur großen Zahl und zum Wischen zwischen Monaten an Gewicht und Cardio, seit dem großen Umbau (25.12.) an Gewicht und Gym:
+     Der Monat von Cardio steht jetzt im Blatt „Alle Läufe“, eine Seite mit Monat und großer Zahl ist nur noch Gym. Was davon auch im Blatt gelten muss, prüft der Abschnitt „Blatt ‚Alle Läufe‘“ weiter unten.
+     Gym: eine Einheit von heute (der laufende Monat hat an jedem Tag Einheiten, auch am Monatsersten), im Vormonat eine an jedem Tag bis zum 28.: So läuft die Zahl über viele Werte. */
   const daten = beispiel(); daten.T.runs.heute = { d: tag(0), m: 4000, s: 1380, hr: 150, k: 'out' };
+  daten.K.log[tag(0)] = { e1: [[70, 8]] }; for (let t = 1; t <= 28; t++) { const k = monat(1) + '-' + String(t).padStart(2, '0'); if (!daten.K.log[k]) daten.K.log[k] = { e1: [[65, 8]] }; }
   const P = pruefer('Gesten'), { browser, ctx, page, fehler } = await oeffnen({ finger: true, bewegung: true, daten });
   const titel = () => text(page, '#v-training .mnav b');
   const offen = sel => page.evaluate(q => document.querySelector(q).open, sel);
@@ -65,18 +67,18 @@ lauf(async () => {
     requestAnimationFrame(lies); }));
   P.ok('nach einem 6 kg höheren Gewicht für heute rollt der Schnitt vom alten Wert auf genau 1,0 mehr', nachEintrag.length > 3 && nachEintrag[0] === vorEintrag && nachEintrag.every((w, i) => i === 0 || w >= nachEintrag[i - 1]) && nachEintrag[nachEintrag.length - 1] === vorEintrag + 1 && (await schnitt()) === de1(vorEintrag + 1), JSON.stringify([vorEintrag, nachEintrag.slice(0, 3), nachEintrag[nachEintrag.length - 1]]));
 
-  // --- Große Zahl rollt vom alten auf den neuen Wert, wenn sich die Ansicht ändert (hier: Tipp auf „Monat davor“ in Cardio, dann zurück). Sie beginnt beim alten Wert (kein Aufblitzen des neuen),
-  //     bewegt sich Bild für Bild nur in eine Richtung und endet beim neuen; zurückgeblättert endet sie wieder genau bei den Kilometern des laufenden Monats
-  //     (unabhängig aus den gespeicherten Läufen gerechnet, auf 0,1 km).
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.waitForTimeout(800);
-  const gelaufen = async n => de1(Object.values((await gespeichert(page)).T.runs).filter(r => r && r.d.slice(0, 7) === monat(n)).reduce((a, r) => a + r.m, 0) / 1000);
-  const kmM = await gelaufen(0), kmV = await gelaufen(1);
+  // --- Große Zahl rollt vom alten auf den neuen Wert, wenn sich die Ansicht ändert (hier: Tipp auf „Monat davor“ im Gym, dann zurück; bis v349 in Cardio). Sie beginnt beim alten Wert (kein Aufblitzen des neuen),
+  //     bewegt sich Bild für Bild nur in eine Richtung und endet beim neuen; zurückgeblättert endet sie wieder genau bei den Einheiten des laufenden Monats
+  //     (unabhängig aus den gespeicherten Trainings gezählt).
+  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]'); await page.waitForTimeout(800);
+  const einheiten = async n => String(Object.keys((await gespeichert(page)).K.log).filter(k => k.slice(0, 7) === monat(n)).length);
+  const kmM = await einheiten(0), kmV = await einheiten(1);
   const hin = await lesen('#v-training', '#v-training .mnav [data-m="prev"]'), hEnde = hin.w[hin.w.length - 1], ri = Math.sign(hEnde - hin.alt);
   P.ok('große Zahl rollt beim Monatswechsel: beginnt beim alten Wert, läuft nur in eine Richtung zum neuen', hin.alt === wert(kmM) && wert(kmM) > 0 && hEnde !== hin.alt && hin.w.length > 3 && hin.w[0] === hin.alt && hin.w.every((w, i) => i === 0 || (w - hin.w[i - 1]) * ri >= 0) && hin.ende === kmV, JSON.stringify([kmM, kmV, hin.alt, hin.w.slice(0, 4), hEnde, hin.w.length]));
   const her = await lesen('#v-training', '#v-training .mnav [data-m="next"]');
-  P.ok('zurückgeblättert: beginnt beim Wert des Vormonats und endet genau bei den Kilometern des Monats', her.w[0] === hEnde && her.ende === kmM, JSON.stringify([her.w[0], her.ende]));
+  P.ok('zurückgeblättert: beginnt beim Wert des Vormonats und endet genau bei den Einheiten des Monats', her.w[0] === hEnde && her.ende === kmM, JSON.stringify([her.w[0], her.ende]));
 
-  // --- Zwischen Monaten wischen (Cardio) ---
+  // --- Zwischen Monaten wischen (Gym) ---
   await page.waitForTimeout(300);
   P.ok('Start: laufender Monat', (await titel()) === name(monat(0)));
   // gewischt wird auf Höhe der großen Zahl: Auf einem Graphen liest ein Zug Werte ab statt zu blättern (wie im Gewicht). Die Höhe wird gemessen.
@@ -104,6 +106,20 @@ lauf(async () => {
   await page.waitForTimeout(600);
   P.ok('beim Blättern läuft die Zahl: unterwegs ein Zwischenwert', vor !== ziel && mitten !== ziel && mitten !== vor, JSON.stringify({ vor, mitten, ziel }));
   P.ok('am Ende steht genau der richtige Wert', (await zahl()) === ziel);
+  /* Blatt „Alle Läufe“ (25.12.): Zahl und Monat stimmen auch hier mit den gespeicherten Läufen überein; Wischen über die große Zahl blättert wie bis v349 auf der Seite */
+  {
+    await cardioBlatt(page); await page.waitForTimeout(500);
+    const gelaufen = async n => de1(Object.values((await gespeichert(page)).T.runs).filter(r => r && r.d.slice(0, 7) === monat(n)).reduce((a, r) => a + r.m, 0) / 1000);
+    const km = await gelaufen(0), kmDavor = await gelaufen(1), lies = async () => [await text(page, '#an-body .mnav b'), await text(page, '#an-body .hero .num')];
+    P.ok('Blatt „Alle Läufe“: laufender Monat mit seinen Kilometern', wert(km) > 0 && JSON.stringify(await lies()) === JSON.stringify([name(monat(0)), km]), JSON.stringify([await lies(), km]));
+    await page.click('#an-body .mnav [data-m="prev"]'); await page.waitForTimeout(700); const l1 = await lies();
+    await page.click('#an-body .mnav [data-m="next"]'); await page.waitForTimeout(700); const l2 = await lies();
+    P.ok('… Pfeil zum Vormonat und zurück: Monat und Kilometer stimmen', JSON.stringify([l1, l2]) === JSON.stringify([[name(monat(1)), kmDavor], [name(monat(0)), km]]), JSON.stringify([l1, l2]));
+    const hy = await page.evaluate(() => { const r = document.querySelector('#an-body .hero h1').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
+    await wischen(ctx, page, 300, hy, 80, hy + 5); const s0 = await lies(); await wischen(ctx, page, 80, hy, 300, hy + 5); await page.waitForTimeout(500); const s1 = await lies();
+    P.ok('… Wischen: im laufenden Monat nach links bleibt er, nach rechts kommt der Vormonat', JSON.stringify([s0[0], s1]) === JSON.stringify([name(monat(0)), [name(monat(1)), kmDavor]]), JSON.stringify([s0, s1]));
+    await page.click('#an-close'); await page.waitForTimeout(400); await page.click('#v-training .subtabs [data-v="kraft"]'); await page.waitForTimeout(300);
+  }
   await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 300; }); await page.waitForTimeout(350);
   // Kopfzeile (v94): keine Linie mehr, sie läuft nach unten weich aus (seit der Ebenen-Regel 23.12. nur noch über die Maske, das Licht im Grund ist weg) und lässt Tipps auf den Inhalt darunter durch
   P.ok('Kopfzeile läuft weich aus und fängt keine Tipps ab', await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.top')); return /gradient/.test(c.maskImage || c.webkitMaskImage || '') && c.pointerEvents === 'none' && getComputedStyle(document.querySelector('#gear')).pointerEvents === 'auto'; }));
@@ -165,10 +181,10 @@ lauf(async () => {
   P.ok('Tipp daneben blendet es aus', !(await page.$('.g-scrub')));
 
   // Balken (Cardio, Jahr; bis zum Ausbau an den Finanzen)
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await page.click('#v-training [data-t="mode"][data-v="year"]'); await page.waitForTimeout(200);
-  const balken = await page.evaluate(() => JSON.parse(document.querySelector('#v-training svg.scrub.balken').dataset.pts).map(p => p[2]).join(' | '));
+  await cardioBlatt(page); await page.click('#an-body [data-t="mode"][data-v="year"]'); await page.waitForTimeout(200);   // seit 25.12. im Blatt „Alle Läufe“
+  const balken = await page.evaluate(() => JSON.parse(document.querySelector('#an-body svg.scrub.balken').dataset.pts).map(p => p[2]).join(' | '));
   P.ok('Balken tragen Monat und Kilometer', /[A-Z][a-zä]+ · [\d.]+,\d km/.test(balken), balken);
-  await page.click('#v-training [data-t="mode"][data-v="month"]');
+  await page.click('#an-body [data-t="mode"][data-v="month"]');
   /* Blatt „Plan“ (v126): eine Einheit mit dem Finger am Griff über die andere ziehen. Die Beispieldaten haben zwei Einheiten (Oberkörper, Beine);
      die zweite Zeile wird über die Mitte der ersten gezogen → Reihenfolge getauscht und gespeichert, das Blatt bleibt offen (der Griff zieht es nicht weg). */
   await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
