@@ -1,6 +1,6 @@
 // „Rückgängig“ nach dem Löschen: Gewicht, Lauf, verworfenes Training.
 // Bis zum Ausbau der Finanzen (19.12.) an einer Ausgabe geprüft, dazu eigene Kategorien; die Kategorien gibt es in der Oberfläche nicht mehr (MF.cats bleibt gespeichert).
-const { oeffnen, text, bereich, gespeichert, pruefer, lauf, tag } = require('./lib');
+const { oeffnen, text, bereich, cardio, cardioBlatt, gespeichert, pruefer, lauf, tag } = require('./lib');
 const { beispiel } = require('./daten');
 
 lauf(async () => {
@@ -29,12 +29,18 @@ lauf(async () => {
   P.ok('nach einem neuen Eintrag ist der Hinweis weg', (await hinweis()) === '' && (await gespeichert(page)).W.entries[tag(0)] === 79.9);
 
   // --- Lauf löschen und zurückholen ---
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await kurz(); await page.click('#v-training [data-fold="laeufe"]'); await kurz();
-  const vorLauf = await roh(), laeufe = async () => Object.values((await gespeichert(page)).T.runs).filter(Boolean).length, nLauf = await laeufe();
-  await page.click('#v-training [data-t="lauf"]'); await kurz(); await page.click('#an-body [data-t="edit"]'); await kurz(); await page.click('#t-del'); await kurz();   // Seite des Laufs → „Lauf ändern“ → „Lauf löschen“
-  P.ok('Lauf gelöscht: einer weniger gespeichert, Hinweis „Gelöscht · Rückgängig“', (await laeufe()) === nLauf - 1 && (await hinweis()) === 'Gelöscht Rückgängig', (await laeufe()) + ' von ' + nLauf + ' · ' + await hinweis());
-  await page.click('#toast button'); await kurz();
-  P.ok('Rückgängig: der Lauf ist wieder da, Daten genau wie vorher, der Hinweis weg', (await roh()) === vorLauf && (await laeufe()) === nLauf && (await hinweis()) === '');
+  /* Seit dem großen Umbau (25.12.) auf zwei Wegen: von der Laufkarte auf der Seite und aus der Liste im Blatt „Alle Läufe“. Beide Listen zeigen danach den Stand der Daten. */
+  const laeufe = async () => Object.values((await gespeichert(page)).T.runs).filter(Boolean).length, ids = sel => page.$$eval(sel + ' [data-t="lauf"]', l => l.map(e => e.dataset.id));
+  for (const [wo, hin, sel] of [['Laufkarte', () => cardio(page), '#v-training'], ['Blatt „Alle Läufe“', () => cardioBlatt(page), '#an-body']]) {
+    await hin(); await kurz();
+    const vorLauf = await roh(), nLauf = await laeufe(), liste0 = await ids(sel);
+    await page.click(sel + ' [data-t="lauf"]'); await kurz(); await page.click('#an-body [data-t="edit"]'); await kurz(); await page.click('#t-del'); await kurz();   // Seite des Laufs → „Lauf ändern“ → „Lauf löschen“
+    P.ok(wo + ': Lauf gelöscht, einer weniger gespeichert, Hinweis „Gelöscht · Rückgängig“', (await laeufe()) === nLauf - 1 && (await hinweis()) === 'Gelöscht Rückgängig', (await laeufe()) + ' von ' + nLauf + ' · ' + await hinweis());
+    P.ok(wo + ': … und er steht in keiner Liste mehr', liste0[0] === 'heute' && !(await page.$('[data-t="lauf"][data-id="heute"]')), liste0.join());
+    await page.click('#toast button'); await kurz();
+    P.ok(wo + ': Rückgängig, der Lauf ist wieder da, Daten genau wie vorher, der Hinweis weg', (await roh()) === vorLauf && (await laeufe()) === nLauf && (await hinweis()) === '');
+    await hin(); P.ok(wo + ': … die Liste ist wieder die alte', (await ids(sel)).join() === liste0.join(), (await ids(sel)).join() + ' statt ' + liste0.join());
+  }
 
   // --- Training verwerfen und zurückholen ---
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]'); await page.click('#v-training .row .go'); await kurz();

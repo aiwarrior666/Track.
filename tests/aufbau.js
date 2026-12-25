@@ -1,6 +1,6 @@
 // Aufbau der Ansichten: Wochenleiste in jedem Bereich (öffnet den Kalender des Bereichs), Monat/Jahr und Pfeile
 // in zwei Reihen (der Nutzer mag nichts Eingequetschtes), Erklärungen nur auf Tipp, nichts ragt seitlich hinaus.
-const { oeffnen, text, bereich, pruefer, lauf, blaetterZu } = require('./lib');
+const { oeffnen, text, bereich, cardio, cardioBlatt, pruefer, lauf, blaetterZu } = require('./lib');
 const { beispiel } = require('./daten');
 
 lauf(async () => {
@@ -17,22 +17,24 @@ lauf(async () => {
     /* Heute seit 18.12. ohne Wochenleiste (sein Wort: „aus der Übersicht Kalender weg“); das Kalender-Zeichen neben dem Zahnrad ist mit den Terminen ausgebaut (19.12.) */
     await bereich(page, 'heute'); await page.waitForTimeout(200);
     P.ok('Heute: keine Wochenleiste, kein Kalender-Zeichen mehr' + b, !(await page.$('#v-heute .wk')) && !(await page.$('#kalknopf')));
-    const bereiche = [['training', '.subtabs [data-v="cardio"]', 'Läufe'], ['training', '.subtabs [data-v="kraft"]', 'Gym']];
-    for (const [name, sub, titel] of bereiche) {
-      await bereich(page, name); if (sub) await page.click('#v-' + name + ' ' + sub); await page.waitForTimeout(200);
-      const v = '#v-' + name;
+    // Cardio seit dem großen Umbau (25.12.) im Blatt „Alle Läufe“, nicht mehr auf der Seite; dort gilt alles wie bisher
+    const gym = async () => { await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]'); await page.waitForTimeout(80); };
+    await cardio(page); P.ok('Cardio, die Seite: keine Wochenleiste, kein Monat (beides steht im Blatt „Alle Läufe“)' + b, !(await page.$('#v-training .wk')) && !(await page.$('#v-training .mnav')) && await passt());
+    const bereiche = [[() => cardioBlatt(page), '#an-body', 'Läufe'], [gym, '#v-training', 'Gym']];
+    for (const [hin, v, titel] of bereiche) {
+      await hin(); await page.waitForTimeout(200);
       P.ok(titel + ': Wochenleiste da' + b, await page.isVisible(v + ' .wk'));
-      P.ok(titel + ': nichts ragt seitlich hinaus' + b, await passt());
+      P.ok(titel + ': nichts ragt seitlich hinaus' + b, await passt() && await page.evaluate(q => [...document.querySelectorAll(q + ' *')].every(e => { const r = e.getBoundingClientRect(); return !r.width || (r.left >= -0.5 && r.right <= innerWidth + 0.5); }), v));
       await page.click(v + ' .wk .wd.now'); await page.waitForTimeout(200);
       P.ok(titel + ': Tipp auf heute öffnet den Kalender' + b, (await text(page, '#cs-title')) === titel, await text(page, '#cs-title'));
       await blaetterZu(page);
     }
 
     // Zeitraum (v341, seine Wahl A vom 24.12.): „Monat | Jahr“ rechts in der Zeile des Monats, den es umschaltet; der Titel steht frei zwischen den Pfeilen. Die Reiter darüber sind immer voll breit
-    for (const [name, sub] of [['training', '.subtabs [data-v="cardio"]'], ['training', '.subtabs [data-v="kraft"]']]) {
-      await bereich(page, name); await page.click('#v-' + name + ' ' + sub); await page.waitForTimeout(200);
-      const v = '#v-' + name, titel = (await text(page, v + ' .subtabs [aria-pressed="true"]')) + b;
-      const seg = await lage(v + ' .seg2'), nav = await lage(v + ' .mnav'), t = await lage(v + ' .mnav b'), l = await lage(v + ' .mnav button:first-child'), r = await lage(v + ' .mnav [data-m="next"]'), rt = await page.$$eval(v + ' .subtabs button', x => x.map(b => Math.round(b.getBoundingClientRect().width)));
+    for (const [hin, v] of bereiche) {
+      await hin(); await page.waitForTimeout(200);
+      const titel = (await text(page, '#v-training .subtabs [aria-pressed="true"]')) + b;
+      const seg = await lage(v + ' .seg2'), nav = await lage(v + ' .mnav'), t = await lage(v + ' .mnav b'), l = await lage(v + ' .mnav button:first-child'), r = await lage(v + ' .mnav [data-m="next"]'), rt = await page.$$eval('#v-training .subtabs button', x => x.map(b => Math.round(b.getBoundingClientRect().width)));
       P.ok(titel + ': Monat/Jahr steht rechts in der Zeile des Monats, neben dem Pfeil', !!seg && !!nav && seg.oben >= nav.oben && seg.unten <= nav.unten && seg.rechts === nav.rechts && seg.links - r.rechts >= 4, JSON.stringify({ seg, nav, r }));
       P.ok(titel + ': die drei Reiter sind gleich breit und füllen die Zeile', rt.length === 3 && Math.max(...rt) - Math.min(...rt) <= 1 && rt.reduce((x, y) => x + y, 0) >= (nav.rechts - nav.links) * 0.9, JSON.stringify(rt));
       P.ok(titel + ': Titel hat Luft zu beiden Pfeilen', !!t && t.links - l.rechts >= 0 && r.links - t.rechts >= 0 && t.rechts <= seg.links, JSON.stringify({ l, t, r }));
@@ -76,16 +78,16 @@ lauf(async () => {
       glas.v === 'training' && !glas.licht && glas.gleich && glas.deckt === 'rgb(10, 10, 11)' && glas.maske && glas.flach === 'rgb(23, 23, 26)' && glas.karte === 'none' && /^[0 ]+$/.test(glas.rand) && glas.kante && glas.licht2 === '0.075' && glas.zeile, JSON.stringify(glas));
     /* Edler statt flach (v102): Der Hauptknopf trägt einen Verlauf mit Licht von oben, von v104 bis v113 ohne Schein nach außen, seit v114 mit einem kleinen Schein rundum ohne Versatz (sein Wort: der alte Schein „sah cooler aus, war mir aber zu extrem und unsymmetrisch“); der grüne Haken bleibt ohne; Liniengraphen haben unter der Linie dieselbe Linie noch einmal breit und blass (Schein ohne CSS-Filter);
        Balken seit v159 mit voller Fläche ohne Verlauf (sein Wort: „sieht total alt aus“). Geprüft im Cardio-Teil, der Liniengraph und im Jahr Balken zeigt; der Knopf seit v159 am Blatt „Lauf“ (Cardio hat keinen großen Knopf mehr). */
-    await page.click('#v-training .subtabs [data-v="cardio"]');
-    const edel = await page.evaluate(() => { const k = getComputedStyle(document.querySelector('#t-save')), v = document.querySelector('#v-training');
+    await cardioBlatt(page);   // Liniengraph und Balken stehen seit 25.12. im Blatt „Alle Läufe“
+    const edel = await page.evaluate(() => { const k = getComputedStyle(document.querySelector('#t-save')), v = document.querySelector('#an-body');
       const teile = s => s === 'none' ? [] : s.split(/,(?![^(]*\))/), innen = s => s !== 'none' && teile(s).every(t => /inset/.test(t)), chk = document.createElement('div');
       chk.className = 'lt-r'; chk.innerHTML = '<button class="chk"></button>'; document.body.appendChild(chk); const gruen = innen(getComputedStyle(chk.firstChild).boxShadow); chk.remove();
       return { knopf: /linear-gradient/.test(k.backgroundImage) && innen(k.boxShadow) && gruen,   /* seit 17.12. (DESIGN.md, sein Ja): kein Schein nach außen, nur die helle Kante innen */ schein: v.querySelectorAll('.g-glow').length, linien: v.querySelectorAll('.g-trend').length,
         /* seit v202 kommt der Schein aus dem Filter #g-schein an der Linie selbst, die breite zweite Linie ist seit v206 ganz weg */
         gleich: [...v.querySelectorAll('.g-trend')].every(g => /g-schein/.test(getComputedStyle(g).filter)) }; });
-    await page.click('#v-training [data-t="mode"][data-v="year"]');
-    edel.balken = await page.evaluate(() => { const r = document.querySelector('#v-training path.g-pos'); return r ? getComputedStyle(r).fill : ''; });
-    await page.click('#v-training [data-t="mode"][data-v="month"]'); await page.click('#v-training .subtabs [data-v="kraft"]');
+    await page.click('#an-body [data-t="mode"][data-v="year"]');
+    edel.balken = await page.evaluate(() => { const r = document.querySelector('#an-body path.g-pos'); return r ? getComputedStyle(r).fill : ''; });
+    await gym();
     P.ok('Hauptknopf mit Verlauf, ohne Schein nach außen (DESIGN.md), grüner Haken ohne Schein; Linie mit Schein darunter, Balken voll ohne Verlauf' + b, edel.knopf && edel.linien >= 1 && edel.schein === 0 && edel.gleich && (edel.balken === '' || /^rgb/.test(edel.balken))   /* am Jahresanfang gibt es noch keinen Balken */, JSON.stringify(edel));
     /* Wochenleiste (v103): „heute“ liegt in einer kleinen Linse aus Glas (Fläche und feine Kante), die anderen Tage nicht */
     const linse = await page.evaluate(() => [...document.querySelectorAll('#v-training .wk .wd')].map(w => { const c = getComputedStyle(w); return (w.classList.contains('now') ? 'H' : 'x') + (getComputedStyle(w, '::before').content !== 'none' && c.backgroundColor === 'rgba(0, 0, 0, 0)' ? '1' : '0'); }).join(' '));   // seit dem Glas: der Ring in ::before, keine Fläche
@@ -104,11 +106,11 @@ lauf(async () => {
     /* Achsenzahlen aller Grafiken (v166): gedämpfte Farbe und 11 px, wie die Regel „.chart text“ sie setzt. Eine Grafik der Finanzen lag bis v165 nicht in .chart:
        Ihre Zahlen waren schwarz (im dunklen Modus unsichtbar) und 14 px groß. Eine Grafik außerhalb von .chart fällt hier auf. */
     const titel = [], achsen = []; let achsenZahl = 0;
-    for (const v of ['heute', 'gewicht', 'training']) { await bereich(page, v); titel.push(await text(page, '.mark'));
+    for (const v of ['heute', 'gewicht', 'training', 'laeufe']) { if (v === 'laeufe') await cardioBlatt(page); else { await bereich(page, v); titel.push(await text(page, '.mark')); }   // seit 25.12. auch das Blatt „Alle Läufe“
       const a = await page.evaluate(v => { const m = document.createElement('i'); m.style.color = 'var(--muted)'; document.body.appendChild(m); const soll = getComputedStyle(m).color; m.remove();
-        const t = [...document.querySelectorAll('#v-' + v + ' svg text')].filter(x => !x.closest('.g-scrub'));
+        const t = [...document.querySelectorAll((v === 'laeufe' ? '#an-body' : '#v-' + v) + ' svg text')].filter(x => !x.closest('.g-scrub'));
         return { n: t.length, falsch: [...new Set(t.map(x => getComputedStyle(x)).filter(c => c.fill !== soll || c.fontSize !== '11px').map(c => v + ' ' + c.fill + ' ' + c.fontSize))] }; }, v);
-      achsenZahl += a.n; achsen.push(...a.falsch); }
+      achsenZahl += a.n; achsen.push(...a.falsch); if (v === 'laeufe') { P.ok('… auch im Graphen des Blatts „Alle Läufe“' + b, a.n > 0, String(a.n)); await gym(); } }
     P.ok('Achsenzahlen aller Grafiken (Gewicht, Training): gedämpfte Farbe, 11 px' + b, achsenZahl > 0 && !achsen.length, achsenZahl + ' Texte · ' + achsen.join(' | '));
     P.ok('Titel je Bereich: Stride., Gesundheit., Training. (Name seit 21.12.)' + b, titel.join(' ') === 'Stride. Gesundheit. Training.', titel.join(' '));
     // „Monat | Jahr“ steht klein rechts in der Zeile des Monats (v341, seine Wahl A), unter der Wochenleiste; die Tippfläche ist mindestens 28 px hoch (wie die übrigen Umschalter)
@@ -184,6 +186,7 @@ return { inZeile: !!s.closest('.mnav'), unterLeiste: r.top >= w.getBoundingClien
       'openEin()', 'openG()', 'openX(kExs()[0].id)', 'openUB(kExs()[0].id)', 'openL()', 'openSchlaf()', 'openZ({titel:"x",wert:1,liste:[1,2]})', 'openE();openWeg()', 'openE();openWeg();wegSchritt=2;paintWeg()',
       /* Ebenen im Blatt ansheet (Prüfung P10): Gym Kraft, Fortschritt je Wert; die Blätter aus P6–P8 (andere Spuren) kommen beim Zusammenführen dazu */
       'kEb="kraft";renderTraining()',
+      ...['laeufe', 'wochen', 'best'].map(k => 'cEb="' + k + '";renderTraining();if(!$("#ansheet").open||$("#an-body").innerText.length<40)throw new Error("kein Blatt ' + k + '")'),   // Cardio (25.12.)
       ...['gym', 'vo', 'eff', 'rp'].map(k => 'fEb="' + k + '";renderTraining();if(!$("#ansheet").open)throw new Error("keine Ebene ' + k + '")'),
       'fEb="al";renderTraining()'];   // Biologisches Alter (je volle Woche): mit diesen Beispieldaten ohne Wert, dann bleibt die Liste stehen
     /* Werte aus Health, damit jede Ebene des Fortschritts da ist (VO2max, Ruhepuls, HRV, biologisches Alter) */

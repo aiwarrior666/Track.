@@ -103,7 +103,10 @@ lauf(async () => {
   await page.click('#v-training .row .go'); await page.waitForTimeout(300);
   P.enthaelt('„Letztes Mal“ zeigt die Einheit von heute', await text(page, '#l-items .lastx .note'), ['Letztes Mal', 'Heute', 'Torso']);
   const lFigs = await textP(page, '#l-items .figs .fig');
-  P.ok('unter „Letztes Mal“ die Kacheln des laufenden Monats: ' + krT + ', Tempo, 1RM des Monats 58,7 mit Pokal (v272; bis 17.12. auch im Blatt der Übung; seit der Nacht 23./24.12. mit dem Monat statt „max“)', lFigs.startsWith(krT + ' Kraft | +') && / % Tempo \| 58,7kg 1RM im [^ ]+🏆$/.test(lFigs), lFigs);
+  /* Oben wurde die Einheit vom 25. auf den 26. verschoben: Das Soll kommt aus den gespeicherten Daten. Mit den anfänglichen war die Prüfung an jedem 25. nach einem Monat mit 30 Tagen rot
+     (der 26. liegt dann noch im Fenster von 30 Tagen, der 25. nicht mehr; gesehen am 25.12.) */
+  const krL = '+' + de1((standAm((await gespeichert(page)).K.log, 'a', heute) / (35 * 4 / 3) - 1) * 100) + ' %';
+  P.ok('unter „Letztes Mal“ die Kacheln des laufenden Monats: ' + krL + ', Tempo, 1RM des Monats 58,7 mit Pokal (v272; bis 17.12. auch im Blatt der Übung; seit der Nacht 23./24.12. mit dem Monat statt „max“)', lFigs.startsWith(krL + ' Kraft | +') && / % Tempo \| 58,7kg 1RM im [^ ]+🏆$/.test(lFigs), lFigs);
   P.ok('Fokus liegt auf dem Blatt, nicht auf einem Knopf', await page.evaluate(() => document.activeElement.tagName === 'DIALOG'));
   const lKarte = await page.evaluate(() => { const k = document.querySelector('#l-items .lastx'); return [k.querySelector('.note b') ? k.querySelector('.note b').textContent : '', k.querySelector('.lt').innerHTML]; });
   await page.click('#l-items .lastx'); await page.waitForTimeout(250);

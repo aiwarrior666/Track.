@@ -2,7 +2,7 @@
 // „Heute | Woche | Monat“ ausgebaut (19.12.). Geblieben sind: kein Hinweis mehr am Monatsanfang, Gym und Cardio folgen Monats- und Jahreswechsel bei offener App,
 // und der Kurzbefehl: Die Adresse mit ?neu=gewicht öffnet die App gleich mit dem Blatt (Ausgabe und Notiz gibt es nicht mehr).
 // Die Uhr der App wird für den Test gestellt: „heute“ ist der 3. des nächsten Monats (C). B = der Monat davor, A = der davor.
-const { APP, oeffnen, text, gespeichert, pruefer, lauf, monat, pad, bereich } = require('./lib');
+const { APP, oeffnen, text, gespeichert, pruefer, lauf, monat, pad, bereich, cardio, cardioBlatt } = require('./lib');
 
 const A = monat(1), B = monat(0), C = monat(-1), NAMEN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const name = ym => NAMEN[+ym.slice(5) - 1], letzter = ym => new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate(), am = (ym, t) => ym + '-' + pad(t);
@@ -48,11 +48,18 @@ lauf(async () => {
   await bereich(p, 'training'); await p.click('#v-training [data-v="year"]');
   await weiter('2029-01', 1);
   P.enthaelt('Gym im neuen Jahr', await text(p, '#v-training .mnav'), ['2029']);
-  await p.click('#v-training [data-v="cardio"]'); await p.click('#v-training [data-v="month"]');
-  P.enthaelt('Cardio im neuen Monat', await text(p, '#v-training .mnav'), ['Januar 2029']);
-  await p.click('#v-training [data-m="prev"]');
+  /* Der Monat von Cardio steht seit dem großen Umbau (25.12.) im Blatt „Alle Läufe“; geprüft wird mit offenem Blatt: ein gewählter Monat bleibt, der laufende geht mit. Die Karte „Diese Woche“
+     auf der Seite wechselt mit der Woche (1.1.2029 ist ein Montag, der Lauf vom Samstag, 30.12.2028, zählt dann nicht mehr) */
+  await cardio(p); P.ok('Cardio am Montag, 1.1.: „Diese Woche“ beginnt neu bei 0,0 km, heute ist Montag', (await text(p, '#v-training .c-wk b')) === '0,0' && (await text(p, '#v-training .c-wb .now')) === 'Mo', await text(p, '#v-training .c-wo'));
+  await cardioBlatt(p);
+  P.enthaelt('Cardio im neuen Monat', await text(p, '#an-body .mnav'), ['Januar 2029']);
+  await p.click('#an-body .mnav [data-m="prev"]');
   await weiter('2029-02', 1);
-  P.enthaelt('Training behält den gewählten Monat', await text(p, '#v-training .mnav'), ['Dezember 2028']);
+  P.enthaelt('Training behält den gewählten Monat', await text(p, '#an-body .mnav'), ['Dezember 2028']);
+  await p.click('#an-body .mnav b');
+  P.enthaelt('Tipp auf den Titel: zurück zum laufenden Monat', await text(p, '#an-body .mnav'), ['Februar 2029']);
+  await weiter('2029-03', 1);
+  P.enthaelt('… der laufende Monat geht mit offenem Blatt mit', await text(p, '#an-body .mnav'), ['März 2029']);
   await offen.browser.close(); fehler.push(...offen.fehler);
 
   // --- Kurzbefehl: Zusatz in der Adresse öffnet das Blatt und verschwindet danach aus der Adresse. Ausgabe und Notiz gehören zu Finanzen und Planer (ausgebaut 19.12.):

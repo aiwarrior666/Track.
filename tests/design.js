@@ -1,7 +1,7 @@
 // Design-Regeln (DESIGN.md, sein Wort 17.12.: „feste Design-Regeln … für jede Art von Elementen“): misst an allen Seiten und Blättern, ob jedes Teil seiner Regel folgt.
 // Was heute bekannt abweicht (DESIGN.md, Abschnitt 11), steht hier in den Listen …_ALT; alles Neue außerhalb der Regeln fällt auf. Nur Beispieldaten.
 // ZEIG=1 node tests/design.js   nennt zusätzlich, wo die bekannten Abweichungen sitzen.   ALT=<ordner> prüft eine andere index.html (Gegenprobe mit verdorbener Kopie).
-const { tag, oeffnen, bereich, pruefer, lauf } = require('./lib'); const { beispiel } = require('./daten');
+const { tag, oeffnen, bereich, cardio, cardioBlatt, pruefer, lauf } = require('./lib'); const { beispiel } = require('./daten');
 
 const REGELN = {
   STUFEN: [10, 11, 12, 13, 14, 15, 16, 17, 20, 24, 30, 46],        // die zwölf Stufen (DESIGN.md 2.3); in der App nur als Variablen --t-…
@@ -105,11 +105,13 @@ lauf(async () => {
        Einstellungen des Gym (Zahnrad im Bereich) und zwei Blätter mit Eingabefeldern, „Einheit im Plan“ und „Lauf eintragen“. */
     await auf('#gear'); await zu();
     await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(300); await auf('#o-items .o-go'); await zu();
-    await p.click('#v-training .subtabs [data-v="cardio"]'); await p.waitForTimeout(300); await p.click('#v-training [data-fold="laeufe"]'); await p.waitForTimeout(300); await auf('#v-training [data-t="add"]'); await zu();
+    /* Cardio seit dem großen Umbau (25.12.): die Seite ist oben gemessen, dazu ihre drei Blätter (Alle Läufe trägt, was bis v349 auf der Seite stand) */
+    for (const was of ['laeufe', 'wochen', 'best']) { await cardioBlatt(p, was); await p.waitForTimeout(300); await lesen(); await zu(); }
+    await cardio(p); await p.waitForTimeout(300); await auf('#v-training [data-t="add"]'); await zu();
     await p.click('#v-training .subtabs [data-v="kraft"]'); await p.waitForTimeout(300);
     await auf('#v-training .rows.one .row'); await auf('#l-items [data-la="menu"]'); await zu();
     const zeig = (k, n) => [...alle[k]].slice(0, n || 12).join('\n            ') + (alle[k].size > (n || 12) ? '\n            … und ' + (alle[k].size - (n || 12)) + ' weitere' : '');
-    P.ok('gemessen wurde wirklich etwas: ' + orte + ' Seiten und Blätter' + B, orte >= 15 && teile > 800, orte + ' Orte, ' + teile + ' Teile');   // bis zum Ausbau von Planer und Finanzen (19.12.) 19 Orte, seitdem 15
+    P.ok('gemessen wurde wirklich etwas: ' + orte + ' Seiten und Blätter' + B, orte >= 18 && teile > 800, orte + ' Orte, ' + teile + ' Teile');   // bis zum Ausbau von Planer und Finanzen (19.12.) 19 Orte, dann 15, mit den drei Blättern von Cardio (25.12.) 18
     P.ok('Schrift: nur die zwölf Stufen aus DESIGN.md' + B, !alle.schrift.size, zeig('schrift'));
     P.ok('Rundung: nur 10, 16, 22, 24, 32, Kapsel oder Kreis' + B, !alle.rund.size, zeig('rund'));
     P.ok('Milchglas nur an Schwebendem' + B, !alle.milch.size, zeig('milch'));

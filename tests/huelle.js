@@ -1,7 +1,7 @@
 // Verbindung zur iPhone-Hülle (v60): Stand für Widget und Mitteilung, Läufe aus Health, Auskunft über die App.
 // Seit v65 dazu: Konten für die Schnelleingabe (Stand und Auftrag) und die Sicherung von selbst.
 // Die Hülle wird nachgestellt: window.webkit.messageHandlers.track sammelt, was die App schickt.
-const { tag, monat, pad, oeffnen, text, bereich, gespeichert, pruefer, lauf } = require('./lib');
+const { tag, monat, pad, oeffnen, text, bereich, cardioBlatt, gespeichert, pruefer, lauf } = require('./lib');
 
 /* Dazu ein nachgestelltes visualViewport: So lässt sich die Tastatur vortäuschen (Höhe wird kleiner, dann „resize“). */
 const huelle = () => { window.__vv = new EventTarget(); window.__vv.height = 844; window.__vv.offsetTop = 0; Object.defineProperty(window, 'visualViewport', { value: window.__vv, configurable: true });
@@ -608,12 +608,11 @@ lauf(async () => {
   p.ok('Health: zweites Mal kommt nichts doppelt', n === 0);
 
   /* Löschen: Der Lauf aus Health kommt nicht wieder */
-  await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]');
-  await page.click('#v-training [data-fold="laeufe"]');   // Läufe aufklappen
+  await cardioBlatt(page);   // seit dem großen Umbau (25.12.) im Blatt „Alle Läufe“, dort gleich offen
   /* Am Monatsersten liegen alle Läufe im Vormonat. Die Klappzeile steht seit „Cardio neu“ auch über einem Monat ohne Lauf, deshalb zählt die Liste (bis dahin: die Klappzeile fehlte;
      die Reihe brach am 1. schon am Stand v309 hier ab). */
-  if (!(await page.$('#v-training [data-t="lauf"]'))) { await page.click('#v-training .mnav button:first-child'); await page.waitForTimeout(150); }
-  const zeile = page.locator('#v-training [data-t="lauf"]').first(); await zeile.click(); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]'); await page.waitForTimeout(150);
+  if (!(await page.$('#an-body [data-t="lauf"]'))) { await page.click('#an-body .mnav button:first-child'); await page.waitForTimeout(150); }
+  const zeile = page.locator('#an-body [data-t="lauf"]').first(); await zeile.click(); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]'); await page.waitForTimeout(150);
   const geloescht = await page.evaluate(() => document.querySelector('#t-date').value);
   await page.click('#t-del'); await page.waitForTimeout(150);
   n = await page.evaluate(l => window.TrackHuelle.laeufe(l), liste); g = await gespeichert(page);

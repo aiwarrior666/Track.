@@ -1,6 +1,6 @@
 // Läufe von der Apple Watch über zwei Kurzbefehle (iPhone-App ab 0.5): was der App-Inhalt aus den Werten macht. Die iPhone-App wird nachgestellt.
 // Die Uhr der Seite steht auf dem 15. des Monats, 12 Uhr: So hängt nichts vom Tag ab, an dem die Reihe läuft.
-const { monat, pad, oeffnen, text, bereich, gespeichert, pruefer, lauf, einstSeite, blaetterZu } = require('./lib');
+const { monat, pad, oeffnen, text, bereich, cardioBlatt, gespeichert, pruefer, lauf, einstSeite, blaetterZu } = require('./lib');
 
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 const M = monat(0), JM = M.slice(0, 4), am = t => M + '-' + pad(t), um = (t, h, m = 0, s = 0) => new Date(+JM, +M.slice(5) - 1, t, h, m, s).getTime();
@@ -40,8 +40,8 @@ lauf(async () => {
 
   /* 4. Von Hand geändert (Anzeige des Laufbands: 6,00 km): Danach bessert nichts mehr nach. */
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="cardio"]'); await artZ2();
-  await page.click('#v-training [data-fold="laeufe"]');
-  await page.click('#v-training [data-t="lauf"][data-id="' + r.id + '"]'); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]');
+  await cardioBlatt(page);   // die Liste steht seit dem großen Umbau (25.12.) im Blatt „Alle Läufe“
+  await page.click('#an-body [data-t="lauf"][data-id="' + r.id + '"]'); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]');
   await page.fill('#t-km', '6,00'); await page.click('#t-save'); await page.waitForTimeout(150); await blaetterZu(page);
   let g = await gespeichert(page), hand = g.T.runs[r.id];
   p.ok('von Hand gespeichert: 6000 m, die Kennung ist weg', hand.m === 6000 && !hand.h, JSON.stringify(hand));
@@ -73,7 +73,7 @@ lauf(async () => {
   p.ok('ohne Strecke: kein Lauf', !(await einer(id5)) && (await runs()).length === 5);
 
   /* 9. Gelöscht kommt nicht wieder, auch nicht über Nachliefern */
-  await artZ2(); await page.click('#v-training [data-t="lauf"][data-id="' + (await einer(id3)).id + '"]'); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]');
+  await artZ2(); await cardioBlatt(page); await page.click('#an-body [data-t="lauf"][data-id="' + (await einer(id3)).id + '"]'); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]');
   await page.click('#t-del'); await page.waitForTimeout(150);
   await ruf(page, 'eingang', auftrag('u9', { id: id3, t: v3, s: 1560, km: [4.4], pu: [149] }));
   p.ok('gelöschter Lauf kommt nicht wieder', !(await einer(id3)) && (await runs()).length === 4);
@@ -119,7 +119,7 @@ lauf(async () => {
   /* 12. 320 px: nichts ragt hinaus */
   await page.setViewportSize({ width: 320, height: 700 }); await page.waitForTimeout(150);
   await ruf(page, 'info', { app: '0.5', health: 'fehlt', uhr: { n: 2, offen: 0, letzte: [{ von, bis, lesungen: 3, km: 5.75, puls: 152 }, { von: v6, bis: b6, lesungen: 2, km: 0, puls: 0 }] } });
-  const breit = await page.evaluate(() => { const s = document.querySelector('#scroll'); return s.scrollWidth <= s.clientWidth && [...document.querySelectorAll('#v-training [data-fold="uhr"], #v-training [data-t="uhr"], #v-training .two')].every(e => e.getBoundingClientRect().right <= innerWidth + 0.5); });
+  const breit = await page.evaluate(() => { const s = document.querySelector('#scroll'); return s.scrollWidth <= s.clientWidth && [...document.querySelectorAll('#v-training [data-fold="uhr"], #v-training [data-t="uhr"], #v-training .two, #v-training .c-wo, #v-training .c-lk')].every(e => e.getBoundingClientRect().right <= innerWidth + 0.5); });
   p.ok('320 px: nichts seitlich wischbar, nichts ragt hinaus', breit);
   await p.ende(o.browser, o.fehler);
 });
