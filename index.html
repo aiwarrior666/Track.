@@ -11008,8 +11008,8 @@ function toastOrt() {
   const d = toastEl.closest('dialog'); toastEl.style.bottom = '';
   /* auf der Seite: passt alles auf den Schirm, lässt sich ein verdeckter Knopf nicht wegscrollen („Heute eintragen“ nach dem Löschen) */
   if (!d) { const sc = $('#scroll'), t = toastEl.getBoundingClientRect(); if (!sc || sc.scrollHeight > sc.clientHeight + 1) return;
-    const k = [...sc.querySelectorAll('.view:not([hidden]) button')].map(b => b.getBoundingClientRect()).filter(r => r.width), unter = q => k.filter(r => r.bottom > q.top - 6 && r.top < q.bottom), v = unter(t); if (!v.length) return;
-    toastEl.style.bottom = (innerHeight - Math.min(...v.map(r => r.top)) + 12) + 'px'; if (unter(toastEl.getBoundingClientRect()).length) toastEl.style.bottom = ''; return; }   // läge er dort auf dem nächsten Knopf (Zeilen dicht an dicht), bleibt er unten beim Daumen
+    const k = [...sc.querySelectorAll('.view:not([hidden]) button')].map(b => Object.assign(b.getBoundingClientRect().toJSON(), { haupt: b.classList.contains('primary') })).filter(r => r.width), unter = q => k.filter(r => r.bottom > q.top - 6 && r.top < q.bottom), v = unter(t); if (!v.length) return;
+    toastEl.style.bottom = (innerHeight - Math.min(...v.map(r => r.top)) + 12) + 'px'; if (!v.some(r => r.haupt) && unter(toastEl.getBoundingClientRect()).length) toastEl.style.bottom = ''; return; }   // läge er dort auf dem nächsten Knopf (Zeilen dicht an dicht), bleibt er unten beim Daumen; ein Hauptknopf („Heute eintragen“) bleibt immer frei
   /* Fußzeile mit festen Knöpfen („Übernehmen“, „Speichern“, „Training beenden“): der Hinweis steht darüber */
   { const t = toastEl.getBoundingClientRect(), f = [...d.querySelectorAll('.fuss button, #l-save, #l-del')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.top < innerHeight && r.bottom > t.top - 6 && r.top < t.bottom + 6);
     if (f.length) { const o = Math.min(...[...d.querySelectorAll('.fuss button, #l-save')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.top > innerHeight / 2 && r.top < innerHeight).map(r => r.top), ...f.map(r => r.top)); toastEl.style.bottom = (innerHeight - o + 12) + 'px'; return; } }
