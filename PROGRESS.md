@@ -74,6 +74,7 @@ Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn 
 - Aus dem Prüfer der Nacht 18./19.12. (v304): alte Wahl „Training aus“ in `E.aus` versteckt die Kachel Training; der Ortsname eines Laufs kann fehlen, wenn Apple zu viele Anfragen bremst.
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
+- **v351:** Training → Gym → Plan-Check: „Worauf kommt es dir an?“ einstellen (Rücken, Schultern, Arme mehr), dann den Vorschlag oben lesen: Würde er ihn so annehmen?
 - **v350:** Training → Gym → „Training planen“: Fragen durchgehen, Woche ansehen, übernehmen. Danach Heute: Karte mit der Woche; Überspringen, Rückgängig, „Deine Woche“ (oben auf die Kreise tippen), eine Einheit verschieben. Abends: kommt die Schlafenszeit? Nach dem nächsten Lauf: „Geschafft“ von selbst? Gesundheit → Alter: dreht sich die Kugel flüssig (ruckelt sie, wird das iPhone warm)? Graphen: reicht die Kurve bis an den Rand, sind die Zahlen links lesbar? Cardio: Karten und Blätter „Alle Läufe“, „Bestzeiten“.
 - **v349:** Gesundheit → Belastung → große Karte antippen, Blatt schließen: kein blauer Rand mehr. Auch bei Schlaf und Gewicht. Stress: passt „gering/mittel/hoch“ jetzt? An zwei, drei Tagen je ein Bild von der Vergleichs-App und Stride. zur selben Zeit; Uhr abgelegt: keine erfundene Linie mehr.
 - **v347, v348:** Gesundheit → Alter: neue Zahl, Balken je Teil, Verlauf (bei ihm erst wenige Wochen), „vorläufig, Werte von … der letzten 60 Tage“ bis Anfang Januar; einen Balken antippen; Training → Fortschritt → „Biologisches Alter“ in Jahren.
