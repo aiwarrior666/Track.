@@ -3,10 +3,11 @@
 Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn es darum geht oder er etwas zum Merken sagt). Ältere Versionen: `ARCHIV.md`. Unter „Aktueller Stand“ nur die letzten fünf Versionen: Kommt eine dazu, die älteste ins Archiv, ihr Offenes in die Abschnitte unten.
 
 ## Aktueller Stand
-- **v350 (25.12. nachts, „großer Umbau“, sein Wort „alles einbauen“; PRUEFSTAND):** alle elf Punkte aus `WUENSCHE.md` (Wortlaut `ARCHIV.md`, „Großer Umbau“). Regeln: `DESIGN.md`; Bereiche und Daten: `BEREICHE.md`, „Trainingsplan“, „Karte auf Heute“, „Cardio seit 25.12.“, „Datenmodell“; Fachliches: `PLAN-TRAINING.md`.
+- **v350 (25.12. nachts, „großer Umbau“, sein Wort „alles einbauen“; `alle.js` „Alle Tests stimmen“, sieben Grenztage mit elf Reihen grün; veröffentlicht):** alle elf Punkte aus `WUENSCHE.md` (Wortlaut `ARCHIV.md`, „Großer Umbau“). Regeln: `DESIGN.md`; Bereiche und Daten: `BEREICHE.md`, „Trainingsplan“, „Karte auf Heute“, „Cardio seit 25.12.“, „Datenmodell“; Fachliches: `PLAN-TRAINING.md`.
   - Trainingsplan für Gym und Laufen zusammen: Fragen, Woche, Verschieben auf erlaubte Tage, Überspringen, neu legen, krank, sechs Wochen im Block, Anpassung jeden Montag, Rat vor hartem Lauf, gekürzte Einheiten. Plan-Check mit Note, größter Lücke und Tausch.
   - Heute mit Plan: eine Karte (Woche, Training, geschafft, Schlafenszeit). Cardio neu (B). Alter als Kugel in Stufenfarben. Training blau, VO2max beim Herz, Schlafphasen neu. Graphen von Kante zu Kante, Ablesepunkt in Linienfarbe. Ruhepuls der Nacht im Fortschritt.
-  - Geänderte Erwartungen in Tests: Farben der Familien, Achsen, Cardio-Seite (Grund: seine Wahl je Punkt), `generator.js` obere Grenze 20 Sätze für alle. Neu: `tests/plan.js`.
+  - Geprüft von vier frischen Prüfern (Rechnung · Daten und Abläufe · Cardio, Alter, Graphen · zehn Wochen Alltag dreier Menschen, zweimal durchgespielt); rund 60 Funde behoben, die wichtigen je mit Test (`plan.js`, `plan2.js`, `cardio.js`, `alter.js`).
+  - Geänderte Erwartungen in Tests: Farben der Familien, Achsen, Cardio-Seite (Grund: seine Wahl je Punkt), `generator.js` obere Grenze 20 Sätze für alle. Neu: `tests/plan.js`, `tests/plan2.js`.
 - **v349 (24.12. spät; `alle.js` „Alle Tests stimmen“, sieben Grenztage mit nachrechnen, schlaf, morgen und belastung grün; veröffentlicht):** Stress-Skala nachgestellt, ausgelöst durch seine drei Bilder vom selben Abend. Einzelheiten: `PLAN-BELASTUNG.md`, „Stress: Skala nachgestellt“.
   - Skala: gewöhnlich wach = 35 statt 50, also an der Grenze von gering zu mittel. Bis v348 hieß jeder normale Tag von selbst „mittel“.
   - Ohne Uhr (ab 60 min keine Messung) endet die Linie, im Blatt graue Fläche mit Uhr-Symbol (seine Wahl B). Prüfung `bedienung.js`, Teil `luecke`.
