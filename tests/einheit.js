@@ -146,7 +146,9 @@ lauf(async () => {
   await p.evaluate(() => { const o = document.querySelector('#osheet'); if (o.open) o.querySelector('#os-close').click(); }); await p.waitForTimeout(250);
   await p.click('#k-del'); await p.waitForTimeout(400);
   const hS = await hinweis();
-  P.ok('Hinweis auf der Seite (Gegenfall): bleibt über der Leiste, 4 bis 14 px', hS.da && hS.wo === 'seite' && hS.leiste >= 4 && hS.leiste <= 14, JSON.stringify(hS));
+  /* Passt die ganze Seite auf den Schirm (kein Scrollen), rückt er über einen Knopf, der sonst verdeckt bliebe (toastOrt; seit 25.12. stehen unten die Wege zum Trainingsplan) */
+  const frei = await p.evaluate(() => { const s = document.querySelector('#scroll'), t = document.querySelector('#toast').getBoundingClientRect(); return s.scrollHeight <= s.clientHeight + 1 && ![...s.querySelectorAll('.view:not([hidden]) button')].some(b => { const r = b.getBoundingClientRect(); return r.width && r.bottom > t.top && r.top < t.bottom; }); });
+  P.ok('Hinweis auf der Seite (Gegenfall): bleibt über der Leiste, 4 bis 14 px, oder über einem Knopf, den er verdeckte', hS.da && hS.wo === 'seite' && ((hS.leiste >= 4 && hS.leiste <= 14) || frei), JSON.stringify(hS));
   await blaetterZu(p);
   /* Im Jahr zeigt die Gym-Seite keinen Plan, das Blatt „Plan“ ist dort nicht erreichbar: Die Kachel mit dem Monat statt des Wochentags lässt sich nicht prüfen. */
   fehler.push(...o.fehler); await o.browser.close();

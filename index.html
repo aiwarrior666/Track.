@@ -2400,7 +2400,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
     <div class="es-body" id="tw-body"></div>
   </div>
 </dialog>
-<dialog tabindex="-1" id="tesheet" aria-labelledby="te-title">
+<dialog tabindex="-1" id="tpesheet" aria-labelledby="te-title">
   <div class="es">
     <div class="sh-head">
       <h2 id="te-title">Einheit</h2>
@@ -9283,8 +9283,8 @@ function tpBett() {
     '<div class="tp-n"><span><b>' + (spaet ? 'jetzt' : slUhr(h.bett)) + '</b><small>ins Bett</small></span><em>' + slHM(spaet ? Math.max(0, h.soll * (h.auf - j) / (h.auf - h.bett)) : h.soll) + ' Std</em><span><b>' + slUhr(h.auf) + '</b><small>aufstehen</small></span></div>';
 }
 /* ---------- Trainingsplan: Blätter ---------- */
-/* Drei Blätter: tpsheet „Training planen“ (Fragen, dann Vorschau der Woche), twsheet „Deine Woche“ (läuft), tesheet eine Einheit (Schritte, verschieben, überspringen) */
-const tpdlg = $('#tpsheet'), twdlg = $('#twsheet'), tedlg = $('#tesheet');
+/* Drei Blätter: tpsheet „Training planen“ (Fragen, dann Vorschau der Woche), twsheet „Deine Woche“ (läuft), tpesheet eine Einheit (Schritte, verschieben, überspringen) */
+const tpdlg = $('#tpsheet'), twdlg = $('#twsheet'), tedlg = $('#tpesheet');
 let tpF = null, teI = '';   // tpF { g Antworten, v Vorschau oder null } · teI offene Einheit
 /* Vorwahl aus seinen Antworten, sonst aus den letzten vier Wochen: Wochentage mit mindestens zwei Trainings und ihre übliche Dauer */
 function tpVorwahl() {

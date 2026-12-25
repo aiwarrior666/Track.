@@ -74,7 +74,7 @@ lauf(async () => {
 
   /* 9. Gelöscht kommt nicht wieder, auch nicht über Nachliefern */
   await artZ2(); await cardioBlatt(page); await page.click('#an-body [data-t="lauf"][data-id="' + (await einer(id3)).id + '"]'); await page.waitForTimeout(150); await page.click('#an-body [data-t="edit"]');
-  await page.click('#t-del'); await page.waitForTimeout(150);
+  await page.click('#t-del'); await page.waitForTimeout(150); p.ok('gelöscht aus „Alle Läufe“: zurück in dieses Blatt', (await text(page, '#an-title')) === 'Alle Läufe'); await blaetterZu(page);
   await ruf(page, 'eingang', auftrag('u9', { id: id3, t: v3, s: 1560, km: [4.4], pu: [149] }));
   p.ok('gelöschter Lauf kommt nicht wieder', !(await einer(id3)) && (await runs()).length === 4);
 

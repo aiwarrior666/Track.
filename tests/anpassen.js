@@ -79,12 +79,12 @@ lauf(async () => {
   {
     const d = beispiel(); d.E = Object.assign({}, d.E, { lay: { cardio: { o: ['div-folds', 'section-hero', 'woche', 'div-card-chart', 'div-figs'], h: ['div-card-chart', 'section-hero'] } } });
     const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: d }), v = '#v-training';
-    await cardio(page); const grund = ['t-ceb', 'c-laeufe', 'c-mehr'];
-    gleich('Cardio mit einer Anordnung der alten Seite: drei Blöcke in der Grundform, keiner ausgeblendet', await reihe(page, v), grund);
-    await drueck(page, v + ' .c-wo', 650, 0); gleich('… Bearbeiten: je Block ein „–“ mit lesbarem Namen', [await bearb(page), await page.$$eval(v + ' .bb-x', l => l.map(b => b.getAttribute('aria-label')))], [true, ['Diese Woche ausblenden', 'Läufe ausblenden', 'Alle Läufe und Bestzeiten ausblenden']]);
+    await cardio(page); const grund = ['t-ceb', 'c-laeufe', 'c-mehr', 'tp-ein'];   // tp-ein: Weg zum Trainingsplan
+    gleich('Cardio mit einer Anordnung der alten Seite: vier Blöcke in der Grundform, keiner ausgeblendet', await reihe(page, v), grund);
+    await drueck(page, v + ' .c-wo', 650, 0); gleich('… Bearbeiten: je Block ein „–“ mit lesbarem Namen', [await bearb(page), await page.$$eval(v + ' .bb-x', l => l.map(b => b.getAttribute('aria-label')))], [true, ['Diese Woche ausblenden', 'Läufe ausblenden', 'Alle Läufe und Bestzeiten ausblenden', 'Trainingsplan ausblenden']]);
     await page.click(v + ' .c-lk', { force: true }); await page.waitForTimeout(250); p.ok('… im Bearbeiten öffnet ein Tipp auf eine Laufkarte nichts', !(await page.$('dialog[open]')));
     await page.click(v + ' .blk[data-blk="t-ceb"] > .bb-x'); await page.waitForTimeout(400);
-    gleich('… „–“ an der Woche: weg und gespeichert, unten steht „Diese Woche“ zum Zurückholen', [await reihe(page, v), (await gespeichert(page)).E.lay.cardio.h.includes('t-ceb'), (await page.$$eval(v + ' .bb-weg [data-bb="zeig"]', l => l.map(b => b.textContent.trim())))], [['t-ceb(weg)', 'c-laeufe', 'c-mehr'], true, ['Diese Woche']]);
+    gleich('… „–“ an der Woche: weg und gespeichert, unten steht „Diese Woche“ zum Zurückholen', [await reihe(page, v), (await gespeichert(page)).E.lay.cardio.h.includes('t-ceb'), (await page.$$eval(v + ' .bb-weg [data-bb="zeig"]', l => l.map(b => b.textContent.trim())))], [['t-ceb(weg)', 'c-laeufe', 'c-mehr', 'tp-ein'], true, ['Diese Woche']]);
     await page.click(v + ' .bb-weg [data-bb="zeig"]'); await page.waitForTimeout(300); await page.click('#bb-fertig'); await page.waitForTimeout(200);
     await page.click(v + ' [data-t="cfi"][data-v="l"]'); await page.waitForTimeout(100); gleich('… zurückgeholt; nach dem nächsten Zeichnen (Filter) dieselbe Reihenfolge', await reihe(page, v), grund);
     gleich('keine Fehler', fehler, []); await browser.close();
