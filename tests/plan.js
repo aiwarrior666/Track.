@@ -5,6 +5,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const { APP, oeffnen, text, bereich, gespeichert, blaetterZu, einstellungen, pruefer, lauf } = require('./lib');
 const START = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'start-gym.json'), 'utf8')), HTML = path.resolve(__dirname, '..', 'index.html'), WZ = path.resolve(__dirname, 'werkzeug/trainingsplan');
+const TEIL = +(process.env.PLAN_TEIL || 1);
 const PL = Object.keys(START.plans), MO = '2026-12-07', TAGE = [75, 0, 90, 75, 45, 90, 60];
 const key = (mo, d) => { const x = new Date(mo + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };
 const ordne = x => Array.isArray(x) ? x.map(ordne) : x && typeof x === 'object' ? Object.keys(x).sort().reduce((o, k) => (o[k] = ordne(x[k]), o), {}) : x, gleich = (a, b) => JSON.stringify(ordne(a)) === JSON.stringify(ordne(b));
@@ -34,8 +35,10 @@ const karte = p => text(p, '#v-heute .tp .tp-t'), wo = async p => (await gespeic
 const tippTag = async (p, i, m) => { await p.click('#tpsheet [data-tf="tag"][data-v="' + i + '"]'); await p.waitForTimeout(80); await p.click('#z-list [data-zv="' + m + '"]'); await p.waitForTimeout(80); };
 
 lauf(async () => {
-  const P = pruefer('Trainingsplan'), F = [], auf = async (o) => { const x = await oeffnen(Object.assign({ zone: 'Europe/Berlin' }, o)); return x; }, zu = async x => { x.fehler.forEach(f => F.push(f)); await x.browser.close(); };
+  const P = pruefer('Trainingsplan ' + TEIL), F = [], auf = async (o) => { const x = await oeffnen(Object.assign({ zone: 'Europe/Berlin' }, o)); return x; }, zu = async x => { x.fehler.forEach(f => F.push(f)); await x.browser.close(); };
 
+  /* Zwei Hälften, jede eine eigene Reihe (plan, plan2), damit keine an die fünf Minuten kommt: Rechenkern, Fragen und Karte · Blätter, Wochen, Plan-Check */
+  if (TEIL === 1) {
   /* (1) Rechenkern */
   { const a = node('pruefen.js'), b = node('jahr.js'); P.ok('Kern: alle Tage × Ziele, acht Wochen: keine Regel verletzt', /keine Regel verletzt/.test(a) && /leere Wochen 0/.test(a), a.slice(0, 600));
     P.ok('Kern: ein Jahr mit Ausfällen, Verschieben, Neulegen, Krankheit: alle Regeln gehalten', /alle Regeln gehalten/.test(b), b.slice(0, 600));
@@ -130,6 +133,7 @@ lauf(async () => {
     const x = await auf({ uhr: uhr(4, 18), skript: huelle, daten: daten(plan(WOCHE)) }), p = x.page; const t = uhr(4, 17).getTime(); await p.evaluate(([t, hr]) => window.TrackHuelle.laeufe([{ id: 'NEU-1', t, m: 6300, s: 2050, hr }]), [t, hr]).catch(e => F.push('Lauf aus Health: ' + e.message.slice(0, 80))); await p.waitForTimeout(250);
     const r = Object.values((await gespeichert(p)).T.runs).filter(q => q && q.d === key(MO, 4)); P.ok('Lauf von der Uhr, ' + was, r.length === 1 && r[0].a === soll, JSON.stringify(r)); await bereich(p, 'heute'); if (soll) P.enthaelt('… und er gilt als geschafft', await karte(p), ['Geschafft: Intervalle', '6,3 km']); await zu(x); }
 
+  } else {
   /* (4) Blatt der Woche: verschieben, krank, neue Woche, leichte Woche */
   { const x = await auf({ uhr: uhr(0, 9), daten: daten(plan(WOCHE)) }), p = x.page; await bereich(p, 'heute'); await p.click('#v-heute .tp-kopf'); await p.waitForTimeout(200); P.ok('Deine Woche: sieben Tage, fünf Einheiten', (await p.$$('#twsheet .tp-e')).length === 5 && !(await p.$('#twsheet .tp-ha .nein')), await text(p, '#twsheet .tp-ha'));
     await p.click('#twsheet [data-tp="auf"][data-i="g2"]'); await p.waitForTimeout(200); const an = await p.evaluate(() => [...document.querySelectorAll('#tpesheet [data-tp="hin"]')].map(b => [+b.dataset.i.split('|')[1], !b.disabled])), s0 = (await wo(p))[MO].s;
@@ -198,5 +202,6 @@ lauf(async () => {
       w.querySelectorAll('.tp-l li, .tp-l .tp-e, .tp-mu li, .pc-u, .pc-z').forEach(z => { const l = [...z.children].filter(c => c.getBoundingClientRect().width).map(c => { const g = document.createRange(); g.selectNodeContents(c); const x = g.getBoundingClientRect(), y = c.getBoundingClientRect(); return [Math.min(x.left || y.left, y.left), Math.max(x.right, y.right)]; }); for (let i = 1; i < l.length; i++) if (l[i][0] < l[i - 1][1] - 1) { o.push('überlappt ' + z.textContent.slice(0, 30)); break; } }); w.querySelectorAll('[data-tp],[data-tf],button').forEach(b => { const r = b.getBoundingClientRect(); if (r.width && r.height < (b.closest('.seg2') ? 32 : b.closest('.chips') ? 30 : 43)) o.push('niedrig ' + (b.dataset.tp || b.dataset.tf || b.id || b.className) + ' ' + Math.round(r.height)); }); return o; }, sel);
     let o = await mess('#v-heute .tp'); P.ok('320 px: Karte auf Heute', !o.length, o.slice(0, 4).join(', ')); await p.click('#v-heute .tp-kopf'); await p.waitForTimeout(200); o = await mess('#tw-body'); P.ok('320 px: Deine Woche', !o.length, o.slice(0, 4).join(', ')); await p.click('#twsheet [data-tp="auf"][data-i="l5"]'); await p.waitForTimeout(200); o = await mess('#te-body'); P.ok('320 px: Einheit', !o.length, o.slice(0, 4).join(', ')); P.enthaelt('Einheit Intervalle: Schritte mit Einlaufen, Belastung und Auslaufen', await text(p, '#te-body .sl-best'), ['Einlaufen', '3 × 4 min', 'Puls', 'Dazwischen', 'Auslaufen']); await blaetterZu(p);
     await p.click('#v-heute .tp-kopf'); await p.waitForTimeout(150); await p.click('#twsheet [data-tp="plan"]'); await p.waitForTimeout(200); o = await mess('#tp-body'); P.ok('320 px: Fragen', !o.length, o.slice(0, 4).join(', ')); await p.click('#tpsheet [data-tf="gym"][data-v="neu"]'); await p.click('#tp-los'); await p.waitForTimeout(300); o = await mess('#tp-body'); P.ok('320 px: Vorschau mit neuen Einheiten', !o.length, o.slice(0, 4).join(', ')); await blaetterZu(p); await p.click('#v-heute .tp-kopf'); await p.waitForTimeout(150); await p.click('#twsheet [data-tp="check"]'); await p.waitForTimeout(200); o = await mess('#pc-body'); P.ok('320 px: Plan-Check', !o.length, o.slice(0, 4).join(', ')); await zu(x); }
+  }
   await P.ende(null, F);
 });
