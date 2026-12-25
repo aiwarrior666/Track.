@@ -1,5 +1,5 @@
 // Unabhängige Prüfung des Kerns: eigene Fassung der Regeln, alle Tage × Ziele, Vorschau über 8 Wochen, dann 52 Wochen mit Ausfällen, Tausch, Krankheit
-const K=require('./lade')(process.argv[2]);const T='Mo Di Mi Do Fr Sa So'.split(' ');let seed=11;const z=()=>(seed=seed*16807%2147483647)/2147483647,wahl=l=>l[Math.floor(z()*l.length)];
+const K=require('./lade')();const T='Mo Di Mi Do Fr Sa So'.split(' ');let seed=11;const z=()=>(seed=seed*16807%2147483647)/2147483647,wahl=l=>l[Math.floor(z()*l.length)];
 const std=(a,b)=>(b-a)*24;                                         // gleicher Tag 0, nächster 24
 /* Regeln aus PLAN-TRAINING.md, hier neu geschrieben: Liste von { tag absolut, art } */
 function pruef(l){const f=[];l.forEach((a,i)=>l.forEach((b,j)=>{if(i===j)return;const d=b.t-a.t;if(d<0)return;
@@ -15,7 +15,7 @@ const pruefWoche=(w,g,c,mo,vor)=>{w.s.forEach(s=>{if(!(s.m>0)||s.m>300||s.d<0||s
   if(s.iv&&(!(s.iv[0]>=1)||Math.abs(s.iv[0]*s.iv[1]/60+(s.iv[0]-1)*s.iv[2]/60+(s.iv[3]||16)-s.m)>1))merk(['Intervall und Minuten'],s)});
  const je={};w.s.forEach(s=>je[s.d]=(je[s.d]||0)+s.m);Object.keys(je).forEach(d=>{if(w.s.some(s=>s.t==='wk'))return;if(je[d]>g.tage[d]+1)merk(['Tag voll'],[g.tage,w.s.filter(s=>s.d==d)])});
  const v=c.l.filter(r=>r.d<mo&&r.d>=K.tpTag(mo,-30)&&r.s>=600).reduce((a,r)=>Math.max(a,r.m/1000),0);w.s.forEach(s=>{if(s.a==='l'&&s.t!=='wk'&&s.km&&v>=2.5&&s.km>v*1.1+0.051)merk(['länger als 110 %'],[v,s,w.b])});};
-for(let m=1;m<128;m++)for(const zi of 'mbl')for(const min of [40,60,90]){const lz=wahl(['fit','fit','5','10','hm']),e=wahl(GE),tage=T.map((_,d)=>m>>d&1?Math.max(20,min+wahl([0,0,-15,30])):0),g={z:zi,lz,tage,mu:{beine:wahl([-1,0,1])},sch:wahl([[],[],['knie']]),e:'f',o:'s',gym:e.length?'mein':'neu'};
+for(let m=1;m<128;m+=+(process.env.SCHRITT||1))for(const zi of 'mbl')for(const min of [40,60,90]){const lz=wahl(['fit','fit','5','10','hm']),e=wahl(GE),tage=T.map((_,d)=>m>>d&1?Math.max(20,min+wahl([0,0,-15,30])):0),g={z:zi,lz,tage,mu:{beine:wahl([-1,0,1])},sch:wahl([[],[],['knie']]),e:'f',o:'s',gym:e.length?'mein':'neu'};
  if(z()<.3&&lz!=='fit')g.dat=K.tpTag(MO,20+Math.floor(z()*90));let ein=e.map((q,i)=>({id:'e'+i,n:q[0],b:q[1],o:q[2],m:q[3],zu:K.tpTag(MO,-2-i),w:null}));
  const t1=Date.now(),M=K.tpMuster(g,ein);g.n=M.n;if(M.neu.length)ein=M.neu.map((u,i)=>({id:'n'+i,n:u.n,b:u.b,o:u.o,m:u.m,w:u.d}));const c={g,l:laufe(Math.floor(z()*4),MO),vd:42,ein,ab:MO};
  const W=K.tpVorschau(c,MO,8);maxms=Math.max(maxms,Date.now()-t1);n++;const alle=[];const c2={l:c.l.slice()};W.forEach((w,i)=>{pruefWoche(w,g,{l:c2.l},w.mo);w.s.forEach(s=>{alle.push(abs(MO,w.mo,s));if(s.a==='l')c2.l.push({d:K.tpTag(w.mo,s.d),m:(s.km||s.m*60/w.st.z2T)*1000,s:s.m*60,a:s.t})});if(!w.s.length){leer++;merk(['leere Woche'],[g,w.mo])}});
