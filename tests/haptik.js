@@ -90,7 +90,7 @@ lauf(async () => {
   await soll('Filter „Hart“: „wahl“', 'wahl');
   await page.click('#v-training [data-t="cfi"][data-v="h"]');
   await soll('schon gewählter Filter: nichts', '');
-  await page.click('#v-training [data-t="ceb"][data-v="laeufe"]'); await hap(); await page.click('#an-body [data-fold="laeufe"]');
+  await page.click('#v-training [data-t="ceb"][data-v="laeufe"]'); await page.evaluate(() => document.querySelector('#an-body [data-t="art"][data-v="z2"]').click()); await hap(); await page.click('#an-body [data-fold="laeufe"]');
   await soll('Klappzeile im Blatt „Alle Läufe“: „wahl“', 'wahl');
   await page.click('#an-body .mnav [data-m="prev"]');
   await soll('Pfeil zum Monat davor im Blatt: „wahl“', 'wahl');

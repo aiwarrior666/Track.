@@ -252,5 +252,10 @@ lauf(async () => {
     await o.browser.close();
   }
 
+  /* Kugel (25.12.): läuft nur, solange sie zu sehen ist. Gezählt werden die Bilder in einer halben Sekunde: sichtbar viele, unter einem Blatt und herausgescrollt fast keine */
+  { const x = await oeffnen({ uhr: UHR, bewegung: true, daten: daten(tage(), { geb: '2001-03-15', sex: 'm' }), skript: () => { window.__raf = 0; const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => r(t => { window.__raf++; f(t); }); } }), q = x.page;
+    await bereich(q, 'gewicht'); await q.click('#v-gewicht .subtabs [data-v="alter"]'); await q.waitForTimeout(900); const zahl = async () => { const a = await q.evaluate(() => window.__raf); await q.waitForTimeout(800); return (await q.evaluate(() => window.__raf)) - a; };
+    const an = await zahl(); await q.click('#gear'); await q.waitForTimeout(700); const zu = await zahl(); await q.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await q.waitForTimeout(700); const wieder = await zahl();
+    p.ok('Kugel: sichtbar läuft sie, unter den Einstellungen steht sie, danach läuft sie weiter', an > 8 && zu <= 4 && wieder > 8, JSON.stringify([an, zu, wieder])); x.fehler.forEach(f => p.ok(f, false)); await x.browser.close(); }
   p.ende();
 });

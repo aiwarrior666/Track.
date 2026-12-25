@@ -17,7 +17,7 @@ lauf(async () => {
   await page.click('#t-ov .l-resv-x'); await page.waitForTimeout(60);
   P.ok('„Später“: Die Frage ist weg, eine Zeile holt sie zurück', (await frage()) === '' && (await text(page, '#v-training .c-ohne')) === '1 Lauf ohne Art · zuordnen', await text(page, '#v-training .c-ohne'));
   await cardioBlatt(page);
-  P.ok('Blatt „Alle Läufe“: Art als Menü (seit 18.12. fünf Arten), Zone 2 gewählt; daneben „Nächster Lauf“ offen', (await text(page, '#an-body .c-art-w .pull-k')) === 'Zone 2' && (await page.$$('#an-body .c-art-w [data-t="art"]')).length === 5 && /^Nächster Lauf · bis \d+,\d km offen$/.test(await text(page, '#an-body .c-next')));
+  P.ok('Blatt „Alle Läufe“: Art als Menü (seit 18.12. fünf Arten, seit 25.12. dazu „Alle“), Zone 2 gewählt; daneben „Nächster Lauf“ offen', (await text(page, '#an-body .c-art-w .pull-k')) === 'Zone 2' && (await page.$$('#an-body .c-art-w [data-t="art"]')).length === 6 && /^Nächster Lauf · bis \d+,\d km offen$/.test(await text(page, '#an-body .c-next')));
   // Zone 2: nur z1 und z2, 13 km
   P.enthaelt('Blatt „Alle Läufe“, Zone 2: nur ihre zwei Läufe (6 + 7 = 13 km)', await text(page, '#an-body .hero'), ['13,0', '2 Läufe']);
   await page.click('#an-close'); await page.waitForTimeout(60);
@@ -97,11 +97,11 @@ lauf(async () => {
     P.ok('… sechs Balken; beim Ablesen steht die Belastung mit Dauer, Tempo und Puls', (await hp.$$eval('#an-body .kvs svg[aria-label="Tempo je Abschnitt"] path.g-pos', l => l.length)) === 6 &&
       (await hp.$eval('#an-body .kvs svg[aria-label="Tempo je Abschnitt"]', e => JSON.parse(e.dataset.pts)[5][2])) === 'Intervall 6 · 3:00 · 14,4 km/h · Puls bis 170');
     P.enthaelt('Liste: Der Lauf zeigt das Tempo der Belastungen statt der Pace', await text(hp, '#an-body [data-id="b"]'), ['15,0 km/h', '6 × 3:00 · +0,6 km/h']);
-    /* Wochen: seit 25.12. die Karte auf der Seite (diese Woche) und das Blatt „Wochen“ (vier Wochen im Schnitt: 34,2 ÷ 4 = 8,6 km; acht Wochen als Balken) */
+    /* Wochen: seit 25.12. die Karte auf der Seite (diese Woche) und das Blatt „Wochen“ (Schnitt der letzten vollen Wochen, höchstens vier, ab dem ersten Lauf; acht Wochen als Balken) */
     await cardio(hp);
     P.ok('Karte „Diese Woche“: 8,7 hart und 6,0 locker', (await text(hp, '#v-training .c-wk')) === 'Diese Woche 14,7 km' && (await text(hp, '#v-training .c-wl')) === 'locker 6,0 hart 8,7', await text(hp, '#v-training .c-wo'));
     await cardioBlatt(hp, 'wochen');
-    P.ok('Blatt „Wochen“: über vier Wochen 17 von 34,2 km locker (mit dem Lauf von Hand am 3.11.)', (await text(hp, '#an-body .figs .fig')) === '8,6km Ø Woche, 4 Wochen | 50% davon locker', await text(hp, '#an-body .figs .fig'));
+    P.ok('Blatt „Wochen“: zwei volle Wochen seit dem ersten Lauf (5 und 14,5 km), 11 von 19,5 km locker; die laufende Woche zählt nicht als ganze', (await text(hp, '#an-body .figs .fig')) === '9,8km Ø der letzten 2 Wochen | 56% davon locker', await text(hp, '#an-body .figs .fig'));
     P.ok('… acht Wochen, beim Ablesen die Woche ab Montag mit dem harten Anteil', (await hp.$eval('#an-body svg[aria-label^="Kilometer je Woche"]', e => JSON.parse(e.dataset.pts).pop()[2])) === 'ab Mo., 16. Nov. · 14,7 km · 8,7 hart' &&
       (await hp.$$eval('#an-body svg[aria-label^="Kilometer je Woche"] text[text-anchor="middle"]', l => l.map(t => t.textContent).join(' '))) === '28. 5. 12. 19. 26. 2. 9. 16.');
     /* Bis v349 eine Klappzeile „Form“ mit VO2max und Prognose; seit 25.12. die Prognose im Blatt „Bestzeiten“, die VO2max im Fortschritt */
@@ -170,7 +170,7 @@ lauf(async () => {
     P.ok('Karte „Diese Woche“ über den Jahreswechsel: 5 km hart am Dienstag, 29.12., und 3 km locker heute, Freitag, 1.1.', (await text(wp, '#v-training .c-wk')) === 'Diese Woche 8,0 km' && (await text(wp, '#v-training .c-wl')) === 'locker 3,0 hart 5,0' && (await wp.$$eval('#v-training .c-wb>span', l => l.map(s => [...s.querySelectorAll('i')].map(i => i.className).join() + (s.className ? '*' : '')).join('|'))) === '|h|||l*||', await text(wp, '#v-training .c-wo'));
     const breit = [await drin('#v-training')];
     await cardioBlatt(wp, 'wochen'); breit.push(await drin('#an-body'));
-    P.enthaelt('Blatt „Wochen“ über den Jahreswechsel: 5 + 3 km in der Woche ab 28.12., 3 von 8 km locker', await text(wp, '#an-body .figs') + ' ' + await wp.$eval('#an-body svg[aria-label^="Kilometer je Woche"]', e => JSON.parse(e.dataset.pts).pop()[2]), ['2,0km Ø Woche, 4 Wochen', '38% davon locker', 'ab 28. Dez. 2026 · 8,0 km · 5,0 hart']);
+    P.enthaelt('Blatt „Wochen“ über den Jahreswechsel: 5 + 3 km in der Woche ab 28.12., 3 von 8 km locker', await text(wp, '#an-body .figs') + ' ' + await wp.$eval('#an-body svg[aria-label^="Kilometer je Woche"]', e => JSON.parse(e.dataset.pts).pop()[2]), ['8,0km diese Woche', '38% davon locker', 'ab 28. Dez. 2026 · 8,0 km · 5,0 hart']);
     await cardioBlatt(wp, 'best'); breit.push(await drin('#an-body'));
     const pr = await text(wp, '#an-body .figs');
     P.ok('Prognose aus dem besten Lauf (5 km in 19:57): 5 km wieder 19:57, 10 km 41:2x, Halbmarathon 1:31:xx', /^19:57 5 km 41:2\d 10 km 1:31:\d\d Halbmarathon$/.test(pr), pr);
@@ -427,7 +427,7 @@ lauf(async () => {
       return { kopf: c.querySelector('.c-lt>span:first-child').innerText.replace(/\s+/g, ' ').trim(), zahlen: [...c.querySelectorAll('.c-lz>span')].map(e => e.innerText.replace(/\s+/g, ' ').trim()).join(' | '), urteil: z ? z.textContent : '', farbe: z ? z.className.replace('c-ls', '').trim() : '', gps: !s.classList.contains('i'), punkte: (zahlen.length - 2) / 2, imKasten: zahlen.every(v => v >= 0 && v <= 88), name: c.getAttribute('aria-label') }; }, id);
     const lt = await lk('tempo'), lk0 = await lk('kurz'), lm = await lk('mi');
     P.ok('Karte Lauf ohne Puls und ohne GPS: Dauer statt Puls, Zeichen statt Strecke, kein Urteil', lt.kopf === 'Tempo Heute' && lt.zahlen === '4,0 km | 4:30 /km | 18:00 Dauer' && !lt.gps && lt.urteil === '', JSON.stringify(lt));
-    P.ok('Karte Lauf unter zehn Minuten: zählt nur bei den Kilometern, kein Vergleich', lk0.kopf === 'Zone 2 Heute' && lk0.zahlen === '0,4 km | 4:10 /km | 150 Puls' && lk0.urteil === 'Unter zehn Minuten, zählt nur bei den Kilometern' && lk0.farbe === '', JSON.stringify(lk0));
+    P.ok('Karte Lauf unter zehn Minuten: zählt nur bei den Kilometern, kein Vergleich', lk0.kopf === 'Zone 2 Heute' && lk0.zahlen === '0,4 km | 4:10 /km | 150 Puls' && lk0.urteil === 'Zählt nur bei den Kilometern' && lk0.farbe === '', JSON.stringify(lk0));
     P.ok('Karte Lauf mit GPS: die Strecke als Linie mit allen fünf Punkten, ganz im Kasten von 88 × 88', lm.kopf === 'Langer Lauf Gestern' && lm.zahlen === '10,0 km | 6:00 /km | 145 Puls' && lm.gps && lm.punkte === 5 && lm.imKasten, JSON.stringify(lm));
     P.ok('… vorgelesen: Art, Tag, Strecke', /^Langer Lauf .*10,00? km, öffnen$/.test(lm.name), lm.name);
     /* Vergleich auf der Karte: Effizienz gegen den letzten Lauf derselben Art. mo1 5000 m in 30 min mit Puls 140 → 5000 / (30 × 140) = 1,1905; vor 9000 m in 55 min mit Puls 141 → 9000 / (55 × 141) = 1,1605 → +2,6 % */
@@ -491,6 +491,26 @@ lauf(async () => {
       const aus = []; for (const was of ['wochen', 'laeufe', 'best']) { await cardioBlatt(q, was); aus.push(...await q.evaluate(w => { const d = document.querySelector('#ansheet').getBoundingClientRect(); return [...document.querySelectorAll('#an-body *')].filter(e => e.getClientRects().length && (e.getBoundingClientRect().right > d.right + 0.5 || e.getBoundingClientRect().left < d.left - 0.5)).map(e => w + ' ' + (e.className.baseVal || e.className)); }, was)); }
       P.ok(breite + ' px, die drei Blätter: nichts ragt hinaus', !aus.length, aus.slice(0, 5).join(' | ')); if (x.fehler.length) P.ok('keine Fehler (' + breite + ' px)', false, x.fehler.join()); await x.browser.close(); }
     P.ok('Laufkarten: Das Urteil steht ganz da, bei 320 und 390 px nichts abgeschnitten', !gekuerzt.length, gekuerzt.join(' | '));
+  }
+  /* Funde des frischen Prüfers vom 25.12., je einmal falsch gewesen. Uhr: Do, 10.12.2026 */
+  {
+    const R = (d, m, a, q) => Object.assign({ d, m, s: Math.round(m * 0.36), hr: 140 }, a ? { a } : {}, q), runs = { t1: R('2026-12-02', 6000, 'tp'), t2: R('2026-12-05', 7000, 'tp'), i1: R('2026-12-07', 6500, 'is'), o1: R('2026-12-08', 5000), alt: R('2026-10-12', 9000, 'z2') };
+    const basis = o => Object.assign({ S: { routines: [], running: null }, LY: {}, T: { runs: JSON.parse(JSON.stringify(runs)) } }, o), x = await oeffnen({ uhr: new Date(2026, 11, 10, 15), ohneArt: true, daten: basis() }), q = x.page, warte = () => q.waitForTimeout(220);
+    await cardioBlatt(q, 'alle'); const karten = () => q.$$eval('#an-body .c-lk', l => l.map(e => e.dataset.id).join());
+    P.ok('„Alle Läufe“ zeigt alle Läufe des Monats, auch den ohne Art, jüngster zuerst; Summe 24,5 km', (await karten()) === 'o1,i1,t2,t1' && /24,5/.test(await text(q, '#an-body')) && (await text(q, '#an-body .c-art-w .pull-k')) === 'Alle', await karten());
+    await q.click('#an-body .mnav [data-m="prev"]'); await q.click('#an-body .mnav [data-m="prev"]'); await warte(); P.ok('… zwei Monate zurück: der Lauf vom Oktober', (await karten()) === 'alt', await karten());
+    await q.click('#an-body [data-t="lauf"][data-id="alt"]'); await warte(); await q.click('#an-body [data-t="edit"]'); await warte(); await q.click('#ts-close'); await warte(); await q.click('#an-close'); await warte();
+    P.ok('Lauf ändern und schließen, dann das X des Laufs: zurück in „Alle Läufe“', (await q.isVisible('#ansheet[open]')) && (await text(q, '#an-title')) === 'Alle Läufe', await text(q, '#an-title'));
+    await q.evaluate(() => { document.querySelector('#ansheet').scrollTop = 0; }); await q.click('#an-body .wk .wd[data-d="2026-12-08"]'); await warte(); await q.click('#csheet [data-c="run"]'); await warte();
+    P.ok('Tag in der Wochenleiste, Lauf im Kalender: Er liegt oben, nicht hinter dem Kalender', (await text(q, '#an-title')) === 'Lauf' && await q.evaluate(() => { const b = document.querySelector('#an-title').getBoundingClientRect(), t = document.elementFromPoint(b.left + 5, b.top + 5); return !!t && !!t.closest('#ansheet'); }), await text(q, '#an-title'));
+    await blaetterZu(q); await cardio(q); await q.click('#v-training [data-t="add"]'); await warte(); await q.fill('#t-km', '4,2'); await q.fill('#t-min', '25'); await q.fill('#t-date', '2026-10-20'); await q.click('#tform [type="submit"]'); await warte();
+    P.ok('älteren Lauf eingetragen: „Alle Läufe“ öffnet in seinem Monat', (await text(q, '#an-title')) === 'Alle Läufe' && (await q.$$('#an-body .c-lk')).length === 2, await text(q, '#an-body .mnav')); x.fehler.forEach(f => P.ok(f, false)); await x.browser.close();
+
+    /* Fortschritt: eine einzige Messung der VO2max steht da; zwei alte Nächte verdrängen den Ruhepuls am Tag nicht, vier frische schon */
+    const tk = n => { const d = new Date(2026, 11, 10 - n, 12); return d.toLocaleDateString('sv'); }, kp = f => { const o = {}; for (let i = 0; i < 90; i++) o[tk(i)] = Object.assign({ rp: 57 }, f(i)); return o; }, na = i => ({ nq: 49, na: new Date(2026, 11, 9 - i, 23).getTime(), nb: new Date(2026, 11, 10 - i, 7).getTime() });
+    for (const [n, f, soll] of [['zwei alte Nächte', i => i === 80 || i === 81 ? na(i) : {}, 'Ruhepuls am Tag 57'], ['fünf frische Nächte', i => i < 5 ? na(i) : {}, 'Ruhepuls 49']]) {
+      const y = await oeffnen({ uhr: new Date(2026, 11, 10, 15), daten: basis({ T: { runs, vo: { '2026-12-01': 48.2 }, kp: kp(f) } }) }), w = y.page; await bereich(w, 'training'); await w.click('#v-training .subtabs [data-v="fort"]'); await w.waitForTimeout(120); const z = await text(w, '#v-training .f-liste .kv');
+      P.ok('Fortschritt, ' + n + ': ' + soll + '; VO2max 48,2 aus einer Messung', z.includes(soll) && z.includes('VO2max 48,2'), z); y.fehler.forEach(e => P.ok(e, false)); await y.browser.close(); }
   }
   await P.ende(o.browser, o.fehler);
 });

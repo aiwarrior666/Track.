@@ -319,7 +319,7 @@ lauf(async () => {
   ({ browser, page, fehler } = await oeffnen({ daten: ohnePlan }));
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]'); await kurz();
   uk = await unterKopf('Plan');
-  P.ok('Gym ohne Plan: der Satz unter „Plan“ hat 6 px Abstand zur Überschrift; darunter nichts mehr (seit v152 keine Klappzeilen)', uk.was === 'P.note' && uk.oben === 6 && uk.unten === null && (await text(page, '#v-training h2.sec + .note')).indexOf('Lege einen Plan an') === 0, JSON.stringify(uk));
+  P.ok('Gym ohne Plan: der Satz unter „Plan“ hat 6 px Abstand zur Überschrift; darunter nur der Weg zum Trainingsplan (25.12.)', uk.was === 'P.note' && uk.oben === 6 && uk.unten === 12 && /Training planen/.test(await text(page, '#v-training [data-tp="planen"]')) && (await text(page, '#v-training h2.sec + .note')).indexOf('Lege einen Plan an') === 0, JSON.stringify(uk));
   await browser.close(); fehler.forEach(f => P.ok(f, false));
 
   /* Gewicht bei wenigen Einträgen im jüngsten Monat (Monatsanfang, oder wer einmal die Woche wiegt): heute einer, im Vormonat am 28., 21. und 14., davor einer.

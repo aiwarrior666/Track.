@@ -51,7 +51,9 @@ const bereich = async (page, name) => { await page.evaluate(() => { const d = do
    Kacheln, Graph, Klappzeilen „Letzter Lauf“ und „Läufe“), steht im Blatt „Alle Läufe“ (#an-body, „Läufe“ dort von Anfang an offen); Wochen und Bestzeiten sind eigene Blätter.
    cardio() geht von jeder Stelle auf die Seite, cardioBlatt() in eines ihrer Blätter: laeufe, wochen oder best. */
 const cardio = async page => { await bereich(page, 'training'); if (await page.$('#v-training .subtabs [data-v="cardio"]')) await page.click('#v-training .subtabs [data-v="cardio"]'); await page.waitForTimeout(80); };
-const cardioBlatt = async (page, was = 'laeufe') => { await cardio(page); await page.click('#v-training [data-t="ceb"][data-v="' + was + '"]'); await page.waitForSelector('#ansheet[open] #an-body > *'); await page.waitForTimeout(80); };
+const cardioBlatt = async (page, was = 'laeufe') => { await cardio(page); await page.click('#v-training [data-t="ceb"][data-v="' + (was === 'alle' ? 'laeufe' : was) + '"]'); await page.waitForSelector('#ansheet[open] #an-body > *'); await page.waitForTimeout(80);
+  /* „Alle Läufe“ öffnet mit allen Arten; die Reihen prüfen die Seite einer Art (Vergleiche, Verlauf): die zuletzt gewählte, sonst Zone 2. Mit was = 'alle' bleibt es bei allen */
+  if (was === 'laeufe') { await page.evaluate(() => { const E = (JSON.parse(localStorage.getItem('takt.v1') || '{}').E || {}); document.querySelector('#an-body [data-t="art"][data-v="' + (E.cArt || 'z2') + '"]').click(); }); await page.waitForTimeout(60); } };
 const gespeichert = page => page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1') || '{}'));
 const blaetterZu = page => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
 /* Zahl im Blatt „Zahl wählen“ (Gewicht, Wiederholungen, Ziel im laufenden Training): Knopf antippen, Ziffern über die Tastatur des Rechners, Enter übernimmt */
