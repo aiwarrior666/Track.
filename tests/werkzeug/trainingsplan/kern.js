@@ -138,7 +138,7 @@ function tpZuschnitt(s, z2T, tagM) {
 /* Das Muster des Plans (einmal beim Erstellen, danach steht es in g.n): wie viele Einheiten und Läufe in seine Tage passen und wie neue Gym-Einheiten aufgeteilt werden. Gerechnet mit einer gewöhnlichen
    Woche (langer Lauf, ein harter, der Rest locker), auch wenn der Anfang noch ohne harte Läufe ist: Sonst passte die Aufteilung später nicht mehr */
 function tpMuster(g, ein) {
-  const tage = g.tage, nT = tage.filter(m => m >= 20).length, max = Math.max(...tage), eigen = g.gym === 'mein' && ein.length, [ng, nl] = tpMenge(g.z, nT, eigen ? ein.length : 0), [lm] = TP_LANG[g.lz || 'fit'];
+  const tage = g.tage, nT = tage.filter(m => m >= 20).length, max = Math.max(...tage), eigen = g.gym === 'mein' && ein.length, [ng, nl] = (([a, b]) => [g.oG ? 0 : a, g.oL ? 0 : b])(tpMenge(g.z, nT, eigen ? ein.length : 0)), [lm] = TP_LANG[g.lz || 'fit'];
   const lauf = Array.from({ length: nl }, (_, i) => i === 0 ? { a: 'l', t: g.lz === 'fit' ? 'z2' : 'll', l: 1, m: Math.min(lm, max) } : i === 1 || i === 3 ? { a: 'l', t: 'is', h: 1, m: Math.min(42, max) } : { a: 'l', t: 'z2', m: Math.min(45, max) });
   const gym = eigen ? [ein.slice(0, ng).map(e => ({ a: 'g', p: e.id, n: e.n, b: e.b, o: e.o, m: Math.min(e.m, max), g: e.w }))] : tpAufteilung(ng, g, nl).map(l => l.map(u => Object.assign({ a: 'g', m: Math.min({ m: 90, b: 75, l: 50 }[g.z], max) }, u)));
   let best = null; gym.forEach(gy => { const r = tpPasst(gy.concat(lauf).map((s, i) => Object.assign({ i }, s)), tage, [], g.z, { kreis: true, z: g.z }); if (!best || r.weg.length < best.weg.length || (r.weg.length === best.weg.length && r.k < best.k - 1e-9)) best = r; });
@@ -161,9 +161,11 @@ function tpWoche(c, mo) {
   /* Gym: die am längsten warten, in ihrer Folge im Plan */
   const wart = c.ein.slice().sort((x, y) => (x.zu || '') < (y.zu || '') ? -1 : (x.zu || '') > (y.zu || '') ? 1 : 0).slice(0, ng).map(e => e.id), gym = c.ein.filter(e => wart.indexOf(e.id) >= 0).map(e => ({ a: 'g', p: e.id, n: e.n, b: e.b, o: e.o, m: Math.min(e.m, max), voll: e.m, g: e.w != null ? e.w : null }));   // länger als jeder seiner Tage: so lang wie der längste
   laeufe.forEach(q => { const v = c.vorW && (c.vorW.s || []).find(s => s.a === 'l' && !!s.h === !!q.h && !!s.l === !!q.l); if (v) q.g = v.v != null ? v.v : v.d; });
-  const bau = gym.concat(laeufe).map((s, i) => Object.assign({ i: s.a + (i + 1) }, s)), offen = (c.fest || []).filter(q => q.i).map(q => q.i), rd = g.dat ? tpDiff(mo, g.dat) : -1;
+  const bau = gym.concat(laeufe).map((s, i) => Object.assign({ i: s.a + (i + 1) }, s)), rd = g.dat ? tpDiff(mo, g.dat) : -1;
+  /* läuft die Woche schon: was in ihr getan ist (c.da), braucht keinen Platz mehr. Dieselbe Einheit, sonst irgendein Gym-Tag für eine; ein harter Lauf für den harten, ein lockerer erst für den kurzen */
+  (c.da || []).filter(q => q.d >= 0).forEach(q => { let k = q.a === 'g' ? bau.findIndex(s => s.a === 'g' && s.p === q.p) : bau.findIndex(s => s.a === 'l' && !!s.h === !!q.h && !s.l); if (k < 0 && q.a === 'l') k = bau.findIndex(s => s.a === 'l' && !!s.h === !!q.h); if (k < 0 && q.a === 'g' && !q.p) k = bau.findIndex(s => s.a === 'g'); if (k >= 0) bau.splice(k, 1); });
   const fest = (c.fest || (c.vorW ? c.vorW.s.filter(q => q.d >= 5 && !q.x).map(q => Object.assign({}, q, { d: q.d - 7, war: 1, i: '' })) : [])).concat(rd >= 7 && rd < 10 ? [{ a: 'l', t: 'wk', h: 1, d: rd, m: 0, war: 1 }] : []);
-  const best = tpPasst(bau.filter(s => offen.indexOf(s.i) < 0), tage, fest, g.z, { kreis: !fest.length && !c.ab0, ab: c.ab0 || 0, z: g.z });
+  const best = tpPasst(bau, tage, fest, g.z, { kreis: !fest.length && !c.ab0, ab: c.ab0 || 0, z: g.z });
   const s = tpFertig(best.x.filter(q => !q.war), st, tage, g.z), gw = best.weg.filter(q => q.a === 'g').length, lw = best.weg.filter(q => q.a === 'l').length;
   if (!c.ab0 && (gw || lw)) h.push([gw ? (gw > 1 ? gw + ' Einheiten' : 'Eine Einheit') : '', lw ? (lw > 1 ? lw + ' Läufe' : 'ein Lauf') : ''].filter(Boolean).join(' und ').replace(/^e/, 'E') + ' passt diese Woche nicht ohne Regelbruch hinein.');
   if (hs) h.push(nachR ? 'Nach dem Rennen eine Woche nur locker.' : krank ? 'Nach der Krankheit erst locker.' : 'Nach der langen Pause erst locker.');
@@ -221,7 +223,7 @@ function tpTage(s, rest, fest, nach, tage, ab) {
     for (const y of x) grund = grund || tpPaar(y, q, false);
     if (!grund && weg && tage[d] - weg < (s.a === 'g' ? 30 : 20)) grund = 'zeit';
     if (!grund && new Set(x.filter(y => y.d >= 0 && y.d < 7).map(y => y.d).concat(d)).size > 6) grund = 'woche';
-    l.push({ d, ok: !grund, grund: grund && TP_GRUND[grund], voll: !weg && tage[d] < s.m * 0.8 }); }
+    l.push({ d, ok: !grund, grund: grund && (s.b && /^bein1?-/.test(grund) && grund !== 'bein-bein' ? (grund === 'bein-lang' ? 'am Tag des langen Laufs' : 'zu nah am harten Lauf') : TP_GRUND[grund]), voll: !weg && tage[d] < s.m * 0.8 }); }
   return l;
 }
 /* Rest der Woche neu legen, wenn etwas offen blieb: alles, was noch nicht getan ist, auf die Tage ab heute; was nicht passt, fällt nach Wert fürs Ziel weg */
@@ -243,7 +245,7 @@ function tpVorgabe(s, st, hf, zo, vd) {
 function tpPunkte(s, st, g) {
   const o = [], be = s.filter(q => q.b === 2), ha = s.filter(q => q.h), la = s.filter(q => q.a === 'l'), hd = (a, b) => { const l = []; a.forEach(x => b.forEach(y => { if (x !== y) l.push(y.d >= x.d ? y.d - x.d : y.d - x.d + 7); })); return l.length ? Math.min(...l) : null; };
   const bh = hd(be, ha), hh = ha.length > 1 ? hd(ha, ha) : null, hb = hd(ha, be);
-  if (bh != null) o.push([bh >= 2, bh * 24 + ' Stunden von den Beinen bis zum harten Lauf']); if (hb != null) o.push([hb >= 1, hb === 1 ? 'Beine frühestens am Tag nach dem harten Lauf' : hb * 24 + ' Stunden vom harten Lauf bis zu den Beinen']);
+  if (bh != null) o.push([bh >= 2, bh === 2 ? '48 Stunden von den Beinen bis zum harten Lauf' : bh > 2 ? 'Mehr als 48 Stunden von den Beinen bis zum harten Lauf' : 'Der harte Lauf liegt zu nah an den Beinen']); if (hb === 0) o.push([false, 'Beine und harter Lauf am selben Tag']);
   if (hh != null) o.push([hh >= 2, 'Ein Tag oder mehr zwischen den harten Läufen']);
   if (la.length > 1) o.push([ha.length <= (la.length > 3 ? 2 : 1), ha.length ? (ha.length === 1 ? 'Ein Lauf hart, ' : ha.length + ' Läufe hart, ') + (la.length - ha.length === 1 ? 'einer locker' : (la.length - ha.length) + ' locker') : 'Alle Läufe locker']);
   const mx = la.filter(q => q.km && q.t !== 'wk').reduce((a, q) => Math.max(a, q.km), 0); if (mx && st.lang30) o.push([mx <= st.lang30 * 1.1 + 0.05, mx <= st.lang30 ? 'Kein Lauf länger als dein längster der letzten 30 Tage' : 'Längster Lauf ' + kg(mx) + ' km, höchstens 10 % mehr als bisher']);
