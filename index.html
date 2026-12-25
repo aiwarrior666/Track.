@@ -4414,9 +4414,10 @@ function normTp(o) {
     const b = Object.assign({ i: s.i.slice(0, 8), d: s.d, m: Math.round(s.m) }, s.x ? { x: 1 } : {}, ganz(s.v, 0, 6) ? { v: s.v } : {}, s.ja ? { ja: 1 } : {});
     if (s.a === 'g') return Object.assign(b, { a: 'g', p: String(s.p || '').slice(0, 40), n: String(s.n || 'Training').slice(0, 40), b: aus([0, 1, 2], s.b, 0), o: s.o ? 1 : 0 }, zahl(s.kurz, 1, 600) ? { kurz: Math.round(s.kurz) } : {});
     if (s.a !== 'l' || ['z2', 'll', 'is', 'tp', 'te', 'wk'].indexOf(s.t) < 0) return null;
-    return Object.assign(b, { a: 'l', t: s.t }, s.h ? { h: 1 } : {}, s.l ? { l: 1 } : {}, zahl(s.km, 0.1, 100) ? { km: Math.round(s.km * 10) / 10 } : {}, Array.isArray(s.iv) && s.iv.length >= 3 && s.iv.length <= 4 && s.iv.every(v => zahl(v, 0, 7200)) && s.iv[0] >= 1 ? { iv: s.iv.slice() } : {}, zahl(s.r, 5, 300) ? { r: Math.round(s.r) } : {}, ganz(s.str, 1, 12) ? { str: s.str } : {}, s.neu ? { neu: 1 } : {}, s.lk ? { lk: 1 } : {}); };
-  const w = {}; for (const m in o.w || {}) { if (!isKey(m)) continue; const x = o.w[m]; if (!x || typeof x !== 'object' || !Array.isArray(x.s)) { w[m] = null; continue; } const ids = {}; w[m] = { s: x.s.map(eh).filter(s => s && !ids[s.i] && (ids[s.i] = 1)).slice(0, 14), b: ganz(x.b, 1, 6) ? x.b : 1, f: aus([-1, 0, 1], x.f, 1), h: (Array.isArray(x.h) ? x.h : []).filter(t => typeof t === 'string').map(t => t.slice(0, 200)).slice(0, 5) }; }
-  return { tp: Object.assign({ ab: o.ab, g: G, w }, isKey(o.kr) ? { kr: o.kr } : {}, isKey(o.krank) ? { krank: o.krank } : {}) };
+    const iv = Array.isArray(s.iv) && s.iv.length >= 3 && s.iv.length <= 4 && s.iv.every(v => zahl(v, 0, 7200)) && s.iv[0] >= 1; if ((s.t === 'is' || s.t === 'tp') ? !iv : !zahl(s.km, 0.1, 100) && !s.neu) return null;   // Intervalle ohne Schritte, Lauf ohne Strecke
+    return Object.assign(b, { a: 'l', t: s.t }, s.h ? { h: 1 } : {}, s.l ? { l: 1 } : {}, zahl(s.km, 0.1, 100) ? { km: Math.round(s.km * 10) / 10 } : {}, iv ? { iv: s.iv.slice() } : {}, zahl(s.r, 5, 300) ? { r: Math.round(s.r) } : {}, ganz(s.str, 1, 12) ? { str: s.str } : {}, s.neu ? { neu: 1 } : {}, s.lk ? { lk: 1 } : {}); };
+  const w = {}; for (const m in o.w || {}) { if (!isKey(m)) continue; const x = o.w[m]; if (!x || typeof x !== 'object' || !Array.isArray(x.s)) { w[m] = null; continue; } const ids = {}; w[m] = { s: x.s.map(eh).filter(s => s && !ids[s.i] && (ids[s.i] = 1)).slice(0, 14), b: ganz(x.b, 1, 6) ? x.b : 1, f: aus([-1, 0, 1], x.f, 1), q: typeof x.q === 'string' ? x.q.slice(0, 40) : '', h: (Array.isArray(x.h) ? x.h : []).filter(t => typeof t === 'string').map(t => t.slice(0, 200)).slice(0, 5) }; if (x.an) w[m].an = 1; }
+  return { tp: Object.assign({ ab: o.ab, g: G, w }, isKey(o.kr) ? { kr: o.kr } : {}, isKey(o.krank) ? { krank: o.krank } : {}, isKey(o.lass) ? { lass: o.lass } : {}) };
 }
 function normT(o) {
   const out = Object.assign({ runs: {}, hk: {}, vo: {}, kp: {}, wr: {}, mg: {} }, normTp(o && o.tp)), r = o && o.runs, hk = o && o.hk, vo = o && o.vo, kp = o && o.kp, wr = o && o.wr, mg = o && o.mg;
@@ -8246,9 +8247,10 @@ const GEN_SLOT = {
   r: k => k.mu === 'rumpf' && k.m[0] === 'bauch'
 };
 /* Schonen (25.12.): Was die Stelle am meisten belastet, kommt in keinen neuen Plan und keinen Vorschlag. Schulter: über Kopf drücken, Dips, aufrechtes Rudern, hinter den Nacken. Knie: Ausfallschritte, Sprünge, tiefe
-   einbeinige Beugen, Beinstrecken. Unterer Rücken: Kreuzheben und freie Hüftbeugen, freie Kniebeugen mit Stange, vorgebeugtes Rudern ohne Auflage */
-const GEN_SCHON = { schulter: k => k.mu === 'druecken_vertikal' || /^dips|nacken|aufrecht|upright|muscle|handstand|pullover|arnold/.test(k.id + ' ' + k.n.toLowerCase()), knie: k => k.mu === 'ausfallschritt' || /sprung|jump|einbeinig|shrimp|skater|sissy|nordic|beinstrecken|hackenschmidt/.test(k.id + ' ' + k.n.toLowerCase()) && /quadrizeps/.test(k.m.join()),
-  ruecken: k => (k.mu === 'hueftbeuge' && !/hip_thrust|glute|beckenheben|bruecke/.test(k.id) && k.m[0] !== 'gesaess') || (k.mu === 'kniebeuge' && /langhantel/.test(k.ger)) || (k.mu === 'ziehen_horizontal' && /langhantel|kurzhantel/.test(k.ger) && !/auflage|brust/.test(k.n.toLowerCase())) || k.m.indexOf('unterer_ruecken') >= 0 };
+   einbeinige Beugen, Beinstrecken. Unterer Rücken: alles, was ihn laut Katalog mitbelastet,
+   dazu jede Hüftbeuge außer Hip Thrust und Beckenheben und freie Kniebeugen mit Stange */
+const GEN_SCHON = { schulter: k => k.mu === 'druecken_vertikal' || /^dips|nacken|aufrecht|upright|muscle|handstand|pullover|arnold|thruster|umsetzen|snatch|getup|windmill/.test(k.id + ' ' + k.n.toLowerCase()), knie: k => k.mu === 'ausfallschritt' || /sprung|jump|einbeinig|shrimp|skater|sissy|nordic|beinstrecken|hackenschmidt/.test(k.id + ' ' + k.n.toLowerCase()) && /quadrizeps/.test(k.m.join()),
+  ruecken: k => k.m.concat(k.m2).indexOf('unterer_ruecken') >= 0 || (k.mu === 'hueftbeuge' && !/^(hip_thrust|beckenheben|frog)/.test(k.id)) || (k.mu === 'kniebeuge' && k.ger === 'langhantel') || /thruster|windmill/.test(k.id) };
 const genSchonNein = (k, l) => !!l && l.some(s => GEN_SCHON[s] && GEN_SCHON[s](k));
 /* Einheiten: Ganzkörper A/B/C, Oberkörper, Unterkörper (= Beine), Drücken, Ziehen; für Kraft Varianten mit den Hauptübungen (Kniebeuge, Bankdrücken, Kreuzheben, Schulterdrücken je 2 × die Woche).
    Kraft C (drei Tage, Einsteiger) ohne dritte Hüftbeuge: A und B haben sie schon, Gesäß lag sonst bei 17 (Band 4–10) */
@@ -8598,7 +8600,7 @@ function genDazu(units, c, G) {
   /* N4: Mit zwei Schwerpunkt-Muskeln (Schultern: seitliche und hintere, Arme: Bizeps und Trizeps) darf der Beintag beide nehmen, je eine Übung: sonst stand nur einer vorn */
   const fremd = u => { const f = u.items.filter(y => y.k && genFremd(y, u)); return f.length >= 2 || (f.length === 1 && !(c.fm.has(G) && f.every(y => c.fm.has(genGruppe(y.k.m[0]))))); };
   const eig = u => !GEN_WIRT[GEN_ART(u.typ)] || GEN_WIRT[GEN_ART(u.typ)].indexOf(G) >= 0;
-  const l = units.map((u, ui) => ({ u, ui })).filter(x => (eig(x.u) || ((c.fm.has(G) || GEN_KLEIN.indexOf(G) >= 0) && !fremd(x.u))) && x.u.items.length < genMaxU(genM(x.u, c))).sort((a, b) => (eig(a.u) ? 0 : 1) - (eig(b.u) ? 0 : 1) || genEinheit(a.u, G) - genEinheit(b.u, G) || a.ui - b.ui);
+  const l = units.map((u, ui) => ({ u, ui })).filter(x => (eig(x.u) || ((c.fm.has(G) || GEN_KLEIN.indexOf(G) >= 0) && !fremd(x.u) && !(c.g.eh && /^(quadrizeps|beinbeuger|gesaess|waden)$/.test(G)))) && x.u.items.length < genMaxU(genM(x.u, c))).sort((a, b) => (eig(a.u) ? 0 : 1) - (eig(b.u) ? 0 : 1) || genEinheit(a.u, G) - genEinheit(b.u, G) || a.ui - b.ui);
   for (const x of l) {
     const m = genM(x.u, c) + 1e-9, w = slots.reduce((a, s) => { if (a || (GEN_VERB[s] && !eig(x.u))) return a; const v = genWahl(s, c, x.u); return v && genSchief(x.u, v.k) ? null : v; }, null); if (!w) continue;
     const it = genItem(w, 2); if (!genCap(x.u, it, 2)) continue;
@@ -8820,7 +8822,7 @@ function tpAufteilung(n, g, laeufe) {
   return [t4];
 }
 /* Was läuft er gerade? l: Läufe { d, m Meter, s Sekunden, a Art, iv, k 1 = unter zehn Minuten }, nach Tag; gerechnet wird mit allem vor dem Tag t.
-   lang30: längster Lauf der letzten 30 Tage in km (die Grenze der App, Frandsen 2025) · z2T: Sekunden je km im lockeren Lauf · arb: Minuten Belastung im letzten harten Lauf · pause: Tage seit dem letzten Lauf */
+   lang30: längster Lauf der letzten 30 Tage in km (die Grenze der App, Frandsen 2025) · wmax: höchste Wochensumme der letzten vier Wochen · z2T: Sekunden je km im lockeren Lauf · arb: Minuten Belastung im letzten harten Lauf · pause: Tage seit dem letzten Lauf */
 function tpLaufStand(l, t, vd) {
   const vor = l.filter(r => r.d < t && !r.k), in_ = (n, f) => vor.filter(r => r.d >= tpAb(t, n) && (!f || f(r))), mx = a => a.reduce((x, r) => Math.max(x, r.m / 1000), 0), hart = r => r.a === 'is' || r.a === 'tp' || r.a === 'wk';
   const letzter = vor[vor.length - 1], lo = in_(TP_L * 7, r => !hart(r) && r.s >= 600), iv = vor.filter(r => (r.a === 'is' || r.a === 'tp') && r.d >= tpAb(t, 42)).pop();
@@ -8829,7 +8831,7 @@ function tpLaufStand(l, t, vd) {
   /* ref30: worauf der lange Lauf aufbaut. Liegt nach einem Lauf eine Lücke von zwei Wochen oder mehr, zählt er nur noch zu drei Vierteln, auch in den Wochen danach */
   const ref30 = vor.reduce((x, r, i) => r.d < tpAb(t, 30) ? x : Math.max(x, r.m / 1000 * (tpDiff(r.d, i + 1 < vor.length ? vor[i + 1].d : t) >= 14 || vor.slice(i + 1).some((q, j) => tpDiff(q.d, i + j + 2 < vor.length ? vor[i + j + 2].d : t) >= 14) ? 0.75 : 1)), 0);
   const z2T = lo.length ? tpMed(lo.map(r => r.s / r.m * 1000)) : vd ? 1000 / tpTempo(vd, 0.68) : vor.length ? tpMed(vor.slice(-6).map(r => r.s / r.m * 1000)) * 1.08 : 405;
-  return { lang30: mx(in_(30)), ref30, lang90: mx(in_(90)), z2T: clamp(z2T, 240, 720), km4: wo.reduce((a, w) => a + w.reduce((b, r) => b + r.m / 1000, 0), 0) / 4, n28, n42: in_(42).length, hart28: in_(28, hart).length,
+  return { lang30: mx(in_(30)), ref30, lang90: mx(in_(90)), z2T: clamp(z2T, 240, 720), wmax: Math.max(0, ...wo.map(w => w.reduce((b, r) => b + r.m / 1000, 0))), n28, n42: in_(42).length, hart28: in_(28, hart).length,
     arb: iv ? { min: iv.iv && iv.iv.length ? iv.iv.reduce((a, b) => a + b[1], 0) / 60 : 0, a: iv.a, sek: iv.iv && iv.iv.length ? tpMed(iv.iv.map(b => b[1])) : 0, d: iv.d } : null, pause: letzter ? tpDiff(letzter.d, t) : null, seit, n: vor.length };
 }
 /* Tempo in m/s, bei dem ein Anteil p der besten Sauerstoffaufnahme gebraucht wird (Daniels; vd aus seiner besten Leistung, bestForm) */
@@ -8855,7 +8857,7 @@ function tpHart(art, st, o) {
 /* Die Läufe einer Woche. n Zahl, g Antworten, st Lauf-Stand, o { b Woche im Block 1–6, block, nr, f Faktor (1 aufbauen, 0 halten, −1 zurück), max längster Tag in Minuten, wr Wochen bis zum Rennen oder null, hz die zuletzt geschaffte Stufe je Art { is, tp }, hs harte Läufe gesperrt } */
 function tpLaeufe(n, g, st, o) {
   if (n <= 0) return [];
-  const lz = g.lz || 'fit', knie = (g.sch || []).indexOf('knie') >= 0, [zielMin, zielKm] = TP_LANG[lz], leicht = o.b === 6 || o.f < 0, taper = o.wr != null && o.wr <= (lz === 'hm' ? 1 : 0);
+  const lz = g.lz || 'fit', knie = (g.sch || []).indexOf('knie') >= 0, [zielMin, zielKm] = TP_LANG[lz], leicht = o.b === 6 || o.f < 0, taper = o.wr != null && (o.wr < 1 || (lz === 'hm' && o.wr === 1));
   /* Der lange Lauf: nie mehr als 10 % über dem längsten der letzten 30 Tage (unter 8 km 10 %, darüber 8 %; Knie schonen 5 %). Nach zwei Wochen Pause zählen drei Viertel, ab vier Wochen die Hälfte */
   const neu = !st.n || st.lang90 < 1, ref = neu ? 0 : st.ref30 > 0 ? st.ref30 : st.lang90 * 0.5, schritt = o.nachR ? 0.4 : leicht ? 0.7 : taper ? (lz === 'hm' && o.wr === 1 ? 0.65 : 0.5) : o.f === 0 ? 1 : knie ? 1.05 : ref < 8 ? 1.1 : 1.08;
   const sj = st.z2T / 60, kmZiel = Math.min(zielKm, Math.max(zielMin / sj, ref)), voll = schritt >= 1, kmL = neu ? 0 : Math.max(Math.min(2, ref * 1.1), Math.min(ref * schritt, voll ? kmZiel : zielKm, o.max / sj));
@@ -8867,11 +8869,16 @@ function tpLaeufe(n, g, st, o) {
   if (voll && !anf && g.z !== 'm' && lz === 'fit' && kmL < kmZiel - 0.5) lang.rz = zielMin;
   const hartOk = !anf && !o.hs && (st.pause == null || st.pause < 28) && o.f >= 0, km1 = ref * 1.1;   // auch ein harter Lauf wird mit Ein- und Auslaufen nicht länger als erlaubt
   const bau = (art, weiter) => { const v = tpHart(art, st, { block: o.block, leicht: o.b === 6 || taper, weiter, max: o.max, hz: o.hz, km: km1 }); return v && L({ t: art, h: 1, iv: v, m: Math.round(tpIvMin(v)), km: tpRund(tpIvKm(v, st.z2T, art)) }); };
-  const hart = nr => o.b === 6 && o.wr == null && st.lang30 >= 5 && nr === o.nr ? L({ t: 'te', h: 1, km: 5, m: Math.round(16 + 5 * sj * 0.85) }) : bau(tpHartArt(lz, nr), o.f > 0) || bau(tpHartArt(lz, nr) === 'is' ? 'tp' : 'is', o.f > 0);
+  /* 5-km-Test in der leichten Woche: zählt mit Ein- und Auslaufen (16 min), also erst, wenn diese Strecke erlaubt ist und der längste Tag dafür reicht */
+  const teKm = tpRund(5 + 16 * 60 / (st.z2T * 1.03)), teM = Math.round(16 + 5 * sj * 0.85);
+  const hart = nr => o.b === 6 && o.wr == null && nr === o.nr && teKm <= km1 + 0.05 && teM <= o.max ? L({ t: 'te', h: 1, km: teKm, m: teM }) : bau(tpHartArt(lz, nr), o.f > 0) || bau(tpHartArt(lz, nr) === 'is' ? 'tp' : 'is', o.f > 0);
   if (n === 1) { const q = hartOk && g.z !== 'l' && o.b % 2 === 0 && hart(o.nr); return [q || lang]; }   // ein Lauf: lang und hart im Wechsel, Grundlage zuerst
   out.push(lang); const h1 = hartOk && hart(o.nr); if (h1) out.push(h1);
   if (n >= 4 && h1 && !leicht && !taper) { const q = bau(h1.t === 'is' ? 'tp' : 'is', o.f > 0); if (q) out.push(q); }   // der zweite harte Lauf ist immer der andere
   while (out.length < n) { const km = Math.min(km1, Math.max(kmL * 0.75, 20 / sj)); out.push(lauf('z2', km, lz !== 'fit' && voll && out.length === n - 1 && h1 ? { str: 4 } : {})); }
+  /* Die Woche wächst höchstens um 10 % und 3 km über die höchste der letzten vier. Wer einmal je Woche läuft, bekommt nicht sofort vier Läufe: erst die lockeren kürzer oder weg, dann die harten; der lange bleibt */
+  let zu = out.reduce((a, q) => a + q.km, 0) - (Math.max(st.wmax, ref) * (o.f > 0 ? 1.1 : 1) + 3); const halt = q => Math.max(2.5, 20 / sj) <= q.km - zu;
+  out.slice(1).reverse().sort((a, b) => (a.h || 0) - (b.h || 0)).forEach(q => { if (zu <= 0.05) return; if (!q.h && halt(q)) { q.km = tpRund(q.km - zu); q.m = Math.max(12, Math.round(q.km * sj)); zu = 0; return; } zu -= q.km; out.splice(out.indexOf(q), 1); });
   return out;
 }
 /* Harte Regeln: Kein Plan verletzt sie. x: Einheiten mit Tag d, auch aus der Woche davor (d < 0) oder danach; kreis: Die Woche schließt an sich selbst an (nach Sonntag wieder Montag) */
@@ -8881,7 +8888,7 @@ function tpRegel(a, b, kreis) {
   const v = tpAbst(a.d, b.d, kreis); if (v > 4) return '';
   if (v === 0) { if (a.a === b.a) return 'doppelt'; if (a.t === 'wk' || b.t === 'wk') return 'rennen'; if (a.b === 1 && b.h) return 'bein1-hart'; if (a.b === 2 && b.l) return 'bein-lang'; }
   if (v < 2) { if (a.b === 2 && b.h) return 'bein-hart'; if (a.h && b.h) return 'hart-hart'; if (a.b && b.b) return 'bein-bein'; }
-  if (v < 3 && b.t === 'wk' && (a.b === 2 || a.h)) return 'rennen';
+  if (v < 3 && b.t === 'wk' && (a.b === 2 || a.h || a.l)) return 'rennen';
   return v < 4 && a.t === 'wk' && (b.b === 2 || b.h) ? 'danach' : '';
 }
 const tpPaar = (a, b, kreis) => tpRegel(a, b, kreis) || tpRegel(b, a, kreis);
@@ -8892,11 +8899,11 @@ function tpKosten(x, tage) {
   for (let d = 0; d < 7; d++) { const h = da[d], m = da[(d + 1) % 7]; if (!h) continue; if (h.length > 1) k += 6 + (h.some(s => s.h) ? 3 : 0) + (h.some(s => s.b === 2) ? 3 : 0);
     if (!m) continue; k += 1; if (h.some(s => s.h || s.b === 2) && m.some(s => s.h || s.b === 2)) k += 4; if (h.some(s => s.o) && m.some(s => s.o)) k += 3; if (h.some(s => s.a === 'l') && m.some(s => s.a === 'l')) k += 1.5; }
   x.forEach(l => { if (l.d < 0 || l.war) return; if (l.g != null && l.g !== l.d) k += 1.5; k += Math.max(0, l.soll - l.m) / 5 * (l.a === 'g' ? (l.b === 2 ? 1.5 : 1) : l.l ? 3 : 1); if (!l.l) return; k += (mx - tage[l.d]) / (l.t === 'll' ? 10 : 30);
-    x.forEach(g => { if (g.b === 2) { const v = tpAbst(g.d, l.d, true), n = tpAbst(l.d, g.d, true); if (v === 1) k += 5; if (n === 1) k += 3; } if (g.h && tpAbst(g.d, l.d, true) === 1) k += 1; }); });
+    x.forEach(g => { if (g.b === 2) { const v = tpAbst(g.d, l.d, true), n = tpAbst(l.d, g.d, true); if (v === 1) k += 5; if (n === 1) k += 3; } if (g.h && tpAbst(g.d, l.d, true) === 1) k += 1; if (g.h && tpAbst(l.d, g.d, true) === 1) k += 4; }); });
   return k;
 }
 /* Legt die Einheiten auf die Tage: alle Möglichkeiten, die beste zuerst. fest: schon liegende (getan, Woche davor), ab: erster freier Tag. Gibt { x, k } oder null */
-const tpMind = (s, z) => s.neu && s.a === 'g' ? Math.min(s.soll, 30) : s.a === 'g' ? Math.min(s.soll, Math.max(30, s.soll * { m: 0.8, b: 0.7, l: 0.5 }[z])) : Math.min(s.soll, Math.max(s.h ? 26 : 20, s.soll * (s.l ? 0.7 : 0.6)));   // darunter lohnt die Einheit nicht mehr; eine neue wird für ihren Tag gebaut und darf ab 30 min so kurz sein wie er
+const tpMind = (s, z) => s.t === 'te' ? s.soll : s.neu && s.a === 'g' ? Math.min(s.soll, 30) : s.a === 'g' ? Math.min(s.soll, Math.max(30, s.soll * { m: 0.8, b: 0.7, l: 0.5 }[z])) : Math.min(s.soll, Math.max(s.h ? 26 : 20, s.soll * (s.l ? 0.7 : 0.6)));   // darunter lohnt die Einheit nicht mehr; eine neue wird für ihren Tag gebaut und darf ab 30 min so kurz sein wie er
 function tpLegen(bau, tage, fest, o) {
   let best = null; const kreis = !!o.kreis, ab = o.ab || 0, rest = tage.slice(); fest.forEach(s => { if (s.d >= 0 && s.d < 7) rest[s.d] = Math.max(0, rest[s.d] - s.m); });
   const l = bau.map(s => Object.assign({}, s, { soll: s.soll || s.m })).sort((a, b) => (b.fd != null) - (a.fd != null) || (b.b || 0) - (a.b || 0) || (b.h || 0) - (a.h || 0) || (b.l || 0) - (a.l || 0) || b.soll - a.soll);
@@ -8949,30 +8956,36 @@ function tpMuster(g, ein) {
 function tpWoche(c, mo) {
   const g = c.g, tage = g.tage, max = Math.max(...tage), st = tpLaufStand(c.l, mo, c.vd), wi = Math.max(0, Math.round(tpDiff(c.ab, mo) / 7)), h = [], [ng, nl] = g.n;
   let b = wi % 6 + 1, wr = null; const block = Math.floor(wi / 6);
-  if (g.dat && g.dat >= mo) { wr = Math.floor(tpDiff(mo, g.dat) / 7); if (wr <= 2 && b === 6) b = 5; }   // vor dem Rennen kommt keine leichte Woche dazwischen, das Zurücknehmen vor dem Start ist die leichte
+  const rt = g.dat ? tpDiff(mo, g.dat) : -1;   // Tage bis zum Rennen
+  if (rt >= 0) { wr = rt < 7 ? 0 : rt < 10 ? 0.5 : Math.floor(rt / 7); if (wr <= 2 && b === 6) b = 5; }   // vor dem Rennen kommt keine leichte Woche dazwischen, das Zurücknehmen vor dem Start ist die leichte. 0.5: Rennen Montag bis Mittwoch der nächsten Woche, zurückgenommen wird schon jetzt
   const nachR = !!(c.vorW && (c.vorW.s || []).some(s => s.t === 'wk')), krank = !!(c.kr && tpDiff(c.kr, mo) < 4), hs = nachR || krank || (st.pause != null && st.pause >= 28), f = b === 6 ? Math.min(0, c.mk ? c.mk.f : 0) : c.mk ? c.mk.f : 1;
   const renn = wr === 0 && { 5: 5, 10: 10, hm: 21.1 }[g.lz]; let n = nl; if (nachR && nl > 1) n = Math.max(1, nl - (g.lz === 'hm' ? 2 : 1));
   let laeufe = tpLaeufe(n, g, st, { b, block, nr: c.nr || 0, f, nachR, max, wr, hz: c.hz, hs });
-  if (renn) { laeufe = laeufe.filter(q => !q.l).slice(0, Math.max(0, nl - 1)).map(q => q.h ? Object.assign(q, { t: 'is', iv: [3, 120, 90, 16], m: 25, km: tpRund(tpIvKm([3, 120, 90, 16], st.z2T, 'is')) }) : q); laeufe.push({ a: 'l', t: 'wk', h: 1, km: renn, m: Math.round(renn * st.z2T / 60 * 0.88), fd: tpDiff(mo, g.dat) }); }
+  const n0 = laeufe.length;
+  if (renn) { const lk = tpRund(clamp(st.lang30 * 0.5, 2, 5)); laeufe = laeufe.filter(q => !q.l).slice(0, Math.max(0, nl - 1)).map(q => q.h && rt < 3 ? { a: 'l', t: 'z2', km: lk, m: Math.max(12, Math.round(lk * st.z2T / 60)) } : q.h ? Object.assign(q, { t: 'is', iv: [3, 120, 90, 16], m: 25, km: tpRund(tpIvKm([3, 120, 90, 16], st.z2T, 'is')) }) : q); laeufe.push({ a: 'l', t: 'wk', h: 1, km: renn, m: Math.round(renn * st.z2T / 60 * 0.88), fd: tpDiff(mo, g.dat) }); }
   /* Gym: die am längsten warten, in ihrer Folge im Plan */
   const wart = c.ein.slice().sort((x, y) => (x.zu || '') < (y.zu || '') ? -1 : (x.zu || '') > (y.zu || '') ? 1 : 0).slice(0, ng).map(e => e.id), gym = c.ein.filter(e => wart.indexOf(e.id) >= 0).map(e => ({ a: 'g', p: e.id, n: e.n, b: e.b, o: e.o, m: Math.min(e.m, max), voll: e.m, g: e.w != null ? e.w : null }));   // länger als jeder seiner Tage: so lang wie der längste
   laeufe.forEach(q => { const v = c.vorW && (c.vorW.s || []).find(s => s.a === 'l' && !!s.h === !!q.h && !!s.l === !!q.l); if (v) q.g = v.v != null ? v.v : v.d; });
   const bau = gym.concat(laeufe).map((s, i) => Object.assign({ i: s.a + (i + 1) }, s)), rd = g.dat ? tpDiff(mo, g.dat) : -1;
-  /* läuft die Woche schon: was in ihr getan ist (c.da), braucht keinen Platz mehr. Dieselbe Einheit, sonst irgendein Gym-Tag für eine; ein harter Lauf für den harten, ein lockerer erst für den kurzen */
-  (c.da || []).filter(q => q.d >= 0).forEach(q => { let k = q.a === 'g' ? bau.findIndex(s => s.a === 'g' && s.p === q.p) : bau.findIndex(s => s.a === 'l' && !!s.h === !!q.h && !s.l); if (k < 0 && q.a === 'l') k = bau.findIndex(s => s.a === 'l' && !!s.h === !!q.h); if (k < 0 && q.a === 'g' && !q.p) k = bau.findIndex(s => s.a === 'g'); if (k >= 0) bau.splice(k, 1); });
-  const fest = (c.fest || (c.vorW ? c.vorW.s.filter(q => q.d >= 5 && !q.x).map(q => Object.assign({}, q, { d: q.d - 7, war: 1, i: '' })) : [])).concat(rd >= 7 && rd < 10 ? [{ a: 'l', t: 'wk', h: 1, d: rd, m: 0, war: 1 }] : []);
+  /* läuft die Woche schon: was in ihr getan ist (c.da), braucht keinen Platz mehr. Dieselbe Einheit, sonst die, die am wenigsten wartet; Läufe nach tpTreff, ein harter ohne harten im Soll ersetzt einen lockeren */
+  (c.da || []).filter(q => q.d >= 0).forEach(q => { let k; if (q.a === 'g') { k = bau.findIndex(s => s.a === 'g' && s.p === q.p); for (let i = wart.length - 1; k < 0 && i >= 0; i--) k = bau.findIndex(s => s.p === wart[i]); }
+    else { k = tpTreff(bau, q); if (k < 0 && q.h) k = bau.findIndex(s => s.a === 'l' && !s.h && !s.l); } if (k >= 0) bau.splice(k, 1); });
+  /* übersprungen bleibt übersprungen: nicht noch einmal planen */
+  (c.aus || []).forEach(q => { const k = bau.findIndex(s => s.a === q.a && (q.a === 'g' ? s.p === q.p : !!s.h === !!q.h && !!s.l === !!q.l)); if (k >= 0) bau.splice(k, 1); });
+  const fest = (c.fest || (c.vorW ? c.vorW.s.filter(q => (q.d >= 5 || (q.t === 'wk' && q.d >= 3)) && !q.x).map(q => Object.assign({}, q, { d: q.d - 7, war: 1, i: '' })) : [])).concat(rd >= 7 && rd < 10 ? [{ a: 'l', t: 'wk', h: 1, d: rd, m: 0, war: 1 }] : []);
   const best = tpPasst(bau, tage, fest, g.z, { kreis: !fest.length && !c.ab0, ab: c.ab0 || 0, z: g.z });
   const s = tpFertig(best.x.filter(q => !q.war), st, tage, g.z), gw = best.weg.filter(q => q.a === 'g').length, lw = best.weg.filter(q => q.a === 'l').length;
   if (!c.ab0 && (gw || lw)) h.push([gw ? (gw > 1 ? gw + ' Einheiten' : 'Eine Einheit') : '', lw ? (lw > 1 ? lw + ' Läufe' : 'ein Lauf') : ''].filter(Boolean).join(' und ').replace(/^e/, 'E') + ' passt diese Woche nicht ohne Regelbruch hinein.');
+  if (!c.ab0 && !renn && !nachR && n0 < n) h.push('Diese Woche ' + (n0 === 1 ? 'ein Lauf' : n0 + ' Läufe') + ' statt ' + n + ': Die Kilometer wachsen nur um rund 10 % je Woche.');
   if (hs) h.push(nachR ? 'Nach dem Rennen eine Woche nur locker.' : krank ? 'Nach der Krankheit erst locker.' : 'Nach der langen Pause erst locker.');
-  if (g.dat && wr != null && wr > 0) { const zk = TP_LANG[g.lz][1] * 0.8, l = tpVorKm(st, wr); if (g.lz !== 'fit' && l < zk - 0.5) h.push('Bis zum Rennen sind rund ' + tpRund(l, 0) + ' km am Stück drin, ratsam wären ' + Math.round(zk) + '. Ein späteres Rennen ist sicherer.'); }
+  if (wr != null && g.lz !== 'fit') { const zk = TP_LANG[g.lz][1] * 0.8, l = tpVorKm(st, wr, g.lz, max); if (l < zk - 0.5) h.push(wr < 1 ? 'Dein längster Lauf ist ' + tpRund(st.lang30, 0) + ' km, ratsam wären ' + Math.round(zk) + '. Lauf es locker an.' : 'Bis zum Rennen sind rund ' + tpRund(l, 0) + ' km am Stück drin, ratsam wären ' + Math.round(zk) + (l < max * 60 / st.z2T - 0.5 ? '. Ein späteres Rennen ist sicherer.' : '. Dafür bräuchte ein Tag mehr Zeit.')); }
   return { b, block, f, wr, s, h, st, hart: s.filter(q => q.h && q.t !== 'wk' && q.t !== 'te').length, weg: best.weg };
 }
-/* Wie lang der lange Lauf bis zum Rennen werden kann: jede Woche 8 bis 10 %, ohne die leichte und die zwei letzten Wochen */
-const tpVorKm = (st, wr) => { let k = Math.max(st.lang30, 2); for (let i = 0; i < wr - 1; i++) if (i % 6 !== 5) k *= k < 8 ? 1.1 : 1.08; return k; };
+/* Wie lang der lange Lauf bis zum Rennen werden kann: jede Woche 8 bis 10 %, ohne die leichte und die zwei letzten Wochen, höchstens so weit, wie Ziel und längster Tag (max Minuten) es zulassen */
+const tpVorKm = (st, wr, lz, max) => { let k = Math.max(st.ref30, 2); for (let i = 0; i < wr - 1; i++) if (i % 6 !== 5) k *= k < 8 ? 1.1 : 1.08; const sj = st.z2T / 60, [zm, zk] = TP_LANG[lz]; return Math.max(st.lang30, Math.min(k, zk, Math.max(zm / sj, st.lang30), max / sj)); };
 /* gelegte Einheiten: Läufe auf die Minuten ihres Tags zugeschnitten, nach Tag geordnet; am selben Tag Gym zuerst (Ziel Ausdauer: der Lauf), Hilfsfelder weg */
 function tpFertig(x, st, tage, z) {
-  const s = x.map(q => tpZuschnitt(q, st.z2T, tage[q.d])).sort((a, b) => a.d - b.d || (a.a === 'g' ? -1 : 1) * (z === 'l' ? -1 : 1));
+  const s = x.map(q => tpZuschnitt(q, st.z2T, tage[q.d] - x.reduce((a, y) => a + (y !== q && y.d === q.d ? y.m : 0), 0))).sort((a, b) => a.d - b.d || (a.a === 'g' ? -1 : 1) * (z === 'l' ? -1 : 1));
   s.forEach(q => { if (q.a === 'g' && q.m < (q.voll || q.soll) * 0.85) q.kurz = Math.round(q.voll || q.soll); ['soll', 'g', 'fd', 'voll'].forEach(k => delete q[k]); });
   return s;
 }
@@ -8996,23 +9009,30 @@ function tpDenke(c, w, mo) {
 }
 /* Was ist aus der Woche geworden? w: gespeicherte Woche { s }, gym: { Tag: [Einheiten] } (jeder Tag mit Sätzen, auch ohne Einheit des Plans), l: Läufe, tk: heute.
    → je Einheit { s, z 'da' getan | 'aus' übersprungen | 'weg' Tag vorbei, nichts getan | 'heute' | 'offen', dd wirklicher Tag, r Lauf }, dazu mehr: Training ohne Einheit im Plan { Tag: 'g'|'l' }.
-   Getauschte Tage zählen: dieselbe Einheit des Plans an einem anderen Tag der Woche, ein harter Lauf für einen harten, ein lockerer für einen lockeren; für den langen an einem anderen Tag nur einer mit mindestens drei Vierteln seiner Strecke;
-   ein heute auf locker gestellter (lk) zählt nur an seinem Tag */
+   Getauschte Tage zählen: dieselbe Einheit des Plans an einem anderen Tag der Woche, Läufe nach tpTreff */
+/* Zu welcher Einheit in l gehört ein gelaufener Lauf r { h, km, t }? Hart zu hart, locker zu locker; unter denen, die passen, die mit der nächsten Strecke (hart: zuerst dieselbe Art). Für den langen Lauf nur ab drei Vierteln
+   seiner Strecke. → Platz in l oder −1 */
+function tpTreff(l, r) {
+  let b = -1, bk = 1e9; l.forEach((s, i) => { if (s.a !== 'l' || !!s.h !== !!r.h || (s.l && s.km && r.km < s.km * 0.75)) return; const k = (s.h && r.t && s.t !== r.t ? 100 : 0) + (s.km ? Math.abs(s.km - r.km) : 5); if (k < bk) { bk = k; b = i; } });
+  return b;
+}
 function tpAbgleich(w, mo, gym, l, tk) {
   const so = tpTag(mo, 6), out = (w.s || []).map(s => ({ s, z: s.x ? 'aus' : '', dd: tpTag(mo, s.d) })), frei = {}, tage = [0, 1, 2, 3, 4, 5, 6].map(i => tpTag(mo, i)), mehr = {};
-  tage.forEach(d => { if (d <= tk && gym[d]) frei[d] = gym[d].slice(); }); const lf = l.filter(r => r.d >= mo && r.d <= so && r.d <= tk && !r.k).map(r => ({ r, h: r.a === 'is' || r.a === 'tp' || r.a === 'wk' })), g = out.filter(q => q.s.a === 'g'), la = out.filter(q => q.s.a === 'l');
+  tage.forEach(d => { if (d <= tk && gym[d]) frei[d] = Object.assign(gym[d].slice(), { n: gym[d].n }); }); const lf = l.filter(r => r.d >= mo && r.d <= so && r.d <= tk && !r.k).map(r => ({ r, h: r.a === 'is' || r.a === 'tp' || r.a === 'wk' })), g = out.filter(q => q.s.a === 'g'), la = out.filter(q => q.s.a === 'l');
   const nimmG = (q, d, id) => { q.z = 'da'; q.dd = d; const i = frei[d].indexOf(id); if (i >= 0) frei[d].splice(i, 1); (frei[d].gew = frei[d].gew || []).push(1); };
   g.forEach(q => { const d = tpTag(mo, q.s.d); if (frei[d] && q.s.p && frei[d].indexOf(q.s.p) >= 0) nimmG(q, d, q.s.p); });
   g.forEach(q => { if (q.z === 'da' || !q.s.p) return; const d = tage.find(t => frei[t] && frei[t].indexOf(q.s.p) >= 0); if (d) nimmG(q, d, q.s.p); });
-  g.forEach(q => { const d = tpTag(mo, q.s.d); if (q.z || !frei[d] || (frei[d].gew && !frei[d].length)) return; const fremd = frei[d].find(id => !g.some(y => y !== q && y.s.p === id && y.z !== 'da')); if (fremd !== undefined || !frei[d].length) { q.z = 'da'; q.dd = d; q.anders = 1; if (fremd !== undefined) frei[d].splice(frei[d].indexOf(fremd), 1); (frei[d].gew = frei[d].gew || []).push(1); } });
+  /* freies Training ohne Einheit des Plans am geplanten Tag zählt für sie, ab acht Sätzen. Eine andere Einheit des Plans nicht: Torso statt Beinen heißt, die Beine sind noch offen */
+  g.forEach(q => { const d = tpTag(mo, q.s.d), f = frei[d]; if (q.z || !f || f.length || f.gew || (f.n != null && f.n < 8)) return; q.z = 'da'; q.dd = d; q.anders = 1; f.gew = [1]; });
   const nimmL = (q, x) => { q.z = 'da'; q.dd = x.r.d; q.r = x.r; lf.splice(lf.indexOf(x), 1); };
-  [(q, x) => x.r.d === tpTag(mo, q.s.d) && x.h === !!q.s.h, (q, x) => x.r.d === tpTag(mo, q.s.d) && !la.some(y => y !== q && !y.z && x.h === !!y.s.h), (q, x) => x.h === !!q.s.h && !q.s.l, (q, x) => x.h === !!q.s.h && (!q.s.km || x.r.m >= q.s.km * 750)].forEach((ok, nr) => la.forEach(q => { if (q.z === 'da' || (nr && q.s.lk)) return; const x = lf.find(x => ok(q, x)); if (x && (q.z !== 'aus' || x.r.d === tpTag(mo, q.s.d))) nimmL(q, x); }));
+  [(q, x) => x.r.d === tpTag(mo, q.s.d) && x.h === !!q.s.h, (q, x) => x.r.d === tpTag(mo, q.s.d) && !la.some(y => y !== q && !y.z && x.h === !!y.s.h)].forEach(ok => la.forEach(q => { if (q.z === 'da') return; const x = lf.find(x => ok(q, x)); if (x) nimmL(q, x); }));
+  lf.slice().forEach(x => { const c = la.filter(q => !q.z && !q.s.lk), i = tpTreff(c.map(q => q.s), { h: x.h, km: x.r.m / 1000, t: x.r.a }); if (i >= 0) nimmL(c[i], x); });   // an einem anderen Tag; ein heute auf locker gestellter Lauf (lk) zählt nur an seinem Tag
   lf.forEach(x => { mehr[x.r.d] = 'l'; }); tage.forEach(d => { if (frei[d] && (frei[d].length || !frei[d].gew)) mehr[d] = 'g'; });
   out.forEach(q => { if (!q.z) q.z = q.dd < tk ? 'weg' : q.dd === tk ? 'heute' : 'offen'; });
   return { l: out, mehr };
 }
 /* Alles, was in der Woche schon fest liegt, für tpBruch und tpLegen: Getanes am wirklichen Tag, dazu das Wochenende davor mit d −2 und −1 */
-const tpFest = (ab, vor, mo) => ab.l.filter(q => q.z === 'da').map(q => Object.assign({}, q.s, { d: tpDiff(mo, q.dd), war: 1 })).concat((vor || []).filter(q => q.d >= 5).map(q => Object.assign({}, q, { d: q.d - 7, war: 1, i: '' })));
+const tpFest = (ab, vor, mo) => ab.l.filter(q => q.z === 'da').map(q => Object.assign({}, q.s, { d: tpDiff(mo, q.dd), war: 1 })).concat((vor || []).filter(q => q.d >= 5 || (q.t === 'wk' && q.d >= 3)).map(q => Object.assign({}, q, { d: q.d - 7, war: 1, i: '' })));
 /* An welche Tage kann eine Einheit der Woche? Die übrigen bleiben liegen. Je Tag { d, ok, grund }: heute oder später, Platz in Minuten, keine Regel verletzt. rest: übrige noch offene Einheiten, fest: Getanes, nach: Montag und Dienstag der Folgewoche */
 const TP_GRUND = { 'bein-hart': 'zu nah an den Beinen', 'bein1-hart': 'am Tag der Beine', 'bein-lang': 'am Tag der Beine', 'hart-hart': 'zu nah am anderen harten Lauf', 'bein-bein': 'zu nah am anderen Beintag', doppelt: 'dort steht schon so etwas', rennen: 'zu nah am Rennen', danach: 'zu nah am Rennen', zeit: 'zu wenig Zeit', woche: 'kein freier Tag mehr' };
 function tpTage(s, rest, fest, nach, tage, ab) {
@@ -9027,7 +9047,7 @@ function tpTage(s, rest, fest, nach, tage, ab) {
    Rest der Woche neu legen, wenn etwas offen blieb: alles, was noch nicht getan ist, auf die Tage ab heute; was nicht passt, fällt nach Wert fürs Ziel weg */
 function tpRest(c, w, ab, vor, mo, tk, war) {
   const offen = ab.l.filter(q => q.z === 'weg' || q.z === 'heute' || q.z === 'offen').map(q => Object.assign({}, q.s)), fest = war || tpFest(ab, vor, mo), a0 = tpDiff(mo, tk) + (ab.l.some(q => q.z === 'da' && q.dd === tk) || ab.mehr[tk] ? 1 : 0);
-  const r = tpPasst(offen.map(s => Object.assign(s, { soll: s.m, g: s.d })), c.g.tage, fest, c.g.z, { ab: a0, z: c.g.z });
+  const r = tpPasst(offen.map(s => { const m = s.kurz || s.m; delete s.kurz; return Object.assign(s, { soll: m, m, g: s.d }); }), c.g.tage, fest, c.g.z, { ab: a0, z: c.g.z });
   return { s: tpFertig(r.x.filter(q => q.d >= 0 && !q.war), { z2T: tpLaufStand(c.l, tk, c.vd).z2T }, c.g.tage, c.g.z), weg: r.weg };
 }
 /* Vorgaben eines Laufs: Puls [von, bis], Tempo [s je km schnell, langsam] und Schritte. hf: Maximalpuls, zo: Grenzen der Zonen (Zone 2 = zwischen den ersten beiden), vd: Form oder null.
@@ -9041,12 +9061,12 @@ function tpVorgabe(s, st, hf, zo, vd) {
 }
 /* Prüfpunkte einer Woche für die Anzeige „Passt zusammen“: unabhängig vom Legen aus den fertigen Tagen gerechnet, [stimmt, Satz] */
 function tpPunkte(s, st, g) {
-  const o = [], be = s.filter(q => q.b === 2), ha = s.filter(q => q.h), la = s.filter(q => q.a === 'l'), hd = (a, b) => { const l = []; a.forEach(x => b.forEach(y => { if (x !== y) l.push(y.d >= x.d ? y.d - x.d : y.d - x.d + 7); })); return l.length ? Math.min(...l) : null; };
+  const o = [], be = s.filter(q => q.b === 2), ha = s.filter(q => q.h), la = s.filter(q => q.a === 'l' && q.t !== 'wk'), hn = la.filter(q => q.h).length, hd = (a, b) => { const l = []; a.forEach(x => b.forEach(y => { if (x !== y && y.d >= x.d) l.push(y.d - x.d); })); return l.length ? Math.min(...l) : null; };
   const bh = hd(be, ha), hh = ha.length > 1 ? hd(ha, ha) : null, hb = hd(ha, be);
-  if (bh != null) o.push([bh >= 2, bh === 2 ? '48 Stunden von den Beinen bis zum harten Lauf' : bh > 2 ? 'Mehr als 48 Stunden von den Beinen bis zum harten Lauf' : 'Der harte Lauf liegt zu nah an den Beinen']); if (hb === 0) o.push([false, 'Beine und harter Lauf am selben Tag']);
+  if (bh != null) o.push([bh >= 2, bh === 2 ? '48 Stunden von den Beinen bis zum harten Lauf' : bh > 2 ? 'Mehr als 48 Stunden von den Beinen bis zum harten Lauf' : 'Der harte Lauf liegt zu nah an den Beinen']); else if (hb > 0) o.push([true, 'Beine erst nach dem harten Lauf']); if (hb === 0) o.push([false, 'Beine und harter Lauf am selben Tag']);
   if (hh != null) o.push([hh >= 2, 'Ein Tag oder mehr zwischen den harten Läufen']);
-  if (la.length > 1) o.push([ha.length <= (la.length > 3 ? 2 : 1), ha.length ? (ha.length === 1 ? 'Ein Lauf hart, ' : ha.length + ' Läufe hart, ') + (la.length - ha.length === 1 ? 'einer locker' : (la.length - ha.length) + ' locker') : 'Alle Läufe locker']);
-  const mx = la.filter(q => q.km && q.t !== 'wk').reduce((a, q) => Math.max(a, q.km), 0); if (mx && st.lang30) o.push([mx <= st.lang30 * 1.1 + 0.05, mx <= st.lang30 ? 'Kein Lauf länger als dein längster der letzten 30 Tage' : 'Längster Lauf ' + kg(mx) + ' km, höchstens 10 % mehr als bisher']);
+  if (la.length > 1) o.push([hn <= (la.length > 3 ? 2 : 1), hn ? (hn === 1 ? 'Ein Lauf hart, ' : hn + ' Läufe hart, ') + (la.length - hn === 1 ? 'einer locker' : (la.length - hn) + ' locker') : 'Alle Läufe locker']);
+  const mx = la.filter(q => q.km).reduce((a, q) => Math.max(a, q.km), 0); if (mx && st.lang30) o.push([mx <= st.lang30 * 1.1 + 0.05, mx <= st.lang30 ? 'Kein Lauf länger als dein längster der letzten 30 Tage' : 'Längster Lauf ' + kg(mx) + ' km, höchstens 10 % mehr als bisher']);
   const n = new Set(s.map(q => q.d)).size; o.push([n <= 6, 7 - n === 1 ? 'Ein Tag ganz frei' : (7 - n) + ' Tage ganz frei']);
   const dop = [0, 1, 2, 3, 4, 5, 6].filter(d => s.filter(q => q.d === d).length > 1); if (dop.length) o.push([true, g.z === 'l' ? 'Zwei am Tag: erst der Lauf, Gym mindestens 3 Stunden später' : 'Zwei am Tag: erst Gym, der Lauf mindestens 3 Stunden später']);
   return o;
@@ -9060,21 +9080,24 @@ const TP_N = { z2: 'Zone 2', ll: 'Langer Lauf', is: 'Intervalle', tp: 'Tempo', t
 const TP_MU = [['ruecken', 'Rücken'], ['schultern', 'Schultern'], ['arme', 'Arme'], ['brust', 'Brust'], ['beine', 'Beine'], ['gesaess', 'Gesäß'], ['bauch', 'Bauch']];
 /* Seine Einheiten, wie der Plan sie sieht: Beine schwer (eine Grundübung für die Beine oder mindestens fünf Sätze), leicht (ab zwei) oder ohne; Oberkörper ab fünf Sätzen für Brust und Rücken;
    Dauer = Mitte seiner letzten sechs, sonst geschätzt; gewohnter Wochentag, wenn er bei den letzten sechs mindestens zweimal und am häufigsten vorkam */
+/* Beine einer Einheit aus ihren Übungen [{ k Katalog, sets }] */
+function tpBeine(l) {
+  const ga = {}; let schwer = false; l.forEach(q => { const a = genGA(katAnteil(q.k)); for (const m in a) ga[m] = (ga[m] || 0) + q.sets * a[m]; if (q.k && q.k.art === 'verbund' && q.sets >= 2 && /^(kniebeuge|hueftbeuge|ausfallschritt)$/.test(q.k.mu)) schwer = true; });
+  const be = (ga.quadrizeps || 0) + (ga.beinbeuger || 0) + (ga.gesaess || 0); return { b: schwer || be >= 5 ? 2 : be >= 2 ? 1 : 0, o: (ga.brust || 0) + (ga.ruecken || 0) >= 5 ? 1 : 0 };
+}
 function tpEinheiten() {
   if (!istAn('kraft')) return [];
   const tage = Object.keys(K.meta || {}).filter(d => kDay(d).length && !istDl({ d })).sort();
   return kPlans().filter(p => p.items.length).map(p => {
-    const it = p.items.map(i => ({ i, k: exKat(i.id) })), ga = {}; let schwer = false;
-    it.forEach(q => { const a = genGA(katAnteil(q.k)); for (const m in a) ga[m] = (ga[m] || 0) + q.i.sets * a[m]; if (q.k && q.k.art === 'verbund' && q.i.sets >= 2 && /^(kniebeuge|hueftbeuge|ausfallschritt)$/.test(q.k.mu)) schwer = true; });
-    const be = (ga.quadrizeps || 0) + (ga.beinbeuger || 0) + (ga.gesaess || 0), ob = (ga.brust || 0) + (ga.ruecken || 0), l = tage.filter(d => kTagPl(K.meta[d]).indexOf(p.id) >= 0).slice(-6), du = l.map(d => K.meta[d].dur || 0).filter(s => s >= 900 && s <= 14400).map(s => s / 60);
+    const it = p.items.map(i => ({ i, k: exKat(i.id) })), be = tpBeine(it.map(q => ({ k: q.k, sets: q.i.sets }))), l = tage.filter(d => kTagPl(K.meta[d]).indexOf(p.id) >= 0).slice(-6), du = l.map(d => K.meta[d].dur || 0).filter(s => s >= 900 && s <= 14400).map(s => s / 60);
     const w = [0, 0, 0, 0, 0, 0, 0]; l.forEach(d => w[wd(parseKey(d))]++); const mx = Math.max(...w);
     const gen = genDauer({ items: it.map(q => ({ k: q.k, sets: q.i.sets, su: q.i.su })) });
-    return { id: p.id, n: p.n, b: schwer || be >= 5 ? 2 : be >= 2 ? 1 : 0, o: ob >= 5 ? 1 : 0, m: Math.max(20, Math.round((tpMed(du) || gen) / 5) * 5), zu: planLast(p.id) || '', w: mx >= 2 ? w.indexOf(mx) : null };
+    return { id: p.id, n: p.n, b: be.b, o: be.o, m: Math.max(20, Math.round((tpMed(du) || gen) / 5) * 5), zu: planLast(p.id) || '', w: mx >= 2 ? w.indexOf(mx) : null };
   });
 }
 const tpLaeufeRoh = () => tRuns().map(r => ({ d: r.d, m: r.m, s: r.s, a: r.a, iv: r.iv || null, k: laufKurz(r) ? 1 : 0, eff: r.eff, id: r.id }));
-/* Tage mit Sätzen und die Einheiten daran; an Tagen ohne Einheit des Plans eine leere Liste */
-function tpGymTage(von, bis) { const o = {}; Object.keys(K.log || {}).forEach(d => { if (d >= von && d <= bis && kDay(d).length) o[d] = kTagPl((K.meta || {})[d]); }); return o; }
+/* Tage mit Sätzen und die Einheiten daran; an Tagen ohne Einheit des Plans eine leere Liste mit n = Zahl der Sätze */
+function tpGymTage(von, bis) { const o = {}; Object.keys(K.log || {}).forEach(d => { if (d >= von && d <= bis && kDay(d).length) { o[d] = kTagPl((K.meta || {})[d]); if (!o[d].length) o[d].n = kDay(d).reduce((a, x) => a + x.sets.length, 0); } }); return o; }
 /* Überspringen im Gym steht in K.sk (dieselbe Stelle wie auf der Gym-Seite), beim Lauf an der Einheit selbst. Ein ausgeschalteter Bereich zählt nicht mit; solange er krank ist, ruht alles ab dem Tag der Meldung */
 const tpSk = (p, mo) => Object.keys(K.sk || {}).filter(d => d >= mo && d <= tpTag(mo, 6) && K.sk[d] && K.sk[d][p]);
 function tpAb1(mo) {
@@ -9086,24 +9109,25 @@ const tpNimmSk = p => { const o = {}; Object.keys(K.sk || {}).forEach(d => { if 
 /* Zeichen der letzten sieben Nächte und Läufe vor dem Tag t (tpZeichen): HRV der Nacht gegen den eigenen Schnitt der 53 Tage davor (0,5 Streuungen), Gefühl am Morgen (ab drei Antworten), sonst der Ruhepuls der Nacht,
    Herzschläge im lockeren Lauf der letzten zwei Wochen gegen die sechs davor */
 function tpMarken(t) {
-  const w = (f, a, b) => { const l = []; for (let i = a; i <= b; i++) { const x = T.kp[tpAb(t, i)]; if (x && !nNick(x)) { const v = f(x); if (typeof v === 'number' && v > 0) l.push(v); } } return l; };
+  const w = (f, a, b) => { const l = []; if (!istAn('gewicht')) return l; for (let i = a; i <= b; i++) { const x = T.kp[tpAb(t, i)]; if (x && !nNick(x)) { const v = f(x); if (typeof v === 'number' && v > 0) l.push(v); } } return l; };
   const geg = (f, r) => { const n = w(f, 1, 7), v = w(f, 8, 60); if (n.length < 4 || v.length < 14) return null; const m = schnitt(v), sd = Math.sqrt(v.reduce((a, x) => a + (x - m) * (x - m), 0) / (v.length - 1)), d = (schnitt(n) - m) * r; return d < -0.5 * sd ? -1 : d >= 0 ? 1 : 0; };
-  const ge = [1, 2, 3, 4, 5, 6, 7].map(i => (T.mg[tpAb(t, i)] || {}).e).filter(v => v >= 1), l = tpLaeufeRoh().filter(r => r.eff && !r.k && (r.a === 'z2' || r.a === 'll')), jung = l.filter(r => r.d < t && r.d >= tpAb(t, 14)), alt = l.filter(r => r.d < tpAb(t, 14) && r.d >= tpAb(t, 56)), e = jung.length && alt.length >= 2 ? tpMed(jung.map(r => r.eff)) / tpMed(alt.map(r => r.eff)) - 1 : null;
+  const ge = [1, 2, 3, 4, 5, 6, 7].map(i => istAn('gewicht') && (T.mg[tpAb(t, i)] || {}).e).filter(v => v >= 1), l = tpLaeufeRoh().filter(r => r.eff && !r.k && (r.a === 'z2' || r.a === 'll')), jung = l.filter(r => r.d < t && r.d >= tpAb(t, 14)), alt = l.filter(r => r.d < tpAb(t, 14) && r.d >= tpAb(t, 56)), e = jung.length && alt.length >= 2 ? tpMed(jung.map(r => r.eff)) / tpMed(alt.map(r => r.eff)) - 1 : null;
   return { hrv: geg(x => { const v = x.nz || x.nv; return v ? Math.log(v) : 0; }, 1), gef: ge.length >= 3 ? (schnitt(ge) <= 4.5 ? -1 : schnitt(ge) >= 6.5 ? 1 : 0) : geg(x => x.nq || 0, -1), eff: e == null ? null : e < -0.03 ? -1 : e > 0.01 ? 1 : 0 };
 }
 /* Stand für die Rechnung der Woche mo. g: andere Antworten (Vorschau), ein: andere Einheiten */
 function tpStand(mo, g, ein) {
   const tk = todayKey(), p = T.tp || {}, w = p.w || {}, c = { g: (q => istAn('cardio') || !q || !q.n ? q : Object.assign({}, q, { n: [q.n[0], 0] }))(g || p.g), l: tpLaeufeRoh(), vd: bestForm(tRuns()) || null, ein: ein || tpEinheiten(), kr: p.kr || null, nr: 0, hz: {} };
-  const alte = g ? [] : Object.keys(w).filter(m => m < mo && w[m]).sort(); let ab = g ? mo : p.ab;
-  /* eine leichte Woche, die er früher nahm, beginnt den Block neu */
-  const dl = dlGewesen().filter(q => q.bis < mo && q.bis >= ab).pop(); if (dl) { const m = tpMo(keyOf(addDays(parseKey(dl.bis), 1))), neu = m > dl.bis ? m : keyOf(addDays(parseKey(m), 7)); if (neu > ab && neu <= mo) ab = neu; }
+  /* „Plan ändern“ mit demselben Ziel läuft im Block weiter: Tage, Minuten oder Schonen machen aus Woche fünf nicht wieder Woche eins */
+  const bleibt = !g || (!!p.g && p.g.z === g.z && p.g.lz === g.lz), alte = bleibt ? Object.keys(w).filter(m => m < mo && w[m]).sort() : []; let ab = bleibt && p.ab <= mo ? p.ab : mo;
+  /* eine leichte Woche, die er außer der Reihe nahm, beginnt den Block neu (die sechste des Plans zählt der Block selbst) */
+  const dl = dlGewesen().filter(q => q.bis < mo && q.bis >= ab && !(w[tpMo(q.von)] && w[tpMo(q.von)].b === 6)).pop(); if (dl) { const m = tpMo(keyOf(addDays(parseKey(dl.bis), 1))), neu = m > dl.bis ? m : keyOf(addDays(parseKey(m), 7)); if (neu > ab && neu <= mo) ab = neu; }
   c.ab = ab;
   alte.forEach(m => { const a = tpAbgleich(w[m], m, tpGymTage(m, tpTag(m, 6)), c.l, tk); a.l.forEach(q => { if (q.z !== 'da' || q.s.a !== 'l' || !q.s.h) return; c.nr++; if (!q.s.iv || w[m].b === 6) return;
     /* geschafft heißt: gemessene Belastung mindestens vier Fünftel; darunter zählt, was gemessen wurde */
     const iv = q.r && q.r.iv, arb = iv && iv.length ? iv.reduce((x, y) => x + y[1], 0) / 60 : null; if (arb != null && arb < tpArb(q.s.iv) * 0.8) delete c.hz[q.s.t]; else c.hz[q.s.t] = q.s.iv; });
     if (m === alte[alte.length - 1] && tpDiff(m, mo) === 7) { c.vorW = { s: w[m].s }; const n = a.l.filter(q => q.z === 'da').length, geplant = a.l.length; c.getan = geplant ? n / geplant : null; } });
   /* Was am Wochenende davor wirklich war, liegt fest: gestern Beine heißt heute kein harter Lauf */
-  c.fest = tpWar(tpTag(mo, -2), tpTag(mo, -1), mo, c);
+  c.fest = tpWar(tpTag(mo, -4), tpTag(mo, -1), mo, c).filter(q => q.d >= -2 || q.t === 'wk');   // ein Rennen wirkt vier Tage nach
   if (!g) c.mk = tpZeichen(Object.assign(tpMarken(mo), { getan: c.getan }));
   return c;
 }
@@ -9117,20 +9141,36 @@ function tpWar(von, bis, mo, c) {
 /* Beine an einem Tag ohne Einheit des Plans: aus den Übungen */
 function tpBeinTag(d) { const n = kDay(d).reduce((a, x) => { const k = exKat(x.id), g = genGA(katAnteil(k)); return a + x.sets.length * Math.max(g.quadrizeps || 0, g.beinbeuger || 0, g.gesaess || 0); }, 0); return n >= 5 ? 2 : n >= 2 ? 1 : 0; }
 /* Woche mo rechnen; läuft sie schon, nur ab heute: Was diese Woche getan ist, fällt aus dem Soll, der Rest kommt auf die Tage, die bleiben */
-function tpRechne(mo, g, ein) {
+function tpRechne(mo, g, ein, aus) {
   const c = tpStand(mo, g, ein), tk = todayKey();
   if (tk > mo && tk <= tpTag(mo, 6)) { const war = tpWar(mo, tk, mo, c); c.da = war; c.fest = c.fest.concat(war); c.ab0 = tpDiff(mo, tk) + (war.some(q => q.d === tpDiff(mo, tk)) ? 1 : 0); }
+  if (aus && aus.length) c.aus = aus;
   return tpWoche(c, mo);
 }
-const tpKlein = w => ({ s: w.s, b: w.b, f: w.f, h: w.h });
+const tpKlein = (w, mo) => ({ s: w.s, b: w.b, f: w.f, h: w.h, q: tpSig(mo) });
+/* Womit die Woche gerechnet wurde: Bereiche an, Läufe, Gym-Tage und Nächte vor ihrem Montag. Kommt davon später etwas dazu (die Uhr liefert erst nach dem Öffnen, oder er trainiert nach dem Planen noch am Sonntag),
+   wird sie neu gerechnet, solange er sie nicht angefasst hat (an) und nichts darin getan oder offen geblieben ist */
+function tpSig(mo) {
+  const l = tpLaeufeRoh().filter(r => r.d < mo && r.d >= tpAb(mo, 35)), n = [1, 2, 3, 4, 5, 6, 7].filter(i => { const x = T.kp[tpAb(mo, i)]; return x && (x.nz || x.nv || x.nq); }).length;
+  return (istAn('kraft') ? 1 : 0) + '' + (istAn('cardio') ? 1 : 0) + '.' + l.length + '.' + Math.round(l.reduce((a, r) => a + r.m, 0) / 100) + '.' + Object.keys(tpGymTage(tpAb(mo, 21), tpAb(mo, 1))).length + '.' + n;
+}
+/* alte (getan, übersprungen) und neue Einheiten einer Woche, jede Kennung einmal */
+function tpMisch(alt, neu) { const da = new Set(alt.map(s => s.i)); return alt.concat(neu.map(s => { let i = s.i, n = 11; while (da.has(i)) i = s.a + n++; da.add(i); return i === s.i ? s : Object.assign({}, s, { i }); })); }
+/* Den Rest der laufenden Woche neu rechnen: Getanes bleibt stehen, Übersprungenes bleibt übersprungen und wird nicht noch einmal geplant */
+function tpWocheNeu(mo) {
+  const da = (T.tp.w || {})[mo], ab = da ? tpAb1(mo).l.filter(q => q.z === 'da' || q.z === 'aus') : [], roh = ab.map(q => da.s.find(s => s.i === q.s.i)), w = tpRechne(mo, null, null, ab.filter(q => q.z === 'aus').map(q => q.s));
+  return Object.assign(tpKlein(w, mo), { s: tpMisch(roh, w.s) }, da && da.an ? { an: 1 } : {});
+}
 /* Die laufende Woche ist da, sobald sie gebraucht wird; die leichte Woche des Blocks gilt auch fürs Gym (K.dl) */
 function tpSorge() {
   if (!tpDa()) return; const mo = tpMo(); if (mo < T.tp.ab) return;
   /* Hat er im Gym Einheiten gelöscht, ins Archiv gelegt oder dazugenommen, passt das Muster nicht mehr: neu bestimmen. Fehlt eine, die diese Woche noch offen ist, wird auch der Rest der Woche neu gelegt */
-  const da = (T.tp.w || {})[mo], ids = kPlans().filter(p => p.items.length).map(p => p.id), fehlt = da && istAn('kraft') && tpAb1(mo).l.some(q => q.s.a === 'g' && q.s.p && ids.indexOf(q.s.p) < 0 && /heute|offen/.test(q.z));
-  if (da && !fehlt) return;
-  if (istAn('kraft') && !T.tp.g.oG && ids.length && T.tp.g.ne !== ids.length) { const n = tpMuster(Object.assign({}, T.tp.g, { gym: 'mein' }), tpEinheiten()).n; tdoc.patch({ tp: { g: { n, ne: ids.length } } }); }
-  const w = tpRechne(mo), alt = Object.keys(T.tp.w || {}).sort().slice(0, -30), p = { [mo]: tpKlein(w) }; alt.forEach(m => { p[m] = null; });
+  const kr = istAn('kraft'), da = (T.tp.w || {})[mo], ids = kPlans().filter(p => p.items.length).map(p => p.id), ab = da && tpAb1(mo), mehrE = kr && !T.tp.g.oG && ids.length > 0 && T.tp.g.ne !== ids.length, sig = da && da.q ? tpSig(mo) : '';
+  const fehlt = da && (mehrE || (kr && ab.l.some(q => q.s.a === 'g' && q.s.p && ids.indexOf(q.s.p) < 0 && /heute|offen/.test(q.z))) || (!!sig && sig.slice(0, 2) !== da.q.slice(0, 2)));
+  const nach = da && !fehlt && !!sig && sig !== da.q && !da.an && !T.tp.krank && ab.l.every(q => q.z === 'heute' || q.z === 'offen') && !Object.keys(ab.mehr).length;
+  if (da && !fehlt && !nach) return;
+  if (mehrE) { const n = tpMuster(Object.assign({}, T.tp.g, { gym: 'mein' }), tpEinheiten()).n; tdoc.patch({ tp: { g: { n, ne: ids.length } } }); }
+  const w = tpWocheNeu(mo), alt = Object.keys(T.tp.w || {}).sort().slice(0, -30), p = { [mo]: w }; alt.forEach(m => { p[m] = null; });
   tdoc.patch({ tp: { w: p } });
   if (w.b === 6 && istAn('kraft') && E.dlv !== 0 && !dlAm(mo) && w.s.some(q => q.a === 'g')) kdoc.patch({ dl: { [mo]: tpTag(mo, 6) } });
 }
@@ -9151,8 +9191,8 @@ function tpKurz(p, von, auf) {
   return l.map(q => q.sets);
 }
 /* Sätze der Einheit p, wenn sie heute dran und gekürzt ist (startPlan, Blatt der Einheit); in der leichten Woche nicht: Dort sind es schon weniger */
-function tpSaetze(p) { if (!tpDa() || dlAm(todayKey())) return null; const q = tpAb1(tpMo()).l.find(x => x.s.p === p && x.s.kurz && (x.z === 'heute' || x.z === 'offen')); return q ? tpKurz(p, q.s.kurz, q.s.m) : null; }
-const tpSetz = s => tdoc.patch({ tp: { w: { [tpMo()]: { s } } } });
+function tpSaetze(p) { if (!tpDa() || dlAm(todayKey())) return null; const q = tpAb1(tpMo()).l.find(x => x.s.p === p && x.s.kurz && x.z === 'heute'); return q ? tpKurz(p, q.s.kurz, q.s.m) : null; }
+const tpSetz = s => tdoc.patch({ tp: { w: { [tpMo()]: { s, an: 1 } } } });   // an: von ihm geändert
 const tpS = i => { const w = (T.tp && T.tp.w || {})[tpMo()]; return w && w.s.find(q => q.i === i); };
 /* Montag und Dienstag der nächsten Woche: zählt beim Verschieben auf das Wochenende nur für ein Rennen, alles andere legt die neue Woche selbst passend */
 const tpNachRennen = mo => { const d = T.tp.g.dat ? tpDiff(mo, T.tp.g.dat) : -1; return d >= 7 && d < 10 ? [{ a: 'l', t: 'wk', h: 1, d: d - 7, m: 0 }] : []; };
@@ -9163,7 +9203,7 @@ function tpMoeglich(s) {
 /* Rat für heute vor einem harten Lauf: zwei von vier Zeichen schlecht → besser locker (nie eines allein): HRV und Ruhepuls der Nacht mehr als eine Breite schlechter als sonst (erTeile), unter sechs Stunden Schlaf,
    morgens müde (1 bis 3 von 10). Steht die Erholung selbst auf „wenig“, reicht eines davon: Sie fasst die Nacht und die Tage davor zusammen */
 function tpHeuteRat(s) {
-  const tk = todayKey(), x = T.kp[tk], e = !mgZu(tk) && erHeute(), z = [], m = T.mg[tk]; if (!s || s.a !== 'l' || !s.h || s.t === 'wk' || s.ja) return null;
+  const tk = todayKey(), x = T.kp[tk], e = !mgZu(tk) && erHeute(), z = [], m = T.mg[tk]; if (!istAn('gewicht') || !s || s.a !== 'l' || !s.h || s.t === 'wk' || s.ja) return null;
   if (e) e.kern.forEach(q => { if (q.z != null && q.z < -1) z.push(q.q.k === 'hrv' ? 'HRV niedrig' : 'Ruhepuls hoch'); });
   if (x && !nNick(x) && slMin(x) > 0 && slMin(x) < 360) z.push('wenig Schlaf'); if (m && m.e && m.e <= 3) z.push('du fühlst dich müde');
   return z.length >= 2 || (z.length && e && erStufe(e.p) === 0) ? z : null;
@@ -9193,25 +9233,28 @@ function tpLeiste(ab, mo) {
 const tpZeile = (sy, kl, t, u) => '<div class="tp-z"><i class="' + kl + '">' + sy + '</i><span><b>' + t + '</b>' + (u ? '<small>' + u + '</small>' : '') + '</span></div>';
 const tpKn = l => '<div class="tp-k">' + l.map(q => '<button type="button" class="' + (q[2] ? 'l' : '') + '" data-tp="' + q[0] + '"' + (q[3] ? ' data-i="' + esc(q[3]) + '"' : '') + (q[4] ? ' data-undo="' + q[4] + '"' : '') + '>' + q[1] + '</button>').join('') + '</div>';
 function tpHeuteHTML() {
-  if (!tpDa()) return ''; tpSorge();
+  if (!tpDa()) return ''; tpSorge(); tpMoH = tpMo();
   const tk = todayKey(), nacht = new Date().getHours() < 5, mo = tpMo(), kopf = i => '<button type="button" class="tp-kopf" data-tp="woche" aria-label="Deine Woche öffnen">' + i + '</button>';
   if (mo < T.tp.ab) return '<div class="card tp" data-blk="tp" data-n="Trainingsplan">' + tpZeile(RT_SVG('frei'), '', 'Dein Plan beginnt am Montag', '') + '</div>';
   const w = T.tp.w[mo], ab = tpAb1(mo), heute = ab.l.filter(q => q.dd === tk), offen = K.live || nacht ? [] : heute.filter(q => q.z === 'heute'), krank = T.tp.krank, l = [];
   if (krank) l.push(tpZeile(RT_SVG('frei'), '', 'Gute Besserung', 'Dein Training ruht, bis du wieder fit bist') + tpKn([['gesund', 'Wieder gesund']]));
-  else offen.forEach(q => { const s = q.s, rat = tpHeuteRat(s), e = !mgZu(tk) && erHeute(), st = e ? erStufe(e.p) : null;
+  else offen.forEach(q => { const s = q.s, schon = s.a === 'g' && kDay(tk).length > 0;
+    /* heute schon etwas anderes im Gym gemacht: nicht noch einmal starten, sondern auf einen Tag, der passt */
+    if (schon) { const t = tpMoeglich(s).find(x => x.ok && x.d > tpDiff(mo, tk) && T.tp.g.tage[x.d]); l.push(tpZeile(RT_SVG('ok'), 'gut', 'Heute trainiert', tpTitel(s) + ' ist noch offen') + tpKn([['aus', 'Überspringen', 1, s.i, 'Übersprungen']].concat(t ? [['hin', 'Auf ' + tpWann(t.d), 0, s.i + '|' + t.d, 'Verschoben']] : []))); return; }
+    const rat = tpHeuteRat(s), e = !mgZu(tk) && erHeute(), st = e ? erStufe(e.p) : null;
     l.push(tpZeile(tpSym(s), 'an', tpTitel(s), rat ? gross(rat.slice(0, 2).join(' und ')) + ': heute besser locker' : s.h && st >= 2 ? gross(ER_WORT[st]) + ', du kannst hart laufen' : tpUnter(s)) +
       (rat ? tpKn([['hart', 'Trotzdem hart', 1, s.i], ['locker', 'Heute locker', 0, s.i, 'Heute locker']]) : tpKn([['aus', 'Überspringen', 1, s.i, 'Übersprungen'], s.a === 'g' ? ['start', 'Starten', 0, s.p] : ['auf', 'Ansehen', 0, s.i]]))); });
   if (!krank && !offen.length && !K.live && !nacht) {   // ein laufendes Training zeigt schon seine eigene Karte; vor 5 Uhr geht es ums Schlafen
     const da = heute.filter(q => q.z === 'da'), aus = heute.filter(q => q.z === 'aus'), gestern = ab.l.filter(q => q.z === 'weg');
     if (da.length || ab.mehr[tk]) l.push(tpZeile(RT_SVG('ok'), 'gut', da.length ? 'Geschafft: ' + da.map(q => tpTitel(q.s)).join(' und ') : 'Heute trainiert', tpErgebnis(tk, da)));
-    else if (aus.length) { const s = aus[0].s, t = s.v == null ? tpMoeglich(s).find(q => q.ok && q.d > tpDiff(mo, tk) && T.tp.g.tage[q.d]) : null; l.push(tpZeile(RT_SVG('aus'), '', tpTitel(s) + ' übersprungen', t ? gross(tpWann(t.d)) + ' würde es passen' : 'Diese Woche passt es nicht mehr') + tpKn([['zurueck', 'Rückgängig', 1, s.i]].concat(t ? [['hin', 'Auf ' + tpWann(t.d), 0, s.i + '|' + t.d, 'Verschoben']] : []))); }
-    else if (gestern.length && tpOffenFrage !== tk && (tpDiff(mo, tk) < 6 || new Date().getHours() < 16)) l.push(tpZeile(RT_SVG('aus'), '', gestern.length === 1 ? tpTitel(gestern[0].s) + ' blieb offen' : gestern.length + ' Einheiten blieben offen', 'Den Rest der Woche neu legen?') + tpKn([['lassen', 'So lassen', 1], ['neu', 'Neu legen', 0, '', 'Woche neu gelegt']]));
+    else if (aus.length) { const s = aus[0].s, t = tpMoeglich(s).find(q => q.ok && q.d > tpDiff(mo, tk) && T.tp.g.tage[q.d]); l.push(tpZeile(RT_SVG('aus'), '', tpTitel(s) + ' übersprungen', t ? gross(tpWann(t.d)) + ' würde es passen' : 'Diese Woche passt es nicht mehr') + tpKn([['zurueck', 'Rückgängig', 1, s.i]].concat(t ? [['hin', 'Auf ' + tpWann(t.d), 0, s.i + '|' + t.d, 'Verschoben']] : []))); }
+    else if (gestern.length && T.tp.lass !== tk && (tpDiff(mo, tk) < 6 || new Date().getHours() < 16)) l.push(tpZeile(RT_SVG('aus'), '', gestern.length === 1 ? tpTitel(gestern[0].s) + ' blieb offen' : gestern.length + ' Einheiten blieben offen', 'Den Rest der Woche neu legen?') + tpKn([['lassen', 'So lassen', 1], ['neu', 'Neu legen', 0, '', 'Woche neu gelegt']]));
     else { const n = tpNaechste(ab, mo, tk); l.push(tpZeile(RT_SVG('frei'), '', 'Heute frei', n ? gross(n[0]) + ': ' + tpTitel(n[1]) + (n[1].m ? ', ' + n[1].m + ' min' : '') : 'Erholung gehört zum Plan')); }
   }
   const bett = tpBett(); if (bett) l.push(bett);
   return '<div class="card tp" data-blk="tp" data-n="Trainingsplan">' + kopf(tpLeiste(ab, mo)) + l.map(x => '<div class="tp-t">' + x + '</div>').join('') + '</div>';
 }
-let tpOffenFrage = '';   // an diesem Tag schon gesagt: „So lassen“
+let tpMoH = '', tpMoW = '', tpTipp = 0;   // Woche, die Karte und Blatt gerade zeigen · letzter Tipp
 const tpWann = d => { const h = tpDiff(tpMo(), todayKey()); return d === h ? 'heute' : d === h + 1 ? 'morgen' : DAYS_LONG[d]; };
 function tpNaechste(ab, mo, tk) { const l = ab.l.filter(q => q.z === 'offen').sort((a, b) => a.dd < b.dd ? -1 : 1)[0]; if (l) return [tpWann(tpDiff(mo, l.dd)), l.s]; const w = tpDiff(mo, tk) === 6 && tpKommt(1)[0]; return w && w.s[0] ? [w.s[0].d ? DAYS_LONG[w.s[0].d] : 'morgen', w.s[0]] : null; }
 /* Was herauskam: Dauer oder Strecke, Belastung gegen das Ziel */
@@ -9254,12 +9297,12 @@ function tpFragenHTML() {
 }
 /* Vorschau rechnen. Neue Einheiten: Aufteilung und Minuten aus dem Muster, die Übungen aus dem Generator (genPlan) */
 function tpPlane() {
-  const g = JSON.parse(JSON.stringify(tpF.g)), tk = todayKey(); g.mu = Object.assign({}, E.mu || {}); if (!istAn('kraft')) { g.oG = 1; g.gym = 'mein'; g.z = 'l'; } if (!istAn('cardio')) { g.oL = 1; g.z = 'm'; } if (g.lz === 'fit' || !isKey(g.dat) || g.dat <= tk) delete g.dat;
+  const g = JSON.parse(JSON.stringify(tpF.g)), tk = todayKey(); delete g.oG; delete g.oL; g.mu = Object.assign({}, E.mu || {}); if (!istAn('kraft')) { g.oG = 1; g.gym = 'mein'; g.z = 'l'; } if (!istAn('cardio')) { g.oL = 1; g.z = 'm'; } if (g.lz === 'fit' || !isKey(g.dat) || g.dat <= tk) delete g.dat;
   const m = tpMuster(g, g.gym === 'mein' ? tpEinheiten() : []); g.n = m.n; let ein = tpEinheiten(), gen = null;
-  if (g.gym === 'neu' && m.neu.length) { gen = genPlan(tpGenG(g, m.neu)); ein = m.neu.map((u, i) => ({ id: 'neu' + i, n: u.n, b: u.b, o: u.o, m: Math.max(20, genMin(gen.units[i])), zu: '', w: u.d })); }
+  if (g.gym === 'neu' && m.neu.length) { gen = genPlan(tpGenG(g, m.neu)); ein = m.neu.map((u, i) => Object.assign({ id: 'neu' + i, n: u.n }, tpBeine(gen.units[i].items), { m: Math.max(20, genMin(gen.units[i])), zu: '', w: u.d }));   /* Beine so, wie die Übungen es sagen: Ab der zweiten Woche liest der Plan sie genauso */ }
   const so = wd(parseKey(tk)), mo = so >= 5 && !(tpDa() && (T.tp.w || {})[tpMo()]) ? tpTag(tpMo(), 7) : tpMo();   // am Wochenende beginnt der Plan mit der nächsten Woche
-  const w = tpRechne(mo, g, ein), c = tpStand(mo, g, ein); tpDenke(c, w, mo); c.vorW = w; c.fest = null; const folgt = tpVorschau(Object.assign(c, { ab: mo, kr: null, mk: null }), tpTag(mo, 7), 5);
-  return { g, h: m.h, gen, ein, mo, w, folgt };
+  const w = tpRechne(mo, g, ein), c = tpStand(mo, g, ein); tpDenke(c, w, mo); c.vorW = w; c.fest = null; const folgt = tpVorschau(Object.assign(c, { kr: null, mk: null }), tpTag(mo, 7), 5);
+  return { g, h: m.h, gen, ein, mo, w, folgt, ab: c.ab };
 }
 /* Antworten für den Gym-Generator: Ausdauer kräftigt schwer und kurz (Kraft), sonst Muskelaufbau */
 function tpGenG(g, eh) {
@@ -9278,7 +9321,7 @@ const tpMinT = s => s.m + ' min';
 function tpVorschauHTML() {
   const v = tpF.v, w = v.w, neuM = i => v.gen ? genMuT(v.gen.units[i]) : ''; let h = '';
   h += secHTML(v.mo > todayKey() ? 'Deine erste Woche' : 'Diese Woche', v.mo > todayKey() ? 'ab ' + DF_SHORT.format(parseKey(v.mo)) : '') + '<ul class="entries tp-l">' + [0, 1, 2, 3, 4, 5, 6].map(d => { const l = w.s.filter(q => q.d === d), t = tpTag(v.mo, d), da = t <= todayKey() && (Object.keys(tpGymTage(t, t)).length ? 'Gym' : tpLaeufeRoh().some(r => r.d === t && !r.k) ? 'Lauf' : ''); return !l.length && da ? tpTagZeile(DAYS[d], '<i class="tp-i ok">' + RT_SVG('ok') + '</i><span class="tp-m"><b>' + da + '</b><small>geschafft</small></span>') : l.length ? l.map((s, i) => tpTagZeile(i ? '' : DAYS[d], tpZeileW(s, s.a === 'g' && /^neu\d/.test(s.p) ? neuM(+s.p.slice(3)) : tpUnter(s)), '<b class="dim">' + tpMinT(s) + '</b>')).join('') : tpTagZeile(DAYS[d]); }).join('') + '</ul>';
-  const hi = v.h.concat(w.h); if (hi.length) h += hi.map(t => '<p class="note">' + t + '</p>').join('');
+  const hi = v.h.concat(w.h); if (hi.length) h += hi.map(t => '<p class="note">' + esc(t) + '</p>').join('');
   const pu = tpPunkte(v.mo > todayKey() || wd(parseKey(todayKey())) === 0 ? w.s : v.folgt[0].s, w.st, v.g); h += secHTML('Passt zusammen') + tpHaken(pu);
   h += secHTML('Nächste sechs Wochen') + tpBloecke([Object.assign({ mo: v.mo }, w)].concat(v.folgt));
   if (v.gen) { const alt = gS; gS = { g: v.gen.g, plan: v.gen }; h += secHTML('Deine Einheiten') + genVorschauHTML().replace(/data-gv=/g, 'data-tgv='); gS = alt; }
@@ -9292,21 +9335,26 @@ function paintTp(neu) {
 function tpNimm() {
   const v = tpF && tpF.v; if (!v) return; const vor = standVor(), alt = new Set(kPlans().map(p => p.id));
   if (v.gen) { gS = { g: v.gen.g, plan: v.gen }; genSchreibe(kPlans().length ? 'neu' : ''); gS = null; const neu = kPlans().filter(p => !alt.has(p.id)), id = {}; neu.forEach((p, i) => { id['neu' + i] = p.id; }); v.w.s.forEach(s => { if (s.p && id[s.p]) s.p = id[s.p]; }); v.g.gym = 'mein'; v.g.neu = 1; }
-  v.g.ne = kPlans().filter(p => p.items.length).length; const w = {}; Object.keys((T.tp || {}).w || {}).forEach(m => { if (m < v.mo && T.tp.w[m]) w[m] = T.tp.w[m]; }); w[v.mo] = tpKlein(v.w);   // vergangene Wochen bleiben: Aus ihnen liest der Plan, was er geschafft hat
-  tdoc.patch({ tp: null }); tdoc.patch({ tp: { ab: v.mo, g: v.g, w } });
+  v.g.ne = kPlans().filter(p => p.items.length).length; const w = {}; Object.keys((T.tp || {}).w || {}).forEach(m => { if (m < v.mo && T.tp.w[m]) w[m] = T.tp.w[m]; }); const war = tpDa() && (T.tp.w || {})[v.mo] ? tpAb1(v.mo).l.filter(q => q.z === 'da').map(q => q.s) : [];
+  v.w.s.forEach(s => { if (s.a === 'g' && v.mo === tpMo()) tpNimmSk(s.p); });   // was die Vorschau zeigt, ist auch dran
+  w[v.mo] = Object.assign(tpKlein(v.w, v.mo), { s: tpMisch(war, v.w.s) });   // vergangene Wochen bleiben: Aus ihnen liest der Plan, was er geschafft hat
+  const alt2 = T.tp && T.tp.g ? T.tp : {}; tdoc.patch({ tp: null }); tdoc.patch({ tp: Object.assign({ ab: v.ab, g: v.g, w }, alt2.kr ? { kr: alt2.kr } : {}, alt2.krank ? { krank: alt2.krank } : {}) });
   if (v.w.b === 6) kdoc.patch({ dl: { [v.mo]: tpTag(v.mo, 6) } });
   closeDlg(tpdlg); tpF = null; haptik('erfolg'); renderTraining(); renderHome(); if (twdlg.open) paintTw(); undoAn(vor, 'Plan übernommen', null);
 }
 /* ---- Deine Woche ---- */
-function openTw() { if (!tpDa()) return openTp(); tpSorge(); paintTw(); openDlg(twdlg); twdlg.scrollTop = 0; }
+/* Neuer Tag oder neue Woche bei offenem Blatt (render): Deine Woche neu zeichnen; das Blatt einer Einheit der alten Woche geht zu, denn ihre Kennung gehört jetzt zu einer anderen */
+function tpBlatt() { if (!twdlg.open && !tedlg.open) return; if (tedlg.open && tpMoW && tpMoW !== tpMo()) closeDlg(tedlg); if (twdlg.open) paintTw(); if (tedlg.open && !tedlg.classList.contains('zu')) paintTe(); }
+function openTw() { if (!tpDa()) return openTp(); paintTw(); openDlg(twdlg); twdlg.scrollTop = 0; }
 function paintTw() {
   if (!tpDa()) { if (twdlg.open) closeDlg(twdlg); return; }
+  tpSorge(); tpMoW = tpMo();
   const mo = tpMo(), tk = todayKey(), w = (T.tp.w || {})[mo], ab = w ? tpAb1(mo) : { l: [], mehr: {} }; let h = '';
   if (T.tp.krank) h += '<div class="card tp">' + tpZeile(RT_SVG('frei'), '', 'Gute Besserung', 'Krank seit ' + dRow(T.tp.krank).replace(/^(Heute|Gestern)$/, x => x.toLowerCase()) + '. Danach geht es locker weiter.') + tpKn([['gesund', 'Wieder gesund']]) + '</div>';
   h += '<ul class="entries tp-l">' + [0, 1, 2, 3, 4, 5, 6].map(d => { const t = tpTag(mo, d), l = ab.l.filter(q => q.dd === t), n = '<span' + (t === tk ? ' class="now"' : '') + '>' + DAYS[d] + '</span>';
     if (!l.length) return tpTagZeile(n, ab.mehr[t] ? '<i class="tp-i ok">' + RT_SVG('ok') + '</i><span class="tp-m"><b>' + (ab.mehr[t] === 'g' ? 'Gym' : 'Lauf') + '</b><small>geschafft</small></span>' : '');
     return l.map((q, i) => '<li><button type="button" class="tp-e' + (/aus|weg|ruht/.test(q.z) ? ' weg' : '') + '" data-tp="auf" data-i="' + esc(q.s.i) + '"><span class="tp-d">' + (i ? '' : n) + '</span>' + (q.z === 'da' ? '<i class="tp-i ok">' + RT_SVG('ok') + '</i>' : q.z === 'aus' || q.z === 'weg' ? '<i class="tp-i">' + RT_SVG('aus') + '</i>' : '<i class="tp-i">' + tpSym(q.s) + '</i>') + '<span class="tp-m"><b>' + tpTitel(q.s) + '</b><small>' + (q.z === 'da' ? 'geschafft' : q.z === 'aus' ? 'übersprungen' : q.z === 'weg' ? 'offen geblieben' : q.z === 'ruht' ? 'ruht' : tpUnter(q.s)) + '</small></span><b class="dim">' + (q.z === 'da' ? '' : tpMinT(q.s)) + CHEV(1) + '</b></button></li>').join(''); }).join('') + '</ul>';
-  if (w && (w.h || []).length) h += w.h.map(x => '<p class="note">' + x + '</p>').join('');
+  if (w && (w.h || []).length) h += w.h.map(x => '<p class="note">' + esc(x) + '</p>').join('');
   const mk = w && tpMkText(w); if (mk) h += '<p class="note">' + mk + '</p>';
   if (ab.l.some(q => q.z === 'weg') && !T.tp.krank) h += tpKn([['neu', 'Rest der Woche neu legen', 0, '', 'Woche neu gelegt']]).replace('tp-k', 'tp-k eins');
   if (w) { const st = tpLaufStand(tpLaeufeRoh(), mo, null), c = { ein: tpEinheiten(), l: tpLaeufeRoh() }, p = tpPunkte(ab.l.filter(q => q.z === 'heute' || q.z === 'offen').map(q => q.s).concat(tpWar(mo, tk, mo, c)), st, T.tp.g);   /* Geplantes und was er wirklich gemacht hat */ h += secHTML('Passt zusammen') + tpHaken(p); }
@@ -9347,19 +9395,23 @@ function tpWarum(s) {
 }
 /* ---- Klicks ---- */
 function tpKlick(t) {
-  const a = t.dataset.tp, i = t.dataset.i || ''; if (/^pc/.test(a)) return pcKlick(a, i); const w = (T.tp && T.tp.w || {})[tpMo()], um = f => { tpSetz(w.s.map(s => s.i === i.split('|')[0] ? f(Object.assign({}, s)) : s)); };
+  const a = t.dataset.tp, i = t.dataset.i || '', jetzt = performance.now(); if (/^pc/.test(a)) return pcKlick(a, i);
+  if (jetzt - tpTipp < 300) return; tpTipp = jetzt;   // Doppeltipp: Der zweite träfe schon den nächsten Knopf an derselben Stelle
+  /* über den Wochenwechsel offen geblieben: erst die neue Woche zeigen */
+  if (tpDa() && !/^(planen|plan|check|ende)$/.test(a) && (t.closest('dialog') ? tpMoW : tpMoH) !== tpMo()) { renderHome(); if (twdlg.open || tedlg.open) tpBlatt(); return; }
+  const w = (T.tp && T.tp.w || {})[tpMo()], um = f => { tpSetz(w.s.map(s => s.i === i.split('|')[0] ? f(Object.assign({}, s)) : s)); };
   if (a === 'planen' || a === 'plan') return openTp(); if (a === 'woche') return openTw(); if (a === 'check') return openPc(); if (a === 'auf') return openTe(i);
   if (a === 'start') { haptik('mittel'); if (tedlg.open) closeDlg(tedlg); if (twdlg.open) closeDlg(twdlg); return startPlan(i); }
-  if (a === 'lassen') tpOffenFrage = todayKey(); if (a === 'hart') { um(s => Object.assign(s, { ja: 1 })); }
+  if (a === 'lassen') tdoc.patch({ tp: { lass: todayKey() } }); if (a === 'hart') { um(s => Object.assign(s, { ja: 1 })); }
   if (a === 'aus') { const s = tpS(i); if (s && s.a === 'g' && s.p && K.plans[s.p]) kdoc.patch({ sk: { [todayKey()]: { [s.p]: 1 } } }); else um(x => Object.assign(x, { x: 1 })); }
   if (a === 'zurueck') { const s = tpS(i); um(x => { delete x.x; return x; }); if (s && s.a === 'g') tpNimmSk(s.p); }
   if (a === 'hin') { const [k, d] = i.split('|'), s = tpS(k), sk = s && s.a === 'g' && tpSk(s.p, tpMo()).length; if (!s || (s.d === +d && !s.x && !sk)) return; if (sk) tpNimmSk(s.p);
     um(x => { delete x.x; if (x.a === 'g') { const voll = x.kurz || x.m, platz = T.tp.g.tage[+d] - w.s.filter(q => q.d === +d && q.i !== x.i && !q.x).reduce((n, q) => n + q.m, 0); x.m = T.tp.g.tage[+d] && platz >= 20 ? Math.min(voll, platz) : voll; if (x.m < voll * 0.85) x.kurz = voll; else delete x.kurz; }   // so lang, wie der neue Tag Zeit hat
       return Object.assign(x, { d: +d, v: x.v != null ? x.v : x.d }); }); }
   if (a === 'locker') { const st = tpLaufStand(tpLaeufeRoh(), todayKey(), null), km = tpRund(Math.min(Math.max(2, st.lang30 * 0.8), 35 * 60 / st.z2T)); um(x => { const o = { i: x.i, d: x.d, a: 'l', t: 'z2', km, m: Math.round(km * st.z2T / 60), lk: 1 }; if (x.v != null) o.v = x.v; return o; }); }
-  if (a === 'neu') { const mo = tpMo(), c = tpStand(mo), ab = tpAb1(mo), r = tpRest(c, w, ab, null, mo, todayKey(), c.fest.concat(tpWar(mo, todayKey(), mo, c))), da = ab.l.filter(q => q.z === 'da' || q.z === 'aus').map(q => q.s), weg = r.weg.map(q => Object.assign({}, q, { x: 1 })); ['soll', 'g'].forEach(k => weg.forEach(q => delete q[k])); tpSetz(da.concat(r.s, weg)); if (weg.length) melde((weg.length === 1 ? tpTitel(weg[0]) + ' passt' : weg.length + ' Einheiten passen') + ' diese Woche nicht mehr hinein'); }
+  if (a === 'neu') { const mo = tpMo(), c = tpStand(mo), ab = tpAb1(mo), r = tpRest(c, w, ab, null, mo, todayKey(), c.fest.concat(tpWar(mo, todayKey(), mo, c))), da = ab.l.filter(q => q.z === 'da' || q.z === 'aus').map(q => w.s.find(s => s.i === q.s.i)), weg = r.weg.map(q => Object.assign({}, q, { x: 1 })); ['soll', 'g'].forEach(k => weg.forEach(q => delete q[k])); tpSetz(da.concat(r.s, weg)); t.dataset.undo = weg.length ? (weg.length === 1 ? (weg[0].a === 'g' ? planName(weg[0].p) || weg[0].n : TP_N[weg[0].t]) + ' passt' : weg.length + ' Einheiten passen') + ' nicht mehr' : 'Woche neu gelegt'; }
   if (a === 'krank') tdoc.patch({ tp: { krank: todayKey() } });
-  if (a === 'gesund') { const mo = tpMo(); tdoc.patch({ tp: { krank: null, kr: keyOf(addDays(parseKey(todayKey()), -1)), w: { [mo]: null } } }); }
+  if (a === 'gesund') { const mo = tpMo(); tdoc.patch({ tp: { krank: null, kr: keyOf(addDays(parseKey(todayKey()), -1)), w: { [mo]: { an: null } } } }); tdoc.patch({ tp: { w: { [mo]: tpWocheNeu(mo) } } }); }
   if (a === 'ende') { tdoc.patch({ tp: null }); closeDlg(twdlg); }
   haptik('wahl'); renderHome(); renderTraining(); if (tedlg.open) { if (a === 'aus' || a === 'hin' || a === 'locker') closeDlg(tedlg); else paintTe(); } if (twdlg.open && a !== 'ende') paintTw();
 }
@@ -9379,7 +9431,7 @@ $('#tp-ok').addEventListener('click', tpNimm);
    Passt es nicht oder fehlt der Puls, bleibt die Art leer, und die App fragt wie bisher: Eine falsche Art verdirbt VO2max, Laufeffizienz und den nächsten harten Lauf */
 function tpArtFuer(r) {
   const w = tpDa() && r.hr && r.s >= 600 && (T.tp.w || {})[tpMo(r.d)], s = w && w.s.find(q => q.a === 'l' && q.d === wd(parseKey(r.d)) && !q.x); if (!s) return '';
-  const z = zGrenzen()[1], km = r.m / 1000; if (s.t === 'te' || s.t === 'wk') return r.hr > z && Math.abs(km - s.km) <= s.km * 0.15 ? 'wk' : '';
+  const z = zGrenzen()[1], km = r.m / 1000; if (s.t === 'te' || s.t === 'wk') return r.hr > z && km >= (s.t === 'te' ? 4.7 : s.km * 0.85) && km <= s.km * 1.15 ? 'wk' : '';
   return s.h ? (r.hr > z ? s.t : '') : r.hr <= z * 1.03 ? s.t : '';
 }
 /* Geplante Kilometer eines Tages ab heute, für die Karte „Diese Woche“ in Cardio */
@@ -9434,11 +9486,11 @@ function pcBesser(plan, r, w0) {
   /* Beine nur dort, wo schon Beine sind: Sonst würde aus einem Oberkörpertag ein Beintag, und der harte Lauf verlöre seinen Abstand */
   const bein = e => e.l.some(x => x.k && /^(quadrizeps|beinbeuger|gesaess)$/.test(genGruppe(x.k.m[0]))), beinTag = plan.some(bein);
   plan.forEach((e, ei) => k2.forEach(k => { if (/^(quadrizeps|beinbeuger|gesaess|waden)$/.test(genGruppe(k.m[0])) && beinTag && !bein(e)) return; if (e.l.some(x => x.k && genMuster(x.k) === genMuster(k))) return;
-    const mit = f => { const l = plan.map((q, i) => i === ei ? Object.assign({}, q, { l: f(q.l.slice()) }) : q); return pcWerte(l, r); }, neu = { id: '', k, sets: 3 }, war = (im.has(k.id) ? 0.05 : 0) + (k.ger === 'maschine' || k.ger === 'kabel' ? 0.03 : 0);   // bei gleichem Gewinn lieber, was er schon macht, dann Maschine und Kabel
-    if (e.l.length < 9) { const w = mit(l => l.concat(neu)); o.push({ art: 'dazu', ei, k, plus: w.p - w0.p + (w.roh - w0.roh) / 100 + war, w }); }
-    e.l.forEach((x, i) => { if (!x.k) return; const u = w0.ue.find(q => q.ei === ei && q.i === i); if (!u || (x.k.art === 'verbund' && !u.dop)) return; const w = mit(l => { l[i] = neu; return l; });
-      if (Object.keys(u.a).some(G => w.wo[G] < w0.wo[G] && ((w.wo[G] < 10 && r[G] >= 0 && w0.wo[G] - w.wo[G] > 1e-9 && w.wo[G] < Math.min(10, w0.wo[G])) || (r[G] > 0 && u.a[G] === 1 && w0.wo[G] <= 20)))) return;
-      o.push({ art: 'statt', ei, i, alt: x, k, plus: w.p - w0.p + (w.roh - w0.roh) / 100 + war, w }); }); }));
+    const mit = f => { const l = plan.map((q, i) => i === ei ? Object.assign({}, q, { l: f(q.l.slice()) }) : q); return pcWerte(l, r); }, war = (im.has(k.id) ? 0.05 : 0) + (k.ger === 'maschine' || k.ger === 'kabel' ? 0.03 : 0);   // bei gleichem Gewinn lieber, was er schon macht, dann Maschine und Kabel
+    if (e.l.length < 9) { const w = mit(l => l.concat({ id: '', k, sets: 3 })); o.push({ art: 'dazu', ei, k, sets: 3, plus: w.p - w0.p + (w.roh - w0.roh) / 100 + war, w }); }
+    e.l.forEach((x, i) => { if (!x.k) return; const u = w0.ue.find(q => q.ei === ei && q.i === i); if (!u || (x.k.art === 'verbund' && !u.dop)) return; const sets = Math.max(2, x.sets), w = mit(l => { l[i] = { id: '', k, sets }; return l; });   // so viele Sätze wie die Übung, die geht
+      if (Object.keys(u.a).some(G => w.wo[G] < w0.wo[G] && ((w.wo[G] < 10 && r[G] >= 0 && w0.wo[G] - w.wo[G] > 1e-9 && w.wo[G] < Math.min(10, w0.wo[G])) || (r[G] > 0 && u.a[G] === 1 && w0.wo[G] <= 20) || (r[G] < 0 && w.wo[G] < 4)))) return;
+      o.push({ art: 'statt', ei, i, alt: x, k, sets, plus: w.p - w0.p + (w.roh - w0.roh) / 100 + war, w }); }); }));
   return o.filter(x => x.w.roh - w0.roh >= 0.5).sort((a, b) => b.plus - a.plus || (a.art === 'statt' ? -1 : 1))[0] || null;
 }
 /* Trainiert er schon, steht aber nicht im Plan: Übungen aus der letzten Einheit, die dort fehlen */
@@ -9464,7 +9516,7 @@ function paintPc() {
   let h = '<div class="card pc-k"><b class="' + (f ? '' : 'sig-t') + '"' + (f ? ' style="color:' + f + '"' : '') + '>' + w.p + '</b><span><strong>' + PC_W(w.p) + '</strong><small>' + satz + '</small></span></div>';
   if (ex.length) h += secHTML('Trainierst du schon, steht nicht im Plan') + '<ul class="entries">' + ex.map(x => '<li><div class="two pc-u"><span class="l"><span>' + esc(K.ex[x.id].n) + '</span><small>' + esc(plan[x.ei].n) + ', zuletzt ' + x.sets + ' Sätze</small></span></div></li>').join('') + '</ul>' + tpKn([['pcextra', ex.length === 1 ? 'In den Plan' : 'Alle in den Plan', 0, '', 'In den Plan übernommen']]).replace('tp-k', 'tp-k eins');
   if (b) { const G = Object.keys(genGA(katAnteil(b.k))).filter(g => genGA(katAnteil(b.k))[g] === 1).sort((x, y) => (r[y] - r[x]) || w.wo[x] - w.wo[y])[0];
-    h += secHTML('Das bringt am meisten') + '<div class="card pc-v"><b>' + esc(b.k.n) + (b.art === 'dazu' ? ' dazu' : '') + '</b><p class="note">' + pcName(G) + ' hat ' + genZahl(w.wo[G]) + (w.wo[G] === 1 ? ' Satz' : ' Sätze') + ' je Woche' + (r[G] > 0 ? ' und ist dir wichtig' : '') + '. ' + esc(plan[b.ei].n) + ', 3 Sätze' + (b.art === 'statt' ? ', statt ' + esc(K.ex[b.alt.id].n) + (u => u && u.g ? ': ' + pcName(u.g) + ' hat auch ohne genug.' : '.')(w.ue.find(u => u.ei === b.ei && u.i === b.i)) : '.') + (b.w.p > w.p ? ' Note danach ' + b.w.p + '.' : '') + '</p>' + tpKn([['pcnimm', b.art === 'dazu' ? 'In den Plan' : 'Tauschen', 0, '', b.art === 'dazu' ? 'In den Plan übernommen' : 'Getauscht']]).replace('tp-k', 'tp-k eins') + '</div>'; }
+    h += secHTML('Das bringt am meisten') + '<div class="card pc-v"><b>' + esc(b.k.n) + (b.art === 'dazu' ? ' dazu' : '') + '</b><p class="note">' + pcName(G) + ' hat ' + genZahl(w.wo[G]) + (w.wo[G] === 1 ? ' Satz' : ' Sätze') + ' je Woche' + (r[G] > 0 ? ' und ist dir wichtig' : '') + '. ' + esc(plan[b.ei].n) + ', ' + b.sets + ' Sätze' + (b.art === 'statt' ? ', statt ' + esc(K.ex[b.alt.id].n) + (u => u && u.g ? ': ' + pcName(u.g) + ' hat auch ohne genug.' : '.')(w.ue.find(u => u.ei === b.ei && u.i === b.i)) : '.') + (b.w.p > w.p ? ' Note danach ' + b.w.p + '.' : '') + '</p>' + tpKn([['pcnimm', b.art === 'dazu' ? 'In den Plan' : 'Tauschen', 0, '', b.art === 'dazu' ? 'In den Plan übernommen' : 'Getauscht']]).replace('tp-k', 'tp-k eins') + '</div>'; }
   h += secHTML('Worauf kommt es dir an?') + tpMuHTML();
   h += secHTML('Woraus die Note kommt') + '<ul class="entries pc-t">' + PC_TEIL.map(q => '<li><button type="button" class="pc-z" data-tp="pcinfo" data-i="' + q[0] + '" aria-expanded="' + (pcI === q[0]) + '"><span>' + q[2] + '</span>' + bar(w.t[q[0]]) + '<b>' + Math.round(w.t[q[0]] * 100) + '</b></button>' + (pcI === q[0] ? '<p class="note">' + q[3] + '</p>' + (q[0] === 'menge' ? '<div class="pc-m">' + GEN_MUS.map(m => '<span><small>' + m[1] + '</small><b class="' + (pcStufe(w.wo[m[0]], r[m[0]]) < 0.5 ? 'wenig' : '') + '">' + genZahl(w.wo[m[0]]) + '</b></span>').join('') + '</div>' : '') : '') + '</li>').join('') + '</ul>';
   plan.forEach((e, ei) => { const l = w.ue.filter(u => u.ei === ei); h += secHTML(esc(e.n)) + '<ul class="entries">' + e.l.map((x, i) => { const u = l.find(q => q.i === i), v = u ? pcUrteil(u, r, w, plan) : [-1, 'Nicht im Katalog, zählt nicht mit', null]; return '<li><button type="button" class="two pc-u" data-tp="pcue" data-i="' + esc(e.id + '|' + x.id) + '"><i class="pc-p"' + (v[0] >= 0 ? ' style="--pg:' + BEW_F[v[0]] + '"' : '') + '></i><span class="l"><span>' + esc(K.ex[x.id].n) + '</span><small>' + esc(v[1]) + '</small></span><b class="dim">' + CHEV(1) + '</b></button></li>'; }).join('') + '</ul>'; });
@@ -9478,7 +9530,7 @@ function pcKlick(a, i) {
   const plan = pcPlan(), setz = (pid, l) => kdoc.patch({ plans: { [pid]: { items: l } } }), roh = pid => K.plans[pid].items.slice();
   if (a === 'pcextra') { const l = pcExtra(plan), je = {}; l.forEach(x => { (je[plan[x.ei].id] = je[plan[x.ei].id] || []).push({ id: x.id, sets: x.sets }); }); for (const p in je) setz(p, roh(p).concat(je[p]).slice(0, 20)); }
   if (a === 'pcnimm' && pcR) { const b = pcR, e = plan[b.ei], sein = kExs().find(x => { const k = exKat(x.id); return k && k.id === b.k.id; }), id = sein ? sein.id : (n => { const w = genWdh({ k: b.k }, { z: 'm' }); kdoc.patch({ ex: { [n]: exNeuX(b.k.n, b.k, { zu: w[0], z: w[1] }) } }); return n; })(newId()), l = roh(e.id);
-    if (b.art === 'dazu') l.push({ id, sets: 3 }); else { const j = l.findIndex(x => x.id === b.alt.id); if (j >= 0) { l[j] = Object.assign({ id, sets: l[j].sets }, {}); if (j > 0 && l[j - 1].su) l[j - 1] = Object.assign({}, l[j - 1], { su: null }); } } setz(e.id, l.map(x => { const y = Object.assign({}, x); if (!y.su) delete y.su; return y; })); }
+    if (b.art === 'dazu') l.push({ id, sets: b.sets }); else { const j = l.findIndex(x => x.id === b.alt.id); if (j >= 0) { l[j] = { id, sets: b.sets }; if (j > 0 && l[j - 1].su) l[j - 1] = Object.assign({}, l[j - 1], { su: null }); } } setz(e.id, l.map(x => { const y = Object.assign({}, x); if (!y.su) delete y.su; return y; })); }
   haptik('erfolg'); renderTraining(); paintPc();
 }
 const openPcUe = (p, x) => openX(x);
@@ -10536,6 +10588,7 @@ function importRoh(d) {
     for (const k in q) { if (['sc', 'ex', 'ka', 'kb'].indexOf(k) >= 0 ? g[k] >= q[k] : g[k] != null || (andere && /^(n[a-z]|nqx|p[wrkt]|wz|lt|s[ln])$/.test(k))) delete q[k]; }
     if (g.nu != null || g.nw != null) { delete q.nu; delete q.nw; }   // eine Antwort (schon wach?) in zwei Feldern: Die vom Gerät gilt (Prüfer 23.12.)
     if (!Object.keys(q).length) delete tt.kp[t]; }
+  if (tt.tp && T.tp) { tt.tp = Object.assign({}, tt.tp, { w: Object.assign({}, stripNull(T.tp.w || {}), tt.tp.w) }); tdoc.patch({ tp: null }); }   // Trainingsplan: Die Antworten der Datei gelten ganz (sonst bliebe ein Rennen des Geräts neben „Fitness“ stehen), Wochen ergänzen sich
   tdoc.patch(tt);
   const kk = stripNull(normK(d.K)); delete kk.live; delete kk.wl; if (K.wl) kk.wl = null;   // wl gilt nur für das letzte Training auf diesem Gerät
   /* drAlt (18.12., Prüfer): Eine Sicherung von Track. ohne drAlt stammt von vor der Regel, alle ihre Einheiten zählten den 4. Satz als Drop. Dann gilt der Tag nach ihrer letzten Einheit,
@@ -10884,7 +10937,7 @@ function render() {
     if (tYear === +lastDay.slice(0, 4)) tYear = +tk.slice(0, 4);
   }
   lastDay = tk;
-  renderWeight(); renderTraining(); ensureLiveTick(); renderHome();
+  renderWeight(); renderTraining(); ensureLiveTick(); renderHome(); tpBlatt();
 }
 
 /* ---------- Rückgängig ---------- */
