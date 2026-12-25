@@ -1,6 +1,6 @@
 // Seiten anpassen (v257): lange drücken öffnet das Bearbeiten, Blöcke ziehen, „–“ blendet aus, „+“ holt zurück, „Ursprüngliche Anordnung“, „Fertig“.
 // Gespeichert in E.lay[seite] = { o, h }; die Karten der Übersicht auf Heute in E.ovReihe und E.aus. Die Uhr steht fest: Donnerstag, 10.12.2026, 10:00.
-const { oeffnen, bereich, gespeichert, pruefer, lauf } = require('./lib');
+const { oeffnen, bereich, cardio, gespeichert, pruefer, lauf } = require('./lib');
 const { beispiel } = require('./daten');
 
 const MI = new Date(2026, 11, 10, 10, 0);
@@ -72,6 +72,22 @@ lauf(async () => {
     p.ok('Gym ohne Anordnung: unverändert (dieselben Blöcke in derselben Reihenfolge wie ohne jede gespeicherte Anordnung, keiner ausgeblendet)', ohneT.length > 1 && !ohneT.some(k => /weg/.test(k)) && JSON.stringify(await reihe(page, '#v-training')) === JSON.stringify(ohneT), JSON.stringify([ohneT, await reihe(page, '#v-training')]));
     gleich('keine Fehler', fehler, []);
     await browser.close();
+  }
+
+  /* 2b. Cardio (großer Umbau 25.12.): Karte „Diese Woche“, Läufe und „Alle Läufe und Bestzeiten“ sind je ein Block mit lesbarem Namen. Eine gespeicherte Anordnung der alten Seite (Graph ausgeblendet,
+         Listen zuerst) blendet auf der neuen nichts aus und bringt nichts durcheinander; Ausblenden und Zurückholen gehen wie überall, im Bearbeiten öffnet ein Tipp auf eine Laufkarte nichts */
+  {
+    const d = beispiel(); d.E = Object.assign({}, d.E, { lay: { cardio: { o: ['div-folds', 'section-hero', 'woche', 'div-card-chart', 'div-figs'], h: ['div-card-chart', 'section-hero'] } } });
+    const { browser, page, fehler } = await oeffnen({ uhr: MI, daten: d }), v = '#v-training';
+    await cardio(page); const grund = ['t-ceb', 'c-laeufe', 'c-mehr'];
+    gleich('Cardio mit einer Anordnung der alten Seite: drei Blöcke in der Grundform, keiner ausgeblendet', await reihe(page, v), grund);
+    await drueck(page, v + ' .c-wo', 650, 0); gleich('… Bearbeiten: je Block ein „–“ mit lesbarem Namen', [await bearb(page), await page.$$eval(v + ' .bb-x', l => l.map(b => b.getAttribute('aria-label')))], [true, ['Diese Woche ausblenden', 'Läufe ausblenden', 'Alle Läufe und Bestzeiten ausblenden']]);
+    await page.click(v + ' .c-lk', { force: true }); await page.waitForTimeout(250); p.ok('… im Bearbeiten öffnet ein Tipp auf eine Laufkarte nichts', !(await page.$('dialog[open]')));
+    await page.click(v + ' .blk[data-blk="t-ceb"] > .bb-x'); await page.waitForTimeout(400);
+    gleich('… „–“ an der Woche: weg und gespeichert, unten steht „Diese Woche“ zum Zurückholen', [await reihe(page, v), (await gespeichert(page)).E.lay.cardio.h.includes('t-ceb'), (await page.$$eval(v + ' .bb-weg [data-bb="zeig"]', l => l.map(b => b.textContent.trim())))], [['t-ceb(weg)', 'c-laeufe', 'c-mehr'], true, ['Diese Woche']]);
+    await page.click(v + ' .bb-weg [data-bb="zeig"]'); await page.waitForTimeout(300); await page.click('#bb-fertig'); await page.waitForTimeout(200);
+    await page.click(v + ' [data-t="cfi"][data-v="l"]'); await page.waitForTimeout(100); gleich('… zurückgeholt; nach dem nächsten Zeichnen (Filter) dieselbe Reihenfolge', await reihe(page, v), grund);
+    gleich('keine Fehler', fehler, []); await browser.close();
   }
 
   /* 3. Heute: die Karten der Übersicht teilen Reihenfolge und Ausblenden mit den Einstellungen (E.ovReihe, E.aus). Seit dem Ausbau von Planer und Finanzen (19.12.) gibt es

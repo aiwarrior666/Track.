@@ -1,5 +1,5 @@
 // Korrekturen aus dem Audit vom 5.12.2026: je Fund der Fall, an dem er auftrat
-const { oeffnen, tag, gespeichert, bereich, pruefer, lauf } = require('./lib');
+const { oeffnen, tag, gespeichert, bereich, cardio, pruefer, lauf } = require('./lib');
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
 const bereit = p => p.waitForFunction(() => (window.__post || []).some(o => o.art === 'bereit'), null, { timeout: 10000 });   // erst wenn die App ihre Hülle kennt, sonst geht info() verloren
 const einlesen = (p, datei, name = 's.json', typ = 'application/json') => p.setInputFiles('#bk-file', { name, mimeType: typ, buffer: Buffer.from(typeof datei === 'string' ? datei : JSON.stringify(datei)) }).then(() => p.waitForTimeout(300));
@@ -59,11 +59,9 @@ lauf(async () => {
     dips && dips !== 'ap1' && dips !== 'ap2' && ka.log['2026-03-02'].ap1 && ka.plans.app1.n === 'Push', JSON.stringify(ka.ex));
   await al.browser.close();
 
-  /* 16. Lauf ändern ohne die Strecke anzufassen: 10.037 m bleiben 10.037 m (das Feld zeigt 10,04). Der Lauf ist von heute: Einer von gestern läge am Monatsersten im Vormonat,
-        dann gäbe es im laufenden Monat keine Zeile „Läufe“ (die Reihe brach am 1. ab, auch schon vor dem Ausbau) */
+  /* 16. Lauf ändern ohne die Strecke anzufassen: 10.037 m bleiben 10.037 m (das Feld zeigt 10,04). Geöffnet von der Laufkarte (seit 25.12.; sie steht auch da, wenn der Lauf im Vormonat liegt) */
   const c = await oeffnen({ daten: { S: { routines: [], running: null }, LY: {}, T: { runs: { r1: { d: tag(0), m: 10037, s: 3000, hr: 150, a: 'z2' } } } } }), cp = c.page;
-  await bereich(cp, 'training'); await cp.click('#v-training .subtabs [data-v="cardio"]').catch(() => {});
-  await cp.evaluate(() => { const v = document.querySelector('#v-training'); if (!v.querySelector('[data-t="lauf"]')) v.querySelector('[data-fold="laeufe"]').click(); v.querySelector('[data-t="lauf"]').click(); }); await cp.waitForTimeout(150); await cp.click('#an-body [data-t="edit"]'); await cp.waitForTimeout(120);
+  await cardio(cp); await cp.click('#v-training .c-lk[data-id="r1"]'); await cp.waitForTimeout(150); await cp.click('#an-body [data-t="edit"]'); await cp.waitForTimeout(120);
   P.ok('Feld zeigt 10,04', (await cp.inputValue('#t-km')) === '10,04', await cp.inputValue('#t-km'));
   await cp.fill('#t-hr', '151'); await cp.click('#t-save'); await cp.waitForTimeout(150);
   const r1 = (await gespeichert(cp)).T.runs.r1;

@@ -1,7 +1,7 @@
 // Kacheln, Bögen, Blätter der Werte und Farben (v331, Audit v329, E2): 35 von 60 absichtlich eingebauten Fehlern fielen keiner Reihe auf, etwa „jede Kachel öffnet HRV“,
 // „Rot und Grün der Bögen vertauscht“, „Ø 20 % zu hoch“. Gemessen wird, was auf dem Schirm steht (Länge, Lage, berechnete Farbe), gegen Handrechnung und die feste Tabelle der Familien.
 // Mit ALT=<ordner mit index.html> läuft dieselbe Reihe gegen einen anderen Stand.
-const { tag, oeffnen, text, bereich, pruefer, lauf } = require('./lib');
+const { tag, oeffnen, text, bereich, cardioBlatt, pruefer, lauf } = require('./lib');
 const URL = process.env.ALT ? 'file://' + process.env.ALT.replace(/\/$/, '') + '/index.html' : undefined;
 const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(o) } } }; };
 const kurz = (page, ms) => page.waitForTimeout(ms || 250);
@@ -149,6 +149,7 @@ lauf(async () => {
     const x = await oeffnen({ uhr: UHR(), daten: daten(), url: URL, skript: () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(o) } } }; window.__v = []; addEventListener('securitypolicyviolation', e => window.__v.push(e.effectiveDirective + ' ' + e.blockedURI)); } });
     await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' }));
     for (const [b, v] of [['heute'], ['gewicht', 'alter'], ['gewicht', 'erholung'], ['gewicht', 'belastung'], ['gewicht', 'nacht'], ['gewicht', 'gewicht'], ['training', 'kraft'], ['training', 'cardio'], ['training', 'fort']]) { await bereich(x.page, b); if (v) await x.page.click('#v-' + b + ' .subtabs [data-v="' + v + '"]'); await kurz(x.page, 100); }
+    for (const w of ['wochen', 'best', 'laeufe']) await cardioBlatt(x.page, w);   // seit 25.12. steht der größte Teil von Cardio in Blättern
     const eigen = await x.page.evaluate(() => window.__v.slice());
     p.ok('Inhaltsregel: keine Seite der App stößt an sie', !eigen.length, eigen.join(' | '));
     const fr = await x.page.evaluate(async () => { try { await fetch('https://fremd.invalid/x', { mode: 'no-cors' }); } catch (e) {} new Image().src = 'https://fremd.invalid/b.png'; await new Promise(r => setTimeout(r, 200)); return window.__v; });
