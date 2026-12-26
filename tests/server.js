@@ -121,7 +121,7 @@ lauf(async () => {
     await page.click('#g-ok'); await kurz(page); await page.click('#gw-neu'); await kurz(page);
     await page.evaluate(() => window.TrackHuelle.hochladen()); await kurz(page);
     { const g4 = (await docs(page)).o['track-gym'], pe = g4.plan_erstellen;
-      gleich('Gym: plan_erstellen mit Wörtern, archiv mit seinen Einheiten (P4)', [pe.tage, pe.minuten, pe.ziel, pe.ort, pe.schwerpunkt, typeof pe.erfahrung, g4.archiv], [2, 60, 'Kraft', 'Studio', ['Arme'], 'string', ['Torso A', 'Beine A']]);
+      gleich('Gym: plan_erstellen mit Wörtern, archiv mit seinen Einheiten (P4)', [pe.tage, pe.minuten, pe.aufteilung, pe.ziel, pe.ort, pe.schwerpunkt, typeof pe.erfahrung, g4.archiv], [2, 60, 'automatisch', 'Kraft', 'Studio', ['Arme'], 'string', ['Torso A', 'Beine A']]);
       gleich('Gym: plaene nur mit den neuen Einheiten (P4)', [g4.plaene.name, g4.plaene.einheiten.map(e => e.name), g4.plaene.offen], ['Ganzkörper', ['Ganzkörper A', 'Ganzkörper B'], ['Ganzkörper A', 'Ganzkörper B']]); }
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     /* Stand in den Einstellungen */

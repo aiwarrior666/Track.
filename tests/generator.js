@@ -43,9 +43,13 @@ const SCHWER = ['nordic_curls', 'glute_ham_raise', 'muscle_up', 'handstand_pushu
 const SPLIT = { 2: ['Ganzkörper A', 'Ganzkörper B'], 3: ['Oberkörper', 'Unterkörper', 'Ganzkörper'], '3a': ['Ganzkörper A', 'Ganzkörper B', 'Ganzkörper C'], 4: ['Oberkörper A', 'Unterkörper A', 'Oberkörper B', 'Unterkörper B'],
   5: ['Oberkörper', 'Unterkörper', 'Drücken', 'Ziehen', 'Beine'], 6: ['Drücken A', 'Ziehen A', 'Beine A', 'Drücken B', 'Ziehen B', 'Beine B'] };
 
+/* Selbst gewählte Aufteilung (v354), von Hand aufgeschrieben: je Wahl und Zahl der Tage die Einheiten; b = mit Schwerpunkt Beine oder Gesäß. Ganzkörper höchstens drei; was zu wenig Tage hat, fällt auf SPLIT zurück */
+const GKABC = ['Ganzkörper A', 'Ganzkörper B', 'Ganzkörper C'];
+const WAHL = { gk: { 2: GKABC.slice(0, 2), 3: GKABC, 4: GKABC, 5: GKABC, 6: GKABC }, ou: { 2: ['Oberkörper', 'Unterkörper'], 3: ['Oberkörper A', 'Unterkörper', 'Oberkörper B'], '3b': ['Unterkörper A', 'Oberkörper', 'Unterkörper B'], 4: SPLIT[4], 5: SPLIT[4].concat('Oberkörper C'), 6: SPLIT[4].concat('Oberkörper C', 'Unterkörper C') },
+  te: { 2: ['Torso', 'Extremitäten'], 3: ['Torso A', 'Extremitäten', 'Torso B'], 4: ['Torso A', 'Extremitäten A', 'Torso B', 'Extremitäten B'] }, ppl: { 3: ['Drücken', 'Ziehen', 'Beine'], 4: ['Drücken', 'Ziehen', 'Beine', 'Oberkörper'], '4b': ['Drücken', 'Ziehen', 'Beine A', 'Beine B'], 5: ['Oberkörper', 'Beine A', 'Drücken', 'Ziehen', 'Beine B'], 6: SPLIT[6] } };
 /* Prüft eine Vorschau gegen die Regeln; gibt eine Liste der Verstöße zurück (leer = gut) */
 function pruefePlan(g, v) {
-  const f = [], t = g.e === 'a' ? Math.min(g.t, 4) : g.t, soll = t === 3 && g.e === 'a' ? SPLIT['3a'] : SPLIT[t];
+  const f = [], t = g.e === 'a' ? Math.min(g.t, 4) : g.t, wahl = g.sp && WAHL[g.sp][t + ((g.f || []).some(x => /beine|gesaess/.test(x)) && WAHL[g.sp][t + 'b'] ? 'b' : '')], soll = wahl || (t === 3 && g.e === 'a' ? SPLIT['3a'] : SPLIT[t]);
   if (!gleich(v.units.map(u => u.n), soll)) f.push('Einheiten ' + v.units.map(u => u.n).join(','));
   const woche = {}, haupt = it => g.z === 'k' && HAUPT.indexOf(it.n) >= 0 && it.von === 3;
   v.units.forEach(u => {
@@ -54,13 +58,14 @@ function pruefePlan(g, v) {
     const ks = u.items.map(it => KAT[it.n]);
     if (ks.some(k => !k)) { f.push(u.n + ': nicht im Katalog ' + u.items.filter(it => !KAT[it.n]).map(it => it.n)); return; }
     /* Wer drückt, zieht auch (Ganzkörper und Oberkörper; Abnahme P4: Kraft mit 30 min hatte kein Ziehen) */
-    if (/^(Ganzkörper|Oberkörper)/.test(u.n) && !ks.some(k => /^ziehen/.test(k.mu))) f.push(u.n + ': keine Zugübung');
+    if (/^(Ganzkörper|Oberkörper|Torso)/.test(u.n) && !ks.some(k => /^ziehen/.test(k.mu))) f.push(u.n + ': keine Zugübung');
     /* Gerüst (Abnahme P4, Runde 2): Unterkörper mit Kniebeuge oder Ausfallschritt und Hüftbeuge, Ganzkörper mit Beinen und Drücken, Oberkörper und Drücken mit Drücken;
        höchstens eine Isolation für fremde Muskeln je Einheit (mit Schwerpunkt Schultern standen vier Schulterübungen am Beintag, ohne Kniebeuge) */
     const vb = k => k.art === 'verbund', bein = k => vb(k) && /^(kniebeuge|ausfallschritt|hueftbeuge)$/.test(k.mu);
     if (/^(Unterkörper|Beine)/.test(u.n) && (!ks.some(k => vb(k) && /^(kniebeuge|ausfallschritt)$/.test(k.mu)) || !ks.some(k => vb(k) && k.mu === 'hueftbeuge'))) f.push(u.n + ': ohne Kniebeuge oder Hüftbeuge');
-    if (/^Ganzkörper/.test(u.n) && !ks.some(bein)) f.push(u.n + ': ohne Beine');
-    if (/^(Ganzkörper|Oberkörper|Drücken)/.test(u.n) && !ks.some(k => vb(k) && /^druecken/.test(k.mu))) f.push(u.n + ': ohne Drücken');
+    if (/^(Ganzkörper|Extremitäten)/.test(u.n) && !ks.some(bein)) f.push(u.n + ': ohne Beine');
+    if (/^(Oberkörper|Torso|Drücken|Ziehen)/.test(u.n) && ks.some(bein)) f.push(u.n + ': mit Beinen');
+    if (/^(Ganzkörper|Oberkörper|Torso|Drücken)/.test(u.n) && !ks.some(k => vb(k) && /^druecken/.test(k.mu))) f.push(u.n + ': ohne Drücken');
     const OBEN = ['brust', 'lat', 'ruecken_oben', 'schulter_seite', 'schulter_hinten', 'schulter_vorne', 'bizeps', 'trizeps'];
     const fremd = ks.filter(k => !vb(k) && (/^(Unterkörper|Beine)/.test(u.n) ? OBEN.indexOf(k.m[0]) >= 0 : /^(Oberkörper|Drücken|Ziehen)/.test(u.n) && OBEN.indexOf(k.m[0]) < 0 && k.m[0] !== 'bauch'));
     /* N4: mit zwei Schwerpunkt-Muskeln (Schultern, Arme) darf der Beintag beide nehmen, je eine Übung */
@@ -117,7 +122,7 @@ function pruefePlan(g, v) {
   const rest = Object.keys(bd).filter(n => !fm.has(n)).map(n => ist[n]).sort((a, b) => a - b), mitte = rest.length ? (rest[(rest.length - 1) >> 1] + rest[rest.length >> 1]) / 2 : 0;
   fm.forEach(n => { if (ist[n] < mitte + 2 - 1e-9) f.push('Schwerpunkt ' + n + ' ' + ist[n] + ' nicht 2 über ' + mitte); });
   /* Kraft im Studio: Kniebeuge, Bankdrücken und Kreuzheben (oder Rumänisches) je 2 × die Woche als Hauptübung (3–6); unter gut zwei Stunden die Woche je 1–2 × (dafür ein Zug je Tag) */
-  if (g.z === 'k' && g.o === 's') {
+  if (g.z === 'k' && g.o === 's' && (!g.sp || g.sp === 'gk')) {   // eine andere Aufteilung hat er selbst gewählt: Dann kommen die Hauptübungen so oft, wie sie hineinpassen
     const n = name => v.units.reduce((s, u) => s + u.items.filter(it => it.n === name && it.von === 3).length, 0), l = [n('Kniebeuge'), n('Bankdrücken'), n('Kreuzheben') + n('Rumänisches Kreuzheben')];
     if (t * g.m < 135 ? l.some(x => x < 1 || x > 2) : l.some(x => x !== 2)) f.push('Hauptübungen ' + ['Kniebeuge', 'Bankdrücken', 'Kreuzheben', 'Rumänisches Kreuzheben'].map(n).join('/'));
   }
@@ -138,18 +143,82 @@ function sein() {
   return { S: { routines: [], running: null }, LY: {}, K };
 }
 
+/* Zweite Hälfte (tests/generator2.js): alle Kombinationen. Eigene Reihe seit v354, damit keine der beiden an die Grenze von fünf Minuten in alle.js kommt */
+const TEIL = +(process.env.GEN_TEIL || 1);
+async function alleKombinationen(P) {
+  /* 15. N3 und N4 über alle Kombinationen (5 × 5 Tage/Minuten × 3 Ziele × 3 Erfahrungen × 3 Orte × ohne oder ein Schwerpunkt = 5400 Pläne, Beispieldaten) an einer Kopie der App
+     mit freigelegtem Generator, nachgerechnet aus dem Katalog:
+     N3: je Einheit jede Bewegung höchstens einmal (gleiches Muster, Isolation gleicher Zielmuskel), höchstens Minuten / 15 + 3 Übungen (60 min: 7);
+     N4: über 135 min die Woche jeder Schwerpunkt mindestens Mitte der übrigen + 2 (höchstens das obere Ende seines Bands), nie unter der Mitte. Ausgenommen, festgehalten für morgen:
+     Einheiten von 30 min (das Gerüst füllt sie), zwei Tage (eine Bewegung je Einheit, höchstens 3 Sätze) und Kraft bis 135 min (die Hauptübungen füllen die Zeit) */
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'gen-')), i15 = HTML.lastIndexOf('})();\n</script>');
+  fs.writeFileSync(path.join(dir, 'index.html'), HTML.slice(0, i15) + 'window.__gen = { genPlan, genMuster, genBaender };\n' + HTML.slice(i15));
+  const o15 = await oeffnen({ url: 'file://' + path.join(dir, 'index.html'), daten: beispiel() });
+  const pruefN = (q, nurStudio, paare) => q.evaluate(([nurStudio, paare]) => {
+    const P = window.__gen, F = ['brust', 'ruecken', 'schultern', 'arme', 'beine', 'gesaess', 'bauch'], out = {}, add = (n, x) => { (out[n] = out[n] || []).push(x); };
+    const MUS = { brust: ['brust'], ruecken: ['lat', 'ruecken_oben'], schulter_seite: ['schulter_seite'], schulter_hinten: ['schulter_hinten'], bizeps: ['bizeps'], trizeps: ['trizeps'], quadrizeps: ['quadrizeps'], beinbeuger: ['beinbeuger'], gesaess: ['gesaess'], waden: ['waden'], bauch: ['bauch'] };
+    const FM = { brust: ['brust'], ruecken: ['ruecken'], schultern: ['schulter_seite', 'schulter_hinten'], arme: ['bizeps', 'trizeps'], beine: ['quadrizeps', 'beinbeuger'], gesaess: ['gesaess'], bauch: ['bauch'] };
+    const anteil = (k, ms) => Math.max(0, ...ms.map(m => k.m.indexOf(m) >= 0 ? 1 : k.m2.indexOf(m) >= 0 ? 0.5 : 0));
+    let n = 0, frei = 0;
+    const FL = nurStudio ? [[]] : paare ? F.flatMap((a, j) => F.slice(j + 1).map(b => [a, b])) : [[]].concat(F.map(x => [x]));
+    for (const t of [2, 3, 4, 5, 6]) for (const m of [30, 45, 60, 75, 90]) for (const z of ['m', 'k', 'f']) for (const e of ['a', 'f', 'e']) for (const o of (nurStudio ? ['s'] : ['s', 'h', 'k'])) for (const f of FL) {
+      if (nurStudio && (z === 'k' || t % 2)) continue;
+      /* Paare: nur, was unter die Regel fällt (ab 3 Tagen und 45 min), je Tage, Minuten, Ziel und Paar eine Erfahrung und ein Ort im Wechsel (1008 Pläne, sonst dauerte es 5 min) */
+      if (paare) { const j = FL.indexOf(f), zi = 'mkf'.indexOf(z); if (t < 3 || m < 45 || 'afe'.indexOf(e) !== (t + m / 15 + zi + j) % 3 || 'shk'.indexOf(o) !== (2 * t + m / 15 + zi + Math.floor(j / 3)) % 3) continue; }
+      const g = { t, m, z, e, o, f }, key = t + '×' + m + ' ' + z + e + o + (f[0] ? ' ' + f.join('+') : ''), v = P.genPlan(g); n++;
+      if (nurStudio) { const sig = u => u.items.map(it => it.k && it.k.id).join(); const L = v.units.length, pr = L === 4 ? [[0, 2], [1, 3]] : L === 6 ? [[0, 3], [1, 4], [2, 5]] : [];
+        pr.forEach(([a, b]) => { if (sig(v.units[a]) === sig(v.units[b])) add('A und B gleich', key + ' ' + v.units[a].n); }); continue; }
+      v.units.forEach(u => {
+        const mu = u.items.filter(it => it.k).map(it => P.genMuster(it.k)), d = mu.filter((x, i) => mu.indexOf(x) !== i);
+        if (d.length) add('N3 Bewegung doppelt', key + ' ' + u.n + ' ' + d.join());
+        if (u.items.length > Math.floor(m / 15) + 3) add('N3 zu viele Übungen', key + ' ' + u.n + ' ' + u.items.length);
+        const dz = x => u.items.filter(it => it.k && new RegExp('^' + x).test(it.k.mu)).length;   // Abnahme N4: Oberkörpertag mit drei Drückübungen gegen ein Rudern
+        if (!/^Drücken/.test(u.n) && dz('druecken') - dz('ziehen') >= 2) add('zwei Drückübungen mehr als Züge', key + ' ' + u.n);
+      });
+      const fm = [].concat(...f.map(x => FM[x])); if (!fm.length) continue;
+      const bd = P.genBaender(g), ist = {}; Object.keys(bd).forEach(G => { ist[G] = v.units.reduce((s, u) => s + u.items.reduce((a, it) => a + (it.k ? it.sets * anteil(it.k, MUS[G]) : 0), 0), 0); });
+      const rest = Object.keys(bd).filter(G => fm.indexOf(G) < 0).map(G => ist[G]).sort((a, b) => a - b), mitte = (rest[(rest.length - 1) >> 1] + rest[rest.length >> 1]) / 2;
+      const tw = v.units.length * m, aus = m <= 30 || v.units.length <= 2 || (z === 'k' && tw <= 135);
+      /* zwei Schwerpunkte (Abnahme N4, Runde 1): Kraft bis 180 min (die Hauptübungen füllen zwei von drei Einheiten) ganz ausgenommen; mit Schultern (drei oder vier Schwerpunkt-
+         Muskeln in Einheiten mit höchstens Minuten / 15 + 3 Übungen) nie unter der Mitte, Mitte + 2 aber nicht für jeden */
+      const aus2 = paare && z === 'k' && tw <= 180, mitS = paare && f.indexOf('schultern') >= 0;
+      fm.forEach(G => { const w = ist[G], unter = w < mitte - 1e-9, nicht2 = tw > 135 && w < Math.min(bd[G][1], mitte + 2) - 1e-9;
+        if (unter || nicht2) { if (aus || aus2 || (!unter && mitS)) frei++; else add(unter ? 'N4 Schwerpunkt unter der Mitte' : 'N4 Schwerpunkt nicht Mitte + 2', key + ' ' + G + ' ' + w + ' Mitte ' + mitte); } });
+    }
+    return { n, frei, out };
+  }, [nurStudio, paare]);
+  const r15 = await pruefN(o15.page, false), zeig = r => Object.keys(r.out).map(k => r.out[k].length + ' ' + k + ': ' + r.out[k].slice(0, 3).join(' · ')).join('\n            ');
+  P.ok('N3: ' + r15.n + ' Pläne, je Einheit jede Bewegung einmal, höchstens Minuten / 15 + 3 Übungen', r15.n === 5400 && !r15.out['N3 Bewegung doppelt'] && !r15.out['N3 zu viele Übungen'], zeig(r15));
+  P.ok('Drücken und Ziehen: keine Einheit (außer dem Drücken-Tag) mit zwei Drückübungen mehr als Zügen', !r15.out['zwei Drückübungen mehr als Züge'], zeig(r15));
+  P.ok('N4: Schwerpunkt über 135 min die Woche mindestens Mitte der übrigen + 2, nie unter der Mitte (ausgenommen 30 min, zwei Tage, Kraft bis 135 min)', !r15.out['N4 Schwerpunkt unter der Mitte'] && !r15.out['N4 Schwerpunkt nicht Mitte + 2'], zeig(r15));
+  /* 4725 Pläne mit Schwerpunkt, 6075 Schwerpunkt-Muskeln; Stand 13.12.: 183 ausgenommen (fast alle 30 min mit Schwerpunkt Schultern oder Bauch). Wächst die Zahl, ist etwas schlechter geworden. */
+  P.ok('… die Ausnahmen bleiben selten (höchstens 200 von 6075 Schwerpunkt-Muskeln)', r15.frei <= 200, String(r15.frei));
+  /* Zwei Schwerpunkte (21 Paare; Abnahme N4, Runde 1: 58 Pläne verfehlten die Regel, ungetestet) */
+  const r15p = await pruefN(o15.page, false, true);
+  P.ok('N4: zwei Schwerpunkte (' + r15p.n + ' Pläne ab 3 × 45 min): über 135 min jeder mindestens Mitte + 2, nie unter der Mitte (ausgenommen Kraft bis 180 min; mit Schultern nur „nie unter der Mitte“)',
+    r15p.n === 1008 && !r15p.out['N4 Schwerpunkt unter der Mitte'] && !r15p.out['N4 Schwerpunkt nicht Mitte + 2'], zeig(r15p));
+  P.ok('… die Ausnahmen bleiben selten (höchstens 120 von rund 2300 Schwerpunkt-Muskeln)', r15p.frei <= 120, String(r15p.frei));
+  await o15.browser.close();
+  /* Ohne Verlauf im Studio, Muskelaufbau und Fit, 4 und 6 Tage: Einheit A und B unterscheiden sich (eine andere Variante derselben Bewegung) */
+  const o16 = await oeffnen({ url: 'file://' + path.join(dir, 'index.html'), daten: leer() });
+  const r16 = await pruefN(o16.page, true);
+  P.ok('N4: ohne Verlauf im Studio (Muskelaufbau, Fit; 4 und 6 Tage) sind Einheit A und B nie gleich', r16.n > 0 && !r16.out['A und B gleich'], zeig(r16));
+  await o16.browser.close(); fs.rmSync(dir, { recursive: true, force: true });
+}
+
 lauf(async () => {
-  const P = pruefer('Plan erstellen');
+  const P = pruefer('Plan erstellen' + (TEIL === 2 ? ' 2' : ''));
+  if (TEIL === 2) { await alleKombinationen(P); return P.ende(null, []); }
   let o = await oeffnen({ daten: leer() }), p = o.page;
   const kraft = async () => { await blaetterZu(p); await bereich(p, 'training'); if (await p.$('#v-training .subtabs [data-v="kraft"]')) await p.click('#v-training .subtabs [data-v="kraft"]'); await p.waitForTimeout(100); };
   const offen = sel => p.evaluate(q => { const d = document.querySelector(q); return !!d && d.open && !d.classList.contains('zu'); }, sel);
   const planBlatt = async () => { await kraft(); await p.click('#v-training [data-k="ordnen"]'); await p.waitForTimeout(80); };
   const erstellen = async () => { await planBlatt(); await p.click('#o-gen [data-og="gen"]'); await p.waitForTimeout(80); };
-  const gedrueckt = () => p.evaluate(() => { const o = {}; document.querySelectorAll('#g-body [data-g][aria-pressed="true"]').forEach(b => { (o[b.dataset.g] = o[b.dataset.g] || []).push(b.dataset.v); }); return o; });
+  const gedrueckt = () => p.evaluate(() => { const o = {}; document.querySelectorAll('#g-body [data-g][aria-pressed="true"]').forEach(b => { if (b.dataset.v) (o[b.dataset.g] = o[b.dataset.g] || []).push(b.dataset.v); }); return o; });   // ohne „Automatisch“ (Aufteilung, v354)
   const waehle = async g => {
     const k = async (q, v) => { await p.click('#g-body [data-g="' + q + '"][data-v="' + v + '"]'); };
     await k('t', g.t); await k('m', g.m); await k('z', g.z); await k('e', g.e); await k('o', g.o);
-    for (const v of ((await gedrueckt()).f || [])) await k('f', v);
+    await k('sp', g.sp || ''); for (const v of ((await gedrueckt()).f || [])) await k('f', v);
     for (const v of (g.f || [])) await k('f', v);
   };
   const vorschau = () => p.evaluate(() => ({ sub: document.querySelector('#gs-sub').innerText.replace(/\s+/g, ' ').trim(), units: [...document.querySelectorAll('#g-body .gv-e')].map(u => ({
@@ -162,15 +231,21 @@ lauf(async () => {
   await planBlatt();
   P.ok('Blatt „Plan“: Zeile „Plan erstellen lassen“, keine Zeile „Archiv“', (await text(p, '#o-gen')) === 'Plan erstellen lassen' && !(await p.$('#o-gen [data-og="archiv"]')), await text(p, '#o-gen'));
   await p.click('#o-gen [data-og="gen"]'); await p.waitForTimeout(80);
-  P.ok('Blatt „Plan erstellen“: fünf Fragen vorbelegt (3 Tage, 60 min, Muskelaufbau, Einsteiger, Studio), Schwerpunkt leer, „Plan zeigen“', await offen('#gsheet') && (await text(p, '#gs-title')) === 'Plan erstellen' &&
+  P.ok('Blatt „Plan erstellen“: Fragen vorbelegt (3 Tage, 60 min, Muskelaufbau, Einsteiger, Studio), Schwerpunkt leer, „Plan zeigen“', await offen('#gsheet') && (await text(p, '#gs-title')) === 'Plan erstellen' &&
     gleich(await gedrueckt(), { t: ['3'], m: ['60'], z: ['m'], e: ['a'], o: ['s'] }) && (await text(p, '#g-los')) === 'Plan zeigen' && await p.evaluate(() => document.querySelector('#g-ok').hidden && document.querySelector('#g-zur').hidden && document.querySelector('#gs-sub').hidden),
     JSON.stringify(await gedrueckt()));
-  P.ok('… Überschriften der Fragen, „bis zu zwei“ beim Schwerpunkt', /Tage je Woche.*Minuten je Einheit.*Ziel.*Erfahrung.*Ort.*Schwerpunkt.*bis zu zwei/s.test(await text(p, '#g-body')), await text(p, '#g-body'));
+  P.ok('… Überschriften der Fragen, „bis zu zwei“ beim Schwerpunkt', /Tage je Woche.*Minuten je Einheit.*Aufteilung.*Ziel.*Erfahrung.*Ort.*Schwerpunkt.*bis zu zwei/s.test(await text(p, '#g-body')), await text(p, '#g-body'));
   await p.click('#g-body [data-g="f"][data-v="brust"]'); await p.click('#g-body [data-g="f"][data-v="ruecken"]'); await p.click('#g-body [data-g="f"][data-v="beine"]');
   P.ok('Schwerpunkt: höchstens zwei, ein dritter nimmt den ersten heraus', gleich((await gedrueckt()).f, ['ruecken', 'beine']), JSON.stringify(await gedrueckt()));
   await p.click('#g-body [data-g="f"][data-v="beine"]');
   P.ok('… ein zweiter Tipp nimmt ihn heraus', gleich((await gedrueckt()).f, ['ruecken']));
   P.ok('… gespeichert wird erst mit „Plan zeigen“', !('gen' in ((await gespeichert(p)).E || {})));
+
+  /* Aufteilung (v354): „Automatisch“ ist gewählt; darunter steht, was es wird, und warum es anders kommt */
+  { const satz = () => p.evaluate(() => [...document.querySelectorAll('#g-body .note')].map(e => e.innerText.trim())[0]), tipp = async (q, v) => { await p.click('#g-body [data-g="' + q + '"][data-v="' + v + '"]'); return satz(); }, s = [await satz()], an = await p.evaluate(() => [...document.querySelectorAll('#g-body [data-g="sp"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(', '));
+    await tipp('e', 'f'); s.push(await tipp('sp', 'ppl')); s.push(await tipp('t', 2)); s.push(await tipp('sp', 'gk')); s.push(await tipp('t', 5)); s.push(await tipp('sp', 'te')); s.push(await tipp('sp', '')); await tipp('t', 3); await tipp('e', 'a');
+    P.ok('Aufteilung: Satz darunter je Wahl und Zahl der Tage', an === 'Automatisch*, Ganzkörper, Ober/Unter, Torso/Extremitäten, Drücken/Ziehen/Beine' && gleich(s, ['Ganzkörper A, Ganzkörper B, Ganzkörper C.', 'Drücken, Ziehen, Beine.', '„Drücken, Ziehen, Beine“ geht ab drei Tagen, vorher teilt Stride. selbst auf: Ganzkörper A, Ganzkörper B.', 'Ganzkörper A, Ganzkörper B.',
+      'Ganzkörper geht höchstens dreimal die Woche, zwischen zwei Beintagen liegt einer frei: Ganzkörper A, Ganzkörper B, Ganzkörper C.', 'Torso A, Extremitäten A, Torso B, Extremitäten B, Torso C.', 'Oberkörper, Unterkörper, Drücken, Ziehen, Beine.']), an + ' ' + JSON.stringify(s)); }
 
   /* 2. Kombinationen, in Node nachgerechnet */
   const KOMB = [
@@ -185,14 +260,18 @@ lauf(async () => {
        kurze Einheiten (Ganzkörper ohne Beine, Beintag mit zwei Wadenübungen). knapp: Zeit reicht nicht für das ganze Band des Schwerpunkts (Ziel des Bauplans ist „2 über
        den übrigen“, das Band nur, wenn Zeit bleibt); bei gut 2 Stunden die Woche mit zwei Schwerpunkten auch das nicht, dann zählen Gerüst und Untergrenzen. */
     { t: 3, m: 60, z: 'm', e: 'f', o: 's', f: ['schultern'], knapp: 1 }, { t: 4, m: 45, z: 'm', e: 'f', o: 's', f: ['schultern'], knapp: 1 }, { t: 2, m: 75, z: 'k', e: 'f', o: 's', f: ['bauch'] },
-    { t: 3, m: 45, z: 'k', e: 'f', o: 's', f: ['beine', 'arme'], knapp: 1 }, { t: 3, m: 30, z: 'm', e: 'a', o: 'h' }, { t: 4, m: 30, z: 'f', e: 'a', o: 's' }];
+    { t: 3, m: 45, z: 'k', e: 'f', o: 's', f: ['beine', 'arme'], knapp: 1 }, { t: 3, m: 30, z: 'm', e: 'a', o: 'h' }, { t: 4, m: 30, z: 'f', e: 'a', o: 's' },
+    /* v354: selbst gewählte Aufteilung */
+    { t: 3, m: 60, z: 'm', e: 'f', o: 's', sp: 'ppl' }, { t: 4, m: 60, z: 'm', e: 'f', o: 'h', sp: 'ppl' }, { t: 4, m: 75, z: 'm', e: 'f', o: 's', sp: 'ppl', f: ['gesaess'] }, { t: 5, m: 60, z: 'm', e: 'e', o: 's', sp: 'ppl' }, { t: 3, m: 60, z: 'm', e: 'a', o: 's', sp: 'ou' },
+    { t: 3, m: 60, z: 'm', e: 'f', o: 's', sp: 'ou', f: ['beine'], knapp: 1 }, { t: 2, m: 75, z: 'm', e: 'f', o: 's', sp: 'ou' }, { t: 5, m: 60, z: 'm', e: 'f', o: 's', sp: 'ou' }, { t: 3, m: 75, z: 'm', e: 'f', o: 's', sp: 'te' }, { t: 4, m: 60, z: 'm', e: 'f', o: 's', sp: 'te', f: ['arme'] }, { t: 5, m: 60, z: 'm', e: 'f', o: 's', sp: 'gk' },
+    { t: 3, m: 60, z: 'k', e: 'f', o: 's', sp: 'gk' }, { t: 3, m: 60, z: 'k', e: 'f', o: 's', sp: 'ppl' }, { t: 2, m: 60, z: 'm', e: 'f', o: 's', sp: 'ppl' }];
   const fehlerK = [];
   let v4 = null;
   for (const g of KOMB) {
     await waehle(g); await p.click('#g-los'); await p.waitForTimeout(60);
     const v = await vorschau(), f = pruefePlan(g, v).filter(x => !g.knapp || !(/^Schwerpunkt .* unter \d/.test(x) || (g.t * g.m <= 135 && /nicht 2 über/.test(x))));
     if (f.length) fehlerK.push(JSON.stringify(g) + ': ' + f.slice(0, 6).join(' · '));
-    if (g.t === 4 && g.m === 60 && g.z === 'm' && !g.f) v4 = v;
+    if (g.t === 4 && g.m === 60 && g.z === 'm' && !g.f && !g.sp) v4 = v;
     /* Brust höchstens einen Satz unter dem Band 10–16 (Abnahme N4, Runde 1: die 10 kamen von einem Oberkörpertag mit drei Drückübungen gegen ein Rudern; das Gleichgewicht geht vor) */
     if (g.t === 4 && g.m === 60 && g.f && g.f[0] === 'schultern') { const b = v.mus.find(x => x[0] === 'Brust'); if (!b || b[1] < 9) fehlerK.push(JSON.stringify(g) + ': Brust ' + (b && b[1]) + ' mehr als einen Satz unter dem Band 10–16'); }
     if (g.t === 2 && g.m === 30) { const d = v.units.map(u => u.min); if (d.some(x => x > 30)) fehlerK.push(JSON.stringify(g) + ': ≈ ' + d.join('/') + ' min'); }
@@ -264,6 +343,8 @@ lauf(async () => {
   const gE = async E => { await blaetterZu(p); await p.evaluate(e => { const d = JSON.parse(localStorage.getItem('takt.v1')); d.E = e; localStorage.setItem('takt.v1', JSON.stringify(d)); }, E); await p.reload(); await p.waitForTimeout(250); return (await gespeichert(p)).E; };
   let e6 = await gE({ gen: { t: 4, m: 60, z: 'm', e: 'f', o: 's', f: ['brust', 'brust', 'po', 'arme', 'bauch'], x: 1 }, dlr: 0 });
   P.ok('normE: Schwerpunkt ohne Doppelte und Unbekanntes, höchstens die letzten zwei; dlr 0 bleibt', gleich(e6.gen, { t: 4, m: 60, z: 'm', e: 'f', o: 's', f: ['arme', 'bauch'] }) && e6.dlr === 0, JSON.stringify(e6));
+  e6 = await gE({ gen: { t: 3, m: 60, z: 'm', e: 'f', o: 's', sp: 'ppl' } }); const e6b = await gE({ gen: { t: 3, m: 60, z: 'm', e: 'f', o: 's', sp: 'xx' } });
+  P.ok('… Aufteilung (v354): eine bekannte bleibt, eine unbekannte fällt weg, die übrigen Antworten bleiben', e6.gen.sp === 'ppl' && gleich(e6b.gen, { t: 3, m: 60, z: 'm', e: 'f', o: 's' }), JSON.stringify([e6.gen, e6b.gen]));
   e6 = await gE({ gen: { t: 7, m: 60, z: 'm', e: 'f', o: 's' }, dlr: 7 });
   P.ok('… ungültige Tage: gen fällt weg; dlr 7 fällt weg', !('gen' in e6) && !('dlr' in e6), JSON.stringify(e6));
   e6 = await gE({ gen: { t: 2, m: 90, z: 'k', e: 'e', o: 'k', f: [] } });
@@ -448,63 +529,5 @@ lauf(async () => {
   P.ok('keine Fehler (Name des Plans)', !o14.fehler.length, o14.fehler.join());
   await o14.browser.close();
 
-  /* 15. N3 und N4 über alle Kombinationen (5 × 5 Tage/Minuten × 3 Ziele × 3 Erfahrungen × 3 Orte × ohne oder ein Schwerpunkt = 5400 Pläne, Beispieldaten) an einer Kopie der App
-     mit freigelegtem Generator, nachgerechnet aus dem Katalog:
-     N3: je Einheit jede Bewegung höchstens einmal (gleiches Muster, Isolation gleicher Zielmuskel), höchstens Minuten / 15 + 3 Übungen (60 min: 7);
-     N4: über 135 min die Woche jeder Schwerpunkt mindestens Mitte der übrigen + 2 (höchstens das obere Ende seines Bands), nie unter der Mitte. Ausgenommen, festgehalten für morgen:
-     Einheiten von 30 min (das Gerüst füllt sie), zwei Tage (eine Bewegung je Einheit, höchstens 3 Sätze) und Kraft bis 135 min (die Hauptübungen füllen die Zeit) */
-  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'gen-')), i15 = HTML.lastIndexOf('})();\n</script>');
-  fs.writeFileSync(path.join(dir, 'index.html'), HTML.slice(0, i15) + 'window.__gen = { genPlan, genMuster, genBaender };\n' + HTML.slice(i15));
-  const o15 = await oeffnen({ url: 'file://' + path.join(dir, 'index.html'), daten: beispiel() });
-  const pruefN = (q, nurStudio, paare) => q.evaluate(([nurStudio, paare]) => {
-    const P = window.__gen, F = ['brust', 'ruecken', 'schultern', 'arme', 'beine', 'gesaess', 'bauch'], out = {}, add = (n, x) => { (out[n] = out[n] || []).push(x); };
-    const MUS = { brust: ['brust'], ruecken: ['lat', 'ruecken_oben'], schulter_seite: ['schulter_seite'], schulter_hinten: ['schulter_hinten'], bizeps: ['bizeps'], trizeps: ['trizeps'], quadrizeps: ['quadrizeps'], beinbeuger: ['beinbeuger'], gesaess: ['gesaess'], waden: ['waden'], bauch: ['bauch'] };
-    const FM = { brust: ['brust'], ruecken: ['ruecken'], schultern: ['schulter_seite', 'schulter_hinten'], arme: ['bizeps', 'trizeps'], beine: ['quadrizeps', 'beinbeuger'], gesaess: ['gesaess'], bauch: ['bauch'] };
-    const anteil = (k, ms) => Math.max(0, ...ms.map(m => k.m.indexOf(m) >= 0 ? 1 : k.m2.indexOf(m) >= 0 ? 0.5 : 0));
-    let n = 0, frei = 0;
-    const FL = nurStudio ? [[]] : paare ? F.flatMap((a, j) => F.slice(j + 1).map(b => [a, b])) : [[]].concat(F.map(x => [x]));
-    for (const t of [2, 3, 4, 5, 6]) for (const m of [30, 45, 60, 75, 90]) for (const z of ['m', 'k', 'f']) for (const e of ['a', 'f', 'e']) for (const o of (nurStudio ? ['s'] : ['s', 'h', 'k'])) for (const f of FL) {
-      if (nurStudio && (z === 'k' || t % 2)) continue;
-      /* Paare: nur, was unter die Regel fällt (ab 3 Tagen und 45 min), je Tage, Minuten, Ziel und Paar eine Erfahrung und ein Ort im Wechsel (1008 Pläne, sonst dauerte es 5 min) */
-      if (paare) { const j = FL.indexOf(f), zi = 'mkf'.indexOf(z); if (t < 3 || m < 45 || 'afe'.indexOf(e) !== (t + m / 15 + zi + j) % 3 || 'shk'.indexOf(o) !== (2 * t + m / 15 + zi + Math.floor(j / 3)) % 3) continue; }
-      const g = { t, m, z, e, o, f }, key = t + '×' + m + ' ' + z + e + o + (f[0] ? ' ' + f.join('+') : ''), v = P.genPlan(g); n++;
-      if (nurStudio) { const sig = u => u.items.map(it => it.k && it.k.id).join(); const L = v.units.length, pr = L === 4 ? [[0, 2], [1, 3]] : L === 6 ? [[0, 3], [1, 4], [2, 5]] : [];
-        pr.forEach(([a, b]) => { if (sig(v.units[a]) === sig(v.units[b])) add('A und B gleich', key + ' ' + v.units[a].n); }); continue; }
-      v.units.forEach(u => {
-        const mu = u.items.filter(it => it.k).map(it => P.genMuster(it.k)), d = mu.filter((x, i) => mu.indexOf(x) !== i);
-        if (d.length) add('N3 Bewegung doppelt', key + ' ' + u.n + ' ' + d.join());
-        if (u.items.length > Math.floor(m / 15) + 3) add('N3 zu viele Übungen', key + ' ' + u.n + ' ' + u.items.length);
-        const dz = x => u.items.filter(it => it.k && new RegExp('^' + x).test(it.k.mu)).length;   // Abnahme N4: Oberkörpertag mit drei Drückübungen gegen ein Rudern
-        if (!/^Drücken/.test(u.n) && dz('druecken') - dz('ziehen') >= 2) add('zwei Drückübungen mehr als Züge', key + ' ' + u.n);
-      });
-      const fm = [].concat(...f.map(x => FM[x])); if (!fm.length) continue;
-      const bd = P.genBaender(g), ist = {}; Object.keys(bd).forEach(G => { ist[G] = v.units.reduce((s, u) => s + u.items.reduce((a, it) => a + (it.k ? it.sets * anteil(it.k, MUS[G]) : 0), 0), 0); });
-      const rest = Object.keys(bd).filter(G => fm.indexOf(G) < 0).map(G => ist[G]).sort((a, b) => a - b), mitte = (rest[(rest.length - 1) >> 1] + rest[rest.length >> 1]) / 2;
-      const tw = v.units.length * m, aus = m <= 30 || v.units.length <= 2 || (z === 'k' && tw <= 135);
-      /* zwei Schwerpunkte (Abnahme N4, Runde 1): Kraft bis 180 min (die Hauptübungen füllen zwei von drei Einheiten) ganz ausgenommen; mit Schultern (drei oder vier Schwerpunkt-
-         Muskeln in Einheiten mit höchstens Minuten / 15 + 3 Übungen) nie unter der Mitte, Mitte + 2 aber nicht für jeden */
-      const aus2 = paare && z === 'k' && tw <= 180, mitS = paare && f.indexOf('schultern') >= 0;
-      fm.forEach(G => { const w = ist[G], unter = w < mitte - 1e-9, nicht2 = tw > 135 && w < Math.min(bd[G][1], mitte + 2) - 1e-9;
-        if (unter || nicht2) { if (aus || aus2 || (!unter && mitS)) frei++; else add(unter ? 'N4 Schwerpunkt unter der Mitte' : 'N4 Schwerpunkt nicht Mitte + 2', key + ' ' + G + ' ' + w + ' Mitte ' + mitte); } });
-    }
-    return { n, frei, out };
-  }, [nurStudio, paare]);
-  const r15 = await pruefN(o15.page, false), zeig = r => Object.keys(r.out).map(k => r.out[k].length + ' ' + k + ': ' + r.out[k].slice(0, 3).join(' · ')).join('\n            ');
-  P.ok('N3: ' + r15.n + ' Pläne, je Einheit jede Bewegung einmal, höchstens Minuten / 15 + 3 Übungen', r15.n === 5400 && !r15.out['N3 Bewegung doppelt'] && !r15.out['N3 zu viele Übungen'], zeig(r15));
-  P.ok('Drücken und Ziehen: keine Einheit (außer dem Drücken-Tag) mit zwei Drückübungen mehr als Zügen', !r15.out['zwei Drückübungen mehr als Züge'], zeig(r15));
-  P.ok('N4: Schwerpunkt über 135 min die Woche mindestens Mitte der übrigen + 2, nie unter der Mitte (ausgenommen 30 min, zwei Tage, Kraft bis 135 min)', !r15.out['N4 Schwerpunkt unter der Mitte'] && !r15.out['N4 Schwerpunkt nicht Mitte + 2'], zeig(r15));
-  /* 4725 Pläne mit Schwerpunkt, 6075 Schwerpunkt-Muskeln; Stand 13.12.: 183 ausgenommen (fast alle 30 min mit Schwerpunkt Schultern oder Bauch). Wächst die Zahl, ist etwas schlechter geworden. */
-  P.ok('… die Ausnahmen bleiben selten (höchstens 200 von 6075 Schwerpunkt-Muskeln)', r15.frei <= 200, String(r15.frei));
-  /* Zwei Schwerpunkte (21 Paare; Abnahme N4, Runde 1: 58 Pläne verfehlten die Regel, ungetestet) */
-  const r15p = await pruefN(o15.page, false, true);
-  P.ok('N4: zwei Schwerpunkte (' + r15p.n + ' Pläne ab 3 × 45 min): über 135 min jeder mindestens Mitte + 2, nie unter der Mitte (ausgenommen Kraft bis 180 min; mit Schultern nur „nie unter der Mitte“)',
-    r15p.n === 1008 && !r15p.out['N4 Schwerpunkt unter der Mitte'] && !r15p.out['N4 Schwerpunkt nicht Mitte + 2'], zeig(r15p));
-  P.ok('… die Ausnahmen bleiben selten (höchstens 120 von rund 2300 Schwerpunkt-Muskeln)', r15p.frei <= 120, String(r15p.frei));
-  await o15.browser.close();
-  /* Ohne Verlauf im Studio, Muskelaufbau und Fit, 4 und 6 Tage: Einheit A und B unterscheiden sich (eine andere Variante derselben Bewegung) */
-  const o16 = await oeffnen({ url: 'file://' + path.join(dir, 'index.html'), daten: leer() });
-  const r16 = await pruefN(o16.page, true);
-  P.ok('N4: ohne Verlauf im Studio (Muskelaufbau, Fit; 4 und 6 Tage) sind Einheit A und B nie gleich', r16.n > 0 && !r16.out['A und B gleich'], zeig(r16));
-  await o16.browser.close(); fs.rmSync(dir, { recursive: true, force: true });
   await P.ende(null, []);
 });

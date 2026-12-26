@@ -2280,7 +2280,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v353</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v354</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -3771,7 +3771,7 @@ function normE(o) {
        dlr = Rhythmus der leichten Woche in Wochen (P6); 0 heißt ausdrücklich „nach Bedarf“, fehlt = nie gewählt (der Generator setzt dann einmal 6, außer für Einsteiger). */
     if (o.gen && typeof o.gen === 'object') { const g = o.gen, f = Array.isArray(g.f) ? g.f.filter((x, i) => ['brust', 'ruecken', 'schultern', 'arme', 'beine', 'gesaess', 'bauch'].indexOf(x) >= 0 && g.f.indexOf(x) === i).slice(-2) : [];
       if ([2, 3, 4, 5, 6].indexOf(g.t) >= 0 && [30, 45, 60, 75, 90].indexOf(g.m) >= 0 && ['m', 'k', 'f'].indexOf(g.z) >= 0 && ['a', 'f', 'e'].indexOf(g.e) >= 0 && ['s', 'h', 'k'].indexOf(g.o) >= 0)
-        out.gen = Object.assign({ t: g.t, m: g.m, z: g.z, e: g.e, o: g.o }, f.length ? { f } : {}); }
+        out.gen = Object.assign({ t: g.t, m: g.m, z: g.z, e: g.e, o: g.o }, f.length ? { f } : {}, ['gk', 'ou', 'te', 'ppl'].indexOf(g.sp) >= 0 ? { sp: g.sp } : {}); }
     /* mu (25.12.): wie wichtig ihm welche Muskelgruppe ist, 1 mehr, −1 weniger; normal fehlt (neue Einheiten, Plan-Check) */
     if (o.mu && typeof o.mu === 'object') { const m = {}; ['brust', 'ruecken', 'schultern', 'arme', 'beine', 'gesaess', 'bauch'].forEach(k => { if (o.mu[k] === 1 || o.mu[k] === -1) m[k] = o.mu[k]; }); if (Object.keys(m).length) out.mu = m; }
     if ([0, 4, 5, 6, 8].indexOf(o.dlr) >= 0) out.dlr = o.dlr;
@@ -4409,7 +4409,7 @@ function normTp(o) {
   const g = o.g, zahl = (v, a, b) => typeof v === 'number' && isFinite(v) && v >= a && v <= b, ganz = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, aus = (l, v, s) => l.indexOf(v) >= 0 ? v : s;
   if (!Array.isArray(g.tage) || g.tage.length !== 7 || !Array.isArray(g.n) || g.n.length !== 2 || !g.n.every(v => ganz(v, 0, 7))) return {};
   const mu = {}; for (const k in g.mu || {}) if (/^[a-z]{3,12}$/.test(k) && (g.mu[k] === 1 || g.mu[k] === -1)) mu[k] = g.mu[k];
-  const G = Object.assign({ z: aus(['m', 'b', 'l'], g.z, 'b'), lz: aus(['fit', '5', '10', 'hm'], g.lz, 'fit'), tage: g.tage.map(m => ganz(m, 0, 300) ? m : 0), n: g.n.slice(), mu, sch: (Array.isArray(g.sch) ? g.sch : []).filter((x, i, a) => ['schulter', 'knie', 'ruecken'].indexOf(x) >= 0 && a.indexOf(x) === i), e: aus(['a', 'f', 'e'], g.e, 'f'), o: aus(['s', 'h', 'k'], g.o, 's'), gym: aus(['mein', 'neu'], g.gym, 'mein') }, isKey(g.dat) ? { dat: g.dat } : {}, g.oG ? { oG: 1 } : {}, g.oL ? { oL: 1 } : {}, ganz(g.ne, 0, 20) ? { ne: g.ne } : {});
+  const G = Object.assign({ z: aus(['m', 'b', 'l'], g.z, 'b'), lz: aus(['fit', '5', '10', 'hm'], g.lz, 'fit'), tage: g.tage.map(m => ganz(m, 0, 300) ? m : 0), n: g.n.slice(), mu, sch: (Array.isArray(g.sch) ? g.sch : []).filter((x, i, a) => ['schulter', 'knie', 'ruecken'].indexOf(x) >= 0 && a.indexOf(x) === i), e: aus(['a', 'f', 'e'], g.e, 'f'), o: aus(['s', 'h', 'k'], g.o, 's'), gym: aus(['mein', 'neu'], g.gym, 'mein') }, isKey(g.dat) ? { dat: g.dat } : {}, ['gk', 'ou', 'te', 'ppl'].indexOf(g.sp) >= 0 ? { sp: g.sp } : {}, g.oG ? { oG: 1 } : {}, g.oL ? { oL: 1 } : {}, ganz(g.ne, 0, 20) ? { ne: g.ne } : {});
   const eh = s => { if (!s || typeof s !== 'object' || !ganz(s.d, 0, 6) || !zahl(s.m, 1, 600) || typeof s.i !== 'string' || !s.i) return null;
     const b = Object.assign({ i: s.i.slice(0, 8), d: s.d, m: Math.round(s.m) }, s.x ? { x: 1 } : {}, ganz(s.v, 0, 6) ? { v: s.v } : {}, s.ja ? { ja: 1 } : {});
     if (s.a === 'g') return Object.assign(b, { a: 'g', p: String(s.p || '').slice(0, 40), n: String(s.n || 'Training').slice(0, 40), b: aus([0, 1, 2], s.b, 0), o: s.o ? 1 : 0 }, zahl(s.kurz, 1, 600) ? { kurz: Math.round(s.kurz) } : {});
@@ -8305,9 +8305,12 @@ function genBaender(g) {
   return out;
 }
 const genFokus = g => new Set([].concat.apply([], (g.f || []).map(f => GEN_FM[f] || [])));
+/* Aufteilung zum Wählen (v354), in „Plan erstellen“ und „Training planen“ gleich; darunter steht immer, welche Einheiten es werden */
+const GEN_A = [['', 'Automatisch'], ['gk', 'Ganzkörper'], ['ou', 'Ober/Unter'], ['te', 'Torso/Extremitäten'], ['ppl', 'Drücken/Ziehen/Beine']];
 /* Split nach Tagen (5.2); Einsteiger höchstens vier (INFO) */
 function genSplit(g) {
   const kr = g.z === 'k', t = g.e === 'a' ? Math.min(g.t, 4) : g.t, U = (typ, n) => ({ typ: kr && GEN_EH['k' + typ] ? 'k' + typ : typ, n });
+  const l = g.sp && tpAuf(g.sp, t, (g.f || []).some(f => f === 'beine' || f === 'gesaess')); if (l) return { l: l.map(u => U(u.typ, u.n)), n: TP_AUF[g.sp][0] };   // selbst gewählt (v354)
   if (t === 2) return { l: [U('gkA', 'Ganzkörper A'), U('gkB', 'Ganzkörper B')], n: 'Ganzkörper' };
   if (t === 3) return g.e === 'a' ? { l: [U('gkA', 'Ganzkörper A'), U('gkB', 'Ganzkörper B'), U('gkC', 'Ganzkörper C')], n: 'Ganzkörper' }
     : { l: [U('ok', 'Oberkörper'), U('uk', 'Unterkörper'), U('gkA', 'Ganzkörper')], n: 'Ober-, Unter-, Ganzkörper' };
@@ -8655,7 +8658,7 @@ function genPlan(g) {
   /* Trainingsplan (25.12.): Mit bis zu sieben Schwerpunkten blieb Zeit frei, weil „2 über der Mitte der übrigen“ die übrigen klein hielt (Brust 6 Sätze bei 10 freien Minuten). Was noch frei ist, bekommt der Rest,
      bis an sein Band, aber nie mehr als der kleinste Schwerpunkt */
   if (g.eh) { const lo = Math.min(99, ...[...c.fm].filter(F => bd[F]).map(F => genWoche(units, F))); genRunden(units, c, GEN_REIHE.filter(G => bd[G] && !c.fm.has(G)), G => Math.min(bd[G][0], lo), true); }
-  return { g, c, bd, units, name: sp.n, kurz: g.e === 'a' && g.t > 4 };
+  return { g, c, bd, units, name: sp.n, kurz: g.e === 'a' && g.t > 4 && units.length === 4 };
 }
 /* Vorwahl ohne frühere Antworten: Tage = Einheiten je Woche der letzten 8 Wochen (seit seiner ersten Einheit, wenn das kürzer ist), sonst 3; Minuten = Mitte seiner Dauer (ab 10 min),
    sonst 60; Fortgeschritten ab 8 Wochen Training, sonst Einsteiger; Muskelaufbau, Studio, kein Schwerpunkt */
@@ -8680,10 +8683,15 @@ let gS = null;
 function openG() { gS = { g: genVorwahl(), plan: null }; paintG(); openDlg(gdlg); gdlg.scrollTop = 0; }
 const genChips = (k, l, an, lab) => '<div class="card es-start"><div class="chips" role="group" aria-label="' + lab + '">' +
   l.map(q => '<button type="button" class="chip" data-g="' + k + '" data-v="' + q[0] + '" aria-pressed="' + an(q[0]) + '">' + q[1] + '</button>').join('') + '</div></div>';
+/* Unter der Wahl: was es wird, und warum es anders kommt als gewählt */
+function genAufSatz(g) {
+  const w = TP_AUF[g.sp], t = g.e === 'a' ? Math.min(g.t, 4) : g.t, l = genSplit(g).l.map(u => u.n).join(', ');
+  return (w && t < w[1] ? '„' + w[0] + '“ geht ab ' + (w[1] === 2 ? 'zwei' : 'drei') + ' Tagen, vorher teilt Stride. selbst auf: ' : w && t > w[2] ? w[0] + ' geht höchstens dreimal die Woche, zwischen zwei Beintagen liegt einer frei: ' : '') + l + '.';
+}
 function genFragenHTML() {
   const g = gS.g;
   return secHTML('Tage je Woche') + genChips('t', GEN_T.map(t => [t, String(t)]), v => v === g.t, 'Tage je Woche') +
-    secHTML('Minuten je Einheit') + genChips('m', GEN_M.map(m => [m, String(m)]), v => v === g.m, 'Minuten je Einheit') +
+    secHTML('Minuten je Einheit') + genChips('m', GEN_M.map(m => [m, String(m)]), v => v === g.m, 'Minuten je Einheit') + secHTML('Aufteilung') + genChips('sp', GEN_A, v => v === (g.sp || ''), 'Aufteilung') + '<p class="note">' + genAufSatz(g) + '</p>' +
     secHTML('Ziel') + genChips('z', GEN_Z, v => v === g.z, 'Ziel') + secHTML('Erfahrung') + genChips('e', GEN_E, v => v === g.e, 'Erfahrung') +
     secHTML('Ort') + genChips('o', GEN_O, v => v === g.o, 'Ort') + secHTML('Schwerpunkt', 'bis zu zwei') + genChips('f', GEN_F, v => g.f.indexOf(v) >= 0, 'Schwerpunkt, bis zu zwei');
 }
@@ -8765,7 +8773,7 @@ gdlg.addEventListener('click', e => {
   const c = e.target.closest('[data-g]');
   if (c && !gS.plan) { const k = c.dataset.g, v = c.dataset.v, g = gS.g;
     if (k === 'f') { const i = g.f.indexOf(v); if (i >= 0) g.f.splice(i, 1); else { g.f.push(v); if (g.f.length > 2) g.f.shift(); } }   // ein dritter nimmt den ersten heraus
-    else g[k] = k === 't' || k === 'm' ? +v : v;
+    else if (k === 'sp' && !v) delete g.sp; else g[k] = k === 't' || k === 'm' ? +v : v;
     haptik('wahl'); return paintG(); }
   const t = e.target.closest('[data-gv]'); if (t && gS.plan) genTausch(t.dataset.gv);
 });
@@ -8787,7 +8795,7 @@ gwdlg.addEventListener('click', e => { if (e.target === gwdlg) closeDlg(gwdlg); 
    Sind danach (oder nach dem Löschen einer Einheit) nur noch Einheiten eines früheren Plans im Plan, heißt er wieder wie damals (pn an den Einheiten; „Plan“ = ohne eigenen Namen). */
 /* N4: Ist die letzte Einheit gelöscht und hieß der Plan wie ein erzeugter Split, fällt der Name weg (sonst hieß der leere Plan weiter „Ober- und Unterkörper“). Ein Name, den er selbst
    gegeben hat, bleibt. */
-const GEN_NAMEN = ['Trainingsplan', 'Ganzkörper', 'Ober-, Unter-, Ganzkörper', 'Ober- und Unterkörper', 'Fünfer-Split', 'Drücken, Ziehen, Beine'];
+const GEN_NAMEN = ['Trainingsplan', 'Ganzkörper', 'Ober-, Unter-, Ganzkörper', 'Ober- und Unterkörper', 'Fünfer-Split', 'Drücken, Ziehen, Beine', 'Torso und Extremitäten'];
 const genPnWeg = () => K.pn && GEN_NAMEN.indexOf(K.pn) >= 0 ? { pn: null } : {};
 const kPnZurueck = ids => { const l = ids.map(id => K.plans[id] && K.plans[id].pn); if (!l.length || !l[0] || l.some(x => x !== l[0])) return {};
   const v = l[0] === 'Plan' ? null : l[0]; return (K.pn || null) === v ? {} : { pn: v }; };
@@ -8828,7 +8836,17 @@ function tpMenge(z, tage, eigene) {
   const e = Math.min(eigene, z === 'l' ? 3 : 6, Math.max(1, n));   // seine Einheiten; reicht die Woche nicht für alle, sind die dran, die am längsten warten
   return [e, Math.max(z === 'm' ? (n > e ? 1 : 0) : 1, Math.min(l + Math.max(0, g - e), z === 'l' ? 4 : z === 'b' ? 3 : 2))];
 }
-/* Aufteilung neuer Einheiten; sobald gelaufen wird, liegen die Beine möglichst auf einem Tag (Abstand zum harten Lauf; Häufigkeit ist fürs Wachsen egal, Pelland 2026). typ: Bausteine des Generators (GEN_EH) */
+/* Aufteilung, die er selbst wählt (v354, sein Auftrag 26.12.: „aufteilung selbst wählen im generator“): Name, wenigstens und höchstens so viele Einheiten je Woche. Ganzkörper höchstens drei, denn zwischen zwei
+   Beintagen liegt einer (tpRegel); mit den anderen sind es auch bei sechs Einheiten nie mehr als drei Beintage. Gilt für „Training planen“ (tpMuster) und „Plan erstellen“ (genSplit) */
+const TP_AUF = { gk: ['Ganzkörper', 1, 3], ou: ['Ober- und Unterkörper', 2, 6], te: ['Torso und Extremitäten', 2, 6], ppl: ['Drücken, Ziehen, Beine', 3, 6] };
+/* Die Einheiten dazu, oder null, wenn n dafür zu wenig ist. mehr: Beine oder Gesäß sind ihm wichtig, dann haben sie bei ungerader Zahl eine mehr */
+function tpAuf(sp, n, mehr) {
+  const w = TP_AUF[sp]; if (!w || n < w[1]) return null; n = Math.min(n, w[2]);
+  const paar = { ou: ['ok', 'uk'], te: ['to', 'ba'] }[sp], ty = sp === 'gk' ? ['gkA', 'gkB', 'gkC'].slice(0, n) : paar ? Array.from({ length: n }, (_, i) => paar[(i + (mehr && n % 2 ? 1 : 0)) % 2]) : n === 5 ? ['ok', 'uk', 'dr', 'zi', 'uk'] : ['dr', 'zi', 'uk'].concat(n === 6 ? ['dr', 'zi', 'uk'] : n === 4 ? [mehr ? 'uk' : 'ok'] : []);
+  const name = t => /^gk/.test(t) ? 'Ganzkörper' : { ok: 'Oberkörper', uk: sp === 'ppl' ? 'Beine' : 'Unterkörper', dr: 'Drücken', zi: 'Ziehen', to: 'Torso', ba: 'Extremitäten' }[t], nn = ty.map(name);
+  return ty.map((t, i) => ({ typ: t, n: nn[i] + (nn.filter(x => x === nn[i]).length > 1 ? ' ' + 'ABC'[nn.slice(0, i).filter(x => x === nn[i]).length] : ''), b: /^(gk|uk|ba)/.test(t) ? 2 : 0, o: /^(uk|ba)$/.test(t) ? 0 : 1, neu: 1 }));
+}
+/* Aufteilung neuer Einheiten ohne eigene Wahl; sobald gelaufen wird, liegen die Beine möglichst auf einem Tag (Abstand zum harten Lauf; Häufigkeit ist fürs Wachsen egal, Pelland 2026). typ: Bausteine des Generators (GEN_EH) */
 function tpAufteilung(n, g, laeufe) {
   const w = (g.mu || {}).beine === -1, mehr = (g.mu || {}).beine === 1 || (g.mu || {}).gesaess === 1, U = (typ, name, b, o) => ({ typ, n: name, b, o, neu: 1 });
   if (n <= 1) return [[U('gkA', 'Ganzkörper', 2, 1)]];
@@ -8947,13 +8965,14 @@ function tpLegen(bau, tage, fest, o) {
 }
 /* Was zuerst wegfällt, wenn nicht alles Platz hat: das Unwichtigste fürs Ziel */
 const tpWert = (s, z) => s.t === 'wk' ? 99 : s.a === 'g' ? { m: 4, b: 3, l: 1.4 }[z] + (s.b === 2 ? (z === 'l' ? 1 : 0.2) : 0) : s.h ? { m: 1.6, b: 2.9, l: 3 }[z] : s.l ? { m: 1.7, b: 2.6, l: 3.2 }[z] : { m: 0.8, b: 1, l: 1.5 }[z];
+/* o.gymV (selbst gewählte Aufteilung): Vor jeder Gym-Einheit fallen Läufe weg, eine Aufteilung ohne ihre Beine wäre keine */
 function tpPasst(bau, tage, fest, z, o) {
   const ganz = tpLegen(bau, tage, fest, o); if (ganz) return { x: ganz.x, k: ganz.k, weg: [] };
-  const n = bau.length, w = bau.map(s => tpWert(s, z)), wahl = [], frei = tage.map((m, d) => d < (o.ab || 0) ? 0 : m), sum = frei.reduce((a, m) => a + m, 0), nF = frei.filter(m => m >= 20).length;
+  const n = bau.length, w = bau.map(s => tpWert(s, z) + (o.gymV && s.a === 'g' ? 50 : 0)), wahl = [], frei = tage.map((m, d) => d < (o.ab || 0) ? 0 : m), sum = frei.reduce((a, m) => a + m, 0), nF = frei.filter(m => m >= 20).length;
   const kann = l => l.filter(s => s.a === 'g').length <= nF && l.filter(s => s.a === 'l').length <= nF && l.reduce((a, s) => a + tpMind(Object.assign({}, s, { soll: s.soll || s.m }), z), 0) <= sum + 99 * l.filter(s => s.fd != null).length;   // schnelle Absage, bevor alle Tage durchprobiert werden
   for (let m = 1; m < 1 << n; m++) { let v = 0; for (let i = 0; i < n; i++) if (m >> i & 1) v += w[i]; wahl.push([m, v]); }
   wahl.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
-  for (const [m] of wahl) { const l = bau.filter((_, i) => !(m >> i & 1)), r = kann(l) && tpLegen(l, tage, fest, o); if (r) return { x: r.x, k: r.k, weg: bau.filter((_, i) => m >> i & 1) }; }
+  for (const [m, v] of wahl) { if (o.gymV && v >= 50) break; const l = bau.filter((_, i) => !(m >> i & 1)), r = kann(l) && tpLegen(l, tage, fest, o); if (r) return { x: r.x, k: r.k, weg: bau.filter((_, i) => m >> i & 1) }; }
   return { x: fest, k: 0, weg: bau };
 }
 /* Nach dem Legen passen die Läufe in die Minuten ihres Tags: weniger Wiederholungen, kürzer, nie länger */
@@ -8969,13 +8988,24 @@ function tpZuschnitt(s, z2T, tagM) {
 function tpMuster(g, ein) {
   const tage = g.tage, nT = tage.filter(m => m >= 20).length, max = Math.max(...tage), eigen = g.gym === 'mein' && ein.length, [ng, nl] = (([a, b]) => [g.oG ? 0 : a, g.oL ? 0 : b])(tpMenge(g.z, nT, eigen ? ein.length : 0)), [lm] = TP_LANG[g.lz || 'fit'];
   const lauf = Array.from({ length: nl }, (_, i) => i === 0 ? { a: 'l', t: g.lz === 'fit' ? 'z2' : 'll', l: 1, m: Math.min(lm, max) } : i === 1 || i === 3 ? { a: 'l', t: 'is', h: 1, m: Math.min(42, max) } : { a: 'l', t: 'z2', m: Math.min(45, max) });
-  const gym = eigen ? [ein.slice(0, ng).map(e => ({ a: 'g', p: e.id, n: e.n, b: e.b, o: e.o, m: Math.min(e.m, max), g: e.w }))] : tpAufteilung(ng, g, nl).map(l => l.map(u => Object.assign({ a: 'g', m: Math.min({ m: 90, b: 75, l: 50 }[g.z], max) }, u)));
-  let best = null; gym.forEach(gy => { const r = tpPasst(gy.concat(lauf).map((s, i) => Object.assign({ i }, s)), tage, [], g.z, { kreis: true, z: g.z }); if (!best || r.weg.length < best.weg.length || (r.weg.length === best.weg.length && r.k < best.k - 1e-9)) best = r; });
-  const x = best.x.slice().sort((a, b) => a.d - b.d), gw = best.weg.filter(q => q.a === 'g').length, lw = best.weg.filter(q => q.a === 'l').length, eng = nT < best.x.length + best.weg.length, h = [];
+  const mit1 = u => Object.assign({ a: 'g', m: Math.min({ m: 90, b: 75, l: 50 }[g.z], max) }, u), mit = l => l.map(mit1);
+  const gym = eigen ? [ein.slice(0, ng).map(e => ({ a: 'g', p: e.id, n: e.n, b: e.b, o: e.o, m: Math.min(e.m, max), g: e.w }))] : tpAufteilung(ng, g, nl).map(mit);
+  const passt = (gy, la, gymV) => tpPasst(gy.concat(la).map((s, i) => Object.assign({ i }, s)), tage, [], g.z, { kreis: true, z: g.z, gymV }), zahl = (l, a) => l.filter(q => q.a === a).length;
+  let best = null; gym.forEach(gy => { const r = passt(gy, lauf); if (!best || r.weg.length < best.weg.length || (r.weg.length === best.weg.length && r.k < best.k - 1e-9)) best = r; });
+  /* Seine Aufteilung: so viele Einheiten wie ohne Wahl, mindestens so viele, wie sie braucht. Läufe weichen zuerst, aber nur, soweit das Ziel es zulässt (Beides mindestens einer, Ausdauer zwei). Geht es nicht,
+     teilt der Plan selbst auf und sagt, warum */
+  const h = [], sw = !eigen && ng ? TP_AUF[g.sp] : null; let au = '', gw = zahl(best.weg, 'g'), lw = zahl(best.weg, 'l');
+  if (sw) {
+    const [name, lo, hi] = sw, mu = g.mu || {}, soll = clamp(ng, lo, hi), la = zahl(best.x, 'l'), brauch = Math.min(la, { m: 0, b: 1, l: 2 }[g.z]), bau = n => tpAuf(g.sp, n, mu.beine === 1 || mu.gesaess === 1).map(mit1);
+    for (let n = Math.min(soll, nT); n >= lo && !au; n--) { const r = passt(bau(n), lauf, true); if (zahl(r.weg, 'g') || zahl(r.x, 'l') < brauch) continue; au = g.sp; best = r; gw = soll - n; const k = la - zahl(r.x, 'l');
+      if (ng > hi) h.push(name + ' geht höchstens dreimal die Woche: Zwischen zwei Beintagen liegt einer frei.'); if (k > 0) h.push('Mit dieser Aufteilung ' + (k > 1 ? 'passen ' + k + ' Läufe' : 'passt ein Lauf') + ' weniger in deine Woche.'); lw = k > 0 ? 0 : zahl(r.weg, 'l'); }
+    if (!au) h.push('„' + name + '“ passt nicht in deine Woche: ' + (nT < lo ? 'Dafür brauchst du mindestens ' + (lo === 2 ? 'zwei' : 'drei') + ' Tage.' : brauch && !zahl(passt(bau(lo), [], true).weg, 'g') ? 'Dann bliebe zu wenig Platz zum Laufen.' : 'Dafür fehlt Zeit.') + ' Der Plan teilt selbst auf.');
+  }
+  const x = best.x.slice().sort((a, b) => a.d - b.d), eng = nT < best.x.length + best.weg.length, as = h.length;   // as: so viele Sätze gehören zur gewählten Aufteilung
   if (gw && !eigen) h.push((gw > 1 ? gw + ' Gym-Einheiten' : 'Eine Gym-Einheit') + ' weniger, als ideal wäre: ' + (eng ? 'Dafür fehlt ein Tag oder Zeit.' : 'Deine Tage liegen zu dicht beieinander.'));
   if (lw) h.push((lw > 1 ? lw + ' Läufe' : 'Ein Lauf') + ' weniger, als ideal wäre: ' + (eng ? 'Dafür fehlt ein Tag oder mehr Zeit an einem Gym-Tag.' : 'Zwischen Beinen und hartem Lauf fehlt ein Tag.'));
   const n = [x.filter(q => q.a === 'g').length, x.filter(q => q.a === 'l').length]; if (eigen && n[0] < ein.length) h.push('In deine Woche passen ' + n[0] + ' deiner ' + ein.length + ' Einheiten. Der Rest rückt nach, die am längsten wartet zuerst.');
-  return { n, h, neu: eigen ? [] : x.filter(q => q.a === 'g').map((q, _, l) => ({ typ: q.typ, n: / [AB]$/.test(q.n) && l.filter(y => y.n.slice(0, -2) === q.n.slice(0, -2)).length < 2 ? q.n.slice(0, -2) : q.n, b: q.b, o: q.o, m: q.m, d: q.d })), woche: x };
+  return { n, h, au, as: h.slice(0, as + (au && gw ? 1 : 0)), neu: eigen ? [] : x.filter(q => q.a === 'g').map((q, _, l) => ({ typ: q.typ, n: / [A-C]$/.test(q.n) && l.filter(y => y.n.slice(0, -2) === q.n.slice(0, -2)).length < 2 ? q.n.slice(0, -2) : q.n, b: q.b, o: q.o, m: q.m, d: q.d })), woche: x };
 }
 /* Eine ganze Woche ab Montag mo. c: Stand { g Antworten samt n aus dem Muster, l Läufe, vd, ein Einheiten [{ id, n, b, o, m, zu letzter Tag, w gewohnter Wochentag }], mk Zeichen (tpZeichen), ab Montag des ersten Blocks,
    vorW Woche davor, fest schon Liegendes (getan, Wochenende davor mit d < 0), ab0 erster freier Tag, kr letzter Tag einer Krankheit, nr Zahl der harten Läufe bisher, hz geschaffte Stufen } */
@@ -9336,12 +9366,22 @@ function tpFragenHTML() {
   if (gym && g.gym === 'neu') h += secHTML('Worauf kommt es dir an?') + tpMuHTML() + secHTML('Erfahrung') + tpChips('e', GEN_E, v => v === g.e, 'Erfahrung') + secHTML('Ort') + tpChips('o', GEN_O, v => v === g.o, 'Ort');
   if (lauf) h += secHTML('Laufen') + tpChips('lz', TP_LZ, v => v === g.lz, 'Ziel beim Laufen') + (g.lz !== 'fit' ? '<div class="card es-start"><label class="es-geb"><span>Rennen am</span><input type="date" id="tp-dat" min="' + todayKey() + '" value="' + (isKey(g.dat) ? g.dat : '') + '"></label><p class="note">Ohne Datum läuft der Plan einfach weiter.</p></div>' : '');
   h += secHTML('Wann kannst du?', 'Minuten je Tag') + '<div class="card tp-tage" role="group" aria-label="Minuten je Wochentag">' + DAYS.map((n, i) => '<button type="button" data-tf="tag" data-v="' + i + '" aria-label="' + DAYS_LONG[i] + ', ' + (g.tage[i] ? g.tage[i] + ' Minuten' : 'frei') + ', ändern"><span>' + n + '</span><u class="' + (g.tage[i] ? 'an' : '') + '">' + (g.tage[i] || '–') + '</u></button>').join('') + '</div>';
+  if (gym && g.gym === 'neu') h += secHTML('Aufteilung') + tpChips('sp', GEN_A, v => v === (g.sp || ''), 'Aufteilung') + '<p class="note">' + esc(tpAufSatz()) + '</p>';   // nach den Tagen: Von ihnen hängt ab, was geht
   h += secHTML('Muss etwas geschont werden?') + tpChips('sch', [['', 'Nein'], ['schulter', 'Schulter'], ['knie', 'Knie'], ['ruecken', 'Unterer Rücken']], v => v ? g.sch.indexOf(v) >= 0 : !g.sch.length, 'Schonen') + (g.sch.length ? '<p class="note">Neue Einheiten lassen belastende Übungen weg' + (g.sch.indexOf('knie') >= 0 ? ', der lange Lauf wächst langsamer' : '') + '. Bei Schmerzen, die bleiben: zum Arzt.</p>' : '');
   return h;
 }
 /* Vorschau rechnen. Neue Einheiten: Aufteilung und Minuten aus dem Muster, die Übungen aus dem Generator (genPlan) */
-function tpPlane() {
+function tpAntw() {
   const g = JSON.parse(JSON.stringify(tpF.g)), tk = todayKey(); delete g.oG; delete g.oL; g.mu = Object.assign({}, E.mu || {}); if (!istAn('kraft')) { g.oG = 1; g.gym = 'mein'; g.z = 'l'; } if (!istAn('cardio')) { g.oL = 1; g.z = 'm'; } if (g.lz === 'fit' || !isKey(g.dat) || g.dat <= tk) delete g.dat;
+  return g;
+}
+/* Unter der Aufteilung (v354): welche Einheiten es mit seinen Tagen werden, davor die Sätze, warum es anders kommt als gewählt */
+function tpAufSatz() {
+  const g = tpAntw(); if (!g.tage.some(m => m >= 20)) return ''; const m = tpMuster(g, []), l = m.neu.map(u => u.n).join(', '), vor = m.as.map(t => t + ' ').join(''); if (!l) return vor + 'Mit diesen Tagen passt kein Gym in deine Woche.';
+  return vor + 'Das wird: ' + l + (m.n[1] ? ', dazu ' + (m.n[1] > 1 ? m.n[1] + ' Läufe' : 'ein Lauf') : '') + '.';
+}
+function tpPlane() {
+  const g = tpAntw(), tk = todayKey();
   const m = tpMuster(g, g.gym === 'mein' ? tpEinheiten() : []); g.n = m.n; let ein = tpEinheiten(), gen = null;
   if (g.gym === 'neu' && m.neu.length) { gen = genPlan(tpGenG(g, m.neu)); ein = m.neu.map((u, i) => Object.assign({ id: 'neu' + i, n: u.n }, tpBeine(gen.units[i].items), { m: Math.max(20, genMin(gen.units[i])), zu: '', w: u.d }));   /* Beine so, wie die Übungen es sagen: Ab der zweiten Woche liest der Plan sie genauso */ }
   const so = wd(parseKey(tk)), mo = so >= 5 && !(tpDa() && (T.tp.w || {})[tpMo()]) ? tpTag(tpMo(), 7) : tpMo();   // am Wochenende beginnt der Plan mit der nächsten Woche
@@ -9467,7 +9507,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 tpdlg.addEventListener('click', e => {
   const t = e.target.closest('[data-tf]'); if (!t || !tpF || tpF.v) return; const k = t.dataset.tf, v = t.dataset.v, g = tpF.g;
   if (k === 'tag') return openZ({ titel: DAYS_LONG[+v], wert: g.tage[+v], einheit: 'min', liste: [0, 20, 30, 45, 60, 75, 90, 105, 120, 150, 180], text: x => x ? x + ' min' : 'Frei', wort: [0], nurListe: true, dann: x => { g.tage[+v] = x; paintTp(); } });
-  if (k === 'mu') { const m = Object.assign({}, E.mu || {}, { [t.dataset.m]: +v || null }); setE({ mu: m }); } else if (k === 'sch') { if (!v) g.sch = []; else { const i = g.sch.indexOf(v); if (i >= 0) g.sch.splice(i, 1); else g.sch.push(v); } } else g[k] = v;
+  if (k === 'mu') { const m = Object.assign({}, E.mu || {}, { [t.dataset.m]: +v || null }); setE({ mu: m }); } else if (k === 'sch') { if (!v) g.sch = []; else { const i = g.sch.indexOf(v); if (i >= 0) g.sch.splice(i, 1); else g.sch.push(v); } } else if (k === 'sp' && !v) delete g.sp; else g[k] = v;
   haptik('wahl'); paintTp();
 });
 tpdlg.addEventListener('change', e => { if (e.target.id === 'tp-dat' && tpF) { if (isKey(e.target.value)) tpF.g.dat = e.target.value; else delete tpF.g.dat; } });
@@ -14194,7 +14234,7 @@ function svGym() {
     ausstattung: E.ger ? GER_WAHL.filter(q => gerAn(q[0])).map(q => q[1]).concat(['Körpergewicht']) : undefined,
     nie_vorschlagen: E.nie ? E.nie.map(nieName) : undefined,
     /* P4: seine letzten Antworten im Blatt „Plan erstellen“ und die Einheiten im Archiv, nur wenn es sie gibt */
-    plan_erstellen: E.gen ? Object.assign({ tage: E.gen.t, minuten: E.gen.m, ziel: GEN_Z.find(q => q[0] === E.gen.z)[1], erfahrung: GEN_E.find(q => q[0] === E.gen.e)[1], ort: GEN_O.find(q => q[0] === E.gen.o)[1] },
+    plan_erstellen: E.gen ? Object.assign({ tage: E.gen.t, minuten: E.gen.m, aufteilung: E.gen.sp ? TP_AUF[E.gen.sp][0] : 'automatisch', ziel: GEN_Z.find(q => q[0] === E.gen.z)[1], erfahrung: GEN_E.find(q => q[0] === E.gen.e)[1], ort: GEN_O.find(q => q[0] === E.gen.o)[1] },
       E.gen.f ? { schwerpunkt: E.gen.f.map(f => GEN_F.find(q => q[0] === f)[1]) } : {}) : undefined,
     archiv: (l => l.length ? l.map(pl => pl.n) : undefined)(kArchiv()),
     /* P5: Übungen im Plan, die seit drei Einheiten nicht vorankommen (exStill, wie die Zeile im Blatt der Übung), und die Schalter der Empfehlung, nur wenn er sie umgestellt hat */
