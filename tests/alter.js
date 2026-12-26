@@ -8,11 +8,11 @@ const pad = n => String(n).padStart(2, '0'), keyOf = d => d.getFullYear() + '-' 
 const parseKey = k => { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); }, addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const dayNum = k => { const p = k.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 86400000; }, isKey = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k);
 
-/* 200 Tage gleichbleibend: Ruhepuls 55, 9.000 Schritte, 30 Trainingsminuten, 6:50 h Schlaf um 23:00–6:00 (jede Nacht gleich), VO2max 50 jede Woche, Gym Mo und Do je 60 min */
+/* 200 Tage gleichbleibend: Ruhepuls 55, 9.000 Schritte, 30 Ring-Minuten (an Gym-Tagen 90, der Ring zählt das Gym mit), 6:50 h Schlaf um 23:00–6:00 (jede Nacht gleich), VO2max 50 jede Woche, Gym Mo und Do je 60 min */
 function tage(f) {
   const kp = {}, vo = {}, log = {}, meta = {};
   for (let i = 0; i < 200; i++) { const dt = new Date(2026, 11, 10 - i, 12), d = keyOf(dt), b = dt.getTime() - 12 * 36e5;
-    kp[d] = Object.assign({ rp: 55, sc: 9000, ex: 30, sl: 410, na: b - 1 * 36e5, nb: b + 6 * 36e5 }, f ? f(i) : {});
+    kp[d] = Object.assign({ rp: 55, sc: 9000, ex: dt.getDay() === 1 || dt.getDay() === 4 ? 90 : 30, sl: 410, na: b - 1 * 36e5, nb: b + 6 * 36e5 }, f ? f(i) : {});
     if (i % 7 === 0) vo[d] = 50; if (dt.getDay() === 1 || dt.getDay() === 4) { log[d] = { x1: [[80, 8]] }; meta[d] = { dur: 3600 }; } }
   return { kp, vo, log, meta };
 }
@@ -36,9 +36,9 @@ lauf(async () => {
     [[30, 64.1, 67.5], [60, 61.8, 63.8], [70, 58.5, 62.3]].forEach(([a, mm, w]) => { nah('Ruhepuls-Median der Uhr, Mann ' + a, q('rp').nul(m(a)), mm, 0.1); nah('… Frau ' + a, q('rp').nul(m(a, 'w')), w, 0.15); });
     nah('Apples Beispiel: Frau 30, VO2max 38 → −2,9 Jahre', j('vo', 38, m(30, 'w')), -2.9, 0.05);
     nah('VO2max: Apples Grenze 13 darüber → −4', j('vo', 37.06 + 13, m(30)), -4, 0.02); nah('… weiter zählt nichts', j('vo', 70), -4, 1e-9); nah('… 13 darunter → +4', j('vo', 20), 4, 1e-9);
-    nah('Ruhepuls: 10 Schläge über dem Median = 10 · ln 1,09 = 0,86', j('rp', 74.1), 0.8618, 0.005);
+    nah('Ruhepuls: 10 Schläge über dem Median = 10 · ln 1,09 = 0,86', j('rp', 74.1), 0.8618, 0.005); nah('… unter 45 zählt nichts mehr, dort beginnt die Kurve der Studie (v353)', j('rp', 38), j('rp', 45), 1e-9); nah('… 46 aber noch', j('rp', 46) - j('rp', 45), 0.0862, 0.001);
     nah('Schritte 7.000 zählen 0', j('sc', 7000), 0); nah('Schritte 2.000: −10 · ln 0,53 = 6,35', j('sc', 2000), 6.3488, 0.001); nah('Schritte 4.500 (Mitte): 10 · ln(0,765 ÷ 0,53) = 3,67', j('sc', 4500), 3.67, 0.005);
-    nah('Schritte unter 60: 10.900 → 10 · ln(0,47 ÷ 0,55) = −1,57', j('sc', 10900), -1.5719, 0.001); nah('… darüber flach', j('sc', 15000), -1.5719, 0.001); nah('Schritte ab 65: über 7.000 nichts mehr', j('sc', 12000, m(65)), 0); nah('… mit 60 die Hälfte: 10 · ln(1 − 0,1455 ÷ 2) = −0,755 (kein Sprung am Geburtstag)', j('sc', 12000, m(60)), -0.7551, 0.001); nah('… mit 55 noch ganz', j('sc', 12000, m(55)), -1.5719, 0.001);
+    nah('Schritte unter 60: 10.000 → 10 · ln(0,47 ÷ 0,55) = −1,57 (v353, bis dahin erst bei 10.900)', j('sc', 10000), -1.5719, 0.001); nah('… 8.500 (Mitte): 10 · ln(1 − 0,1455 ÷ 2) = −0,755', j('sc', 8500), -0.7551, 0.001); nah('… darüber flach', j('sc', 15000), -1.5719, 0.001); nah('Schritte ab 65: über 7.000 nichts mehr', j('sc', 12000, m(65)), 0); nah('… mit 60 die Hälfte: 10 · ln(1 − 0,1455 ÷ 2) = −0,755 (kein Sprung am Geburtstag)', j('sc', 12000, m(60)), -0.7551, 0.001); nah('… mit 55 noch ganz', j('sc', 12000, m(55)), -1.5719, 0.001);
     nah('Trainingsminuten 150 zählen 0', j('ex', 150), 0); nah('… mehr auch nicht (400)', j('ex', 400), 0); nah('… 0 Minuten: −10 · ln 0,745 = 2,94', j('ex', 0), 2.9437, 0.001);
     nah('Kraft ab 40 min zählt 0', j('kr', 250), 0); nah('… keine: −10 · ln 0,85 = 1,63', j('kr', 0), 1.6252, 0.001);
     nah('Schlaf 6:30 gemessen = 7 h erfragt, zählt 0', j('sl', 390), 0); nah('Schlaf 8:30 gemessen zählt 0', j('sl', 510), 0); nah('Schlaf 5:30: 10 · ln 1,06', j('sl', 330), 0.5827, 0.001); nah('Schlaf 9:30: 10 · ln 1,13', j('sl', 570), 1.2222, 0.001); nah('Schlaf: Grenze unten 5:00 (1,5 h · ln 1,06), 4:15 zählt nicht mehr', j('sl', 255), 0.874, 0.001); nah('… oben 10:00 (1,5 h · ln 1,13), 11:00 nicht mehr', j('sl', 660), 1.8333, 0.001);
@@ -63,12 +63,23 @@ lauf(async () => {
     const a = r.alRechne(TK), an = k => a.teile.find(x => x.k === k);
     p.ok('Alter: sieben Teile, echtes Alter 25,7', a && a.teile.length === 7 && Math.abs(a.echt - 25.74) < 0.01, JSON.stringify(a && a.teile.map(x => x.k)) + ' ' + (a && a.echt));
     nah('Alter = echt + Summe der Teile', a.alter, a.echt + a.teile.reduce((s, x) => s + x.j, 0), 1e-9);
-    /* Von Hand: VO2max 50 gegen 38,08 → −3,668; Ruhepuls 55 gegen 64,1 · halb → −0,392; Schritte 9.000 (HR 0,49046) · halb → −0,388; 210 min → 0; Gym 120 min → 0; Schlaf 6:50 → 0; Rhythmus 0 → −1,3257 · halb = −0,663 */
-    nah('Summe von Hand', a.jahre, -3.668 - 0.392 - 0.388 - 0.663, 0.02);
-    gleich('Gewichte: VO2max voll; Ruhepuls, Schritte, Minuten, Rhythmus halb; Kraft und Schlaf drei Viertel', r.AL_G, { vo: 1, rp: 0.5, sc: 0.5, ex: 0.5, kr: 0.75, sl: 0.75, ry: 0.5 });
-    nah('Ruhepuls zählt neben VO2max halb', an('rp').j, q('rp').j(55, m(a.echt)) * 0.5, 1e-9);
+    /* Von Hand (v353): VO2max 50 gegen 38,08 → −3,668; Ruhepuls 55 gegen 64,1 · ¾ → −0,588; Schritte 9.000 (1 − 0,1455 · ⅔ = 0,9030) · halb → −0,510; Ausdauer 210 min → 0; Gym 120 min → 0; Schlaf 6:50 → 0;
+       Rhythmus 0 → −1,3257 · ¾ = −0,994 */
+    nah('Summe von Hand', a.jahre, -3.668 - 0.588 - 0.510 - 0.994, 0.02);
+    gleich('Gewichte (v353): VO2max voll; Ruhepuls, Kraft, Rhythmus drei Viertel; Schritte, Ausdauer, Schlafdauer halb', r.AL_G, { vo: 1, rp: 0.75, sc: 0.5, ex: 0.5, kr: 0.75, sl: 0.5, ry: 0.75 });
+    nah('Ruhepuls zählt neben VO2max zu drei Vierteln', an('rp').j, q('rp').j(55, m(a.echt)) * 0.75, 1e-9);
+    /* v353: Der Ring der Uhr zählt das Gym mit, die 150 Minuten gelten aber für Ausdauer. Je Tag Ring minus Gym, nie unter 0; ohne Gym-Bereich nichts abziehen. 60 Tage bis Do 10.12.: 17 Gym-Tage (Mo, Do) */
+    { const ex = (f, E) => mk(Object.assign({ geb: '2001-03-15', sex: 'm' }, E), tage(f)).alRechne(TK).teile.find(x => x.k === 'ex'), mo = i => [1, 4].includes(new Date(2026, 11, 10 - i, 12).getDay()), g = Array.from({ length: 60 }, (_, i) => mo(i)).filter(Boolean).length;
+      nah('Ausdauer: Gym-Tage Ring 90 − Gym 60 = 30, sonst 30 → 210 je Woche', ex().x, 210, 1e-9); { const n = ex(i => ({ ex: mo(i) ? 60 : 0 })); nah('… nur Gym: 0 Minuten Ausdauer', n.x, 0, 1e-9); nah('… macht 0,5 · 2,9437 = +1,47 älter (bis v352 zählte das Gym als Ausdauer: 0)', n.j, 1.4719, 0.001); }
+      nah('… Ring kleiner als das Gym (Uhr abgelegt): der Tag zählt 0, nie abgezogen', ex(i => ({ ex: mo(i) ? 20 : 30 })).x, 30 * (60 - g) / 60 * 7, 1e-6); nah('… Gym ausgeschaltet: nichts abziehen', ex(i => ({ ex: mo(i) ? 60 : 0 }), { weg: { kraft: 1 } }).x, 60 * g / 60 * 7, 1e-6);
+      nah('… Tage ohne Uhr zählen nicht als 0', ex(i => i % 2 ? { rp: null, na: null, nb: null, sl: null, ex: null } : { ex: 40 + (mo(i) ? 60 : 0) }).x, 280, 1e-9); }
+    /* v353: Die Zeilen ergeben genau die Zahl darüber. 400 erfundene Menschen; je Zeile höchstens eine Zehntelstelle neben dem gerundeten Wert, 0 bleibt 0 */
+    { let z = 7, fund = 0, schief = 0; const zu = (a, b) => { z = (z * 16807) % 2147483647; return a + (b - a) * z / 2147483647; };
+      for (let n = 0; n < 400; n++) { const w = { rp: Math.round(zu(45, 85)), sc: Math.round(zu(2000, 13000)), ex: Math.round(zu(0, 70)), sl: 410 }, v = zu(28, 55), t = tage(i => i < 60 ? w : {}); for (const d in t.vo) t.vo[d] = v; const b = mk({ geb: '1990-06-15', sex: n % 2 ? 'w' : 'm' }, t).alRechne(TK), su = b.teile.reduce((s, x) => s + Math.round(x.z * 10), 0), roh = b.teile.reduce((s, x) => s + Math.round(x.j * 10), 0);
+        if (roh !== Math.round(b.jahre * 10)) schief++; if (su !== Math.round(b.jahre * 10) || b.teile.some(x => Math.abs(x.z - x.j) > 0.15 || (x.j === 0 && x.z !== 0))) fund++; }
+      p.ok('Zeilen ergeben die Summe, auch wo das Runden sonst danebenläge', fund === 0 && schief > 40, fund + ' Funde, ' + schief + ' Fälle, in denen einfaches Runden nicht aufgeht'); }
     { const o = tage(); o.vo = {}; const b = mk({ geb: '2001-03-15', sex: 'm' }, o).alRechne(TK); nah('… ohne VO2max voll', b.teile.find(x => x.k === 'rp').j, q('rp').j(55, m(b.echt)), 1e-9); }
-    nah('Spanne: 5 · 4 ÷ 13 und 0,5 zusammen = 1,62', a.spanne, 1.618, 0.001);
+    nah('Spanne (v353, 19 von 20 Fällen): 1,96 · √((5 · 4 ÷ 13)² + 0,5²) = 3,17', a.spanne, 3.171, 0.001);
     /* 60 Tage: Was davor war, zählt nicht; der letzte VO2max bis 180 Tage davor springt ein, ein älterer nicht */
     { const b = mk({ geb: '2001-03-15', sex: 'm' }, tage(i => i >= 60 ? { rp: 90, sc: 2000 } : {})).alRechne(TK); nah('60 Tage: Werte davor zählen nicht', b.jahre, a.jahre, 1e-9);
       const c = mk({ geb: '2001-03-15', sex: 'm' }, tage(i => i === 59 ? { sc: 60 * 9000 } : {})).alWerte(TK).sc; nah('… der 60. Tag zählt noch', c, 9000 + 9000 * 59 / 60, 1e-6);
@@ -127,20 +138,25 @@ lauf(async () => {
     gleich('sieben Teile, die stärksten Verjünger oben', [zeilen.length, zeilen.slice(0, 2)], [7, ['vo', 'ry']]);
     /* gemeinsame Skala ±4 Jahre, Mitte 50 %, rechts jünger: VO2max −3,67 → 50 + 3,67 ÷ 4 · 50 = 95,9 %; Training 0 → genau Mitte */
     p.ok('Balken: VO2max rechts bei 95,9 %, Trainingsminuten in der Mitte', bal.vo[0] === '−3,7' && Math.abs(bal.vo[1] - 95.9) < 0.3 && bal.vo[2] === 'gut' && bal.ex[0] === '0,0' && bal.ex[1] === 50, JSON.stringify(bal));
-    /* Am meisten: VO2max 50 → 51: 0,31 Jahre (Grenze erst bei 51,1), Schritte 9.000 → 10.000: 0,2. Bahnen: VO2max 0 bis 100 %; Schritte +3,17 bis −0,79 → 10,3 bis 59,8 %; Training +1,47 bis 0 → 31,6 bis 50 % */
+    /* Am meisten: VO2max 50 → 51: 0,31 Jahre (Grenze erst bei 51,1), Schritte 9.000 → 10.000: 0,28. Bahnen: VO2max 0 bis 100 %; Schritte +3,17 bis −0,79 → 10,3 bis 59,8 %; Training +1,47 bis 0 → 31,6 bis 50 % */
     gleich('was am meisten bringt: VO2max, 0,3 Jahre', await page.$eval('#v-gewicht .al-he', e => e.innerText.replace(/\s+/g, ' ')), 'Am meisten bringt gerade: VO2max. 1 Punkt mehr macht dich rund 0,3 Jahre jünger.');
     gleich('leise Bahn reicht je Teil bis zu seinen Grenzen', await page.$$eval('#v-gewicht .alb', l => Object.fromEntries(l.map(e => { const u = e.querySelector('u').style, a = parseFloat(u.left); return [e.closest('button').dataset.v, [Math.round(a), Math.round(a + parseFloat(u.width))]]; }).filter(q => ['vo', 'sc', 'ex', 'kr'].includes(q[0])).sort())), { ex: [32, 50], kr: [35, 50], sc: [10, 60], vo: [0, 100] });
     await page.click('#v-gewicht .al-l [data-v="sc"]'); await page.waitForTimeout(250);
     p.ok('Blatt eines Teils: Name und Quelle', await page.evaluate(() => document.querySelector('#al-title').textContent === 'Schritte' && document.querySelector('#al-body').innerText.includes('Ding 2025')));
     { const satz = async k => { await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await page.click('#v-gewicht .al-l [data-v="' + k + '"]'); await page.waitForTimeout(120); return page.$eval('#al-body .al-q', e => e.innerText); }, l = {}; for (const k of ['vo', 'rp', 'sc', 'ex', 'kr', 'sl', 'ry']) l[k] = await satz(k);
-      gleich('Blatt jedes Teils: Nullpunkt, Grenzen und was mehr bringt', l, { vo: 'Zählt 0 bei 38,1 ml/kg/min. Höchstens 4,0 Jahre jünger (51,1 ml/kg/min), höchstens 4,0 Jahre älter (25,1 ml/kg/min). 1 Punkt mehr macht dich rund 0,3 Jahre jünger.', rp: 'Zählt 0 bei 64 /min. Höchstens 1,0 Jahre jünger (40 /min), höchstens 1,5 Jahre älter (100 /min). 2 Schläge weniger machen dich rund 0,1 Jahre jünger.',
-        sc: 'Zählt 0 bei 7.000 am Tag. Höchstens 0,8 Jahre jünger (10.900 am Tag), höchstens 3,2 Jahre älter (2.000 am Tag). 1.000 mehr am Tag machen dich rund 0,2 Jahre jünger.', ex: 'Zählt 0 ab 150 min/Woche. Höchstens 1,5 Jahre älter (0 min/Woche).', kr: 'Zählt 0 ab 40 min/Woche. Höchstens 1,2 Jahre älter (0 min/Woche).',
-        sl: 'Zählt 0 von 6:30 bis 8:30 Std. Höchstens 0,7 Jahre älter (5:00 Std).', ry: 'Zählt 0 bei ± 60 min. Höchstens 0,7 Jahre jünger (± 20 min), höchstens 2,0 Jahre älter (± 180 min).' }); await satz('sc'); }
+      gleich('Blatt jedes Teils: Nullpunkt, Grenzen und was mehr bringt', l, { vo: 'Zählt 0 bei 38,1 ml/kg/min. Höchstens 4,0 Jahre jünger (51,1 ml/kg/min), höchstens 4,0 Jahre älter (25,1 ml/kg/min). 1 Punkt mehr macht dich rund 0,3 Jahre jünger.', rp: 'Zählt 0 bei 64 /min. Höchstens 1,2 Jahre jünger (45 /min), höchstens 2,3 Jahre älter (100 /min). 2 Schläge weniger machen dich rund 0,1 Jahre jünger.',
+        sc: 'Zählt 0 bei 7.000 am Tag. Höchstens 0,8 Jahre jünger (10.000 am Tag), höchstens 3,2 Jahre älter (2.000 am Tag). 1.000 mehr am Tag machen dich rund 0,3 Jahre jünger.', ex: 'Zählt 0 ab 150 min/Woche. Höchstens 1,5 Jahre älter (0 min/Woche).', kr: 'Zählt 0 ab 40 min/Woche. Höchstens 1,2 Jahre älter (0 min/Woche).',
+        sl: 'Zählt 0 von 6:30 bis 8:30 Std. Höchstens 0,4 Jahre älter (5:00 Std).', ry: 'Zählt 0 bei ± 60 min. Höchstens 1,0 Jahre jünger (± 20 min), höchstens 3,0 Jahre älter (± 180 min).' }); await satz('sc'); }
     p.ok('Blatt: zählt halb', await page.$eval('#al-body', e => e.innerText.includes('halb')));
+    /* v353: Quellen richtig angegeben (am Abstract nachgelesen) und der Grund für das Gewicht */
+    { const txt = async k => { await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await page.click('#v-gewicht .al-l [data-v="' + k + '"]'); await page.waitForTimeout(120); return page.$eval('#al-body', e => e.innerText); }, sc = await txt('sc'), sl = await txt('sl'), kr = await txt('kr'), ry = await txt('ry'), rp = await txt('rp');
+      gleich('Quellen: Schritte aus 14 Studien und bis 10.000; Schlaf 13 % je Stunde über 7; Kraft über 120 min; Rhythmus mehr als eine Studie', [/14 Studien/.test(sc) && !/57/.test(sc) && /10\.000/.test(sc), /je Stunde mehr als 7 um 13 %/.test(sl) && !/über 9 um 13/.test(sl), /120 Minuten/.test(kr) && !/ist offen/.test(kr), /Windred/.test(ry) && !/nur eine Studie/.test(ry)], [true, true, true, true]);
+      gleich('Gewicht mit Grund', [/Zählt halb, weil regelmäßige Zeiten mehr aussagen/.test(sl), /Zählt zu drei Vierteln/.test(ry), /Zählt zu drei Vierteln, weil es sich mit anderen Teilen überschneidet/.test(rp)], [true, true, true]); await txt('sc'); }
     await page.click('#al-close'); await page.waitForTimeout(300);
     p.ok('Wolke ist ein echter Knopf ohne tabindex (v282: sonst blauer Fokusrahmen am iPhone nach dem Tippen)', await page.$eval('#v-gewicht .al', e => e.tagName === 'BUTTON' && !e.hasAttribute('tabindex') && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(e).borderTopWidth === '0px'));
     await page.click('#v-gewicht .al'); await page.waitForTimeout(250);
-    p.ok('Tipp auf den Ring: „Wie gerechnet“ mit Nullpunkt, 60 Tagen und Genauigkeit', await page.evaluate(() => { const t = document.querySelector('#al-body').innerText; return document.querySelector('#al-title').textContent === 'Wie gerechnet' && /Nullpunkt/.test(t) && /60 Tage/.test(t) && /± 1,6 Jahre/.test(t) && !/vorläufig/i.test(t); }));
+    p.ok('Tipp auf den Ring: „Wie gerechnet“ mit Nullpunkt, 60 Tagen und Genauigkeit', await page.evaluate(() => { const t = document.querySelector('#al-body').innerText; return document.querySelector('#al-title').textContent === 'Wie gerechnet' && /Nullpunkt/.test(t) && /60 Tage/.test(t) && /± 3 Jahre/.test(t) && /19 von 20/.test(t) && /Verlauf ist verlässlicher/.test(t) && !/vorläufig/i.test(t); }));
+    gleich('Zeile „Wie gerechnet“: ± 3 J', await page.$eval('#v-gewicht .al-l > li > [data-g="alwie"] b', e => e.textContent.trim()), '± 3 J');
     await page.click('#al-close'); await page.waitForTimeout(300);
     /* Server: track-heute mit track_alter, track-koerper mit Schritten */
     await page.evaluate(() => { window.TrackHuelle.info({ app: '3.9', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); });
@@ -148,7 +164,7 @@ lauf(async () => {
     const docs = await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && { h: JSON.parse(m.docs['track-heute']), k: JSON.parse(m.docs['track-koerper']) }; });
     p.ok('Server: track-heute.track_alter mit sieben Teilen und Nullpunkt, ohne Tempo', !!docs && docs.h.track_alter && docs.h.track_alter.teile.length === 7 && docs.h.track_alter.teile.find(x => x.teil === 'Schritte').null_bei === 7000 && !('tempo' in docs.h.track_alter) && !('vorlaeufig_tage_von_60' in docs.h.track_alter), JSON.stringify(docs && docs.h.track_alter));
     const zl = docs && docs.k.tage.find(x => x[0] === TK);
-    gleich('Server: track-koerper hat Schritte und Trainingsminuten', zl && zl.slice(18, 20), [9000, 30]);   // feste Plätze 18 und 19 (bis v297 von hinten gezählt; seit v298 hängt nacht_ruhepuls dahinter, die alten Spalten bleiben an ihrem Platz)
+    gleich('Server: track-koerper hat Schritte und Ring-Minuten samt Gym, wie Health', zl && zl.slice(18, 20), [9000, 90]);   // feste Plätze 18 und 19 (bis v297 von hinten gezählt; seit v298 hängt nacht_ruhepuls dahinter, die alten Spalten bleiben an ihrem Platz)
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -216,7 +232,7 @@ lauf(async () => {
       gleich('weit unter der Grenze: Schritte, mit der Schwelle', [await o.page.$eval('#v-gewicht .al-he', e => e.innerText.replace(/\s+/g, ' ')), (await o.page.$eval('#al-body .al-q', e => e.innerText)).replace(/^.*älter \([^)]*\)\. /, '')], ['Am meisten bringt gerade: Schritte. Bis 2.000 am Tag ändert sich nichts, danach machen dich 1.000 mehr am Tag rund 0,5 Jahre jünger.', 'Bis 20,4 ml/kg/min ändert sich nichts, danach macht dich 1 Punkt mehr rund 0,3 Jahre jünger.']); gleich('keine Fehler', o.fehler, []); await o.browser.close(); }
     { const t = tage(i => ({ sl: 580, nb: new Date(2026, 11, 10 - i, 0).getTime() + 8.7 * 36e5 })), o = await seite(t, { geb: '1990-06-15', sex: 'm' }); await o.page.click('#v-gewicht .alq [data-v="sl"]'); await o.page.waitForTimeout(150);
       const r = await o.page.evaluate(() => { const b = document.querySelector('#v-gewicht .alq [data-v="sl"] .alb'), u = b.querySelector('u').style, x = parseFloat(b.querySelector('em').style.left); return [x >= parseFloat(u.left) && x <= parseFloat(u.left) + parseFloat(u.width), document.querySelector('#al-body .al-q').innerText]; });
-      gleich('zu langer Schlaf (9:40): Punkt auf der Bahn, passender Satz', r, [true, 'Zählt 0 von 6:30 bis 8:30 Std. Höchstens 1,4 Jahre älter (10:00 Std). 30 min weniger machen dich rund 0,5 Jahre jünger.']); gleich('keine Fehler', o.fehler, []); await o.browser.close(); }
+      gleich('zu langer Schlaf (9:40): Punkt auf der Bahn, passender Satz', r, [true, 'Zählt 0 von 6:30 bis 8:30 Std. Höchstens 0,9 Jahre älter (10:00 Std). 30 min weniger machen dich rund 0,3 Jahre jünger.']); gleich('keine Fehler', o.fehler, []); await o.browser.close(); }
   }
 
   /* Audit 20./21.12., Teil 1c. Uhr wie oben (Do 10.12.2026, 20 Uhr).

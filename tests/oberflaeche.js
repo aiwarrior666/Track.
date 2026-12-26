@@ -241,7 +241,7 @@ lauf(async () => {
 
     /* Alter: Tage vor der Uhr zählen nicht als „0 Minuten Training“ */
     x = await mit(naechte(170, (i, y) => i < 42 ? Object.assign(y, { ex: 40 }) : { sc: 6000 })); await seite(x.page, 'alter');
-    t = await x.page.$eval('#v-gewicht', e => e.innerText.replace(/\s+/g, ' ')); p.ok('Alter: Trainingsminuten nur aus Tagen mit Uhr (280 je Woche), Schritte auch', /280 min\/Woche/.test(t) && /8\.000 am Tag/.test(t), (/Trainingsminuten.{0,30}/.exec(t) || [t.slice(0, 200)])[0]);
+    t = await x.page.$eval('#v-gewicht', e => e.innerText.replace(/\s+/g, ' ')); p.ok('Alter: Ausdauer nur aus Tagen mit Uhr (280 je Woche), Schritte auch', /280 min\/Woche/.test(t) && /8\.000 am Tag/.test(t), (/Ausdauertraining.{0,30}/.exec(t) || [t.slice(0, 200)])[0]);
     p.ok('… Ruhepuls heißt „am Tag“ und steht in /min', /Ruhepuls am Tag 56 \/min/.test(t), (/Ruhepuls.{0,20}/.exec(t) || [''])[0]); await x.browser.close();
   }
 
