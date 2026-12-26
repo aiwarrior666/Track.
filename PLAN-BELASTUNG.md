@@ -342,8 +342,8 @@ Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE
 
 ## Schlafscore: nächste Fassung (seine Entscheidung 26.12., NICHT bauen, bis er es sagt)
 Sein Wort: „finde neue formel besser wir halten erstmal die fest und verbessern diese dann … nichts bauen erst alles sammeln erst auf meinen befehl bauen“. Grundlage ist die Formel „Zweiter Kandidat“ im nächsten Abschnitt (100 × Dauer × Durchschlafen × Rhythmus). Bis dahin bleibt v352 am Handy. Verbesserungen hier sammeln, dann alle auf einmal bauen und ihm vorher zeigen.
-- **Gesammelt (Vorschläge von Claude, sein Ja je Punkt steht aus):**
-  1. Eigene Stufen für den Schlaf: ab 90 optimal, ab 75 gut, ab 50 mäßig. Dann sind 6 von 8 Std (73) „mäßig“, ohne die Formel zu ändern. Heute gelten 30/60/90 wie bei der Erholung.
+- **Gesammelt (Punkte 2 bis 5: sein Ja 26.12., „passt“; zu Punkt 1 fehlt sein Ja zur Kurve):**
+  1. **Stufen bleiben 30/60/90 wie überall** (seine Frage 26.12.: „ich fand 30 60 90?“; eigene Stufen 50/75/90 verworfen: Auf Heute stehen Erholung und Schlaf nebeneinander, dieselbe Zahl darf nicht zwei Wörter haben). Dafür die Dauer ab einer fehlenden Stunde strenger, Vorschlag: 0 → 1,00 · 30 → 0,95 · 60 → 0,88 · 90 → 0,75 · 120 → 0,59 · 180 → 0,30 · 240 → 0,10 · ab 300 → 0. Die ersten 30 min bleiben wie in der Formel. Bei 8 Std Bedarf: 7 Std 88, 6 Std 59 „mäßig“, 5 Std 30; ohne die Änderung hießen auch 5:30 Std noch „gut“ (62). An seinen Nächten ändert das fast nur die sehr kurzen. Gesetzt, nicht gemessen; die Morgen-Antworten entscheiden.
   2. Wachzeit schon ab 10 statt 20 Minuten zählen: Die Uhr sieht nur etwa die Hälfte, 20 angezeigte sind rund 40 echte.
   3. Spätes Aufwachen nach kurzen Nächten nicht gegen den Rhythmus zählen (Nachholen ist gewollt).
   4. Neben der Nacht den Schnitt der letzten 14 Tage zeigen (Aussehen: drei Varianten).
