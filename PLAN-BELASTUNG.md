@@ -340,9 +340,10 @@ Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE
 - **Erholung:** HRV der Nacht ohne hohe Ausreißer (`erFilter`: ln-Skala, über Q3 + max(1,5 · IQR, ln 1,5), ab 5 Messungen; gespeichert als `nf` = [Wert, Art, Schnitt aus Health]); reicht der Verlauf mit RMSSD noch nicht, weiter mit SDNN.
 - **Schlafscore:** Dauer 30, Rhythmus 20, Effizienz samt Wach 20, Tief 10, REM 10, Herzfrequenzabfall 10.
 
-## Schlafscore: nächste Fassung (seine Entscheidung 26.12., NICHT bauen, bis er es sagt)
+## Schlafscore: nächste Fassung (Kandidat, zurückgestellt)
+**Stand (sein Wort 26.12., später am Tag: „score wie jetzt lassen erstmal“): v352 bleibt.** Diese Formel gehört nicht in den nächsten Bau; sie wartet auf die Auswertung nach 30 Antworten am Morgen oder auf sein Wort.
 Sein Wort: „finde neue formel besser wir halten erstmal die fest und verbessern diese dann … nichts bauen erst alles sammeln erst auf meinen befehl bauen“. Grundlage ist die Formel „Zweiter Kandidat“ im nächsten Abschnitt (100 × Dauer × Durchschlafen × Rhythmus). Bis dahin bleibt v352 am Handy. Verbesserungen hier sammeln, dann alle auf einmal bauen und ihm vorher zeigen.
-- **Regel, vorerst fest (sein Ja 26.12.: „klingt gut, regel vorerst festhalten“): Score = 100 × Dauer × Durchschlafen × Rhythmus**, Stufen 30/60/90.
+- **Regel des Kandidaten (sein Ja 26.12.: „klingt gut, regel vorerst festhalten“): Score = 100 × Dauer × Durchschlafen × Rhythmus**, Stufen 30/60/90.
   - Dauer, fehlende Minuten zum Bedarf (dazwischen gerade): 0 → 1,00 · 30 → 0,95 · 60 → 0,88 · 90 → 0,75 · 120 → 0,59 · 180 → 0,30 · 240 → 0,10 · ab 300 → 0. Mehr als der Bedarf bringt nichts.
   - Durchschlafen: Wachminuten + 5 je Aufwachen über 5 min ab dem zweiten; bis 10 → 1,00, danach −0,004 je Minute, nie unter 0,60.
   - Rhythmus: Abstand von Einschlafen und Aufwachen zum eigenen Median, Mittel der letzten 14 Nächte; bis 30 min → 1,00, danach −0,01 je 3 min, nie unter 0,70; unter fünf Nächten 1,00. Spätes Aufwachen nach kurzen Nächten zählt nicht (was „kurz“ heißt, beim Bauen festlegen und ihm zeigen).
