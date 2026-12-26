@@ -65,6 +65,12 @@ Es gibt keine wissenschaftlich geprüfte Note für Trainingspläne; selbst Train
 - **Alternative nur mit nennbarem Grund:** belegt besser · schließt eine Lücke · steht seit Wochen. Sonst „passt“. Vorgeschlagen wird, was die Punkte des ganzen Plans am meisten hebt (`pcBesser`); einem wichtigen Muskel wird nie eine eigene Übung genommen, Hauptübungen bleiben (eine Grundübung geht nur, wenn dieselbe Bewegung in der Einheit schon weiter vorn steht). Zuerst die Lücke bei Wichtigem, dann ein Muskel, der leer ausgeht, dann der größte Gewinn; die Einheit bleibt in seiner Zeit; schweres Kreuzheben und schwer zu Lernendes nie.
 - Nie behaupten: mehr Sätze sind immer besser; freie Gewichte bauen mehr auf als Maschinen; 8–12 ist die Wachstumszone; bis zum Versagen ist nötig; leichte Wochen lassen wachsen.
 
+## Aufteilung selbst wählen (v354)
+- Auf wie viele Tage sich die Sätze eines Muskels verteilen, ist fürs Wachsen zweitrangig [Pe]: Deshalb darf er frei wählen. Abstand der Beintage und Abstand zum harten Lauf gelten wie immer.
+- Nachgerechnet 26.12. (fünf Wochenmuster, Ziel Muskeln und Beides, je alle fünf Wahlen): Ohne Wünsche hat die Brust ab drei Einheiten überall 10 Sätze wie automatisch, der Rücken 9,5 bis 13; bei nur zwei Einheiten die Brust 6 bis 8 (automatisch 8 bis 9). Ganzkörper gibt der hinteren Schulter und (bei 60 min) dem Bizeps weniger, den Beinen mehr.
+- Mit drei Muskeln auf „mehr“ (Rücken, Schultern, Arme) und 60 min je Einheit bleibt der Brust bei Ganzkörper und Ober/Unter nur 4 bis 5 Sätze (automatisch und Torso/Extremitäten 6 bis 8): Die Wünsche nehmen die Zeit. Kein Bruch (Untergrenze 4, unter gut zwei Stunden die Woche weniger), aber dann passen Automatisch oder Torso/Extremitäten besser. Vorschlag für später, nur auf sein Wort: der Brust auch dann 6 lassen.
+- Was nicht geht, sagt der Plan: zu wenige Tage (Drücken, Ziehen, Beine ab drei), zu wenig Platz zum Laufen, Ganzkörper mehr als dreimal.
+
 ## Offen
 - Zeichen an seinen Wochen prüfen (nach vier Wochen): Kürzt der Plan öfter als rund jede zehnte Woche, ist die Schwelle zu streng.
 - Kraft als eigenes Ziel im Trainingsplan („Plan erstellen“ kann es), Marathon, Radfahren als Einheit: nur auf sein Wort.

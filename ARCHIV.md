@@ -723,3 +723,10 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus `PROGRESS.md`, „Aktueller Stand“ v348 (verschoben 26.12.2026)
 - **v348 (24.12., frischer Prüfer über das Alter, sein Ja; `alle.js` „Alle Tests stimmen“, sieben Grenztage mit gesundheit, graphen, alter und audit2 grün; veröffentlicht):** neun Funde behoben, Einzelheiten `PLAN-BELASTUNG.md`, „Alter“. Dazu vier eines zweiten Prüfers über die Korrekturen. Verlauf ohne rechnerische Sprünge, Schlafrhythmus als typische Woche, „nie Kraft“ zählt als 0 Minuten, Sätze und Grenzen in jeder Lage richtig.
+
+## Aus `PROGRESS.md`, „Aktueller Stand“ v349 (verschoben 26.12.2026)
+
+- **v349 (24.12. spät; `alle.js` „Alle Tests stimmen“, sieben Grenztage mit nachrechnen, schlaf, morgen und belastung grün; veröffentlicht):** Stress-Skala nachgestellt, ausgelöst durch seine drei Bilder vom selben Abend. Einzelheiten: `PLAN-BELASTUNG.md`, „Stress: Skala nachgestellt“.
+  - Skala: gewöhnlich wach = 35 statt 50, also an der Grenze von gering zu mittel. Bis v348 hieß jeder normale Tag von selbst „mittel“.
+  - Ohne Uhr (ab 60 min keine Messung) endet die Linie, im Blatt graue Fläche mit Uhr-Symbol (seine Wahl B). Prüfung `bedienung.js`, Teil `luecke`.
+  - Blauer Rand um eine angetippte Karte nach dem Schließen ihres Blatts weg (in WebKit nachgestellt); der Rahmen kommt nur noch mit der Tab-Taste (`html.tasten`). Teil `rahmen`.
