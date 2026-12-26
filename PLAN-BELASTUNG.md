@@ -340,6 +340,16 @@ Sein Wort 19.12. nachts: „Lösung, damit ich JEDEN HRV- und Pulswert bzw. ALLE
 - **Erholung:** HRV der Nacht ohne hohe Ausreißer (`erFilter`: ln-Skala, über Q3 + max(1,5 · IQR, ln 1,5), ab 5 Messungen; gespeichert als `nf` = [Wert, Art, Schnitt aus Health]); reicht der Verlauf mit RMSSD noch nicht, weiter mit SDNN.
 - **Schlafscore:** Dauer 30, Rhythmus 20, Effizienz samt Wach 20, Tief 10, REM 10, Herzfrequenzabfall 10.
 
+## Schlafscore: nächste Fassung (seine Entscheidung 26.12., NICHT bauen, bis er es sagt)
+Sein Wort: „finde neue formel besser wir halten erstmal die fest und verbessern diese dann … nichts bauen erst alles sammeln erst auf meinen befehl bauen“. Grundlage ist die Formel „Zweiter Kandidat“ im nächsten Abschnitt (100 × Dauer × Durchschlafen × Rhythmus). Bis dahin bleibt v352 am Handy. Verbesserungen hier sammeln, dann alle auf einmal bauen und ihm vorher zeigen.
+- **Gesammelt (Vorschläge von Claude, sein Ja je Punkt steht aus):**
+  1. Eigene Stufen für den Schlaf: ab 90 optimal, ab 75 gut, ab 50 mäßig. Dann sind 6 von 8 Std (73) „mäßig“, ohne die Formel zu ändern. Heute gelten 30/60/90 wie bei der Erholung.
+  2. Wachzeit schon ab 10 statt 20 Minuten zählen: Die Uhr sieht nur etwa die Hälfte, 20 angezeigte sind rund 40 echte.
+  3. Spätes Aufwachen nach kurzen Nächten nicht gegen den Rhythmus zählen (Nachholen ist gewollt).
+  4. Neben der Nacht den Schnitt der letzten 14 Tage zeigen (Aussehen: drei Varianten).
+  5. Abzug je Teil anzeigen: (100 − Score) × ln(Faktor) ÷ Summe der ln(Faktoren).
+- **Vor dem Bauen:** an seinen Nächten neben v352 rechnen; die Morgen-Antworten weiter sammeln, sie entscheiden über Punkt 1 und 2 und darüber, wie streng die Dauer sein soll. Der Vergleich unten („Vorab festgelegt“) bleibt die Prüfung, nur ist diese Formel jetzt die Grundlage statt der Gegenseite.
+
 ## Schlafscore ohne Rhythmus (25.12., sein Ja: „ja vorerst“; gebaut in v352)
 - **Danach 30 Morgen nichts an der Regel ändern** (sein Wort 25.12.: „es stört mich das hin und her“). Dreimal in einer Woche geändert, jedes Mal wegen einzelner Nächte und ohne festen Maßstab. Wirkt eine Nacht komisch: nur hier notieren. Maßstab ist seine Antwort am Morgen, nicht eine andere App.
 - **Vorab festgelegt:** Nach 30 Antworten neue Regel, alte Regel (bis v351: dazu bis 20 Punkte für den Rhythmus, 24 bis 72 min, (später eingeschlafen + |anders aufgewacht|) ÷ 2 gegen die 7 Nächte davor) und die Vergleichs-App gegen „Wie hast du geschlafen?“ halten. Die neue bleibt, wenn der Zusammenhang mindestens 0,3 ist und sie nicht schlechter ist als die beiden anderen; sonst einmal ändern, anhand aller Nächte. Grenze: Er schläft meist gut, 30 Nächte zeigen nur grobe Fehler. Die Vergleichs-App erst nach der Antwort öffnen; ihre Werte holt er am Ende aus dem Verlauf.

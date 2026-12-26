@@ -23,7 +23,7 @@ Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn 
 
 ## Offen: seine Entscheidung, seine Antwort oder nächste Sitzung (aus v298 bis v324)
 - **Server (25.12.):** Seit dem 21.12. kommt vom iPhone nichts mehr an. Er soll in Einstellungen → Server nachsehen, ob dort ein Fehler steht.
-- **Schlafscore:** bis zu 30 Antworten am Morgen nicht mehr ändern (`PLAN-BELASTUNG.md`, „Schlafscore ohne Rhythmus“).
+- **Sammeln (sein Wort 26.12.): nichts bauen, bis er es sagt.** Schlafscore: neue Formel gewählt, Verbesserungen sammeln (`PLAN-BELASTUNG.md`, „Schlafscore: nächste Fassung“).
 - **Nach dem großen Umbau (v350):** Hat er seinen neuen Gym-Plan (mit Seitheben, Face Pulls, Bauch) schon in der App? Der Plan-Check zeigt es. Nach vier Wochen mit Trainingsplan prüfen, wie oft er kürzt (`PLAN-TRAINING.md`, „Offen“). In öffentliche Notizen keine Namen anderer Apps mehr schreiben (sein Wort: am Ende Umbau, der keinen Halt gibt).
 - **Tafeln nach v331 (22.12.), seine Wahl:** 1 B und 6 A gebaut (v332). 2 (Vitalwerte), 3 („mäßig erholt“), 4 (Farben der Schlafphasen), 5 (Seite eines Laufs) bleiben, wie sie sind; nicht wieder vorschlagen.
 - **Design-Check Runde 3 (andere Sitzung, 22.12.; Liste im Gedächtnis, `projects/track/log.md`):** in v332 auf sein Wort bewusst nicht gebaut („ignoriere die andere Design-Sitzung“). Nur auf sein Wort aufgreifen; einiges davon ist durch v331 und v332 schon anders.
