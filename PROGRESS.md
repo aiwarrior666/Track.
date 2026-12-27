@@ -20,6 +20,8 @@ Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn 
 
 ## Offen: seine Entscheidung, seine Antwort oder nächste Sitzung (aus v298 bis v324)
 - **Server (25.12.):** Seit dem 21.12. kommt vom iPhone nichts mehr an. Er soll in Einstellungen → Server nachsehen, ob dort ein Fehler steht.
+- **Eigene Formensprache (27.12.):** Sieben Tafeln bei ihm (A Linie, B Takt, C Punkte; Empfehlung B). Wartet auf seine Wahl; nichts gebaut (`WUENSCHE.md`, oben).
+- **Brust bei vielen Wünschen (26.12.):** gefragt, ob sie immer mindestens 6 Sätze bekommen soll (Empfehlung ja; `PLAN-TRAINING.md`, „Aufteilung selbst wählen“). Antwort steht aus.
 - **Sammeln (sein Wort 26.12.): nichts bauen, bis er es sagt.** Schlafscore bleibt wie in v352 („score wie jetzt lassen erstmal“), Vergleich mit der anderen Formel nach 30 Antworten am Morgen (`PLAN-BELASTUNG.md`, „Schlafscore: nächste Fassung“). Generator: Aufteilung ist gebaut (v354), der Rest vorgemerkt (`WUENSCHE.md`, „Generator gegen eine andere Trainings-App halten“). Randfall, war schon vor v354 so: Hat höchstens ein Tag 45 Minuten, kann die Woche direkt vor oder nach einem Rennen leer bleiben; der Plan sagt es.
 - **Nach dem großen Umbau (v350):** Hat er seinen neuen Gym-Plan (mit Seitheben, Face Pulls, Bauch) schon in der App? Der Plan-Check zeigt es. Nach vier Wochen mit Trainingsplan prüfen, wie oft er kürzt (`PLAN-TRAINING.md`, „Offen“). In öffentliche Notizen keine Namen anderer Apps mehr schreiben (sein Wort: am Ende Umbau, der keinen Halt gibt).
 - **Tafeln nach v331 (22.12.), seine Wahl:** 1 B und 6 A gebaut (v332). 2 (Vitalwerte), 3 („mäßig erholt“), 4 (Farben der Schlafphasen), 5 (Seite eines Laufs) bleiben, wie sie sind; nicht wieder vorschlagen.
