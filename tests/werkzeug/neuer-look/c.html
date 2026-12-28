@@ -1,0 +1,75 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="basis.css"><style>
+.s{font-family:Instrument;color:#101114;background:#fff;--n:#2430F0;--n2:#5560FF;--g:#6B6E78;--h:#EEF0F4}
+.bar{font-family:Instrument}
+.num{font-weight:500;letter-spacing:-.06em;line-height:.86;font-stretch:88%}
+.t{font-size:16px;line-height:21px;font-weight:500;letter-spacing:-.01em}
+.k{font-size:14px;line-height:18px;font-weight:500}
+.g{color:var(--g)}
+.nacht{background:var(--n);color:#fff;position:relative}
+.kopf{display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 20px}
+.u{position:absolute;left:20px;font-size:14px;line-height:18px;font-weight:500;letter-spacing:-.01em}
+.fuss{position:absolute;z-index:5;left:0;right:0;bottom:0;height:150px;background:var(--n);color:#fff;border-radius:32px 32px 0 0}
+.nav{display:flex;justify-content:space-between;padding:0 20px;margin-top:14px;color:#B4BAFF}.nav span{height:44px;line-height:44px}.nav .an{color:#fff;font-weight:700}
+.hi{color:#fff}
+.zeile{display:grid;grid-template-columns:1fr auto 74px;align-items:center;column-gap:12px;height:58px;padding:0 20px 0 20px}
+.zeile b{font-size:26px;font-weight:500;letter-spacing:-.045em;text-align:right;font-stretch:88%}
+.zeile b small{font-size:14px;letter-spacing:0;margin-left:3px;color:var(--g)}
+h2{font-size:26px;line-height:32px;font-weight:600;letter-spacing:-.035em}
+</style><body><script src="gemein.js"></script><script>
+const zahn=f=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${f}" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.200" fill="${f}"/><circle cx="12" cy="12" r="1.200" fill="${f}"/><circle cx="19" cy="12" r="1.200" fill="${f}"/></svg>`;
+const fuss=(k)=>`<div class="fuss"><div class="kopf" style="height:auto;padding-top:20px;align-items:baseline"><span class="t" style="font-size:20px;font-weight:600;letter-spacing:-.025em"><span style="display:inline-block;width:60px">22:30</span>Schlafen gehen</span><span class="t" style="color:#C9CEFF">noch 5:25 Std</span></div><div class="nav t">${['Heute','Gesundheit','Training'].map((n,i)=>`<span class="${i===k?'an':''}">${n}</span>`).join('')}</div></div><div class="hi"></div>`;
+const X=80,fa={W:'#101114',R:'#6873FF',K:'#A3AAFF',T:'#FFFFFF'};
+/* gedrehtes Nachtbild, Zeit läuft nach unten */
+const nacht=(px,br,fa,x)=>{let y=0,s='';D.seq.forEach(([p,m])=>{s+=`<rect x="${x}" y="${(y*px).toFixed(2)}" width="${br[p]}" height="${(m*px+.4).toFixed(2)}" fill="${fa[p]}"/>`;y+=m});return s};
+/* Tageskurve des Stresses, um 90° gedreht: rechts = mehr */
+const roh=[[6.83,16],[7.1,30],[7.5,44],[8,34],[8.6,27],[9.2,31],[9.8,28],[10.4,36],[10.8,60],[11.05,71],[11.4,66],[11.75,50],[12.2,33],[12.7,41],[13.1,30],[13.8,26],[14.4,29],[15,24],[15.6,22],[16.2,27],[16.7,25],[17.083,26]];
+const tag=(von,bis,px,mx)=>{const p=roh.map(([h,v])=>[X+v*mx,(h-roh[0][0])*60*px]);let d=`M${X} 0L${p[0][0].toFixed(1)} 0`;for(let i=1;i<p.length;i++){const m=(p[i-1][1]+p[i][1])/2;d+=`C${p[i-1][0].toFixed(1)} ${m.toFixed(1)} ${p[i][0].toFixed(1)} ${m.toFixed(1)} ${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)}`}return d+`L${X} ${p.at(-1)[1].toFixed(1)}Z`};
+const NH=.29,TP=.366,tH=615*TP; // 6:50–17:05
+const heute=`<div class="s">${$bar('17:05','#fff')}
+<div class="nacht" style="border-radius:0 0 32px 32px;height:276px;padding-top:62px;overflow:hidden"><div class="kopf t"><span>Donnerstag, 10. Dezember</span>${zahn('#fff')}</div>
+<svg style="position:absolute;left:0;top:118px" width="402" height="158">${nacht(136/462,{W:14,R:66,K:118,T:170},fa,X)}</svg>
+<span class="u" style="top:116px">23:08</span><span class="u" style="top:238px">6:50</span>
+<div style="position:absolute;right:20px;top:124px;text-align:right"><div class="num" style="font-size:80px">78</div><div class="t" style="margin-top:14px">Schlaf, 7:24 Std</div></div></div>
+<div style="position:relative;height:${tH+140}px">
+<svg style="position:absolute;left:0;top:20px;overflow:visible" width="402" height="${tH}"><path d="${tag(6.833,17.083,TP,1.500)}" fill="#101114"/></svg>
+${[[9,'9'],[12,'12'],[15,'15']].map(([h,n])=>`<span class="u g" style="top:${20+(h-6.833)*60*TP-9}px">${n} Uhr</span>`).join('')}
+<span class="k" style="position:absolute;left:${X+71*1.5+9}px;top:${20+(11.05-6.833)*60*TP-9}px">Stress 71</span>
+<div style="position:absolute;right:20px;top:26px;text-align:right"><div class="num" style="font-size:80px">82</div><div class="t" style="margin-top:12px">Erholung, gut</div></div>
+<div style="position:absolute;right:20px;top:${tH-81}px;text-align:right"><div class="num" style="font-size:80px">34</div><div class="t" style="margin-top:12px">Belastung, <span class="g">Ziel 50–70</span></div></div>
+<span class="u" style="top:${tH+4}px;font-weight:700">17:05</span><span class="k" style="position:absolute;left:${X+26*1.5+9}px;top:${tH+4}px;font-weight:700">26</span>
+<div style="position:absolute;left:${X}px;right:12px;top:${tH+36}px;height:92px;background:#101114;color:#fff;border-radius:24px;padding:18px 12px 0 20px"><h2>Oberkörper</h2><div class="t" style="color:#A7AAB4;margin-top:2px">55 min</div><div style="position:absolute;right:14px;bottom:14px;height:64px;border-radius:16px;background:#fff;color:#101114;padding:0 22px;line-height:64px;font-weight:600;font-size:19px;letter-spacing:-.02em">Starten</div></div><span class="u" style="top:${tH+56}px">17:30</span></div>
+<div style="padding:22px 0 0"><h2 style="padding:0 20px 10px">Vitalwerte</h2>${[['HRV','84','ms','über 80',1],['Ruhepuls','48','/min','46–53'],['Atemfrequenz','14,1','/min','13,2–15,0'],['Sauerstoff','96,5','%','95–98'],['Temperatur','+0,1','°C','±0,4']].map(z=>`<div class="zeile" style="${z[4]?'box-shadow:inset 0 1px 0 var(--h);color:var(--n);--g:var(--n)':'box-shadow:inset 0 1px 0 var(--h)'}"><span class="t">${z[0]}</span><b>${z[1]}<small>${z[2]}</small></b><span class="k g" style="text-align:right">${z[3]}</span></div>`).join('')}</div>
+<div style="padding:34px 20px 0"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Gewicht</h2><h2 class="num" style="font-size:44px">80,4<span class="t g" style="letter-spacing:0;margin-left:4px;font-stretch:100%">kg</span></h2></div>
+<svg width="362" height="92" style="margin-top:12px;display:block"><path fill="#DDE0E8" d="M0 92${D.kg.map((v,i)=>`L${i*362/13} ${92-(v-79.300)/2.900*92}`).join('')}L362 92Z"/></svg><div class="k g" style="display:flex;justify-content:space-between;margin-top:8px"><span>27. Nov.</span><span>−0,4 kg pro Woche, Ziel 78</span></div></div>
+<div style="padding:34px 20px 24px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px"><h2>Woche</h2><span class="t g">2 von 4 geschafft</span></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${[['Mo','Beine',1],['Di','8 km',1],['Mi',''],['Do','Ober',2],['Fr',''],['Sa','12 km',3],['So','']].map(q=>`<div class="k" style="height:84px;border-radius:12px;padding:9px 0 0 8px;font-size:13px;letter-spacing:-.02em;background:${q[2]===1?'#101114':'var(--h)'};color:${q[2]===1?'#fff':q[2]?'#101114':'var(--g)'};${q[2]===2?'box-shadow:inset 0 0 0 3px #101114':''}">${q[0]}<div style="margin-top:26px;font-weight:600">${q[1]}</div></div>`).join('')}</div></div>
+<div style="height:150px"></div>${fuss(0)}</div>`;
+const br={W:54,R:124,K:204,T:302},pN=.83;
+const std=[[0,52],[1,112],[2,172],[3,232],[4,292],[5,352],[6,412]];
+const schlaf=`<div class="s" style="background:var(--n)">${$bar('17:05','#fff')}<div class="nacht" style="padding-top:62px">
+<div class="t" style="display:flex;gap:17px;height:44px;line-height:44px;padding:0 20px;white-space:nowrap;color:#B4BAFF"><span style="color:#fff;font-weight:700">Schlaf</span><span>Erholung</span><span>Belastung</span><span>Alter</span><span>Gewicht</span></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:16px 20px 0"><div class="num" style="font-size:132px;margin-left:-6px">7:24</div><div class="t" style="text-align:right;margin-bottom:2px"><div class="num" style="font-size:48px;margin-bottom:12px">78</div>gut</div></div>
+<div style="position:relative;height:${462*pN+66}px;margin-top:22px">
+<div class="k" style="position:absolute;left:0;top:0;color:#fff">${[['Wach','0:18',80],['REM','1:38',124],['Kern','4:21',206],['Tief','1:25',300]].map((p,i)=>`<span style="position:absolute;left:${[X,X+62,X+132,X+212][i]}px;white-space:nowrap"><span style="color:#C9CEFF">${p[0]}</span><br><span style="font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.03em">${p[1]}</span></span>`).join('')}</div>
+<svg style="position:absolute;left:0;top:54px" width="402" height="${462*pN}">${nacht(pN,br,fa,X)}</svg>
+<span class="u" style="top:51px;font-weight:700">23:08</span>${std.slice(0,-1).map(([h,m])=>`<span class="u" style="top:${54+m*pN-9}px;color:#C9CEFF">${h} Uhr</span>`).join('')}<span class="u" style="top:${54+462*pN-17}px;font-weight:700">6:50</span></div></div>
+<div style="background:#fff;border-radius:32px 32px 0 0;margin-top:18px;padding:24px 0 0"><div style="padding:0 20px 20px;display:flex;justify-content:space-between;align-items:center"><div><div class="t g">Heute ins Bett</div><div class="num" style="font-size:60px;margin-top:10px">22:30</div></div><div class="t" style="width:170px">38 min früher als gestern, das bringt rund 9 Punkte.</div></div>
+${[['Bedarf','8:00','Std','8:00'],['Bilanz','−2:10','Std','7 Tage'],['Rhythmus','±14','min','bis ±30'],['Effizienz','96','%','über 95',1],['Wach gewesen','2','×','1–3'],['Eingeschlafen','23:08','','22:40–23:20'],['Aufgewacht','6:50','','6:30–7:00']].map(z=>`<div class="zeile" style="${z[4]?'box-shadow:inset 0 1px 0 var(--h);color:var(--n);--g:var(--n)':'box-shadow:inset 0 1px 0 var(--h)'}"><span class="t">${z[0]}</span><b>${z[1]}${z[2]?`<small>${z[2]}</small>`:''}</b><span class="k g" style="text-align:right;white-space:nowrap">${z[3].replace('22:40–23:20','bis 23:20').replace('6:30–7:00','bis 7:00')}</span></div>`).join('')}<div style="height:180px"></div></div>${fuss(1)}</div>`;
+/* Training */
+const rad=(n,a,mi,xs)=>`<div style="position:relative;height:104px;overflow:hidden;${n==='kg'?'':'box-shadow:inset 0 1px 0 #2C2D33'}"><span class="k" style="position:absolute;left:0;right:0;text-align:center;bottom:8px;color:#A7AAB4">${n}</span>${a.map((v,i)=>{const d=i-2;return `<span class="num" style="position:absolute;left:${195+d*xs+Math.sign(d)*18}px;top:${d?34:16}px;transform:translateX(-50%);font-size:${d?28:72}px;letter-spacing:${d?'-.04em':'-.06em'};color:${d?(Math.abs(d)>1?'#5B5D66':'#8D909A'):'#fff'}">${v}</span>`}).join('')}</div>`;
+const satz=(y,z,w,ok)=>`<span class="u g" style="top:${y+7}px">${z}</span><div style="position:absolute;left:${X}px;right:20px;top:${y}px;display:flex;justify-content:space-between;align-items:center;height:34px"><span style="font-size:26px;font-weight:500;letter-spacing:-.045em">${w}</span>${ok}</div>`;
+const hk=`<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#101114" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5 9-11"/></svg>`;
+const training=`<div class="s" style="height:874px">${$bar('17:52','#101114')}<div style="padding-top:62px"><div class="kopf t"><span>Oberkörper</span><span style="font-weight:700">21:36</span></div>
+<div style="padding:4px 20px 0"><div style="font-size:44px;line-height:46px;font-weight:600;letter-spacing:-.05em;margin-left:-2px">Bankdrücken</div><div class="t g" style="margin-top:6px;display:flex;justify-content:space-between"><span>Übung 2 von 5</span><span>1RM 101,3</span></div></div></div>
+<div style="position:absolute;left:0;right:0;top:208px;height:220px">
+${satz(0,'17:47','80 × 8',hk)}${satz(40,'17:50','80 × 8',hk)}
+<span class="u" style="top:93px;font-weight:700">Pause</span><div style="position:absolute;left:${X}px;top:92px;width:74px;height:108px;background:var(--h)"><div style="background:var(--n);height:44%"></div></div>
+<div class="num" style="position:absolute;right:20px;top:92px;font-size:122px;color:var(--n)">1:24</div><span class="u g" style="top:183px">2:30</span></div>
+<div style="position:absolute;left:0;right:0;bottom:0;top:428px;background:#101114;color:#fff;border-radius:0 0 0 0">
+<div class="t" style="display:flex;justify-content:space-between;padding:18px 20px 0"><span style="font-weight:700">Satz 3</span><span style="color:#A7AAB4">letztes Mal 77,5 × 7</span></div>
+<div style="margin:4px 6px 0">${rad('kg',['75','77,5','80','82,5','85'],0,76)}${rad('Wiederholungen',['6','7','8','9','10'],0,70)}</div>
+<div style="position:absolute;left:12px;right:12px;bottom:78px;height:76px;border-radius:24px;background:var(--n);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;letter-spacing:-.025em">Satz fertig</div>
+<div class="t" style="position:absolute;left:20px;right:20px;bottom:34px;color:#A7AAB4;display:flex;justify-content:space-between"><span>Danach 80 × 7</span><span>Schulterdrücken</span></div></div><div class="hi"></div></div>`;
+document.body.insertAdjacentHTML('beforeend',heute+schlaf+training);
+document.body.className=location.hash.slice(1)||'kurz';
+</script></body>

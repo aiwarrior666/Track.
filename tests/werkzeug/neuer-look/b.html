@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="basis.css"><style>
+.s{font-family:Archivo;color:#fff;background:#0D0D0D;
+ --e:#2FD07F;--e2:#06351F;--l:#C9A6FF;--l2:#2C1259;--b:#FF6A2B;--b2:#4A1500;--w:#F4F3EF;--t:#7FD4FF;--t2:#0A3247}
+.bar{font-family:Archivo;font-stretch:90%}
+.x{font-stretch:62%;font-weight:800;letter-spacing:-.025em;line-height:.8;font-variant-numeric:lining-nums tabular-nums}
+.t{font-stretch:88%;font-weight:600;font-size:16px;line-height:20px;letter-spacing:0}
+.kopf{position:absolute;z-index:4;top:64px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;height:44px}
+.sp3{position:relative;height:552px;display:flex}
+.c{position:relative;flex:1;overflow:hidden}
+.c .f{position:absolute;left:0;right:0;bottom:0}
+.c .tx{position:absolute;left:14px;bottom:18px;right:0}
+.nav{position:absolute;z-index:5;left:0;right:0;bottom:0;height:82px;display:flex;background:#0D0D0D}
+.nav span{flex:1;height:52px;padding:14px 0 0 14px;color:#8C8A86}.nav .an{color:#0D0D0D;background:#F4F3EF}
+.hi{color:#fff}
+.kn{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#0D0D0D;color:#fff;font-stretch:80%;font-weight:700;font-size:26px;letter-spacing:-.02em}
+.zeile{display:flex;align-items:center;height:72px;padding:0 16px;box-shadow:inset 0 1px 0 #2A2A29}
+.zeile .x{font-size:46px;margin-left:auto}.zeile em{font-style:normal;opacity:.6;margin-left:10px;width:44px;font-size:14px;font-weight:500}
+.sub{opacity:.72;font-weight:500}
+</style><body><script src="gemein.js"></script><script>
+const nav=k=>`<div class="nav">${['Heute','Gesundheit','Training'].map((n,i)=>`<span class="t ${i===k?'an':''}">${n}</span>`).join('')}</div><div class="hi"></div>`;
+const zahn=f=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${f}" stroke-width="2.400"><path d="M2 7h11M19 7h3M2 17h3M11 17h11"/><rect x="13" y="4" width="6" height="6"/><rect x="5" y="14" width="6" height="6"/></svg>`;
+/* zweifarbiger Text: dieselbe Schrift zweimal, an der Füllkante geschnitten */
+const sp=(v,n,u,hell,tief,ziel)=>{const H=552,h=Math.round(v/100*(H-96)),z=ziel&&[ziel[0]/100*(H-96),ziel[1]/100*(H-96)];
+ const tx=f=>`<div class="tx" style="color:${f}"><div class="t">${n}</div><div class="x" style="font-size:138px;margin:12px 0 16px -5px">${v}</div><div class="t sub">${u}</div></div>`;
+ return `<div class="c" style="background:${tief}">${z?`<div style="position:absolute;left:0;right:0;bottom:${z[0]}px;height:${z[1]-z[0]}px;background:#8C3210;opacity:1"></div>`:''}${tx(hell)}<div class="f" style="height:${h}px;background:${hell}"></div><div style="position:absolute;inset:0;clip-path:inset(${H-h}px 0 0 0)">${tx(tief)}</div></div>`;};
+const heute=`<div class="s">${$bar('17:05','#fff')}<div class="kopf t"><span>Donnerstag, 10. Dezember</span>${zahn('#fff')}</div>
+<div class="sp3">${sp(82,'Erholung','gut','var(--e)','var(--e2)')}${sp(78,'Schlaf','gut, 7:24 Std','var(--l)','var(--l2)')}${sp(34,'Belastung','Ziel 50–70','var(--b)','var(--b2)',[50,70])}</div>
+<div style="background:var(--w);color:#0D0D0D"><div style="padding:22px 16px 20px"><div class="x" style="font-size:84px;margin-left:-3px">Oberkörper</div><div class="t sub" style="margin-top:16px">Du bist gut erholt, heute darf es schwer werden.</div></div>
+<div class="kn"><span>Starten</span><span class="t" style="font-weight:500">5 Übungen, 55 min</span></div></div>
+<div style="background:var(--t2);position:relative;height:300px;overflow:hidden"><div style="display:flex;align-items:flex-end;position:absolute;left:0;right:0;bottom:0;height:200px">${Array.from({length:24},(_,i)=>{const v=i<17?D.stress[i]:i===17?26:0;return `<i style="flex:1;box-shadow:1px 0 0 0 currentColor;margin-right:0;height:${v*2.6}px;background:var(--t);color:${v?"var(--t)":"transparent"}"></i>`}).join('')}</div>
+<div class="t" style="position:absolute;left:16px;top:18px;color:var(--t)">Stress jetzt<div class="x" style="font-size:96px;margin:12px 0 0 -4px">26</div></div><div class="t" style="position:absolute;right:16px;top:18px;color:var(--t);text-align:right">gering<br><span class="sub">höchster 71 um 11 Uhr</span></div></div>
+<div style="background:#0D0D0D"><div class="t" style="padding:24px 16px 16px">Vitalwerte</div>${[['HRV','84','ms','über 58–80',1],['Ruhepuls','48','/min','wie gewohnt'],['Atemfrequenz','14,1','/min','wie gewohnt'],['Sauerstoff','96,5','%','wie gewohnt'],['Temperatur','+0,1','°C','wie gewohnt']].map(z=>`<div class="zeile" style="${z[4]?'background:var(--e);color:var(--e2);box-shadow:none':''}"><div class="t">${z[0]}<br><span class="sub" style="font-size:14px">${z[3]}</span></div><span class="x">${z[1]}</span><em class="t">${z[2]}</em></div>`).join('')}</div>
+<div style="display:flex;height:216px"><div style="flex:1;background:#DAD6CC;color:#0D0D0D;position:relative;overflow:hidden"><div style="display:flex;align-items:flex-end;position:absolute;inset:auto 0 0 0;height:90px">${D.kg.map(v=>`<i style="flex:1;box-shadow:1px 0 0 0 currentColor;margin-right:0;height:${(v-79.300)/2.700*90}px;background:#0D0D0D;color:#0D0D0D"></i>`).join('')}</div><div class="t" style="padding:16px">Gewicht<div class="x" style="font-size:64px;margin:12px 0 0 -2px">80,4</div></div><div class="t" style="position:absolute;left:16px;bottom:10px;color:#DAD6CC;font-size:14px">−0,4 kg pro Woche</div></div>
+<div style="flex:1;background:var(--b2);color:var(--b);position:relative;overflow:hidden"><div class="t" style="padding:16px">Woche<div class="x" style="font-size:64px;margin:12px 0 0 -2px">2/4</div></div><div style="display:flex;position:absolute;left:0;right:0;bottom:0;height:90px;align-items:flex-end">${[1,1,0,2,0,2,0].map((v,i)=>`<div style="flex:1;height:100%;position:relative"><i style="position:absolute;inset:${v?0:'auto'} 0 0 0;height:${v?'90px':'0'};background:${v===1?'var(--b)':v===2?'#8C3210':'none'}"></i><span class="t" style="position:absolute;left:0;right:0;text-align:center;bottom:8px;font-size:13px;color:${v===1?'var(--b2)':v===2?'#FFC2A3':'var(--b)'}">${['M','D','M','D','F','S','S'][i]}</span></div>`).join('')}</div></div></div>
+<div style="height:82px"></div>${nav(0)}</div>`;
+/* Schlaf: Tiefe hängt wirklich nach unten */
+const TI={W:20,R:78,K:136,T:194},FA={W:'#FF9A5C',R:'#EBDCFF',K:'#C9A6FF',T:'#8D55F0'};let nacht='';D.seq.forEach(([p,m])=>nacht+=`<i style="flex:${m};height:${TI[p]}px;background:${FA[p]};color:transparent;box-shadow:1px 0 0 0 currentColor;margin-right:0"></i>`);
+const schlaf=`<div class="s" style="background:var(--l2)">${$bar('17:05','#fff')}
+<div class="kopf t" style="gap:16px;justify-content:flex-start;white-space:nowrap;color:var(--l)"><span style="background:var(--l);color:var(--l2);height:44px;line-height:44px;padding:0 14px;margin-left:-16px;padding-left:16px">Schlaf</span><span>Erholung</span><span>Belastung</span><span>Alter</span><span>Gewicht</span></div>
+<div style="padding-top:126px;color:var(--l);position:relative"><div class="x" style="font-size:236px;margin-left:10px;letter-spacing:-.035em">7:24</div>
+<div class="t" style="display:flex;justify-content:space-between;padding:22px 16px 14px"><span>23:08</span><span>78 von 100, gut</span><span>6:50</span></div></div>
+<div style="display:flex;height:206px;align-items:flex-start">${nacht}</div>
+<div class="t" style="display:grid;grid-template-columns:repeat(4,1fr);padding:8px 16px 22px;color:var(--l)">${[['Tief','1:25','T'],['Kern','4:21','K'],['REM','1:38','R'],['Wach','0:18','W']].map(p=>`<div><i style="display:block;height:8px;background:${FA[p[2]]};margin:0 10px 12px 0"></i><span class="x" style="font-size:40px;color:#fff;display:block;margin-bottom:8px">${p[1]}</span>${p[0]}</div>`).join('')}</div>
+<div style="background:var(--l);color:var(--l2);padding:20px 16px 20px;display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t">Heute ins Bett</div><div class="x" style="font-size:84px;margin:14px 0 0 -3px">22:30</div></div><div class="t" style="width:150px;font-weight:500">38 min früher als gestern, das bringt rund 9 Punkte.</div></div>
+<div style="background:#0D0D0D">${[['Bedarf','8:00','Std','wie gewohnt'],['Bilanz','−2:10','Std','letzte 7 Tage'],['Rhythmus','±14','min','wie gewohnt'],['Effizienz','96','%','über 88–95',1],['Wach gewesen','2','×','wie gewohnt'],['Eingeschlafen','23:08','','wie gewohnt'],['Aufgewacht','6:50','','wie gewohnt']].map(z=>`<div class="zeile" style="${z[4]?'background:var(--l);color:var(--l2);box-shadow:none':''}"><div class="t">${z[0]}<br><span class="sub" style="font-size:14px">${z[3]}</span></div><span class="x">${z[1]}</span><em class="t" style="${z[2]?'':'display:none'}">${z[2]}</em></div>`).join('')}</div>
+<div style="height:82px"></div>${nav(1)}</div>`;
+/* Training: der ganze Schirm ist die Pause */
+const kante=874-Math.round(.56*874);
+const inhalt=(f,g,l)=>`<div style="position:absolute;inset:0;color:${f}">
+<div class="kopf t"><span>Oberkörper</span><span>21:36</span><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.600"><path d="M3 7l8 8 8-8"/></svg></div>
+<div class="x" style="position:absolute;left:13px;top:124px;font-size:76px">Bankdrücken</div>
+<div class="t" style="position:absolute;left:16px;right:16px;top:206px;display:flex;justify-content:space-between"><span>Übung 2 von 5</span><span>Letztes Mal 77,5 × 8, 8, 7, 7</span></div>
+<div class="x" style="position:absolute;left:8px;right:0;top:258px;font-size:262px;letter-spacing:-.035em">1:24</div><div class="t" style="position:absolute;right:16px;top:474px">Pause von 2:30</div><div class="t" style="position:absolute;left:16px;top:474px">1RM 101,3</div></div>`;
+const wahl=(n,w,l)=>`<div style="position:absolute;top:566px;${l?'left:0':'left:201px'};width:201px;height:210px;${l?'':'box-shadow:inset 2px 0 0 var(--b2)'}"><div class="t" style="position:absolute;left:16px;top:16px">${n}</div><div class="x" style="position:absolute;left:12px;top:50px;font-size:140px">${w}</div><div style="position:absolute;right:0;top:0;bottom:0;width:64px;display:flex;flex-direction:column">${['+','−'].map((z,i)=>`<span style="flex:1;display:grid;place-items:center;font-stretch:88%;font-size:38px;font-weight:600;${i?'box-shadow:inset 0 2px 0 var(--b2)':''}">${z}</span>`).join('')}</div></div>`;
+const training=`<div class="s" style="height:874px;background:var(--b2)">${$bar('17:52','#fff')}${inhalt('var(--b)')}<div style="position:absolute;left:0;right:0;top:${kante}px;bottom:0;background:var(--b)"></div><div style="position:absolute;inset:0;clip-path:inset(${kante}px 0 0 0)">${inhalt('var(--b2)')}</div>
+<div style="color:var(--b2)"><div style="position:absolute;top:508px;left:0;right:0;height:58px;display:flex;box-shadow:inset 0 2px 0 var(--b2),inset 0 -2px 0 var(--b2)">${[['80×8',1],['80×8',1],['80×8',2],['80×7',0]].map((q,i)=>`<div class="t" style="flex:1;display:grid;place-items:center;font-size:20px;font-weight:700;font-stretch:75%;${i?'box-shadow:inset 2px 0 0 var(--b2);':''}${q[1]===1?'background:var(--b2);color:var(--b);':q[1]===2?'background:var(--w);color:#0D0D0D;margin:2px 0;height:54px;':''}">${q[0]}</div>`).join('')}</div>${wahl('kg','80',1)}${wahl('Wiederholungen','8')}</div>
+<div class="kn" style="position:absolute;left:0;right:0;bottom:0;height:98px;align-items:flex-start;padding-top:22px"><span style="font-size:30px">Satz 3 fertig</span><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="4"><path d="M4 18l9 9L30 8"/></svg></div><div class="hi"></div></div>`;
+document.body.insertAdjacentHTML('beforeend',heute+schlaf+training);
+document.body.className=location.hash.slice(1)||'kurz';
+</script></body>
