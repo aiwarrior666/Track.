@@ -97,7 +97,7 @@ lauf(async () => {
   /* (2) Fragen, Vorschau, Übernehmen mit seinen Einheiten */
   { const x = await auf({ uhr: uhr(0, 8), daten: daten() }), p = x.page, vor = await gespeichert(p);
     P.ok('ohne Plan: keine Karte auf Heute, kein Feld tp in den Daten', !(await p.$('#v-heute .tp')) && !('tp' in vor.T));
-    await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="kraft"]'); await p.click('#v-training [data-tp="planen"]'); await p.waitForTimeout(200);
+    await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="kraft"]'); await p.click('#v-training [data-k="ordnen"]'); await p.click('#o-gen [data-tp="planen"]'); await p.waitForTimeout(200);
     P.ok('Vorwahl aus seinen Wochen: Beides, seine Einheiten, Montag, Mittwoch, Freitag, Samstag und Sonntag belegt', await p.evaluate(() => ['[data-tf="z"][data-v="b"]', '[data-tf="gym"][data-v="mein"]', '[data-tf="lz"][data-v="fit"]'].every(q => document.querySelector('#tpsheet ' + q).getAttribute('aria-pressed') === 'true')) && (await text(p, '#tpsheet .tp-tage u')).split(' | ').map(v => v === '–' ? 0 : 1).join('') === '1010111', await text(p, '#tpsheet .tp-tage u'));
     for (let i = 0; i < 7; i++) await tippTag(p, i, [75, 0, 90, 0, 45, 90, 60][i]);
     await p.click('#tp-los'); await p.waitForTimeout(150); const v = await text(p, '#tp-body .tp-l li');
@@ -118,7 +118,7 @@ lauf(async () => {
     await einstellungen(q); if (!(await q.$('#bk-file'))) await q.click('#es-body [data-h="seite"][data-v="sicherung"]').catch(() => {}); await q.setInputFiles('#bk-file', datei); await q.waitForTimeout(500); const z = await gespeichert(q);
     P.ok('Sicherung: der Plan kommt beim Einlesen in eine leere App vollständig mit', z.T && gleich(z.T.tp, n.T.tp), JSON.stringify(z.T && z.T.tp).slice(0, 200)); await zu(y); }
   { const x = await auf({ uhr: uhr(0, 8), daten: daten() }), p = x.page, vor = await gespeichert(p);
-    await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="kraft"]'); await p.click('#v-training [data-tp="planen"]'); await p.click('#tpsheet [data-tf="gym"][data-v="neu"]');
+    await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="kraft"]'); await p.click('#v-training [data-k="ordnen"]'); await p.click('#o-gen [data-tp="planen"]'); await p.click('#tpsheet [data-tf="gym"][data-v="neu"]');
     for (const [m, v] of [['ruecken', 1], ['arme', 1], ['beine', -1]]) await p.click('#tpsheet [data-tf="mu"][data-m="' + m + '"][data-v="' + v + '"]');
     await p.click('#tpsheet [data-tf="sch"][data-v="schulter"]'); await p.click('#tp-los'); await p.waitForTimeout(300); await p.click('#tp-ok'); await p.waitForTimeout(200);
     const n = await gespeichert(p), alt = PL.filter(k => n.K.plans[k] && n.K.plans[k].a), neu = Object.keys(n.K.plans).filter(k => PL.indexOf(k) < 0), ueb = [].concat(...neu.map(k => n.K.plans[k].items.map(i => n.K.ex[i.id].n)));
@@ -129,7 +129,7 @@ lauf(async () => {
 
   /* Aufteilung im Blatt (v354): Wahl, Satz darunter, Vorschau, übernehmen, neu laden, vorbelegt; Gegenfall: seine eigenen Einheiten haben die Frage nicht */
   { const x = await auf({ uhr: uhr(0, 8), daten: daten() }), p = x.page, satz = () => p.evaluate(() => { const c = document.querySelector('#tpsheet [data-tf="sp"]'); return c ? c.closest('.card').nextElementSibling.innerText.trim() : null; });
-    await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="kraft"]'); await p.click('#v-training [data-tp="planen"]'); await p.waitForTimeout(150); const ohne = await satz(); await p.click('#tpsheet [data-tf="gym"][data-v="neu"]');
+    await bereich(p, 'training'); await p.click('#v-training .subtabs [data-v="kraft"]'); await p.click('#v-training [data-k="ordnen"]'); await p.click('#o-gen [data-tp="planen"]'); await p.waitForTimeout(150); const ohne = await satz(); await p.click('#tpsheet [data-tf="gym"][data-v="neu"]');
     for (let i = 0; i < 7; i++) await tippTag(p, i, [60, 60, 0, 60, 60, 0, 0][i]); const auto = await satz(); await p.click('#tpsheet [data-tf="sp"][data-v="ppl"]'); const ppl = await satz();
     P.ok('Aufteilung: nur bei neuen Einheiten; darunter steht, was es wird', ohne === null && /^Das wird: .+, dazu 2 Läufe\.$/.test(auto) && ppl === 'Mit dieser Aufteilung passt ein Lauf weniger in deine Woche. Das wird: Beine, Drücken, Ziehen, dazu ein Lauf.', JSON.stringify([ohne, auto, ppl]));
     const g = await p.evaluate(() => { const l = [...document.querySelectorAll('#tpsheet [data-tf="sp"]')]; l[2].scrollIntoView({ block: 'center' }); return l.map(b => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, da = y => { const e = document.elementFromPoint(x, y); return !!e && e.closest('[data-tf]') === b; }; return r.height >= 36 && da(r.top - 3) && da(r.bottom + 3) && r.right <= innerWidth; }); });

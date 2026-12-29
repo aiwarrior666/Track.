@@ -4,7 +4,7 @@
 //   Schnitt über 7 Tage: vor 40 Tagen 76; vor 11 Tagen (79 + 81) / 2 = 80; gestern (83,4 + 81) / 2 = 82,2.
 //   Körpergewicht also: vor 50 Tagen 76 (vor der ersten Wiegung die erste), vor 20 Tagen 76, vor 10 Tagen 80, heute 82,2.
 //   Schnitt über 14 Tage: gestern (79 + 81 + 83,4 + 81) / 4 = 81,1.
-const { oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, blaetterZu, zahlWahl } = require('./lib');
+const { planKopf, oeffnen, text, bereich, gespeichert, pruefer, lauf, tag, blaetterZu, zahlWahl } = require('./lib');
 
 const ordne = x => Array.isArray(x) ? x.map(ordne) : x && typeof x === 'object' ? Object.keys(x).sort().reduce((o, k) => (o[k] = ordne(x[k]), o), {}) : x;
 const gleich = (a, b) => JSON.stringify(ordne(a)) === JSON.stringify(ordne(b));
@@ -359,7 +359,7 @@ lauf(async () => {
       if (mit === 'archiv') { K.plans.pc = { n: 'C-Tag', a: 1, items: [{ id: 'r', sets: 1 }] }; ein(K, 'r', 'pc', [[40, [[40, 10]]]]); }
       ein(K, 'r', 'pa', (mit === 'gegen' ? [] : [[16, [[40, 10]]]]).concat([[7, [[40, 10]]]])); if (mit !== 'gegen') ein(K, 'r', 'pb', [[14, [[40, 10]]]]); return d; };
     const liste = () => p.$$eval('#v-training .rows.one .row', l => l.map(z => z.querySelector('.name').textContent + (z.classList.contains('is-done') ? ' ✓' : ' –')).join(' | '));
-    const kopf = async () => (await text(p, '#v-training h2.sec')).replace(/\s+/g, ' ');
+    const kopf = () => planKopf(p);
     const neueEinheit = async () => { await p.click('#v-training h2.sec [data-k="ordnen"]'); await p.waitForTimeout(100); await p.click('#o-add'); await p.waitForTimeout(100);
       await p.fill('#p-name', 'Neu'); await p.click('#p-add'); await p.fill('#uw-q', 'Rudern'); await p.press('#uw-q', 'Enter'); await p.waitForTimeout(80); await p.click('#psheet button[type="submit"]'); await p.waitForTimeout(200); await kraft(); };
     await neu(basis()); await kraft();

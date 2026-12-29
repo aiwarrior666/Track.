@@ -229,7 +229,7 @@ lauf(async () => {
 
   /* 1. Einstieg: im Blatt „Plan“ unter „Einheit hinzufügen“; ohne Archiv keine Zeile „Archiv“ */
   await planBlatt();
-  P.ok('Blatt „Plan“: Zeile „Plan erstellen lassen“, keine Zeile „Archiv“', (await text(p, '#o-gen')) === 'Plan erstellen lassen' && !(await p.$('#o-gen [data-og="archiv"]')), await text(p, '#o-gen'));
+  P.ok('Blatt „Plan“: Zeilen „Training planen“ (seit 29.12. hier statt auf der Seite Gym) und „Plan erstellen lassen“, keine Zeile „Archiv“', (await text(p, '#o-gen')) === 'Training planen Gym und Laufen zusammen, nach Ziel und Tagen Plan erstellen lassen' && !(await p.$('#o-gen [data-og="archiv"]')), await text(p, '#o-gen'));
   await p.click('#o-gen [data-og="gen"]'); await p.waitForTimeout(80);
   P.ok('Blatt „Plan erstellen“: Fragen vorbelegt (3 Tage, 60 min, Muskelaufbau, Einsteiger, Studio), Schwerpunkt leer, „Plan zeigen“', await offen('#gsheet') && (await text(p, '#gs-title')) === 'Plan erstellen' &&
     gleich(await gedrueckt(), { t: ['3'], m: ['60'], z: ['m'], e: ['a'], o: ['s'] }) && (await text(p, '#g-los')) === 'Plan zeigen' && await p.evaluate(() => document.querySelector('#g-ok').hidden && document.querySelector('#g-zur').hidden && document.querySelector('#gs-sub').hidden),

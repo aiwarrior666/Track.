@@ -4,7 +4,7 @@ const path = require('path');
 
 const APP = 'file://' + path.resolve(__dirname, '..', 'index.html');
 /* Alle Testreihen in der Reihenfolge, in der alle.js (und am.js mit vorgetäuschtem Datum) sie laufen lässt */
-const REIHEN = ['ablauf', 'pruefung', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'gym', 'einheit', 'pause', 'auswahl', 'glas', 'design', 'rechnen', 'katalog', 'anleitung', 'verlauf', 'bereiche', 'einstellungen', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio', 'iphone2', 'audit', 'audit2', 'server', 'gesundheit', 'schlaf', 'belastung', 'morgen', 'bedienung', 'dropsuper', 'ausbau', 'anpassen', 'alter', 'ebenen', 'darstellung', 'tausch', 'nachtrag', 'generator', 'generator2', 'progression', 'start', 'entlastung', 'nachrechnen', 'bau2', 'oberflaeche', 'blaetter', 'graphen', 'bau3', 'flaechen', 'plan', 'plan2'];
+const REIHEN = ['ablauf', 'pruefung', 'aufbau', 'klappen', 'gesten', 'eingabe', 'loeschen', 'gym', 'einheit', 'pause', 'auswahl', 'glas', 'design', 'rechnen', 'katalog', 'anleitung', 'verlauf', 'bereiche', 'einstellungen', 'haendler', 'monat', 'huelle', 'uhr', 'haptik', 'speicher', 'update', 'cardio', 'iphone2', 'audit', 'audit2', 'server', 'gesundheit', 'schlaf', 'belastung', 'morgen', 'bedienung', 'dropsuper', 'ausbau', 'anpassen', 'alter', 'ebenen', 'darstellung', 'tausch', 'nachtrag', 'generator', 'generator2', 'progression', 'start', 'entlastung', 'nachrechnen', 'bau2', 'oberflaeche', 'blaetter', 'graphen', 'bau3', 'flaechen', 'plan', 'plan2', 'wochen', 'wochen2'];
 const pad = n => String(n).padStart(2, '0');
 /* Datum als YYYY-MM-DD, n Tage zurück */
 const tag = (n = 0) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -54,6 +54,8 @@ const cardio = async page => { await bereich(page, 'training'); if (await page.$
 const cardioBlatt = async (page, was = 'laeufe') => { await cardio(page); await page.click('#v-training [data-t="ceb"][data-v="' + (was === 'alle' ? 'laeufe' : was) + '"]'); await page.waitForSelector('#ansheet[open] #an-body > *'); await page.waitForTimeout(80);
   /* „Alle Läufe“ öffnet mit allen Arten; die Reihen prüfen die Seite einer Art (Vergleiche, Verlauf): die zuletzt gewählte, sonst Zone 2. Mit was = 'alle' bleibt es bei allen */
   if (was === 'laeufe') { await page.evaluate(() => { const E = (JSON.parse(localStorage.getItem('takt.v1') || '{}').E || {}); document.querySelector('#an-body [data-t="art"][data-v="' + (E.cArt || 'z2') + '"]').click(); }); await page.waitForTimeout(60); } };
+/* Kopf des Plans auf der Seite Gym: Name und „2 von 3 Einheiten“. Seit 29.12. (Wochen im Plan) steht die Zahl nicht mehr neben dem Namen, sondern als Punkte an der laufenden Woche (gesprochen im aria-label) */
+const planKopf = page => page.evaluate(() => { const h = document.querySelector('#v-training h2.sec'), w = document.querySelector('#v-training [data-fold="wocheJetzt"] .wo-p'); return ((h && (h.querySelector(':scope > span') || h).textContent.trim()) || '') + (w ? ' ' + w.getAttribute('aria-label') : ''); });
 const gespeichert = page => page.evaluate(() => JSON.parse(localStorage.getItem('takt.v1') || '{}'));
 const blaetterZu = page => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
 /* Zahl im Blatt „Zahl wählen“ (Gewicht, Wiederholungen, Ziel im laufenden Training): Knopf antippen, Ziffern über die Tastatur des Rechners, Enter übernimmt */
@@ -118,4 +120,4 @@ function pruefer(name) {
 /* Fängt Abbrüche ab (z. B. Knopf nicht gefunden), damit der Test eine lesbare Meldung liefert */
 function lauf(fn) { fn().catch(e => { console.log('  ABBRUCH ' + String(e.message).split('\n')[0] + (process.env.STAPEL ? '\n' + e.stack : '')); process.exit(1); }); }
 
-module.exports = { APP, REIHEN, tag, monat, zahl, pad, oeffnen, text, bereich, cardio, cardioBlatt, gespeichert, blaetterZu, zahlWahl, einstellungen, einstSeite, einstZeilen, nachOben, nachUnten, wischen, pruefer, lauf };
+module.exports = { APP, REIHEN, tag, monat, zahl, pad, oeffnen, text, bereich, cardio, cardioBlatt, planKopf, gespeichert, blaetterZu, zahlWahl, einstellungen, einstSeite, einstZeilen, nachOben, nachUnten, wischen, pruefer, lauf };

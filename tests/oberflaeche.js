@@ -328,7 +328,10 @@ lauf(async () => {
     p.ok('„Ursprüngliche Anordnung“ lässt sich zurücknehmen', !/vw-nr/.test(nach) && !!t && /nr/.test(JSON.stringify(t)), nach + ' → ' + JSON.stringify(t)); if (await page.isVisible('#bb-fertig')) await page.click('#bb-fertig');
     p.ok('Kacheln Gewicht und Training nennen VoiceOver ihren Wert', await page.evaluate(() => /^Gewicht \d/.test((document.querySelector('#v-heute .hk-gewicht') || document.body).getAttribute('aria-label') || '')), '');
 
-    await reiter(page, 'training', 'kraft'); t = await page.$eval('#v-training', e => e.textContent); p.ok('Plan: „zuletzt gestern“ klein geschrieben', /zuletzt gestern/.test(t) && !/zuletzt Gestern/.test(t), (t.match(/.{12}zuletzt.{9}/) || [''])[0]);
+    await reiter(page, 'training', 'kraft');
+    /* Seit v355 steht an einer abgehakten Einheit der Tag selbst („Gestern · 60 min“); „zuletzt gestern“ steht an einer offenen, also nach „Neue Woche starten“ */
+    p.ok('Plan: an der abgehakten Einheit steht „Gestern“ groß am Anfang', await page.evaluate(() => [...document.querySelectorAll('#v-training .is-done .meta')].some(e => /^Gestern/.test(e.textContent))), '');
+    await page.click('#v-training [data-k="woche"]'); await kurz(page); t = await page.$eval('#v-training', e => e.textContent); p.ok('Plan: „zuletzt gestern“ klein geschrieben', /zuletzt gestern/.test(t) && !/zuletzt Gestern/.test(t), (t.match(/.{12}zuletzt.{9}/) || [''])[0]);
     t = await fett(); await reiter(page, 'gewicht', 'gewicht'); await page.click('#v-gewicht [data-w="add"]'); await kurz(page, 400); t = t.concat(await fett()); p.ok('Zahlen sind nirgends künstlich fett (Track Mono gibt es nur in 400)', !t.length, t.join(' | ')); await blaetterZu(page);
     await laufAuf(page, 'r1'); t = await page.evaluate(() => [...document.querySelectorAll('.l-dv')].map(e => e.textContent + (getComputedStyle(e.querySelector('i')).display !== 'none' && e.querySelector('i').getBoundingClientRect().width > 1 ? '|' : ''))); p.ok('Abschnitte: ±0 ohne Balken, sonst mit', t.length === 5 && t.every(q => /±0/.test(q) !== /\|/.test(q)), t.join(' ')); await blaetterZu(page); await bereich(page, 'heute');
 
