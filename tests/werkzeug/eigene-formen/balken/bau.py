@@ -26,13 +26,15 @@ function eBild(k, tag, p, zb) {
       if (v != null && h > 5) g += '<rect x="' + x.toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + b + '" height="' + (heut ? 4 : 3) + '" rx="1.5" fill="' + eFarbe(k, v, heut ? zb : null) + '"' + (heut ? ' style="filter:drop-shadow(0 0 4px color-mix(in srgb,' + (k === 'belastung' ? BL_TIEF : BEW_F[Math.min(2, k === 'erholung' ? erStufe(v) : sbStufe(v))]) + ' 70%,transparent))"' : '') + '/>'; } }
   return '<span class="bk"><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + g + '</svg></span>';
 }
-/* Stress als Linie ohne Farben nach Wert: A weiß · B Signature über den Tag · C weiß, farbig nur die Fläche über dem Üblichen */
-function eLinien(q, d, tag, W, H, id, dick) {
+/* Stress als Linie: A weiß · B Signature über den Tag · C weiß, farbig nur die Fläche über dem Üblichen · D (seine Wahl 29.12.) in den bisherigen Farben nach Wert */
+function eLinien(q, d, tag, W, H, id, blatt) {
   const m0 = stNull(tag), TL = stLang(m0), X = t => (t - m0) / TL * W, Y = v => H - 5 - v / 100 * (H - 10), stk = stStuecke(stDuenn(q, W), d), pf = stk.map(l => stLinie(l.map(y => [X(y.t), Y(y.v)]))).join(' '), w = stStufe(q[q.length - 1].v); let g = '';
   if (EV === 'C') { const ueb = stSkala(tag).ueb; g += '<defs><linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A3D" stop-opacity=".85"/><stop offset="1" stop-color="#FF8A3D" stop-opacity=".25"/></linearGradient></defs>';
     stk.forEach(l => { let run = []; const aus = () => { if (run.length > 1) g += '<path d="M' + run.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'L' + run.slice().reverse().map(p => p[0].toFixed(1) + ' ' + p[2].toFixed(1)).join('L') + 'Z" fill="url(#' + id + 'f)"/>'; run = []; }; l.forEach(y => { const u = ueb[stUhr(y.t)]; if (u && y.v > u[1] + 3) run.push([X(y.t), Y(y.v), Y(u[1])]); else aus(); }); aus(); }); }
   if (EV === 'B') g += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="' + W + '" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3B82F6"/><stop offset=".55" stop-color="#6366F1"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs>';
-  return g + '<path class="st-l" style="stroke:' + (EV === 'B' ? 'url(#' + id + ')' : '#F2F2F5') + ';stroke-width:' + (dick || 1.7) + '" d="' + pf + '"/>' + gEnd(pf.replace(/h0$/, ''), ST_F[w]);
+  if (EV === 'D') { g += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".42" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient><linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD60A" stop-opacity=".2"/><stop offset="1" stop-color="var(--pf-sport2)" stop-opacity="0"/></linearGradient></defs>';
+    if (blatt) g += stk.map((l, i) => { const p = l.map(y => [X(y.t), Y(y.v)]); return l.length < 2 ? '' : gFlaeche(kurve(p), p[0][0].toFixed(1), H, id + 'f', i < stk.length - 1 ? p[p.length - 1][0].toFixed(1) : 0); }).join(''); }
+  return g + '<path class="st-l" style="stroke:' + (EV === 'B' || EV === 'D' ? 'url(#' + id + ')' : '#F2F2F5') + ';stroke-width:1.7" d="' + pf + '"/>' + gEnd(pf.replace(/h0$/, ''), ST_F[w]);
 }
 '''
 def r(s,a,b,n=1):
@@ -53,7 +55,7 @@ def app(V):
     # Stress-Blatt: Zahl frei, Tag als Balken, Zeiten je Stufe
     s=r(s,"let h = '<div class=\"st-kopfg\">' + stBogen(s.jetzt.v, true) + '</div><div class=\"figs\">'","let h = '<section class=\"st-hero\"><p class=\"date\">Jetzt · ' + nUhr(s.jetzt.t) + '</p><h1><span class=\"num\">' + s.jetzt.v + '</span><span class=\"ew\">' + ST_WORT[stStufe(s.jetzt.v)] + '</span></h1></section><div class=\"figs\">'")
     a=s.index("  g += stk.map((l, i) => l.length < 2 ? '' : gFlaeche(kurve(l)"); b=s.index('\n',a)
-    s=s[:a]+"  g += eLinien(q, d, tag, W, H, 'eb');"+s[b:]
+    s=s[:a]+"  g += eLinien(q, d, tag, W, H, 'eb', true);"+s[b:]
     a=s.index("  h += '<div class=\"card st-zeit\">' + [2, 1, 0].map("); b=s.index('\n',a)
     s=s[:a]+"  h += '<div class=\"figs\">' + [0, 1, 2].map(i => '<div class=\"fig\"><b>' + slHM(s.m[i]) + '</b><small>' + ST_WORT[i] + '</small></div>').join('') + '</div>';"+s[b:]
     s=r(s,"ST_WORT = ['gering', 'mittel', 'hoch']","ST_WORT = ['ruhig', 'erhöht', 'angespannt']")
@@ -68,10 +70,10 @@ def app(V):
     s=r(s,"    (q.leer ? '' : '')","    (q.leer ? '' : '')",0)
     # Zeichen der Reiter: Bett statt Mond, Kappen statt Flamme
     BT='<path d="M3 19V6M3 15.500h18M21 19v-4.500a3.500 3.500 0 0 0-3.500-3.500H10v4.500M6.500 11.500h.01"/>'; KP='<path d="M5 19v-3M12 19v-7M19 19V9M3.500 12.500h3M10.500 8.500h3M17.500 5.500h3"/>'
-    s=r(s,"const rtHTML = (k, n) =>","RT_SY.schlaf = '"+BT+"'; RT_SY.belastung = '"+KP+"';\nconst rtHTML = (k, n) =>")
+    s=r(s,"const rtHTML = (k, n) =>","RT_SY.nacht = '"+BT+"'; RT_SY.belastung = '"+KP+"';\nconst rtHTML = (k, n) =>")
     # Reihenfolge Erholung, Schlaf, Belastung
     s=r(s,"  if (l.length < 2) return '';   // einer allein","  l.sort((x, y) => ['erholung', 'schlaf', 'belastung'].indexOf(x.k) - ['erholung', 'schlaf', 'belastung'].indexOf(y.k));\n  if (l.length < 2) return '';   // einer allein")
     s=re.sub(r"const ST_SY = \{ mond: '[^']*'","const ST_SY = { mond: '"+BETT+"'",s,count=1)
     return s
-for v in 'ABC': open(AUS+'/app-'+v+'.html','w',encoding='utf8').write(app(v))
+for v in 'ABCD': open(AUS+'/app-'+v+'.html','w',encoding='utf8').write(app(v))
 print('ok')
