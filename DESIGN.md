@@ -2,6 +2,11 @@
 
 **Nur noch dunkel (sein Wort 21.12.: „KEINEN hellen Modus mehr, es gibt nur einen“; ausgebaut in v325, Nachtblau auch).** Was hier steht, gilt; Überholtes liegt in `ARCHIV.md` und `BEREICHE.md`.
 
+**Eigenständig (sein Wort 29.12.: „check immer ab: es muss so aussehen dürfen“; gilt für jeden Entwurf, bevor er ihn sieht):**
+- Erst gegen die Prüfliste im Gedächtnis halten (Liste der Merkmale, um die gestritten wird) und gegen die aktuellen Bilder ähnlicher Apps im App Store; das Ergebnis in einem Satz dazusagen. Es zählt der Gesamteindruck, nicht ein einzelnes Teil; eine Garantie gibt es nicht, vor dem App Store sieht ein Anwalt darüber.
+- Nie neu: gefüllte Ringe, Bögen oder Halbkreise mit der Zahl in der Mitte · Prozent an Erholung, Schlaf, Belastung · Tageslinie, die ihre Farbe mit dem Wert wechselt · Mondsichel, auch mit Linie und Fläche für den Schlaf · farbiges „gering, mittel, hoch“ · farbige Balkenzeilen je Stufe mit Farbpunkten · voll bunte Balken je Tag mit gestricheltem Schnitt oder schattiertem Bereich · Höchster, Tiefster, Ø nebeneinander · Kugel aus Lichtpunkten mit dem Alter in der Mitte · Karten zu Artikeln.
+- Was davon heute noch in der App ist, wird gerade ersetzt (`WUENSCHE.md`, oben); bis dahin gelten die Regeln darunter für den Bestand.
+
 **Ebenen (sein Wort 23.12.: „feste Farbregeln … ein festes Designsystem, das wenden wir überall an“; Fassung B, geprüft von `tests/flaechen.js`; geht allem darunter vor):**
 - **Eine Regel:** Was auf etwas liegt, ist genau eine Ebene heller. Kein Kasten im Kasten derselben Ebene.
 - **1** `#0A0A0B` die Seite · **2** `#17171A` Kasten, Graph, jedes Blatt (auch Blatt über Blatt und das laufende Training), Knopf direkt auf der Seite · **3** `#212124` Kasten im Blatt, Knopf und Feld im Kasten oder direkt auf dem Blatt · **4** `#2C2C30` Knopf und Feld im Kasten im Blatt, Griff.

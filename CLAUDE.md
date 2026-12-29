@@ -56,7 +56,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - Sparsam: Testausgabe auf Fehler und Summen kürzen. Bilder nur, wenn etwas neu aussieht, dann mit Beispieldaten.
 - „Erstmal nur merken“: den Wunsch nur in `WUENSCHE.md` eintragen und hochladen, nichts bauen, bis er es sagt.
 - Möglichst immer clean (sein Wort 3.12.): ein Zeichen statt eines Worts, wo er es versteht (Rekord = goldener Pokal); keine Zusatzzeilen, Prozente oder Beschriftungen, die nichts Neues sagen. Im Zweifel weglassen.
-- Aussehen (sein Wort 9.12.: „zeig mir immer 3 Varianten zur Auswahl“): bei jeder Änderung am Aussehen drei Varianten als Bilder mit Beispieldaten zeigen und seine Wahl abwarten; A, B, C groß über jeder Variante; links immer der heutige Stand, beschriftet „Heute“ (sein Wort 17.12.); Bilder im scratchpad.
+- Aussehen (sein Wort 9.12.: „zeig mir immer 3 Varianten zur Auswahl“): bei jeder Änderung am Aussehen drei Varianten als Bilder zeigen, seine Wahl abwarten; A, B, C groß über jeder Variante; links immer der heutige Stand, beschriftet „Heute“. Vorher immer prüfen, ob es so aussehen darf (`DESIGN.md`, „Eigenständig“).
 - Server (sein Wort 9.12.): Was in Track. dazukommt und Sinn macht, kommt ohne Nachfrage mit auf den Server, und was Claude dort ablegt und Track. braucht, kommt in Track.; Server und Gedächtnis dabei maximal schnell halten (kleine Dokumente, Tägliches in `track-heute`). Plan und Liste: `PLAN-SERVER.md`.
 - Bei einem neuen Teil vorher fragen, wo er liegen soll. Listen, die er selbst geordnet hat, ordnet die App nie um.
 
