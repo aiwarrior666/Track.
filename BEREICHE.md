@@ -88,6 +88,7 @@ Nachschlagewerk zu `CLAUDE.md`: nur den Abschnitt lesen, an dem gearbeitet wird 
     - Gerechnet aus dem Verlauf, ab der ersten Einheit des Plans; ein neuer Plan beginnt bei Woche 1. Von selbst beginnt eine Woche wie bisher (volle Woche und dann die nächste Einheit oder Montag); eine angefangene läuft über Montag weiter.
     - „Neue Woche starten“: sobald in der laufenden etwas dran war, höchstens einmal am Tag, nicht während eines Trainings. Offenes gilt in der alten Woche als „ausgelassen“. Solange die neue leer ist, steht an derselben Stelle „Woche n fortsetzen“ (für Vertippen nach Ablauf von „Rückgängig“), außer die alte war voll.
     - Mit Trainingsplan zählt ab seinem ersten Montag die Kalenderwoche, dann ohne Knopf.
+    - Eine „Woche“ ist einmal alle Einheiten des Plans, nicht die Kalenderwoche: Wer mehr trainiert, beginnt danach schon die nächste (bei nur einer Einheit im Plan mit jedem Training). Ihm am 29.12. gesagt.
     - Grenze: Dieselbe Einheit zweimal an einem Tag, vor und nach dem Beginn einer neuen Woche, zählt nur zur alten.
     - „Training planen“ steht im Blatt „Plan“ (hinter „Anpassen“), auf Cardio und auf der leeren Seite Gym weiter direkt; läuft ein Trainingsplan, bleibt „Deine Woche“ auf der Seite.
     - Nicht gewählt: Reihe mit Nummern (A), Blättern mit Pfeilen (B); Tafeln `tests/werkzeug/wochen/`.
