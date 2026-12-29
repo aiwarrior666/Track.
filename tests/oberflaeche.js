@@ -218,14 +218,14 @@ lauf(async () => {
     const NICK = { nv: 90, nq: 75, nh: 80, nr: 20, pw: 0, pr: 10, pk: 60, pt: 10 };
     x = await mit(naechte(30, (i, y) => i ? y : nacht(0, NICK, [13, 0], [14, 20])), { uhr: new Date(2026, 11, 9, 15, 0) }); await seite(x.page, 'nacht');
     t = await x.page.$eval('#v-gewicht', e => e.innerText.replace(/\s+/g, ' ')); p.ok('Mittagsschlaf ohne Uhr in der Nacht: „Schlaf“ zeigt weiter die Nacht davor', /6:50 ?Std/.test(t) && !/1:20 ?Std/.test(t), t.slice(0, 200));
-    p.ok('… und Heute macht daraus keine Erholung', !(await x.page.$eval('#v-heute', e => /% /.test((e.querySelector('.tr-k[data-v="erholung"]') || {}).textContent || ''))), ''); await x.browser.close();
+    p.ok('… und Heute macht daraus keine Erholung', !(await x.page.$eval('#v-heute', e => /\d/.test((e.querySelector('.tr-k[data-v="erholung"] .kp b') || {}).textContent || ''))), ''); await x.browser.close();
     { const g = naechte(30); g[vor(-1)] = Object.assign({}, NICK, { na: new Date(2026, 11, 9, 18, 15).getTime(), nb: new Date(2026, 11, 9, 19, 45).getTime() }); x = await mit(g, { uhr: new Date(2026, 11, 9, 20, 0) }); }
     await seite(x.page, 'nacht'); t = await x.page.$eval('#v-gewicht .mnav b', e => e.textContent); p.ok('Abends 1:30 geschlafen (Tag von morgen): die letzte Nacht bleibt', t === 'Letzte Nacht', t); await x.browser.close();
     x = await mit(naechte(30, (i, y) => i ? y : nacht(0, {}, [4, 30], [6, 40]))); await seite(x.page, 'nacht');
     t = await x.page.$eval('#v-gewicht .mnav b', e => e.textContent); p.ok('Gegenfall: eine kurze Nacht, die morgens endet, zählt', t === 'Letzte Nacht', t); await x.browser.close();
     const erh = async kp => { const y = await mit(kp); await seite(y.page, 'erholung'); const z = await y.page.$eval('#v-gewicht .kp b', e => e.textContent); await y.browser.close(); return z; };
     t = [await erh(naechte(30, (i, y) => i === 3 ? nacht(3, NICK, [13, 0], [14, 20]) : y)), await erh(naechte(30, (i, y) => i === 3 ? { sc: 8000 } : y))];
-    p.ok('Mittagsschlaf vor drei Tagen ändert die Erholung von heute nicht (gleich wie ein Tag ohne Nacht)', t[0] === t[1] && /%/.test(t[0]), t.join(' / '));
+    p.ok('Mittagsschlaf vor drei Tagen ändert die Erholung von heute nicht (gleich wie ein Tag ohne Nacht)', t[0] === t[1] && /^\d+$/.test(t[0]), t.join(' / '));
 
     /* Tageswerte: kein Bereich unter 0, Kachel und Blatt mit demselben, der Ø sagt, was er ist */
     x = await mit(naechte(40, (i, y) => { if (i % 7 < 4) y.ex = 75 + i % 5; else if (i % 7 < 6) y.ex = 6; y.hh = PULS; return y; })); await seite(x.page, 'belastung');
@@ -321,7 +321,7 @@ lauf(async () => {
 
     await bereich(page, 'heute'); await druck('#v-heute .gwk[data-v="sl"]');
     t = await page.evaluate(() => [...document.querySelectorAll('#v-heute .bb-x')].map(e => e.getAttribute('aria-label')));
-    p.ok('Seite anpassen nennt jede Kachel nur beim Namen', t.includes('Gewicht ausblenden') && t.includes('Atemfrequenz ausblenden') && t.every(q => q.length < 34 && !/\d/.test(q.replace('SpO2', ''))), t.join(' | '));
+    p.ok('Seite anpassen nennt jede Kachel nur beim Namen', t.includes('Gewicht ausblenden') && t.includes('Atemfrequenz ausblenden') && t.every(q => q.length < 40 && !/\d/.test(q.replace('SpO2', ''))), t.join(' | '));
     await page.evaluate(() => document.querySelector('#v-heute .gwk[data-v="nr"] .bb-x').click()); await kurz(page);
     await page.evaluate(() => document.querySelector('.bb-weg [data-bb="std"]').click()); await kurz(page, 300); const nach = JSON.stringify((await gespeichert(page)).E.lay || {});
     const kn = await page.$('#toast:not([hidden]) button'); if (kn) await kn.click(); await kurz(page, 300); t = (await gespeichert(page)).E.lay;

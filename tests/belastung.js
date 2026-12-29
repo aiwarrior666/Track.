@@ -11,7 +11,7 @@ const daten = (kp, mehr) => Object.assign({ S: { routines: [], running: null }, 
 const kraft = (log, mehr) => ({ K: Object.assign({ ex: { a: { n: 'Bankdrücken' }, b: { n: 'Rudern' } }, log, plans: {}, meta: {}, live: null }, mehr) });
 const auf = (d, o) => oeffnen(Object.assign({ url, uhr: UHR, skript: huelle, daten: d }, o));
 const kopf = async page => { await bereich(page, 'gewicht'); const b = await page.$('#v-gewicht [data-g="sub"][data-v="belastung"]'); if (b && (await b.getAttribute('aria-pressed')) !== 'true') await b.click(); await page.waitForTimeout(80);
-  return page.evaluate(() => { const e = document.querySelector('#v-gewicht .bl-hero'), l = e.getAttribute('aria-label') || '', z = l.match(/Herz (\d+), Muskeln (\d+)/) || []; return { p: e.querySelector('.num').textContent, h: z[1], m: z[2], w: e.querySelector('.er-kt b').textContent, s: e.querySelector('.er-kt .sub').innerText.replace(/\s+/g, ' ') }; }); };
+  return page.evaluate(() => { const e = document.querySelector('#v-gewicht .bl-hero'), l = e.getAttribute('aria-label') || '', z = l.match(/Herz (\d+), Muskeln (\d+)/) || []; return { p: e.querySelector('.kp b').textContent, h: z[1], m: z[2], w: e.querySelector('.er-kt b').textContent, s: e.querySelector('.er-kt .sub').innerText.replace(/\s+/g, ' ') }; }); };
 const neu = async (page, d) => { await page.evaluate(x => localStorage.setItem('takt.v1', JSON.stringify(x)), d); await page.reload(); await page.waitForTimeout(250); };
 const heuteDoc = async page => { await page.evaluate(() => { window.TrackHuelle.info({ app: '4.5', server: { t: 0, s: 0 }, kalender: 'aus' }); window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); window.__post = window.__post.filter(x => x.art !== 'server'); window.TrackHuelle.hochladen(); }); await page.waitForTimeout(150);
   return page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && JSON.parse(m.docs['track-heute']).koerper.belastung; }); };
@@ -84,7 +84,7 @@ lauf(async () => {
   teil('ziel', async () => {
     const { browser, page, fehler } = await auf(plan(40));
     let k = await kopf(page); gleich('ohne Training: kein Urteil, beide Bereiche', [k.p, k.w, k.s], ['0', 'Noch kein Training', 'Gym 50–65 · Ausdauer 35–50']);
-    await bereich(page, 'heute'); gleich('auf Heute das Ziel der häufigeren Art', /Ziel 50–65 %/.test(await text(page, '#v-heute .hk-belastung')), true);
+    await bereich(page, 'heute'); gleich('auf Heute das Ziel der häufigeren Art', /Ziel 50–65(?! ?%)/.test(await text(page, '#v-heute .hk-belastung')), true);
     const fall = async (heute, mehr) => { await neu(page, plan(40, heute, mehr)); const k = await kopf(page); return [k.p, k.w, k.s]; };
     gleich('Gym wie sonst: im Ziel', await fall((kp, log) => { kp[TK] = tag({ 14: 60 }); log[TK] = { a: zehn }; }), ['56', 'gut belastet', 'im Ziel · 50–65']);
     gleich('nach einem Lauf gilt das Ziel für Ausdauer: 60 min statt 40, 6 darüber', await fall(kp => { kp[TK] = tag({ 20: 60 }); }), ['56', 'stark belastet', '6 darüber · Ziel 35–50']);
@@ -164,7 +164,7 @@ lauf(async () => {
     await live(page, reihe(um(7, 0, -1), um(9, 0, -1), 300, 60)); await page.waitForTimeout(100);
     const m0 = um(0), mi = m0 + 432e5, hr = [].concat(reihe(um(8), um(19), 300, 60), reihe(um(19), um(19, 40), 5, 142), reihe(um(19, 45), um(23, 50), 300, 60)); await live(page, hr.filter(q => q[0] < mi), 'sn1' + TK); await live(page, hr.filter(q => q[0] >= mi), 'sn2' + TK); await page.waitForTimeout(200);
     const g = (await gespeichert(page)).T.kp[TK]; await kopf(page); await page.click('#v-gewicht .bl-hero'); await page.waitForTimeout(400); const b = await text(page, '#an-body .figs');
-    gleich('gestern ganz aus Health gespeichert und gezeigt (Höchster 43 %), nicht der Live-Stand von 18 Uhr', [davor, g.bv, Math.round(g.bt[20]), /4[23]% ?Höchster/.test(b.replace(/ %/g, '%'))], ['0', 2, 41, true]); gleich('keine Fehler', fehler, []); await browser.close();
+    gleich('gestern ganz aus Health gespeichert und gezeigt (Höchster 43), nicht der Live-Stand von 18 Uhr', [davor, g.bv, Math.round(g.bt[20]), /4[23] ?Höchster/.test(b.replace(/\s+/g, ' '))], ['0', 2, 41, true]); gleich('keine Fehler', fehler, []); await browser.close();
   });
   /* Gegenrechnung an 24 erfundenen Tagen: zufälliger Puls, Schlaf, Training mit und ohne Uhr-Einheit, Sätze; Summe, Anteile, Ziel und Woche */
   teil('gegen', async () => {
