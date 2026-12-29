@@ -1,0 +1,6 @@
+// AUS=<Ordner> node foto-d.js: seine Wahl C (Datei app-D) in drei Zuständen: Standard, frühere Wochen offen, alles zu
+const L = require('../../lib.js'), AUS = process.env.AUS, B = +(process.env.BREITE || 390), { daten, WO } = require('./foto.js');
+(async () => { const x = await L.oeffnen({ breite: B, hoehe: 1250, schaerfe: 2, uhr: new Date(2026, 11, 29, 17, 0), url: 'file://' + AUS + '/app-D.html', daten: daten(), skript: WO }), p = x.page;
+  await L.bereich(p, 'training'); await p.waitForTimeout(300); const tipp = async k => { await p.click('[data-wf="' + k + '"]'); await p.waitForTimeout(250); }, bild = async n => { await p.evaluate(() => { document.querySelector('.tabs').style.display = 'none'; }); await p.screenshot({ path: AUS + '/d-' + n + (B === 390 ? '' : '-' + B) + '.png' }); };
+  await bild('auf'); await tipp('alt'); await tipp('w2'); await bild('alt'); await tipp('alt'); await tipp('jetzt'); await bild('zu');
+  console.log(x.fehler.join(' ') || 'ohne Fehler', await p.evaluate(() => document.documentElement.scrollWidth), JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('[data-wf]')].map(b => Math.round(b.getBoundingClientRect().height))))); await x.browser.close(); })();
