@@ -2286,7 +2286,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v355</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v356</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -5603,10 +5603,7 @@ function normK(o) {
   if (o && o.aus && typeof o.aus === 'object') for (const d in o.aus) { const a = o.aus[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.aus[d] = out.aus[d] || {})[id] = 1; }
   /* Übersprungen seit 21.12. (sein Wort: „Trainings überspringen“): sk[Tag][Plan] = 1, zählt für die Runde wie trainiert (planRunde). Eigenes Feld, damit die alten aus nicht wieder zählen. */
   /* nur mit Einträgen: alte Daten bleiben beim Laden und Speichern Zeichen für Zeichen gleich (tests/gym.js, „alte Daten … tief gleich“) */
-  if (o && o.sk && typeof o.sk === 'object') for (const d in o.sk) { const a = o.sk[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) ((out.sk = out.sk || {})[d] = out.sk[d] || {})[id] = a[id] === 2 ? 2 : 1; }
-  /* Neue Woche von Hand begonnen (29.12., planWochen): wo[Tag] = Einheiten, die an diesem Tag vorher schon dran waren (trainiert oder übersprungen); sie zählen zur alten Woche, alles Weitere zur neuen.
-     Höchstens ein Beginn je Tag. sk[Tag][Plan] = 2 heißt: am Tag des Beginns, aber erst danach übersprungen. Nur mit Einträgen, wie sk. */
-  if (o && o.wo && typeof o.wo === 'object') for (const d in o.wo) if (isKey(d) && Array.isArray(o.wo[d])) (out.wo = out.wo || {})[d] = o.wo[d].filter((id, i, l) => typeof id === 'string' && id && l.indexOf(id) === i).slice(0, 40);
+  if (o && o.sk && typeof o.sk === 'object') for (const d in o.sk) { const a = o.sk[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) ((out.sk = out.sk || {})[d] = out.sk[d] || {})[id] = a[id] === 2 || a[id] === 3 ? a[id] : 1; }
   out.meta = {};
   /* dr (N1): Übungen mit Dropsatz an diesem Tag, festgeschrieben bei seiner Handlung (kDrop); nur Kennungen mit Sätzen an diesem Tag, ohne Doppelte. Eine leere Liste sagt „keiner“. */
   if (o && o.meta && typeof o.meta === 'object') for (const d in o.meta) { const m = o.meta[d]; if (isKey(d) && m && typeof m === 'object') out.meta[d] = Object.assign({ dur: Math.max(0, Math.round(Number(m.dur) || 0)), plan: m.plan ? String(m.plan) : null }, m.n ? { n: String(m.n).slice(0, 40) } : {},
@@ -5614,6 +5611,14 @@ function normK(o) {
     /* pl (Nacht 23./24.12.): weitere Einheiten des Plans an diesem Tag (zwei Trainings); plan bleibt die, nach der der Tag heißt */
     (l => l.length ? { pl: l } : {})((Array.isArray(m.pl) ? m.pl : []).filter((id, i, a) => typeof id === 'string' && id && id !== m.plan && a.indexOf(id) === i).slice(0, 4)),
     Array.isArray(m.zt) ? { zt: m.zt.filter(q => Array.isArray(q) && q.length === 2 && Number.isFinite(q[0]) && Number.isFinite(q[1]) && q[1] > q[0] && q[1] - q[0] <= 432e5).slice(-4).map(q => [Math.round(q[0]), Math.round(q[1])]) } : {}); }
+  /* Neue Woche von Hand begonnen (29.12., planWochen): wo[Tag] = { n: Einheiten dieses Tages, die erst danach dran waren, v: die davon, die auch vorher schon dran waren }; '' = ein freies Training.
+     Alles andere an dem Tag gehört zur alten Woche, auch was später berichtigt wird (Prüfer 29.12.; v355 merkte sich als Liste, was vorher war: Dann sprang ein berichtigtes Training in die neue).
+     Nur, was an dem Tag wirklich steht: Gelöschtes fällt hier heraus. Höchstens ein Beginn je Tag. sk[Tag][Plan]: 1 übersprungen, 2 erst nach dem Beginn, 3 in beiden Wochen. Nur mit Einträgen, wie sk. */
+  if (o && o.wo && typeof o.wo === 'object') for (const d in o.wo) { const q = o.wo[d], m = out.meta[d], l = m ? [m.plan].concat(m.pl || []).filter(Boolean) : [], da = !out.log[d] || !Object.values(out.log[d]).some(Boolean) ? [] : l.length ? l : [''];
+    if (!isKey(d) || !q || !(Array.isArray(q) || Array.isArray(q.n))) continue;   // eine Liste ist der Stand von v355: was vorher war
+    const n = da.filter(id => Array.isArray(q) ? id && q.indexOf(id) < 0 : q.n.indexOf(id) >= 0); (out.wo = out.wo || {})[d] = { n, v: n.filter(id => Array.isArray(q.v) && q.v.indexOf(id) >= 0) }; }
+  /* Zeiträume früherer Trainingspläne (29.12.): kw[erster Montag] = letzter Tag. In ihnen zählt weiter die Kalenderwoche, auch wenn der Plan beendet oder neu begonnen ist (tpKwMerk, planWochen) */
+  if (o && o.kw && typeof o.kw === 'object') for (const d in o.kw) if (isKey(d) && isKey(o.kw[d]) && o.kw[d] >= d) (out.kw = out.kw || {})[d] = o.kw[d];
   /* dl (P6): Einheit einer leichten Woche. zt (v310): wann an diesem Tag trainiert wurde, je Training [Beginn, Ende] in ms (höchstens 4, je höchstens 12 Std); schreibt nur „Training beenden“.
      Der Stressmonitor lässt diese Zeiten und die Erholung danach aus (stViertel): Beim Krafttraining bleibt der Puls zwischen den Sätzen unter der Schwelle für Bewegung. */
   /* Leichte Wochen (P6): Starttag → Endtag, Ende ≥ Start, höchstens 13 Tage dazwischen; null bleibt als gelöscht stehen (wie bei Übungen), höchstens 60 mit Wert (die jüngsten) */
@@ -6162,9 +6167,11 @@ const kPlans = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && !K.p
    done = trainiert in dieser Runde, voll = alle waren dran.
    Seit 29.12. heißt die Runde für ihn „Woche“, und alle Wochen sind zu sehen (sein Wort: „möglichkeit geben neue woche zu starten im plan mit button und wochen anzeigen“): planWochen rechnet sie aus dem Verlauf,
    planRunde liest die letzte. Von Hand begonnene Wochen stehen in K.wo; was dann noch offen war, bleibt in der alten Woche ausgelassen. */
-/* Alle Wochen des Plans, die laufende hinten: { e: { Einheit: { d Tag, sk } }, a, b erster und letzter Tag mit Eintrag, ab Beginn, hand von Hand begonnen, voll alle Einheiten von damals waren dran, p Einheiten, die es damals gab } */
+/* Alle Wochen des Plans, die laufende hinten: { e: { Einheit: { d letzter Tag, sk, t alle Trainingstage } }, a, b erster und letzter Tag mit Eintrag, ab Beginn, hand von Hand begonnen, hd die Tage solcher Beginne,
+   voll alle Einheiten von damals waren dran, p Einheiten, die es damals gab } */
 function planWochen(plans) {
-  const tpAb = tpDa() && (T.tp.w || {})[tpMo()] ? T.tp.ab : '';   // mit Trainingsplan zählt ab seinem ersten Montag die Kalenderwoche
+  const tpAb = tpDa() && (T.tp.w || {})[tpMo()] ? T.tp.ab : '', kwn = Object.keys(K.kw || {}).map(a => [a, K.kw[a]]);   // mit Trainingsplan zählt ab seinem ersten Montag die Kalenderwoche, bei früheren Plänen in ihrem Zeitraum
+  const kwT = d => (tpAb && d >= tpAb) || kwn.some(q => q[0] <= d && d <= q[1]);
   const idx = {}, ev = [], l = [{ e: {} }]; let r = l[0], letzter = '', vd = false; plans.forEach(p => { idx[p.id] = 1; });
   const alt = (id, d) => d <= (K.plans[id].alt || '');   // P4: Einheiten einer zurückgeholten Einheit aus der Zeit vor dem Archiv
   /* G7 (Abschluss-Prüfer): Eine Runde ist voll, wenn alle Einheiten dran waren, die es an dem Tag im Plan gab (seit = Tag, an dem die Einheit angelegt oder zurückgeholt wurde;
@@ -6175,23 +6182,25 @@ function planWochen(plans) {
   const ab = {}, sv = p => K.plans[p].seit || ''; plans.forEach(p => { ab[sv(p.id)] = sv(p.id); });
   const zahl = d => plans.reduce((n, p) => n + (ab[sv(p.id)] <= d ? 1 : 0), 0), n = () => Object.keys(r.e).length, mo = d => keyOf(monOf(parseKey(d))), wo = K.wo || {}, neu = x => { if (n()) l.push(r = { e: {} }); Object.assign(r, x); };
   /* ev = [Tag, Einheit, übersprungen, Seite]: Seite 0 vor, 2 nach einem Beginn von Hand an diesem Tag (die Marke selbst ist 1) */
-  const seite = (d, id) => wo[d] && wo[d].indexOf(id) < 0 ? 2 : 0;
+  const danach = (d, id) => !!wo[d] && wo[d].n.indexOf(id) >= 0;
   for (const d in (K.meta || {})) ((K.meta[d] || {}).pl || []).concat((K.meta[d] || {}).plan || []).forEach(id => {   // zwei an einem Tag: pl ist die frühere, plan die letzte; mit ihr kann eine neue Runde beginnen
-    if (id in idx && kDay(d).length && !alt(id, d)) ev.push([d, id, 0, seite(d, id)]); });
+    if (id in idx && kDay(d).length && !alt(id, d)) { const n = danach(d, id); if (!n || wo[d].v.indexOf(id) >= 0) ev.push([d, id, 0, 0]); if (n) ev.push([d, id, 0, 2]); } });
   const tr = new Set(ev.map(e => e[0] + '|' + e[1] + '|' + e[3]));   // am selben Tag trainiert: Das Training gilt, das Überspringen nicht
-  for (const d in (K.sk || {})) for (const id in K.sk[d]) if (K.sk[d][id] && id in idx && !alt(id, d)) { const q = wo[d] && K.sk[d][id] === 2 ? 2 : seite(d, id); if (!tr.has(d + '|' + id + '|' + q)) ev.push([d, id, 1, q]); }
+  for (const d in (K.sk || {})) for (const id in K.sk[d]) if (K.sk[d][id] && id in idx && !alt(id, d)) (wo[d] ? [[1, 0], [2, 2]].filter(q => K.sk[d][id] & q[0]).map(q => q[1]) : [0]).forEach(q => { if (!tr.has(d + '|' + id + '|' + q)) ev.push([d, id, 1, q]); });
   ev.forEach(e => { if (e[0] < ab[sv(e[1])]) ab[sv(e[1])] = e[0]; });
-  for (const d in wo) if (!tpAb || d < tpAb) ev.push([d, '', 0, 1]);
+  for (const d in wo) if (!(tpAb && d >= tpAb) && !kwn.some(q => q[0] <= d && d < q[1])) ev.push([d, '', 0, 1]);   // am letzten Tag eines früheren Plans gilt der Knopf schon wieder
   ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[3] - y[3]);
+  /* Endet ein Trainingsplan, beginnt am Montag seiner letzten Woche auf jeden Fall eine eigene: Sonst liefe die Woche davor wieder weiter */
+  const grenze = d => kwn.some(q => letzter && letzter < mo(q[1]) && mo(q[1]) <= d);
   ev.forEach(e => {
-    const d = e[0], kw = tpAb && d >= tpAb;
-    if (e[3] === 1) { if (n() || l.length > 1) { neu({ ab: d, hand: 1 }); vd = false; } return; }   // vor der ersten Einheit des Plans zählt eine Marke nicht: Sie gehört zu einem Plan, der jetzt im Archiv liegt
-    if (kw ? r.mo !== mo(d) : n() >= zahl(d) || (vd && letzter < mo(d))) neu({ hand: 0, ab: '', mo: kw ? mo(d) : '' });
-    const da = r.e[e[1]]; r.e[e[1]] = e[2] && da && !da.sk ? da : { d, sk: e[2] };
+    const d = e[0], kw = kwT(d) && e[3] !== 2;
+    if (e[3] === 1) { if (n() || l.length > 1) { const hd = n() ? [] : r.hd || []; neu({ ab: d, hand: 1, hd: hd.concat(d) }); vd = false; letzter = d; } return; }   // vor der ersten Einheit des Plans zählt eine Marke nicht: Sie gehört zu einem Plan, der jetzt im Archiv liegt
+    if (kw ? r.mo !== mo(d) : n() >= zahl(d) || (vd && letzter < mo(d)) || grenze(d)) neu({ hand: 0, ab: kw || letzter < mo(d) && letzter ? mo(d) : '', mo: kw ? mo(d) : '' });   // von selbst begonnen: seit Montag, in derselben Kalenderwoche seit dem Tag
+    const da = r.e[e[1]]; r.e[e[1]] = e[2] && da && !da.sk ? da : { d, sk: e[2], t: ((da && da.t) || []).concat(e[2] ? [] : d) };
     r.a = r.a || d; r.b = d; r.ab = r.ab || d; vd = r.voll = n() >= zahl(d); letzter = d;
   });
-  const jetzt = keyOf(monOf(new Date()));
-  if (tpAb ? jetzt >= tpAb && r.mo !== jetzt : vd && letzter < jetzt) neu({ hand: 0, ab: jetzt, mo: tpAb ? jetzt : '' });
+  const tk = todayKey(), jetzt = mo(tk), kwJ = kwT(tk);
+  if (kwJ ? r.mo !== jetzt && !(r.hand && r.ab >= jetzt) : (vd && letzter < jetzt) || grenze(tk)) neu({ hand: 0, ab: jetzt, mo: kwJ ? jetzt : '' });
   l.forEach((q, i) => { q.p = plans.filter(p => i === l.length - 1 || q.e[p.id] || ab[sv(p.id)] <= q.b); });
   return l;
 }
@@ -6297,28 +6306,30 @@ function kYearHTML(curYM) {
     '<span class="l"><span>' + MONTHS[i] + '</span><small>' + q.n + (q.n === 1 ? ' Einheit' : ' Einheiten') + (q.dur >= 60 ? ' · ' + fmtHM(q.dur) : '') + '</small></span>' + (q.kr ? (k => '<b class="' + k.c + '">' + k.t + '</b>')(kraftD(q.kr.p)) : '') + '</button></li>' : '').reverse().join('')) + '</div>';
 }
 /* Wochen im Plan (29.12., seine Wahl C „so dass man alles einklappen kann“, Tafel tests/werkzeug/wochen/): eine Fläche mit Klappzeilen. Oben die laufende Woche, beim ersten Blick offen: ihre Einheiten
-   (Tipp startet wie bisher) und „Neue Woche starten“. Darunter „Frühere Wochen“, zu; darin jede Woche als Zeile zum Aufklappen, ein Tipp auf eine Einheit öffnet ihren Rückblick.
-   Zugeklappt sagen Punkte, was dran war: grün trainiert, leer offen oder ausgelassen. */
+   (Tipp startet wie bisher) und „Neue Woche starten“. Darunter „Frühere Wochen“, zu; darin jede Woche als Zeile zum Aufklappen, ein Tipp auf eine Einheit öffnet ihren Rückblick
+   (mehrmals trainiert: je Training eine Zeile). Zugeklappt sagen Punkte, was dran war: grün trainiert, leer offen oder ausgelassen. */
 const woPunkte = (p, ist) => { const n = p.filter(x => ist(x.id)).length, t = n + ' von ' + p.length; return '<span class="wo-p" role="img" aria-label="' + t + (p.length === 1 ? ' Einheit' : ' Einheiten') + '">' + (p.length > 7 ? t : p.map(x => '<i' + (ist(x.id) === true ? ' class="an"' : '') + '></i>').join('')) + '</span>'; };
 const kleinT = t => t.replace(/^(Heute|Gestern)$/, x => x.toLowerCase());
 /* „14. bis 18. Dez.“, „30. Nov. bis 5. Dez.“, ein Tag allein nur einmal; liegt das Ende nicht in diesem Jahr, mit Jahr */
 const woSpanne = (a, b) => (a === b ? '' : (a.slice(0, 7) === b.slice(0, 7) ? parseKey(a).getDate() + '.' : DF_SHORT.format(parseKey(a))) + ' bis ') + dKurzJ(b);
 const woWann = d => dRow(d) + (kDauer(d) >= 60 && !((K.meta[d] || {}).pl || []).length ? ' · ' + Math.round(kDauer(d) / 60) + ' min' : '');   // zwei Einheiten an einem Tag: die Dauer zählt beide zusammen, also keine
+/* An einem Tag mit Beginn von Hand kommt ein Training zur neuen Woche dazu ('' = frei); war dieselbe Einheit an dem Tag vorher schon dran, gilt sie in beiden (v) */
+function woDazu(d, ids) { const q = K.wo[d], l = kTagPl((K.meta || {})[d]), war = !kDay(d).length ? [] : l.length ? l : ['']; return { v: q.v.concat(ids.filter(id => war.indexOf(id) >= 0 && q.n.indexOf(id) < 0)), n: q.n.concat(ids) }; }
 let woT = -1e9;   // letzter Tipp auf „Neue Woche starten“: an derselben Stelle steht danach „fortsetzen“, ein Doppeltipp nähme sie gleich zurück
 function wochenHTML(plans) {
   const l = planWochen(plans), n = l.length, w = l[n - 1], runde = planRunde(plans), leer = !Object.keys(w.e).length, mitTp = tpDa() && (T.tp.w || {})[tpMo()];
   const jetzt = plans.map(pl => {
     const last = planLast(pl.id), ok = runde.done[pl.id], sk = ok === 'sk';
     return '<li class="row ' + (sk ? 'is-skip' : ok ? 'is-done' : 'is-wait') + '"><button type="button" class="go" data-k="start" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' starten' + (sk ? ', in dieser Woche übersprungen' : ok ? ', in dieser Woche schon trainiert' : '') + '"><span class="glyph">' + (sk ? SKIP_ICON : ok ? CHECK : '') + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span>' +
-      '<span class="meta">' + (sk ? 'übersprungen' : ok && last ? woWann((w.e[pl.id] || {}).d || last) : pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + kleinT(dRow(last)) : '')) + '</span></span></button>' +
+      '<span class="meta">' + (sk ? 'übersprungen' : ok && last ? (t => (t.length > 1 ? t.length + '× · ' : '') + woWann(t.length ? t[t.length - 1] : last))((w.e[pl.id] || {}).t || []) : pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + kleinT(dRow(last)) : '')) + '</span></span></button>' +
       '<div class="side"><button type="button" class="more" data-k="plan" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' bearbeiten">' + ICON.more + '</button></div></li>';
   }).join('');
   /* Der Knopf: sobald in dieser Woche etwas dran war, einmal am Tag. Ist die neue noch leer, lässt sich die alte weiterführen (vertippt, „Rückgängig“ schon weg), außer sie war voll */
   const tun = (v, t, u) => '<li><button type="button" class="two act wo-n" data-k="woche" data-v="' + v + '" data-undo="' + u + '">' + (v ? '' : PLUS) + '<span>' + t + '</span></button></li>',
-    akt = mitTp || K.live ? '' : !leer && !(K.wo || {})[todayKey()] ? tun('', 'Neue Woche starten', 'Woche ' + (n + 1) + ' gestartet') : leer && w.hand && n > 1 && !l[n - 2].voll ? tun(w.ab, 'Woche ' + (n - 1) + ' fortsetzen', 'Woche ' + (n - 1) + ' läuft weiter') : '';
+    akt = mitTp || K.live ? '' : !leer && !(K.wo || {})[todayKey()] ? tun('', 'Neue Woche starten', 'Woche ' + (n + 1) + ' gestartet') : leer && w.hand && n > 1 && !l[n - 2].voll ? tun('1', 'Woche ' + (n - 1) + ' fortsetzen', 'Woche ' + (n - 1) + ' läuft weiter') : '';
   const frueher = (q, i) => { const k = 'woche-' + q.a + (i && l[i - 1].a === q.a ? '-2' : ''), auf = !!fo[k], ist = id => q.e[id] && !q.e[id].sk;
     return '<li><button type="button" class="two mon" data-fold="' + k + '" aria-expanded="' + auf + '"><span class="l"><span>Woche ' + (i + 1) + '</span><small>' + woSpanne(q.a, q.b) + '</small></span><b class="dim fold">' + woPunkte(q.p, ist) + CHEV_D + '</b></button></li>' +
-      (auf ? '<li class="wo-u"><ul class="rows one">' + q.p.map(pl => { const d = ist(pl.id) ? q.e[pl.id].d : '', x = '<span class="glyph">' + (d ? CHECK : SKIP_ICON) + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span><span class="meta">' + (d ? woWann(d) : 'ausgelassen') + '</span></span>';
+      (auf ? '<li class="wo-u"><ul class="rows one">' + q.p.reduce((a, pl) => a.concat((ist(pl.id) ? q.e[pl.id].t : ['']).map(d => [pl, d])), []).map(([pl, d]) => { const x = '<span class="glyph">' + (d ? CHECK : SKIP_ICON) + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span><span class="meta">' + (d ? woWann(d) : 'ausgelassen') + '</span></span>';
         return '<li class="row ' + (d ? 'is-done' : 'is-skip') + '">' + (d ? '<button type="button" class="go" data-k="day" data-d="' + d + '" aria-label="' + esc(pl.n) + ', ' + dRow(d) + ', ansehen">' + x + '<span class="wo-c">' + CHEV(1) + '</span></button>' : '<div class="go">' + x + '</div>') + '</li>'; }).join('') + '</ul></li>' : ''); };
   return '<div class="folds wochen" data-blk="ul-rows-one" data-n="Wochen">' +   // Schlüssel der früheren Liste: Seine Anordnung der Seite gilt weiter
     foldHTML('wocheJetzt', 'Woche ' + n, w.ab ? 'seit ' + kleinT(dRow(w.ab)) : '', woPunkte(plans, id => runde.done[id]), '<li class="wo-u"><ul class="rows one">' + jetzt + '</ul></li>' + akt, '', true) +
@@ -6374,8 +6385,8 @@ function kKlick(e) {
   else if (a === 'woche') {   // neue Woche beginnen oder die begonnene, noch leere wieder zurücknehmen; „Rückgängig“ über data-undo
     if (performance.now() - woT < 700) return; woT = performance.now();
     const tk = todayKey(), v = t.dataset.v, w = planWochen(kPlans()).pop();
-    if (v) { if (w.hand && w.ab === v && !Object.keys(w.e).length) kdoc.patch({ wo: { [v]: null } }); }
-    else if (Object.keys(w.e).length && !(K.wo || {})[tk]) kdoc.patch({ wo: { [tk]: Array.from(new Set((kDay(tk).length ? kTagPl((K.meta || {})[tk]) : []).concat(Object.keys((K.sk || {})[tk] || {})))) } });
+    if (v) { if (w.hand && !Object.keys(w.e).length) kdoc.patch({ wo: w.hd.reduce((o, d) => { o[d] = null; return o; }, {}) }); }   // alle Beginne seit dem letzten Training: Lag zwischen zweien eines, das er gelöscht hat, sind es mehrere
+    else if (Object.keys(w.e).length && !(K.wo || {})[tk]) kdoc.patch({ wo: { [tk]: { n: [], v: [] } } });
     fo.wocheJetzt = true; renderTraining(); renderHome();
   }
 }
@@ -6899,6 +6910,10 @@ $('#kform').addEventListener('submit', e => {
     if (JSON.stringify(m) !== JSON.stringify(Object.assign({ dur: 0, plan: null }, war || {}))) p.meta[d] = m;
   }
   if (Object.values(day).some(s => s && s.length > 20)) return err('Pro Tag sind höchstens 20 Sätze je Übung möglich. Ändere das Datum oder die Anzahl der Sätze.');
+  /* Tag, an dem er von Hand eine neue Woche begonnen hat: Berichtigtes bleibt in seiner Woche, von einem früheren Tag Verschobenes in der alten, Nachgetragenes und von später Verschobenes gehört zur neuen */
+  if ((K.wo || {})[d]) { const q = K.wo[d], fr = l => l.length ? l : [''], war = kTagPl(zu), fin = kTagPl(Object.assign({}, zu || {}, p.meta[d] || {}));
+    if (kS.orig === d) { const weg = fr(war.filter(id => fin.indexOf(id) < 0)), neu = fr(fin.filter(id => war.indexOf(id) < 0)), um = l => l.some(id => weg.indexOf(id) >= 0) ? l.filter(id => weg.indexOf(id) < 0).concat(neu) : l; p.wo = { [d]: { n: um(q.n), v: um(q.v) } }; }
+    else { const ids = kS.orig ? fr(kTagPl(kS.plan !== kS.planAlt ? kPlNach(mV) : mV)) : [kS.plan || '']; p.wo = { [d]: kS.orig && kS.orig < d ? { n: q.n, v: q.v.concat(ids.filter(id => q.n.indexOf(id) >= 0)) } : woDazu(d, ids) }; } }
   if (!Object.keys(p.meta).length) delete p.meta;
   if (K.wl && (K.wl.d === d || K.wl.d === kS.orig)) p.wl = null;   // von Hand geändert: „Weiter trainieren“ richtet sich wieder nach dem Plan
   const dazu = kSchon(), vor = standVor();
@@ -7797,6 +7812,7 @@ $('#lform').addEventListener('submit', e => {
   /* Für „Weiter trainieren“: die Übungen in ihrer Folge mit den Sätzen, die offen blieben; nur vom letzten Training (Nacht 23./24.12.) */
   { const x = {}; Lw.items.forEach(it => { if (uwNeu.has(it.id) && !day[it.id]) x[it.id] = K.ex[it.id]; });
     q.wl = Lw.plan && K.plans[Lw.plan] ? { d: Lw.date, p: Lw.plan, l: Lw.items.map(it => Object.assign({}, it, { sets: it.sets.map(s => s.done ? { w: '', r: '', done: true } : s) })), x: Object.keys(x).length ? x : null } : null; }
+  if (!Lw.re && (K.wo || {})[Lw.date]) q.wo = { [Lw.date]: woDazu(Lw.date, [Lw.plan || '']) };   // nach dem Beginn einer neuen Woche trainiert
   const tagL = Lw.date;
   Lw = null; kdoc.patch(q);
   tSub = 'kraft'; closeL(); liveTick(); openR(tagL);
@@ -8056,8 +8072,9 @@ $('#p-skip').addEventListener('click', e => {
   /* ungespeicherte Änderungen im Blatt gingen sonst still verloren */
   if (pStand() !== pS.snap) { e.stopImmediatePropagation(); const er = $('#p-err'); er.textContent = 'Erst speichern oder die Änderung zurücknehmen.'; er.hidden = false; return; }
   const id = pS.id, sk = K.sk || {}, tk = todayKey();
-  if (planRunde(kPlans()).done[id] === 'sk') { const d = Object.keys(sk).filter(t => sk[t] && sk[t][id]).sort().pop(); if (d) kdoc.patch({ sk: { [d]: { [id]: null } } }); }
-  else kdoc.patch({ sk: { [tk]: { [id]: (K.wo || {})[tk] ? 2 : 1 } } });   // 2: heute, aber nach dem Beginn der neuen Woche
+  /* Am Tag eines Beginns von Hand trägt ein Feld beide Wochen (1 alte, 2 neue, 3 beide): Zurückgenommen wird nur, was zur laufenden gehört */
+  if (planRunde(kPlans()).done[id] === 'sk') { const d = Object.keys(sk).filter(t => sk[t] && sk[t][id]).sort().pop(), v = d && sk[d][id]; if (d) kdoc.patch({ sk: { [d]: { [id]: (K.wo || {})[d] && v === 3 ? 1 : null } } }); }
+  else kdoc.patch({ sk: { [tk]: { [id]: ((sk[tk] || {})[id] || 0) | ((K.wo || {})[tk] ? 2 : 1) } } });
   haptik('leicht'); closeP(); renderTraining(); paintTop();
 });
 $('#pform').addEventListener('click', e => { if (pArm && !e.target.closest('#p-del')) { pArm = false; $('#p-del').textContent = pDelT; } });
@@ -8870,7 +8887,7 @@ $('#ar-close').addEventListener('click', () => closeDlg(ardlg));
 ardlg.addEventListener('click', e => {
   if (e.target === ardlg) return closeDlg(ardlg);
   const b = e.target.closest('[data-ar]'), id = b && b.dataset.ar; if (!id || !K.plans[id] || !K.plans[id].a) return;
-  const tage = Object.keys(K.meta || {}).filter(d => kTagPl(K.meta[d]).indexOf(id) >= 0 && kDay(d).length).sort();
+  const tage = Object.keys(K.meta || {}).filter(d => kTagPl(K.meta[d]).indexOf(id) >= 0 && kDay(d).length).concat(Object.keys(K.sk || {}).filter(d => d < todayKey() && K.sk[d] && K.sk[d][id])).sort();   // auch altes Überspringen gilt nicht mehr (29.12.; stand sonst gleich als „übersprungen“ da)
   const q = { plans: { [id]: { a: null, o: kPlans().reduce((m, x) => Math.max(m, x.o), 0) + 1, alt: tage.length ? tage[tage.length - 1] : null, seit: todayKey() } } };
   kdoc.patch(Object.assign(q, kPnZurueck(kPlans().map(x => x.id).concat(id))));
   haptik('wahl'); renderTraining(); paintTop(); if (odlg.open) paintO();
@@ -9472,6 +9489,8 @@ function paintTp(neu) {
   const v = !!tpF.v; $('#tp-title').textContent = v ? 'Dein Plan' : 'Training planen'; $('#tp-body').innerHTML = v ? tpVorschauHTML() : tpFragenHTML();
   $('#tp-los').hidden = v; $('#tp-ok').hidden = !v; $('#tp-zur').hidden = !v; if (neu) { scharf($('#tp-body')); tpdlg.scrollTop = 0; }
 }
+/* Der Plan endet oder beginnt neu: Bis zum Tag bis zählte die Kalenderwoche, das bleibt für die Wochen im Gym-Plan so (K.kw, planWochen; Prüfer 29.12.: „Plan beenden“ schrieb sonst die früheren Wochen um) */
+const tpKwMerk = bis => { if (T.tp && isKey(T.tp.ab) && T.tp.ab <= bis) kdoc.patch({ kw: { [T.tp.ab]: bis } }); };
 /* Übernehmen: neue Einheiten gehen über denselben Weg wie „Plan erstellen“ (genUebernehmen: seine ins Archiv), dann der Plan samt der ersten Woche, alles mit einem „Rückgängig“ */
 function tpNimm() {
   const v = tpF && tpF.v; if (!v) return; const vor = standVor(), alt = new Set(kPlans().map(p => p.id));
@@ -9479,7 +9498,7 @@ function tpNimm() {
   v.g.ne = kPlans().filter(p => p.items.length).length; const w = {}; Object.keys((T.tp || {}).w || {}).forEach(m => { if (m < v.mo && T.tp.w[m]) w[m] = T.tp.w[m]; }); const war = tpDa() && (T.tp.w || {})[v.mo] ? tpAb1(v.mo).l.filter(q => q.z === 'da').map(q => q.s) : [];
   v.w.s.forEach(s => { if (s.a === 'g' && v.mo === tpMo()) tpNimmSk(s.p); });   // was die Vorschau zeigt, ist auch dran
   w[v.mo] = Object.assign(tpKlein(v.w, v.mo), { s: tpMisch(war, v.w.s) });   // vergangene Wochen bleiben: Aus ihnen liest der Plan, was er geschafft hat
-  const alt2 = T.tp && T.tp.g ? T.tp : {}; tdoc.patch({ tp: null }); tdoc.patch({ tp: Object.assign({ ab: v.ab, g: v.g, w }, alt2.kr ? { kr: alt2.kr } : {}, alt2.krank ? { krank: alt2.krank } : {}) });
+  const alt2 = T.tp && T.tp.g ? T.tp : {}; if (alt2.ab && alt2.ab < v.ab) tpKwMerk(keyOf(addDays(parseKey(v.ab), -1))); tdoc.patch({ tp: null }); tdoc.patch({ tp: Object.assign({ ab: v.ab, g: v.g, w }, alt2.kr ? { kr: alt2.kr } : {}, alt2.krank ? { krank: alt2.krank } : {}) });
   if (v.w.b === 6) kdoc.patch({ dl: { [v.mo]: tpTag(v.mo, 6) } });
   closeDlg(tpdlg); if (odlg.open) closeDlg(odlg); tpF = null; haptik('erfolg');   // aus dem Blatt „Plan“ geplant: zurück auf die Seite, dort steht jetzt „Deine Woche“
   renderTraining(); renderHome(); if (twdlg.open) paintTw(); undoAn(vor, 'Plan übernommen', null);
@@ -9557,7 +9576,7 @@ function tpKlick(t) {
      gemeldet und zurückgenommen: als wäre nichts gewesen */
   if (a === 'gesund' && T.tp.krank >= todayKey()) tdoc.patch({ tp: { krank: null } });
   else if (a === 'gesund') { const mo = tpMo(), n = tpDiff(T.tp.krank, todayKey()); if (n >= 2 && istAn('kraft') && !dlAm(todayKey())) kdoc.patch({ dl: { [todayKey()]: keyOf(addDays(parseKey(todayKey()), clamp(n - 1, 2, 5) - 1)) } }); tdoc.patch({ tp: { krank: null, kr: keyOf(addDays(parseKey(todayKey()), -1)), w: { [mo]: { an: null } } } }); tdoc.patch({ tp: { w: { [mo]: tpWocheNeu(mo) } } }); }
-  if (a === 'ende') { tdoc.patch({ tp: null }); closeDlg(twdlg); }
+  if (a === 'ende') { tpKwMerk(todayKey()); tdoc.patch({ tp: null }); closeDlg(twdlg); }
   haptik('wahl'); renderHome(); renderTraining(); if (tedlg.open) { if (a === 'aus' || a === 'hin' || a === 'locker') closeDlg(tedlg); else paintTe(); } if (twdlg.open && a !== 'ende') paintTw();
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-tp]'); if (t && !t.disabled) tpKlick(t); });
@@ -10658,7 +10677,7 @@ function gleicheNamen(kk) {
   for (const d in kk.log) um(kk.log[d], ux);
   for (const id in kk.plans) kk.plans[id].items.forEach(it => { if (ux[it.id]) it.id = ux[it.id]; });
   for (const d in kk.meta) { if (up[kk.meta[d].plan]) kk.meta[d].plan = up[kk.meta[d].plan]; if (Array.isArray(kk.meta[d].pl)) kk.meta[d].pl = kk.meta[d].pl.map(id => up[id] || id); if (Array.isArray(kk.meta[d].dr)) kk.meta[d].dr = kk.meta[d].dr.map(id => ux[id] || id); }   // N1: Dropsatz je Tag zieht mit um
-  for (const d in kk.sk || {}) um(kk.sk[d], up); for (const d in kk.wo || {}) kk.wo[d] = kk.wo[d].map(id => up[id] || id);   // Übersprungen und Beginn einer Woche hängen an der Einheit (29.12.; bis v354 blieb Übersprungenes unter der alten Kennung und zählte nicht)
+  for (const d in kk.sk || {}) um(kk.sk[d], up); for (const d in kk.wo || {}) ['n', 'v'].forEach(k => { kk.wo[d][k] = kk.wo[d][k].map(id => up[id] || id); });   // Übersprungen und Beginn einer Woche hängen an der Einheit (29.12.; bis v354 blieb Übersprungenes unter der alten Kennung und zählte nicht)
 }
 /* Einlesen gilt ganz oder gar nicht (ChatGPT-Prüfung 19.12.): Bis v305 speicherte jede Gruppe für sich; wurde der Speicher mittendrin voll, lag nach dem Neustart ein halber Stand da,
    gemeldet war „eingelesen“. Jetzt sammeln alle Gruppen im Speicher der Seite und am Ende geht ein einziges Speichern; scheitert es, bleibt der gespeicherte Stand unberührt,

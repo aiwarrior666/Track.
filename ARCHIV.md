@@ -738,3 +738,7 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
   - Heute mit Plan: eine Karte (Woche, Training, geschafft, Schlafenszeit). Cardio neu (B). Alter als Kugel in Stufenfarben. Training blau, VO2max beim Herz, Schlafphasen neu. Graphen von Kante zu Kante, Ablesepunkt in Linienfarbe. Ruhepuls der Nacht im Fortschritt.
   - Geprüft von vier frischen Prüfern (Rechnung · Daten und Abläufe · Cardio, Alter, Graphen · zehn Wochen Alltag dreier Menschen, zweimal durchgespielt); rund 60 Funde behoben, die wichtigen je mit Test (`plan.js`, `plan2.js`, `cardio.js`, `alter.js`).
   - Geänderte Erwartungen in Tests: Farben der Familien, Achsen, Cardio-Seite (Grund: seine Wahl je Punkt), `generator.js` obere Grenze 20 Sätze für alle. Neu: `tests/plan.js`, `tests/plan2.js`.
+
+## Aus `PROGRESS.md`, „Aktueller Stand“ v351 (verschoben 29.12.2026)
+
+- **v351 (25.12. früh; `alle.js` „Alle Tests stimmen“; veröffentlicht):** Plan-Check rät wie ein Trainer: erst eine Lücke bei dem, was ihm wichtig ist (Seitheben vor Crunches), nie eine Hauptübung weg (vorher Latzug gegen Crunches), nichts, was die Einheit zu lang macht, kein schweres Kreuzheben. Test in `plan.js` (25 Vorschläge hintereinander).
