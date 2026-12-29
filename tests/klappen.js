@@ -94,7 +94,7 @@ lauf(async () => {
   // --- Teil 1: jede Klappzeile ist zu, geht auf und wieder zu; die Zahl rechts stimmt ---
   /* Die Einträge vom Gewicht liegen seit 22.12. in einem Blatt hinter „Seit …“. Die Sicherung ist seit v106 keine Klappzeile mehr (Einstellungen), die Ausgaben sind mit den Finanzen ausgebaut. */
   const start = await page.$$eval('[data-fold]', l => l.map(b => b.dataset.fold + (b.getAttribute('aria-expanded') === 'true' ? ' offen' : '')));
-  P.ok('nach dem Start ist in keinem Bereich etwas aufgeklappt', !start.includes('eintraege') && !start.includes('ausgaben') && !start.includes('sicherung') && !start.some(k => k.includes('offen')), start.join(', '));
+  P.ok('nach dem Start ist nur die laufende Woche im Gym aufgeklappt (seine Wahl 29.12.), sonst nichts', !start.includes('eintraege') && !start.includes('ausgaben') && !start.includes('sicherung') && start.filter(k => k.includes('offen')).join() === 'wocheJetzt offen', start.join(', '));
 
   /* Gewicht: 70 Tage (i = 0 … 69), ohne die 14 Tage mit i % 5 = 4 → 56 Einträge. Aufgeklappt sind so viele der jüngsten Monate offen, dass die letzten drei Einträge zu sehen sind. */
   await bereich(page, 'gewicht');
@@ -132,7 +132,7 @@ lauf(async () => {
   const einheiten = Object.keys(d.K.log);
   await page.click('#v-training .subtabs [data-v="kraft"]'); await kurz();
   /* Seit v152 stehen „Übungen“ und „Einheiten“ im Blatt „Plan“, nicht mehr als Klappzeilen im Gym; im Jahr bleibt „Monate“ */
-  P.ok('Gym im Monat: keine Klappzeile mehr', !(await page.$('#v-training [data-fold]')));
+  P.ok('Gym im Monat: nur die Klappzeilen der Wochen (29.12.; tests/wochen.js)', (await page.$$eval('#v-training [data-fold]', l => l.map(b => b.dataset.fold).join())) === 'wocheJetzt,wochenAlt');
   await zeit('#v-training', 'year');
   await klappe('Gym im Jahr „Monate“', 'gymMonate', monate(einheiten));
   await zeit('#v-training', 'month');
@@ -319,7 +319,7 @@ lauf(async () => {
   ({ browser, page, fehler } = await oeffnen({ daten: ohnePlan }));
   await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]'); await kurz();
   uk = await unterKopf('Plan');
-  P.ok('Gym ohne Plan: der Satz unter „Plan“ hat 6 px Abstand zur Überschrift; darunter nur der Weg zum Trainingsplan (25.12.)', uk.was === 'P.note' && uk.oben === 6 && uk.unten === 12 && /Training planen/.test(await text(page, '#v-training [data-tp="planen"]')) && (await text(page, '#v-training h2.sec + .note')).indexOf('Lege einen Plan an') === 0, JSON.stringify(uk));
+  P.ok('Gym ohne Plan: der Satz unter „Plan“ hat 6 px Abstand zur Überschrift; „Training planen“ steht nicht mehr darunter, sondern hinter „Anpassen“ (29.12.)', uk.was === 'P.note' && uk.oben === 6 && !(await page.$('#v-training [data-tp="planen"]')) && !!(await page.$('#v-training h2.sec [data-k="ordnen"]')) && (await text(page, '#v-training h2.sec + .note')).indexOf('Lege einen Plan an') === 0, JSON.stringify(uk));
   await browser.close(); fehler.forEach(f => P.ok(f, false));
 
   /* Gewicht bei wenigen Einträgen im jüngsten Monat (Monatsanfang, oder wer einmal die Woche wiegt): heute einer, im Vormonat am 28., 21. und 14., davor einer.

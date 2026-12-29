@@ -43,7 +43,7 @@ lauf(async () => {
       if (!tipp.length || await p.$('dialog[open]')) auf++; else console.log('            nicht offen: ' + name);
       const m = await p.evaluate(messen); n += m.n; for (const k in fund) m[k].forEach(x => fund[k].push(name + ': ' + x));
       if (name === 'Gym' && breite === 390) {   // Gegenprobe: Die Messung sieht einen Verstoß, und nur ihn
-        await p.addStyleTag({ content: '#v-training .rows.one{background:rgb(33,33,36)!important}' }); const g = await p.evaluate(messen); P.ok('Gegenprobe: ein Kasten auf der falschen Ebene wird gefunden', !m.ebene.length && g.ebene.some(x => /^3 auf 1/.test(x)), JSON.stringify([m.ebene, g.ebene])); }
+        await p.addStyleTag({ content: '#v-training .wochen{background:rgb(33,33,36)!important}' }); const g = await p.evaluate(messen); P.ok('Gegenprobe: ein Kasten auf der falschen Ebene wird gefunden', !m.ebene.length && g.ebene.some(x => /^3 auf 1/.test(x)), JSON.stringify([m.ebene, g.ebene])); }
     }
     const kurz = l => l.length + ' × ' + l.slice(0, 6).join(' | ');
     P.ok('alle ' + ORTE.length + ' Orte offen, Flächen gemessen' + b, auf === ORTE.length && n > 80, auf + ' Orte, ' + n + ' Flächen');

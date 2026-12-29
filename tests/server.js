@@ -47,7 +47,7 @@ lauf(async () => {
     gleich('heute: Termine der nächsten 90 Tage, mehrtägige einmal mit „bis“', h.termine, [{ tag: TK, bis: '2026-12-11', zeit: 'ganztägig', titel: 'Frei' }, { tag: TK, zeit: '14:00–15:30', titel: 'Vorlesung EBM', ort: 'Hörsaal 3' },
       { tag: '2026-12-10', bis: '2026-12-11', zeit: '20:00–09:00', titel: 'Nachtdienst' }, { tag: '2027-02-26', zeit: '09:00–12:00', titel: 'OP-Woche Ende' }]);   // v249: 90 Tage statt 7 (20.3. liegt außerhalb)
     gleich('heute: Lernuhr mit Text', h.lernuhr, { tag: TK, aufgaben: [{ fach: 'ebm', fertig: true, text: 'Kapitel 1' }, { fach: 'dr', fertig: false, text: 'Fragebogen' }] });
-    gleich('heute: Gym (offene Einheiten der Runde, letzte; G2: ohne Reihenfolge)', h.gym, { offen: ['Beine A'], einheiten: ['Torso A', 'Beine A'], diese_woche: 1, heute: false, letzte: [{ tag: '2026-12-07', einheit: 'Torso A', minuten: 60, uebungen: 2, saetze: 3 }] });
+    gleich('heute: Gym (offene Einheiten der Runde, letzte; G2: ohne Reihenfolge)', h.gym, { woche: 1, offen: ['Beine A'], einheiten: ['Torso A', 'Beine A'], diese_woche: 1, heute: false, letzte: [{ tag: '2026-12-07', einheit: 'Torso A', minuten: 60, uebungen: 2, saetze: 3 }] });
     gleich('heute: Laufen', h.laufen, { diese_woche_km: 5, monat_km: 5, letzte: [{ tag: '2026-12-08', km: 5, minuten: 25, tempo: '5:00', puls: 150, art: 'Zone 2' }] });
     gleich('heute: Körper', h.koerper, { spalten: ['tag', 'schlaf_h', 'hrv_ms', 'ruhepuls'], tage: [['2026-12-08', 7.5, 51, 53]], gewicht: { tag: '2026-12-08', kg: 88.1, schnitt_kg: 88.1 }, vo2max: { tag: '2026-12-01', wert: 52.5 }, ruhepuls_7_tage: 54 });
     p.ok('heute: keine Finanzen', !/haushalt|budget|konto/i.test(m.docs['track-heute']));

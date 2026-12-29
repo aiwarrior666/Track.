@@ -1612,6 +1612,12 @@ dialog{box-shadow:var(--rand-a),0 30px 80px -24px rgba(0,0,0,.8)}
 .folds>.nach>*+*,.folds>.nach>.mons>*+*{border-top:.5px solid var(--line)}
 .folds>.nach>:not(.entries):not(.mons){margin:10px 12px}
 .folds:empty{display:none}
+/* Wochen im Plan (29.12.) */
+.wochen .rows.one{background:none;box-shadow:none;border-radius:0} .wochen .wo-u{padding-bottom:4px} .entries li+li.wo-u,.entries .wo-u li+li{border-top:0}
+.entries .wo-u .go{align-items:center;justify-content:flex-start;padding:8px 4px 8px 13px;gap:12px} .entries .wo-u .side{align-items:center;padding:0} .entries .wo-u .more{width:44px;padding:0;display:grid;place-items:center;justify-content:center} .wo-u .txt{flex:1}
+.wo-c{display:grid;padding-right:9px;color:var(--muted)} .wo-c svg{width:14px;height:14px}
+.entries button.wo-n{justify-content:center;min-height:44px;gap:8px}
+.wo-p{display:inline-flex;gap:4px;font-weight:400} .wo-p i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mid)} .wo-p i.an{background:var(--good);box-shadow:none} [aria-expanded="true"] .wo-p{display:none}
 /* Scharfstellen (v162, sein Wort: „dieses schnelle Reinkommen bzw. Rauskommen mit Schärfe/Unschärfe wie bei dem Popup vom RIR … überall einbauen, wo Sinn macht“): Was kommt, wird in einem Zug
    scharf und setzt sich, was geht, wird unscharf. Das Gehen der Blätter hier, ihr Kommen im Script (openDlg); Monat, Hinweis und RIR in ihren Keyframes; aufgeklappte Zeilen und Erklärtexte (scharf()) im Script, weil sie beim Neuzeichnen nicht noch einmal kommen dürfen.
    Der Filter liegt am Inhalt des Blatts, nie am Blatt selbst: Dort wächst schon das Milchglas. Kommen füllt nur rückwärts (backwards), sonst bliebe blur(0) als eigene Ebene stehen. */
@@ -4122,7 +4128,7 @@ $('#scroll').addEventListener('click', e => {
   if (!ul || !box || ruhig()) return zeichne();
   const h = ul.offsetHeight;
   if (auf) {
-    zeichne();
+    zeichne(); layAn(view);   // die Blöcke der Seite gleich bilden (29.12.): Käme das erst danach, zöge die Liste samt Höhe um, und das Aufklappen spränge
     const nb = [...box.querySelectorAll('[data-fold]')].find(x => x.dataset.fold === key), nu = nb && nb.closest('ul');
     if (nu && nu.offsetHeight !== h) hoehe(nu, h, nu.offsetHeight);
     const nn = nachVon(nu); if (nn) { hoehe(nn, 0, nn.offsetHeight); scharf(nn); }
@@ -5597,7 +5603,10 @@ function normK(o) {
   if (o && o.aus && typeof o.aus === 'object') for (const d in o.aus) { const a = o.aus[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) (out.aus[d] = out.aus[d] || {})[id] = 1; }
   /* Übersprungen seit 21.12. (sein Wort: „Trainings überspringen“): sk[Tag][Plan] = 1, zählt für die Runde wie trainiert (planRunde). Eigenes Feld, damit die alten aus nicht wieder zählen. */
   /* nur mit Einträgen: alte Daten bleiben beim Laden und Speichern Zeichen für Zeichen gleich (tests/gym.js, „alte Daten … tief gleich“) */
-  if (o && o.sk && typeof o.sk === 'object') for (const d in o.sk) { const a = o.sk[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) ((out.sk = out.sk || {})[d] = out.sk[d] || {})[id] = 1; }
+  if (o && o.sk && typeof o.sk === 'object') for (const d in o.sk) { const a = o.sk[d]; if (!isKey(d) || !a || typeof a !== 'object') continue; for (const id in a) if (a[id]) ((out.sk = out.sk || {})[d] = out.sk[d] || {})[id] = a[id] === 2 ? 2 : 1; }
+  /* Neue Woche von Hand begonnen (29.12., planWochen): wo[Tag] = Einheiten, die an diesem Tag vorher schon dran waren (trainiert oder übersprungen); sie zählen zur alten Woche, alles Weitere zur neuen.
+     Höchstens ein Beginn je Tag. sk[Tag][Plan] = 2 heißt: am Tag des Beginns, aber erst danach übersprungen. Nur mit Einträgen, wie sk. */
+  if (o && o.wo && typeof o.wo === 'object') for (const d in o.wo) if (isKey(d) && Array.isArray(o.wo[d])) (out.wo = out.wo || {})[d] = o.wo[d].filter((id, i, l) => typeof id === 'string' && id && l.indexOf(id) === i).slice(0, 40);
   out.meta = {};
   /* dr (N1): Übungen mit Dropsatz an diesem Tag, festgeschrieben bei seiner Handlung (kDrop); nur Kennungen mit Sätzen an diesem Tag, ohne Doppelte. Eine leere Liste sagt „keiner“. */
   if (o && o.meta && typeof o.meta === 'object') for (const d in o.meta) { const m = o.meta[d]; if (isKey(d) && m && typeof m === 'object') out.meta[d] = Object.assign({ dur: Math.max(0, Math.round(Number(m.dur) || 0)), plan: m.plan ? String(m.plan) : null }, m.n ? { n: String(m.n).slice(0, 40) } : {},
@@ -6150,15 +6159,13 @@ const kPlans = () => Object.keys(K.plans || {}).filter(id => K.plans[id] && !K.p
    Überspringen (v93 bis v302 in K.aus, die alten Einträge zählen nicht) gibt es seit 21.12. wieder, passend zur Runde ohne Reihenfolge (sein Wort: „Trainings überspringen“):
    Eine übersprungene Einheit (K.sk) zählt für die Runde wie trainiert, done[id] = 'sk' statt true; trainiert er sie danach doch, gilt der Haken.
    Eine zurückgeholte Einheit (P4) bringt ihre Tage von vor dem Archiv nicht mit (alt): Sonst galt sie nach dem Zurückholen gleich als trainiert.
-   done = trainiert in dieser Runde, voll = alle waren dran. */
-function planRunde(plans) {
-  /* Mit Trainingsplan zählt die Woche statt der Runde: Haken, was seit Montag dran war (Prüfer 25.12.: Heute sagte „Torso A starten“, hier stand Torso A schon mit Haken) */
-  if (tpDa() && (T.tp.w || {})[tpMo()]) {
-    const mo = tpMo(), so = tpTag(mo, 6), done = {}, l = Object.keys(K.meta || {}).filter(d => d >= mo && d <= so && kDay(d).length);
-    plans.forEach(p => { if (l.some(d => kTagPl(K.meta[d]).indexOf(p.id) >= 0)) done[p.id] = true; else if (tpSk(p.id, mo).length) done[p.id] = 'sk'; });
-    return { done, voll: plans.length > 0 && plans.every(p => done[p.id]) };
-  }
-  const idx = {}, ev = []; let done = {}, letzter = '', vd = false; plans.forEach(p => { idx[p.id] = 1; });
+   done = trainiert in dieser Runde, voll = alle waren dran.
+   Seit 29.12. heißt die Runde für ihn „Woche“, und alle Wochen sind zu sehen (sein Wort: „möglichkeit geben neue woche zu starten im plan mit button und wochen anzeigen“): planWochen rechnet sie aus dem Verlauf,
+   planRunde liest die letzte. Von Hand begonnene Wochen stehen in K.wo; was dann noch offen war, bleibt in der alten Woche ausgelassen. */
+/* Alle Wochen des Plans, die laufende hinten: { e: { Einheit: { d Tag, sk } }, a, b erster und letzter Tag mit Eintrag, ab Beginn, hand von Hand begonnen, voll alle Einheiten von damals waren dran, p Einheiten, die es damals gab } */
+function planWochen(plans) {
+  const tpAb = tpDa() && (T.tp.w || {})[tpMo()] ? T.tp.ab : '';   // mit Trainingsplan zählt ab seinem ersten Montag die Kalenderwoche
+  const idx = {}, ev = [], l = [{ e: {} }]; let r = l[0], letzter = '', vd = false; plans.forEach(p => { idx[p.id] = 1; });
   const alt = (id, d) => d <= (K.plans[id].alt || '');   // P4: Einheiten einer zurückgeholten Einheit aus der Zeit vor dem Archiv
   /* G7 (Abschluss-Prüfer): Eine Runde ist voll, wenn alle Einheiten dran waren, die es an dem Tag im Plan gab (seit = Tag, an dem die Einheit angelegt oder zurückgeholt wurde;
      ohne Angabe schon immer). Bis dahin zählte die ganze Geschichte mit der heutigen Zahl neu: Eine dritte Einheit machte frühere volle Runden unvollständig und hakte Offenes ab.
@@ -6166,17 +6173,37 @@ function planRunde(plans) {
   /* G7b (vierter Prüfer): Liegt eine Einheit vor ihrem seit (nachgetragen oder auf einen früheren Tag verschoben), gab es sie an dem Tag schon, und mit ihr alle, die am selben Tag
      angelegt wurden (ein Plan entsteht als Ganzes): ab = der frühere Tag aus seit und der ersten gezählten Einheit der Gruppe. Sonst galt die Runde davor zu früh als voll. */
   const ab = {}, sv = p => K.plans[p].seit || ''; plans.forEach(p => { ab[sv(p.id)] = sv(p.id); });
-  const zahl = d => plans.reduce((n, p) => n + (ab[sv(p.id)] <= d ? 1 : 0), 0), n = () => Object.keys(done).length, mo = d => keyOf(monOf(parseKey(d)));
+  const zahl = d => plans.reduce((n, p) => n + (ab[sv(p.id)] <= d ? 1 : 0), 0), n = () => Object.keys(r.e).length, mo = d => keyOf(monOf(parseKey(d))), wo = K.wo || {}, neu = x => { if (n()) l.push(r = { e: {} }); Object.assign(r, x); };
+  /* ev = [Tag, Einheit, übersprungen, Seite]: Seite 0 vor, 2 nach einem Beginn von Hand an diesem Tag (die Marke selbst ist 1) */
+  const seite = (d, id) => wo[d] && wo[d].indexOf(id) < 0 ? 2 : 0;
   for (const d in (K.meta || {})) ((K.meta[d] || {}).pl || []).concat((K.meta[d] || {}).plan || []).forEach(id => {   // zwei an einem Tag: pl ist die frühere, plan die letzte; mit ihr kann eine neue Runde beginnen
-    if (id in idx && kDay(d).length && !alt(id, d)) ev.push([d, id]); });
-  const tr = new Set(ev.map(e => e[0] + '|' + e[1]));   // am selben Tag trainiert: Das Training gilt, das Überspringen nicht
-  for (const d in (K.sk || {})) for (const id in K.sk[d]) if (K.sk[d][id] && id in idx && !alt(id, d) && !tr.has(d + '|' + id)) ev.push([d, id, 1]);
-  ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
+    if (id in idx && kDay(d).length && !alt(id, d)) ev.push([d, id, 0, seite(d, id)]); });
+  const tr = new Set(ev.map(e => e[0] + '|' + e[1] + '|' + e[3]));   // am selben Tag trainiert: Das Training gilt, das Überspringen nicht
+  for (const d in (K.sk || {})) for (const id in K.sk[d]) if (K.sk[d][id] && id in idx && !alt(id, d)) { const q = wo[d] && K.sk[d][id] === 2 ? 2 : seite(d, id); if (!tr.has(d + '|' + id + '|' + q)) ev.push([d, id, 1, q]); }
   ev.forEach(e => { if (e[0] < ab[sv(e[1])]) ab[sv(e[1])] = e[0]; });
-  ev.forEach(e => { if (n() >= zahl(e[0]) || (vd && letzter < mo(e[0]))) done = {}; done[e[1]] = e[2] && done[e[1]] !== true ? 'sk' : true; vd = n() >= zahl(e[0]); letzter = e[0]; });
-  let voll = plans.length > 0 && n() >= plans.length;
-  if (vd && letzter < keyOf(monOf(new Date()))) { done = {}; voll = false; }
-  return { done, voll };
+  for (const d in wo) if (!tpAb || d < tpAb) ev.push([d, '', 0, 1]);
+  ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[3] - y[3]);
+  ev.forEach(e => {
+    const d = e[0], kw = tpAb && d >= tpAb;
+    if (e[3] === 1) { neu({ ab: d, hand: 1 }); vd = false; return; }
+    if (kw ? r.mo !== mo(d) : n() >= zahl(d) || (vd && letzter < mo(d))) neu({ hand: 0, ab: '', mo: kw ? mo(d) : '' });
+    const da = r.e[e[1]]; r.e[e[1]] = e[2] && da && !da.sk ? da : { d, sk: e[2] };
+    r.a = r.a || d; r.b = d; r.ab = r.ab || d; vd = r.voll = n() >= zahl(d); letzter = d;
+  });
+  const jetzt = keyOf(monOf(new Date()));
+  if (tpAb ? jetzt >= tpAb && r.mo !== jetzt : vd && letzter < jetzt) neu({ hand: 0, ab: jetzt, mo: tpAb ? jetzt : '' });
+  l.forEach((q, i) => { q.p = plans.filter(p => i === l.length - 1 || q.e[p.id] || ab[sv(p.id)] <= q.b); });
+  return l;
+}
+function planRunde(plans) {
+  /* Mit Trainingsplan zählt die Woche statt der Runde: Haken, was seit Montag dran war (Prüfer 25.12.: Heute sagte „Torso A starten“, hier stand Torso A schon mit Haken) */
+  if (tpDa() && (T.tp.w || {})[tpMo()]) {
+    const mo = tpMo(), so = tpTag(mo, 6), done = {}, l = Object.keys(K.meta || {}).filter(d => d >= mo && d <= so && kDay(d).length);
+    plans.forEach(p => { if (l.some(d => kTagPl(K.meta[d]).indexOf(p.id) >= 0)) done[p.id] = true; else if (tpSk(p.id, mo).length) done[p.id] = 'sk'; });
+    return { done, voll: plans.length > 0 && plans.every(p => done[p.id]) };
+  }
+  const e = planWochen(plans).pop().e, done = {}; for (const id in e) done[id] = e[id].sk ? 'sk' : true;
+  return { done, voll: plans.length > 0 && Object.keys(done).length >= plans.length };
 }
 /* Alle Einheiten des Plans, die an einem Tag dran waren */
 const kTagPl = m => m ? [m.plan].concat(m.pl || []).filter(Boolean) : [];
@@ -6269,6 +6296,34 @@ function kYearHTML(curYM) {
   return h + '<div class="folds">' + foldHTML('gymMonate', 'Monate', '', per.filter(q => q.n).length, per.map((q, i) => q.n ? '<li><button type="button" class="two" data-t="goto" data-ym="' + y + '-' + pad(i + 1) + '" aria-label="' + MONTHS[i] + ' öffnen">' +
     '<span class="l"><span>' + MONTHS[i] + '</span><small>' + q.n + (q.n === 1 ? ' Einheit' : ' Einheiten') + (q.dur >= 60 ? ' · ' + fmtHM(q.dur) : '') + '</small></span>' + (q.kr ? (k => '<b class="' + k.c + '">' + k.t + '</b>')(kraftD(q.kr.p)) : '') + '</button></li>' : '').reverse().join('')) + '</div>';
 }
+/* Wochen im Plan (29.12., seine Wahl C „so dass man alles einklappen kann“, Tafel tests/werkzeug/wochen/): eine Fläche mit Klappzeilen. Oben die laufende Woche, beim ersten Blick offen: ihre Einheiten
+   (Tipp startet wie bisher) und „Neue Woche starten“. Darunter „Frühere Wochen“, zu; darin jede Woche als Zeile zum Aufklappen, ein Tipp auf eine Einheit öffnet ihren Rückblick.
+   Zugeklappt sagen Punkte, was dran war: grün trainiert, leer offen oder ausgelassen. */
+const woPunkte = (p, ist) => { const n = p.filter(x => ist(x.id)).length, t = n + ' von ' + p.length; return '<span class="wo-p" role="img" aria-label="' + t + (p.length === 1 ? ' Einheit' : ' Einheiten') + '">' + (p.length > 7 ? t : p.map(x => '<i' + (ist(x.id) === true ? ' class="an"' : '') + '></i>').join('')) + '</span>'; };
+const kleinT = t => t.replace(/^(Heute|Gestern)$/, x => x.toLowerCase());
+/* „14. bis 18. Dez.“, „30. Nov. bis 5. Dez.“, ein Tag allein nur einmal; liegt das Ende nicht in diesem Jahr, mit Jahr */
+const woSpanne = (a, b) => (a === b ? '' : (a.slice(0, 7) === b.slice(0, 7) ? parseKey(a).getDate() + '.' : DF_SHORT.format(parseKey(a))) + ' bis ') + dKurzJ(b);
+const woWann = d => dRow(d) + (kDauer(d) >= 60 && !((K.meta[d] || {}).pl || []).length ? ' · ' + Math.round(kDauer(d) / 60) + ' min' : '');   // zwei Einheiten an einem Tag: die Dauer zählt beide zusammen, also keine
+let woT = -1e9;   // letzter Tipp auf „Neue Woche starten“: an derselben Stelle steht danach „fortsetzen“, ein Doppeltipp nähme sie gleich zurück
+function wochenHTML(plans) {
+  const l = planWochen(plans), n = l.length, w = l[n - 1], runde = planRunde(plans), leer = !Object.keys(w.e).length, mitTp = tpDa() && (T.tp.w || {})[tpMo()];
+  const jetzt = plans.map(pl => {
+    const last = planLast(pl.id), ok = runde.done[pl.id], sk = ok === 'sk';
+    return '<li class="row ' + (sk ? 'is-skip' : ok ? 'is-done' : 'is-wait') + '"><button type="button" class="go" data-k="start" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' starten' + (sk ? ', in dieser Woche übersprungen' : ok ? ', in dieser Woche schon trainiert' : '') + '"><span class="glyph">' + (sk ? SKIP_ICON : ok ? CHECK : '') + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span>' +
+      '<span class="meta">' + (sk ? 'übersprungen' : ok && last ? woWann((w.e[pl.id] || {}).d || last) : pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + kleinT(dRow(last)) : '')) + '</span></span></button>' +
+      '<div class="side"><button type="button" class="more" data-k="plan" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' bearbeiten">' + ICON.more + '</button></div></li>';
+  }).join('');
+  /* Der Knopf: sobald in dieser Woche etwas dran war, einmal am Tag. Ist die neue noch leer, lässt sich die alte weiterführen (vertippt, „Rückgängig“ schon weg), außer sie war voll */
+  const tun = (v, t, u) => '<li><button type="button" class="two act wo-n" data-k="woche" data-v="' + v + '" data-undo="' + u + '">' + (v ? '' : PLUS) + '<span>' + t + '</span></button></li>',
+    akt = mitTp || K.live ? '' : !leer && !(K.wo || {})[todayKey()] ? tun('', 'Neue Woche starten', 'Woche ' + (n + 1) + ' gestartet') : leer && w.hand && n > 1 && !l[n - 2].voll ? tun(w.ab, 'Woche ' + (n - 1) + ' fortsetzen', 'Woche ' + (n - 1) + ' läuft weiter') : '';
+  const frueher = (q, i) => { const k = 'woche-' + q.a, auf = !!fo[k], ist = id => q.e[id] && !q.e[id].sk;
+    return '<li><button type="button" class="two mon" data-fold="' + k + '" aria-expanded="' + auf + '"><span class="l"><span>Woche ' + (i + 1) + '</span><small>' + woSpanne(q.a, q.b) + '</small></span><b class="dim fold">' + woPunkte(q.p, ist) + CHEV_D + '</b></button></li>' +
+      (auf ? '<li class="wo-u"><ul class="rows one">' + q.p.map(pl => { const d = ist(pl.id) ? q.e[pl.id].d : '', x = '<span class="glyph">' + (d ? CHECK : SKIP_ICON) + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span><span class="meta">' + (d ? woWann(d) : 'ausgelassen') + '</span></span>';
+        return '<li class="row ' + (d ? 'is-done' : 'is-skip') + '">' + (d ? '<button type="button" class="go" data-k="day" data-d="' + d + '" aria-label="' + esc(pl.n) + ', ' + dRow(d) + ', ansehen">' + x + '<span class="wo-c">' + CHEV(1) + '</span></button>' : '<div class="go">' + x + '</div>') + '</li>'; }).join('') + '</ul></li>' : ''); };
+  return '<div class="folds wochen" data-blk="ul-rows-one" data-n="Wochen">' +   // Schlüssel der früheren Liste: Seine Anordnung der Seite gilt weiter
+    foldHTML('wocheJetzt', 'Woche ' + n, w.ab ? 'seit ' + kleinT(dRow(w.ab)) : '', woPunkte(plans, id => runde.done[id]), '<li class="wo-u"><ul class="rows one">' + jetzt + '</ul></li>' + akt, '', true) +
+    (n > 1 ? foldHTML('wochenAlt', 'Frühere Wochen', '', n - 1, l.slice(0, -1).map(frueher).reverse().join('')) : '') + '</div>';
+}
 const kLeer = () => !kDates().length && !kExs().length && !kPlans().length && !K.live;
 function kraftHTML(curYM) {
   const dates = kDates(), plans = kPlans();
@@ -6283,9 +6338,6 @@ function kraftHTML(curYM) {
     : kHero('Gym im ' + name, s.n, MONTHS[+prevYM.slice(5) - 1] + ': ' + dates.filter(d => d.slice(0, 7) === prevYM).length));
   /* Im laufenden Monat (seit v177 wie Finanzen, Cardio und Arbeit über vglSub()) der Vormonat bis zum selben Tag: Am Monatsanfang stand sonst „0“ gegen den ganzen Vormonat */
   if (s.n) h += kTiles(s, tYM) + kTempoNote(s) + kKjkNote(tYM);
-  /* Pläne in einer Karte, in seiner Reihenfolge, jeder mit einem Ring: in der laufenden Runde trainiert grün mit Haken, sonst leer. Seit G2 (16.12.) ohne Reihenfolge der Runde:
-     kein „dran“, keine Platznummer, kein Überspringen (v93 bis v302). Jeder lässt sich antippen und starten. */
-  const runde = planRunde(plans), fertig = Object.keys(runde.done).length;
   /* Den Hauptknopf „‹Einheit› starten“ (v167 bis v302) gibt es seit G2 nicht mehr (sein Wort 16.12.): Gestartet wird mit einem Tipp auf die Zeile der Einheit. */
   /* Leise darüber, welche Einheit zuletzt dran war (v261, sein Wort 10.12.: „gute Anzeige, welche Einheit als letztes dran war, minimalistisch und unauffällig“, seine Wahl A):
      die jüngste Einheit mit Plan, „heute“, „gestern“ oder der Tag. Die Zeile liegt in der Hülle mit dem Schlüssel des früheren Knopfs („k-start“), damit seine gespeicherte Anordnung bleibt.
@@ -6297,15 +6349,12 @@ function kraftHTML(curYM) {
   if (zn || dz) h += '<div class="wrap" data-blk="k-start">' +
     (zn ? '<button type="button" class="k-zul" data-k="day" data-d="' + zd + '">Zuletzt <b>' + esc(zn) + '</b> · ' + zt + '</button>' : '') + dz + '</div>';
   /* „Anpassen“ auch ohne Plan, sobald es Übungen oder Einheiten gibt: Im Blatt stehen seit v152 auch ihre Listen */
-  h += secHTML(esc(K.pn || 'Plan'), fertig ? fertig + ' von ' + plans.length + (plans.length === 1 ? ' Einheit' : ' Einheiten') : '', plans.length || dates.length || kExs().length ? '<button type="button" class="sec-a" data-k="ordnen">Anpassen</button>' : secAct('data-k="plan"', '', 'Plan anlegen'));
-  h += plans.length ? '<ul class="rows one">' + plans.map((pl, i) => {
-    const last = planLast(pl.id), ok = runde.done[pl.id], sk = ok === 'sk';
-    return '<li class="row ' + (sk ? 'is-skip' : ok ? 'is-done' : 'is-wait') + '"><button type="button" class="go" data-k="start" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' starten' + (sk ? ', in dieser Runde übersprungen' : ok ? ', in dieser Runde schon trainiert' : '') + '"><span class="glyph">' + (sk ? SKIP_ICON : ok ? CHECK : '') + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span>' +
-      '<span class="meta">' + (sk ? 'übersprungen' : pl.items.length + (pl.items.length === 1 ? ' Übung' : ' Übungen') + (last ? ' · zuletzt ' + dRow(last).replace(/^[HG]/, c => c.toLowerCase()) : '')) + '</span></span></button>' +
-      '<div class="side">' +
-      '<button type="button" class="more" data-k="plan" data-id="' + esc(pl.id) + '" aria-label="' + esc(pl.n) + ' bearbeiten">' + ICON.more + '</button></div></li>';
-  }).join('') + '</ul>' : '<p class="note">Lege einen Plan an, zum Beispiel Torso, und starte dein Training von hier.</p>';
-  h += tpEinstieg() + (plans.length && !GYM ? '<ul class="entries" data-blk="pc-ein" data-n="Plan-Check"><li><button type="button" class="two es-wert" data-tp="check"><span class="l"><span>Plan-Check</span><small>Wie gut dein Plan zu deinem Ziel passt</small></span><b class="dim">' + pcKurz() + CHEV(1) + '</b></button></li></ul>' : '');
+  const anp = plans.length || dates.length || kExs().length;
+  h += secHTML(esc(K.pn || 'Plan'), '', anp ? '<button type="button" class="sec-a" data-k="ordnen">Anpassen</button>' : secAct('data-k="plan"', '', 'Plan anlegen'));
+  /* Einheiten in seiner Reihenfolge, jede mit einem Ring: in der laufenden Woche trainiert grün mit Haken, sonst leer. Seit G2 (16.12.) kein „dran“, keine Platznummer; jede lässt sich antippen und starten. */
+  h += plans.length ? wochenHTML(plans) : '<p class="note">Lege einen Plan an, zum Beispiel Torso, und starte dein Training von hier.</p>';
+  /* „Training planen“ steht seit 29.12. im Blatt hinter „Anpassen“ (sein Wort: „training planen button anders machen unter anpassen oder so“); läuft ein Plan, bleibt „Deine Woche“ hier */
+  h += (tpDa() || !anp ? tpEinstieg() : '') + (plans.length && !GYM ? '<ul class="entries" data-blk="pc-ein" data-n="Plan-Check"><li><button type="button" class="two es-wert" data-tp="check"><span class="l"><span>Plan-Check</span><small>Wie gut dein Plan zu deinem Ziel passt</small></span><b class="dim">' + pcKurz() + CHEV(1) + '</b></button></li></ul>' : '');
   /* Übungen und Einheiten stehen seit v152 im Blatt „Plan“ (sein Wort 28.11.: „Übungen und Einheiten wegmachen, irgendwo anders hin, unter Plan-Einstellungen oder so“; v148 bis v151 eine Leiste hier) */
   return h;
 }
@@ -6322,6 +6371,13 @@ function kKlick(e) {
   else if (a === 'gen') openG();   // P9: leeres Gym
   else if (a === 'ordnen') openO();
   else if (a === 'dl') openDl();   // P6: Zeile „Leichte Woche“ unter dem Startknopf
+  else if (a === 'woche') {   // neue Woche beginnen oder die begonnene, noch leere wieder zurücknehmen; „Rückgängig“ über data-undo
+    if (performance.now() - woT < 700) return; woT = performance.now();
+    const tk = todayKey(), v = t.dataset.v, w = planWochen(kPlans()).pop();
+    if (v) { if (w.hand && w.ab === v && !Object.keys(w.e).length) kdoc.patch({ wo: { [v]: null } }); }
+    else if (Object.keys(w.e).length && !(K.wo || {})[tk]) kdoc.patch({ wo: { [tk]: Array.from(new Set((kDay(tk).length ? kTagPl((K.meta || {})[tk]) : []).concat(Object.keys((K.sk || {})[tk] || {})))) } });
+    fo.wocheJetzt = true; renderTraining(); renderHome();
+  }
 }
 /* Ebenen als Blatt (v278, sein Wort 12.12.: „alles wie Schlaf oder der Rest, nicht alles wie Finanzen“, nach „wieso öffnet sich in Finanzen … ganze neue Seite?“):
    Was bis v277 als zweite Ebene in der Seite stand (Finanzen: Ausgaben, Einnahmen, Fixkosten; Gym: Kraft; Fortschritt: jeder Wert), öffnet wie Schlaf als Blatt mit Titel und Kreuz.
@@ -7907,7 +7963,8 @@ function paintO() {
   $('#o-leer').hidden = pls.length > 0;
   /* P4: darunter „Plan erstellen lassen“ und, sobald es eins gibt, das Archiv mit seiner Zahl (data-og, nicht data-o: das ist der Umschalter Übungen/Einheiten) */
   const n = kArchiv().length;
-  $('#o-gen').innerHTML = '<li><button type="button" class="two es-nav" data-og="gen" aria-haspopup="dialog"><span class="l"><span>Plan erstellen lassen</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' +
+  $('#o-gen').innerHTML = (GYM || tpDa() ? '' : '<li><button type="button" class="two es-nav" data-tp="planen" aria-haspopup="dialog"><span class="l"><span>Training planen</span><small>Gym und Laufen zusammen, nach Ziel und Tagen</small></span><b class="dim">' + CHEV(1) + '</b></button></li>') +
+    '<li><button type="button" class="two es-nav" data-og="gen" aria-haspopup="dialog"><span class="l"><span>Plan erstellen lassen</span></span><b class="dim">' + CHEV(1) + '</b></button></li>' +
     (n ? '<li><button type="button" class="two es-nav" data-og="archiv" aria-haspopup="dialog"><span class="l"><span>Archiv</span></span><b class="dim">' + n + CHEV(1) + '</b></button></li>' : '');
   /* Name des Plans nachziehen (N4: nach „Übernehmen“, Zurückholen und Löschen stand im Feld noch der alte, Leeren löschte dann den neuen); nicht, während er tippt */
   const nf = $('#o-name'); if (document.activeElement !== nf && nf.value !== (K.pn || '')) nf.value = K.pn || '';
@@ -7950,7 +8007,7 @@ function openP(id) {
   $('#p-del').hidden = !pl; $('#p-del').textContent = 'Aus dem Plan löschen';
   /* Überspringen (21.12.): nur an einer Einheit des Plans, die in dieser Runde offen oder übersprungen ist; „Rückgängig“ über data-undo wie beim Löschen */
   { const r = pl && !pl.a ? planRunde(kPlans()).done[id] : true, b = $('#p-skip');
-    b.hidden = !(pl && !pl.a && r !== true); b.textContent = r === 'sk' ? 'Nicht mehr überspringen' : 'In dieser Runde überspringen'; b.dataset.undo = r === 'sk' ? 'Wieder offen' : 'Übersprungen'; }
+    b.hidden = !(pl && !pl.a && r !== true); b.textContent = r === 'sk' ? 'Nicht mehr überspringen' : 'In dieser Woche überspringen'; b.dataset.undo = r === 'sk' ? 'Wieder offen' : 'Übersprungen'; }
   paintP();
   pS.snap = pStand();
   openDlg(pdlg);
@@ -8000,7 +8057,7 @@ $('#p-skip').addEventListener('click', e => {
   if (pStand() !== pS.snap) { e.stopImmediatePropagation(); const er = $('#p-err'); er.textContent = 'Erst speichern oder die Änderung zurücknehmen.'; er.hidden = false; return; }
   const id = pS.id, sk = K.sk || {}, tk = todayKey();
   if (planRunde(kPlans()).done[id] === 'sk') { const d = Object.keys(sk).filter(t => sk[t] && sk[t][id]).sort().pop(); if (d) kdoc.patch({ sk: { [d]: { [id]: null } } }); }
-  else kdoc.patch({ sk: { [tk]: { [id]: 1 } } });
+  else kdoc.patch({ sk: { [tk]: { [id]: (K.wo || {})[tk] ? 2 : 1 } } });   // 2: heute, aber nach dem Beginn der neuen Woche
   haptik('leicht'); closeP(); renderTraining(); paintTop();
 });
 $('#pform').addEventListener('click', e => { if (pArm && !e.target.closest('#p-del')) { pArm = false; $('#p-del').textContent = pDelT; } });
@@ -9424,7 +9481,8 @@ function tpNimm() {
   w[v.mo] = Object.assign(tpKlein(v.w, v.mo), { s: tpMisch(war, v.w.s) });   // vergangene Wochen bleiben: Aus ihnen liest der Plan, was er geschafft hat
   const alt2 = T.tp && T.tp.g ? T.tp : {}; tdoc.patch({ tp: null }); tdoc.patch({ tp: Object.assign({ ab: v.ab, g: v.g, w }, alt2.kr ? { kr: alt2.kr } : {}, alt2.krank ? { krank: alt2.krank } : {}) });
   if (v.w.b === 6) kdoc.patch({ dl: { [v.mo]: tpTag(v.mo, 6) } });
-  closeDlg(tpdlg); tpF = null; haptik('erfolg'); renderTraining(); renderHome(); if (twdlg.open) paintTw(); undoAn(vor, 'Plan übernommen', null);
+  closeDlg(tpdlg); if (odlg.open) closeDlg(odlg); tpF = null; haptik('erfolg');   // aus dem Blatt „Plan“ geplant: zurück auf die Seite, dort steht jetzt „Deine Woche“
+  renderTraining(); renderHome(); if (twdlg.open) paintTw(); undoAn(vor, 'Plan übernommen', null);
 }
 /* ---- Deine Woche ---- */
 /* Neuer Tag oder neue Woche bei offenem Blatt (render): Deine Woche neu zeichnen; das Blatt einer Einheit der alten Woche geht zu, denn ihre Kennung gehört jetzt zu einer anderen */
@@ -10337,7 +10395,7 @@ function eSeiteHTML(k) {
         [['s', 'Schwarz'], ['g', 'Graphit']].map(q => '<button type="button" class="chip" data-h="wg" data-v="' + q[0] + '" aria-pressed="' + ((E.wg === 'g' ? 'g' : 's') === q[0]) + '">' + q[1] + '</button>').join('') + '</div>' +
         '<p class="note">Schwarz verschwindet auf einem schwarzen Hintergrund, nur eine feine Linie zeigt den Rand.</p></div>' +
       secHTML('Überblick' + INFO('wid')) + '<ul class="entries">' + folge.map(x => { const an = w.indexOf(x) >= 0, b = schalter('wid', name(x), an, x); return '<li>' + (an && w.length === 1 ? b.replace('<button', '<button disabled') : b) + '</li>'; }).join('') + '</ul>' +
-      '<p class="note" id="info-wid" hidden>Das Widget „Überblick“ zeigt diese Zeilen, das kleine die ersten zwei. Eine Zeile erscheint erst, wenn es dafür etwas gibt. Gym zeigt, wie weit deine Runde ist.</p>' +
+      '<p class="note" id="info-wid" hidden>Das Widget „Überblick“ zeigt diese Zeilen, das kleine die ersten zwei. Eine Zeile erscheint erst, wenn es dafür etwas gibt. Gym zeigt, wie weit deine Woche ist.</p>' +
       (w.length < 2 ? '' : secHTML('Reihenfolge') + '<div class="es-reihe" id="es-wor">' + w.map(x => '<div class="prow" data-v="' + x + '"><span class="griff" aria-hidden="true">' + GRIFF + '</span><b>' + name(x) + '</b></div>').join('') + '</div>');
   }
   if (k === 'ueber') return ueberHTML();
@@ -10600,6 +10658,7 @@ function gleicheNamen(kk) {
   for (const d in kk.log) um(kk.log[d], ux);
   for (const id in kk.plans) kk.plans[id].items.forEach(it => { if (ux[it.id]) it.id = ux[it.id]; });
   for (const d in kk.meta) { if (up[kk.meta[d].plan]) kk.meta[d].plan = up[kk.meta[d].plan]; if (Array.isArray(kk.meta[d].pl)) kk.meta[d].pl = kk.meta[d].pl.map(id => up[id] || id); if (Array.isArray(kk.meta[d].dr)) kk.meta[d].dr = kk.meta[d].dr.map(id => ux[id] || id); }   // N1: Dropsatz je Tag zieht mit um
+  for (const d in kk.sk || {}) um(kk.sk[d], up); for (const d in kk.wo || {}) kk.wo[d] = kk.wo[d].map(id => up[id] || id);   // Übersprungen und Beginn einer Woche hängen an der Einheit (29.12.; bis v354 blieb Übersprungenes unter der alten Kennung und zählte nicht)
 }
 /* Einlesen gilt ganz oder gar nicht (ChatGPT-Prüfung 19.12.): Bis v305 speicherte jede Gruppe für sich; wurde der Speicher mittendrin voll, lag nach dem Neustart ein halber Stand da,
    gemeldet war „eingelesen“. Jetzt sammeln alle Gruppen im Speicher der Seite und am Ende geht ein einziges Speichern; scheitert es, bleibt der gespeicherte Stand unberührt,
@@ -13382,7 +13441,7 @@ function hZahlen() {
   else if (kDay(tk).length) z.push({ k: 'gym', b: 'training', t: 'Gym', w: (m && (planName(m.plan) || m.n)) || 'Training', s: 'heute erledigt' });
   else if (plans.length) { /* G2: ohne Reihenfolge gibt es kein „heute dran“ mehr. Eine Einheit offen: ihr Name; sonst wie weit die Runde ist */
     const r = planRunde(plans), offen = plans.filter(p => !r.done[p.id]);
-    z.push(r.voll ? { k: 'gym', b: 'training', t: 'Gym', w: 'Runde geschafft', s: 'neue ab Montag' } : offen.length === 1 && plans.length > 1 ? { k: 'gym', b: 'training', t: 'Gym', w: offen[0].n, s: 'noch offen' }
+    z.push(r.voll ? { k: 'gym', b: 'training', t: 'Gym', w: 'Woche geschafft', s: 'neue ab Montag' } : offen.length === 1 && plans.length > 1 ? { k: 'gym', b: 'training', t: 'Gym', w: offen[0].n, s: 'noch offen' }
       : { k: 'gym', b: 'training', t: 'Gym', w: (plans.length - offen.length) + ' von ' + plans.length, s: plans.length === 1 ? 'Einheit' : 'Einheiten' }); }
   const wl = withTrend(wList());
   if (wl.length) { const rate = weeklyRate(wl, dayNum(tk)); z.push({ k: 'gewicht', b: 'gewicht', t: 'Gewicht', w: kg(wl[wl.length - 1].m) + ' kg', s: rate != null ? signed(rate) + ' kg/Woche' : schnittT() }); }   // Audit 18.12.: Untertitel wie Heute und Gewicht, auch bei 14 Tagen
@@ -14344,7 +14403,7 @@ function svHeute() {
   }
   if (istAn('kraft')) {
     const plans = kPlans(), r = plans.length ? planRunde(plans) : null, tage = svGymTage(), mo = keyOf(monOf(heute));
-    o.gym = Object.assign(r ? { offen: plans.filter(x => !r.done[x.id]).map(x => x.n), einheiten: plans.map(x => x.n) } : {},
+    o.gym = Object.assign(r ? { woche: planWochen(plans).length, offen: plans.filter(x => !r.done[x.id]).map(x => x.n), einheiten: plans.map(x => x.n) } : {},
       { diese_woche: tage.filter(d => d >= mo).length, heute: kDay(tk).length > 0 || !!K.live, letzte: tage.slice(-5).reverse().map(d => { const e = svEinheit(d); return { tag: e[0], einheit: e[1], minuten: e[2], uebungen: e[4].length, saetze: e[4].reduce((a, u) => a + u[1].split(' ').length, 0) }; }) });
   }
   if (istAn('cardio')) {
